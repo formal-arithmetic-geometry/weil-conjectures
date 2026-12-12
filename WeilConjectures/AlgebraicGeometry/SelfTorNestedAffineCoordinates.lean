@@ -140,19 +140,19 @@ theorem exists_nested_affine_selfTor_coordinates
     let E := Scheme.Modules.exteriorPower
       ((Scheme.Modules.tensorPullback i).obj i.ker.toModules) n
     let T := fun U : Y.affineOpens ↦
-      tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom ⋙
-        Scheme.Modules.pushforward U.1.ι ⋙ Scheme.Modules.tensorPullback i
+      tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom ⋙
+        Scheme.Modules.pushforward U.val.ι ⋙ Scheme.Modules.tensorPullback i
     let c := fun U : Y.affineOpens ↦
-      selfTorConormalComparison (Γ(Y, U.1) : Type u) (i.ker.ideal U) n
+      selfTorConormalComparison (Γ(Y, U.val) : Type u) (i.ker.ideal U) n
     ∃ (s : ∀ U : Y.affineOpens,
-        E.over (i ⁻¹ᵁ U.1) ≅ ((T U).obj _).over (i ⁻¹ᵁ U.1))
+        E.over (i ⁻¹ᵁ U.val) ≅ ((T U).obj _).over (i ⁻¹ᵁ U.val))
       (t : ∀ U : Y.affineOpens,
-        ((T U).obj _).over (i ⁻¹ᵁ U.1) ≅ Q.over (i ⁻¹ᵁ U.1)),
-      let φ := fun U ↦ (s U).hom ≫ ((T U).map (c U)).over (i ⁻¹ᵁ U.1) ≫ (t U).hom
-      ∀ (V U : Y.affineOpens) (h : V.1 ≤ U.1),
+        ((T U).obj _).over (i ⁻¹ᵁ U.val) ≅ Q.over (i ⁻¹ᵁ U.val)),
+      let φ := fun U ↦ (s U).hom ≫ ((T U).map (c U)).over (i ⁻¹ᵁ U.val) ≫ (t U).hom
+      ∀ (V U : Y.affineOpens) (h : V.val ≤ U.val),
         (φ U).val.app
             (op (Over.mk (homOfLE ((TopologicalSpace.Opens.map i.base).monotone h)))) =
-          (φ V).val.app (op (Over.mk (𝟙 (i ⁻¹ᵁ V.1)))) := by
+          (φ V).val.app (op (Over.mk (𝟙 (i ⁻¹ᵁ V.val)))) := by
   classical
   obtain ⟨s, t, hwedge⟩ := exists_local_wedge_selfTor_coordinates i n
   refine ⟨s, t, ?_⟩

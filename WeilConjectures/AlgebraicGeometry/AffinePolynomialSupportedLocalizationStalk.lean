@@ -50,8 +50,8 @@ theorem affinePolynomial_supportedLocalization_stalk
     ⟨p.asIdeal.map g, Ideal.map_isPrime_of_surjective hg hker⟩
   have : q.asIdeal.IsPrime := q.isPrime
   let xV : V := hV.isoSpec.inv q
-  let x : X := xV.1
-  have hx : x ∈ V := xV.2
+  let x : X := xV.val
+  have hx : x ∈ V := xV.property
   have hq : hV.primeIdealOf ⟨x, hx⟩ = q := by
     change hV.isoSpec.hom (hV.isoSpec.inv q) = q
     rw [← Scheme.Hom.comp_apply, Iso.inv_hom_id]

@@ -88,7 +88,7 @@ lemma Scheme.Hom.exists_isAffineOpen_mem_free_app {X Y : Scheme.{u}} (p : X ⟶ 
     have := hX₀.isLocalization_basicOpen (p.app W₀ r)
     let ψ := (X.presheaf.mapIso (eqToIso e).op).commRingCatIsoToRingEquiv
     refine IsLocalization.isLocalization_of_algEquiv (Submonoid.powers (p.app W₀ r))
-      { ψ with commutes' := fun x ↦ ?_ }
+      (.ofCommutes ψ fun x ↦ ?_)
     change (X.presheaf.map _ ≫ X.presheaf.map _) x = X.presheaf.map _ x
     rw [← Functor.map_comp]
     rfl

@@ -95,7 +95,7 @@ lemma IsOpenValid.range_homOfLE_map_subset {d : RelativeGluingDatum p β} (h : d
   have e := Scheme.homOfLE_apply (X := pullback (p a) β)
     (inf_le_left : d.V a b ⊓ d.V a c ≤ d.V a b) x
   simp only [Scheme.Hom.mem_preimage, Scheme.Opens.ι_apply, e]
-  exact x.2.2
+  exact x.property.2
 
 /-- The overlap map `a → b` restricted to `V a b ⊓ V a c`, with values in `V b c`. -/
 noncomputable def cocycleMap {d : RelativeGluingDatum p β} (h : d.IsOpenValid) (a b c : J) :

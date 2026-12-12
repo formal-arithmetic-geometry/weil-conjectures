@@ -64,7 +64,7 @@ noncomputable abbrev upperShriekBoundedConstructible
       (boundedConstructible (condensedRingObj Λ X)).FullSubcategory :=
   (boundedConstructible (condensedRingObj Λ X)).lift
     (ObjectProperty.ιOfLE (ObjectProperty.le_localizingClosure _) ⋙ G ⋙
-      (localizingBoundedConstructible Λ X).ι) fun L ↦ hG _ L.2
+      (localizingBoundedConstructible Λ X).ι) fun L ↦ hG _ L.property
 
 /-- If a right adjoint `G` of `Rf_!(c) : Loc(Dᵇc(X)⟦Λ⟧) ⥤ Loc(Dᵇc(Y)⟦Λ⟧)` maps `Dᵇc(Y)⟦Λ⟧` into
 `Dᵇc(X)⟦Λ⟧`, then its restriction to `Dᵇc` is right adjoint to the restriction

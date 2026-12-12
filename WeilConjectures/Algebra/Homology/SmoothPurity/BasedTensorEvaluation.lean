@@ -447,7 +447,7 @@ private theorem restriction_colimits (α : R ⟶ S) :
   let B := (sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj S
   have : PreservesFiniteColimits (toSheaf.{u} A) := inferInstance
   have : ReflectsFiniteColimits (toSheaf.{u} A) :=
-    reflectsFiniteColimitsOfReflectsIsomorphisms (toSheaf.{u} A)
+    reflectsFiniteColimits_of_reflectsIsomorphisms (toSheaf.{u} A)
   have : PreservesFiniteColimits (restrictScalars
       ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).map α) ⋙ toSheaf A) :=
     inferInstanceAs (PreservesFiniteColimits (toSheaf.{u} B))

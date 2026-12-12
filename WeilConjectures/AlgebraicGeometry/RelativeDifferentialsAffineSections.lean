@@ -32,11 +32,11 @@ variable {X S : Scheme.{u}}
 /-- On an affine chart, differential sections are the ring's Kähler differentials,
 compatibly with the universal derivation. -/
 theorem relativeDifferentials_affine_sections (f : X ⟶ S)
-    (U : X.affineOpens) (V : S.affineOpens) (hUV : U.1 ≤ f ⁻¹ᵁ V.1) :
-    ∃ e : CommRingCat.KaehlerDifferential (f.appLE V.1 U.1 hUV) ≃ₗ[Γ(X, U.1)]
-        Γ(f.relativeDifferentials, U.1),
-      ∀ a : Γ(X, U.1), e (CommRingCat.KaehlerDifferential.d a) =
-        f.relativeDifferentialsDerivation.d (X := op U.1) a := by
+    (U : X.affineOpens) (V : S.affineOpens) (hUV : U.val ≤ f ⁻¹ᵁ V.val) :
+    ∃ e : CommRingCat.KaehlerDifferential (f.appLE V.val U.val hUV) ≃ₗ[Γ(X, U.val)]
+        Γ(f.relativeDifferentials, U.val),
+      ∀ a : Γ(X, U.val), e (CommRingCat.KaehlerDifferential.d a) =
+        f.relativeDifferentialsDerivation.d (X := op U.val) a := by
   obtain ⟨e, he⟩ := relativeDifferentials_affine_sections_map f U V hUV
   exact ⟨LinearEquiv.ofBijective e
     (relativeDifferentials_affine_sections_map_bijective f U V hUV e he), he⟩

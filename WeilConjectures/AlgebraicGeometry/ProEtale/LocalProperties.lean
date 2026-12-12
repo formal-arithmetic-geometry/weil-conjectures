@@ -58,7 +58,7 @@ lemma _root_.CategoryTheory.Functor.IsCoverDense.of_coversTop {C D : Type*} [Cat
   constructor
   intro U
   let S := hX.cover U
-  refine J.transitive S.2 _ ?_
+  refine J.transitive S.property _ ?_
   rintro Y f ⟨i, ⟨g⟩⟩
   refine J.superset_covering (CategoryTheory.Sieve.le_pullback_coverByImage _ _) ?_
   have := (H i).is_cover (Over.mk g)

@@ -61,11 +61,6 @@ private noncomputable def tensorMatrixAlgEquiv (K : Type u) [Field K]
       Matrix (Fin n) (Fin n) (SeparableClosure K ⊗[K] A) :=
   AlgEquiv.ofLinearEquiv (tensorMatrixLinear K A n)
     (by
-      change tensorMatrixLinear K A n (1 ⊗ₜ[K] 1) = 1
-      rw [tensorMatrixLinear_tmul]
-      ext i j
-      simp [Matrix.one_apply, TensorProduct.tmul_ite, ← Algebra.TensorProduct.one_def])
-    (by
       intro x y
       induction x using TensorProduct.inductionOn with
       | tmul s a =>

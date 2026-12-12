@@ -51,28 +51,30 @@ private lemma exists_germToFunctionField_eq (U : X.Opens) [Nonempty U] [Nonempty
     ∃ β : Γ(X, U), X.germToFunctionField U β = b := by
   classical
   let ι : Type u := {f : Γ(X, ⊤) // f ∈ I ∧ f ≠ 0}
-  let V : ι → X.Opens := fun f ↦ X.basicOpen f.1
+  let V : ι → X.Opens := fun f ↦ X.basicOpen f.val
   have hV (f : ι) : Nonempty (V f) := by
     by_contra h
     have : V f = ⊥ := by
       ext x
       simp only [Opens.coe_bot, Set.mem_empty_iff_false, iff_false]
       exact fun hx ↦ h ⟨⟨x, hx⟩⟩
-    exact f.2.2 ((basicOpen_eq_bot_iff f.1).1 this)
+    exact f.property.2 ((basicOpen_eq_bot_iff f.val).1 this)
   choose c hc using hb
   let s : ∀ f : ι, Γ(X, V f) := fun f ↦
-    (X.presheaf.map (homOfLE (le_top : V f ≤ ⊤)).op (c f.1 f.2.1) : Γ(X, V f)) *
-      (show Γ(X, V f) from (X.toRingedSpace.isUnit_res_basicOpen f.1).unit⁻¹.val)
+    (X.presheaf.map (homOfLE (le_top : V f ≤ ⊤)).op (c f.val f.property.1) : Γ(X, V f)) *
+      (show Γ(X, V f) from (X.toRingedSpace.isUnit_res_basicOpen f.val).unit⁻¹.val)
   have hs (f : ι) : X.germToFunctionField (V f) (s f) = b := by
-    have hu := (X.toRingedSpace.isUnit_res_basicOpen f.1).mul_val_inv
+    have hu := (X.toRingedSpace.isUnit_res_basicOpen f.val).mul_val_inv
     have h₁ := congrArg (X.germToFunctionField (V f)) hu
     rw [map_mul, map_one] at h₁
     simp only [s, map_mul]
-    have h₂ : X.germToFunctionField (V f) (X.presheaf.map (homOfLE le_top).op (c f.1 f.2.1)) =
-        b * X.germToFunctionField (V f) (X.presheaf.map (homOfLE (X.basicOpen_le f.1)).op f.1) := by
+    have h₂ : X.germToFunctionField (V f) (X.presheaf.map (homOfLE le_top).op (c f.val
+        f.property.1)) =
+        b * X.germToFunctionField (V f) (X.presheaf.map (homOfLE (X.basicOpen_le f.val)).op
+            f.val) := by
       rw [Scheme.germToFunctionField_map_quasiProjective,
         Scheme.germToFunctionField_map_quasiProjective]
-      exact hc f.1 f.2.1
+      exact hc f.val f.property.1
     rw [h₂, mul_assoc]
     convert mul_one b using 2
   obtain ⟨t, ht⟩ := Scheme.exists_gluing_of_germToFunctionField_eq V s b hs
@@ -102,7 +104,7 @@ theorem isAffineOpen_of_isDedekindDomain (U : X.Opens) : IsAffineOpen U := by
   · exact IsAffineOpen.of_subsingleton fun x hx ↦ (hU.false ⟨x, hx⟩).elim
   have : Nonempty (⊤ : X.Opens) := by
     obtain ⟨x⟩ := hU
-    exact ⟨⟨x.1, trivial⟩⟩
+    exact ⟨⟨x.val, trivial⟩⟩
   obtain ⟨I, hI⟩ := (Scheme.eq_zeroLocus_of_isClosed_of_isAffine X (U : Set X)ᶜ).1
     U.isOpen.isClosed_compl
   have hIU (f) (hf : f ∈ I) : X.basicOpen f ≤ U := by
@@ -118,7 +120,7 @@ theorem isAffineOpen_of_isDedekindDomain (U : X.Opens) : IsAffineOpen U := by
   have := functionField_isFractionRing_of_isAffineOpen X ⊤ (isAffineOpen_top X)
   have hI0 : I ≠ ⊥ := by
     obtain ⟨x⟩ := hU
-    obtain ⟨f, hf, hxf⟩ := hUI x.1 x.2
+    obtain ⟨f, hf, hxf⟩ := hUI x.val x.property
     intro h
     rw [h, Ideal.mem_bot] at hf
     subst hf

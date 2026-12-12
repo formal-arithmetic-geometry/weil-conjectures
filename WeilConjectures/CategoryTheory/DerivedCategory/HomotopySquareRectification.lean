@@ -126,7 +126,7 @@ private lemma rect_cone_homotopy (t : C ⟶ D) (t' : C' ⟶ D')
       simp only [Preadditive.add_comp, Preadditive.sub_comp, Preadditive.neg_comp,
         Preadditive.comp_sub, Preadditive.comp_neg,
         Cochain.neg_v, HomologicalComplex.sub_f_apply, HomologicalComplex.comp_f,
-        Cochain.comp_v (mappingCone.fst (𝟙 C)).1
+        Cochain.comp_v (mappingCone.fst (𝟙 C)).val
           ((Cochain.ofHomotopy H).comp (Cochain.ofHom (mappingCone.inr t')) (add_zero _))
           (show (1 : ℤ) + -1 = 0 by omega) p (p + 1) p rfl (by omega),
         Cochain.comp_zero_cochain_v, Cochain.ofHom_v, Category.assoc]

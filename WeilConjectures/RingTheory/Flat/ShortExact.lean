@@ -53,7 +53,7 @@ theorem of_exact_of_lTensor_quotient_injective [Flat A M] (hfg : Function.Exact 
   have hιq : Function.Exact ι q := by
     intro x
     rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-    exact ⟨fun hx ↦ ⟨⟨x, hx⟩, rfl⟩, by rintro ⟨y, rfl⟩; exact y.2⟩
+    exact ⟨fun hx ↦ ⟨⟨x, hx⟩, rfl⟩, by rintro ⟨y, rfl⟩; exact y.property⟩
   have hq : Function.Surjective q := Submodule.mkQ_surjective I
   obtain ⟨cI, rfl⟩ := LinearMap.lTensor_surjective I hg w
   -- the image of `cI` in `A ⊗ M` comes from `A ⊗ K`

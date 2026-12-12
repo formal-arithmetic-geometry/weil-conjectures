@@ -9,6 +9,7 @@ public import Mathlib.LinearAlgebra.ExteriorAlgebra.Grading
 public import Mathlib.LinearAlgebra.ExteriorPower.Basic
 public import WeilConjectures.Mathlib.RepresentationTheory.Basic
 public import WeilConjectures.RepresentationTheory.Filtration
+import Mathlib.Data.Nat.Choose.Vandermonde
 
 /-!
 # The exterior powers of a filtered representation
@@ -136,7 +137,7 @@ exterior algebra. -/
 noncomputable def wedgeMul {j l : ℕ} (h : j + l = n) :
     ⋀[k]^j V →ₗ[k] ⋀[k]^l V →ₗ[k] ⋀[k]^n V :=
   LinearMap.mk₂ k (fun x y ↦ ⟨(x : ExteriorAlgebra k V) * y,
-    h ▸ SetLike.mul_mem_graded x.2 y.2⟩)
+    h ▸ SetLike.mul_mem_graded x.property y.property⟩)
     (fun _ _ _ ↦ Subtype.ext (add_mul _ _ _)) (fun _ _ _ ↦ Subtype.ext (smul_mul_assoc _ _ _))
     (fun _ _ _ ↦ Subtype.ext (mul_add _ _ _)) (fun _ _ _ ↦ Subtype.ext (mul_smul_comm _ _ _))
 
@@ -255,13 +256,13 @@ theorem toGraded_surjective (hs : ∀ x, P.mkQ (s x) = x) {j l : ℕ} (h : j + l
     let e₂ : Fin l ≃ {i // i ∉ J} := (Fintype.equivFinOfCardEq hcardJc).symm
     let σ : Equiv.Perm (Fin (j + l)) :=
       finSumFinEquiv.symm.trans ((e₁.sumCongr e₂).trans (Equiv.sumCompl fun i ↦ i ∈ J))
-    let u : Fin j → P := fun a ↦ ⟨v (e₁ a), hJmem _ (e₁ a).2⟩
+    let u : Fin j → P := fun a ↦ ⟨v (e₁ a), hJmem _ (e₁ a).property⟩
     let x : Fin l → V ⧸ P := fun b ↦ P.mkQ (v (e₂ b))
     have hσ : v' ∘ σ = Fin.append (P.subtype ∘ u) (s ∘ x) := by
       funext i
       refine Fin.addCases (fun a ↦ ?_) (fun b ↦ ?_) i
-      · simp [σ, u, hv'J _ (e₁ a).2]
-      · simp [σ, x, hv'Jc _ (e₂ b).2]
+      · simp [σ, u, hv'J _ (e₁ a).property]
+      · simp [σ, x, hv'Jc _ (e₂ b).property]
     have hperm := (ιMulti k (j + l)).map_perm v' σ
     rw [hσ, ← wedgeSection_tmul_ιMulti] at hperm
     have h1 : toGraded (j + l) s rfl (ιMulti k j u ⊗ₜ ιMulti k l x) =
@@ -401,7 +402,7 @@ theorem toGraded_comp_map (s : V ⧸ P.toSubmodule →ₗ[k] V) (hs : ∀ x, P.t
   refine exteriorPower.ιMulti_add_sub_ιMulti_mem_countSpan _ _ a y
     (Finset.univ.map (Fin.castAddEmb l)) (by simp) (fun i hi ↦ ?_) (fun i hi ↦ ?_) fun i ↦ ?_
   · obtain ⟨c, -, rfl⟩ := Finset.mem_map.1 hi
-    simpa [a] using P.apply_mem_toSubmodule w (u c).2
+    simpa [a] using P.apply_mem_toSubmodule w (u c).property
   · obtain ⟨c, -, rfl⟩ := Finset.mem_map.1 hi
     simp [y]
   · refine Fin.addCases (fun c ↦ ?_) (fun b ↦ ?_) i
@@ -586,7 +587,7 @@ theorem directSumFiltration_le_succ (i : ℕ) :
 
 theorem directSumFiltration_eq_top : directSumFiltration ρs t = ⊤ := by
   have h : (Finset.univ.filter fun j : Fin t ↦ (j : ℕ) < t) = Finset.univ :=
-    Finset.filter_true_of_mem fun j _ ↦ j.2
+    Finset.filter_true_of_mem fun j _ ↦ j.isLt
   rw [directSumFiltration, h, Finset.sup_univ_eq_iSup]
   refine Subrepresentation.toSubmodule_injective ?_
   rw [Subrepresentation.toSubmodule_iSup, Subrepresentation.toSubmodule_top]

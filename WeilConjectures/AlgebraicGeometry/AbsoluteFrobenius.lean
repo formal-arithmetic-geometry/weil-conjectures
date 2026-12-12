@@ -89,19 +89,19 @@ noetherian affine charts is nilpotent. -/
 lemma exists_nilradical_le_ker_iterateFrobenius [IsLocallyNoetherian X] [CompactSpace X] :
     ∃ n, X.nilradical ≤ (X.iterateFrobenius hp hX n).ker := by
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun U : X.affineOpens ↦ (U : Set X))
-    (fun U ↦ U.1.isOpen) fun x _ ↦ by
+    (fun U ↦ U.val.isOpen) fun x _ ↦ by
       obtain ⟨_, ⟨U, hU, rfl⟩, hx, -⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
         (Set.mem_univ x) isOpen_univ
       exact Set.mem_iUnion.2 ⟨⟨U, hU⟩, hx⟩
   choose m hm using fun U : X.affineOpens ↦
     have := IsLocallyNoetherian.component_noetherian U
     IsNoetherianRing.isNilpotent_nilradical Γ(X, U)
-  refine ⟨t.sup m, IdealSheafData.le_of_iSup_eq_top (fun U : t ↦ U.1) ?_ fun U x hx ↦ ?_⟩
+  refine ⟨t.sup m, IdealSheafData.le_of_iSup_eq_top (fun U : t ↦ U.val) ?_ fun U x hx ↦ ?_⟩
   · refine eq_top_iff.2 fun x _ ↦ ?_
     obtain ⟨U, hU, hx⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
     exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨U, hU⟩, hx⟩
   rw [Hom.ker_apply, RingHom.mem_ker, iterateFrobenius_app_apply]
-  refine pow_eq_zero_of_le ((Finset.le_sup U.2).trans (Nat.lt_pow_self hp.one_lt).le) ?_
+  refine pow_eq_zero_of_le ((Finset.le_sup U.property).trans (Nat.lt_pow_self hp.one_lt).le) ?_
   have : x ^ m U ∈ _root_.nilradical Γ(X, U) ^ m U := Ideal.pow_mem_pow hx _
   rwa [hm, Submodule.zero_eq_bot, Ideal.mem_bot] at this
 

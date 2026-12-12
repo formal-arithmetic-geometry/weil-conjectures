@@ -193,7 +193,7 @@ private theorem type_augmentation_exact (f : Arrow (Type v)) :
   classical
   let I : Type v := Set.range f.hom
   let p : f.left ⟶ I := ↾fun a ↦ ⟨f.hom a, ⟨a, rfl⟩⟩
-  let j : I ⟶ f.right := ↾fun b ↦ b.1
+  let j : I ⟶ f.right := ↾fun b ↦ b.val
   have hj : Mono j := (mono_iff_injective _).2 Subtype.val_injective
   have hp : Function.Surjective p := by
     rintro ⟨b, a, rfl⟩

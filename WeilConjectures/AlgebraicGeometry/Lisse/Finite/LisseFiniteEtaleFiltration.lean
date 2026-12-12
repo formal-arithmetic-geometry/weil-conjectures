@@ -9,6 +9,7 @@ public import WeilConjectures.ConstructibleSheaf.Defs
 public import WeilConjectures.AlgebraicGeometry.Morphisms.Finite.GeometricFiber
 
 import WeilConjectures.Mathlib.AlgebraicGeometry.Morphisms.Finite
+import Mathlib.Algebra.Category.ModuleCat.Products
 import Mathlib.CategoryTheory.Functor.ReflectsIso.Limits
 import Mathlib.RepresentationTheory.Invariants
 import Mathlib.RepresentationTheory.Coinvariants

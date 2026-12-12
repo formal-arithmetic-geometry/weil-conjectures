@@ -143,7 +143,7 @@ pullback map fixed on balanced tensor generators. -/
 theorem quotientLine_pullEndpoint
     (l : ℕ) [Fact l.Prime] (E : PadicAlgCl.FiniteIntermediateField l)
     (π : PadicAlgCl.integers l E) (n : ℕ) {X S : Scheme.{u}} (f : X ⟶ S)
-    (e : PullEndpoint (Profinite.padicIntegersRingObj.{u} l E.1) f
+    (e : PullEndpoint (Profinite.padicIntegersRingObj.{u} l E.val) f
       (spIntegralTwist S l E) (spIntegralTwist X l E) (spIntegralComparison f l E)) :
     ∃ m : (upperStar Ab.{u + 1} f).obj (quotientLine l E π n S).X ⟶
         (quotientLine l E π n X).X,
@@ -189,7 +189,7 @@ theorem diagonalQuotient_sourcePullback
     [IsNoetherian Y] [IsNoetherian Y']
     (E : PadicAlgCl.FiniteIntermediateField l)
     (π : PadicAlgCl.integers l E) (n : ℕ)
-    (s : SourcePullback (Profinite.padicIntegersRingObj.{u} l E.1) g
+    (s : SourcePullback (Profinite.padicIntegersRingObj.{u} l E.val) g
       (fun X ↦ spIntegralTwist X l E)
       (spIntegralComparison (baseP g) l E) (spIntegralComparison (baseW g) l E)) :
     ∃ (mP : (upperStar Ab.{u + 1} (baseP g)).obj

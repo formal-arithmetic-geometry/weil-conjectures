@@ -121,7 +121,7 @@ theorem preservesCokernels_etaleTensorSectionsFunctor (X : Scheme.{u}) :
         (etaleTensorSectionsMap (cokernel.π φ)) (fun _ ↦ rfl) (fun _ ↦ rfl)
         (S.map T).zero
     refine preservesColimit_of_preserves_colimit_cocone (cokernelIsCokernel φ) ?_
-    exact (CokernelCofork.isColimitMapCoconeEquiv _ T).2 hexact.gIsCokernel
+    exact (CokernelCofork.isColimitMapCoconeEquiv _ T).invFun hexact.gIsCokernel
   let : ∀ {F G : X.Modules} (φ : F ⟶ G),
       PreservesColimit (parallelPair φ 0) T := @hpres
   exact Functor.preservesCoequalizers_of_preservesCokernels T

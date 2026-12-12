@@ -1,4 +1,4 @@
-module  -- shake: keep-all --deprecated_module: ignore
+module -- shake: keep-all -- deprecated_module: ignore
 
 public import WeilConjectures.Algebra.AddConjugate
 public import WeilConjectures.Algebra.Category.CommAlgCat.FilteredColimitModule
@@ -4913,6 +4913,7 @@ public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTraceNorma
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTraceNormalizedRootIso
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTraceOrdinaryLimitEpi
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTraceOrdinaryScalars
+public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTracePartialPresentation
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTracePresentationExistence
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTraceProjectionEquations
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTraceResidueRestriction
@@ -17979,7 +17980,6 @@ public import WeilConjectures.FromJoel.CategoryTheory.GradedObject.Colimits
 public import WeilConjectures.FromJoel.CategoryTheory.GuitartExact.Basic
 public import WeilConjectures.FromJoel.CategoryTheory.Idempotents.Basic
 public import WeilConjectures.FromJoel.CategoryTheory.Limits.Constructions.EventuallyConstant
-public import WeilConjectures.FromJoel.CategoryTheory.Limits.ExactFunctor
 public import WeilConjectures.FromJoel.CategoryTheory.Localization.Composition
 public import WeilConjectures.FromJoel.CategoryTheory.Localization.DerivabilityStructure.Derives
 public import WeilConjectures.FromJoel.CategoryTheory.Localization.DerivabilityStructure.DerivesFour

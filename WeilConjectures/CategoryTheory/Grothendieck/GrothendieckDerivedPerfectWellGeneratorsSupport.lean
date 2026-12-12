@@ -364,27 +364,27 @@ private theorem coproduct_projection_zero
   have hz : f ≫ 𝟙 _ = 0 :=
     (isColimitFiniteSubproductsCocone Y).pullback_zero_ext (fun S ↦ by
       let leg := (finiteSubcoproductsCocone Y).ι.app S
-      have hj (j : S) : leg ≫ Sigma.π Y j.1.as =
-          Sigma.π (fun x : S ↦ Y x.1.as) j := by
+      have hj (j : S) : leg ≫ Sigma.π Y j.val.as =
+          Sigma.π (fun x : S ↦ Y x.val.as) j := by
         apply Sigma.hom_ext
         intro k
         by_cases hk : k = j
         · subst k
           simp [leg, finiteSubcoproductsCocone_ι_app]
-        · have hk' : k.1.as ≠ j.1.as := by
+        · have hk' : k.val.as ≠ j.val.as := by
             intro he
             apply hk
             apply Subtype.ext
             exact Discrete.ext he
           simp [leg, finiteSubcoproductsCocone_ι_app,
             Sigma.ι_π_of_ne _ hk, Sigma.ι_π_of_ne _ hk']
-      have hp (j : S) : pullback.fst leg f ≫ Sigma.π (fun x : S ↦ Y x.1.as) j = 0 := by
+      have hp (j : S) : pullback.fst leg f ≫ Sigma.π (fun x : S ↦ Y x.val.as) j = 0 := by
         rw [← hj, ← Category.assoc, pullback.condition, Category.assoc, h, comp_zero]
       change pullback.snd leg f ≫ f ≫ 𝟙 _ = 0
       rw [Category.comp_id, ← pullback.condition]
       calc
         pullback.fst leg f ≫ leg = pullback.fst leg f ≫
-            ∑ j ∈ S.attach, Sigma.π _ j ≫ Sigma.ι Y j.1.as := by
+            ∑ j ∈ S.attach, Sigma.π _ j ≫ Sigma.ι Y j.val.as := by
           exact congrArg (fun b ↦ pullback.fst leg f ≫ b)
             (finiteSubcoproductsCocone_ι_app_eq_sum Y S)
         _ = 0 := by
@@ -393,7 +393,7 @@ private theorem coproduct_projection_zero
           intro j hj'
           rw [← Category.assoc]
           simpa only [Discrete.functor_obj_eq_as, zero_comp] using
-            (hp j) =≫ Sigma.ι Y j.1.as)
+            (hp j) =≫ Sigma.ι Y j.val.as)
   simpa using hz
 
 /-- Exactness of coproducts identifies the coproduct of component images as the kernel
@@ -415,7 +415,7 @@ private theorem coproduct_component_images
       zero := by ext i; exact cokernel.condition (a i.as) }
   have hS : S.Exact := by
     apply ShortComplex.exact_of_f_is_kernel
-    refine evaluationJointlyReflectsLimits _ fun i ↦ (KernelFork.isLimitMapConeEquiv _ _).2 ?_
+    refine evaluationJointlyReflectsLimits _ fun i ↦ (KernelFork.isLimitMapConeEquiv _ _).invFun ?_
     change IsLimit (KernelFork.ofι (a i.as) (cokernel.condition (a i.as)))
     exact Abelian.monoIsKernelOfCokernel
       (CokernelCofork.ofπ _ (cokernel.condition (a i.as))) (cokernelIsCokernel (a i.as))
@@ -460,44 +460,44 @@ private theorem alphaSmall_of_subobject_bound
   intro I Y f
   let S := HasCardinalLT.Set I α
   let F : S ⥤ C :=
-    { obj := fun T ↦ ∐ fun i : T.1 ↦ Y i
-      map := fun {T U} h ↦ Sigma.desc fun i ↦ Sigma.ι (fun j : U.1 ↦ Y j)
-        ⟨i.1, leOfHom h i.2⟩
+    { obj := fun T ↦ ∐ fun i : T.val ↦ Y i
+      map := fun {T U} h ↦ Sigma.desc fun i ↦ Sigma.ι (fun j : U.val ↦ Y j)
+        ⟨i.val, leOfHom h i.property⟩
       map_id := by intro T; ext i; simp
       map_comp := by intro T U V a b; ext i; simp }
   let c : Cocone F :=
     { pt := ∐ Y
-      ι := { app := fun T ↦ Sigma.desc fun i : T.1 ↦ Sigma.ι Y i
+      ι := { app := fun T ↦ Sigma.desc fun i : T.val ↦ Sigma.ι Y i
              naturality := by intro T U h; ext i; simp [F] } }
   let s (i : I) : S := ⟨{i}, hasCardinalLT_of_finite _ _
     (Cardinal.IsRegular.aleph0_le Fact.out)⟩
-  let single (i : I) : (s i).1 := ⟨i, Set.mem_singleton i⟩
+  let single (i : I) : (s i).val := ⟨i, Set.mem_singleton i⟩
   let d (t : Cocone F) : ∐ Y ⟶ t.pt := Sigma.desc fun i ↦
-    Sigma.ι (fun j : (s i).1 ↦ Y j) (single i) ≫ t.ι.app (s i)
+    Sigma.ι (fun j : (s i).val ↦ Y j) (single i) ≫ t.ι.app (s i)
   have hc : IsColimit c := by
     refine { desc := d, fac := ?_, uniq := ?_ }
     · intro t T
       apply Sigma.hom_ext
       intro i
-      let h : s i.1 ⟶ T := homOfLE (by
+      let h : s i.val ⟶ T := homOfLE (by
         intro j hj
-        have : j = i.1 := hj
-        simp [this, i.2])
-      have he := Sigma.ι (fun j : (s i.1).1 ↦ Y j) (single i.1) ≫= t.w h
+        have : j = i.val := hj
+        simp [this, i.property])
+      have he := Sigma.ι (fun j : (s i.val).val ↦ Y j) (single i.val) ≫= t.w h
       simpa [c, d, F, single] using he.symm
     · intro t m hm
       apply Sigma.hom_ext
       intro i
-      have he := Sigma.ι (fun j : (s i).1 ↦ Y j) (single i) ≫= hm (s i)
+      have he := Sigma.ι (fun j : (s i).val ↦ Y j) (single i) ≫= hm (s i)
       simpa [c, d, single] using he
   have hm (T : S) : IsSplitMono (c.ι.app T) :=
-    ⟨⟨Sigma.desc (fun i ↦ if h : i ∈ T.1 then
-      Sigma.ι (fun j : T.1 ↦ Y j) ⟨i, h⟩ else 0), by ext i; simp [c, F, i.2]⟩⟩
+    ⟨⟨Sigma.desc (fun i ↦ if h : i ∈ T.val then
+      Sigma.ι (fun j : T.val ↦ Y j) ⟨i, h⟩ else 0), by ext i; simp [c, F, i.property]⟩⟩
   have (T U : S) (φ : T ⟶ U) : Mono (F.map φ) := by
     have := hm T
     exact mono_of_mono_fac (c.w φ)
   obtain ⟨T, g, hg⟩ := IsGrothendieckAbelian.IsPresentable.surjectivity hc hX f
-  exact ⟨T.1, T.2, g, hg.symm⟩
+  exact ⟨T.val, T.property, g, hg.symm⟩
 
 /-- Every derived morphism with bounded source has a roof with bounded middle complex. -/
 private theorem bounded_derived_roof
@@ -547,7 +547,7 @@ private theorem uniform_subobject_bound
   obtain ⟨P₀, hP₀, hP₀P, hPP₀⟩ := ObjectProperty.EssentiallySmall.exists_small_le P
   let := hP₀
   obtain ⟨α, hα, hb⟩ := HasCardinalLT.exists_regular_cardinal_forall
-    (fun X : Subtype P₀ ↦ Subobject X.1)
+    (fun X : Subtype P₀ ↦ Subobject X.val)
   refine ⟨α, hα, fun X hX ↦ ?_⟩
   obtain ⟨Y, hY, ⟨e⟩⟩ := hPP₀ X hX
   exact Subobject.hasCardinalLT_of_mono (hb ⟨Y, hY⟩) e.hom

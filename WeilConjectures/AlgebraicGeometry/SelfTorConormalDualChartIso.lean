@@ -38,9 +38,9 @@ namespace AlgebraicGeometry
 /-- Sheafify an affine module, extend it to Y, and apply ordinary tensor pullback to Z.
 Only its restriction over the chosen affine chart is used below. -/
 noncomputable def selfTorAffineComparisonFunctor {Z Y : Scheme.{u}} (i : Z ⟶ Y)
-    (U : Y.affineOpens) : ModuleCat.{u} (Γ(Y, U.1) : Type u) ⥤ Z.Modules :=
-  tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom ⋙
-    Scheme.Modules.pushforward U.1.ι ⋙ Scheme.Modules.tensorPullback i
+    (U : Y.affineOpens) : ModuleCat.{u} (Γ(Y, U.val) : Type u) ⥤ Z.Modules :=
+  tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom ⋙
+    Scheme.Modules.pushforward U.val.ι ⋙ Scheme.Modules.tensorPullback i
 
 /-- The dual of the canonical comparison has, on every affine chart, the factorization
 obtained by sheafifying the normalized algebraic comparison. -/
@@ -58,10 +58,10 @@ theorem selfTor_conormal_dual_chart_iso
     ∃ τ : Scheme.Modules.exteriorPower
       ((Scheme.Modules.tensorPullback i).obj i.ker.toModules) n ⟶ Q,
       ∀ (V : Z.Opens) (U : Y.affineOpens),
-        let W := V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.1)
+        let W := V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.val)
         let F := (selfTorAffineComparisonFunctor i U).op ⋙ Scheme.Modules.dualFunctor Z ⋙
           Scheme.Modules.restrictFunctor V.ι ⋙ SheafOfModules.overFunctor _ W
-        let c := selfTorConormalComparison (Γ(Y, U.1) : Type u) (i.ker.ideal U) n
+        let c := selfTorConormalComparison (Γ(Y, U.val) : Type u) (i.ker.ideal U) n
         ∃ (a : (((Scheme.Modules.restrictFunctor V.ι).obj
               (Scheme.Modules.dual Q)).over W) ≅ F.obj (op _))
           (b : F.obj (op _) ≅ (((Scheme.Modules.restrictFunctor V.ι).obj
@@ -79,12 +79,12 @@ theorem selfTor_conormal_dual_chart_iso
   let E := Scheme.Modules.exteriorPower
     ((Scheme.Modules.tensorPullback i).obj i.ker.toModules) n
   obtain ⟨φ, hφ, hcompatible⟩ := exists_compatible_affine_selfTor_maps i n
-  let O (U : Y.affineOpens) : Z.Opens := i ⁻¹ᵁ U.1
+  let O (U : Y.affineOpens) : Z.Opens := i ⁻¹ᵁ U.val
   let f (U : Y.affineOpens) : O U ⟶ (⊤ : Z.Opens) := homOfLE le_top
   have hcover : Sieve.ofArrows O f ∈ Opens.grothendieckTopology Z (⊤ : Z.Opens) := by
     rw [Opens.mem_grothendieckTopology]
     intro x _
-    have hx : i x ∈ (⨆ U : Y.affineOpens, U.1) := by
+    have hx : i x ∈ (⨆ U : Y.affineOpens, U.val) := by
       rw [iSup_affineOpens_eq_top Y]
       trivial
     obtain ⟨U, hU⟩ := TopologicalSpace.Opens.mem_iSup.mp hx

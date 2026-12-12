@@ -206,12 +206,12 @@ theorem exists_hasDirectImageBaseChangeOnPlus_of_smooth {n : ℕ}
   have : CompactSpace Y := QuasiCompact.compactSpace_of_compactSpace (fY ≫ aS)
   -- a finite cover of `Y` by affine opens
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun U : Y.affineOpens ↦ (U : Set Y))
-    (fun U ↦ U.1.isOpen) fun y _ ↦ by
+    (fun U ↦ U.val.isOpen) fun y _ ↦ by
       obtain ⟨_, ⟨U, hU, rfl⟩, hyU, -⟩ :=
         Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ y) isOpen_univ
       exact Set.mem_iUnion.mpr ⟨⟨U, hU⟩, hyU⟩
   let ι := {U // U ∈ t}
-  let V (i : ι) : Y.Opens := i.1.1
+  let V (i : ι) : Y.Opens := i.val.val
   have hV : ⨆ i, V i = ⊤ := by
     refine eq_top_iff.2 fun y _ ↦ ?_
     obtain ⟨U, hU, hyU⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ y))
@@ -220,7 +220,7 @@ theorem exists_hasDirectImageBaseChangeOnPlus_of_smooth {n : ℕ}
       HasDirectImageBaseChangeOnPlus Λ ((V i).ι ≫ fY) (j ∣_ V i)
         ((_root_.DerivedCategory.Plus.singleFunctor _ 0).obj
           ((Etale.upperStar (ModuleCat.{u + 1} Λ) (j ⁻¹ᵁ V i).ι).obj F)) W := by
-    have : IsAffine (V i) := i.1.2
+    have : IsAffine (V i) := i.val.property
     have : IsFiniteLocallyConstantSheaf
         ((Etale.upperStar (ModuleCat.{u + 1} Λ) (j ⁻¹ᵁ V i).ι).obj F) :=
       IsFiniteLocallyConstantSheaf.upperStar _ F

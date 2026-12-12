@@ -66,12 +66,12 @@ theorem positive_refinement_factor
     let J := {j : Fin d.n // d.parent j = i}
     let V : Option J → Opens X
       | none => d.Z i
-      | some j => d.A j.1
+      | some j => d.A j.val
     have hVU : ∀ a, V a ≤ U i := by
       intro a
       cases a with
       | none => exact d.hZU i
-      | some j => simpa only [V, j.2] using d.hAU j.1
+      | some j => simpa only [V, j.property] using d.hAU j.val
     have cover : U i ≤ iSup V := by
       rw [d.hcover i]
       apply sup_le
@@ -79,8 +79,8 @@ theorem positive_refinement_factor
       · exact iSup_le fun j ↦ le_iSup V (some j)
     let sf : ∀ a, P.obj.obj (op (V a))
       | none => 0
-      | some j => d.sign j.1 • (Sigma.ι (fun j ↦ E (d.A j)) j.1).hom.app
-          (op (d.A j.1)) (one (d.A j.1))
+      | some j => d.sign j.val • (Sigma.ι (fun j ↦ E (d.A j)) j.val).hom.app
+          (op (d.A j.val)) (one (d.A j.val))
     have empty_eq (W : Opens X) (hw : W = ⊥) (a b : P.obj.obj (op W)) : a = b := by
       apply TopCat.Presheaf.section_ext P W a b
       intro x hx
@@ -95,16 +95,16 @@ theorem positive_refinement_factor
         | none =>
           cases b with
           | none => exact False.elim (hab rfl)
-          | some j => simpa only [V, j.2] using (d.hdisjointZ j.1).symm.eq_bot
+          | some j => simpa only [V, j.property] using (d.hdisjointZ j.val).symm.eq_bot
         | some j =>
           cases b with
-          | none => simpa only [V, j.2] using (d.hdisjointZ j.1).eq_bot
+          | none => simpa only [V, j.property] using (d.hdisjointZ j.val).eq_bot
           | some k =>
-            have hjk : j.1 ≠ k.1 := by
+            have hjk : j.val ≠ k.val := by
               intro h
               apply hab
               exact congrArg some (Subtype.ext h)
-            exact (d.hdisjoint j.1 k.1 (j.2.trans k.2.symm) hjk).eq_bot
+            exact (d.hdisjoint j.val k.val (j.property.trans k.property.symm) hjk).eq_bot
     obtain ⟨t, ht, _⟩ := P.existsUnique_gluing' V (U i)
       (fun a ↦ homOfLE (hVU a)) cover sf compat
     obtain ⟨li, hli⟩ := abelianIntegerExtension_section_lift X P (U i) t
@@ -125,15 +125,15 @@ theorem positive_refinement_factor
     cases a with
     | none => simpa only [sf, map_zero] using (d.hzero i).symm
     | some j =>
-      change (Sigma.desc d.f).hom.app (op (d.A j.1))
-        (d.sign j.1 • (Sigma.ι (fun j ↦ E (d.A j)) j.1).hom.app
-          (op (d.A j.1)) (one (d.A j.1))) = _
+      change (Sigma.desc d.f).hom.app (op (d.A j.val))
+        (d.sign j.val • (Sigma.ι (fun j ↦ E (d.A j)) j.val).hom.app
+          (op (d.A j.val)) (one (d.A j.val))) = _
       rw [map_zsmul]
-      have he := congrArg (fun f : E (d.A j.1) ⟶ K ↦
-        f.hom.app (op (d.A j.1)) (one (d.A j.1))) (Sigma.ι_comp_desc d.f j.1)
-      change (Sigma.desc d.f).hom.app (op (d.A j.1))
-        ((Sigma.ι (fun j ↦ E (d.A j)) j.1).hom.app
-          (op (d.A j.1)) (one (d.A j.1))) = _ at he
+      have he := congrArg (fun f : E (d.A j.val) ⟶ K ↦
+        f.hom.app (op (d.A j.val)) (one (d.A j.val))) (Sigma.ι_comp_desc d.f j.val)
+      change (Sigma.desc d.f).hom.app (op (d.A j.val))
+        ((Sigma.ι (fun j ↦ E (d.A j)) j.val).hom.app
+          (op (d.A j.val)) (one (d.A j.val))) = _ at he
       rw [he]
       rcases j with ⟨j, hj⟩
       subst i

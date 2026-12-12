@@ -60,49 +60,51 @@ theorem split_top_differential_cancellation_properties
     (SheafOfModules.isQuasicoherent S.ringCatSheaf).prop_of_iso e.symm inferInstance
   have hMflat : M.IsFlatOver (𝟙 S) := by
     intro V U hu
-    let : Module Γ(S, V.1) Γ(N, U.1) := Module.compHom _ ((𝟙 S : S ⟶ S).appLE V.1 U.1 hu).hom
-    have : Module.Flat Γ(S, V.1) Γ(N, U.1) := hflat V U hu
-    let : Module Γ(S, V.1) Γ(M, U.1) :=
-      Module.compHom _ ((𝟙 S : S ⟶ S).appLE V.1 U.1 hu).hom
-    let F := SheafOfModules.evaluation (R := S.ringCatSheaf) (Opposite.op U.1) ⋙
-      ModuleCat.restrictScalars ((𝟙 S : S ⟶ S).appLE V.1 U.1 hu).hom
-    have : Module.Flat Γ(S, V.1) (F.obj N) := hflat V U hu
+    let : Module Γ(S, V.val) Γ(N, U.val) := Module.compHom _ ((𝟙 S : S ⟶ S).appLE V.val U.val
+        hu).hom
+    have : Module.Flat Γ(S, V.val) Γ(N, U.val) := hflat V U hu
+    let : Module Γ(S, V.val) Γ(M, U.val) :=
+      Module.compHom _ ((𝟙 S : S ⟶ S).appLE V.val U.val hu).hom
+    let F := SheafOfModules.evaluation (R := S.ringCatSheaf) (Opposite.op U.val) ⋙
+      ModuleCat.restrictScalars ((𝟙 S : S ⟶ S).appLE V.val U.val hu).hom
+    have : Module.Flat Γ(S, V.val) (F.obj N) := hflat V U hu
     let r := h.map F
     apply Module.Flat.of_retract
-      ((F.map h.i).hom : Γ(M, U.1) →ₗ[Γ(S, V.1)] Γ(N, U.1))
-      ((F.map h.r).hom : Γ(N, U.1) →ₗ[Γ(S, V.1)] Γ(M, U.1))
+      ((F.map h.i).hom : Γ(M, U.val) →ₗ[Γ(S, V.val)] Γ(N, U.val))
+      ((F.map h.r).hom : Γ(N, U.val) →ₗ[Γ(S, V.val)] Γ(M, U.val))
     exact congrArg ModuleCat.Hom.hom r.retract
   have hMfp : M.IsFinitePresentation := by
     have hsections (U : S.affineOpens) :
-        Module.FinitePresentation Γ(S, U.1) Γ(M, U.1) := by
-      have := (quasicoherent_finite_type_affine.{u, u} S).2 N hqc |>.2.2 hfp U.1 U.2
+        Module.FinitePresentation Γ(S, U.val) Γ(M, U.val) := by
+      have := (quasicoherent_finite_type_affine.{u, u} S).2 N hqc |>.2.2 hfp U.val U.property
       have hNflat := hflat U U (by simp)
-      have hid : (𝟙 S : S ⟶ S).appLE U.1 U.1 (by simp) = 𝟙 Γ(S, U.1) := by
+      have hid : (𝟙 S : S ⟶ S).appLE U.val U.val (by simp) = 𝟙 Γ(S, U.val) := by
         simp only [Scheme.Hom.appLE, Scheme.Hom.id_app, homOfLE_refl,
           op_id, Category.id_comp]
         exact S.presheaf.map_id _
-      have : Module.Flat Γ(S, U.1) Γ(N, U.1) := by
-        change @Module.Flat Γ(S, U.1) Γ(N, U.1) _ _
-          (Module.compHom Γ(N, U.1) ((𝟙 S : S ⟶ S).appLE U.1 U.1 (by simp)).hom)
+      have : Module.Flat Γ(S, U.val) Γ(N, U.val) := by
+        change @Module.Flat Γ(S, U.val) Γ(N, U.val) _ _
+          (Module.compHom Γ(N, U.val) ((𝟙 S : S ⟶ S).appLE U.val U.val (by simp)).hom)
           at hNflat
         rw [hid] at hNflat
         exact hNflat
-      have : Module.Projective Γ(S, U.1) Γ(N, U.1) :=
+      have : Module.Projective Γ(S, U.val) Γ(N, U.val) :=
         Module.Flat.projective_of_finitePresentation
-      let i : Γ(M, U.1) →ₗ[Γ(S, U.1)] Γ(N, U.1) :=
-        (h.i.val.app (Opposite.op U.1)).hom
-      let r : Γ(N, U.1) →ₗ[Γ(S, U.1)] Γ(M, U.1) :=
-        (h.r.val.app (Opposite.op U.1)).hom
+      let i : Γ(M, U.val) →ₗ[Γ(S, U.val)] Γ(N, U.val) :=
+        (h.i.val.app (Opposite.op U.val)).hom
+      let r : Γ(N, U.val) →ₗ[Γ(S, U.val)] Γ(M, U.val) :=
+        (h.r.val.app (Opposite.op U.val)).hom
       have hr : r.comp i = LinearMap.id := by
         ext x
-        exact congrArg (fun k : M ⟶ M ↦ k.val.app (Opposite.op U.1) x) h.retract
-      have : Module.Projective Γ(S, U.1) Γ(M, U.1) := Module.Projective.of_split i r hr
-      have : Module.Finite Γ(S, U.1) Γ(M, U.1) :=
+        exact congrArg (fun k : M ⟶ M ↦ k.val.app (Opposite.op U.val) x) h.retract
+      have : Module.Projective Γ(S, U.val) Γ(M, U.val) := Module.Projective.of_split i r hr
+      have : Module.Finite Γ(S, U.val) Γ(M, U.val) :=
         Module.Finite.of_surjective r (fun x ↦ ⟨i x, DFunLike.congr_fun hr x⟩)
       exact Module.finitePresentation_of_projective _ _
-    have (U : S.affineOpens) : (M.over U.1).IsFinitePresentation :=
-      ((quasicoherent_finite_type_affine.{u, u} S).2 M hMqc |>.1 U.1 U.2).2.mpr (hsections U)
-    exact SheafOfModules.IsFinitePresentation.of_coversTop M (fun U : S.affineOpens ↦ U.1)
+    have (U : S.affineOpens) : (M.over U.val).IsFinitePresentation :=
+      ((quasicoherent_finite_type_affine.{u, u} S).2 M hMqc |>.1 U.val U.property).2.mpr (hsections
+          U)
+    exact SheafOfModules.IsFinitePresentation.of_coversTop M (fun U : S.affineOpens ↦ U.val)
       ((Opens.coversTop_iff _ _).mpr (iSup_affineOpens_eq_top S))
   exact ⟨hMflat, hMqc, hMfp⟩
 

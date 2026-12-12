@@ -104,7 +104,7 @@ theorem exists_matrix_limit_of_compatible
     exact fun k ↦ Set.mem_iInter.mp hz k
   dsimp [V] at *
   obtain ⟨t, ht, hsec⟩ := CompactT2.ExtremallyDisconnected.projective
-    (A := S) continuous_id (continuous_fst.comp continuous_subtype_val) hp
+    (A := S) continuous_id (continuous_fst.comp continuous_subtypeVal) hp
   let x : Fin n → C(S, R) := fun i ↦ ⟨fun s ↦ (t s).val.2.1 i, by fun_prop⟩
   refine ⟨x, fun k ↦ ?_⟩
   let a : Fin m → C(S, R) := fun j ↦ ⟨fun s ↦ (t s).val.2.2.1 k j, by fun_prop⟩

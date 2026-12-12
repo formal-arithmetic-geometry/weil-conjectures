@@ -144,7 +144,7 @@ theorem ringKrullDim_adjoin_range_add_one_le {K L C R : Type*} [Field K] [Field 
       exact ⟨a * b, map_mul _ _ _⟩
   let ψ : E ⊗[F] L →+* D := Φ.toRingHom.codRestrict D hΦD
   have hψ : Function.Surjective ψ := fun y ↦ by
-    obtain ⟨x, hx⟩ := hDΦ y y.2
+    obtain ⟨x, hx⟩ := hDΦ y y.property
     exact ⟨x, Subtype.ext hx⟩
   calc ringKrullDim D + 1 ≤ ringKrullDim (E ⊗[F] L) + 1 := by
         gcongr

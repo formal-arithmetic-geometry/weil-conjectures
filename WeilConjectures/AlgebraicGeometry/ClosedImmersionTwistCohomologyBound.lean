@@ -75,7 +75,7 @@ theorem isZero_closedImmersion_twist_above_dimension
     (opensSiteCech X U)
   have hempty : IsEmpty {a : Fin (q + 1) → n // StrictMono a} := by
     refine ⟨fun a ↦ ?_⟩
-    have hc := Fintype.card_le_of_injective a.1 a.2.injective
+    have hc := Fintype.card_le_of_injective a.val a.property.injective
     simp only [Fintype.card_fin, Fintype.card_ulift, n] at hc
     omega
   have hz : IsZero (K.X q) :=

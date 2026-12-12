@@ -97,8 +97,8 @@ private theorem reduction_cokernel (l : ℕ) [Fact l.Prime]
     ∃ h : (l ^ (n + 1) • 𝟙 _) ≫ spEllPointReduction.{u} l E n = 0,
       Nonempty (IsColimit (CokernelCofork.ofπ (spEllPointReduction.{u} l E n) h)) := by
   classical
-  let := PadicAlgCl.normedFieldOfAlgebra l E.1
-  let R := PadicAlgCl.integers l E.1
+  let := PadicAlgCl.normedFieldOfAlgebra l E.val
+  let R := PadicAlgCl.integers l E.val
   let B := spEllQuotient l E n
   let : TopologicalSpace B := ⊥
   let : DiscreteTopology B := ⟨rfl⟩
@@ -126,9 +126,9 @@ private theorem reduction_cokernel (l : ℕ) [Fact l.Prime]
   · intro S b hb
     have hb' (s : S.unop) : q (b.down s) = 0 := by
       exact congrArg (fun z ↦ z.down s) hb
-    choose c hc using fun s ↦ PadicAlgCl.exists_natCast_pow_mul_eq l E.1 (n + 1)
+    choose c hc using fun s ↦ PadicAlgCl.exists_natCast_pow_mul_eq l E.val (n + 1)
       (b.down s) (hb' s)
-    have he := PadicAlgCl.isEmbedding_natCast_pow_mul l E.1 (n + 1)
+    have he := PadicAlgCl.isEmbedding_natCast_pow_mul l E.val (n + 1)
     have hcont : Continuous c := he.isInducing.continuous_iff.mpr (by
       simpa only [Function.comp_def, hc] using b.down.continuous)
     refine ⟨ULift.up ⟨c, hcont⟩, ?_⟩
@@ -161,7 +161,7 @@ private theorem reduction_tensor_isIso (l : ℕ) [Fact l.Prime]
   change P.map (l ^ (n + 1) • 𝟙 _) ▷ M = 0
   rw [Functor.map_nsmul, P.map_id]
   calc
-    _ = P.obj (Profinite.padicIntegersRingObj l E.1) ◁
+    _ = P.obj (Profinite.padicIntegersRingObj l E.val) ◁
         (l ^ (n + 1) • 𝟙 M) := by
       simp only [nsmul_whiskerRight, id_whiskerRight, whiskerLeft_nsmul, whiskerLeft_id]
     _ = 0 := by rw [hm, MonoidalPreadditive.whiskerLeft_zero]
@@ -183,20 +183,20 @@ private theorem bottomMap_isIso (l : ℕ) [Fact l.Prime] :
 private theorem integralMap_comp (l : ℕ) [Fact l.Prime]
     (E : PadicAlgCl.FiniteIntermediateField l) (X : Scheme.{u}) :
     coefficientMap (integralMap l (bottomField l)) X ≫
-        spIntegersMap X l (show (bottomField l).1 ≤ E.1 from bot_le) =
+        spIntegersMap X l (show (bottomField l).val ≤ E.val from bot_le) =
       coefficientMap (integralMap l E) X := by
-  let h : (bottomField l).1 ≤ E.1 := bot_le
-  let := PadicAlgCl.normedFieldOfAlgebra l E.1
-  let := PadicAlgCl.normedFieldOfAlgebra l (bottomField l).1
-  let j : PadicAlgCl.integers l (bottomField l).1 →+* PadicAlgCl.integers l E.1 :=
+  let h : (bottomField l).val ≤ E.val := bot_le
+  let := PadicAlgCl.normedFieldOfAlgebra l E.val
+  let := PadicAlgCl.normedFieldOfAlgebra l (bottomField l).val
+  let j : PadicAlgCl.integers l (bottomField l).val →+* PadicAlgCl.integers l E.val :=
     ((IntermediateField.inclusion h).toRingHom.comp
-      (PadicAlgCl.integers l (bottomField l).1).subtype).codRestrict _ (fun x ↦ x.2)
+      (PadicAlgCl.integers l (bottomField l).val).subtype).codRestrict _ (fun x ↦ x.property)
   have hj : Continuous j :=
     Continuous.subtype_mk
-      ((continuous_induced_rng (f := algebraMap E.1 (PadicAlgCl l))).mpr
-        (show Continuous fun x : PadicAlgCl.integers l (bottomField l).1 ↦
-          algebraMap (bottomField l).1 (PadicAlgCl l) (x : (bottomField l).1) from
-          continuous_induced_dom.comp continuous_subtype_val)) _
+      ((continuous_induced_rng (f := algebraMap E.val (PadicAlgCl l))).mpr
+        (show Continuous fun x : PadicAlgCl.integers l (bottomField l).val ↦
+          algebraMap (bottomField l).val (PadicAlgCl l) (x : (bottomField l).val) from
+          continuous_induced_dom.comp continuous_subtypeVal)) _
   let b := (sheafCompose (coherentTopology Profinite.{u})
     (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
       (Profinite.continuousMapRingSheafMap j hj)
@@ -213,7 +213,7 @@ private theorem integralMap_comp (l : ℕ) [Fact l.Prime]
 
 private def levelFreeMap (l : ℕ) [Fact l.Prime]
     (E : PadicAlgCl.FiniteIntermediateField l) (X : Scheme.{u}) (n : ℕ) :
-    (Mod.free (condensedRingObj (Profinite.padicIntegersRingObj l E.1) X)).obj
+    (Mod.free (condensedRingObj (Profinite.padicIntegersRingObj l E.val) X)).obj
         (Scheme.proEtaleRootsOfUnitySheaf X (l ^ (n + 1))) ⟶
       spIntegralTwistLevel X l E n :=
   freeScalarMap (spEllReduction X l E n) _
@@ -273,7 +273,7 @@ private theorem levelIso_unit (l : ℕ) [Fact l.Prime]
         ((Mod.comap (coefficientMap (integralMap l (bottomField l)) X)).obj
           (spIntegralTwistLevel X l (bottomField l) n)) ≫
       (levelIso l E X n).hom.hom =
-    spEllMap X l (show (bottomField l).1 ≤ E.1 from bot_le) n ⊗ₘ
+    spEllMap X l (show (bottomField l).val ≤ E.val from bot_le) n ⊗ₘ
       𝟙 (Scheme.proEtaleRootsOfUnitySheaf X (l ^ (n + 1))) := by
   let a := coefficientMap (integralMap l E) X
   let a₀ := coefficientMap (integralMap l (bottomField l)) X
@@ -304,7 +304,7 @@ theorem diagonalIntegral_rootLevelScalars (l : ℕ) [Fact l.Prime]
             ((Mod.comap (coefficientMap (integralMap l (bottomField l)) X)).obj
               (spIntegralTwistLevel X l (bottomField l) n)) ≫
           (i.hom.app (op n)).hom =
-        spEllMap X l (show (bottomField l).1 ≤ E.1 from bot_le) n ⊗ₘ
+        spEllMap X l (show (bottomField l).val ≤ E.val from bot_le) n ⊗ₘ
           𝟙 (Scheme.proEtaleRootsOfUnitySheaf X (l ^ (n + 1))) := by
   have hred (K : PadicAlgCl.FiniteIntermediateField l) (n : ℕ) :
       spEllReduction X l K (n + 1) ≫
@@ -315,10 +315,10 @@ theorem diagonalIntegral_rootLevelScalars (l : ℕ) [Fact l.Prime]
     rw [← Functor.map_comp]
     rfl
   have ht (n : ℕ) :
-      spEllMap X l (show (bottomField l).1 ≤ E.1 from bot_le) (n + 1) ≫
+      spEllMap X l (show (bottomField l).val ≤ E.val from bot_le) (n + 1) ≫
           coefficientMap (spEllPointTransition l E n) X =
         coefficientMap (spEllPointTransition l (bottomField l) n) X ≫
-          spEllMap X l (show (bottomField l).1 ≤ E.1 from bot_le) n := by
+          spEllMap X l (show (bottomField l).val ≤ E.val from bot_le) n := by
     have := spEllReduction_epi X l (bottomField l) (n + 1)
     apply (cancel_epi (spEllReduction X l (bottomField l) (n + 1))).mp
     rw [← Category.assoc, spEllMap_spec, Category.assoc, hred E n,

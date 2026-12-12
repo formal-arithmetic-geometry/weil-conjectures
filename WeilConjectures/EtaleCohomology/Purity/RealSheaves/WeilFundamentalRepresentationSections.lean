@@ -246,7 +246,7 @@ theorem exists_globalSections_linearEquiv_invariants (hM : M.IsEquivalenceAt B.t
     refine ⟨fun a b h ↦ LisseMonodromy.sectionsRes_injective hM (F.toLisse hF)
       (congrArg Subtype.val h), fun w ↦ ?_⟩
     obtain ⟨a, ha⟩ := LisseMonodromy.exists_sectionsRes_eq hM (F.toLisse hF) w
-      ((mem_invariants_fundamentalRep_iff D F hF w).1 w.2)
+      ((mem_invariants_fundamentalRep_iff D F hF w).1 w.property)
     exact ⟨a, Subtype.ext ha⟩
   refine ⟨LinearEquiv.ofBijective f₀ hbij, fun v ↦ ?_⟩
   change res (F.globalSections.frobenius v) = fundamentalRep M D F hF γ (res v)

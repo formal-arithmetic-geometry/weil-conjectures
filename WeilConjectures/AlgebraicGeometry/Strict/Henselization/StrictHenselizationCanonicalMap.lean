@@ -75,8 +75,8 @@ theorem strictHenselizationRingPointEvaluation_pointed
     Spec.map (CommRingCat.ofHom (strictHenselizationRingPointEvaluation y)) ≫
       (strictHenselizationCone y).π.app (Opposite.op (Opposite.op j)) ≫
       (Spec (Opposite.unop ((equivSmallModel.{u}
-        (strictHenselizationNeighbourhoods y)).inverse.obj j).1.left)).isoSpec.inv =
-      ((equivSmallModel.{u} (strictHenselizationNeighbourhoods y)).inverse.obj j).2.left := by
+        (strictHenselizationNeighbourhoods y)).inverse.obj j).obj.left)).isoSpec.inv =
+      ((equivSmallModel.{u} (strictHenselizationNeighbourhoods y)).inverse.obj j).val.left := by
   let : HasColimit (strictHenselizationDiagram y) := inferInstance
   let : (strictHenselizationAffineInclusion y).IsEquivalence :=
     strictHenselizationAffineInclusion_isEquivalence y
@@ -105,8 +105,8 @@ private theorem evaluation_eq_of_pointed
       Spec.map (CommRingCat.ofHom ψ) ≫
         (strictHenselizationAffineCone y).π.app (Opposite.op (Opposite.op j)) ≫
         (Spec (Opposite.unop ((equivSmallModel.{u}
-          (strictHenselizationNeighbourhoods y)).inverse.obj j).1.left)).isoSpec.inv =
-        ((equivSmallModel.{u} (strictHenselizationNeighbourhoods y)).inverse.obj j).2.left) :
+          (strictHenselizationNeighbourhoods y)).inverse.obj j).obj.left)).isoSpec.inv =
+        ((equivSmallModel.{u} (strictHenselizationNeighbourhoods y)).inverse.obj j).val.left) :
     ψ = strictHenselizationPointEvaluation y := by
   have he : CommRingCat.ofHom ψ = CommRingCat.ofHom (strictHenselizationPointEvaluation y) := by
     apply (isColimitSmallStrictHenselizationCocone y).hom_ext
@@ -114,7 +114,7 @@ private theorem evaluation_eq_of_pointed
     apply Spec.map_injective
     rw [Spec.map_comp, Spec.map_comp]
     apply (cancel_mono (Spec (Opposite.unop ((equivSmallModel.{u}
-      (strictHenselizationNeighbourhoods y)).inverse.obj j.unop).1.left)).isoSpec.inv).1
+      (strictHenselizationNeighbourhoods y)).inverse.obj j.unop).obj.left)).isoSpec.inv).1
     simp only [Category.assoc]
     exact (hp j.unop).trans (strictHenselizationPointEvaluation_pointed y j.unop).symm
   exact congrArg CommRingCat.Hom.hom he

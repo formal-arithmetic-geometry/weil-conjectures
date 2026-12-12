@@ -166,7 +166,7 @@ private theorem tensor_factor_baseChange_embedding
     intro a b h
     apply hgamma
     simpa only [he] using congrArg e h
-  let e₁ : F₁ ≃ₐ[A₁] G := { e with commutes' := he }
+  let e₁ : F₁ ≃ₐ[A₁] G := .ofCommutes e he
   let f : F →ₐ[A] F₁ := (e₁.restrictScalars A).symm.toAlgHom.comp
     (IsScalarTower.toAlgHom A F G)
   exact ⟨halpha₁, ⟨f⟩⟩
@@ -277,7 +277,7 @@ theorem dvr_normalized_tensor_factor_lift
   let : Module.Finite A₁ S₁ := hfinite₁
   -- Restrict the field embedding to integral elements.
   let i : S →ₐ[A] S₁ :=
-    { toFun := fun x ↦ ⟨f x, x.2.map f |>.tower_top (A := A₁)⟩
+    { toFun := fun x ↦ ⟨f x, x.property.map f |>.tower_top (A := A₁)⟩
       map_one' := by ext; exact map_one f
       map_zero' := by ext; exact map_zero f
       map_add' := by intro x y; ext; exact map_add f (x : F) (y : F)

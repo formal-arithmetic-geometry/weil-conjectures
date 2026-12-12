@@ -45,11 +45,11 @@ private theorem terminal_comparison_bijective
         a.hom.app (op U)
           ((toSheafify (Opens.grothendieckTopology X)
             (yoneda.obj (⊤ : Opens X) ⋙ AddCommGrpCat.free)).app
-              (op U) (FreeAbelianGroup.of h)) =
+              (op U) (FreeAddCommGroup.of h)) =
           (toSheafify (Opens.grothendieckTopology Z)
             (yoneda.obj (⊤ : Opens Z) ⋙ AddCommGrpCat.free)).app
               (op ((Opens.map f).obj U))
-              (FreeAbelianGroup.of ((Opens.map f).map h ≫
+              (FreeAddCommGroup.of ((Opens.map f).map h ≫
                 eqToHom (Opens.map_top f))))
     (M : Sheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{u}) :
     Function.Bijective (fun z : (presheafToSheaf (Opens.grothendieckTopology Z)
@@ -76,7 +76,7 @@ private theorem terminal_comparison_bijective
       let t := toSheafify (Opens.grothendieckTopology Z)
         (yoneda.obj (⊤ : Opens Z) ⋙ AddCommGrpCat.free) ≫ z.hom
       have ht := ConcreteCategory.congr_hom (t.naturality e.op)
-        (FreeAbelianGroup.of (𝟙 (⊤ : Opens Z)))
+        (FreeAddCommGroup.of (𝟙 (⊤ : Opens Z)))
       simp [t, e, r, eZ, sectionEquiv_apply] at ht ⊢
     constructor
     · intro z z' h
@@ -189,11 +189,11 @@ theorem topological_cocycle_naturality
         a.hom.app (op U)
           ((toSheafify (Opens.grothendieckTopology X)
             (yoneda.obj (⊤ : Opens X) ⋙ AddCommGrpCat.free)).app
-              (op U) (FreeAbelianGroup.of h)) =
+              (op U) (FreeAddCommGroup.of h)) =
           (toSheafify (Opens.grothendieckTopology Z)
             (yoneda.obj (⊤ : Opens Z) ⋙ AddCommGrpCat.free)).app
               (op ((Opens.map f).obj U))
-              (FreeAbelianGroup.of ((Opens.map f).map h ≫
+              (FreeAddCommGroup.of ((Opens.map f).map h ≫
                 eqToHom (Opens.map_top f))))
     (τ : ∀ (p : ℕ) (F : Sheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{u}),
       (Sheaf.cohomologyPresheafFunctor (Opens.grothendieckTopology X) p ⋙

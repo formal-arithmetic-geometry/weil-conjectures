@@ -93,11 +93,11 @@ lemma exists_fixed_lift {ℓ : ℕ} [Fact ℓ.Prime] (K : Subgroup G)
       conv_lhs => rw [← QuotientGroup.out_eq' c]
       rfl
     rw [hc, hu]
-    have hu' : ((u : K) : G) ∈ U := u.2
+    have hu' : ((u : K) : G) ∈ U := u.property
     simp only [Subgroup.coe_mul, ρ_mul_apply, mem_stabilizer.1 hu']
   have hps : p.hom.hom.hom s = (Fintype.card (K ⧸ S)) • p.hom.hom.hom y₀ := by
     simp only [s, map_sum, hom_comm_apply p.hom]
-    rw [Finset.sum_congr rfl fun (c : K ⧸ S) _ ↦ hz _ (Quotient.out c).2, Finset.sum_const,
+    rw [Finset.sum_congr rfl fun (c : K ⧸ S) _ ↦ hz _ (Quotient.out c).property, Finset.sum_const,
       Finset.card_univ]
   obtain ⟨j, hj⟩ := hZ (p.hom.hom.hom y₀)
   have hcard : Fintype.card (K ⧸ S) = U.relIndex K := by
@@ -307,9 +307,9 @@ lemma exists_coker₁_sub_eq (X : DiscreteModule.{w} G) (hX : IsPrimary ℓ X)
       ((coker₁ X).obj.ρ τ).asHom.hom y - y = z := by
   obtain ⟨f, hfK, rfl⟩ := exists_fixed_lift _ hχ.not_dvd_relIndex (coker₁π X)
     QuotientAddGroup.mk_surjective (isPrimary_coker₁ hX) z hz
-  have hfK' : χ.toMonoidHom.ker ≤ rightStab G f.1 := fun k hk x ↦
+  have hfK' : χ.toMonoidHom.ker ≤ rightStab G f.val := fun k hk x ↦
     congr_fun (congrArg Subtype.val (hfK k hk)) x
-  obtain ⟨h, hho, hhK, hh⟩ := hχ.exists_mul_sub_eq f.1 f.2 hfK' fun x ↦ hX _
+  obtain ⟨h, hho, hhK, hh⟩ := hχ.exists_mul_sub_eq f.val f.property hfK' fun x ↦ hX _
   let h' : ((coind₁ G).obj X.obj.V).obj.V := ⟨h, hho⟩
   refine ⟨QuotientAddGroup.mk h', fun k hk ↦ ?_, ?_⟩
   · rw [coker₁_ρ_mk]
@@ -369,7 +369,7 @@ noncomputable def tauSubOne :
     fun x k hk ↦ by
       simp only [AddMonoidHom.coe_comp, Function.comp_apply, AddSubgroup.coe_subtype,
         AddMonoidHom.sub_apply, AddMonoidHom.id_apply, map_sub,
-        IsEllAdicQuotient.ρ_mul_conj_apply x.2 hk, x.2 k hk]
+        IsEllAdicQuotient.ρ_mul_conj_apply x.property hk, x.property k hk]
 
 omit [IsTopologicalGroup G] [CompactSpace G] in
 @[simp]
@@ -393,13 +393,13 @@ lemma mem_coindFixed {f : ((coind₁ G).obj X.obj.V).obj.V} :
 noncomputable def coindFixedToFixed :
     coindFixed χ τ X →+ fixedAddSubgroup X χ.toMonoidHom.ker where
   toFun f := ⟨(AddMonoidHom.ofInjective (injective_toCoind₁ X)).symm
-      ⟨(((coind₁ G).obj X.obj.V).obj.ρ τ).asHom.hom f - f, ((mem_coindFixed χ τ X).1 f.2).2⟩,
+      ⟨(((coind₁ G).obj X.obj.V).obj.ρ τ).asHom.hom f - f, ((mem_coindFixed χ τ X).1 f.property).2⟩,
       fun k hk ↦ by
     apply injective_toCoind₁ X
     rw [hom_comm_apply, ofInjective_symm_apply]
     simp only [map_sub,
-      ((mem_coindFixed χ τ X).1 f.2).1 k hk,
-      IsEllAdicQuotient.ρ_mul_conj_apply ((mem_coindFixed χ τ X).1 f.2).1 hk]⟩
+      ((mem_coindFixed χ τ X).1 f.property).1 k hk,
+      IsEllAdicQuotient.ρ_mul_conj_apply ((mem_coindFixed χ τ X).1 f.property).1 hk]⟩
   map_zero' := Subtype.ext <| injective_toCoind₁ X <| by
     rw [ofInjective_symm_apply]
     change (((coind₁ G).obj X.obj.V).obj.ρ τ).asHom.hom 0 - 0 = (toCoind₁ X).hom.hom.hom 0
@@ -441,7 +441,7 @@ omit [CompactSpace G] in
 lemma HOneδ_eq_zero_iff (z : (invariants G).obj (coker₁ X)) :
     HOneδ X z = 0 ↔ ∃ c : ((coind₁ G).obj X.obj.V).obj.V,
       (∀ g, (((coind₁ G).obj X.obj.V).obj.ρ g).asHom.hom c = c) ∧
-        (QuotientAddGroup.mk c : (coker₁ X).obj.V) = z.1 := by
+        (QuotientAddGroup.mk c : (coker₁ X).obj.V) = z.val := by
   constructor
   · intro hz
     obtain ⟨x₂, hx₂⟩ := Abelian.Ext.covariant_sequence_exact₃ (intTrivial G) (shortExact₁ X)
@@ -449,8 +449,8 @@ lemma HOneδ_eq_zero_iff (z : (invariants G).obj (coker₁ X)) :
     obtain ⟨ψ, rfl⟩ := (Abelian.Ext.mk₀_bijective _ _).2 x₂
     rw [Abelian.Ext.mk₀_comp_mk₀] at hx₂
     have hψ := (Abelian.Ext.mk₀_bijective _ _).1 hx₂
-    refine ⟨(homIntTrivialEquiv _ ψ).1, (homIntTrivialEquiv _ ψ).2, ?_⟩
-    have := congrArg (fun φ ↦ (homIntTrivialEquiv (coker₁ X) φ).1) hψ
+    refine ⟨(homIntTrivialEquiv _ ψ).val, (homIntTrivialEquiv _ ψ).property, ?_⟩
+    have := congrArg (fun φ ↦ (homIntTrivialEquiv (coker₁ X) φ).val) hψ
     simp only [AddEquiv.apply_symm_apply] at this
     exact this
   · rintro ⟨c, hc, hcz⟩
@@ -460,7 +460,7 @@ lemma HOneδ_eq_zero_iff (z : (invariants G).obj (coker₁ X)) :
       rw [AddEquiv.apply_symm_apply]
       refine Subtype.ext (hcz.symm.trans ?_)
       change _ = QuotientAddGroup.mk
-        ((homIntTrivialEquiv _ ((homIntTrivialEquiv _).symm ⟨c, hc⟩)).1)
+        ((homIntTrivialEquiv _ ((homIntTrivialEquiv _).symm ⟨c, hc⟩)).val)
       rw [AddEquiv.apply_symm_apply]
     rw [HOneδ_apply, this, ← Abelian.Ext.mk₀_comp_mk₀,
       Abelian.Ext.comp_assoc_of_second_deg_zero, (shortExact₁ X).comp_extClass,
@@ -484,11 +484,11 @@ lemma forall_ρ_eq {x : X.obj.V} (hxK : ∀ k ∈ χ.toMonoidHom.ker, (X.obj.ρ 
 /-- `H⁰(G, X)` is the kernel of `τ - 1` on the `ker χ`-invariants. -/
 noncomputable def HZeroAddEquiv : H G X 0 ≃+ (tauSubOne χ τ X).ker :=
   (H_zero_addEquiv X).trans
-    { toFun x := ⟨⟨x.1, fun k _ ↦ x.2 k⟩, Subtype.ext (by
+    { toFun x := ⟨⟨x.val, fun k _ ↦ x.property k⟩, Subtype.ext (by
         rw [coe_tauSubOne_apply]
-        exact sub_eq_zero.2 (x.2 τ))⟩
-      invFun x := ⟨x.1.1, hχ.forall_ρ_eq X x.1.2 (by
-        have h := congrArg Subtype.val (AddMonoidHom.mem_ker.1 x.2)
+        exact sub_eq_zero.2 (x.property τ))⟩
+      invFun x := ⟨x.val.val, hχ.forall_ρ_eq X x.val.property (by
+        have h := congrArg Subtype.val (AddMonoidHom.mem_ker.1 x.property)
         rw [coe_tauSubOne_apply, ZeroMemClass.coe_zero, sub_eq_zero] at h
         exact h)⟩
       left_inv _ := rfl
@@ -502,14 +502,14 @@ noncomputable def coindFixedToInvariants :
     fun f ↦ hχ.forall_ρ_eq (coker₁ X) (fun k hk ↦ by
       simp only [AddMonoidHom.coe_comp, Function.comp_apply, AddSubgroup.coe_subtype,
         QuotientAddGroup.mk'_apply]
-      rw [coker₁_ρ_mk, ((mem_coindFixed χ τ X).1 f.2).1 k hk]) (by
+      rw [coker₁_ρ_mk, ((mem_coindFixed χ τ X).1 f.property).1 k hk]) (by
       simp only [AddMonoidHom.coe_comp, Function.comp_apply, AddSubgroup.coe_subtype,
         QuotientAddGroup.mk'_apply]
       rw [coker₁_ρ_mk, QuotientAddGroup.eq_iff_sub_mem]
-      exact ((mem_coindFixed χ τ X).1 f.2).2)
+      exact ((mem_coindFixed χ τ X).1 f.property).2)
 
 lemma coe_coindFixedToInvariants_apply (f : coindFixed χ τ X) :
-    (hχ.coindFixedToInvariants X f).1 = (QuotientAddGroup.mk f.1 : (coker₁ X).obj.V) :=
+    (hχ.coindFixedToInvariants X f).val = (QuotientAddGroup.mk f.val : (coker₁ X).obj.V) :=
   rfl
 
 variable {X}
@@ -518,20 +518,20 @@ lemma surjective_coindFixedToInvariants (hX : IsPrimary ℓ X) :
     Function.Surjective (hχ.coindFixedToInvariants X) := by
   intro z
   obtain ⟨f, hfK, hf⟩ := exists_fixed_lift _ hχ.not_dvd_relIndex (coker₁π X)
-    QuotientAddGroup.mk_surjective (isPrimary_coker₁ hX) z.1 fun k _ ↦ z.2 k
+    QuotientAddGroup.mk_surjective (isPrimary_coker₁ hX) z.val fun k _ ↦ z.property k
   have hτ : (((coind₁ G).obj X.obj.V).obj.ρ τ).asHom.hom f - f ∈ toCoind₁Range X := by
     rw [← QuotientAddGroup.eq_iff_sub_mem, ← coker₁_ρ_mk]
     simp only [coker₁π_apply] at hf
     rw [hf]
-    exact z.2 τ
+    exact z.property τ
   exact ⟨⟨f, hfK, hτ⟩, Subtype.ext hf⟩
 
 lemma surjective_coindFixedToFixed (hX : IsPrimary ℓ X) :
     Function.Surjective (coindFixedToFixed χ τ X) := by
   intro x
   let F := (toCoind₁ X).hom.hom.hom x
-  obtain ⟨h, hho, hhK, hh⟩ := hχ.exists_mul_sub_eq F.1 F.2
-    (fun k hk y ↦ by simp [F, x.2 k hk]) fun y ↦ hX _
+  obtain ⟨h, hho, hhK, hh⟩ := hχ.exists_mul_sub_eq F.val F.property
+    (fun k hk y ↦ by simp [F, x.property k hk]) fun y ↦ hX _
   let h' : ((coind₁ G).obj X.obj.V).obj.V := ⟨h, hho⟩
   have hτ : (((coind₁ G).obj X.obj.V).obj.ρ τ).asHom.hom h' - h' = F :=
     Subtype.ext (funext fun y ↦ hh y)
@@ -546,7 +546,7 @@ lemma surjective_coindFixedToFixed (hX : IsPrimary ℓ X) :
 lemma HOneδ_coindFixedToInvariants_eq_zero_iff (f : coindFixed χ τ X) :
     HOneδ X (hχ.coindFixedToInvariants X f) = 0 ↔
       coindFixedToFixed χ τ X f ∈ (tauSubOne χ τ X).range := by
-  have hf := (mem_coindFixed χ τ X).1 f.2
+  have hf := (mem_coindFixed χ τ X).1 f.property
   rw [HOneδ_eq_zero_iff, coe_coindFixedToInvariants_apply]
   constructor
   · rintro ⟨c, hc, hcf⟩
@@ -561,9 +561,9 @@ lemma HOneδ_coindFixedToInvariants_eq_zero_iff (f : coindFixed χ τ X) :
   · rintro ⟨x', hx'⟩
     have h1 := toCoind₁_coindFixedToFixed χ τ X f
     rw [← hx', coe_tauSubOne_apply, map_sub, hom_comm_apply] at h1
-    refine ⟨f.1 - (toCoind₁ X).hom.hom.hom x', fun g ↦ ?_, ?_⟩
+    refine ⟨f.val - (toCoind₁ X).hom.hom.hom x', fun g ↦ ?_, ?_⟩
     · refine hχ.forall_ρ_eq _ (fun k hk ↦ ?_) ?_ g
-      · rw [map_sub, hf.1 k hk, ← hom_comm_apply, x'.2 k hk]
+      · rw [map_sub, hf.1 k hk, ← hom_comm_apply, x'.property k hk]
       · rw [map_sub, ← hom_comm_apply, hom_comm_apply]
         rw [eq_sub_iff_add_eq] at h1
         rw [← h1]
@@ -628,10 +628,10 @@ topological generator. -/
 noncomputable def HZeroPadicIntAddEquiv :
     H (Multiplicative ℤ_[ℓ]) M 0 ≃+ (padicIntTauSubOne M).ker :=
   (H_zero_addEquiv M).trans
-    { toFun x := ⟨x.1, by simp [x.2 (.ofAdd 1)]⟩
-      invFun x := ⟨x.1, (isEllAdicQuotient_id ℓ).forall_ρ_eq M
+    { toFun x := ⟨x.val, by simp [x.property (.ofAdd 1)]⟩
+      invFun x := ⟨x.val, (isEllAdicQuotient_id ℓ).forall_ρ_eq M
         (fun k hk ↦ by rw [mem_ker_id_iff.1 hk, ρ_one_apply])
-        (sub_eq_zero.1 (AddMonoidHom.mem_ker.1 x.2))⟩
+        (sub_eq_zero.1 (AddMonoidHom.mem_ker.1 x.property))⟩
       left_inv _ := rfl
       right_inv _ := rfl
       map_add' _ _ := rfl }
@@ -640,7 +640,7 @@ noncomputable def HZeroPadicIntAddEquiv :
 noncomputable def fixedAddSubgroupIdAddEquiv :
     fixedAddSubgroup M (ContinuousMonoidHom.id (Multiplicative ℤ_[ℓ])).toMonoidHom.ker ≃+
       M.obj.V where
-  toFun x := x.1
+  toFun x := x.val
   invFun x := ⟨x, fun k hk ↦ by rw [mem_ker_id_iff.1 hk, ρ_one_apply]⟩
   left_inv _ := rfl
   right_inv _ := rfl
@@ -655,7 +655,7 @@ noncomputable def HOnePadicIntAddEquiv (hM : IsPrimary ℓ M) :
       ext y
       constructor
       · rintro ⟨_, ⟨x, rfl⟩, rfl⟩
-        exact ⟨x.1, rfl⟩
+        exact ⟨x.val, rfl⟩
       · rintro ⟨x, rfl⟩
         exact ⟨_, ⟨(fixedAddSubgroupIdAddEquiv M).symm x, rfl⟩, rfl⟩)
 

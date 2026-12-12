@@ -112,12 +112,12 @@ variable
       ((Scheme.Modules.tensorPullback g).obj E))
     (b : Scheme.GradedAlgebraData.PullbackData g (SymmetricAlgebraSheaf.gradedAlgebraData E)
       (SymmetricAlgebraSheaf.gradedAlgebraData ((Scheme.Modules.tensorPullback g).obj E)))
-    (hb : ∀ (U : S.affineOpens) (W : X.affineOpens) (h : W.1 ≤ g ⁻¹ᵁ U.1)
-      (m : E.val.obj (op U.1)),
-      b.map h (SymmetricAlgebra.ι Γ(S, U.1) _ m) =
-        SymmetricAlgebra.ι Γ(X, W.1) _
+    (hb : ∀ (U : S.affineOpens) (W : X.affineOpens) (h : W.val ≤ g ⁻¹ᵁ U.val)
+      (m : E.val.obj (op U.val)),
+      b.map h (SymmetricAlgebra.ι Γ(S, U.val) _ m) =
+        SymmetricAlgebra.ι Γ(X, W.val) _
           (((Scheme.Modules.tensorPullback g).obj E).presheaf.map (homOfLE h).op
-            (Scheme.Modules.tensorPullbackSection g E U.1 m)))
+            (Scheme.Modules.tensorPullbackSection g E U.val m)))
     (e : (Scheme.Modules.tensorPullback
         (b.relProjComparison ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom)).obj E =
       (Scheme.Modules.tensorPullback
@@ -148,14 +148,14 @@ private theorem normalized_quotient_factor :
   let k := b.relProjComparison
   let p := A.relProjHom
   let p' := A'.relProjHom
-  have hlocal (U₀ : S.affineOpens) (V : X.affineOpens) (hV : V.1 ≤ g ⁻¹ᵁ U₀.1) :
+  have hlocal (U₀ : S.affineOpens) (V : X.affineOpens) (hV : V.val ≤ g ⁻¹ᵁ U₀.val) :
       ∃ v : (tensorPullback (A'.relProjι V)).obj P ⟶
           (tensorPullback (A'.relProjι V)).obj D'.line,
         (tensorPullback (A'.relProjι V)).map q ≫ v =
           (tensorPullback (A'.relProjι V)).map q' :=
     normalized_pullback_quotient_chart_factor g E D D' b hb e U₀ V hV
   let J := Scheme.GradedAlgebraData.PullbackData.Pairs g
-  let j (a : J) := A'.relProjι a.1.1
+  let j (a : J) := A'.relProjι a.val.1
   have hcover : ∀ y : A'.relProj, ∃ a : J, y ∈ (j a).opensRange := by
     intro y
     obtain ⟨a, ha⟩ :=
@@ -164,7 +164,7 @@ private theorem normalized_quotient_factor :
     rwa [← A'.relProjHom_preimage]
   let : Epi D.quotient := D.surjective
   let : Epi q := epi_comp_pullback k p E D.line D.quotient
-  exact factor_of_chart_factors j hcover q q' (fun a ↦ hlocal a.1.2 a.1.1 a.2)
+  exact factor_of_chart_factors j hcover q q' (fun a ↦ hlocal a.val.2 a.val.1 a.property)
 
 end Factorization
 
@@ -178,14 +178,14 @@ private theorem coefficients_for_definitions {S : Scheme.{u}} (E : S.Modules)
     let P := P₀
     let q : M ⟶ P := q₀
     let q' : M ⟶ N := q₁
-    ∀ (U : S.affineOpens) (W : T.Opens) (h : W ≤ f ⁻¹ᵁ U.1)
+    ∀ (U : S.affineOpens) (W : T.Opens) (h : W ≤ f ⁻¹ᵁ U.val)
       (x : T) (Z : T.Opens) (hZW : Z ≤ W) (_hx : x ∈ Z)
-      (a : Γ(P, Z)) (c : Γ(E, U.1) → Γ(T, Z)),
-      (∀ t : Γ(E, U.1),
-        let s := M.presheaf.map (homOfLE (hZW.trans h)).op (s₀ U.1 t)
+      (a : Γ(P, Z)) (c : Γ(E, U.val) → Γ(T, Z)),
+      (∀ t : Γ(E, U.val),
+        let s := M.presheaf.map (homOfLE (hZW.trans h)).op (s₀ U.val t)
         q.app Z s = c t • a) →
-      ∃ b' : Γ(N, Z), ∀ t : Γ(E, U.1),
-        let s := M.presheaf.map (homOfLE (hZW.trans h)).op (s₀ U.1 t)
+      ∃ b' : Γ(N, Z), ∀ t : Γ(E, U.val),
+        let s := M.presheaf.map (homOfLE (hZW.trans h)).op (s₀ U.val t)
         q'.app Z s = c t • b' := by
   intro T M P q q' U W h x Z hZW _hx a c hc
   obtain ⟨v, hv⟩ := hf
@@ -207,12 +207,12 @@ theorem normalized_pullback_generator_local_coefficients_qprime
       ((Scheme.Modules.tensorPullback g).obj E))
     (b : Scheme.GradedAlgebraData.PullbackData g (SymmetricAlgebraSheaf.gradedAlgebraData E)
       (SymmetricAlgebraSheaf.gradedAlgebraData ((Scheme.Modules.tensorPullback g).obj E)))
-    (hb : ∀ (U : S.affineOpens) (W : X.affineOpens) (h : W.1 ≤ g ⁻¹ᵁ U.1)
-      (m : E.val.obj (op U.1)),
-      b.map h (SymmetricAlgebra.ι Γ(S, U.1) _ m) =
-        SymmetricAlgebra.ι Γ(X, W.1) _
+    (hb : ∀ (U : S.affineOpens) (W : X.affineOpens) (h : W.val ≤ g ⁻¹ᵁ U.val)
+      (m : E.val.obj (op U.val)),
+      b.map h (SymmetricAlgebra.ι Γ(S, U.val) _ m) =
+        SymmetricAlgebra.ι Γ(X, W.val) _
           (((Scheme.Modules.tensorPullback g).obj E).presheaf.map (homOfLE h).op
-            (Scheme.Modules.tensorPullbackSection g E U.1 m)))
+            (Scheme.Modules.tensorPullbackSection g E U.val m)))
     (e : (Scheme.Modules.tensorPullback
         (b.relProjComparison ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom)).obj E =
       (Scheme.Modules.tensorPullback
@@ -232,21 +232,21 @@ theorem normalized_pullback_generator_local_coefficients_qprime
         (SymmetricAlgebraSheaf.gradedAlgebraData
           ((Scheme.Modules.tensorPullback g).obj E)).relProjHom g).hom.app E ≫ D'.quotient
     ∀ (U : S.affineOpens) (W : T.Opens) (h : W ≤
-      (b.relProjComparison ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom) ⁻¹ᵁ U.1)
+      (b.relProjComparison ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom) ⁻¹ᵁ U.val)
       (x : T) (Z : T.Opens) (hZW : Z ≤ W) (_hx : x ∈ Z)
-      (a : Γ(P, Z)) (c : Γ(E, U.1) → Γ(T, Z)),
-      (∀ t : Γ(E, U.1),
+      (a : Γ(P, Z)) (c : Γ(E, U.val) → Γ(T, Z)),
+      (∀ t : Γ(E, U.val),
         let s := M.presheaf.map (homOfLE (hZW.trans h)).op
           (Scheme.Modules.tensorPullbackSection
             (b.relProjComparison ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom)
-            E U.1 t)
+            E U.val t)
         q.app Z s = c t • a) →
       ∃ (b' : Γ(D'.line, Z)),
-        ∀ t : Γ(E, U.1),
+        ∀ t : Γ(E, U.val),
           let s := M.presheaf.map (homOfLE (hZW.trans h)).op
             (Scheme.Modules.tensorPullbackSection
               (b.relProjComparison ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom)
-              E U.1 t)
+              E U.val t)
           q'.app Z s = c t • b' := by
   exact coefficients_for_definitions E
     (SymmetricAlgebraSheaf.gradedAlgebraData ((tensorPullback g).obj E)).relProj

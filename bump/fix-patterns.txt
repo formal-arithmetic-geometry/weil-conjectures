@@ -1,172 +1,277 @@
-natDegree_X_pow_sub_C {a} -> natDegree_X_pow_sub_C (a) (now explicit)
-FiniteField.X_pow_card_sub_X_ne_zero K h -> Polynomial.X_pow_sub_X_ne_zero h
-FiniteField.X_pow_card_sub_X_natDegree_eq K h -> Polynomial.natDegree_X_pow_sub_X h
-ordFrac_eq_ord (hx : x ≠ 0) -> ordFrac_eq_ord (no nonzero hypothesis)
-FiniteField.X_pow_card_pow_sub_X_ne_zero K hn hp -> Polynomial.X_pow_sub_X_ne_zero (Nat.one_lt_pow hn hp)
-FiniteField.X_pow_card_pow_sub_X_natDegree_eq K hn hp -> Polynomial.natDegree_X_pow_sub_X (Nat.one_lt_pow hn hp)
-Module.End.mul_apply -> mul_apply_eq_comp
-Module.End.one_apply -> one_apply_eq_self
-Module.End.pow_apply -> pow_apply_eq_iterate
-Subgroup.Normal.conj_mem ‹_› n hn g -> Subgroup.Normal.conj_mem n hn g (instance arg now inst-implicit)
-sub_apply (Matrix, now protected) -> Matrix.sub_apply  [also Matrix.{one,mul,zero,add,smul,neg,sum,natCast,intCast}_apply protected]
-nnnorm_mul -> nnNorm_mul
-nnnorm_pow -> nnNorm_pow
-nnnorm_inv -> nnNorm_inv
-padicValNat lemmas -> multiplicity lemmas (Padic.valuation_natCast now gives multiplicity; use padicValNat_def to bridge)
-Subgroup.Normal.conj_mem hN n hn g -> Subgroup.Normal.conj_mem (H := H) n hn g (Normal is now a class; instance arg is inst-implicit)
-CategoryTheory.leftExactFunctor_le_additiveFunctor -> CategoryTheory.preservesFiniteLimits_le_additiveFunctor
-CategoryTheory.leftExactFunctor_iff -> CategoryTheory.ObjectProperty.preservesFiniteLimits_iff
-add_apply (LinearMap, inside namespace LinearMap) -> LinearMap.add_apply
-Submodule.IsLattice (with span_eq_top) -> Submodule.IsFullLattice; Module.Basis.extendOfIsLattice -> Module.Basis.extendOfIsFullLattice; IsLattice.finrank_of_pi -> IsFullLattice.finrank_eq + Module.finrank_fintype_fun_eq_card; Module.Free from IsLattice now via Submodule.IsLattice.free K M (theorem)
-IsLocalRing.maximalIdeal_le_jacobson now gives ≤ (⊥).jacobson; bridge via Ideal.jacobson_bot
-MultilinearMap R M N -> MultilinearMap (.id R) M N  (or (Π i, M i) →ₘₗ[R] N)
-smul_apply / zero_apply / sub_apply (resolved via open LinearMap) -> LinearMap.smul_apply / LinearMap.zero_apply / LinearMap.sub_apply (root versions now need IsSMulApply/IsZeroApply which LinearMap lacks)
-Set.Finite.to_subtype on {x // p x} (Set is now a structure; no longer unifies) -> Finite.of_injective into the finite set
-Nat.strong_induction_on alternative `| h n ih` -> `| ind n ih`
-isLocalHom_of_le_jacobson_bot -> isLocalHom_of_le_jacobson
-IsAdicComplete.le_jacobson_bot -> IsAdicComplete.le_jacobson
-TopCat.instCategorySheaf -> (removed; drop from dsimp/simp lists)
-curry / uncurry (MonoidalClosed, under `open MonoidalClosed`) -> MonoidalClosed.curry / MonoidalClosed.uncurry
-Polynomial.coeff (as function `coeff p n`) -> p.coeff n
-zpow_neg (ambiguous with Matrix.zpow_neg under `open Matrix`) -> _root_.zpow_neg
-Set-valued `fun x ↦ p x` -> `{x | p x}` (Set is now a structure)
-Subtype.mono_coe B (B : Set) -> Subtype.mono_coe (· ∈ B)
-Mathlib.CategoryTheory.ObjectProperty.FunctorCategory.PreservesLimits (closure instances) -> Mathlib.CategoryTheory.ObjectProperty.FunctorCategory.ExactColimits
-LinearMap.liftBaseChange_comp -> LinearMap.comp_liftBaseChange (old statement l' ∘ₗ l.liftBaseChange A = ...; name now reused for a different lemma, no deprecation)
-Polynomial.coeff_monomial -> Polynomial.coeff_monomial_apply (old if-form; coeff_monomial now gives Finsupp.single)
-Polynomial.coeff_smul -> AddMonoidAlgebra.coeff_smul_apply
-Polynomial.ext fun n => .. -> AddMonoidAlgebra.ext <| Finsupp.ext fun n => ..
-Module.End.mul_apply -> mul_apply_eq_comp (unqualified mul_apply now means pointwise IsMulApply)
-add_apply (open Matrix, unqualified) -> Matrix.add_apply (Matrix.*_apply lemmas now protected: add/mul/one/smul/zero/neg/sub/sum/natCast/intCast_apply)
-X_pow_sub_C_irreducible_of_prime -> irreducible_X_pow_sub_C_of_prime
-Ideal.mem_jacobson_bot -> Ring.mem_jacobson_iff
-TopCat.Sheaf.comp_app -> ObjectProperty.FullSubcategory.comp_hom + NatTrans.comp_app
-IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top -> IsLocalRing.ringJacobson_eq_maximalIdeal
-Ideal.isUnit_of_sub_one_mem_jacobson_bot -> Ideal.isUnit_of_sub_one_mem_jacobson
-Nat.strong_induction_on alternative | h -> | ind
-Polynomial.natDegree_X_pow_sub_C (implicit a) -> Polynomial.natDegree_X_pow_sub_C a (a now explicit)
-add_apply/neg_apply/smul_apply (inside namespace LinearMap, unqualified) -> LinearMap.add_apply etc. (LinearMap.*_apply now protected; generic _root_ versions need IsAddApply instances)
-Subtype.mono_coe (s : Set α) -> Subtype.mono_coe (· ∈ s) (Set no longer unfolds to a predicate)
-IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top (for Ring.jacobson R) -> IsLocalRing.ringJacobson_eq_maximalIdeal
-IsArtinianRing.isNilpotent_nilradical -> IsArtinianRing.isNilpotent_nilradical R (R now explicit)
-HenselianRing.jac : I ≤ (⊥ : Ideal R).jacobson -> I ≤ Ring.jacobson R (use Ideal.jacobson_bot to convert)
-IsLocalRing.maximalIdeal_le_jacobson _ (as proof of maximalIdeal R ≤ Ring.jacobson R) -> (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
-IsLocalRing.local_hom_TFAE -> IsLocalRing.local_hom_tfae
-Sylow.exists_subgroup_card_pow_prime_le -> Sylow.exists_subgroup_card_pow_prime_ge (old name reused for a different lemma)
-# agent1: universe-unification failure: `rw/erw/simp [Pi.lift_comp_π, Pi.map_π, Linear.comp_units_smul]` in `ModuleCat Γ(X, ⊤)` fails with "failed to synthesize Category.{u, u + 1} (ModuleCat ↑(...obj (op ⊤)))" -> pass the category explicitly: `Pi.lift_comp_π (C := ModuleCat.{u} Γ(X, ⊤))` (erw with it may time out; use rw)
-# agent1: `Tuple.eq_sort_iff` now states `σ = sort f ↔ Monotone (f ∘ σ) ∧ IsStable f σ` (IsStable uses ≤/≤, not </<). Repo's `cechStableSort` (AlternatingCechSortingOperators) still has the old strict form, so `Tuple.eq_sort_iff.mpr h` / `.mp rfl` on cechStableSort break. Fix used (private helper per file): `cechStableSort_iff_eq_sort : cechStableSort t σ ↔ σ = Tuple.sort t` (proof: rw [Tuple.eq_sort_iff, cechStableSort]; and_congr_right; lt_or_eq / lt_of_le_of_ne with σ.injective.ne). Recommend making it public in AlternatingCechSortingOperators.lean. Also `simp only [cechStableSort, ← Tuple.eq_sort_iff]` sites (AlternatingCechFirstSortingIdentity, AlternatingCechSortingBoundaryTransport) will break the same way -> `simp only [cechStableSort_iff_eq_sort]`.
-# agent1: `Subtype.mono_coe T.affineOpens` -> `Subtype.mono_coe (· ∈ T.affineOpens)`
-# agent1: whole-proof heartbeat overflow (timeout reported at decl start, e.g. InverseImageStalkScalarTransport 209k): extract an independent `have` block into a private lemma
-[import] kernelOpOp / cokernelOpOp unknown -> import Mathlib.CategoryTheory.Abelian.Opposite
-[import] Functor.preservesHomology_of_preservesEpis_and_kernels unknown -> import Mathlib.CategoryTheory.Abelian.Exact
-[import] Functor.preservesFiniteColimits_iff_forall_exact_map_and_epi / preservesFiniteColimits_of_preservesHomology unknown -> import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
-[import] AddCommGrpCat.epi_iff_surjective / mono_iff_injective unknown -> import Mathlib.Algebra.Category.Grp.EpiMono
-[simp] simp no longer proves (f + g) ▷ M = f ▷ M + g ▷ M in ModuleCat -> exact MonoidalPreadditive.add_whiskerRight _ _
-[Set] `.mono fun s (hs : s ≠ 0) => ?_` (Set.Infinite.mono with a lambda as subset proof) -> `.mono ?_` then `intro s (hs : s ≠ 0)`
-[agent2] Polynomial.toFinsuppIso / toFinsuppIso_apply / support_toFinsupp / toFinsupp_apply deprecated ("Now a tautology"; Polynomial is now R[ℕ] itself): drop them (use AddMonoidAlgebra.coeffEquiv directly on Polynomial; p.support is defeq p.coeff.support)
-[agent2] Missing PreservesEpimorphisms/IsFiniteType instances on iterated over-sites (timeouts at typeclass): add local `have : ∀ b Y, HasWeakSheafify (((J.over _).over _).over Y) AddCommGrpCat := inferInstance` and `WEqualsLocallyBijective` similarly; for `toSheaf` epi: local haves HasSheafify, WEqualsLocallyBijective, PreservesFiniteColimits T, T.PreservesEpimorphisms
-# agent1: with lakefile maxSynthPendingDepth=3, instance search for `HasSheafify/WEqualsLocallyBijective/HasWeakSheafify (((Opens.grothendieckTopology X).over U).over V) AddCommGrpCat` is near/over the 20000 synth budget and gets redone after every local-instance change (cache flush). Fix (FiniteTypeModuleSupportClosed): tiny private lemmas `hasSheafify_over_over`, `wEqualsLocallyBijective_over_over`, `hasWeakSheafify_over`, ... proved by `inferInstance`, then `have := ...` them at the top of the proof. Also `GeneratingSections.map F (Iso.refl _)` defeq is expensive: give η an explicit type via `let η : unit S ≅ F.obj (unit R) := Iso.refl _`; `(G.map F η).IsFiniteType` -> `⟨hG.finite⟩`. NOTE `lake env lean` does not apply lakefile leanOptions; pass -DmaxSynthPendingDepth=3 to reproduce.
-# agent1: `Functor.map_mono F f` with F only known IsRightAdjoint: PreservesMonomorphisms synth times out -> `have : PreservesLimitsOfShape WalkingCospan F := inferInstance; have : F.PreservesMonomorphisms := preservesMonomorphisms_of_preservesLimitsOfShape _`
-# agent1: padicValNat -> multiplicity refactor (Mathlib #43722): deprecated aliases point to `multiplicity` statements, so they no longer rewrite `padicValNat`. `padicValNat.prime_pow` -> `Nat.padicValNat_def, Nat.multiplicity_prime_pow`; `sub_one_mul_padicValNat_factorial_lt_of_ne_zero` -> `sub_one_mul_multiplicity_factorial_lt_of_ne_zero` + `rw [← Nat.padicValNat_def] at this`. Bridge: `Nat.padicValNat_def : padicValNat p n = multiplicity p n`.
-# agent1: nnnorm_inv -> nnNorm_inv ; coe_nnnorm -> coe_nnNorm (deprecations)
-# agent1: leftExactFunctor_le_additiveFunctor -> preservesFiniteLimits_le_additiveFunctor ; `rw [leftExactFunctor_iff]` -> `rw [ObjectProperty.preservesFiniteLimits_iff]`
-# agent1: `FiniteField.X_pow_card_sub_X_natDegree_eq K hp` (deprecated alias, different args) -> `Polynomial.natDegree_X_pow_sub_X (R := K) hp`
-[agent2] AddCommGrpCat.mono_iff_injective / epi_iff_surjective unknown -> add `import Mathlib.Algebra.Category.Grp.EpiMono`; ShortComplex.exact_cokernel -> `import Mathlib.CategoryTheory.Abelian.Exact`
-[agent2] `(F.rightDerived n).Additive` no longer found after `dsimp [RingedSpace.moduleCohomology]` (ModuleCat category instance mismatch): use `unfold RingedSpace.moduleCohomology` + `import WeilConjectures.Mathlib.CategoryTheory.Abelian.RightDerived`
-[agent2] Finite of a subtype `{i // p i}` via `Set.Finite.to_subtype`: state `hs : {i | p i}.Finite` first, then `exact hs.to_subtype`
-[agent2] Kernel deterministic timeout in long proofs (kernel heartbeats per declaration): split rfl/simp-closed subgoals into separate private lemmas
-[agent2] Goal/hyp instance-path mismatch (`X.Opens` via SheafedSpace vs `PresheafedSpace.carrier.str`) making `▸`/`change` time out: elaborate motive `let P := fun D' ↦ ...` without binder type and `change P (...)` at proof start
-# (agent B2) ClosedImmersionPushforward*/ConstantSubsheaf*/AbelianSheafFiniteGenerationExhaustion
-missing HasSheafify/Abelian (Sheaf (Opens.grothendieckTopology _) AddCommGrpCat) -> public import Mathlib.Algebra.Category.Grp.FilteredColimits
-HasColimit (Discrete.functor ...) timeout in TopCat.Sheaf AddCommGrpCat X -> copy local high-priority HasColimitsOfShape shortcut instance from ConstantSubsheafStalkBound.lean
-instance search no longer finds (TopCat.Sheaf.pushforward A f).IsRightAdjoint / PreservesZeroMorphisms when source is `TopCat.of Z` (Z : Set X) (carrier unfolds to ↥Z in discr. tree) -> local instance via `have := instIsRightAdjointPushforward (A := AddCommGrpCat) f; inferInstance` (+ import Mathlib.Topology.Sheaves.Functors, Mathlib.CategoryTheory.Limits.Preserves.Shapes.Zero); likewise stalk functors on TopCat.of Z: prove generically for Y : TopCat then specialize
-AddCommGrpCat.epi_iff_surjective (unknown) -> import Mathlib.Algebra.Category.Grp.EpiMono
-ShortComplex.ab_exact_iff (unknown) -> import Mathlib.Algebra.Homology.ShortComplex.Ab
-Functor.preservesHomology_of_preservesEpis_and_kernels (unknown) -> import Mathlib.CategoryTheory.Abelian.Exact
-Functor.preservesFiniteColimits_of_preservesHomology / preservesFiniteLimits_iff_forall_exact_map_and_mono (unknown) -> import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
-`distinguishedTriangles := P` / `def : Set _ := fun T ↦ …` -> `{T | P T}` / `{T | …}` (Set is a structure)
-ShortComplex.homologyMap (𝟙 _) no longer simp-reduced through mapHomologyIso unfolding -> erw [ShortComplex.homologyMap_id, Category.id_comp, Category.id_comp]; rfl
-PresheafOfModules map_add' `by intros; simp` -> `change …; rw [map_add, map_add, map_add]`; map_id `simp` leaves restrictScalarsId'App.inv -> finish with `LinearEquiv.symm_apply_apply`
-# agent B2 (RingTheory subset)
-Module.Basis.baseChange missing -> import Mathlib.LinearAlgebra.TensorProduct.Basis
-ShortComplex in (J ⥤ ModuleCat R) HasHomology missing -> public import Mathlib.CategoryTheory.Abelian.FunctorCategory
-HenselianRing.jac : I ≤ Ring.jacobson R (was ⊥.jacobson); bridge with `Ideal.jacobson_bot (R := A) ▸ h`
-Ideal.iInf_pow_smul_eq_bot_of_le_jacobson now takes I ≤ Ring.jacobson R -> `Ideal.jacobson_bot ▸ h`
-Set.mem_setOf_eq -> Set.mem_ofPred_eq (deprecated)
-mul_apply (Module.End, via open) -> mul_apply_eq_comp
-Set.Finite.subset with `fun Q hQ ↦ hQ.1` -> give `(t := {..})` explicitly
-`show f p ∈ _ from h` for preimage goals -> `Set.mem_preimage.2 h`
-IsScalarTower Q (ULift A) (Localization ⊥) timeout (ULift.smulLeft diamond) -> local `have : @IsScalarTower Q D (Localization ⊥) Algebra.toSMul Algebra.toSMul Algebra.toSMul := .of_algebraMap_eq fun _ ↦ rfl`
-whnf timeout on `hsep.map K.val K.val.injective` (IsSeparable of a ^ p ^ e via subfield val) -> `have h := ...; rwa [map_pow] at h`
-`simp` proving `(⊥.map f).map g = ⊥` timeouts on LinearOrder (Ideal C) -> `rw [Ideal.map_bot, Ideal.map_bot]`
-Deprecated (other files, not fixed): Ideal.isUnit_of_sub_one_mem_jacobson_bot -> Ideal.isUnit_of_sub_one_mem_jacobson; Submodule.{le_of_le_smul_of_le_jacobson_bot, eq_bot_of_le_smul_of_le_jacobson_bot} -> drop `_bot` (types now use Ring.jacobson)
-asIso (sigmaComparison F (fun _ ↦ unit _)) ≪≫ Sigma.mapIso (overMapUnitIso _) on SheafOfModules.free (isDefEq timeout) -> SheafOfModules.mapFreeIso F _ η.symm |>.symm (PerfectCommonAffineModels)
-dsimp [.., SheafOfModules.evaluation]; infer_instance (Additive) -> dsimp only [.., SheafOfModules.evaluation] (full dsimp rewrites ringCatSheaf.obj to sheaf.obj ⋙ forget₂ and breaks Functor.comp instance)
-Additive of composites with (Scheme.Modules.overEquiv U).functor/inverse via local Functor.additive_of_preserves_binary_products now times out -> drop the generic local instance; add lemmas overEquiv_functor_additive / overEquiv_inverse_additive stated with the same explicit (C := ...) (D := ...) form as the use site (+ respectTransparency false), and attribute [local instance] them (SchemeDerivedHomRestrictionTransport)
-(same mapFreeIso pattern also fixed OpenPerfectModelTransport; likely applies to other files with 'asIso (sigmaComparison F (fun _ ↦ SheafOfModules.unit ...)) ≪≫ Sigma.mapIso', e.g. PerfectOpenStalkReverseComponentsLift, OpenRestrictionPerfectLocalModels, LocalizedPullbackPerfectModel, DerivedPullbackPerfect, SupportedPerfectFactorization)
-simp [map_add, map_smul, map_neg] on TensorProduct.rid applied to Koszul complex terms: AddMonoidHomClass synth timeout -> use LinearEquiv.map_add / LinearEquiv.map_smul and a local hneg (rid (-z) = -rid z) (KoszulCoordinateConeIso)
-Additive instance for (overFunctor ⋙ Equivalence.functor (C:=..)(D:=..) (Modules.overEquiv U)) in statements: same fix as above (RestrictedScalarConeSplit). Suggest a shared lemma in a common file.
-simp no longer proves a.inv ≫ G.map (g + h) = ... in HomotopyCategory hom types -> rw [G.map_add, Preadditive.comp_add] (StructureSheafHomotopyGlobalSections)
-CategoryTheory.rightExactFunctor_le_additiveFunctor -> CategoryTheory.preservesFiniteColimits_le_additiveFunctor; rw [rightExactFunctor_iff] -> rw [ObjectProperty.preservesFiniteColimits_iff] (deprecated alias doesn't rewrite new goal form)
-Set-valued defs built from noncomputable data now need `noncomputable` (Set is a structure, so defs are compiled)
-map_zero/map_add on LinearEquiv between stalk tensor products: typeclass timeout for ZeroHomClass -> use LinearEquiv.map_zero / LinearEquiv.map_add
-Helper MetaM defs used from run_tac in a module: `private def` -> `private meta def` (Lean now imported only as meta)
-PresheafOfModules.instReflectsIsomorphismsSheafOfModulesSheafAddCommGrpCatToSheaf_1 -> PresheafOfModules.instReflectsIsomorphismsSheafOfModulesSheafAddCommGrpCatToSheaf
-dsimp [t] (unfolding a let containing @id, before rw with ConcreteCategory.hom lemmas) -> dsimp only [t, id]
-(SheafOfModules.evaluation R X).Additive no longer found via Functor.instAdditiveComp after dsimp (universe unification failure) -> prove directly: `have : F.Additive := ⟨rfl⟩`
-simp no longer simplifies `(ConcreteCategory.hom (M.val.map _)) 0` to 0 in sheaf-of-modules goals -> add `map_zero` explicitly (rw) before closing
-`convert h` where goal/term involve a Set: Set is a structure now so convert descends into setOf/Mem -> use `convert h using 1`
-Heartbeat timeouts in proofs on SheafOfModules ((moduleRings X).over U): Abelian (SheafOfModules ...) synthesis costs ~0.5s each and is repeated -> add 'let : Abelian (SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U)) := inferInstance' at proof start; also 'apply Sigma.hom_ext' on SheafOfModules.free -> Cofan.IsColimit.hom_ext (SheafOfModules.isColimitFreeCofan _) (FiniteFreeResolutionSheafification)
-openRestriction_isKFlat-style: 'let R := ...' in statement + 'change' re-elaborating with local instance is very slow -> 'intro R' and give PreservesZeroMorphisms explicitly via Functor.preservesZeroMorphisms_of_additive (local attribute instance Functor.additive_of_preserves_binary_products makes TC time out)
-Slow repeated synthesis of HasWeakSheafify/HasSheafify/WEqualsLocallyBijective for (Opens.grothendieckTopology X.toRingedSpace).over W and Abelian (SheafOfModules ((moduleRings X.toRingedSpace).over W)) (0.5-0.9s each) -> cache once at proof start as '∀ W : X.Opens, ...' local haves/lets (PerfectOpenStalkReverseComponentsLift)
-Functor.additive_of_preservesBinaryBiproducts on equivalence functors: PreservesZeroMorphisms TC now times out -> add 'have : F.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint _' first
-AddCommGrpCat.{epi_iff_surjective,mono_iff_injective} unknown -> import Mathlib.Algebra.Category.Grp.EpiMono; Functor.preservesFiniteColimits_of_preservesHomology unknown -> import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
-Also: simp leaving restrictScalarsId'App .inv x = x -> add rfl (PicardTensorFrameCoordinates, AdicSectionModuleEquivalence); TopCat.Sheaf.comp_app/id_app in simp -> NatTrans.comp_app/NatTrans.id_app (VectorBundleZeroSection); let : Abelian A := inferInstance fixed SingleSupportedFiniteFreeHomologyIso timeout
-Whole-decl timeout where the final `exact ⟨iso⟩`/prop_of_iso must unify goal types that differ only up to defeq (e.g. overEquiv functor vs SheafOfModules.pushforward φ, moduleRings vs ringCatSheaf, homology instances) -> `refine ⟨eqToIso ?_ ≪≫ i ≪≫ eqToIso ?_⟩ <;> rfl` (LocalizedOpenSheafification), or move the iso step into a private lemma generic in the object M (PseudoCoherentQCohDegree)
-`infer_instance` for IsIso (HomologicalComplex.homologyMap t n) with [IsIso t] times out -> `exact (HomologicalComplex.homologyMapIso (asIso t) n).isIso_hom` (KoszulBasicOpenExact)
-`change M.val.map (𝟙 _) x = x; simp` leaves restrictScalarsId'App .inv -> `simp only [PresheafOfModules.map_id, ModuleCat.restrictScalarsId'_inv_app]; rfl` (GlobalTensorPullbackMatesIsIso)
-dsimp at h (sheafCompose obj unfolded, rw fails) -> dsimp [-sheafCompose_obj_obj] at h
-`def foo : Set S := ...` using noncomputable defs (e.g. image of `pullback`) -> mark `noncomputable def` (Set is a structure now, so set-valued defs get compiled)
-`let E : Set X := fun C ↦ P C` -> `{C | P C}`; passing `hD : ∀ j, D j ∈ E` where unfolded predicate expected -> `fun j ↦ hD j`
-`mul_apply` (Module.End, via `open Module.End`) -> `mul_apply_eq_comp` (root); in plain `simp [...]` often just drop it
-simp leaving ConcreteCategory.hom (𝟙 _) x = x -> append ; rfl (known pattern)
-integralClosure.AlgebraIsIntegral -> integralClosure.algebraIsIntegral (no deprecation alias; also used in WeilConjectures/EtaleCohomology/Purity/RealSheaves/BoundaryInertia.lean)
-HenselianRing.jac : I ≤ Ring.jacobson R now; bridge to ⊥.jacobson via `HenselianRing.jac.trans_eq Ideal.jacobson_bot.symm`
-Finset `E ∩ s ⊆ s` no longer closed by `simp` (DecidableEq not found) -> `by classical exact Finset.inter_subset_right`
-transfiniteIterate -> supTransfiniteIterate
-top_mem_range_transfiniteIterate φ i₀ hφ' φtop H -> top_mem_range_supTransfiniteIterate hφ' φtop H (φ, i₀ now implicit)
-monotone_transfiniteIterate φ i₀ hφ h -> supTransfiniteIterate_mono i₀ hφ h (or supTransfiniteIterate_monotone)
-transfiniteIterate_succ φ i₀ j hj -> supTransfiniteIterate_succ_of_not_isMax φ i₀ hj (j implicit)
-transfiniteIterate_limit φ i₀ j hj -> supTransfiniteIterate_limit φ i₀ hj (j implicit)
-transfiniteIterate_bot -> supTransfiniteIterate_bot
-# ConstantSubsheaf{PositiveRefinement,DivisorSubfamilyEpi,QuotientStalkIso,LowerImageStalks}: no renames; added local high-priority HasColimitsOfShape K (TopCat.Sheaf AddCommGrpCat X) shortcut instance (copy of ConstantSubsheafStalkBound)
-(pattern) `let P : Set T := W.kFlat` (ObjectProperty) -> `{X | W.kFlat X}`
-(import) Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono -> import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
-# (B, ModuleObjectOpenDescentAux) whole-decl whnf timeout: `Over.homMk (homOfLE h) : A ⟶ B` inside `change` reruns the autoparam `w` (aesop_cat) each time -> pass `rfl` explicitly: `Over.homMk (homOfLE h) rfl` (change went 3.7s -> 0.2s)
-# (B) missing Abelian/HasSheafify (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat) -> public import Mathlib.Algebra.Category.Grp.FilteredColimits
-dsimp [...] that unfolds X.ringCatSheaf/moduleRings to (SheafedSpace.sheaf X).obj, then erw [Pi.map_π ...] fails with "failed to synthesize Category (ModuleCat ↑((SheafedSpace.sheaf X.toRingedSpace).obj.obj (op ⊤)))" -> dsimp [-sheafCompose_obj_obj, ...] (CechHorseshoeCorrectionCochain)
-Missing ∀-quantified HasWeakSheafify/WEqualsLocallyBijective/HasSheafify on iterated over-sites (((J.over W).over A).over B) in IsFinitePresentation.of_coversTop -> cache as local `have _ : ∀ (A : Over W) (B : Over A), ... := fun _ _ ↦ inferInstance` (ModuleFinitePresentationBinaryGluing)
-rw [hg, Functor.map_comp, ..., hf']; rfl on DerivedCategory.Q.map goals (whole-decl whnf timeout) -> rw [← hf']; simp only [Functor.mapIso_hom, Functor.mapIso_inv, ← Functor.map_comp]; exact congrArg DerivedCategory.Q.map hg (PerfectOpenStalkDerivedHomDescent)
-# agent C-s1
-Subgroup.Normal.conj_mem inferInstance x hx g -> Subgroup.Normal.conj_mem x hx g (class field now takes the Normal instance instance-implicitly; conj_mem' still takes nH explicitly) (Monodromy)
-Abelianization / Abelianization.of / .ker_of -> Group.Abelianization / Group.Abelianization.of / .ker_of; Abelianization.commutator_subset_ker -> Group.Abelianization.commutator_le_ker (Monodromy)
-AddSubgroup.isAddCyclic_iff_exists_zmultiples_eq_top -> AddSubgroup.isAddCyclic_iff_exists_zmultiples_eq (now `zmultiples a = H`, not `= ⊤` on the subtype) (Monodromy)
-Additive of (Modules.overEquiv U).inverse / (e.trans (Modules.overEquiv U).symm).functor via preservesBinaryBiproducts_of_preservesBinaryProducts: PreservesZeroMorphisms TC timeout -> first `have : F.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint _` (AffineOpenSupportedModelTorsion, AffineFreeBasisGerms, AffineFreeTerminalSectionsReconstruction)
-simp [cechStableSort, ← Tuple.eq_sort_iff] -> local copy of private bridge cechStableSort_iff_eq_sort; simp only [cechStableSort_iff_eq_sort] (AlternatingCechFirstSortingIdentity)
-IsOpen.subset_interior_iff.mpr hW with hW : ∀ y ∈ W, P y -> pass `(fun y hy ↦ hW y hy)` (∀ y ∈ W, P y no longer defeq-accepted as W ⊆ {y | P y}) (FlatFibreDimensionStrataCore)
-ε₂ sign smul in total complex d₂: `simp only [Linear.comp_units_smul]` no longer fires -> `simp only [Units.smul_def, Preadditive.comp_zsmul]`; `simp only [← Category.assoc, hv]` produced ill-typed goal / Category (ModuleCat ↑(X.sheaf.obj.obj (op ⊤))) synth failure -> `rw [reassoc_of% hv]` (CechComplexAugmentations)
-dsimp [moduleCechZero]; apply Pi.hom_ext -> fails with "failed to synthesize Category (ModuleCat ↑(X.sheaf.obj.obj (op ⊤)))"; fix: use moduleCechZero_naturality (private in ModuleCechComparison; copied locally into ModuleCechLiftSquares -- suggest making it public)
-simpa using ha U _ x U (𝟙 U) b _ leaving restrictScalarsId'App .inv -> have h := ...; simp only [op_id, PresheafOfModules.map_id] at h; exact h (SquareZeroGluedLinearOperators)
-# agent C-s2: ModuleFiniteTypeAffineCapture whole-decl timeouts: split overEquiv QC transfer into separate lemmas; (free (ULift (Fin n))).IsQuasicoherent TC now times out on over-sites -> pass SheafOfModules.isQuasicoherent_free (R := X.ringCatSheaf.over U) _ explicitly via @
-# agent C-s2: CoordinateModel exists_isClosedImmersion_chart whole-decl timeout -> extracted hcov/hgen/hl0/hadj into private helper lemmas (ChartHelpers section)
-# agent C-s2: LocalizedOpenTensorEquivalence: cache HasWeakSheafify/WEqualsLocallyBijective for (Opens.grothendieckTopology X).over U as haves; 'inferInstanceAs (pushforward₀OfCommRingCat ..).Monoidal' -> 'inferInstance' (much cheaper)
-# agent C-s2: SchemeDerivedHomGluing: cache Abelian (SheafOfModules ((moduleRings X).over U/V/U⊓V)) lets + (overEquiv _).functor/inverse.Additive haves at proof start (95k from >200k)
-# agent C-s2: PerfectOpenStalkChainMapEquality: (overMap ..).PreservesZeroMorphisms TC goes via IsHomological + Abelian synth (0.7s each) -> private lemma overMap_preservesZeroMorphisms + explicit haves before map_isZero
-# agent C-s2: SingleSupportedFiniteFreeHomQC: cache ∀ V : Over U, HasWeakSheafify/WEqualsLocallyBijective, Abelian over U, HasCoproduct, (isQuasicoherent _).IsClosedUnderIsomorphisms at proof start
-# agent C-s2: ModuleCechResolutionColumnZero: dsimp [G, SheafOfModules.evaluation]; infer_instance (Additive / PreservesFiniteLimits of evaluation ⋙ restrictScalars) -> dsimp only [...]
-# agent C-s2: simp leaving restrictScalarsId'App .inv x = x / ConcreteCategory.hom (𝟙 _) x = x -> add `; rfl` or `simp only [PresheafOfModules.map_id, ModuleCat.restrictScalarsId'_inv_app]; rfl` (FlatLocalizationKoszulCohomologyComparison, FieldLinearModuleCohomologyOperations)
-- `attribute [local implicit_reducible] … sheafCompose` -> drop `sheafCompose` (it is implicit_reducible in Mathlib now). The lists are often multi-line, so a grep on the attribute line alone misses them.
-- `let P : Set _ := fun X ↦ …` -> `{X | …}` (`Set` is a structure now).
-- `Module.End.one_apply` -> `one_apply_eq_self`.
-- Unused-tactic linter "`try`/`all_goals` can be removed": only the wrapper is unused; keep the inner tactic (deleting the whole line breaks the proof).
-- Induction alternatives: `| h n ih =>` → `| ind n ih =>` (Mathlib renamed the alternative; seen in #2941, phase-4 roots RegularLocalPuncturedEtalePurity and SupportedPerfectGenerator).
+Fix recipes for the Lean v4.37.0-rc2 / Mathlib v4.37.0-rc2 bump (old -> new).
+Collected from the fix rounds on branch bump/v4.37.0-rc2. Read before starting a package.
+
+Checking a file
+- `lake lean WeilConjectures/Path/File.lean` compiles one file with the lakefile options (linters
+  included) and fetches its imports from the artifact cache. `lake env lean F.lean` does NOT work:
+  cached imports have no .olean under .lake/build, and it omits the lakefile options.
+- A file is done when `lake lean` prints nothing: CI builds with --wfail.
+- Modules restored from the artifact cache replay no diagnostics, so a clean `lake build` does not
+  show their warnings. To see them, rebuild without the cache: LAKE_NODE_CACHE_DISABLE=1.
+
+New linters (both in Mathlib's `linter.mathlibStandardSet`, which the lakefile enables with
+`weak.linter.mathlibStandardSet = true`; Mathlib builds itself with them on)
+- `linter.style.numericProjections`: `x.1`/`x.2` on a structure other than Prod, PProd, Sigma,
+  PSigma, And, Iff (or one tagged @[allow_numeric_proj]) warns and suggests the field name
+  (Subtype: `.val`/`.property`; FullSubcategory: `.obj`/`.property`; ...). Mechanical:
+    lake lean F.lean > /tmp/x.log 2>&1      # or a `lake build` log
+    perl bump/tools/fixwarn.pl /tmp/x.log   # rewrites the reported `.N` to the suggested name
+    perl bump/tools/wrap.pl F.lean          # re-wraps changed lines that went over 100 chars
+  `congr($h.1)` antiquotations become `congr(($h).val)` (fixwarn does this). Check every wrap: a
+  break inside `{a b}` set notation must keep the continuation right of the `{`, and `rw [...] at`
+  must not end a line.
+- `linter.longDeclaration`: a command with more than 200 lines of code (comments and blank lines
+  excluded) warns. Not mechanical: split the proof into private lemmas; the statement stays.
+
+Changed API
+- CochainComplex.mkHom / ofHom, cokernel.map, pushout.map, NatTrans naturality arguments:
+  the commutativity hypothesis is stated the other way round: add `.symm`.
+- cokernelCompIsIso f g / cokernelEpiComp f g: arguments swapped.
+- AlgEquiv lost the field `commutes'` (now `map_smul'`): `{ e with commutes' := h }` ->
+  `AlgEquiv.ofCommutes e h`; `AlgEquiv.ofRingEquiv` deprecated -> `AlgEquiv.ofCommutes`.
+- AlgHom anonymous constructor has 3 fields: `⟨f, h⟩` -> `{ toRingHom := f, commutes' := h }`
+  (fields on separate lines must be aligned).
+- AlgEquiv/AlgHom carry their own SMul: Shrink/ULift/ℤ carriers can pick another SMul instance
+  ("synthesized type class instance is not definitionally equal"). Use Shrink.algEquiv,
+  RingEquiv.toIntAlgEquiv, or build the RingEquiv and the AlgHom separately.
+- HomotopyCategory is @[reducible], HomologicalComplex.single is @[implicit_reducible]: drop them
+  from `attribute [local implicit_reducible] ...` lists (it is an error now).
+- HasProducts / HasCoproducts are classes: `fun J => ...` -> `.mk fun J => ...`.
+- Matrix.rank is `cRank.toNat`: `rw [Matrix.rank]` -> `rw [← Matrix.finrank_range_mulVecLin]`.
+  Matrix.rank_eq_finrank_span_row/cols -> finrank_span_range_row/col with the sides SWAPPED.
+  Matrix.toLin' A in lemma arguments -> A.mulVecLin.
+- Set/Finset.nonempty_iff_ne_empty -> ne_empty_iff_nonempty with the sides SWAPPED:
+  `.mpr`<->`.mp`, `.1`<->`.2`, `rw [L]` <-> `rw [← L]`. Never sed it blindly.
+- MvPolynomial is an AddMonoidAlgebra: MvPolynomial.coeff_sub -> AddMonoidAlgebra.coeff_sub,
+  Finsupp.sub_apply. MvPolynomial.aeval_eq_bind₁ deprecated (bind₁ is deprecated): use
+  MvPolynomial.aeval_X etc. directly (Polynomial.aeval_X and MvPolynomial.aeval_X are ambiguous
+  under `open Polynomial MvPolynomial`).
+- Localization constructions are no longer exposed (`MorphismProperty.Q`, `X.as`,
+  `Localization.Construction.lift`): no defeq unfolding across modules. Use Functor.congr_obj /
+  congr_hom on `fac`, objEquiv_apply_symm_apply; give intermediate isos in derived-category chains
+  explicit types and instance arguments explicit values instead of `_`.
+- Definitions that use MorphismProperty.Q now need `noncomputable` (also `let`s in proofs that
+  the compiler sees): `@[expose] public noncomputable section`.
+
+- Iso chains after `mapDerivedCategoryFactors.app _`: the HasDerivedCategory instance of the next
+  piece is still a metavariable when the chain is checked. Give that piece an explicit type:
+  `let e₀ : DerivedCategory.Q.obj X ≅ DerivedCategory.Q.obj Y := DerivedCategory.Q.mapIso …`.
+- `Functor.additive_of_preserves_binary_products` on an equivalence times out on
+  PreservesZeroMorphisms: add `have := F.preservesZeroMorphisms_of_full` (or
+  `Functor.preservesZeroMorphisms_of_isLeftAdjoint G`) first.
+- Coproduct instances in `Over` time out (`Over.hasColimit_of_hasColimit_comp_forget` is tried
+  first): name the HasCoproducts instance `hO` and add
+  `have (I : Type _) (f : I → Over _) : HasCoproduct f := (hO.hasColimitsOfShape_discrete I).has_colimit _`.
+- Local `let :=` instances with free universe parameters (`isGrothendieckAbelianOfUniverses`) can
+  unify the free universe wrongly: pin it, e.g. `.{_, _, _, 0}`.
+- `ext U` on presheaf morphisms gives `U : (Opens _)ᵒᵖ`: use `U.unop`.
+- `cechComplexFunctor (A := …) U` needs an explicit universe `.{u}`.
+- `localCohomology.diagram` uses `Abelian.linearExtFunctor` (the new Ext), not `CategoryTheory.Ext`:
+  see the `ExtHomology` section of Algebra/Homology/LocalCohomologyDerivedTorsion.lean.
+- `AddCommGroup.ext` needs `import Mathlib.Algebra.Group.Ext`.
+
+- Lemmas now generated by `to_dual` (e.g. `CokernelCofork.π_mapOfIsColimit`) take their explicit
+  arguments in a new order: `π_mapOfIsColimit hE _ (𝟙 _)` -> `π_mapOfIsColimit _ hE (𝟙 _)`.
+- `Under.eqToHom_right` no longer fires in simp: `rw [Under.eqToHom_right h.symm]` first.
+- An iso out of a local `let M := …` may fail to type-check although `M = …` is `rfl`:
+  prefix it with `eqToIso (hM : M = … := rfl) ≪≫`.
+- `HasCoproduct` into `Sheaf K (Type _)` times out: supply a `@[local instance high]` lemma from
+  `Sheaf.instHasColimitsOfShape` (see CategoryTheory/Sites/FinitarySliceEnoughPoints.lean).
+
+- `isFiltered_of_directed_le_nonempty` is gone (the instance is keyed on IsDirectedOrder): use
+  `inferInstance`.
+- `simp` no longer folds `Prod.mkHom (𝟙 X) (𝟙 Y)` into `𝟙 (X, Y)`: `simp [← prod_id]`.
+- `convert h using 1` may leave an extra goal closed by `rfl` (`all_goals rfl`, `· rfl`).
+- `by simp` no longer closes `𝟙 _ ≫ W.hom = W.hom` in `MorphismProperty.Over.isoMk`: use
+  `Category.id_comp _`.
+- Instance hypotheses written with `(Paths.of A).obj a` are not found for goals with plain `a`:
+  restate the `have` in the goal's form.
+- `IsDomain` does not transfer through `StructureSheaf.stalkIso`: `MulEquiv.isDomain _ e.symm.toMulEquiv`.
+- `IntermediateField.topEquiv.toLinearEquiv.finiteDimensional` times out:
+  `Module.Finite.equiv (IntermediateField.topEquiv (F := E) (E := F)).toLinearEquiv`.
+- PreservesEpimorphisms of an equivalence times out: `e.preservesEpimorphisms_of_isLeftAdjoint`.
+- An explicit `PresheafOfModules.hasColimitsOfShape …` term can pick the wrong universe: use
+  `inferInstance`.
+
+- Goals with `Matrix.toLin' M v`: `rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]`.
+- `LinearEquiv.coe_coe` -> `LinearEquiv.coe_toLinearMap`.
+- `ContinuousMap.{sum,mul,zero,sub,one,smul}_apply` deprecated -> root `*_apply` lemmas.
+- `simp` no longer reduces `.1` of a composite of pairs in a product category: close with
+  `Category.comp_id` / `Category.id_comp`.
+
+- Coproduct instances into sheaf categories (`Sheaf J AddCommGrpCat`, `Sheaf J (ModuleCat Λ)`)
+  time out: add `have : HasColimitsOfShape (Discrete I) (Sheaf J _) := Sheaf.instHasColimitsOfShape`.
+- `unfold f` does not see `f` under leading `let` binders of the goal: `dsimp only` first.
+- `DerivedCategory.Plus` isos (`singleFunctorιIso`, `QCompιIso`): pass the category explicitly.
+- `congr 1` no longer closes `F.map (Prod.mkHom a b ≫ Prod.mkHom c d) = F.map (Prod.mkHom (a ≫ c) (b ≫ d))`:
+  `congr 2; ext <;> simp`.
+- `HasCoproducts` on a full subcategory closed under coproducts must be stated:
+  `.mk fun _ ↦ inferInstance`.
+
+- `unfold`/`rw` of an `@[irreducible]` def from another module may fail ("Failed to rewrite using
+  equation theorems"): `delta name`.
+- `Matrix.toLin'.injective` -> `Matrix.mulVecLin_injective` (+ `Matrix.mulVecLin_apply`, `zero_mulVec`).
+  `change Module.finrank E (LinearMap.range M.mulVecLin) = _` on `M.rank` -> `rw [← Matrix.finrank_range_mulVecLin]`.
+- `Prod.mkHom f (𝟙 _) ≫ Prod.mkHom g (𝟙 _) = Prod.mkHom (f ≫ g) (𝟙 _)` is no longer `rfl`:
+  `CategoryTheory.Prod.hom_ext rfl (Category.comp_id _)`. `Q.map (𝟙 _)`: write
+  `CategoryTheory.Functor.map_id` in full (plain `Functor.map_id` is the monad lemma).
+
+- `End.nsmul_asHom` is gone: go through `End.addEquiv` (`← End.addEquiv_apply, ← map_nsmul`).
+- `IsCofiltered.inf_exists` (now made by `to_dual`) takes `Σ' X Y mX mY, Y ⟶ X`: swap the objects.
+- `convert … using 1` leaving `HEq` goals: `have h := …; simp only […] at h; exact h`.
+- `IsDomain` of `(Spec (.of A)).presheaf.stalk y`:
+  `IsLocalization.isDomain_of_le_nonZeroDivisors _ y.asIdeal.primeCompl_le_nonZeroDivisors`.
+- Tactic-mode `HasCoproducts` proofs: `intro I` -> `refine .mk fun I ↦ ?_`.
+- `PreservesInjectiveObjects` of an equivalence: `Functor.preservesInjectiveObjects_of_isEquivalence`.
+- `dsimp` now unfolds `(F.mapHomotopyCategory _).obj`: `dsimp […] at h ⊢` for hypotheses.
+- `(Scheme.Modules.overEquiv U).functor.Additive` is not found: `preservesZeroMorphisms_of_full`
+  + `Functor.additive_of_preserves_binary_products _`.
+- `omit [X] in` fails with "cannot omit referenced section variable" when X is now used: drop it.
+
+- A default-argument proof (e.g. `hom 1` with `(h : r₀ ≤ r := by lia)`) becomes a private helper
+  `_private.M.0._proof_N`; a public statement reusing it gives "(kernel) unknown constant" or
+  "`generalize` failed" downstream. Pass the proof explicitly (`hom 1 le_rfl`).
+- `F.Additive` for an equivalence `let`-bound in a statement is not found: generic local instance
+  `CategoryTheory.Equivalence.functor_additive_of_hasBinaryProducts` (PerfectOverlapSiteCancellation).
+- `DerivedCategory.Q.mapIso` with an unresolved HasDerivedCategory: `DerivedCategory.Q (C := …)`.
+- `X.as.obj` on `W.Localization` -> `(Localization.Construction.objEquiv _).symm X`.
+- `ContinuousMap.coeFnAddMonoidHom` -> `FunLike.coeAddMonoidHom F α β`.
+
+- A structure whose fields unfold to DerivedCategory/Localization fails with "Compilation failed,
+  locally inferred compilation type differs … MorphismProperty.Localization": make it generic over
+  the categories/functors and instantiate with an abbrev, or replace an `import all` of a module
+  that `import all`s the Localization modules by a plain import.
+- A `private instance` is not used when elaborating a public statement: make it public.
+- `DerivedCategory.Plus.singleFunctorιIso _ 0` may leave a universe unsolved: pin `.{u + 1, u + 2, u + 1}`.
+- `eqToIso (congrArg DerivedCategory.Q.obj h)` may miss HasDerivedCategory: `rw [Functor.comp_obj, h]`.
+- `(coefficientDerivedCoproducts _ X I)` -> `((coefficientDerivedCoproducts _ X).hasColimitsOfShape_discrete I)`.
+
+Lost transitive imports (add them; the error usually names the module:
+"... is imported privately; consider adding `public import M`")
+- Mathlib.Algebra.Category.Grp.AB (Ext/HasSmallLocalizedHom on sheaves of abelian groups),
+  Grp.Abelian/Colimits/Limits, Sites.PreservesLocallyBijective, KanExtension.Preserves,
+  RingTheory.AdicCompletion.AsTensorProduct (flatness of the completion),
+  RingTheory.AdicCompletion.Basic, RingTheory.Ideal.Quotient.PowTransition.
+  RingTheory.IntegralClosure.IntegrallyClosed (IsIntegrallyClosed), CategoryTheory.Products.Bifunctor
+  (Bifunctor.map_id), Sites.PreservesLocallyBijective (Presheaf.isLocally*_whisker),
+  CategoryTheory.Abelian.Injective.Ext, Algebra.Group.Ext (AddCommGroup.ext).
+  LinearAlgebra.Charpoly.BaseChange (LinearMap.det_baseChange),
+  Topology.Algebra.Module.FiniteDimension (LinearMap.toContinuousLinearMap).
+  Algebra.FiveLemma, CategoryTheory.Functor.KanExtension.Preserves (lanCompIsoOfPreserves).
+  RingTheory.Localization.Away.Lemmas (IsLocalization.Away.quotient_of_isIdempotentElem).
+  Algebra.Category.ModuleCat.Products (ModuleCat.productConeIsLimit).
+  RingTheory.AdicCompletion.Algebra (AdicCompletion.evalₐ).
+
+Earlier mistakes on this branch to watch for
+- The first rounds' line wrapper split `{a\n b}` set literals and `rw [...] at\n h`; both are
+  parse errors now. Fixed where found.
+- After `F.mapDerivedCategorySingleFunctor n).app _ ≪≫`, a following
+  `(DerivedCategory.singleFunctor _ 0).mapIso e` can fail with "Application type mismatch" (its
+  instance arguments are `?m` under pp.explicit): write the category instead of `_`.
+- Declarations now generated by `to_dual` (e.g. `cokernelZeroIsoTarget`) also swap their NAMED
+  implicit arguments: `(X := 0) (Y := 𝟙_ C)` -> `(X := 𝟙_ C) (Y := 0)`.
+- If the last piece of an iso chain fails with a `(F ⋙ G).obj` vs `G.obj (F.obj _)` mismatch, end
+  the chain with `≪≫ ?_` in a `refine` and give that piece in a separate `exact`.
+- `prod_id` is @[simp]: `𝟙 (X, Y)` becomes `𝟙 X ×ₘ 𝟙 Y` and `Functor.map_id` no longer fires on
+  functors out of a product category (goals `F.map (Prod.mkHom (𝟙 P) (𝟙 Q))`): add
+  `have h : ∀ P Q, F.map (Prod.mkHom (𝟙 P) (𝟙 Q)) = 𝟙 _ := fun P Q ↦ F.map_id (P, Q)` and pass `h`
+  to simp (or `simp [← prod_id]` when the folded form is wanted).
+- `erw [..., Category.comp_id]` may leave `f ≫ 𝟙 (Qh.obj {as := …}) = f`: add `exact Category.comp_id _`.
+- Sheaf-category coproduct timeouts may need the `Sheaf.instHasColimitsOfShape` `have` for BOTH the
+  source and the target sheaf categories.
+- `rw [DerivedCategory.Q.map_id]` failing on `Q.map (𝟙 _)` with "motive is not type correct"/
+  transparency notes: `erw [CategoryTheory.Functor.map_id, Category.comp_id]`.
+- `change` patterns may now need the trailing `≫ 𝟙 (…)` that simp leaves: put `≫ 𝟙 _` in the
+  pattern, then `rw [Category.comp_id]` once per occurrence.
+- A family `fun n ↦ DerivedCategory.Q.mapIso (es n)` passed as an argument with a HasDerivedCategory
+  metavariable: `let eQ (n : ℕ) : … ≅ … := (DerivedCategory.Q (C := …)).mapIso (es n)`.
+- `linter.longDeclaration` counts the statement too.
+- A whnf heartbeat timeout on a `cokernelEpiComp` / `cokernelCompIsIso` chain is the argument swap.
+- "The current module only contains private declarations" (linter.privateModule) usually means the
+  public declarations failed to elaborate: fix the errors first.
+- `simp; rfl` giving "No goals to be solved": drop the `rfl`.
+- `Over.comp_left` takes only the two morphisms: `Over.comp_left _ _ _ φ ψ` -> `Over.comp_left φ ψ`.
+- A type ascription `(e : T)` cannot fix a HasDerivedCategory/universe metavariable in an iso chain:
+  use a typed `let e₁ : X ≅ Y := …`.
+- Kernel memory blow-up (exit 137 in the build, fast elaboration): proofs inside exposed def bodies
+  are now `Foo._proof_N` constants; a `rfl`/`eq_1` equating such a body with the inline expression
+  can make the kernel unfold `eqToHom` under `NatTrans.app`/`Iso.hom`/`≫`. Fix: private lemma taking
+  two copies of each proof, identify them with `obtain rfl : p₁ = p₂ := rfl`, close with `rfl`
+  (see `presentationIdentityMap_congr` in AlgebraicGeometry/DerivedEtaleCohomologyLimit.lean).
+- Hand-written `@AlgEquiv R A B …` terms break (new Add/Mul/SMul instance arguments): write
+  `letI := inst; A ≃ₐ[R] B`.
+- `(e : ContinuousAddMonoidHom A B)` no longer coerces a `≃ₜ+`: `e.toContinuousAddMonoidHom`.
+- `Unknown constant CategoryTheory.hint✝`: an instance search failed and fell through to a
+  `unif_hint` of a privately imported module; find the real missing instance (e.g. a local
+  `Additive` instance for `SheafOfModules.evaluation … U` via `inferInstanceAs (SheafOfModules.forget _
+  ⋙ PresheafOfModules.evaluation _ U).Additive`).
+- Sheaf HasCoproducts timeouts inside public statements: file-level `local instance … :
+  HasCoproducts.{u + 1} (Sheaf X.smallEtaleTopology (ModuleCat Λ)) := .mk fun _ ↦ Sheaf.instHasColimitsOfShape`.
+- Left adjoint PreservesColimitsOfShape timeouts through IsLeftAdjoint:
+  `adj.leftAdjoint_preservesColimits.preservesColimitsOfShape` (+ `comp_preservesColimitsOfShape _ _`).
+- `derived_hasCoproducts … I` "Function expected": `(derived_hasCoproducts …).hasColimitsOfShape_discrete I`.
+- `X.app _ ≪≫ G.mapIso e` where the first piece ends at `(F ⋙ G).obj x`: bind
+  `let e' : G.obj (F.obj x) ≅ … := G.mapIso e` and chain `X.app _ ≪≫ e'` (also for a leading `.symm`;
+  covers singleFunctorCompLeftDerivedFunctorIso, singleFunctorCompLeftDerivedUpperStarIso).
+- `rw [← shriekIso_symm]` hitting the wrong occurrence: pass explicit arguments; `dsimp only` first
+  if the pattern sits under a `have this := …` binder.
+- Iso-chain mismatch with identical-looking sides may be an unsolved universe: check with
+  `set_option pp.universes true in`, then pin (`singleFunctor.{u + 1} _ 0`,
+  `Functor.mapDerivedCategoryFactors.{v, v} F`).
+- `NatTrans.shift_app_comm η n M` for `η : 𝟭 _ ⟶ F` now contains `(commShiftIso (𝟭 _) n).hom.app M`:
+  `rw [Functor.commShiftIso_id_hom_app] at h; exact h.trans (Category.id_comp _)`.
+- `convert h using 1` between `Function.Bijective` goals leaves a goal about types:
+  `refine (congrArg Function.Bijective (funext fun f ↦ ?_)).mpr h`.
+- Cohomology/Plus APIs expecting `Plus.ι.obj ((Plus.singleFunctor _ 0).obj G)`: prepend
+  `(DerivedCategory.Plus.singleFunctorιIso.{u + 1, u + 2, u + 1} _ 0).app G ≪≫` inside a typed `let`.
+- `IsLocalizing` field `isClosedUnderColimitsOfShape_discrete J` timing out on `HasColimit h.diag`:
+  prove it in tactic mode after `have`-ing `Sheaf.instHasColimitsOfShape` for every sheaf category.
+- First piece of an iso chain (`mapDerivedCategoryFactors.app`, `mapDerivedCategorySingleFunctor.app`)
+  mismatching: typed `let` whose source matches what pins the chain — the lemma's `(F ⋙ G).obj x`
+  form when free, `G.obj (F.obj x)` when an outer `preimageIso`/stated type fixes it; repeat the
+  `let` in `rfl` restatements of a def.
+- A local instance mentioning a privately imported constant (e.g. `Scheme.etaleConstantModuleRing`)
+  must be a `private instance`, not `local instance`.
+- `X.app _ ≪≫ (DerivedCategory.singleFunctor _ 0).mapIso e` mismatches are usually an unsolved
+  universe: `singleFunctor.{u + 1} _ 0` is often enough. In def bodies,
+  `refine a ≪≫ b ≪≫ ?_; exact c` fixes it without changing the term (downstream `rfl` keeps working).
+- `reflectsFiniteColimitsOfReflectsIsomorphisms` -> `reflectsFiniteColimits_of_reflectsIsomorphisms`.
+- `Matrix.toLin'_toMatrix'` deprecated: write `(LinearMap.toMatrix' g).mulVecLin`, use
+  `LinearMap.mulVecLin_toMatrix'`.
+- `Iso.inv_hom_id_app` across `quotient.obj (F.mapHomologicalComplex.obj X.as)` vs
+  `(F.mapHomotopyCategory _).obj X`: `erw`.
+- Iso chains in private lemma statements: typed `let e' : … := …` inside the statement, proof starts
+  with `dsimp only`.
+- When a proof unfolds a def that builds a coproduct under a local
+  `have : HasColimitsOfShape … := Sheaf.instHasColimitsOfShape`, repeat exactly that `have` in the
+  proof so `Sigma.ι_comp_desc`/`Sigma.hom_ext` still match.
+- "failed to synthesize Category.{…} (DerivedCategory X)" in a `change` against a generic predicate:
+  pass `(C := DerivedCategory X)`.
+- `lim.PreservesZeroMorphisms` timeouts on `Mod O` towers: private instance via
+  `Functor.additive_of_preserves_binary_products _`.
+- `unfold projection` "failed to unfold" on an `@[irreducible]` match-def made `local semireducible`:
+  delete the `unfold`; the following `rfl`/`dsimp` closes the goal.
+- `simpa only [d, …] using h` with `d` an `@[irreducible]` def defined by tactics now leaves
+  `⋯.mpr (…)`: simplify `h` and the goal separately, then `exact h`.
+- `unfold … projection … at h` on hypotheses built with `cases a; unfold projection; exact …`
+  fails: drop `projection` from the unfold and close with `with_unfolding_all exact h`.
+- `(DerivedCategory.quotPowTriangle …).obj₃` vs a `singleFunctor.mapIso …` piece ("expected … obj₃ ?m"):
+  typed `let e₀ : (quotPowTriangle …).obj₃ ≅ (singleFunctor _ 0).obj … := (singleFunctor.{u + 1} _ 0).mapIso …`.
+- If the mismatch also shows a scheme metavariable `?m`, write out the morphism argument left as `_`.
+- Kernel memory blow-ups around `upperStarCongr` (an `eqToIso` of a `_proof_N`): do not `subst` or
+  `simp [upperStarCongr]` component-wise; identify at the iso level (`upperStarCongr_trans`,
+  `upperStarCongr A p = Iso.refl _ := rfl`, `Iso.symm_symm_eq`) and take components afterwards.
+  Hypothesis/goal with different object spellings around upperStar inside `c • …`: bridge with a
+  private lemma over abstract functors (see WeilSheaf/SmoothPurityScalarWeilLaw.lean). Locate the
+  costly declaration with `set_option debug.skipKernelTC true in` on all others (diagnosis only);
+  measure with a peak-RSS sampler.
+- "failed to synthesize HasCoproducts (DerivedCategory (Sheaf …))": `have` the sheaf HasCoproducts via
+  `Sheaf.instHasColimitsOfShape`, then `have : HasCoproducts.{u + 1} (DerivedCategoryModule Λ X) :=
+  derived_hasCoproducts` (may need `public import WeilConjectures.CategoryTheory.GrothendieckDerivedCoproducts`).
+- Universe pinning also works for `DerivedCategory.Q.{u + 1}.mapIso` and `quotientCompQhIso.{u + 1}`.
+- `adj.leftAdjoint_preservesColimits.1` -> `adj.leftAdjoint_preservesColimits |>.preservesColimitsOfShape`.
+- `irreducible_def` -> `@[no_expose, irreducible] def` can make the KERNEL time out on later uses
+  (the kernel ignores `@[irreducible]`; `@[no_expose]` does nothing in a non-`module` file). Seen in
+  SixFunctors/ProEtale/Adic/LisseMonodromyCover.lean and
+  AlgebraicGeometry/CompactSupportCompositeTransposeDomains.lean (package W2): needs an opaque wrapper
+  or reworked proofs.

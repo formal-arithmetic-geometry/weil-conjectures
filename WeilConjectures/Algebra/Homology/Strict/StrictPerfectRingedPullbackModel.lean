@@ -406,7 +406,7 @@ private theorem isKFlat_of_iso
         ((sheafCompose J (forget₂ CommRingCat.{r} RingCat.{r})).obj R).obj) :=
     fun _ _ ↦ PresheafOfModules.hasColimitsOfShape _ _
   let : HasCoproducts.{0} (SheafOfModules.{r}
-      ((sheafCompose J (forget₂ CommRingCat.{r} RingCat.{r})).obj R)) := fun I ↦ by
+      ((sheafCompose J (forget₂ CommRingCat.{r} RingCat.{r})).obj R)) := .mk fun I ↦ by
     let : HasColimitsOfShape (Discrete I) (PresheafOfModules.{r}
         ((sheafCompose J (forget₂ CommRingCat.{r} RingCat.{r})).obj R).obj) :=
       PresheafOfModules.hasColimitsOfShape _ _

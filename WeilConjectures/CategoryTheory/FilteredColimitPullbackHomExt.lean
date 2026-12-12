@@ -11,6 +11,7 @@ public import WeilConjectures.CategoryTheory.ArrowsFunctor
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Pullbacks
 import Mathlib.CategoryTheory.Limits.Types.Filtered
 import Mathlib.Tactic.FinCases
+public import Mathlib.Data.Fin.VecNotation
 
 /-! Intermediate finite-lifting statement for filtered category colimits. -/
 
@@ -184,7 +185,7 @@ theorem filteredColimit_pullback_hom_ext
       ((F.map v).toFunctor ⋙ (F.map t).toFunctor)
     rw [← Cat.Hom.comp_toFunctor, ← F.map_comp]
     exact hpres l (v ≫ t)
-  have hlim := (PullbackCone.isLimitMapConeEquiv (pullback.cone f g) (T ⋙ S)).1
+  have hlim := (PullbackCone.isLimitMapConeEquiv (pullback.cone f g) (T ⋙ S)).toFun
     (isLimitOfPreserves (T ⋙ S) (pullback.isLimit f g))
   have hab : S.map a' = S.map b' := PullbackCone.IsLimit.hom_ext hlim hf' hg'
   have himage : Arrow.mk (U.map a') = Arrow.mk (U.map b') := by

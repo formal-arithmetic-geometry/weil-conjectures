@@ -165,16 +165,16 @@ theorem Etale.isZero_obj_of_isZero_obj_self {D : Type*} [Category* D] [Abelian D
     rw [IsZero.iff_id_eq_zero]
     exact biproduct.hom_ext _ _ fun j ↦ h𝕜.eq_of_tgt _ _
   -- the finitely generated subspaces
-  have hfg (N : {N : Submodule 𝕜 V // N.FG}) : IsZero (Φ.obj (ModuleCat.of 𝕜 N.1)) := by
-    have : Module.Finite 𝕜 N.1 := Module.Finite.iff_fg.2 N.2
-    exact (hfin _).of_iso (Φ.mapIso (Module.finBasis 𝕜 N.1).equivFun.toModuleIso)
+  have hfg (N : {N : Submodule 𝕜 V // N.FG}) : IsZero (Φ.obj (ModuleCat.of 𝕜 N.val)) := by
+    have : Module.Finite 𝕜 N.val := Module.Finite.iff_fg.2 N.property
+    exact (hfin _).of_iso (Φ.mapIso (Module.finBasis 𝕜 N.val).equivFun.toModuleIso)
   -- the filtered colimit
   have : Nonempty {N : Submodule 𝕜 V // N.FG} := ⟨⟨⊥, Submodule.fg_bot⟩⟩
   have hc := isColimitOfPreserves Φ
-    (ModuleCat.directLimitIsColimit (fun N : {N : Submodule 𝕜 V // N.FG} ↦ N.1)
+    (ModuleCat.directLimitIsColimit (fun N : {N : Submodule 𝕜 V // N.FG} ↦ N.val)
       (Module.fgSystem 𝕜 V))
   have hz : IsZero (Φ.obj (ModuleCat.directLimitCocone
-      (fun N : {N : Submodule 𝕜 V // N.FG} ↦ N.1) (Module.fgSystem 𝕜 V)).pt) := by
+      (fun N : {N : Submodule 𝕜 V // N.FG} ↦ N.val) (Module.fgSystem 𝕜 V)).pt) := by
     rw [IsZero.iff_id_eq_zero]
     exact hc.hom_ext fun N ↦ (hfg N).eq_of_src _ _
   exact hz.of_iso (Φ.mapIso (Module.fgSystem.equiv 𝕜 V).toModuleIso.symm)

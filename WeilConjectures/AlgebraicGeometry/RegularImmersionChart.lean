@@ -68,22 +68,22 @@ generating the ideal of `Z ∩ U`, together with an étale morphism `v : U ⟶ �
 theorem IsRegularImmersion.exists_etale_affineSpace [PerfectField k] {X Z : Scheme.{u}}
     (c : ℕ) (i : Z ⟶ X) [IsRegularImmersion c i] (aX : X ⟶ Spec (.of k)) [Smooth aX]
     (hZ : ∀ z : Z, IsRegularLocalRing (Z.presheaf.stalk z)) (z : Z) :
-    ∃ (U : X.affineOpens) (_ : i.base z ∈ U.1) (f : Fin c → Γ(X, U.1)) (m : ℕ)
-      (v : U.1.toScheme ⟶ 𝔸(ULift.{u} (Fin c); 𝔸(ULift.{u} (Fin m); Spec (.of k)))),
+    ∃ (U : X.affineOpens) (_ : i.base z ∈ U.val) (f : Fin c → Γ(X, U.val)) (m : ℕ)
+      (v : U.val.toScheme ⟶ 𝔸(ULift.{u} (Fin c); 𝔸(ULift.{u} (Fin m); Spec (.of k)))),
       Ideal.span (Set.range f) = (Scheme.Hom.ker i).ideal U ∧ Etale v ∧
-        ∀ a, v.appTop (AffineSpace.coord _ (ULift.up a)) = U.1.topIso.inv (f a) := by
+        ∀ a, v.appTop (AffineSpace.coord _ (ULift.up a)) = U.val.topIso.inv (f a) := by
   classical
   obtain ⟨W, hW, hzW, n, m, hmn, hXW, hZW⟩ :=
     exists_isAffineOpen_smoothOfRelativeDimension c i aX hZ z
   obtain ⟨U₀, hzU₀, r, hr, hreg, hI⟩ :=
     exists_isWeaklyRegular_generators (c := c) (i := i) (i z)
   obtain ⟨_, ⟨U', hU, rfl⟩, hzU, hUle⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
-    (show i z ∈ (W ⊓ U₀.1 : X.Opens) from ⟨hzW, hzU₀⟩) (W ⊓ U₀.1).isOpen
+    (show i z ∈ (W ⊓ U₀.val : X.Opens) from ⟨hzW, hzU₀⟩) (W ⊓ U₀.val).isOpen
   let U : X.Opens := U'
   replace hU : IsAffineOpen U := hU
   replace hzU : i z ∈ U := hzU
   have hUW : U ≤ W := fun x hx ↦ (hUle hx).1
-  have hUU₀ : U ≤ U₀.1 := fun x hx ↦ (hUle hx).2
+  have hUU₀ : U ≤ U₀.val := fun x hx ↦ (hUle hx).2
   -- smoothness on `U`
   have hXU : SmoothOfRelativeDimension n (U.ι ≫ aX) := by
     rw [← X.homOfLE_ι hUW, Category.assoc]
@@ -152,9 +152,9 @@ theorem IsRegularImmersion.exists_etale_affineSpace [PerfectField k] {X Z : Sche
     by_contra h
     exact hap ((hmemp a).mpr h)
   let U' : X.affineOpens := X.affineBasicOpen (U := ⟨U, hU⟩) a
-  have hU'le : U'.1 ≤ U := X.basicOpen_le a
+  have hU'le : U'.val ≤ U := X.basicOpen_le a
   let ρ := (X.presheaf.map (homOfLE hU'le).op).hom
-  let f' : Fin c → Γ(X, U'.1) := ρ ∘ f
+  let f' : Fin c → Γ(X, U'.val) := ρ ∘ f
   have hf' : Ideal.span (Set.range f') = i.ker.ideal U' := by
     rw [Set.range_comp, ← Ideal.map_span, hf]
     exact Scheme.IdealSheafData.map_ideal _ (U := U') (V := ⟨U, hU⟩) hU'le
@@ -172,11 +172,11 @@ theorem IsRegularImmersion.exists_etale_affineSpace [PerfectField k] {X Z : Sche
   have hε : ∀ j, ε (MvPolynomial.X (ULift.up j)) = MvPolynomial.X (Sum.inl j) := by
     intro j
     simp [ε, MvPolynomial.sumRingEquiv_symm_X]
-  let e₁ := U'.1.topIso.symm.commRingCatIsoToRingEquiv
+  let e₁ := U'.val.topIso.symm.commRingCatIsoToRingEquiv
   let φ := (e₁.toRingHom.comp eT.toRingEquiv.toRingHom).comp (ψ.comp ε.toRingHom)
   have hφ : φ.Etale := RingHom.Etale.respectsIso.1 _ e₁
     (RingHom.Etale.respectsIso.1 _ eT.toRingEquiv (RingHom.Etale.respectsIso.2 ψ ε hψ))
-  have hφX : ∀ j, φ (MvPolynomial.X (ULift.up j)) = U'.1.topIso.inv (f' j) := by
+  have hφX : ∀ j, φ (MvPolynomial.X (ULift.up j)) = U'.val.topIso.inv (f' j) := by
     intro j
     change e₁ (eT (ψ (ε (MvPolynomial.X (ULift.up j))))) = _
     rw [hε]
@@ -184,7 +184,7 @@ theorem IsRegularImmersion.exists_etale_affineSpace [PerfectField k] {X Z : Sche
       Function.comp_apply, Sum.elim_inl, AlgEquiv.commutes]
     rfl
   -- the étale morphism
-  have : IsAffine U'.1.toScheme := U'.2
+  have : IsAffine U'.val.toScheme := U'.property
   let eA := AffineSpace.SpecIso (ULift.{u} (Fin m)) (.of k)
   have : IsIso (AffineSpace.map (ULift.{u} (Fin c)) eA.inv) :=
     ⟨⟨AffineSpace.map _ eA.hom, by rw [← AffineSpace.map_comp, eA.inv_hom_id, AffineSpace.map_id],
@@ -192,7 +192,7 @@ theorem IsRegularImmersion.exists_etale_affineSpace [PerfectField k] {X Z : Sche
   let E := (AffineSpace.SpecIso (ULift.{u} (Fin c))
       (.of (MvPolynomial (ULift.{u} (Fin m)) k))).inv ≫
     AffineSpace.map (ULift.{u} (Fin c)) eA.inv
-  let v := U'.1.toScheme.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom φ) ≫ E
+  let v := U'.val.toScheme.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom φ) ≫ E
   refine ⟨U', hzU', f', m, v, hf', ?_, fun j ↦ ?_⟩
   · have : Etale (Spec.map (CommRingCat.ofHom φ)) := HasRingHomProperty.Spec_iff.mpr hφ
     infer_instance
@@ -200,7 +200,7 @@ theorem IsRegularImmersion.exists_etale_affineSpace [PerfectField k] {X Z : Sche
     rw [AffineSpace.SpecIso_inv_appTop_coord]
     have key : (Spec.map (CommRingCat.ofHom φ)).appTop ((Scheme.ΓSpecIso _).inv
         (MvPolynomial.X (ULift.up j))) =
-        (Scheme.ΓSpecIso Γ(U'.1.toScheme, ⊤)).inv (φ (MvPolynomial.X (ULift.up j))) := by
+        (Scheme.ΓSpecIso Γ(U'.val.toScheme, ⊤)).inv (φ (MvPolynomial.X (ULift.up j))) := by
       rw [← CommRingCat.comp_apply, ← Scheme.ΓSpecIso_inv_naturality]
       rfl
     erw [key]

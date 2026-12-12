@@ -61,8 +61,8 @@ lemma Scheme.IdealSheafData.mem_ideal_comap_pow_mul_probe
 candidate and for the final generation argument. -/
 lemma Scheme.IdealSheafData.blowupChartSection_mem_of_chartFrac_mem
     (I : X.IdealSheafData) (J : I.blowup.IdealSheafData) (V : X.affineOpens)
-    {b : Γ(X, V.1)} (hb : b ∈ I.ideal V) {d : ℕ}
-    {m : Γ(X, V.1)} (hm : m ∈ (I.ideal V) ^ d)
+    {b : Γ(X, V.val)} (hb : b ∈ I.ideal V) {d : ℕ}
+    {m : Γ(X, V.val)} (hm : m ∈ (I.ideal V) ^ d)
     (hfrac : AffineBlowup.chartFrac (I.ideal V) hb hm ∈ I.chartIdeal J V hb) :
     (I.blowupChartSection V hb).hom m ∈
       ((((I.comap I.blowupMap) ^ d) * J).comap (I.blowupChart V hb)).ideal
@@ -140,7 +140,7 @@ the `b`-chart has a numerator in `L(V)`, then the ideal of `I_Eᵈ · J` on the 
 contained in that of the inverse image of `L`. -/
 lemma Scheme.IdealSheafData.ideal_pow_mul_le_comap_of_numerators
     (I : X.IdealSheafData) (J : I.blowup.IdealSheafData) (L : X.IdealSheafData)
-    (V : X.affineOpens) {b : Γ(X, V.1)} (hb : b ∈ I.ideal V) (d : ℕ)
+    (V : X.affineOpens) {b : Γ(X, V.val)} (hb : b ∈ I.ideal V) (d : ℕ)
     (G : Finset (HomogeneousLocalization.Away (reesGrading (I.ideal V))
       (reesX (I.ideal V) b hb)))
     (hG : Ideal.span (G : Set _) = I.chartIdeal J V hb)

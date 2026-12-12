@@ -114,8 +114,8 @@ smooth curve `C` over `k`, the dual of the ideal sheaf of `P`. The ideal sheaf i
 `AlgebraicGeometry.Scheme.isInvertible_vanishingIdeal_of_isClosed`. -/
 noncomputable def Pic.ofClosedPoint (P : closedPoints C) : C.Pic :=
   have := (isInvertible_vanishingIdeal_of_isClosed (C ↘ Spec (.of k))
-    P.2).isInvertible_dual_toModules
-  Pic.ofIsInvertible (IdealSheafData.vanishingIdeal ⟨{P.1}, P.2⟩).toModulesᵛ
+    P.property).isInvertible_dual_toModules
+  Pic.ofIsInvertible (IdealSheafData.vanishingIdeal ⟨{P.val}, P.property⟩).toModulesᵛ
 
 variable (k C) in
 /-- The homomorphism `Div(C) → Pic(C)`, `D = ∑_P n_P [P] ↦ [𝒪_C(D)] = ∏_P [𝒪_C(P)]^{n_P}`, of a
@@ -208,13 +208,13 @@ lemma Divisor.toMul_toPic_mapRange (E : closedPoints C →₀ ℕ) :
       hE₁, hE₂]
   | single P n =>
     have hP := isInvertible_vanishingIdeal_of_smoothOfRelativeDimension_one
-      (C ↘ Spec (.of k)) P.2
+      (C ↘ Spec (.of k)) P.property
     have := hP.isInvertible_toModules
     have := (hP.pow n).isInvertible_toModules
     have := (Divisor.isInvertible_idealSheaf (C ↘ Spec (.of k))
       (Finsupp.single P n)).isInvertible_toModules
     have hpow : Pic.ofIsInvertible (Divisor.idealSheaf (Finsupp.single P n)).toModules =
-        Pic.ofIsInvertible (IdealSheafData.vanishingIdeal ⟨{P.1}, P.2⟩).toModules ^ n :=
+        Pic.ofIsInvertible (IdealSheafData.vanishingIdeal ⟨{P.val}, P.property⟩).toModules ^ n :=
       (Pic.ofIsInvertible_eq_of_iso (eqToIso (by rw [Divisor.idealSheaf_single]))).trans
         (Pic.ofIsInvertible_toModules_pow hP n)
     rw [hpow, Finsupp.mapRange_single, Divisor.toPic_single, toMul_zsmul, toMul_ofMul,
@@ -240,7 +240,7 @@ with divisor `D = ∑_P ord_P(𝓘) [P]`. Then the class `[𝒪_C(D)]` of the di
 theorem IdealSheafData.IsInvertible.toMul_toPic_eq [IsIntegral C] [IsNoetherian C]
     {I : C.IdealSheafData} (hI : I.IsInvertible) :
     haveI := hI.isInvertible_dual_toModules
-    ∃ D : C.Divisor, (∀ P : closedPoints C, D P = I.ordAt P.1) ∧
+    ∃ D : C.Divisor, (∀ P : closedPoints C, D P = I.ordAt P.val) ∧
       (Divisor.toPic k C D).toMul = Pic.ofIsInvertible I.toModulesᵛ := by
   obtain ⟨E, rfl⟩ := hI.exists_eq_idealSheaf (C ↘ Spec (.of k))
   exact ⟨E.mapRange Nat.cast Nat.cast_zero, fun P ↦ by
@@ -329,17 +329,17 @@ variable [IsAlgClosed k]
 `AlgebraicGeometry.pointOfClosedPoint` of a closed point `P` is the ideal sheaf of `P`: the
 point `Spec k` is reduced and maps onto `{P}`. -/
 lemma ker_pointOfClosedPoint [LocallyOfFiniteType (C ↘ Spec (.of k))] (P : closedPoints C) :
-    (pointOfClosedPoint (C ↘ Spec (.of k)) P.1 P.2).ker =
-      IdealSheafData.vanishingIdeal ⟨{P.1}, P.2⟩ := by
+    (pointOfClosedPoint (C ↘ Spec (.of k)) P.val P.property).ker =
+      IdealSheafData.vanishingIdeal ⟨{P.val}, P.property⟩ := by
   rw [← IdealSheafData.map_bot, ← nilradical_eq_bot, ← IdealSheafData.vanishingIdeal_top,
     IdealSheafData.map_vanishingIdeal]
   congr 1
   ext1
-  have : Set.range (pointOfClosedPoint (C ↘ Spec (.of k)) P.1 P.2) = {P.1} :=
+  have : Set.range (pointOfClosedPoint (C ↘ Spec (.of k)) P.val P.property) = {P.val} :=
     Set.range_eq_singleton_iff.2 fun a ↦ pointOfClosedPoint_apply _ _ _ a
   rw [TopologicalSpace.Closeds.coe_closure, TopologicalSpace.Closeds.coe_top, Set.image_univ,
     this]
-  exact (P.2 : IsClosed {P.1}).closure_eq
+  exact (P.property : IsClosed {P.val}).closure_eq
 
 variable [SmoothOfRelativeDimension 1 (C ↘ Spec (.of k))] [IsProper (C ↘ Spec (.of k))]
 
@@ -347,14 +347,14 @@ variable [SmoothOfRelativeDimension 1 (C ↘ Spec (.of k))] [IsProper (C ↘ Spe
 point. -/
 noncomputable def fieldPointOfClosedPoint (P : closedPoints C) :
     (C ↘ Spec (.of k)).fieldPoints k :=
-  ⟨pointOfClosedPoint (C ↘ Spec (.of k)) P.1 P.2,
-    (pointOfClosedPoint_comp (C ↘ Spec (.of k)) P.1 P.2).trans (by
+  ⟨pointOfClosedPoint (C ↘ Spec (.of k)) P.val P.property,
+    (pointOfClosedPoint_comp (C ↘ Spec (.of k)) P.val P.property).trans (by
       rw [Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id])⟩
 
 /-- Over an algebraically closed field, the class `𝒪_C(P)` of a closed point has degree one. -/
 lemma picDegreeHom_ofClosedPoint (P : closedPoints C) :
     picDegreeHom k C (Pic.ofClosedPoint k P) = .ofAdd 1 := by
-  have hJ := isInvertible_vanishingIdeal_of_isClosed (C ↘ Spec (.of k)) P.2
+  have hJ := isInvertible_vanishingIdeal_of_isClosed (C ↘ Spec (.of k)) P.property
   have := hJ.isInvertible_dual_toModules
   rw [Pic.ofClosedPoint, picDegreeHom_ofIsInvertible, hJ.degree_dual_toModules_eq_one]
   have h := (C ↘ Spec (.of k)).finrankΓ_subschemeι_ker_fieldPoints (fieldPointOfClosedPoint P)
@@ -396,7 +396,7 @@ theorem exists_mulEquiv_prod_ker_picDegreeHom [Nonempty C] :
     invFun p := σ p.1 * p.2
     left_inv L := by simp
     right_inv p := by
-      have h2 : picDegreeHom k C p.2 = 1 := p.2.2
+      have h2 : picDegreeHom k C p.2 = 1 := p.2.property
       have h : picDegreeHom k C (σ p.1 * p.2) = p.1 := by rw [map_mul, hσ, h2, mul_one]
       ext
       · exact h

@@ -65,7 +65,7 @@ theorem exists_linearEquiv_comp_eq (hR : Function.Surjective (algebraMap Λ R)) 
     b.ext fun i ↦ by
       have := hc i
       simp only [b'', ofSpanEqTop_apply] at this
-      rw [LinearMap.comp_apply, LinearEquiv.coe_coe, Basis.equiv_apply, Equiv.refl_apply]
+      rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Basis.equiv_apply, Equiv.refl_apply]
       exact this
   ext x
   exact congrArg (fun φ : P →ₛₗ[π] Q ↦ φ x) h

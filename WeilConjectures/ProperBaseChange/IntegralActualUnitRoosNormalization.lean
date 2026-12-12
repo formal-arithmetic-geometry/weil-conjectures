@@ -233,8 +233,8 @@ private theorem roosMap_coordinates
   let b := Limits.Pi.map (fun n : ℕ ↦ a.app (op n))
   let c := mappingCone.map φ ψ b b (integralOperationsRoos_square a)
   have hc₁ (p : ℤ) : c.f (p + -1) ≫
-      (mappingCone.fst ψ).1.v (p + -1) p (by omega) =
-      (mappingCone.fst φ).1.v (p + -1) p (by omega) ≫ b.f p := by
+      (mappingCone.fst ψ).val.v (p + -1) p (by omega) =
+      (mappingCone.fst φ).val.v (p + -1) p (by omega) ≫ b.f p := by
     simp [c, mappingCone.ext_from_iff φ p (p + -1) (by omega), mappingCone.map]
   have hc₂ (p : ℤ) : c.f (p + -1) ≫
       (mappingCone.snd ψ).v (p + -1) (p + -1) (add_zero _) =
@@ -247,13 +247,13 @@ private theorem roosMap_coordinates
       (mappingCocone.fst φ).f p ≫ b.f p
     simp only [Int.reduceNeg, shiftFunctor_obj_X', shiftFunctor_map_f', mappingCocone.fst,
       HomologicalComplex.neg_f_apply, Cocycle.homOf_f, Cocycle.leftShift_coe,
-      Cochain.leftShift_v (mappingCone.fst ψ).1 (-1) 0 (by omega) p p
+      Cochain.leftShift_v (mappingCone.fst ψ).val (-1) 0 (by omega) p p
         (add_zero p) (p + -1) (by omega),
       mul_zero, Int.reduceSub, mul_neg, neg_mul, one_mul, neg_neg, ne_eq,
       OfNat.ofNat_ne_zero, not_false_eq_true, EuclideanDomain.div_self, zero_add,
       Int.negOnePow_one, shiftFunctorObjXIso, HomologicalComplex.XIsoOfEq_rfl,
       Iso.refl_hom, Units.neg_smul, one_smul,
-      Cochain.leftShift_v (mappingCone.fst φ).1 (-1) 0 (by omega) p p
+      Cochain.leftShift_v (mappingCone.fst φ).val (-1) 0 (by omega) p p
         (add_zero p) (p + -1) (by omega), Category.assoc]
     erw [Category.id_comp, Category.id_comp]
     exact hc₁ p

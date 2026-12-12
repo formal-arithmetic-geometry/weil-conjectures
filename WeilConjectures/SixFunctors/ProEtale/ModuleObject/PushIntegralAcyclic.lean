@@ -60,8 +60,8 @@ instance additive_upperStarFromPoint : (upperStarFromPoint X).Additive :=
 
 /-- The map `p_X^*(ℓ⁻ᵏ φ) : 𝒪_{E,X} ⟶ E_X`. -/
 noncomputable abbrev padicIntegersToPadicSubfieldInvPow (k : ℕ) :
-    condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X ⟶
-      condensedRingObj (Profinite.continuousMapRingObj E.1) X :=
+    condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X ⟶
+      condensedRingObj (Profinite.continuousMapRingObj E.val) X :=
   (upperStarFromPoint X).map (Profinite.padicIntegersRingObjToContinuousMapRingObjInvPow.{u} ℓ E k)
 
 /-- `ℓ • p_X^*(ℓ⁻ᵏ⁻¹ φ) = p_X^*(ℓ⁻ᵏ φ)`. -/
@@ -85,7 +85,7 @@ noncomputable def isColimitPadicIntegersToPadicSubfieldSmulSequenceCocone :
 /-- **`E_X ⊗_{𝒪_{E,X}} M = colim(M --ℓ--> M --ℓ--> ⋯)`** for every `𝒪_{E,X}`-module `M`. -/
 noncomputable def isColimitPadicIntegersExtendScalarsCocone
     (M : Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)) :
     IsColimit (Mod.extendScalarsCocone (padicIntegersToPadicSubfield X ℓ E)
       (nsmul_padicIntegersToPadicSubfieldInvPow_succ ℓ E X) M) :=
   have := AB5OfSize_of_univLE.{0, 0} (Sheaf (ProEt.topology X) Ab.{u + 1})
@@ -101,11 +101,11 @@ variable {X} {Y : Scheme.{u}} (f : X ⟶ Y) [QuasiCompact f] [QuasiSeparated f]
 abelian sheaf of `E_X ⊗_{𝒪_{E,X}} I` is `f_*`-acyclic. -/
 lemma rightAcyclic_lowerStar_extendScalars_of_injective
     (I : Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)) [Injective I] :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)) [Injective I] :
     ((f)_*[Ab.{u + 1}]).rightAcyclic
       ((Mod.extendScalars (padicIntegersToPadicSubfield X ℓ E)).obj I).X :=
   have : Injective I.X := (Mod.forget (D := Sheaf (ProEt.topology X) Ab.{u + 1})
-    (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)).injective_obj_of_injective
+    (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)).injective_obj_of_injective
       (inferInstance : Injective I)
   rightAcyclic_lowerStar_of_isColimit f (D := Mod.smulSequence I.X ℓ)
     (isColimitPadicIntegersExtendScalarsCocone ℓ E X I)

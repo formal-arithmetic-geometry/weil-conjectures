@@ -39,8 +39,8 @@ theorem koszulRegularImmersion_self_ext_conormal_compatible_cover
     {Z Y : Scheme.{u}} (i : Z ⟶ Y)
     [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]
     [IsClosedImmersion i] (V : Z.Opens) (n : ℕ)
-    (hregular : ∀ z : Z, z ∈ V → ∃ U : Y.affineOpens, i z ∈ U.1 ∧
-      ∃ (m : ℕ) (f : Fin m → Γ(Y, U.1)),
+    (hregular : ∀ z : Z, z ∈ V → ∃ U : Y.affineOpens, i z ∈ U.val ∧
+      ∃ (m : ℕ) (f : Fin m → Γ(Y, U.val)),
         Ideal.span (Set.range f) = i.ker.ideal U ∧
           RingTheory.Sequence.IsKoszulRegular f) :
     let B := (Scheme.Modules.pushforward i).obj (SheafOfModules.unit Z.ringCatSheaf)
@@ -65,23 +65,23 @@ theorem koszulRegularImmersion_self_ext_conormal_compatible_cover
   classical
   intro B S H G T F
   obtain ⟨c, hc⟩ := koszulRegularImmersion_self_ext_conormal_nested_charts i V n
-  have hcharts (z : V.toScheme) : ∃ U : Y.affineOpens, i z.1 ∈ U.1 ∧
-      ∃ (m : ℕ) (f : Fin m → Γ(Y, U.1)),
+  have hcharts (z : V.toScheme) : ∃ U : Y.affineOpens, i z.val ∈ U.val ∧
+      ∃ (m : ℕ) (f : Fin m → Γ(Y, U.val)),
         Ideal.span (Set.range f) = i.ker.ideal U ∧
-          RingTheory.Sequence.IsKoszulRegular f := hregular z.1 z.2
+          RingTheory.Sequence.IsKoszulRegular f := hregular z.val z.property
   choose A hmem hA using hcharts
-  let W (z : V.toScheme) := V.ι ⁻¹ᵁ (i ⁻¹ᵁ (A z).1)
+  let W (z : V.toScheme) := V.ι ⁻¹ᵁ (i ⁻¹ᵁ (A z).val)
   refine ⟨W, hmem, (fun z ↦ c (A z) (hA z)), ?_⟩
   intro x y U hx hy
   have hsmall (z : U) : ∃ R : Y.affineOpens,
-      i z.1.1 ∈ R.1 ∧ R.1 ≤ (A x).1 ∧ R.1 ≤ (A y).1 ∧
-        ∃ (m : ℕ) (f : Fin m → Γ(Y, R.1)),
+      i z.val.val ∈ R.val ∧ R.val ≤ (A x).val ∧ R.val ≤ (A y).val ∧
+        ∃ (m : ℕ) (f : Fin m → Γ(Y, R.val)),
           Ideal.span (Set.range f) = i.ker.ideal R ∧
             RingTheory.Sequence.IsKoszulRegular f :=
-    koszulRegularImmersion_affine_refinement i (A x) (A y) z.1.1
-      (hx z.2) (hy z.2) (hA x)
+    koszulRegularImmersion_affine_refinement i (A x) (A y) z.val.val
+      (hx z.property) (hy z.property) (hA x)
   choose R hRmem hRx hRy hR using hsmall
-  let Q (z : U) : V.toScheme.Opens := U ⊓ (V.ι ⁻¹ᵁ (i ⁻¹ᵁ (R z).1))
+  let Q (z : U) : V.toScheme.Opens := U ⊓ (V.ι ⁻¹ᵁ (i ⁻¹ᵁ (R z).val))
   have hQx (z : U) : Q z ≤ W x := fun _ hp ↦ hRx z hp.2
   have hQy (z : U) : Q z ≤ W y := fun _ hp ↦ hRy z hp.2
   have he (z : U) :

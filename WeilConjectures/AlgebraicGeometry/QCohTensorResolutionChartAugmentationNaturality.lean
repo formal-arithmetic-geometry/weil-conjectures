@@ -20,11 +20,11 @@ set_option backward.isDefEq.respectTransparency.types false
 /-- The supplied degree-zero augmentation equation gives the affine augmentation square. -/
 theorem tensorResolutionChartAugmentation_naturality {Y : Scheme.{u}}
     (M : Y.Modules) [M.IsQuasicoherent]
-    (V U : Y.affineOpens) (h : V.1 ≤ U.1)
-    (MA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (MB : ModuleCat.{u} (Γ(Y, V.1) : Type u))
-    (sA : MA ≃ₗ[Γ(Y, U.1)] M.val.obj (op U.1))
-    (sB : MB ≃ₗ[Γ(Y, V.1)] M.val.obj (op V.1))
+    (V U : Y.affineOpens) (h : V.val ≤ U.val)
+    (MA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (MB : ModuleCat.{u} (Γ(Y, V.val) : Type u))
+    (sA : MA ≃ₗ[Γ(Y, U.val)] M.val.obj (op U.val))
+    (sB : MB ≃ₗ[Γ(Y, V.val)] M.val.obj (op V.val))
     (PA : ProjectiveResolution MA) (PB : ProjectiveResolution MB)
     (a : PA.complex ⟶ ((ModuleCat.restrictScalars
       (Y.presheaf.map (homOfLE h).op).hom).mapHomologicalComplex (.down ℕ)).obj PB.complex)
@@ -45,8 +45,8 @@ theorem tensorResolutionChartAugmentation_naturality {Y : Scheme.{u}}
   dsimp only
   let φ := Y.presheaf.map (homOfLE h).op
   let R := Scheme.Modules.restrictFunctor (Spec.map φ)
-  let RU := Scheme.Modules.restrictFunctor U.2.fromSpec
-  let RV := Scheme.Modules.restrictFunctor V.2.fromSpec
+  let RU := Scheme.Modules.restrictFunctor U.property.fromSpec
+  let RV := Scheme.Modules.restrictFunctor V.property.fromSpec
   let rA := tensorResolutionChartAugmentation M U MA sA PA
   let rB := tensorResolutionChartAugmentation M V MB sB PB
   let a' := tensorResolutionSemilinearComplexMap φ (.up ℤ)
@@ -70,7 +70,7 @@ theorem tensorResolutionChartAugmentation_naturality {Y : Scheme.{u}}
       ComplexShape.embeddingDownNat PA.complex PB.complex a (i := 0) (i' := 0) rfl]
     have : IsIso (R.map (tilde.map (PA.complex.extendXIso
         ComplexShape.embeddingDownNat (i := 0) (i' := 0) rfl).hom)) := by
-      change IsIso (R.map ((tilde.functor Γ(Y, U.1)).map
+      change IsIso (R.map ((tilde.functor Γ(Y, U.val)).map
         (PA.complex.extendXIso ComplexShape.embeddingDownNat
           (i := 0) (i' := 0) rfl).hom))
       infer_instance

@@ -366,6 +366,14 @@ private theorem finitarySite_large_enoughPoints
   have : IsIso (E.functor.map a) := hp _ ha
   exact isIso_of_reflects_iso a E.functor
 
+/-- Coproducts of type-valued sheaves, provided directly since instance synthesis
+otherwise times out. -/
+@[local instance high]
+lemma Sheaf.hasCoproduct_type {C : Type u} [Category.{v} C]
+    (K : GrothendieckTopology C) {I : Type (max u v w)}
+    (f : I → Sheaf K (Type (max u v w))) : HasCoproduct f :=
+  (Sheaf.instHasColimitsOfShape (K := Discrete I)).has_colimit _
+
 private theorem coversTop_of_epi
     {C : Type u} [Category.{v} C] (K : GrothendieckTopology C)
     (I : Type (max u v w)) (U : I → C)

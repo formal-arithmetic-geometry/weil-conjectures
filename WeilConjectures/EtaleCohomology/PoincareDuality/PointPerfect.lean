@@ -268,8 +268,12 @@ lemma nonempty_iso_reductionModIdeal_of_distTriang {X : Scheme.{u}} {ϖ : Λ}
       change u.inv ≫ (F.mapTriangle.obj T).mor₁ = (ϖ • 𝟙 K) ≫ u.inv
       rw [hmor, Linear.comp_smul, Linear.smul_comp]
       exact congrArg (ϖ • ·) ((Category.comp_id u.inv).trans (Category.id_comp u.inv).symm)))
-  exact ⟨Triangle.π₃.mapIso φ ≪≫ F.mapIso ((_root_.DerivedCategory.singleFunctor _ 0).mapIso
-    ((constantSheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).mapIso e))⟩
+  let e₀ : T.obj₃ ≅ (_root_.DerivedCategory.singleFunctor _ 0).obj
+      ((constantSheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj
+        (ModuleCat.of Λ (Λ ⧸ I))) :=
+    (_root_.DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso
+      ((constantSheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).mapIso e)
+  exact ⟨Triangle.π₃.mapIso φ ≪≫ F.mapIso e₀⟩
 
 /-- The reduction modulo the zero ideal is the identity: `K ⊗ᴸ (Λ/0)_X ≅ K`. -/
 noncomputable def reductionModIdealBotIso {X : Scheme.{u}}

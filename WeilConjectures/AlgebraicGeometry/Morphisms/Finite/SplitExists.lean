@@ -73,7 +73,7 @@ def split : SplitNbhd f y where
       PrimeSpectrum.basicOpen (e (ch.basePoint f hY₀ hy t))
     rw [ch.basePt_refine f hY₀ hy A' φ' hφ' t, Scheme.Hom.comp_apply,
       ← Scheme.Hom.comp_apply (ch.refineIso f hY₀ A' φ' hφ').hom, Iso.hom_inv_id]
-    change Spec.map (CommRingCat.ofHom (ch.fiberPoint f hY₀ hy A' φ' hφ' t).1)
+    change Spec.map (CommRingCat.ofHom (ch.fiberPoint f hY₀ hy A' φ' hφ' t).val)
       (default : Spec (.of Ω)) ∈ _
     rw [Spec.map_default_eq]
     change e (ch.basePoint f hY₀ hy t) ∉ RingHom.ker _
@@ -114,7 +114,7 @@ omit [IsFinite f] in
 /-- The preimage of an open of `U ×_Y X` along a composite of morphisms of pointed étale
 neighbourhoods. -/
 lemma preimage_comp_val {c c' c'' : Nbhd y} (g : c'' ⟶ c') (g' : c' ⟶ c)
-    (V : (pullback c.1.hom f).Opens) :
+    (V : (pullback c.obj.hom f).Opens) :
     (f.Etale.map (g ≫ g').val).left ⁻¹ᵁ V =
       (f.Etale.map g.val).left ⁻¹ᵁ ((f.Etale.map g'.val).left ⁻¹ᵁ V) := by
   rw [Functor.Elements.Hom.val, Functor.Elements.comp_hom, CategoryTheory.Functor.map_comp,
@@ -124,12 +124,12 @@ lemma preimage_comp_val {c c' c'' : Nbhd y} (g : c'' ⟶ c') (g' : c' ⟶ c)
 /-- **Pairwise disjoint clopen pieces containing the points `(u, t)` cover after shrinking**:
 given such pieces of `U ×_Y X`, there is a refinement `(U', u') ⟶ (U, u)` on which their
 preimages form a split neighbourhood. -/
-lemma exists_hom_piece_eq (c : Nbhd y) (P : GeometricFiber f y → (pullback c.1.hom f).Opens)
+lemma exists_hom_piece_eq (c : Nbhd y) (P : GeometricFiber f y → (pullback c.obj.hom f).Opens)
     (hP : ∀ t, IsClopen (SetLike.coe (P t))) (hdisj : ∀ t t', t ≠ t' → Disjoint (P t) (P t'))
     (hmem : ∀ t, basePt f c t default ∈ P t) :
     ∃ (s : SplitNbhd f y) (g : s.obj ⟶ c),
       ∀ t, s.piece t = (f.Etale.map g.val).left ⁻¹ᵁ P t := by
-  let C : Set (pullback c.1.hom f : Scheme.{u}) := (SetLike.coe (⨆ t, P t))ᶜ
+  let C : Set (pullback c.obj.hom f : Scheme.{u}) := (SetLike.coe (⨆ t, P t))ᶜ
   have hC : IsClosed C := (⨆ t, P t).isOpen.isClosed_compl
   obtain ⟨c', g, hg⟩ := exists_hom_preimage_eq_bot f c C hC
     (fun t h ↦ h (TopologicalSpace.Opens.mem_iSup.mpr ⟨t, hmem t⟩))

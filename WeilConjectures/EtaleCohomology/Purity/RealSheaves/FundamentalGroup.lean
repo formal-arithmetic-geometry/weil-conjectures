@@ -134,14 +134,14 @@ theorem conj_invariant_of_conj_invariant_frobeniusLift {A : Type*} [CommGroup A]
               rw [Subtype.ext hgh]
     | succ n ih =>
       intro g h hgh
-      let k : W.geometric := ⟨γ ^ (n : ℤ) * g * (γ ^ (n : ℤ))⁻¹, hnormal.conj_mem g g.2 _⟩
+      let k : W.geometric := ⟨γ ^ (n : ℤ) * g * (γ ^ (n : ℤ))⁻¹, hnormal.conj_mem g g.property _⟩
       rw [← ih g k rfl]
       refine (hb h k ?_).symm
       simp only [k, hgh, zpow_add_one, mul_inv_rev]
       group
     | pred n ih =>
       intro g h hgh
-      let k : W.geometric := ⟨γ ^ (-n : ℤ) * g * (γ ^ (-n : ℤ))⁻¹, hnormal.conj_mem g g.2 _⟩
+      let k : W.geometric := ⟨γ ^ (-n : ℤ) * g * (γ ^ (-n : ℤ))⁻¹, hnormal.conj_mem g g.property _⟩
       rw [← ih g k rfl]
       refine hb k h ?_
       simp only [k, hgh, zpow_sub_one, mul_inv_rev]
@@ -152,7 +152,7 @@ theorem conj_invariant_of_conj_invariant_frobeniusLift {A : Type*} [CommGroup A]
       smul_eq_mul, mul_one]
     exact mul_inv_cancel _
   let c : W.geometric := ⟨_, hc⟩
-  let k : W.geometric := ⟨γ ^ n * g * (γ ^ n)⁻¹, hnormal.conj_mem g g.2 _⟩
+  let k : W.geometric := ⟨γ ^ n * g * (γ ^ n)⁻¹, hnormal.conj_mem g g.property _⟩
   have hh : h = c * k * c⁻¹ := Subtype.ext <| by
     simp only [c, k, hgh, Subgroup.coe_mul, Subgroup.coe_inv]
     group
@@ -170,12 +170,12 @@ theorem eq_one_of_conj_invariant [SmoothOfRelativeDimension 1 p] [GeometricallyC
   obtain ⟨D⟩ := ‹W.IsEtaleQuotient›.nonempty_etaleQuotientData
   have := D.connectedSpace
   let b' : D.G →ₜ* Multiplicative ℤ_[l] :=
-    b.comp (ContinuousMonoidHom.toContinuousMonoidHom D.toGeometric)
+    b.comp (ContinuousMonoidHom.ofClass D.toGeometric)
   have hb' (g : D.G) : b' (D.frobeniusConj g) = b' g := by
     obtain ⟨w, -, hw⟩ := D.exists_conj
     exact conj_invariant_of_conj_invariant_frobeniusLift W b.toMonoidHom hb w _ _ (hw g)
   -- the reductions of `b'` modulo `ℓⁿ`, with values in a group of the universe of torsors
-  let f := (PadicInt.continuousMonoidHomEquiv l D.G b').1
+  let f := (PadicInt.continuousMonoidHomEquiv l D.G b').val
   let up (n : ℕ) :
       Multiplicative (ZMod (l ^ n)) →ₜ* Multiplicative (ULift.{u + 1} (ZMod (l ^ n))) :=
     { toMonoidHom := (AddEquiv.ulift.symm : ZMod (l ^ n) ≃+ _).toAddMonoidHom.toMultiplicative
@@ -189,7 +189,7 @@ theorem eq_one_of_conj_invariant [SmoothOfRelativeDimension 1 p] [GeometricallyC
       (ZMod (l ^ n)) ((t (n + 1)).monodromy D.point D.G g).toAdd.down =
         ((t n).monodromy D.point D.G g).toAdd.down := by
     rw [ht, ht]
-    exact ((PadicInt.continuousMonoidHomEquiv l D.G b').2 n g)
+    exact ((PadicInt.continuousMonoidHomEquiv l D.G b').property n g)
   have hfix (n : ℕ) : ((t n).mapIso p.geometricGaloisFrobenius.asIso).IsIsomorphic (t n) := by
     refine Scheme.EtaleTorsor.isIsomorphic_of_monodromy_eq D.point D.G ?_
     ext g

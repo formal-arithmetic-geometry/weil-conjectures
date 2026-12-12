@@ -91,8 +91,8 @@ theorem exists_acyclicLift_nextDifferential
     simp only [a, Category.assoc]
     rw [hqd]
     simp [← Category.assoc]
-  let g : F.obj M ⟶ F.obj Z := (Limits.KernelFork.IsLimit.lift' hSF.fIsKernel a ha).1
-  have hg : g ≫ F.map ι = a := (Limits.KernelFork.IsLimit.lift' hSF.fIsKernel a ha).2
+  let g : F.obj M ⟶ F.obj Z := (Limits.KernelFork.IsLimit.lift' hSF.fIsKernel a ha).val
+  have hg : g ≫ F.map ι = a := (Limits.KernelFork.IsLimit.lift' hSF.fIsKernel a ha).property
   have hgq : g ≫ F.map ι ≫ q.f n = e.hom ≫ E.d (n - 1) n := by
     rw [← Category.assoc, hg]
     simp [a, Category.assoc]

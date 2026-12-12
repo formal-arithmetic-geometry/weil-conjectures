@@ -74,7 +74,7 @@ private theorem derivedTensorLeft_isLeftAdjoint (X : Scheme.{u})
   have : (tensorLeft (Q.obj P) ⋙ R).IsLeftDerivedFunctor
       ((Functor.associator _ _ _).inv ≫ Functor.whiskerRight ε R) W :=
     W.localizerMorphismKFlat.isLeftDerivedFunctor_comp_of_isLeftDerivabilityStructure
-      ε (fun Z ↦ DerivedCategory.isIso_tensorLeftQhObjCounit_app P Z.1 Z.2) R
+      ε (fun Z ↦ DerivedCategory.isIso_tensorLeftQhObjCounit_app P Z.obj Z.property) R
   have : (R ⋙ tensorLeft (Q.obj P)).IsRightDerivedFunctor
       (Functor.whiskerRight η (tensorLeft (Q.obj P)) ≫
         (Functor.associator _ _ _).hom) W :=

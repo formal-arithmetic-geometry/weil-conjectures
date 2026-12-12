@@ -51,7 +51,7 @@ theorem det_sum_X_smul_map_C_conj {ι σ R : Type*} [CommRing R] [Fintype ι] [D
         (g * N i * g⁻¹ : Matrix ι ι R).map (C : R →+* MvPolynomial σ R) =
       (g : Matrix ι ι R).map C *
         (∑ i, (X i : MvPolynomial σ R) • (N i).map (C : R →+* MvPolynomial σ R)) *
-        (g⁻¹ : (Matrix ι ι R)ˣ).1.map C := by
+        (g⁻¹ : (Matrix ι ι R)ˣ).val.map C := by
     simp_rw [Finset.mul_sum, Finset.sum_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.map_mul]
   rw [h, Matrix.det_mul, Matrix.det_mul, mul_right_comm, ← Matrix.det_mul, ← Matrix.map_mul,
     Units.mul_inv, Matrix.map_one _ (map_zero _) (map_one _), Matrix.det_one, one_mul]
@@ -99,7 +99,7 @@ theorem exists_unit_map_eq_conj {K L A ι : Type*} [Field K] [Field L] [Algebra 
   let f : Matrix ι ι L ≃+* Matrix ι ι L := φ.symm.toRingEquiv.trans
     ((Algebra.TensorProduct.congr τ.symm AlgEquiv.refl).toRingEquiv.trans
       (φ.toRingEquiv.trans (τ.mapMatrix (m := ι)).toRingEquiv))
-  let ψ : Matrix ι ι L ≃ₐ[L] Matrix ι ι L := AlgEquiv.ofRingEquiv (f := f) fun c => by
+  let ψ : Matrix ι ι L ≃ₐ[L] Matrix ι ι L := AlgEquiv.ofCommutes f fun c => by
     simp only [f, RingEquiv.trans_apply, AlgEquiv.coe_toRingEquiv, AlgEquiv.commutes,
       Algebra.TensorProduct.algebraMap_apply, Algebra.TensorProduct.congr_apply,
       Algebra.TensorProduct.map_tmul, Algebra.algebraMap_self_apply, AlgEquiv.coe_toAlgHom,

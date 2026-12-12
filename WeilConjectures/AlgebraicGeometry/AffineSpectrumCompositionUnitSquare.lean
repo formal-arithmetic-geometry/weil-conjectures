@@ -192,7 +192,7 @@ attribute [local irreducible] Scheme.Modules.tensorPullback Scheme.Modules.tenso
 attribute [local implicit_reducible] Scheme.isoSpec
 attribute [local instance_reducible] Scheme.Modules
 attribute [local implicit_reducible] DerivedCategory
-  HomotopyCategory DerivedCategory.Q DerivedCategory.Qh
+  DerivedCategory.Q DerivedCategory.Qh
 
 variable [∀ Y : Scheme.{u},
   HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]

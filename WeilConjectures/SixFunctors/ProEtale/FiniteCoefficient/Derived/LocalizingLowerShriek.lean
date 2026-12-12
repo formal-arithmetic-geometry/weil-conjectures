@@ -52,6 +52,10 @@ variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ] {k : Type u} [Field k]
   {X Y : Scheme.{u}} (aY : Y ⟶ Spec (.of k)) [LocallyOfFiniteType aY] [QuasiCompact aY]
   {f : X ⟶ Y} (c : Compactification f)
 
+local instance (X : Scheme.{u}) :
+    HasCoproducts.{u + 1} (Sheaf (Scheme.ProEt.topology X) (ModuleCat.{u + 1} Λ)) :=
+  .mk fun _ ↦ Sheaf.instHasColimitsOfShape
+
 /-- *Proper direct image on the localizing categories*, the direct-sum clause: for a proper
 morphism `p : Z ⟶ Y` of finite-type `k`-schemes, `Rp_*` preserves coproducts of objects of
 `Loc(Dctf(Z, Λ))`. -/

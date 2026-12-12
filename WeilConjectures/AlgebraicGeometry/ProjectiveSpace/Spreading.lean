@@ -72,8 +72,8 @@ theorem exists_finite_isAffineOpen_preimage_standardOpen {k K : Type u} [Field k
   have := Fintype.ofFinite γ
   let I := {A : Subalgebra k K // A.FG}
   have : Nonempty I := ⟨⟨⊥, Subalgebra.fg_bot⟩⟩
-  have : IsDirectedOrder I := ⟨fun A B ↦ ⟨⟨A.1 ⊔ B.1, A.2.sup B.2⟩,
-    show A.1 ≤ A.1 ⊔ B.1 from le_sup_left, show B.1 ≤ A.1 ⊔ B.1 from le_sup_right⟩⟩
+  have : IsDirectedOrder I := ⟨fun A B ↦ ⟨⟨A.val ⊔ B.val, A.property.sup B.property⟩,
+    show A.val ≤ A.val ⊔ B.val from le_sup_left, show B.val ≤ A.val ⊔ B.val from le_sup_right⟩⟩
   let D : Iᵒᵖ ⥤ Scheme.{u} := (fgSubalgebraDiagramOf k K).op ⋙ Scheme.Spec
   let c : Cone D := Scheme.Spec.mapCone (fgSubalgebraCoconeOf k K).op
   have hc : IsLimit c := isLimitOfPreserves Scheme.Spec (isColimitFGSubalgebraCocone k K).op
@@ -143,11 +143,11 @@ theorem exists_finite_isAffineOpen_preimage_standardOpen {k K : Type u} [Field k
     rw [hthin hJj (u ≫ (j' cc).hom), Functor.map_comp, Scheme.Hom.comp_preimage]
     exact (hj' cc).preimage _
   -- specialise at a maximal ideal of the stage `A`
-  let A : Subalgebra k K := J.left.unop.1
+  let A : Subalgebra k K := J.left.unop.val
   obtain ⟨m, hm⟩ := Ideal.exists_maximal A
   let k' := A ⧸ m
   let : Field k' := Ideal.Quotient.field m
-  have : Algebra.FiniteType k A := (Subalgebra.fg_iff_finiteType _).mp J.left.unop.2
+  have : Algebra.FiniteType k A := (Subalgebra.fg_iff_finiteType _).mp J.left.unop.property
   have : Algebra.FiniteType k k' :=
     Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k m) (Ideal.Quotient.mkₐ_surjective k m)
   have : Module.Finite k k' := finite_of_finite_type_of_isJacobsonRing k k'

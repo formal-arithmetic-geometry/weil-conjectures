@@ -75,7 +75,7 @@ rank at `x`. -/
 theorem finrankStalk_lt_of_mono {G F : WeilSheaf k₀ l X} (i : G ⟶ F) [Mono i] (x : X.finitePoints)
     (hQ : Nontrivial ((cokernel i).stalk x).carrier) : G.finrankStalk x < F.finrankStalk x := by
   let s := (X ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint x
-  let m := (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1
+  let m := (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val
   have hs := Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow
     (X ↘ Spec (CommRingCat.of k₀)) x
   let a := stalkAtMap s m hs i
@@ -104,7 +104,7 @@ theorem finrankStalk_cokernel_lt {G F : WeilSheaf k₀ l X} (i : G ⟶ F) [Mono 
     (x : X.finitePoints) (hG : Nontrivial (G.stalk x).carrier) :
     (cokernel i).finrankStalk x < F.finrankStalk x := by
   let s := (X ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint x
-  let m := (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1
+  let m := (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val
   have hs := Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow
     (X ↘ Spec (CommRingCat.of k₀)) x
   let a := stalkAtMap s m hs i

@@ -34,14 +34,14 @@ namespace AlgebraicGeometry.ProEtale
 open Scheme PadicAlgCl CondensedRing
 
 variable {ℓ : ℕ} [Fact ℓ.Prime] {E : FiniteIntermediateField ℓ}
-variable {X : Scheme.{u}} {ϖ : PadicAlgCl.integers ℓ E.1}
+variable {X : Scheme.{u}} {ϖ : PadicAlgCl.integers ℓ E.val}
 
 /-- The reduction triangle `K --ϖ--> K ⟶ K₁ ⟶ K[1]`, with `K₁ = 𝔽_{E,X} ⊗ᴸ K` regarded as a
 complex of `𝒪_{E,X}`-modules. -/
 lemma exists_distinguished_derivedUniformizer
-    (hϖ : IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1) = Ideal.span {ϖ})
+    (hϖ : IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val) = Ideal.span {ϖ})
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) :
     ∃ (g : K ⟶ (Mod.comap (padicIntegersToResidueField X ℓ E)).mapDerivedCategory.obj
         ((Mod.extendScalars (padicIntegersToResidueField X ℓ E)).leftDerivedFunctor.obj K))
       (h : (Mod.comap (padicIntegersToResidueField X ℓ E)).mapDerivedCategory.obj

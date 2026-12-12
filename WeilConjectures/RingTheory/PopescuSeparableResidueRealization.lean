@@ -89,9 +89,11 @@ theorem exists_popescu_separable_residue_realization
   let : Module.Finite A₀ D := hfin
   let : Algebra k D := (algebraMap A₀ D).comp (algebraMap k A₀) |>.toAlgebra
   let : IsScalarTower k A₀ D := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
-  let φ : D →ₐ[k] B := ⟨g, fun r ↦ by
-    change g (algebraMap A₀ D (algebraMap k A₀ r)) = algebraMap k B r
-    exact congrArg (fun f : A₀ →+* B ↦ f (algebraMap k A₀ r)) hcomp⟩
+  let φ : D →ₐ[k] B :=
+    { toRingHom := g
+      commutes' r := by
+        change g (algebraMap A₀ D (algebraMap k A₀ r)) = algebraMap k B r
+        exact congrArg (fun f : A₀ →+* B ↦ f (algebraMap k A₀ r)) hcomp }
   have hinj : Function.Injective g := by
     let : Algebra D B := g.toAlgebra
     have : Module.Flat D B := hgf
@@ -102,7 +104,7 @@ theorem exists_popescu_separable_residue_realization
   let : IsLocalRing A := IsLocalRing.of_surjective' e.toRingHom e.surjective
   let : Algebra A₀ A := ((e.toRingHom).comp (algebraMap A₀ D)).toAlgebra
   let : IsScalarTower k A₀ A := IsScalarTower.of_algebraMap_eq fun r ↦ (e.commutes r).symm
-  let e₀ : D ≃ₐ[A₀] A := { e.toRingEquiv with commutes' := fun _ ↦ rfl }
+  let e₀ : D ≃ₐ[A₀] A := .ofCommutes e.toRingEquiv fun _ ↦ rfl
   let : Module.Finite A₀ A := Module.Finite.equiv e₀.toLinearEquiv
   let : IsArtinianRing A := IsArtinianRing.of_finite A₀ A
   let : Etale A₀ A := Etale.of_equiv e₀

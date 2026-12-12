@@ -179,7 +179,7 @@ theorem flat_localizedModule_baseChange_of_forall [IsNoetherianRing R₀] [IsNoe
       (((Algebra.linearMap R₀ R₁) ∘ₗ Submodule.subtype _).codRestrict
         ((((q₁.comap (algebraMap S₀ (R₁ ⊗[R₀] S₀))).comap
           (algebraMap R₀ S₀)).map (algebraMap R₀ R₁)).restrictScalars R₀)
-        (fun a ↦ Ideal.mem_map_of_mem _ a.2)).lTensor M₀ ξ = 0) :
+        (fun a ↦ Ideal.mem_map_of_mem _ a.property)).lTensor M₀ ξ = 0) :
     Flat R₁ (LocalizedModule q₁.primeCompl ((R₁ ⊗[R₀] S₀) ⊗[S₀] M₀)) := by
   classical
   set q₀ := q₁.comap (algebraMap S₀ (R₁ ⊗[R₀] S₀))
@@ -187,7 +187,7 @@ theorem flat_localizedModule_baseChange_of_forall [IsNoetherianRing R₀] [IsNoe
   set I₁ : Ideal R₁ := p₀.map (algebraMap R₀ R₁)
   set L := I₁.restrictScalars R₀
   set σ : p₀ →ₗ[R₀] L := ((Algebra.linearMap R₀ R₁) ∘ₗ p₀.subtype).codRestrict L
-    (fun a ↦ Ideal.mem_map_of_mem _ a.2)
+    (fun a ↦ Ideal.mem_map_of_mem _ a.property)
   set M₀' := LocalizedModule q₀.primeCompl M₀
   set M₁ := LocalizedModule q₁.primeCompl ((R₁ ⊗[R₀] S₀) ⊗[S₀] M₀)
   have : IsNoetherianRing S₀ := Algebra.FiniteType.isNoetherianRing R₀ S₀
@@ -222,8 +222,8 @@ theorem flat_localizedModule_baseChange_of_forall [IsNoetherianRing R₀] [IsNoe
       | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add]
       | tmul m a =>
         simp only [μ₀, μ', g', ℓ, LinearMap.comp_apply, AlgebraTensorModule.rTensor_tmul,
-          AlgebraTensorModule.lTensor_tmul, LinearEquiv.coe_coe, AlgebraTensorModule.rid_tmul,
-          Submodule.subtype_apply]
+          AlgebraTensorModule.lTensor_tmul, LinearEquiv.coe_toLinearMap,
+          AlgebraTensorModule.rid_tmul, Submodule.subtype_apply]
         rw [← algebraMap_smul S₀ (a : R₀) m, map_smul, algebraMap_smul]
     have hnat2 (x : M₀ ⊗[R₀] p₀) : AlgebraTensorModule.lTensor S₀ M₀' σ (g' x) =
         gL (AlgebraTensorModule.lTensor S₀ M₀ σ x) := by
@@ -241,7 +241,7 @@ theorem flat_localizedModule_baseChange_of_forall [IsNoetherianRing R₀] [IsNoe
     have h3 : AlgebraTensorModule.lTensor S₀ M₀ σ ((t : S₀) • k') = 0 := h _ ht
     have h4 : ((t : S₀) * s) • AlgebraTensorModule.lTensor S₀ M₀' σ k = 0 := by
       rw [mul_smul, ← map_smul, hs, ← map_smul, ← map_smul g', hnat2, h3, map_zero]
-    have hu := IsLocalizedModule.map_units gL ⟨t * s, mul_mem t.2 s.2⟩
+    have hu := IsLocalizedModule.map_units gL ⟨t * s, mul_mem t.property s.property⟩
     refine (Module.End.isUnit_iff _).mp hu |>.1 ?_
     rw [map_zero, Module.algebraMap_end_apply]
     exact h4
@@ -254,7 +254,7 @@ theorem flat_localizedModule_baseChange_of_forall [IsNoetherianRing R₀] [IsNoe
     refine Flat.lTensor_subtype_injective_of_forall_ker p₀ hQ₀ L hL fun k hk n ↦ ?_
     let mn : L →ₗ[R₀] L := (DistribSMul.toLinearMap R₁ I₁ n).restrictScalars R₀
     have : ((LinearMap.toSpanSingleton R₀ R₁ n) ∘ₗ p₀.subtype).codRestrict L
-        (fun i ↦ hL (Submodule.smul_mem_smul i.2 trivial)) = mn ∘ₗ σ := by
+        (fun i ↦ hL (Submodule.smul_mem_smul i.property trivial)) = mn ∘ₗ σ := by
       ext a
       simp [σ, Algebra.smul_def, mul_comm]
       rfl
@@ -300,11 +300,11 @@ theorem exists_finset_lTensor_eq_zero_of_injective [IsNoetherianRing R₀] (p : 
     ∃ T : Finset A, ∀ R₁ : Subalgebra R₀ A, (T : Set A) ⊆ R₁ →
       (((Algebra.linearMap R₀ R₁) ∘ₗ p.subtype).codRestrict
         ((p.map (algebraMap R₀ R₁)).restrictScalars R₀)
-        (fun a ↦ Ideal.mem_map_of_mem _ a.2)).lTensor M₀ ξ = 0 := by
+        (fun a ↦ Ideal.mem_map_of_mem _ a.property)).lTensor M₀ ξ = 0 := by
   classical
   set J := p.map (algebraMap R₀ A)
   let τ : p →ₗ[R₀] J :=
-    { toFun := fun a ↦ ⟨algebraMap R₀ A a, Ideal.mem_map_of_mem _ a.2⟩
+    { toFun := fun a ↦ ⟨algebraMap R₀ A a, Ideal.mem_map_of_mem _ a.property⟩
       map_add' := fun a b ↦ Subtype.ext (by simp)
       map_smul' := fun r a ↦ Subtype.ext (by simp [Algebra.smul_def]) }
   -- `J ⊗[R₀] M₀ → A ⊗[R₀] M₀` is injective.
@@ -342,8 +342,8 @@ theorem exists_finset_lTensor_eq_zero_of_injective [IsNoetherianRing R₀] (p : 
   have hrep : ∀ g : J, ∃ (n : ℕ) (c : Fin n → A) (d : Fin n → p),
       ∑ i, c i * algebraMap R₀ A (d i) = g := by
     intro g
-    obtain ⟨n, c, d, hcd⟩ := Submodule.mem_span_set'.mp g.2
-    choose a ha had using fun i ↦ (d i).2
+    obtain ⟨n, c, d, hcd⟩ := Submodule.mem_span_set'.mp g.property
+    choose a ha had using fun i ↦ (d i).property
     exact ⟨n, c, fun i ↦ ⟨a i, ha i⟩, by rw [← hcd]; simp [had, smul_eq_mul]⟩
   choose n c d hcd using hrep
   refine ⟨G.biUnion fun g ↦ Finset.univ.image (c g), fun R₁ hT ↦ ?_⟩
@@ -354,7 +354,7 @@ theorem exists_finset_lTensor_eq_zero_of_injective [IsNoetherianRing R₀] (p : 
     rwa [Ideal.map_map, show R₁.val.toRingHom.comp (algebraMap R₀ R₁) = algebraMap R₀ A from
       RingHom.ext fun r ↦ by simp] at this
   let κ : I₁ →ₗ[R₀] J :=
-    { toFun := fun x ↦ ⟨((x : R₁) : A), hmem x x.2⟩
+    { toFun := fun x ↦ ⟨((x : R₁) : A), hmem x x.property⟩
       map_add' := fun x y ↦ rfl
       map_smul' := fun r x ↦ Subtype.ext (by simp [Algebra.smul_def]) }
   have hκ : Function.Injective κ := fun x y h ↦
@@ -366,11 +366,11 @@ theorem exists_finset_lTensor_eq_zero_of_injective [IsNoetherianRing R₀] (p : 
       hT (Finset.mem_biUnion.mpr ⟨g, hg, Finset.mem_image_of_mem _ (Finset.mem_univ i)⟩)
     refine ⟨⟨∑ i, ⟨c g i, hc i⟩ * algebraMap R₀ R₁ (d g i), ?_⟩, Subtype.ext ?_⟩
     · exact Submodule.sum_mem _ fun i _ ↦
-        Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ (d g i).2)
+        Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ (d g i).property)
     · simp [κ, ← hcd g]
   obtain ⟨ψ, hψ⟩ : ∃ ψ : Q →ₗ[R₀] I₁, ψ ∘ₗ Submodule.inclusion hPQ ∘ₗ τ.rangeRestrict =
       ((Algebra.linearMap R₀ R₁) ∘ₗ p.subtype).codRestrict I₁
-        (fun a ↦ Ideal.mem_map_of_mem _ a.2) := by
+        (fun a ↦ Ideal.mem_map_of_mem _ a.property) := by
     refine ⟨(LinearEquiv.ofInjective κ hκ).symm.toLinearMap ∘ₗ Submodule.inclusion hQκ,
       LinearMap.ext fun a ↦ hκ ?_⟩
     change κ ((LinearEquiv.ofInjective κ hκ).symm _) = _
@@ -426,7 +426,7 @@ theorem exists_fg_flat_localizedModule_baseChange {A : Type u} [CommRing A] [Alg
   have hV : ∀ ξ ∈ Ξ, ∃ T : Finset A, ∀ R₁ : Subalgebra R₀ A, (T : Set A) ⊆ R₁ →
       (((Algebra.linearMap R₀ R₁) ∘ₗ p₀.subtype).codRestrict
         ((p₀.map (algebraMap R₀ R₁)).restrictScalars R₀)
-        (fun a ↦ Ideal.mem_map_of_mem _ a.2)).lTensor M₀ ξ = 0 := fun ξ hξ ↦
+        (fun a ↦ Ideal.mem_map_of_mem _ a.property)).lTensor M₀ ξ = 0 := fun ξ hξ ↦
     exists_finset_lTensor_eq_zero_of_injective p₀ (flat_baseChange_iff.mp hA _) ξ (by
       have h : ξ ∈ LinearMap.ker μ' := hΞ ▸ Submodule.subset_span hξ
       exact h)
@@ -444,7 +444,7 @@ theorem exists_fg_flat_localizedModule_baseChange {A : Type u} [CommRing A] [Alg
   intro ξ hξ
   have hξ' : ξ ∈ Submodule.span S₀ (Ξ : Set (M₀ ⊗[R₀] p₀)) := hΞ ▸ LinearMap.mem_ker.mpr hξ
   set σ := ((Algebra.linearMap R₀ R₁) ∘ₗ p₀.subtype).codRestrict
-    ((p₀.map (algebraMap R₀ R₁)).restrictScalars R₀) (fun a ↦ Ideal.mem_map_of_mem _ a.2)
+    ((p₀.map (algebraMap R₀ R₁)).restrictScalars R₀) (fun a ↦ Ideal.mem_map_of_mem _ a.property)
   change AlgebraTensorModule.lTensor S₀ M₀ σ ξ = 0
   clear hξ
   induction hξ' using Submodule.span_induction with
@@ -615,18 +615,18 @@ private lemma exists_fg_forall_flat_localizedModule_baseChange {A : Type u} [Com
     apply flat_localizedModule_baseChange_map (M₀ := M₀)
       (Subalgebra.inclusion h) _ _ (hcomap h q.asIdeal)
     exact hq
-  have hWopen (R : {R : Subalgebra R₀ A // R.FG}) : IsOpen (W R.1) := by
-    have : Algebra.FiniteType R₀ R.1 := (Subalgebra.fg_iff_finiteType _).mp R.2
-    have : IsNoetherianRing R.1 := Algebra.FiniteType.isNoetherianRing R₀ R.1
-    exact isOpen_setOf_flat_localizedModule_comap (M₀ := M₀) R.1
+  have hWopen (R : {R : Subalgebra R₀ A // R.FG}) : IsOpen (W R.val) := by
+    have : Algebra.FiniteType R₀ R.val := (Subalgebra.fg_iff_finiteType _).mp R.property
+    have : IsNoetherianRing R.val := Algebra.FiniteType.isNoetherianRing R₀ R.val
+    exact isOpen_setOf_flat_localizedModule_comap (M₀ := M₀) R.val
   have hWcov (q : PrimeSpectrum (A ⊗[R₀] S₀)) :
-      ∃ R : {R : Subalgebra R₀ A // R.FG}, q ∈ W R.1 := by
+      ∃ R : {R : Subalgebra R₀ A // R.FG}, q ∈ W R.val := by
     obtain ⟨R, hR, -, hflat⟩ := exists_fg_flat_localizedModule_baseChange hA q.asIdeal
     exact ⟨⟨R, hR⟩, hflat⟩
   have : Nonempty {R : Subalgebra R₀ A // R.FG} := ⟨⟨⊥, Subalgebra.fg_bot⟩⟩
-  obtain ⟨⟨R₁, hR₁⟩, hK⟩ := isCompact_univ.elim_directed_cover (fun R ↦ W R.1) hWopen
+  obtain ⟨⟨R₁, hR₁⟩, hK⟩ := isCompact_univ.elim_directed_cover (fun R ↦ W R.val) hWopen
     (fun q _ ↦ Set.mem_iUnion.mpr (hWcov q))
-    fun (R R' : {R : Subalgebra R₀ A // R.FG}) ↦ ⟨⟨R.1 ⊔ R'.1, R.2.sup R'.2⟩,
+    fun (R R' : {R : Subalgebra R₀ A // R.FG}) ↦ ⟨⟨R.val ⊔ R'.val, R.property.sup R'.property⟩,
       hW le_sup_left, hW le_sup_right⟩
   exact ⟨R₁, hR₁, fun q ↦ hK (Set.mem_univ q)⟩
 

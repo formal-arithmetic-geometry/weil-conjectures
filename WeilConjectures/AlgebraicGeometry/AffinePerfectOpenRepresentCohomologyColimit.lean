@@ -83,7 +83,7 @@ theorem affine_perfect_open_represent_cohomology_colimit
                     (moduleRings (koszulOpen A r f).toScheme.toRingedSpace))
                   (Scheme.Modules.overEquiv (koszulOpen A r f))).mapDerivedCategory.map
           (koszulOpenUnit A r f e) = 𝟙 _) ∧
-      ∃ ι : koszulOpenHomDiagram A r f E.1 ⟶
+      ∃ ι : koszulOpenHomDiagram A r f E.obj ⟶
         (Functor.const ℕ).obj
           (((SheafOfModules.overFunctor.{uMain} (moduleRings (Spec (.of A)).toRingedSpace)
                      (koszulOpen A r f)) ⋙
@@ -101,8 +101,8 @@ theorem affine_perfect_open_represent_cohomology_colimit
                        ((moduleRings (Spec (.of A)).toRingedSpace).over (koszulOpen A r f)))
                      (D := SheafOfModules.{uMain}
                        (moduleRings (koszulOpen A r f).toScheme.toRingedSpace))
-                     (Scheme.Modules.overEquiv (koszulOpen A r f))).mapDerivedCategory.obj E.1),
-        (∀ (e : ℕ) (φ : koszulOpenObject A r f e ⟶ E.1),
+                     (Scheme.Modules.overEquiv (koszulOpen A r f))).mapDerivedCategory.obj E.obj),
+        (∀ (e : ℕ) (φ : koszulOpenObject A r f e ⟶ E.obj),
           ι.app e φ = v e ≫
             ((SheafOfModules.overFunctor.{uMain} (moduleRings (Spec (.of A)).toRingedSpace)
                       (koszulOpen A r f)) ⋙
@@ -127,8 +127,8 @@ theorem affine_perfect_open_represent_cohomology_colimit
       R.obj (koszulOpenStructure A) ⟶ R.obj (koszulOpenObject A r f e),
     (∀ e, R.map (koszulOpenUnit A r f e) ≫ v e = 𝟙 _) ∧
     (∀ e, v e ≫ R.map (koszulOpenUnit A r f e) = 𝟙 _) ∧
-    ∃ ι : koszulOpenHomDiagram A r f E.1 ⟶
-        (Functor.const ℕ).obj (R.obj (koszulOpenStructure A) ⟶ R.obj E.1),
+    ∃ ι : koszulOpenHomDiagram A r f E.obj ⟶
+        (Functor.const ℕ).obj (R.obj (koszulOpenStructure A) ⟶ R.obj E.obj),
       (∀ e φ, ι.app e φ = v e ≫ R.map φ) ∧ Nonempty (IsColimit (Cocone.mk _ ι))
   have hi (e : ℕ) : IsIso (F.mapDerivedCategory.map (koszulOpenUnit A r f e)) := by
     have hU : (⨆ i : Fin r, (Spec (.of A)).basicOpen
@@ -166,8 +166,8 @@ theorem affine_perfect_open_represent_cohomology_colimit
     exact koszulOpenHom_inverse_naturality R (koszulOpenMap A r f a b h)
       (koszulOpenUnit A r f a) (koszulOpenUnit A r f b) (v a) (v b)
       (hv₁ a) (hv₂ b) (hmap a b h)
-  let ι : koszulOpenHomDiagram A r f E.1 ⟶
-      (Functor.const ℕ).obj (R.obj (koszulOpenStructure A) ⟶ R.obj E.1) :=
+  let ι : koszulOpenHomDiagram A r f E.obj ⟶
+      (Functor.const ℕ).obj (R.obj (koszulOpenStructure A) ⟶ R.obj E.obj) :=
     { app := fun e ↦ TypeCat.ofHom (fun φ ↦ v e ≫ R.map φ)
       naturality := by
         intro a b h
@@ -175,7 +175,7 @@ theorem affine_perfect_open_represent_cohomology_colimit
         change v b ≫ R.map (koszulOpenMap A r f a b (leOfHom h) ≫ φ) =
           v a ≫ R.map φ
         rw [R.map_comp, ← Category.assoc, hvmap] }
-  have hι (e : ℕ) (φ : koszulOpenObject A r f e ⟶ E.1) :
+  have hι (e : ℕ) (φ : koszulOpenObject A r f e ⟶ E.obj) :
       ι.app e φ = v e ≫ R.map φ := rfl
   have hsurj := koszulOpenHom_restriction_surjective A r f E v hv₁ hv₂
   have hzero := koszulOpenHom_restriction_eventually_zero A r f E
@@ -184,7 +184,7 @@ theorem affine_perfect_open_represent_cohomology_colimit
     obtain ⟨e, φ, hφ⟩ := hsurj ψ
     exact ⟨e, φ, (hι e φ).trans hφ |>.symm⟩
   · intro e φ ψ heq
-    change (koszulOpenObject A r f e ⟶ E.1) at φ ψ
+    change (koszulOpenObject A r f e ⟶ E.obj) at φ ψ
     have := hiso e
     have hz : R.map (φ - ψ) = 0 :=
       (R.map_sub (f := φ) (g := ψ)).trans

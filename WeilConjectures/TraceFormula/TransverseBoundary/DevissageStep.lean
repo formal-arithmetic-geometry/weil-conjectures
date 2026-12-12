@@ -181,7 +181,7 @@ theorem exists_mono_constantSheaf_of_connected_cover
       cokernelIsoOfEq hπχ' ≪≫ cokernelEpiComp _ _ ≪≫ cokernelCompIsIso _ _ ≪≫
       (PreservesCokernel.iso (constantSheaf c.P.smallEtaleTopology _) f).symm ≪≫
       (constantSheaf c.P.smallEtaleTopology _).mapIso (ModuleCat.cokernelIsoRangeQuotient f)⟩⟩
-  · obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.1 n.2
+  · obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.1 n.property
     refine Subtype.ext ?_
     rw [Submodule.coe_smul, ← ha, smul_comm, hyℓ, smul_zero, Submodule.coe_zero]
   · have h := Submodule.card_eq_card_quotient_mul_card (LinearMap.range f.hom)

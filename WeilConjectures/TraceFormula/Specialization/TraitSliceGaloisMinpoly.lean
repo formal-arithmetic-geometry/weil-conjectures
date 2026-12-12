@@ -74,7 +74,7 @@ theorem minpoly.map_algebraMap_of_isSeparable {F L E : Type*} [Field F] [Field L
   rw [coeff_map] at hs
   apply IsSeparable.of_algHom F (IsScalarTower.toAlgHom F L Ω)
   rw [IsScalarTower.coe_toAlgHom', ← hs]
-  exact mem_separableClosure_iff.mp s.2
+  exact mem_separableClosure_iff.mp s.property
 
 universe u
 

@@ -109,7 +109,7 @@ def pairRight : Finset (A ⊕ B) →o Subalgebra K B where
 
 lemma map_mem_pairRight (i : Finset (A ⊕ B)) (x : pairLeft K A B i) : φ x ∈ pairRight φ i := by
   have hx : φ x ∈ (Algebra.adjoin K {x | Sum.inl x ∈ i}).map φ :=
-    Subalgebra.mem_map.2 ⟨x, x.2, rfl⟩
+    Subalgebra.mem_map.2 ⟨x, x.property, rfl⟩
   rw [AlgHom.map_adjoin] at hx
   exact Algebra.adjoin_mono Set.subset_union_right hx
 

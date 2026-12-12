@@ -208,7 +208,7 @@ lemma galoisPointAct_galoisPointFiberSpec_eq_iff (σ : Gal(Ω/K)) :
     rw [← Spec.map_comp]
     congr 1
     ext x
-    exact h x.1 x.2
+    exact h x.val x.property
 
 variable {K Ω E} in
 /-- The fibre of `galoisPoint K Ω` at `Spec E` is the orbit of `x_E`: every `K`-embedding
@@ -331,13 +331,13 @@ lemma isIso_galoisPoint_fromEquivariantSheaf (M : DiscreteModule.{u + 1} Gal(Ω/
     obtain ⟨E, _, g, rfl⟩ := exists_galoisPoint_fiber_map_eq X x
     rw [← toPresheafFiber_w_apply] at hv ⊢
     set f' := ((galoisPoint K Ω).equivariantSheaf (galoisPointAct K Ω) M.obj).obj.map g.op f
-    have h₀ : f'.1 (galoisPointFiberSpec K Ω E) = 0 := by
+    have h₀ : f'.val (galoisPointFiberSpec K Ω E) = 0 := by
       rw [← hv]
       exact (toPresheafFiber_fromEquivariantSheaf_hom_apply _ _ _ _ _ _).symm
     have hf' : f' = 0 := by
       refine Subtype.ext (funext fun y ↦ ?_)
       obtain ⟨σ, rfl⟩ := exists_galoisPointAct_galoisPointFiberSpec_eq y
-      rw [f'.2 σ, h₀, map_zero]
+      rw [f'.property σ, h₀, map_zero]
       rfl
     rw [hf', map_zero]
   · intro m

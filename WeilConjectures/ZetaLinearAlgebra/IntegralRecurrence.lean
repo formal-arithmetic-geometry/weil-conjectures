@@ -130,11 +130,11 @@ theorem finite_intShiftSpan (a : ℕ → ℤ)
     (LinearMap.funLeft ℤ ℚ fun j : J => (j : ℕ)).comp (intShiftSpan a).subtype
   have hmem : ∀ x : intShiftSpan a, φ x ∈ LinearMap.range ι := by
     intro x
-    choose y hy using fun j : J => exists_int_eq_of_mem_intShiftSpan x.2 (j : ℕ)
+    choose y hy using fun j : J => exists_int_eq_of_mem_intShiftSpan x.property (j : ℕ)
     exact ⟨y, funext fun j => (hy j).symm⟩
   refine Module.Finite.of_injective (LinearMap.codRestrict _ φ hmem) fun x z hxz => ?_
-  refine Subtype.ext (hJ _ (intShiftSpan_le_restrictScalars a x.2) _
-    (intShiftSpan_le_restrictScalars a z.2) fun j hj => ?_)
+  refine Subtype.ext (hJ _ (intShiftSpan_le_restrictScalars a x.property) _
+    (intShiftSpan_le_restrictScalars a z.property) fun j hj => ?_)
   exact congrFun (congrArg Subtype.val hxz) ⟨j, hj⟩
 
 /-- If the rational shift span of `a` is finite-dimensional, the integral shift lattice is a

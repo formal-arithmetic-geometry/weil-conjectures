@@ -64,7 +64,7 @@ noncomputable def tensorSkyscraperStalkToPullbackStalk (M : S.Modules) :
 lemma bijective_tensorSkyscraperStalkToPullbackStalk (M : S.Modules) :
     Function.Bijective (tensorSkyscraperStalkToPullbackStalk g t M) := by
   simp only [tensorSkyscraperStalkToPullbackStalk, AddMonoidHom.coe_comp,
-    LinearMap.toAddMonoidHom_coe, AddEquiv.coe_toAddMonoidHom, LinearEquiv.coe_coe]
+    LinearMap.toAddMonoidHom_coe, AddEquiv.coe_toAddMonoidHom, LinearEquiv.coe_toLinearMap]
   exact (bijective_pullbackStalkMap g t M).comp ((LinearEquiv.bijective _).comp
     ((LinearEquiv.bijective (LinearEquiv.lTensor _
       (skyscraperStalkLinearEquiv (g t) (T.presheaf.stalk t)))).comp (AddEquiv.bijective _)))
@@ -74,7 +74,7 @@ lemma tensorSkyscraperStalkToPullbackStalk_naturality {M M' : S.Modules} (φ : M
     tensorSkyscraperStalkToPullbackStalk g t M' ((φ ▷ skyscraperStalk g t).stalkLinearMap (g t) z) =
       ((pullback g).map φ).stalkLinearMap t (tensorSkyscraperStalkToPullbackStalk g t M z) := by
   simp only [tensorSkyscraperStalkToPullbackStalk, AddMonoidHom.comp_apply,
-    LinearMap.toAddMonoidHom_coe, AddEquiv.coe_toAddMonoidHom, LinearEquiv.coe_coe,
+    LinearMap.toAddMonoidHom_coe, AddEquiv.coe_toAddMonoidHom, LinearEquiv.coe_toLinearMap,
     stalkTensorEquiv_naturality, ← pullbackStalkMap_naturality]
   congr 1
   induction stalkTensorEquiv M (skyscraperStalk g t) (g t) z using TensorProduct.inductionOn with

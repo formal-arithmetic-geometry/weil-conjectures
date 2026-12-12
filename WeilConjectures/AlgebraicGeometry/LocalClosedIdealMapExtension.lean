@@ -43,7 +43,8 @@ theorem local_closed_ideal_map_extension
       ∃ (α : (pushforward i).obj J.toModules ⟶ G),
         (restrictFunctor U.ι).map α =
           (restrictFunctor U.ι).map ((pushforward i).map J.toModulesι) ≫ φ := by
-  let I : X.IdealSheafData := IdealSheafData.vanishingIdeal ⟨(U : Set X)ᶜ, U.2.isClosed_compl⟩
+  let I : X.IdealSheafData := IdealSheafData.vanishingIdeal ⟨(U : Set X)ᶜ,
+      U.is_open'.isClosed_compl⟩
   have hI : (I.support : Set X) = (U : Set X)ᶜ := by
     simp [I]
   obtain ⟨n, χ, hχ⟩ := closed_structure_ambient_ideal_extension i I G hG U hI φ

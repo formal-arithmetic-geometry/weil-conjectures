@@ -61,6 +61,65 @@ private theorem exists_transition
   rw [adj.homEquiv_unit] at he
   exact congrArg (fun a ↦ Arrow.mk (a.hom.app (op X))) he
 
+/-- A restriction arrow of the colimit site between stage objects is the image of an arrow
+at a later stage, between the transported objects. -/
+private theorem exists_stage_arrow_lift
+    (J : Type u) [SmallCategory J] [IsFiltered J] (F : J ⥤ Cat.{u, u}) (V : Cocone F)
+    (hobjects : IsColimit (Cat.objects.mapCocone V))
+    (harrows : IsColimit (Cat.arrows.mapCocone V))
+    {i : J} (U : F.obj i) (t : Under i) (T : F.obj t.right)
+    (r : (V.ι.app i).toFunctor.obj U ⟶ (V.ι.app t.right).toFunctor.obj T) :
+    ∃ (l₂ : J) (b' : t.right ⟶ l₂)
+      (f : (F.map (t.hom ≫ b')).toFunctor.obj U ⟶ (F.map b').toFunctor.obj T),
+      Arrow.mk ((V.ι.app l₂).toFunctor.map f) = Arrow.mk r := by
+  obtain ⟨j, a, ha⟩ := Types.jointly_surjective_of_isColimit harrows (Arrow.mk r)
+  change Arrow (F.obj j) at a
+  change Arrow.mk ((V.ι.app j).toFunctor.map a.hom) = Arrow.mk r at ha
+  let l := IsFiltered.max t.right j
+  let b := IsFiltered.leftToMax t.right j
+  let c := IsFiltered.rightToMax t.right j
+  let a' := (F.map c).toFunctor.mapArrow.obj a
+  let U' := (F.map (t.hom ≫ b)).toFunctor.obj U
+  let T' := (F.map b).toFunctor.obj T
+  have harr : Arrow.mk ((V.ι.app l).toFunctor.map a'.hom) = Arrow.mk r := by
+    exact (congrArg (fun f ↦ f.mapArrow.obj a)
+      (congrArg Cat.Hom.toFunctor (V.w c))).trans ha
+  have hsource : (Cat.objects.mapCocone V).ι.app l a'.left =
+      (Cat.objects.mapCocone V).ι.app l U' := by
+    exact (congrArg Arrow.left harr).trans
+      (congrArg (fun f ↦ f.obj U)
+        (congrArg Cat.Hom.toFunctor (V.w (t.hom ≫ b)))).symm
+  obtain ⟨l₁, d, hd⟩ :=
+    (Types.FilteredColimit.isColimit_eq_iff' hobjects a'.left U').mp hsource
+  change (F.map d).toFunctor.obj a'.left = (F.map d).toFunctor.obj U' at hd
+  have htarget : (Cat.objects.mapCocone V).ι.app l a'.right =
+      (Cat.objects.mapCocone V).ι.app l T' := by
+    exact (congrArg Arrow.right harr).trans
+      (congrArg (fun f ↦ f.obj T)
+        (congrArg Cat.Hom.toFunctor (V.w b))).symm
+  have htarget₁ : (Cat.objects.mapCocone V).ι.app l₁
+      ((F.map d).toFunctor.obj a'.right) =
+    (Cat.objects.mapCocone V).ι.app l₁ ((F.map d).toFunctor.obj T') := by
+    exact (ConcreteCategory.congr_hom ((Cat.objects.mapCocone V).w d) a'.right).trans
+      (htarget.trans (ConcreteCategory.congr_hom
+        ((Cat.objects.mapCocone V).w d) T').symm)
+  obtain ⟨l₂, e, he⟩ := (Types.FilteredColimit.isColimit_eq_iff' hobjects
+    ((F.map d).toFunctor.obj a'.right) ((F.map d).toFunctor.obj T')).mp htarget₁
+  change (F.map e).toFunctor.obj ((F.map d).toFunctor.obj a'.right) =
+    (F.map e).toFunctor.obj ((F.map d).toFunctor.obj T') at he
+  let b' := b ≫ d ≫ e
+  have hs : (F.map (d ≫ e)).toFunctor.obj a'.left = (F.map (t.hom ≫ b')).toFunctor.obj U := by
+    have hh := congrArg (F.map e).toFunctor.obj hd
+    simpa [U', b', F.map_comp] using hh
+  have ht : (F.map (d ≫ e)).toFunctor.obj a'.right =
+      (F.map b').toFunctor.obj T := by
+    simpa [T', b', F.map_comp] using he
+  refine ⟨l₂, b', eqToHom hs.symm ≫ (F.map (d ≫ e)).toFunctor.map a'.hom ≫ eqToHom ht, ?_⟩
+  simp only [Functor.map_comp, eqToHom_map, Arrow.arrow_mk_eqToHom_comp,
+    Arrow.arrow_mk_comp_eqToHom]
+  exact (congrArg (fun g ↦ g.mapArrow.obj a')
+    (congrArg Cat.Hom.toFunctor (V.w (d ≫ e)))).trans harr
+
 /-- Finite additive expressions in stage images refine to a single forward stage.
 Source: Stacks Project, Sites, Tag 0A35, independence of presentations and the
 restriction construction, together with Tag 04AX on filtered category colimits. -/
@@ -166,58 +225,9 @@ theorem colimit_site_abelian_stage_image_refinement
         (op ((V.ι.app i).toFunctor.obj U))) :
       ∃ t : Under i, ∃ y : A t, k t y = z := by
     rcases hz with ⟨t, T, r, y, rfl⟩
-    obtain ⟨j, a, ha⟩ := Types.jointly_surjective_of_isColimit harrows (Arrow.mk r)
-    change Arrow (F.obj j) at a
-    change Arrow.mk ((V.ι.app j).toFunctor.map a.hom) = Arrow.mk r at ha
-    let l := IsFiltered.max t.right j
-    let b := IsFiltered.leftToMax t.right j
-    let c := IsFiltered.rightToMax t.right j
-    let a' := (F.map c).toFunctor.mapArrow.obj a
-    let U' := (F.map (t.hom ≫ b)).toFunctor.obj U
-    let T' := (F.map b).toFunctor.obj T
-    have harr : Arrow.mk ((V.ι.app l).toFunctor.map a'.hom) = Arrow.mk r := by
-      exact (congrArg (fun f ↦ f.mapArrow.obj a)
-        (congrArg Cat.Hom.toFunctor (V.w c))).trans ha
-    have hsource : (Cat.objects.mapCocone V).ι.app l a'.left =
-        (Cat.objects.mapCocone V).ι.app l U' := by
-      exact (congrArg Arrow.left harr).trans
-        (congrArg (fun f ↦ f.obj U)
-          (congrArg Cat.Hom.toFunctor (V.w (t.hom ≫ b)))).symm
-    obtain ⟨l₁, d, hd⟩ :=
-      (Types.FilteredColimit.isColimit_eq_iff' hobjects a'.left U').mp hsource
-    change (F.map d).toFunctor.obj a'.left = (F.map d).toFunctor.obj U' at hd
-    have htarget : (Cat.objects.mapCocone V).ι.app l a'.right =
-        (Cat.objects.mapCocone V).ι.app l T' := by
-      exact (congrArg Arrow.right harr).trans
-        (congrArg (fun f ↦ f.obj T)
-          (congrArg Cat.Hom.toFunctor (V.w b))).symm
-    have htarget₁ : (Cat.objects.mapCocone V).ι.app l₁
-        ((F.map d).toFunctor.obj a'.right) =
-      (Cat.objects.mapCocone V).ι.app l₁ ((F.map d).toFunctor.obj T') := by
-      exact (ConcreteCategory.congr_hom ((Cat.objects.mapCocone V).w d) a'.right).trans
-        (htarget.trans (ConcreteCategory.congr_hom
-          ((Cat.objects.mapCocone V).w d) T').symm)
-    obtain ⟨l₂, e, he⟩ := (Types.FilteredColimit.isColimit_eq_iff' hobjects
-      ((F.map d).toFunctor.obj a'.right) ((F.map d).toFunctor.obj T')).mp htarget₁
-    change (F.map e).toFunctor.obj ((F.map d).toFunctor.obj a'.right) =
-      (F.map e).toFunctor.obj ((F.map d).toFunctor.obj T') at he
-    let b' := b ≫ d ≫ e
+    obtain ⟨l₂, b', f, hf⟩ := exists_stage_arrow_lift J F V hobjects harrows U t T r
     let t' : Under i := Under.mk (t.hom ≫ b')
     let q : t ⟶ t' := Under.homMk b' rfl
-    have hs : (F.map (d ≫ e)).toFunctor.obj a'.left = W t' := by
-      have hh := congrArg (F.map e).toFunctor.obj hd
-      simpa [U', W, t', b', F.map_comp] using hh
-    have ht : (F.map (d ≫ e)).toFunctor.obj a'.right =
-        (F.map b').toFunctor.obj T := by
-      simpa [T', b', F.map_comp] using he
-    let f : W t' ⟶ (F.map b').toFunctor.obj T :=
-      eqToHom hs.symm ≫ (F.map (d ≫ e)).toFunctor.map a'.hom ≫ eqToHom ht
-    have hf : Arrow.mk ((V.ι.app l₂).toFunctor.map f) = Arrow.mk r := by
-      dsimp only [f]
-      simp only [Functor.map_comp, eqToHom_map, Arrow.arrow_mk_eqToHom_comp,
-        Arrow.arrow_mk_comp_eqToHom]
-      exact (congrArg (fun g ↦ g.mapArrow.obj a')
-        (congrArg Cat.Hom.toFunctor (V.w (d ≫ e)))).trans harr
     let z' := (θ t t' q).hom.app (op T) y
     let y' : A t' :=
       ((sheafPullback (F.map t'.hom).toFunctor AddCommGrpCat.{u}

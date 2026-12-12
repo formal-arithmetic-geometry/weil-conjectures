@@ -53,7 +53,7 @@ variable (l : ℕ) [Fact l.Prime] {T T' : Type*} [TopologicalSpace T] [Topologic
 locally finite functions. -/
 noncomputable def locallyFiniteFunctionsCompAlgHom (g : C(T', T)) :
     locallyFiniteFunctions l T →ₐ[PadicAlgCl l] locallyFiniteFunctions l T' where
-  toFun f := ⟨f.1.comp g, comp_mem_locallyFiniteFunctions f.2 g⟩
+  toFun f := ⟨f.val.comp g, comp_mem_locallyFiniteFunctions f.property g⟩
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl

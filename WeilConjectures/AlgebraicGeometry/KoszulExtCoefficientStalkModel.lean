@@ -40,7 +40,7 @@ theorem koszulExtCoefficient_stalk_model
     {Z Y : Scheme.{u}} (i : Z ⟶ Y)
     [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]
     [IsClosedImmersion i] (V : Z.Opens) (n m : ℕ) (z : V.toScheme)
-    (U : Y.affineOpens) (hzU : i z.1 ∈ U.1) (f : Fin n → Γ(Y, U.1))
+    (U : Y.affineOpens) (hzU : i z.val ∈ U.val) (f : Fin n → Γ(Y, U.val))
     (hf : Ideal.span (Set.range f) = i.ker.ideal U)
     (hreg : RingTheory.Sequence.IsKoszulRegular f)
     (a : SheafOfModules.unit Y.ringCatSheaf ⟶
@@ -62,10 +62,10 @@ theorem koszulExtCoefficient_stalk_model
         (H.map (𝟙 (op (S.obj B)), S.map a))
     let φ := (Scheme.Modules.restrictFunctor V.ι).map
       ((Scheme.Modules.tensorPullback i).map c)
-    let A := (Γ(Y, U.1) : Type u)
+    let A := (Γ(Y, U.val) : Type u)
     let R := (V.toScheme.presheaf.stalk z : Type u)
-    let ρ : A →+* R := ((Y.presheaf.germ U.1 (i z.1) hzU) ≫
-      i.stalkMap z.1 ≫ V.ι.stalkMap z).hom
+    let ρ : A →+* R := ((Y.presheaf.germ U.val (i z.val) hzU) ≫
+      i.stalkMap z.val ≫ V.ι.stalkMap z).hom
     letI : Algebra A R := ρ.toAlgebra
     ∃ (eF : ((Scheme.Modules.restrictFunctor V.ι).obj
         ((Scheme.Modules.tensorPullback i).obj F)).presheaf.stalk z ≃+

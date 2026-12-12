@@ -256,7 +256,7 @@ lemma mulOp_mul_Φ (a : Gal(L/K) → L) (b : L) :
 
 lemma nontrivial_algebra : Nontrivial (algebra f hf) := by
   refine ⟨⟨0, 1, fun h ↦ ?_⟩⟩
-  have := congrArg (fun x : algebra f hf ↦ x.1 (fun _ ↦ 1) 1) h
+  have := congrArg (fun x : algebra f hf ↦ x.val (fun _ ↦ 1) 1) h
   simp at this
 
 variable [IsGalois K L]
@@ -264,8 +264,8 @@ variable [IsGalois K L]
 theorem isCentral_algebra : Algebra.IsCentral K (algebra f hf) := by
   classical
   refine ⟨fun z hz ↦ ?_⟩
-  obtain ⟨a, ha⟩ := (mem_algebra_iff hf z.1).1 z.2
-  have hcomm (y : algebra f hf) : y.1 * z.1 = z.1 * y.1 :=
+  obtain ⟨a, ha⟩ := (mem_algebra_iff hf z.val).1 z.property
+  have hcomm (y : algebra f hf) : y.val * z.val = z.val * y.val :=
     congrArg Subtype.val (Subalgebra.mem_center_iff.1 hz y)
   -- the coefficients of `z` away from `1` vanish
   have h1 (b : L) (σ : Gal(L/K)) : a σ * σ b = b * a σ := by
@@ -279,7 +279,7 @@ theorem isCentral_algebra : Algebra.IsCentral K (algebra f hf) := by
     have h' : a σ * (σ b - b) = 0 := by rw [mul_sub, h1 b σ, mul_comm, sub_self]
     exact (mul_eq_zero.1 h').resolve_right (sub_ne_zero.2 hb)
   set c := a 1 * f 1 1 with hc
-  have ha1 : z.1 = mulOp c := by
+  have ha1 : z.val = mulOp c := by
     rw [← ha, Φ_eq_sum_single, Finset.sum_eq_single 1, Φ_single, U_one hf, mulOp_mul]
     · intro σ _ hσ
       rw [h0 σ hσ, Pi.single_zero, map_zero]
@@ -309,8 +309,8 @@ theorem isSimpleRing_algebra : IsSimpleRing (algebra f hf) := by
   let P : ℕ → Prop := fun n ↦ ∃ a : Gal(L/K) → L, ∃ h : Φ f a ∈ algebra f hf,
     (⟨Φ f a, h⟩ : algebra f hf) ∈ I ∧ a ≠ 0 ∧ (supp a).card = n
   have hP : ∃ n, P n := by
-    obtain ⟨a, ha⟩ := (mem_algebra_iff hf x.1).1 x.2
-    refine ⟨_, a, ha ▸ x.2, by simpa [ha] using hxI, fun h ↦ hx0 (Subtype.ext ?_), rfl⟩
+    obtain ⟨a, ha⟩ := (mem_algebra_iff hf x.val).1 x.property
+    refine ⟨_, a, ha ▸ x.property, by simpa [ha] using hxI, fun h ↦ hx0 (Subtype.ext ?_), rfl⟩
     rw [← ha, h, map_zero]
     rfl
   obtain ⟨a, ha, haI, ha0, hcard⟩ := Nat.find_spec hP
@@ -417,20 +417,20 @@ theorem exists_eq_of_isCocycle {K L : Type*} [Field K] [Field L] [Algebra K L]
     simp only [E, ← map_sum, this, map_one]
   let i₀ : Fin m := ⟨0, Nat.pos_of_neZero m⟩
   -- some vector is not killed by `E i₀ i₀`
-  obtain ⟨w₀, hw₀⟩ : ∃ w : W K L, (E i₀ i₀).1 w ≠ 0 := by
+  obtain ⟨w₀, hw₀⟩ : ∃ w : W K L, (E i₀ i₀).val w ≠ 0 := by
     by_contra! h
     have hw (w : W K L) : w = 0 := by
-      have : w = (∑ i, E i i₀ * E i₀ i₀ * E i₀ i).1 w := by
+      have : w = (∑ i, E i i₀ * E i₀ i₀ * E i₀ i).val w := by
         simp only [hE, hEsum]
         rfl
       rw [this, AddSubmonoidClass.coe_finsetSum, LinearMap.sum_apply]
       refine Finset.sum_eq_zero fun i _ ↦ ?_
-      change (E i i₀).1 ((E i₀ i₀).1 ((E i₀ i).1 w)) = 0
+      change (E i i₀).val ((E i₀ i₀).val ((E i₀ i).val w)) = 0
       rw [h, map_zero]
     exact one_ne_zero (congrFun (hw fun _ ↦ 1) 1)
   -- the `A`-submodule `S = A E w₀` of `W`, an `L`-subspace
   let S : Submodule L (W K L) :=
-    { carrier := {w | ∃ x : A, (x * E i₀ i₀).1 w₀ = w}
+    { carrier := {w | ∃ x : A, (x * E i₀ i₀).val w₀ = w}
       add_mem' := by
         rintro _ _ ⟨x, rfl⟩ ⟨y, rfl⟩
         exact ⟨x + y, by rw [add_mul]; rfl⟩
@@ -438,14 +438,14 @@ theorem exists_eq_of_isCocycle {K L : Type*} [Field K] [Field L] [Algebra K L]
       smul_mem' := by
         rintro b _ ⟨x, rfl⟩
         exact ⟨⟨_, mulOp_mem hf b⟩ * x, by rw [mul_assoc]; rfl⟩ }
-  have hSA (y : A) {w : W K L} (hw : w ∈ S) : y.1 w ∈ S := by
+  have hSA (y : A) {w : W K L} (hw : w ∈ S) : y.val w ∈ S := by
     obtain ⟨x, rfl⟩ := hw
     exact ⟨y * x, by rw [mul_assoc]; rfl⟩
-  set v := (E i₀ i₀).1 w₀ with hv
+  set v := (E i₀ i₀).val w₀ with hv
   have hvS : v ∈ S := ⟨1, by rw [one_mul]⟩
   -- `S` has `K`-dimension at most `n`
   have hle : finrank K (S.restrictScalars K) ≤ n := by
-    have hsub : S.restrictScalars K ≤ Submodule.span K (Set.range fun i ↦ (E i i₀).1 w₀) := by
+    have hsub : S.restrictScalars K ≤ Submodule.span K (Set.range fun i ↦ (E i i₀).val w₀) := by
       rintro _ ⟨x, rfl⟩
       have hx : x * E i₀ i₀ = ∑ i, φ x i i₀ • E i i₀ := by
         apply φ.injective

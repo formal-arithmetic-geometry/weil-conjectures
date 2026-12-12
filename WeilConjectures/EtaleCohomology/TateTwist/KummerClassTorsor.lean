@@ -104,11 +104,11 @@ noncomputable def kummerExtensionSectionsEquiv :
       (Equiv.subtypeEquivRight fun _ ↦ Iff.rfl))
 
 lemma kummerExtensionSectionsEquiv_snd (e : (kummerExtension n u).obj.obj (op U)) :
-    (kummerExtensionSectionsEquiv n u U e).1.2 = (kummerExtensionToInt n u).hom.app (op U) e := by
+    (kummerExtensionSectionsEquiv n u U e).val.2 = (kummerExtensionToInt n u).hom.app (op U) e := by
   let ev := sheafToPresheaf X.smallEtaleTopology AddCommGrpCat.{u + 1} ⋙
     (CategoryTheory.evaluation _ AddCommGrpCat.{u + 1}).obj (op U)
   have key (x : ToType (pullback (ev.map (n • 𝟙 X.gmSheaf)) (ev.map (unitToGmSheaf u)))) :
-      (Concrete.pullbackEquiv (ev.map (n • 𝟙 X.gmSheaf)) (ev.map (unitToGmSheaf u)) x).1.2 =
+      (Concrete.pullbackEquiv (ev.map (n • 𝟙 X.gmSheaf)) (ev.map (unitToGmSheaf u)) x).val.2 =
         pullback.snd (ev.map (n • 𝟙 X.gmSheaf)) (ev.map (unitToGmSheaf u)) x := by
     obtain ⟨x₁, x₂, h, rfl⟩ := Concrete.pullbackMk_surjective _ _ x
     rw [Concrete.pullbackMk_snd]
@@ -133,9 +133,9 @@ variable [NeZero n]
 /-- The units `v` of a ring with `vⁿ = a` for a unit `a` are the elements `w` with `wⁿ = a`. -/
 noncomputable def unitsPowEqEquiv {R : Type*} [CommRing R] (a : Rˣ) :
     {v : Rˣ // v ^ n = a} ≃ {w : R // w ^ n = a} where
-  toFun v := ⟨v.1, by rw [← Units.val_pow_eq_pow_val, v.2]⟩
-  invFun w := ⟨((isUnit_pow_iff (NeZero.ne n)).1 (w.2 ▸ a.isUnit)).unit,
-    Units.ext (by simpa using w.2)⟩
+  toFun v := ⟨v.val, by rw [← Units.val_pow_eq_pow_val, v.property]⟩
+  invFun w := ⟨((isUnit_pow_iff (NeZero.ne n)).1 (w.property ▸ a.isUnit)).unit,
+    Units.ext (by simpa using w.property)⟩
   left_inv v := Subtype.ext (Units.ext rfl)
   right_inv w := rfl
 
@@ -148,9 +148,10 @@ noncomputable def kummerExtensionFiberEquiv :
       {g : U.left ⟶ X.kummerCover n (u : Γ(X, ⊤)) // g ≫ X.kummerCoverπ n u = U.hom} :=
   (Equiv.subtypeEquiv (kummerExtensionSectionsEquiv n u U)
       fun e ↦ by rw [kummerExtensionSectionsEquiv_snd]).trans <|
-  ({ toFun p := ⟨p.1.1.1, by rw [p.1.2, p.2, unitToGmSheaf_app_constantSheafIntOne]⟩
-     invFun x := ⟨⟨(x.1, constantSheafIntOne U), by
-        rw [x.2, unitToGmSheaf_app_constantSheafIntOne]⟩, rfl⟩
+  ({ toFun p := ⟨p.val.val.1, by rw [p.val.property, p.property,
+      unitToGmSheaf_app_constantSheafIntOne]⟩
+     invFun x := ⟨⟨(x.val, constantSheafIntOne U), by
+        rw [x.property, unitToGmSheaf_app_constantSheafIntOne]⟩, rfl⟩
      left_inv p := by
        obtain ⟨⟨⟨x, k⟩, hxk⟩, hk⟩ := p
        dsimp only at hk
@@ -158,7 +159,7 @@ noncomputable def kummerExtensionFiberEquiv :
        rfl
      right_inv x := rfl } :
     {p : {p : X.gmSheaf.obj.obj (op U) × X.constantSheafInt.obj.obj (op U) //
-        n • p.1 = (unitToGmSheaf u).hom.app (op U) p.2} // p.1.2 = constantSheafIntOne U} ≃
+        n • p.1 = (unitToGmSheaf u).hom.app (op U) p.2} // p.val.2 = constantSheafIntOne U} ≃
       {x : X.gmSheaf.obj.obj (op U) //
         n • x = ULift.up (Additive.ofMul (Units.map U.hom.appTop.hom.toMonoidHom u))}).trans <|
   (Equiv.subtypeEquiv (gmSheafSectionsEquiv U) fun x ↦ by

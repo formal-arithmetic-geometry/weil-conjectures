@@ -119,9 +119,9 @@ theorem eq_zero_of_forall_liftQuotient_eq_zero {I : Ideal A} {J : Ideal B} {S T 
     (fun s ↦ Ideal.Quotient.liftₐ I (χ s) fun a ha ↦ (hI a).1 ha s)
     (fun t ↦ Ideal.Quotient.liftₐ J (χ' t) fun b hb ↦ (hJ b).1 hb t) (fun v hv ↦ ?_)
     (fun v hv ↦ ?_) hc
-  · induction v using Quotient.inductionOn' with | h a => ?_
+  · induction v using Quotient.inductionOn with | h a => ?_
     exact Ideal.Quotient.eq_zero_iff_mem.2 ((hI a).2 hv)
-  · induction v using Quotient.inductionOn' with | h b => ?_
+  · induction v using Quotient.inductionOn with | h b => ?_
     exact Ideal.Quotient.eq_zero_iff_mem.2 ((hJ b).2 hv)
 
 end Field

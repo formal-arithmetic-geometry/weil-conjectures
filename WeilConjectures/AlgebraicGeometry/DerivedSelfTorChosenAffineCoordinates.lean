@@ -42,10 +42,10 @@ namespace AlgebraicGeometry
 private theorem quotient_section_coordinates
     {Z Y : Scheme.{u}} (i : Z ⟶ Y) [IsClosedImmersion i] (U : Y.affineOpens) :
     let B := (Scheme.Modules.pushforward i).obj (SheafOfModules.unit Z.ringCatSheaf)
-    ∃ s : ((Γ(Y, U.1) : Type u) ⧸ i.ker.ideal U) ≃ₗ[Γ(Y, U.1)]
-        B.val.obj (op U.1),
-      ∀ x : Γ(Y, U.1), s (Ideal.Quotient.mk _ x) = i.app U.1 x := by
-  let φ := (i.app U.1).hom
+    ∃ s : ((Γ(Y, U.val) : Type u) ⧸ i.ker.ideal U) ≃ₗ[Γ(Y, U.val)]
+        B.val.obj (op U.val),
+      ∀ x : Γ(Y, U.val), s (Ideal.Quotient.mk _ x) = i.app U.val x := by
+  let φ := (i.app U.val).hom
   have hI : i.ker.ideal U = RingHom.ker φ := i.ker_apply U
   let q := Ideal.Quotient.lift (i.ker.ideal U) φ (by
     intro x hx
@@ -53,10 +53,10 @@ private theorem quotient_section_coordinates
     exact hx')
   have hq : Function.Bijective q := by
     exact ⟨RingHom.lift_injective_of_ker_le_ideal _ _ (by rw [hI]),
-      Ideal.Quotient.lift_surjective_of_surjective _ _ (i.app_surjective U.1 U.2)⟩
-  let l : ((Γ(Y, U.1) : Type u) ⧸ i.ker.ideal U) →ₗ[Γ(Y, U.1)]
+      Ideal.Quotient.lift_surjective_of_surjective _ _ (i.app_surjective U.val U.property)⟩
+  let l : ((Γ(Y, U.val) : Type u) ⧸ i.ker.ideal U) →ₗ[Γ(Y, U.val)]
       ((Scheme.Modules.pushforward i).obj
-        (SheafOfModules.unit Z.ringCatSheaf)).val.obj (op U.1) :=
+        (SheafOfModules.unit Z.ringCatSheaf)).val.obj (op U.val) :=
     { toFun := q
       map_add' := q.map_add
       map_smul' := by
@@ -81,15 +81,15 @@ theorem exists_derived_selfTor_chosen_affine_coordinates
     let Q := (DerivedCategory.homologyFunctor
       (SheafOfModules.{u} (moduleRings Y.toRingedSpace)) (-(n : ℤ))).obj (D ⊗ D)
     ∃ c : ∀ U : Y.affineOpens,
-        ((((tensorRight (ModuleCat.of (Γ(Y, U.1) : Type u)
-          ((Γ(Y, U.1) : Type u) ⧸ i.ker.ideal U))).mapHomologicalComplex (.down ℕ)).obj
-            (projectiveResolution (ModuleCat.of (Γ(Y, U.1) : Type u)
-              ((Γ(Y, U.1) : Type u) ⧸ i.ker.ideal U))).complex).homology n) ≃ₗ[Γ(Y, U.1)]
-              Q.val.obj (op U.1),
-      ∀ (V U : Y.affineOpens) (h : V.1 ≤ U.1)
-        (_hbasic : ∃ f : Γ(Y, U.1), Y.basicOpen f = V.1),
-          let A := (Γ(Y, U.1) : Type u)
-          let C := (Γ(Y, V.1) : Type u)
+        ((((tensorRight (ModuleCat.of (Γ(Y, U.val) : Type u)
+          ((Γ(Y, U.val) : Type u) ⧸ i.ker.ideal U))).mapHomologicalComplex (.down ℕ)).obj
+            (projectiveResolution (ModuleCat.of (Γ(Y, U.val) : Type u)
+              ((Γ(Y, U.val) : Type u) ⧸ i.ker.ideal U))).complex).homology n) ≃ₗ[Γ(Y, U.val)]
+              Q.val.obj (op U.val),
+      ∀ (V U : Y.affineOpens) (h : V.val ≤ U.val)
+        (_hbasic : ∃ f : Γ(Y, U.val), Y.basicOpen f = V.val),
+          let A := (Γ(Y, U.val) : Type u)
+          let C := (Γ(Y, V.val) : Type u)
           let I := i.ker.ideal U
           let J := i.ker.ideal V
           let φ := (Y.presheaf.map (homOfLE h).op).hom
@@ -118,8 +118,8 @@ theorem exists_derived_selfTor_chosen_affine_coordinates
     SheafOfModules.isQuasicoherent_unit (R := Z.ringCatSheaf)
   have : B.IsQuasicoherent :=
     Scheme.Modules.isQuasicoherent_pushforward_of_isClosedImmersion i _
-  let MA := fun U : Y.affineOpens ↦ ModuleCat.of (Γ(Y, U.1) : Type u)
-    ((Γ(Y, U.1) : Type u) ⧸ i.ker.ideal U)
+  let MA := fun U : Y.affineOpens ↦ ModuleCat.of (Γ(Y, U.val) : Type u)
+    ((Γ(Y, U.val) : Type u) ⧸ i.ker.ideal U)
   choose s hs using quotient_section_coordinates i
   let P := fun U : Y.affineOpens ↦ projectiveResolution (MA U)
   let M := SheafOfModules.{u} (moduleRings Y.toRingedSpace)
@@ -143,7 +143,7 @@ theorem exists_derived_selfTor_chosen_affine_coordinates
   refine (exists_qcoh_ordinary_tensor_resolution_coordinates
     Y B B MA MA s s P K q hK hq n).elim fun c₀ hc ↦ ?_
   let c := fun U : Y.affineOpens ↦
-    (c₀ U).trans (Scheme.Modules.appLinearEquivOfIso e U.1)
+    (c₀ U).trans (Scheme.Modules.appLinearEquivOfIso e U.val)
   refine ⟨c, ?_⟩
   intro V U h hbasic A C I J φ PU PV TA TC ψ
   have hI : ∀ x ∈ I, φ x ∈ J := fun x hx ↦ i.ker.ideal_le_comap_ideal h hx
@@ -177,7 +177,7 @@ theorem exists_derived_selfTor_chosen_affine_coordinates
   have hn := hc V U h hbasic b a k (fun x ↦ by rw [ha]; exact hb _) hb hk
   intro es x
   have he := PresheafOfModules.naturality_apply e.hom.val (homOfLE h).op (c₀ U x)
-  change _ = e.hom.val.app (op V.1) _
-  exact he.symm.trans (congrArg (e.hom.val.app (op V.1)) (hn x))
+  change _ = e.hom.val.app (op V.val) _
+  exact he.symm.trans (congrArg (e.hom.val.app (op V.val)) (hn x))
 
 end AlgebraicGeometry

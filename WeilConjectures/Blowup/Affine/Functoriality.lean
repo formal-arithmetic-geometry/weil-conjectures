@@ -50,7 +50,7 @@ lemma map_mem_reesAlgebra (φ : A →+* B) (h : I.map φ = J) (F : reesAlgebra I
   rw [mem_reesAlgebra_iff]
   intro i
   rw [Polynomial.coeff_map, ← h, ← Ideal.map_pow]
-  exact Ideal.mem_map_of_mem φ ((mem_reesAlgebra_iff I (F : A[X])).mp F.2 i)
+  exact Ideal.mem_map_of_mem φ ((mem_reesAlgebra_iff I (F : A[X])).mp F.property i)
 
 /-- The graded ring homomorphism `reesGrading I →+*ᵍ reesGrading J` induced by a ring
 homomorphism `φ : A →+* B` with `I.map φ = J`, given by coefficientwise application of `φ`. -/

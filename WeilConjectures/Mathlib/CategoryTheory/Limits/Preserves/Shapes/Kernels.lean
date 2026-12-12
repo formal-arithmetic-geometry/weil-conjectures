@@ -56,7 +56,7 @@ lemma isIso_counit_app_cokernel (adj : F ⊣ G) [F.PreservesZeroMorphisms]
     IsIso (adj.counit.app (cokernel g)) := by
   let e := PreservesCokernel.iso (G ⋙ F) g
   have key : e.inv ≫ adj.counit.app (cokernel g) =
-      cokernel.map _ _ (adj.counit.app Q₁) (adj.counit.app Q₂) (adj.counit.naturality g) := by
+      cokernel.map _ _ (adj.counit.app Q₁) (adj.counit.app Q₂) (adj.counit.naturality g).symm := by
     refine coequalizer.hom_ext ?_
     rw [PreservesCokernel.iso_inv, ← Category.assoc, π_comp_cokernelComparison, cokernel.π_desc]
     exact adj.counit.naturality (cokernel.π g)

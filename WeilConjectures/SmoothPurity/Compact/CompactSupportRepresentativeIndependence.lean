@@ -359,22 +359,19 @@ set_option backward.isDefEq.respectTransparency true
 set_option backward.isDefEq.respectTransparency.types true
 
 -- The coherence proof unfolds the restricted transitions at every finite level.
-/-- Specified rational identifications induce coherent compact-support comparisons: a family
-of comparisons indexed by isomorphisms of inputs, compatible with identities and composition and
-satisfying the cocycle condition for presentations of a common rational object. The
-compactification `c` is fixed at every finite coefficient level, as in
-`sfIntegralCompactSupportValue`, and the reduction at level `n` has exponent `n + 1`. -/
-theorem exists_compactSupportRepresentativeComparison
-    (l : ℕ) [Fact l.Prime]
-    (E : Type u) [Field E] [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
-    (K₀ : Type u) [Field K₀] (hl : IsUnit (l : K₀))
-    (X Y : Scheme.{u})
-    [X.Over (Spec (.of K₀))] [Y.Over (Spec (.of K₀))]
-    [LocallyOfFiniteType (X ↘ Spec (.of K₀))] [QuasiCompact (X ↘ Spec (.of K₀))]
-    [LocallyOfFiniteType (Y ↘ Spec (.of K₀))] [QuasiCompact (Y ↘ Spec (.of K₀))]
-    (f : X ⟶ Y) [f.IsOver (Spec (.of K₀))]
-    [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
-    (c : Compactification f) :
+section CompactComparisonProof
+variable (l : ℕ) [Fact l.Prime]
+variable (E : Type u) [Field E] [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
+variable (K₀ : Type u) [Field K₀] (hl : IsUnit (l : K₀))
+variable (X Y : Scheme.{u})
+variable [X.Over (Spec (.of K₀))] [Y.Over (Spec (.of K₀))]
+variable [LocallyOfFiniteType (X ↘ Spec (.of K₀))] [QuasiCompact (X ↘ Spec (.of K₀))]
+variable [LocallyOfFiniteType (Y ↘ Spec (.of K₀))] [QuasiCompact (Y ↘ Spec (.of K₀))]
+variable (f : X ⟶ Y) [f.IsOver (Spec (.of K₀))]
+variable [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
+variable (c : Compactification f)
+
+private def compactSupportRepresentativeComparison_statement : Prop :=
     (fun [_hproducts : HasCountableProducts
         (DerivedCategory (scalarReductionSource l E Y))] ↦
     ∃ (T : DerivedCategory (scalarReductionSource l E X) ⥤
@@ -469,7 +466,10 @@ theorem exists_compactSupportRepresentativeComparison
         (a'' : (sfRationalConstructibleLocalization l E X).obj K'' ≅ M),
         beta K K' (a ≪≫ a'.symm) ≪≫ beta K' K'' (a' ≪≫ a''.symm) =
           beta K K'' (a ≪≫ a''.symm)))
-      (_hproducts := integralOperationsDerivedCountableProducts l E Y) := by
+      (_hproducts := integralOperationsDerivedCountableProducts l E Y)
+
+private theorem compactSupportRepresentativeComparison_proof :
+    compactSupportRepresentativeComparison_statement l E K₀ hl X Y f c := by
   classical
   have hT := exists_compactSupportReductionTower l E K₀ X Y f hl c
   let T : DerivedCategory (scalarReductionSource l E X) ⥤
@@ -526,8 +526,7 @@ theorem exists_compactSupportRepresentativeComparison
       Iso.inv_hom_id_app, Category.comp_id]
   have hTa : T.Additive := by
     let : T.CommShift ℤ := hT.choose_spec.choose_spec.2.2.choose_spec.2.choose
-    have : T.IsTriangulated :=
-      hT.choose_spec.choose_spec.2.2.choose_spec.2.choose_spec.1
+    have : T.IsTriangulated := hT.choose_spec.choose_spec.2.2.choose_spec.2.choose_spec.1
     infer_instance
   let := hTa
   have hRa : RF.Additive := by
@@ -639,8 +638,7 @@ theorem exists_compactSupportRepresentativeComparison
       (sfIntegralConstructible l E X).ι ⋙ T ⋙ RF :=
     NatIso.ofComponents i (by intro K L v; dsimp [F]; simp)
   have hFa : F.Additive := by
-    have : (F ⋙ (sfIntegralConstructible l E Y).ι).Additive :=
-      Functor.additive_of_iso γ.symm
+    have : (F ⋙ (sfIntegralConstructible l E Y).ι).Additive := Functor.additive_of_iso γ.symm
     exact Functor.additive_of_comp_faithful F (sfIntegralConstructible l E Y).ι
   let := hFa
   have hFl : F.Linear (Padic.coefficientExtensionIntegers l E) := by
@@ -671,4 +669,118 @@ theorem exists_compactSupportRepresentativeComparison
     exact (G.mapIso_trans (a ≪≫ b.symm) (b ≪≫ c.symm)).symm.trans
       (congrArg G.mapIso (by simp))
 
+end CompactComparisonProof
+
+/-- Specified rational identifications induce coherent compact-support comparisons: a family
+of comparisons indexed by isomorphisms of inputs, compatible with identities and composition and
+satisfying the cocycle condition for presentations of a common rational object. The
+compactification `c` is fixed at every finite coefficient level, as in
+`sfIntegralCompactSupportValue`, and the reduction at level `n` has exponent `n + 1`. -/
+theorem exists_compactSupportRepresentativeComparison
+    (l : ℕ) [Fact l.Prime]
+    (E : Type u) [Field E] [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
+    (K₀ : Type u) [Field K₀] (hl : IsUnit (l : K₀))
+    (X Y : Scheme.{u})
+    [X.Over (Spec (.of K₀))] [Y.Over (Spec (.of K₀))]
+    [LocallyOfFiniteType (X ↘ Spec (.of K₀))] [QuasiCompact (X ↘ Spec (.of K₀))]
+    [LocallyOfFiniteType (Y ↘ Spec (.of K₀))] [QuasiCompact (Y ↘ Spec (.of K₀))]
+    (f : X ⟶ Y) [f.IsOver (Spec (.of K₀))]
+    [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
+    (c : Compactification f) :
+    (fun [_hproducts : HasCountableProducts
+        (DerivedCategory (scalarReductionSource l E Y))] ↦
+    ∃ (T : DerivedCategory (scalarReductionSource l E X) ⥤
+        DerivedCategory (pbcTowers Y (completedIntegralCommRingSheafUnrestricted l E Y)))
+      (e : ∀ n : ℕ,
+        T ⋙ pbcTowerEvaluation Y (completedIntegralCommRingSheafUnrestricted l E Y) n ≅
+          compactSupportRestrictedLevel l E c n),
+      T = Classical.choose (Classical.choose_spec (Classical.choose_spec
+            (exists_compactSupportReductionTower l E K₀ X Y f hl c))).2.2 ∧
+      HEq e (Classical.choose (Classical.choose_spec
+          (Classical.choose_spec (Classical.choose_spec (Classical.choose_spec
+            (exists_compactSupportReductionTower l E K₀ X Y f hl c))).2.2).2).2) ∧
+      ∃ (RF : DerivedCategory
+          (pbcTowers Y (completedIntegralCommRingSheafUnrestricted l E Y)) ⥤
+            DerivedCategory (scalarReductionSource l E Y))
+        (η : (lim : pbcTowers Y (completedIntegralCommRingSheafUnrestricted l E Y) ⥤
+            scalarReductionSource l E Y).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
+              DerivedCategory.Q ⟶ DerivedCategory.Q ⋙ RF),
+        RF = Classical.choose
+          (@ringedStrictTowerHomotopyLimitOfUniverses.{u + 2, u + 1, u, u + 1}
+            Y.ProEt inferInstance (ProEt.topology Y) inferInstance inferInstance
+            ((adicLisseForget Y).obj (completedIntegralCommRingSheafUnrestricted l E Y))
+            (fun U a b ↦ @mul_comm
+              ((completedIntegralCommRingSheafUnrestricted l E Y).obj.obj U) inferInstance a b)
+            (scalarReductionSourceDerived l E Y)
+            (pbcTowers_hasDerivedCategory Y (completedIntegralCommRingSheafUnrestricted l E Y))) ∧
+        HEq η (Classical.choose (Classical.choose_spec
+          (@ringedStrictTowerHomotopyLimitOfUniverses.{u + 2, u + 1, u, u + 1}
+            Y.ProEt inferInstance (ProEt.topology Y) inferInstance inferInstance
+            ((adicLisseForget Y).obj (completedIntegralCommRingSheafUnrestricted l E Y))
+            (fun U a b ↦ @mul_comm
+              ((completedIntegralCommRingSheafUnrestricted l E Y).obj.obj U) inferInstance a b)
+            (scalarReductionSourceDerived l E Y)
+            (pbcTowers_hasDerivedCategory Y (completedIntegralCommRingSheafUnrestricted l E Y))))) ∧
+        ∃ π : ∀ n : ℕ,
+            RF ⟶ pbcTowerEvaluation Y (completedIntegralCommRingSheafUnrestricted l E Y) n,
+          (∀ (n : ℕ)
+            (I : CochainComplex
+              (pbcTowers Y (completedIntegralCommRingSheafUnrestricted l E Y)) ℤ),
+            η.app I ≫ (π n).app (DerivedCategory.Q.obj I) ≫
+                (Functor.mapDerivedCategoryFactors
+                  ((evaluation ℕᵒᵖ (scalarReductionSource l E Y)).obj (op n))).hom.app I =
+              DerivedCategory.Q.map
+                ((NatTrans.mapHomologicalComplex (lim.π (op n)) (ComplexShape.up ℤ)).app I)) ∧
+          ∃ F : sfIntegralConstructibleCategory l E X ⥤ sfIntegralConstructibleCategory l E Y,
+      F.Additive ∧ F.Linear (Padic.coefficientExtensionIntegers l E) ∧
+      (∀ K : sfIntegralConstructibleCategory l E X,
+        F.obj K = sfIntegralCompactSupportValue l E K₀ hl c K) ∧
+      (∃ γ : F ⋙ (sfIntegralConstructible l E Y).ι ≅
+          (sfIntegralConstructible l E X).ι ⋙ T ⋙ RF,
+        ∀ (K : sfIntegralConstructibleCategory l E X) (n : ℕ),
+          HEq (γ.hom.app K ≫ (π n).app (T.obj K.obj) ≫ (e n).hom.app K.obj)
+            (Classical.choose (Classical.choose_spec
+                (exists_isDerivedLimit_and_iso
+                  (sfCompactSupportTerm l E c K.obj)
+                  (sfCompactSupportTransition l E c K.obj)).1) ≫
+              Pi.π (sfCompactSupportTerm l E c K.obj) n)) ∧
+      ∃ G : sfRationalConstructibleCategory l E X ⥤ sfRationalConstructibleCategory l E Y,
+        G.Linear (Localization.Away (Padic.coefficientExtensionUniformizer l E)) ∧
+        (∀ K : sfIntegralConstructibleCategory l E X,
+          G.obj ((sfRationalConstructibleLocalization l E X).obj K) =
+            sfRationalCompactSupportValue l E K₀ hl c K) ∧
+        (∀ (K K' : sfIntegralConstructibleCategory l E X) (v : K ⟶ K')
+          (a : Localization.Away (Padic.coefficientExtensionUniformizer l E)),
+          HEq (G.map (a ⊗ₜ[Padic.coefficientExtensionIntegers l E] v :
+            (sfRationalConstructibleLocalization l E X).obj K ⟶
+              (sfRationalConstructibleLocalization l E X).obj K'))
+            (a ⊗ₜ[Padic.coefficientExtensionIntegers l E] F.map v :
+              (sfRationalConstructibleLocalization l E Y).obj (F.obj K) ⟶
+                (sfRationalConstructibleLocalization l E Y).obj (F.obj K'))) ∧
+        ∃ beta : ∀ (K K' : sfIntegralConstructibleCategory l E X),
+        ((sfRationalConstructibleLocalization l E X).obj K ≅
+          (sfRationalConstructibleLocalization l E X).obj K') →
+        (sfRationalCompactSupportValue l E K₀ hl c K ≅
+          sfRationalCompactSupportValue l E K₀ hl c K'),
+      (∀ (K K' : sfIntegralConstructibleCategory l E X)
+        (alpha : (sfRationalConstructibleLocalization l E X).obj K ≅
+          (sfRationalConstructibleLocalization l E X).obj K'),
+        HEq (beta K K' alpha) (G.mapIso alpha)) ∧
+      (∀ K : sfIntegralConstructibleCategory l E X,
+        beta K K (Iso.refl _) = Iso.refl _) ∧
+      (∀ (K K' K'' : sfIntegralConstructibleCategory l E X)
+        (alpha : (sfRationalConstructibleLocalization l E X).obj K ≅
+          (sfRationalConstructibleLocalization l E X).obj K')
+        (alpha' : (sfRationalConstructibleLocalization l E X).obj K' ≅
+          (sfRationalConstructibleLocalization l E X).obj K''),
+        beta K K'' (alpha ≪≫ alpha') = beta K K' alpha ≪≫ beta K' K'' alpha') ∧
+      (∀ (M : sfRationalConstructibleCategory l E X)
+        (K K' K'' : sfIntegralConstructibleCategory l E X)
+        (a : (sfRationalConstructibleLocalization l E X).obj K ≅ M)
+        (a' : (sfRationalConstructibleLocalization l E X).obj K' ≅ M)
+        (a'' : (sfRationalConstructibleLocalization l E X).obj K'' ≅ M),
+        beta K K' (a ≪≫ a'.symm) ≪≫ beta K' K'' (a' ≪≫ a''.symm) =
+          beta K K'' (a ≪≫ a''.symm)))
+      (_hproducts := integralOperationsDerivedCountableProducts l E Y) := by
+  exact compactSupportRepresentativeComparison_proof l E K₀ hl X Y f c
 end WeilConjectures

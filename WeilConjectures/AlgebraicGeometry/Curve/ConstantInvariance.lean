@@ -32,6 +32,99 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry.Scheme
 
 namespace AlgebraicGeometry
 
+/-- Base change of constant-coefficient cohomology along an algebraically closed field extension
+is bijective in every degree. -/
+private lemma IsConnectedCurve.constant_baseChange_bijective_aux
+    {k K : Type u} [Field k] [Field K] [IsAlgClosed k] [IsAlgClosed K] [Algebra k K]
+    {C : Scheme.{u}} (f : C ⟶ Spec (.of k)) [IsConnectedCurve f] [Smooth f]
+    (c : Compactification f) [IsConnectedCurve c.g] [Smooth c.g]
+    (n : ℕ) [NeZero n] (hn : (n : k) ≠ 0)
+    (r : ∀ q : ℕ, Sheaf.H (C.constantZMod n) q →+
+        Sheaf.H ((pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).constantZMod n) q)
+    (hr : (∀ q : ℕ, r q =
+        (Sheaf.H.map (((Scheme.upperStarConstantSheafIso AddCommGrpCat.{u + 1}
+          (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K))))).app
+            (AddCommGrpCat.of (ULift.{u + 1} (ZMod n)))).hom) q).comp
+          (Etale.cohomologyMap
+            (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K))))
+            (C.constantZMod n) q))) :
+    ∀ q : ℕ, Function.Bijective (r q) := by
+  classical
+  let b := Spec.map (CommRingCat.ofHom (algebraMap k K))
+  let P := pullback f b
+  let fK := pullback.snd f b
+  have hbase := baseChange_curve (k' := K) f
+  have : IsConnectedCurve fK := hbase.2.2.2.2.2 inferInstance
+  have : Smooth fK := hbase.2.2.1 inferInstance
+  have hlow := IsConnectedCurve.constant_low_degree_baseChange_bijective f c n hn r hr
+  intro q
+  by_cases hq : q ≤ 1
+  · exact hlow q hq
+  · by_cases hq₂ : q = 2
+    · subst q
+      obtain hf | hC := isProper_or_isAffine f
+      · have : IsProper f := hf
+        have : NeZero (n : k) := ⟨hn⟩
+        obtain ⟨_, _, ζ₀, hζ₀, hmap⟩ := IsSepClosed.exists_isPrimitiveRoot k n
+        let t₀ : ∀ q, Sheaf.H (C.constantZMod n) q ≃+
+            Sheaf.H (C.rootsOfUnitySheaf n) q :=
+          fun q => ((Sheaf.functorH C.smallEtaleTopology q).mapIso
+            (C.constantZModIsoRootsOfUnitySheaf n f hζ₀)).addCommGroupIsoToAddEquiv
+        let tK₀ : ∀ q, Sheaf.H (P.constantZMod n) q ≃+
+            Sheaf.H (P.rootsOfUnitySheaf n) q :=
+          fun q => ((Sheaf.functorH P.smallEtaleTopology q).mapIso
+            (P.constantZModIsoRootsOfUnitySheaf n fK
+              (hmap K (algebraMap k K)))).addCommGroupIsoToAddEquiv
+        obtain ⟨_, e, eK, he, _, _⟩ := constant_proper_degree_coordinates
+          f c n hn r hr ζ₀ hζ₀ (hmap K (algebraMap k K))
+            t₀ tK₀ (fun _ => rfl) (fun _ => rfl)
+        refine ⟨?_, ?_⟩
+        · intro x y hxy
+          apply e.injective
+          rw [← he x, ← he y, hxy]
+        · intro y
+          refine ⟨e.symm (eK y), eK.injective ?_⟩
+          rw [he, AddEquiv.apply_symm_apply]
+      · have : IsAffine C := hC
+        have : IsAffine P := hbase.2.2.2.2.1 hC
+        have : Subsingleton (Sheaf.H (C.constantZMod n) 2) :=
+          IsCurve.subsingleton_sheafH_two_of_isAffine f _
+            (C.isTorsion_constantZMod (NeZero.ne n))
+        have : Subsingleton (Sheaf.H (P.constantZMod n) 2) :=
+          IsCurve.subsingleton_sheafH_two_of_isAffine fK _
+            (P.isTorsion_constantZMod (NeZero.ne n))
+        exact ⟨fun _ _ _ => Subsingleton.elim _ _,
+          fun y => ⟨0, Subsingleton.elim _ _⟩⟩
+    · have hq' : 3 ≤ q := by omega
+      have : Subsingleton (Sheaf.H (C.constantZMod n) q) :=
+        IsCurve.subsingleton_sheafH_of_three_le f _
+          (C.isTorsion_constantZMod (NeZero.ne n)) q hq'
+      have : Subsingleton (Sheaf.H (P.constantZMod n) q) :=
+        IsCurve.subsingleton_sheafH_of_three_le fK _
+          (P.isTorsion_constantZMod (NeZero.ne n)) q hq'
+      exact ⟨fun _ _ _ => Subsingleton.elim _ _,
+        fun y => ⟨0, Subsingleton.elim _ _⟩⟩
+
+/-- Compatible coordinates on degree-one constant-coefficient cohomology of a proper curve and
+of its base change. -/
+private lemma IsConnectedCurve.constant_degree_one_coordinates_aux
+    {k K : Type u} [Field k] [Field K] [IsAlgClosed k] [Algebra k K]
+    {C : Scheme.{u}} (f : C ⟶ Spec (.of k)) [IsConnectedCurve f] [Smooth f] [IsProper f]
+    (c : Compactification f) [IsConnectedCurve c.g] [Smooth c.g]
+    (n : ℕ) [NeZero n] (hn : (n : k) ≠ 0) (hgen : f.genus = c.g.genus)
+    (r : Sheaf.H (C.constantZMod n) 1 →+
+        Sheaf.H ((pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).constantZMod n) 1)
+    (hr : Function.Bijective r) :
+    ∃ (e : Sheaf.H (C.constantZMod n) 1 ≃+ (Fin (2 * c.g.genus) → ZMod n))
+      (eK : Sheaf.H
+        ((pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).constantZMod n) 1 ≃+
+          (Fin (2 * c.g.genus) → ZMod n)),
+      ∀ x, eK (r x) = e x := by
+  obtain ⟨e₁⟩ := (IsConnectedCurve.sheafH_constantZMod_of_isProper f n hn).2.1
+  let e : Sheaf.H (C.constantZMod n) 1 ≃+ (Fin (2 * c.g.genus) → ZMod n) := hgen ▸ e₁
+  let er := AddEquiv.ofBijective r hr
+  exact ⟨e, er.symm.trans e, fun x ↦ congrArg e (er.symm_apply_apply x)⟩
+
 /-- Compatibility of constant-coefficient cohomology of a connected curve with algebraically
 closed field extension.
 
@@ -206,107 +299,39 @@ theorem IsConnectedCurve.constant_cohomology_baseChange_compatible
                 (Category.id_comp (Spec.map (CommRingCat.ofHom (algebraMap k K)))).symm))
             (Scheme.Pic.map (pullback.fst c.g (Spec.map (CommRingCat.ofHom (algebraMap k K)))) L))
               := by
-  classical
   let b := Spec.map (CommRingCat.ofHom (algebraMap k K))
   let P := pullback f b
-  let fK := pullback.snd f b
   let π := pullback.fst f b
-  have hbase := baseChange_curve (k' := K) f
-  have : IsConnectedCurve fK := hbase.2.2.2.2.2 inferInstance
-  have : Smooth fK := hbase.2.2.1 inferInstance
   let r : ∀ q : ℕ, Sheaf.H (C.constantZMod n) q →+ Sheaf.H (P.constantZMod n) q :=
     fun q => (Sheaf.H.map
       (((Scheme.upperStarConstantSheafIso AddCommGrpCat.{u + 1} π).app
         (AddCommGrpCat.of (ULift.{u + 1} (ZMod n)))).hom) q).comp
           (Etale.cohomologyMap π (C.constantZMod n) q)
   have hr : ∀ q, r q = _ := fun _ => rfl
-  have hlow := constant_low_degree_baseChange_bijective f c n hn r hr
-  have hbij : ∀ q, Function.Bijective (r q) := by
-    intro q
-    by_cases hq : q ≤ 1
-    · exact hlow q hq
-    · by_cases hq₂ : q = 2
-      · subst q
-        obtain hf | hC := isProper_or_isAffine f
-        · have : IsProper f := hf
-          have : NeZero (n : k) := ⟨hn⟩
-          obtain ⟨_, _, ζ₀, hζ₀, hmap⟩ := IsSepClosed.exists_isPrimitiveRoot k n
-          let t₀ : ∀ q, Sheaf.H (C.constantZMod n) q ≃+
-              Sheaf.H (C.rootsOfUnitySheaf n) q :=
-            fun q => ((Sheaf.functorH C.smallEtaleTopology q).mapIso
-              (C.constantZModIsoRootsOfUnitySheaf n f hζ₀)).addCommGroupIsoToAddEquiv
-          let tK₀ : ∀ q, Sheaf.H (P.constantZMod n) q ≃+
-              Sheaf.H (P.rootsOfUnitySheaf n) q :=
-            fun q => ((Sheaf.functorH P.smallEtaleTopology q).mapIso
-              (P.constantZModIsoRootsOfUnitySheaf n fK
-                (hmap K (algebraMap k K)))).addCommGroupIsoToAddEquiv
-          obtain ⟨_, e, eK, he, _, _⟩ := constant_proper_degree_coordinates
-            f c n hn r hr ζ₀ hζ₀ (hmap K (algebraMap k K))
-              t₀ tK₀ (fun _ => rfl) (fun _ => rfl)
-          refine ⟨?_, ?_⟩
-          · intro x y hxy
-            apply e.injective
-            rw [← he x, ← he y, hxy]
-          · intro y
-            refine ⟨e.symm (eK y), eK.injective ?_⟩
-            rw [he, AddEquiv.apply_symm_apply]
-        · have : IsAffine C := hC
-          have : IsAffine P := hbase.2.2.2.2.1 hC
-          have : Subsingleton (Sheaf.H (C.constantZMod n) 2) :=
-            IsCurve.subsingleton_sheafH_two_of_isAffine f _
-              (C.isTorsion_constantZMod (NeZero.ne n))
-          have : Subsingleton (Sheaf.H (P.constantZMod n) 2) :=
-            IsCurve.subsingleton_sheafH_two_of_isAffine fK _
-              (P.isTorsion_constantZMod (NeZero.ne n))
-          exact ⟨fun _ _ _ => Subsingleton.elim _ _,
-            fun y => ⟨0, Subsingleton.elim _ _⟩⟩
-      · have hq' : 3 ≤ q := by omega
-        have : Subsingleton (Sheaf.H (C.constantZMod n) q) :=
-          IsCurve.subsingleton_sheafH_of_three_le f _
-            (C.isTorsion_constantZMod (NeZero.ne n)) q hq'
-        have : Subsingleton (Sheaf.H (P.constantZMod n) q) :=
-          IsCurve.subsingleton_sheafH_of_three_le fK _
-            (P.isTorsion_constantZMod (NeZero.ne n)) q hq'
-        exact ⟨fun _ _ _ => Subsingleton.elim _ _,
-          fun y => ⟨0, Subsingleton.elim _ _⟩⟩
-  refine ⟨r, hr, hbij, ?_⟩
-  intro ζ hζ hζK
+  have hbij := constant_baseChange_bijective_aux f c n hn r hr
+  refine ⟨r, hr, hbij, fun ζ hζ hζK ↦ ?_⟩
   let t : ∀ q, Sheaf.H (C.constantZMod n) q ≃+ Sheaf.H (C.rootsOfUnitySheaf n) q :=
     fun q => ((Sheaf.functorH C.smallEtaleTopology q).mapIso
       (C.constantZModIsoRootsOfUnitySheaf n f hζ)).addCommGroupIsoToAddEquiv
   let tK : ∀ q, Sheaf.H (P.constantZMod n) q ≃+ Sheaf.H (P.rootsOfUnitySheaf n) q :=
     fun q => ((Sheaf.functorH P.smallEtaleTopology q).mapIso
-      (P.constantZModIsoRootsOfUnitySheaf n fK hζK)).addCommGroupIsoToAddEquiv
+      (P.constantZModIsoRootsOfUnitySheaf n (pullback.snd f b) hζK)).addCommGroupIsoToAddEquiv
   have ht : ∀ q, (t q).toAddMonoidHom = _ := fun _ => rfl
   have htK : ∀ q, (tK q).toAddMonoidHom = _ := fun _ => rfl
   obtain ⟨hpic, hboundary, hunits⟩ := constant_kummer_baseChange_naturality
     f c n hn r hr ζ hζ hζK t tK ht htK
-  refine ⟨t, tK, ht, htK, hpic, hboundary, ?_, ?_, ?_, hunits, ?_⟩
-  · intro hf
-    have : IsProper f := hf
-    obtain ⟨hgen, e₂, eK₂, he₂, hdegree, hdegreeK⟩ :=
-      constant_proper_degree_coordinates f c n hn
-        r hr ζ hζ hζK t tK ht htK
+  refine ⟨t, tK, ht, htK, hpic, hboundary, fun hf ↦ ?_, ?_, ?_, hunits, ?_⟩
+  · obtain ⟨hgen, e₂, eK₂, he₂, hdegree, hdegreeK⟩ :=
+      constant_proper_degree_coordinates f c n hn r hr ζ hζ hζK t tK ht htK
     obtain ⟨_, _, _, hgenK, _, _, _⟩ := genus_jacobian_invariant (K := K) f
-    obtain ⟨e₁⟩ := (sheafH_constantZMod_of_isProper f n hn).2.1
-    let e : Sheaf.H (C.constantZMod n) 1 ≃+ (Fin (2 * c.g.genus) → ZMod n) :=
-      by
-        rw [← hgen]
-        exact e₁
-    let er := AddEquiv.ofBijective (r 1) (hbij 1)
-    refine ⟨hgenK.trans hgen, ⟨e, er.symm.trans e, ?_⟩,
+    exact ⟨hgenK.trans hgen, constant_degree_one_coordinates_aux f c n hn hgen (r 1) (hbij 1),
       e₂, eK₂, he₂, hdegree, hdegreeK⟩
-    intro x
-    exact congrArg e (er.symm_apply_apply x)
-  · intro hf
-    have : IsProper f := hf
+  · intro _
     obtain ⟨hGI, hCC, hGIK, _, _, _, hJ⟩ := genus_jacobian_invariant (K := K) f
-    exact ⟨hGI, hGIK, hCC, inferInstance, hJ⟩
+    exact ⟨hGI, hGIK, hCC, (baseChange_curve (k' := K) f).2.2.1 inferInstance, hJ⟩
   · have : IsProper c.g := c.isProper
     obtain ⟨hGI, hCC, hGIK, _, _, _, hJ⟩ := genus_jacobian_invariant (K := K) c.g
-    have : Smooth (pullback.snd c.g b) :=
-      (baseChange_curve (k' := K) c.g).2.2.1 inferInstance
-    exact ⟨hGI, hGIK, hCC, inferInstance, hJ⟩
+    exact ⟨hGI, hGIK, hCC, (baseChange_curve (k' := K) c.g).2.2.1 inferInstance, hJ⟩
   · intro _ L _
     rw [← Scheme.Pic.map_comp, ← Scheme.Pic.map_comp, pullback.lift_fst]
 

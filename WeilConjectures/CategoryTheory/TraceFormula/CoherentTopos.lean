@@ -35,6 +35,6 @@ def IsQuasiCompactObject {E : Type u} [Category.{v} E]
     [HasCoproducts.{w} E] (A : E) : Prop :=
   ∀ (I : Type w) (B : I → E) (f : ∀ i, B i ⟶ A),
     Epi (Sigma.desc f) →
-      ∃ (s : Finset I), Epi (Sigma.desc (fun i : s ↦ f i.1))
+      ∃ (s : Finset I), Epi (Sigma.desc (fun i : s ↦ f i.val))
 
 end CategoryTheory

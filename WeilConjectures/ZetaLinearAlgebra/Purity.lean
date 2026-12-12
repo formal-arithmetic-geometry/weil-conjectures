@@ -61,9 +61,9 @@ of weight `i`. -/
 theorem isPureOfWeight_map_P_of_pairing (hq : 1 < q) (ι : K →+* ℂ)
     (hp : ∀ i, (p i).IsPerfPair)
     (hFG : ∀ i, ∀ v w, p i (D.F i v) (D.F i.rev w) = (q : K) ^ d * p i v w)
-    (hmixed : ∀ i : Fin (2 * d + 1), ((D.P i).map ι).IsMixedOfWeightLE q i.1)
+    (hmixed : ∀ i : Fin (2 * d + 1), ((D.P i).map ι).IsMixedOfWeightLE q i.val)
     (i : Fin (2 * d + 1)) :
-    ((D.P i).map ι).IsPureOfWeight q i.1 := by
+    ((D.P i).map ι).IsPureOfWeight q i.val := by
   refine Polynomial.isPureOfWeight_iff.2 ⟨hmixed i, fun z hz ↦ ?_⟩
   have ha1 : (1 : ℝ) < (q : ℝ) := by exact_mod_cast hq
   have ha0 : (0 : ℝ) < (q : ℝ) := lt_trans zero_lt_one ha1
@@ -99,7 +99,7 @@ degree `i` is pure of weight `i` and the `i`-th endomorphism is invertible, then
 eigenvalue of that endomorphism — every root of the complexified characteristic polynomial —
 has absolute value `q ^ (i / 2)`. -/
 theorem norm_eq_of_mem_roots_charpoly_map (ι : K →+* ℂ) {i : Fin (2 * d + 1)}
-    (hdet : IsUnit (LinearMap.det (D.F i))) (hpure : ((D.P i).map ι).IsPureOfWeight q i.1)
+    (hdet : IsUnit (LinearMap.det (D.F i))) (hpure : ((D.P i).map ι).IsPureOfWeight q i.val)
     {z : ℂ} (hz : z ∈ ((D.F i).charpoly.map ι).roots) :
     ‖z‖ = (q : ℝ) ^ (((i : ℕ) : ℝ) / 2) := by
   have hι : Function.Injective ι := ι.injective
@@ -128,7 +128,7 @@ value `q ^ (i / 2)`. -/
 theorem norm_eq_of_mem_roots_charpoly_map_of_pairing (hq : 1 < q) (ι : K →+* ℂ)
     (hp : ∀ i, (p i).IsPerfPair)
     (hFG : ∀ i, ∀ v w, p i (D.F i v) (D.F i.rev w) = (q : K) ^ d * p i v w)
-    (hmixed : ∀ i : Fin (2 * d + 1), ((D.P i).map ι).IsMixedOfWeightLE q i.1)
+    (hmixed : ∀ i : Fin (2 * d + 1), ((D.P i).map ι).IsMixedOfWeightLE q i.val)
     (i : Fin (2 * d + 1)) {z : ℂ} (hz : z ∈ ((D.F i).charpoly.map ι).roots) :
     ‖z‖ = (q : ℝ) ^ (((i : ℕ) : ℝ) / 2) :=
   have := hp i

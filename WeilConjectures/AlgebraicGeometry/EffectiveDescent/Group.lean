@@ -8,6 +8,7 @@ module
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.CommGrp_
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.Over
 public import WeilConjectures.AlgebraicGeometry.EffectiveDescent.Basic
+import Mathlib.Algebra.Group.Ext
 
 /-!
 # Group structures descend
@@ -260,7 +261,7 @@ variable [Flat p] [Surjective p] [QuasiCompact p]
 noncomputable def pointEquiv (T : Over Y) : (T ⟶ V₀) ≃ D.invariantSubgroup hμ hη T :=
   Equiv.ofBijective (fun t ↦ ⟨liftPoint hqV t, D.pointInvariant_liftPoint hqV hDV t⟩)
     ⟨fun _ _ h ↦ liftPoint_injective hqV (congrArg Subtype.val h), fun b ↦
-      (D.exists_liftPoint_eq hqV hDV b.1 b.2).imp fun _ h ↦ Subtype.ext h⟩
+      (D.exists_liftPoint_eq hqV hDV b.val b.property).imp fun _ h ↦ Subtype.ext h⟩
 
 /-- The group structure on the `T`-points of `V₀`, transported from the invariant points of
 `V`. -/

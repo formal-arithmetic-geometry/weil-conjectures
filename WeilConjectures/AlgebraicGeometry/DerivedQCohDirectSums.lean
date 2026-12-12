@@ -32,7 +32,7 @@ theorem derivedQCohDirectSums (X : Scheme.{u})
   let (I : Type u) :
       (schemeDerivedQCohProperty X).IsClosedUnderColimitsOfShape (Discrete I) :=
     schemeDerivedQCohClosedUnderCoproducts X I
-  intro I
+  refine ⟨fun I ↦ ?_⟩
   exact hasColimitsOfShape_of_closedUnderColimits (Discrete I) (schemeDerivedQCohProperty X)
 
 end AlgebraicGeometry

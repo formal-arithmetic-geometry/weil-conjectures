@@ -195,7 +195,7 @@ theorem exists_isImmersion_smooth_of_isFractionRing {B L : Type u} [CommRing B] 
     rw [Scheme.Pullback.range_snd]
     congr 1
     ext y
-    refine ⟨fun ⟨w, hw⟩ ↦ hw ▸ (zj w).2, fun hy ↦ ?_⟩
+    refine ⟨fun ⟨w, hw⟩ ↦ hw ▸ (zj w).property, fun hy ↦ ?_⟩
     obtain ⟨w, hw⟩ := zj.surjective ⟨y, hy⟩
     exact ⟨w, by rw [Scheme.Hom.comp_apply, hw]; rfl⟩
   have hcπ : c.π.app t ⁻¹' Set.range v = (W' : Set c.pt) := by
@@ -259,7 +259,7 @@ theorem exists_isImmersion_smooth_of_isFractionRing {B L : Type u} [CommRing B] 
       exact this
     rw [← H'.isoPullback_hom_snd]
     infer_instance
-  refine ⟨∏ x ∈ t.unop, (x : B), Finset.prod_ne_zero_iff.mpr fun x _ hx ↦ x.2 (by simp [hx]),
+  refine ⟨∏ x ∈ t.unop, (x : B), Finset.prod_ne_zero_iff.mpr fun x _ hx ↦ x.property (by simp [hx]),
     pullback (zj ≫ Wj.ι) (D.map g), v, O, inferInstance, ?_, hsm, ?_, ?_⟩
   · have := Wj.isOpen.preimage (D.map g).continuous
     rw [← hrange] at this

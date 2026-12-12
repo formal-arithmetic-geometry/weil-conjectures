@@ -105,7 +105,7 @@ theorem eqLocus_ι_comp_eq : (eqLocus p a b h).ι ≫ a = (eqLocus p a b h).ι �
   have hrange : Set.range ((eqLocus p a b h).ι ≫ pullback.lift a b h).base ⊆
       Set.range (pullback.diagonal p).base := by
     rintro _ ⟨x, rfl⟩
-    exact x.2
+    exact x.property
   have hfac := IsOpenImmersion.lift_fac (pullback.diagonal p)
     ((eqLocus p a b h).ι ≫ pullback.lift a b h) hrange
   have h₁ := congr($hfac ≫ pullback.fst p p)

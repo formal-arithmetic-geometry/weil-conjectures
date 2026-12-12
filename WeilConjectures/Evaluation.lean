@@ -79,16 +79,16 @@ The right hand side is the evaluation of the power series `Z(X, t)` at `t = q ^ 
 theorem Hom.zeta_eq_tsum_coeff_zetaSeries [Finite k] (f : X ⟶ Spec (.of k))
     [QuasiCompact f] [LocallyOfFiniteType f] {s : ℂ}
     (hz : ‖(Nat.card k : ℂ) ^ (-s)‖ < 1)
-    (hsum : Summable fun x : X.finitePoints ↦ ‖(Nat.card k : ℂ) ^ (-s)‖ ^ f.degreeOver x.1) :
+    (hsum : Summable fun x : X.finitePoints ↦ ‖(Nat.card k : ℂ) ^ (-s)‖ ^ f.degreeOver x.val) :
     X.zeta s =
       ∑' n : ℕ, ((PowerSeries.coeff n f.zetaSeries : ℚ) : ℂ) * ((Nat.card k : ℂ) ^ (-s)) ^ n := by
-  have hd : ∀ x : X.finitePoints, f.degreeOver x.1 ≠ 0 := fun x ↦ f.degreeOver_ne_zero x.2
+  have hd : ∀ x : X.finitePoints, f.degreeOver x.val ≠ 0 := fun x ↦ f.degreeOver_ne_zero x.property
   have hP := PowerSeries.hasProd_inv_one_sub_pow
-    (d := fun x : X.finitePoints ↦ f.degreeOver x.1) hd f.finite_setOf_degreeOver_le hz hsum
+    (d := fun x : X.finitePoints ↦ f.degreeOver x.val) hd f.finite_setOf_degreeOver_le hz hsum
   rw [← f.zetaSeries_eq_tprod] at hP
   have h1 : X.zeta s =
-      ∏' x : X.finitePoints, (1 - ((Nat.card k : ℂ) ^ (-s)) ^ f.degreeOver x.1)⁻¹ :=
-    tprod_congr fun x ↦ f.eulerFactor_eq x.2 s
+      ∏' x : X.finitePoints, (1 - ((Nat.card k : ℂ) ^ (-s)) ^ f.degreeOver x.val)⁻¹ :=
+    tprod_congr fun x ↦ f.eulerFactor_eq x.property s
   rw [h1]
   exact hP.tprod_eq
 
@@ -97,11 +97,11 @@ the zeta function of `X` converges. -/
 theorem Hom.multipliable_eulerFactor [Finite k] (f : X ⟶ Spec (.of k))
     [QuasiCompact f] [LocallyOfFiniteType f] {s : ℂ}
     (hz : ‖(Nat.card k : ℂ) ^ (-s)‖ < 1)
-    (hsum : Summable fun x : X.finitePoints ↦ ‖(Nat.card k : ℂ) ^ (-s)‖ ^ f.degreeOver x.1) :
-    Multipliable fun x : X.finitePoints ↦ X.eulerFactor x.1 s := by
-  have hd : ∀ x : X.finitePoints, f.degreeOver x.1 ≠ 0 := fun x ↦ f.degreeOver_ne_zero x.2
+    (hsum : Summable fun x : X.finitePoints ↦ ‖(Nat.card k : ℂ) ^ (-s)‖ ^ f.degreeOver x.val) :
+    Multipliable fun x : X.finitePoints ↦ X.eulerFactor x.val s := by
+  have hd : ∀ x : X.finitePoints, f.degreeOver x.val ≠ 0 := fun x ↦ f.degreeOver_ne_zero x.property
   have hP := PowerSeries.hasProd_inv_one_sub_pow
-    (d := fun x : X.finitePoints ↦ f.degreeOver x.1) hd f.finite_setOf_degreeOver_le hz hsum
-  exact hP.multipliable.congr fun x ↦ (f.eulerFactor_eq x.2 s).symm
+    (d := fun x : X.finitePoints ↦ f.degreeOver x.val) hd f.finite_setOf_degreeOver_le hz hsum
+  exact hP.multipliable.congr fun x ↦ (f.eulerFactor_eq x.property s).symm
 
 end AlgebraicGeometry.Scheme

@@ -137,10 +137,10 @@ structure IsArtinReesTower : Prop where
   exists_eval_eq {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ X) (m : ℕ)
     (z : (H ⋙ (pointSmallEtale s).sheafFiber).obj (op (m + c))) :
     ∃ x : ModuleCat.sectionsSubmodule (H ⋙ (pointSmallEtale s).sheafFiber),
-      x.1 (op m) = ModuleCat.towerMap _ (Nat.le_add_right m c) z
+      x.val (op m) = ModuleCat.towerMap _ (Nat.le_add_right m c) z
   eval_eq_zero_iff {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ X) (m : ℕ)
     (x : ModuleCat.sectionsSubmodule (H ⋙ (pointSmallEtale s).sheafFiber)) :
-    x.1 (op m) = 0 ↔ ∃ y, ℓ ^ m • y = x
+    x.val (op m) = 0 ↔ ∃ y, ℓ ^ m • y = x
   pow_smul_eq_zero {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ X)
     (y : ModuleCat.sectionsSubmodule (H ⋙ (pointSmallEtale s).sheafFiber)) (k : ℕ) :
     ℓ ^ k • y = 0 → ℓ ^ c • y = 0
@@ -263,13 +263,13 @@ theorem exists_cover_nonempty_iso_constantSheaf
         (constantSheaf (𝒰.X i).smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj M) := by
   obtain ⟨⟨𝒰, hc⟩⟩ := IsLocallyConstantSheaf.nonempty_locallyConstantDatum (F := F)
   refine ⟨𝒰.nonemptyMembers, fun i ↦ ?_⟩
-  have : Etale (𝒰.f i.1) := 𝒰.map_prop i.1
-  obtain ⟨N, ⟨e⟩⟩ := ((isConstant_over_iff_upperStar _ (𝒰.etalePrecoverageToEtale i.1) F).1
-    (hc i.1)).mem_essImage
-  obtain ⟨v⟩ := i.2
-  obtain ⟨eN⟩ := nonempty_sheafFiber_iso_of_iso F (𝒰.f i.1) e.symm
-    (X.algClosurePoint ((𝒰.f i.1).base v)) (by rw [algClosurePoint_base]; exact ⟨v, rfl⟩)
-  obtain ⟨eM⟩ := hM ((𝒰.f i.1).base v)
+  have : Etale (𝒰.f i.val) := 𝒰.map_prop i.val
+  obtain ⟨N, ⟨e⟩⟩ := ((isConstant_over_iff_upperStar _ (𝒰.etalePrecoverageToEtale i.val) F).1
+    (hc i.val)).mem_essImage
+  obtain ⟨v⟩ := i.property
+  obtain ⟨eN⟩ := nonempty_sheafFiber_iso_of_iso F (𝒰.f i.val) e.symm
+    (X.algClosurePoint ((𝒰.f i.val).base v)) (by rw [algClosurePoint_base]; exact ⟨v, rfl⟩)
+  obtain ⟨eM⟩ := hM ((𝒰.f i.val).base v)
   exact ⟨e.symm ≪≫ (constantSheaf _ _).mapIso (eN.symm ≪≫ eM)⟩
 
 

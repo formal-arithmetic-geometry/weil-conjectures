@@ -183,6 +183,9 @@ theorem isCompactObj_singleFunctor_of_isIndConstructibleHeart [IsCommMonObj R]
     BrownRepresentability.IsCompactObj
       (⟨(DerivedCategory.singleFunctor _ 0).obj M, hL⟩ :
         (boundedConstructible R).localizingClosure.FullSubcategory) := by
+  have : HasCoproducts.{u + 1}
+      (DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) A) R)) :=
+    .mk fun _ ↦ inferInstance
   have := hR.isClosedUnderColimitsOfShape_discrete
   obtain ⟨N, hN⟩ := hR'.exists_eq_zero M hM
   refine ObjectProperty.isCompactObj_of_compactFor _ _ fun J Y ↦ ?_

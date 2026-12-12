@@ -414,7 +414,7 @@ theorem exists_preservationClauses {k : Type u} [Field k]
         (U x : X.Opens).ι ≫ f := by
     have hr : Set.range ((U x : X.Opens).ι ≫ f).base ⊆ Set.range (V x : Y.Opens).ι.base := by
       rintro - ⟨y, rfl⟩
-      simpa using hUV x y.2
+      simpa using hUV x y.property
     let g := IsOpenImmersion.lift (V x : Y.Opens).ι ((U x : X.Opens).ι ≫ f) hr
     have hg : g ≫ (V x : Y.Opens).ι = (U x : X.Opens).ι ≫ f := IsOpenImmersion.lift_fac _ _ _
     have : LocallyOfFiniteType (g ≫ (V x : Y.Opens).ι) := by rw [hg]; infer_instance
@@ -424,11 +424,11 @@ theorem exists_preservationClauses {k : Type u} [Field k]
   choose n c hc hcf using hemb
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x ↦ ((U x : X.Opens) : Set X))
     (fun x ↦ (U x : X.Opens).isOpen) (fun x _ ↦ Set.mem_iUnion.2 ⟨x, hxU x⟩)
-  let pt : Fin t.card → X := fun i ↦ (t.equivFin.symm i).1
+  let pt : Fin t.card → X := fun i ↦ (t.equivFin.symm i).val
   have : ∀ i, IsClosedImmersion (c (pt i)) := fun i ↦ hc (pt i)
   refine ⟨t.sup n, fun dY hY ↦ preservationClauses_of_charts_of_topologicalKrullDim_le Λ aY f dY
     hY (fun i ↦ U (pt i)) (fun x ↦ ?_) (fun i ↦ V (pt i)) (fun i ↦ n (pt i)) (fun i ↦ c (pt i))
-    (fun i ↦ hcf (pt i)) _ fun i ↦ Finset.le_sup (t.equivFin.symm i).2⟩
+    (fun i ↦ hcf (pt i)) _ fun i ↦ Finset.le_sup (t.equivFin.symm i).property⟩
   obtain ⟨y, hy, hx⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
   exact ⟨t.equivFin ⟨y, hy⟩, by simpa [pt] using hx⟩
 

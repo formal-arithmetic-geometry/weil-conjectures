@@ -28,7 +28,7 @@ variable (K L : Type*) [Field K] [Fintype K] [Field L] [Algebra K L] [Finite L]
 `L` of the finite field `K`, the composites of `e` with the powers `Frobⁿ`, `n < [L : K]`, of the
 Frobenius of `M` are all the `K`-embeddings `L ⟶ M`, each obtained once. -/
 theorem bijective_frobeniusAlgHom_pow_comp (e : L →ₐ[K] M) :
-    Function.Bijective fun n : Fin (Module.finrank K L) ↦ (frobeniusAlgHom K M ^ n.1).comp e := by
+    Function.Bijective fun n : Fin (Module.finrank K L) ↦ (frobeniusAlgHom K M ^ n.val).comp e := by
   refine Function.Injective.bijective_of_nat_card_le (fun i j h ↦ ?_) ?_
   · refine (bijective_frobeniusAlgHom_pow K L).1 (AlgHom.ext fun x ↦ e.injective ?_)
     have := DFunLike.congr_fun h x

@@ -12,6 +12,7 @@ public import Mathlib.Algebra.Module.Projective
 public import Mathlib.CategoryTheory.Category.Preorder
 public import Mathlib.RingTheory.Finiteness.Defs
 import Mathlib.LinearAlgebra.TensorProduct.Basis
+import Mathlib.RingTheory.Finiteness.Projective
 import WeilConjectures.Algebra.Homology.FinitePresentationPreorderColimitModel
 import WeilConjectures.Algebra.Homology.FinitePresentationColimitRetraction
 

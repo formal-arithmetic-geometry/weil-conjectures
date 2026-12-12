@@ -480,6 +480,7 @@ private theorem finiteRightMate
         (PurCompactSupport.finiteImageIso l L.carrier m c).inv.app
           ((pbcDerivedExtend (proEtaleConstantRingMap (T := X) φ)).obj K.obj))
         (d.q_normalized K) using 1
+      all_goals try rfl
       · erw [Category.comp_id]
         exact (Category.assoc _ _ _).symm
       · simp only [Category.assoc]

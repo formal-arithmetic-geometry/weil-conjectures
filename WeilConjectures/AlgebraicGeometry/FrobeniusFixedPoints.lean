@@ -82,8 +82,12 @@ theorem finite_setOf_spec_map_comp_eq_self_of_isOpenImmersion [Finite K] {X : Sc
     simp only [Φ, dite_eq_left h]
     exact hσ _ (congr_arg (fun F : R ⟶ .of Ω ↦ F g) (hφσ P h hP))
   · rintro P ⟨hPK, -, hP⟩ Q ⟨hQK, -, hQ⟩ hPQ
-    let φP : R →ₐ[K] Ω := ⟨(φ P hP).hom, fun r ↦ congr_arg (fun F ↦ F r) (hφK P hP hPK)⟩
-    let φQ : R →ₐ[K] Ω := ⟨(φ Q hQ).hom, fun r ↦ congr_arg (fun F ↦ F r) (hφK Q hQ hQK)⟩
+    let φP : R →ₐ[K] Ω :=
+      { toRingHom := (φ P hP).hom
+        commutes' := fun r ↦ congr_arg (fun F ↦ F r) (hφK P hP hPK) }
+    let φQ : R →ₐ[K] Ω :=
+      { toRingHom := (φ Q hQ).hom
+        commutes' := fun r ↦ congr_arg (fun F ↦ F r) (hφK Q hQ hQK) }
     have : φP = φQ := AlgHom.ext_of_adjoin_eq_top hs fun g hg ↦ by
       have := congr_fun hPQ ⟨g, hg⟩
       simp only [Φ, dite_eq_left hP, dite_eq_left hQ] at this
@@ -124,12 +128,12 @@ theorem finite_setOf_spec_map_comp_eq_self [Finite K] {X : Scheme.{u}} (f : X �
       Spec.map (CommRingCat.ofHom σ) ≫ P = P}.Finite := by
   -- Finitely many affine opens cover `X`.
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun V : X.affineOpens ↦ (V : Set X))
-    (fun V ↦ V.1.isOpen) fun x _ ↦ by
+    (fun V ↦ V.val.isOpen) fun x _ ↦ by
       obtain ⟨V, hV, hxV, -⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens
         (show x ∈ (⊤ : X.Opens) from trivial)
       exact Set.mem_iUnion.mpr ⟨⟨V, hV⟩, hxV⟩
   refine (t.finite_toSet.biUnion fun V _ ↦
-    finite_setOf_spec_map_comp_eq_self_of_isAffine f V.1.ι σ hσ).subset ?_
+    finite_setOf_spec_map_comp_eq_self_of_isAffine f V.val.ι σ hσ).subset ?_
   rintro P ⟨hPK, hP⟩
   have : Subsingleton (Spec (.of Ω)) := inferInstanceAs (Subsingleton (PrimeSpectrum Ω))
   let x : Spec (.of Ω) := ⟨⊥, Ideal.isPrime_bot⟩

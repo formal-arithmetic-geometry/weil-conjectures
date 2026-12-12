@@ -126,7 +126,7 @@ private theorem unique_lifts_on_charts
       rw [← Category.assoc, morphismRestrict_ι, Category.assoc, hab, Category.assoc]
     have haU : Set.range (((t ⁻¹ᵁ U).ι ≫ a) ≫ j) ⊆ Set.range (D.f k) := by
       rintro _ ⟨z, rfl⟩
-      exact hU.le z.2
+      exact hU.le z.property
     apply (lift_in_chart h j p D H (t ∣_ U) (U.ι ≫ b)
       ((t ⁻¹ᵁ U).ι ≫ a) htU habU k haU).unique
     · constructor
@@ -153,7 +153,7 @@ private theorem firstOrder_pullback_open
   apply le_bot_iff.mp
   apply (Ideal.le_comap_pow _ _).trans
   have hz := congrArg (fun J ↦ J.ideal
-    ⟨g ''ᵁ V, V.2.image_of_isOpenImmersion g⟩) ht.2
+    ⟨g ''ᵁ V, V.property.image_of_isOpenImmersion g⟩) ht.2
   simp only [Scheme.IdealSheafData.ideal_pow, Pi.pow_apply,
     Scheme.IdealSheafData.ideal_bot, Pi.bot_apply] at hz
   rw [hz]
@@ -194,7 +194,7 @@ private theorem lifts_on_charts
       have hz : ((E.pullback₁ t).f k) z ∈ t ⁻¹ᵁ U k := by
         change t (((E.pullback₁ t).f k) z) ∈ U k
         rw [← Scheme.Hom.comp_apply, ← E.pullbackHom_map, Scheme.Hom.comp_apply]
-        exact (E.pullbackHom t k z).2
+        exact (E.pullbackHom t k z).property
       exact (hU k).le hz
   choose c hc using fun k ↦ (local_lift k).exists
   have compat (k l : E.I₀) :

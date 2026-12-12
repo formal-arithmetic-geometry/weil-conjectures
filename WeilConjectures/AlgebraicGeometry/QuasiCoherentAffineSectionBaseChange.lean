@@ -38,23 +38,23 @@ the action of `O(U)` on the second tensor factor (written by swapping to
 `O(U) ⊗[O(V)] F(V)`, acting on the left factor and swapping back). -/
 theorem quasiCoherent_affine_section_baseChange
     (X : Scheme.{u}) (F : X.Modules) [F.IsQuasicoherent]
-    (U V : X.affineOpens) (hUV : U.1 ≤ V.1) :
-    letI : Algebra Γ(X, V.1) Γ(X, U.1) :=
+    (U V : X.affineOpens) (hUV : U.val ≤ V.val) :
+    letI : Algebra Γ(X, V.val) Γ(X, U.val) :=
       (X.presheaf.map (homOfLE hUV).op).hom.toAlgebra
-    letI : Module Γ(X, V.1) Γ(F, U.1) :=
+    letI : Module Γ(X, V.val) Γ(F, U.val) :=
       Module.compHom _ (X.presheaf.map (homOfLE hUV).op).hom
-    ∃ c : (Γ(F, V.1) ⊗[Γ(X, V.1)] Γ(X, U.1)) →ₗ[Γ(X, V.1)] Γ(F, U.1),
+    ∃ c : (Γ(F, V.val) ⊗[Γ(X, V.val)] Γ(X, U.val)) →ₗ[Γ(X, V.val)] Γ(F, U.val),
       Function.Bijective c ∧
-      (∀ (r : Γ(X, U.1)) (t : Γ(F, V.1) ⊗[Γ(X, V.1)] Γ(X, U.1)),
-        c ((TensorProduct.comm Γ(X, V.1) Γ(F, V.1) Γ(X, U.1)).symm
-          (r • TensorProduct.comm Γ(X, V.1) Γ(F, V.1) Γ(X, U.1) t)) = r • c t) ∧
-      (∀ (m : Γ(F, V.1)) (r : Γ(X, U.1)),
-        c (m ⊗ₜ[Γ(X, V.1)] r) = r • F.presheaf.map (homOfLE hUV).op m) := by
+      (∀ (r : Γ(X, U.val)) (t : Γ(F, V.val) ⊗[Γ(X, V.val)] Γ(X, U.val)),
+        c ((TensorProduct.comm Γ(X, V.val) Γ(F, V.val) Γ(X, U.val)).symm
+          (r • TensorProduct.comm Γ(X, V.val) Γ(F, V.val) Γ(X, U.val) t)) = r • c t) ∧
+      (∀ (m : Γ(F, V.val)) (r : Γ(X, U.val)),
+        c (m ⊗ₜ[Γ(X, V.val)] r) = r • F.presheaf.map (homOfLE hUV).op m) := by
   classical
   dsimp only
-  let : Algebra Γ(X, V.1) Γ(X, U.1) :=
+  let : Algebra Γ(X, V.val) Γ(X, U.val) :=
     (X.presheaf.map (homOfLE hUV).op).hom.toAlgebra
-  let : Module Γ(X, V.1) Γ(F, U.1) :=
+  let : Module Γ(X, V.val) Γ(F, U.val) :=
     Module.compHom _ (X.presheaf.map (homOfLE hUV).op).hom
   let adj := Classical.choose (exists_tensorPullbackAdjunction (𝟙 X))
   let adj' := adj.ofNatIsoRight (pushforwardId X)
@@ -64,17 +64,17 @@ theorem quasiCoherent_affine_section_baseChange
     have h := adj'.unit_leftAdjointUniq_hom_app Adjunction.id F
     have hv := congrArg (fun q ↦ q.val.app (.op W) s) h
     exact hv
-  let : ∀ G : X.Modules, Module Γ(X, V.1) Γ((tensorPullback (𝟙 X)).obj G, U.1) :=
-    fun G ↦ Module.compHom _ (Scheme.Hom.appLE (𝟙 X) V.1 U.1 hUV).hom
+  let : ∀ G : X.Modules, Module Γ(X, V.val) Γ((tensorPullback (𝟙 X)).obj G, U.val) :=
+    fun G ↦ Module.compHom _ (Scheme.Hom.appLE (𝟙 X) V.val U.val hUV).hom
   obtain ⟨c, hc, hs, ht, _⟩ := exists_tensorPullback_affine_sections (𝟙 X) V U hUV
-  let d : Γ((tensorPullback (𝟙 X)).obj F, U.1) →ₗ[Γ(X, V.1)] Γ(F, U.1) :=
-    { toFun := (k.hom.app F).app U.1
+  let d : Γ((tensorPullback (𝟙 X)).obj F, U.val) →ₗ[Γ(X, V.val)] Γ(F, U.val) :=
+    { toFun := (k.hom.app F).app U.val
       map_add' := map_add _
       map_smul' := by
         intro a s
         exact Hom.app_smul (k.hom.app F) _ _ }
   refine ⟨d.comp (c F inferInstance), ?_, ?_, ?_⟩
-  · exact (ConcreteCategory.bijective_of_isIso ((k.hom.app F).app U.1)).comp
+  · exact (ConcreteCategory.bijective_of_isIso ((k.hom.app F).app U.val)).comp
       (hc F inferInstance)
   · intro r t
     change d (c F inferInstance _) = r • d (c F inferInstance t)
@@ -83,11 +83,11 @@ theorem quasiCoherent_affine_section_baseChange
   · intro m r
     change d (c F inferInstance _) = _
     rw [ht]
-    change (k.hom.app F).app U.1 (r • _) = _
+    change (k.hom.app F).app U.val (r • _) = _
     rw [Hom.app_smul]
     congr 1
     have hn := (k.hom.app F).val.naturality (homOfLE hUV).op
-    have hv := congrArg (fun q ↦ q ((adj.unit.app F).val.app (.op V.1) m)) hn
-    exact hv.trans (congrArg (fun z ↦ F.presheaf.map (homOfLE hUV).op z) (hk V.1 m))
+    have hv := congrArg (fun q ↦ q ((adj.unit.app F).val.app (.op V.val) m)) hn
+    exact hv.trans (congrArg (fun z ↦ F.presheaf.map (homOfLE hUV).op z) (hk V.val m))
 
 end AlgebraicGeometry.Scheme.Modules

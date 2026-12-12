@@ -45,7 +45,7 @@ lemma injective_sub_zsmul_succ (n : ℤ) (hn : ‖(n : T)‖ < 1) (hT : ∀ x : 
   intro x x' hxx'
   have hd (i : ℕ) (w : W) : (x i - x' i) w = (n : T) * (x (i + 1) - x' (i + 1)) w := by
     have h := sub_eq_sub_iff_sub_eq_sub.1 (congrFun hxx' i)
-    rw [h, ← smul_sub, ContinuousMap.zsmul_apply, zsmul_eq_mul]
+    rw [h, ← smul_sub, smul_apply, zsmul_eq_mul]
   have hb (k i : ℕ) (w : W) : ‖(x i - x' i) w‖ ≤ ‖(n : T)‖ ^ k := by
     induction k generalizing i with
     | zero => simpa using hT _
@@ -77,7 +77,7 @@ lemma surjective_sub_zsmul_succ [CompleteSpace T] (n : ℤ) (hn : ‖(n : T)‖ 
     rw [← (hs (i + 1) w).tsum_mul_left]
     refine tsum_congr fun k ↦ ?_
     rw [pow_succ', mul_assoc, add_comm k 1, add_assoc]
-  simp only [ContinuousMap.sub_apply, zsmul_eq_mul, x, ContinuousMap.coe_mk]
+  simp only [sub_apply, zsmul_eq_mul, x, ContinuousMap.coe_mk]
   rw [(hs i w).tsum_eq_zero_add, h]
   simp
 

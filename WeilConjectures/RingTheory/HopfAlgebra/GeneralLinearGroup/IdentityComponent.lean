@@ -73,9 +73,9 @@ theorem pairwise_disjoint_irreducibleComponents_zeroLocus :
       have := hX.isClosedEmbedding_subtypeVal.isClosedMap _ hy
       rwa [Set.image_singleton] at this
     have := (PrimeSpectrum.isClosed_singleton_iff_isMaximal _).1 hy'
-    obtain ⟨g, hg⟩ := exists_ker_evalAlgHom_eq y.1.asIdeal
+    obtain ⟨g, hg⟩ := exists_ker_evalAlgHom_eq y.val.asIdeal
     have hgy : toPrimeSpectrum g = y := PrimeSpectrum.ext hg
-    exact ⟨g, toPrimeSpectrum_mem_zeroLocus_iff.1 (hgy ▸ y.2), Subtype.ext hgy⟩
+    exact ⟨g, toPrimeSpectrum_mem_zeroLocus_iff.1 (hgy ▸ y.property), Subtype.ext hgy⟩
   refine fun Z₁ hZ₁ Z₂ hZ₂ hne ↦
     disjoint_of_mem_irreducibleComponents_of_forall_closedPoints (fun x hx y hy ↦ ?_) hZ₁ hZ₂ hne
   obtain ⟨g, hg, rfl⟩ := hcl x hx
@@ -94,7 +94,7 @@ theorem isIrreducible_connectedComponentIn_zeroLocus
   rw [connectedComponentIn_eq_image hp,
     TopologicalSpace.NoetherianSpace.connectedComponent_eq_irreducibleComponent
       (pairwise_disjoint_irreducibleComponents_zeroLocus I)]
-  exact isIrreducible_irreducibleComponent.image _ continuous_subtype_val.continuousOn
+  exact isIrreducible_irreducibleComponent.image _ continuous_subtypeVal.continuousOn
 
 /-- The identity component `G°` of a closed subgroup `G = V(I)` of `GL_n` is irreducible: its
 ideal is prime. -/
@@ -128,7 +128,7 @@ theorem normal_zeroLocus_identityComponent (hI : I.IsRadical) (R : Type*) [CommR
   suffices ∀ g ∈ zeroLocus I R, ∀ h ∈ zeroLocus J R, g * h * g⁻¹ ∈ zeroLocus J R by
     refine ⟨fun h hh g ↦ ?_⟩
     rw [Subgroup.mem_subgroupOf] at hh ⊢
-    exact this g g.2 h hh
+    exact this g g.property h hh
   intro g hg h hh
   have : IsReduced (CoordinateRing n k ⧸ I) := (Ideal.isRadical_iff_quotient_reduced I).1 hI
   have : IsReduced (CoordinateRing n k ⧸ J) :=
@@ -198,11 +198,12 @@ theorem finiteIndex_zeroLocus_identityComponent :
   set X := PrimeSpectrum.zeroLocus (I : Set (CoordinateRing n k))
   set H := (zeroLocus (identityComponent I) k).subgroupOf (zeroLocus I k)
   let f (g : zeroLocus I k) : _root_.ConnectedComponents X :=
-    ConnectedComponents.mk ⟨toPrimeSpectrum (g : GL n k), toPrimeSpectrum_mem_zeroLocus_iff.2 g.2⟩
+    ConnectedComponents.mk ⟨toPrimeSpectrum (g : GL n k), toPrimeSpectrum_mem_zeroLocus_iff.2
+        g.property⟩
   have hf (g h : zeroLocus I k) : f g = f h ↔ g⁻¹ * h ∈ H := by
     rw [eq_comm, ConnectedComponents.coe_eq_coe', Subgroup.mem_subgroupOf, Subgroup.coe_mul,
-      Subgroup.coe_inv, ← toPrimeSpectrum_mem_connectedComponentIn_iff I g.2,
-      connectedComponentIn_eq_image (toPrimeSpectrum_mem_zeroLocus_iff.2 g.2)]
+      Subgroup.coe_inv, ← toPrimeSpectrum_mem_connectedComponentIn_iff I g.property,
+      connectedComponentIn_eq_image (toPrimeSpectrum_mem_zeroLocus_iff.2 g.property)]
     exact (Subtype.val_injective.mem_set_image (a := (⟨_, _⟩ : X))).symm
   have : Finite (zeroLocus I k ⧸ H) := Finite.of_injective
     (Quotient.lift f fun a b hab ↦ (hf a b).2 (QuotientGroup.leftRel_apply.1 hab))

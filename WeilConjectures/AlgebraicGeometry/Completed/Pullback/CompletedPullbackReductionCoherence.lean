@@ -395,14 +395,14 @@ private theorem projection_transition (T : Scheme.{u})
   simp only [← Category.assoc, Iso.inv_hom_id_app]
   with_unfolding_all
     change
-      DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex (lim.π (op b))
-          (.up ℤ)).app J) ≫ DerivedCategory.Q.map
+      (DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex (lim.π (op b))
+          (.up ℤ)).app J) ≫ 𝟙 _) ≫ DerivedCategory.Q.map
         ((NatTrans.mapHomologicalComplex
           ((CategoryTheory.evaluation ℕᵒᵖ (pbcModules T R)).map (homOfLE h).op)
           (.up ℤ)).app J) =
       DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex (lim.π (op a))
-          (.up ℤ)).app J)
-  rw [← DerivedCategory.Q.map_comp]
+          (.up ℤ)).app J) ≫ 𝟙 _
+  rw [Category.comp_id, Category.comp_id, ← DerivedCategory.Q.map_comp]
   apply congrArg DerivedCategory.Q.map
   ext i : 1
   exact limit.w (J.X i) (homOfLE h).op

@@ -120,7 +120,7 @@ theorem etale_limit_cohomology_qcqs_gluing
     intro X _ U hU
     have hpair : ∀ (V : X.Opens), IsCompact (V : Set X) →
         EtaleCohomologyStageContinuity V.toScheme ∧
-        ∀ W : X.affineOpens, EtaleCohomologyStageContinuity (V ⊓ W.1).toScheme := by
+        ∀ W : X.affineOpens, EtaleCohomologyStageContinuity (V ⊓ W.val).toScheme := by
       intro V hV
       refine compact_open_induction_on V hV ?_ ?_
       · constructor
@@ -128,19 +128,19 @@ theorem etale_limit_cohomology_qcqs_gluing
         · intro W
           simpa using ha X ⊥ (isAffineOpen_bot X)
       · intro V hV W ih
-        have hW := ha X W.1 W.2
+        have hW := ha X W.val W.property
         constructor
-        · exact etale_limit_cohomology_binary_gluing X V W.1 hV W.2.isCompact
+        · exact etale_limit_cohomology_binary_gluing X V W.val hV W.property.isCompact
             ih.1 hW (ih.2 W)
         · intro Z
-          have hVZ : IsCompact ((V ⊓ Z.1) : Set X) :=
-            hV.inter_of_isOpen Z.2.isCompact V.2 Z.1.2
-          have hWZ := W.2.inf Z.2
-          have hI : EtaleCohomologyStageContinuity ((V ⊓ Z.1) ⊓ (W.1 ⊓ Z.1)).toScheme := by
-            have h := ih.2 ⟨W.1 ⊓ Z.1, hWZ⟩
+          have hVZ : IsCompact ((V ⊓ Z.val) : Set X) :=
+            hV.inter_of_isOpen Z.property.isCompact V.is_open' Z.val.is_open'
+          have hWZ := W.property.inf Z.property
+          have hI : EtaleCohomologyStageContinuity ((V ⊓ Z.val) ⊓ (W.val ⊓ Z.val)).toScheme := by
+            have h := ih.2 ⟨W.val ⊓ Z.val, hWZ⟩
             simpa [inf_assoc, inf_left_comm, inf_comm] using h
           simpa [inf_sup_right] using
-            etale_limit_cohomology_binary_gluing X (V ⊓ Z.1) (W.1 ⊓ Z.1)
+            etale_limit_cohomology_binary_gluing X (V ⊓ Z.val) (W.val ⊓ Z.val)
               hVZ hWZ.isCompact (ih.2 Z) (ha X _ hWZ) hI
     exact @And.left _ _ (hpair U hU)
   have hqcqs : ∀ (X : Scheme.{u}) [QuasiSeparatedSpace X] (U : X.Opens),
@@ -149,20 +149,20 @@ theorem etale_limit_cohomology_qcqs_gluing
     refine compact_open_induction_on U hU ?_ ?_
     · exact ha X ⊥ (isAffineOpen_bot X)
     · intro V hV W ih
-      let : IsAffine W.1.toScheme := W.2
-      have hI : IsCompact ((V ⊓ W.1) : Set X) :=
-        hV.inter_of_isOpen W.2.isCompact V.2 W.1.2
-      let f : (V ⊓ W.1).toScheme ⟶ W.1.toScheme := X.homOfLE inf_le_right
-      let : (V ⊓ W.1).toScheme.IsSeparated := by
+      let : IsAffine W.val.toScheme := W.property
+      have hI : IsCompact ((V ⊓ W.val) : Set X) :=
+        hV.inter_of_isOpen W.property.isCompact V.is_open' W.val.is_open'
+      let f : (V ⊓ W.val).toScheme ⟶ W.val.toScheme := X.homOfLE inf_le_right
+      let : (V ⊓ W.val).toScheme.IsSeparated := by
         constructor
         rw [← terminal.comp_from f]
         infer_instance
-      let : CompactSpace (V ⊓ W.1).toScheme := isCompact_iff_compactSpace.mp hI
-      have hcont := hsep (V ⊓ W.1).toScheme ⊤ (by simpa using isCompact_univ)
-      have hcont' : EtaleCohomologyStageContinuity (V ⊓ W.1).toScheme :=
-        stageContinuity_of_iso (V ⊓ W.1).toScheme.topIso.symm hcont
-      exact etale_limit_cohomology_binary_gluing X V W.1 hV W.2.isCompact
-        ih (ha X W.1 W.2) hcont'
+      let : CompactSpace (V ⊓ W.val).toScheme := isCompact_iff_compactSpace.mp hI
+      have hcont := hsep (V ⊓ W.val).toScheme ⊤ (by simpa using isCompact_univ)
+      have hcont' : EtaleCohomologyStageContinuity (V ⊓ W.val).toScheme :=
+        stageContinuity_of_iso (V ⊓ W.val).toScheme.topIso.symm hcont
+      exact etale_limit_cohomology_binary_gluing X V W.val hV W.property.isCompact
+        ih (ha X W.val W.property) hcont'
   let i : I := Classical.choice inferInstance
   have ht := hqcqs (D.obj (op i)) ⊤ (by simpa using isCompact_univ)
   have hstage : EtaleCohomologyStageContinuity (D.obj (op i)) :=

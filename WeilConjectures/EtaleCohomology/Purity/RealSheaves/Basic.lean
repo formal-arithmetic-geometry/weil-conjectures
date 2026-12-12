@@ -130,7 +130,7 @@ structure WeilGroup [Finite K] (p : C ⟶ Spec (.of K)) [IsCurve p] where
   frobenius : C.finitePoints → carrier
   /-- The local Frobenius at `x` has degree `e_x = [k(x) : 𝔽_q]`. -/
   deg_frobenius (x : C.finitePoints) :
-    deg (frobenius x) = Multiplicative.ofAdd (p.degreeOver x.1 : ℤ)
+    deg (frobenius x) = Multiplicative.ofAdd (p.degreeOver x.val : ℤ)
   /-- The curve `C₀` is connected, so that its finite étale covers form a Galois category. -/
   [connectedSpace : ConnectedSpace C]
   /-- The geometric base point `s` of `C₀`. -/
@@ -159,12 +159,12 @@ structure WeilGroup [Finite K] (p : C ⟶ Spec (.of K)) [IsCurve p] where
   /-- The topology of `W(C₀)` induces on `π₁(C) = ker deg` the profinite topology of
   `π₁(C₀, s)`. -/
   isEmbedding_ker :
-    Topology.IsEmbedding fun g : deg.ker ↦ (weilGroupEquiv g).1.1
+    Topology.IsEmbedding fun g : deg.ker ↦ (weilGroupEquiv g).val.1
   /-- The local Frobenius at `x` is a Frobenius element of `π₁(C₀, s)` at `x`. -/
   isFrobeniusElement_frobenius (x : C.finitePoints) :
-    haveI : Finite (C.residueField x.1) := x.2
-    Scheme.FiniteEtale.IsFrobeniusElement basePoint fundamentalGroup x.1
-      (weilGroupEquiv (frobenius x)).1.1
+    haveI : Finite (C.residueField x.val) := x.property
+    Scheme.FiniteEtale.IsFrobeniusElement basePoint fundamentalGroup x.val
+      (weilGroupEquiv (frobenius x)).val.1
 
 attribute [instance] WeilGroup.group WeilGroup.topologicalSpace WeilGroup.isTopologicalGroup
   WeilGroup.compactSpace_ker WeilGroup.totallyDisconnectedSpace_ker
@@ -187,7 +187,7 @@ noncomputable def toFundamentalGroup : W.carrier →* W.fundamentalGroup :=
       W.weilGroupEquiv.toMonoidHom)
 
 theorem toFundamentalGroup_apply (g : W.carrier) :
-    W.toFundamentalGroup g = (W.weilGroupEquiv g).1.1 :=
+    W.toFundamentalGroup g = (W.weilGroupEquiv g).val.1 :=
   rfl
 
 /-- The restriction of Weil groups along a nonempty open immersion `j : U₀ ↪ C₀` of curves over
@@ -221,7 +221,7 @@ structure Restriction {U : Scheme.{u}} {pU : U ⟶ Spec (.of K)} [IsCurve pU] (j
   surjective_restrict : Function.Surjective restrict
   /-- The restriction map carries the local Frobenius at a closed point `x` of `U₀` into the
   Frobenius conjugacy class at the image point of `C₀`. -/
-  restrict_frobenius (x : U.finitePoints) (y : C.finitePoints) (hxy : j.base x.1 = y.1) :
+  restrict_frobenius (x : U.finitePoints) (y : C.finitePoints) (hxy : j.base x.val = y.val) :
     IsConj (WC.frobenius y) (restrict (WU.frobenius x))
 
 variable (l : ℕ) [Fact l.Prime]

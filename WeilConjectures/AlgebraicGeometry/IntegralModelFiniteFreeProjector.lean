@@ -67,7 +67,7 @@ theorem exists_integral_model_finite_free_projector
           (ψ y).map (Ideal.Quotient.mk I) = LinearMap.toMatrix' pbar := by
   classical
   let M := LinearMap.toMatrix' pbar
-  have hM : IsIdempotentElem M := hpbar.map LinearMap.toMatrixAlgEquiv'.toRingHom
+  have hM : IsIdempotentElem M := hpbar.map (LinearMap.toMatrixAlgEquiv' (R := A ⧸ I) (n := Fin n))
   choose entries hentries using fun i j ↦ Ideal.Quotient.mk_surjective (M i j)
   let X : Matrix (Fin n) (Fin n) A := entries
   have hXM : Matrix.map X (Ideal.Quotient.mk I) = M := by

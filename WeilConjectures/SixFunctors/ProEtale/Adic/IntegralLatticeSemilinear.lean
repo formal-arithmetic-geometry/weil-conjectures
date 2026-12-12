@@ -46,7 +46,7 @@ variable {l : ℕ} [Fact l.Prime] {T Y S : Scheme.{u}} {g : T ⟶ Y} {i : ℕ} {
 identification `e`. -/
 noncomputable def integralLatticeToAdicHom :
     (q)^*[Ab.{u + 1}].obj (((g)_*[Ab.{u + 1}].rightDerived i).obj
-      ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf T l E.1))) ⟶
+      ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf T l E.val))) ⟶
     (sheafCompose (Scheme.ProEt.topology S) (forget₂ (WeilCoefficients.{u} l) Ab.{u + 1})).obj
       F.X :=
   (q)^*[Ab.{u + 1}].map (((g)_*[Ab.{u + 1}].rightDerived i).map
@@ -55,7 +55,7 @@ noncomputable def integralLatticeToAdicHom :
 lemma integralLatticeSectionsOfIdentification_eq {M : Type} [TopologicalSpace M] [AddCommGroup M]
     [IsTopologicalAddGroup M]
     (θ : continuousMapAddSheaf S M ⟶ (q)^*[Ab.{u + 1}].obj (((g)_*[Ab.{u + 1}].rightDerived i).obj
-      ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf T l E.1))))
+      ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf T l E.val))))
     (U : S.ProEt) (m : C(U.left, M)) :
     integralLatticeSectionsOfIdentification e E θ U m =
       (integralLatticeToAdicHom e E).hom.app (op U) (θ.hom.app (op U) (ULift.up m)) :=
@@ -72,14 +72,14 @@ def IntegralLatticeIntegral {T Y : Scheme.{u}} (g : T ⟶ Y) (i : ℕ)
     (E : FiniteIntermediateField l) : Prop :=
   letI := integersTopology l E
   ∀ ⦃S S₀ : Scheme.{u}⦄ (p : S ⟶ S₀) [WeaklyEtale p] (j : S₀ ⟶ Y) (U : S.ProEt)
-    (f : C(U.left, integers l E.1))
+    (f : C(U.left, integers l E.val))
     (a : ((p ≫ j)^*[Ab.{u + 1}].obj (((g)_*[Ab.{u + 1}].rightDerived i).obj
       ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj
-        (padicIntegersSheaf T l E.1)))).obj.obj (op U)),
+        (padicIntegersSheaf T l E.val)))).obj.obj (op U)),
     ∃ b, (integralLatticeToAdicHom ((AdicAbIdentification.ofUpperStar g i j).upperStar p)
         E).hom.app (op U) b =
       AdicSheaf.sectionAct _ (ULift.up (AdicSheaf.ringValuedFunction _
-        (continuous_algebraMap_integers l E.1) (algebraMap_integers_mem l E.1) f))
+        (continuous_algebraMap_integers l E.val) (algebraMap_integers_mem l E.val) f))
         ((integralLatticeToAdicHom ((AdicAbIdentification.ofUpperStar g i j).upperStar p)
           E).hom.app (op U) a)
 
@@ -89,7 +89,7 @@ lattices `Rⁱg_* 𝒪_{E,T}` are integral for the action of the `𝒪_E`-valued
 integral identifications are semilinear. -/
 theorem integralLatticeSemilinear_of_integralLatticeIntegral {T Y : Scheme.{u}} (g : T ⟶ Y)
     [QuasiCompact g] [QuasiSeparated g] (i : ℕ) (E : FiniteIntermediateField l)
-    (hsurj : Function.Surjective (integersPadicIntHom l E.1))
+    (hsurj : Function.Surjective (integersPadicIntHom l E.val))
     (h : IntegralLatticeIntegral l g i E) : IntegralLatticeSemilinear l g i E := by
   intro S S₀ p _ j M _ _ _ τ _ _ _ _ hι hτ θ _ U f m
   subst hτ
@@ -122,8 +122,8 @@ quasi-compact and quasi-separated between schemes of finite type over a field, w
 and `ℓ` invertible on `T`. If the lattices `Rⁱg_* ℤ_ℓ,T` are integral, then `Rg_* ℚ̄_ℓ,T` is
 bounded with constructible cohomology sheaves. -/
 theorem finiteLowerStar_singleFunctor_unit_of_integralLatticeIntegral
-    [HasInvertibleExponent (integersShrink.{u} l (finiteIntermediateFieldBot l).1 ⧸
-      integersShrinkIdeal.{u} l (finiteIntermediateFieldBot l).1) T]
+    [HasInvertibleExponent (integersShrink.{u} l (finiteIntermediateFieldBot l).val ⧸
+      integersShrinkIdeal.{u} l (finiteIntermediateFieldBot l).val) T]
     (hint : ∀ i, IntegralLatticeIntegral l g i (finiteIntermediateFieldBot l)) :
     finiteLowerStar l g ((DerivedCategory.singleFunctor _ 0).obj (AdicSheaf.unit l T)) :=
   finiteLowerStar_singleFunctor_unit_of_integralLatticeSemilinear l g aT aY hg d hd

@@ -53,7 +53,7 @@ noncomputable def primaryRestrictedModule
       map_mul' := fun g h ↦ by
         ext x
         simp [mul_apply_eq_comp] }
-  exact ⟨Rep.of ρ, fun x ↦ (R.property x).preimage continuous_subtype_val⟩
+  exact ⟨Rep.of ρ, fun x ↦ (R.property x).preimage continuous_subtypeVal⟩
 
 /-- The actual representation on an invariant additive subgroup, viewed as a Z-submodule. -/
 noncomputable def primarySubmodule
@@ -198,7 +198,7 @@ private noncomputable def reindexDiscrete
       Rep.DiscreteContinuousRep.{0, u, u + 1} A G where
   obj R := ⟨Rep.of (R.obj.ρ.comp e), fun x ↦ (R.property x).preimage he⟩
   map f := ObjectProperty.homMk (Rep.ofHom
-    ⟨f.hom.hom.toLinearMap, fun g ↦ f.hom.hom.2 (e g)⟩)
+    ⟨f.hom.hom.toLinearMap, fun g ↦ f.hom.hom.isIntertwining' (e g)⟩)
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -241,9 +241,9 @@ theorem nonempty_primaryFixedFieldComparison
     ⟨L.fixingSubgroupContinuousMulEquiv.continuous,
       L.fixingSubgroupContinuousMulEquiv.symm.continuous⟩
   have he : Continuous e := by
-    exact hc.1.comp (continuous_subtype_val.subtype_mk _)
+    exact hc.1.comp (continuous_subtypeVal.subtype_mk _)
   have hi : Continuous e.symm := by
-    exact (continuous_subtype_val.comp hc.2).subtype_mk _
+    exact (continuous_subtypeVal.comp hc.2).subtype_mk _
   have : IsSepClosed Ks := IsSepClosure.sep_closed K
   have : Algebra.IsSeparable L Ks := Algebra.isSeparable_tower_top_of_isSeparable K L Ks
   let E := etaleSheafEquivDiscreteContinuousRep L Ks
@@ -256,14 +256,13 @@ theorem nonempty_primaryFixedFieldComparison
   intro F g τ hτ X x x' hx z
   have hg (a : L) : (g : Gal(Ks/K)) (a : Ks) = a := a.property g
   let τL : Ω ≃ₐ[L] Ω :=
-    { τ.toRingEquiv with
-      commutes' := fun a ↦ by
-        have h := DFunLike.congr_fun hτ (a : Ks)
-        change τ ((algebraMap Ks Ω) (a : Ks)) = (algebraMap Ks Ω) (a : Ks)
-        change (algebraMap Ks Ω) ((g : Gal(Ks/K)) (a : Ks)) =
-          τ ((algebraMap Ks Ω) (a : Ks)) at h
-        rw [hg] at h
-        exact h.symm }
+    .ofCommutes τ.toRingEquiv fun a ↦ by
+      have h := DFunLike.congr_fun hτ (a : Ks)
+      change τ ((algebraMap Ks Ω) (a : Ks)) = (algebraMap Ks Ω) (a : Ks)
+      change (algebraMap Ks Ω) ((g : Gal(Ks/K)) (a : Ks)) =
+        τ ((algebraMap Ks Ω) (a : Ks)) at h
+      rw [hg] at h
+      exact h.symm
   have hτL : (algebraMap Ks Ω).comp (e g).toRingHom =
       τL.toRingHom.comp (algebraMap Ks Ω) := by
     ext a

@@ -195,7 +195,8 @@ theorem falseProjectionChartTail
     (presentationTrace_assoc A f i hi
       ((ordinaryFiniteLine A N hA (ProjectiveLine S))⟦(2 : ℤ)⟧)
       (τ ≫ (constantUnit A S).hom))
-  simpa only [coordinateTrace, trace, CoordinateTrace.pull,
-    ordinaryFinitePullback, id_eq] using h
+  simp only [CoordinateTrace.pull, ordinaryFinitePullback] at h
+  simp only [coordinateTrace, trace, CoordinateTrace.pull, ordinaryFinitePullback]
+  exact h
 
 end AlgebraicGeometry.Etale.SfP1Transport

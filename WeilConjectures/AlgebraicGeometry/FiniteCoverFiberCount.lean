@@ -33,12 +33,12 @@ variable {A B Ω : Type*} [CommRing A] [CommRing B] [Algebra A B] [Field Ω] {φ
 
 /-- If `φ : A →+* Ω` is surjective, a point of `B` over `φ` is determined by its kernel. -/
 lemma ker_injective_of_surjective (hφ : Function.Surjective φ) :
-    Function.Injective fun t : PointsOver φ B ↦ RingHom.ker t.1 := by
+    Function.Injective fun t : PointsOver φ B ↦ RingHom.ker t.val := by
   intro t t' h
   ext b
   obtain ⟨a, ha⟩ := hφ (t b)
-  have hb : b - algebraMap A B a ∈ RingHom.ker t'.1 := by
-    rw [← show RingHom.ker t.1 = RingHom.ker t'.1 from h, RingHom.mem_ker, map_sub,
+  have hb : b - algebraMap A B a ∈ RingHom.ker t'.val := by
+    rw [← show RingHom.ker t.val = RingHom.ker t'.val from h, RingHom.mem_ker, map_sub,
       apply_algebraMap, ha, sub_self]
   rw [RingHom.mem_ker, map_sub, apply_algebraMap, sub_eq_zero] at hb
   rw [hb, ha]
@@ -46,16 +46,16 @@ lemma ker_injective_of_surjective (hφ : Function.Surjective φ) :
 /-- If `φ : A →+* Ω` is surjective, the kernel of a point `t` of `B` over `φ` is a maximal ideal
 with inertia degree `1` over `A`. -/
 lemma inertiaDeg_ker_eq_one_of_surjective (hφ : Function.Surjective φ) (t : PointsOver φ B) :
-    (RingHom.ker t.1).inertiaDeg A = 1 := by
-  have ht : Function.Surjective t.1 := fun z ↦ by
+    (RingHom.ker t.val).inertiaDeg A = 1 := by
+  have ht : Function.Surjective t.val := fun z ↦ by
     obtain ⟨a, rfl⟩ := hφ z
     exact ⟨algebraMap A B a, apply_algebraMap t a⟩
   have := RingHom.ker_isMaximal_of_surjective φ hφ
-  have := RingHom.ker_isMaximal_of_surjective t.1 ht
+  have := RingHom.ker_isMaximal_of_surjective t.val ht
   have := t.ker_liesOver
   rw [Ideal.inertiaDeg_eq_of_isMaximal (RingHom.ker φ)]
   let : Field (A ⧸ RingHom.ker φ) := Ideal.Quotient.field _
-  let : Field (B ⧸ RingHom.ker t.1) := Ideal.Quotient.field _
+  let : Field (B ⧸ RingHom.ker t.val) := Ideal.Quotient.field _
   refine Subalgebra.bot_eq_top_iff_finrank_eq_one.mp (eq_top_iff.mpr fun x _ ↦ ?_)
   obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective x
   obtain ⟨a, ha⟩ := hφ (t b)
@@ -69,8 +69,8 @@ variable [IsAlgClosed Ω] [Algebra.IsIntegral A B]
 `A`, the points of `B` over `φ` correspond to the primes of `B` over `ker φ`. -/
 lemma natCard_eq_natCard_primesOver_of_surjective (hφ : Function.Surjective φ) :
     Nat.card (PointsOver φ B) = Nat.card ((RingHom.ker φ).primesOver B) := by
-  refine Nat.card_congr (Equiv.ofBijective (fun t ↦ ⟨RingHom.ker t.1, inferInstance,
-    t.ker_liesOver⟩) ⟨fun t t' h ↦ ker_injective_of_surjective hφ congr($h.1), ?_⟩)
+  refine Nat.card_congr (Equiv.ofBijective (fun t ↦ ⟨RingHom.ker t.val, inferInstance,
+    t.ker_liesOver⟩) ⟨fun t t' h ↦ ker_injective_of_surjective hφ congr(($h).val), ?_⟩)
   rintro ⟨q, hq, hqp⟩
   obtain ⟨t, ht⟩ := exists_ker_eq (φ := φ) q
   exact ⟨t, Subtype.ext ht⟩
@@ -102,8 +102,8 @@ lemma affinePoint_surjective (sY : Y ⟶ Spec (.of k)) (hys : y ≫ sY = 𝟙 _)
 `Γ(C, p⁻¹ Y₀)` over `y` is `ker t`. -/
 lemma primeIdealOf_geometricFiberEquivPointsOver_symm (p : C ⟶ Y) [IsAffineHom p]
     (t : RingHom.PointsOver (affinePoint y hY₀ hy) Γ(C, p ⁻¹ᵁ Y₀))
-    (hmem : ((geometricFiberEquivPointsOver p y hY₀ hy).symm t).1 default ∈ p ⁻¹ᵁ Y₀) :
-    (hY₀.preimage p).primeIdealOf ⟨_, hmem⟩ = ⟨RingHom.ker t.1, inferInstance⟩ := by
+    (hmem : ((geometricFiberEquivPointsOver p y hY₀ hy).symm t).val default ∈ p ⁻¹ᵁ Y₀) :
+    (hY₀.preimage p).primeIdealOf ⟨_, hmem⟩ = ⟨RingHom.ker t.val, inferInstance⟩ := by
   rw [IsAffineOpen.primeIdealOf_eq_iff]
   exact (geometricFiberEquivPointsOver_symm_apply_default p y hY₀ hy t).symm
 
@@ -131,19 +131,19 @@ theorem natCard_geometricFiber_eq_finrank [IsAlgClosed k] (p : C ⟶ Y) [IsFinit
     ← Ideal.sum_ramification_inertia_eq_finrank P, Nat.card_eq_fintype_card,
     Fintype.card_eq_sum_ones]
   refine Finset.sum_congr rfl fun q _ ↦ ?_
-  have := q.2.1
-  have := q.2.2
-  obtain ⟨t, ht⟩ := RingHom.PointsOver.exists_ker_eq (φ := affinePoint y hY₀ hy) q.1
+  have := q.property.1
+  have := q.property.2
+  obtain ⟨t, ht⟩ := RingHom.PointsOver.exists_ker_eq (φ := affinePoint y hY₀ hy) q.val
   let x := (geometricFiberEquivPointsOver p y hY₀ hy).symm t
-  have hpx : p (x.1 default) = y default := by
-    rw [← Scheme.Hom.comp_apply, x.2]
-  have hmem : x.1 default ∈ p ⁻¹ᵁ Y₀ := by
+  have hpx : p (x.val default) = y default := by
+    rw [← Scheme.Hom.comp_apply, x.property]
+  have hmem : x.val default ∈ p ⁻¹ᵁ Y₀ := by
     rw [Scheme.Hom.mem_preimage, hpx]
     exact hy
-  have hq : (hY₀.preimage p).primeIdealOf ⟨x.1 default, hmem⟩ = ⟨q.1, q.2.1⟩ := by
+  have hq : (hY₀.preimage p).primeIdealOf ⟨x.val default, hmem⟩ = ⟨q.val, q.property.1⟩ := by
     rw [primeIdealOf_geometricFiberEquivPointsOver_symm hY₀ y hy p t hmem]
     exact PrimeSpectrum.ext ht
-  have he := ramificationIdx_primeIdealOf_eq_one p hY₀ (x.1 default) hmem (hun _ hpx)
+  have he := ramificationIdx_primeIdealOf_eq_one p hY₀ (x.val default) hmem (hun _ hpx)
   rw [hq] at he
   rw [he, ← ht, RingHom.PointsOver.inertiaDeg_ker_eq_one_of_surjective hφ t]
 

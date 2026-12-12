@@ -46,21 +46,21 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (E : FiniteIntermediateField ℓ)
 /-- The inclusion `𝒪_{E,W} ⟶ E_W` on global sections is the postcomposition of continuous
 functions `W → 𝒪_E` with the inclusion `𝒪_E ⊆ E`. -/
 lemma Γ_map_padicIntegersToPadicSubfield (W : Scheme.{u}) :
-    letI := normedFieldOfAlgebra ℓ E.1
-    ∀ h : C(W, integers ℓ E.1),
+    letI := normedFieldOfAlgebra ℓ E.val
+    ∀ h : C(W, integers ℓ E.val),
       Γ.map (padicIntegersToPadicSubfield W ℓ E)
-          (continuousMapCoefficientSectionRingHom W (integers ℓ E.1) h) =
-        continuousMapCoefficientSectionRingHom W E.1
-          ((⟨Subtype.val, continuous_subtype_val⟩ : C(integers ℓ E.1, E.1)).comp h) := by
-  let := normedFieldOfAlgebra ℓ E.1
-  have := isUltrametricDist_ofAlgebra ℓ E.1
+          (continuousMapCoefficientSectionRingHom W (integers ℓ E.val) h) =
+        continuousMapCoefficientSectionRingHom W E.val
+          ((⟨Subtype.val, continuous_subtypeVal⟩ : C(integers ℓ E.val, E.val)).comp h) := by
+  let := normedFieldOfAlgebra ℓ E.val
+  have := isUltrametricDist_ofAlgebra ℓ E.val
   intro h
-  have hn := continuousMapComparison_naturality W (integers ℓ E.1).subtype continuous_subtype_val
-  have hn' : inv (continuousMapComparison W (integers ℓ E.1)) ≫
+  have hn := continuousMapComparison_naturality W (integers ℓ E.val).subtype continuous_subtypeVal
+  have hn' : inv (continuousMapComparison W (integers ℓ E.val)) ≫
       padicIntegersToPadicSubfield W ℓ E =
       (sheafCompose (ProEt.topology W) (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
-        (continuousMapRingSheafMap W (integers ℓ E.1).subtype continuous_subtype_val) ≫
-        inv (continuousMapComparison W E.1) := by
+        (continuousMapRingSheafMap W (integers ℓ E.val).subtype continuous_subtypeVal) ≫
+        inv (continuousMapComparison W E.val) := by
     rw [IsIso.inv_comp_eq, ← Category.assoc, ← hn, Category.assoc, IsIso.hom_inv_id,
       Category.comp_id]
     rfl
@@ -86,7 +86,7 @@ theorem exists_subfieldEndRingEquiv :
         (x : W'), ev W' (restrictEnd (Profinite.continuousMapRingObj E) g t) x = ev W t (g x)) ∧
       ∀ (W : Scheme.{u}) (t : End (Mod.regular (padicSubfieldRingObj W ℓ E))),
         (∀ x, ‖ev W t x‖ ≤ 1) →
-          ∃ s : Γ (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) W),
+          ∃ s : Γ (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) W),
             Mod.regularEndRingHom (Γ.map (padicIntegersToPadicSubfield W ℓ E) s) = t := by
   let e (W : Scheme.{u}) : C(W, E) ≃+*
       End (Mod.regular (padicSubfieldRingObj W ℓ E)) :=
@@ -108,12 +108,12 @@ theorem exists_subfieldEndRingEquiv :
     rfl
   · intro W t ht
     let f := (e W).symm t
-    let := normedFieldOfAlgebra ℓ E.1
-    have hmem (x : W) : f x ∈ integers ℓ E.1 :=
+    let := normedFieldOfAlgebra ℓ E.val
+    have hmem (x : W) : f x ∈ integers ℓ E.val :=
       (mem_integers_iff_norm_le_one_intermediateField _).2 (ht x)
-    let h : C(W, integers ℓ E.1) := ⟨fun x ↦ ⟨f x, hmem x⟩,
-      (continuous_induced_rng.2 (continuous_subtype_val.comp f.continuous)).subtype_mk _⟩
-    refine ⟨continuousMapCoefficientSectionRingHom W (integers ℓ E.1) h, ?_⟩
+    let h : C(W, integers ℓ E.val) := ⟨fun x ↦ ⟨f x, hmem x⟩,
+      (continuous_induced_rng.2 (continuous_subtypeVal.comp f.continuous)).subtype_mk _⟩
+    refine ⟨continuousMapCoefficientSectionRingHom W (integers ℓ E.val) h, ?_⟩
     rw [Γ_map_padicIntegersToPadicSubfield]
     exact inverse W t
 
@@ -122,14 +122,14 @@ theorem exists_subfieldEndRingEquiv :
 /-- The inclusion `𝒪̲_E ⟶ E̲` is a monomorphism of condensed abelian groups. -/
 instance mono_padicIntegersRingObjToContinuousMapRingObj :
     Mono (padicIntegersRingObjToContinuousMapRingObj.{u} ℓ E) := by
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
   have (S : Profinite.{u}ᵒᵖ) :
       Mono ((padicIntegersRingObjToContinuousMapRingObj.{u} ℓ E).hom.app S) := by
     rw [AddCommGrpCat.mono_iff_injective]
     intro a b h
-    have h' (s : S.unop) : ((a : ULift.{u + 1} C(S.unop, PadicAlgCl.integers ℓ E.1)).down s :
-        E.1) = (b : ULift.{u + 1} C(S.unop, PadicAlgCl.integers ℓ E.1)).down s :=
-      congrArg (fun z : ULift.{u + 1} C(S.unop, E.1) ↦ z.down s) h
+    have h' (s : S.unop) : ((a : ULift.{u + 1} C(S.unop, PadicAlgCl.integers ℓ E.val)).down s :
+        E.val) = (b : ULift.{u + 1} C(S.unop, PadicAlgCl.integers ℓ E.val)).down s :=
+      congrArg (fun z : ULift.{u + 1} C(S.unop, E.val) ↦ z.down s) h
     exact ULift.ext (ContinuousMap.ext fun s ↦ Subtype.ext (h' s))
   have := NatTrans.mono_of_mono_app (padicIntegersRingObjToContinuousMapRingObj.{u} ℓ E).hom
   exact Sheaf.Hom.mono_of_presheaf_mono _ _ _
@@ -143,24 +143,24 @@ instance mono_padicIntegersToPadicSubfield (V : Scheme.{u}) :
 lemma mono_extendRestrictAdjunction_unit_app_finiteFree_padicIntegers (V : Scheme.{u})
     (n : ℕ) :
     Mono ((Mod.extendRestrictAdjunction (padicIntegersToPadicSubfield V ℓ E)).unit.app
-      (Mod.finiteFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) V) n)) := by
+      (Mod.finiteFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) V) n)) := by
   set φ := padicIntegersToPadicSubfield V ℓ E
   have hreg : Mono (Mod.regularHomComap φ) :=
     (Mod.forget _).mono_of_mono_map (by
       change Mono φ
       infer_instance)
   set u := (Mod.extendRestrictAdjunction φ).unit.app
-    (Mod.finiteFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) V) n) ≫
+    (Mod.finiteFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) V) n) ≫
     (Mod.comap φ).map (Mod.finiteFreeIsoMap (Mod.extendScalars φ)
       (Mod.extendScalarsObjRegularIso φ) n).hom
   have hu (i : Fin n) : u ≫ (Mod.comap φ).map
       (biproduct.π (fun _ : Fin n ↦ Mod.regular (condensedRingObj
-        (Profinite.continuousMapRingObj E.1) V)) i) =
+        (Profinite.continuousMapRingObj E.val) V)) i) =
       biproduct.π (fun _ : Fin n ↦ Mod.regular (condensedRingObj
-        (Profinite.padicIntegersRingObj ℓ E.1) V)) i ≫ Mod.regularHomComap φ := by
+        (Profinite.padicIntegersRingObj ℓ E.val) V)) i ≫ Mod.regularHomComap φ := by
     have hn := (Mod.extendRestrictAdjunction φ).unit.naturality
       (biproduct.π (fun _ : Fin n ↦ Mod.regular (condensedRingObj
-        (Profinite.padicIntegersRingObj ℓ E.1) V)) i)
+        (Profinite.padicIntegersRingObj ℓ E.val) V)) i)
     simp only [Functor.id_map, Functor.comp_map] at hn
     rw [Category.assoc, ← Functor.map_comp, Mod.finiteFreeIsoMap_hom_comp_π, Functor.map_comp,
       ← reassoc_of% hn, Mod.extendRestrictAdjunction_unit_app_regular_comp_comap_map]

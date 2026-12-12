@@ -224,7 +224,7 @@ private theorem coordinates_fst {A B : CochainComplex C ℤ} (f : A ⟶ B) (q : 
 @[reassoc (attr := simp)]
 private theorem coordinates_snd {A B : CochainComplex C ℤ} (f : A ⟶ B) (q : ℤ) :
     (principalConeCoordinates f q).hom ≫ biprod.snd =
-      (CochainComplex.mappingCone.fst f).1.v q (q + 1) rfl := by
+      (CochainComplex.mappingCone.fst f).val.v q (q + 1) rfl := by
   apply CochainComplex.mappingCone.ext_from f (q + 1) q rfl <;>
     simp [coneInl_coordinates_assoc, coneInr_coordinates_assoc]
 
@@ -264,7 +264,7 @@ private def conePair {A B : CochainComplex C ℤ} (f : A ⟶ B)
 @[reassoc (attr := simp)]
 private theorem conePair_fst {A B : CochainComplex C ℤ} (f : A ⟶ B)
     (q : ℤ) {Z : C} (b : Z ⟶ B.X q) (a : Z ⟶ A.X (q + 1)) :
-    conePair f q b a ≫ (CochainComplex.mappingCone.fst f).1.v q (q + 1) rfl = a := by
+    conePair f q b a ≫ (CochainComplex.mappingCone.fst f).val.v q (q + 1) rfl = a := by
   simp [conePair]
 
 @[reassoc (attr := simp)]
@@ -278,8 +278,8 @@ private theorem coneMap_fst {A B A' B' : CochainComplex C ℤ}
     (f : A ⟶ B) (f' : A' ⟶ B') (a : A ⟶ A') (b : B ⟶ B')
     (h : f ≫ b = a ≫ f') (q : ℤ) :
     (CochainComplex.mappingCone.map f f' a b h).f q ≫
-        (CochainComplex.mappingCone.fst f').1.v q (q + 1) rfl =
-      (CochainComplex.mappingCone.fst f).1.v q (q + 1) rfl ≫ a.f (q + 1) := by
+        (CochainComplex.mappingCone.fst f').val.v q (q + 1) rfl =
+      (CochainComplex.mappingCone.fst f).val.v q (q + 1) rfl ≫ a.f (q + 1) := by
   apply CochainComplex.mappingCone.ext_from f (q + 1) q rfl <;>
     simp [CochainComplex.mappingCone.map]
 
@@ -319,7 +319,7 @@ section DoubleCones
 open CochainComplex CochainComplex.HomComplex Preadditive
 
 private abbrev ca {A B : CochainComplex C ℤ} (f : A ⟶ B)
-    (i j : ℤ) (h : i + 1 = j) := (mappingCone.fst f).1.v i j h
+    (i j : ℤ) (h : i + 1 = j) := (mappingCone.fst f).val.v i j h
 
 private abbrev cb {A B : CochainComplex C ℤ} (f : A ⟶ B) (i : ℤ) :=
   (mappingCone.snd f).v i i (add_zero i)
@@ -585,9 +585,9 @@ private abbrev strictInterchange (μ : 𝟭 C ⟶ 𝟭 C)
 @[reassoc (attr := simp)]
 private theorem strictCone_map_fst (τ : 𝟭 (CochainComplex C ℤ) ⟶ 𝟭 _)
     {M N : CochainComplex C ℤ} (g : M ⟶ N) (q : ℤ) :
-    ((strictCone τ).map g).f q ≫ (CochainComplex.mappingCone.fst (τ.app N)).1.v
+    ((strictCone τ).map g).f q ≫ (CochainComplex.mappingCone.fst (τ.app N)).val.v
         q (q + 1) rfl =
-      (CochainComplex.mappingCone.fst (τ.app M)).1.v q (q + 1) rfl ≫ g.f (q + 1) := by
+      (CochainComplex.mappingCone.fst (τ.app M)).val.v q (q + 1) rfl ≫ g.f (q + 1) := by
   exact coneMap_fst _ _ g g (τ.naturality g).symm q
 
 @[reassoc (attr := simp)]
@@ -602,7 +602,7 @@ private theorem strictCone_map_snd (τ : 𝟭 (CochainComplex C ℤ) ⟶ 𝟭 _)
 private theorem strictInterchange_ca (μ : 𝟭 C ⟶ 𝟭 C)
     {A B : CochainComplex C ℤ} (f : A ⟶ B) (q : ℤ) :
     (strictInterchange μ f).hom.f q ≫
-        (CochainComplex.mappingCone.fst ((strictCone (chainAction μ)).map f)).1.v
+        (CochainComplex.mappingCone.fst ((strictCone (chainAction μ)).map f)).val.v
           q (q + 1) rfl =
       conePair ((chainAction μ).app A) (q + 1)
         (cb ((chainAction μ).app (CochainComplex.mappingCone f)) q ≫
@@ -628,10 +628,10 @@ private theorem strictShift_ca (μ : 𝟭 C ⟶ 𝟭 C)
     (r : ℤ) (M : CochainComplex C ℤ) (q : ℤ) :
     ((Functor.commShiftIso (self := strictConeShift μ)
         (strictCone (chainAction μ)) r).hom.app M).f q ≫
-        (CochainComplex.mappingCone.fst ((chainAction μ).app M)).1.v
+        (CochainComplex.mappingCone.fst ((chainAction μ).app M)).val.v
           (q + r) (q + r + 1) rfl =
       r.negOnePow •
-        ((CochainComplex.mappingCone.fst ((chainAction μ).app (M⟦r⟧))).1.v q (q + 1) rfl ≫
+        ((CochainComplex.mappingCone.fst ((chainAction μ).app (M⟦r⟧))).val.v q (q + 1) rfl ≫
           (M.XIsoOfEq (show q + 1 + r = q + r + 1 by omega)).hom) := by
   apply CochainComplex.mappingCone.ext_from _ (q + 1) q rfl <;>
     simp only [CochainComplex.shiftFunctor_obj_X', Functor.id_obj, Int.reduceNeg,
@@ -651,7 +651,7 @@ private theorem strictShift_ca (μ : 𝟭 C ⟶ 𝟭 C)
       CochainComplex.shiftFunctor_map_f', CochainComplex.mappingCone.inr_f_fst_v,
       CochainComplex.mappingCone.inr_f_fst_v_assoc, zero_comp, smul_zero]
   rw [← CochainComplex.HomComplex.Cochain.v_comp_XIsoOfEq_hom
-    (CochainComplex.mappingCone.fst ((chainAction μ).app M)).1
+    (CochainComplex.mappingCone.fst ((chainAction μ).app M)).val
     (q + r) (q + 1 + r) (q + r + 1) (by omega) (by omega)]
   simp only [CochainComplex.mappingCone.inl_v_fst_v_assoc]
   rfl
@@ -718,7 +718,7 @@ private theorem strictInterchange_boundary (μ : 𝟭 C ⟶ 𝟭 C)
   let δ : CochainComplex.mappingCone f ⟶ A⟦(1 : ℤ)⟧ :=
     (CochainComplex.mappingCone.triangle f).mor₃
   have hδ (q : ℤ) : δ.f q =
-      -(CochainComplex.mappingCone.fst f).1.v q (q + 1) rfl := by
+      -(CochainComplex.mappingCone.fst f).val.v q (q + 1) rfl := by
     simp [δ, CochainComplex.mappingCone.triangle, Triangle.mk_mor₃,
       CochainComplex.HomComplex.Cocycle.homOf_f,
       CochainComplex.HomComplex.Cocycle.rightShift_coe,

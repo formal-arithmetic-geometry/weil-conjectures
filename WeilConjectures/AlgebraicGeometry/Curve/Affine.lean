@@ -144,18 +144,18 @@ theorem finite_units_quotient (f : C ⟶ Spec (.of k)) [IsConnectedCurve f] [Smo
     refine Set.Finite.to_subtype (s := {x | x ∉ V}) (hfin.subset fun x hx hr ↦ hx ?_)
     obtain ⟨y, hy⟩ := hr
     exact ⟨y, trivial, hy⟩
-  have hS (P : S) : IsClosed {P.1} := hcl P.1 fun ⟨y, hy⟩ ↦ P.2 ⟨y, trivial, hy⟩
-  have hS1 (P : S) : Order.coheight P.1 = 1 := by
-    have h := ringKrullDim_stalk_eq_coheight P.1
+  have hS (P : S) : IsClosed {P.val} := hcl P.val fun ⟨y, hy⟩ ↦ P.property ⟨y, trivial, hy⟩
+  have hS1 (P : S) : Order.coheight P.val = 1 := by
+    have h := ringKrullDim_stalk_eq_coheight P.val
     rw [Scheme.ringKrullDim_stalk_eq_one_of_isClosed c.g (hS P)] at h
     exact_mod_cast h.symm
   -- the divisor map `Γ(C, 𝒪)ˣ ⟶ ℤ^S`
   let D : Additive Γ(C, ⊤)ˣ →+ (S → ℤ) :=
-    { toFun u P := c.Z.ord (ρ u.toMul) P.1
+    { toFun u P := c.Z.ord (ρ u.toMul) P.val
       map_zero' := by
         ext P
         simp only [toMul_zero, Units.val_one, map_one, Pi.zero_apply]
-        have h := Scheme.ord_mul (X := c.Z) (x := P.1) (one_ne_zero (α := c.Z.functionField))
+        have h := Scheme.ord_mul (X := c.Z) (x := P.val) (one_ne_zero (α := c.Z.functionField))
           one_ne_zero
         rw [_root_.mul_one] at h
         omega
@@ -282,10 +282,11 @@ theorem exists_addEquiv_pic_quotient (f : C ⟶ Spec (.of k)) [IsConnectedCurve 
     simp only [Scheme.Divisor.toPic_single, one_smul, toMul_ofMul,
       Scheme.picDegreeHom_ofClosedPoint, toAdd_ofAdd]
   -- the boundary `S = C̄ ∖ C`, a finite nonempty set of closed points
-  let S := {P : closedPoints c.Z // P.1 ∉ Set.range c.i}
+  let S := {P : closedPoints c.Z // P.val ∉ Set.range c.i}
   have : Finite S := by
     have := hfin.to_subtype
-    exact Finite.of_injective (fun P : S ↦ (⟨P.1.1, P.2⟩ : ((Set.range c.i.base)ᶜ : Set c.Z)))
+    exact Finite.of_injective (fun P : S ↦ (⟨P.val.val, P.property⟩ : ((Set.range c.i.base)ᶜ : Set
+        c.Z)))
       fun P Q h ↦ Subtype.ext (Subtype.ext (by simpa using h))
   obtain ⟨x, hx⟩ : ∃ x, x ∉ Set.range c.i := by
     by_contra! h
@@ -297,10 +298,10 @@ theorem exists_addEquiv_pic_quotient (f : C ⟶ Spec (.of k)) [IsConnectedCurve 
     exact absurd h0 (by decide)
   let P₀ : S := ⟨⟨x, hcl x hx⟩, hx⟩
   -- `ψ(a, g) = g - a • x₀` with `x₀` the class of `[P₀]` in `J(k)`, and `Λ = ⟨ψ [P] : P ∈ S⟩`
-  let x₀ : G := (T (Finsupp.single P₀.1 1)).2
+  let x₀ : G := (T (Finsupp.single P₀.val 1)).2
   let ψ : ℤ × G →+ G := AddMonoidHom.snd ℤ G - (zmultiplesHom G x₀).comp (AddMonoidHom.fst ℤ G)
   have hψ (y : ℤ × G) : ψ y = y.2 - y.1 • x₀ := rfl
-  let v : S → G := fun P ↦ ψ (T (Finsupp.single P.1 1))
+  let v : S → G := fun P ↦ ψ (T (Finsupp.single P.val 1))
   let Λ : AddSubgroup G := AddSubgroup.closure (Set.range v)
   have hΛ : Λ.FG := AddSubgroup.isAddFG_iff.mpr ⟨(Set.finite_range v).toFinset, by simp [Λ]⟩
   let Θ : c.Z.Divisor →+ G ⧸ Λ := (QuotientAddGroup.mk' Λ).comp (ψ.comp T)
@@ -312,7 +313,7 @@ theorem exists_addEquiv_pic_quotient (f : C ⟶ Spec (.of k)) [IsConnectedCurve 
     refine Finset.sum_eq_zero fun P hP ↦ ?_
     dsimp only
     rw [← Finsupp.smul_single_one, map_zsmul]
-    have hP' : P.1 ∉ Set.range c.i := hD P (Finsupp.mem_support_iff.mp hP)
+    have hP' : P.val ∉ Set.range c.i := hD P (Finsupp.mem_support_iff.mp hP)
     have : Θ (Finsupp.single P 1) = 0 := by
       simp only [Θ, AddMonoidHom.comp_apply, QuotientAddGroup.mk'_apply,
         QuotientAddGroup.eq_zero_iff]
@@ -325,17 +326,17 @@ theorem exists_addEquiv_pic_quotient (f : C ⟶ Spec (.of k)) [IsConnectedCurve 
     obtain ⟨a, ha⟩ := AddSubgroup.mem_closure_range_iff.mp hD
     let DS : c.Z.Divisor := Finsupp.mapDomain Subtype.val a
     have hDS : ψ (T DS) = ψ (T D) := by
-      have hDS' : DS = a.sum fun P n ↦ Finsupp.single P.1 n := rfl
+      have hDS' : DS = a.sum fun P n ↦ Finsupp.single P.val n := rfl
       rw [hDS', map_finsuppSum, map_finsuppSum, ha]
       refine Finsupp.sum_congr fun P _ ↦ ?_
       rw [← Finsupp.smul_single_one, map_zsmul, map_zsmul]
     set b := (T (D - DS)).1
-    have hb : T (D - DS - Finsupp.single P₀.1 b) = 0 := by
+    have hb : T (D - DS - Finsupp.single P₀.val b) = 0 := by
       have h1 : ψ (T (D - DS)) = 0 := by
         calc ψ (T (D - DS)) = ψ (T D) - ψ (T DS) := by rw [map_sub, map_sub]
           _ = 0 := by rw [hDS, sub_self]
       rw [hψ, sub_eq_zero] at h1
-      have h2 : T (Finsupp.single P₀.1 b) = (b, b • x₀) := by
+      have h2 : T (Finsupp.single P₀.val b) = (b, b • x₀) := by
         rw [← Finsupp.smul_single_one, map_zsmul]
         exact Prod.ext (by simp [hT1]) rfl
       rw [map_sub, h2]
@@ -344,16 +345,16 @@ theorem exists_addEquiv_pic_quotient (f : C ⟶ Spec (.of k)) [IsConnectedCurve 
         exact sub_self _
       · change (T (D - DS)).2 - b • x₀ = 0
         rw [h1, sub_self]
-    refine ⟨D - DS - Finsupp.single P₀.1 b, (hTker _).1 hb, ?_⟩
+    refine ⟨D - DS - Finsupp.single P₀.val b, (hTker _).1 hb, ?_⟩
     rw [Scheme.Divisor.comap_eq_zero_iff]
     intro P hP hPr
-    rw [show D - (D - DS - Finsupp.single P₀.1 b) = DS + Finsupp.single P₀.1 b by abel] at hP
-    by_cases h₀ : P = P₀.1
-    · exact P₀.2 (h₀ ▸ hPr)
+    rw [show D - (D - DS - Finsupp.single P₀.val b) = DS + Finsupp.single P₀.val b by abel] at hP
+    by_cases h₀ : P = P₀.val
+    · exact P₀.property (h₀ ▸ hPr)
     · rw [Finsupp.add_apply, Finsupp.single_eq_of_ne h₀, add_zero] at hP
       obtain ⟨Q, -, rfl⟩ := Finset.mem_image.mp (Finsupp.mapDomain_support (f := Subtype.val)
         (s := a) (Finsupp.mem_support_iff.mpr hP))
-      exact Q.2 hPr
+      exact Q.property hPr
   -- `Ξ : Div(C) → J(k) / Λ`, through the extension by zero `Div(C) → Div(C̄)`
   let ext : C.Divisor →+ c.Z.Divisor := Finsupp.mapDomain.addMonoidHom c.i.closedPointsMap
   have hext (D : C.Divisor) : Scheme.Divisor.comap c.i (ext D) = D := by
@@ -424,7 +425,7 @@ theorem surjective_zsmul_pic_and_finite_torsionBy (f : C ⟶ Spec (.of k)) [IsCo
     rw [← map_zsmul, ← map_zsmul, hx, AddEquiv.symm_apply_apply]
   · refine Finite.of_injective (β := AddSubgroup.torsionBy (G ⧸ Λ) n)
       (fun x ↦ ⟨e x, (Submodule.mem_torsionBy_iff _ _).2 ?_⟩) fun x y hxy ↦ ?_
-    · rw [← map_zsmul, (Submodule.mem_torsionBy_iff _ _).1 x.2, map_zero]
+    · rw [← map_zsmul, (Submodule.mem_torsionBy_iff _ _).1 x.property, map_zero]
     · exact Subtype.ext (e.injective (congrArg Subtype.val hxy))
 
 /-- **Second cohomology of `ℤ/ℓ` on an affine curve.** Let `C` be a smooth affine connected curve

@@ -69,7 +69,7 @@ private theorem quotient_cover_lift (A : Type u) [CommRing A] (I : Ideal A)
   have : ∀ b, QuasiCompact (D.f b) := fun b ↦ inferInstance
   have hD : QuasiCompactCover D :=
     ⟨fun {W} hW ↦ IsCompactOpenCovered.of_finite_of_isSpectralMap
-      (fun b ↦ (D.f b).isSpectralMap) (fun x _ ↦ hc x) W.2 hW.isCompact⟩
+      (fun b ↦ (D.f b).isSpectralMap) (fun x _ ↦ hc x) W.is_open' hW.isCompact⟩
   have hmem : D.presieve₀ ∈ proetalePrecoverage X := by
     refine ⟨presieve₀_mem_qcPrecoverage_iff.mpr hD, ?_⟩
     exact (ofArrows_mem_precoverage_iff (P := @WeaklyEtale)).mpr

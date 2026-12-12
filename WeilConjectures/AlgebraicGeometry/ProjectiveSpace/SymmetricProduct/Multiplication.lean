@@ -249,7 +249,7 @@ lemma surjective_bilinear_mulForm :
     exact hc₀ (by rw [← hV c₀, h, coeff_zero])
   have hVdeg : V.natDegree ≤ k + 1 :=
     natDegree_sum_le_of_forall_le _ _ fun c _ ↦
-      (natDegree_C_mul_X_pow_le _ _).trans (Nat.le_of_lt_succ (e c).2)
+      (natDegree_C_mul_X_pow_le _ _).trans (Nat.le_of_lt_succ (e c).isLt)
   obtain ⟨a, b, i, j, κ, hai, hbj, hκ, hab⟩ := exists_mulCoeff_eq V hV0 hVdeg
   exact ⟨a, b, i, j, κ, hai, hbj, hκ, fun c ↦ by rw [eval₂_mulForm, hab, hV]⟩
 

@@ -58,10 +58,10 @@ theorem exists_frobeniusEnd_stalk_fourierKernel (z : (affinePlane k₀).finitePo
     ∃ (c : k₀) (r : ℕ), ∀ ψ : AddChar k₀ (PadicAlgCl l),
       ((fourierKernel ψ).stalk z).frobeniusEnd = ψ c ^ r • LinearMap.id := by
   obtain ⟨c, hc⟩ := exists_frobeniusEnd_stalk_artinSchreier (l := l) (1 : k₀)
-    ⟨(affineSpacePair.pairing PUnit k₀).base z.1, Scheme.Hom.map_mem_finitePoints _ z.2⟩
-  refine ⟨c, (affinePlane k₀ ↘ Spec (CommRingCat.of k₀)).degreeOver z.1 /
+    ⟨(affineSpacePair.pairing PUnit k₀).base z.val, Scheme.Hom.map_mem_finitePoints _ z.property⟩
+  refine ⟨c, (affinePlane k₀ ↘ Spec (CommRingCat.of k₀)).degreeOver z.val /
     (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).degreeOver
-      ((affineSpacePair.pairing PUnit k₀).base z.1),
+      ((affineSpacePair.pairing PUnit k₀).base z.val),
     fun ψ ↦ ?_⟩
   have hrank : Module.finrank (PadicAlgCl l) ((fourierKernel ψ).stalk z).carrier = 1 :=
     (finrank_stalk_upperStar _ _ z).trans (finrank_stalk_artinSchreier ψ 1 _)
@@ -82,11 +82,11 @@ theorem exists_trace_frobeniusEnd_pow_stalk_fourierKernelTensor
       (F : WeilSheaf k₀ l (affineLine k₀)) (n : ℕ),
       LinearMap.trace (PadicAlgCl l) _ (((fourierKernelTensor ψ F).stalk z).frobeniusEnd ^ n) =
         ψ c ^ (r * n) * LinearMap.trace (PadicAlgCl l) _
-          ((F.stalk ⟨(affinePlane.fst k₀).base z.1,
-            Scheme.Hom.map_mem_finitePoints _ z.2⟩).frobeniusEnd ^ (e * n)) := by
+          ((F.stalk ⟨(affinePlane.fst k₀).base z.val,
+            Scheme.Hom.map_mem_finitePoints _ z.property⟩).frobeniusEnd ^ (e * n)) := by
   obtain ⟨c, r, hc⟩ := exists_frobeniusEnd_stalk_fourierKernel (l := l) z
-  refine ⟨c, r, (affinePlane k₀ ↘ Spec (CommRingCat.of k₀)).degreeOver z.1 /
-    (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).degreeOver ((affinePlane.fst k₀).base z.1),
+  refine ⟨c, r, (affinePlane k₀ ↘ Spec (CommRingCat.of k₀)).degreeOver z.val /
+    (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).degreeOver ((affinePlane.fst k₀).base z.val),
     fun ψ F n ↦ ?_⟩
   have hK := isLisse_fourierKernel ψ
   have hrank : Module.finrank (PadicAlgCl l) ((fourierKernel ψ).stalk z).carrier = 1 :=
@@ -101,7 +101,7 @@ theorem exists_trace_frobeniusEnd_pow_stalk_fourierKernelTensor
     refine LinearMap.ext fun x ↦ e₂.toLinearEquiv.injective ((e₂.map_frobenius x).trans ?_)
     rw [LinearMap.smul_apply, LinearMap.id_apply, map_smul, FrobeniusModule.dual_frobenius_apply]
     refine LinearMap.ext fun y ↦ ?_
-    rw [LinearMap.comp_apply, LinearEquiv.coe_coe,
+    rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       FrobeniusModule.frobenius_symm_apply_of_finrank_eq_one hrank (hc ψ), map_smul,
       LinearMap.smul_apply]
   have hne : (ψ c ^ r)⁻¹⁻¹ ≠ 0 :=
@@ -126,9 +126,9 @@ theorem IsPunctuallyPureOfWeight.map_trace_frobeniusEnd_pow_stalk_constantTwist_
       starRingEnd ℂ (ι (LinearMap.trace (PadicAlgCl l) _ ((G.stalk x).frobeniusEnd ^ m))) := by
   obtain ⟨e₁⟩ := (G.dual hG').nonempty_equiv_stalk_constantTwist b x
   obtain ⟨e₂⟩ := nonempty_equiv_stalk_dual hG' x
-  have hq : 0 < (X ↘ Spec (CommRingCat.of k₀)).residueCard x.1 := pow_pos Nat.card_pos _
-  have hc : ι ((b : PadicAlgCl l) ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1) =
-      ((((X ↘ Spec (CommRingCat.of k₀)).residueCard x.1 : ℝ) ^ w : ℝ) : ℂ) := by
+  have hq : 0 < (X ↘ Spec (CommRingCat.of k₀)).residueCard x.val := pow_pos Nat.card_pos _
+  have hc : ι ((b : PadicAlgCl l) ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val) =
+      ((((X ↘ Spec (CommRingCat.of k₀)).residueCard x.val : ℝ) ^ w : ℝ) : ℂ) := by
     rw [map_pow, hb, Scheme.Hom.residueCard, Nat.cast_pow, ← Complex.ofReal_pow,
       ← Real.rpow_mul_natCast (Nat.cast_nonneg _), ← Real.rpow_natCast_mul (Nat.cast_nonneg _),
       mul_comm]
@@ -169,10 +169,10 @@ theorem map_trace_frobeniusEnd_pow_stalk_extensionByZero_twistedDual
         (((D.twistedDual b).extensionByZero.stalk x).frobeniusEnd ^ m)) =
       starRingEnd ℂ (ι (LinearMap.trace (PadicAlgCl l) _
         ((D.extensionByZero.stalk x).frobeniusEnd ^ m))) := by
-  by_cases hx : x.1 ∈ Set.range D.j.base
+  by_cases hx : x.val ∈ Set.range D.j.base
   · obtain ⟨z, hz⟩ := hx
     have hz' : z ∈ D.U.finitePoints :=
-      (Scheme.Hom.mem_finitePoints_iff_of_isIso D.j z).1 (hz ▸ x.2)
+      (Scheme.Hom.mem_finitePoints_iff_of_isIso D.j z).1 (hz ▸ x.property)
     obtain rfl : x = ⟨D.j.base z, (Scheme.Hom.mem_finitePoints_iff_of_isIso D.j z).2 hz'⟩ :=
       Subtype.ext hz.symm
     obtain ⟨e₁⟩ : Nonempty ((D.extensionByZero.stalk ⟨D.j.base z, _⟩).Equiv

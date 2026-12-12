@@ -28,6 +28,33 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 namespace AlgebraicGeometry
 
+/-- The body of `Etale.presentationIdentityMap` does not depend on the proofs it contains. The
+definition stores these proofs as auxiliary lemmas, so matching it with the inline form of
+`Etale.nonempty_isColimit_etale_complex_cohomology` by unfolding makes the kernel reduce
+`eqToHom` and use several gigabytes of memory; here the proofs are identified first. -/
+private lemma presentationIdentityMap_congr {X : Scheme.{u}} (g : X ⟶ X)
+    (C : CochainComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) ℤ)
+    (r₁ r₂ : IsRightCancelAdd ℤ)
+    (a₁ a₂ : (Etale.upperStar AddCommGrpCat.{u + 1} g).PreservesZeroMorphisms)
+    (b₁ b₂ : (Etale.upperStar AddCommGrpCat.{u + 1} (𝟙 X)).PreservesZeroMorphisms)
+    (c₁ c₂ : (𝟭 (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1})).PreservesZeroMorphisms)
+    (p₁ p₂ : Etale.upperStar AddCommGrpCat.{u + 1} g =
+      Etale.upperStar AddCommGrpCat.{u + 1} (𝟙 X)) :
+    (haveI := r₁; haveI := a₁; haveI := b₁; haveI := c₁
+      ((NatIso.mapHomologicalComplex (eqToIso p₁) (ComplexShape.up ℤ)).hom.app C ≫
+        (NatIso.mapHomologicalComplex (Etale.upperStarId AddCommGrpCat.{u + 1} X)
+          (ComplexShape.up ℤ)).hom.app C : Etale.presentationPullback g C ⟶ C)) =
+    (haveI := r₂; haveI := a₂; haveI := b₂; haveI := c₂
+      (NatIso.mapHomologicalComplex (eqToIso p₂) (ComplexShape.up ℤ)).hom.app C ≫
+        (NatIso.mapHomologicalComplex (Etale.upperStarId AddCommGrpCat.{u + 1} X)
+          (ComplexShape.up ℤ)).hom.app C) := by
+  obtain rfl : r₁ = r₂ := rfl
+  obtain rfl : a₁ = a₂ := rfl
+  obtain rfl : b₁ = b₂ := rfl
+  obtain rfl : c₁ = c₂ := rfl
+  obtain rfl : p₁ = p₂ := rfl
+  rfl
+
 /-- The projection pullbacks exhibit the derived étale cohomology of the limit as the
 filtered colimit of the stage cohomology groups, with arbitrary abelian coefficients
 (Stacks, Tag 0GIT). The diagram and cocone are presented up to object isomorphisms
@@ -122,7 +149,10 @@ theorem derivedEtaleCohomology_limit
     exact (Etale.upperStar AddCommGrpCat.{u + 1} (t.app i)).map_isZero
       (C.isZero_of_isStrictlyGE a r hr)
   exact Etale.nonempty_isColimit_etale_complex_cohomology D c hc
-    v.F v.φ v.hidentity v.hcomposition a hbelow G v.eG v.hG n P (by intros; rfl)
+    v.F v.φ (fun i => (v.hidentity i).trans
+      ((Etale.presentationIdentityMap.eq_1 D i (v.F i)).trans
+        (presentationIdentityMap_congr _ _ _ _ _ _ _ _ _ _ _ _)))
+    v.hcomposition a hbelow G v.eG v.hG n P (by intros; rfl)
     F v.eH v.hH L (isColimitConstCocone Iᵒᵖ CY) s v.eB v.hB
 
 end AlgebraicGeometry

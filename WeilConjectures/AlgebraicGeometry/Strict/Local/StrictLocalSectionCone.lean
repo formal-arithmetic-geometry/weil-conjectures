@@ -34,34 +34,33 @@ noncomputable def strictLocalNeighbourhoodSection
     Scheme.Etale.mk (𝟙 (Scheme.strictHenselizationScheme s)) ⟶
       (Scheme.strictHenselizationStructuralMap s).Etale.obj
         ((Scheme.AffineEtale.Spec S).obj
-          ((equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1) :=
+          ((equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).obj) :=
   MorphismProperty.Over.homMk
     (pullback.lift
       ((Scheme.strictHenselizationCone s).π.app (op (op j)) ≫
         Spec.map (Scheme.ΓSpecIso
           ((equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj
-            j).1.left.unop).inv)
+            j).obj.left.unop).inv)
       (𝟙 _)
       (by
         rw [Category.assoc, Category.id_comp]
         exact ((Scheme.exists_strictHenselizationStructuralMap s).choose_spec j)))
     (by
       change _ ≫ pullback.snd _ (Scheme.strictHenselizationStructuralMap s) = _
-      simp
-      rfl) (by trivial)
+      simp) (by trivial)
 
 /-- The small strict-local cone supplies compatible sections over an initial diagram. -/
 noncomputable def strictLocalSectionCone :
     PointedEtaleSectionCone (Scheme.strictHenselizationStructuralMap s)
       ((equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse ⋙
         Scheme.strictHenselizationAffineInclusion s ⋙ ObjectProperty.ι
-          (fun n : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine n.1.left)) where
+          (fun n : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine n.obj.left)) where
   initial := (Scheme.strictHenselization_properties s).1
   section_ := strictLocalNeighbourhoodSection s
   naturality {i j} a := by
     let N := (equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse ⋙
       Scheme.strictHenselizationAffineInclusion s ⋙ ObjectProperty.ι
-        (fun n : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine n.1.left)
+        (fun n : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine n.obj.left)
     let t := (Functor.Elements.π (Scheme.pointSmallEtale s).fiber).map (N.map a)
     change strictLocalNeighbourhoodSection s i ≫
       (Scheme.strictHenselizationStructuralMap s).Etale.map t =
@@ -87,9 +86,9 @@ noncomputable def strictLocalSectionCone :
         infer_instance
       have hw := Scheme.isoSpec_inv_naturality t.left
       let Ri := unop ((equivSmallModel.{v}
-        (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1.left
+        (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).obj.left
       let Rj := unop ((equivSmallModel.{v}
-        (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj i).1.left
+        (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj i).obj.left
       change Spec.map t.left.appTop ≫ (Spec Ri).isoSpec.inv =
         (Spec Rj).isoSpec.inv ≫ t.left at hw
       simp only [Scheme.isoSpec_Spec_inv] at hw

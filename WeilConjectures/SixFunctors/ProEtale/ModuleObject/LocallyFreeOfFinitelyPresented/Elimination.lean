@@ -101,7 +101,7 @@ theorem exists_isOpenImmersion_cokernel_iso_finiteFree (n : ℕ) :
     have hψ : IsIso (biproduct.ι _ b ≫ ψ ≫ biproduct.π _ a) := by
       refine isIso_of_forall_ne_zero (Mod.finFreeEntry ψ a b) fun v hv ↦ ?_
       rw [ι_upperStarFinFreeMap_π, endValue_restrictEnd] at hv
-      have hvU : endValue ℓ t (U.ι v) ∈ Metric.ball (endValue ℓ t w) ‖endValue ℓ t w‖ := v.2
+      have hvU : endValue ℓ t (U.ι v) ∈ Metric.ball (endValue ℓ t w) ‖endValue ℓ t w‖ := v.property
       rw [hv, Metric.mem_ball, dist_zero_left] at hvU
       exact lt_irrefl _ hvU
     obtain ⟨ψ', ⟨e⟩⟩ := exists_cokernel_iso_of_isIso_entry ψ a b

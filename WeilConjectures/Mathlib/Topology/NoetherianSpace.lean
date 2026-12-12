@@ -51,7 +51,7 @@ variable [NoetherianSpace α]
 instance finite_connectedComponents : Finite (ConnectedComponents α) := by
   have : Finite (irreducibleComponents α) := finite_irreducibleComponents.to_subtype
   refine Finite.of_surjective (fun Z : irreducibleComponents α ↦
-    (ConnectedComponents.mk (Z.2.1.nonempty.some) : ConnectedComponents α)) fun c ↦ ?_
+    (ConnectedComponents.mk (Z.property.1.nonempty.some) : ConnectedComponents α)) fun c ↦ ?_
   obtain ⟨x, rfl⟩ := ConnectedComponents.surjective_coe c
   refine ⟨⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩, ?_⟩
   refine ConnectedComponents.coe_eq_coe'.mpr ?_
@@ -146,7 +146,7 @@ instance (priority := 100) locallyConnectedSpace : LocallyConnectedSpace α := b
   rw [locallyConnectedSpace_iff_connectedComponentIn_open]
   intro F hF x hx
   rw [connectedComponentIn_eq_image hx]
-  exact hF.isOpenMap_subtype_val _ (isOpen_connectedComponent _)
+  exact hF.isOpenMap_subtypeVal _ (isOpen_connectedComponent _)
 
 /-- **Isolating a point of a closed set.** In a noetherian quasi-sober space, a closed point `y`
 of a closed set `Z` which has no other generisation in `Z` has an open neighbourhood meeting `Z`

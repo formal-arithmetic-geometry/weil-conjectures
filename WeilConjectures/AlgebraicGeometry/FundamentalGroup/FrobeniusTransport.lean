@@ -194,7 +194,7 @@ lemma pullbackMapIsoIso_hom_hom_left (P₀ : C.FiniteEtale) :
 
 omit [Finite K] in
 lemma sectionOfPoint_congr (A : FiniteEtaleAlgebra K)
-    {u u' : Spec (.of (AlgebraicClosure K)) ⟶ Spec (.of A.1)} (h : u = u')
+    {u u' : Spec (.of (AlgebraicClosure K)) ⟶ Spec (.of A.val)} (h : u = u')
     (hu : u ≫ A.specHom = (Scheme.specAlgebraicClosure K).hom)
     (hu' : u' ≫ A.specHom = (Scheme.specAlgebraicClosure K).hom) :
     sectionOfPoint p A u hu = sectionOfPoint p A u' hu' := by
@@ -204,8 +204,8 @@ lemma sectionOfPoint_congr (A : FiniteEtaleAlgebra K)
 /-- The arithmetic Frobenius `x ↦ x ^ q` of a finite étale `K`-algebra `A`, acting on the
 `K̄`-points of `Spec A` over `K`, is the inverse of the geometric Frobenius of `K̄`. -/
 lemma comp_specMap_frobenius (A : FiniteEtaleAlgebra K)
-    (u : Spec (.of (AlgebraicClosure K)) ⟶ Spec (.of A.1)) :
-    u ≫ Spec.map (CommRingCat.ofHom (A.frobenius : A.1 →+* A.1)) =
+    (u : Spec (.of (AlgebraicClosure K)) ⟶ Spec (.of A.val)) :
+    u ≫ Spec.map (CommRingCat.ofHom (A.frobenius : A.val →+* A.val)) =
       (specGeometricFrobenius K).asIso.inv ≫ u := by
   let := Fintype.ofFinite K
   rw [Iso.eq_inv_comp, specGeometricFrobenius_hom, ← Spec.map_preimage u, ← Spec.map_comp,
@@ -296,7 +296,7 @@ section ConstantCover
 variable (A : FiniteEtaleAlgebra K)
 
 omit [ConnectedSpace C] [ConnectedSpace p.geometricFiber] in
-lemma sectionOfPoint_comp_pullbackMapIsoIso (u : Spec (.of (AlgebraicClosure K)) ⟶ Spec (.of A.1))
+lemma sectionOfPoint_comp_pullbackMapIsoIso (u : Spec (.of (AlgebraicClosure K)) ⟶ Spec (.of A.val))
     (hu : u ≫ A.specHom = (Scheme.specAlgebraicClosure K).hom) :
     sectionOfPoint p A u hu ≫ (pullbackMapIsoIso p (constantCover p A)).hom.hom.left =
       p.geometricGaloisFrobenius.asIso.inv ≫
@@ -309,7 +309,7 @@ lemma sectionOfPoint_comp_pullbackMapIsoIso (u : Spec (.of (AlgebraicClosure K))
 
 omit [ConnectedSpace C] [ConnectedSpace p.geometricFiber] in
 lemma sectionOfPoint_comp_arithmeticFrobenius
-    (u : Spec (.of (AlgebraicClosure K)) ⟶ Spec (.of A.1))
+    (u : Spec (.of (AlgebraicClosure K)) ⟶ Spec (.of A.val))
     (hu : u ≫ A.specHom = (Scheme.specAlgebraicClosure K).hom) :
     sectionOfPoint p A u hu ≫
       ((pullback p.geometricFiberProj).map (arithmeticFrobenius p A).hom).hom.left =

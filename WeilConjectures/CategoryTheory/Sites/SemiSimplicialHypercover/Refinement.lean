@@ -70,13 +70,13 @@ variable {U W π} {n : ℕ} (s : Stage U W π n)
 object `M_{n + 2}(V)`. -/
 noncomputable def matchingLeft :
     ∏ᶜ (fun _ : Fin (n + 3) ↦ s.B) ⟶ ∏ᶜ (fun _ : MatchingIndex n ↦ s.A) :=
-  Pi.lift fun p ↦ Pi.π _ p.1.2.succ ≫ s.d p.1.1
+  Pi.lift fun p ↦ Pi.π _ p.val.2.succ ≫ s.d p.val.1
 
 /-- The second of the two maps `∏ᵢ V_{n + 1} ⟶ ∏_{i ≤ j} V_n` whose equalizer is the matching
 object `M_{n + 2}(V)`. -/
 noncomputable def matchingRight :
     ∏ᶜ (fun _ : Fin (n + 3) ↦ s.B) ⟶ ∏ᶜ (fun _ : MatchingIndex n ↦ s.A) :=
-  Pi.lift fun p ↦ Pi.π _ p.1.1.castSucc ≫ s.d p.1.2
+  Pi.lift fun p ↦ Pi.π _ p.val.1.castSucc ≫ s.d p.val.2
 
 /-- The matching object `M_{n + 2}(V)`. -/
 noncomputable abbrev matching : C := equalizer s.matchingLeft s.matchingRight
@@ -87,12 +87,12 @@ noncomputable def matchingπ (i : Fin (n + 3)) : s.matching ⟶ s.B :=
 
 @[reassoc (attr := simp)]
 lemma matchingLeft_π (p : MatchingIndex n) :
-    s.matchingLeft ≫ Pi.π _ p = Pi.π _ p.1.2.succ ≫ s.d p.1.1 := by
+    s.matchingLeft ≫ Pi.π _ p = Pi.π _ p.val.2.succ ≫ s.d p.val.1 := by
   simp [matchingLeft]
 
 @[reassoc (attr := simp)]
 lemma matchingRight_π (p : MatchingIndex n) :
-    s.matchingRight ≫ Pi.π _ p = Pi.π _ p.1.1.castSucc ≫ s.d p.1.2 := by
+    s.matchingRight ≫ Pi.π _ p = Pi.π _ p.val.1.castSucc ≫ s.d p.val.2 := by
   simp [matchingRight]
 
 lemma matchingπ_comp_d {i j : Fin (n + 2)} (h : i ≤ j) :
@@ -106,7 +106,7 @@ noncomputable def matchingLift {T : C} (x : Fin (n + 3) → (T ⟶ s.B))
     (hx : ∀ i j : Fin (n + 2), i ≤ j → x j.succ ≫ s.d i = x i.castSucc ≫ s.d j) :
     T ⟶ s.matching :=
   equalizer.lift (Pi.lift x) (Pi.hom_ext _ _ fun p ↦ by
-    simpa [matchingLeft, matchingRight] using hx p.1.1 p.1.2 p.2)
+    simpa [matchingLeft, matchingRight] using hx p.val.1 p.val.2 p.property)
 
 @[reassoc (attr := simp)]
 lemma matchingLift_π {T : C} (x : Fin (n + 3) → (T ⟶ s.B))

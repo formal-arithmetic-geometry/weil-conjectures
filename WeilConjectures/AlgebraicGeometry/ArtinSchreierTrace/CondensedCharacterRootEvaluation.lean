@@ -236,8 +236,8 @@ theorem condensedTrivialCharacter_constantMap_evaluation
       (1 : AddChar G (MonObj.Γ Λ)) (-c))).asHom = eps
   simp only [← Category.assoc, hu, one_apply, mul_one,
     Finset.sum_const, Finset.card_univ]
-  rw [← Preadditive.comp_nsmul, ← End.nsmul_asHom, ← map_nsmul r, nsmul_eq_mul,
-    Ring.mul_inverse_cancel _ hn, map_one, End.one_asHom]
+  rw [← Preadditive.comp_nsmul, ← End.addEquiv_apply, ← map_nsmul, ← map_nsmul r, nsmul_eq_mul,
+    Ring.mul_inverse_cancel _ hn, map_one, End.addEquiv_apply, End.one_asHom]
   exact Category.comp_id eps
 
 end AlgebraicGeometry.ArtinSchreierTrace

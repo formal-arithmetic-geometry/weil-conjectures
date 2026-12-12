@@ -145,12 +145,12 @@ theorem isQuasiFiniteAtPrime_of_finite_quotient_component
   have hsingle : IsOpen ({⟨q, rfl⟩} : Set F) := by
     have heq : (Subtype.val ⁻¹' (U ∩ O) : Set F) = {⟨q, rfl⟩} := by
       ext x
-      have hx : x.1 ∈ F := x.2
+      have hx : x.val ∈ F := x.property
       rw [hDO] at hUq
-      have hm := Set.ext_iff.mp hUq x.1
+      have hm := Set.ext_iff.mp hUq x.val
       simpa [Set.mem_inter_iff, hx, Subtype.ext_iff] using hm
     rw [← heq]
-    exact (hU.inter hO).preimage continuous_subtype_val
+    exact (hU.inter hO).preimage continuous_subtypeVal
   unfold IsQuasiFiniteAtPrime
   change IsOpen ({(PrimeSpectrum.preimageHomeomorphFiber A B p) ⟨q, rfl⟩} : _)
   simpa only [Set.image_singleton] using

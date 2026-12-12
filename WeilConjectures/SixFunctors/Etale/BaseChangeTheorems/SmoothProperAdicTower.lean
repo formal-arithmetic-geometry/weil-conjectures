@@ -104,12 +104,12 @@ theorem Etale.exists_artinRees_sheafFiber_homology_rightDerivedLowerStar
       ∃ c : ℕ, ∀ m : ℕ,
         (∀ x : ModuleCat.sectionsSubmodule (G ⋙ AdicTowerStructure.homologyRightDerived
             (Etale.lowerStar (ModuleCat.{u + 1} Λ) f) (pointSmallEtale s).sheafFiber j),
-          x.1 (op m) = 0 ↔ ∃ y, ℓ ^ m • y = x) ∧
+          x.val (op m) = 0 ↔ ∃ y, ℓ ^ m • y = x) ∧
         ∀ z : (AdicTowerStructure.homologyRightDerived (Etale.lowerStar (ModuleCat.{u + 1} Λ) f)
             (pointSmallEtale s).sheafFiber j).obj (G.obj (op (m + c))),
           ∃ x : ModuleCat.sectionsSubmodule (G ⋙ AdicTowerStructure.homologyRightDerived
               (Etale.lowerStar (ModuleCat.{u + 1} Λ) f) (pointSmallEtale s).sheafFiber j),
-            x.1 (op m) = ((AdicTowerStructure.homologyRightDerived
+            x.val (op m) = ((AdicTowerStructure.homologyRightDerived
               (Etale.lowerStar (ModuleCat.{u + 1} Λ) f) (pointSmallEtale s).sheafFiber j).map
                 (G.map (homOfLE (Nat.le_add_right m c)).op)).hom z := by
   have : ((pointSmallEtale s).sheafFiber (A := ModuleCat.{u + 1} Λ)).Additive :=
@@ -183,8 +183,8 @@ theorem Etale.exists_imageSubobject_le_homology_rightDerivedLowerStar_of_smooth_
       rw [ModuleCat.towerMap_towerMap]
     · rintro _ ⟨z, rfl⟩
       obtain ⟨x, hx⟩ := ((hc₀ y) m).2 z
-      refine ⟨x.1 (op (m + j')), ?_⟩
-      rw [(ModuleCat.mem_sectionsSubmodule_iff _ _).1 x.2]
+      refine ⟨x.val (op (m + j')), ?_⟩
+      rw [(ModuleCat.mem_sectionsSubmodule_iff _ _).1 x.property]
       exact hx
   exact exists_imageSubobject_le_of_forall_range_sheafFiber_eq H
     (fun n y ↦ Etale.finite_sheafFiber_homology_rightDerivedLowerStar_of_smooth_of_isProper
@@ -213,7 +213,7 @@ theorem Etale.exists_forall_sheafFiber_exists_eval_eq_homology_rightDerivedLower
         (pointSmallEtale s).sheafFiber j).obj (G.obj (op (m + c)))),
       ∃ x : ModuleCat.sectionsSubmodule (G ⋙ AdicTowerStructure.homologyRightDerived
           (Etale.lowerStar (ModuleCat.{u + 1} Λ) f) (pointSmallEtale s).sheafFiber j),
-        x.1 (op m) = ((AdicTowerStructure.homologyRightDerived
+        x.val (op m) = ((AdicTowerStructure.homologyRightDerived
           (Etale.lowerStar (ModuleCat.{u + 1} Λ) f) (pointSmallEtale s).sheafFiber j).map
             (G.map (homOfLE (Nat.le_add_right m c)).op)).hom z := by
   obtain ⟨c, hc⟩ :=

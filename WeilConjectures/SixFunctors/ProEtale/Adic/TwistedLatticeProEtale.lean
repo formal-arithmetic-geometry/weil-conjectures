@@ -43,27 +43,27 @@ noncomputable def proEtTwistedSectionsPresheaf {S : Type w} (c : ↥(pullback f 
     Y.ProEtᵒᵖ ⥤ Type (max u w) where
   obj U := {σ : ↥(pullback f U.unop.hom) → S // IsTwistedSection f c U.unop.hom σ}
   map {U U'} g := ↾fun σ ↦
-    ⟨σ.1 ∘ (pullbackMapRight f g.unop.left (MorphismProperty.Over.w g.unop)).base,
-      σ.2.comp g.unop.left (MorphismProperty.Over.w g.unop)⟩
+    ⟨σ.val ∘ (pullbackMapRight f g.unop.left (MorphismProperty.Over.w g.unop)).base,
+      σ.property.comp g.unop.left (MorphismProperty.Over.w g.unop)⟩
   map_id U := by
     ext σ : 3
     refine Subtype.ext ?_
-    change σ.1 ∘ (pullbackMapRight f (𝟙 U.unop.left) _).base = σ.1
+    change σ.val ∘ (pullbackMapRight f (𝟙 U.unop.left) _).base = σ.val
     rw [pullbackMapRight_id]
     rfl
   map_comp {U U' U''} g g' := by
     ext σ : 3
     refine Subtype.ext ?_
-    change σ.1 ∘ (pullbackMapRight f (g'.unop.left ≫ g.unop.left) _).base =
-      (σ.1 ∘ (pullbackMapRight f g.unop.left _).base) ∘ (pullbackMapRight f g'.unop.left _).base
+    change σ.val ∘ (pullbackMapRight f (g'.unop.left ≫ g.unop.left) _).base =
+      (σ.val ∘ (pullbackMapRight f g.unop.left _).base) ∘ (pullbackMapRight f g'.unop.left _).base
     rw [pullbackMapRight_comp g.unop.left (MorphismProperty.Over.w g.unop) g'.unop.left
       (MorphismProperty.Over.w g'.unop)]
     rfl
 
 lemma proEtTwistedSectionsPresheaf_map_coe {S : Type w} (c : ↥(pullback f f) → S → S)
     {U U' : Y.ProEt} (g : U' ⟶ U) (σ : (proEtTwistedSectionsPresheaf f c).obj (op U)) :
-    ((proEtTwistedSectionsPresheaf f c).map g.op σ).1 =
-      σ.1 ∘ (pullbackMapRight f g.left (MorphismProperty.Over.w g)).base :=
+    ((proEtTwistedSectionsPresheaf f c).map g.op σ).val =
+      σ.val ∘ (pullbackMapRight f g.left (MorphismProperty.Over.w g)).base :=
   rfl
 
 variable {f}
@@ -109,7 +109,7 @@ lemma isSheafFor_ofArrows_proEtTwistedSectionsPresheaf {S : Type w}
   intro x hx
   -- compatibility at points
   have hcompat (i j : ι) (q : ↥(pullback f (Ui i).hom)) (q' : ↥(pullback f (Ui j).hom))
-      (h : (M i).base q = (M j).base q') : (x i).1 q = (x j).1 q' := by
+      (h : (M i).base q = (M j).base q') : (x i).val q = (x j).val q' := by
     have : WeaklyEtale (pullback.fst (π i).left (π j).left ≫ (Ui i).hom) := inferInstance
     let Z : Y.ProEt := Scheme.ProEt.mk (pullback.fst (π i).left (π j).left ≫ (Ui i).hom)
     let g₁ : Z ⟶ Ui i := MorphismProperty.Over.homMk (pullback.fst _ _) rfl trivial
@@ -144,19 +144,19 @@ lemma isSheafFor_ofArrows_proEtTwistedSectionsPresheaf {S : Type w}
     rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, hL₁, hL₂, hy₁, hy₂] at e'
     exact e'
   choose ii qq hqq using hM
-  let σ : ↥(pullback f U.hom) → S := fun p ↦ (x (ii p)).1 (qq p)
-  have hσM (i : ι) (q : ↥(pullback f (Ui i).hom)) : σ ((M i).base q) = (x i).1 q :=
+  let σ : ↥(pullback f U.hom) → S := fun p ↦ (x (ii p)).val (qq p)
+  have hσM (i : ι) (q : ↥(pullback f (Ui i).hom)) : σ ((M i).base q) = (x i).val q :=
     hcompat _ _ _ _ (hqq _)
   have hσ : IsTwistedSection f c U.hom σ := by
     refine ⟨?_, fun w ↦ ?_⟩
     · refine IsLocallyConstant.iff_isOpen_fiber.2 fun a ↦ ?_
       refine Scheme.isOpen_of_isOpen_preimage_of_mem_proetalePrecoverage M
         (ofArrows_pullbackMapRight_mem_proetalePrecoverage Ui π hπ) _ fun i ↦ ?_
-      have : (M i).base ⁻¹' (σ ⁻¹' {a}) = (x i).1 ⁻¹' {a} := by
+      have : (M i).base ⁻¹' (σ ⁻¹' {a}) = (x i).val ⁻¹' {a} := by
         ext q
         simp [hσM]
       rw [this]
-      exact (x i).2.1.isOpen_fiber a
+      exact (x i).property.1.isOpen_fiber a
     · obtain ⟨i, u, hu⟩ := hsurj
         ((pullback.fst (pullback.snd f U.hom) (pullback.snd f U.hom) ≫ pullback.snd f U.hom).base
           w)
@@ -170,13 +170,13 @@ lemma isSheafFor_ofArrows_proEtTwistedSectionsPresheaf {S : Type w}
         (MorphismProperty.Over.w (π i)))
       simp only [Scheme.Hom.comp_apply, hw'] at h₁ h₂ h₃
       rw [h₁, h₂, h₃, hσM, hσM]
-      exact (x i).2.2 w'
+      exact (x i).property.2 w'
   refine ⟨⟨σ, hσ⟩, fun i ↦ Subtype.ext (funext fun q ↦ hσM i q), fun t ht ↦ ?_⟩
   refine Subtype.ext (funext fun p ↦ ?_)
   obtain ⟨i, q, rfl⟩ : ∃ i q, (M i).base q = p := ⟨ii p, qq p, hqq p⟩
   have := congrFun (congrArg Subtype.val (ht i)) q
   simp only [proEtTwistedSectionsPresheaf_map_coe, Function.comp_apply] at this
-  change t.1 ((M i).base q) = σ ((M i).base q)
+  change t.val ((M i).base q) = σ ((M i).base q)
   rw [this, hσM]
 
 variable (f) in

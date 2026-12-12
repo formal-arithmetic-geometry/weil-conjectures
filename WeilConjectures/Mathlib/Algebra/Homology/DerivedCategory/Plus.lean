@@ -184,7 +184,7 @@ theorem Qh_map_bijective_and_plus {C : Type*} [Category* C] [Abelian C] [HasDeri
     (∀ (N : HomotopyCategory C (ComplexShape.up ℤ)) (I : CochainComplex C ℤ) [I.IsKInjective],
       Function.Bijective (DerivedCategory.Qh.map :
         (N ⟶ (HomotopyCategory.quotient _ _).obj I) → _)) ∧
-    (∀ (N I : HomotopyCategory.Plus C), CochainComplex.IsKInjective I.1.as →
+    (∀ (N I : HomotopyCategory.Plus C), CochainComplex.IsKInjective I.obj.as →
       Function.Bijective (DerivedCategory.Plus.Qh.map : (N ⟶ I) → _)) ∧
     (∀ {K L : CochainComplex C ℤ} [K.IsKInjective] [L.IsKInjective] (f : K ⟶ L),
       QuasiIso f ↔ HomologicalComplex.homotopyEquivalences C (.up ℤ) f) :=

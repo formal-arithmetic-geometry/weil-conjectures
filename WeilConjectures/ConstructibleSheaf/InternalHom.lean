@@ -134,9 +134,9 @@ theorem Scheme.IsFiniteLocallyConstantSheaf.ihom [IsNoetherianRing Λ]
     set g := 𝒰.f i
     have : Etale g := 𝒰.map_prop i
     have hL : ((Etale.upperStar (ModuleCat.{u + 1} Λ) g).obj L).IsConstant Y.smallEtaleTopology :=
-      (h𝒰₀ i.1).1
+      (h𝒰₀ i.val).1
     have hM : ((Etale.upperStar (ModuleCat.{u + 1} Λ) g).obj M).IsConstant Y.smallEtaleTopology :=
-      (h𝒰₀ i.1).2
+      (h𝒰₀ i.val).2
     obtain ⟨P, ⟨eL⟩⟩ := ((Etale.upperStar (ModuleCat.{u + 1} Λ) g).obj L).mem_essImage_of_isConstant
     obtain ⟨Q, ⟨eM⟩⟩ := ((Etale.upperStar (ModuleCat.{u + 1} Λ) g).obj M).mem_essImage_of_isConstant
     have : IsFiniteSheaf ((constantSheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj P) :=

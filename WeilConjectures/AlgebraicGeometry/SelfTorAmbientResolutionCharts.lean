@@ -72,13 +72,13 @@ private theorem qc_single (X : Scheme.{u})
 
 
 private theorem affine_iso_of_section_equiv {X : Scheme.{u}} (U : X.affineOpens)
-    (P Q : X.Modules) [(P.restrict U.1.ι).IsQuasicoherent]
-    [(Q.restrict U.1.ι).IsQuasicoherent]
-    (e : Γ(P, U.1) ≃ₗ[Γ(X, U.1)] Γ(Q, U.1)) :
-    ∃ t : P.over U.1 ≅ Q.over U.1,
-      ∀ x, t.hom.val.app (op (Over.mk (𝟙 U.1))) x = e x := by
-  let V := U.1
-  have : IsAffine V.toScheme := U.2
+    (P Q : X.Modules) [(P.restrict U.val.ι).IsQuasicoherent]
+    [(Q.restrict U.val.ι).IsQuasicoherent]
+    (e : Γ(P, U.val) ≃ₗ[Γ(X, U.val)] Γ(Q, U.val)) :
+    ∃ t : P.over U.val ≅ Q.over U.val,
+      ∀ x, t.hom.val.app (op (Over.mk (𝟙 U.val))) x = e x := by
+  let V := U.val
+  have : IsAffine V.toScheme := U.property
   let e₀ : Γ(P, V.ι ''ᵁ ⊤) ≃ₗ[Γ(X, V.ι ''ᵁ ⊤)] Γ(Q, V.ι ''ᵁ ⊤) :=
     V.ι_image_top.symm ▸ e
   let χ : Γ(P.restrict V.ι, ⊤) ≃ₗ[Γ(V.toScheme, ⊤)] Γ(Q.restrict V.ι, ⊤) :=
@@ -144,19 +144,19 @@ private theorem selfTor_ambient_isQuasicoherent
     (S.obj B) (S.obj B) (qc_single Y B) (qc_single Y B) (-(n : ℤ))
 
 private theorem affine_iso_of_chart_coordinates {Y : Scheme.{u}} (U : Y.affineOpens)
-    (M : ModuleCat.{u} (Γ(Y, U.1) : Type u)) (Q : Y.Modules) [Q.IsQuasicoherent]
-    (c : M ≃ₗ[Γ(Y, U.1)] Γ(Q, U.1)) :
-    let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom ⋙
-      Scheme.Modules.pushforward U.1.ι
-    let L := (tilde.functor Γ(Y, U.1)).obj M
-    ∃ t : (T.obj M).over U.1 ≅ Q.over U.1, ∀ x,
-      t.hom.val.app (op (Over.mk (𝟙 U.1)))
-        ((Scheme.Modules.restrictAppIso U.2.isoSpec.hom L (U.1.ι ⁻¹ᵁ U.1)).inv
+    (M : ModuleCat.{u} (Γ(Y, U.val) : Type u)) (Q : Y.Modules) [Q.IsQuasicoherent]
+    (c : M ≃ₗ[Γ(Y, U.val)] Γ(Q, U.val)) :
+    let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom ⋙
+      Scheme.Modules.pushforward U.val.ι
+    let L := (tilde.functor Γ(Y, U.val)).obj M
+    ∃ t : (T.obj M).over U.val ≅ Q.over U.val, ∀ x,
+      t.hom.val.app (op (Over.mk (𝟙 U.val)))
+        ((Scheme.Modules.restrictAppIso U.property.isoSpec.hom L (U.val.ι ⁻¹ᵁ U.val)).inv
           (L.val.map (homOfLE le_top).op ((tilde.adjunction.unit.app M) x))) = c x := by
   intro T L
   obtain ⟨d, hD, hd⟩ := exists_selfTor_affine_chart_sections U M
-  have : ((T.obj M).restrict U.1.ι).IsQuasicoherent := hD
-  have := Scheme.Modules.isQuasicoherent_restrictFunctor U.1.ι Q
+  have : ((T.obj M).restrict U.val.ι).IsQuasicoherent := hD
+  have := Scheme.Modules.isQuasicoherent_restrictFunctor U.val.ι Q
   obtain ⟨t, ht⟩ := affine_iso_of_section_equiv U (T.obj M) Q (d.symm.trans c)
   refine ⟨t, fun x ↦ ?_⟩
   rw [← hd x, ht]
@@ -176,20 +176,20 @@ theorem exists_selfTor_ambient_resolution_charts
         (SheafOfModules.{u} (moduleRings Y.toRingedSpace)) (-(n : ℤ))).obj
           (S.obj B ⊗ S.obj B))
     let T := fun U : Y.affineOpens ↦
-      tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom ⋙
-        Scheme.Modules.pushforward U.1.ι
+      tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom ⋙
+        Scheme.Modules.pushforward U.val.ι
     let s := fun (U : Y.affineOpens)
-      (M : ModuleCat.{u} (Γ(Y, U.1) : Type u)) (x : M) ↦
-        let L := (tilde.functor Γ(Y, U.1)).obj M
-        (Scheme.Modules.restrictAppIso U.2.isoSpec.hom L
-          (U.1.ι ⁻¹ᵁ U.1)).inv
+      (M : ModuleCat.{u} (Γ(Y, U.val) : Type u)) (x : M) ↦
+        let L := (tilde.functor Γ(Y, U.val)).obj M
+        (Scheme.Modules.restrictAppIso U.property.isoSpec.hom L
+          (U.val.ι ⁻¹ᵁ U.val)).inv
           (L.val.map (homOfLE le_top).op ((tilde.adjunction.unit.app M) x))
     ∃ t : ∀ U : Y.affineOpens,
-        ((T U).obj _).over (U.1) ≅ Q.over (U.1),
-      ∀ (V U : Y.affineOpens) (h : V.1 ≤ U.1)
-        (_hbasic : ∃ f : Γ(Y, U.1), Y.basicOpen f = V.1),
-          let A := (Γ(Y, U.1) : Type u)
-          let C := (Γ(Y, V.1) : Type u)
+        ((T U).obj _).over (U.val) ≅ Q.over (U.val),
+      ∀ (V U : Y.affineOpens) (h : V.val ≤ U.val)
+        (_hbasic : ∃ f : Γ(Y, U.val), Y.basicOpen f = V.val),
+          let A := (Γ(Y, U.val) : Type u)
+          let C := (Γ(Y, V.val) : Type u)
           let I := i.ker.ideal U
           let J := i.ker.ideal V
           let φ := (Y.presheaf.map (homOfLE h).op).hom
@@ -218,25 +218,25 @@ theorem exists_selfTor_ambient_resolution_charts
             (t U).hom.val.app (op (Over.mk (homOfLE (h))))
                 (((T U).obj _).val.map (homOfLE (h)).op
                   (s U _ x)) =
-              (t V).hom.val.app (op (Over.mk (𝟙 (V.1))))
+              (t V).hom.val.app (op (Over.mk (𝟙 (V.val))))
                 (s V _ (q x)) := by
   classical
   intro B S Q T s₀
   let M := fun U : Y.affineOpens ↦
-    ((tensorRight (ModuleCat.of (Γ(Y, U.1) : Type u)
-      ((Γ(Y, U.1) : Type u) ⧸ i.ker.ideal U))).leftDerived n).obj
-      (ModuleCat.of (Γ(Y, U.1) : Type u) ((Γ(Y, U.1) : Type u) ⧸ i.ker.ideal U))
+    ((tensorRight (ModuleCat.of (Γ(Y, U.val) : Type u)
+      ((Γ(Y, U.val) : Type u) ⧸ i.ker.ideal U))).leftDerived n).obj
+      (ModuleCat.of (Γ(Y, U.val) : Type u) ((Γ(Y, U.val) : Type u) ⧸ i.ker.ideal U))
   let s := fun (U : Y.affineOpens) (x : M U) ↦ s₀ U (M U) x
   have : Q.IsQuasicoherent := selfTor_ambient_isQuasicoherent i n
   obtain ⟨c, hc⟩ := exists_selfTor_ambient_section_coordinates.{u, w} i n
   choose t ht using fun U ↦ affine_iso_of_chart_coordinates U (M U) Q (c U)
   refine ⟨t, ?_⟩
   intro V U h hbasic A C I J φ P R TA TC ψ a k hψ ha hk e q x
-  let f : Over.mk (homOfLE h) ⟶ Over.mk (𝟙 U.1) := Over.homMk (homOfLE h)
+  let f : Over.mk (homOfLE h) ⟶ Over.mk (𝟙 U.val) := Over.homMk (homOfLE h)
   have hn := congr($((t U).hom.val.naturality f.op) (s U x))
   change (t U).hom.val.app (op (Over.mk (homOfLE h)))
       (((T U).obj (M U)).val.map (homOfLE h).op (s U x)) =
-    Q.val.map (homOfLE h).op ((t U).hom.val.app (op (Over.mk (𝟙 U.1))) (s U x)) at hn
+    Q.val.map (homOfLE h).op ((t U).hom.val.app (op (Over.mk (𝟙 U.val))) (s U x)) at hn
   rw [ht U x] at hn
   exact hn.trans ((hc V U h hbasic ψ a k hψ ha hk x).trans (ht V _).symm)
 

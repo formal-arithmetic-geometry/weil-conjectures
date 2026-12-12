@@ -75,7 +75,7 @@ theorem rank_shiftSpan_le_finrank_shiftSpan_algebraMap_comp (a : ℕ → K)
   have hu : LinearIndependent K fun i : s => ((i : shiftSpan K a) : ℕ → K) :=
     hs.map' (shiftSpan K a).subtype (Submodule.ker_subtype _)
   have hmem : ∀ i : s, algebraMap K L ∘ ((i : shiftSpan K a) : ℕ → K)
-      ∈ shiftSpan L (algebraMap K L ∘ a) := fun i => algebraMap_comp_mem_shiftSpan L i.1.2
+      ∈ shiftSpan L (algebraMap K L ∘ a) := fun i => algebraMap_comp_mem_shiftSpan L i.val.property
   have hw : LinearIndependent L fun i : s =>
       (⟨_, hmem i⟩ : shiftSpan L (algebraMap K L ∘ a)) :=
     LinearIndependent.of_comp (shiftSpan L (algebraMap K L ∘ a)).subtype

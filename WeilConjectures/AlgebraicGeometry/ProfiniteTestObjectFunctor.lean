@@ -208,7 +208,7 @@ private theorem profinite_cover_preserving :
   exact ⟨S a, f a, 𝟙 _, hmem a, (Category.id_comp _).symm⟩
 
 local instance (X : Scheme.{u}) : HasCoproducts.{u} (Over X) :=
-  fun _ ↦ Over.instHasColimitsOfShape
+  ⟨fun _ ↦ Over.instHasColimitsOfShape⟩
 
 /-- The relative profinite test functor is independent of finite-quotient presentation,
 preserves finite limits and finite disjoint unions, and takes finite jointly surjective

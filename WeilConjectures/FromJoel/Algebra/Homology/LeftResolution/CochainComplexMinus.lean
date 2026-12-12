@@ -91,13 +91,13 @@ variable [HasFiniteCoproducts C]
 
 instance (K : CochainComplex.Minus A) :
     (Λ.bicomplexFunctor.obj K.obj).HasTotal (ComplexShape.up ℤ) := by
-  obtain ⟨i, hi⟩ := K.2
+  obtain ⟨i, hi⟩ := K.property
   exact HomologicalComplex₂.hasTotal_of_isStrictlyLE _ i 0
 
 instance (K : CochainComplex.Minus A) :
     ((ι.mapHomologicalComplex₂ _ _).obj (Λ.bicomplexFunctor.obj K.obj)).HasTotal
       (ComplexShape.up ℤ) := by
-  obtain ⟨i, hi⟩ := K.2
+  obtain ⟨i, hi⟩ := K.property
   exact HomologicalComplex₂.hasTotal_of_isStrictlyLE _ i 0
 
 set_option backward.defeqAttrib.useBackward true in
@@ -200,7 +200,7 @@ lemma totalπ'_naturality :
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 instance : QuasiIso (Λ.totalπ' K) := by
-  obtain ⟨i, hi⟩ := K.2
+  obtain ⟨i, hi⟩ := K.property
   apply HomologicalComplex₂.total.quasiIso_map_of_isStrictlyGE_of_isStrictlyLE _ i 0
   dsimp [bicomplexπ]
   infer_instance
@@ -210,7 +210,7 @@ variable [ι.Additive]
 noncomputable instance : ι.PreservesTotalComplex ((bicomplexFunctor Λ).obj K.obj)
     (ComplexShape.up ℤ) := by
   apply Nonempty.some
-  have ⟨i, hi⟩ := K.2
+  have ⟨i, hi⟩ := K.property
   exact ⟨HomologicalComplex₂.preservesTotal_of_isStrictlyLE _ i 0 ι⟩
 
 noncomputable def totalπ :
@@ -225,7 +225,7 @@ instance : QuasiIso (Λ.totalπ K) := by
 
 noncomputable def minusResolutionFunctor : CochainComplex.Minus A ⥤ CochainComplex.Minus C where
   obj K := ⟨((Λ.bicomplexFunctor.obj K.obj).total (ComplexShape.up ℤ)), by
-    obtain ⟨i, hi⟩ := K.2
+    obtain ⟨i, hi⟩ := K.property
     exact ⟨i, inferInstance⟩⟩
   map {K L} φ := ObjectProperty.homMk
     (HomologicalComplex₂.total.map (Λ.bicomplexFunctor.map φ.hom) (ComplexShape.up ℤ))

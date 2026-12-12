@@ -207,15 +207,15 @@ private theorem quotient_basis (ℓ : ℕ) [Fact ℓ.Prime]
     let : Algebra A B := (a.comp ULift.ringEquiv.toRingHom).toAlgebra
     ∃ d : ℕ, Nonempty (Module.Basis (Fin d) A B) := by
   classical
-  let O := Padic.coefficientExtensionIntegers ℓ E.1
-  let : Algebra ℤ_[ℓ] O := (Scheme.purTwistIntegersMap ℓ E.1).toAlgebra
-  obtain ⟨d, ⟨b⟩⟩ := Scheme.purTwistIntegralBasis ℓ E.1
+  let O := Padic.coefficientExtensionIntegers ℓ E.val
+  let : Algebra ℤ_[ℓ] O := (Scheme.purTwistIntegersMap ℓ E.val).toAlgebra
+  obtain ⟨d, ⟨b⟩⟩ := Scheme.purTwistIntegralBasis ℓ E.val
   let I : Ideal ℤ_[ℓ] := Ideal.span {(ℓ : ℤ_[ℓ]) ^ (n + 1)}
   let Q := O ⧸ I.map (algebraMap ℤ_[ℓ] O)
   let : Algebra (ℤ_[ℓ] ⧸ I) Q :=
     Ideal.Quotient.algebraQuotientOfLEComap Ideal.le_comap_map
   let eT := Algebra.TensorProduct.quotIdealMapEquivQuotTensor O I
-  let eO : O ≃+* PadicAlgCl.integers ℓ E.1 := RingEquiv.subringCongr (spIntegers_eq ℓ E)
+  let eO : O ≃+* PadicAlgCl.integers ℓ E.val := RingEquiv.subringCongr (spIntegers_eq ℓ E)
   let eQ : Q ≃+* spEllQuotient ℓ E n :=
     Ideal.quotientEquiv _ _ eO (by
       simp only [I, spTateEllIdeal, Ideal.map_span, Set.image_singleton, map_pow, map_natCast])

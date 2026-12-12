@@ -211,7 +211,12 @@ theorem IsCurve.assertions_iff {k : Type u} [Field k] {X : Scheme.{u}} (f : X �
         IsCurve.FiniteOfInvertibleOrder Λ F k ∧ IsCurve.FiniteOfIsProper Λ f F ∧
         IsCurve.BaseChangeOfInvertibleOrder Λ f F ∧ IsCurve.BaseChangeOfIsProper Λ f F ∧
         IsCurve.SurjectiveRestrictionTwo Λ F :=
-  ⟨fun h ↦ ⟨h.1, @h.2, h.3, @h.4, @h.5, @h.6, @h.7, @h.8⟩,
+  ⟨fun h ↦ ⟨h.subsingleton_of_two_lt, @h.subsingleton_of_one_lt_of_isAffine,
+      h.subsingleton_of_one_lt_of_isPrimaryTorsionSheaf,
+          @h.finite_of_isTorsionSheafOfInvertibleOrder, @h.finite_of_isProper,
+              @h.bijective_cohomologyMap_of_isTorsionSheafOfInvertibleOrder,
+                  @h.bijective_cohomologyMap_of_isProper,
+                      @h.surjective_cohomologyMap_of_isOpenImmersion⟩,
     fun ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈⟩ ↦ ⟨h₁, @h₂, h₃, @h₄, @h₅, @h₆, @h₇, @h₈⟩⟩
 
 end AlgebraicGeometry

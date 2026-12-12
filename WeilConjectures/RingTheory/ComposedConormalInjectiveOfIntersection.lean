@@ -139,12 +139,11 @@ theorem Cotangent.toComp_injective_of_intersection
         (algebraMap E.Ring C) (i.toRingHom x)
       exact i.algebraMap_toRingHom x |>.symm)
   let ePoly : E.Ring ≃ₐ[P.toExtension.Ring] MvPolynomial ι P.toExtension.Ring :=
-    { MvPolynomial.sumRingEquiv A ι σ with
-      commutes' := fun x ↦ by
-        change MvPolynomial.sumRingEquiv A ι σ ((Q.toComp P).toAlgHom x) =
-          MvPolynomial.C x
-        rw [Generators.toComp_toAlgHom]
-        exact DFunLike.congr_fun (MvPolynomial.sumAlgEquiv_comp_rename_inr A ι σ) x }
+    .ofCommutes (MvPolynomial.sumRingEquiv A ι σ) fun x ↦ by
+      change MvPolynomial.sumRingEquiv A ι σ ((Q.toComp P).toAlgHom x) =
+        MvPolynomial.C x
+      rw [Generators.toComp_toAlgHom]
+      exact DFunLike.congr_fun (MvPolynomial.sumAlgEquiv_comp_rename_inr A ι σ) x
   have : Module.Flat P.toExtension.Ring E.Ring :=
     Module.Flat.of_linearEquiv ePoly.toLinearEquiv
   let J := P.toExtension.ker.map (algebraMap P.toExtension.Ring E.Ring)

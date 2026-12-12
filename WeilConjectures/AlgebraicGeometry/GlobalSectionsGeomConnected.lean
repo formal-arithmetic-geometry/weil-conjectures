@@ -30,6 +30,7 @@ theorem globalSectionsRingHom_bijective_iff_geometricallyConnected
     Function.Bijective (globalSectionsRingHom k (X := X)) ↔
       GeometricallyConnected (X ↘ Spec (.of k)) :=
   ⟨fun h ↦ globalSectionsBijective_iff_geometricallyConnected.mp ⟨h⟩,
-    fun h ↦ (globalSectionsBijective_iff_geometricallyConnected.mpr h).1⟩
+    fun h ↦ (globalSectionsBijective_iff_geometricallyConnected.mpr
+        h).bijective_globalSectionsRingHom⟩
 
 end AlgebraicGeometry.Scheme

@@ -61,6 +61,147 @@ private theorem prefix_span_update
   · have hki : k ≠ i := by intro h; subst k; omega
     exact ⟨k, hk, by simpa only [Function.update_of_ne hki] using hy⟩
 
+/-- The induction statement of `exists_popescu_coefficient_induction`: the first `j` parameters
+have been rescaled, with coefficients in an Artinian coefficient solution. -/
+@[reducible] private def CoefficientInductionState {k : Type u} {A : Type v} {Λ : Type w}
+    [Field k] [CommRing A] [CommRing Λ] [Algebra k A] [Algebra k Λ]
+    (α : A →ₐ[k] Λ) (q : PrimeSpectrum Λ) (N d c s : ℕ) (a : Fin s → A) {m₀ : ℕ}
+    (φ₀ : MvPolynomial (Fin m₀) k →ₐ[k] Λ) (uP : Fin d → MvPolynomial (Fin m₀) k) (j : ℕ) :
+    Prop :=
+  let P := MvPolynomial (Fin m₀) k
+  let p₀ := q.asIdeal.comap φ₀.toRingHom
+  let n := N + d * (8 * c)
+  let B := P ⧸ p₀ ^ n
+  let L := Localization.AtPrime q.asIdeal
+  let K := IsLocalRing.maximalIdeal L ^ n
+  let uΛ : Fin d → Λ := fun i ↦ φ₀ (uP i)
+  let res : Λ →+* L ⧸ K := (Ideal.Quotient.mk K).comp (algebraMap Λ L)
+  ∃ (D : Type (max u v w)) (_ : CommRing D) (_ : IsLocalRing D)
+    (_ : IsArtinianRing D) (_ : Algebra k D) (_ : Algebra B D)
+    (_ : IsScalarTower k B D),
+    EssentiallySmooth B D ∧
+    ∃ (fA : A →ₐ[k] D) (g : D →+* L ⧸ K),
+      IsLocalRing (L ⧸ K) ∧ IsLocalHom g ∧ g.Flat ∧
+      (∀ z : P, g (algebraMap B D (Ideal.Quotient.mk (p₀ ^ n) z)) =
+        res (φ₀ z)) ∧
+      (∀ x, g (fA x) = res (α x)) ∧
+      ∃ (t : Fin d → Λ) (ell : Fin d × Fin s → Λ),
+        ∀ i, i.val < j →
+          t i ∉ q.asIdeal ∧
+          (uΛ i * t i) ^ (2 * N) = ∑ k : Fin s, ell (i, k) * α (a k) ∧
+          (∀ x : Λ ⧸ Ideal.span {y | ∃ k : Fin d, k.val < i.val ∧
+            y = (uΛ k * t k) ^ (c * 8)},
+            (uΛ i * t i) • x = 0 ↔ (uΛ i * t i) ^ 2 • x = 0) ∧
+          res (t i) ∈ Set.range g ∧
+          (∀ k, res (ell (i, k)) ∈ Set.range g)
+
+private theorem coefficientInductionState_succ {k : Type u} {A : Type v} {Λ : Type w}
+    [Field k] [CommRing A] [CommRing Λ] [Algebra k A] [Algebra k Λ] [IsNoetherianRing Λ]
+    (p : ℕ) [CharP k p] (hp : 0 < p) (α : A →ₐ[k] Λ) (q : PrimeSpectrum Λ) (N : ℕ)
+    (hN : 0 < N) (d s c : ℕ) (hc : 0 < c) (a : Fin s → A)
+    (hpower' : IsLocalRing.maximalIdeal (Localization.AtPrime q.asIdeal) ^ N ≤
+      (Ideal.span (Set.range (fun j ↦ α (a j)))).map
+        (algebraMap Λ (Localization.AtPrime q.asIdeal)))
+    {m₀ : ℕ} (φ₀ : MvPolynomial (Fin m₀) k →ₐ[k] Λ) (uP : Fin d → MvPolynomial (Fin m₀) k)
+    (huP : ∀ i, uP i ∈ q.asIdeal.comap φ₀.toRingHom)
+    (hsequence : RingTheory.Sequence.IsRegular (Localization.AtPrime q.asIdeal)
+      (List.ofFn (fun i ↦ algebraMap Λ (Localization.AtPrime q.asIdeal) (φ₀ (uP i)))))
+    (j : ℕ) (hj : j + 1 ≤ d) (ih : CoefficientInductionState α q N d c s a φ₀ uP j) :
+    CoefficientInductionState α q N d c s a φ₀ uP (j + 1) := by
+  classical
+  let P := MvPolynomial (Fin m₀) k
+  let p₀ := q.asIdeal.comap φ₀.toRingHom
+  let n := N + d * (8 * c)
+  let B := P ⧸ p₀ ^ n
+  let L := Localization.AtPrime q.asIdeal
+  let K := IsLocalRing.maximalIdeal L ^ n
+  let uΛ : Fin d → Λ := fun i ↦ φ₀ (uP i)
+  let res : Λ →+* L ⧸ K := (Ideal.Quotient.mk K).comp (algebraMap Λ L)
+  have hnN : N ≤ n := by dsimp [n]; omega
+  have hu : ∀ i, uΛ i ∈ q.asIdeal := huP
+  obtain ⟨D, hD, hlocal, hart, hkD, hBD, htower, hsmooth, fA, g,
+    hS, hg, hflat, hB, hA, t, ell, hprev⟩ := ih
+  let : CommRing D := hD
+  let : Algebra k D := hkD
+  let : Algebra B D := hBD
+  have : IsLocalRing D := hlocal
+  have : IsArtinianRing D := hart
+  have : IsScalarTower k B D := htower
+  have : IsLocalRing (L ⧸ K) := hS
+  have : IsLocalHom g := hg
+  have hgk (x : k) : g (algebraMap k D x) = algebraMap k (L ⧸ K) x := by
+    rw [IsScalarTower.algebraMap_apply k B D]
+    change g (algebraMap B D (Ideal.Quotient.mk (p₀ ^ n) (MvPolynomial.C x))) = _
+    rw [hB]
+    change Ideal.Quotient.mk K (algebraMap Λ L (φ₀ (algebraMap k P x))) = _
+    rw [φ₀.commutes]
+    rfl
+  have hinc (i : Fin d) : res (uΛ i) ∈ Set.range g :=
+    ⟨algebraMap B D (Ideal.Quotient.mk (p₀ ^ n) (uP i)), hB (uP i)⟩
+  let i : Fin d := ⟨j, by omega⟩
+  obtain ⟨l, e, hl, he, hker, D', hD', hlocal', hart', hkD', h, g',
+    hg', hflat', hsmooth', hcomp, hlift, helift⟩ :=
+    exists_popescu_coefficient_step p hp q N n hN hnN d s c hc uΛ hu hsequence
+      (fun k ↦ α (a k)) hpower' D g hflat hgk (fun k ↦ fA (a k))
+      (fun k ↦ hA (a k)) hinc i t (fun k hk ↦ (hprev k hk).1)
+  let : CommRing D' := hD'
+  let : Algebra k D' := hkD'
+  let : Algebra B D' := (h.toRingHom.comp (algebraMap B D)).toAlgebra
+  have : IsLocalRing D' := hlocal'
+  have : IsArtinianRing D' := hart'
+  have : IsScalarTower k B D' := IsScalarTower.of_algebraMap_eq fun x ↦ by
+    change algebraMap k D' x = h (algebraMap B D (algebraMap k B x))
+    rw [← IsScalarTower.algebraMap_apply k B D, h.commutes]
+  have hAlg : (algebraMap B D).toAlgebra = (inferInstance : Algebra B D) :=
+    Algebra.algebra_ext _ _ fun _ ↦ rfl
+  have hsmooth0 : letI : Algebra B D := (algebraMap B D).toAlgebra;
+      EssentiallySmooth B D := by
+    rw [hAlg]
+    exact hsmooth
+  have hsm : EssentiallySmooth B D' :=
+    RingHom.essentiallySmooth_comp (algebraMap B D) h.toRingHom hsmooth0 hsmooth'
+  have hge (x : D) : g' (h x) = g x := congrArg (fun f ↦ f x) hcomp
+  have preserve {x : L ⧸ K} (hx : x ∈ Set.range g) : x ∈ Set.range g' := by
+    obtain ⟨y, rfl⟩ := hx
+    exact ⟨h y, hge y⟩
+  let t' := Function.update t i l
+  let ell' : Fin d × Fin s → Λ := fun ij ↦ if ij.1 = i then e ij.2 else ell ij
+  refine ⟨D', hD', hlocal', hart', hkD', inferInstance, inferInstance, hsm,
+    h.comp fA, g', hS, hg', hflat', ?_, ?_, t', ell', ?_⟩
+  · intro z
+    exact (hge _).trans (hB z)
+  · intro x
+    exact (hge _).trans (hA x)
+  · intro k hk
+    have hkji : k.val ≤ i.val := by dsimp [i]; omega
+    have hI := prefix_span_update uΛ t i l (c * 8) k hkji
+    by_cases hki : k = i
+    · subst k
+      refine ⟨?_, ?_, ?_, ?_, ?_⟩
+      · simpa [t'] using hl
+      · simpa [t', ell'] using he
+      · change ∀ x : Λ ⧸ Ideal.span {y | ∃ k : Fin d, k.val < i.val ∧
+            y = (uΛ k * Function.update t i l k) ^ (c * 8)}, _
+        rw [hI]
+        simpa only [t', Function.update_self] using hker
+      · simpa [t', res] using hlift
+      · simpa [ell', res] using helift
+    · have hkj : k.val < j := by
+        have : k.val ≠ i.val := fun heq ↦ hki (Fin.ext heq)
+        dsimp [i] at hkji this
+        omega
+      obtain ⟨hkt, hke, hkk, hklift, hkell⟩ := hprev k hkj
+      refine ⟨?_, ?_, ?_, ?_, ?_⟩
+      · simpa [t', Function.update_of_ne hki] using hkt
+      · simpa [t', ell', hki, Function.update_of_ne hki] using hke
+      · change ∀ x : Λ ⧸ Ideal.span {y | ∃ j : Fin d, j.val < k.val ∧
+            y = (uΛ j * Function.update t i l j) ^ (c * 8)}, _
+        rw [hI]
+        simpa only [t', Function.update_of_ne hki] using hkk
+      · simpa [t', Function.update_of_ne hki] using preserve hklift
+      · intro a
+        simpa [ell', hki] using preserve (hkell a)
+
 /-- Rescale fixed polynomial parameters in `Λ` while retaining an Artinian coefficient
 solution. -/
 theorem exists_popescu_coefficient_induction
@@ -178,25 +319,7 @@ theorem exists_popescu_coefficient_induction
       (Ideal.span (Set.range (fun j ↦ α (a j)))).map (algebraMap Λ L) := by
     rw [hz]
     exact hpower
-  let T (j : ℕ) : Prop :=
-    ∃ (D : Type (max u v w)) (_ : CommRing D) (_ : IsLocalRing D)
-      (_ : IsArtinianRing D) (_ : Algebra k D) (_ : Algebra B D)
-      (_ : IsScalarTower k B D),
-      EssentiallySmooth B D ∧
-      ∃ (fA : A →ₐ[k] D) (g : D →+* L ⧸ K),
-        IsLocalRing (L ⧸ K) ∧ IsLocalHom g ∧ g.Flat ∧
-        (∀ z : P, g (algebraMap B D (Ideal.Quotient.mk (p₀ ^ n) z)) =
-          res (φ₀ z)) ∧
-        (∀ x, g (fA x) = res (α x)) ∧
-        ∃ (t : Fin d → Λ) (ell : Fin d × Fin s → Λ),
-          ∀ i, i.val < j →
-            t i ∉ q.asIdeal ∧
-            (uΛ i * t i) ^ (2 * N) = ∑ k : Fin s, ell (i, k) * α (a k) ∧
-            (∀ x : Λ ⧸ Ideal.span {y | ∃ k : Fin d, k.val < i.val ∧
-              y = (uΛ k * t k) ^ (c * 8)},
-              (uΛ i * t i) • x = 0 ↔ (uΛ i * t i) ^ 2 • x = 0) ∧
-            res (t i) ∈ Set.range g ∧
-            (∀ k, res (ell (i, k)) ∈ Set.range g)
+  let T := CoefficientInductionState α q N d c s a φ₀ uP
   have hT : ∀ j, j ≤ d → T j := by
     intro j
     induction j with
@@ -211,89 +334,8 @@ theorem exists_popescu_coefficient_induction
       intro i hi
       omega
     | succ j ih =>
-      intro hj
-      obtain ⟨D, hD, hlocal, hart, hkD, hBD, htower, hsmooth, fA, g,
-        hS, hg, hflat, hB, hA, t, ell, hprev⟩ := ih (by omega)
-      let : CommRing D := hD
-      let : Algebra k D := hkD
-      let : Algebra B D := hBD
-      have : IsLocalRing D := hlocal
-      have : IsArtinianRing D := hart
-      have : IsScalarTower k B D := htower
-      have : IsLocalRing (L ⧸ K) := hS
-      have : IsLocalHom g := hg
-      have hgk (x : k) : g (algebraMap k D x) = algebraMap k (L ⧸ K) x := by
-        rw [IsScalarTower.algebraMap_apply k B D]
-        change g (algebraMap B D (Ideal.Quotient.mk (p₀ ^ n) (MvPolynomial.C x))) = _
-        rw [hB]
-        change Ideal.Quotient.mk K (algebraMap Λ L (φ₀ (algebraMap k P x))) = _
-        rw [φ₀.commutes]
-        rfl
-      have hinc (i : Fin d) : res (uΛ i) ∈ Set.range g :=
-        ⟨algebraMap B D (Ideal.Quotient.mk (p₀ ^ n) (uP i)), hB (uP i)⟩
-      let i : Fin d := ⟨j, by omega⟩
-      obtain ⟨l, e, hl, he, hker, D', hD', hlocal', hart', hkD', h, g',
-        hg', hflat', hsmooth', hcomp, hlift, helift⟩ :=
-        exists_popescu_coefficient_step p hp q N n hN hnN d s c hc uΛ hu hsequence
-          (fun k ↦ α (a k)) hpower' D g hflat hgk (fun k ↦ fA (a k))
-          (fun k ↦ hA (a k)) hinc i t (fun k hk ↦ (hprev k hk).1)
-      let : CommRing D' := hD'
-      let : Algebra k D' := hkD'
-      let : Algebra B D' := (h.toRingHom.comp (algebraMap B D)).toAlgebra
-      have : IsLocalRing D' := hlocal'
-      have : IsArtinianRing D' := hart'
-      have : IsScalarTower k B D' := IsScalarTower.of_algebraMap_eq fun x ↦ by
-        change algebraMap k D' x = h (algebraMap B D (algebraMap k B x))
-        rw [← IsScalarTower.algebraMap_apply k B D, h.commutes]
-      have hAlg : (algebraMap B D).toAlgebra = (inferInstance : Algebra B D) :=
-        Algebra.algebra_ext _ _ fun _ ↦ rfl
-      have hsmooth0 : letI : Algebra B D := (algebraMap B D).toAlgebra;
-          EssentiallySmooth B D := by
-        rw [hAlg]
-        exact hsmooth
-      have hsm : EssentiallySmooth B D' :=
-        RingHom.essentiallySmooth_comp (algebraMap B D) h.toRingHom hsmooth0 hsmooth'
-      have hge (x : D) : g' (h x) = g x := congrArg (fun f ↦ f x) hcomp
-      have preserve {x : L ⧸ K} (hx : x ∈ Set.range g) : x ∈ Set.range g' := by
-        obtain ⟨y, rfl⟩ := hx
-        exact ⟨h y, hge y⟩
-      let t' := Function.update t i l
-      let ell' : Fin d × Fin s → Λ := fun ij ↦ if ij.1 = i then e ij.2 else ell ij
-      refine ⟨D', hD', hlocal', hart', hkD', inferInstance, inferInstance, hsm,
-        h.comp fA, g', hS, hg', hflat', ?_, ?_, t', ell', ?_⟩
-      · intro z
-        exact (hge _).trans (hB z)
-      · intro x
-        exact (hge _).trans (hA x)
-      · intro k hk
-        have hkji : k.val ≤ i.val := by dsimp [i]; omega
-        have hI := prefix_span_update uΛ t i l (c * 8) k hkji
-        by_cases hki : k = i
-        · subst k
-          refine ⟨?_, ?_, ?_, ?_, ?_⟩
-          · simpa [t'] using hl
-          · simpa [t', ell'] using he
-          · change ∀ x : Λ ⧸ Ideal.span {y | ∃ k : Fin d, k.val < i.val ∧
-                y = (uΛ k * Function.update t i l k) ^ (c * 8)}, _
-            rw [hI]
-            simpa only [t', Function.update_self] using hker
-          · simpa [t', res] using hlift
-          · simpa [ell', res] using helift
-        · have hkj : k.val < j := by
-            have : k.val ≠ i.val := fun heq ↦ hki (Fin.ext heq)
-            dsimp [i] at hkji this
-            omega
-          obtain ⟨hkt, hke, hkk, hklift, hkell⟩ := hprev k hkj
-          refine ⟨?_, ?_, ?_, ?_, ?_⟩
-          · simpa [t', Function.update_of_ne hki] using hkt
-          · simpa [t', ell', hki, Function.update_of_ne hki] using hke
-          · change ∀ x : Λ ⧸ Ideal.span {y | ∃ j : Fin d, j.val < k.val ∧
-                y = (uΛ j * Function.update t i l j) ^ (c * 8)}, _
-            rw [hI]
-            simpa only [t', Function.update_of_ne hki] using hkk
-          · simpa [t', Function.update_of_ne hki] using preserve hklift
-          · intro a
-            simpa [ell', hki] using preserve (hkell a)
+      exact fun hj ↦ coefficientInductionState_succ p hp α q N hN d s c hc a hpower' φ₀ uP huP
+        hsequence j hj (ih (by omega))
   obtain ⟨D, hD, hlocal, hart, hkD, hBD, htower, hsmooth, fA, g,
     hS, hg, hflat, hB, hA, t, ell, hprev⟩ := hT d le_rfl
   let : CommRing D := hD

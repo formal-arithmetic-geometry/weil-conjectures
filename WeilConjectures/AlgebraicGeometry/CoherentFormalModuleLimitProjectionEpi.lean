@@ -31,15 +31,15 @@ namespace AlgebraicGeometry
 set_option backward.isDefEq.respectTransparency false in
 private theorem affine_surjective_of_epi {Y : Scheme.{u}} {M N : Y.Modules}
     [M.IsQuasicoherent] [N.IsQuasicoherent] (φ : M ⟶ N) [Epi φ]
-    (U : Y.affineOpens) : Function.Surjective (φ.app U.1) := by
+    (U : Y.affineOpens) : Function.Surjective (φ.app U.val) := by
   have hker := (Scheme.Modules.quasiCoherent_cokernel_image φ).2.2.2.2.2.2.2.2 U
   have hz : cokernel.π φ = 0 := by
     apply (cancel_epi φ).1
     simp
   intro y
-  have hy : y ∈ LinearMap.range (φ.val.app (op U.1)).hom := by
+  have hy : y ∈ LinearMap.range (φ.val.app (op U.val)).hom := by
     rw [← hker.2.2.1]
-    change (cokernel.π φ).app U.1 y = 0
+    change (cokernel.π φ).app U.val y = 0
     rw [hz]
     rfl
   exact hy
@@ -54,7 +54,7 @@ theorem coherentFormalModule_limit_projection_epi {Y : Scheme.{u}} [IsNoetherian
     ((Scheme.Modules.isCoherent_iff_isQuasicoherent_and_isFiniteType Y _).mp
       (G.property.1 k)).1
   have hsurj (U : Y.affineOpens) (k : ℕ) :
-      Function.Surjective ((G.obj.map (homOfLE (Nat.le_succ k)).op).app U.1) := by
+      Function.Surjective ((G.obj.map (homOfLE (Nat.le_succ k)).op).app U.val) := by
     have := hqc k
     have := hqc (k + 1)
     obtain ⟨e, he⟩ := G.property.2.2 k
@@ -63,8 +63,8 @@ theorem coherentFormalModule_limit_projection_epi {Y : Scheme.{u}} [IsNoetherian
       dsimp [formalModuleQuotientπ]
       infer_instance
     exact affine_surjective_of_epi _ U
-  have hπ (U : Y.affineOpens) : Function.Surjective ((limit.π G.obj (op n)).app U.1) := by
-    let E := SheafOfModules.evaluation Y.ringCatSheaf (op U.1)
+  have hπ (U : Y.affineOpens) : Function.Surjective ((limit.π G.obj (op n)).app U.val) := by
+    let E := SheafOfModules.evaluation Y.ringCatSheaf (op U.val)
     let shift : ℕ ⥤ ℕ := (show Monotone (fun k : ℕ ↦ n + k) from
       fun _ _ h ↦ Nat.add_le_add_left h n).functor
     have : shift.Final := by
@@ -81,7 +81,7 @@ theorem coherentFormalModule_limit_projection_epi {Y : Scheme.{u}} [IsNoetherian
     have hp := Concrete.surjective_π_app_zero_of_surjective_map hc hs
     simpa only [E, shift, Nat.add_zero] using! hp
   have := hqc n
-  exact Scheme.Modules.epi_of_surjective_app _ (fun U : Y.affineOpens ↦ U.1)
-    (fun U ↦ U.2) (iSup_affineOpens_eq_top Y) hπ
+  exact Scheme.Modules.epi_of_surjective_app _ (fun U : Y.affineOpens ↦ U.val)
+    (fun U ↦ U.property) (iSup_affineOpens_eq_top Y) hπ
 
 end AlgebraicGeometry

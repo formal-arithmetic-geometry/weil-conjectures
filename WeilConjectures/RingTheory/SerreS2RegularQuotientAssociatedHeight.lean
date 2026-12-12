@@ -64,7 +64,7 @@ theorem Ideal.height_le_one_of_mem_associatedPrimes_regular_quotient
     exact (IsLocalization.AtPrime.to_map_mem_maximal_iff A p b).mpr hbmem
   have hreg : IsSMulRegular A (algebraMap R A b) := by
     have hb' := IsLocalization.nonZeroDivisors_le_comap (M := p.primeCompl) (S := A) hb
-    exact (isRegular_iff_mem_nonZeroDivisors.mpr hb').1.isSMulRegular
+    exact (isRegular_iff_mem_nonZeroDivisors.mpr hb').left.isSMulRegular
   have hJ : J = algebraMap R A b • (⊤ : Submodule A A) := by
     dsimp [J, I, f]
     rw [Submodule.localized'_span]

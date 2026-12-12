@@ -46,14 +46,14 @@ instance faithfulSMul_integers : FaithfulSMul (integers l E) (PadicAlgCl l) :=
 
 lemma algebraMap_integers_mem (E : IntermediateField ℚ_[l] (PadicAlgCl l)) (x : integers l E) :
     algebraMap (integers l E) (PadicAlgCl l) x ∈ E :=
-  (x : E).2
+  (x : E).property
 
 /-- The structure map `𝒪_E → ℚ̄_ℓ` is continuous. -/
 lemma continuous_algebraMap_integers :
     letI := normedFieldOfAlgebra l E
     Continuous (algebraMap (integers l E) (PadicAlgCl l)) :=
   letI := normedFieldOfAlgebra l E
-  (continuous_induced_dom (f := algebraMap E (PadicAlgCl l))).comp continuous_subtype_val
+  (continuous_induced_dom (f := algebraMap E (PadicAlgCl l))).comp continuous_subtypeVal
 
 /-- `𝒪_E` is a topological ring, as a subring of `E`. -/
 lemma isTopologicalRing_integers :
@@ -77,7 +77,7 @@ noncomputable def integersPadicIntHom : ℤ_[l] →+* integers l E :=
     change ‖algebraMap E (PadicAlgCl l) (algebraMap ℚ_[l] E z)‖₊ ≤ 1
     rw [← IsScalarTower.algebraMap_apply, ← NNReal.coe_le_coe, coe_nnNorm,
       PadicAlgCl.norm_extends]
-    exact z.2
+    exact z.property
 
 lemma algebraMap_integersPadicIntHom (z : ℤ_[l]) :
     algebraMap (integers l E) (PadicAlgCl l) (integersPadicIntHom l E z) =
@@ -93,7 +93,7 @@ lemma continuous_integersPadicIntHom :
   have : (algebraMap E (PadicAlgCl l)) ∘ (fun z : ℤ_[l] ↦ algebraMap ℚ_[l] E (z : ℚ_[l])) =
       (algebraMap ℚ_[l] (PadicAlgCl l)) ∘ (fun z : ℤ_[l] ↦ (z : ℚ_[l])) :=
     funext fun z ↦ (IsScalarTower.algebraMap_apply ℚ_[l] E (PadicAlgCl l) _).symm
-  exact this ▸ (continuous_algebraMap_padic l).comp continuous_subtype_val
+  exact this ▸ (continuous_algebraMap_padic l).comp continuous_subtypeVal
 
 end PadicAlgCl
 

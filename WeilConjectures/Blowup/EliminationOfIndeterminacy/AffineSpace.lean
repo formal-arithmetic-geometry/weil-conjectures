@@ -53,7 +53,7 @@ theorem exists_isAdmissible_extend_affineSpace [IsAffine X]
   set K : X.IdealSheafData := Scheme.IdealSheafData.ofIdealTop I₀ with hKdef
   have hKV₀ : K.ideal V₀ = I₀ := by
     rw [hKdef, Scheme.IdealSheafData.ofIdealTop_ideal]
-    have h1 : (homOfLE (le_top (a := V₀.1))).op = 𝟙 _ := rfl
+    have h1 : (homOfLE (le_top (a := V₀.val))).op = 𝟙 _ := rfl
     rw [h1, CategoryTheory.Functor.map_id, CommRingCat.hom_id, Ideal.map_id]
   have hgen : ∀ k, gen k ∈ K.ideal V₀ := fun k ↦ hKV₀ ▸ Ideal.subset_span ⟨k, rfl⟩
   have hspan : Ideal.span (Set.range gen) = K.ideal V₀ := hKV₀.symm
@@ -80,7 +80,7 @@ theorem exists_isAdmissible_extend_affineSpace [IsAffine X]
   have hPchart : ∀ i : ι, K.blowupMap ⁻¹ᵁ X.basicOpen (u i) ≤
       (K.blowupChart V₀ (hgen (Sum.inl i))).opensRange := by
     intro i x hx
-    have hxtop : x ∈ K.blowupMap ⁻¹ᵁ V₀.1 := trivial
+    have hxtop : x ∈ K.blowupMap ⁻¹ᵁ V₀.val := trivial
     obtain ⟨k, y, rfl⟩ := K.exists_mem_range_blowupChart_of_span V₀ hgen hspan hxtop
     have hxi : K.blowupMap (K.blowupChart V₀ (hgen k) y) ∈ X.basicOpen (u i) := hx
     rw [← Scheme.Hom.comp_apply, K.blowupChart_comp_blowupMap V₀ (hgen k),
@@ -89,8 +89,8 @@ theorem exists_isAdmissible_extend_affineSpace [IsAffine X]
         (reesX (K.ideal V₀) (gen k) (hgen k)) (u i)) := by
       have h1 : Spec.map (CommRingCat.ofHom (AffineBlowup.awayAlgebraMap (K.ideal V₀)
           (reesX (K.ideal V₀) (gen k) (hgen k)))) y ∈
-          V₀.2.fromSpec ⁻¹ᵁ X.basicOpen (u i) := hxi
-      exact (V₀.2.fromSpec_preimage_basicOpen (u i)).le h1
+          V₀.property.fromSpec ⁻¹ᵁ X.basicOpen (u i) := hxi
+      exact (V₀.property.fromSpec_preimage_basicOpen (u i)).le h1
     have hyN : y ∈ PrimeSpectrum.basicOpen (AffineBlowup.awayAlgebraMap (K.ideal V₀)
         (reesX (K.ideal V₀) (gen k) (hgen k)) (u i ^ N)) := by
       rw [map_pow, PrimeSpectrum.basicOpen_pow _ _ hNpos]
@@ -134,10 +134,10 @@ theorem exists_isAdmissible_extend_affineSpace [IsAffine X]
     have hcov2 : ∀ x : (K.blowupMap ⁻¹ᵁ U).toScheme,
         ∃ i y, (K.blowup.homOfLE (hPle i)) y = x := by
       intro x
-      have hxU : K.blowupMap x.1 ∈ ⨆ i : ι, X.basicOpen (u i) := by
-        rw [← hUeq]; exact x.2
+      have hxU : K.blowupMap x.val ∈ ⨆ i : ι, X.basicOpen (u i) := by
+        rw [← hUeq]; exact x.property
       obtain ⟨i, hxi⟩ := TopologicalSpace.Opens.mem_iSup.mp hxU
-      refine ⟨i, ⟨x.1, hxi⟩, (K.blowupMap ⁻¹ᵁ U).ι.isOpenEmbedding.injective ?_⟩
+      refine ⟨i, ⟨x.val, hxi⟩, (K.blowupMap ⁻¹ᵁ U).ι.isOpenEmbedding.injective ?_⟩
       rw [← Scheme.Hom.comp_apply, Scheme.homOfLE_ι]
       rfl
     refine Scheme.Cover.hom_ext (Scheme.Cover.mkOfCovers ι _

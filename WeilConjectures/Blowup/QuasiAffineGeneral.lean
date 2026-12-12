@@ -46,6 +46,33 @@ namespace AlgebraicGeometry
 
 variable {X : Scheme.{u}}
 
+private theorem ι_preimage_eq_of_inf_eq {X : Scheme.{u}} {A B C : X.Opens} (hCB : C ≤ B)
+    (h : A ⊓ B = C) : A.ι ⁻¹ᵁ B = A.ι ⁻¹ᵁ C := by
+  refine le_antisymm (fun x hx ↦ ?_) (A.ι.preimage_mono hCB)
+  have h1 : A.ι x ∈ (A : Set X) := by
+    rw [← Scheme.Opens.range_ι]
+    exact Set.mem_range_self x
+  have h2 : A.ι x ∈ ((A ⊓ B : X.Opens) : Set X) := ⟨h1, hx⟩
+  rw [h] at h2
+  exact h2
+
+private theorem pullback_condition_base_apply {X Y Z : Scheme.{u}} (f : X ⟶ Z) (g : Y ⟶ Z)
+    (z : (pullback f g : Scheme.{u})) :
+    f.base ((pullback.fst f g).base z) = g.base ((pullback.snd f g).base z) := by
+  have h2 : (pullback.fst f g ≫ f).base z = (pullback.snd f g ≫ g).base z := by
+    rw [pullback.condition]
+  simpa only [Scheme.Hom.comp_base, TopCat.coe_comp, Function.comp_apply] using h2
+
+private theorem isClosed_range_comp_of_isIso {A B C D : Scheme.{u}} (e : A ⟶ B) [IsIso e]
+    (a : B ⟶ C) (Φ : C ≅ D) (h : IsClosed (Set.range a)) :
+    IsClosed (Set.range (e ≫ a ≫ Φ.hom)) := by
+  have he : Function.Surjective ⇑e := (Scheme.homeoOfIso (asIso e)).surjective
+  have hrange : Set.range ⇑(e ≫ a ≫ Φ.hom) = ⇑Φ.hom '' Set.range ⇑a := by
+    simp only [Scheme.Hom.comp_base, TopCat.coe_comp]
+    rw [Set.range_comp, he.range_eq, Set.image_univ, Set.range_comp]
+  rw [hrange]
+  exact ((Scheme.homeoOfIso Φ).isClosed_image).mpr h
+
 /-- **Conrad's Theorem 2.4, Case 3**: elimination of indeterminacy for a quasi-affine
 morphism and two nested quasi-compact opens, with the centre of the blow-up disjoint from the
 *larger* open `V`. The case `U = V` is
@@ -119,14 +146,7 @@ theorem exists_isAdmissible_extend_of_isQuasiAffineHom_of_le
   obtain ⟨C, W₀, hUW₀, g₀, hg₀, hagree₀, hclosed₀, hdom₀⟩ :=
     exists_isAdmissible_extend_of_isQuasiAffineHom hU₀c f₀ hf₀q
   -- Step 4: extend the centre from `X₀` to the blow-up `X₁`
-  have hV₀ : X₀.ι ⁻¹ᵁ (π₁ ⁻¹ᵁ V) = U₀ := by
-    refine le_antisymm (fun x hx ↦ ?_) (X₀.ι.preimage_mono (π₁.preimage_mono hUV))
-    have h1 : X₀.ι x ∈ (X₀ : Set X₁) := by
-      rw [← Scheme.Opens.range_ι]
-      exact Set.mem_range_self x
-    have h2 : X₀.ι x ∈ ((X₀ ⊓ (π₁ ⁻¹ᵁ V) : X₁.Opens) : Set X₁) := ⟨h1, hx⟩
-    rw [hX₀V] at h2
-    exact h2
+  have hV₀ : X₀.ι ⁻¹ᵁ (π₁ ⁻¹ᵁ V) = U₀ := ι_preimage_eq_of_inf_eq (π₁.preimage_mono hUV) hX₀V
   obtain ⟨D, hmap, hmapw, hpbD⟩ :=
     IsAdmissible.exists_extend_of_disjoint (X := X₁) (A := X₀) (B := π₁ ⁻¹ᵁ V) hX₀c hV₁c
       C.I C.finiteType (by rw [hV₀]; exact C.disjoint_support)
@@ -247,13 +267,7 @@ theorem exists_isAdmissible_extend_of_isQuasiAffineHom_of_le
           ← Category.assoc, morphismRestrict_ι, Category.assoc, iso.inv_hom_id,
           Category.comp_id]
     -- pointwise form of the cartesian square upstairs
-    have hcond : ∀ z, p₁.base ((pullback.fst p₁ D.I.blowupMap).base z) =
-        D.I.blowupMap.base ((pullback.snd p₁ D.I.blowupMap).base z) := by
-      intro z
-      have h2 : (pullback.fst p₁ D.I.blowupMap ≫ p₁).base z =
-          (pullback.snd p₁ D.I.blowupMap ≫ D.I.blowupMap).base z := by
-        rw [pullback.condition]
-      simpa only [Scheme.Hom.comp_base, TopCat.coe_comp, Function.comp_apply] using h2
+    have hcond := pullback_condition_base_apply p₁ D.I.blowupMap
     -- the graph upstairs is closed
     have hclosed2 : IsClosed (Set.range (pullback.lift G W'.ι hG)) := by
       refine isClosed_of_isClosed_preimage_subtypeVal
@@ -276,13 +290,6 @@ theorem exists_isAdmissible_extend_of_isQuasiAffineHom_of_le
         exact hGrange ⟨w, rfl⟩
     -- transport along the comparison isomorphism
     rw [hΓ]
-    have he : Function.Surjective ⇑(iso.inv ∣_ W') :=
-      (Scheme.homeoOfIso (asIso (iso.inv ∣_ W'))).surjective
-    have hrange : Set.range ⇑((iso.inv ∣_ W') ≫ pullback.lift G W'.ι hG ≫ Φ.hom) =
-        ⇑Φ.hom '' Set.range ⇑(pullback.lift G W'.ι hG) := by
-      simp only [Scheme.Hom.comp_base, TopCat.coe_comp]
-      rw [Set.range_comp, he.range_eq, Set.image_univ, Set.range_comp]
-    rw [hrange]
-    exact ((Scheme.homeoOfIso Φ).isClosed_image).mpr hclosed2
+    exact isClosed_range_comp_of_isIso _ _ Φ hclosed2
 
 end AlgebraicGeometry

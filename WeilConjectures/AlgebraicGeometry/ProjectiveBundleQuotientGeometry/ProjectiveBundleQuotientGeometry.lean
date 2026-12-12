@@ -96,8 +96,8 @@ theorem projective_bundle_quotient_geometry (S : Scheme.{u}) (E : S.Modules)
     obtain ⟨α, hαscalar, hαgenerator, hαhomogeneous, hα⟩ :=
       line_quotient_trivialized_coefficients h E L q ψ hψ V W hWV e
     refine ⟨α, hαscalar, hαgenerator, hα, ?_⟩
-    exact hcanonical.2 W.1.toScheme W.1.ι inferInstance V
-      (by simpa only [W.1.ι_preimage_self] using W.1.ι.preimage_mono hWV)
+    exact hcanonical.2 W.val.toScheme W.val.ι inferInstance V
+      (by simpa only [W.val.ι_preimage_self] using W.val.ι.preimage_mono hWV)
       e α hαhomogeneous hα
   · intro T T' h u L q a hL hq ha
     obtain ⟨ψ, hψ, _, _, F, hF, _, _, _⟩ :=

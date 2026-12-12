@@ -100,7 +100,8 @@ lemma exists_comp_map_kernel_ι_smulLift [HasKernels C] [HasKernels D] (Φ : C �
     ext x
     simp only [smulLift, Category.assoc, zero_comp]
     erw [biproduct.lift_π]
-    rw [Linear.comp_smul, Category.comp_id, ← Category.id_comp g, ← Linear.smul_comp, hF _ x.2,
+    rw [Linear.comp_smul, Category.comp_id, ← Category.id_comp g, ← Linear.smul_comp, hF _
+        x.property,
       zero_comp]
   refine ⟨kernel.lift _ g hg ≫ inv (kernelComparison _ Φ), ?_⟩
   rw [← kernelComparison_comp_ι, Category.assoc, IsIso.inv_hom_id_assoc, kernel.lift_ι]
@@ -126,7 +127,7 @@ lemma ModuleCat.exists_retract_biproduct_cokernel_smulDesc (M : ModuleCat.{u + 1
       ModuleCat.ofHom (LinearMap.toSpanSingleton Λ M (eqv.symm i)) = 0 := by
     refine biproduct.hom_ext' _ _ fun x ↦ ?_
     rw [smulDesc, biproduct.ι_desc_assoc, comp_zero, Linear.smul_comp, Category.id_comp,
-      ← Category.comp_id (ModuleCat.ofHom _), ← Linear.comp_smul, hM _ x.2, comp_zero]
+      ← Category.comp_id (ModuleCat.ofHom _), ← Linear.comp_smul, hM _ x.property, comp_zero]
   let p : (⨁ fun _ : Fin n ↦ cokernel (smulDesc J (ModuleCat.of Λ Λ))) ⟶ M :=
     biproduct.desc fun i ↦ cokernel.desc _ _ (hq i)
   have hp : Function.Surjective p.hom := fun y ↦ by
@@ -149,7 +150,7 @@ lemma ModuleCat.exists_retract_biproduct_cokernel_smulDesc (M : ModuleCat.{u + 1
       Category.assoc, cokernel.condition_assoc, zero_comp, comp_zero]
   have hN' : Module.IsTorsionBySet Λ
       (ModuleCat.carrier (⨁ fun _ : Fin n ↦ cokernel (smulDesc J (ModuleCat.of Λ Λ)))) J :=
-    fun y x ↦ by simpa using congr($(hN x.1 x.2) y)
+    fun y x ↦ by simpa using congr($(hN x.val x.property) y)
   let := hN'.module
   have : IsSemisimpleModule Λ
       (ModuleCat.carrier (⨁ fun _ : Fin n ↦ cokernel (smulDesc J (ModuleCat.of Λ Λ)))) :=

@@ -58,7 +58,7 @@ private theorem existsTensorSectionHom {ι : Type} [Fintype ι]
     ∃ c : (M ⊗[A] (⨂[A] _ : ι, B)) →+ N,
       ∀ m b, c (m ⊗ₜ[A] PiTensorProduct.tprod A b) = (∏ k, q k (b k)) • r m := by
   let : Algebra A C := σ.toAlgebra
-  let q' (k : ι) : B →ₐ[A] C := ⟨q k, hq k⟩
+  let q' (k : ι) : B →ₐ[A] C := { toRingHom := q k, commutes' := hq k }
   let t := PiTensorProduct.liftCommAlgHom q'
   let c := tensorScalarMap t r hr
   refine ⟨c, fun m b ↦ ?_⟩

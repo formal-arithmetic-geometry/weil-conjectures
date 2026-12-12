@@ -170,7 +170,7 @@ theorem exists_mul_mem_picardFunctorInvertibleDirectImage [IsSepClosed k]
   let a : TK ⟶ T₀ :=
     Over.homMk (Spec.map (CommRingCat.ofHom (algebraMap k K))) (Category.comp_id _)
   -- the twist `ℒ₀` with `h⁰(ℒ ⊗ ℒ₀|_{X_K}) = 1` and `h¹(ℒ ⊗ ℒ₀|_{X_K}) = 0`
-  obtain ⟨ℒ₀, hℒ₀, h0, h1⟩ := exists_isInvertible_twist K ((fromSkeleton _).obj g.1.val)
+  obtain ⟨ℒ₀, hℒ₀, h0, h1⟩ := exists_isInvertible_twist K ((fromSkeleton _).obj g.val.val)
   -- `ℒ₀` pulled back to `X = X_k` is `σ`-normalized, since `Pic (Spec k)` is trivial
   let x := Pic.ofIsInvertible ((Modules.pullback (pullback.fst f T₀.hom)).obj ℒ₀)
   have hx : Pic.mapHom (sectionBaseChange f σ hσ T₀) x = 1 := by
@@ -191,11 +191,11 @@ theorem exists_mul_mem_picardFunctorInvertibleDirectImage [IsSepClosed k]
     fromSkeletonToSkeletonIso _ ≪≫ (Modules.pullback _).mapIso (Pic.ofIsInvertibleIso _) ≪≫
       (Modules.pullbackComp _ _).app ℒ₀ ≪≫ (Modules.pullbackCongr hb).app ℒ₀
   let e : (fromSkeleton (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).Modules).obj
-        (Pic.map (baseChangeMap f a) x * g.1).val ≅
-      (fromSkeleton _).obj g.1.val ⊗
+        (Pic.map (baseChangeMap f a) x * g.val).val ≅
+      (fromSkeleton _).obj g.val.val ⊗
         (Modules.pullback (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K))))).obj
           ℒ₀ :=
-    Pic.mulIso (Pic.map (baseChangeMap f a) x) g.1 ≪≫ (e₁ ⊗ᵢ Iso.refl _) ≪≫ β_ _ _
+    Pic.mulIso (Pic.map (baseChangeMap f a) x) g.val ≪≫ (e₁ ⊗ᵢ Iso.refl _) ≪≫ β_ _ _
   exact isInvertibleDirectImage_of_finrankH_eq K _ ((Modules.finrankH_congr K e 0).trans h0)
     ((Modules.finrankH_congr K e 1).trans h1)
 
@@ -229,9 +229,9 @@ theorem isRepresentable_picardFunctor_aux [IsSepClosed k] :
   have : Smooth f := SmoothOfRelativeDimension.smooth 1 f
   have : IsIntegral X := GeometricallyIntegral.isIntegral_of_subsingleton f
   obtain ⟨p⟩ := Hom.nonempty_fieldPoints (k := k) f
-  let σ : Spec (.of k) ⟶ X := p.1
+  let σ : Spec (.of k) ⟶ X := p.val
   have hσ : σ ≫ f = 𝟙 _ := by
-    rw [p.2, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
+    rw [p.property, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
   -- the criterion, applied to `G = Pic_{X/k,σ}` and `F`
   let G := picardFunctorNormalizedGrp f σ hσ
   let F := picardFunctorInvertibleDirectImage f σ hσ
@@ -258,9 +258,9 @@ theorem smoothOfRelativeDimension_of_representableBy_picardFunctor [IsSepClosed 
   have : Smooth f := SmoothOfRelativeDimension.smooth 1 f
   have : IsIntegral X := GeometricallyIntegral.isIntegral_of_subsingleton f
   obtain ⟨p⟩ := Hom.nonempty_fieldPoints (k := k) f
-  let σ : Spec (.of k) ⟶ X := p.1
+  let σ : Spec (.of k) ⟶ X := p.val
   have hσ : σ ≫ f = 𝟙 _ := by
-    rw [p.2, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
+    rw [p.property, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
   obtain ⟨H, W, j, hH, hj, ⟨eF⟩⟩ := exists_representableBy_picardFunctorInvertibleDirectImage σ hσ
   let e' : (picardFunctorNormalizedGrp f σ hσ ⋙ forget GrpCat.{u + 1}).RepresentableBy A :=
     e.ofIso (nonempty_picardFunctorNormalized_iso_picardFunctor σ hσ).some.symm
@@ -299,9 +299,9 @@ theorem representability_picardFunctor [IsSepClosed k] :
   have : Smooth f := SmoothOfRelativeDimension.smooth 1 f
   have : IsIntegral X := GeometricallyIntegral.isIntegral_of_subsingleton f
   obtain ⟨p⟩ := Hom.nonempty_fieldPoints (k := k) f
-  let σ : Spec (.of k) ⟶ X := p.1
+  let σ : Spec (.of k) ⟶ X := p.val
   have hσ : σ ≫ f = 𝟙 _ := by
-    rw [p.2, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
+    rw [p.property, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
   obtain ⟨A, -, ⟨e⟩⟩ := isRepresentable_picardFunctor_aux (k := k) (X := X)
   obtain ⟨_, he⟩ := exists_commGrpObj_isPicardMul f e
   have hsm := smoothOfRelativeDimension_of_representableBy_picardFunctor A e

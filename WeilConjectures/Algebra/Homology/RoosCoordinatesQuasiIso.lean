@@ -36,6 +36,7 @@ private def coordinatesInclusion
           biprod.snd ≫ V.d (i - 1) ((i + 1) - 1))) : V⟦(-1 : ℤ)⟧ ⟶ L :=
   ofHom (fun i ↦ (biprod.inr : V.X (i - 1) ⟶ V.X i ⊞ V.X (i - 1)) ≫ (e i).inv) (by
     intro i
+    symm
     apply (cancel_mono (e (i + 1)).hom).1
     rw [Category.assoc, hd]
     simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id,

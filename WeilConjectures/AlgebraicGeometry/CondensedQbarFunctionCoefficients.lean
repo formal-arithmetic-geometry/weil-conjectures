@@ -60,7 +60,7 @@ structure CondensedQbarCoefficientProperties (ℓ : ℕ) [Fact ℓ.Prime] (X : S
       (f : Y ⟶ X) (g : Z ⟶ Y) [WeaklyEtale f] [WeaklyEtale g]
       (a : PadicAlgCl.finiteIntermediateFieldValued ℓ Y)
       (b : PadicAlgCl.finiteIntermediateFieldValued ℓ Z)
-      (hab : b.1 = a.1.comp g.base.hom) :
+      (hab : b.val = a.val.comp g.base.hom) :
     (condensedQbarRegularPullbackIso ℓ g).inv ≫
       (CondensedRing.upperStar (Profinite.padicAlgClRingObj ℓ) g).map
         (condensedQbarScalar ℓ Y a).asHom ≫ (condensedQbarRegularPullbackIso ℓ g).hom =
@@ -69,7 +69,7 @@ structure CondensedQbarCoefficientProperties (ℓ : ℕ) [Fact ℓ.Prime] (X : S
   fiber_scalar (U : X.ProEt) (x : U.left)
       (a : PadicAlgCl.finiteIntermediateFieldValued ℓ U.left) :
     regularScalarValue (d.fiber U x) (d.fiber_regular U x)
-      (condensedQbarScalar ℓ U.left a).asHom = a.1 x
+      (condensedQbarScalar ℓ U.left a).asHom = a.val x
   /-- Evaluating a module pulled back from X depends only on its base point. -/
   fiber_compare (U V : X.ProEt) (x : U.left) (y : V.left) (h : U.hom x = V.hom y) :
     Nonempty
@@ -97,7 +97,7 @@ structure CondensedQbarFunctionCoefficients (ℓ : ℕ) [Fact ℓ.Prime] (X : Sc
       (f : Y ⟶ X) (g : Z ⟶ Y) [WeaklyEtale f] [WeaklyEtale g]
       (a : PadicAlgCl.finiteIntermediateFieldValued ℓ Y)
       (b : PadicAlgCl.finiteIntermediateFieldValued ℓ Z)
-      (hab : b.1 = a.1.comp g.base.hom) :
+      (hab : b.val = a.val.comp g.base.hom) :
     (condensedQbarRegularPullbackIso ℓ g).inv ≫
       (CondensedRing.upperStar (Profinite.padicAlgClRingObj ℓ) g).map
         (condensedQbarScalar ℓ Y a).asHom ≫ (condensedQbarRegularPullbackIso ℓ g).hom =
@@ -117,7 +117,7 @@ structure CondensedQbarFunctionCoefficients (ℓ : ℕ) [Fact ℓ.Prime] (X : Sc
   fiber_scalar (U : X.ProEt) (x : U.left)
       (a : PadicAlgCl.finiteIntermediateFieldValued ℓ U.left) :
     regularScalarValue (fiber U x) (fiber_regular U x)
-      (condensedQbarScalar ℓ U.left a).asHom = a.1 x
+      (condensedQbarScalar ℓ U.left a).asHom = a.val x
   /-- Evaluating a module pulled back from X depends only on its base point. -/
   fiber_compare (U V : X.ProEt) (x : U.left) (y : V.left) (h : U.hom x = V.hom y) :
     Nonempty
@@ -180,13 +180,13 @@ private lemma bounded_coproduct_bijective (ℓ : ℕ) [Fact ℓ.Prime] (X : Sche
   · intro a b hab
     apply ULift.ext
     apply Subtype.ext
-    have h : (ULift.up a.down.1 : F.obj.obj (op W)) = ULift.up b.down.1 := by
+    have h : (ULift.up a.down.val : F.obj.obj (op W)) = ULift.up b.down.val := by
       apply (hsec F).1
       funext i
-      exact congrArg (fun t ↦ ULift.up t.down.1) (congrFun hab i)
+      exact congrArg (fun t ↦ ULift.up t.down.val) (congrFun hab i)
     exact congrArg ULift.down h
   · intro a
-    obtain ⟨s, hs⟩ := (hsec F).2 (fun i ↦ ULift.up (a i).down.1)
+    obtain ⟨s, hs⟩ := (hsec F).2 (fun i ↦ ULift.up (a i).down.val)
     choose E hE ha using fun i ↦ (a i).down.property
     let _ (i : I) : FiniteDimensional ℚ_[ℓ] (E i) := hE i
     have hb : s.down ∈ PadicAlgCl.finiteIntermediateFieldValued ℓ W.left := by
@@ -199,7 +199,7 @@ private lemma bounded_coproduct_bijective (ℓ : ℕ) [Fact ℓ.Prime] (X : Sche
         congrArg (fun f ↦ f y) (hι i)
       change s.down (e.hom (Sigma.ι (fun i ↦ (V i).left) i y)) ∈ _
       rw [hxy]
-      have hv : s.down ((ι i).left y) = (a i).down.1 y :=
+      have hv : s.down ((ι i).left y) = (a i).down.val y :=
         congrArg (fun t ↦ t.down y) (congrFun hs i)
       rw [hv]
       exact (le_iSup E i) (ha i y)
@@ -376,7 +376,7 @@ private lemma field_scalar (K : Type u) [Field K] [IsAlgClosed K]
       ((CondensedQbarGeometricEvaluation.fieldFiber K ℓ).map
         (condensedQbarScalar ℓ (Spec (.of K)) a).asHom
           ((CondensedQbarGeometricEvaluation.fieldRegularCoordinates K ℓ).symm 1)) =
-      a.1 default := by
+      a.val default := by
   let Y := Spec (.of K)
   let T := Scheme.ProEt.mk (𝟙 Y)
   let P := CondensedQbarScalarConstruction.boundedP ℓ Y
@@ -517,7 +517,7 @@ private lemma fiber_scalar (ℓ : ℕ) [Fact ℓ.Prime] (Y : Scheme.{u}) (x : Y)
     (a : PadicAlgCl.finiteIntermediateFieldValued ℓ Y) :
     regularScalarValue (CondensedQbarGeometricEvaluation.fiber ℓ Y x)
       (CondensedQbarGeometricEvaluation.fiberRegularCoordinates ℓ Y x)
-      (condensedQbarScalar ℓ Y a).asHom = a.1 x := by
+      (condensedQbarScalar ℓ Y a).asHom = a.val x := by
   have hpoint : (CondensedQbarGeometricEvaluation.geometricPoint Y x) default = x :=
     Scheme.fromSpecResidueField_apply x _
   change regularScalarValue ((CondensedRing.upperStar (Profinite.padicAlgClRingObj ℓ)
@@ -537,7 +537,7 @@ private lemma fiber_scalar (ℓ : ℕ) [Fact ℓ.Prime] (Y : Scheme.{u}) (x : Y)
   exact (regularScalarValue_def _ _ _).trans
     ((field_scalar _ ℓ (CondensedQbarScalarConstruction.boundedComp ℓ
       (CondensedQbarGeometricEvaluation.geometricPoint Y x).base.hom a)).trans
-      (congrArg a.1 hpoint))
+      (congrArg a.val hpoint))
 
 end FiberScalar
 

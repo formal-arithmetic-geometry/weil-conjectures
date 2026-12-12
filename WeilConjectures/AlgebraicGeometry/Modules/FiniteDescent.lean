@@ -119,17 +119,17 @@ theorem finitePresentation_sections_of_isFinitePresentation (F : X.Modules)
       finitePresentation_sections_top_of_presentation _ P
     exact Opens.mem_iSup.mpr
       ⟨⟨g, .of_equiv (sectionsRestrictFromSpecLinearEquiv F hV)⟩, hxg⟩
-  let _ (r : s) : Module Γ(X, U) Γ(F, X.basicOpen r.1) :=
-    Module.compHom _ (algebraMap Γ(X, U) Γ(X, X.basicOpen r.1))
-  have _ (r : s) := isLocalizedModule_basicOpen F hU r.1
-  have _ (r : s) := hU.isLocalization_basicOpen r.1
-  have _ (r : s) : IsScalarTower Γ(X, U) Γ(X, X.basicOpen r.1) Γ(F, X.basicOpen r.1) :=
+  let _ (r : s) : Module Γ(X, U) Γ(F, X.basicOpen r.val) :=
+    Module.compHom _ (algebraMap Γ(X, U) Γ(X, X.basicOpen r.val))
+  have _ (r : s) := isLocalizedModule_basicOpen F hU r.val
+  have _ (r : s) := hU.isLocalization_basicOpen r.val
+  have _ (r : s) : IsScalarTower Γ(X, U) Γ(X, X.basicOpen r.val) Γ(F, X.basicOpen r.val) :=
     ⟨fun a b m ↦ mul_smul _ _ _⟩
   exact Module.FinitePresentation.of_localizationSpan' s hs
-    (Rₚ := fun r : s ↦ Γ(X, X.basicOpen r.1)) (fun r ↦
-      { toFun := F.presheaf.map (homOfLE (X.basicOpen_le r.1)).op
+    (Rₚ := fun r : s ↦ Γ(X, X.basicOpen r.val)) (fun r ↦
+      { toFun := F.presheaf.map (homOfLE (X.basicOpen_le r.val)).op
         map_add' := map_add _
-        map_smul' := map_smul F _ }) fun r ↦ r.2
+        map_smul' := map_smul F _ }) fun r ↦ r.property
 
 end AlgebraicGeometry.Scheme.Modules
 
@@ -145,7 +145,7 @@ theorem FinitePresentation.of_ringEquiv {R R' M : Type*} [CommRing R] [CommRing 
   have : IsScalarTower R R' M := ⟨fun a b m ↦ by
     rw [Algebra.smul_def, mul_smul, he]
     rfl⟩
-  let h : R ≃ₐ[R] R' := AlgEquiv.ofRingEquiv (f := e) fun _ ↦ rfl
+  let h : R ≃ₐ[R] R' := AlgEquiv.ofCommutes (e := e) fun _ ↦ rfl
   have : Module.FinitePresentation R R' := .of_equiv h.toLinearEquiv
   have : IsLocalization (⊥ : Submonoid R) R :=
     IsLocalization.self bot_le
@@ -327,7 +327,7 @@ theorem isFiniteLocallyFree_of_isFinitePresentation_of_isLocallyFree (M : X.Modu
       Nonempty (M.restrict hV.fromSpec ≅ SheafOfModules.free I) := by
     obtain ⟨i, hi⟩ := hcov.exists_mem x
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVi⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hi (q.X i).2
+      X.isBasis_affineOpens.exists_subset_of_mem_open hi (q.X i).is_open'
     replace hV : IsAffineOpen V := hV
     let I := (q.generators i).I
     let E : M.restrict hV.fromSpec ≅ SheafOfModules.free I :=
@@ -506,11 +506,11 @@ theorem isFinitePresentation_of_toDescentData_iso_of_isQuasicoherent
     (hD : ∀ i, (D.obj i : (T' i).Modules).IsFinitePresentation) :
     (M : T.Modules).IsFinitePresentation := by
   have hP (U : T.affineOpens) :
-      ∃ P : ((M : T.Modules).restrict U.2.fromSpec).Presentation, P.IsFinite := by
+      ∃ P : ((M : T.Modules).restrict U.property.fromSpec).Presentation, P.IsFinite := by
     obtain ⟨κ, _, W, _, f, _, hf, h⟩ :=
-      exists_pullback_fromSpec_iso_of_toDescentData_iso g hg D M hM U.2
-    let N := (Scheme.Modules.pullback U.2.fromSpec).obj (M : T.Modules)
-    have : Module.FinitePresentation Γ(T, U.1) Γ(N, ⊤) :=
+      exists_pullback_fromSpec_iso_of_toDescentData_iso g hg D M hM U.property
+    let N := (Scheme.Modules.pullback U.property.fromSpec).obj (M : T.Modules)
+    have : Module.FinitePresentation Γ(T, U.val) Γ(N, ⊤) :=
       Scheme.Modules.finitePresentation_sections_top_of_pullback_of_iUnion_range_eq_univ N f hf
         fun j ↦ by
           obtain ⟨i, k, ⟨e⟩⟩ := h j
@@ -520,7 +520,7 @@ theorem isFinitePresentation_of_toDescentData_iso_of_isQuasicoherent
     exact ⟨P.ofIsIso ((Scheme.Modules.restrictFunctorIsoPullback _).app _).inv, inferInstance⟩
   choose P _ using hP
   refine Scheme.Modules.isFinitePresentation_of_iSup_opensRange_eq_top _ _ ?_ P
-  exact (iSup_congr fun V ↦ IsAffineOpen.opensRange_fromSpec V.2).trans
+  exact (iSup_congr fun V ↦ IsAffineOpen.opensRange_fromSpec V.property).trans
     (iSup_affineOpens_eq_top T)
 
 set_option backward.isDefEq.respectTransparency.types false in

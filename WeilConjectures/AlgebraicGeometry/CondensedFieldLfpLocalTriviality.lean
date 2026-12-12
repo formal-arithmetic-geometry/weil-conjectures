@@ -20,6 +20,7 @@ public import Mathlib.Topology.NoetherianSpace
 
 import WeilConjectures.AlgebraicGeometry.ProfinitePointPullback
 import Mathlib.Topology.MetricSpace.Ultra.TotallySeparated
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 import WeilConjectures.AlgebraicGeometry.CondensedFieldPresentationCorank
 import WeilConjectures.AlgebraicGeometry.CondensedFieldRankDescent
 import WeilConjectures.AlgebraicGeometry.ContinuousFieldCokernelLocalFree

@@ -192,8 +192,7 @@ theorem precompose_bijective (W : Scheme.{u})
     (fun P ↦ (hc _ ((podReindexCalculus l E W).reduction_normalized P)).2)
     ((closed l E W).tensor.obj (M.obj, L.obj)) N.obj
   have hh := hb.comp e.homFromEquiv.bijective
-  convert hh using 1
-  funext f
+  refine (congrArg Function.Bijective (funext fun f ↦ ?_)).mpr hh
   simp only [Function.comp_def, Iso.homFromEquiv_apply, e, Iso.trans_inv,
     Functor.mapIso_inv, Iso.symm_inv, Iso.app_hom, Iso.app_inv,
     Category.assoc, unit]

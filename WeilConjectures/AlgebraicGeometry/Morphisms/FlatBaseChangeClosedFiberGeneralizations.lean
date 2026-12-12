@@ -96,7 +96,7 @@ theorem exists_closed_fiber_generalization_lifts
     · simpa only [hv₀] using hw₀.map (f.fiberι b).continuous
     · change (Spec.map (CommRingCat.ofHom c)) (f.fiberι b w₀) = b
       rw [← ht]
-      exact (f.fiberHomeo b w₀).2
+      exact (f.fiberHomeo b w₀).property
     · rw [← hwi]
       exact (hFpoint w₀).symm
 

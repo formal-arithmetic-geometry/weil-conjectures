@@ -81,12 +81,12 @@ theorem etaleCohomology_localRing_colimit
     (D : (OpenNhds (X := X.toLocallyRingedSpace.toTopCat) x)ᵒᵖ ⥤ AddCommGrpCat.{u + 1})
     (d : ∀ U : OpenNhds (X := X.toLocallyRingedSpace.toTopCat) x,
       D.obj (op U) ≅ P.obj
-        (op (Scheme.Etale.mk (Scheme.Opens.ι U.1))))
+        (op (Scheme.Etale.mk (Scheme.Opens.ι U.val))))
     (hD : ∀ (U V : OpenNhds (X := X.toLocallyRingedSpace.toTopCat) x) (f : V ⟶ U),
       D.map f.op = (d U).hom ≫ P.map
         (MorphismProperty.Over.homMk (P := @Etale) (Q := ⊤) (X := X)
-          (A := Scheme.Etale.mk (Scheme.Opens.ι V.1))
-          (B := Scheme.Etale.mk (Scheme.Opens.ι U.1)) (X.homOfLE f.le)
+          (A := Scheme.Etale.mk (Scheme.Opens.ι V.val))
+          (B := Scheme.Etale.mk (Scheme.Opens.ι U.val)) (X.homOfLE f.le)
           (X.homOfLE_ι f.le) trivial).op ≫ (d V).inv) :
     ∃ e : ∀ U : X.Opens, P.obj
         (op (Scheme.Etale.mk U.ι)) ≅
@@ -104,20 +104,20 @@ theorem etaleCohomology_localRing_colimit
               ((Etale.upperStarComp AddCommGrpCat.{u + 1} (X.homOfLE h) U.ι V.ι
                 (X.homOfLE_ι h).symm).inv.app F) q)) ∧
       ∃ (g : ∀ U : OpenNhds (X := X.toLocallyRingedSpace.toTopCat) x,
-          Spec (X.presheaf.stalk x) ⟶ (Scheme.Opens.toScheme U.1))
-        (hg : ∀ U, X.fromSpecStalk x = g U ≫ (Scheme.Opens.ι U.1)),
-        (∀ U (g' : Spec (X.presheaf.stalk x) ⟶ (Scheme.Opens.toScheme U.1)),
-          g' ≫ (Scheme.Opens.ι U.1) = X.fromSpecStalk x → g' = g U) ∧
+          Spec (X.presheaf.stalk x) ⟶ (Scheme.Opens.toScheme U.val))
+        (hg : ∀ U, X.fromSpecStalk x = g U ≫ (Scheme.Opens.ι U.val)),
+        (∀ U (g' : Spec (X.presheaf.stalk x) ⟶ (Scheme.Opens.toScheme U.val)),
+          g' ≫ (Scheme.Opens.ι U.val) = X.fromSpecStalk x → g' = g U) ∧
         ∃ (B : Cocone D)
           (b : B.pt ≅ AddCommGrpCat.of
             (Sheaf.H ((Etale.upperStar AddCommGrpCat.{u + 1}
               (X.fromSpecStalk x)).obj F) q)),
           (∀ U, B.ι.app (op U) ≫ b.hom =
-            (d U).hom ≫ (e U.1).hom ≫ AddCommGrpCat.ofHom
+            (d U).hom ≫ (e U.val).hom ≫ AddCommGrpCat.ofHom
               (Etale.cohomologyMap (g U)
-                ((Etale.upperStar AddCommGrpCat.{u + 1} (Scheme.Opens.ι U.1)).obj F) q) ≫
+                ((Etale.upperStar AddCommGrpCat.{u + 1} (Scheme.Opens.ι U.val)).obj F) q) ≫
               AddCommGrpCat.ofHom (Sheaf.H.map
-                ((Etale.upperStarComp AddCommGrpCat.{u + 1} (g U) (Scheme.Opens.ι U.1)
+                ((Etale.upperStarComp AddCommGrpCat.{u + 1} (g U) (Scheme.Opens.ι U.val)
                   (X.fromSpecStalk x) (hg U)).inv.app F) q)) ∧
           Nonempty (IsColimit B) ∧
           ∀ U (ξ : D.obj (op U)), (B.ι.app (op U) ≫ b.hom) ξ = 0 →
@@ -126,49 +126,49 @@ theorem etaleCohomology_localRing_colimit
   classical
   obtain ⟨e, he⟩ := etaleOpenObjectCohomology_natural F q P hP
   let g := fun U : OpenNhds (X := X.toLocallyRingedSpace.toTopCat) x =>
-    Scheme.Opens.fromSpecStalkOfMem U.1 x U.2
-  have hg : ∀ U, X.fromSpecStalk x = g U ≫ (Scheme.Opens.ι U.1) := by
+    Scheme.Opens.fromSpecStalkOfMem U.val x U.property
+  have hg : ∀ U, X.fromSpecStalk x = g U ≫ (Scheme.Opens.ι U.val) := by
     intro U
-    exact (Scheme.Opens.fromSpecStalkOfMem_ι U.1 x U.2).symm
+    exact (Scheme.Opens.fromSpecStalkOfMem_ι U.val x U.property).symm
   refine ⟨e, he, g, hg, ?_⟩
   refine ⟨?_, ?_⟩
   · intro U g' h
-    apply (cancel_mono (Scheme.Opens.ι U.1)).mp
+    apply (cancel_mono (Scheme.Opens.ι U.val)).mp
     exact h.trans (hg U)
   · let eD := fun U : OpenNhds (X := X.toLocallyRingedSpace.toTopCat) x =>
-      d U ≪≫ e U.1
+      d U ≪≫ e U.val
     have htrans : ∀ (U V : OpenNhds (X := X.toLocallyRingedSpace.toTopCat) x)
         (f : V ⟶ U), D.map f.op = (eD U).hom ≫ AddCommGrpCat.ofHom
           (Etale.cohomologyMap (X.homOfLE f.le)
-            ((Etale.upperStar AddCommGrpCat.{u + 1} (Scheme.Opens.ι U.1)).obj F) q) ≫
+            ((Etale.upperStar AddCommGrpCat.{u + 1} (Scheme.Opens.ι U.val)).obj F) q) ≫
           AddCommGrpCat.ofHom (Sheaf.H.map
             ((Etale.upperStarComp AddCommGrpCat.{u + 1} (X.homOfLE f.le)
-              (Scheme.Opens.ι U.1) (Scheme.Opens.ι V.1)
+              (Scheme.Opens.ι U.val) (Scheme.Opens.ι V.val)
               (X.homOfLE_ι f.le).symm).inv.app F) q) ≫ (eD V).inv := by
       intro U V f
       dsimp [eD]
       rw [hD U V f]
-      have hn := he U.1 V.1 f.le
+      have hn := he U.val V.val f.le
       calc
         _ = (d U).hom ≫
             (P.map (MorphismProperty.Over.homMk (P := @Etale) (Q := ⊤) (X := X)
-              (A := Scheme.Etale.mk (Scheme.Opens.ι V.1))
-              (B := Scheme.Etale.mk (Scheme.Opens.ι U.1)) (X.homOfLE f.le)
-              (X.homOfLE_ι f.le) trivial).op ≫ (e V.1).hom) ≫
-              (e V.1).inv ≫ (d V).inv := by simp
+              (A := Scheme.Etale.mk (Scheme.Opens.ι V.val))
+              (B := Scheme.Etale.mk (Scheme.Opens.ι U.val)) (X.homOfLE f.le)
+              (X.homOfLE_ι f.le) trivial).op ≫ (e V.val).hom) ≫
+              (e V.val).inv ≫ (d V).inv := by simp
         _ = _ := by rw [hn]; simp only [Category.assoc]
     let θ := fun U : OpenNhds (X := X.toLocallyRingedSpace.toTopCat) x =>
       (eD U).hom ≫ AddCommGrpCat.ofHom
         (Etale.cohomologyMap (g U)
-          ((Etale.upperStar AddCommGrpCat.{u + 1} (Scheme.Opens.ι U.1)).obj F) q) ≫
+          ((Etale.upperStar AddCommGrpCat.{u + 1} (Scheme.Opens.ι U.val)).obj F) q) ≫
         AddCommGrpCat.ofHom (Sheaf.H.map
-          ((Etale.upperStarComp AddCommGrpCat.{u + 1} (g U) (Scheme.Opens.ι U.1)
+          ((Etale.upperStarComp AddCommGrpCat.{u + 1} (g U) (Scheme.Opens.ι U.val)
             (X.fromSpecStalk x) (hg U)).inv.app F) q)
     have hθ : ∀ (U V : OpenNhds (X := X.toLocallyRingedSpace.toTopCat) x)
         (f : V ⟶ U), D.map f.op ≫ θ V = θ U := by
       intro U V f
       have hgu : g U = g V ≫ X.homOfLE f.le := by
-        apply (cancel_mono (Scheme.Opens.ι U.1)).mp
+        apply (cancel_mono (Scheme.Opens.ι U.val)).mp
         rw [Category.assoc, X.homOfLE_ι, ← hg V, ← hg U]
       rw [htrans U V f]
       dsimp only [θ]
@@ -176,8 +176,8 @@ theorem etaleCohomology_localRing_colimit
       ext ξ
       change Sheaf.H.map _ q (Etale.cohomologyMap _ _ q
         (Sheaf.H.map _ q (Etale.cohomologyMap _ _ q ((eD U).hom ξ)))) = _
-      exact cohomologyMap_pullback_triangle_named (Scheme.Opens.ι U.1) (X.homOfLE f.le)
-        (g V) (Scheme.Opens.ι V.1) (g U) (X.fromSpecStalk x)
+      exact cohomologyMap_pullback_triangle_named (Scheme.Opens.ι U.val) (X.homOfLE f.le)
+        (g V) (Scheme.Opens.ι V.val) (g U) (X.fromSpecStalk x)
         (X.homOfLE_ι f.le).symm hgu (hg U) F q ((eD U).hom ξ)
     let B : Cocone D :=
       { pt := AddCommGrpCat.of

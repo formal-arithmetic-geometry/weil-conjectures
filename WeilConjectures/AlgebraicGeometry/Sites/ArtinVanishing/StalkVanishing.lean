@@ -167,9 +167,9 @@ neighbourhoods of `t`. -/
 def ClassesDieLocally (t : Spec (.of Ω) ⟶ S)
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) (q : ℕ) : Prop :=
   ∀ (x : PointedEtaleNeighborhood t)
-    (c : Sheaf.H ((pullback.fst h x.1.hom)^*[AddCommGrpCat.{u + 1}].obj F) q),
+    (c : Sheaf.H ((pullback.fst h x.obj.hom)^*[AddCommGrpCat.{u + 1}].obj F) q),
     ∃ (y : PointedEtaleNeighborhood t) (f : y ⟶ x),
-      cohomologyMap (pullbackEtaleMap h f.1) _ q c = 0
+      cohomologyMap (pullbackEtaleMap h f.hom) _ q c = 0
 
 variable {h}
 
@@ -181,19 +181,19 @@ lemma ClassesDieLocally.cokernel (t : Spec (.of Ω) ⟶ S)
     [Injective T.X₂] {q : ℕ} (H : ClassesDieLocally h t T.X₁ (q + 2)) :
     ClassesDieLocally h t T.X₃ (q + 1) := by
   intro x c
-  have hTx := hT.map_of_exact (pullback.fst h x.1.hom)^*[AddCommGrpCat.{u + 1}]
+  have hTx := hT.map_of_exact (pullback.fst h x.obj.hom)^*[AddCommGrpCat.{u + 1}]
   obtain ⟨y, f, hf⟩ := H x (Sheaf.H.δSucc hTx (q + 1) c)
   refine ⟨y, f, ?_⟩
-  replace hf := (cohomologyMap_δSucc (pullbackEtaleMap h f.1) hTx (q + 1) c).symm.trans hf
+  replace hf := (cohomologyMap_δSucc (pullbackEtaleMap h f.hom) hTx (q + 1) c).symm.trans hf
   obtain ⟨z, hz⟩ := (Sheaf.H.exact_map_δSucc (hTx.map_of_exact _) (q + 1) _).1 hf
-  have : Injective ((pullback.fst h x.1.hom)^*[AddCommGrpCat.{u + 1}].obj T.X₂) :=
+  have : Injective ((pullback.fst h x.obj.hom)^*[AddCommGrpCat.{u + 1}].obj T.X₂) :=
     injective_upperStar_obj_of_etale_addCommGrp _ _
-  have : Injective ((pullbackEtaleMap h f.1)^*[AddCommGrpCat.{u + 1}].obj
-      ((pullback.fst h x.1.hom)^*[AddCommGrpCat.{u + 1}].obj T.X₂)) :=
+  have : Injective ((pullbackEtaleMap h f.hom)^*[AddCommGrpCat.{u + 1}].obj
+      ((pullback.fst h x.obj.hom)^*[AddCommGrpCat.{u + 1}].obj T.X₂)) :=
     injective_upperStar_obj_of_etale_addCommGrp _ _
   have hz0 : z = 0 := Subsingleton.elim (α := Sheaf.H
-      ((pullbackEtaleMap h f.1)^*[AddCommGrpCat.{u + 1}].obj
-      ((pullback.fst h x.1.hom)^*[AddCommGrpCat.{u + 1}].obj T.X₂)) (q + 1)) _ _
+      ((pullbackEtaleMap h f.hom)^*[AddCommGrpCat.{u + 1}].obj
+      ((pullback.fst h x.obj.hom)^*[AddCommGrpCat.{u + 1}].obj T.X₂)) (q + 1)) _ _
   rw [hz0, map_zero] at hz
   exact hz.symm
 
@@ -213,33 +213,33 @@ lemma surjective_sheafFiber_map_lowerStar (t : Spec (.of Ω) ⟶ S)
   have hTx := hT.map_of_exact (pullback.fst h V.hom)^*[AddCommGrpCat.{u + 1}]
   obtain ⟨y, f, hf⟩ := H ⟨v⟩ (Sheaf.H.δSucc hTx 0
     ((Sheaf.H.equiv₀ _ (Scheme.isTerminalEtale _)).symm (pullbackSection h T.X₃ V σ)))
-  replace hf := (cohomologyMap_δSucc (pullbackEtaleMap h f.1) hTx 0 _).symm.trans hf
+  replace hf := (cohomologyMap_δSucc (pullbackEtaleMap h f.hom) hTx 0 _).symm.trans hf
   obtain ⟨z, hz⟩ := (Sheaf.H.exact_map_δSucc (hTx.map_of_exact _) 0 _).1 hf
-  let θ := upperStarComp AddCommGrpCat.{u + 1} (pullbackEtaleMap h f.1) (pullback.fst h V.hom)
-    (pullback.fst h y.1.hom) (pullbackEtaleMap_fst h f.1)
-  obtain ⟨τ, hτ⟩ := (bijective_pullbackSection h T.X₂ y.1).2
+  let θ := upperStarComp AddCommGrpCat.{u + 1} (pullbackEtaleMap h f.hom) (pullback.fst h V.hom)
+    (pullback.fst h y.obj.hom) (pullbackEtaleMap_fst h f.hom)
+  obtain ⟨τ, hτ⟩ := (bijective_pullbackSection h T.X₂ y.obj).2
     (Sheaf.H.equiv₀ _ (Scheme.isTerminalEtale _) (Sheaf.H.map (θ.inv.app T.X₂) 0 z))
-  have hz' : Sheaf.H.map ((pullbackEtaleMap h f.1)^*[AddCommGrpCat.{u + 1}].map
+  have hz' : Sheaf.H.map ((pullbackEtaleMap h f.hom)^*[AddCommGrpCat.{u + 1}].map
       ((pullback.fst h V.hom)^*[AddCommGrpCat.{u + 1}].map T.g)) 0 z =
-      cohomologyMap (pullbackEtaleMap h f.1)
+      cohomologyMap (pullbackEtaleMap h f.hom)
         ((pullback.fst h V.hom)^*[AddCommGrpCat.{u + 1}].obj T.X₃) 0
         ((Sheaf.H.equiv₀ _ (Scheme.isTerminalEtale _)).symm (pullbackSection h T.X₃ V σ)) := hz
-  have hθ : θ.inv.app T.X₂ ≫ (pullback.fst h y.1.hom)^*[AddCommGrpCat.{u + 1}].map T.g =
-      (pullbackEtaleMap h f.1)^*[AddCommGrpCat.{u + 1}].map
+  have hθ : θ.inv.app T.X₂ ≫ (pullback.fst h y.obj.hom)^*[AddCommGrpCat.{u + 1}].map T.g =
+      (pullbackEtaleMap h f.hom)^*[AddCommGrpCat.{u + 1}].map
         ((pullback.fst h V.hom)^*[AddCommGrpCat.{u + 1}].map T.g) ≫ θ.inv.app T.X₃ :=
     (θ.inv.naturality T.g).symm
-  have e := equiv₀_map_cohomologyMap_pullbackEtaleMap h T.X₃ f.1
+  have e := equiv₀_map_cohomologyMap_pullbackEtaleMap h T.X₃ f.hom
     ((Sheaf.H.equiv₀ _ (Scheme.isTerminalEtale _)).symm (pullbackSection h T.X₃ V σ))
-  have e₃ := (Sheaf.H.map_comp_apply ((pullbackEtaleMap h f.1)^*[AddCommGrpCat.{u + 1}].map
+  have e₃ := (Sheaf.H.map_comp_apply ((pullbackEtaleMap h f.hom)^*[AddCommGrpCat.{u + 1}].map
       ((pullback.fst h V.hom)^*[AddCommGrpCat.{u + 1}].map T.g)) (θ.inv.app T.X₃) z).symm.trans
     ((congrArg (fun φ ↦ Sheaf.H.map φ 0 z) hθ.symm).trans
       (Sheaf.H.map_comp_apply (θ.inv.app T.X₂)
-        ((pullback.fst h y.1.hom)^*[AddCommGrpCat.{u + 1}].map T.g) z))
-  have e₄ : pullbackSection h T.X₃ y.1 (T.g.hom.app _ τ) =
-      pullbackSection h T.X₃ y.1
-        (T.X₃.obj.map ((MorphismProperty.Over.pullback @AlgebraicGeometry.Etale ⊤ h).map f.1).op
+        ((pullback.fst h y.obj.hom)^*[AddCommGrpCat.{u + 1}].map T.g) z))
+  have e₄ : pullbackSection h T.X₃ y.obj (T.g.hom.app _ τ) =
+      pullbackSection h T.X₃ y.obj
+        (T.X₃.obj.map ((MorphismProperty.Over.pullback @AlgebraicGeometry.Etale ⊤ h).map f.hom).op
           σ) := by
-    refine (pullbackSection_naturality h T.g y.1 τ).symm.trans ?_
+    refine (pullbackSection_naturality h T.g y.obj τ).symm.trans ?_
     rw [hτ]
     refine (Sheaf.H.equiv₀_naturality _ _ _).trans ?_
     refine (congrArg (fun w ↦ Sheaf.H.equiv₀ _ (Scheme.isTerminalEtale _) w) e₃.symm).trans ?_
@@ -247,16 +247,16 @@ lemma surjective_sheafFiber_map_lowerStar (t : Spec (.of Ω) ⟶ S)
       (Sheaf.H.map (θ.inv.app T.X₃) 0 w)) hz').trans ?_
     refine e.trans ?_
     rw [AddEquiv.apply_symm_apply, restrictAlong_pullbackSection]
-  have key : ((h)_*[AddCommGrpCat.{u + 1}].map T.g).hom.app (op y.1) τ =
-      ((h)_*[AddCommGrpCat.{u + 1}].obj T.X₃).obj.map f.1.op σ :=
-    (bijective_pullbackSection h T.X₃ y.1).1 e₄
-  refine ⟨(pointSmallEtale t).toPresheafFiber y.1 y.2
+  have key : ((h)_*[AddCommGrpCat.{u + 1}].map T.g).hom.app (op y.obj) τ =
+      ((h)_*[AddCommGrpCat.{u + 1}].obj T.X₃).obj.map f.hom.op σ :=
+    (bijective_pullbackSection h T.X₃ y.obj).1 e₄
+  refine ⟨(pointSmallEtale t).toPresheafFiber y.obj y.val
     ((h)_*[AddCommGrpCat.{u + 1}].obj T.X₂).obj τ, ?_⟩
   have e₁ := (pointSmallEtale t).toPresheafFiber_naturality_apply
-    ((h)_*[AddCommGrpCat.{u + 1}].map T.g).hom y.1 y.2 τ
-  have e₂ := (pointSmallEtale t).toPresheafFiber_w_apply f.1 y.2
+    ((h)_*[AddCommGrpCat.{u + 1}].map T.g).hom y.obj y.val τ
+  have e₂ := (pointSmallEtale t).toPresheafFiber_w_apply f.hom y.val
     ((h)_*[AddCommGrpCat.{u + 1}].obj T.X₃).obj σ
-  rw [f.2] at e₂
+  rw [f.map_val] at e₂
   exact e₁.trans ((congrArg _ key).trans e₂)
 
 /-- The stalk version of the main statement, by induction on the degree. -/
@@ -331,9 +331,9 @@ variable {X S : Scheme.{u}} (h : X ⟶ S) {Ω : Type u} [Field Ω] [IsSepClosed 
 /-- The morphism `X ×_S V' ⟶ X ×_S V` induced by a morphism `f : V' ⟶ V` of pointed étale
 neighbourhoods of a geometric point of `S`. -/
 noncomputable abbrev pullbackNeighborhoodMap {x y : PointedEtaleNeighborhood s} (f : y ⟶ x) :
-    pullback h y.1.hom ⟶ pullback h x.1.hom :=
-  pullback.map h y.1.hom h x.1.hom (𝟙 X) f.1.left (𝟙 S) (by simp)
-    (by simp [MorphismProperty.Over.w f.1])
+    pullback h y.obj.hom ⟶ pullback h x.obj.hom :=
+  pullback.map h y.obj.hom h x.obj.hom (𝟙 X) f.hom.left (𝟙 S) (by simp)
+    (by simp [MorphismProperty.Over.w f.hom])
 
 /-- **Geometric stalks of higher direct images.** Let `h : X ⟶ S`, `F` an abelian étale sheaf
 on `X`, `s` a geometric point of `S` and `q > 0`. If for every pointed étale neighbourhood `V`
@@ -342,7 +342,7 @@ neighbourhood `V' ⟶ V`, then the geometric stalk `s^* Rᵠh_* F` vanishes. -/
 theorem isZero_upperStar_rightDerived_lowerStar_of_forall_exists
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) (q : ℕ) (hq : 0 < q)
     (H : ∀ (x : PointedEtaleNeighborhood s)
-      (c : Sheaf.H ((pullback.fst h x.1.hom)^*[AddCommGrpCat.{u + 1}].obj F) q),
+      (c : Sheaf.H ((pullback.fst h x.obj.hom)^*[AddCommGrpCat.{u + 1}].obj F) q),
       ∃ (y : PointedEtaleNeighborhood s) (f : y ⟶ x),
         cohomologyMap (pullbackNeighborhoodMap h s f) _ q c = 0) :
     IsZero ((s)^*[AddCommGrpCat.{u + 1}].obj

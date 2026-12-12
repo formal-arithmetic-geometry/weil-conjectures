@@ -147,7 +147,7 @@ lemma moduleFinite_of_isFiniteSheaf_constantSheaf [Nonempty Y] (M : ModuleCat.{u
     preservesFilteredColimitsOfSize_shrink.{u, u + 1, u, u + 1} _
   let y : Y := Classical.arbitrary _
   let s : Spec (.of (SeparableClosure (Y.residueField y))) ⟶ Y :=
-    (SpecToEquivOfField (SeparableClosure (Y.residueField y)) _).2
+    (SpecToEquivOfField (SeparableClosure (Y.residueField y)) _).invFun
       ⟨y, CommRingCat.ofHom (algebraMap (Y.residueField y) _)⟩
   exact (ModuleCat.isFinitelyGenerated_iff M).1
     ((IsFiniteSheaf.isFinitelyGenerated_sheafFiber
@@ -196,16 +196,16 @@ lemma IsLocallyConstantSheaf.exists_cover₂ (F G : Sheaf X.smallEtaleTopology A
 /-- The nonempty members of an étale cover form an étale cover. -/
 def Cover.nonemptyMembers (𝒰 : Cover.{u} etalePrecoverage X) : Cover.{u} etalePrecoverage X where
   I₀ := { i : 𝒰.I₀ // Nonempty (𝒰.X i) }
-  X i := 𝒰.X i.1
-  f i := 𝒰.f i.1
+  X i := 𝒰.X i.val
+  f i := 𝒰.f i.val
   mem₀ := by
-    refine (presieve₀_mem_precoverage_iff _).mpr ⟨fun x ↦ ?_, fun i ↦ 𝒰.map_prop i.1⟩
+    refine (presieve₀_mem_precoverage_iff _).mpr ⟨fun x ↦ ?_, fun i ↦ 𝒰.map_prop i.val⟩
     obtain ⟨i, y, hy⟩ := 𝒰.exists_eq x
     exact ⟨⟨i, ⟨y⟩⟩, y, hy⟩
 
 instance (𝒰 : Cover.{u} etalePrecoverage X) (i : 𝒰.nonemptyMembers.I₀) :
     Nonempty (𝒰.nonemptyMembers.X i) :=
-  i.2
+  i.property
 
 end Constant
 
@@ -232,9 +232,9 @@ theorem IsLocallyConstantSheaf.kernel_and_cokernel
     set Y := 𝒰.X i
     set g := 𝒰.f i
     have hF : ((Etale.upperStar (ModuleCat.{u + 1} Λ) g).obj F).IsConstant Y.smallEtaleTopology :=
-      (h𝒰₀ i.1).1
+      (h𝒰₀ i.val).1
     have hG : ((Etale.upperStar (ModuleCat.{u + 1} Λ) g).obj G).IsConstant Y.smallEtaleTopology :=
-      (h𝒰₀ i.1).2
+      (h𝒰₀ i.val).2
     obtain ⟨M, ⟨eF⟩⟩ := ((Etale.upperStar (ModuleCat.{u + 1} Λ) g).obj F).mem_essImage_of_isConstant
     obtain ⟨N, ⟨eG⟩⟩ := ((Etale.upperStar (ModuleCat.{u + 1} Λ) g).obj G).mem_essImage_of_isConstant
     let ψ : (constantSheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj M ⟶
@@ -555,7 +555,7 @@ lemma exists_isConstant_over_of_shortExact [Finite Λ]
             rw [hsum]
             change e₃.hom.hom.app (op U) ((toSheafify J ((Functor.const _).obj N)).app (op U)
               (p k)) = 0
-            rw [LinearMap.mem_ker.1 k.2, map_zero]
+            rw [LinearMap.mem_ker.1 k.property, map_zero]
             exact map_zero (e₃.hom.hom.app (op U)).hom
     choose w hw using hw
     obtain ⟨R₂, hR₂, hm⟩ := J.exists_mem_forall_exists_toSheafify_const_app_eq M
@@ -622,9 +622,9 @@ theorem IsFiniteLocallyConstantSheaf.of_shortExact [Finite Λ]
       set Y := 𝒰.X i
       set g := 𝒰.f i
       have hF : ((Etale.upperStar (ModuleCat.{u + 1} Λ) g).obj S.X₁).IsConstant
-          Y.smallEtaleTopology := (h𝒰₀ i.1).1
+          Y.smallEtaleTopology := (h𝒰₀ i.val).1
       have hG : ((Etale.upperStar (ModuleCat.{u + 1} Λ) g).obj S.X₃).IsConstant
-          Y.smallEtaleTopology := (h𝒰₀ i.1).2
+          Y.smallEtaleTopology := (h𝒰₀ i.val).2
       obtain ⟨M, ⟨eM⟩⟩ :=
         ((Etale.upperStar (ModuleCat.{u + 1} Λ) g).obj S.X₁).mem_essImage_of_isConstant
       obtain ⟨N, ⟨eN⟩⟩ :=

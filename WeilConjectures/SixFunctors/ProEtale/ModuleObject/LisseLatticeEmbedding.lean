@@ -102,8 +102,8 @@ variable {ℓ : ℕ} [Fact ℓ.Prime] {E : FiniteIntermediateField ℓ}
 monomorphism.** -/
 theorem mono_extendRestrictAdjunction_unit_app_of_isLocallyFree {S : Scheme.{u}}
     (M : Mod (Sheaf (Scheme.ProEt.topology S) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) S))
-    (hM : IsLocallyFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) S) M) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) S))
+    (hM : IsLocallyFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) S) M) :
     Mono ((Mod.extendRestrictAdjunction (padicIntegersToPadicSubfield S ℓ E)).unit.app M) := by
   obtain ⟨𝒰, h𝒰⟩ := hM
   refine mono_of_mono_upperStar_map_of_cover _ _ 𝒰 fun i ↦ ?_
@@ -111,7 +111,7 @@ theorem mono_extendRestrictAdjunction_unit_app_of_isLocallyFree {S : Scheme.{u}}
   have := mono_extendRestrictAdjunction_unit_app_finiteFree_padicIntegers ℓ E (𝒰.X i) n
   have hfree : Mono ((Mod.extendRestrictAdjunction
       (padicIntegersToPadicSubfield (𝒰.X i) ℓ E)).unit.app
-      ((𝒰.f i)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧.obj M)) := by
+      ((𝒰.f i)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧.obj M)) := by
     have hn := (Mod.extendRestrictAdjunction
       (padicIntegersToPadicSubfield (𝒰.X i) ℓ E)).unit.naturality e.inv
     simp only [Functor.id_map, Functor.comp_map] at hn
@@ -122,7 +122,7 @@ theorem mono_extendRestrictAdjunction_unit_app_of_isLocallyFree {S : Scheme.{u}}
       inferInstance
     have := mono_comp ((Mod.extendRestrictAdjunction
       (padicIntegersToPadicSubfield (𝒰.X i) ℓ E)).unit.app
-        (Mod.finiteFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) (𝒰.X i)) n))
+        (Mod.finiteFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) (𝒰.X i)) n))
       ((Mod.comap (padicIntegersToPadicSubfield (𝒰.X i) ℓ E)).map
         ((Mod.extendScalars (padicIntegersToPadicSubfield (𝒰.X i) ℓ E)).map e.inv))
     exact mono_comp _ _
@@ -142,12 +142,12 @@ theorem exists_mono_isLocallyFree_padicIntegers_of_isIntegrallyClosed_stalk {X :
     [IsNoetherian X] [ConnectedSpace X]
     (hX : ∀ x : X, IsDomain (X.presheaf.stalk x) ∧ IsIntegrallyClosed (X.presheaf.stalk x))
     (L : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj E.1) X))
-    (hL : IsLocallyFree (condensedRingObj (Profinite.continuousMapRingObj E.1) X) L) :
+      (condensedRingObj (Profinite.continuousMapRingObj E.val) X))
+    (hL : IsLocallyFree (condensedRingObj (Profinite.continuousMapRingObj E.val) X) L) :
     ∃ (M : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))
       (ι : M ⟶ (Mod.comap (padicIntegersToPadicSubfield X ℓ E)).obj L),
-      IsLocallyFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) M ∧ Mono ι ∧
+      IsLocallyFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) M ∧ Mono ι ∧
         IsIso (((Mod.extendRestrictAdjunction (padicIntegersToPadicSubfield X ℓ E)).homEquiv
           M L).symm ι) := by
   obtain ⟨M, hM, ⟨e⟩⟩ :=

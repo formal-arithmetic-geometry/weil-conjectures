@@ -74,7 +74,7 @@ private theorem exists_standard_factor
     · exact NatIso.ofComponents (fun B ↦ by
         let := ((E.obj B).hom.hom.comp ULift.ringEquiv.symm.toRingHom).toAlgebra
         exact CommAlgCat.isoMk
-          { toRingEquiv := RingEquiv.refl B, commutes' := fun _ ↦ rfl })
+          (.ofCommutes (RingEquiv.refl B) fun _ ↦ rfl))
         (by intros; ext x; rfl)
     · exact NatIso.ofComponents (fun B ↦ Under.isoMk (Iso.refl _)
         (by ext r; rfl)) (by intros; ext x; rfl)
@@ -99,7 +99,7 @@ private theorem exists_standard_factor
   let : Algebra R' A' := ULift.algebra' R _
   have : IsScalarTower R' R A' := IsScalarTower.of_algebraMap_eq (fun _ ↦ rfl)
   let eR : R' ≃ₐ[R'] R :=
-    { toRingEquiv := ULift.ringEquiv, commutes' := fun _ ↦ rfl }
+    .ofCommutes ULift.ringEquiv fun _ ↦ rfl
   have : FinitePresentation R' R := FinitePresentation.equiv eR
   have : FinitePresentation R A' := FinitePresentation.equiv ULift.algEquiv.symm
   have : FinitePresentation R' A' := FinitePresentation.trans R' R A'

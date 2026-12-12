@@ -83,13 +83,13 @@ noncomputable instance cocone_T_commShift {E F : FiniteIntermediateField l} (h :
 
 noncomputable instance cocone_Φ_commShift (E : FiniteIntermediateField l) :
     ((FieldWeilComplex.cocone k₀ X).Φ E).CommShift ℤ :=
-  inferInstanceAs ((FieldWeilComplex.toWeilComplex k₀ X E.1).CommShift ℤ)
+  inferInstanceAs ((FieldWeilComplex.toWeilComplex k₀ X E.val).CommShift ℤ)
 
 instance cocone_iso_commShift {E F : FiniteIntermediateField l} (h : E ≤ F) :
     NatTrans.CommShift ((FieldWeilComplex.cocone k₀ X).iso h).hom ℤ :=
-  extendScalarsCompExtendScalarsToAdicIso_commShift k₀ X (e' := F.1.val)
+  extendScalarsCompExtendScalarsToAdicIso_commShift k₀ X (e' := F.val.val)
     (he := continuous_inclusion_finiteIntermediateField h)
-    (hc := continuous_algebraMap_intermediateField _) (he' := continuous_subtype_val)
+    (hc := continuous_algebraMap_intermediateField _) (he' := continuous_subtypeVal)
     (hc' := continuous_algebraMap_intermediateField _)
 
 end FieldWeilComplex

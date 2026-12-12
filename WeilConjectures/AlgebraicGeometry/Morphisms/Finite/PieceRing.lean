@@ -102,7 +102,7 @@ lemma fiberPoint_pieceIdem :
 
 /-- The point of the ring of the `t`-th piece given by `(u, t)`. -/
 def piecePoint : PointsOver φ' (ch.PieceRing f hY₀ hy A' e t) :=
-  ⟨Ideal.Quotient.lift _ (ch.fiberPoint f hY₀ hy A' φ' hφ' t).1 (by
+  ⟨Ideal.Quotient.lift _ (ch.fiberPoint f hY₀ hy A' φ' hφ' t).val (by
     intro a ha
     rw [Ideal.mem_span_singleton] at ha
     obtain ⟨b, rfl⟩ := ha
@@ -113,9 +113,9 @@ def piecePoint : PointsOver φ' (ch.PieceRing f hY₀ hy A' e t) :=
 
 omit [Algebra.Etale ch.Ring A'] [Fintype (PointsOver ch.point (ch.Fiber f))] in
 lemma piecePoint_comp_algebraMap :
-    (ch.piecePoint f hY₀ hy A' φ' hφ' e hval t).1.comp
+    (ch.piecePoint f hY₀ hy A' φ' hφ' e hval t).val.comp
       (algebraMap (ch.RefineFiber f A') (ch.PieceRing f hY₀ hy A' e t)) =
-      (ch.fiberPoint f hY₀ hy A' φ' hφ' t).1 :=
+      (ch.fiberPoint f hY₀ hy A' φ' hφ' t).val :=
   RingHom.ext fun _ ↦ rfl
 
 omit [Algebra.Etale ch.Ring A'] [Fintype (PointsOver ch.point (ch.Fiber f))] in
@@ -127,8 +127,8 @@ theorem subsingleton_pointsOver_pieceRing :
   intro ψ₁ ψ₂
   -- both restrict to points of `F` over `φ'` not vanishing at `e t`, hence to the point `(u, t)`
   have key : ∀ ψ : PointsOver φ' (ch.PieceRing f hY₀ hy A' e t),
-      ψ.1.comp (algebraMap (ch.RefineFiber f A') (ch.PieceRing f hY₀ hy A' e t)) =
-        (ch.fiberPoint f hY₀ hy A' φ' hφ' t).1 := by
+      ψ.val.comp (algebraMap (ch.RefineFiber f A') (ch.PieceRing f hY₀ hy A' e t)) =
+        (ch.fiberPoint f hY₀ hy A' φ' hφ' t).val := by
     intro ψ
     obtain ⟨t', ht'⟩ := (PointsOver.tensorEquiv hφ').symm.surjective
       (ψ.restrictScalars (B := ch.RefineFiber f A') φ')
@@ -181,16 +181,16 @@ lemma opensRange_pieceSpecι_comp_refineIso_hom :
 /-- The structure morphism `Spec (F ⧸ (1 - e t)) ⟶ X` of the `t`-th piece. -/
 def pieceSpecToX : Spec (.of (ch.PieceRing f hY₀ hy A' e t)) ⟶ X :=
   ch.pieceSpecι f hY₀ hy A' e t ≫ (ch.refineIso f hY₀ A' φ' hφ').hom ≫
-    pullback.snd (ch.refine hY₀ A' φ' hφ').1.hom f
+    pullback.snd (ch.refine hY₀ A' φ' hφ').obj.hom f
 
 /-- The point `(u, t)` of `Spec (F ⧸ (1 - e t))`. -/
 def pieceSpecPt : Spec (.of Ω) ⟶ Spec (.of (ch.PieceRing f hY₀ hy A' e t)) :=
-  Spec.map (CommRingCat.ofHom (ch.piecePoint f hY₀ hy A' φ' hφ' e hval t).1)
+  Spec.map (CommRingCat.ofHom (ch.piecePoint f hY₀ hy A' φ' hφ' e hval t).val)
 
 omit [Algebra.Etale ch.Ring A'] [Fintype (PointsOver ch.point (ch.Fiber f))] in
 lemma pieceSpecPt_comp_pieceSpecι :
     ch.pieceSpecPt f hY₀ hy A' φ' hφ' e hval t ≫ ch.pieceSpecι f hY₀ hy A' e t =
-      Spec.map (CommRingCat.ofHom (ch.fiberPoint f hY₀ hy A' φ' hφ' t).1) := by
+      Spec.map (CommRingCat.ofHom (ch.fiberPoint f hY₀ hy A' φ' hφ' t).val) := by
   rw [pieceSpecPt, pieceSpecι, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
   exact congrArg (fun r ↦ Spec.map (CommRingCat.ofHom r))
     (ch.piecePoint_comp_algebraMap f hY₀ hy A' φ' hφ' e hval t)
@@ -200,7 +200,7 @@ omit [Fintype (PointsOver ch.point (ch.Fiber f))] in
 @[reassoc (attr := simp)]
 lemma pieceSpecPt_comp_pieceSpecToX :
     ch.pieceSpecPt f hY₀ hy A' φ' hφ' e hval t ≫ ch.pieceSpecToX f hY₀ hy A' φ' hφ' e t =
-      t.1 := by
+      t.val := by
   rw [pieceSpecToX, ← Category.assoc, pieceSpecPt_comp_pieceSpecι, ← Category.assoc,
     ← ch.basePt_refine f hY₀ hy A' φ' hφ' t, basePt_snd]
 
@@ -224,20 +224,20 @@ def refine₂ : Nbhd y :=
     HasRingHomProperty.Spec_iff (P := @AlgebraicGeometry.Etale).mpr
       (RingHom.etale_algebraMap.mpr inferInstance)
   Functor.elementsMk _ (Scheme.Etale.mk (Spec.map (CommRingCat.ofHom (algebraMap A' A'')) ≫
-    (ch.refine hY₀ A' φ' hφ').1.hom)) (CategoryTheory.Over.homMk
+    (ch.refine hY₀ A' φ' hφ').obj.hom)) (CategoryTheory.Over.homMk
     (Spec.map (CommRingCat.ofHom φ'')) (by
       change Spec.map (CommRingCat.ofHom φ'') ≫ Spec.map (CommRingCat.ofHom (algebraMap A' A'')) ≫
-        (ch.refine hY₀ A' φ' hφ').1.hom = y
+        (ch.refine hY₀ A' φ' hφ').obj.hom = y
       rw [← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp, hφ'']
-      exact CategoryTheory.Over.w (ch.refine hY₀ A' φ' hφ').2))
+      exact CategoryTheory.Over.w (ch.refine hY₀ A' φ' hφ').val))
 
 @[simp]
-lemma refine₂_fst_hom : (ch.refine₂ hY₀ A' φ' hφ' A'' φ'' hφ'').1.hom =
-    Spec.map (CommRingCat.ofHom (algebraMap A' A'')) ≫ (ch.refine hY₀ A' φ' hφ').1.hom := rfl
+lemma refine₂_fst_hom : (ch.refine₂ hY₀ A' φ' hφ' A'' φ'' hφ'').obj.hom =
+    Spec.map (CommRingCat.ofHom (algebraMap A' A'')) ≫ (ch.refine hY₀ A' φ' hφ').obj.hom := rfl
 
 @[simp]
 lemma refine₂_snd_left :
-    (ch.refine₂ hY₀ A' φ' hφ' A'' φ'' hφ'').2.left = Spec.map (CommRingCat.ofHom φ'') := rfl
+    (ch.refine₂ hY₀ A' φ' hφ' A'' φ'' hφ'').val.left = Spec.map (CommRingCat.ofHom φ'') := rfl
 
 /-- The refinement `Spec A'' ⟶ Spec A'` of pointed étale neighbourhoods. -/
 def refine₂Map : ch.refine₂ hY₀ A' φ' hφ' A'' φ'' hφ'' ⟶ ch.refine hY₀ A' φ' hφ' :=
@@ -264,7 +264,7 @@ lemma isPullback_refine₂ :
           (A := A') (B := ch.Fiber f)).toRingHom) ≫
         Spec.map (CommRingCat.ofHom (Algebra.TensorProduct.includeRight (R := Γ(Y, Y₀))
           (A := ch.Ring) (B := Γ(X, f ⁻¹ᵁ Y₀))).toRingHom) ≫ (hY₀.preimage f).fromSpec)
-      (ch.refine₂ hY₀ A' φ' hφ' A'' φ'' hφ'').1.hom f :=
+      (ch.refine₂ hY₀ A' φ' hφ' A'' φ'' hφ'').obj.hom f :=
   (isPullback_SpecMap_of_isPushout _ _ _ _
     (CommRingCat.isPushout_tensorProduct A' A'' (ch.RefineFiber f A'))).paste_vert
     (ch.isPullback_refine f hY₀ A' φ' hφ')
@@ -272,7 +272,7 @@ lemma isPullback_refine₂ :
 /-- The isomorphism `Spec (A'' ⊗[A'] F) ≅ Spec A'' ×_Y X`. -/
 def refine₂Iso :
     Spec (.of (A'' ⊗[A'] ch.RefineFiber f A')) ≅
-      pullback (ch.refine₂ hY₀ A' φ' hφ' A'' φ'' hφ'').1.hom f :=
+      pullback (ch.refine₂ hY₀ A' φ' hφ' A'' φ'' hφ'').obj.hom f :=
   (ch.isPullback_refine₂ f hY₀ A' φ' hφ' A'' φ'' hφ'').isoPullback
 
 omit [Fintype (PointsOver ch.point (ch.Fiber f))]
@@ -344,7 +344,7 @@ theorem opensRange_pieceSpec₂ι :
 /-- The embedding of `Spec (A'' ⊗ (F ⧸ (1 - e t)))` into `Spec A'' ×_Y X`, as the `t`-th piece
 of the pulled back split neighbourhood. -/
 def pieceEmb : Spec (.of (ch.PieceRing₂ f hY₀ hy A' e t A'')) ⟶
-    pullback (ch.refine₂ hY₀ A' φ' hφ' A'' φ'' hφ'').1.hom f :=
+    pullback (ch.refine₂ hY₀ A' φ' hφ' A'' φ'' hφ'').obj.hom f :=
   ch.pieceSpec₂ι f hY₀ hy A' e t A'' ≫ (ch.refine₂Iso f hY₀ A' φ' hφ' A'' φ'' hφ'').hom
 
 omit [DecidableEq (PointsOver ch.point (ch.Fiber f))] in
@@ -428,7 +428,7 @@ def piecePoint₂ : PointsOver φ'' (ch.PieceRing₂ f hY₀ hy A' e t A'') :=
 omit [Fintype (PointsOver ch.point (ch.Fiber f))] in
 /-- The point `(u, t)` of `Spec A'' ×_Y X` is `Spec` of `piecePoint₂`. -/
 lemma SpecMap_piecePoint₂_comp_pieceEmb :
-    Spec.map (CommRingCat.ofHom (ch.piecePoint₂ f hY₀ hy A' φ' hφ' e hval t A'' φ'' hφ'').1) ≫
+    Spec.map (CommRingCat.ofHom (ch.piecePoint₂ f hY₀ hy A' φ' hφ' e hval t A'' φ'' hφ'').val) ≫
       ch.pieceEmb f hY₀ hy A' φ' hφ' e t A'' φ'' hφ'' =
       basePt f (ch.refine₂ hY₀ A' φ' hφ' A'' φ'' hφ'') t := by
   apply pullback.hom_ext

@@ -649,7 +649,7 @@ private instance restrictionColimits {R S : Sheaf J CommRingCat.{u}} (a : R ⟶ 
   let _ := hcol S
   have : ReflectsFiniteColimits (SheafOfModules.toSheaf.{u}
       ((sheafCompose J (forget₂ CommRingCat RingCat)).obj R)) :=
-    reflectsFiniteColimitsOfReflectsIsomorphisms _
+    reflectsFiniteColimits_of_reflectsIsomorphisms _
   exact colimitsViaForget (coefficientRestriction a)
     (SheafOfModules.toSheaf.{u} _) (SheafOfModules.toSheaf.{u} _)
     (coefficientRestrictionForget a)

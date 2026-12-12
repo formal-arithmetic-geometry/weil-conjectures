@@ -60,24 +60,24 @@ theorem exists_isIso_schemeHigherDirectImage_truncGE_over_affine
     (E : schemeDerivedCategory X) (hE : schemeDerivedQCohProperty X E)
     (q : ℤ) (U : Y.affineOpens) :
     ∃ n : ℤ, IsIso
-      ((SheafOfModules.overFunctor.{u} (moduleRings Y.toRingedSpace) U.1).map
+      ((SheafOfModules.overFunctor.{u} (moduleRings Y.toRingedSpace) U.val).map
         ((schemeHigherDirectImage f q).map
           ((DerivedCategory.TStructure.t.truncGEπ (-n)).app E))) := by
   classical
   let := HasDerivedCategory.standard
-    (SheafOfModules.{u} (moduleRings (f ⁻¹ᵁ U.1).toScheme.toRingedSpace))
+    (SheafOfModules.{u} (moduleRings (f ⁻¹ᵁ U.val).toScheme.toRingedSpace))
   let := HasDerivedCategory.standard
-    (SheafOfModules.{u} (moduleRings U.1.toScheme.toRingedSpace))
-  let rX := SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace) (f ⁻¹ᵁ U.1)
+    (SheafOfModules.{u} (moduleRings U.val.toScheme.toRingedSpace))
+  let rX := SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace) (f ⁻¹ᵁ U.val)
   let eX := Equivalence.functor
-    (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over (f ⁻¹ᵁ U.1)))
-    (D := SheafOfModules.{u} (moduleRings (f ⁻¹ᵁ U.1).toScheme.toRingedSpace))
-    (Scheme.Modules.overEquiv (f ⁻¹ᵁ U.1))
-  let rY := SheafOfModules.overFunctor.{u} (moduleRings Y.toRingedSpace) U.1
+    (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over (f ⁻¹ᵁ U.val)))
+    (D := SheafOfModules.{u} (moduleRings (f ⁻¹ᵁ U.val).toScheme.toRingedSpace))
+    (Scheme.Modules.overEquiv (f ⁻¹ᵁ U.val))
+  let rY := SheafOfModules.overFunctor.{u} (moduleRings Y.toRingedSpace) U.val
   let eY := Equivalence.functor
-    (C := SheafOfModules.{u} ((moduleRings Y.toRingedSpace).over U.1))
-    (D := SheafOfModules.{u} (moduleRings U.1.toScheme.toRingedSpace))
-    (Scheme.Modules.overEquiv U.1)
+    (C := SheafOfModules.{u} ((moduleRings Y.toRingedSpace).over U.val))
+    (D := SheafOfModules.{u} (moduleRings U.val.toScheme.toRingedSpace))
+    (Scheme.Modules.overEquiv U.val)
   let RX := rX ⋙ eX
   let RY := rY ⋙ eY
   have : rX.Additive := Functor.additive_of_preserves_binary_products _
@@ -94,7 +94,7 @@ theorem exists_isIso_schemeHigherDirectImage_truncGE_over_affine
     CategoryTheory.Limits.comp_preservesFiniteLimits _ _
   have : CategoryTheory.Limits.PreservesFiniteColimits RY :=
     CategoryTheory.Limits.comp_preservesFiniteColimits _ _
-  have hR : schemeDerivedQCohProperty (f ⁻¹ᵁ U.1).toScheme
+  have hR : schemeDerivedQCohProperty (f ⁻¹ᵁ U.val).toScheme
       (RX.mapDerivedCategory.obj E) := by
     intro i
     have hq := hE i
@@ -104,18 +104,18 @@ theorem exists_isIso_schemeHigherDirectImage_truncGE_over_affine
       exact SheafOfModules.isQuasicoherent_over.{u, u, u} _ _
     have : ((RX.obj ((DerivedCategory.homologyFunctor
         (SheafOfModules.{u} (moduleRings X.toRingedSpace)) i).obj E))).IsQuasicoherent :=
-      isQuasicoherent_overEquiv X (f ⁻¹ᵁ U.1) _
+      isQuasicoherent_overEquiv X (f ⁻¹ᵁ U.val) _
     exact (SheafOfModules.isQuasicoherent
-      (moduleRings (f ⁻¹ᵁ U.1).toScheme.toRingedSpace)).prop_of_iso
+      (moduleRings (f ⁻¹ᵁ U.val).toScheme.toRingedSpace)).prop_of_iso
         ((RX.mapDerivedCategoryHomologyFunctorIso i).app E) this
-  let ER : schemeDerivedQCohCategory (f ⁻¹ᵁ U.1).toScheme := ⟨_, hR⟩
-  have : IsAffine U.1.toScheme := U.2
+  let ER : schemeDerivedQCohCategory (f ⁻¹ᵁ U.val).toScheme := ⟨_, hR⟩
+  have : IsAffine U.val.toScheme := U.property
   obtain ⟨n, hn⟩ :=
-    (exists_schemeDerivedDirectImage_uniform_truncation_bound (f ∣_ U.1)).2 ER q
+    (exists_schemeDerivedDirectImage_uniform_truncation_bound (f ∣_ U.val)).2 ER q
   refine ⟨n, ?_⟩
   have hi := hn n le_rfl
   let π := (DerivedCategory.TStructure.t.truncGEπ (-n)).app E
-  let H := schemeHigherDirectImage (f ∣_ U.1) q
+  let H := schemeHigherDirectImage (f ∣_ U.val) q
   let c := (RX.mapDerivedCategoryTruncGEIso (-n)).inv.app E
   have hc : IsIso c := inferInstance
   have : DerivedCategory.TStructure.t.IsGE
@@ -136,10 +136,10 @@ theorem exists_isIso_schemeHigherDirectImage_truncGE_over_affine
           (RX.mapDerivedCategory.obj E)) ≫ H.map c :=
       (congrArg H.map hπ).symm.trans h3
     exact (congrArg (fun g ↦ IsIso g) h4).mpr h2
-  let e := Classical.choice (schemeDerivedDirectImage_openRestriction f U.1)
+  let e := Classical.choice (schemeDerivedDirectImage_openRestriction f U.val)
   have hderived : IsIso
       ((DerivedCategory.homologyFunctor
-        (SheafOfModules.{u} (moduleRings U.1.toScheme.toRingedSpace)) q).map
+        (SheafOfModules.{u} (moduleRings U.val.toScheme.toRingedSpace)) q).map
           (RY.mapDerivedCategory.map ((schemeDerivedDirectImage f).map π))) :=
     (NatIso.isIso_map_iff
       (Functor.isoWhiskerRight e (DerivedCategory.homologyFunctor _ q)) π).2 hlocal

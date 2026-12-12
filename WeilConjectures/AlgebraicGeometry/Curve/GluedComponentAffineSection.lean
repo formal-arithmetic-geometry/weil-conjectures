@@ -71,9 +71,9 @@ theorem exists_glued_component_affine_section
     let S := Set.range (i a) ∩ Set.range (i b)
     have : Finite S := (hfinite.subset (hover a b hab)).to_subtype
     have : T1Space S := ⟨fun x ↦ by
-      have hc : IsClosed ((Subtype.val : S → X) ⁻¹' {x.1}) :=
-        (hclosed x.1 (hover a b hab x.2)).preimage continuous_subtype_val
-      have heq : (Subtype.val : S → X) ⁻¹' {x.1} = {x} := by
+      have hc : IsClosed ((Subtype.val : S → X) ⁻¹' {x.val}) :=
+        (hclosed x.val (hover a b hab x.property)).preimage continuous_subtypeVal
+      have heq : (Subtype.val : S → X) ⁻¹' {x.val} = {x} := by
         ext y
         exact Subtype.val_injective.eq_iff
       rwa [heq] at hc⟩

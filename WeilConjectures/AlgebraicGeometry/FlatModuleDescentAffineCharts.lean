@@ -85,33 +85,33 @@ theorem exists_flat_module_descent_affine_charts
               (pullback.snd f (Spec.map (R.map (homOfLE hik))))) := by
   classical
   let : CompactSpace Xi := QuasiCompact.compactSpace_of_compactSpace f
-  have h (x : Xi) : ∃ U : Xi.affineOpens, x ∈ U.1 := by
+  have h (x : Xi) : ∃ U : Xi.affineOpens, x ∈ U.val := by
     obtain ⟨U, hU, hx, _⟩ := exists_isAffineOpen_mem_and_subset
       (show x ∈ (⊤ : Xi.Opens) from trivial)
     exact ⟨⟨U, hU⟩, hx⟩
   choose V hx using h
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-    (fun x : Xi ↦ ((V x).1 : Set Xi)) (fun x ↦ (V x).1.isOpen)
+    (fun x : Xi ↦ ((V x).val : Set Xi)) (fun x ↦ (V x).val.isOpen)
     (by intro x _; exact Set.mem_iUnion.mpr ⟨x, hx x⟩)
   let ef := Fintype.equivFin t
   let U : Fin (Fintype.card t) → Xi.affineOpens := fun b ↦ V (ef.symm b)
-  have hcover : ∀ x : Xi, ∃ b, x ∈ (U b).1 := by
+  have hcover : ∀ x : Xi, ∃ b, x ∈ (U b).val := by
     intro x
     obtain ⟨y, hyt, hxy⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
     exact ⟨ef ⟨y, hyt⟩, by simpa [U] using hxy⟩
-  let B : Fin (Fintype.card t) → CommRingCat.{u} := fun b ↦ Γ(Xi, (U b).1)
+  let B : Fin (Fintype.card t) → CommRingCat.{u} := fun b ↦ Γ(Xi, (U b).val)
   let N : (b : Fin (Fintype.card t)) → ModuleCat.{u} (B b) :=
-    fun b ↦ ModuleCat.of (B b) Γ(M, (U b).1)
+    fun b ↦ ModuleCat.of (B b) Γ(M, (U b).val)
   let a := fun b ↦ ((Scheme.ΓSpecIso (R.obj i)).inv ≫
-    f.appLE ⊤ (U b).1 (by simp)).hom
+    f.appLE ⊤ (U b).val (by simp)).hom
   refine ⟨Fintype.card t, B, N, a, ?_, ?_, ?_, ?_⟩
   · intro b
     change (a b).FinitePresentation
-    exact (f.finitePresentation_appLE (isAffineOpen_top _) (U b).2 (by simp)).comp
+    exact (f.finitePresentation_appLE (isAffineOpen_top _) (U b).property (by simp)).comp
       (RingHom.FinitePresentation.of_bijective
         (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (R.obj i)).inv))
   · intro b
-    exact Scheme.Modules.finitePresentation_sections_of_isFinitePresentation M (U b).2
+    exact Scheme.Modules.finitePresentation_sections_of_isFinitePresentation M (U b).property
   · let cs := Scheme.Spec.mapCone (colimit.cocone R).op
     have hs : IsLimit cs := isLimitOfPreserves Scheme.Spec (colimit.isColimit R).op
     let e := hc.conePointUniqueUpToIso hs

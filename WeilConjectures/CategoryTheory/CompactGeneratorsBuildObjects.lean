@@ -51,12 +51,12 @@ private theorem generatorStep_exists
   classical
   let J := Σ i : I, Σ m : ℤ, {g : (E i)⟦m⟧ ⟶ p.1 // g ≫ p.2 = 0}
   let F : J → C := fun j => (E j.1)⟦j.2.1⟧
-  let a : (∐ F) ⟶ p.1 := Sigma.desc (fun j : J => j.2.2.1)
+  let a : (∐ F) ⟶ p.1 := Sigma.desc (fun j : J => j.2.2.val)
   have ha : a ≫ p.2 = 0 := by
     apply Sigma.hom_ext
     intro j
     simp only [a, Sigma.ι_comp_desc_assoc, comp_zero]
-    exact j.2.2.2
+    exact j.2.2.property
   obtain ⟨X', t, b, hd⟩ := distinguished_cocone_triangle a
   obtain ⟨f', hf'⟩ := Triangle.yoneda_exact₂ _ hd p.2 ha
   refine ⟨⟨⟨X', f'⟩, ∐ F, a, t, b,

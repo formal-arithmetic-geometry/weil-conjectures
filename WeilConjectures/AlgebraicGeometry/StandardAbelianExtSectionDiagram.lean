@@ -56,11 +56,11 @@ def sectionAugmentationLift {C : Type u} [Category.{v} C] [Abelian C] {G : C}
     rw [← Category.assoc, hg₀, hγ])
   have hg₁ : J.cocomplex.d 0 1 ≫ g₁ = g₀ ≫ K.d 0 1 :=
     J.exact₀.comp_descToInjective _ _
-  exact CochainComplex.mkHom J.cocomplex K g₀ g₁ hg₁.symm
+  exact CochainComplex.mkHom J.cocomplex K g₀ g₁ hg₁
     (fun n ⟨g, g', w⟩ ↦
       ⟨(J.exact_succ n).descToInjective (g' ≫ K.d (n + 1) (n + 2)) (by
-          rw [← Category.assoc, ← w, Category.assoc, K.d_comp_d, comp_zero]),
-        ((J.exact_succ n).comp_descToInjective _ _).symm⟩)
+          rw [← Category.assoc, w, Category.assoc, K.d_comp_d, comp_zero]),
+        (J.exact_succ n).comp_descToInjective _ _⟩)
 
 /-- The concrete lift extends its specified augmentation. -/
 theorem sectionAugmentationLift_comm {C : Type u} [Category.{v} C] [Abelian C] {G : C}

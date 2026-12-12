@@ -57,47 +57,47 @@ private lemma quotient_spec_ker {R : CommRingCat.{u}} (K : Ideal R) :
 
 private lemma closedImmersion_affine_quotient {Z X : Scheme.{u}}
     (j : Z ⟶ X) [IsClosedImmersion j] (U : X.affineOpens) :
-    ∃ e : (j ⁻¹ᵁ U.1).toScheme ≅ Spec (CommRingCat.of (Γ(X, U.1) ⧸ j.ker.ideal U)),
+    ∃ e : (j ⁻¹ᵁ U.val).toScheme ≅ Spec (CommRingCat.of (Γ(X, U.val) ⧸ j.ker.ideal U)),
       e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (j.ker.ideal U))) ≫
-        U.2.isoSpec.inv = j ∣_ U.1 := by
-  let t := (j ∣_ U.1) ≫ U.2.isoSpec.hom
+        U.property.isoSpec.inv = j ∣_ U.val := by
+  let t := (j ∣_ U.val) ≫ U.property.isoSpec.hom
   have : IsClosedImmersion t := inferInstanceAs
-    (IsClosedImmersion ((j ∣_ U.1) ≫ U.2.isoSpec.hom))
+    (IsClosedImmersion ((j ∣_ U.val) ≫ U.property.isoSpec.hom))
   obtain ⟨I, e, he⟩ :=
     (IsClosedImmersion.Spec_iff (f := t)).mp (inferInstance : IsClosedImmersion t)
   have ht : t.ker = Scheme.IdealSheafData.ofIdealTop
-      (I.map (Scheme.ΓSpecIso Γ(X, U.1)).inv.hom) := by
+      (I.map (Scheme.ΓSpecIso Γ(X, U.val)).inv.hom) := by
     rw [he, Scheme.Hom.ker_comp_of_isIso, quotient_spec_ker]
   have hI : I = j.ker.ideal U := by
     have hh := congrArg (fun J ↦ J.ideal ⟨⊤, isAffineOpen_top _⟩) ht
     rw [Scheme.Hom.ker_apply, Scheme.IdealSheafData.ideal_top_ofIdealTop] at hh
-    change RingHom.ker (((j ∣_ U.1) ≫ U.2.isoSpec.hom).appTop).hom = _ at hh
-    rw [Scheme.Hom.comp_appTop, U.2.isoSpec_hom_appTop] at hh
+    change RingHom.ker (((j ∣_ U.val) ≫ U.property.isoSpec.hom).appTop).hom = _ at hh
+    rw [Scheme.Hom.comp_appTop, U.property.isoSpec_hom_appTop] at hh
     rw [CommRingCat.hom_comp, CommRingCat.hom_comp, ← RingHom.comap_ker, ← Ideal.comap_comap] at hh
-    have hr : RingHom.ker (j ∣_ U.1).appTop.hom =
-        (j.ker.ideal U).comap U.1.topIso.hom.hom := by
-      have ha : (j ∣_ U.1).appTop = U.1.topIso.hom ≫ j.app U.1 ≫
-          (j ⁻¹ᵁ U.1).topIso.inv := by
-        have ha := Scheme.Hom.resLE_app_top (f := j) (U := U.1)
-          (V := j ⁻¹ᵁ U.1) (e := le_rfl)
+    have hr : RingHom.ker (j ∣_ U.val).appTop.hom =
+        (j.ker.ideal U).comap U.val.topIso.hom.hom := by
+      have ha : (j ∣_ U.val).appTop = U.val.topIso.hom ≫ j.app U.val ≫
+          (j ⁻¹ᵁ U.val).topIso.inv := by
+        have ha := Scheme.Hom.resLE_app_top (f := j) (U := U.val)
+          (V := j ⁻¹ᵁ U.val) (e := le_rfl)
         rw [Scheme.Hom.resLE_eq_morphismRestrict] at ha
         simpa only [Scheme.Hom.appTop, ← Scheme.Hom.app_eq_appLE] using ha
       rw [ha, CommRingCat.hom_comp, ← RingHom.comap_ker]
       rw [CommRingCat.hom_comp]
-      have hpost := RingHom.ker_equiv_comp (j.app U.1).hom
-        (j ⁻¹ᵁ U.1).topIso.symm.commRingCatIsoToRingEquiv
-      change RingHom.ker ((j ⁻¹ᵁ U.1).topIso.inv.hom.comp (j.app U.1).hom) =
-        RingHom.ker (j.app U.1).hom at hpost
+      have hpost := RingHom.ker_equiv_comp (j.app U.val).hom
+        (j ⁻¹ᵁ U.val).topIso.symm.commRingCatIsoToRingEquiv
+      change RingHom.ker ((j ⁻¹ᵁ U.val).topIso.inv.hom.comp (j.app U.val).hom) =
+        RingHom.ker (j.app U.val).hom at hpost
       rw [hpost]
       rw [Scheme.Hom.ker_apply]
     simp only [hr, Ideal.comap_comap, ← CommRingCat.hom_comp,
       Iso.inv_hom_id, Category.comp_id] at hh
-    have hm : I.map (Scheme.ΓSpecIso Γ(X, U.1)).inv.hom =
-        I.comap (Scheme.ΓSpecIso Γ(X, U.1)).hom.hom :=
-      Ideal.map_comap_of_equiv (Scheme.ΓSpecIso Γ(X, U.1)).symm.commRingCatIsoToRingEquiv
+    have hm : I.map (Scheme.ΓSpecIso Γ(X, U.val)).inv.hom =
+        I.comap (Scheme.ΓSpecIso Γ(X, U.val)).hom.hom :=
+      Ideal.map_comap_of_equiv (Scheme.ΓSpecIso Γ(X, U.val)).symm.commRingCatIsoToRingEquiv
     rw [hm] at hh
     exact (Ideal.comap_injective_of_surjective _
-      (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso Γ(X, U.1)).hom).2 hh).symm
+      (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso Γ(X, U.val)).hom).2 hh).symm
   subst I
   refine ⟨e, ?_⟩
   rw [← Category.assoc, ← he]
@@ -114,18 +114,18 @@ theorem quotientBaseChange_closedImmersion_ideal {A : Type u} [CommRing A]
           (K.map (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom)).comap f ∧
       ∀ U : X.affineOpens,
         IsAffineOpen
-          (pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K))) ⁻¹ᵁ U.1) ∧
+          (pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K))) ⁻¹ᵁ U.val) ∧
         ((Scheme.IdealSheafData.ofIdealTop
           (K.map (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom)).comap f).ideal U =
-          K.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.1 le_top).hom ∧
+          K.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.val le_top).hom ∧
         ∃ e : (pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K))) ⁻¹ᵁ
-              U.1).toScheme ≅
-            Spec (CommRingCat.of (Γ(X, U.1) ⧸
-              K.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.1 le_top).hom)),
+              U.val).toScheme ≅
+            Spec (CommRingCat.of (Γ(X, U.val) ⧸
+              K.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.val le_top).hom)),
           e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk
-              (K.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.1 le_top).hom))) ≫
-            U.2.isoSpec.inv =
-          pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K))) ∣_ U.1 := by
+              (K.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.val le_top).hom))) ≫
+            U.property.isoSpec.inv =
+          pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K))) ∣_ U.val := by
   let j := pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K)))
   have : IsClosedImmersion j := inferInstanceAs
     (IsClosedImmersion (pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K)))))
@@ -136,13 +136,13 @@ theorem quotientBaseChange_closedImmersion_ideal {A : Type u} [CommRing A]
   refine ⟨inferInstance, hk, fun U ↦ ?_⟩
   have hs : ((Scheme.IdealSheafData.ofIdealTop
       (K.map (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom)).comap f).ideal U =
-      K.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.1 le_top).hom := by
+      K.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.val le_top).hom := by
     rw [Scheme.IdealSheafData.ideal_comap_appLE _ f
       ⟨⊤, isAffineOpen_top _⟩ U (by simp)]
     simp [Scheme.IdealSheafData.ofIdealTop_ideal, Ideal.map_map]
-  refine ⟨U.2.preimage j, hs, ?_⟩
+  refine ⟨U.property.preimage j, hs, ?_⟩
   have hku : j.ker.ideal U =
-      K.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.1 le_top).hom := by
+      K.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.val le_top).hom := by
     rw [hk, hs]
   rw [← hku]
   exact closedImmersion_affine_quotient j U
@@ -165,7 +165,7 @@ theorem quotientBaseChange_extendedIdeal_mul_pow {A : Type u} [CommRing A]
   have sections (K : Ideal A) (U : X.affineOpens) :
       ((Scheme.IdealSheafData.ofIdealTop
         (K.map (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom)).comap f).ideal U =
-        K.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.1 le_top).hom := by
+        K.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.val le_top).hom := by
     rw [Scheme.IdealSheafData.ideal_comap_appLE _ f
       ⟨⊤, isAffineOpen_top (Spec (CommRingCat.of A))⟩ U (by simp)]
     simp [Scheme.IdealSheafData.ofIdealTop_ideal, Ideal.map_map]
@@ -206,26 +206,26 @@ theorem quotientBaseChange_nestedIdeals {A : Type u} [CommRing A]
         (pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J))) ≫ f) ∧
       ∀ U : X.affineOpens,
         ∃ (e : (pullback.fst f (Spec.map (CommRingCat.ofHom
-            (Ideal.Quotient.mk J))) ⁻¹ᵁ U.1).toScheme ≅
-            Spec (CommRingCat.of (Γ(X, U.1) ⧸
-              J.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.1 le_top).hom)))
+            (Ideal.Quotient.mk J))) ⁻¹ᵁ U.val).toScheme ≅
+            Spec (CommRingCat.of (Γ(X, U.val) ⧸
+              J.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.val le_top).hom)))
           (e' : (pullback.fst f (Spec.map (CommRingCat.ofHom
-              (Ideal.Quotient.mk J'))) ⁻¹ᵁ U.1).toScheme ≅
-            Spec (CommRingCat.of (Γ(X, U.1) ⧸
-              J'.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.1 le_top).hom))),
+              (Ideal.Quotient.mk J'))) ⁻¹ᵁ U.val).toScheme ≅
+            Spec (CommRingCat.of (Γ(X, U.val) ⧸
+              J'.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.val le_top).hom))),
           e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk
-              (J.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.1 le_top).hom))) ≫
-              U.2.isoSpec.inv =
-            pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J))) ∣_ U.1 ∧
+              (J.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.val le_top).hom))) ≫
+              U.property.isoSpec.inv =
+            pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J))) ∣_ U.val ∧
           e'.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk
-              (J'.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.1 le_top).hom))) ≫
-              U.2.isoSpec.inv =
-            pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J'))) ∣_ U.1 ∧
+              (J'.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.val le_top).hom))) ≫
+              U.property.isoSpec.inv =
+            pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J'))) ∣_ U.val ∧
           e'.hom ≫ Spec.map (CommRingCat.ofHom
               (Ideal.Quotient.factor (Ideal.map_mono h))) ≫ e.inv ≫
-              (pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J))) ⁻¹ᵁ U.1).ι =
+              (pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J))) ⁻¹ᵁ U.val).ι =
             (pullback.fst f (Spec.map (CommRingCat.ofHom
-                (Ideal.Quotient.mk J'))) ⁻¹ᵁ U.1).ι ≫ i := by
+                (Ideal.Quotient.mk J'))) ⁻¹ᵁ U.val).ι ≫ i := by
   let cJ := Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J))
   let cJ' := Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J'))
   let c := Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))
@@ -262,25 +262,25 @@ theorem quotientBaseChange_nestedIdeals {A : Type u} [CommRing A]
     obtain ⟨e, he⟩ := ((quotientBaseChange_closedImmersion_ideal f J).2.2 U).2.2
     obtain ⟨e', he'⟩ := ((quotientBaseChange_closedImmersion_ideal f J').2.2 U).2.2
     refine ⟨e, e', he, he', ?_⟩
-    have heι := congrArg (fun g ↦ g ≫ U.1.ι) he
+    have heι := congrArg (fun g ↦ g ≫ U.val.ι) he
     rw [morphismRestrict_ι] at heι
-    have heι' := congrArg (fun g ↦ g ≫ U.1.ι) he'
+    have heι' := congrArg (fun g ↦ g ≫ U.val.ι) he'
     rw [morphismRestrict_ι] at heι'
     have hq : Spec.map (CommRingCat.ofHom
         (Ideal.Quotient.factor (Ideal.map_mono h))) ≫
         Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk
           (J.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫
-            f.appLE ⊤ U.1 le_top).hom))) =
+            f.appLE ⊤ U.val le_top).hom))) =
         Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk
           (J'.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫
-            f.appLE ⊤ U.1 le_top).hom))) := by
+            f.appLE ⊤ U.val le_top).hom))) := by
       rw [← Spec.map_comp]
       congr 1
     apply (cancel_mono j).1
     simp only [Category.assoc, hi]
     rw [← heι]
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
-    rw [← Category.assoc _ _ (U.2.isoSpec.inv ≫ U.1.ι), hq]
+    rw [← Category.assoc _ _ (U.property.isoSpec.inv ≫ U.val.ι), hq]
     simpa only [Category.assoc] using heι'
 
 /-- Pulling back the ideal sheaf extended from `L` along the quotient base change by `K`
@@ -295,20 +295,20 @@ theorem quotientBaseChange_extendedIdeal_comap {A : Type u} [CommRing A]
           (pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K))) ≫ f) ∧
       ∀ U : X.affineOpens,
         ∃ hW : IsAffineOpen (pullback.fst f (Spec.map (CommRingCat.ofHom
-            (Ideal.Quotient.mk K))) ⁻¹ᵁ U.1),
+            (Ideal.Quotient.mk K))) ⁻¹ᵁ U.val),
         (((Scheme.IdealSheafData.ofIdealTop (L.map (Scheme.ΓSpecIso
             (CommRingCat.of A)).inv.hom)).comap f).comap
             (pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K))))).ideal
-            ⟨pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K))) ⁻¹ᵁ U.1, hW⟩ =
-          (L.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.1 le_top).hom).map
-            ((pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K)))).app U.1).hom ∧
+            ⟨pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K))) ⁻¹ᵁ U.val, hW⟩ =
+          (L.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.val le_top).hom).map
+            ((pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K)))).app U.val).hom ∧
         ((Scheme.IdealSheafData.ofIdealTop (L.map (Scheme.ΓSpecIso
             (CommRingCat.of A)).inv.hom)).comap
             (pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K))) ≫ f)).ideal
-            ⟨pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K))) ⁻¹ᵁ U.1, hW⟩ =
-          (L.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.1 le_top).hom).map
+            ⟨pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K))) ⁻¹ᵁ U.val, hW⟩ =
+          (L.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.val le_top).hom).map
             ((pullback.fst f (Spec.map (CommRingCat.ofHom
-                (Ideal.Quotient.mk K)))).app U.1).hom := by
+                (Ideal.Quotient.mk K)))).app U.val).hom := by
   let j := pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K)))
   let I := Scheme.IdealSheafData.ofIdealTop
     (L.map (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom)
@@ -317,22 +317,22 @@ theorem quotientBaseChange_extendedIdeal_comap {A : Type u} [CommRing A]
   refine ⟨hc, fun U ↦ ?_⟩
   have : IsClosedImmersion j := inferInstanceAs
     (IsClosedImmersion (pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K)))))
-  have hW := U.2.preimage j
+  have hW := U.property.preimage j
   refine ⟨hW, ?_⟩
   have hs : (I.comap f).ideal U =
-      L.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.1 le_top).hom := by
+      L.map ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ U.val le_top).hom := by
     rw [Scheme.IdealSheafData.ideal_comap_appLE I f
       ⟨⊤, isAffineOpen_top _⟩ U (by simp)]
     simp [I, Scheme.IdealSheafData.ofIdealTop_ideal, Ideal.map_map]
-  have hw : ((I.comap f).comap j).ideal ⟨j ⁻¹ᵁ U.1, hW⟩ =
-      ((I.comap f).ideal U).map (j.app U.1).hom := by
+  have hw : ((I.comap f).comap j).ideal ⟨j ⁻¹ᵁ U.val, hW⟩ =
+      ((I.comap f).ideal U).map (j.app U.val).hom := by
     simpa [Scheme.Hom.app_eq_appLE] using
       Scheme.IdealSheafData.ideal_comap_appLE (I.comap f) j U
-        ⟨j ⁻¹ᵁ U.1, hW⟩ le_rfl
+        ⟨j ⁻¹ᵁ U.val, hW⟩ le_rfl
   constructor
-  · exact hw.trans (congrArg (Ideal.map (j.app U.1).hom) hs)
+  · exact hw.trans (congrArg (Ideal.map (j.app U.val).hom) hs)
   · rw [← hc]
-    exact hw.trans (congrArg (Ideal.map (j.app U.1).hom) hs)
+    exact hw.trans (congrArg (Ideal.map (j.app U.val).hom) hs)
 
 
 end AlgebraicGeometry

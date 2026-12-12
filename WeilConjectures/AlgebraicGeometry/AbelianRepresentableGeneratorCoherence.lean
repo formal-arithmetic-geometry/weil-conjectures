@@ -182,7 +182,6 @@ private theorem etaleSection_unit {X T S : Scheme.{u}}
           Over.homMk_left, Category.assoc, pullbackLeftPullbackSndIso_inv_fst,
           limit.lift_π, PullbackCone.mk_π_app, Category.comp_id, limit.lift_π_assoc,
           cospan_left, vU, bU, ψ, t, δ]
-        exact (Category.comp_id i).symm
       · simp only [Functor.id_obj, Functor.const_obj_obj, MorphismProperty.Over.pullback,
           MorphismProperty.Over.mk, Functor.comp_obj, MorphismProperty.Over.homMk_hom,
           Over.homMk_left, Category.assoc, pullbackLeftPullbackSndIso_inv_fst_snd,

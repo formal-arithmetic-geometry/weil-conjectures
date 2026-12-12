@@ -76,10 +76,10 @@ the last assertion of `padicIntegers_invertEll`, not an additional hypothesis. -
 def localizedDirectImageComparison (ℓ : ℕ) [Fact ℓ.Prime]
     (E : PadicAlgCl.FiniteIntermediateField ℓ) {X Y : Scheme.{u}} (f : X ⟶ Y)
     (C : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) :
     (Mod.extendScalars (padicIntegersToPadicSubfield Y ℓ E)).leftDerivedFunctor.obj
-        ((moduleObjectDerivedPushforward (Profinite.padicIntegersRingObj ℓ E.1) f).obj C) ⟶
-      (moduleObjectDerivedPushforward (Profinite.continuousMapRingObj E.1) f).obj
+        ((moduleObjectDerivedPushforward (Profinite.padicIntegersRingObj ℓ E.val) f).obj C) ⟶
+      (moduleObjectDerivedPushforward (Profinite.continuousMapRingObj E.val) f).obj
         ((Mod.extendScalars (padicIntegersToPadicSubfield X ℓ E)).leftDerivedFunctor.obj C) :=
   letI : ∀ Z : Scheme.{u}, PreservesFiniteLimits
       (Mod.extendScalars (coefficientMap (padicIntegersRingObjToContinuousMapRingObj ℓ E) Z)) :=
@@ -90,10 +90,10 @@ def localizedDirectImageComparison (ℓ : ℕ) [Fact ℓ.Prime]
 def integralLocalizationDirectImageComparison (ℓ : ℕ) [Fact ℓ.Prime]
     (E : PadicAlgCl.FiniteIntermediateField ℓ) {X Y : Scheme.{u}} (f : X ⟶ Y)
     (C : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) :
     (Mod.extendScalars (padicIntegersToPadicSubfield Y ℓ E)).leftDerivedFunctor.obj
-        ((moduleObjectDerivedPushforward (Profinite.padicIntegersRingObj ℓ E.1) f).obj C) ⟶
-      (moduleObjectDerivedPushforward (Profinite.continuousMapRingObj E.1) f).obj
+        ((moduleObjectDerivedPushforward (Profinite.padicIntegersRingObj ℓ E.val) f).obj C) ⟶
+      (moduleObjectDerivedPushforward (Profinite.continuousMapRingObj E.val) f).obj
         ((Mod.extendScalars (padicIntegersToPadicSubfield X ℓ E)).leftDerivedFunctor.obj C) :=
   let : ∀ Z : Scheme.{u}, PreservesFiniteLimits
       (Mod.extendScalars (coefficientMap (padicIntegersRingObjToContinuousMapRingObj ℓ E) Z)) :=
@@ -301,28 +301,28 @@ theorem localizedDirectImageComparison_isIso (ℓ : ℕ) [Fact ℓ.Prime]
     (E : PadicAlgCl.FiniteIntermediateField ℓ) {X Y : Scheme.{u}} (f : X ⟶ Y)
     [QuasiCompact f] [QuasiSeparated f]
     (C : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
     (hC : DerivedCategory.TStructure.t.plus C) :
     IsIso (localizedDirectImageComparison ℓ E f C) := by
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
-  let : NormedAlgebra ℚ_[ℓ] E.1 :=
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
+  let : NormedAlgebra ℚ_[ℓ] E.val :=
     { norm_smul_le c x := by
-        change ‖algebraMap E.1 (PadicAlgCl ℓ) (c • x)‖ ≤
-          ‖c‖ * ‖algebraMap E.1 (PadicAlgCl ℓ) x‖
+        change ‖algebraMap E.val (PadicAlgCl ℓ) (c • x)‖ ≤
+          ‖c‖ * ‖algebraMap E.val (PadicAlgCl ℓ) x‖
         rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply, norm_mul,
           PadicAlgCl.norm_extends] }
-  let a := Arrow.mk (show CommMon.mk (Profinite.padicIntegersRingObj.{u} ℓ E.1) ⟶
-      CommMon.mk (Profinite.continuousMapRingObj E.1) from
+  let a := Arrow.mk (show CommMon.mk (Profinite.padicIntegersRingObj.{u} ℓ E.val) ⟶
+      CommMon.mk (Profinite.continuousMapRingObj E.val) from
     CommMon.homMk (Mon.Hom.mk (padicIntegersRingObjToContinuousMapRingObj ℓ E)))
   have : IsCommMonObj a.left.toMon.X := a.left.comm
   have : IsCommMonObj a.right.toMon.X := a.right.comm
   have : ∀ Z : Scheme.{u}, PreservesFiniteLimits
       (Mod.extendScalars (coefficientMap a.hom.hom.hom Z)) :=
     fun Z ↦ (padicIntegers_invertEll Z ℓ E).choose_spec.2.choose_spec.2.2.choose_spec.2.2.2
-  have ha : a = Arrow.mk (show CommMon.mk (integralCoeff ℓ E.1) ⟶
-      CommMon.mk (Profinite.continuousMapRingObj E.1) from
-    CommMon.homMk (Mon.Hom.mk (integralScalarMap ℓ E.1))) := rfl
-  have h := bounded_integralScalarPushHom_isIso_of_eq ℓ E.1 a ha f C hC
+  have ha : a = Arrow.mk (show CommMon.mk (integralCoeff ℓ E.val) ⟶
+      CommMon.mk (Profinite.continuousMapRingObj E.val) from
+    CommMon.homMk (Mon.Hom.mk (integralScalarMap ℓ E.val))) := rfl
+  have h := bounded_integralScalarPushHom_isIso_of_eq ℓ E.val a ha f C hC
   exact h
 
 /-- The direct integral localization mate is invertible on bounded-below complexes. -/
@@ -330,28 +330,28 @@ theorem integralLocalizationDirectImageComparison_isIso (ℓ : ℕ) [Fact ℓ.Pr
     (E : PadicAlgCl.FiniteIntermediateField ℓ) {X Y : Scheme.{u}} (f : X ⟶ Y)
     [QuasiCompact f] [QuasiSeparated f]
     (C : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
     (hC : DerivedCategory.TStructure.t.plus C) :
     IsIso (integralLocalizationDirectImageComparison ℓ E f C) := by
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
-  let : NormedAlgebra ℚ_[ℓ] E.1 :=
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
+  let : NormedAlgebra ℚ_[ℓ] E.val :=
     { norm_smul_le c x := by
-        change ‖algebraMap E.1 (PadicAlgCl ℓ) (c • x)‖ ≤
-          ‖c‖ * ‖algebraMap E.1 (PadicAlgCl ℓ) x‖
+        change ‖algebraMap E.val (PadicAlgCl ℓ) (c • x)‖ ≤
+          ‖c‖ * ‖algebraMap E.val (PadicAlgCl ℓ) x‖
         rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply, norm_mul,
           PadicAlgCl.norm_extends] }
-  let a := Arrow.mk (show CommMon.mk (Profinite.padicIntegersRingObj.{u} ℓ E.1) ⟶
-      CommMon.mk (Profinite.continuousMapRingObj E.1) from
+  let a := Arrow.mk (show CommMon.mk (Profinite.padicIntegersRingObj.{u} ℓ E.val) ⟶
+      CommMon.mk (Profinite.continuousMapRingObj E.val) from
     CommMon.homMk (Mon.Hom.mk (padicIntegersRingObjToContinuousMapRingObj ℓ E)))
   have : IsCommMonObj a.left.toMon.X := a.left.comm
   have : IsCommMonObj a.right.toMon.X := a.right.comm
   have : ∀ Z : Scheme.{u}, PreservesFiniteLimits
       (Mod.extendScalars (coefficientMap a.hom.hom.hom Z)) :=
     fun Z ↦ (padicIntegers_invertEll Z ℓ E).choose_spec.2.choose_spec.2.2.choose_spec.2.2.2
-  have ha : a = Arrow.mk (show CommMon.mk (integralCoeff ℓ E.1) ⟶
-      CommMon.mk (Profinite.continuousMapRingObj E.1) from
-    CommMon.homMk (Mon.Hom.mk (integralScalarMap ℓ E.1))) := rfl
-  have h := bounded_integralScalarPushHom_isIso_of_eq ℓ E.1 a ha f C hC
+  have ha : a = Arrow.mk (show CommMon.mk (integralCoeff ℓ E.val) ⟶
+      CommMon.mk (Profinite.continuousMapRingObj E.val) from
+    CommMon.homMk (Mon.Hom.mk (integralScalarMap ℓ E.val))) := rfl
+  have h := bounded_integralScalarPushHom_isIso_of_eq ℓ E.val a ha f C hC
   exact h
 
 end AlgebraicGeometry.ProEtale.CondensedRing

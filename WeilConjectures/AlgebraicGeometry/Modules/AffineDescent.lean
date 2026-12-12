@@ -448,7 +448,7 @@ lemma comm_κ (hD : ∀ j, (D.obj j).IsQuasicoherent) (P : (Spec (.of A)).Module
   rw [← cancel_epi (pullbackCompOfEq (S.p₁ i₁ i₂) (S.f i₁) (S.q i₁ i₂) (S.hp₁ i₁ i₂) P).inv,
     Category.assoc, Iso.inv_hom_id_assoc]
   refine pullback_hom_ext_of eq heq fun m ↦ ?_
-  have hmem := (TensorProduct.mem_descentSubmodule _ _).mp (ψ m).2 i₁ i₂
+  have hmem := (TensorProduct.mem_descentSubmodule _ _).mp (ψ m).property i₁ i₂
   have key : Hom.app (D.hom (S.q i₁ i₂) (S.p₁ i₁ i₂) (S.p₂ i₁ i₂) (S.hp₁ i₁ i₂) (S.hp₂ i₁ i₂) :
       (pullback (S.p₁ i₁ i₂)).obj (D.obj i₁) ⟶ (pullback (S.p₂ i₁ i₂)).obj (D.obj i₂)) ⊤
         (pullbackΓ (S.p₁ i₁ i₂) _ ((ψ m : ∀ j, Γ(D.obj j, ⊤)) i₁)) =

@@ -65,7 +65,7 @@ lemma isCardinalGenerated_of_hasCardinalLT_subobject (hG : IsSeparator G) {X : C
   let R : Type max u v := { T : Subobject X // ∃ f : G ⟶ X, imageSubobject f = T }
   have hR : HasCardinalLT R κ := hX.of_injective Subtype.val Subtype.val_injective
   have : Small.{w} R := hR.small
-  choose g hg using fun (r : R) ↦ r.2
+  choose g hg using fun (r : R) ↦ r.property
   refine ⟨Shrink.{w} R, (hasCardinalLT_iff_of_equiv (equivShrink.{w} R) κ).1 hR,
     Sigma.desc (fun s ↦ g ((equivShrink.{w} R).symm s)), ⟨fun {Z} u v huv ↦ ?_⟩⟩
   refine hG.def _ _ fun f ↦ ?_
@@ -86,7 +86,7 @@ lemma isCardinalGenerated_iSup [Fact κ.IsRegular] {X : C} {ι : Type w}
     isCardinalGenerated G κ ((⨆ i, S i : Subobject X) : C) := by
   choose α hα p hp using hS
   set T : Subobject X := ⨆ i, S i
-  refine ⟨Σ (i : ι), α i, hasCardinalLT_sigma' α κ hι hα,
+  refine ⟨Σ (i : ι), α i, hasCardinalLT_sigma α κ hι hα,
     Sigma.desc (fun x ↦ Sigma.ι (fun (_ : α x.1) ↦ G) x.2 ≫ p x.1 ≫
       Subobject.ofLE (S x.1) T (le_iSup S x.1)), ?_⟩
   refine epi_of_imageSubobject_comp_arrow_eq _ (le_antisymm (imageSubobject_le _ _ rfl) ?_)
@@ -114,13 +114,13 @@ lemma isCardinalGenerated_of_mono [Fact κ.IsRegular] (hκ : Cardinal.aleph0 < �
       ((Subobject.underlyingIso (pullback.snd f p)).hom ≫ pullback.fst f p) h
   -- the directed family of the finite sub-coproducts of `∐ (fun (_ : ι) ↦ G)`
   let j : ∀ (s : Finset ι), (∐ fun (_ : { x : ι // x ∈ s }) ↦ G) ⟶ (∐ fun (_ : ι) ↦ G) :=
-    fun s ↦ Sigma.desc (fun x ↦ Sigma.ι (fun (_ : ι) ↦ G) x.1)
+    fun s ↦ Sigma.desc (fun x ↦ Sigma.ι (fun (_ : ι) ↦ G) x.val)
   have hj : ∀ (s : Finset ι), IsSplitMono (j s) := fun s ↦
     ⟨⟨Sigma.desc (fun i ↦ if h : i ∈ s then
-        Sigma.ι (fun (_ : { x : ι // x ∈ s }) ↦ G) ⟨i, h⟩ else 0), by ext x; simp [j, x.2]⟩⟩
+        Sigma.ι (fun (_ : { x : ι // x ∈ s }) ↦ G) ⟨i, h⟩ else 0), by ext x; simp [j, x.property]⟩⟩
   let F : Finset ι → Subobject (∐ fun (_ : ι) ↦ G) := fun s ↦ Subobject.mk (j s)
   have hFmono : Monotone F := fun s t hst ↦ Subobject.mk_le_mk_of_comm
-    (Sigma.desc (fun x ↦ Sigma.ι (fun (_ : { y : ι // y ∈ t }) ↦ G) ⟨x.1, hst x.2⟩))
+    (Sigma.desc (fun x ↦ Sigma.ι (fun (_ : { y : ι // y ∈ t }) ↦ G) ⟨x.val, hst x.property⟩))
     (by ext x; simp [j])
   have hFtop : ⨆ (s : Finset ι), F s = ⊤ := by
     have : Epi (⨆ (s : Finset ι), F s).arrow := by

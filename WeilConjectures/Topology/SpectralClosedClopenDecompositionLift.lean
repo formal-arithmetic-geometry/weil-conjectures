@@ -51,8 +51,8 @@ theorem spectral_closed_clopen_decomposition_lift
   classical
   let E₁ : Set X := Subtype.val '' Z₁
   let E₂ : Set X := Subtype.val '' Z₂
-  have hE₁ : IsClosed E₁ := hZ.isClosedMap_subtype_val _ hZ₁
-  have hE₂ : IsClosed E₂ := hZ.isClosedMap_subtype_val _ hZ₂
+  have hE₁ : IsClosed E₁ := hZ.isClosedMap_subtypeVal _ hZ₁
+  have hE₂ : IsClosed E₂ := hZ.isClosedMap_subtypeVal _ hZ₂
   have hEpart : E₁ ∪ E₂ = Z := by
     simp only [E₁, E₂, ← image_union, hpart, image_univ, Subtype.range_coe]
   have hEdisj : Disjoint E₁ E₂ := by
@@ -93,7 +93,7 @@ theorem spectral_closed_clopen_decomposition_lift
   have hWrep (E : Set X) (hE : IsCompact E) :
       W E = ⋂ U : {U : Set X | IsOpen U ∧ IsCompact U ∧ E ⊆ U}, (U : Set X) := by
     have h := (Topology.generalizations_isCompact_sInter_isCompactOpen X E hE).2
-    simpa only [W, Set.nonempty_iff_ne_empty, Set.sInter_eq_iInter] using h
+    simpa only [W, ← Set.ne_empty_iff_nonempty, Set.sInter_eq_iInter] using h
   -- Specialization preserves the chosen piece because the other piece is excluded.
   have hWclosed (E F : Set X) (hE : IsCompact E)
       (hpart' : E ∪ F = Z) (hdisj' : Disjoint (W E) (W F)) : IsClosed (W E) := by

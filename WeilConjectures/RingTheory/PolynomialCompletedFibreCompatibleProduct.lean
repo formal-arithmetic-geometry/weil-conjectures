@@ -75,39 +75,38 @@ theorem completed_fibre_compatible_product
   classical
   let : Algebra (Polynomial A) (Polynomial B) := Polynomial.algebra A B
   let ep : (TensorProduct A (Polynomial A) B) ≃ₐ[Polynomial A] Polynomial B :=
-    { (Algebra.TensorProduct.comm A (Polynomial A) B).toRingEquiv.trans
-        (polyEquivTensor A B).symm.toRingEquiv with
-      commutes' := by
-        intro f
-        simp [polyEquivTensor_symm_apply_tmul_eq_smul, Polynomial.algebraMap_def] }
+    .ofCommutes ((Algebra.TensorProduct.comm A (Polynomial A) B).toRingEquiv.trans
+        (polyEquivTensor A B).symm.toRingEquiv) <| by
+      intro f
+      simp [polyEquivTensor_symm_apply_tmul_eq_smul, Polynomial.algebraMap_def]
   have : Module.Finite (Polynomial A) (Polynomial B) :=
     Module.Finite.equiv ep.toLinearEquiv
   let C := AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime q))
     (Localization.AtPrime q)
   let Q := q.primesOver (Polynomial B)
   let D := fun t : Q ↦
-    AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime t.1))
-      (Localization.AtPrime t.1)
+    AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime t.val))
+      (Localization.AtPrime t.val)
   obtain ⟨hfin, E, _, _, _⟩ :=
     AdicCompletion.completion_finite_extension_decomposition (Polynomial A) (Polynomial B) q
   have : Finite Q := hfin
   let : Fintype Q := Fintype.ofFinite Q
-  have hcontract (t : Q) : t.1.comap (Polynomial.C : B →+* Polynomial B) =
+  have hcontract (t : Q) : t.val.comap (Polynomial.C : B →+* Polynomial B) =
       IsLocalRing.maximalIdeal B := by
-    have hcomp : (t.1.comap (Polynomial.C : B →+* Polynomial B)).comap
+    have hcomp : (t.val.comap (Polynomial.C : B →+* Polynomial B)).comap
         (algebraMap A B) = IsLocalRing.maximalIdeal A := by
       calc
-        _ = (t.1.comap (algebraMap (Polynomial A) (Polynomial B))).comap
+        _ = (t.val.comap (algebraMap (Polynomial A) (Polynomial B))).comap
             (Polynomial.C : A →+* Polynomial A) := by
           rw [Ideal.comap_comap, Ideal.comap_comap]
           rw [Polynomial.algebraMap_def, Polynomial.mapRingHom_comp_C]
         _ = _ := by
-          change (t.1.under (Polynomial A)).comap Polynomial.C = _
-          rw [← Ideal.LiesOver.over (P := t.1) (p := q)]
+          change (t.val.under (Polynomial A)).comap Polynomial.C = _
+          rw [← Ideal.LiesOver.over (P := t.val) (p := q)]
           exact hq
     apply IsLocalRing.eq_maximalIdeal
     apply Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := A)
-    change ((t.1.comap (Polynomial.C : B →+* Polynomial B)).comap
+    change ((t.val.comap (Polynomial.C : B →+* Polynomial B)).comap
       (algebraMap A B)).IsMaximal
     rw [hcomp]
     infer_instance
@@ -120,11 +119,10 @@ theorem completed_fibre_compatible_product
   have : IsScalarTower (Polynomial A) (Polynomial B) L :=
     IsScalarTower.of_algebraMap_eq' (RingHom.ext fun f ↦ (he f).symm)
   let er : s.ResidueField ≃ₐ[Polynomial A] L :=
-    { e.toRingEquiv with
-      commutes' := by
-        intro f
-        rw [IsScalarTower.algebraMap_apply (Polynomial A) (Polynomial B) s.ResidueField]
-        exact he f }
+    .ofCommutes e.toRingEquiv <| by
+      intro f
+      rw [IsScalarTower.algebraMap_apply (Polynomial A) (Polynomial B) s.ResidueField]
+      exact he f
   let E₁ := Algebra.TensorProduct.cancelBaseChange (Polynomial A) r.ResidueField L L C
   let E₂ := Algebra.TensorProduct.congr er (.refl : C ≃ₐ[Polynomial A] C)
   let E₃ := Algebra.TensorProduct.cancelBaseChange (Polynomial A) (Polynomial B)
@@ -139,11 +137,12 @@ theorem completed_fibre_compatible_product
     E₁.toRingEquiv.trans (E₂.symm.toRingEquiv.trans
     (E₃.symm.toRingEquiv.trans (E₄.toRingEquiv.trans
       (E₅.toRingEquiv.trans E₆.toRingEquiv))))
-  have hzero (t : Q) (h : ¬ s ≤ t.1) : Subsingleton (s.Fiber (D t)) := by
-    obtain ⟨x, hxs, hxt⟩ := IsConcreteLE.not_le_iff_exists.mp h
+  have hzero (t : Q) (h : ¬ s ≤ t.val) : Subsingleton (s.Fiber (D t)) := by
+    obtain ⟨x, hxs, hxt⟩ := not_le_iff_exists_mem_notMem.mp h
     have hu : IsUnit (algebraMap (Polynomial B) (D t) x) := by
-      rw [IsScalarTower.algebraMap_apply (Polynomial B) (Localization.AtPrime t.1) (D t)]
-      exact (IsLocalization.map_units (Localization.AtPrime t.1) (⟨x, hxt⟩ : t.1.primeCompl)).map _
+      rw [IsScalarTower.algebraMap_apply (Polynomial B) (Localization.AtPrime t.val) (D t)]
+      exact (IsLocalization.map_units (Localization.AtPrime t.val)
+        (⟨x, hxt⟩ : t.val.primeCompl)).map _
     have hz : algebraMap (Polynomial B) (s.Fiber (D t)) x = 0 := by
       rw [IsScalarTower.algebraMap_apply (Polynomial B) s.ResidueField (s.Fiber (D t))]
       rw [Ideal.algebraMap_residueField_eq_zero.mpr hxs, map_zero]
@@ -151,9 +150,9 @@ theorem completed_fibre_compatible_product
       (Algebra.TensorProduct.includeRight : D t →ₐ[Polynomial B] s.Fiber (D t))
     rw [AlgHom.commutes, hz] at hu'
     exact subsingleton_of_zero_eq_one (isUnit_zero_iff.mp hu')
-  let U := {t : Q // s ≤ t.1}
-  let restrict : (∀ t : Q, s.Fiber (D t)) →+* (∀ t : U, s.Fiber (D t.1)) :=
-    { toFun := fun f t ↦ f t.1
+  let U := {t : Q // s ≤ t.val}
+  let restrict : (∀ t : Q, s.Fiber (D t)) →+* (∀ t : U, s.Fiber (D t.val)) :=
+    { toFun := fun f t ↦ f t.val
       map_one' := rfl
       map_mul' := fun _ _ ↦ rfl
       map_zero' := rfl
@@ -161,23 +160,23 @@ theorem completed_fibre_compatible_product
   have hinj : Function.Injective restrict := by
     intro f g h
     funext t
-    by_cases ht : s ≤ t.1
+    by_cases ht : s ≤ t.val
     · exact congrFun h ⟨t, ht⟩
     · have := hzero t ht
       exact Subsingleton.elim _ _
   have hsurj : Function.Surjective restrict := by
     intro f
-    refine ⟨fun t ↦ if ht : s ≤ t.1 then f ⟨t, ht⟩ else 0, ?_⟩
+    refine ⟨fun t ↦ if ht : s ≤ t.val then f ⟨t, ht⟩ else 0, ?_⟩
     funext t
-    exact dite_eq_left t.2
+    exact dite_eq_left t.property
   let E₇ := RingEquiv.ofBijective restrict ⟨hinj, hsurj⟩
   let en : Fin (Fintype.card U) ≃ U := (Fintype.equivFin U).symm
-  refine ⟨Fintype.card U, fun i ↦ (en i).1.1, fun i ↦ inferInstance, ?_, ?_, ?_⟩
+  refine ⟨Fintype.card U, fun i ↦ (en i).val.val, fun i ↦ inferInstance, ?_, ?_, ?_⟩
   · intro i
-    exact hcontract (en i).1
+    exact hcontract (en i).val
   · intro i
-    exact (en i).2
+    exact (en i).property
   · exact ⟨efull.trans (E₇.trans
-      (RingEquiv.piCongrLeft (fun t : U ↦ s.Fiber (D t.1)) en).symm)⟩
+      (RingEquiv.piCongrLeft (fun t : U ↦ s.Fiber (D t.val)) en).symm)⟩
 
 end Polynomial

@@ -145,7 +145,7 @@ theorem nonempty_equiv_dual_rescale (hc : c ≠ 0) (i j : ℤ) (h : i + j = n)
   have hφ := frobeniusEnd_rescale_apply (M := (H i).dual) hc
     ((T.pairing i j h).flip.toPerfPair y)
   rw [frobeniusEnd] at hφ
-  simp only [LinearEquiv.coe_coe] at hφ
+  simp only [LinearEquiv.coe_toLinearMap] at hφ
   erw [hφ]
   change T.pairing i j h x ((H j).frobenius y) = c * T.pairing i j h ((H i).frobenius.symm x) y
   rw [← T.pairing_frobenius, LinearEquiv.apply_symm_apply]

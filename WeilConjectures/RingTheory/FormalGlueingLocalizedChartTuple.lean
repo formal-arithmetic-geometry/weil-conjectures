@@ -160,7 +160,7 @@ theorem localized_chart_tuple_compatible {t : ℕ} (φ : R →+* S)
       (LocalizedModule.mk ((X.alpha i).symm (TensorProduct.tmul R (1 : S) x)) 1)
     simp only [LinearMap.comp_apply] at hs
     rw [localMap, IsLocalizedModule.map_LocalizedModules] at hs
-    simp only [LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply] at hs
+    simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply] at hs
     rw [swap_mk] at hs
     have hc := (compare_properties φ (piece (f i) (X.M i)) (f j)).2.1 x 1 0
     simp only [power_zero] at hc
@@ -182,7 +182,7 @@ theorem localized_chart_tuple_compatible {t : ℕ} (φ : R →+* S)
       (LocalizedModule.mk (LocalizedModule.mk x 1) 1)
     simp only [LinearMap.comp_apply] at hc
     simp only [localMap, IsLocalizedModule.map_LocalizedModules,
-      LinearEquiv.coe_coe] at hc
+      LinearEquiv.coe_toLinearMap] at hc
     rw [swap_mk, swap_mk] at hc
     simp only [localMap, IsLocalizedModule.map_LocalizedModules,
       LocalizedModule.mkLinearMap_apply] at hc

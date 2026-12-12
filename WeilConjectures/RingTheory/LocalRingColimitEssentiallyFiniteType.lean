@@ -46,8 +46,8 @@ private abbrev LocalIndex (R : Type u) [CommRing R] :=
   {A : Subalgebra ℤ R // A.FG}
 
 private abbrev localPrime {R : Type u} [CommRing R] [IsLocalRing R]
-    (A : LocalIndex R) : Ideal A.1 :=
-  (IsLocalRing.maximalIdeal R).comap A.1.val.toRingHom
+    (A : LocalIndex R) : Ideal A.val :=
+  (IsLocalRing.maximalIdeal R).comap A.val.val.toRingHom
 
 private abbrev LocalStage {R : Type u} [CommRing R] [IsLocalRing R]
     (A : LocalIndex R) := Localization.AtPrime (localPrime A)
@@ -58,9 +58,9 @@ private noncomputable def localTransition {R : Type u} [CommRing R] [IsLocalRing
     (Subalgebra.inclusion h).toRingHom (by ext x; rfl)
 
 private lemma localTransition_algebraMap {R : Type u} [CommRing R] [IsLocalRing R]
-    {A B : LocalIndex R} (h : A ≤ B) (x : A.1) :
-    localTransition h (algebraMap A.1 (LocalStage A) x) =
-      algebraMap B.1 (LocalStage B) (Subalgebra.inclusion h x) :=
+    {A B : LocalIndex R} (h : A ≤ B) (x : A.val) :
+    localTransition h (algebraMap A.val (LocalStage A) x) =
+      algebraMap B.val (LocalStage B) (Subalgebra.inclusion h x) :=
   Localization.localRingHom_to_map _ _ _ _ x
 
 private noncomputable abbrev localDiagram (R : Type u) [CommRing R] [IsLocalRing R] :
@@ -71,30 +71,30 @@ private noncomputable abbrev localDiagram (R : Type u) [CommRing R] [IsLocalRing
     ext1
     apply IsLocalization.ringHom_ext (localPrime A).primeCompl
     ext x
-    change localTransition le_rfl (algebraMap A.1 (LocalStage A) x) =
-      algebraMap A.1 (LocalStage A) x
+    change localTransition le_rfl (algebraMap A.val (LocalStage A) x) =
+      algebraMap A.val (LocalStage A) x
     exact localTransition_algebraMap le_rfl x
   map_comp {A B C} f g := by
     ext1
     apply IsLocalization.ringHom_ext (localPrime A).primeCompl
     ext x
-    change localTransition (leOfHom (f ≫ g)) (algebraMap A.1 (LocalStage A) x) =
+    change localTransition (leOfHom (f ≫ g)) (algebraMap A.val (LocalStage A) x) =
       localTransition (leOfHom g)
-        (localTransition (leOfHom f) (algebraMap A.1 (LocalStage A) x))
+        (localTransition (leOfHom f) (algebraMap A.val (LocalStage A) x))
     simp only [localTransition_algebraMap]
     rfl
 
 private lemma localDenominator_unit {R : Type u} [CommRing R] [IsLocalRing R]
-    (A : LocalIndex R) (s : (localPrime A).primeCompl) : IsUnit (A.1.val s) :=
-  (IsLocalRing.notMem_maximalIdeal).mp s.2
+    (A : LocalIndex R) (s : (localPrime A).primeCompl) : IsUnit (A.val.val s) :=
+  (IsLocalRing.notMem_maximalIdeal).mp s.property
 
 private noncomputable def localToRing {R : Type u} [CommRing R] [IsLocalRing R]
     (A : LocalIndex R) : LocalStage A →+* R :=
   IsLocalization.lift (localDenominator_unit A)
 
 private lemma localToRing_algebraMap {R : Type u} [CommRing R] [IsLocalRing R]
-    (A : LocalIndex R) (x : A.1) :
-    localToRing A (algebraMap A.1 (LocalStage A) x) = A.1.val x :=
+    (A : LocalIndex R) (x : A.val) :
+    localToRing A (algebraMap A.val (LocalStage A) x) = A.val.val x :=
   IsLocalization.lift_eq _ x
 
 private lemma localToRing_local {R : Type u} [CommRing R] [IsLocalRing R]
@@ -106,7 +106,7 @@ private lemma localToRing_local {R : Type u} [CommRing R] [IsLocalRing R]
   apply (IsLocalRing.notMem_maximalIdeal).mpr
   have he := congrArg (localToRing A) (IsLocalization.mk'_spec (LocalStage A) a s)
   rw [map_mul, localToRing_algebraMap, localToRing_algebraMap] at he
-  change IsUnit (A.1.val a)
+  change IsUnit (A.val.val a)
   rw [← he]
   exact hx.mul (localDenominator_unit A s)
 
@@ -128,17 +128,17 @@ private noncomputable def unlocalizedCocone {R : Type u} [CommRing R] [IsLocalRi
     (s : Cocone (localDiagram R)) : Cocone (fgSubalgebraDiagram R) where
   pt := s.pt
   ι :=
-    { app A := ofHom (algebraMap A.1 (LocalStage A)) ≫ s.ι.app A
+    { app A := ofHom (algebraMap A.val (LocalStage A)) ≫ s.ι.app A
       naturality {A B} f := by
         have hw := s.w f
         ext x
-        have he := ConcreteCategory.congr_hom hw (algebraMap A.1 (LocalStage A) x)
+        have he := ConcreteCategory.congr_hom hw (algebraMap A.val (LocalStage A) x)
         change (s.ι.app B).hom
-          (algebraMap B.1 (LocalStage B) (Subalgebra.inclusion (leOfHom f) x)) =
-            (s.ι.app A).hom (algebraMap A.1 (LocalStage A) x)
+          (algebraMap B.val (LocalStage B) (Subalgebra.inclusion (leOfHom f) x)) =
+            (s.ι.app A).hom (algebraMap A.val (LocalStage A) x)
         change (s.ι.app B).hom
-          (localTransition (leOfHom f) (algebraMap A.1 (LocalStage A) x)) =
-            (s.ι.app A).hom (algebraMap A.1 (LocalStage A) x) at he
+          (localTransition (leOfHom f) (algebraMap A.val (LocalStage A) x)) =
+            (s.ι.app A).hom (algebraMap A.val (LocalStage A) x) at he
         rwa [localTransition_algebraMap] at he }
 
 -- The original subalgebra colimit supplies the descent map; localization extensionality
@@ -155,18 +155,18 @@ private noncomputable def localCoconeIsColimit (R : Type u) [CommRing R] [IsLoca
     have he := ConcreteCategory.congr_hom
       ((isColimitFgSubalgebraCocone R).fac (unlocalizedCocone s) A) x
     change ((isColimitFgSubalgebraCocone R).desc (unlocalizedCocone s)).hom
-      (localToRing A (algebraMap A.1 (LocalStage A) x)) =
-        (s.ι.app A).hom (algebraMap A.1 (LocalStage A) x)
+      (localToRing A (algebraMap A.val (LocalStage A) x)) =
+        (s.ι.app A).hom (algebraMap A.val (LocalStage A) x)
     rw [localToRing_algebraMap]
     exact he
   uniq s m hm := by
     apply (isColimitFgSubalgebraCocone R).uniq (unlocalizedCocone s) m
     intro A
     ext x
-    have he := ConcreteCategory.congr_hom (hm A) (algebraMap A.1 (LocalStage A) x)
-    change m.hom (A.1.val x) = (s.ι.app A).hom (algebraMap A.1 (LocalStage A) x)
-    change m.hom (localToRing A (algebraMap A.1 (LocalStage A) x)) =
-      (s.ι.app A).hom (algebraMap A.1 (LocalStage A) x) at he
+    have he := ConcreteCategory.congr_hom (hm A) (algebraMap A.val (LocalStage A) x)
+    change m.hom (A.val.val x) = (s.ι.app A).hom (algebraMap A.val (LocalStage A) x)
+    change m.hom (localToRing A (algebraMap A.val (LocalStage A) x)) =
+      (s.ι.app A).hom (algebraMap A.val (LocalStage A) x) at he
     rwa [localToRing_algebraMap] at he
 
 /-- Every local ring is a directed colimit in commutative rings of local rings essentially
@@ -193,9 +193,9 @@ theorem exists_local_essFiniteType_colimit (R : Type u) [CommRing R] [IsLocalRin
     -- Match the canonical integer algebra on the categorical ring object.
     let : Algebra ℤ (LocalStage A) := Ring.toIntAlgebra _
     change Algebra.EssFiniteType ℤ (LocalStage A)
-    have : Algebra.FiniteType ℤ A.1 := (Subalgebra.fg_iff_finiteType A.1).mp A.2
-    have : Algebra.EssFiniteType A.1 (LocalStage A) :=
+    have : Algebra.FiniteType ℤ A.val := (Subalgebra.fg_iff_finiteType A.val).mp A.property
+    have : Algebra.EssFiniteType A.val (LocalStage A) :=
       Algebra.EssFiniteType.of_isLocalization _ (localPrime A).primeCompl
-    exact Algebra.EssFiniteType.comp ℤ A.1 (LocalStage A)
+    exact Algebra.EssFiniteType.comp ℤ A.val (LocalStage A)
 
 end CommRingCat

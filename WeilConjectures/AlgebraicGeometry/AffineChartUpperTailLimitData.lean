@@ -79,7 +79,7 @@ theorem upperTailChartCone_isLimit
     intro j k
     obtain ⟨l, hj, hk⟩ := exists_ge_ge j.val k.val
     exact ⟨⟨l, j.property.trans hj⟩, hj, hk⟩⟩
-  let t : J ⥤ I := (Subtype.mono_coe (fun j : I ↦ i ≤ j)).functor
+  let t : J ⥤ I := (Subtype.val_monotone (fun j : I ↦ i ≤ j)).functor
   let : t.Final := (Monotone.final_functor_iff _).mpr (by
     intro k
     obtain ⟨l, hi, hk⟩ := exists_ge_ge i k

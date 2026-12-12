@@ -61,9 +61,10 @@ theorem isRegular_of_isRegular_comp
     have : Module.FaithfullyFlat (p.Fiber B) (p.Fiber C) := by
       let : Algebra B (p.Fiber B) := Algebra.TensorProduct.rightAlgebra
       let e : p.Fiber C ≃ₐ[p.Fiber B] TensorProduct B (p.Fiber B) C :=
-        { __ := (Algebra.IsPushout.cancelBaseChangeAlg A p.ResidueField B (p.Fiber B) C).symm,
-          commutes' x := congr($(Algebra.IsPushout.cancelBaseChange_symm_comp_lTensor
-            A B C p.ResidueField) x) }
+        .ofCommutes
+          (Algebra.IsPushout.cancelBaseChangeAlg A p.ResidueField B (p.Fiber B) C).symm.toRingEquiv
+          fun x ↦ congr($(Algebra.IsPushout.cancelBaseChange_symm_comp_lTensor
+            A B C p.ResidueField) x)
       exact Module.FaithfullyFlat.of_linearEquiv _ _ e.toLinearEquiv
     exact Algebra.isGeometricallyRegular_of_faithfullyFlat
       p.ResidueField (p.Fiber B) (p.Fiber C) (hcomp.2 p)

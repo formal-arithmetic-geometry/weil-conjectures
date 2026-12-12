@@ -64,11 +64,11 @@ theorem exists_topological_induced_edge_and_map
         a.hom.app (op U)
           ((toSheafify (Opens.grothendieckTopology X)
             (yoneda.obj (⊤ : Opens X) ⋙ AddCommGrpCat.free)).app
-              (op U) (FreeAbelianGroup.of h)) =
+              (op U) (FreeAddCommGroup.of h)) =
           (toSheafify (Opens.grothendieckTopology Z)
             (yoneda.obj (⊤ : Opens Z) ⋙ AddCommGrpCat.free)).app
               (op ((Opens.map f).obj U))
-              (FreeAbelianGroup.of ((Opens.map f).map h ≫
+              (FreeAddCommGroup.of ((Opens.map f).map h ≫
                 eqToHom (Opens.map_top f)))) := by
   have hHX := funext hX
   have hHZ := funext hZ
@@ -90,7 +90,7 @@ theorem exists_topological_induced_edge_and_map
   have : PreservesFiniteLimits L :=
     Functor.sheafPullbackConstruction.instPreservesFiniteLimitsSheafSheafPullback _ _ _ _
   let t := (toSheafify TX (yoneda.obj (⊤ : Opens X) ⋙ AddCommGrpCat.free)).app
-    (op ⊤) (FreeAbelianGroup.of (𝟙 (⊤ : Opens X)))
+    (op ⊤) (FreeAddCommGroup.of (𝟙 (⊤ : Opens X)))
   let b : KZ ⟶ L.obj KX := (sectionEquiv TZ ⊤ (L.obj KX)).symm
     ((L.obj KX).obj.map (eqToHom (Opens.map_top f).symm).op
       ((adj.unit.app KX).hom.app (op ⊤) t))
@@ -136,13 +136,13 @@ theorem exists_topological_induced_edge_and_map
   intro U h
   have ha := congrArg (fun e ↦ e.app (op U))
     (toSheafify_sheafifyLift TX η (P.obj KZ).property)
-  have ha' := congrArg (fun e ↦ e (FreeAbelianGroup.of h)) ha
+  have ha' := congrArg (fun e ↦ e (FreeAddCommGroup.of h)) ha
   change (sheafifyLift TX η (P.obj KZ).property).app (op U)
     ((toSheafify TX (yoneda.obj (⊤ : Opens X) ⋙ AddCommGrpCat.free)).app
-      (op U) (FreeAbelianGroup.of h)) = _
+      (op U) (FreeAddCommGroup.of h)) = _
   change (sheafifyLift TX η (P.obj KZ).property).app (op U)
     ((toSheafify TX (yoneda.obj (⊤ : Opens X) ⋙ AddCommGrpCat.free)).app
-      (op U) (FreeAbelianGroup.of h)) = η.app (op U) (FreeAbelianGroup.of h) at ha'
+      (op U) (FreeAddCommGroup.of h)) = η.app (op U) (FreeAddCommGroup.of h) at ha'
   rw [ha']
   simp [η, τ, AddCommGrpCat.free_map]
   rfl

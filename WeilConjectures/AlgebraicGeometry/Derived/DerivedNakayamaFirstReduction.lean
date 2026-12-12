@@ -119,7 +119,8 @@ theorem derived_nakayama_first_reduction
     refine ⟨((PrincipalReduction.reductionFunctor l E X n).mapIso e).symm ≪≫
       ((κR n).app M).symm ≪≫ ?_ ≪≫
       (DerivedNakayama.reductionFunctor l E X (n + 1)).mapIso e⟩
-    exact eqToIso (congrArg DerivedCategory.Q.obj (hobj n M)) ≪≫ (ec.app M).symm
+    rw [Functor.comp_obj, hobj n M]
+    exact (ec.app M).symm
   have vanishing (K : DerivedCategory (AdicCompletion.Modules l E X))
       (hK : IsDerivedComplete l E X K)
       (h₀ : IsZero (AdicCompletion.integralLevel l E X K 0)) : IsZero K := by

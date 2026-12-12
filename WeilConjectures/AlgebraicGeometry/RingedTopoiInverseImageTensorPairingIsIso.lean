@@ -26,8 +26,6 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open SheafOfModules SheafOfModules.GeometricConstruction
 namespace SheafOfModules.RingedTensor
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency true
-set_option backward.isDefEq.respectTransparency.types false
 variable {C D : Type u} [Category.{u} C] [Category.{u} D]
   {J : GrothendieckTopology C} {K : GrothendieckTopology D}
 
@@ -195,7 +193,6 @@ private theorem mate_naturalLeft
     a ≫ (adj.homEquiv Y H b ≫ e.inv)
   rw [adj.homEquiv_naturality_left, Category.assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem imageLift
     (F : Sheaf J (Type u) ⥤ Sheaf K (Type u)) [F.Monoidal]
     {X Y Z : Sheaf J (Type u)} (x : Z ⟶ X) (y : Z ⟶ Y) :
@@ -204,7 +201,6 @@ private theorem imageLift
   rw [← Functor.Monoidal.lift_μ]
   simp only [Category.assoc, IsIso.hom_inv_id, Category.comp_id]
 
-set_option backward.isDefEq.respectTransparency false in
 omit [PreservesFiniteLimits F] [PreservesFiniteLimits V] in
 private theorem transposePair_lift [F.Monoidal]
     (M N : SheafOfModules.{u} (RingedTensor.ringSheaf R))
@@ -295,6 +291,68 @@ private theorem mate_linear_iff
 
 -- Keep the tensor construction folded while checking its universal property.
 attribute [local irreducible] monoidalCategory
+
+/-- Sectionwise additivity in the first variable from the cartesian additivity law. -/
+private theorem addSections_of_lift (M N P0 : SheafOfModules.{u} (ringSheaf R))
+    (φ : (RingedTensor.underlying R).obj M ⊗ (RingedTensor.underlying R).obj N ⟶
+      (RingedTensor.underlying R).obj P0)
+    (hAdd : ∀ Z (x y : Z ⟶ (RingedTensor.underlying R).obj M)
+      (n : Z ⟶ (RingedTensor.underlying R).obj N)
+      (s : Z ⟶ (RingedTensor.underlying R).obj M)
+      (_ : ∀ W t, s.hom.app W t =
+        (show M.val.obj W from x.hom.app W t) +
+          (show M.val.obj W from y.hom.app W t)),
+      CartesianMonoidalCategory.lift s n ≫ φ =
+        CartesianMonoidalCategory.lift
+          (CartesianMonoidalCategory.lift x n ≫ φ)
+          (CartesianMonoidalCategory.lift y n ≫ φ) ≫ addition R P0)
+    (W : Cᵒᵖ) (x y : M.val.obj W) (n : N.val.obj W) :
+    φ.hom.app W (x + y, n) =
+      (show P0.val.obj W from φ.hom.app W (x, n)) +
+      (show P0.val.obj W from φ.hom.app W (y, n)) := by
+  let X := (RingedTensor.underlying R).obj M
+  let Y := (RingedTensor.underlying R).obj M
+  let Z := (RingedTensor.underlying R).obj N
+  let Z' := (X ⊗ Y) ⊗ Z
+  let a : Z' ⟶ X := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
+    CartesianMonoidalCategory.fst X Y
+  let b : Z' ⟶ Y := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
+    CartesianMonoidalCategory.snd X Y
+  let c : Z' ⟶ Z := CartesianMonoidalCategory.snd (X ⊗ Y) Z
+  have hh := hAdd Z' a b c (CartesianMonoidalCategory.lift a b ≫ addition R M)
+    (fun _ _ ↦ rfl)
+  exact congrArg (fun f : Z' ⟶ (RingedTensor.underlying R).obj P0 ↦
+    f.hom.app W ((x, y), n)) hh
+
+/-- Sectionwise compatibility with scalars in the first variable from the cartesian law. -/
+private theorem smulSections_of_lift (M N P0 : SheafOfModules.{u} (ringSheaf R))
+    (φ : (RingedTensor.underlying R).obj M ⊗ (RingedTensor.underlying R).obj N ⟶
+      (RingedTensor.underlying R).obj P0)
+    (hSmul : ∀ Z (a : Z ⟶ rset R) (x : Z ⟶ (RingedTensor.underlying R).obj M)
+      (n : Z ⟶ (RingedTensor.underlying R).obj N)
+      (s : Z ⟶ (RingedTensor.underlying R).obj M)
+      (_ : ∀ W t, s.hom.app W t =
+        (show R.obj.obj W from a.hom.app W t) •
+          (show M.val.obj W from x.hom.app W t)),
+      CartesianMonoidalCategory.lift s n ≫ φ =
+        CartesianMonoidalCategory.lift a
+          (CartesianMonoidalCategory.lift x n ≫ φ) ≫ action R P0)
+    (W : Cᵒᵖ) (x : R.obj.obj W) (y : M.val.obj W) (n : N.val.obj W) :
+    φ.hom.app W (x • y, n) =
+      x • (show P0.val.obj W from φ.hom.app W (y, n)) := by
+  let X := rset R
+  let Y := (RingedTensor.underlying R).obj M
+  let Z := (RingedTensor.underlying R).obj N
+  let Z' := (X ⊗ Y) ⊗ Z
+  let a : Z' ⟶ X := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
+    CartesianMonoidalCategory.fst X Y
+  let b : Z' ⟶ Y := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
+    CartesianMonoidalCategory.snd X Y
+  let c : Z' ⟶ Z := CartesianMonoidalCategory.snd (X ⊗ Y) Z
+  have hh := hSmul Z' a b c (CartesianMonoidalCategory.lift a b ≫ action R M)
+    (fun _ _ ↦ rfl)
+  exact congrArg (fun f : Z' ⟶ (RingedTensor.underlying R).obj P0 ↦
+    f.hom.app W ((x, y), n)) hh
 
 -- Work with an arbitrary bilinear target, so checking the four laws does not
 -- repeatedly unfold the target tensor construction or the transported module functor.
@@ -438,23 +496,7 @@ private theorem transpose_bilinear
     exact (congrArg (fun v : (I.modules.obj N).val.obj W ↦
       βb W ((F.map n ≫ I.moduleUnderlying.inv.app M).hom.app W t) v) ht).trans
         ((βb W _).map_smul _ _)
-  have hAddSections W (x y : M.val.obj W) (n : N.val.obj W) :
-      φ.hom.app W (x + y, n) =
-        (show P0.val.obj W from φ.hom.app W (x, n)) +
-        (show P0.val.obj W from φ.hom.app W (y, n)) := by
-    let X := (RingedTensor.underlying R).obj M
-    let Y := (RingedTensor.underlying R).obj M
-    let Z := (RingedTensor.underlying R).obj N
-    let Z' := (X ⊗ Y) ⊗ Z
-    let a : Z' ⟶ X := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
-      CartesianMonoidalCategory.fst X Y
-    let b : Z' ⟶ Y := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
-      CartesianMonoidalCategory.snd X Y
-    let c : Z' ⟶ Z := CartesianMonoidalCategory.snd (X ⊗ Y) Z
-    have hh := hAdd Z' a b c (CartesianMonoidalCategory.lift a b ≫ addition R M)
-      (fun _ _ ↦ rfl)
-    exact congrArg (fun f : Z' ⟶ (RingedTensor.underlying R).obj P0 ↦
-      f.hom.app W ((x, y), n)) hh
+  have hAddSections := addSections_of_lift R M N P0 φ hAdd
   have hAddRSections W (x y : N.val.obj W) (n : M.val.obj W) :
       φ.hom.app W (n, x + y) =
         (show P0.val.obj W from φ.hom.app W (n, x)) +
@@ -472,23 +514,7 @@ private theorem transpose_bilinear
       (fun _ _ ↦ rfl)
     exact congrArg (fun f : Z' ⟶ (RingedTensor.underlying R).obj P0 ↦
       f.hom.app W ((x, y), n)) hh
-  have hSmulSections W (x : R.obj.obj W) (y : M.val.obj W)
-      (n : N.val.obj W) :
-      φ.hom.app W (x • y, n) =
-        x • (show P0.val.obj W from φ.hom.app W (y, n)) := by
-    let X := rset R
-    let Y := (RingedTensor.underlying R).obj M
-    let Z := (RingedTensor.underlying R).obj N
-    let Z' := (X ⊗ Y) ⊗ Z
-    let a : Z' ⟶ X := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
-      CartesianMonoidalCategory.fst X Y
-    let b : Z' ⟶ Y := CartesianMonoidalCategory.fst (X ⊗ Y) Z ≫
-      CartesianMonoidalCategory.snd X Y
-    let c : Z' ⟶ Z := CartesianMonoidalCategory.snd (X ⊗ Y) Z
-    have hh := hSmul Z' a b c (CartesianMonoidalCategory.lift a b ≫ action R M)
-      (fun _ _ ↦ rfl)
-    exact congrArg (fun f : Z' ⟶ (RingedTensor.underlying R).obj P0 ↦
-      f.hom.app W ((x, y), n)) hh
+  have hSmulSections := smulSections_of_lift R M N P0 φ hSmul
   have hSmulRSections W (x : R.obj.obj W) (y : N.val.obj W)
       (n : M.val.obj W) :
       φ.hom.app W (n, x • y) =
@@ -578,7 +604,6 @@ theorem inverseImageTensorPairing_isIso
     rw [hE]
     exact mateIsoEquiv_equation adj (eI.app M0) (eP.app H0) α
   let : F.Monoidal := by
-    set_option backward.isDefEq.respectTransparency false in
       exact (Functor.Braided.ofChosenFiniteProducts F).toMonoidal
   have hExt H0 (a a' : I.modules.obj ((monoidalCategory R).tensorObj M N) ⟶ H0)
       (hh : inverseImagePurePairing R RI F I M N ≫ (RingedTensor.underlying RI).map a =

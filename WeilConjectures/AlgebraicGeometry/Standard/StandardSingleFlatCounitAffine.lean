@@ -48,15 +48,15 @@ private theorem affine_pushforward_isFlat
     SheafOfModules.IsFlat ((Scheme.Modules.pushforward f).obj N) := by
   apply isFlat_of_affineFlatOver_identity
   intro V W e
-  have hWV : W.1 ≤ V.1 := by simpa using e
-  have hpre : f ⁻¹ᵁ W.1 ≤ f ⁻¹ᵁ V.1 := f.preimage_mono hWV
-  have hflat := hN V ⟨f ⁻¹ᵁ W.1, W.2.preimage f⟩ hpre
+  have hWV : W.val ≤ V.val := by simpa using e
+  have hpre : f ⁻¹ᵁ W.val ≤ f ⁻¹ᵁ V.val := f.preimage_mono hWV
+  have hflat := hN V ⟨f ⁻¹ᵁ W.val, W.property.preimage f⟩ hpre
   convert hflat using 1 <;> try rfl
   ext r m
-  change (N.smul ((f.app W.1).hom ((B.presheaf.map (homOfLE hWV).op).hom r))).asHom.hom m =
-    (N.smul ((f.appLE V.1 (f ⁻¹ᵁ W.1) hpre).hom r)).asHom.hom m
-  have heq : B.presheaf.map (homOfLE hWV).op ≫ f.app W.1 =
-      f.appLE V.1 (f ⁻¹ᵁ W.1) hpre := by
+  change (N.smul ((f.app W.val).hom ((B.presheaf.map (homOfLE hWV).op).hom r))).asHom.hom m =
+    (N.smul ((f.appLE V.val (f ⁻¹ᵁ W.val) hpre).hom r)).asHom.hom m
+  have heq : B.presheaf.map (homOfLE hWV).op ≫ f.app W.val =
+      f.appLE V.val (f ⁻¹ᵁ W.val) hpre := by
     rw [f.app_eq_appLE, f.map_appLE]
   exact congrArg (fun a ↦ (N.smul a).asHom.hom m) (ConcreteCategory.congr_hom heq r)
 

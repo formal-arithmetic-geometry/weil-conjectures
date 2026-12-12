@@ -51,7 +51,7 @@ instance isIso_derivedPlus_counit_of_isOpenImmersion {V X : Scheme.{u}} (v : V �
     [IsOpenImmersion v] :
     IsIso (upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) v).derivedPlus.counit := by
   refine @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ fun N ↦ ?_
-  obtain ⟨n, hn⟩ := N.2
+  obtain ⟨n, hn⟩ := N.property
   have : N.IsGE n := (N.isGE_ι_obj_iff n).1 hn
   obtain ⟨L, _, ⟨e⟩⟩ := _root_.DerivedCategory.Plus.exists_injective_nonempty_iso N n
   let M := (InjectiveObject.ι _).mapCochainComplexPlus.obj L

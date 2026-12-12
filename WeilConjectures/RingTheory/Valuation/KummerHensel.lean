@@ -87,7 +87,8 @@ theorem valuation_div_pow_le_one_of_isKummerNegligible (p : ℕ) [hp : Fact p.Pr
     (hx : 𝒪.valuation.IsKummerNegligible p x) : 𝒪.valuation (x / ϖ ^ p) ≤ 1 := by
   have hvϖ : 𝒪.valuation ϖ ^ (p - 1) = 𝒪.valuation (p : Ω) := by
     rw [← map_pow, hϖ, Valuation.map_neg]
-  rw [map_div₀, map_pow, div_le_one₀ (pow_pos (zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 hϖ0)) _)]
+  rw [map_div₀, map_pow, div_le_one₀ (pow_pos (pos_iff_ne_zero.2 ((Valuation.ne_zero_iff _).2 hϖ0))
+      _)]
   rw [Valuation.IsKummerNegligible, ← hvϖ, ← pow_mul, mul_comm, pow_mul] at hx
   exact (pow_le_pow_iff_left₀ zero_le zero_le (by have := hp.out.two_le; omega)).1 hx
 

@@ -7,11 +7,13 @@ module
 
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import Mathlib.FieldTheory.PurelyInseparable.Basic
+public import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
 public import Mathlib.RingTheory.Artinian.Module
 public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
 public import Mathlib.RingTheory.LocalRing.ResidueField.Instances
 public import Mathlib.RingTheory.RingHom.PurelyInseparable
 public import Mathlib.RingTheory.TensorProduct.Basic
+public import Mathlib.RingTheory.TensorProduct.Finite
 
 /-!
 # Points of algebras with values in an algebraically closed field
@@ -93,23 +95,23 @@ namespace PointsOver
 
 variable {φ B}
 
-instance : CoeFun (PointsOver φ B) (fun _ ↦ B → Ω) := ⟨fun t ↦ t.1⟩
+instance : CoeFun (PointsOver φ B) (fun _ ↦ B → Ω) := ⟨fun t ↦ t.val⟩
 
 @[ext]
 lemma ext {t t' : PointsOver φ B} (h : ∀ b, t b = t' b) : t = t' :=
   Subtype.ext (RingHom.ext h)
 
-lemma comp_algebraMap (t : PointsOver φ B) : t.1.comp (algebraMap A B) = φ := t.2
+lemma comp_algebraMap (t : PointsOver φ B) : t.val.comp (algebraMap A B) = φ := t.property
 
 @[simp]
 lemma apply_algebraMap (t : PointsOver φ B) (a : A) : t (algebraMap A B a) = φ a :=
-  RingHom.congr_fun t.2 a
+  RingHom.congr_fun t.property a
 
 /-- The kernel of a point of `B` over `φ` lies over the kernel of `φ`. -/
-lemma ker_liesOver (t : PointsOver φ B) : (RingHom.ker t.1).LiesOver (RingHom.ker φ) :=
-  ⟨by rw [Ideal.under, RingHom.comap_ker, t.2]⟩
+lemma ker_liesOver (t : PointsOver φ B) : (RingHom.ker t.val).LiesOver (RingHom.ker φ) :=
+  ⟨by rw [Ideal.under, RingHom.comap_ker, t.property]⟩
 
-lemma under_ker (t : PointsOver φ B) : (RingHom.ker t.1).under A = RingHom.ker φ :=
+lemma under_ker (t : PointsOver φ B) : (RingHom.ker t.val).under A = RingHom.ker φ :=
   (ker_liesOver t).over.symm
 
 /-- The point of `B` over `φ` obtained from an embedding of the residue field of a prime `q`
@@ -130,7 +132,7 @@ lemma ker_ofResidueFieldHom (φ : A →+* Ω) (q : Ideal B) [q.IsPrime] [q.LiesO
     (ι : q.ResidueField →+* Ω)
     (hι : ι.comp (Ideal.ResidueField.map (RingHom.ker φ) q (algebraMap A B)
       (q.over_def (RingHom.ker φ))) = φ.residueFieldLift) :
-    RingHom.ker (ofResidueFieldHom φ q ι hι).1 = q := by
+    RingHom.ker (ofResidueFieldHom φ q ι hι).val = q := by
   ext b
   simp only [ofResidueFieldHom, RingHom.mem_ker, RingHom.comp_apply, map_eq_zero_iff ι ι.injective,
     Ideal.algebraMap_residueField_eq_zero]
@@ -151,20 +153,20 @@ variable {A : Type u} [CommRing A] {Ω : Type w} [Field Ω] {φ : A →+* Ω}
 /-- The embedding of the residue field of a prime `q` of `B` into `Ω` induced by a point `t`
 of `B` over `φ` with kernel `q`. -/
 noncomputable def residueFieldLift (t : PointsOver φ B) (q : Ideal B) [q.IsPrime]
-    (hq : RingHom.ker t.1 = q) : q.ResidueField →+* Ω :=
-  Ideal.ResidueField.lift q t.1 hq.ge (fun x hx ↦
+    (hq : RingHom.ker t.val = q) : q.ResidueField →+* Ω :=
+  Ideal.ResidueField.lift q t.val hq.ge (fun x hx ↦
     (IsUnit.mem_submonoid_iff _).2 (isUnit_iff_ne_zero.2 (by
       simpa [Ideal.primeCompl, ← hq, RingHom.mem_ker] using hx)))
 
 @[simp]
 lemma residueFieldLift_algebraMap (t : PointsOver φ B) (q : Ideal B) [q.IsPrime]
-    (hq : RingHom.ker t.1 = q) (b : B) :
+    (hq : RingHom.ker t.val = q) (b : B) :
     t.residueFieldLift q hq (algebraMap B _ b) = t b :=
   Ideal.ResidueField.lift_algebraMap _ _ _ _ b
 
 /-- The residue field embedding of a point restricts to the one of `φ`. -/
 lemma residueFieldLift_comp_map (t : PointsOver φ B) (q : Ideal B) [q.IsPrime]
-    (hq : RingHom.ker t.1 = q) [q.LiesOver (RingHom.ker φ)] :
+    (hq : RingHom.ker t.val = q) [q.LiesOver (RingHom.ker φ)] :
     (t.residueFieldLift q hq).comp (Ideal.ResidueField.map (RingHom.ker φ) q (algebraMap A B)
       (q.over_def (RingHom.ker φ))) = φ.residueFieldLift := by
   refine Ideal.ResidueField.ringHom_ext ?_
@@ -173,7 +175,7 @@ lemma residueFieldLift_comp_map (t : PointsOver φ B) (q : Ideal B) [q.IsPrime]
 
 /-- A point is determined by the residue field embedding of its kernel. -/
 lemma ext_of_residueFieldLift {t t' : PointsOver φ B} (q : Ideal B) [q.IsPrime]
-    (hq : RingHom.ker t.1 = q) (hq' : RingHom.ker t'.1 = q)
+    (hq : RingHom.ker t.val = q) (hq' : RingHom.ker t'.val = q)
     (h : t.residueFieldLift q hq = t'.residueFieldLift q hq') : t = t' := by
   ext b
   rw [← residueFieldLift_algebraMap t q hq, ← residueFieldLift_algebraMap t' q hq', h]
@@ -181,7 +183,7 @@ lemma ext_of_residueFieldLift {t t' : PointsOver φ B} (q : Ideal B) [q.IsPrime]
 /-- **Points with the same kernel agree when the residue field extension is purely
 inseparable.** -/
 lemma ext_of_ker_eq_of_isPurelyInseparable {t t' : PointsOver φ B} (q : Ideal B) [q.IsPrime]
-    [q.LiesOver (RingHom.ker φ)] (hq : RingHom.ker t.1 = q) (hq' : RingHom.ker t'.1 = q)
+    [q.LiesOver (RingHom.ker φ)] (hq : RingHom.ker t.val = q) (hq' : RingHom.ker t'.val = q)
     (hpi : (Ideal.ResidueField.map (RingHom.ker φ) q (algebraMap A B)
       (q.over_def (RingHom.ker φ))).IsPurelyInseparable) : t = t' := by
   refine ext_of_residueFieldLift q hq hq' ?_
@@ -201,7 +203,7 @@ lemma ext_of_ker_eq_of_isPurelyInseparable {t t' : PointsOver φ B} (q : Ideal B
 to the kernel of `φ`. -/
 lemma ext_of_ker_eq_of_isPurelyInseparable' {t t' : PointsOver φ B} (p : Ideal A) [p.IsPrime]
     (hp : RingHom.ker φ = p) (q : Ideal B) [q.IsPrime] [q.LiesOver p]
-    (hq : RingHom.ker t.1 = q) (hq' : RingHom.ker t'.1 = q)
+    (hq : RingHom.ker t.val = q) (hq' : RingHom.ker t'.val = q)
     (hpi : (Ideal.ResidueField.map p q (algebraMap A B) (q.over_def p)).IsPurelyInseparable) :
     t = t' := by
   subst hp
@@ -217,7 +219,7 @@ variable {A : Type u} [CommRing A] {Ω : Type w} [Field Ω] [IsAlgClosed Ω] {φ
 /-- **Every prime over the kernel of `φ` is the kernel of a point**, for `B` integral over `A`
 and `Ω` algebraically closed. -/
 lemma exists_ker_eq [Algebra.IsIntegral A B] (q : Ideal B) [q.IsPrime]
-    [q.LiesOver (RingHom.ker φ)] : ∃ t : PointsOver φ B, RingHom.ker t.1 = q := by
+    [q.LiesOver (RingHom.ker φ)] : ∃ t : PointsOver φ B, RingHom.ker t.val = q := by
   let := Localization.AtPrime.algebraOfLiesOver (RingHom.ker φ) q
   let := φ.residueFieldLift.toAlgebra
   have : Algebra.IsAlgebraic (RingHom.ker φ).ResidueField q.ResidueField := inferInstance
@@ -234,28 +236,29 @@ lemma exists_ker_eq [Algebra.IsIntegral A B] (q : Ideal B) [q.IsPrime]
 /-- **A point which is the only one with its kernel has purely inseparable residue field
 extension**, for `Ω` algebraically closed. -/
 lemma isPurelyInseparable_of_forall_eq [Algebra.IsIntegral A B] (t : PointsOver φ B)
-    (h : ∀ t' : PointsOver φ B, RingHom.ker t'.1 = RingHom.ker t.1 → t' = t) :
-    (Ideal.ResidueField.map (RingHom.ker φ) (RingHom.ker t.1) (algebraMap A B)
+    (h : ∀ t' : PointsOver φ B, RingHom.ker t'.val = RingHom.ker t.val → t' = t) :
+    (Ideal.ResidueField.map (RingHom.ker φ) (RingHom.ker t.val) (algebraMap A B)
       (t.under_ker).symm).IsPurelyInseparable := by
   have := t.ker_liesOver
-  let := Localization.AtPrime.algebraOfLiesOver (RingHom.ker φ) (RingHom.ker t.1)
-  have e : Ideal.ResidueField.map (RingHom.ker φ) (RingHom.ker t.1) (algebraMap A B)
-      (t.under_ker).symm = algebraMap (RingHom.ker φ).ResidueField (RingHom.ker t.1).ResidueField :=
+  let := Localization.AtPrime.algebraOfLiesOver (RingHom.ker φ) (RingHom.ker t.val)
+  have e : Ideal.ResidueField.map (RingHom.ker φ) (RingHom.ker t.val) (algebraMap A B)
+      (t.under_ker).symm = algebraMap (RingHom.ker φ).ResidueField (RingHom.ker
+          t.val).ResidueField :=
     rfl
   rw [e, RingHom.isPurelyInseparable_algebraMap_iff]
   let := φ.residueFieldLift.toAlgebra
   rw [isPurelyInseparable_iff_subsingleton_emb]
-  refine (Field.embEquivOfIsAlgClosed (RingHom.ker φ).ResidueField (RingHom.ker t.1).ResidueField
+  refine (Field.embEquivOfIsAlgClosed (RingHom.ker φ).ResidueField (RingHom.ker t.val).ResidueField
     Ω).subsingleton_congr.2 ⟨fun f g ↦ ?_⟩
   -- `f` and `g` are the residue field embeddings of two points over `φ` with kernel `ker t`.
-  have key : ∀ f : (RingHom.ker t.1).ResidueField →ₐ[(RingHom.ker φ).ResidueField] Ω,
-      (ofResidueFieldHom φ (RingHom.ker t.1) f.toRingHom (by
+  have key : ∀ f : (RingHom.ker t.val).ResidueField →ₐ[(RingHom.ker φ).ResidueField] Ω,
+      (ofResidueFieldHom φ (RingHom.ker t.val) f.toRingHom (by
         refine Ideal.ResidueField.ringHom_ext ?_
         ext a
         simp only [RingHom.comp_apply, Ideal.ResidueField.map_algebraMap]
-        rw [← IsScalarTower.algebraMap_apply A B (RingHom.ker t.1).ResidueField,
+        rw [← IsScalarTower.algebraMap_apply A B (RingHom.ker t.val).ResidueField,
           IsScalarTower.algebraMap_apply A (RingHom.ker φ).ResidueField
-            (RingHom.ker t.1).ResidueField, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, f.commutes]
+            (RingHom.ker t.val).ResidueField, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, f.commutes]
         rfl)) = t :=
     fun f ↦ h _ (ker_ofResidueFieldHom φ _ _ _)
   have hfg := (key f).trans (key g).symm
@@ -266,9 +269,9 @@ lemma isPurelyInseparable_of_forall_eq [Algebra.IsIntegral A B] (t : PointsOver 
 /-- Variant of `RingHom.PointsOver.isPurelyInseparable_of_forall_eq` for primes `p`, `q` equal to
 the kernels of `φ` and `t`. -/
 lemma isPurelyInseparable_of_forall_eq' [Algebra.IsIntegral A B] (t : PointsOver φ B)
-    (h : ∀ t' : PointsOver φ B, RingHom.ker t'.1 = RingHom.ker t.1 → t' = t)
+    (h : ∀ t' : PointsOver φ B, RingHom.ker t'.val = RingHom.ker t.val → t' = t)
     (p : Ideal A) [p.IsPrime] (hp : RingHom.ker φ = p) (q : Ideal B) [q.IsPrime]
-    (hq : RingHom.ker t.1 = q) (hpq : p = q.comap (algebraMap A B)) :
+    (hq : RingHom.ker t.val = q) (hpq : p = q.comap (algebraMap A B)) :
     (Ideal.ResidueField.map p q (algebraMap A B) hpq).IsPurelyInseparable := by
   subst hp hq
   exact isPurelyInseparable_of_forall_eq t h
@@ -290,7 +293,7 @@ extension of `φ` to `A'`. -/
 noncomputable def tensor (t : PointsOver φ B) : PointsOver φ' (A' ⊗[A] B) :=
   letI := φ.toAlgebra
   let f : A' →ₐ[A] Ω := { φ' with commutes' := RingHom.congr_fun hφ' }
-  let g : B →ₐ[A] Ω := { t.1 with commutes' := t.apply_algebraMap }
+  let g : B →ₐ[A] Ω := { t.val with commutes' := t.apply_algebraMap }
   ⟨(Algebra.TensorProduct.productMap f g).toRingHom, by
     ext a'
     change Algebra.TensorProduct.productMap f g (a' ⊗ₜ 1) = φ' a'
@@ -308,17 +311,17 @@ lemma tensor_includeRight (t : PointsOver φ B) (b : B) :
   simp [Algebra.TensorProduct.includeRight_apply]
 
 lemma tensor_comp_includeRight (t : PointsOver φ B) :
-    (t.tensor hφ').1.comp Algebra.TensorProduct.includeRight.toRingHom = t.1 :=
+    (t.tensor hφ').val.comp Algebra.TensorProduct.includeRight.toRingHom = t.val :=
   RingHom.ext (tensor_includeRight hφ' t)
 
 /-- The point of `B` over `φ` obtained by restricting a point of `A' ⊗[A] B` over `φ'`. -/
 def restrictTensor (t : PointsOver φ' (A' ⊗[A] B)) : PointsOver φ B :=
-  ⟨t.1.comp Algebra.TensorProduct.includeRight.toRingHom, by
+  ⟨t.val.comp Algebra.TensorProduct.includeRight.toRingHom, by
     have h : Algebra.TensorProduct.includeRight.toRingHom.comp (algebraMap A B) =
         (algebraMap A' (A' ⊗[A] B)).comp (algebraMap A A') := by
       ext a
       simp [Algebra.TensorProduct.algebraMap_apply]
-    rw [RingHom.comp_assoc, h, ← RingHom.comp_assoc, t.2, hφ']⟩
+    rw [RingHom.comp_assoc, h, ← RingHom.comp_assoc, t.property, hφ']⟩
 
 @[simp]
 lemma restrictTensor_apply (t : PointsOver φ' (A' ⊗[A] B)) (b : B) :
@@ -352,8 +355,8 @@ lemma tensorEquiv_symm_apply (t : PointsOver φ B) :
     (tensorEquiv hφ').symm t = t.tensor hφ' := rfl
 
 lemma ker_tensor_comap_includeRight (t : PointsOver φ B) :
-    (RingHom.ker (t.tensor hφ').1).comap Algebra.TensorProduct.includeRight.toRingHom =
-      RingHom.ker t.1 := by
+    (RingHom.ker (t.tensor hφ').val).comap Algebra.TensorProduct.includeRight.toRingHom =
+      RingHom.ker t.val := by
   rw [RingHom.comap_ker, tensor_comp_includeRight]
 
 end BaseChange
@@ -367,7 +370,7 @@ variable {A : Type u} [CommRing A] {Ω : Type w} [Field Ω] {φ : A →+* Ω}
 homomorphisms `C →ₐ[Ω] Ω`. -/
 def equivAlgHom {C : Type v} [CommRing C] [Algebra Ω C] :
     PointsOver (RingHom.id Ω) C ≃ (C →ₐ[Ω] Ω) where
-  toFun t := { t.1 with commutes' := fun x ↦ t.apply_algebraMap x }
+  toFun t := { t.val with commutes' := fun x ↦ t.apply_algebraMap x }
   invFun f := ⟨f.toRingHom, by ext; simp⟩
   left_inv _ := rfl
   right_inv _ := rfl

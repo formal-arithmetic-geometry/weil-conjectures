@@ -53,7 +53,7 @@ theorem localRes_map_eq_zero (O : Subalgebra k K) (ω : Ω[O⁄k]) :
     refine linearMap_ext_smul_D fun a b ↦ ?_
     rw [comp_apply, restrictScalars_apply, LinearMap.map_smul, map_D, ← algebraMap_smul K a,
       LinearMap.zero_apply]
-    exact localRes_smul_D_eq_zero a.2 b.2
+    exact localRes_smul_D_eq_zero a.property b.property
   exact congr($this ω)
 
 /-- **Criterion for admissibility**: if every `f ∈ K` has a "denominator" `g ∈ O`, a unit of `K`
@@ -87,7 +87,7 @@ theorem admissible_of_exists (O : Subalgebra k K)
       rw [← mul_assoc, ← mul_assoc, hginv, one_mul]
     rw [act_apply, smul_eq_mul, h2, h1, mul_add, mul_comm (z : K), ← mul_assoc, hginv, one_mul]
   rw [hfa]
-  exact add_mem_sup z.2 ⟨w, hw, rfl⟩
+  exact add_mem_sup z.property ⟨w, hw, rfl⟩
 
 end TateResidue
 
@@ -108,9 +108,9 @@ theorem localRes_mul_inv_smul_D {O : Subalgebra k K}
   have hinv : (↑hg.unit⁻¹ : K) = (t : K)⁻¹ := by
     rw [Units.val_inv_eq_inv_val, IsUnit.unit_spec]
   have hgA : ∀ a ∈ A, (t : K) • a ∈ A := fun a ha ↦ by
-    rw [smul_eq_mul]; exact O.mul_mem t.2 ha
+    rw [smul_eq_mul]; exact O.mul_mem t.property ha
   have huA : ∀ a ∈ A, (u : K) • a ∈ A := fun a ha ↦ by
-    rw [smul_eq_mul]; exact O.mul_mem u.2 ha
+    rw [smul_eq_mul]; exact O.mul_mem u.property ha
   have hmap : (smulSub A (t : K)).map (O.toSubmoduleEquiv : A →ₗ[k] O) = I.restrictScalars k := by
     ext y
     simp only [mem_map, restrictScalars_mem, I, Ideal.mem_span_singleton']
@@ -121,7 +121,7 @@ theorem localRes_mul_inv_smul_D {O : Subalgebra k K}
       have hbx' : (t : K) * b = x := hbx
       rw [← hbx', mul_comm]
     · rintro ⟨b, rfl⟩
-      refine ⟨⟨b * t, (b * t).2⟩, ⟨b, b.2, ?_⟩, rfl⟩
+      refine ⟨⟨b * t, (b * t).property⟩, ⟨b, b.property, ?_⟩, rfl⟩
       change (t : K) • (b : K) = (b : K) * t
       rw [smul_eq_mul, mul_comm]
   let e : (A ⧸ smulSub A (t : K)) ≃ₗ[k] (O ⧸ I) :=

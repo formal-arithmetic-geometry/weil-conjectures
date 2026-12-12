@@ -303,40 +303,40 @@ theorem coeff_tprod_inv_one_sub_X_pow_eq_natCard (hd : ∀ i, d i ≠ 0)
     rfl
   refine (Nat.card_eq_finsetCard _).symm.trans (Nat.card_congr ?_)
   exact
-    { toFun l := ⟨toM l.1, by
-        obtain ⟨hl, hdvd⟩ := Finset.mem_filter.1 l.2
+    { toFun l := ⟨toM l.val, by
+        obtain ⟨hl, hdvd⟩ := Finset.mem_filter.1 l.property
         rw [Finset.mem_finsuppAntidiag] at hl
-        have hlm : toL (toM l.1) = l.1 := by
+        have hlm : toL (toM l.val) = l.val := by
           ext i
           rw [htoL, htoM]
           by_cases hi : i ∈ T
           · exact Nat.div_mul_cancel (hdvd i hi)
           · rw [Finsupp.notMem_support_iff.1 fun h ↦ hi (hl.2 h), Nat.zero_div, zero_mul]
-        have hsub : (toM l.1).support ⊆ T := fun i hi ↦ by
+        have hsub : (toM l.val).support ⊆ T := fun i hi ↦ by
           by_contra hiT
           apply Finsupp.mem_support_iff.1 hi
           rw [htoM, Finsupp.notMem_support_iff.1 fun h ↦ hiT (hl.2 h), Nat.zero_div]
         rw [hsumT _ hsub, hlm, hl.1]⟩
-      invFun m := ⟨toL m.1, by
-        have hsub := hsupp m.1 m.2
+      invFun m := ⟨toL m.val, by
+        have hsub := hsupp m.val m.property
         refine Finset.mem_filter.2 ⟨Finset.mem_finsuppAntidiag.2 ⟨?_, fun i hi ↦ ?_⟩,
-          fun i _ ↦ ⟨m.1 i, by rw [htoL, mul_comm]⟩⟩
-        · rw [← hsumT _ hsub, m.2]
+          fun i _ ↦ ⟨m.val i, by rw [htoL, mul_comm]⟩⟩
+        · rw [← hsumT _ hsub, m.property]
         · refine hsub (Finsupp.mem_support_iff.2 fun h ↦ ?_)
           apply Finsupp.mem_support_iff.1 hi
           rw [htoL, h, zero_mul]⟩
       left_inv l := by
-        obtain ⟨hl, hdvd⟩ := Finset.mem_filter.1 l.2
+        obtain ⟨hl, hdvd⟩ := Finset.mem_filter.1 l.property
         rw [Finset.mem_finsuppAntidiag] at hl
         refine Subtype.ext (Finsupp.ext fun i ↦ ?_)
-        change toL (toM l.1) i = l.1 i
+        change toL (toM l.val) i = l.val i
         rw [htoL, htoM]
         by_cases hi : i ∈ T
         · exact Nat.div_mul_cancel (hdvd i hi)
         · rw [Finsupp.notMem_support_iff.1 fun h ↦ hi (hl.2 h), Nat.zero_div, zero_mul]
       right_inv m := by
         refine Subtype.ext (Finsupp.ext fun i ↦ ?_)
-        change toM (toL m.1) i = m.1 i
+        change toM (toL m.val) i = m.val i
         rw [htoM, htoL, Nat.mul_div_cancel _ (Nat.pos_of_ne_zero (hd i))] }
 
 end Tprod

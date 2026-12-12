@@ -359,7 +359,7 @@ theorem principalOpen_subset_cech_comparison
     CochainComplex.ofHom (orderedRestriction A r f F S) (by
       intro p
       simpa only [C, SiteCechComplex.complex, CochainComplex.of_d] using
-        ordered_comm A r f F S p)
+        (ordered_comm A r f F S p).symm)
   refine ⟨C, e, z, ?_, ?_⟩
   · intro p c T
     simp only [C, e, CochainComplex.of_d]

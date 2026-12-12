@@ -140,8 +140,8 @@ private theorem finite_relation_stage
   rw [hspan] at htv
   obtain ⟨cs, hcs⟩ := Ideal.mem_span_range_iff_exists_fun.mp htv
   obtain ⟨B, hB, hft, hrs, hpoly⟩ := finite_polynomials_stage R₀ hR₀
-    ({d.1, t} ∪ Finset.univ.image z ∪ Finset.univ.image cs) (Finset.univ.image r)
-  obtain ⟨dB, hdB⟩ := hpoly d.1 (by simp)
+    ({d.val, t} ∪ Finset.univ.image z ∪ Finset.univ.image cs) (Finset.univ.image r)
+  obtain ⟨dB, hdB⟩ := hpoly d.val (by simp)
   obtain ⟨tB, htB⟩ := hpoly t (by simp)
   have hzB (j : Fin l) : z j ∈ Set.range (MvPolynomial.map B.subtype) :=
     hpoly (z j) (by simp)
@@ -161,7 +161,7 @@ private theorem finite_relation_stage
   have hdB' : dB ∈ QB.primeCompl := by
     change eB dB ∉ Q
     rw [hdB]
-    exact d.2
+    exact d.property
   have htB' : tB ∈ QB.primeCompl := by
     change eB tB ∉ Q
     rw [htB]

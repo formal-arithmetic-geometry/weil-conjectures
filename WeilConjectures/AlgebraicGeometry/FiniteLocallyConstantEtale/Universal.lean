@@ -55,7 +55,7 @@ structure morphism of `V`, this says that `V ⟶ U` represents the restriction o
 def IsUniversalSection {U : Scheme.{u}} (u : U ⟶ T) (V : T.Etale) (v : V.left ⟶ U)
     (ξ : E.obj (op V)) : Prop :=
   ∀ (W : T.Etale) (w : W.left ⟶ U), w ≫ u = W.hom →
-    Function.Bijective (fun a : {a : W ⟶ V // a.left ≫ v = w} ↦ E.map a.1.op ξ)
+    Function.Bijective (fun a : {a : W ⟶ V // a.left ≫ v = w} ↦ E.map a.val.op ξ)
 
 namespace IsUniversalSection
 
@@ -73,7 +73,7 @@ lemma exists_hom (h : IsUniversalSection E u V v ξ) {W : T.Etale} (w : W.left �
     (hw : w ≫ u = W.hom) (e : E.obj (op W)) :
     ∃ a : W ⟶ V, a.left ≫ v = w ∧ E.map a.op ξ = e := by
   obtain ⟨a, ha⟩ := (h W w hw).2 e
-  exact ⟨a.1, a.2, ha⟩
+  exact ⟨a.val, a.property, ha⟩
 
 /-- **Uniqueness of universal sections.** Two universal sections relative to the same `u` are
 related by a unique isomorphism over `U`. -/
@@ -101,11 +101,11 @@ lemma of_iso (h : IsUniversalSection E u V v ξ) {V' : T.Etale} (e : V' ≅ V) :
   intro W w hw
   have hb := h W w hw
   let φ : {a : W ⟶ V' // a.left ≫ e.hom.left ≫ v = w} ≃ {a : W ⟶ V // a.left ≫ v = w} :=
-    { toFun a := ⟨a.1 ≫ e.hom, by rw [Etale.comp_left_eq, Category.assoc]; exact a.2⟩
-      invFun a := ⟨a.1 ≫ e.inv, by
+    { toFun a := ⟨a.val ≫ e.hom, by rw [Etale.comp_left_eq, Category.assoc]; exact a.property⟩
+      invFun a := ⟨a.val ≫ e.inv, by
         rw [Etale.comp_left_eq, Category.assoc, ← Category.assoc e.inv.left,
           ← Etale.comp_left_eq, e.inv_hom_id, Etale.id_left_eq, Category.id_comp]
-        exact a.2⟩
+        exact a.property⟩
       left_inv a := Subtype.ext (by simp)
       right_inv a := Subtype.ext (by simp) }
   convert hb.comp φ.bijective using 1
@@ -165,16 +165,16 @@ lemma IsUniversalSection.baseChange (h : IsUniversalSection E u V v ξ) (ho : o 
   have hb := h W (w ≫ o) (by rw [Category.assoc, ho, hw])
   let φ : {a : W ⟶ IsUniversalSection.baseChangeObj hv o u' // a.left ≫ pullback.snd v o = w} →
       {a : W ⟶ V // a.left ≫ v = w ≫ o} := fun a ↦
-    ⟨a.1 ≫ IsUniversalSection.baseChangeHom hv ho, by
-      change (a.1.left ≫ pullback.fst v o) ≫ v = w ≫ o
-      rw [Category.assoc, pullback.condition, ← Category.assoc, a.2]⟩
+    ⟨a.val ≫ IsUniversalSection.baseChangeHom hv ho, by
+      change (a.val.left ≫ pullback.fst v o) ≫ v = w ≫ o
+      rw [Category.assoc, pullback.condition, ← Category.assoc, a.property]⟩
   have hφ : Function.Bijective φ := by
     refine ⟨fun a b hab ↦ Subtype.ext ?_, fun b ↦ ?_⟩
-    · have hab' : a.1.left ≫ pullback.fst v o = b.1.left ≫ pullback.fst v o :=
-        congrArg (fun c : {a : W ⟶ V // a.left ≫ v = w ≫ o} ↦ c.1.left) hab
-      exact MorphismProperty.Over.Hom.ext (pullback.hom_ext hab' (a.2.trans b.2.symm))
-    · refine ⟨⟨MorphismProperty.Over.homMk (pullback.lift b.1.left w b.2) (by
-        change pullback.lift b.1.left w b.2 ≫ pullback.snd v o ≫ u' = W.hom
+    · have hab' : a.val.left ≫ pullback.fst v o = b.val.left ≫ pullback.fst v o :=
+        congrArg (fun c : {a : W ⟶ V // a.left ≫ v = w ≫ o} ↦ c.val.left) hab
+      exact MorphismProperty.Over.Hom.ext (pullback.hom_ext hab' (a.property.trans b.property.symm))
+    · refine ⟨⟨MorphismProperty.Over.homMk (pullback.lift b.val.left w b.property) (by
+        change pullback.lift b.val.left w b.property ≫ pullback.snd v o ≫ u' = W.hom
         rw [pullback.lift_snd_assoc, hw]), pullback.lift_snd _ _ _⟩, Subtype.ext ?_⟩
       exact MorphismProperty.Over.Hom.ext (pullback.lift_fst _ _ _)
   convert hb.comp hφ using 1
@@ -186,7 +186,7 @@ lemma IsUniversalSection.baseChange (h : IsUniversalSection E u V v ξ) (ho : o 
 lemma IsUniversalSection.of_mk
     (h : ∀ (W : Scheme.{u}) (w : W ⟶ U) [AlgebraicGeometry.Etale w],
       Function.Bijective (fun a : {a : Etale.mk (w ≫ u) ⟶ V // a.left ≫ v = w} ↦
-        E.map a.1.op ξ)) :
+        E.map a.val.op ξ)) :
     IsUniversalSection E u V v ξ := by
   intro W w hw
   have : AlgebraicGeometry.Etale w := etale_of_comp_eq (V := W) hw
@@ -194,18 +194,18 @@ lemma IsUniversalSection.of_mk
     change 𝟙 _ ≫ W.hom = w ≫ u
     rw [Category.id_comp, hw])
   let φ : {a : W ⟶ V // a.left ≫ v = w} ≃ {a : Etale.mk (w ≫ u) ⟶ V // a.left ≫ v = w} :=
-    { toFun a := ⟨eW.hom ≫ a.1, by
-        rw [Etale.comp_left_eq, Category.assoc, a.2]
+    { toFun a := ⟨eW.hom ≫ a.val, by
+        rw [Etale.comp_left_eq, Category.assoc, a.property]
         exact Category.id_comp _⟩
-      invFun a := ⟨eW.inv ≫ a.1, by
-        rw [Etale.comp_left_eq, Category.assoc, a.2]
+      invFun a := ⟨eW.inv ≫ a.val, by
+        rw [Etale.comp_left_eq, Category.assoc, a.property]
         exact Category.id_comp _⟩
       left_inv a := Subtype.ext (by simp)
       right_inv a := Subtype.ext (by simp) }
   have hiso : Function.Bijective (E.map eW.hom.op) :=
     (isIso_iff_bijective _).1 (inferInstanceAs (IsIso ((E.mapIso eW.op).hom)))
-  have key : (fun a : {a : Etale.mk (w ≫ u) ⟶ V // a.left ≫ v = w} ↦ E.map a.1.op ξ) ∘ φ =
-      E.map eW.hom.op ∘ (fun a : {a : W ⟶ V // a.left ≫ v = w} ↦ E.map a.1.op ξ) := by
+  have key : (fun a : {a : Etale.mk (w ≫ u) ⟶ V // a.left ≫ v = w} ↦ E.map a.val.op ξ) ∘ φ =
+      E.map eW.hom.op ∘ (fun a : {a : W ⟶ V // a.left ≫ v = w} ↦ E.map a.val.op ξ) := by
     ext a
     simp [φ, op_comp]
   have := (h W.left w).comp φ.bijective
@@ -225,7 +225,7 @@ lemma IsUniversalSection.bijective_of_id (h : IsUniversalSection E (𝟙 T) V V.
   have hb := h W W.hom (Category.comp_id _)
   let φ : (W ⟶ V) ≃ {a : W ⟶ V // a.left ≫ V.hom = W.hom} :=
     { toFun a := ⟨a, MorphismProperty.Over.w a⟩
-      invFun a := a.1
+      invFun a := a.val
       left_inv _ := rfl
       right_inv _ := rfl }
   exact hb.comp φ.bijective
@@ -239,7 +239,7 @@ lemma IsUniversalSection.of_bijective
   rw [Category.comp_id] at hw
   subst hw
   let φ : {a : W ⟶ V // a.left ≫ V.hom = W.hom} ≃ (W ⟶ V) :=
-    { toFun a := a.1
+    { toFun a := a.val
       invFun a := ⟨a, MorphismProperty.Over.w a⟩
       left_inv _ := rfl
       right_inv _ := rfl }

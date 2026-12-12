@@ -77,55 +77,55 @@ theorem closedImmersion_conormal_affine_tensor_coordinates
     [IsClosedImmersion i] [IsClosedImmersion i']
     (g : X ⟶ X') (f : Z ⟶ Z') (h : i ≫ g = f ≫ i')
     (hc : IsLimit (PullbackCone.mk i f h))
-    (U : X.affineOpens) (U' : X'.affineOpens) (H : U.1 ≤ g ⁻¹ᵁ U'.1) :
-    letI : Algebra Γ(X', U'.1) Γ(X, U.1) := (g.appLE U'.1 U.1 H).hom.toAlgebra
-    let V' : Z'.affineOpens := ⟨i' ⁻¹ᵁ U'.1, U'.2.preimage i'⟩
-    let V : Z.affineOpens := ⟨i ⁻¹ᵁ U.1, U.2.preimage i⟩
-    let K : V.1 ≤ f ⁻¹ᵁ V'.1 := by
-      change i ⁻¹ᵁ U.1 ≤ f ⁻¹ᵁ i' ⁻¹ᵁ U'.1
+    (U : X.affineOpens) (U' : X'.affineOpens) (H : U.val ≤ g ⁻¹ᵁ U'.val) :
+    letI : Algebra Γ(X', U'.val) Γ(X, U.val) := (g.appLE U'.val U.val H).hom.toAlgebra
+    let V' : Z'.affineOpens := ⟨i' ⁻¹ᵁ U'.val, U'.property.preimage i'⟩
+    let V : Z.affineOpens := ⟨i ⁻¹ᵁ U.val, U.property.preimage i⟩
+    let K : V.val ≤ f ⁻¹ᵁ V'.val := by
+      change i ⁻¹ᵁ U.val ≤ f ⁻¹ᵁ i' ⁻¹ᵁ U'.val
       rw [← Scheme.Hom.comp_preimage, ← h, Scheme.Hom.comp_preimage]
       exact i.preimage_mono H
-    letI : Algebra Γ(Z', V'.1) Γ(Z, V.1) := (f.appLE V'.1 V.1 K).hom.toAlgebra
-    ∃ e : (Γ(X, U.1) ⊗[Γ(X', U'.1)] (i'.ker.ideal U').Cotangent) ≃+
-        (Γ((tensorPullback i').obj i'.ker.toModules, V'.1) ⊗[Γ(Z', V'.1)] Γ(Z, V.1)),
-      ∀ (b : Γ(X, U.1)) (a : i'.ker.ideal U') (s' : Γ(i'.ker.toModules, U'.1)),
-        i'.ker.toModulesι.app U'.1 s' = (a : Γ(X', U'.1)) →
-        e (b ⊗ₜ[Γ(X', U'.1)] (i'.ker.ideal U').toCotangent a) =
-          (show Γ((tensorPullback i').obj i'.ker.toModules, V'.1) from
+    letI : Algebra Γ(Z', V'.val) Γ(Z, V.val) := (f.appLE V'.val V.val K).hom.toAlgebra
+    ∃ e : (Γ(X, U.val) ⊗[Γ(X', U'.val)] (i'.ker.ideal U').Cotangent) ≃+
+        (Γ((tensorPullback i').obj i'.ker.toModules, V'.val) ⊗[Γ(Z', V'.val)] Γ(Z, V.val)),
+      ∀ (b : Γ(X, U.val)) (a : i'.ker.ideal U') (s' : Γ(i'.ker.toModules, U'.val)),
+        i'.ker.toModulesι.app U'.val s' = (a : Γ(X', U'.val)) →
+        e (b ⊗ₜ[Γ(X', U'.val)] (i'.ker.ideal U').toCotangent a) =
+          (show Γ((tensorPullback i').obj i'.ker.toModules, V'.val) from
             ((Classical.choose (exists_tensorPullbackAdjunction i')).unit.app
-              i'.ker.toModules).app U'.1 s') ⊗ₜ[Γ(Z', V'.1)] i.app U.1 b := by
+              i'.ker.toModules).app U'.val s') ⊗ₜ[Γ(Z', V'.val)] i.app U.val b := by
   classical
   dsimp only
-  let A := Γ(X', U'.1)
-  let B := Γ(X, U.1)
+  let A := Γ(X', U'.val)
+  let B := Γ(X, U.val)
   let J := i'.ker.ideal U'
-  let V' : Z'.affineOpens := ⟨i' ⁻¹ᵁ U'.1, U'.2.preimage i'⟩
-  let V : Z.affineOpens := ⟨i ⁻¹ᵁ U.1, U.2.preimage i⟩
-  let K : V.1 ≤ f ⁻¹ᵁ V'.1 := by
-    change i ⁻¹ᵁ U.1 ≤ f ⁻¹ᵁ i' ⁻¹ᵁ U'.1
+  let V' : Z'.affineOpens := ⟨i' ⁻¹ᵁ U'.val, U'.property.preimage i'⟩
+  let V : Z.affineOpens := ⟨i ⁻¹ᵁ U.val, U.property.preimage i⟩
+  let K : V.val ≤ f ⁻¹ᵁ V'.val := by
+    change i ⁻¹ᵁ U.val ≤ f ⁻¹ᵁ i' ⁻¹ᵁ U'.val
     rw [← Scheme.Hom.comp_preimage, ← h, Scheme.Hom.comp_preimage]
     exact i.preimage_mono H
-  let C := Γ(Z', V'.1)
-  let D := Γ(Z, V.1)
-  let N := Γ((tensorPullback i').obj i'.ker.toModules, V'.1)
-  let : Algebra A B := (g.appLE U'.1 U.1 H).hom.toAlgebra
-  let : Algebra A C := (i'.app U'.1).hom.toAlgebra
-  let : Algebra B D := (i.app U.1).hom.toAlgebra
-  let : Algebra A D := ((i.app U.1).hom.comp (g.appLE U'.1 U.1 H).hom).toAlgebra
-  let : Algebra C D := (f.appLE V'.1 V.1 K).hom.toAlgebra
-  let : Module A N := Module.compHom N (i'.app U'.1).hom
+  let C := Γ(Z', V'.val)
+  let D := Γ(Z, V.val)
+  let N := Γ((tensorPullback i').obj i'.ker.toModules, V'.val)
+  let : Algebra A B := (g.appLE U'.val U.val H).hom.toAlgebra
+  let : Algebra A C := (i'.app U'.val).hom.toAlgebra
+  let : Algebra B D := (i.app U.val).hom.toAlgebra
+  let : Algebra A D := ((i.app U.val).hom.comp (g.appLE U'.val U.val H).hom).toAlgebra
+  let : Algebra C D := (f.appLE V'.val V.val K).hom.toAlgebra
+  let : Module A N := Module.compHom N (i'.app U'.val).hom
   let : IsScalarTower A C N := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   let : IsScalarTower A B D := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
-  have hcomm : (f.appLE V'.1 V.1 K).hom.comp (i'.app U'.1).hom =
-      (i.app U.1).hom.comp (g.appLE U'.1 U.1 H).hom := by
-    change (i'.app U'.1 ≫ f.appLE V'.1 V.1 K).hom =
-      (g.appLE U'.1 U.1 H ≫ i.app U.1).hom
+  have hcomm : (f.appLE V'.val V.val K).hom.comp (i'.app U'.val).hom =
+      (i.app U.val).hom.comp (g.appLE U'.val U.val H).hom := by
+    change (i'.app U'.val ≫ f.appLE V'.val V.val K).hom =
+      (g.appLE U'.val U.val H ≫ i.app U.val).hom
     simp only [V, V', Scheme.Hom.app_eq_appLE, Scheme.Hom.appLE_comp_appLE, h]
   let : IsScalarTower A C D := IsScalarTower.of_algebraMap_smul fun a d ↦ by
-    change ((f.appLE V'.1 V.1 K).hom ((i'.app U'.1).hom a) * d) = _
+    change ((f.appLE V'.val V.val K).hom ((i'.app U'.val).hom a) * d) = _
     have he := RingHom.congr_fun hcomm a
-    change (f.appLE V'.1 V.1 K).hom ((i'.app U'.1).hom a) =
-      (i.app U.1).hom ((g.appLE U'.1 U.1 H).hom a) at he
+    change (f.appLE V'.val V.val K).hom ((i'.app U'.val).hom a) =
+      (i.app U.val).hom ((g.appLE U'.val U.val H).hom a) at he
     rw [he]
     rfl
   have hi : i.ker.ideal U = J.map (algebraMap A B) := by
@@ -141,8 +141,8 @@ theorem closedImmersion_conormal_affine_tensor_coordinates
     simp [J, Scheme.Hom.ker_apply])
   let e : J.Cotangent ≃ₗ[A] N := E
   let q : B →ₐ[A] D :=
-    { (i.app U.1).hom with commutes' := fun _ ↦ rfl }
-  have hq : Function.Surjective q := i.app_surjective U.1 U.2
+    { (i.app U.val).hom with commutes' := fun _ ↦ rfl }
+  have hq : Function.Surjective q := i.app_surjective U.val U.property
   have hker : RingHom.ker q.toRingHom = J.map (algebraMap A B) := by
     simpa only [q, Scheme.Hom.ker_apply] using hi
   have hJ : ∀ a ∈ J, ∀ n : N, a • n = 0 := by
@@ -152,14 +152,14 @@ theorem closedImmersion_conormal_affine_tensor_coordinates
   let d := LinearEquiv.ofBijective (q.toLinearMap.rTensor N)
     (tensorQuotientBijective q hq J hker hJ)
   let : TensorProduct.CompatibleSMul A C N D :=
-    TensorProduct.CompatibleSMul.of_algebraMap_surjective N D (i'.app_surjective U'.1 U'.2)
+    TensorProduct.CompatibleSMul.of_algebraMap_surjective N D (i'.app_surjective U'.val U'.property)
   let c := TensorProduct.equivOfCompatibleSMul A C A N D
   refine ⟨(TensorProduct.congr (LinearEquiv.refl A B) e).toAddEquiv.trans
     (d.toAddEquiv.trans ((TensorProduct.comm A D N).toAddEquiv.trans c.symm.toAddEquiv)), ?_⟩
   intro b a s hs
   change c.symm (TensorProduct.comm A D N (d (b ⊗ₜ[A] e (J.toCotangent a)))) = _
-  change c.symm (e (J.toCotangent a) ⊗ₜ[A] i.app U.1 b) = _
-  change e (J.toCotangent a) ⊗ₜ[C] i.app U.1 b = _
+  change c.symm (e (J.toCotangent a) ⊗ₜ[A] i.app U.val b) = _
+  change e (J.toCotangent a) ⊗ₜ[C] i.app U.val b = _
   rw [show e (J.toCotangent a) = _ from hE a s hs]
 
 end AlgebraicGeometry.Scheme.Modules

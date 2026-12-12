@@ -49,7 +49,7 @@ theorem exists_tangentMatrixSubmodule_differential
   let e : GrpObj.Lie (subgroupScheme I) ≃ₗ[k] S := LinearEquiv.ofBijective
     (LinearMap.codRestrict S ι.toLinearMap differential_subgroupSchemeι_mem)
     ⟨fun x y h ↦ differential_subgroupSchemeι_injective (congrArg Subtype.val h),
-      fun X ↦ (exists_differential_subgroupSchemeι_eq X.2).imp fun _ h ↦ Subtype.ext h⟩
+      fun X ↦ (exists_differential_subgroupSchemeι_eq X.property).imp fun _ h ↦ Subtype.ext h⟩
   have he (x : GrpObj.Lie (subgroupScheme I)) : (e x : Matrix n n k) = ι x := rfl
   have : IsSubgroupScheme (subgroupSchemeι I) := IsSubgroupScheme.of_mono _
   refine ⟨S, fun _ ↦ mem_lieSubalgebra, fun X hX Y hY ↦ ?_, fun r _ ↦
@@ -65,7 +65,7 @@ theorem exists_tangentMatrixSubmodule_differential
   · obtain ⟨x, rfl⟩ := e.surjective X
     obtain ⟨y, rfl⟩ := e.surjective Y
     have hz : Z = e ⁅x, y⁆ := Subtype.ext (by rw [hZ, he, he, he, LieHom.map_lie, Ring.lie_def])
-    simp only [hz, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
+    simp only [hz, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
       LieHom.coe_toLinearMap, LieHom.map_lie, Ring.lie_def]
 
 end AlgebraicGeometry.GeneralLinearGroup

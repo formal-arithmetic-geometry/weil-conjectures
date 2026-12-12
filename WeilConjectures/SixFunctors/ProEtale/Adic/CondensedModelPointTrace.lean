@@ -70,13 +70,13 @@ lemma AdicSheaf.exists_eq_smul_unit {V : Scheme.{u}} [Subsingleton V]
     (ψ : AdicSheaf.unit l V ⟶ AdicSheaf.unit l V) :
     ∃ c : PadicAlgCl l, ψ = AdicSheaf.smul (ULift.up c) (AdicSheaf.unit l V) := by
   have hs (c : PadicAlgCl l) (x : V) :
-      (AdicSheaf.unitEndFun (AdicSheaf.smul (ULift.up c) (AdicSheaf.unit l V))).1 x = c := by
+      (AdicSheaf.unitEndFun (AdicSheaf.smul (ULift.up c) (AdicSheaf.unit l V))).val x = c := by
     change c * 1 = c
     exact mul_one c
   rcases isEmpty_or_nonempty V with hV | ⟨⟨x⟩⟩
   · exact ⟨0, AdicSheaf.unitEndFun_injective (Subtype.ext (ContinuousMap.ext fun y ↦
       (IsEmpty.false y).elim))⟩
-  · refine ⟨(AdicSheaf.unitEndFun ψ).1 x, AdicSheaf.unitEndFun_injective
+  · refine ⟨(AdicSheaf.unitEndFun ψ).val x, AdicSheaf.unitEndFun_injective
       (Subtype.ext (ContinuousMap.ext fun y ↦ ?_))⟩
     obtain rfl := Subsingleton.elim y x
     exact (hs _ y).symm

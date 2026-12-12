@@ -37,11 +37,11 @@ has on an affine neighbourhood of every point either the unit ideal or an ideal 
 by a regular sequence of length `d`. The ideal is the kernel of the map on sections. -/
 theorem exists_isRegular_smooth_diagonal_generators {X S : Scheme.{u}} (d : ℕ)
     (f : X ⟶ S) [SmoothOfRelativeDimension d f] [IsClosedImmersion (pullback.diagonal f)] :
-    ∀ w : (pullback f f : Scheme.{u}), ∃ U : (pullback f f).affineOpens, w ∈ U.1 ∧
-      (RingHom.ker ((pullback.diagonal f).app U.1).hom = ⊤ ∨
-        ∃ r : List Γ(pullback f f, U.1), r.length = d ∧
-          RingTheory.Sequence.IsRegular Γ(pullback f f, U.1) r ∧
-          Ideal.ofList r = RingHom.ker ((pullback.diagonal f).app U.1).hom) := by
+    ∀ w : (pullback f f : Scheme.{u}), ∃ U : (pullback f f).affineOpens, w ∈ U.val ∧
+      (RingHom.ker ((pullback.diagonal f).app U.val).hom = ⊤ ∨
+        ∃ r : List Γ(pullback f f, U.val), r.length = d ∧
+          RingTheory.Sequence.IsRegular Γ(pullback f f, U.val) r ∧
+          Ideal.ofList r = RingHom.ker ((pullback.diagonal f).app U.val).hom) := by
   classical
   intro w
   let Δ := pullback.diagonal f
@@ -67,16 +67,16 @@ theorem exists_isRegular_smooth_diagonal_generators {X S : Scheme.{u}} (d : ℕ)
       obtain ⟨U, hwU, r, hr, hreg, hI⟩ :=
         IsRegularImmersion.exists_isWeaklyRegular_generators
           (c := d) (i := Δ) w
-      have hker : Ideal.ofList r = RingHom.ker (Δ.app U.1).hom := by
+      have hker : Ideal.ofList r = RingHom.ker (Δ.app U.val).hom := by
         simpa only [Scheme.Hom.ker_apply] using hI
       refine ⟨U, hwU, Or.inr ⟨r, hr, ⟨hreg, ?_⟩, hker⟩⟩
       rw [Ideal.smul_eq_mul, Ideal.mul_top, hker]
       intro heq
-      have hone : (Δ.app U.1).hom 1 = 0 := by
-        exact RingHom.mem_ker.mp (heq ▸ (show (1 : Γ(pullback f f, U.1)) ∈ ⊤ from trivial))
+      have hone : (Δ.app U.val).hom 1 = 0 := by
+        exact RingHom.mem_ker.mp (heq ▸ (show (1 : Γ(pullback f f, U.val)) ∈ ⊤ from trivial))
       obtain ⟨x, rfl⟩ := hw
-      have : Nontrivial Γ(X, Δ ⁻¹ᵁ U.1) :=
-        (X.presheaf.germ (Δ ⁻¹ᵁ U.1) x hwU).hom.domain_nontrivial
+      have : Nontrivial Γ(X, Δ ⁻¹ᵁ U.val) :=
+        (X.presheaf.germ (Δ ⁻¹ᵁ U.val) x hwU).hom.domain_nontrivial
       simp at hone
   · obtain ⟨_, ⟨U, hU, rfl⟩, hwU, hle⟩ :=
       (pullback f f).isBasis_affineOpens.exists_subset_of_mem_open

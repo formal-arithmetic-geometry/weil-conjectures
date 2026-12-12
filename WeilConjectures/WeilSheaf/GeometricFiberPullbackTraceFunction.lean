@@ -86,7 +86,7 @@ theorem traceFunction_geometricFiberPullback_eq_trace_galoisGlobalSections {H : 
     (y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ (n + 1)))
     {x : Spec (.of (AlgebraicClosure k₀)) ⟶ X}
     (hx : Spec.map (CommRingCat.ofHom
-      (FiniteField.galoisExtension.liftAlgebraicClosure k₀ (n + 1)).toRingHom) ≫ y.1 = x)
+      (FiniteField.galoisExtension.liftAlgebraicClosure k₀ (n + 1)).toRingHom) ≫ y.val = x)
     (h : ((geometricFrobeniusField k₀).pow (n + 1)).hom ≫ x = x) :
     (geometricFiberPullback (k₀ := k₀) hH).traceFunction (n + 1) y =
       LinearMap.trace (PadicAlgCl l) _ ((WeilCoefficients.toModuleCat l).map

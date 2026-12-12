@@ -142,12 +142,12 @@ theorem exists_supported_koszul_relative_detector
   let : QuasiSeparatedSpace Y :=
     (V : X.Opens).isOpenEmbedding.quasiSeparatedSpace
   let S' : Set Y := Subtype.val ⁻¹' S
-  have hS' : IsClosed S' := hS.preimage continuous_subtype_val
+  have hS' : IsClosed S' := hS.preimage continuous_subtypeVal
   have hSc' : IsCompact S'ᶜ := by
     have hUV := QuasiSeparatedSpace.inter_isCompact (U : Set X) (V : Set X)
-      U.isOpen hU V.1.isOpen V.2.isCompact
+      U.isOpen hU V.val.isOpen V.property.isCompact
     have hTV := QuasiSeparatedSpace.inter_isCompact Tᶜ (V : Set X)
-      hT.isOpen_compl hTc V.1.isOpen V.2.isCompact
+      hT.isOpen_compl hTc V.val.isOpen V.property.isCompact
     apply (V : X.Opens).isOpenEmbedding.isEmbedding.isCompact_iff.mpr
     change IsCompact (Subtype.val '' S'ᶜ)
     have heq : Subtype.val '' S'ᶜ =

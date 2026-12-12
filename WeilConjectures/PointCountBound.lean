@@ -42,14 +42,14 @@ theorem finite_ringHom_comp_eq_and_natCard_le {A R L : Type*} [CommRing A] [Comm
   choose a ha using ha
   let E : (Fin d → L) →ₗ[L] R → L :=
     LinearMap.pi fun x ↦ ∑ i, ψ (a x i) • LinearMap.proj i
-  let w : {φ : R →+* L // φ.comp (algebraMap A R) = ψ} → Fin d → L := fun φ i ↦ φ.1 (r i)
-  have hEw : E ∘ w = fun φ ↦ ⇑(φ.1 : R →* L) := by
+  let w : {φ : R →+* L // φ.comp (algebraMap A R) = ψ} → Fin d → L := fun φ i ↦ φ.val (r i)
+  have hEw : E ∘ w = fun φ ↦ ⇑(φ.val : R →* L) := by
     funext φ x
-    calc E (w φ) x = ∑ i, ψ (a x i) * φ.1 (r i) := by simp [E, w]
-      _ = φ.1 (∑ i, a x i • r i) := by simp [Algebra.smul_def, ← φ.2]
-      _ = φ.1 x := by rw [ha]
+    calc E (w φ) x = ∑ i, ψ (a x i) * φ.val (r i) := by simp [E, w]
+      _ = φ.val (∑ i, a x i • r i) := by simp [Algebra.smul_def, ← φ.property]
+      _ = φ.val x := by rw [ha]
   have hinj : Function.Injective
-      fun φ : {φ : R →+* L // φ.comp (algebraMap A R) = ψ} ↦ (φ.1 : R →* L) :=
+      fun φ : {φ : R →+* L // φ.comp (algebraMap A R) = ψ} ↦ (φ.val : R →* L) :=
     fun φ φ' h ↦ Subtype.ext (RingHom.ext fun x ↦ DFunLike.congr_fun h x)
   have hli : LinearIndependent L w := by
     have h := (linearIndependent_monoidHom R L).comp _ hinj
@@ -75,9 +75,9 @@ theorem natCard_algHom_le_mul_natCard_algHom {k A R L : Type*} [CommRing k] [Com
   have hfib (ψ : A →ₐ[k] L) : Finite {φ // F φ = ψ} ∧ Nat.card {φ // F φ = ψ} ≤ d := by
     obtain ⟨h₁, h₂⟩ := finite_ringHom_comp_eq_and_natCard_le r hr ψ.toRingHom
     let j : {φ // F φ = ψ} → {φ : R →+* L // φ.comp (algebraMap A R) = ψ.toRingHom} :=
-      fun φ ↦ ⟨φ.1.toRingHom, by
+      fun φ ↦ ⟨φ.val.toRingHom, by
         ext x
-        simp [← φ.2, F]⟩
+        simp [← φ.property, F]⟩
     have hj : Function.Injective j := fun φ φ' h ↦
       Subtype.ext (AlgHom.ext fun x ↦ DFunLike.congr_fun (congrArg Subtype.val h) x)
     exact ⟨Finite.of_injective j hj, (Nat.card_le_card_of_injective j hj).trans h₂⟩
@@ -113,15 +113,16 @@ theorem Hom.exists_injective_fieldPoints_algHom [IsAffine X] (f : X ⟶ Spec (.o
     ∃ j : f.fieldPoints K → (Γ(X, ⊤) →ₐ[k] K), Function.Injective j := by
   let := ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop).hom.toAlgebra
   have hcomp (g : f.fieldPoints K) :
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop) ≫ Spec.preimage (g.1 ≫ X.isoSpec.hom) =
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop) ≫ Spec.preimage (g.val ≫ X.isoSpec.hom) =
         CommRingCat.ofHom (algebraMap k K) := by
     apply Spec.map_injective
     rw [Spec.map_comp, Spec.map_comp, Spec.map_preimage, Category.assoc,
       Scheme.isoSpec_hom_naturality_assoc, Scheme.isoSpec_Spec_hom, ← Spec.map_comp,
-      Iso.inv_hom_id, Spec.map_id, Category.comp_id, g.2]
-  refine ⟨fun g ↦ ⟨(Spec.preimage (g.1 ≫ X.isoSpec.hom)).hom,
-    fun c ↦ congr(CommRingCat.Hom.hom $(hcomp g) c)⟩, fun g₁ g₂ e ↦ ?_⟩
-  have he : Spec.preimage (g₁.1 ≫ X.isoSpec.hom) = Spec.preimage (g₂.1 ≫ X.isoSpec.hom) :=
+      Iso.inv_hom_id, Spec.map_id, Category.comp_id, g.property]
+  refine ⟨fun g ↦
+    { toRingHom := (Spec.preimage (g.val ≫ X.isoSpec.hom)).hom
+      commutes' c := congr(CommRingCat.Hom.hom $(hcomp g) c) }, fun g₁ g₂ e ↦ ?_⟩
+  have he : Spec.preimage (g₁.val ≫ X.isoSpec.hom) = Spec.preimage (g₂.val ≫ X.isoSpec.hom) :=
     CommRingCat.hom_ext (congrArg AlgHom.toRingHom e)
   have h := congrArg Spec.map he
   rw [Spec.map_preimage, Spec.map_preimage] at h
@@ -195,21 +196,21 @@ them. -/
 theorem Hom.exists_card_filter_degreeOver_le [IsAffine X] (f : X ⟶ Spec (.of k))
     [LocallyOfFiniteType f] (hX : topologicalKrullDim X ≤ 1) :
     ∃ A : ℝ, ∀ (T : Set X.finitePoints) (t : Finset T) (e : ℕ),
-      ((t.filter fun x ↦ f.degreeOver x.1.1 = e).card : ℝ) ≤ A * (Nat.card k : ℝ) ^ e := by
+      ((t.filter fun x ↦ f.degreeOver x.val.val = e).card : ℝ) ≤ A * (Nat.card k : ℝ) ^ e := by
   classical
   obtain ⟨d, hd⟩ := f.exists_pointCount_le_mul_pow hX
   refine ⟨d, fun T t e ↦ ?_⟩
   rcases eq_or_ne e 0 with rfl | he
   · rw [Finset.card_eq_zero.2 (Finset.filter_eq_empty_iff.2 fun x _ ↦
-      f.degreeOver_ne_zero x.1.2)]
+      f.degreeOver_ne_zero x.val.property)]
     simp
-  set S := (t.filter fun x ↦ f.degreeOver x.1.1 = e).image Subtype.val
-  have hS : S.card = (t.filter fun x ↦ f.degreeOver x.1.1 = e).card :=
+  set S := (t.filter fun x ↦ f.degreeOver x.val.val = e).image Subtype.val
+  have hS : S.card = (t.filter fun x ↦ f.degreeOver x.val.val = e).card :=
     Finset.card_image_of_injective _ Subtype.val_injective
   set T' := (f.finite_setOf_degreeOver_le e).toFinset
   have hcount := f.pointCount_eq_sum he (T := T') fun y hy ↦ by
     simpa [T'] using Nat.le_of_dvd (Nat.pos_of_ne_zero he) hy
-  have hST : S ⊆ T'.filter fun y ↦ f.degreeOver y.1 ∣ e := by
+  have hST : S ⊆ T'.filter fun y ↦ f.degreeOver y.val ∣ e := by
     intro y hy
     obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 hy
     have hxe := (Finset.mem_filter.1 hx).2
@@ -217,8 +218,8 @@ theorem Hom.exists_card_filter_degreeOver_le [IsAffine X] (f : X ⟶ Spec (.of k
   have hle : S.card ≤ f.pointCount e := by
     rw [hcount]
     calc S.card = ∑ y ∈ S, 1 := by simp
-      _ ≤ ∑ y ∈ S, f.degreeOver y.1 := Finset.sum_le_sum fun y _ ↦
-          Nat.one_le_iff_ne_zero.2 (f.degreeOver_ne_zero y.2)
+      _ ≤ ∑ y ∈ S, f.degreeOver y.val := Finset.sum_le_sum fun y _ ↦
+          Nat.one_le_iff_ne_zero.2 (f.degreeOver_ne_zero y.property)
       _ ≤ _ := Finset.sum_le_sum_of_subset hST
   rw [← hS]
   exact_mod_cast hle.trans (hd e he)

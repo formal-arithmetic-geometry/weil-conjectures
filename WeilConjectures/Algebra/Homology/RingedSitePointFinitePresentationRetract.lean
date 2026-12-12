@@ -443,7 +443,7 @@ theorem finitePresentation_retract
       refine ⟨(en m).symm z, ?_⟩
       apply (en n).injective
       simpa only [g', ModuleCat.hom_ofHom, LinearMap.comp_apply,
-        LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply] using hz
+        LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply] using hz
     · rintro ⟨z, rfl⟩
       change f ((en n) ((en n).symm (g ((en m) z)))) = 0
       rw [LinearEquiv.apply_symm_apply]

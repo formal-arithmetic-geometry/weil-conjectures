@@ -119,12 +119,12 @@ theorem gradedRealization_local_generators_epi
   refine ⟨?_⟩
   intro N p q hpq
   have hbasis (i : Fin r) (V : (Over U)ᵒᵖ) :
-      p.val.app V ((a ⟨i⟩).1 V) = q.val.app V ((a ⟨i⟩).1 V) := by
+      p.val.app V ((a ⟨i⟩).val V) = q.val.app V ((a ⟨i⟩).val V) := by
     have h := congrArg (fun z ↦ N.freeHomEquiv z (ULift.up i)) hpq
     simpa only [SheafOfModules.freeHomEquiv_comp_apply, Equiv.apply_symm_apply,
       SheafOfModules.sectionsMap,
       PresheafOfModules.sectionsMap, PresheafOfModules.sectionsMk]
-      using congrArg (fun z ↦ z.1 V) h
+      using congrArg (fun z ↦ z.val V) h
   have : O.IsLeftAdjoint := by
     dsimp [O, SheafOfModules.overFunctor]
     infer_instance

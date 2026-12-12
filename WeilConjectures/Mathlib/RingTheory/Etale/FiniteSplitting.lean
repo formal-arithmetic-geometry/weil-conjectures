@@ -82,7 +82,7 @@ theorem exists_etale_isIdempotentElem_forall_eq [Module.Finite A B] (φ : A →+
   -- Step 1: enlarge the residue field of `φ` by the separable closure of `κ(ker φ)` in
   -- `κ(ker t)`.
   set p : Ideal A := RingHom.ker φ with hp
-  set 𝔮 : Ideal B := RingHom.ker t.1 with h𝔮
+  set 𝔮 : Ideal B := RingHom.ker t.val with h𝔮
   have : 𝔮.LiesOver p := t.ker_liesOver
   let := Localization.AtPrime.algebraOfLiesOver p 𝔮
   let K := p.ResidueField
@@ -123,7 +123,7 @@ theorem exists_etale_isIdempotentElem_forall_eq [Module.Finite A B] (φ : A →+
   let tB : PointsOver (algebraMap A L) B :=
     ⟨algebraMap B L, (IsScalarTower.algebraMap_eq A B L).symm⟩
   let θ : PointsOver φ₁L (A₁ ⊗[A] B) := tB.tensor hφ₁L
-  have hθ : tL.comp θ.1 = (t.tensor hφ₁).1 := by
+  have hθ : tL.comp θ.val = (t.tensor hφ₁).val := by
     let := φ.toAlgebra
     apply RingHom.ext
     intro x
@@ -133,8 +133,8 @@ theorem exists_etale_isIdempotentElem_forall_eq [Module.Finite A B] (φ : A →+
       congr 1
       exact PointsOver.residueFieldLift_algebraMap t 𝔮 rfl b
     | add x y hx hy => simp only [map_add, hx, hy]
-  set 𝔮₁ : Ideal (A₁ ⊗[A] B) := RingHom.ker (t.tensor hφ₁).1 with h𝔮₁
-  have hθker : RingHom.ker θ.1 = 𝔮₁ := by
+  set 𝔮₁ : Ideal (A₁ ⊗[A] B) := RingHom.ker (t.tensor hφ₁).val with h𝔮₁
+  have hθker : RingHom.ker θ.val = 𝔮₁ := by
     rw [h𝔮₁, ← hθ, ← RingHom.comap_ker, (RingHom.injective_iff_ker_eq_bot tL).mp tL.injective,
       ← RingHom.ker_eq_comap_bot]
   have h𝔮₁P₁ : 𝔮₁.LiesOver P₁ := by
@@ -208,33 +208,34 @@ theorem exists_etale_isIdempotentElem_forall_eq [Module.Finite A B] (φ : A →+
       | add y z hy hz => simp only [tmul_add, map_add, hy, hz]
     | add x y hx hy => simp only [map_add, hx, hy]
   -- the kernel of the point `t` in `A₂ ⊗[A₁] (A₁ ⊗[A] B)` is `P'`
-  have hker' : ∀ t' : PointsOver φ B, (RingHom.ker ((t'.tensor hφ₁).tensor hφ₂).1).LiesOver P₂ := by
+  have hker' : ∀ t' : PointsOver φ B, (RingHom.ker ((t'.tensor hφ₁).tensor hφ₂).val).LiesOver P₂ :=
+      by
     intro t'
     rw [← hker₂]
     exact ((t'.tensor hφ₁).tensor hφ₂).ker_liesOver
-  have hkerR : ∀ t' : PointsOver φ B, (RingHom.ker ((t'.tensor hφ₁).tensor hφ₂).1).comap
-      Algebra.TensorProduct.includeRight.toRingHom = RingHom.ker (t'.tensor hφ₁).1 :=
+  have hkerR : ∀ t' : PointsOver φ B, (RingHom.ker ((t'.tensor hφ₁).tensor hφ₂).val).comap
+      Algebra.TensorProduct.includeRight.toRingHom = RingHom.ker (t'.tensor hφ₁).val :=
     fun t' ↦ PointsOver.ker_tensor_comap_includeRight hφ₂ _
   have hP'𝔮₁ : P'.LiesOver 𝔮₁ := ⟨hP'q.symm⟩
-  have hkt : RingHom.ker ((t.tensor hφ₁).tensor hφ₂).1 = P' := by
+  have hkt : RingHom.ker ((t.tensor hφ₁).tensor hφ₂).val = P' := by
     have := hker' t
-    have : (RingHom.ker ((t.tensor hφ₁).tensor hφ₂).1).LiesOver 𝔮₁ := ⟨(hkerR t).symm⟩
+    have : (RingHom.ker ((t.tensor hφ₁).tensor hφ₂).val).LiesOver 𝔮₁ := ⟨(hkerR t).symm⟩
     exact Ideal.eq_of_comap_eq_comap_of_bijective_residueFieldMap hres₂ _ _
       ((hkerR t).trans hP'q.symm)
   refine ⟨A₂, inferInstance, inferInstance, inferInstance, φ₂, hφ₂', ψ e, he.map ψ.toRingHom,
     ?_, ?_⟩
   · -- `e` does not lie in the kernel of the point `t`, so its value is a nonzero idempotent.
     rw [hψ]
-    have hne : ((t.tensor hφ₁).tensor hφ₂).1 e ≠ 0 := fun h0 ↦
+    have hne : ((t.tensor hφ₁).tensor hφ₂).val e ≠ 0 := fun h0 ↦
       heP' (hkt ▸ RingHom.mem_ker.mpr h0)
     exact (IsIdempotentElem.iff_eq_zero_or_one.mp
-      (he.map ((t.tensor hφ₁).tensor hφ₂).1)).resolve_left hne
+      (he.map ((t.tensor hφ₁).tensor hφ₂).val)).resolve_left hne
   · intro t' ht'
     -- the kernel of `t'` is a prime over `P₂` not containing `e`, hence equal to `P'`
     rw [hψ] at ht'
-    have hkt' : RingHom.ker ((t'.tensor hφ₁).tensor hφ₂).1 = P' := by
+    have hkt' : RingHom.ker ((t'.tensor hφ₁).tensor hφ₂).val = P' := by
       refine huniq _ inferInstance (hker' t') fun h0 ↦ ?_
-      have h0' : ((t'.tensor hφ₁).tensor hφ₂).1 e = 0 := RingHom.mem_ker.mp h0
+      have h0' : ((t'.tensor hφ₁).tensor hφ₂).val e = 0 := RingHom.mem_ker.mp h0
       exact one_ne_zero (ht'.symm.trans h0')
     -- the residue field extension of `P'` over `P₂` is purely inseparable
     have hpi' : (Ideal.ResidueField.map P₂ P' (algebraMap A₂ _)
@@ -364,7 +365,7 @@ private lemma exists_etale_orthogonalIdempotents_aux [Module.Finite A B] (φ : A
     have hzero : ∀ t' : PointsOver φ B, t' ≠ t₀ → (t'.tensor hφ').tensor hφ'' e'' = 0 := by
       intro t' ht'
       refine (IsIdempotentElem.iff_eq_zero_or_one.mp
-        (he''.map ((t'.tensor hφ').tensor hφ'').1)).resolve_right fun h ↦ ht' ?_
+        (he''.map ((t'.tensor hφ').tensor hφ'').val)).resolve_right fun h ↦ ht' ?_
       exact (PointsOver.tensorEquiv hφ').symm.injective (h₂ _ h)
     refine ⟨A'', inferInstance, inferInstance, inferInstance, φ'', hφ''A, e', ?_, ?_, ?_⟩
     · intro t ht

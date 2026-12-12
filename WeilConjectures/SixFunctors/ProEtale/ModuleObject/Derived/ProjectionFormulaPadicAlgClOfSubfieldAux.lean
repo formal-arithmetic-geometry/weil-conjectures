@@ -42,13 +42,13 @@ written out, for `isIso_projectionMap_padicAlgClRingObj_of_integral`. It is priv
 large statement is skipped by the export of library-suggestion data. -/
 private theorem isIso_projectionMap_app_app_padicAlgCl_of_padicSubfield_aux
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj E.1) X)))
+      (condensedRingObj (Profinite.continuousMapRingObj E.val) X)))
     (M : DerivedCategory (Mod (Sheaf (ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj E.1) Y)))
+      (condensedRingObj (Profinite.continuousMapRingObj E.val) Y)))
     (n m : ℤ) (hn : K.IsGE n)
     (hm : (((curriedTensor _).obj K).obj
-      (((f)^*⟦Profinite.continuousMapRingObj E.1⟧).leftDerivedFunctor.obj M)).IsGE m)
-    (h : IsIso (((projectionMap (Profinite.continuousMapRingObj E.1) f).app K).app M)) :
+      (((f)^*⟦Profinite.continuousMapRingObj E.val⟧).leftDerivedFunctor.obj M)).IsGE m)
+    (h : IsIso (((projectionMap (Profinite.continuousMapRingObj E.val) f).app K).app M)) :
     IsIso (((projectionMap (Profinite.padicAlgClRingObj ℓ) f).app
       ((Mod.extendScalars (coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E)
         X)).leftDerivedFunctor.obj K)).app

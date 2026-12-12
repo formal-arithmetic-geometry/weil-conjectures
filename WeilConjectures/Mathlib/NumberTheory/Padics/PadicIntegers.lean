@@ -54,7 +54,7 @@ variable {ℓ : ℕ} [Fact ℓ.Prime]
 theorem exists_eq_inv_pow_mul (q : ℚ_[ℓ]) :
     ∃ (b : ℕ) (z : ℤ_[ℓ]), q = ((ℓ : ℚ_[ℓ]) ^ b)⁻¹ * z := by
   obtain ⟨⟨z, d⟩, hzd⟩ := IsLocalization.surj (nonZeroDivisors ℤ_[ℓ]) q
-  have hd : (d : ℤ_[ℓ]) ≠ 0 := nonZeroDivisors.ne_zero d.2
+  have hd : (d : ℤ_[ℓ]) ≠ 0 := nonZeroDivisors.ne_zero d.property
   have hspec := PadicInt.unitCoeff_spec hd
   set u := PadicInt.unitCoeff hd
   refine ⟨(d : ℤ_[ℓ]).valuation, z * ↑u⁻¹, ?_⟩

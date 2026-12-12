@@ -153,7 +153,7 @@ attribute [local irreducible]
 
 attribute [local instance_reducible] Scheme.Modules
 attribute [local implicit_reducible] Scheme.Modules.Hom DerivedCategory
-  HomotopyCategory DerivedCategory.Q DerivedCategory.Qh
+  DerivedCategory.Q DerivedCategory.Qh
 
 set_option cleanup.letToHave false in
 -- Keep the selected derived comparisons abstract during this calculation.

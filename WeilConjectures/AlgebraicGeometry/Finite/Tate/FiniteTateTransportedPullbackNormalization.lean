@@ -38,8 +38,8 @@ private theorem etale_roots_sections (T : Scheme.{u}) (m : ℕ) (U : T.Etaleᵒ�
   let φ := ev.map (m • 𝟙 T.gmSheaf)
   let e := PreservesKernel.iso ev (m • 𝟙 T.gmSheaf) ≪≫ AddCommGrpCat.kernelIsoKer φ
   let g : φ.hom.ker ≃ {z : Γ(U.unop.left, ⊤)ˣ // z ^ m = 1} :=
-    { toFun := fun y ↦ ⟨y.1.down.toMul, by
-        have hy : m • y.1 = 0 := y.2
+    { toFun := fun y ↦ ⟨y.val.down.toMul, by
+        have hy : m • y.val = 0 := y.property
         exact congrArg (fun z ↦ z.down.toMul) hy⟩
       invFun := fun z ↦ ⟨ULift.up (Additive.ofMul z.val), by
         change m • (ULift.up (Additive.ofMul z.val)) = 0

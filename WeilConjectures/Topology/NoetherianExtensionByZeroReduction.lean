@@ -11,6 +11,7 @@ public import Mathlib.Topology.Sheaves.Abelian
 public import Mathlib.Topology.Compactness.Compact
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.HasExt
 public import WeilConjectures.Topology.AbelianOpenExtensionByZeroStalks
+public import Mathlib.Algebra.Category.Grp.AB
 import Mathlib.Algebra.Homology.DerivedCategory.Ext.ExactSequences
 import WeilConjectures.Topology.ConstantSubsheafFiniteFiltration
 import WeilConjectures.Topology.CohomologyReductionConstantSubsheaves

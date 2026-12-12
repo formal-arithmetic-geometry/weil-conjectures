@@ -322,7 +322,7 @@ noncomputable def rightDerivedGlobalSectionsUnitIsoOfIsSepClosed :
   (rightDerivedGlobalSectionsIsoOfIsSepClosed Λ).app _ ≪≫
     (Functor.mapDerivedCategory _).mapIso (DerivedCategory.singleFunctorObjUnitIso _).symm ≪≫
     (Functor.mapDerivedCategorySingleFunctor _ 0).app _ ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso
+    (DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso
       ((Sheaf.ΓNatIsoSheafSections _ _ isTerminalEtalePoint).symm.app _ ≪≫
         Scheme.globalSectionsUnitIsoOfIsSepClosed k Λ) ≪≫
     DerivedCategory.singleFunctorObjUnitIso _

@@ -32,36 +32,36 @@ namespace AlgebraicGeometry.Scheme
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem affine_zero_of_sections {X : Scheme.{u}} (H : X.Modules)
-    [H.IsQuasicoherent] (U : X.affineOpens) [Subsingleton Γ(H, U.1)] :
-    IsZero (H.restrict U.1.ι) := by
-  let N := H.restrict U.2.fromSpec
+    [H.IsQuasicoherent] (U : X.affineOpens) [Subsingleton Γ(H, U.val)] :
+    IsZero (H.restrict U.val.ι) := by
+  let N := H.restrict U.property.fromSpec
   have : N.IsQuasicoherent := Modules.isQuasicoherent_restrictFunctor _ H
-  have hi : U.2.fromSpec ''ᵁ ⊤ = U.1 := by
-    rw [Scheme.Hom.image_top_eq_opensRange, U.2.opensRange_fromSpec]
+  have hi : U.property.fromSpec ''ᵁ ⊤ = U.val := by
+    rw [Scheme.Hom.image_top_eq_opensRange, U.property.opensRange_fromSpec]
   have : Subsingleton Γ(N, ⊤) := by
-    have : Subsingleton Γ(H, U.2.fromSpec ''ᵁ ⊤) := hi.symm ▸ inferInstance
-    exact (H.restrictAppIso U.2.fromSpec ⊤).addCommGroupIsoToAddEquiv.toEquiv.subsingleton
+    have : Subsingleton Γ(H, U.property.fromSpec ''ᵁ ⊤) := hi.symm ▸ inferInstance
+    exact (H.restrictAppIso U.property.fromSpec ⊤).addCommGroupIsoToAddEquiv.toEquiv.subsingleton
   have hz : IsZero N := by
-    have : Subsingleton ((moduleSpecΓFunctor (R := Γ(X, U.1))).obj N) :=
+    have : Subsingleton ((moduleSpecΓFunctor (R := Γ(X, U.val))).obj N) :=
       (inferInstance : Subsingleton Γ(N, ⊤))
     have : IsIso N.fromTildeΓ := Modules.isIso_fromTildeΓ_of_isQuasicoherent N
-    have hz := (tilde.functor Γ(X, U.1)).map_isZero
-      (ModuleCat.isZero_of_subsingleton ((moduleSpecΓFunctor (R := Γ(X, U.1))).obj N))
+    have hz := (tilde.functor Γ(X, U.val)).map_isZero
+      (ModuleCat.isZero_of_subsingleton ((moduleSpecΓFunctor (R := Γ(X, U.val))).obj N))
     exact hz.of_iso (asIso N.fromTildeΓ).symm
-  have hsec (V : X.Opens) (hV : V ≤ U.1) : Subsingleton Γ(H, V) := by
-    have : Subsingleton Γ(N, U.2.fromSpec ⁻¹ᵁ V) := ModuleCat.subsingleton_of_isZero
-      ((SheafOfModules.evaluation _ (Opposite.op (U.2.fromSpec ⁻¹ᵁ V))).map_isZero hz)
-    have hv : U.2.fromSpec ''ᵁ (U.2.fromSpec ⁻¹ᵁ V) = V := by
-      rw [Scheme.Hom.image_preimage_eq_opensRange_inf, U.2.opensRange_fromSpec,
+  have hsec (V : X.Opens) (hV : V ≤ U.val) : Subsingleton Γ(H, V) := by
+    have : Subsingleton Γ(N, U.property.fromSpec ⁻¹ᵁ V) := ModuleCat.subsingleton_of_isZero
+      ((SheafOfModules.evaluation _ (Opposite.op (U.property.fromSpec ⁻¹ᵁ V))).map_isZero hz)
+    have hv : U.property.fromSpec ''ᵁ (U.property.fromSpec ⁻¹ᵁ V) = V := by
+      rw [Scheme.Hom.image_preimage_eq_opensRange_inf, U.property.opensRange_fromSpec,
         inf_eq_right.mpr hV]
-    have hs : Subsingleton Γ(H, U.2.fromSpec ''ᵁ (U.2.fromSpec ⁻¹ᵁ V)) :=
-      (H.restrictAppIso U.2.fromSpec _).addCommGroupIsoToAddEquiv.toEquiv.symm.subsingleton
+    have hs : Subsingleton Γ(H, U.property.fromSpec ''ᵁ (U.property.fromSpec ⁻¹ᵁ V)) :=
+      (H.restrictAppIso U.property.fromSpec _).addCommGroupIsoToAddEquiv.toEquiv.symm.subsingleton
     exact hv ▸ hs
   refine (IsZero.iff_id_eq_zero _).mpr (Modules.hom_ext _ _ fun V ↦ ?_)
-  have : Subsingleton Γ(H, U.1.ι ''ᵁ V) :=
-    hsec _ (by simpa using U.1.ι.image_le_opensRange V)
-  have : Subsingleton Γ(H.restrict U.1.ι, V) :=
-    (H.restrictAppIso U.1.ι V).addCommGroupIsoToAddEquiv.toEquiv.subsingleton
+  have : Subsingleton Γ(H, U.val.ι ''ᵁ V) :=
+    hsec _ (by simpa using U.val.ι.image_le_opensRange V)
+  have : Subsingleton Γ(H.restrict U.val.ι, V) :=
+    (H.restrictAppIso U.val.ι V).addCommGroupIsoToAddEquiv.toEquiv.subsingleton
   ext a
   exact Subsingleton.elim _ _
 
@@ -72,9 +72,9 @@ on an affine open cover. Neither finiteness nor Noetherianity is needed here.
 (Stacks, Tags 01Y9 and 01I8) -/
 theorem idealPowerProduct_isZero_iff_affine_cover (X : Scheme.{u})
     (F : X.Modules) [F.IsQuasicoherent] (K : X.IdealSheafData)
-    (S : Set X.affineOpens) (hS : ∀ x : X, ∃ U ∈ S, x ∈ U.1) (t : ℕ) :
+    (S : Set X.affineOpens) (hS : ∀ x : X, ∃ U ∈ S, x ∈ U.val) (t : ℕ) :
     IsZero (idealModuleProduct (idealSheafPower K.toModulesι t).2 F) ↔
-      ∀ U ∈ S, K.ideal U ^ t ≤ Module.annihilator Γ(X, U.1) Γ(F, U.1) := by
+      ∀ U ∈ S, K.ideal U ^ t ≤ Module.annihilator Γ(X, U.val) Γ(F, U.val) := by
   let J := (idealSheafPower K.toModulesι t).1
   let ι : J ⟶ SheafOfModules.unit X.ringCatSheaf := (idealSheafPower K.toModulesι t).2
   have hj : J.IsQuasicoherent := by
@@ -90,7 +90,7 @@ theorem idealPowerProduct_isZero_iff_affine_cover (X : Scheme.{u})
   have him := Modules.quasiCoherent_cokernel_image φ
   have hq : (Abelian.image φ).IsQuasicoherent := him.2.2.2.2.2.2.2.1
   have hp (U : X.affineOpens) :
-      Set.range (ι.app U.1) = {a | a ∈ K.ideal U ^ t} := by
+      Set.range (ι.app U.val) = {a | a ∈ K.ideal U ^ t} := by
     cases t with
     | zero =>
       dsimp [ι, J, idealSheafPower]
@@ -111,38 +111,38 @@ theorem idealPowerProduct_isZero_iff_affine_cover (X : Scheme.{u})
     intro s
     have he : φ = 0 := eq_zero_of_image_eq_zero (hz.eq_of_src _ _)
     have hh := congrArg
-      (fun f : MonoidalCategory.tensorObj J F ⟶ F ↦ f.app U.1 (Modules.tmulSection b s)) he
+      (fun f : MonoidalCategory.tensorObj J F ⟶ F ↦ f.app U.val (Modules.tmulSection b s)) he
     rw [hm, hb] at hh
     simpa using hh
   · intro h
-    have hs (U : S) : Subsingleton Γ(Abelian.image φ, U.1.1) := by
-      have hz : ∀ z : Γ(MonoidalCategory.tensorObj J F, U.1.1), φ.app U.1.1 z = 0 := by
+    have hs (U : S) : Subsingleton Γ(Abelian.image φ, U.val.val) := by
+      have hz : ∀ z : Γ(MonoidalCategory.tensorObj J F, U.val.val), φ.app U.val.val z = 0 := by
         intro z
         obtain ⟨w, rfl⟩ :=
-          (Modules.quasiCoherent_tensor_product_affine_sections J F).2 _ U.1.2 |>.2 z
+          (Modules.quasiCoherent_tensor_product_affine_sections J F).2 _ U.val.property |>.2 z
         induction w using TensorProduct.inductionOn with
         | tmul a s =>
           rw [Modules.tensorSectionsMap_tmul, hm]
-          exact Module.mem_annihilator.mp (h U.1 U.2
-            ((Set.ext_iff.mp (hp U.1) _).mp ⟨a, rfl⟩)) s
+          exact Module.mem_annihilator.mp (h U.val U.property
+            ((Set.ext_iff.mp (hp U.val) _).mp ⟨a, rfl⟩)) s
         | add a b ha hb => simp only [map_add, ha, hb, add_zero]
-      have hinj : Function.Injective ((Abelian.image.ι φ).app U.1.1) := by
+      have hinj : Function.Injective ((Abelian.image.ι φ).app U.val.val) := by
         exact (ModuleCat.mono_iff_injective _).mp
-          ((SheafOfModules.evaluation _ (Opposite.op U.1.1)).map_mono _)
+          ((SheafOfModules.evaluation _ (Opposite.op U.val.val)).map_mono _)
       refine ⟨fun a b ↦ hinj ?_⟩
-      have hr := (him.2.2.2.2.2.2.2.2 U.1).1
-      have hh (a : Γ(Abelian.image φ, U.1.1)) :
-          (Abelian.image.ι φ).app U.1.1 a = 0 := by
+      have hr := (him.2.2.2.2.2.2.2.2 U.val).1
+      have hh (a : Γ(Abelian.image φ, U.val.val)) :
+          (Abelian.image.ι φ).app U.val.val a = 0 := by
         obtain ⟨z, he⟩ := (Set.ext_iff.mp hr _).mp ⟨a, rfl⟩
         exact he.symm.trans (hz z)
       rw [hh, hh]
-    have hc : (⨆ U : S, U.1.1) = ⊤ := by
+    have hc : (⨆ U : S, U.val.val) = ⊤ := by
       apply top_unique
       intro x hx
       obtain ⟨U, hU, hxU⟩ := hS x
       exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨U, hU⟩, hxU⟩
     have hz : IsZero (Abelian.image φ) := Modules.isZero_of_iSup_eq_top _
-      (fun U : S ↦ U.1.1) hc (fun U ↦ @affine_zero_of_sections _ _ hq U.1 (hs U))
+      (fun U : S ↦ U.val.val) hc (fun U ↦ @affine_zero_of_sections _ _ hq U.val (hs U))
     exact hz.of_iso (Abelian.imageIsoImage φ).symm
 
 end AlgebraicGeometry.Scheme

@@ -62,7 +62,6 @@ attribute [local irreducible] scalarPull projectionOpenFactor openComparison
   HomologicalComplex₂.total CategoryTheory.Functor.mapBifunctorHomologicalComplex
   scalarPullComplex scalarPullModule scalarTensorTotal proEtaleTensorPullbackTotalIso
   pbcComplexCounit pbcExtensionCounit
-attribute [local implicit_reducible] CategoryTheory.Functor.map₂HomologicalComplex
 
 private def scalarCounit {W : Scheme.{u}}
     {R S : Sheaf (ProEt.topology W) CommRingCat.{u + 1}} (a : R ⟶ S) :

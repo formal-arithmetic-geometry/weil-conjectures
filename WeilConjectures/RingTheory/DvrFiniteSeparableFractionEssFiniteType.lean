@@ -96,7 +96,7 @@ theorem dvr_finite_separable_fraction_essFiniteType
     IsLocalization.AtPrime.isDiscreteValuationRing_of_dedekind_domain C hP S
   let g : S →+* U := IsLocalization.lift (fun s : P.primeCompl ↦
     show IsUnit (f s) from by
-      have hs := s.2
+      have hs := s.property
       change ¬ ¬ IsUnit (f (s : C)) at hs
       exact not_not.mp hs)
   have hg (c : C) : g (algebraMap C S c) = f c := IsLocalization.lift_eq _ _

@@ -85,7 +85,7 @@ theorem closed_free_ideal_product_iso
     dsimp only [q]
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
     dsimp only [t, Iso.trans_inv, Functor.mapIso_inv, Iso.symm_inv,
-      PreservesCoproduct.inv_hom, pB, pQ]
+      PreservesCoproduct.iso_inv, pB, pQ]
     apply Sigma.hom_ext
     intro k
     simp only [Category.assoc, Sigma.ι_map_assoc]

@@ -39,28 +39,28 @@ theorem fromSpecStalk_limit_affine_neighbourhoods (X : Scheme.{u}) (x : X) :
       ∃ W : X.Opens, IsAffineOpen W ∧ x ∈ W ∧ W ≤ U) ∧
     Nonempty {W : X.Opens // IsAffineOpen W ∧ x ∈ W} ∧
     (∀ (W V : {W : X.Opens // IsAffineOpen W ∧ x ∈ W}),
-      ∃ Z : {W : X.Opens // IsAffineOpen W ∧ x ∈ W}, Z.1 ≤ W.1 ⊓ V.1) ∧
+      ∃ Z : {W : X.Opens // IsAffineOpen W ∧ x ∈ W}, Z.val ≤ W.val ⊓ V.val) ∧
     (∀ W : {W : X.Opens // IsAffineOpen W ∧ x ∈ W},
-      X.homOfLE (le_refl W.1) = 𝟙 W.1.toScheme) ∧
+      X.homOfLE (le_refl W.val) = 𝟙 W.val.toScheme) ∧
     (∀ (W V Z : {W : X.Opens // IsAffineOpen W ∧ x ∈ W})
-      (hZV : Z.1 ≤ V.1) (hVW : V.1 ≤ W.1),
+      (hZV : Z.val ≤ V.val) (hVW : V.val ≤ W.val),
       X.homOfLE hZV ≫ X.homOfLE hVW = X.homOfLE (hZV.trans hVW)) ∧
     (∀ W : {W : X.Opens // IsAffineOpen W ∧ x ∈ W},
-      CompactSpace W.1.toScheme ∧ QuasiSeparatedSpace W.1.toScheme) ∧
-    (∀ (W V : {W : X.Opens // IsAffineOpen W ∧ x ∈ W}) (hVW : V.1 ≤ W.1),
+      CompactSpace W.val.toScheme ∧ QuasiSeparatedSpace W.val.toScheme) ∧
+    (∀ (W V : {W : X.Opens // IsAffineOpen W ∧ x ∈ W}) (hVW : V.val ≤ W.val),
       IsOpenImmersion (X.homOfLE hVW) ∧ IsAffineHom (X.homOfLE hVW)) ∧
     (∀ (U : X.Opens) (_hxU : x ∈ U),
       ∃! g : Spec (X.presheaf.stalk x) ⟶ U.toScheme, g ≫ U.ι = X.fromSpecStalk x) ∧
-    (∀ (W V : {W : X.Opens // IsAffineOpen W ∧ x ∈ W}) (hVW : V.1 ≤ W.1),
-      V.1.fromSpecStalkOfMem x V.2.2 ≫ X.homOfLE hVW =
-        W.1.fromSpecStalkOfMem x W.2.2) ∧
+    (∀ (W V : {W : X.Opens // IsAffineOpen W ∧ x ∈ W}) (hVW : V.val ≤ W.val),
+      V.val.fromSpecStalkOfMem x V.property.2 ≫ X.homOfLE hVW =
+        W.val.fromSpecStalkOfMem x W.property.2) ∧
     (∀ (T : Scheme.{u})
-      (tW : ∀ W : {W : X.Opens // IsAffineOpen W ∧ x ∈ W}, T ⟶ W.1.toScheme),
-      (∀ (W V : {W : X.Opens // IsAffineOpen W ∧ x ∈ W}) (hVW : V.1 ≤ W.1),
+      (tW : ∀ W : {W : X.Opens // IsAffineOpen W ∧ x ∈ W}, T ⟶ W.val.toScheme),
+      (∀ (W V : {W : X.Opens // IsAffineOpen W ∧ x ∈ W}) (hVW : V.val ≤ W.val),
         tW V ≫ X.homOfLE hVW = tW W) →
       ∃! t : T ⟶ Spec (X.presheaf.stalk x),
         ∀ W : {W : X.Opens // IsAffineOpen W ∧ x ∈ W},
-          t ≫ W.1.fromSpecStalkOfMem x W.2.2 = tW W) := by
+          t ≫ W.val.fromSpecStalkOfMem x W.property.2 = tW W) := by
   classical
   have basis : ∀ (U : X.Opens), x ∈ U →
       ∃ W : X.Opens, IsAffineOpen W ∧ x ∈ W ∧ W ≤ U := by
@@ -70,21 +70,21 @@ theorem fromSpecStalk_limit_affine_neighbourhoods (X : Scheme.{u}) (x : X) :
   have nonempty : Nonempty N := by
     obtain ⟨W, hW, hxW, _⟩ := basis ⊤ trivial
     exact ⟨⟨W, hW, hxW⟩⟩
-  have directed : ∀ W V : N, ∃ Z : N, Z.1 ≤ W.1 ⊓ V.1 := by
+  have directed : ∀ W V : N, ∃ Z : N, Z.val ≤ W.val ⊓ V.val := by
     intro W V
-    obtain ⟨Z, hZ, hxZ, hZWV⟩ := basis (W.1 ⊓ V.1) ⟨W.2.2, V.2.2⟩
+    obtain ⟨Z, hZ, hxZ, hZWV⟩ := basis (W.val ⊓ V.val) ⟨W.property.2, V.property.2⟩
     exact ⟨⟨Z, hZ, hxZ⟩, hZWV⟩
   refine ⟨basis, nonempty, directed, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro W
-    exact X.homOfLE_rfl W.1
+    exact X.homOfLE_rfl W.val
   · intro W V Z hZV hVW
     exact X.homOfLE_homOfLE hZV hVW
   · intro W
-    let : IsAffine W.1.toScheme := W.2.1
+    let : IsAffine W.val.toScheme := W.property.1
     exact ⟨inferInstance, inferInstance⟩
   · intro W V hVW
-    let : IsAffine W.1.toScheme := W.2.1
-    let : IsAffine V.1.toScheme := V.2.1
+    let : IsAffine W.val.toScheme := W.property.1
+    let : IsAffine V.val.toScheme := V.property.1
     exact ⟨inferInstance, inferInstance⟩
   · intro U hxU
     refine ⟨U.fromSpecStalkOfMem x hxU, U.fromSpecStalkOfMem_ι x hxU, ?_⟩
@@ -92,7 +92,7 @@ theorem fromSpecStalk_limit_affine_neighbourhoods (X : Scheme.{u}) (x : X) :
     apply (cancel_mono U.ι).mp
     exact hg.trans (U.fromSpecStalkOfMem_ι x hxU).symm
   · intro W V hVW
-    apply (cancel_mono W.1.ι).mp
+    apply (cancel_mono W.val.ι).mp
     simp only [Category.assoc, homOfLE_ι, Opens.fromSpecStalkOfMem_ι]
   · intro T tW htW
     let : Nonempty N := nonempty
@@ -100,11 +100,11 @@ theorem fromSpecStalk_limit_affine_neighbourhoods (X : Scheme.{u}) (x : X) :
       obtain ⟨Z, hZ⟩ := directed W V
       exact ⟨Z, hZ.trans inf_le_left, hZ.trans inf_le_right⟩⟩
     let i : N ⥤ OpenNhds x :=
-      (show Monotone (fun W : N ↦ (⟨W.1, W.2.2⟩ : OpenNhds x)) from
+      (show Monotone (fun W : N ↦ (⟨W.val, W.property.2⟩ : OpenNhds x)) from
         fun _ _ h ↦ h).functor
     have : i.op.Final := Functor.final_of_exists_of_isFiltered _
       (fun V ↦ by
-        obtain ⟨W, hW, hxW, hWV⟩ := basis V.unop.1 V.unop.2
+        obtain ⟨W, hW, hxW, hWV⟩ := basis V.unop.val V.unop.property
         exact ⟨op (⟨W, hW, hxW⟩ : N), ⟨(homOfLE hWV).op⟩⟩)
       (fun s s' ↦ ⟨_, 𝟙 _, Subsingleton.elim _ _⟩)
     let R : Nᵒᵖ ⥤ CommRingCat.{u} :=
@@ -120,24 +120,24 @@ theorem fromSpecStalk_limit_affine_neighbourhoods (X : Scheme.{u}) (x : X) :
     let t : Cone D :=
       { pt := T
         π :=
-          { app := fun W ↦ tW W ≫ W.1.toSpecΓ
+          { app := fun W ↦ tW W ≫ W.val.toSpecΓ
             naturality := by
               intro W V f
-              change tW V ≫ V.1.toSpecΓ = (tW W ≫ W.1.toSpecΓ) ≫
-                Spec.map (X.presheaf.map (homOfLE (leOfHom f) : W.1 ⟶ V.1).op)
+              change tW V ≫ V.val.toSpecΓ = (tW W ≫ W.val.toSpecΓ) ≫
+                Spec.map (X.presheaf.map (homOfLE (leOfHom f) : W.val ⟶ V.val).op)
               rw [Category.assoc]
               symm
               rw [Opens.toSpecΓ_SpecMap_presheaf_map, ← Category.assoc,
                 htW V W (leOfHom f)] } }
     have proj (W : N) : s.π.app W =
-        W.1.fromSpecStalkOfMem x W.2.2 ≫ W.1.toSpecΓ := by
-      exact (W.1.fromSpecStalkOfMem_toSpecΓ x W.2.2).symm
+        W.val.fromSpecStalkOfMem x W.property.2 ≫ W.val.toSpecΓ := by
+      exact (W.val.fromSpecStalkOfMem_toSpecΓ x W.property.2).symm
     refine ⟨hs.lift t, ?_, ?_⟩
     · intro W
-      have : IsIso W.1.toSpecΓ := by
-        change IsIso W.2.1.isoSpec.hom
+      have : IsIso W.val.toSpecΓ := by
+        change IsIso W.property.1.isoSpec.hom
         infer_instance
-      apply (cancel_mono W.1.toSpecΓ).mp
+      apply (cancel_mono W.val.toSpecΓ).mp
       rw [Category.assoc, ← proj]
       exact hs.fac t W
     · intro f hf

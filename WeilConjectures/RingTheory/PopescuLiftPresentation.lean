@@ -188,10 +188,10 @@ theorem exists_popescu_lift_preparation (R : Type a) (Cbar : Type c)
     exact Ideal.quotientKerAlgEquivOfSurjective_mk hε p
   let Q := {q : PrimeSpectrum Cbar // IsSmoothAtPrime Rbar q}
   have hchart (q : Q) := exists_smoothAtPrime_free_conormal_basis Rbar n m
-    (fun j ↦ red (f j)) (PrimeSpectrum.comap e.toRingHom q.1)
-    (smoothAtPrime_of_algEquiv e q.1 q.2)
+    (fun j ↦ red (f j)) (PrimeSpectrum.comap e.toRingHom q.val)
+    (smoothAtPrime_of_algEquiv e q.val q.property)
   have hlocal (q : Q) : ∃ (a : MvPolynomial (Fin n) R) (E : Finset (Fin m)),
-      ε (red a) ∉ q.1.asIdeal ∧ E.card ≤ n ∧
+      ε (red a) ∉ q.val.asIdeal ∧ E.card ≤ n ∧
       Smooth Rbar (Localization.Away (Ideal.Quotient.mk I (red a))) ∧
       (∃ b : Module.Basis E (Localization.Away (Ideal.Quotient.mk I (red a)))
           (LocalizedModule.Away (Ideal.Quotient.mk I (red a)) I.Cotangent),
@@ -204,7 +204,7 @@ theorem exists_popescu_lift_preparation (R : Type a) (Cbar : Type c)
     obtain ⟨abar, ha, E, c, hc, hcn, hsm, ⟨ei, b, hb⟩, hd⟩ := hchart q
     obtain ⟨a, rfl⟩ := hlift abar
     refine ⟨a, E, ?_, hc ▸ (hcn.trans (min_le_left _ _)), hsm, ?_, ?_⟩
-    · change e (Ideal.Quotient.mk I (red a)) ∉ q.1.asIdeal at ha
+    · change e (Ideal.Quotient.mk I (red a)) ∉ q.val.asIdeal at ha
       rwa [he] at ha
     · refine ⟨b.reindex ei, ?_⟩
       intro j
@@ -214,7 +214,7 @@ theorem exists_popescu_lift_preparation (R : Type a) (Cbar : Type c)
   have hcleared (q : Q) : ∃ (a : MvPolynomial (Fin n) R) (E : Finset (Fin m))
       (h : Fin m → Fin m → MvPolynomial (Fin n) R)
       (g : Fin m → MvPolynomial (Fin n) R),
-      ε (red a) ∉ q.1.asIdeal ∧ E.card ≤ n ∧
+      ε (red a) ∉ q.val.asIdeal ∧ E.card ≤ n ∧
       Smooth Rbar (Localization.Away (Ideal.Quotient.mk I (red a))) ∧
       (∃ b : Module.Basis E (Localization.Away (Ideal.Quotient.mk I (red a)))
           (LocalizedModule.Away (Ideal.Quotient.mk I (red a)) I.Cotangent),
@@ -234,7 +234,7 @@ theorem exists_popescu_lift_preparation (R : Type a) (Cbar : Type c)
     change Ideal.Quotient.mk I (red a) = Ideal.Quotient.mk I (red a0) ^ s at hval
     have hpower : ε (red a) = ε (red a0) ^ s := by
       rw [← he, hval, map_pow, he]
-    exact q.1.isPrime.mem_of_pow_mem s (hpower ▸ ha)
+    exact q.val.isPrime.mem_of_pow_mem s (hpower ▸ ha)
   choose a E h g ha hcard hsm hb hd hrel using hcleared
   have : IsNoetherianRing Cbar := FiniteType.isNoetherianRing Rbar Cbar
   let W := {q : PrimeSpectrum Cbar | IsSmoothAtPrime Rbar q}
@@ -245,7 +245,7 @@ theorem exists_popescu_lift_preparation (R : Type a) (Cbar : Type c)
   obtain ⟨t, ht⟩ := (TopologicalSpace.NoetherianSpace.isCompact W).elim_finite_subcover
     U (fun q ↦ (PrimeSpectrum.basicOpen (ε (red (a q)))).isOpen) hcover
   let idx : Fin t.card ≃ t := t.equivFin.symm
-  let pick : Fin t.card → Q := fun k ↦ (idx k).1
+  let pick : Fin t.card → Q := fun k ↦ (idx k).val
   let d : PopescuLiftPresentation R Cbar π :=
     { n := n
       m := m

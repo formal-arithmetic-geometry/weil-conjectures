@@ -59,7 +59,7 @@ theorem subtype_injective (U : Subrepresentation ρ) : Function.Injective U.subt
 theorem exact_subtype_mkQ (U : Subrepresentation ρ) : Function.Exact U.subtype U.mkQ := fun y ↦ by
   change U.toSubmodule.mkQ y = 0 ↔ _
   rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-  exact ⟨fun hy ↦ ⟨⟨y, hy⟩, rfl⟩, by rintro ⟨y, rfl⟩; exact y.2⟩
+  exact ⟨fun hy ↦ ⟨⟨y, hy⟩, rfl⟩, by rintro ⟨y, rfl⟩; exact y.property⟩
 
 /-- Every irreducible subquotient `S / U` of `ρ` with `S ≤ F n`, for a chain of
 subrepresentations `0 = F 0 ≤ F 1 ≤ ⋯ ≤ F n`, is equivalent to a subquotient of one of the steps
@@ -246,7 +246,7 @@ noncomputable def _root_.Representation.Equiv.rTensor {V₁ : Type*} [AddCommGro
     (ρ.tprod σ).Equiv (ρ₁.tprod σ) :=
   Equiv.mk (TensorProduct.congr e.toLinearEquiv (LinearEquiv.refl k V'')) fun w ↦ by
     refine TensorProduct.ext' fun x y ↦ ?_
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply, tprod_apply,
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply, tprod_apply,
       TensorProduct.map_tmul, TensorProduct.congr_tmul, LinearEquiv.refl_apply]
     congr 1
     exact e.apply_apply w x

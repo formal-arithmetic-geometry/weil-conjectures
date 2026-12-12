@@ -38,7 +38,7 @@ theorem qcqsStrictLocalRestriction_naturality
     (F : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))
     (r : ∀ j : SmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s),
       F.obj.obj (op (f.Etale.obj ((Scheme.AffineEtale.Spec Y).obj
-        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1))) ⟶
+        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).obj))) ⟶
       (Sheaf.Γ (pullback f (Scheme.strictLocalizationToBase s)).smallEtaleTopology
         (ModuleCat.{u + 1} Λ)).obj
         ((upperStar (ModuleCat.{u + 1} Λ)
@@ -47,7 +47,7 @@ theorem qcqsStrictLocalRestriction_naturality
   ((upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
     (pullback.fst f (Scheme.strictLocalizationToBase s))).unit.app F).hom.app
       (op (f.Etale.obj ((Scheme.AffineEtale.Spec Y).obj
-        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1))) ≫
+        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).obj))) ≫
     ((upperStar (ModuleCat.{u + 1} Λ)
       (pullback.fst f (Scheme.strictLocalizationToBase s))).obj F).obj.map
         (MorphismProperty.Over.homMk
@@ -79,7 +79,7 @@ theorem qcqsStrictLocalRestriction_naturality
       (pullback.fst f (Scheme.strictLocalizationToBase s)).Etale.obj
         (f.Etale.obj ((Scheme.AffineEtale.Spec Y).obj
           ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj
-            j).1)) :=
+            j).obj)) :=
   MorphismProperty.Over.homMk
     (pullback.lift
       ((pullbackSymmetry f (Scheme.strictLocalizationToBase s)).hom ≫

@@ -71,7 +71,7 @@ lemma isCompact_stageTransport_V {j j' : Over M.stage} (f : j' ⟶ j)
     {d : RelativeGluingDatum M.p (D.map j.hom)}
     (hd : ∀ a b, IsCompact (d.V a b : Set ↥(pullback (M.p a) (D.map j.hom)))) (a b : R.J) :
     IsCompact ((M.stageTransport f d).V a b : Set ↥(pullback (M.p a) (D.map j'.hom))) :=
-  QuasiCompact.isCompact_preimage (f := (baseChangeDiagram D (M.p a)).map f) _ (d.V a b).2
+  QuasiCompact.isCompact_preimage (f := (baseChangeDiagram D (M.p a)).map f) _ (d.V a b).is_open'
     (hd a b)
 
 omit [IsCofiltered I] in
@@ -86,7 +86,7 @@ lemma isCompact_ι_preimage {j : Over M.stage} (a : R.J)
   rw [e, V.ι.isOpenEmbedding.isInducing.isCompact_preimage_iff (by
     rw [Scheme.Opens.range_ι]
     exact Set.inter_subset_left)]
-  exact QuasiSeparatedSpace.inter_isCompact _ _ V.2 hV W.2 hW
+  exact QuasiSeparatedSpace.inter_isCompact _ _ V.is_open' hV W.is_open' hW
 
 include hc in
 /-- First round: the open gluing axioms hold past some stage. -/
@@ -139,7 +139,8 @@ theorem exists_isValid {j : Over M.stage} (d : RelativeGluingDatum M.p (D.map j.
           rfl)
   choose kcoc hkcoc using fun x : R.J × R.J × R.J ↦ exists_forall_resLE_comp_eq
     (isLimitBaseChangeCone D c (M.p x.1) hc) (baseChangeDiagramStructure D (M.p x.1))
-    (QuasiSeparatedSpace.inter_isCompact _ _ (d.V _ _).2 (hVc _ _) (d.V _ _).2 (hVc _ _))
+    (QuasiSeparatedSpace.inter_isCompact _ _ (d.V _ _).is_open' (hVc _ _) (d.V _ _).is_open' (hVc _
+        _))
     (M.p x.2.2) (RelativeGluingDatum.cocycleMap hov x.1 x.2.1 x.2.2 ≫ d.ψ x.2.1 x.2.2)
     ((pullback (M.p x.1) (D.map j.hom)).homOfLE inf_le_right ≫ d.ψ x.1 x.2.2)
     (by

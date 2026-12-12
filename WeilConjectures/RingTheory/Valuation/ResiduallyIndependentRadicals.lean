@@ -72,7 +72,7 @@ theorem PowIndependent.pow {p : ℕ} [ExpChar k p] {b : ι → k} (h : PowIndepe
   | zero =>
     unfold PowIndependent
     intro g hg E
-    have h0 (x : Fin (p ^ 0)) : (x : ℕ) = 0 := Nat.lt_one_iff.1 (x.2.trans_eq (pow_zero p))
+    have h0 (x : Fin (p ^ 0)) : (x : ℕ) = 0 := Nat.lt_one_iff.1 (x.isLt.trans_eq (pow_zero p))
     have hE (E' : ι → Fin (p ^ 0)) : E' = E := funext fun i => Fin.ext (by rw [h0, h0])
     rw [Finset.sum_eq_single E (fun E' _ hE' => (hE' (hE E')).elim)
       (fun h => (h (Finset.mem_univ E)).elim)] at hg

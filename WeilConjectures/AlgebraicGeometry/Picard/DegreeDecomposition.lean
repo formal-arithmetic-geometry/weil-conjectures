@@ -510,12 +510,12 @@ theorem comp_picardTranslation_hom {d d' e : ℤ} (M : X.Pic)
     have h' := ed.homEquiv_comp g (𝟙 Pd)
     rw [Category.comp_id] at h'
     exact h'.trans hL.symm
-  have h₁ : g ≫ j = hP.homEquiv.symm ((toPicardFunctor (X ↘ Spec (.of k))).app (.op Z) L.1) :=
-    (congrArg (· ≫ j) hg).trans (hj L.1 L.2)
+  have h₁ : g ≫ j = hP.homEquiv.symm ((toPicardFunctor (X ↘ Spec (.of k))).app (.op Z) L.val) :=
+    (congrArg (· ≫ j) hg).trans (hj L.val L.property)
   have h₂ : (g ≫ φ.hom) ≫ j' = hP.homEquiv.symm ((toPicardFunctor (X ↘ Spec (.of k))).app
-      (.op Z) ((picardSubfunctorDegreeMulMapFst M hM h).app (.op Z) L).1) :=
+      (.op Z) ((picardSubfunctorDegreeMulMapFst M hM h).app (.op Z) L).val) :=
     (congrArg (· ≫ j') ((congrArg (· ≫ φ.hom) hg).trans (hφ L))).trans
-      (hj' _ ((picardSubfunctorDegreeMulMapFst M hM h).app (.op Z) L).2)
+      (hj' _ ((picardSubfunctorDegreeMulMapFst M hM h).app (.op Z) L).property)
   refine (hP.homEquiv_comp g _).symm.trans (Eq.trans ?_ (hP.homEquiv_comp g _))
   congr 1
   rw [← Category.assoc, h₁, homEquiv_symm_toPicardFunctor_comp_picardTranslation_hom,
@@ -547,7 +547,7 @@ theorem exists_iso_representableBy_picardFunctorDegree_zero (d : ℤ)
     (hPd : (picardFunctorDegree (X ↘ Spec (.of k)) d).obj.RepresentableBy Pd) :
     ∃ (M : X.Pic) (hM : picDegreeHom k X M = .ofAdd d),
       (letI := (Hom.isInvertible_ker_fieldPoints x).isInvertible_toModules;
-        M = Pic.ofIsInvertible x.1.ker.toModules ^ (-d)) ∧
+        M = Pic.ofIsInvertible x.val.ker.toModules ^ (-d)) ∧
       ∃ φ : P₀ ≅ Pd, ∀ {T : Over (Spec (.of k))}
         (L : (picardSubfunctorDegree (X ↘ Spec (.of k)) 0).toFunctor.obj (.op T)),
         hP₀.homEquiv.symm ((toSheafify (fppfTopology.over (Spec (.of k)))
@@ -558,7 +558,7 @@ theorem exists_iso_representableBy_picardFunctorDegree_zero (d : ℤ)
   have : Smooth (X ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 1 _
   have : IsIntegral X := GeometricallyIntegral.isIntegral_of_subsingleton (X ↘ Spec (.of k))
   have := (Hom.isInvertible_ker_fieldPoints x).isInvertible_toModules
-  have hM : picDegreeHom k X (Pic.ofIsInvertible x.1.ker.toModules ^ (-d)) = .ofAdd d := by
+  have hM : picDegreeHom k X (Pic.ofIsInvertible x.val.ker.toModules ^ (-d)) = .ofAdd d := by
     rw [map_zpow, picDegreeHom_ofIsInvertible, degree_toModules_ker_fieldPoints, ← ofAdd_zsmul,
       smul_eq_mul, neg_mul_neg, _root_.mul_one]
   exact ⟨_, hM, rfl, exists_iso_representableBy_picardFunctorDegree _ hM _ P₀ Pd hP₀ hPd⟩
@@ -578,7 +578,7 @@ theorem exists_decomposition_picardTranslation [IsSepClosed k] (d : ℤ)
     (hP : (picardFunctor (X ↘ Spec (.of k))).obj.RepresentableBy P) :
     ∃ (M : X.Pic) (hM : picDegreeHom k X M = .ofAdd d),
       (letI := (Hom.isInvertible_ker_fieldPoints x).isInvertible_toModules;
-        M = Pic.ofIsInvertible x.1.ker.toModules ^ (-d)) ∧
+        M = Pic.ofIsInvertible x.val.ker.toModules ^ (-d)) ∧
       ∃ (Pd : ℤ → Over (Spec (.of k))) (j : ∀ d, Pd d ⟶ P)
         (e : ∀ d, (picardFunctorDegree (X ↘ Spec (.of k)) d).obj.RepresentableBy (Pd d)),
         (∀ d, IsOpenImmersion (j d).left) ∧

@@ -59,8 +59,8 @@ open Scheme.NoetherianApproximation
 /-- On global sections, the projection from an affine scheme `V` to the stage `Spec A` of its
 Noetherian approximation is the inclusion `A ⟶ Γ(V, ⊤)`. -/
 lemma Scheme.NoetherianApproximation.ofIsAffine_π_app_appTop_apply (V : Scheme.{u}) [IsAffine V]
-    (k : (ofIsAffine V).I) (x : Γ(Spec (.of k.unop.1), ⊤)) :
-    ((ofIsAffine V).π.app k).appTop x = ((Scheme.ΓSpecIso (.of k.unop.1)).hom x).1 := by
+    (k : (ofIsAffine V).I) (x : Γ(Spec (.of k.unop.val), ⊤)) :
+    ((ofIsAffine V).π.app k).appTop x = ((Scheme.ΓSpecIso (.of k.unop.val)).hom x).val := by
   simp [ofIsAffine, Scheme.isoSpec, Scheme.toSpecΓ_appTop]
   rfl
 
@@ -83,38 +83,39 @@ theorem Scheme.Modules.exists_finset_forall_flat_baseChange_sections (V : Scheme
     (h𝒢 : ((Modules.pullback (pullback.fst p ((ofIsAffine V).π.app i))).obj 𝒢).IsFlatOver
       (pullback.snd p ((ofIsAffine V).π.app i))) (W : Y.affineOpens) :
     ∃ t : Finset Γ(V, ⊤), ∀ (k : (ofIsAffine V).I) (g : k ⟶ i),
-      (t : Set Γ(V, ⊤)) ⊆ k.unop.1 → ∀ V' : ((ofIsAffine V).D.obj k).affineOpens,
-        letI := (((ofIsAffine V).D.map g).appLE ⊤ V'.1 le_top).hom.toAlgebra
-        letI : Module Γ((ofIsAffine V).D.obj i, ⊤) Γ(𝒢, W.1) :=
-          Module.compHom _ (p.appLE ⊤ W.1 le_top).hom
-        Module.Flat Γ((ofIsAffine V).D.obj k, V'.1)
-          (Γ((ofIsAffine V).D.obj k, V'.1) ⊗[Γ((ofIsAffine V).D.obj i, ⊤)] Γ(𝒢, W.1)) := by
+      (t : Set Γ(V, ⊤)) ⊆ k.unop.val → ∀ V' : ((ofIsAffine V).D.obj k).affineOpens,
+        letI := (((ofIsAffine V).D.map g).appLE ⊤ V'.val le_top).hom.toAlgebra
+        letI : Module Γ((ofIsAffine V).D.obj i, ⊤) Γ(𝒢, W.val) :=
+          Module.compHom _ (p.appLE ⊤ W.val le_top).hom
+        Module.Flat Γ((ofIsAffine V).D.obj k, V'.val)
+          (Γ((ofIsAffine V).D.obj k, V'.val) ⊗[Γ((ofIsAffine V).D.obj i, ⊤)] Γ(𝒢, W.val)) := by
   have : IsAffine ((ofIsAffine V).D.obj i) := inferInstanceAs (IsAffine (Spec _))
   have : IsNoetherianRing Γ((ofIsAffine V).D.obj i, ⊤) := by
-    have : Algebra.FiniteType ℤ i.unop.1 := (Subalgebra.fg_iff_finiteType _).mp i.unop.2
-    have : IsNoetherianRing i.unop.1 := Algebra.FiniteType.isNoetherianRing ℤ _
+    have : Algebra.FiniteType ℤ i.unop.val := (Subalgebra.fg_iff_finiteType _).mp i.unop.property
+    have : IsNoetherianRing i.unop.val := Algebra.FiniteType.isNoetherianRing ℤ _
     exact isNoetherianRing_of_ringEquiv _
-      (Scheme.ΓSpecIso (CommRingCat.of i.unop.1)).commRingCatIsoToRingEquiv.symm
-  let : Algebra Γ((ofIsAffine V).D.obj i, ⊤) Γ(Y, W.1) := (p.appLE ⊤ W.1 le_top).hom.toAlgebra
-  let : Module Γ((ofIsAffine V).D.obj i, ⊤) Γ(𝒢, W.1) := Module.compHom _ (p.appLE ⊤ W.1 le_top).hom
-  have : IsScalarTower Γ((ofIsAffine V).D.obj i, ⊤) Γ(Y, W.1) Γ(𝒢, W.1) :=
+      (Scheme.ΓSpecIso (CommRingCat.of i.unop.val)).commRingCatIsoToRingEquiv.symm
+  let : Algebra Γ((ofIsAffine V).D.obj i, ⊤) Γ(Y, W.val) := (p.appLE ⊤ W.val le_top).hom.toAlgebra
+  let : Module Γ((ofIsAffine V).D.obj i, ⊤) Γ(𝒢, W.val) := Module.compHom _ (p.appLE ⊤ W.val
+      le_top).hom
+  have : IsScalarTower Γ((ofIsAffine V).D.obj i, ⊤) Γ(Y, W.val) Γ(𝒢, W.val) :=
     ⟨fun a b m ↦ mul_smul _ _ _⟩
-  have : Algebra.FiniteType Γ((ofIsAffine V).D.obj i, ⊤) Γ(Y, W.1) :=
+  have : Algebra.FiniteType Γ((ofIsAffine V).D.obj i, ⊤) Γ(Y, W.val) :=
     HasRingHomProperty.appLE @LocallyOfFiniteType p ‹_› ⟨⊤, isAffineOpen_top _⟩ W le_top
-  have := finitePresentation_sections_of_isFinitePresentation 𝒢 W.2
+  have := finitePresentation_sections_of_isFinitePresentation 𝒢 W.property
   let : Algebra Γ((ofIsAffine V).D.obj i, ⊤) Γ(V, ⊤) :=
     (((ofIsAffine V).π.app i).appLE ⊤ ⊤ le_top).hom.toAlgebra
-  have hA := (Module.flat_baseChange_tensorProduct_iff (S₀ := Γ(Y, W.1))).mpr
-    (flat_baseChange_of_flat_sections_pullback_fst (Z := V) p ((ofIsAffine V).π.app i) 𝒢 W.2
+  have hA := (Module.flat_baseChange_tensorProduct_iff (S₀ := Γ(Y, W.val))).mpr
+    (flat_baseChange_of_flat_sections_pullback_fst (Z := V) p ((ofIsAffine V).π.app i) 𝒢 W.property
       (isAffineOpen_top V)
       (h𝒢 ⟨⊤, isAffineOpen_top V⟩ ⟨_, isAffineOpen_preimage_inf_preimage_pullback p
-        ((ofIsAffine V).π.app i) W.2 (isAffineOpen_top V)⟩ inf_le_right))
-  obtain ⟨R₁, ⟨t, rfl⟩, hR₁⟩ := Module.exists_fg_forall_flat_baseChange (M₀ := Γ(𝒢, W.1)) hA
+        ((ofIsAffine V).π.app i) W.property (isAffineOpen_top V)⟩ inf_le_right))
+  obtain ⟨R₁, ⟨t, rfl⟩, hR₁⟩ := Module.exists_fg_forall_flat_baseChange (M₀ := Γ(𝒢, W.val)) hA
   refine ⟨t, fun k g ht V' ↦ ?_⟩
   let : Algebra Γ((ofIsAffine V).D.obj i, ⊤) Γ((ofIsAffine V).D.obj k, ⊤) :=
     (((ofIsAffine V).D.map g).appLE ⊤ ⊤ le_top).hom.toAlgebra
-  let : Algebra Γ((ofIsAffine V).D.obj i, ⊤) Γ((ofIsAffine V).D.obj k, V'.1) :=
-    (((ofIsAffine V).D.map g).appLE ⊤ V'.1 le_top).hom.toAlgebra
+  let : Algebra Γ((ofIsAffine V).D.obj i, ⊤) Γ((ofIsAffine V).D.obj k, V'.val) :=
+    (((ofIsAffine V).D.map g).appLE ⊤ V'.val le_top).hom.toAlgebra
   have hw : (ofIsAffine V).π.app k ≫ (ofIsAffine V).D.map g = (ofIsAffine V).π.app i := by
     simpa using ((ofIsAffine V).π.naturality g).symm
   -- the inclusion `Aₖ ⟶ Γ(V, ⊤)` as an algebra map over `R₀ = Γ(Spec Aᵢ, ⊤)`
@@ -126,24 +127,25 @@ theorem Scheme.Modules.exists_finset_forall_flat_baseChange_sections (V : Scheme
         rw [← CommRingCat.comp_apply, Scheme.Hom.app_eq_appLE, Scheme.Hom.appLE_comp_appLE]
         simp only [hw]
         rfl }
-  have hρ (x : Γ((ofIsAffine V).D.obj k, ⊤)) : ρ x = ((Scheme.ΓSpecIso (.of k.unop.1)).hom x).1 :=
+  have hρ (x : Γ((ofIsAffine V).D.obj k, ⊤)) : ρ x = ((Scheme.ΓSpecIso (.of k.unop.val)).hom
+      x).val :=
     ofIsAffine_π_app_appTop_apply V k x
   have hinj : Function.Injective ρ := fun x y hxy ↦ by
     rw [hρ, hρ] at hxy
-    exact (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of k.unop.1)).hom).1
+    exact (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of k.unop.val)).hom).1
       (Subtype.ext hxy)
   have hle : Algebra.adjoin Γ((ofIsAffine V).D.obj i, ⊤) (t : Set Γ(V, ⊤)) ≤ ρ.range := by
-    refine Algebra.adjoin_le fun a ha ↦ ⟨(Scheme.ΓSpecIso (.of k.unop.1)).inv ⟨a, ht ha⟩, ?_⟩
+    refine Algebra.adjoin_le fun a ha ↦ ⟨(Scheme.ΓSpecIso (.of k.unop.val)).inv ⟨a, ht ha⟩, ?_⟩
     rw [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, hρ, ← CommRingCat.comp_apply,
       Iso.inv_hom_id, CommRingCat.id_apply]
   -- the restriction `Γ(Spec Aₖ, ⊤) ⟶ Γ(Spec Aₖ, V')` as an algebra map over `R₀`
   let res : Γ((ofIsAffine V).D.obj k, ⊤) →ₐ[Γ((ofIsAffine V).D.obj i, ⊤)]
-      Γ((ofIsAffine V).D.obj k, V'.1) :=
+      Γ((ofIsAffine V).D.obj k, V'.val) :=
     { (((ofIsAffine V).D.obj k).presheaf.map (homOfLE le_top).op).hom with
       commutes' r := by
         change (((ofIsAffine V).D.obj k).presheaf.map (homOfLE le_top).op)
             (((ofIsAffine V).D.map g).appLE ⊤ ⊤ le_top r) =
-          ((ofIsAffine V).D.map g).appLE ⊤ V'.1 le_top r
+          ((ofIsAffine V).D.map g).appLE ⊤ V'.val le_top r
         rw [← CommRingCat.comp_apply, Scheme.Hom.appLE_map] }
   exact Module.Flat.baseChange_of_algHom
     (res.comp ((AlgEquiv.ofInjective ρ hinj).symm.toAlgHom))
@@ -169,21 +171,22 @@ theorem Scheme.Modules.exists_isFlatOver_pullback_ofIsAffine (V : Scheme.{u}) [I
   obtain ⟨s, hs, hY⟩ := (isCompact_iff_finite_and_eq_biUnion_affineOpens (U := (⊤ : Y.Opens))).mp
     (by simpa using isCompact_univ)
   choose t ht using exists_finset_forall_flat_baseChange_sections V p 𝒢 h𝒢
-  obtain ⟨tᵢ, htᵢ⟩ := i.unop.2
+  obtain ⟨tᵢ, htᵢ⟩ := i.unop.property
   set T : Finset Γ(V, ⊤) := tᵢ ∪ hs.toFinset.biUnion t
-  have hij : i.unop.1 ≤ Algebra.adjoin ℤ (T : Set Γ(V, ⊤)) := by
+  have hij : i.unop.val ≤ Algebra.adjoin ℤ (T : Set Γ(V, ⊤)) := by
     rw [← htᵢ]
     exact Algebra.adjoin_mono (by simp [T])
   let f : (Opposite.op ⟨_, Subalgebra.fg_adjoin_finset T⟩ : (ofIsAffine V).I) ⟶ i :=
     (homOfLE (Subtype.coe_le_coe.mp hij : i.unop ≤ ⟨_, Subalgebra.fg_adjoin_finset T⟩)).op
   refine ⟨_, f, fun k g ↦ ?_⟩
-  have hjk : Algebra.adjoin ℤ (T : Set Γ(V, ⊤)) ≤ k.unop.1 := leOfHom g.unop
+  have hjk : Algebra.adjoin ℤ (T : Set Γ(V, ⊤)) ≤ k.unop.val := leOfHom g.unop
   refine isFlatOver_of_forall_exists_nhds _ _ fun V' x _ ↦ ?_
   have hx : pullback.fst p ((ofIsAffine V).D.map (g ≫ f)) x ∈ ⨆ W ∈ s, (W : Y.Opens) := hY ▸ trivial
   simp only [TopologicalSpace.Opens.mem_iSup] at hx
   obtain ⟨W, hW, hxW⟩ := hx
-  refine ⟨_, hxW, fun U e hUN ↦ flat_sections_pullback_fst_of_flat_baseChange _ _ 𝒢 W.2 V'.2
-    U.2 (le_inf hUN e) (ht W k _ (fun a ha ↦ hjk (Algebra.subset_adjoin ?_)) V')⟩
+  refine ⟨_, hxW, fun U e hUN ↦ flat_sections_pullback_fst_of_flat_baseChange _ _ 𝒢 W.property
+      V'.property
+    U.property (le_inf hUN e) (ht W k _ (fun a ha ↦ hjk (Algebra.subset_adjoin ?_)) V')⟩
   simp only [T, Finset.coe_union, Finset.coe_biUnion, Set.Finite.coe_toFinset, Set.mem_union,
     Set.mem_iUnion, Finset.mem_coe]
   exact Or.inr ⟨W, hW, ha⟩

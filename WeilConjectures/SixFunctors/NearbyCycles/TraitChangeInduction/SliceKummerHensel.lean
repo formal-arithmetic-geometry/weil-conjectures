@@ -63,7 +63,7 @@ theorem exists_residual_artinSchreier_root (p : ℕ) [Fact p.Prime]
   -- the residue field of `𝒪` is purely inseparable over that of `R'`
   have hint : ∀ y : 𝒪, _root_.IsIntegral (ResidueField D.R) (residue 𝒪 y) := by
     intro y
-    obtain ⟨f, hfm, hfy⟩ : _root_.IsIntegral D.R (y : D.Ω) := y.2
+    obtain ⟨f, hfm, hfy⟩ : _root_.IsIntegral D.R (y : D.Ω) := y.property
     refine ⟨f.map (residue D.R), hfm.map _, ?_⟩
     have h0 : Polynomial.eval₂ ρ y f = 0 := Subtype.ext (by
       simp only [ZeroMemClass.coe_zero]
@@ -114,7 +114,7 @@ theorem exists_residual_artinSchreier_root (p : ℕ) [Fact p.Prime]
   have hmemR : ∀ r : D.R, D.a r ∈ D.compositum := fun r ↦
     IntermediateField.subset_adjoin _ _ ⟨r, rfl⟩
   set m : 𝒪 := ρ s - ∑ j ∈ Finset.range k, (⟨β, hβO⟩ : 𝒪) ^ p ^ j with hm
-  refine ⟨m, ?_, (ValuationSubring.valuation_le_one_iff 𝒪 _).2 m.2, ?_⟩
+  refine ⟨m, ?_, (ValuationSubring.valuation_le_one_iff 𝒪 _).2 m.property, ?_⟩
   · rw [hm]
     simp only [AddSubgroupClass.coe_sub, AddSubmonoidClass.coe_finsetSum, SubmonoidClass.coe_pow]
     exact sub_mem (hmemR s) (sum_mem fun j _ ↦ pow_mem hβ _)

@@ -60,12 +60,12 @@ variable {ι : Type (u + 1)} (G : ι → Sheaf X.smallEtaleTopology (ModuleCat.{
   {F : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)} (φ : ∀ i, G i ⟶ F)
 
 /-- The subsum of `∐ᵢ Gᵢ ⟶ F` indexed by a finite set `S`. -/
-noncomputable abbrev finsetSigmaDesc (S : Finset ι) : (∐ fun i : S ↦ G i.1) ⟶ F :=
-  Sigma.desc fun i : S ↦ φ i.1
+noncomputable abbrev finsetSigmaDesc (S : Finset ι) : (∐ fun i : S ↦ G i.val) ⟶ F :=
+  Sigma.desc fun i : S ↦ φ i.val
 
 lemma isConstructibleSheaf_finsetSigma (S : Finset ι) [∀ i, IsConstructibleSheaf (G i)] :
-    IsConstructibleSheaf (∐ fun i : S ↦ G i.1) :=
-  have := isConstructibleSheaf_sigma_fin fun k : Fin S.card ↦ G (S.equivFin.symm k).1
+    IsConstructibleSheaf (∐ fun i : S ↦ G i.val) :=
+  have := isConstructibleSheaf_sigma_fin fun k : Fin S.card ↦ G (S.equivFin.symm k).val
   IsConstructibleSheaf.of_iso (Sigma.whiskerEquiv S.equivFin.symm fun _ ↦ Iso.refl _)
 
 /-- Larger subsums have larger images on stalks. -/
@@ -73,8 +73,8 @@ lemma range_sheafFiber_map_finsetSigmaDesc_mono {Ω : Type u} [Field Ω] [IsSepC
     (s : Spec (.of Ω) ⟶ X) {S S' : Finset ι} (h : S ⊆ S') :
     Set.range ((pointSmallEtale s).sheafFiber.map (finsetSigmaDesc G φ S)) ⊆
       Set.range ((pointSmallEtale s).sheafFiber.map (finsetSigmaDesc G φ S')) := by
-  let incl : (∐ fun i : S ↦ G i.1) ⟶ ∐ fun i : S' ↦ G i.1 :=
-    Sigma.desc fun i : S ↦ Sigma.ι (fun i : S' ↦ G i.1) ⟨i.1, h i.2⟩
+  let incl : (∐ fun i : S ↦ G i.val) ⟶ ∐ fun i : S' ↦ G i.val :=
+    Sigma.desc fun i : S ↦ Sigma.ι (fun i : S' ↦ G i.val) ⟨i.val, h i.property⟩
   have hfac : incl ≫ finsetSigmaDesc G φ S' = finsetSigmaDesc G φ S := by
     ext i
     simp [incl]
@@ -119,7 +119,7 @@ lemma exists_finset_surjective_sheafFiber_map [Epi (Sigma.desc φ)] {Ω : Type u
     (hS m)
   rintro _ ⟨z, rfl⟩
   have hi' : i ∈ g.biUnion S := Finset.mem_biUnion.mpr ⟨m, hm, hi⟩
-  refine ⟨(Φ.map (Sigma.ι (fun j : g.biUnion S ↦ G j.1) (⟨i, hi'⟩ : g.biUnion S)) :
+  refine ⟨(Φ.map (Sigma.ι (fun j : g.biUnion S ↦ G j.val) (⟨i, hi'⟩ : g.biUnion S)) :
     Φ.obj (G i) ⟶ _) z, ?_⟩
   rw [← ConcreteCategory.comp_apply, ← Φ.map_comp, Sigma.ι_comp_desc]
 

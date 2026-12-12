@@ -37,20 +37,20 @@ theorem fibre_product_neighbourhood_limit
         Functor.Elements.π (Scheme.pointSmallEtale s).fiber ⋙ Scheme.Etale.forget S),
       (∀ j : SmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s),
         (q.app ((Scheme.strictHenselizationAffineInclusion s ⋙ ObjectProperty.ι
-          (fun n : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine n.1.left)).obj
+          (fun n : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine n.obj.left)).obj
             ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj
               j))).left =
           (Scheme.strictHenselizationAffineCone s).π.app (op (op j)) ≫
             (Spec (unop
               ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj
-                j).1.left)).isoSpec.inv) ∧
+                j).obj.left)).isoSpec.inv) ∧
       Nonempty (IsLimit ((Over.pullback f ⋙ Over.forget X).mapCone
         { pt := Over.mk p, π := q })) := by
   classical
   let J := SmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)
   let R := (equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse
   let F := R ⋙ Scheme.strictHenselizationAffineInclusion s ⋙ ObjectProperty.ι
-    (fun n : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine n.1.left)
+    (fun n : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine n.obj.left)
   let D := Functor.Elements.π (Scheme.pointSmallEtale s).fiber ⋙ Scheme.Etale.forget S
   obtain ⟨hF, hJ, ⟨hlim⟩⟩ := Scheme.strictHenselizationAffineProperties s
   let : F.Initial := hF
@@ -62,10 +62,10 @@ theorem fibre_product_neighbourhood_limit
     (Functor.Initial.isLimitWhiskerEquiv (opOp J) _).symm hlim
   let e : (opOp J ⋙ (Scheme.strictHenselizationAffineDiagram s).op ⋙ Scheme.Spec) ≅
       F ⋙ D ⋙ Over.forget S := NatIso.ofComponents
-    (fun j ↦ (Spec (unop (R.obj j).1.left)).isoSpec.symm)
+    (fun j ↦ (Spec (unop (R.obj j).obj.left)).isoSpec.symm)
     (by
       intro i j g
-      exact Scheme.isoSpec_inv_naturality (Spec.map (R.map g).1.left.unop))
+      exact Scheme.isoSpec_inv_naturality (Spec.map (R.map g).hom.left.unop))
   let c' : Cone (F ⋙ D ⋙ Over.forget S) := (Cone.postcompose e.hom).obj c
   have hc' : IsLimit c' := (IsLimit.postcomposeHomEquiv e c).symm hc
   -- Connected limits lift to the over category with the same underlying vertex.

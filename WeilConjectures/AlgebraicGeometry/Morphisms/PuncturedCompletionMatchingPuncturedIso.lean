@@ -43,7 +43,7 @@ theorem puncturedMap_isIso
   intro x
   obtain ⟨_, ⟨f, rfl⟩, hxf, hf⟩ :=
     PrimeSpectrum.isTopologicalBasis_basic_opens.isOpen_iff.mp U.isOpen
-      (U.ι (r x)) (r x).2
+      (U.ι (r x)) (r x).property
   let V := U.ι ⁻¹ᵁ PrimeSpectrum.basicOpen f
   let W := r ⁻¹ᵁ V
   have hV : IsAffineOpen V :=

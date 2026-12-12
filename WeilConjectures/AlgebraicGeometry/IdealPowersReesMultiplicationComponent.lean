@@ -26,7 +26,7 @@ namespace AlgebraicGeometry
 open CategoryTheory.Limits Scheme in
 private theorem power_range_affine {X : Scheme.{v}} (J : X.IdealSheafData)
     (F : X.Modules) [F.IsQuasicoherent] (n : ℕ) (U : X.affineOpens) :
-    Set.range ((idealSheafPower J.toModulesι n).2.app U.1) =
+    Set.range ((idealSheafPower J.toModulesι n).2.app U.val) =
       {a | a ∈ J.ideal U ^ n} := by
   cases n with
   | zero => simp [idealSheafPower]
@@ -67,15 +67,15 @@ theorem idealPowersReesMultiplication_component {A : Type v} [CommRing A]
   intro m k b
   have image_range_affine : ∀ {X : Scheme.{v}} {M N : X.Modules}
       (φ : M ⟶ N) [M.IsQuasicoherent] [N.IsQuasicoherent] (U : X.affineOpens),
-      Set.range ((image.ι φ).app U.1) = Set.range (φ.app U.1) := by
+      Set.range ((image.ι φ).app U.val) = Set.range (φ.app U.val) := by
     intro X M N φ _ _ U
     let e := Abelian.imageIsoImage φ
-    have he : Function.Surjective (e.hom.app U.1) :=
-      (Modules.appLinearEquivOfIso e U.1).surjective
+    have he : Function.Surjective (e.hom.app U.val) :=
+      (Modules.appLinearEquivOfIso e U.val).surjective
     have hf : e.hom ≫ image.ι φ = Abelian.image.ι φ :=
       Abelian.imageIsoImage_hom_comp_image_ι φ
-    have hr : Set.range ((image.ι φ).app U.1) =
-        Set.range ((Abelian.image.ι φ).app U.1) := by
+    have hr : Set.range ((image.ι φ).app U.val) =
+        Set.range ((Abelian.image.ι φ).app U.val) := by
       rw [← hf, Modules.Hom.comp_app]
       ext s
       constructor
@@ -83,33 +83,33 @@ theorem idealPowersReesMultiplication_component {A : Type v} [CommRing A]
         obtain ⟨a, rfl⟩ := he t
         exact ⟨a, rfl⟩
       · rintro ⟨a, rfl⟩
-        exact ⟨e.hom.app U.1 a, rfl⟩
+        exact ⟨e.hom.app U.val a, rfl⟩
     exact hr.trans ((Modules.quasiCoherent_cokernel_image φ).2.2.2.2.2.2.2.2 U).1
   have product_range_affine : ∀ {X : Scheme.{v}} {J : X.Modules}
       (ι : J ⟶ SheafOfModules.unit X.ringCatSheaf) (M : X.Modules)
       [J.IsQuasicoherent] [M.IsQuasicoherent] (U : X.affineOpens),
-      Set.range ((idealModuleProductι ι M).app U.1) =
-        (AddSubgroup.closure {s | ∃ (a : Γ(J, U.1)) (t : Γ(M, U.1)),
-          s = (Modules.unitSectionsEquiv U.1).symm (ι.app U.1 a) • t} : Set Γ(M, U.1)) := by
+      Set.range ((idealModuleProductι ι M).app U.val) =
+        (AddSubgroup.closure {s | ∃ (a : Γ(J, U.val)) (t : Γ(M, U.val)),
+          s = (Modules.unitSectionsEquiv U.val).symm (ι.app U.val a) • t} : Set Γ(M, U.val)) := by
     intro X J ι M _ _ U
     let ψ : MonoidalCategoryStruct.tensorObj J M ⟶ M :=
       MonoidalCategoryStruct.whiskerRight ι M ≫ (MonoidalCategoryStruct.leftUnitor M).hom
     have : (MonoidalCategoryStruct.tensorObj J M).IsQuasicoherent :=
       (Modules.quasiCoherent_tensor_product_affine_sections J M).1
-    change Set.range ((image.ι ψ).app U.1) = _
+    change Set.range ((image.ι ψ).app U.val) = _
     rw [image_range_affine ψ U]
-    let H := AddSubgroup.closure {s | ∃ (a : Γ(J, U.1)) (t : Γ(M, U.1)),
-      s = (Modules.unitSectionsEquiv U.1).symm (ι.app U.1 a) • t}
-    have ht (a : Γ(J, U.1)) (t : Γ(M, U.1)) :
-        ψ.app U.1 (Modules.tmulSection a t) =
-          (Modules.unitSectionsEquiv U.1).symm (ι.app U.1 a) • t := by
+    let H := AddSubgroup.closure {s | ∃ (a : Γ(J, U.val)) (t : Γ(M, U.val)),
+      s = (Modules.unitSectionsEquiv U.val).symm (ι.app U.val a) • t}
+    have ht (a : Γ(J, U.val)) (t : Γ(M, U.val)) :
+        ψ.app U.val (Modules.tmulSection a t) =
+          (Modules.unitSectionsEquiv U.val).symm (ι.app U.val a) • t := by
       rw [Modules.Hom.comp_app, ConcreteCategory.comp_apply,
         Modules.whiskerRight_app_tmulSection]
       exact Modules.leftUnitor_hom_app_tmulSection' _ _
     apply Set.Subset.antisymm
     · rintro _ ⟨s, rfl⟩
       obtain ⟨z, rfl⟩ :=
-        (Modules.quasiCoherent_tensor_product_affine_sections J M).2 U.1 U.2 |>.2 s
+        (Modules.quasiCoherent_tensor_product_affine_sections J M).2 U.val U.property |>.2 s
       induction z using TensorProduct.inductionOn with
       | tmul a t =>
         rw [Modules.tensorSectionsMap_tmul, ht]
@@ -117,12 +117,12 @@ theorem idealPowersReesMultiplication_component {A : Type v} [CommRing A]
       | add z z' hz hz' =>
         simp only [map_add]
         exact H.add_mem hz hz'
-    · change H ≤ (ψ.val.app (op U.1)).hom.range.toAddSubgroup
+    · change H ≤ (ψ.val.app (op U.val)).hom.range.toAddSubgroup
       apply (AddSubgroup.closure_le _).mpr
       rintro s ⟨a, t, rfl⟩
       exact ⟨Modules.tmulSection a t, ht a t⟩
   have hom_zero_of_affine : ∀ {X : Scheme.{v}} {M N : X.Modules}
-      (φ : M ⟶ N) (h : ∀ V : X.affineOpens, ∀ s : Γ(M, V.1), φ.app V.1 s = 0),
+      (φ : M ⟶ N) (h : ∀ V : X.affineOpens, ∀ s : Γ(M, V.val), φ.app V.val s = 0),
       φ = 0 := by
     intro X M N φ h
     apply Modules.hom_ext
@@ -130,15 +130,15 @@ theorem idealPowersReesMultiplication_component {A : Type v} [CommRing A]
     ext s
     change φ.app W s = 0
     refine TopCat.Sheaf.eq_of_locally_eq' ⟨N.presheaf, N.isSheaf⟩
-      (fun i : {V : X.affineOpens // V.1 ≤ W} ↦ i.1.1) W
-      (fun i ↦ homOfLE i.2) ?_ _ _ ?_
+      (fun i : {V : X.affineOpens // V.val ≤ W} ↦ i.val.val) W
+      (fun i ↦ homOfLE i.property) ?_ _ _ ?_
     · intro x hx
       obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
-        X.isBasis_affineOpens.exists_subset_of_mem_open hx W.2
+        X.isBasis_affineOpens.exists_subset_of_mem_open hx W.is_open'
       exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨V, hV⟩, hVW⟩, hxV⟩
     · intro i
       rw [← Modules.Hom.app_presheaf_map, map_zero]
-      exact h i.1 _
+      exact h i.val _
   let G := fun n ↦ idealModuleProduct (idealSheafPower J.toModulesι n).2 F
   let j := fun n ↦ idealModuleProductι (idealSheafPower J.toModulesι n).2 F
   let φ (U : X.Opens) :=
@@ -154,8 +154,8 @@ theorem idealPowersReesMultiplication_component {A : Type v} [CommRing A]
     change X.presheaf.map (homOfLE (le_top (a := U))).op (φ ⊤ a) = φ U a
     dsimp only [φ]
     rw [← CommRingCat.comp_apply, Category.assoc, Scheme.Hom.appLE_map]
-  have hcoeff (U : X.affineOpens) : φ U.1 a ∈ J.ideal U ^ k := by
-    have he : J.ideal U = Ideal.map (φ U.1) I := by
+  have hcoeff (U : X.affineOpens) : φ U.val a ∈ J.ideal U ^ k := by
+    have he : J.ideal U = Ideal.map (φ U.val) I := by
       rw [hJ, IdealSheafData.ideal_comap_appLE _ f
         ⟨⊤, isAffineOpen_top _⟩ U le_top, IdealSheafData.ideal_top_ofIdealTop,
         Ideal.map_map]
@@ -164,40 +164,40 @@ theorem idealPowersReesMultiplication_component {A : Type v} [CommRing A]
     exact Ideal.mem_map_of_mem _ ha
   have hqc (n : ℕ) : (idealSheafPower J.toModulesι n).1.IsQuasicoherent :=
     power_quasicoherent J F n
-  have hrange (U : X.affineOpens) (s : Γ(G m, U.1)) :
-      α.app U.1 s ∈ Set.range ((j (m + k)).app U.1) := by
+  have hrange (U : X.affineOpens) (s : Γ(G m, U.val)) :
+      α.app U.val s ∈ Set.range ((j (m + k)).app U.val) := by
     let := hqc m
     let := hqc (m + k)
     rw [hscalar]
     rw [product_range_affine (idealSheafPower J.toModulesι (m + k)).2 F U]
     let H := AddSubgroup.closure {z | ∃ (d : Γ((idealSheafPower J.toModulesι
-      (m + k)).1, U.1)) (t : Γ(F, U.1)),
-      z = (Modules.unitSectionsEquiv U.1).symm
-        ((idealSheafPower J.toModulesι (m + k)).2.app U.1 d) • t}
-    have hs : (j m).app U.1 s ∈
-        AddSubgroup.closure {z | ∃ (d : Γ((idealSheafPower J.toModulesι m).1, U.1))
-          (t : Γ(F, U.1)), z = (Modules.unitSectionsEquiv U.1).symm
-            ((idealSheafPower J.toModulesι m).2.app U.1 d) • t} := by
+      (m + k)).1, U.val)) (t : Γ(F, U.val)),
+      z = (Modules.unitSectionsEquiv U.val).symm
+        ((idealSheafPower J.toModulesι (m + k)).2.app U.val d) • t}
+    have hs : (j m).app U.val s ∈
+        AddSubgroup.closure {z | ∃ (d : Γ((idealSheafPower J.toModulesι m).1, U.val))
+          (t : Γ(F, U.val)), z = (Modules.unitSectionsEquiv U.val).symm
+            ((idealSheafPower J.toModulesι m).2.app U.val d) • t} := by
       exact (Set.ext_iff.mp
         (product_range_affine (idealSheafPower J.toModulesι m).2 F U) _).mp ⟨s, rfl⟩
-    change φ U.1 a • (j m).app U.1 s ∈ H
-    generalize (j m).app U.1 s = z at hs ⊢
+    change φ U.val a • (j m).app U.val s ∈ H
+    generalize (j m).app U.val s = z at hs ⊢
     induction hs using AddSubgroup.closure_induction with
     | mem z hz =>
       obtain ⟨d, t, rfl⟩ := hz
-      have hd : (idealSheafPower J.toModulesι m).2.app U.1 d ∈ J.ideal U ^ m :=
+      have hd : (idealSheafPower J.toModulesι m).2.app U.val d ∈ J.ideal U ^ m :=
         (Set.ext_iff.mp (power_range_affine J F m U) _).mp ⟨d, rfl⟩
-      have hp : φ U.1 a *
-          (show Γ(X, U.1) from (idealSheafPower J.toModulesι m).2.app U.1 d) ∈
+      have hp : φ U.val a *
+          (show Γ(X, U.val) from (idealSheafPower J.toModulesι m).2.app U.val d) ∈
           J.ideal U ^ (m + k) := by
         rw [pow_add, mul_comm (J.ideal U ^ m)]
         exact Ideal.mul_mem_mul (hcoeff U) hd
       obtain ⟨e, he⟩ := (Set.ext_iff.mp (power_range_affine J F (m + k) U) _).mpr hp
       apply AddSubgroup.subset_closure
       refine ⟨e, t, ?_⟩
-      change φ U.1 a •
-          ((show Γ(X, U.1) from (idealSheafPower J.toModulesι m).2.app U.1 d) • t) =
-        (show Γ(X, U.1) from (idealSheafPower J.toModulesι (m + k)).2.app U.1 e) • t
+      change φ U.val a •
+          ((show Γ(X, U.val) from (idealSheafPower J.toModulesι m).2.app U.val d) • t) =
+        (show Γ(X, U.val) from (idealSheafPower J.toModulesι (m + k)).2.app U.val e) • t
       rw [← mul_smul, he]
     | zero => simp
     | add x y hx hy ihx ihy => simpa only [smul_add] using H.add_mem ihx ihy
@@ -206,9 +206,9 @@ theorem idealPowersReesMultiplication_component {A : Type v} [CommRing A]
     apply hom_zero_of_affine
     intro U s
     obtain ⟨t, ht⟩ := hrange U s
-    change (cokernel.π (j (m + k))).app U.1 (α.app U.1 s) = 0
+    change (cokernel.π (j (m + k))).app U.val (α.app U.val s) = 0
     rw [← ht]
-    exact congrArg (fun q ↦ q.app U.1 t) (cokernel.condition (j (m + k)))
+    exact congrArg (fun q ↦ q.app U.val t) (cokernel.condition (j (m + k)))
   have : Mono (j (m + k)) := by
     dsimp [j, idealModuleProductι]
     infer_instance

@@ -100,9 +100,9 @@ lemma isImmersion_homOfVector_divBasicOpen (g : V ⟶ S) [IsAffine V] {n : Type 
     (s : n → Γ(V, ⊤)) (i : n) (W : S.Opens) (hW : IsAffineOpen W)
     (hle : V.basicOpen (s i) ≤ g ⁻¹ᵁ W)
     (hgen : Subring.closure (Set.range (g.resLE W (V.basicOpen (s i)) hle).appTop ∪
-      Set.range fun j : {j : n // j ≠ i} ↦ V.divBasicOpen (s j.1) (s i)) = ⊤) :
+      Set.range fun j : {j : n // j ≠ i} ↦ V.divBasicOpen (s j.val) (s i)) = ⊤) :
     IsImmersion (AffineSpace.homOfVector ((V.basicOpen (s i)).ι ≫ g)
-      fun j : {j : n // j ≠ i} ↦ V.divBasicOpen (s j.1) (s i)) := by
+      fun j : {j : n // j ≠ i} ↦ V.divBasicOpen (s j.val) (s i)) := by
   have : IsAffine W.toScheme := hW
   have : IsAffine (V.basicOpen (s i) : Scheme.{u}) := (isAffineOpen_top V).basicOpen (s i)
   have := AffineSpace.isClosedImmersion_homOfVector (m := {j : n // j ≠ i})

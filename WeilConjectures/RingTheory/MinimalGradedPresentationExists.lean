@@ -181,7 +181,7 @@ theorem exists_minimal_graded_presentation (k : Type u) [Field k]
     have hi : iSupIndep A := by
       intro j
       have hd : Disjoint (Finsupp.supported k k {z | δ z = j})
-          (⨆ l : {l : ℤ // l ≠ j}, Finsupp.supported k k {z | δ z = l.1}) := by
+          (⨆ l : {l : ℤ // l ≠ j}, Finsupp.supported k k {z | δ z = l.val}) := by
         rw [← Finsupp.supported_iUnion]
         apply Finsupp.disjoint_supported_supported
         apply Set.disjoint_left.mpr

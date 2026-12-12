@@ -228,7 +228,7 @@ lemma exists_genericEmb_eq_of_isIntegral {z : Ω}
       Subtype.ext (genericEmb_algebraMap j c).symm
     intro e
     have he : _root_.IsIntegral K e :=
-      (isIntegral_algHom_iff E.val Subtype.val_injective).1 e.2
+      (isIntegral_algHom_iff E.val Subtype.val_injective).1 e.property
     exact he.tower_top (A := AlgebraicClosure K)
   obtain ⟨c, hc⟩ := (IsAlgClosed.ringHom_bijective_of_isIntegral ε hint).2 ⟨z, hz⟩
   exact ⟨c, congrArg Subtype.val hc⟩
@@ -236,14 +236,14 @@ lemma exists_genericEmb_eq_of_isIntegral {z : Ω}
 omit [Finite K] [C.Over (Spec (.of K))] [IsCurve (C ↘ Spec (.of K))]
   [GeometricallyConnected (C ↘ Spec (.of K))]
   [ConnectedSpace C] [Smooth (C ↘ Spec (.of K))] [j.IsOver (Spec (.of K))] in
-lemma constantCoverPoint_congr (A : FiniteEtaleAlgebra K) {ψ ψ' : A.1 →+* Ω} (h : ψ = ψ')
-    (hψ : ψ.comp (algebraMap K A.1) = genericStructHom (U ↘ Spec (.of K)) j)
-    (hψ' : ψ'.comp (algebraMap K A.1) = genericStructHom (U ↘ Spec (.of K)) j) :
+lemma constantCoverPoint_congr (A : FiniteEtaleAlgebra K) {ψ ψ' : A.val →+* Ω} (h : ψ = ψ')
+    (hψ : ψ.comp (algebraMap K A.val) = genericStructHom (U ↘ Spec (.of K)) j)
+    (hψ' : ψ'.comp (algebraMap K A.val) = genericStructHom (U ↘ Spec (.of K)) j) :
     constantCoverPoint j A ψ hψ = constantCoverPoint j A ψ' hψ' := by
   subst h
   rfl
 
-lemma FiniteEtaleAlgebra.frobenius_pow_apply (A : FiniteEtaleAlgebra K) (m : ℕ) (x : A.1) :
+lemma FiniteEtaleAlgebra.frobenius_pow_apply (A : FiniteEtaleAlgebra K) (m : ℕ) (x : A.val) :
     (A.frobenius ^ m) x = x ^ (Nat.card K ^ m) := by
   induction m with
   | zero => simp
@@ -266,7 +266,7 @@ lemma geometricFrobeniusAlgEquivOfAlgebraic_pow_apply_pow [Fintype K] (n : ℕ)
 /-- A Galois lift of a Frobenius power makes a boundary chart compatible with its geometric
 residue point. -/
 private lemma exists_boundaryChart_galois_compatible (x : C.finitePoints)
-    (c : BoundaryChart (C ↘ Spec (.of K)) j x.1) :
+    (c : BoundaryChart (C ↘ Spec (.of K)) j x.val) :
     ∃ (σ : Gal(Ω/C.functionField)) (n : ℕ),
       (∀ y, σ (genericEmb (U ↘ Spec (.of K)) j y) = genericEmb (U ↘ Spec (.of K)) j
         (letI := Fintype.ofFinite K
@@ -281,14 +281,14 @@ private lemma exists_boundaryChart_galois_compatible (x : C.finitePoints)
       (algebraMap Γ(C, c.W) Ω).comp (sectionsStructHom (k₀ := K) hW) := by
     rw [genericEmb_comp_algebraMap, genericStructHom_eq j hW]
   obtain ⟨ι₀, hι₀k, hι₀⟩ := exists_residueField_emb_compatible hW c.point x c.mem _ hε₀
-  have : Finite (C.residueField x.1) := C.mem_finitePoints.1 x.2
+  have : Finite (C.residueField x.val) := C.mem_finitePoints.1 x.property
   obtain ⟨i, hi⟩ := FiniteField.exists_apply_eq_pow_card_pow_of_comp_eq
-    ((C ↘ Spec (.of K)).residueFieldAlgebraMap x.1)
+    ((C ↘ Spec (.of K)).residueFieldAlgebraMap x.val)
     (hι₀k.trans (Scheme.Hom.geometricFiberPointEmb_comp_residueFieldAlgebraMap _ x).symm)
-  let := ((C ↘ Spec (.of K)).residueFieldAlgebraMap x.1).toAlgebra
-  have : Module.Finite K (C.residueField x.1) := Module.Finite.of_finite
-  have hE : Nat.card (C.residueField x.1) =
-      Fintype.card K ^ Module.finrank K (C.residueField x.1) := by
+  let := ((C ↘ Spec (.of K)).residueFieldAlgebraMap x.val).toAlgebra
+  have : Module.Finite K (C.residueField x.val) := Module.Finite.of_finite
+  have hE : Nat.card (C.residueField x.val) =
+      Fintype.card K ^ Module.finrank K (C.residueField x.val) := by
     rw [Module.natCard_eq_pow_finrank (K := K), Nat.card_eq_fintype_card]
   obtain ⟨n, -, hn⟩ := FiniteField.exists_geometricFrobeniusAlgEquivOfAlgebraic_pow_apply_eq K
     (AlgebraicClosure K) Module.finrank_pos hE ι₀ i
@@ -327,7 +327,7 @@ theorem mem_weilGroup_of_forall_genericEmb (σ : Gal(Ω/C.functionField)) (n : �
   obtain ⟨y₀, rfl⟩ := (ConcreteCategory.bijective_of_isIso
     ((genericPath j sU).hom.app (constantCover (U ↘ Spec (.of K)) A))).2 y
   obtain ⟨ψ, hψ, rfl⟩ : ∃ ψ hψ, y₀ = constantCoverPoint j A ψ hψ :=
-    ⟨_, (fiberConstantCoverEquiv (U ↘ Spec (.of K)) (genericBasePoint j) A y₀).2,
+    ⟨_, (fiberConstantCoverEquiv (U ↘ Spec (.of K)) (genericBasePoint j) A y₀).property,
       ((fiberConstantCoverEquiv (U ↘ Spec (.of K)) (genericBasePoint j) A).symm_apply_apply
         y₀).symm⟩
   simp only [toAdd_ofAdd, zpow_natCast]
@@ -336,13 +336,13 @@ theorem mem_weilGroup_of_forall_genericEmb (σ : Gal(Ω/C.functionField)) (n : �
   congr 1
   refine constantCoverPoint_congr j A (RingHom.ext fun a ↦ ?_) _ _
   let := (genericStructHom (U ↘ Spec (.of K)) j).toAlgebra
-  let ψK : A.1 →ₐ[K] Ω := { toRingHom := ψ, commutes' := RingHom.congr_fun hψ }
-  set b := ((A.frobenius.symm ^ n : A.1 ≃ₐ[K] A.1)) a
+  let ψK : A.val →ₐ[K] Ω := { toRingHom := ψ, commutes' := RingHom.congr_fun hψ }
+  set b := ((A.frobenius.symm ^ n : A.val ≃ₐ[K] A.val)) a
   have hab : a = b ^ (Nat.card K ^ n) := by
-    have hinv : (A.frobenius.symm ^ n : A.1 ≃ₐ[K] A.1) = (A.frobenius ^ n)⁻¹ := by
+    have hinv : (A.frobenius.symm ^ n : A.val ≃ₐ[K] A.val) = (A.frobenius ^ n)⁻¹ := by
       rw [← AlgEquiv.aut_inv, inv_pow]
     rw [← FiniteEtaleAlgebra.frobenius_pow_apply]
-    change a = (A.frobenius ^ n) ((A.frobenius.symm ^ n : A.1 ≃ₐ[K] A.1) a)
+    change a = (A.frobenius ^ n) ((A.frobenius.symm ^ n : A.val ≃ₐ[K] A.val) a)
     rw [hinv, ← AlgEquiv.mul_apply, mul_inv_cancel, AlgEquiv.one_apply]
   obtain ⟨c, hc⟩ := exists_genericEmb_eq_of_isIntegral j (z := ψ b)
     ((Algebra.IsIntegral.isIntegral (R := K) b).map ψK)
@@ -357,13 +357,13 @@ variable [SmoothOfRelativeDimension 1 (C ↘ Spec (.of K))]
 omit [IsCurve (U ↘ Spec (.of K))] [SmoothOfRelativeDimension 1 (C ↘ Spec (.of K))] in
 /-- A compatible Galois conjugate of a chart gives a boundary neighbourhood for the conjugated
 Frobenius lift. -/
-private lemma nonempty_boundaryChart_conjugate (x : C.finitePoints) (hz : x.1 ∉ Set.range j.base)
-    (c : BoundaryChart (C ↘ Spec (.of K)) j x.1) (σF : Gal(Ω/C.functionField))
+private lemma nonempty_boundaryChart_conjugate (x : C.finitePoints) (hz : x.val ∉ Set.range j.base)
+    (c : BoundaryChart (C ↘ Spec (.of K)) j x.val) (σF : Gal(Ω/C.functionField))
     (hσF : σF • c.point = c.point)
     (hFk : ∀ y, σF (genericEmb (U ↘ Spec (.of K)) j y) = genericEmb (U ↘ Spec (.of K)) j
       (letI := Fintype.ofFinite K
        (FiniteField.geometricFrobeniusAlgEquivOfAlgebraic K (AlgebraicClosure K) ^
-        (C ↘ Spec (.of K)).degreeOver x.1) y)) :
+        (C ↘ Spec (.of K)).degreeOver x.val) y)) :
     ∃ (σ : Gal(Ω/C.functionField)) (n : ℤ),
       (genericGaloisMap j sU GU σ, Multiplicative.ofAdd n) ∈
         weilGroup (U ↘ Spec (.of K)) sU GU ∧
@@ -401,7 +401,7 @@ closed point `x`, there is `σ ∈ Gal(Ω / k(C))` whose image in `π₁(U₀)` 
 a strictly henselian neighbourhood of the boundary point, for its inertia group `σ I_z σ⁻¹` and
 the conjugate `σ σ_F σ⁻¹` of the residue Frobenius lift. -/
 theorem exists_boundaryNeighbourhood_conj (z : ↥((Set.range j.base)ᶜ)) (x : C.finitePoints)
-    (hx : x.1 = z.1) :
+    (hx : x.val = z.val) :
     ∃ (σ : Gal(Ω/C.functionField)) (n : ℤ),
       (genericGaloisMap j sU GU σ, Multiplicative.ofAdd n) ∈
         weilGroup (U ↘ Spec (.of K)) sU GU ∧

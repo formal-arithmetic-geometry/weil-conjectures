@@ -206,7 +206,7 @@ variable {X : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.h
 
 namespace ContinuousMapRingObj
 
-variable (K : BoundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.1) X.left))
+variable (K : BoundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.val) X.left))
 
 /-- The *stalk map* `v_x : K_x ⟶ K_x` of a coefficient map `v : Lh^* K ⟶ K` with
 `E`-coefficients at a rational point `x` fixed by `h`:
@@ -415,8 +415,8 @@ theorem constructibleToPadicAlgCl_map_zsmul_pow_compactPullback_app_comp {Φ : X
             (𝐓 X).map θ) m := by
   refine map_conj_aux (boundedConstructibleExtendScalars (point k).left ℓ E)
     (constructibleToPadicAlgCl (point k).left ℓ E) _ _
-    (s₀ := (End.of ((PadicIntegersRingObj.compactPullback ℓ E.1 Φ).app K₀ ≫
-      (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 (toPoint X)).map θ) ^ m).asHom)
+    (s₀ := (End.of ((PadicIntegersRingObj.compactPullback ℓ E.val Φ).app K₀ ≫
+      (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val (toPoint X)).map θ) ^ m).asHom)
     ?_ (integersToPadicAlgCl_map_pow_compactPullback_app_comp ℓ E K₀ θ m)
   refine zsmul_pow_eq_conj_aux (boundedConstructibleExtendScalars (point k).left ℓ E) _ ?_ m
   exact zsmul_eq_conj_of_eq_aux (boundedConstructibleExtendScalars (point k).left ℓ E)
@@ -486,7 +486,8 @@ theorem ContinuousMapRingObj.trace_pow_compactFrobenius_eq_sum [IsAlgClosed k] {
         (ContinuousMapRingObj.boundedConstructibleLowerShriek ℓ E (toPoint X)).map φ.hom) ^
           m).asHom =
       ∑ x : FixedPoint Φ m, trace (ContinuousMapRingObj.graphStalkMap ℓ E K
-        (frobeniusIterate Φ m) (frobeniusCoefficientIterate (ℓ := ℓ) φ.hom m) x.1 x.2) := by
+        (frobeniusIterate Φ m) (frobeniusCoefficientIterate (ℓ := ℓ) φ.hom m) x.val x.property) :=
+            by
   have h := exists_integralModel_frobeniusCorrespondence ℓ E Φ K φ.hom
   refine h.elim fun K₀ h ↦ h.elim fun e h ↦ h.elim fun N h ↦ h.elim fun θ hθ ↦ ?_
   let T' := constructibleToPadicAlgCl (point k).left ℓ E
@@ -495,10 +496,10 @@ theorem ContinuousMapRingObj.trace_pow_compactFrobenius_eq_sum [IsAlgClosed k] {
   let : ExactPairing (T'.obj A) (T'.obj Aᘁ) := ExactPairing.map T' A Aᘁ
   let hTA : HasRightDual (T'.obj A) := ⟨T'.obj Aᘁ⟩
   let hTx : ∀ x : FixedPoint Φ m,
-      HasRightDual (T'.obj ((boundedConstructibleUpperStar 𝔼 ℓ x.1).obj K)) := fun x ↦
-    letI := ExactPairing.map T' ((boundedConstructibleUpperStar 𝔼 ℓ x.1).obj K)
-      ((boundedConstructibleUpperStar 𝔼 ℓ x.1).obj K)ᘁ
-    ⟨T'.obj ((boundedConstructibleUpperStar 𝔼 ℓ x.1).obj K)ᘁ⟩
+      HasRightDual (T'.obj ((boundedConstructibleUpperStar 𝔼 ℓ x.val).obj K)) := fun x ↦
+    letI := ExactPairing.map T' ((boundedConstructibleUpperStar 𝔼 ℓ x.val).obj K)
+      ((boundedConstructibleUpperStar 𝔼 ℓ x.val).obj K)ᘁ
+    ⟨T'.obj ((boundedConstructibleUpperStar 𝔼 ℓ x.val).obj K)ᘁ⟩
   have hR := (nonempty_hasRightDual_point ℓ k
     ((CondensedRing.boundedConstructibleLowerShriek ℓ (toPoint X)).obj ((𝐓 X).obj K₀))).some
   have hRx : ∀ x : RationalPoint X,
@@ -507,18 +508,18 @@ theorem ContinuousMapRingObj.trace_pow_compactFrobenius_eq_sum [IsAlgClosed k] {
   let u := (ContinuousMapRingObj.boundedConstructibleLowerShriek ℓ E (toPoint X)).mapIso e.symm ≪≫
     ((boundedConstructibleLowerShriekExtendScalarsIso ℓ E (toPoint X)).app K₀).symm
   let ux : ∀ x : FixedPoint Φ m, _ := fun x ↦
-    (boundedConstructibleUpperStar 𝔼 ℓ x.1).mapIso e.symm ≪≫
-      ((boundedConstructibleUpperStarExtendScalarsIso ℓ E x.1).app K₀).symm
+    (boundedConstructibleUpperStar 𝔼 ℓ x.val).mapIso e.symm ≪≫
+      ((boundedConstructibleUpperStarExtendScalarsIso ℓ E x.val).app K₀).symm
   have hF : trace (CondensedRing.frobeniusCompactOperator ℓ ψ' m) =
       ∑ x : FixedPoint Φ m, trace (Correspondence.graphStalkMap ((𝐓 X).obj K₀)
-        (frobeniusIterate Φ m) (frobeniusCoefficientIterate ψ' m) x.1 x.2) :=
+        (frobeniusIterate Φ m) (frobeniusCoefficientIterate ψ' m) x.val x.property) :=
     trace_frobeniusCompactOperator_eq_sum ℓ hΦ ((𝐓 X).obj K₀) ψ' hm
   let W : T'.obj A ≅
       (CondensedRing.boundedConstructibleLowerShriek ℓ (toPoint X)).obj ((𝐓 X).obj K₀) :=
     T'.mapIso u ≪≫ (lowerShriekIntegersToPadicAlgClIso ℓ E (toPoint X)).app K₀
-  let Wx : ∀ x : FixedPoint Φ m, T'.obj ((boundedConstructibleUpperStar 𝔼 ℓ x.1).obj K) ≅
-      (boundedConstructibleUpperStar ℚ̄ ℓ x.1).obj ((𝐓 X).obj K₀) := fun x ↦
-    T'.mapIso (ux x) ≪≫ (boundedConstructibleUpperStarIntegersToPadicAlgClIso ℓ E x.1).app K₀
+  let Wx : ∀ x : FixedPoint Φ m, T'.obj ((boundedConstructibleUpperStar 𝔼 ℓ x.val).obj K) ≅
+      (boundedConstructibleUpperStar ℚ̄ ℓ x.val).obj ((𝐓 X).obj K₀) := fun x ↦
+    T'.mapIso (ux x) ≪≫ (boundedConstructibleUpperStarIntegersToPadicAlgClIso ℓ E x.val).app K₀
   have key := trace_eq_sum_of_map_aux (D := Dᵇc((point k).left)⟦𝔼⟧)
     (D' := Dᵇc((point k).left)⟦ℚ̄⟧) (T' := T') (ι := FixedPoint Φ m)
     (hT := injective_unitEndRingHom_constructibleToPadicAlgCl ℓ E)
@@ -528,14 +529,14 @@ theorem ContinuousMapRingObj.trace_pow_compactFrobenius_eq_sum [IsAlgClosed k] {
       (ContinuousMapRingObj.boundedConstructibleLowerShriek ℓ E (toPoint X)).map φ.hom) ^ m).asHom)
     (c := CondensedRing.frobeniusCompactOperator ℓ ψ' m) (hQ := hA) (hTQ := hTA) (hR := hR) (W := W)
     (hW := constructibleToPadicAlgCl_map_zsmul_pow_compactPullback_app_comp ℓ E e hθ m)
-    (Qx := fun x ↦ (boundedConstructibleUpperStar 𝔼 ℓ x.1).obj K)
-    (Rx := fun x ↦ (boundedConstructibleUpperStar ℚ̄ ℓ x.1).obj ((𝐓 X).obj K₀))
+    (Qx := fun x ↦ (boundedConstructibleUpperStar 𝔼 ℓ x.val).obj K)
+    (Rx := fun x ↦ (boundedConstructibleUpperStar ℚ̄ ℓ x.val).obj ((𝐓 X).obj K₀))
     (s := fun x ↦ ContinuousMapRingObj.graphStalkMap ℓ E K (frobeniusIterate Φ m)
-      (frobeniusCoefficientIterate (ℓ := ℓ) φ.hom m) x.1 x.2)
+      (frobeniusCoefficientIterate (ℓ := ℓ) φ.hom m) x.val x.property)
     (cx := fun x ↦ Correspondence.graphStalkMap ((𝐓 X).obj K₀) (frobeniusIterate Φ m)
-      (frobeniusCoefficientIterate ψ' m) x.1 x.2) (hQx := fun x ↦ hK x.1) (hTQx := hTx)
-    (hRx := fun x ↦ hRx x.1) (Wx := Wx)
-    (hWx := fun x ↦ constructibleToPadicAlgCl_map_zsmul_graphStalkMap ℓ E e hθ hm x.1 x.2)
+      (frobeniusCoefficientIterate ψ' m) x.val x.property) (hQx := fun x ↦ hK x.val) (hTQx := hTx)
+    (hRx := fun x ↦ hRx x.val) (Wx := Wx)
+    (hWx := fun x ↦ constructibleToPadicAlgCl_map_zsmul_graphStalkMap ℓ E e hθ hm x.val x.property)
     (h := hF)
   exact key
 

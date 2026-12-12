@@ -232,14 +232,14 @@ first Čech cohomology of `F` vanishes. Then `I(V) → Q(V)` is surjective. -/
 theorem surjective_app_of_exactAt_cechComplex_one
     {S : ShortComplex (CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})}
     (hS : S.ShortExact) {V : Opens X}
-    (hV : ∀ W : V → Opens X, (∀ x, x.1 ∈ W x) → ∃ (n : ℕ) (U : Fin n → Opens X),
+    (hV : ∀ W : V → Opens X, (∀ x, x.val ∈ W x) → ∃ (n : ℕ) (U : Fin n → Opens X),
       iSup U = V ∧ (∀ i, ∃ x, U i ≤ W x) ∧ ((cechComplex U).obj S.X₁.obj).ExactAt 1) :
     Function.Surjective (S.g.hom.app (op V)) := by
   intro s
   choose W hWV t ht hxW using TopCat.Sheaf.exists_app_g_eq_map hS V s
-  obtain ⟨m, U, hUV, hUW, hU⟩ := hV (fun x ↦ W x.1 x.2) (fun x ↦ hxW x.1 x.2)
+  obtain ⟨m, U, hUV, hUW, hU⟩ := hV (fun x ↦ W x.val x.property) (fun x ↦ hxW x.val x.property)
   choose ι hι using hUW
-  have hW (z : Fin 1 → Fin m) : ⨅ l, U (z l) ≤ W (ι (z 0)).1 (ι (z 0)).2 :=
+  have hW (z : Fin 1 → Fin m) : ⨅ l, U (z l) ≤ W (ι (z 0)).val (ι (z 0)).property :=
     (iInf_le _ 0).trans (hι _)
   have hV' (z : Fin 1 → Fin m) : ⨅ l, U (z l) ≤ V := (hW z).trans (hWV _ _)
   let a : ((cechComplex U).obj S.X₂.obj).X 0 := fun z ↦
@@ -307,7 +307,7 @@ cohomology of `F` vanishes, then `I(V) → Q(V)` is surjective for every `V` in 
 lemma surjective_app_of_exactAt_cechComplex
     {S : ShortComplex (CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})}
     (hS : S.ShortExact) (B : Opens X → Prop) (𝒞 : ∀ {n : ℕ}, (Fin n → Opens X) → Prop)
-    (hcov : ∀ V, B V → ∀ W : V → Opens X, (∀ x, x.1 ∈ W x) → ∃ (n : ℕ) (U : Fin n → Opens X),
+    (hcov : ∀ V, B V → ∀ W : V → Opens X, (∀ x, x.val ∈ W x) → ∃ (n : ℕ) (U : Fin n → Opens X),
       𝒞 U ∧ iSup U = V ∧ ∀ i, ∃ x, U i ≤ W x)
     (hF : ∀ {n : ℕ} (U : Fin n → Opens X), 𝒞 U → ((cechComplex U).obj S.X₁.obj).ExactAt 1)
     (V : Opens X) (hV : B V) : Function.Surjective (S.g.hom.app (op V)) :=
@@ -327,7 +327,7 @@ theorem subsingleton_H_succ_of_exactAt_cechComplex
     (B : Opens X → Prop) (𝒞 : ∀ {n : ℕ}, (Fin n → Opens X) → Prop) (hB : B ⊤)
     (h𝒞 : ∀ {n : ℕ} (U : Fin n → Opens X), 𝒞 U → ∀ (k : ℕ) (y : Fin (k + 1) → Fin n),
       B (⨅ l, U (y l)))
-    (hcov : ∀ V, B V → ∀ W : V → Opens X, (∀ x, x.1 ∈ W x) → ∃ (n : ℕ) (U : Fin n → Opens X),
+    (hcov : ∀ V, B V → ∀ W : V → Opens X, (∀ x, x.val ∈ W x) → ∃ (n : ℕ) (U : Fin n → Opens X),
       𝒞 U ∧ iSup U = V ∧ ∀ i, ∃ x, U i ≤ W x)
     (hF : ∀ {n : ℕ} (U : Fin n → Opens X), 𝒞 U → ∀ q : ℕ,
       ((cechComplex U).obj F.obj).ExactAt (q + 1))

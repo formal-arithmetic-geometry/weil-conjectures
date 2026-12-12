@@ -69,16 +69,16 @@ variable {X : Scheme.{u}} (A : RelativeProjAlgebra X)
 
 /-- The actual section ring of the input algebra on an affine open, not a chosen model. -/
 abbrev sections (V : X.affineOpens) : CommRingCat.{u} :=
-  A.algebra.obj.right.obj.obj (op V.1)
+  A.algebra.obj.right.obj.obj (op V.val)
 
 /-- The homogeneous section subgroup is the image of the homogeneous-sheaf inclusion. -/
 def sectionGrade (V : X.affineOpens) (n : ℕ) : AddSubgroup (A.sections V) :=
-  (((Sigma.ι A.piece n ≫ A.decomposition.hom).val.app (op V.1)).hom.toAddMonoidHom).range
+  (((Sigma.ι A.piece n ≫ A.decomposition.hom).val.app (op V.val)).hom.toAddMonoidHom).range
 
 /-- The degree-zero unit belongs to the degree-zero subgroup. -/
 theorem sectionGrade_one (V : X.affineOpens) : 1 ∈ A.sectionGrade V 0 := by
-  refine ⟨A.graded.unit.val.app (op V.1) (1 : Γ(X, V.1)), ?_⟩
-  simpa using A.unit_eq V.1 1
+  refine ⟨A.graded.unit.val.app (op V.val) (1 : Γ(X, V.val)), ?_⟩
+  simpa using A.unit_eq V.val 1
 
 /-- Homogeneous multiplication adds degrees. -/
 theorem sectionGrade_mul (V : X.affineOpens) (m n : ℕ)
@@ -86,24 +86,24 @@ theorem sectionGrade_mul (V : X.affineOpens) (m n : ℕ)
     a * b ∈ A.sectionGrade V (m + n) := by
   obtain ⟨a, rfl⟩ := ha
   obtain ⟨b, rfl⟩ := hb
-  exact ⟨A.graded.mul m n V.1 a b, A.mul_eq V.1 m n a b⟩
+  exact ⟨A.graded.mul m n V.val a b, A.mul_eq V.val m n a b⟩
 
 private def homogeneousProjection (n : ℕ) :
     (A.algebra.obj.toModule : X.Modules) ⟶ (A.algebra.obj.toModule : X.Modules) :=
   A.decomposition.inv ≫ Sigma.π A.piece n ≫ Sigma.ι A.piece n ≫ A.decomposition.hom
 
 private theorem homogeneousProjection_mem (n : ℕ) (V : X.affineOpens) (a : A.sections V) :
-    (Scheme.Modules.Hom.app (X := X) (homogeneousProjection A n)) V.1 a ∈ A.sectionGrade V n := by
-  exact ⟨(A.decomposition.inv ≫ Sigma.π A.piece n).app V.1 a, rfl⟩
+    (Scheme.Modules.Hom.app (X := X) (homogeneousProjection A n)) V.val a ∈ A.sectionGrade V n := by
+  exact ⟨(A.decomposition.inv ≫ Sigma.π A.piece n).app V.val a, rfl⟩
 
 private theorem homogeneousProjection_eq (n : ℕ) (V : X.affineOpens) (a : A.sections V)
     (ha : a ∈ A.sectionGrade V n) : (Scheme.Modules.Hom.app (X := X) (homogeneousProjection A n))
-      V.1 a = a := by
+      V.val a = a := by
   obtain ⟨a, rfl⟩ := ha
   have hp : (Sigma.ι A.piece n ≫ A.decomposition.hom) ≫ homogeneousProjection A n =
       Sigma.ι A.piece n ≫ A.decomposition.hom := by
     simp [homogeneousProjection]
-  exact congrArg (fun f ↦ f.app V.1 a) hp
+  exact congrArg (fun f ↦ f.app V.val a) hp
 
 private theorem inclusion_homogeneousProjection (i j : ℕ) :
     (Sigma.ι A.piece i ≫ A.decomposition.hom) ≫ homogeneousProjection A j =
@@ -182,7 +182,7 @@ private theorem finite_sections_of_local_presentations
     (U : X.Opens) (hU : IsCompact (U : Set X)) (s : G.obj.obj (op U)) :
     ∃ S : Finset ℕ, s = ∑ i ∈ S, (p i).hom.app (op U) s := by
   classical
-  choose W hW hxW T a he using fun x : U ↦ hloc U s x.1 x.2
+  choose W hW hxW T a he using fun x : U ↦ hloc U s x.val x.property
   have hcov : (U : Set X) ⊆ ⋃ x : U, (W x : Set X) := by
     intro x hx
     exact Set.mem_iUnion.mpr ⟨⟨x, hx⟩, hxW ⟨x, hx⟩⟩
@@ -212,13 +212,13 @@ private theorem finite_sections_of_local_presentations
 
 private theorem finite_sections (V : X.affineOpens) (s : A.sections V) :
     ∃ S : Finset ℕ, s = ∑ i ∈ S, (Scheme.Modules.Hom.app (X := X)
-      (homogeneousProjection A i)) V.1 s := by
+      (homogeneousProjection A i)) V.val s := by
   let H := SheafOfModules.toSheaf X.ringCatSheaf
   exact finite_sections_of_local_presentations
     (fun i ↦ H.obj (A.piece i)) (H.obj A.algebra.obj.toModule)
     (fun i ↦ H.map (Sigma.ι A.piece i ≫ A.decomposition.hom))
     (fun i ↦ H.map (homogeneousProjection A i)) (projection_inclusion_apply A)
-    (locally_finite_sections A) V.1 V.2.isCompact s
+    (locally_finite_sections A) V.val V.property.isCompact s
 
 /-- On an affine open the homogeneous section subgroups are an internal direct sum. -/
 theorem sectionGrade_internal (V : X.affineOpens) :
@@ -226,7 +226,7 @@ theorem sectionGrade_internal (V : X.affineOpens) :
   classical
   let f := DirectSum.coeAddMonoidHom (A.sectionGrade V)
   have hp (n : ℕ) (t : ⨁ i, A.sectionGrade V i) :
-      (Scheme.Modules.Hom.app (X := X) (homogeneousProjection A n)) V.1 (f t) = (t n : A.sections
+      (Scheme.Modules.Hom.app (X := X) (homogeneousProjection A n)) V.val (f t) = (t n : A.sections
         V) := by
     induction t using DirectSum.induction_on with
     | zero => simp [f]
@@ -237,9 +237,9 @@ theorem sectionGrade_internal (V : X.affineOpens) :
           exact homogeneousProjection_eq A i V a a.property
         · obtain ⟨b, hb⟩ := a.property
           rw [← hb]
-          change (Scheme.Modules.Hom.app (X := X) (homogeneousProjection A n)) V.1
-            ((Sigma.ι A.piece i ≫ A.decomposition.hom).app V.1 b) = 0
-          simpa only [ite_eq_right h] using projection_inclusion_apply A V.1 i n b
+          change (Scheme.Modules.Hom.app (X := X) (homogeneousProjection A n)) V.val
+            ((Sigma.ι A.piece i ≫ A.decomposition.hom).app V.val b) = 0
+          simpa only [ite_eq_right h] using projection_inclusion_apply A V.val i n b
     | add t s ht hs =>
         simp only [map_add, ht, hs, DirectSum.add_apply]
         rfl
@@ -252,7 +252,7 @@ theorem sectionGrade_internal (V : X.affineOpens) :
   · intro s
     obtain ⟨S, hS⟩ := finite_sections A V s
     refine ⟨∑ i ∈ S, DirectSum.of (fun i ↦ A.sectionGrade V i) i
-      ⟨(Scheme.Modules.Hom.app (X := X) (homogeneousProjection A i)) V.1 s,
+      ⟨(Scheme.Modules.Hom.app (X := X) (homogeneousProjection A i)) V.val s,
         homogeneousProjection_mem A i V s⟩, ?_⟩
     simpa only [map_sum, DirectSum.coeAddMonoidHom_of] using hS.symm
 
@@ -288,27 +288,27 @@ theorem irrelevant_le {V W : X.affineOpens} (h : W ≤ V) :
   intro n hn b hb
   let F : X.Modules := A.algebra.obj.toModule
   let : F.IsQuasicoherent := A.algebra.property
-  let : Algebra Γ(X, V.1) Γ(X, W.1) :=
+  let : Algebra Γ(X, V.val) Γ(X, W.val) :=
     (X.presheaf.map (homOfLE (X := X.Opens) h).op).hom.toAlgebra
-  let : Module Γ(X, V.1) Γ(F, W.1) :=
+  let : Module Γ(X, V.val) Γ(F, W.val) :=
     Module.compHom _ (X.presheaf.map (homOfLE (X := X.Opens) h).op).hom
   obtain ⟨c, hc, _, ht⟩ :=
     Scheme.Modules.quasiCoherent_affine_section_baseChange X F W V h
   let I := (HomogeneousIdeal.irrelevant (A.sectionGrade V)).map (A.restriction h)
-  have hm (t : Γ(F, V.1) ⊗[Γ(X, V.1)] Γ(X, W.1)) :
-      (Scheme.Modules.Hom.app (X := X) (homogeneousProjection A n)) W.1 (c t) ∈ I := by
+  have hm (t : Γ(F, V.val) ⊗[Γ(X, V.val)] Γ(X, W.val)) :
+      (Scheme.Modules.Hom.app (X := X) (homogeneousProjection A n)) W.val (c t) ∈ I := by
     induction t using TensorProduct.inductionOn with
     | tmul a r =>
         rw [ht, Scheme.Modules.Hom.app_smul]
-        have he : (Scheme.Modules.Hom.app (X := X) (homogeneousProjection A n)) W.1
+        have he : (Scheme.Modules.Hom.app (X := X) (homogeneousProjection A n)) W.val
             (F.presheaf.map (homOfLE (X := X.Opens) h).op a) =
             F.presheaf.map (homOfLE (X := X.Opens) h).op
-              ((Scheme.Modules.Hom.app (X := X) (homogeneousProjection A n)) V.1 a) := by
+              ((Scheme.Modules.Hom.app (X := X) (homogeneousProjection A n)) V.val a) := by
           exact (congrArg (fun f ↦ f a)
             ((homogeneousProjection A n).val.naturality (homOfLE (X := X.Opens) h).op))
         rw [he]
-        change (A.algebra.obj.hom.hom.app (op W.1)).hom r *
-          A.restriction h ((Scheme.Modules.Hom.app (X := X) (homogeneousProjection A n)) V.1 a) ∈
+        change (A.algebra.obj.hom.hom.app (op W.val)).hom r *
+          A.restriction h ((Scheme.Modules.Hom.app (X := X) (homogeneousProjection A n)) V.val a) ∈
             I.toIdeal
         exact I.toIdeal.mul_mem_left _ (Ideal.mem_map_of_mem (A.restriction h)
           (HomogeneousIdeal.mem_irrelevant_of_mem _ hn (homogeneousProjection_mem A n V a)))
@@ -318,13 +318,13 @@ theorem irrelevant_le {V W : X.affineOpens} (h : W ≤ V) :
   simpa only [htb, homogeneousProjection_eq A n W b hb] using hm t
 
 /-- The structural unit of the section algebra has degree zero. -/
-theorem unit_mem (V : X.affineOpens) (r : Γ(X, V.1)) :
-    (A.algebra.obj.hom.hom.app (op V.1)).hom r ∈ A.sectionGrade V 0 := by
-  exact ⟨A.graded.unit.val.app (op V.1) r, A.unit_eq V.1 r⟩
+theorem unit_mem (V : X.affineOpens) (r : Γ(X, V.val)) :
+    (A.algebra.obj.hom.hom.app (op V.val)).hom r ∈ A.sectionGrade V 0 := by
+  exact ⟨A.graded.unit.val.app (op V.val) r, A.unit_eq V.val r⟩
 
 /-- The base-ring homomorphism into degree zero; it need not be an isomorphism. -/
-def unitZero (V : X.affineOpens) : Γ(X, V.1) →+* A.sectionGrade V 0 where
-  toFun r := ⟨(A.algebra.obj.hom.hom.app (op V.1)).hom r, A.unit_mem V r⟩
+def unitZero (V : X.affineOpens) : Γ(X, V.val) →+* A.sectionGrade V 0 where
+  toFun r := ⟨(A.algebra.obj.hom.hom.app (op V.val)).hom r, A.unit_mem V r⟩
   map_zero' := Subtype.ext (map_zero _)
   map_one' := Subtype.ext (map_one _)
   map_add' r s := Subtype.ext (map_add _ r s)
@@ -335,9 +335,9 @@ def localProj (V : X.affineOpens) : Scheme.{u} := Proj (A.sectionGrade V)
 
 /-- The local structural map is the degree-zero Proj map followed by the spectrum map
 of the unit into degree zero and the canonical affine identification. -/
-def localBase (V : X.affineOpens) : A.localProj V ⟶ V.1.toScheme :=
+def localBase (V : X.affineOpens) : A.localProj V ⟶ V.val.toScheme :=
   Proj.toSpecZero (A.sectionGrade V) ≫ Spec.map (CommRingCat.ofHom (A.unitZero V)) ≫
-    V.2.isoSpec.inv
+    V.property.isoSpec.inv
 
 /-- The local transition is precisely the Proj map of section restriction. Its standard
 chart maps are the degree-zero homogeneous localization maps in Mathlib's `Proj.map`. -/
@@ -360,13 +360,13 @@ structure RelativeProjData {X : Scheme.{u}} (A : RelativeProjAlgebra X) where
     gluing.functor.map (homOfLE h) ≫ (localIso V).hom =
       (localIso W).hom ≫ A.localTransition h
   restrictionIso : ∀ V : X.affineOpens,
-    (gluing.toBase ⁻¹ᵁ V.1).toScheme ≅ A.localProj V
+    (gluing.toBase ⁻¹ᵁ V.val).toScheme ≅ A.localProj V
   restriction_ι : ∀ V : X.affineOpens,
     (restrictionIso V).hom ≫ (localIso V).inv ≫ colimit.ι gluing.functor V =
-      (gluing.toBase ⁻¹ᵁ V.1).ι
+      (gluing.toBase ⁻¹ᵁ V.val).ι
   restriction_over : ∀ V : X.affineOpens,
-    (restrictionIso V).hom ≫ A.localBase V ≫ V.1.ι =
-      (gluing.toBase ⁻¹ᵁ V.1).ι ≫ gluing.toBase
+    (restrictionIso V).hom ≫ A.localBase V ≫ V.val.ι =
+      (gluing.toBase ⁻¹ᵁ V.val).ι ≫ gluing.toBase
   restriction_compatibility : ∀ (V W : X.affineOpens) (h : W ≤ V),
     (restrictionIso W).inv ≫
         gluing.glued.homOfLE (gluing.toBase.preimage_mono h) ≫

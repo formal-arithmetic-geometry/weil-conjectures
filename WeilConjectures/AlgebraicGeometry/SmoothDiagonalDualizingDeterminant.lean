@@ -98,8 +98,8 @@ theorem smoothDiagonal_dualizing_determinant
     have := LocallyOfFiniteType.isLocallyNoetherian (pullback.fst f f)
     have := QuasiCompact.compactSpace_of_compactSpace (pullback.fst f f)
     exact {}
-  have hregular : ∀ x : X, ∃ U : (pullback f f).affineOpens, i x ∈ U.1 ∧
-      ∃ (n : ℕ) (g : Fin n → Γ(pullback f f, U.1)),
+  have hregular : ∀ x : X, ∃ U : (pullback f f).affineOpens, i x ∈ U.val ∧
+      ∃ (n : ℕ) (g : Fin n → Γ(pullback f f, U.val)),
         Ideal.span (Set.range g) = i.ker.ideal U ∧
           RingTheory.Sequence.IsKoszulRegular g := by
     intro x

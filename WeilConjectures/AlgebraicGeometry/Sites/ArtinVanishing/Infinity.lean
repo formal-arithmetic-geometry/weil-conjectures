@@ -88,7 +88,7 @@ lemma residueFieldTrdeg_Spec {K A : Type u} [Field K] [CommRing A] [Algebra K A]
   unfold residueFieldTrdeg
   let := (residueFieldHomOfOver (Spec.map (CommRingCat.ofHom (algebraMap K A))) y).toAlgebra
   refine AlgEquiv.trdeg_eq
-    { (Spec.residueFieldIso (.of A) y).commRingCatIsoToRingEquiv with commutes' := fun k ↦ ?_ }
+    (.ofCommutes (Spec.residueFieldIso (.of A) y).commRingCatIsoToRingEquiv fun k ↦ ?_)
   have h : (Scheme.ΓSpecIso (.of K)).inv ≫
       (Spec.map (CommRingCat.ofHom (algebraMap K A))).appTop ≫
         (Spec (.of A)).presheaf.germ ⊤ y trivial ≫ (Spec (.of A)).residue y ≫

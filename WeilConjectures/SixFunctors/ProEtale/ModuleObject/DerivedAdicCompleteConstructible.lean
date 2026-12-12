@@ -47,9 +47,9 @@ stated here for `ℓ ∈ 𝔪_E`, as the vanishing of `R lim (⋯ --ℓ--> K --�
 completeness for `𝔪_E`. -/
 theorem isDerivedAdicComplete_of_boundedConstructible [IsNoetherian X]
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
     (hK : boundedConstructible
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) K) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) K) :
     IsDerivedAdicComplete (ℓ : ℤ) K :=
   (DerivedCategory.isDerivedAdicComplete_iff_homology K).2 fun p ↦
     isDerivedAdicComplete_of_isConstructibleModuleObject ℓ E _ (hK.2 p)

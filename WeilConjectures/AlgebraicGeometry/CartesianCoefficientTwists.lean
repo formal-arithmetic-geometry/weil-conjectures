@@ -234,7 +234,7 @@ private instance integralSystem_forget_preservesLimit
     PreservesLimit (spIntegralTwistSystem T ℓ E)
       (Mod.forget (C := AbSheaf T)
         (D := AbSheaf T)
-        (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.1) T)) :=
+        (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.val) T)) :=
   inferInstance
 
 private instance pullback_forget_kan

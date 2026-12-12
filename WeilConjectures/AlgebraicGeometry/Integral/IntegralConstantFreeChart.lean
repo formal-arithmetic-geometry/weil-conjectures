@@ -40,10 +40,10 @@ attribute [-instance] AlgebraicGeometry.ProEtale.surjectiveTower_wEqualsLocallyB
 at the terminal object. -/
 def _root_.CategoryTheory.Functor.sectionsEquivOfIsTerminal {C : Type*} [Category C]
     {P : Cᵒᵖ ⥤ Type*} {T : C} (hT : IsTerminal T) : P.sections ≃ P.obj (op T) where
-  toFun s := s.1 (op T)
+  toFun s := s.val (op T)
   invFun x := Functor.sectionOfIsTerminal hT x
   left_inv s := Functor.sections_ext_of_isTerminal hT (by
-    change P.map (hT.from T).op (s.1 (op T)) = s.1 (op T)
+    change P.map (hT.from T).op (s.val (op T)) = s.val (op T)
     rw [hT.hom_ext (hT.from T) (𝟙 T)]
     rw [op_id, P.map_id]; rfl)
   right_inv x := by
@@ -83,7 +83,7 @@ private theorem sectionsMap_sectionsEquivOfIsTerminal_symm
     (P := M'.val.presheaf ⋙ CategoryTheory.forget _) hW).injective
   rw [Equiv.apply_symm_apply]
   change h.val.app (op W) (((Functor.sectionsEquivOfIsTerminal
-    (P := M.val.presheaf ⋙ CategoryTheory.forget _) hW).symm x).1 (op W)) = _
+    (P := M.val.presheaf ⋙ CategoryTheory.forget _) hW).symm x).val (op W)) = _
   congr 1
   exact (Functor.sectionsEquivOfIsTerminal
     (P := M.val.presheaf ⋙ CategoryTheory.forget _) hW).apply_symm_apply x

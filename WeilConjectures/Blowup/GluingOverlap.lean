@@ -102,8 +102,8 @@ lemma blowupRestrictIso_hom_blowupOverlapIso_hom {U Vi Vj : X.affineOpens} (hi :
 /-- The structure maps of the local blow-ups are compatible with the restriction maps. -/
 @[reassoc]
 lemma blowupFunctor_map_blowupNatTrans_app {U V : X.affineOpens} (hUV : U ≤ V) :
-    I.blowupFunctor.map (homOfLE hUV) ≫ I.blowupNatTrans.app V ≫ V.1.ι =
-      I.blowupNatTrans.app U ≫ U.1.ι := by
+    I.blowupFunctor.map (homOfLE hUV) ≫ I.blowupNatTrans.app V ≫ V.val.ι =
+      I.blowupNatTrans.app U ≫ U.val.ι := by
   have h := I.blowupNatTrans.naturality (homOfLE hUV)
   have hG : X.directedAffineCover.functorOfLocallyDirected.map (homOfLE hUV) =
       X.homOfLE hUV := rfl
@@ -113,8 +113,8 @@ lemma blowupFunctor_map_blowupNatTrans_app {U V : X.affineOpens} (hUV : U ≤ V)
 /-- The overlap isomorphisms are isomorphisms over `X`. -/
 lemma blowupOverlapIso_hom_structure {U Vi Vj : X.affineOpens} (hi : U ≤ Vi) (hj : U ≤ Vj) :
     (I.blowupOverlapIso hi hj).hom ≫ (I.blowupOverlapOpen hj).ι ≫ I.blowupNatTrans.app Vj ≫
-        Vj.1.ι =
-      (I.blowupOverlapOpen hi).ι ≫ I.blowupNatTrans.app Vi ≫ Vi.1.ι := by
+        Vj.val.ι =
+      (I.blowupOverlapOpen hi).ι ≫ I.blowupNatTrans.app Vi ≫ Vi.val.ι := by
   rw [blowupOverlapIso_hom_ι_assoc, blowupFunctor_map_blowupNatTrans_app,
     ← blowupRestrictIso_inv_comp, Category.assoc, blowupFunctor_map_blowupNatTrans_app]
 
@@ -141,7 +141,7 @@ lemma blowupOverlapIso_trans {U Vi Vj Vk : X.affineOpens} (hi : U ≤ Vi) (hj : 
 lemma blowupOverlapOpen_mono {W U V : X.affineOpens} (hWU : W ≤ U) (hUV : U ≤ V) :
     I.blowupOverlapOpen (hWU.trans hUV) ≤ I.blowupOverlapOpen hUV := by
   intro z hz
-  have hz' : (I.blowupNatTrans.app V z).1 ∈ W.1 :=
+  have hz' : (I.blowupNatTrans.app V z).val ∈ W.val :=
     (mem_opensRange_homOfLE (hWU.trans hUV) _).mp hz
   exact (mem_opensRange_homOfLE hUV _).mpr (hWU hz')
 

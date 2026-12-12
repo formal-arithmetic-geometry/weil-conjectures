@@ -8,6 +8,9 @@ module
 public import Mathlib.Topology.Sheaves.Abelian
 public import Mathlib.Algebra.Category.Grp.FilteredColimits
 import WeilConjectures.AlgebraicGeometry.Cohomology.OpenEmbeddingSheafPullbackMonomorphisms
+public import Mathlib.Algebra.Category.Grp.Abelian
+public import Mathlib.Algebra.Category.Grp.Colimits
+public import Mathlib.Algebra.Category.Grp.Limits
 
 /-! Auxiliary extension-by-zero adjunction for open embeddings.
 

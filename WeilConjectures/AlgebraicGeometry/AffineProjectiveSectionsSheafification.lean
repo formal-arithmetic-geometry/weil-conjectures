@@ -105,20 +105,20 @@ private theorem affine_restrictTilde_flat (Y : Scheme.{u}) [IsAffine Y]
   let e := (restrictFunctorIsoPullback Y.isoSpec.hom).app
     ((tilde.functor Γ(Y, ⊤)).obj M)
   intro V U hUV
-  let : Module Γ(Y, V.1)
-      Γ((restrictFunctor Y.isoSpec.hom).obj ((tilde.functor Γ(Y, ⊤)).obj M), U.1) :=
-    Module.compHom _ ((𝟙 Y : Y ⟶ Y).appLE V.1 U.1 hUV).hom
-  let : Module Γ(Y, V.1)
-      Γ((pullback Y.isoSpec.hom).obj ((tilde.functor Γ(Y, ⊤)).obj M), U.1) :=
-    Module.compHom _ ((𝟙 Y : Y ⟶ Y).appLE V.1 U.1 hUV).hom
-  let a := (SheafOfModules.evaluation Y.ringCatSheaf (op U.1)).mapIso e
+  let : Module Γ(Y, V.val)
+      Γ((restrictFunctor Y.isoSpec.hom).obj ((tilde.functor Γ(Y, ⊤)).obj M), U.val) :=
+    Module.compHom _ ((𝟙 Y : Y ⟶ Y).appLE V.val U.val hUV).hom
+  let : Module Γ(Y, V.val)
+      Γ((pullback Y.isoSpec.hom).obj ((tilde.functor Γ(Y, ⊤)).obj M), U.val) :=
+    Module.compHom _ ((𝟙 Y : Y ⟶ Y).appLE V.val U.val hUV).hom
+  let a := (SheafOfModules.evaluation Y.ringCatSheaf (op U.val)).mapIso e
   let e' :
-      Γ((restrictFunctor Y.isoSpec.hom).obj ((tilde.functor Γ(Y, ⊤)).obj M), U.1) ≃ₗ[Γ(Y, V.1)]
-      Γ((pullback Y.isoSpec.hom).obj ((tilde.functor Γ(Y, ⊤)).obj M), U.1) :=
+      Γ((restrictFunctor Y.isoSpec.hom).obj ((tilde.functor Γ(Y, ⊤)).obj M), U.val) ≃ₗ[Γ(Y, V.val)]
+      Γ((pullback Y.isoSpec.hom).obj ((tilde.functor Γ(Y, ⊤)).obj M), U.val) :=
     { a.toLinearEquiv.toAddEquiv with
       map_smul' := fun r m ↦ a.hom.hom.map_smul _ _ }
-  have : Module.Flat Γ(Y, V.1)
-      Γ((pullback Y.isoSpec.hom).obj ((tilde.functor Γ(Y, ⊤)).obj M), U.1) :=
+  have : Module.Flat Γ(Y, V.val)
+      Γ((pullback Y.isoSpec.hom).obj ((tilde.functor Γ(Y, ⊤)).obj M), U.val) :=
     hflat V U hUV
   exact Module.Flat.of_linearEquiv e'
 

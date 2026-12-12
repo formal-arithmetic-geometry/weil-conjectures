@@ -128,10 +128,10 @@ lemma twistMonomialLinearMap_supportedEquivFinsupp {m : ℤ} {s : Set n}
     funext e
     simp only [Set.domRestrict_apply, twistLaurentLinearMap,
       Finsupp.linearCombination_single, one_smul]
-    exact twistLaurentMonomial_of_mem e.2
+    exact twistLaurentMonomial_of_mem e.property
   rw [hv] at h
   simp only [Finsupp.linearCombinationOn, LinearMap.coe_comp, Function.comp_apply,
-    LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply, Submodule.coe_subtype,
+    LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply, Submodule.coe_subtype,
     LinearMap.codRestrict_apply] at h
   refine h.trans ?_
   rw [twistLaurentLinearMap, Finsupp.linearCombination_apply, Finsupp.linearCombination_apply]
@@ -188,7 +188,7 @@ lemma twistTensorIso_hom_app_twistLaurentSection {s : Set n} (hs : s.Nonempty) {
         twistLaurentSection_single, twistLaurentSection_single,
         twistLaurentSection_single, twistLaurentMonomial_of_mem he,
         twistLaurentMonomial_of_mem he',
-        twistLaurentMonomial_of_mem (e := e + e') (Proj.addExponent a b ⟨e, he⟩ ⟨e', he'⟩).2,
+        twistLaurentMonomial_of_mem (e := e + e') (Proj.addExponent a b ⟨e, he⟩ ⟨e', he'⟩).property,
         smul_tmulSection, tmulSection_smul, Hom.app_smul, Hom.app_smul,
         twistTensorIso_hom_app_twistMonomialSection _ hs, mul_one, map_one, one_smul, one_smul,
         one_smul]
@@ -310,7 +310,7 @@ lemma cechComplexFunctor_map_twistMulHom_monomialCechToCechFun
   refine (twistMulHom_app _ _ _).trans ?_
   rw [twistPolynomialSection_map _ hF]
   exact twistTensorIso_hom_app_twistLaurentSection (Set.range_nonempty σ)
-    (Finsupp.supported_mono (monomialExponents_subset_laurentExponents _) hF) (c σ).2
+    (Finsupp.supported_mono (monomialExponents_subset_laurentExponents _) hF) (c σ).property
 
 /-- **Multiplication by a polynomial on Čech complexes**: the identification
 `cechComplexTwistIso` of the Čech complexes of the twisting sheaves with the monomial Čech
@@ -536,7 +536,8 @@ theorem twistHTopLinearEquivDual_apply {p : ℕ} (hn : Fintype.card n = p + 1 + 
         (homogeneousSubmoduleToTwist A _ f) x) := by
   have key := twistHLinearEquivMonomialCechHomology_map
     (twistMulHom (monomialCechPairing_aux hm) (homogeneousSubmoduleToTwist A _ f))
-    (monomialCechMul n A (toLaurent n A f) (coeff_toLaurent_mem f.2) (monomialCechPairing_aux hm))
+    (monomialCechMul n A (toLaurent n A f) (coeff_toLaurent_mem f.property) (monomialCechPairing_aux
+        hm))
     (cechComplexTwistIso_hom_comp_monomialCechMul _ _ _) (p + 1) x
   rw [twistHTopLinearEquivDual, LinearEquiv.trans_apply,
     monomialCechComplexHomologyTopLinearEquivDual_apply, twistTopTrace, LinearEquiv.trans_apply,
@@ -563,7 +564,7 @@ lemma exists_twistLaurentSection_eq {m : ℤ} {s : Set n} (hs : s.Nonempty)
     ∃ c ∈ Finsupp.supported A A (laurentExponents s m), twistLaurentSection A m s c = x := by
   obtain ⟨g, hg⟩ := (bijective_twistMonomialLinearMap (k := A) (m := m) hs).2 x
   refine ⟨((Finsupp.supportedEquivFinsupp (M := A) (R := A) _).symm g : (n → ℤ) →₀ A),
-    ((Finsupp.supportedEquivFinsupp _).symm g).2, ?_⟩
+    ((Finsupp.supportedEquivFinsupp _).symm g).property, ?_⟩
   rw [← hg, ← LinearEquiv.apply_symm_apply (Finsupp.supportedEquivFinsupp (M := A) (R := A) _) g,
     twistMonomialLinearMap_supportedEquivFinsupp, LinearEquiv.symm_apply_apply]
   rfl
@@ -668,7 +669,8 @@ homogeneous polynomials of degree `D`. -/
 theorem bijective_homogeneousSubmoduleToTwist [Nonempty n] (D : ℕ) :
     Function.Bijective (homogeneousSubmoduleToTwist (n := n) A D) := by
   refine ⟨fun f g h ↦ homogeneousSubmoduleCoeff_injective D
-    (twistPolynomialSection_injective (coeff_toLaurent_mem f.2) (coeff_toLaurent_mem g.2) h),
+    (twistPolynomialSection_injective (coeff_toLaurent_mem f.property) (coeff_toLaurent_mem
+        g.property) h),
     fun t ↦ ?_⟩
   obtain ⟨c, hc, rfl⟩ := exists_twistPolynomialSection_eq (Int.natCast_nonneg D) t
   obtain ⟨f, rfl⟩ := exists_homogeneousSubmoduleCoeff_eq hc
@@ -808,7 +810,7 @@ theorem twistSerrePairing_basis {p : ℕ} (hn : Fintype.card n = p + 1 + 1) {m :
     letI := moduleHOfSpec (ℙ(n; Spec (.of A)) ↘ Spec (.of A)) (twist n (Spec (.of A)) m) (p + 1)
     twistSerrePairing A hn hm (homogeneousSubmoduleToTwist A _ (homogeneousSubmoduleBasis n A _ s))
         (twistHTopBasis A hn (Fintype.equivFinOfCardEq hn).symm (.inl (Nat.succ_ne_zero p)) e) =
-      if (e : n → ℤ) = fun i ↦ -(s.1 i : ℤ) - 1 then 1 else 0 := by
+      if (e : n → ℤ) = fun i ↦ -(s.val i : ℤ) - 1 then 1 else 0 := by
   let := moduleHOfSpec (ℙ(n; Spec (.of A)) ↘ Spec (.of A)) (twist n (Spec (.of A)) m) (p + 1)
   rw [twistSerrePairing_apply, ← twistHTopLinearEquivDual_apply hn hm]
   have h1 : twistHLinearEquivMonomialCechHomology A m (p + 1)
@@ -824,7 +826,7 @@ theorem twistSerrePairing_basis {p : ℕ} (hn : Fintype.card n = p + 1 + 1) {m :
   rw [Module.Basis.constr_basis]
   simp only [Finsupp.linearEquivFunOnFinite_apply, Finsupp.domLCongr_apply,
     Finsupp.domCongr_apply, Finsupp.equivMapDomain_apply, Finsupp.single_apply]
-  by_cases h : (e : n → ℤ) = fun i ↦ -(s.1 i : ℤ) - 1
+  by_cases h : (e : n → ℤ) = fun i ↦ -(s.val i : ℤ) - 1
   · rw [ite_eq_left h, ite_eq_left (Subtype.ext h)]
   · rw [ite_eq_right h, ite_eq_right fun h' ↦ h (congrArg Subtype.val h')]
 

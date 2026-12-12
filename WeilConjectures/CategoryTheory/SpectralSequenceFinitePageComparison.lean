@@ -94,7 +94,7 @@ theorem spectral_sequence_finite_page_comparison
       intro i
       simpa [e, u, t, H, s, P] using ((v i).comm r (r + 1) (p, q)).symm
     have hu : IsColimit u :=
-      (IsColimit.precomposeHomEquiv e u).1 (ht.ofIsoColimit he.symm)
+      (IsColimit.precomposeHomEquiv e u).toFun (ht.ofIsoColimit he.symm)
     let a := (colimit.isColimit _).coconePointUniqueUpToIso hu
     have hEq : φ = a.hom := by
       apply colimit.hom_ext

@@ -458,13 +458,21 @@ theorem derived_target_shift_square
     Functor.whiskerLeft HY (F.commShiftIso b).hom ≫
     Functor.whiskerRight (comparisonAt l E g s SX SY TX TY c M).hom
       (shiftFunctor _ b)
-  change lhs.app N = rhs.app N
   have hrep : lhs.app ((podReindexingQ l E Y s).obj I) =
       rhs.app ((podReindexingQ l E Y s).obj I) := by
     exact derived_target_shift_model l E g s SX SY TX TY c P I hI b
-  have hl := lhs.naturality e.hom
-  have hr := rhs.naturality e.hom
-  rw [hrep] at hl
-  exact (cancel_mono _).mp (hl.symm.trans hr)
+  have heq : lhs.app N = rhs.app N := by
+    have hl := lhs.naturality e.hom
+    have hr := rhs.naturality e.hom
+    rw [hrep] at hl
+    exact (cancel_mono _).mp (hl.symm.trans hr)
+  have hQ : (Localization.Construction.objEquiv W) P =
+      (podReindexingQ l E Y s).obj P := by
+    rw [Localization.Construction.objEquiv_apply]; rfl
+  rw [hQ]
+  simpa only [lhs, rhs, comparisonAt, NatTrans.comp_app,
+    Functor.whiskerLeft_app, Functor.whiskerRight_app, NatIso.ofComponents_hom_app,
+    Iso.app_hom, fixedHom, Functor.curry_obj_obj_map, Functor.curry_obj_obj_obj,
+    HY, HX, F, M, Category.assoc] using heq
 
 end WeilConjectures.PodReindexingCoherence

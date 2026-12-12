@@ -30,18 +30,18 @@ set_option hygiene false in
 local notation "𝒪⁎" f:max => Under.mk (⟨(f).c⟩ : Scheme.sheaf _ ⟶
   (TopCat.Sheaf.pushforward CommRingCat.{u} (f).base).obj (Scheme.sheaf _))
 
-private theorem sheaf_eqToHom_app {T : TopCat.{u}}
-    {A B : TopCat.Sheaf CommRingCat.{u} T} (e : A = B) (V : Opens T) :
-    (eqToHom e).hom.app (op V) = eqToHom (by cases e; rfl) := by
+private theorem under_eqToHom_right_app {T : TopCat.{u}} {R : TopCat.Sheaf CommRingCat.{u} T}
+    {A B : Under R} (e : A = B) (V : Opens T) :
+    (eqToHom e).right.hom.app (op V) = eqToHom (by cases e; rfl) := by
   cases e
   rfl
 
 private theorem affine_over_ext {S X Y : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S)
     [IsAffineHom g] (h h' : X ⟶ Y) (w : h ≫ g = f) (w' : h' ≫ g = f)
     (he : ∀ U : S.affineOpens,
-      h.appLE (g ⁻¹ᵁ U.1) (f ⁻¹ᵁ U.1)
+      h.appLE (g ⁻¹ᵁ U.val) (f ⁻¹ᵁ U.val)
         (by rw [← w, Scheme.Hom.comp_preimage]) =
-      h'.appLE (g ⁻¹ᵁ U.1) (f ⁻¹ᵁ U.1)
+      h'.appLE (g ⁻¹ᵁ U.val) (f ⁻¹ᵁ U.val)
         (by rw [← w', Scheme.Hom.comp_preimage])) : h = h' := by
   apply Scheme.hom_ext_of_forall
   intro x
@@ -61,29 +61,29 @@ private theorem affine_over_ext {S X Y : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S)
 private theorem exists_over_map_of_algebra {S X Y : Scheme.{u}} (f : X ⟶ S)
     (g : Y ⟶ S) [IsAffineHom g] (α : (𝒪⁎g : S.CommAlgebraSheaf) ⟶ 𝒪⁎f) :
     ∃ (h : X ⟶ Y) (w : h ≫ g = f), ∀ U : S.affineOpens,
-      h.appLE (g ⁻¹ᵁ U.1) (f ⁻¹ᵁ U.1)
-        (by rw [← w, Scheme.Hom.comp_preimage]) = α.right.hom.app (op U.1) := by
+      h.appLE (g ⁻¹ᵁ U.val) (f ⁻¹ᵁ U.val)
+        (by rw [← w, Scheme.Hom.comp_preimage]) = α.right.hom.app (op U.val) := by
   obtain ⟨k, hw, hc, ha⟩ := affine_algebra_local_maps f g α
-  let 𝒰 := X.openCoverOfIsOpenCover (fun U : S.affineOpens ↦ f ⁻¹ᵁ U.1)
+  let 𝒰 := X.openCoverOfIsOpenCover (fun U : S.affineOpens ↦ f ⁻¹ᵁ U.val)
     (f.iSup_preimage_eq_top (iSup_affineOpens_eq_top S))
   let h : X ⟶ Y := 𝒰.glueMorphisms k hc
-  have hi (U : S.affineOpens) : (f ⁻¹ᵁ U.1).ι ≫ h = k U :=
+  have hi (U : S.affineOpens) : (f ⁻¹ᵁ U.val).ι ≫ h = k U :=
     𝒰.ι_glueMorphisms k hc U
   have w : h ≫ g = f := by
     apply 𝒰.hom_ext
     intro U
-    change (f ⁻¹ᵁ U.1).ι ≫ h ≫ g = (f ⁻¹ᵁ U.1).ι ≫ f
+    change (f ⁻¹ᵁ U.val).ι ≫ h ≫ g = (f ⁻¹ᵁ U.val).ι ≫ f
     rw [← Category.assoc, hi, hw]
   refine ⟨h, w, ?_⟩
   intro U
-  have e : ⊤ ≤ k U ⁻¹ᵁ (g ⁻¹ᵁ U.1) := by
+  have e : ⊤ ≤ k U ⁻¹ᵁ (g ⁻¹ᵁ U.val) := by
     rw [← Scheme.Hom.comp_preimage, hw, Scheme.Hom.comp_preimage]
     simp
   have ea := ha U e
   simp only [← hi U] at ea
   rw [Scheme.Hom.comp_appLE] at ea
   simp only [Scheme.Opens.ι_appLE] at ea
-  apply (cancel_mono (f ⁻¹ᵁ U.1).topIso.inv).mp
+  apply (cancel_mono (f ⁻¹ᵁ U.val).topIso.inv).mp
   simp only [Scheme.Hom.appLE, Scheme.Opens.topIso_inv, Category.assoc,
     ← Functor.map_comp] at ea ⊢
   convert ea using 1
@@ -115,14 +115,14 @@ theorem affine_structure_algebra_full_faithful (S : Scheme.{u})
     apply ObjectProperty.hom_ext
     apply Under.UnderMorphism.ext
     apply CategoryTheory.Sheaf.hom_ext
-    apply TopCat.Sheaf.hom_ext _ _ (B := fun U : S.affineOpens ↦ U.1)
+    apply TopCat.Sheaf.hom_ext _ _ (B := fun U : S.affineOpens ↦ U.val)
       (by
-        change Opens.IsBasis (Set.range (fun U : S.affineOpens ↦ U.1))
-        rw [show Set.range (fun U : S.affineOpens ↦ U.1) = S.affineOpens by
+        change Opens.IsBasis (Set.range (fun U : S.affineOpens ↦ U.val))
+        rw [show Set.range (fun U : S.affineOpens ↦ U.val) = S.affineOpens by
           ext V
           constructor
           · rintro ⟨U, rfl⟩
-            exact U.2
+            exact U.property
           · intro hV
             exact ⟨⟨V, hV⟩, rfl⟩]
         exact S.isBasis_affineOpens)
@@ -131,8 +131,7 @@ theorem affine_structure_algebra_full_faithful (S : Scheme.{u})
     change eqToHom _ ≫ h.appLE _ _ _ ≫ eqToHom _ = _
     rw [ha U]
     dsimp [α]
-    simp only [Under.eqToHom_right, sheaf_eqToHom_app,
-      Category.assoc]
+    simp only [under_eqToHom_right_app, Category.assoc]
     simp
   · refine ⟨?_⟩
     intro X Y a b hab
@@ -143,9 +142,9 @@ theorem affine_structure_algebra_full_faithful (S : Scheme.{u})
     apply affine_over_ext Y.unop.obj.hom X.unop.obj.hom
       a.unop.hom.left b.unop.hom.left (Over.w a.unop.hom) (Over.w b.unop.hom)
     intro U
-    have e := congrArg (fun t ↦ t.hom.right.hom.app (op U.1)) hab
-    have ea := hmap Y.unop X.unop a.unop U.1
-    have eb := hmap Y.unop X.unop b.unop U.1
+    have e := congrArg (fun t ↦ t.hom.right.hom.app (op U.val)) hab
+    have ea := hmap Y.unop X.unop a.unop U.val
+    have eb := hmap Y.unop X.unop b.unop U.val
     simp only [Quiver.Hom.op_unop] at ea eb
     rw [ea, eb] at e
     simpa only [Category.assoc, cancel_epi, cancel_mono] using e

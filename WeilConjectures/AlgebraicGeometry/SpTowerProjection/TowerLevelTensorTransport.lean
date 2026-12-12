@@ -94,7 +94,7 @@ theorem exists_comparisonCompatible_of_equivalence :
   dsimp [θ, transportedComparison] at h ⊢
   simp only [curriedComparison_app_app, Functor.FullyFaithful.preimageIso_hom]
   erw [h]
-  simp [← Functor.map_comp]
+  simp [← Functor.map_comp, ← prod_id]
 
 end CategoryTheory.Adjunction
 

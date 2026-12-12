@@ -145,7 +145,7 @@ variable (n : Type u) [Fintype n] [DecidableEq n] (k : Type u) [Field k]
 
 /-- The matrix `X` of a tangent vector `1 + εX` of `GL_n`. -/
 noncomputable def tangentMatrix (p : GrpObj.pointsKer 𝔾𝕃(n; k) GrpObj.aug₁) : Matrix n n k :=
-  ((homMulEquiv n k (DualNumber k) p.1 : GL n (DualNumber k)) : Matrix n n (DualNumber k)).map
+  ((homMulEquiv n k (DualNumber k) p.val : GL n (DualNumber k)) : Matrix n n (DualNumber k)).map
     snd
 
 variable {n k}
@@ -157,19 +157,19 @@ theorem homMulEquiv_points_map {A B : Type u} [CommRing A] [Algebra k A] [CommRi
   homMulEquiv_specMap_comp ψ p
 
 theorem coe_homMulEquiv_tangent (p : GrpObj.pointsKer 𝔾𝕃(n; k) GrpObj.aug₁) :
-    ((homMulEquiv n k (DualNumber k) p.1 : GL n (DualNumber k)) : Matrix n n (DualNumber k)) =
+    ((homMulEquiv n k (DualNumber k) p.val : GL n (DualNumber k)) : Matrix n n (DualNumber k)) =
       1 + (tangentMatrix n k p).map inr := by
   refine Matrix.eq_one_add_map_inr_of_map_fst_eq_one ?_
-  have h := homMulEquiv_points_map (n := n) (fstHom k k k) p.1
-  rw [GrpObj.mem_pointsKer.1 p.2, map_one] at h
+  have h := homMulEquiv_points_map (n := n) (fstHom k k k) p.val
+  rw [GrpObj.mem_pointsKer.1 p.property, map_one] at h
   exact (congrArg Units.val h).symm
 
 theorem coe_homMulEquiv_tangentMap {A : Type u} [CommRing A] [Algebra k A] [IsLocalRing A]
     {π : A →ₐ[k] k} [IsLocalHom π.toRingHom] (m : A) (hm : m * m = 0) (hπ : π m = 0)
     (p : GrpObj.pointsKer 𝔾𝕃(n; k) GrpObj.aug₁) :
-    ((homMulEquiv n k A (GrpObj.tangentMap m hm hπ p).1 : GL n A) : Matrix n n A) =
+    ((homMulEquiv n k A (GrpObj.tangentMap m hm hπ p).val : GL n A) : Matrix n n A) =
       1 + m • (tangentMatrix n k p).map (algebraMap k A) := by
-  change ((homMulEquiv n k A (points.map _ _ p.1) : GL n A) : Matrix n n A) = _
+  change ((homMulEquiv n k A (points.map _ _ p.val) : GL n A) : Matrix n n A) = _
   rw [homMulEquiv_points_map]
   ext i j
   rw [Matrix.GeneralLinearGroup.map_apply, coe_homMulEquiv_tangent]
@@ -184,7 +184,7 @@ theorem tangentMatrix_injective : Function.Injective (tangentMatrix n k) := fun 
 theorem tangentMatrix_mul (p q : GrpObj.pointsKer 𝔾𝕃(n; k) GrpObj.aug₁) :
     tangentMatrix n k (p * q) = tangentMatrix n k p + tangentMatrix n k q := by
   have hfst (r : GrpObj.pointsKer 𝔾𝕃(n; k) GrpObj.aug₁) :
-      ((homMulEquiv n k (DualNumber k) r.1 : GL n (DualNumber k)) :
+      ((homMulEquiv n k (DualNumber k) r.val : GL n (DualNumber k)) :
         Matrix n n (DualNumber k)).map fst = 1 := by
     rw [coe_homMulEquiv_tangent]
     ext i j
@@ -227,7 +227,7 @@ private theorem coe_homMulEquiv_tangentMap_commutator {A : Type u} [CommRing A] 
     (p q : GrpObj.pointsKer 𝔾𝕃(n; k) GrpObj.aug₁) :
     ((homMulEquiv n k A
       (⁅GrpObj.tangentMap e he hπe p, GrpObj.tangentMap d hd hπd q⁆ :
-        GrpObj.pointsKer 𝔾𝕃(n; k) π).1 : GL n A) : Matrix n n A) =
+        GrpObj.pointsKer 𝔾𝕃(n; k) π).val : GL n A) : Matrix n n A) =
       1 + (e * d) •
         (tangentMatrix n k p * tangentMatrix n k q - tangentMatrix n k q * tangentMatrix n k p).map
           (algebraMap k A) := by
@@ -235,8 +235,8 @@ private theorem coe_homMulEquiv_tangentMap_commutator {A : Type u} [CommRing A] 
     (homMulEquiv n k A).toMonoidHom.comp (GrpObj.pointsKer 𝔾𝕃(n; k) π).subtype
   change (↑(f ⁅GrpObj.tangentMap e he hπe p, GrpObj.tangentMap d hd hπd q⁆) : Matrix n n A) = _
   rw [map_commutatorElement]
-  change (↑⁅homMulEquiv n k A (GrpObj.tangentMap e he hπe p).1,
-    homMulEquiv n k A (GrpObj.tangentMap d hd hπd q).1⁆ : Matrix n n A) = _
+  change (↑⁅homMulEquiv n k A (GrpObj.tangentMap e he hπe p).val,
+    homMulEquiv n k A (GrpObj.tangentMap d hd hπd q).val⁆ : Matrix n n A) = _
   rw [coe_commutator_of_eq_one_add_smul e d he hd _ _ _ _
     (coe_homMulEquiv_tangentMap e he hπe p) (coe_homMulEquiv_tangentMap d hd hπd q)]
   simp only [← RingHom.mapMatrix_apply, map_sub, map_mul]
@@ -246,7 +246,7 @@ theorem tangentMatrix_tangentBracket (p q : GrpObj.pointsKer 𝔾𝕃(n; k) GrpO
     tangentMatrix n k (GrpObj.tangentBracket p q) =
       tangentMatrix n k p * tangentMatrix n k q - tangentMatrix n k q * tangentMatrix n k p := by
   have h := congrArg (fun r : GrpObj.pointsKer 𝔾𝕃(n; k) (GrpObj.aug₂ (k := k)) ↦
-    ((homMulEquiv n k _ r.1 : GL n _) : Matrix n n (DualNumber (DualNumber k))))
+    ((homMulEquiv n k _ r.val : GL n _) : Matrix n n (DualNumber (DualNumber k))))
     (GrpObj.tangentMul_tangentBracket p q)
   rw [GrpObj.tangentMul, coe_homMulEquiv_tangentMap,
     coe_homMulEquiv_tangentMap_commutator, add_right_inj] at h
@@ -311,7 +311,7 @@ theorem infPointsEquivTangentGroup_lieAlgebraEquivMatrix_symm (X : Matrix n n k)
   have hx : toMatrix n k x = X := (lieAlgebraEquivMatrix n k).apply_symm_apply X
   rw [MulEquiv.eq_symm_apply]
   apply Units.ext
-  change ((homMulEquiv n k _ (GrpObj.lieEquivTangent _ x).1 : GL n (DualNumber k)) :
+  change ((homMulEquiv n k _ (GrpObj.lieEquivTangent _ x).val : GL n (DualNumber k)) :
     Matrix n n (DualNumber k)) = _
   rw [coe_homMulEquiv_tangent, coe_dualUnit]
   exact congrArg (fun M : Matrix n n k ↦ 1 + M.map (inr : k → DualNumber k)) hx
@@ -459,14 +459,14 @@ theorem le_comap_toLin'_differential (r : RationalHom G m) [IsMonHom r]
       snd ∘ ((r.points (DualNumber k) g : Matrix m m (DualNumber k)) *ᵥ (inl ∘ v)) ∈ U)
     (X : GrpObj.Lie G) : U ≤ U.comap (Matrix.toLin' (r.differential X)) := by
   intro v hv
-  have h := hU (GrpObj.lieEquivTangent G X).1 v hv
+  have h := hU (GrpObj.lieEquivTangent G X).val v hv
   rw [points_apply] at h
   have e := coe_homMulEquiv_tangent (GrpObj.kerPost r (GrpObj.lieEquivTangent G X))
-  change ((homMulEquiv m k _ ((GrpObj.lieEquivTangent G X).1 ≫ r) : GL m (DualNumber k)) :
+  change ((homMulEquiv m k _ ((GrpObj.lieEquivTangent G X).val ≫ r) : GL m (DualNumber k)) :
     Matrix m m (DualNumber k)) = _ at e
   rw [e] at h
-  rw [Submodule.mem_comap, Matrix.toLin'_apply, differential_apply, lieAlgebraEquivMatrix_apply,
-    toMatrix, GrpObj.lieEquivTangent_differential]
+  rw [Submodule.mem_comap, Matrix.toLin'_apply', Matrix.mulVecLin_apply, differential_apply,
+    lieAlgebraEquivMatrix_apply, toMatrix, GrpObj.lieEquivTangent_differential]
   convert h using 1
   ext i
   simp [Matrix.mulVec, dotProduct, Matrix.add_apply, Matrix.one_apply, apply_ite,
@@ -512,7 +512,7 @@ theorem snd_mulVec_mem_of_le_comap [IsAlgClosed k] [IsReduced G.left]
     rw [h, hc, ← map_zero (Scheme.ΓSpecIso (.of k)).inv.hom]
     congr 1
     have h0 : l (Matrix.toLin' (r.points k g) v) = 0 := hUl (hU g hv)
-    rw [hl', Matrix.toLin'_apply] at h0
+    rw [hl', Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h0
     rw [← h0]
     simp only [Matrix.mulVec, dotProduct, Finset.sum_mul, Algebra.algebraMap_self,
       RingHom.id_apply]
@@ -557,7 +557,7 @@ theorem le_comap_toLin'_points [IsAlgClosed k] [CharZero k] [ConnectedSpace G.le
     have h1 := congrArg (Scheme.ΓSpecIso (.of k)).hom.hom h
     simp only [Iso.inv_hom_id_apply, map_zero] at h1
     apply hl
-    rw [Module.Dual.apply_eq_sum_mul, Matrix.toLin'_apply, h1]
+    rw [Module.Dual.apply_eq_sum_mul, Matrix.toLin'_apply', Matrix.mulVecLin_apply, h1]
     simp only [Matrix.mulVec, dotProduct, Finset.sum_mul, Algebra.algebraMap_self,
       RingHom.id_apply]
     refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
@@ -565,7 +565,7 @@ theorem le_comap_toLin'_points [IsAlgClosed k] [CharZero k] [ConnectedSpace G.le
   intro l hUl w hw
   -- an affine open neighbourhood `j : Spec A ⟶ G` of the identity
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ := G.left.isBasis_affineOpens.exists_subset_of_mem_open
-    (Set.mem_univ (GrpObj.onePoint G)) (⊤ : G.left.Opens).2
+    (Set.mem_univ (GrpObj.onePoint G)) (⊤ : G.left.Opens).is_open'
   set A := Γ(G.left, V)
   let j : Spec A ⟶ G.left := hV.fromSpec
   let : Algebra k A := (Spec.preimage (j ≫ G.hom)).hom.toAlgebra

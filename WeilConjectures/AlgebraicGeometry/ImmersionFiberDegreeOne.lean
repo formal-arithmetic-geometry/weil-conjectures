@@ -41,7 +41,7 @@ theorem immersion_fiber_degree_one {Z X : Scheme.{u}} (j : Z ⟶ X) [IsImmersion
       (x ∈ Set.range j → IsIso (j.fiberToSpecResidueField x)) := by
     constructor
     · intro hx
-      exact ⟨fun z ↦ hx ⟨(j.fiberHomeo x z).1, (j.fiberHomeo x z).2⟩⟩
+      exact ⟨fun z ↦ hx ⟨(j.fiberHomeo x z).val, (j.fiberHomeo x z).property⟩⟩
     · rintro ⟨z, hz⟩
       let w : j.fiber x := (j.fiberHomeo x).symm ⟨z, hz⟩
       have :=  hclosed x

@@ -26,7 +26,7 @@ variable {X : Type*} [TopologicalSpace X]
 /-- A dense subset of a space restricts to a dense subset of any open subspace. -/
 protected theorem Dense.preimage_val {D A : Set X} (hD : Dense D) (hA : IsOpen A) :
     Dense ((↑) ⁻¹' D : Set A) :=
-  hD.preimage hA.isOpenMap_subtype_val
+  hD.preimage hA.isOpenMap_subtypeVal
 
 /-- **Dense overlap of a partial union**: if a dense subset of `X` is contained in two
 sets `U` and `V` whose union is open, then `U ∩ V` is dense in the subspace `U ∪ V`. -/

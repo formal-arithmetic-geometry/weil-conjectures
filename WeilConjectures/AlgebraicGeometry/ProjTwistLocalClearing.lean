@@ -34,33 +34,33 @@ theorem twist_local_clearing
       x ∈ PrimeSpectrum.basicOpen g ∧
       ∀ p : basicOpen 𝒜 f,
         let F := IsLocalization.map (M := Submonoid.powers f)
-          (T := p.1.asHomogeneousIdeal.toIdeal.primeCompl)
-          (Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) (RingHom.id A)
-          (Submonoid.powers_le.mpr p.2)
+          (T := p.val.asHomogeneousIdeal.toIdeal.primeCompl)
+          (Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) (RingHom.id A)
+          (Submonoid.powers_le.mpr p.property)
         IsUnit (F (algebraMap (HomogeneousLocalization.Away 𝒜 f)
           (Localization.Away f) g)) →
         F (algebraMap (HomogeneousLocalization.Away 𝒜 f)
-          (Localization.Away f) g) * (s.1 p).1 = F z := by
+          (Localization.Away f) g) * (s.val p).val = F z := by
   classical
   obtain ⟨y, rfl⟩ :=
     ProjIsoSpecTopComponent.toSpec_surjective 𝒜 hf hb x
-  obtain ⟨V, hyV, jV, i, j, hij, a, d, hd, hs⟩ := s.2 y
+  obtain ⟨V, hyV, jV, i, j, hij, a, d, hd, hs⟩ := s.property y
   obtain ⟨U, ⟨u, rfl⟩, hyu, huV⟩ :=
     (ProjectiveSpectrum.isTopologicalBasis_basic_opens 𝒜).exists_subset_of_mem_open hyV V.isOpen
-  have hyproj : y.1 ∈ ⨆ l, ProjectiveSpectrum.basicOpen 𝒜 (GradedRing.proj 𝒜 l u) := by
+  have hyproj : y.val ∈ ⨆ l, ProjectiveSpectrum.basicOpen 𝒜 (GradedRing.proj 𝒜 l u) := by
     rw [← ProjectiveSpectrum.basicOpen_eq_union_of_projection]
     exact hyu
   obtain ⟨l, hyl⟩ := TopologicalSpace.Opens.mem_iSup.mp hyproj
   let u' := GradedRing.proj 𝒜 l u
   have hu' : u' ∈ 𝒜 l := SetLike.coe_mem _
-  have hu'V : (ProjectiveSpectrum.basicOpen 𝒜 u' : Set (ProjectiveSpectrum 𝒜)) ⊆ V.1 := by
+  have hu'V : (ProjectiveSpectrum.basicOpen 𝒜 u' : Set (ProjectiveSpectrum 𝒜)) ⊆ V.carrier := by
     apply Set.Subset.trans _ huV
     change ProjectiveSpectrum.basicOpen 𝒜 u' ≤ ProjectiveSpectrum.basicOpen 𝒜 u
     rw [ProjectiveSpectrum.basicOpen_eq_union_of_projection 𝒜 u]
     exact le_iSup (fun l => ProjectiveSpectrum.basicOpen 𝒜 (GradedRing.proj 𝒜 l u)) l
   let h : A := (d : A) * u' * f
   let c := j + l + b
-  have hh : h ∈ 𝒜 c := SetLike.mul_mem_graded (SetLike.mul_mem_graded d.2 hu') hf
+  have hh : h ∈ 𝒜 c := SetLike.mul_mem_graded (SetLike.mul_mem_graded d.property hu') hf
   let g := HomogeneousLocalization.Away.isLocalizationElem hf hh
   let N : A := (a : A) * u' * f
   let z : Localization.Away f := Localization.mk (h ^ (b - 1) * N)
@@ -69,31 +69,31 @@ theorem twist_local_clearing
   · change g ∉ (ProjIsoSpecTopComponent.toSpec 𝒜 f y).asIdeal
     change HomogeneousLocalization.mk _ ∉ _
     apply (ProjIsoSpecTopComponent.ToSpec.mk_mem_carrier y _).not.mpr
-    change h ^ b ∉ y.1.asHomogeneousIdeal
-    apply (y.1.isPrime.pow_mem_iff_mem b hb).not.mpr
-    exact y.1.isPrime.mul_notMem
-      (y.1.isPrime.mul_notMem (hd ⟨y.1, hyV⟩) hyl) y.2
+    change h ^ b ∉ y.val.asHomogeneousIdeal
+    apply (y.val.isPrime.pow_mem_iff_mem b hb).not.mpr
+    exact y.val.isPrime.mul_notMem
+      (y.val.isPrime.mul_notMem (hd ⟨y.val, hyV⟩) hyl) y.property
   · intro p F hunit
     have hFg : F (algebraMap (HomogeneousLocalization.Away 𝒜 f)
         (Localization.Away f) g) =
         Localization.mk (h ^ b)
-          ⟨f ^ c, p.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem p.2 c⟩ := by
+          ⟨f ^ c, p.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem p.property c⟩ := by
       dsimp [F, g, HomogeneousLocalization.Away.isLocalizationElem]
       simp only [Localization.mk_eq_mk', IsLocalization.map_mk', RingHom.id_apply]
-    have hhp : h ∉ p.1.asHomogeneousIdeal := by
+    have hhp : h ∉ p.val.asHomogeneousIdeal := by
       rw [hFg, Localization.mk_eq_mk', IsLocalization.AtPrime.isUnit_mk'_iff] at hunit
-      exact fun hhmem => hunit (p.1.asHomogeneousIdeal.toIdeal.pow_mem_of_mem hhmem b hb)
-    have hup : u' ∉ p.1.asHomogeneousIdeal := by
+      exact fun hhmem => hunit (p.val.asHomogeneousIdeal.toIdeal.pow_mem_of_mem hhmem b hb)
+    have hup : u' ∉ p.val.asHomogeneousIdeal := by
       intro humem
       exact hhp (Ideal.mul_mem_right f _
-        (Ideal.mul_mem_left p.1.asHomogeneousIdeal.toIdeal (d : A) humem))
-    have hpV : p.1 ∈ V := hu'V hup
-    have hsp : (s.1 p).1 =
-        Localization.mk (a : A) ⟨(d : A), hd ⟨p.1, hpV⟩⟩ := by
-      have heq := congrArg Subtype.val (hs ⟨p.1, hpV⟩)
+        (Ideal.mul_mem_left p.val.asHomogeneousIdeal.toIdeal (d : A) humem))
+    have hpV : p.val ∈ V := hu'V hup
+    have hsp : (s.val p).val =
+        Localization.mk (a : A) ⟨(d : A), hd ⟨p.val, hpV⟩⟩ := by
+      have heq := congrArg Subtype.val (hs ⟨p.val, hpV⟩)
       exact heq
     have hFz : F z = Localization.mk (h ^ (b - 1) * N)
-        ⟨f ^ c, p.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem p.2 c⟩ := by
+        ⟨f ^ c, p.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem p.property c⟩ := by
       dsimp [F, z]
       simp only [Localization.mk_eq_mk', IsLocalization.map_mk', RingHom.id_apply]
     rw [hFg, hsp, hFz, Localization.mk_mul, Localization.mk_eq_mk_iff]

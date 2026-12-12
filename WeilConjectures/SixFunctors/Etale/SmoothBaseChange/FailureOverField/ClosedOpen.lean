@@ -232,18 +232,18 @@ by a commutative square is a monomorphism, then an element whose image under `Φ
 range of `Φ f'` already lies in the range of `Φ f`. -/
 lemma mem_range_of_mono_cokernelMap (Φ : 𝒜 ⥤ ModuleCat.{v} R) [PreservesFiniteLimits Φ]
     [PreservesFiniteColimits Φ] {A B A' B' : 𝒜} (f : A ⟶ B) (f' : A' ⟶ B') (α : A ⟶ A')
-    (β : B ⟶ B') (w : f ≫ β = α ≫ f') [Mono (cokernel.map f f' α β w)] (x : Φ.obj B)
+    (β : B ⟶ B') (w : f ≫ β = α ≫ f') [Mono (cokernel.map f f' α β w.symm)] (x : Φ.obj B)
     (hx : (Φ.map β).hom x ∈ Set.range (Φ.map f').hom) : x ∈ Set.range (Φ.map f).hom := by
   have hex := ((ShortComplex.mk f (cokernel.π f) (cokernel.condition f)).exact_of_g_is_cokernel
     (cokernelIsCokernel f)).map Φ
   rw [ShortComplex.moduleCat_exact_iff] at hex
   refine hex x ?_
-  have hm : Function.Injective (Φ.map (cokernel.map f f' α β w)).hom :=
+  have hm : Function.Injective (Φ.map (cokernel.map f f' α β w.symm)).hom :=
     (ModuleCat.mono_iff_injective _).1 inferInstance
   apply hm
   obtain ⟨y, hy⟩ := hx
   rw [map_zero]
-  change (Φ.map (cokernel.π f) ≫ Φ.map (cokernel.map f f' α β w)).hom x = 0
+  change (Φ.map (cokernel.π f) ≫ Φ.map (cokernel.map f f' α β w.symm)).hom x = 0
   rw [← Φ.map_comp, cokernel.π_desc, Φ.map_comp, ModuleCat.hom_comp, LinearMap.comp_apply, ← hy]
   change (Φ.map f' ≫ Φ.map (cokernel.π f')).hom y = 0
   rw [← Φ.map_comp, cokernel.condition, Φ.map_zero]

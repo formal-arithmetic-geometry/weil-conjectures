@@ -121,22 +121,22 @@ private theorem local_wedge_agreement_of_ideal_generators
     {Z Y : Scheme.{u}} (i : Z ⟶ Y) [IsClosedImmersion i] (n : ℕ) (Q : Z.Modules)
     (φ : ∀ U : Y.affineOpens,
       (Scheme.Modules.exteriorPower
-        ((Scheme.Modules.tensorPullback i).obj i.ker.toModules) n).over (i ⁻¹ᵁ U.1) ⟶
-          Q.over (i ⁻¹ᵁ U.1))
-    (hgen : ∀ (V U : Y.affineOpens) (h : V.1 ≤ U.1)
-      (b : Fin n → i.ker.toModules.val.obj (op V.1)),
+        ((Scheme.Modules.tensorPullback i).obj i.ker.toModules) n).over (i ⁻¹ᵁ U.val) ⟶
+          Q.over (i ⁻¹ᵁ U.val))
+    (hgen : ∀ (V U : Y.affineOpens) (h : V.val ≤ U.val)
+      (b : Fin n → i.ker.toModules.val.obj (op V.val)),
       (φ U).val.app (op (Over.mk (homOfLE (i.preimage_mono h))))
           (Scheme.Modules.wedge (M := ((Scheme.Modules.tensorPullback i).obj i.ker.toModules)) (r
-              := n) (U := (i ⁻¹ᵁ V.1)) (fun j ↦ ((Classical.choose
+              := n) (U := (i ⁻¹ᵁ V.val)) (fun j ↦ ((Classical.choose
               (Scheme.Modules.exists_tensorPullbackAdjunction i)).unit.app
-                i.ker.toModules).val.app (op V.1) (b j))) =
-        (φ V).val.app (op (Over.mk (𝟙 (i ⁻¹ᵁ V.1))))
+                i.ker.toModules).val.app (op V.val) (b j))) =
+        (φ V).val.app (op (Over.mk (𝟙 (i ⁻¹ᵁ V.val))))
           (Scheme.Modules.wedge (M := ((Scheme.Modules.tensorPullback i).obj i.ker.toModules)) (r
-              := n) (U := (i ⁻¹ᵁ V.1)) (fun j ↦ ((Classical.choose
+              := n) (U := (i ⁻¹ᵁ V.val)) (fun j ↦ ((Classical.choose
               (Scheme.Modules.exists_tensorPullbackAdjunction i)).unit.app
-                i.ker.toModules).val.app (op V.1) (b j)))) :
-    ∀ (V U : Y.affineOpens) (h : V.1 ≤ U.1)
-      (W : Z.Opens) (hW : W ≤ i ⁻¹ᵁ V.1)
+                i.ker.toModules).val.app (op V.val) (b j)))) :
+    ∀ (V U : Y.affineOpens) (h : V.val ≤ U.val)
+      (W : Z.Opens) (hW : W ≤ i ⁻¹ᵁ V.val)
       (a : Fin n → ((Scheme.Modules.tensorPullback i).obj i.ker.toModules).val.obj (op W))
       (x : Z) (_hx : x ∈ W),
       ∃ (W' : Z.Opens) (hW' : W' ≤ W), x ∈ W' ∧
@@ -156,11 +156,11 @@ private theorem local_wedge_agreement_of_ideal_generators
   obtain ⟨W', hW', hx', hspan⟩ := conormal_wedge_mem_span_locally i n V W hW a x hx
   refine ⟨W', hW', hx', ?_⟩
   have heq := exterior_over_restrict_eq_on_span N Q n
-    (G := Fin n → i.ker.toModules.val.obj (op V.1))
-    (i ⁻¹ᵁ U.1) (i ⁻¹ᵁ V.1) (i ⁻¹ᵁ V.1) W W'
+    (G := Fin n → i.ker.toModules.val.obj (op V.val))
+    (i ⁻¹ᵁ U.val) (i ⁻¹ᵁ V.val) (i ⁻¹ᵁ V.val) W W'
     (homOfLE (i.preimage_mono h)) (𝟙 _)
     (homOfLE hW) (homOfLE hW') (φ U) (φ V)
-    (fun b j ↦ η.val.app (op V.1) (b j)) (hgen V U h)
+    (fun b j ↦ η.val.app (op V.val) (b j)) (hgen V U h)
     (Scheme.Modules.wedge (M := N) (r := n) (U := W) a) hspan
   exact heq
 
@@ -181,17 +181,17 @@ theorem exists_local_wedge_selfTor_coordinates
     let E := Scheme.Modules.exteriorPower
       ((Scheme.Modules.tensorPullback i).obj i.ker.toModules) n
     let T := fun U : Y.affineOpens ↦
-      tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom ⋙
-        Scheme.Modules.pushforward U.1.ι ⋙ Scheme.Modules.tensorPullback i
+      tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom ⋙
+        Scheme.Modules.pushforward U.val.ι ⋙ Scheme.Modules.tensorPullback i
     let c := fun U : Y.affineOpens ↦
-      selfTorConormalComparison (Γ(Y, U.1) : Type u) (i.ker.ideal U) n
+      selfTorConormalComparison (Γ(Y, U.val) : Type u) (i.ker.ideal U) n
     ∃ (s : ∀ U : Y.affineOpens,
-        E.over (i ⁻¹ᵁ U.1) ≅ ((T U).obj _).over (i ⁻¹ᵁ U.1))
+        E.over (i ⁻¹ᵁ U.val) ≅ ((T U).obj _).over (i ⁻¹ᵁ U.val))
       (t : ∀ U : Y.affineOpens,
-        ((T U).obj _).over (i ⁻¹ᵁ U.1) ≅ Q.over (i ⁻¹ᵁ U.1)),
-      let φ := fun U ↦ (s U).hom ≫ ((T U).map (c U)).over (i ⁻¹ᵁ U.1) ≫ (t U).hom
-      ∀ (V U : Y.affineOpens) (h : V.1 ≤ U.1)
-        (W : Z.Opens) (hW : W ≤ i ⁻¹ᵁ V.1)
+        ((T U).obj _).over (i ⁻¹ᵁ U.val) ≅ Q.over (i ⁻¹ᵁ U.val)),
+      let φ := fun U ↦ (s U).hom ≫ ((T U).map (c U)).over (i ⁻¹ᵁ U.val) ≫ (t U).hom
+      ∀ (V U : Y.affineOpens) (h : V.val ≤ U.val)
+        (W : Z.Opens) (hW : W ≤ i ⁻¹ᵁ V.val)
         (a : Fin n → ((Scheme.Modules.tensorPullback i).obj i.ker.toModules).val.obj (op W))
         (x : Z) (_hx : x ∈ W),
         ∃ (W' : Z.Opens) (hW' : W' ≤ W), x ∈ W' ∧

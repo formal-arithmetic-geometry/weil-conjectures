@@ -1056,7 +1056,9 @@ private lemma unbounded_chosen_comp
     (unboundedFormalism A).lowerShriekCompIso f g =
       unboundedEtaleLowerShriekCompIso A f g := by
   rw [CompactSupportFormalism.lowerShriekCompIso]
-  rw [← CompactSupportFormalism.shriekIso_symm]
+  dsimp only
+  rw [← CompactSupportFormalism.shriekIso_symm _
+    (d := HasCompactification.compactification f)]
   simp only [Compactification.Triangle.ofHasCompactification, unbounded_comp_iso,
     unbounded_shriek_iso, unboundedEtaleLowerShriekCompIso, rightDerivedLowerShriekIso]
   rfl

@@ -44,13 +44,13 @@ private def scalarEquivalence {R S : Type u} [CommRing R] [CommRing S] (e : R �
   functor := scalarFunctor e
   inverse := scalarFunctor e.symm
   unitIso := NatIso.ofComponents fun A ↦ CommAlgCat.isoMk <|
-    @AlgEquiv.ofRingEquiv S A A _ _ _ A.algebra
+    @AlgEquiv.ofCommutes S A A _ _ _ A.algebra
       (@Algebra.compHom R S A _ _ _ (Algebra.compHom A e.toRingHom) e.symm.toRingHom)
       (RingEquiv.refl A) fun r ↦ by
         change algebraMap S A r = algebraMap S A (e (e.symm r))
         simp
   counitIso := NatIso.ofComponents fun A ↦ CommAlgCat.isoMk <|
-    @AlgEquiv.ofRingEquiv R A A _ _ _
+    @AlgEquiv.ofCommutes R A A _ _ _
       (@Algebra.compHom S R A _ _ _ (Algebra.compHom A e.symm.toRingHom) e.toRingHom)
       A.algebra (RingEquiv.refl A) fun r ↦ by
         change algebraMap R A (e.symm (e r)) = algebraMap R A r
@@ -80,7 +80,7 @@ theorem ind_smooth_of_ringEquiv
   let iso : F.functor.obj (CommAlgCat.of S A) ≅ CommAlgCat.of R B :=
     by
       letI : Algebra R A := Algebra.compHom A e.toRingHom
-      exact CommAlgCat.isoMk { toRingEquiv := f, commutes' := hf }
+      exact CommAlgCat.isoMk (.ofCommutes f hf)
   exact ObjectProperty.prop_of_iso (ObjectProperty.ind _) iso hX
 
 end Algebra

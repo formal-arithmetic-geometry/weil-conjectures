@@ -106,7 +106,7 @@ theorem quotient_firstFactor_equiv_of_restrict_iso
     (hfc : f c = e.symm (1, 0)) (U : (Spec (.of S')).Opens)
     (hiso : IsIso (Spec.map (CommRingCat.ofHom i) ∣_ U))
     (hU : PrimeSpectrum.comap (Ideal.Quotient.mk J') ''
-      (PrimeSpectrum.basicOpen c : Set _) ⊆ U.1) :
+      (PrimeSpectrum.basicOpen c : Set _) ⊆ U.carrier) :
     ∃ (D'₁ D'₂ : Type u) (_ : CommRing D'₁) (_ : CommRing D'₂)
       (e' : (S' ⧸ J') ≃+* D'₁ × D'₂) (g : D'₁ ≃+* D₁) (h : D'₂ →+* D₂),
       e' c = (1, 0) ∧

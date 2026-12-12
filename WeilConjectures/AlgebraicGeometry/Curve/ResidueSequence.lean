@@ -197,10 +197,10 @@ variable (k) in
 /-- The sections over `U` of the sheaf of principal parts: families `(s_x)_{x ∈ U}` with
 `s_x ∈ V ⧸ V_x` which are, locally on `U`, the classes of a single element of `V`. -/
 noncomputable def principalPartsSections (U : X.Opens) :
-    AddSubgroup ((x : U) → V ⧸ stalkLattice k φ x.1) where
-  carrier := {s | ∀ x : U, ∃ W : X.Opens, W ≤ U ∧ x.1 ∈ W ∧ ∃ v : V,
-    ∀ y : U, y.1 ∈ W → s y = Submodule.Quotient.mk v}
-  zero_mem' x := ⟨U, le_rfl, x.2, 0, fun _ _ ↦ (Submodule.Quotient.mk_zero _).symm⟩
+    AddSubgroup ((x : U) → V ⧸ stalkLattice k φ x.val) where
+  carrier := {s | ∀ x : U, ∃ W : X.Opens, W ≤ U ∧ x.val ∈ W ∧ ∃ v : V,
+    ∀ y : U, y.val ∈ W → s y = Submodule.Quotient.mk v}
+  zero_mem' x := ⟨U, le_rfl, x.property, 0, fun _ _ ↦ (Submodule.Quotient.mk_zero _).symm⟩
   add_mem' {s t} hs ht x := by
     obtain ⟨W, hW, hxW, v, hv⟩ := hs x
     obtain ⟨W', -, hxW', v', hv'⟩ := ht x
@@ -223,21 +223,21 @@ noncomputable instance : AddCommGroup (PrincipalParts k φ U) :=
   inferInstanceAs (AddCommGroup (principalPartsSections k φ U))
 
 /-- The component at `x` of a principal part. -/
-def val (s : PrincipalParts k φ U) (x : U) : V ⧸ stalkLattice k φ x.1 :=
-  (show principalPartsSections k φ U from s).1 x
+def val (s : PrincipalParts k φ U) (x : U) : V ⧸ stalkLattice k φ x.val :=
+  (show principalPartsSections k φ U from s).val x
 
-lemma property (s : PrincipalParts k φ U) (x : U) : ∃ W : X.Opens, W ≤ U ∧ x.1 ∈ W ∧ ∃ v : V,
-    ∀ y : U, y.1 ∈ W → s.val φ y = Submodule.Quotient.mk v :=
-  (show principalPartsSections k φ U from s).2 x
+lemma property (s : PrincipalParts k φ U) (x : U) : ∃ W : X.Opens, W ≤ U ∧ x.val ∈ W ∧ ∃ v : V,
+    ∀ y : U, y.val ∈ W → s.val φ y = Submodule.Quotient.mk v :=
+  (show principalPartsSections k φ U from s).property x
 
 /-- Constructor for principal parts. -/
-def mk (s : (x : U) → V ⧸ stalkLattice k φ x.1)
-    (hs : ∀ x : U, ∃ W : X.Opens, W ≤ U ∧ x.1 ∈ W ∧ ∃ v : V,
-      ∀ y : U, y.1 ∈ W → s y = Submodule.Quotient.mk v) : PrincipalParts k φ U :=
+def mk (s : (x : U) → V ⧸ stalkLattice k φ x.val)
+    (hs : ∀ x : U, ∃ W : X.Opens, W ≤ U ∧ x.val ∈ W ∧ ∃ v : V,
+      ∀ y : U, y.val ∈ W → s y = Submodule.Quotient.mk v) : PrincipalParts k φ U :=
   (⟨s, hs⟩ : principalPartsSections k φ U)
 
 @[simp]
-lemma val_mk (s : (x : U) → V ⧸ stalkLattice k φ x.1) (hs) (x : U) :
+lemma val_mk (s : (x : U) → V ⧸ stalkLattice k φ x.val) (hs) (x : U) :
     (mk φ s hs).val φ x = s x :=
   rfl
 
@@ -264,36 +264,36 @@ lemma sub_val (s t : PrincipalParts k φ U) (x : U) :
   rfl
 
 noncomputable instance : SMul Γ(X, U) (PrincipalParts k φ U) where
-  smul a s := mk φ (fun x ↦ quotSMul φ x.2 a (s.val φ x)) fun x ↦ by
+  smul a s := mk φ (fun x ↦ quotSMul φ x.property a (s.val φ x)) fun x ↦ by
     obtain ⟨W, hW, hxW, v, hv⟩ := s.property φ x
-    exact ⟨W, hW, hxW, X.presheaf.germ U _ (genericPoint_mem_of_mem x.2) a • v,
+    exact ⟨W, hW, hxW, X.presheaf.germ U _ (genericPoint_mem_of_mem x.property) a • v,
       fun y hy ↦ by rw [hv y hy, quotSMul_mk]⟩
 
 @[simp]
 lemma smul_val (a : Γ(X, U)) (s : PrincipalParts k φ U) (x : U) :
-    (a • s).val φ x = quotSMul φ x.2 a (s.val φ x) :=
+    (a • s).val φ x = quotSMul φ x.property a (s.val φ x) :=
   rfl
 
 noncomputable instance : Module Γ(X, U) (PrincipalParts k φ U) where
-  one_smul _ := ext φ fun x ↦ quotSMul_one φ x.2 _
-  mul_smul a b _ := ext φ fun x ↦ quotSMul_mul φ x.2 a b _
+  one_smul _ := ext φ fun x ↦ quotSMul_one φ x.property _
+  mul_smul a b _ := ext φ fun x ↦ quotSMul_mul φ x.property a b _
   smul_zero _ := ext φ fun _ ↦ map_zero _
   smul_add _ _ _ := ext φ fun _ ↦ map_add _ _ _
-  add_smul a b _ := ext φ fun x ↦ quotSMul_add φ x.2 a b _
-  zero_smul _ := ext φ fun x ↦ quotSMul_zero φ x.2 _
+  add_smul a b _ := ext φ fun x ↦ quotSMul_add φ x.property a b _
+  zero_smul _ := ext φ fun x ↦ quotSMul_zero φ x.property _
 
 /-- Restriction of principal parts. -/
 noncomputable def res {U U' : X.Opens} (i : U' ≤ U) :
     PrincipalParts k φ U →+ PrincipalParts k φ U' where
-  toFun s := mk φ (fun y ↦ s.val φ ⟨y.1, i y.2⟩) fun x ↦ by
-    obtain ⟨W, -, hxW, v, hv⟩ := s.property φ ⟨x.1, i x.2⟩
-    exact ⟨W ⊓ U', inf_le_right, ⟨hxW, x.2⟩, v, fun y hy ↦ hv _ hy.1⟩
+  toFun s := mk φ (fun y ↦ s.val φ ⟨y.val, i y.property⟩) fun x ↦ by
+    obtain ⟨W, -, hxW, v, hv⟩ := s.property φ ⟨x.val, i x.property⟩
+    exact ⟨W ⊓ U', inf_le_right, ⟨hxW, x.property⟩, v, fun y hy ↦ hv _ hy.1⟩
   map_zero' := rfl
   map_add' _ _ := rfl
 
 @[simp]
 lemma res_val {U U' : X.Opens} (i : U' ≤ U) (s : PrincipalParts k φ U) (y : U') :
-    (res φ i s).val φ y = s.val φ ⟨y.1, i y.2⟩ :=
+    (res φ i s).val φ y = s.val φ ⟨y.val, i y.property⟩ :=
   rfl
 
 end PrincipalParts
@@ -317,9 +317,9 @@ lemma principalPartsPresheafAb_map_smul {U U' : X.Opensᵒᵖ} (i : U ⟶ U')
   refine PrincipalParts.ext φ fun y ↦ ?_
   let s' : PrincipalParts k φ U.unop := s
   let a' : Γ(X, U.unop) := a
-  obtain ⟨v, hv⟩ := Submodule.Quotient.mk_surjective _ (s'.val φ ⟨y.1, i.unop.le y.2⟩)
-  change quotSMul φ (i.unop.le y.2) a' (s'.val φ ⟨y.1, i.unop.le y.2⟩) =
-    quotSMul φ y.2 (X.presheaf.map i.unop.op a') (s'.val φ ⟨y.1, i.unop.le y.2⟩)
+  obtain ⟨v, hv⟩ := Submodule.Quotient.mk_surjective _ (s'.val φ ⟨y.val, i.unop.le y.property⟩)
+  change quotSMul φ (i.unop.le y.property) a' (s'.val φ ⟨y.val, i.unop.le y.property⟩) =
+    quotSMul φ y.property (X.presheaf.map i.unop.op a') (s'.val φ ⟨y.val, i.unop.le y.property⟩)
   rw [← hv, quotSMul_mk, quotSMul_mk, X.presheaf.germ_res_apply]
 
 lemma isSheaf_principalPartsPresheafAb :
@@ -336,18 +336,20 @@ lemma isSheaf_principalPartsPresheafAb :
     exact congr_arg (fun t : PrincipalParts k φ (W ⊓ W') ↦ t.val φ ⟨x, hxW, hxW'⟩) this
   choose W f hf hW using hS
   let g : PrincipalParts k φ U := PrincipalParts.mk φ
-    (fun x ↦ (s' (f x.1 x.2) (hf x.1 x.2)).val φ ⟨x.1, hW x.1 x.2⟩) fun x ↦ by
+    (fun x ↦ (s' (f x.val x.property) (hf x.val x.property)).val φ ⟨x.val, hW x.val x.property⟩) fun
+        x ↦ by
       obtain ⟨W', hW', hxW', v, hv⟩ :=
-        (s' (f x.1 x.2) (hf x.1 x.2)).property φ ⟨x.1, hW x.1 x.2⟩
-      refine ⟨W', hW'.trans (f x.1 x.2).le, hxW', v, fun y hy ↦ ?_⟩
-      rw [hs' _ (f x.1 x.2) _ (hf x.1 x.2) y.1 _ (hW' hy)]
-      exact hv ⟨y.1, hW' hy⟩ hy
+        (s' (f x.val x.property) (hf x.val x.property)).property φ ⟨x.val, hW x.val x.property⟩
+      refine ⟨W', hW'.trans (f x.val x.property).le, hxW', v, fun y hy ↦ ?_⟩
+      rw [hs' _ (f x.val x.property) _ (hf x.val x.property) y.val _ (hW' hy)]
+      exact hv ⟨y.val, hW' hy⟩ hy
   refine ⟨g, fun W' f' hf' ↦ ?_, fun t ht ↦ ?_⟩
   · refine PrincipalParts.ext φ fun y ↦ ?_
     exact hs' _ _ _ _ _ _ _
   · refine PrincipalParts.ext φ fun y ↦ ?_
-    have := congr_arg (fun t : PrincipalParts k φ (W y.1 y.2) ↦ t.val φ ⟨y.1, hW y.1 y.2⟩)
-      (ht (f y.1 y.2) (hf y.1 y.2))
+    have := congr_arg (fun t : PrincipalParts k φ (W y.val y.property) ↦ t.val φ ⟨y.val, hW y.val
+        y.property⟩)
+      (ht (f y.val y.property) (hf y.val y.property))
     exact this
 
 variable (k) in
@@ -384,8 +386,8 @@ variable [X.Over (Spec (.of k))] [IsFunctionFieldAlgebra k X] {k}
 noncomputable def toPrincipalPartsApp (U : X.Opens) :
     SkyscraperSections (genericPoint X) V U →+ PrincipalParts k φ U where
   toFun t := PrincipalParts.mk φ
-    (fun y ↦ Submodule.Quotient.mk (t ⟨genericPoint_mem_of_mem y.2⟩))
-    fun x ↦ ⟨U, le_rfl, x.2, t ⟨genericPoint_mem_of_mem x.2⟩, fun _ _ ↦ rfl⟩
+    (fun y ↦ Submodule.Quotient.mk (t ⟨genericPoint_mem_of_mem y.property⟩))
+    fun x ↦ ⟨U, le_rfl, x.property, t ⟨genericPoint_mem_of_mem x.property⟩, fun _ _ ↦ rfl⟩
   map_zero' := PrincipalParts.ext φ fun _ ↦ Submodule.Quotient.mk_zero _
   map_add' _ _ := PrincipalParts.ext φ fun _ ↦ Submodule.Quotient.mk_add _
 
@@ -404,7 +406,8 @@ noncomputable def toPrincipalParts : skyscraper (genericPoint X) V ⟶ principal
 lemma toPrincipalParts_app_val {U : X.Opens} (t : Γ(skyscraper (genericPoint X) V, U)) (y : U) :
     PrincipalParts.val φ (show PrincipalParts k φ U from (toPrincipalParts k φ).app U t) y =
       Submodule.Quotient.mk
-        ((show SkyscraperSections (genericPoint X) V U from t) ⟨genericPoint_mem_of_mem y.2⟩) :=
+        ((show SkyscraperSections (genericPoint X) V U from t) ⟨genericPoint_mem_of_mem
+            y.property⟩) :=
   rfl
 
 variable (k) in
@@ -413,7 +416,7 @@ noncomputable def residueShortComplex : ShortComplex X.Modules :=
   ShortComplex.mk φ (toPrincipalParts k φ) (by
     ext U s
     refine PrincipalParts.ext φ fun y ↦ ?_
-    exact (Submodule.Quotient.mk_eq_zero _).2 (genericValue_mem_stalkLattice φ y.2 s))
+    exact (Submodule.Quotient.mk_eq_zero _).2 (genericValue_mem_stalkLattice φ y.property s))
 
 variable {φ} (hφ : ∀ U, Function.Injective (φ.app U))
 include hφ
@@ -426,8 +429,8 @@ theorem exists_app_eq_of_forall_mem {U : X.Opens} (t : SkyscraperSections (gener
   by_cases hη : genericPoint X ∈ U
   swap
   · exact ⟨0, SkyscraperSections.ext fun h ↦ (hη h).elim⟩
-  have ht' (y : U) : ∃ (W : X.Opens) (hyW : y.1 ∈ W) (s : Γ(M, W)),
-      genericValue φ (genericPoint_mem_of_mem hyW) s = t ⟨hη⟩ := ht y.1 y.2
+  have ht' (y : U) : ∃ (W : X.Opens) (hyW : y.val ∈ W) (s : Γ(M, W)),
+      genericValue φ (genericPoint_mem_of_mem hyW) s = t ⟨hη⟩ := ht y.val y.property
   choose W hyW s hs using ht'
   let F : TopCat.Sheaf Ab.{u} X := ⟨M.presheaf, M.isSheaf⟩
   let W' : U → X.Opens := fun y ↦ W y ⊓ U
@@ -491,7 +494,7 @@ theorem shortExact_residue : (residueShortComplex k φ).ShortExact := by
       ⟨x, hx⟩
     refine ⟨W', hW', hxW', show SkyscraperSections (genericPoint X) V W' from fun _ ↦ v, ?_⟩
     refine PrincipalParts.ext φ fun z ↦ ?_
-    exact (hv ⟨z.1, hW' z.2⟩ z.2).symm
+    exact (hv ⟨z.val, hW' z.property⟩ z.property).symm
 
 omit [IsIntegral X] hφ in
 lemma subsingleton_H_one_skyscraper (x : X) (I : Type u) [AddCommGroup I]

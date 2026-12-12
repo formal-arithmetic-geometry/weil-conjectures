@@ -43,8 +43,8 @@ theorem koszulRegularImmersion_ext_constantRank_top
     {Z Y : Scheme.{u}} (i : Z ⟶ Y) [IsClosedImmersion i]
     [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]
     (V : Z.Opens) (n : ℕ)
-    (hregular : ∀ z : Z, z ∈ V → ∃ U : Y.affineOpens, i z ∈ U.1 ∧
-      ∃ (m : ℕ) (f : Fin m → Γ(Y, U.1)),
+    (hregular : ∀ z : Z, z ∈ V → ∃ U : Y.affineOpens, i z ∈ U.val ∧
+      ∃ (m : ℕ) (f : Fin m → Γ(Y, U.val)),
         Ideal.span (Set.range f) = i.ker.ideal U ∧
           RingTheory.Sequence.IsKoszulRegular f)
     (hVrank : ∀ z : Z, z ∈ V →
@@ -74,11 +74,11 @@ theorem koszulRegularImmersion_ext_constantRank_top
   have : IsIso φ := by
     apply Scheme.Modules.isIso_of_bijective_stalkLinearMap
     intro z
-    obtain ⟨U, hzU, m, f, hf, hreg⟩ := hregular z.1 z.2
+    obtain ⟨U, hzU, m, f, hf, hreg⟩ := hregular z.val z.property
     let b := (ExteriorAlgebra.exists_koszul_conormal_basis
-      Γ(Y, U.1) (i.ker.ideal U) m f hreg hf).choose
-    have hdim := (affine_conormal_frame i U m b).2 z.1 hzU
-    have hmn : m = n := hdim.symm.trans (hVrank z.1 z.2)
+      Γ(Y, U.val) (i.ker.ideal U) m f hreg hf).choose
+    have hdim := (affine_conormal_frame i U m b).2 z.val hzU
+    have hmn : m = n := hdim.symm.trans (hVrank z.val z.property)
     cases hmn
     exact koszulRegularImmersion_ext_coefficient_stalk_iso i V n z U hzU f hf hreg
   exact (koszulRegularImmersion_self_ext_exterior i V n hregular).map

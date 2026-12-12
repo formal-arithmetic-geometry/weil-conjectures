@@ -45,9 +45,9 @@ theorem prod (R : Type u) (S' : Type v) (S'' : Type w)
     | ⟨1, _⟩ => Smooth.of_equiv (ULift.algEquiv (R := R)).symm
   have : Smooth R ((i : Fin 2) → A i) := {}
   let e : ((i : Fin 2) → A i) ≃ₐ[R] A 0 × A 1 :=
-    { RingEquiv.piFinTwo A with commutes' := fun _ ↦ rfl }
+    .ofCommutes (RingEquiv.piFinTwo A) fun _ ↦ rfl
   have : Smooth R (ULift.{w} S' × ULift.{v} S'') := Smooth.of_equiv e
   exact Smooth.of_equiv (AlgEquiv.prodCongr
-    (ULift.algEquiv (R := R)) (ULift.algEquiv (R := R)))
+    (ULift.algEquiv (R := R) (A := S')) (ULift.algEquiv (R := R) (A := S'')))
 
 end Algebra.Smooth

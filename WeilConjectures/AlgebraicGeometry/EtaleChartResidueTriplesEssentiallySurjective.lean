@@ -59,9 +59,9 @@ theorem etale_chart_residue_triples_essentially_surjective
     let K := separableClosure F Ω
     let χ : F ⟶ CommRingCat.of K := CommRingCat.ofHom (algebraMap F K)
     let Nall := (pointSmallEtale x).fiber.Elements
-    let P : ObjectProperty Nall := fun c ↦ IsAffine c.1.left
+    let P : ObjectProperty Nall := fun c ↦ IsAffine c.obj.left
     let N := P.FullSubcategory
-    let Q : ObjectProperty N := fun c ↦ ∃ g : c.obj.1.left ⟶ Spec A, g ≫ i = c.obj.1.hom
+    let Q : ObjectProperty N := fun c ↦ ∃ g : c.obj.obj.left ⟶ Spec A, g ≫ i = c.obj.obj.hom
     let NU := Q.FullSubcategory
     let D := (P.ι ⋙ Functor.Elements.π (pointSmallEtale x).fiber ⋙
       Etale.forget Y ⋙ Over.forget Y).op ⋙ Scheme.Γ
@@ -71,9 +71,9 @@ theorem etale_chart_residue_triples_essentially_surjective
     ∀ (H : NUᵒᵖ ⥤ T) (δ : DU ≅ H ⋙ DT),
         (∀ c : NU,
           let t := H.obj (op c)
-          (∀ g : c.obj.obj.1.left ⟶ Spec A, g ≫ i = c.obj.obj.1.hom →
+          (∀ g : c.obj.obj.obj.left ⟶ Spec A, g ≫ i = c.obj.obj.obj.hom →
             (ΓSpecIso A).inv ≫ g.appTop ≫ δ.hom.app (op c) = t.α) ∧
-          c.obj.obj.2.left ≫ c.obj.obj.1.left.toSpecΓ =
+          c.obj.obj.val.left ≫ c.obj.obj.obj.left.toSpecΓ =
             Spec.map (CommRingCat.ofHom K.subtype) ≫
               Spec.map ((ΓSpecIso t.B).inv ≫ (Spec t.B).Γevaluation t.q ≫ t.φ) ≫
               Spec.map (δ.hom.app (op c))) → H.EssSurj := by

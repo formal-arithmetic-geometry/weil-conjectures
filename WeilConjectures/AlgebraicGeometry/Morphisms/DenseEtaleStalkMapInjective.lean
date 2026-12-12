@@ -82,11 +82,11 @@ theorem dense_etale_stalkMap_injective_of_domain_stalks {X Y : Scheme.{u}}
     (isIntegral_iff_irreducibleSpace_and_isReduced _).mpr ⟨inferInstance, inferInstance⟩
   let D : Set (f ⁻¹ᵁ C).toScheme :=
     (f ⁻¹ᵁ C).ι ⁻¹' (↑(f ⁻¹ᵁ V) : Set X)
-  have hD : Dense D := hdense.preimage (f ⁻¹ᵁ C).isOpen.isOpenMap_subtype_val
+  have hD : Dense D := hdense.preimage (f ⁻¹ᵁ C).isOpen.isOpenMap_subtypeVal
   have hflat (z : (f ⁻¹ᵁ C).toScheme) (hz : z ∈ D) :
       ((f ∣_ C).stalkMap z).hom.Flat := by
-    let zV : (f ⁻¹ᵁ V).toScheme := ⟨z.1, hz⟩
-    have hzflat : (f.stalkMap z.1).hom.Flat :=
+    let zV : (f ⁻¹ᵁ V).toScheme := ⟨z.val, hz⟩
+    have hzflat : (f.stalkMap z.val).hom.Flat :=
       (RingHom.Flat.respectsIso.arrow_mk_iso_iff
         (morphismRestrictStalkMap f V zV)).mp (Flat.stalkMap (f ∣_ V) zV)
     exact (RingHom.Flat.respectsIso.arrow_mk_iso_iff

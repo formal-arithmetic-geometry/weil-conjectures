@@ -66,15 +66,15 @@ instance isLocallySurjective_padicAlgClPresheafToAdicConstantSheaf :
     Presheaf.IsLocallySurjective (ProEt.topology X)
       (padicAlgClPresheafToAdicConstantSheaf X l) where
   imageSieve_mem {U} s := by
-    let f : C(U.left, PadicAlgCl l) := s.down.1
-    have hf : f ∈ PadicAlgCl.locallyFiniteFunctions l U.left := s.down.2
+    let f : C(U.left, PadicAlgCl l) := s.down.val
+    have hf : f ∈ PadicAlgCl.locallyFiniteFunctions l U.left := s.down.property
     choose W hWo hxW E hE hfE using PadicAlgCl.exists_isOpen_mem_finiteIntermediateField hf
     refine (ProEt.topology X).superset_covering ?_ (ProEt.generate_ofArrows_mem_topology U
       (fun x ↦ ⟨W x, hWo x⟩) fun x ↦ ⟨x, hxW x⟩)
     rw [Sieve.generate_le_iff]
     rintro _ _ ⟨x⟩
     exact ⟨ULift.up ⟨f.comp (Scheme.Opens.ι ⟨W x, hWo x⟩).base.hom,
-      ⟨E x, hE x, fun y ↦ hfE x _ y.2⟩⟩, rfl⟩
+      ⟨E x, hE x, fun y ↦ hfE x _ y.property⟩⟩, rfl⟩
 
 /-- The inclusion of the functions with values in a finite subextension into the locally finite
 functions is locally injective, being injective. -/
@@ -82,7 +82,7 @@ instance isLocallyInjective_padicAlgClPresheafToAdicConstantSheaf :
     Presheaf.IsLocallyInjective (ProEt.topology X)
       (padicAlgClPresheafToAdicConstantSheaf X l) :=
   Presheaf.isLocallyInjective_of_injective _ _ fun _ _ _ h ↦
-    ULift.ext (Subtype.ext (congrArg (fun z ↦ z.down.1) h))
+    ULift.ext (Subtype.ext (congrArg (fun z ↦ z.down.val) h))
 
 /-- **The two models of `ℚ̄_ℓ,X` agree**: the comparison
 `padicAlgClSheaf X ℓ ⟶ adicConstantSheaf ℓ X`

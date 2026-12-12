@@ -59,7 +59,7 @@ private theorem essentiallySmooth_equiv_source
   let : Algebra R P := ((algebraMap B P).comp e.toRingHom).toAlgebra
   have : IsScalarTower R B P := IsScalarTower.of_algebraMap_eq' rfl
   have : Smooth R R := by constructor <;> infer_instance
-  let eR : R ≃ₐ[R] B := { e with commutes' := fun _ ↦ rfl }
+  let eR : R ≃ₐ[R] B := .ofCommutes e fun _ ↦ rfl
   have : Smooth R B := Smooth.of_equiv eR
   have : Smooth B P := hPsmooth
   have hRP : Smooth R P := Smooth.comp R B P
@@ -79,12 +79,11 @@ private theorem essentiallySmooth_polynomial
     (Algebra.TensorProduct.comm B Q D).toRingEquiv.trans
       (MvPolynomial.algebraTensorAlgEquiv B D).toRingEquiv
   let eQ : T ≃ₐ[Q] MvPolynomial (Fin d) D :=
-    { e with
-      commutes' := by
-        intro q
-        change MvPolynomial.algebraTensorAlgEquiv B D (_root_.TensorProduct.tmul B (1 : D) q) =
-          MvPolynomial.map (algebraMap B D) q
-        simp }
+    .ofCommutes e <| by
+      intro q
+      change MvPolynomial.algebraTensorAlgEquiv B D (_root_.TensorProduct.tmul B (1 : D) q) =
+        MvPolynomial.map (algebraMap B D) q
+      simp
   exact essentiallySmooth_equiv_target eQ (essentiallySmooth_baseChange h)
 
 /-- Construct the rescaled coefficient algebra before padding the parameter list and

@@ -124,20 +124,20 @@ square with the chart `Spec (Γ(X, U) ⧸ I(U)) ⟶ V(I)` and `fromSpec` is a pu
 lemma isPullback_subschemeCover_map :
     IsPullback (I.subschemeCover.f U)
       (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (I.ideal U))))
-      I.subschemeι U.2.fromSpec := by
+      I.subschemeι U.property.fromSpec := by
   refine (IsOpenImmersion.isPullback _ _ _ _ ?_ ?_).flip
   · exact (I.subschemeCover_map_subschemeι U).trans (I.glueDataObjι_ι U)
-  · rw [U.2.opensRange_fromSpec, opensRange_subschemeCover_map]
+  · rw [U.property.opensRange_fromSpec, opensRange_subschemeCover_map]
 
 /-- **The subscheme of an ideal sheaf base changes to the subscheme of the extended
 ideal.** Along a morphism `Spec S ⟶ X` of the form `Spec.map φ ≫ U.2.fromSpec` with `U` an
 affine open, the base change of `I.subschemeι` is `Spec` of the quotient of `S` by the
 extension of `I(U)` along `φ`. -/
-lemma isPullback_subschemeι_specMap_fromSpec {S : CommRingCat.{u}} (φ : Γ(X, U.1) ⟶ S) :
+lemma isPullback_subschemeι_specMap_fromSpec {S : CommRingCat.{u}} (φ : Γ(X, U.val) ⟶ S) :
     IsPullback (Spec.map (CommRingCat.ofHom (Ideal.quotientMap ((I.ideal U).map φ.hom) φ.hom
         Ideal.le_comap_map)) ≫ I.subschemeCover.f U)
       (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk ((I.ideal U).map φ.hom))))
-      I.subschemeι (Spec.map φ ≫ U.2.fromSpec) :=
+      I.subschemeι (Spec.map φ ≫ U.property.fromSpec) :=
   (isPullback_SpecMap_of_isPushout _ _ _ _
     (CommRingCat.isPushout_quotient φ (I.ideal U))).paste_horiz
       (I.isPullback_subschemeCover_map U)
@@ -277,7 +277,7 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 `f.image` strictly smaller than `f.image` contains the image of `f`. -/
 lemma ker_toImage [QuasiCompact f] : f.toImage.ker = ⊥ := by
   refine IdealSheafData.ext_of_iSup_eq_top
-    (fun V : Y.affineOpens ↦ ⟨f.imageι ⁻¹ᵁ V.1, V.2.preimage f.imageι⟩) ?_ fun V ↦ ?_
+    (fun V : Y.affineOpens ↦ ⟨f.imageι ⁻¹ᵁ V.val, V.property.preimage f.imageι⟩) ?_ fun V ↦ ?_
   · rw [← preimage_iSup, iSup_affineOpens_eq_top, preimage_top]
   · rw [ker_apply]
     exact (RingHom.injective_iff_ker_eq_bot _).mp (f.toImage_app_injective V)
@@ -341,7 +341,8 @@ instance isIso_morphismRestrict_imageι : IsIso (U.ι.imageι ∣_ U) := by
   set e := U.ι.toImage.isoOpensRange ≪≫ U.ι.image.isoOfEq (opensRange_toImage U) with he
   -- ... and `e` is a section of the restriction `X* ∩ U ⟶ U` of `X* ⟶ X`.
   have hcomp : e.hom ≫ (U.ι.imageι ∣_ U) = 𝟙 _ := by
-    rw [← cancel_mono U.ι, Category.assoc, morphismRestrict_ι, Category.id_comp, he]
+    rw [← cancel_mono U.ι, Category.assoc, AlgebraicGeometry.morphismRestrict_ι,
+      Category.id_comp, he]
     simp only [Iso.trans_hom, Category.assoc, Scheme.isoOfEq_hom_ι_assoc,
       Scheme.Hom.isoOpensRange_hom_ι_assoc, Scheme.Hom.toImage_imageι]
   have : IsIso (e.hom ≫ (U.ι.imageι ∣_ U)) := hcomp ▸ inferInstance

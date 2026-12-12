@@ -176,8 +176,8 @@ lemma isTorsion_sections_torsion (ℱ : X.Modules)
   intro t
   have hne : (U : Set X).Nonempty := by
     obtain ⟨x⟩ := ‹Nonempty U›
-    exact ⟨x.1, x.2⟩
-  obtain ⟨a, ha, hat⟩ := (isTorsionSection_iff_exists_smul_eq_zero hU hne t.1).1 t.2
+    exact ⟨x.val, x.property⟩
+  obtain ⟨a, ha, hat⟩ := (isTorsionSection_iff_exists_smul_eq_zero hU hne t.val).1 t.property
   exact ⟨⟨a, mem_nonZeroDivisors_of_ne_zero ha⟩, Subtype.ext hat⟩
 
 variable (k) in
@@ -207,8 +207,8 @@ lemma locallyQuasiFinite_annihilatorIdealSheaf_torsion (ℱ : X.Modules)
   obtain ⟨f, hfJ, hf⟩ :=
     Submodule.annihilator_top_inter_nonZeroDivisors (isTorsion_sections_torsion ℱ hU)
   let U' : X.affineOpens := ⟨U, hU⟩
-  refine ⟨⟨⊤, isAffineOpen_top _⟩, ⟨_, U'.2.preimage J.subschemeι⟩, hdU, le_top, ?_⟩
-  rw [← Scheme.Hom.appLE_comp_appLE _ _ _ U'.1 _ le_top le_rfl, CommRingCat.hom_comp,
+  refine ⟨⟨⊤, isAffineOpen_top _⟩, ⟨_, U'.property.preimage J.subschemeι⟩, hdU, le_top, ?_⟩
+  rw [← Scheme.Hom.appLE_comp_appLE _ _ _ U'.val _ le_top le_rfl, CommRingCat.hom_comp,
     ← Scheme.Hom.app_eq_appLE]
   refine RingHom.QuasiFinite.comp_of_ringKrullDim_le_one ?_ _ ?_ ?_ _
     (J.subschemeι_app_surjective U') hf ?_
@@ -342,7 +342,7 @@ theorem exists_shortExact_of_stalkLinearMap_ne_zero {r : ℕ} (E ℳ : X.Modules
       Submodule.torsion Γ(X, W) Γ(kernel g, W) = ⊥ := by
     have hne' : (W : Set X).Nonempty := by
       obtain ⟨x⟩ := hne
-      exact ⟨x.1, x.2⟩
+      exact ⟨x.val, x.property⟩
     rw [eq_bot_iff]
     intro t ht
     obtain ⟨⟨a, ha⟩, hat⟩ := (Submodule.mem_torsion_iff t).mp ht

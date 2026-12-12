@@ -36,7 +36,6 @@ attribute [local irreducible] Scheme.residueField HasDerivedCategory.standard
   Functor.mapDerivedCategory finitePullbackTensorConstruction
   coefficientFiniteQuotientDerived coefficientFiniteQuotientModel
 attribute [local implicit_reducible] integralCoefficientSheaf integralCoefficientCommRingSheaf
-  CategoryTheory.Functor.map₂HomologicalComplex
 attribute [local irreducible] SheafOfModules.monoidalCategory
   proEtaleTensorPullbackTotalIso CategoryTheory.Functor.mapBifunctorHomologicalComplex
   HomologicalComplex₂.total

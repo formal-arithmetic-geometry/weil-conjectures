@@ -29,61 +29,61 @@ set_option backward.isDefEq.respectTransparency false in
 /-- An affine model presents the original module stalk over its own local ring
 (Stacks, Tags 01BH and 01HV). -/
 theorem exists_affine_model_stalk_presentation
-    {Y : Scheme.{u}} (x : Y) (U : Y.affineOpens) (hx : x ∈ U.1) :
-    let A := (Γ(Y, U.1) : Type u)
+    {Y : Scheme.{u}} (x : Y) (U : Y.affineOpens) (hx : x ∈ U.val) :
+    let A := (Γ(Y, U.val) : Type u)
     let S := (Y.presheaf.stalk x : Type u)
-    letI : Algebra A S := (Y.presheaf.germ U.1 x hx).hom.toAlgebra
-    let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+    letI : Algebra A S := (Y.presheaf.germ U.val x hx).hom.toAlgebra
+    let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
     ∃ δ : ∀ (F : Y.Modules) (M : ModuleCat.{u} A),
-      ((Scheme.Modules.restrictFunctor U.1.ι).obj F ≅ T.obj M) →
+      ((Scheme.Modules.restrictFunctor U.val.ι).obj F ≅ T.obj M) →
         (S ⊗[A] M) ≃ₗ[S] F.presheaf.stalk x,
       ∀ (F G : Y.Modules) (M N : ModuleCat.{u} A) (c : F ⟶ G) (d : M ⟶ N)
-        (eF : (Scheme.Modules.restrictFunctor U.1.ι).obj F ≅ T.obj M)
-        (eG : (Scheme.Modules.restrictFunctor U.1.ι).obj G ≅ T.obj N),
-        (Scheme.Modules.restrictFunctor U.1.ι).map c ≫ eG.hom = eF.hom ≫ T.map d →
+        (eF : (Scheme.Modules.restrictFunctor U.val.ι).obj F ≅ T.obj M)
+        (eG : (Scheme.Modules.restrictFunctor U.val.ι).obj G ≅ T.obj N),
+        (Scheme.Modules.restrictFunctor U.val.ι).map c ≫ eG.hom = eF.hom ≫ T.map d →
         ∀ t, c.stalkLinearMap x (δ F M eF t) =
           δ G N eG (d.hom.baseChange S t) := by
   classical
   dsimp
-  let A := (Γ(Y, U.1) : Type u)
+  let A := (Γ(Y, U.val) : Type u)
   let S := (Y.presheaf.stalk x : Type u)
-  let : Algebra A S := (Y.presheaf.germ U.1 x hx).hom.toAlgebra
-  let q := U.2.primeIdealOf ⟨x, hx⟩
+  let : Algebra A S := (Y.presheaf.germ U.val x hx).hom.toAlgebra
+  let q := U.property.primeIdealOf ⟨x, hx⟩
   let W := q.asIdeal.primeCompl
-  let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+  let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
   let inst (F : Y.Modules) : Module A (F.presheaf.stalk x) :=
-    Module.compHom _ (Y.presheaf.germ U.1 x hx).hom
+    Module.compHom _ (Y.presheaf.germ U.val x hx).hom
   have tower (F : Y.Modules) : IsScalarTower A S (F.presheaf.stalk x) :=
     .of_algebraMap_smul (fun _ _ ↦ rfl)
   let E (F : Y.Modules) (M : ModuleCat.{u} A)
-      (e : (Scheme.Modules.restrictFunctor U.1.ι).obj F ≅ T.obj M) :
+      (e : (Scheme.Modules.restrictFunctor U.val.ι).obj F ≅ T.obj M) :
       (tilde M).presheaf.stalk q ≃ₗ[A] F.presheaf.stalk x := by
     exact { affineModelStalkAddEquiv x U hx F M e with
       map_smul' := affineModelStalkAddEquiv_smul x U hx F M e }
   let f (F : Y.Modules) (M : ModuleCat.{u} A)
-      (e : (Scheme.Modules.restrictFunctor U.1.ι).obj F ≅ T.obj M) :=
+      (e : (Scheme.Modules.restrictFunctor U.val.ι).obj F ≅ T.obj M) :=
     (E F M e).toLinearMap.comp (tilde.toStalk M q).hom
   have hloc (F : Y.Modules) (M : ModuleCat.{u} A)
-      (e : (Scheme.Modules.restrictFunctor U.1.ι).obj F ≅ T.obj M) :
+      (e : (Scheme.Modules.restrictFunctor U.val.ι).obj F ≅ T.obj M) :
       IsLocalizedModule W (f F M e) :=
     IsLocalizedModule.of_linearEquiv W (tilde.toStalk M q).hom (E F M e)
-  have := U.2.isLocalization_stalk ⟨x, hx⟩
+  have := U.property.isLocalization_stalk ⟨x, hx⟩
   let δ (F : Y.Modules) (M : ModuleCat.{u} A)
-      (e : (Scheme.Modules.restrictFunctor U.1.ι).obj F ≅ T.obj M) :
+      (e : (Scheme.Modules.restrictFunctor U.val.ι).obj F ≅ T.obj M) :
       (S ⊗[A] M) ≃ₗ[S] F.presheaf.stalk x := by
     have := hloc F M e
     exact (IsLocalizedModule.isBaseChange W S (f F M e)).equiv
   refine ⟨δ, ?_⟩
   intro F G M N c d eF eG h t
   have hn (m : M) : c.stalkLinearMap x (f F M eF m) = f G N eG (d.hom m) := by
-    let K := Scheme.Modules.toPresheaf U.1.toScheme ⋙
-      TopCat.Presheaf.stalkFunctor Ab.{u} (⟨x, hx⟩ : U.1.toScheme)
-    let L := Scheme.Modules.toPresheaf (Spec Γ(Y, U.1)) ⋙
+    let K := Scheme.Modules.toPresheaf U.val.toScheme ⋙
+      TopCat.Presheaf.stalkFunctor Ab.{u} (⟨x, hx⟩ : U.val.toScheme)
+    let L := Scheme.Modules.toPresheaf (Spec Γ(Y, U.val)) ⋙
       TopCat.Presheaf.stalkFunctor Ab.{u} q
     let J := Scheme.Modules.toPresheaf Y ⋙ TopCat.Presheaf.stalkFunctor Ab.{u} x
-    let a := Scheme.Modules.restrictStalkNatIso U.2.isoSpec.hom ⟨x, hx⟩
-    let b := Scheme.Modules.restrictStalkNatIso U.1.ι ⟨x, hx⟩
-    have he : (T.map d) ≫ eG.inv = eF.inv ≫ (Scheme.Modules.restrictFunctor U.1.ι).map c := by
+    let a := Scheme.Modules.restrictStalkNatIso U.property.isoSpec.hom ⟨x, hx⟩
+    let b := Scheme.Modules.restrictStalkNatIso U.val.ι ⟨x, hx⟩
+    have he : (T.map d) ≫ eG.inv = eF.inv ≫ (Scheme.Modules.restrictFunctor U.val.ι).map c := by
       apply (cancel_mono eG.hom).mp
       simp only [Category.assoc, eG.inv_hom_id]
       erw [h, ← Category.assoc, eF.inv_hom_id, Category.id_comp, Category.comp_id]
@@ -94,7 +94,7 @@ theorem exists_affine_model_stalk_presentation
     change L.map (tilde.map d) ≫ a.inv.app (tilde N) =
       a.inv.app (tilde M) ≫ K.map (T.map d) at ha
     have hb := b.hom.naturality c
-    change K.map ((Scheme.Modules.restrictFunctor U.1.ι).map c) ≫ b.hom.app G =
+    change K.map ((Scheme.Modules.restrictFunctor U.val.ι).map c) ≫ b.hom.app G =
       b.hom.app F ≫ J.map c at hb
     have hc : a.inv.app (tilde M) ≫ K.map eF.inv ≫ b.hom.app F ≫ J.map c =
         L.map (tilde.map d) ≫ a.inv.app (tilde N) ≫ K.map eG.inv ≫ b.hom.app G := by

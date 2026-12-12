@@ -103,7 +103,7 @@ theorem condensedArtinSchreier_trace_bridge
     ext x : 1
     have hx := DFunLike.congr_fun ha x
     simp only [AddChar.mulShift_apply, AddChar.compTrace_apply,
-      MonoidHom.compAddChar_apply, Function.comp_apply] at hx ⊢
+      MonoidHom.coe_compAddChar, Function.comp_apply] at hx ⊢
     rw [hx]
     exact (eΓ.apply_symm_apply (ψ x)).symm
   have ha0 : a ≠ 0 := by

@@ -165,7 +165,8 @@ theorem derived_source_shift_descent
     rw [hrep] at hl
     exact (cancel_mono _).mp (hl.symm.trans hr)
   have hQ : (Localization.Construction.objEquiv W) P =
-      (podReindexingQ l E Y s).obj P := by rfl
+      (podReindexingQ l E Y s).obj P := by
+    rw [Localization.Construction.objEquiv_apply]; rfl
   rw [hQ]
   simpa only [lhs, rhs, comparisonAt, NatTrans.comp_app,
     Functor.whiskerLeft_app, Functor.whiskerRight_app, NatIso.ofComponents_hom_app,

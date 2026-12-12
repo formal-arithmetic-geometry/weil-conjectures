@@ -55,50 +55,51 @@ noncomputable def etaleIsoTorsor [SheafOfModules.IsInvertible.{u, u, u} (L : X.M
     (isSheaf_iff_isSheaf_of_type _ _).2 ((Presieve.isSheaf_comp_uliftFunctor_iff _).2
       ((isSheaf_iff_isSheaf_of_type _ _).1 (isSheaf_etaleIso _ _)))⟩
   vadd V a t := ⟨⟨smulMor _ ((Additive.toMul a.down : Γ(V.unop.left, ⊤)ˣ) : Γ(V.unop.left, ⊤))
-      ≫ t.down.1, by
-    have : IsIso t.down.1 := t.down.2
+      ≫ t.down.val, by
+    have : IsIso t.down.val := t.down.property
     exact IsIso.comp_isIso' (isIso_smulHom_units (_ : Scheme.Modules _) (Additive.toMul a.down))
       this⟩⟩
   zero_vadd V t := by
     apply ULift.ext
     apply Subtype.ext
-    change smulMor _ (((1 : Γ(V.unop.left, ⊤)ˣ)) : Γ(V.unop.left, ⊤)) ≫ t.down.1 = t.down.1
+    change smulMor _ (((1 : Γ(V.unop.left, ⊤)ˣ)) : Γ(V.unop.left, ⊤)) ≫ t.down.val = t.down.val
     erw [Units.val_one, smulMor_one]
     exact Category.id_comp _
   add_vadd V a b t := by
     apply ULift.ext
     apply Subtype.ext
     change smulMor _ ((Additive.toMul (a + b).down : Γ(V.unop.left, ⊤)ˣ) : Γ(V.unop.left, ⊤))
-      ≫ t.down.1 = smulMor _ ((Additive.toMul a.down : Γ(V.unop.left, ⊤)ˣ) : Γ(V.unop.left, ⊤))
-      ≫ smulMor _ ((Additive.toMul b.down : Γ(V.unop.left, ⊤)ˣ) : Γ(V.unop.left, ⊤)) ≫ t.down.1
+      ≫ t.down.val = smulMor _ ((Additive.toMul a.down : Γ(V.unop.left, ⊤)ˣ) : Γ(V.unop.left, ⊤))
+      ≫ smulMor _ ((Additive.toMul b.down : Γ(V.unop.left, ⊤)ˣ) : Γ(V.unop.left, ⊤)) ≫ t.down.val
     erw [toMul_add, Units.val_mul, mul_comm, smulMor_mul]
     exact Category.assoc _ _ _
   map_vadd f a t := by
     apply ULift.ext
     apply Subtype.ext
     exact presheafHom_map_smulMor_comp (unitObj X) L ((toProEt X ⋙ ProEt.forget X).map f.unop) _
-      t.down.1
+      t.down.val
   bijective_vadd V t := by
     have : (Modules.unit X).IsInvertible := isInvertible_tensorUnit
     have hA : ((pullback ((toProEt X ⋙ ProEt.forget X).obj V.unop).hom).obj
         (Modules.unit X)).IsInvertible := inferInstance
     refine ⟨fun a b h ↦ ?_, fun s ↦ ?_⟩
-    · have h' := congrArg (fun x ↦ x.down.1) h
-      have := @smulMor_comp_injective _ _ _ hA t.down.1 t.down.2 _ _ h'
+    · have h' := congrArg (fun x ↦ x.down.val) h
+      have := @smulMor_comp_injective _ _ _ hA t.down.val t.down.property _ _ h'
       exact ULift.ext (Additive.toMul.injective (Units.ext this))
-    · obtain ⟨a, ha⟩ := @exists_smulMor_comp_eq _ _ _ hA t.down.1 s.down.1 t.down.2 s.down.2
+    · obtain ⟨a, ha⟩ := @exists_smulMor_comp_eq _ _ _ hA t.down.val s.down.val t.down.property
+        s.down.property
       exact ⟨ULift.up (Additive.ofMul a), ULift.ext (Subtype.ext ha)⟩
   nonemptySieve_mem V := by
     have (w : V.left) := exists_isFreeGenerator (L : X.Modules) (W := ⊤) (x := V.hom w) trivial
     choose U hwU hUle s hs using this
-    let W (w : V.left) : V.left.Opens := V.hom ⁻¹ᵁ (U w).1
+    let W (w : V.left) : V.left.Opens := V.hom ⁻¹ᵁ (U w).val
     let Z (w : V.left) : X.Etale := Etale.mk ((W w).ι ≫ V.hom)
     let ι (w : V.left) : Z w ⟶ V := MorphismProperty.Over.homMk (W w).ι rfl
     refine X.smallEtaleTopology.superset_covering ?_
       ((ofArrows_mem_smallEtaleTopology_iff ι).2 ?_)
     · rw [Sieve.ofArrows, Sieve.generate_le_iff]
       rintro _ _ ⟨w⟩
-      have hU : ((W w).ι ≫ V.hom) ⁻¹ᵁ (U w).1 = ⊤ := by
+      have hU : ((W w).ι ≫ V.hom) ⁻¹ᵁ (U w).val = ⊤ := by
         ext y
         simp [W]
       obtain ⟨e⟩ := nonempty_pullback_unit_iso_of_isFreeGenerator _ (hs w) hU

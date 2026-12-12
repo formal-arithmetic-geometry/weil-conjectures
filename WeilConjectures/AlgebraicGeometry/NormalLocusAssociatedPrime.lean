@@ -129,7 +129,7 @@ private theorem exists_nonNormal_lowDepth_prime_le
   let := hr
   let q : PrimeSpectrum R := ⟨r.comap (algebraMap R A), inferInstance⟩
   have hqp : q.asIdeal ≤ p.asIdeal :=
-    ((IsLocalization.AtPrime.orderIsoOfPrime A p.asIdeal) ⟨r, hr⟩).2.2
+    ((IsLocalization.AtPrime.orderIsoOfPrime A p.asIdeal) ⟨r, hr⟩).property.2
   let e : Localization.AtPrime q.asIdeal ≃+* Localization.AtPrime r :=
     (IsLocalization.localizationLocalizationAtPrimeIsoLocalization
       p.asIdeal.primeCompl r).toRingEquiv
@@ -193,7 +193,7 @@ theorem exists_nonNormal_associatedPrime_le
   have hreg : IsSMulRegular A (algebraMap R A f) := by
     have hf' := IsLocalization.nonZeroDivisors_le_comap
       (M := q.asIdeal.primeCompl) (S := A) (mem_nonZeroDivisors_iff_ne_zero.mpr hf)
-    exact (isRegular_iff_mem_nonZeroDivisors.mpr hf').1.isSMulRegular
+    exact (isRegular_iff_mem_nonZeroDivisors.mpr hf').left.isSMulRegular
   open scoped Pointwise in
   have hJ : J = algebraMap R A f • (⊤ : Submodule A A) := by
     dsimp [J, I, g]

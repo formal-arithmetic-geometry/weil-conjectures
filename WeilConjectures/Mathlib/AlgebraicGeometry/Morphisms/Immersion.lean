@@ -128,20 +128,20 @@ theorem Scheme.Hom.exists_isCompact_isClosedImmersion (f : X ⟶ Y) [IsImmersion
       g ≫ W.ι = f := by
   classical
   have hsub : Set.range f.base ⊆ (f.coborderRange : Set Y) := subset_coborder
-  have H : ∀ x : X, ∃ A : Y.affineOpens, f x ∈ A.1 ∧ A.1 ≤ f.coborderRange := by
+  have H : ∀ x : X, ∃ A : Y.affineOpens, f x ∈ A.val ∧ A.val ≤ f.coborderRange := by
     intro x
     obtain ⟨A, hA, hxA, hle⟩ := Opens.isBasis_iff_nbhd.mp Y.isBasis_affineOpens
       (show f x ∈ f.coborderRange from hsub ⟨x, rfl⟩)
     exact ⟨⟨A, hA⟩, hxA, hle⟩
   choose A hxA hAle using H
   obtain ⟨t, ht⟩ := (isCompact_range f.continuous).elim_finite_subcover
-    (fun x : X ↦ (A x).1.1) (fun x ↦ (A x).1.2)
+    (fun x : X ↦ (A x).val.carrier) (fun x ↦ (A x).val.is_open')
     (by rintro _ ⟨x, rfl⟩; exact Set.mem_iUnion.2 ⟨x, hxA x⟩)
-  set W : Y.Opens := ⨆ x ∈ t, (A x).1 with hW
+  set W : Y.Opens := ⨆ x ∈ t, (A x).val with hW
   have hWc : IsCompact (W : Set Y) := by
-    have : (W : Set Y) = ⋃ x ∈ (t : Set X), ((A x).1 : Set Y) := by simp [hW]
+    have : (W : Set Y) = ⋃ x ∈ (t : Set X), ((A x).val : Set Y) := by simp [hW]
     rw [this]
-    exact t.finite_toSet.isCompact_biUnion fun x _ ↦ (A x).2.isCompact
+    exact t.finite_toSet.isCompact_biUnion fun x _ ↦ (A x).property.isCompact
   have hWle : W ≤ f.coborderRange := iSup₂_le fun x _ ↦ hAle x
   have hrange : Set.range f.base ⊆ Set.range W.ι.base := by
     rw [Scheme.Opens.range_ι]

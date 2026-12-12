@@ -99,7 +99,7 @@ lemma zmodAbSheafOver_hom_ext {m : ℕ} {Y : X.ProEt}
     refine ULift.ext (ContinuousMap.ext fun t ↦ ?_)
     have ht : φ.left.left.base t ∈ W k := by
       rw [← hab]
-      exact (a.left t).2
+      exact (a.left t).property
     refine (ht : s.down (φ.left.left.base t) = k).trans ?_
     exact (by rw [zsmul_eq_mul, mul_one, ZMod.intCast_zmod_cast] :
       k = (ZMod.cast k : ℤ) • (1 : ZMod m))

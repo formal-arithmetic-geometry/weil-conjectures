@@ -198,7 +198,7 @@ lemma extendRestrictScalarsAdj_unit_app (M : ModuleCat.{u} A) :
     restrictScalarsObjExtendScalarsObjIso, NatIso.ofComponents_inv_app, Iso.trans_inv,
     LinearEquiv.toModuleIso_inv, BraidedCategory.braiding_inv_naturality_right_assoc,
     braiding_inv_tensorUnit_left, Category.assoc, Iso.inv_hom_id_assoc, hom_comp,
-    ConcreteCategory.hom_ofHom, LinearMap.coe_comp, LinearEquiv.coe_coe,
+    ConcreteCategory.hom_ofHom, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
     AddEquiv.coe_toLinearEquiv_symm, AddEquiv.refl_symm, Function.comp_apply,
     MonoidalCategory.leftUnitor_inv_apply, MonoidalCategory.whiskerRight_apply]
   erw [AddEquiv.refl_apply, LinearMap.toSpanSingleton_apply, one_smul]

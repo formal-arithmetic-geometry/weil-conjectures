@@ -150,7 +150,7 @@ private lemma torus_transition {n : Type u} [Fintype n] [DecidableEq n]
 private def addExponent {n : Type u} [Fintype n]
     (e f : laurentExponents (Set.univ : Set n) 0) :
     laurentExponents (Set.univ : Set n) 0 :=
-  ⟨e.1 + f.1, by simp [Finset.sum_add_distrib, e.2.1, f.2.1],
+  ⟨e.val + f.val, by simp [Finset.sum_add_distrib, e.property.1, f.property.1],
     fun l hl ↦ (hl (Set.mem_univ l)).elim⟩
 
 private lemma torus_monomial_injective {n : Type u} [Fintype n] [Nonempty n]
@@ -237,8 +237,8 @@ theorem exists_standardUnitCocycle_normalization_of_pairwise_laurent
           (addExponent (ratioExponent i j (e i j)) (ratioExponent j l (e j l))) rfl,
           map_mul]
         convert h using 1; ring)
-    have hi := congrArg (fun v ↦ v.1 i) hm.1
-    have hl := congrArg (fun v ↦ v.1 l) hm.1
+    have hi := congrArg (fun v ↦ v.val i) hm.1
+    have hl := congrArg (fun v ↦ v.val l) hm.1
     simp only [addExponent, ratioExponent, Pi.add_apply, Pi.sub_apply, Pi.single_eq_same,
       ne_eq, hij, not_false_eq_true, Pi.single_eq_of_ne, sub_zero, hil, sub_self, add_zero,
       hil.symm, hjl.symm, zero_sub, zero_add, neg_inj] at hi hl

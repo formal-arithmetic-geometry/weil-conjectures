@@ -31,7 +31,7 @@ namespace AlgebraicGeometry
 /-- A point of an affine open is determined by its prime ideal: `primeIdealOf x = q` if and
 only if `fromSpec q = x`. -/
 lemma IsAffineOpen.primeIdealOf_eq_iff {X : Scheme.{u}} {U : X.Opens} (hU : IsAffineOpen U)
-    (x : U) (q : PrimeSpectrum Γ(X, U)) : hU.primeIdealOf x = q ↔ hU.fromSpec q = x.1 := by
+    (x : U) (q : PrimeSpectrum Γ(X, U)) : hU.primeIdealOf x = q ↔ hU.fromSpec q = x.val := by
   refine ⟨fun h ↦ h ▸ hU.fromSpec_primeIdealOf x, fun h ↦ ?_⟩
   apply hU.fromSpec.isOpenEmbedding.injective
   rw [hU.fromSpec_primeIdealOf x, h]

@@ -84,7 +84,7 @@ theorem strictHenselian_cohomology_locally_zero
   obtain ⟨V, f, _, hf⟩ :=
     Concrete.isColimit_exists_of_rep_eq D (i := op A) (j := op A)
       (colimit.isColimit D) (ULift.up ξ) 0 hzero
-  refine ⟨V.unop.1, f.unop.le, V.unop.2, ?_⟩
+  refine ⟨V.unop.val, f.unop.le, V.unop.property, ?_⟩
   rw [map_zero] at hf
   change ULift.up ((i.op ⋙ Sheaf.cohomologyPresheaf F (n + 1)).map
     ((OpenNhds.inclusion x).map f.unop).op ξ) = 0 at hf

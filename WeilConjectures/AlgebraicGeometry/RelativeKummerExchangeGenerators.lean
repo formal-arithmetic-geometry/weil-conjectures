@@ -44,9 +44,13 @@ noncomputable def genericConstantIso (C : Type u') [Category.{u + 1} C] [Abelian
       ((_root_.DerivedCategory.singleFunctor _ 0).obj
         ((constantSheaf Y.smallEtaleTopology C).obj M)) ≅
     (_root_.DerivedCategory.singleFunctor _ 0).obj ((constantSheaf X.smallEtaleTopology C).obj M) :=
-  (singleFunctorCompLeftDerivedUpperStarIso C f).app _ ≪≫
+  let e : (_root_.DerivedCategory.singleFunctor (Sheaf X.smallEtaleTopology C) 0).obj
+      ((upperStar C f).obj ((constantSheaf Y.smallEtaleTopology C).obj M)) ≅
+      (_root_.DerivedCategory.singleFunctor _ 0).obj
+        ((constantSheaf X.smallEtaleTopology C).obj M) :=
     (_root_.DerivedCategory.singleFunctor _ 0).mapIso
       ((Scheme.upperStarConstantSheafIso C f).app M)
+  (singleFunctorCompLeftDerivedUpperStarIso C f).app _ ≪≫ e
 
 section Generic
 variable (C : Type u') [Category.{u + 1} C] [Abelian C]

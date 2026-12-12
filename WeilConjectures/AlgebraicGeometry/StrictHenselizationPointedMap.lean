@@ -64,7 +64,7 @@ theorem strictHenselizationPointedMap_core
   obtain ⟨_, c, ⟨hc⟩, hlocal, ρ, ψ, _, _, hsurj, _, _, _, _, _⟩ :=
     Scheme.strictHenselization_triples A p K
   let Nall := (Scheme.pointSmallEtale (xU ≫ i)).fiber.Elements
-  let P : ObjectProperty Nall := fun n ↦ IsAffine n.1.left
+  let P : ObjectProperty Nall := fun n ↦ IsAffine n.obj.left
   let D := (P.ι ⋙ Functor.Elements.π (Scheme.pointSmallEtale (xU ≫ i)).fiber ⋙
     Scheme.Etale.forget Y ⋙ Over.forget Y).op ⋙ Scheme.Γ
   let : HasColimit D := ⟨⟨cn, hcn⟩⟩
@@ -123,9 +123,9 @@ theorem strictHenselizationPointedMap
               ψ)) ≫
           (Scheme.strictHenselizationAffineCone barY).π.app (Opposite.op (Opposite.op j)) ≫
           (Spec (Opposite.unop ((equivSmallModel.{v}
-            (Scheme.strictHenselizationNeighbourhoods barY)).inverse.obj j).1.left)).isoSpec.inv =
+            (Scheme.strictHenselizationNeighbourhoods barY)).inverse.obj j).obj.left)).isoSpec.inv =
           ((equivSmallModel.{v}
-            (Scheme.strictHenselizationNeighbourhoods barY)).inverse.obj j).2.left := by
+            (Scheme.strictHenselizationNeighbourhoods barY)).inverse.obj j).val.left := by
   let ψ := Scheme.strictHenselizationPointEvaluationToSep barY hΩ
   have hp := Scheme.strictHenselizationPointEvaluationToSep_surjective barY hΩ
   refine ⟨ψ, hp, IsLocalRing.ker_eq_maximalIdeal ψ hp, ?_⟩

@@ -236,10 +236,11 @@ private lemma triplesPointedEssSurj
   refine ⟨t, ⟨ObjectProperty.isoMk _ (Over.isoMk
     (@CommAlgCat.isoMk R _ A X.obj.left A.commRing X.obj.left.commRing
       A.algebra X.obj.left.algebra
-    { toEquiv := Equiv.refl _
-      map_mul' := fun x y ↦ rfl
-      map_add' := fun x y ↦ rfl
-      commutes' := fun r ↦ rfl }) ?_)⟩⟩
+    (.ofCommutes
+      { toEquiv := Equiv.refl _
+        map_mul' := fun x y ↦ rfl
+        map_add' := fun x y ↦ rfl }
+      fun r ↦ rfl)) ?_)⟩⟩
   apply CommAlgCat.hom_ext
   ext x
   exact (congrArg (fun g : B ⟶ CommRingCat.of K ↦ g.hom x) hφ).symm

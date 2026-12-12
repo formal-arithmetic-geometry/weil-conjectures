@@ -256,10 +256,10 @@ theorem chart_centre_transport (k : Type u) [Field k]
       ∃ (O : (pullback.diagonalObj h).Opens) (iO : V ⟶ O.toScheme)
           (hIO : IsClosedImmersion iO)
           (_ : iO ≫ O.ι = pullback.diagonal h),
-        O.1 =
+        O.carrier =
           (Set.range (pullback.map uV uV h h (𝟙 V) (𝟙 V) g
             (by simp [hh]) (by simp [hh])) \ Set.range (pullback.diagonal h))ᶜ ∧
-        Set.range (pullback.diagonal h) ⊆ O.1 ∧
+        Set.range (pullback.diagonal h) ⊆ O.carrier ∧
         IsClosedImmersion
           (pullback.map uV uV h h (𝟙 V) (𝟙 V) g (by simp [hh]) (by simp [hh])) ∧
         IsOpenImmersion (pullback.diagonal uV) ∧
@@ -394,7 +394,7 @@ theorem chart_centre_transport (k : Type u) [Field k]
     hout, inferInstance, inferInstance, hEt, inferInstance, inferInstance, ?_⟩
   · rintro _ ⟨x, rfl⟩
     rw [← C.diagonal_factorization]
-    exact (C.δ x).2
+    exact (C.δ x).property
   · exact MorphismProperty.of_isPullback
       (pullback_map_diagonal_isPullback uV uV g).flip.flip inferInstance
   · refine ⟨hcomp, C.c, hbc _ hq.symm _, ωV, C.ωA, C.r ≪≫ C.tU, C.tA,

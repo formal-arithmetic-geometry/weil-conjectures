@@ -36,7 +36,7 @@ lemma IsFree.isFinitelyPresented {C : Type*} [Category* C] [MonoidalCategory C] 
     [MonoidalPreadditive C] {R : C} [MonObj R] [PreservesFiniteColimits (tensorLeft R)]
     {M : Mod C R} (hM : IsFree R M) : IsFinitelyPresented R M :=
   let ⟨n, ⟨e⟩⟩ := hM
-  ⟨n, 0, 0, ⟨e ≪≫ (cokernelZeroIsoTarget (X := finiteFree R 0)).symm⟩⟩
+  ⟨n, 0, 0, ⟨e ≪≫ (cokernelZeroIsoTarget (Y := finiteFree R 0)).symm⟩⟩
 
 end CategoryTheory.Mod
 

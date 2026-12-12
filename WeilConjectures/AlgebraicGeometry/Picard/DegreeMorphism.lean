@@ -205,7 +205,7 @@ theorem range_picardFunctorDegreeι (d : ℤ) :
     rw [picardDegree_eq f _ g L.val (by
       rw [← picardFunctorDegreeι_app_toSheafify, hL]
       exact NatTrans.naturality_apply (picardFunctorDegreeι f d).hom g.op y) z]
-    exact (mem_picardSubfunctorDegree_iff f d L.val).1 L.2 z
+    exact (mem_picardSubfunctorDegree_iff f d L.val).1 L.property z
   · rintro ⟨T⟩ x hx
     refine (Subfunctor.isSheaf_iff _ hF).1 hR _ x ((fppfTopology.over _).superset_covering ?_
       (Presheaf.imageSieve_mem _ (toPicardFunctor f) x))

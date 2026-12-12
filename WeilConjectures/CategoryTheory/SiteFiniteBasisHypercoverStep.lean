@@ -116,7 +116,7 @@ private theorem familyIndices_pullback {D : Type u} [Category.{v} D] [HasPullbac
     {X Y Z : FormalCoproduct.{max u v} D} (f : X ⟶ Z) (g : Y ⟶ Z) :
     PreservesLimit (cospan f g) familyIndices := by
   let pb := fun i : Function.Pullback f.f g.f ↦
-    pullback.cone (f.φ i.1.1 ≫ eqToHom (by rw [i.2])) (g.φ i.1.2)
+    pullback.cone (f.φ i.val.1 ≫ eqToHom (by rw [i.property])) (g.φ i.val.2)
   let c := FormalCoproduct.pullbackCone f g pb
   apply preservesLimit_of_preserves_limit_cone
     (FormalCoproduct.isLimitPullbackCone f g pb (fun _ ↦ pullback.isLimit _ _))
@@ -189,8 +189,8 @@ private def coneToBoundary {D : Type u} [Category.{v} D] {n : ℕ}
   projection q α := c.π.app (op (CostructuredArrow.mk (Y := degree q) α))
   naturality q r α β := by
     exact c.w (CostructuredArrow.homMk
-      (f' := CostructuredArrow.mk (Y := degree r) β)
-      (f := CostructuredArrow.mk (Y := degree q) (α ≫ β))
+      (f := CostructuredArrow.mk (Y := degree r) β)
+      (f' := CostructuredArrow.mk (Y := degree q) (α ≫ β))
       (SimplexCategory.Truncated.Hom.tr α
         (Nat.le_of_lt_succ q.isLt) (Nat.le_of_lt_succ r.isLt)) rfl).op
 

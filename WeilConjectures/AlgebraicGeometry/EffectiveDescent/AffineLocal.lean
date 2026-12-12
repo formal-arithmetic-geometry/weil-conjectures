@@ -39,7 +39,7 @@ lemma range_ι_comp_hom_subset (hUW : U ≤ (V.hom ≫ p) ⁻¹ᵁ W) :
     Set.range (U.ι ≫ V.hom) ⊆ Set.range (p ⁻¹ᵁ W).ι := by
   rw [Scheme.Opens.range_ι]
   rintro _ ⟨u, rfl⟩
-  exact hUW u.2
+  exact hUW u.property
 
 /-- The structure morphism of `U ⊆ V`, lifted to `p⁻¹ W`. -/
 noncomputable def homToPreimage (hUW : U ≤ (V.hom ≫ p) ⁻¹ᵁ W) :
@@ -115,7 +115,7 @@ theorem isEffective_restrict_of_isAffineOpen [IsAffineHom p] [Flat p] [Surjectiv
       rw [Scheme.Opens.range_ι]
       rintro _ ⟨t, rfl⟩
       rw [SetLike.mem_coe, Scheme.Hom.mem_preimage, ← Scheme.Hom.comp_apply, ← h, e]
-      exact hUW (a.left t).2
+      exact hUW (a.left t).property
     let f₂' := IsOpenImmersion.lift (p ⁻¹ᵁ W).ι f₂ hr
     have hf₂' : f₂' ≫ (p ⁻¹ᵁ W).ι = f₂ := IsOpenImmersion.lift_fac _ _ _
     have hf₁ : (a.left ≫ homToPreimage hUW) ≫ (p ⁻¹ᵁ W).ι = f₁ := by

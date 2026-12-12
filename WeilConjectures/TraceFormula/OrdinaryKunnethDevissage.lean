@@ -238,8 +238,8 @@ theorem isZero_upperStar_lowerStar_externalProduct_lowerShriek
   obtain ⟨E, L₀, B₀, ⟨eL⟩, ⟨eB⟩⟩ := ProEtale.exists_padicAlgCl_iso_integralModel_pair V.left
     U.left ℓ L B
   let N₀ := (boundedConstructibleOpenImmersionLowerShriek
-    (Profinite.padicIntegersRingObj ℓ E.1) ℓ j').obj L₀
-  have hN : IsZero ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+    (Profinite.padicIntegersRingObj ℓ E.val) ℓ j').obj L₀
+  have hN : IsZero ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
       (overClosedComplement j')).obj N₀) :=
     isZero_boundedConstructibleUpperStar_obj_openImmersionLowerShriek _ ℓ j' _
       (isCompl_range_overClosedComplement j').disjoint.symm L₀

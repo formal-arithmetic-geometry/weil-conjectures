@@ -139,8 +139,8 @@ theorem exists_normalized_component_section_cover
     have : SheafOfModules.IsInvertible.{u, u, u} (M a) :=
       IsInvertible.sheafOfModules_isInvertible (M a)
     obtain ⟨W, hzW, hWD, e, he⟩ := exists_isFreeGenerator (M a) hzD
-    let B : Set Y := i a '' (W.1 : Set (Z a))ᶜ
-    have hB : IsClosed B := (i a).isClosedEmbedding.isClosedMap _ W.1.isOpen.isClosed_compl
+    let B : Set Y := i a '' (W.val : Set (Z a))ᶜ
+    have hB : IsClosed B := (i a).isClosedEmbedding.isClosedMap _ W.val.isOpen.isClosed_compl
     let U : Y.Opens := ⟨(D : Set Y) ∩ Bᶜ, D.isOpen.inter hB.isOpen_compl⟩
     have hxU : x ∈ U := by
       refine ⟨hz ▸ hzD, ?_⟩
@@ -149,7 +149,7 @@ theorem exists_normalized_component_section_cover
       subst z'
       exact hz' hzW
     have hUT : (U : Set Y) ⊆ Tᶜ := fun _ h ↦ h.1.1
-    have hUW : (i a) ⁻¹ᵁ U ≤ W.1 := by
+    have hUW : (i a) ⁻¹ᵁ U ≤ W.val := by
       intro z' hz'
       by_contra hn
       exact hz'.2 ⟨z', hn, rfl⟩

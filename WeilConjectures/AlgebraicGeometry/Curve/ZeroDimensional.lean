@@ -107,7 +107,7 @@ theorem subsingleton_sheafH_of_topologicalKrullDim_le_zero {X : Scheme.{u}}
     (hX : topologicalKrullDim X ≤ 0) (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1})
     (n : ℕ) : Subsingleton (Sheaf.H F (n + 1)) := by
   obtain ⟨hfin, hcl⟩ := Scheme.finite_and_isClosed_singleton_of_topologicalKrullDim_le_zero g hX
-  have : IsEmpty (⊥ : X.Opens).toScheme := ⟨fun x ↦ x.2⟩
+  have : IsEmpty (⊥ : X.Opens).toScheme := ⟨fun x ↦ x.property⟩
   refine Etale.subsingleton_H_of_isZero_upperStar ⊥ (Set.toFinite _) (fun x _ ↦ hcl x)
     (fun x _ ↦ ?_) F (Scheme.Etale.isZero_sheaf_of_isEmpty _) n
   have := Scheme.isAlgClosed_residueField_of_isClosed g x (hcl x)

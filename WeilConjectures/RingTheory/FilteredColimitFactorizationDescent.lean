@@ -123,7 +123,7 @@ private theorem finite_polynomial_relations_stage
     obtain ⟨m, _, rfl⟩ := Finset.mem_image.mp hx
     apply Ideal.Quotient.eq_zero_iff_mem.mp
     simpa using congrArg (fun q ↦ q.coeff m) (hp k)
-  choose j e hj using fun x : s ↦ eventually_mem_stage_ideal F J hJ I hI x.1 (hs _ x.2)
+  choose j e hj using fun x : s ↦ eventually_mem_stage_ideal F J hJ I hI x.val (hs _ x.property)
   obtain ⟨l, hl⟩ := (insert i (Finset.univ.image j)).exists_le
   let e₀ : i ⟶ l := homOfLE (hl i (Finset.mem_insert_self _ _))
   have hmem (x : F.obj i) (hx : x ∈ s) : (F.map e₀).hom x ∈ J l := by

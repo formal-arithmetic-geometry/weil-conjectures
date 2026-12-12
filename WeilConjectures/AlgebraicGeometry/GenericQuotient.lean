@@ -153,7 +153,7 @@ theorem exists_isFinite_etale_specAlgOver (B : Type u) [CommRing B] [Algebra k B
     intro n
     induction n with
     | zero => simp
-    | succ n ih => rw [pow_succ, AlgEquiv.mul_apply, hRσ _ c.2, ih]
+    | succ n ih => rw [pow_succ, AlgEquiv.mul_apply, hRσ _ c.property, ih]
   obtain ⟨b₀, hb₀⟩ := Ideal.Quotient.mk_surjective (c : A)
   set b : B := ∏ i ∈ Finset.range (m + 1), (σ ^ i) b₀ with hb_def
   have hb : σ b = b := by
@@ -171,7 +171,7 @@ theorem exists_isFinite_etale_specAlgOver (B : Type u) [CommRing B] [Algebra k B
     rw [hc'_def, SubmonoidClass.coe_pow] at h
     exact h.of_pow)
   have hbn : ¬ IsNilpotent b := fun h ↦ hc' (hbc ▸ h.map (Ideal.Quotient.mk _))
-  have hσAc' : σA (c' : A) = c' := hRσ _ c'.2
+  have hσAc' : σA (c' : A) = c' := hRσ _ c'.property
   -- the localizations
   have := hRft
   let Bb := Localization.Away b
@@ -208,7 +208,7 @@ theorem exists_isFinite_etale_specAlgOver (B : Type u) [CommRing B] [Algebra k B
       RingHom.coe_comp, RingHom.coe_coe, Function.comp_apply, AlgEquiv.coe_toAlgHom,
       IsLocalization.Away.mapₐ_apply, IsLocalization.Away.map, IsLocalization.map_eq]
     rw [Localization.awayAlgEquiv_algebraMap]
-    exact congrArg _ (hRσ _ x.2)
+    exact congrArg _ (hRσ _ x.property)
   -- `π` is finite and étale
   have : IsLocalization.Away ((algebraMap R A) c') Ac :=
     inferInstanceAs (IsLocalization.Away (c' : A) Ac)

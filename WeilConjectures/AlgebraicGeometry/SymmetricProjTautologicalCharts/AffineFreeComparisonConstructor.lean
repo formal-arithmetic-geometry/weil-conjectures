@@ -52,31 +52,31 @@ with the instance proofs of both gradings and the degree-one membership proof as
 arguments. -/
 private def twistCondition {S : Scheme.{u}} {E : S.Modules} [E.IsQuasicoherent] {r : ℕ}
     {V : S.affineOpens}
-    (i₁ : AddSubgroupClass (Submodule Γ(S, V.1)
-      (MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.1)))
-      (MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.1)))
-    (i₂ : AddSubgroupClass (Submodule Γ(S, V.1)
+    (i₁ : AddSubgroupClass (Submodule Γ(S, V.val)
+      (MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.val)))
+      (MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.val)))
+    (i₂ : AddSubgroupClass (Submodule Γ(S, V.val)
       ((SymmetricAlgebraSheaf.gradedAlgebraData E).obj V))
       ((SymmetricAlgebraSheaf.gradedAlgebraData E).obj V))
-    (β : MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.1) →+*ᵍ
+    (β : MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.val) →+*ᵍ
       (SymmetricAlgebraSheaf.gradedAlgebraData E).grading V)
-    (m : ∀ s, s ∈ MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.1) 1 →
+    (m : ∀ s, s ∈ MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.val) 1 →
       β s ∈ (SymmetricAlgebraSheaf.gradedAlgebraData E).grading V 1)
     (eC : letI := i₂
       Proj ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading V) ≅
-        Proj.projectiveSpaceOverAffine (ULift.{u} (Fin (r + 1))) Γ(S, V.1)) : Prop :=
+        Proj.projectiveSpaceOverAffine (ULift.{u} (Fin (r + 1))) Γ(S, V.val)) : Prop :=
   letI := i₁
   letI := i₂
   ∃ t : (Scheme.Modules.tensorPullback eC.hom).obj
       (Proj.twist (MvPolynomial.homogeneousSubmodule
-        (ULift.{u} (Fin (r + 1))) Γ(S, V.1)) 1) ≅
+        (ULift.{u} (Fin (r + 1))) Γ(S, V.val)) 1) ≅
       Proj.twist ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading V) 1,
-    ∀ (s : MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.1))
+    ∀ (s : MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.val))
       (hs : s ∈ MvPolynomial.homogeneousSubmodule
-        (ULift.{u} (Fin (r + 1))) Γ(S, V.1) 1),
+        (ULift.{u} (Fin (r + 1))) Γ(S, V.val) 1),
       (Scheme.Modules.tensorPullback eC.hom).map (Proj.unitToTwist
         (𝒜 := MvPolynomial.homogeneousSubmodule
-          (ULift.{u} (Fin (r + 1))) Γ(S, V.1)) hs) ≫ t.hom =
+          (ULift.{u} (Fin (r + 1))) Γ(S, V.val)) hs) ≫ t.hom =
         ((Scheme.Modules.boundaryPullbackComparison eC.hom).app
             (Scheme.Modules.unit _) ≪≫ Scheme.Modules.pullbackObjUnitIso eC.hom).hom ≫
           Proj.unitToTwist
@@ -97,51 +97,51 @@ theorem affineFreeComparison_mk {S : Scheme.{u}} {E : S.Modules}
     [E.IsQuasicoherent] {r : ℕ} (b : RelativeProjectiveSpace.freeModule S r ≅ E)
     (eRel : (SymmetricAlgebraSheaf.gradedAlgebraData E).relProj ≅
       RelativeProjectiveSpace.scheme S r) (V : S.affineOpens)
-    (β : MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.1) →+*ᵍ
+    (β : MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.val) →+*ᵍ
       (SymmetricAlgebraSheaf.gradedAlgebraData E).grading V)
     (hbij : Function.Bijective β)
-    (hC : ∀ x : Γ(S, V.1), β (MvPolynomial.C x) = algebraMap Γ(S, V.1)
+    (hC : ∀ x : Γ(S, V.val), β (MvPolynomial.C x) = algebraMap Γ(S, V.val)
       ((SymmetricAlgebraSheaf.gradedAlgebraData E).obj V) x)
     (hX : ∀ i : ULift.{u} (Fin (r + 1)), β (MvPolynomial.X i) =
-      SymmetricAlgebra.ι Γ(S, V.1) (E.val.obj (op V.1))
-        (b.hom.app V.1 ((SheafOfModules.ιFree (R := S.ringCatSheaf) i).val.app
-          (op V.1) (1 : Γ(S, V.1)))))
+      SymmetricAlgebra.ι Γ(S, V.val) (E.val.obj (op V.val))
+        (b.hom.app V.val ((SheafOfModules.ιFree (R := S.ringCatSheaf) i).val.app
+          (op V.val) (1 : Γ(S, V.val)))))
     (hβ : HomogeneousIdeal.irrelevant
         ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading V) ≤
       (HomogeneousIdeal.irrelevant
-        (MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.1))).map β)
+        (MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.val))).map β)
     (eC : Proj ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading V) ≅
-      Proj.projectiveSpaceOverAffine (ULift.{u} (Fin (r + 1))) Γ(S, V.1))
+      Proj.projectiveSpaceOverAffine (ULift.{u} (Fin (r + 1))) Γ(S, V.val))
     (heC : eC.hom = Proj.map β hβ)
     (ht : ∃ t : (Scheme.Modules.tensorPullback eC.hom).obj
           (Proj.twist (MvPolynomial.homogeneousSubmodule
-            (ULift.{u} (Fin (r + 1))) Γ(S, V.1)) 1) ≅
+            (ULift.{u} (Fin (r + 1))) Γ(S, V.val)) 1) ≅
           Proj.twist ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading V) 1,
-        ∀ (s : MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.1))
+        ∀ (s : MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.val))
           (hs : s ∈ MvPolynomial.homogeneousSubmodule
-            (ULift.{u} (Fin (r + 1))) Γ(S, V.1) 1),
+            (ULift.{u} (Fin (r + 1))) Γ(S, V.val) 1),
           (Scheme.Modules.tensorPullback eC.hom).map (Proj.unitToTwist
             (𝒜 := MvPolynomial.homogeneousSubmodule
-              (ULift.{u} (Fin (r + 1))) Γ(S, V.1)) hs) ≫ t.hom =
+              (ULift.{u} (Fin (r + 1))) Γ(S, V.val)) hs) ≫ t.hom =
             ((Scheme.Modules.boundaryPullbackComparison eC.hom).app
                 (Scheme.Modules.unit _) ≪≫ Scheme.Modules.pullbackObjUnitIso eC.hom).hom ≫
               Proj.unitToTwist
                 (𝒜 := (SymmetricAlgebraSheaf.gradedAlgebraData E).grading V)
                 (β.map_mem hs))
-    (γ : MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.1) →+*ᵍ
+    (γ : MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.val) →+*ᵍ
       (RelativeProjectiveSpace.algebra S r).sectionGrade V)
     (hγ : HomogeneousIdeal.irrelevant
         ((RelativeProjectiveSpace.algebra S r).sectionGrade V) ≤
       (HomogeneousIdeal.irrelevant
-        (MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.1))).map γ)
+        (MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.val))).map γ)
     (eR : (RelativeProjectiveSpace.algebra S r).localProj V ≅
-      Proj.projectiveSpaceOverAffine (ULift.{u} (Fin (r + 1))) Γ(S, V.1))
+      Proj.projectiveSpaceOverAffine (ULift.{u} (Fin (r + 1))) Γ(S, V.val))
     (hnorm : ∀ x, γ x = RelativeProjectiveSpace.affinePolynomialEquiv S r V
       (MvPolynomial.rename (fun i : ULift.{u} (Fin (r + 1)) ↦ i.down) x))
     (heR : eR.hom = Proj.map γ hγ)
     (hchart : (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjι V ≫ eRel.hom =
       eC.hom ≫ eR.inv ≫ ((RelativeProjectiveSpace.construction S r).restrictionIso V).inv ≫
-        (RelativeProjectiveSpace.π S r ⁻¹ᵁ V.1).ι) :
+        (RelativeProjectiveSpace.π S r ⁻¹ᵁ V.val).ι) :
     ProjectiveBundleQuotientGeometry.AffineFreeComparison r b eRel V := by
   delta ProjectiveBundleQuotientGeometry.AffineFreeComparison
   exact comparisonLogic _ _ _ _ _ _ _ _ _ _ β hbij hC hX hβ eC heC

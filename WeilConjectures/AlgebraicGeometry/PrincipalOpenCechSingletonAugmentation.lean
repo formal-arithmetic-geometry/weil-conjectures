@@ -242,7 +242,7 @@ theorem principalOpenCech_singleton_augmentation_exists
           rw [ha_large _ _ _ hj]
           simp only [map_zero, smul_zero]
         next => rfl
-  exact ⟨CochainComplex.ofHom a hcomm, ha⟩
+  exact ⟨CochainComplex.ofHom a fun n ↦ (hcomm n).symm, ha⟩
 
 
 end AlgebraicGeometry

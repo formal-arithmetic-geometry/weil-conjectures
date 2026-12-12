@@ -54,7 +54,7 @@ lemma eq_zero_of_presheaf_map_eq_zero (M : X.Modules) [M.IsInvertible] {U W : X.
   have hS : S ∈ Opens.grothendieckTopology X U := by
     intro x hx
     obtain ⟨V, hxV, hVU, e, he⟩ := exists_isFreeGenerator M hx
-    exact ⟨V.1, homOfLE hVU, ⟨V.1, le_rfl, hVU, ⟨x, hxV⟩, e, he⟩, hxV⟩
+    exact ⟨V.val, homOfLE hVU, ⟨V.val, le_rfl, hVU, ⟨x, hxV⟩, e, he⟩, hxV⟩
   refine ((isSheaf_presheaf_comp_forget M) _ hS).isSeparatedFor.ext fun V i ⟨V', hV', hV'U, hne,
     e, he⟩ ↦ ?_
   change M.presheaf.map i.op s = M.presheaf.map i.op 0
@@ -87,7 +87,7 @@ lemma tmulSection_ne_zero {M N : X.Modules} [M.IsInvertible] [N.IsInvertible] {s
   obtain ⟨U, hxU, hUU₀, eN, hN⟩ := exists_isFreeGenerator N hxU₀
   have hM := hM₀.map hUU₀
   set eM := M.presheaf.map (homOfLE hUU₀).op eM₀
-  have : Nonempty U.1 := ⟨⟨x, hxU⟩⟩
+  have : Nonempty U.val := ⟨⟨x, hxU⟩⟩
   obtain ⟨a, ha⟩ := hM.exists_smul_eq (M.presheaf.map (homOfLE le_top).op s)
   obtain ⟨b, hb⟩ := hN.exists_smul_eq (N.presheaf.map (homOfLE le_top).op t)
   have ha0 : a ≠ 0 := by
@@ -97,10 +97,10 @@ lemma tmulSection_ne_zero {M N : X.Modules} [M.IsInvertible] [N.IsInvertible] {s
     rintro rfl
     exact ht (eq_zero_of_presheaf_map_eq_zero N le_top t (by rw [← hb, zero_smul]))
   intro hst
-  have h := tmulSection_map (le_top : U.1 ≤ ⊤) s t
+  have h := tmulSection_map (le_top : U.val ≤ ⊤) s t
   rw [hst, map_zero, ← ha, ← hb, smul_tmulSection, tmulSection_smul, smul_smul] at h
   refine mul_ne_zero ha0 hb0 ((hM.tmulSection hN).smul_left_injective ?_)
-  change _ • _ = (0 : Γ(X, U.1)) • _
+  change _ • _ = (0 : Γ(X, U.val)) • _
   rw [← h, zero_smul]
 
 /-- **A triviality criterion on an integral scheme with a field of global functions.** Let `X`
@@ -140,12 +140,12 @@ theorem nonempty_iso_unit_of_tensorObj_iso_unit (hX : IsField Γ(X, ⊤)) {M N :
     set eM := M.presheaf.map (homOfLE hUU₀).op eM₀
     obtain ⟨a, haeq⟩ := hM.exists_smul_eq (M.presheaf.map (homOfLE le_top).op s)
     obtain ⟨b, hb⟩ := hN.exists_smul_eq (N.presheaf.map (homOfLE le_top).op t)
-    have h := tmulSection_map (le_top : U.1 ≤ ⊤) s t
+    have h := tmulSection_map (le_top : U.val ≤ ⊤) s t
     rw [← haeq, ← hb, smul_tmulSection, tmulSection_smul, smul_smul] at h
     obtain ⟨v, hv⟩ := (hM.tmulSection hN).exists_unit_smul_eq (hgen.map le_top)
     have hab : a * b = v := (hM.tmulSection hN).smul_left_injective (h.symm.trans hv)
     have ha : IsUnit a := isUnit_of_mul_isUnit_left (hab ▸ v.isUnit)
-    refine ⟨U.1, hxU, ?_⟩
+    refine ⟨U.val, hxU, ?_⟩
     rw [← haeq]
     exact hM.units_smul ha.unit
   choose U hxU hU using hloc

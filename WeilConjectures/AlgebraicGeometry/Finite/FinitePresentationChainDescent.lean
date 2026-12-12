@@ -235,55 +235,70 @@ private theorem chain_fp_arrow {S : Scheme.{u}} (X Y : Over S) (f : X ⟶ Y)
     infer_instance
   exact locallyOfFinitePresentation_of_comp f.left Y.hom
 
-/-- Spread finitely many chains `A → B → C → lim D`, and a finite surjection from
-`∐ A` to a specified finite-presentation model, to one common stage. The assertions
-on arrows are precisely the limit properties stable under the cited descent results. -/
-theorem exists_finitePresentation_chain_stage
-    {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)] [Nonempty I]
-    (D : Iᵒᵖ ⥤ Scheme.{u})
-    [∀ {i j : Iᵒᵖ} (a : i ⟶ j), IsAffineHom (D.map a)]
-    [∀ i : Iᵒᵖ, CompactSpace (D.obj i)]
-    [∀ i : Iᵒᵖ, QuasiSeparatedSpace (D.obj i)]
-    (c : Cone D) (hc : IsLimit c) (i₀ : Iᵒᵖ)
-    (E : Scheme.{u}) (e : E ⟶ D.obj i₀)
+/-- Finite-presentation models at a stage `i` of the chains `A → B → C → lim D` and of the
+finite map out of `∐ A`, which recover the given data after base change to the limit. -/
+private structure ChainStage {I : Type u} [Preorder I] (D : Iᵒᵖ ⥤ Scheme.{u}) (c : Cone D)
+    (i₀ : Iᵒᵖ) {E : Scheme.{u}} (e : E ⟶ D.obj i₀) {κ : Type v} [Finite κ]
+    (A B C : κ → Scheme.{u}) (j₀ : ∀ k, A k ⟶ B k) (p₀ : ∀ k, B k ⟶ C k)
+    (t₀ : ∀ k, C k ⟶ c.pt) (ν₀ : (∐ A) ⟶ pullback e (c.π.app i₀)) (i : Iᵒᵖ) where
+  a : i ⟶ i₀
+  Y : κ → Scheme.{u}
+  Ybar : κ → Scheme.{u}
+  T : κ → Scheme.{u}
+  W : Scheme.{u}
+  wY : ∀ k, Y k ⟶ D.obj i
+  wB : ∀ k, Ybar k ⟶ D.obj i
+  wT : ∀ k, T k ⟶ D.obj i
+  wW : W ⟶ D.obj i
+  fpY : ∀ k, LocallyOfFinitePresentation (wY k)
+  fpB : ∀ k, LocallyOfFinitePresentation (wB k)
+  fpT : ∀ k, LocallyOfFinitePresentation (wT k)
+  fpW : LocallyOfFinitePresentation wW
+  qcY : ∀ k, QuasiCompact (wY k)
+  qcB : ∀ k, QuasiCompact (wB k)
+  qcT : ∀ k, QuasiCompact (wT k)
+  qcW : QuasiCompact wW
+  qsY : ∀ k, QuasiSeparated (wY k)
+  qsB : ∀ k, QuasiSeparated (wB k)
+  qsT : ∀ k, QuasiSeparated (wT k)
+  qsW : QuasiSeparated wW
+  j : ∀ k, Y k ⟶ Ybar k
+  p : ∀ k, Ybar k ⟶ T k
+  ν : (∐ Y) ⟶ W
+  hjw : ∀ k, j k ≫ wB k = wY k
+  hpw : ∀ k, p k ≫ wT k = wB k
+  hνw : ν ≫ wW = Sigma.desc wY
+  hA : ∀ k, A k ⟶ Y k
+  hB : ∀ k, B k ⟶ Ybar k
+  hC : ∀ k, C k ⟶ T k
+  hW : pullback e (c.π.app i₀) ⟶ W
+  HA : ∀ k, IsPullback (hA k) (j₀ k ≫ p₀ k ≫ t₀ k) (wY k) (c.π.app i)
+  HB : ∀ k, IsPullback (hB k) (p₀ k ≫ t₀ k) (wB k) (c.π.app i)
+  HC : ∀ k, IsPullback (hC k) (t₀ k) (wT k) (c.π.app i)
+  HW : IsPullback hW (pullback.snd e (c.π.app i₀)) wW (c.π.app i)
+  hAj : ∀ k, hA k ≫ j k = j₀ k ≫ hB k
+  hBp : ∀ k, hB k ≫ p k = p₀ k ≫ hC k
+  hνeq : Limits.Sigma.map hA ≫ ν = ν₀ ≫ hW
+  hcomm : ∀ k, Sigma.ι A k ≫ ν₀ ≫ pullback.snd _ _ = j₀ k ≫ p₀ k ≫ t₀ k
+  eW : W ⟶ E
+  HeW : IsPullback eW wW e (D.map a)
+
+/-- Descend the chains and the finite map to a chain stage. -/
+private theorem exists_chainStage {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)] [Nonempty I]
+    (D : Iᵒᵖ ⥤ Scheme.{u}) [∀ {i j : Iᵒᵖ} (a : i ⟶ j), IsAffineHom (D.map a)]
+    [∀ i : Iᵒᵖ, CompactSpace (D.obj i)] [∀ i : Iᵒᵖ, QuasiSeparatedSpace (D.obj i)]
+    (c : Cone D) (hc : IsLimit c) (i₀ : Iᵒᵖ) {E : Scheme.{u}} (e : E ⟶ D.obj i₀)
     [LocallyOfFinitePresentation e] [QuasiCompact e] [QuasiSeparated e]
     {κ : Type v} [Finite κ] (A B C : κ → Scheme.{u})
-    (j₀ : ∀ i, A i ⟶ B i) (p₀ : ∀ i, B i ⟶ C i)
-    (t₀ : ∀ i, C i ⟶ c.pt)
+    (j₀ : ∀ i, A i ⟶ B i) (p₀ : ∀ i, B i ⟶ C i) (t₀ : ∀ i, C i ⟶ c.pt)
     [∀ i, LocallyOfFinitePresentation (j₀ i ≫ p₀ i ≫ t₀ i)]
-    [∀ i, QuasiCompact (j₀ i ≫ p₀ i ≫ t₀ i)]
-    [∀ i, QuasiSeparated (j₀ i ≫ p₀ i ≫ t₀ i)]
-    [∀ i, LocallyOfFinitePresentation (p₀ i ≫ t₀ i)]
-    [∀ i, QuasiCompact (p₀ i ≫ t₀ i)]
-    [∀ i, QuasiSeparated (p₀ i ≫ t₀ i)]
-    [∀ i, LocallyOfFinitePresentation (t₀ i)]
+    [∀ i, QuasiCompact (j₀ i ≫ p₀ i ≫ t₀ i)] [∀ i, QuasiSeparated (j₀ i ≫ p₀ i ≫ t₀ i)]
+    [∀ i, LocallyOfFinitePresentation (p₀ i ≫ t₀ i)] [∀ i, QuasiCompact (p₀ i ≫ t₀ i)]
+    [∀ i, QuasiSeparated (p₀ i ≫ t₀ i)] [∀ i, LocallyOfFinitePresentation (t₀ i)]
     [∀ i, QuasiCompact (t₀ i)] [∀ i, QuasiSeparated (t₀ i)]
     (ν₀ : (∐ A) ⟶ pullback e (c.π.app i₀))
-    (hν₀ : IsFinite ν₀ ∧ Surjective ν₀)
-    (hcomm : ∀ i, Sigma.ι A i ≫ ν₀ ≫ pullback.snd _ _ =
-      j₀ i ≫ p₀ i ≫ t₀ i)
-    (ht₀ : ∀ i, IsFinite (t₀ i) ∧ Etale (t₀ i))
-    (hj₀ : ∀ i, IsOpenImmersion (j₀ i))
-    (hp₀ : ∀ i, Smooth (p₀ i) ∧ IsProper (p₀ i)) :
-    ∃ (i : Iᵒᵖ) (a : i ⟶ i₀)
-      (T Y Ybar : κ → Scheme.{u}) (t : ∀ k, T k ⟶ D.obj i)
-      (j : ∀ k, Y k ⟶ Ybar k) (p : ∀ k, Ybar k ⟶ T k)
-      (ν : (∐ Y) ⟶ pullback e (D.map a)),
-      IsFinite ν ∧ Surjective ν ∧
-      (∀ k, Sigma.ι Y k ≫ ν ≫ pullback.snd _ _ = j k ≫ p k ≫ t k) ∧
-      (∀ k, IsFinite (t k) ∧ Etale (t k)) ∧
-      (∀ k, IsOpenImmersion (j k)) ∧ (∀ k, Smooth (p k) ∧ IsProper (p k)) ∧
-      ∃ (hA : ∀ k, A k ⟶ Y k) (hB : ∀ k, B k ⟶ Ybar k)
-        (hC : ∀ k, C k ⟶ T k),
-        (∀ k, IsPullback (hA k) (j₀ k ≫ p₀ k ≫ t₀ k)
-            (j k ≫ p k ≫ t k) (c.π.app i) ∧
-          IsPullback (hB k) (p₀ k ≫ t₀ k) (p k ≫ t k) (c.π.app i) ∧
-          IsPullback (hC k) (t₀ k) (t k) (c.π.app i) ∧
-          hA k ≫ j k = j₀ k ≫ hB k ∧ hB k ≫ p k = p₀ k ≫ hC k) ∧
-        ∃ aE : pullback e (c.π.app i₀) ⟶ pullback e (D.map a),
-          IsPullback (Limits.Sigma.map hA) ν₀ ν aE ∧
-            aE ≫ pullback.snd _ _ = pullback.snd _ _ ≫ c.π.app i := by
-  classical
+    (hcomm : ∀ i, Sigma.ι A i ≫ ν₀ ≫ pullback.snd _ _ = j₀ i ≫ p₀ i ≫ t₀ i) :
+    ∃ i, Nonempty (ChainStage D c i₀ e A B C j₀ p₀ t₀ ν₀ i) := by
   let L := κ ⊕ κ ⊕ κ
   let X : L → Scheme.{u} := Sum.elim A (Sum.elim B C)
   let r : ∀ k, X k ⟶ c.pt :=
@@ -392,289 +407,465 @@ theorem exists_finitePresentation_chain_stage
     intro k
     exact @MorphismProperty.pullback_snd Scheme.{u} inferInstance @QuasiSeparated
       (W k) (D.obj i₂) (D.obj i₁) (w k) (D.map b₂) (hpb₂ k) inferInstance (hwqs k)
-  have hw₂compact : ∀ k, CompactSpace (W₂ k) := by
-    intro k
-    exact @QuasiCompact.compactSpace_of_compactSpace (W₂ k) (D.obj i₂)
-      (w₂ k) (hw₂qc k) inferInstance
-  have hw₂space : ∀ k, QuasiSeparatedSpace (W₂ k) := by
-    intro k
-    exact @quasiSeparatedSpace_of_quasiSeparated (W₂ k) (D.obj i₂)
-      (w₂ k) inferInstance (hw₂qs k)
-  let O (k : J) : Over (D.obj i₂) := Over.mk (w₂ k)
-  let OY (k : κ) := O (some (.inl k))
-  let OB (k : κ) := O (some (.inr (.inl k)))
-  let OT (k : κ) := O (some (.inr (.inr k)))
-  let OS : Over (D.obj i₂) := Over.mk (𝟙 _)
-  let FJ (k : κ) : OY k ⟶ OB k := Over.homMk (j k) (hjw k)
-  let FP (k : κ) : OB k ⟶ OT k := Over.homMk (p k) (hpw k)
-  let FT (k : κ) : OT k ⟶ OS := Over.homMk (t₂ k) (Category.comp_id _)
-  have hYcompact : ∀ k, CompactSpace (Y k) := fun k ↦ hw₂compact (some (.inl k))
-  have hYspace : ∀ k, QuasiSeparatedSpace (Y k) := fun k ↦ hw₂space (some (.inl k))
-  have : CompactSpace (∐ Y : Scheme.{u}) := chain_sigma_compact Y
-  have : QuasiSeparatedSpace (∐ Y : Scheme.{u}) := chain_sigma_qs Y
-  let qY : (∐ Y) ⟶ D.obj i₂ := Sigma.desc (fun k ↦ w₂ (some (.inl k)))
-  have : LocallyOfFinitePresentation qY :=
-    IsZariskiLocalAtSource.sigmaDesc fun k ↦ hw₂fp (some (.inl k))
-  let OSigma : Over (D.obj i₂) := Over.mk qY
-  let Fν : OSigma ⟶ O none := Over.homMk ν hνw
-  have Hσ : IsPullback (Limits.Sigma.map hA₂)
-      (ν₀ ≫ pullback.snd _ _) qY (c.π.app i₂) := by
-    have hq : Sigma.desc (fun k ↦ j₀ k ≫ p₀ k ≫ t₀ k) =
-        ν₀ ≫ pullback.snd _ _ := by
-      apply Sigma.hom_ext
-      intro k
-      simpa using (hcomm k).symm
-    rw [← hq]
-    exact isPullback_sigmaDesc _ _ _ _ (fun k ↦ H₂ (some (.inl k)))
   have hνeq : ν₀ ≫ h₂ none =
       Limits.Sigma.map hA₂ ≫ ν := by
     apply Sigma.hom_ext
     intro k
     simp only [ν, Sigma.ι_map_assoc, Sigma.ι_comp_desc]
     exact (hg (.inr (.inr k))).symm
+  have HeW : IsPullback (pullback.fst (w none) (D.map b₂) ≫ pullback.fst e (D.map a))
+      (w₂ none) e (D.map (b₂ ≫ a)) := by
+    have hh := (IsPullback.of_hasPullback (w none) (D.map b₂)).paste_horiz
+      (IsPullback.of_hasPullback e (D.map a))
+    simpa [w₂, w, e₁, Functor.map_comp] using hh
+  exact ⟨i₂, ⟨{
+    a := b₂ ≫ a, Y := Y, Ybar := Ybar, T := T, W := W₂ none
+    wY := fun k ↦ w₂ (some (.inl k)), wB := fun k ↦ w₂ (some (.inr (.inl k))), wT := t₂
+    wW := w₂ none
+    fpY := fun k ↦ hw₂fp (some (.inl k)), fpB := fun k ↦ hw₂fp (some (.inr (.inl k)))
+    fpT := fun k ↦ hw₂fp (some (.inr (.inr k))), fpW := hw₂fp none
+    qcY := fun k ↦ hw₂qc (some (.inl k)), qcB := fun k ↦ hw₂qc (some (.inr (.inl k)))
+    qcT := fun k ↦ hw₂qc (some (.inr (.inr k))), qcW := hw₂qc none
+    qsY := fun k ↦ hw₂qs (some (.inl k)), qsB := fun k ↦ hw₂qs (some (.inr (.inl k)))
+    qsT := fun k ↦ hw₂qs (some (.inr (.inr k))), qsW := hw₂qs none
+    j := j, p := p, ν := ν, hjw := hjw, hpw := hpw, hνw := hνw
+    hA := hA₂, hB := fun k ↦ h₂ (some (.inr (.inl k))), hC := fun k ↦ h₂ (some (.inr (.inr k)))
+    hW := h₂ none
+    HA := fun k ↦ H₂ (some (.inl k)), HB := fun k ↦ H₂ (some (.inr (.inl k)))
+    HC := fun k ↦ H₂ (some (.inr (.inr k))), HW := H₂ none
+    hAj := fun k ↦ hg (.inl k), hBp := fun k ↦ hg (.inr (.inl k)), hνeq := hνeq.symm
+    hcomm := hcomm
+    eW := pullback.fst (w none) (D.map b₂) ≫ pullback.fst e (D.map a), HeW := HeW }⟩⟩
+
+/-- The first edge of a chain stage, over the stage. -/
+private abbrev ChainStage.FJ {I : Type u} [Preorder I] {D : Iᵒᵖ ⥤ Scheme.{u}}
+    {c : Cone D} {i₀ : Iᵒᵖ} {E : Scheme.{u}} {e : E ⟶ D.obj i₀} {κ : Type v} [Finite κ]
+    {A B C : κ → Scheme.{u}} {j₀ : ∀ k, A k ⟶ B k} {p₀ : ∀ k, B k ⟶ C k}
+    {t₀ : ∀ k, C k ⟶ c.pt} {ν₀ : (∐ A) ⟶ pullback e (c.π.app i₀)} {i : Iᵒᵖ}
+    (S : ChainStage D c i₀ e A B C j₀ p₀ t₀ ν₀ i) (k : κ) :
+    Over.mk (S.wY k) ⟶ Over.mk (S.wB k) :=
+  Over.homMk (S.j k) (S.hjw k)
+
+/-- The second edge of a chain stage, over the stage. -/
+private abbrev ChainStage.FP {I : Type u} [Preorder I] {D : Iᵒᵖ ⥤ Scheme.{u}}
+    {c : Cone D} {i₀ : Iᵒᵖ} {E : Scheme.{u}} {e : E ⟶ D.obj i₀} {κ : Type v} [Finite κ]
+    {A B C : κ → Scheme.{u}} {j₀ : ∀ k, A k ⟶ B k} {p₀ : ∀ k, B k ⟶ C k}
+    {t₀ : ∀ k, C k ⟶ c.pt} {ν₀ : (∐ A) ⟶ pullback e (c.π.app i₀)} {i : Iᵒᵖ}
+    (S : ChainStage D c i₀ e A B C j₀ p₀ t₀ ν₀ i) (k : κ) :
+    Over.mk (S.wB k) ⟶ Over.mk (S.wT k) :=
+  Over.homMk (S.p k) (S.hpw k)
+
+/-- The structure map of the third vertex of a chain stage, over the stage. -/
+private abbrev ChainStage.FT {I : Type u} [Preorder I] {D : Iᵒᵖ ⥤ Scheme.{u}}
+    {c : Cone D} {i₀ : Iᵒᵖ} {E : Scheme.{u}} {e : E ⟶ D.obj i₀} {κ : Type v} [Finite κ]
+    {A B C : κ → Scheme.{u}} {j₀ : ∀ k, A k ⟶ B k} {p₀ : ∀ k, B k ⟶ C k}
+    {t₀ : ∀ k, C k ⟶ c.pt} {ν₀ : (∐ A) ⟶ pullback e (c.π.app i₀)} {i : Iᵒᵖ}
+    (S : ChainStage D c i₀ e A B C j₀ p₀ t₀ ν₀ i) (k : κ) :
+    Over.mk (S.wT k) ⟶ Over.mk (𝟙 (D.obj i)) :=
+  Over.homMk (S.wT k) (Category.comp_id _)
+
+/-- The finite map out of the coproduct of a chain stage, over the stage. -/
+private noncomputable abbrev ChainStage.Fν {I : Type u} [Preorder I] {D : Iᵒᵖ ⥤ Scheme.{u}}
+    {c : Cone D} {i₀ : Iᵒᵖ} {E : Scheme.{u}} {e : E ⟶ D.obj i₀} {κ : Type v} [Finite κ]
+    {A B C : κ → Scheme.{u}} {j₀ : ∀ k, A k ⟶ B k} {p₀ : ∀ k, B k ⟶ C k}
+    {t₀ : ∀ k, C k ⟶ c.pt} {ν₀ : (∐ A) ⟶ pullback e (c.π.app i₀)} {i : Iᵒᵖ}
+    (S : ChainStage D c i₀ e A B C j₀ p₀ t₀ ν₀ i) :
+    Over.mk (Sigma.desc S.wY) ⟶ Over.mk S.wW :=
+  Over.homMk S.ν S.hνw
+
+/-- The coproduct of the first vertices of a chain stage is a pullback of the limit data. -/
+private theorem ChainStage.sigma_isPullback {I : Type u} [Preorder I] {D : Iᵒᵖ ⥤ Scheme.{u}}
+    {c : Cone D} {i₀ : Iᵒᵖ} {E : Scheme.{u}} {e : E ⟶ D.obj i₀} {κ : Type v} [Finite κ]
+    {A B C : κ → Scheme.{u}} {j₀ : ∀ k, A k ⟶ B k} {p₀ : ∀ k, B k ⟶ C k}
+    {t₀ : ∀ k, C k ⟶ c.pt} {ν₀ : (∐ A) ⟶ pullback e (c.π.app i₀)} {i : Iᵒᵖ}
+    (S : ChainStage D c i₀ e A B C j₀ p₀ t₀ ν₀ i) :
+    IsPullback (Limits.Sigma.map S.hA) (ν₀ ≫ pullback.snd _ _) (Sigma.desc S.wY)
+      (c.π.app i) := by
+  have hq : Sigma.desc (fun k ↦ j₀ k ≫ p₀ k ≫ t₀ k) = ν₀ ≫ pullback.snd _ _ := by
+    apply Sigma.hom_ext
+    intro k
+    simpa using (S.hcomm k).symm
+  rw [← hq]
+  exact isPullback_sigmaDesc _ _ _ _ S.HA
+
+/-- The coproduct of base changes is the base change of the coproduct. -/
+private theorem ChainStage.sigma_snd_isPullback {I : Type u} [Preorder I] {D : Iᵒᵖ ⥤ Scheme.{u}}
+    {c : Cone D} {i₀ : Iᵒᵖ} {E : Scheme.{u}} {e : E ⟶ D.obj i₀} {κ : Type v} [Finite κ]
+    {A B C : κ → Scheme.{u}} {j₀ : ∀ k, A k ⟶ B k} {p₀ : ∀ k, B k ⟶ C k}
+    {t₀ : ∀ k, C k ⟶ c.pt} {ν₀ : (∐ A) ⟶ pullback e (c.π.app i₀)} {i : Iᵒᵖ}
+    (S : ChainStage D c i₀ e A B C j₀ p₀ t₀ ν₀ i) {l : I} (hl : i.unop ≤ l) :
+    IsPullback (Limits.Sigma.map (fun k ↦ pullback.fst (S.wY k) (D.map (homOfLE hl).op)))
+      (Sigma.desc (fun k ↦ pullback.snd (S.wY k) (D.map (homOfLE hl).op)))
+      (Sigma.desc S.wY) (D.map (homOfLE hl).op) :=
+  isPullback_sigmaDesc _ _ _ _ (fun _ ↦ IsPullback.of_hasPullback _ _)
+
+/-- The base-changed finite map lies over the base-changed coproduct. -/
+private theorem ChainStage.baseChange_hνw {I : Type u} [Preorder I] {D : Iᵒᵖ ⥤ Scheme.{u}}
+    {c : Cone D} {i₀ : Iᵒᵖ} {E : Scheme.{u}} {e : E ⟶ D.obj i₀} {κ : Type v} [Finite κ]
+    {A B C : κ → Scheme.{u}} {j₀ : ∀ k, A k ⟶ B k} {p₀ : ∀ k, B k ⟶ C k}
+    {t₀ : ∀ k, C k ⟶ c.pt} {ν₀ : (∐ A) ⟶ pullback e (c.π.app i₀)} {i : Iᵒᵖ}
+    (S : ChainStage D c i₀ e A B C j₀ p₀ t₀ ν₀ i) {l : I} (hl : i.unop ≤ l) :
+    ((S.sigma_snd_isPullback hl).isoPullback.hom ≫
+      ((Over.pullback (D.map (homOfLE hl).op)).map S.Fν).left) ≫
+        pullback.snd S.wW (D.map (homOfLE hl).op) =
+      Sigma.desc (fun k ↦ pullback.snd (S.wY k) (D.map (homOfLE hl).op)) := by
+  rw [Category.assoc]
+  change _ ≫ ((Over.pullback (D.map (homOfLE hl).op)).map S.Fν).left ≫
+    ((Over.pullback (D.map (homOfLE hl).op)).obj (Over.mk S.wW)).hom = _
+  rw [Over.w]
+  exact (S.sigma_snd_isPullback hl).isoPullback_hom_snd
+
+/-- The base-changed finite map is compatible with the lifts from the limit. -/
+private theorem ChainStage.baseChange_hνeq {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)]
+    [Nonempty I] {D : Iᵒᵖ ⥤ Scheme.{u}} [∀ {i j : Iᵒᵖ} (a : i ⟶ j), IsAffineHom (D.map a)]
+    {c : Cone D} {i₀ : Iᵒᵖ} {E : Scheme.{u}} {e : E ⟶ D.obj i₀} {κ : Type v} [Finite κ]
+    {A B C : κ → Scheme.{u}} {j₀ : ∀ k, A k ⟶ B k} {p₀ : ∀ k, B k ⟶ C k}
+    {t₀ : ∀ k, C k ⟶ c.pt} {ν₀ : (∐ A) ⟶ pullback e (c.π.app i₀)} {i : Iᵒᵖ}
+    (S : ChainStage D c i₀ e A B C j₀ p₀ t₀ ν₀ i) {l : I} (hl : i.unop ≤ l) :
+    Limits.Sigma.map (fun k ↦ isPullbackLift D c (homOfLE hl).op (S.HA k)) ≫
+      ((S.sigma_snd_isPullback hl).isoPullback.hom ≫
+        ((Over.pullback (D.map (homOfLE hl).op)).map S.Fν).left) =
+      ν₀ ≫ isPullbackLift D c (homOfLE hl).op S.HW := by
+  have hcomp : Limits.Sigma.map (fun k ↦ isPullbackLift D c (homOfLE hl).op (S.HA k)) =
+      isPullbackLift D c (homOfLE hl).op S.sigma_isPullback ≫
+        (S.sigma_snd_isPullback hl).isoPullback.inv := by
+    rw [Iso.eq_comp_inv]
+    apply pullback.hom_ext
+    · simp only [Category.assoc, IsPullback.isoPullback_hom_fst,
+        isPullbackLift_fst]
+      apply Sigma.hom_ext
+      intro k
+      simp only [Sigma.ι_map_assoc, Sigma.ι_map]
+      exact congrArg (fun m ↦ m ≫ Sigma.ι S.Y k)
+        (isPullbackLift_fst (homOfLE hl).op (S.HA k))
+    · simp only [Category.assoc, IsPullback.isoPullback_hom_snd,
+        isPullbackLift_snd]
+      apply Sigma.hom_ext
+      intro k
+      simp only [Sigma.ι_map_assoc, Sigma.ι_comp_desc]
+      rw [isPullbackLift_snd]
+      exact congrArg (fun m ↦ m ≫ c.π.app (op l)) (S.hcomm k).symm
+  rw [hcomp]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  exact chain_lift_natural D c (homOfLE hl).op S.Fν
+    (Limits.Sigma.map S.hA) S.hW
+    (ν₀ ≫ pullback.snd e (c.π.app i₀)) (pullback.snd e (c.π.app i₀)) ν₀
+    S.sigma_isPullback S.HW S.hνeq rfl
+
+/-- The base-changed coproduct target is the base change of `e`. -/
+private theorem ChainStage.baseChange_HeW {I : Type u} [Preorder I] {D : Iᵒᵖ ⥤ Scheme.{u}}
+    {c : Cone D} {i₀ : Iᵒᵖ} {E : Scheme.{u}} {e : E ⟶ D.obj i₀} {κ : Type v} [Finite κ]
+    {A B C : κ → Scheme.{u}} {j₀ : ∀ k, A k ⟶ B k} {p₀ : ∀ k, B k ⟶ C k}
+    {t₀ : ∀ k, C k ⟶ c.pt} {ν₀ : (∐ A) ⟶ pullback e (c.π.app i₀)} {i : Iᵒᵖ}
+    (S : ChainStage D c i₀ e A B C j₀ p₀ t₀ ν₀ i) {l : I} (hl : i.unop ≤ l) :
+    IsPullback (pullback.fst S.wW (D.map (homOfLE hl).op) ≫ S.eW)
+      (pullback.snd S.wW (D.map (homOfLE hl).op)) e (D.map ((homOfLE hl).op ≫ S.a)) := by
+  rw [Functor.map_comp]
+  exact (IsPullback.of_hasPullback S.wW (D.map (homOfLE hl).op)).paste_horiz S.HeW
+
+/-- Base change of a chain stage to a later stage. -/
+private noncomputable def ChainStage.baseChange {I : Type u} [Preorder I]
+    [IsDirected I (· ≤ ·)] [Nonempty I] {D : Iᵒᵖ ⥤ Scheme.{u}}
+    [∀ {i j : Iᵒᵖ} (a : i ⟶ j), IsAffineHom (D.map a)]
+    {c : Cone D} {i₀ : Iᵒᵖ} {E : Scheme.{u}} {e : E ⟶ D.obj i₀} {κ : Type v} [Finite κ]
+    {A B C : κ → Scheme.{u}} {j₀ : ∀ k, A k ⟶ B k} {p₀ : ∀ k, B k ⟶ C k}
+    {t₀ : ∀ k, C k ⟶ c.pt} {ν₀ : (∐ A) ⟶ pullback e (c.π.app i₀)} {i : Iᵒᵖ}
+    (S : ChainStage D c i₀ e A B C j₀ p₀ t₀ ν₀ i) {l : I} (hl : i.unop ≤ l) :
+    ChainStage D c i₀ e A B C j₀ p₀ t₀ ν₀ (op l) where
+  a := (homOfLE hl).op ≫ S.a
+  Y k := pullback (S.wY k) (D.map (homOfLE hl).op)
+  Ybar k := pullback (S.wB k) (D.map (homOfLE hl).op)
+  T k := pullback (S.wT k) (D.map (homOfLE hl).op)
+  W := pullback S.wW (D.map (homOfLE hl).op)
+  wY k := pullback.snd _ _
+  wB k := pullback.snd _ _
+  wT k := pullback.snd _ _
+  wW := pullback.snd _ _
+  fpY k := by have := S.fpY k; infer_instance
+  fpB k := by have := S.fpB k; infer_instance
+  fpT k := by have := S.fpT k; infer_instance
+  fpW := by have := S.fpW; infer_instance
+  qcY k := by have := S.qcY k; infer_instance
+  qcB k := by have := S.qcB k; infer_instance
+  qcT k := by have := S.qcT k; infer_instance
+  qcW := by have := S.qcW; infer_instance
+  qsY k := by have := S.qsY k; infer_instance
+  qsB k := by have := S.qsB k; infer_instance
+  qsT k := by have := S.qsT k; infer_instance
+  qsW := by have := S.qsW; infer_instance
+  j k := ((Over.pullback (D.map (homOfLE hl).op)).map (S.FJ k)).left
+  p k := ((Over.pullback (D.map (homOfLE hl).op)).map (S.FP k)).left
+  ν := (S.sigma_snd_isPullback hl).isoPullback.hom ≫
+    ((Over.pullback (D.map (homOfLE hl).op)).map S.Fν).left
+  hjw k := Over.w ((Over.pullback (D.map (homOfLE hl).op)).map (S.FJ k))
+  hpw k := Over.w ((Over.pullback (D.map (homOfLE hl).op)).map (S.FP k))
+  hνw := S.baseChange_hνw hl
+  hA k := isPullbackLift D c (homOfLE hl).op (S.HA k)
+  hB k := isPullbackLift D c (homOfLE hl).op (S.HB k)
+  hC k := isPullbackLift D c (homOfLE hl).op (S.HC k)
+  hW := isPullbackLift D c (homOfLE hl).op S.HW
+  HA k := isPullback_isPullbackLift (homOfLE hl).op (S.HA k)
+  HB k := isPullback_isPullbackLift (homOfLE hl).op (S.HB k)
+  HC k := isPullback_isPullbackLift (homOfLE hl).op (S.HC k)
+  HW := isPullback_isPullbackLift (homOfLE hl).op S.HW
+  hAj k := chain_lift_natural D c (homOfLE hl).op (S.FJ k) (S.hA k) (S.hB k)
+    (j₀ k ≫ p₀ k ≫ t₀ k) (p₀ k ≫ t₀ k) (j₀ k) (S.HA k) (S.HB k) (S.hAj k) rfl
+  hBp k := chain_lift_natural D c (homOfLE hl).op (S.FP k) (S.hB k) (S.hC k)
+    (p₀ k ≫ t₀ k) (t₀ k) (p₀ k) (S.HB k) (S.HC k) (S.hBp k) rfl
+  hνeq := S.baseChange_hνeq hl
+  hcomm := S.hcomm
+  eW := pullback.fst S.wW (D.map (homOfLE hl).op) ≫ S.eW
+  HeW := S.baseChange_HeW hl
+
+/-- The limit properties of the edges of a chain stage hold at a later stage. -/
+private theorem ChainStage.eventually {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)]
+    [Nonempty I] {D : Iᵒᵖ ⥤ Scheme.{u}} [∀ {i j : Iᵒᵖ} (a : i ⟶ j), IsAffineHom (D.map a)]
+    [∀ i : Iᵒᵖ, CompactSpace (D.obj i)] [∀ i : Iᵒᵖ, QuasiSeparatedSpace (D.obj i)]
+    {c : Cone D} (hc : IsLimit c) {i₀ : Iᵒᵖ} {E : Scheme.{u}} {e : E ⟶ D.obj i₀}
+    {κ : Type v} [Finite κ] {A B C : κ → Scheme.{u}} {j₀ : ∀ k, A k ⟶ B k}
+    {p₀ : ∀ k, B k ⟶ C k} {t₀ : ∀ k, C k ⟶ c.pt} {ν₀ : (∐ A) ⟶ pullback e (c.π.app i₀)}
+    {i : Iᵒᵖ} (S : ChainStage D c i₀ e A B C j₀ p₀ t₀ ν₀ i)
+    (hν₀ : IsFinite ν₀ ∧ Surjective ν₀) (ht₀ : ∀ k, IsFinite (t₀ k) ∧ Etale (t₀ k))
+    (hj₀ : ∀ k, IsOpenImmersion (j₀ k)) (hp₀ : ∀ k, Smooth (p₀ k) ∧ IsProper (p₀ k)) :
+    ∃ (l : I) (hl : i.unop ≤ l),
+      (@IsFinite ⊓ @Surjective : MorphismProperty Scheme.{u})
+        ((Over.pullback (D.map (homOfLE hl).op)).map S.Fν).left ∧
+      (∀ k, IsOpenImmersion ((Over.pullback (D.map (homOfLE hl).op)).map (S.FJ k)).left) ∧
+      (∀ k, (@Smooth ⊓ @IsProper : MorphismProperty Scheme.{u})
+        ((Over.pullback (D.map (homOfLE hl).op)).map (S.FP k)).left) ∧
+      (∀ k, (@IsFinite ⊓ @Etale : MorphismProperty Scheme.{u})
+        ((Over.pullback (D.map (homOfLE hl).op)).map (S.FT k)).left) := by
+  have := S.fpY
+  have := S.fpB
+  have := S.fpT
+  have := S.fpW
+  have := S.qcY
+  have := S.qcB
+  have := S.qcT
+  have := S.qcW
+  have := S.qsY
+  have := S.qsB
+  have := S.qsT
+  have := S.qsW
   have hjlim (k : κ) : IsOpenImmersion
-      ((Over.pullback (c.π.app i₂)).map (FJ k)).left := by
-    apply (chain_property_iff @IsOpenImmersion (c.π.app i₂) (FJ k)
-      (h₂ (some (.inl k))) (h₂ (some (.inr (.inl k))))
-      (j₀ k ≫ p₀ k ≫ t₀ k) (p₀ k ≫ t₀ k) (j₀ k)
-      (H₂ (some (.inl k))) (H₂ (some (.inr (.inl k))))
-      (hg (.inl k)).symm rfl).mpr
+      ((Over.pullback (c.π.app i)).map (S.FJ k)).left := by
+    apply (chain_property_iff @IsOpenImmersion (c.π.app i) (S.FJ k) (S.hA k) (S.hB k)
+      (j₀ k ≫ p₀ k ≫ t₀ k) (p₀ k ≫ t₀ k) (j₀ k) (S.HA k) (S.HB k) (S.hAj k).symm rfl).mpr
     exact hj₀ k
   have hplim (k : κ) : (@Smooth ⊓ @IsProper : MorphismProperty Scheme.{u})
-      ((Over.pullback (c.π.app i₂)).map (FP k)).left := by
-    apply (chain_property_iff (@Smooth ⊓ @IsProper) (c.π.app i₂) (FP k)
-      (h₂ (some (.inr (.inl k)))) (h₂ (some (.inr (.inr k))))
-      (p₀ k ≫ t₀ k) (t₀ k) (p₀ k)
-      (H₂ (some (.inr (.inl k)))) (H₂ (some (.inr (.inr k))))
-      (hg (.inr (.inl k))).symm rfl).mpr
+      ((Over.pullback (c.π.app i)).map (S.FP k)).left := by
+    apply (chain_property_iff (@Smooth ⊓ @IsProper) (c.π.app i) (S.FP k) (S.hB k) (S.hC k)
+      (p₀ k ≫ t₀ k) (t₀ k) (p₀ k) (S.HB k) (S.HC k) (S.hBp k).symm rfl).mpr
     exact hp₀ k
   have htlim (k : κ) : (@IsFinite ⊓ @Etale : MorphismProperty Scheme.{u})
-      ((Over.pullback (c.π.app i₂)).map (FT k)).left := by
-    apply (chain_property_iff (@IsFinite ⊓ @Etale) (c.π.app i₂) (FT k)
-      (h₂ (some (.inr (.inr k)))) (c.π.app i₂) (t₀ k) (𝟙 _) (t₀ k)
-      (H₂ (some (.inr (.inr k)))) (IsPullback.id_vert _)
-      (H₂ (some (.inr (.inr k)))).w.symm (Category.comp_id _)).mpr
+      ((Over.pullback (c.π.app i)).map (S.FT k)).left := by
+    apply (chain_property_iff (@IsFinite ⊓ @Etale) (c.π.app i) (S.FT k)
+      (S.hC k) (c.π.app i) (t₀ k) (𝟙 _) (t₀ k)
+      (S.HC k) (IsPullback.id_vert _) (S.HC k).w.symm (Category.comp_id _)).mpr
     exact ht₀ k
   have hνlim : (@IsFinite ⊓ @Surjective : MorphismProperty Scheme.{u})
-      ((Over.pullback (c.π.app i₂)).map Fν).left := by
-    apply (chain_property_iff (@IsFinite ⊓ @Surjective) (c.π.app i₂) Fν
-      (Limits.Sigma.map hA₂) (h₂ none)
-      (ν₀ ≫ pullback.snd _ _) (pullback.snd _ _) ν₀ Hσ (H₂ none) hνeq rfl).mpr
+      ((Over.pullback (c.π.app i)).map S.Fν).left := by
+    apply (chain_property_iff (@IsFinite ⊓ @Surjective) (c.π.app i) S.Fν
+      (Limits.Sigma.map S.hA) S.hW (ν₀ ≫ pullback.snd _ _) (pullback.snd _ _) ν₀
+      S.sigma_isPullback S.HW S.hνeq.symm rfl).mpr
     exact hν₀
-  have hOYcompact (k : κ) : CompactSpace (OY k).left := hw₂compact (some (.inl k))
-  have hOBcompact (k : κ) : CompactSpace (OB k).left :=
-    hw₂compact (some (.inr (.inl k)))
-  have hOTcompact (k : κ) : CompactSpace (OT k).left :=
-    hw₂compact (some (.inr (.inr k)))
-  have hOYspace (k : κ) : QuasiSeparatedSpace (OY k).left := hw₂space (some (.inl k))
-  have hOBspace (k : κ) : QuasiSeparatedSpace (OB k).left :=
-    hw₂space (some (.inr (.inl k)))
-  have hOTspace (k : κ) : QuasiSeparatedSpace (OT k).left :=
-    hw₂space (some (.inr (.inr k)))
-  have hOYfp (k : κ) : LocallyOfFinitePresentation (OY k).hom :=
-    hw₂fp (some (.inl k))
-  have hOBfp (k : κ) : LocallyOfFinitePresentation (OB k).hom :=
-    hw₂fp (some (.inr (.inl k)))
-  have hOTfp (k : κ) : LocallyOfFinitePresentation (OT k).hom :=
-    hw₂fp (some (.inr (.inr k)))
-  have hOSfp : LocallyOfFinitePresentation OS.hom :=
-    inferInstanceAs (LocallyOfFinitePresentation (𝟙 (D.obj i₂)))
-  have hOScompact : CompactSpace OS.left := inferInstanceAs (CompactSpace (D.obj i₂))
-  have hOSspace : QuasiSeparatedSpace OS.left :=
-    inferInstanceAs (QuasiSeparatedSpace (D.obj i₂))
-  have hOSigmafp : LocallyOfFinitePresentation OSigma.hom :=
-    IsZariskiLocalAtSource.sigmaDesc fun k ↦ hw₂fp (some (.inl k))
-  have hOSigmacompact : CompactSpace OSigma.left := chain_sigma_compact Y
-  have hOSigmaspace : QuasiSeparatedSpace OSigma.left := chain_sigma_qs Y
-  have hOEfp : LocallyOfFinitePresentation (O none).hom := hw₂fp none
-  have hOEcompact : CompactSpace (O none).left := hw₂compact none
-  have hOEspace : QuasiSeparatedSpace (O none).left := hw₂space none
-  have hJfp (k : κ) : LocallyOfFinitePresentation (FJ k).left :=
-    chain_fp_arrow _ _ _
-  have hPfp (k : κ) : LocallyOfFinitePresentation (FP k).left :=
-    chain_fp_arrow _ _ _
-  have hTfp (k : κ) : LocallyOfFinitePresentation (FT k).left :=
-    chain_fp_arrow _ _ _
-  have hνfp : LocallyOfFinitePresentation Fν.left := chain_fp_arrow _ _ _
-  have hνevent : ∀ᶠ l in Filter.atTop, ∀ hl : i₂.unop ≤ l,
+  have hcY (k : κ) : CompactSpace (Over.mk (S.wY k)).left :=
+    QuasiCompact.compactSpace_of_compactSpace (S.wY k)
+  have hcB (k : κ) : CompactSpace (Over.mk (S.wB k)).left :=
+    QuasiCompact.compactSpace_of_compactSpace (S.wB k)
+  have hcT (k : κ) : CompactSpace (Over.mk (S.wT k)).left :=
+    QuasiCompact.compactSpace_of_compactSpace (S.wT k)
+  have hsY (k : κ) : QuasiSeparatedSpace (Over.mk (S.wY k)).left :=
+    quasiSeparatedSpace_of_quasiSeparated (S.wY k)
+  have hsB (k : κ) : QuasiSeparatedSpace (Over.mk (S.wB k)).left :=
+    quasiSeparatedSpace_of_quasiSeparated (S.wB k)
+  have hsT (k : κ) : QuasiSeparatedSpace (Over.mk (S.wT k)).left :=
+    quasiSeparatedSpace_of_quasiSeparated (S.wT k)
+  have hfY (k : κ) : LocallyOfFinitePresentation (Over.mk (S.wY k)).hom := S.fpY k
+  have hfB (k : κ) : LocallyOfFinitePresentation (Over.mk (S.wB k)).hom := S.fpB k
+  have hfT (k : κ) : LocallyOfFinitePresentation (Over.mk (S.wT k)).hom := S.fpT k
+  have hOSfp : LocallyOfFinitePresentation (Over.mk (𝟙 (D.obj i))).hom :=
+    inferInstanceAs (LocallyOfFinitePresentation (𝟙 (D.obj i)))
+  have hOScompact : CompactSpace (Over.mk (𝟙 (D.obj i))).left :=
+    inferInstanceAs (CompactSpace (D.obj i))
+  have hOSspace : QuasiSeparatedSpace (Over.mk (𝟙 (D.obj i))).left :=
+    inferInstanceAs (QuasiSeparatedSpace (D.obj i))
+  have hYc (k : κ) : CompactSpace (S.Y k) := QuasiCompact.compactSpace_of_compactSpace (S.wY k)
+  have hYs (k : κ) : QuasiSeparatedSpace (S.Y k) := quasiSeparatedSpace_of_quasiSeparated (S.wY k)
+  have hOSigmafp : LocallyOfFinitePresentation (Over.mk (Sigma.desc S.wY)).hom :=
+    IsZariskiLocalAtSource.sigmaDesc fun k ↦ S.fpY k
+  have hOSigmacompact : CompactSpace (Over.mk (Sigma.desc S.wY)).left := chain_sigma_compact S.Y
+  have hOSigmaspace : QuasiSeparatedSpace (Over.mk (Sigma.desc S.wY)).left := chain_sigma_qs S.Y
+  have hOEcompact : CompactSpace (Over.mk S.wW).left :=
+    QuasiCompact.compactSpace_of_compactSpace S.wW
+  have hOEspace : QuasiSeparatedSpace (Over.mk S.wW).left :=
+    quasiSeparatedSpace_of_quasiSeparated S.wW
+  have hOEfp : LocallyOfFinitePresentation (Over.mk S.wW).hom := S.fpW
+  have hJfp (k : κ) : LocallyOfFinitePresentation (S.FJ k).left := chain_fp_arrow _ _ _
+  have hPfp (k : κ) : LocallyOfFinitePresentation (S.FP k).left := chain_fp_arrow _ _ _
+  have hTfp (k : κ) : LocallyOfFinitePresentation (S.FT k).left := chain_fp_arrow _ _ _
+  have hνfp : LocallyOfFinitePresentation S.Fν.left := chain_fp_arrow _ _ _
+  have hνevent : ∀ᶠ l in Filter.atTop, ∀ hl : i.unop ≤ l,
       (@IsFinite ⊓ @Surjective : MorphismProperty Scheme.{u})
-        ((Over.pullback (D.map (homOfLE hl).op)).map Fν).left := by
-    have hfin := chain_eventually @IsFinite D i₂.unop Fν
-      (exists_isFinite_baseChange_stage D c hc i₂.unop OSigma (O none) Fν hνlim.1)
-    have hsur := chain_eventually @Surjective D i₂.unop Fν
-      (exists_surjective_of_isLimit D c hc i₂.unop OSigma (O none) Fν hνlim.2)
+        ((Over.pullback (D.map (homOfLE hl).op)).map S.Fν).left := by
+    have hfin := chain_eventually @IsFinite D i.unop S.Fν
+      (exists_isFinite_baseChange_stage D c hc i.unop _ _ S.Fν hνlim.1)
+    have hsur := chain_eventually @Surjective D i.unop S.Fν
+      (exists_surjective_of_isLimit D c hc i.unop _ _ S.Fν hνlim.2)
     filter_upwards [hfin, hsur] with l hf hs using fun hl ↦ ⟨hf hl, hs hl⟩
-  have hjevent (k : κ) : ∀ᶠ l in Filter.atTop, ∀ hl : i₂.unop ≤ l,
-      IsOpenImmersion ((Over.pullback (D.map (homOfLE hl).op)).map (FJ k)).left := by
-    obtain ⟨l, hl, h⟩ := IsOpenImmersion.eventually_of_inverseLimit D c hc i₂.unop
-      (OY k) (OB k) (FJ k) (hjlim k)
-    apply chain_eventually @IsOpenImmersion D i₂.unop (FJ k)
+  have hjevent (k : κ) : ∀ᶠ l in Filter.atTop, ∀ hl : i.unop ≤ l,
+      IsOpenImmersion ((Over.pullback (D.map (homOfLE hl).op)).map (S.FJ k)).left := by
+    obtain ⟨l, hl, h⟩ := IsOpenImmersion.eventually_of_inverseLimit D c hc i.unop
+      _ _ (S.FJ k) (hjlim k)
+    apply chain_eventually @IsOpenImmersion D i.unop (S.FJ k)
     exact ⟨l, hl, h l le_rfl⟩
-  have hpevent (k : κ) : ∀ᶠ l in Filter.atTop, ∀ hl : i₂.unop ≤ l,
+  have hpevent (k : κ) : ∀ᶠ l in Filter.atTop, ∀ hl : i.unop ≤ l,
       (@Smooth ⊓ @IsProper : MorphismProperty Scheme.{u})
-        ((Over.pullback (D.map (homOfLE hl).op)).map (FP k)).left := by
-    obtain ⟨l, hl, h⟩ := exists_eventually_smooth_of_isLimit_qcqs D c hc i₂.unop
-      (OB k) (OT k) (FP k) (hplim k).1
-    have hsm := chain_eventually @Smooth D i₂.unop (FP k) ⟨l, hl, h l le_rfl⟩
-    have hpr := chain_eventually @IsProper D i₂.unop (FP k)
-      (chain_proper_stage D c hc i₂.unop (OB k) (OT k) (FP k) (hplim k).2)
+        ((Over.pullback (D.map (homOfLE hl).op)).map (S.FP k)).left := by
+    obtain ⟨l, hl, h⟩ := exists_eventually_smooth_of_isLimit_qcqs D c hc i.unop
+      _ _ (S.FP k) (hplim k).1
+    have hsm := chain_eventually @Smooth D i.unop (S.FP k) ⟨l, hl, h l le_rfl⟩
+    have hpr := chain_eventually @IsProper D i.unop (S.FP k)
+      (chain_proper_stage D c hc i.unop _ _ (S.FP k) (hplim k).2)
     filter_upwards [hsm, hpr] with l hs hp using fun hl ↦ ⟨hs hl, hp hl⟩
-  have htevent (k : κ) : ∀ᶠ l in Filter.atTop, ∀ hl : i₂.unop ≤ l,
+  have htevent (k : κ) : ∀ᶠ l in Filter.atTop, ∀ hl : i.unop ≤ l,
       (@IsFinite ⊓ @Etale : MorphismProperty Scheme.{u})
-        ((Over.pullback (D.map (homOfLE hl).op)).map (FT k)).left := by
-    have hfin := chain_eventually @IsFinite D i₂.unop (FT k)
-      (exists_isFinite_baseChange_stage D c hc i₂.unop (OT k) OS (FT k) (htlim k).1)
-    have het := chain_eventually @Etale D i₂.unop (FT k)
-      (Etale.exists_stage_of_inverseLimit D c hc i₂.unop (OT k) OS (FT k) (htlim k).2)
+        ((Over.pullback (D.map (homOfLE hl).op)).map (S.FT k)).left := by
+    have hfin := chain_eventually @IsFinite D i.unop (S.FT k)
+      (exists_isFinite_baseChange_stage D c hc i.unop _ _ (S.FT k) (htlim k).1)
+    have het := chain_eventually @Etale D i.unop (S.FT k)
+      (Etale.exists_stage_of_inverseLimit D c hc i.unop _ _ (S.FT k) (htlim k).2)
     filter_upwards [hfin, het] with l hf he using fun hl ↦ ⟨hf hl, he hl⟩
   obtain ⟨l, hl, hνl, hjl, hpl, htl⟩ :=
-    ((Filter.eventually_ge_atTop i₂.unop).and
+    ((Filter.eventually_ge_atTop i.unop).and
       (hνevent.and ((Filter.eventually_all.mpr hjevent).and
         ((Filter.eventually_all.mpr hpevent).and
           (Filter.eventually_all.mpr htevent))))).exists
-  let d : op l ⟶ i₂ := (homOfLE hl).op
-  let hpb₃ (k : J) : HasPullback (w₂ k) (D.map d) :=
-    (inferInstance : HasLimitsOfShape WalkingCospan Scheme.{u}).has_limit _
-  let W₃ (k : J) : Scheme.{u} :=
-    @pullback Scheme.{u} inferInstance (W₂ k) (D.obj (op l)) (D.obj i₂)
-      (w₂ k) (D.map d) (hpb₃ k)
-  let w₃ (k : J) : W₃ k ⟶ D.obj (op l) :=
-    @pullback.snd Scheme.{u} inferInstance (W₂ k) (D.obj (op l)) (D.obj i₂)
-      (w₂ k) (D.map d) (hpb₃ k)
-  let h₃ (k : J) : Z k ⟶ W₃ k := isPullbackLift D c d (H₂ k)
-  have H₃ (k : J) : IsPullback (h₃ k) (z k) (w₃ k) (c.π.app (op l)) :=
-    isPullback_isPullbackLift d (H₂ k)
-  let Y₃ (k : κ) : Scheme.{u} := W₃ (some (.inl k))
-  let B₃ (k : κ) : Scheme.{u} := W₃ (some (.inr (.inl k)))
-  let T₃ (k : κ) : Scheme.{u} := W₃ (some (.inr (.inr k)))
-  let hA₃ (k : κ) : A k ⟶ Y₃ k := h₃ (some (.inl k))
-  let j₃ (k : κ) : Y₃ k ⟶ B₃ k := ((Over.pullback (D.map d)).map (FJ k)).left
-  let p₃ (k : κ) : B₃ k ⟶ T₃ k := ((Over.pullback (D.map d)).map (FP k)).left
-  let t₃ (k : κ) : T₃ k ⟶ D.obj (op l) := w₃ (some (.inr (.inr k)))
-  have hj₃w (k : κ) : j₃ k ≫ w₃ (some (.inr (.inl k))) = w₃ (some (.inl k)) :=
-    Over.w ((Over.pullback (D.map d)).map (FJ k))
-  have hp₃w (k : κ) : p₃ k ≫ t₃ k = w₃ (some (.inr (.inl k))) :=
-    Over.w ((Over.pullback (D.map d)).map (FP k))
-  have hchain (k : κ) : j₃ k ≫ p₃ k ≫ t₃ k = w₃ (some (.inl k)) := by
-    rw [hp₃w, hj₃w]
-  have hj₃ (k : κ) : h₃ (some (.inl k)) ≫ j₃ k =
-      j₀ k ≫ h₃ (some (.inr (.inl k))) :=
-    chain_lift_natural D c d (FJ k)
-      (h₂ (some (.inl k))) (h₂ (some (.inr (.inl k))))
-      (j₀ k ≫ p₀ k ≫ t₀ k) (p₀ k ≫ t₀ k) (j₀ k)
-      (H₂ (some (.inl k))) (H₂ (some (.inr (.inl k)))) (hg (.inl k)) rfl
-  have hp₃ (k : κ) : h₃ (some (.inr (.inl k))) ≫ p₃ k =
-      p₀ k ≫ h₃ (some (.inr (.inr k))) :=
-    chain_lift_natural D c d (FP k)
-      (h₂ (some (.inr (.inl k)))) (h₂ (some (.inr (.inr k))))
-      (p₀ k ≫ t₀ k) (t₀ k) (p₀ k)
-      (H₂ (some (.inr (.inl k)))) (H₂ (some (.inr (.inr k))))
-      (hg (.inr (.inl k))) rfl
-  have ht₃ (k : κ) : IsFinite (t₃ k) ∧ Etale (t₃ k) := by
-    apply (chain_property_iff (@IsFinite ⊓ @Etale) (D.map d) (FT k)
-      (pullback.fst _ _) (D.map d) (t₃ k) (𝟙 _) (t₃ k)
-      (IsPullback.of_hasPullback _ _) (IsPullback.id_vert _) ?_ (by simp)).mp
-        (htl k hl)
-    exact pullback.condition.symm
-  let q₃ : (∐ Y₃) ⟶ D.obj (op l) := Sigma.desc (fun k ↦ w₃ (some (.inl k)))
-  have Hσ₃ : IsPullback
-      (Limits.Sigma.map (fun k ↦ pullback.fst (w₂ (some (.inl k))) (D.map d)))
-      q₃ qY (D.map d) :=
-    isPullback_sigmaDesc _ _ _ _ (fun k ↦ IsPullback.of_hasPullback _ _)
-  let ν₃ : (∐ Y₃) ⟶ W₃ none :=
-    Hσ₃.isoPullback.hom ≫ ((Over.pullback (D.map d)).map Fν).left
-  have hν₃w : ν₃ ≫ w₃ none = q₃ := by
-    change Hσ₃.isoPullback.hom ≫
-      ((Over.pullback (D.map d)).map Fν).left ≫
-        ((Over.pullback (D.map d)).obj (O none)).hom = q₃
-    rw [Over.w]
-    exact Hσ₃.isoPullback_hom_snd
-  have hν₃prop : IsFinite ν₃ ∧ Surjective ν₃ := by
-    exact (MorphismProperty.cancel_left_of_respectsIso
-      (@IsFinite ⊓ @Surjective) Hσ₃.isoPullback.hom _).mpr (hνl hl)
-  let a₃ : op l ⟶ i₀ := d ≫ b₂ ≫ a
-  let eback : W₃ none ⟶ E :=
-    pullback.fst (w₂ none) (D.map d) ≫
-      pullback.fst (w none) (D.map b₂) ≫ pullback.fst e (D.map a)
-  have HE₃ : IsPullback eback (w₃ none) e (D.map a₃) := by
-    have hh := (IsPullback.of_hasPullback (w₂ none) (D.map d)).paste_horiz
-      ((IsPullback.of_hasPullback (w none) (D.map b₂)).paste_horiz
-        (IsPullback.of_hasPullback e (D.map a)))
-    simpa [eback, w₃, w₂, w, e₁, a₃, Functor.map_comp] using hh
-  let νfinal : (∐ Y₃) ⟶ pullback e (D.map a₃) := ν₃ ≫ HE₃.isoPullback.hom
-  let aE : pullback e (c.π.app i₀) ⟶ pullback e (D.map a₃) :=
-    h₃ none ≫ HE₃.isoPullback.hom
-  have haE : aE ≫ pullback.snd _ _ = pullback.snd _ _ ≫ c.π.app (op l) := by
-    change h₃ none ≫ HE₃.isoPullback.hom ≫ pullback.snd _ _ = _
-    rw [HE₃.isoPullback_hom_snd, (H₃ none).w]
+  exact ⟨l, hl, hνl hl, fun k ↦ hjl k hl, fun k ↦ hpl k hl, fun k ↦ htl k hl⟩
+
+/-- A chain stage whose edges have the required properties gives the conclusion of
+`exists_finitePresentation_chain_stage`. -/
+private theorem ChainStage.conclusion {I : Type u} [Preorder I] {D : Iᵒᵖ ⥤ Scheme.{u}}
+    {c : Cone D} {i₀ : Iᵒᵖ} {E : Scheme.{u}} {e : E ⟶ D.obj i₀} {κ : Type v} [Finite κ]
+    {A B C : κ → Scheme.{u}} {j₀ : ∀ k, A k ⟶ B k} {p₀ : ∀ k, B k ⟶ C k}
+    {t₀ : ∀ k, C k ⟶ c.pt} {ν₀ : (∐ A) ⟶ pullback e (c.π.app i₀)} {i : Iᵒᵖ}
+    (S : ChainStage D c i₀ e A B C j₀ p₀ t₀ ν₀ i) (hν : IsFinite S.ν ∧ Surjective S.ν)
+    (ht : ∀ k, IsFinite (S.wT k) ∧ Etale (S.wT k)) (hj : ∀ k, IsOpenImmersion (S.j k))
+    (hp : ∀ k, Smooth (S.p k) ∧ IsProper (S.p k)) :
+    ∃ (i : Iᵒᵖ) (a : i ⟶ i₀)
+      (T Y Ybar : κ → Scheme.{u}) (t : ∀ k, T k ⟶ D.obj i)
+      (j : ∀ k, Y k ⟶ Ybar k) (p : ∀ k, Ybar k ⟶ T k)
+      (ν : (∐ Y) ⟶ pullback e (D.map a)),
+      IsFinite ν ∧ Surjective ν ∧
+      (∀ k, Sigma.ι Y k ≫ ν ≫ pullback.snd _ _ = j k ≫ p k ≫ t k) ∧
+      (∀ k, IsFinite (t k) ∧ Etale (t k)) ∧
+      (∀ k, IsOpenImmersion (j k)) ∧ (∀ k, Smooth (p k) ∧ IsProper (p k)) ∧
+      ∃ (hA : ∀ k, A k ⟶ Y k) (hB : ∀ k, B k ⟶ Ybar k)
+        (hC : ∀ k, C k ⟶ T k),
+        (∀ k, IsPullback (hA k) (j₀ k ≫ p₀ k ≫ t₀ k)
+            (j k ≫ p k ≫ t k) (c.π.app i) ∧
+          IsPullback (hB k) (p₀ k ≫ t₀ k) (p k ≫ t k) (c.π.app i) ∧
+          IsPullback (hC k) (t₀ k) (t k) (c.π.app i) ∧
+          hA k ≫ j k = j₀ k ≫ hB k ∧ hB k ≫ p k = p₀ k ≫ hC k) ∧
+        ∃ aE : pullback e (c.π.app i₀) ⟶ pullback e (D.map a),
+          IsPullback (Limits.Sigma.map hA) ν₀ ν aE ∧
+            aE ≫ pullback.snd _ _ = pullback.snd _ _ ≫ c.π.app i := by
+  let ν' := S.ν ≫ S.HeW.isoPullback.hom
+  let aE := S.hW ≫ S.HeW.isoPullback.hom
+  have haE : aE ≫ pullback.snd _ _ = pullback.snd _ _ ≫ c.π.app i := by
+    change S.hW ≫ S.HeW.isoPullback.hom ≫ pullback.snd _ _ = _
+    rw [S.HeW.isoPullback_hom_snd, S.HW.w]
   have HEfinal : IsPullback aE (pullback.snd e (c.π.app i₀))
-      (pullback.snd e (D.map a₃)) (c.π.app (op l)) := by
-    exact (H₃ none).of_iso (Iso.refl _) HE₃.isoPullback (Iso.refl _) (Iso.refl _)
+      (pullback.snd e (D.map S.a)) (c.π.app i) := by
+    exact S.HW.of_iso (Iso.refl _) S.HeW.isoPullback (Iso.refl _) (Iso.refl _)
       (by simp [aE])
-      ((Category.comp_id (z none)).trans (Category.id_comp (z none)).symm)
+      ((Category.comp_id (pullback.snd e (c.π.app i₀))).trans
+        (Category.id_comp (pullback.snd e (c.π.app i₀))).symm)
       (by simp) (by simp)
-  have Hσfinal : IsPullback (Limits.Sigma.map hA₃)
-      (ν₀ ≫ pullback.snd _ _) q₃ (c.π.app (op l)) := by
-    have hq : Sigma.desc (fun k ↦ j₀ k ≫ p₀ k ≫ t₀ k) =
-        ν₀ ≫ pullback.snd _ _ := by
-      apply Sigma.hom_ext
-      intro k
-      simpa using (hcomm k).symm
-    rw [← hq]
-    exact isPullback_sigmaDesc _ _ _ _ (fun k ↦ H₃ (some (.inl k)))
-  have hνfinalw : νfinal ≫ pullback.snd _ _ = q₃ := by
-    simp only [νfinal, Category.assoc, IsPullback.isoPullback_hom_snd, hν₃w]
-  have hνeq₃ : Limits.Sigma.map hA₃ ≫ ν₃ =
-      ν₀ ≫ h₃ none := by
-    have hcomp : Limits.Sigma.map hA₃ =
-        isPullbackLift D c d Hσ ≫ Hσ₃.isoPullback.inv := by
-      rw [Iso.eq_comp_inv]
-      apply pullback.hom_ext
-      · simp only [Category.assoc, IsPullback.isoPullback_hom_fst,
-          isPullbackLift_fst]
-        apply Sigma.hom_ext
-        intro k
-        simp only [Sigma.ι_map_assoc, Sigma.ι_map]
-        exact congrArg (fun m ↦ m ≫ Sigma.ι Y k)
-          (isPullbackLift_fst d (H₂ (some (.inl k))))
-      · simp only [Category.assoc, IsPullback.isoPullback_hom_snd,
-          isPullbackLift_snd]
-        apply Sigma.hom_ext
-        intro k
-        simp only [q₃, Sigma.ι_map_assoc, Sigma.ι_comp_desc]
-        change isPullbackLift D c d (H₂ (some (.inl k))) ≫
-          pullback.snd (w₂ (some (.inl k))) (D.map d) = _
-        rw [isPullbackLift_snd]
-        exact congrArg (fun m ↦ m ≫ c.π.app (op l)) (hcomm k).symm
-    rw [hcomp]
-    simp only [ν₃, Category.assoc, Iso.inv_hom_id_assoc]
-    exact chain_lift_natural D c d Fν
-      (Limits.Sigma.map hA₂) (h₂ none)
-      (ν₀ ≫ pullback.snd e (c.π.app i₀)) (pullback.snd e (c.π.app i₀)) ν₀
-      Hσ (H₂ none) hνeq.symm rfl
-  have Hνfinal : IsPullback (Limits.Sigma.map hA₃)
-      ν₀ νfinal aE := by
+  have hνfinalw : ν' ≫ pullback.snd _ _ = Sigma.desc S.wY := by
+    simp only [ν', Category.assoc, IsPullback.isoPullback_hom_snd, S.hνw]
+  have Hνfinal : IsPullback (Limits.Sigma.map S.hA) ν₀ ν' aE := by
     apply IsPullback.of_bot (t := HEfinal) (s := ?_) ?_
-    · simpa only [hνfinalw] using Hσfinal
-    · simpa only [νfinal, aE, ← Category.assoc] using
-        congrArg (fun m ↦ m ≫ HE₃.isoPullback.hom) hνeq₃
-  refine ⟨op l, a₃, T₃, Y₃, B₃, t₃, j₃, p₃, νfinal, ?_, ?_, ?_, ht₃,
-    fun k ↦ hjl k hl, fun k ↦ hpl k hl,
-    fun k ↦ h₃ (some (.inl k)), fun k ↦ h₃ (some (.inr (.inl k))),
-    fun k ↦ h₃ (some (.inr (.inr k))), ?_, aE, Hνfinal, haE⟩
-  · have := hν₃prop.1
-    exact inferInstanceAs (IsFinite (ν₃ ≫ HE₃.isoPullback.hom))
-  · have := hν₃prop.2
-    exact inferInstanceAs (Surjective (ν₃ ≫ HE₃.isoPullback.hom))
+    · simpa only [hνfinalw] using S.sigma_isPullback
+    · simpa only [ν', aE, ← Category.assoc] using
+        congrArg (fun m ↦ m ≫ S.HeW.isoPullback.hom) S.hνeq
+  have hchain (k : κ) : S.j k ≫ S.p k ≫ S.wT k = S.wY k := by
+    rw [S.hpw, S.hjw]
+  refine ⟨i, S.a, S.T, S.Y, S.Ybar, S.wT, S.j, S.p, ν', ?_, ?_, ?_, ht, hj, hp,
+    S.hA, S.hB, S.hC, ?_, aE, Hνfinal, haE⟩
+  · have := hν.1
+    exact inferInstanceAs (IsFinite (S.ν ≫ S.HeW.isoPullback.hom))
+  · have := hν.2
+    exact inferInstanceAs (Surjective (S.ν ≫ S.HeW.isoPullback.hom))
   · intro k
     calc
-      Sigma.ι Y₃ k ≫ νfinal ≫ pullback.snd _ _ = Sigma.ι Y₃ k ≫ q₃ :=
-        congrArg (fun m ↦ Sigma.ι Y₃ k ≫ m) hνfinalw
-      _ = w₃ (some (.inl k)) := Sigma.ι_comp_desc _ _
-      _ = j₃ k ≫ p₃ k ≫ t₃ k := (hchain k).symm
+      Sigma.ι S.Y k ≫ ν' ≫ pullback.snd _ _ = Sigma.ι S.Y k ≫ Sigma.desc S.wY :=
+        congrArg (fun m ↦ Sigma.ι S.Y k ≫ m) hνfinalw
+      _ = S.wY k := Sigma.ι_comp_desc _ _
+      _ = S.j k ≫ S.p k ≫ S.wT k := (hchain k).symm
   · intro k
-    exact ⟨by simpa only [hchain] using H₃ (some (.inl k)),
-      by simpa only [hp₃w] using H₃ (some (.inr (.inl k))),
-      H₃ (some (.inr (.inr k))), hj₃ k, hp₃ k⟩
+    exact ⟨by simpa only [hchain] using S.HA k, by simpa only [S.hpw] using S.HB k,
+      S.HC k, S.hAj k, S.hBp k⟩
+
+/-- Spread finitely many chains `A → B → C → lim D`, and a finite surjection from
+`∐ A` to a specified finite-presentation model, to one common stage. The assertions
+on arrows are precisely the limit properties stable under the cited descent results. -/
+theorem exists_finitePresentation_chain_stage
+    {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)] [Nonempty I]
+    (D : Iᵒᵖ ⥤ Scheme.{u})
+    [∀ {i j : Iᵒᵖ} (a : i ⟶ j), IsAffineHom (D.map a)]
+    [∀ i : Iᵒᵖ, CompactSpace (D.obj i)]
+    [∀ i : Iᵒᵖ, QuasiSeparatedSpace (D.obj i)]
+    (c : Cone D) (hc : IsLimit c) (i₀ : Iᵒᵖ)
+    (E : Scheme.{u}) (e : E ⟶ D.obj i₀)
+    [LocallyOfFinitePresentation e] [QuasiCompact e] [QuasiSeparated e]
+    {κ : Type v} [Finite κ] (A B C : κ → Scheme.{u})
+    (j₀ : ∀ i, A i ⟶ B i) (p₀ : ∀ i, B i ⟶ C i)
+    (t₀ : ∀ i, C i ⟶ c.pt)
+    [∀ i, LocallyOfFinitePresentation (j₀ i ≫ p₀ i ≫ t₀ i)]
+    [∀ i, QuasiCompact (j₀ i ≫ p₀ i ≫ t₀ i)]
+    [∀ i, QuasiSeparated (j₀ i ≫ p₀ i ≫ t₀ i)]
+    [∀ i, LocallyOfFinitePresentation (p₀ i ≫ t₀ i)]
+    [∀ i, QuasiCompact (p₀ i ≫ t₀ i)]
+    [∀ i, QuasiSeparated (p₀ i ≫ t₀ i)]
+    [∀ i, LocallyOfFinitePresentation (t₀ i)]
+    [∀ i, QuasiCompact (t₀ i)] [∀ i, QuasiSeparated (t₀ i)]
+    (ν₀ : (∐ A) ⟶ pullback e (c.π.app i₀))
+    (hν₀ : IsFinite ν₀ ∧ Surjective ν₀)
+    (hcomm : ∀ i, Sigma.ι A i ≫ ν₀ ≫ pullback.snd _ _ =
+      j₀ i ≫ p₀ i ≫ t₀ i)
+    (ht₀ : ∀ i, IsFinite (t₀ i) ∧ Etale (t₀ i))
+    (hj₀ : ∀ i, IsOpenImmersion (j₀ i))
+    (hp₀ : ∀ i, Smooth (p₀ i) ∧ IsProper (p₀ i)) :
+    ∃ (i : Iᵒᵖ) (a : i ⟶ i₀)
+      (T Y Ybar : κ → Scheme.{u}) (t : ∀ k, T k ⟶ D.obj i)
+      (j : ∀ k, Y k ⟶ Ybar k) (p : ∀ k, Ybar k ⟶ T k)
+      (ν : (∐ Y) ⟶ pullback e (D.map a)),
+      IsFinite ν ∧ Surjective ν ∧
+      (∀ k, Sigma.ι Y k ≫ ν ≫ pullback.snd _ _ = j k ≫ p k ≫ t k) ∧
+      (∀ k, IsFinite (t k) ∧ Etale (t k)) ∧
+      (∀ k, IsOpenImmersion (j k)) ∧ (∀ k, Smooth (p k) ∧ IsProper (p k)) ∧
+      ∃ (hA : ∀ k, A k ⟶ Y k) (hB : ∀ k, B k ⟶ Ybar k)
+        (hC : ∀ k, C k ⟶ T k),
+        (∀ k, IsPullback (hA k) (j₀ k ≫ p₀ k ≫ t₀ k)
+            (j k ≫ p k ≫ t k) (c.π.app i) ∧
+          IsPullback (hB k) (p₀ k ≫ t₀ k) (p k ≫ t k) (c.π.app i) ∧
+          IsPullback (hC k) (t₀ k) (t k) (c.π.app i) ∧
+          hA k ≫ j k = j₀ k ≫ hB k ∧ hB k ≫ p k = p₀ k ≫ hC k) ∧
+        ∃ aE : pullback e (c.π.app i₀) ⟶ pullback e (D.map a),
+          IsPullback (Limits.Sigma.map hA) ν₀ ν aE ∧
+            aE ≫ pullback.snd _ _ = pullback.snd _ _ ≫ c.π.app i := by
+  classical
+  obtain ⟨i, ⟨S⟩⟩ := exists_chainStage D c hc i₀ e A B C j₀ p₀ t₀ ν₀ hcomm
+  obtain ⟨l, hl, hνl, hjl, hpl, htl⟩ := S.eventually hc hν₀ ht₀ hj₀ hp₀
+  refine (S.baseChange hl).conclusion ?_ (fun k ↦ ?_) hjl hpl
+  · exact (MorphismProperty.cancel_left_of_respectsIso (@IsFinite ⊓ @Surjective)
+      (S.sigma_snd_isPullback hl).isoPullback.hom
+      ((Over.pullback (D.map (homOfLE hl).op)).map S.Fν).left).mpr hνl
+  · apply (chain_property_iff (@IsFinite ⊓ @Etale) (D.map (homOfLE hl).op) (S.FT k)
+      (pullback.fst _ _) (D.map (homOfLE hl).op) ((S.baseChange hl).wT k) (𝟙 _)
+      ((S.baseChange hl).wT k) (IsPullback.of_hasPullback _ _) (IsPullback.id_vert _) ?_
+      (by simp)).mp (htl k)
+    exact pullback.condition.symm
 
 end AlgebraicGeometry

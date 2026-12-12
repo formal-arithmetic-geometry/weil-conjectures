@@ -39,33 +39,33 @@ theorem exists_affine_pullback_chart_tensor_sections
     (q : A ⟶ T) (p : Y ⟶ Spec A) (e : Y ≅ Spec T)
     (he : e.hom ≫ Spec.map q = p) :
     ∃ W : (pullback f p : Scheme.{u}).affineOpens,
-      W.1 = (pullback.fst f p) ⁻¹ᵁ U.1 ∧
-      (letI : Module (A : Type u) Γ(M, U.1) :=
+      W.val = (pullback.fst f p) ⁻¹ᵁ U.val ∧
+      (letI : Module (A : Type u) Γ(M, U.val) :=
         Module.compHom _ (((Scheme.ΓSpecIso A).inv ≫
-          f.appLE ⊤ U.1 (by simp)).hom)
+          f.appLE ⊤ U.val (by simp)).hom)
        letI : Algebra (A : Type u) (T : Type u) := q.hom.toAlgebra
        letI : Module (T : Type u)
-           Γ((Scheme.Modules.tensorPullback (pullback.fst f p)).obj M, W.1) :=
+           Γ((Scheme.Modules.tensorPullback (pullback.fst f p)).obj M, W.val) :=
          Module.compHom _ (((Scheme.ΓSpecIso T).inv ≫ e.hom.appTop ≫
-           (pullback.snd f p).appLE ⊤ W.1 (by simp)).hom)
-       Nonempty (((T : Type u) ⊗[(A : Type u)] Γ(M, U.1)) ≃ₗ[(T : Type u)]
-         Γ((Scheme.Modules.tensorPullback (pullback.fst f p)).obj M, W.1)))  := by
+           (pullback.snd f p).appLE ⊤ W.val (by simp)).hom)
+       Nonempty (((T : Type u) ⊗[(A : Type u)] Γ(M, U.val)) ≃ₗ[(T : Type u)]
+         Γ((Scheme.Modules.tensorPullback (pullback.fst f p)).obj M, W.val)))  := by
   classical
   have : IsAffine Y := (IsAffine.iff_of_isIso e.hom).mpr inferInstance
   let a := pullback.fst f p
   let b := pullback.snd f p
   have : IsAffineHom a := MorphismProperty.pullback_fst f p (inferInstance : IsAffineHom p)
-  let W : (pullback f p : Scheme.{u}).affineOpens := ⟨a ⁻¹ᵁ U.1, U.2.preimage a⟩
+  let W : (pullback f p : Scheme.{u}).affineOpens := ⟨a ⁻¹ᵁ U.val, U.property.preimage a⟩
   refine ⟨W, rfl, ?_⟩
-  let B := Γ(X, U.1)
-  let C := Γ(pullback f p, W.1)
-  let N := Γ(M, U.1)
+  let B := Γ(X, U.val)
+  let C := Γ(pullback f p, W.val)
+  let N := Γ(M, U.val)
   let G := (Scheme.Modules.tensorPullback a).obj M
-  let P := Γ(G, W.1)
-  let α : A ⟶ B := (Scheme.ΓSpecIso A).inv ≫ f.appLE ⊤ U.1 (by simp)
+  let P := Γ(G, W.val)
+  let α : A ⟶ B := (Scheme.ΓSpecIso A).inv ≫ f.appLE ⊤ U.val (by simp)
   let k : T ⟶ Γ(Y, ⊤) := (Scheme.ΓSpecIso T).inv ≫ e.hom.appTop
-  let β : T ⟶ C := k ≫ b.appLE ⊤ W.1 (by simp)
-  let γ : B ⟶ C := a.appLE U.1 W.1 le_rfl
+  let β : T ⟶ C := k ≫ b.appLE ⊤ W.val (by simp)
+  let γ : B ⟶ C := a.appLE U.val W.val le_rfl
   let : Algebra (A : Type u) B := α.hom.toAlgebra
   let : Algebra (A : Type u) (T : Type u) := q.hom.toAlgebra
   let : Algebra B C := γ.hom.toAlgebra
@@ -79,10 +79,10 @@ theorem exists_affine_pullback_chart_tensor_sections
   have : IsScalarTower B C P := IsScalarTower.of_compHom _ _ _
   have : IsScalarTower (T : Type u) C P := IsScalarTower.of_compHom _ _ _
   have H := IsPullback.of_hasPullback f p
-  have hp := (isIso_pushoutSection_iff H (US := ⊤) (UT := ⊤) (UX := U.1)
-    (UY := W.1) (by simp) (by simp) (by simp [W, a])).mp
+  have hp := (isIso_pushoutSection_iff H (US := ⊤) (UT := ⊤) (UX := U.val)
+    (UY := W.val) (by simp) (by simp) (by simp [W, a])).mp
       (isIso_pushoutSection_of_isAffineOpen H (by simp) (by simp) (by simp [W, a])
-        (isAffineOpen_top _) (isAffineOpen_top _) U.2)
+        (isAffineOpen_top _) (isAffineOpen_top _) U.property)
   have hp' : IsPushout α q γ β := by
     refine hp.of_iso (Scheme.ΓSpecIso A) (Iso.refl _) (asIso k).symm (Iso.refl _)
       ?_ ?_ ?_ ?_

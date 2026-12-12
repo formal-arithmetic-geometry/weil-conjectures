@@ -31,7 +31,7 @@ attribute [local irreducible] Scheme.Modules.tensorPullback DerivedCategory.Qh
   canonicalDerivedPullbackComposition
 attribute [local instance_reducible] Scheme.Modules
 attribute [local implicit_reducible] Scheme.Modules.Hom Scheme.Modules.instCategory
-  Scheme.Modules.instAbelian HomotopyCategory DerivedCategory
+  Scheme.Modules.instAbelian DerivedCategory
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in

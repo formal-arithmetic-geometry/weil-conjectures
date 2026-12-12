@@ -51,7 +51,7 @@ def associatedGradedMulAux (J : Ideal A) (n m : ℕ) :
     (J ^ n : Ideal A) →ₗ[A] (J ^ m : Ideal A) →ₗ[A] associatedGradedPiece J (n + m) :=
   LinearMap.mk₂ A
     (fun a b => Submodule.Quotient.mk
-      (⟨a.1 * b.1, by simpa [pow_add] using Ideal.mul_mem_mul a.2 b.2⟩ :
+      (⟨a.val * b.val, by simpa [pow_add] using Ideal.mul_mem_mul a.property b.property⟩ :
         (J ^ (n + m) : Ideal A)))
     (fun a a' b => by
       rw [← Submodule.Quotient.mk_add]; congr 1; ext; simp [add_mul])
@@ -71,9 +71,9 @@ theorem associatedGradedMulAux_left (J : Ideal A) (n m : ℕ) :
   apply LinearMap.mem_ker.mpr
   ext b
   apply (Submodule.Quotient.mk_eq_zero _).mpr
-  change a.1 * b.1 ∈ J ^ (n + m + 1)
-  change a.1 ∈ J ^ (n + 1) at ha
-  have hab := Ideal.mul_mem_mul ha b.2
+  change a.val * b.val ∈ J ^ (n + m + 1)
+  change a.val ∈ J ^ (n + 1) at ha
+  have hab := Ideal.mul_mem_mul ha b.property
   simpa [← pow_add, Nat.add_right_comm] using hab
 
 /-- The product of a representative in `J^n` with one in `J^(m+1)` lies in `J^(n+m+1)`, so its class
@@ -85,9 +85,9 @@ theorem associatedGradedMulAux_right (J : Ideal A) (n m : ℕ) :
   apply LinearMap.mem_ker.mpr
   ext a
   apply (Submodule.Quotient.mk_eq_zero _).mpr
-  change a.1 * b.1 ∈ J ^ (n + m + 1)
-  change b.1 ∈ J ^ (m + 1) at hb
-  have hab := Ideal.mul_mem_mul a.2 hb
+  change a.val * b.val ∈ J ^ (n + m + 1)
+  change b.val ∈ J ^ (m + 1) at hb
+  have hab := Ideal.mul_mem_mul a.property hb
   simpa [← pow_add, Nat.add_assoc] using hab
 
 /-- The biadditive map `μ_{n,m} : J^n/J^(n+1) × J^m/J^(m+1) → J^(n+m)/J^(n+m+1)`,
@@ -109,7 +109,7 @@ instance associatedGradedGOne (J : Ideal A) :
   one := Submodule.Quotient.mk (⟨1, by simp⟩ : (J ^ 0 : Ideal A))
 
 private theorem associatedGraded_mk_eq (J : Ideal A) (n m : ℕ) (h : n = m)
-    (a : (J ^ n : Ideal A)) (b : (J ^ m : Ideal A)) (hab : a.1 = b.1) :
+    (a : (J ^ n : Ideal A)) (b : (J ^ m : Ideal A)) (hab : a.val = b.val) :
     GradedMonoid.mk (A := associatedGradedPiece J) n (Submodule.Quotient.mk a) =
       GradedMonoid.mk (A := associatedGradedPiece J) m (Submodule.Quotient.mk b) := by
   subst m
@@ -150,7 +150,7 @@ theorem associatedGraded_gmul_assoc (J : Ideal A)
       | _ c =>
         apply associatedGraded_mk_eq J (n + m + k) (n + (m + k))
           (Nat.add_assoc n m k)
-        exact mul_assoc a.1 b.1 c.1
+        exact mul_assoc a.val b.val c.val
 
 /-- The graded multiplication is commutative. -/
 theorem associatedGraded_gmul_comm (J : Ideal A)
@@ -162,7 +162,7 @@ theorem associatedGraded_gmul_comm (J : Ideal A)
     induction b using Submodule.Quotient.induction_on with
     | _ b =>
       apply associatedGraded_mk_eq J (n + m) (m + n) (Nat.add_comm n m)
-      exact mul_comm a.1 b.1
+      exact mul_comm a.val b.val
 
 /-- The graded commutative ring structure on the pieces `J^n/J^(n+1)`, with the integers mapped to
 the classes of their images in `A` in degree zero. -/
@@ -209,8 +209,8 @@ theorem associatedGraded_mul (J : Ideal A) (n m : ℕ)
       (Submodule.Quotient.mk b) =
     DirectSum.of (fun k : ℕ => associatedGradedPiece J k) (n + m)
       (Submodule.Quotient.mk
-        (⟨a.1 * b.1, by
-          simpa [pow_add] using Ideal.mul_mem_mul a.2 b.2⟩ :
+        (⟨a.val * b.val, by
+          simpa [pow_add] using Ideal.mul_mem_mul a.property b.property⟩ :
           (J ^ (n + m) : Ideal A))) := by
   rw [DirectSum.of_mul_of]
   rfl
@@ -283,7 +283,7 @@ theorem associatedGraded_smul (J : Ideal A) (a : A) (n : ℕ)
         (Submodule.Quotient.mk x) =
     DirectSum.of (fun k : ℕ => associatedGradedPiece J k) n
       (Submodule.Quotient.mk
-        (⟨a * x.1, (J ^ n).mul_mem_left a x.2⟩ : (J ^ n : Ideal A))) := by
+        (⟨a * x.val, (J ^ n).mul_mem_left a x.property⟩ : (J ^ n : Ideal A))) := by
   rw [Algebra.smul_def]
   change associatedGradedRingHom J a * _ = _
   change DirectSum.of (fun k : ℕ => associatedGradedPiece J k) 0

@@ -40,8 +40,6 @@ The coefficient presentation is allowed to change by specified ring isomorphisms
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 universe u
 open CategoryTheory CategoryTheory.Limits Opposite
 namespace AlgebraicGeometry.Scheme
@@ -576,7 +574,6 @@ private theorem tensorHomEquiv_tmul (T : Scheme.{u})
   rw [ModuleCat.ExtendScalars.smul_tmul, mul_one] at hh
   exact hh
 
-set_option backward.isDefEq.respectTransparency false in
 private noncomputable def scalarTensorSectionIso (T : Scheme.{u})
     {R S : Sheaf (ProEt.topology T) CommRingCat.{u + 1}} (c : R ⟶ S)
     (M : SheafOfModules.{u + 1} ((adicLisseForget T).obj R)) :
@@ -745,8 +742,27 @@ private theorem descendLinearSurj_apply {R M N : Type (u + 1)} [CommRing R]
     (h : LinearMap.ker f ≤ LinearMap.ker g) (x : R) :
     descendLinearSurj f hf g h (f x) = g x := by
   unfold descendLinearSurj
-  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.liftQ_apply]
+
+/-- Composing the constant map `c` with a quotient projection `p` gives the constant quotient. -/
+private theorem quotient_isIso_comp_projection (T : Scheme.{u}) {A : Type (u + 1)}
+    [CommRing A] (I : Ideal A)
+    (S : Sheaf (ProEt.topology T) CommRingCat.{u + 1})
+    (e : adicLisseCompletedRing T I ≅ S) (c : adicLisseConstantRing T A ⟶ S)
+    (hc : ∀ n : ℕ, c ≫ e.inv ≫ limit.π (adicLisseRingSystem T I) (op n) =
+      (constantSheaf (ProEt.topology T) CommRingCat.{u + 1}).map
+        (CommRingCat.ofHom (Ideal.Quotient.mk (I ^ (n + 1)))))
+    (n : ℕ) (H : Sheaf (ProEt.topology T) CommRingCat.{u + 1})
+    (d : adicLisseConstantRing T (A ⧸ I ^ (n + 1)) ≅ H) (p : S ⟶ H)
+    (hp : p = e.inv ≫ limit.π (adicLisseRingSystem T I) (op n) ≫ d.hom) :
+    c ≫ p = (constantSheaf (ProEt.topology T) CommRingCat.{u + 1}).map
+      (CommRingCat.ofHom (Ideal.Quotient.mk (I ^ (n + 1)))) ≫ d.hom := by
+  calc
+    c ≫ p = (c ≫ e.inv ≫ limit.π (adicLisseRingSystem T I) (op n)) ≫ d.hom := by
+      rw [hp]
+      simp only [Category.assoc]
+    _ = _ := congrArg (fun k ↦ k ≫ d.hom) (hc n)
 
 private theorem quotient_isIso (T : Scheme.{u}) {A : Type (u + 1)}
     [CommRing A] [IsNoetherianRing A] (I : Ideal A)
@@ -877,14 +893,7 @@ private theorem quotient_isIso (T : Scheme.{u}) {A : Type (u + 1)}
       d.hom.hom.app U ((adicLisseConstantUnit T Q).app U
         (Ideal.Quotient.mk (I ^ (n + 1)) a)) =
           p.hom.app U (c.hom.app U ((adicLisseConstantUnit T A).app U a)) := by
-    have hh : c ≫ p =
-        (constantSheaf (ProEt.topology T) CommRingCat.{u + 1}).map
-          (CommRingCat.ofHom (Ideal.Quotient.mk (I ^ (n + 1)))) ≫ d.hom := by
-      calc
-        c ≫ p = (c ≫ e.inv ≫ limit.π (adicLisseRingSystem T I) (op n)) ≫ d.hom := by
-          rw [hp]
-          simp only [Category.assoc]
-        _ = _ := congrArg (fun k ↦ k ≫ d.hom) (hc n)
+    have hh := quotient_isIso_comp_projection T I S e c hc n H d p hp
     have hn := ConcreteCategory.congr_hom (congrArg (fun k ↦ k.app U)
       (toSheafify_naturality (ProEt.topology T)
         ((Functor.const T.ProEtᵒᵖ).map

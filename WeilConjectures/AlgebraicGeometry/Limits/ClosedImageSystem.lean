@@ -57,25 +57,25 @@ theorem exists_closedImmersion_system_of_isLimit
     let K : Y.IdealSheafData := ⨆ j : J, (i ≫ πY.app j).ker.comap (πY.app j)
     let j₀ : J := IsCofiltered.nonempty.some
     refine Scheme.IdealSheafData.le_of_iSup_eq_top
-      (fun U : (D.obj j₀).affineOpens ↦ ⟨πY.app j₀ ⁻¹ᵁ U, U.2.preimage _⟩)
+      (fun U : (D.obj j₀).affineOpens ↦ ⟨πY.app j₀ ⁻¹ᵁ U, U.property.preimage _⟩)
       ((πY.app j₀).iSup_preimage_eq_top (iSup_affineOpens_eq_top _)) ?_
     intro U s hs
-    let W : Y.affineOpens := ⟨πY.app j₀ ⁻¹ᵁ U, U.2.preimage _⟩
+    let W : Y.affineOpens := ⟨πY.app j₀ ⁻¹ᵁ U, U.property.preimage _⟩
     have hE (j : Over j₀) : IsAffine ((opensDiagram D j₀ U).obj j) :=
-      U.2.preimage (D.map _)
+      U.property.preimage (D.map _)
     obtain ⟨j, t, ht⟩ := exists_appTop_π_eq_of_isAffine_of_isLimit _ _
-      (isLimitOpensCone D (Cone.mk Y πY) hY j₀ U) (W.1.topIso.inv s)
+      (isLimitOpensCone D (Cone.mk Y πY) hY j₀ U) (W.val.topIso.inv s)
     let V : (D.obj j.left).affineOpens :=
       ⟨(D.map j.hom ⁻¹ᵁ U).ι ''ᵁ ⊤, by
         change IsAffineOpen _
-        simpa only [Scheme.Opens.ι_image_top] using U.2.preimage (D.map j.hom)⟩
-    change Γ(D.obj j.left, V.1) at t
-    have hWV : W.1 ≤ πY.app j.left ⁻¹ᵁ V := by
+        simpa only [Scheme.Opens.ι_image_top] using U.property.preimage (D.map j.hom)⟩
+    change Γ(D.obj j.left, V.val) at t
+    have hWV : W.val ≤ πY.app j.left ⁻¹ᵁ V := by
       simp [W, V, ← Scheme.Hom.comp_preimage, (Cone.mk Y πY).w]
-    have hVW : πY.app j.left ⁻¹ᵁ V ≤ W.1 := by
+    have hVW : πY.app j.left ⁻¹ᵁ V ≤ W.val := by
       simp [W, V, ← Scheme.Hom.comp_preimage, (Cone.mk Y πY).w]
-    have ht' : (πY.app j.left).appLE V W.1 hWV t = s := by
-      have ht₁ := congr(W.1.topIso.hom $ht)
+    have ht' : (πY.app j.left).appLE V W.val hWV t = s := by
+      have ht₁ := congr(W.val.topIso.hom $ht)
       convert! ht₁ using 1
       · dsimp [V, Scheme.Opens.toScheme_presheaf_obj]
         rw [← ConcreteCategory.comp_apply]
@@ -84,18 +84,18 @@ theorem exists_closedImmersion_system_of_isLimit
           ConcreteCategory.id_apply]
     have htker : t ∈ (i ≫ πY.app j.left).ker.ideal V := by
       rw [Scheme.Hom.ker_apply, RingHom.mem_ker]
-      have hz : i.app W.1 s = 0 := i.ideal_ker_le W hs
-      have heq : (i ≫ πY.app j.left).appLE V (i ⁻¹ᵁ W.1) (by
+      have hz : i.app W.val s = 0 := i.ideal_ker_le W hs
+      have heq : (i ≫ πY.app j.left).appLE V (i ⁻¹ᵁ W.val) (by
           exact (i.preimage_mono hWV).trans (by rfl)) t = 0 := by
-        rw [← Scheme.Hom.appLE_comp_appLE i (πY.app j.left) V W.1
-          (i ⁻¹ᵁ W.1) hWV le_rfl, ConcreteCategory.comp_apply]
-        convert! (congrArg (fun v ↦ i.app W.1 v) ht').trans hz using 1
+        rw [← Scheme.Hom.appLE_comp_appLE i (πY.app j.left) V W.val
+          (i ⁻¹ᵁ W.val) hWV le_rfl, ConcreteCategory.comp_apply]
+        convert! (congrArg (fun v ↦ i.app W.val v) ht').trans hz using 1
         simp only [Scheme.Hom.app_eq_appLE]
         congr 1
-      have he : (i ≫ πY.app j.left) ⁻¹ᵁ V = i ⁻¹ᵁ W.1 := by
+      have he : (i ≫ πY.app j.left) ⁻¹ᵁ V = i ⁻¹ᵁ W.val := by
         rw [Scheme.Hom.comp_preimage]
         exact congrArg (fun T ↦ i ⁻¹ᵁ T) (le_antisymm hVW hWV)
-      let e : i ⁻¹ᵁ W.1 ≤ (i ≫ πY.app j.left) ⁻¹ᵁ V :=
+      let e : i ⁻¹ᵁ W.val ≤ (i ≫ πY.app j.left) ⁻¹ᵁ V :=
         (i.preimage_mono hWV).trans (by rfl)
       have hres : IsIso (X.presheaf.map (homOfLE e).op) := by
         change IsIso (X.presheaf.map (eqToHom he.symm).op)
@@ -111,7 +111,7 @@ theorem exists_closedImmersion_system_of_isLimit
     have hb' := hb V htker
     rw [Scheme.IdealSheafData.ideal_map_of_isAffineHom] at hb'
     have hb'' := K.ideal_le_comap_ideal (U := W)
-      (V := ⟨πY.app j.left ⁻¹ᵁ V, V.2.preimage _⟩) hWV hb'
+      (V := ⟨πY.app j.left ⁻¹ᵁ V, V.property.preimage _⟩) hWV hb'
     change s ∈ K.ideal W
     rw [← ht']
     exact hb''

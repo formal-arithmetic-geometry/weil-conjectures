@@ -59,27 +59,27 @@ private theorem ideal_kernel_iso {Y Z : Scheme.{u}} (i : Z ⟶ Y)
     exact (ConcreteCategory.bijective_of_isIso _).1 (hs'.trans (map_zero _).symm)
   let φ : i.ker.toModules ⟶ kernel η := kernel.lift η i.ker.toModulesι hzero
   have hφ : φ ≫ kernel.ι η = i.ker.toModulesι := kernel.lift_ι _ _ _
-  have hbij (U : Y.affineOpens) : Function.Bijective (φ.app U.1) := by
-    have hk := Scheme.Modules.injective_map_kernelι U.1 η
+  have hbij (U : Y.affineOpens) : Function.Bijective (φ.app U.val) := by
+    have hk := Scheme.Modules.injective_map_kernelι U.val η
     constructor
     · intro a b hab
-      apply i.ker.injective_toModulesι_app U.1
+      apply i.ker.injective_toModulesι_app U.val
       simp only [← hφ, Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply, hab]
     · intro b
-      have hb : Scheme.Modules.Hom.app (kernel.ι η) U.1 b ∈ i.ker.ideal U := by
+      have hb : Scheme.Modules.Hom.app (kernel.ι η) U.val b ∈ i.ker.ideal U := by
         rw [Scheme.Hom.ker_apply]
-        change Scheme.Modules.Hom.app η U.1 (Scheme.Modules.Hom.app (kernel.ι η) U.1 b) = 0
-        exact congrArg (fun g ↦ Scheme.Modules.Hom.app g U.1 b) (kernel.condition η)
+        change Scheme.Modules.Hom.app η U.val (Scheme.Modules.Hom.app (kernel.ι η) U.val b) = 0
+        exact congrArg (fun g ↦ Scheme.Modules.Hom.app g U.val b) (kernel.condition η)
       obtain ⟨a, ha⟩ := (i.ker.range_toModulesι_app U).symm.subset hb
       refine ⟨a, hk ?_⟩
-      change Scheme.Modules.Hom.app (kernel.ι η) U.1 (φ.app U.1 a) =
-        Scheme.Modules.Hom.app (kernel.ι η) U.1 b
+      change Scheme.Modules.Hom.app (kernel.ι η) U.val (φ.app U.val a) =
+        Scheme.Modules.Hom.app (kernel.ι η) U.val b
       simpa only [← hφ, Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply]
         using ha
   have : IsIso ((SheafOfModules.toSheaf Y.ringCatSheaf).map φ) := by
     apply TopCat.Sheaf.isIso_iff_isIso_basis
       (show TopologicalSpace.Opens.IsBasis
-        (Set.range (fun U : Y.affineOpens ↦ U.1)) from
+        (Set.range (fun U : Y.affineOpens ↦ U.val)) from
         by simpa only [Subtype.range_coe_subtype, Set.ofPred_mem_eq]
           using Y.isBasis_affineOpens)
     intro U

@@ -73,12 +73,12 @@ lemma exists_twistedSubmoduleMap_eq_of_exact (hinj : Function.Injective φ)
     ∃ τ, twistedSubmoduleMap φ hφ π τ = σ := by
   classical
   let g : M₂ → M₁ := fun m ↦ if h : ψ m = 0 then (hex m h).choose else 0
-  have hg (x : ↥(pullback f π)) : φ (g (σ.1 x)) = σ.1 x := by
-    have h0 : ψ (σ.1 x) = 0 := congrFun (congrArg Subtype.val hσ) x
+  have hg (x : ↥(pullback f π)) : φ (g (σ.val x)) = σ.val x := by
+    have h0 : ψ (σ.val x) = 0 := congrFun (congrArg Subtype.val hσ) x
     simp only [g, dite_eq_left h0]
     exact (hex _ h0).choose_spec
-  have hσ' := (mem_twistedSubmodule f c₂).1 σ.2
-  refine ⟨⟨g ∘ σ.1, hσ'.1.comp g, fun w ↦ hinj ?_⟩, Subtype.ext (funext hg)⟩
+  have hσ' := (mem_twistedSubmodule f c₂).1 σ.property
+  refine ⟨⟨g ∘ σ.val, hσ'.1.comp g, fun w ↦ hinj ?_⟩, Subtype.ext (funext hg)⟩
   simp only [Function.comp_apply]
   rw [hφ, hg, hg]
   exact hσ'.2 w
@@ -107,16 +107,16 @@ lemma isLocallySurjective_proEtTwistedModuleSheafMap
   rintro _ _ ⟨⟩
   have ha : pullback.fst f W.hom ≫ f = W'.hom := pullback.condition
   set s' := (proEtTwistedModuleSheaf f c₃).obj.map q.op s
-  have hs' := (mem_twistedSubmodule f c₃).1 s'.2
-  let τ := Function.surjInv hsurj ∘ frameEval f (pullback.fst f W.hom) ha s'.1
+  have hs' := (mem_twistedSubmodule f c₃).1 s'.property
+  let τ := Function.surjInv hsurj ∘ frameEval f (pullback.fst f W.hom) ha s'.val
   have hτ : IsLocallyConstant τ := (hs'.1.comp_continuous
     (frameSection f (pullback.fst f W.hom) ha).base.hom.continuous).comp _
   refine ⟨⟨frameExt f (pullback.fst f W.hom) ha (fun z ↦ c₂ z) τ,
     (mem_twistedSubmodule f c₂).2 (isTwistedSection_frameExt _ _ hc₂ hτ)⟩, Subtype.ext ?_⟩
-  change ψ ∘ frameExt f (pullback.fst f W.hom) ha (fun z ↦ c₂ z) τ = s'.1
+  change ψ ∘ frameExt f (pullback.fst f W.hom) ha (fun z ↦ c₂ z) τ = s'.val
   have : ψ ∘ frameExt f (pullback.fst f W.hom) ha (fun z ↦ c₂ z) τ =
       frameExt f (pullback.fst f W.hom) ha (fun z ↦ c₃ z)
-        (frameEval f (pullback.fst f W.hom) ha s'.1) := by
+        (frameEval f (pullback.fst f W.hom) ha s'.val) := by
     funext x
     simp only [frameExt, Function.comp_apply, hψ, τ, Function.surjInv_eq hsurj]
   rw [this, frameExt_frameEval _ _ hs']
@@ -259,10 +259,10 @@ noncomputable def integralCocycleTowerObjIso (k : ℕ) :
       (X₂ := ((Sheaf.restrictScalars Y.smallEtaleTopology
         (Ideal.Quotient.mk (towerIdeal.{u} l k))).obj
         (levelTwistedModuleSheaf f γ k)).obj.obj U)
-      { toFun σ := ⟨σ.1, σ.2⟩
-        invFun σ := ⟨σ.1, σ.2⟩
+      { toFun σ := ⟨σ.val, σ.property⟩
+        invFun σ := ⟨σ.val, σ.property⟩
         map_add' _ _ := rfl
-        map_smul' a σ := Subtype.ext (funext fun x ↦ funext fun i ↦ Algebra.smul_def a (σ.1 x i))
+        map_smul' a σ := Subtype.ext (funext fun x ↦ funext fun i ↦ Algebra.smul_def a (σ.val x i))
         left_inv _ := rfl
         right_inv _ := rfl })
       fun _ ↦ rfl)

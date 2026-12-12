@@ -34,7 +34,7 @@ def nativeHomComplex :
     rw [CochainComplex.bifunctorHomMapLeft_id, CochainComplex.bifunctorHomMapRight_id]
     exact Category.id_comp _
   map_comp f g := by
-    dsimp only [prod_comp_fst, prod_comp_snd, unop_comp]
+    dsimp only [prod_comp, unop_comp]
     rw [CochainComplex.bifunctorHomMapLeft_comp, CochainComplex.bifunctorHomMapRight_comp]
     apply HomologicalComplex.Hom.ext
     funext n

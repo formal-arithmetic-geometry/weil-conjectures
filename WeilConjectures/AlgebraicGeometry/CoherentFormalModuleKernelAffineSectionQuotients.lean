@@ -42,17 +42,17 @@ theorem coherentFormalModule_kernel_affine_section_quotients
       e.hom ≫ Abelian.image.ι (kernel.ι (α.hom.app (op (m + c))) ≫
         F.obj.map (homOfLE (Nat.le_add_right m c)).op) = j.app (op m))
     (U : X.affineOpens) :
-    let A := Γ(X, U.1)
+    let A := Γ(X, U.val)
     let R := AdicCompletion (I.ideal U) A
     let K := (I.ideal U).map (algebraMap A R)
     ∃ N : ModuleCat.{u} R, Module.Finite R N ∧
       ∃ L : Submodule R N,
         ∃ q : ∀ m : ℕ,
           ((ModuleCat.restrictScalars (algebraMap A R)).obj (ModuleCat.of R L))
-            →ₗ[A] Γ(S.obj (op m), U.1),
+            →ₗ[A] Γ(S.obj (op m), U.val),
           (∀ m : ℕ, Function.Surjective (q m)) ∧
           (∀ (a b : ℕ) (h : a ≤ b) (z : L),
-            (S.map (homOfLE h).op).app U.1 (q b z) = q a z) ∧
+            (S.map (homOfLE h).op).app U.val (q b z) = q a z) ∧
           (∀ (m : ℕ) (z : L), q m z = 0 ↔
             L.subtype z ∈ K ^ (m + 1) • (⊤ : Submodule R N)) := by
   classical
@@ -61,13 +61,13 @@ theorem coherentFormalModule_kernel_affine_section_quotients
     coherentFormalModule_completed_projections_linear I F H α U
   let L := f.hom.ker
   have hp (a b : ℕ) (h : a ≤ b) (z : N) :
-      (F.obj.map (homOfLE h).op).app U.1 (p b z) = p a z :=
+      (F.obj.map (homOfLE h).op).app U.val (p b z) = p a z :=
     (ht b a h z).symm
   have hrange := coherentFormalModule_stabilized_kernel_section_range
     I F H α c hc U N P f hP p r hsurj hpk hrk hf ht
-  let A := Γ(X, U.1)
+  let A := Γ(X, U.val)
   let R := AdicCompletion (I.ideal U) A
-  let G := SheafOfModules.evaluation X.ringCatSheaf (op U.1)
+  let G := SheafOfModules.evaluation X.ringCatSheaf (op U.val)
   have hjmono (m : ℕ) : Mono (j.app (op m)) := by
     obtain ⟨e, he⟩ := hS m
     rw [← he]
@@ -82,22 +82,22 @@ theorem coherentFormalModule_kernel_affine_section_quotients
     intro x
     constructor
     · rintro ⟨y, rfl⟩
-      refine ⟨e.inv.app U.1 y, ?_⟩
-      change (j.app (op m)).app U.1 (e.inv.app U.1 y) = _
+      refine ⟨e.inv.app U.val y, ?_⟩
+      change (j.app (op m)).app U.val (e.inv.app U.val y) = _
       rw [← he]
       change (Abelian.image.ι (kernel.ι (α.hom.app (op (m + c))) ≫
-        F.obj.map (homOfLE (Nat.le_add_right m c)).op)).app U.1
-          (e.hom.app U.1 (e.inv.app U.1 y)) = _
-      have hh := congrArg (fun f ↦ f.app U.1 y) e.inv_hom_id
-      change e.hom.app U.1 (e.inv.app U.1 y) = y at hh
+        F.obj.map (homOfLE (Nat.le_add_right m c)).op)).app U.val
+          (e.hom.app U.val (e.inv.app U.val y)) = _
+      have hh := congrArg (fun f ↦ f.app U.val y) e.inv_hom_id
+      change e.hom.app U.val (e.inv.app U.val y) = y at hh
       rw [hh]
     · rintro ⟨y, rfl⟩
-      refine ⟨e.hom.app U.1 y, ?_⟩
-      exact congrArg (fun f ↦ f.app U.1 y) he
+      refine ⟨e.hom.app U.val y, ?_⟩
+      exact congrArg (fun f ↦ f.app U.val y) he
   let e (m : ℕ) := LinearEquiv.ofInjective (t m) (hi m)
   let v (m : ℕ) :
       ((ModuleCat.restrictScalars (algebraMap A R)).obj (ModuleCat.of R L))
-        →ₗ[A] Γ(F.obj.obj (op m), U.1) :=
+        →ₗ[A] Γ(F.obj.obj (op m), U.val) :=
     (p m).comp
       (((ModuleCat.restrictScalars (algebraMap A R)).map
         (ModuleCat.ofHom L.subtype)).hom)
@@ -115,12 +115,12 @@ theorem coherentFormalModule_kernel_affine_section_quotients
     exact (hjq m z).trans hz
   · intro a b h z
     apply hi a
-    change (j.app (op a)).app U.1
-      ((S.map (homOfLE h).op).app U.1 (q b z)) = t a (q a z)
-    have hn := congrArg (fun f ↦ f.app U.1 (q b z)) (j.naturality (homOfLE h).op)
-    change (j.app (op a)).app U.1
-        ((S.map (homOfLE h).op).app U.1 (q b z)) =
-      (F.obj.map (homOfLE h).op).app U.1 (t b (q b z)) at hn
+    change (j.app (op a)).app U.val
+      ((S.map (homOfLE h).op).app U.val (q b z)) = t a (q a z)
+    have hn := congrArg (fun f ↦ f.app U.val (q b z)) (j.naturality (homOfLE h).op)
+    change (j.app (op a)).app U.val
+        ((S.map (homOfLE h).op).app U.val (q b z)) =
+      (F.obj.map (homOfLE h).op).app U.val (t b (q b z)) at hn
     rw [hn, hjq, hjq]
     exact hp a b h (L.subtype z)
   · intro m z

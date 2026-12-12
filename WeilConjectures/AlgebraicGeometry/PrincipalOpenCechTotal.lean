@@ -545,7 +545,7 @@ theorem principalCechFunctor_exists :
       (SheafOfModules.{uC} (moduleRings (Spec (.of A)).toRingedSpace)) ℤ ⥤
       CochainComplex (ModuleCat.{uC} A) ℤ :=
     { obj := principalCechTotal r f
-      map := fun g ↦ CochainComplex.ofHom (φ _ _ g) (hcomm _ _ g)
+      map := fun g ↦ CochainComplex.ofHom (φ _ _ g) fun n ↦ (hcomm _ _ g n).symm
       map_id := fun F ↦ by
         ext n s
         dsimp only [φ]
@@ -852,7 +852,7 @@ theorem principalCechAugmentation_exists :
       ((affineOpenSections A (⨆ i : Fin r, PrimeSpectrum.basicOpen (f i))).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj F ⟶ principalCechTotal r f F :=
     CochainComplex.ofHom (principalCechAugmentationComponent r f F)
-      (principalCechAugmentationComponent_comm r f F)
+      fun n ↦ (principalCechAugmentationComponent_comm r f F n).symm
   let α : (affineOpenSections A (⨆ i : Fin r, PrimeSpectrum.basicOpen (f i))).mapHomologicalComplex
       (ComplexShape.up ℤ) ⟶ principalCechFunctor r f :=
     { app F := a F ≫ (principalCechObjIso r f F).inv

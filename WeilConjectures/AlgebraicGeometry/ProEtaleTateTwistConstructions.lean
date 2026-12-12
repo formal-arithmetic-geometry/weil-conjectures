@@ -40,23 +40,23 @@ set_option backward.isDefEq.respectTransparency false in
 /-- The integral coefficient inclusion is the unique ring map over `E_X → F_X`. -/
 theorem spIntegersMap_existsUnique {E F : PadicAlgCl.FiniteIntermediateField ℓ}
     (h : E ≤ F) :
-    ∃! φ : condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X ⟶
-        condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ F.1) X,
+    ∃! φ : condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X ⟶
+        condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ F.val) X,
       IsMonHom φ ∧
       φ ≫ padicIntegersToPadicSubfield X ℓ F =
         padicIntegersToPadicSubfield X ℓ E ≫
           coefficientMap.{u} (Profinite.padicSubfieldRingObjMap ℓ h) X := by
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ F.1
-  let j : PadicAlgCl.integers ℓ E.1 →+* PadicAlgCl.integers ℓ F.1 :=
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ F.val
+  let j : PadicAlgCl.integers ℓ E.val →+* PadicAlgCl.integers ℓ F.val :=
     ((IntermediateField.inclusion h).toRingHom.comp
-      (PadicAlgCl.integers ℓ E.1).subtype).codRestrict _ (fun x ↦ x.2)
+      (PadicAlgCl.integers ℓ E.val).subtype).codRestrict _ (fun x ↦ x.property)
   have hj : Continuous j :=
     Continuous.subtype_mk
-      ((continuous_induced_rng (f := algebraMap F.1 (PadicAlgCl ℓ))).mpr
-        (show Continuous fun x : PadicAlgCl.integers ℓ E.1 ↦
-          algebraMap E.1 (PadicAlgCl ℓ) (x : E.1) from
-          continuous_induced_dom.comp continuous_subtype_val)) _
+      ((continuous_induced_rng (f := algebraMap F.val (PadicAlgCl ℓ))).mpr
+        (show Continuous fun x : PadicAlgCl.integers ℓ E.val ↦
+          algebraMap E.val (PadicAlgCl ℓ) (x : E.val) from
+          continuous_induced_dom.comp continuous_subtypeVal)) _
   let b := (sheafCompose (coherentTopology Profinite.{u})
     (forget₂ RingCat.{u + 1} AddCommGrpCat.{u + 1})).map
       (Profinite.continuousMapRingSheafMap j hj)
@@ -72,7 +72,7 @@ theorem spIntegersMap_existsUnique {E F : PadicAlgCl.FiniteIntermediateField ℓ
       apply ContinuousMap.ext
       intro t
       apply Subtype.val_injective
-      exact congrArg (fun z : ULift.{u + 1} C(S.unop, F.1) ↦ z.down t) hab
+      exact congrArg (fun z : ULift.{u + 1} C(S.unop, F.val) ↦ z.down t) hab
     let : Mono (padicIntegersRingObjToContinuousMapRingObj.{u} ℓ F).hom :=
       @NatTrans.mono_of_mono_app _ _ _ _ _ _ _ hcomp
     exact (sheafToPresheaf _ _).mono_of_mono_map
@@ -97,8 +97,8 @@ theorem spIntegersMap_existsUnique {E F : PadicAlgCl.FiniteIntermediateField ℓ
 
 /-- Pullback of the continuous inclusion O_E -> O_F, uniquely fixed by E -> F. -/
 def spIntegersMap {E F : PadicAlgCl.FiniteIntermediateField ℓ} (h : E ≤ F) :
-    condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X ⟶
-      condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ F.1) X :=
+    condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X ⟶
+      condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ F.val) X :=
   (spIntegersMap_existsUnique X ℓ h).exists.choose
 
 private theorem spIntegersMap_spec {E F : PadicAlgCl.FiniteIntermediateField ℓ}
@@ -122,7 +122,7 @@ attribute [local instance] spEllReduction_isMonHom
 set_option backward.isDefEq.respectTransparency false in
 private theorem spEllReduction_epi (E : PadicAlgCl.FiniteIntermediateField ℓ) (n : ℕ) :
     Epi (spEllReduction X ℓ E n) := by
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
   let : TopologicalSpace (spEllQuotient ℓ E n) := ⊥
   let : DiscreteTopology (spEllQuotient ℓ E n) := ⟨rfl⟩
   have hq := Ideal.Quotient.mk_surjective (I := spTateEllIdeal ℓ E n)
@@ -132,7 +132,7 @@ private theorem spEllReduction_epi (E : PadicAlgCl.FiniteIntermediateField ℓ) 
         Epi ((spEllPointReduction.{u} ℓ E n).hom.app S) := by
       apply (AddCommGrpCat.epi_iff_surjective _).mpr
       intro b
-      let a : C(S.unop, PadicAlgCl.integers ℓ E.1) :=
+      let a : C(S.unop, PadicAlgCl.integers ℓ E.val) :=
         ⟨fun t ↦ (hq (b.down t)).choose,
           (continuous_of_discreteTopology (f := fun x ↦ (hq x).choose)).comp
             b.down.continuous⟩
@@ -157,21 +157,21 @@ theorem spEllMap_existsUnique {E F : PadicAlgCl.FiniteIntermediateField ℓ} (h 
         condensedRingObj.{u} (spEllPointRingObj ℓ F n) X,
       spEllReduction X ℓ E n ≫ φ =
         spIntegersMap X ℓ h ≫ spEllReduction X ℓ F n := by
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ F.1
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ F.val
   let : TopologicalSpace (spEllQuotient ℓ E n) := ⊥
   let : DiscreteTopology (spEllQuotient ℓ E n) := ⟨rfl⟩
   let : TopologicalSpace (spEllQuotient ℓ F n) := ⊥
   let : DiscreteTopology (spEllQuotient ℓ F n) := ⟨rfl⟩
-  let j : PadicAlgCl.integers ℓ E.1 →+* PadicAlgCl.integers ℓ F.1 :=
+  let j : PadicAlgCl.integers ℓ E.val →+* PadicAlgCl.integers ℓ F.val :=
     ((IntermediateField.inclusion h).toRingHom.comp
-      (PadicAlgCl.integers ℓ E.1).subtype).codRestrict _ (fun x ↦ x.2)
+      (PadicAlgCl.integers ℓ E.val).subtype).codRestrict _ (fun x ↦ x.property)
   have hj : Continuous j :=
     Continuous.subtype_mk
-      ((continuous_induced_rng (f := algebraMap F.1 (PadicAlgCl ℓ))).mpr
-        (show Continuous fun x : PadicAlgCl.integers ℓ E.1 ↦
-          algebraMap E.1 (PadicAlgCl ℓ) (x : E.1) from
-          continuous_induced_dom.comp continuous_subtype_val)) _
+      ((continuous_induced_rng (f := algebraMap F.val (PadicAlgCl ℓ))).mpr
+        (show Continuous fun x : PadicAlgCl.integers ℓ E.val ↦
+          algebraMap E.val (PadicAlgCl ℓ) (x : E.val) from
+          continuous_induced_dom.comp continuous_subtypeVal)) _
   let b := (sheafCompose (coherentTopology Profinite.{u})
     (forget₂ RingCat.{u + 1} AddCommGrpCat.{u + 1})).map
       (Profinite.continuousMapRingSheafMap j hj)
@@ -190,7 +190,7 @@ theorem spEllMap_existsUnique {E F : PadicAlgCl.FiniteIntermediateField ℓ} (h 
     intro x hx
     rw [Set.mem_singleton_iff] at hx
     subst x
-    change j ((ℓ : PadicAlgCl.integers ℓ E.1) ^ (n + 1)) ∈ spTateEllIdeal ℓ F n
+    change j ((ℓ : PadicAlgCl.integers ℓ E.val) ^ (n + 1)) ∈ spTateEllIdeal ℓ F n
     rw [map_pow, map_natCast]
     exact Ideal.subset_span (Set.mem_singleton _)
   let q := Ideal.quotientMap (spTateEllIdeal ℓ F n) j hI
@@ -325,21 +325,21 @@ private theorem spIntegralTwistMap_semilinear
     Mod.act (spIntegralTwist X ℓ E).X ≫ spIntegralTwistMap X ℓ h =
       (spIntegersMap X ℓ h ⊗ₘ spIntegralTwistMap X ℓ h) ≫
         Mod.act (spIntegralTwist X ℓ F).X  := by
-  let : MonObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X) :=
+  let : MonObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X) :=
     inferInstance
-  let : MonObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ F.1) X) :=
+  let : MonObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ F.val) X) :=
     inferInstance
-  let : ModObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X)
+  let : ModObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X)
       (spIntegralTwist X ℓ E).X :=
     (spIntegralTwist X ℓ E).mod
   let : ∀ n : ℕ,
-      ModObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X)
+      ModObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X)
       (spIntegralTwistLevel X ℓ E n).X := fun n ↦ (spIntegralTwistLevel X ℓ E n).mod
-  let : ModObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ F.1) X)
+  let : ModObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ F.val) X)
       (spIntegralTwist X ℓ F).X :=
     (spIntegralTwist X ℓ F).mod
   let : ∀ n : ℕ,
-      ModObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ F.1) X)
+      ModObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ F.val) X)
       (spIntegralTwistLevel X ℓ F n).X := fun n ↦ (spIntegralTwistLevel X ℓ F n).mod
   let : HasLimit (spIntegralTwistSystem X ℓ E) := inferInstance
   let : HasLimit (spIntegralTwistSystem X ℓ F) := inferInstance

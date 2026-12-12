@@ -35,7 +35,7 @@ theorem gabriel_popescu_large_hom_isRightAdjoint
   have : HasCoproducts.{max w vA vH} A :=
     derived_large_coproducts_transfer.{w, uA, vA, vH}
   have : HasCoproducts.{max w vH} A := hasCoproducts_shrink.{max w vH, vA}
-  have : HasCoproducts.{max w vH} (ShrinkHoms A) := fun _ =>
+  have : HasCoproducts.{max w vH} (ShrinkHoms A) := .mk fun _ =>
     Adjunction.hasColimitsOfShape_of_equivalence (ShrinkHoms.equivalence.{w} A).inverse
   rw [Functor.isRightAdjoint_comp_iff_right]
   apply isRightAdjoint_of_preservesLimits_of_solutionSetCondition

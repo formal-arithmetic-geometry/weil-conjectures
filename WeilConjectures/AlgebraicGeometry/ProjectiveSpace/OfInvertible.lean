@@ -172,7 +172,7 @@ lemma le_preimage_standardOpen (i : n) :
 private lemma topIso_inv_appLE {Y : Scheme.{u}} (f : X ⟶ Y) (W : X.Opens) (V : Y.Opens)
     (e : W ≤ f ⁻¹ᵁ V) (x : Γ(Y, V)) :
     W.topIso.inv (f.appLE V W e x) =
-      (W.ι ≫ f).appLE V ⊤ (by rw [Scheme.Hom.comp_preimage]; exact fun y _ ↦ e y.2) x := by
+      (W.ι ≫ f).appLE V ⊤ (by rw [Scheme.Hom.comp_preimage]; exact fun y _ ↦ e y.property) x := by
   rw [Scheme.Hom.comp_appLE, Scheme.Opens.ι_appLE]
   simp only [Scheme.Hom.appLE, Scheme.Opens.topIso_inv]
   rw [← ConcreteCategory.comp_apply, Category.assoc, ← Functor.map_comp]

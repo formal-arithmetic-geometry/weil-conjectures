@@ -96,8 +96,8 @@ restriction and commutation of exact inverse image with homology. -/
     let n := (equivSmallModel.{v}
       (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj i
     change y ≫ (strictLocalNeighbourhoodSection s i).left ≫
-      pullback.fst ((Scheme.AffineEtale.Spec S).obj n.1).hom
-        (Scheme.strictHenselizationStructuralMap s) = n.2.left
+      pullback.fst ((Scheme.AffineEtale.Spec S).obj n.obj).hom
+        (Scheme.strictHenselizationStructuralMap s) = n.val.left
     dsimp only [n]
     simp only [strictLocalNeighbourhoodSection,
       MorphismProperty.Over.homMk, Over.homMk, CostructuredArrow.homMk, pullback.lift_fst]
@@ -142,7 +142,7 @@ noncomputable def smallModel_strictLocalCohomologySourceLegs {S : Scheme.{v}}
     (Scheme.pointSmallEtale s).toPresheafFiber
       ((strictLocalNeighbourhoods s).obj i.unop)
       ((equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj
-        i.unop).2 (strictLocalCohomologyPresheaf L n) ≫
+        i.unop).val (strictLocalCohomologyPresheaf L n) ≫
       (Scheme.pointSmallEtale s).presheafFiber.map (strictLocalCohomologyGermMap L n) ≫
         (smallModel_strictLocalCohomologySourceIso s L n).hom
   naturality i j a := by
@@ -152,7 +152,7 @@ noncomputable def smallModel_strictLocalCohomologySourceLegs {S : Scheme.{v}}
     congr 1
     let N := (equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse ⋙
       Scheme.strictHenselizationAffineInclusion s ⋙ ObjectProperty.ι
-        (fun q : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine q.1.left)
+        (fun q : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine q.obj.left)
     exact (Scheme.pointSmallEtale s).presheafFiberCocone
       (strictLocalCohomologyPresheaf L n) |>.w (N.map a.unop).op
 

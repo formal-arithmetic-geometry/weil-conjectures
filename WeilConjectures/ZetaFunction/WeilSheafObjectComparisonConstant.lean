@@ -184,7 +184,7 @@ theorem IsGeometricallyConstant.traceFunction_eq_trace_globalSections {G : WeilS
       LinearMap.trace (PadicAlgCl l) _ (G.globalSections.frobeniusEnd ^ m) := by
   have : Finite (FiniteField.galoisExtension k₀ m) := Module.finite_of_finite k₀
   obtain ⟨n, ⟨e⟩⟩ := hG.exists_iso_biproduct_unit
-  set s := (X ↘ Spec (CommRingCat.of k₀)).geometricFiberPoint IsAlgClosed.lift y.1 y.2
+  set s := (X ↘ Spec (CommRingCat.of k₀)).geometricFiberPoint IsAlgClosed.lift y.val y.property
   have hs := Scheme.Hom.geometricFiberPoint_fieldPoints_comp_geometricGaloisFrobenius_pow
     (X ↘ Spec (CommRingCat.of k₀)) m IsAlgClosed.lift y
   let e' : G.globalSections.carrier ≃ₗ[PadicAlgCl l] (G.stalkAt s m hs).carrier :=
@@ -219,7 +219,8 @@ theorem IsGeometricallyConstant.exists_weilBoundedConstructible_traceFunction
           (FiniteField.galoisExtension k₀ (n + 1))),
         endTensorUnitRingEquiv l (AlgebraicClosure k₀)
           (weilStalkTraceAlternatingSum l (n + 1) _
-            (frobeniusFixedPointsReflOfFieldPoint (X := WeilComplex.overSpec X) n y).2.2 K') =
+            (frobeniusFixedPointsReflOfFieldPoint (X := WeilComplex.overSpec X) n y).property.2 K')
+                =
           (toComplex.obj G).traceFunction (n + 1) y := by
   set f := G.globalSections.frobeniusEnd
   have hdet : IsUnit (LinearMap.det f) := LinearEquiv.isUnit_det' G.globalSections.frobenius

@@ -50,7 +50,7 @@ theorem normalization_stalk_regular_basicOpen
   have hu : IsUnit ((c.app U).hom z) := by
     apply P.toRingedSpace.isUnit_of_isUnit_germ
     intro y hy
-    have hyV : a y ∈ (PrimeSpectrum.basicOpen r : (Spec A).Opens) := (p y).2
+    have hyV : a y ∈ (PrimeSpectrum.basicOpen r : (Spec A).Opens) := (p y).property
     have hcd : c ≫ d = a := a.toNormalization_fromNormalization
     have hcy : a y = d (c y) := congrArg (fun k : P ⟶ Spec A ↦ k y) hcd.symm
     rw [hcy] at hyV

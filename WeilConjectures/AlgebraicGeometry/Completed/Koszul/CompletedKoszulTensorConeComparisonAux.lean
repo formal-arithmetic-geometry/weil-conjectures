@@ -23,8 +23,8 @@ lemma coneComparison_fst
     {D : Type*} [Category D] [Abelian D]
     {K L : CochainComplex B ℤ} (f : K ⟶ L) (E : B ⥤ D) [E.Additive] (r : ℤ) :
     ((CochainComplex.mappingCone.mapHomologicalComplexIso f E).hom.f r) ≫
-      (CochainComplex.mappingCone.fst ((E.mapHomologicalComplex (.up ℤ)).map f)).1.v
-        r (r + 1) rfl = E.map ((CochainComplex.mappingCone.fst f).1.v r (r + 1) rfl) := by
+      (CochainComplex.mappingCone.fst ((E.mapHomologicalComplex (.up ℤ)).map f)).val.v
+        r (r + 1) rfl = E.map ((CochainComplex.mappingCone.fst f).val.v r (r + 1) rfl) := by
   change (CochainComplex.mappingCone.mapHomologicalComplexXIso' f E r
     (r + 1) rfl).hom ≫ _ = _
   simp only [CochainComplex.mappingCone.mapHomologicalComplexXIso'_hom,
@@ -90,7 +90,7 @@ def levelConeTowerIso
         rw [← Category.assoc]
         erw [coneComparison_fst]
         exact ((CochainComplex.mappingCone.fst
-          ((HomologicalComplex.functorEquivalence B (.up ℤ) ℕᵒᵖ).inverse.map f)).1.v
+          ((HomologicalComplex.functorEquivalence B (.up ℤ) ℕᵒᵖ).inverse.map f)).val.v
             r (r + 1) rfl).naturality t
       · simp only [HomologicalComplex.comp_f, Category.assoc]
         dsimp only [levelConeTower]

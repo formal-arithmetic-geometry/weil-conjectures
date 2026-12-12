@@ -110,8 +110,8 @@ theorem ringedSkyscraperPresheafAbOfType_isSheaf (I : Type u_sky) [AddCommGroup 
   refine ⟨s, ?_, ?_⟩
   · intro i
     funext h
-    exact congrFun (hsf (index ⟨(Opens.leSupr U i).le h.down⟩) i)
-      ⟨⟨index_spec ⟨(Opens.leSupr U i).le h.down⟩, h.down⟩⟩
+    exact congrFun (hsf (index ⟨(Opens.leISup U i).le h.down⟩) i)
+      ⟨⟨index_spec ⟨(Opens.leISup U i).le h.down⟩, h.down⟩⟩
   · intro t ht
     funext h
     exact congrFun (ht (index h)) ⟨index_spec h⟩

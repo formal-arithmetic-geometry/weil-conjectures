@@ -51,12 +51,12 @@ private theorem finite_initial_forms {A : Type u} [CommRing A]
   classical
   let T := Σ n : ℕ, {x : A // x ∈ K ∧ x ∈ J ^ n}
   let v : T → associatedGraded J :=
-    fun z ↦ initialForm J z.1 z.2.1 z.2.2.2
+    fun z ↦ initialForm J z.1 z.2.val z.2.property.2
   have hfg : (Ideal.span (Set.range v)).FG := Ideal.fg_of_isNoetherianRing _
   obtain ⟨F, hF, hspan⟩ :=
     (Submodule.fg_span_iff_fg_span_finset_subset (R := associatedGraded J)
       (Set.range v)).mp hfg
-  have hlift : ∀ z : F, ∃ w : T, v w = z.1 := fun z ↦ hF z.2
+  have hlift : ∀ z : F, ∃ w : T, v w = z.val := fun z ↦ hF z.property
   choose lift hlift using hlift
   let t := Fintype.card F
   let e : Fin t ≃ F := (Fintype.equivFin F).symm
@@ -67,13 +67,13 @@ private theorem finite_initial_forms {A : Type u} [CommRing A]
     · rintro ⟨i, rfl⟩
       change v (lift (e i)) ∈ F
       rw [hlift]
-      exact (e i).2
+      exact (e i).property
     · intro hz
       refine ⟨e.symm ⟨z, hz⟩, ?_⟩
       change v (lift (e (e.symm ⟨z, hz⟩))) = z
       rw [e.apply_symm_apply, hlift]
-  refine ⟨t, fun i ↦ (w i).1, fun i ↦ (w i).2.1,
-    fun i ↦ (w i).2.2.1, fun i ↦ (w i).2.2.2, ?_⟩
+  refine ⟨t, fun i ↦ (w i).1, fun i ↦ (w i).2.val,
+    fun i ↦ (w i).2.property.1, fun i ↦ (w i).2.property.2, ?_⟩
   intro n x hxK hxJ
   have hmem : initialForm J n x hxJ ∈
       Submodule.span (associatedGraded J) (Set.range (fun i ↦ v (w i))) := by
@@ -116,14 +116,14 @@ private theorem product_component_coefficient {A : Type u} [CommRing A]
       | _ a =>
           by_cases hkn : k + d = n
           · subst n
-            have hah : a.1 * h ∈ J ^ (k + d) := by
-              simpa [pow_add] using Ideal.mul_mem_mul a.2 hh
-            refine ⟨a.1, by simpa only [Nat.add_sub_cancel] using a.2, hah, ?_⟩
-            change (initialForm J k a.1 a.2 * initialForm J d h hh) (k + d) = _
+            have hah : a.val * h ∈ J ^ (k + d) := by
+              simpa [pow_add] using Ideal.mul_mem_mul a.property hh
+            refine ⟨a.val, by simpa only [Nat.add_sub_cancel] using a.property, hah, ?_⟩
+            change (initialForm J k a.val a.property * initialForm J d h hh) (k + d) = _
             rw [initialForm, initialForm, associatedGraded_mul]
             exact DirectSum.of_eq_same _ _
           · refine ⟨0, by simp, by simp, ?_⟩
-            change (initialForm J k a.1 a.2 * initialForm J d h hh) n = _
+            change (initialForm J k a.val a.property * initialForm J d h hh) n = _
             rw [initialForm, initialForm, associatedGraded_mul]
             rw [DirectSum.of_eq_of_ne _ _ _ (Ne.symm hkn)]
             simp only [zero_mul]
@@ -165,7 +165,7 @@ theorem exists_associatedGraded_ideal_approximation {A : Type u} [CommRing A]
     have heq : (Submodule.Quotient.mk (⟨x, hxJ⟩ : (J ^ n : Ideal A)) :
         associatedGradedPiece J n) = Submodule.Quotient.mk y := Hn.trans hsum.symm
     have hmem := (Submodule.Quotient.eq _).mp heq
-    change x - y.1 ∈ J ^ (n + 1) at hmem
+    change x - y.val ∈ J ^ (n + 1) at hmem
     simpa [y] using hmem
 
 end Ideal

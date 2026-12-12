@@ -136,7 +136,7 @@ theorem finite_completion_factor_idempotent
     (R : Type u) (S : Type v) [CommRing R] [CommRing S] [Algebra R S]
     [IsNoetherianRing R] (q : PrimeSpectrum S)
     (S' : Subalgebra R S) [Module.Finite R S']
-    (g : S') (hg : g.1 ∉ q.asIdeal)
+    (g : S') (hg : g.val ∉ q.asIdeal)
     (haway : Function.Bijective (Localization.awayMap S'.val.toRingHom g)) :
     let p : Ideal R := q.comap (algebraMap R S)
     let Rp := Localization.AtPrime p
@@ -168,12 +168,12 @@ theorem finite_completion_factor_idempotent
     apply top_unique
     intro y hy
     obtain ⟨z, n, hz⟩ := Localization.awayMap_surjective_iff.mp haway.2 y
-    change z.1 = g.1 ^ n * y at hz
-    refine ⟨g.1 ^ n, ⟨?_, ?_⟩, ?_⟩
+    change z.val = g.val ^ n * y at hz
+    refine ⟨g.val ^ n, ⟨?_, ?_⟩, ?_⟩
     · exact q.asIdeal.primeCompl.pow_mem hg n
-    · exact S'.pow_mem g.2 n
+    · exact S'.pow_mem g.property n
     · rw [← hz]
-      exact z.2
+      exact z.property
   let l : Localization.AtPrime q' →+* Sq :=
     Localization.localRingHom q' q.asIdeal S'.val.toRingHom rfl
   have hl : Function.Bijective l :=
@@ -185,11 +185,14 @@ theorem finite_completion_factor_idempotent
   have : q'.LiesOver p := ⟨rfl⟩
   let q₀ : p.primesOver S' := ⟨q', inferInstance, inferInstance⟩
   let D := fun a : p.primesOver S' ↦
-    AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime a.1))
-      (Localization.AtPrime a.1)
+    AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime a.val))
+      (Localization.AtPrime a.val)
   let := TensorProduct.rightAlgebra (R := R) (A := Rph) (B := S')
   obtain ⟨_, E, θ, hθ, hE⟩ :=
     AdicCompletion.completion_finite_extension_decomposition R S' p
+  let : SMul S' (∀ a : p.primesOver S', AdicCompletion (IsLocalRing.maximalIdeal
+      (Localization.AtPrime a.val)) (Localization.AtPrime a.val)) :=
+    @Pi.instSMul _ _ _ fun _ ↦ inferInstance
   have hsquare : l.comp
       (Localization.localRingHom p q' (algebraMap R S')
         (Ideal.LiesOver.over (P := q') (p := p))) = f := by
@@ -209,13 +212,13 @@ theorem finite_completion_factor_idempotent
   have hαbase (y : S') :
       α (algebraMap (Localization.AtPrime q') (D q₀)
         (algebraMap S' (Localization.AtPrime q') y)) =
-      algebraMap Sq Sqh (algebraMap S Sq y.1) := by
+      algebraMap Sq Sqh (algebraMap S Sq y.val) := by
     apply AdicCompletion.ext_evalₐ
     intro n
     change AdicCompletion.evalₐ Iq n
       (α (AdicCompletion.of I' (Localization.AtPrime q')
         (algebraMap S' (Localization.AtPrime q') y))) =
-      AdicCompletion.evalₐ Iq n (AdicCompletion.of Iq Sq (algebraMap S Sq y.1))
+      AdicCompletion.evalₐ Iq n (AdicCompletion.of Iq Sq (algebraMap S Sq y.val))
     rw [hα n _ _ (AdicCompletion.evalₐ_of I' n _)]
     rw [AdicCompletion.evalₐ_of]
     congr 1
@@ -223,7 +226,7 @@ theorem finite_completion_factor_idempotent
   apply tensor_factor_idempotent E.toRingEquiv q₀ α (φ.comp j) (θ q₀) ψ
     ((algebraMap Sq Sqh).comp ((algebraMap S Sq).comp S'.val.toRingHom))
     (fun x ↦ hE x q₀) (fun y ↦ congrFun (E.commutes y) q₀) hθψ hαbase
-    (fun x y ↦ hφ x y.1) g
+    (fun x y ↦ hφ x y.val) g
   exact (IsLocalization.map_units (Localization.AtPrime q')
     (⟨g, hg⟩ : q'.primeCompl)).map (algebraMap (Localization.AtPrime q') (D q₀))
 

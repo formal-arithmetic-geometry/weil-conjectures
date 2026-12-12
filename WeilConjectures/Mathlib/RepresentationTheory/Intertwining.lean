@@ -42,7 +42,7 @@ noncomputable def linHomCongr (e₁ : ρ.Equiv ρ') (e₂ : σ.Equiv σ') :
     (linHom ρ σ).Equiv (linHom ρ' σ') :=
   .mk (e₁.toLinearEquiv.arrowCongr e₂.toLinearEquiv) fun g ↦ LinearMap.ext fun f ↦
     LinearMap.ext fun v ↦ by
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, linHom_apply,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, linHom_apply,
         LinearEquiv.arrowCongr_apply]
       exact (e₂.map_apply g _).trans (congrArg _ (congrArg _ (congrArg _
         (e₁.symm_map_apply g⁻¹ v).symm)))

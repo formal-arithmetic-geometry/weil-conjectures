@@ -50,9 +50,9 @@ theorem coherent_open_module_small
   choose c hc using hp
   let T := Σ x : X, {W : Opens X // W ≤ U (c x) ∧ W ≤ V}
   let target (t : T) := (Fi (c t.1)).val.obj
-    (op (Over.mk (homOfLE t.2.2.1)))
+    (op (Over.mk (homOfLE t.2.property.1)))
   let encode (a : coherentOpenModuleSubmodule X I U Fi φij V) : ∀ t : T, target t :=
-    fun t => a.1 (c t.1) t.2.1 t.2.2.1 t.2.2.2
+    fun t => a.val (c t.1) t.2.val t.2.property.1 t.2.property.2
   apply small_of_injective (f := encode)
   intro a b hab
   apply Subtype.ext
@@ -74,14 +74,14 @@ theorem coherent_open_module_small
   have hZW : Z.left ≤ W := leOfHom f.left
   have hzV : Z.left ≤ V := hZW.trans hWV
   have hzi : Z.left ≤ U i := hZW.trans hi
-  change (Fi i).val.map f.op (a.1 i W hi hWV) =
-    (Fi i).val.map f.op (b.1 i W hi hWV)
-  have ha := a.2.1 i W Z.left hi hWV hZW
-  have hb := b.2.1 i W Z.left hi hWV hZW
-  change (Fi i).val.map f.op (a.1 i W hi hWV) = a.1 i Z.left hzi hzV at ha
-  change (Fi i).val.map f.op (b.1 i W hi hWV) = b.1 i Z.left hzi hzV at hb
-  rw [ha, hb, ← a.2.2 (c x) i Z.left hx hzi hzV,
-    ← b.2.2 (c x) i Z.left hx hzi hzV]
+  change (Fi i).val.map f.op (a.val i W hi hWV) =
+    (Fi i).val.map f.op (b.val i W hi hWV)
+  have ha := a.property.1 i W Z.left hi hWV hZW
+  have hb := b.property.1 i W Z.left hi hWV hZW
+  change (Fi i).val.map f.op (a.val i W hi hWV) = a.val i Z.left hzi hzV at ha
+  change (Fi i).val.map f.op (b.val i W hi hWV) = b.val i Z.left hzi hzV at hb
+  rw [ha, hb, ← a.property.2 (c x) i Z.left hx hzi hzV,
+    ← b.property.2 (c x) i Z.left hx hzi hzV]
   congr 1
   exact congrFun hab (⟨x, Z.left, hx, hzV⟩ : T)
 

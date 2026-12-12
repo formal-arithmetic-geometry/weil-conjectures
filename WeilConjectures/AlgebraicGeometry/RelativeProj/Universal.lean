@@ -42,11 +42,11 @@ section General
 
 variable {I : Type u} [Preorder I] {π : I → X.affineOpens} (hπ : Monotone π)
   {P : Scheme.{u}} (p : P ⟶ X) (j : ∀ i, Proj (A.grading (π i)) ⟶ P)
-  (hj : ∀ i, IsPullback (A.toOpen (π i)) (j i) (π i).1.ι p)
+  (hj : ∀ i, IsPullback (A.toOpen (π i)) (j i) (π i).val.ι p)
   (hjc : ∀ {i i' : I} (h : i ≤ i'), A.relProjFunctor.map (homOfLE (hπ h)) ≫ j i' = j i)
-  (hcov : ∀ x : X, ∃ i, x ∈ (π i).1)
-  (hdir : ∀ (i i' : I) (x : X), x ∈ (π i).1 → x ∈ (π i').1 →
-    ∃ k, k ≤ i ∧ k ≤ i' ∧ x ∈ (π k).1)
+  (hcov : ∀ x : X, ∃ i, x ∈ (π i).val)
+  (hdir : ∀ (i i' : I) (x : X), x ∈ (π i).val → x ∈ (π i').val →
+    ∃ k, k ≤ i ∧ k ≤ i' ∧ x ∈ (π k).val)
 
 include hj in
 omit [Preorder I] in
@@ -57,15 +57,15 @@ omit [Preorder I] in
 include hj in
 lemma opensRange_of_isPullback (i : I) :
     have := A.isOpenImmersion_of_isPullback p j hj i
-    (j i).opensRange = p ⁻¹ᵁ (π i).1 := by
+    (j i).opensRange = p ⁻¹ᵁ (π i).val := by
   have := (hj i).flip.opensRange_fst
   rwa [Scheme.Opens.opensRange_ι] at this
 
 include hj in
 omit [Preorder I] in
-lemma mem_of_isPullback (i : I) (y : Proj (A.grading (π i))) : p (j i y) ∈ (π i).1 := by
+lemma mem_of_isPullback (i : I) (y : Proj (A.grading (π i))) : p (j i y) ∈ (π i).val := by
   rw [← Scheme.Hom.comp_apply, ← (hj i).w, Scheme.Hom.comp_apply]
-  exact (Scheme.Opens.opensRange_ι (π i).1).le ⟨_, rfl⟩
+  exact (Scheme.Opens.opensRange_ι (π i).val).le ⟨_, rfl⟩
 
 /-- The open cover of `P` by the charts `j i`. -/
 @[simps I₀ X f]
@@ -94,8 +94,8 @@ lemma exists_lift_eq (i i' : I) (x : ↥(pullback (j i) (j i'))) :
         (A.relProjFunctor.map (homOfLE (hπ hki'))) (by rw [hjc hki, hjc hki']) w = x := by
   have := A.isOpenImmersion_of_isPullback p j hj
   set y := (pullback.fst (j i) (j i') ≫ j i) x with hy
-  have hyi : p y ∈ (π i).1 := A.mem_of_isPullback p j hj i _
-  have hyi' : p y ∈ (π i').1 := by
+  have hyi : p y ∈ (π i).val := A.mem_of_isPullback p j hj i _
+  have hyi' : p y ∈ (π i').val := by
     rw [hy, pullback.condition]
     exact A.mem_of_isPullback p j hj i' _
   obtain ⟨k, hki, hki', hk⟩ := hdir i i' (p y) hyi hyi'
@@ -149,20 +149,20 @@ section Unique
 
 variable {X : Scheme.{u}}
 
-lemma exists_affineOpens_mem (x : X) : ∃ U : X.affineOpens, x ∈ U.1 := by
+lemma exists_affineOpens_mem (x : X) : ∃ U : X.affineOpens, x ∈ U.val := by
   obtain ⟨U, hU, hx, -⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens
     (show x ∈ (⊤ : X.Opens) from trivial)
   exact ⟨⟨U, hU⟩, hx⟩
 
-lemma exists_affineOpens_le (U V : X.affineOpens) (x : X) (hU : x ∈ U.1) (hV : x ∈ V.1) :
-    ∃ W : X.affineOpens, W ≤ U ∧ W ≤ V ∧ x ∈ W.1 := by
+lemma exists_affineOpens_le (U V : X.affineOpens) (x : X) (hU : x ∈ U.val) (hV : x ∈ V.val) :
+    ∃ W : X.affineOpens, W ≤ U ∧ W ≤ V ∧ x ∈ W.val := by
   obtain ⟨W, hW, hx, hle⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens
-    (show x ∈ U.1 ⊓ V.1 from ⟨hU, hV⟩)
+    (show x ∈ U.val ⊓ V.val from ⟨hU, hV⟩)
   exact ⟨⟨W, hW⟩, hle.trans inf_le_left, hle.trans inf_le_right, hx⟩
 
 variable (A : X.GradedAlgebraData) {P : Scheme.{u}} (p : P ⟶ X)
   (j : ∀ U : X.affineOpens, Proj (A.grading U) ⟶ P)
-  (hj : ∀ U, IsPullback (A.toOpen U) (j U) U.1.ι p)
+  (hj : ∀ U, IsPullback (A.toOpen U) (j U) U.val.ι p)
   (hjc : ∀ {U V : X.affineOpens} (h : U ≤ V), A.relProjFunctor.map (homOfLE h) ≫ j V = j U)
 
 /-- A scheme `P` over `X` with compatible chart identifications `Proj (A(V)) ⟶ P` over all affine
@@ -211,9 +211,9 @@ theorem existsUnique_relProjIso :
 `Proj (A(V)) ⟶ Proj_X(𝒜)` over any family of affine opens `V` that covers `X` and is closed under
 refinement around every point. -/
 noncomputable def isColimitRestrict {I : Type u} [Preorder I] {π : I → X.affineOpens}
-    (hπ : Monotone π) (hcov : ∀ x : X, ∃ i, x ∈ (π i).1)
-    (hdir : ∀ (i i' : I) (x : X), x ∈ (π i).1 → x ∈ (π i').1 →
-      ∃ k, k ≤ i ∧ k ≤ i' ∧ x ∈ (π k).1) :
+    (hπ : Monotone π) (hcov : ∀ x : X, ∃ i, x ∈ (π i).val)
+    (hdir : ∀ (i i' : I) (x : X), x ∈ (π i).val → x ∈ (π i').val →
+      ∃ k, k ≤ i ∧ k ≤ i' ∧ x ∈ (π k).val) :
     IsColimit (Cocone.mk A.relProj
       { app i := A.relProjι (π i)
         naturality {i i'} h := by

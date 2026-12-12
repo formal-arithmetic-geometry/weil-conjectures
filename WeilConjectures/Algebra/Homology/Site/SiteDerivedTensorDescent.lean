@@ -89,16 +89,20 @@ private theorem restriction_localization
   let h : V.IsInvertedBy (P.ι ⋙ L) := fun _ _ s hs ↦ Localization.inverts L W s.hom hs
   let F := Localization.Construction.lift (P.ι ⋙ L) h
   have fac : V.Q ⋙ F = P.ι ⋙ L := Localization.Construction.fac _ _
+  have hobj (X : P.FullSubcategory) : F.obj (V.Q.obj X) = L.obj X.obj :=
+    Functor.congr_obj fac X
   have fmap {X Y : P.FullSubcategory} (f : X ⟶ Y) :
-      F.map (V.Q.map f) = L.map f.hom := by
-    simpa using (eqToIso fac).hom.naturality f
+      F.map (V.Q.map f) = eqToHom (hobj X) ≫ L.map f.hom ≫ eqToHom (hobj Y).symm :=
+    Functor.congr_hom fac f
   have hf : F.Full := by
     refine ⟨?_⟩
     intro X Y f
-    let X₀ : P.FullSubcategory := X.as.obj
-    let Y₀ : P.FullSubcategory := Y.as.obj
+    obtain ⟨X₀, rfl⟩ : ∃ X₀, V.Q.obj X₀ = X :=
+      ⟨_, Localization.Construction.objEquiv_apply_symm_apply V X⟩
+    obtain ⟨Y₀, rfl⟩ : ∃ Y₀, V.Q.obj Y₀ = Y :=
+      ⟨_, Localization.Construction.objEquiv_apply_symm_apply V Y⟩
     obtain ⟨φ, hφ⟩ := Localization.exists_rightFraction L W
-      (show L.obj X₀.obj ⟶ L.obj Y₀.obj from f)
+      (eqToHom (hobj X₀).symm ≫ f ≫ eqToHom (hobj Y₀))
     obtain ⟨Z, r, hr⟩ := res φ.X'
     let ψ : V.RightFraction X₀ Y₀ := MorphismProperty.RightFraction.mk
       (ObjectProperty.homMk (r ≫ φ.s)) (W.comp_mem _ _ hr φ.hs)
@@ -108,27 +112,30 @@ private theorem restriction_localization
     have : IsIso (L.map φ.s) := Localization.inverts L W φ.s φ.hs
     have : IsIso (L.map (r ≫ φ.s)) :=
       Localization.inverts L W _ (W.comp_mem _ _ hr φ.hs)
-    simp only [MorphismProperty.RightFraction.map, Functor.map_comp, Functor.map_inv, fmap]
-    change inv (L.map (r ≫ φ.s)) ≫ L.map (r ≫ φ.f) = f
-    rw [hφ]
-    simp [MorphismProperty.RightFraction.map]
+    have hf' : f = eqToHom (hobj X₀) ≫ φ.map L (Localization.inverts L W) ≫
+        eqToHom (hobj Y₀).symm := by
+      simp [← hφ]
+    rw [hf']
+    simp [MorphismProperty.RightFraction.map, fmap, ψ]
   have hfaith : F.Faithful := by
     refine ⟨?_⟩
     intro X Y f g heq
-    let X₀ : P.FullSubcategory := X.as.obj
-    let Y₀ : P.FullSubcategory := Y.as.obj
-    obtain ⟨φ, rfl⟩ := Localization.exists_rightFraction V.Q V
-      (show V.Q.obj X₀ ⟶ V.Q.obj Y₀ from f)
-    obtain ⟨ψ, rfl⟩ := Localization.exists_rightFraction V.Q V
-      (show V.Q.obj X₀ ⟶ V.Q.obj Y₀ from g)
+    obtain ⟨X₀, rfl⟩ : ∃ X₀, V.Q.obj X₀ = X :=
+      ⟨_, Localization.Construction.objEquiv_apply_symm_apply V X⟩
+    obtain ⟨Y₀, rfl⟩ : ∃ Y₀, V.Q.obj Y₀ = Y :=
+      ⟨_, Localization.Construction.objEquiv_apply_symm_apply V Y⟩
+    obtain ⟨φ, rfl⟩ := Localization.exists_rightFraction V.Q V f
+    obtain ⟨ψ, rfl⟩ := Localization.exists_rightFraction V.Q V g
     let φ' : W.RightFraction X₀.obj Y₀.obj :=
       MorphismProperty.RightFraction.mk φ.s.hom φ.hs φ.f.hom
     let ψ' : W.RightFraction X₀.obj Y₀.obj :=
       MorphismProperty.RightFraction.mk ψ.s.hom ψ.hs ψ.f.hom
+    have : IsIso (L.map φ.s.hom) := Localization.inverts L W _ φ.hs
+    have : IsIso (L.map ψ.s.hom) := Localization.inverts L W _ ψ.hs
     have heq' : φ'.map L (Localization.inverts _ _) =
         ψ'.map L (Localization.inverts _ _) := by
-      simpa only [MorphismProperty.RightFraction.map, Functor.map_comp, Functor.map_inv,
-        fmap] using heq
+      rw [← cancel_mono (eqToHom (hobj Y₀).symm)]
+      simpa [MorphismProperty.RightFraction.map, fmap, φ', ψ', eqToHom_comp_iff] using heq
     obtain ⟨Z, a, b, hs, hf, hw⟩ :=
       (MorphismProperty.RightFraction.map_eq_iff L W φ' ψ').1 heq'
     obtain ⟨T, r, hr⟩ := res Z
@@ -150,7 +157,7 @@ private theorem restriction_localization
     let Y := L.objPreimage X
     let e := L.objObjPreimageIso X
     obtain ⟨Z, r, hr⟩ := res Y
-    exact ⟨V.Q.obj Z, ⟨Localization.isoOfHom L W r hr ≪≫ e⟩⟩
+    exact ⟨V.Q.obj Z, ⟨eqToIso (hobj Z) ≪≫ Localization.isoOfHom L W r hr ≪≫ e⟩⟩
   have : F.IsEquivalence := { }
   have : (V.Q ⋙ F).IsLocalization V := inferInstance
   exact Functor.IsLocalization.of_iso V (eqToIso fac)

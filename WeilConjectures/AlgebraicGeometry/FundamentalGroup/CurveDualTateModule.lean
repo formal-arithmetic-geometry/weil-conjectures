@@ -111,7 +111,7 @@ lemma sheafHPicTorsionDualAddEquiv_map_reduction (n : ℕ)
     (x : Sheaf.H (constantZModPow X l (n + 1)) 1)
     (y : AddSubgroup.torsionBy (Additive X.Pic) ((l : ℤ) ^ (n + 1))) :
     sheafHPicTorsionDualAddEquiv s G hl n (Sheaf.H.map (constantZModPowReduction X l n) 1 x)
-        ⟨(l : ℤ) • (y : Additive X.Pic), AddSubgroup.zsmul_mem_torsionBy_pow y.2⟩ =
+        ⟨(l : ℤ) • (y : Additive X.Pic), AddSubgroup.zsmul_mem_torsionBy_pow y.property⟩ =
       ZMod.castHom (pow_dvd_pow l (Nat.le_add_right n 1)) (ZMod (l ^ n))
         (sheafHPicTorsionDualAddEquiv s G hl (n + 1) x y) := by
   obtain ⟨T', rfl⟩ := (bijective_classH1 (M := ULift.{u + 1} (ZMod (l ^ (n + 1)))) (Y := X)).2 x
@@ -123,7 +123,7 @@ lemma sheafHPicTorsionDualAddEquiv_map_reduction (n : ℕ)
   simp only [sheafHEquivContinuousMonoidHom_classH1] at hmon
   rw [← hT, sheafHPicTorsionDualAddEquiv_classH1, sheafHPicTorsionDualAddEquiv_classH1]
   exact picPairing_zsmul_of_monodromy s G _ _ t t' hmon ((picTorsionByPowEquiv X l (n + 1)).symm y)
-    ((picTorsionByPowEquiv X l n).symm ⟨_, AddSubgroup.zsmul_mem_torsionBy_pow y.2⟩).2
+    ((picTorsionByPowEquiv X l n).symm ⟨_, AddSubgroup.zsmul_mem_torsionBy_pow y.property⟩).property
 
 omit [GeometricallyIntegral (X ↘ Spec (.of k))] [Nonempty X] in
 /-- `Pic(X)[ℓⁿ]` has `ℓ ^ (2 g n)` elements, as `H¹(X, μ_{ℓⁿ}) ≅ (ℤ/ℓⁿ)^{2g}`. -/
@@ -148,22 +148,22 @@ lemma exists_zsmul_eq_of_pow_zsmul_eq_zero (hl : (l : k) ≠ 0) [Nonempty X] (n 
 reductions with the inverse limit along the duals of multiplication by `ℓ`. -/
 noncomputable def sheafHOneLimitAddEquivTorsionDualLimit :
     sheafHOneLimit X l ≃+ AddCommGroup.torsionDualLimit l (Additive X.Pic) where
-  toFun x := ⟨fun n ↦ sheafHPicTorsionDualAddEquiv s G hl n (x.1 n), fun n y ↦ by
+  toFun x := ⟨fun n ↦ sheafHPicTorsionDualAddEquiv s G hl n (x.val n), fun n y ↦ by
     exact (congrArg (fun w ↦ sheafHPicTorsionDualAddEquiv s G hl n w
-      ⟨_, AddSubgroup.zsmul_mem_torsionBy_pow y.2⟩) (x.2 n)).symm.trans
+      ⟨_, AddSubgroup.zsmul_mem_torsionBy_pow y.property⟩) (x.property n)).symm.trans
         (sheafHPicTorsionDualAddEquiv_map_reduction s G hl n _ y)⟩
-  invFun ψ := ⟨fun n ↦ (sheafHPicTorsionDualAddEquiv s G hl n).symm (ψ.1 n), fun n ↦ by
+  invFun ψ := ⟨fun n ↦ (sheafHPicTorsionDualAddEquiv s G hl n).symm (ψ.val n), fun n ↦ by
     refine (sheafHPicTorsionDualAddEquiv s G hl n).injective (AddMonoidHom.ext fun y ↦ ?_)
-    obtain ⟨z, hz⟩ := exists_zsmul_eq_of_pow_zsmul_eq_zero hl (n + 1) y.1 (by
-      rw [pow_succ', mul_smul, (Submodule.mem_torsionBy_iff _ _).1 y.2, smul_zero])
+    obtain ⟨z, hz⟩ := exists_zsmul_eq_of_pow_zsmul_eq_zero hl (n + 1) y.val (by
+      rw [pow_succ', mul_smul, (Submodule.mem_torsionBy_iff _ _).1 y.property, smul_zero])
     have hz' : z ∈ AddSubgroup.torsionBy (Additive X.Pic) ((l : ℤ) ^ (n + 1)) :=
       (Submodule.mem_torsionBy_iff _ _).2 (by
-        rw [pow_succ, mul_smul, hz, (Submodule.mem_torsionBy_iff _ _).1 y.2])
+        rw [pow_succ, mul_smul, hz, (Submodule.mem_torsionBy_iff _ _).1 y.property])
     have hy : y = ⟨(l : ℤ) • z, AddSubgroup.zsmul_mem_torsionBy_pow hz'⟩ := Subtype.ext hz.symm
     rw [hy]
     refine (sheafHPicTorsionDualAddEquiv_map_reduction s G hl n _ ⟨z, hz'⟩).trans ?_
     rw [AddEquiv.apply_symm_apply, AddEquiv.apply_symm_apply]
-    exact (ψ.2 n ⟨z, hz'⟩).symm⟩
+    exact (ψ.property n ⟨z, hz'⟩).symm⟩
   left_inv x := Subtype.ext (funext fun n ↦ AddEquiv.symm_apply_apply _ _)
   right_inv ψ := Subtype.ext (funext fun n ↦ AddEquiv.apply_symm_apply _ _)
   map_add' x y := Subtype.ext (funext fun n ↦ map_add _ _ _)
@@ -192,7 +192,7 @@ is the pairing of `xₙ` with the `n`-th coordinate of `t`. -/
 lemma toZModPow_sheafHOneLimitAddEquivDualTateModule_apply (x : sheafHOneLimit X l)
     (t : AddCommGroup.tateModule l (Additive X.Pic)) (n : ℕ) :
     PadicInt.toZModPow n (sheafHOneLimitAddEquivDualTateModule s G hl x t) =
-      sheafHPicTorsionDualAddEquiv s G hl n (x.1 n)
+      sheafHPicTorsionDualAddEquiv s G hl n (x.val n)
         (AddCommGroup.tateModule.coordTorsion t n) :=
   AddCommGroup.tateModule.toZModPow_torsionDualLimitAddEquiv_apply
     (exists_zsmul_eq_of_pow_zsmul_eq_zero hl) (sheafHOneLimitAddEquivTorsionDualLimit s G hl x) t n
@@ -210,7 +210,7 @@ lemma sheafHPicTorsionDualAddEquiv_mapIsoH1
     (y : AddSubgroup.torsionBy (Additive X.Pic) ((l : ℤ) ^ n)) :
     sheafHPicTorsionDualAddEquiv s G hl n (mapIsoH1 X _ (asIso f) x) y =
       sheafHPicTorsionDualAddEquiv s G hl n x
-        ⟨(Pic.mapHom f).toAdditive y, AddSubgroup.apply_mem_torsionBy _ y.2⟩ := by
+        ⟨(Pic.mapHom f).toAdditive y, AddSubgroup.apply_mem_torsionBy _ y.property⟩ := by
   obtain ⟨T, rfl⟩ := (bijective_classH1 (M := ULift.{u + 1} (ZMod (l ^ n))) (Y := X)).2 x
   induction T using Quotient.inductionOn with | h t => ?_
   rw [mapIsoH1_classH1, sheafHPicTorsionDualAddEquiv_classH1, sheafHPicTorsionDualAddEquiv_classH1,
@@ -227,7 +227,7 @@ compatible families of classes along `f` to precomposition with the map `T_ℓ(f
 the pullback of line bundles. -/
 theorem sheafHOneLimitAddEquivDualTateModule_mapIsoH1
     (hf : f ≫ (X ↘ Spec (.of k)) = (X ↘ Spec (.of k)) ≫ σ) (x y : sheafHOneLimit X l)
-    (hxy : ∀ n, y.1 n = mapIsoH1 X _ (asIso f) (x.1 n)) :
+    (hxy : ∀ n, y.val n = mapIsoH1 X _ (asIso f) (x.val n)) :
     sheafHOneLimitAddEquivDualTateModule s G hl y =
       (sheafHOneLimitAddEquivDualTateModule s G hl x).comp
         (AddCommGroup.tateModule.map (Pic.mapHom f).toAdditive) := by
@@ -364,7 +364,7 @@ theorem sheafHOneLimitAddEquivDualJacobianTateModule_galois
     [∀ P, MulAction G ((fiber s).obj P)] [IsFundamentalGroup (fiber s) G]
     (d : JacobianTorsionDatum p l)
     (σ : Gal(AlgebraicClosure K/K)) (x y : sheafHOneLimit p.geometricFiber l)
-    (hxy : ∀ n, y.1 n = mapIsoH1 p.geometricFiber _ (p.geometricFiberGaloisIso σ) (x.1 n)) :
+    (hxy : ∀ n, y.val n = mapIsoH1 p.geometricFiber _ (p.geometricFiberGaloisIso σ) (x.val n)) :
     sheafHOneLimitAddEquivDualJacobianTateModule p l s G d y =
       (sheafHOneLimitAddEquivDualJacobianTateModule p l s G d x).comp
         (IsAbelianVariety.galoisRepresentation l d.J σ).toLinearMap := by
@@ -379,7 +379,7 @@ theorem sheafHOneLimitAddEquivDualJacobianTateModule_galois
   have h := sheafHOneLimitAddEquivDualTateModule_mapIsoH1 s G (natCast_algebraicClosure_ne_zero l)
     (p.geometricFiberGaloisIso σ).hom (Scheme.specAlgebraicClosureMap σ.toAlgHom).left
     (p.geometricFiberGaloisMap_comp_geometricFiberToAlgebraicClosure σ.toAlgHom) x y
-    fun n ↦ (hxy n).trans (congrArg (fun e ↦ mapIsoH1 _ _ e (x.1 n)) (Iso.ext rfl))
+    fun n ↦ (hxy n).trans (congrArg (fun e ↦ mapIsoH1 _ _ e (x.val n)) (Iso.ext rfl))
   refine LinearMap.ext fun t ↦ ?_
   calc sheafHOneLimitAddEquivDualJacobianTateModule p l s G d y t
       = sheafHOneLimitAddEquivDualTateModule s G (natCast_algebraicClosure_ne_zero l) y

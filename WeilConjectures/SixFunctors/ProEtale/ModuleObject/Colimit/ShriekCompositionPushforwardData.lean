@@ -94,6 +94,7 @@ lemma boundedConstructibleLowerShriekComp_padicAlgCl_eq_lowerShriekComp :
         (isIsoRefinementPushforward_padicAlgClPushforwardData ℓ k)
         (isIsoExchange_padicAlgClPushforwardData ℓ k) f g := by
   rw [boundedConstructibleLowerShriekComp_padicAlgCl_def]
+  unfold boundedConstructibleLowerShriekComp_padicAlgClImpl
   simp only [boundedConstructibleLowerShriekOfCompactificationIso_padicAlgCl_eq_refinementIso]
   rfl
 

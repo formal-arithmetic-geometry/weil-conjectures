@@ -106,17 +106,17 @@ theorem ofFiniteTypeOn_iff_comap (I : X.IdealSheafData) (O : X.Opens) :
   constructor
   · intro h U' _
     rw [fg_ideal_comap_iff]
-    exact h _ (O.ι_image_le U'.1)
+    exact h _ (O.ι_image_le U'.val)
   · intro h U hU
-    have hle : U.1 ≤ O.ι.opensRange := by rwa [Scheme.Opens.opensRange_ι]
-    have himg : O.ι ''ᵁ (O.ι ⁻¹ᵁ U.1) = U.1 := by
+    have hle : U.val ≤ O.ι.opensRange := by rwa [Scheme.Opens.opensRange_ι]
+    have himg : O.ι ''ᵁ (O.ι ⁻¹ᵁ U.val) = U.val := by
       rw [Scheme.Hom.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι,
         inf_eq_right.mpr hU]
-    have hcongr : (⟨O.ι ''ᵁ (O.ι ⁻¹ᵁ U.1),
-        (U.2.preimage_of_isOpenImmersion O.ι hle).image_of_isOpenImmersion O.ι⟩ :
+    have hcongr : (⟨O.ι ''ᵁ (O.ι ⁻¹ᵁ U.val),
+        (U.property.preimage_of_isOpenImmersion O.ι hle).image_of_isOpenImmersion O.ι⟩ :
         X.affineOpens) = U := Subtype.ext himg
     have hfg := (fg_ideal_comap_iff O.ι I
-      ⟨O.ι ⁻¹ᵁ U.1, U.2.preimage_of_isOpenImmersion O.ι hle⟩).mp (h _ le_top)
+      ⟨O.ι ⁻¹ᵁ U.val, U.property.preimage_of_isOpenImmersion O.ι hle⟩).mp (h _ le_top)
     rwa [hcongr] at hfg
 
 /-- Locality of finite-typeness: an ideal sheaf which is of finite type on two opens is
@@ -127,22 +127,22 @@ theorem ofFiniteTypeOn.sup {I : X.IdealSheafData} {O₁ O₂ : X.Opens}
   intro U hU
   -- on a straddling affine open, the ideal of sections is finitely generated because its
   -- localizations at a spanning family of sections are
-  have hspan : Ideal.span {f : Γ(X, U.1) | X.basicOpen f ≤ O₁ ∨ X.basicOpen f ≤ O₂} = ⊤ := by
-    rw [← U.2.self_le_iSup_basicOpen_iff]
+  have hspan : Ideal.span {f : Γ(X, U.val) | X.basicOpen f ≤ O₁ ∨ X.basicOpen f ≤ O₂} = ⊤ := by
+    rw [← U.property.self_le_iSup_basicOpen_iff]
     intro x hxU
     rcases TopologicalSpace.Opens.mem_sup.mp (hU hxU) with hx | hx
-    · obtain ⟨f, hf, hxf⟩ := U.2.exists_basicOpen_le (⟨x, hx⟩ : O₁) hxU
+    · obtain ⟨f, hf, hxf⟩ := U.property.exists_basicOpen_le (⟨x, hx⟩ : O₁) hxU
       exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨f, Or.inl hf⟩, hxf⟩
-    · obtain ⟨f, hf, hxf⟩ := U.2.exists_basicOpen_le (⟨x, hx⟩ : O₂) hxU
+    · obtain ⟨f, hf, hxf⟩ := U.property.exists_basicOpen_le (⟨x, hx⟩ : O₂) hxU
       exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨f, Or.inr hf⟩, hxf⟩
   refine Ideal.fg_of_localizationSpan _ hspan fun g ↦ ?_
-  have hfg : (I.ideal (X.affineBasicOpen g.1)).FG := by
-    rcases g.2 with hg | hg
-    · exact h₁ (X.affineBasicOpen g.1) ((X.affineBasicOpen_coe g.1).trans_le hg)
-    · exact h₂ (X.affineBasicOpen g.1) ((X.affineBasicOpen_coe g.1).trans_le hg)
-  have := U.2.isLocalization_basicOpen g.1
-  refine Ideal.FG.map_localizationAway (S := Γ(X, X.basicOpen g.1)) ?_
-  rwa [algebraMap_basicOpen_eq, I.map_ideal_basicOpen U g.1]
+  have hfg : (I.ideal (X.affineBasicOpen g.val)).FG := by
+    rcases g.property with hg | hg
+    · exact h₁ (X.affineBasicOpen g.val) ((X.affineBasicOpen_coe g.val).trans_le hg)
+    · exact h₂ (X.affineBasicOpen g.val) ((X.affineBasicOpen_coe g.val).trans_le hg)
+  have := U.property.isLocalization_basicOpen g.val
+  refine Ideal.FG.map_localizationAway (S := Γ(X, X.basicOpen g.val)) ?_
+  rwa [algebraMap_basicOpen_eq, I.map_ideal_basicOpen U g.val]
 
 /-- Locality of finite-typeness: an ideal sheaf which is of finite type on every member of
 a family of opens is of finite type on their supremum. -/
@@ -151,19 +151,19 @@ theorem ofFiniteTypeOn.iSup {I : X.IdealSheafData} {ι : Type*} {O : ι → X.Op
   intro U hU
   -- on a straddling affine open, the ideal of sections is finitely generated because its
   -- localizations at a spanning family of sections are
-  have hspan : Ideal.span {f : Γ(X, U.1) | ∃ i, X.basicOpen f ≤ O i} = ⊤ := by
-    rw [← U.2.self_le_iSup_basicOpen_iff]
+  have hspan : Ideal.span {f : Γ(X, U.val) | ∃ i, X.basicOpen f ≤ O i} = ⊤ := by
+    rw [← U.property.self_le_iSup_basicOpen_iff]
     intro x hxU
     obtain ⟨i, hx⟩ := TopologicalSpace.Opens.mem_iSup.mp (hU hxU)
-    obtain ⟨f, hf, hxf⟩ := U.2.exists_basicOpen_le (⟨x, hx⟩ : O i) hxU
+    obtain ⟨f, hf, hxf⟩ := U.property.exists_basicOpen_le (⟨x, hx⟩ : O i) hxU
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨f, i, hf⟩, hxf⟩
   refine Ideal.fg_of_localizationSpan _ hspan fun g ↦ ?_
-  obtain ⟨i, hg⟩ := g.2
-  have hfg : (I.ideal (X.affineBasicOpen g.1)).FG :=
-    h i (X.affineBasicOpen g.1) ((X.affineBasicOpen_coe g.1).trans_le hg)
-  have := U.2.isLocalization_basicOpen g.1
-  refine Ideal.FG.map_localizationAway (S := Γ(X, X.basicOpen g.1)) ?_
-  rwa [algebraMap_basicOpen_eq, I.map_ideal_basicOpen U g.1]
+  obtain ⟨i, hg⟩ := g.property
+  have hfg : (I.ideal (X.affineBasicOpen g.val)).FG :=
+    h i (X.affineBasicOpen g.val) ((X.affineBasicOpen_coe g.val).trans_le hg)
+  have := U.property.isLocalization_basicOpen g.val
+  refine Ideal.FG.map_localizationAway (S := Γ(X, X.basicOpen g.val)) ?_
+  rwa [algebraMap_basicOpen_eq, I.map_ideal_basicOpen U g.val]
 
 /-- **Finite-typeness is stable under pullback**: the inverse image of a finite-type ideal
 sheaf along an arbitrary morphism of schemes is of finite type. Over an affine open `V` of
@@ -171,7 +171,7 @@ the source lying over an affine open `U` of the target, the inverse image ideal 
 extension of `I.ideal U` along `f.appLE U V`, and the opens `f ⁻¹ᵁ U` cover the source. -/
 theorem ofFiniteType.comap {Z : Scheme.{u}} {I : X.IdealSheafData} (hI : I.ofFiniteType)
     (f : Z ⟶ X) : (I.comap f).ofFiniteType := by
-  have hOn : ∀ U : X.affineOpens, (I.comap f).ofFiniteTypeOn (f ⁻¹ᵁ U.1) := by
+  have hOn : ∀ U : X.affineOpens, (I.comap f).ofFiniteTypeOn (f ⁻¹ᵁ U.val) := by
     intro U V hV
     rw [ideal_comap_appLE I f U V hV]
     exact (hI U le_top).map _
@@ -185,15 +185,15 @@ end FiniteType
 is quasi-compact. -/
 theorem isCompact_sup_finsetSup {O : X.Opens} (hO : IsCompact (O : Set X))
     (t : Finset X.affineOpens) :
-    IsCompact (((O ⊔ t.sup fun V ↦ V.1 : X.Opens) : X.Opens) : Set X) := by
+    IsCompact (((O ⊔ t.sup fun V ↦ V.val : X.Opens) : X.Opens) : Set X) := by
   classical
   induction t using Finset.induction_on with
   | empty => simpa using hO
   | insert V t hV IH =>
-    have hsup : O ⊔ (insert V t).sup (fun V ↦ V.1) = (O ⊔ t.sup fun V ↦ V.1) ⊔ V.1 := by
-      rw [Finset.sup_insert, sup_comm V.1 (t.sup fun V ↦ V.1), ← sup_assoc]
+    have hsup : O ⊔ (insert V t).sup (fun V ↦ V.val) = (O ⊔ t.sup fun V ↦ V.val) ⊔ V.val := by
+      rw [Finset.sup_insert, sup_comm V.val (t.sup fun V ↦ V.val), ← sup_assoc]
     rw [hsup, TopologicalSpace.Opens.coe_sup]
-    exact IH.union V.2.isCompact
+    exact IH.union V.property.isCompact
 
 section Gluing
 
@@ -205,29 +205,29 @@ Tag 01PF): if `I₀ ≤ H₀` is of finite type on a quasi-compact open `O`, the
 theorem exists_le_ofFiniteTypeOn_sup {H₀ I₀ : X.IdealSheafData} {O : X.Opens}
     (hO : IsCompact (O : Set X)) (V : X.affineOpens) (hle : I₀ ≤ H₀)
     (hft : I₀.ofFiniteTypeOn O) :
-    ∃ I : X.IdealSheafData, I ≤ H₀ ∧ I.ofFiniteTypeOn (O ⊔ V.1) ∧
+    ∃ I : X.IdealSheafData, I ≤ H₀ ∧ I.ofFiniteTypeOn (O ⊔ V.val) ∧
       I.comap O.ι = I₀.comap O.ι := by
   classical
   have : CompactSpace O.toScheme := isCompact_iff_compactSpace.mp hO
-  have : CompactSpace V.1.toScheme := isCompact_iff_compactSpace.mp V.2.isCompact
-  have : IsAffine V.1.toScheme := V.2
+  have : CompactSpace V.val.toScheme := isCompact_iff_compactSpace.mp V.property.isCompact
+  have : IsAffine V.val.toScheme := V.property
   -- a finite basic-open cover of the overlap `O ⊓ V`
-  have hOV : IsCompact ((O ⊓ V.1 : X.Opens) : Set X) := by
+  have hOV : IsCompact ((O ⊓ V.val : X.Opens) : Set X) := by
     rw [TopologicalSpace.Opens.coe_inf]
-    exact QuasiSeparatedSpace.inter_isCompact _ _ O.isOpen hO V.1.isOpen V.2.isCompact
+    exact QuasiSeparatedSpace.inter_isCompact _ _ O.isOpen hO V.val.isOpen V.property.isCompact
   obtain ⟨s0, hs0⟩ := hOV.elim_finite_subcover
-    (fun f : {f : Γ(X, V.1) // X.basicOpen f ≤ O ⊓ V.1} ↦ (X.basicOpen f.1 : Set X))
-    (fun f ↦ (X.basicOpen f.1).isOpen)
+    (fun f : {f : Γ(X, V.val) // X.basicOpen f ≤ O ⊓ V.val} ↦ (X.basicOpen f.val : Set X))
+    (fun f ↦ (X.basicOpen f.val).isOpen)
     (by
       intro x hx
-      obtain ⟨f, hf, hxf⟩ := V.2.exists_basicOpen_le (⟨x, hx⟩ : (O ⊓ V.1 : X.Opens))
+      obtain ⟨f, hf, hxf⟩ := V.property.exists_basicOpen_le (⟨x, hx⟩ : (O ⊓ V.val : X.Opens))
         (TopologicalSpace.Opens.mem_inf.mp hx).2
       exact Set.mem_iUnion.mpr ⟨⟨f, hf⟩, hxf⟩)
-  set s : Finset Γ(X, V.1) := s0.image (·.1)
-  have hsub : ∀ f ∈ s, X.basicOpen f ≤ O ⊓ V.1 := by
+  set s : Finset Γ(X, V.val) := s0.image (·.val)
+  have hsub : ∀ f ∈ s, X.basicOpen f ≤ O ⊓ V.val := by
     intro f hf
     obtain ⟨g, -, rfl⟩ := Finset.mem_image.mp hf
-    exact g.2
+    exact g.property
   -- clearing denominators: a finitely generated `N' ≤ I₀(V)` with the same restriction to
   -- every basic open of the cover
   have hlocfg : ∀ f ∈ s,
@@ -240,79 +240,79 @@ theorem exists_le_ofFiniteTypeOn_sup {H₀ I₀ : X.IdealSheafData} {O : X.Opens
     Ideal.exists_fg_le_map_eq (I₀.ideal V) s (fun f ↦ Γ(X, X.basicOpen f))
       (fun f ↦ (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom) hlocfg
   -- the finite-type ideal sheaf on `V` generated by `N'`
-  have htop : (⊤ : V.1.toScheme.Opens) ≤ V.1.ι ⁻¹ᵁ V.1 := V.1.ι_preimage_self.ge
-  have hK'ideal : ∀ U'' : V.1.toScheme.affineOpens,
-      (ofIdealTop (N'.map (V.1.ι.appLE V.1 ⊤ htop).hom)).ideal U'' =
-        N'.map (V.1.ι.appLE V.1 U''.1 (le_top.trans htop)).hom := by
+  have htop : (⊤ : V.val.toScheme.Opens) ≤ V.val.ι ⁻¹ᵁ V.val := V.val.ι_preimage_self.ge
+  have hK'ideal : ∀ U'' : V.val.toScheme.affineOpens,
+      (ofIdealTop (N'.map (V.val.ι.appLE V.val ⊤ htop).hom)).ideal U'' =
+        N'.map (V.val.ι.appLE V.val U''.val (le_top.trans htop)).hom := by
     intro U''
     rw [ofIdealTop_ideal, Ideal.map_map]
     congr 1
     rw [← CommRingCat.hom_comp]
     congr 1
     rw [Scheme.Hom.appLE_map]
-  set K' : V.1.toScheme.IdealSheafData :=
-    ofIdealTop (N'.map (V.1.ι.appLE V.1 ⊤ htop).hom)
-  have hIdealV : ∀ (L : X.IdealSheafData) (U'' : V.1.toScheme.affineOpens),
-      (L.comap V.1.ι).ideal U'' =
-        (L.ideal V).map (V.1.ι.appLE V.1 U''.1 (le_top.trans htop)).hom :=
-    fun L U'' ↦ ideal_comap_eq_map_appLE V.1.ι L V U'' (le_top.trans htop)
-  have hK'le : K' ≤ I₀.comap V.1.ι := by
+  set K' : V.val.toScheme.IdealSheafData :=
+    ofIdealTop (N'.map (V.val.ι.appLE V.val ⊤ htop).hom)
+  have hIdealV : ∀ (L : X.IdealSheafData) (U'' : V.val.toScheme.affineOpens),
+      (L.comap V.val.ι).ideal U'' =
+        (L.ideal V).map (V.val.ι.appLE V.val U''.val (le_top.trans htop)).hom :=
+    fun L U'' ↦ ideal_comap_eq_map_appLE V.val.ι L V U'' (le_top.trans htop)
+  have hK'le : K' ≤ I₀.comap V.val.ι := by
     refine le_of_isAffine ?_
     rw [hK'ideal ⟨⊤, isAffineOpen_top _⟩, hIdealV I₀ ⟨⊤, isAffineOpen_top _⟩]
     exact Ideal.map_mono hN'le
   -- the comparison on the overlap: `I₀` and `K'` restrict to the same ideal sheaf
-  have hpre : IsAffineOpen (V.1.ι ⁻¹ᵁ V.1) :=
-    V.2.preimage_of_isOpenImmersion V.1.ι (by rw [Scheme.Opens.opensRange_ι])
+  have hpre : IsAffineOpen (V.val.ι ⁻¹ᵁ V.val) :=
+    V.property.preimage_of_isOpenImmersion V.val.ι (by rw [Scheme.Opens.opensRange_ι])
   -- the restriction to a basic open of `V` factors through the restriction to the
   -- corresponding basic open of `X`
-  have hcomp : ∀ f : Γ(X, V.1),
-      (V.1.ι.appLE V.1 (V.1.toScheme.basicOpen (V.1.ι.app V.1 f))
+  have hcomp : ∀ f : Γ(X, V.val),
+      (V.val.ι.appLE V.val (V.val.toScheme.basicOpen (V.val.ι.app V.val f))
           (le_top.trans htop)).hom =
-        (V.1.ι.appLE (X.basicOpen f) (V.1.toScheme.basicOpen (V.1.ι.app V.1 f))
-            (Scheme.preimage_basicOpen V.1.ι f).ge).hom.comp
+        (V.val.ι.appLE (X.basicOpen f) (V.val.toScheme.basicOpen (V.val.ι.app V.val f))
+            (Scheme.preimage_basicOpen V.val.ι f).ge).hom.comp
           (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom := by
     intro f
     rw [← CommRingCat.hom_comp, Scheme.Hom.map_appLE]
-  have hoverlap : (I₀.comap V.1.ι).comap (V.1.ι ⁻¹ᵁ O).ι ≤ K'.comap (V.1.ι ⁻¹ᵁ O).ι := by
+  have hoverlap : (I₀.comap V.val.ι).comap (V.val.ι ⁻¹ᵁ O).ι ≤ K'.comap (V.val.ι ⁻¹ᵁ O).ι := by
     refine comap_le_comap_of_ideal_le _
-      (fun f : s ↦ ⟨V.1.toScheme.basicOpen (V.1.ι.app V.1 f.1),
-        hpre.basicOpen (V.1.ι.app V.1 f.1)⟩) (fun f ↦ ?_) ?_ fun f ↦ ?_
-    · have hf : V.1.toScheme.basicOpen (V.1.ι.app V.1 f.1) ≤ V.1.ι ⁻¹ᵁ O := by
+      (fun f : s ↦ ⟨V.val.toScheme.basicOpen (V.val.ι.app V.val f.val),
+        hpre.basicOpen (V.val.ι.app V.val f.val)⟩) (fun f ↦ ?_) ?_ fun f ↦ ?_
+    · have hf : V.val.toScheme.basicOpen (V.val.ι.app V.val f.val) ≤ V.val.ι ⁻¹ᵁ O := by
         rw [← Scheme.preimage_basicOpen]
         intro x hx
-        exact ((hsub f.1 f.2).trans inf_le_left) hx
+        exact ((hsub f.val f.property).trans inf_le_left) hx
       rw [Scheme.Opens.opensRange_ι]
       exact hf
     · rw [Scheme.Opens.opensRange_ι]
       intro x hx
-      have hxV : V.1.ι x ∈ (V.1 : Set X) := by
-        rw [← Scheme.Opens.range_ι (U := V.1)]
+      have hxV : V.val.ι x ∈ (V.val : Set X) := by
+        rw [← Scheme.Opens.range_ι (U := V.val)]
         exact Set.mem_range_self x
       obtain ⟨g, hg0, hxg⟩ := Set.mem_iUnion₂.mp (hs0 ⟨hx, hxV⟩)
-      refine TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨g.1, Finset.mem_image_of_mem _ hg0⟩, ?_⟩
-      have hmem : x ∈ V.1.ι ⁻¹ᵁ X.basicOpen g.1 := hxg
+      refine TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨g.val, Finset.mem_image_of_mem _ hg0⟩, ?_⟩
+      have hmem : x ∈ V.val.ι ⁻¹ᵁ X.basicOpen g.val := hxg
       rw [Scheme.preimage_basicOpen] at hmem
       exact hmem
     · rw [hIdealV I₀, hK'ideal]
       refine le_of_eq ?_
-      rw [hcomp f.1, ← Ideal.map_map, ← Ideal.map_map, hN'loc f.1 f.2]
+      rw [hcomp f.val, ← Ideal.map_map, ← Ideal.map_map, hN'loc f.val f.property]
   -- the two maximal extensions and the candidate ideal sheaf
   set F₁ : X.IdealSheafData := (I₀.comap O.ι).map O.ι
-  set F₂ : X.IdealSheafData := K'.map V.1.ι
+  set F₂ : X.IdealSheafData := K'.map V.val.ι
   have hAleF₂ : I₀.comap O.ι ≤ F₂.comap O.ι := by
-    have hcomp : (I₀.comap O.ι).comap (V.1.ι ∣_ O) =
-        (I₀.comap V.1.ι).comap (V.1.ι ⁻¹ᵁ O).ι := by
+    have hcomp : (I₀.comap O.ι).comap (V.val.ι ∣_ O) =
+        (I₀.comap V.val.ι).comap (V.val.ι ⁻¹ᵁ O).ι := by
       rw [← comap_comp, ← comap_comp, morphismRestrict_ι]
-    rw [map_comap_opens V.1.ι K' O, le_map_iff_comap_le, hcomp]
+    rw [map_comap_opens V.val.ι K' O, le_map_iff_comap_le, hcomp]
     exact hoverlap
   have hcomapO : (F₁ ⊓ F₂ ⊓ H₀).comap O.ι = I₀.comap O.ι := by
     rw [comap_inf_of_isOpenImmersion, comap_inf_of_isOpenImmersion, comap_map,
       inf_eq_left.mpr hAleF₂, inf_eq_left.mpr (comap_mono O.ι hle)]
-  have hcomapV : (F₁ ⊓ F₂ ⊓ H₀).comap V.1.ι = K' := by
+  have hcomapV : (F₁ ⊓ F₂ ⊓ H₀).comap V.val.ι = K' := by
     rw [comap_inf_of_isOpenImmersion, comap_inf_of_isOpenImmersion, comap_map]
-    have h₁ : K' ≤ F₁.comap V.1.ι :=
-      hK'le.trans (comap_mono V.1.ι (le_map_comap I₀ O.ι))
-    have h₂ : K' ≤ H₀.comap V.1.ι := hK'le.trans (comap_mono V.1.ι hle)
+    have h₁ : K' ≤ F₁.comap V.val.ι :=
+      hK'le.trans (comap_mono V.val.ι (le_map_comap I₀ O.ι))
+    have h₂ : K' ≤ H₀.comap V.val.ι := hK'le.trans (comap_mono V.val.ι hle)
     rw [inf_eq_right.mpr h₁, inf_eq_left.mpr h₂]
   refine ⟨F₁ ⊓ F₂ ⊓ H₀, inf_le_right, ofFiniteTypeOn.sup ?_ ?_, hcomapO⟩
   · rw [ofFiniteTypeOn_iff_comap, hcomapO, ← ofFiniteTypeOn_iff_comap]
@@ -330,7 +330,7 @@ theorem exists_finiteType_le_comap_eq_of_le [CompactSpace X] {H₀ I₀ : X.Idea
   classical
   -- enlarge the open of finite-typeness one affine open at a time
   have key : ∀ t : Finset X.affineOpens,
-      ∃ I : X.IdealSheafData, I ≤ H₀ ∧ I.ofFiniteTypeOn (W ⊔ t.sup fun V ↦ V.1) ∧
+      ∃ I : X.IdealSheafData, I ≤ H₀ ∧ I.ofFiniteTypeOn (W ⊔ t.sup fun V ↦ V.val) ∧
         I.comap W.ι = I₀.comap W.ι := by
     intro t
     induction t using Finset.induction_on with
@@ -339,32 +339,32 @@ theorem exists_finiteType_le_comap_eq_of_le [CompactSpace X] {H₀ I₀ : X.Idea
       exact ⟨I₀, hle, hJ, rfl⟩
     | insert V t hV IH =>
       obtain ⟨I₁, hle₁, hft₁, hcomap⟩ := IH
-      have hsup : W ⊔ (insert V t).sup (fun V ↦ V.1) = (W ⊔ t.sup fun V ↦ V.1) ⊔ V.1 := by
-        rw [Finset.sup_insert, sup_comm V.1 (t.sup fun V ↦ V.1), ← sup_assoc]
+      have hsup : W ⊔ (insert V t).sup (fun V ↦ V.val) = (W ⊔ t.sup fun V ↦ V.val) ⊔ V.val := by
+        rw [Finset.sup_insert, sup_comm V.val (t.sup fun V ↦ V.val), ← sup_assoc]
       obtain ⟨I, hIle, hIft, hIcomap⟩ :=
         exists_le_ofFiniteTypeOn_sup (isCompact_sup_finsetSup hW t) V hle₁ hft₁
       refine ⟨I, hIle, by rwa [hsup], ?_⟩
-      have hWle : W ≤ W ⊔ t.sup fun V ↦ V.1 := le_sup_left
-      have h₁ : I.comap W.ι = (I.comap (W ⊔ t.sup fun V ↦ V.1).ι).comap (X.homOfLE hWle) := by
+      have hWle : W ≤ W ⊔ t.sup fun V ↦ V.val := le_sup_left
+      have h₁ : I.comap W.ι = (I.comap (W ⊔ t.sup fun V ↦ V.val).ι).comap (X.homOfLE hWle) := by
         rw [← comap_comp, Scheme.homOfLE_ι]
       have h₂ : I₁.comap W.ι =
-          (I₁.comap (W ⊔ t.sup fun V ↦ V.1).ι).comap (X.homOfLE hWle) := by
+          (I₁.comap (W ⊔ t.sup fun V ↦ V.val).ι).comap (X.homOfLE hWle) := by
         rw [← comap_comp, Scheme.homOfLE_ι]
       rw [h₁, hIcomap, ← h₂, hcomap]
-  have hcov : (Set.univ : Set X) ⊆ ⋃ V : X.affineOpens, (V.1 : Set X) := by
+  have hcov : (Set.univ : Set X) ⊆ ⋃ V : X.affineOpens, (V.val : Set X) := by
     intro x _
     have hx : x ∈ (⊤ : X.Opens) := trivial
     rw [← iSup_affineOpens_eq_top X] at hx
     obtain ⟨V, hV⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
     exact Set.mem_iUnion.mpr ⟨V, hV⟩
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-    (fun V : X.affineOpens ↦ (V.1 : Set X)) (fun V ↦ V.1.isOpen) hcov
+    (fun V : X.affineOpens ↦ (V.val : Set X)) (fun V ↦ V.val.isOpen) hcov
   obtain ⟨I, hle, hft, hcomap⟩ := key t
   refine ⟨I, hle, ?_, hcomap⟩
   refine fun U _ ↦ hft U fun x _ ↦ ?_
   obtain ⟨V, hVt, hxV⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
-  exact (le_sup_right : (t.sup fun V ↦ V.1) ≤ W ⊔ t.sup fun V ↦ V.1)
-    ((Finset.le_sup (f := fun V ↦ V.1) hVt) hxV)
+  exact (le_sup_right : (t.sup fun V ↦ V.val) ≤ W ⊔ t.sup fun V ↦ V.val)
+    ((Finset.le_sup (f := fun V ↦ V.val) hVt) hxV)
 
 /-- Existence of a finite-type ideal sheaf with prescribed restriction (Stacks Project
 Tag 01PF, order-theoretic form): on a quasi-compact quasi-separated scheme, every ideal
@@ -398,42 +398,42 @@ theorem exists_finiteType_le_comap_eq_of_isAffineHom [CompactSpace X] {Z : Schem
   -- over a single affine open `W` of `X`, a finite-type `G ≤ H₀` already generating the
   -- pullback of `H₀` to `Z` there
   have hpiece : ∀ W : X.affineOpens, ∃ G : X.IdealSheafData, G ≤ H₀ ∧ G.ofFiniteType ∧
-      (H₀.ideal W).map (j.appLE W.1 (j ⁻¹ᵁ W.1) le_rfl).hom ≤
-        (G.ideal W).map (j.appLE W.1 (j ⁻¹ᵁ W.1) le_rfl).hom := by
+      (H₀.ideal W).map (j.appLE W.val (j ⁻¹ᵁ W.val) le_rfl).hom ≤
+        (G.ideal W).map (j.appLE W.val (j ⁻¹ᵁ W.val) le_rfl).hom := by
     intro W
-    have : IsAffine W.1.toScheme := W.2
-    have : CompactSpace W.1.toScheme := isCompact_iff_compactSpace.mp W.2.isCompact
+    have : IsAffine W.val.toScheme := W.property
+    have : CompactSpace W.val.toScheme := isCompact_iff_compactSpace.mp W.property.isCompact
     -- clearing denominators: finitely many sections of `H₀` over `W` generate the pullback
-    have hfg : ((H₀.ideal W).map (j.appLE W.1 (j ⁻¹ᵁ W.1) le_rfl).hom).FG := by
-      rw [← ideal_comap_appLE H₀ j W ⟨j ⁻¹ᵁ W.1, W.2.preimage j⟩ le_rfl]
+    have hfg : ((H₀.ideal W).map (j.appLE W.val (j ⁻¹ᵁ W.val) le_rfl).hom).FG := by
+      rw [← ideal_comap_appLE H₀ j W ⟨j ⁻¹ᵁ W.val, W.property.preimage j⟩ le_rfl]
       exact hj _ le_top
     obtain ⟨T, hTsub, hTspan⟩ := Ideal.exists_finset_subset_span_image_eq _ _ hfg
-    set N : Ideal Γ(X, W.1) := Ideal.span (T : Set Γ(X, W.1)) with hNdef
+    set N : Ideal Γ(X, W.val) := Ideal.span (T : Set Γ(X, W.val)) with hNdef
     have hNfg : N.FG := ⟨T, rfl⟩
     have hNle : N ≤ H₀.ideal W := Ideal.span_le.mpr hTsub
-    have hNmap : N.map (j.appLE W.1 (j ⁻¹ᵁ W.1) le_rfl).hom =
-        (H₀.ideal W).map (j.appLE W.1 (j ⁻¹ᵁ W.1) le_rfl).hom := by
+    have hNmap : N.map (j.appLE W.val (j ⁻¹ᵁ W.val) le_rfl).hom =
+        (H₀.ideal W).map (j.appLE W.val (j ⁻¹ᵁ W.val) le_rfl).hom := by
       rw [hNdef, Ideal.map_span, hTspan]
     -- the ideal sheaf on `W` generated by `N`, and its maximal extension to `X`
-    set K : W.1.toScheme.IdealSheafData := ofIdealTop (N.map W.1.topIso.inv.hom) with hKdef
-    have hKideal : K.ideal ⟨⊤, isAffineOpen_top _⟩ = N.map W.1.topIso.inv.hom := by
+    set K : W.val.toScheme.IdealSheafData := ofIdealTop (N.map W.val.topIso.inv.hom) with hKdef
+    have hKideal : K.ideal ⟨⊤, isAffineOpen_top _⟩ = N.map W.val.topIso.inv.hom := by
       simp only [hKdef, ofIdealTop_ideal, homOfLE_refl, op_id, CategoryTheory.Functor.map_id,
         CommRingCat.hom_id, Ideal.map_id]
-    have hH₀ideal : (H₀.comap W.1.ι).ideal ⟨⊤, isAffineOpen_top _⟩ =
-        (H₀.ideal W).map W.1.topIso.inv.hom := by
+    have hH₀ideal : (H₀.comap W.val.ι).ideal ⟨⊤, isAffineOpen_top _⟩ =
+        (H₀.ideal W).map W.val.topIso.inv.hom := by
       rw [← map_topIso_ideal_top_comap_ι H₀ W, Ideal.map_map, ← CommRingCat.hom_comp,
         Iso.hom_inv_id, CommRingCat.hom_id, Ideal.map_id]
-    have hKle : K ≤ H₀.comap W.1.ι :=
+    have hKle : K ≤ H₀.comap W.val.ι :=
       le_of_isAffine (by rw [hKideal, hH₀ideal]; exact Ideal.map_mono hNle)
-    have hcomapK : (K.map W.1.ι ⊓ H₀).comap W.1.ι = K := by
+    have hcomapK : (K.map W.val.ι ⊓ H₀).comap W.val.ι = K := by
       rw [comap_inf_of_isOpenImmersion, comap_map, inf_eq_left.mpr hKle]
-    have hftK : (K.map W.1.ι ⊓ H₀).ofFiniteTypeOn W.1 := by
+    have hftK : (K.map W.val.ι ⊓ H₀).ofFiniteTypeOn W.val := by
       rw [ofFiniteTypeOn_iff_comap, hcomapK]
       intro U _
       rw [hKdef, ofIdealTop_ideal]
       exact Ideal.FG.map (Ideal.FG.map hNfg _) _
     obtain ⟨G, hGle, hGft, hGcomap⟩ :=
-      exists_finiteType_le_comap_eq (K.map W.1.ι ⊓ H₀) W.1 W.2.isCompact hftK
+      exists_finiteType_le_comap_eq (K.map W.val.ι ⊓ H₀) W.val W.property.isCompact hftK
     have hGideal : G.ideal W = N := by
       rw [← map_topIso_ideal_top_comap_ι G W, hGcomap, hcomapK, hKideal, Ideal.map_map,
         ← CommRingCat.hom_comp, Iso.inv_hom_id, CommRingCat.hom_id, Ideal.map_id]
@@ -441,8 +441,8 @@ theorem exists_finiteType_le_comap_eq_of_isAffineHom [CompactSpace X] {Z : Schem
   choose G hGle hGft hGideal using hpiece
   -- sum the pieces over a finite family of affine opens
   have key : ∀ t : Finset X.affineOpens, ∃ I : X.IdealSheafData, I ≤ H₀ ∧ I.ofFiniteType ∧
-      ∀ W ∈ t, (H₀.ideal W).map (j.appLE W.1 (j ⁻¹ᵁ W.1) le_rfl).hom ≤
-        (I.ideal W).map (j.appLE W.1 (j ⁻¹ᵁ W.1) le_rfl).hom := by
+      ∀ W ∈ t, (H₀.ideal W).map (j.appLE W.val (j ⁻¹ᵁ W.val) le_rfl).hom ≤
+        (I.ideal W).map (j.appLE W.val (j ⁻¹ᵁ W.val) le_rfl).hom := by
     intro t
     induction t using Finset.induction_on with
     | empty => exact ⟨⊥, bot_le, ofFiniteType_bot, by simp⟩
@@ -457,25 +457,25 @@ theorem exists_finiteType_le_comap_eq_of_isAffineHom [CompactSpace X] {Z : Schem
         · refine (hI W' hW').trans (Ideal.map_mono ?_)
           simp only [ideal_sup, Pi.sup_apply]
           exact le_sup_left
-  have hcov : (Set.univ : Set X) ⊆ ⋃ W : X.affineOpens, (W.1 : Set X) := by
+  have hcov : (Set.univ : Set X) ⊆ ⋃ W : X.affineOpens, (W.val : Set X) := by
     intro x _
     have hx : x ∈ (⊤ : X.Opens) := trivial
     rw [← iSup_affineOpens_eq_top X] at hx
     obtain ⟨W, hW⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
     exact Set.mem_iUnion.mpr ⟨W, hW⟩
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-    (fun W : X.affineOpens ↦ (W.1 : Set X)) (fun W ↦ W.1.isOpen) hcov
+    (fun W : X.affineOpens ↦ (W.val : Set X)) (fun W ↦ W.val.isOpen) hcov
   obtain ⟨I, hIle, hIft, hI⟩ := key t
   refine ⟨I, hIle, hIft, le_antisymm (comap_mono j hIle) ?_⟩
-  refine le_of_iSup_eq_top (fun W : t ↦ ⟨j ⁻¹ᵁ (W : X.affineOpens).1,
-    (W : X.affineOpens).2.preimage j⟩) ?_ fun W ↦ ?_
+  refine le_of_iSup_eq_top (fun W : t ↦ ⟨j ⁻¹ᵁ (W : X.affineOpens).val,
+    (W : X.affineOpens).property.preimage j⟩) ?_ fun W ↦ ?_
   · rw [eq_top_iff]
     intro z _
     obtain ⟨W, hWt, hW⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ (j z)))
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨W, hWt⟩, hW⟩
   · rw [ideal_comap_appLE H₀ j (W : X.affineOpens) _ le_rfl,
       ideal_comap_appLE I j (W : X.affineOpens) _ le_rfl]
-    exact hI _ W.2
+    exact hI _ W.property
 
 /-- **Transport of a blow-up centre along an affine morphism** (Stacks Project Tag 080E).
 

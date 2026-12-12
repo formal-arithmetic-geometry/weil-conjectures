@@ -154,7 +154,7 @@ theorem Ideal.exists_notMem_mul_mem_span_singleton_of_isIntegral {A B : Type*} [
     obtain ⟨Q, hQ, hQp, hQ'⟩ := Ideal.exists_ideal_over_prime_of_isIntegral p _ hle
     obtain ⟨u, hu, hui⟩ := hh Q ((hmem Q).mpr ⟨hQp, hQ'⟩)
     exact hu (hQ (Submodule.mem_colon.mpr fun i hi ↦ hui i hi))
-  obtain ⟨g, hg, hgp⟩ := IsConcreteLE.not_le_iff_exists.mp hle
+  obtain ⟨g, hg, hgp⟩ := not_le_iff_exists_mem_notMem.mp hle
   exact ⟨g, hgp, h, hhI, fun i hi ↦ Submodule.mem_colon.mp hg i hi⟩
 
 /-- If `M` becomes free after inverting `r`, then it is free over every localization of `R` away
@@ -355,20 +355,21 @@ lemma Scheme.IdealSheafData.IsInvertible.exists_notMem_mul_mem_span_singleton
     (q : Ideal Γ(X, U)) [q.IsPrime] :
     ∃ t ∉ q, ∃ x ∈ J.ideal U, (∀ i ∈ J.ideal U, t * i ∈ Ideal.span {x}) ∧
       ∀ b, x * b = 0 → ∃ n : ℕ, t ^ n * b = 0 := by
-  have hzU : U.2.fromSpec ⟨q, inferInstance⟩ ∈ U.1 := U.2.range_fromSpec.le ⟨_, rfl⟩
-  obtain ⟨W, hzW, σ, hσ, hWσ⟩ := hJ (U.2.fromSpec ⟨q, inferInstance⟩)
-  obtain ⟨t, t', htt', hzt⟩ := exists_basicOpen_le_affine_inter U.2 W.2 _ ⟨hzU, hzW⟩
+  have hzU : U.property.fromSpec ⟨q, inferInstance⟩ ∈ U.val := U.property.range_fromSpec.le ⟨_, rfl⟩
+  obtain ⟨W, hzW, σ, hσ, hWσ⟩ := hJ (U.property.fromSpec ⟨q, inferInstance⟩)
+  obtain ⟨t, t', htt', hzt⟩ := exists_basicOpen_le_affine_inter U.property W.property _ ⟨hzU, hzW⟩
   have htq : t ∉ q := by
-    have : (⟨q, inferInstance⟩ : PrimeSpectrum Γ(X, U)) ∈ U.2.fromSpec ⁻¹ᵁ X.basicOpen t := hzt
-    rwa [U.2.fromSpec_preimage_basicOpen] at this
-  have hle : X.basicOpen t ≤ W.1 := htt' ▸ X.basicOpen_le t'
+    have : (⟨q, inferInstance⟩ : PrimeSpectrum Γ(X, U)) ∈
+        U.property.fromSpec ⁻¹ᵁ X.basicOpen t := hzt
+    rwa [U.property.fromSpec_preimage_basicOpen] at this
+  have hle : X.basicOpen t ≤ W.val := htt' ▸ X.basicOpen_le t'
   have hρσ : (X.presheaf.map (homOfLE hle).op).hom σ ∈ nonZeroDivisors Γ(X, X.basicOpen t) := by
     let := (X.presheaf.map (homOfLE hle).op).hom.toAlgebra
-    have := W.2.isLocalization_of_eq_basicOpen t' (homOfLE hle) htt'
+    have := W.property.isLocalization_of_eq_basicOpen t' (homOfLE hle) htt'
     exact IsLocalization.map_nonZeroDivisors_le (Submonoid.powers t') _
       (Submonoid.mem_map_of_mem _ hσ)
   let := (X.presheaf.map (homOfLE (X.basicOpen_le t)).op).hom.toAlgebra
-  have := U.2.isLocalization_basicOpen t
+  have := U.property.isLocalization_basicOpen t
   have h1 : (J.ideal U).map (algebraMap Γ(X, U) Γ(X, X.basicOpen t)) =
       Ideal.span {(X.presheaf.map (homOfLE hle).op).hom σ} := by
     rw [RingHom.algebraMap_toAlgebra, J.map_ideal_basicOpen,
@@ -403,8 +404,8 @@ which is principal in the factorial local rings, hence near every point. -/
 theorem Scheme.isInvertible_vanishingIdeal_of_forall_eq_compl_basicOpen (Y : Scheme.{u})
     [IsLocallyNoetherian Y] [IsIntegral Y]
     (hY : ∀ y : Y, UniqueFactorizationMonoid (Y.presheaf.stalk y)) {Z : Set Y}
-    (hZ : IsClosed Z) (h : ∀ y : Y, ∃ V : Y.affineOpens, y ∈ V.1 ∧ ∃ a : Γ(Y, V), a ≠ 0 ∧
-      Z ∩ (V.1 : Set Y) = (Y.basicOpen a : Set Y)ᶜ ∩ V.1) :
+    (hZ : IsClosed Z) (h : ∀ y : Y, ∃ V : Y.affineOpens, y ∈ V.val ∧ ∃ a : Γ(Y, V), a ≠ 0 ∧
+      Z ∩ (V.val : Set Y) = (Y.basicOpen a : Set Y)ᶜ ∩ V.val) :
     (IdealSheafData.vanishingIdeal ⟨Z, hZ⟩).IsInvertible := by
   intro y
   obtain ⟨⟨V, hV⟩, hyV, a, ha, hZV⟩ := h y
@@ -451,8 +452,8 @@ support of an invertible ideal sheaf, namely its vanishing ideal. -/
 theorem Scheme.exists_isInvertible_support_eq_of_forall_eq_compl_basicOpen (Y : Scheme.{u})
     [IsLocallyNoetherian Y] [IsIntegral Y]
     (hY : ∀ y : Y, UniqueFactorizationMonoid (Y.presheaf.stalk y)) {Z : Set Y}
-    (hZ : IsClosed Z) (h : ∀ y : Y, ∃ V : Y.affineOpens, y ∈ V.1 ∧ ∃ a : Γ(Y, V), a ≠ 0 ∧
-      Z ∩ (V.1 : Set Y) = (Y.basicOpen a : Set Y)ᶜ ∩ V.1) :
+    (hZ : IsClosed Z) (h : ∀ y : Y, ∃ V : Y.affineOpens, y ∈ V.val ∧ ∃ a : Γ(Y, V), a ≠ 0 ∧
+      Z ∩ (V.val : Set Y) = (Y.basicOpen a : Set Y)ᶜ ∩ V.val) :
     ∃ E : Y.IdealSheafData, E.IsInvertible ∧ (E.support : Set Y) = Z :=
   ⟨_, Y.isInvertible_vanishingIdeal_of_forall_eq_compl_basicOpen hY hZ h,
     IdealSheafData.coe_support_vanishingIdeal _⟩
@@ -467,10 +468,10 @@ lemma IsAffineOpen.fromSpec_mem_basicOpen_iff {U : X.Opens} (hU : IsAffineOpen U
 /-- A point `P` of `Spec Γ(X, U)` lies in the support of `J` iff `J(U) ⊆ P`. -/
 lemma Scheme.IdealSheafData.fromSpec_mem_support_iff (J : X.IdealSheafData)
     (U : X.affineOpens) (P : PrimeSpectrum Γ(X, U)) :
-    U.2.fromSpec P ∈ J.support ↔ J.ideal U ≤ P.asIdeal := by
-  rw [mem_support_iff_of_mem (U.2.range_fromSpec.le ⟨P, rfl⟩), Scheme.mem_zeroLocus_iff]
+    U.property.fromSpec P ∈ J.support ↔ J.ideal U ≤ P.asIdeal := by
+  rw [mem_support_iff_of_mem (U.property.range_fromSpec.le ⟨P, rfl⟩), Scheme.mem_zeroLocus_iff]
   refine forall₂_congr fun i _ ↦ ?_
-  rw [U.2.fromSpec_mem_basicOpen_iff, not_not]
+  rw [U.property.fromSpec_mem_basicOpen_iff, not_not]
 
 /-- Let `f : X ⟶ Y` be a morphism, `V ⊆ Y` an affine open with affine preimage. A point `P` of
 `Spec Γ(Y, V)` lies in the image of the support of `J` iff `J(f⁻¹ V)` is contained in a prime of
@@ -490,7 +491,7 @@ lemma Scheme.IdealSheafData.fromSpec_mem_image_support_iff (f : X ⟶ Y) {V : Y.
       rw [Scheme.Hom.mem_preimage, hxP]
       exact hV.range_fromSpec.le ⟨P, rfl⟩
     obtain ⟨Q, rfl⟩ : x ∈ Set.range hU.fromSpec := hU.range_fromSpec ▸ hxU
-    refine ⟨Q.asIdeal, Q.2, ?_, (J.fromSpec_mem_support_iff ⟨_, hU⟩ Q).mp hx⟩
+    refine ⟨Q.asIdeal, Q.isPrime, ?_, (J.fromSpec_mem_support_iff ⟨_, hU⟩ Q).mp hx⟩
     rw [key] at hxP
     exact congrArg PrimeSpectrum.asIdeal (hV.fromSpec.isOpenEmbedding.injective hxP)
   · rintro ⟨q, hq, hqP, hJq⟩
@@ -545,7 +546,7 @@ theorem Scheme.Hom.exists_isInvertible_support_eq_image {X Y : Scheme.{u}} (f : 
     hV.range_fromSpec ▸ Y.basicOpen_le s hy'
   have hsP' : s ∉ P'.asIdeal := (hV.fromSpec_mem_basicOpen_iff P' s).mp hy'
   rw [IdealSheafData.fromSpec_mem_image_support_iff f hV hU, Opens.coe_inf, Set.mem_inter_iff]
-  refine (hiff P'.asIdeal P'.2 hsP').symm.trans
+  refine (hiff P'.asIdeal P'.isPrime hsP').symm.trans
     ⟨fun h ⟨_, hB⟩ ↦ (hV.fromSpec_mem_basicOpen_iff P' a).mp hB h, fun h ↦ ?_⟩
   by_contra ha
   exact h ⟨hy', (hV.fromSpec_mem_basicOpen_iff P' a).mpr ha⟩

@@ -59,7 +59,7 @@ lemma Proj.map_toSpecZero (f : 𝒜 →+*ᵍ ℬ)
       Proj.toSpecZero ℬ ≫ Spec.map (CommRingCat.ofHom f.gradeZeroRingHom) := by
   refine (Proj.mapAffineOpenCover f hf).openCover.hom_ext _ _ fun s ↦ ?_
   simp only [Scheme.AffineOpenCover.openCover_f, Proj.mapAffineOpenCover_f]
-  rw [Proj.awayι_comp_map_assoc f hf s.1.2 _ s.2.2, Proj.awayι_toSpecZero,
+  rw [Proj.awayι_comp_map_assoc f hf s.1.property _ s.2.property, Proj.awayι_toSpecZero,
     Proj.awayι_toSpecZero_assoc, ← Spec.map_comp, ← Spec.map_comp,
     ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp,
     HomogeneousLocalization.Away.map_comp_fromZeroRingHom]
@@ -69,7 +69,7 @@ lemma Proj.map_toSpecZero (f : 𝒜 →+*ᵍ ℬ)
 lemma Proj.iSup_basicOpen_homogeneous_eq_top :
     ⨆ i : Σ n : PNat, 𝒜 (n : ℕ), Proj.basicOpen 𝒜 (i.2 : A) = ⊤ := by
   rw [← Scheme.OpenCover.iSup_opensRange (Proj.affineOpenCover 𝒜).openCover]
-  exact iSup_congr fun i ↦ (Proj.opensRange_awayι 𝒜 _ i.2.2 i.1.2).symm
+  exact iSup_congr fun i ↦ (Proj.opensRange_awayι 𝒜 _ i.2.property i.1.property).symm
 
 /-- **`Proj` of a surjective graded ring homomorphism is a closed immersion.**
 
@@ -84,8 +84,8 @@ theorem Proj.isClosedImmersion_map (f : 𝒜 →+*ᵍ ℬ)
     IsClosedImmersion (Proj.map f hf) := by
   refine IsZariskiLocalAtTarget.of_iSup_eq_top (P := @IsClosedImmersion) _
     (Proj.iSup_basicOpen_homogeneous_eq_top (𝒜 := 𝒜)) fun i ↦ ?_
-  have hs : (i.2 : A) ∈ 𝒜 (i.1 : ℕ) := i.2.2
-  have hi : 0 < (i.1 : ℕ) := i.1.2
+  have hs : (i.2 : A) ∈ 𝒜 (i.1 : ℕ) := i.2.property
+  have hi : 0 < (i.1 : ℕ) := i.1.property
   have e : Arrow.mk (Proj.map f hf ∣_ (Proj.awayι 𝒜 (i.2 : A) hs hi).opensRange) ≅
       Arrow.mk (Spec.map (CommRingCat.ofHom (HomogeneousLocalization.Away.map f (i.2 : A)))) :=
     morphismRestrictArrowIso (Proj.map f hf) _ (Proj.awayι_comp_map f hf hi _ hs)

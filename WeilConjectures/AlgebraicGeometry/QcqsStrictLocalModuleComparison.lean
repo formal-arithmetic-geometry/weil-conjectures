@@ -39,7 +39,7 @@ noncomputable def qcqsStrictLocalNeighbourhoodSection
       (pullback.fst f (Scheme.strictLocalizationToBase s)).Etale.obj
         (f.Etale.obj ((Scheme.AffineEtale.Spec Y).obj
           ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj
-            j).1)) :=
+            j).obj)) :=
   MorphismProperty.Over.homMk
     (pullback.lift
       ((pullbackSymmetry f (Scheme.strictLocalizationToBase s)).hom ≫
@@ -61,7 +61,7 @@ noncomputable def qcqsStrictLocalSectionRestriction
     (F : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))
     (j : SmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)) :
     F.obj.obj (op (f.Etale.obj ((Scheme.AffineEtale.Spec Y).obj
-      ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1))) ⟶
+      ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).obj))) ⟶
     (Sheaf.Γ (pullback f (Scheme.strictLocalizationToBase s)).smallEtaleTopology
       (ModuleCat.{u + 1} Λ)).obj
       ((upperStar (ModuleCat.{u + 1} Λ)
@@ -69,7 +69,7 @@ noncomputable def qcqsStrictLocalSectionRestriction
   ((upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
     (pullback.fst f (Scheme.strictLocalizationToBase s))).unit.app F).hom.app
       (op (f.Etale.obj ((Scheme.AffineEtale.Spec Y).obj
-        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1))) ≫
+        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).obj))) ≫
     ((upperStar (ModuleCat.{u + 1} Λ)
       (pullback.fst f (Scheme.strictLocalizationToBase s))).obj F).obj.map
         (qcqsStrictLocalNeighbourhoodSection f s j).op ≫
@@ -93,8 +93,8 @@ def IsQcqsStrictLocalModuleComparison
   ∀ j : SmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s),
     (Scheme.pointSmallEtale s).toPresheafFiber
       ((Scheme.AffineEtale.Spec Y).obj
-        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1)
-      ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).2
+        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).obj)
+      ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).val
       ((lowerStar (ModuleCat.{u + 1} Λ) f).obj F).obj ≫ a =
         qcqsStrictLocalSectionRestriction Λ f s F j
 
@@ -114,7 +114,7 @@ theorem exists_qcqsStrictLocalModuleComparison
   classical
   let N := (equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse ⋙
     Scheme.strictHenselizationAffineInclusion s ⋙ ObjectProperty.ι
-      (fun n : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine n.1.left)
+      (fun n : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine n.obj.left)
   let : N.Initial := (Scheme.strictHenselizationAffineProperties s).1
   let P := ((lowerStar (ModuleCat.{u + 1} Λ) f).obj F).obj
   let stalkCocone := ((Scheme.pointSmallEtale s).presheafFiberCocone P).whisker N.op

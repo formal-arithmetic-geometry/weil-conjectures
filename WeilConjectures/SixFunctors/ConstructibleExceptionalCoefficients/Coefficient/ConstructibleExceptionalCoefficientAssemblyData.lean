@@ -44,8 +44,12 @@ variable (l : ℕ) [Fact l.Prime]
 def constructionInclusionShift (T : Scheme.{max u v}) (s : RingStage.{max u v} l) :
     (RingStage.inclusion.{u, v} l Ω T s).CommShift ℤ :=
   match s with
-  | .finite _ _ => inferInstance
-  | .integral _ => inferInstance
+  | .finite E n => @ObjectProperty.commShiftι _ _
+      (finiteTorConstructible l E.carrier n n.pos T) ℤ _ _
+      (finiteTriangulated l E n T).toIsStableUnderShift
+  | .integral E => @ObjectProperty.commShiftι _ _
+      (finiteTorConstructibleIntegral l E.carrier T) ℤ _ _
+      (integralTriangulated l E T).toIsStableUnderShift
 
 attribute [local instance] constructionInclusionShift
 

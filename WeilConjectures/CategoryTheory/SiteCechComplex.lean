@@ -332,7 +332,7 @@ theorem cochainsMap_comm {F G : Cᵒᵖ ⥤ AddCommGrpCat.{r}} (φ : F ⟶ G) (p
 Source: Stacks 03AP. -/
 noncomputable def complexMap {F G : Cᵒᵖ ⥤ AddCommGrpCat.{r}} (φ : F ⟶ G) :
     S.complex F ⟶ S.complex G :=
-  CochainComplex.ofHom (S.cochainsMap φ) (S.cochainsMap_comm φ)
+  CochainComplex.ofHom (S.cochainsMap φ) fun p ↦ (S.cochainsMap_comm φ p).symm
 
 /-- Identity transformations act as identities on the Čech complex. Source: Stacks 03AO. -/
 theorem complexMap_id (F : Cᵒᵖ ⥤ AddCommGrpCat.{r}) :
@@ -428,6 +428,7 @@ private noncomputable def comparisonMapOf (S' : SiteCechComplex f hom)
       apply AddCommGrpCat.ext
       intro s
       funext t
+      symm
       change (∑ j : Fin (p + 2), (-1 : ℤ) ^ j.val •
         F.map (S'.indexMap t j.succAbove).op
           (F.map (i p (t ∘ j.succAbove)).op (s (t ∘ j.succAbove)))) =

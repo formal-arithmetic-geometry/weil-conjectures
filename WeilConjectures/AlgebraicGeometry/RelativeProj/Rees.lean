@@ -45,8 +45,8 @@ noncomputable def reesCoeff (I : Ideal A) (n : ℕ) : reesGrading I n →ₗ[A] 
 
 lemma reesCoeff_injective (I : Ideal A) (n : ℕ) : Function.Injective (reesCoeff I n) := by
   intro F G hFG
-  obtain ⟨a, ha, hF⟩ := (mem_reesGrading_iff_exists I).mp F.2
-  obtain ⟨b, hb, hG⟩ := (mem_reesGrading_iff_exists I).mp G.2
+  obtain ⟨a, ha, hF⟩ := (mem_reesGrading_iff_exists I).mp F.property
+  obtain ⟨b, hb, hG⟩ := (mem_reesGrading_iff_exists I).mp G.property
   have hab : a = b := by
     simpa [reesCoeff, hF, hG] using hFG
   subst hab
@@ -91,7 +91,7 @@ theorem reesGrading.isGradedBaseChangeAlong_hom (φ : A →+* B) (hφ : φ.Flat)
     exact hcoeff x
   have hsurj : Function.Surjective (f.liftBaseChange B) := by
     intro z
-    obtain ⟨b, hb, hz⟩ := (mem_reesGrading_iff_exists J).mp z.2
+    obtain ⟨b, hb, hz⟩ := (mem_reesGrading_iff_exists J).mp z.property
     have hb' : b ∈ (I ^ n).map φ := by rwa [Ideal.map_pow, h]
     suffices ∀ (b : B) (hb' : b ∈ (I ^ n).map φ), ∃ x,
         ((f.liftBaseChange B x : reesGrading J n) : reesAlgebra J) =
@@ -135,7 +135,7 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 lemma flat_presheaf_map {U V : X.affineOpens} (h : U ≤ V) :
     (X.presheaf.map (homOfLE (X := X.Opens) h).op).hom.Flat := by
   have := HasRingHomProperty.appLE (P := @Flat) (𝟙 X) inferInstance V U
-    (show U.1 ≤ (𝟙 X) ⁻¹ᵁ V.1 from h)
+    (show U.val ≤ (𝟙 X) ⁻¹ᵁ V.val from h)
   rwa [Scheme.Hom.appLE, Scheme.Hom.id_app, Category.id_comp] at this
 
 /-- The **Rees algebra** `⨁ₙ Iⁿ` of a quasi-coherent ideal, as a quasi-coherent graded algebra:
@@ -150,8 +150,8 @@ noncomputable def reesData : X.GradedAlgebraData where
   res h := reesGrading.hom (X.presheaf.map (homOfLE (X := X.Opens) h).op).hom (I.map_ideal h)
   res_id U x := by
     have e : (X.presheaf.map (homOfLE (X := X.Opens) (le_refl U)).op).hom =
-        RingHom.id Γ(X, U.1) := by
-      rw [show homOfLE (X := X.Opens) (le_refl U) = 𝟙 U.1 from Subsingleton.elim _ _,
+        RingHom.id Γ(X, U.val) := by
+      rw [show homOfLE (X := X.Opens) (le_refl U) = 𝟙 U.val from Subsingleton.elim _ _,
         op_id, X.presheaf.map_id, CommRingCat.hom_id]
     exact DFunLike.congr_fun ((reesGrading.hom_congr e _).trans reesGrading.hom_id) x
   res_res {U V W} h₁ h₂ x := by
@@ -172,7 +172,7 @@ lemma toOpen_reesData (U : X.affineOpens) :
   exact congrArg (· ≫ _) (Proj.toSpecOfAlgebra_reesGrading (I.ideal U))
 
 lemma isPullback_blowupι_reesData (U : X.affineOpens) :
-    IsPullback (I.reesData.toOpen U) (I.blowupι U) U.1.ι I.blowupMap := by
+    IsPullback (I.reesData.toOpen U) (I.blowupι U) U.val.ι I.blowupMap := by
   rw [toOpen_reesData]
   exact I.isPullback_blowupι U
 
@@ -206,11 +206,11 @@ variable (U : X.affineOpens)
 affine open `U`, i.e. `I(U)ᵐ ⊗_{Γ(X, U)} I(U)ⁿ → I(U)ᵐ⁺ⁿ`, `x ⊗ y ↦ xy`. These are the
 multiplication maps of the sheaf Rees algebra `reesData`. -/
 noncomputable def powMulMap (m n : ℕ) :
-    (I ^ m).ideal U ⊗[Γ(X, U.1)] (I ^ n).ideal U →ₗ[Γ(X, U.1)] (I ^ (m + n)).ideal U :=
-  TensorProduct.lift (LinearMap.mk₂ Γ(X, U.1)
-    (fun x y ↦ ⟨x.1 * y.1, by
+    (I ^ m).ideal U ⊗[Γ(X, U.val)] (I ^ n).ideal U →ₗ[Γ(X, U.val)] (I ^ (m + n)).ideal U :=
+  TensorProduct.lift (LinearMap.mk₂ Γ(X, U.val)
+    (fun x y ↦ ⟨x.val * y.val, by
       rw [ideal_pow, Pi.pow_apply, pow_add]
-      exact Ideal.mul_mem_mul x.2 y.2⟩)
+      exact Ideal.mul_mem_mul x.property y.property⟩)
     (fun x x' y ↦ Subtype.ext (add_mul _ _ _))
     (fun r x y ↦ Subtype.ext (smul_mul_assoc _ _ _))
     (fun x y y' ↦ Subtype.ext (mul_add _ _ _))
@@ -218,15 +218,15 @@ noncomputable def powMulMap (m n : ℕ) :
 
 @[simp]
 lemma coe_powMulMap_tmul {m n : ℕ} (x : (I ^ m).ideal U) (y : (I ^ n).ideal U) :
-    (I.powMulMap U m n (x ⊗ₜ y) : Γ(X, U.1)) = x * y :=
+    (I.powMulMap U m n (x ⊗ₜ y) : Γ(X, U.val)) = x * y :=
   rfl
 
 /-- The unit `𝒪_X → I⁰` over an affine open `U`. -/
-noncomputable def powZeroUnit : Γ(X, U.1) →ₗ[Γ(X, U.1)] (I ^ 0).ideal U :=
+noncomputable def powZeroUnit : Γ(X, U.val) →ₗ[Γ(X, U.val)] (I ^ 0).ideal U :=
   LinearMap.codRestrict _ LinearMap.id fun r ↦ by simp
 
 @[simp]
-lemma coe_powZeroUnit (r : Γ(X, U.1)) : (I.powZeroUnit U r : Γ(X, U.1)) = r :=
+lemma coe_powZeroUnit (r : Γ(X, U.val)) : (I.powZeroUnit U r : Γ(X, U.val)) = r :=
   rfl
 
 /-- **Associativity of ideal-power multiplication**: over every affine open `U`, the
@@ -238,32 +238,33 @@ theorem powMulMap_assoc (m n k : ℕ) :
         TensorProduct.map (I.powMulMap U m n) LinearMap.id) =
       Submodule.subtype _ ∘ₗ I.powMulMap U m (n + k) ∘ₗ
         TensorProduct.map LinearMap.id (I.powMulMap U n k) ∘ₗ
-        (TensorProduct.assoc Γ(X, U.1) _ _ _).toLinearMap :=
-  TensorProduct.ext_threefold fun x y z ↦ mul_assoc (x : Γ(X, U.1)) y z
+        (TensorProduct.assoc Γ(X, U.val) _ _ _).toLinearMap :=
+  TensorProduct.ext_threefold fun x y z ↦ mul_assoc (x : Γ(X, U.val)) y z
 
 /-- The unit laws of the ideal-power multiplication (left unit). -/
 theorem powMulMap_powZeroUnit_left (n : ℕ) :
     (Submodule.subtype _ ∘ₗ I.powMulMap U 0 n ∘ₗ
         TensorProduct.map (I.powZeroUnit U) LinearMap.id) =
-      Submodule.subtype _ ∘ₗ (TensorProduct.lid Γ(X, U.1) _).toLinearMap :=
-  TensorProduct.ext' fun r y ↦ (smul_eq_mul r (y : Γ(X, U.1))).symm
+      Submodule.subtype _ ∘ₗ (TensorProduct.lid Γ(X, U.val) _).toLinearMap :=
+  TensorProduct.ext' fun r y ↦ (smul_eq_mul r (y : Γ(X, U.val))).symm
 
 /-- The unit laws of the ideal-power multiplication (right unit). -/
 theorem powMulMap_powZeroUnit_right (n : ℕ) :
     (Submodule.subtype _ ∘ₗ I.powMulMap U n 0 ∘ₗ
         TensorProduct.map LinearMap.id (I.powZeroUnit U)) =
-      Submodule.subtype _ ∘ₗ (TensorProduct.rid Γ(X, U.1) _).toLinearMap :=
+      Submodule.subtype _ ∘ₗ (TensorProduct.rid Γ(X, U.val) _).toLinearMap :=
   TensorProduct.ext' fun y r ↦ by
     simp only [LinearMap.coe_comp, Function.comp_apply, TensorProduct.map_tmul,
       LinearMap.id_coe, id_eq, Submodule.coe_subtype, coe_powMulMap_tmul, coe_powZeroUnit,
-      LinearEquiv.coe_coe, TensorProduct.rid_tmul, Submodule.coe_smul, smul_eq_mul]
+      LinearEquiv.coe_toLinearMap, TensorProduct.rid_tmul, Submodule.coe_smul, smul_eq_mul]
     exact mul_comm _ _
 
 /-- The degree-`n` piece of `reesData` over `U` is `I(U)ⁿ`, and multiplication of `reesData`
 restricts on homogeneous pieces to the multiplication maps `powMulMap`. -/
 lemma reesMonomial_mul_reesMonomial {m n : ℕ} (x : (I ^ m).ideal U) (y : (I ^ n).ideal U) :
-    reesMonomial (I.ideal U) x.1 x.2 * reesMonomial (I.ideal U) y.1 y.2 =
-      reesMonomial (I.ideal U) (I.powMulMap U m n (x ⊗ₜ y)).1 (I.powMulMap U m n (x ⊗ₜ y)).2 :=
+    reesMonomial (I.ideal U) x.val x.property * reesMonomial (I.ideal U) y.val y.property =
+      reesMonomial (I.ideal U) (I.powMulMap U m n (x ⊗ₜ y)).val (I.powMulMap U m n (x ⊗ₜ
+          y)).property :=
   reesMonomial_mul _ _ _ _ _
 
 end PowMul

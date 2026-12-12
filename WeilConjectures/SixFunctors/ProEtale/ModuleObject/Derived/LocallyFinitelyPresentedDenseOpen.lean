@@ -159,8 +159,8 @@ theorem isLocallyFinitelyPresented_upperStar_ι_of_forall_mem {X : Scheme.{u}} {
     IsLocallyFinitelyPresented (condensedRingObj Λ U) ((U.ι)^*⟦Λ⟧.obj M) := by
   let 𝒰 := (Cover.mkOfCovers ι (fun i ↦ (W i).toScheme) (fun i ↦ X.homOfLE (hWU i))
     (P := @IsOpenImmersion) fun x ↦
-      have ⟨i, hi⟩ := hU x.1 x.2
-      ⟨i, ⟨x.1, hi⟩, Subtype.ext (Scheme.homOfLE_apply _ _)⟩).weaken
+      have ⟨i, hi⟩ := hU x.val x.property
+      ⟨i, ⟨x.val, hi⟩, Subtype.ext (Scheme.homOfLE_apply _ _)⟩).weaken
         zariskiPrecoverage_le_proetalePrecoverage
   refine isLocallyFinitelyPresented_of_cover 𝒰 fun i ↦ ?_
   -- We factor `𝒰.f i ≫ U.ι` through `(W i).ι` rather than identify `𝒰.f i` with the inclusion
@@ -168,9 +168,9 @@ theorem isLocallyFinitelyPresented_upperStar_ι_of_forall_mem {X : Scheme.{u}} {
   have hr : Set.range (𝒰.f i ≫ U.ι) ⊆ Set.range (W i).ι := by
     rw [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, Scheme.Opens.range_ι]
     rintro _ ⟨_, ⟨z, rfl⟩, rfl⟩
-    have e : ((𝒰.f i) z).1 = z.1 := Scheme.homOfLE_apply (hWU i) z
+    have e : ((𝒰.f i) z).val = z.val := Scheme.homOfLE_apply (hWU i) z
     rw [Scheme.Opens.ι_apply, e]
-    exact z.2
+    exact z.property
   exact isLocallyFinitelyPresented_upperStar_upperStar_of_comm Λ
     (IsOpenImmersion.lift_fac (W i).ι _ hr) (hW i)
 

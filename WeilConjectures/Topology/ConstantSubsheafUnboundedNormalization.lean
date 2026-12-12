@@ -112,17 +112,17 @@ theorem constantSubsheaf_unbounded_normalization
           (AddCommGrpCat.of (ULift.{u} ℤ)))).app
         (op ((Opens.map (U).inclusion').obj (U))) (ULift.up 1)))
   let P := {S : Finset (Fin n) // S.Nonempty}
-  have hq (S : P) : ∃ q : E (S.1.inf A) ⟶ K,
-      (ι ≫ isoC.hom).hom.app (op (S.1.inf A))
-        (q.hom.app (op (S.1.inf A)) (unit (S.1.inf A))) =
+  have hq (S : P) : ∃ q : E (S.val.inf A) ⟶ K,
+      (ι ≫ isoC.hom).hom.app (op (S.val.inf A))
+        (q.hom.app (op (S.val.inf A)) (unit (S.val.inf A))) =
       (toSheafify (Opens.grothendieckTopology X)
       ((Functor.const (Opens X)ᵒᵖ).obj (AddCommGrpCat.of (ULift.{u} ℤ)))).app
-      (op (S.1.inf A)) (ULift.up ((S.1.gcd c : ℕ) : ℤ)) := by
-    exact constantSubsheaf_gcd_component X K C ι isoC n A c f hv S.1
+      (op (S.val.inf A)) (ULift.up ((S.val.gcd c : ℕ) : ℤ)) := by
+    exact constantSubsheaf_gcd_component X K C ι isoC n A c f hv S.val
   choose q hqvalue using hq
   let I := Fin n ⊕ P
-  let B : I → Opens X := Sum.elim A (fun S ↦ S.1.inf A)
-  let d : I → ℕ := Sum.elim c (fun S ↦ S.1.gcd c)
+  let B : I → Opens X := Sum.elim A (fun S ↦ S.val.inf A)
+  let d : I → ℕ := Sum.elim c (fun S ↦ S.val.gcd c)
   let t : ∀ i : I, E (B i) ⟶ K := fun i ↦
     match i with
     | .inl j => f j
@@ -130,12 +130,12 @@ theorem constantSubsheaf_unbounded_normalization
   have hB (i : I) : IsCompact (B i : Set X) := by
     cases i with
     | inl j => exact hA j
-    | inr S => exact compact_finset_inf X hqc A hA S.1 S.2
+    | inr S => exact compact_finset_inf X hqc A hA S.val S.property
   have hd (i : I) : 0 < d i := by
     cases i with
     | inl j => exact hc j
     | inr S =>
-      obtain ⟨j, hj⟩ := S.2
+      obtain ⟨j, hj⟩ := S.property
       exact Nat.pos_of_ne_zero (Finset.gcd_ne_zero_iff.mpr ⟨j, hj, (hc j).ne'⟩)
   have ht (i : I) :
       (ι ≫ isoC.hom).hom.app (op (B i))
@@ -154,9 +154,9 @@ theorem constantSubsheaf_unbounded_normalization
       cases i with
       | inl j => exact ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j, hi⟩⟩
       | inr T =>
-        obtain ⟨j, hj⟩ := T.2
+        obtain ⟨j, hj⟩ := T.property
         exact ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j,
-          (mem_finset_inf A T.1 x).mp hi j hj⟩⟩
+          (mem_finset_inf A T.val x).mp hi j hj⟩⟩
     refine ⟨Sum.inr ⟨S, hS⟩, ?_, ?_⟩
     · exact (mem_finset_inf A S x).mpr (fun j hj ↦ (Finset.mem_filter.mp hj).2)
     · intro j hj
@@ -167,7 +167,7 @@ theorem constantSubsheaf_unbounded_normalization
         apply Finset.dvd_gcd
         intro j hjT
         exact Finset.gcd_dvd (Finset.mem_filter.mpr ⟨Finset.mem_univ j,
-          (mem_finset_inf A T.1 x).mp hj j hjT⟩)
+          (mem_finset_inf A T.val x).mp hj j hjT⟩)
   let m := Fintype.card I
   let e : I ≃ Fin m := Fintype.equivFin I
   let A' : Fin m → Opens X := fun i ↦ B (e.symm i)

@@ -58,11 +58,11 @@ theorem selfExt_tor_dual_chart
           (S.obj B ⊗ S.obj B))
     ∃ κ : (Scheme.Modules.tensorPullback i).obj G ⟶ Scheme.Modules.dual Q,
       ∀ (V : Z.Opens) (U : Y.affineOpens)
-        (_hU : ∃ (m : ℕ) (f : Fin m → Γ(Y, U.1)),
+        (_hU : ∃ (m : ℕ) (f : Fin m → Γ(Y, U.val)),
           Ideal.span (Set.range f) = i.ker.ideal U ∧
             RingTheory.Sequence.IsKoszulRegular f),
         IsIso (((Scheme.Modules.restrictFunctor V.ι).map κ).over
-          (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.1))) := by
+          (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.val))) := by
   obtain ⟨T, J, hJ, e0, eG, eQ, hcharts⟩ :=
     exists_selfExt_tor_resolution_model.{u, w} i n
   let eD := (Functor.uncurry.obj (SheafOfModules.homFunctor Z.sheaf)).mapIso
@@ -72,10 +72,10 @@ theorem selfExt_tor_dual_chart
   intro V U hU
   obtain ⟨hI, hT⟩ := hcharts V U hU
   have hε : IsIso (((Scheme.Modules.restrictFunctor V.ι).map ε).over
-      (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.1))) :=
+      (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.val))) :=
     homologyEvaluation_isIso Z T J (n : ℤ) hJ V _ hI hT
   change IsIso ((SheafOfModules.overFunctor V.toScheme.ringCatSheaf
-    (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.1))).map
+    (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.val))).map
       ((Scheme.Modules.restrictFunctor V.ι).map (eG.hom ≫ ε ≫ eD.hom)))
   rw [Functor.map_comp, Functor.map_comp, Functor.map_comp, Functor.map_comp]
   infer_instance

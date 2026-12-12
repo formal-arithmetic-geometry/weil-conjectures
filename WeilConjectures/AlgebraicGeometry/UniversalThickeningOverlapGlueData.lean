@@ -65,7 +65,7 @@ theorem universalFirstOrderThickening_overlapGlueData
     apply (lift k k).unique
     · exact ht k k
     · simp only [Category.id_comp, Category.comp_id,
-        pullbackSymmetry_hom_of_mono_eq, and_self]
+        pullbackSymmetry_of_mono_eq, Iso.refl_hom, and_self]
   obtain ⟨t', ht_fac, ht_cocycle⟩ :=
     universalFirstOrderThickening_overlapCocycle h C Z' i h' V f s hf Hs hsf hrange
       t htbase htsource

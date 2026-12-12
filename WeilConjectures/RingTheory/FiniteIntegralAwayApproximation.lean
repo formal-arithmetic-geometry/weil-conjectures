@@ -39,12 +39,12 @@ theorem exists_finite_integral_away_approximation
     (hloc : Function.Bijective
       (Localization.awayMap (integralClosure A B).val.toRingHom g)) :
     ∃ (D : Subalgebra A B) (_ : Module.Finite A D) (b : D),
-      b.1 = g.1 ∧ IsIdempotentElem (Ideal.Quotient.mk (I.map (algebraMap A D)) b) ∧
+      b.val = g.val ∧ IsIdempotentElem (Ideal.Quotient.mk (I.map (algebraMap A D)) b) ∧
       Function.Bijective (Localization.awayMap D.val.toRingHom b) := by
   classical
   let S := integralClosure A B
   let : Algebra.IsIntegral A S := ⟨fun x ↦
-    (isIntegral_algHom_iff S.val Subtype.val_injective).mp x.2⟩
+    (isIntegral_algHom_iff S.val Subtype.val_injective).mp x.property⟩
   obtain ⟨s, hs⟩ := Algebra.FiniteType.out (R := A) (A := B)
   have hsurj := Localization.awayMap_surjective_iff.mp hloc.2
   choose y m hym using hsurj
@@ -67,20 +67,20 @@ theorem exists_finite_integral_away_approximation
     · rw [Finsupp.notMem_support_iff.mp ha]
       exact T.zero_mem
   let c : ↥(I : Set A) → T := fun a ↦ ⟨l a, hcoeff a⟩
-  have hz : (∑ a ∈ l.support, c a * algebraMap A T a.1) = g' * g' - g' := by
+  have hz : (∑ a ∈ l.support, c a * algebraMap A T a.val) = g' * g' - g' := by
     apply Subtype.ext
     simpa [c, Finsupp.sum, smul_eq_mul] using hl
   have hzmem : g' * g' - g' ∈ I.map (algebraMap A T) := by
     rw [← hz]
     exact sum_mem (fun a _ ↦
-      Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ a.2))
+      Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ a.property))
   let D := T.map S.val
   let f : T ≃ₐ[A] D := T.equivMapOfInjective S.val Subtype.val_injective
   let b := f g'
   let : Module.Finite A T := Algebra.finite_adjoin_of_finite_of_isIntegral
     t.finite_toSet (fun x _ ↦ Algebra.IsIntegral.isIntegral x)
   have hD : Module.Finite A D := Module.Finite.of_surjective f.toLinearMap f.surjective
-  have hbg : b.1 = g.1 := rfl
+  have hbg : b.val = g.val := rfl
   have hb : IsIdempotentElem (Ideal.Quotient.mk (I.map (algebraMap A D)) b) := by
     rw [IsIdempotentElem, ← map_mul, Ideal.Quotient.eq]
     have hm : (I.map (algebraMap A T)).map f.toRingHom = I.map (algebraMap A D) := by
@@ -91,18 +91,18 @@ theorem exists_finite_integral_away_approximation
     simpa [b] using h
   refine ⟨D, hD, b, hbg, hb,
     IsLocalization.map_injective_of_injective _ _ _ Subtype.val_injective, ?_⟩
-  have hgen : (IsScalarTower.toAlgHom A B (Localization.Away b.1)).range ≤
+  have hgen : (IsScalarTower.toAlgHom A B (Localization.Away b.val)).range ≤
       (Localization.awayMapₐ D.val b).range := by
     rw [← Algebra.map_top, ← hs, Subalgebra.map_le, Algebra.adjoin_le_iff]
     intro x hx
-    suffices ∃ a ∈ D, ∃ n, b.1 ^ n ∈ D ∧
-        ∃ k, b.1 ^ k * a = b.1 ^ k * (x * b.1 ^ n) by
+    suffices ∃ a ∈ D, ∃ n, b.val ^ n ∈ D ∧
+        ∃ k, b.val ^ k * a = b.val ^ k * (x * b.val ^ n) by
       simpa [(IsLocalization.mk'_surjective (.powers b)).exists,
-        (IsLocalization.mk'_surjective (.powers b.1)).forall, Localization.awayMapₐ,
+        (IsLocalization.mk'_surjective (.powers b.val)).forall, Localization.awayMapₐ,
         IsLocalization.Away.map, IsLocalization.map_mk', Submonoid.mem_powers_iff,
         Subtype.ext_iff, IsLocalization.mk'_eq_iff_eq_mul, ← map_mul, ← map_pow,
-        IsLocalization.eq_iff_exists (.powers b.1), Subalgebra.val]
-    refine ⟨(y x).1, ?_, m x, pow_mem b.2 _, 0, ?_⟩
+        IsLocalization.eq_iff_exists (.powers b.val), Subalgebra.val]
+    refine ⟨(y x).val, ?_, m x, pow_mem b.property _, 0, ?_⟩
     · exact ⟨y x, ht (Finset.mem_insert_of_mem (Finset.mem_union_left _
         (Finset.mem_image.mpr ⟨x, hx, rfl⟩))), rfl⟩
     · simpa [hbg, mul_comm] using hym x

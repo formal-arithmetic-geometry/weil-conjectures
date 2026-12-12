@@ -316,15 +316,15 @@ lemma forall_exists_comp_eq_iff {Y Z : DiscreteModule.{w} G} (p : Y ⟶ Z) :
   constructor
   · intro h z hz
     obtain ⟨ψ, hψ⟩ := h ((homIntTrivialEquiv Z).symm ⟨z, hz⟩)
-    refine ⟨(homIntTrivialEquiv Y ψ).1, (homIntTrivialEquiv Y ψ).2, ?_⟩
-    have := congrArg (fun φ ↦ (homIntTrivialEquiv Z φ).1) hψ
+    refine ⟨(homIntTrivialEquiv Y ψ).val, (homIntTrivialEquiv Y ψ).property, ?_⟩
+    have := congrArg (fun φ ↦ (homIntTrivialEquiv Z φ).val) hψ
     simp only [AddEquiv.apply_symm_apply] at this
     exact this
   · intro h φ
-    obtain ⟨y, hy, hpy⟩ := h (homIntTrivialEquiv Z φ).1 (homIntTrivialEquiv Z φ).2
+    obtain ⟨y, hy, hpy⟩ := h (homIntTrivialEquiv Z φ).val (homIntTrivialEquiv Z φ).property
     refine ⟨(homIntTrivialEquiv Y).symm ⟨y, hy⟩, (homIntTrivialEquiv Z).injective
       (Subtype.ext ?_)⟩
-    change p.hom.hom.hom ((homIntTrivialEquiv Y ((homIntTrivialEquiv Y).symm ⟨y, hy⟩)).1) = _
+    change p.hom.hom.hom ((homIntTrivialEquiv Y ((homIntTrivialEquiv Y).symm ⟨y, hy⟩)).val) = _
     rw [AddEquiv.apply_symm_apply]
     exact hpy
 
@@ -338,7 +338,7 @@ def toCoind₁ : X ⟶ (coind₁ G).obj X.obj.V :=
 
 @[simp]
 lemma toCoind₁_apply (x : X.obj.V) (g : G) :
-    ((toCoind₁ X).hom.hom.hom x).1 g = (X.obj.ρ g).asHom.hom x :=
+    ((toCoind₁ X).hom.hom.hom x).val g = (X.obj.ρ g).asHom.hom x :=
   rfl
 
 lemma injective_toCoind₁ : Function.Injective (toCoind₁ X).hom.hom.hom :=
@@ -349,7 +349,7 @@ def toCoind₁Range : AddSubgroup ((coind₁ G).obj X.obj.V).obj.V :=
   (toCoind₁ X).hom.hom.hom.range
 
 lemma mem_toCoind₁Range_iff (f : ((coind₁ G).obj X.obj.V).obj.V) :
-    f ∈ toCoind₁Range X ↔ ∃ x, ∀ g, f.1 g = (X.obj.ρ g).asHom.hom x := by
+    f ∈ toCoind₁Range X ↔ ∃ x, ∀ g, f.val g = (X.obj.ρ g).asHom.hom x := by
   constructor
   · rintro ⟨x, rfl⟩
     exact ⟨x, fun g ↦ rfl⟩
@@ -393,7 +393,7 @@ lemma coker₁_ρ_mk (g : G) (f : ((coind₁ G).obj X.obj.V).obj.V) :
 
 lemma coker₁_mk_eq_mk_iff (f f' : ((coind₁ G).obj X.obj.V).obj.V) :
     (QuotientAddGroup.mk f : (coker₁ X).obj.V) = QuotientAddGroup.mk f' ↔
-      ∃ y, ∀ x, f.1 x - f'.1 x = (X.obj.ρ x).asHom.hom y := by
+      ∃ y, ∀ x, f.val x - f'.val x = (X.obj.ρ x).asHom.hom y := by
   rw [QuotientAddGroup.eq_iff_sub_mem, mem_toCoind₁Range_iff]
   exact Iff.rfl
 
@@ -424,23 +424,23 @@ def subAction : Action AddCommGrpCat.{max u w} G where
   V := AddCommGrpCat.of S
   ρ :=
     { toFun g := .of <| AddCommGrpCat.ofHom (((X.obj.ρ g).asHom.hom.comp S.subtype).codRestrict S
-        fun x ↦ hS g x x.2)
+        fun x ↦ hS g x x.property)
       map_one' := End.ext <| AddCommGrpCat.ext fun x ↦ Subtype.ext (by simp [End.one_asHom])
       map_mul' a b := End.ext <| AddCommGrpCat.ext fun x ↦
         Subtype.ext (by simp [End.mul_asHom]) }
 
 /-- The discrete submodule given by a stable subgroup. -/
 def sub : DiscreteModule.{w} G :=
-  ⟨subAction X S hS, fun x ↦ Subgroup.isOpen_mono (H₁ := X.obj.stabilizer x.1)
-    (fun _ (hg : _ = _) ↦ Subtype.ext hg) (X.isOpen_stabilizer x.1)⟩
+  ⟨subAction X S hS, fun x ↦ Subgroup.isOpen_mono (H₁ := X.obj.stabilizer x.val)
+    (fun _ (hg : _ = _) ↦ Subtype.ext hg) (X.isOpen_stabilizer x.val)⟩
 
 /-- Restriction of the values of a smooth function lying in `S`. -/
-def smoothFunctionsCodRestrict (φ : smoothFunctions G X.obj.V) (h : ∀ y, φ.1 y ∈ S) :
+def smoothFunctionsCodRestrict (φ : smoothFunctions G X.obj.V) (h : ∀ y, φ.val y ∈ S) :
     smoothFunctions G S :=
-  ⟨fun y ↦ ⟨φ.1 y, h y⟩, Subgroup.isOpen_mono (H₁ := rightStab G φ.1)
-    (fun _ hg x ↦ Subtype.ext (hg x)) φ.2⟩
+  ⟨fun y ↦ ⟨φ.val y, h y⟩, Subgroup.isOpen_mono (H₁ := rightStab G φ.val)
+    (fun _ hg x ↦ Subtype.ext (hg x)) φ.property⟩
 
-lemma smoothFunctionsMap_codRestrict (φ : smoothFunctions G X.obj.V) (h : ∀ y, φ.1 y ∈ S) :
+lemma smoothFunctionsMap_codRestrict (φ : smoothFunctions G X.obj.V) (h : ∀ y, φ.val y ∈ S) :
     smoothFunctionsMap S.subtype (smoothFunctionsCodRestrict X S φ h) = φ :=
   rfl
 
@@ -448,7 +448,7 @@ lemma smoothFunctionsMap_codRestrict (φ : smoothFunctions G X.obj.V) (h : ∀ y
 def coker₁SubMap : (coker₁ (sub X S hS)).obj.V →+ (coker₁ X).obj.V :=
   QuotientAddGroup.map _ _ (smoothFunctionsMap S.subtype) (by
     rintro _ ⟨x, rfl⟩
-    exact ⟨x.1, rfl⟩)
+    exact ⟨x.val, rfl⟩)
 
 lemma coker₁SubMap_mk (f : ((coind₁ G).obj (sub X S hS).obj.V).obj.V) :
     coker₁SubMap X S hS (QuotientAddGroup.mk f) =
@@ -468,10 +468,10 @@ lemma injective_coker₁SubMap : Function.Injective (coker₁SubMap X S hS) := b
   rw [coker₁SubMap_mk, QuotientAddGroup.eq_zero_iff, mem_toCoind₁Range_iff] at hc
   obtain ⟨m, hm⟩ := hc
   rw [QuotientAddGroup.eq_zero_iff, mem_toCoind₁Range_iff]
-  refine ⟨f.1 1, fun x ↦ Subtype.ext ?_⟩
-  have hx : Subtype.val (f.1 x) = (X.obj.ρ x).asHom.hom m := hm x
-  have h1 : Subtype.val (f.1 1) = (X.obj.ρ 1).asHom.hom m := hm 1
-  change Subtype.val (f.1 x) = (X.obj.ρ x).asHom.hom (Subtype.val (f.1 1))
+  refine ⟨f.val 1, fun x ↦ Subtype.ext ?_⟩
+  have hx : Subtype.val (f.val x) = (X.obj.ρ x).asHom.hom m := hm x
+  have h1 : Subtype.val (f.val 1) = (X.obj.ρ 1).asHom.hom m := hm 1
+  change Subtype.val (f.val x) = (X.obj.ρ x).asHom.hom (Subtype.val (f.val 1))
   rw [hx, h1, ρ_one_apply]
 
 end sub
@@ -492,8 +492,8 @@ lemma finite_range_of_forall_mul_eq {A : Type*} (f : G → A) (U : Subgroup G)
   exact ⟨QuotientGroup.mk x, rfl⟩
 
 lemma finite_range_smoothFunctions {A : Type*} [AddCommGroup A] (f : smoothFunctions G A) :
-    (Set.range f.1).Finite :=
-  finite_range_of_forall_mul_eq f.1 _ f.2 fun x _ hu ↦ hu x
+    (Set.range f.val).Finite :=
+  finite_range_of_forall_mul_eq f.val _ f.property fun x _ hu ↦ hu x
 
 /-- **`H²` of a union.** Let `G` be compact and `M` a discrete `G`-module such that every
 finite subset of `M` is contained in a stable subgroup `S` with `H²(G, S) = 0`. Then
@@ -509,23 +509,23 @@ theorem subsingleton_H_two_of_forall_finite (M : DiscreteModule.{w} G)
   obtain ⟨f, rfl⟩ := QuotientAddGroup.mk_surjective z
   have hrep := QuotientAddGroup.mk_surjective (s := toCoind₁Range M)
   let rep := Function.surjInv hrep
-  have hT : (⋃ c ∈ Set.range f.1, Set.range (rep c).1).Finite :=
+  have hT : (⋃ c ∈ Set.range f.val, Set.range (rep c).val).Finite :=
     (finite_range_smoothFunctions f).biUnion fun c _ ↦ finite_range_smoothFunctions (rep c)
   obtain ⟨S, hS, hTS, hS2⟩ := hM _ hT
   rw [subsingleton_H_two_iff, forall_exists_comp_eq_iff] at hS2
   let j := coker₁SubMap M S hS
   let Φ : (coker₁ M).obj.V → (coker₁ (sub M S hS)).obj.V := fun c ↦
-    if h : ∀ y, (rep c).1 y ∈ S then QuotientAddGroup.mk (smoothFunctionsCodRestrict M S _ h)
+    if h : ∀ y, (rep c).val y ∈ S then QuotientAddGroup.mk (smoothFunctionsCodRestrict M S _ h)
     else 0
-  have hΦ (c) (hc : c ∈ Set.range f.1) : j (Φ c) = c := by
-    have h : ∀ y, (rep c).1 y ∈ S := fun y ↦ hTS (Set.mem_biUnion hc ⟨y, rfl⟩)
+  have hΦ (c) (hc : c ∈ Set.range f.val) : j (Φ c) = c := by
+    have h : ∀ y, (rep c).val y ∈ S := fun y ↦ hTS (Set.mem_biUnion hc ⟨y, rfl⟩)
     simp only [Φ, dite_eq_left h, j, coker₁SubMap_mk, smoothFunctionsMap_codRestrict]
     exact Function.surjInv_eq hrep c
   let fN : ((coind₁ G).obj (coker₁ (sub M S hS)).obj.V).obj.V :=
-    ⟨Φ ∘ f.1, Subgroup.isOpen_mono (H₁ := rightStab G f.1)
-      (fun _ hg x ↦ by simp only [Function.comp_apply, hg x]) f.2⟩
-  have hjf (x : G) : j (fN.1 x) = f.1 x := hΦ _ ⟨x, rfl⟩
-  have hinv (g : G) : ∃ c, ∀ x, f.1 (x * g) - f.1 x = ((coker₁ M).obj.ρ x).asHom.hom c := by
+    ⟨Φ ∘ f.val, Subgroup.isOpen_mono (H₁ := rightStab G f.val)
+      (fun _ hg x ↦ by simp only [Function.comp_apply, hg x]) f.property⟩
+  have hjf (x : G) : j (fN.val x) = f.val x := hΦ _ ⟨x, rfl⟩
+  have hinv (g : G) : ∃ c, ∀ x, f.val (x * g) - f.val x = ((coker₁ M).obj.ρ x).asHom.hom c := by
     have := hz g
     rw [coker₁_ρ_mk, coker₁_mk_eq_mk_iff] at this
     exact this
@@ -534,9 +534,10 @@ theorem subsingleton_H_two_of_forall_finite (M : DiscreteModule.{w} G)
     intro g
     rw [coker₁_ρ_mk, coker₁_mk_eq_mk_iff]
     obtain ⟨c, hc⟩ := hinv g
-    refine ⟨fN.1 g - fN.1 1, fun x ↦ injective_coker₁SubMap M S hS ?_⟩
+    refine ⟨fN.val g - fN.val 1, fun x ↦ injective_coker₁SubMap M S hS ?_⟩
     rw [map_sub, coker₁SubMap_ρ, map_sub]
-    change j (fN.1 (x * g)) - j (fN.1 x) = ((coker₁ M).obj.ρ x).asHom.hom (j (fN.1 g) - j (fN.1 1))
+    change j (fN.val (x * g)) - j (fN.val x) = ((coker₁ M).obj.ρ x).asHom.hom (j (fN.val g) - j
+        (fN.val 1))
     have hc1 := hc 1
     rw [one_mul, ρ_one_apply] at hc1
     rw [hjf, hjf, hjf, hjf, hc x, hc1]
@@ -544,11 +545,11 @@ theorem subsingleton_H_two_of_forall_finite (M : DiscreteModule.{w} G)
   rw [coker₁π_apply, coker₁_mk_eq_mk_iff] at hpy
   obtain ⟨c, hc⟩ := hpy
   refine ⟨smoothFunctionsMap j y, fun g ↦ Subtype.ext (funext fun x ↦ ?_), ?_⟩
-  · change j (y.1 (x * g)) = j (y.1 x)
-    rw [show y.1 (x * g) = y.1 x from congr_fun (congrArg Subtype.val (hy g)) x]
+  · change j (y.val (x * g)) = j (y.val x)
+    rw [show y.val (x * g) = y.val x from congr_fun (congrArg Subtype.val (hy g)) x]
   · rw [coker₁π_apply, coker₁_mk_eq_mk_iff]
     refine ⟨j c, fun x ↦ ?_⟩
-    change j (y.1 x) - f.1 x = _
+    change j (y.val x) - f.val x = _
     rw [← hjf x, ← map_sub, hc x, coker₁SubMap_ρ]
 
 end compact
@@ -599,7 +600,7 @@ theorem subsingleton_H_two_of_finite
   have : Finite ((resSub K).obj M).obj.V := ‹Finite M.obj.V›
   have hK : Subsingleton (H K ((resSub K).obj M) 2) :=
     subsingleton_H_two_of_forall_pow_mem (G := K) ℓ ((actionKernel M).comap K.subtype)
-      (fun k ↦ by simpa [Subgroup.mem_subgroupOf] using hpow k k.2) (h2 K hKo) _ _ rfl
+      (fun k ↦ by simpa [Subgroup.mem_subgroupOf] using hpow k k.property) (h2 K hKo) _ _ rfl
       (fun k hk x ↦ (mem_actionKernel M).1 hk x) hM
   obtain ⟨J, hJ⟩ := exists_pow_nsmul_eq_zero_of_finite ℓ (Set.finite_univ (α := M.obj.V))
     fun a _ ↦ hM a
@@ -638,11 +639,11 @@ theorem subsingleton_H_two
   refine ⟨_, hstab, fun t ht ↦ AddSubgroup.subset_closure (Set.mem_biUnion ht ⟨1, by simp⟩), ?_⟩
   have : Finite U := hU.to_subtype
   have : Finite (AddSubgroup.closure U) := AddCommGroup.finite_of_fg_isAddTorsion _ fun x ↦ by
-    obtain ⟨j, hj⟩ := hM x.1
+    obtain ⟨j, hj⟩ := hM x.val
     refine isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨ℓ ^ j, pow_pos hℓ.out.pos j, Subtype.ext hj⟩
   have : Finite (sub M _ hstab).obj.V := this
   refine subsingleton_H_two_of_finite ℓ h2 _ fun x ↦ ?_
-  obtain ⟨j, hj⟩ := hM x.1
+  obtain ⟨j, hj⟩ := hM x.val
   exact ⟨j, Subtype.ext hj⟩
 
 /-- **A degree-two criterion for continuous cohomology.** Let `G` be a profinite (more

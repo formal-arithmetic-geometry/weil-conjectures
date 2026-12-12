@@ -122,7 +122,7 @@ theorem isReduced_iff_serreR_zero_and_serreS_one (R : Type u) [CommRing R]
     let := hred
     constructor
     · intro p hp hheight
-      have hz : p.height = 0 := le_zero_iff.mp hheight
+      have hz : p.height = 0 := nonpos_iff_eq_zero.mp hheight
       have : KrullDimLE 0 (Localization.AtPrime p) :=
         KrullDimLE.of_isLocalization p (Ideal.height_eq_zero_iff.mp hz) _
       let := (KrullDimLE.isField_of_isReduced (R := Localization.AtPrime p)).toField
@@ -164,7 +164,7 @@ theorem isReduced_iff_serreR_zero_and_serreS_one (R : Type u) [CommRing R]
             let q : Ideal R := Q'.comap (algebraMap R A)
             have : q.IsPrime := Ideal.comap_isPrime _ Q'
             have hqle : q ≤ p :=
-              ((IsLocalization.AtPrime.orderIsoOfPrime A p) ⟨Q', inferInstance⟩).2.2
+              ((IsLocalization.AtPrime.orderIsoOfPrime A p) ⟨Q', inferInstance⟩).property.2
             have htQ : t ∉ Q' := by
               intro htQ
               exact hQ.ne_top (Q.eq_top_of_isUnit_mem htQ

@@ -51,8 +51,7 @@ lemma cechComplex_d_zero_restrict (s : P.obj (op V)) (c : ((cechComplex U).obj P
   have key (x : Fin (0 + 2)) : P.map (cechNerveMap U y x.succAbove).left.op
       (P.map (cechNerveObj U (y ∘ x.succAbove)).hom.op s) = P.map (cechNerveObj U y).hom.op s := by
     rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp, Over.w]
-  simp only [key, ← Finset.sum_smul]
-  simp [Fin.sum_univ_succ]
+  simp [key, Fin.sum_univ_succ]
 
 /-- Two components of a Čech cochain indexed by equal tuples agree, after transport of the
 restriction along the equality. -/

@@ -29,7 +29,8 @@ theorem rank_one_sub_add_rank_of_isIdempotentElem {P : Matrix n n K} (hP : IsIde
   have h : (1 - P).mulVecLin = 1 - P.mulVecLin := by
     refine LinearMap.ext fun v ↦ ?_
     simp
-  rw [rank, rank, h, ← LinearMap.IsIdempotentElem.ker_eq_range_one_sub hP', add_comm,
+  rw [← finrank_range_mulVecLin, ← finrank_range_mulVecLin, h,
+    ← LinearMap.IsIdempotentElem.ker_eq_range_one_sub hP', add_comm,
     LinearMap.finrank_range_add_finrank_ker, Module.finrank_fintype_fun_eq_card]
 
 end Matrix

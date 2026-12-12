@@ -40,29 +40,29 @@ theorem formal_affine_morphism_realization
     {Y : Scheme.{u}} [IsNoetherian Y] (J : Y.IdealSheafData)
     (G H : CoherentFormalModule Y J) (α : G ⟶ H) :
     ∀ U : Y.affineOpens,
-      let B := Γ(Y, U.1)
+      let B := Γ(Y, U.val)
       let R := AdicCompletion (J.ideal U) B
       ∃ (A D : CoherentModules (Spec (CommRingCat.of R))) (c : A.obj ⟶ D.obj),
-        ∃ eA : limit (G.obj ⋙ SheafOfModules.evaluation Y.ringCatSheaf (op U.1)) ≅
+        ∃ eA : limit (G.obj ⋙ SheafOfModules.evaluation Y.ringCatSheaf (op U.val)) ≅
             (ModuleCat.restrictScalars (algebraMap B R)).obj
               ((moduleSpecΓFunctor (R := CommRingCat.of R)).obj A.obj),
         ∃ eD : limit (H.obj ⋙
-              SheafOfModules.evaluation Y.ringCatSheaf (op U.1)) ≅
+              SheafOfModules.evaluation Y.ringCatSheaf (op U.val)) ≅
             (ModuleCat.restrictScalars (algebraMap B R)).obj
               ((moduleSpecΓFunctor (R := CommRingCat.of R)).obj D.obj),
           lim.map (Functor.whiskerRight α.hom
-            (SheafOfModules.evaluation Y.ringCatSheaf (op U.1))) ≫ eD.hom =
+            (SheafOfModules.evaluation Y.ringCatSheaf (op U.val))) ≫ eD.hom =
           eA.hom ≫ (ModuleCat.restrictScalars (algebraMap B R)).map
             ((moduleSpecΓFunctor (R := CommRingCat.of R)).map c) := by
   intro U
   classical
-  let B := Γ(Y, U.1)
+  let B := Γ(Y, U.val)
   let R := AdicCompletion (J.ideal U) B
-  have : IsNoetherian U.1.toScheme := {}
+  have : IsNoetherian U.val.toScheme := {}
   have : IsNoetherianRing B := IsLocallyNoetherian.component_noetherian U
   have : IsNoetherianRing R := AdicCompletion.isNoetherianRing (J.ideal U)
   obtain ⟨E, ⟨e⟩⟩ := coherentFormalModule_affine_limit_model Y J U
-  let T := coherentFormalModulesRestriction J U.1 ⋙ E.functor
+  let T := coherentFormalModulesRestriction J U.val ⋙ E.functor
   let N := (T.obj G).obj
   let M := (T.obj H).obj
   let v : N ⟶ M := (T.map α).hom
@@ -92,13 +92,13 @@ theorem formal_affine_morphism_realization
   have he := e.hom.naturality α
   have hu := (tilde.toTildeΓNatIso (R := CommRingCat.of R)).hom.naturality v
   change lim.map (Functor.whiskerRight α.hom
-      (SheafOfModules.evaluation Y.ringCatSheaf (op U.1))) ≫
+      (SheafOfModules.evaluation Y.ringCatSheaf (op U.val))) ≫
     ((e.app H).hom ≫ S.map uM.hom) =
     ((e.app G).hom ≫ S.map uN.hom) ≫
       S.map ((moduleSpecΓFunctor (R := CommRingCat.of R)).map
         ((tilde.functor (CommRingCat.of R)).map v))
   change lim.map (Functor.whiskerRight α.hom
-      (SheafOfModules.evaluation Y.ringCatSheaf (op U.1))) ≫ (e.app H).hom =
+      (SheafOfModules.evaluation Y.ringCatSheaf (op U.val))) ≫ (e.app H).hom =
     (e.app G).hom ≫ S.map v at he
   change v ≫ uM.hom = uN.hom ≫
     (moduleSpecΓFunctor (R := CommRingCat.of R)).map

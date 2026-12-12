@@ -12,6 +12,7 @@ public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
 import WeilConjectures.AlgebraicGeometry.ClosedPushforwardStalks
 import WeilConjectures.AlgebraicGeometry.ModuleSheavesColimitsForgetful
 import Mathlib.Topology.Sheaves.Abelian
+import Mathlib.Algebra.Category.Grp.Abelian
 import Mathlib.Algebra.Category.Grp.Zero
 
 /-! # Closed pushforward preserves cokernels

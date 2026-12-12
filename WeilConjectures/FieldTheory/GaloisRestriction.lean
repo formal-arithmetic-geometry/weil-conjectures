@@ -147,7 +147,7 @@ theorem exists_comp_eq_of_exists_comp_eq_of_fixes
   have hfix := htame σ₂ fun x ↦ by
     rw [← hσ₂]
     exact congrArg ω (σ₁.commutes x)
-  exact ⟨AlgEquiv.ofRingEquiv (f := σ₂.toRingEquiv) hfix, hσ₂⟩
+  exact ⟨AlgEquiv.ofCommutes (e := σ₂.toRingEquiv) hfix, hσ₂⟩
 
 /-- The finite-quotient form of `AlgEquiv.exists_comp_eq_of_exists_comp_eq_of_fixes`: under the
 same hypotheses, with `Ω₁ / L₁` normal, every automorphism `a` of a finite Galois subextension

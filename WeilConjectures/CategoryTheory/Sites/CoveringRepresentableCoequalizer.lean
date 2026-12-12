@@ -7,6 +7,7 @@ module
 public import Mathlib.CategoryTheory.Sites.LeftExact
 public import Mathlib.CategoryTheory.Sites.PrecoverageToGrothendieck
 import Mathlib.CategoryTheory.Sites.RegularEpi
+public import Mathlib.CategoryTheory.Limits.Shapes.KernelPair
 
 /-!
 # A coequalizer presentation using covering representables

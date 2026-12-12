@@ -264,7 +264,7 @@ theorem exists_isAdmissible_locallyQuasiFinite_image_graph
     (fun Z : Y.affineOpens => ((Z : Y.Opens) : Set Y)) (fun Z => (Z : Y.Opens).isOpen) hcov
   -- Case 3 over each affine open of `Y`
   choose B W g hg hle hcl hagr using fun Z : Y.affineOpens =>
-    exists_isAdmissible_extend_of_isAffineOpen_of_le hUV hU hV f hf hfc Z.2
+    exists_isAdmissible_extend_of_isAffineOpen_of_le hUV hU hV f hf hfc Z.property
   -- the product centre
   obtain ⟨I, hIdef⟩ : ∃ I : X.IdealSheafData, I = ∏ Z ∈ s, (B Z).I := ⟨_, rfl⟩
   have hIft : I.ofFiniteType := by

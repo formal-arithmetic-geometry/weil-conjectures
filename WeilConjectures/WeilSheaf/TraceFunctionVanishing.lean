@@ -42,7 +42,7 @@ theorem Scheme.Hom.exists_fieldPoints_base_eq_of_degreeOver_dvd {X : Scheme.{u}}
     [Field k] [Finite k] (f : X.Hom (Spec (.of k))) {n : ℕ} (hn : n ≠ 0) {x : X}
     (hx : x ∈ X.finitePoints) (hdvd : f.degreeOver x ∣ n) :
     ∃ p : f.fieldPoints (FiniteField.galoisExtension k n),
-      p.1.base (IsLocalRing.closedPoint _) = x := by
+      p.val.base (IsLocalRing.closedPoint _) = x := by
   let := (f.residueFieldAlgebraMap x).toAlgebra
   have : Finite (X.residueField x) := X.mem_finitePoints.mp hx
   have : Finite (FiniteField.galoisExtension k n) := Module.finite_of_finite k
@@ -52,7 +52,7 @@ theorem Scheme.Hom.exists_fieldPoints_base_eq_of_degreeOver_dvd {X : Scheme.{u}}
   obtain ⟨φ⟩ := h
   obtain ⟨p, hp⟩ := (f.exists_fieldPoints_base_eq_iff (FiniteField.galoisExtension k n) x).2
     ⟨CommRingCat.ofHom φ.toRingHom, RingHom.ext fun c ↦ φ.commutes c⟩
-  exact ⟨p, (congrArg p.1.base (Subsingleton.elim _ _)).trans hp⟩
+  exact ⟨p, (congrArg p.val.base (Subsingleton.elim _ _)).trans hp⟩
 
 namespace WeilSheaf
 
@@ -71,11 +71,11 @@ theorem isZero_of_traceFunction_eq_zero [LocallyOfFiniteType (X ↘ Spec (CommRi
     IsZero F := by
   by_contra hF
   obtain ⟨x, hx⟩ := F.exists_nontrivial_stalk_of_not_isZero hF
-  have he := (X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.2
+  have he := (X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.property
   have key (j : ℕ) (hj : j ≠ 0) :
       LinearMap.trace (PadicAlgCl l) _ ((F.stalk x).frobeniusEnd ^ j) = 0 := by
     obtain ⟨y, hy⟩ := (X ↘ Spec (CommRingCat.of k₀)).exists_fieldPoints_base_eq_of_degreeOver_dvd
-      (mul_ne_zero he hj) x.2 (dvd_mul_right _ j)
+      (mul_ne_zero he hj) x.property (dvd_mul_right _ j)
     rw [← Nat.mul_div_cancel_left j (Nat.pos_of_ne_zero he),
       ← F.traceFunction_eq_trace_frobeniusEnd_stalk_pow _ y x hy]
     exact h _ (mul_ne_zero he hj) y

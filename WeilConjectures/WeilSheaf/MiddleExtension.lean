@@ -66,9 +66,9 @@ theorem Scheme.genericPoints_subset_of_isOpen_of_dense {X : Scheme.{u}} [IsLocal
   have : QuasiSober (V : Set X) := V.isOpen.isOpenEmbedding_subtypeVal.quasiSober
   have hc' : (⟨c, hcV⟩ : (V : Set X)) ∈ genericPoints (V : Set X) := by
     rw [mem_genericPoints_iff_forall_specializes] at hc ⊢
-    exact fun y hy ↦ Subtype.ext (hc _ (hy.map continuous_subtype_val))
+    exact fun y hy ↦ Subtype.ext (hc _ (hy.map continuous_subtypeVal))
   exact _root_.genericPoints_subset_of_isOpen_of_dense (α := (V : Set X))
-    (hU.preimage continuous_subtype_val)
+    (hU.preimage continuous_subtypeVal)
     (hd.preimage_val V.isOpen) hc'
 
 variable {k₀ : Type u} [Field k₀]

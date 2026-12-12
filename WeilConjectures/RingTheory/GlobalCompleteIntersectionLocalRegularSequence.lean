@@ -128,16 +128,16 @@ theorem isRegular_localizationAtPrime_of_quotient_dimension
     rw [ringKrullDim_quotient, ringKrullDim_quotient]
     let e : PrimeSpectrum.zeroLocus (R := R) (Ideal.ofList gs) ↪o
         PrimeSpectrum.zeroLocus (R := Q) J := {
-      toFun := fun p => ⟨PrimeSpectrum.comap (algebraMap Q R) p.1, by
-        change J ≤ p.1.asIdeal.comap (algebraMap Q R)
+      toFun := fun p => ⟨PrimeSpectrum.comap (algebraMap Q R) p.val, by
+        change J ≤ p.val.asIdeal.comap (algebraMap Q R)
         rw [← hfs, Ideal.map_le_iff_le_comap.symm, Ideal.map_ofList]
-        exact p.2⟩
+        exact p.property⟩
       inj' := by
         intro p p' h
         apply Subtype.ext
         apply PrimeSpectrum.ext
         exact (IsLocalization.orderEmbedding M.primeCompl R).injective
-          (congrArg (fun p => p.1.asIdeal) h)
+          (congrArg (fun p => p.val.asIdeal) h)
       map_rel_iff' := by
         intro p p'
         exact (IsLocalization.orderEmbedding M.primeCompl R).le_iff_le }
@@ -159,7 +159,7 @@ theorem isRegular_localizationAtPrime_of_quotient_dimension
     R S M.primeCompl q.primeCompl hle
   let : IsLocalization (q.primeCompl.map (algebraMap Q R)) S :=
     IsLocalization.isLocalization_of_submonoid_le R S M.primeCompl q.primeCompl hle
-  have hweak := hregular.1.of_isLocalization S (q.primeCompl.map (algebraMap Q R))
+  have hweak := hregular.toIsWeaklyRegular.of_isLocalization S (q.primeCompl.map (algebraMap Q R))
   have hmap : gs.map (algebraMap R S) = fs.map (algebraMap Q S) := by
     simp only [gs, List.map_map]
     congr 1

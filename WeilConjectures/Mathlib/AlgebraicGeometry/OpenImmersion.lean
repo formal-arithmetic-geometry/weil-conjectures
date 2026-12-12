@@ -209,7 +209,7 @@ lemma exists_isIso_lift_of_mem_iff {Y Z : Scheme.{u}} (m : Z ⟶ Y)
     exact IsOpenImmersion.of_comp _ B.ι
   refine isIso_of_isOpenImmersion_of_opensRange_eq_top _ ?_
   refine TopologicalSpace.Opens.ext (Set.eq_univ_of_forall fun t ↦ ?_)
-  obtain ⟨z, hz⟩ := (hB t.1).mpr t.2
+  obtain ⟨z, hz⟩ := (hB t.val).mpr t.property
   refine ⟨z, B.ι.isOpenEmbedding.injective ?_⟩
   rw [← Scheme.Hom.comp_apply, hfac]
   exact hz

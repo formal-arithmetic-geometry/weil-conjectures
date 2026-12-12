@@ -46,7 +46,7 @@ noncomputable def topFiberElement : (pointSmallEtale (Spec.map e)).fiber.Element
       (V := (Etale.forget _).obj (Etale.mk (𝟙 (Spec R)))) (Spec.map e) (Category.comp_id _) }
 
 @[simp]
-lemma topFiberElement_fst : (topFiberElement e).1 = Etale.mk (𝟙 (Spec R)) :=
+lemma topFiberElement_fst : (topFiberElement e).obj = Etale.mk (𝟙 (Spec R)) :=
   rfl
 
 variable [IsStrictlyHenselianLocalRing R]
@@ -79,8 +79,8 @@ noncomputable def isInitialTopFiberElement (he : RingHom.ker e.hom = maximalIdea
 site of `Spec R`. -/
 lemma isIso_toPresheafFiber_top (he : RingHom.ker e.hom = maximalIdeal R) {A : Type v}
     [Category.{w} A] [HasColimitsOfSize.{u, u} A] (P : (Spec R).Etaleᵒᵖ ⥤ A) :
-    IsIso ((pointSmallEtale (Spec.map e)).toPresheafFiber (topFiberElement e).1
-      (topFiberElement e).2 P) :=
+    IsIso ((pointSmallEtale (Spec.map e)).toPresheafFiber (topFiberElement e).obj
+      (topFiberElement e).val P) :=
   isIso_ι_of_isTerminal (isInitialTopFiberElement e he).op _
 
 end AlgebraicGeometry.Scheme

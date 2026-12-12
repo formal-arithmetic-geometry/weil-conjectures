@@ -80,8 +80,8 @@ lemma subgroupSum_comp_comm {H : Subgroup G} (hH : H.Normal) (a : G) :
   classical
   simp only [subgroupSum, sum_comp, comp_sum, hρ]
   refine Fintype.sum_equiv (show H ≃ H from
-    { toFun b := ⟨a * (b : G) * a⁻¹, hH.conj_mem _ b.2 a⟩
-      invFun b := ⟨a⁻¹ * (b : G) * a, by simpa using hH.conj_mem _ b.2 a⁻¹⟩
+    { toFun b := ⟨a * (b : G) * a⁻¹, hH.conj_mem _ b.property a⟩
+      invFun b := ⟨a⁻¹ * (b : G) * a, by simpa using hH.conj_mem _ b.property a⁻¹⟩
       left_inv b := Subtype.ext (by simp [mul_assoc])
       right_inv b := Subtype.ext (by simp [mul_assoc]) }) _ _ fun b ↦ ?_
   exact congrArg ρ (by simp [mul_assoc])
@@ -101,7 +101,7 @@ lemma comp_subgroupAvg_of_forall {H : Subgroup G} {W : C} (x : W ⟶ V)
   have hS : x ≫ subgroupSum ρ H = Nat.card H • x := by
     classical
     simp only [subgroupSum, comp_sum]
-    rw [Finset.sum_congr rfl fun a _ ↦ hx a.1 a.2, Finset.sum_const, Finset.card_univ,
+    rw [Finset.sum_congr rfl fun a _ ↦ hx a.val a.property, Finset.sum_const, Finset.card_univ,
       Nat.card_eq_fintype_card]
   rw [subgroupAvg, comp_nsmul, inv_nsmul_id_comp, ← assoc, hS, nsmul_comp, smul_smul,
     Nat.div_mul_cancel (Subgroup.card_subgroup_dvd_card H), ← comp_nsmul,
@@ -114,7 +114,7 @@ lemma subgroupAvg_comp_of_forall {H : Subgroup G} {W : C} (y : V ⟶ W)
   have hS : subgroupSum ρ H ≫ y = Nat.card H • y := by
     classical
     simp only [subgroupSum, sum_comp]
-    rw [Finset.sum_congr rfl fun a _ ↦ hy a.1 a.2, Finset.sum_const, Finset.card_univ,
+    rw [Finset.sum_congr rfl fun a _ ↦ hy a.val a.property, Finset.sum_const, Finset.card_univ,
       Nat.card_eq_fintype_card]
   rw [subgroupAvg, nsmul_comp, assoc, hS, comp_nsmul, smul_smul,
     Nat.div_mul_cancel (Subgroup.card_subgroup_dvd_card H), ← nsmul_comp,

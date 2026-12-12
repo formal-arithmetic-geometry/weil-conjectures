@@ -67,11 +67,14 @@ theorem exists_fg_integrallyClosed_extension
     have hn : IsIntegral C (j n) := n.property.map l
     exact IsIntegrallyClosed.algebraMap_eq_of_integral (hn.tower_top (A := R))
   let q : N →ₐ[ℤ] r.range := (j.restrictScalars ℤ).codRestrict r.range hjmem
-  let h : N →ₐ[ℤ] R := (AlgEquiv.ofInjective r hr).symm.toAlgHom.comp q
+  let e : R ≃+* r.range := RingEquiv.ofBijective r.rangeRestrict
+    ⟨fun x y hxy ↦ hr (congrArg Subtype.val hxy), r.rangeRestrict_surjective⟩
+  let h : N →ₐ[ℤ] R :=
+    { toRingHom := e.symm.toRingHom.comp q.toRingHom, commutes' := fun n ↦ by simp }
   have hh : ∀ n : N, r (h n) = j n := by
     intro n
-    change r ((AlgEquiv.ofInjective r hr).symm (q n)) = j n
-    have he := (AlgEquiv.ofInjective r hr).apply_symm_apply (q n)
+    change r (e.symm (q n)) = j n
+    have he := e.apply_symm_apply (q n)
     exact congrArg Subtype.val he
   have hinj : Function.Injective h := by
     intro x y hxy
@@ -89,6 +92,7 @@ theorem exists_fg_integrallyClosed_extension
   · have : Algebra.FiniteType ℤ h.range :=
       Algebra.FiniteType.of_surjective h.rangeRestrict h.rangeRestrict_surjective
     exact (Subalgebra.fg_iff_finiteType h.range).mpr inferInstance
-  · exact IsIntegrallyClosed.of_equiv (AlgEquiv.ofInjective h hinj).toRingEquiv
+  · exact IsIntegrallyClosed.of_equiv (RingEquiv.ofBijective h.rangeRestrict
+      ⟨fun x y hxy ↦ hinj (congrArg Subtype.val hxy), h.rangeRestrict_surjective⟩)
 
 end Subalgebra

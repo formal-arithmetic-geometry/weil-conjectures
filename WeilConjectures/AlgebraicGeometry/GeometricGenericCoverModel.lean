@@ -68,13 +68,13 @@ private theorem exists_generic_cover_model_of_isEmpty {X S : Scheme.{u}}
     apply isGenericPoint_iff_specializes.mpr
     intro t
     simp only [Set.mem_univ, iff_true]
-    exact (subtype_specializes_iff _ _).mpr (genericPoint_specializes t.1)
+    exact (subtype_specializes_iff _ _).mpr (genericPoint_specializes t.val)
   have hemptyU : IsEmpty ↥(pullback f U.ι) := by
     constructor
     intro x
     have hx : f (pullback.fst f U.ι x) ∈ V := by
       have he := congrArg (fun k : pullback f U.ι ⟶ S ↦ k x) pullback.condition
-      simpa only [Scheme.Hom.comp_apply] using he ▸ (pullback.snd f U.ι x).2
+      simpa only [Scheme.Hom.comp_apply] using he ▸ (pullback.snd f U.ι x).property
     exact Set.disjoint_left.mp hvanish
       ⟨hx, by rw [genericPoint_closure]; trivial⟩ (Set.mem_univ _)
   exact ⟨U.toScheme, U.ι, η, inferInstance, hη, rfl, hemptyU⟩
@@ -209,7 +209,7 @@ theorem exists_geometric_generic_cover_model {X S : Scheme.{u}}
       apply isGenericPoint_iff_specializes.mpr
       intro t
       simp only [Set.mem_univ, iff_true]
-      exact (subtype_specializes_iff _ _).mpr (hη.specializes (Set.mem_univ t.1))
+      exact (subtype_specializes_iff _ _).mpr (hη.specializes (Set.mem_univ t.val))
     refine ⟨V.toScheme, gV, ηV, fun i ↦ r ⁻¹' C i, inferInstance,
       hηVgeneric, ?_, fun i ↦ (hCclosed i).preimage r.continuous, ?_, ?_, ?_⟩
     · simpa only [gV, Scheme.Hom.comp_apply, Scheme.Opens.ι_apply] using hgη
@@ -220,7 +220,7 @@ theorem exists_geometric_generic_cover_model {X S : Scheme.{u}}
         · have he := congrArg (fun k : pullback f gV ⟶ T ↦ k x) hrp
           rw [Scheme.Hom.comp_apply, Scheme.Hom.comp_apply] at he
           rw [he]
-          exact (q x).2.2
+          exact (q x).property.2
         · rw [hη.def]
           trivial
       have hc : r x ∈ ⋃ i, C i := by simpa using hWcover hx
@@ -230,7 +230,7 @@ theorem exists_geometric_generic_cover_model {X S : Scheme.{u}}
       have H : IsPullback r q p V.ι :=
         isPullback_pullback_map f gV g V.ι rfl
       exact geometric_fibre_subset_isIrreducible_of_isPullback H (C i) t
-        (hUgeom i t.1 t.2.1) E hE z
+        (hUgeom i t.val t.property.1) E hE z
     · intro i j hij
       obtain ⟨x, hxi, hxj⟩ := hij
       have haxη : p (a x) = η := by

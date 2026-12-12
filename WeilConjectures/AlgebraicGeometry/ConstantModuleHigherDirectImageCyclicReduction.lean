@@ -84,21 +84,21 @@ theorem isZero_constantModHigherDirectImage_of_cyclic
     rw [hd, zero_smul]
   let I := {N : Submodule R M // N.FG}
   have : Nonempty I := ⟨⟨⊥, Submodule.fg_bot⟩⟩
-  let : ∀ N : I, Module R N.1 := fun N ↦ N.1.module
-  let D := ModuleCat.directLimitDiagram (R := R) (fun N : I ↦ (N.1 : Type (u + 1)))
+  let : ∀ N : I, Module R N.val := fun N ↦ N.val.module
+  let D := ModuleCat.directLimitDiagram (R := R) (fun N : I ↦ (N.val : Type (u + 1)))
     (Module.fgSystem R M)
-  let c := ModuleCat.directLimitCocone (R := R) (fun N : I ↦ (N.1 : Type (u + 1)))
+  let c := ModuleCat.directLimitCocone (R := R) (fun N : I ↦ (N.val : Type (u + 1)))
     (Module.fgSystem R M)
   have : PreservesColimitsOfShape I (A ⋙ T) :=
     preservesColimitsOfShape_constantAbelianHigherDirectImage h q I
   have hc : IsColimit c := ModuleCat.directLimitIsColimit _ _
   have hz : IsZero (F.obj c.pt) := (isColimitOfPreserves F hc).isZero_pt
     ((D ⋙ F).isZero (fun N ↦ by
-      have : Module.Finite R N.1 := Module.Finite.iff_fg.mpr N.2
+      have : Module.Finite R N.val := Module.Finite.iff_fg.mpr N.property
       have : Module.Finite ℤ R := inferInstance
-      have : Module.Finite ℤ N.1 := Module.Finite.trans R N.1
-      have : AddGroup.FG N.1 := Module.Finite.iff_addGroup_fg.mp inferInstance
-      change IsZero (F.obj (@ModuleCat.of R _ N.1 _ N.1.module))
+      have : Module.Finite ℤ N.val := Module.Finite.trans R N.val
+      have : AddGroup.FG N.val := Module.Finite.iff_addGroup_fg.mp inferInstance
+      change IsZero (F.obj (@ModuleCat.of R _ N.val _ N.val.module))
       apply ModuleCat.isZero_obj_of_fg_of_cyclic F _ d
       · intro x
         apply Subtype.ext

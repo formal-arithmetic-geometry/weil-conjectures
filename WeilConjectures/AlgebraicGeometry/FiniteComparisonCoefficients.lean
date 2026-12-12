@@ -163,6 +163,7 @@ theorem finiteComparisonRealization_exact (X : Scheme.{u})
   have : (finiteComparisonRealization B X eR).IsEquivalence := by
     unfold finiteComparisonRealization
     infer_instance
+  have := (finiteComparisonRealization B X eR).preservesZeroMorphisms_of_full
   have : (finiteComparisonRealization B X eR).Additive :=
     Functor.additive_of_preserves_binary_products _
   exact ⟨inferInstance, inferInstance, inferInstance, inferInstance⟩

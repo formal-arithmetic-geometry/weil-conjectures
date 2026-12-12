@@ -367,7 +367,7 @@ lemma valuation_coeff_some_zero_lt (K L₂ : Subfield Ω) (hp : p.Prime) (hp1 : 
     exact not_lt.2 zero_le hsm
   have hlt : v (p : Ω) * σ < σ ^ p := by
     rw [← pow_sub_one_mul (by omega : p ≠ 0)]
-    exact mul_lt_mul_of_pos_right hsm (zero_lt_iff.2 hσ0)
+    exact mul_lt_mul_of_pos_right hsm (pos_iff_ne_zero.2 hσ0)
   have hμσ : μ = σ ^ p := by
     rw [← hvu, hexp, v.map_add_eq_of_lt_left (by rw [map_pow]; exact hrest.trans_lt hlt),
       map_pow]
@@ -398,7 +398,7 @@ lemma valuation_coeff_some_zero_lt (K L₂ : Subfield Ω) (hp : p.Prime) (hp1 : 
     field_simp
     linear_combination -hexp
   have hlt1 : v ((s / γ) ^ p - frobeniusComb p w ((γ ^ p)⁻¹ • c)) < 1 := by
-    rw [hident, map_div₀, hγp, div_lt_one₀ (zero_lt_iff.2 hμ0)]
+    rw [hident, map_div₀, hγp, div_lt_one₀ (pos_iff_ne_zero.2 hμ0)]
     refine lt_of_le_of_lt (v.map_sub _ _) (max_lt (hu1.trans_le hTp) ?_)
     rw [hμσ]
     exact hrest.trans_lt hlt
@@ -406,10 +406,10 @@ lemma valuation_coeff_some_zero_lt (K L₂ : Subfield Ω) (hp : p.Prime) (hp1 : 
     (fun j ↦ mul_mem (inv_mem (pow_mem hγK _)) (hcK j))
     (fun j ↦ by
       rw [Finsupp.smul_apply, smul_eq_mul, map_mul, map_inv₀, hγp,
-        inv_mul_le_one₀ (zero_lt_iff.2 hμ0)]
+        inv_mul_le_one₀ (pos_iff_ne_zero.2 hμ0)]
       exact hcμ j) hlt1 i
   rwa [Finsupp.smul_apply, smul_eq_mul, map_mul, map_inv₀, hγp,
-    inv_mul_lt_one₀ (zero_lt_iff.2 hμ0)] at h
+    inv_mul_lt_one₀ (pos_iff_ne_zero.2 hμ0)] at h
 
 /-- **One step of stage 1**: if `u = y ^ p` is congruent modulo `{v < v p}` to `1 + ∑ c j m j`
 with `μ = v (∑ c j m j) ≥ v p`, then dividing `u` by the `p`-th power of an explicit `1 + c₁ ∈ L₁`
@@ -503,7 +503,7 @@ lemma kummer_stage1_step (K L₁ L₂ Kst : Subfield Ω)
     rw [Finsupp.coe_sub, Pi.sub_apply, hleaddef, Finsupp.filter_apply]
     split_ifs with h
     · rw [sub_self, map_zero]
-      exact zero_lt_iff.2 hμ0
+      exact pos_iff_ne_zero.2 hμ0
     · rw [sub_zero]
       exact lt_of_le_of_ne (hcμ j) h
   -- `D = (1 + c₁) ^ p`

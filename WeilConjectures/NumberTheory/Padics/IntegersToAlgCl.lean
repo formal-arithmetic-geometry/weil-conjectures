@@ -76,7 +76,7 @@ lemma natCast_mem_maximalIdeal_shrink [IsLocalRing (Shrink.{u + 1} (integers ℓ
     rw [← norm_mul]
     simpa using congrArg (fun a ↦ ‖ULift.down a‖) h1
   have hw' : ‖(integersToULift.{u} ℓ E ↑w⁻¹).down‖ ≤ 1 :=
-    ((shrinkRingEquiv ℓ E).symm ↑w⁻¹).2
+    ((shrinkRingEquiv ℓ E).symm ↑w⁻¹).property
   rw [← map_natCast (algebraMap E (PadicAlgCl ℓ)), norm_algebraMap_natCast_self] at h2
   have hl : (1 : ℝ) < ℓ := by exact_mod_cast (Fact.out : ℓ.Prime).one_lt
   have : (ℓ : ℝ)⁻¹ * ‖(integersToULift.{u} ℓ E ↑w⁻¹).down‖ < 1 :=

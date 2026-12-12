@@ -43,36 +43,36 @@ is the inverse image of the smaller open in the larger one, with the structure m
 given by that square. Spectrum restrictions compose and the self-restriction is the identity. -/
 theorem quasi_coherent_algebra_affine_inclusion
     (S : Scheme.{u}) (A : S.CommAlgebraSheaf) (hA : A.toModule.IsQuasicoherent) :
-    (∀ (U V : S.affineOpens) (hUV : U.1 ≤ V.1),
-      IsPushout (A.hom.hom.app (op V.1)) (S.presheaf.map (homOfLE hUV).op)
-        (A.right.obj.map (homOfLE hUV).op) (A.hom.hom.app (op U.1)) ∧
+    (∀ (U V : S.affineOpens) (hUV : U.val ≤ V.val),
+      IsPushout (A.hom.hom.app (op V.val)) (S.presheaf.map (homOfLE hUV).op)
+        (A.right.obj.map (homOfLE hUV).op) (A.hom.hom.app (op U.val)) ∧
       IsPullback (Spec.map (A.right.obj.map (homOfLE hUV).op))
-        (Spec.map (A.hom.hom.app (op U.1)) ≫ U.2.isoSpec.inv)
-        (Spec.map (A.hom.hom.app (op V.1)) ≫ V.2.isoSpec.inv) (S.homOfLE hUV) ∧
+        (Spec.map (A.hom.hom.app (op U.val)) ≫ U.property.isoSpec.inv)
+        (Spec.map (A.hom.hom.app (op V.val)) ≫ V.property.isoSpec.inv) (S.homOfLE hUV) ∧
       IsOpenImmersion (Spec.map (A.right.obj.map (homOfLE hUV).op)) ∧
       Set.range (Spec.map (A.right.obj.map (homOfLE hUV).op)).base =
-        (Spec.map (A.hom.hom.app (op V.1)) ≫ V.2.isoSpec.inv).base ⁻¹'
+        (Spec.map (A.hom.hom.app (op V.val)) ≫ V.property.isoSpec.inv).base ⁻¹'
           Set.range (S.homOfLE hUV).base) ∧
-    (∀ (U V W : S.affineOpens) (hUV : U.1 ≤ V.1) (hVW : V.1 ≤ W.1),
+    (∀ (U V W : S.affineOpens) (hUV : U.val ≤ V.val) (hVW : V.val ≤ W.val),
       Spec.map (A.right.obj.map (homOfLE hUV).op) ≫
         Spec.map (A.right.obj.map (homOfLE hVW).op) =
       Spec.map (A.right.obj.map (homOfLE (hUV.trans hVW)).op)) ∧
     (∀ U : S.affineOpens,
-      Spec.map (A.right.obj.map (homOfLE (le_refl U.1)).op) =
-        𝟙 (Spec (A.right.obj.obj (op U.1)))) := by
+      Spec.map (A.right.obj.map (homOfLE (le_refl U.val)).op) =
+        𝟙 (Spec (A.right.obj.obj (op U.val)))) := by
   constructor
   · intro U V hUV
-    have hpush : IsPushout (A.hom.hom.app (op V.1))
+    have hpush : IsPushout (A.hom.hom.app (op V.val))
         (S.presheaf.map (homOfLE hUV).op) (A.right.obj.map (homOfLE hUV).op)
-        (A.hom.hom.app (op U.1)) := by
-      let R := S.presheaf.obj (op V.1)
-      let B := A.right.obj.obj (op V.1)
-      let T := S.presheaf.obj (op U.1)
-      let C := A.right.obj.obj (op U.1)
-      let f := (A.hom.hom.app (op V.1)).hom
+        (A.hom.hom.app (op U.val)) := by
+      let R := S.presheaf.obj (op V.val)
+      let B := A.right.obj.obj (op V.val)
+      let T := S.presheaf.obj (op U.val)
+      let C := A.right.obj.obj (op U.val)
+      let f := (A.hom.hom.app (op V.val)).hom
       let g := (S.presheaf.map (homOfLE hUV).op).hom
       let i := (A.right.obj.map (homOfLE hUV).op).hom
-      let j := (A.hom.hom.app (op U.1)).hom
+      let j := (A.hom.hom.app (op U.val)).hom
       let : Algebra R B := f.toAlgebra
       let : Algebra R T := g.toAlgebra
       let : Algebra R C := (i.comp f).toAlgebra
@@ -108,14 +108,14 @@ theorem quasi_coherent_algebra_affine_inclusion
         exact Algebra.TensorProduct.productMap_right_apply fi gj t
     have hp := isPullback_SpecMap_of_isPushout _ _ _ _
       hpush
-    have hc : Spec.map (S.presheaf.map (homOfLE hUV).op) ≫ V.2.isoSpec.inv =
-        U.2.isoSpec.inv ≫ S.homOfLE hUV := by
-      rw [← cancel_mono V.1.ι, Category.assoc, Category.assoc, S.homOfLE_ι]
-      exact V.2.map_fromSpec U.2 (homOfLE hUV).op
+    have hc : Spec.map (S.presheaf.map (homOfLE hUV).op) ≫ V.property.isoSpec.inv =
+        U.property.isoSpec.inv ≫ S.homOfLE hUV := by
+      rw [← cancel_mono V.val.ι, Category.assoc, Category.assoc, S.homOfLE_ι]
+      exact V.property.map_fromSpec U.property (homOfLE hUV).op
     have h : IsPullback (Spec.map (A.right.obj.map (homOfLE hUV).op))
-        (Spec.map (A.hom.hom.app (op U.1)) ≫ U.2.isoSpec.inv)
-        (Spec.map (A.hom.hom.app (op V.1)) ≫ V.2.isoSpec.inv) (S.homOfLE hUV) :=
-      hp.of_iso (Iso.refl _) (Iso.refl _) U.2.isoSpec.symm V.2.isoSpec.symm
+        (Spec.map (A.hom.hom.app (op U.val)) ≫ U.property.isoSpec.inv)
+        (Spec.map (A.hom.hom.app (op V.val)) ≫ V.property.isoSpec.inv) (S.homOfLE hUV) :=
+      hp.of_iso (Iso.refl _) (Iso.refl _) U.property.isoSpec.symm V.property.isoSpec.symm
         (by simp) (by simp) (by simp) hc
     have hi : IsOpenImmersion (Spec.map (A.right.obj.map (homOfLE hUV).op)) :=
       MorphismProperty.of_isPullback h.flip inferInstance
@@ -126,7 +126,7 @@ theorem quasi_coherent_algebra_affine_inclusion
       rw [← Spec.map_comp, ← A.right.obj.map_comp]
       rfl
     · intro U
-      change Spec.map (A.right.obj.map (𝟙 (op U.1))) = _
+      change Spec.map (A.right.obj.map (𝟙 (op U.val))) = _
       rw [A.right.obj.map_id, Spec.map_id]
 
 end AlgebraicGeometry

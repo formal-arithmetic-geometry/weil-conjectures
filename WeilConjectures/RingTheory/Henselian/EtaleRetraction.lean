@@ -243,7 +243,7 @@ theorem exists_algEquiv_pi_isLocalRing_of_forall_exists_algHom
   let J := {i : Fin (n + 1) // φ (e i) ≠ 0}
   have hJ : CompleteOrthogonalIdempotents fun j : J ↦ φ (e j) := by
     have hfe := he.map φ.toRingHom
-    refine ⟨hfe.1.embedding (Function.Embedding.subtype _), ?_⟩
+    refine ⟨hfe.toOrthogonalIdempotents.embedding (Function.Embedding.subtype _), ?_⟩
     calc ∑ j : J, φ (e j) = ∑ i ∈ Finset.univ.filter (fun i ↦ φ (e i) ≠ 0), φ (e i) :=
           (Finset.sum_subtype (p := fun i ↦ φ (e i) ≠ 0) _ (fun _ ↦ by simp)
             fun i ↦ φ (e i)).symm
@@ -252,7 +252,7 @@ theorem exists_algEquiv_pi_isLocalRing_of_forall_exists_algHom
   let Q (j : J) := B ⧸ Ideal.span {1 - φ (e j)}
   let eJ := Fintype.equivFin J
   refine ⟨Fintype.card J, fun k ↦ Q (eJ.symm k), fun _ ↦ inferInstance, fun _ ↦ inferInstance,
-    fun k ↦ (he.idem _).map φ |>.isLocalRing_quotient_span_one_sub (eJ.symm k).2
+    fun k ↦ (he.idem _).map φ |>.isLocalRing_quotient_span_one_sub (eJ.symm k).property
       (hkey _), ⟨?_⟩⟩
   exact (AlgEquiv.ofBijective (AlgHom.pi fun j ↦ Ideal.Quotient.mkₐ R _)
     hJ.bijective_pi).trans (AlgEquiv.piCongrLeft R Q eJ.symm).symm

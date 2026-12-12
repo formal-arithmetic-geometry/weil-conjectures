@@ -91,17 +91,17 @@ private theorem coherent_closed_pushforward_unit
   let F := (pushforward i).obj (SheafOfModules.unit W.ringCatSheaf)
   have hq : F.IsQuasicoherent :=
     isQuasicoherent_pushforward_of_quasiCompact_quasiSeparated i _
-  have hs (U : X.affineOpens) : Module.Finite Γ(X, U.1) Γ(F, U.1) := by
-    let := (i.app U.1).hom.toAlgebra
-    have : Module.Finite Γ(X, U.1) Γ(W, i ⁻¹ᵁ U.1) :=
-      Module.Finite.of_surjective (Algebra.linearMap _ _) (i.app_surjective U.1 U.2)
+  have hs (U : X.affineOpens) : Module.Finite Γ(X, U.val) Γ(F, U.val) := by
+    let := (i.app U.val).hom.toAlgebra
+    have : Module.Finite Γ(X, U.val) Γ(W, i ⁻¹ᵁ U.val) :=
+      Module.Finite.of_surjective (Algebra.linearMap _ _) (i.app_surjective U.val U.property)
     exact Module.Finite.equiv
       { AddEquiv.refl _ with map_smul' _ _ := rfl :
-        Γ(W, i ⁻¹ᵁ U.1) ≃ₗ[Γ(X, U.1)] Γ(F, U.1) }
+        Γ(W, i ⁻¹ᵁ U.val) ≃ₗ[Γ(X, U.val)] Γ(F, U.val) }
   have ht : F.IsFiniteType :=
     ((((quasicoherent_finite_type_affine.{u, u} X).2 F hq).2.1)
-      X.affineOpens (fun U ↦ U.1) (iSup_affineOpens_eq_top X)
-      (fun U ↦ U.2) hs).1
+      X.affineOpens (fun U ↦ U.val) (iSup_affineOpens_eq_top X)
+      (fun U ↦ U.property) hs).1
   exact (isCoherent_iff_isQuasicoherent_and_isFiniteType X F).mpr ⟨hq, ht⟩
 
 set_option backward.isDefEq.respectTransparency false in

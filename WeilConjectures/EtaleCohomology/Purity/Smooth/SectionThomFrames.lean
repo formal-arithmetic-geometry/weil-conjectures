@@ -73,7 +73,7 @@ theorem hasThomFrames_of_section [HasKummerClass Λ] [HasKummerClass.IsNormalize
   have : HasInvertibleExponent Λ W.toScheme := .of_hom W.ι
   have : HasInvertibleExponent Λ 𝔸(ULift.{u} (Fin c); W.toScheme) :=
     .of_hom (𝔸(ULift.{u} (Fin c); W.toScheme) ↘ W.toScheme)
-  have : HasInvertibleExponent Λ U.1.toScheme := .of_hom U.1.ι
+  have : HasInvertibleExponent Λ U.val.toScheme := .of_hom U.val.ι
   exact isIso_supportedClassMap_kummerBoundaryProduct_of_etale Λ v _ _ hvf
     (isIso_supportedClassMap_kummerBoundaryProduct_coord_of_field Λ c W.toScheme (W.ι ≫ aB))
 
@@ -87,12 +87,12 @@ theorem hasRegularZariskiFrames_of_section (hs : s ≫ g = 𝟙 B) :
   refine ⟨Scheme.Hom.EtaleFrame.ofSpanEq s U f hf, inferInstance,
     Scheme.Hom.EtaleFrame.mem_range_ofSpanEq_toZ s U f hf hbU, inferInstance, ?_⟩
   have hf' : List.ofFn (Scheme.Hom.EtaleFrame.ofSpanEq s U f hf).f =
-      (List.ofFn f).map U.1.topIso.inv.hom := by
+      (List.ofFn f).map U.val.topIso.inv.hom := by
     rw [List.map_ofFn]
     rfl
   rw [hf']
   exact hreg.map_of_flat (RingHom.Flat.of_bijective
-    (ConcreteCategory.bijective_of_isIso U.1.topIso.inv))
+    (ConcreteCategory.bijective_of_isIso U.val.topIso.inv))
 
 /-- **Purity for a section of a smooth morphism.** For `g : V ⟶ B` smooth of relative dimension
 `c` with a closed section `s`, `B` separated and locally of finite type over a field,

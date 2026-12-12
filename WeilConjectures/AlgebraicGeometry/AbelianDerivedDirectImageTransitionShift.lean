@@ -80,7 +80,7 @@ private theorem plusCompatibility_commShift
   change NatTrans.CommShift
     (DerivedCategory.TStructure.t.plus.liftCompιIso
       (DerivedCategory.Plus.ι ⋙ F.mapDerivedCategory)
-      (fun X ↦ (F.mapDerivedCategoryPlus.obj X).2)).hom ℤ
+      (fun X ↦ (F.mapDerivedCategoryPlus.obj X).property)).hom ℤ
   infer_instance
 
 private theorem plusNatIso_commShift

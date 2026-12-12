@@ -181,9 +181,9 @@ variable {U X : Scheme.{u}} (i : U ⟶ X) [IsOpenImmersion i] [JacobsonSpace X]
 
 /-- An open immersion into a Jacobson scheme maps closed points to closed points. -/
 noncomputable def Hom.closedPointsMap (P : closedPoints U) : closedPoints X :=
-  ⟨i P.1, by
-    have h : P.1 ∈ i ⁻¹' closedPoints X := by
-      rw [i.isOpenEmbedding.preimage_closedPoints]; exact P.2
+  ⟨i P.val, by
+    have h : P.val ∈ i ⁻¹' closedPoints X := by
+      rw [i.isOpenEmbedding.preimage_closedPoints]; exact P.property
     exact h⟩
 
 lemma Hom.closedPointsMap_injective : Function.Injective i.closedPointsMap :=
@@ -207,17 +207,17 @@ lemma Divisor.surjective_comap : Function.Surjective (Divisor.comap i) := by
 
 /-- A divisor restricts to zero on `U` iff it is supported outside the image of `U`. -/
 lemma Divisor.comap_eq_zero_iff (D : X.Divisor) :
-    Divisor.comap i D = 0 ↔ ∀ P : closedPoints X, D P ≠ 0 → P.1 ∉ Set.range i := by
+    Divisor.comap i D = 0 ↔ ∀ P : closedPoints X, D P ≠ 0 → P.val ∉ Set.range i := by
   constructor
   · rintro h P hP ⟨y, hy⟩
-    have hy' : y ∈ i ⁻¹' closedPoints X := by rw [Set.mem_preimage, hy]; exact P.2
+    have hy' : y ∈ i ⁻¹' closedPoints X := by rw [Set.mem_preimage, hy]; exact P.property
     rw [i.isOpenEmbedding.preimage_closedPoints] at hy'
     have hP' : i.closedPointsMap ⟨y, hy'⟩ = P := Subtype.ext hy
     exact hP (by simpa [hP'] using DFunLike.congr_fun h ⟨y, hy'⟩)
   · intro h
     ext P
     by_contra hP
-    exact h _ hP ⟨P.1, rfl⟩
+    exact h _ hP ⟨P.val, rfl⟩
 
 variable [IsIntegral X] [IsNoetherian X] [IsIntegral U] [IsNoetherian U]
 
@@ -229,7 +229,7 @@ theorem Divisor.comap_div (g : Additive X.functionFieldˣ) :
         g.toMul)) := by
   ext P
   rw [comap_apply, div_apply, div_apply]
-  exact (ord_functionFieldIso i P.1 _).symm
+  exact (ord_functionFieldIso i P.val _).symm
 
 end OpenImmersion
 

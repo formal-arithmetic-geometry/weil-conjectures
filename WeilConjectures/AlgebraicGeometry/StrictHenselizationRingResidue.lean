@@ -63,9 +63,9 @@ private theorem strictHenselizationRingPointedMap
               ψ)) ≫
           (Scheme.strictHenselizationCone barY).π.app (Opposite.op (Opposite.op j)) ≫
           (Spec (Opposite.unop ((equivSmallModel.{v}
-            (Scheme.strictHenselizationNeighbourhoods barY)).inverse.obj j).1.left)).isoSpec.inv =
+            (Scheme.strictHenselizationNeighbourhoods barY)).inverse.obj j).obj.left)).isoSpec.inv =
           ((equivSmallModel.{v}
-            (Scheme.strictHenselizationNeighbourhoods barY)).inverse.obj j).2.left := by
+            (Scheme.strictHenselizationNeighbourhoods barY)).inverse.obj j).val.left := by
   let e := Scheme.smallStrictHenselizationColimitIso barY
   let ψ : Scheme.strictHenselizationRing barY →+*
       separableClosure (Y.residueField (barY (IsLocalRing.closedPoint Ω))) Ω :=
@@ -123,9 +123,10 @@ theorem strictHenselizationRingResidue
             (IsLocalRing.residue (Scheme.strictHenselizationRing barY)))) ≫
             (Scheme.strictHenselizationCone barY).π.app (Opposite.op (Opposite.op j)) ≫
             (Spec (Opposite.unop ((equivSmallModel.{v}
-              (Scheme.strictHenselizationNeighbourhoods barY)).inverse.obj j).1.left)).isoSpec.inv =
+              (Scheme.strictHenselizationNeighbourhoods barY)).inverse.obj j).obj.left)).isoSpec.inv
+                  =
             ((equivSmallModel.{v}
-              (Scheme.strictHenselizationNeighbourhoods barY)).inverse.obj j).2.left) ∧
+              (Scheme.strictHenselizationNeighbourhoods barY)).inverse.obj j).val.left) ∧
         Spec.map (CommRingCat.ofHom
           (((IntermediateField.val
             (separableClosure (Y.residueField (barY (IsLocalRing.closedPoint Ω))) Ω)).toRingHom.comp
@@ -153,9 +154,9 @@ theorem strictHenselizationRingResidue
   have hliftYpoint : ∀ j : SmallModel.{v} (Scheme.strictHenselizationNeighbourhoods barY),
       liftY ≫ (Scheme.strictHenselizationCone barY).π.app (Opposite.op (Opposite.op j)) ≫
         (Spec (Opposite.unop ((equivSmallModel.{v}
-          (Scheme.strictHenselizationNeighbourhoods barY)).inverse.obj j).1.left)).isoSpec.inv =
+          (Scheme.strictHenselizationNeighbourhoods barY)).inverse.obj j).obj.left)).isoSpec.inv =
       ((equivSmallModel.{v}
-        (Scheme.strictHenselizationNeighbourhoods barY)).inverse.obj j).2.left := by
+        (Scheme.strictHenselizationNeighbourhoods barY)).inverse.obj j).val.left := by
     simpa only [liftY, RingHom.comp_assoc, hσ] using hpoint
   have hliftYbase : liftY ≫ Scheme.strictHenselizationStructuralMap barY = barY := by
     have hc := (Scheme.strictHenselization_properties barY).2.1
@@ -169,10 +170,10 @@ theorem strictHenselizationRingResidue
     simpa only [Category.assoc] using!
       (congrArg (fun f ↦ f ≫ ((Scheme.AffineEtale.Spec Y).obj
         ((equivSmallModel.{v}
-          (Scheme.strictHenselizationNeighbourhoods barY)).inverse.obj j).1).hom)
+          (Scheme.strictHenselizationNeighbourhoods barY)).inverse.obj j).obj).hom)
         (hliftYpoint j)).trans (CategoryTheory.Over.w
           ((equivSmallModel.{v}
-            (Scheme.strictHenselizationNeighbourhoods barY)).inverse.obj j).2)
+            (Scheme.strictHenselizationNeighbourhoods barY)).inverse.obj j).val)
   have hliftYclosed : liftY (IsLocalRing.closedPoint Ω) =
       IsLocalRing.closedPoint (Scheme.strictHenselizationRing barY) := by
     change PrimeSpectrum.comap ((ι.comp σ.toRingHom).comp
@@ -193,7 +194,7 @@ theorem strictHenselizationRingResidue
       intro j
       apply (cancel_mono (Spec (Opposite.unop ((equivSmallModel.{v}
         (Scheme.strictHenselizationNeighbourhoods barY)).inverse.obj
-          j.unop.unop).1.left)).isoSpec.inv).1
+          j.unop.unop).obj.left)).isoSpec.inv).1
       exact (hσ'.1 j.unop.unop).trans (hliftYpoint j.unop.unop).symm
     have he' := Spec.map_injective he
     ext z

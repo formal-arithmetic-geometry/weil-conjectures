@@ -99,7 +99,7 @@ private theorem totalSwap_boundary {R : Type u} [CommRing R]
   apply LinearMap.ext
   intro x
   simp only [LinearMap.comp_apply, zigzagBoundary, DirectSum.toModule_lof,
-    LinearEquiv.coe_coe]
+    LinearEquiv.coe_toLinearMap]
   rw [totalSwap_lof, DirectSum.toModule_lof]
   simp only [zigzagBoundaryComponent, LinearMap.add_apply]
   dsimp only [indexSwap, Equiv.coe_fn_mk]
@@ -161,7 +161,7 @@ private theorem totalSwap_naturality {R : Type u} [CommRing R]
   intro i
   apply LinearMap.ext
   intro x
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
   rw [totalSwap_lof]
   dsimp only [zigzagTotalMap, flipFunctor]
   rw [DirectSum.toModule_lof, DirectSum.toModule_lof]
@@ -210,11 +210,11 @@ private theorem zigzagToRow_bijective
     (hcycle : ∀ a : zigzagCycles A n, ∃ c : (A.opcycles 0).cycles n,
       (A.opcycles 0).iCycles n c = (A.pOpcycles 0).f n
         (DirectSum.component R (ZigzagIndex n)
-          (fun i : ZigzagIndex n => (A.X i.1.1).X i.1.2) ⟨(0, n), by simp⟩ a.val))
+          (fun i : ZigzagIndex n => (A.X i.val.1).X i.val.2) ⟨(0, n), by simp⟩ a.val))
     (hformula : ∀ (a : zigzagCycles A n) (c : (A.opcycles 0).cycles n),
       (A.opcycles 0).iCycles n c = (A.pOpcycles 0).f n
         (DirectSum.component R (ZigzagIndex n)
-          (fun i : ZigzagIndex n => (A.X i.1.1).X i.1.2) ⟨(0, n), by simp⟩ a.val) →
+          (fun i : ZigzagIndex n => (A.X i.val.1).X i.val.2) ⟨(0, n), by simp⟩ a.val) →
       ρ (((zigzagBoundaries A n).comap (zigzagCycles A n).subtype).mkQ a) =
         (A.opcycles 0).homologyπ n c) : Function.Bijective ρ := by
   classical

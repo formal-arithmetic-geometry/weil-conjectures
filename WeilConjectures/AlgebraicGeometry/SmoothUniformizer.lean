@@ -11,6 +11,7 @@ public import Mathlib.RingTheory.TensorProduct.Free
 public import WeilConjectures.AlgebraicGeometry.AffineSpaceEmbedding
 public import WeilConjectures.AlgebraicGeometry.PolynomialAffineHyperplane
 public import WeilConjectures.AlgebraicGeometry.ZeroLocusSubschemeRegular
+public import Mathlib.RingTheory.RingHom.EssFiniteType
 
 /-!
 # Smooth uniformizers at codimension one regular points

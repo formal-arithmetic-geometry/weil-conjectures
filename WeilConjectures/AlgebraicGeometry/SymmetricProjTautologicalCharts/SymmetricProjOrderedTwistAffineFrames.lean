@@ -59,19 +59,19 @@ private theorem quotient_basis_restrict (S : Scheme.{u}) (E : S.Modules)
     (V : S.affineOpens) (i : ULift.{u} (Fin (r + 1))) :
     let p := (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom
     let σ := (Scheme.Modules.tensorPullbackSectionAdjunction p).homEquiv E D.line D.quotient
-    σ.app V.1 (b.hom.app V.1 ((SheafOfModules.ιFree
-        (R := S.ringCatSheaf) i).val.app (op V.1) (1 : Γ(S, V.1)))) =
-      D.line.presheaf.map (homOfLE (p.preimage_mono (le_top : V.1 ≤ ⊤))).op
+    σ.app V.val (b.hom.app V.val ((SheafOfModules.ιFree
+        (R := S.ringCatSheaf) i).val.app (op V.val) (1 : Γ(S, V.val)))) =
+      D.line.presheaf.map (homOfLE (p.preimage_mono (le_top : V.val ≤ ⊤))).op
         (σ.app ⊤ (b.hom.app ⊤ ((SheafOfModules.ιFree
           (R := S.ringCatSheaf) i).val.app (op ⊤) (1 : Γ(S, ⊤))))) := by
   let p := (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom
   let σ := (Scheme.Modules.tensorPullbackSectionAdjunction p).homEquiv E D.line D.quotient
   let t := SheafOfModules.ιFree (R := S.ringCatSheaf) i ≫ b.hom ≫ σ
   have h := PresheafOfModules.naturality_apply t.val
-    (homOfLE (le_top : V.1 ≤ ⊤)).op (1 : Γ(S, ⊤))
+    (homOfLE (le_top : V.val ≤ ⊤)).op (1 : Γ(S, ⊤))
   have h1 : (SheafOfModules.unit S.ringCatSheaf).val.map
-      (homOfLE (le_top : V.1 ≤ ⊤)).op (1 : Γ(S, ⊤)) = (1 : Γ(S, V.1)) :=
-    (S.ringCatSheaf.obj.map (homOfLE (le_top : V.1 ≤ ⊤)).op).hom.map_one
+      (homOfLE (le_top : V.val ≤ ⊤)).op (1 : Γ(S, ⊤)) = (1 : Γ(S, V.val)) :=
+    (S.ringCatSheaf.obj.map (homOfLE (le_top : V.val ≤ ⊤)).op).hom.map_one
   rw [h1] at h
   exact h
 
@@ -186,11 +186,11 @@ private theorem coefficientMap_irrelevant {I R T : Type u} [CommRing R] [CommRin
   exact MvPolynomial.map_X a i
 
 private theorem gamma_integral (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens)
-    (γ : MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.1) →+*ᵍ
+    (γ : MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.val) →+*ᵍ
       (RelativeProjectiveSpace.algebra S r).sectionGrade V)
     (hγ : ∀ x, γ x = RelativeProjectiveSpace.affinePolynomialEquiv S r V
       (MvPolynomial.rename (fun i : ULift.{u} (Fin (r + 1)) ↦ i.down) x)) :
-    (γ.comp (coefficientMap ((Int.castRingHom Γ(S, V.1)).comp
+    (γ.comp (coefficientMap ((Int.castRingHom Γ(S, V.val)).comp
       (ULift.ringEquiv (R := ℤ)).toRingHom))).toRingHom =
         RelativeProjectiveSpace.integralPolynomialMap S r V := by
   apply MvPolynomial.ringHom_ext
@@ -218,9 +218,9 @@ private theorem affine_integral_map (S : Scheme.{u}) (E : S.Modules)
       (RelativeProjectiveSpace.affineToIntegral S r θ V)) :
     ∃ ψ : MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) (ULift.{u} ℤ)
         →+*ᵍ (SymmetricAlgebraSheaf.gradedAlgebraData E).grading V,
-      (∀ i, ψ (MvPolynomial.X i) = SymmetricAlgebra.ι Γ(S, V.1) (E.val.obj (op V.1))
-        (b.hom.app V.1 ((SheafOfModules.ιFree
-          (R := S.ringCatSheaf) i).val.app (op V.1) (1 : Γ(S, V.1))))) ∧
+      (∀ i, ψ (MvPolynomial.X i) = SymmetricAlgebra.ι Γ(S, V.val) (E.val.obj (op V.val))
+        (b.hom.app V.val ((SheafOfModules.ιFree
+          (R := S.ringCatSheaf) i).val.app (op V.val) (1 : Γ(S, V.val))))) ∧
       ∃ hψ : HomogeneousIdeal.irrelevant
           ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading V) ≤
         (HomogeneousIdeal.irrelevant (MvPolynomial.homogeneousSubmodule
@@ -229,10 +229,10 @@ private theorem affine_integral_map (S : Scheme.{u}) (E : S.Modules)
           ProjectiveSpace.toProjInt (ULift.{u} (Fin (r + 1))) S = Proj.map ψ hψ := by
   obtain ⟨β, hb, hC, hX, hβ, eC, heC, htwist, γ, hγ, eR, hγformula, heR, hchart⟩ := hAffine
   obtain ⟨ψR, hψRing, hψR, hmap⟩ := hθAffine
-  let α := coefficientMap (I := ULift.{u} (Fin (r + 1))) ((Int.castRingHom Γ(S, V.1)).comp
+  let α := coefficientMap (I := ULift.{u} (Fin (r + 1))) ((Int.castRingHom Γ(S, V.val)).comp
     (ULift.ringEquiv (R := ℤ)).toRingHom)
   have hα := coefficientMap_irrelevant (I := ULift.{u} (Fin (r + 1)))
-    ((Int.castRingHom Γ(S, V.1)).comp (ULift.ringEquiv (R := ℤ)).toRingHom)
+    ((Int.castRingHom Γ(S, V.val)).comp (ULift.ringEquiv (R := ℤ)).toRingHom)
   have heq : ψR = γ.comp α := by
     apply GradedRingHom.ext
     intro x
@@ -294,11 +294,11 @@ private theorem proj_polynomial_ratio (n : Type u) (S : Scheme.{u})
 
 /-- The canonical inclusion, bundled with its degree-one membership proof. -/
 private noncomputable def symmetricGenerator {S : Scheme.{u}} (E : S.Modules)
-    [E.IsQuasicoherent] (V : S.affineOpens) (m : Γ(E, V.1)) :
+    [E.IsQuasicoherent] (V : S.affineOpens) (m : Γ(E, V.val)) :
     (SymmetricAlgebraSheaf.gradedAlgebraData E).grading V 1 :=
-  ⟨SymmetricAlgebra.ι Γ(S, V.1) Γ(E, V.1) m, by
-    change SymmetricAlgebra.ι Γ(S, V.1) Γ(E, V.1) m ∈
-      (SymmetricAlgebra.ι Γ(S, V.1) Γ(E, V.1)).range ^ (1 : ℕ)
+  ⟨SymmetricAlgebra.ι Γ(S, V.val) Γ(E, V.val) m, by
+    change SymmetricAlgebra.ι Γ(S, V.val) Γ(E, V.val) m ∈
+      (SymmetricAlgebra.ι Γ(S, V.val) Γ(E, V.val)).range ^ (1 : ℕ)
     rw [pow_one]
     exact ⟨m, rfl⟩⟩
 
@@ -330,15 +330,15 @@ private theorem unit_section_relation {X : Scheme.{u}} {M : X.Modules}
 
 private theorem quotient_chart_section (S : Scheme.{u}) (E : S.Modules)
     [E.IsQuasicoherent] (D : ProjectiveBundleQuotientGeometry.TautologicalQuotient E)
-    (V : S.affineOpens) (m : Γ(E, V.1))
+    (V : S.affineOpens) (m : Γ(E, V.val))
     (W : (SymmetricAlgebraSheaf.gradedAlgebraData E).relProj.Opens)
-    (hW : W ≤ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ V.1) :
+    (hW : W ≤ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ V.val) :
     (D.chart V).hom.app ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjι V ⁻¹ᵁ W)
       (tensorPullbackSection ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjι V)
         D.line W (D.line.presheaf.map (homOfLE hW).op
           (((tensorPullbackSectionAdjunction
             (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom).homEquiv E D.line
-              D.quotient).app V.1 m))) =
+              D.quotient).app V.val m))) =
       (Proj.unitToTwist (symmetricGenerator E V m).property).app
         ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjι V ⁻¹ᵁ W)
         (1 : Γ(Proj ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading V),
@@ -367,7 +367,7 @@ theorem ordered_quotient_affine_frames (S : Scheme.{u}) (E : S.Modules)
       σ.app ⊤ (b.hom.app ⊤ ((SheafOfModules.ιFree
         (R := S.ringCatSheaf) i).val.app (op ⊤) (1 : Γ(S, ⊤))))
     ∀ i : ULift.{u} (Fin (r + 1)),
-      let W := p ⁻¹ᵁ V.1 ⊓ f ⁻¹ᵁ ProjectiveSpace.standardOpen _ S i
+      let W := p ⁻¹ᵁ V.val ⊓ f ⁻¹ᵁ ProjectiveSpace.standardOpen _ S i
       Scheme.Modules.IsFreeGenerator
         (D.line.presheaf.map (homOfLE (le_top : W ≤ ⊤)).op (s i)) ∧
       ∀ j : ULift.{u} (Fin (r + 1)),
@@ -387,17 +387,17 @@ theorem ordered_quotient_affine_frames (S : Scheme.{u}) (E : S.Modules)
   let q (i : ULift.{u} (Fin (r + 1))) : Γ(D.line, ⊤) :=
     σ.app ⊤ (b.hom.app ⊤ ((SheafOfModules.ιFree
       (R := S.ringCatSheaf) i).val.app (op ⊤) (1 : Γ(S, ⊤))))
-  let m (i : ULift.{u} (Fin (r + 1))) : Γ(E, V.1) :=
-    b.hom.app V.1 ((SheafOfModules.ιFree
-      (R := S.ringCatSheaf) i).val.app (op V.1) (1 : Γ(S, V.1)))
+  let m (i : ULift.{u} (Fin (r + 1))) : Γ(E, V.val) :=
+    b.hom.app V.val ((SheafOfModules.ιFree
+      (R := S.ringCatSheaf) i).val.app (op V.val) (1 : Γ(S, V.val)))
   obtain ⟨ψ, hψX, hψ, hmap⟩ := affine_integral_map S E r b eRel θ V hAffine hθAffine
   let x (i : ULift.{u} (Fin (r + 1))) : A.grading V 1 :=
     ⟨ψ (MvPolynomial.X i), ψ.map_mem
       (MvPolynomial.X_mem_homogeneousSubmodule_one (ULift.{u} ℤ) i)⟩
   have hgen (i) : x i = symmetricGenerator E V (m i) := Subtype.ext (hψX i)
-  have hp : j ⁻¹ᵁ (p ⁻¹ᵁ V.1) = ⊤ := by
+  have hp : j ⁻¹ᵁ (p ⁻¹ᵁ V.val) = ⊤ := by
     rw [← Scheme.Hom.comp_preimage, A.relProjι_relProjHom,
-      Scheme.Hom.comp_preimage, V.1.ι_preimage_self, Scheme.Hom.preimage_top]
+      Scheme.Hom.comp_preimage, V.val.ι_preimage_self, Scheme.Hom.preimage_top]
   have hki (i) : (j ≫ f) ⁻¹ᵁ ProjectiveSpace.standardOpen _ S i =
       Proj.basicOpen (A.grading V) (x i).val := by
     change (j ≫ f ≫ ProjectiveSpace.toProjInt _ S) ⁻¹ᵁ
@@ -405,12 +405,12 @@ theorem ordered_quotient_affine_frames (S : Scheme.{u}) (E : S.Modules)
         (MvPolynomial.X i) = _
     rw [hmap, Proj.map_preimage_basicOpen]
   have hpre (i) : j ⁻¹ᵁ
-      (p ⁻¹ᵁ V.1 ⊓ f ⁻¹ᵁ ProjectiveSpace.standardOpen _ S i) =
+      (p ⁻¹ᵁ V.val ⊓ f ⁻¹ᵁ ProjectiveSpace.standardOpen _ S i) =
       Proj.basicOpen (A.grading V) (x i).val := by
-    change j ⁻¹ᵁ (p ⁻¹ᵁ V.1) ⊓ (j ≫ f) ⁻¹ᵁ ProjectiveSpace.standardOpen _ S i = _
+    change j ⁻¹ᵁ (p ⁻¹ᵁ V.val) ⊓ (j ≫ f) ⁻¹ᵁ ProjectiveSpace.standardOpen _ S i = _
     rw [hp, top_inf_eq, hki]
   intro i
-  let W := p ⁻¹ᵁ V.1 ⊓ f ⁻¹ᵁ ProjectiveSpace.standardOpen _ S i
+  let W := p ⁻¹ᵁ V.val ⊓ f ⁻¹ᵁ ProjectiveSpace.standardOpen _ S i
   have hW : W ≤ j.opensRange := by
     rw [← A.relProjHom_preimage V]
     exact inf_le_left
@@ -420,8 +420,8 @@ theorem ordered_quotient_affine_frames (S : Scheme.{u}) (E : S.Modules)
       (Proj.unitToTwist (x k).property).app (j ⁻¹ᵁ W)
         (1 : Γ(Proj (A.grading V), j ⁻¹ᵁ W)) := by
     have hlocal : D.line.presheaf.map (homOfLE (le_top : W ≤ ⊤)).op (q k) =
-        D.line.presheaf.map (homOfLE (inf_le_left : W ≤ p ⁻¹ᵁ V.1)).op
-          (σ.app V.1 (m k)) := by
+        D.line.presheaf.map (homOfLE (inf_le_left : W ≤ p ⁻¹ᵁ V.val)).op
+          (σ.app V.val (m k)) := by
       rw [quotient_basis_restrict S E D r b V k,
         presheaf_map_homOfLE_map_homOfLE]
       rfl

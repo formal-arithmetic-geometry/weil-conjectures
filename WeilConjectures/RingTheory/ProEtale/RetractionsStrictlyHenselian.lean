@@ -136,7 +136,7 @@ theorem Algebra.Etale.exists_algHom_localization_atPrime_comap_eq
     have : ¬m ≤ p.asIdeal := by
       intro hle
       exact hpm (((Ideal.IsMaximal.eq_of_le ‹_› p.isPrime.ne_top hle)).symm)
-    obtain ⟨a, ham, hap⟩ := IsConcreteLE.not_le_iff_exists.mp this
+    obtain ⟨a, ham, hap⟩ := not_le_iff_exists_mem_notMem.mp this
     refine Set.mem_iUnion.mpr ⟨⟨a, ham⟩, ?_⟩
     simpa [PrimeSpectrum.basicOpen] using hap
   obtain ⟨t, ht⟩ := (hU_open.isClosed_compl.isCompact).elim_finite_subcover
@@ -186,7 +186,7 @@ theorem Algebra.Etale.exists_algHom_localization_atPrime_comap_eq
     have : σ (e a) = ((a : m) : A) * σ (0, Pi.single a ↑hu.unit⁻¹) := by
       rw [← hmul, map_mul, hσa]
     rw [this]
-    exact m.mul_mem_right _ (a : m).2
+    exact m.mul_mem_right _ (a : m).property
   have h10 : ((1, 0) : C') ∉ Ideal.comap σ m := by
     intro h
     rw [Ideal.mem_comap] at h

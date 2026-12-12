@@ -56,10 +56,10 @@ theorem exists_dense_open_component_coproduct
   have hWiso (i) : IsIso (ι i ∣_ W i) := by
     have : Surjective (ι i ∣_ W i) := ⟨by
       intro x
-      obtain ⟨y, hy⟩ := hWsub i x.2
+      obtain ⟨y, hy⟩ := hWsub i x.property
       refine ⟨⟨y, ?_⟩, ?_⟩
       · change ι i y ∈ W i
-        simp [hy, x.2]
+        simp [hy, x.property]
       · apply Subtype.ext
         simpa [morphismRestrict_base_coe] using hy⟩
     exact isIso_of_isClosedImmersion_of_surjective _
@@ -71,7 +71,7 @@ theorem exists_dense_open_component_coproduct
     ext x
     constructor
     · rintro ⟨z, ⟨y, hy, rfl⟩, rfl⟩
-      exact ⟨y.1, ⟨hy, y.2⟩, (morphismRestrict_base_coe _ _ _).symm⟩
+      exact ⟨y.val, ⟨hy, y.property⟩, (morphismRestrict_base_coe _ _ _).symm⟩
     · rintro ⟨y, ⟨hyV, hyW⟩, rfl⟩
       exact ⟨(ι i ∣_ W i) ⟨y, hyW⟩,
         ⟨⟨y, hyW⟩, hyV, rfl⟩, morphismRestrict_base_coe _ _ _⟩
@@ -173,16 +173,16 @@ theorem exists_dense_open_component_coproduct
     ext x
     constructor
     · rintro ⟨y, rfl⟩
-      change ((b i) y).1 ∈ O i
-      rw [show ((b i) y).1 = ι i y.1 from morphismRestrict_base_coe _ _ _]
-      exact (hpre i).le y.2
+      change ((b i) y).val ∈ O i
+      rw [show ((b i) y).val = ι i y.val from morphismRestrict_base_coe _ _ _]
+      exact (hpre i).le y.property
     · intro hx
-      have hxO : x.1 ∈ O i := hx
-      have hxrange : x.1 ∈ Set.range (ι i) := hWsub i (hOsub i hxO)
+      have hxO : x.val ∈ O i := hx
+      have hxrange : x.val ∈ Set.range (ι i) := hWsub i (hOsub i hxO)
       obtain ⟨y, hy⟩ := hxrange
       refine ⟨⟨y, ?_⟩, ?_⟩
       · change ι i y ∈ U
-        simp [hy, x.2]
+        simp [hy, x.property]
       · apply Subtype.ext
         simpa [b, morphismRestrict_base_coe] using hy
   have hbiso : IsIso (Limits.Sigma.desc b) := by

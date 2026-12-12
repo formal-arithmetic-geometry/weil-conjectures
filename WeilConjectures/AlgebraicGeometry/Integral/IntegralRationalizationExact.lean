@@ -187,18 +187,18 @@ private theorem continuous_localization {K : Type u} [NormedField K]
     [IsUltrametricDist K] {X : Type v} [TopologicalSpace X]
     (A : Subring K) (hA : ∀ x : K, x ∈ A ↔ ‖x‖ ≤ 1) :
     let φ : C(X, A) →+* C(X, K) :=
-      A.subtype.compLeftContinuous X continuous_subtype_val
+      A.subtype.compLeftContinuous X continuous_subtypeVal
     letI := φ.toAlgebra
     IsLocalization ((IsUnit.submonoid C(X, K)).comap φ) C(X, K) := by
   dsimp only
-  let φ : C(X, A) →+* C(X, K) := A.subtype.compLeftContinuous X continuous_subtype_val
+  let φ : C(X, A) →+* C(X, K) := A.subtype.compLeftContinuous X continuous_subtypeVal
   let := φ.toAlgebra
   apply (isLocalization_iff _ _).mpr
   refine ⟨fun s ↦ s.property, ?_, ?_⟩
   · intro f
     obtain ⟨a, s, hs, ha⟩ := continuous_denominator A hA f
     refine ⟨⟨a, ⟨s, ?_⟩⟩, ?_⟩
-    · exact ⟨⟨φ s, ⟨fun x ↦ (φ s x)⁻¹, s.continuous.subtype_val.inv₀ hs⟩,
+    · exact ⟨⟨φ s, ⟨fun x ↦ (φ s x)⁻¹, s.continuous.subtypeVal.inv₀ hs⟩,
         by ext x; exact mul_inv_cancel₀ (hs x),
         by ext x; exact inv_mul_cancel₀ (hs x)⟩, rfl⟩
     · ext x
@@ -212,8 +212,8 @@ private theorem continuous_localization {K : Type u} [NormedField K]
 private theorem continuous_flat {K : Type u} [NormedField K]
     [IsUltrametricDist K] {X : Type v} [TopologicalSpace X]
     (A : Subring K) (hA : ∀ x : K, x ∈ A ↔ ‖x‖ ≤ 1) :
-    (A.subtype.compLeftContinuous X continuous_subtype_val).Flat := by
-  let φ : C(X, A) →+* C(X, K) := A.subtype.compLeftContinuous X continuous_subtype_val
+    (A.subtype.compLeftContinuous X continuous_subtypeVal).Flat := by
+  let φ : C(X, A) →+* C(X, K) := A.subtype.compLeftContinuous X continuous_subtypeVal
   let := φ.toAlgebra
   have := continuous_localization A hA (X := X)
   exact IsLocalization.flat C(X, K) ((IsUnit.submonoid C(X, K)).comap φ)

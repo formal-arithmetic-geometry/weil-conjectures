@@ -54,9 +54,10 @@ finite field `k`, the `n`-th coefficient of `Z(X, T)` is the number of effective
 theorem Hom.coeff_zetaSeries_eq_natCard {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
     [LocallyOfFiniteType f] [QuasiCompact f] (n : ℕ) :
     PowerSeries.coeff n f.zetaSeries =
-      Nat.card {m : X.finitePoints →₀ ℕ // (m.sum fun x i ↦ i * f.degreeOver x.1) = n} := by
+      Nat.card {m : X.finitePoints →₀ ℕ // (m.sum fun x i ↦ i * f.degreeOver x.val) = n} := by
   rw [f.zetaSeries_eq_tprod]
-  exact PowerSeries.coeff_tprod_inv_one_sub_X_pow_eq_natCard (fun x ↦ f.degreeOver_ne_zero x.2)
+  exact PowerSeries.coeff_tprod_inv_one_sub_X_pow_eq_natCard (fun x ↦ f.degreeOver_ne_zero
+      x.property)
     f.finite_setOf_degreeOver_le n
 
 /-- **The zeta function counts effective divisors of a given degree.** For a scheme `X` of
@@ -65,7 +66,7 @@ finite type over a finite field `k`, the `n`-th coefficient of `Z(X, T)` is the 
 theorem Hom.coeff_zetaSeries_eq_natCard_closedPoints {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
     [LocallyOfFiniteType f] [QuasiCompact f] (n : ℕ) :
     PowerSeries.coeff n f.zetaSeries =
-      Nat.card {E : closedPoints X →₀ ℕ // (E.sum fun P i ↦ i * f.degreeOver P.1) = n} := by
+      Nat.card {E : closedPoints X →₀ ℕ // (E.sum fun P i ↦ i * f.degreeOver P.val) = n} := by
   rw [f.coeff_zetaSeries_eq_natCard]
   congr 1
   let e : X.finitePoints ≃ closedPoints X :=
@@ -79,42 +80,43 @@ theorem Hom.coeff_zetaSeries_eq_natCard_closedPoints {X : Scheme.{u}} (f : X ⟶
 over a finite field. -/
 theorem Hom.finite_setOf_sum_degreeOver_eq {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
     [LocallyOfFiniteType f] [QuasiCompact f] (n : ℕ) :
-    Finite {E : closedPoints X →₀ ℕ // (E.sum fun P i ↦ i * f.degreeOver P.1) = n} := by
+    Finite {E : closedPoints X →₀ ℕ // (E.sum fun P i ↦ i * f.degreeOver P.val) = n} := by
   classical
   have hcl := f.finitePoints_eq_closedPoints
   have hmem {x : X} : x ∈ X.finitePoints ↔ x ∈ closedPoints X := by rw [hcl]
-  set S : Set (closedPoints X) := {P | f.degreeOver P.1 ≤ n} with hS
+  set S : Set (closedPoints X) := {P | f.degreeOver P.val ≤ n} with hS
   have hSfin : S.Finite := by
-    have := (f.finite_setOf_degreeOver_le n).image (fun x ↦ (⟨x.1, hmem.1 x.2⟩ : closedPoints X))
-    refine this.subset fun P hP ↦ ⟨⟨P.1, hmem.2 P.2⟩, hP, rfl⟩
+    have := (f.finite_setOf_degreeOver_le n).image (fun x ↦ (⟨x.val, hmem.1 x.property⟩ :
+        closedPoints X))
+    refine this.subset fun P hP ↦ ⟨⟨P.val, hmem.2 P.property⟩, hP, rfl⟩
   have : Finite S := hSfin
   -- an effective divisor of degree `n` is supported on `S` with multiplicities at most `n`
-  have hbound (E : {E : closedPoints X →₀ ℕ // (E.sum fun P i ↦ i * f.degreeOver P.1) = n})
-      (P : closedPoints X) (hP : E.1 P ≠ 0) : P ∈ S ∧ E.1 P ≤ n := by
-    have hle : E.1 P * f.degreeOver P.1 ≤ n := by
-      refine le_trans ?_ E.2.le
-      exact Finset.single_le_sum (f := fun P ↦ E.1 P * f.degreeOver P.1)
+  have hbound (E : {E : closedPoints X →₀ ℕ // (E.sum fun P i ↦ i * f.degreeOver P.val) = n})
+      (P : closedPoints X) (hP : E.val P ≠ 0) : P ∈ S ∧ E.val P ≤ n := by
+    have hle : E.val P * f.degreeOver P.val ≤ n := by
+      refine le_trans ?_ E.property.le
+      exact Finset.single_le_sum (f := fun P ↦ E.val P * f.degreeOver P.val)
         (fun _ _ ↦ Nat.zero_le _) (Finsupp.mem_support_iff.2 hP)
-    have hd : 1 ≤ f.degreeOver P.1 :=
-      Nat.one_le_iff_ne_zero.2 (f.degreeOver_ne_zero (hmem.2 P.2))
-    have h1 : 1 ≤ E.1 P := Nat.one_le_iff_ne_zero.2 hP
-    exact ⟨by change f.degreeOver P.1 ≤ n; nlinarith, by nlinarith⟩
+    have hd : 1 ≤ f.degreeOver P.val :=
+      Nat.one_le_iff_ne_zero.2 (f.degreeOver_ne_zero (hmem.2 P.property))
+    have h1 : 1 ≤ E.val P := Nat.one_le_iff_ne_zero.2 hP
+    exact ⟨by change f.degreeOver P.val ≤ n; nlinarith, by nlinarith⟩
   refine Finite.of_injective (β := S → Fin (n + 1))
-    (fun E P ↦ ⟨min (E.1 P) n, Nat.lt_succ_of_le (min_le_right _ _)⟩) fun E E' h ↦ ?_
+    (fun E P ↦ ⟨min (E.val P) n, Nat.lt_succ_of_le (min_le_right _ _)⟩) fun E E' h ↦ ?_
   refine Subtype.ext (Finsupp.ext fun P ↦ ?_)
   by_cases hP : P ∈ S
   · have := congrArg (fun F ↦ (F ⟨P, hP⟩ : ℕ)) h
     simp only at this
-    by_cases hE : E.1 P = 0
-    · by_cases hE' : E'.1 P = 0
+    by_cases hE : E.val P = 0
+    · by_cases hE' : E'.val P = 0
       · rw [hE, hE']
       · rw [hE, min_eq_left (hbound E' P hE').2] at this; simp at this; omega
     · rw [min_eq_left (hbound E P hE).2] at this
-      by_cases hE' : E'.1 P = 0
+      by_cases hE' : E'.val P = 0
       · rw [hE', Nat.zero_min] at this; exact absurd this hE
       · rwa [min_eq_left (hbound E' P hE').2] at this
-  · rw [show E.1 P = 0 by by_contra h0; exact hP (hbound E P h0).1,
-      show E'.1 P = 0 by by_contra h0; exact hP (hbound E' P h0).1]
+  · rw [show E.val P = 0 by by_contra h0; exact hP (hbound E P h0).1,
+      show E'.val P = 0 by by_contra h0; exact hP (hbound E' P h0).1]
 
 section Curve
 
@@ -136,7 +138,7 @@ omit [Finite k] [IsIntegral C] [GlobalSectionsBijective k C] in
 /-- The ideal sheaf `𝒪_C(-E)` has degree `-∑_P E(P) [κ(P) : k]`. -/
 theorem Divisor.picDegreeHom_idealSheafClass (E : closedPoints C →₀ ℕ) :
     picDegreeHom k C (Divisor.idealSheafClass k E) =
-      .ofAdd (-((E.sum fun P i ↦ i * (C ↘ Spec (.of k)).degreeOver P.1 : ℕ) : ℤ)) := by
+      .ofAdd (-((E.sum fun P i ↦ i * (C ↘ Spec (.of k)).degreeOver P.val : ℕ) : ℤ)) := by
   have hJ := Divisor.isInvertible_idealSheaf (C ↘ Spec (.of k)) E
   have := hJ.isInvertible_toModules
   have := hJ.isInvertible_dual_toModules
@@ -183,31 +185,32 @@ satisfies `(q - 1) A_n = #{c ∈ Pic(C) | deg c = -n} · (q^{n + 1 - g} - 1)`. -
 theorem Divisor.sub_one_mul_card_effective_eq {n : ℕ} (hn : 2 * (arithmeticGenus k C : ℤ) - 1 ≤ n) :
     Finite {c : C.Pic // picDegreeHom k C c = .ofAdd (-(n : ℤ))} ∧
     (Nat.card k - 1) * Nat.card {E : closedPoints C →₀ ℕ //
-        (E.sum fun P i ↦ i * (C ↘ Spec (.of k)).degreeOver P.1) = n} =
+        (E.sum fun P i ↦ i * (C ↘ Spec (.of k)).degreeOver P.val) = n} =
       Nat.card {c : C.Pic // picDegreeHom k C c = .ofAdd (-(n : ℤ))} *
         (Nat.card k ^ (n + 1 - arithmeticGenus k C) - 1) := by
   classical
   set g := arithmeticGenus k C
   set q := Nat.card k
   have hq : 2 ≤ q := Finite.one_lt_card
-  set D := {E : closedPoints C →₀ ℕ // (E.sum fun P i ↦ i * (C ↘ Spec (.of k)).degreeOver P.1) = n}
+  set D := {E : closedPoints C →₀ ℕ // (E.sum fun P i ↦ i * (C ↘ Spec (.of k)).degreeOver P.val) =
+      n}
   set Pn := {c : C.Pic // picDegreeHom k C c = .ofAdd (-(n : ℤ))}
   have hD : Finite D := Hom.finite_setOf_sum_degreeOver_eq (C ↘ Spec (.of k)) n
   have hpos : 0 < q ^ (n + 1 - g) - 1 :=
     Nat.sub_pos_of_lt (Nat.one_lt_pow (by omega) (by omega))
-  let F : D → Pn := fun E ↦ ⟨Divisor.idealSheafClass k E.1, by
-    rw [Divisor.picDegreeHom_idealSheafClass, E.2]⟩
+  let F : D → Pn := fun E ↦ ⟨Divisor.idealSheafClass k E.val, by
+    rw [Divisor.picDegreeHom_idealSheafClass, E.property]⟩
   -- every class of degree `-n` contains an effective divisor
   have hsurj : Function.Surjective F := by
     intro c
-    have h := Divisor.sub_one_mul_card_idealSheafClass_eq c.1 c.2 hn
-    have hne : Nat.card {E : closedPoints C →₀ ℕ // Divisor.idealSheafClass k E = c.1} ≠ 0 := by
+    have h := Divisor.sub_one_mul_card_idealSheafClass_eq c.val c.property hn
+    have hne : Nat.card {E : closedPoints C →₀ ℕ // Divisor.idealSheafClass k E = c.val} ≠ 0 := by
       intro h0
       rw [h0, mul_zero] at h
       exact hpos.ne' h.symm
     obtain ⟨E, hE⟩ := (Nat.card_ne_zero.1 hne).1
     have hdeg := Divisor.picDegreeHom_idealSheafClass (k := k) E
-    rw [hE, c.2] at hdeg
+    rw [hE, c.property] at hdeg
     have := congrArg Multiplicative.toAdd hdeg
     simp only [toAdd_ofAdd, neg_inj, Nat.cast_inj] at this
     exact ⟨⟨E, this.symm⟩, Subtype.ext hE⟩
@@ -216,19 +219,19 @@ theorem Divisor.sub_one_mul_card_effective_eq {n : ℕ} (hn : 2 * (arithmeticGen
   have := Fintype.ofFinite Pn
   -- the fibre of `F` over a class `c` is the set of effective divisors in `c`
   have hfib (c : Pn) : {E : D // F E = c} ≃
-      {E : closedPoints C →₀ ℕ // Divisor.idealSheafClass k E = c.1} :=
-    { toFun E := ⟨E.1.1, congrArg Subtype.val E.2⟩
-      invFun E := ⟨⟨E.1, by
-          have hdeg := Divisor.picDegreeHom_idealSheafClass (k := k) E.1
-          rw [E.2, c.2] at hdeg
+      {E : closedPoints C →₀ ℕ // Divisor.idealSheafClass k E = c.val} :=
+    { toFun E := ⟨E.val.val, congrArg Subtype.val E.property⟩
+      invFun E := ⟨⟨E.val, by
+          have hdeg := Divisor.picDegreeHom_idealSheafClass (k := k) E.val
+          rw [E.property, c.property] at hdeg
           have := congrArg Multiplicative.toAdd hdeg
           simp only [toAdd_ofAdd, neg_inj, Nat.cast_inj] at this
-          exact this.symm⟩, Subtype.ext E.2⟩
+          exact this.symm⟩, Subtype.ext E.property⟩
       left_inv E := rfl
       right_inv E := rfl }
   rw [← Nat.card_congr (Equiv.sigmaFiberEquiv F), Nat.card_sigma, Finset.mul_sum]
   rw [Finset.sum_congr rfl fun c _ ↦ by
-    rw [Nat.card_congr (hfib c), Divisor.sub_one_mul_card_idealSheafClass_eq c.1 c.2 hn]]
+    rw [Nat.card_congr (hfib c), Divisor.sub_one_mul_card_idealSheafClass_eq c.val c.property hn]]
   rw [Finset.sum_const, smul_eq_mul, Finset.card_univ, Nat.card_eq_fintype_card (α := Pn)]
 
 /-- **The degree of the middle Weil factor of a curve is twice the genus** (F. K. Schmidt). Let
@@ -275,10 +278,11 @@ theorem natDegree_eq_two_mul_arithmeticGenus_of_isWeilFactorization
   have hfibre (m : ℤ) (c₀ : C.Pic) (hc₀ : picDegreeHom k C c₀ = .ofAdd m) :
       {c : C.Pic // picDegreeHom k C c = .ofAdd m} ≃
         {c : C.Pic // picDegreeHom k C c = .ofAdd 0} :=
-    { toFun c := ⟨c.1 * c₀⁻¹, by rw [map_mul, map_inv, c.2, hc₀, mul_inv_cancel, ofAdd_zero]⟩
-      invFun c := ⟨c.1 * c₀, by rw [map_mul, c.2, hc₀, ofAdd_zero, one_mul]⟩
-      left_inv c := Subtype.ext (inv_mul_cancel_right c.1 c₀)
-      right_inv c := Subtype.ext (mul_inv_cancel_right c.1 c₀) }
+    { toFun c := ⟨c.val * c₀⁻¹, by rw [map_mul, map_inv, c.property, hc₀, mul_inv_cancel,
+        ofAdd_zero]⟩
+      invFun c := ⟨c.val * c₀, by rw [map_mul, c.property, hc₀, ofAdd_zero, one_mul]⟩
+      left_inv c := Subtype.ext (inv_mul_cancel_right c.val c₀)
+      right_inv c := Subtype.ext (mul_inv_cancel_right c.val c₀) }
   set h := Nat.card {c : C.Pic // picDegreeHom k C c = .ofAdd 0}
   have hcard (n : ℕ) (hn : 2 * g ≤ n) :
       Nat.card {c : C.Pic // picDegreeHom k C c = .ofAdd (-(n : ℤ))} = if δ ∣ n then h else 0 := by
@@ -286,7 +290,7 @@ theorem natDegree_eq_two_mul_arithmeticGenus_of_isWeilFactorization
     · obtain ⟨c₀, hc₀⟩ := (hmem (-(n : ℤ))).2 (by rw [dvd_neg]; exact_mod_cast hdvd)
       exact Nat.card_congr (hfibre _ c₀ hc₀)
     · refine Nat.card_eq_zero.2 (Or.inl ⟨fun c ↦ hdvd ?_⟩)
-      have := (hmem (-(n : ℤ))).1 ⟨c.1, c.2⟩
+      have := (hmem (-(n : ℤ))).1 ⟨c.val, c.property⟩
       rw [dvd_neg] at this
       exact_mod_cast this
   -- `Pic⁰(C)` is finite and nonempty

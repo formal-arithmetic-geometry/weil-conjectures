@@ -59,12 +59,12 @@ variable (hS : ∀ s ∈ S, Coalgebra.comul (R := K) s ∈ (Algebra.TensorProduc
 /-- The comultiplication of `A` restricted to a subalgebra `S` with `Δ(S) ⊆ S ⊗ S`. -/
 noncomputable def restrictComul : S →ₐ[K] S ⊗[K] S :=
   (AlgEquiv.ofInjective _ injective_map_val_val).symm.toAlgHom.comp
-    (((Bialgebra.comulAlgHom K A).comp S.val).codRestrict _ fun s ↦ hS s s.2)
+    (((Bialgebra.comulAlgHom K A).comp S.val).codRestrict _ fun s ↦ hS s s.property)
 
 theorem map_val_val_restrictComul (s : S) :
     Algebra.TensorProduct.map S.val S.val (restrictComul hS s) = Coalgebra.comul (R := K) (s : A) :=
   congrArg Subtype.val ((AlgEquiv.ofInjective _ injective_map_val_val).apply_symm_apply
-    ⟨Coalgebra.comul (R := K) (s : A), hS s s.2⟩)
+    ⟨Coalgebra.comul (R := K) (s : A), hS s s.property⟩)
 
 /-- A subalgebra `S` of a bialgebra with `Δ(S) ⊆ S ⊗ S` is a bialgebra, a *sub-bialgebra*. -/
 noncomputable abbrev bialgebra : Bialgebra K S :=
@@ -299,7 +299,7 @@ theorem finrank_adjoin_insert_eq_mul (E : Subalgebra K A) {x : A} (hx : x ^ p �
       (fun j ↦ by split_ifs <;> simp) (by
         rw [← Fin.sum_univ_eq_sum_range (fun j ↦ (if h : j < p then (g ⟨j, h⟩ : A) else 0) *
           x ^ j) p]
-        simpa [Subalgebra.smul_def] using hg) i i.2
+        simpa [Subalgebra.smul_def] using hg) i i.isLt
     simpa using this
   set M := Submodule.span E (Set.range fun j : Fin p ↦ x ^ (j : ℕ))
   have hpow (n : ℕ) : x ^ n ∈ M := by
@@ -348,7 +348,7 @@ theorem finrank_adjoin_insert_eq_mul (E : Subalgebra K A) {x : A} (hx : x ^ p �
       | add a c _ _ ha hc => exact add_mem ha hc
       | smul e a _ ha =>
         rw [Subalgebra.smul_def]
-        exact Subalgebra.mul_mem _ (Algebra.subset_adjoin (Set.mem_insert_of_mem _ e.2)) ha
+        exact Subalgebra.mul_mem _ (Algebra.subset_adjoin (Set.mem_insert_of_mem _ e.property)) ha
   have : Module.Free E M := Module.Free.of_basis (Basis.span hli)
   have hres : finrank K (M.restrictScalars K) = finrank K M := rfl
   rw [← Subalgebra.finrank_toSubmodule, heq, hres,
@@ -400,7 +400,7 @@ theorem adjoin_eq_top_of_span_toCotangent {ι : Type*} [_root_.Finite ι] (x : �
   have : Module.Finite S A := Module.Finite.of_restrictScalars_finite K S A
   have hxS (i : ι) : (⟨x i, Algebra.subset_adjoin ⟨i, rfl⟩⟩ : S) ∈ maximalIdeal S := by
     refine (mem_maximalIdeal _).2 fun hu ↦ ?_
-    have : (x i : A) ∈ maximalIdeal A := ker_eq_maximalIdeal ε ▸ (x i).2
+    have : (x i : A) ∈ maximalIdeal A := ker_eq_maximalIdeal ε ▸ (x i).property
     exact (mem_maximalIdeal _).1 this (hu.map S.val)
   have h₂ : (⊤ : Submodule S A) ≤ Submodule.span S {1} := by
     refine Submodule.le_of_le_smul_of_le_jacobson (I := maximalIdeal S)
@@ -421,7 +421,7 @@ theorem adjoin_eq_top_of_span_toCotangent {ι : Type*} [_root_.Finite ι] (x : �
   refine eq_top_iff.2 fun a _ ↦ ?_
   obtain ⟨s, hs⟩ := Submodule.mem_span_singleton.1 (h₂ (Submodule.mem_top (x := a)))
   rw [← hs, Subalgebra.smul_def, smul_eq_mul, mul_one]
-  exact s.2
+  exact s.property
 
 end AlgHom
 
@@ -450,7 +450,8 @@ theorem finrank_eq_pow_mul_finrank_frobenius :
   choose x hx using fun i ↦ Ideal.toCotangent_surjective (RingHom.ker ε) (bV i)
   choose D hD using fun k ↦ Bialgebra.exists_derivation_of_cotangent K A (bV.coord k)
   have hε (k i : Fin r) : ε (D k (x i)) = (1 : Matrix (Fin r) (Fin r) K) k i := by
-    rw [hD k _ (x i).2, hx, bV.coord_apply, bV.repr_self, Finsupp.single_apply, Matrix.one_apply]
+    rw [hD k _ (x i).property, hx, bV.coord_apply, bV.repr_self, Finsupp.single_apply,
+        Matrix.one_apply]
     simp only [eq_comm]
   -- normalise the invariant derivations so that `D' k (x i) = δ_{ki}`
   let M : Matrix (Fin r) (Fin r) A := Matrix.of fun k i ↦ D k (x i)
@@ -470,7 +471,7 @@ theorem finrank_eq_pow_mul_finrank_frobenius :
     have h := congrFun (congrFun (Matrix.nonsing_inv_mul M hM) k) i
     rw [Matrix.mul_apply, Matrix.one_apply] at h
     rw [← h]
-    change FunLike.coeAddMonoidHom (Derivation K A A) A A (∑ j, M⁻¹ k j • D j) (x i) = _
+    change FunLike.coeAddMonoidHom (Derivation K A A) A (fun _ ↦ A) (∑ j, M⁻¹ k j • D j) (x i) = _
     rw [map_sum, Finset.sum_apply]
     rfl
   -- adjoin the `xᵢ` to `B` one at a time
@@ -520,7 +521,7 @@ theorem finrank_eq_pow_mul_finrank_frobenius :
   have htop : E r = ⊤ := by
     rw [hE]
     refine eq_top_iff.2 ((ε.adjoin_eq_top_of_span_toCotangent x ?_).ge.trans
-      (Algebra.adjoin_mono fun a ⟨i, hi⟩ ↦ .inr ((hX r).superset ⟨i, i.2, hi⟩)))
+      (Algebra.adjoin_mono fun a ⟨i, hi⟩ ↦ .inr ((hX r).superset ⟨i, i.isLt, hi⟩)))
     simp only [hx, bV.span_eq]
   rw [← hfin r le_rfl, htop]
   exact Subalgebra.topEquiv.toLinearEquiv.finrank_eq.symm

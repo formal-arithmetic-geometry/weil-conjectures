@@ -175,7 +175,7 @@ private structure SmallAlgebraModel (ℓ : ℕ) [Fact ℓ.Prime]
   field : Field carrier
   algebra : @Algebra ℚ_[ℓ] carrier _ field.toSemiring
   finite : @FiniteDimensional ℚ_[ℓ] carrier _ field.toAddCommGroup algebra.toModule
-  equiv : @AlgEquiv ℚ_[ℓ] carrier E _ field.toSemiring _ algebra _
+  equiv : letI := field; letI := algebra; carrier ≃ₐ[ℚ_[ℓ]] E
 
 private noncomputable def smallAlgebraModel (ℓ : ℕ) [Fact ℓ.Prime]
     (E : Type u) [Field E] [Algebra ℚ_[ℓ] E] [FiniteDimensional ℚ_[ℓ] E] :
@@ -288,22 +288,22 @@ private noncomputable def spectralCoefficientSquare (ℓ : ℕ) [Fact ℓ.Prime]
         (Padic.coefficientExtensionIntegers ℓ E))
       (Profinite.continuousMapRingSheafOfUniverse.{u, u} E)
       (Profinite.continuousMapRingSheafMap
-        (Padic.coefficientExtensionIntegers ℓ K).subtype continuous_subtype_val)
+        (Padic.coefficientExtensionIntegers ℓ K).subtype continuous_subtypeVal)
       (Profinite.continuousMapRingSheafMapOfUniverse
-        (Padic.coefficientExtensionIntegers ℓ E).subtype continuous_subtype_val) := by
+        (Padic.coefficientExtensionIntegers ℓ E).subtype continuous_subtypeVal) := by
   let := spectralNorm.nontriviallyNormedField ℚ_[ℓ] K
   let := spectralNorm.nontriviallyNormedField ℚ_[ℓ] E
   have he : Isometry e := AddMonoidHomClass.isometry_of_norm e (spectral_equiv_norm ℓ e)
   let ee : K ≃ᵢ E := ⟨e.toEquiv, he⟩
   have hi : Continuous e.symm := ee.symm.continuous
   let ei := spectral_integer_equiv ℓ e
-  have hei : Continuous ei := (he.continuous.comp continuous_subtype_val).subtype_mk _
-  have hii : Continuous ei.symm := (hi.comp continuous_subtype_val).subtype_mk _
+  have hei : Continuous ei := (he.continuous.comp continuous_subtypeVal).subtype_mk _
+  have hii : Continuous ei.symm := (hi.comp continuous_subtypeVal).subtype_mk _
   exact ⟨small_continuous_ring_iso ei hei hii,
     small_continuous_ring_iso e.toRingEquiv he.continuous hi,
     small_continuous_square ei hei hii e.toRingEquiv he.continuous hi
-      (Padic.coefficientExtensionIntegers ℓ K).subtype continuous_subtype_val
-      (Padic.coefficientExtensionIntegers ℓ E).subtype continuous_subtype_val (fun _ ↦ rfl)⟩
+      (Padic.coefficientExtensionIntegers ℓ K).subtype continuous_subtypeVal
+      (Padic.coefficientExtensionIntegers ℓ E).subtype continuous_subtypeVal (fun _ ↦ rfl)⟩
 
 private theorem lisse_iff_locallyFree
     (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
@@ -709,7 +709,7 @@ private theorem small_spectral_raw_lattices
     let a₀ : A₀ ⟶ B₀ := (sheafCompose (coherentTopology Profinite.{u})
       (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
         (Profinite.continuousMapRingSheafMap
-          (Padic.coefficientExtensionIntegers ℓ K).subtype continuous_subtype_val)
+          (Padic.coefficientExtensionIntegers ℓ K).subtype continuous_subtypeVal)
     RawStratifiedLattices A₀ B₀ a₀ S :=
   CondensedRing.exists_stratified_lisse_integral_lattice ℓ K p k hpℓ S
 
@@ -760,7 +760,7 @@ theorem exists_orderedSpectralLattices (ℓ : ℕ) [Fact ℓ.Prime]
   let c := (sheafCompose (coherentTopology Profinite.{u})
     (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
       (Profinite.continuousMapRingSheafMapOfUniverse.{u, u}
-        (Padic.coefficientExtensionIntegers ℓ E).subtype continuous_subtype_val)
+        (Padic.coefficientExtensionIntegers ℓ E).subtype continuous_subtypeVal)
   ∀ L : Mod (Sheaf (Scheme.ProEt.topology S) Ab.{u + 1}) (condensedRingObj B S),
     IsLisseCoefficientModule B L →
     ∃ R : S.FiniteLocallyClosedStratification,
@@ -784,7 +784,7 @@ theorem exists_orderedSpectralLattices (ℓ : ℕ) [Fact ℓ.Prime]
   intro A B c
   let : IsMonHom c := Sheaf.isMonHom_sheafCompose_map _
     (Profinite.continuousMapRingSheafMapOfUniverse.{u, u}
-      (Padic.coefficientExtensionIntegers ℓ E).subtype continuous_subtype_val)
+      (Padic.coefficientExtensionIntegers ℓ E).subtype continuous_subtypeVal)
   let : IsCommMonObj A := Sheaf.isCommMonObj_sheafCompose_obj _
     (Profinite.continuousMapRingSheafOfUniverse.{u, u}
       (Padic.coefficientExtensionIntegers ℓ E))
@@ -815,10 +815,10 @@ theorem exists_orderedSpectralLattices (ℓ : ℕ) [Fact ℓ.Prime]
   let B₀ := Profinite.continuousMapRingObj.{u} K
   let a₀ : A₀ ⟶ B₀ := H.map
     (Profinite.continuousMapRingSheafMap
-      (Padic.coefficientExtensionIntegers ℓ K).subtype continuous_subtype_val)
+      (Padic.coefficientExtensionIntegers ℓ K).subtype continuous_subtypeVal)
   let : IsMonHom a₀ := Sheaf.isMonHom_sheafCompose_map _
     (Profinite.continuousMapRingSheafMap
-      (Padic.coefficientExtensionIntegers ℓ K).subtype continuous_subtype_val)
+      (Padic.coefficientExtensionIntegers ℓ K).subtype continuous_subtypeVal)
   let r : A₀ ≅ A := H.mapIso rRing
   let s : B₀ ≅ B := H.mapIso sRing
   have : IsMonHom r.hom := Sheaf.isMonHom_sheafCompose_map _ rRing.hom

@@ -68,12 +68,12 @@ lemma AffineBlowup.exists_uniform_numerator
       (hs ▸ Ideal.subset_span hbs) (Jc a ha') (Jc b (hs ▸ Ideal.subset_span hbs))
       (hJc a b ha' (hs ▸ Ideal.subset_span hbs)) hg hμ
   choose N hN using hclear
-  refine ⟨(s.attach.sup fun b ↦ N b.1 b.2) + e, fun d hd ↦ ?_⟩
+  refine ⟨(s.attach.sup fun b ↦ N b.val b.property) + e, fun d hd ↦ ?_⟩
   obtain ⟨k, rfl⟩ : ∃ k, d = k + e := ⟨d - e, by omega⟩
   have hkN : ∀ (b : A) (hbs : b ∈ s), N b hbs ≤ k := by
     intro b hbs
-    have h1 : N b hbs ≤ s.attach.sup fun b ↦ N b.1 b.2 :=
-      Finset.le_sup (f := fun b : { x // x ∈ s } ↦ N b.1 b.2)
+    have h1 : N b hbs ≤ s.attach.sup fun b ↦ N b.val b.property :=
+      Finset.le_sup (f := fun b : { x // x ∈ s } ↦ N b.val b.property)
         (Finset.mem_attach _ ⟨b, hbs⟩)
     omega
   have hm : a ^ k * g ∈ I₀ ^ (k + e) := by

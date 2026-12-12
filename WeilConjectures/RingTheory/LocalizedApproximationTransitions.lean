@@ -43,6 +43,105 @@ open scoped TensorProduct
 
 namespace Algebra
 
+/-- The module half of `localized_approximation_transition_base_change`. -/
+private theorem localized_approximation_transition_module_base_change
+    {Λ : Type u} [Preorder Λ]
+    (B : Λ ⥤ CommRingCat.{u})
+    (D : Λ ⥤ AddCommGrpCat.{u}) [∀ i, Module (B.obj i) (D.obj i)]
+    (q : ∀ i, Ideal (B.obj i)) [∀ i, (q i).IsPrime]
+    (Bₗ : Λ ⥤ CommRingCat.{u}) (Dₗ : Λ ⥤ AddCommGrpCat.{u})
+    [∀ i, Module (Bₗ.obj i) (Dₗ.obj i)]
+    (ρB : ∀ i, B.obj i →+* Bₗ.obj i)
+    (ζ : ∀ i, D.obj i →+ Dₗ.obj i)
+    (hρB : ∀ i, letI := (ρB i).toAlgebra
+      IsLocalization (q i).primeCompl (Bₗ.obj i))
+    (hB : ∀ (i j : Λ) (f : i ⟶ j),
+      (ρB j).comp (B.map f).hom = (Bₗ.map f).hom.comp (ρB i))
+    (hζ : ∀ (i j : Λ) (f : i ⟶ j) (x : D.obj i),
+      ζ j ((D.map f).hom x) = (Dₗ.map f).hom (ζ i x))
+    (hscalar : ∀ (i j : Λ) (f : i ⟶ j) (b : Bₗ.obj i) (x : Dₗ.obj i),
+      (Dₗ.map f).hom (b • x) = (Bₗ.map f).hom b • (Dₗ.map f).hom x)
+    (hℓ : ∀ i, letI := Module.compHom (Dₗ.obj i) (ρB i)
+      ∃ ℓ : D.obj i →ₗ[B.obj i] Dₗ.obj i,
+        (∀ x, ℓ x = ζ i x) ∧ IsLocalizedModule (q i).primeCompl ℓ)
+    (htD : ∀ (i j : Λ) (h : i ≤ j),
+      letI := (B.map (homOfLE h)).hom.toAlgebra
+      ∃ e : B.obj j ⊗[B.obj i] D.obj i ≃ₗ[B.obj j] D.obj j,
+        ∀ (y : B.obj j) (x : D.obj i),
+          e (y ⊗ₜ[B.obj i] x) = y • (D.map (homOfLE h)).hom x) :
+    ∀ (i j : Λ) (f : i ⟶ j),
+      letI := (Bₗ.map f).hom.toAlgebra
+      ∃ e : Bₗ.obj j ⊗[Bₗ.obj i] Dₗ.obj i ≃ₗ[Bₗ.obj j] Dₗ.obj j,
+        ∀ (b : Bₗ.obj j) (x : Dₗ.obj i),
+          e (b ⊗ₜ[Bₗ.obj i] x) = b • (Dₗ.map f).hom x := by
+  intro i j f
+  let := (B.map f).hom.toAlgebra
+  let := (ρB i).toAlgebra
+  let := (ρB j).toAlgebra
+  let := (Bₗ.map f).hom.toAlgebra
+  let := ((Bₗ.map f).hom.comp (ρB i)).toAlgebra
+  have htower : IsScalarTower (B.obj i) (B.obj j) (Bₗ.obj j) := by
+    apply IsScalarTower.of_algebraMap_eq'
+    exact (hB i j f).symm
+  let := htower
+  let : IsScalarTower (B.obj i) (Bₗ.obj i) (Bₗ.obj j) :=
+    IsScalarTower.of_algebraMap_eq' rfl
+  let : Module (B.obj i) (D.obj j) := Module.compHom _ (B.map f).hom
+  let : IsScalarTower (B.obj i) (B.obj j) (D.obj j) :=
+    IsScalarTower.of_compHom _ _ _
+  let : Module (B.obj i) (Dₗ.obj i) := Module.compHom _ (ρB i)
+  let : IsScalarTower (B.obj i) (Bₗ.obj i) (Dₗ.obj i) :=
+    IsScalarTower.of_compHom _ _ _
+  let : Module (B.obj j) (Dₗ.obj j) := Module.compHom _ (ρB j)
+  let : IsScalarTower (B.obj j) (Bₗ.obj j) (Dₗ.obj j) :=
+    IsScalarTower.of_compHom _ _ _
+  let : Module (Bₗ.obj i) (Dₗ.obj j) := Module.compHom _ (Bₗ.map f).hom
+  let : IsScalarTower (Bₗ.obj i) (Bₗ.obj j) (Dₗ.obj j) :=
+    IsScalarTower.of_compHom _ _ _
+  let : Module (B.obj i) (Dₗ.obj j) :=
+    Module.compHom _ ((Bₗ.map f).hom.comp (ρB i))
+  let : IsScalarTower (B.obj i) (Bₗ.obj j) (Dₗ.obj j) :=
+    IsScalarTower.of_compHom _ _ _
+  let : IsScalarTower (B.obj i) (B.obj j) (Dₗ.obj j) :=
+    IsScalarTower.to₁₂₄ _ _ (Bₗ.obj j) _
+  let : IsScalarTower (B.obj i) (Bₗ.obj i) (Dₗ.obj j) :=
+    IsScalarTower.to₁₂₄ _ _ (Bₗ.obj j) _
+  obtain ⟨ℓi, hℓi, hloc_i⟩ := hℓ i
+  obtain ⟨ℓj, hℓj, hloc_j⟩ := hℓ j
+  let := hloc_i
+  let := hloc_j
+  let := hρB i
+  let := hρB j
+  obtain ⟨e, he⟩ := htD i j (leOfHom f)
+  have hf : homOfLE (leOfHom f) = f := Subsingleton.elim _ _
+  let d : D.obj i →ₗ[B.obj i] D.obj j :=
+    e.toLinearMap.restrictScalars (B.obj i) ∘ₗ TensorProduct.mk _ _ _ 1
+  have hd (x : D.obj i) : d x = (D.map f).hom x := by
+    simp only [d, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
+      LinearEquiv.coe_toLinearMap, TensorProduct.mk_apply, he, hf, one_smul]
+  have hbase : IsBaseChange (B.obj j) d := by
+    apply IsBaseChange.of_equiv e
+    intro x
+    rfl
+  let dl : Dₗ.obj i →ₗ[Bₗ.obj i] Dₗ.obj j :=
+    { toAddHom := (Dₗ.map f).hom
+      map_smul' := fun b x ↦ hscalar i j f b x }
+  have hi : IsBaseChange (Bₗ.obj i) ℓi :=
+    IsLocalizedModule.isBaseChange (q i).primeCompl (Bₗ.obj i) ℓi
+  have hj : IsBaseChange (Bₗ.obj j) ℓj :=
+    IsLocalizedModule.isBaseChange (q j).primeCompl (Bₗ.obj j) ℓj
+  have hcomm : (dl.restrictScalars (B.obj i)).comp ℓi =
+      (ℓj.restrictScalars (B.obj i)).comp d := by
+    ext x
+    change (Dₗ.map f).hom (ℓi x) = ℓj (d x)
+    rw [hℓi, hℓj, hd]
+    exact (hζ i j f x).symm
+  have hl : IsBaseChange (Bₗ.obj j) dl := by
+    apply IsBaseChange.of_comp hi
+    rw [hcomm]
+    exact hbase.comp hj
+  exact ⟨hl.equiv, fun b x ↦ hl.equiv_tmul b x⟩
+
 /-- Localization of transition ring and module base changes at compatible primes. -/
 theorem localized_approximation_transition_base_change
     {Λ : Type u} [Preorder Λ]
@@ -97,7 +196,8 @@ theorem localized_approximation_transition_base_change
           e (b ⊗ₜ[Bₗ.obj i] x) = b • (Dₗ.map f).hom x) := by
   -- below only needs the supplied commuting localization squares.
   have _ := hq
-  constructor
+  refine ⟨?_, localized_approximation_transition_module_base_change B D q Bₗ Dₗ ρB ζ hρB hB hζ
+    hscalar hℓ htD⟩
   · intro i j f
     let := (ρA i).toAlgebra
     let := hρA i
@@ -219,78 +319,12 @@ theorem localized_approximation_transition_base_change
       exact RingHom.congr_fun hψlt x
     let := t.toAlgebra
     let E : L ≃ₐ[Bₗ.obj i ⊗[Aₗ.obj i] Aₗ.obj j] Bₗ.obj j :=
-      { v with
-        invFun := ψl
-        left_inv := fun x ↦ RingHom.congr_fun hψv x
-        right_inv := fun x ↦ RingHom.congr_fun hvψ x
-        commutes' := hvl }
+      .ofCommutes
+        { v with
+          invFun := ψl
+          left_inv := fun x ↦ RingHom.congr_fun hψv x
+          right_inv := fun x ↦ RingHom.congr_fun hvψ x }
+        hvl
     exact ⟨t, W, ht, IsLocalization.isLocalization_of_algEquiv W E⟩
-  · intro i j f
-    let := (B.map f).hom.toAlgebra
-    let := (ρB i).toAlgebra
-    let := (ρB j).toAlgebra
-    let := (Bₗ.map f).hom.toAlgebra
-    let := ((Bₗ.map f).hom.comp (ρB i)).toAlgebra
-    have htower : IsScalarTower (B.obj i) (B.obj j) (Bₗ.obj j) := by
-      apply IsScalarTower.of_algebraMap_eq'
-      exact (hB i j f).symm
-    let := htower
-    let : IsScalarTower (B.obj i) (Bₗ.obj i) (Bₗ.obj j) :=
-      IsScalarTower.of_algebraMap_eq' rfl
-    let : Module (B.obj i) (D.obj j) := Module.compHom _ (B.map f).hom
-    let : IsScalarTower (B.obj i) (B.obj j) (D.obj j) :=
-      IsScalarTower.of_compHom _ _ _
-    let : Module (B.obj i) (Dₗ.obj i) := Module.compHom _ (ρB i)
-    let : IsScalarTower (B.obj i) (Bₗ.obj i) (Dₗ.obj i) :=
-      IsScalarTower.of_compHom _ _ _
-    let : Module (B.obj j) (Dₗ.obj j) := Module.compHom _ (ρB j)
-    let : IsScalarTower (B.obj j) (Bₗ.obj j) (Dₗ.obj j) :=
-      IsScalarTower.of_compHom _ _ _
-    let : Module (Bₗ.obj i) (Dₗ.obj j) := Module.compHom _ (Bₗ.map f).hom
-    let : IsScalarTower (Bₗ.obj i) (Bₗ.obj j) (Dₗ.obj j) :=
-      IsScalarTower.of_compHom _ _ _
-    let : Module (B.obj i) (Dₗ.obj j) :=
-      Module.compHom _ ((Bₗ.map f).hom.comp (ρB i))
-    let : IsScalarTower (B.obj i) (Bₗ.obj j) (Dₗ.obj j) :=
-      IsScalarTower.of_compHom _ _ _
-    let : IsScalarTower (B.obj i) (B.obj j) (Dₗ.obj j) :=
-      IsScalarTower.to₁₂₄ _ _ (Bₗ.obj j) _
-    let : IsScalarTower (B.obj i) (Bₗ.obj i) (Dₗ.obj j) :=
-      IsScalarTower.to₁₂₄ _ _ (Bₗ.obj j) _
-    obtain ⟨ℓi, hℓi, hloc_i⟩ := hℓ i
-    obtain ⟨ℓj, hℓj, hloc_j⟩ := hℓ j
-    let := hloc_i
-    let := hloc_j
-    let := hρB i
-    let := hρB j
-    obtain ⟨e, he⟩ := htD i j (leOfHom f)
-    have hf : homOfLE (leOfHom f) = f := Subsingleton.elim _ _
-    let d : D.obj i →ₗ[B.obj i] D.obj j :=
-      e.toLinearMap.restrictScalars (B.obj i) ∘ₗ TensorProduct.mk _ _ _ 1
-    have hd (x : D.obj i) : d x = (D.map f).hom x := by
-      simp only [d, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
-        LinearEquiv.coe_coe, TensorProduct.mk_apply, he, hf, one_smul]
-    have hbase : IsBaseChange (B.obj j) d := by
-      apply IsBaseChange.of_equiv e
-      intro x
-      rfl
-    let dl : Dₗ.obj i →ₗ[Bₗ.obj i] Dₗ.obj j :=
-      { toAddHom := (Dₗ.map f).hom
-        map_smul' := fun b x ↦ hscalar i j f b x }
-    have hi : IsBaseChange (Bₗ.obj i) ℓi :=
-      IsLocalizedModule.isBaseChange (q i).primeCompl (Bₗ.obj i) ℓi
-    have hj : IsBaseChange (Bₗ.obj j) ℓj :=
-      IsLocalizedModule.isBaseChange (q j).primeCompl (Bₗ.obj j) ℓj
-    have hcomm : (dl.restrictScalars (B.obj i)).comp ℓi =
-        (ℓj.restrictScalars (B.obj i)).comp d := by
-      ext x
-      change (Dₗ.map f).hom (ℓi x) = ℓj (d x)
-      rw [hℓi, hℓj, hd]
-      exact (hζ i j f x).symm
-    have hl : IsBaseChange (Bₗ.obj j) dl := by
-      apply IsBaseChange.of_comp hi
-      rw [hcomm]
-      exact hbase.comp hj
-    exact ⟨hl.equiv, fun b x ↦ hl.equiv_tmul b x⟩
 
 end Algebra

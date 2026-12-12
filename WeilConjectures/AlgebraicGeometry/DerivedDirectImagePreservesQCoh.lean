@@ -49,7 +49,7 @@ theorem schemeDerivedDirectImage_preserves_QCoh
     ⟨⟨_, hzero, SheafOfModules.isQuasicoherent_free
       (R := moduleRings X.toRingedSpace) PEmpty.{u + 1}⟩⟩
   let M := (schemeHigherDirectImage f q).obj E
-  have hU : ∀ U : Y.affineOpens, (M.over U.1).IsQuasicoherent := by
+  have hU : ∀ U : Y.affineOpens, (M.over U.val).IsQuasicoherent := by
     intro U
     obtain ⟨n, hn⟩ :=
       exists_isIso_schemeHigherDirectImage_truncGE_over_affine f E hE q U
@@ -59,15 +59,15 @@ theorem schemeDerivedDirectImage_preserves_QCoh
     have hK' := schemeDerivedDirectImage_preserves_QCoh_of_isGE f K hK (-n)
     have hQ : ((schemeHigherDirectImage f q).obj K).IsQuasicoherent := hK' q
     have hQover := SheafOfModules.isQuasicoherent_over
-      ((schemeHigherDirectImage f q).obj K) U.1
+      ((schemeHigherDirectImage f q).obj K) U.val
     let e := asIso
-      ((SheafOfModules.overFunctor.{u} (moduleRings Y.toRingedSpace) U.1).map
+      ((SheafOfModules.overFunctor.{u} (moduleRings Y.toRingedSpace) U.val).map
         ((schemeHigherDirectImage f q).map
           ((DerivedCategory.TStructure.t.truncGEπ (-n)).app E)))
-    exact (SheafOfModules.isQuasicoherent ((moduleRings Y.toRingedSpace).over U.1)).prop_of_iso
+    exact (SheafOfModules.isQuasicoherent ((moduleRings Y.toRingedSpace).over U.val)).prop_of_iso
       e.symm hQover
-  have : ∀ U : Y.affineOpens, (M.over U.1).IsQuasicoherent := hU
-  exact SheafOfModules.IsQuasicoherent.of_coversTop M (fun U : Y.affineOpens => U.1)
+  have : ∀ U : Y.affineOpens, (M.over U.val).IsQuasicoherent := hU
+  exact SheafOfModules.IsQuasicoherent.of_coversTop M (fun U : Y.affineOpens => U.val)
     ((Opens.coversTop_iff _ _).mpr (iSup_affineOpens_eq_top Y))
 
 end AlgebraicGeometry

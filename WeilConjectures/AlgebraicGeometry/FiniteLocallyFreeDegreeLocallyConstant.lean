@@ -88,9 +88,9 @@ theorem finiteLocallyFree_fiberDimension_isLocallyConstant
       have : (f ∣_ U d).IsFiniteLocallyFree := ⟨⟩
       refine ⟨fun s => ?_⟩
       rw [Scheme.Hom.fiberDegree_morphismRestrict]
-      let s' : S := s.1
+      let s' : S := s.val
       change (f.fiberToSpecResidueField s').finrankΓ = d
       rw [← hEq s']
-      exact s.2
+      exact s.property
 
 end AlgebraicGeometry

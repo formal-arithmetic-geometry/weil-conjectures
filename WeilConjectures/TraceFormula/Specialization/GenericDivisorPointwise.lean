@@ -71,8 +71,8 @@ lemma isZero_leftDerivedUpperStar_ι_obj_of_cover {T : Scheme.{u}} [NoetherianSp
   have (a : κ) : NoetherianSpace (W a).toScheme := inferInstanceAs (NoetherianSpace (W a : Set T))
   refine isZero_of_forall_isZero_leftDerivedUpperStar Λ (fun a ↦ T.homOfLE (hW a)) (fun x ↦ ?_)
     fun a ↦ ?_
-  · obtain ⟨a, ha⟩ := hcov x.1 x.2
-    exact ⟨a, ⟨⟨x.1, ha⟩, Subtype.ext (by simp)⟩⟩
+  · obtain ⟨a, ha⟩ := hcov x.val x.property
+    exact ⟨a, ⟨⟨x.val, ha⟩, Subtype.ext (by simp)⟩⟩
   · exact (isZero_leftDerivedUpperStar_obj_of_eq Λ (T.homOfLE_ι (hW a)).symm (h a)).of_iso
       ((leftDerivedUpperStarComp Λ (T.homOfLE (hW a)) W₀.ι).app A).symm
 
@@ -103,17 +103,17 @@ theorem genericallyVanishingDefect_of_forall_defectVanishesNear
     genericallyVanishingDefect X I k' Λ L := by
   have := (NoetherianSpace.finite_irreducibleComponents (α := (centre X I).left)).to_subtype
   have hz (C : irreducibleComponents (centre X I).left) :
-      closure {C.2.1.genericPoint} = C.1 := by
-    have hC := C.2.1.isGenericPoint_genericPoint_closure
-    rwa [(isClosed_of_mem_irreducibleComponents _ C.2).closure_eq] at hC
+      closure {C.property.1.genericPoint} = C.val := by
+    have hC := C.property.1.isGenericPoint_genericPoint_closure
+    rwa [(isClosed_of_mem_irreducibleComponents _ C.property).closure_eq] at hC
   choose U hU hUz using fun C : irreducibleComponents (centre X I).left ↦
-    h C.2.1.genericPoint ((hz C).symm ▸ C.2)
+    h C.property.1.genericPoint ((hz C).symm ▸ C.property)
   refine ⟨⨆ C, U C, ?_, ?_⟩
   · refine dense_iff_inter_open.2 fun O hO ⟨x, hx⟩ ↦ ?_
     let C : irreducibleComponents (centre X I).left :=
       ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩
-    have hxC : x ∈ closure {C.2.1.genericPoint} := (hz C).symm ▸ mem_irreducibleComponent
-    refine ⟨C.2.1.genericPoint, (specializes_iff_mem_closure.2 hxC).mem_open hO hx, ?_⟩
+    have hxC : x ∈ closure {C.property.1.genericPoint} := (hz C).symm ▸ mem_irreducibleComponent
+    refine ⟨C.property.1.genericPoint, (specializes_iff_mem_closure.2 hxC).mem_open hO hx, ?_⟩
     exact (Opens.mem_iSup (s := U)).2 ⟨C, hU C⟩
   · exact isZero_leftDerivedUpperStar_ι_obj_of_cover Λ _ _
       (fun C ↦ Hom.preimage_mono _ (le_iSup U C)) (fun x hx ↦ (Opens.mem_iSup (s := U)).1 hx) hUz

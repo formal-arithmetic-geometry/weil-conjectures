@@ -52,13 +52,13 @@ theorem exists_pow_le [CompactSpace X] {A B : X.IdealSheafData} (hB : B.ofFinite
     Ideal.exists_pow_le_of_le_radical_of_fg (by simpa using hrad U) (hB U le_top)
   choose n hn using key
   -- quasi-compactness bounds the exponents
-  have hcov : (Set.univ : Set X) ⊆ ⋃ U : X.affineOpens, (U.1 : Set X) := by
+  have hcov : (Set.univ : Set X) ⊆ ⋃ U : X.affineOpens, (U.val : Set X) := by
     rw [← Opens.coe_iSup, iSup_affineOpens_eq_top]
     simp
   obtain ⟨s, hs⟩ :=
-    isCompact_univ.elim_finite_subcover (fun U : X.affineOpens ↦ (U.1 : Set X))
-      (fun U ↦ U.1.2) hcov
-  refine ⟨s.sup n, le_of_iSup_eq_top (fun U : {U : X.affineOpens // U ∈ s} ↦ U.1) ?_ ?_⟩
+    isCompact_univ.elim_finite_subcover (fun U : X.affineOpens ↦ (U.val : Set X))
+      (fun U ↦ U.val.is_open') hcov
+  refine ⟨s.sup n, le_of_iSup_eq_top (fun U : {U : X.affineOpens // U ∈ s} ↦ U.val) ?_ ?_⟩
   · rw [eq_top_iff]
     intro x _
     obtain ⟨U, hU, hx⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ x))

@@ -67,8 +67,8 @@ lemma baseRingHom_comp : baseRingHom p (s ≫ j) = baseRingHom pU s := by
 
 lemma fiberConstantCoverEquiv_constantCoverFiberMap (A : FiniteEtaleAlgebra K)
     (y : (fiber s).obj (constantCover pU A)) :
-    (fiberConstantCoverEquiv p (s ≫ j) A (constantCoverFiberMap j hj s A y)).1 =
-      (fiberConstantCoverEquiv pU s A y).1 := by
+    (fiberConstantCoverEquiv p (s ≫ j) A (constantCoverFiberMap j hj s A y)).val =
+      (fiberConstantCoverEquiv pU s A y).val := by
   rw [fiberConstantCoverEquiv_apply, fiberConstantCoverEquiv_apply]
   change (Spec.preimage ((y.left ≫ constantCoverLeftMap j hj A) ≫
     Limits.pullback.snd p A.specHom)).hom = _
@@ -80,8 +80,8 @@ lemma constantCoverFiberMap_bijective (A : FiniteEtaleAlgebra K) :
   · rw [← fiberConstantCoverEquiv_constantCoverFiberMap j hj s A y, h,
       fiberConstantCoverEquiv_constantCoverFiberMap]
   · let φ := fiberConstantCoverEquiv p (s ≫ j) A z
-    refine ⟨(fiberConstantCoverEquiv pU s A).symm ⟨φ.1, by
-      rw [φ.2, baseRingHom_comp j hj s]⟩, ?_⟩
+    refine ⟨(fiberConstantCoverEquiv pU s A).symm ⟨φ.val, by
+      rw [φ.property, baseRingHom_comp j hj s]⟩, ?_⟩
     apply (fiberConstantCoverEquiv p (s ≫ j) A).injective
     apply Subtype.ext
     rw [fiberConstantCoverEquiv_constantCoverFiberMap, Equiv.apply_symm_apply]

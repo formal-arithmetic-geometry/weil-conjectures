@@ -94,9 +94,9 @@ noncomputable def continuousMapRingSheafIntegralIso :
   have hdown : Continuous (ULift.down : ULift.{u} E → E) :=
     (hi.right_inv (g := ULift.down) fun _ ↦ rfl).continuous
   have he : Continuous (uliftIntegersRingEquiv.{u} l E) :=
-    (hup.comp continuous_subtype_val).subtype_mk _
+    (hup.comp continuous_subtypeVal).subtype_mk _
   have hs : Continuous (uliftIntegersRingEquiv.{u} l E).symm :=
-    (hdown.comp continuous_subtype_val).subtype_mk _
+    (hdown.comp continuous_subtypeVal).subtype_mk _
   refine (fullyFaithfulSheafToPresheaf _ _).preimageIso (NatIso.ofComponents (fun S ↦
     (continuousMapULiftRingEquiv (uliftIntegersRingEquiv.{u} l E) he hs
       S.unop).toRingCatIso) fun _ ↦ rfl)

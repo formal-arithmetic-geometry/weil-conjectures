@@ -13,6 +13,7 @@ import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.StalkTensor
 import WeilConjectures.Algebra.Homology.StalkTensorComplexDegrees
 import WeilConjectures.Algebra.Homology.StalkTensorComplexDifferential
 import Mathlib.Topology.Sheaves.Abelian
+import Mathlib.Algebra.Category.Grp.Abelian
 
 /-!
 # Stalks commute with total tensor complexes

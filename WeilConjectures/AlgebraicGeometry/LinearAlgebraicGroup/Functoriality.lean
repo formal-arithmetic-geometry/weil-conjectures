@@ -78,7 +78,7 @@ theorem mem_zeroLocus_geometricMonodromy_mapOn (hR : IsRegularOn S R) {h : GL n 
 /-- The action of `R` on the geometric monodromy group, as a homomorphism `H(k) →* H_Q(k)`. -/
 noncomputable def geometricMap (hR : IsRegularOn S R) :
     zeroLocus D.geometricMonodromy k →* zeroLocus (D.mapOn S hS R).geometricMonodromy k where
-  toFun h := ⟨R ⟨h, hH h.2⟩, D.mem_zeroLocus_geometricMonodromy_mapOn hS hH hR h.2⟩
+  toFun h := ⟨R ⟨h, hH h.property⟩, D.mem_zeroLocus_geometricMonodromy_mapOn hS hH hR h.property⟩
   map_one' := Subtype.ext (by
     change R ⟨1, _⟩ = 1
     exact map_one R)
@@ -88,7 +88,7 @@ noncomputable def geometricMap (hR : IsRegularOn S R) :
     rfl)
 
 theorem coe_geometricMap_apply (hR : IsRegularOn S R) (h : zeroLocus D.geometricMonodromy k) :
-    (D.geometricMap hS hH hR h : GL m k) = R ⟨h, hH h.2⟩ :=
+    (D.geometricMap hS hH hR h : GL m k) = R ⟨h, hH h.property⟩ :=
   rfl
 
 /-- **Functoriality of the arithmetic monodromy extension.** The homomorphism
@@ -105,7 +105,7 @@ noncomputable def extensionMap (hR : IsRegularOn S R) :
 
 @[simp]
 theorem extensionMap_left (hR : IsRegularOn S R) (x : D.ArithmeticMonodromyExtension) :
-    ((D.extensionMap hS hH hR x).left : GL m k) = R ⟨x.left, hH x.left.2⟩ :=
+    ((D.extensionMap hS hH hR x).left : GL m k) = R ⟨x.left, hH x.left.property⟩ :=
   rfl
 
 @[simp]
@@ -130,7 +130,7 @@ theorem arithmeticMonodromyExtensionHom_extensionMap (hR : IsRegularOn S R)
     (x : D.ArithmeticMonodromyExtension) :
     (D.mapOn S hS R).arithmeticMonodromyExtensionHom (D.extensionMap hS hH hR x) =
       R ⟨D.arithmeticMonodromyExtensionHom x,
-        mul_mem (hH x.left.2) (zpow_mem (hS _) _)⟩ := by
+        mul_mem (hH x.left.property) (zpow_mem (hS _) _)⟩ := by
   rw [arithmeticMonodromyExtensionHom_apply, extensionMap_left, extensionMap_right,
     mapOn_frobenius, ← map_zpow, ← map_mul]
   congr 1
@@ -145,7 +145,7 @@ theorem vanishingIdeal_image_geometricMap (hR : IsRegularOn S R) :
     rintro _ ⟨w, hw, rfl⟩
     exact ⟨⟨D.rep w, D.map_rep_degreeZero_le_zeroLocus_geometricMonodromy ⟨w, hw, rfl⟩⟩, rfl⟩
   · intro f hf
-    exact mem_vanishingIdeal.2 fun _ ⟨h, hh⟩ ↦ hh ▸ (D.geometricMap hS hH hR h).2 f hf
+    exact mem_vanishingIdeal.2 fun _ ⟨h, hh⟩ ↦ hh ▸ (D.geometricMap hS hH hR h).property f hf
 
 /-- **Density.** For every degree `t`, the matrix image of `Φ_Q(G^[t])` is Zariski dense in the
 matrix image of the degree component `G_Q^[t]`: both have the same vanishing ideal. -/
@@ -173,7 +173,7 @@ theorem vanishingIdeal_image_degreeComponent (hR : IsRegularOn S R) (t : ℤ) :
   have hsub : Set.range (fun h ↦ (D.geometricMap hS hH hR h : GL m k)) ⊆
       zeroLocus (D.mapOn S hS R).geometricMonodromy k := by
     rintro _ ⟨h, rfl⟩
-    exact (D.geometricMap hS hH hR h).2
+    exact (D.geometricMap hS hH hR h).property
   apply le_antisymm
   · intro f hf
     refine mem_vanishingIdeal.2 fun g ⟨h', hh', c, hc, hg⟩ ↦ ?_

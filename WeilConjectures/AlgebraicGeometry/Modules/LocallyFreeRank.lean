@@ -115,14 +115,15 @@ theorem isFiniteLocallyFreeOfRank_of_isAffineOpen (M : X.Modules) [M.IsQuasicohe
       Module.FinitePresentation Γ(X, U) Γ(M, U) ∧ Module.Flat Γ(X, U) Γ(M, U) ∧
         ∀ p : PrimeSpectrum Γ(X, U), Module.rankAtStalk Γ(M, U) p = r) :
     M.IsFiniteLocallyFreeOfRank r := by
-  refine isFiniteLocallyFreeOfRank_of_isOpenImmersion M (fun U : X.affineOpens ↦ U.2.fromSpec)
+  refine isFiniteLocallyFreeOfRank_of_isOpenImmersion M (fun U : X.affineOpens ↦
+      U.property.fromSpec)
     ?_ fun U ↦ ?_
   · simp only [IsAffineOpen.opensRange_fromSpec]
     exact iSup_affineOpens_eq_top X
-  · obtain ⟨hfp, hfl, hr⟩ := h U U.2
-    let N := M.restrict U.2.fromSpec
-    have : N.IsQuasicoherent := isQuasicoherent_restrictFunctor U.2.fromSpec M
-    let e := sectionsRestrictFromSpecLinearEquiv M U.2
+  · obtain ⟨hfp, hfl, hr⟩ := h U U.property
+    let N := M.restrict U.property.fromSpec
+    have : N.IsQuasicoherent := isQuasicoherent_restrictFunctor U.property.fromSpec M
+    let e := sectionsRestrictFromSpecLinearEquiv M U.property
     have : Module.FinitePresentation Γ(X, U) Γ(N, ⊤) := Module.FinitePresentation.of_equiv e.symm
     have : Module.Flat Γ(X, U) Γ(N, ⊤) := Module.Flat.of_linearEquiv e
     have : N.IsFiniteLocallyFreeOfRank r := isFiniteLocallyFreeOfRank_of_rankAtStalk_eq N
@@ -184,7 +185,7 @@ theorem finitePresentation_flat_rankAtStalk_of_ringEquiv {R R' M : Type*} [CommR
   have : IsScalarTower R R' M := ⟨fun a b m ↦ by
     rw [Algebra.smul_def, mul_smul, he]
     rfl⟩
-  let h : R ≃ₐ[R] R' := AlgEquiv.ofRingEquiv (f := e) fun _ ↦ rfl
+  let h : R ≃ₐ[R] R' := AlgEquiv.ofCommutes (e := e) fun _ ↦ rfl
   have : Module.FinitePresentation R R' := .of_equiv h.toLinearEquiv
   have : Module.Flat R R' := .of_linearEquiv h.toLinearEquiv.symm
   have : IsLocalization (⊥ : Submonoid R) R :=

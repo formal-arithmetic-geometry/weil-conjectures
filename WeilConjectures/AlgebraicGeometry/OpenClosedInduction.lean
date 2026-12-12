@@ -99,7 +99,7 @@ theorem induction_on_isCompl {S : Scheme.{u}} (P : ∀ {X : Scheme.{u}}, (X ⟶ 
     | @insert a t _ ht hP =>
       rw [iSup_insert, sup_comm]
       exact induction_on_isCompl_sup P affine isCompl f
-        (isCompact_iff_finite_and_eq_biUnion_affineOpens.mpr ⟨t, ht, rfl⟩) a.2 hP
+        (isCompact_iff_finite_and_eq_biUnion_affineOpens.mpr ⟨t, ht, rfl⟩) a.property hP
   have key := key s hs
   rw [← e] at key
   refine isCompl f (⊤ : X.Opens).ι (⊤ : X.Opens).closedComplement ‹_›

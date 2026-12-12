@@ -84,7 +84,7 @@ theorem exists_formalGlueingData_prime
     simp only [Submodule.mem_inf, Submodule.mem_iInf, LinearMap.mem_ker,
       LinearMap.sub_apply, sub_eq_zero, LinearMap.comp_apply,
       LinearMap.fst_apply, LinearMap.snd_apply, LinearMap.proj_apply,
-      LocalizedModule.mkLinearMap_apply, LinearEquiv.coe_coe] at hh
+      LocalizedModule.mkLinearMap_apply, LinearEquiv.coe_toLinearMap] at hh
     calc
       _ = b i j (X.alpha_overlap i j (LocalizedModule.mk (h.val.2 i) 1)) :=
         (hb₁ i j (h.val.2 i)).symm
@@ -96,7 +96,7 @@ theorem exists_formalGlueingData_prime
     simp only [Submodule.mem_inf, Submodule.mem_iInf, LinearMap.mem_ker,
       LinearMap.sub_apply, sub_eq_zero, LinearMap.comp_apply,
       LinearMap.fst_apply, LinearMap.snd_apply, LinearMap.proj_apply,
-      LocalizedModule.mkLinearMap_apply, LinearEquiv.coe_coe] at hh
+      LocalizedModule.mkLinearMap_apply, LinearEquiv.coe_toLinearMap] at hh
     calc
       _ = d i (TensorProduct.tmul A (1 : C) (h.val.2 i)) := (hd₂ i (h.val.2 i)).symm
       _ = d i (X.alpha i (LocalizedModule.mk h.val.1 1)) := congrArg (d i) (hh.1 i).symm

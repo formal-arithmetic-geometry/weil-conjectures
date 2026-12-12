@@ -11,6 +11,7 @@ public import WeilConjectures.CategoryTheory.ArrowsFunctor
 import Mathlib.CategoryTheory.Limits.Types.Filtered
 import Mathlib.Basic.Finite.Prod
 import Mathlib.Tactic.FinCases
+public import Mathlib.Data.Fin.VecNotation
 
 @[expose] public section
 

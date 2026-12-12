@@ -1,142 +1,195 @@
-# Bump to Lean v4.36.0 / Mathlib v4.36.0
+# Bump to Lean v4.37.0-rc2 / Mathlib v4.37.0-rc2
 
-Branch `bump/v4.36.0`, draft PR #2918. Remove this `bump/` directory before the final merge.
+Branch `bump/v4.37.0-rc2`, draft PR. Remove this `bump/` directory before the final merge.
 
 ## State
 
-- `lean-toolchain`: `leanprover/lean4:v4.36.0`.
-- Mathlib: tag `v4.36.0` (`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`). `lake update` moved the
-  transitive dependencies (batteries, aesop, Qq, plausible, ProofWidgets, importGraph,
-  LeanSearchClient, Cli) to the revisions Mathlib pins. The lakefile has no other requirement (no
-  checkdecls), so nothing was dropped. `leanOptions` are unchanged.
-- Last full build (`lake build WeilConjectures`, build 8): 27466 modules in `WeilConjectures`,
-  **14073 build**, **36 fail**, and 13357 are blocked behind those 36.
-- Four fix rounds are done (165, 109, 55 and 45 modules fixed). Each fixed layer exposes the next one,
-  because the blocked modules have never been compiled on v4.36.
-- No `sorry`, axiom, heartbeat raise or statement change was added. A few proofs were sped up
-  (instances cached as local `have`s, sub-proofs split into private lemmas).
+- `lean-toolchain`: `leanprover/lean4:v4.37.0-rc2`. Mathlib: tag `v4.37.0-rc2`; `lake update` moved
+  the transitive dependencies to the revisions Mathlib pins. `leanOptions` are unchanged.
+- Master (up to #2991) is merged into the branch.
+- Last full build (`lake build WeilConjectures`, build 29 at `2b56f907f60`): 27702 modules,
+  **22593 build**, **16 fail**, 5109 are blocked behind them.
+- 34 fix rounds are done on this branch (builds 1–29). Each fixed layer exposes the next one,
+  because the blocked modules have never been compiled on v4.37.
+- No `sorry`, axiom, heartbeat raise, `set_option backward.*`, linter disable or statement change was
+  added. Forced mechanical statement edits only: `HasCoproducts` is a class, `cokernel.map` takes
+  its square the other way round, a few categories written out where `_` no longer elaborates.
 
 ## Files
 
-- `renames.txt`: Mathlib renames (`old -> new`), applied repo-wide at the reported warning
-  locations. Entries marked "no alias" have no deprecation alias, so the old name is an error, or
-  silently means a different lemma.
-- `fix-patterns.txt`: recipes for the non-rename breakages, collected from the fix rounds. Read it
-  before starting a package.
-- `errors-by-dir.tsv`: per directory, the number of failing modules, the number of
-  failing-or-blocked modules, and the first errors.
-- `failing-modules.tsv`: the 36 currently failing modules with package, number of dependents and
-  first error.
-- `package-modules.tsv`: the package (or `POOL`) of each of the 13393 failing or blocked modules.
+- `fix-patterns.txt`: recipes for every breakage met so far (≈100). **Read it before starting a
+  package**; most failures of a new layer are one of these recipes.
+- `failing-modules.tsv`: the failing modules of the last build, with package, number of blocked
+  dependents and first error.
+- `package-modules.tsv`: the package (P01–P09) of every failing or blocked module.
+- `errors-by-dir.tsv`: per directory, failing modules, failing-or-blocked modules, first errors.
+- `warnings-by-kind.tsv`, `warnings-by-file.tsv`: the warning census (see below).
+- `long-declarations.tsv`: every command over the `longDeclaration` limit (static scan, see below),
+  with its package (`LD1`–`LD3` for modules that build, else the module's P package).
+- `tools/`: `failing.pl`, `packages.pl`, `errs.pl` (build-log analysis), `fixwarn.pl` + `wrap.pl`
+  (mechanical numeric-projection fix), `warnkinds.pl` (warning census by linter), `longdecl.pl`
+  (static long-declaration scan), `pkgcheck.pl` (import closure of all packages), `deprsince.pl` (new-deprecation scan), `pkgtable.pl`.
 
-## Most common breakages
+## How to check a file
 
-- Mathlib dropped transitive imports. `Grp.AB` no longer re-exports `Grp.FilteredColimits`
-  (gives missing `HasSheafify`/`WEqualsLocallyBijective … AddCommGrpCat`), `ShortComplex.ExactFunctor`,
-  `Abelian.FunctorCategory`, `ShortComplex.Ab`. `ShortExact`, `exact_cokernel`, `Grp.EpiMono` and
-  `Limits.Preserves.FunctorCategory` now need explicit imports.
-- `Set` is a structure: `fun x ↦ …` as a set becomes `{x | …}`, `Subtype.mono_coe s` becomes
-  `Subtype.mono_coe (· ∈ s)`, and defs with set values may need `noncomputable`.
-- `Polynomial` is now an `AddMonoidAlgebra`: `Polynomial.coeff p n` becomes `p.coeff n`,
-  `coeff_monomial` becomes `coeff_monomial_apply`, and `Polynomial.ext` is deprecated.
-- `Ring.jacobson R` replaces `(⊥ : Ideal R).jacobson` (`HenselianRing.jac`, `*_jacobson_bot`);
-  bridge with `Ideal.jacobson_bot`.
-- `Nat.strong_induction_on` alternatives: `| h` becomes `| ind`. `Matrix`/`LinearMap` `*_apply`
-  lemmas are protected. `Module.End.mul_apply` becomes `mul_apply_eq_comp`.
-- `TopCat.Sheaf` is an `abbrev`: no `TopCat.instCategorySheaf`, and colimit instance search can
-  loop. See the local shortcut instance in `Topology/ConstantSubsheafStalkBound.lean`.
-- Heartbeat timeouts, mostly in `SheafOfModules` over over-sites, from repeated synthesis of
-  `Abelian`/`HasSheafify`/`HasWeakSheafify`/`WEqualsLocallyBijective`. Cache them as local
-  `have`s at the start of the proof.
+`lake lean WeilConjectures/Path/File.lean` compiles one file with the lakefile options (linters
+included) and fetches its imports from the artifact cache (`lake env lean` does not work: cached
+imports have no `.olean` under `.lake/build`). A file is done when `lake lean` prints nothing for it.
+
+Use one git worktree per agent and a separate worktree for full builds. A `lake lean` running in the
+same tree as a `lake build` (or a second `lake lean`) races on `.lake/build` ("permission denied …
+.ilean", "source file changed since build began") and the 16 GB pods OOM-kill (exit 137).
+
+## Warnings: CI builds with `--wfail`
+
+Modules restored from the artifact cache replay **no** diagnostics, so a warm `lake build` shows
+only the warnings of modules it compiled. The census below is a cache-free build
+(`LAKE_NODE_CACHE_DISABLE=1 lake build WeilConjectures` in a separate worktree) of the modules that
+build, plus the warnings of every module compiled in builds 12–29.
+
+### New linters in Mathlib v4.37.0-rc2
+
+Both are in `linter.mathlibStandardSet` (`Mathlib/Init.lean`), which the lakefile enables with
+`weak.linter.mathlibStandardSet = true`. Mathlib does **not** disable them for downstream projects:
+Mathlib's own lakefile turns the set on, and Mathlib itself has only three local
+`set_option linter.style.numericProjections false` (`RingTheory/Ideal/AssociatedPrime/Basic.lean`)
+and one `set_option linter.longDeclaration false` (`Geometry/Manifold/Notation.lean`).
+
+- **`linter.style.numericProjections`**: `x.1`/`x.2` on a structure other than `Prod`, `PProd`,
+  `Sigma`, `PSigma`, `And`, `Iff` warns and suggests the field name (`.val`, `.property`, `.obj`,
+  `.toFun`, …). Fully mechanical:
+  ```
+  lake build WeilConjectures > build.log 2>&1        # or: lake lean F.lean > build.log 2>&1
+  perl bump/tools/fixwarn.pl build.log [FILES...]     # rewrites each reported `.N` to the suggestion
+  perl bump/tools/wrap.pl FILES...                    # re-wraps changed lines over 100 characters
+  ```
+  The warning column points at the digit after the dot; `fixwarn.pl` edits right-to-left per line
+  and also turns `congr($h.1)` into `congr(($h).val)`. More than 11,000 projections were fixed this way on
+  this branch (the census of the cached modules finds one left, since fixed). Every
+  newly built layer brings more (≈250 in build 18): run the recipe on each build log.
+  A plain `sed` cannot do it (Prod `.1` must stay).
+- **`linter.longDeclaration`**: a command with more than 200 lines of code (statement included;
+  blank and comment lines excluded). Not mechanical: extract private helper lemmas, keep the
+  public statement. `bump/tools/longdecl.pl` reproduces the linter's count exactly (checked on 12
+  reported warnings), so all of them are known in advance: **259 commands** in
+  `long-declarations.tsv` (205 in modules that build now, packages `LD1`–`LD3` below).
+
+### Other warning classes
+
+| Kind | Census: cached modules | Builds 12–29: compiled modules (other kinds: builds 12–23) | Status |
+|---|---|---|---|
+| `linter.style.numericProjections` | 1 | 2024 | fixed with tools/fixwarn.pl; every new layer brings more (recipe in README) |
+| `linter.longDeclaration` | 149 | 175 (repeats across builds) | OPEN: 259 commands by static scan (long-declarations.tsv), 205 in modules that build; packages LD1-LD3 |
+| `linter.deprecated` | 33 | 15 | fixed, except CategoryTheory.Ext / ProjectiveResolution.isoExt in Algebra/Homology/ExtInjectiveResolutionComparison.lean (LD3) and irreducible_def (LD1, LD2, P08, P09) |
+| `linter.style.longLine` | 43 | 2 | fixed |
+| `linter.unusedSimpArgs` | 10 | 8 | fixed |
+| `linter.unusedFintypeInType` | 10 | 3 | fixed (2 in batch r32) |
+| `linter.unnecessarySimpa` | 3 | 0 | fixed |
+| `linter.unusedTactic / unreachableTactic` | 0 | 5 | fixed |
+| `linter.privateModule` | 0 | 6 | knock-on of errors in the same module; gone once fixed |
+| `linter.unusedVariables` | 0 | 2 | knock-on of errors; gone once fixed |
+| deprecated module import | 1 | 0 | fixed (SplitCoequalizer -> SplitEqualizer) |
+
+
+- **Deprecations.** A static scan (Mathlib names deprecated since v4.36.0, from the two source trees)
+  found 56 uses that the cache hid; the census found 33 more (dot-notation and `open` uses). All
+  are fixed except the `irreducible_def` and `Ext` items below. Per-file census results: `warnings-by-file.tsv`.
+- **`irreducible_def` is deprecated** ("use `@[no_expose] def`"). 6 built uses are migrated to
+  `@[no_expose, irreducible] noncomputable def` plus an explicit `foo_def` theorem where other files
+  use it. 17 remain: 6 in two modules that build (packages LD1, LD2) and 11 in blocked modules.
+- **`CategoryTheory.Ext` is deprecated** in favour of `Abelian.Ext`.
+  `Algebra/Homology/ExtInjectiveResolutionComparison.lean` states its comparison with the old
+  projective `Ext` and `ProjectiveResolution.isoExt` (also deprecated). Migrating it changes
+  statements, so it needs a decision (package LD3); two files import it.
 
 ## Work packages
 
-The 36 failing modules are grouped into 9 packages, P01 to P09, of 4 failing modules each, in path
-order so related files stay together. Each package also contains every blocked module whose failing
-ancestors all lie in that package. The exact lists are in `package-modules.tsv`
-(`grep '^P03' bump/package-modules.tsv`).
+Every module that fails `lake build --wfail` (errors, or warnings in modules that build) and every
+module blocked behind a failure is in exactly one of **12 packages**: P01–P09 (errors and the
+modules blocked behind them) and LD1–LD3 (modules that build but fail `--wfail`).
 
-**Each package is import-closed.** For every module in a package, each of its imports either already
-builds or is in the same package. So a package can be fixed and rebuilt on its own, in parallel with
-the others, and no file is in two packages. The script checks this on every import edge: 0 violations.
+**Import closure.** The packages are import-closed in dependency order: every import of a module
+in a package builds, or is in the same package, or (for P09 only) is in one of P01–P08. P01–P08
+and LD1–LD3 depend on nothing, so they can be worked on in parallel right away; P09 starts when
+P01–P08 have landed. Checked edge by edge:
 
-The other 10828 blocked modules (`POOL` in `package-modules.tsv`) depend on failing modules from
-several packages, so no import-closed package can hold them without also holding those packages.
-This is forced by the graph: restricted to the 13393 unbuilt modules, the import graph is a single
-connected component. Any disjoint split of *all* unbuilt modules into import-closed packages must
-therefore put all 13393 in one package. After four fix rounds this is still true: each round removes
-about 1000 modules, but the component does not split. The unbuilt import graph is 610 layers deep. Even if
-the lowest 30 layers were fixed, a single component of 10161 modules would remain. So a covering split
-into balanced import-closed packages only exists near the end of the bump. The pool becomes assignable only as the
-packages land. After that, the next full build turns it into the next set of failing modules, which
-get split the same way.
+```
+perl bump/tools/pkgcheck.pl bump/package-modules.tsv bump/long-declarations.tsv \
+  LD2=WeilConjectures.SixFunctors.ProEtale.Adic.LisseMonodromyCover \
+  LD1=WeilConjectures.AlgebraicGeometry.CompactSupportCompositeTransposeDomains \
+  LD3=WeilConjectures.Algebra.Homology.ExtInjectiveResolutionComparison
+# modules 5315, import edges 53406, violations 0, duplicate assignments 0
+```
 
-Workflow: fix the failing modules of your package, rebuild the package's modules
-(`lake build <Module>`) to uncover the next layer inside it, and push small commits to
-`bump/v4.36.0`.
+Module lists: `package-modules.tsv` (P01–P09) and `long-declarations.tsv` (LD1–LD3, plus the long
+declarations inside P02, P08 and P09 modules).
 
-| Package | Failing modules | Modules in package | Failing modules (under `WeilConjectures/`) |
+### P01–P08: the failing modules (errors)
+
+The 16 failing modules of build 29 are cut into 8 packages in path order. Each also holds every
+blocked module whose failing ancestors all lie in it (`packages.pl`).
+
+| Package | Failing modules | Modules in package | Failing modules (dependents) |
 |---|---|---|---|
-| P01 | 4 | 1759 | `Algebra/Homology/IndFiniteFree/IndFiniteFreeScalarModel`<br>`Algebra/Homology/KFlatTelescopeClosure`<br>`Algebra/Homology/SmoothPurity/NormalizedLeftExtension`<br>`AlgebraicGeometry/AbelianReplacementSectionHomotopies` |
-| P02 | 4 | 27 | `AlgebraicGeometry/AffineDerivedSectionsTruncatedBottom`<br>`AlgebraicGeometry/AlternatingCechSheafConstruction`<br>`AlgebraicGeometry/Boundary/BoundaryDerivationAlgebraicData`<br>`AlgebraicGeometry/ClosedImmersionFixedDegreeVanishing` |
-| P03 | 4 | 423 | `AlgebraicGeometry/CoefficientLocallyConstantCounit`<br>`AlgebraicGeometry/CondensedQbarLfpMatrixRefinement`<br>`AlgebraicGeometry/DerivedDirectImageOpenRestriction`<br>`AlgebraicGeometry/DerivedOpenRestrictionMaps` |
-| P04 | 4 | 18 | `AlgebraicGeometry/DerivedStructureEvaluationOne`<br>`AlgebraicGeometry/DivisibleExtensionDerivedReduction`<br>`AlgebraicGeometry/Finite/Quotient/FiniteQuotientPreviousLocalComplexesChartHomology`<br>`AlgebraicGeometry/GlobalHomShiftedHypercohomology` |
-| P05 | 4 | 37 | `AlgebraicGeometry/GradedCohomologyModuleStructure`<br>`AlgebraicGeometry/InjectiveAlternatingCechRowAugmentation`<br>`AlgebraicGeometry/ModuleFinitePresentationExtension`<br>`AlgebraicGeometry/ModuleFiniteTypeApproximation` |
-| P06 | 4 | 12 | `AlgebraicGeometry/OpenDerivedRestrictionComparison`<br>`AlgebraicGeometry/OrderedCechModuleProjectionHomotopy`<br>`AlgebraicGeometry/PrincipalOpenCechSubsetInsertionAugmentation`<br>`AlgebraicGeometry/ProEtale/Module/ProEtaleModuleCohomologyCoproducts` |
-| P07 | 4 | 115 | `AlgebraicGeometry/PushforwardInjectivesSectionsQuasiIso`<br>`AlgebraicGeometry/QCohAcyclicDerivedSectionsComparisonSheafification`<br>`AlgebraicGeometry/QcqsCohomologyDirectSum`<br>`CategoryTheory/PrincipalQuotientCompletion/PrincipalQuotientRoosDerived` |
-| P08 | 4 | 7 | `SixFunctors/IntegralHom/Reduction/ReductionTensorResolutionComparison`<br>`SixFunctors/ProEtale/ModuleObject/Derived/CondensedOrdinaryCompactCohomology`<br>`SixFunctors/ProEtale/ModuleObject/Derived/WeaklyEtaleProjection`<br>`SixFunctors/Supporting/StrictDvrCoefficientSequence` |
-| P09 | 4 | 167 | `Topology/CohomologyReductionConstantSubsheaves`<br>`Topology/ConstantSubsheafUnboundedNormalization`<br>`Topology/RingedSpaceRGammaDerivedLimit`<br>`WeilSheaf/CondensedModelFiniteLevel` |
+| P01 | 2 | 25 | `AlgebraicGeometry/Completed/CompletedCondensedCoefficients` (2422)<br>`AlgebraicGeometry/Etale/Scalar/EtaleScalarConstantCoefficientIso` (194) |
+| P02 | 2 | 170 | `AlgebraicGeometry/Finite/FiniteStagePairCategory` (4617)<br>`AlgebraicGeometry/FiniteTypeDirectImageSingleBound` (3940) |
+| P03 | 2 | 2 | `AlgebraicGeometry/Pbc/PbcDerivedExtendIdComplex` (106)<br>`AlgebraicGeometry/Pbc/PbcScalarCompletedExchange` (1556) |
+| P04 | 2 | 3 | `AlgebraicGeometry/SupportedConstructibleOriginComparison/SupportedConstructibleOriginComparison` (575)<br>`PoincareDuality/PodReindexingCoherence/PodReindexingDerivedSourceShiftDescent` (129) |
+| P05 | 2 | 3 | `PoincareDuality/PodReindexingCoherence/PodReindexingDerivedTargetShift` (128)<br>`PoincareDuality/PodReindexingCoherence/PodReindexingEvaluationLaw` (125) |
+| P06 | 2 | 8 | `SixFunctors/ProEtale/FiniteCoefficient/Derived/ExtendScalars/LowerStarFiniteType` (0)<br>`SixFunctors/ProEtale/FiniteCoefficient/Derived/UpperShriekLocalizing` (6) |
+| P07 | 2 | 21 | `SixFunctors/ProEtale/ModuleObject/Derived/Scalar/ScalarSixFiniteEtaleLisseModel` (0)<br>`SmoothPurity/FinitePullbackTensorRep/FinitePullbackTensorRepresentativeSquare` (4588) |
+| P08 | 2 | 193 | `SmoothPurity/Integral/Reduction/IntegralReductionQuotientModel` (1668)<br>`TraceFormula/Supporting/StrictQuotientConeAugmentation` (4762) |
 
-P01 contains the most blocked modules (1759), followed by P03 (423) and P09 (167).
 
-### Heartbeat items
+### P09: the modules blocked behind several packages
 
-These currently fail with a heartbeat timeout under the default limit. Speed them up; do not raise
-`maxHeartbeats`.
+| Package | Modules | Depends on |
+|---|---|---|
+| P09 | 4684 | P01–P08 |
 
-- P05 `AlgebraicGeometry/ModuleFinitePresentationExtension.lean`
-- P06 `AlgebraicGeometry/OpenDerivedRestrictionComparison.lean`
-- P06 `AlgebraicGeometry/PrincipalOpenCechSubsetInsertionAugmentation.lean`
+These 4684 modules import failing modules of two or more of P01–P08. Restricted to the 5109
+blocked modules the import graph has 4 components, the largest with 5100 modules, so they cannot
+be split into packages that are independent of P01–P08 (as in the v4.36 bump). Inside P09 the work
+is the same as in P01–P08: after P01–P08 land, the next full build shows P09's own failing modules,
+and `packages.pl` splits them again. Each fix round so far unblocked 5–900 modules (build 12: 9401
+blocked, build 23: 6147, build 29: 5109). Its 49 long declarations and 9 `irreducible_def` files
+are part of P09.
 
-### Memory
+### LD1–LD3: modules that build but fail `--wfail`
 
-Peak RssAnon per file, sampled every 2 s during the builds (with `LEAN_NUM_THREADS=6`). These files
-are above 4 GB:
+All their modules build, so all their imports build: these packages are independent.
 
-| File | Peak |
-|---|---|
-| `SixFunctors/Etale/Derived/Kunneth/Limits/PushforwardZero.lean` | 9.0 GB |
-| `AlgebraicGeometry/CartesianChartLiftNaturality.lean` | 7.8 GB |
-| `AlgebraicGeometry/RawModuleScalarSourceClassFormula.lean` | 6.9 GB |
-| `SixFunctors/ProEtale/Adic/LisseCover/Descent.lean` | 5.6 GB |
-| `AlgebraicGeometry/Cohomology/Affine/AffineMorphism.lean` | 5.4 GB |
-| `AlgebraicGeometry/Affine/AffinePerfectSectionsCounit.lean` | 5.3 GB |
-| `AlgebraicGeometry/CompatiblePullbackSheafSystem.lean` | 5.3 GB |
-| `SixFunctors/Etale/Derived/Finiteness/BocksteinLimit.lean` | 5.2 GB |
-| `SixFunctors/ProEtale/FiniteCoefficient/Derived/ExtendScalars/UpperStarComparisonCoherence.lean` | 5.2 GB |
-| `AlgebraicGeometry/Sites/CohomologyContinuity.lean` | 4.6 GB |
-| `AlgebraicGeometry/Proper/Smooth/EtaleHigherDirectImageGaZariski.lean` | 4.2 GB |
-| `SixFunctors/ProEtale/FiniteCoefficient/Derived/ExtendScalars/LowerStarDualizable.lean` | 4.1 GB |
+| Package | Content | Size | Mechanical? |
+|---|---|---|---|
+| LD1 | `longDeclaration` in `AlgebraicGeometry/`; deprecated `irreducible_def` in `AlgebraicGeometry/CompactSupportCompositeTransposeDomains.lean` (5 uses) | 111 commands + 1 file | no: extract private lemmas, keep the statement; the `irreducible_def` migration makes the kernel time out (the kernel ignores `@[irreducible]`), so it needs an opaque wrapper or reworked proofs |
+| LD2 | `longDeclaration` in `SixFunctors/`, `CategoryTheory/`; `irreducible_def` in `SixFunctors/ProEtale/Adic/LisseMonodromyCover.lean` (same kernel problem) | 36 commands + 1 file | no |
+| LD3 | `longDeclaration` everywhere else; deprecated `CategoryTheory.Ext`, `ProjectiveResolution.isoExt` in `Algebra/Homology/ExtInjectiveResolutionComparison.lean` (its statements mention them; 2 importers) | 58 commands + 1 file | no; the `Ext` file needs a decision (migrate to `Abelian.Ext` or drop) |
 
-On a 16 GB machine, the first three get OOM-killed when they run in parallel with other modules
-(`Lean exited with code 137`). They build fine on their own. Blocked modules are not measured yet.
+- Long declarations and `irreducible_def` uses inside blocked modules belong to that module's
+  package (P02: 1, P08: 4 long declarations and 1 `irreducible_def` file; P09: see above).
+- Numeric projections are not a package: they appear only in newly compiled modules and are fixed
+  mechanically after every build (`fixwarn.pl` + `wrap.pl` on the build log, ≈100–500 per build,
+  ≈2000 in builds 12–29). None is left in modules that build.
+- There is no `sed` recipe for `longDeclaration`; `longdecl.pl` gives the exact list in advance.
 
-### Warnings
+Out-of-memory kills (exit 137) can be real: three `WeilSheaf` modules peaked at 4.8–5.7 GB (limit
+4 GB) from kernel unfolding of `upperStarCongr`; fixed (1.7 GB, recipe in `fix-patterns.txt`). Check
+memory with a peak-RSS sampler, not only `lake lean`.
 
-CI builds with `--wfail`. The deprecation and linter warnings in the modules that built up to build 7
-are fixed. Build 8 compiled about 1000 more modules, and these files now print warnings (mostly unused
-section variables, unused simp arguments and `all_goals`/`try` lints). They build, so they are in no
-package; whoever finishes last should clean them up:
+### Latest `.orchestra/validation.sh` run (`911117a8e87`, `lake build --wfail`)
 
-- `AlgebraicGeometry/ComponentDerivedSquare/ComponentOrdinaryAbelianSquare.lean`
-- `AlgebraicGeometry/ContinuousIntegralCoefficientData.lean`
-- `AlgebraicGeometry/IntegralMatrixEntryProperties.lean`
-- `AlgebraicGeometry/IntegralScalarContractive.lean`
-- `AlgebraicGeometry/PrincipalReductionConeCalculus.lean`
-- `CategoryTheory/Constant/ConstantDerivedNormalizationUniversalSupplement.lean`
-- `CategoryTheory/DerivedCategory/LeftDerivedFunctor/LeftProjectionMorphism.lean`
-- `ProperBaseChange/NormalizedScalar/NormalizedCoefficientModel.lean`
-- `SixFunctors/ProEtale/Adic/LisseRankCriterion.lean`
-- `WeilSheaf/TateFrobeniusCokernel.lean`
-- `WeilSheaf/TateFrobeniusPullback.lean`
-- `WeilSheaf/TateFrobeniusPullbackNaturality.lean`
+21 failing targets, all in a package: the 16 modules of P01–P08 (errors; `EtaleScalarConstantCoefficientIso`
+also has one unused-tactic warning) and 5 modules that fail only on `longDeclaration`:
+`CohomologyFractionMayerVietorisExact` (219 lines), `Curve/InvertibleSymmetricAlgebraCoproduct` (341),
+`ProjectiveSpaceReindexIsIso` (213), `SectionResolutionConjugationIdentities` (383) and
+`StrictCompletionRestriction/StrictSectionQuotientTensorModels` (206), all in LD1. No numeric
+projection is left. Only 5 of the long declarations in modules that build show up, because the
+validation build restores most modules from the cache without replaying their warnings; the others
+fail `--wfail` as soon as their module is recompiled, which is why LD1–LD3 list all of them.
+
+## Workflow
+
+Fix the failing modules of your package with `lake lean`, rebuild the package's modules to uncover
+the next layer inside it, run the NP recipe on every build log, and push small commits to
+`bump/v4.37.0-rc2`. Before the final merge: a cache-free `--wfail` build
+(`LAKE_NODE_CACHE_DISABLE=1 lake build --wfail`), since a warm cache hides warnings.

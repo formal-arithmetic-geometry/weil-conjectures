@@ -104,18 +104,18 @@ variable [P.IsMultiplicative] [P.HasOfPostcompProperty P] {f : V ⟶ U} {W : P.O
 omit [P.IsMultiplicative] in
 /-- The lift of a `P`-scheme over `U` through `f` with `P f` satisfies `P`, by the
 cancellation property `MorphismProperty.HasOfPostcompProperty P P`. -/
-private lemma prop_val (h : P f) (α : LiftIndex f W) : P α.1 :=
-  MorphismProperty.of_postcomp (W := P) (W' := P) α.1 f h (by rw [α.2]; exact W.prop)
+private lemma prop_val (h : P f) (α : LiftIndex f W) : P α.val :=
+  MorphismProperty.of_postcomp (W := P) (W' := P) α.val f h (by rw [α.property]; exact W.prop)
 
 /-- The `P`-scheme over `V` determined by a lift of `W : P.Over ⊤ U` through `f`. -/
 private def toOver (h : P f) (α : LiftIndex f W) : P.Over ⊤ V :=
-  MorphismProperty.Over.mk ⊤ α.1 (α.prop_val h)
+  MorphismProperty.Over.mk ⊤ α.val (α.prop_val h)
 
 /-- The comparison morphism from `W` to the image of `α.toOver` in `P.Over ⊤ U`; its
 underlying morphism is the identity. -/
 private def homToComp (h : P f) (α : LiftIndex f W) :
     W ⟶ (MorphismProperty.Over.map ⊤ h).obj (α.toOver h) :=
-  MorphismProperty.Over.homMk (𝟙 W.left) ((Category.id_comp _).trans α.2)
+  MorphismProperty.Over.homMk (𝟙 W.left) ((Category.id_comp _).trans α.property)
 
 /-- A lift of `W` through `f` identifies `W` with the image of a `P`-scheme over `V`
 under the localization functor: the comparison morphism `LiftIndex.homToComp` is the
@@ -123,7 +123,7 @@ identity on underlying schemes. -/
 private def isoComp (h : P f) (α : LiftIndex f W) :
     W ≅ (MorphismProperty.Over.map ⊤ h).obj (α.toOver h) where
   hom := α.homToComp h
-  inv := MorphismProperty.Over.homMk (𝟙 W.left) ((Category.id_comp _).trans α.2.symm)
+  inv := MorphismProperty.Over.homMk (𝟙 W.left) ((Category.id_comp _).trans α.property.symm)
   hom_inv_id := by
     apply MorphismProperty.Over.Hom.ext
     exact Category.id_comp _
@@ -170,7 +170,7 @@ private noncomputable def isTerminalCostructuredArrow (h : P f) [Mono f]
               have hs : s.hom.unop.left ≫ s.left.unop.hom ≫ f = W.hom :=
                 MorphismProperty.Over.w s.hom.unop
               exact (cancel_mono f).mp
-                (((Category.assoc _ _ _).trans hs).trans α.2.symm)) :
+                (((Category.assoc _ _ _).trans hs).trans α.property.symm)) :
             α.toOver h ⟶ s.left.unop))
         (by
           apply Quiver.Hom.unop_inj

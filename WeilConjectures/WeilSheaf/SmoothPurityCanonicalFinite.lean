@@ -30,13 +30,13 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
 
 /-- A lift of the canonical finite orientations is invertible already modulo `ℓ`. -/
 theorem isIso_of_isIntegralSmoothOrientation
-    (φ : (shiftFunctor (Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) (2 * d : ℤ)).obj
-        (integralTateTwistBoundedConstructible ℓ E.1 X.hom d) ⟶
-      (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 f).obj (𝟙_ _))
+    (φ : (shiftFunctor (Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) (2 * d : ℤ)).obj
+        (integralTateTwistBoundedConstructible ℓ E.val X.hom d) ⟶
+      (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val f).obj (𝟙_ _))
     (hφ : IsIntegralSmoothOrientation ℓ E f d φ) : IsIso φ := by
-  apply isIso_of_isIso_etaleReduction_map ℓ E.1 one_ne_zero φ
-  change IsIso ((finiteEtaleReading ℓ E.1 1 X).map
-    ((boundedConstructibleIntegersModPowReduction X.left ℓ E.1 1).map φ))
+  apply isIso_of_isIso_etaleReduction_map ℓ E.val one_ne_zero φ
+  change IsIso ((finiteEtaleReading ℓ E.val 1 X).map
+    ((boundedConstructibleIntegersModPowReduction X.left ℓ E.val 1).map φ))
   rw [hφ 0]
   infer_instance
 
@@ -53,28 +53,28 @@ theorem isIso_of_isCanonicalSmoothOrientation
 /-- The finite orientation together with its specified étale reading. -/
 noncomputable def canonicalFiniteIntegralOrientationData (n : ℕ) :=
   purityPreimageIsoWithHom
-    (finiteEtaleReadingFullyFaithful (etaleOriginReading ℓ E.1 n X))
-    ((finiteEtaleReading ℓ E.1 n X).mapIso
-        (boundedConstructibleIntegersModPowReductionShiftIso ℓ E.1 n X.left _ (2 * d : ℤ)) ≪≫
-      ((finiteEtaleReading ℓ E.1 n X).commShiftIso (2 * d : ℤ)).app _ ≪≫
+    (finiteEtaleReadingFullyFaithful (etaleOriginReading ℓ E.val n X))
+    ((finiteEtaleReading ℓ E.val n X).mapIso
+        (boundedConstructibleIntegersModPowReductionShiftIso ℓ E.val n X.left _ (2 * d : ℤ)) ≪≫
+      ((finiteEtaleReading ℓ E.val n X).commShiftIso (2 * d : ℤ)).app _ ≪≫
       etaleReductionSmoothOrientationIso ℓ E f d n)
 
 /-- The canonical finite orientation, transported back from the fully faithful étale reading. -/
 noncomputable def canonicalFiniteIntegralOrientationIso (n : ℕ) :
-    (boundedConstructibleIntegersModPowReduction X.left ℓ E.1 n).obj
+    (boundedConstructibleIntegersModPowReduction X.left ℓ E.val n).obj
         ((shiftFunctor _ (2 * d : ℤ)).obj
-          (integralTateTwistBoundedConstructible ℓ E.1 X.hom d)) ≅
-      (boundedConstructibleIntegersModPowReduction X.left ℓ E.1 n).obj
-        ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 f).obj (𝟙_ _)) :=
+          (integralTateTwistBoundedConstructible ℓ E.val X.hom d)) ≅
+      (boundedConstructibleIntegersModPowReduction X.left ℓ E.val n).obj
+        ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val f).obj (𝟙_ _)) :=
   (canonicalFiniteIntegralOrientationData ℓ E f d n).val
 
 lemma canonicalFiniteIntegralOrientationIso_map_hom (n : ℕ) :
-    (finiteEtaleReading ℓ E.1 n X).map
+    (finiteEtaleReading ℓ E.val n X).map
         (canonicalFiniteIntegralOrientationIso ℓ E f d n).hom =
-      (finiteEtaleReading ℓ E.1 n X).map
-          (boundedConstructibleIntegersModPowReductionShiftIso ℓ E.1 n X.left _
+      (finiteEtaleReading ℓ E.val n X).map
+          (boundedConstructibleIntegersModPowReductionShiftIso ℓ E.val n X.left _
             (2 * d : ℤ)).hom ≫
-        ((finiteEtaleReading ℓ E.1 n X).commShiftIso (2 * d : ℤ)).hom.app _ ≫
+        ((finiteEtaleReading ℓ E.val n X).commShiftIso (2 * d : ℤ)).hom.app _ ≫
           (etaleReductionSmoothOrientationIso ℓ E f d n).hom := by
   exact (canonicalFiniteIntegralOrientationData ℓ E f d n).property
 

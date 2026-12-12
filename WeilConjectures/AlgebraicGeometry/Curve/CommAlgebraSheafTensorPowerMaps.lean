@@ -121,9 +121,9 @@ private lemma tensorSection_ext_three {X : Scheme.{u}} {M N P Q : X.Modules}
   have := IsInvertible.sheafOfModules_isInvertible M
   apply tensorSection_ext
   intro U z w
-  choose V hx hVU e he using fun x : U ↦ exists_isFreeGenerator M x.2
+  choose V hx hVU e he using fun x : U ↦ exists_isFreeGenerator M x.property
   let F : TopCat.Sheaf AddCommGrpCat X := ⟨Q.presheaf, Q.isSheaf⟩
-  apply F.eq_of_locally_eq' (fun x : U ↦ (V x).1) U (fun x ↦ homOfLE (hVU x))
+  apply F.eq_of_locally_eq' (fun x : U ↦ (V x).val) U (fun x ↦ homOfLE (hVU x))
   · intro x hxU
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨x, hxU⟩, hx ⟨x, hxU⟩⟩
   · intro x
@@ -132,7 +132,7 @@ private lemma tensorSection_ext_three {X : Scheme.{u}} {M N P Q : X.Modules}
       ((M ⊗ N).presheaf.map (homOfLE (hVU x)).op z)
     simp only [presheaf_map_id_apply] at ht
     rw [← ht]
-    exact h (V x).1 (e x) t _
+    exact h (V x).val (e x) t _
 
 private noncomputable def algebraPowers {X : Scheme.{u}} (L : X.Modules)
     (B : X.CommAlgebraSheaf) (j : L ⟶ commAlgebraSheafModule X.sheaf B) :

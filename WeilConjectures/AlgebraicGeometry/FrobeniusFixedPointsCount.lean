@@ -114,7 +114,7 @@ field `E ⊆ Ω` whose elements are fixed by `ψ : x ↦ x ^ #E`. -/
 noncomputable def Hom.fixedFieldPointOfAlgHom (E : Type u) [Field E] [Fintype E] [Algebra k E]
     (ι : E →ₐ[k] Ω) (ψ : Ω →+* Ω) (hψ : ∀ a, ψ a = a ^ Fintype.card E) (y : X) :
     let := (f.residueFieldAlgebraMap y).toAlgebra
-    (X.residueField y →ₐ[k] E) → {g : f.fixedFieldPoints ψ // g.1.base default = y} :=
+    (X.residueField y →ₐ[k] E) → {g : f.fixedFieldPoints ψ // g.val.base default = y} :=
   let := (f.residueFieldAlgebraMap y).toAlgebra
   fun φ' ↦ ⟨⟨Spec.map (CommRingCat.ofHom (ι.comp φ').toRingHom) ≫ X.fromSpecResidueField y,
     (f.specMap_comp_fromSpecResidueField_mem_fixedFieldPoints_iff ψ y _).2
@@ -133,8 +133,8 @@ theorem Hom.bijective_fixedFieldPointOfAlgHom (E : Type u) [Field E] [Fintype E]
   · have h' := specMap_comp_fromSpecResidueField_injective y
       (congrArg Subtype.val (congrArg Subtype.val h))
     exact AlgHom.ext fun a ↦ ι.injective (congrArg (fun χ ↦ χ.hom a) h')
-  · obtain ⟨φ, hφ⟩ := exists_eq_specMap_comp_fromSpecResidueField g.1.1 ⟨default, g.2⟩
-    have hmem := g.1.2
+  · obtain ⟨φ, hφ⟩ := exists_eq_specMap_comp_fromSpecResidueField g.val.val ⟨default, g.property⟩
+    have hmem := g.val.property
     rw [hφ, specMap_comp_fromSpecResidueField_mem_fixedFieldPoints_iff] at hmem
     let φa : X.residueField y →ₐ[k] Ω :=
       { φ.hom with commutes' := fun a ↦ RingHom.congr_fun hmem.1 a }
@@ -157,7 +157,7 @@ private lemma exists_algHomEquivFixedFieldPointsFiber {m : ℕ} (hm : m ≠ 0) (
     (hψ : ∀ a, ψ a = a ^ (Nat.card k ^ m)) (y : X) :
     letI := (f.residueFieldAlgebraMap y).toAlgebra
     Nonempty ((X.residueField y →ₐ[k] FiniteField.galoisExtension k m) ≃
-      {g : f.fixedFieldPoints ψ // g.1.base default = y}) := by
+      {g : f.fixedFieldPoints ψ // g.val.base default = y}) := by
   let := (f.residueFieldAlgebraMap y).toAlgebra
   have : Finite (FiniteField.galoisExtension k m) := Module.finite_of_finite k
   let := Fintype.ofFinite (FiniteField.galoisExtension k m)
@@ -172,7 +172,7 @@ private lemma exists_algHomEquivFixedFieldPointsFiber {m : ℕ} (hm : m ≠ 0) (
 `Ω`-points of `X` lying over a point `y` is `deg y` if `deg y ∣ m`, and `0` otherwise. -/
 theorem Hom.natCard_fixedFieldPoints_fiber {m : ℕ} (hm : m ≠ 0) (ψ : Ω →+* Ω)
     (hψ : ∀ a, ψ a = a ^ (Nat.card k ^ m)) (y : X) :
-    Nat.card {g : f.fixedFieldPoints ψ // g.1.base default = y} =
+    Nat.card {g : f.fixedFieldPoints ψ // g.val.base default = y} =
       if f.degreeOver y ∣ m then f.degreeOver y else 0 := by
   let := (f.residueFieldAlgebraMap y).toAlgebra
   obtain ⟨e⟩ := exists_algHomEquivFixedFieldPointsFiber f hm ψ hψ y
@@ -212,14 +212,15 @@ theorem Hom.mem_finitePoints_of_mem_fixedFieldPoints {m : ℕ} (hm : m ≠ 0) (�
 theorem Hom.finite_fixedFieldPoints [QuasiCompact f] [LocallyOfFiniteType f] {m : ℕ}
     (hm : m ≠ 0) (ψ : Ω →+* Ω) (hψ : ∀ a, ψ a = a ^ (Nat.card k ^ m)) :
     (f.fixedFieldPoints ψ).Finite := by
-  have hfib (y : X.finitePoints) : Finite {g : f.fixedFieldPoints ψ // g.1.base default = y.1} := by
-    let := (f.residueFieldAlgebraMap y.1).toAlgebra
-    obtain ⟨e⟩ := exists_algHomEquivFixedFieldPointsFiber f hm ψ hψ y.1
-    have : Finite (X.residueField y.1) := X.mem_finitePoints.1 y.2
+  have hfib (y : X.finitePoints) : Finite {g : f.fixedFieldPoints ψ // g.val.base default =
+      y.val} := by
+    let := (f.residueFieldAlgebraMap y.val).toAlgebra
+    obtain ⟨e⟩ := exists_algHomEquivFixedFieldPointsFiber f hm ψ hψ y.val
+    have : Finite (X.residueField y.val) := X.mem_finitePoints.1 y.property
     exact Finite.of_equiv _ e
   refine ((f.finite_setOf_degreeOver_le m).biUnion fun y _ ↦
-    Set.finite_range fun g : {g : f.fixedFieldPoints ψ // g.1.base default = y.1} ↦
-      g.1.1).subset fun g hg ↦ ?_
+    Set.finite_range fun g : {g : f.fixedFieldPoints ψ // g.val.base default = y.val} ↦
+      g.val.val).subset fun g hg ↦ ?_
   obtain ⟨hfin, hdvd⟩ := f.mem_finitePoints_of_mem_fixedFieldPoints hm ψ hψ hg
   exact Set.mem_iUnion₂.2 ⟨⟨g.base default, hfin⟩, Nat.le_of_dvd (Nat.pos_of_ne_zero hm) hdvd,
     ⟨⟨g, hg⟩, rfl⟩, rfl⟩
@@ -231,15 +232,15 @@ over any finite set `T` of closed points containing those of degree dividing `m`
 theorem Hom.sum_fixedFieldPoints {m : ℕ} (hm : m ≠ 0) (ψ : Ω →+* Ω)
     (hψ : ∀ a, ψ a = a ^ (Nat.card k ^ m)) [Fintype (f.fixedFieldPoints ψ)] {M : Type*}
     [AddCommMonoid M] (h : X → M) {T : Finset X.finitePoints}
-    (hT : ∀ y : X.finitePoints, f.degreeOver y.1 ∣ m → y ∈ T) :
-    ∑ g : f.fixedFieldPoints ψ, h (g.1.base default) =
-      ∑ y ∈ T with f.degreeOver y.1 ∣ m, f.degreeOver y.1 • h y.1 := by
+    (hT : ∀ y : X.finitePoints, f.degreeOver y.val ∣ m → y ∈ T) :
+    ∑ g : f.fixedFieldPoints ψ, h (g.val.base default) =
+      ∑ y ∈ T with f.degreeOver y.val ∣ m, f.degreeOver y.val • h y.val := by
   classical
   let π : f.fixedFieldPoints ψ → X.finitePoints := fun g ↦
-    ⟨g.1.base default, (f.mem_finitePoints_of_mem_fixedFieldPoints hm ψ hψ g.2).1⟩
+    ⟨g.val.base default, (f.mem_finitePoints_of_mem_fixedFieldPoints hm ψ hψ g.property).1⟩
   have hπ (g : f.fixedFieldPoints ψ) (_ : g ∈ Finset.univ) :
-      π g ∈ T.filter fun y ↦ f.degreeOver y.1 ∣ m :=
-    have hdvd := (f.mem_finitePoints_of_mem_fixedFieldPoints hm ψ hψ g.2).2
+      π g ∈ T.filter fun y ↦ f.degreeOver y.val ∣ m :=
+    have hdvd := (f.mem_finitePoints_of_mem_fixedFieldPoints hm ψ hψ g.property).2
     Finset.mem_filter.2 ⟨hT _ hdvd, hdvd⟩
   rw [← Finset.sum_fiberwise_of_maps_to hπ]
   refine Finset.sum_congr rfl fun y hy ↦ ?_

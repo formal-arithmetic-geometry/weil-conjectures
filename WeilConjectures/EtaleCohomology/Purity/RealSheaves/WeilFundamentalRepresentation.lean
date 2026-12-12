@@ -223,7 +223,7 @@ representation. -/
 theorem fundamentalRep_geometric (F : WeilSheaf K l C) (hF : F.IsLisse) (u : W.geometric) :
     fundamentalRep M D F hF u = M.rep B.t (F.toLisse hF) (D.geomEquiv.symm u) := by
   simp only [fundamentalRep, MonoidHom.comp_apply, Units.coeHom_apply]
-  rw [Monodromy.DegreeDatum.lift_apply_of_mem_ker _ _ _ _ u.2]
+  rw [Monodromy.DegreeDatum.lift_apply_of_mem_ker _ _ _ _ u.property]
   rfl
 
 /-- The Weil fundamental representation sends the lift of the Frobenius to `Φ`. -/

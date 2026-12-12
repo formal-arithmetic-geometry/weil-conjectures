@@ -74,32 +74,32 @@ variable {S T : Scheme.{u}} {h : T ⟶ S} {A : S.GradedAlgebraData} {L : T.Modul
   (hP0 : ∀ (W : T.Opens) (l : Γ(L, W)), P l 0 = unitSectionsEquiv W 1)
   (hPs : ∀ (W : T.Opens) (l : Γ(L, W)) (n : ℕ),
     P l (n + 1) = tmulSection l (P l n))
-  (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-  (l : Γ(L, W.1)) (hl : IsFreeGenerator l)
-  (c : (n : ℕ) → A.grading U n → Γ(T, W.1))
+  (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+  (l : Γ(L, W.val)) (hl : IsFreeGenerator l)
+  (c : (n : ℕ) → A.grading U n → Γ(T, W.val))
   (hc : ∀ (n : ℕ) (a : A.grading U n), c n a • P l n =
     (L.tensorPow n).val.map (homOfLE hWU).op (ψ.component U n a))
 
 include ψ P hP0 hPs U W hWU l hl c hc
 
 private theorem atlasCoefficient_zero (n : ℕ) : c n 0 = 0 := by
-  apply (atlasFramePower_generator P hP0 hPs W.1 l hl n).smul_left_injective
+  apply (atlasFramePower_generator P hP0 hPs W.val l hl n).smul_left_injective
   simp only [hc, map_zero, zero_smul]
 
 private theorem atlasCoefficient_add (n : ℕ) (a b : A.grading U n) :
     c n (a + b) = c n a + c n b := by
-  apply (atlasFramePower_generator P hP0 hPs W.1 l hl n).smul_left_injective
+  apply (atlasFramePower_generator P hP0 hPs W.val l hl n).smul_left_injective
   simp only [add_smul, hc, map_add]
 
 private noncomputable def atlasCoefficientAddHom (n : ℕ) :
-    A.grading U n →+ Γ(T, W.1) where
+    A.grading U n →+ Γ(T, W.val) where
   toFun := c n
   map_zero' := atlasCoefficient_zero ψ P hP0 hPs U W hWU l hl c hc n
   map_add' := atlasCoefficient_add ψ P hP0 hPs U W hWU l hl c hc n
 
-private theorem atlasCoefficient_smul (n : ℕ) (r : Γ(S, U.1))
-    (a : A.grading U n) : c n (r • a) = h.appLE U.1 W.1 hWU r * c n a := by
-  apply (atlasFramePower_generator P hP0 hPs W.1 l hl n).smul_left_injective
+private theorem atlasCoefficient_smul (n : ℕ) (r : Γ(S, U.val))
+    (a : A.grading U n) : c n (r • a) = h.appLE U.val W.val hWU r * c n a := by
+  apply (atlasFramePower_generator P hP0 hPs W.val l hl n).smul_left_injective
   dsimp only
   rw [hc, mul_smul, hc, ψ.smul]
   erw [map_smul]
@@ -107,19 +107,19 @@ private theorem atlasCoefficient_smul (n : ℕ) (r : Γ(S, U.1))
 
 private theorem atlasCoefficient_one :
     c 0 ⟨1, SetLike.one_mem_graded (A.grading U)⟩ = 1 := by
-  apply (atlasFramePower_generator P hP0 hPs W.1 l hl 0).smul_left_injective
+  apply (atlasFramePower_generator P hP0 hPs W.val l hl 0).smul_left_injective
   dsimp only
   rw [hc, ψ.one, hP0, one_smul]
   change (𝟙_ T.Modules).presheaf.map (homOfLE hWU).op
-    (unitSectionsEquiv (h ⁻¹ᵁ U.1) 1) = unitSectionsEquiv W.1 1
+    (unitSectionsEquiv (h ⁻¹ᵁ U.val) 1) = unitSectionsEquiv W.val 1
   rw [presheaf_map_unitSectionsEquiv]
-  exact congrArg (unitSectionsEquiv W.1)
+  exact congrArg (unitSectionsEquiv W.val)
     (map_one (T.presheaf.map (homOfLE hWU).op).hom)
 
 private theorem atlasCoefficient_mul (m n : ℕ) (a : A.grading U m)
     (b : A.grading U n) :
     c (m + n) ⟨a * b, SetLike.mul_mem_graded a.property b.property⟩ = c m a * c n b := by
-  apply (atlasFramePower_generator P hP0 hPs W.1 l hl (m + n)).smul_left_injective
+  apply (atlasFramePower_generator P hP0 hPs W.val l hl (m + n)).smul_left_injective
   dsimp only
   rw [hc, ψ.mul]
   erw [← Hom.app_presheaf_map]
@@ -128,7 +128,7 @@ private theorem atlasCoefficient_mul (m n : ℕ) (a : A.grading U m)
   rw [smul_tmulSection, tmulSection_smul, smul_smul, Hom.app_smul,
     atlasFramePower_mul P hP0 hPs]
 
-private noncomputable def atlasCoefficientRingHom : A.obj U →+* Γ(T, W.1) := by
+private noncomputable def atlasCoefficientRingHom : A.obj U →+* Γ(T, W.val) := by
   letI := A.gradedAlgebra U
   exact (DirectSum.toSemiring
     (fun n ↦ atlasCoefficientAddHom ψ P hP0 hPs U W hWU l hl c hc n)
@@ -176,10 +176,10 @@ private theorem atlasFractionMap_apply (d : ℕ) (e : A.grading U d)
     HomogeneousLocalization.algebraMap_apply, HomogeneousLocalization.Away.val_mk,
     Localization.mk_eq_mk', IsLocalization.map_mk', map_pow, atlasCoefficientRingHom_apply]
 
-private theorem atlasCoefficient_scalar (r : Γ(S, U.1)) :
-    c 0 ⟨algebraMap Γ(S, U.1) (A.obj U) r,
-      SetLike.algebraMap_mem_graded (A.grading U) r⟩ = h.appLE U.1 W.1 hWU r := by
-  have he : (⟨algebraMap Γ(S, U.1) (A.obj U) r,
+private theorem atlasCoefficient_scalar (r : Γ(S, U.val)) :
+    c 0 ⟨algebraMap Γ(S, U.val) (A.obj U) r,
+      SetLike.algebraMap_mem_graded (A.grading U) r⟩ = h.appLE U.val W.val hWU r := by
+  have he : (⟨algebraMap Γ(S, U.val) (A.obj U) r,
       SetLike.algebraMap_mem_graded (A.grading U) r⟩ : A.grading U 0) =
       r • ⟨1, SetLike.one_mem_graded (A.grading U)⟩ := by
     apply Subtype.ext
@@ -187,21 +187,21 @@ private theorem atlasCoefficient_scalar (r : Γ(S, U.1)) :
   rw [he, atlasCoefficient_smul ψ P hP0 hPs U W hWU l hl c hc,
     atlasCoefficient_one ψ P hP0 hPs U W hWU l hl c hc, mul_one]
 
-private theorem atlasFractionMap_scalar (d : ℕ) (e : A.grading U d) (r : Γ(S, U.1)) :
+private theorem atlasFractionMap_scalar (d : ℕ) (e : A.grading U d) (r : Γ(S, U.val)) :
     atlasFractionMap ψ P hP0 hPs U W hWU l hl c hc d e
       (HomogeneousLocalization.fromZeroRingHom (A.grading U) (Submonoid.powers e.val)
-        ⟨algebraMap Γ(S, U.1) (A.obj U) r,
+        ⟨algebraMap Γ(S, U.val) (A.obj U) r,
           SetLike.algebraMap_mem_graded (A.grading U) r⟩) =
-      algebraMap Γ(T, W.1) (Localization.Away (c d e)) (h.appLE U.1 W.1 hWU r) := by
+      algebraMap Γ(T, W.val) (Localization.Away (c d e)) (h.appLE U.val W.val hWU r) := by
   let := A.gradedAlgebra U
   change IsLocalization.map (Localization.Away (c d e))
     (atlasCoefficientRingHom ψ P hP0 hPs U W hWU l hl c hc)
     (atlasCoefficient_powers ψ P hP0 hPs U W hWU l hl c hc d e)
     (algebraMap (A.obj U) (Localization.Away e.val)
-      (algebraMap Γ(S, U.1) (A.obj U) r)) = _
+      (algebraMap Γ(S, U.val) (A.obj U) r)) = _
   rw [IsLocalization.map_eq]
   rw [atlasCoefficientRingHom_apply ψ P hP0 hPs U W hWU l hl c hc 0
-    ⟨algebraMap Γ(S, U.1) (A.obj U) r,
+    ⟨algebraMap Γ(S, U.val) (A.obj U) r,
       SetLike.algebraMap_mem_graded (A.grading U) r⟩]
   rw [atlasCoefficient_scalar ψ P hP0 hPs U W hWU l hl c hc]
 
@@ -218,14 +218,14 @@ theorem graded_line_homogeneous_fraction_atlas {S T : Scheme.{u}} (h : T ⟶ S)
     (hPs : ∀ (W : T.Opens) (l : Γ(L, W)) (n : ℕ),
       P l (n + 1) = tmulSection l (P l n))
     (c : ∀ (U : S.affineOpens) (W : T.affineOpens),
-      W.1 ≤ h ⁻¹ᵁ U.1 → Γ(L, W.1) → (n : ℕ) → A.grading U n → Γ(T, W.1))
-    (hc : ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-      (l : Γ(L, W.1)), IsFreeGenerator l → ∀ (n : ℕ) (a : A.grading U n),
+      W.val ≤ h ⁻¹ᵁ U.val → Γ(L, W.val) → (n : ℕ) → A.grading U n → Γ(T, W.val))
+    (hc : ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+      (l : Γ(L, W.val)), IsFreeGenerator l → ∀ (n : ℕ) (a : A.grading U n),
       c U W hWU l n a • P l n =
         (L.tensorPow n).val.map (homOfLE hWU).op (ψ.component U n a)) :
     ∃ F : T ⟶ A.relProj, ψ.IsCanonicalMap F ∧
-      ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-        (l : Γ(L, W.1)), IsFreeGenerator l →
+      ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+        (l : Γ(L, W.val)), IsFreeGenerator l →
         ∀ (d : ℕ) (hd : 0 < d) (e : A.grading U d),
         ∃ ρ : HomogeneousLocalization.Away (A.grading U) e.val →+*
             Localization.Away (c U W hWU l d e),
@@ -235,16 +235,16 @@ theorem graded_line_homogeneous_fraction_atlas {S T : Scheme.{u}} (h : T ⟶ S)
               Localization.mk (c U W hWU l (n • d) a)
                 (⟨c U W hWU l d e ^ n, ⟨n, rfl⟩⟩ :
                   Submonoid.powers (c U W hWU l d e))) ∧
-          (∀ r : Γ(S, U.1),
+          (∀ r : Γ(S, U.val),
             ρ (HomogeneousLocalization.fromZeroRingHom (A.grading U)
                 (Submonoid.powers e.val)
-                ⟨algebraMap Γ(S, U.1) (A.obj U) r,
+                ⟨algebraMap Γ(S, U.val) (A.obj U) r,
                   SetLike.algebraMap_mem_graded (A.grading U) r⟩) =
-              algebraMap Γ(T, W.1) (Localization.Away (c U W hWU l d e))
-                (h.appLE U.1 W.1 hWU r)) ∧
+              algebraMap Γ(T, W.val) (Localization.Away (c U W hWU l d e))
+                (h.appLE U.val W.val hWU r)) ∧
           (Spec.map (CommRingCat.ofHom
-              (algebraMap Γ(T, W.1) (Localization.Away (c U W hWU l d e)))) ≫
-              W.2.isoSpec.inv ≫ W.1.ι) ≫ F =
+              (algebraMap Γ(T, W.val) (Localization.Away (c U W hWU l d e)))) ≫
+              W.property.isoSpec.inv ≫ W.val.ι) ≫ F =
             Spec.map (CommRingCat.ofHom ρ) ≫
               Proj.awayι (A.grading U) e.val e.property hd ≫ A.relProjι U := by
   classical
@@ -255,20 +255,20 @@ theorem graded_line_homogeneous_fraction_atlas {S T : Scheme.{u}} (h : T ⟶ S)
     intro i n a
     exact atlasFractionMap_apply ψ P hP0 hPs i.U i.W i.hWU i.l i.hl
       (c i.U i.W i.hWU i.l) (hc i.U i.W i.hWU i.l i.hl) i.d i.e n a
-  have hscalar (i : GradedLineFractionChart h A L) (r : Γ(S, i.U.1)) :
-      ρ i (algebraMap Γ(S, i.U.1)
+  have hscalar (i : GradedLineFractionChart h A L) (r : Γ(S, i.U.val)) :
+      ρ i (algebraMap Γ(S, i.U.val)
         (HomogeneousLocalization.Away (A.grading i.U) i.e.val) r) =
-        algebraMap Γ(T, i.W.1) (Localization.Away (i.coefficient c))
-          (h.appLE i.U.1 i.W.1 i.hWU r) := by
+        algebraMap Γ(T, i.W.val) (Localization.Away (i.coefficient c))
+          (h.appLE i.U.val i.W.val i.hWU r) := by
     exact atlasFractionMap_scalar ψ P hP0 hPs i.U i.W i.hWU i.l i.hl
       (c i.U i.W i.hWU i.l) (hc i.U i.W i.hWU i.l i.hl) i.d i.e r
   have hrange (i : GradedLineFractionChart h A L) :
       (i.source c).opensRange = T.basicOpen (i.coefficient c) := by
     change (Spec.map (CommRingCat.ofHom
-      (algebraMap Γ(T, i.W.1) (Localization.Away (i.coefficient c)))) ≫
-        i.W.2.fromSpec).opensRange = _
+      (algebraMap Γ(T, i.W.val) (Localization.Away (i.coefficient c)))) ≫
+        i.W.property.fromSpec).opensRange = _
     rw [Scheme.Hom.opensRange_comp, Scheme.Hom.opensRange_localizationAway,
-      i.W.2.fromSpec_image_basicOpen]
+      i.W.property.fromSpec_image_basicOpen]
   have hcover (x : T) :
       ∃ i : GradedLineFractionChart h A L, x ∈ (i.source c).opensRange := by
     obtain ⟨U, hxU, d, hd, e, he⟩ := hgen x
@@ -281,7 +281,7 @@ theorem graded_line_homogeneous_fraction_atlas {S T : Scheme.{u}} (h : T ⟶ S)
     apply (T.mem_basicOpen (i.coefficient c) x hxW).mpr
     by_contra hn
     apply he
-    have hg := congrArg ((L.tensorPow d).presheaf.germ W.1 x hxW)
+    have hg := congrArg ((L.tensorPow d).presheaf.germ W.val x hxW)
       (hc U W hWU l hl d e)
     rw [germ_smul] at hg
     have hres := (L.tensorPow d).presheaf.germ_res_apply (homOfLE hWU) x hxW
@@ -305,14 +305,14 @@ theorem graded_line_homogeneous_fraction_atlas {S T : Scheme.{u}} (h : T ⟶ S)
     rw [Category.assoc, Category.assoc, A.relProjι_relProjHom]
     change Spec.map (CommRingCat.ofHom (ρ i)) ≫
       Proj.awayι (A.grading i.U) i.e.val i.e.property i.hd ≫
-        Proj.toSpecOfAlgebra (A.grading i.U) ≫ i.U.2.fromSpec = _
+        Proj.toSpecOfAlgebra (A.grading i.U) ≫ i.U.property.fromSpec = _
     rw [Proj.awayι_toSpecOfAlgebra_assoc, ← Spec.map_comp_assoc]
     have hs : CommRingCat.ofHom
-        (algebraMap Γ(S, i.U.1)
+        (algebraMap Γ(S, i.U.val)
           (HomogeneousLocalization.Away (A.grading i.U) i.e.val)) ≫
           CommRingCat.ofHom (ρ i) =
-        h.appLE i.U.1 i.W.1 i.hWU ≫ CommRingCat.ofHom
-          (algebraMap Γ(T, i.W.1) (Localization.Away (i.coefficient c))) := by
+        h.appLE i.U.val i.W.val i.hWU ≫ CommRingCat.ofHom
+          (algebraMap Γ(T, i.W.val) (Localization.Away (i.coefficient c))) := by
       ext r
       exact hscalar i r
     rw [hs, Spec.map_comp_assoc, IsAffineOpen.SpecMap_appLE_fromSpec]

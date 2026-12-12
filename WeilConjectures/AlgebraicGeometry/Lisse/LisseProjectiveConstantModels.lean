@@ -39,32 +39,32 @@ theorem lisseProjective_constantModels
   choose P hP eP using hd₀
   let 𝒰 : Cover.{u} etalePrecoverage S :=
     { I₀ := { i : d₀.cover.I₀ // Nonempty (d₀.cover.X i) }
-      X i := d₀.cover.X i.1
-      f i := d₀.cover.f i.1
+      X i := d₀.cover.X i.val
+      f i := d₀.cover.f i.val
       mem₀ := by
         refine (presieve₀_mem_precoverage_iff _).mpr
-          ⟨fun y ↦ ?_, fun i ↦ d₀.cover.map_prop i.1⟩
+          ⟨fun y ↦ ?_, fun i ↦ d₀.cover.map_prop i.val⟩
         obtain ⟨i, x, hx⟩ := d₀.cover.exists_eq y
         exact ⟨⟨i, ⟨x⟩⟩, x, hx⟩ }
-  let d : Scheme.LocallyConstantDatum L := ⟨𝒰, fun i ↦ d₀.isConstant i.1⟩
-  have hmodels (i : d.cover.I₀) : Finite (P i.1) ∧
+  let d : Scheme.LocallyConstantDatum L := ⟨𝒰, fun i ↦ d₀.isConstant i.val⟩
+  have hmodels (i : d.cover.I₀) : Finite (P i.val) ∧
       Nonempty (L.over (d.cover.etalePrecoverageToEtale i) ≅
         (constantSheaf (S.smallEtaleTopology.over (d.cover.etalePrecoverageToEtale i))
-          (ModuleCat.{u + 1} A)).obj (P i.1)) := ⟨hP i.1, eP i.1⟩
+          (ModuleCat.{u + 1} A)).obj (P i.val)) := ⟨hP i.val, eP i.val⟩
   refine ⟨d, fun i ↦ ?_⟩
   let U := d.cover.etalePrecoverageToEtale i
-  have : Nonempty U.left := i.2
+  have : Nonempty U.left := i.property
   let x : U.left := Classical.arbitrary _
   let Ω := AlgebraicClosure (U.left.residueField x)
-  let t : Spec (.of Ω) ⟶ U.left := (SpecToEquivOfField Ω _).2
+  let t : Spec (.of Ω) ⟶ U.left := (SpecToEquivOfField Ω _).invFun
     ⟨x, CommRingCat.ofHom (algebraMap (U.left.residueField x) Ω)⟩
   obtain ⟨e⟩ := (Scheme.finite_locally_constant_module_values_iff L).2.2
-    d (fun i ↦ P i.1) hmodels i Ω t
+    d (fun i ↦ P i.val) hmodels i Ω t
   let : Module.Projective A
       (((pointSmallEtale (t ≫ d.cover.f i)).sheafFiber
         (A := ModuleCat.{u + 1} A)).obj L) := (hL.2 Ω (t ≫ d.cover.f i)).2
-  have := hP i.1
-  exact ⟨P i.1, Module.Finite.of_finite,
-    Module.Projective.of_equiv e.toLinearEquiv, eP i.1⟩
+  have := hP i.val
+  exact ⟨P i.val, Module.Finite.of_finite,
+    Module.Projective.of_equiv e.toLinearEquiv, eP i.val⟩
 
 end AlgebraicGeometry

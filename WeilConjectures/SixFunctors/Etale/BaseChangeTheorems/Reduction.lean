@@ -88,7 +88,7 @@ theorem Etale.hasTorsionBaseChange_of_projectiveLine_of_isProper_of_isAddTorsion
     (h : ∀ S : Scheme.{u}, Etale.HasTorsionBaseChange Λ (ProjectiveLine S ↘ S))
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IsProper f] : Etale.HasTorsionBaseChange Λ f := by
   refine Etale.hasTorsionBaseChange_of_affineOpens Λ f fun U ↦ ?_
-  have : IsAffine (U : Y.Opens) := U.2
+  have : IsAffine (U : Y.Opens) := U.property
   obtain ⟨D⟩ := ProjectiveDomination.nonempty_of_isAffine (f := f ∣_ (U : Y.Opens))
   have hp := Etale.hasTorsionBaseChange_projectiveSpace Λ hΛ h D.n
   have hπ : Etale.HasTorsionBaseChange Λ D.π := by

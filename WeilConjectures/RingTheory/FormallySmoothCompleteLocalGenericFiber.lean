@@ -146,10 +146,9 @@ theorem isGeometricallyRegular_genericFiber_of_formallySmoothAdic
   let D := TensorProduct A₀ C A
   let : Algebra A D := Algebra.TensorProduct.rightAlgebra
   let e : D ≃ₐ[A] B :=
-    { RingEquiv.ofBijective F hF with
-      commutes' := fun a ↦ by
-        change F (TensorProduct.tmul A₀ 1 a) = algebraMap A B a
-        rw [hFtmul, map_one, one_mul] }
+    .ofCommutes (RingEquiv.ofBijective F hF) fun a ↦ by
+      change F (TensorProduct.tmul A₀ 1 a) = algebraMap A B a
+      rw [hFtmul, map_one, one_mul]
   refine ⟨?_, ?_⟩
   · let : Algebra B (TensorProduct A B K) := Algebra.TensorProduct.leftAlgebra
     have : IsLocalization (Algebra.algebraMapSubmonoid B (nonZeroDivisors A))

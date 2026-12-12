@@ -234,7 +234,7 @@ noncomputable def godement (S : X → Type u) [∀ x, AddCommGroup (S x)] :
     (Opens X)ᵒᵖ ⥤ AddCommGrpCat.{u} where
   obj W := AddCommGrpCat.of (∀ x : W.unop, S x)
   map {W W'} f := AddCommGrpCat.ofHom (AddMonoidHom.pi fun x : W'.unop ↦
-    Pi.evalAddMonoidHom (fun x : W.unop ↦ S x) ⟨x.1, f.unop.le x.2⟩)
+    Pi.evalAddMonoidHom (fun x : W.unop ↦ S x) ⟨x.val, f.unop.le x.property⟩)
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -246,17 +246,17 @@ theorem exactAt_cechComplex_godement (S : X → Type u) [∀ x, AddCommGroup (S 
   intro c hc
   let j (x : X) (h : ∃ i, x ∈ U i) : ι := h.choose
   have hj (x : X) (h : ∃ i, x ∈ U i) : x ∈ U (j x h) := h.choose_spec
-  have hmem {k : ℕ} (y : Fin (k + 1) → ι) (x : ↥(⨅ l, U (y l))) : x.1 ∈ U (y 0) :=
-    (iInf_le _ 0 : _ ≤ U (y 0)) x.2
+  have hmem {k : ℕ} (y : Fin (k + 1) → ι) (x : ↥(⨅ l, U (y l))) : x.val ∈ U (y 0) :=
+    (iInf_le _ 0 : _ ≤ U (y 0)) x.property
   refine ⟨fun y x ↦ c (Fin.cons (j x ⟨y 0, hmem y x⟩) y)
-    ⟨x, le_iInf_cons U inf_le_right inf_le_left (Opens.mem_inf.2 ⟨x.2, hj _ _⟩)⟩, ?_⟩
+    ⟨x, le_iInf_cons U inf_le_right inf_le_left (Opens.mem_inf.2 ⟨x.property, hj _ _⟩)⟩, ?_⟩
   refine funext fun (y : Fin (q + 2) → ι) ↦ funext fun x ↦ ?_
-  have h := congrFun (map_cocycle_eq_sum_cons U _ c hc (j x.1 ⟨y 0, hmem y x⟩) y
-    (V := (⨅ l, U (y l)) ⊓ U (j x.1 ⟨y 0, hmem y x⟩)) inf_le_right inf_le_left)
-    ⟨x.1, Opens.mem_inf.2 ⟨x.2, hj _ _⟩⟩
+  have h := congrFun (map_cocycle_eq_sum_cons U _ c hc (j x.val ⟨y 0, hmem y x⟩) y
+    (V := (⨅ l, U (y l)) ⊓ U (j x.val ⟨y 0, hmem y x⟩)) inf_le_right inf_le_left)
+    ⟨x.val, Opens.mem_inf.2 ⟨x.property, hj _ _⟩⟩
   refine (congrFun (cechComplex_d_apply U _ q _ y) x).trans ?_
   exact (Finset.sum_apply (M := fun x : ↥(⨅ l, U (y l)) ↦ S x) _ _ _).trans
-    (h.trans (Finset.sum_apply (M := fun z : ↥((⨅ l, U (y l)) ⊓ U (j x.1 ⟨y 0, hmem y x⟩)) ↦
+    (h.trans (Finset.sum_apply (M := fun z : ↥((⨅ l, U (y l)) ⊓ U (j x.val ⟨y 0, hmem y x⟩)) ↦
       S z) _ _ _)).symm
 
 /-- The map from an abelian sheaf to the presheaf of all sections of its stalks, sending a
@@ -266,10 +266,10 @@ noncomputable def toGodement
     F.obj ⟶ godement fun x : X ↦
       (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) F.obj x : Type u) where
   app W := AddCommGrpCat.ofHom (AddMonoidHom.pi fun x : W.unop ↦
-    (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) F.obj W.unop x.1 x.2).hom)
+    (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) F.obj W.unop x.val x.property).hom)
   naturality W W' f := by
     refine AddCommGrpCat.ext fun s ↦ funext fun x ↦ ?_
-    exact TopCat.Presheaf.germ_res_apply F.obj f.unop x.1 x.2 s
+    exact TopCat.Presheaf.germ_res_apply F.obj f.unop x.val x.property s
 
 instance (F : CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) :
     Mono (toGodement F) := by

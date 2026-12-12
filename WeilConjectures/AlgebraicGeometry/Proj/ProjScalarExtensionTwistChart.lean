@@ -48,9 +48,9 @@ theorem scalarExtension_twistMap_basicOpen_bijective
     (hη : ∀ (U : (Proj 𝒜).Opens) (s : Γ(twist 𝒜 j, U))
       (x : map ψ hψ ⁻¹ᵁ U),
       ((η.app (map ψ hψ ⁻¹ᵁ U)
-        (tensorPullbackSection (map ψ hψ) (twist 𝒜 j) U s)).1 x :
-          Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) =
-        Localization.localRingHom _ _ ψ.toRingHom rfl (s.1 ⟨_, x.2⟩).val)
+        (tensorPullbackSection (map ψ hψ) (twist 𝒜 j) U s)).val x :
+          Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
+        Localization.localRingHom _ _ ψ.toRingHom rfl (s.val ⟨_, x.property⟩).val)
     (n : ℕ) (f : A) (hf : f ∈ 𝒜 n) (hn : 0 < n)
     (W : (Proj ℬ).Opens) (hW : W ≤ basicOpen ℬ (ψ f)) :
     Function.Bijective (η.app W) := by
@@ -65,7 +65,7 @@ theorem scalarExtension_twistMap_basicOpen_bijective
       rw [Scheme.OpenCover.iSup_opensRange]
       trivial
     obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp hxcover
-    change x ∈ (awayι ℬ (ψ i.2.1) (ψ.map_mem i.2.2) i.1.2).opensRange at hi
+    change x ∈ (awayι ℬ (ψ i.2.val) (ψ.map_mem i.2.property) i.1.property).opensRange at hi
     rw [opensRange_awayι] at hi
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨i.1, i.2⟩, hi⟩
   have : (twist 𝒜 j).IsQuasicoherent := isQuasicoherent_twist 𝒜 j
@@ -74,10 +74,10 @@ theorem scalarExtension_twistMap_basicOpen_bijective
     apply Hom.isIso_of_bijective_on_affine_open_cover η
       (fun i : I ↦ basicOpen ℬ (ψ (i.2 : A))) hcover
     · intro i
-      exact isAffineOpen_basicOpen ℬ (ψ (i.2 : A)) (ψ.map_mem i.2.2) i.1.2
+      exact isAffineOpen_basicOpen ℬ (ψ (i.2 : A)) (ψ.map_mem i.2.property) i.1.property
     · intro i
       exact scalarExtension_twistMap_chart_bijective 𝒜 ℬ β ψ hβψ hgraded hψ j η hη
-        (i.1 : ℕ) (i.2 : A) i.2.2 i.1.2
+        (i.1 : ℕ) (i.2 : A) i.2.property i.1.property
   exact ConcreteCategory.bijective_of_isIso (η.app W)
 
 end AlgebraicGeometry.Proj

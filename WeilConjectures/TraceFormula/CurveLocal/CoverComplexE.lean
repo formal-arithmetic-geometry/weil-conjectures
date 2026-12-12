@@ -83,7 +83,7 @@ noncomputable def ψ₁ : D.O'.toScheme ⟶ D.Vc.toScheme :=
     (by
       rintro _ ⟨z, rfl⟩
       rw [Scheme.Opens.range_ι]
-      exact D.fst_mem_Vc z.1 z.2)
+      exact D.fst_mem_Vc z.val z.property)
 
 /-- The second projection `T' ∖ (D' ∪ H') ⟶ p⁻¹(W ∖ y)`. -/
 noncomputable def ψ₂ : D.O'.toScheme ⟶ D.Vc.toScheme :=
@@ -91,7 +91,7 @@ noncomputable def ψ₂ : D.O'.toScheme ⟶ D.Vc.toScheme :=
     (by
       rintro _ ⟨z, rfl⟩
       rw [Scheme.Opens.range_ι]
-      exact D.snd_mem_Vc z.1 z.2)
+      exact D.snd_mem_Vc z.val z.property)
 
 @[reassoc (attr := simp)]
 lemma ψ₁_ι : D.ψ₁ ≫ D.Vc.ι = D.O'.ι ≫ strictLocalizationToBase D.s' ≫ pullback.fst D.fC D.fC :=
@@ -134,9 +134,9 @@ lemma comp_snd_eq_of_not_mem_range {Ω : Type u} [Field Ω]
   have := isClosedImmersion_y M
   refine Scheme.eq_comp_of_apply_eq M.f M.y M.y_comp _ ?_
   set x := s.base (IsLocalRing.closedPoint Ω)
-  have hx : x.1 ∉ D.dH'.openComplement := fun h ↦
-    hs ⟨⟨x.1, ⟨x.2, h⟩⟩, Subtype.ext (Scheme.homOfLE_apply _ _)⟩
-  have hx' : x.1 ∈ Set.range D.dH'.base := not_not.1 hx
+  have hx : x.val ∉ D.dH'.openComplement := fun h ↦
+    hs ⟨⟨x.val, ⟨x.property, h⟩⟩, Subtype.ext (Scheme.homOfLE_apply _ _)⟩
+  have hx' : x.val ∈ Set.range D.dH'.base := not_not.1 hx
   rw [range_reducedClosedι, (D.isClosed_preimage_range M.hH).closure_eq, Set.mem_preimage,
     mem_range_hH_iff] at hx'
   simp only [Scheme.Hom.comp_apply, Scheme.Opens.ι_apply]

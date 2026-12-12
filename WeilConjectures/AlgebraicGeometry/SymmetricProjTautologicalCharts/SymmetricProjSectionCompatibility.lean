@@ -302,7 +302,7 @@ attribute [local irreducible] moduleSectionEquation Proj.twist Proj.unitToTwist
   Scheme.GradedAlgebraData.relProjHom pullbackObjUnitIso
 
 private theorem relative_proj_chart_top {S : Scheme.{u}} (A : S.GradedAlgebraData)
-    (U : S.affineOpens) : A.relProjι U ⁻¹ᵁ (A.relProjHom ⁻¹ᵁ U.1) = ⊤ :=
+    (U : S.affineOpens) : A.relProjι U ⁻¹ᵁ (A.relProjHom ⁻¹ᵁ U.val) = ⊤ :=
   (congrArg (fun W ↦ A.relProjι U ⁻¹ᵁ W) (A.relProjHom_preimage U)).trans
     (Scheme.Hom.preimage_opensRange (A.relProjι U))
 
@@ -319,12 +319,12 @@ private theorem comparison_of_relative_proj_sections {S : Scheme.{u}}
         (A.relProjι V)).inv.app L ≫
       (eqToIso (congrArg (fun t ↦ (tensorPullback t).obj L)
         (A.relProjFunctor_map_relProjι (homOfLE h)))).hom ≫ qU)
-    (m : Γ(E, V.1)) (tV : unit (A.relProjFunctor.obj V) ⟶ LV)
+    (m : Γ(E, V.val)) (tV : unit (A.relProjFunctor.obj V) ⟶ LV)
     (tU : unit (A.relProjFunctor.obj U) ⟶ LU)
     (hgV : moduleSectionEquation (X := A.relProjFunctor.obj V)
-      A.relProjHom (A.relProjι V) E L LV σ qV tV V.1 m)
+      A.relProjHom (A.relProjι V) E L LV σ qV tV V.val m)
     (hgU : moduleSectionEquation (X := A.relProjFunctor.obj U)
-      A.relProjHom (A.relProjι U) E L LU σ qU tU U.1
+      A.relProjHom (A.relProjι U) E L LU σ qU tU U.val
       (E.presheaf.map (homOfLE (X := S.Opens) h).op m)) :
     (tensorPullback (A.relProjFunctor.map (homOfLE h))).map tV ≫ C =
       ((boundaryPullbackComparison (A.relProjFunctor.map (homOfLE h))).app (unit _) ≪≫
@@ -332,7 +332,7 @@ private theorem comparison_of_relative_proj_sections {S : Scheme.{u}}
   exact comparison_of_module_sections (S := S) (P := A.relProj)
     (X := A.relProjFunctor.obj U) (Y := A.relProjFunctor.obj V)
     (A.relProjFunctor.map (homOfLE h)) (A.relProjι V) (A.relProjι U)
-    (A.relProjFunctor_map_relProjι (homOfLE h)) A.relProjHom E L LV LU σ qV qU C hc U.1 V.1
+    (A.relProjFunctor_map_relProjι (homOfLE h)) A.relProjHom E L LV LU σ qV qU C hc U.val V.val
         (homOfLE h) m
     (relative_proj_chart_top A U) tV tU hgV hgU
 
@@ -341,8 +341,8 @@ private theorem compatibility_on_generator
     (D : ProjectiveBundleQuotientGeometry.TautologicalQuotient E)
     (U V : S.affineOpens) (h : U ≤ V)
     (c : AffineComparison E D U V h) :
-    ∀ (m : E.val.obj (op V.1))
-      (hm : SymmetricAlgebra.ι Γ(S, V.1) (E.val.obj (op V.1)) m ∈
+    ∀ (m : E.val.obj (op V.val))
+      (hm : SymmetricAlgebra.ι Γ(S, V.val) (E.val.obj (op V.val)) m ∈
         (SymmetricAlgebraSheaf.gradedAlgebraData E).grading V 1),
       (Scheme.Modules.tensorPullback
         ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjFunctor.map (homOfLE h))).map
@@ -358,23 +358,25 @@ private theorem compatibility_on_generator
   intro m hm
   -- Keep the chart maps and sections explicit here. Local aliases make kernel comparison
   -- with the stated conclusion unfold the large pullback constructions.
-  have hm' : SymmetricAlgebra.ι Γ(S, U.1) (E.val.obj (op U.1)) (E.presheaf.map (homOfLE (X :=
+  have hm' : SymmetricAlgebra.ι Γ(S, U.val) (E.val.obj (op U.val)) (E.presheaf.map (homOfLE (X :=
       S.Opens) h).op m) ∈
       (SymmetricAlgebraSheaf.gradedAlgebraData E).grading U 1 := by
-    change _ ∈ (SymmetricAlgebra.ι Γ(S, U.1) (E.val.obj (op U.1))).range ^ 1
+    change _ ∈ (SymmetricAlgebra.ι Γ(S, U.val) (E.val.obj (op U.val))).range ^ 1
     simpa only [pow_one] using LinearMap.mem_range_self
-      (SymmetricAlgebra.ι Γ(S, U.1) (E.val.obj (op U.1))) (E.presheaf.map (homOfLE (X := S.Opens)
+      (SymmetricAlgebra.ι Γ(S, U.val) (E.val.obj (op U.val))) (E.presheaf.map (homOfLE (X :=
+          S.Opens)
           h).op m)
-  have hr : (SymmetricAlgebraSheaf.gradedAlgebraData E).res h (SymmetricAlgebra.ι Γ(S, V.1)
-      (E.val.obj (op V.1)) m) =
-      SymmetricAlgebra.ι Γ(S, U.1) (E.val.obj (op U.1)) (E.presheaf.map (homOfLE (X := S.Opens)
+  have hr : (SymmetricAlgebraSheaf.gradedAlgebraData E).res h (SymmetricAlgebra.ι Γ(S, V.val)
+      (E.val.obj (op V.val)) m) =
+      SymmetricAlgebra.ι Γ(S, U.val) (E.val.obj (op U.val)) (E.presheaf.map (homOfLE (X := S.Opens)
           h).op m) :=
     SymmetricAlgebraSheaf.restriction_ι E (homOfLE (X := S.Opens) h).op m
-  have hgrade : (⟨SymmetricAlgebra.ι Γ(S, U.1) (E.val.obj (op U.1)) (E.presheaf.map (homOfLE (X :=
+  have hgrade : (⟨SymmetricAlgebra.ι Γ(S, U.val) (E.val.obj (op U.val)) (E.presheaf.map (homOfLE
+      (X :=
       S.Opens) h).op m), hm'⟩ :
       (SymmetricAlgebraSheaf.gradedAlgebraData E).grading U 1) =
-      ⟨(SymmetricAlgebraSheaf.gradedAlgebraData E).res h (SymmetricAlgebra.ι Γ(S, V.1) (E.val.obj
-          (op V.1)) m),
+      ⟨(SymmetricAlgebraSheaf.gradedAlgebraData E).res h (SymmetricAlgebra.ι Γ(S, V.val) (E.val.obj
+          (op V.val)) m),
         ((SymmetricAlgebraSheaf.gradedAlgebraData E).res h).map_mem hm⟩ := Subtype.ext hr.symm
   have hu := congrArg (fun b : (SymmetricAlgebraSheaf.gradedAlgebraData E).grading U 1 ↦
     Proj.unitToTwist (𝒜 := (SymmetricAlgebraSheaf.gradedAlgebraData E).grading U)
@@ -393,13 +395,13 @@ private theorem compatibility_on_generator
       (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom
           ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjι V) E D.line _ _
       (D.chart V).hom (Proj.unitToTwist (𝒜 := (SymmetricAlgebraSheaf.gradedAlgebraData E).grading
-          V) hm) V.1 m (D.generator V m hm))
+          V) hm) V.val m (D.generator V m hm))
     (moduleSectionEquation_intro (X := (SymmetricAlgebraSheaf.gradedAlgebraData
         E).relProjFunctor.obj U)
       (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom
           ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjι U) E D.line _ _
       (D.chart U).hom (Proj.unitToTwist (𝒜 := (SymmetricAlgebraSheaf.gradedAlgebraData E).grading
-          U) hm') U.1 _ (D.generator U (E.presheaf.map (homOfLE (X := S.Opens) h).op m) hm'))
+          U) hm') U.val _ (D.generator U (E.presheaf.map (homOfLE (X := S.Opens) h).op m) hm'))
   have hu' := congrArg (fun t ↦
     ((boundaryPullbackComparison ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjFunctor.map
         (homOfLE h))).app (unit _) ≪≫ pullbackObjUnitIso ((SymmetricAlgebraSheaf.gradedAlgebraData
@@ -427,9 +429,9 @@ theorem section_compatibility_of_affine_comparison
         Proj.unitToTwist
           ((SymmetricAlgebraSheaf.gradedAlgebraData E).res h |>.map_mem ha) := by
   intro a ha
-  have hmem : a ∈ (SymmetricAlgebra.ι Γ(S, V.1) (E.val.obj (op V.1))).range := by
+  have hmem : a ∈ (SymmetricAlgebra.ι Γ(S, V.val) (E.val.obj (op V.val))).range := by
     have hmem := ha
-    change a ∈ (SymmetricAlgebra.ι Γ(S, V.1) (E.val.obj (op V.1))).range ^ 1 at hmem
+    change a ∈ (SymmetricAlgebra.ι Γ(S, V.val) (E.val.obj (op V.val))).range ^ 1 at hmem
     simpa only [pow_one] using hmem
   obtain ⟨m, rfl⟩ := hmem
   exact compatibility_on_generator E D U V h c m ha

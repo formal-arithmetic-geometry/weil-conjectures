@@ -51,7 +51,7 @@ private theorem inputTransport_refl {C : Type*} [Category* C] (H : Cᵒᵖ × C 
     {K L M : C} (f : K ⟶ H.obj (op L, M)) :
     inputTransport H (Iso.refl K) (Iso.refl L) (Iso.refl M) f = f := by
   change 𝟙 K ≫ f ≫ H.map (𝟙 (op L, M)) = f
-  simp
+  rw [Category.id_comp, H.map_id, Category.comp_id]
 
 private theorem inputTransport_cancel {C : Type*} [Category* C] (H : Cᵒᵖ × C ⥤ C)
     {K K' L L' M M' : C} (a : K' ≅ K) (b : L' ≅ L) (c : M ≅ M') (f) :

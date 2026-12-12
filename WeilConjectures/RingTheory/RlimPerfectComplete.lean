@@ -7,6 +7,8 @@ module
 public import WeilConjectures.CategoryTheory.DerivedCategory.Perfect
 public import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import WeilConjectures.RingTheory.DerivedCompleteModuleComplex
+public import Mathlib.RingTheory.AdicCompletion.Basic
+public import Mathlib.RingTheory.Ideal.Quotient.PowTransition
 import WeilConjectures.Algebra.Homology.RingPseudoCoherentSummand
 import WeilConjectures.Algebra.Homology.TensorRestrictExtendScalarsModule
 import WeilConjectures.RingTheory.NilpotentTorsionDerivedLimitComplete

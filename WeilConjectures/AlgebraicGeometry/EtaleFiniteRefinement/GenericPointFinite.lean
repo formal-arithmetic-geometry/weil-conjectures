@@ -85,14 +85,14 @@ theorem Hom.exists_isFinite_morphismRestrict_genericPoint {X S : Scheme.{u}} (f 
   have : IsIso (j' ∣_ p' ⁻¹ᵁ ⟨_, hZ.isOpen_compl⟩) := by
     rw [isIso_iff_isOpenImmersion_and_surjective]
     refine ⟨inferInstance, ⟨fun y ↦ ?_⟩⟩
-    have hy : y.1 ∈ Set.range j'.base := by
+    have hy : y.val ∈ Set.range j'.base := by
       by_contra h
-      exact y.2 ⟨y.1, h, rfl⟩
+      exact y.property ⟨y.val, h, rfl⟩
     obtain ⟨x, hx⟩ := hy
     refine ⟨⟨x, ?_⟩, Subtype.ext ?_⟩
     · change p'.base (j'.base x) ∈ (p'.base '' (Set.range j'.base)ᶜ)ᶜ
       rw [hx]
-      exact y.2
+      exact y.property
     · rw [morphismRestrict_base_coe]
       exact hx
   infer_instance

@@ -61,7 +61,7 @@ lemma genericFiberDim_comp_le {X' X S : Scheme.{u}} [IrreducibleSpace S] (ι : X
   rw [IsHomeomorph.topologicalKrullDim_eq _ ((ι ≫ f).fiberHomeo _).isHomeomorph,
     IsHomeomorph.topologicalKrullDim_eq _ (f.fiberHomeo _).isHomeomorph]
   let φ : (ι ≫ f) ⁻¹' {genericPoint S} → f ⁻¹' {genericPoint S} :=
-    fun x ↦ ⟨ι x.1, by rw [Set.mem_preimage, ← Scheme.Hom.comp_apply]; exact x.2⟩
+    fun x ↦ ⟨ι x.val, by rw [Set.mem_preimage, ← Scheme.Hom.comp_apply]; exact x.property⟩
   refine Topology.IsInducing.topologicalKrullDim_le (f := φ) ?_
   exact (ι.isEmbedding.isInducing.comp Topology.IsInducing.subtypeVal).codRestrict _
 

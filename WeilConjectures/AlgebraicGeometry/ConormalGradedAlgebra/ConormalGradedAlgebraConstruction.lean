@@ -50,13 +50,13 @@ structure AffineData where
     homogeneousClass i algebra inclusion 0 U a =
       algebra.hom.hom.app (op (i ⁻¹ᵁ U)) (i.app U a)
   affineChart : ∀ U : X.affineOpens,
-    ∃ e : algebra.right.obj.obj (op (i ⁻¹ᵁ U.1)) ≅
+    ∃ e : algebra.right.obj.obj (op (i ⁻¹ᵁ U.val)) ≅
         CommRingCat.of (Ideal.associatedGraded (i.ker.ideal U)),
-      ∀ (n : ℕ) (a : (power i n).val.obj (op U.1)),
-        ∃ h : (powerInclusion i n).val.app (op U.1) a ∈ i.ker.ideal U ^ n,
-          e.hom (homogeneousClass i algebra inclusion n U.1 a) =
+      ∀ (n : ℕ) (a : (power i n).val.obj (op U.val)),
+        ∃ h : (powerInclusion i n).val.app (op U.val) a ∈ i.ker.ideal U ^ n,
+          e.hom (homogeneousClass i algebra inclusion n U.val a) =
             DirectSum.of (Ideal.associatedGradedPiece (i.ker.ideal U)) n
-              (Submodule.Quotient.mk ⟨(powerInclusion i n).val.app (op U.1) a, h⟩)
+              (Submodule.Quotient.mk ⟨(powerInclusion i n).val.app (op U.val) a, h⟩)
 
 private theorem quotient_comparison (n : ℕ) :
     ∃ e : (Scheme.Modules.pushforward i).obj (piece i n) ≅
@@ -75,10 +75,10 @@ private theorem quotient_comparison (n : ℕ) :
 
 omit [IsClosedImmersion i] in
 private theorem power_lift (U : X.affineOpens) (n : ℕ)
-    (x : (i.ker.ideal U ^ n : Ideal Γ(X, U.1))) :
-    ∃ a : (power i n).val.obj (op U.1),
-      (powerInclusion i n).val.app (op U.1) a = x.val := by
-  have hx : x.val ∈ Set.range ((powerInclusion i n).app U.1) := by
+    (x : (i.ker.ideal U ^ n : Ideal Γ(X, U.val))) :
+    ∃ a : (power i n).val.obj (op U.val),
+      (powerInclusion i n).val.app (op U.val) a = x.val := by
+  have hx : x.val ∈ Set.range ((powerInclusion i n).app U.val) := by
     exact (power_affine_range i.ker U n).symm.subset x.property
   exact hx
 
@@ -86,18 +86,18 @@ omit [IsClosedImmersion i] in
 private theorem additive_chart_induction
     (A : Z.CommAlgebraSheaf) (j : ∀ n, piece i n ⟶ A.toModule)
     (U : X.affineOpens)
-    (E : A.right.obj.obj (op (i ⁻¹ᵁ U.1)) ≃+ Ideal.associatedGraded (i.ker.ideal U))
-    (hE : ∀ (n : ℕ) (a : (power i n).val.obj (op U.1)),
-      ∃ h : (powerInclusion i n).val.app (op U.1) a ∈ i.ker.ideal U ^ n,
-        E (homogeneousClass i A j n U.1 a) =
+    (E : A.right.obj.obj (op (i ⁻¹ᵁ U.val)) ≃+ Ideal.associatedGraded (i.ker.ideal U))
+    (hE : ∀ (n : ℕ) (a : (power i n).val.obj (op U.val)),
+      ∃ h : (powerInclusion i n).val.app (op U.val) a ∈ i.ker.ideal U ^ n,
+        E (homogeneousClass i A j n U.val a) =
           DirectSum.of (Ideal.associatedGradedPiece (i.ker.ideal U)) n
-            (Submodule.Quotient.mk ⟨(powerInclusion i n).val.app (op U.1) a, h⟩))
-    (P : A.right.obj.obj (op (i ⁻¹ᵁ U.1)) → Prop)
+            (Submodule.Quotient.mk ⟨(powerInclusion i n).val.app (op U.val) a, h⟩))
+    (P : A.right.obj.obj (op (i ⁻¹ᵁ U.val)) → Prop)
     (hzero : P 0)
-    (hhom : ∀ (n : ℕ) (a : (power i n).val.obj (op U.1)),
-      P (homogeneousClass i A j n U.1 a))
+    (hhom : ∀ (n : ℕ) (a : (power i n).val.obj (op U.val)),
+      P (homogeneousClass i A j n U.val a))
     (hadd : ∀ a b, P a → P b → P (a + b))
-    (a : A.right.obj.obj (op (i ⁻¹ᵁ U.1))) : P a := by
+    (a : A.right.obj.obj (op (i ⁻¹ᵁ U.val))) : P a := by
   suffices hp : ∀ b : Ideal.associatedGraded (i.ker.ideal U), P (E.symm b) by
     simpa using hp (E a)
   intro b
@@ -109,7 +109,7 @@ private theorem additive_chart_induction
     | _ x =>
       obtain ⟨a, ha⟩ := power_lift i U n x
       obtain ⟨h, he⟩ := hE n a
-      have he' : E (homogeneousClass i A j n U.1 a) =
+      have he' : E (homogeneousClass i A j n U.val a) =
           DirectSum.of (Ideal.associatedGradedPiece (i.ker.ideal U)) n
             (Submodule.Quotient.mk x) := by
         rw [he]
@@ -130,12 +130,12 @@ private theorem additive_chart_mul
         homogeneousClass i A j m U a * homogeneousClass i A j n U b =
           homogeneousClass i A j (m + n) U d)
     (U : X.affineOpens)
-    (E : A.right.obj.obj (op (i ⁻¹ᵁ U.1)) ≃+ Ideal.associatedGraded (i.ker.ideal U))
-    (hE : ∀ (n : ℕ) (a : (power i n).val.obj (op U.1)),
-      ∃ h : (powerInclusion i n).val.app (op U.1) a ∈ i.ker.ideal U ^ n,
-        E (homogeneousClass i A j n U.1 a) =
+    (E : A.right.obj.obj (op (i ⁻¹ᵁ U.val)) ≃+ Ideal.associatedGraded (i.ker.ideal U))
+    (hE : ∀ (n : ℕ) (a : (power i n).val.obj (op U.val)),
+      ∃ h : (powerInclusion i n).val.app (op U.val) a ∈ i.ker.ideal U ^ n,
+        E (homogeneousClass i A j n U.val a) =
           DirectSum.of (Ideal.associatedGradedPiece (i.ker.ideal U)) n
-            (Submodule.Quotient.mk ⟨(powerInclusion i n).val.app (op U.1) a, h⟩)) :
+            (Submodule.Quotient.mk ⟨(powerInclusion i n).val.app (op U.val) a, h⟩)) :
     ∀ a b, E (a * b) = E a * E b := by
   intro a
   refine additive_chart_induction i A j U E hE
@@ -144,12 +144,12 @@ private theorem additive_chart_mul
     simp only [zero_mul, map_zero]
   · intro m a b
     refine additive_chart_induction i A j U E hE
-      (fun b ↦ E (homogeneousClass i A j m U.1 a * b) =
-        E (homogeneousClass i A j m U.1 a) * E b) ?_ ?_ ?_ b
+      (fun b ↦ E (homogeneousClass i A j m U.val a * b) =
+        E (homogeneousClass i A j m U.val a) * E b) ?_ ?_ ?_ b
     · simp only [mul_zero, map_zero]
     · intro n b
       obtain ⟨d, hd⟩ := power_affine_product i.ker m n U a b
-      rw [hmul m n U.1 a b d hd]
+      rw [hmul m n U.val a b d hd]
       obtain ⟨ha, hea⟩ := hE m a
       obtain ⟨hb, heb⟩ := hE n b
       obtain ⟨hd', hed⟩ := hE (m + n) d
@@ -210,12 +210,12 @@ theorem exists_affineData : Nonempty (AffineData i) := by
   refine ⟨⟨A, j, hc, hrep, hconst, ?_⟩⟩
   intro U
   obtain ⟨E, hE⟩ := exists_conormalCoproduct_affine_addEquiv i A.toModule j hc U
-  have hE' : ∀ (n : ℕ) (a : (power i n).val.obj (op U.1)),
-      ∃ h : (powerInclusion i n).val.app (op U.1) a ∈ i.ker.ideal U ^ n,
-        E (homogeneousClass i A j n U.1 a) =
+  have hE' : ∀ (n : ℕ) (a : (power i n).val.obj (op U.val)),
+      ∃ h : (powerInclusion i n).val.app (op U.val) a ∈ i.ker.ideal U ^ n,
+        E (homogeneousClass i A j n U.val a) =
           DirectSum.of (Ideal.associatedGradedPiece (i.ker.ideal U)) n
-            (Submodule.Quotient.mk ⟨(powerInclusion i n).val.app (op U.1) a, h⟩) := hE
-  let R : A.right.obj.obj (op (i ⁻¹ᵁ U.1)) ≃+*
+            (Submodule.Quotient.mk ⟨(powerInclusion i n).val.app (op U.val) a, h⟩) := hE
+  let R : A.right.obj.obj (op (i ⁻¹ᵁ U.val)) ≃+*
       Ideal.associatedGraded (i.ker.ideal U) :=
     { E with map_mul' := additive_chart_mul i A j hrep U E hE' }
   exact ⟨R.toCommRingCatIso, hE'⟩

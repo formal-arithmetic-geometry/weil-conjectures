@@ -52,7 +52,7 @@ abbrev baseChangeSheaf (U : S.Etale) : TopCat.Sheaf AddCommGrpCat.{u} U.left :=
   ⟨(unitHigherDirectImage (Limits.pullback.fst U.hom f) q).presheaf, Modules.isSheaf _⟩
 
 lemma le_iSup_isSmallAffineOpen (U : S.Etale) (N : U.left.Opens) :
-    N ≤ iSup (fun O : {O // IsSmallAffineOpen U O ∧ O ≤ N} ↦ O.1) := by
+    N ≤ iSup (fun O : {O // IsSmallAffineOpen U O ∧ O ≤ N} ↦ O.val) := by
   intro z hz
   obtain ⟨O, hzO, hON, hO, W, hW, -, hOW⟩ := exists_isSmallAffineOpen U z N hz ⊤ trivial
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨O, ⟨hO, W, hW, hOW⟩, hON⟩, hzO⟩
@@ -68,7 +68,7 @@ omit [QuasiCompact f] [QuasiSeparated f] in
 lemma openLeray_restrict_apply (U : S.Etale) {O O' : U.left.Opens} (e : O' ≤ O)
     (z : Modules.H (X := Limits.pullback (openObj U O).hom f) (SheafOfModules.unit _) q) :
     openLeray f q U O' (Modules.unitCohomologyPullback (etalePullbackMap f (openHom U e)) q z) =
-      (baseChangeSheaf f q U).1.map (homOfLE e).op (openLeray f q U O z) :=
+      (baseChangeSheaf f q U).obj.map (homOfLE e).op (openLeray f q U O z) :=
   openLeray_restrict f q U e z
 
 /-- Rewrite both maps in `g (φ w)`, for a morphism `g` of abelian groups and an additive map `φ`.
@@ -89,12 +89,12 @@ lemma eq_zero_of_forall_restrict (U : S.Etale) [IsAffine U.left]
   apply (openLeray_bijective f q U ⊤ (isAffineOpen_top _)).1
   rw [map_zero]
   refine TopCat.Sheaf.eq_of_locally_eq' (baseChangeSheaf f q U)
-    (fun O : {O // IsSmallAffineOpen U O ∧ O ≤ ⊤} ↦ O.1) ⊤
-    (fun O : {O // IsSmallAffineOpen U O ∧ O ≤ ⊤} ↦ homOfLE O.2.2)
+    (fun O : {O // IsSmallAffineOpen U O ∧ O ≤ ⊤} ↦ O.val) ⊤
+    (fun O : {O // IsSmallAffineOpen U O ∧ O ≤ ⊤} ↦ homOfLE O.property.2)
     (le_iSup_isSmallAffineOpen U ⊤) _ _ fun O ↦ ?_
   rw [map_zero]
-  exact hom_apply_eq_of_eq rfl ((openLeray_restrict f q U (le_top : O.1 ≤ ⊤) w).symm.trans
-    ((congrArg (openLeray f q U O.1) (h O.1 O.2.1)).trans (map_zero _))) rfl rfl
+  exact hom_apply_eq_of_eq rfl ((openLeray_restrict f q U (le_top : O.val ≤ ⊤) w).symm.trans
+    ((congrArg (openLeray f q U O.val) (h O.val O.property.1)).trans (map_zero _))) rfl rfl
 
 variable [(unitHigherDirectImage f q).IsQuasicoherent]
 
@@ -146,44 +146,45 @@ theorem etaleComparison_surjective (U : S.Etale) [IsAffine U.left] :
   intro s
   let ι := {O // IsSmallAffineOpen U O ∧ O ≤ ⊤}
   let F := baseChangeSheaf f q U
-  let σ : (O : ι) → ToType (F.1.obj (op O.1)) := fun O ↦
-    openLeray f q U O.1 (localPreimage f q U O.2.1 s)
-  have hσ (O₁ O₃ : ι) (e : O₃.1 ≤ O₁.1) : F.1.map (homOfLE e).op (σ O₁) = σ O₃ := by
-    rw [← openLeray_restrict_apply, unitCohomologyPullback_localPreimage f q U O₁.2.1 O₃.2.1]
-  have hcompat : TopCat.Presheaf.IsCompatible F.1 (fun O : ι ↦ O.1) σ := by
+  let σ : (O : ι) → ToType (F.obj.obj (op O.val)) := fun O ↦
+    openLeray f q U O.val (localPreimage f q U O.property.1 s)
+  have hσ (O₁ O₃ : ι) (e : O₃.val ≤ O₁.val) : F.obj.map (homOfLE e).op (σ O₁) = σ O₃ := by
+    rw [← openLeray_restrict_apply, unitCohomologyPullback_localPreimage f q U O₁.property.1
+        O₃.property.1]
+  have hcompat : TopCat.Presheaf.IsCompatible F.obj (fun O : ι ↦ O.val) σ := by
     intro O₁ O₂
     refine TopCat.Sheaf.eq_of_locally_eq' F
-      (fun O : {O // IsSmallAffineOpen U O ∧ O ≤ O₁.1 ⊓ O₂.1} ↦ O.1) (O₁.1 ⊓ O₂.1)
-      (fun O ↦ homOfLE O.2.2) (le_iSup_isSmallAffineOpen U _) _ _ fun O ↦ ?_
-    rw [← ConcreteCategory.comp_apply, ← F.1.map_comp, ← ConcreteCategory.comp_apply,
-      ← F.1.map_comp]
-    have e₁ : (TopologicalSpace.Opens.infLELeft O₁.1 O₂.1).op ≫ (homOfLE O.2.2).op =
-        (homOfLE (O.2.2.trans inf_le_left)).op := Subsingleton.elim _ _
-    have e₂ : (TopologicalSpace.Opens.infLERight O₁.1 O₂.1).op ≫ (homOfLE O.2.2).op =
-        (homOfLE (O.2.2.trans inf_le_right)).op := Subsingleton.elim _ _
-    rw [e₁, e₂, hσ O₁ ⟨O.1, O.2.1, le_top⟩, hσ O₂ ⟨O.1, O.2.1, le_top⟩]
-  obtain ⟨σ₀, hσ₀, -⟩ := TopCat.Sheaf.existsUnique_gluing' F (fun O : ι ↦ O.1) ⊤
-    (fun O ↦ homOfLE O.2.2) (le_iSup_isSmallAffineOpen U ⊤) σ hcompat
+      (fun O : {O // IsSmallAffineOpen U O ∧ O ≤ O₁.val ⊓ O₂.val} ↦ O.val) (O₁.val ⊓ O₂.val)
+      (fun O ↦ homOfLE O.property.2) (le_iSup_isSmallAffineOpen U _) _ _ fun O ↦ ?_
+    rw [← ConcreteCategory.comp_apply, ← F.obj.map_comp, ← ConcreteCategory.comp_apply,
+      ← F.obj.map_comp]
+    have e₁ : (TopologicalSpace.Opens.infLELeft O₁.val O₂.val).op ≫ (homOfLE O.property.2).op =
+        (homOfLE (O.property.2.trans inf_le_left)).op := Subsingleton.elim _ _
+    have e₂ : (TopologicalSpace.Opens.infLERight O₁.val O₂.val).op ≫ (homOfLE O.property.2).op =
+        (homOfLE (O.property.2.trans inf_le_right)).op := Subsingleton.elim _ _
+    rw [e₁, e₂, hσ O₁ ⟨O.val, O.property.1, le_top⟩, hσ O₂ ⟨O.val, O.property.1, le_top⟩]
+  obtain ⟨σ₀, hσ₀, -⟩ := TopCat.Sheaf.existsUnique_gluing' F (fun O : ι ↦ O.val) ⊤
+    (fun O ↦ homOfLE O.property.2) (le_iSup_isSmallAffineOpen U ⊤) σ hcompat
   obtain ⟨w, hw⟩ := (openLeray_bijective f q U ⊤ (isAffineOpen_top _)).2 σ₀
   obtain ⟨z, hz⟩ := (unitCohomologyPullback_openArrow_bijective_top f q U).2 w
   refine ⟨z, sealedRestriction_ext (unitHigherDirectImage f q)
-    (Presieve.ofArrows (fun O : ι ↦ openObj U O.1) (fun O ↦ openArrow U O.1))
+    (Presieve.ofArrows (fun O : ι ↦ openObj U O.val) (fun O ↦ openArrow U O.val))
     (generate_mem_smallEtaleTopology U _ (IsSmallAffineOpen U) (fun x ↦ ?_)
       (fun O hO ↦ Presieve.ofArrows.mk (⟨O, hO, le_top⟩ : ι))) ?_⟩
   · obtain ⟨O, hx, -, hO, W, hW, -, hOW⟩ := exists_isSmallAffineOpen U x ⊤ trivial ⊤ trivial
     exact ⟨O, ⟨hO, W, hW, hOW⟩, hx⟩
   · rintro _ _ ⟨O⟩
-    have : IsAffine (openObj U O.1).left := O.2.1.1
-    have hzO : Modules.unitCohomologyPullback (etalePullbackMap f (openArrow U O.1)) q z =
-        localPreimage f q U O.2.1 s := by
-      apply (openLeray_bijective f q U O.1 O.2.1.1).1
-      refine (congrArg _ (unitCohomologyPullback_openArrow f q U O.1 z)).trans ?_
+    have : IsAffine (openObj U O.val).left := O.property.1.1
+    have hzO : Modules.unitCohomologyPullback (etalePullbackMap f (openArrow U O.val)) q z =
+        localPreimage f q U O.property.1 s := by
+      apply (openLeray_bijective f q U O.val O.property.1.1).1
+      refine (congrArg _ (unitCohomologyPullback_openArrow f q U O.val z)).trans ?_
       refine (openLeray_restrict f q U _ _).trans ?_
       rw [hz]
       exact hom_apply_eq_of_eq hw (hσ₀ O) rfl rfl
-    exact (sealedRestriction_etaleComparison f q U z (openArrow U O.1) O.2.1.chart).trans
-      ((congrArg (localComparison f q O.2.1.chart) hzO).trans
-        (localComparison_localPreimage f q U O.2.1 s))
+    exact (sealedRestriction_etaleComparison f q U z (openArrow U O.val) O.property.1.chart).trans
+      ((congrArg (localComparison f q O.property.1.chart) hzO).trans
+        (localComparison_localPreimage f q U O.property.1 s))
 
 /-- **Bijectivity** of the glued comparison over affine étale schemes. -/
 theorem etaleComparison_bijective (U : S.Etale) [IsAffine U.left] :

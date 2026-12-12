@@ -222,9 +222,9 @@ theorem chartHomOf_one (X : Over (Spec (.of k))) :
 omit [IsOpenImmersion j] in
 include he in
 theorem range_left_subset {X : Over (Spec (.of k))} (v : infPointsAt G X) :
-    Set.range v.1.left ⊆ Set.range j := by
+    Set.range v.val.left ⊆ Set.range j := by
   rintro _ ⟨x, rfl⟩
-  have h : v.1.left x = (overDualNumbersι X ≫ v.1).left x := rfl
+  have h : v.val.left x = (overDualNumbersι X ≫ v.val).left x := rfl
   rw [h, ι_comp_infPointsAt]
   exact range_one_left_subset he X ⟨x, rfl⟩
 
@@ -232,7 +232,7 @@ theorem range_left_subset {X : Over (Spec (.of k))} (v : infPointsAt G X) :
 `X`, through the chart `j`. -/
 noncomputable def chartHom {X : Over (Spec (.of k))} (v : infPointsAt G X) :
     CommRingCat.of A ⟶ Γ(X.left.dualNumbers, ⊤) :=
-  chartHomOf v.1 (range_left_subset he v)
+  chartHomOf v.val (range_left_subset he v)
 
 /-- The derivation `D_v : A → Γ(X, 𝒪_X)` of an infinitesimal point `v`, the `ε`-part of `ψ_v`. -/
 noncomputable def chartCoeff {X : Over (Spec (.of k))} (v : infPointsAt G X) :
@@ -250,7 +250,7 @@ theorem chartCoeff_apply {X : Over (Spec (.of k))} (v : infPointsAt G X) (a : A)
 theorem fst_chartHom {X : Over (Spec (.of k))} (v : infPointsAt G X) (a : A) :
     TrivSqZeroExt.fst (R := Γ(X.left, ⊤)) (M := Γ(X.left, ⊤)) (chartHom he v a) =
       overΓAlgebraMap X (e a) := by
-  have h := (chartHomOf_comp (overDualNumbersι X) v.1 (range_left_subset he v)
+  have h := (chartHomOf_comp (overDualNumbersι X) v.val (range_left_subset he v)
     (range_comp_left_subset _ _ (range_left_subset he v))).symm.trans
       ((chartHomOf_congr (ι_comp_infPointsAt v) _ (range_one_left_subset he X)).trans
         (chartHomOf_one he X))
@@ -262,11 +262,11 @@ theorem chartHom_algebraMap {X : Over (Spec (.of k))} (v : infPointsAt G X)
     chartHom he v (algebraMap k A c) =
       (TrivSqZeroExt.inl (overΓAlgebraMap X c) : DualNumber Γ(X.left, ⊤)) := by
   have hw : (overDualNumbers X).left.toSpecΓ ≫
-      Spec.map (CommRingCat.ofHom (algebraMap k A) ≫ chartHomOf v.1 (range_left_subset he v)) =
+      Spec.map (CommRingCat.ofHom (algebraMap k A) ≫ chartHomOf v.val (range_left_subset he v)) =
         (overDualNumbers X).hom := by
     rw [Spec.map_comp, ← hj]
     refine Eq.trans ?_ ((congrArg (· ≫ G.hom)
-      (toSpecΓ_comp_chartHomOf v.1 (range_left_subset he v))).trans (Over.w v.1))
+      (toSpecΓ_comp_chartHomOf v.val (range_left_subset he v))).trans (Over.w v.val))
     simp only [Category.assoc]
   have h := congrArg (fun f ↦ (Scheme.ΓSpecIso (.of k)).inv ≫ Scheme.Hom.appTop f) hw
   rw [Scheme.ΓSpecIso_inv_comp_toSpecΓ_specMap_appTop, overDualNumbers_hom,
@@ -303,7 +303,7 @@ theorem chartCoeff_injective {X : Over (Spec (.of k))} {v w : infPointsAt G X}
 theorem chartCoeff_infPointsAtMap {X Y : Over (Spec (.of k))} (φ : Y ⟶ X)
     (v : infPointsAt G X) (a : A) :
     chartCoeff he (infPointsAtMap φ v) a = φ.left.appTop (chartCoeff he v a) := by
-  have h := chartHomOf_comp (overDualNumbersMap φ) v.1 (range_left_subset he v)
+  have h := chartHomOf_comp (overDualNumbersMap φ) v.val (range_left_subset he v)
     (range_left_subset he (infPointsAtMap φ v))
   rw [chartCoeff_apply, chartCoeff_apply]
   refine (congrArg (fun f ↦ TrivSqZeroExt.snd (R := Γ(Y.left, ⊤)) (M := Γ(Y.left, ⊤)) (f a))
@@ -314,7 +314,7 @@ theorem chartCoeff_infPointsAtMap {X Y : Over (Spec (.of k))} (φ : Y ⟶ X)
 theorem chartCoeff_infPointsAtScale {X : Over (Spec (.of k))} (c : Γ(X.left, ⊤))
     (v : infPointsAt G X) (a : A) :
     chartCoeff he (infPointsAtScale X c v) a = c * chartCoeff he v a := by
-  have h := chartHomOf_comp (overDualNumbersScale X c) v.1 (range_left_subset he v)
+  have h := chartHomOf_comp (overDualNumbersScale X c) v.val (range_left_subset he v)
     (range_left_subset he (infPointsAtScale X c v))
   rw [chartCoeff_apply, chartCoeff_apply]
   refine (congrArg (fun f ↦ TrivSqZeroExt.snd (R := Γ(X.left, ⊤)) (M := Γ(X.left, ⊤)) (f a))
@@ -327,16 +327,16 @@ theorem chartCoeff_infPointsAtScale {X : Over (Spec (.of k))} (c : Γ(X.left, �
 theorem chartCoeff_mul_left {X : Over (Spec (.of k))} (v w : infPointsAt G X) :
     chartCoeff he (v * w) = chartCoeff he v + chartCoeff he w := by
   set z : overDualNumbers (overDualNumbers X) ⟶ G :=
-    (overDualNumbersProj (overDualNumbers X) ≫ v.1) *
-      (overDualNumbersMap (overDualNumbersProj X) ≫ w.1)
-  have hvw : overDualNumbersFold X ≫ z = (v * w).1 := by
+    (overDualNumbersProj (overDualNumbers X) ≫ v.val) *
+      (overDualNumbersMap (overDualNumbersProj X) ≫ w.val)
+  have hvw : overDualNumbersFold X ≫ z = (v * w).val := by
     rw [MonObj.comp_mul, overDualNumbersFold_comp_proj_assoc,
       overDualNumbersFold_comp_map_proj_assoc]
     rfl
-  have hv : overDualNumbersι (overDualNumbers X) ≫ z = v.1 := by
+  have hv : overDualNumbersι (overDualNumbers X) ≫ z = v.val := by
     rw [MonObj.comp_mul, overDualNumbersι_comp_proj_assoc, overDualNumbersι_comp_map_proj_assoc,
       ι_comp_infPointsAt, MonObj.comp_one, mul_one]
-  have hw : overDualNumbersMap (overDualNumbersι X) ≫ z = w.1 := by
+  have hw : overDualNumbersMap (overDualNumbersι X) ≫ z = w.val := by
     rw [MonObj.comp_mul, overDualNumbersMap_ι_comp_proj_assoc,
       overDualNumbersMap_ι_comp_map_proj_assoc, ι_comp_infPointsAt, MonObj.comp_one, one_mul]
   have hz : Set.range z.left ⊆ Set.range j := by
@@ -378,7 +378,7 @@ theorem chartCoeff_lieAt (X : Over (Spec (.of k))) (y : Lie G) (a : A) :
   set χ := tangentChartHom hj hx (lieEquivTangent G y)
   have hy : (tangentPoint y).left = Spec.map (CommRingCat.ofHom χ.toRingHom) ≫ j :=
     left_eq_specMap_comp hx (lieEquivTangent G y)
-  have hl : (lieAt X y).1.left = (X.hom.dualNumbers ≫ Scheme.dualNumbersToSpec (.of k)) ≫
+  have hl : (lieAt X y).val.left = (X.hom.dualNumbers ≫ Scheme.dualNumbersToSpec (.of k)) ≫
       Spec.map (CommRingCat.ofHom χ.toRingHom) ≫ j := by
     rw [← hy]
     rfl
@@ -449,8 +449,8 @@ theorem exists_dual_family [Finite I] : ∃ a : I → A, (∀ i, a i ∈ RingHom
     exact Finset.sum_eq_zero fun j _ ↦ by rw [show φ _ = c j from rfl, h3 j, smul_zero]
   choose w hw using fun i ↦ hev (Pi.single i 1)
   choose a' ha' using fun i ↦ (RingHom.ker e).toCotangent_surjective (w i)
-  refine ⟨fun i ↦ (a' i : A), fun i ↦ (a' i).2, fun i j ↦ ?_⟩
-  rw [tangentChartCoeff_eq_lieToDualCotangent he hj hx _ (a' i).2, Subtype.coe_eta, ha' i]
+  refine ⟨fun i ↦ (a' i : A), fun i ↦ (a' i).property, fun i j ↦ ?_⟩
+  rw [tangentChartCoeff_eq_lieToDualCotangent he hj hx _ (a' i).property, Subtype.coe_eta, ha' i]
   have := congrFun (hw i) j
   rw [LinearMap.pi_apply] at this
   rw [this, Pi.single_apply]
@@ -518,7 +518,7 @@ theorem _root_.AlgHom.finite_cotangent_ker {A : Type u} [CommRing A] [Algebra k 
         sub_self]
     rw [← algebraMap_smul A (e c), ← sub_eq_zero, ← sub_smul, ← map_smul,
       Ideal.toCotangent_eq_zero, pow_two]
-    exact Ideal.mul_mem_mul hc y.2
+    exact Ideal.mul_mem_mul hc y.property
   have : Module.Finite A I := Module.Finite.iff_fg.2 (IsNoetherian.noetherian I)
   have : Module.Finite A I.Cotangent :=
     Module.Finite.of_surjective I.toCotangent I.toCotangent_surjective

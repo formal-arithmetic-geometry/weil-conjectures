@@ -53,7 +53,7 @@ def qcOpenIntersectionCone {X : Scheme.{u}} {I : Type v} (U : I → X.Opens) (i�
         ⟨fun (x : {x : X // ∀ i : I, x ∈ U i}) ↦ ⟨x.val, by
           obtain ⟨i, hi⟩ := V.unop.property.1
           exact hi ▸ x.property i⟩,
-          continuous_subtype_val.subtype_mk _⟩ :
+          continuous_subtypeVal.subtype_mk _⟩ :
           TopCat.of {x : X // ∀ i : I, x ∈ U i} ⟶ TopCat.of V.unop.val)
       naturality := fun _ _ _ ↦ rfl }
 
@@ -154,7 +154,7 @@ theorem qcOpenIntersection_spectral_presentation (X : Scheme.{u}) [QuasiSeparate
         ⟨fun x ↦ ⟨(s.π.app (op B) x).val,
           hpoint (fun V ↦ s.π.app V x) (fun V W f ↦ by
             exact ConcreteCategory.congr_hom (s.w f) x)⟩,
-          (continuous_subtype_val.comp (s.π.app (op B)).hom.continuous).subtype_mk _⟩)
+          (continuous_subtypeVal.comp (s.π.app (op B)).hom.continuous).subtype_mk _⟩)
       fac := ?_
       uniq := ?_ }⟩
     · intro s V

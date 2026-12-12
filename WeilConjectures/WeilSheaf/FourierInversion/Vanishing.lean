@@ -63,10 +63,10 @@ theorem WeilSheaf.traceFunction_artinSchreierOf (ψ : AddChar k₀ (PadicAlgCl l
     (y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ n)) :
     (artinSchreierOf ψ f).traceFunction n y =
       ψ (Algebra.trace k₀ (FiniteField.galoisExtension k₀ n)
-        ((Scheme.ΓSpecIso (.of (FiniteField.galoisExtension k₀ n))).hom.hom (y.1.appTop f))) := by
-  have h : (y.1 ≫ affineLine.homOfSection k₀ f).appTop (AffineSpace.coord _ PUnit.unit) =
-      y.1.appTop f :=
-    congrArg y.1.appTop (AffineSpace.homOfVector_appTop_coord _ _ _)
+        ((Scheme.ΓSpecIso (.of (FiniteField.galoisExtension k₀ n))).hom.hom (y.val.appTop f))) := by
+  have h : (y.val ≫ affineLine.homOfSection k₀ f).appTop (AffineSpace.coord _ PUnit.unit) =
+      y.val.appTop f :=
+    congrArg y.val.appTop (AffineSpace.homOfVector_appTop_coord _ _ _)
   refine (WeilSheaf.traceFunction_upperStar _ _ n y).trans
     ((WeilSheaf.traceFunction_artinSchreier ψ 1 hn _).trans ?_)
   rw [map_one, one_mul, Scheme.Hom.mapFieldPoints_coe, h]
@@ -86,14 +86,15 @@ theorem exists_mapFieldPoints_eq_of_isPullback [π.IsOver (Spec (CommRingCat.of 
     (c : K) :
     ∃ y : (Y ↘ Spec (CommRingCat.of k₀)).fieldPoints K, π.mapFieldPoints K y = x ∧
       (Scheme.ΓSpecIso (.of K)).hom.hom
-        (y.1.appTop (s.appTop (AffineSpace.coord _ PUnit.unit))) = c := by
+        (y.val.appTop (s.appTop (AffineSpace.coord _ PUnit.unit))) = c := by
   let z := (AffineSpace.fieldPointsEquiv k₀ K).symm c
-  have hz : x.1 ≫ X ↘ Spec (CommRingCat.of k₀) = z.1 ≫ affineLine k₀ ↘ Spec (CommRingCat.of k₀) :=
-    x.2.trans z.2.symm
-  refine ⟨⟨hπ.lift x.1 z.1 hz, ?_⟩, Subtype.ext (hπ.lift_fst _ _ _), ?_⟩
-  · rw [← comp_over π (Spec (CommRingCat.of k₀)), hπ.lift_fst_assoc, x.2]
-  · have h : (hπ.lift x.1 z.1 hz).appTop (s.appTop (AffineSpace.coord _ PUnit.unit)) =
-        z.1.appTop (AffineSpace.coord _ PUnit.unit) :=
+  have hz : x.val ≫ X ↘ Spec (CommRingCat.of k₀) = z.val ≫ affineLine k₀ ↘ Spec (CommRingCat.of
+      k₀) :=
+    x.property.trans z.property.symm
+  refine ⟨⟨hπ.lift x.val z.val hz, ?_⟩, Subtype.ext (hπ.lift_fst _ _ _), ?_⟩
+  · rw [← comp_over π (Spec (CommRingCat.of k₀)), hπ.lift_fst_assoc, x.property]
+  · have h : (hπ.lift x.val z.val hz).appTop (s.appTop (AffineSpace.coord _ PUnit.unit)) =
+        z.val.appTop (AffineSpace.coord _ PUnit.unit) :=
       congrArg (fun φ : Spec (.of K) ⟶ affineLine k₀ ↦ φ.appTop (AffineSpace.coord _ PUnit.unit))
         (hπ.lift_snd _ _ _)
     rw [h, ← AffineSpace.fieldPointsEquiv_apply, Equiv.apply_symm_apply]

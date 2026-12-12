@@ -10,6 +10,7 @@ public import Mathlib.AlgebraicGeometry.Noetherian
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
+public import Mathlib.RingTheory.Localization.Free
 
 /-!
 # Free affine neighbourhoods for a finite flat morphism
@@ -30,9 +31,9 @@ namespace AlgebraicGeometry.Scheme
 theorem exists_affine_basis_of_finite_flat
     {X Y : Scheme.{u}} [IsLocallyNoetherian Y]
     (f : X ⟶ Y) [IsFinite f] [Flat f] (y : Y) :
-    ∃ U : Y.affineOpens, y ∈ U.1 ∧
-      (letI := (f.app U.1).hom.toAlgebra
-       ∃ n : ℕ, Nonempty (Module.Basis (Fin n) Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1))) := by
+    ∃ U : Y.affineOpens, y ∈ U.val ∧
+      (letI := (f.app U.val).hom.toAlgebra
+       ∃ n : ℕ, Nonempty (Module.Basis (Fin n) Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val))) := by
   obtain ⟨_, ⟨W, hW, rfl⟩, hyW, _⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ y) isOpen_univ
   let A := Γ(Y, W)
@@ -57,9 +58,9 @@ theorem exists_affine_basis_of_finite_flat
     change hW.fromSpec p ∈ Y.basicOpen r at this
     rwa [hW.fromSpec_primeIdealOf] at this
   let U := Y.affineBasicOpen (U := ⟨W, hW⟩) r
-  let Ar := Γ(Y, U.1)
-  let Br := Γ(X, f ⁻¹ᵁ U.1)
-  let := (f.app U.1).hom.toAlgebra
+  let Ar := Γ(Y, U.val)
+  let Br := Γ(X, f ⁻¹ᵁ U.val)
+  let := (f.app U.val).hom.toAlgebra
   let : Algebra A Ar :=
     (Y.presheaf.map (homOfLE (Y.basicOpen_le r)).op).hom.toAlgebra
   have hAr : IsLocalization.Away r Ar := hW.isLocalization_basicOpen r
@@ -97,8 +98,8 @@ theorem exists_affine_basis_of_finite_flat
       map_smul' := e'.map_smul }
   have := hfree
   have : Module.Free Ar Br := Module.Free.of_equiv e''
-  have : Nontrivial Ar := (U.2.primeIdealOf ⟨y, hyr⟩).nontrivial
-  have : Module.Finite Ar Br := f.finite_app U.1 U.2
+  have : Nontrivial Ar := (U.property.primeIdealOf ⟨y, hyr⟩).nontrivial
+  have : Module.Finite Ar Br := f.finite_app U.val U.property
   exact ⟨U, hyr, Module.finrank Ar Br, ⟨Module.finBasis Ar Br⟩⟩
 
 end AlgebraicGeometry.Scheme

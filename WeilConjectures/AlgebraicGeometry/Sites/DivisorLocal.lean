@@ -58,7 +58,7 @@ lemma exists_opens_isPreirreducible {V : Scheme.{u}} [IsLocallyNoetherian V] (y 
     have ha' : a ∈ Set.range (V.fromSpecStalk y) := by rw [Scheme.range_fromSpecStalk]; exact ha
     obtain ⟨p, rfl⟩ := ha'
     exact ((PrimeSpectrum.le_iff_specializes _ _).1 bot_le).map (V.fromSpecStalk y).continuous
-  have hcU₀ : c ∈ U₀ := (hc y specializes_rfl).mem_open U₀.2 hyU₀
+  have hcU₀ : c ∈ U₀ := (hc y specializes_rfl).mem_open U₀.is_open' hyU₀
   -- hence `y` lies in a unique irreducible component of `U₀`
   obtain ⟨W₀, hW₀, hyW₀, hirr⟩ := NoetherianSpace.exists_isOpen_isPreirreducible
     (α := U₀) ⟨y, hyU₀⟩ fun Z₁ hZ₁ Z₂ hZ₂ h₁ h₂ ↦ by
@@ -67,14 +67,14 @@ lemma exists_opens_isPreirreducible {V : Scheme.{u}} [IsLocallyNoetherian V] (y 
         obtain ⟨g, hg⟩ := QuasiSober.sober hZ.1 (isClosed_of_mem_irreducibleComponents _ hZ)
         have hcg : (⟨c, hcU₀⟩ : U₀) ⤳ g :=
           (Topology.IsInducing.subtypeVal.specializes_iff).1
-            (hc g.1 ((hg.specializes h).map continuous_subtype_val))
+            (hc g.val ((hg.specializes h).map continuous_subtypeVal))
         have hsub : Z ⊆ closure {⟨c, hcU₀⟩} := by
           rw [← hg.def]
           exact specializes_iff_closure_subset.1 hcg
         exact ((hZ.2 isIrreducible_singleton.closure hsub).antisymm hsub).symm
       rw [key Z₁ hZ₁ h₁, key Z₂ hZ₂ h₂]
-  refine ⟨⟨Subtype.val '' W₀, U₀.2.isOpenMap_subtype_val W₀ hW₀⟩, ⟨_, hyW₀, rfl⟩,
-    hirr.image _ continuous_subtype_val.continuousOn⟩
+  refine ⟨⟨Subtype.val '' W₀, U₀.is_open'.isOpenMap_subtypeVal W₀ hW₀⟩, ⟨_, hyW₀, rfl⟩,
+    hirr.image _ continuous_subtypeVal.continuousOn⟩
 
 /-- A germ at `y` is the germ of a section over an affine open neighbourhood of `y` inside any
 given open neighbourhood. -/
@@ -112,7 +112,7 @@ lemma isIntegral_of_isPreirreducible {V : Scheme.{u}} [IsReduced V] {U : V.Opens
     IsIntegral U.toScheme := by
   have : Nonempty U := ⟨⟨y, hyU⟩⟩
   have : IrreducibleSpace U := Subtype.irreducibleSpace
-    ⟨⟨y, hyU⟩, hW.open_subset U.2 hUW⟩
+    ⟨⟨y, hyU⟩, hW.open_subset U.is_open' hUW⟩
   have : IsReduced U.toScheme := isReduced_of_isOpenImmersion U.ι
   exact isIntegral_of_irreducibleSpace_of_isReduced _
 
@@ -153,7 +153,7 @@ lemma injective_toLocalGenericRing (V : X.Etale) [IsIntegral V.left]
 /-- The germ at a point of an open subscheme `U` of a section over `U`, transported to `U`. -/
 lemma germ_topIso_inv {V : Scheme.{u}} (U : V.Opens) (a : Γ(V, U)) (z : U) :
     U.toScheme.presheaf.germ ⊤ z trivial (U.topIso.inv a) =
-      (U.stalkIso z).inv (V.presheaf.germ U z z.2 a) := by
+      (U.stalkIso z).inv (V.presheaf.germ U z z.property a) := by
   rw [← Scheme.Opens.germ_stalkIso_inv U ⊤ z trivial, Scheme.Opens.topIso_inv,
     CommRingCat.comp_apply]
   congr 1
@@ -198,7 +198,7 @@ lemma toLocalGenericRing_map_ofOpensι (V : X.Etale) (U : V.left.Opens) (z : U)
     toLocalGenericRing (ofOpens V U) z
         (((MorphismProperty.Over.pullback @Etale ⊤ X.fromSpecFunctionField).map
           (ofOpensι V U)).left.appTop f) =
-      localGenericRingMap (ofOpensι V U) z (toLocalGenericRing V z.1 f) :=
+      localGenericRingMap (ofOpensι V U) z (toLocalGenericRing V z.val f) :=
   (congrArg (fun g ↦ g.hom f) (toLocalGenericRing_comp_localGenericRingMap (ofOpensι V U) z)).symm
 
 omit [IsRegular X] in
@@ -209,12 +209,12 @@ lemma toLocalGenericRing_fst_topIso_inv (V : X.Etale) (U : V.left.Opens) (a : Γ
     toLocalGenericRing (ofOpens V U) z
         ((pullback.fst (ofOpens V U).hom X.fromSpecFunctionField).appTop (U.topIso.inv a)) =
       localGenericRingMap (ofOpensι V U) z
-        (stalkToLocalGenericRing V z.1 (V.left.presheaf.germ U z z.2 a)) := by
+        (stalkToLocalGenericRing V z.val (V.left.presheaf.germ U z z.property a)) := by
   refine (toLocalGenericRing_fst_appTop (ofOpens V U) z (U.topIso.inv a)).trans ?_
   refine (congrArg _ ((germ_topIso_inv U a z).trans
-    (congrArg (fun g ↦ g.hom (V.left.presheaf.germ U z z.2 a))
+    (congrArg (fun g ↦ g.hom (V.left.presheaf.germ U z z.property a))
       (Scheme.Opens.stalkIso_inv U z)))).trans ?_
-  exact (congrArg (fun g ↦ g.hom (V.left.presheaf.germ U z z.2 a))
+  exact (congrArg (fun g ↦ g.hom (V.left.presheaf.germ U z z.property a))
     (stalkToLocalGenericRing_comp_localGenericRingMap (ofOpensι V U) z)).symm
 
 /-- A function on the generic fibre which is a quotient `a / b` of functions on `V` invertible
@@ -272,7 +272,7 @@ lemma coheight_hom_fromSpecStalk_span (V : X.Etale) (y : V.left) {p : V.left.pre
       ⟨Ideal.span {p}, (Ideal.span_singleton_prime hp.ne_zero).2 hp⟩)) = 1 := by
   set q : PrimeSpectrum (V.left.presheaf.stalk y) :=
     ⟨Ideal.span {p}, (Ideal.span_singleton_prime hp.ne_zero).2 hp⟩
-  have : (Ideal.span {p}).IsPrime := q.2
+  have : (Ideal.span {p}).IsPrime := q.isPrime
   rw [coheight_hom_apply]
   have h := ringKrullDim_stalk_eq_coheight (V.left.fromSpecStalk y q)
   let := (V.left.presheaf.stalkSpecializes (fromSpecStalk_specializes q)).hom.toAlgebra
@@ -382,7 +382,7 @@ lemma exists_toLocalGenericRing_eq_of_ord_eq_zero (V : X.Etale) (y : V.left)
     exact hx p (UniqueFactorizationMonoid.irreducible_iff_prime.1 hp) hpx
   have ha : IsUnit a := hunit a ha0 fun p hp hpa ↦
     hp.not_isUnit (hab hpa ((key p hp).1 hpa))
-  have hb : IsUnit (b : A) := hunit b (nonZeroDivisors.ne_zero b.2) fun p hp hpb ↦
+  have hb : IsUnit (b : A) := hunit b (nonZeroDivisors.ne_zero b.property) fun p hp hpb ↦
     hp.not_isUnit (hab ((key p hp).2 hpb) hpb)
   refine ⟨ha.unit * hb.unit⁻¹, ?_⟩
   change _ = stalkToLocalGenericRing V y (a * ↑hb.unit⁻¹)
@@ -394,8 +394,8 @@ lemma _root_.AlgebraicGeometry.Scheme.genericPoint_mem_basicOpen {S : Scheme.{u}
     {a : Γ(S, ⊤)} (ha : a ≠ 0) : genericPoint S ∈ S.basicOpen a := by
   have hne : S.basicOpen a ≠ ⊥ := fun h ↦ ha ((basicOpen_eq_bot_iff a).1 h)
   obtain ⟨w, hw⟩ : (S.basicOpen a : Set S).Nonempty :=
-    Set.nonempty_iff_ne_empty.2 fun h ↦ hne (Opens.ext (h.trans Opens.coe_bot.symm))
-  exact ((genericPoint_spec S).mem_open_set_iff (S.basicOpen a).2).2 ⟨w, Set.mem_univ _, hw⟩
+    Set.ne_empty_iff_nonempty.1 fun h ↦ hne (Opens.ext (h.trans Opens.coe_bot.symm))
+  exact ((genericPoint_spec S).mem_open_set_iff (S.basicOpen a).is_open').2 ⟨w, Set.mem_univ _, hw⟩
 
 /-- **Local finiteness of divisors.** Let `X` be an integral regular locally noetherian scheme,
 `V` an étale `X`-scheme and `f` a unit on the generic fibre of `V`. Near every point `y` of `V`,
@@ -418,9 +418,9 @@ lemma exists_opens_finite_ord_ne_zero (V : X.Etale) (y : V.left)
   have ha₀ : a₀ ≠ 0 := by
     rintro rfl
     exact mul_ne_zero (f.isUnit.map (toLocalGenericRing V y).hom).ne_zero
-      (IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors b₀.2)
+      (IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors b₀.property)
       (h₁.symm.trans (map_zero (stalkToLocalGenericRing V y).hom))
-  have hb₀ : (b₀ : A) ≠ 0 := nonZeroDivisors.ne_zero b₀.2
+  have hb₀ : (b₀ : A) ≠ 0 := nonZeroDivisors.ne_zero b₀.property
   -- an affine irreducible neighbourhood on which `a₀` and `b₀` are defined
   obtain ⟨W₀, hyW₀, hW₀⟩ := exists_opens_isPreirreducible y
   obtain ⟨U₁, -, hyU₁, hU₁, a₁, ha₁⟩ := exists_isAffineOpen_germ_eq hyW₀ a₀
@@ -534,7 +534,7 @@ omit [IsRegular X] [IsLocallyNoetherian X] in
 /-- A function on an open `U` of `V` which is invertible at the points of `U` over the generic
 point of `X` is invertible on the generic fibre of `U`. -/
 lemma isUnit_fst_appTop_topIso_inv (V : X.Etale) (U : V.left.Opens) (a : Γ(V.left, U))
-    (h : ∀ z : U, V.hom z.1 = genericPoint X → IsUnit (V.left.presheaf.germ U z z.2 a)) :
+    (h : ∀ z : U, V.hom z.val = genericPoint X → IsUnit (V.left.presheaf.germ U z z.property a)) :
     IsUnit ((pullback.fst (ofOpens V U).hom X.fromSpecFunctionField).appTop (U.topIso.inv a)) := by
   refine isUnit_of_basicOpen_eq_top _ ?_
   rw [← Scheme.preimage_basicOpen_top, eq_top_iff]
@@ -542,7 +542,7 @@ lemma isUnit_fst_appTop_topIso_inv (V : X.Etale) (U : V.left.Opens) (a : Γ(V.le
   change pullback.fst (ofOpens V U).hom X.fromSpecFunctionField p ∈
     (ofOpens V U).left.basicOpen (U.topIso.inv a)
   set z := pullback.fst (ofOpens V U).hom X.fromSpecFunctionField p
-  have hz : V.hom z.1 = genericPoint X := by
+  have hz : V.hom z.val = genericPoint X := by
     have e := congrArg (fun g ↦ g p) (pullback.condition (f := (ofOpens V U).hom)
       (g := X.fromSpecFunctionField))
     have : Subsingleton (Spec X.functionField) :=
@@ -600,7 +600,7 @@ omit [IsIntegral X] [IsRegular X] [IsLocallyNoetherian X] in
 /-- A point of an open subscheme `U` lies in the basic open of a section over `U`, transported to
 `U`, if and only if it lies in the basic open of the section. -/
 lemma mem_basicOpen_topIso_inv {S : Scheme.{u}} (U : S.Opens) (a : Γ(S, U)) (z : U) :
-    z ∈ U.toScheme.basicOpen (U.topIso.inv a) ↔ z.1 ∈ S.basicOpen a := by
+    z ∈ U.toScheme.basicOpen (U.topIso.inv a) ↔ z.val ∈ S.basicOpen a := by
   rw [← Scheme.Opens.ι_image_basicOpen_topIso_inv U a]
   exact ⟨fun h ↦ ⟨z, h, rfl⟩, fun ⟨z', hz', e⟩ ↦ by rwa [← Subtype.ext e]⟩
 
@@ -608,7 +608,8 @@ omit [IsLocallyNoetherian X] in
 /-- A section over an open `U` of `V` whose germ at a point `z` of codimension one is a
 uniformiser has order `1` at `z` on the generic fibre of `U`. -/
 lemma ord_fst_topIso_inv_eq_one (V : X.Etale) (U : V.left.Opens) (a : Γ(V.left, U)) (z : U)
-    (hirr : Irreducible (V.left.presheaf.germ U z z.2 a)) (hcoh : coheight (V.hom z.1) = 1) :
+    (hirr : Irreducible (V.left.presheaf.germ U z z.property a)) (hcoh : coheight (V.hom z.val) = 1)
+        :
     ord (ofOpens V U) z
       ((pullback.fst (ofOpens V U).hom X.fromSpecFunctionField).appTop (U.topIso.inv a)) = 1 := by
   have h := (MulEquiv.irreducible_iff
@@ -628,26 +629,26 @@ lemma exists_opens_specializes_of_hom_eq (V : X.Etale) (y : V.left) (x : X) {N :
   have : IsLocallyNoetherian ((Functor.fromPUnit X).obj V.right) := ‹IsLocallyNoetherian X›
   have : IsLocallyNoetherian V.left := LocallyOfFiniteType.isLocallyNoetherian V.hom
   obtain ⟨_, ⟨U₀, hU₀, rfl⟩, hyU₀, hU₀N⟩ :=
-    V.left.isBasis_affineOpens.exists_subset_of_mem_open hyN N.2
+    V.left.isBasis_affineOpens.exists_subset_of_mem_open hyN N.is_open'
   have : NoetherianSpace U₀ := @noetherianSpace_of_isAffineOpen _ U₀ hU₀
     (IsLocallyNoetherian.component_noetherian ⟨U₀, hU₀⟩)
   have : QuasiSober U₀ := inferInstanceAs (QuasiSober (Scheme.Opens.toScheme (X := V.left) U₀))
-  let Z : Set U₀ := (fun z : U₀ ↦ V.hom z.1) ⁻¹' closure {x}
-  have hZ : IsClosed Z := isClosed_closure.preimage (V.hom.continuous.comp continuous_subtype_val)
+  let Z : Set U₀ := (fun z : U₀ ↦ V.hom z.val) ⁻¹' closure {x}
+  have hZ : IsClosed Z := isClosed_closure.preimage (V.hom.continuous.comp continuous_subtypeVal)
   obtain ⟨O, hO, hyO, hOZ⟩ := NoetherianSpace.exists_isOpen_forall_exists_specializes hZ
     (⟨y, hyU₀⟩ : U₀)
-  refine ⟨⟨Subtype.val '' O, U₀.2.isOpenMap_subtype_val O hO⟩, ⟨_, hyO, rfl⟩,
-    fun _ ⟨z, _, hz⟩ ↦ hz ▸ hU₀N z.2, ?_⟩
+  refine ⟨⟨Subtype.val '' O, U₀.is_open'.isOpenMap_subtypeVal O hO⟩, ⟨_, hyO, rfl⟩,
+    fun _ ⟨z, _, hz⟩ ↦ hz ▸ hU₀N z.property, ?_⟩
   rintro _ ⟨z, hzO, rfl⟩ hzx
   obtain ⟨g, hgZ, hgz, hgy⟩ := hOZ z hzO (by
-    change V.hom z.1 ∈ closure {x}
+    change V.hom z.val ∈ closure {x}
     rw [hzx]
     exact subset_closure rfl)
-  have hgz' := hgz.map continuous_subtype_val
-  have hg : V.hom g.1 = V.hom z.1 :=
+  have hgz' := hgz.map continuous_subtypeVal
+  have hg : V.hom g.val = V.hom z.val :=
     ((hgz'.map V.hom.continuous).antisymm (hzx ▸ specializes_iff_mem_closure.2 hgZ)).eq
   rw [← V.hom.eq_of_specializes_of_apply_eq hgz' hg]
-  exact hgy.map continuous_subtype_val
+  exact hgy.map continuous_subtypeVal
 
 omit [IsRegular X] [IsIntegral X] in
 /-- **Finiteness of fibres over codimension one points.** On an irreducible affine open `U` of an
@@ -665,21 +666,22 @@ lemma finite_setOf_hom_eq (V : X.Etale) (U : V.left.Opens) (hU : IsAffineOpen U)
     (IsLocallyNoetherian.component_noetherian ⟨U, hU⟩)
   have : IrreducibleSpace (Scheme.Opens.toScheme (X := V.left) U) := Subtype.irreducibleSpace
     ⟨Set.nonempty_coe_sort.1 hU0, hirr⟩
-  let Z : Set (Scheme.Opens.toScheme (X := V.left) U) := (fun z : U ↦ V.hom z.1) ⁻¹' closure {x}
-  have hZ : IsClosed Z := isClosed_closure.preimage (V.hom.continuous.comp continuous_subtype_val)
-  have hcoh (z : (Scheme.Opens.toScheme (X := V.left) U)) : coheight z = coheight (V.hom z.1) := by
+  let Z : Set (Scheme.Opens.toScheme (X := V.left) U) := (fun z : U ↦ V.hom z.val) ⁻¹' closure {x}
+  have hZ : IsClosed Z := isClosed_closure.preimage (V.hom.continuous.comp continuous_subtypeVal)
+  have hcoh (z : (Scheme.Opens.toScheme (X := V.left) U)) : coheight z = coheight (V.hom z.val) :=
+      by
     rw [coheight_hom_apply, ← coheight_eq_of_isOpenImmersion U.ι]
     rfl
   have hξ : genericPoint (Scheme.Opens.toScheme (X := V.left) U) ∉ Z := by
     intro hξ
-    have hmax : IsMax (V.hom (genericPoint (Scheme.Opens.toScheme (X := V.left) U)).1) := by
+    have hmax : IsMax (V.hom (genericPoint (Scheme.Opens.toScheme (X := V.left) U)).val) := by
       rw [← Order.coheight_eq_zero, ← hcoh, Order.coheight_eq_zero]
       intro b _
       exact le_iff_specializes.2
         ((genericPoint_spec (Scheme.Opens.toScheme (X := V.left) U)).specializes trivial)
-    have hle : V.hom (genericPoint (Scheme.Opens.toScheme (X := V.left) U)).1 ≤ x :=
+    have hle : V.hom (genericPoint (Scheme.Opens.toScheme (X := V.left) U)).val ≤ x :=
       le_iff_specializes.2 (specializes_iff_mem_closure.2 hξ)
-    have heq : x = V.hom (genericPoint (Scheme.Opens.toScheme (X := V.left) U)).1 :=
+    have heq : x = V.hom (genericPoint (Scheme.Opens.toScheme (X := V.left) U)).val :=
       ((le_iff_specializes.1 (hmax hle)).antisymm (le_iff_specializes.1 hle)).eq.symm
     rw [heq, Order.coheight_eq_zero.2 hmax] at hx
     exact absurd hx (by decide)
@@ -720,10 +722,10 @@ lemma exists_ord_eq_of_forall_ne (V : X.Etale) (y : V.left) {x : X} (hx : coheig
   -- near `y`, the points over `x` generalise `y` and are finitely many
   obtain ⟨W₀, hyW₀, hW₀⟩ := exists_opens_isPreirreducible y
   obtain ⟨_, ⟨U₀, hU₀, rfl⟩, hyU₀, hU₀W₀⟩ :=
-    V.left.isBasis_affineOpens.exists_subset_of_mem_open hyW₀ W₀.2
+    V.left.isBasis_affineOpens.exists_subset_of_mem_open hyW₀ W₀.is_open'
   obtain ⟨U₁, hyU₁, hU₁U₀, hgen⟩ := exists_opens_specializes_of_hom_eq V y x (N := U₀) hyU₀
   have hF : {w | w ∈ U₁ ∧ V.hom w = x}.Finite :=
-    (finite_setOf_hom_eq V U₀ hU₀ (hW₀.open_subset U₀.2 hU₀W₀) hx).subset
+    (finite_setOf_hom_eq V U₀ hU₀ (hW₀.open_subset U₀.is_open' hU₀W₀) hx).subset
       fun w hw ↦ ⟨hU₁U₀ hw.1, hw.2⟩
   set F := hF.toFinset
   have hFmem {w : V.left} (hw : w ∈ F) : w ∈ U₁ ∧ V.hom w = x := (Set.Finite.mem_toFinset hF).1 hw
@@ -764,18 +766,18 @@ lemma exists_ord_eq_of_forall_ne (V : X.Etale) (y : V.left) {x : X} (hx : coheig
       (IsLocallyNoetherian.component_noetherian ⟨_, hUw w hw⟩)
     have : QuasiSober (Uw w) := inferInstanceAs (QuasiSober (Scheme.Opens.toScheme (X := V.left)
       (Uw w)))
-    let Z : Set (Uw w) := {z | z.1 ∉ V.left.basicOpen (s w)}
+    let Z : Set (Uw w) := {z | z.val ∉ V.left.basicOpen (s w)}
     have hZ : IsClosed Z :=
-      ((V.left.basicOpen (s w)).2.preimage continuous_subtype_val).isClosed_compl
+      ((V.left.basicOpen (s w)).is_open'.preimage continuous_subtypeVal).isClosed_compl
     obtain ⟨O, hO, hyO, hOZ⟩ :=
       NoetherianSpace.exists_isOpen_forall_exists_specializes hZ (⟨y, hyUw w hw⟩ : Uw w)
-    refine ⟨⟨Subtype.val '' O, (Uw w).2.isOpenMap_subtype_val O hO⟩, ⟨_, hyO, rfl⟩,
-      fun _ ⟨z, _, hz⟩ ↦ hz ▸ z.2, ?_⟩
+    refine ⟨⟨Subtype.val '' O, (Uw w).is_open'.isOpenMap_subtypeVal O hO⟩, ⟨_, hyO, rfl⟩,
+      fun _ ⟨z, _, hz⟩ ↦ hz ▸ z.property, ?_⟩
     rintro _ ⟨z, hzO, rfl⟩ hz
     obtain ⟨g, hgZ, hgz, hgy⟩ := hOZ z hzO hz
-    have hgy' := hgy.map continuous_subtype_val
-    refine ⟨g.1, g.2, hgy', hgz.map continuous_subtype_val, ?_⟩
-    rw [← hgerm w hw g.2 hgy', IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
+    have hgy' := hgy.map continuous_subtypeVal
+    refine ⟨g.val, g.property, hgy', hgz.map continuous_subtypeVal, ?_⟩
+    rw [← hgerm w hw g.property hgy', IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
     exact fun h ↦ hgZ ((V.left.mem_basicOpen _ _ _).2 h)
   choose! O hyO hOUw hOZ using hnbhd
   let U : V.left.Opens := U₁ ⊓ F.inf O
@@ -791,16 +793,17 @@ lemma exists_ord_eq_of_forall_ne (V : X.Etale) (y : V.left) {x : X} (hx : coheig
   let r (w : V.left) : Γ(V.left, U) :=
     if hw : w ∈ F then V.left.presheaf.map (homOfLE (hUUw w hw)).op (s w) else 1
   have hr (w : V.left) (hw : w ∈ F) (z : U) :
-      V.left.presheaf.germ U z z.2 (r w) = V.left.presheaf.germ (Uw w) z (hUUw w hw z.2) (s w) := by
+      V.left.presheaf.germ U z z.property (r w) = V.left.presheaf.germ (Uw w) z (hUUw w hw
+          z.property) (s w) := by
     simp only [r, dite_eq_left hw]
     exact V.left.presheaf.germ_res_apply _ _ _ _
   -- a point of `U` at which `ρ_w` vanishes is a specialisation of a generalisation `g` of `y`
   -- at which `ρ_w` vanishes
   have hvan (w : V.left) (hw : w ∈ F) (z : U)
-      (hz : ¬ IsUnit (V.left.presheaf.germ U z z.2 (r w))) : ∃ g, ∃ (hgy : g ⤳ y), g ⤳ z ∧
+      (hz : ¬ IsUnit (V.left.presheaf.germ U z z.property (r w))) : ∃ g, ∃ (hgy : g ⤳ y), g ⤳ z ∧
         V.left.presheaf.stalkSpecializes hgy (ρ w) ∈ IsLocalRing.maximalIdeal _ := by
     rw [hr w hw] at hz
-    obtain ⟨g, -, hgy, hgz, hmem⟩ := hOZ w hw z (hUO w hw z.2)
+    obtain ⟨g, -, hgy, hgz, hmem⟩ := hOZ w hw z (hUO w hw z.property)
       fun h ↦ hz ((V.left.mem_basicOpen _ _ _).1 h)
     exact ⟨g, hgy, hgz, hmem⟩
   -- the `ρ_w` are units on the generic fibre of `U`
@@ -823,28 +826,28 @@ lemma exists_ord_eq_of_forall_ne (V : X.Etale) (y : V.left) {x : X} (hx : coheig
       exact isUnit_one
   -- the order of `ρ_w` at a point `z` of `U` is `1` if `z = w` and `0` otherwise
   have hord (w : V.left) (hw : w ∈ F) (z : U) :
-      ord (ofOpens V U) z (hunit w).unit = if z.1 = w then 1 else 0 := by
+      ord (ofOpens V U) z (hunit w).unit = if z.val = w then 1 else 0 := by
     split_ifs with hzw
     · have hwy := hgen w (hFmem hw).1 (hFmem hw).2
-      have hzy : z.1 ⤳ y := hzw ▸ hwy
+      have hzy : z.val ⤳ y := hzw ▸ hwy
       refine ord_fst_topIso_inv_eq_one V U _ z ?_ (by rw [hzw, (hFmem hw).2]; exact hx)
       rw [hr w hw, hgerm w hw _ hzy]
       exact irreducible_stalkSpecializes V hzy (hρp w hw) (hzw.trans (hρw w hw))
-    · by_cases hu : IsUnit (V.left.presheaf.germ U z z.2 (r w))
+    · by_cases hu : IsUnit (V.left.presheaf.germ U z z.property (r w))
       · refine ord_eq_zero_of_mul_eq (ofOpens V U) z _ (U.topIso.inv (r w)) 1 ?_ ?_ ?_
         · rw [map_one, mul_one, IsUnit.unit_spec]
         · exact (mem_basicOpen_topIso_inv U (r w) z).2 ((V.left.mem_basicOpen _ _ _).2 hu)
         · rw [Scheme.basicOpen_one]
           trivial
-      · by_cases hcoh : coheight (V.hom z.1) = 1
+      · by_cases hcoh : coheight (V.hom z.val) = 1
         · exfalso
           obtain ⟨g, hgy, hgz, hmem⟩ := hvan w hw z hu
-          have hgz' : g = z.1 := by
+          have hgz' : g = z.val := by
             by_contra hne
-            have hlt : z.1 < g := lt_of_le_not_ge (le_iff_specializes.2 hgz)
+            have hlt : z.val < g := lt_of_le_not_ge (le_iff_specializes.2 hgz)
               fun h ↦ hne (hgz.antisymm (le_iff_specializes.1 h)).eq
             have := coheight_add_one_le hlt
-            rw [show coheight z.1 = 1 from (coheight_hom_apply V z.1).symm.trans hcoh] at this
+            rw [show coheight z.val = 1 from (coheight_hom_apply V z.val).symm.trans hcoh] at this
             refine coheight_ne_zero_of_mem V hgy (hρp w hw).ne_zero hmem ?_
             by_contra h0
             have h1 : 1 ≤ coheight g := Order.one_le_iff_ne_zero.2 h0
@@ -861,7 +864,7 @@ lemma exists_ord_eq_of_forall_ne (V : X.Etale) (y : V.left) {x : X} (hx : coheig
   split_ifs with hzF
   · rfl
   · exact (he _ fun hzx ↦
-      hzF ((Set.Finite.mem_toFinset hF).2 ⟨(inf_le_left : U ≤ U₁) z.2, hzx⟩)).symm
+      hzF ((Set.Finite.mem_toFinset hF).2 ⟨(inf_le_left : U ≤ U₁) z.property, hzx⟩)).symm
 
 end Etale
 

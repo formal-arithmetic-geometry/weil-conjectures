@@ -101,20 +101,20 @@ theorem ideal_power_quotient_local_lifting_section
   obtain ⟨S, hfin, hcover⟩ :=
     isCompact_and_isOpen_iff_finite_and_eq_biUnion_affineOpens.mp
       ⟨isCompact_univ (X := X), isOpen_univ⟩
-  have hcover' : (⨆ V : S, V.1.1) = ⊤ := by
+  have hcover' : (⨆ V : S, V.val.val) = ⊤ := by
     ext x
     simpa using (Set.ext_iff.mp hcover x).symm
   have := hfin.to_subtype
   let := Fintype.ofFinite S
   have hlift (V : S) := ideal_power_quotient_affine_lifting_section
-    ι F U one hU hone A a hmono hqc hann hquot V.1 s
+    ι F U one hU hone A a hmono hqc hann hquot V.val s
   choose k φ hφ using hlift
   let n := Finset.univ.sup k
   have hkn (V : S) : k V ≤ n := Finset.le_sup (Finset.mem_univ V)
-  let α (V : S) : ((idealSheafPower ι n).1).over V.1.1 ⟶
-      (cokernel (a n)).over V.1.1 :=
-    (r (k V) n (hkn V)).over V.1.1 ≫ φ V ≫ (q (k V) n (hkn V)).over V.1.1
-  have hα (V : S) (W : X.Opens) (hWU : W ≤ U) (hWV : W ≤ V.1.1) :
+  let α (V : S) : ((idealSheafPower ι n).1).over V.val.val ⟶
+      (cokernel (a n)).over V.val.val :=
+    (r (k V) n (hkn V)).over V.val.val ≫ φ V ≫ (q (k V) n (hkn V)).over V.val.val
+  have hα (V : S) (W : X.Opens) (hWU : W ≤ U) (hWV : W ≤ V.val.val) :
       (α V).val.app (op (Over.mk (homOfLE hWV)))
           (((idealSheafPower ι n).1).presheaf.map (homOfLE hWU).op (one n)) =
         (cokernel.π (a n)).app W (F.presheaf.map (homOfLE hWU).op s) := by
@@ -129,17 +129,17 @@ theorem ideal_power_quotient_local_lifting_section
   have : (A n).IsQuasicoherent := hqc n
   have : (cokernel (a n)).IsQuasicoherent := Modules.isQuasicoherent_cokernel (a n)
   have hagree (V V' : S) := ideal_power_local_maps_eventually_agree
-    ι (cokernel (a n)) U one r hU hone hr V.1.1 V'.1.1
-    (QuasiSeparatedSpace.inter_isCompact _ _ V.1.1.isOpen V.1.2.isCompact
-      V'.1.1.isOpen V'.1.2.isCompact) n (α V) (α V')
+    ι (cokernel (a n)) U one r hU hone hr V.val.val V'.val.val
+    (QuasiSeparatedSpace.inter_isCompact _ _ V.val.val.isOpen V.val.property.isCompact
+      V'.val.val.isOpen V'.val.property.isCompact) n (α V) (α V')
     (fun W hWU hWV hWV' ↦ (hα V W hWU hWV).trans (hα V' W hWU hWV').symm)
   choose l hnl hl using hagree
   let m := max n (Finset.univ.sup (fun p : S × S ↦ l p.1 p.2))
   have hnm : n ≤ m := le_max_left _ _
-  let β (V : S) : ((idealSheafPower ι m).1).over V.1.1 ⟶
-      (cokernel (a m)).over V.1.1 :=
-    (r n m hnm).over V.1.1 ≫ α V ≫ (q n m hnm).over V.1.1
-  have hβ (V V' : S) (W : X.Opens) (hWV : W ≤ V.1.1) (hWV' : W ≤ V'.1.1) :
+  let β (V : S) : ((idealSheafPower ι m).1).over V.val.val ⟶
+      (cokernel (a m)).over V.val.val :=
+    (r n m hnm).over V.val.val ≫ α V ≫ (q n m hnm).over V.val.val
+  have hβ (V V' : S) (W : X.Opens) (hWV : W ≤ V.val.val) (hWV' : W ≤ V'.val.val) :
       (β V).val.app (op (Over.mk (homOfLE hWV))) =
         (β V').val.app (op (Over.mk (homOfLE hWV'))) := by
     have hlm : l V V' ≤ m :=
@@ -157,37 +157,37 @@ theorem ideal_power_quotient_local_lifting_section
     rw [← Category.assoc ((r n (l V V') (hnl V V')).val.app (op W)),
       hl V V' W hWV hWV', Category.assoc]
   obtain ⟨ψ, hψ, _⟩ := (glue_sheaves_of_modules X.toRingedSpace S
-    (fun V ↦ V.1.1) hcover').1 _ _ β hβ
+    (fun V ↦ V.val.val) hcover').1 _ _ β hβ
   refine ⟨m, ψ, ?_⟩
   let T : TopCat.Sheaf Ab X := ⟨(cokernel (a m)).presheaf, (cokernel (a m)).isSheaf⟩
-  apply T.eq_of_locally_eq' (fun V : S ↦ U ⊓ V.1.1) U
+  apply T.eq_of_locally_eq' (fun V : S ↦ U ⊓ V.val.val) U
     (fun V ↦ homOfLE inf_le_left)
     (by simp only [← inf_iSup_eq, hcover', inf_top_eq, le_refl])
   intro V
   have hp := PresheafOfModules.naturality_apply (cokernel.π (a m)).val
-    (homOfLE (inf_le_left : U ⊓ V.1.1 ≤ U)).op s
+    (homOfLE (inf_le_left : U ⊓ V.val.val ≤ U)).op s
   have hs := PresheafOfModules.naturality_apply ψ.val
-    (homOfLE (inf_le_left : U ⊓ V.1.1 ≤ U)).op (one m)
+    (homOfLE (inf_le_left : U ⊓ V.val.val ≤ U)).op (one m)
   change (cokernel (a m)).presheaf.map (homOfLE inf_le_left).op
       ((cokernel.π (a m)).app U s) =
     (cokernel (a m)).presheaf.map (homOfLE inf_le_left).op (ψ.val.app (op U) (one m))
   apply hp.symm.trans
   apply Eq.trans _ hs
   have he := congrArg (fun f ↦ f.val.app
-    (op (Over.mk (homOfLE (inf_le_right : U ⊓ V.1.1 ≤ V.1.1))))) (hψ V)
+    (op (Over.mk (homOfLE (inf_le_right : U ⊓ V.val.val ≤ V.val.val))))) (hψ V)
   rw [over_app_eq] at he
-  change (cokernel.π (a m)).app (U ⊓ V.1.1)
+  change (cokernel.π (a m)).app (U ⊓ V.val.val)
       (F.presheaf.map (homOfLE inf_le_left).op s) =
-    ψ.val.app (op (U ⊓ V.1.1))
+    ψ.val.app (op (U ⊓ V.val.val))
       (((idealSheafPower ι m).1).presheaf.map (homOfLE inf_le_left).op (one m))
   rw [he]
   dsimp only [β]
   rw [over_comp_over_app]
-  change _ = (q n m hnm).val.app (op (U ⊓ V.1.1))
+  change _ = (q n m hnm).val.app (op (U ⊓ V.val.val))
     ((α V).val.app (op (Over.mk (homOfLE inf_le_right)))
-      ((r n m hnm).val.app (op (U ⊓ V.1.1)) _))
+      ((r n m hnm).val.app (op (U ⊓ V.val.val)) _))
   rw [rone, hα]
-  exact (congrArg (fun f ↦ f.app (U ⊓ V.1.1)
+  exact (congrArg (fun f ↦ f.app (U ⊓ V.val.val)
     (F.presheaf.map (homOfLE inf_le_left).op s)) (hq n m hnm)).symm
 
 end AlgebraicGeometry.Scheme

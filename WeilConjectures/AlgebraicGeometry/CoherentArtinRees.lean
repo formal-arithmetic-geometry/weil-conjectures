@@ -88,25 +88,25 @@ theorem coherent_artin_rees {X : Scheme.{u}} [IsNoetherian X]
   have : F.IsQuasicoherent := hqc.1
   have : F.IsFiniteType := hqc.2
   have : G.IsQuasicoherent := hG
-  have hfinite (U : X.affineOpens) : Module.Finite Γ(X, U.1) Γ(F, U.1) :=
-    Modules.coherent_affine_sections_finite X F hF U.1 U.2
+  have hfinite (U : X.affineOpens) : Module.Finite Γ(X, U.val) Γ(F, U.val) :=
+    Modules.coherent_affine_sections_finite X F hF U.val U.property
   have hlocal (U : X.affineOpens) : ∃ k : ℕ, ∀ n : ℕ, k ≤ n →
-      I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1)) ⊓
-        LinearMap.range (g.val.app (.op U.1)).hom =
+      I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val)) ⊓
+        LinearMap.range (g.val.app (.op U.val)).hom =
       I.ideal U ^ (n - k) • (I.ideal U ^ k •
-        (⊤ : Submodule Γ(X, U.1) Γ(F, U.1)) ⊓
-          LinearMap.range (g.val.app (.op U.1)).hom) := by
+        (⊤ : Submodule Γ(X, U.val) Γ(F, U.val)) ⊓
+          LinearMap.range (g.val.app (.op U.val)).hom) := by
     have := hfinite U
     have := IsLocallyNoetherian.component_noetherian U
     exact Ideal.exists_pow_inf_eq_pow_smul (I.ideal U) _
   choose k hk using hlocal
-  have hcover : (Set.univ : Set X) ⊆ ⋃ U : X.affineOpens, (U.1 : Set X) := by
+  have hcover : (Set.univ : Set X) ⊆ ⋃ U : X.affineOpens, (U.val : Set X) := by
     intro x _
     obtain ⟨_, ⟨U, hU, rfl⟩, hxU, _⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
     exact Set.mem_iUnion.mpr ⟨⟨U, hU⟩, hxU⟩
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
-    (fun U : X.affineOpens ↦ (U.1 : Set X)) (fun U ↦ U.1.2) hcover
+    (fun U : X.affineOpens ↦ (U.val : Set X)) (fun U ↦ U.val.is_open') hcover
   let c := s.sup k
   refine ⟨c, ?_⟩
   intro n hn W
@@ -121,7 +121,7 @@ theorem coherent_artin_rees {X : Scheme.{u}} [IsNoetherian X]
         (pullback a g)) := by dsimp [idealModuleProductι]; infer_instance
     dsimp only [l]
     infer_instance
-  let V : s → X.Opens := fun i ↦ W ⊓ i.1.1
+  let V : s → X.Opens := fun i ↦ W ⊓ i.val.val
   have hVW : ∀ i, V i ≤ W := fun _ ↦ inf_le_left
   have hVcover : W ≤ ⨆ i, V i := by
     intro x hx
@@ -130,9 +130,9 @@ theorem coherent_artin_rees {X : Scheme.{u}} [IsNoetherian X]
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨U, hUs⟩, hx, hxU⟩
   have heq (i : s) : Set.range (l.app (V i)) =
       Set.range (b.app (V i)) ∩ Set.range (g.app (V i)) := by
-    apply artin_rees_affine_comparison F G g I i.1 c n _ (V i) inf_le_right
-    have hc : k i.1 ≤ c := Finset.le_sup i.2
-    rw [hk i.1 n (hc.trans hn), hk i.1 c hc, ← Submodule.mul_smul, ← pow_add]
+    apply artin_rees_affine_comparison F G g I i.val c n _ (V i) inf_le_right
+    have hc : k i.val ≤ c := Finset.le_sup i.property
+    rw [hk i.val n (hc.trans hn), hk i.val c hc, ← Submodule.mul_smul, ← pow_add]
     congr 2
     omega
   have hrestrict {M : X.Modules} (f : M ⟶ F) (t : Γ(F, W))

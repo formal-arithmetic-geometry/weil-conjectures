@@ -85,7 +85,7 @@ private theorem chain_comparison
   change (t P.obj _ (Or.inr hT)).symm = _
   rw [ht P.obj _ P.property.1 hT']
   apply Iso.ext
-  simp [integralLineRepresentativeIso]
+  simp [integralLineRepresentativeIso, ← prod_id]
   rfl
 
 /-- The given sheaf evaluations descend to the recorded ordinary derived tensor,
@@ -127,19 +127,7 @@ theorem integral_line_normalized_evaluations
           (Q.obj P.obj) (Iso.refl _))).hom =
         d.inv.app (T.obj P.obj) ≫ G.map (c.inv.app P.obj) := by
       rw [hci, hdi]
-      have hId : Q.map ((integralLineSingle.{u, u} l E X).map
-          (𝟙 (power l E X L (-m)))) = 𝟙 _ :=
-        (congrArg (fun f ↦ Q.map f)
-          ((integralLineSingle.{u, u} l E X).map_id (power l E X L (-m)))).trans
-            (Q.map_id _)
-      let f := (CoefficientTensorModels.iso (topology X none) (ring l E X none)
-        (duality.{u, u} l E X none).closed (duality.{u, u} l E X none).models
-        P.obj ((integralLineSingle.{u, u} l E X).obj (power l E X L m))
-        P.property.1 hm).hom
-      have h := congrArg (duality.{u, u} l E X none).closed.tensor.map
-        (congrArg (Prod.mkHom f) hId.symm)
-      simp [integralLineRepresentativeIso, G, F, ordinary, integralLineOrdinary]
-      simpa only [f] using h
+      simp [integralLineRepresentativeIso, G, F, ordinary, integralLineOrdinary, ← prod_id]
     have hnorm : (d.inv.app (T.obj P.obj) ≫ G.map (c.inv.app P.obj)) ≫
         v.hom.app (Q.obj P.obj) = Q.map (a.hom.app P.obj) := by
       rw [SheafOfModules.LineUnbounded.localizedCancellation_app]
@@ -166,19 +154,7 @@ theorem integral_line_normalized_evaluations
           (Q.obj P.obj) (Iso.refl _))).hom =
         c.inv.app (S.obj P.obj) ≫ F.map (d.inv.app P.obj) := by
       rw [hdi, hci]
-      have hId : Q.map ((integralLineSingle.{u, u} l E X).map
-          (𝟙 (power l E X L m))) = 𝟙 _ :=
-        (congrArg (fun f ↦ Q.map f)
-          ((integralLineSingle.{u, u} l E X).map_id (power l E X L m))).trans
-            (Q.map_id _)
-      let f := (CoefficientTensorModels.iso (topology X none) (ring l E X none)
-        (duality.{u, u} l E X none).closed (duality.{u, u} l E X none).models
-        P.obj ((integralLineSingle.{u, u} l E X).obj (power l E X L (-m)))
-        P.property.1 hm).hom
-      have h := congrArg (duality.{u, u} l E X none).closed.tensor.map
-        (congrArg (Prod.mkHom f) hId.symm)
-      simp [integralLineRepresentativeIso, G, F, ordinary, integralLineOrdinary]
-      simpa only [f] using h
+      simp [integralLineRepresentativeIso, G, F, ordinary, integralLineOrdinary, ← prod_id]
     have hnorm : (c.inv.app (S.obj P.obj) ≫ F.map (d.inv.app P.obj)) ≫
         w.hom.app (Q.obj P.obj) = Q.map (b.hom.app P.obj) := by
       rw [SheafOfModules.LineUnbounded.localizedCancellation_app]

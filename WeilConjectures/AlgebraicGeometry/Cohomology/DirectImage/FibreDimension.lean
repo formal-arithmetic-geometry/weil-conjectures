@@ -61,7 +61,7 @@ theorem isZero_higherDirectImage_of_hFiber_eq_zero (hℱ : ℱ.IsFlatOver f) {d 
   -- the complex `P` is exact in degree `q`
   have hPq : IsZero (P.homology q) := by
     refine hP.isZero_homology_of_isZero_homology_pullback q fun y ↦ ?_
-    have hs : U.ι y ∈ U := y.2
+    have hs : U.ι y ∈ U := y.property
     obtain ⟨g, hg⟩ := exists_comp_ι_eq_fromSpecResidueField hs
     obtain ⟨x⟩ : Nonempty (Spec (T.residueField (U.ι y))) := inferInstance
     refine ⟨T.residueField (U.ι y), Field.toIsField _, g, x, U.ι.isOpenEmbedding.injective ?_, ?_⟩
@@ -122,7 +122,7 @@ theorem isZero_higherDirectImage_restrict_of_topologicalKrullDim_le (hℱ : ℱ.
   have : IsNoetherian (f.fiber (U.ι y)) := ⟨⟩
   have : Subsingleton (((Modules.pullback (f.fiberι (U.ι y))).obj ℱ).H q') :=
     Modules.subsingleton_H_of_topologicalKrullDim_lt _
-      ((hd _ y.2).trans_lt (by exact_mod_cast hq'))
+      ((hd _ y.property).trans_lt (by exact_mod_cast hq'))
   let := f.fiberOverSpecResidueField (U.ι y)
   exact Module.finrank_zero_of_subsingleton
 

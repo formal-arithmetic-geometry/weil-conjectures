@@ -94,7 +94,7 @@ lemma residue_eq_add_of_galoisCharacter_eq_add {T T₁ T₂ : EtaleTorsor (ULift
     (z : C) : T.residue j p z = T₁.residue j p z + T₂.residue j p z := by
   refine AddMonoidHom.ext fun ξ ↦ ?_
   have hξ : ((ξ.toMul : kˣ) : k) ^ N = 1 := by
-    rw [← Units.val_pow_eq_pow_val, (mem_rootsOfUnity N _).1 ξ.toMul.2, Units.val_one]
+    rw [← Units.val_pow_eq_pow_val, (mem_rootsOfUnity N _).1 ξ.toMul.property, Units.val_one]
   have hξΩ : algebraMap C.functionField Ω (p.functionFieldConstants ((ξ.toMul : kˣ) : k)) ^ N =
       1 := by
     rw [← map_pow, ← map_pow, hξ, map_one, map_one]
@@ -118,7 +118,7 @@ theorem residue_eq_castHom_of_galoisCharacter {d : ℕ} [NeZero (N * d)]
     T'.residue j p z (Additive.ofMul ξ') =
       ZMod.castHom (dvd_mul_right N d) (ZMod N) (T.residue j p z (Additive.ofMul ξ)) := by
   have hξN : ((ξ : kˣ) : k) ^ (N * d) = 1 := by
-    rw [← Units.val_pow_eq_pow_val, (mem_rootsOfUnity _ _).1 ξ.2, Units.val_one]
+    rw [← Units.val_pow_eq_pow_val, (mem_rootsOfUnity _ _).1 ξ.property, Units.val_one]
   obtain ⟨x, f, hx, hf, hχ⟩ := T.exists_kummerElement j p hξN
   set ξΩ := algebraMap C.functionField Ω (p.functionFieldConstants ((ξ : kˣ) : k)) with hξΩdef
   have hξΩ : ξΩ ^ (N * d) = 1 := by rw [hξΩdef, ← map_pow, ← map_pow, hξN, map_one, map_one]
@@ -191,9 +191,9 @@ noncomputable def restrictH1 :
     rw [sheafHEquivContinuousMonoidHom_add, sheafHEquivContinuousMonoidHom_classH1,
       sheafHEquivContinuousMonoidHom_classH1, sheafHEquivContinuousMonoidHom_classH1]
     refine ContinuousMonoidHom.ext fun g ↦ ?_
-    rw [ContinuousMonoidHom.mul_apply, monodromy_pullback j s _ G G', monodromy_pullback j s _ G G',
+    rw [mul_apply, monodromy_pullback j s _ G G', monodromy_pullback j s _ G G',
       monodromy_pullback j s _ G G', monodromy_out, monodromy_out, monodromy_out,
-      sheafHEquivContinuousMonoidHom_add, ContinuousMonoidHom.mul_apply]
+      sheafHEquivContinuousMonoidHom_add, mul_apply]
 
 lemma restrictH1_apply
     (x : Sheaf.H ((constantSheaf C.smallEtaleTopology AddCommGrpCat.{u + 1}).obj
@@ -241,25 +241,25 @@ noncomputable def residueH1 :
     Sheaf.H ((constantSheaf U.smallEtaleTopology AddCommGrpCat.{u + 1}).obj
       (AddCommGrpCat.of (ULift.{u + 1} (ZMod N)))) 1 →+
     ((z : ↥(Set.range j.base)ᶜ) → Additive (rootsOfUnity N k) →+ ZMod N) :=
-  AddMonoidHom.mk' (fun x z ↦ ((classH1Equiv _ U).symm x).out.residue j p z.1) fun x y ↦ by
+  AddMonoidHom.mk' (fun x z ↦ ((classH1Equiv _ U).symm x).out.residue j p z.val) fun x y ↦ by
     let s := (Etale.genericGeometricPoint (C := C) j : Spec (.of Ω) ⟶ _)
     obtain ⟨G, _, _⟩ := exists_isFundamentalGroup s
     let τ : fiber (Etale.genericGeometricPoint (C := C) j : Spec (.of Ω) ⟶ _) ≅ fiber s :=
       Iso.refl _
     funext z
-    refine residue_eq_add_of_galoisCharacter_eq_add j p (fun σ ↦ ?_) z.1
+    refine residue_eq_add_of_galoisCharacter_eq_add j p (fun σ ↦ ?_) z.val
     rw [galoisCharacter_eq_monodromy j _ τ G, galoisCharacter_eq_monodromy j _ τ G,
       galoisCharacter_eq_monodromy j _ τ G, monodromy_out, monodromy_out, monodromy_out,
-      sheafHEquivContinuousMonoidHom_add, ContinuousMonoidHom.mul_apply, toAdd_mul,
+      sheafHEquivContinuousMonoidHom_add, mul_apply, toAdd_mul,
       ULift.add_down]
 
 omit [ConnectedSpace C] in
 lemma residueH1_classH1 (T : EtaleTorsor (ULift.{u + 1} (ZMod N)) U)
     (z : ↥(Set.range j.base)ᶜ) :
-    residueH1 j p N (classH1 _ U ⟦T⟧) z = T.residue j p z.1 := by
+    residueH1 j p N (classH1 _ U ⟦T⟧) z = T.residue j p z.val := by
   have h : ((classH1Equiv _ U).symm (classH1 _ U ⟦T⟧)).out.IsIsomorphic T := by
     rw [← classH1_eq_classH1_iff, classH1_out]
-  exact congrFun (residue_eq_of_isIsomorphic j p h) z.1
+  exact congrFun (residue_eq_of_isIsomorphic j p h) z.val
 
 omit [ConnectedSpace C] in
 /-- The residue maps are compatible with the
@@ -278,7 +278,7 @@ theorem residueH1_map_castHom {d : ℕ} [NeZero (N * d)] [NeZero ((N * d : ℕ) 
   let s := (Etale.genericGeometricPoint (C := C) j : Spec (.of Ω) ⟶ _)
   obtain ⟨G, _, _⟩ := exists_isFundamentalGroup s
   let τ : fiber (Etale.genericGeometricPoint (C := C) j : Spec (.of Ω) ⟶ _) ≅ fiber s := Iso.refl _
-  refine residue_eq_castHom_of_galoisCharacter j p (fun σ ↦ ?_) z.1 ξ ξ' hξ
+  refine residue_eq_castHom_of_galoisCharacter j p (fun σ ↦ ?_) z.val ξ ξ' hξ
   rw [galoisCharacter_eq_monodromy j _ τ G, galoisCharacter_eq_monodromy j _ τ G, monodromy_out,
     monodromy_out, sheafHEquivContinuousMonoidHom_map]
   rfl
@@ -390,7 +390,7 @@ theorem residue_eq_zero_iff_forall_monodromy_eq_one (V : C.Opens)
   · intro h
     refine AddMonoidHom.ext fun ξ ↦ ?_
     have hξ : ((ξ.toMul : kˣ) : k) ^ N = 1 := by
-      rw [← Units.val_pow_eq_pow_val, (mem_rootsOfUnity N _).1 ξ.toMul.2, Units.val_one]
+      rw [← Units.val_pow_eq_pow_val, (mem_rootsOfUnity N _).1 ξ.toMul.property, Units.val_one]
     obtain ⟨x, f, hx0, hf, hxσ⟩ := T.exists_kummerElement j p hξ
     rw [T.residue_eq_ord j p z ξ hx0 hf hxσ, AddMonoidHom.zero_apply]
     -- inertia fixes the Kummer element
@@ -502,13 +502,13 @@ theorem exists_isIsomorphic_pullback_iff_residue_eq_zero {N : ℕ} [NeZero N] [N
       have hKc : IsClosed (K : Set G) :=
         (isClosed_discrete {(1 : Multiplicative (ULift.{u + 1} (ZMod N)))}).preimage
           (T.monodromy s G).continuous
-      have hle : (⨆ z : S, fixingSubgroup s (toComplOpens j S hS hSU {z.1}) G) ≤ K :=
+      have hle : (⨆ z : S, fixingSubgroup s (toComplOpens j S hS hSU {z.val}) G) ≤ K :=
         iSup_le fun z g hg ↦ by
-          have hz : z.1 ∉ Set.range j.base := by
-            change z.1 ∈ (Set.range j.base)ᶜ
+          have hz : z.val ∉ Set.range j.base := by
+            change z.val ∈ (Set.range j.base)ᶜ
             rw [hSU]
-            exact z.2
-          exact (hres z.1 hz).1 (h z.1 hz) g hg
+            exact z.property
+          exact (hres z.val hz).1 (h z.val hz) g hg
       intro g hg
       exact Subgroup.topologicalClosure_minimal _ hle hKc
         (fixingSubgroup_le_topologicalClosure_iSup j S hS hSU s G hV hconn hg)
@@ -558,7 +558,7 @@ theorem range_restrictH1_eq_ker_residueH1 (N : ℕ) [NeZero N] [NeZero (N : k)] 
   · intro h
     funext z
     rw [residueH1_classH1]
-    exact h z.1 z.2
+    exact h z.val z.property
   · intro h z hz
     have := congrFun h ⟨z, hz⟩
     rwa [residueH1_classH1] at this

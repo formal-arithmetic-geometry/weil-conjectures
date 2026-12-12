@@ -44,11 +44,11 @@ extension of scalars `𝔽_{E,X} ⊗ᴸ K` is bounded constructible is bounded c
 theorem boundedConstructible_of_derivedCompleteIntegers_of_residueField {X : Scheme.{u}}
     [IsNoetherian X]
     {K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))}
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))}
     (hK : derivedCompleteIntegers ℓ E X K)
     (h₁ : boundedConstructible (residueFieldRingObj X ℓ E)
       ((Mod.extendScalars (padicIntegersToResidueField X ℓ E)).leftDerivedFunctor.obj K)) :
-    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) K := by
+    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) K := by
   have h₁' := boundedConstructible_comap_padicIntegersToResidueField h₁
   obtain ⟨⟨a, b, hab⟩, -⟩ := (mem_boundedConstructible_iff _ _).1 h₁'
   exact boundedConstructible_of_derivedCompleteIntegers_of_amplitude (b - a).toNat K b hK h₁'

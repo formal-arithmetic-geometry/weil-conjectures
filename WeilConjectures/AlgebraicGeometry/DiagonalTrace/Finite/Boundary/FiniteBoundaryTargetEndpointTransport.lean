@@ -17,8 +17,7 @@ open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits Opposite
 open scoped CategoryTheory.Obj CategoryTheory.Functor
 namespace AlgebraicGeometry.ProEtale.DiagonalTrace
 open SpTowerClasses WeilConjectures
-attribute [local implicit_reducible] spCoefficientCommRings
-  SpTowerShriek.tau Functor.ofOpSequence Functor.ofSequence
+attribute [local implicit_reducible] spCoefficientCommRings SpTowerShriek.tau Functor.ofOpSequence
   SemilinearSections.evaluation
 attribute [local irreducible] SemilinearSections.scalarExtensionSection
   cartierProRootMap

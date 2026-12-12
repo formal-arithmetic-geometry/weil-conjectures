@@ -70,8 +70,8 @@ local notation "𝒪" => Profinite.padicIntegersRingObj ℓ E.1
 set_option quotPrecheck false in
 local notation "𝔼" => Profinite.continuousMapRingObj E.1
 
-variable {K : BoundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.1) X.left)}
-  {K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X.left)}
+variable {K : BoundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.val) X.left)}
+  {K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X.left)}
 
 /-! ### Compatibility with the extension of scalars `𝒪_E ⟶ E` -/
 
@@ -85,7 +85,7 @@ private lemma squareCompatible_lowerShriekIsoLowerStar_shriekOfCompactification 
       ((extendScalarsCoefficientChange ℓ E k).shriekOfCompactification
         (compactificationOverField h))
       ((extendScalarsCoefficientChange ℓ E k).push h)
-      (boundedConstructibleLowerShriekIsoLowerStar_padicIntegers ℓ E.1 h).hom
+      (boundedConstructibleLowerShriekIsoLowerStar_padicIntegers ℓ E.val h).hom
       (ContinuousMapRingObj.boundedConstructibleLowerShriekIsoLowerStar ℓ E h).hom := by
   rw [ContinuousMapRingObj.boundedConstructibleLowerShriekIsoLowerStar_eq_pushforwardData ℓ k E]
   exact (squareCompatible_lowerShriekIsoLowerStar_extendScalars ℓ E k h).of_eq
@@ -106,7 +106,7 @@ private lemma squareCompatible_lowerShriekComp_shriekOfCompactification {S : Ove
           (compactificationOverField f))
         ((extendScalarsCoefficientChange ℓ E k).shriekOfCompactification
           (compactificationOverField g)))
-      (boundedConstructibleLowerShriekComp_padicIntegers ℓ E.1 f g).hom
+      (boundedConstructibleLowerShriekComp_padicIntegers ℓ E.val f g).hom
       (boundedConstructibleLowerShriekComp ℓ E f g).hom := by
   have hc := (squareCompatible_lowerShriekComp_extendScalars ℓ E k f g).of_eq
     (boundedConstructibleLowerShriekExtendScalarsIso_eq_shriekOfCompactification ℓ E k _)
@@ -124,7 +124,7 @@ theorem squareCompatible_compactPullback (h : Y ⟶ X) [IsProper h.left] :
       (Functor.pasteSquareIso (boundedConstructibleUpperStarExtendScalarsIso ℓ E h)
         ((extendScalarsCoefficientChange ℓ E k).shriekOfCompactification
           (compactificationOverField (toPoint Y))))
-      (PadicIntegersRingObj.compactPullback ℓ E.1 h)
+      (PadicIntegersRingObj.compactPullback ℓ E.val h)
       (ContinuousMapRingObj.compactPullback ℓ E h) := by
   have hι := squareCompatible_lowerShriekIsoLowerStar_shriekOfCompactification ℓ E (k := k) h
   have hc := squareCompatible_lowerShriekComp_shriekOfCompactification ℓ E (k := k) h (toPoint X)
@@ -202,7 +202,7 @@ theorem pow_smul_frobeniusCompactOperator_eq {Φ : X ⟶ X} [IsProper Φ.left]
       (ContinuousMapRingObj.boundedConstructibleLowerShriek ℓ E (toPoint X)).map e.inv ≫
         (boundedConstructibleLowerShriekExtendScalarsIso ℓ E (toPoint X)).inv.app K₀ ≫
         (boundedConstructibleExtendScalars _ ℓ E).map
-          (PadicIntegersRingObj.frobeniusCompactOperator ℓ E.1 θ m) ≫
+          (PadicIntegersRingObj.frobeniusCompactOperator ℓ E.val θ m) ≫
         (boundedConstructibleLowerShriekExtendScalarsIso ℓ E (toPoint X)).hom.app K₀ ≫
         (ContinuousMapRingObj.boundedConstructibleLowerShriek ℓ E (toPoint X)).map e.hom := by
   have hi := pow_smul_frobeniusCoefficientIterate_eq ℓ E Φ

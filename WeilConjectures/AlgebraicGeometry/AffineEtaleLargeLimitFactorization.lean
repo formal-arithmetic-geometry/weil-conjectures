@@ -81,7 +81,7 @@ theorem affineEtale_largeLimit_factorization {X : Scheme.{u}}
       π :=
         { app T := T.obj.hom
           naturality _ _ f := by
-            simpa [K] using f.hom.w.symm } }
+            simp [K] } }
   let U := Scheme.ProEt.forget X
   have hd : IsLimit (U.mapCone d) :=
     { lift s := hc.lift (s.whisker H)

@@ -264,23 +264,23 @@ private noncomputable def componentFiberHomeo (T : Scheme.{u}) [IsAffine T]
     Γ(T, ⊤) E.left (componentBaseMap T E)
   let e := Scheme.homeoOfIso T.isoSpec
   refine h.trans
-    { toFun := fun p ↦ ⟨(e.symm p.1.2, p.1.1), ?_⟩
-      invFun := fun p ↦ ⟨(p.1.2, e p.1.1), ?_⟩
+    { toFun := fun p ↦ ⟨(e.symm p.val.2, p.val.1), ?_⟩
+      invFun := fun p ↦ ⟨(p.val.2, e p.val.1), ?_⟩
       left_inv := ?_
       right_inv := ?_
       continuous_toFun := ?_
       continuous_invFun := ?_ }
-  · have hp := p.2
-    change T.isoSpec.hom.continuous.connectedComponentsMap (E.hom p.1.1) =
-      ConnectedComponents.mk p.1.2 at hp
-    obtain ⟨x, hx⟩ := ConnectedComponents.surjective_coe (E.hom p.1.1)
+  · have hp := p.property
+    change T.isoSpec.hom.continuous.connectedComponentsMap (E.hom p.val.1) =
+      ConnectedComponents.mk p.val.2 at hp
+    obtain ⟨x, hx⟩ := ConnectedComponents.surjective_coe (E.hom p.val.1)
     rw [← hx, Continuous.connectedComponentsMap_mk] at hp
-    change ConnectedComponents.mk (e x) = ConnectedComponents.mk p.1.2 at hp
+    change ConnectedComponents.mk (e x) = ConnectedComponents.mk p.val.2 at hp
     have hi := congrArg e.symm.continuous.connectedComponentsMap hp
-    change ConnectedComponents.mk (e.symm p.1.2) = E.hom p.1.1
+    change ConnectedComponents.mk (e.symm p.val.2) = E.hom p.val.1
     simpa only [Continuous.connectedComponentsMap_mk, e.symm_apply_apply, hx] using hi.symm
-  · change T.isoSpec.hom.continuous.connectedComponentsMap (E.hom p.1.2) = _
-    rw [← p.2, Continuous.connectedComponentsMap_mk]
+  · change T.isoSpec.hom.continuous.connectedComponentsMap (E.hom p.val.2) = _
+    rw [← p.property, Continuous.connectedComponentsMap_mk]
     rfl
   · intro p
     apply Subtype.ext
@@ -288,23 +288,23 @@ private noncomputable def componentFiberHomeo (T : Scheme.{u}) [IsAffine T]
   · intro p
     apply Subtype.ext
     exact Prod.ext (e.symm_apply_apply _) rfl
-  · exact (e.symm.continuous.comp (continuous_snd.comp continuous_subtype_val)).prodMk
-      (continuous_fst.comp continuous_subtype_val) |>.subtype_mk _
-  · exact (continuous_snd.comp continuous_subtype_val).prodMk
-      (e.continuous.comp (continuous_fst.comp continuous_subtype_val)) |>.subtype_mk _
+  · exact (e.symm.continuous.comp (continuous_snd.comp continuous_subtypeVal)).prodMk
+      (continuous_fst.comp continuous_subtypeVal) |>.subtype_mk _
+  · exact (continuous_snd.comp continuous_subtypeVal).prodMk
+      (e.continuous.comp (continuous_fst.comp continuous_subtypeVal)) |>.subtype_mk _
 
 private theorem componentFiberHomeo_fst (T : Scheme.{u}) [IsAffine T]
     (E : Over (componentProfinite T)) (x : componentScheme T E) :
-    (componentFiberHomeo T E x).1.1 = componentStructure T E x := by
+    (componentFiberHomeo T E x).val.1 = componentStructure T E x := by
   change T.isoSpec.inv
       (WContractification.PullbackProfinite.fiberHomeo
-        Γ(T, ⊤) E.left (componentBaseMap T E) x).1.2 = _
+        Γ(T, ⊤) E.left (componentBaseMap T E) x).val.2 = _
   rw [WContractification.PullbackProfinite.snd_fiberHomeo]
   rfl
 
 private theorem componentFiberHomeo_snd (T : Scheme.{u}) [IsAffine T]
     (E : Over (componentProfinite T)) (x : componentScheme T E) :
-    (componentFiberHomeo T E x).1.2 = componentProjection T E x := rfl
+    (componentFiberHomeo T E x).val.2 = componentProjection T E x := rfl
 
 private theorem componentStructure_weaklyEtale (T : Scheme.{u}) [IsAffine T]
     (E : Over (componentProfinite T)) : WeaklyEtale (componentStructure T E) := by
@@ -345,9 +345,9 @@ private theorem componentProjection_fibers (T : Scheme.{u}) [IsAffine T]
   obtain ⟨t, ht⟩ := ConnectedComponents.surjective_coe (E.hom e)
   let h := componentFiberHomeo T E
   let f : connectedComponent t → componentScheme T E := fun x ↦
-    h.symm ⟨(x.1, e), (ConnectedComponents.coe_eq_coe'.mpr x.2).trans ht⟩
+    h.symm ⟨(x.val, e), (ConnectedComponents.coe_eq_coe'.mpr x.property).trans ht⟩
   have hf : Continuous f := h.symm.continuous.comp
-    ((continuous_subtype_val.prodMk continuous_const).subtype_mk _)
+    ((continuous_subtypeVal.prodMk continuous_const).subtype_mk _)
   have him : Set.range f = componentProjection T E ⁻¹' {e} := by
     ext y
     constructor
@@ -356,11 +356,11 @@ private theorem componentProjection_fibers (T : Scheme.{u}) [IsAffine T]
       rw [← componentFiberHomeo_snd, Homeomorph.apply_symm_apply]
     · intro hy
       change componentProjection T E y = e at hy
-      have he : (h y).1.2 = e := (componentFiberHomeo_snd T E y).trans hy
-      have hx : (h y).1.1 ∈ connectedComponent t := by
+      have he : (h y).val.2 = e := (componentFiberHomeo_snd T E y).trans hy
+      have hx : (h y).val.1 ∈ connectedComponent t := by
         apply ConnectedComponents.coe_eq_coe'.mp
-        exact (h y).2.trans ((congrArg E.hom he).trans ht.symm)
-      refine ⟨⟨(h y).1.1, hx⟩, ?_⟩
+        exact (h y).property.trans ((congrArg E.hom he).trans ht.symm)
+      refine ⟨⟨(h y).val.1, hx⟩, ?_⟩
       change h.symm _ = y
       apply h.injective
       rw [h.apply_symm_apply]
@@ -391,18 +391,18 @@ private noncomputable def componentContinuousMap {T : Scheme.{u}} [IsAffine T]
   let h' := WContractification.PullbackProfinite.fiberHomeo
     Γ(T, ⊤) E'.left (componentBaseMap T E')
   let m : C(PrimeSpectrum (componentAlgebra T E), PrimeSpectrum (componentAlgebra T E')) :=
-    ⟨fun x ↦ h'.symm ⟨(a.left (h x).1.1, (h x).1.2), by
+    ⟨fun x ↦ h'.symm ⟨(a.left (h x).val.1, (h x).val.2), by
         change T.isoSpec.hom.continuous.connectedComponentsMap
-          (E'.hom (a.left (h x).1.1)) = _
-        rw [show E'.hom (a.left (h x).1.1) = E.hom (h x).1.1 from
-          ConcreteCategory.congr_hom a.w (h x).1.1]
-        exact (h x).2⟩,
+          (E'.hom (a.left (h x).val.1)) = _
+        rw [show E'.hom (a.left (h x).val.1) = E.hom (h x).val.1 from
+          ConcreteCategory.congr_hom a.w (h x).val.1]
+        exact (h x).property⟩,
       by
         apply h'.symm.continuous.comp
         apply Continuous.subtype_mk
         exact (a.left.hom.hom.continuous.comp
-          (continuous_fst.comp (continuous_subtype_val.comp h.continuous))).prodMk
-            (continuous_snd.comp (continuous_subtype_val.comp h.continuous))⟩
+          (continuous_fst.comp (continuous_subtypeVal.comp h.continuous))).prodMk
+            (continuous_snd.comp (continuous_subtypeVal.comp h.continuous))⟩
   exact
     { toContinuousMap := m
       comp_comap_algebraMap x := by
@@ -410,7 +410,7 @@ private noncomputable def componentContinuousMap {T : Scheme.{u}} [IsAffine T]
           WContractification.PullbackProfinite.projSpec _ _ _ x
         rw [← WContractification.PullbackProfinite.snd_fiberHomeo,
           ← WContractification.PullbackProfinite.snd_fiberHomeo]
-        change (h' (h'.symm _)).1.2 = (h x).1.2
+        change (h' (h'.symm _)).val.2 = (h x).val.2
         rw [Homeomorph.apply_symm_apply] }
 
 private noncomputable def componentAlgebraMap {T : Scheme.{u}} [IsAffine T]
@@ -434,7 +434,7 @@ private theorem componentAlgebraMap_comap {T : Scheme.{u}} [IsAffine T]
               E.hom (componentProjection T E x) from
             ConcreteCategory.congr_hom a.w (componentProjection T E x)]
           have hp := (WContractification.PullbackProfinite.fiberHomeo
-            Γ(T, ⊤) E.left (componentBaseMap T E) x).2
+            Γ(T, ⊤) E.left (componentBaseMap T E) x).property
           rw [WContractification.PullbackProfinite.fst_fiberHomeo,
             WContractification.PullbackProfinite.snd_fiberHomeo] at hp
           exact hp⟩ := by
@@ -469,7 +469,7 @@ private theorem componentProEtMap_projection {T : Scheme.{u}} [IsAffine T]
     {E E' : Over (componentProfinite T)} (a : E ⟶ E') (x : componentScheme T E) :
     componentProjection T E' ((componentProEtMap a).left x) =
       a.left (componentProjection T E x) := by
-  have h := congrArg (fun z ↦ z.1.1) (componentAlgebraMap_comap a x)
+  have h := congrArg (fun z ↦ z.val.1) (componentAlgebraMap_comap a x)
   exact h
 
 private theorem componentProEtMap_ext {T : Scheme.{u}} [IsAffine T]
@@ -556,7 +556,7 @@ private theorem component_affine_lift {T W : Scheme.{u}} [IsAffine T] [IsAffine 
         change componentStructure T E (m x) =
           T.isoSpec.inv (Spec.map f.appTop x)
         rw [← componentFiberHomeo_fst]
-        change (h (h.symm _)).1.1 = _
+        change (h (h.symm _)).val.1 = _
         rw [h.apply_symm_apply]
         exact (congrArg (fun k : Spec Γ(W, ⊤) ⟶ T ↦ k x)
           (Scheme.isoSpec_inv_naturality f)).symm }
@@ -578,7 +578,7 @@ private theorem component_affine_lift {T W : Scheme.{u}} [IsAffine T] [IsAffine 
     change componentProjection T E (PrimeSpectrum.comap a.toRingHom
       (W.isoSpec.hom x)) = r x
     rw [hx, ← componentFiberHomeo_snd]
-    change (h (h.symm _)).1.2 = r x
+    change (h (h.symm _)).val.2 = r x
     rw [h.apply_symm_apply]
     exact congrArg r (e.symm_apply_apply x)
 
@@ -685,9 +685,9 @@ private noncomputable def componentTopHom {T : Scheme.{u}} [IsAffine T]
     componentTopObject T W ⟶ (Over.post Profinite.toTopCat).obj E :=
   Over.homMk (TopCat.ofHom ((componentProjection T E).comp ⟨a.left, a.left.continuous⟩)) (by
     ext x
-    have hp := (componentFiberHomeo T E (a.left x)).2
-    change ConnectedComponents.mk (componentFiberHomeo T E (a.left x)).1.1 =
-      E.hom (componentFiberHomeo T E (a.left x)).1.2 at hp
+    have hp := (componentFiberHomeo T E (a.left x)).property
+    change ConnectedComponents.mk (componentFiberHomeo T E (a.left x)).val.1 =
+      E.hom (componentFiberHomeo T E (a.left x)).val.2 at hp
     rw [componentFiberHomeo_fst, componentFiberHomeo_snd] at hp
     exact hp.symm.trans (congrArg ConnectedComponents.mk
       (congrArg (fun k : W.left ⟶ T ↦ k x) a.w)))
@@ -779,9 +779,9 @@ private theorem component_joint_surjective {T : Scheme.{u}} [IsAffine T]
   intro x
   obtain ⟨i, e, he⟩ := ha (componentProjection T E' x)
   have hp : ConnectedComponents.mk (componentStructure T E' x) = (E i).hom e := by
-    have hp := (componentFiberHomeo T E' x).2
-    change ConnectedComponents.mk (componentFiberHomeo T E' x).1.1 =
-      E'.hom (componentFiberHomeo T E' x).1.2 at hp
+    have hp := (componentFiberHomeo T E' x).property
+    change ConnectedComponents.mk (componentFiberHomeo T E' x).val.1 =
+      E'.hom (componentFiberHomeo T E' x).val.2 at hp
     rw [componentFiberHomeo_fst, componentFiberHomeo_snd, ← he] at hp
     exact hp.trans (ConcreteCategory.congr_hom (a i).w e)
   let y := (componentFiberHomeo T (E i)).symm ⟨(componentStructure T E' x, e), hp⟩
@@ -795,13 +795,13 @@ private theorem component_joint_surjective {T : Scheme.{u}} [IsAffine T]
     change componentStructure T E' (((componentFunctor T).map (a i)).left y) =
       componentStructure T (E i) y at hw
     rw [hw, ← componentFiberHomeo_fst]
-    exact congrArg (fun z ↦ z.1.1) ((componentFiberHomeo T (E i)).apply_symm_apply _)
+    exact congrArg (fun z ↦ z.val.1) ((componentFiberHomeo T (E i)).apply_symm_apply _)
   · rw [componentFiberHomeo_snd, componentFiberHomeo_snd]
     change componentProjection T E' ((componentProEtMap (a i)).left y) = _
     rw [componentProEtMap_projection, ← he]
     congr 1
     rw [← componentFiberHomeo_snd]
-    exact congrArg (fun z ↦ z.1.2) ((componentFiberHomeo T (E i)).apply_symm_apply _)
+    exact congrArg (fun z ↦ z.val.2) ((componentFiberHomeo T (E i)).apply_symm_apply _)
 
 private theorem component_cover {T : Scheme.{u}} [IsAffine T]
     {I : Type v} [Finite I] (E : I → Over (componentProfinite T))

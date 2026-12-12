@@ -392,7 +392,7 @@ theorem ker_eq_ker_strictTransformOpen_ι {Z : Scheme.{u}} {ψ : Z ⟶ pullback 
     rw [hcomp]
     rintro _ ⟨v, rfl⟩
     rw [Scheme.Hom.comp_apply, Scheme.Hom.comp_apply]
-    exact v.2
+    exact v.property
   set θ := strictTransformOpenLift f π U ((g ⁻¹ᵁ (f ⁻¹ᵁ U)).ι ≫ ψ) hrange
   have hθ : θ ≫ (strictTransformOpen f π U).ι = (g ⁻¹ᵁ (f ⁻¹ᵁ U)).ι ≫ ψ :=
     strictTransformOpenLift_ι ..

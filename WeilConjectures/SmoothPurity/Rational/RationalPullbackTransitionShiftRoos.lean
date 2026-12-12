@@ -54,10 +54,10 @@ def RoosShiftInl : Prop :=
 /-- The second-inclusion coordinate equation of a shift on a Roos functor. -/
 def RoosShiftInr : Prop :=
   ∀ (X : S) (m i j : ℤ) (h : i + 1 = j),
-    (CochainComplex.mappingCocone.inr (scalarRoosBoundary (K.obj (X⟦m⟧)))).1.v i j h ≫
+    (CochainComplex.mappingCocone.inr (scalarRoosBoundary (K.obj (X⟦m⟧)))).val.v i j h ≫
       (((K ⋙ integralOperationsRoosFunctor).commShiftIso m).hom.app X).f j =
     m.negOnePow • ((p X m).hom.f i ≫
-      (CochainComplex.mappingCocone.inr (scalarRoosBoundary (K.obj X))).1.v (i + m) (j + m)
+      (CochainComplex.mappingCocone.inr (scalarRoosBoundary (K.obj X))).val.v (i + m) (j + m)
         (by omega) ≫
       (CochainComplex.shiftFunctorObjXIso ((K ⋙ integralOperationsRoosFunctor).obj X)
         m j (j + m) rfl).inv)

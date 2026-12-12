@@ -104,9 +104,9 @@ theorem etaleChartSections_objectComparison
   let w : W.left.Etale := Scheme.Etale.mk (𝟙 W.left)
   let v : V.left.Etale := Scheme.Etale.mk (𝟙 V.left)
   let eW : (MorphismProperty.Over.map ⊤ (inferInstance : Etale j)).obj w ≅ W :=
-    MorphismProperty.Over.isoMk (Iso.refl W.left) (by simp [w, j])
+    MorphismProperty.Over.isoMk (Iso.refl W.left) (Category.id_comp _)
   let eV : (MorphismProperty.Over.map ⊤ (inferInstance : Etale r)).obj v ≅ V :=
-    MorphismProperty.Over.isoMk (Iso.refl V.left) (by simp [v, r])
+    MorphismProperty.Over.isoMk (Iso.refl V.left) (Category.id_comp _)
   let F := (p)^*[A].obj G
   let H := (r)^*[A].obj G
   let ρW := ((upperStarIsoLocalizationRestriction A j inferInstance).app F)

@@ -64,11 +64,11 @@ instance [P.IsClosedUnderIsomorphisms] : P.filtrationClosure.IsClosedUnderIsomor
     induction hX with
     | of_isZero hX => exact .of_isZero (hX.of_iso e.symm)
     | of_mono i hX hi =>
-      exact .of_mono (i ≫ e.hom) hX (P.prop_of_iso (cokernelCompIsIso i e.hom).symm hi)
+      exact .of_mono (i ≫ e.hom) hX (P.prop_of_iso (cokernelCompIsIso e.hom i).symm hi)
 
 lemma le_filtrationClosure [P.IsClosedUnderIsomorphisms] : P ≤ P.filtrationClosure :=
   fun X hX ↦ .of_mono (0 : 0 ⟶ X) (.of_isZero (isZero_zero C))
-    (P.prop_of_iso (cokernelZeroIsoTarget (X := 0)).symm hX)
+    (P.prop_of_iso (cokernelZeroIsoTarget (Y := 0)).symm hX)
 
 instance [P.IsClosedUnderSubobjects] : P.filtrationClosure.IsClosedUnderSubobjects where
   prop_of_mono {G Y} m _ hY := by
@@ -145,7 +145,7 @@ instance [P.IsClosedUnderIsomorphisms] : P.filtrationClosure.IsClosedUnderExtens
 private lemma prop_cokernel_comp [P.IsClosedUnderIsomorphisms] {X' X Y Y' : C} (a : X' ⟶ X)
     [IsIso a] (f : X ⟶ Y) (b : Y ⟶ Y') [IsIso b] (h : P (cokernel f)) :
     P (cokernel (a ≫ f ≫ b)) :=
-  P.prop_of_iso (cokernelEpiComp a (f ≫ b) ≪≫ cokernelCompIsIso f b).symm h
+  P.prop_of_iso (cokernelEpiComp (f ≫ b) a ≪≫ cokernelCompIsIso b f).symm h
 
 /-- An object admits a finite filtration whose successive quotients satisfy `P` if and only if
 there is a chain of monomorphisms `0 = G 0 ↪ G 1 ↪ ⋯ ↪ G n ≅ X` whose cokernels satisfy `P`. -/
@@ -180,7 +180,7 @@ theorem filtrationClosure_iff [P.IsClosedUnderIsomorphisms] {X : C} :
         · exact P.prop_of_iso (cokernelEpiComp _ _).symm
             (P.prop_of_iso (cokernelEpiComp _ _).symm
               (P.prop_of_iso (cokernelEpiComp _ _).symm
-                (P.prop_of_iso (cokernelCompIsIso i _).symm hi)))
+                (P.prop_of_iso (cokernelCompIsIso _ i).symm hi)))
   · rintro ⟨n, G, φ, h0, ⟨e⟩, hm, hP⟩
     have key : ∀ (i : ℕ) (hi : i < n + 1), P.filtrationClosure (G ⟨i, hi⟩) := by
       intro i

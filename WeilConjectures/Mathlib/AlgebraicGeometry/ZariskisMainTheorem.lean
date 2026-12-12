@@ -84,7 +84,7 @@ lemma Scheme.Hom.preimage_singleton_eq_of_le_map_maximalIdeal (f : X ⟶ Y) [Com
   have h3 : q = IsLocalRing.closedPoint _ := by
     have h4 : q.asIdeal.comap (f.stalkMap w).hom = IsLocalRing.maximalIdeal _ :=
       congrArg PrimeSpectrum.asIdeal h2
-    refine PrimeSpectrum.ext (le_antisymm (IsLocalRing.le_maximalIdeal q.2.ne_top)
+    refine PrimeSpectrum.ext (le_antisymm (IsLocalRing.le_maximalIdeal q.isPrime.ne_top)
       (hunr.trans ?_))
     rw [← h4]
     exact Ideal.map_comap_le
@@ -94,7 +94,7 @@ lemma Scheme.Hom.preimage_singleton_eq_of_le_map_maximalIdeal (f : X ⟶ Y) [Com
 `Γ(X, U)` is a closed point of `X`. -/
 lemma IsAffineOpen.isClosed_singleton_of_isMaximal [JacobsonSpace X] {U : X.Opens}
     (hU : IsAffineOpen U) (x : U) (hx : (hU.primeIdealOf x).asIdeal.IsMaximal) :
-    IsClosed {x.1} := by
+    IsClosed {x.val} := by
   have h1 : IsClosed {hU.primeIdealOf x} :=
     (PrimeSpectrum.isClosed_singleton_iff_isMaximal _).mpr hx
   have h2 : IsClosed {x} := by
@@ -138,12 +138,12 @@ theorem isClosedImmersion_of_injective_of_le_map_maximalIdeal {k : Type u} [Fiel
   have hV : IsAffineOpen (f ⁻¹ᵁ U) := hU.preimage f
   -- every maximal ideal of `Γ(X, f⁻¹ U)` comes from a closed point
   have hpt (n : Ideal Γ(X, f ⁻¹ᵁ U)) (hn : n.IsMaximal) :
-      ∃ x : f ⁻¹ᵁ U, hV.primeIdealOf x = ⟨n, hn.isPrime⟩ ∧ IsClosed {x.1} := by
+      ∃ x : f ⁻¹ᵁ U, hV.primeIdealOf x = ⟨n, hn.isPrime⟩ ∧ IsClosed {x.val} := by
     obtain ⟨x, hx⟩ := hV.exists_primeIdealOf_eq ⟨n, hn.isPrime⟩
     exact ⟨x, hx, hV.isClosed_singleton_of_isMaximal x (by rw [hx]; exact hn)⟩
   have hcomap (x : f ⁻¹ᵁ U) : (hV.primeIdealOf x).asIdeal.comap (f.app U).hom =
-      (hU.primeIdealOf ⟨f x, x.2⟩).asIdeal := by
-    have := IsAffineOpen.comap_primeIdealOf_appLE (f := f) U hU (f ⁻¹ᵁ U) hV le_rfl x.2
+      (hU.primeIdealOf ⟨f x, x.property⟩).asIdeal := by
+    have := IsAffineOpen.comap_primeIdealOf_appLE (f := f) U hU (f ⁻¹ᵁ U) hV le_rfl x.property
     rw [Scheme.Hom.app_eq_appLE]
     exact congrArg PrimeSpectrum.asIdeal this
   refine RingHom.surjective_of_finite_of_forall_isMaximal (IsFinite.finite_app f U hU)
@@ -173,50 +173,50 @@ theorem isClosedImmersion_of_injective_of_le_map_maximalIdeal {k : Type u} [Fiel
     exact hc.symm
   · intro n hn b hb
     obtain ⟨x, hx, hxc⟩ := hpt n hn
-    let : Algebra Γ(X, f ⁻¹ᵁ U) (X.presheaf.stalk x.1) :=
+    let : Algebra Γ(X, f ⁻¹ᵁ U) (X.presheaf.stalk x.val) :=
       TopCat.Presheaf.algebra_section_stalk X.presheaf x
-    let : Algebra Γ(Y, U) (Y.presheaf.stalk (f x.1)) :=
-      TopCat.Presheaf.algebra_section_stalk Y.presheaf ⟨f x, x.2⟩
-    have hX : IsLocalization.AtPrime (X.presheaf.stalk x.1) n := by
+    let : Algebra Γ(Y, U) (Y.presheaf.stalk (f x.val)) :=
+      TopCat.Presheaf.algebra_section_stalk Y.presheaf ⟨f x, x.property⟩
+    have hX : IsLocalization.AtPrime (X.presheaf.stalk x.val) n := by
       have := hV.isLocalization_stalk x
       rwa [hx] at this
-    have hY : IsLocalization.AtPrime (Y.presheaf.stalk (f x.1)) (n.comap (f.app U).hom) := by
-      have e : n.comap (f.app U).hom = (hU.primeIdealOf ⟨f x, x.2⟩).asIdeal := by
+    have hY : IsLocalization.AtPrime (Y.presheaf.stalk (f x.val)) (n.comap (f.app U).hom) := by
+      have e : n.comap (f.app U).hom = (hU.primeIdealOf ⟨f x, x.property⟩).asIdeal := by
         rw [← hcomap, hx]
       have e' : (n.comap (f.app U).hom).primeCompl =
-          (hU.primeIdealOf ⟨f x, x.2⟩).asIdeal.primeCompl := by
+          (hU.primeIdealOf ⟨f x, x.property⟩).asIdeal.primeCompl := by
         ext
         simp only [Ideal.mem_primeCompl_iff, e]
       unfold IsLocalization.AtPrime
       rw [e']
-      exact hU.isLocalization_stalk ⟨f x, x.2⟩
-    have hgerm (a : Γ(Y, U)) : f.stalkMap x.1 (algebraMap _ _ a) =
-        algebraMap Γ(X, f ⁻¹ᵁ U) (X.presheaf.stalk x.1) ((f.app U).hom a) := by
-      change (Y.presheaf.germ U (f x) x.2 ≫ f.stalkMap x.1) a =
-        (f.app U ≫ X.presheaf.germ (f ⁻¹ᵁ U) x x.2) a
+      exact hU.isLocalization_stalk ⟨f x, x.property⟩
+    have hgerm (a : Γ(Y, U)) : f.stalkMap x.val (algebraMap _ _ a) =
+        algebraMap Γ(X, f ⁻¹ᵁ U) (X.presheaf.stalk x.val) ((f.app U).hom a) := by
+      change (Y.presheaf.germ U (f x) x.property ≫ f.stalkMap x.val) a =
+        (f.app U ≫ X.presheaf.germ (f ⁻¹ᵁ U) x x.property) a
       rw [Scheme.Hom.germ_stalkMap]
-    have h1 : algebraMap _ (X.presheaf.stalk x.1) b ∈ IsLocalRing.maximalIdeal _ := by
-      rw [← IsLocalization.AtPrime.map_eq_maximalIdeal n (X.presheaf.stalk x.1)]
+    have h1 : algebraMap _ (X.presheaf.stalk x.val) b ∈ IsLocalRing.maximalIdeal _ := by
+      rw [← IsLocalization.AtPrime.map_eq_maximalIdeal n (X.presheaf.stalk x.val)]
       exact Ideal.mem_map_of_mem _ hb
     have h2 := hunr x hxc h1
     rw [← IsLocalization.AtPrime.map_eq_maximalIdeal (n.comap (f.app U).hom)
-      (Y.presheaf.stalk (f x.1)), Ideal.map_map] at h2
-    have h3 : (f.stalkMap x.1).hom.comp (algebraMap Γ(Y, U) (Y.presheaf.stalk (f x.1))) =
-        (algebraMap Γ(X, f ⁻¹ᵁ U) (X.presheaf.stalk x.1)).comp (f.app U).hom :=
+      (Y.presheaf.stalk (f x.val)), Ideal.map_map] at h2
+    have h3 : (f.stalkMap x.val).hom.comp (algebraMap Γ(Y, U) (Y.presheaf.stalk (f x.val))) =
+        (algebraMap Γ(X, f ⁻¹ᵁ U) (X.presheaf.stalk x.val)).comp (f.app U).hom :=
       RingHom.ext hgerm
     rw [h3, ← Ideal.map_map] at h2
     obtain ⟨⟨a, s⟩, has⟩ := (IsLocalization.mem_map_algebraMap_iff n.primeCompl
-      (X.presheaf.stalk x.1)).mp h2
+      (X.presheaf.stalk x.val)).mp h2
     rw [← map_mul] at has
-    obtain ⟨t, ht⟩ := (IsLocalization.eq_iff_exists n.primeCompl (X.presheaf.stalk x.1)).mp has
-    refine ⟨t * s, n.primeCompl.mul_mem t.2 s.2, ?_⟩
+    obtain ⟨t, ht⟩ := (IsLocalization.eq_iff_exists n.primeCompl (X.presheaf.stalk x.val)).mp has
+    refine ⟨t * s, n.primeCompl.mul_mem t.property s.property, ?_⟩
     have : t * s * b = t * a := by rw [← ht]; ring
     rw [this]
-    exact Ideal.mul_mem_left _ _ a.2
+    exact Ideal.mul_mem_left _ _ a.property
   · intro n n' hn hn' h
     obtain ⟨x, hx, hxc⟩ := hpt n hn
     obtain ⟨x', hx', hxc'⟩ := hpt n' hn'
-    have h1 : hU.primeIdealOf ⟨f x, x.2⟩ = hU.primeIdealOf ⟨f x', x'.2⟩ := by
+    have h1 : hU.primeIdealOf ⟨f x, x.property⟩ = hU.primeIdealOf ⟨f x', x'.property⟩ := by
       ext1
       rw [← hcomap, ← hcomap, hx, hx']
       exact h

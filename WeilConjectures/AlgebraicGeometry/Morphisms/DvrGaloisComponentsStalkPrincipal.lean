@@ -85,6 +85,7 @@ theorem dvr_galois_components_normalization_maximalIdeal_isPrincipal
       (IsLocalRing.maximalIdeal.isMaximal A) (IsDiscreteValuationRing.not_isField A)
   let : IsDiscreteValuationRing (Localization.AtPrime s.asIdeal) :=
     IsLocalization.AtPrime.isDiscreteValuationRing_of_dedekind_domain A hs _
+  let : IsDomain R := MulEquiv.isDomain _ eR.symm.toMulEquiv
   let : IsDiscreteValuationRing R :=
     IsDiscreteValuationRing.RingEquivClass.isDiscreteValuationRing eR
   let φ := (a.fromNormalization.stalkMap x).hom

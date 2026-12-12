@@ -235,7 +235,7 @@ theorem principalOpenCech_singleton_gluing
       inferInstance
     rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp]
     have heq : eqToHom (hopen i) ≫ homOfLE (hls (singleton i) hS) =
-        (TopologicalSpace.Opens.leSupr U i : U i ⟶ ⨆ j, U j) := Subsingleton.elim _ _
+        (TopologicalSpace.Opens.leISup U i : U i ⟶ ⨆ j, U j) := Subsingleton.elim _ _
     rw [heq]
     exact hs0 i
   · rw [dite_eq_right hS]

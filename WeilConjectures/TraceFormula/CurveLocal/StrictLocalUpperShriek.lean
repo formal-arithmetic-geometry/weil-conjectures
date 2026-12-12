@@ -97,7 +97,7 @@ theorem isIso_rightDerivedUpperShriekBaseChangeMap_app_τY
         Scheme.Hom.comp_apply]⟩
     rw [hij] at h₁
     exact h₁ h₂
-  obtain ⟨n, hn⟩ := N.2
+  obtain ⟨n, hn⟩ := N.property
   have : N.obj.IsGE n := hn
   let K : DerivedCategory.Plus (Sheaf (d.openComplement : M.X.Opens).toScheme.smallEtaleTopology
       (ModuleCat.{u + 1} Λ)) :=

@@ -65,7 +65,7 @@ theorem dense_open_complement_pullback_vanishing (Λ : Type (u + 1)) [CommRing �
     apply disjoint_compl_right.mono_left
     change Set.range (V.ι ≫ a).base ⊆ (U : Set X)
     rintro _ ⟨x, rfl⟩
-    exact x.2
+    exact x.property
   have hzM := isZero_upperStar_lowerStar_of_disjoint_range
     (ModuleCat.{u + 1} Λ) (V.ι ≫ a) i hdis G
   obtain ⟨e⟩ := exists_upperStar_forget₂_natIso Λ (V.ι ≫ a)

@@ -90,19 +90,19 @@ theorem exists_isIdempotentElem_notMem (P : Ideal C) [P.IsPrime]
     ⟨P.map (Ideal.Quotient.mk I), Ideal.map_isPrime_of_surjective hmk (by rwa [Ideal.mk_ker])⟩
   let s₀ : TopologicalSpace.Clopens (PrimeSpectrum (C ⧸ I)) := ⟨{Pbar}, isClopen_discrete _⟩
   let e₀ := (PrimeSpectrum.isIdempotentElemEquivClopens (R := C ⧸ I)).symm s₀
-  have he₀ : (PrimeSpectrum.basicOpen e₀.1 : Set (PrimeSpectrum (C ⧸ I))) = {Pbar} :=
+  have he₀ : (PrimeSpectrum.basicOpen e₀.val : Set (PrimeSpectrum (C ⧸ I))) = {Pbar} :=
     congrArg (fun U : TopologicalSpace.Opens _ ↦ (U : Set (PrimeSpectrum (C ⧸ I))))
       (PrimeSpectrum.basicOpen_isIdempotentElemEquivClopens_symm s₀)
   obtain ⟨ε, ⟨hε, hεe⟩, -⟩ :=
-    Algebra.existsUnique_isIdempotentElem_of_henselianRing R (maximalIdeal R) C e₀.1 e₀.2
+    Algebra.existsUnique_isIdempotentElem_of_henselianRing R (maximalIdeal R) C e₀.val e₀.property
   -- Membership of `ε` in a prime over the maximal ideal is read off in `C ⧸ I`.
   have hmem : ∀ P' : Ideal C, P'.IsPrime → I ≤ P' →
-      (ε ∈ P' ↔ e₀.1 ∈ P'.map (Ideal.Quotient.mk I)) := by
+      (ε ∈ P' ↔ e₀.val ∈ P'.map (Ideal.Quotient.mk I)) := by
     intro P' _ hP'
     rw [← hεe, Ideal.mem_quotient_iff_mem hP']
   refine ⟨ε, hε, ?_, fun P' _ hP'm hne ↦ ?_⟩
   · rw [hmem P inferInstance hPI]
-    have : Pbar ∈ (PrimeSpectrum.basicOpen e₀.1 : Set (PrimeSpectrum (C ⧸ I))) := by
+    have : Pbar ∈ (PrimeSpectrum.basicOpen e₀.val : Set (PrimeSpectrum (C ⧸ I))) := by
       rw [he₀]; rfl
     exact this
   · have hP'I := hIP P' hP'm
@@ -117,7 +117,7 @@ theorem exists_isIdempotentElem_notMem (P : Ideal C) [P.IsPrime]
       simp only [P'bar, Pbar] at h'
       rwa [Ideal.comap_map_of_surjective' _ hmk, Ideal.comap_map_of_surjective' _ hmk,
         Ideal.mk_ker, sup_eq_left.2 hP'I, sup_eq_left.2 hPI] at h'
-    have : P'bar ∉ (PrimeSpectrum.basicOpen e₀.1 : Set (PrimeSpectrum (C ⧸ I))) := by
+    have : P'bar ∉ (PrimeSpectrum.basicOpen e₀.val : Set (PrimeSpectrum (C ⧸ I))) := by
       rw [he₀]; exact hne'
     simpa [PrimeSpectrum.mem_basicOpen] using this
 
@@ -257,10 +257,11 @@ theorem isStrictlyHenselianLocalRing_localization [IsStrictlyHenselianLocalRing 
     (inferInstance : P.IsPrime).ne_top (Ideal.eq_top_of_isUnit_mem _ h
       (IsLocalization.map_units Bn ⟨s, hs⟩))
   have hloc : IsLocalization.AtPrime (Bn ⧸ K) c := by
-    refine (isLocalization_iff _ _).2 ⟨fun y ↦ hunit y.1 y.2, fun z ↦ ?_, fun {x y} hxy ↦ ?_⟩
+    refine (isLocalization_iff _ _).2 ⟨fun y ↦ hunit y.val y.property, fun z ↦ ?_, fun {x y} hxy ↦
+        ?_⟩
     · obtain ⟨w, rfl⟩ := hmk z
       obtain ⟨⟨b, s⟩, hs⟩ := IsLocalization.surj (Algebra.algebraMapSubmonoid B n.primeCompl) w
-      have hsc : (s : B) ∉ c := fun h ↦ Set.disjoint_left.1 hdc s.2 h
+      have hsc : (s : B) ∉ c := fun h ↦ Set.disjoint_left.1 hdc s.property h
       refine ⟨⟨b, ⟨s, hsc⟩⟩, ?_⟩
       simp only [← Ideal.Quotient.mk_algebraMap, ← map_mul]
       exact congrArg (Ideal.Quotient.mk K) hs
@@ -280,10 +281,10 @@ theorem isStrictlyHenselianLocalRing_localization [IsStrictlyHenselianLocalRing 
         have h' : algebraMap B Bn ((u : B) * b') ∈ P := Ideal.mem_map_of_mem _ h
         rw [map_mul, ← hs'] at h'
         rcases (inferInstance : P.IsPrime).mem_or_mem h' with h'' | h''
-        · exact hunitBn u u.2 h''
+        · exact hunitBn u u.property h''
         · rcases (inferInstance : P.IsPrime).mem_or_mem h'' with h''' | h'''
           · exact hεP h'''
-          · exact hunitBn s' s'.2 h'''
+          · exact hunitBn s' s'.property h'''
       refine ⟨⟨(u : B) * b', htc⟩, ?_⟩
       have := hu
       rw [mul_zero, ← mul_assoc, mul_sub, sub_eq_zero] at this

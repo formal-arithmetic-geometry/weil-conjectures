@@ -99,23 +99,23 @@ theorem finite_local_abelian_forget_iff {Y : Scheme.{u}}
     obtain ⟨𝒰₀, h𝒰₀⟩ := h.1
     let 𝒰 : Cover.{u} etalePrecoverage Y :=
       { I₀ := { i : 𝒰₀.I₀ // Nonempty (𝒰₀.X i) }
-        X i := 𝒰₀.X i.1
-        f i := 𝒰₀.f i.1
+        X i := 𝒰₀.X i.val
+        f i := 𝒰₀.f i.val
         mem₀ := by
           refine (presieve₀_mem_precoverage_iff _).mpr
-            ⟨fun y ↦ ?_, fun i ↦ 𝒰₀.map_prop i.1⟩
+            ⟨fun y ↦ ?_, fun i ↦ 𝒰₀.map_prop i.val⟩
           obtain ⟨i, x, hx⟩ := 𝒰₀.exists_eq y
           exact ⟨⟨i, ⟨x⟩⟩, x, hx⟩ }
     have hrefine (i : 𝒰.I₀) : ∃ 𝒱 : Cover.{u} etalePrecoverage (𝒰.X i),
         ∀ j : 𝒱.I₀,
           (G.over ((MorphismProperty.Over.map ⊤ (𝒰.etalePrecoverageToEtale i).prop).obj
             (𝒱.etalePrecoverageToEtale j))).IsConstant _ := by
-      have := h𝒰₀ i.1
+      have := h𝒰₀ i.val
       obtain ⟨S, ⟨e⟩⟩ :=
         (((sheafCompose Y.smallEtaleTopology
           (CategoryTheory.forget AddCommGrpCat.{u + 1})).obj G).over
-            (𝒰₀.etalePrecoverageToEtale i.1)).mem_essImage_of_isConstant
-      have : Nonempty (𝒰.etalePrecoverageToEtale i).left := i.2
+            (𝒰₀.etalePrecoverageToEtale i.val)).mem_essImage_of_isConstant
+      have : Nonempty (𝒰.etalePrecoverageToEtale i).left := i.property
       have : Finite S := finite_constant_value G (𝒰.etalePrecoverageToEtale i) S e.symm
         (fun Ω _ _ s ↦ h.finite_sheafFiber Ω s)
       exact finite_constant_abelian_refinement G (𝒰.etalePrecoverageToEtale i) S e.symm

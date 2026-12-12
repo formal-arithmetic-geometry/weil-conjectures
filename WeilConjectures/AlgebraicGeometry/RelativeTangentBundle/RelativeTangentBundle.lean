@@ -80,12 +80,12 @@ def algebraIso : SymmetricAlgebraSheaf.algebra f.relativeDifferentials ≅
 /-- The affine comparison with Spec Sym_{O_X(U)}(Ω_{X/Y}(U)), induced by the
 sheafification unit and the relative-spectrum algebra identification. -/
 def affineChart (U : X.affineOpens) :
-    ((projection f) ⁻¹ᵁ U.1).toScheme ⟶
-      Spec (.of (SymmetricAlgebraSheaf.sections f.relativeDifferentials (op U.1))) :=
-  ((projection f) ⁻¹ᵁ U.1).toSpecΓ ≫
+    ((projection f) ⁻¹ᵁ U.val).toScheme ⟶
+      Spec (.of (SymmetricAlgebraSheaf.sections f.relativeDifferentials (op U.val))) :=
+  ((projection f) ⁻¹ᵁ U.val).toSpecΓ ≫
     Spec.map (CommRingCat.ofHom
-      (((algebraIso f).hom.right.hom.app (op U.1)).hom.comp
-        (SymmetricAlgebraSheaf.sectionMap f.relativeDifferentials (op U.1))))
+      (((algebraIso f).hom.right.hom.app (op U.val)).hom.comp
+        (SymmetricAlgebraSheaf.sectionMap f.relativeDifferentials (op U.val))))
 
 attribute [local irreducible] VectorBundleZeroSection.antiEquivalence
 

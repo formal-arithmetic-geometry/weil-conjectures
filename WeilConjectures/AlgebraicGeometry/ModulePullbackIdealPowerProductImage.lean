@@ -57,8 +57,8 @@ private theorem power_subobject_eq {X : Scheme.{u}} (J : X.IdealSheafData) (n : 
   dsimp only
   have := power_mono J n
   have hr (U : X.affineOpens) :
-      Set.range ((Scheme.idealSheafPower J.toModulesι n).2.app U.1) =
-        Set.range ((J ^ n).toModulesι.app U.1) := by
+      Set.range ((Scheme.idealSheafPower J.toModulesι n).2.app U.val) =
+        Set.range ((J ^ n).toModulesι.app U.val) := by
     rw [Scheme.IdealSheafData.range_toModulesι_app]
     cases n with
     | zero => simp [Scheme.idealSheafPower]

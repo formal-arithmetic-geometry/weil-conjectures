@@ -48,27 +48,27 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (k : Type u) [Field k] (E : FiniteIntermed
 sheaf `M_s`, pulled back to the pro-étale site along `ν` and read as a module object over the
 condensed ring `(𝒪_E ⧸ ℓⁿ)̲`. -/
 noncomputable def pointConstantModObj :
-    ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n) ⥤ PointModIntegersModPow ℓ k E n :=
+    ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n) ⥤ PointModIntegersModPow ℓ k E n :=
   constantSheaf (point k).left.smallEtaleTopology
-      (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)) ⋙
-    ν^*((point k).left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)] ⋙
+      (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)) ⋙
+    ν^*((point k).left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)] ⋙
       (pointModIntegersModPowEquivalence ℓ k E n).inverse
 
 /-- The sections over the point of module objects over `(𝒪_E ⧸ ℓⁿ)̲`, read through `ν_*` on the
 étale site: the right adjoint of `pointConstantModObj`. -/
 noncomputable def pointModObjSections :
-    PointModIntegersModPow ℓ k E n ⥤ ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n) :=
+    PointModIntegersModPow ℓ k E n ⥤ ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n) :=
   (pointModIntegersModPowEquivalence ℓ k E n).functor ⋙
-    ν_*((point k).left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)] ⋙
+    ν_*((point k).left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)] ⋙
       (sheafSections (point k).left.smallEtaleTopology
-        (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n))).obj (Opposite.op (etalePoint k))
+        (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))).obj (Opposite.op (etalePoint k))
 
 /-- The adjunction `c ⊣ Γ(s, -)` between constant module objects and sections over the point. -/
 noncomputable def pointConstantModObjAdjunction :
     pointConstantModObj ℓ k E n ⊣ pointModObjSections ℓ k E n :=
   (constantSheafAdj (point k).left.smallEtaleTopology
-      (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)) (isTerminalEtalePoint (k := k))).comp
-    ((comparisonAdjunction (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n))
+      (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)) (isTerminalEtalePoint (k := k))).comp
+    ((comparisonAdjunction (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))
       (point k).left).comp (pointModIntegersModPowEquivalence ℓ k E n).symm.toAdjunction)
 
 instance : (pointConstantModObj ℓ k E n).IsLeftAdjoint :=
@@ -91,7 +91,7 @@ of module objects with pro-étale sheaves of modules
 (`AlgebraicGeometry.ProEtale.canonicalFiniteCoefficientTensor`). -/
 @[instance_reducible]
 noncomputable def pointConstantModObjMonoidal : (pointConstantModObj ℓ k E n).Monoidal :=
-  letI : (ν^*((point k).left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)]).Monoidal :=
+  letI : (ν^*((point k).left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)]).Monoidal :=
     siteComparisonMonoidal _ _
   letI : (pointModIntegersModPowEquivalence ℓ k E n).functor.Monoidal :=
     (canonicalFiniteCoefficientTensor _ _).exists.choose
@@ -101,7 +101,7 @@ noncomputable def pointConstantModObjMonoidal : (pointConstantModObj ℓ k E n).
 attribute [local instance] pointConstantModObjMonoidal
 
 instance : (pointConstantModObj ℓ k E n).PreservesFlat := by
-  let : (ν^*((point k).left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)]).Monoidal :=
+  let : (ν^*((point k).left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)]).Monoidal :=
     siteComparisonMonoidal _ _
   let : (pointModIntegersModPowEquivalence ℓ k E n).functor.Monoidal :=
     (canonicalFiniteCoefficientTensor _ _).exists.choose
@@ -113,7 +113,7 @@ instance : (pointConstantModObj ℓ k E n).PreservesFlat := by
 
 /-- The constant module objects are compatible with the braidings. -/
 lemma pointConstantModObj_map_braiding_hom_δ
-    (M N : ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)) :
+    (M N : ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)) :
     (pointConstantModObj ℓ k E n).map (β_ M N).hom ≫
         Functor.OplaxMonoidal.δ (pointConstantModObj ℓ k E n) N M =
       Functor.OplaxMonoidal.δ (pointConstantModObj ℓ k E n) M N ≫
@@ -140,12 +140,12 @@ is fully faithful and module objects are equivalent to sheaves of modules. -/
 instance isIso_pointConstantModuleAdjunction_unit :
     IsIso (pointConstantModObjAdjunction ℓ k E n).unit := by
   have : IsIso (constantSheafAdj (point k).left.smallEtaleTopology
-      (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n))
+      (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))
         (isTerminalEtalePoint (k := k))).unit :=
     inferInstanceAs (IsIso (Etale.constantSheafEquivalenceOfIsSepClosed
-      (integersModPowCoeff.{u} ℓ E.1 n) (k := k)).unitIso.hom)
+      (integersModPowCoeff.{u} ℓ E.val n) (k := k)).unitIso.hom)
   have := isIso_comparisonAdjunction_unit
-    (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)) (point k).left
+    (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)) (point k).left
   rw [NatTrans.isIso_iff_isIso_app]
   intro M
   simp only [pointConstantModObjAdjunction, Adjunction.comp_unit_app]
@@ -162,7 +162,7 @@ noncomputable def pointModObjSectionsIso :
     pointModObjSections ℓ k E n ≅
       (pointModIntegersModPowEquivalence ℓ k E n).functor ⋙
         Sheaf.Γ (Scheme.ProEt.topology (point k).left)
-          (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)) :=
+          (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)) :=
   Functor.isoWhiskerLeft _ (Functor.isoWhiskerLeft _
       (Sheaf.ΓNatIsoSheafSections _ _ (isTerminalEtalePoint (k := k))).symm ≪≫
     comparisonLowerStarCompGlobalSectionsIso _ _)
@@ -182,7 +182,7 @@ lemma isIso_pointConstantModuleAdjunction_counit_app {M : PointModIntegersModPow
     (hM : Mod.IsFinitelyPresented _ M) :
     IsIso ((pointConstantModObjAdjunction ℓ k E n).counit.app M) := by
   obtain ⟨p, q, g, ⟨e⟩⟩ := hM
-  have h₁ (X : ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)) :
+  have h₁ (X : ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)) :
       IsIso ((pointConstantModObjAdjunction ℓ k E n).counit.app
         ((pointConstantModObj ℓ k E n).obj X)) := by
     have h := (pointConstantModObjAdjunction ℓ k E n).left_triangle_components X
@@ -198,7 +198,8 @@ lemma isIso_pointConstantModuleAdjunction_counit_app {M : PointModIntegersModPow
   have h₀ : IsIso ((pointConstantModObjAdjunction ℓ k E n).counit.app (𝟙_ _)) :=
     NatTrans.isIso_app_of_iso _ (Functor.Monoidal.εIso (pointConstantModObj ℓ k E n))
   have : IsIso ((pointConstantModObjAdjunction ℓ k E n).counit.app
-      (Mod.regular (condensedRingObj (Profinite.integersModPowRingObj ℓ E.1 n) (point k).left))) :=
+      (Mod.regular (condensedRingObj (Profinite.integersModPowRingObj ℓ E.val n) (point
+          k).left))) :=
     h₀
   have := NatTrans.isIso_app_cokernel_biproduct_fin
     (pointConstantModObjAdjunction ℓ k E n).counit _ g

@@ -116,7 +116,7 @@ theorem etale_limit_open_comparison_certificate
     ((D.map (homOfLE j.unop.property).op).isCompact_preimage hU)
   let hqs (j : Jᵒᵖ) : QuasiSeparatedSpace (E.obj j) :=
     (isQuasiSeparated_iff_quasiSeparatedSpace _
-      (D.map (homOfLE j.unop.property).op ⁻¹ᵁ U).2).mp (.of_quasiSeparatedSpace _)
+      (D.map (homOfLE j.unop.property).op ⁻¹ᵁ U).is_open').mp (.of_quasiSeparatedSpace _)
   let haffine (j k : Jᵒᵖ) (f : j ⟶ k) : IsAffineHom (E.map f) :=
     inferInstanceAs (IsAffineHom ((opensDiagram D (op i₀) U).map (Q.map f)))
   have h₀ : D.map (homOfLE (show i₀ ≤ i₀ from le_rfl)).op ⁻¹ᵁ U = U := by

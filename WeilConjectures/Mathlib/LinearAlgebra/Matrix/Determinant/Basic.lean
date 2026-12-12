@@ -118,4 +118,5 @@ theorem Submodule.exists_finset_eq_of_forall_apply_eq (V : Submodule K (ι → K
     ∃ s : Finset ι, ∀ x ∈ V, ∀ y ∈ V, (∀ j ∈ s, x j = y j) → x = y := by
   obtain ⟨s, hs⟩ := V.exists_finset_eval_injective
   refine ⟨s, fun x hx y hy hxy ↦ ?_⟩
-  exact congrArg Subtype.val (hs (a₁ := ⟨x, hx⟩) (a₂ := ⟨y, hy⟩) (funext fun j ↦ hxy j.1 j.2))
+  exact congrArg Subtype.val (hs (a₁ := ⟨x, hx⟩) (a₂ := ⟨y, hy⟩) (funext fun j ↦ hxy j.val
+      j.property))

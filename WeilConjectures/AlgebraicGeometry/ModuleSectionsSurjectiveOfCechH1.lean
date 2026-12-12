@@ -74,7 +74,7 @@ theorem module_sections_surjective_of_cech_h1_vanishing
     Function.Surjective (S.g.val.app (op U)) := by
   classical
   intro s
-  choose V hV hxV t ht using fun x : U ↦ module_local_lifts X S hS U s x.1 x.2
+  choose V hV hxV t ht using fun x : U ↦ module_local_lifts X S hS U s x.val x.property
   let I := ULift.{v} U
   let V' : I → Opens X := fun i ↦ V i.down
   have hV' (i : I) : V' i ≤ U := hV i.down

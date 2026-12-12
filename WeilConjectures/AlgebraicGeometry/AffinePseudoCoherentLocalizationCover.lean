@@ -71,13 +71,13 @@ theorem affine_pseudoCoherent_localization_cover (A : Type u) [CommRing A]
     exact hle hxf
   obtain ⟨t, htS, ht⟩ := (Ideal.span_eq_top_iff_finite S).mp hspan
   let e : Fin (Fintype.card t) ≃ t := (Fintype.equivFin t).symm
-  let f : Fin (Fintype.card t) → A := fun i => (e i).1
-  refine ⟨Fintype.card t, f, ?_, fun i => htS (e i).2⟩
+  let f : Fin (Fintype.card t) → A := fun i => (e i).val
+  refine ⟨Fintype.card t, f, ?_, fun i => htS (e i).property⟩
   have hrange : Set.range f = (t : Set A) := by
     ext a
     constructor
     · rintro ⟨i, rfl⟩
-      exact (e i).2
+      exact (e i).property
     · intro ha
       exact ⟨e.symm ⟨a, ha⟩, by simp [f]⟩
   rw [hrange]

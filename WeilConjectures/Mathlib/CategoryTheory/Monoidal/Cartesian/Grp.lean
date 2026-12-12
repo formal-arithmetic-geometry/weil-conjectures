@@ -133,14 +133,15 @@ of the group homomorphism `(· ≫ f) : (Y ⟶ G) →* (Y ⟶ H)`. -/
 def kerPresheaf : Cᵒᵖ ⥤ GrpCat.{v} where
   obj Y := GrpCat.of (MonoidHom.ker (IsMonHom.monoidHom f (unop Y)))
   map {Y Z} φ := GrpCat.ofHom
-    { toFun g := ⟨φ.unop ≫ g.1, by
+    { toFun g := ⟨φ.unop ≫ g.val, by
         rw [MonoidHom.mem_ker]
-        change (φ.unop ≫ g.1) ≫ f = 1
-        rw [Category.assoc, show g.1 ≫ f = 1 from MonoidHom.mem_ker.mp g.2, MonObj.comp_one]⟩
+        change (φ.unop ≫ g.val) ≫ f = 1
+        rw [Category.assoc, show g.val ≫ f = 1 from MonoidHom.mem_ker.mp g.property,
+          MonObj.comp_one]⟩
       map_one' := Subtype.ext (MonObj.comp_one φ.unop)
-      map_mul' a b := Subtype.ext (MonObj.comp_mul φ.unop a.1 b.1) }
-  map_id Y := by ext g; exact Category.id_comp g.1
-  map_comp {Y Z W} φ ψ := by ext g; exact Category.assoc ψ.unop φ.unop g.1
+      map_mul' a b := Subtype.ext (MonObj.comp_mul φ.unop a.val b.val) }
+  map_id Y := by ext g; exact Category.id_comp g.val
+  map_comp {Y Z W} φ ψ := by ext g; exact Category.assoc ψ.unop φ.unop g.val
 
 /-- The kernel of `f : G ⟶ H` represents `CategoryTheory.GrpObj.kerPresheaf f`. -/
 noncomputable def kerRepresentableBy [HasPullback f η[H]] :
@@ -151,7 +152,7 @@ noncomputable def kerRepresentableBy [HasPullback f η[H]] :
         change (l ≫ kerι f) ≫ f = toUnit Y ≫ η[H]
         rw [Category.assoc, kerι_comp, ← Category.assoc,
           toUnit_unique (l ≫ toUnit (ker f)) (toUnit Y)]⟩
-      invFun g := kerLift f g.1 (MonoidHom.mem_ker.mp g.2)
+      invFun g := kerLift f g.val (MonoidHom.mem_ker.mp g.property)
       left_inv l := (kerLift_unique f _ _ l rfl).symm
       right_inv g := Subtype.ext (kerLift_kerι _ _ _) }
   homEquiv_comp φ l := Subtype.ext (Category.assoc _ _ _)
@@ -163,7 +164,7 @@ noncomputable instance instGrpObjKer [HasPullback f η[H]] : GrpObj (ker f) :=
 /-- The `n`-th coordinate description of the group structure on `ker f`: the isomorphism of
 `CategoryTheory.GrpObj.kerRepresentableBy` sends `l` to `l ≫ kerι f`. -/
 theorem homEquiv'_kerRepresentableBy [HasPullback f η[H]] {Y : C} (l : Y ⟶ ker f) :
-    ((kerRepresentableBy f).homEquiv' l).1 = l ≫ kerι f :=
+    ((kerRepresentableBy f).homEquiv' l).val = l ≫ kerι f :=
   rfl
 
 /-- The inclusion of the kernel into the source is a morphism of group objects. -/
@@ -189,7 +190,7 @@ theorem range_monoidHom_kerι [HasPullback f η[H]] (Y : C) :
   ext g
   refine ⟨?_, fun hg ↦ ⟨((kerRepresentableBy f).homEquiv.symm ⟨g, hg⟩), ?_⟩⟩
   · rintro ⟨l, rfl⟩
-    exact ((kerRepresentableBy f).homEquiv l).2
+    exact ((kerRepresentableBy f).homEquiv l).property
   · exact congrArg Subtype.val ((kerRepresentableBy f).homEquiv.apply_symm_apply ⟨g, hg⟩)
 
 /-- Translation identifies the fibres of a morphism of group objects with its kernel: for
@@ -246,13 +247,13 @@ def subgroupOfMono (Y : C) : Subgroup (Y ⟶ H) where
 def presheafOfMono : Cᵒᵖ ⥤ GrpCat.{v} where
   obj Y := GrpCat.of (subgroupOfMono j hone hmul hinv (unop Y))
   map {Y Y'} φ := GrpCat.ofHom
-    { toFun g := ⟨φ.unop ≫ g.1, by
-        obtain ⟨a, ha⟩ := g.2
+    { toFun g := ⟨φ.unop ≫ g.val, by
+        obtain ⟨a, ha⟩ := g.property
         exact ⟨φ.unop ≫ a, by simp [← ha]⟩⟩
       map_one' := Subtype.ext (MonObj.comp_one φ.unop)
-      map_mul' a b := Subtype.ext (MonObj.comp_mul φ.unop a.1 b.1) }
-  map_id _ := by ext g; exact Category.id_comp g.1
-  map_comp φ ψ := by ext g; exact Category.assoc ψ.unop φ.unop g.1
+      map_mul' a b := Subtype.ext (MonObj.comp_mul φ.unop a.val b.val) }
+  map_id _ := by ext g; exact Category.id_comp g.val
+  map_comp φ ψ := by ext g; exact Category.assoc ψ.unop φ.unop g.val
 
 /-- The source `Z` of `j` represents `CategoryTheory.GrpObj.presheafOfMono j hone hmul hinv`,
 `l : Y ⟶ Z` corresponding to `l ≫ j`. -/
@@ -260,10 +261,10 @@ noncomputable def representableByOfMono :
     (presheafOfMono j hone hmul hinv ⋙ forget _).RepresentableBy Z where
   homEquiv {Y} :=
     { toFun l := ⟨l ≫ j, l, rfl⟩
-      invFun g := g.2.choose
+      invFun g := g.property.choose
       left_inv l := (cancel_mono j).1
-        (⟨l ≫ j, l, rfl⟩ : subgroupOfMono j hone hmul hinv Y).2.choose_spec
-      right_inv g := Subtype.ext g.2.choose_spec }
+        (⟨l ≫ j, l, rfl⟩ : subgroupOfMono j hone hmul hinv Y).property.choose_spec
+      right_inv g := Subtype.ext g.property.choose_spec }
   homEquiv_comp _ _ := Subtype.ext (Category.assoc _ _ _)
 
 /-- A monomorphism `j : Z ⟶ H` into a group object through which the unit, multiplication and
@@ -281,13 +282,13 @@ theorem isMonHom_ofMono :
   let α := representableByOfMono j hone hmul hinv
   exact
   { one_hom := by
-      have h1 : (α.homEquiv' (η[Z])).1 = (1 : subgroupOfMono j hone hmul hinv (𝟙_ C)).1 :=
+      have h1 : (α.homEquiv' (η[Z])).val = (1 : subgroupOfMono j hone hmul hinv (𝟙_ C)).val :=
         congrArg Subtype.val (α.homEquiv'.apply_symm_apply 1)
       refine h1.trans ?_
       simpa using _root_.CategoryTheory.Hom.one_def (X := 𝟙_ C) (M := H)
     mul_hom := by
-      have h1 : (α.homEquiv' (μ[Z])).1 = ((⟨fst Z Z ≫ j, _, rfl⟩ :
-          subgroupOfMono j hone hmul hinv (Z ⊗ Z)) * ⟨snd Z Z ≫ j, _, rfl⟩).1 :=
+      have h1 : (α.homEquiv' (μ[Z])).val = ((⟨fst Z Z ≫ j, _, rfl⟩ :
+          subgroupOfMono j hone hmul hinv (Z ⊗ Z)) * ⟨snd Z Z ≫ j, _, rfl⟩).val :=
         congrArg Subtype.val (α.homEquiv'.apply_symm_apply _)
       refine h1.trans ?_
       rw [Subgroup.coe_mul, _root_.CategoryTheory.Hom.mul_def, lift_fst_comp_snd_comp] }

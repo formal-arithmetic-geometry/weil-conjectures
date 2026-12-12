@@ -246,8 +246,8 @@ theorem supported_compact_detector_model (Y : Scheme.{u})
   let (I : Type u) : P.IsClosedUnderColimitsOfShape (Discrete I) :=
     supported_closed_coproducts Y V I
   let S := P.FullSubcategory
-  let : HasCoproducts.{u} S := fun I ↦
-    hasColimitsOfShape_of_closedUnderColimits (Discrete I) P
+  let : HasCoproducts.{u} S := ⟨fun I ↦
+    hasColimitsOfShape_of_closedUnderColimits (Discrete I) P⟩
   let : LocallySmall.{u} S := inferInstance
   let C := ShrinkHoms S
   let eqv : S ≌ C := ShrinkHoms.equivalence.{u} S
@@ -262,8 +262,8 @@ theorem supported_compact_detector_model (Y : Scheme.{u})
   let : eqv.inverse.CommShift ℤ := eqv.commShiftInverse ℤ
   let : eqv.functor.IsTriangulated := hf
   let : eqv.inverse.IsTriangulated := hg
-  let (I : Type u) : HasColimitsOfShape (Discrete I) C :=
-    Adjunction.hasColimitsOfShape_of_equivalence eqv.inverse
+  let : HasCoproducts.{u} C :=
+    ⟨fun _ ↦ Adjunction.hasColimitsOfShape_of_equivalence eqv.inverse⟩
   let F := eqv.inverse ⋙ P.ι
   let : F.CommShift ℤ := inferInstance
   let : F.IsTriangulated := inferInstance

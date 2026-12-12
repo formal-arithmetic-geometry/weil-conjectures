@@ -486,6 +486,7 @@ theorem bijective_projectiveLineTraceCounit_of_reference (k : Type u) [Field k] 
     (hbij _ (spFiniteConstructibleTor_of_iso _
       ((Scheme.sfIntrinsicDerivedOpenId (SpTowerShriek.R l E n) P).app N).symm hN))
   convert (asIso (inv w ≫ β')).homToEquiv.bijective.comp h1 using 1
+  all_goals try rfl
   funext β
   simp [Iso.homToEquiv]
 

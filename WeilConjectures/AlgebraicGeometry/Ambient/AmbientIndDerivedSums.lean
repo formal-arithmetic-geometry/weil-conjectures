@@ -65,7 +65,7 @@ private theorem homology_preserves_sums
   have : HasColimitsOfSize.{w, w} A := IsGrothendieckAbelian.hasColimits A
   have : HasColimitsOfShape (Discrete I) A :=
     HasColimitsOfShape.of_small.{w, w} A (Discrete I)
-  have : HasCoproducts.{w} A := fun J ↦
+  have : HasCoproducts.{w} A := .mk fun J ↦
     HasColimitsOfShape.of_small.{w, w} A (Discrete J)
   have : HasExactColimitsOfShape (Discrete I) A := inferInstance
   exact DerivedCategory.preservesColimitsOfShape_homologyFunctor n

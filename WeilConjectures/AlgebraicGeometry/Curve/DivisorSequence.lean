@@ -106,7 +106,7 @@ lemma exists_opens_isolate {V X : Scheme.{u}} (g : V ⟶ X) [LocallyQuasiFinite 
       ∀ y' ∈ W, y' ≠ y → g y' ≠ g y ∧ y' ∈ V.basicOpen s := by
   obtain ⟨U₁, hyU₁, s₁, hs₁⟩ := TopCat.Presheaf.exists_germ_eq V.presheaf (x := y) π
   obtain ⟨_, ⟨U₀, hU₀, rfl⟩, hyU₀, hU₀U₁⟩ :=
-    V.isBasis_affineOpens.exists_subset_of_mem_open hyU₁ U₁.2
+    V.isBasis_affineOpens.exists_subset_of_mem_open hyU₁ U₁.is_open'
   let s := V.presheaf.map (homOfLE hU₀U₁).op s₁
   have hs : V.presheaf.germ U₀ y hyU₀ s = π := by
     exact (V.presheaf.germ_res_apply (homOfLE hU₀U₁) y hyU₀ s₁).trans hs₁
@@ -121,7 +121,7 @@ lemma exists_opens_isolate {V X : Scheme.{u}} (g : V ⟶ X) [LocallyQuasiFinite 
   have hgen : ∀ z : V, z ⤳ y → z ≠ y → g z ≠ g y ∧ z ∈ V.basicOpen s := by
     intro z hzy hne
     refine ⟨fun h ↦ hne (g.eq_of_specializes_of_apply_eq hzy h), ?_⟩
-    have hzU₀ : z ∈ U₀ := hzy.mem_open U₀.2 hyU₀
+    have hzU₀ : z ∈ U₀ := hzy.mem_open U₀.is_open' hyU₀
     have hz : z ∈ Set.range (V.fromSpecStalk y) := by
       rw [Scheme.range_fromSpecStalk]; exact hzy
     obtain ⟨p, rfl⟩ := hz
@@ -147,27 +147,27 @@ lemma exists_opens_isolate {V X : Scheme.{u}} (g : V ⟶ X) [LocallyQuasiFinite 
   have : NoetherianSpace U₀ := @noetherianSpace_of_isAffineOpen _ U₀ hU₀
     (IsLocallyNoetherian.component_noetherian ⟨U₀, hU₀⟩)
   let y₀ : U₀ := ⟨y, hyU₀⟩
-  let Z : Set U₀ := {q | g q.1 = g y ∨ q.1 ∉ V.basicOpen s}
+  let Z : Set U₀ := {q | g q.val = g y ∨ q.val ∉ V.basicOpen s}
   have hZ : IsClosed Z := by
-    exact (hyc.preimage (g.continuous.comp continuous_subtype_val)).union
-      ((V.basicOpen s).2.preimage continuous_subtype_val).isClosed_compl
+    exact (hyc.preimage (g.continuous.comp continuous_subtypeVal)).union
+      ((V.basicOpen s).is_open'.preimage continuous_subtypeVal).isClosed_compl
   have hy₀ : IsClosed ({y₀} : Set U₀) := by
     have e : ({y₀} : Set U₀) = Subtype.val ⁻¹' {y} := by
       ext q
       exact ⟨fun h ↦ h ▸ rfl, fun h ↦ Subtype.ext h⟩
     rw [e]
-    exact hy.preimage continuous_subtype_val
+    exact hy.preimage continuous_subtypeVal
   obtain ⟨W₀, hW₀, hy₀W₀, hW₀Z⟩ := NoetherianSpace.exists_isOpen_inter_eq_singleton
     (α := U₀) hZ (y := y₀) (Or.inl rfl) hy₀ fun q hq hqy ↦ by
       by_contra hne
-      have := hgen q.1 (hqy.map continuous_subtype_val) fun h ↦ hne (Subtype.ext h)
+      have := hgen q.val (hqy.map continuous_subtypeVal) fun h ↦ hne (Subtype.ext h)
       rcases hq with hq | hq
       · exact this.1 hq
       · exact hq this.2
-  let W : V.Opens := ⟨Subtype.val '' W₀, U₀.2.isOpenMap_subtype_val W₀ hW₀⟩
+  let W : V.Opens := ⟨Subtype.val '' W₀, U₀.is_open'.isOpenMap_subtypeVal W₀ hW₀⟩
   have hWU₀ : W ≤ U₀ := by
     rintro _ ⟨q, -, rfl⟩
-    exact q.2
+    exact q.property
   refine ⟨W, ⟨y₀, hy₀W₀, rfl⟩, V.presheaf.map (homOfLE hWU₀).op s,
     (V.presheaf.germ_res_apply (homOfLE hWU₀) y _ s).trans hs, ?_⟩
   rintro _ ⟨q, hq, rfl⟩ hne
@@ -175,7 +175,7 @@ lemma exists_opens_isolate {V X : Scheme.{u}} (g : V ⟶ X) [LocallyQuasiFinite 
     have : q ∈ W₀ ∩ Z := ⟨hq, hqZ⟩
     rw [hW₀Z] at this
     rw [this])
-  have hqZ' : g q.1 ≠ g y ∧ q.1 ∈ V.basicOpen s :=
+  have hqZ' : g q.val ≠ g y ∧ q.val ∈ V.basicOpen s :=
     ⟨fun h ↦ hqZ (Or.inl h), of_not_not fun h ↦ hqZ (Or.inr h)⟩
   refine ⟨hqZ'.1, ?_⟩
   rw [Scheme.basicOpen_res]
@@ -291,15 +291,15 @@ lemma injective_toLocalGenericRing_appTop (W : C.Etale) [PreirreducibleSpace W.l
   -- the basic open of `a` contains the generic point, hence `m t₀`
   have hne' : X.basicOpen a ≠ ⊥ := fun h' ↦ hne ((basicOpen_eq_bot_iff a).1 h')
   have hξ : genericPoint X ∈ X.basicOpen a :=
-    ((genericPoint_spec X).mem_open_set_iff (X.basicOpen a).2).2 (by
+    ((genericPoint_spec X).mem_open_set_iff (X.basicOpen a).is_open').2 (by
       obtain ⟨w, hw⟩ : (X.basicOpen a : Set X).Nonempty :=
-        Set.nonempty_iff_ne_empty.2 fun h' ↦ hne'
+        Set.ne_empty_iff_nonempty.1 fun h' ↦ hne'
           (TopologicalSpace.Opens.ext (h'.trans TopologicalSpace.Opens.coe_bot.symm))
       exact ⟨w, Set.mem_univ _, hw⟩)
   have hz : m t₀ ∈ X.basicOpen a := by
     have hspec : m t₀ ⤳ genericPoint X := by
       rw [hmax (genericPoint X) ((genericPoint_spec X).specializes (Set.mem_univ _))]
-    exact hspec.mem_open (X.basicOpen a).2 hξ
+    exact hspec.mem_open (X.basicOpen a).is_open' hξ
   have : t₀ ∈ m ⁻¹ᵁ X.basicOpen a := hz
   rw [Scheme.preimage_basicOpen_top] at this
   change t₀ ∈ P.basicOpen (m.appTop.hom a) at this
@@ -333,7 +333,7 @@ lemma exists_eq_of_ord_eq_zero (hC : topologicalKrullDim C = 1) {S : Set C} (hS 
     have : IsIso (pullback.fst W'.hom j) := by
       rw [isIso_iff_isOpenImmersion_and_surjective]
       refine ⟨inferInstance, ⟨fun w ↦ ?_⟩⟩
-      have hw : W'.hom w ∈ Set.range j := by rw [hj]; exact w.2
+      have hw : W'.hom w ∈ Set.range j := by rw [hj]; exact w.property
       exact (Set.ext_iff.1 (Scheme.Pullback.range_fst W'.hom j) w).2 hw
     let res : Γ(pullback V.hom j, ⊤) →+* Γ(pullback W'.hom j, ⊤) :=
       ((MorphismProperty.Over.pullback @Etale ⊤ j).map (Scheme.Etale.ofOpensι V W)).left.appTop.hom
@@ -368,7 +368,7 @@ lemma exists_eq_of_ord_eq_zero (hC : topologicalKrullDim C = 1) {S : Set C} (hS 
   have hyW : y ∈ W := ⟨⟨hyW₁, hyD⟩, fun h ↦ h.2 rfl⟩
   let W' := Scheme.Etale.ofOpens V W
   have hWirr : IsPreirreducible (W : Set V.left) :=
-    hW₁.open_subset W.2 fun _ hw ↦ hw.1.1
+    hW₁.open_subset W.is_open' fun _ hw ↦ hw.1.1
   have : PreirreducibleSpace W'.left := Subtype.preirreducibleSpace hWirr
   let y₀ : W'.left := ⟨y, hyW⟩
   -- the unit `s₁` on `W`
@@ -477,7 +477,7 @@ lemma exists_ord_eq_extendByZero (hC : topologicalKrullDim C = 1) {S : Set C}
     refine ⟨W, hy, 1, fun y' ↦ ?_⟩
     have hy' : V.hom (W.ι y') ∉ Set.range (C.fromSpecResidueField P) := by
       rw [Scheme.range_fromSpecResidueField]
-      exact y'.2
+      exact y'.property
     rw [Scheme.extendByZero_of_notMem _ hy']
     split_ifs
     · rw [Units.val_one, map_one, Scheme.Etale.ord_one]
@@ -498,12 +498,12 @@ lemma exists_ord_eq_extendByZero (hC : topologicalKrullDim C = 1) {S : Set C}
   let W' := Scheme.Etale.ofOpens V W
   let tW : Γ(W'.left, ⊤) := W.topIso.inv t
   have hgerm (y' : W) : (W.stalkIso y').hom (W'.left.presheaf.germ ⊤ y' trivial tW) =
-      V.left.presheaf.germ W y'.1 y'.2 t := by
+      V.left.presheaf.germ W y'.val y'.property t := by
     refine (congrArg (fun φ ↦ φ.hom tW)
       (Scheme.Opens.germ_stalkIso_hom W (V := ⊤) y' trivial)).trans ?_
     exact V.left.presheaf.germ_res_apply _ _ _ t
-  have hunit_at (q : W) (hq : q.1 ≠ y) : IsUnit (W'.left.presheaf.germ ⊤ q trivial tW) := by
-    have h₁ := (V.left.mem_basicOpen t q.1 q.2).1 (hW q.1 q.2 hq).2
+  have hunit_at (q : W) (hq : q.val ≠ y) : IsUnit (W'.left.presheaf.germ ⊤ q trivial tW) := by
+    have h₁ := (V.left.mem_basicOpen t q.val q.property).1 (hW q.val q.property hq).2
     rw [← hgerm] at h₁
     have h₂ := h₁.map (W.stalkIso q).inv.hom
     rwa [← ConcreteCategory.comp_apply, Iso.hom_inv_id, CategoryTheory.id_apply] at h₂
@@ -520,7 +520,7 @@ lemma exists_ord_eq_extendByZero (hC : topologicalKrullDim C = 1) {S : Set C}
     have h₂ : j (pullback.snd W'.hom j p) ∈ Sᶜ := hj ▸ Set.mem_range_self _
     apply h₂
     rw [← h₁]
-    change V.hom (pullback.fst W'.hom j p).1 ∈ S
+    change V.hom (pullback.fst W'.hom j p).val ∈ S
     rw [h, hy]
     exact hP
   have ha : IsUnit a := by
@@ -538,7 +538,7 @@ lemma exists_ord_eq_extendByZero (hC : topologicalKrullDim C = 1) {S : Set C}
     exact (key _ _ a).symm
   -- the order of `t` at the points of `W`
   have hord (y' : W) : Scheme.Etale.ord W' y'
-      ((pullback.fst W'.hom C.fromSpecFunctionField).appTop tW) = if y'.1 = y then 1 else 0 := by
+      ((pullback.fst W'.hom C.fromSpecFunctionField).appTop tW) = if y'.val = y then 1 else 0 := by
     obtain ⟨y', hy'W⟩ := y'
     by_cases hy'c : coheight (W'.hom ⟨y', hy'W⟩) = 1
     · rw [Scheme.Etale.ord, ite_eq_left hy'c, Scheme.Etale.toLocalGenericRing_fst_appTop]
@@ -579,19 +579,19 @@ lemma exists_ord_eq_extendByZero (hC : topologicalKrullDim C = 1) {S : Set C}
     ((pullback.map W'.hom C.fromSpecFunctionField W'.hom j (𝟙 _) iU (𝟙 _) (by simp)
       (by simp [hiU])).appTop a)) else 0) = _
   rw [hgen, hord]
-  by_cases hy' : y'.1 = y
+  by_cases hy' : y'.val = y
   · have hS' : W'.hom y' ∈ S := by
-      change V.hom y'.1 ∈ S
+      change V.hom y'.val ∈ S
       rw [hy', hy]
       exact hP
     rw [ite_eq_left hS', ite_eq_left hy', mul_one]
     change _ = Scheme.extendByZero (AddCommGrpCat.of (ULift.{u + 1} ℤ))
-      (C.fromSpecResidueField P) c y'.1
+      (C.fromSpecResidueField P) c y'.val
     rw [hy', ← hz₀, Scheme.extendByZero_fst]
   · rw [ite_eq_right hy', mul_zero]
     have hne : V.hom (W.ι y') ∉ Set.range (C.fromSpecResidueField P) := by
       rw [Scheme.range_fromSpecResidueField, Set.mem_singleton_iff, ← hy]
-      exact (hW y'.1 y'.2 hy').1
+      exact (hW y'.val y'.property hy').1
     rw [Scheme.extendByZero_of_notMem _ hne]
     split_ifs <;> rfl
 
@@ -619,7 +619,7 @@ theorem exists_shortExact_divisorSequence [IsAlgClosed k] (f : C ⟶ Spec (.of k
     [Smooth f] [IsProper f] [ConnectedSpace C] (hC : topologicalKrullDim C = 1) (S : Set C)
     (hS : S.Finite) (hSc : ∀ P ∈ S, IsClosed {P}) {U : Scheme.{u}} (j : U ⟶ C)
     [IsOpenImmersion j] (hj : Set.range j = Sᶜ)
-    (c : Cofan fun P : S ↦ C.pointConstantInt P.1) (hc : IsColimit c) :
+    (c : Cofan fun P : S ↦ C.pointConstantInt P.val) (hc : IsColimit c) :
     ∃ (d : (Etale.lowerStar AddCommGrpCat.{u + 1} j).obj U.gmSheaf ⟶ c.pt)
       (w : Scheme.gmSheafToLowerStarGmSheaf j ≫ d = 0),
       (ShortComplex.mk (Scheme.gmSheafToLowerStarGmSheaf j) d w).ShortExact := by
@@ -652,7 +652,7 @@ theorem exists_shortExact_divisorSequence [IsAlgClosed k] (f : C ⟶ Spec (.of k
   let M := AddCommGrpCat.of (ULift.{u + 1} ℤ)
   let dS : (Etale.lowerStar AddCommGrpCat.{u + 1} j).obj U.gmSheaf ⟶ C.pointFunctionSheaf M :=
     Scheme.lowerStarGmSheafMap j iU _ hiU ≫ C.divisorMap ≫ Scheme.pointFunctionSheafIndicator M S
-  let ψ := Cofan.IsColimit.desc hc fun P ↦ C.pointConstantIntToPointFunctionSheaf P.1
+  let ψ := Cofan.IsColimit.desc hc fun P ↦ C.pointConstantIntToPointFunctionSheaf P.val
   have hmono : Mono (Scheme.gmSheafToLowerStarGmSheaf j) := by
     have := C.mono_gmSheafToLowerStarGmSheaf_fromSpecFunctionField
     rw [← Scheme.gmSheafToLowerStarGmSheaf_comp_lowerStarGmSheafMap j iU _ hiU] at this
@@ -673,8 +673,8 @@ theorem exists_shortExact_divisorSequence [IsAlgClosed k] (f : C ⟶ Spec (.of k
     exact ⟨W, hyW, ULift.up (Additive.ofMul u),
       ULift.ext (congrArg Additive.ofMul (Units.ext hu))⟩)
   have h₄ (x : C) := C.exists_sheafFiber_eq_desc dS c hc x fun P a ↦
-    C.exists_sheafFiber_eq_pointConstantIntToPointFunctionSheaf dS P.1 (fun V y cf ↦ by
-      obtain ⟨W, hyW, g, hg⟩ := exists_ord_eq_extendByZero j iU hiU hC hSc hj V y P.2 cf
+    C.exists_sheafFiber_eq_pointConstantIntToPointFunctionSheaf dS P.val (fun V y cf ↦ by
+      obtain ⟨W, hyW, g, hg⟩ := exists_ord_eq_extendByZero j iU hiU hC hSc hj V y P.property cf
       exact ⟨W, hyW, ULift.up (Additive.ofMul g), funext hg⟩) x a
   have h₃ (x : C) (b) : ∃ p, (C.uliftPointSmallEtale x).sheafFiber.map ψ p =
       (C.uliftPointSmallEtale x).sheafFiber.map dS b := by
@@ -685,8 +685,8 @@ theorem exists_shortExact_divisorSequence [IsAlgClosed k] (f : C ⟶ Spec (.of k
       (P := ((Etale.lowerStar AddCommGrpCat.{u + 1} j).obj U.gmSheaf).obj) b
     let D : V.left → M := (Scheme.lowerStarGmSheafMap j iU _ hiU ≫ C.divisorMap).hom.app
       (op V) b₀
-    have hD : dS.hom.app (op V) b₀ = ∑ P : S, Scheme.extendByZero M (C.fromSpecResidueField P.1)
-        (fun z ↦ D (pullback.fst V.hom (C.fromSpecResidueField P.1) z)) := by
+    have hD : dS.hom.app (op V) b₀ = ∑ P : S, Scheme.extendByZero M (C.fromSpecResidueField P.val)
+        (fun z ↦ D (pullback.fst V.hom (C.fromSpecResidueField P.val) z)) := by
       funext y'
       rw [Finset.sum_apply]
       simp only [Scheme.extendByZero_fromSpecResidueField_fst]
@@ -698,27 +698,27 @@ theorem exists_shortExact_divisorSequence [IsAlgClosed k] (f : C ⟶ Spec (.of k
         rw [ite_eq_right fun e ↦ hP (Subtype.ext e.symm)]
       · rw [ite_eq_right hy']
         exact (Finset.sum_eq_zero fun P _ ↦
-          ite_eq_right fun (e : V.hom y' = P.1) ↦ hy' (e ▸ P.2)).symm
-    refine ⟨∑ P : S, F.map (c.inj P) (Φ.toPresheafFiber V v (C.pointConstantInt P.1).obj
-      ((C.pointFunctionSheafToPointConstantInt P.1).hom.app (op V) D)), ?_⟩
+          ite_eq_right fun (e : V.hom y' = P.val) ↦ hy' (e ▸ P.property)).symm
+    refine ⟨∑ P : S, F.map (c.inj P) (Φ.toPresheafFiber V v (C.pointConstantInt P.val).obj
+      ((C.pointFunctionSheafToPointConstantInt P.val).hom.app (op V) D)), ?_⟩
     have hterm (P : S) : F.map ψ (F.map (c.inj P) (Φ.toPresheafFiber V v
-        (C.pointConstantInt P.1).obj
-          ((C.pointFunctionSheafToPointConstantInt P.1).hom.app (op V) D))) =
+        (C.pointConstantInt P.val).obj
+          ((C.pointFunctionSheafToPointConstantInt P.val).hom.app (op V) D))) =
         Φ.toPresheafFiber V v (C.pointFunctionSheaf M).obj
-          (Scheme.extendByZero M (C.fromSpecResidueField P.1)
-            (fun z ↦ D (pullback.fst V.hom (C.fromSpecResidueField P.1) z))) := by
+          (Scheme.extendByZero M (C.fromSpecResidueField P.val)
+            (fun z ↦ D (pullback.fst V.hom (C.fromSpecResidueField P.val) z))) := by
       rw [← ConcreteCategory.comp_apply, ← F.map_comp, Cofan.IsColimit.fac]
-      change Φ.presheafFiber.map (C.pointConstantIntToPointFunctionSheaf P.1).hom _ = _
-      have e : (C.pointConstantIntToPointFunctionSheaf P.1).hom.app (op V)
-          ((C.pointFunctionSheafToPointConstantInt P.1).hom.app (op V) D) =
-          Scheme.extendByZero M (C.fromSpecResidueField P.1)
-            (fun z ↦ D (pullback.fst V.hom (C.fromSpecResidueField P.1) z)) :=
+      change Φ.presheafFiber.map (C.pointConstantIntToPointFunctionSheaf P.val).hom _ = _
+      have e : (C.pointConstantIntToPointFunctionSheaf P.val).hom.app (op V)
+          ((C.pointFunctionSheafToPointConstantInt P.val).hom.app (op V) D) =
+          Scheme.extendByZero M (C.fromSpecResidueField P.val)
+            (fun z ↦ D (pullback.fst V.hom (C.fromSpecResidueField P.val) z)) :=
         congrArg (fun φ ↦ (φ.hom.app (op V)).hom D)
-          (Scheme.pointFunctionSheafToPointConstantInt_comp C P.1)
+          (Scheme.pointFunctionSheafToPointConstantInt_comp C P.val)
       rw [Φ.toPresheafFiber_naturality_apply, e]
     calc _ = ∑ P : S, Φ.toPresheafFiber V v (C.pointFunctionSheaf M).obj
-          (Scheme.extendByZero M (C.fromSpecResidueField P.1)
-            (fun z ↦ D (pullback.fst V.hom (C.fromSpecResidueField P.1) z))) := by
+          (Scheme.extendByZero M (C.fromSpecResidueField P.val)
+            (fun z ↦ D (pullback.fst V.hom (C.fromSpecResidueField P.val) z))) := by
           rw [map_sum]
           exact Finset.sum_congr rfl fun P _ ↦ hterm P
       _ = Φ.toPresheafFiber V v (C.pointFunctionSheaf M).obj (dS.hom.app (op V) b₀) := by

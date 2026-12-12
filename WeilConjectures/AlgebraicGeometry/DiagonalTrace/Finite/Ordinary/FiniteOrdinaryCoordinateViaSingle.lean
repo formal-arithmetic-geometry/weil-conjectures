@@ -38,9 +38,8 @@ attribute [local irreducible] Padic Padic.coefficientExtensionIntegers
   HasDerivedCategory.ofIsGrothendieckAbelian DerivedCategory.singleFunctors
   HomologicalComplex.quasiIso
 attribute [local implicit_reducible] SpTowerShriek.tau spCoefficientCommRings
-  CategoryTheory.Functor.ofOpSequence CategoryTheory.Functor.ofSequence
-  Etale.ordinaryFiniteDegreeZero Etale.ordinaryFiniteSingleFunctor
-  diagonalAbSheafAbelian towerAbelian systemsAbelian
+  CategoryTheory.Functor.ofOpSequence Etale.ordinaryFiniteDegreeZero
+  Etale.ordinaryFiniteSingleFunctor diagonalAbSheafAbelian towerAbelian systemsAbelian
 
 attribute [local instance 100000] CategoryTheory.Abelian.toPreadditive
 

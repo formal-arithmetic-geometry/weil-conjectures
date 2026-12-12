@@ -86,7 +86,7 @@ private theorem finiteType_pushforward.{u₁, u₂, v₁, v₂}
   apply SheafOfModules.IsFiniteType.mk (R := S)
   refine ⟨d.shrink, ?_⟩
   refine SheafOfModules.LocalGeneratorsData.IsFiniteType.mk (p := d.shrink) (fun i ↦ ?_)
-  have := hq.isFiniteType i.2.choose.2.1
+  have := hq.isFiniteType i.property.choose.2.1
   dsimp [LocalGeneratorsData.shrink, d]
   infer_instance
 
@@ -134,22 +134,22 @@ theorem exists_finiteType_affine_union
     (W : X.Opens) (hW : IsCompact (W : Set X)) (V : X.affineOpens)
     (H : SheafOfModules.{u} (moduleRings X.toRingedSpace)) [H.IsQuasicoherent]
     [(H.over W).IsFiniteType] :
-    ∃ G : SheafOfModules.{u} ((moduleRings X.toRingedSpace).over (W ⊔ V.1)),
-      G.IsQuasicoherent ∧ G.IsFiniteType ∧ ∃ (φ : G ⟶ H.over (W ⊔ V.1)),
+    ∃ G : SheafOfModules.{u} ((moduleRings X.toRingedSpace).over (W ⊔ V.val)),
+      G.IsQuasicoherent ∧ G.IsFiniteType ∧ ∃ (φ : G ⟶ H.over (W ⊔ V.val)),
         Mono φ ∧ IsIso ((SheafOfModules.overMap (moduleRings X.toRingedSpace)
-          (homOfLE (show W ≤ W ⊔ V.1 from le_sup_left))).map φ) := by
+          (homOfLE (show W ≤ W ⊔ V.val from le_sup_left))).map φ) := by
   let R := moduleRings X.toRingedSpace
-  let K : X.Opens := W ⊓ V.1
+  let K : X.Opens := W ⊓ V.val
   have hK : IsCompact (K : Set X) :=
-    show IsCompact ((W : Set X) ∩ (V.1 : Set X)) from
-      QuasiSeparatedSpace.inter_isCompact _ _ W.isOpen hW V.1.isOpen V.2.isCompact
+    show IsCompact ((W : Set X) ∩ (V.val : Set X)) from
+      QuasiSeparatedSpace.inter_isCompact _ _ W.isOpen hW V.val.isOpen V.property.isCompact
   have : (H.over K).IsFiniteType := finiteType_over_of_le X W K inf_le_left H
   obtain ⟨Q, hQ, hQft, ι, hι, hιK⟩ := exists_finiteType_affine_capture X V K hK inf_le_right H
   have : Q.IsQuasicoherent := hQ
   have : Q.IsFiniteType := hQft
   have : Mono ι := hι
   have : IsIso ((SheafOfModules.overMap R
-      (homOfLE (show W ⊓ V.1 ≤ V.1 from inf_le_right))).map ι) := hιK
-  exact exists_submodule_binary_gluing X W V.1 H Q ι
+      (homOfLE (show W ⊓ V.val ≤ V.val from inf_le_right))).map ι) := hιK
+  exact exists_submodule_binary_gluing X W V.val H Q ι
 
 end AlgebraicGeometry.Scheme.Modules

@@ -219,7 +219,7 @@ def shiftedSingleComparison (L : Sheaf T.smallEtaleTopology B)
 def unitComparison : (derivedInverseImage B T).obj (𝟙_ _) ≅ 𝟙_ _ :=
   (derivedInverseImage B T).mapIso (DerivedCategory.singleFunctorObjUnitIso _).symm ≪≫
   ((inverseImage B T).mapDerivedCategorySingleFunctor 0).app _ ≪≫
-  (DerivedCategory.singleFunctor _ 0).mapIso
+  (DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso
     (asIso (Functor.OplaxMonoidal.η (inverseImage B T))) ≪≫
   DerivedCategory.singleFunctorObjUnitIso _
 

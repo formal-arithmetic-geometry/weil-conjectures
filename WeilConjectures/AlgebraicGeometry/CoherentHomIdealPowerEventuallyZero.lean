@@ -55,29 +55,29 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem multiplication_range {X : Scheme.{u}} {K : X.Modules}
     (i : K ⟶ SheafOfModules.unit X.ringCatSheaf) (M : X.Modules)
     [K.IsQuasicoherent] [M.IsQuasicoherent] (U : X.affineOpens) :
-    let I : Ideal Γ(X, U.1) := LinearMap.range (i.val.app (Opposite.op U.1)).hom
-    Set.range ((idealModuleProductι i M).app U.1) =
-      {s | s ∈ I • (⊤ : Submodule Γ(X, U.1) Γ(M, U.1))} := by
+    let I : Ideal Γ(X, U.val) := LinearMap.range (i.val.app (Opposite.op U.val)).hom
+    Set.range ((idealModuleProductι i M).app U.val) =
+      {s | s ∈ I • (⊤ : Submodule Γ(X, U.val) Γ(M, U.val))} := by
   let : MonoidalCategory X.Modules := SheafOfModules.monoidalCategory X.sheaf
   let a := i ▷ M ≫ (λ_ M).hom
   have := (Modules.quasiCoherent_tensor_product_affine_sections K M).1
-  have ht := (Modules.quasiCoherent_tensor_product_affine_sections K M).2 U.1 U.2
-  let I : Ideal Γ(X, U.1) := LinearMap.range (i.val.app (Opposite.op U.1)).hom
-  have hp (s : Γ(K, U.1)) (t : Γ(M, U.1)) :
-      a.app U.1 (Modules.tensorSectionsMap K M U.1 (s ⊗ₜ t)) =
-        (show Γ(X, U.1) from i.app U.1 s) • t := by
+  have ht := (Modules.quasiCoherent_tensor_product_affine_sections K M).2 U.val U.property
+  let I : Ideal Γ(X, U.val) := LinearMap.range (i.val.app (Opposite.op U.val)).hom
+  have hp (s : Γ(K, U.val)) (t : Γ(M, U.val)) :
+      a.app U.val (Modules.tensorSectionsMap K M U.val (s ⊗ₜ t)) =
+        (show Γ(X, U.val) from i.app U.val s) • t := by
     rw [Modules.tensorSectionsMap_tmul]
-    change (λ_ M).hom.app U.1 ((i ▷ M).app U.1 (Modules.tmulSection s t)) = _
+    change (λ_ M).hom.app U.val ((i ▷ M).app U.val (Modules.tmulSection s t)) = _
     rw [Modules.whiskerRight_app_tmulSection, Modules.leftUnitor_hom_app_tmulSection']
     rfl
-  have ha : LinearMap.range (a.val.app (Opposite.op U.1)).hom =
-      I • (⊤ : Submodule Γ(X, U.1) Γ(M, U.1)) := by
+  have ha : LinearMap.range (a.val.app (Opposite.op U.val)).hom =
+      I • (⊤ : Submodule Γ(X, U.val) Γ(M, U.val)) := by
     apply le_antisymm
     · rintro _ ⟨z, rfl⟩
       obtain ⟨w, rfl⟩ := ht.2 z
       induction w using TensorProduct.inductionOn with
       | tmul s t =>
-        change a.app U.1 (Modules.tensorSectionsMap K M U.1 (s ⊗ₜ t)) ∈ I • ⊤
+        change a.app U.val (Modules.tensorSectionsMap K M U.val (s ⊗ₜ t)) ∈ I • ⊤
         rw [hp]
         exact Submodule.smul_mem_smul ⟨s, rfl⟩ (Submodule.mem_top)
       | add x y hx hy =>
@@ -86,49 +86,49 @@ private theorem multiplication_range {X : Scheme.{u}} {K : X.Modules}
     · apply Submodule.smul_le.mpr
       intro r hr t _
       obtain ⟨s, rfl⟩ := hr
-      exact ⟨Modules.tensorSectionsMap K M U.1 (s ⊗ₜ t), hp s t⟩
+      exact ⟨Modules.tensorSectionsMap K M U.val (s ⊗ₜ t), hp s t⟩
   have hb := (Modules.quasiCoherent_cokernel_image a).2.2.2.2.2.2.2.2 U
-  have hi : Set.range ((idealModuleProductι i M).app U.1) =
-      Set.range ((Abelian.image.ι a).app U.1) := by
+  have hi : Set.range ((idealModuleProductι i M).app U.val) =
+      Set.range ((Abelian.image.ι a).app U.val) := by
     let e := Abelian.imageIsoImage a
     ext s
     constructor
     · rintro ⟨t, rfl⟩
-      refine ⟨e.inv.app U.1 t, ?_⟩
+      refine ⟨e.inv.app U.val t, ?_⟩
       have h : e.inv ≫ Abelian.image.ι a = image.ι a := by
         calc
           _ = e.inv ≫ e.hom ≫ image.ι a :=
             congrArg (fun f ↦ e.inv ≫ f)
               (Abelian.imageIsoImage_hom_comp_image_ι a).symm
           _ = _ := by simp
-      exact congrArg (fun f ↦ f.app U.1 t) h
+      exact congrArg (fun f ↦ f.app U.val t) h
     · rintro ⟨t, rfl⟩
-      refine ⟨e.hom.app U.1 t, ?_⟩
-      exact congrArg (fun f ↦ f.app U.1 t)
+      refine ⟨e.hom.app U.val t, ?_⟩
+      exact congrArg (fun f ↦ f.app U.val t)
         (Abelian.imageIsoImage_hom_comp_image_ι a)
   rw [hi, hb.1]
-  exact congrArg (fun P : Submodule Γ(X, U.1) Γ(M, U.1) ↦ (P : Set Γ(M, U.1))) ha
+  exact congrArg (fun P : Submodule Γ(X, U.val) Γ(M, U.val) ↦ (P : Set Γ(M, U.val))) ha
 
 
 /-- Sheaf separatedness detects a zero morphism on the affine basis
 (Stacks, Tag 01YB). -/
 private theorem hom_zero_of_affine {X : Scheme.{u}} {M N : X.Modules}
-    (φ : M ⟶ N) (h : ∀ V : X.affineOpens, ∀ s : Γ(M, V.1), φ.app V.1 s = 0) :
+    (φ : M ⟶ N) (h : ∀ V : X.affineOpens, ∀ s : Γ(M, V.val), φ.app V.val s = 0) :
     φ = 0 := by
   apply Modules.hom_ext
   intro W
   ext s
   change φ.app W s = 0
   refine TopCat.Sheaf.eq_of_locally_eq' ⟨N.presheaf, N.isSheaf⟩
-    (fun i : {V : X.affineOpens // V.1 ≤ W} ↦ i.1.1) W
-    (fun i ↦ homOfLE i.2) ?_ _ _ ?_
+    (fun i : {V : X.affineOpens // V.val ≤ W} ↦ i.val.val) W
+    (fun i ↦ homOfLE i.property) ?_ _ _ ?_
   · intro x hx
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hx W.2
+      X.isBasis_affineOpens.exists_subset_of_mem_open hx W.is_open'
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨V, hV⟩, hVW⟩, hxV⟩
   · intro i
     rw [← Modules.Hom.app_presheaf_map, map_zero]
-    exact h i.1 _
+    exact h i.val _
 
 
 set_option backward.isDefEq.respectTransparency false in
@@ -144,14 +144,14 @@ private theorem power_qc {X : Scheme.{u}} (I : X.IdealSheafData) (n : ℕ) :
 set_option backward.isDefEq.respectTransparency false in
 private theorem power_range {X : Scheme.{u}} (I : X.IdealSheafData) (n : ℕ)
     (V : X.affineOpens) :
-    (LinearMap.range ((idealSheafPower I.toModulesι n).2.val.app (Opposite.op V.1)).hom :
-      Ideal Γ(X, V.1)) = I.ideal V ^ n := by
+    (LinearMap.range ((idealSheafPower I.toModulesι n).2.val.app (Opposite.op V.val)).hom :
+      Ideal Γ(X, V.val)) = I.ideal V ^ n := by
   apply SetLike.coe_injective
   cases n with
   | zero =>
     simp only [idealSheafPower, pow_zero, Ideal.one_eq_top]
-    change ((LinearMap.id : Γ(X, V.1) →ₗ[Γ(X, V.1)] Γ(X, V.1)).range :
-      Set Γ(X, V.1)) = (⊤ : Ideal Γ(X, V.1))
+    change ((LinearMap.id : Γ(X, V.val) →ₗ[Γ(X, V.val)] Γ(X, V.val)).range :
+      Set Γ(X, V.val)) = (⊤ : Ideal Γ(X, V.val))
     simp
   | succ n =>
     have := SheafOfModules.isQuasicoherent_unit (R := X.ringCatSheaf)
@@ -162,7 +162,7 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem power_product_range {X : Scheme.{u}} (I : X.IdealSheafData)
     (M : X.Modules) [M.IsQuasicoherent] (n : ℕ) (V : X.affineOpens) :
     LinearMap.range ((idealModuleProductι (idealSheafPower I.toModulesι n).2 M).val.app
-      (Opposite.op V.1)).hom = I.ideal V ^ n • (⊤ : Submodule Γ(X, V.1) Γ(M, V.1)) := by
+      (Opposite.op V.val)).hom = I.ideal V ^ n • (⊤ : Submodule Γ(X, V.val) Γ(M, V.val)) := by
   have := power_qc I n
   apply SetLike.coe_injective
   exact power_range I n V ▸ multiplication_range (idealSheafPower I.toModulesι n).2 M V
@@ -220,22 +220,22 @@ theorem coherent_hom_ideal_power_eventually_zero {X : Scheme.{u}} [IsLocallyNoet
   let i := Abelian.image.ι χ
   have him := Modules.quasiCoherent_cokernel_image χ
   have : Q.IsQuasicoherent := him.2.2.2.2.2.2.2.1
-  have hfinite (V : X.affineOpens) : Module.Finite Γ(X, V.1) Γ(Q, V.1) := by
-    have hfin : Module.Finite Γ(X, V.1) Γ(H, V.1) :=
-      Modules.coherent_affine_sections_finite X H hH V.1 V.2
-    have hi : Function.Injective (i.app V.1) := (ModuleCat.mono_iff_injective _).mp
-      ((SheafOfModules.evaluation _ (Opposite.op V.1)).map_mono i)
-    have hs : Function.Surjective (q.app V.1) := by
+  have hfinite (V : X.affineOpens) : Module.Finite Γ(X, V.val) Γ(Q, V.val) := by
+    have hfin : Module.Finite Γ(X, V.val) Γ(H, V.val) :=
+      Modules.coherent_affine_sections_finite X H hH V.val V.property
+    have hi : Function.Injective (i.app V.val) := (ModuleCat.mono_iff_injective _).mp
+      ((SheafOfModules.evaluation _ (Opposite.op V.val)).map_mono i)
+    have hs : Function.Surjective (q.app V.val) := by
       intro s
       obtain ⟨z, hz⟩ := (Set.ext_iff.mp (him.2.2.2.2.2.2.2.2 V).1 _).mp ⟨s, rfl⟩
       refine ⟨z, hi ?_⟩
-      exact (congrArg (fun f ↦ f.app V.1 z) (Abelian.image.fac χ)).trans hz
-    let qL : Γ(H, V.1) →ₗ[Γ(X, V.1)] Γ(Q, V.1) := (q.val.app (Opposite.op V.1)).hom
+      exact (congrArg (fun f ↦ f.app V.val z) (Abelian.image.fac χ)).trans hz
+    let qL : Γ(H, V.val) →ₗ[Γ(X, V.val)] Γ(Q, V.val) := (q.val.app (Opposite.op V.val)).hom
     exact Module.Finite.of_surjective qL hs
   have hft : Q.IsFiniteType :=
     (((Modules.quasicoherent_finite_type_affine.{u, u} X).2 Q inferInstance).2.1
-      X.affineOpens (fun V ↦ V.1) (iSup_affineOpens_eq_top X)
-      (fun V ↦ V.2) hfinite).1
+      X.affineOpens (fun V ↦ V.val) (iSup_affineOpens_eq_top X)
+      (fun V ↦ V.property) hfinite).1
   have hQ := (Modules.isCoherent_iff_isQuasicoherent_and_isFiniteType X Q).mpr
     ⟨inferInstance, hft⟩
   have hsupp : {x : X | ¬ Subsingleton (Q.presheaf.stalk x)} ⊆
@@ -256,7 +256,7 @@ theorem coherent_hom_ideal_power_eventually_zero {X : Scheme.{u}} [IsLocallyNoet
     rw [hz]
     rfl
   obtain ⟨t, ht⟩ := (coherent_support_power_ideal_kills X Q hQ I).mpr hsupp
-  have hcover : ∀ x : X, ∃ V ∈ (Set.univ : Set X.affineOpens), x ∈ V.1 := by
+  have hcover : ∀ x : X, ∃ V ∈ (Set.univ : Set X.affineOpens), x ∈ V.val := by
     intro x
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, _⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
@@ -266,31 +266,32 @@ theorem coherent_hom_ideal_power_eventually_zero {X : Scheme.{u}} [IsLocallyNoet
   intro r hr
   apply hom_zero_of_affine
   intro V s
-  let L : Γ(H, V.1) →ₗ[Γ(X, V.1)] Γ(G, V.1) := (j.val.app (Opposite.op V.1)).hom
+  let L : Γ(H, V.val) →ₗ[Γ(X, V.val)] Γ(G, V.val) := (j.val.app (Opposite.op V.val)).hom
   have hL : Function.Injective L := (ModuleCat.mono_iff_injective _).mp
-    ((SheafOfModules.evaluation _ (Opposite.op V.1)).map_mono j)
+    ((SheafOfModules.evaluation _ (Opposite.op V.val)).map_mono j)
   have hrange : LinearMap.range L = I.ideal V ^ n • ⊤ :=
     power_product_range I G n V
-  have hmem : L (r.app V.1 s) ∈
+  have hmem : L (r.app V.val s) ∈
       (I.ideal V ^ t) • LinearMap.range L := by
     rw [hrange, smul_smul, ← pow_add, Nat.add_comm t n]
     have hs := (power_product_range I G (n + t) V).le
-      (show (idealModuleProductι (idealSheafPower I.toModulesι (n + t)).2 G).app V.1 s ∈
+      (show (idealModuleProductι (idealSheafPower I.toModulesι (n + t)).2 G).app V.val s ∈
         LinearMap.range ((idealModuleProductι
-          (idealSheafPower I.toModulesι (n + t)).2 G).val.app (Opposite.op V.1)).hom from ⟨s, rfl⟩)
-    have he := congrArg (fun f ↦ f.app V.1 s) hr
+          (idealSheafPower I.toModulesι (n + t)).2 G).val.app (Opposite.op V.val)).hom from ⟨s,
+              rfl⟩)
+    have he := congrArg (fun f ↦ f.app V.val s) hr
     exact he ▸ hs
   rw [← Submodule.map_top L, ← Submodule.map_smul''] at hmem
   obtain ⟨z, hz, he⟩ := hmem
-  have he' : z = r.app V.1 s := hL he
-  change χ.app V.1 (r.app V.1 s) = 0
+  have he' : z = r.app V.val s := hL he
+  change χ.app V.val (r.app V.val s) = 0
   rw [← he']
   refine Submodule.smul_induction_on hz (fun a ha z _ ↦ ?_) (fun a b ha hb ↦ ?_)
-  · have hqz := Module.mem_annihilator.mp (hkill V (Set.mem_univ _) ha) (q.app V.1 z)
-    have hfac' := congrArg (fun f ↦ f.app V.1 (a • z)) (Abelian.image.fac χ)
-    change (i.val.app (Opposite.op V.1)).hom ((q.val.app (Opposite.op V.1)).hom (a • z)) =
-      χ.app V.1 (a • z) at hfac'
-    change a • (q.val.app (Opposite.op V.1)).hom z = 0 at hqz
+  · have hqz := Module.mem_annihilator.mp (hkill V (Set.mem_univ _) ha) (q.app V.val z)
+    have hfac' := congrArg (fun f ↦ f.app V.val (a • z)) (Abelian.image.fac χ)
+    change (i.val.app (Opposite.op V.val)).hom ((q.val.app (Opposite.op V.val)).hom (a • z)) =
+      χ.app V.val (a • z) at hfac'
+    change a • (q.val.app (Opposite.op V.val)).hom z = 0 at hqz
     rw [map_smul, hqz, map_zero] at hfac'
     exact hfac'.symm
   · rw [map_add, ha, hb, add_zero]

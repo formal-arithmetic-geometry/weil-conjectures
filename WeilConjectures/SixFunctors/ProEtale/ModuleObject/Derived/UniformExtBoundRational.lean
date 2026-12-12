@@ -123,12 +123,12 @@ factor through filtered colimits and `Hom(s, B[n])` vanishes for constructible
 `B₀ --ℓ--> B₀ --ℓ--> ⋯` (`ProEtale.isColimitPadicIntegersExtendScalarsCocone`). -/
 lemma eq_zero_of_comap_extendScalars_padicIntegersToPadicSubfield {X : Scheme.{u}}
     {s : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.1) X))}
+      (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.val) X))}
     (hc : DerivedCategory.HomFactorsThroughFilteredColimits.{u + 1} s) (N : ℤ)
     (hb : ∀ B, IsConstructibleModuleObject _ B → ∀ n ≤ N,
       ∀ f : s ⟶ (DerivedCategory.singleFunctor _ n).obj B, f = 0)
     (B₀ : Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.1) X))
+      (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.val) X))
     (hB₀ : IsConstructibleModuleObject _ B₀) (n : ℤ) (hn : n ≤ N)
     (g : s ⟶ (DerivedCategory.singleFunctor _ n).obj
       ((Mod.comap (padicIntegersToPadicSubfield X ℓ E)).obj
@@ -142,7 +142,7 @@ lemma eq_zero_of_comap_extendScalars_padicIntegersToPadicSubfield {X : Scheme.{u
 /-- `E ⊗ᴸ_{𝒪_E} M₀[0] ≅ (E ⊗_{𝒪_E} M₀)[0]`, the extension of scalars being exact. -/
 noncomputable def leftDerivedExtendScalarsSingleFunctorIso {X : Scheme.{u}}
     (M₀ : Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.1) X)) :
+      (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.val) X)) :
     (Mod.extendScalars (padicIntegersToPadicSubfield X ℓ E)).leftDerivedFunctor.obj
         ((DerivedCategory.singleFunctor _ 0).obj M₀) ≅
       (DerivedCategory.singleFunctor _ 0).obj
@@ -154,14 +154,14 @@ noncomputable def leftDerivedExtendScalarsSingleFunctorIso {X : Scheme.{u}}
 `ProEtale.eq_zero_of_comap_extendScalars_padicIntegersToPadicSubfield`. -/
 lemma eq_zero_of_extendScalars_padicIntegersToPadicSubfield {X : Scheme.{u}}
     {M₀ : Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.1) X)}
+      (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.val) X)}
     (hc : DerivedCategory.HomFactorsThroughFilteredColimits.{u + 1}
       ((DerivedCategory.singleFunctor _ 0).obj M₀)) (N : ℤ)
     (hb : ∀ B, IsConstructibleModuleObject _ B → ∀ n ≤ N,
       ∀ f : (DerivedCategory.singleFunctor _ 0).obj M₀ ⟶ (DerivedCategory.singleFunctor _ n).obj B,
         f = 0)
     (B₀ : Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.1) X))
+      (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.val) X))
     (hB₀ : IsConstructibleModuleObject _ B₀) (n : ℤ) (hn : n ≤ N)
     (f : (DerivedCategory.singleFunctor _ 0).obj
         ((Mod.extendScalars (padicIntegersToPadicSubfield X ℓ E)).obj M₀) ⟶

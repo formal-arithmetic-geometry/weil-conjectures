@@ -58,9 +58,9 @@ private theorem exists_componentFrame_neighborhood
       have : SheafOfModules.IsInvertible.{u, u, u} (M a) :=
         IsInvertible.sheafOfModules_isInvertible (M a)
       obtain ⟨E, hz, _, e, he⟩ := exists_isFreeGenerator (M a) (x := z) (W := ⊤) (by trivial)
-      obtain ⟨V, hV, hpre⟩ := (i a).isClosedEmbedding.isInducing.isOpen_iff.mp E.1.isOpen
+      obtain ⟨V, hV, hpre⟩ := (i a).isClosedEmbedding.isInducing.isOpen_iff.mp E.val.isOpen
       let V' : Y.Opens := ⟨V, hV⟩
-      have hE : (i a) ⁻¹ᵁ V' = E.1 := TopologicalSpace.Opens.ext hpre
+      have hE : (i a) ⁻¹ᵁ V' = E.val := TopologicalSpace.Opens.ext hpre
       refine ⟨V', ?_, ?_⟩
       · change i a z ∈ V
         exact hpre.ge hz

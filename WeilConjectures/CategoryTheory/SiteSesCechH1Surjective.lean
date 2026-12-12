@@ -39,13 +39,13 @@ private lemma type_toPlus_surjective {C : Type u} [Category.{v} C]
   constructor
   intro X x
   obtain ⟨R, x, rfl⟩ := GrothendieckTopology.Plus.exists_rep x
-  refine J.superset_covering (fun Y f hf ↦ ⟨x.1 ⟨Y, f, hf⟩, ?_⟩) R.2
+  refine J.superset_covering (fun Y f hf ↦ ⟨x.val ⟨Y, f, hf⟩, ?_⟩) R.property
   open GrothendieckTopology.Plus in
     rw [toPlus_eq_mk, res_mk_eq_mk_pullback, eq_mk_iff_exists]
   refine ⟨R.pullback f, homOfLE le_top, 𝟙 _, ?_⟩
   ext ⟨Z, g, hg⟩
   simpa using!
-    x.2 { fst.hf := hf, snd.hf := R.1.downward_closed hf g, r.g₁ := g, r.g₂ := 𝟙 Z, .. }
+    x.property { fst.hf := hf, snd.hf := R.val.downward_closed hf g, r.g₁ := g, r.g₂ := 𝟙 Z, .. }
 
 private lemma type_toPlus_injective {C : Type u} [Category.{v} C]
     (J : GrothendieckTopology C) (P : Cᵒᵖ ⥤ Type (max u v r)) :
@@ -57,7 +57,7 @@ private lemma type_toPlus_injective {C : Type u} [Category.{v} C]
     rw [toPlus_eq_mk, toPlus_eq_mk, eq_mk_iff_exists] at h
   obtain ⟨W, h₁, h₂, eq⟩ := h
   exact J.superset_covering
-    (fun Y f hf ↦ congrFun (congrArg Subtype.val eq) ⟨Y, f, hf⟩) W.2
+    (fun Y f hf ↦ congrFun (congrArg Subtype.val eq) ⟨Y, f, hf⟩) W.property
 
 private lemma type_toSheafify_surjective {C : Type u} [Category.{v} C]
     (J : GrothendieckTopology C) (P : Cᵒᵖ ⥤ Type (max u v r)) :
@@ -118,18 +118,18 @@ private theorem site_ses_local_lifts
       (Presheaf.imageSieve_mem J.toGrothendieck S.g.hom s)
   let I := ULift.{w} (Σ Y : C, {a : Y ⟶ U // R a})
   let V : I → C := fun i ↦ i.down.1
-  let f : ∀ i : I, V i ⟶ U := fun i ↦ i.down.2.1
+  let f : ∀ i : I, V i ⟶ U := fun i ↦ i.down.2.val
   have hcov : Presieve.ofArrows V f ∈ J U := by
     have heq : Presieve.ofArrows V f = R := by
       funext Y a
       apply propext
       constructor
       · rintro ⟨i⟩
-        exact i.down.2.2
+        exact i.down.2.property
       · intro ha
         exact Presieve.ofArrows.mk (⟨⟨Y, a, ha⟩⟩ : I)
     rwa [heq]
-  exact ⟨I, V, f, hcov, fun i ↦ hle _ _ i.down.2.2⟩
+  exact ⟨I, V, f, hcov, fun i ↦ hle _ _ i.down.2.property⟩
 
 private lemma site_projection_ext {C : Type u} [Category.{v} C]
     {I : Type w} {U : C} {V : I → C} {f : ∀ i, V i ⟶ U}
@@ -242,7 +242,7 @@ theorem surjective_sections_of_site_cech_h1_vanishing
         Cov K W g ∧ ∀ k, ∃ (i : I) (t : W k ⟶ V i), t ≫ f i = g k)
     (hcech : ∀ (I : Type (max u v w)) (V : I → C) (f : ∀ i, V i ⟶ U),
       Cov I V f → ∀ (T : SiteCechComplex V f),
-        IsZero ((T.cohomologyFunctor 1).obj S.X₁.1)) :
+        IsZero ((T.cohomologyFunctor 1).obj S.X₁.obj)) :
     Function.Surjective (S.g.hom.app (op U)) := by
   classical
   have : PreservesFilteredColimitsOfSize.{max u v, max u v}

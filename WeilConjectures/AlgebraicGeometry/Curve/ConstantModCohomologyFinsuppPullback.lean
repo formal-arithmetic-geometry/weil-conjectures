@@ -194,6 +194,9 @@ theorem exists_constantModSheaf_cohomology_finsupp_pullback
     (constantModSheaf Λ X p))
   let A := X.constantZMod p
   let family : I → Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1} := fun _ ↦ A
+  have : Limits.HasColimitsOfShape (Discrete I)
+      (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) :=
+    Sheaf.instHasColimitsOfShape
   let e : (∐ family) ≅ K :=
     (Limits.PreservesCoproduct.iso T a).symm ≪≫ T.mapIso eM ≪≫
       (constantCommuteCompose X.smallEtaleTopology

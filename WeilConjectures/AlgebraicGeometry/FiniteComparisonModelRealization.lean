@@ -191,13 +191,15 @@ instance finiteComparisonProEtaleModelRealization_isEquivalence :
 
 /-- The etale model realization preserves addition. -/
 instance finiteComparisonEtaleModelRealization_additive :
-    (finiteComparisonEtaleModelRealization X A).Additive :=
-  Functor.additive_of_preserves_binary_products _
+    (finiteComparisonEtaleModelRealization X A).Additive := by
+  have := (finiteComparisonEtaleModelRealization X A).preservesZeroMorphisms_of_full
+  exact Functor.additive_of_preserves_binary_products _
 
 /-- The pro-etale model realization preserves addition. -/
 instance finiteComparisonProEtaleModelRealization_additive :
-    (finiteComparisonProEtaleModelRealization X A).Additive :=
-  Functor.additive_of_preserves_binary_products _
+    (finiteComparisonProEtaleModelRealization X A).Additive := by
+  have := (finiteComparisonProEtaleModelRealization X A).preservesZeroMorphisms_of_full
+  exact Functor.additive_of_preserves_binary_products _
 
 private theorem modelComparisonRingMap_unit :
     SheafOfModules.constantCoefficientUnit

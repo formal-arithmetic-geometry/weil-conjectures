@@ -104,7 +104,7 @@ theorem eq_zero_of_sum_eq_zero {κ : Type*} [Fintype κ] {x : κ → F}
   have hlt : v (∑ i ∈ Finset.univ.erase i₀, x i) < v (x i₀) := v.map_sum_lt h0 fun i hi => by
     rcases eq_or_ne (x i) 0 with h | h
     · rw [h, map_zero]
-      exact zero_lt_iff.2 h0
+      exact pos_iff_ne_zero.2 h0
     · exact lt_of_le_of_ne (hi₀ i (Finset.mem_univ i))
         (hx i i₀ (Finset.ne_of_mem_erase hi) h (v.ne_zero_iff.1 h0))
   have h' := congrArg v hsum
@@ -256,12 +256,12 @@ theorem Submodule.exists_sum_smul_add_pow_smul {R M ι : Type*} [CommRing R] [Ad
     (hm : ∀ y ∈ P, ∃ a : ι → R, ∃ y' ∈ P, y = ∑ j, a j • m j + ϖ • y') {y : M} (hy : y ∈ P) :
     ∃ b : ι → R, ∀ N : ℕ, ∃ z ∈ P, y = ∑ j, b j • m j + ϖ ^ N • z := by
   have hm' (y : P) : ∃ a : ι → R, ∃ y' : P, y = ∑ j, a j • (⟨m j, hmP j⟩ : P) + ϖ • y' := by
-    obtain ⟨a, y', hy'P, hy'⟩ := hm y y.2
+    obtain ⟨a, y', hy'P, hy'⟩ := hm y y.property
     exact ⟨a, ⟨y', hy'P⟩, Subtype.ext (by simpa using hy')⟩
   obtain ⟨b, hb⟩ := _root_.exists_sum_smul_add_pow_smul hR _ hm' ⟨y, hy⟩
   refine ⟨b, fun N => ?_⟩
   obtain ⟨z, hz⟩ := hb N
-  exact ⟨z, z.2, by simpa using congrArg Subtype.val hz⟩
+  exact ⟨z, z.property, by simpa using congrArg Subtype.val hz⟩
 
 namespace ValuationSubring
 
@@ -331,7 +331,7 @@ theorem exists_pow_lt_valuation [IsDomain R] [IsDiscreteValuationRing R] [IsFrac
     ∃ N : ℕ, 𝒪.valuation (algebraMap R F ϖ) ^ N < 𝒪.valuation y := by
   have hϖ1 := valuation_algebraMap_lt_one hO hϖ.not_isUnit
   have hϖ0 : 0 < 𝒪.valuation (algebraMap R F ϖ) := by
-    rw [zero_lt_iff, Valuation.ne_zero_iff, IsScalarTower.algebraMap_apply R K F]
+    rw [pos_iff_ne_zero, Valuation.ne_zero_iff, IsScalarTower.algebraMap_apply R K F]
     exact (map_ne_zero _).2 ((map_ne_zero_iff _ (IsFractionRing.injective R K)).2 hϖ.ne_zero)
   obtain ⟨c, hc⟩ := hval y hy
   rw [hc]
@@ -412,7 +412,7 @@ theorem exists_eq_sum_smul [IsDomain R] [IsDiscreteValuationRing R]
   have hϖK : algebraMap R K ϖ ≠ 0 :=
     (map_ne_zero_iff _ (IsFractionRing.injective R K)).2 hϖ.ne_zero
   have hϖ0 : 0 < 𝒪.valuation (algebraMap R F ϖ) := by
-    rw [zero_lt_iff, Valuation.ne_zero_iff, IsScalarTower.algebraMap_apply R K F]
+    rw [pos_iff_ne_zero, Valuation.ne_zero_iff, IsScalarTower.algebraMap_apply R K F]
     exact (map_ne_zero _).2 hϖK
   obtain ⟨M, hM⟩ : ∃ M : Submodule R F, ∀ y, y ∈ M ↔ y ∈ V ∧ 𝒪.valuation y ≤ 1 :=
     ⟨{ carrier := {y | y ∈ V ∧ 𝒪.valuation y ≤ 1}

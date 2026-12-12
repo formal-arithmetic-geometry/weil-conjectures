@@ -129,7 +129,7 @@ attribute [local irreducible] Scheme.Modules.tensorPullbackObj
 attribute [local implicit_reducible] Scheme.Modules.tensorPullback
 attribute [local instance_reducible] Scheme.Modules
 attribute [local implicit_reducible] Scheme.Modules.Hom DerivedCategory
-  HomotopyCategory DerivedCategory.Q DerivedCategory.Qh
+  DerivedCategory.Q DerivedCategory.Qh
   HomologicalComplexUpToQuasiIso.Qh
 
 private theorem pinnedSingle_comparison {X Y : Scheme.{u}} (f : X ⟶ Y) (M : Y.Modules) :

@@ -75,9 +75,8 @@ private theorem ordinaryTransport_square
 
 namespace AlgebraicGeometry.Scheme
 open ProjectionRestriction
-attribute [local implicit_reducible] resolving proEtaleFlatRepresentatives
-  Operation.left proEtaleRingDerivedPullbackFactors proEtaleCanonicalTensorComparison
-  CategoryTheory.Functor.map₂HomologicalComplex
+attribute [local implicit_reducible] resolving proEtaleFlatRepresentatives Operation.left
+  proEtaleRingDerivedPullbackFactors proEtaleCanonicalTensorComparison
 attribute [local irreducible] CategoryTheory.Functor.leftAdjoint
   CategoryTheory.presheafToSheaf SheafOfModules.monoidalCategory
   proEtaleOrdinaryTensorPullback

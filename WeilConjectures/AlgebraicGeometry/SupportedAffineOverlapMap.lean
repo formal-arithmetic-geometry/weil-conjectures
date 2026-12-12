@@ -144,7 +144,7 @@ theorem exists_supported_affine_overlap_map
     simpa only [bS, Iso.trans_inv, Iso.symm_inv, Functor.mapIso_inv, Category.assoc]
       using map_lift_transport L SV e d α bU b hα₀
   refine ⟨hA, hAT, B, b, q.symm ≪≫ bS.symm, hB, ?_, ?_⟩
-  · exact hBT (Subtype.val ⁻¹' T) (hT.preimage continuous_subtype_val) hQT
+  · exact hBT (Subtype.val ⁻¹' T) (hT.preimage continuous_subtypeVal) hQT
   · change SW.map a ≫ kW.hom.app E.obj =
       (q.inv ≫ bS.inv) ≫ SV.map b ≫ kV.hom.app E.obj
     calc

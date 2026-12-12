@@ -175,7 +175,7 @@ lemma Topology.IsConstructible.image_of_isEmbedding [NoetherianSpace Y] {f : X �
         obtain ⟨x, rfl⟩ : y ∈ range f := hUZ ▸ ⟨hy, hyZ⟩
         exact ⟨x, rfl⟩
     rw [this]
-    exact hZ.preimage continuous_subtype_val
+    exact hZ.preimage continuous_subtypeVal
   have h1 := hs.image_of_isClosedEmbedding hg (NoetherianSpace.isRetrocompact _)
   have h2 := h1.image_of_isOpenEmbedding hU.isOpenEmbedding_subtypeVal
     (NoetherianSpace.isRetrocompact _)

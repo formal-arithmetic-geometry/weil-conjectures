@@ -63,7 +63,7 @@ private lemma finiteLeg_native (ℓ : ℕ) [Fact ℓ.Prime]
       (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj
         (continuousMapRingSheaf T E)).obj.obj V) (x : V.unop.left) :
     (((((padicAlgClSheafCocone T ℓ).ι.app E ≫
-      padicAlgClSheafToAdicConstantSheaf T ℓ).hom.app V) s).down.1 x) =
+      padicAlgClSheafToAdicConstantSheaf T ℓ).hom.app V) s).down.val x) =
         (s.down x : PadicAlgCl ℓ) := by
   have h := padicSubfieldSheafToPadicAlgClSheaf_comp_iso_hom_app T ℓ E V s
   exact congrArg (fun f : C(V.unop.left, PadicAlgCl ℓ) ↦ f x) h
@@ -100,12 +100,12 @@ theorem finiteCondensedNativeLeg (A : FiniteCondensedData l X)
   apply Subtype.ext
   apply ContinuousMap.ext
   intro x
-  change (C.rationalInclusion.hom.app U ((A.closure.finiteIso E).hom.hom.app U s)).down.1 x =
-    (((padicSubfieldRingObjToPadicAlgCl X l E ≫ condensedNativeMap l X).hom.app U s).down.1 x)
+  change (C.rationalInclusion.hom.app U ((A.closure.finiteIso E).hom.hom.app U s)).down.val x =
+    (((padicSubfieldRingObjToPadicAlgCl X l E ≫ condensedNativeMap l X).hom.app U s).down.val x)
   have hr := C.rationalInclusion_normalized U
     ((A.closure.finiteIso E).hom.hom.app U s) x
   have hc := congrArg (fun f : ProEtale.padicSubfieldRingObj X l E ⟶ abRing l X ↦
-    ((f.hom.app U s).down.1 x)) hfac
+    ((f.hom.app U s).down.val x)) hfac
   have hv := finiteLeg_native l X E U ((chartComparison X E.val).hom.app U s) x
   exact hr.trans ((congrArg (fun y : E.val ↦ (y : PadicAlgCl l))
     (A.closure.finite_normalization E U s x)).trans (hv.symm.trans hc.symm))

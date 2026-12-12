@@ -40,7 +40,7 @@ theorem smooth_conormal_sequence_exact
           (ofSurjective (IsScalarTower.toAlgHom A B C) hβ).Cotangent,
         (∀ (a : (ofSurjective (Algebra.ofId A C) hπ).ker)
           (b : (ofSurjective (IsScalarTower.toAlgHom A B C) hβ).ker),
-          (b.1 : B) = algebraMap A B (a.1 : A) →
+          (b.val : B) = algebraMap A B (a.val : A) →
             u (Cotangent.mk a) = Cotangent.mk b) ∧
         Function.Injective u ∧
         Function.Exact u
@@ -131,7 +131,7 @@ theorem smooth_conormal_sequence_exact
       change Q.cotangentComplex (Cotangent.map i (Cotangent.mk a)) = 0
       rw [Cotangent.map_mk, cotangentComplex_mk]
       change TensorProduct.tmul Q.Ring (1 : C)
-        (KaehlerDifferential.D A Q.Ring (algebraMap A Q.Ring a.1)) = 0
+        (KaehlerDifferential.D A Q.Ring (algebraMap A Q.Ring a.val)) = 0
       simp
     · intro x hx
       let f := Q.toInfinitesimal

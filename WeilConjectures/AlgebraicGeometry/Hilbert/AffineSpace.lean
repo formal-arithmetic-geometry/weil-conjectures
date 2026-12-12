@@ -106,7 +106,7 @@ variable {n : Type u} {S : Scheme.{u}} {d : ℕ}
 /-- The ideal of `Γ(T)[n]` of a point of the Hilbert functor of `𝔸(n; S)` over an affine `T`. -/
 private noncomputable def hilbIdeal {T : Over S} [IsAffine T.left]
     (x : (hilbertPresheaf (𝔸(n; S) ↘ S) d).obj (op T)) : Ideal (MvPolynomial n Γ(T.left, ⊤)) :=
-  (x.1.ideal ⟨⊤, isAffineOpen_top _⟩).comap (AffineSpace.toΓPullback n T.hom)
+  (x.val.ideal ⟨⊤, isAffineOpen_top _⟩).comap (AffineSpace.toΓPullback n T.hom)
 
 /-- `toΓPullback` as a ring isomorphism. -/
 private noncomputable def toΓPullbackEquiv (T : Over S) [IsAffine T.left] :
@@ -132,7 +132,7 @@ private lemma hilbIdeal_injective {T : Over S} [IsAffine T.left] :
 private lemma hilbCond_hilbIdeal {T : Over S} [IsAffine T.left]
     (x : (hilbertPresheaf (𝔸(n; S) ↘ S) d).obj (op T)) :
     HilbCond d (algebraMap Γ(T.left, ⊤) (MvPolynomial n Γ(T.left, ⊤) ⧸ hilbIdeal x)) := by
-  have h := (isHilbertSubscheme_iff_of_isAffine _ d T x.1).1 x.2
+  have h := (isHilbertSubscheme_iff_of_isAffine _ d T x.val).1 x.property
   exact (hilbCond_quotient_iff (toΓPullbackEquiv T) _ (toΓPullbackEquiv_comp_C T) _).1 h
 
 /-- The point of the Hilbert functor with a given ideal of `Γ(T)[n]`. -/
@@ -158,7 +158,7 @@ private lemma hilbIdeal_map {T W : Over S} [IsAffine T.left] [IsAffine W.left] (
     (x : (hilbertPresheaf (𝔸(n; S) ↘ S) d).obj (op T)) :
     hilbIdeal ((hilbertPresheaf (𝔸(n; S) ↘ S) d).map a.op x) =
       (hilbIdeal x).map (MvPolynomial.map a.left.appTop.hom) := by
-  have hT : x.1.ideal ⟨⊤, isAffineOpen_top _⟩ =
+  have hT : x.val.ideal ⟨⊤, isAffineOpen_top _⟩ =
       (hilbIdeal x).map (AffineSpace.toΓPullback n T.hom) :=
     (Ideal.map_comap_of_surjective _ (AffineSpace.toΓPullback_bijective n T.hom).2 _).symm
   generalize hilbIdeal x = K at hT
@@ -257,7 +257,8 @@ private lemma isQuotientBasis_map_quotientBasisIdeal {R : Type u} [CommRing R]
     (hφ : φ.comp (algebraMap R (MvPolynomial.QuotientBasisRing w)) = algebraMap R A) :
     MvPolynomial.IsQuotientBasis w
       ((MvPolynomial.quotientBasisIdeal w).map (MvPolynomial.map φ)) :=
-  (MvPolynomial.quotientBasisEquiv w A ⟨φ, fun r ↦ RingHom.congr_fun hφ r⟩).2
+  (MvPolynomial.quotientBasisEquiv w A
+    { toRingHom := φ, commutes' := fun r ↦ RingHom.congr_fun hφ r }).property
 
 /-- An algebra map is determined by the extension of the universal ideal along it. -/
 private lemma eq_of_map_quotientBasisIdeal_eq {R : Type u} [CommRing R]
@@ -268,7 +269,8 @@ private lemma eq_of_map_quotientBasisIdeal_eq {R : Type u} [CommRing R]
     (h : (MvPolynomial.quotientBasisIdeal w).map (MvPolynomial.map φ) =
       (MvPolynomial.quotientBasisIdeal w).map (MvPolynomial.map ψ)) : φ = ψ := by
   have := (MvPolynomial.quotientBasisEquiv w A).injective
-    (a₁ := ⟨φ, fun r ↦ RingHom.congr_fun hφ r⟩) (a₂ := ⟨ψ, fun r ↦ RingHom.congr_fun hψ r⟩)
+    (a₁ := { toRingHom := φ, commutes' := fun r ↦ RingHom.congr_fun hφ r })
+    (a₂ := { toRingHom := ψ, commutes' := fun r ↦ RingHom.congr_fun hψ r })
     (Subtype.ext h)
   exact congrArg AlgHom.toRingHom this
 

@@ -160,21 +160,21 @@ theorem homOfSections_eq_SpecMap_comp {k K : Type u} [Field k] [Field K] (φ : k
       rfl
     have h₂ := homOfSections_resLE_standardOpenIso_hom (Spec.map (CommRingCat.ofHom φ)) s hs
       ⟨0⟩
-    have h₃ : (Spec (.of K)).divBasicOpen (s j.1) (s ⟨0⟩) =
+    have h₃ : (Spec (.of K)).divBasicOpen (s j.val) (s ⟨0⟩) =
         ((Spec (.of K)).basicOpen (s ⟨0⟩)).ι.appTop ((Scheme.ΓSpecIso _).inv t) := by
-      have hj : j.1 = ⟨1⟩ := by
+      have hj : j.val = ⟨1⟩ := by
         obtain ⟨⟨a⟩, ha⟩ := j
         have : a = 1 := by grind
         subst this; rfl
       have h1 : ((Spec (.of K)).basicOpen (s ⟨0⟩)).ι.appTop (s ⟨0⟩) = 1 :=
         (congrArg _ hs0).trans (map_one _)
-      have := Scheme.divBasicOpen_mul_self (Spec (.of K)) (s j.1) (s ⟨0⟩)
+      have := Scheme.divBasicOpen_mul_self (Spec (.of K)) (s j.val) (s ⟨0⟩)
       rw [h1, mul_one] at this
       rw [this, hj]
       rfl
     have hr : r = inv ((Spec (.of K)).basicOpen (s ⟨0⟩)).ι ≫ AffineSpace.homOfVector
         (((Spec (.of K)).basicOpen (s ⟨0⟩)).ι ≫ Spec.map (CommRingCat.ofHom φ))
-        (fun j ↦ (Spec (.of K)).divBasicOpen (s j.1) (s ⟨0⟩)) ≫
+        (fun j ↦ (Spec (.of K)).divBasicOpen (s j.val) (s ⟨0⟩)) ≫
         (AffineSpace.SpecIso {j : ULift.{u} (Fin 2) // j ≠ ⟨0⟩} (.of k)).hom := by
       simp only [r, ← h₂, Category.assoc]
     rw [hr, Scheme.Hom.comp_appTop, Scheme.Hom.comp_appTop, CommRingCat.comp_apply,
@@ -250,10 +250,10 @@ theorem homOfSections_eq_SpecMap_comp_of_ne_zero {k K : Type u} [Field k] [Field
         ← Scheme.Hom.comp_appTop, Iso.hom_inv_id, Scheme.Hom.id_appTop]
       rfl
     have h₂ := homOfSections_resLE_standardOpenIso_hom (Spec.map (CommRingCat.ofHom φ)) s hs i
-    have h₃ : (Spec (.of K)).divBasicOpen (s j.1) (s i) =
+    have h₃ : (Spec (.of K)).divBasicOpen (s j.val) (s i) =
         ((Spec (.of K)).basicOpen (s i)).ι.appTop ((Scheme.ΓSpecIso _).inv (v j / v i)) := by
       have hu := (Spec (.of K)).isUnit_ι_appTop_basicOpen (s i)
-      have := Scheme.divBasicOpen_mul_self (Spec (.of K)) (s j.1) (s i)
+      have := Scheme.divBasicOpen_mul_self (Spec (.of K)) (s j.val) (s i)
       refine hu.mul_right_cancel (this.trans ?_)
       rw [← map_mul, ← map_mul, div_mul_cancel₀ _ hvi]
     have hr : r = inv ((Spec (.of K)).basicOpen (s i)).ι ≫
@@ -335,21 +335,21 @@ theorem not_isClosed_homOfSections {k K : Type u} [Field k] [Field K] (φ : k �
       rfl
     have h₂ := homOfSections_resLE_standardOpenIso_hom (Spec.map (CommRingCat.ofHom φ)) s hs
       ⟨0⟩
-    have h₃ : (Spec (.of K)).divBasicOpen (s j.1) (s ⟨0⟩) =
+    have h₃ : (Spec (.of K)).divBasicOpen (s j.val) (s ⟨0⟩) =
         ((Spec (.of K)).basicOpen (s ⟨0⟩)).ι.appTop ((Scheme.ΓSpecIso _).inv t) := by
-      have hj : j.1 = ⟨1⟩ := by
+      have hj : j.val = ⟨1⟩ := by
         obtain ⟨⟨a⟩, ha⟩ := j
         have : a = 1 := by grind
         subst this; rfl
       have h1 : ((Spec (.of K)).basicOpen (s ⟨0⟩)).ι.appTop (s ⟨0⟩) = 1 :=
         (congrArg _ hs0).trans (map_one _)
-      have := Scheme.divBasicOpen_mul_self (Spec (.of K)) (s j.1) (s ⟨0⟩)
+      have := Scheme.divBasicOpen_mul_self (Spec (.of K)) (s j.val) (s ⟨0⟩)
       rw [h1, mul_one] at this
       rw [this, hj]
       rfl
     have hr : r = inv ((Spec (.of K)).basicOpen (s ⟨0⟩)).ι ≫ AffineSpace.homOfVector
         (((Spec (.of K)).basicOpen (s ⟨0⟩)).ι ≫ Spec.map (CommRingCat.ofHom φ))
-        (fun j ↦ (Spec (.of K)).divBasicOpen (s j.1) (s ⟨0⟩)) ≫
+        (fun j ↦ (Spec (.of K)).divBasicOpen (s j.val) (s ⟨0⟩)) ≫
         (AffineSpace.SpecIso {j : ULift.{u} (Fin 2) // j ≠ ⟨0⟩} (.of k)).hom := by
       simp only [r, ← h₂, Category.assoc]
     rw [hr, Scheme.Hom.comp_appTop, Scheme.Hom.comp_appTop, CommRingCat.comp_apply,

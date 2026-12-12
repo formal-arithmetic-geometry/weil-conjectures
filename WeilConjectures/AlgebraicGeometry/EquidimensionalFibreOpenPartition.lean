@@ -83,9 +83,9 @@ theorem exists_equidimensional_fibre_open_partition_of_depth_eq_ringKrullDim
       rw [← hzy]
       exact hVdim n y hz
     · obtain ⟨z, _⟩ := hC.1.nonempty
-      have hzV : f.fiberι t z.1 ∈ V n := z.property
-      have hzt : f (f.fiberι t z.1) = t := by
-        simpa using (f.fiberHomeo t z.1).property
+      have hzV : f.fiberι t z.val ∈ V n := z.property
+      have hzt : f (f.fiberι t z.val) = t := by
+        simpa using (f.fiberHomeo t z.val).property
       exact (ht (hzt ▸ (hW _ (hVW n hzV)).1)).elim
 
 end AlgebraicGeometry

@@ -54,9 +54,9 @@ theorem homTensorSummandRestriction_ext
   intro f g h
   let T := CochainComplex.mapBifunctor K L (curriedTensor Mod)
   let I := {x : ℤ × ℤ // x.1 + x.2 = t}
-  let M : I → Mod := fun x ↦ K.X x.1.1 ⊗ L.X x.1.2
+  let M : I → Mod := fun x ↦ K.X x.val.1 ⊗ L.X x.val.2
   let c : Limits.Cofan M := Limits.Cofan.mk (T.X t) (fun x ↦
-    CochainComplex.ιMapBifunctor K L (curriedTensor Mod) x.1.1 x.1.2 t x.2)
+    CochainComplex.ιMapBifunctor K L (curriedTensor Mod) x.val.1 x.val.2 t x.property)
   have hc : Limits.IsColimit c := by
     refine Limits.Cofan.IsColimit.mk c
       (fun s ↦ HomologicalComplex.mapBifunctorDesc
@@ -65,7 +65,7 @@ theorem homTensorSummandRestriction_ext
     · intro s x
       exact HomologicalComplex.ι_mapBifunctorDesc
         (K₁ := K) (K₂ := L) (F := curriedTensor Mod)
-        (fun p q hpq ↦ s.inj ⟨(p, q), hpq⟩) x.1.1 x.1.2 x.2
+        (fun p q hpq ↦ s.inj ⟨(p, q), hpq⟩) x.val.1 x.val.2 x.property
     · intro s m hm
       apply HomologicalComplex.mapBifunctor.hom_ext
       intro p q hpq

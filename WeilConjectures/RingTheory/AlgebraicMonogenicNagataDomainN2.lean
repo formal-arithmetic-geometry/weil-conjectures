@@ -12,6 +12,7 @@ import WeilConjectures.RingTheory.FiniteOverNagata
 import WeilConjectures.RingTheory.IsN1AdjoinSingleton
 import WeilConjectures.RingTheory.NagataDomainN2
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.RingTheory.TensorProduct.Finite
 
 /-!
 # Algebraic monogenic extensions of Nagata domains are Japanese
@@ -140,10 +141,10 @@ theorem isN2_of_algebraic_monogenic_nagata_domain (A B : Type u) [CommRing A] [I
     isN1_adjoin_singleton_of_isNagataRing C M hC (algebraMap B M x)
   have : Module.Finite B (integralClosure T M) := Module.Finite.trans T _
   let q : integralClosure T M →ₗ[B] integralClosure B M :=
-    { toFun := fun z ↦ ⟨z.1, isIntegral_trans z.1 z.2⟩
+    { toFun := fun z ↦ ⟨z.val, isIntegral_trans z.val z.property⟩
       map_add' := fun _ _ ↦ rfl
       map_smul' := fun _ _ ↦ rfl }
   have hq : Function.Surjective q := by
     intro z
-    exact ⟨⟨z.1, z.2.tower_top⟩, rfl⟩
+    exact ⟨⟨z.val, z.property.tower_top⟩, rfl⟩
   exact Module.Finite.of_surjective q hq

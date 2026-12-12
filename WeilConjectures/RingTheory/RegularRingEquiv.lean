@@ -84,7 +84,7 @@ private theorem geometricRegular_of_equiv
   let : Algebra k l := e.toRingHom.toAlgebra
   let : Algebra k L := ((algebraMap l L).comp e.toRingHom).toAlgebra
   let : IsScalarTower k l L := IsScalarTower.of_algebraMap_eq' rfl
-  let E : k ≃ₐ[k] l := { e with commutes' := fun _ ↦ rfl }
+  let E : k ≃ₐ[k] l := .ofCommutes e fun _ ↦ rfl
   let : Module.Finite k l := e.finite
   let : Module.Finite k L := Module.Finite.trans l L
   let : IsPurelyInseparable k l := E.isPurelyInseparable

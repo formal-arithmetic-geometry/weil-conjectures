@@ -106,7 +106,7 @@ private theorem finite_stalk_from_affine {X : Scheme.{u}} (F : X.Modules)
     obtain ⟨w, rfl⟩ := e.surjective z
     induction w using LocalizedModule.induction_on with
     | h m t =>
-        have ht : IsUnit (X.presheaf.germ U x hx t.1) :=
+        have ht : IsUnit (X.presheaf.germ U x hx t.val) :=
           IsLocalization.map_units (X.presheaf.stalk x) t
         apply (N.smul_mem_iff_of_isUnit ht).mp
         rw [he m t]

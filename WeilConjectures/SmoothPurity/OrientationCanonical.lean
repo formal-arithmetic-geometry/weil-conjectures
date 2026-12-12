@@ -95,9 +95,9 @@ along `𝒪_E ⟶ E ⟶ ℚ̄_ℓ` and the comparisons `T(𝒪_{E,X}(d)[2d]) ≅
 (`extendScalarsIntegralTateTwistBoundedConstructibleIso`) and `T(Rf^! 𝒪_{E,Y}) ≅ Rf^! ℚ̄_ℓ,Y`
 (`integersToPadicAlgClUpperShriekUnitIso`). -/
 noncomputable def extendScalarsIntegralOrientation
-    (φ₀ : (shiftFunctor (Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) (2 * d : ℤ)).obj
-        (integralTateTwistBoundedConstructible ℓ E.1 X.hom d) ⟶
-      (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 f).obj (𝟙_ _)) :
+    (φ₀ : (shiftFunctor (Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) (2 * d : ℤ)).obj
+        (integralTateTwistBoundedConstructible ℓ E.val X.hom d) ⟶
+      (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val f).obj (𝟙_ _)) :
     boundedConstructibleTateTwist ℓ X d (2 * d) ⟶
       (boundedConstructibleUpperShriek ℓ f).obj
         (𝟙_ (Dᵇc(Y.left)⟦Profinite.padicAlgClRingObj ℓ⟧)) :=
@@ -107,9 +107,9 @@ noncomputable def extendScalarsIntegralOrientation
 
 /-- The extension of scalars of an isomorphism is an isomorphism. -/
 instance isIso_extendScalarsIntegralOrientation
-    (φ₀ : (shiftFunctor (Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) (2 * d : ℤ)).obj
-        (integralTateTwistBoundedConstructible ℓ E.1 X.hom d) ⟶
-      (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 f).obj (𝟙_ _)) [IsIso φ₀] :
+    (φ₀ : (shiftFunctor (Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) (2 * d : ℤ)).obj
+        (integralTateTwistBoundedConstructible ℓ E.val X.hom d) ⟶
+      (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val f).obj (𝟙_ _)) [IsIso φ₀] :
     IsIso (extendScalarsIntegralOrientation ℓ E f d φ₀) := by
   rw [extendScalarsIntegralOrientation]
   infer_instance
@@ -123,7 +123,7 @@ theorem nonempty_iso_tateTwist_upperShriekUnit [SmoothOfRelativeDimension d f.le
       (boundedConstructibleUpperShriek ℓ f).obj
         (𝟙_ (Dᵇc(Y.left)⟦Profinite.padicAlgClRingObj ℓ⟧))) := by
   let E : PadicAlgCl.FiniteIntermediateField ℓ := ⟨⊥, inferInstance⟩
-  obtain ⟨e⟩ := nonempty_iso_integralTateTwist_upperShriekUnit (ℓ := ℓ) (E := E.1) f d
+  obtain ⟨e⟩ := nonempty_iso_integralTateTwist_upperShriekUnit (ℓ := ℓ) (E := E.val) f d
   exact ⟨asIso (extendScalarsIntegralOrientation ℓ E f d e.hom)⟩
 
 /-- The **canonical finite orientation**, read on the small étale site: modulo `ℓⁿ`, the
@@ -134,39 +134,39 @@ with `Λ_X(d)[2d]` and `Rf^! Λ_Y`, `Λ = 𝒪_E ⧸ ℓⁿ`, and the isomorphis
 orientation `Rf^! Λ_Y ≅ Λ_X(d)[2d]` of the diagonal argument (`Etale.dualizingComplexTwistShiftIso`,
 for the Kummer classes of `μ_{ℓⁿ} ⊗ Λ`). -/
 noncomputable def etaleReductionSmoothOrientationIso (n : ℕ) [SmoothOfRelativeDimension d f.left] :
-    (shiftFunctor _ (2 * d : ℤ)).obj ((finiteEtaleReading ℓ E.1 n X).obj
-        ((boundedConstructibleIntegersModPowReduction X.left ℓ E.1 n).obj
-          (integralTateTwistBoundedConstructible ℓ E.1 X.hom d))) ≅
-      (finiteEtaleReading ℓ E.1 n X).obj
-        ((boundedConstructibleIntegersModPowReduction X.left ℓ E.1 n).obj
-          ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 f).obj (𝟙_ _))) :=
+    (shiftFunctor _ (2 * d : ℤ)).obj ((finiteEtaleReading ℓ E.val n X).obj
+        ((boundedConstructibleIntegersModPowReduction X.left ℓ E.val n).obj
+          (integralTateTwistBoundedConstructible ℓ E.val X.hom d))) ≅
+      (finiteEtaleReading ℓ E.val n X).obj
+        ((boundedConstructibleIntegersModPowReduction X.left ℓ E.val n).obj
+          ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val f).obj (𝟙_ _))) :=
   haveI := HasCompactification.of_over f
-  haveI : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 n) X.left :=
+  haveI : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) X.left :=
     HasInvertibleExponent.of_hom X.hom
-  haveI : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 n) Y.left :=
+  haveI : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) Y.left :=
     HasInvertibleExponent.of_hom Y.hom
   (shiftFunctor _ (2 * d : ℤ)).mapIso
-      (etaleReductionIntegralTateTwistIso ℓ E.1 n X d ≪≫ (λ_ _).symm) ≪≫
-    (Etale.dualizingComplexTwistShiftIso (integersModPowCoeff.{u} ℓ E.1 n) f.left d
+      (etaleReductionIntegralTateTwistIso ℓ E.val n X d ≪≫ (λ_ _).symm) ≪≫
+    (Etale.dualizingComplexTwistShiftIso (integersModPowCoeff.{u} ℓ E.val n) f.left d
       Y.hom).symm ≪≫
-    ((etaleReductionUpperShriekIso ℓ E.1 n f).app (𝟙_ _) ≪≫
-      (Etale.rightDerivedUpperShriek (integersModPowCoeff.{u} ℓ E.1 n) f.left).mapIso
-        (etaleReductionUnitIso ℓ E.1 n Y)).symm
+    ((etaleReductionUpperShriekIso ℓ E.val n f).app (𝟙_ _) ≪≫
+      (Etale.rightDerivedUpperShriek (integersModPowCoeff.{u} ℓ E.val n) f.left).mapIso
+        (etaleReductionUnitIso ℓ E.val n Y)).symm
 
 /-- A morphism `φ₀ : 𝒪_{E,X}(d)[2d] ⟶ Rf^! 𝒪_{E,Y}` **lifts the canonical finite orientations**
 if for every `n ≥ 1` its reduction modulo `ℓⁿ`, read on the small étale site, is the canonical
 finite orientation `etaleReductionSmoothOrientationIso` (through the commutation of the
 reduction and the étale reading with the shift). -/
 def IsIntegralSmoothOrientation [SmoothOfRelativeDimension d f.left]
-    (φ₀ : (shiftFunctor (Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) (2 * d : ℤ)).obj
-        (integralTateTwistBoundedConstructible ℓ E.1 X.hom d) ⟶
-      (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 f).obj (𝟙_ _)) : Prop :=
-  ∀ n : ℕ, (finiteEtaleReading ℓ E.1 (n + 1) X).map
-      ((boundedConstructibleIntegersModPowReduction X.left ℓ E.1 (n + 1)).map φ₀) =
-    (finiteEtaleReading ℓ E.1 (n + 1) X).map
-        (boundedConstructibleIntegersModPowReductionShiftIso ℓ E.1 (n + 1) X.left _
+    (φ₀ : (shiftFunctor (Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) (2 * d : ℤ)).obj
+        (integralTateTwistBoundedConstructible ℓ E.val X.hom d) ⟶
+      (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val f).obj (𝟙_ _)) : Prop :=
+  ∀ n : ℕ, (finiteEtaleReading ℓ E.val (n + 1) X).map
+      ((boundedConstructibleIntegersModPowReduction X.left ℓ E.val (n + 1)).map φ₀) =
+    (finiteEtaleReading ℓ E.val (n + 1) X).map
+        (boundedConstructibleIntegersModPowReductionShiftIso ℓ E.val (n + 1) X.left _
           (2 * d : ℤ)).hom ≫
-      ((finiteEtaleReading ℓ E.1 (n + 1) X).commShiftIso (2 * d : ℤ)).hom.app _ ≫
+      ((finiteEtaleReading ℓ E.val (n + 1) X).commShiftIso (2 * d : ℤ)).hom.app _ ≫
       (etaleReductionSmoothOrientationIso ℓ E f d (n + 1)).hom
 
 /-- A morphism `φ : ℚ̄_ℓ,X(d)[2d] ⟶ Rf^! ℚ̄_ℓ,Y` is the **canonical orientation** of `f` (smooth

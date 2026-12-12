@@ -40,21 +40,21 @@ theorem finiteAffineCechModel_flatOver {X T : Scheme.{u}} (f : X ⟶ T)
   let p := f ≫ T.toSpecΓ
   have hp : F.IsFlatOver p := by
     intro W U e
-    let W1 : T.affineOpens := ⟨T.toSpecΓ ⁻¹ᵁ W.1, W.2.preimage_of_isIso T.toSpecΓ⟩
-    have e1 : U.1 ≤ f ⁻¹ᵁ W1.1 := by
-      change U.1 ≤ f ⁻¹ᵁ (T.toSpecΓ ⁻¹ᵁ W.1)
+    let W1 : T.affineOpens := ⟨T.toSpecΓ ⁻¹ᵁ W.val, W.property.preimage_of_isIso T.toSpecΓ⟩
+    have e1 : U.val ≤ f ⁻¹ᵁ W1.val := by
+      change U.val ≤ f ⁻¹ᵁ (T.toSpecΓ ⁻¹ᵁ W.val)
       simpa [p, Scheme.Hom.comp_preimage] using e
-    let φ := T.toSpecΓ.app W.1
-    let ψ := f.appLE W1.1 U.1 e1
-    let : Module Γ(T, W1.1) Γ(F, U.1) := Module.compHom _ ψ.hom
-    have : Module.Flat Γ(T, W1.1) Γ(F, U.1) := hF W1 U e1
-    let : Algebra Γ(Spec Γ(T, ⊤), W.1) Γ(T, W1.1) := φ.hom.toAlgebra
-    have : Module.Flat Γ(Spec Γ(T, ⊤), W.1) Γ(T, W1.1) :=
+    let φ := T.toSpecΓ.app W.val
+    let ψ := f.appLE W1.val U.val e1
+    let : Module Γ(T, W1.val) Γ(F, U.val) := Module.compHom _ ψ.hom
+    have : Module.Flat Γ(T, W1.val) Γ(F, U.val) := hF W1 U e1
+    let : Algebra Γ(Spec Γ(T, ⊤), W.val) Γ(T, W1.val) := φ.hom.toAlgebra
+    have : Module.Flat Γ(Spec Γ(T, ⊤), W.val) Γ(T, W1.val) :=
       RingHom.Flat.of_bijective (ConcreteCategory.bijective_of_isIso φ)
-    let : Module Γ(Spec Γ(T, ⊤), W.1) Γ(F, U.1) := Module.compHom _ φ.hom
-    let : IsScalarTower Γ(Spec Γ(T, ⊤), W.1) Γ(T, W1.1) Γ(F, U.1) :=
+    let : Module Γ(Spec Γ(T, ⊤), W.val) Γ(F, U.val) := Module.compHom _ φ.hom
+    let : IsScalarTower Γ(Spec Γ(T, ⊤), W.val) Γ(T, W1.val) Γ(F, U.val) :=
       ⟨fun a b m ↦ mul_smul _ _ _⟩
-    have hh := Module.Flat.trans Γ(Spec Γ(T, ⊤), W.1) Γ(T, W1.1) Γ(F, U.1)
+    have hh := Module.Flat.trans Γ(Spec Γ(T, ⊤), W.val) Γ(T, W1.val) Γ(F, U.val)
     simpa only [Scheme.Hom.comp_appLE] using hh
   let C := alternatingCechComplex V F.presheafModuleCat
   let M := (ModuleCat.restrictScalars (((Scheme.ΓSpecIso A).inv ≫ p.appTop).hom)).obj

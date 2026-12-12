@@ -49,7 +49,7 @@ noncomputable def boundedContinuousMaps (T : Type*) [TopologicalSpace T] :
       have hl : (l : E) ∈ integers l E := natCast_mem (integers l E) l
       have : (l : E) ^ (n + m) * (f + g) x =
           (l : E) ^ m * ((l : E) ^ n * f x) + (l : E) ^ n * ((l : E) ^ m * g x) := by
-        rw [ContinuousMap.add_apply]
+        rw [add_apply]
         ring
       rw [this]
       exact add_mem (mul_mem (pow_mem hl m) (hf x)) (mul_mem (pow_mem hl n) (hg x))
@@ -65,8 +65,8 @@ noncomputable def boundedContinuousMapsComp {T T' : Type*} [TopologicalSpace T]
     letI := normedFieldOfAlgebra l E
     boundedContinuousMaps l E T →+ boundedContinuousMaps l E T' :=
   letI := normedFieldOfAlgebra l E
-  { toFun f := ⟨f.1.comp g, by
-      obtain ⟨n, hn⟩ := f.2
+  { toFun f := ⟨f.val.comp g, by
+      obtain ⟨n, hn⟩ := f.property
       exact ⟨n, fun x ↦ hn (g x)⟩⟩
     map_zero' := rfl
     map_add' _ _ := rfl }
@@ -77,10 +77,10 @@ noncomputable def boundedOfIntegers (n : ℕ) (T : Type*) [TopologicalSpace T] :
     C(T, integers l E) →+ boundedContinuousMaps l E T :=
   letI := normedFieldOfAlgebra l E
   { toFun f := ⟨⟨fun x ↦ ((l : E) ^ n)⁻¹ * (f x : E),
-        continuous_const.mul (continuous_subtype_val.comp f.continuous)⟩, n, fun x ↦ by
+        continuous_const.mul (continuous_subtypeVal.comp f.continuous)⟩, n, fun x ↦ by
       rw [ContinuousMap.coe_mk, mul_inv_cancel_left₀ (pow_ne_zero n
         (natCast_ne_zero_of_algebra (l := l) (E := E)))]
-      exact (f x).2⟩
+      exact (f x).property⟩
     map_zero' := by
       ext x
       simp
@@ -233,16 +233,16 @@ lemma w_boundedToContinuousMap :
     rw [Subtype.ext h']
   · refine ProEt.mem_topology_of_isOpenImmersion U _
       (fun i : U.left.affineOpens ↦
-        overOpens (P := @WeaklyEtale) (fun _ _ ↦ inferInstance) U i.1)
-      (fun i ↦ overOpensι (P := @WeaklyEtale) (fun _ _ ↦ inferInstance) U i.1) (fun i ↦ by
-        exact inferInstanceAs (IsOpenImmersion i.1.ι)) (fun x ↦ ?_) fun i ↦ ?_
+        overOpens (P := @WeaklyEtale) (fun _ _ ↦ inferInstance) U i.val)
+      (fun i ↦ overOpensι (P := @WeaklyEtale) (fun _ _ ↦ inferInstance) U i.val) (fun i ↦ by
+        exact inferInstanceAs (IsOpenImmersion i.val.ι)) (fun x ↦ ?_) fun i ↦ ?_
     · obtain ⟨W, hW, hxW, -⟩ := (TopologicalSpace.Opens.isBasis_iff_nbhd.1
         U.left.isBasis_affineOpens) (show x ∈ (⊤ : U.left.Opens) from trivial)
       exact ⟨⟨W, hW⟩, ⟨x, hxW⟩, rfl⟩
-    · have : CompactSpace (i.1 : U.left.Opens) :=
-        isCompact_iff_compactSpace.1 i.2.isCompact
-      exact ⟨ULift.up ⟨s.down.comp i.1.ι.base.hom,
-        mem_boundedContinuousMaps_of_compactSpace l E (T := (i.1 : U.left.Opens)) _⟩, rfl⟩
+    · have : CompactSpace (i.val : U.left.Opens) :=
+        isCompact_iff_compactSpace.1 i.property.isCompact
+      exact ⟨ULift.up ⟨s.down.comp i.val.ι.base.hom,
+        mem_boundedContinuousMaps_of_compactSpace l E (T := (i.val : U.left.Opens)) _⟩, rfl⟩
 
 /-- The cocone `ℓ⁻ⁿ : 𝒪_{E,X} ⟶ E_X` over the tower `𝒪_{E,X} --ℓ--> 𝒪_{E,X} --ℓ--> ⋯`. -/
 noncomputable def padicSubfieldSheafCocone :
@@ -272,7 +272,7 @@ noncomputable def isColimitPadicSubfieldSheafCocone :
   let α : (D ⋙ sheafToPresheaf _ _) ⋙ presheafToSheaf _ _ ≅ D :=
     NatIso.ofComponents (fun n ↦ asIso ((sheafificationAdjunction _ _).counit.app (D.obj n)))
       fun f ↦ (sheafificationAdjunction _ _).counit.naturality (D.map f)
-  refine (IsColimit.precomposeHomEquiv α _).1 ?_
+  refine (IsColimit.precomposeHomEquiv α _).toFun ?_
   refine IsColimit.ofIsoColimit (isColimitOfPreserves (presheafToSheaf _ Ab.{u + 1})
     (isColimitBoundedPresheafCocone X l E)) (Cocone.ext
       (asIso ((presheafToSheaf _ _).map (boundedToContinuousMap X l E)) ≪≫

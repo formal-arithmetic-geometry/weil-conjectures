@@ -62,16 +62,16 @@ private theorem generic_affine_extension {R : Type u} [CommRing R] [IsDomain R]
     [IsDiscreteValuationRing R] {X : Scheme.{u}} (f : X ⟶ Spec (.of R))
     [Flat f] [IsReduced (f.fiber (closedPoint R))] (U : X.affineOpens)
     (e : Γ(f.fiber (⟨⊥, Ideal.isPrime_bot⟩ : PrimeSpectrum R),
-      (f.fiberι (⟨⊥, Ideal.isPrime_bot⟩ : PrimeSpectrum R)) ⁻¹ᵁ U.1))
+      (f.fiberι (⟨⊥, Ideal.isPrime_bot⟩ : PrimeSpectrum R)) ⁻¹ᵁ U.val))
     (he : IsIdempotentElem e) :
-    ∃ s : Γ(X, U.1), (f.fiberι (⟨⊥, Ideal.isPrime_bot⟩ : PrimeSpectrum R)).app U.1 s = e := by
-  let ρ := (Scheme.ΓSpecIso (.of R)).inv ≫ f.appLE ⊤ U.1 le_top
-  let : Algebra R Γ(X, U.1) := ρ.hom.toAlgebra
+    ∃ s : Γ(X, U.val), (f.fiberι (⟨⊥, Ideal.isPrime_bot⟩ : PrimeSpectrum R)).app U.val s = e := by
+  let ρ := (Scheme.ΓSpecIso (.of R)).inv ≫ f.appLE ⊤ U.val le_top
+  let : Algebra R Γ(X, U.val) := ρ.hom.toAlgebra
   have hflat : ρ.hom.Flat :=
     (RingHom.Flat.of_bijective
       (Scheme.ΓSpecIso (.of R)).symm.commRingCatIsoToRingEquiv.bijective).comp
-        (f.flat_appLE (isAffineOpen_top _) U.2 le_top)
-  have : Module.Flat R Γ(X, U.1) := RingHom.flat_algebraMap_iff.mp hflat
+        (f.flat_appLE (isAffineOpen_top _) U.property le_top)
+  have : Module.Flat R Γ(X, U.val) := RingHom.flat_algebraMap_iff.mp hflat
   obtain ⟨π, hπ⟩ := IsDiscreteValuationRing.exists_irreducible R
   obtain ⟨hred, ε, hε⟩ := generic_fibre_affine_ring_models f U π hπ
   obtain ⟨b, hb⟩ := IsDiscreteValuationRing.exists_eq_algebraMap_of_isIdempotentElem
@@ -90,13 +90,13 @@ theorem connectedSpace_generic_fibre_of_flat_trait {R : Type u} [CommRing R] [Is
   have : Nonempty (f.fiber η) := generic_nonempty f
   apply (Scheme.connectedSpace_iff_isIdempotentElem (f.fiber η)).mpr
   intro e he
-  let V (U : X.affineOpens) := i ⁻¹ᵁ U.1
+  let V (U : X.affineOpens) := i ⁻¹ᵁ U.val
   let eU (U : X.affineOpens) : Γ(f.fiber η, V U) :=
     (f.fiber η).presheaf.map (homOfLE le_top).op e
   choose s hs using fun U : X.affineOpens ↦
     generic_affine_extension f U (eU U)
       (he.map ((f.fiber η).presheaf.map (homOfLE le_top).op).hom)
-  have key (U : X.affineOpens) (W : X.Opens) (h : W ≤ U.1) :
+  have key (U : X.affineOpens) (W : X.Opens) (h : W ≤ U.val) :
       i.app W (X.presheaf.map (homOfLE h).op (s U)) =
         (f.fiber η).presheaf.map (homOfLE le_top).op e := by
     rw [← CommRingCat.comp_apply, i.naturality]
@@ -105,9 +105,9 @@ theorem connectedSpace_generic_fibre_of_flat_trait {R : Type u} [CommRing R] [Is
     rw [← CommRingCat.comp_apply, ← Functor.map_comp]
     rfl
   obtain ⟨b, hb, -⟩ := X.sheaf.existsUnique_gluing'
-    (fun U : X.affineOpens ↦ U.1) ⊤ (fun _ ↦ homOfLE le_top)
+    (fun U : X.affineOpens ↦ U.val) ⊤ (fun _ ↦ homOfLE le_top)
     (iSup_affineOpens_eq_top X).ge s fun U W ↦ by
-      apply generic_injective f (U.1 ⊓ W.1)
+      apply generic_injective f (U.val ⊓ W.val)
       exact (key U _ inf_le_left).trans (key W _ inf_le_right).symm
   have hbe : i.appTop b = e := by
     apply (f.fiber η).sheaf.eq_of_locally_eq' V ⊤ (fun _ ↦ homOfLE le_top)
@@ -118,7 +118,7 @@ theorem connectedSpace_generic_fibre_of_flat_trait {R : Type u} [CommRing R] [Is
     change (f.fiber η).presheaf.map (homOfLE le_top).op (i.appTop b) = eU U
     rw [← hs U, ← hb U]
     symm
-    change (X.presheaf.map (homOfLE le_top : U.1 ⟶ ⊤).op ≫ i.app U.1) b = _
+    change (X.presheaf.map (homOfLE le_top : U.val ⟶ ⊤).op ≫ i.app U.val) b = _
     rw [i.naturality]
     rfl
   have hbid : IsIdempotentElem b := by

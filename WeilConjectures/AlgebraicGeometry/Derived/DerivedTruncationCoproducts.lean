@@ -89,7 +89,7 @@ theorem derivedTruncation_preservesCoproducts
     IsGrothendieckAbelian.hasColimitsOfShape_discrete A I
   have : HasExactColimitsOfShape (Discrete I) A :=
     IsGrothendieckAbelian.hasExactColimitsOfShape_discrete A I
-  have : HasCoproducts.{u + 1} A := fun J ↦
+  have : HasCoproducts.{u + 1} A := .mk fun J ↦
     IsGrothendieckAbelian.hasColimitsOfShape_discrete A J
   have : HasCoproducts.{u + 1} (DerivedCategory A) := derived_hasCoproducts
   have : PreservesColimitsOfShape (Discrete I) (DerivedCategory.TStructure.t.truncLE q) :=

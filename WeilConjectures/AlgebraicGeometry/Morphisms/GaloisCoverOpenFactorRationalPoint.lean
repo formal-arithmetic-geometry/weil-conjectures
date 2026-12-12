@@ -60,7 +60,7 @@ theorem GaloisCover.open_factor_rational_point
   have hxV : x ∈ V := ⟨y, hy⟩
   have hrange : Set.range (V.ι ≫ κ) ⊆ Set.range i := by
     rintro _ ⟨v, rfl⟩
-    exact v.2
+    exact v.property
   let k : V.toScheme ⟶ Z.P := IsOpenImmersion.lift i (V.ι ≫ κ) hrange
   have hk : V.ι ≫ χ = pullback.lift (k ≫ Z.smul m) k (by simp [Z.smul_π]) := by
     have hl : k ≫ i = V.ι ≫ κ := IsOpenImmersion.lift_fac i _ hrange

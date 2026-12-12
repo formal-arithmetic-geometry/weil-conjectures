@@ -48,7 +48,7 @@ private theorem exists_smooth_subalgebra_factor
   obtain ⟨hne, hdir, hcover, -⟩ :=
     FieldTheory.separable_extension_is_filtered_colimit_smooth hsep
   have hfinite (s : Finset L) :
-      ∃ S : {S : Subalgebra k L // Smooth k S ∧ S.FG}, ∀ x ∈ s, x ∈ S.1 := by
+      ∃ S : {S : Subalgebra k L // Smooth k S ∧ S.FG}, ∀ x ∈ s, x ∈ S.val := by
     induction s using Finset.induction_on with
     | empty => obtain ⟨S⟩ := hne; exact ⟨S, by simp⟩
     | @insert x s hx ih =>
@@ -60,12 +60,12 @@ private theorem exists_smooth_subalgebra_factor
                    · exact hSU (hS y hy)⟩
   obtain ⟨s, hs⟩ := (inferInstance : FiniteType k A).out
   obtain ⟨S, hS⟩ := hfinite (s.image f)
-  have hle : Algebra.adjoin k (f '' (s : Set A)) ≤ S.1 := by
+  have hle : Algebra.adjoin k (f '' (s : Set A)) ≤ S.val := by
     apply Algebra.adjoin_le
     rintro x ⟨a, ha, rfl⟩
     exact hS _ (Finset.mem_image.mpr ⟨a, ha, rfl⟩)
   rw [Algebra.adjoin_image, hs, Algebra.map_top] at hle
-  exact ⟨S.1, S.2.1, S.2.2, fun a ↦ hle (f.mem_range_self a)⟩
+  exact ⟨S.val, S.property.1, S.property.2, fun a ↦ hle (f.mem_range_self a)⟩
 
 /-- The localized problem is resolvable when the target localization is regular of
 dimension zero with separable residue field. -/

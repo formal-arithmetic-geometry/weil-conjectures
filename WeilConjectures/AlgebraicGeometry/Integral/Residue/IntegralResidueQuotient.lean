@@ -45,7 +45,7 @@ private theorem continuousMap_toZModPow_kernel
     exact hf x)
   have hg : Continuous g := by
     apply Continuous.subtype_mk
-    exact (continuous_subtype_val.comp f.continuous).div_const _
+    exact (continuous_subtypeVal.comp f.continuous).div_const _
   refine ⟨⟨g, hg⟩, fun x ↦ ?_⟩
   apply Subtype.ext
   change (f x : ℚ_[p]) = (p : ℚ_[p]) ^ n * ((f x : ℚ_[p]) / (p : ℚ_[p]) ^ n)

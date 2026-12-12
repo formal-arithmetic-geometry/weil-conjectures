@@ -148,7 +148,7 @@ acting trivially on the covers coming from `C₀` lies in the closed subgroup ge
 kernels of `π₁(U₀) → π₁(U₀ ∪ {z})` at the boundary points `z`. -/
 theorem fixingSubgroup_le_topologicalClosure_iSup_localKernel :
     fixingSubgroup sU j GU ≤
-      (⨆ z : ↥((Set.range j.base)ᶜ), localKernel (p := p) j sU GU z.1).topologicalClosure := by
+      (⨆ z : ↥((Set.range j.base)ᶜ), localKernel (p := p) j sU GU z.val).topologicalClosure := by
   let S := boundaryFinset (p := p) j
   have hS := isClosed_of_mem_boundaryFinset (p := p) j
   have hSU := (coe_boundaryFinset (p := p) j).symm
@@ -175,11 +175,11 @@ theorem fixingSubgroup_le_topologicalClosure_iSup_localKernel :
     exact isConnected_pullback_of_irreducibleSpace _ P
   refine (fixingSubgroup_le_topologicalClosure_iSup j S hS hSU sU GU hV hconn).trans
     (Subgroup.topologicalClosure_mono (iSup_le fun z ↦ ?_))
-  have hz : z.1 ∈ (Set.range j.base)ᶜ := by
+  have hz : z.val ∈ (Set.range j.base)ᶜ := by
     rw [← coe_boundaryFinset (p := p) j]
-    exact z.2
-  exact le_iSup_of_le (f := fun z : ↥((Set.range j.base)ᶜ) ↦ localKernel (p := p) j sU GU z.1)
-    ⟨z.1, hz⟩ le_rfl
+    exact z.property
+  exact le_iSup_of_le (f := fun z : ↥((Set.range j.base)ᶜ) ↦ localKernel (p := p) j sU GU z.val)
+    ⟨z.val, hz⟩ le_rfl
 
 variable (sU) in
 /-- The local kernel in `W(U₀)` at a boundary point `z`: the elements of the geometric part of
@@ -209,7 +209,7 @@ lemma localKernel_le_ker_restrictionMap (z : C) :
 normal subgroup. -/
 theorem ker_restrictionHom_eq :
     (restrictionHom j hj τ GU GC).ker = (Subgroup.normalClosure (⋃ z : ↥((Set.range j.base)ᶜ),
-      SetLike.coe (weilLocalKernel (p := p) (pU := pU) j sU GU z.1))).topologicalClosure := by
+      SetLike.coe (weilLocalKernel (p := p) (pU := pU) j sU GU z.val))).topologicalClosure := by
   have : T2Space GU := (toAutHomeo (fiber sU) GU).isEmbedding.t2Space
   have hcU : ∀ P, ContinuousSMul GU ((fiber sU).obj P) := fun P ↦
     IsFundamentalGroup.continuous_smul P
@@ -220,11 +220,11 @@ theorem ker_restrictionHom_eq :
       refine Subtype.ext (Prod.ext ?_ hw.2)
       exact localKernel_le_ker_restrictionMap j τ GU GC z hw.1
   refine le_antisymm (fun w hw ↦ ?_) (Subgroup.topologicalClosure_minimal _
-    (Subgroup.normalClosure_le_normal (Set.iUnion_subset fun z ↦ hle z.1))
+    (Subgroup.normalClosure_le_normal (Set.iUnion_subset fun z ↦ hle z.val))
     (isClosed_ker_restrictionHom j hj τ GU GC))
   set M := (Subgroup.normalClosure
     (⋃ z : ↥((Set.range j.base)ᶜ),
-      SetLike.coe (weilLocalKernel (p := p) (pU := pU) j sU GU z.1))).topologicalClosure
+      SetLike.coe (weilLocalKernel (p := p) (pU := pU) j sU GU z.val))).topologicalClosure
   let φ : weilGroup pU sU GU →* GU := (MonoidHom.fst _ _).comp (weilGroup pU sU GU).subtype
   have hw1 : (w : GU × Multiplicative ℤ).2 = 1 :=
     congrArg (fun w : weilGroup p sC GC ↦ (w : GC × Multiplicative ℤ).2) hw
@@ -237,11 +237,11 @@ theorem ker_restrictionHom_eq :
     rw [Subgroup.coe_map, Subgroup.coe_inf]
     exact (((isCompact_ker_weilGroupDeg pU sU GU).inter_left
       (Subgroup.isClosed_topologicalClosure _)).image
-        (continuous_fst.comp continuous_subtype_val)).isClosed
-  have hNH (z : ↥((Set.range j.base)ᶜ)) : localKernel (p := p) j sU GU z.1 ≤ H := fun k hk ↦ by
+        (continuous_fst.comp continuous_subtypeVal)).isClosed
+  have hNH (z : ↥((Set.range j.base)ᶜ)) : localKernel (p := p) j sU GU z.val ≤ H := fun k hk ↦ by
     have hkW : (k, (1 : Multiplicative ℤ)) ∈ weilGroup pU sU GU := by
       rw [mem_weilGroup_fundamentalGroupMap_iff j hj sU τ GU GC,
-        MonoidHom.mem_ker.1 (localKernel_le_ker_restrictionMap j τ GU GC z.1 hk)]
+        MonoidHom.mem_ker.1 (localKernel_le_ker_restrictionMap j τ GU GC z.val hk)]
       exact (weilGroup p sC GC).one_mem
     exact ⟨⟨_, hkW⟩, ⟨Subgroup.le_topologicalClosure _
       (Subgroup.subset_normalClosure (Set.mem_iUnion.2 ⟨z, hk, rfl⟩)), rfl⟩, rfl⟩

@@ -35,26 +35,26 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
 
 /-- The same prescribed orientation in the ambient derived category of the reduction. -/
 noncomputable def canonicalAmbientIntegralOrientationIso (n : ℕ) :
-    (Mod.extendScalars (integersModPowReduction X.left ℓ E.1 n)).leftDerivedFunctor.obj
+    (Mod.extendScalars (integersModPowReduction X.left ℓ E.val n)).leftDerivedFunctor.obj
         ((shiftFunctor _ (2 * d : ℤ)).obj
-          (integralTateTwistBoundedConstructible ℓ E.1 X.hom d)).obj ≅
-      (Mod.extendScalars (integersModPowReduction X.left ℓ E.1 n)).leftDerivedFunctor.obj
-        ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 f).obj (𝟙_ _)).obj :=
+          (integralTateTwistBoundedConstructible ℓ E.val X.hom d)).obj ≅
+      (Mod.extendScalars (integersModPowReduction X.left ℓ E.val n)).leftDerivedFunctor.obj
+        ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val f).obj (𝟙_ _)).obj :=
   purityReductionIso _ _ _ _
-    (boundedConstructibleIntegersModPowReductionCompatibility X.left ℓ E.1 n)
+    (boundedConstructibleIntegersModPowReductionCompatibility X.left ℓ E.val n)
     (canonicalFiniteIntegralOrientationIso ℓ E f d n)
 
 /-- Compatibility with the actual reduction transitions is the sole reconstruction input. -/
 def CanonicalIntegralOrientationCompatible : Prop :=
   ∀ n : ℕ,
-    (Mod.comap (integersModPowReduction X.left ℓ E.1 (n + 1 + 1))).mapDerivedCategory.map
+    (Mod.comap (integersModPowReduction X.left ℓ E.val (n + 1 + 1))).mapDerivedCategory.map
         (canonicalAmbientIntegralOrientationIso ℓ E f d (n + 1 + 1)).hom ≫
-      reductionTransition E.1 (n + 1)
-        ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 f).obj (𝟙_ _)).obj =
-    reductionTransition E.1 (n + 1)
+      reductionTransition E.val (n + 1)
+        ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val f).obj (𝟙_ _)).obj =
+    reductionTransition E.val (n + 1)
         ((shiftFunctor _ (2 * d : ℤ)).obj
-          (integralTateTwistBoundedConstructible ℓ E.1 X.hom d)).obj ≫
-      (Mod.comap (integersModPowReduction X.left ℓ E.1 (n + 1))).mapDerivedCategory.map
+          (integralTateTwistBoundedConstructible ℓ E.val X.hom d)).obj ≫
+      (Mod.comap (integersModPowReduction X.left ℓ E.val (n + 1))).mapDerivedCategory.map
         (canonicalAmbientIntegralOrientationIso ℓ E f d (n + 1)).hom
 
 /-- Reconstruct the prescribed finite orientations, with their normalization intact. -/
@@ -62,12 +62,12 @@ theorem exists_isIntegralSmoothOrientation_of_compatible
     (h : CanonicalIntegralOrientationCompatible ℓ E f d) :
     ∃ φ, IsIntegralSmoothOrientation ℓ E f d φ := by
   let K := (shiftFunctor _ (2 * d : ℤ)).obj
-    (integralTateTwistBoundedConstructible ℓ E.1 X.hom d)
-  let W := (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 f).obj (𝟙_ _)
-  have hW : derivedCompleteIntegers ℓ E.1 X.left W.obj := by
+    (integralTateTwistBoundedConstructible ℓ E.val X.hom d)
+  let W := (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val f).obj (𝟙_ _)
+  have hW : derivedCompleteIntegers ℓ E.val X.left W.obj := by
     have : IsNoetherian X.left := isNoetherian_of_locallyOfFiniteType X.hom
     exact derivedCompleteIntegers_of_boundedConstructible W.property
-  let ι := (boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1)
+  let ι := (boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val)
     X.left)).ι
   obtain ⟨φ, hφ⟩ := exists_derivedReduction_map_eq
     (K := K.obj) hW
@@ -75,13 +75,13 @@ theorem exists_isIntegralSmoothOrientation_of_compatible
   let g : K ⟶ W := (ObjectProperty.fullyFaithfulι _).preimage φ
   have hg : ι.map g = φ := (ObjectProperty.fullyFaithfulι _).map_preimage _
   refine ⟨g, isIntegralSmoothOrientation_of_reduction_map_eq ℓ E f d g (fun n ↦ ?_)⟩
-  have hr : (boundedConstructibleIntegersModPowReduction X.left ℓ E.1 (n + 1)).map g =
+  have hr : (boundedConstructibleIntegersModPowReduction X.left ℓ E.val (n + 1)).map g =
       (canonicalFiniteIntegralOrientationIso ℓ E f d (n + 1)).hom := by
     apply purity_reduction_map_eq_of_comparison ι _ _ _
       (ObjectProperty.fullyFaithfulι _)
-      (boundedConstructibleIntegersModPowReductionCompatibility X.left ℓ E.1 (n + 1))
+      (boundedConstructibleIntegersModPowReductionCompatibility X.left ℓ E.val (n + 1))
     exact (congrArg
-      (Mod.extendScalars (integersModPowReduction X.left ℓ E.1 (n + 1))).leftDerivedFunctor.map
+      (Mod.extendScalars (integersModPowReduction X.left ℓ E.val (n + 1))).leftDerivedFunctor.map
       hg).trans (hφ n)
   exact hr
 

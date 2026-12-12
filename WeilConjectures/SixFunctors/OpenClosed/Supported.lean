@@ -82,7 +82,7 @@ lemma sup_sieveOfRangeSubset_mem (hij : Set.range i.base = (Set.range j.base)ᶜ
     let g : Scheme.Etale.mk (O.ι ≫ W.hom) ⟶ W := MorphismProperty.Over.homMk O.ι rfl
     refine ⟨_, g, Or.inr ?_, ⟨⟨w, hw⟩, rfl⟩⟩
     rintro _ ⟨x, rfl⟩
-    exact x.2
+    exact x.property
   · -- `w` lies over `Z`: it is the image of a point `z` of `W ×_X Z`, covered by `S`
     obtain ⟨z₀, hz₀⟩ : W.hom.base w ∈ Set.range i.base := by rw [hij]; exact hw
     obtain ⟨z, hz, -⟩ := Scheme.Pullback.exists_preimage_pullback (f := W.hom) (g := i) w z₀

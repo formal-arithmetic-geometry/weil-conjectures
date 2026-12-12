@@ -45,7 +45,7 @@ theorem tensorLeft_isLeftAdjoint_of_hasFunctorialFlatResolution
       (HomotopyCategory.quasiIso C (.up ℤ)) :=
     (HomotopyCategory.quasiIso C (.up ℤ)).localizerMorphismKFlat
       |>.isLeftDerivedFunctor_comp_of_isLeftDerivabilityStructure _
-        (fun Z ↦ isIso_tensorLeftQhObjCounit_app P Z.1 Z.2) _
+        (fun Z ↦ isIso_tensorLeftQhObjCounit_app P Z.obj Z.property) _
   have : (R ⋙ tensorLeft (Qh.obj P)).IsRightDerivedFunctor
       (Functor.whiskerRight η (tensorLeft (Qh.obj P)) ≫
         (Functor.associator _ _ _).hom)

@@ -68,7 +68,7 @@ noncomputable def rightDerivedLowerStarSingleComparisonUpperStarIso
         ((R(Etale.lowerStar A f)).obj ((_root_.DerivedCategory.singleFunctor _ 0).obj G)) :=
   (R(ProEtale.lowerStar A f)).mapIso ((ν^*(X)[A].mapDerivedCategorySingleFunctor 0).app G).symm ≪≫
     rightDerivedLowerStarMapDerivedCategoryObjIso A f _
-      ((_root_.DerivedCategory.Plus.singleFunctor _ 0).obj G).2
+      ((_root_.DerivedCategory.Plus.singleFunctor _ 0).obj G).property
 
 /-- For `f` quasi-compact and quasi-separated and an étale sheaf `G`, the pro-étale higher
 direct images of `ν^* G` are `ν^*` of the étale higher direct images of `G`:

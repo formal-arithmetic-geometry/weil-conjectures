@@ -208,7 +208,7 @@ private def EtaleLatticeOverSubring {E : Type} [NontriviallyNormedField E] (A : 
   EtaleCoefficientLattice (Profinite.continuousMapRingObj A) (Profinite.continuousMapRingObj E)
     ((sheafCompose (coherentTopology Profinite.{u})
       (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
-        (Profinite.continuousMapRingSheafMap A.subtype continuous_subtype_val)) X P
+        (Profinite.continuousMapRingSheafMap A.subtype continuous_subtypeVal)) X P
 
 /-- Transport the existing local lattice along the equality of valuation subrings. -/
 private theorem normedLisse_etale_lattice
@@ -227,7 +227,7 @@ private theorem normedLisse_etale_lattice
       ((sheafCompose (coherentTopology Profinite.{u})
         (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
           (Profinite.continuousMapRingSheafMap
-            (continuousIntegers l E).subtype continuous_subtype_val)) X P rfl h0
+            (continuousIntegers l E).subtype continuous_subtypeVal)) X P rfl h0
   exact Eq.mp (congrArg (fun A ↦ EtaleLatticeOverSubring A X P)
     (continuousIntegers_eq l E)) h
 
@@ -289,7 +289,7 @@ private def normedCoefficientDiagram
     ((sheafCompose (coherentTopology Profinite.{u})
       (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
         (Profinite.continuousMapRingSheafMap
-          (Padic.coefficientExtensionIntegers l E).subtype continuous_subtype_val))
+          (Padic.coefficientExtensionIntegers l E).subtype continuous_subtypeVal))
 
 /-- The same diagram with the original field and algebra retained explicitly. -/
 private def originalCoefficientDiagram
@@ -307,7 +307,7 @@ private def originalCoefficientDiagram
     ((sheafCompose (coherentTopology Profinite.{u})
       (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
         (Profinite.continuousMapRingSheafMap
-          (Padic.coefficientExtensionIntegers l E).subtype continuous_subtype_val))
+          (Padic.coefficientExtensionIntegers l E).subtype continuous_subtypeVal))
 
 /-- Finite dimensionality transported to coherent normed algebra data. -/
 private theorem normedFiniteDimensional_of_coherent
@@ -351,7 +351,7 @@ private theorem normedDiagram_localLattice
     ((sheafCompose (coherentTopology Profinite.{u})
       (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
         (Profinite.continuousMapRingSheafMap
-          (Padic.coefficientExtensionIntegers l E).subtype continuous_subtype_val)) X
+          (Padic.coefficientExtensionIntegers l E).subtype continuous_subtypeVal)) X
   intro P hP
   exact normedLisse_etale_lattice l E X P hP
 
@@ -366,7 +366,7 @@ theorem spectralLisse_etale_lattice
     let a : A ⟶ B := (sheafCompose (coherentTopology Profinite.{u})
       (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
         (Profinite.continuousMapRingSheafMap
-          (Padic.coefficientExtensionIntegers l E).subtype continuous_subtype_val)
+          (Padic.coefficientExtensionIntegers l E).subtype continuous_subtypeVal)
     ∀ L : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) (condensedRingObj B X),
       LocallyFree (condensedRingObj B X) L →
       ∃ (U : Scheme.{u}) (f : U ⟶ X), Etale f ∧ Surjective f ∧

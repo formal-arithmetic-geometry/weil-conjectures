@@ -151,7 +151,7 @@ end
 variable (n : Type u) (B : Scheme.{u})
 
 /-- The coordinate `x_k` of `𝔸^n_B`, restricted to an affine open. -/
-noncomputable def coordRes (U : (𝔸(n; B)).AffineZariskiSite) (k : n) : Γ(𝔸(n; B), U.1) :=
+noncomputable def coordRes (U : (𝔸(n; B)).AffineZariskiSite) (k : n) : Γ(𝔸(n; B), U.val) :=
   (𝔸(n; B)).presheaf.map (homOfLE le_top).op (AffineSpace.coord B k)
 
 lemma coordRes_mem (U : (𝔸(n; B)).AffineZariskiSite) (k : n) :
@@ -379,7 +379,7 @@ set_option backward.isDefEq.respectTransparency false in
 lemma homOfVector_specMap_eq :
     AffineSpace.homOfVector (Spec.map (CommRingCat.ofHom
       (((AffineSpace.zeroSection n B).ker.siteIdeal (affineOpenOver hW)).toExtendedReesAlgebra.comp
-        (Polynomial.mapRingHom ((𝔸(n; B) ↘ B).appLE W (affineOpenOver hW).1 le_rfl).hom))))
+        (Polynomial.mapRingHom ((𝔸(n; B) ↘ B).appLE W (affineOpenOver hW).val le_rfl).hom))))
       (fun k ↦ (ΓSpecIso _).inv (uCoord n B (affineOpenOver hW) k)) =
       Spec.map (CommRingCat.ofHom (reesEquiv n hW)) ≫
         (AffineSpace.SpecIso n (.of (Polynomial Γ(B, W)))).inv := by
@@ -433,7 +433,8 @@ lemma isPullback_deformationSpaceToAffineSpace :
 `𝔸^n_{𝔸¹_B} = 𝔸^n_B ×_B 𝔸¹_B`, with coordinates `u_k = x_k t⁻¹`. -/
 instance isIso_deformationSpaceToAffineSpace : IsIso (deformationSpaceToAffineSpace n B) := by
   refine IsZariskiLocalAtTarget.of_iSup_eq_top (P := MorphismProperty.isomorphisms Scheme)
-    (fun W : B.affineOpens ↦ (AffineSpace.map n (affineLineChart W.2)).opensRange) ?_ fun W ↦ ?_
+    (fun W : B.affineOpens ↦ (AffineSpace.map n (affineLineChart W.property)).opensRange) ?_ fun W ↦
+        ?_
   · rw [eq_top_iff]
     rintro x -
     obtain ⟨_, ⟨W, hW, rfl⟩, hxW, -⟩ := B.isBasis_affineOpens.exists_subset_of_mem_open
@@ -444,10 +445,10 @@ instance isIso_deformationSpaceToAffineSpace : IsIso (deformationSpaceToAffineSp
     exact hxW
   · refine ((MorphismProperty.isomorphisms Scheme).arrow_mk_iso_iff
       (morphismRestrictOpensRange _ _)).mpr ?_
-    have sq := (isPullback_deformationSpaceToAffineSpace n W.2).flip
+    have sq := (isPullback_deformationSpaceToAffineSpace n W.property).flip
     have e : pullback.snd (deformationSpaceToAffineSpace n B)
-        (AffineSpace.map n (affineLineChart W.2)) = sq.isoPullback.inv ≫
-          Spec.map (CommRingCat.ofHom (reesEquiv n W.2)) ≫
+        (AffineSpace.map n (affineLineChart W.property)) = sq.isoPullback.inv ≫
+          Spec.map (CommRingCat.ofHom (reesEquiv n W.property)) ≫
             (AffineSpace.SpecIso n (.of (Polynomial Γ(B, W)))).inv := by
       rw [Iso.eq_inv_comp, sq.isoPullback_hom_snd]
     rw [MorphismProperty.isomorphisms.iff, e]

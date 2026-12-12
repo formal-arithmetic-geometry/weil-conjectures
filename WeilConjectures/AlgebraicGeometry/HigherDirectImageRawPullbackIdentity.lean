@@ -91,7 +91,7 @@ private theorem plus_identity_comparison_commShift
     change NatTrans.CommShift
       (DerivedCategory.TStructure.t.plus.liftCompιIso
         (DerivedCategory.Plus.ι ⋙ F.mapDerivedCategory)
-        (fun X ↦ (F.mapDerivedCategoryPlus.obj X).2)).hom ℤ
+        (fun X ↦ (F.mapDerivedCategoryPlus.obj X).property)).hom ℤ
     infer_instance
   have := identity_comparison_commShift F e
   have : NatTrans.CommShift (DerivedCategory.Plus.ι (C := C)).leftUnitor.inv ℤ :=

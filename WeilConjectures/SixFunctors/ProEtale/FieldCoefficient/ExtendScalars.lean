@@ -67,11 +67,11 @@ noncomputable def fieldFunctionsToFieldFunctions (T : Type u) [TopologicalSpace 
     ULift.{u + 1} (fieldFunctions Λ T) →ₗ[ULift.{u + 1} Λ]
       (ModuleCat.restrictScalars.{u + 1} (fieldRingHom.{u} e)).obj
         (ModuleCat.of (ULift.{u + 1} Λ') (ULift.{u + 1} (fieldFunctions Λ' T))) where
-  toFun s := ULift.up ⟨(ContinuousMap.mk e he).comp s.down.1, Algebra.mem_top⟩
+  toFun s := ULift.up ⟨(ContinuousMap.mk e he).comp s.down.val, Algebra.mem_top⟩
   map_add' s t :=
-    ULift.ext (Subtype.ext (ContinuousMap.ext fun x ↦ map_add e (s.down.1 x) (t.down.1 x)))
+    ULift.ext (Subtype.ext (ContinuousMap.ext fun x ↦ map_add e (s.down.val x) (t.down.val x)))
   map_smul' c s :=
-    ULift.ext (Subtype.ext (ContinuousMap.ext fun x ↦ map_mul e c.down (s.down.1 x)))
+    ULift.ext (Subtype.ext (ContinuousMap.ext fun x ↦ map_mul e c.down (s.down.val x)))
 
 /-- The morphism of sheaves of rings `Λ_X ⟶ Λ'_X`, composing functions with `e`, as a morphism
 of sheaves of `Λ`-modules into the restriction of scalars of `Λ'_X`. -/
@@ -182,11 +182,11 @@ instance : Presheaf.IsLocallyInjective (Scheme.ProEt.topology X)
     rw [extendScalarsFieldConstantPresheafHomField_app]
     refine ModuleCat.injective_homEquiv_symm_of_eval _ _ (T := U.unop.left)
       (fun t ↦
-        { toFun x := ULift.up (x.down.1 t)
+        { toFun x := ULift.up (x.down.val t)
           map_add' _ _ := rfl
           map_smul' _ _ := rfl })
       (fun t ↦
-        { toFun y := ULift.up (y.down.1 t)
+        { toFun y := ULift.up (y.down.val t)
           map_add' _ _ := rfl
           map_smul' _ _ := rfl }) (fun x hx ↦ ?_) (fun _ _ ↦ rfl)
     exact ULift.ext (Subtype.ext (ContinuousMap.ext fun t ↦ congrArg ULift.down (hx t)))
@@ -206,8 +206,8 @@ lemma surjective_extendScalarsFieldConstantPresheafHomField_app (U : X.ProEtᵒ�
     ⟨by simp_rw [Algebra.smul_def]; exact (hc'.comp continuous_fst).mul continuous_snd⟩
   let b := Module.finBasis ℚ_[l] Λ'
   let c (k : Fin (Module.finrank ℚ_[l] Λ')) : C(U.unop.left, ℚ_[l]) :=
-    ⟨fun y ↦ b.coord k (s.down.1 y),
-      (LinearMap.continuous_of_finiteDimensional _).comp s.down.1.continuous⟩
+    ⟨fun y ↦ b.coord k (s.down.val y),
+      (LinearMap.continuous_of_finiteDimensional _).comp s.down.val.continuous⟩
   let a (k : Fin (Module.finrank ℚ_[l] Λ')) : C(U.unop.left, Λ) :=
     ⟨fun y ↦ algebraMap ℚ_[l] Λ (c k y), hc.comp (c k).continuous⟩
   refine ⟨∑ k, (ULift.up (b k) : ULift.{u + 1} Λ') ⊗ₜ[ULift.{u + 1} Λ]
@@ -215,10 +215,10 @@ lemma surjective_extendScalarsFieldConstantPresheafHomField_app (U : X.ProEtᵒ�
   apply ULift.ext; apply Subtype.ext; ext y
   rw [extendScalarsFieldConstantPresheafHomField_app]
   let ev : ULift.{u + 1} (fieldFunctions Λ' U.unop.left) →+ Λ' :=
-    { toFun f := f.down.1 y, map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
-  change ev _ = s.down.1 y
+    { toFun f := f.down.val y, map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
+  change ev _ = s.down.val y
   rw [map_sum, map_sum]
-  refine Eq.trans (Finset.sum_congr rfl fun k _ ↦ ?_) (b.sum_repr (s.down.1 y))
+  refine Eq.trans (Finset.sum_congr rfl fun k _ ↦ ?_) (b.sum_repr (s.down.val y))
   change b k * e (algebraMap ℚ_[l] Λ (c k y)) = _
   rw [AlgHom.commutes, mul_comm, ← Algebra.smul_def]
   rfl

@@ -331,7 +331,8 @@ lemma dual_singleFunctor (hP : DualizableSheafClass A P) {X : Scheme.{u}}
     exact ⟨(coefficientDual A X).mapIso e.op.symm ≪≫ coefficientDualIsoOfExactPairing
       (_root_.DerivedCategory.Q.obj (CochainComplex.rightDual Q)) _ ≪≫
       _root_.DerivedCategory.Q.mapIso eM ≪≫
-      ((_root_.DerivedCategory.singleFunctorIsoCompQ _ (-n)).app M).symm ≪≫
+      ((_root_.DerivedCategory.singleFunctorIsoCompQ (Sheaf X.smallEtaleTopology A)
+        (-n)).app M).symm ≪≫
       (_root_.DerivedCategory.singleFunctor _ (-n)).mapIso
         ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) (-n) M).symm ≪≫
           (HomologicalComplex.eval _ _ (-n)).mapIso eM.symm ≪≫

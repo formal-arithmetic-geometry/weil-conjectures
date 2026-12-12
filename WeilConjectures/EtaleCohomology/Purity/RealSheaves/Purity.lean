@@ -367,7 +367,7 @@ theorem frobeniusWeight_le_add_two_of_hasNonnegCoeffs [IsAffine C] [Fact (ringCh
       [FiniteDimensional (PadicAlgCl l) V''] (τ : Representation (PadicAlgCl l) W.carrier V'')
       (γ : ℝ), τ.IsConstituent ρ → W.HasDetWeight l τ ι γ → γ ≤ D)
     (x : C.finitePoints) {β : PadicAlgCl l} (hβ : β ∈ W.localEigenvalues l ρ x) :
-    frobeniusWeight ι (C.pointNorm x.1) β ≤ D + 2 := by
+    frobeniusWeight ι (C.pointNorm x.val) β ≤ D + 2 := by
   classical
   open PowerSeries in
   set q : ℝ := (Nat.card K : ℝ) with hqdef
@@ -377,8 +377,8 @@ theorem frobeniusWeight_le_add_two_of_hasNonnegCoeffs [IsAffine C] [Fact (ringCh
     exact_mod_cast this
   have hq0 : 0 < q := zero_lt_one.trans hq
   have hlogq : 0 < Real.log q := Real.log_pos hq
-  set e := p.degreeOver x.1
-  have he : e ≠ 0 := p.degreeOver_ne_zero x.2
+  set e := p.degreeOver x.val
+  have he : e ≠ 0 := p.degreeOver_ne_zero x.property
   -- the eigenvalues of the geometric Frobenius on `H_c²`
   set Tq := W.compactTopFrobenius l ρ
   set S := Tq.charpoly.roots.map ι
@@ -464,7 +464,7 @@ theorem frobeniusWeight_le_add_two_of_hasNonnegCoeffs [IsAffine C] [Fact (ringCh
     rw [← Real.rpow_natCast, ← Real.rpow_mul hq0.le] at hRe
     have := (le_inv_comm₀ (by positivity) (norm_pos_iff.2 hβ0)).1 hRe
     rwa [← Real.rpow_neg hq0.le, neg_mul, neg_neg, mul_comm] at this
-  rw [frobeniusWeight, Scheme.Hom.pointNorm_eq_pow_degreeOver p x.2, Nat.cast_pow,
+  rw [frobeniusWeight, Scheme.Hom.pointNorm_eq_pow_degreeOver p x.property, Nat.cast_pow,
     Real.log_pow, div_le_iff₀ (by positivity)]
   have := Real.log_le_log (norm_pos_iff.2 hβ0) hnorm
   rw [Real.log_rpow hq0] at this
@@ -489,7 +489,7 @@ theorem frobeniusWeight_le_add_inv_two_pow_of_isReal [IsAffine C] [Fact (ringCha
         [FiniteDimensional (PadicAlgCl l) V''] (τ : Representation (PadicAlgCl l) W.carrier V'')
         (γ : ℝ), τ.IsConstituent ρ → W.HasDetWeight l τ ι γ → γ ≤ d) →
       ∀ (x : C.finitePoints), ∀ α ∈ W.localEigenvalues l ρ x,
-        frobeniusWeight ι (C.pointNorm x.1) α ≤ d + 1 / 2 ^ j := by
+        frobeniusWeight ι (C.pointNorm x.val) α ≤ d + 1 / 2 ^ j := by
   induction j with
   | zero =>
     intro V _ _ _ ρ hρ hreal d hd x α hα
@@ -568,11 +568,11 @@ theorem sq_norm_le_rpow_of_isReal [IsAffine C] [SmoothOfRelativeDimension 1 p]
       [FiniteDimensional (PadicAlgCl l) V'] (σ : Representation (PadicAlgCl l) W.carrier V')
       (γ : ℝ), σ.IsConstituent ρ → W.HasDetWeight l σ ι γ → γ ≤ d)
     (x : C.finitePoints) {α : PadicAlgCl l} (hα : α ∈ W.localEigenvalues l ρ x) :
-    ‖ι α‖ ^ 2 ≤ (C.pointNorm x.1 : ℝ) ^ d := by
+    ‖ι α‖ ^ 2 ≤ (C.pointNorm x.val : ℝ) ^ d := by
   have h := hasWeightsAtMost_of_isReal W l ρ ι hρ hreal hd x α hα
   have hα0 : 0 < ‖ι α‖ := norm_pos_iff.2 <|
     (map_ne_zero ι).2 fun h ↦ zero_notMem_localEigenvalues (ρ := ρ) x (h ▸ hα)
-  have hq : (1 : ℝ) < C.pointNorm x.1 := by exact_mod_cast C.one_lt_pointNorm x.2
+  have hq : (1 : ℝ) < C.pointNorm x.val := by exact_mod_cast C.one_lt_pointNorm x.property
   rw [frobeniusWeight, div_le_iff₀ (Real.log_pos hq)] at h
   rw [← Real.exp_log (pow_pos hα0 2), Real.rpow_def_of_pos (zero_lt_one.trans hq),
     Real.log_pow]
@@ -619,7 +619,7 @@ theorem frobeniusWeight_le_of_hasWeightsAtMost [SmoothOfRelativeDimension 1 p]
     (ρ : Representation (PadicAlgCl l) WU.carrier V) (hρ : WU.IsLisse l ρ) {w : ℝ}
     (hw : WU.HasWeightsAtMost l ρ ι w) (s : ↥((Set.range j.base)ᶜ)) {α : PadicAlgCl l} {v : V}
     (hv : v ∈ D.boundaryStalk l ρ s) (hv0 : v ≠ 0) (hα : ρ (D.residueFrobenius s) v = α • v) :
-    WeilGroup.frobeniusWeight ι (C.pointNorm s.1) α ≤ w := by
+    WeilGroup.frobeniusWeight ι (C.pointNorm s.val) α ≤ w := by
   refine D.frobeniusWeight_le_of_hasEigenvalue_boundaryFrobenius l ι hD ρ hρ hw s
     (Module.End.hasEigenvalue_of_hasEigenvector (x := ⟨v, hv⟩) ⟨?_, ?_⟩)
   · rw [Module.End.mem_eigenspace_iff]
@@ -649,7 +649,7 @@ theorem isPunctuallyPure_of_isPunctuallyPure_restrict [SmoothOfRelativeDimension
   refine WC.isPunctuallyPure_of_forall_mem_range l ρ ι j hρ fun x hx α hα ↦ ?_
   obtain ⟨y, hy⟩ := hx
   have hyfin : y ∈ U.finitePoints :=
-    (Scheme.Hom.mem_finitePoints_iff_of_isIso j y).1 (hy ▸ x.2)
+    (Scheme.Hom.mem_finitePoints_iff_of_isIso j y).1 (hy ▸ x.property)
   have hxy : j.mapFinitePoints ⟨y, hyfin⟩ = x := Subtype.ext hy
   rw [← hxy] at hα ⊢
   exact D.toRestriction.frobeniusWeight_eq_of_isPunctuallyPure_comp l ρ ι hpure _ α hα
@@ -701,14 +701,14 @@ theorem isPunctuallyPure_subquotient_of_isReal [IsAffine C] [SmoothOfRelativeDim
     frobeniusWeight ι (Nat.card K) (LinearMap.det (Q i W.frobeniusLift)) / d i
   let j' : Fin n := ⟨j, hj⟩
   change α ∈ W.localEigenvalues l (Q j') x at hα
-  change frobeniusWeight ι (C.pointNorm x.1) α = w j'
+  change frobeniusWeight ι (C.pointNorm x.val) α = w j'
   set γ := w j' with hγ
-  set qx := C.pointNorm x.1
+  set qx := C.pointNorm x.val
   let eig : Fin n → Multiset (PadicAlgCl l) := fun i ↦ W.localEigenvalues l (Q i) x
   -- the composition factors
   have hQlisse (i : Fin n) : W.IsLisse l (Q i) := hρ.subquotient _ _
   have hQirr (i : Fin n) : (Q i).IsIrreducible :=
-    (Subrepresentation.isIrreducible_subquotient_iff (hF i i.2).le).2 (hF i i.2)
+    (Subrepresentation.isIrreducible_subquotient_iff (hF i i.isLt).le).2 (hF i i.isLt)
   have hQnontriv (i : Fin n) : Nontrivial (Qt i) := by
     have := hQirr i
     by_contra h
@@ -891,7 +891,7 @@ are those of `ρ ∘ r` at `x`. -/
 
 variable {U : Scheme.{u}} {pU : U ⟶ Spec (.of K)} [IsCurve pU] {j : U ⟶ C} [IsOpenImmersion j]
   {WU : WeilGroup pU} {WC : WeilGroup p} {r : WU.carrier →* WC.carrier}
-  (hr : ∀ (x : U.finitePoints) (y : C.finitePoints), j.base x.1 = y.1 →
+  (hr : ∀ (x : U.finitePoints) (y : C.finitePoints), j.base x.val = y.val →
     IsConj (WC.frobenius y) (r (WU.frobenius x)))
   {l : ℕ} [Fact l.Prime] {V : Type u} [AddCommGroup V] [Module (PadicAlgCl l) V]
   [FiniteDimensional (PadicAlgCl l) V] (ρ : Representation (PadicAlgCl l) WC.carrier V)
@@ -899,13 +899,13 @@ variable {U : Scheme.{u}} {pU : U ⟶ Spec (.of K)} [IsCurve pU] {j : U ⟶ C} [
 /-- The image of a closed point of `U₀` under the open immersion `j` is a closed point of
 `C₀`. -/
 def finitePointsMap (j : U ⟶ C) [IsOpenImmersion j] (x : U.finitePoints) : C.finitePoints :=
-  ⟨j.base x.1, (Scheme.Hom.mem_finitePoints_iff_of_isIso j x.1).2 x.2⟩
+  ⟨j.base x.val, (Scheme.Hom.mem_finitePoints_iff_of_isIso j x.val).2 x.property⟩
 
 omit [IsOpenImmersion j] in
 include hr in
 /-- The local Frobenius eigenvalues of `ρ ∘ r` at `x` are those of `ρ` at `j x`. -/
 theorem localEigenvalues_comp_of_isConj (x : U.finitePoints) (y : C.finitePoints)
-    (hxy : j.base x.1 = y.1) :
+    (hxy : j.base x.val = y.val) :
     WU.localEigenvalues l (ρ.comp r) x = WC.localEigenvalues l ρ y := by
   obtain ⟨c, hc⟩ := isConj_iff.1 (hr x y hxy)
   let e : V ≃ₗ[PadicAlgCl l] V := LinearEquiv.ofLinearMap (ρ c) (ρ c⁻¹)
@@ -940,7 +940,7 @@ theorem HasDetWeight.comp_of_isConj {ι : PadicAlgCl l →+* ℂ} {γ : ℝ}
   have h := isConj_iff_eq.1 (MonoidHom.map_isConj
     (LinearMap.det : Module.End (PadicAlgCl l) V →* PadicAlgCl l)
     (ρ.map_isConj (hr x (finitePointsMap j x) rfl)))
-  rw [MonoidHom.comp_apply, ← h, ← Scheme.Hom.pointNorm_of_isIso j x.1]
+  rw [MonoidHom.comp_apply, ← h, ← Scheme.Hom.pointNorm_of_isIso j x.val]
   exact hρ (finitePointsMap j x)
 
 omit [FiniteDimensional (PadicAlgCl l) V] in
@@ -951,9 +951,9 @@ theorem IsLisse.comp_of_continuous (hρ : WC.IsLisse l ρ) (hcont : Continuous r
   refine ⟨fun b i i' ↦ ?_⟩
   have hgeo (g : WU.geometric) : r g ∈ WC.geometric := by
     rw [MonoidHom.mem_ker, ← MonoidHom.comp_apply, hdeg]
-    exact g.2
+    exact g.property
   let r' : WU.geometric → WC.geometric := fun g ↦ ⟨r g, hgeo g⟩
-  have : Continuous r' := (hcont.comp continuous_subtype_val).subtype_mk _
+  have : Continuous r' := (hcont.comp continuous_subtypeVal).subtype_mk _
   exact (hρ.continuous_toMatrix b i i').comp this
 
 include hr in
@@ -961,10 +961,10 @@ include hr in
 closed points of `C₀` in the image of `j`. -/
 theorem frobeniusWeight_eq_of_isPunctuallyPure_comp {ι : PadicAlgCl l →+* ℂ} {w : ℝ}
     (hpure : WU.IsPunctuallyPure l (ρ.comp r) ι w) (x : U.finitePoints) (y : C.finitePoints)
-    (hxy : j.base x.1 = y.1) {α : PadicAlgCl l} (hα : α ∈ WC.localEigenvalues l ρ y) :
-    frobeniusWeight ι (C.pointNorm y.1) α = w := by
+    (hxy : j.base x.val = y.val) {α : PadicAlgCl l} (hα : α ∈ WC.localEigenvalues l ρ y) :
+    frobeniusWeight ι (C.pointNorm y.val) α = w := by
   rw [← localEigenvalues_comp_of_isConj hr ρ x y hxy] at hα
-  rw [← hxy, Scheme.Hom.pointNorm_of_isIso j x.1]
+  rw [← hxy, Scheme.Hom.pointNorm_of_isIso j x.val]
   exact hpure x α hα
 
 end Transfer
@@ -979,7 +979,7 @@ theorem localEigenvalues_comp_restrict {U : Scheme.{u}} {pU : U ⟶ Spec (.of K)
     {WC : WeilGroup p} (R : Restriction j WU WC) {l : ℕ} [Fact l.Prime] {V : Type u}
     [AddCommGroup V] [Module (PadicAlgCl l) V] [FiniteDimensional (PadicAlgCl l) V]
     (ρ : Representation (PadicAlgCl l) WC.carrier V) (x : U.finitePoints) (y : C.finitePoints)
-    (hxy : j.base x.1 = y.1) :
+    (hxy : j.base x.val = y.val) :
     WU.localEigenvalues l (ρ.comp R.restrict) x = WC.localEigenvalues l ρ y :=
   localEigenvalues_comp_of_isConj R.restrict_frobenius ρ x y hxy
 
@@ -996,7 +996,7 @@ theorem exists_restriction_isAffine [SmoothOfRelativeDimension 1 p] [Geometrical
       (_ : SmoothOfRelativeDimension 1 (U.ι ≫ p)) (_ : GeometricallyConnected (U.ι ≫ p))
       (WU : WeilGroup (U.ι ≫ p)) (r : WU.carrier →* W.carrier), y ∈ U ∧ Continuous r ∧
       Function.Surjective r ∧ W.deg.comp r = WU.deg ∧
-      ∀ (x : U.toScheme.finitePoints) (y : C.finitePoints), U.ι.base x.1 = y.1 →
+      ∀ (x : U.toScheme.finitePoints) (y : C.finitePoints), U.ι.base x.val = y.val →
         IsConj (W.frobenius y) (r (WU.frobenius x)) := by
   have := SmoothOfRelativeDimension.smooth 1 p
   have := W.connectedSpace
@@ -1054,12 +1054,12 @@ theorem isPunctuallyPure_of_isConstituent_of_isReal [SmoothOfRelativeDimension 1
     {γ : ℝ} (hγ : W.HasDetWeight l σ ι γ) :
     W.IsPunctuallyPure l σ ι γ := by
   intro y α hα
-  obtain ⟨U, _, _, _, _, WU, r, hyU, hcont, hsurj, hdeg, hr⟩ := exists_restriction_isAffine W y.1
+  obtain ⟨U, _, _, _, _, WU, r, hyU, hcont, hsurj, hdeg, hr⟩ := exists_restriction_isAffine W y.val
   have hpure := isPunctuallyPure_of_isConstituent_of_isReal_of_isAffine WU l (ρ.comp r) ι
     (hρ.comp_of_continuous hcont hdeg) (hreal.comp_of_isConj hr) (σ.comp r) (hσ.comp hsurj)
     (hγ.comp_of_isConj hr)
   let x : U.toScheme.finitePoints :=
-    ⟨⟨y.1, hyU⟩, (Scheme.Hom.mem_finitePoints_iff_of_isIso U.ι _).1 y.2⟩
+    ⟨⟨y.val, hyU⟩, (Scheme.Hom.mem_finitePoints_iff_of_isIso U.ι _).1 y.property⟩
   exact frobeniusWeight_eq_of_isPunctuallyPure_comp hr hpure x y rfl hα
 
 end WeilGroup

@@ -453,12 +453,12 @@ lemma exists_sheafFiber_gmSheafToLowerStarGmSheaf_eq [IsLocallyNoetherian X] [Is
 /-- On geometric stalks, the image of the divisor map is contained in that of
 `⨁_x i_{x*} ℤ ⟶ (V ↦ (V → ℤ))`. -/
 lemma exists_sheafFiber_desc_eq_divisorMap [IsLocallyNoetherian X] [IsRegular X]
-    (c : Cofan fun x : {x : X // coheight x = 1} ↦ X.pointConstantInt x.1) (hc : IsColimit c)
+    (c : Cofan fun x : {x : X // coheight x = 1} ↦ X.pointConstantInt x.val) (hc : IsColimit c)
     (s : X) (b : ((X.uliftPointSmallEtale s).sheafFiber (A := AddCommGrpCat.{u + 1})).obj
       ((Etale.lowerStar AddCommGrpCat.{u + 1} X.fromSpecFunctionField).obj
         (Spec X.functionField).gmSheaf)) :
     ∃ p, (X.uliftPointSmallEtale s).sheafFiber.map
-        (Cofan.IsColimit.desc hc fun x ↦ X.pointConstantIntToPointFunctionSheaf x.1) p =
+        (Cofan.IsColimit.desc hc fun x ↦ X.pointConstantIntToPointFunctionSheaf x.val) p =
       (X.uliftPointSmallEtale s).sheafFiber.map X.divisorMap b := by
   classical
   let Φ := X.uliftPointSmallEtale s
@@ -480,8 +480,8 @@ lemma exists_sheafFiber_desc_eq_divisorMap [IsLocallyNoetherian X] [IsRegular X]
   let D : W.left → M := (X.pointFunctionSheaf M).obj.map (Etale.ofOpensι V U).op
     (X.divisorMap.hom.app (Opposite.op V) f₀)
   let T' : Finset {x : X // coheight x = 1} := T.subtype (fun x ↦ coheight x = 1)
-  have hD : D = ∑ x ∈ T', extendByZero M (X.fromSpecResidueField x.1)
-      (fun z ↦ D (pullback.fst W.hom (X.fromSpecResidueField x.1) z)) := by
+  have hD : D = ∑ x ∈ T', extendByZero M (X.fromSpecResidueField x.val)
+      (fun z ↦ D (pullback.fst W.hom (X.fromSpecResidueField x.val) z)) := by
     funext y'
     rw [Finset.sum_apply]
     simp only [extendByZero_fromSpecResidueField_fst]
@@ -500,27 +500,27 @@ lemma exists_sheafFiber_desc_eq_divisorMap [IsLocallyNoetherian X] [IsRegular X]
       rw [Finset.sum_eq_single_of_mem _ hmem, ite_eq_left rfl]
       intro x _ hx
       rw [ite_eq_right fun h ↦ hx (Subtype.ext h.symm)]
-  refine ⟨∑ x ∈ T', F.map (c.inj x) (Φ.toPresheafFiber W v' (X.pointConstantInt x.1).obj
-    ((X.pointFunctionSheafToPointConstantInt x.1).hom.app (Opposite.op W) D)), ?_⟩
+  refine ⟨∑ x ∈ T', F.map (c.inj x) (Φ.toPresheafFiber W v' (X.pointConstantInt x.val).obj
+    ((X.pointFunctionSheafToPointConstantInt x.val).hom.app (Opposite.op W) D)), ?_⟩
   have hterm (x : {x : X // coheight x = 1}) :
-      F.map (Cofan.IsColimit.desc hc fun x ↦ X.pointConstantIntToPointFunctionSheaf x.1)
-        (F.map (c.inj x) (Φ.toPresheafFiber W v' (X.pointConstantInt x.1).obj
-          ((X.pointFunctionSheafToPointConstantInt x.1).hom.app (Opposite.op W) D))) =
+      F.map (Cofan.IsColimit.desc hc fun x ↦ X.pointConstantIntToPointFunctionSheaf x.val)
+        (F.map (c.inj x) (Φ.toPresheafFiber W v' (X.pointConstantInt x.val).obj
+          ((X.pointFunctionSheafToPointConstantInt x.val).hom.app (Opposite.op W) D))) =
       Φ.toPresheafFiber W v' (X.pointFunctionSheaf M).obj
-        (extendByZero M (X.fromSpecResidueField x.1)
-          (fun z ↦ D (pullback.fst W.hom (X.fromSpecResidueField x.1) z))) := by
+        (extendByZero M (X.fromSpecResidueField x.val)
+          (fun z ↦ D (pullback.fst W.hom (X.fromSpecResidueField x.val) z))) := by
     rw [← ConcreteCategory.comp_apply, ← F.map_comp, Cofan.IsColimit.fac]
-    change Φ.presheafFiber.map (X.pointConstantIntToPointFunctionSheaf x.1).hom _ = _
-    have e : (X.pointConstantIntToPointFunctionSheaf x.1).hom.app (Opposite.op W)
-        ((X.pointFunctionSheafToPointConstantInt x.1).hom.app (Opposite.op W) D) =
-        extendByZero M (X.fromSpecResidueField x.1)
-          (fun z ↦ D (pullback.fst W.hom (X.fromSpecResidueField x.1) z)) :=
+    change Φ.presheafFiber.map (X.pointConstantIntToPointFunctionSheaf x.val).hom _ = _
+    have e : (X.pointConstantIntToPointFunctionSheaf x.val).hom.app (Opposite.op W)
+        ((X.pointFunctionSheafToPointConstantInt x.val).hom.app (Opposite.op W) D) =
+        extendByZero M (X.fromSpecResidueField x.val)
+          (fun z ↦ D (pullback.fst W.hom (X.fromSpecResidueField x.val) z)) :=
       congrArg (fun φ ↦ (φ.hom.app (Opposite.op W)).hom D)
-        (pointFunctionSheafToPointConstantInt_comp X x.1)
+        (pointFunctionSheafToPointConstantInt_comp X x.val)
     rw [Φ.toPresheafFiber_naturality_apply, e]
   calc _ = ∑ x ∈ T', Φ.toPresheafFiber W v' (X.pointFunctionSheaf M).obj
-        (extendByZero M (X.fromSpecResidueField x.1)
-          (fun z ↦ D (pullback.fst W.hom (X.fromSpecResidueField x.1) z))) := by
+        (extendByZero M (X.fromSpecResidueField x.val)
+          (fun z ↦ D (pullback.fst W.hom (X.fromSpecResidueField x.val) z))) := by
         rw [map_sum]
         exact Finset.sum_congr rfl fun x _ ↦ hterm x
     _ = Φ.toPresheafFiber W v' (X.pointFunctionSheaf M).obj D := by
@@ -533,18 +533,18 @@ lemma exists_sheafFiber_desc_eq_divisorMap [IsLocallyNoetherian X] [IsRegular X]
 /-- On geometric stalks, the image of `⨁_x i_{x*} ℤ ⟶ (V ↦ (V → ℤ))` is contained in that of
 the divisor map. -/
 lemma exists_sheafFiber_divisorMap_eq_desc [IsLocallyNoetherian X] [IsRegular X]
-    (c : Cofan fun x : {x : X // coheight x = 1} ↦ X.pointConstantInt x.1) (hc : IsColimit c)
+    (c : Cofan fun x : {x : X // coheight x = 1} ↦ X.pointConstantInt x.val) (hc : IsColimit c)
     (s : X) (p : ((X.uliftPointSmallEtale s).sheafFiber (A := AddCommGrpCat.{u + 1})).obj c.pt) :
     ∃ b, (X.uliftPointSmallEtale s).sheafFiber.map X.divisorMap b =
       (X.uliftPointSmallEtale s).sheafFiber.map
-        (Cofan.IsColimit.desc hc fun x ↦ X.pointConstantIntToPointFunctionSheaf x.1) p :=
+        (Cofan.IsColimit.desc hc fun x ↦ X.pointConstantIntToPointFunctionSheaf x.val) p :=
   exists_sheafFiber_eq_desc X _ c hc s
-    (fun x ↦ X.exists_sheafFiber_divisorMap_eq_pointConstantIntToPointFunctionSheaf s x.2) p
+    (fun x ↦ X.exists_sheafFiber_divisorMap_eq_pointConstantIntToPointFunctionSheaf s x.property) p
 
 section DivisorSequence
 
 variable [IsLocallyNoetherian X] [IsRegular X]
-  (c : Cofan fun x : {x : X // coheight x = 1} ↦ X.pointConstantInt x.1) (hc : IsColimit c)
+  (c : Cofan fun x : {x : X // coheight x = 1} ↦ X.pointConstantInt x.val) (hc : IsColimit c)
 
 /-- Extension by zero `⨁_{x ∈ X⁽¹⁾} i_{x*} ℤ ⟶ (V ↦ (V → ℤ))`, from the vertex of a colimit
 cocone `c` on the family `x ↦ i_{x*} ℤ` to the sheaf of `ℤ`-valued functions on points: a
@@ -552,7 +552,7 @@ formal sum `∑ nₓ [x]` goes to the function which is `nₓ` on the points ove
 elsewhere. -/
 noncomputable def divisorsToPointFunctionSheaf :
     c.pt ⟶ X.pointFunctionSheaf (AddCommGrpCat.of (ULift.{u + 1} ℤ)) :=
-  Cofan.IsColimit.desc hc fun x ↦ X.pointConstantIntToPointFunctionSheaf x.1
+  Cofan.IsColimit.desc hc fun x ↦ X.pointConstantIntToPointFunctionSheaf x.val
 
 instance : Mono (X.divisorsToPointFunctionSheaf c hc) :=
   mono_of_injective_sheafFiber _
@@ -690,19 +690,19 @@ theorem epi_lowerStar_map_cokernelπ_upperStar_gmSheaf [IsNoetherian X] [IsRegul
     ((Etale.lowerStar AddCommGrpCat.{u + 1} X.fromSpecFunctionField).map (cokernel.π ι))).1
     ⟨fun {U} s ↦ X.smallEtaleTopology.superset_covering ?_
     ((ofArrows_mem_smallEtaleTopology_iff
-      (fun V : U.left.affineOpens ↦ Etale.ofOpensι U V.1)).2 ?_)⟩
+      (fun V : U.left.affineOpens ↦ Etale.ofOpensι U V.val)).2 ?_)⟩
   · -- over an affine open `V` of `U`, the section lifts by Hilbert 90 on the generic fibre
     refine (Sieve.generate_le_iff _ _).2 fun _ _ ⟨V⟩ ↦ ?_
-    have : CompactSpace (Etale.ofOpens U V.1).left := by
-      have : IsAffine V.1.toScheme := V.2
-      exact inferInstanceAs (CompactSpace V.1.toScheme)
+    have : CompactSpace (Etale.ofOpens U V.val).left := by
+      have : IsAffine V.val.toScheme := V.property
+      exact inferInstanceAs (CompactSpace V.val.toScheme)
     have : CompactSpace ((MorphismProperty.Over.pullback @AlgebraicGeometry.Etale ⊤
-        X.fromSpecFunctionField).obj (Etale.ofOpens U V.1)).left :=
+        X.fromSpecFunctionField).obj (Etale.ofOpens U V.val)).left :=
       @QuasiCompact.compactSpace_of_compactSpace _ _
-        (Limits.pullback.fst (Etale.ofOpens U V.1).hom X.fromSpecFunctionField) inferInstance this
+        (Limits.pullback.fst (Etale.ofOpens U V.val).hom X.fromSpecFunctionField) inferInstance this
     exact surjective_app_of_shortExact_gmSheaf_of_compactSpace ι' (cokernel.π ι) w hS
       ((MorphismProperty.Over.pullback @AlgebraicGeometry.Etale ⊤ X.fromSpecFunctionField).obj
-        (Etale.ofOpens U V.1)) _
+        (Etale.ofOpens U V.val)) _
   · -- the affine opens cover `U`
     refine Set.eq_univ_of_forall fun x ↦ ?_
     obtain ⟨V, hV, hxV, -⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.1
@@ -730,13 +730,13 @@ theorem injective_cohomologyMap_gmSheaf_two [IsNoetherian X] [IsRegular X] :
     IsGrothendieckAbelian.hasColimits _
   have : HasColimitsOfSize.{u, u} (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) :=
     hasColimitsOfSizeShrink.{u, u, u + 1, u + 1} _
-  let P := fun x : {x : X // coheight x = 1} ↦ X.pointConstantInt x.1
+  let P := fun x : {x : X // coheight x = 1} ↦ X.pointConstantInt x.val
   have hS := X.shortExact_divisorSequence (colimit.cocone (Discrete.functor P))
     (colimit.isColimit _)
   -- the unit `𝔾ₘ ⟶ i_* i^* 𝔾ₘ` is injective on `H²`, as `H¹(X, ⨁_x i_{x*} ℤ) = 0`
   have h₃ : Subsingleton (Sheaf.H (colimit.cocone (Discrete.functor P)).pt 1) :=
     subsingleton_H_one_of_isColimit_cofan X (colimit.isColimit _)
-      fun x ↦ X.subsingleton_H_one_pointConstantInt x.1
+      fun x ↦ X.subsingleton_H_one_pointConstantInt x.val
   have hα : Function.Injective (Sheaf.H.map X.toGenericGm 2) := by
     rw [injective_iff_map_eq_zero]
     intro a ha

@@ -113,7 +113,7 @@ theorem IsIntegralStratifiedPerfect.exists_cover_charts (T : Scheme.{u})
         rw [PreZeroHypercover.presieve₀_map, Presieve.presieve₀_preZeroHypercover]
         exact hR i }
   refine ⟨s, V, fun i j ↦ ?_⟩
-  obtain ⟨P, hP, he⟩ := hw i ((H i).X j) ((H i).f j ≫ (e i).hom) (hRW i _ _ j.2)
+  obtain ⟨P, hP, he⟩ := hw i ((H i).X j) ((H i).f j ≫ (e i).hom) (hRW i _ _ j.property)
   have hf : (V i).f j = ((H i).X j).hom := by
     have hh := MorphismProperty.Over.w ((H i).f j)
     change ((H i).f j).left ≫ 𝟙 (s.domain i) = ((H i).X j).hom at hh

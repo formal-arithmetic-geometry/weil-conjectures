@@ -460,7 +460,7 @@ private theorem completedCoefficientMap_comp :
     congr 1
     ext x
     obtain ⟨x⟩ := x
-    induction x using Quotient.inductionOn' with
+    induction x using Quotient.inductionOn with
     | h x => rfl
   · simpa only [completedCoefficientMap] using
       (completedCoefficientMap_existsUnique l E G (j.comp ι) X).exists.choose_spec

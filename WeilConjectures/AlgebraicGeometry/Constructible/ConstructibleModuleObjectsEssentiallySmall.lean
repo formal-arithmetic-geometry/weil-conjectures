@@ -294,8 +294,8 @@ theorem constructibleModuleObjects_essentiallySmall :
     Adjunction.ofIsLeftAdjoint (F d i)
   let B (d : Data) (i : Σ a : Fin d.S.n, (d.V a).I₀) := cokernel (d.presentation i.1 i.2).2.2
   let : HasProducts.{u + 1}
-      (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) R) := fun I ↦
-    HasLimitsOfSize.has_limits_of_shape (Discrete I)
+      (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) R) := ⟨fun I ↦
+    HasLimitsOfSize.has_limits_of_shape (Discrete I)⟩
   let : HasProducts.{u} (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) R) :=
     hasProducts_shrink.{u, u + 1}
   let E (d : Data) := ∏ᶜ fun i ↦ (G d i).obj (B d i)

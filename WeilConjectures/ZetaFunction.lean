@@ -90,11 +90,11 @@ noncomputable def eulerFactor (x : X) (s : ℂ) : ℂ :=
 `ζ_X(s) = ∏ (1 - #κ(x) ^ (-s))⁻¹` over all points `x` of `X` with finite residue field.
 The product is a `tprod`, with junk value `1` if the Euler factors are not multipliable. -/
 noncomputable def zeta (s : ℂ) : ℂ :=
-  ∏' x : X.finitePoints, X.eulerFactor x.1 s
+  ∏' x : X.finitePoints, X.eulerFactor x.val s
 
 @[simp]
 lemma zeta_of_isEmpty [IsEmpty X] (s : ℂ) : X.zeta s = 1 := by
-  have : IsEmpty X.finitePoints := ⟨fun x ↦ IsEmpty.false x.1⟩
+  have : IsEmpty X.finitePoints := ⟨fun x ↦ IsEmpty.false x.val⟩
   rw [zeta, tprod_empty]
 
 end AlgebraicGeometry.Scheme

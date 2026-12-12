@@ -44,6 +44,57 @@ open TensorProduct
 
 namespace LinearMap
 
+/-- Quotienting the middle term of an exact sequence `N → E₀ → P` by a lift `s` of the kernel
+of `p : P → Q` gives an exact sequence `N → E₀ / range s → Q`. -/
+private theorem injective_and_exact_of_range_kernel_lift {R : Type*} [CommRing R]
+    {N E₀ P Q : Type*} [AddCommGroup N] [Module R N] [AddCommGroup E₀] [Module R E₀]
+    [AddCommGroup P] [Module R P] [AddCommGroup Q] [Module R Q]
+    (j₀ : N →ₗ[R] E₀) (q₀ : E₀ →ₗ[R] P) (p : P →ₗ[R] Q) (s : ker p →ₗ[R] E₀)
+    (hj₀ : Function.Injective j₀) (hjq₀ : Function.Exact j₀ q₀)
+    (hqs_apply : ∀ z : ker p, q₀ (s z) = z.val) (hU : range s ≤ ker (p.comp q₀)) :
+    Function.Injective ((range s).mkQ.comp j₀) ∧
+      Function.Exact ((range s).mkQ.comp j₀) ((range s).liftQ (p.comp q₀) hU) := by
+  let U : Submodule R E₀ := range s
+  let d : E₀ →ₗ[R] E₀ ⧸ U := U.mkQ
+  let j : N →ₗ[R] E₀ ⧸ U := d.comp j₀
+  let q : E₀ ⧸ U →ₗ[R] Q := U.liftQ (p.comp q₀) hU
+  have hqd_apply (e : E₀) : q (d e) = p (q₀ e) := rfl
+  have hd : Function.Surjective d := U.mkQ_surjective
+  have hsd : Function.Exact s d := by
+    rw [LinearMap.exact_iff]
+    exact Submodule.ker_mkQ U
+  have hj : Function.Injective j := by
+    apply (injective_iff_map_eq_zero j).mpr
+    intro z hz
+    obtain ⟨k', hk'⟩ := (hsd (j₀ z)).mp hz
+    have hzq : q₀ (j₀ z) = 0 := (hjq₀ (j₀ z)).mpr ⟨z, rfl⟩
+    have hkzero : k' = 0 := by
+      apply Subtype.ext
+      have h := congrArg q₀ hk'
+      simpa only [hqs_apply, hzq, Submodule.coe_zero] using h
+    have hjzero : j₀ z = 0 := by simpa [hkzero] using hk'.symm
+    exact hj₀ (by simpa using hjzero)
+  have hjq : Function.Exact j q := by
+    intro z
+    obtain ⟨e, rfl⟩ := hd z
+    change p (q₀ e) = 0 ↔ ∃ n', d (j₀ n') = d e
+    constructor
+    · intro he
+      let k' : ker p := ⟨q₀ e, he⟩
+      have hqe : q₀ (e - s k') = 0 := by
+        rw [map_sub, hqs_apply]
+        exact sub_self _
+      obtain ⟨n', hn'⟩ := (hjq₀ (e - s k')).mp hqe
+      refine ⟨n', ?_⟩
+      rw [hn', map_sub]
+      have hs0 : d (s k') = 0 := (hsd (s k')).mpr ⟨k', rfl⟩
+      simp [hs0]
+    · rintro ⟨n', hn'⟩
+      have h := congrArg q hn'
+      have hn0 : q₀ (j₀ n') = 0 := (hjq₀ (j₀ n')).mpr ⟨n', rfl⟩
+      simpa only [hqd_apply, hn0, map_zero] using h.symm
+  exact ⟨hj, hjq⟩
+
 /--
 Let `S` be flat over `R`, with `R/I → S/IS` an isomorphism, and let `Q` be `I`-power
 torsion. Then every extension `0 → S ⊗[R] N → M' → S ⊗[R] Q → 0` is the base change of an
@@ -173,36 +224,7 @@ theorem exists_torsion_extension_flat_descent
   have hsd : Function.Exact s d := by
     rw [LinearMap.exact_iff]
     exact Submodule.ker_mkQ U
-  have hj : Function.Injective j := by
-    apply (injective_iff_map_eq_zero j).mpr
-    intro z hz
-    obtain ⟨k', hk'⟩ := (hsd (j₀ z)).mp hz
-    have hzq : q₀ (j₀ z) = 0 := (hjq₀ (j₀ z)).mpr ⟨z, rfl⟩
-    have hkzero : k' = 0 := by
-      apply Subtype.ext
-      have h := congrArg q₀ hk'
-      simpa only [hqs_apply, hzq, Submodule.coe_zero] using h
-    have hjzero : j₀ z = 0 := by simpa [hkzero] using hk'.symm
-    exact hj₀ (by simpa using hjzero)
-  have hjq : Function.Exact j q := by
-    intro z
-    obtain ⟨e, rfl⟩ := hd z
-    change p (q₀ e) = 0 ↔ ∃ n', d (j₀ n') = d e
-    constructor
-    · intro he
-      let k' : ker p := ⟨q₀ e, he⟩
-      have hqe : q₀ (e - s k') = 0 := by
-        rw [map_sub, hqs_apply]
-        exact sub_self _
-      obtain ⟨n', hn'⟩ := (hjq₀ (e - s k')).mp hqe
-      refine ⟨n', ?_⟩
-      rw [hn', map_sub]
-      have hs0 : d (s k') = 0 := (hsd (s k')).mpr ⟨k', rfl⟩
-      simp [hs0]
-    · rintro ⟨n', hn'⟩
-      have h := congrArg q hn'
-      have hn0 : q₀ (j₀ n') = 0 := (hjq₀ (j₀ n')).mpr ⟨n', rfl⟩
-      simpa only [hqd_apply, hn0, map_zero] using h.symm
+  obtain ⟨hj, hjq⟩ := injective_and_exact_of_range_kernel_lift j₀ q₀ p s hj₀ hjq₀ hqs_apply hU
   have hq : Function.Surjective q := by
     intro z
     obtain ⟨v, rfl⟩ := hp z

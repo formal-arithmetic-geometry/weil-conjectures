@@ -70,7 +70,7 @@ theorem ker_map_quotient_of_fg {R : Type*} [CommRing R] (σ : Type*)
     apply Ideal.mul_mem_left
     apply Ideal.mem_map_of_mem
     rw [← hs]
-    exact Submodule.subset_span i.2
+    exact Submodule.subset_span i.property
   · apply Ideal.map_le_iff_le_comap.mpr
     intro b hb
     change map (σ := σ) (Ideal.Quotient.mk I) (C b) = 0

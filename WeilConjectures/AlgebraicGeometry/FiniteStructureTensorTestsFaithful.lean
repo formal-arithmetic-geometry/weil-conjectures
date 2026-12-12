@@ -50,14 +50,14 @@ private theorem affine_test_ext {X : Scheme.{u}} {M N : X.Modules} (v w : M ⟶ 
   intro U
   ext x
   let F : TopCat.Sheaf AddCommGrpCat.{u} X := ⟨N.presheaf, N.isSheaf⟩
-  let V : {V : X.affineOpens // V.1 ≤ U} → X.Opens := fun V ↦ V.1.1
-  refine F.eq_of_locally_eq' V U (fun V ↦ homOfLE V.2) ?_ _ _ ?_
+  let V : {V : X.affineOpens // V.val ≤ U} → X.Opens := fun V ↦ V.val.val
+  refine F.eq_of_locally_eq' V U (fun V ↦ homOfLE V.property) ?_ _ _ ?_
   · intro p hp
     obtain ⟨W, hW, hpW, hWU⟩ := exists_isAffineOpen_mem_and_subset hp
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨W, hW⟩, hWU⟩, hpW⟩
   · intro W
     rw [← Hom.app_presheaf_map, ← Hom.app_presheaf_map]
-    exact h W.1.1 W.1.2 _
+    exact h W.val.val W.val.property _
 
 private theorem square_test_ext {X : Scheme.{u}} {G P : X.Modules}
     [G.IsQuasicoherent] (v w : G ⊗ G ⟶ P)

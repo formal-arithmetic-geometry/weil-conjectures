@@ -104,7 +104,7 @@ private lemma exists_finFreeIso_of_continuous {X K : Type*} [TopologicalSpace X]
           (((g x)⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
   classical
   let ρ (x : X) : End (regular R) →+* K :=
-    ((Pi.evalRingHom (fun _ : X ↦ K) x).comp ContinuousMap.coeFnRingHom).comp ev.toRingHom
+    ((Pi.evalRingHom (fun _ : X ↦ K) x).comp (FunLike.coeRingHom _)).comp ev.toRingHom
   have hext (M N : Matrix (Fin n) (Fin n) (End (regular R)))
       (h : ∀ x, M.map (ρ x) = N.map (ρ x)) : M = N :=
     Matrix.ext fun i i' ↦ ev.injective (ContinuousMap.ext fun x ↦
@@ -152,7 +152,7 @@ theorem rank_eq_of_comp_eq {S V V' W : Scheme.{u}}
     (a : W ⟶ V) (b : W ⟶ V') (h : a ≫ f = b ≫ f') (x : W) : n = n' := by
   obtain ⟨ev, -, -⟩ := exists_subfieldEndRingEquiv.{u} ℓ E
   let ρ :=
-    ((Pi.evalRingHom (fun _ : W ↦ (E : Type)) x).comp ContinuousMap.coeFnRingHom).comp
+    ((Pi.evalRingHom (fun _ : W ↦ (E : Type)) x).comp (FunLike.coeRingHom _)).comp
       (ev W).toRingHom
   apply Mod.rank_eq_of_finiteFree_iso ρ
   exact (upperStarFiniteFreeIso (Profinite.continuousMapRingObj E) a n).symm ≪≫
@@ -177,34 +177,34 @@ theorem exists_transitionValues {S : Scheme.{u}}
     (e : ∀ k, Mod.finiteFree (condensedRingObj (Profinite.continuousMapRingObj E) (𝒰.X k)) n ≅
       (𝒰.f k)^*⟦Profinite.continuousMapRingObj E⟧.obj L) :
     ∃ Tval : ∀ (j k : 𝒰.I₀) (W : Scheme.{u}) (a : W ⟶ 𝒰.X j) (b : W ⟶ 𝒰.X k),
-        a ≫ 𝒰.f j = b ≫ 𝒰.f k → W → GL (Fin n) E.1,
+        a ≫ 𝒰.f j = b ≫ 𝒰.f k → W → GL (Fin n) E.val,
       (∀ j k W a b h i i', Continuous fun x ↦
-        ((Tval j k W a b h x : GL (Fin n) E.1) : Matrix (Fin n) (Fin n) E.1) i i') ∧
+        ((Tval j k W a b h x : GL (Fin n) E.val) : Matrix (Fin n) (Fin n) E.val) i i') ∧
       (∀ j k W a b h i i', Continuous fun x ↦
-        (((Tval j k W a b h x)⁻¹ : GL (Fin n) E.1) : Matrix (Fin n) (Fin n) E.1) i i') ∧
+        (((Tval j k W a b h x)⁻¹ : GL (Fin n) E.val) : Matrix (Fin n) (Fin n) E.val) i i') ∧
       (∀ j k (W W' : Scheme.{u}) (c : W' ⟶ W) a b h h' x,
         Tval j k W' (c ≫ a) (c ≫ b) h' x = Tval j k W a b h (c.base x)) ∧
       (∀ j k l W a b c h h' h'' x,
         Tval j l W a c h'' x = Tval j k W a b h x * Tval k l W b c h' x) ∧
       (∀ k W a h x, Tval k k W a a h x = 1) ∧
-      ∀ g : ∀ k, 𝒰.X k → GL (Fin n) E.1,
+      ∀ g : ∀ k, 𝒰.X k → GL (Fin n) E.val,
         (∀ k i i', Continuous fun v ↦
-          ((g k v : GL (Fin n) E.1) : Matrix (Fin n) (Fin n) E.1) i i') →
+          ((g k v : GL (Fin n) E.val) : Matrix (Fin n) (Fin n) E.val) i i') →
         (∀ k i i', Continuous fun v ↦
-          (((g k v)⁻¹ : GL (Fin n) E.1) : Matrix (Fin n) (Fin n) E.1) i i') →
+          (((g k v)⁻¹ : GL (Fin n) E.val) : Matrix (Fin n) (Fin n) E.val) i i') →
         (∀ j k (w : ↥(pullback (𝒰.f j) (𝒰.f k))) i i',
           ‖(((g j ((pullback.fst (𝒰.f j) (𝒰.f k)).base w))⁻¹ *
             Tval j k _ (pullback.fst (𝒰.f j) (𝒰.f k)) (pullback.snd (𝒰.f j) (𝒰.f k))
               pullback.condition w * g k ((pullback.snd (𝒰.f j) (𝒰.f k)).base w) :
-                GL (Fin n) E.1) : Matrix (Fin n) (Fin n) E.1) i i'‖ ≤ 1) →
+                GL (Fin n) E.val) : Matrix (Fin n) (Fin n) E.val) i i'‖ ≤ 1) →
         (∀ j k (w : ↥(pullback (𝒰.f j) (𝒰.f k))) i i',
           ‖((((g j ((pullback.fst (𝒰.f j) (𝒰.f k)).base w))⁻¹ *
             Tval j k _ (pullback.fst (𝒰.f j) (𝒰.f k)) (pullback.snd (𝒰.f j) (𝒰.f k))
               pullback.condition w * g k ((pullback.snd (𝒰.f j) (𝒰.f k)).base w))⁻¹ :
-                GL (Fin n) E.1) : Matrix (Fin n) (Fin n) E.1) i i'‖ ≤ 1) →
+                GL (Fin n) E.val) : Matrix (Fin n) (Fin n) E.val) i i'‖ ≤ 1) →
         ∃ L₀ : Mod (Sheaf (Scheme.ProEt.topology S) Ab.{u + 1})
-            (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) S),
-          IsLocallyFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) S) L₀ ∧
+            (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) S),
+          IsLocallyFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) S) L₀ ∧
             Nonempty ((Mod.extendScalars (padicIntegersToPadicSubfield S ℓ E)).obj L₀ ≅ L) := by
   classical
   obtain ⟨ev, hev, hint⟩ := exists_subfieldEndRingEquiv.{u} ℓ E
@@ -212,10 +212,10 @@ theorem exists_transitionValues {S : Scheme.{u}}
     (Profinite.continuousMapRingObj E) (padicIntegersRingObjToContinuousMapRingObj ℓ E) L 𝒰.f e
   -- values at points
   let ρ (W : Scheme.{u}) (x : W) :=
-    ((Pi.evalRingHom (fun _ : W ↦ (E : Type)) x).comp ContinuousMap.coeFnRingHom).comp
+    ((Pi.evalRingHom (fun _ : W ↦ (E : Type)) x).comp (FunLike.coeRingHom _)).comp
       (ev W).toRingHom
   let Mv (j k : 𝒰.I₀) (W : Scheme.{u}) (a : W ⟶ 𝒰.X j) (b : W ⟶ 𝒰.X k)
-      (h : a ≫ 𝒰.f j = b ≫ 𝒰.f k) (x : W) : Matrix (Fin n) (Fin n) E.1 :=
+      (h : a ≫ 𝒰.f j = b ≫ 𝒰.f k) (x : W) : Matrix (Fin n) (Fin n) E.val :=
     (Mod.finFreeMatrix (T j k W a b h)).map (ρ W x)
   have hMv_mul (j k l : 𝒰.I₀) (W : Scheme.{u}) (a : W ⟶ 𝒰.X j) (b : W ⟶ 𝒰.X k)
       (c : W ⟶ 𝒰.X l) (h : a ≫ 𝒰.f j = b ≫ 𝒰.f k) (h' : b ≫ 𝒰.f k = c ≫ 𝒰.f l)
@@ -240,7 +240,7 @@ theorem exists_transitionValues {S : Scheme.{u}}
     (ev W (Mod.finFreeMatrix (T j k W a b h) i i')).continuous
   -- the values, as invertible matrices
   let Tval (j k : 𝒰.I₀) (W : Scheme.{u}) (a : W ⟶ 𝒰.X j) (b : W ⟶ 𝒰.X k)
-      (h : a ≫ 𝒰.f j = b ≫ 𝒰.f k) (x : W) : GL (Fin n) E.1 :=
+      (h : a ≫ 𝒰.f j = b ≫ 𝒰.f k) (x : W) : GL (Fin n) E.val :=
     ⟨Mv j k W a b h x, Mv k j W b a h.symm x,
       (hMv_mul j k j W a b a h h.symm rfl x).trans (hMv_one j W a rfl x),
       (hMv_mul k j k W b a b h.symm h rfl x).trans (hMv_one k W b rfl x)⟩
@@ -256,9 +256,9 @@ theorem exists_transitionValues {S : Scheme.{u}}
   -- the restriction of the matrices of the `G k` along a morphism
   have hGres (k : 𝒰.I₀) (P : Scheme.{u}) (p : P ⟶ 𝒰.X k) (x : P) :
       ((Mod.finFreeMatrix (G k).hom).map (restrictEnd (Profinite.continuousMapRingObj E) p)).map
-          (ρ P x) = ((g k (p.base x) : GL (Fin n) E.1) : Matrix (Fin n) (Fin n) E.1) ∧
+          (ρ P x) = ((g k (p.base x) : GL (Fin n) E.val) : Matrix (Fin n) (Fin n) E.val) ∧
         ((Mod.finFreeMatrix (G k).inv).map (restrictEnd (Profinite.continuousMapRingObj E) p)).map
-          (ρ P x) = (((g k (p.base x))⁻¹ : GL (Fin n) E.1) : Matrix (Fin n) (Fin n) E.1) := by
+          (ρ P x) = (((g k (p.base x))⁻¹ : GL (Fin n) E.val) : Matrix (Fin n) (Fin n) E.val) := by
     exact ⟨(Matrix.ext fun i i' ↦ hev P _ p _ x).trans (hGv k (p.base x)).1,
       (Matrix.ext fun i i' ↦ hev P _ p _ x).trans (hGv k (p.base x)).2⟩
   have hdef (j k : 𝒰.I₀) := hTdef G j k (hP j k)

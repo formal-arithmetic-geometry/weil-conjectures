@@ -74,7 +74,7 @@ condition. -/
 lemma Presieve.IsDisjointFamily.existsUnique_hom (hf : Presieve.IsDisjointFamily f J)
     (hcov : Sieve.ofArrows U f ∈ J X) (F G : Sheaf J A) (φ : ∀ i, F.over (U i) ⟶ G.over (U i)) :
     ∃! ψ : F.over X ⟶ G.over X, ∀ i, (J.overMapPullback A (f i)).map ψ = φ i := by
-  have h := (sheafHom F G).2
+  have h := (sheafHom F G).property
   have h' := (isSheaf_iff_isSheaf_of_type J _).1 h _ hcov
   rw [← Presieve.isSheafFor_iff_generate, Presieve.isSheafFor_arrows_iff] at h'
   exact h' φ (hf.compatible h φ)
@@ -104,9 +104,9 @@ lemma Presieve.IsDisjointFamily.exists_iso (hf : Presieve.IsDisjointFamily f J)
 /-- The sections of a presheaf of types over a category with a terminal object `T` are
 determined by their value at `T`. -/
 lemma Functor.sections_ext_of_isTerminal {P : Cᵒᵖ ⥤ Type*} {T : C} (hT : IsTerminal T)
-    {s t : P.sections} (h : s.1 (op T) = t.1 (op T)) : s = t := by
+    {s t : P.sections} (h : s.val (op T) = t.val (op T)) : s = t := by
   refine Subtype.ext (funext fun Y ↦ ?_)
-  rw [← s.2 (hT.from Y.unop).op, ← t.2 (hT.from Y.unop).op, h]
+  rw [← s.property (hT.from Y.unop).op, ← t.property (hT.from Y.unop).op, h]
 
 /-- The section of a presheaf of types over a category with a terminal object `T` extending
 an element of `P(T)`. -/
@@ -127,8 +127,8 @@ lemma Presieve.IsDisjointFamily.existsUnique_hom_of_isTerminal
   let e := sheafHomSectionsEquiv F G
   let s := Functor.sectionOfIsTerminal hX (P := (sheafHom F G).obj) ψ₀
   have key (ψ : F ⟶ G) (i : ι) : (J.overPullback A (U i)).map ψ =
-      (sheafHom F G).obj.map (f i).op ((e.symm ψ).1 (op X)) := by
-    rw [(e.symm ψ).2 (f i).op]
+      (sheafHom F G).obj.map (f i).op ((e.symm ψ).val (op X)) := by
+    rw [(e.symm ψ).property (f i).op]
     rfl
   refine ⟨e s, fun i ↦ ?_, fun ψ hψ ↦ e.symm.injective ?_⟩
   · rw [key, Equiv.symm_apply_apply, ← hψ₀ i]

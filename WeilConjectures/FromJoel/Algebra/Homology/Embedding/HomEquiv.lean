@@ -213,7 +213,7 @@ consisting of morphisms `φ` such that `e.HasDesc φ`. -/
 noncomputable def homEquiv' (L : HomologicalComplex C c) (K : HomologicalComplex C c') :
     (L.extend e ⟶ K) ≃ { φ : L ⟶ K.restriction e // e.HasDesc φ } where
   toFun ψ := ⟨e.homRestrict' ψ, e.homRestrict'_hasDesc ψ⟩
-  invFun φ := e.descExtend φ.1 φ.2
+  invFun φ := e.descExtend φ.val φ.property
   left_inv ψ := by simp
   right_inv φ := by simp
 

@@ -137,18 +137,18 @@ private theorem fixed_models
       fixed_lisse T B _ (hlisse q) V
     let I := Σ U : C, {f : U ⟶ V // S f}
     let U : I → C := fun i ↦ i.1
-    let f : ∀ i, U i ⟶ V := fun i ↦ i.2.1
+    let f : ∀ i, U i ⟶ V := fun i ↦ i.2.val
     have heq : Sieve.generate (Presieve.ofArrows U f) = S := by
       apply le_antisymm
       · rw [Sieve.generate_le_iff]
         rintro _ _ ⟨i⟩
-        exact i.2.2
+        exact i.2.property
       · intro W g hg
         exact Sieve.le_generate _ _ _ (Presieve.ofArrows.mk (⟨W, g, hg⟩ : I))
     refine ⟨I, U, f, ?_, fun i ↦ ?_⟩
     · change Sieve.generate (Presieve.ofArrows U f) ∈ T V
       rwa [heq]
-    · obtain ⟨M, hM, ⟨e⟩⟩ := hmodels (U i) (f i) i.2.2
+    · obtain ⟨M, hM, ⟨e⟩⟩ := hmodels (U i) (f i) i.2.property
       exact ⟨M, hM, ⟨(T.overPullback _ (U i)).mapIso (hcoh q).symm ≪≫ e⟩⟩
   have models := topology_models T.toPrecoverage T hT top htop B
   obtain ⟨I, U, f, hf, hm⟩ := models L (min c d) d (min_le_right _ _) hb hloc

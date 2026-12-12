@@ -20,11 +20,10 @@ set_option synthInstance.maxSize 4096
 universe u v c w
 open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits Opposite
 attribute [local implicit_reducible] AlgebraicGeometry.ProEtale.spCoefficientCommRings
-  AlgebraicGeometry.ProEtale.SpTowerShriek.tau
-  CategoryTheory.Functor.ofOpSequence CategoryTheory.Functor.ofSequence
-  WeilConjectures.SemilinearSections.evaluation
-  SheafOfModules.pushforward PresheafOfModules.pushforward PresheafOfModules.pushforward₀
-  PresheafOfModules.pushforward₀Obj AlgebraicGeometry.Scheme.proEtaleRingModuleDirectImage
+  AlgebraicGeometry.ProEtale.SpTowerShriek.tau CategoryTheory.Functor.ofOpSequence
+  WeilConjectures.SemilinearSections.evaluation SheafOfModules.pushforward
+  PresheafOfModules.pushforward PresheafOfModules.pushforward₀ PresheafOfModules.pushforward₀Obj
+  AlgebraicGeometry.Scheme.proEtaleRingModuleDirectImage
 attribute [local irreducible] CategoryTheory.constantSheaf Padic
   WeilConjectures.SemilinearSections.systemRing
   WeilConjectures.SemilinearSections.ringPresheaf WeilConjectures.SemilinearSections.rings

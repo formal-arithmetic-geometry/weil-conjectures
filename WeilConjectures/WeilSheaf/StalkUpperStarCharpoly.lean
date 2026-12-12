@@ -37,22 +37,22 @@ characteristic polynomial of the `r`-th power of the local Frobenius of `F` at `
 `r = [κ(z) : k₀] / [κ(x) : k₀]`. -/
 theorem charpoly_frobeniusEnd_stalk_upperStar (z : X.finitePoints) :
     (((upperStar φ).obj F).stalk z).frobeniusEnd.charpoly =
-      ((F.stalk ⟨φ.base z.1, Scheme.Hom.map_mem_finitePoints φ z.2⟩).frobeniusEnd ^
-        ((X ↘ Spec (CommRingCat.of k₀)).degreeOver z.1 /
-          (Y ↘ Spec (CommRingCat.of k₀)).degreeOver (φ.base z.1))).charpoly := by
+      ((F.stalk ⟨φ.base z.val, Scheme.Hom.map_mem_finitePoints φ z.property⟩).frobeniusEnd ^
+        ((X ↘ Spec (CommRingCat.of k₀)).degreeOver z.val /
+          (Y ↘ Spec (CommRingCat.of k₀)).degreeOver (φ.base z.val))).charpoly := by
   have hφ := comp_over φ (Spec (CommRingCat.of k₀))
-  set x : Y.finitePoints := ⟨φ.base z.1, Scheme.Hom.map_mem_finitePoints φ z.2⟩
-  have hdvd : (Y ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 ∣
-      (X ↘ Spec (CommRingCat.of k₀)).degreeOver z.1 := by
-    have := Scheme.Hom.degreeOver_dvd_degreeOver_comp φ (Y ↘ Spec (CommRingCat.of k₀)) z.2
+  set x : Y.finitePoints := ⟨φ.base z.val, Scheme.Hom.map_mem_finitePoints φ z.property⟩
+  have hdvd : (Y ↘ Spec (CommRingCat.of k₀)).degreeOver x.val ∣
+      (X ↘ Spec (CommRingCat.of k₀)).degreeOver z.val := by
+    have := Scheme.Hom.degreeOver_dvd_degreeOver_comp φ (Y ↘ Spec (CommRingCat.of k₀)) z.property
     rwa [hφ] at this
   set s := (X ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint z
   have ht := Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow
     (X ↘ Spec (CommRingCat.of k₀)) z
   have ht' : (s ≫ Scheme.Hom.geometricFiberMap φ hφ) ≫
       ((Y ↘ Spec (CommRingCat.of k₀)).geometricGaloisFrobenius ^
-        (X ↘ Spec (CommRingCat.of k₀)).degreeOver z.1).asIso.hom =
-      (specGeometricFrobenius k₀ ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver z.1).asIso.hom ≫
+        (X ↘ Spec (CommRingCat.of k₀)).degreeOver z.val).asIso.hom =
+      (specGeometricFrobenius k₀ ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver z.val).asIso.hom ≫
         (s ≫ Scheme.Hom.geometricFiberMap φ hφ) := by
     rw [Category.assoc, Scheme.Hom.geometricFiberMap_comp_geometricGaloisFrobenius_pow,
       ← Category.assoc, ht, Category.assoc]
@@ -64,7 +64,7 @@ theorem charpoly_frobeniusEnd_stalk_upperStar (z : X.finitePoints) :
     (upperStar_frobeniusStr_compatible (φ := φ) F) s _ ht ht'
   have hbase : (((Y ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint x) ≫
       (Y ↘ Spec (CommRingCat.of k₀)).geometricFiberProj).base
-        (IsLocalRing.closedPoint (AlgebraicClosure k₀)) = x.1 :=
+        (IsLocalRing.closedPoint (AlgebraicClosure k₀)) = x.val :=
     Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricFiberProj_base _ x
   have hss' : (((Y ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint x) ≫
       (Y ↘ Spec (CommRingCat.of k₀)).geometricFiberProj).base
@@ -76,7 +76,7 @@ theorem charpoly_frobeniusEnd_stalk_upperStar (z : X.finitePoints) :
       ← Category.assoc]
     exact (congrArg φ.base
       (Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricFiberProj_base _ z)).symm
-  have hc := F.charpoly_frobeniusEnd_stalkAt_of_dvd _ _ hss' (hbase ▸ x.2) hdvd
+  have hc := F.charpoly_frobeniusEnd_stalkAt_of_dvd _ _ hss' (hbase ▸ x.property) hdvd
     (Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow _ x) ht'
   exact e₁.charpoly_frobeniusEnd.trans hc
 

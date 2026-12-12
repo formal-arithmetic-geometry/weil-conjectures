@@ -156,6 +156,7 @@ private theorem constructibleSerre (X : Scheme.{u}) [IsNoetherian X]
       IsCoefficientAffineLocallyConstructibleProEtaleModuleSheaf.{u, v} X κ S.X₂) := by
   let E := coefficientModelFixedScalars (coefficientProEtaleModelTopology.{u, v} X) κ
   have : E.IsEquivalence := coefficientModelFixedScalars_isEquivalence _ κ
+  have := E.preservesZeroMorphisms_of_full
   have : E.Additive := Functor.additive_of_preserves_binary_products E
   constructor
   · intro F G f hF hG

@@ -103,7 +103,7 @@ theorem continuousCoefficientImmersionRestriction (l : ℕ) [Fact l.Prime] (E : 
       integralRationalCoefficientMap_normalized l E Z, ?_⟩
     exact continuousCoefficientPullback_naturality
       (RingHom.ulift (Padic.coefficientExtensionIntegers l E).subtype)
-      (continuous_uliftUp.comp (continuous_subtype_val.comp continuous_uliftDown)) h
+      (continuous_uliftUp.comp (continuous_subtypeVal.comp continuous_uliftDown)) h
   · intro W k _
     obtain ⟨heA, heE⟩ := continuousCoefficientPullback_isIso l E X (k ≫ h)
     let := heA

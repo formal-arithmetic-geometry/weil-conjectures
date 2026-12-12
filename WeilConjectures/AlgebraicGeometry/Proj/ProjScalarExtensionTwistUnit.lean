@@ -58,8 +58,8 @@ theorem scalarExtension_twist_unit
       (Hom.app (unitToTwistZero (𝒜 := 𝒜)) U (1 : Γ(Proj 𝒜, U))) =
         Hom.app (unitToTwistZero (𝒜 := ℬ)) (r ⁻¹ᵁ U) (1 : Γ(Proj ℬ, r ⁻¹ᵁ U)) := by
     have hs : ∀ y : U,
-        ((Hom.app (unitToTwistZero (𝒜 := 𝒜)) U (1 : Γ(Proj 𝒜, U))).1 y :
-          Localization.AtPrime y.1.asHomogeneousIdeal.toIdeal) * Localization.mk (1 : A) 1 =
+        ((Hom.app (unitToTwistZero (𝒜 := 𝒜)) U (1 : Γ(Proj 𝒜, U))).val y :
+          Localization.AtPrime y.val.asHomogeneousIdeal.toIdeal) * Localization.mk (1 : A) 1 =
             Localization.mk (1 : A) 1 := by
       intro y
       simp [val_unitToTwistZero_app_apply,

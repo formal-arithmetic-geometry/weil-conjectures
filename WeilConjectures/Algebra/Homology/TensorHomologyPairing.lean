@@ -73,32 +73,32 @@ private theorem descend_bilinear {k : Type u} [CommRing k]
 private theorem tensor_cycles_lift {k : Type u} [CommRing k]
     (A B : CochainComplex (ModuleCat.{u} k) ℤ) (n : ℤ)
     (s : {pq : ℤ × ℤ // pq.1 + pq.2 = n})
-    (a : A.cycles s.1.1) (b : B.cycles s.1.2) :
+    (a : A.cycles s.val.1) (b : B.cycles s.val.2) :
     ∃ z : (mapBifunctor A B (curriedTensor (ModuleCat.{u} k))
         (ComplexShape.up ℤ)).cycles n,
       (mapBifunctor A B (curriedTensor (ModuleCat.{u} k))
         (ComplexShape.up ℤ)).iCycles n z =
       ιMapBifunctor A B (curriedTensor (ModuleCat.{u} k)) (ComplexShape.up ℤ)
-        s.1.1 s.1.2 n s.2 ((A.iCycles s.1.1 a) ⊗ₜ[k] (B.iCycles s.1.2 b)) := by
+        s.val.1 s.val.2 n s.property ((A.iCycles s.val.1 a) ⊗ₜ[k] (B.iCycles s.val.2 b)) := by
   let T := mapBifunctor A B (curriedTensor (ModuleCat.{u} k)) (ComplexShape.up ℤ)
   let x := ιMapBifunctor A B (curriedTensor (ModuleCat.{u} k)) (ComplexShape.up ℤ)
-    s.1.1 s.1.2 n s.2 ((A.iCycles s.1.1 a) ⊗ₜ[k] (B.iCycles s.1.2 b))
-  have ha : A.d s.1.1 (s.1.1 + 1) (A.iCycles s.1.1 a) = 0 :=
-    congrArg (fun f ↦ f a) (A.iCycles_d s.1.1 (s.1.1 + 1))
-  have hb : B.d s.1.2 (s.1.2 + 1) (B.iCycles s.1.2 b) = 0 :=
-    congrArg (fun f ↦ f b) (B.iCycles_d s.1.2 (s.1.2 + 1))
+    s.val.1 s.val.2 n s.property ((A.iCycles s.val.1 a) ⊗ₜ[k] (B.iCycles s.val.2 b))
+  have ha : A.d s.val.1 (s.val.1 + 1) (A.iCycles s.val.1 a) = 0 :=
+    congrArg (fun f ↦ f a) (A.iCycles_d s.val.1 (s.val.1 + 1))
+  have hb : B.d s.val.2 (s.val.2 + 1) (B.iCycles s.val.2 b) = 0 :=
+    congrArg (fun f ↦ f b) (B.iCycles_d s.val.2 (s.val.2 + 1))
   have hx : T.d n (n + 1) x = 0 := by
     dsimp only [T, x]
     rw [mapBifunctor.d_eq]
     change ((ιMapBifunctor A B (curriedTensor (ModuleCat.{u} k))
-      (ComplexShape.up ℤ) s.1.1 s.1.2 n s.2 ≫
+      (ComplexShape.up ℤ) s.val.1 s.val.2 n s.property ≫
       (mapBifunctor.D₁ A B (curriedTensor (ModuleCat.{u} k)) (ComplexShape.up ℤ) n (n + 1) +
        mapBifunctor.D₂ A B (curriedTensor (ModuleCat.{u} k)) (ComplexShape.up ℤ) n (n + 1)))
-      ((A.iCycles s.1.1 a) ⊗ₜ[k] (B.iCycles s.1.2 b))) = 0
+      ((A.iCycles s.val.1 a) ⊗ₜ[k] (B.iCycles s.val.2 b))) = 0
     rw [Preadditive.comp_add, mapBifunctor.ι_D₁, mapBifunctor.ι_D₂]
-    rw [mapBifunctor.d₁_eq' A B _ _ (show (ComplexShape.up ℤ).Rel s.1.1 (s.1.1 + 1) from rfl),
-      mapBifunctor.d₂_eq' A B _ _ s.1.1
-        (show (ComplexShape.up ℤ).Rel s.1.2 (s.1.2 + 1) from rfl)]
+    rw [mapBifunctor.d₁_eq' A B _ _ (show (ComplexShape.up ℤ).Rel s.val.1 (s.val.1 + 1) from rfl),
+      mapBifunctor.d₂_eq' A B _ _ s.val.1
+        (show (ComplexShape.up ℤ).Rel s.val.2 (s.val.2 + 1) from rfl)]
     simp [curriedTensor, ha, hb]
   have hx' : ((forget₂ (ModuleCat k) Ab).map (T.sc n).g) x = 0 := by
     change T.d n ((ComplexShape.up ℤ).next n) x = 0

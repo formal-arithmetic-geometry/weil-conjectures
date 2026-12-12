@@ -38,7 +38,7 @@ noncomputable def toSingleEquiv (A : V) (K : HomologicalComplex V c) (i j : ι) 
     rw [← Hom.comm_assoc, single_obj_d, zero_comp, comp_zero]⟩
   invFun f := HomologicalComplex.mkHomToSingle f (fun k hk => by
     obtain rfl := (c.prev_eq' hij).symm.trans (c.prev_eq' hk)
-    simpa using f.2)
+    simpa using f.property)
   left_inv := by aesop_cat
   right_inv := by aesop_cat
 
@@ -49,7 +49,7 @@ noncomputable def fromSingleEquiv (A : V) (K : HomologicalComplex V c) (i j : ι
   toFun f := ⟨(singleObjXSelf c i A).inv ≫ f.f i, by simp⟩
   invFun f := HomologicalComplex.mkHomFromSingle f (fun k hk => by
     obtain rfl := (c.next_eq' hij).symm.trans (c.next_eq' hk)
-    simpa using f.2)
+    simpa using f.property)
   left_inv f := by aesop_cat
   right_inv f := by aesop_cat
 

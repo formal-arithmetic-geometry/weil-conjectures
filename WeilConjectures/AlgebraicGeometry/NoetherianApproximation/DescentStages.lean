@@ -129,7 +129,8 @@ lemma exists_forall_pullback_fst_preimage_eq {W₁ W₂ : Y.Opens} (hW₁ : IsCo
     (baseChangeCone D c p) (isLimitBaseChangeCone D c p hc) (i := Over.mk (𝟙 i))
     (U := pullback.fst p (D.map (Over.mk (𝟙 i)).hom) ⁻¹ᵁ W₁)
     (V := pullback.fst p (D.map (Over.mk (𝟙 i)).hom) ⁻¹ᵁ W₂)
-    (QuasiCompact.isCompact_preimage _ W₁.2 hW₁) (QuasiCompact.isCompact_preimage _ W₂.2 hW₂)
+    (QuasiCompact.isCompact_preimage _ W₁.is_open' hW₁) (QuasiCompact.isCompact_preimage _
+        W₂.is_open' hW₂)
     (by rw [← Scheme.Hom.comp_preimage, ← Scheme.Hom.comp_preimage, baseChangeCone_π_app_fst, H])
   refine ⟨j, fun k g ↦ ?_⟩
   rw [← baseChangeDiagram_map_fst D p (g ≫ f), Functor.map_comp, Scheme.Hom.comp_preimage,

@@ -114,7 +114,7 @@ theorem isCompact_limit_constructibleClosed
     rw [heq]
     exact @Continuous.comp L (Y i) (Y i) _ (cY i) (tY i)
       (fun y : L ↦ y.val i) id (hid i)
-      ((continuous_apply i).comp continuous_subtype_val)
+      ((continuous_apply i).comp continuous_subtypeVal)
   have hrealize_surj : Function.Surjective realize := by
     intro x
     let y : L := ⟨fun i ↦ p i x, fun i j h ↦ hp_compat i j h x⟩
@@ -123,7 +123,7 @@ theorem isCompact_limit_constructibleClosed
   have hclosed : IsClosed {y : L | ∀ i : I, y.val i ∈ Z i} := by
     simp only [Set.ofPred_forall]
     exact isClosed_iInter fun i ↦
-      (hZ i).preimage ((continuous_apply i).comp continuous_subtype_val)
+      (hZ i).preimage ((continuous_apply i).comp continuous_subtypeVal)
   have himage : realize '' {y : L | ∀ i : I, y.val i ∈ Z i} =
       {x : X | ∀ i : I, p i x ∈ Z i} := by
     ext x

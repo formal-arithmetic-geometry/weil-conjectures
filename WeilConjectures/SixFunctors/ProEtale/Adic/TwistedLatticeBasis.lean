@@ -109,20 +109,20 @@ omit [FiniteDimensional ℚ_[l] E] in
 /-- **Lattices are `ℤ_ℓ`-modules**: a compact open subgroup of `Eⁿ` is stable under
 multiplication by `ℤ_ℓ`, being closed and stable under multiplication by the dense `ℕ`. -/
 lemma padicInt_smul_mem (L : CompactOpenLattice E n) (c : ℤ_[l]) {x : Fin n → E}
-    (hx : x ∈ L.1) : (c : ℚ_[l]) • x ∈ L.1 := by
-  refine PadicInt.denseRange_natCast.induction_on (p := fun c : ℤ_[l] ↦ (c : ℚ_[l]) • x ∈ L.1)
+    (hx : x ∈ L.val) : (c : ℚ_[l]) • x ∈ L.val := by
+  refine PadicInt.denseRange_natCast.induction_on (p := fun c : ℤ_[l] ↦ (c : ℚ_[l]) • x ∈ L.val)
     c ?_ fun m ↦ ?_
-  · exact L.2.1.isClosed.preimage ((continuous_subtype_val.smul continuous_const))
+  · exact L.property.1.isClosed.preimage ((continuous_subtypeVal.smul continuous_const))
   · simp only [PadicInt.coe_natCast, Nat.cast_smul_eq_nsmul]
-    exact L.1.nsmul_mem hx m
+    exact L.val.nsmul_mem hx m
 
 /-- A lattice is squeezed between two scalings of `ℤ_ℓᴺ`, in coordinates: for some `A`,
 `ℓᴬ` times the coordinates of a vector of `L` are integral, and every vector whose coordinates
 are `ℓᴬ` times integers lies in `L`. -/
 lemma exists_pow_bounds (L : CompactOpenLattice E n) :
-    ∃ A : ℕ, (∀ x ∈ L.1, ∀ k, ‖(l : ℚ_[l]) ^ A * latticeCoords E n x k‖ ≤ 1) ∧
+    ∃ A : ℕ, (∀ x ∈ L.val, ∀ k, ‖(l : ℚ_[l]) ^ A * latticeCoords E n x k‖ ≤ 1) ∧
       ∀ y : Fin (latticeRank E n) → ℤ_[l],
-        (latticeCoords E n).symm (fun k ↦ (l : ℚ_[l]) ^ A * y k) ∈ L.1 := by
+        (latticeCoords E n).symm (fun k ↦ (l : ℚ_[l]) ^ A * y k) ∈ L.val := by
   obtain ⟨r, hr, R, hR, hbox, hbound⟩ := exists_box L
   let C := (latticeCoords E n).toContinuousLinearEquiv
   have hC (x : Fin n → E) : C x = latticeCoords E n x := rfl
@@ -181,23 +181,23 @@ lemma intCoe_injective (N : ℕ) : Function.Injective (intCoe (l := l) N) :=
 the PID `ℤ_ℓ`, hence free; its basis is a `ℚ_ℓ`-basis of `ℚ_ℓᴺ`, the lattice containing a scaling
 of `ℤ_ℓᴺ`. -/
 theorem exists_glBasis (L : CompactOpenLattice E n) :
-    ∃ g : GL (Fin (latticeRank E n)) ℚ_[l], ∀ x : Fin n → E, x ∈ L.1 ↔
+    ∃ g : GL (Fin (latticeRank E n)) ℚ_[l], ∀ x : Fin n → E, x ∈ L.val ↔
       ∃ y : Fin (latticeRank E n) → ℤ_[l],
         latticeCoords E n x = (g : Matrix _ _ ℚ_[l]) *ᵥ intCoe _ y := by
   classical
   obtain ⟨A, hA₁, hA₂⟩ := exists_pow_bounds L
   set N := latticeRank E n
   set co := latticeCoords E n
-  suffices H : ∃ g : GL (Fin N) ℚ_[l], ∀ x : Fin n → E, x ∈ L.1 ↔
+  suffices H : ∃ g : GL (Fin N) ℚ_[l], ∀ x : Fin n → E, x ∈ L.val ↔
       ∃ y : Fin N → ℤ_[l], co x = (g : Matrix _ _ ℚ_[l]) *ᵥ intCoe N y from H
   set lam : ℚ_[l] := (l : ℚ_[l]) ^ A
   have hlam : lam ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 (Fact.out : l.Prime).ne_zero)
   let S : Submodule ℤ_[l] (Fin N → ℤ_[l]) :=
-    { carrier := {y | co.symm (lam⁻¹ • intCoe N y) ∈ L.1}
+    { carrier := {y | co.symm (lam⁻¹ • intCoe N y) ∈ L.val}
       add_mem' := fun {a b} ha hb ↦ by
         simp only [Set.mem_ofPred_eq, map_add, smul_add] at ha hb ⊢
-        exact L.1.add_mem ha hb
-      zero_mem' := by simp [L.1.zero_mem]
+        exact L.val.add_mem ha hb
+      zero_mem' := by simp [L.val.zero_mem]
       smul_mem' := fun c y hy ↦ by
         simp only [Set.mem_ofPred_eq] at hy ⊢
         have : lam⁻¹ • intCoe N (c • y) = (c : ℚ_[l]) • (lam⁻¹ • intCoe N y) := by
@@ -205,9 +205,9 @@ theorem exists_glBasis (L : CompactOpenLattice E n) :
           rfl
         rw [this, map_smul]
         exact padicInt_smul_mem L c hy }
-  have hS (y : Fin N → ℤ_[l]) : y ∈ S ↔ co.symm (lam⁻¹ • intCoe N y) ∈ L.1 := Iff.rfl
+  have hS (y : Fin N → ℤ_[l]) : y ∈ S ↔ co.symm (lam⁻¹ • intCoe N y) ∈ L.val := Iff.rfl
   -- membership in `L` through `S`
-  have hk₁ (x : Fin n → E) : x ∈ L.1 ↔ ∃ y ∈ S, co x = lam⁻¹ • intCoe N y := by
+  have hk₁ (x : Fin n → E) : x ∈ L.val ↔ ∃ y ∈ S, co x = lam⁻¹ • intCoe N y := by
     refine ⟨fun hx ↦ ⟨fun k ↦ ⟨lam * co x k, hA₁ x hx k⟩, ?_, ?_⟩, ?_⟩
     · have : lam⁻¹ • intCoe N (fun k ↦ ⟨lam * co x k, hA₁ x hx k⟩) = co x := by
         funext k
@@ -288,7 +288,7 @@ theorem exists_glBasis (L : CompactOpenLattice E n) :
     rw [hxy, hM, ← hw_sum, ← hy_sum]
   · rintro ⟨c, hc⟩
     refine ⟨∑ j, c j • (bS j : Fin N → ℤ_[l]), Submodule.sum_mem _ fun j _ ↦
-      Submodule.smul_mem _ _ (bS j).2, ?_⟩
+      Submodule.smul_mem _ _ (bS j).property, ?_⟩
     rw [hc, hM, hw_sum]
 
 end PadicAlgCl.CompactOpenLattice
@@ -450,7 +450,8 @@ lemma restrictScalarsMatrix_mul_latticeP (A : Matrix (Fin n) (Fin n) E) :
   have := sum_fieldDualBasis_mul_apply
     (((LinearMap.proj k).comp (coordBasis E n).equivFun.toLinearMap).comp
       (LinearMap.single ℚ_[l] (fun _ : Fin n ↦ E) i)) (A i j)
-  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe, LinearMap.coe_single,
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
+    LinearMap.coe_single,
     LinearMap.coe_proj, Function.eval, Module.Basis.equivFun_apply] at this
   rw [this, Finset.sum_mul]
   refine Finset.sum_congr rfl fun s _ ↦ ?_

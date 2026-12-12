@@ -90,20 +90,20 @@ private theorem negative_basis_d_signed
     (r : ℕ) (a : Fin r → A) (n : ℕ) (q : ℤ) (I : exteriorKoszulIndex r q) :
     let s : Fin r → (O.obj ⋙ forget CommRingCat).sections := fun i ↦
       ⟨(endSections O (ρ (a i))).val, (endSections O (ρ (a i))).property⟩
-    ringedNegativeKoszulBasis O r s n I.1 q ≫
+    ringedNegativeKoszulBasis O r s n I.val q ≫
         (ringedNegativeKoszul O r s n).d q (q + 1) =
-      ∑ i ∈ I.1, (ρ ((-1 : A) ^ (I.1.filter (fun j ↦ j < i)).card * a i ^ (n + 1))).asHom ≫
-        ringedNegativeKoszulBasis O r s n (I.1.erase i) (q + 1) := by
+      ∑ i ∈ I.val, (ρ ((-1 : A) ^ (I.val.filter (fun j ↦ j < i)).card * a i ^ (n + 1))).asHom ≫
+        ringedNegativeKoszulBasis O r s n (I.val.erase i) (q + 1) := by
   classical
   let ρS := (endSections O).comp ρ
   let s : Fin r → (O.obj ⋙ forget CommRingCat).sections :=
     fun i ↦ ⟨(ρS (a i)).val, (ρS (a i)).property⟩
-  change ringedNegativeKoszulBasis O r s n I.1 q ≫
+  change ringedNegativeKoszulBasis O r s n I.val q ≫
       (ringedNegativeKoszul O r s n).d q (q + 1) = _
   cases r with
   | zero =>
-    have hI : I.1 = ∅ := Subsingleton.elim _ _
-    have hq : q = 0 := by simpa [hI] using I.2
+    have hI : I.val = ∅ := Subsingleton.elim _ _
+    have hq : q = 0 := by simpa [hI] using I.property
     subst q
     have hd : (ringedNegativeKoszul O 0 s n).d 0 1 = 0 := by
       unfold ringedNegativeKoszul
@@ -128,8 +128,8 @@ private theorem negative_basis_d_signed
     let K := ringedSiteRingComplex O
     let N := ringedNegativeKoszul O (r + 1) s n
     let l := HomologicalComplex.leftUnitor N
-    have hc : q + (I.1.card : ℤ) = 0 := by have hI := I.2; omega
-    let eI := HomologicalComplex.singleObjXIsoOfEq (.up ℤ) 0 M (q + I.1.card) hc
+    have hc : q + (I.val.card : ℤ) = 0 := by have hI := I.property; omega
+    let eI := HomologicalComplex.singleObjXIsoOfEq (.up ℤ) 0 M (q + I.val.card) hc
     have hb := ringedNegativeKoszulBasis_leftUnitor O ρS (r + 1) a n q I
     have hD₁ : HomologicalComplex.mapBifunctor.D₁ K N
         (MonoidalCategory.curriedTensor _) (.up ℤ) q (q + 1) = 0 := by
@@ -137,15 +137,15 @@ private theorem negative_basis_d_signed
       intro p t h
       rw [HomologicalComplex.mapBifunctor.ι_D₁, comp_zero]
       exact HomologicalComplex.unit_tensor_d₁ N p t (q + 1)
-    have hd := ringedNegativeKoszulSummand_D₂_succ O ρS r a n K q I.1
+    have hd := ringedNegativeKoszulSummand_D₂_succ O ρS r a n K q I.val
     apply (cancel_mono (l.inv.f (q + 1))).1
     calc
-      _ = eI.inv ≫ ringedNegativeKoszulSummand O ρS a n K q I.1 ≫
+      _ = eI.inv ≫ ringedNegativeKoszulSummand O ρS a n K q I.val ≫
           (HomologicalComplex.mapBifunctor K N (MonoidalCategory.curriedTensor _)
             (.up ℤ)).d q (q + 1) := by
         rw [Category.assoc, ← l.inv.comm, ← Category.assoc, hb, Category.assoc]
         rfl
-      _ = eI.inv ≫ ringedNegativeKoszulSummand O ρS a n K q I.1 ≫
+      _ = eI.inv ≫ ringedNegativeKoszulSummand O ρS a n K q I.val ≫
           HomologicalComplex.mapBifunctor.D₂ K N
             (MonoidalCategory.curriedTensor _) (.up ℤ) q (q + 1) := by
         rw [HomologicalComplex.mapBifunctor.d_eq, hD₁, zero_add]
@@ -154,30 +154,30 @@ private theorem negative_basis_d_signed
         simp only [Preadditive.comp_sum, Preadditive.sum_comp]
         apply Finset.sum_congr rfl
         intro i hi
-        have he : q + 1 = -((I.1.erase i).card : ℤ) := by
-          have hcard : (I.1.erase i).card = I.1.card - 1 :=
+        have he : q + 1 = -((I.val.erase i).card : ℤ) := by
+          have hcard : (I.val.erase i).card = I.val.card - 1 :=
             Finset.card_erase_of_mem hi
-          have hI : q = -(I.1.card : ℤ) := I.2
-          have hpos : 0 < I.1.card := Finset.card_pos.mpr ⟨i, hi⟩
+          have hI : q = -(I.val.card : ℤ) := I.property
+          have hpos : 0 < I.val.card := Finset.card_pos.mpr ⟨i, hi⟩
           omega
-        have hdeg : q + (I.1.card : ℤ) = (q + 1) + ((I.1.erase i).card : ℤ) := by
+        have hdeg : q + (I.val.card : ℤ) = (q + 1) + ((I.val.erase i).card : ℤ) := by
           omega
         let eE := HomologicalComplex.singleObjXIsoOfEq (.up ℤ) 0 M
-          ((q + 1) + ((I.1.erase i).card : ℤ)) (by omega)
+          ((q + 1) + ((I.val.erase i).card : ℤ)) (by omega)
         have ht : eI.inv ≫ (K.XIsoOfEq hdeg).hom = eE.inv :=
           single_transport O _ _ hc (by omega) hdeg
-        have hpar : Even (q + (I.1.card : ℤ)) := by rw [hc]; exact Even.zero
+        have hpar : Even (q + (I.val.card : ℤ)) := by rw [hc]; exact Even.zero
         erw [dite_eq_left hdeg]
         simp only [ite_eq_left hpar, one_mul]
         rw [← Category.assoc]
         change (eI.inv ≫ (ρS _ • (K.XIsoOfEq hdeg).hom)) ≫ _ = _
         rw [Linear.comp_smul, ht]
         have hs := coefficient_source O ρ
-          ((-1 : A) ^ (I.1.filter (fun j ↦ j < i)).card * a i ^ (n + 1)) eE.inv
+          ((-1 : A) ^ (I.val.filter (fun j ↦ j < i)).card * a i ^ (n + 1)) eE.inv
         change (ρS _ • eE.inv) = _ at hs
         rw [hs]
         simp only [Category.assoc]
-        erw [ringedNegativeKoszulBasis_leftUnitor O ρS (r + 1) a n (q + 1) ⟨I.1.erase i, he⟩]
+        erw [ringedNegativeKoszulBasis_leftUnitor O ρS (r + 1) a n (q + 1) ⟨I.val.erase i, he⟩]
 
 /-- The canonical negative pure tensor has the signed erased-index boundary.
 
@@ -192,10 +192,10 @@ theorem ringedNegativeKoszulBasis_signed_d
     (s : Fin r → (O.obj ⋙ forget CommRingCat).sections)
     (hρ : ∀ i, ρ (a i) = ringedKoszulScalar O (s i))
     (n : ℕ) (q : ℤ) (I : exteriorKoszulIndex r q) :
-    ringedNegativeKoszulBasis O r s n I.1 q ≫
+    ringedNegativeKoszulBasis O r s n I.val q ≫
         (ringedNegativeKoszul O r s n).d q (q + 1) =
-      ∑ i ∈ I.1, (ρ ((-1 : A) ^ (I.1.filter (fun j ↦ j < i)).card * a i ^ (n + 1))).asHom ≫
-        ringedNegativeKoszulBasis O r s n (I.1.erase i) (q + 1) := by
+      ∑ i ∈ I.val, (ρ ((-1 : A) ^ (I.val.filter (fun j ↦ j < i)).card * a i ^ (n + 1))).asHom ≫
+        ringedNegativeKoszulBasis O r s n (I.val.erase i) (q + 1) := by
   classical
   let s' : Fin r → (O.obj ⋙ forget CommRingCat).sections := fun i ↦
     ⟨(endSections O (ρ (a i))).val, (endSections O (ρ (a i))).property⟩
@@ -207,7 +207,7 @@ theorem ringedNegativeKoszulBasis_signed_d
     simpa only [ringedKoszulScalar, Equiv.apply_symm_apply] using
       congrArg Subtype.val h
   rw [← hs]
-  change ringedNegativeKoszulBasis O r s' n I.1 q ≫
+  change ringedNegativeKoszulBasis O r s' n I.val q ≫
       (ringedNegativeKoszul O r s' n).d q (q + 1) = _
   exact negative_basis_d_signed O ρ r a n q I
 

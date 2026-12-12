@@ -48,20 +48,18 @@ attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted cons
   coefficientSequenceCommRingSystem coefficientSequenceCommRingPresheaf
   coefficientSequenceCommRingSheaf completedIntegralCommRingSheafUnrestricted
 attribute [local implicit_reducible] PurCompactSupport.completed pullbackTensorOrdinaryLimit
-  integralCoefficientSheaf integralCoefficientCommRingSheaf
-  IntegralOnSlice.Site IntegralOnSlice.siteCategory IntegralOnSlice.topology
-  IntegralOnSlice.restrict IntegralOnSlice.ring
-  proEtaleRingModuleDirectImage integralOperationsLevelPullback
-  coefficientProEtaleModulePullback integralOperationsPullbackGenerator
-  MorphismProperty Scheme.ProEt Scheme.instCategoryProEt
-  CategoryTheory.Category.opposite Quiver.opposite CategoryTheory.CategoryStruct.opposite
-  Functor.sheafPushforwardContinuous Prod.sectR SheafOfModules.pushforward
-  PresheafOfModules.pushforward PresheafOfModules.pushforward₀
+  integralCoefficientSheaf integralCoefficientCommRingSheaf IntegralOnSlice.Site
+  IntegralOnSlice.siteCategory IntegralOnSlice.topology IntegralOnSlice.restrict
+  IntegralOnSlice.ring proEtaleRingModuleDirectImage integralOperationsLevelPullback
+  coefficientProEtaleModulePullback integralOperationsPullbackGenerator MorphismProperty
+  Scheme.ProEt Scheme.instCategoryProEt CategoryTheory.Category.opposite Quiver.opposite
+  CategoryTheory.CategoryStruct.opposite Functor.sheafPushforwardContinuous
+  SheafOfModules.pushforward PresheafOfModules.pushforward PresheafOfModules.pushforward₀
   PresheafOfModules.pushforward₀Obj PresheafOfModules.restrictScalars
-  PresheafOfModules.restrictScalarsObj ModuleCat.restrictScalars
-  coefficientSequenceEvaluation coefficientProEtaleModuleDirectImage
-  proEtaleConstantModuleDirectImage proEtaleConstantDirectImageMap coefficientProEtaleDirectRingMap
-  pullbackTensorSequenceBase pullbackTensorSequenceDirect SheafOfModules.restrictScalars
+  PresheafOfModules.restrictScalarsObj ModuleCat.restrictScalars coefficientSequenceEvaluation
+  coefficientProEtaleModuleDirectImage proEtaleConstantModuleDirectImage
+  proEtaleConstantDirectImageMap coefficientProEtaleDirectRingMap pullbackTensorSequenceBase
+  pullbackTensorSequenceDirect SheafOfModules.restrictScalars
 
 private theorem mate_unit (a : IntegralSystemRealization.OrdinaryLimitModel l E)
     {X Y : Scheme.{u}} (f : X ⟶ Y) (M : integralTowerModules l E Y) :

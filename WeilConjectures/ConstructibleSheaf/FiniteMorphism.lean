@@ -58,7 +58,7 @@ lemma TopologicalSpace.NoetherianSpace.exists_isOpen_isIrreducible_inter {α : T
   obtain ⟨O, hO, rfl⟩ := isOpen_induced_iff.1 hN
   refine ⟨O, hO, ?_⟩
   rw [← Subtype.image_preimage_coe]
-  exact IsIrreducible.image ⟨⟨x, hxN⟩, hNirr⟩ _ continuous_subtype_val.continuousOn
+  exact IsIrreducible.image ⟨⟨x, hxN⟩, hNirr⟩ _ continuous_subtypeVal.continuousOn
 
 namespace AlgebraicGeometry
 
@@ -186,7 +186,7 @@ theorem Etale.exists_isOpen_isFiniteLocallyConstantSheaf_upperStar_lowerStar {U 
   have hrO : Set.range ι.base ⊆ O := by
     rw [hr]
     rintro _ ⟨_, ⟨w, -, rfl⟩, rfl⟩
-    exact hWO w.2
+    exact hWO w.property
   have hr₃ : Set.range ι.base = closure {x} ∩ O₃ := by
     rw [hr, ← hpre, Set.image_preimage_eq_range_inter, hi]
   have hrange : Set.range ι.base = Z ∩ (O ∩ O₃) := by
@@ -220,7 +220,7 @@ theorem Scheme.IsConstructibleSheaf.lowerStar_of_isFinite {U V : Scheme.{u}} [Is
     · exact ⟨0, Fin.elim0, fun k ↦ k.elim0, by simp [hO₀], fun k ↦ k.elim0, fun k ↦ k.elim0⟩
     obtain ⟨O, hO, hne, Y, ι, hι, hrange, hF⟩ :=
       Etale.exists_isOpen_isFiniteLocallyConstantSheaf_upperStar_lowerStar h E
-        O₀.isOpen.isClosed_compl (Set.nonempty_iff_ne_empty.2 hO₀)
+        O₀.isOpen.isClosed_compl (Set.ne_empty_iff_nonempty.1 hO₀)
     obtain ⟨n, str, hlc, hcov, hdisj, himm⟩ := ih (O₀ ⊔ ⟨O, hO⟩) (by
       refine lt_of_le_of_ne le_sup_left fun heq ↦ ?_
       obtain ⟨q, hq, hqO⟩ := hne

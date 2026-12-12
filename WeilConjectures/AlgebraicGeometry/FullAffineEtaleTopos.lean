@@ -480,9 +480,9 @@ theorem fullAffineEtale_cohomology_comparison_point (S : Scheme.{u})
           (fullAffineEtaleTopology S) S.smallEtaleTopology).obj G) 0 U),
       (((sheafificationAdjunction S.smallEtaleTopology AddCommGrpCat.{u}).homEquiv _ _
         (Ext.homEquiv₀ ((e.app G).hom x))).app (op U.obj))
-          (FreeAbelianGroup.of (𝟙 U.obj)) =
+          (FreeAddCommGroup.of (𝟙 U.obj)) =
       (((sheafificationAdjunction (fullAffineEtaleTopology S) AddCommGrpCat.{u}).homEquiv
-        _ _ (Ext.homEquiv₀ x)).app (op U)) (FreeAbelianGroup.of (𝟙 U))  := by
+        _ _ (Ext.homEquiv₀ x)).app (op U)) (FreeAddCommGroup.of (𝟙 U))  := by
   let R := (fullAffineEtaleInclusion S).sheafPushforwardContinuous AddCommGrpCat.{u}
     (fullAffineEtaleTopology S) S.smallEtaleTopology
   let a (G : Sheaf S.smallEtaleTopology AddCommGrpCat.{u}) :=
@@ -534,9 +534,9 @@ theorem fullAffineEtale_cohomology_comparison (S : Scheme.{u})
           (fullAffineEtaleTopology S) S.smallEtaleTopology).obj G) 0 U),
       (((sheafificationAdjunction S.smallEtaleTopology AddCommGrpCat.{u}).homEquiv _ _
         (Ext.homEquiv₀ (((e 0).app G).hom x))).app (op U.obj))
-          (FreeAbelianGroup.of (𝟙 U.obj)) =
+          (FreeAddCommGroup.of (𝟙 U.obj)) =
       (((sheafificationAdjunction (fullAffineEtaleTopology S) AddCommGrpCat.{u}).homEquiv
-        _ _ (Ext.homEquiv₀ x)).app (op U)) (FreeAbelianGroup.of (𝟙 U)) := by
+        _ _ (Ext.homEquiv₀ x)).app (op U)) (FreeAddCommGroup.of (𝟙 U)) := by
   classical
   obtain ⟨d, _⟩ := fullAffineEtale_cohomology_comparison_data S U
   obtain ⟨e₀, h₀⟩ := fullAffineEtale_cohomology_comparison_point S U

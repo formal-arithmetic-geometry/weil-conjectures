@@ -42,16 +42,16 @@ theorem fibre_primes_residue_fields
     (p : PrimeSpectrum A) :
     let j : B →+* p.asIdeal.Fiber B := Algebra.TensorProduct.includeRight.toRingHom
     let F := PrimeSpectrum.comap (algebraMap A B) ⁻¹' {p}
-    let ψ : (q : F) → p.asIdeal.Fiber B →+* q.1.asIdeal.ResidueField := fun q ↦
+    let ψ : (q : F) → p.asIdeal.Fiber B →+* q.val.asIdeal.ResidueField := fun q ↦
       (Algebra.TensorProduct.lift
-        (Ideal.ResidueField.mapₐ p.asIdeal q.1.asIdeal (Algebra.ofId A B)
-          congr($(q.2.symm).asIdeal))
-        (IsScalarTower.toAlgHom A B q.1.asIdeal.ResidueField)
+        (Ideal.ResidueField.mapₐ p.asIdeal q.val.asIdeal (Algebra.ofId A B)
+          congr($(q.property.symm).asIdeal))
+        (IsScalarTower.toAlgHom A B q.val.asIdeal.ResidueField)
         (fun _ _ ↦ Commute.all _ _)).toRingHom
     ∃ e : PrimeSpectrum (p.asIdeal.Fiber B) ≃o F,
-      (∀ Q, (e Q).1.asIdeal = Q.asIdeal.comap j) ∧
+      (∀ Q, (e Q).val.asIdeal = Q.asIdeal.comap j) ∧
       (∀ q, (e.symm q).asIdeal = RingHom.ker (ψ q)) ∧
-      (∀ q, ∃ θ : (e.symm q).asIdeal.ResidueField ≃+* q.1.asIdeal.ResidueField,
+      (∀ q, ∃ θ : (e.symm q).asIdeal.ResidueField ≃+* q.val.asIdeal.ResidueField,
         θ.toRingHom.comp (algebraMap (p.asIdeal.Fiber B) (e.symm q).asIdeal.ResidueField) =
           ψ q) := by
   classical
@@ -60,27 +60,27 @@ theorem fibre_primes_residue_fields
   refine ⟨e, fun _ ↦ rfl, fun _ ↦ rfl, ?_⟩
   intro q
   let Q := e.symm q
-  have hq : q.1.asIdeal = Q.asIdeal.comap
+  have hq : q.val.asIdeal = Q.asIdeal.comap
       Algebra.TensorProduct.includeRight.toRingHom := by
-    change q.1.asIdeal = (e (e.symm q)).1.asIdeal
+    change q.val.asIdeal = (e (e.symm q)).val.asIdeal
     rw [e.apply_symm_apply]
-  let ι := Ideal.ResidueField.map q.1.asIdeal Q.asIdeal
+  let ι := Ideal.ResidueField.map q.val.asIdeal Q.asIdeal
     Algebra.TensorProduct.includeRight.toRingHom hq
   have hι : Function.Bijective ι :=
     p.asIdeal.surjectiveOnStalks_residueField.baseChange'.residueFieldMap_bijective
-      q.1.asIdeal Q.asIdeal hq
+      q.val.asIdeal Q.asIdeal hq
   let θ := (RingEquiv.ofBijective ι hι).symm
   refine ⟨θ, ?_⟩
   have hj (b : B) : θ (algebraMap _ Q.asIdeal.ResidueField
       (Algebra.TensorProduct.includeRight (R := A) (A := p.asIdeal.ResidueField) b)) =
-      algebraMap B q.1.asIdeal.ResidueField b := by
+      algebraMap B q.val.asIdeal.ResidueField b := by
     apply (RingEquiv.ofBijective ι hι).injective
     simp [θ, ι]
   apply Algebra.TensorProduct.ringHom_ext
   · apply Ideal.ResidueField.ringHom_ext
     ext a
     simpa [RingHom.comp_apply, ← IsScalarTower.algebraMap_apply A B
-      q.1.asIdeal.ResidueField] using hj (algebraMap A B a)
+      q.val.asIdeal.ResidueField] using hj (algebraMap A B a)
   · ext b
     simpa using hj b
 

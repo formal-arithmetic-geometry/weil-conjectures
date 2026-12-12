@@ -203,9 +203,9 @@ private theorem smith_transport {A B Y : Type u} [CommRing A] [CommRing B]
     intro z
     have hz := congrArg (fun P : Matrix (Fin k) (Fin k) A ↦ P i j) (h z)
     by_cases hij : i = j <;>
-      simpa only [Matrix.mul_apply, ContinuousMap.sum_apply, ContinuousMap.mul_apply,
-        Matrix.map_apply, Matrix.one_apply, hij, ite_true, ite_false, ContinuousMap.one_apply,
-        ContinuousMap.zero_apply] using hz
+      simpa only [Matrix.mul_apply, sum_apply, mul_apply,
+        Matrix.map_apply, Matrix.one_apply, hij, ite_true, ite_false, one_apply,
+        zero_apply] using hz
   have hunit {k : ℕ} (M : Matrix.GeneralLinearGroup (Fin k) B) :
       M.val.map e.symm * (M⁻¹).val.map e.symm = 1 ∧
         (M⁻¹).val.map e.symm * M.val.map e.symm = 1 := by
@@ -730,15 +730,15 @@ private theorem continuous_matrix_restrict_eq
     (h : ∀ z : U, L.map (fun a ↦ a z) * A.map (fun a ↦ a z.val) *
       R.map (fun a ↦ a z) = D) :
     L * A.map (ContinuousMap.compRightAlgHom ℤ T
-      ⟨Subtype.val, continuous_subtype_val⟩) * R = D.map (ContinuousMap.const U) := by
+      ⟨Subtype.val, continuous_subtypeVal⟩) * R = D.map (ContinuousMap.const U) := by
   ext i j z
   have hz := congrFun (congrFun (h z) i) j
-  simpa [Matrix.mul_apply, ContinuousMap.coe_sum, Finset.sum_apply,
-    ContinuousMap.mul_apply] using hz
+  simpa [Matrix.mul_apply, FunLike.coe_sum, Finset.sum_apply,
+    mul_apply] using hz
 
 private theorem open_inclusion_base {Y : Scheme.{u}} (U : Y.Opens) :
     (⟨U.ι.base.hom, U.ι.continuous⟩ : C(U, Y)) =
-      ⟨Subtype.val, continuous_subtype_val⟩ := rfl
+      ⟨Subtype.val, continuous_subtypeVal⟩ := rfl
 
 private theorem exists_open_cover {Y : Scheme.{u}}
     (P : ∀ {Z : Scheme.{u}}, (Z ⟶ Y) → Prop)

@@ -107,8 +107,8 @@ theorem koszulOpenHom_restriction_surjective
         (D := SheafOfModules.{uMain}
           (moduleRings (koszulOpen A r f).toScheme.toRingedSpace))
         (Scheme.Modules.overEquiv (koszulOpen A r f))).mapDerivedCategory
-    ∀ ψ : R.obj (koszulOpenStructure A) ⟶ R.obj E.1,
-      ∃ (e : ℕ) (φ : koszulOpenObject A r f e ⟶ E.1), v e ≫ R.map φ = ψ := by
+    ∀ ψ : R.obj (koszulOpenStructure A) ⟶ R.obj E.obj,
+      ∃ (e : ℕ) (φ : koszulOpenObject A r f e ⟶ E.obj), v e ≫ R.map φ = ψ := by
   intro R
   classical
   let := HasDerivedCategory.standard (ModuleCat.{uMain} A)

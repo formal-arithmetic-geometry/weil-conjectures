@@ -159,7 +159,7 @@ private theorem separable_of_finite_separableExtension
     simp only [RingHom.comp_apply, RingEquiv.coe_toRingHom,
       RingEquiv.refl_apply, IntermediateField.botEquiv_symm,
       ← IsScalarTower.algebraMap_apply]
-    exact congrArg (fun z : k ↦ ((algebraMap k (⊤ : IntermediateField k L)) z).1)
+    exact congrArg (fun z : k ↦ ((algebraMap k (⊤ : IntermediateField k L)) z).val)
       (IntermediateField.botEquiv_def (F := k) (E := (⊤ : IntermediateField k L)) y)
   exact AlgEquiv.Algebra.isSeparable (IntermediateField.topEquiv :
     (⊤ : IntermediateField k L) ≃ₐ[k] L)
@@ -200,6 +200,95 @@ private theorem constant_field_model
   have : GeometricallyConnected q := (b.steinFactorization_affine).2.2.1
   exact ⟨L, inferInstance, inferInstance, q, inferInstance, hsep, hqb, hs, hp,
     GeometricallyIrreducible.of_smooth_of_geometricallyConnected q⟩
+
+/-- The normalization of an integral closed subscheme of a projective `K`-scheme is
+projective over `K`. -/
+private theorem isHProjective_fromNormalization_comp {K : Type u} [Field K] {Z T : Scheme.{u}}
+    [IsIntegral Z] (z : Z ⟶ T) [IsClosedImmersion z] (t : T ⟶ Spec (.of K)) [IsProjective t] :
+    IsHProjective (Z.fromNormalization ≫ z ≫ t) := by
+  have : IsFinite Z.fromNormalization :=
+    Z.isFinite_fromNormalization_of_locallyOfFiniteType (z ≫ t)
+  have : IsProjective (Z.fromNormalization ≫ z ≫ t) := by
+    simpa only [Category.assoc] using
+      (finite_over_projective_affineLocally t (Z.fromNormalization ≫ z)).2
+        (inferInstance : IsAffine (Spec (.of K)))
+  infer_instance
+
+/-- A morphism lying over a dense-range morphism along homeomorphisms `f` and `g` has dense
+range. -/
+private theorem denseRange_of_comp_eq_of_isHomeomorph {X' T X D : Scheme.{u}} (a' : X' ⟶ T)
+    (a : X ⟶ D) (f : X' ⟶ X) (g : T ⟶ D) (h : a' ≫ g = f ≫ a) (hf : IsHomeomorph f)
+    (hg : IsHomeomorph g) (ha : DenseRange a) : DenseRange a' := by
+  have hrange : Set.range a' = g ⁻¹' Set.range a := by
+    ext z
+    constructor
+    · rintro ⟨w, rfl⟩
+      exact ⟨f w, (congrArg (fun φ ↦ φ w) h).symm⟩
+    · rintro ⟨x, hx⟩
+      obtain ⟨w, hw⟩ := hf.surjective x
+      refine ⟨w, hg.injective ?_⟩
+      change (a' ≫ g) w = _
+      rw [h]
+      change a (f w) = g z
+      rw [hw]
+      exact hx
+  change Dense (Set.range a')
+  rw [hrange]
+  exact ha.preimage hg.isOpenMap
+
+/-- Distinct irreducible components meeting a dense open stay distinct after restriction to
+the open. -/
+private theorem injective_preimage_of_isOpenEmbedding {α β ι : Type*} [TopologicalSpace α]
+    [TopologicalSpace β] {a : α → β} (ha : Topology.IsOpenEmbedding a) (V : ι → Set β)
+    (hV : ∀ i, V i ∈ irreducibleComponents β) (hne : ∀ i, (a ⁻¹' V i).Nonempty)
+    (hinj : Function.Injective V) : Function.Injective (fun i ↦ a ⁻¹' V i) := by
+  have hclosure (i : ι) : closure (a '' (a ⁻¹' V i)) = V i := by
+    apply closure_image_preimage_of_isPreirreducible a ha.isOpenMap
+    · exact hne i
+    · exact (hV i).1.2
+    · exact isClosed_of_mem_irreducibleComponents _ (hV i)
+  intro i j hij
+  apply hinj
+  exact (hclosure i).symm.trans
+    ((congrArg (fun S : Set α ↦ closure (a '' S)) hij).trans (hclosure j))
+
+/-- A finite coproduct of quasi-compact finite type `K`-schemes is quasi-compact, of finite
+type over `K` and locally noetherian. -/
+private theorem sigmaDesc_finiteType_aux {K : Type u} [Field K] {n : ℕ}
+    {Y : Fin n → Scheme.{u}} (p : ∀ i, Y i ⟶ Spec (.of K)) [∀ i, LocallyOfFiniteType (p i)]
+    [∀ i, QuasiCompact (p i)] : CompactSpace (∐ Y : Scheme.{u}) ∧
+      LocallyOfFiniteType (Sigma.desc p) ∧ IsLocallyNoetherian (∐ Y) := by
+  have (i : Fin n) : CompactSpace (Y i) := QuasiCompact.compactSpace_of_compactSpace (p i)
+  let 𝒰 := sigmaOpenCover Y
+  have : Finite 𝒰.I₀ := by
+    change Finite (Fin n)
+    infer_instance
+  have : ∀ i, CompactSpace (𝒰.X i) := by
+    change ∀ i, CompactSpace (Y i)
+    infer_instance
+  have : CompactSpace (∐ Y : Scheme.{u}) := 𝒰.compactSpace
+  have : LocallyOfFiniteType (Sigma.desc p) :=
+    IsZariskiLocalAtSource.sigmaDesc fun i ↦ inferInstance
+  exact ⟨inferInstance, inferInstance, LocallyOfFiniteType.isLocallyNoetherian (Sigma.desc p)⟩
+
+/-- If nonempty schemes `C i` cover the irreducible components of `X'` and `X' → X` is
+surjective, then there are no indices exactly when `X` is empty. -/
+private theorem eq_zero_iff_isEmpty_of_cover {X X' : Scheme.{u}} {n : ℕ}
+    {C : Fin n → Scheme.{u}} (c : ∀ i, C i ⟶ X')
+    (hcover : ∀ W ∈ irreducibleComponents X', ∃ i, Set.range (c i) = W)
+    (hne : ∀ i, Nonempty (C i)) (f : X' ⟶ X) (hf : IsHomeomorph f) : n = 0 ↔ IsEmpty X := by
+  constructor
+  · intro hn
+    have he : IsEmpty X' := ⟨fun x ↦ by
+      obtain ⟨i, hi⟩ := hcover (irreducibleComponent x)
+        (irreducibleComponent_mem_irreducibleComponents x)
+      subst n
+      exact Fin.elim0 i⟩
+    exact ⟨fun x ↦ by obtain ⟨y, _⟩ := hf.surjective x; exact he.false y⟩
+  · intro he
+    by_contra hn
+    obtain ⟨y⟩ := hne ⟨0, Nat.pos_of_ne_zero hn⟩
+    exact he.false (f (c _ y))
 
 /-- A separated finite type scheme of dimension at most one has, after finite purely
 inseparable extension, componentwise normalization with smooth projective geometrically
@@ -295,14 +384,8 @@ theorem exists_field_curve_completion_insep
   let B (i : Fin n) := (Z i).normalization
   let v : (∐ B) ⟶ T := Sigma.desc (fun i ↦ (Z i).fromNormalization ≫ z i)
   let bi (i : Fin n) : B i ⟶ Spec (.of K) := (Z i).fromNormalization ≫ z i ≫ t
-  have hBproj (i : Fin n) : IsHProjective (bi i) := by
-    have : IsFinite (Z i).fromNormalization :=
-      (Z i).isFinite_fromNormalization_of_locallyOfFiniteType (z i ≫ t)
-    have : IsProjective ((Z i).fromNormalization ≫ z i ≫ t) := by
-      simpa only [Category.assoc] using
-        (finite_over_projective_affineLocally t ((Z i).fromNormalization ≫ z i)).2
-          (inferInstance : IsAffine (Spec (.of K)))
-    infer_instance
+  have hBproj (i : Fin n) : IsHProjective (bi i) :=
+    isHProjective_fromNormalization_comp (z i) t
   let (i : Fin n) : IsHProjective (bi i) := hBproj i
   have hBdim (i : Fin n) : topologicalKrullDim (B i) ≤ 1 := by
     rw [(Z i).topologicalKrullDim_normalization (z i ≫ t)]
@@ -335,28 +418,10 @@ theorem exists_field_curve_completion_insep
   have ha'fst : a' ≫ pullback.fst d b = pullback.fst (X ↘ Spec (.of k)) b ≫ a := by
     simp [a']
   have ha'snd : a' ≫ t = x' := by simp [a', t, x']
-  have ha'dense : DenseRange a' := by
-    have hpD := isHomeomorph_baseChange_of_isPurelyInseparable k K D
-    have hpX := isHomeomorph_baseChange_of_isPurelyInseparable k K X
-    have hrange : Set.range a' = (pullback.fst d b) ⁻¹' Set.range a := by
-      ext z
-      constructor
-      · rintro ⟨w, rfl⟩
-        exact ⟨pullback.fst (X ↘ Spec (.of k)) b w,
-          (congrArg (fun f ↦ f w) ha'fst).symm⟩
-      · rintro ⟨x, hx⟩
-        obtain ⟨w, hw⟩ := (show Function.Surjective
-          (pullback.fst (X ↘ Spec (.of k)) b) from hpX.surjective) x
-        refine ⟨w, hpD.injective ?_⟩
-        change (a' ≫ pullback.fst d b) w = _
-        rw [ha'fst]
-        change (pullback.fst (X ↘ Spec (.of k)) b) w = x at hw
-        change a ((pullback.fst (X ↘ Spec (.of k)) b) w) = (pullback.fst d b) z
-        rw [hw]
-        exact hx
-    change Dense (Set.range a')
-    rw [hrange]
-    exact hadense.preimage hpD.isOpenMap
+  have ha'dense : DenseRange a' :=
+    denseRange_of_comp_eq_of_isHomeomorph a' a _ (pullback.fst d b) ha'fst
+      (isHomeomorph_baseChange_of_isPurelyInseparable k K X)
+      (isHomeomorph_baseChange_of_isPurelyInseparable k K D) hadense
   have : IsLocallyNoetherian T := LocallyOfFiniteType.isLocallyNoetherian t
   have : CompactSpace T := QuasiCompact.compactSpace_of_compactSpace t
   have : IsNoetherian T := ⟨⟩
@@ -381,20 +446,9 @@ theorem exists_field_curve_completion_insep
     rw [hCrange]
     exact preimage_mem_irreducibleComponents (hzcomp i) a'.isOpenEmbedding
       (dense_open_meets_component a' ha'dense _ (hzcomp i))
-  have hclosure (i : Fin n) : closure (a' '' Set.range (c i)) = Set.range (z i) := by
-    rw [hCrange]
-    apply closure_image_preimage_of_isPreirreducible a' a'.isOpenEmbedding.isOpenMap
-    · rw [← hCrange]
-      exact Set.range_nonempty (c i)
-    · exact (hzcomp i).1.2
-    · exact isClosed_of_mem_irreducibleComponents _ (hzcomp i)
-  have hCinj : Function.Injective (fun i ↦ Set.range (c i)) := by
-    intro i j hij
-    apply hinj
-    change Set.range (z i) = Set.range (z j)
-    change Set.range (c i) = Set.range (c j) at hij
-    exact (hclosure i).symm.trans
-      ((congrArg (fun S : Set X' ↦ closure (a' '' S)) hij).trans (hclosure j))
+  have hCinj : Function.Injective (fun i ↦ Set.range (c i)) := fun i j hij ↦
+    injective_preimage_of_isOpenEmbedding a'.isOpenEmbedding _ hzcomp
+      (fun i ↦ hCrange i ▸ Set.range_nonempty (c i)) hinj (by simpa only [hCrange] using hij)
   have hCcover : ∀ W ∈ irreducibleComponents X', ∃ i, Set.range (c i) = W := by
     intro W hW
     obtain ⟨V, hV, hVW⟩ := component_preimage_surjective a' W hW
@@ -419,35 +473,9 @@ theorem exists_field_curve_completion_insep
   let (i : Fin n) : LocallyOfFiniteType (p i) := by dsimp only [p]; infer_instance
   let (i : Fin n) : QuasiCompact (p i) := by dsimp only [p]; infer_instance
   let (i : Fin n) : IsSeparated (p i) := by dsimp only [p]; infer_instance
-  let (i : Fin n) : CompactSpace (Y i) :=
-    QuasiCompact.compactSpace_of_compactSpace (p i)
-  let 𝒰 := sigmaOpenCover Y
-  have : Finite 𝒰.I₀ := by
-    change Finite (Fin n)
-    infer_instance
-  have : ∀ i, CompactSpace (𝒰.X i) := by
-    change ∀ i, CompactSpace (Y i)
-    infer_instance
-  have : CompactSpace (∐ Y : Scheme.{u}) := 𝒰.compactSpace
-  have : LocallyOfFiniteType (Sigma.desc p) :=
-    IsZariskiLocalAtSource.sigmaDesc fun i ↦ inferInstance
-  have : IsLocallyNoetherian (∐ Y) :=
-    LocallyOfFiniteType.isLocallyNoetherian (Sigma.desc p)
-  have hnempty : n = 0 ↔ IsEmpty X := by
-    constructor
-    · intro hn
-      have he : IsEmpty X' := ⟨fun x ↦ by
-        obtain ⟨i, hi⟩ := hCcover (irreducibleComponent x)
-          (irreducibleComponent_mem_irreducibleComponents x)
-        subst n
-        exact Fin.elim0 i⟩
-      have hpX := isHomeomorph_baseChange_of_isPurelyInseparable k K X
-      exact ⟨fun x ↦ by obtain ⟨y, _⟩ := hpX.surjective x; exact he.false y⟩
-    · intro he
-      by_contra hn
-      let i : Fin n := ⟨0, Nat.pos_of_ne_zero hn⟩
-      obtain ⟨y⟩ := hCne i
-      exact he.false (pullback.fst (X ↘ Spec (.of k)) b (c i y))
+  obtain ⟨_, _, _⟩ := sigmaDesc_finiteType_aux p
+  have hnempty : n = 0 ↔ IsEmpty X := eq_zero_iff_isEmpty_of_cover c hCcover hCne
+    (pullback.fst (X ↘ Spec (.of k)) b) (isHomeomorph_baseChange_of_isPurelyInseparable k K X)
   refine ⟨K, hK, hAlg, hfin, hpi, n, C, hCint, c, Y, B,
     fun i ↦ Iso.refl _, j, L, hL, hKL, q, p, ν, ?_⟩
   refine ⟨fun i ↦ ⟨inferInstance, hCcomp i⟩, hCinj, hCcover, ?_, ?_,

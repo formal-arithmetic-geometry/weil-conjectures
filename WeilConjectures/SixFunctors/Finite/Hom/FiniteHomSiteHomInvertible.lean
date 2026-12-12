@@ -139,7 +139,7 @@ theorem finiteHomSiteHomInvertible
   let β := ProEtale.siteComparisonEvaluationHom
     (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) X K M
   have hβ : IsIso β :=
-    (finite_duality_site_comparison D l _hl E (n + 1) (Nat.succ_pos n) X).1 K M hK hM
+    (finite_duality_site_comparison D l _hl E (n + 1) (Nat.succ_pos n) X).homComparison K M hK hM
   obtain ⟨e₀⟩ := ProEtale.intrinsicSiteHom_transport X A
     (F.mapDerivedCategory.obj K) (F.mapDerivedCategory.obj M)
   let e : (finiteHomNu l E X n).obj

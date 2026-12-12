@@ -56,28 +56,28 @@ purity map `γ(K)` to the finite purity map `γ'`, the sources being identified 
 `ψ` and `v₀`. -/
 theorem map_trace_eq_smoothPurityTrace {A : Type (u + 1)} [CommRing A] [Finite A]
     [Etale.HasTateTwist A] [HasCompactification f.left]
-    (ΨX : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧ ⥤
+    (ΨX : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧ ⥤
       DerivedCategory (Sheaf X.left.smallEtaleTopology (ModuleCat.{u + 1} A)))
-    (ΨY : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧ ⥤
+    (ΨY : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧ ⥤
       DerivedCategory (Sheaf Y.left.smallEtaleTopology (ModuleCat.{u + 1} A)))
-    (ψ : boundedConstructibleLowerShriek ℓ E.1 f ⋙ ΨY ≅
+    (ψ : boundedConstructibleLowerShriek ℓ E.val f ⋙ ΨY ≅
       ΨX ⋙ Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} A) f.left)
-    (γ : twistedUpperStar ℓ E f d ≅ boundedConstructibleUpperShriek ℓ E.1 f)
-    (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)
+    (γ : twistedUpperStar ℓ E f d ≅ boundedConstructibleUpperShriek ℓ E.val f)
+    (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)
     (γ' : (Etale.twistShift A X.left d).obj
         (L(Etale.upperStar (ModuleCat.{u + 1} A) f.left).obj (ΨY.obj K)) ≅
       (Etale.rightDerivedUpperShriek A f.left).obj (ΨY.obj K))
     (v₀ : ΨX.obj ((twistedUpperStar ℓ E f d).obj K) ≅ (Etale.twistShift A X.left d).obj
       (L(Etale.upperStar (ModuleCat.{u + 1} A) f.left).obj (ΨY.obj K)))
     (hγ : ΨX.map (γ.hom.app K) ≫
-        (mateEquiv (boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
+        (mateEquiv (boundedConstructibleUpperShriekAdjunction ℓ E.val f)
           (Etale.rightDerivedUpperShriekAdjunction A f.left)
           (TwoSquare.mk _ _ _ _ ψ.inv)).app K = v₀.hom ≫ γ'.hom) :
-    ΨY.map ((boundedConstructibleLowerShriek ℓ E.1 f).map (γ.hom.app K) ≫
-        (boundedConstructibleUpperShriekAdjunction ℓ E.1 f).counit.app K) =
+    ΨY.map ((boundedConstructibleLowerShriek ℓ E.val f).map (γ.hom.app K) ≫
+        (boundedConstructibleUpperShriekAdjunction ℓ E.val f).counit.app K) =
       ψ.hom.app _ ≫ (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} A) f.left).map v₀.hom ≫
         Etale.smoothPurityTrace A d f.left γ' :=
-  purityCoefficientChange_trace (boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
+  purityCoefficientChange_trace (boundedConstructibleUpperShriekAdjunction ℓ E.val f)
     (Etale.rightDerivedUpperShriekAdjunction A f.left) ψ γ K γ' v₀.hom hγ
 
 /-- **The integral smooth trace reduces modulo `ℓⁿ`.** For the reduction
@@ -85,34 +85,36 @@ theorem map_trace_eq_smoothPurityTrace {A : Type (u + 1)} [CommRing A] [Finite A
 exceptional comparison `etaleReductionUpperShriekIso`: if the reduction of the integral purity
 map `γ(K)` is the finite purity map `γ'`, the sources being identified by `v₀`, then the
 reduction of the integral trace `ε_f ∘ Rf_!(γ(K))` is the finite smooth trace of `γ'`. -/
-theorem etaleReduction_map_trace (n : ℕ) [Etale.HasTateTwist (integersModPowCoeff.{u} ℓ E.1 n)]
-    (γ : twistedUpperStar ℓ E f d ≅ boundedConstructibleUpperShriek ℓ E.1 f)
-    (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)
+theorem etaleReduction_map_trace (n : ℕ) [Etale.HasTateTwist (integersModPowCoeff.{u} ℓ E.val n)]
+    (γ : twistedUpperStar ℓ E f d ≅ boundedConstructibleUpperShriek ℓ E.val f)
+    (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)
     (γ' : have := HasCompactification.of_over f
-      (Etale.twistShift (integersModPowCoeff.{u} ℓ E.1 n) X.left d).obj
-        (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)) f.left).obj
-          ((etaleReduction ℓ E.1 n Y).obj K)) ≅
-      (Etale.rightDerivedUpperShriek (integersModPowCoeff.{u} ℓ E.1 n) f.left).obj
-        ((etaleReduction ℓ E.1 n Y).obj K))
-    (v₀ : (etaleReduction ℓ E.1 n X).obj ((twistedUpperStar ℓ E f d).obj K) ≅
-      (Etale.twistShift (integersModPowCoeff.{u} ℓ E.1 n) X.left d).obj
-        (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)) f.left).obj
-          ((etaleReduction ℓ E.1 n Y).obj K)))
-    (hγ : (etaleReduction ℓ E.1 n X).map (γ.hom.app K) ≫
-        (etaleReductionUpperShriekIso ℓ E.1 n f).hom.app K = v₀.hom ≫ γ'.hom) :
+      (Etale.twistShift (integersModPowCoeff.{u} ℓ E.val n) X.left d).obj
+        (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)) f.left).obj
+          ((etaleReduction ℓ E.val n Y).obj K)) ≅
+      (Etale.rightDerivedUpperShriek (integersModPowCoeff.{u} ℓ E.val n) f.left).obj
+        ((etaleReduction ℓ E.val n Y).obj K))
+    (v₀ : (etaleReduction ℓ E.val n X).obj ((twistedUpperStar ℓ E f d).obj K) ≅
+      (Etale.twistShift (integersModPowCoeff.{u} ℓ E.val n) X.left d).obj
+        (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)) f.left).obj
+          ((etaleReduction ℓ E.val n Y).obj K)))
+    (hγ : (etaleReduction ℓ E.val n X).map (γ.hom.app K) ≫
+        (etaleReductionUpperShriekIso ℓ E.val n f).hom.app K = v₀.hom ≫ γ'.hom) :
     have := HasCompactification.of_over f
-    (etaleReduction ℓ E.1 n Y).map ((boundedConstructibleLowerShriek ℓ E.1 f).map (γ.hom.app K) ≫
-        (boundedConstructibleUpperShriekAdjunction ℓ E.1 f).counit.app K) =
-      (etaleReductionLowerShriekIsoOfCompactification ℓ E.1 n
+    (etaleReduction ℓ E.val n Y).map ((boundedConstructibleLowerShriek ℓ E.val f).map (γ.hom.app K)
+        ≫
+        (boundedConstructibleUpperShriekAdjunction ℓ E.val f).counit.app K) =
+      (etaleReductionLowerShriekIsoOfCompactification ℓ E.val n
           (compactificationOverField f)).hom.app _ ≫
-        (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n))
+        (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))
           f.left).map v₀.hom ≫
-        Etale.smoothPurityTrace (integersModPowCoeff.{u} ℓ E.1 n) d f.left γ' :=
+        Etale.smoothPurityTrace (integersModPowCoeff.{u} ℓ E.val n) d f.left γ' :=
   have := HasCompactification.of_over f
-  purityCoefficientChange_trace_of_eq (boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
+  purityCoefficientChange_trace_of_eq (boundedConstructibleUpperShriekAdjunction ℓ E.val f)
     (Etale.rightDerivedUpperShriekAdjunction _ f.left)
-    (etaleReductionLowerShriekIsoOfCompactification ℓ E.1 n (compactificationOverField f))
-    (etaleReductionUpperShriekIso ℓ E.1 n f).hom (etaleReductionUpperShriekIso_hom ℓ E.1 n f).symm
+    (etaleReductionLowerShriekIsoOfCompactification ℓ E.val n (compactificationOverField f))
+    (etaleReductionUpperShriekIso ℓ E.val n f).hom (etaleReductionUpperShriekIso_hom ℓ E.val n
+        f).symm
     γ K γ' v₀.hom hγ
 
 end AlgebraicGeometry.ProEtale.CondensedRing.PadicIntegersRingObj

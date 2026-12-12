@@ -85,7 +85,7 @@ theorem Etale.isIso_derivedBaseChangeMapPlus_of_etale (sq : IsPullback g' f' f g
   have hK : ∀ K, IsIso
       ((Etale.derivedBaseChangeMapPlus (ModuleCat.{u + 1} Λ) sq.toCommSq).app K) := by
     intro K
-    obtain ⟨n, hn⟩ := K.2
+    obtain ⟨n, hn⟩ := K.property
     have : K.IsGE n := (K.isGE_ι_obj_iff n).1 hn
     obtain ⟨L, _, ⟨e⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso K n
     let M := (InjectiveObject.ι _).mapCochainComplexPlus.obj L
@@ -97,7 +97,7 @@ theorem Etale.isIso_derivedBaseChangeMapPlus_of_etale (sq : IsPullback g' f' f g
       exact this
     have hM : ∀ m, (f')_*[ModuleCat.{u + 1} Λ].rightAcyclic
         ((((g')^*[ModuleCat.{u + 1} Λ]).mapCochainComplexPlus.obj M).obj.X m) := fun m ↦
-      have : Injective (M.obj.X m) := (L.obj.X m).2
+      have : Injective (M.obj.X m) := (L.obj.X m).property
       have : Injective ((((g')^*[ModuleCat.{u + 1} Λ]).mapCochainComplexPlus.obj M).obj.X m) :=
         Etale.injective_upperStar_obj_of_etale Λ g' (M.obj.X m)
       (f')_*[ModuleCat.{u + 1} Λ].rightAcyclic_of_injective _

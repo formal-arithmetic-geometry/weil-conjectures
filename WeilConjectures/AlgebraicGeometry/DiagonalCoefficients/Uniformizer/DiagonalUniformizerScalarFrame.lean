@@ -184,10 +184,10 @@ private theorem integralLine_flat (l : ℕ) [Fact l.Prime] (X : Scheme.{u})
     [∀ x : X, Invertible (l : X.residueField x)]
     (E : PadicAlgCl.FiniteIntermediateField l) : ObjectProperty.flat (spIntegralTwist X l E) := by
   let R := InternalAbelianSheafModule.sectionRingSheaf.{u + 1, u + 1, u}
-    (Scheme.ProEt.topology X) (condensedRingObj (Profinite.padicIntegersRingObj l E.1) X)
+    (Scheme.ProEt.topology X) (condensedRingObj (Profinite.padicIntegersRingObj l E.val) X)
   let L := (InternalAbelianSheafModule.sectionModuleEquivalence.{u + 1, u + 1, u}
     (Scheme.ProEt.topology X)
-    (condensedRingObj (Profinite.padicIntegersRingObj l E.1) X)).functor.obj
+    (condensedRingObj (Profinite.padicIntegersRingObj l E.val) X)).functor.obj
       (spIntegralTwist X l E)
   have : L.IsFiniteLocallyFreeOfRank 1 := (spTwists_locallyFree X l E).1
   apply (InternalAbelianSheafModule.flat_iff_sectionModule
@@ -275,7 +275,7 @@ theorem diagonalUniformizer_scalarFrame
     (hY : IsUnit (l : Γ(Y, ⊤)))
     (E : PadicAlgCl.FiniteIntermediateField l) (π : PadicAlgCl.integers l E)
     (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers l E)) (n : ℕ)
-    (d : Diagram (Profinite.padicIntegersRingObj.{u} l E.1) Y
+    (d : Diagram (Profinite.padicIntegersRingObj.{u} l E.val) Y
       (fun X ↦ spIntegralTwist X l E)) :
     Nonempty (ScalarFrame (quotientMap l E π n) Y (fun X ↦ spIntegralTwist X l E)
       (quotientLine l E π n) (quotientLineMap l E π n) d) := by

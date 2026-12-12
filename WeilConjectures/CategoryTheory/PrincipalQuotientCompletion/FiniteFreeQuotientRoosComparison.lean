@@ -547,7 +547,7 @@ private theorem quotient_component
   let hE := CokernelCofork.mapIsColimit _ hc D.E
   let b := CokernelCofork.mapIsoOfIsColimit hE hc'' (Iso.refl _)
   refine ⟨b, ?_⟩
-  exact (CokernelCofork.π_mapOfIsColimit hE _ (𝟙 _)).trans (Category.id_comp _)
+  exact (CokernelCofork.π_mapOfIsColimit _ hE (𝟙 _)).trans (Category.id_comp _)
 
 private theorem quotient_epi
     (R : Sheaf J CommRingCat.{r})

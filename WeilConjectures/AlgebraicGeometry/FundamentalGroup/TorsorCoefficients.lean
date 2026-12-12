@@ -38,7 +38,7 @@ noncomputable def Etale.continuousMapSheafMap (φ : A →+ B) :
   ⟨{ app U := AddCommGrpCat.ofHom
         { toFun f := (⟨φ, continuous_of_discreteTopology⟩ : C(A, B)).comp f
           map_zero' := by ext; simp
-          map_add' f g := by ext; simp }
+          map_add' f g := by ext x; exact map_add φ (f x) (g x) }
      naturality U V h := rfl }⟩
 
 lemma Etale.continuousMapSheafMap_app_apply (φ : A →+ B) (U : X.Etaleᵒᵖ)
@@ -188,7 +188,7 @@ theorem sheafHEquivContinuousMonoidHom_add
     (constantSheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1}).map_add
   rw [← hx, ← hy, ← Sheaf.H.map_add_apply, ← hc]
   refine ContinuousMonoidHom.ext fun g ↦ Multiplicative.toAdd.injective ?_
-  rw [ContinuousMonoidHom.mul_apply, toAdd_mul, hz, hz, hz]
+  rw [mul_apply, toAdd_mul, hz, hz, hz]
   rfl
 
 variable (M) in

@@ -11,6 +11,7 @@ public import WeilConjectures.AlgebraicGeometry.TorsionEtaleSheaf
 public import Mathlib.Algebra.Category.Grp.ZModuleEquivalence
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 public import Mathlib.Algebra.Ring.ULift
+import Mathlib.CategoryTheory.Functor.KanExtension.Preserves
 import WeilConjectures.AlgebraicGeometry.TorsionSheafCharacterizations
 import WeilConjectures.AlgebraicGeometry.FiniteLocalAbelianForget
 import WeilConjectures.ConstructibleSheaf.Pullback

@@ -125,7 +125,7 @@ theorem eq_zero_or_eq_one_of_isIdempotentElem_tensorProduct
       Subtype.val_injective
   have hmem (x : A × L) (hx : x ∈ S) : x.2 ∈ B :=
     Algebra.subset_adjoin (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hx))
-  let e' : A ⊗[k] B := ∑ x ∈ S.attach, x.1.1 ⊗ₜ ⟨x.1.2, hmem _ x.2⟩
+  let e' : A ⊗[k] B := ∑ x ∈ S.attach, x.val.1 ⊗ₜ ⟨x.val.2, hmem _ x.property⟩
   have he' : ι e' = ∑ x ∈ S, x.1 ⊗ₜ x.2 := by
     simp only [e', map_sum, ι, Algebra.TensorProduct.map_tmul, AlgHom.id_apply,
       Subalgebra.coe_val]

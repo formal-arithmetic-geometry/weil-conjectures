@@ -68,9 +68,9 @@ private theorem multiplication_isIso (k : Type u) [Field k]
     (hmul : (∀ (n m : ℤ) (U : (Proj (MvPolynomial.homogeneousSubmodule (Fin 2) k)).Opens)
         (s : Γ(Proj.twist (MvPolynomial.homogeneousSubmodule (Fin 2) k) n, U))
         (t : Γ(Proj.twist (MvPolynomial.homogeneousSubmodule (Fin 2) k) m, U)) (x : U),
-        (((μ n m).app U (tmulSection s t)).1 x :
-            Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) =
-          (s.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) * (t.1 x)))
+        (((μ n m).app U (tmulSection s t)).val x :
+            Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
+          (s.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) * (t.val x)))
     (n m : ℤ) : IsIso (μ n m) := by
   apply Hom.isIso_of_forall_bijective_app
   intro x
@@ -90,7 +90,7 @@ private theorem multiplication_isIso (k : Type u) [Field k]
   have hst : (μ n m).app W (tmulSection s t) = v := by
     refine Subtype.ext (funext fun y ↦ Subtype.ext ?_)
     rw [hmul]
-    exact Proj.val_twistPowSection_mul n hf rfl ⟨y.1, hW y.2⟩
+    exact Proj.val_twistPowSection_mul n hf rfl ⟨y.val, hW y.property⟩
   have hgen := (hs.tmulSection ht).bijective
   constructor
   · intro a b hab
@@ -119,9 +119,9 @@ theorem projectiveLine_twist_multiplication (k : Type u) [Field k] :
       (∀ (n m : ℤ) (U : (Proj (MvPolynomial.homogeneousSubmodule (Fin 2) k)).Opens)
         (s : Γ(Proj.twist (MvPolynomial.homogeneousSubmodule (Fin 2) k) n, U))
         (t : Γ(Proj.twist (MvPolynomial.homogeneousSubmodule (Fin 2) k) m, U)) (x : U),
-        (((μ n m).app U (tmulSection s t)).1 x :
-            Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) =
-          (s.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) * (t.1 x)) ∧
+        (((μ n m).app U (tmulSection s t)).val x :
+            Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
+          (s.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) * (t.val x)) ∧
       (∃ (ePos : ∀ a : ℕ,
           (Proj.twist (MvPolynomial.homogeneousSubmodule (Fin 2) k) 1).tensorPow a ≅
             Proj.twist (MvPolynomial.homogeneousSubmodule (Fin 2) k) (a : ℤ))

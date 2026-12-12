@@ -7,6 +7,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
 import Mathlib.Topology.Sheaves.Abelian
+public import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
 
 /-! # Module sheafification under restriction, at independent universes
 

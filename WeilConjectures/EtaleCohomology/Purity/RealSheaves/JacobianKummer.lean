@@ -123,7 +123,7 @@ theorem kummerEquiv_restrictMuH (d : JacobianTorsionDatum p l) (hl : (l : K) ≠
   have key : d.kummerEquiv hl n
       (Scheme.restrictMuH (p.geometricFiberGaloisMap σ.toAlgHom) (l ^ n) 1 x) =
       ⟨IsAbelianVariety.geometricPointsAddEquiv σ (d.kummerEquiv hl n x),
-        AddSubgroup.apply_mem_torsionBy _ (d.kummerEquiv hl n x).2⟩ := by
+        AddSubgroup.apply_mem_torsionBy _ (d.kummerEquiv hl n x).property⟩ := by
     apply (d.equivTorsion n).injective
     apply Subtype.ext
     rw [equivTorsion_kummerEquiv, d.equivTorsion_galois, equivTorsion_kummerEquiv,
@@ -143,7 +143,7 @@ theorem kummerEquiv_map_rootsOfUnityPowMap (d : JacobianTorsionDatum p l) (hl : 
       (Sheaf.H.map (p.geometricFiber.rootsOfUnityPowMap l (pow_succ l n).symm) 1 x) =
       (d.equivTorsion n).symm ⟨(l : ℤ) •
         (d.equivTorsion (n + 1) (d.kummerEquiv hl (n + 1) x) : Additive p.geometricFiber.Pic),
-        AddSubgroup.zsmul_mem_torsionBy_pow (d.equivTorsion (n + 1) _).2⟩ := by
+        AddSubgroup.zsmul_mem_torsionBy_pow (d.equivTorsion (n + 1) _).property⟩ := by
     rw [AddEquiv.eq_symm_apply]
     apply Subtype.ext
     rw [equivTorsion_kummerEquiv, Scheme.coe_kummerTorsionEquiv_map_rootsOfUnityPowMap l _ _

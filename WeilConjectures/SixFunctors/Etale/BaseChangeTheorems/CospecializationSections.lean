@@ -165,11 +165,11 @@ is the composite of `Spec` of the evaluation map `𝒪^{sh}_{S,s} ⟶ Ω` with t
 lemma spec_map_strictHenselizationEval_comp_strictLocalizationConeAll_π_app
     (x : PointedEtaleNeighborhood s) :
     Spec.map (strictHenselizationEval s) ≫ (strictLocalizationConeAll s).π.app x =
-      x.2.left := by
+      x.val.left := by
   obtain ⟨c, ⟨f⟩⟩ := AffinePointedEtaleNeighborhood.exists_hom s x
   rw [← (strictLocalizationConeAll s).w f, strictLocalizationConeAll_π_app_ι_obj,
     spec_map_strictHenselizationEval_comp_strictLocalizationCone_π_app_assoc]
-  exact congrArg CategoryTheory.CommaMorphism.left f.2
+  exact congrArg CategoryTheory.CommaMorphism.left f.map_val
 
 end StrictLocalization
 
@@ -327,7 +327,8 @@ theorem bijective_cospecializationMap_of_isIso_globalSectionsUpperStarMap {Y : S
     have hB : ((Etale.upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) g).unit.app G).hom.app
         (op X) ≫ G'.obj.map (Etale.homToPullback g leg hleg).op ≫ b =
           (pointSmallEtale (t ≫ g)).toPresheafFiber X
-            ((cospecializationNeighborhoodFunctor s t).obj (Functor.elementsMk _ X x)).2 G.obj := by
+            ((cospecializationNeighborhoodFunctor s t).obj (Functor.elementsMk _ X x)).val G.obj :=
+                by
       rw [hb, Etale.unit_app_map_toPresheafFiber_upperStarCompSheafFiberIso_hom]
       rfl
     rw [toPresheafFiber_cospecializationMap s t _ G (Functor.elementsMk _ X x), ← hA,

@@ -109,7 +109,7 @@ private theorem finiteLocallyFree_pushforward
   refine ⟨q'.shrink, inferInstance, ?_⟩
   constructor
   intro i
-  let j := i.2.choose
+  let j := i.property.choose
   have := hp j.1 (q.X j.2.1) j.2.2
   have := hf.isFiniteType j.2.1
   change (q'.generators j).IsFiniteType

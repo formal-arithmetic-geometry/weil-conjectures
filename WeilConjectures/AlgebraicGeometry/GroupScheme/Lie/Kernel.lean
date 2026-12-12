@@ -77,19 +77,19 @@ theorem differential_differential_kerι (x : Lie (GrpObj.ker f)) :
 theorem exists_differential_kerι_eq {x : Lie G} (hx : differential f x = 0) :
     ∃ y : Lie (GrpObj.ker f), differential (GrpObj.kerι f) y = x := by
   set p := lieEquivTangent G x
-  have hp : p.1 ≫ f = toUnit _ ≫ η[H] := by
+  have hp : p.val ≫ f = toUnit _ ≫ η[H] := by
     have h := lieEquivTangent_differential f x
     rw [hx, lieEquivTangent_zero] at h
     rw [← Hom.one_def]
     exact (congrArg Subtype.val h).symm
-  set q := GrpObj.kerLift f p.1 hp
+  set q := GrpObj.kerLift f p.val hp
   have hq : q ∈ pointsKer (GrpObj.ker f) (aug₁ (k := k)) := by
     rw [mem_pointsKer]
     apply (cancel_mono (GrpObj.kerι f)).1
     rw [MonObj.one_comp]
     change (_ ≫ q) ≫ GrpObj.kerι f = 1
     rw [Category.assoc, GrpObj.kerLift_kerι]
-    exact mem_pointsKer.1 p.2
+    exact mem_pointsKer.1 p.property
   refine ⟨(lieEquivTangent _).symm ⟨q, hq⟩, (lieEquivTangent G).injective ?_⟩
   rw [lieEquivTangent_differential, Equiv.apply_symm_apply]
   exact Subtype.ext (GrpObj.kerLift_kerι _ _ _)
@@ -138,21 +138,21 @@ its point `v : Spec k[ε] ⟶ G` satisfies `v ≫ f = v ≫ g`. -/
 theorem exists_differential_eqLocusι_eq {x : Lie G} (hx : differential f x = differential g x) :
     ∃ y : Lie (GrpObj.eqLocus f g), differential (GrpObj.eqLocusι f g) y = x := by
   set p := lieEquivTangent G x
-  have hp : p.1 ≫ f = p.1 ≫ g := by
+  have hp : p.val ≫ f = p.val ≫ g := by
     have h := congrArg (lieEquivTangent H) hx
     rw [lieEquivTangent_differential, lieEquivTangent_differential] at h
     exact congrArg Subtype.val h
-  set q := GrpObj.eqLocusLift f g p.1 hp
+  set q := GrpObj.eqLocusLift f g p.val hp
   have hq : q ∈ pointsKer (GrpObj.eqLocus f g) (aug₁ (k := k)) := by
     rw [mem_pointsKer]
     apply (cancel_mono (GrpObj.eqLocusι f g)).1
     rw [MonObj.one_comp]
     change (_ ≫ q) ≫ GrpObj.eqLocusι f g = 1
     rw [Category.assoc, GrpObj.eqLocusLift_eqLocusι]
-    exact mem_pointsKer.1 p.2
+    exact mem_pointsKer.1 p.property
   refine ⟨(lieEquivTangent _).symm ⟨q, hq⟩, (lieEquivTangent G).injective ?_⟩
   rw [lieEquivTangent_differential, Equiv.apply_symm_apply]
-  exact Subtype.ext (GrpObj.eqLocusLift_eqLocusι f g p.1 hp)
+  exact Subtype.ext (GrpObj.eqLocusLift_eqLocusι f g p.val hp)
 
 /-- **The Lie algebra of an equalizer.** The tangent vectors of `G` tangent to the equalizer of
 two homomorphisms `f` and `g` are those on which `df` and `dg` agree. -/

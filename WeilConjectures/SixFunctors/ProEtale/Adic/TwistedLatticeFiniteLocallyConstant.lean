@@ -87,15 +87,15 @@ theorem exists_iso_uliftYoneda_twistedSectionsPresheaf {S : Type (u + 1)} [Finit
   let E' := twistedSectionsPresheaf f (fun z ↦ e ∘ c z ∘ e.symm)
   -- the transport of twisted sections along `e`
   let t (W : Y.Etale) : E'.obj (op W) → (twistedSectionsPresheaf f c).obj (op W) :=
-    fun σ ↦ ⟨e.symm ∘ σ.1, σ.2.1.comp _, fun w ↦ by
-      have := σ.2.2 w
+    fun σ ↦ ⟨e.symm ∘ σ.val, σ.property.1.comp _, fun w ↦ by
+      have := σ.property.2 w
       simp only [Function.comp_apply] at this ⊢
       rw [this, Equiv.symm_apply_apply]⟩
   have ht (W : Y.Etale) : Function.Bijective (t W) := by
     refine ⟨fun σ τ h ↦ Subtype.ext (funext fun x ↦ e.symm.injective ?_), fun σ ↦ ?_⟩
     · exact congrFun (congrArg Subtype.val h) x
-    · refine ⟨⟨e ∘ σ.1, σ.2.1.comp _, fun w ↦ ?_⟩, Subtype.ext (funext fun x ↦ ?_)⟩
-      · have := σ.2.2 w
+    · refine ⟨⟨e ∘ σ.val, σ.property.1.comp _, fun w ↦ ?_⟩, Subtype.ext (funext fun x ↦ ?_)⟩
+      · have := σ.property.2 w
         simp only [Function.comp_apply] at this ⊢
         rw [this, Equiv.symm_apply_apply]
       · simp [t]
@@ -109,7 +109,7 @@ theorem exists_iso_uliftYoneda_twistedSectionsPresheaf {S : Type (u + 1)} [Finit
       rw [Category.id_comp, Category.comp_id]))
   ext a
   refine Subtype.ext ?_
-  change e.symm ∘ (E'.map (g.unop ≫ a.down).op ξ).1 = (e.symm ∘ (E'.map a.down.op ξ).1) ∘ _
+  change e.symm ∘ (E'.map (g.unop ≫ a.down).op ξ).val = (e.symm ∘ (E'.map a.down.op ξ).val) ∘ _
   rw [op_comp, Functor.map_comp_apply]
   rfl
 

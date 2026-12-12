@@ -122,7 +122,7 @@ lemma bijective_of_bijective_of_flat [Module.Flat R S]
   refine ⟨?_, hf'⟩
   rw [RingHom.injective_iff_ker_eq_bot]
   have e : (R ⧸ RingHom.ker (algebraMap R S)) ≃ₐ[R] S :=
-    AlgEquiv.ofRingEquiv (f := (algebraMap R S).quotientKerEquivOfSurjective hf') fun _ ↦ rfl
+    AlgEquiv.ofCommutes (e := (algebraMap R S).quotientKerEquivOfSurjective hf') fun _ ↦ rfl
   have : (RingHom.ker (algebraMap R S)).Pure := Module.Flat.of_linearEquiv e.toLinearEquiv
   have : (⊥ : Ideal R).Pure := Module.Flat.of_linearEquiv (Submodule.quotEquivOfEqBot ⊥ rfl)
   rw [← Ideal.zeroLocus_inj_of_pure, PrimeSpectrum.zeroLocus_bot, Set.eq_univ_iff_forall]

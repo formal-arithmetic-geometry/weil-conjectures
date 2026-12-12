@@ -165,18 +165,18 @@ theorem generatingSections_integralHom_exists (L : Y.Modules) [L.IsInvertible]
       presheaf_map_homOfLE_map_homOfLE] at h
     exact h
   have h₁ : ((W i).ι ≫ ψ) ⁻¹ᵁ standardOpen I Z i = ⊤ :=
-    eq_top_iff.mpr fun x _ ↦ hWψ i x.2
+    eq_top_iff.mpr fun x _ ↦ hWψ i x.property
   have h₂ : ((W i).ι ≫ φ) ⁻¹ᵁ standardOpen I Z i = ⊤ :=
-    eq_top_iff.mpr fun x _ ↦ x.2
+    eq_top_iff.mpr fun x _ ↦ x.property
   apply hom_ext_of_preimage_standardOpen_eq_top i h₁ h₂
   · exact specULiftZIsTerminal.hom_ext _ _
   · intro j
     have e₁ (h) : ((W i).ι ≫ ψ).appLE (standardOpen I Z i) ⊤ h
-        (coordRatio I Z i j) = (W i).ι.appLE (W i) ⊤ (fun x _ ↦ x.2)
+        (coordRatio I Z i j) = (W i).ι.appLE (W i) ⊤ (fun x _ ↦ x.property)
           (ψ.appLE (standardOpen I Z i) (W i) (hWψ i) (coordRatio I Z i j)) := by
       rw [← CommRingCat.comp_apply, Scheme.Hom.appLE_comp_appLE]
     have e₂ (h) : ((W i).ι ≫ φ).appLE (standardOpen I Z i) ⊤ h
-        (coordRatio I Z i j) = (W i).ι.appLE (W i) ⊤ (fun x _ ↦ x.2)
+        (coordRatio I Z i j) = (W i).ι.appLE (W i) ⊤ (fun x _ ↦ x.property)
           (φ.appLE (standardOpen I Z i) (W i) le_rfl (coordRatio I Z i j)) := by
       rw [← CommRingCat.comp_apply, Scheme.Hom.appLE_comp_appLE]
     rw [e₁, e₂, hcoeff]

@@ -78,20 +78,20 @@ theorem exists_inverse_restrictions_of_comp_equiv_id
   have hU : Dense (U : Set X) := by
     have : IsDominant (X.homOfLE hAf) := Opens.isDominant_homOfLE hA hAf
     have : IsDominant F0 := inferInstance
-    apply U.2.dense
+    apply U.is_open'.dense
     obtain ⟨y, hyB, x, hxy⟩ :=
-      F0.denseRange.inter_open_nonempty _ B.2 hB.nonempty
-    exact ⟨x.1, x, by simpa [hxy] using hyB, rfl⟩
+      F0.denseRange.inter_open_nonempty _ B.is_open' hB.nonempty
+    exact ⟨x.val, x, by simpa [hxy] using hyB, rfl⟩
   let V := B.ι ''ᵁ (G0 ⁻¹ᵁ U)
   have hVB : V ≤ B := B.ι_image_le _
   have hVg : V ≤ g.domain := hVB.trans hBg
   have hV : Dense (V : Set Y) := by
     have : IsDominant (Y.homOfLE hBg) := Opens.isDominant_homOfLE hB hBg
     have : IsDominant G0 := inferInstance
-    apply V.2.dense
+    apply V.is_open'.dense
     obtain ⟨x, hxU, y, hyx⟩ :=
-      G0.denseRange.inter_open_nonempty _ U.2 hU.nonempty
-    exact ⟨y.1, y, by simpa [hyx] using hxU, rfl⟩
+      G0.denseRange.inter_open_nonempty _ U.is_open' hU.nonempty
+    exact ⟨y.val, y, by simpa [hyx] using hxU, rfl⟩
   let F := X.homOfLE hUf ≫ f.hom
   let G := Y.homOfLE hVg ≫ g.hom
   have hFcomp : X.homOfLE hUA ≫ F0 = F := by
@@ -102,7 +102,7 @@ theorem exists_inverse_restrictions_of_comp_equiv_id
     rw [homOfLE_homOfLE_assoc]
   have hFU : ∀ x : U.toScheme, F x ∈ B := by
     intro x
-    obtain ⟨a, ha, hax⟩ := x.2
+    obtain ⟨a, ha, hax⟩ := x.property
     have ha' : (X.homOfLE hUA x) = a := by
       apply Subtype.ext
       simpa using hax.symm
@@ -110,7 +110,7 @@ theorem exists_inverse_restrictions_of_comp_equiv_id
     exact ha
   have hGV : ∀ y : V.toScheme, G y ∈ U := by
     intro y
-    obtain ⟨b, hb, hby⟩ := y.2
+    obtain ⟨b, hb, hby⟩ := y.property
     have hb' : (Y.homOfLE hVB y) = b := by
       apply Subtype.ext
       simpa using hby.symm
@@ -125,7 +125,7 @@ theorem exists_inverse_restrictions_of_comp_equiv_id
       apply Subtype.ext
       have H := congrArg (fun k : A.toScheme ⟶ Y ↦ k (X.homOfLE hUA x)) hFa
       rw [homOfLE_apply]
-      change (Fa (X.homOfLE hUA x)).1 = F x
+      change (Fa (X.homOfLE hUA x)).val = F x
       change _ = F0 (X.homOfLE hUA x) at H
       have H' : F0 (X.homOfLE hUA x) = F x :=
         congrArg (fun k : U.toScheme ⟶ Y ↦ k x) hFcomp
@@ -133,10 +133,10 @@ theorem exists_inverse_restrictions_of_comp_equiv_id
     have H := congrArg (fun k : A.toScheme ⟶ X ↦ k (X.homOfLE hUA x)) hAinv
     change g.hom (Y.homOfLE hBg b) ∈ U
     rw [← hFaPoint]
-    have H' : g.hom (Fa (X.homOfLE hUA x)) = x.1 := by
+    have H' : g.hom (Fa (X.homOfLE hUA x)) = x.val := by
       simpa [Hom.comp_apply] using H
     rw [H']
-    exact x.2
+    exact x.property
   let F' := IsOpenImmersion.lift V.ι F (by
     rintro _ ⟨x, rfl⟩
     exact ⟨⟨F x, hFV x⟩, rfl⟩)

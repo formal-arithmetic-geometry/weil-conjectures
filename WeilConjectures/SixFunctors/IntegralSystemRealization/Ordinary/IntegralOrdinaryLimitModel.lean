@@ -36,13 +36,12 @@ attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted cons
   pullbackTensorSequenceRing completedIntegralCommRingProjectionUnrestricted
   sfCompletedCoefficientMap
 attribute [local implicit_reducible] integralCoefficientSheaf integralCoefficientCommRingSheaf
-  Functor.sheafPushforwardContinuous Prod.sectR SheafOfModules.pushforward
-  PresheafOfModules.pushforward PresheafOfModules.pushforward₀
-  PresheafOfModules.pushforward₀Obj PresheafOfModules.restrictScalars
-  PresheafOfModules.restrictScalarsObj ModuleCat.restrictScalars
-  coefficientSequenceEvaluation coefficientProEtaleModuleDirectImage
-  proEtaleConstantModuleDirectImage proEtaleConstantDirectImageMap coefficientProEtaleDirectRingMap
-  pullbackTensorSequenceBase pullbackTensorSequenceDirect SheafOfModules.restrictScalars
+  Functor.sheafPushforwardContinuous SheafOfModules.pushforward PresheafOfModules.pushforward
+  PresheafOfModules.pushforward₀ PresheafOfModules.pushforward₀Obj PresheafOfModules.restrictScalars
+  PresheafOfModules.restrictScalarsObj ModuleCat.restrictScalars coefficientSequenceEvaluation
+  coefficientProEtaleModuleDirectImage proEtaleConstantModuleDirectImage
+  proEtaleConstantDirectImageMap coefficientProEtaleDirectRingMap pullbackTensorSequenceBase
+  pullbackTensorSequenceDirect SheafOfModules.restrictScalars
 
 private theorem directEvaluation_sections {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ)
     (M : coefficientSequenceModules l E X) (V : Y.ProEt)

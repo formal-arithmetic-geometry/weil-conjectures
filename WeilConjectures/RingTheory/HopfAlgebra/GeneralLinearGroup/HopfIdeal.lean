@@ -189,7 +189,7 @@ theorem map_mem_zeroLocus_iff {I : Ideal (CoordinateRing n k)} [I.IsHopfIdeal k]
 noncomputable def zeroLocus.map (I : Ideal (CoordinateRing n k)) [I.IsHopfIdeal k]
     (φ : R →ₐ[k] S) : zeroLocus I R →* zeroLocus I S :=
   ((Matrix.GeneralLinearGroup.map φ.toRingHom).comp (zeroLocus I R).subtype).codRestrict _
-    fun g ↦ map_mem_zeroLocus φ g.2
+    fun g ↦ map_mem_zeroLocus φ g.property
 
 @[simp]
 theorem zeroLocus.coe_map_apply {I : Ideal (CoordinateRing n k)} [I.IsHopfIdeal k] (φ : R →ₐ[k] S)
@@ -410,7 +410,7 @@ theorem isRadical_vanishingIdeal (S : Set (GL n k)) : (vanishingIdeal S).IsRadic
 
 theorem mem_vanishingIdeal_iff_forall_subtype {S : Set (GL n k)} (a : CoordinateRing n k) :
     a ∈ vanishingIdeal S ↔ ∀ g : S, evalAlgHom (g : GL n k) a = 0 :=
-  mem_vanishingIdeal.trans ⟨fun h g ↦ h g g.2, fun h g hg ↦ h ⟨g, hg⟩⟩
+  mem_vanishingIdeal.trans ⟨fun h g ↦ h g g.property, fun h g hg ↦ h ⟨g, hg⟩⟩
 
 private theorem map_evalAlgHom_toRingHom_genericUnit {R : Type*} [CommRing R] [Algebra k R]
     (g : GL n R) : map (evalAlgHom (k := k) g).toRingHom (genericUnit n k) = g :=
@@ -455,7 +455,7 @@ instance instIsHopfIdealVanishingIdeal (Γ : Subgroup (GL n k)) :
     rw [Algebra.TensorProduct.liftQuotient_map_mkₐ, ← ofConv_toConv (evalAlgHom (γ : GL n k)),
       ← ofConv_toConv (evalAlgHom (δ : GL n k)), ← AlgHom.convMul_apply, ← evalAlgHom_mul,
       ofConv_toConv]
-    exact mem_vanishingIdeal.1 ha _ (Γ.mul_mem γ.2 δ.2)
+    exact mem_vanishingIdeal.1 ha _ (Γ.mul_mem γ.property δ.property)
   antipode_mem a ha := mem_vanishingIdeal.2 fun g hg ↦
     (DFunLike.congr_fun (evalAlgHom_comp_antipodeAlgHom g) a).trans
       (mem_vanishingIdeal.1 ha _ (Γ.inv_mem hg))
@@ -481,7 +481,7 @@ theorem exists_mem_vanishingIdeal_evalAlgHom_ne_zero {Γ : Subgroup (GL n k)} [F
   have hne (γ : Γ) :
       ∃ p : n × n, (g : Matrix n n k) p.1 p.2 ≠ ((γ : GL n k) : Matrix n n k) p.1 p.2 := by
     by_contra! h
-    exact hg (Units.ext (Matrix.ext fun i j ↦ h (i, j)) ▸ γ.2)
+    exact hg (Units.ext (Matrix.ext fun i j ↦ h (i, j)) ▸ γ.property)
   choose p hp using hne
   refine ⟨∏ γ : Γ, (coord n k (p γ).1 (p γ).2 -
     algebraMap k _ (((γ : GL n k) : Matrix n n k) (p γ).1 (p γ).2)),
@@ -526,7 +526,7 @@ theorem zeroLocus_vanishingIdeal_le_normalizer {Γ Δ : Subgroup (GL n k)}
           rw [map_mul, map_mul, map_inv, map_liftQuotient_inlQuotient,
             map_liftQuotient_inrQuotient, map_evalAlgHom_toRingHom_genericUnit,
             map_evalAlgHom_toRingHom_genericUnit]
-          exact mem_vanishingIdeal.1 ha _ ((hΓ γ.2 δ).1 δ.2))
+          exact mem_vanishingIdeal.1 ha _ ((hΓ γ.property δ).1 δ.property))
       (evalAlgHom g) (evalAlgHom h) (fun b hb ↦ hg b hb) (fun b hb ↦ hh b hb)
     rwa [map_mul, map_mul, map_inv, map_liftQuotient_inlQuotient, map_liftQuotient_inrQuotient,
       map_evalAlgHom_toRingHom_genericUnit, map_evalAlgHom_toRingHom_genericUnit] at this
@@ -554,7 +554,8 @@ theorem commutator_zeroLocus_vanishingIdeal_le {Γ Δ : Subgroup (GL n k)} (hΓ 
     ⁅inlQuotient _ _ (genericUnit n k), inrQuotient _ _ (genericUnit n k)⁆ a (fun γ δ ↦ by
       rw [map_commutatorElement, map_liftQuotient_inlQuotient, map_liftQuotient_inrQuotient,
         map_evalAlgHom_toRingHom_genericUnit, map_evalAlgHom_toRingHom_genericUnit]
-      exact mem_vanishingIdeal.1 ha _ (hΓ (Subgroup.commutator_mem_commutator γ.2 δ.2)))
+      exact mem_vanishingIdeal.1 ha _ (hΓ (Subgroup.commutator_mem_commutator γ.property
+          δ.property)))
     (evalAlgHom g) (evalAlgHom h) (fun b hb ↦ hg b hb) (fun b hb ↦ hh b hb)
   rwa [map_commutatorElement, map_liftQuotient_inlQuotient, map_liftQuotient_inrQuotient,
     map_evalAlgHom_toRingHom_genericUnit, map_evalAlgHom_toRingHom_genericUnit] at this
@@ -1066,7 +1067,7 @@ theorem commute_of_mem_zeroLocus_center [IsAlgClosed k] {I : Ideal (CoordinateRi
     [I.IsHopfIdeal k] (hI : I.IsRadical) {R : Type*} [CommRing R] [Algebra k R] {g h : GL n R}
     (hg : g ∈ zeroLocus (center I) R) (hh : h ∈ zeroLocus I R) : Commute g h := by
   have hJ (a : CoordinateRing n k) : a ∈ I ↔ ∀ t : zeroLocus I k, evalAlgHom (t : GL n k) a = 0 :=
-    ⟨fun ha t ↦ t.2 a ha, fun ht ↦ vanishingIdeal_zeroLocus_le_of_isRadical I hI
+    ⟨fun ha t ↦ t.property a ha, fun ht ↦ vanishingIdeal_zeroLocus_le_of_isRadical I hI
       (mem_vanishingIdeal.2 fun t htI ↦ ht ⟨t, htI⟩)⟩
   have key (i j : n) : evalAlgHom ⁅g, h⁆ (coord n k i j - algebraMap k _ ((1 : Matrix n n k) i j)) =
       0 := by
@@ -1076,7 +1077,8 @@ theorem commute_of_mem_zeroLocus_center [IsAlgClosed k] {I : Ideal (CoordinateRi
       (coord n k i j - algebraMap k _ ((1 : Matrix n n k) i j)) (fun s t ↦ by
         rw [map_commutatorElement, map_liftQuotient_inlQuotient, map_liftQuotient_inrQuotient,
           map_evalAlgHom_genericUnit, map_evalAlgHom_genericUnit,
-          commutatorElement_eq_one_iff_mul_comm.2 (((mem_centerPoints_iff I).1 s.2).2 t t.2)]
+          commutatorElement_eq_one_iff_mul_comm.2 (((mem_centerPoints_iff I).1 s.property).2 t
+              t.property)]
         simp)
       (evalAlgHom g) (evalAlgHom h) (fun b hb ↦ hg b hb) (fun b hb ↦ hh b hb)
     rwa [map_commutatorElement, map_liftQuotient_inlQuotient, map_liftQuotient_inrQuotient,
@@ -1176,7 +1178,7 @@ theorem IsConnected.isPrime [IsAlgClosed k] [CharZero k] {I : Ideal (CoordinateR
   have key (Q : Ideal (CoordinateRing n k)) (hQ : Q ∈ I.minimalPrimes)
       (x : PrimeSpectrum (CoordinateRing n k)) (hQx : Q ≤ x.asIdeal) (hPx : P ≤ x.asIdeal) :
       Q = P := by
-    obtain ⟨M, hM, hxM⟩ := x.asIdeal.exists_le_maximal x.2.ne_top
+    obtain ⟨M, hM, hxM⟩ := x.asIdeal.exists_le_maximal x.isPrime.ne_top
     obtain ⟨φ, hφ⟩ := exists_algHom_ker_eq_of_isMaximal k (CoordinateRing n k) M
     have hIM : I ≤ RingHom.ker φ := hφ ▸ hQ.1.2.trans (hQx.trans hxM)
     let c : CoordinateRing n k ⧸ I →ₐ[k] k := Ideal.Quotient.liftₐ I φ fun a ha ↦ hIM ha

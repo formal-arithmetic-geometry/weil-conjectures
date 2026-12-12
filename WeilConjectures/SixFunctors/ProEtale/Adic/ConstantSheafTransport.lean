@@ -92,7 +92,7 @@ lemma upperStarIsoLowerStarInv_hom_app_comp_adicConstantSheafLowerStarIso_hom {X
     lowerStarId_inv_app_hom_app, lowerStar_map_hom_app', adicConstantSheafLowerStarIso_hom_hom_app]
   simp only [adicConstantSheaf_obj_map, ← Functor.map_comp, ← op_comp]
   refine congrArg (fun φ : ((MorphismProperty.Over.pullback @WeaklyEtale ⊤ e.hom).obj
-    V.unop).left ⟶ V.unop.left ↦ x.down.1 (φ.base y)) (?_ : _ = pullback.fst _ e.hom)
+    V.unop).left ⟶ V.unop.left ↦ x.down.val (φ.base y)) (?_ : _ = pullback.fst _ e.hom)
   simp only [Functor.id_obj, Functor.comp_obj, Functor.const_obj_obj, Iso.symm_hom,
     MorphismProperty.Over.pullback_obj_hom, Iso.symm_inv, Quiver.Hom.unop_op,
     MorphismProperty.Over.pullbackComp_inv_app_left, op_unop,

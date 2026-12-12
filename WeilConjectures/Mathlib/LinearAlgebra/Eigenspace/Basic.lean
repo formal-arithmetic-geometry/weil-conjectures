@@ -40,7 +40,7 @@ theorem hasEigenvalue_of_subquotient (f : Module.End K V) {U S : Submodule K V} 
     show f x - c • (x : V) ∈ U from U.sub_mem (hU hx) (U.smul_mem c hx)
   have hzero : U'.mapQ U' (g.restrict hgS) hgU = 0 := by
     ext x
-    simpa [Submodule.Quotient.mk_eq_zero, U', g] using hc x x.2
+    simpa [Submodule.Quotient.mk_eq_zero, U', g] using hc x x.property
   have : Nontrivial (S ⧸ U') := by
     refine Submodule.Quotient.nontrivial_iff.mpr fun h ↦ hUS.ne ?_
     refine le_antisymm hUS.le fun x hx ↦ ?_

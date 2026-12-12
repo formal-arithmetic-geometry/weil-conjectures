@@ -49,7 +49,7 @@ lemma isIso_of_bijective_localizingClosure {X Y : P.localizingClosure.FullSubcat
   refine (Triangle.isZero₃_iff_isIso₁ _ hT).1
     (isZero_of_forall_eq_zero_localizingClosure _ fun A hA f ↦ ?_)
   let A' : P.localizingClosure.FullSubcategory :=
-    ⟨A.obj⟦(-1 : ℤ)⟧, P.localizingClosure.le_shift (-1) _ A.2⟩
+    ⟨A.obj⟦(-1 : ℤ)⟧, P.localizingClosure.le_shift (-1) _ A.property⟩
   let e : A' ≅ A⟦(-1 : ℤ)⟧ := (fullyFaithfulι _).preimageIso
     ((P.localizingClosure.ι.commShiftIso (-1 : ℤ)).app A).symm
   have h₁ : f ≫ δ = 0 := by

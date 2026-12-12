@@ -99,7 +99,7 @@ theorem ringCechCoordinates_tensor_step (A : CommRingCat.{u}) (r : ℕ)
   let d (n : ℕ) : N n →ₗ[A] N (n + 1) :=
     (C (n + 1)).toLinearMap.comp ((D n).comp (C n).symm.toLinearMap)
   have hc (n : ℕ) (x : M n) : d n (C n x) = C (n + 1) (D n x) := by
-    simp only [d, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [d, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_apply_apply]
   have h₀ : ∀ (x : A) (t : Fin 1 ↪o Fin r),
       d 0 x t = algebraMap A (Localization.Away (∏ i, f (t i).succ)) x := by

@@ -255,7 +255,7 @@ private theorem affine_local_stratification_iff
       (fun x : X ↦ (W x : Set X)) (fun x ↦ (W x).isOpen)
       (fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hxW x⟩)
     let e : Fin s.card ≃ s := (Fintype.equivFinOfCardEq (by simp)).symm
-    let w (a : Fin s.card) : X := (e a).1
+    let w (a : Fin s.card) : X := (e a).val
     have coverW : (⋃ a : Fin s.card, (W (w a) : Set X)) = Set.univ := by
       apply Set.eq_univ_of_forall
       intro x

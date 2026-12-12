@@ -58,7 +58,7 @@ private theorem affineIdealPower_tilde_cokernel
   have hp := Scheme.Modules.ideal_times_quasiCoherent_affine_sections J M
   have : (Scheme.idealSheafPower J.toModulesι n).1.IsQuasicoherent := hp.2.2.1 n hn
   have hm := Scheme.Modules.multiplication_range a M U
-  have ha : (LinearMap.range (a.val.app (op U.1)).hom : Ideal Γ(X, U.1)) =
+  have ha : (LinearMap.range (a.val.app (op U.val)).hom : Ideal Γ(X, U.val)) =
       J.ideal U ^ n := by
     apply SetLike.coe_injective
     exact hp.2.2.2.1 U |>.2.2.2 n hn
@@ -74,19 +74,19 @@ private theorem affineIdealPower_tilde_cokernel
   let φ := (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom
   have hφ : Function.Surjective φ :=
     (Scheme.ΓSpecIso (CommRingCat.of A)).commRingCatIsoToRingEquiv.symm.surjective
-  have hη (c : A) (t : Γ(M, U.1)) :
+  have hη (c : A) (t : Γ(M, U.val)) :
       η.inv.hom (φ c • t) = c • η.inv.hom t := by
     exact η.inv.hom.map_smul c t
   have hη' (c : A) (t : N) : η.hom.hom (c • t) =
-      φ c • (show Γ(M, U.1) from η.hom.hom t) := by
+      φ c • (show Γ(M, U.val) from η.hom.hom t) := by
     exact η.hom.hom.map_smul c t
   have hr : LinearMap.range r.hom = I ^ n • (⊤ : Submodule A N) := by
     apply le_antisymm
     · rintro _ ⟨t, rfl⟩
-      have ht : i.app U.1 t ∈ (I ^ n).map φ •
-          (⊤ : Submodule Γ(X, U.1) Γ(M, U.1)) := by
-        exact (Set.ext_iff.mp hm (i.app U.1 t)).mp ⟨t, rfl⟩
-      change η.inv.hom (i.app U.1 t) ∈ I ^ n • (⊤ : Submodule A N)
+      have ht : i.app U.val t ∈ (I ^ n).map φ •
+          (⊤ : Submodule Γ(X, U.val) Γ(M, U.val)) := by
+        exact (Set.ext_iff.mp hm (i.app U.val t)).mp ⟨t, rfl⟩
+      change η.inv.hom (i.app U.val t) ∈ I ^ n • (⊤ : Submodule A N)
       refine Submodule.smul_induction_on ht ?_ ?_
       · intro c hc z _
         obtain ⟨c', hc', rfl⟩ := (Ideal.mem_map_iff_of_surjective φ hφ).mp hc
@@ -96,8 +96,8 @@ private theorem affineIdealPower_tilde_cokernel
         rw [map_add]
         exact Submodule.add_mem _ hx hy
     · intro x hx
-      have ht : (show Γ(M, U.1) from η.hom.hom x) ∈ (I ^ n).map φ •
-          (⊤ : Submodule Γ(X, U.1) Γ(M, U.1)) := by
+      have ht : (show Γ(M, U.val) from η.hom.hom x) ∈ (I ^ n).map φ •
+          (⊤ : Submodule Γ(X, U.val) Γ(M, U.val)) := by
         refine Submodule.smul_induction_on hx ?_ ?_
         · intro c hc z _
           rw [hη']
@@ -107,7 +107,7 @@ private theorem affineIdealPower_tilde_cokernel
           exact Submodule.add_mem _ hx hy
       obtain ⟨t, ht⟩ := (Set.ext_iff.mp hm (η.hom.hom x)).mpr ht
       refine ⟨t, ?_⟩
-      change η.inv.hom (i.app U.1 t) = x
+      change η.inv.hom (i.app U.val t) = x
       rw [ht]
       exact congrArg (fun f ↦ f x) η.hom_inv_id
   have : (Scheme.idealModuleProduct a M).IsQuasicoherent := Scheme.Modules.product_qc a M

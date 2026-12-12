@@ -24,21 +24,22 @@ namespace AlgebraicGeometry.ProEtale.CondensedRing
 abbrev LiftedPointSections0 (ell : ℕ) [Fact ell.Prime]
     (E : PadicAlgCl.FiniteIntermediateField ell)
     (P : Profinite.{u}) (r : ℕ) :=
-  ULift.{u + 1} C(P, Fin r → ULift.{u + 1} (PadicAlgCl.integers ell E.1))
+  ULift.{u + 1} C(P, Fin r → ULift.{u + 1} (PadicAlgCl.integers ell E.val))
 
 abbrev LiftedPointSections2 (P : Profinite.{u}) (A : Type u) [TopologicalSpace A] :=
   ULift.{u + 1} C(P, ULift.{u + 1} A)
 
 /-- Shortcut instance: on v4.35 the default search for this instance times out. -/
 local instance (ell : ℕ) [Fact ell.Prime] (E : PadicAlgCl.FiniteIntermediateField ell) :
-    ContinuousSMul (PadicAlgCl.integers ell E.1) (PadicAlgCl.integers ell E.1) :=
+    ContinuousSMul (PadicAlgCl.integers ell E.val) (PadicAlgCl.integers ell E.val) :=
   ContinuousMul.to_continuousSMul
 
 /-- Shortcut instance: on v4.35 the default search for this instance times out. -/
 local instance (ell : ℕ) [Fact ell.Prime] (E : PadicAlgCl.FiniteIntermediateField ell) :
-    ContinuousSMul (PadicAlgCl.integers ell E.1) (ULift.{u + 1} (PadicAlgCl.integers ell E.1)) :=
+    ContinuousSMul (PadicAlgCl.integers ell E.val) (ULift.{u + 1} (PadicAlgCl.integers ell
+        E.val)) :=
   ContinuousSMul.induced
-    (ULift.moduleEquiv : ULift.{u + 1} (PadicAlgCl.integers ell E.1) ≃ₗ[_] _)
+    (ULift.moduleEquiv : ULift.{u + 1} (PadicAlgCl.integers ell E.val) ≃ₗ[_] _)
 
 private theorem continuous_liftedPi_linearMap
     {R : Type} [CommRing R] [TopologicalSpace R] [IsTopologicalRing R]
@@ -49,7 +50,7 @@ private theorem continuous_liftedPi_linearMap
     LinearEquiv.piCongrRight (fun _ ↦ ULift.moduleEquiv)
   have he : Continuous e := continuous_pi fun i ↦
     continuous_uliftDown.comp (continuous_apply i)
-  simpa only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_def,
+  simpa only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_def,
     LinearEquiv.symm_apply_apply] using
     ((f.comp e.symm.toLinearMap).continuous_on_pi.comp he)
 
@@ -59,24 +60,24 @@ The section carriers are stated with the canonical universe lifts used by `Modul
 theorem integralFinitePointResolution_continuous_sections
     (ell : ℕ) [Fact ell.Prime] (E : PadicAlgCl.FiniteIntermediateField ell)
     (A : Type u) [CommRing A] [Finite A]
-    (φ : PadicAlgCl.integers ell E.1 →+* A)
+    (φ : PadicAlgCl.integers ell E.val →+* A)
     (hφ : @Continuous _ _ inferInstance ⊥ φ) :
     letI : TopologicalSpace A := ⊥
     letI : DiscreteTopology A := discreteTopology_bot A
     letI : IsTopologicalRing A := inferInstance
-    letI : Module (PadicAlgCl.integers ell E.1) A := Module.compHom A φ
-    let φ' : PadicAlgCl.integers ell E.1 →+* ULift.{u + 1} A :=
+    letI : Module (PadicAlgCl.integers ell E.val) A := Module.compHom A φ
+    let φ' : PadicAlgCl.integers ell E.val →+* ULift.{u + 1} A :=
       ULift.ringEquiv.symm.toRingHom.comp φ
-    letI : Module (PadicAlgCl.integers ell E.1) (ULift.{u + 1} A) :=
+    letI : Module (PadicAlgCl.integers ell E.val) (ULift.{u + 1} A) :=
       Module.compHom (ULift.{u + 1} A) φ'
     ∀ (r : ℕ)
-      (f : ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.1)
-        (Fin r → ULift.{u + 1} (PadicAlgCl.integers ell E.1)) ⟶
-        ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.1)
-          (Fin r → ULift.{u + 1} (PadicAlgCl.integers ell E.1)))
-      (g : ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.1)
-        (Fin r → ULift.{u + 1} (PadicAlgCl.integers ell E.1)) ⟶
-        ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.1) (ULift.{u + 1} A)),
+      (f : ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.val)
+        (Fin r → ULift.{u + 1} (PadicAlgCl.integers ell E.val)) ⟶
+        ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.val)
+          (Fin r → ULift.{u + 1} (PadicAlgCl.integers ell E.val)))
+      (g : ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.val)
+        (Fin r → ULift.{u + 1} (PadicAlgCl.integers ell E.val)) ⟶
+        ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.val) (ULift.{u + 1} A)),
       Function.Injective f.hom → Function.Exact f.hom g.hom →
         Function.Surjective g.hom →
       ∃ (F : ∀ P : Profinite.{u},
@@ -95,10 +96,10 @@ theorem integralFinitePointResolution_continuous_sections
         (∀ {P Q : Profinite.{u}} (q : C(Q, P))
           (b : LiftedPointSections0 ell E P r),
           (G Q (ULift.up (b.down.comp q))).down = (G P b).down.comp q) ∧
-        (∀ (P : Profinite.{u}) (c : C(P, PadicAlgCl.integers ell E.1))
+        (∀ (P : Profinite.{u}) (c : C(P, PadicAlgCl.integers ell E.val))
           (b : LiftedPointSections0 ell E P r) (s : P),
           (F P (ULift.up (c • b.down))).down s = c s • (F P b).down s) ∧
-        (∀ (P : Profinite.{u}) (c : C(P, PadicAlgCl.integers ell E.1))
+        (∀ (P : Profinite.{u}) (c : C(P, PadicAlgCl.integers ell E.val))
           (b : LiftedPointSections0 ell E P r) (s : P),
           (G P (ULift.up (c • b.down))).down s = c s • (G P b).down s) ∧
         (∀ P, Function.Injective (F P)) ∧
@@ -106,7 +107,7 @@ theorem integralFinitePointResolution_continuous_sections
         (∀ P, Function.Surjective (G P)) := by
   classical
   dsimp only
-  let R := PadicAlgCl.integers ell E.1
+  let R := PadicAlgCl.integers ell E.val
   let : TopologicalSpace A := ⊥
   let : DiscreteTopology A := discreteTopology_bot A
   let : Module R A := Module.compHom A φ
@@ -123,7 +124,7 @@ theorem integralFinitePointResolution_continuous_sections
   intro r f g hf hfg hg
   have hfcont : Continuous f.hom := continuous_liftedPi_linearMap r f.hom
   have hgcont : Continuous g.hom := continuous_liftedPi_linearMap r g.hom
-  have : CompactSpace R := PadicAlgCl.compactSpace_integers ell E.1
+  have : CompactSpace R := PadicAlgCl.compactSpace_integers ell E.val
   have hfemb := hfcont.isClosedEmbedding hf
   let F : ∀ P : Profinite.{u},
       LiftedPointSections0 ell E P r →+ LiftedPointSections0 ell E P r := fun P ↦

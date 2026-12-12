@@ -38,17 +38,17 @@ theorem affine_ideal_generator_cover
     (hU : ∀ x : X, x ∈ U ↔ Function.Surjective
       ((RingedSpace.moduleStalkFunctor X.toRingedSpace x).map ι).hom)
     (V : X.affineOpens) :
-    ∃ (t : ℕ) (g : Fin t → Γ(X, V.1)),
-      (LinearMap.range (ι.val.app (op V.1)).hom : Ideal Γ(X, V.1)) =
-        Ideal.span (Set.range g) ∧ U ⊓ V.1 = ⨆ i, X.basicOpen (g i) := by
+    ∃ (t : ℕ) (g : Fin t → Γ(X, V.val)),
+      (LinearMap.range (ι.val.app (op V.val)).hom : Ideal Γ(X, V.val)) =
+        Ideal.span (Set.range g) ∧ U ⊓ V.val = ⨆ i, X.basicOpen (g i) := by
   classical
-  have : Module.Finite Γ(X, V.1) Γ(I, V.1) :=
-    Modules.finite_sections_of_finiteType I V.2
-  let J : Ideal Γ(X, V.1) := LinearMap.range (ι.val.app (op V.1)).hom
-  let iV : Γ(I, V.1) →ₗ[Γ(X, V.1)] Γ(X, V.1) := (ι.val.app (op V.1)).hom
+  have : Module.Finite Γ(X, V.val) Γ(I, V.val) :=
+    Modules.finite_sections_of_finiteType I V.property
+  let J : Ideal Γ(X, V.val) := LinearMap.range (ι.val.app (op V.val)).hom
+  let iV : Γ(I, V.val) →ₗ[Γ(X, V.val)] Γ(X, V.val) := (ι.val.app (op V.val)).hom
   obtain ⟨T, hT⟩ := Submodule.fg_range iV
-  let g (i : Fin T.card) : Γ(X, V.1) := (T.equivFin.symm i).val
-  have hgr : Set.range g = (T : Set Γ(X, V.1)) := by
+  let g (i : Fin T.card) : Γ(X, V.val) := (T.equivFin.symm i).val
+  have hgr : Set.range g = (T : Set Γ(X, V.val)) := by
     ext r
     constructor
     · rintro ⟨i, rfl⟩
@@ -58,7 +58,7 @@ theorem affine_ideal_generator_cover
   have hg : J = Ideal.span (Set.range g) := by
     rw [hgr]
     exact hT.symm
-  have hloc (x : X) (hxV : x ∈ V.1) :
+  have hloc (x : X) (hxV : x ∈ V.val) :
       x ∈ U ↔ ∃ r ∈ J, x ∈ X.basicOpen r := by
     let S := RingedSpace.moduleStalkFunctor X.toRingedSpace x
     obtain ⟨e, he, _⟩ := ideal_module_product_stalk ι I x
@@ -85,10 +85,10 @@ theorem affine_ideal_generator_cover
       obtain ⟨b, hb⟩ := h (1 : X.presheaf.stalk x)
       obtain ⟨W, hxW, b, rfl⟩ := I.presheaf.exists_germ_eq b
       rw [hqg] at hb
-      have h1 : X.presheaf.germ V.1 x hxV (1 : Γ(X, V.1)) = 1 := map_one _
+      have h1 : X.presheaf.germ V.val x hxV (1 : Γ(X, V.val)) = 1 := map_one _
       obtain ⟨Z, hxZ, iZW, iZV, hz⟩ := X.presheaf.germ_eq x hxW hxV
-        (ι.app W b) (1 : Γ(X, V.1)) (hb.trans h1.symm)
-      obtain ⟨f, hfZ, hxf⟩ := V.2.exists_basicOpen_le ⟨x, hxZ⟩ hxV
+        (ι.app W b) (1 : Γ(X, V.val)) (hb.trans h1.symm)
+      obtain ⟨f, hfZ, hxf⟩ := V.property.exists_basicOpen_le ⟨x, hxZ⟩ hxV
       have hfW : X.basicOpen f ≤ W := hfZ.trans (leOfHom iZW)
       have hb1 : (show Γ(X, X.basicOpen f) from ι.app (X.basicOpen f)
           (I.presheaf.map (homOfLE hfW).op b)) = 1 := by
@@ -103,13 +103,13 @@ theorem affine_ideal_generator_cover
           (I.presheaf.map (homOfLE hfW).op b)) =
             X.presheaf.map (homOfLE hfW).op (ι.app W b) at hn
         exact hn.trans hh
-      obtain ⟨n, c, hc⟩ := Modules.exists_map_eq_pow_smul_of_isAffineOpen I V.2 f
+      obtain ⟨n, c, hc⟩ := Modules.exists_map_eq_pow_smul_of_isAffineOpen I V.property f
         (I.presheaf.map (homOfLE hfW).op b)
-      have hres : X.presheaf.map (homOfLE (X.basicOpen_le f)).op (ι.app V.1 c) =
+      have hres : X.presheaf.map (homOfLE (X.basicOpen_le f)).op (ι.app V.val c) =
           X.presheaf.map (homOfLE (X.basicOpen_le f)).op f ^ n := by
         have hn := (ConcreteCategory.congr_hom
           (ι.mapPresheaf.naturality (homOfLE (X.basicOpen_le f)).op) c).symm
-        change X.presheaf.map (homOfLE (X.basicOpen_le f)).op (ι.app V.1 c) =
+        change X.presheaf.map (homOfLE (X.basicOpen_le f)).op (ι.app V.val c) =
           (show Γ(X, X.basicOpen f) from ι.app (X.basicOpen f)
             (I.presheaf.map (homOfLE (X.basicOpen_le f)).op c)) at hn
         rw [hn, hc, Modules.Hom.app_smul]
@@ -117,7 +117,7 @@ theorem affine_ideal_generator_cover
           (show Γ(X, X.basicOpen f) from ι.app (X.basicOpen f)
             (I.presheaf.map (homOfLE hfW).op b)) = _
         rw [hb1, mul_one]
-      refine ⟨ι.app V.1 c, ⟨c, rfl⟩, ?_⟩
+      refine ⟨ι.app V.val c, ⟨c, rfl⟩, ?_⟩
       apply (X.mem_basicOpen _ x hxV).mpr
       have hu := ((X.mem_basicOpen f x hxV).mp hxf).pow n
       have hgem := congrArg (X.presheaf.germ (X.basicOpen f) x hxf) hres
@@ -128,7 +128,7 @@ theorem affine_ideal_generator_cover
       have hu := (X.mem_basicOpen _ x hxV).mp hx
       have htop : LinearMap.range q = ⊤ :=
         Ideal.eq_top_of_isUnit_mem (LinearMap.range q)
-          ⟨I.presheaf.germ V.1 x hxV b, hqg V.1 hxV b⟩ hu
+          ⟨I.presheaf.germ V.val x hxV b, hqg V.val hxV b⟩ hu
       exact LinearMap.range_eq_top.mp htop
   refine ⟨T.card, g, hg, ?_⟩
   ext x

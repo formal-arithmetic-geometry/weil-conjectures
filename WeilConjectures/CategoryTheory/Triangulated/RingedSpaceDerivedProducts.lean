@@ -37,7 +37,6 @@ theorem derivedProducts (X : RingedSpace.{u})
       (Opens.grothendieckTopology X) X.sheaf).1
   have : Abelian.HasKInjectiveResolutions (SheafOfModules.{u} (moduleRings X)) :=
     CategoryTheory.Abelian.hasKInjectiveResolutions_of_isGrothendieckAbelian
-  intro J
-  infer_instance
+  exact ⟨fun _ ↦ inferInstance⟩
 
 end AlgebraicGeometry.RingedSpace

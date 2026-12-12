@@ -140,20 +140,20 @@ noncomputable def cechFreeAug :
   Functor.whiskerRight (cechNerveSigmaAug U) AddCommGrpCat.free
 
 lemma cechFreeD_app_of (n : ℕ) (T : Cᵒᵖ) (s : (cechNerveSigma U (n + 1)).obj T) :
-    (cechFreeD U n).app T (FreeAbelianGroup.of s) =
+    (cechFreeD U n).app T (FreeAddCommGroup.of s) =
       ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
-        FreeAbelianGroup.of ((cechNerveSigmaFace U n i).app T s) := by
+        FreeAddCommGroup.of ((cechNerveSigmaFace U n i).app T s) := by
   rw [cechFreeD_eq, NatTrans.app_sum, AddCommGrpCat.sum_apply]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [NatTrans.app_zsmul]
-  change ((-1 : ℤ) ^ (i : ℕ) • AddCommGrpCat.ofHom (FreeAbelianGroup.map _)).hom _ = _
+  change ((-1 : ℤ) ^ (i : ℕ) • AddCommGrpCat.ofHom (FreeAddCommGroup.map _)).hom _ = _
   rw [AddCommGrpCat.hom_zsmul, AddMonoidHom.smul_apply]
-  erw [FreeAbelianGroup.map_of_apply]
+  erw [FreeAddCommGroup.map_of_apply]
 
 lemma cechFreeAug_app_of (T : Cᵒᵖ) (s : (cechNerveSigma U 0).obj T) :
-    (cechFreeAug U).app T (FreeAbelianGroup.of s) =
-      FreeAbelianGroup.of (ULift.up (s.2 ≫ (cechNerveObj U s.1).hom)) := by
-  erw [FreeAbelianGroup.map_of_apply]
+    (cechFreeAug U).app T (FreeAddCommGroup.of s) =
+      FreeAddCommGroup.of (ULift.up (s.2 ≫ (cechNerveObj U s.1).hom)) := by
+  erw [FreeAddCommGroup.map_of_apply]
   rfl
 
 /-- Two elements of `cechNerveSigma` attached to equal tuples are equal when their morphisms agree
@@ -180,30 +180,30 @@ variable {U}
 noncomputable def cechFreeHomotopy (n : ℕ) (T : Cᵒᵖ) :
     (cechFree U n).obj T →+ (cechFree U (n + 1)).obj T := by
   classical exact
-  FreeAbelianGroup.lift fun s ↦
+  FreeAddCommGroup.lift fun s ↦
     if h : ∃ a, Nonempty (Over.mk (s.2 ≫ (cechNerveObj U s.1).hom) ⟶ U a) then
-      FreeAbelianGroup.of ⟨Fin.cons h.choose s.1,
+      FreeAddCommGroup.of ⟨Fin.cons h.choose s.1,
         (cechNerveCons U h.choose_spec.some (Over.homMk s.2)).left⟩
     else 0
 
 lemma cechFreeHomotopy_of {n : ℕ} {T : Cᵒᵖ} (y : Fin (n + 1) → ι)
     (g : T.unop ⟶ (cechNerveObj U y).left) (f : T.unop ⟶ X)
     (hf : g ≫ (cechNerveObj U y).hom = f) (h : ∃ a, Nonempty (Over.mk f ⟶ U a)) :
-    cechFreeHomotopy n T (FreeAbelianGroup.of ⟨y, g⟩) =
-      FreeAbelianGroup.of ⟨Fin.cons h.choose y,
+    cechFreeHomotopy n T (FreeAddCommGroup.of ⟨y, g⟩) =
+      FreeAddCommGroup.of ⟨Fin.cons h.choose y,
         (cechNerveCons U h.choose_spec.some (Over.homMk g hf)).left⟩ := by
   subst hf
   rw [cechFreeHomotopy]
-  erw [FreeAbelianGroup.lift_apply_of]
+  erw [FreeAddCommGroup.lift_apply_of]
   rw [dite_eq_left h]
 
 /-- The contracting homotopy `ℤ[yoneda X](T) ⟶ ℤ_𝔘[0](T)` in degree `-1`. -/
 noncomputable def cechFreeAugHomotopy (T : Cᵒᵖ) :
     (yoneda.obj X ⋙ uliftFunctor.{w} ⋙ AddCommGrpCat.free).obj T →+ (cechFree U 0).obj T := by
   classical exact
-  FreeAbelianGroup.lift fun f ↦
+  FreeAddCommGroup.lift fun f ↦
     if h : ∃ a, Nonempty (Over.mk f.down ⟶ U a) then
-      FreeAbelianGroup.of ⟨fun _ ↦ h.choose,
+      FreeAddCommGroup.of ⟨fun _ ↦ h.choose,
         (Pi.lift (fun _ ↦ h.choose_spec.some) :
           Over.mk f.down ⟶ cechNerveObj U (fun _ : Fin 1 ↦ h.choose)).left⟩
     else 0
@@ -217,7 +217,7 @@ lemma exists_lift_of_cechNerveSigma {n : ℕ} {T : Cᵒᵖ} (y : Fin (n + 1) →
 lemma cechFreeD_homotopy (n : ℕ) (T : Cᵒᵖ) (x : (cechFree U (n + 1)).obj T) :
     (cechFreeD U (n + 1)).app T (cechFreeHomotopy (n + 1) T x) +
       cechFreeHomotopy n T ((cechFreeD U n).app T x) = x := by
-  induction x using FreeAbelianGroup.induction_on with
+  induction x using FreeAddCommGroup.induction_on with
   | zero => rw [map_zero, map_zero, map_zero, map_zero, add_zero]
   | add x x' hx hx' =>
     rw [map_add, map_add, map_add, map_add, add_add_add_comm, hx, hx']
@@ -238,9 +238,9 @@ lemma cechFreeD_homotopy (n : ℕ) (T : Cᵒᵖ) (x : (cechFree U (n + 1)).obj T
       cechNerveSigma_face_eq U G _ (by funext l; simp) (Over.homMk g) fun l ↦
         cechNerveCons_π_of_eq_succ U Λ _ _ l (by simp) _
     -- the other faces are the homotopy applied to the faces of `(y, g)`
-    have e (i : Fin (n + 2)) : FreeAbelianGroup.of
+    have e (i : Fin (n + 2)) : FreeAddCommGroup.of
         ((cechNerveSigmaFace U (n + 1) i.succ).app T ⟨Fin.cons J y, G.left⟩) =
-        cechFreeHomotopy n T (FreeAbelianGroup.of
+        cechFreeHomotopy n T (FreeAddCommGroup.of
           ⟨y ∘ i.succAbove, g ≫ (cechNerveMap U y i.succAbove).left⟩) := by
       rw [cechFreeHomotopy_of (y ∘ i.succAbove) _ f (by simp [hf]) hex]
       congr 1
@@ -265,18 +265,18 @@ lemma cechFreeD_homotopy (n : ℕ) (T : Cᵒᵖ) (x : (cechFree U (n + 1)).obj T
     exact neg_add_cancel _
 
 lemma cechFreeAugHomotopy_of {T : Cᵒᵖ} (f : T.unop ⟶ X) (h : ∃ a, Nonempty (Over.mk f ⟶ U a)) :
-    cechFreeAugHomotopy T (FreeAbelianGroup.of (ULift.up f)) =
-      FreeAbelianGroup.of ⟨fun _ ↦ h.choose, (Pi.lift (fun _ ↦ h.choose_spec.some) :
+    cechFreeAugHomotopy T (FreeAddCommGroup.of (ULift.up f)) =
+      FreeAddCommGroup.of ⟨fun _ ↦ h.choose, (Pi.lift (fun _ ↦ h.choose_spec.some) :
         Over.mk f ⟶ cechNerveObj U (fun _ : Fin 1 ↦ h.choose)).left⟩ := by
   rw [cechFreeAugHomotopy]
-  erw [FreeAbelianGroup.lift_apply_of]
+  erw [FreeAddCommGroup.lift_apply_of]
   rw [dite_eq_left h]
 
 /-- The homotopy identity `d h + h ε = 1` in degree `0`. -/
 lemma cechFreeD_homotopy_zero (T : Cᵒᵖ) (x : (cechFree U 0).obj T) :
     (cechFreeD U 0).app T (cechFreeHomotopy 0 T x) +
       cechFreeAugHomotopy T ((cechFreeAug U).app T x) = x := by
-  induction x using FreeAbelianGroup.induction_on with
+  induction x using FreeAddCommGroup.induction_on with
   | zero => rw [map_zero, map_zero, map_zero, map_zero, add_zero]
   | add x x' hx hx' =>
     rw [map_add, map_add, map_add, map_add, add_add_add_comm, hx, hx']
@@ -312,9 +312,9 @@ lemma cechFreeD_homotopy_zero (T : Cᵒᵖ) (x : (cechFree U 0).obj T) :
 @[reassoc (attr := simp)]
 lemma cechFreeD_comp_cechFreeAug : cechFreeD U 0 ≫ cechFreeAug U = 0 := by
   ext T : 2
-  refine AddCommGrpCat.hom_ext (FreeAbelianGroup.lift_ext _ _ fun s ↦ ?_)
+  refine AddCommGrpCat.hom_ext (FreeAddCommGroup.lift_ext _ _ fun s ↦ ?_)
   obtain ⟨y, g⟩ := s
-  change (cechFreeAug U).app T ((cechFreeD U 0).app T (FreeAbelianGroup.of ⟨y, g⟩)) = 0
+  change (cechFreeAug U).app T ((cechFreeD U 0).app T (FreeAddCommGroup.of ⟨y, g⟩)) = 0
   rw [cechFreeD_app_of, Fin.sum_univ_two, map_add, map_zsmul, map_zsmul, cechFreeAug_app_of,
     cechFreeAug_app_of]
   simp only [cechNerveSigmaMap_app_apply, Category.assoc, Over.w, Fin.val_zero, pow_zero,

@@ -91,21 +91,21 @@ lemma exists_topologicalKrullDim_le_of_isPullback_of_compactSpace {X Y : Scheme.
       topologicalKrullDim P ≤ n := by
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace f
   -- the pairs of affine opens `U ⊆ f⁻¹ V`
-  let ι := {UV : X.affineOpens × Y.affineOpens // UV.1.1 ≤ f ⁻¹ᵁ UV.2.1}
-  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun UV : ι ↦ (UV.1.1.1 : Set X))
-    (fun UV ↦ UV.1.1.1.isOpen) fun x _ ↦ by
+  let ι := {UV : X.affineOpens × Y.affineOpens // UV.1.val ≤ f ⁻¹ᵁ UV.2.val}
+  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun UV : ι ↦ (UV.val.1.val : Set X))
+    (fun UV ↦ UV.val.1.val.isOpen) fun x _ ↦ by
       obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ :=
         Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
       obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUV⟩ :=
         X.isBasis_affineOpens.exists_subset_of_mem_open (a := x) hxV (f ⁻¹ᵁ V).isOpen
       exact Set.mem_iUnion.mpr ⟨⟨(⟨U, hU⟩, ⟨V, hV⟩), hUV⟩, hxU⟩
   choose n hn using fun UV : ι ↦
-    have : IsAffine UV.1.1.1 := UV.1.1.2
-    have : IsAffine UV.1.2.1 := UV.1.2.2
+    have : IsAffine UV.val.1.val := UV.val.1.property
+    have : IsAffine UV.val.2.val := UV.val.2.property
     exists_topologicalKrullDim_le_of_isPullback_of_isAffine_of_isAffine
-      (f.resLE UV.1.2.1 UV.1.1.1 UV.2)
+      (f.resLE UV.val.2.val UV.val.1.val UV.property)
   refine ⟨t.sup n, fun L _ s P p₁ p₂ h ↦ ?_⟩
-  refine topologicalKrullDim_le_of_iSup_eq_top (fun UV : t ↦ p₁ ⁻¹ᵁ UV.1.1.1.1) ?_ _
+  refine topologicalKrullDim_le_of_iSup_eq_top (fun UV : t ↦ p₁ ⁻¹ᵁ UV.val.val.1.val) ?_ _
     fun UV ↦ ?_
   · refine eq_top_iff.mpr fun x _ ↦ ?_
     obtain ⟨UV, hUV, hxU⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ (p₁ x)))

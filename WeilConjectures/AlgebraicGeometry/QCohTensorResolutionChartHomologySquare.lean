@@ -29,11 +29,11 @@ local instance trChartHomSquareObjZero (X : Scheme.{u}) (M : X.Modules) :
 /-- The chain square induces the chart tensor homology square. -/
 theorem tensorResolutionChartTensor_homology_square
     (Y : Scheme.{u}) (N : Y.Modules) [N.IsQuasicoherent]
-    (V U : Y.affineOpens) (h : V.1 ≤ U.1)
-    (MA NA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (MB NB : ModuleCat.{u} (Γ(Y, V.1) : Type u))
-    (sA : NA ≃ₗ[Γ(Y, U.1)] N.val.obj (op U.1))
-    (sB : NB ≃ₗ[Γ(Y, V.1)] N.val.obj (op V.1))
+    (V U : Y.affineOpens) (h : V.val ≤ U.val)
+    (MA NA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (MB NB : ModuleCat.{u} (Γ(Y, V.val) : Type u))
+    (sA : NA ≃ₗ[Γ(Y, U.val)] N.val.obj (op U.val))
+    (sB : NB ≃ₗ[Γ(Y, V.val)] N.val.obj (op V.val))
     (PA : ProjectiveResolution MA) (PB : ProjectiveResolution MB)
     (n : ℕ) :
     let φ := Y.presheaf.map (homOfLE h).op
@@ -44,13 +44,13 @@ theorem tensorResolutionChartTensor_homology_square
     let EA := tensorResolutionChartComplex U MA PA
     let EB := tensorResolutionChartComplex V MB PB
     let N0 := (CochainComplex.singleFunctor Y.Modules 0).obj N
-    let RU := (Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)
-    let RV := (Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex (.up ℤ)
+    let RU := (Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)
+    let RV := (Scheme.Modules.restrictFunctor V.property.fromSpec).mapHomologicalComplex (.up ℤ)
     ∀ (k : LA ⟶ ((ModuleCat.restrictScalars φ.hom).mapHomologicalComplex (.down ℕ)).obj LB)
       (l : RC.obj (CochainComplex.mapBifunctor EA (RU.obj N0)
-        (curriedTensor (Spec Γ(Y, U.1)).Modules)) ⟶
+        (curriedTensor (Spec Γ(Y, U.val)).Modules)) ⟶
         CochainComplex.mapBifunctor EB (RV.obj N0)
-          (curriedTensor (Spec Γ(Y, V.1)).Modules)),
+          (curriedTensor (Spec Γ(Y, V.val)).Modules)),
       (let k' := tensorResolutionSemilinearComplexMap φ (.up ℤ)
           (LA.extend ComplexShape.embeddingDownNat)
           (LB.extend ComplexShape.embeddingDownNat)
@@ -60,9 +60,9 @@ theorem tensorResolutionChartTensor_homology_square
       R.map (HomologicalComplex.homologyMap
         (tensorResolutionChartTensorIso N U MA NA sA PA).hom (-(n : ℤ))) ≫
         (((CochainComplex.mapBifunctor EA (RU.obj N0)
-          (curriedTensor (Spec Γ(Y, U.1)).Modules)).sc (-(n : ℤ))).mapHomologyIso R).inv ≫
+          (curriedTensor (Spec Γ(Y, U.val)).Modules)).sc (-(n : ℤ))).mapHomologyIso R).inv ≫
         HomologicalComplex.homologyMap l (-(n : ℤ)) =
-      (((((tilde.functor Γ(Y, U.1)).mapHomologicalComplex (.up ℤ)).obj
+      (((((tilde.functor Γ(Y, U.val)).mapHomologicalComplex (.up ℤ)).obj
         (LA.extend ComplexShape.embeddingDownNat)).sc (-(n : ℤ))).mapHomologyIso R).inv ≫
         HomologicalComplex.homologyMap
           (tensorResolutionSemilinearComplexMap φ (.up ℤ)

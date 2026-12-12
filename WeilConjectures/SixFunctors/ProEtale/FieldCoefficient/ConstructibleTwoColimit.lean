@@ -164,8 +164,8 @@ variable (l : ℕ) [Fact l.Prime] (X : Scheme.{u})
 /-- The inclusion `E ⊆ F` of finite extensions of `ℚ_ℓ` inside `ℚ̄_ℓ` is continuous. -/
 lemma _root_.PadicAlgCl.continuous_inclusion_finiteIntermediateField'
     {E F : FiniteIntermediateField l}
-    (h : E ≤ F) : Continuous (IntermediateField.inclusion (show E.1 ≤ F.1 from h)) :=
-  continuous_subtype_val.subtype_mk _
+    (h : E ≤ F) : Continuous (IntermediateField.inclusion (show E.val ≤ F.val from h)) :=
+  continuous_subtypeVal.subtype_mk _
 
 /-- The structure map `ℚ_ℓ → E` of a subextension `E ⊆ ℚ̄_ℓ` is continuous. -/
 lemma _root_.PadicAlgCl.continuous_algebraMap_intermediateField'
@@ -179,7 +179,7 @@ extensions of scalars `F ⊗_E -` as transition functors and the identifications
 `G ⊗_F (F ⊗_E -) ≅ G ⊗_E -` as associators, which satisfy the cocycle condition. -/
 noncomputable def boundedFieldConstructibleStageSystem :
     StageSystem (fun E : FiniteIntermediateField l ↦
-      (boundedFieldConstructible E.1 X).FullSubcategory) where
+      (boundedFieldConstructible E.val X).FullSubcategory) where
   T h := boundedFieldConstructibleExtendScalars
     (continuous_inclusion_finiteIntermediateField' l h)
     (continuous_algebraMap_intermediateField' l _) X
@@ -213,24 +213,24 @@ theorem ConstructibleTwoColimit.isFilteredTwoColimit :
 
 /-- The objects of `D^b_c(X, E)` lying in `D^{≤ n}`. -/
 abbrev boundedFieldConstructibleLE (E : FiniteIntermediateField l) (n : ℤ) :
-    ObjectProperty (boundedFieldConstructible E.1 X).FullSubcategory :=
-  (_root_.DerivedCategory.TStructure.t.le n).inverseImage (boundedFieldConstructible E.1 X).ι
+    ObjectProperty (boundedFieldConstructible E.val X).FullSubcategory :=
+  (_root_.DerivedCategory.TStructure.t.le n).inverseImage (boundedFieldConstructible E.val X).ι
 
 /-- The objects of `D^b_c(X, E)` lying in `D^{≥ n}`. -/
 abbrev boundedFieldConstructibleGE (E : FiniteIntermediateField l) (n : ℤ) :
-    ObjectProperty (boundedFieldConstructible E.1 X).FullSubcategory :=
-  (_root_.DerivedCategory.TStructure.t.ge n).inverseImage (boundedFieldConstructible E.1 X).ι
+    ObjectProperty (boundedFieldConstructible E.val X).FullSubcategory :=
+  (_root_.DerivedCategory.TStructure.t.ge n).inverseImage (boundedFieldConstructible E.val X).ι
 
 /-- The objects of `D^b_c(X, E)` lying in the constructible heart `Sh_c(X, E)`. -/
 abbrev boundedFieldConstructibleHeart (E : FiniteIntermediateField l) :
-    ObjectProperty (boundedFieldConstructible E.1 X).FullSubcategory :=
-  (fieldConstructibleHeart E.1 X).inverseImage (boundedFieldConstructible E.1 X).ι
+    ObjectProperty (boundedFieldConstructible E.val X).FullSubcategory :=
+  (fieldConstructibleHeart E.val X).inverseImage (boundedFieldConstructible E.val X).ι
 
 lemma boundedFieldConstructibleHeart_eq (E : FiniteIntermediateField l) :
     boundedFieldConstructibleHeart l X E =
       boundedFieldConstructibleLE l X E 0 ⊓ boundedFieldConstructibleGE l X E 0 := by
   ext K
-  change (boundedFieldConstructible E.1 X K.obj ∧
+  change (boundedFieldConstructible E.val X K.obj ∧
       _root_.DerivedCategory.TStructure.t.le 0 K.obj) ∧
     _root_.DerivedCategory.TStructure.t.ge 0 K.obj ↔ _ ∧ _
   exact ⟨fun h ↦ ⟨h.1.2, h.2⟩, fun h ↦ ⟨⟨K.property, h.1⟩, h.2⟩⟩
@@ -239,21 +239,21 @@ variable {l X}
 
 /-- The transition functors of `D^b_c` preserve `D^{≤ n}`. -/
 lemma boundedFieldConstructibleLE_T {E F : FiniteIntermediateField l} (h : E ≤ F) (n : ℤ)
-    (K : (boundedFieldConstructible E.1 X).FullSubcategory)
+    (K : (boundedFieldConstructible E.val X).FullSubcategory)
     (hK : boundedFieldConstructibleLE l X E n K) :
     boundedFieldConstructibleLE l X F n (((boundedFieldConstructibleStageSystem l X).T h).obj K) :=
   le_mapDerivedCategory_obj _ _ X hK
 
 /-- The transition functors of `D^b_c` preserve `D^{≥ n}`. -/
 lemma boundedFieldConstructibleGE_T {E F : FiniteIntermediateField l} (h : E ≤ F) (n : ℤ)
-    (K : (boundedFieldConstructible E.1 X).FullSubcategory)
+    (K : (boundedFieldConstructible E.val X).FullSubcategory)
     (hK : boundedFieldConstructibleGE l X E n K) :
     boundedFieldConstructibleGE l X F n (((boundedFieldConstructibleStageSystem l X).T h).obj K) :=
   ge_mapDerivedCategory_obj _ _ X hK
 
 /-- The transition functors of `D^b_c` preserve the constructible hearts. -/
 lemma boundedFieldConstructibleHeart_T {E F : FiniteIntermediateField l} (h : E ≤ F)
-    (K : (boundedFieldConstructible E.1 X).FullSubcategory)
+    (K : (boundedFieldConstructible E.val X).FullSubcategory)
     (hK : boundedFieldConstructibleHeart l X E K) :
     boundedFieldConstructibleHeart l X F (((boundedFieldConstructibleStageSystem l X).T h).obj K) :=
   ⟨⟨(((boundedFieldConstructibleStageSystem l X).T h).obj K).property,

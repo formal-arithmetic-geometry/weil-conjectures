@@ -36,8 +36,8 @@ theorem closedImmersion_conormal_flat_base_change
       (closedImmersion_conormal_functorial i i' g f h).2).2))
     : Epi c ∧ (Flat g → IsIso c) := by
   classical
-  let Charts := {p : X.affineOpens × X'.affineOpens // p.1.1 ≤ g ⁻¹ᵁ p.2.1}
-  let A : Charts → X.Opens := fun t ↦ t.1.1.1
+  let Charts := {p : X.affineOpens × X'.affineOpens // p.1.val ≤ g ⁻¹ᵁ p.2.val}
+  let A : Charts → X.Opens := fun t ↦ t.val.1.val
   let B : Charts → Z.Opens := fun t ↦ i ⁻¹ᵁ A t
   have hA : Opens.IsBasis (Set.range A) := by
     rw [Opens.isBasis_iff_nbhd]
@@ -59,13 +59,13 @@ theorem closedImmersion_conormal_flat_base_change
       exact ⟨t, ht⟩
   have hsurj : ∀ t, Function.Surjective (c.app (B t)) := by
     intro t
-    let : Algebra Γ(X', t.1.2.1) Γ(X, t.1.1.1) :=
-      (g.appLE t.1.2.1 t.1.1.1 t.2).hom.toAlgebra
+    let : Algebra Γ(X', t.val.2.val) Γ(X, t.val.1.val) :=
+      (g.appLE t.val.2.val t.val.1.val t.property).hom.toAlgebra
     obtain ⟨eS, eT, he⟩ := closedImmersion_conormal_affine_base_change_comparison
-      i i' g f h hc c hcanonical t.1.1 t.1.2 t.2
+      i i' g f h hc c hcanonical t.val.1 t.val.2 t.property
     intro y
-    obtain ⟨a, ha⟩ := (i'.ker.ideal t.1.2).tensorCotangentHom_surjective
-      Γ(X', t.1.2.1) Γ(X, t.1.1.1) (eT y)
+    obtain ⟨a, ha⟩ := (i'.ker.ideal t.val.2).tensorCotangentHom_surjective
+      Γ(X', t.val.2.val) Γ(X, t.val.1.val) (eT y)
     refine ⟨eS.symm a, eT.injective ?_⟩
     rw [he, eS.apply_symm_apply, ha]
   have hepi : Epi c := by
@@ -85,17 +85,17 @@ theorem closedImmersion_conormal_flat_base_change
   have : Flat g := hg
   have hbij : ∀ t, Function.Bijective (c.app (B t)) := by
     intro t
-    let : Algebra Γ(X', t.1.2.1) Γ(X, t.1.1.1) :=
-      (g.appLE t.1.2.1 t.1.1.1 t.2).hom.toAlgebra
-    have : Module.Flat Γ(X', t.1.2.1) Γ(X, t.1.1.1) :=
-      g.flat_appLE t.1.2.2 t.1.1.2 t.2
+    let : Algebra Γ(X', t.val.2.val) Γ(X, t.val.1.val) :=
+      (g.appLE t.val.2.val t.val.1.val t.property).hom.toAlgebra
+    have : Module.Flat Γ(X', t.val.2.val) Γ(X, t.val.1.val) :=
+      g.flat_appLE t.val.2.property t.val.1.property t.property
     obtain ⟨eS, eT, he⟩ := closedImmersion_conormal_affine_base_change_comparison
-      i i' g f h hc c hcanonical t.1.1 t.1.2 t.2
+      i i' g f h hc c hcanonical t.val.1 t.val.2 t.property
     refine ⟨?_, hsurj t⟩
     intro a b hab
     apply eS.injective
-    apply (i'.ker.ideal t.1.2).tensorCotangentHom_injective_of_flat
-      Γ(X', t.1.2.1) Γ(X, t.1.1.1)
+    apply (i'.ker.ideal t.val.2).tensorCotangentHom_injective_of_flat
+      Γ(X', t.val.2.val) Γ(X, t.val.1.val)
     rw [← he a, ← he b, hab]
   let F : TopCat.Sheaf AddCommGrpCat Z :=
     ⟨((tensorPullback f).obj ((tensorPullback i').obj i'.ker.toModules)).presheaf,

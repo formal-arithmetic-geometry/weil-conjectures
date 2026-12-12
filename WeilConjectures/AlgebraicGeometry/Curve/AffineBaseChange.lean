@@ -91,9 +91,9 @@ lemma Scheme.Hom.subsingleton_preimage_pullback_fst [IsAlgClosed k] {X : Scheme.
     (g : X ⟶ Spec (.of k)) [LocallyOfFiniteType g] {x : X} (hx : IsClosed {x}) :
     ((pullback.fst g (Spec.map (CommRingCat.ofHom (algebraMap k k')))) ⁻¹' {x}).Subsingleton := by
   obtain ⟨σ, hσ⟩ := g.exists_fieldPoints_base_eq_of_isClosed hx
-  let s : Spec (.of k) ⟶ X := σ.1
+  let s : Spec (.of k) ⟶ X := σ.val
   have hσg : s ≫ g = 𝟙 _ := by
-    rw [σ.2, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
+    rw [σ.property, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
   have hrange : Set.range s = {x} := by
     ext y
     refine ⟨fun ⟨p, hp⟩ ↦ ?_, fun hy ↦ ⟨default, hσ.trans hy.symm⟩⟩
@@ -131,11 +131,11 @@ lemma Compactification.isClosed_singleton_of_notMem_range (c : Compactification 
 /-- The number of boundary points of a compactification, counted as closed points. -/
 lemma Compactification.natCard_closedPoints_compl (c : Compactification f)
     [IsConnectedCurve c.g] [Smooth c.g] [Nonempty C] :
-    Nat.card {P : closedPoints c.Z // P.1 ∉ Set.range c.i} =
+    Nat.card {P : closedPoints c.Z // P.val ∉ Set.range c.i} =
       Nat.card {x : c.Z // x ∉ Set.range c.i} :=
   Nat.card_congr
-    { toFun P := ⟨P.1.1, P.2⟩
-      invFun x := ⟨⟨x.1, c.isClosed_singleton_of_notMem_range x.2⟩, x.2⟩
+    { toFun P := ⟨P.val.val, P.property⟩
+      invFun x := ⟨⟨x.val, c.isClosed_singleton_of_notMem_range x.property⟩, x.property⟩
       left_inv _ := rfl
       right_inv _ := rfl }
 
@@ -156,14 +156,15 @@ lemma Compactification.natCard_compl_baseChangeField [IsAlgClosed k] (c : Compac
     ext z
     simp [π]
   refine Nat.card_congr (Equiv.ofBijective
-    (fun z ↦ ⟨π z.1, fun h ↦ z.2 ((Set.ext_iff.1 hrange _).2 h)⟩) ⟨fun z₁ z₂ h ↦ ?_, fun x ↦ ?_⟩)
-  · have h' : π z₁.1 = π z₂.1 := congrArg Subtype.val h
+    (fun z ↦ ⟨π z.val, fun h ↦ z.property ((Set.ext_iff.1 hrange _).2 h)⟩) ⟨fun z₁ z₂ h ↦ ?_, fun x
+        ↦ ?_⟩)
+  · have h' : π z₁.val = π z₂.val := congrArg Subtype.val h
     refine Subtype.ext (Scheme.Hom.subsingleton_preimage_pullback_fst k' c.g
-      (hcl _ fun hr ↦ z₂.2 ((Set.ext_iff.1 hrange _).2 hr)) h' rfl)
+      (hcl _ fun hr ↦ z₂.property ((Set.ext_iff.1 hrange _).2 hr)) h' rfl)
   · obtain ⟨z, hz, -⟩ := Scheme.Pullback.exists_preimage_pullback
-      (f := c.g) (g := Spec.map (CommRingCat.ofHom (algebraMap k k'))) x.1
+      (f := c.g) (g := Spec.map (CommRingCat.ofHom (algebraMap k k'))) x.val
       (default : Spec (.of k')) (Subsingleton.elim _ _)
-    exact ⟨⟨z, fun h ↦ x.2 (by
+    exact ⟨⟨z, fun h ↦ x.property (by
       have := (Set.ext_iff.1 hrange _).1 h; rwa [Set.mem_preimage, hz] at this)⟩,
       Subtype.ext hz⟩
 

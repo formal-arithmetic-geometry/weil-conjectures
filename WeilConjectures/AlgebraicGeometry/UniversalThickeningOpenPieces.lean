@@ -43,7 +43,7 @@ private theorem firstOrder_restrict {T T' : Scheme.{u}} (i : T ⟶ T')
   rw [Scheme.IdealSheafData.ideal_pow, Pi.pow_apply,
     Scheme.ker_morphismRestrict_ideal]
   have hQ := congrArg (fun I => I.ideal
-    ⟨W'.ι ''ᵁ Q, Q.2.image_of_isOpenImmersion W'.ι⟩) hi.2
+    ⟨W'.ι ''ᵁ Q, Q.property.image_of_isOpenImmersion W'.ι⟩) hi.2
   simpa only [Scheme.IdealSheafData.ideal_pow, Pi.pow_apply,
     Scheme.IdealSheafData.ideal_bot, Pi.bot_apply] using hQ
 
@@ -56,7 +56,7 @@ theorem universalFirstOrderThickening_open_pieces {Z X : Scheme.{u}} (h : Z ⟶ 
         IsFirstOrderThickening (iT ∣_ W') ∧
           ∀ Q : W'.toScheme.affineOpens,
             (iT ∣_ W').ker.ideal Q =
-              iT.ker.ideal ⟨W'.ι ''ᵁ Q, Q.2.image_of_isOpenImmersion W'.ι⟩) ∧
+              iT.ker.ideal ⟨W'.ι ''ᵁ Q, Q.property.image_of_isOpenImmersion W'.ι⟩) ∧
       (∀ W : T.Opens, ∃! W' : T'.Opens, iT ⁻¹ᵁ W' = W)) ∧
     (∀ {Z' : Scheme.{u}} (i : Z ⟶ Z') (h' : Z' ⟶ X),
       IsUniversalFirstOrderThickening h i h' →
@@ -120,7 +120,7 @@ theorem universalFirstOrderThickening_open_pieces {Z X : Scheme.{u}} (h : Z ⟶ 
         have ht := congrArg (fun f : T ⟶ Z' => f t) ha''.2
         simp only [Scheme.Hom.comp_apply] at ht
         rw [ht]
-        exact (a t).2
+        exact (a t).property
       let a' := IsOpenImmersion.lift V'.ι a'' haV'
       have ha'ι : a' ≫ V'.ι = a'' := IsOpenImmersion.lift_fac V'.ι a'' haV'
       have ha' : a' ≫ hV' = b ∧ j ≫ a' = a ≫ iV := by
@@ -150,7 +150,7 @@ theorem universalFirstOrderThickening_open_pieces {Z X : Scheme.{u}} (h : Z ⟶ 
         have ht := congrArg (fun f : T ⟶ X => f t) hab
         rw [Scheme.Hom.comp_apply, Scheme.Hom.comp_apply] at ht
         rw [ht, ← hhU, Scheme.Hom.comp_apply]
-        exact (hU (a t)).2
+        exact (hU (a t)).property
       let bU := IsOpenImmersion.lift U.ι b hb
       have hbU : bU ≫ U.ι = b := IsOpenImmersion.lift_fac U.ι b hb
       have habU : j ≫ bU = a ≫ hU := by

@@ -100,8 +100,8 @@ abbrev kunnethE₂Term (R : Type u) [CommRing R]
     (K L : DerivedCategory (ModuleCat.{u} R)) (p q : ℤ) : ModuleCat.{u} R :=
   ModuleCat.of R (DirectSum
     {ij : ℤ × ℤ // ij.1 + ij.2 = q}
-    (fun ij ↦ (derivedModuleTor R (derivedModuleHomology R K ij.1.1)
-      (derivedModuleHomology R L ij.1.2) (-p) : Type u)))
+    (fun ij ↦ (derivedModuleTor R (derivedModuleHomology R K ij.val.1)
+      (derivedModuleHomology R L ij.val.2) (-p) : Type u)))
 
 /-- The abutment cohomology object used by the edge map.
 Source: Stacks Project, Tag 0H7Z. -/

@@ -150,8 +150,8 @@ lemma isIso_app_of_forall_homology (P : ObjectProperty C) [P.IsClosedUnderIsomor
     (hG : ∀ (X : Plus C) (n : ℤ) [X.IsGE n] (q : ℤ), q < n →
       IsZero ((homologyFunctor D q).obj (G.obj X)))
     (X : Plus C) (hX : ∀ q, P ((homologyFunctor C q).obj X)) : IsIso (τ.app X) := by
-  obtain ⟨a, ha⟩ := X.2
-  have : X.IsGE a := ⟨ha.1⟩
+  obtain ⟨a, ha⟩ := X.property
+  have : X.IsGE a := ⟨ha.ge⟩
   rw [isIso_iff]
   intro n
   by_cases hn : n < a

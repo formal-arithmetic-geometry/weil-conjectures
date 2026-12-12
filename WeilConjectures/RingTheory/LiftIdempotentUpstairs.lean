@@ -54,7 +54,7 @@ private theorem tensor_quotient_equiv
         Ideal.Quotient.mk _
           (Algebra.TensorProduct.includeLeftRingHom (R := A) (B := C) b) := by
   let αA : (A ⧸ I) ≃ₐ[A] (C ⧸ I.map (algebraMap A C)) :=
-    { α with commutes' := hα }
+    .ofCommutes α hα
   let e₁ := Algebra.TensorProduct.quotIdealMapEquivTensorQuot B I
   let e₂ := Algebra.TensorProduct.congr (AlgEquiv.refl : B ≃ₐ[A] B) αA
   let e₃ := Algebra.TensorProduct.tensorQuotientEquiv (R := A) A C B

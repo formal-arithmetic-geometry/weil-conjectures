@@ -209,12 +209,12 @@ variable (X) in
 from the base `Spec ℤ[1/n]`, so that it is compatible with the derived pullbacks. -/
 noncomputable def constantComplexIsoSingleFunctorExtendScalarsInt :
     constantComplex Λ X ≅
-      (DerivedCategory.singleFunctor _ 0).obj ((extendScalars Λ X).obj X.constantSheafInt) :=
-  (leftDerivedUpperStarConstantComplexIso Λ (toInvertibleExponentBase (Λ := Λ) X)).symm ≪≫
+      (DerivedCategory.singleFunctor _ 0).obj ((extendScalars Λ X).obj X.constantSheafInt) := by
+  refine (leftDerivedUpperStarConstantComplexIso Λ (toInvertibleExponentBase (Λ := Λ) X)).symm ≪≫
     L((toInvertibleExponentBase (Λ := Λ) X)^*[ModuleCat.{u + 1} Λ]).mapIso
       (constantComplexIsoSingleFunctorExtendScalarsIntOfUnit (invertibleExponentBase.{u} Λ) Λ) ≪≫
-    (singleFunctorCompLeftDerivedUpperStarIso _ (toInvertibleExponentBase (Λ := Λ) X)).app _ ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso
+    (singleFunctorCompLeftDerivedUpperStarIso _ (toInvertibleExponentBase (Λ := Λ) X)).app _ ≪≫ ?_
+  exact (DerivedCategory.singleFunctor _ 0).mapIso
       (upperStarExtendScalarsConstantSheafIntIso Λ (toInvertibleExponentBase (Λ := Λ) X))
 
 omit [NeZero (ringChar Λ)] in

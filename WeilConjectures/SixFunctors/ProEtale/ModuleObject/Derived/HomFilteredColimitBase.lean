@@ -88,7 +88,8 @@ theorem homCommutesWithFilteredColimits_singleFunctor_of_isDualizable {X : Schem
   have := preservesFiniteColimits_of_natIso (BraidedCategory.tensorLeftIsoTensorRight Lᘁ)
   exact (hR.mapDerivedCategory adj fun _ _ _ ↦
       preservesColimitsOfShape_of_natIso (BraidedCategory.tensorLeftIsoTensorRight Lᘁ)).of_iso
-    (((tensorRight L).mapDerivedCategorySingleFunctor 0).app _ ≪≫
+    ((show _ ≅ (singleFunctor _ 0).obj (𝟙_ _ ⊗ L) from
+        ((tensorRight L).mapDerivedCategorySingleFunctor 0).app (𝟙_ _)) ≪≫
       (singleFunctor _ 0).mapIso (λ_ L))
 
 namespace CondensedRing
@@ -116,7 +117,8 @@ theorem homCommutesWithFilteredColimits_singleFunctor_regular (X : Scheme.{u}) [
         (Mod.regular (condensedRingObj Λ X))) :=
   ((homCommutesWithFilteredColimits_singleFunctor_unit X).mapDerivedCategory
       (Mod.freeForgetAdjunction (condensedRingObj Λ X)) fun _ _ _ ↦ inferInstance).of_iso
-    (((Mod.free _).mapDerivedCategorySingleFunctor 0).app (𝟙_ _) ≪≫
+    ((show _ ≅ (singleFunctor _ 0).obj ((Mod.free (condensedRingObj Λ X)).obj (𝟙_ _)) from
+        ((Mod.free _).mapDerivedCategorySingleFunctor 0).app (𝟙_ _)) ≪≫
       (singleFunctor _ 0).mapIso (regularIsoFreeUnit (condensedRingObj Λ X)).symm)
 
 /-- **Extension by zero along an open immersion preserves objects whose morphisms commute with

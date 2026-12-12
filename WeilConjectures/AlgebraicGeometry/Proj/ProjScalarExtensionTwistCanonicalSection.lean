@@ -35,9 +35,9 @@ theorem scalarExtension_twist_canonical_section
     (s : Γ(twist 𝒜 j, U))
     (x : (𝟙 (Proj 𝒜)) ⁻¹ᵁ U) :
     ((scalarExtensionTwistSection (𝟙 (Proj 𝒜))
-      (fun j ↦ (tensorPullbackSectionId (Proj 𝒜)).app (twist 𝒜 j)) j U s).1 x :
-      Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) =
-      (s.1 ⟨x.1, x.2⟩ : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) := by
+      (fun j ↦ (tensorPullbackSectionId (Proj 𝒜)).app (twist 𝒜 j)) j U s).val x :
+      Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
+      (s.val ⟨x.val, x.property⟩ : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) := by
   have hi := ((tensorPullbackSectionAdjunction (𝟙 (Proj 𝒜))).ofNatIsoRight
     (pushforwardId (Proj 𝒜))).unit_leftAdjointUniq_hom_app Adjunction.id (twist 𝒜 j)
   have hs := congrArg (fun z ↦ z.app U s) hi
@@ -54,6 +54,6 @@ theorem scalarExtension_twist_canonical_section
       (existsUnique_tensorPullbackSectionAdjunction (𝟙 (Proj 𝒜)))).1 (twist 𝒜 j) U s
   erw [hunit] at hs
   exact congrArg (fun t : Γ(twist 𝒜 j, U) ↦
-    (t.1 ⟨x.1, x.2⟩ : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal)) hs
+    (t.val ⟨x.val, x.property⟩ : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal)) hs
 
 end AlgebraicGeometry.Proj

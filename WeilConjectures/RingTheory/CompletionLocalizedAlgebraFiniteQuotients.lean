@@ -84,19 +84,19 @@ theorem completion_localizedAlgebra_finite_quotients
     letI := Algebra.TensorProduct.rightAlgebra (R := R) (A := A) (B := S)
     let J := p.map (algebraMap R B)
     let Q := p.primesOver S
-    ∀ (ψ : ∀ q : Q, B →ₐ[S] Localization.AtPrime q.1),
+    ∀ (ψ : ∀ q : Q, B →ₐ[S] Localization.AtPrime q.val),
       (∀ (q : Q) (r : A), ψ q (r ⊗ₜ[R] (1 : S)) =
-        Localization.localRingHom p q.1 (algebraMap R S)
-          (Ideal.LiesOver.over (P := q.1) (p := p)) r) →
+        Localization.localRingHom p q.val (algebraMap R S)
+          (Ideal.LiesOver.over (P := q.val) (p := p)) r) →
       let K := fun q : Q ↦ J.map (ψ q).toRingHom
-      (∀ q : Q, K q ≤ IsLocalRing.maximalIdeal (Localization.AtPrime q.1) ∧
+      (∀ q : Q, K q ≤ IsLocalRing.maximalIdeal (Localization.AtPrime q.val) ∧
         ∃ c : ℕ, 1 ≤ c ∧
-          (IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) ^ c ≤ K q) ∧
+          (IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) ^ c ≤ K q) ∧
       ∀ n : ℕ, Function.Bijective
         (RingHom.pi (fun q : Q ↦
           Ideal.quotientMap ((K q) ^ n) (ψ q).toRingHom (by
             rw [← Ideal.map_le_iff_le_comap, Ideal.map_pow])) :
-          (B ⧸ J ^ n) →+* (∀ q : Q, Localization.AtPrime q.1 ⧸ (K q) ^ n)) := by
+          (B ⧸ J ^ n) →+* (∀ q : Q, Localization.AtPrime q.val ⧸ (K q) ^ n)) := by
   classical
   dsimp only
   let A := Localization.AtPrime p
@@ -106,34 +106,34 @@ theorem completion_localizedAlgebra_finite_quotients
   intro ψ hψ
   let K := fun q : p.primesOver S ↦ J.map (ψ q).toRingHom
   have hcomp (q : p.primesOver S) :
-      RingHom.comp (ψ q : B →+* Localization.AtPrime q.1)
+      RingHom.comp (ψ q : B →+* Localization.AtPrime q.val)
         (algebraMap R B) =
-        (algebraMap S (Localization.AtPrime q.1)).comp (algebraMap R S) := by
+        (algebraMap S (Localization.AtPrime q.val)).comp (algebraMap R S) := by
     ext r
     change ψ q (algebraMap R A r ⊗ₜ[R] 1) = _
     rw [hψ]
-    exact Localization.localRingHom_to_map p q.1 (algebraMap R S)
-      (Ideal.LiesOver.over (P := q.1) (p := p)) r
+    exact Localization.localRingHom_to_map p q.val (algebraMap R S)
+      (Ideal.LiesOver.over (P := q.val) (p := p)) r
   have hK (q : p.primesOver S) : K q =
-      (p.map (algebraMap R S)).map (algebraMap S (Localization.AtPrime q.1)) := by
+      (p.map (algebraMap R S)).map (algebraMap S (Localization.AtPrime q.val)) := by
     dsimp [K, J]
     rw [Ideal.map_map, hcomp, Ideal.map_map]
   constructor
   · intro q
     change K q ≤ _ ∧ ∃ c : ℕ, 1 ≤ c ∧ _ ≤ K q
     refine ⟨?_, ?_⟩
-    · rw [hK q, ← IsLocalization.AtPrime.map_eq_maximalIdeal q.1]
+    · rw [hK q, ← IsLocalization.AtPrime.map_eq_maximalIdeal q.val]
       apply Ideal.map_mono
       rw [Ideal.map_le_iff_le_comap]
-      exact le_of_eq (Ideal.LiesOver.over (P := q.1) (p := p))
-    have hmin : q.1 ∈ (p.map (algebraMap R S)).minimalPrimes := by
-      simpa only [← Ideal.over_def q.1 p] using
-        (Ideal.IsIntegral.mem_minimalPrimes_map_under (R := R) q.1)
+      exact le_of_eq (Ideal.LiesOver.over (P := q.val) (p := p))
+    have hmin : q.val ∈ (p.map (algebraMap R S)).minimalPrimes := by
+      simpa only [← Ideal.over_def q.val p] using
+        (Ideal.IsIntegral.mem_minimalPrimes_map_under (R := R) q.val)
     have hrad : (K q).radical =
-        IsLocalRing.maximalIdeal (Localization.AtPrime q.1) := by
+        IsLocalRing.maximalIdeal (Localization.AtPrime q.val) := by
       rw [hK q,
         IsLocalization.AtPrime.radical_map_of_mem_minimalPrimes
-          (A := Localization.AtPrime q.1) q.1 _ hmin,
+          (A := Localization.AtPrime q.val) q.val _ hmin,
         IsLocalization.AtPrime.map_eq_maximalIdeal]
     let : IsNoetherianRing S := IsNoetherianRing.of_finite R S
     obtain ⟨c, hc⟩ := Ideal.exists_pow_le_of_le_radical_of_fg
@@ -146,7 +146,7 @@ theorem completion_localizedAlgebra_finite_quotients
       have : Subsingleton (B ⧸ J ^ 0) := by
         rw [pow_zero, Ideal.one_eq_top]
         infer_instance
-      have (q : p.primesOver S) : Subsingleton (Localization.AtPrime q.1 ⧸ (K q) ^ 0) := by
+      have (q : p.primesOver S) : Subsingleton (Localization.AtPrime q.val ⧸ (K q) ^ 0) := by
         rw [pow_zero, Ideal.one_eq_top]
         infer_instance
       exact ⟨fun _ _ _ ↦ Subsingleton.elim _ _, fun y ↦ ⟨0, Subsingleton.elim _ _⟩⟩
@@ -157,7 +157,7 @@ theorem completion_localizedAlgebra_finite_quotients
         rw [← hJ, ← Ideal.map_pow]
         exact finite_local_quotient_discrete A B n hn
       let C := B ⧸ J ^ n
-      let T := fun q : p.primesOver S ↦ Localization.AtPrime q.1 ⧸ (K q) ^ n
+      let T := fun q : p.primesOver S ↦ Localization.AtPrime q.val ⧸ (K q) ^ n
       let f (q : p.primesOver S) : C →+* T q :=
         Ideal.quotientMap ((K q) ^ n) (ψ q).toRingHom (by
           rw [← Ideal.map_le_iff_le_comap, Ideal.map_pow])

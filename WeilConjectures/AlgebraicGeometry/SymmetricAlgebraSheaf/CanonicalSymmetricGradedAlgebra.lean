@@ -40,20 +40,20 @@ open scoped TensorProduct
 unique inverse of the summation map; it chooses no algebra or grading. -/
 noncomputable instance sectionGradedAlgebra {X : Scheme.{u}} (E : X.Modules)
     (U : X.affineOpens) :
-    GradedAlgebra (fun n : ℕ ↦ (SymmetricAlgebra.ι Γ(X, U.1)
-      (E.val.obj (op U.1))).range ^ n) := by
-  have h := (SymmetricAlgebra.graded_by_tensor_images Γ(X, U.1)
-    (E.val.obj (op U.1))).2.2.2.2.1
+    GradedAlgebra (fun n : ℕ ↦ (SymmetricAlgebra.ι Γ(X, U.val)
+      (E.val.obj (op U.val))).range ^ n) := by
+  have h := (SymmetricAlgebra.graded_by_tensor_images Γ(X, U.val)
+    (E.val.obj (op U.val))).2.2.2.2.1
   simp only [Submodule.map_pow, ← LinearMap.range_comp] at h
   exact DirectSum.IsInternal.gradedAlgebra h
 
 /-- Restriction preserves every symmetric degree. -/
 theorem restriction_mem_symmetricDegree {X : Scheme.{u}} (E : X.Modules)
     {U V : X.affineOpens} (h : U ≤ V) (n : ℕ)
-    (a : sections E (op V.1))
-    (ha : a ∈ (SymmetricAlgebra.ι Γ(X, V.1) (E.val.obj (op V.1))).range ^ n) :
+    (a : sections E (op V.val))
+    (ha : a ∈ (SymmetricAlgebra.ι Γ(X, V.val) (E.val.obj (op V.val))).range ^ n) :
     restriction E (homOfLE (X := X.Opens) h).op a ∈
-      (SymmetricAlgebra.ι Γ(X, U.1) (E.val.obj (op U.1))).range ^ n := by
+      (SymmetricAlgebra.ι Γ(X, U.val) (E.val.obj (op U.val))).range ^ n := by
   induction ha using Submodule.pow_induction_on_left' with
   | algebraMap r =>
     rw [restriction_algebraMap]
@@ -69,8 +69,8 @@ theorem restriction_mem_symmetricDegree {X : Scheme.{u}} (E : X.Modules)
 /-- The actual symmetric-algebra restriction, bundled with its degree-preservation proof. -/
 noncomputable def gradedRestriction {X : Scheme.{u}} (E : X.Modules)
     {U V : X.affineOpens} (h : U ≤ V) :
-    (fun n : ℕ ↦ (SymmetricAlgebra.ι Γ(X, V.1) (E.val.obj (op V.1))).range ^ n) →+*ᵍ
-      (fun n : ℕ ↦ (SymmetricAlgebra.ι Γ(X, U.1) (E.val.obj (op U.1))).range ^ n) where
+    (fun n : ℕ ↦ (SymmetricAlgebra.ι Γ(X, V.val) (E.val.obj (op V.val))).range ^ n) →+*ᵍ
+      (fun n : ℕ ↦ (SymmetricAlgebra.ι Γ(X, U.val) (E.val.obj (op U.val))).range ^ n) where
   toRingHom := restriction E (homOfLE (X := X.Opens) h).op
   map_mem := fun {n} {a} ha ↦ restriction_mem_symmetricDegree E h n a ha
 
@@ -98,10 +98,10 @@ theorem gradedRestriction_isGradedBaseChangeAlong {X : Scheme.{u}} (E : X.Module
     (gradedRestriction E h).IsGradedBaseChangeAlong
       (X.presheaf.map (homOfLE (X := X.Opens) h).op).hom := by
   classical
-  let R := Γ(X, V.1)
-  let S := Γ(X, U.1)
-  let A := sections E (op V.1)
-  let B := sections E (op U.1)
+  let R := Γ(X, V.val)
+  let S := Γ(X, U.val)
+  let A := sections E (op V.val)
+  let B := sections E (op U.val)
   let D : ℕ → Submodule R A := fun n ↦ (SymmetricAlgebra.ι R _).range ^ n
   let D' : ℕ → Submodule S B := fun n ↦ (SymmetricAlgebra.ι S _).range ^ n
   let : Algebra R S := (X.presheaf.map (homOfLE (X := X.Opens) h).op).hom.toAlgebra
@@ -113,7 +113,7 @@ theorem gradedRestriction_isGradedBaseChangeAlong {X : Scheme.{u}} (E : X.Module
       commutes' := restriction_algebraMap E _
       map_mem := fun {n} {a} ha ↦ restriction_mem_symmetricDegree E h n a ha }
   let Φ := GradedAlgHom.liftEquiv D D' f
-  obtain ⟨e, he⟩ := exists_sectionTensorEquiv E U.2 V.2 h
+  obtain ⟨e, he⟩ := exists_sectionTensorEquiv E U.property V.property h
   have hΦ : Function.Bijective Φ := by
     have heq : (fun t ↦ e t) = Φ := by
       funext t
@@ -143,14 +143,14 @@ sectionwise symmetric algebras, its degree-n part is the nth power of the degree
 inclusion range, and its restrictions are the canonical symmetric-algebra restrictions. -/
 noncomputable def gradedAlgebraData {X : Scheme.{u}} (E : X.Modules)
     [E.IsQuasicoherent] : X.GradedAlgebraData where
-  obj U := sections E (op U.1)
+  obj U := sections E (op U.val)
   commRing _ := inferInstance
   algebra _ := inferInstance
-  grading U n := (SymmetricAlgebra.ι Γ(X, U.1) (E.val.obj (op U.1))).range ^ n
+  grading U n := (SymmetricAlgebra.ι Γ(X, U.val) (E.val.obj (op U.val))).range ^ n
   gradedAlgebra U := sectionGradedAlgebra E U
   res h := gradedRestriction E h
   res_id U x :=
-    congrArg (fun q ↦ q.hom x) ((presheaf E).map_id (op U.1))
+    congrArg (fun q ↦ q.hom x) ((presheaf E).map_id (op U.val))
   res_res h₁ h₂ x :=
     congrArg (fun q ↦ q.hom x) ((presheaf E).map_comp
       ((homOfLE (X := X.Opens) h₂).op)

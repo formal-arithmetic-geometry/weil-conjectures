@@ -340,7 +340,7 @@ noncomputable def stalkAtDualEquiv (F : WeilSheaf k₀ l X) (hF : F.IsLisse) :
       (asIso (unitSection l s)).symm.toLinearEquiv)
   map_frobenius d := LinearMap.ext fun x ↦ by
     obtain ⟨y, rfl⟩ := (F.stalkAt s m hs).frobenius.surjective x
-    rw [FrobeniusModule.dual_frobenius_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    rw [FrobeniusModule.dual_frobenius_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_apply_apply]
     exact congrArg (fun z ↦ ((asIso (unitSection l s)).symm.toLinearEquiv z).down)
       (evaluationPairing_stalkAt_frobenius s m hs F hF d y)

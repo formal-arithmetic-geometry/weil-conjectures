@@ -30,7 +30,7 @@ private noncomputable def affinePointedInclusion
     (s : Spec (.of Ω) ⟶ S) :=
   (equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse ⋙
     strictHenselizationAffineInclusion s ⋙ ObjectProperty.ι
-      (fun n : (pointSmallEtale s).fiber.Elements => IsAffine n.1.left)
+      (fun n : (pointSmallEtale s).fiber.Elements => IsAffine n.obj.left)
 
 private noncomputable def pointedSchemeDiagram
     {S : Scheme.{u}} {Ω : Type u} [Field Ω] [IsAlgClosed Ω]
@@ -72,7 +72,7 @@ private theorem affineSchemeCone_leg
       (strictHenselizationCone s).π.app (op (op j)) ≫
         Spec.map (ΓSpecIso
           ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj
-            j).1.left.unop).inv := by
+            j).obj.left.unop).inv := by
   dsimp [affineSchemeCone]
   rw [NatIso.isIso_inv_app]
   change _ ≫ inv (Spec _).toSpecΓ = _
@@ -110,15 +110,15 @@ private theorem allSchemeCone_affine
 private theorem allSchemeCone_over
     {S : Scheme.{u}} {Ω : Type u} [Field Ω] [IsAlgClosed Ω]
     (s : Spec (.of Ω) ⟶ S) (n : (pointSmallEtale s).fiber.Elements) :
-    (allSchemeCone s).π.app n ≫ n.1.hom = strictHenselizationStructuralMap s := by
+    (allSchemeCone s).π.app n ≫ n.obj.hom = strictHenselizationStructuralMap s := by
   let : (affinePointedInclusion s).Initial := (strictHenselization_properties s).1
   let j := Functor.Initial.lift (affinePointedInclusion s) n
   let k := Functor.Initial.homToLift (affinePointedInclusion s) n
   rw [show (allSchemeCone s).π.app n =
       (affineSchemeCone s).π.app j ≫ (pointedSchemeDiagram s).map k from
     Functor.Initial.extendCone_obj_π_app' (affineSchemeCone s) k]
-  change ((affineSchemeCone s).π.app j ≫ k.1.left) ≫ n.1.hom = _
-  have hw : k.1.left ≫ n.1.hom = ((affinePointedInclusion s).obj j).1.hom := k.1.w
+  change ((affineSchemeCone s).π.app j ≫ k.hom.left) ≫ n.obj.hom = _
+  have hw : k.hom.left ≫ n.obj.hom = ((affinePointedInclusion s).obj j).obj.hom := k.hom.w
   rw [Category.assoc, hw, affineSchemeCone_leg]
   exact ((exists_strictHenselizationStructuralMap s).choose_spec j)
 
@@ -187,19 +187,19 @@ private noncomputable def pullbackPointedFunctor
     {Ω : Type u} [Field Ω] [IsAlgClosed Ω] (b : Spec (.of Ω) ⟶ U.left) :
     (pointSmallEtale (b ≫ U.hom)).fiber.Elements ⥤ (pointSmallEtale b).fiber.Elements where
   obj n :=
-    Functor.elementsMk _ ((MorphismProperty.Over.pullback @Etale ⊤ U.hom).obj n.1)
-      (Over.homMk (pullback.lift n.2.left b n.2.w) (pullback.lift_snd _ _ _))
+    Functor.elementsMk _ ((MorphismProperty.Over.pullback @Etale ⊤ U.hom).obj n.obj)
+      (Over.homMk (pullback.lift n.val.left b n.val.w) (pullback.lift_snd _ _ _))
   map {n m} f :=
-    ⟨(MorphismProperty.Over.pullback @Etale ⊤ U.hom).map f.1, by
+    ⟨(MorphismProperty.Over.pullback @Etale ⊤ U.hom).map f.hom, by
       apply Over.OverMorphism.ext
-      change pullback.lift n.2.left b n.2.w ≫
-        ((MorphismProperty.Over.pullback @Etale ⊤ U.hom).map f.1).left =
-          pullback.lift m.2.left b m.2.w
+      change pullback.lift n.val.left b n.val.w ≫
+        ((MorphismProperty.Over.pullback @Etale ⊤ U.hom).map f.hom).left =
+          pullback.lift m.val.left b m.val.w
       apply pullback.hom_ext
       · rw [MorphismProperty.Over.pullback_map_left]
         erw [Category.assoc, pullback.lift_fst, ← Category.assoc,
           pullback.lift_fst, pullback.lift_fst]
-        exact congrArg Over.Hom.left f.2
+        exact congrArg Over.Hom.left f.map_val
       · rw [MorphismProperty.Over.pullback_map_left]
         erw [Category.assoc, pullback.lift_snd, pullback.lift_snd]
         exact (pullback.lift_snd _ _ _).symm⟩
@@ -213,17 +213,17 @@ private noncomputable def strictLocalRelativeCone
   pt := strictHenselizationScheme b
   π :=
     { app := fun n ↦ (allSchemeCone b).π.app ((pullbackPointedFunctor U b).obj n) ≫
-        pullback.fst n.1.hom U.hom
+        pullback.fst n.obj.hom U.hom
       naturality := by
         intro n m f
-        change _ = _ ≫ f.1.left
+        change _ = _ ≫ f.hom.left
         simp only [Category.assoc]
         let k := (pullbackPointedFunctor U b).map f
-        have hk : k.1.left ≫ pullback.fst m.1.hom U.hom =
-            pullback.fst n.1.hom U.hom ≫ f.1.left := by
+        have hk : k.hom.left ≫ pullback.fst m.obj.hom U.hom =
+            pullback.fst n.obj.hom U.hom ≫ f.hom.left := by
           exact pullback.lift_fst _ _ _
         rw [← hk, ← Category.assoc]
-        exact congrArg (fun q ↦ q ≫ pullback.fst m.1.hom U.hom)
+        exact congrArg (fun q ↦ q ≫ pullback.fst m.obj.hom U.hom)
           ((allSchemeCone b).w k).symm }
 
 private noncomputable def strictLocalRelativeMap

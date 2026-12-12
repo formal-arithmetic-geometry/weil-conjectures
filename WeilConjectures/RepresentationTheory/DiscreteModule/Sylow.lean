@@ -45,7 +45,7 @@ def mulActionQuotientOfForall (N : Subgroup K) [N.Normal] (hN : ∀ n ∈ N, ∀
     rw [QuotientGroup.leftRel_apply] at h
     conv_rhs => rw [show y = x * (x⁻¹ * y) by group, mul_smul, hN _ h a]
   one_smul a := one_smul K a
-  mul_smul q r a := Quotient.inductionOn₂' q r fun x y ↦ mul_smul x y a
+  mul_smul q r a := Quotient.inductionOn₂ q r fun x y ↦ mul_smul x y a
 
 lemma natCard_dvd_of_forall_pow_nsmul (ℓ : ℕ) [hℓ : Fact ℓ.Prime] [Finite A] [Nontrivial A]
     (hA : ∀ a : A, ∃ j : ℕ, ℓ ^ j • a = 0) : ℓ ∣ Nat.card A := by
@@ -66,7 +66,7 @@ theorem exists_ne_zero_nsmul_eq_zero_smul_eq_of_isPGroup (ℓ : ℕ) [hℓ : Fac
     (hK : ∀ k : K, ∃ j : ℕ, k ^ ℓ ^ j ∈ N) (hA : ∀ a : A, ∃ j : ℕ, ℓ ^ j • a = 0) :
     ∃ a : A, a ≠ 0 ∧ ℓ • a = 0 ∧ ∀ k : K, k • a = a := by
   let := mulActionQuotientOfForall N hN
-  have hP : IsPGroup ℓ (K ⧸ N) := fun q ↦ Quotient.inductionOn' q fun k ↦ by
+  have hP : IsPGroup ℓ (K ⧸ N) := fun q ↦ Quotient.inductionOn q fun k ↦ by
     obtain ⟨j, hj⟩ := hK k
     exact ⟨j, by rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]; exact hj⟩
   have hcong := hP.card_modEq_card_fixedPoints A
@@ -77,12 +77,12 @@ theorem exists_ne_zero_nsmul_eq_zero_smul_eq_of_isPGroup (ℓ : ℕ) [hℓ : Fac
       neg_mem' := fun ha k ↦ by rw [smul_neg, ha k] }
   have hF : Nat.card F = Nat.card (MulAction.fixedPoints (K ⧸ N) A) := by
     refine Nat.card_congr (Equiv.subtypeEquivRight fun a ↦ ?_)
-    exact ⟨fun h q ↦ Quotient.inductionOn' q fun k ↦ h k, fun h k ↦ h (QuotientGroup.mk k)⟩
+    exact ⟨fun h q ↦ Quotient.inductionOn q fun k ↦ h k, fun h k ↦ h (QuotientGroup.mk k)⟩
   have hdvd : ℓ ∣ Nat.card F := by
     rw [hF, ← Nat.modEq_zero_iff_dvd]
     exact hcong.symm.trans ((Nat.modEq_zero_iff_dvd).2 (natCard_dvd_of_forall_pow_nsmul ℓ hA))
   obtain ⟨x, hx⟩ := exists_prime_addOrderOf_dvd_card' ℓ hdvd
-  refine ⟨x.1, fun h ↦ ?_, ?_, x.2⟩
+  refine ⟨x.val, fun h ↦ ?_, ?_, x.property⟩
   · have : x = 0 := Subtype.ext h
     rw [this, addOrderOf_zero] at hx
     exact hℓ.out.one_lt.ne hx
@@ -281,7 +281,7 @@ theorem exists_isOpen_not_dvd_index_filtration [CompactSpace G] (ℓ : ℕ) [Fac
   let : DistribMulAction K M.obj.V := DistribMulAction.compHom _ K.subtype
   obtain ⟨n, F, h0, hn, hmono, hK, hℓ, htriv⟩ := exists_filtration_of_isPGroup (K := K) ℓ
     ((actionKernel M).comap K.subtype) (fun k hk x ↦ (mem_actionKernel M).1 hk x)
-    (fun k ↦ by simpa [Subgroup.mem_subgroupOf] using hpow k k.2) hM
+    (fun k ↦ by simpa [Subgroup.mem_subgroupOf] using hpow k k.property) hM
   exact ⟨K, hKo, hKℓ, n, F, h0, hn, hmono, fun i k hk ↦ hK i ⟨k, hk⟩, hℓ,
     fun i k hk ↦ htriv i ⟨k, hk⟩⟩
 

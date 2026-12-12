@@ -39,22 +39,24 @@ local instance QCohTensorResolutionChartComparisonNaturality_objZero
 
 /-- Naturality in the component form of the chart restriction comparison. -/
 private theorem tensorResolutionChartRestrictionComplexIso_naturality
-    (Y : Scheme.{u}) (V U : Y.affineOpens) (h : V.1 ≤ U.1)
+    (Y : Scheme.{u}) (V U : Y.affineOpens) (h : V.val ≤ U.val)
     {E E' : CochainComplex Y.Modules ℤ} (g : E ⟶ E') :
     ((Scheme.Modules.restrictFunctor
       (Spec.map (Y.presheaf.map (homOfLE h).op))).mapHomologicalComplex (.up ℤ)).map
-        (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).map g) ≫
+        (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)).map g)
+            ≫
       (tensorResolutionChartRestrictionComplexIso Y V U h E').hom =
     (tensorResolutionChartRestrictionComplexIso Y V U h E).hom ≫
-      ((Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex (.up ℤ)).map g := by
+      ((Scheme.Modules.restrictFunctor V.property.fromSpec).mapHomologicalComplex (.up ℤ)).map g :=
+          by
   exact (Functor.mapHomologicalComplexCompIso
     (tensorResolutionChartRestrictionIso Y V U h) (.up ℤ)).hom.naturality g
 
 /-- Keep the chart transition's complex type behind a named construction. -/
 private noncomputable def tensorResolutionChartTransition {Y : Scheme.{u}}
-    (V U : Y.affineOpens) (h : V.1 ≤ U.1)
-    (MA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (MB : ModuleCat.{u} (Γ(Y, V.1) : Type u))
+    (V U : Y.affineOpens) (h : V.val ≤ U.val)
+    (MA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (MB : ModuleCat.{u} (Γ(Y, V.val) : Type u))
     (PA : ProjectiveResolution MA) (PB : ProjectiveResolution MB)
     (a : PA.complex ⟶ ((ModuleCat.restrictScalars
       (Y.presheaf.map (homOfLE h).op).hom).mapHomologicalComplex (.down ℕ)).obj PB.complex) :
@@ -91,8 +93,8 @@ private theorem tensorResolution_normalize_comparison
 (Stacks, Tags 08DX, 06YT and 01I9). -/
 theorem tensorResolutionChartComparisonIso_naturality
     (Y : Scheme.{u}) (M N : Y.Modules) [M.IsQuasicoherent]
-    (MA : ∀ U : Y.affineOpens, ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (sM : ∀ U : Y.affineOpens, MA U ≃ₗ[Γ(Y, U.1)] M.val.obj (op U.1))
+    (MA : ∀ U : Y.affineOpens, ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (sM : ∀ U : Y.affineOpens, MA U ≃ₗ[Γ(Y, U.val)] M.val.obj (op U.val))
     (P : ∀ U, ProjectiveResolution (MA U))
     (K F : CochainComplex Y.Modules ℤ)
     (q : K ⟶ (CochainComplex.singleFunctor Y.Modules 0).obj M)
@@ -100,7 +102,7 @@ theorem tensorResolutionChartComparisonIso_naturality
     (hK : CochainComplex.IsKFlatTensor (R := Y.sheaf) K)
     (hF : CochainComplex.IsKFlatTensor (R := Y.sheaf) F)
     (hq : QuasiIso q) (hs : QuasiIso s) (n : ℕ)
-    (V U : Y.affineOpens) (h : V.1 ≤ U.1)
+    (V U : Y.affineOpens) (h : V.val ≤ U.val)
     (a : (P U).complex ⟶ ((ModuleCat.restrictScalars
       (Y.presheaf.map (homOfLE h).op).hom).mapHomologicalComplex (.down ℕ)).obj
         (P V).complex)
@@ -110,8 +112,8 @@ theorem tensorResolutionChartComparisonIso_naturality
     let φ := Y.presheaf.map (homOfLE h).op
     let R := Scheme.Modules.restrictFunctor (Spec.map φ)
     let N0 := (CochainComplex.singleFunctor Y.Modules 0).obj N
-    let RU := (Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)
-    let RV := (Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex (.up ℤ)
+    let RU := (Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)
+    let RV := (Scheme.Modules.restrictFunctor V.property.fromSpec).mapHomologicalComplex (.up ℤ)
     let EA := tensorResolutionChartComplex U (MA U) (P U)
     let EB := tensorResolutionChartComplex V (MA V) (P V)
     let α := tensorResolutionSemilinearComplexMap φ (.up ℤ)
@@ -123,15 +125,17 @@ theorem tensorResolutionChartComparisonIso_naturality
       EB (RV.obj N0) α (tensorResolutionChartRestrictionComplexIso Y V U h N0).hom
     R.map (tensorResolutionChartComparisonIso Y M N U (MA U) (sM U) (P U)
         K F q s hK hF hq hs (-(n : ℤ)) ≪≫
-      (tensorResolutionNormalizedRestrictHomologyIso U.2.fromSpec K N0 (-(n : ℤ))).symm).hom ≫
+      (tensorResolutionNormalizedRestrictHomologyIso U.property.fromSpec K N0 (-(n : ℤ))).symm).hom
+          ≫
       (tensorResolutionChartRestrictionIso Y V U h).hom.app
         ((CochainComplex.mapBifunctor K N0 (curriedTensor Y.Modules)).homology (-(n : ℤ))) =
     (((CochainComplex.mapBifunctor EA (RU.obj N0)
-        (curriedTensor (Spec Γ(Y, U.1)).Modules)).sc (-(n : ℤ))).mapHomologyIso R).inv ≫
+        (curriedTensor (Spec Γ(Y, U.val)).Modules)).sc (-(n : ℤ))).mapHomologyIso R).inv ≫
       HomologicalComplex.homologyMap β (-(n : ℤ)) ≫
         (tensorResolutionChartComparisonIso Y M N V (MA V) (sM V) (P V)
             K F q s hK hF hq hs (-(n : ℤ)) ≪≫
-          (tensorResolutionNormalizedRestrictHomologyIso V.2.fromSpec K N0 (-(n : ℤ))).symm).hom
+          (tensorResolutionNormalizedRestrictHomologyIso V.property.fromSpec K N0 (-(n :
+              ℤ))).symm).hom
     := by
   dsimp only
   let αc := tensorResolutionChartTransition V U h (MA U) (MA V) (P U) (P V) a
@@ -139,45 +143,51 @@ theorem tensorResolutionChartComparisonIso_naturality
   have : QuasiIso s := hs
   let f₀ := tensorResolutionRestrictionTensorMap (Spec.map (Y.presheaf.map (homOfLE h).op))
     (tensorResolutionChartComplex U (MA U) (P U)) (((Scheme.Modules.restrictFunctor
-    U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj ((CochainComplex.singleFunctor Y.Modules
+    U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj ((CochainComplex.singleFunctor Y.Modules
     0).obj N))
     (tensorResolutionChartComplex V (MA V) (P V)) (((Scheme.Modules.restrictFunctor
-      V.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj ((CochainComplex.singleFunctor Y.Modules
+      V.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj ((CochainComplex.singleFunctor
+          Y.Modules
       0).obj N)) αc ((tensorResolutionChartRestrictionComplexIso Y V U h
       ((CochainComplex.singleFunctor Y.Modules 0).obj N)).hom)
   let f₄ := tensorResolutionRestrictionTensorMap (Spec.map (Y.presheaf.map (homOfLE h).op))
-    (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj K)
-    (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+    (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj K)
+    (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj
     ((CochainComplex.singleFunctor Y.Modules 0).obj N))
-    (((Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj K)
-      (((Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+    (((Scheme.Modules.restrictFunctor V.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj K)
+      (((Scheme.Modules.restrictFunctor V.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj
       ((CochainComplex.singleFunctor Y.Modules 0).obj N))
       ((tensorResolutionChartRestrictionComplexIso Y V U h K).hom)
       ((tensorResolutionChartRestrictionComplexIso Y V U h ((CochainComplex.singleFunctor
       Y.Modules 0).obj N)).hom)
   have hz := tensorResolutionComparison_restriction (Spec.map (Y.presheaf.map (homOfLE h).op))
     (tensorResolutionChartComplex U (MA U) (P U)) (((Scheme.Modules.restrictFunctor
-      U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj K) (((Scheme.Modules.restrictFunctor
-      U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj ((CochainComplex.singleFunctor Y.Modules
-      0).obj M)) (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up
-      ℤ)).obj F) (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up
+      U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj K) (((Scheme.Modules.restrictFunctor
+      U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj ((CochainComplex.singleFunctor
+          Y.Modules
+      0).obj M)) (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up
+      ℤ)).obj F) (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up
       ℤ)).obj ((CochainComplex.singleFunctor Y.Modules 0).obj N))
     (tensorResolutionChartComplex V (MA V) (P V)) (((Scheme.Modules.restrictFunctor
-      V.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj K) (((Scheme.Modules.restrictFunctor
-      V.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj ((CochainComplex.singleFunctor Y.Modules
-      0).obj M)) (((Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex (.up
-      ℤ)).obj F) (((Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex (.up
+      V.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj K) (((Scheme.Modules.restrictFunctor
+      V.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj ((CochainComplex.singleFunctor
+          Y.Modules
+      0).obj M)) (((Scheme.Modules.restrictFunctor V.property.fromSpec).mapHomologicalComplex (.up
+      ℤ)).obj F) (((Scheme.Modules.restrictFunctor V.property.fromSpec).mapHomologicalComplex (.up
       ℤ)).obj ((CochainComplex.singleFunctor Y.Modules 0).obj N))
     (tensorResolutionChartAugmentation M U (MA U) (sM U) (P U)) (((Scheme.Modules.restrictFunctor
-      U.2.fromSpec).mapHomologicalComplex (.up ℤ)).map q) (((Scheme.Modules.restrictFunctor
-      U.2.fromSpec).mapHomologicalComplex (.up ℤ)).map s) (tensorResolutionChartAugmentation M V
-      (MA V) (sM V) (P V)) (((Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex
-      (.up ℤ)).map q) (((Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex (.up
+      U.property.fromSpec).mapHomologicalComplex (.up ℤ)).map q) (((Scheme.Modules.restrictFunctor
+      U.property.fromSpec).mapHomologicalComplex (.up ℤ)).map s) (tensorResolutionChartAugmentation
+          M V
+      (MA V) (sM V) (P V)) (((Scheme.Modules.restrictFunctor
+          V.property.fromSpec).mapHomologicalComplex
+      (.up ℤ)).map q) (((Scheme.Modules.restrictFunctor V.property.fromSpec).mapHomologicalComplex
+          (.up
       ℤ)).map s)
-    (tensorResolution_isKFlat_bundledRing Γ(Y, U.1) (MA U) (P U))
-    (isKFlat_restrict U.2.fromSpec K hK) (isKFlat_restrict U.2.fromSpec F hF)
-    (tensorResolution_isKFlat_bundledRing Γ(Y, V.1) (MA V) (P V))
-    (isKFlat_restrict V.2.fromSpec K hK) (isKFlat_restrict V.2.fromSpec F hF)
+    (tensorResolution_isKFlat_bundledRing Γ(Y, U.val) (MA U) (P U))
+    (isKFlat_restrict U.property.fromSpec K hK) (isKFlat_restrict U.property.fromSpec F hF)
+    (tensorResolution_isKFlat_bundledRing Γ(Y, V.val) (MA V) (P V))
+    (isKFlat_restrict V.property.fromSpec K hK) (isKFlat_restrict V.property.fromSpec F hF)
     (tensorResolutionChartAugmentation_quasiIso M U (MA U) (sM U) (P U))
     (by infer_instance) (by infer_instance)
     (tensorResolutionChartAugmentation_quasiIso M V (MA V) (sM V) (P V))
@@ -202,24 +212,27 @@ theorem tensorResolutionChartComparisonIso_naturality
       K F q s hK hF hq hs (-(n : ℤ)))
     (tensorResolutionChartComparisonIso Y M N V (MA V) (sM V) (P V)
       K F q s hK hF hq hs (-(n : ℤ)))
-    (tensorResolutionNormalizedRestrictHomologyIso U.2.fromSpec K ((CochainComplex.singleFunctor
+    (tensorResolutionNormalizedRestrictHomologyIso U.property.fromSpec K
+        ((CochainComplex.singleFunctor
       Y.Modules 0).obj N) (-(n : ℤ)))
-    (tensorResolutionNormalizedRestrictHomologyIso V.2.fromSpec K ((CochainComplex.singleFunctor
+    (tensorResolutionNormalizedRestrictHomologyIso V.property.fromSpec K
+        ((CochainComplex.singleFunctor
       Y.Modules 0).obj N) (-(n : ℤ)))
     ((tensorResolutionChartRestrictionIso Y V U h).hom.app
       ((CochainComplex.mapBifunctor K ((CochainComplex.singleFunctor Y.Modules 0).obj N)
         (curriedTensor Y.Modules)).homology (-(n : ℤ))))
     ((((CochainComplex.mapBifunctor (tensorResolutionChartComplex U (MA U) (P U))
-      (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+      (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj
       ((CochainComplex.singleFunctor Y.Modules 0).obj N))
-      (curriedTensor (Spec Γ(Y, U.1)).Modules)).sc (-(n : ℤ))).mapHomologyIso
+      (curriedTensor (Spec Γ(Y, U.val)).Modules)).sc (-(n : ℤ))).mapHomologyIso
         (Scheme.Modules.restrictFunctor (Spec.map (Y.presheaf.map (homOfLE h).op)))).inv ≫
         HomologicalComplex.homologyMap f₀ (-(n : ℤ)))
     ((((CochainComplex.mapBifunctor (((Scheme.Modules.restrictFunctor
-      U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj K) (((Scheme.Modules.restrictFunctor
-      U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj ((CochainComplex.singleFunctor Y.Modules
+      U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj K) (((Scheme.Modules.restrictFunctor
+      U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj ((CochainComplex.singleFunctor
+          Y.Modules
       0).obj N))
-      (curriedTensor (Spec Γ(Y, U.1)).Modules)).sc (-(n : ℤ))).mapHomologyIso
+      (curriedTensor (Spec Γ(Y, U.val)).Modules)).sc (-(n : ℤ))).mapHomologyIso
         (Scheme.Modules.restrictFunctor (Spec.map (Y.presheaf.map (homOfLE h).op)))).inv ≫
         HomologicalComplex.homologyMap f₄ (-(n : ℤ)))
     (by simpa only [tensorResolutionChartComparisonIso_hom_eq, Category.assoc] using hz)

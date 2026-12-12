@@ -216,7 +216,7 @@ private theorem epicification
       · simp only [D, dd, dite_eq_left rfl, Category.assoc,
           biprod.inl_fst_assoc, biprod.inr_desc]
         simpa using (eqToHom_naturality
-          (fun k ↦ q k ≫ H.d k (i + 1)) hi.symm)
+          (fun k ↦ q k ≫ H.d k (i + 1)) hi.symm).symm
       · simp [D, dd, Category.assoc])
   have ha (i : ℤ) : Epi (a.f i) := by
     have := hq i

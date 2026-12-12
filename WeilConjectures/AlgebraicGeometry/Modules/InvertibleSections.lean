@@ -54,18 +54,18 @@ theorem invertible_sections_of_isAffineOpen (M : X.Modules) [M.IsInvertible] {U 
     obtain ⟨Y, hxY, ⟨e⟩⟩ := exists_mem_over_iso_unit M x
     obtain ⟨g, hgY, hxg⟩ := hU.exists_basicOpen_le ⟨x, hxY⟩ hx
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨g, Y, hgY, ⟨e⟩⟩, hxg⟩
-  let _ (r : s) : Module Γ(X, U) Γ(M, X.basicOpen r.1) :=
-    Module.compHom _ (algebraMap Γ(X, U) Γ(X, X.basicOpen r.1))
-  have _ (r : s) := isLocalizedModule_basicOpen M hU r.1
-  have _ (r : s) := hU.isLocalization_basicOpen r.1
-  have _ (r : s) : IsScalarTower Γ(X, U) Γ(X, X.basicOpen r.1) Γ(M, X.basicOpen r.1) :=
+  let _ (r : s) : Module Γ(X, U) Γ(M, X.basicOpen r.val) :=
+    Module.compHom _ (algebraMap Γ(X, U) Γ(X, X.basicOpen r.val))
+  have _ (r : s) := isLocalizedModule_basicOpen M hU r.val
+  have _ (r : s) := hU.isLocalization_basicOpen r.val
+  have _ (r : s) : IsScalarTower Γ(X, U) Γ(X, X.basicOpen r.val) Γ(M, X.basicOpen r.val) :=
     ⟨fun a b m ↦ mul_smul _ _ _⟩
-  refine Module.Invertible.of_isLocalized_span s hs (fun r ↦ Γ(X, X.basicOpen r.1))
-    (fun r ↦ Γ(M, X.basicOpen r.1)) (fun r ↦
-      { toFun := M.presheaf.map (homOfLE (X.basicOpen_le r.1)).op
+  refine Module.Invertible.of_isLocalized_span s hs (fun r ↦ Γ(X, X.basicOpen r.val))
+    (fun r ↦ Γ(M, X.basicOpen r.val)) (fun r ↦
+      { toFun := M.presheaf.map (homOfLE (X.basicOpen_le r.val)).op
         map_add' := map_add _
         map_smul' := map_smul M _ }) fun r ↦ ?_
-  obtain ⟨Y, hY, ⟨e⟩⟩ := r.2
+  obtain ⟨Y, hY, ⟨e⟩⟩ := r.property
   exact ⟨sectionsLinearEquivOfOverIsoUnit e hY⟩
 
 /-- Let `M` be quasi-coherent, `U` an affine open and `e ∈ Γ(M, U)` such that `r ↦ r • e` is a
@@ -131,7 +131,7 @@ theorem isFreeGenerator_of_bijective_smul (M : X.Modules) [M.IsInvertible] {U : 
   · intro x hx
     obtain ⟨W, hxW, hWU, f, hf⟩ := exists_isFreeGenerator M hx
     obtain ⟨g, hgW, hxg⟩ := hU.exists_basicOpen_le ⟨x, hxW⟩ hx
-    exact ⟨_, homOfLE (X.basicOpen_le g), ⟨g, le_rfl, W.1, hgW, f, hf⟩, hxg⟩
+    exact ⟨_, homOfLE (X.basicOpen_le g), ⟨g, le_rfl, W.val, hgW, f, hf⟩, hxg⟩
   · rintro V i ⟨g, hVg, W, hgW, f, hf⟩
     have hg := (hf.map hgW).of_bijective_smul (bijective_smul_map_basicOpen M hU he g)
     have := hg.map hVg

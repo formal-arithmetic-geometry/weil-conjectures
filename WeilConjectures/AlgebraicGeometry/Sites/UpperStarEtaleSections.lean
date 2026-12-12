@@ -38,7 +38,7 @@ noncomputable def overMapTerminalIso :
       (⊤_ P.Etale) ≅ Scheme.Etale.mk f :=
   (MorphismProperty.Over.map ⊤ _).mapIso
       (terminalIsoIsTerminal (MorphismProperty.Over.mkIdTerminal @AlgebraicGeometry.Etale P)) ≪≫
-    MorphismProperty.Over.isoMk (Iso.refl _) (by simp; rfl)
+    MorphismProperty.Over.isoMk (Iso.refl _) (by simp)
 
 variable (A : Type u') [Category.{u + 1} A] [Abelian A] [IsGrothendieckAbelian.{u + 1} A]
 

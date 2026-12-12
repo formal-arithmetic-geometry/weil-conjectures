@@ -31,17 +31,18 @@ local instance trChartTensorTailObjZero (X : Scheme.{u}) (M : X.Modules) :
 /-- The single-object and total-tensor factors of the chart tensor comparison. -/
 theorem tensorResolutionChartTensor_tail {Y : Scheme.{u}}
     (N : Y.Modules) [N.IsQuasicoherent]
-    (U : Y.affineOpens) (MA NA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (sN : NA ≃ₗ[Γ(Y, U.1)] N.val.obj (op U.1))
+    (U : Y.affineOpens) (MA NA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (sN : NA ≃ₗ[Γ(Y, U.val)] N.val.obj (op U.val))
     (P : ProjectiveResolution MA) (j : ℕ) :
     let i := -(j : ℤ)
     let E := tensorResolutionChartComplex U MA P
-    let B := ((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+    let B := ((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up
+        ℤ)).obj
       ((CochainComplex.singleFunctor Y.Modules 0).obj N)
-    let eN := (CochainComplex.singleFunctor (Spec Γ(Y, U.1)).Modules 0).map
+    let eN := (CochainComplex.singleFunctor (Spec Γ(Y, U.val)).Modules 0).map
       (tensorResolutionChartModel N U NA sN).hom ≫
       ((HomologicalComplex.singleMapHomologicalComplex
-        (Scheme.Modules.restrictFunctor U.2.fromSpec) (.up ℤ) 0).app N).inv
+        (Scheme.Modules.restrictFunctor U.property.fromSpec) (.up ℤ) 0).app N).inv
     tensorResolutionTildeTensorHom _ (P.complex.X j) NA ≫
       ((tensorRight (tilde NA)).map
         (tilde.map (P.complex.extendXIso ComplexShape.embeddingDownNat
@@ -53,20 +54,20 @@ theorem tensorResolutionChartTensor_tail {Y : Scheme.{u}}
         (tilde.map (P.complex.extendXIso ComplexShape.embeddingDownNat
             (i := j) (i' := i) rfl).inv ⊗ₘ
           ((tensorResolutionChartModel N U NA sN).hom ≫
-            (Scheme.Modules.restrictFunctor U.2.fromSpec).map
+            (Scheme.Modules.restrictFunctor U.property.fromSpec).map
               (HomologicalComplex.singleObjXSelf (.up ℤ) 0 N).inv)) ≫
         HomologicalComplex.ιMapBifunctor E B (curriedTensor _) (.up ℤ) i 0 i (by simp) := by
   dsimp only
   let E := tensorResolutionChartComplex U MA P
-  let eN := (CochainComplex.singleFunctor (Spec Γ(Y, U.1)).Modules 0).map
+  let eN := (CochainComplex.singleFunctor (Spec Γ(Y, U.val)).Modules 0).map
     (tensorResolutionChartModel N U NA sN).hom ≫
     ((HomologicalComplex.singleMapHomologicalComplex
-      (Scheme.Modules.restrictFunctor U.2.fromSpec) (.up ℤ) 0).app N).inv
+      (Scheme.Modules.restrictFunctor U.property.fromSpec) (.up ℤ) 0).app N).inv
   dsimp only [Functor.map₂CochainComplex, Functor.map₂HomologicalComplex]
   simp only [CochainComplex.mapBifunctorSingle₂Iso, Iso.trans_inv, Iso.symm_inv,
     HomologicalComplex.comp_f]
   have hflip := HomologicalComplex.mapBifunctorFlipIso_hom_naturality
-    (𝟙 E) eN (curriedTensor (Spec Γ(Y, U.1)).Modules) (.up ℤ)
+    (𝟙 E) eN (curriedTensor (Spec Γ(Y, U.val)).Modules) (.up ℤ)
   have hflipf := congrArg (fun h ↦ h.f (-(j : ℤ))) hflip
   have hflipf' := by simpa only [HomologicalComplex.comp_f] using hflipf
   dsimp [E] at hflipf'
@@ -76,31 +77,31 @@ theorem tensorResolutionChartTensor_tail {Y : Scheme.{u}}
   rw [CochainComplex.mapBifunctorSingle₁Iso_inv_f]
   simp only [Category.assoc]
   have hi := HomologicalComplex.ι_mapBifunctorMap eN (𝟙 E)
-    (curriedTensor (Spec Γ(Y, U.1)).Modules).flip (.up ℤ) 0 (-(j : ℤ))
+    (curriedTensor (Spec Γ(Y, U.val)).Modules).flip (.up ℤ) 0 (-(j : ℤ))
       (-(j : ℤ)) (by simp)
   dsimp [E] at hi
   congr 1
   unfold tensorResolutionChartComplex at hi
   unfold tensorResolutionChartComplex
   change
-      ((HomologicalComplex.single (Spec Γ(Y, U.1)).Modules (.up ℤ) 0).obj
+      ((HomologicalComplex.single (Spec Γ(Y, U.val)).Modules (.up ℤ) 0).obj
           (tilde NA)).ιMapBifunctor
-          (((tilde.functor Γ(Y, U.1)).mapHomologicalComplex (.up ℤ)).obj
+          (((tilde.functor Γ(Y, U.val)).mapHomologicalComplex (.up ℤ)).obj
             (P.complex.extend ComplexShape.embeddingDownNat))
-          (curriedTensor (Spec Γ(Y, U.1)).Modules).flip (.up ℤ) 0 (-(j : ℤ))
+          (curriedTensor (Spec Γ(Y, U.val)).Modules).flip (.up ℤ) 0 (-(j : ℤ))
             (-(j : ℤ)) (by simp) ≫
         (HomologicalComplex.mapBifunctorMap eN
-          (𝟙 (((tilde.functor Γ(Y, U.1)).mapHomologicalComplex (.up ℤ)).obj
+          (𝟙 (((tilde.functor Γ(Y, U.val)).mapHomologicalComplex (.up ℤ)).obj
             (P.complex.extend ComplexShape.embeddingDownNat)))
-          (curriedTensor (Spec Γ(Y, U.1)).Modules).flip (.up ℤ)).f (-(j : ℤ)) = _ at hi
+          (curriedTensor (Spec Γ(Y, U.val)).Modules).flip (.up ℤ)).f (-(j : ℤ)) = _ at hi
   rw [reassoc_of% hi]
-  change ((curriedTensor (Spec Γ(Y, U.1)).Modules).map _).app _ ≫ _ = _
+  change ((curriedTensor (Spec Γ(Y, U.val)).Modules).map _).app _ ≫ _ = _
   simp only [curriedTensor_map_app, Functor.flip_map_app, curriedTensor_obj_map]
   erw [HomologicalComplex.ι_mapBifunctorFlipIso_hom]
   have heN :
       (HomologicalComplex.singleObjXSelf (.up ℤ) 0 (tilde NA)).inv ≫ eN.f 0 =
         (tensorResolutionChartModel N U NA sN).hom ≫
-          (Scheme.Modules.restrictFunctor U.2.fromSpec).map
+          (Scheme.Modules.restrictFunctor U.property.fromSpec).map
             (HomologicalComplex.singleObjXSelf (.up ℤ) 0 N).inv := by
     dsimp [eN]
     simp [CochainComplex.singleFunctor,
@@ -109,8 +110,8 @@ theorem tensorResolutionChartTensor_tail {Y : Scheme.{u}}
   rw [tensorHom_def]
   simp only [← curriedTensor_map_app, ← curriedTensor_obj_map,
     CategoryTheory.Functor.map_id, NatTrans.id_app, Category.assoc]
-  have hmap := ((curriedTensor (Spec Γ(Y, U.1)).Modules).obj
-      ((((tilde.functor Γ(Y, U.1)).mapHomologicalComplex (.up ℤ)).obj
+  have hmap := ((curriedTensor (Spec Γ(Y, U.val)).Modules).obj
+      ((((tilde.functor Γ(Y, U.val)).mapHomologicalComplex (.up ℤ)).obj
         (P.complex.extend ComplexShape.embeddingDownNat)).X (-(j : ℤ)))).map_comp
     ((HomologicalComplex.singleObjXSelf (.up ℤ) 0 (tilde NA)).inv) (eN.f 0)
   erw [← reassoc_of% hmap, heN]

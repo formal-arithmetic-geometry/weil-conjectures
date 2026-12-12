@@ -35,23 +35,23 @@ theorem twist_fraction_realization
     ∃ s : (twist 𝒜 k).val.obj (op (basicOpen 𝒜 f)),
       ∀ p : basicOpen 𝒜 f,
         IsLocalization.map (M := Submonoid.powers f)
-          (T := p.1.asHomogeneousIdeal.toIdeal.primeCompl)
-          (Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) (RingHom.id A)
-          (Submonoid.powers_le.mpr p.2) z = (s.1 p).1  := by
+          (T := p.val.asHomogeneousIdeal.toIdeal.primeCompl)
+          (Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) (RingHom.id A)
+          (Submonoid.powers_le.mpr p.property) z = (s.val p).val  := by
   classical
   obtain ⟨n, y, d, hy, hd, rfl⟩ := hz
   by_cases hn : 0 ≤ k + n
   · have hy' : y ∈ 𝒜 (k + n).toNat := by simpa [hn] using hy
     have hdeg : ((k + n).toNat : ℤ) = n + k := by omega
-    have hden (p : basicOpen 𝒜 f) : (d : A) ∉ p.1.asHomogeneousIdeal.toIdeal :=
-      (Submonoid.powers_le.mpr p.2 : Submonoid.powers f ≤
-        p.1.asHomogeneousIdeal.toIdeal.primeCompl) d.2
+    have hden (p : basicOpen 𝒜 f) : (d : A) ∉ p.val.asHomogeneousIdeal.toIdeal :=
+      (Submonoid.powers_le.mpr p.property : Submonoid.powers f ≤
+        p.val.asHomogeneousIdeal.toIdeal.primeCompl) d.property
     refine ⟨⟨(fun p ↦ HomogeneousLocalization.degreePart.mk ⟨y, hy'⟩ ⟨d, hd⟩
       (hden p) hdeg), ProjectiveSpectrum.Twist.isLocallyFraction_mk hdeg
         ⟨y, hy'⟩ ⟨d, hd⟩ hden⟩, ?_⟩
     intro p
     change IsLocalization.map (M := Submonoid.powers f)
-      (T := p.1.asHomogeneousIdeal.toIdeal.primeCompl) _ (RingHom.id A) _
+      (T := p.val.asHomogeneousIdeal.toIdeal.primeCompl) _ (RingHom.id A) _
       (Localization.mk y d) = Localization.mk y ⟨d, hden p⟩
     simp only [Localization.mk_eq_mk', IsLocalization.map_mk', RingHom.id_apply]
   · have hy' : y = 0 := by simpa [hn] using hy
@@ -59,7 +59,7 @@ theorem twist_fraction_realization
     refine ⟨0, ?_⟩
     intro p
     change IsLocalization.map (M := Submonoid.powers f)
-      (T := p.1.asHomogeneousIdeal.toIdeal.primeCompl) _ (RingHom.id A) _
+      (T := p.val.asHomogeneousIdeal.toIdeal.primeCompl) _ (RingHom.id A) _
       (Localization.mk 0 d) = 0
     rw [Localization.mk_zero, map_zero]
 

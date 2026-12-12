@@ -44,6 +44,94 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
 namespace AlgebraicGeometry.Etale
 
+/-- Prefix unions of a finite family are monotone in the bound. -/
+private theorem prefix_iUnion_mono {X : Type*} {n : ℕ} (R : Fin n → Set X) {k l : ℕ}
+    (hkl : k ≤ l) :
+    (⋃ i : Fin n, ⋃ (_ : i.val < k), R i) ⊆ ⋃ i : Fin n, ⋃ (_ : i.val < l), R i := by
+  intro x hx
+  obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hx
+  obtain ⟨hi, hxi⟩ := Set.mem_iUnion.mp hi
+  exact Set.mem_iUnion.mpr ⟨i, Set.mem_iUnion.mpr ⟨lt_of_lt_of_le hi hkl, hxi⟩⟩
+
+/-- The full prefix union of a covering finite family is everything. -/
+private theorem prefix_iUnion_last {X : Type*} {n : ℕ} (R : Fin n → Set X)
+    (hRc : (⋃ i, R i) = Set.univ) (x : X) : x ∈ ⋃ i : Fin n, ⋃ (_ : i.val < n), R i := by
+  obtain ⟨i, hi⟩ := Set.mem_iUnion.mp (hRc.symm ▸ Set.mem_univ x)
+  exact Set.mem_iUnion.mpr ⟨i, Set.mem_iUnion.mpr ⟨i.isLt, hi⟩⟩
+
+/-- The difference of two consecutive prefix unions of a pairwise disjoint family. -/
+private theorem prefix_sdiff_eq {X : Type*} {n : ℕ} (R : Fin n → Set X)
+    (hRd : Pairwise (fun b c ↦ Disjoint (R b) (R c))) (i : Fin n) :
+    (⋃ k : Fin n, ⋃ (_ : k.val < i.succ.val), R k) \
+      (⋃ k : Fin n, ⋃ (_ : k.val < i.castSucc.val), R k) = R i := by
+  ext x
+  constructor
+  · rintro ⟨hx, hn⟩
+    obtain ⟨k, hk⟩ := Set.mem_iUnion.mp hx
+    obtain ⟨hk, hxk⟩ := Set.mem_iUnion.mp hk
+    have he : k = i := by
+      apply Fin.ext
+      by_contra h
+      have hlt : k.val < i.val := by have := hk; simp only [Fin.val_succ] at this; omega
+      exact hn (Set.mem_iUnion.mpr ⟨k, Set.mem_iUnion.mpr ⟨hlt, hxk⟩⟩)
+    simpa [he] using hxk
+  · intro hx
+    refine ⟨Set.mem_iUnion.mpr ⟨i, Set.mem_iUnion.mpr ⟨by simp, hx⟩⟩, ?_⟩
+    intro hn
+    obtain ⟨k, hk⟩ := Set.mem_iUnion.mp hn
+    obtain ⟨hk, hxk⟩ := Set.mem_iUnion.mp hk
+    exact Set.disjoint_left.mp (hRd (show k ≠ i by intro he; subst k; exact lt_irrefl _ hk))
+      hxk hx
+
+/-- A lisse bounded constructible finite-Tor complex on a connected scheme is locally constant
+perfect. -/
+private theorem isLocallyConstantPerfectEtaleComplex_of_lisse
+    {A : Type (u + 1)} [CommRing A] [Finite A] {S : Scheme.{u}} [ConnectedSpace S]
+    (L : DerivedCategoryModule A S) (hL : DerivedCategory.isBoundedConstructible A S L)
+    (hLisse : ∀ q : ℤ, Scheme.IsFiniteLocallyConstantSheaf
+      ((_root_.DerivedCategory.homologyFunctor
+        (Sheaf S.smallEtaleTopology (ModuleCat.{u + 1} A)) q).obj L))
+    (hTor : ∃ a b : ℤ, DerivedCategory.hasTorAmplitudeIn A S a b L) :
+    IsLocallyConstantPerfectEtaleComplex A S L := by
+  obtain ⟨E, l, r, hEl, hEr, hEfin, I, Y, f, hf, hsurj, he⟩ :=
+    etale_lisse_ctf_perfect_local_model L hL hLisse hTor
+  let 𝒰 : Scheme.Cover.{u} Scheme.etalePrecoverage S := {
+    I₀ := I
+    X := Y
+    f := f
+    mem₀ := by
+      apply (Scheme.presieve₀_mem_precoverage_iff _).mpr
+      exact ⟨fun x ↦ by obtain ⟨⟨j, y⟩, h⟩ := hsurj x; exact ⟨j, y, h⟩, hf⟩ }
+  refine ⟨𝒰, fun j ↦ ⟨_root_.DerivedCategory.Q.obj E,
+    ⟨E, l, r, hEl, hEr, hEfin, ⟨Iso.refl _⟩⟩, ?_⟩⟩
+  exact ⟨(he j).some ≪≫
+    ((constantSheaf (Y j).smallEtaleTopology (ModuleCat.{u + 1} A)).mapDerivedCategoryFactors.app
+      E).symm⟩
+
+/-- Extension by zero from the empty open of a restriction is zero. -/
+private theorem isZero_openImmersionLowerShriek_bot
+    (A : Type (u + 1)) [CommRing A] (X : Scheme.{u}) (K : DerivedCategoryModule A X) :
+    IsZero ((openImmersionLowerShriek (ModuleCat.{u + 1} A) (⊥ : X.Opens).ι).mapDerivedCategory.obj
+      ((upperStar (ModuleCat.{u + 1} A) (⊥ : X.Opens).ι).mapDerivedCategory.obj K)) := by
+  apply Functor.map_isZero
+  have : IsEmpty (⊥ : X.Opens).toScheme :=
+    ⟨fun x ↦ TopologicalSpace.Opens.mem_bot.mp x.property⟩
+  exact Functor.isZero_mapDerivedCategory_obj _ K fun _ ↦
+    Scheme.Etale.isZero_sheaf_of_isEmpty _
+
+/-- Extension by zero from the top open of a restriction recovers the complex. -/
+private theorem nonempty_openImmersionLowerShriek_top_iso
+    (A : Type (u + 1)) [CommRing A] (X : Scheme.{u}) (K : DerivedCategoryModule A X) :
+    Nonempty ((openImmersionLowerShriek (ModuleCat.{u + 1} A)
+      (⊤ : X.Opens).ι).mapDerivedCategory.obj
+      ((upperStar (ModuleCat.{u + 1} A) (⊤ : X.Opens).ι).mapDerivedCategory.obj K) ≅ K) := by
+  have : IsIso (⊤ : X.Opens).ι := inferInstanceAs (IsIso X.topIso.hom)
+  have : IsIso (openImmersionLowerShriekUpperStarAdjunction
+      (ModuleCat.{u + 1} A) (⊤ : X.Opens).ι).counit :=
+    Adjunction.counit_isIso_of_R_fully_faithful _
+  exact ⟨asIso ((derivedOpenImmersionLowerShriekUpperStarAdjunction
+    (ModuleCat.{u + 1} A) (⊤ : X.Opens).ι).counit.app K)⟩
+
 /-- A bounded constructible finite-Tor complex has a finite constructible stratification and a
 triangle tower with shifted perfect local-system quotients (Bhatt--Scholze, Definition 6.3.1 and
 Lemma 6.3.3; Stacks, Tags 09BI, 095L, 09Y5 and 005L). -/
@@ -104,14 +192,8 @@ theorem exists_etaleConstructibleStratumFiltration
   have hVn : V (Fin.last n) = ⊤ := by
     ext x
     change (x ∈ ⋃ i : Fin n, ⋃ (_ : i.val < n), R i) ↔ True
-    simp only [Set.mem_iUnion, iff_true]
-    obtain ⟨i, hi⟩ := Set.mem_iUnion.mp (hRc'.symm ▸ Set.mem_univ x)
-    exact ⟨i, i.isLt, hi⟩
-  have hVmono : Monotone V := by
-    intro k l hkl x hx
-    obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hx
-    obtain ⟨hi, hxi⟩ := Set.mem_iUnion.mp hi
-    exact Set.mem_iUnion.mpr ⟨i, Set.mem_iUnion.mpr ⟨lt_of_lt_of_le hi hkl, hxi⟩⟩
+    exact iff_true_intro (prefix_iUnion_last R hRc' x)
+  have hVmono : Monotone V := fun k l hkl ↦ prefix_iUnion_mono R (Fin.le_iff_val_le_val.mp hkl)
   -- Realize each difference as the actual closed complement inside its open prefix.
   let j (i : Fin n) := X.homOfLE (hVmono (Fin.castSucc_le_succ i))
   let D (i : Fin n) := (Scheme.IdealSheafData.vanishingIdeal
@@ -122,25 +204,7 @@ theorem exists_etaleConstructibleStratumFiltration
   let t (i : Fin n) : D i ⟶ X := c i ≫ (V i.succ).ι
   have ht (i : Fin n) : Set.range (t i) = R i := by
     have hr : Set.range (c i) = (Set.range (j i))ᶜ := (j i).range_closedComplement
-    have hd : (V i.succ : Set X) \ (V i.castSucc : Set X) = R i := by
-      ext x
-      constructor
-      · rintro ⟨hx, hn⟩
-        obtain ⟨k, hk⟩ := Set.mem_iUnion.mp hx
-        obtain ⟨hk, hxk⟩ := Set.mem_iUnion.mp hk
-        have he : k = i := by
-          apply Fin.ext
-          by_contra h
-          have hlt : k.val < i.val := by have := hk; simp only [Fin.val_succ] at this; omega
-          exact hn (Set.mem_iUnion.mpr ⟨k, Set.mem_iUnion.mpr ⟨hlt, hxk⟩⟩)
-        simpa [he] using hxk
-      · intro hx
-        refine ⟨Set.mem_iUnion.mpr ⟨i, Set.mem_iUnion.mpr ⟨by simp, hx⟩⟩, ?_⟩
-        intro hn
-        obtain ⟨k, hk⟩ := Set.mem_iUnion.mp hn
-        obtain ⟨hk, hxk⟩ := Set.mem_iUnion.mp hk
-        exact Set.disjoint_left.mp (hRd (show k ≠ i by intro he; subst k; exact lt_irrefl _ hk))
-          hxk hx
+    have hd : (V i.succ : Set X) \ (V i.castSucc : Set X) = R i := prefix_sdiff_eq R hRd i
     rw [← hd]
     ext x
     constructor
@@ -154,7 +218,7 @@ theorem exists_etaleConstructibleStratumFiltration
       have hy : (⟨x, hx⟩ : (V i.succ).toScheme) ∈ Set.range (c i) := by
         rw [hr]
         rintro ⟨y, hy⟩
-        have he : y.1 = x := by
+        have he : y.val = x := by
           simpa [j, Scheme.homOfLE_apply] using congrArg Subtype.val hy
         exact hn (he ▸ y.property)
       obtain ⟨y, hy⟩ := hy
@@ -221,20 +285,7 @@ theorem exists_etaleConstructibleStratumFiltration
   -- Package the proved finite-projective local models in the cover-based predicate.
   have hperfect (i : Fin n) : IsLocallyConstantPerfectEtaleComplex A (D i) (P i) := by
     have := hconn i
-    obtain ⟨E, l, r, hEl, hEr, hEfin, I, Y, f, hf, hsurj, he⟩ :=
-      etale_lisse_ctf_perfect_local_model (P i) (hPbc i) (hPlisse i) ⟨ta, tb, hPTor i⟩
-    let 𝒰 : Scheme.Cover.{u} Scheme.etalePrecoverage (D i) := {
-      I₀ := I
-      X := Y
-      f := f
-      mem₀ := by
-        apply (Scheme.presieve₀_mem_precoverage_iff _).mpr
-        exact ⟨fun x ↦ by obtain ⟨⟨j, y⟩, h⟩ := hsurj x; exact ⟨j, y, h⟩, hf⟩ }
-    refine ⟨𝒰, fun j ↦ ⟨_root_.DerivedCategory.Q.obj E,
-      ⟨E, l, r, hEl, hEr, hEfin, ⟨Iso.refl _⟩⟩, ?_⟩⟩
-    exact ⟨(he j).some ≪≫
-      ((constantSheaf (Y j).smallEtaleTopology (ModuleCat.{u + 1} A)).mapDerivedCategoryFactors.app
-        E).symm⟩
+    exact isLocallyConstantPerfectEtaleComplex_of_lisse (P i) (hPbc i) (hPlisse i) ⟨ta, tb, hPTor i⟩
   let F (k : Fin (n + 1)) :=
     (openImmersionLowerShriek (ModuleCat.{u + 1} A) (V k).ι).mapDerivedCategory.obj
       ((upperStar (ModuleCat.{u + 1} A) (V k).ι).mapDerivedCategory.obj K)
@@ -242,21 +293,12 @@ theorem exists_etaleConstructibleStratumFiltration
     fun _ ↦ 0, F, fun _ ↦ rfl, fun i ↦ ⟨a, b, hPbound i⟩, hperfect, ?_, ?_, ?_⟩
   · change IsZero ((openImmersionLowerShriek (ModuleCat.{u + 1} A)
       (V 0).ι).mapDerivedCategory.obj _)
-    apply Functor.map_isZero
     rw [hV0]
-    have : IsEmpty (⊥ : X.Opens).toScheme :=
-      ⟨fun x ↦ TopologicalSpace.Opens.mem_bot.mp x.2⟩
-    exact Functor.isZero_mapDerivedCategory_obj _ K fun _ ↦
-      Scheme.Etale.isZero_sheaf_of_isEmpty _
+    exact isZero_openImmersionLowerShriek_bot A X K
   · change Nonempty ((openImmersionLowerShriek (ModuleCat.{u + 1} A)
       (V (Fin.last n)).ι).mapDerivedCategory.obj _ ≅ K)
     rw [hVn]
-    have : IsIso (⊤ : X.Opens).ι := inferInstanceAs (IsIso X.topIso.hom)
-    have : IsIso (openImmersionLowerShriekUpperStarAdjunction
-        (ModuleCat.{u + 1} A) (⊤ : X.Opens).ι).counit :=
-      Adjunction.counit_isIso_of_R_fully_faithful _
-    exact ⟨asIso ((derivedOpenImmersionLowerShriekUpperStarAdjunction
-      (ModuleCat.{u + 1} A) (⊤ : X.Opens).ι).counit.app K)⟩
+    exact nonempty_openImmersionLowerShriek_top_iso A X K
   · intro i
     let G := (openImmersionLowerShriek (ModuleCat.{u + 1} A) (V i.succ).ι).mapDerivedCategory
     let L := (upperStar (ModuleCat.{u + 1} A) (V i.succ).ι).mapDerivedCategory.obj K

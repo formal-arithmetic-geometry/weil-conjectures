@@ -96,7 +96,7 @@ theorem finite_setOf_forall_SpecMap_rename_notMem {K : Type u} [Field K] {σ : T
       ∀ x : PrimeSpectrum (MvPolynomial PUnit.{u + 1} K), x ∉ V r → f ∈ x.asIdeal := by
     obtain ⟨x, hx⟩ := hV r
     obtain ⟨_, ⟨f, rfl⟩, hxf, hfV⟩ :=
-      PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hx (V r).2
+      PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hx (V r).is_open'
     refine ⟨f, ?_, fun y hy ↦ ?_⟩
     · rintro rfl
       simp at hxf
@@ -138,7 +138,7 @@ theorem finite_setOf_over_genericPoint {S : Scheme.{u}} [IrreducibleSpace S] {σ
       (V' r : Set (Spec (.of (MvPolynomial PUnit.{u + 1} (S.residueField η))))).Nonempty := by
     obtain ⟨v, hv⟩ := hV r
     have hη : η ∈ (𝔸(PUnit; S) ↘ S) '' (V r : Set 𝔸(PUnit; S)) :=
-      (genericPoint_spec S).mem_open_set_iff (AffineSpace.isOpenMap_over _ _ (V r).2) |>.mpr
+      (genericPoint_spec S).mem_open_set_iff (AffineSpace.isOpenMap_over _ _ (V r).is_open') |>.mpr
         ⟨_, trivial, v, hv, rfl⟩
     obtain ⟨v', hv', hv'η⟩ := hη
     obtain ⟨pt⟩ : Nonempty (Spec (S.residueField η)) := inferInstance
@@ -188,7 +188,7 @@ theorem exists_isFinite_morphismRestrict_of_range_subset {S Y : Scheme.{u}} [IsI
   have hC : IsClosed C := by
     refine (isOpen_iUnion fun α ↦ isOpen_iUnion fun r ↦ ?_).isClosed_compl
     exact (U α).ι.isOpenEmbedding.isOpenMap _
-      ((V α r).2.preimage (e α ≫ AffineSpace.reindex (fun _ : PUnit ↦ r) S).continuous)
+      ((V α r).is_open'.preimage (e α ≫ AffineSpace.reindex (fun _ : PUnit ↦ r) S).continuous)
   have hres {X T : Scheme.{u}} (f : X ⟶ T) (W : T.Opens) (x : (f ⁻¹ᵁ W).toScheme) :
       W.ι ((f ∣_ W) x) = f ((f ⁻¹ᵁ W).ι x) := by
     rw [← Scheme.Hom.comp_apply, morphismRestrict_ι, Scheme.Hom.comp_apply]
@@ -212,7 +212,7 @@ theorem exists_isFinite_morphismRestrict_of_range_subset {S Y : Scheme.{u}} [IsI
       refine (hη.preimage I.subschemeι.isClosedEmbedding.injective.injOn).subset fun z hz ↦ ?_
       exact ⟨hrange ▸ ⟨z, rfl⟩, hz⟩
   refine ⟨W, ⟨_, hηW⟩, fun Z i _ hiC ↦ ?_⟩
-  have hfib (w : W) : (C ∩ p ⁻¹' {w.1}).Finite := by
+  have hfib (w : W) : (C ∩ p ⁻¹' {w.val}).Finite := by
     refine ((Scheme.Hom.finite_preimage_singleton ((I.subschemeι ≫ p) ∣_ W) w).image
       (((I.subschemeι ≫ p) ⁻¹ᵁ W).ι ≫ I.subschemeι)).subset ?_
     rintro y ⟨hyC, hyw⟩
@@ -220,7 +220,7 @@ theorem exists_isFinite_morphismRestrict_of_range_subset {S Y : Scheme.{u}} [IsI
     have hzW : z ∈ (I.subschemeι ≫ p) ⁻¹ᵁ W := by
       change p (I.subschemeι z) ∈ W
       rw [hyw]
-      exact w.2
+      exact w.property
     refine ⟨⟨z, hzW⟩, Subtype.ext ?_, rfl⟩
     exact (hres _ W ⟨z, hzW⟩).trans hyw
   have : LocallyQuasiFinite ((i ≫ p) ∣_ W) := by
@@ -229,7 +229,7 @@ theorem exists_isFinite_morphismRestrict_of_range_subset {S Y : Scheme.{u}} [IsI
       (i.isClosedEmbedding.injective.comp
         ((i ≫ p) ⁻¹ᵁ W).ι.isOpenEmbedding.injective).injOn).subset
       fun z hz ↦ ⟨hiC ⟨_, rfl⟩, ?_⟩
-    change p (i (((i ≫ p) ⁻¹ᵁ W).ι z)) = w.1
+    change p (i (((i ≫ p) ⁻¹ᵁ W).ι z)) = w.val
     rw [← Scheme.Hom.comp_apply i p, ← hres, hz]
     rfl
   exact IsFinite.of_isProper_of_locallyQuasiFinite _

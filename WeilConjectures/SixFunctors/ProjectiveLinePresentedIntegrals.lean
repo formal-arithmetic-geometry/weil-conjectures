@@ -216,14 +216,12 @@ theorem presentedFiniteP1Datum_integral_comparison
   · unfold SfDiagonalKernel.traceFirst
     rw [htrace]
     have h := hcoordinate false
-    unfold SfP1Transport.diagonalUnit SfP1Transport.coordinateTrace
-      SfP1Transport.projection at h
-    exact h
+    unfold SfP1Transport.diagonalUnit SfP1Transport.coordinateTrace at h
+    with_unfolding_all exact h
   · unfold SfDiagonalKernel.traceSecond
     rw [htrace]
     have h := hcoordinate true
-    unfold SfP1Transport.diagonalUnit SfP1Transport.coordinateTrace
-      SfP1Transport.projection at h
-    exact h
+    unfold SfP1Transport.diagonalUnit SfP1Transport.coordinateTrace at h
+    with_unfolding_all exact h
 
 end AlgebraicGeometry.Etale

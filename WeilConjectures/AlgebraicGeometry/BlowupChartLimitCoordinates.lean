@@ -120,7 +120,7 @@ theorem maximalIdeal_eq_span_of_etale {k : Type u} [Field k] {A R : Type u} [Com
     exact Ideal.le_comap_map
   let ρ' : Localization.AtPrime q →+* R := IsLocalization.lift (M := q.primeCompl)
     (S := Localization.AtPrime q) (g := ρ) (fun s ↦ by
-      have : ρ s ∉ maximalIdeal R := fun h ↦ s.2 (by
+      have : ρ s ∉ maximalIdeal R := fun h ↦ s.property (by
         have h' : (s : A) ∈ (maximalIdeal R).comap ρ := h
         rwa [hcomap] at h')
       exact IsLocalRing.notMem_maximalIdeal.mp this)
@@ -157,13 +157,13 @@ lemma etale_strictHenselizationAffineDiagram_map {X : Scheme.{u}} {Ω : Type u} 
     {i j : (SmallModel.{u} (strictHenselizationNeighbourhoods s))ᵒᵖ}
     (f : i ⟶ j) : ((strictHenselizationAffineDiagram s).map f).hom.Etale := by
   let g := ((AffineEtale.Spec X).map
-    ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.map f.unop).1).left
+    ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.map f.unop).hom).left
   have hg : Etale g := inferInstance
   have : IsAffine ((AffineEtale.Spec X).obj
-      ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j.unop).1).left :=
+      ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j.unop).obj).left :=
     inferInstanceAs (IsAffine (Spec _))
   have : IsAffine ((AffineEtale.Spec X).obj
-      ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj i.unop).1).left :=
+      ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj i.unop).obj).left :=
     inferInstanceAs (IsAffine (Spec _))
   exact HasRingHomProperty.appTop (P := @Etale) g hg
 
@@ -229,13 +229,13 @@ theorem exists_etaleCoordinates_strictHenselization [SmoothOfRelativeDimension 2
   let n : N := (AffineEtale.Spec S.left ⋙ (pointSmallEtale t).fiber).elementsMk a y
   let j₀ := rep.objPreimage n
   let η := rep.objObjPreimageIso n
-  let h := ((AffineEtale.Spec S.left).map η.hom.1).left
-  have hh : h ≫ i = ((AffineEtale.Spec S.left).obj (rep.obj j₀).1).hom := η.hom.1.w
-  let Rj : CommRingCat.{u} := (rep.obj j₀).1.left.unop
+  let h := ((AffineEtale.Spec S.left).map η.hom.hom).left
+  have hh : h ≫ i = ((AffineEtale.Spec S.left).obj (rep.obj j₀).obj).hom := η.hom.hom.w
+  let Rj : CommRingCat.{u} := (rep.obj j₀).obj.left.unop
   let ψ : R₀ ⟶ Rj := Spec.preimage h
   let θ : Rj ⟶ strictHenselization t :=
     (Scheme.ΓSpecIso Rj).inv ≫ (smallStrictHenselizationCocone t).ι.app (Opposite.op j₀)
-  have hθ : Spec.map θ ≫ ((AffineEtale.Spec S.left).obj (rep.obj j₀).1).hom =
+  have hθ : Spec.map θ ≫ ((AffineEtale.Spec S.left).obj (rep.obj j₀).obj).hom =
       strictLocalizationToBase t := by
     rw [Spec.map_comp, Category.assoc]
     exact strictHenselizationStructuralMap_eq t j₀

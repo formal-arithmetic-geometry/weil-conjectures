@@ -203,10 +203,10 @@ private theorem strict_pointed_hom_ext
   let c := fun j : SmallModel.{u} (strictHenselizationNeighbourhoods y) ↦
     (strictHenselizationCone y).π.app (Opposite.op (Opposite.op j)) ≫
       (Spec (Opposite.unop ((equivSmallModel.{u}
-        (strictHenselizationNeighbourhoods y)).inverse.obj j).1.left)).isoSpec.inv
+        (strictHenselizationNeighbourhoods y)).inverse.obj j).obj.left)).isoSpec.inv
   let p := fun j : SmallModel.{u} (strictHenselizationNeighbourhoods y) ↦
     ((AffineEtale.Spec Y).obj ((equivSmallModel.{u}
-      (strictHenselizationNeighbourhoods y)).inverse.obj j).1).hom
+      (strictHenselizationNeighbourhoods y)).inverse.obj j).obj).hom
   have hc (j) : c j ≫ p j = strictHenselizationStructuralMap y := by
     simpa only [c, p, isoSpec_Spec_inv, Category.assoc] using!
       ((exists_strictHenselizationStructuralMap y).choose_spec j)
@@ -214,7 +214,7 @@ private theorem strict_pointed_hom_ext
   apply hl.hom_ext
   intro j
   apply (cancel_mono (Spec (Opposite.unop ((equivSmallModel.{u}
-    (strictHenselizationNeighbourhoods y)).inverse.obj j.unop.unop).1.left)).isoSpec.inv).1
+    (strictHenselizationNeighbourhoods y)).inverse.obj j.unop.unop).obj.left)).isoSpec.inv).1
   change f ≫ c j.unop.unop = g ≫ c j.unop.unop
   apply etalePointedMapRigidity β (p j.unop.unop)
   · simpa only [Category.assoc, hc] using! hbase

@@ -135,8 +135,8 @@ theorem coherent_kernel_intersection_finiteType
   let H := SheafOfModules.pushforwardPushforwardEquivalence.{u}
     (Over.iteratedSliceEquiv D)
     (S := (X.ringCatSheaf.over W).over D) (R := X.ringCatSheaf.over D.left) (𝟙 _) (𝟙 _)
-    (by ext : 2; exact X.ringCatSheaf.1.map_id _)
-    (by ext : 2; exact X.ringCatSheaf.1.map_id _)
+    (by ext : 2; exact X.ringCatSheaf.obj.map_id _)
+    (by ext : 2; exact X.ringCatSheaf.obj.map_id _)
   have (B : Over D) : (Over.post (Over.iteratedSliceEquiv D).functor).IsContinuous
       ((((Opens.grothendieckTopology X).over W).over D).over B)
       (((Opens.grothendieckTopology X).over D.left).over

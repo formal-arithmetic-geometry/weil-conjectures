@@ -40,11 +40,11 @@ theorem spRootBasisTowerComparison
         a • (Scheme.purTwistRootsModule X ℓ n).val.map V.unop.hom.op (ζ n))
     (E : PadicAlgCl.FiniteIntermediateField ℓ) :
     Nonempty (spIntegralTwistSystem X ℓ E ⋙ spRootBasisSliceSections X
-        (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X) W ≅
+        (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X) W ≅
       spEllCoefficientSystem X ℓ E ⋙ spRootBasisSliceSections X
-        (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X) W) := by
+        (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X) W) := by
   classical
-  let R := condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X
+  let R := condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X
   let S := spRootBasisSliceSections X R W
   let C := spEllCoefficientSystem X ℓ E ⋙ S
   let T := spIntegralTwistSystem X ℓ E ⋙ S

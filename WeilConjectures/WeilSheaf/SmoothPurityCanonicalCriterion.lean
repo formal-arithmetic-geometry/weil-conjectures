@@ -30,14 +30,14 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
 
 /-- An equality with each prescribed finite orientation gives the integral normalization. -/
 theorem isIntegralSmoothOrientation_of_reduction_map_eq
-    (φ : (shiftFunctor (Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) (2 * d : ℤ)).obj
-        (integralTateTwistBoundedConstructible ℓ E.1 X.hom d) ⟶
-      (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 f).obj (𝟙_ _))
-    (h : ∀ n : ℕ, (boundedConstructibleIntegersModPowReduction X.left ℓ E.1 (n + 1)).map φ =
+    (φ : (shiftFunctor (Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) (2 * d : ℤ)).obj
+        (integralTateTwistBoundedConstructible ℓ E.val X.hom d) ⟶
+      (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val f).obj (𝟙_ _))
+    (h : ∀ n : ℕ, (boundedConstructibleIntegersModPowReduction X.left ℓ E.val (n + 1)).map φ =
       (canonicalFiniteIntegralOrientationIso ℓ E f d (n + 1)).hom) :
     IsIntegralSmoothOrientation ℓ E f d φ := by
   intro n
-  refine Eq.trans (congrArg (finiteEtaleReading ℓ E.1 (n + 1) X).map (h n)) ?_
+  refine Eq.trans (congrArg (finiteEtaleReading ℓ E.val (n + 1) X).map (h n)) ?_
   exact_mod_proofs (canonicalFiniteIntegralOrientationIso_map_hom ℓ E f d (n + 1))
 
 end AlgebraicGeometry.ProEtale.CondensedRing

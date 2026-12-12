@@ -62,7 +62,6 @@ private theorem fixed_lift_exists {X S T : Scheme.{u}} (s : X ⟶ S) (h : X ⟶ 
     apply pullback.hom_ext <;> simp [Category.assoc, hg₁, hg₂, ha]
   exact ⟨pullback.lift a a w, pullback.lift_fst _ _ _⟩
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem fixed_quotient_lift {B : Type u} [CommRing B] (φ : B →+* B)
     (I : Ideal B) (hI : I = Ideal.span (Set.range (fun b : B ↦ φ b - b)))
     {T : Scheme.{u}} (a : T ⟶ Spec (.of B))
@@ -94,7 +93,6 @@ private theorem fixed_quotient_equalizes {B : Type u} [CommRing B] (φ : B →+*
   rw [hI]
   exact Ideal.subset_span ⟨b, rfl⟩
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem fixed_chart_exists {X S : Scheme.{u}} (s : X ⟶ S) (h : X ⟶ X)
     (g : X ⟶ pullback s s) (hg₁ : g ≫ pullback.fst s s = 𝟙 X)
     (hg₂ : g ≫ pullback.snd s s = h)
@@ -128,7 +126,6 @@ private theorem fixed_chart_exists {X S : Scheme.{u}} (s : X ⟶ S) (h : X ⟶ X
   · apply (cancel_mono (pullback.snd i c)).mp
     simp only [Category.assoc, hu, hv, Category.id_comp]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem field_germ_iso (k : Type u) [Field k] (a : Spec (.of k)) :
     IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ (Spec (.of k)).presheaf.Γgerm a) := by
   change IsIso (StructureSheaf.toStalk k a)
@@ -137,7 +134,41 @@ private theorem field_germ_iso (k : Type u) [Field k] (a : Spec (.of k)) :
   apply Field.localization_map_bijective (M := a.asIdeal.primeCompl)
   exact fun h ↦ h (Ideal.zero_mem _)
 
-set_option backward.isDefEq.respectTransparency false in
+/-- A rational point whose closed point lies in an open immersion factors through it. -/
+private theorem exists_lift_of_mem_range (k : Type u) [Field k] {X Y : Scheme.{u}}
+    (x₀ : Spec (.of k) ⟶ X) (c : Y ⟶ X) [IsOpenImmersion c] (z : Spec (.of k))
+    (hz : x₀ z ∈ Set.range c) : ∃ a : Spec (.of k) ⟶ Y, a ≫ c = x₀ := by
+  have hr : Set.range x₀ ⊆ Set.range c := by
+    rintro _ ⟨d, rfl⟩
+    simpa only [Subsingleton.elim d z] using hz
+  exact ⟨IsOpenImmersion.lift c x₀ hr, IsOpenImmersion.lift_fac _ _ _⟩
+
+/-- A scheme over a field has field stalks, of length one, at the image of a rational section. -/
+private theorem germ_isIso_and_length_of_section (k : Type u) [Field k] {E : Scheme.{u}}
+    (f : E ⟶ Spec (.of k)) (y : Spec (.of k) ⟶ E) [IsOpenImmersion y]
+    (hys : y ≫ f = 𝟙 _) (a : Spec (.of k)) :
+    IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ E.presheaf.Γgerm (y a)) ∧
+      Module.length (E.presheaf.stalk (y a)) (E.presheaf.stalk (y a)) = 1 := by
+  let α := (Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ E.presheaf.Γgerm (y a)
+  have fac : α ≫ y.stalkMap a =
+      (Scheme.ΓSpecIso (.of k)).inv ≫ (Spec (.of k)).presheaf.Γgerm a := by
+    dsimp [α]
+    change (Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫
+      E.presheaf.germ ⊤ (y a) (by trivial) ≫ y.stalkMap a = _
+    rw [Scheme.Hom.germ_stalkMap]
+    simp only [Scheme.Hom.preimage_top]
+    simpa only [Scheme.Hom.appTop, Scheme.Hom.comp_appTop, Scheme.Hom.id_appTop,
+      Category.id_comp, Category.assoc, TopCat.Presheaf.Γgerm] using
+        congrArg (fun t ↦ (Scheme.ΓSpecIso (.of k)).inv ≫
+        t.appTop ≫ (Spec (.of k)).presheaf.Γgerm a) hys
+  have : IsIso (α ≫ y.stalkMap a) := by rw [fac]; exact field_germ_iso k a
+  have : IsIso α := IsIso.of_isIso_comp_right α (y.stalkMap a)
+  refine ⟨this, ?_⟩
+  have hf : IsField (E.presheaf.stalk (y a)) :=
+    (asIso α).commRingCatIsoToRingEquiv.symm.toMulEquiv.isField (Field.toIsField k)
+  let := hf.toField
+  exact Module.length_eq_one _ _
+
 /-- Descent of evaluation-normalized affine equalizer charts to the canonical finite disjoint
 union of fixed rational points, including its finite étale structure and length-one stalks. -/
 theorem equalizer_point_chart_descent
@@ -211,11 +242,7 @@ theorem equalizer_point_chart_descent
   let t : Spec (.of k) := IsLocalRing.closedPoint k
   have point_chart (p : P) : ∃ j, p ∈ Pj j := by
     obtain ⟨j, hj⟩ := hc (x p t)
-    refine ⟨j, (hPj j p).2 ?_⟩
-    have hr : Set.range (x p) ⊆ Set.range (c j) := by
-      rintro _ ⟨z, rfl⟩
-      simpa only [Subsingleton.elim z t] using hj
-    exact ⟨IsOpenImmersion.lift (c j) (x p) hr, IsOpenImmersion.lift_fac _ _ _⟩
+    exact ⟨j, (hPj j p).2 (exists_lift_of_mem_range k (x p) (c j) t hj)⟩
   have fin : Finite P := by
     apply Finite.of_surjective (fun p : Σ j, Pj j ↦ p.2.val)
     intro p
@@ -277,14 +304,9 @@ theorem equalizer_point_chart_descent
     rintro z ⟨a, ha⟩ ⟨b, hb⟩
     obtain ⟨j, c₀, hc₀⟩ := hc (i z)
     have memj (p' : P) (a' : Spec (.of k)) (h' : y p' a' = z) : p' ∈ Pj j := by
-      apply (hPj j p').2
-      have hr : Set.range (x p') ⊆ Set.range (c j) := by
-        rintro _ ⟨d, rfl⟩
-        have heq : x p' d = i z := by
-          rw [← hy p', Scheme.Hom.comp_apply, Subsingleton.elim d a', h']
-        rw [heq]
-        exact ⟨c₀, hc₀⟩
-      exact ⟨IsOpenImmersion.lift (c j) (x p') hr, IsOpenImmersion.lift_fac _ _ _⟩
+      refine (hPj j p').2 (exists_lift_of_mem_range k (x p') (c j) a' ?_)
+      rw [← hy p', Scheme.Hom.comp_apply, h']
+      exact ⟨c₀, hc₀⟩
     let p' : Pj j := ⟨p, memj p a ha⟩
     let r' : Pj j := ⟨r, memj r b hb⟩
     have heq : (Sigma.ι (fun _ : Pj j ↦ Spec (.of k)) p' ≫ vj j ≫
@@ -306,11 +328,7 @@ theorem equalizer_point_chart_descent
     simpa only [← Scheme.Hom.comp_apply, q, Sigma.ι_comp_desc] using ha
   have : IsIso q := (isIso_iff_isOpenImmersion_and_surjective q).2 ⟨‹_›, ‹_›⟩
   refine ⟨q, hq, ?_, ‹IsIso q›, ?_, ?_, ?_, ?_⟩
-  · intro q' hq'
-    apply (cancel_mono i).mp
-    apply Sigma.hom_ext
-    intro p
-    exact (hq' p).trans (hq p).symm
+  · exact fun q' hq' ↦ (cancel_mono i).mp (Sigma.hom_ext _ _ fun p ↦ (hq' p).trans (hq p).symm)
   · refine ⟨e, he, ?_, ?_⟩
     · intro j
       apply Sigma.hom_ext
@@ -338,9 +356,8 @@ theorem equalizer_point_chart_descent
     have : IsFinite (Spec.map (CommRingCat.ofHom (algebraMap k (P → k)))) := by
       rw [IsFinite.SpecMap_iff]
       exact RingHom.finite_algebraMap.mpr inferInstance
-    have : IsFinite (q ≫ (i ≫ s)) := by rw [str]; infer_instance
-    have : IsFinite (inv q ≫ (q ≫ (i ≫ s))) := inferInstance
-    simpa only [← Category.assoc, IsIso.inv_hom_id, Category.id_comp] using this
+    exact (MorphismProperty.cancel_left_of_respectsIso @IsFinite q (i ≫ s)).mp
+      (by rw [str]; infer_instance)
   · have str : q ≫ (i ≫ s) = Sigma.desc (fun _ : P ↦
         Spec.map (CommRingCat.ofHom (algebraMap k k))) := by
       apply Sigma.hom_ext
@@ -348,34 +365,13 @@ theorem equalizer_point_chart_descent
       change Sigma.ι (fun _ : P ↦ Spec (.of k)) p ≫ Sigma.desc y ≫ i ≫ s = _
       rw [Sigma.ι_comp_desc_assoc, ← Category.assoc, hy, hxs, Sigma.ι_comp_desc]
       exact (Spec.map_id (.of k)).symm
-    have : Etale (q ≫ (i ≫ s)) := by
-      rw [str]
-      exact etale_sigmaDesc_spec_of_finite_separable k P (fun _ ↦ k)
-    have : Etale (inv q ≫ (q ≫ (i ≫ s))) := inferInstance
-    simpa only [← Category.assoc, IsIso.inv_hom_id, Category.id_comp] using this
+    exact (MorphismProperty.cancel_left_of_respectsIso @Etale q (i ≫ s)).mp
+      (by rw [str]; exact etale_sigmaDesc_spec_of_finite_separable k P (fun _ ↦ k))
   · intro z
     -- On each open summand the structural stalk map is the field localization map.
     obtain ⟨p, a, rfl⟩ := hy_surj z
-    let f : E ⟶ Spec (.of k) := i ≫ s
-    let α := (Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ E.presheaf.Γgerm (y p a)
-    have fac : α ≫ (y p).stalkMap a =
-        (Scheme.ΓSpecIso (.of k)).inv ≫ (Spec (.of k)).presheaf.Γgerm a := by
-      dsimp [α]
-      change (Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫
-        E.presheaf.germ ⊤ (y p a) (by trivial) ≫ (y p).stalkMap a = _
-      rw [Scheme.Hom.germ_stalkMap]
-      simp only [Scheme.Hom.preimage_top]
-      have hys : y p ≫ f = 𝟙 _ := by dsimp [f]; rw [← Category.assoc, hy, hxs]
-      simpa only [Scheme.Hom.appTop, Scheme.Hom.comp_appTop, Scheme.Hom.id_appTop,
-        Category.id_comp, Category.assoc, TopCat.Presheaf.Γgerm] using
-          congrArg (fun t ↦ (Scheme.ΓSpecIso (.of k)).inv ≫
-          t.appTop ≫ (Spec (.of k)).presheaf.Γgerm a) hys
-    have : IsIso (α ≫ (y p).stalkMap a) := by rw [fac]; exact field_germ_iso k a
-    have : IsIso α := IsIso.of_isIso_comp_right α ((y p).stalkMap a)
-    refine ⟨this, ?_⟩
-    have hf : IsField (E.presheaf.stalk (y p a)) :=
-      (asIso α).commRingCatIsoToRingEquiv.symm.toMulEquiv.isField (Field.toIsField k)
-    let := hf.toField
-    exact Module.length_eq_one _ _
+    have := hy_open p
+    exact germ_isIso_and_length_of_section k (i ≫ s) (y p)
+      (by rw [← Category.assoc, hy, hxs]) a
 
 end AlgebraicGeometry

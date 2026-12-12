@@ -59,28 +59,28 @@ theorem FramedLift.isIsomorphic_iff (z z' : FramedLift hT hS U) :
     WithSection.IsIsomorphic z.toPair z'.toPair ↔
       ∃ x : E.obj.obj (op T),
         d.hom.app (op T) x = z'.1 - z.1 ∧
-        E.obj.map (hT.from U).op x = z'.2.1 - z.2.1 := by
+        E.obj.map (hT.from U).op x = z'.2.val - z.2.val := by
   constructor
   · rintro ⟨e, he⟩
     dsimp only [FramedLift.toPair] at e he
     have hn {A B : Cᵒᵖ} (f : A ⟶ B)
         (y : (lifts hT hS z.1).sheaf.obj.obj A) :
-        (e.iso.hom.hom.app B ((lifts hT hS z.1).sheaf.obj.map f y)).1 =
-          E.obj.map f (e.iso.hom.hom.app A y).1 := by
+        (e.iso.hom.hom.app B ((lifts hT hS z.1).sheaf.obj.map f y)).val =
+          E.obj.map f (e.iso.hom.hom.app A y).val := by
       rw [← ConcreteCategory.comp_apply, e.iso.hom.hom.naturality]
       rfl
     obtain ⟨x, hx⟩ := exists_section_of_invariant (lifts hT hS z.1)
       ((sheafCompose J (forget _)).obj E) hT
-      (fun A y ↦ (show E.obj.obj A from (e.iso.hom.hom.app A y).1) -
-        (show E.obj.obj A from y.1))
+      (fun A y ↦ (show E.obj.obj A from (e.iso.hom.hom.app A y).val) -
+        (show E.obj.obj A from y.val))
       (fun A B f y ↦ by
         change E.obj.map f (_ - _) = _
         rw [map_sub, hn]
         rfl)
       (fun A g y ↦ by
         rw [e.map_vadd]
-        change (show E.obj.obj A from (e.iso.hom.hom.app A y).1) + ι.hom.app A g -
-          ((show E.obj.obj A from y.1) + ι.hom.app A g) = _
+        change (show E.obj.obj A from (e.iso.hom.hom.app A y).val) + ι.hom.app A g -
+          ((show E.obj.obj A from y.val) + ι.hom.app A g) = _
         abel)
     refine ⟨x, ?_, ?_⟩
     · apply ext_of_nonempty (lifts hT hS z.1) ((sheafCompose J (forget _)).obj Q)
@@ -92,13 +92,13 @@ theorem FramedLift.isIsomorphic_iff (z z' : FramedLift hT hS U) :
       erw [← ConcreteCategory.comp_apply, ← d.hom.naturality, ConcreteCategory.comp_apply]
       change d.hom.app (op A) (E.obj.map _ x) = _
       have hxy := hx (op A) y
-      change (show E.obj.obj (op A) from (e.iso.hom.hom.app (op A) y).1) -
-        (show E.obj.obj (op A) from y.1) =
+      change (show E.obj.obj (op A) from (e.iso.hom.hom.app (op A) y).val) -
+        (show E.obj.obj (op A) from y.val) =
         E.obj.map (hT.from A).op x at hxy
       rw [← hxy, map_sub, map_sub, lifts_val, lifts_val]
     · have hh := hx (op U) z.2
-      change (show E.obj.obj (op U) from (e.iso.hom.hom.app (op U) z.2).1) -
-        (show E.obj.obj (op U) from z.2.1) =
+      change (show E.obj.obj (op U) from (e.iso.hom.hom.app (op U) z.2).val) -
+        (show E.obj.obj (op U) from z.2.val) =
         E.obj.map (hT.from U).op x at hh
       rw [he] at hh
       exact hh.symm
@@ -106,15 +106,15 @@ theorem FramedLift.isIsomorphic_iff (z z' : FramedLift hT hS U) :
     let f : (lifts hT hS z.1).sheaf ⟶ (lifts hT hS z'.1).sheaf :=
       ObjectProperty.homMk
         { app A := TypeCat.ofHom fun y ↦
-            ⟨(show E.obj.obj A from y.1) + E.obj.map (hT.from A.unop).op x, by
+            ⟨(show E.obj.obj A from y.val) + E.obj.map (hT.from A.unop).op x, by
               change d.hom.app A (_ + _) = Q.obj.map _ z'.1
               rw [map_add, lifts_val, ← ConcreteCategory.comp_apply, d.hom.naturality,
                 ConcreteCategory.comp_apply, hx, ← map_add, add_sub_cancel]⟩
           naturality A B f := by
             ext y
             apply Subtype.ext
-            change E.obj.map f y.1 + E.obj.map (hT.from B.unop).op x =
-              E.obj.map f ((show E.obj.obj A from y.1) +
+            change E.obj.map f y.val + E.obj.map (hT.from B.unop).op x =
+              E.obj.map f ((show E.obj.obj A from y.val) +
                 E.obj.map (hT.from A.unop).op x)
             rw [map_add, ← ConcreteCategory.comp_apply, ← E.obj.map_comp]
             have hh : (hT.from B.unop).op = (hT.from A.unop).op ≫ f := by
@@ -122,11 +122,11 @@ theorem FramedLift.isIsomorphic_iff (z z' : FramedLift hT hS U) :
             rw [hh] }
     refine ⟨Iso.ofHom f (fun A g y ↦ ?_), ?_⟩
     · apply Subtype.ext
-      change (show E.obj.obj A from y.1) + ι.hom.app A g + _ =
-        (show E.obj.obj A from y.1) + _ + ι.hom.app A g
+      change (show E.obj.obj A from y.val) + ι.hom.app A g + _ =
+        (show E.obj.obj A from y.val) + _ + ι.hom.app A g
       abel
     · apply Subtype.ext
-      change (show E.obj.obj (op U) from z.2.1) + E.obj.map (hT.from U).op x = z'.2.1
+      change (show E.obj.obj (op U) from z.2.val) + E.obj.map (hT.from U).op x = z'.2.val
       rw [hU, add_sub_cancel]
 
 /-- The zero quotient section with its zero lift.
@@ -187,7 +187,7 @@ noncomputable def FramedLift.classEquiv [Injective E] :
 Source: Stacks Project, Tag 03AJ, lifting-torsor construction. -/
 def liftsEmbedding (s : Q.obj.obj (op T)) :
     (lifts hT hS s).sheaf.obj ⟶ E.obj ⋙ forget AddCommGrpCat.{w} where
-  app _A := TypeCat.ofHom (fun y => y.1)
+  app _A := TypeCat.ofHom (fun y => y.val)
   naturality _ _ _ := rfl
 
 omit [HasSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}] in

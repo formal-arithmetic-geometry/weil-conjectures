@@ -40,6 +40,7 @@ theorem injective_brauer_pullback_finite_modification {k : Type u} [Field k]
   have hedge := (Etale.bijective_edgeMap_of_isFinite ν Y.gmSheaf 2).injective
   have hcomp := hedge.comp hinj
   convert hcomp using 1
+  · rfl
   funext x
   dsimp only [Function.comp_apply]
   rw [Etale.cohomologyMap_map, Scheme.upperStarGmSheafToGmSheaf,

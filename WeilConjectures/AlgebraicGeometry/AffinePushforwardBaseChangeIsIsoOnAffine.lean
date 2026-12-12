@@ -102,7 +102,7 @@ theorem affinePushforward_baseChange_app_bijective {X S X' S' : Scheme.{u}}
       (Set.range (fun W : C ↦ (W : S'.Opens))) := by
     simpa only [Subtype.range_coe] using hC
   have : IsIso psi := TopCat.Sheaf.isIso_iff_isIso_basis hB fun W ↦
-    (ConcreteCategory.isIso_iff_bijective _).2 (hlocal W W.2)
+    (ConcreteCategory.isIso_iff_bijective _).2 (hlocal W W.property)
   intro V _
   exact ConcreteCategory.bijective_of_isIso (psi.hom.app (op V))
 

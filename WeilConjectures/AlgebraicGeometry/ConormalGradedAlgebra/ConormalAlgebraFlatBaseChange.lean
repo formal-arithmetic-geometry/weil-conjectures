@@ -96,15 +96,15 @@ def IsBaseChangeMap (A : Presentation i) (A' : Presentation i')
         (((Classical.choose (exists_tensorPullbackAdjunction f)).unit.app
           A'.algebra.toModule).val.app (op V) a) = ρ.hom.app (op V) a) ∧
     (∀ n : ℕ, (tensorPullback f).map (A'.inclusion n) ≫ c = d n ≫ A.inclusion n) ∧
-    (∀ (U : X.affineOpens) (U' : X'.affineOpens) (H : U.1 ≤ g ⁻¹ᵁ U'.1)
-      (n : ℕ) (a : (power i' n).val.obj (op U'.1)) (r : Γ(X, U.1)),
-      ∃ b : (power i n).val.obj (op U.1),
-        (powerInclusion i n).val.app (op U.1) b =
-          g.appLE U'.1 U.1 H ((powerInclusion i' n).val.app (op U'.1) a) * r ∧
-        i.app U.1 r •
+    (∀ (U : X.affineOpens) (U' : X'.affineOpens) (H : U.val ≤ g ⁻¹ᵁ U'.val)
+      (n : ℕ) (a : (power i' n).val.obj (op U'.val)) (r : Γ(X, U.val)),
+      ∃ b : (power i n).val.obj (op U.val),
+        (powerInclusion i n).val.app (op U.val) b =
+          g.appLE U'.val U.val H ((powerInclusion i' n).val.app (op U'.val) a) * r ∧
+        i.app U.val r •
           (piece i n).val.map (homOfLE (i.preimage_mono H)).op
-            ((adjointPiece i i' g f h n (d n)).val.app (op U'.1) a) =
-          representative i n U.1 b) ∧
+            ((adjointPiece i i' g f h n (d n)).val.app (op U'.val) a) =
+          representative i n U.val b) ∧
     (d 0 ≫ tensorPullbackObjUnitToUnit i =
       (tensorPullback f).map (tensorPullbackObjUnitToUnit i') ≫
         tensorPullbackObjUnitToUnit f) ∧
@@ -259,14 +259,14 @@ private theorem representative_smul (n : ℕ) (U : X.Opens) (r : Γ(X, U))
 
 private def PieceFormula (n : ℕ)
     (d : (tensorPullback f).obj (piece i' n) ⟶ piece i n) : Prop :=
-  ∀ (U : X.affineOpens) (U' : X'.affineOpens) (H : U.1 ≤ g ⁻¹ᵁ U'.1)
-    (a : (power i' n).val.obj (op U'.1)) (r : Γ(X, U.1)),
-    ∃ b : (power i n).val.obj (op U.1),
-      (powerInclusion i n).val.app (op U.1) b =
-        g.appLE U'.1 U.1 H ((powerInclusion i' n).val.app (op U'.1) a) * r ∧
-      i.app U.1 r • (piece i n).val.map (homOfLE (i.preimage_mono H)).op
-        ((adjointPiece i i' g f h n d).val.app (op U'.1) a) =
-          representative i n U.1 b
+  ∀ (U : X.affineOpens) (U' : X'.affineOpens) (H : U.val ≤ g ⁻¹ᵁ U'.val)
+    (a : (power i' n).val.obj (op U'.val)) (r : Γ(X, U.val)),
+    ∃ b : (power i n).val.obj (op U.val),
+      (powerInclusion i n).val.app (op U.val) b =
+        g.appLE U'.val U.val H ((powerInclusion i' n).val.app (op U'.val) a) * r ∧
+      i.app U.val r • (piece i n).val.map (homOfLE (i.preimage_mono H)).op
+        ((adjointPiece i i' g f h n d).val.app (op U'.val) a) =
+          representative i n U.val b
 
 omit [IsClosedImmersion i] [IsClosedImmersion i'] in
 private theorem pieceFormula_of_powerComparison (n : ℕ)
@@ -281,23 +281,23 @@ private theorem pieceFormula_of_powerComparison (n : ℕ)
         (pushforwardComp i g).hom.app (piece i n)) :
     PieceFormula i i' g f h n d := by
   intro U U' H a r
-  let s : (power i n).val.obj (op U.1) := (power i n).val.map (homOfLE H).op
-    (γ.app (g ⁻¹ᵁ U'.1)
+  let s : (power i n).val.obj (op U.val) := (power i n).val.map (homOfLE H).op
+    (γ.app (g ⁻¹ᵁ U'.val)
       (((Classical.choose (exists_tensorPullbackAdjunction g)).unit.app
-        (power i' n)).app U'.1 a))
+        (power i' n)).app U'.val a))
   refine ⟨r • s, ?_, ?_⟩
-  · change (powerInclusion i n).app U.1 (r • s) = _
+  · change (powerInclusion i n).app U.val (r • s) = _
     rw [Hom.app_smul]
-    change r * (@id Γ(X, U.1) ((powerInclusion i n).app U.1 s)) = _
+    change r * (@id Γ(X, U.val) ((powerInclusion i n).app U.val s)) = _
     dsimp only [s]
     erw [Hom.app_presheaf_map, powerComparison_unit i i' g n γ hγ]
     exact mul_comm _ _
   · rw [hd]
     have hu := (Classical.choose (exists_tensorPullbackAdjunction i)).unit.app (power i n)
       |>.val.naturality (homOfLE H).op
-    have hus := congrArg (fun q ↦ q (γ.app (g ⁻¹ᵁ U'.1)
+    have hus := congrArg (fun q ↦ q (γ.app (g ⁻¹ᵁ U'.val)
       (((Classical.choose (exists_tensorPullbackAdjunction g)).unit.app
-        (power i' n)).app U'.1 a))) hu
+        (power i' n)).app U'.val a))) hu
     rw [representative_smul]
     congr 1
     exact hus.symm
@@ -317,10 +317,10 @@ private theorem pieceFormula_unique (A : Presentation i) (n : ℕ)
   intro W
   ext a
   let Charts := {p : X.affineOpens × X'.affineOpens //
-    p.2.1 ≤ W ∧ p.1.1 ≤ g ⁻¹ᵁ p.2.1}
-  let V (t : Charts) : Z.Opens := i ⁻¹ᵁ t.1.1.1
+    p.2.val ≤ W ∧ p.1.val ≤ g ⁻¹ᵁ p.2.val}
+  let V (t : Charts) : Z.Opens := i ⁻¹ᵁ t.val.1.val
   have hV (t : Charts) : V t ≤ (i ≫ g) ⁻¹ᵁ W :=
-    i.preimage_mono (t.2.2.trans (g.preimage_mono t.2.1))
+    i.preimage_mono (t.property.2.trans (g.preimage_mono t.property.1))
   refine TopCat.Sheaf.eq_of_locally_eq' ⟨(piece i n).presheaf, (piece i n).isSheaf⟩
     V ((i ≫ g) ⁻¹ᵁ W) (fun t ↦ homOfLE (hV t)) ?_ _ _ ?_
   · intro z hz
@@ -331,21 +331,21 @@ private theorem pieceFormula_unique (A : Presentation i) (n : ℕ)
     exact TopologicalSpace.Opens.mem_iSup.mpr
       ⟨⟨(⟨U, hU⟩, ⟨U', hU'⟩), hU'W, hUU'⟩, hzU⟩
   · intro t
-    let a' := (power i' n).val.map (homOfLE t.2.1).op a
-    obtain ⟨b, hb, hdb⟩ := hd t.1.1 t.1.2 t.2.2 a' 1
-    obtain ⟨b', hb', heb⟩ := he t.1.1 t.1.2 t.2.2 a' 1
+    let a' := (power i' n).val.map (homOfLE t.property.1).op a
+    obtain ⟨b, hb, hdb⟩ := hd t.val.1 t.val.2 t.property.2 a' 1
+    obtain ⟨b', hb', heb⟩ := he t.val.1 t.val.2 t.property.2 a' 1
     have hbb : b = b' := hinj _ (hb.trans hb'.symm)
     have hres (q : (tensorPullback f).obj (piece i' n) ⟶ piece i n) :
         (piece i n).val.map (homOfLE (hV t)).op
           ((adjointPiece i i' g f h n q).val.app (op W) a) =
-        (piece i n).val.map (homOfLE (i.preimage_mono t.2.2)).op
-          ((adjointPiece i i' g f h n q).val.app (op t.1.2.1) a') := by
+        (piece i n).val.map (homOfLE (i.preimage_mono t.property.2)).op
+          ((adjointPiece i i' g f h n q).val.app (op t.val.2.val) a') := by
       have hn := Hom.app_presheaf_map (adjointPiece i i' g f h n q)
-        (homOfLE t.2.1) a
+        (homOfLE t.property.1) a
       dsimp only [a']
       erw [hn]
       change (piece i n).presheaf.map (homOfLE (hV t)).op _ =
-        (piece i n).presheaf.map (homOfLE (i.preimage_mono t.2.2)).op
+        (piece i n).presheaf.map (homOfLE (i.preimage_mono t.property.2)).op
           ((piece i n).presheaf.map _ _)
       rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
       congr 1
@@ -438,26 +438,26 @@ private theorem degreeOne (A : Presentation i)
     Classical.choose ((Classical.choose_spec
       (closedImmersion_conormal_functorial i i' g f h).2).2)
   have hcan : ∀ (U : X.affineOpens) (U' : X'.affineOpens)
-      (H : U.1 ≤ g ⁻¹ᵁ U'.1) (a : (power i' 1).val.obj (op U'.1)),
-      ∃ b : (power i 1).val.obj (op U.1),
-        (powerInclusion i 1).app U.1 b =
-          g.appLE U'.1 U.1 H ((powerInclusion i' 1).app U'.1 a) ∧
+      (H : U.val ≤ g ⁻¹ᵁ U'.val) (a : (power i' 1).val.obj (op U'.val)),
+      ∃ b : (power i 1).val.obj (op U.val),
+        (powerInclusion i 1).app U.val b =
+          g.appLE U'.val U.val H ((powerInclusion i' 1).app U'.val a) ∧
         (piece i 1).val.map (homOfLE (i.preimage_mono H)).op
-          ((adjointPiece i i' g f h 1 e).val.app (op U'.1) a) =
-            representative i 1 U.1 b :=
+          ((adjointPiece i i' g f h 1 e).val.app (op U'.val) a) =
+            representative i 1 U.val b :=
     (Classical.choose_spec ((Classical.choose_spec
       (closedImmersion_conormal_functorial i i' g f h).2).2)).1.2
   apply pieceFormula_unique i i' g f h A 1 d e hd
   intro U U' H a r
   obtain ⟨b, hb, hcb⟩ := hcan U U' H a
   refine ⟨r • b, ?_, ?_⟩
-  · change (powerInclusion i 1).app U.1 (r • b) = _
+  · change (powerInclusion i 1).app U.val (r • b) = _
     rw [Hom.app_smul]
-    change r * (@id Γ(X, U.1) ((powerInclusion i 1).app U.1 b)) = _
-    rw [show (powerInclusion i 1).app U.1 b = _ from hb]
+    change r * (@id Γ(X, U.val) ((powerInclusion i 1).app U.val b)) = _
+    rw [show (powerInclusion i 1).app U.val b = _ from hb]
     exact mul_comm _ _
   · rw [representative_smul]
-    exact congrArg (fun t ↦ i.app U.1 r • t) hcb
+    exact congrArg (fun t ↦ i.app U.val r • t) hcb
 
 private theorem normalizedPieceComparison (hc : IsLimit (PullbackCone.mk i f h))
     (A : Presentation i) (A' : Presentation i') :
@@ -600,34 +600,34 @@ private theorem exists_baseChangeMap_assembly (hc : IsLimit (PullbackCone.mk i f
   obtain ⟨c, hcgraded, hcepi, hciso⟩ := coproductComparison i i' f A A' d
   let q := (Classical.choose (exists_tensorPullbackAdjunction f)).homEquiv _ _ c
   have hq : ∀ (U : X.affineOpens) (U' : X'.affineOpens)
-      (H : U.1 ≤ g ⁻¹ᵁ U'.1) (Hf : i ⁻¹ᵁ U.1 ≤ f ⁻¹ᵁ (i' ⁻¹ᵁ U'.1))
-      (n : ℕ) (a : (power i' n).val.obj (op U'.1)),
-      ∃ b : (power i n).val.obj (op U.1),
-        (powerInclusion i n).app U.1 b =
-          g.appLE U'.1 U.1 H ((powerInclusion i' n).app U'.1 a) ∧
+      (H : U.val ≤ g ⁻¹ᵁ U'.val) (Hf : i ⁻¹ᵁ U.val ≤ f ⁻¹ᵁ (i' ⁻¹ᵁ U'.val))
+      (n : ℕ) (a : (power i' n).val.obj (op U'.val)),
+      ∃ b : (power i n).val.obj (op U.val),
+        (powerInclusion i n).app U.val b =
+          g.appLE U'.val U.val H ((powerInclusion i' n).app U'.val a) ∧
         A.algebra.right.obj.map (homOfLE Hf).op
-          (q.val.app (op (i' ⁻¹ᵁ U'.1))
-            (homogeneousClass i' A'.algebra A'.inclusion n U'.1 a)) =
-          homogeneousClass i A.algebra A.inclusion n U.1 b := by
+          (q.val.app (op (i' ⁻¹ᵁ U'.val))
+            (homogeneousClass i' A'.algebra A'.inclusion n U'.val a)) =
+          homogeneousClass i A.algebra A.inclusion n U.val b := by
     intro U U' H Hf n a
     obtain ⟨b, hb, hdb⟩ := hformula n U U' H a 1
     refine ⟨b, ?_, ?_⟩
-    · change (powerInclusion i n).val.app (op U.1) b =
-        g.appLE U'.1 U.1 H ((powerInclusion i' n).val.app (op U'.1) a)
+    · change (powerInclusion i n).val.app (op U.val) b =
+        g.appLE U'.val U.val H ((powerInclusion i' n).val.app (op U'.val) a)
       simpa only [mul_one] using hb
     · have hs := adjoint_homogeneous_square i i' g f h A'.algebra.toModule
         A.algebra.toModule n (A'.inclusion n) (A.inclusion n) c (d n) (hcgraded n)
-        U.1 U'.1 H Hf a
+        U.val U'.val H Hf a
       have hb' : (piece i n).presheaf.map (homOfLE (i.preimage_mono H)).op
-          ((adjointPiece i i' g f h n (d n)).app U'.1 a) =
-          representative i n U.1 b := by
-        change i.app U.1 1 •
+          ((adjointPiece i i' g f h n (d n)).app U'.val a) =
+          representative i n U.val b := by
+        change i.app U.val 1 •
           ((piece i n).presheaf.map (homOfLE (i.preimage_mono H)).op
-            ((adjointPiece i i' g f h n (d n)).app U'.1 a)) =
-          representative i n U.1 b at hdb
+            ((adjointPiece i i' g f h n (d n)).app U'.val a)) =
+          representative i n U.val b at hdb
         rw [map_one, one_smul] at hdb
         exact hdb
-      exact hs.trans (congrArg ((A.inclusion n).app (i ⁻¹ᵁ U.1)) hb')
+      exact hs.trans (congrArg ((A.inclusion n).app (i ⁻¹ᵁ U.val)) hb')
   obtain ⟨ρ, hρ, hρq⟩ := exists_ringAdjoint_of_homogeneousFormula
     i i' g f h A A' q hq
   refine ⟨c, ?_, hcepi hepi, fun hg ↦ hciso (hiso hg)⟩
@@ -640,8 +640,8 @@ private theorem exists_baseChangeMap_assembly (hc : IsLimit (PullbackCone.mk i f
 module map is an epimorphism, and it is an isomorphism when the ambient base change is flat. -/
 theorem existsUnique_baseChangeMap (hc : IsLimit (PullbackCone.mk i f h))
     (A : Presentation i) (A' : Presentation i') :
-    (∀ (U : X.affineOpens) (U' : X'.affineOpens) (H : U.1 ≤ g ⁻¹ᵁ U'.1),
-      i.ker.ideal U = Ideal.map (g.appLE U'.1 U.1 H).hom (i'.ker.ideal U')) ∧
+    (∀ (U : X.affineOpens) (U' : X'.affineOpens) (H : U.val ≤ g ⁻¹ᵁ U'.val),
+      i.ker.ideal U = Ideal.map (g.appLE U'.val U.val H).hom (i'.ker.ideal U')) ∧
     (∃! c : (tensorPullback f).obj A'.algebra.toModule ⟶ A.algebra.toModule,
       IsBaseChangeMap i i' g f h A A' c) ∧
     ∀ c : (tensorPullback f).obj A'.algebra.toModule ⟶ A.algebra.toModule,

@@ -46,6 +46,7 @@ lemma ProEt.epi_π_app_zero_of_epi_addCommGrpCat :
   intro F c hc hF
   let e := (AffineProEt.toProEt S).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
     (AffineProEt.topology S) (ProEt.topology S)
+  have : e.PreservesEpimorphisms := e.preservesEpimorphisms_of_isLeftAdjoint
   apply e.epi_of_epi_map
   exact AffineProEt.epi_π_app_zero_of_epi_addCommGrpCat (F := F ⋙ e) (isLimitOfPreserves e hc)
     fun n ↦ e.map_epi _

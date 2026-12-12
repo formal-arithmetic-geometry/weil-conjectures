@@ -179,7 +179,7 @@ lemma invariantsStructure_invariantsι :
 omit [IsAffine X] in
 lemma map_invariantsι (g : G) : invariantsι K ≫ (K.map g).left.appTop = invariantsι K := by
   ext a
-  exact (mem_invariants K).mp a.2 g
+  exact (mem_invariants K).mp a.property g
 
 include hP' in
 /-- The quotient of an affine `X`-scheme by a monoid action: `Spec` of the invariants. -/
@@ -414,7 +414,7 @@ end Affine
 
 instance isAffine_directedAffineCover_X {Y : Scheme.{u}} (U : Y.directedAffineCover.I₀) :
     IsAffine (Y.directedAffineCover.X U) :=
-  U.2
+  U.property
 
 section Global
 

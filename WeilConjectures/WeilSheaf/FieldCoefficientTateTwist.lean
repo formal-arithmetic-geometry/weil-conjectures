@@ -683,11 +683,11 @@ inside `ℚ̄_ℓ` and `m ∈ ℤ`, the extension of scalars `F ⊗_E E_X(m)` of
 noncomputable def extendScalarsTateTwistConstantIso {E F : FiniteIntermediateField l}
     (h : E ≤ F) (m : ℤ) :
     (ProEtaleFieldWeilSheaf.extendScalars (continuous_inclusion_finiteIntermediateField h)
-        (continuous_algebraMap_intermediateField E.1) k₀ X).obj
-        (tateTwistConstant k₀ X E.1 m).obj ≅
-      (tateTwistConstant k₀ X F.1 m).obj :=
+        (continuous_algebraMap_intermediateField E.val) k₀ X).obj
+        (tateTwistConstant k₀ X E.val m).obj ≅
+      (tateTwistConstant k₀ X F.val m).obj :=
   ProEtaleFieldWeilSheaf.extendScalarsConstantTwistIso _ _ k₀ X _
-      (units_map_inclusion_units_map_zpow (show E.1 ≤ F.1 from h) _ m) ≪≫
+      (units_map_inclusion_units_map_zpow (show E.val ≤ F.val from h) _ m) ≪≫
     ProEtaleFieldWeilSheaf.constantTwistMapIso (extendScalarsConstantIso _ _ k₀ X) _
 
 
@@ -707,7 +707,7 @@ lemma _root_.PadicAlgCl.units_map_val_units_map_zpow (E : IntermediateField ℚ_
 `E`-Weil sheaf is the Tate sheaf `ℚ̄_ℓ(m)`, compatibly with the Weil structures. -/
 noncomputable def extendScalarsToAdicTateTwistConstantIso
     (E : IntermediateField ℚ_[l] (PadicAlgCl l)) [FiniteDimensional ℚ_[l] E] (m : ℤ) :
-    (ProEtaleFieldWeilSheaf.extendScalarsToAdic (e := E.val) continuous_subtype_val
+    (ProEtaleFieldWeilSheaf.extendScalarsToAdic (e := E.val) continuous_subtypeVal
         (continuous_algebraMap_intermediateField E) k₀ X).obj
         (tateTwistConstant k₀ X E m).obj ≅
       (WeilSheaf.tateTwistSheaf k₀ l X m).obj :=

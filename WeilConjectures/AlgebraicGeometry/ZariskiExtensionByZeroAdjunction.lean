@@ -6,6 +6,7 @@ Authors: Bin Wu
 
 module
 
+public import Mathlib.Algebra.Category.Grp.Abelian
 public import Mathlib.AlgebraicGeometry.Scheme
 public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.Abelian
@@ -49,7 +50,7 @@ theorem zariski_extension_by_zero_adjunction (X : Scheme.{u})
             ((Opens.toTopCat X.toRingedSpace.carrier).obj U)).obj F).obj
               (op ((Opens.map (TopCat.ofHom
                 ⟨(fun x : U => (x : X.toRingedSpace.carrier)),
-                  continuous_subtype_val⟩)).obj V)))) ∧
+                  continuous_subtypeVal⟩)).obj V)))) ∧
         (¬ V ≤ U → IsZero ((P F).obj (op V)))) ∧
       (∀ (F : TopCat.Sheaf AddCommGrpCat.{u}
           ((Opens.toTopCat X.toRingedSpace.carrier).obj U))
@@ -58,7 +59,7 @@ theorem zariski_extension_by_zero_adjunction (X : Scheme.{u})
         ∃! ψ : L.obj F ⟶ H, θ F ≫ (TopCat.Sheaf.forget AddCommGrpCat.{u}
           X.toRingedSpace.carrier).map ψ = η) ∧
       ∃ adj : L ⊣ TopCat.Sheaf.pullback AddCommGrpCat.{u}
-        (TopCat.ofHom ⟨(fun x : U => (x : X.toRingedSpace.carrier)), continuous_subtype_val⟩),
+        (TopCat.ofHom ⟨(fun x : U => (x : X.toRingedSpace.carrier)), continuous_subtypeVal⟩),
         (∀ (F : TopCat.Sheaf AddCommGrpCat.{u}
           ((Opens.toTopCat X.toRingedSpace.carrier).obj U))
           (G : TopCat.Sheaf AddCommGrpCat.{u} X.toRingedSpace.carrier),

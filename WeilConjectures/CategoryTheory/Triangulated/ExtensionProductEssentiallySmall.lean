@@ -43,13 +43,13 @@ instance essentiallySmall_extensionProduct [LocallySmall.{w} C] (P Q : ObjectPro
     ObjectProperty.EssentiallySmall.{w} (P.extensionProduct Q) := by
   obtain ⟨P₀, _, hP₀⟩ := EssentiallySmall.exists_small_le' P
   obtain ⟨Q₀, _, hQ₀⟩ := EssentiallySmall.exists_small_le' Q
-  have h (x : Σ (y : Subtype P₀) (z : Subtype Q₀), Shrink.{w} (z.1 ⟶ y.1⟦(1 : ℤ)⟧)) :=
+  have h (x : Σ (y : Subtype P₀) (z : Subtype Q₀), Shrink.{w} (z.val ⟶ y.val⟦(1 : ℤ)⟧)) :=
     distinguished_cocone_triangle₂ ((equivShrink _).symm x.2.2)
   choose W f g hT using h
   refine ⟨ofObj W, inferInstance, fun X ⟨Y, Z, f', g', h', hT', hY, hZ⟩ ↦ ?_⟩
   obtain ⟨y, hy, ⟨e₁⟩⟩ := hP₀ Y hY
   obtain ⟨z, hz, ⟨e₃⟩⟩ := hQ₀ Z hZ
-  let x : Σ (y : Subtype P₀) (z : Subtype Q₀), Shrink.{w} (z.1 ⟶ y.1⟦(1 : ℤ)⟧) :=
+  let x : Σ (y : Subtype P₀) (z : Subtype Q₀), Shrink.{w} (z.val ⟶ y.val⟦(1 : ℤ)⟧) :=
     ⟨⟨y, hy⟩, ⟨z, hz⟩, equivShrink _ (e₃.inv ≫ h' ≫ e₁.hom⟦(1 : ℤ)⟧')⟩
   obtain ⟨b, hb₁, hb₂⟩ := complete_distinguished_triangle_morphism₂ _ _ hT' (hT x) e₁.hom e₃.hom
     (by simp [x])

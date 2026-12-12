@@ -129,8 +129,7 @@ private theorem exists_flat_model_of_equiv.{w}
     exists_flat_model_same_universe (A := A) (B := B)
   let : Algebra P R := (eA.toRingHom.comp (algebraMap P A)).toAlgebra
   let eR : R ≃ₐ[P] A :=
-    { eA.symm with
-      commutes' := fun p ↦ by simp [RingHom.algebraMap_toAlgebra] }
+    .ofCommutes eA.symm fun p ↦ by simp [RingHom.algebraMap_toAlgebra]
   let e' : R ⊗[P] Q ≃+* S :=
     (((Algebra.TensorProduct.congr (S := P) eR
       (AlgEquiv.refl : Q ≃ₐ[P] Q)).toRingEquiv).trans e).trans eB

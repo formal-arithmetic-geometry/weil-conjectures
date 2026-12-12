@@ -52,7 +52,6 @@ theorem nested_slice_extension_stalks {X : TopCat.{u}}
       simp only [AddMonoidHom.comp_apply]
       dsimp [Sheaf.over, GrothendieckTopology.overPullback,
         Functor.sheafPushforwardContinuous] at s ⊢
-      simp only [Over.homMk_left, Quiver.Hom.op_unop]
       simp only [DirectSum.toAddMonoid_of, AddMonoidHom.comp_apply]
       congr 1 }
   have hbij (W : Opens X) (hWV : W ≤ V) : Function.Bijective (g.app (op W)) := by

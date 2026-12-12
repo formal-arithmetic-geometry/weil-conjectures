@@ -11,6 +11,7 @@ public import WeilConjectures.SixFunctors.Etale.UpperLowerStar.TopologicalInvari
 import WeilConjectures.AlgebraicGeometry.EtaleSectionsEqualOpen
 import WeilConjectures.AlgebraicGeometry.EtaleSetCartesianUnitEquality
 import Mathlib.CategoryTheory.Sites.PreservesSheafification
+public import Mathlib.CategoryTheory.Functor.KanExtension.Preserves
 
 /-! # The agreement open of two abelian étale sheaf sections
 

@@ -34,11 +34,14 @@ private theorem nonempty_derivedPullback_single_comp
         ((DerivedCategory.singleFunctor _ 0).obj ((CondensedRing.upperStar Λ q).obj A)) ≅
       (DerivedCategory.singleFunctor _ 0).obj
         ((CondensedRing.upperStar Λ q').obj A)) := by
-  exact ⟨(CondensedRing.leftDerivedUpperStarIsoMapDerivedCategory Λ f).app _ ≪≫
-    ((CondensedRing.upperStar Λ f).mapDerivedCategorySingleFunctor 0).app _ ≪≫
+  let e : (DerivedCategory.singleFunctor _ 0).obj ((CondensedRing.upperStar Λ f).obj
+      ((CondensedRing.upperStar Λ q).obj A)) ≅
+      (DerivedCategory.singleFunctor _ 0).obj ((CondensedRing.upperStar Λ q').obj A) :=
     (DerivedCategory.singleFunctor _ 0).mapIso
       ((CondensedRing.upperStarComp Λ f q).symm.app A ≪≫
-        eqToIso (congrArg (fun t ↦ (CondensedRing.upperStar Λ t).obj A) hq))⟩
+        eqToIso (congrArg (fun t ↦ (CondensedRing.upperStar Λ t).obj A) hq))
+  exact ⟨(CondensedRing.leftDerivedUpperStarIsoMapDerivedCategory Λ f).app _ ≪≫
+    ((CondensedRing.upperStar Λ f).mapDerivedCategorySingleFunctor 0).app _ ≪≫ e⟩
 
 -- Keep the character image abstract during the derived comparisons.
 /-- The degree-zero Artin--Schreier complex pulls back to the complex of the

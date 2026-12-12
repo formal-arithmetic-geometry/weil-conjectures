@@ -124,7 +124,8 @@ theorem structureAlgebraFunctor_isEquivalence (S : Scheme.{u}) :
         (eqToHom (hobj Y.unop)).right.hom.app U ≫
           f.unop.hom.left.appLE _ _ _
       erw [hmap Y'.unop Y.unop f.unop U.unop]
-      simp only [Under.eqToHom_right, htransport, Category.assoc, eqToHom_trans,
+      rw [Under.eqToHom_right (hobj _).symm, Under.eqToHom_right (hobj _).symm]
+      simp only [htransport, Category.assoc, eqToHom_trans,
         eqToHom_refl, Category.comp_id])
   exact Functor.isEquivalence_of_iso η
 
@@ -202,12 +203,12 @@ def algebraIso (S : Scheme.{u}) [IsNoetherian S] (d : ℕ) (F : S.Modules)
 symmetric-algebra identification. -/
 def affineChart (S : Scheme.{u}) [IsNoetherian S] (d : ℕ) (F : S.Modules)
     [F.IsFiniteLocallyFreeOfRank d] (U : S.affineOpens) :
-    ((π S d F) ⁻¹ᵁ U.1).toScheme ⟶
-      Spec (.of (SymmetricAlgebraSheaf.sections F (op U.1))) :=
-  ((π S d F) ⁻¹ᵁ U.1).toSpecΓ ≫
+    ((π S d F) ⁻¹ᵁ U.val).toScheme ⟶
+      Spec (.of (SymmetricAlgebraSheaf.sections F (op U.val))) :=
+  ((π S d F) ⁻¹ᵁ U.val).toSpecΓ ≫
     Spec.map (CommRingCat.ofHom
-      (((algebraIso S d F).hom.right.hom.app (op U.1)).hom.comp
-        (SymmetricAlgebraSheaf.sectionMap F (op U.1))))
+      (((algebraIso S d F).hom.right.hom.app (op U.val)).hom.comp
+        (SymmetricAlgebraSheaf.sectionMap F (op U.val))))
 
 /-- The augmentation is the unique map killing every degree-one section, and on sectionwise
 symmetric algebras is the identity on scalars and zero on generators. -/
@@ -304,39 +305,40 @@ attribute [local irreducible] antiEquivalence
 theorem affineChart_equations (S : Scheme.{u}) [IsNoetherian S] (d : ℕ) (F : S.Modules)
     [F.IsFiniteLocallyFreeOfRank d] (U : S.affineOpens) :
     (affineChart S d F U ≫
-      Spec.map (CommRingCat.ofHom (algebraMap (S.presheaf.obj (op U.1))
-        (SymmetricAlgebraSheaf.sections F (op U.1)))) ≫ U.2.isoSpec.inv = (π S d F) ∣_ U.1) ∧
-    (zeroRestricted S d F U.1 ≫ affineChart S d F U =
-      U.2.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom
-        (SymmetricAlgebra.algebraMapInv (R := S.presheaf.obj (op U.1))
-          (M := F.val.obj (op U.1))).toRingHom)) := by
+      Spec.map (CommRingCat.ofHom (algebraMap (S.presheaf.obj (op U.val))
+        (SymmetricAlgebraSheaf.sections F (op U.val)))) ≫ U.property.isoSpec.inv = (π S d F) ∣_
+            U.val) ∧
+    (zeroRestricted S d F U.val ≫ affineChart S d F U =
+      U.property.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom
+        (SymmetricAlgebra.algebraMapInv (R := S.presheaf.obj (op U.val))
+          (M := F.val.obj (op U.val))).toRingHom)) := by
   constructor
-  · have hscalar : CommRingCat.ofHom (algebraMap (S.presheaf.obj (op U.1))
-        (SymmetricAlgebraSheaf.sections F (op U.1))) ≫
-        CommRingCat.ofHom (SymmetricAlgebraSheaf.sectionMap F (op U.1)) ≫
-        (algebraIso S d F).hom.right.hom.app (op U.1) = (π S d F).app U.1 := by
-      exact congrArg (fun q ↦ q.hom.app (op U.1)) (Under.w (algebraIso S d F).hom)
-    change (((π S d F) ⁻¹ᵁ U.1).toSpecΓ ≫
-      Spec.map (CommRingCat.ofHom (SymmetricAlgebraSheaf.sectionMap F (op U.1)) ≫
-        (algebraIso S d F).hom.right.hom.app (op U.1))) ≫
-      Spec.map (CommRingCat.ofHom (algebraMap (S.presheaf.obj (op U.1))
-        (SymmetricAlgebraSheaf.sections F (op U.1)))) ≫ U.2.isoSpec.inv = _
+  · have hscalar : CommRingCat.ofHom (algebraMap (S.presheaf.obj (op U.val))
+        (SymmetricAlgebraSheaf.sections F (op U.val))) ≫
+        CommRingCat.ofHom (SymmetricAlgebraSheaf.sectionMap F (op U.val)) ≫
+        (algebraIso S d F).hom.right.hom.app (op U.val) = (π S d F).app U.val := by
+      exact congrArg (fun q ↦ q.hom.app (op U.val)) (Under.w (algebraIso S d F).hom)
+    change (((π S d F) ⁻¹ᵁ U.val).toSpecΓ ≫
+      Spec.map (CommRingCat.ofHom (SymmetricAlgebraSheaf.sectionMap F (op U.val)) ≫
+        (algebraIso S d F).hom.right.hom.app (op U.val))) ≫
+      Spec.map (CommRingCat.ofHom (algebraMap (S.presheaf.obj (op U.val))
+        (SymmetricAlgebraSheaf.sections F (op U.val)))) ≫ U.property.isoSpec.inv = _
     simp only [Category.assoc, ← Spec.map_comp_assoc]
     rw [hscalar, Scheme.Opens.toSpecΓ_naturality_assoc]
     simp
-  · have hzero : CommRingCat.ofHom (SymmetricAlgebraSheaf.sectionMap F (op U.1)) ≫
-        (algebraIso S d F).hom.right.hom.app (op U.1) ≫
-        (zero S d F).appLE ((π S d F) ⁻¹ᵁ U.1) U.1
+  · have hzero : CommRingCat.ofHom (SymmetricAlgebraSheaf.sectionMap F (op U.val)) ≫
+        (algebraIso S d F).hom.right.hom.app (op U.val) ≫
+        (zero S d F).appLE ((π S d F) ⁻¹ᵁ U.val) U.val
           (by rw [← Scheme.Hom.comp_preimage, (zero_spec S d F).1]; simp) =
         CommRingCat.ofHom (SymmetricAlgebra.algebraMapInv
-          (R := S.presheaf.obj (op U.1)) (M := F.val.obj (op U.1))).toRingHom := by
+          (R := S.presheaf.obj (op U.val)) (M := F.val.obj (op U.val))).toRingHom := by
       rw [zero_pullback]
       apply CommRingCat.hom_ext
-      exact RingHom.ext ((augmentation_spec S F).2.2 U.1)
-    change (zero S d F).resLE ((π S d F) ⁻¹ᵁ U.1) U.1 _ ≫
-      ((π S d F) ⁻¹ᵁ U.1).toSpecΓ ≫
-        Spec.map (CommRingCat.ofHom (SymmetricAlgebraSheaf.sectionMap F (op U.1)) ≫
-          (algebraIso S d F).hom.right.hom.app (op U.1)) = _
+      exact RingHom.ext ((augmentation_spec S F).2.2 U.val)
+    change (zero S d F).resLE ((π S d F) ⁻¹ᵁ U.val) U.val _ ≫
+      ((π S d F) ⁻¹ᵁ U.val).toSpecΓ ≫
+        Spec.map (CommRingCat.ofHom (SymmetricAlgebraSheaf.sectionMap F (op U.val)) ≫
+          (algebraIso S d F).hom.right.hom.app (op U.val)) = _
     rw [← Scheme.Opens.toSpecΓ_SpecMap_appLE_assoc]
     simp only [← Spec.map_comp, Category.assoc] at hzero ⊢
     rw [hzero]
@@ -348,26 +350,27 @@ theorem affineChart_spec (S : Scheme.{u}) [IsNoetherian S] (d : ℕ) (F : S.Modu
     [F.IsFiniteLocallyFreeOfRank d] (U : S.affineOpens) :
     IsIso (affineChart S d F U) ∧
     (affineChart S d F U ≫
-      Spec.map (CommRingCat.ofHom (algebraMap (S.presheaf.obj (op U.1))
-        (SymmetricAlgebraSheaf.sections F (op U.1)))) ≫ U.2.isoSpec.inv = (π S d F) ∣_ U.1) ∧
-    (zeroRestricted S d F U.1 ≫ affineChart S d F U =
-      U.2.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom
-        (SymmetricAlgebra.algebraMapInv (R := S.presheaf.obj (op U.1))
-          (M := F.val.obj (op U.1))).toRingHom))   := by
+      Spec.map (CommRingCat.ofHom (algebraMap (S.presheaf.obj (op U.val))
+        (SymmetricAlgebraSheaf.sections F (op U.val)))) ≫ U.property.isoSpec.inv = (π S d F) ∣_
+            U.val) ∧
+    (zeroRestricted S d F U.val ≫ affineChart S d F U =
+      U.property.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom
+        (SymmetricAlgebra.algebraMapInv (R := S.presheaf.obj (op U.val))
+          (M := F.val.obj (op U.val))).toRingHom))   := by
   let := SheafOfModules.IsFiniteLocallyFreeOfRank.isLocallyFree F d
   have hq := quasiCoherentSymmetricAlgebra_affine_comparison S F
-  have hsec : IsIso (CommRingCat.ofHom (SymmetricAlgebraSheaf.sectionMap F (op U.1))) :=
+  have hsec : IsIso (CommRingCat.ofHom (SymmetricAlgebraSheaf.sectionMap F (op U.val))) :=
     (ConcreteCategory.isIso_iff_bijective _).mpr (hq.2 U)
   let := hsec
   have : IsAffineHom (π S d F) := (over S d F).property
-  have : IsIso (((π S d F) ⁻¹ᵁ U.1).toSpecΓ) :=
-    (U.2.preimage (π S d F)).isoSpec.isIso_hom
+  have : IsIso (((π S d F) ⁻¹ᵁ U.val).toSpecΓ) :=
+    (U.property.preimage (π S d F)).isoSpec.isIso_hom
   have : IsIso ((algebraIso S d F).hom.right.hom) := by infer_instance
-  have : IsIso ((algebraIso S d F).hom.right.hom.app (op U.1)) := by infer_instance
+  have : IsIso ((algebraIso S d F).hom.right.hom.app (op U.val)) := by infer_instance
   have hi : IsIso (affineChart S d F U) := by
-    change IsIso (((π S d F) ⁻¹ᵁ U.1).toSpecΓ ≫
-      Spec.map (CommRingCat.ofHom (SymmetricAlgebraSheaf.sectionMap F (op U.1)) ≫
-        (algebraIso S d F).hom.right.hom.app (op U.1)))
+    change IsIso (((π S d F) ⁻¹ᵁ U.val).toSpecΓ ≫
+      Spec.map (CommRingCat.ofHom (SymmetricAlgebraSheaf.sectionMap F (op U.val)) ≫
+        (algebraIso S d F).hom.right.hom.app (op U.val)))
     infer_instance
   have heq := affineChart_equations S d F U
   exact ⟨hi, heq.1, heq.2⟩
@@ -375,8 +378,8 @@ theorem affineChart_spec (S : Scheme.{u}) [IsNoetherian S] (d : ℕ) (F : S.Modu
 /-- On an inclusion of affine opens, the chart change is the spectrum of the
 symmetric-algebra restriction. -/
 theorem affineChart_naturality (S : Scheme.{u}) [IsNoetherian S] (d : ℕ) (F : S.Modules)
-    [F.IsFiniteLocallyFreeOfRank d] (U V : S.affineOpens) (h : U.1 ≤ V.1) :
-    Scheme.Hom.resLE (𝟙 (scheme S d F)) ((π S d F) ⁻¹ᵁ V.1) ((π S d F) ⁻¹ᵁ U.1)
+    [F.IsFiniteLocallyFreeOfRank d] (U V : S.affineOpens) (h : U.val ≤ V.val) :
+    Scheme.Hom.resLE (𝟙 (scheme S d F)) ((π S d F) ⁻¹ᵁ V.val) ((π S d F) ⁻¹ᵁ U.val)
         ((π S d F).preimage_mono h) ≫ affineChart S d F V =
       affineChart S d F U ≫
         Spec.map (CommRingCat.ofHom (SymmetricAlgebraSheaf.restriction F (homOfLE h).op)) := by
@@ -392,8 +395,8 @@ theorem affineChart_naturality (S : Scheme.{u}) [IsNoetherian S] (d : ℕ) (F : 
   have hθ := (toSheafify (Opens.grothendieckTopology S)
     (SymmetricAlgebraSheaf.presheaf F)).naturality (homOfLE h).op
   exact (CategoryTheory.congr_fun hA
-    (SymmetricAlgebraSheaf.sectionMap F (op V.1) a)).symm.trans
-      (congrArg ((algebraIso S d F).hom.right.hom.app (op U.1))
+    (SymmetricAlgebraSheaf.sectionMap F (op V.val) a)).symm.trans
+      (congrArg ((algebraIso S d F).hom.right.hom.app (op U.val))
         (CategoryTheory.congr_fun hθ a).symm)
 
 /-- A Zariski trivialization is a frame of the given module, not an arbitrary isomorphism
@@ -601,21 +604,21 @@ private theorem coordinate_restrict (S : Scheme.{u}) [IsNoetherian S] (d : ℕ)
 set_option backward.isDefEq.respectTransparency false in
 private theorem affineChart_appTop (S : Scheme.{u}) [IsNoetherian S] (d : ℕ)
     (F : S.Modules) [F.IsFiniteLocallyFreeOfRank d] (U : S.affineOpens)
-    (a : SymmetricAlgebraSheaf.sections F (op U.1)) :
+    (a : SymmetricAlgebraSheaf.sections F (op U.val)) :
     (affineChart S d F U).appTop
-      ((Scheme.ΓSpecIso (.of (SymmetricAlgebraSheaf.sections F (op U.1)))).inv a) =
-    ((π S d F) ⁻¹ᵁ U.1).topIso.inv
-      ((algebraIso S d F).hom.right.hom.app (op U.1)
-        (SymmetricAlgebraSheaf.sectionMap F (op U.1) a)) := by
+      ((Scheme.ΓSpecIso (.of (SymmetricAlgebraSheaf.sections F (op U.val)))).inv a) =
+    ((π S d F) ⁻¹ᵁ U.val).topIso.inv
+      ((algebraIso S d F).hom.right.hom.app (op U.val)
+        (SymmetricAlgebraSheaf.sectionMap F (op U.val) a)) := by
   dsimp only [affineChart]
   rw [Scheme.Hom.comp_appTop]
-  change (π S d F ⁻¹ᵁ U.1).toSpecΓ.appTop
-    ((Spec.map (CommRingCat.ofHom (((algebraIso S d F).hom.right.hom.app (op U.1)).hom.comp
-      (SymmetricAlgebraSheaf.sectionMap F (op U.1))))).appTop
-      ((Scheme.ΓSpecIso (.of (SymmetricAlgebraSheaf.sections F (op U.1)))).inv a)) = _
+  change (π S d F ⁻¹ᵁ U.val).toSpecΓ.appTop
+    ((Spec.map (CommRingCat.ofHom (((algebraIso S d F).hom.right.hom.app (op U.val)).hom.comp
+      (SymmetricAlgebraSheaf.sectionMap F (op U.val))))).appTop
+      ((Scheme.ΓSpecIso (.of (SymmetricAlgebraSheaf.sections F (op U.val)))).inv a)) = _
   rw [← CommRingCat.comp_apply, ← Scheme.ΓSpecIso_inv_naturality,
     CommRingCat.comp_apply, Scheme.Opens.toSpecΓ_appTop]
-  change (π S d F ⁻¹ᵁ U.1).topIso.inv
+  change (π S d F ⁻¹ᵁ U.val).topIso.inv
     ((Scheme.ΓSpecIso _).hom ((Scheme.ΓSpecIso _).inv _)) = _
   rw [Iso.inv_hom_id_apply]
   rfl
@@ -691,22 +694,23 @@ def trivializationMap (S : Scheme.{u}) [IsNoetherian S] (d : ℕ) (F : S.Modules
 private def frameChart (S : Scheme.{u}) [IsNoetherian S] (d : ℕ) (F : S.Modules)
     [F.IsFiniteLocallyFreeOfRank d] (V : S.Opens) (e : Trivialization S d F V)
     (U : V.toScheme.affineOpens) :
-    ((π S d F) ⁻¹ᵁ (V.ι ''ᵁ U.1)).toScheme ⟶
-      AffineSpace (ULift.{u} (Fin d)) (Spec Γ(V.toScheme, U.1)) :=
-  affineChart S d F ⟨V.ι ''ᵁ U.1, U.2.image_of_isOpenImmersion V.ι⟩ ≫
+    ((π S d F) ⁻¹ᵁ (V.ι ''ᵁ U.val)).toScheme ⟶
+      AffineSpace (ULift.{u} (Fin d)) (Spec Γ(V.toScheme, U.val)) :=
+  affineChart S d F ⟨V.ι ''ᵁ U.val, U.property.image_of_isOpenImmersion V.ι⟩ ≫
     Spec.map (CommRingCat.ofHom
-      (SymmetricAlgebra.equivMvPolynomial (frameBasisAt S d F V e U.1)).symm.toRingHom) ≫
-      (AffineSpace.SpecIso (ULift.{u} (Fin d)) Γ(V.toScheme, U.1)).inv
+      (SymmetricAlgebra.equivMvPolynomial (frameBasisAt S d F V e U.val)).symm.toRingHom) ≫
+      (AffineSpace.SpecIso (ULift.{u} (Fin d)) Γ(V.toScheme, U.val)).inv
 
 private theorem frameChart_isIso (S : Scheme.{u}) [IsNoetherian S] (d : ℕ) (F : S.Modules)
     [F.IsFiniteLocallyFreeOfRank d] (V : S.Opens) (e : Trivialization S d F V)
     (U : V.toScheme.affineOpens) : IsIso (frameChart S d F V e U) := by
   have : IsIso (affineChart S d F
-      ⟨V.ι ''ᵁ U.1, U.2.image_of_isOpenImmersion V.ι⟩) := (affineChart_spec S d F _).1
+      ⟨V.ι ''ᵁ U.val, U.property.image_of_isOpenImmersion V.ι⟩) := (affineChart_spec S d F _).1
   have : IsIso (CommRingCat.ofHom
-      (SymmetricAlgebra.equivMvPolynomial (frameBasisAt S d F V e U.1)).symm.toRingHom) :=
+      (SymmetricAlgebra.equivMvPolynomial (frameBasisAt S d F V e U.val)).symm.toRingHom) :=
     (RingEquiv.toCommRingCatIso
-      (SymmetricAlgebra.equivMvPolynomial (frameBasisAt S d F V e U.1)).symm.toRingEquiv).isIso_hom
+      (SymmetricAlgebra.equivMvPolynomial (frameBasisAt S d F V e
+          U.val)).symm.toRingEquiv).isIso_hom
   dsimp only [frameChart]
   infer_instance
 
@@ -714,25 +718,25 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem frameChart_comp_map (S : Scheme.{u}) [IsNoetherian S] (d : ℕ)
     (F : S.Modules) [F.IsFiniteLocallyFreeOfRank d] (V : S.Opens)
     (e : Trivialization S d F V) (U : V.toScheme.affineOpens) :
-    (scheme S d F).homOfLE ((π S d F).preimage_mono (V.ι_image_le U.1)) ≫
+    (scheme S d F).homOfLE ((π S d F).preimage_mono (V.ι_image_le U.val)) ≫
       trivializationMap S d F V e =
-    frameChart S d F V e U ≫ AffineSpace.map (ULift.{u} (Fin d)) U.2.fromSpec := by
-  let W : S.affineOpens := ⟨V.ι ''ᵁ U.1, U.2.image_of_isOpenImmersion V.ι⟩
-  let b := frameBasisAt S d F V e U.1
-  have hc : CommRingCat.ofHom (MvPolynomial.C : Γ(S, W.1) →+* _) ≫
+    frameChart S d F V e U ≫ AffineSpace.map (ULift.{u} (Fin d)) U.property.fromSpec := by
+  let W : S.affineOpens := ⟨V.ι ''ᵁ U.val, U.property.image_of_isOpenImmersion V.ι⟩
+  let b := frameBasisAt S d F V e U.val
+  have hc : CommRingCat.ofHom (MvPolynomial.C : Γ(S, W.val) →+* _) ≫
       CommRingCat.ofHom (SymmetricAlgebra.equivMvPolynomial b).symm.toRingHom =
-      CommRingCat.ofHom (algebraMap Γ(S, W.1) (SymmetricAlgebraSheaf.sections F (op W.1))) := by
+      CommRingCat.ofHom (algebraMap Γ(S, W.val) (SymmetricAlgebraSheaf.sections F (op W.val))) := by
     apply CommRingCat.hom_ext
     exact RingHom.ext (SymmetricAlgebra.equivMvPolynomial b).symm.commutes
-  have hbase : U.2.fromSpec ≫ V.ι = W.2.fromSpec := by
-    have h := IsAffineOpen.SpecMap_appLE_fromSpec V.ι W.2 U.2
-      ((V.ι.preimage_image_eq U.1).ge)
-    have ha : V.ι.appLE W.1 U.1 ((V.ι.preimage_image_eq U.1).ge) = 𝟙 _ := by
+  have hbase : U.property.fromSpec ≫ V.ι = W.property.fromSpec := by
+    have h := IsAffineOpen.SpecMap_appLE_fromSpec V.ι W.property U.property
+      ((V.ι.preimage_image_eq U.val).ge)
+    have ha : V.ι.appLE W.val U.val ((V.ι.preimage_image_eq U.val).ge) = 𝟙 _ := by
       rw [Scheme.Opens.ι_appLE]
-      change S.presheaf.map (𝟙 (op W.1)) = 𝟙 _
+      change S.presheaf.map (𝟙 (op W.val)) = 𝟙 _
       exact S.presheaf.map_id _
     rw [ha, Spec.map_id] at h
-    change 𝟙 (Spec Γ(S, W.1)) ≫ W.2.fromSpec = U.2.fromSpec ≫ V.ι at h
+    change 𝟙 (Spec Γ(S, W.val)) ≫ W.property.fromSpec = U.property.fromSpec ≫ V.ι at h
     rw [Category.id_comp] at h
     exact h.symm
   apply AffineSpace.hom_ext
@@ -743,7 +747,7 @@ private theorem frameChart_comp_map (S : Scheme.{u}) [IsNoetherian S] (d : ℕ)
     apply (cancel_mono V.ι).mp
     simp only [Category.assoc, morphismRestrict_ι, Scheme.homOfLE_ι_assoc]
     rw [hbase]
-    have h := congrArg (fun q ↦ q ≫ W.1.ι) (affineChart_spec S d F W).2.1
+    have h := congrArg (fun q ↦ q ≫ W.val.ι) (affineChart_spec S d F W).2.1
     simpa only [Category.assoc, IsAffineOpen.isoSpec_inv_ι, morphismRestrict_ι] using h.symm
   · intro i
     dsimp only [trivializationMap, frameChart]
@@ -752,16 +756,16 @@ private theorem frameChart_comp_map (S : Scheme.{u}) [IsNoetherian S] (d : ℕ)
     rw [coordinate_restrict]
     change _ = (affineChart S d F W).appTop
       ((Spec.map (CommRingCat.ofHom (SymmetricAlgebra.equivMvPolynomial b).symm.toRingHom)).appTop
-        ((AffineSpace.SpecIso (ULift.{u} (Fin d)) Γ(V.toScheme, U.1)).inv.appTop
+        ((AffineSpace.SpecIso (ULift.{u} (Fin d)) Γ(V.toScheme, U.val)).inv.appTop
           (AffineSpace.coord _ i)))
     rw [AffineSpace.SpecIso_inv_appTop_coord]
     have hn := CategoryTheory.congr_fun (Scheme.ΓSpecIso_inv_naturality
       (CommRingCat.ofHom (SymmetricAlgebra.equivMvPolynomial b).symm.toRingHom))
         (MvPolynomial.X i)
-    change (Scheme.ΓSpecIso (.of (SymmetricAlgebraSheaf.sections F (op W.1)))).inv
+    change (Scheme.ΓSpecIso (.of (SymmetricAlgebraSheaf.sections F (op W.val)))).inv
         ((SymmetricAlgebra.equivMvPolynomial b).symm (MvPolynomial.X i)) =
       (Spec.map (CommRingCat.ofHom (SymmetricAlgebra.equivMvPolynomial b).symm.toRingHom)).appTop
-        ((Scheme.ΓSpecIso (.of (MvPolynomial (ULift.{u} (Fin d)) Γ(S, W.1)))).inv
+        ((Scheme.ΓSpecIso (.of (MvPolynomial (ULift.{u} (Fin d)) Γ(S, W.val)))).inv
           (MvPolynomial.X i)) at hn
     refine Eq.trans ?_ (congrArg ((affineChart S d F W).appTop) hn)
     rw [SymmetricAlgebra.equivMvPolynomial_symm_X, affineChart_appTop]
@@ -769,10 +773,10 @@ private theorem frameChart_comp_map (S : Scheme.{u}) [IsNoetherian S] (d : ℕ)
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem affineSpaceChartRange {T : Scheme.{u}} (I : Type u) (U : T.affineOpens) :
-    (AffineSpace.map I U.2.fromSpec).opensRange =
-      (AffineSpace I T ↘ T) ⁻¹ᵁ U.1 := by
+    (AffineSpace.map I U.property.fromSpec).opensRange =
+      (AffineSpace I T ↘ T) ⁻¹ᵁ U.val := by
   have h := IsOpenImmersion.image_preimage_eq_preimage_image_of_isPullback
-    (AffineSpace.isPullback_map (n := I) U.2.fromSpec).flip (⊤ : (Spec Γ(T, U.1)).Opens)
+    (AffineSpace.isPullback_map (n := I) U.property.fromSpec).flip (⊤ : (Spec Γ(T, U.val)).Opens)
   simpa only [Scheme.Hom.preimage_top, Scheme.Hom.image_top_eq_opensRange,
     IsAffineOpen.opensRange_fromSpec] using h
 
@@ -780,11 +784,11 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem isIso_of_affineSpace_charts {T X : Scheme.{u}} (I : Type u)
     (f : X ⟶ T) (h : X ⟶ AffineSpace I T) (w : h ≫ AffineSpace I T ↘ T = f)
     (ht : ∀ U : T.affineOpens,
-      ∃ t : (f ⁻¹ᵁ U.1).toScheme ⟶ AffineSpace I (Spec Γ(T, U.1)),
-        IsIso t ∧ (f ⁻¹ᵁ U.1).ι ≫ h = t ≫ AffineSpace.map I U.2.fromSpec) : IsIso h := by
+      ∃ t : (f ⁻¹ᵁ U.val).toScheme ⟶ AffineSpace I (Spec Γ(T, U.val)),
+        IsIso t ∧ (f ⁻¹ᵁ U.val).ι ≫ h = t ≫ AffineSpace.map I U.property.fromSpec) : IsIso h := by
   let 𝒰 : (AffineSpace I T).OpenCover := Scheme.Cover.mkOfCovers
-    T.affineOpens (fun U ↦ AffineSpace I (Spec Γ(T, U.1)))
-    (fun U ↦ AffineSpace.map I U.2.fromSpec) (by
+    T.affineOpens (fun U ↦ AffineSpace I (Spec Γ(T, U.val)))
+    (fun U ↦ AffineSpace.map I U.property.fromSpec) (by
       intro y
       obtain ⟨U, hU, hy, _⟩ := exists_isAffineOpen_mem_and_subset
         (show (AffineSpace I T ↘ T) y ∈ (⊤ : T.Opens) from trivial)
@@ -795,10 +799,10 @@ private theorem isIso_of_affineSpace_charts {T X : Scheme.{u}} (I : Type u)
   apply IsZariskiLocalAtTarget.of_openCover (P := MorphismProperty.isomorphisms Scheme) 𝒰
   intro U
   obtain ⟨t, hi, he⟩ := ht U
-  have hp : IsPullback t (f ⁻¹ᵁ U.1).ι (AffineSpace.map I U.2.fromSpec) h := by
+  have hp : IsPullback t (f ⁻¹ᵁ U.val).ι (AffineSpace.map I U.property.fromSpec) h := by
     apply IsOpenImmersion.isPullback _ _ _ _ he
     rw [affineSpaceChartRange, ← Scheme.Hom.comp_preimage, w, Scheme.Opens.opensRange_ι]
-  change IsIso (pullback.snd h (AffineSpace.map I U.2.fromSpec))
+  change IsIso (pullback.snd h (AffineSpace.map I U.property.fromSpec))
   rw [← hp.flip.isoPullback_inv_snd]
   infer_instance
 
@@ -816,11 +820,11 @@ theorem trivializationMap_spec (S : Scheme.{u}) [IsNoetherian S] (d : ℕ) (F : 
   refine ⟨?_, ho, ?_⟩
   · apply isIso_of_affineSpace_charts (ULift.{u} (Fin d)) ((π S d F) ∣_ V) _ ho
     intro U
-    let eX := (((π S d F) ⁻¹ᵁ V).ι.isoImage (((π S d F) ∣_ V) ⁻¹ᵁ U.1)).trans
-      ((scheme S d F).isoOfEq (image_morphismRestrict_preimage (π S d F) V U.1))
+    let eX := (((π S d F) ⁻¹ᵁ V).ι.isoImage (((π S d F) ∣_ V) ⁻¹ᵁ U.val)).trans
+      ((scheme S d F).isoOfEq (image_morphismRestrict_preimage (π S d F) V U.val))
     have hi : eX.hom ≫ (scheme S d F).homOfLE
-        ((π S d F).preimage_mono (V.ι_image_le U.1)) =
-        (((π S d F) ∣_ V) ⁻¹ᵁ U.1).ι := by
+        ((π S d F).preimage_mono (V.ι_image_le U.val)) =
+        (((π S d F) ∣_ V) ⁻¹ᵁ U.val).ι := by
       apply (cancel_mono ((π S d F) ⁻¹ᵁ V).ι).mp
       dsimp only [eX, Iso.trans_hom]
       simp only [Category.assoc, Scheme.homOfLE_ι, Scheme.isoOfEq_hom_ι,

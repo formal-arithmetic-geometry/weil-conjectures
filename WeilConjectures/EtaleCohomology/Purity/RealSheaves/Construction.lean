@@ -74,7 +74,7 @@ variable {K : Type u} [Field K] [Finite K] {X₀ : Scheme.{u}} (p : X₀ ⟶ Spe
 /-- The degree map of the Weil group is continuous for the topology induced from
 `π₁(X₀, s) × ℤ`. -/
 lemma continuous_weilGroupDeg : Continuous (weilGroupDeg p s G) :=
-  continuous_snd.comp continuous_subtype_val
+  continuous_snd.comp continuous_subtypeVal
 
 /-- The geometric part `ker deg` of the Weil group is open. -/
 lemma isOpen_ker_weilGroupDeg :
@@ -84,18 +84,19 @@ lemma isOpen_ker_weilGroupDeg :
 /-- The inclusion of the geometric part `ker deg` of the Weil group into `π₁(X₀, s)` is an
 embedding. -/
 lemma isEmbedding_ker_weilGroupDeg :
-    Topology.IsEmbedding fun g : (weilGroupDeg p s G).ker ↦ (g.1 : G × Multiplicative ℤ).1 := by
+    Topology.IsEmbedding fun g : (weilGroupDeg p s G).ker ↦ (g.val : G × Multiplicative ℤ).1 := by
   have hι : Topology.IsEmbedding fun g : (weilGroupDeg p s G).ker ↦
-      (g.1 : G × Multiplicative ℤ) :=
+      (g.val : G × Multiplicative ℤ) :=
     Topology.IsEmbedding.subtypeVal.comp Topology.IsEmbedding.subtypeVal
-  have heq : (fun g : (weilGroupDeg p s G).ker ↦ (g.1 : G × Multiplicative ℤ)) =
+  have heq : (fun g : (weilGroupDeg p s G).ker ↦ (g.val : G × Multiplicative ℤ)) =
       (fun g : G ↦ (g, (1 : Multiplicative ℤ))) ∘
-        fun g : (weilGroupDeg p s G).ker ↦ (g.1 : G × Multiplicative ℤ).1 := by
+        fun g : (weilGroupDeg p s G).ker ↦ (g.val : G × Multiplicative ℤ).1 := by
     funext g
-    exact Prod.ext rfl g.2
+    exact Prod.ext rfl g.property
   refine ⟨Topology.IsInducing.of_comp (continuous_fst.comp hι.continuous)
     (continuous_id.prodMk continuous_const) (heq ▸ hι.isInducing), fun g h hgh ↦ ?_⟩
-  exact hι.injective (Prod.ext hgh ((MonoidHom.mem_ker.1 g.2).trans (MonoidHom.mem_ker.1 h.2).symm))
+  exact hι.injective (Prod.ext hgh ((MonoidHom.mem_ker.1 g.property).trans (MonoidHom.mem_ker.1
+      h.property).symm))
 
 open scoped FintypeCatDiscrete in
 /-- The geometric part `ker deg` of the Weil group is compact. -/
@@ -118,7 +119,7 @@ lemma isCompact_ker_weilGroupDeg [CompactSpace G] [∀ P, ContinuousSMul G ((fib
     obtain rfl : (w : G × Multiplicative ℤ).2 = n := congrArg Prod.snd hwe
     have h1 : (w : G × Multiplicative ℤ).2 = 1 := hw
     refine ⟨fun A y ↦ ?_, h1⟩
-    rw [(mem_weilGroup_iff p s G).1 w.2 A y, h1]
+    rw [(mem_weilGroup_iff p s G).1 w.property A y, h1]
     simp
   · rintro ⟨hg, rfl⟩
     refine ⟨⟨(g, 1), (mem_weilGroup_iff p s G).2 fun A y ↦ ?_⟩, rfl, rfl⟩
@@ -155,20 +156,20 @@ variable [ConnectedSpace C] [IsFundamentalGroup (fiber s) G]
 omit [Finite K] [IsCurve p] [GeometricallyConnected p] in
 /-- A choice of Frobenius element of `π₁(C₀, s)` at a closed point `x`. -/
 noncomputable def frobeniusElement (x : C.finitePoints) : G :=
-  have : Finite (C.residueField x.1) := x.2
-  (exists_isFrobeniusElement s G x.1).choose
+  have : Finite (C.residueField x.val) := x.property
+  (exists_isFrobeniusElement s G x.val).choose
 
 omit [Finite K] [IsCurve p] [GeometricallyConnected p] in
 lemma isFrobeniusElement_frobeniusElement (x : C.finitePoints) :
-    have : Finite (C.residueField x.1) := x.2
-    IsFrobeniusElement s G x.1 (frobeniusElement s G x) :=
-  have : Finite (C.residueField x.1) := x.2
-  (exists_isFrobeniusElement s G x.1).choose_spec
+    have : Finite (C.residueField x.val) := x.property
+    IsFrobeniusElement s G x.val (frobeniusElement s G x) :=
+  have : Finite (C.residueField x.val) := x.property
+  (exists_isFrobeniusElement s G x.val).choose_spec
 
 /-- The local Frobenius at a closed point `x`, as an element of the Weil group of degree `e_x`. -/
 noncomputable def weilFrobenius (x : C.finitePoints) : weilGroup p s G :=
-  have : Finite (C.residueField x.1) := x.2
-  ⟨(frobeniusElement s G x, Multiplicative.ofAdd (p.degreeOver x.1 : ℤ)),
+  have : Finite (C.residueField x.val) := x.property
+  ⟨(frobeniusElement s G x, Multiplicative.ofAdd (p.degreeOver x.val : ℤ)),
     (isFrobeniusElement_frobeniusElement s G x).mem_weilGroup p⟩
 
 /-- **The Weil group of a geometrically connected curve over a finite field**, built from a
@@ -233,7 +234,7 @@ include hj in
 noncomputable def restrictionHom : weilGroup pU sU GU →* weilGroup p sC GC :=
   ((((restrictionMap j τ GU GC).prodMap (MonoidHom.id _)).comp
     (weilGroup pU sU GU).subtype).codRestrict _ fun w ↦
-      (mem_weilGroup_fundamentalGroupMap_iff j hj sU τ GU GC _ _).1 w.2)
+      (mem_weilGroup_fundamentalGroupMap_iff j hj sU τ GU GC _ _).1 w.property)
 
 omit [IsCurve p] [IsCurve pU] [IsOpenImmersion j] [Nonempty U] in
 lemma restrictionHom_apply (w : weilGroup pU sU GU) :
@@ -270,14 +271,14 @@ lemma restrictionHom_surjective [Smooth p] :
   have hg₀ : (g₀ : GU × Multiplicative ℤ).2 = n := by
     change (Multiplicative.ofAdd 1) ^ n.toAdd = n
     rw [← ofAdd_zsmul, smul_eq_mul, mul_one, ofAdd_toAdd]
-  have hρg₀ := (restrictionHom j hj τ GU GC g₀).2
+  have hρg₀ := (restrictionHom j hj τ GU GC g₀).property
   rw [restrictionHom_apply, hg₀] at hρg₀
-  have h' : (((restrictionMap j τ GU GC g₀.1.1)⁻¹ * h, 1) : GC × Multiplicative ℤ) ∈
+  have h' : (((restrictionMap j τ GU GC g₀.val.1)⁻¹ * h, 1) : GC × Multiplicative ℤ) ∈
       weilGroup p sC GC := by
     convert (weilGroup p sC GC).mul_mem ((weilGroup p sC GC).inv_mem hρg₀) hw using 1
     simp
   obtain ⟨g₁, hg₁⟩ := restrictionMap_surjective (p := p) j τ GU GC
-    ((restrictionMap j τ GU GC g₀.1.1)⁻¹ * h)
+    ((restrictionMap j τ GU GC g₀.val.1)⁻¹ * h)
   have hg₁W : (g₁, (1 : Multiplicative ℤ)) ∈ weilGroup pU sU GU :=
     (mem_weilGroup_fundamentalGroupMap_iff j hj sU τ GU GC _ _).2 (hg₁ ▸ h')
   refine ⟨g₀ * ⟨_, hg₁W⟩, Subtype.ext ?_⟩
@@ -308,12 +309,12 @@ noncomputable def restrictionOfPath [Smooth p] :
   comp_eq := hj
   restrict := restrictionHom j hj τ GU GC
   fiberIso := pullbackFiberIso j sU ≪≫ τ
-  restrict_smul g P y := fundamentalGroupMap_smul (pullbackFiberIso j sU ≪≫ τ) GU GC g.1.1 P y
+  restrict_smul g P y := fundamentalGroupMap_smul (pullbackFiberIso j sU ≪≫ τ) GU GC g.val.1 P y
   continuous_restrict := by
     have := fun P ↦ IsFundamentalGroup.continuous_smul (F := fiber sU) (G := GU) P
     refine Continuous.subtype_mk (((continuous_fundamentalGroupMap _ GU GC).comp
-      (continuous_fst.comp continuous_subtype_val)).prodMk
-        (continuous_snd.comp continuous_subtype_val)) _
+      (continuous_fst.comp continuous_subtypeVal)).prodMk
+        (continuous_snd.comp continuous_subtypeVal)) _
   deg_restrict := rfl
   surjective_restrict := restrictionHom_surjective j hj τ GU GC
   restrict_frobenius x y hxy := by
@@ -395,13 +396,13 @@ lemma restrictionHom_surjective_of_surjective
   let g₀ : weilGroup pU sU GU := ⟨(γ, Multiplicative.ofAdd 1), hγ⟩ ^ n.toAdd
   have hg₀ : (g₀ : GU × Multiplicative ℤ).2 = n := by
     rw [Subgroup.coe_zpow, Prod.pow_snd, ← ofAdd_zsmul, smul_eq_mul, mul_one, ofAdd_toAdd]
-  have hρg₀ := (restrictionHom j hj τ GU GC g₀).2
+  have hρg₀ := (restrictionHom j hj τ GU GC g₀).property
   rw [restrictionHom_apply, hg₀] at hρg₀
-  have h' : (((restrictionMap j τ GU GC g₀.1.1)⁻¹ * h, 1) : GC × Multiplicative ℤ) ∈
+  have h' : (((restrictionMap j τ GU GC g₀.val.1)⁻¹ * h, 1) : GC × Multiplicative ℤ) ∈
       weilGroup p sC GC := by
     convert (weilGroup p sC GC).mul_mem ((weilGroup p sC GC).inv_mem hρg₀) hw using 1
     simp
-  obtain ⟨g₁, hg₁⟩ := hsurj ((restrictionMap j τ GU GC g₀.1.1)⁻¹ * h)
+  obtain ⟨g₁, hg₁⟩ := hsurj ((restrictionMap j τ GU GC g₀.val.1)⁻¹ * h)
   have hg₁W : (g₁, (1 : Multiplicative ℤ)) ∈ weilGroup pU sU GU :=
     (mem_weilGroup_fundamentalGroupMap_iff j hj sU τ GU GC _ _).2 (hg₁ ▸ h')
   refine ⟨g₀ * ⟨_, hg₁W⟩, Subtype.ext ?_⟩
@@ -446,25 +447,25 @@ noncomputable def toStandard : W.carrier ≃ₜ* W.standard.carrier where
     refine ContinuousOn.continuousAt ?_ (W.isOpen_ker.mem_nhds W.geometric.one_mem)
     rw [continuousOn_iff_continuous_domRestrict]
     let ψ : W.geometric → W.standard.geometric := fun g ↦
-      ⟨W.weilGroupEquiv g, (W.deg_eq g).symm.trans (MonoidHom.mem_ker.1 g.2)⟩
+      ⟨W.weilGroupEquiv g, (W.deg_eq g).symm.trans (MonoidHom.mem_ker.1 g.property)⟩
     have hψ : Continuous ψ :=
       W.standard.isEmbedding_ker.isInducing.continuous_iff.2 W.isEmbedding_ker.continuous
-    exact continuous_subtype_val.comp hψ
+    exact continuous_subtypeVal.comp hψ
   continuous_invFun := by
     refine continuous_of_continuousAt_one W.weilGroupEquiv.symm.toMonoidHom ?_
     refine ContinuousOn.continuousAt ?_
       (W.standard.isOpen_ker.mem_nhds W.standard.geometric.one_mem)
     rw [continuousOn_iff_continuous_domRestrict]
     let ψ : W.standard.geometric → W.geometric := fun g ↦
-      ⟨W.weilGroupEquiv.symm g.1, by
+      ⟨W.weilGroupEquiv.symm g.val, by
         rw [MonoidHom.mem_ker, W.deg_eq, MulEquiv.apply_symm_apply]
-        exact MonoidHom.mem_ker.1 g.2⟩
+        exact MonoidHom.mem_ker.1 g.property⟩
     have hψ : Continuous ψ := by
       refine W.isEmbedding_ker.isInducing.continuous_iff.2 ?_
       refine W.standard.isEmbedding_ker.continuous.congr fun g ↦ ?_
       simp only [Function.comp_apply, ψ, MulEquiv.apply_symm_apply]
       rfl
-    exact continuous_subtype_val.comp hψ
+    exact continuous_subtypeVal.comp hψ
 
 lemma toStandard_apply (g : W.carrier) : (W.toStandard g : W.standard.carrier) =
     W.weilGroupEquiv g :=
@@ -475,13 +476,13 @@ conjugate of the local Frobenius element of the standard Weil group. -/
 lemma isConj_toStandard_frobenius (x : C.finitePoints) :
     IsConj (W.toStandard (W.frobenius x)) (W.standard.frobenius x) := by
   have := W.connectedSpace
-  have : Finite (C.residueField x.1) := x.2
+  have : Finite (C.residueField x.val) := x.property
   obtain ⟨c, n, hcW, hc⟩ := (W.isFrobeniusElement_frobenius x).exists_mem_weilGroup_conj p
     W.basePoint W.fundamentalGroup (isFrobeniusElement_frobeniusElement W.basePoint
       W.fundamentalGroup x)
   refine isConj_iff.2 ⟨⟨(c, n), hcW⟩, Subtype.ext (Prod.ext hc ?_)⟩
-  change n * (W.weilGroupEquiv (W.frobenius x)).1.2 * n⁻¹ =
-    Multiplicative.ofAdd (p.degreeOver x.1 : ℤ)
+  change n * (W.weilGroupEquiv (W.frobenius x)).val.2 * n⁻¹ =
+    Multiplicative.ofAdd (p.degreeOver x.val : ℤ)
   rw [mul_comm n, mul_assoc, mul_inv_cancel, mul_one]
   exact (W.deg_eq _).symm.trans (W.deg_frobenius x)
 
@@ -490,14 +491,14 @@ every Frobenius element `f` at `x` of `π₁(C₀, s)`, whatever path from a geo
 the base point it is transported along, is the image of an element of `W(C₀)` of degree `e_x`, and
 that element is conjugate to `F_x` in `W(C₀)` (and not merely in `π₁(C₀, s)`). -/
 theorem isConj_frobenius_of_isFrobeniusElement (x : C.finitePoints) {f : W.fundamentalGroup}
-    (hf : haveI : Finite (C.residueField x.1) := x.2
-      Scheme.FiniteEtale.IsFrobeniusElement W.basePoint W.fundamentalGroup x.1 f) :
+    (hf : haveI : Finite (C.residueField x.val) := x.property
+      Scheme.FiniteEtale.IsFrobeniusElement W.basePoint W.fundamentalGroup x.val f) :
     IsConj (W.frobenius x) (W.weilGroupEquiv.symm
-      ⟨(f, Multiplicative.ofAdd (p.degreeOver x.1 : ℤ)),
-        haveI : Finite (C.residueField x.1) := x.2
+      ⟨(f, Multiplicative.ofAdd (p.degreeOver x.val : ℤ)),
+        haveI : Finite (C.residueField x.val) := x.property
         hf.mem_weilGroup p⟩) := by
   have := W.connectedSpace
-  have : Finite (C.residueField x.1) := x.2
+  have : Finite (C.residueField x.val) := x.property
   obtain ⟨c, n, hcW, hc⟩ := (W.isFrobeniusElement_frobenius x).exists_mem_weilGroup_conj p
     W.basePoint W.fundamentalGroup hf
   refine isConj_iff.2 ⟨W.weilGroupEquiv.symm ⟨(c, n), hcW⟩,

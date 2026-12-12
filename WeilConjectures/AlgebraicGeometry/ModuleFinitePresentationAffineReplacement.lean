@@ -261,22 +261,22 @@ theorem exists_finitePresentation_affine_replacement
     (W : X.Opens) (hW : IsCompact (W : Set X)) (V : X.affineOpens)
     (H : SheafOfModules.{u} (moduleRings X.toRingedSpace)) [H.IsQuasicoherent]
     [(H.over W).IsFinitePresentation] :
-    ∃ E : SheafOfModules.{u} ((moduleRings X.toRingedSpace).over V.1),
-      E.IsFinitePresentation ∧ ∃ (j : E ⟶ H.over V.1),
+    ∃ E : SheafOfModules.{u} ((moduleRings X.toRingedSpace).over V.val),
+      E.IsFinitePresentation ∧ ∃ (j : E ⟶ H.over V.val),
         IsIso ((SheafOfModules.overMap (moduleRings X.toRingedSpace)
-          (homOfLE (show W ⊓ V.1 ≤ V.1 from inf_le_right))).map j) := by
+          (homOfLE (show W ⊓ V.val ≤ V.val from inf_le_right))).map j) := by
   classical
   let R := moduleRings X.toRingedSpace
-  let K : X.Opens := W ⊓ V.1
-  let f : K ⟶ V.1 := homOfLE inf_le_right
+  let K : X.Opens := W ⊓ V.val
+  let f : K ⟶ V.val := homOfLE inf_le_right
   -- Reuse the slice category structures throughout the kernel and cokernel comparisons.
-  let : Abelian (SheafOfModules.{u} (R.over V.1)) := inferInstance
+  let : Abelian (SheafOfModules.{u} (R.over V.val)) := inferInstance
   let : Abelian (SheafOfModules.{u} (R.over K)) := inferInstance
-  have : HasEqualizers (SheafOfModules.{u} (R.over V.1)) := inferInstance
-  have : HasCoequalizers (SheafOfModules.{u} (R.over V.1)) := inferInstance
+  have : HasEqualizers (SheafOfModules.{u} (R.over V.val)) := inferInstance
+  have : HasCoequalizers (SheafOfModules.{u} (R.over V.val)) := inferInstance
   have : HasEqualizers (SheafOfModules.{u} (R.over K)) := inferInstance
   have : HasCoequalizers (SheafOfModules.{u} (R.over K)) := inferInstance
-  let T : SheafOfModules.{u} (R.over V.1) ⥤ SheafOfModules.{u} (R.over K) :=
+  let T : SheafOfModules.{u} (R.over V.val) ⥤ SheafOfModules.{u} (R.over K) :=
     SheafOfModules.overMap R f
   have : PreservesColimitsOfSize.{u, u} T := inferInstance
   have : PreservesLimitsOfSize.{u, u} T := limits_overMap f
@@ -284,7 +284,7 @@ theorem exists_finitePresentation_affine_replacement
   have : PreservesColimitsOfSize.{0, 0} T := preservesColimitsOfSize_shrink T
   have : T.PreservesZeroMorphisms := inferInstance
   have hK : IsCompact (K : Set X) :=
-    QuasiSeparatedSpace.inter_isCompact _ _ W.isOpen hW V.1.isOpen V.2.isCompact
+    QuasiSeparatedSpace.inter_isCompact _ _ W.isOpen hW V.val.isOpen V.property.isCompact
   have hfp : (H.over K).IsFinitePresentation := by
     have := fp_overMap (homOfLE (show K ≤ W from inf_le_left)) (H.over W)
     exact (SheafOfModules.isFinitePresentation (R.over K)).prop_of_iso
@@ -293,10 +293,10 @@ theorem exists_finitePresentation_affine_replacement
   obtain ⟨n, φ, hφ⟩ :=
     exists_finiteType_affine_generators X V K hK inf_le_right H
   have : Epi (T.map φ) := hφ
-  have : (H.over V.1).IsQuasicoherent :=
-    SheafOfModules.isQuasicoherent_over H V.1
-  have : (kernel φ).IsQuasicoherent := qc_kernel_slice V.1 φ
-  have hTK : (T.obj (H.over V.1)).IsFinitePresentation :=
+  have : (H.over V.val).IsQuasicoherent :=
+    SheafOfModules.isQuasicoherent_over H V.val
+  have : (kernel φ).IsQuasicoherent := qc_kernel_slice V.val φ
+  have hTK : (T.obj (H.over V.val)).IsFinitePresentation :=
     (SheafOfModules.isFinitePresentation (R.over K)).prop_of_iso
       ((SheafOfModules.overFunctorMap R f).app H).symm hfp
   have hker : (T.obj (kernel φ)).IsFiniteType := by
@@ -308,10 +308,10 @@ theorem exists_finitePresentation_affine_replacement
     have he : T.obj (kernel φ) ≅ kernel ψ :=
       PreservesKernel.iso T φ ≪≫ (kernelIsIsoComp e.hom (T.map φ)).symm
     exact finiteType_of_iso.{u, u, u} he.symm
-  have : CompactSpace V.1.toScheme := isCompact_iff_compactSpace.mp V.2.isCompact
+  have : CompactSpace V.val.toScheme := isCompact_iff_compactSpace.mp V.property.isCompact
   obtain ⟨L, hL, _, α, _⟩ :=
-    exists_quasiCoherent_extension_of_quasiCompact_open X V.1 inferInstance H
-      (kernel φ) (0 : kernel φ ⟶ H.over V.1)
+    exists_quasiCoherent_extension_of_quasiCompact_open X V.val inferInstance H
+      (kernel φ) (0 : kernel φ ⟶ H.over V.val)
   have : L.IsQuasicoherent := hL
   have : (L.over K).IsFiniteType := by
     let e := ((SheafOfModules.overFunctorMap R f).app L).symm ≪≫ T.mapIso α

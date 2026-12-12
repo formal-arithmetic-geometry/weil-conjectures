@@ -99,14 +99,14 @@ theorem coherent_of_formalQuotients_and_torsionKernel
       (kernel a))) :
     RingedSpace.IsCoherent X.toRingedSpace F := by
   let U : X.affineOpens := ⟨⊤, isAffineOpen_top X⟩
-  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
   have hH := (isCoherent_iff_isQuasicoherent_and_isFiniteType X H.obj).mp H.property
   have : H.obj.IsQuasicoherent := hH.1
   have : H.obj.IsFiniteType := hH.2
   have : (kernel a).IsQuasicoherent := isQuasicoherent_kernel a
   have hK := (idealPowerProduct_isZero_iff_affine_cover X (kernel a) J {U}
     (fun x ↦ ⟨U, Set.mem_singleton U, trivial⟩) s).mp hker U (Set.mem_singleton U)
-  let I : Ideal Γ(X, U.1) := J.ideal U ^ s
+  let I : Ideal Γ(X, U.val) := J.ideal U ^ s
   let φ := idealModuleProductι (idealSheafPower J.toModulesι s).2 F
   have hpower : (idealSheafPower J.toModulesι s).1.IsQuasicoherent :=
     (ideal_times_quasiCoherent_affine_sections J F).2.2.1 s (by omega)
@@ -122,18 +122,18 @@ theorem coherent_of_formalQuotients_and_torsionKernel
   have : (idealModuleProduct (idealSheafPower J.toModulesι s).2 F).IsQuasicoherent :=
     (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
       (Abelian.imageIsoImage _) hab
-  have hprod : LinearMap.range (φ.val.app (op U.1)).hom =
-      I • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1)) := by
+  have hprod : LinearMap.range (φ.val.app (op U.val)).hom =
+      I • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val)) := by
     have hp := Scheme.Modules.multiplication_range (idealSheafPower J.toModulesι s).2 F U
-    have hi : LinearMap.range ((idealSheafPower J.toModulesι s).2.val.app (op U.1)).hom =
+    have hi : LinearMap.range ((idealSheafPower J.toModulesι s).2.val.app (op U.val)).hom =
         I := by
       ext r
       exact Set.ext_iff.mp
         (((ideal_times_quasiCoherent_affine_sections J F).2.2.2.1 U).2.2.2 s
           (by omega)) r
     ext x
-    have he : Set.range (φ.app U.1) = {x | x ∈ I •
-        (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))} := by
+    have he : Set.range (φ.app U.val) =
+        {x | x ∈ I • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val))} := by
       simpa only [φ, hi] using hp
     exact Set.ext_iff.mp he x
   have hq := (quasiCoherent_cokernel_image φ).2.2.2.2.2.2.2.2 U
@@ -147,30 +147,30 @@ theorem coherent_of_formalQuotients_and_torsionKernel
   have hqcoh := (isCoherent_iff_isQuasicoherent_and_isFiniteType X (cokernel φ)).mp hquot'
   have : (cokernel φ).IsQuasicoherent := hqcoh.1
   have : (cokernel φ).IsFiniteType := hqcoh.2
-  have : Module.Finite Γ(X, U.1) Γ(cokernel φ, U.1) :=
-    coherent_affine_sections_finite X (cokernel φ) hquot' U.1 U.2
+  have : Module.Finite Γ(X, U.val) Γ(cokernel φ, U.val) :=
+    coherent_affine_sections_finite X (cokernel φ) hquot' U.val U.property
   obtain ⟨e, _⟩ := hq.2.2.2
-  have : Module.Finite Γ(X, U.1)
-      (Γ(F, U.1) ⧸ I • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))) := by
+  have : Module.Finite Γ(X, U.val)
+      (Γ(F, U.val) ⧸ I • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val))) := by
     rw [← hprod]
     exact Module.Finite.equiv e.symm
-  have : Module.Finite Γ(X, U.1) Γ(H.obj, U.1) :=
-    coherent_affine_sections_finite X H.obj H.property U.1 U.2
-  have hfinite : Module.Finite Γ(X, U.1) Γ(F, U.1) :=
-    finite_of_quotient_and_torsion_kernel (P := Γ(F, U.1)) (H := Γ(H.obj, U.1))
-      I (a.val.app (op U.1)).hom (by
+  have : Module.Finite Γ(X, U.val) Γ(H.obj, U.val) :=
+    coherent_affine_sections_finite X H.obj H.property U.val U.property
+  have hfinite : Module.Finite Γ(X, U.val) Γ(F, U.val) :=
+    finite_of_quotient_and_torsion_kernel (P := Γ(F, U.val)) (H := Γ(H.obj, U.val))
+      I (a.val.app (op U.val)).hom (by
       intro r hr x hx
-      have hx' : x ∈ Set.range ((kernel.ι a).app U.1) :=
-        (Set.ext_iff.mp (range_map_kernelι U.1 a) x).mpr hx
+      have hx' : x ∈ Set.range ((kernel.ι a).app U.val) :=
+        (Set.ext_iff.mp (range_map_kernelι U.val a) x).mpr hx
       obtain ⟨k, rfl⟩ := hx'
       have hz : r • k = 0 := Module.mem_annihilator.mp (hK hr) k
-      change r • ((kernel.ι a).val.app (op U.1)).hom k = 0
-      exact (_root_.map_smul ((kernel.ι a).val.app (op U.1)).hom r k).symm.trans
-        ((congrArg ((kernel.ι a).val.app (op U.1)).hom hz).trans
-          (map_zero ((kernel.ι a).val.app (op U.1)).hom)))
+      change r • ((kernel.ι a).val.app (op U.val)).hom k = 0
+      exact (_root_.map_smul ((kernel.ι a).val.app (op U.val)).hom r k).symm.trans
+        ((congrArg ((kernel.ι a).val.app (op U.val)).hom hz).trans
+          (map_zero ((kernel.ι a).val.app (op U.val)).hom)))
   have hFT := (quasicoherent_finite_type_affine.{u, 0} X).2 F inferInstance
-  have : F.IsFiniteType := (hFT.2.1 PUnit.{1} (fun _ ↦ U.1)
-    (by simp [U]) (fun _ ↦ U.2) (fun _ ↦ hfinite)).1
+  have : F.IsFiniteType := (hFT.2.1 PUnit.{1} (fun _ ↦ U.val)
+    (by simp [U]) (fun _ ↦ U.property) (fun _ ↦ hfinite)).1
   exact (isCoherent_iff_isQuasicoherent_and_isFiniteType X F).mpr ⟨inferInstance, this⟩
 
 end AlgebraicGeometry

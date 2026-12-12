@@ -40,7 +40,7 @@ set_option autoImplicit false
 def continuousLatticeInclusion {E : Type v} [NormedField E] (A : Subring E)
     {r : ℕ} (L : Submodule A (Fin r → E)) (Z : Type z) [TopologicalSpace Z] :
     C(Z, L) →ₗ[C(Z, A)] C(Z, Fin r → E) where
-  toFun f := ⟨fun x ↦ (f x : Fin r → E), continuous_subtype_val.comp f.continuous⟩
+  toFun f := ⟨fun x ↦ (f x : Fin r → E), continuous_subtypeVal.comp f.continuous⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -68,7 +68,7 @@ private theorem lattice_coordinates_continuous {E : Type v} [CommRing E]
   apply continuous_induced_rng.mpr
   have h := (continuous_apply i).comp
     (c.equivFun.toLinearMap.continuous_on_pi.comp
-      (continuous_subtype_val : Continuous (fun x : N ↦ (x : Fin r → E))))
+      (continuous_subtypeVal : Continuous (fun x : N ↦ (x : Fin r → E))))
   change Continuous (fun x : N ↦ (b.equivFun x i : E))
   change Continuous (fun x : N ↦ c.equivFun (x : Fin r → E) i) at h
   simpa only [lattice_coordinates_coe A N b c hbc] using h
@@ -275,7 +275,7 @@ theorem continuous_lattice_sum
       obtain ⟨g, rfl⟩ := hf
       let g' : C(U.left, N) :=
         ⟨fun x ↦ ⟨(g x : Fin r → E), le_iSup L j (g x).property⟩,
-          (continuous_subtype_val.comp g.continuous).subtype_mk _⟩
+          (continuous_subtypeVal.comp g.continuous).subtype_mk _⟩
       exact ⟨g', rfl⟩
     · intro f hf
       obtain ⟨g, rfl⟩ := hf
@@ -288,7 +288,7 @@ theorem continuous_lattice_sum
           ∑ j, continuousLatticeInclusion A (L j) U.left (gs j) := by
         apply ContinuousMap.ext
         intro x
-        rw [ContinuousMap.sum_apply]
+        rw [sum_apply]
         exact (hgs x).symm
       rw [heq]
       apply Submodule.sum_mem

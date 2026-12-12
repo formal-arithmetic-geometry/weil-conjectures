@@ -91,11 +91,12 @@ lemma mul_eq_one_of_isIdempotentElem {ρ : Type*} [Fintype ρ] [DecidableEq ρ]
 
 variable {K : Type*} [Field K]
 
-omit [Fintype m] in
+omit [Fintype m] [Fintype n] in
 /-- Over a field, the rank of a sum is at most the sum of the ranks. -/
-lemma rank_add_le (A B : Matrix m n K) : (A + B).rank ≤ A.rank + B.rank := by
-  unfold Matrix.rank
-  rw [Matrix.mulVecLin_add]
+lemma rank_add_le [Finite n] (A B : Matrix m n K) : (A + B).rank ≤ A.rank + B.rank := by
+  have := Fintype.ofFinite n
+  rw [← finrank_range_mulVecLin, ← finrank_range_mulVecLin, ← finrank_range_mulVecLin,
+    Matrix.mulVecLin_add]
   exact (Submodule.finrank_mono (LinearMap.range_add_le _ _)).trans
     (Submodule.finrank_add_le_finrank_add_finrank _ _)
 
@@ -109,10 +110,11 @@ lemma card_le_rank_add_rank_add_rank [DecidableEq m] (P e Q : Matrix m m K)
 /-- Over a field, let `e` be an idempotent and `A₁`, `A₂` matrices with `e A₁ = 0`, `A₂ e = 0` and
 `A₂ A₁ = 0`. Then the ranks of `e`, `A₁` and `A₂` add up to at most the size of `e`: the images of
 `e` and `A₁` are independent and both lie in the kernel of `A₂`. -/
-lemma rank_add_rank_add_rank_le {a c : Type*} [Fintype a] (e : Matrix m m K)
+lemma rank_add_rank_add_rank_le {a c : Type*} [Finite a] (e : Matrix m m K)
     (A₁ : Matrix m a K) (A₂ : Matrix c m K) (he : e * e = e) (h₁ : e * A₁ = 0) (h₂ : A₂ * e = 0)
     (h₃ : A₂ * A₁ = 0) : e.rank + A₁.rank + A₂.rank ≤ Fintype.card m := by
   classical
+  have := Fintype.ofFinite a
   have hdisj : LinearMap.range e.mulVecLin ⊓ LinearMap.range A₁.mulVecLin = ⊥ := by
     refine eq_bot_iff.2 fun x ⟨⟨y, hy⟩, ⟨z, hz⟩⟩ ↦ ?_
     simp only [Matrix.mulVecLin_apply] at hy hz
@@ -129,7 +131,7 @@ lemma rank_add_rank_add_rank_le {a c : Type*} [Fintype a] (e : Matrix m m K)
   have hker := LinearMap.finrank_range_add_finrank_ker A₂.mulVecLin
   rw [Module.finrank_fintype_fun_eq_card] at hker
   have := Submodule.finrank_mono hle
-  simp only [Matrix.rank]
+  rw [← finrank_range_mulVecLin, ← finrank_range_mulVecLin, ← finrank_range_mulVecLin]
   omega
 
 end Matrix

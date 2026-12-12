@@ -113,31 +113,31 @@ private theorem test_spectrum (T : Scheme.{u}) [IsAffine T]
   let hD : Spec (.of D) ≃ₜ
       {z : T × E.left | ConnectedComponents.mk z.1 = E.hom z.2} :=
     (WContractification.PullbackProfinite.fiberHomeo R E.left i).trans
-      { toFun := fun p ↦ ⟨(e.symm p.1.2, p.1.1), by
-          change ConnectedComponents.mk (e.symm p.1.2) = E.hom p.1.1
-          have hp := p.2
-          obtain ⟨x, hx⟩ := ConnectedComponents.surjective_coe (E.hom p.1.1)
-          change T.isoSpec.hom.continuous.connectedComponentsMap (E.hom p.1.1) = _ at hp
+      { toFun := fun p ↦ ⟨(e.symm p.val.2, p.val.1), by
+          change ConnectedComponents.mk (e.symm p.val.2) = E.hom p.val.1
+          have hp := p.property
+          obtain ⟨x, hx⟩ := ConnectedComponents.surjective_coe (E.hom p.val.1)
+          change T.isoSpec.hom.continuous.connectedComponentsMap (E.hom p.val.1) = _ at hp
           rw [← hx, Continuous.connectedComponentsMap_mk] at hp
-          change ConnectedComponents.mk (e x) = ConnectedComponents.mk p.1.2 at hp
+          change ConnectedComponents.mk (e x) = ConnectedComponents.mk p.val.2 at hp
           have hi := congrArg e.symm.continuous.connectedComponentsMap hp
           simpa only [Continuous.connectedComponentsMap_mk, e.symm_apply_apply, hx]
             using hi.symm⟩
-        invFun := fun p ↦ ⟨(p.1.2, e p.1.1), by
-          change T.isoSpec.hom.continuous.connectedComponentsMap (E.hom p.1.2) = _
-          rw [← p.2, Continuous.connectedComponentsMap_mk]
+        invFun := fun p ↦ ⟨(p.val.2, e p.val.1), by
+          change T.isoSpec.hom.continuous.connectedComponentsMap (E.hom p.val.2) = _
+          rw [← p.property, Continuous.connectedComponentsMap_mk]
           rfl⟩
         left_inv := fun p ↦ Subtype.ext (Prod.ext rfl (e.apply_symm_apply _))
         right_inv := fun p ↦ Subtype.ext (Prod.ext (e.symm_apply_apply _) rfl)
         continuous_toFun := by
           apply Continuous.subtype_mk
           exact (e.symm.continuous.comp
-            (continuous_snd.comp continuous_subtype_val)).prodMk
-              (continuous_fst.comp continuous_subtype_val)
+            (continuous_snd.comp continuous_subtypeVal)).prodMk
+              (continuous_fst.comp continuous_subtypeVal)
         continuous_invFun := by
           apply Continuous.subtype_mk
-          exact (continuous_snd.comp continuous_subtype_val).prodMk
-            (e.continuous.comp (continuous_fst.comp continuous_subtype_val)) }
+          exact (continuous_snd.comp continuous_subtypeVal).prodMk
+            (e.continuous.comp (continuous_fst.comp continuous_subtypeVal)) }
   have hf (x : Spec (.of D)) : IsIso (f.stalkMap x) := by
     let φ : CommRingCat.of R ⟶ CommRingCat.of D := CommRingCat.ofHom (algebraMap R D)
     have hb : IsIso (CommRingCat.ofHom (Localization.localRingHom
@@ -156,7 +156,7 @@ private theorem test_spectrum (T : Scheme.{u}) [IsAffine T]
     change W.hom (h.symm (hD x)) = f x
     rw [← ht, h.apply_symm_apply]
     change T.isoSpec.inv
-        (WContractification.PullbackProfinite.fiberHomeo R E.left i x).1.2 = _
+        (WContractification.PullbackProfinite.fiberHomeo R E.left i x).val.2 = _
     rw [WContractification.PullbackProfinite.snd_fiberHomeo]
     rfl)
   exact ⟨.of D, inferInstance, ⟨j.symm⟩⟩

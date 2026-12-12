@@ -34,7 +34,7 @@ theorem isColimit_strictLocalCohomologySourceLegs {S : Scheme.{v}}
     Nonempty (IsColimit (Cocone.mk _ (strictLocalCohomologySourceLegs s L n))) := by
   let N := (equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse ⋙
     Scheme.strictHenselizationAffineInclusion s ⋙ ObjectProperty.ι
-      (fun q : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine q.1.left)
+      (fun q : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine q.obj.left)
   have : N.Initial := (Scheme.strictHenselizationAffineProperties s).1
   let P := strictLocalCohomologyPresheaf L n
   let c := ((Scheme.pointSmallEtale s).presheafFiberCocone P).whisker N.op

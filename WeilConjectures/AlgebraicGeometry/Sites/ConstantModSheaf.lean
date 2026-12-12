@@ -102,7 +102,8 @@ theorem bijective_cohomologyMap_of_isColimit' [CompactSpace X] [QuasiSeparatedSp
     Function.Bijective (cohomologyMap g c.pt q) := by
   let P := (g)^*[AddCommGrpCat.{u + 1}]
   have : PreservesColimitsOfShape J P :=
-    (upperStarLowerStarAdjunction AddCommGrpCat.{u + 1} g).leftAdjoint_preservesColimits.1
+    (upperStarLowerStarAdjunction AddCommGrpCat.{u + 1}
+        g).leftAdjoint_preservesColimits.preservesColimitsOfShape
   have hc' : IsColimit (P.mapCocone c) := isColimitOfPreserves P hc
   obtain ⟨hs, hi⟩ := Scheme.H_map_isColimit_of_isFiltered Y hc q
   obtain ⟨hs', hi'⟩ := Scheme.H_map_isColimit_of_isFiltered X hc' q

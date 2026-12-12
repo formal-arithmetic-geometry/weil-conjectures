@@ -225,10 +225,9 @@ theorem smooth_retract_relative_global_complete_intersection
   · let : Algebra A Q := σ.toRingHom.toAlgebra
     refine ⟨inferInstance, rfl, ?_⟩
     let e : Q ≃ₐ[A] C :=
-      { ψ.toRingEquiv with
-        commutes' a := by
-          change ψ (ψ.symm (algebraMap A C a)) = algebraMap A C a
-          exact ψ.apply_symm_apply _ }
+      .ofCommutes ψ.toRingEquiv fun a ↦ by
+        change ψ (ψ.symm (algebraMap A C a)) = algebraMap A C a
+        exact ψ.apply_symm_apply _
     exact Smooth.of_equiv e.symm
 
 end Algebra

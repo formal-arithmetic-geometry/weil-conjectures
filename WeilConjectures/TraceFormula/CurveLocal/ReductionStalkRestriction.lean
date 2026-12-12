@@ -99,61 +99,61 @@ theorem exists_reduction_stalk_integralSupportedRestriction [IsAlgClosed k]
     (v : (boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ
       (frobeniusIterate Φ m)).obj K ⟶ K)
     (F : (ofGraph K (frobeniusIterate Φ m) v).FixedLocus) (z : RationalPoint F.F)
-    (E : FiniteIntermediateField ℓ) (M N : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)
-    (hM : IsZero ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+    (E : FiniteIntermediateField ℓ) (M N : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)
+    (hM : IsZero ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
       (z ≫ F.ι)).obj M)) (n : ℕ) :
     ∃ (e : (Etale.rightDerivedGlobalSections
-          (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)) (point k).left).obj
-          ((etaleReduction ℓ E.1 n (point k)).obj
-            ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ z).obj
-              ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 F.d).obj
-                ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+          (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)) (point k).left).obj
+          ((etaleReduction ℓ E.val n (point k)).obj
+            ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ z).obj
+              ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val F.d).obj
+                ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
                   (diag X)).obj
-                  ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+                  ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
                       (prod.fst : X ⨯ X ⟶ X)).obj M ⊗
-                    (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+                    (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
                       (prod.snd : X ⨯ X ⟶ X)).obj N))))) ≅
         (reductionCoefficientDatum ℓ hΦ hm v F z E M N hM n).target)
       (s : (Etale.rightDerivedGlobalSections
-          (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)) (point k).left).obj
-          ((etaleReduction ℓ E.1 n (point k)).obj
-            ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ z).obj
+          (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)) (point k).left).obj
+          ((etaleReduction ℓ E.val n (point k)).obj
+            ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ z).obj
               ((boundedConstructibleUpperStar _ ℓ F.ι).obj
-                ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1
+                ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val
                   (ofGraph K (frobeniusIterate Φ m) v).support).obj
-                  ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+                  ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
                       (prod.fst : X ⨯ X ⟶ X)).obj M ⊗
-                    (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+                    (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
                       (prod.snd : X ⨯ X ⟶ X)).obj N))))) ⟶
         (reductionCoefficientDatum ℓ hΦ hm v F z E M N hM n).source),
       (Etale.rightDerivedGlobalSections
-          (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)) (point k).left).map
-          ((etaleReduction ℓ E.1 n (point k)).map
-            ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ z).map
+          (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)) (point k).left).map
+          ((etaleReduction ℓ E.val n (point k)).map
+            ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ z).map
               (F.supportedRestrictionIntegral E
-                ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+                ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
                     (prod.fst : X ⨯ X ⟶ X)).obj M ⊗
-                  (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+                  (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
                     (prod.snd : X ⨯ X ⟶ X)).obj N)))) ≫ e.hom =
         s ≫ (reductionCoefficientDatum ℓ hΦ hm v F z E M N hM n).supportedRestriction := by
   have hsq := isPullback_frobeniusLocalModel_graph hΦ hm v F z
-  have h₁ := exists_etaleReduction_map_exchangeRestriction_comp_eq ℓ E.1 n
+  have h₁ := exists_etaleReduction_map_exchangeRestriction_comp_eq ℓ E.val n
     (F.lowerShriekBaseChangeIsoIntegral E) (frobeniusLocalModel hΦ hm v F z).graph
     (pullback.diagonal (frobeniusLocalModel hΦ hm v F z).f) (swapPullbackToProd X)
     (frobeniusLocalModel_graph_swapPullbackToProd hΦ hm v F z) (diagonal_swapPullbackToProd X)
-    hsq ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+    hsq ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
         (prod.fst : X ⨯ X ⟶ X)).obj M ⊗
-      (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+      (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
         (prod.snd : X ⨯ X ⟶ X)).obj N)
   have h₂ := Etale.CurveLocalModel.exists_geometricStalk_map_exchangeRestriction
-    (integersModPowCoeff.{u} ℓ E.1 n) (frobeniusLocalModel hΦ hm v F z) hsq z.left
+    (integersModPowCoeff.{u} ℓ E.val n) (frobeniusLocalModel hΦ hm v F z) hsq z.left
     (left_comp_ofGraph_d_left _ v F z)
-    (upperStarEtaleReductionPlus ℓ E.1 n (X ⨯ X) (swapPullbackToProd X)
-      ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+    (upperStarEtaleReductionPlus ℓ E.val n (X ⨯ X) (swapPullbackToProd X)
+      ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
           (prod.fst : X ⨯ X ⟶ X)).obj M ⊗
-        (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+        (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
           (prod.snd : X ⨯ X ⟶ X)).obj N))
-  exact exists_map_comp_eq_of_iso_of_factorization (etaleReductionGeometricStalkIso ℓ z E.1 n)
+  exact exists_map_comp_eq_of_iso_of_factorization (etaleReductionGeometricStalkIso ℓ z E.val n)
     _ h₁.choose_spec.choose_spec.1 h₁.choose_spec.choose_spec.2 h₂.choose_spec.choose_spec
 
 end Correspondence

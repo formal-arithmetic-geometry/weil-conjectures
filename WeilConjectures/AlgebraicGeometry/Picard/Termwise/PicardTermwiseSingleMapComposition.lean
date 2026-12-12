@@ -117,7 +117,7 @@ attribute [local irreducible]
   Modules.tensorPullbackCompositionIso Modules.tensorPullback Modules.tensorPullbackObj
 attribute [local instance_reducible] Scheme.Modules
 attribute [local implicit_reducible] Modules.Hom DerivedCategory
-  HomotopyCategory DerivedCategory.Q DerivedCategory.Qh
+  DerivedCategory.Q DerivedCategory.Qh
   HomologicalComplexUpToQuasiIso.Qh
 
 private theorem single_map_normalize {X Y : Scheme.{v}} (f : X ⟶ Y)

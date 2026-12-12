@@ -42,7 +42,7 @@ namespace FieldTheory
 def smoothSubalgebraDiagram (K : Type u) (L : Type v) [Field K] [Field L]
     [Algebra K L] :
     {A : Subalgebra K L // Algebra.Smooth K A ∧ A.FG} ⥤ CommRingCat :=
-  { obj := fun A => CommRingCat.of A.1
+  { obj := fun A => CommRingCat.of A.val
     map := fun {A B} f =>
       CommRingCat.ofHom (Subalgebra.inclusion (leOfHom f)).toRingHom
     map_id := by intros; ext; rfl
@@ -53,7 +53,7 @@ def smoothSubalgebraCocone (K : Type u) (L : Type v) [Field K] [Field L]
     [Algebra K L] : Cocone (smoothSubalgebraDiagram K L) :=
   { pt := CommRingCat.of L
     ι :=
-      { app := fun A => CommRingCat.ofHom A.1.val.toRingHom
+      { app := fun A => CommRingCat.ofHom A.val.val.toRingHom
         naturality := by intros; ext; rfl } }
 
 private theorem finite_subset_of_directed_cover
@@ -83,19 +83,19 @@ theorem separable_extension_is_filtered_colimit_smooth
     (hsep : Algebra.IsSeparableExtension K L) :
     Nonempty {A : Subalgebra K L // Algebra.Smooth K A ∧ A.FG} ∧
       Directed (· ≤ ·)
-        (fun A : {A : Subalgebra K L // Algebra.Smooth K A ∧ A.FG} => A.1) ∧
-      (∀ x : L, ∃ A : {A : Subalgebra K L // Algebra.Smooth K A ∧ A.FG}, x ∈ A.1) ∧
+        (fun A : {A : Subalgebra K L // Algebra.Smooth K A ∧ A.FG} => A.val) ∧
+      (∀ x : L, ∃ A : {A : Subalgebra K L // Algebra.Smooth K A ∧ A.FG}, x ∈ A.val) ∧
       Nonempty (IsColimit (smoothSubalgebraCocone K L)) ∧
       Nonempty (IsLimit (Scheme.Spec.mapCone (smoothSubalgebraCocone K L).op)) ∧
       (∀ A : {A : Subalgebra K L // Algebra.Smooth K A ∧ A.FG},
-        Algebra.Smooth K A.1) ∧
+        Algebra.Smooth K A.val) ∧
       (∀ (A B : {A : Subalgebra K L // Algebra.Smooth K A ∧ A.FG}) (f : B ⟶ A),
         IsAffineHom
         (Spec.map (CommRingCat.ofHom
           (Subalgebra.inclusion (leOfHom f)).toRingHom))) := by
   classical
   let S := {A : Subalgebra K L // Algebra.Smooth K A ∧ A.FG}
-  have finite_cover (s : Finset L) : ∃ A : S, ∀ x ∈ s, x ∈ A.1 := by
+  have finite_cover (s : Finset L) : ∃ A : S, ∀ x ∈ s, x ∈ A.val := by
     let F := IntermediateField.adjoin K (s : Set L)
     have hfg : F.FG := IntermediateField.fg_adjoin_finset s
     let : Algebra.EssFiniteType K F := IntermediateField.essFiniteType_iff.mpr hfg
@@ -104,7 +104,7 @@ theorem separable_extension_is_filtered_colimit_smooth
       fg_separable_extension_is_filtered_colimit_smooth hsepF
     let := hne
     let t : Finset F := s.attach.image (fun x ↦
-      ⟨x.1, IntermediateField.subset_adjoin K (s : Set L) x.2⟩)
+      ⟨x.val, IntermediateField.subset_adjoin K (s : Set L) x.property⟩)
     obtain ⟨i, hi⟩ := finite_subset_of_directed_cover hdir hcover t
     let B := (A i).map F.val
     have hB : Algebra.Smooth K B := by
@@ -119,19 +119,19 @@ theorem separable_extension_is_filtered_colimit_smooth
   have hne : Nonempty S := by
     obtain ⟨A, _⟩ := finite_cover ∅
     exact ⟨A⟩
-  have hdir : Directed (· ≤ ·) (fun A : S ↦ A.1) := by
+  have hdir : Directed (· ≤ ·) (fun A : S ↦ A.val) := by
     intro A B
-    obtain ⟨s, hs⟩ := A.2.2
-    obtain ⟨t, ht⟩ := B.2.2
+    obtain ⟨s, hs⟩ := A.property.2
+    obtain ⟨t, ht⟩ := B.property.2
     obtain ⟨C, hC⟩ := finite_cover (s ∪ t)
     refine ⟨C, ?_, ?_⟩
-    · change A.1 ≤ C.1
+    · change A.val ≤ C.val
       rw [← hs]
       exact Algebra.adjoin_le fun x hx ↦ hC x (Finset.mem_union.mpr (Or.inl hx))
-    · change B.1 ≤ C.1
+    · change B.val ≤ C.val
       rw [← ht]
       exact Algebra.adjoin_le fun x hx ↦ hC x (Finset.mem_union.mpr (Or.inr hx))
-  have hcover : ∀ x : L, ∃ A : S, x ∈ A.1 := by
+  have hcover : ∀ x : L, ∃ A : S, x ∈ A.val := by
     intro x
     obtain ⟨A, hA⟩ := finite_cover {x}
     exact ⟨A, hA x (Finset.mem_singleton_self x)⟩
@@ -148,7 +148,7 @@ theorem separable_extension_is_filtered_colimit_smooth
     · intro A x y hxy
       refine ⟨A, 𝟙 A, ?_⟩
       exact Subtype.ext hxy
-  refine ⟨hne, hdir, hcover, ⟨hc⟩, ?_, fun A ↦ A.2.1, ?_⟩
+  refine ⟨hne, hdir, hcover, ⟨hc⟩, ?_, fun A ↦ A.property.1, ?_⟩
   · exact ⟨isLimitOfPreserves Scheme.Spec hc.op⟩
   · intro A B f
     infer_instance

@@ -47,8 +47,8 @@ variable [HasZeroMorphisms C]
 @[reassoc (attr := simp)]
 lemma π_desc' {X Y Q W : C} {f : X ⟶ Y} {π : Y ⟶ Q} {w : f ≫ π = 0}
     (h : IsColimit (CokernelCofork.ofπ π w)) (k : Y ⟶ W) (hk : f ≫ k = 0) :
-    π ≫ (CokernelCofork.IsColimit.desc' h k hk).1 = k :=
-  (CokernelCofork.IsColimit.desc' h k hk).2
+    π ≫ (CokernelCofork.IsColimit.desc' h k hk).val = k :=
+  (CokernelCofork.IsColimit.desc' h k hk).property
 
 /-- A cokernel of `f` is a cokernel of any morphism equal to `f`. -/
 def isColimitOfEq {X Y Q : C} {f f' : X ⟶ Y} (hf : f = f') {π : Y ⟶ Q} {w : f ≫ π = 0}
@@ -68,7 +68,7 @@ def isColimitOfArrowIso {X Y X' Y' Q : C} {f : X ⟶ Y} {f' : X' ⟶ Y'} (e₁ :
   CokernelCofork.IsColimit.ofπ _ _
     (fun g hg ↦ (CokernelCofork.IsColimit.desc' h (e₂.inv ≫ g) (by
       rw [← cancel_epi e₁.hom, Limits.comp_zero, ← Category.assoc, ← comm, Category.assoc,
-        Iso.hom_inv_id_assoc, hg])).1)
+        Iso.hom_inv_id_assoc, hg])).val)
     (fun g hg ↦ by
       rw [Category.assoc, CokernelCofork.π_desc' h _ _, Iso.hom_inv_id_assoc])
     (fun g hg m hm ↦ by
@@ -129,9 +129,9 @@ def ShortComplex.ShortExact.isColimitCokernelCoforkNSMul [Balanced C] {S : Short
     (fun g hg ↦ (CokernelCofork.IsColimit.desc' h
       (CokernelCofork.IsColimit.desc' hS.gIsCokernel g (by
         rw [← cancel_epi (n • 𝟙 S.X₁), Limits.comp_zero,
-          nsmul_id_comp_eq_comp_nsmul_id_assoc, hg, Limits.comp_zero])).1 (by
+          nsmul_id_comp_eq_comp_nsmul_id_assoc, hg, Limits.comp_zero])).val (by
         rw [← cancel_epi S.g, Limits.comp_zero, ← nsmul_id_comp_eq_comp_nsmul_id_assoc,
-          CokernelCofork.π_desc' hS.gIsCokernel g _, hg])).1)
+          CokernelCofork.π_desc' hS.gIsCokernel g _, hg])).val)
     (fun g hg ↦ by
       rw [Category.assoc, CokernelCofork.π_desc' h _ _,
         CokernelCofork.π_desc' hS.gIsCokernel g _])
@@ -156,7 +156,7 @@ def Limits.Cofan.IsColimit.isColimitCokernelCoforkNSMul {ι : Type*} {A Q : ι �
           Cofan.IsColimit.fac, ← Category.assoc, w, Limits.zero_comp])) :=
   CokernelCofork.IsColimit.ofπ _ _
     (fun g hg ↦ Cofan.IsColimit.desc hQ fun i ↦ (CokernelCofork.IsColimit.desc' (h i)
-      (cA.inj i ≫ g) (by rw [nsmul_id_comp_eq_comp_nsmul_id_assoc, hg, Limits.comp_zero])).1)
+      (cA.inj i ≫ g) (by rw [nsmul_id_comp_eq_comp_nsmul_id_assoc, hg, Limits.comp_zero])).val)
     (fun g hg ↦ by
       refine Cofan.IsColimit.hom_ext hA _ _ fun i ↦ ?_
       rw [Cofan.IsColimit.fac_assoc, Category.assoc, Cofan.IsColimit.fac,

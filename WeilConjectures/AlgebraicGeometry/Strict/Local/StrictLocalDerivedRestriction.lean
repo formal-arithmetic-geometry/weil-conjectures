@@ -33,7 +33,7 @@ noncomputable def strictLocalRestrictionNat
   naturality {F G} a := by
     let N := (equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse ⋙
       Scheme.strictHenselizationAffineInclusion s ⋙ ObjectProperty.ι
-        (fun n : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine n.1.left)
+        (fun n : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine n.obj.left)
     have hN : N.Initial := (Scheme.strictHenselization_properties s).1
     let c := ((Scheme.pointSmallEtale s).presheafFiberCocone F.obj).whisker N.op
     let hc : IsColimit c :=
@@ -48,9 +48,9 @@ noncomputable def strictLocalRestrictionNat
     change (Scheme.pointSmallEtale s).toPresheafFiber
         ((Scheme.AffineEtale.Spec S).obj
           ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj
-            j.unop).1)
+            j.unop).obj)
         ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj
-          j.unop).2 F.obj ≫ _ = _
+          j.unop).val F.obj ≫ _ = _
     erw [← Category.assoc,
       (Scheme.pointSmallEtale s).toPresheafFiber_naturality a.hom, Category.assoc]
     erw [hrG j.unop]
@@ -63,7 +63,7 @@ noncomputable def strictLocalRestrictionNat
     let g := Scheme.strictHenselizationStructuralMap s
     let W := (Scheme.AffineEtale.Spec S).obj
       ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj
-        j.unop).1
+        j.unop).obj
     let V := Scheme.Etale.mk (𝟙 (Scheme.strictHenselizationScheme s))
     have hu := (upperStarLowerStarAdjunction AddCommGrpCat.{u + 1} g).unit.naturality a
     have he := congrArg (fun b ↦ b.hom.app (Opposite.op W)) hu

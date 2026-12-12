@@ -32,6 +32,43 @@ namespace PresheafOfModules
 
 set_option backward.isDefEq.respectTransparency false
 
+/-- The comma categories computing the topological presheaf pullback are filtered. -/
+private theorem isFiltered_costructuredArrow_opensMap_op {X Y : TopCat.{u}} (f : X ⟶ Y)
+    (W : (Opens X)ᵒᵖ) : IsFiltered (CostructuredArrow (Opens.map f).op W) :=
+  { nonempty := ⟨CostructuredArrow.mk (homOfLE (show W.unop ≤
+        (Opens.map f).obj ⊤ from le_top)).op⟩
+    cocone_objs := fun j k => by
+      have h : W.unop ≤ (Opens.map f).obj (j.left.unop ⊓ k.left.unop) := by
+        intro z hz
+        exact ⟨j.hom.unop.le hz, k.hom.unop.le hz⟩
+      let m : CostructuredArrow (Opens.map f).op W := CostructuredArrow.mk (homOfLE h).op
+      exact ⟨m, CostructuredArrow.homMk (homOfLE inf_le_left).op (by subsingleton),
+        CostructuredArrow.homMk (homOfLE inf_le_right).op (by subsingleton), trivial⟩
+    cocone_maps := fun j k v w => ⟨k, 𝟙 k, by ext; subsingleton⟩ }
+
+/-- Restricting the pullback unit along `homOfLE le_rfl` does nothing. -/
+private theorem pullbackPushforwardAdjunction_unit_app_comp_map_refl {X Y : TopCat.{u}}
+    (f : X ⟶ Y) (C : Type (u + 1)) [Category.{u} C] [HasColimits C] (B : Y.Presheaf C)
+    (V : Opens Y) :
+    ((TopCat.Presheaf.pullbackPushforwardAdjunction C f).unit.app B).app (op V) ≫
+        ((TopCat.Presheaf.pullback C f).obj B).map
+          (homOfLE (le_refl ((Opens.map f).obj V))).op =
+      ((TopCat.Presheaf.pullbackPushforwardAdjunction C f).unit.app B).app (op V) := by
+  rw [Subsingleton.elim (homOfLE _) (𝟙 _), op_id]
+  exact (congrArg (fun t => _ ≫ t) (CategoryTheory.Functor.map_id _ _)).trans (Category.comp_id _)
+
+/-- Restricting a section of the pullback presheaf to a smaller open set. -/
+private theorem pullbackPushforwardAdjunction_unit_app_comp_map_comp_map {X Y : TopCat.{u}}
+    (f : X ⟶ Y) (C : Type (u + 1)) [Category.{u} C] [HasColimits C] (B : Y.Presheaf C)
+    (U W : Opens X) (V : Opens Y) (h : U ≤ (Opens.map f).obj V) (k : W ⟶ U) :
+    (((TopCat.Presheaf.pullbackPushforwardAdjunction C f).unit.app B).app (op V) ≫
+        ((TopCat.Presheaf.pullback C f).obj B).map (homOfLE h).op) ≫
+          ((TopCat.Presheaf.pullback C f).obj B).map k.op =
+      ((TopCat.Presheaf.pullbackPushforwardAdjunction C f).unit.app B).app (op V) ≫
+        ((TopCat.Presheaf.pullback C f).obj B).map (homOfLE (k.le.trans h)).op := by
+  rw [Category.assoc, ← Functor.map_comp]
+  congr 2
+
 /-- The canonical abelian comparison to the abstract module pullback is an isomorphism. -/
 theorem topologicalModulePullbackComparison {X Y : TopCat.{u}} (f : X ⟶ Y)
     (O : Y.Presheaf CommRingCat.{u}) :
@@ -62,16 +99,7 @@ theorem topologicalModulePullbackComparison {X Y : TopCat.{u}} (f : X ⟶ Y)
   let A := (TopCat.Presheaf.pullback Ab.{u} f).obj G.presheaf
   let L := (Opens.map f).op
   have hfiltered (W : (Opens X)ᵒᵖ) : IsFiltered (CostructuredArrow L W) :=
-    { nonempty := ⟨CostructuredArrow.mk (homOfLE (show W.unop ≤
-          (Opens.map f).obj ⊤ from le_top)).op⟩
-      cocone_objs := fun j k => by
-        have h : W.unop ≤ (Opens.map f).obj (j.left.unop ⊓ k.left.unop) := by
-          intro z hz
-          exact ⟨j.hom.unop.le hz, k.hom.unop.le hz⟩
-        let m : CostructuredArrow L W := CostructuredArrow.mk (homOfLE h).op
-        exact ⟨m, CostructuredArrow.homMk (homOfLE inf_le_left).op (by subsingleton),
-          CostructuredArrow.homMk (homOfLE inf_le_right).op (by subsingleton), trivial⟩
-      cocone_maps := fun j k v w => ⟨k, 𝟙 k, by ext; subsingleton⟩ }
+    isFiltered_costructuredArrow_opensMap_op f W
   let pullbackModule (W : (Opens X)ᵒᵖ) : Module (R'.obj W) (A.obj W) := by
     have := hfiltered W
     letI diagramModule (j : CostructuredArrow L W) :
@@ -111,10 +139,8 @@ theorem topologicalModulePullbackComparison {X Y : TopCat.{u}} (f : X ⟶ Y)
       (B : Y.Presheaf C) (U W : Opens X) (V : Opens Y)
       (h : U ≤ (Opens.map f).obj V) (k : W ⟶ U) :
       ι C B U V h ≫ ((TopCat.Presheaf.pullback C f).obj B).map k.op =
-        ι C B W V (k.le.trans h) := by
-    dsimp only [ι]
-    rw [Category.assoc, ← Functor.map_comp]
-    congr 2
+        ι C B W V (k.le.trans h) :=
+    pullbackPushforwardAdjunction_unit_app_comp_map_comp_map f C B U W V h k
   have hsemi : ∀ {U W : (Opens X)ᵒᵖ} (k : U ⟶ W) (a : R'.obj U) (g : A.obj U),
       A.map k (a • g) = R'.map k a • A.map k g := by
     intro U W k a g
@@ -153,18 +179,12 @@ theorem topologicalModulePullbackComparison {X Y : TopCat.{u}} (f : X ⟶ Y)
           ((iO.app (op V)).hom a) (((abAdj.unit.app G.presheaf).app (op V)).hom g) := by
     have hh := hsmul ((Opens.map f).obj V) V le_rfl a g
     have hiA : ι Ab.{u} G.presheaf ((Opens.map f).obj V) V le_rfl =
-        (abAdj.unit.app G.presheaf).app (op V) := by
-      change (abAdj.unit.app G.presheaf).app (op V) ≫ A.map (𝟙 _) = _
-      exact (congrArg (fun t => (abAdj.unit.app G.presheaf).app (op V) ≫ t)
-        (A.map_id _)).trans (Category.comp_id _)
+        (abAdj.unit.app G.presheaf).app (op V) :=
+      pullbackPushforwardAdjunction_unit_app_comp_map_refl f Ab.{u} G.presheaf V
     have hiR : ι CommRingCat.{u} O ((Opens.map f).obj V) V le_rfl =
         ((TopCat.Presheaf.pullbackPushforwardAdjunction CommRingCat.{u} f).unit.app
-          O).app (op V) := by
-      change ((TopCat.Presheaf.pullbackPushforwardAdjunction CommRingCat.{u} f).unit.app
-        O).app (op V) ≫ O'.map (𝟙 _) = _
-      exact (congrArg (fun t =>
-        ((TopCat.Presheaf.pullbackPushforwardAdjunction CommRingCat.{u} f).unit.app
-          O).app (op V) ≫ t) (O'.map_id _)).trans (Category.comp_id _)
+          O).app (op V) :=
+      pullbackPushforwardAdjunction_unit_app_comp_map_refl f CommRingCat.{u} O V
     rw [hiA, hiR] at hh
     exact hh
   let unitM : G ⟶ (pushforward (F := Opens.map f) (R := R') (S := R) iO).obj M :=
@@ -230,8 +250,8 @@ theorem topologicalModulePullbackComparison {X Y : TopCat.{u}} (f : X ⟶ Y)
         ((adj.homEquiv G M).apply_symm_apply unitM)).trans
           (huc.trans (adj.homEquiv_id G).symm))
   have hd : adj.unit.app G ≫
-      (pushforward (F := Opens.map f) (R := R') (S := R) iO).map dM = unitM := by
-    exact (adj.homEquiv_unit G M dM).symm.trans
+      (pushforward (F := Opens.map f) (R := R') (S := R) iO).map dM = unitM :=
+    (adj.homEquiv_unit G M dM).symm.trans
       ((adj.homEquiv G M).apply_symm_apply unitM)
   have hcd : c ≫ (toPresheaf R').map dM = 𝟙 A := by
     apply (abAdj.homEquiv G.presheaf A).injective
@@ -239,19 +259,15 @@ theorem topologicalModulePullbackComparison {X Y : TopCat.{u}} (f : X ⟶ Y)
     have hdf : (toPresheaf R).map (adj.unit.app G) ≫
         (TopCat.Presheaf.pushforward Ab.{u} f).map ((toPresheaf R').map dM) =
           abAdj.unit.app G.presheaf := by
-      apply TopCat.Presheaf.ext
-      intro V
-      ext g
-      exact ConcreteCategory.congr_hom (NatTrans.congr_app hd' (op V)) g
+      ext V g
+      exact ConcreteCategory.congr_hom (NatTrans.congr_app hd' V) g
     exact (abAdj.homEquiv_naturality_right c ((toPresheaf R').map dM)).trans
       ((congrArg (fun t => t ≫
         (TopCat.Presheaf.pushforward Ab.{u} f).map ((toPresheaf R').map dM))
           ((abAdj.homEquiv G.presheaf (P.obj G).presheaf).apply_symm_apply
             ((toPresheaf R).map (adj.unit.app G)))).trans
               (hdf.trans (abAdj.homEquiv_id G.presheaf).symm))
-  exact ⟨⟨(toPresheaf R').map dM, hcd, by
-    exact ((toPresheaf R').map_comp dM cM).symm.trans
-      ((congrArg ((toPresheaf R').map) hdc).trans
-        ((toPresheaf R').map_id (P.obj G)))⟩⟩
+  exact ⟨⟨(toPresheaf R').map dM, hcd, ((toPresheaf R').map_comp dM cM).symm.trans
+    ((congrArg ((toPresheaf R').map) hdc).trans ((toPresheaf R').map_id (P.obj G)))⟩⟩
 
 end PresheafOfModules

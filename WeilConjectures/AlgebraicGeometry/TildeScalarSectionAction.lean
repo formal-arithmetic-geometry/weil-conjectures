@@ -31,12 +31,12 @@ theorem tilde_scalar_section_action (R : CommRingCat.{u}) (M : ModuleCat.{u} R)
   funext x
   dsimp [tilde.functor, tilde.map, tilde.modulesSpecToSheafIso,
     SpecModulesToSheafFullyFaithful, StructureSheaf.comapₗ, StructureSheaf.comapFun]
-  change StructureSheaf.Localizations.comapFun f.hom x.1 (s.1 x) = _
-  have hs : (a • s).1 x = a • s.1 x := by
+  change StructureSheaf.Localizations.comapFun f.hom x.val (s.val x) = _
+  have hs : (a • s).val x = a • s.val x := by
     have h := (((tilde.modulesSpecToSheafIso M).app (.op V)).hom.hom).map_smul a s
-    exact congrArg (fun t ↦ t.1 x) h
+    exact congrArg (fun t ↦ t.val x) h
   rw [hs]
-  generalize s.1 x = z
+  generalize s.val x = z
   induction z using LocalizedModule.induction_on with
   | _ m t =>
     simp only [StructureSheaf.Localizations.comapFun_mk, hf]

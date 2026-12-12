@@ -93,7 +93,7 @@ lemma unitToRootsOfUnity_apply {N : ℕ} (z : rootsOfUnity N K) (a : 𝟙_ Ab.{u
 /-- An `N`-th root of unity, as an element of `rootsOfUnity N K`, has `N`-th power `1`. -/
 lemma rootsOfUnity_pow_eq_one {M : Type*} [CommMonoid M] {N : ℕ} (z : rootsOfUnity N M) :
     z ^ N = 1 :=
-  Subtype.ext (by simpa using (mem_rootsOfUnity _ _).1 z.2)
+  Subtype.ext (by simpa using (mem_rootsOfUnity _ _).1 z.property)
 
 /-- `a ↦ z ^ a` kills `N`. -/
 lemma zsmul_comp_unitToRootsOfUnity {N : ℕ} (z : rootsOfUnity N K) :
@@ -273,13 +273,14 @@ lemma imageSieve_unitToRootsOfUnityPresheaf_mem (f : U ⟶ Spec (.of K)) {N : �
     refine ⟨r, ?_⟩
     rw [Scheme.Opens.range_ι]
     exact hpr
-  · obtain ⟨i, -, hi⟩ := hζ.eq_pow_of_pow_eq_one ((Polynomial.mem_nthRootsFinset hn _).1 r.2)
+  · obtain ⟨i, -, hi⟩ := hζ.eq_pow_of_pow_eq_one ((Polynomial.mem_nthRootsFinset hn _).1 r.property)
     refine ⟨ULift.up (i : ℤ), ?_⟩
     apply ULift.ext
     apply Additive.toMul.injective
     apply Subtype.ext
     apply Units.ext
-    have h0 := congrArg (D r).ι.appTop (Polynomial.prod_erase_mul_sub_eq_zero ρ hζ hn hu r.1 r.2)
+    have h0 := congrArg (D r).ι.appTop (Polynomial.prod_erase_mul_sub_eq_zero ρ hζ hn hu r.val
+        r.property)
     rw [map_mul, map_zero, (V.left.isUnit_ι_appTop_basicOpen (y r)).mul_right_eq_zero, map_sub,
       sub_eq_zero] at h0
     refine Eq.trans ?_ h0.symm

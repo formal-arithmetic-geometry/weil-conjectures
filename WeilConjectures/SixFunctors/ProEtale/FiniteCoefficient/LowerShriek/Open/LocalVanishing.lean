@@ -63,7 +63,7 @@ lemma exists_map_eq_zero_openImmersionLowerShriek
     change (c.hom.unop.left ≫ c.left.unop.hom ≫ j) = (T i).hom at h₁
     rw [← hy]
     exact (congrArg (fun f ↦ f.base y) h₁).trans (congrArg (fun f ↦ f.base y) h₂).symm
-  have hI := (isColimitEquivIsInitialOfIsEmpty _ _).1
+  have hI := (isColimitEquivIsInitialOfIsEmpty _ _).toFun
     (L.op.isPointwiseLeftKanExtensionLeftKanExtensionUnit F.obj (op (T i)))
   have : Subsingleton (ToType ((L.op.leftKanExtension F.obj).obj (op (T i)))) :=
     ModuleCat.subsingleton_of_isZero hI.isZero

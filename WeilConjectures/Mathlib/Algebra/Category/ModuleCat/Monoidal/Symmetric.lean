@@ -45,7 +45,7 @@ lemma contractLeft_lTensor_comp_assoc_comp_rTensor_toSpanSingleton :
       (LinearMap.toSpanSingleton R _ (∑ i, b i ⊗ₜ[R] b.coord i)).rTensor M =
       (TensorProduct.rid R M).symm.toLinearMap ∘ₗ (TensorProduct.lid R M).toLinearMap := by
   refine TensorProduct.ext' fun r q ↦ ?_
-  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearMap.rTensor_tmul, LinearMap.toSpanSingleton_apply, TensorProduct.lid_tmul,
     TensorProduct.rid_symm_apply, ← smul_tmul', map_smul, sum_tmul, map_sum,
     TensorProduct.assoc_tmul, LinearMap.lTensor_tmul, contractLeft_apply]
@@ -62,7 +62,7 @@ lemma contractLeft_rTensor_comp_assoc_symm_comp_lTensor_toSpanSingleton :
         (LinearMap.toSpanSingleton R _ (∑ i, b i ⊗ₜ[R] b.coord i)).lTensor (Module.Dual R M) =
       (TensorProduct.lid R _).symm.toLinearMap ∘ₗ (TensorProduct.rid R _).toLinearMap := by
   refine TensorProduct.ext' fun φ r ↦ ?_
-  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearMap.lTensor_tmul, LinearMap.toSpanSingleton_apply, TensorProduct.rid_tmul,
     TensorProduct.lid_symm_apply, tmul_smul, map_smul, tmul_sum, map_sum,
     TensorProduct.assoc_symm_tmul, LinearMap.rTensor_tmul, contractLeft_apply]

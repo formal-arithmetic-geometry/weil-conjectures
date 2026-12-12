@@ -68,11 +68,10 @@ private theorem regular_polynomial_map
   let : Algebra (Polynomial A) (TensorProduct A B (Polynomial A)) :=
     Algebra.TensorProduct.rightAlgebra
   let e : (TensorProduct A B (Polynomial A)) ≃ₐ[Polynomial A] Polynomial B :=
-    { (polyEquivTensor A B).symm with
-      commutes' := by
-        intro p
-        change (polyEquivTensor A B).symm (TensorProduct.tmul A (1 : B) p) = p.map (algebraMap A B)
-        simp }
+    .ofCommutes (polyEquivTensor A B).symm <| by
+      intro p
+      change (polyEquivTensor A B).symm (TensorProduct.tmul A (1 : B) p) = p.map (algebraMap A B)
+      simp
   change (algebraMap (Polynomial A) (Polynomial B)).IsRegular
   apply regular_of_algEquiv e
   exact RingHom.regular_base_change h

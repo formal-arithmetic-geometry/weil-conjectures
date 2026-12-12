@@ -46,7 +46,8 @@ private theorem matrix_rank_eq_of_cokernel_equiv
   obtain ⟨h⟩ := h
   have hF := (LinearMap.range F.mulVecLin).finrank_quotient_add_finrank
   have hG := (LinearMap.range G.mulVecLin).finrank_quotient_add_finrank
-  rw [h.finrank_eq] at hF
+  rw [h.finrank_eq, Matrix.finrank_range_mulVecLin] at hF
+  rw [Matrix.finrank_range_mulVecLin] at hG
   exact Nat.add_left_cancel (hF.trans hG.symm)
 
 /-- Continuous integral matrices with locally constant scalar cokernel type admit a local
@@ -125,7 +126,7 @@ theorem continuous_integral_matrix_local_smith
       (L₀ : Matrix (Fin n) (Fin n) A) * F z.val * (R₀ : Matrix (Fin m) (Fin m) A)
     have hG : ∀ i j, Continuous (fun z : V ↦ G z i j) := by
       have hFV : Continuous (fun z : V ↦ F z.val) :=
-        (continuous_matrix hF).comp continuous_subtype_val
+        (continuous_matrix hF).comp continuous_subtypeVal
       exact fun i j ↦ ((continuous_const.matrix_mul hFV).matrix_mul
         continuous_const).matrix_elem i j
     have hGrank (z : V) : (G z).rank ≤ r := by
@@ -138,7 +139,7 @@ theorem continuous_integral_matrix_local_smith
       continuous_integral_diagonal_rank_locus l E π hπ V m n r hr e he D hD G hG
         ⟨y, hyV⟩ hsmith hGrank
     let W : TopologicalSpace.Opens Y :=
-      ⟨Subtype.val '' (U : Set V), V.isOpen.isOpenMap_subtype_val _ U.isOpen⟩
+      ⟨Subtype.val '' (U : Set V), V.isOpen.isOpenMap_subtypeVal _ U.isOpen⟩
     have hmem (z : W) : z.val ∈ V ∧ (⟨z.val, by
         obtain ⟨w, _, hw⟩ := z.property
         exact hw ▸ w.property⟩ : V) ∈ U := by
@@ -150,7 +151,7 @@ theorem continuous_integral_matrix_local_smith
       exact heq ▸ hwU
     let k : W → U := fun z ↦ ⟨⟨z.val, (hmem z).1⟩, (hmem z).2⟩
     have hk : Continuous k :=
-      (continuous_subtype_val.subtype_mk _).subtype_mk _
+      (continuous_subtypeVal.subtype_mk _).subtype_mk _
     refine ⟨W, ⟨⟨y, hyV⟩, hyU, rfl⟩,
       (fun z ↦ L (k z) * L₀), (fun z ↦ R₀ * R (k z)),
       r, hr, e, D, he, hD, ?_, ?_, ?_, ?_, ?_⟩

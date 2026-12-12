@@ -85,7 +85,8 @@ lemma chartLiftOverlap_ι (a b : G.ι) :
 the chart lift. -/
 lemma overlap_hom_ext (a b : G.ι) {R : CommRingCat.{u}} (f g : (l.overlap a b).toScheme ⟶ Spec R)
     (h : l.chartLiftOverlap a b ≫ f = l.chartLiftOverlap a b ≫ g) : f = g :=
-  chartLift_cancel (l.fElem a b) (G.U a).2 rfl (l.inf_eq_iSup_basicOpen a b) inf_le_left _ f g h
+  chartLift_cancel (l.fElem a b) (G.U a).property rfl (l.inf_eq_iSup_basicOpen a b) inf_le_left _ f
+      g h
 
 /-- The overlap of a chart with itself is everything. -/
 lemma overlap_self (a : G.ι) : l.overlap a a = ⊤ := by
@@ -102,12 +103,13 @@ lemma resLE_subringRes_mem (a b : G.ι) (r : G.κ a b) (y : l.A b)
     S.resLE hi (subringRes (l.A b) inf_le_right y) ∈ localizationSubring (l.A a) (G.f a b r)
       (S.basicOpen (G.f a b r)) le_rfl := by
   rw [l.localization_eq a b r, subringRes_apply, resLE_resLE_apply]
-  exact resLE_mem_localizationSubring (G.g a b r) _ (G.basicOpen_f a b r).le y.2
+  exact resLE_mem_localizationSubring (G.g a b r) _ (G.basicOpen_f a b r).le y.property
 
 lemma exists_chartLiftOverlap_comp_eq (a b : G.ι) :
     ∃ f : (l.overlap a b).toScheme ⟶ Spec (l.ring b),
       l.chartLiftOverlap a b ≫ f = subringChart (l.A b) inf_le_right :=
-  exists_chartLift_comp_eq (l.fElem a b) (G.U a).2 rfl (l.inf_eq_iSup_basicOpen a b) inf_le_left
+  exists_chartLift_comp_eq (l.fElem a b) (G.U a).property rfl (l.inf_eq_iSup_basicOpen a b)
+      inf_le_left
     _ (subringRes (l.A b) inf_le_right) fun r y hi ↦ l.resLE_subringRes_mem a b r y hi
 
 /-- The overlap map `⋃_r D(f a b r) ⟶ Spec A_b`, compatible with the chart maps. -/
@@ -136,7 +138,7 @@ lemma exists_unit_symm (a b : G.ι) (r : G.κ a b) (hi : S.basicOpen (G.f a b r)
     rw [map_mul, resLE_resLE_apply]
 
 lemma range_toChart_subset (a b : G.ι) : Set.range (l.toChart a b) ⊆ l.overlap b a :=
-  range_subset_iSup_basicOpen (l.fElem a b) (G.U a).2 rfl (l.inf_eq_iSup_basicOpen a b)
+  range_subset_iSup_basicOpen (l.fElem a b) (G.U a).property rfl (l.inf_eq_iSup_basicOpen a b)
     inf_le_left _ inf_le_right _ (l.chartLiftOverlap_toChart a b) (l.fElem b a)
     fun r hi ↦ l.exists_unit_symm a b r hi
 
@@ -203,7 +205,7 @@ restriction along the chart lift. -/
 lemma overlap_inf_hom_ext (a b c : G.ι) {R : CommRingCat.{u}}
     (f g : (l.overlap a b ⊓ l.overlap a c).toScheme ⟶ Spec R)
     (h : l.chartLiftInf a b c ≫ f = l.chartLiftInf a b c ≫ g) : f = g :=
-  chartLift_cancel (l.fElemMul a b c) (G.U a).2 (l.overlap_inf_overlap a b c)
+  chartLift_cancel (l.fElemMul a b c) (G.U a).property (l.overlap_inf_overlap a b c)
     (l.inf_inf_eq_iSup_basicOpen a b c) _ _ f g h
 
 lemma chartLiftInf_toChart (a b c : G.ι) :
@@ -221,16 +223,16 @@ lemma exists_unit_triple (a b c : G.ι) (p : G.κ a b × G.κ a c)
       ∑ q, e q * S.resLE hi ((l.fElem b c q : l.A b) : Γ(S, G.U b)) = 1 :=
   l.unit_triple a b c p.1 p.2
 
-lemma trans_mem (a b c : G.ι) (x : l.overlap a b) (hx : x.1 ∈ l.overlap a c) :
-    (l.trans a b x).1 ∈ l.overlap b c := by
-  have hrange := range_subset_iSup_basicOpen (l.fElemMul a b c) (G.U a).2
+lemma trans_mem (a b c : G.ι) (x : l.overlap a b) (hx : x.val ∈ l.overlap a c) :
+    (l.trans a b x).val ∈ l.overlap b c := by
+  have hrange := range_subset_iSup_basicOpen (l.fElemMul a b c) (G.U a).property
     (l.overlap_inf_overlap a b c) (l.inf_inf_eq_iSup_basicOpen a b c) _
     (l.range_subringChart_subset_inf a b c) _ _ (l.chartLiftInf_toChart a b c) (l.fElem b c)
     fun p hi ↦ l.exists_unit_triple a b c p hi
-  have h1 : (l.trans a b x).1 = l.toChart a b x := by
+  have h1 : (l.trans a b x).val = l.toChart a b x := by
     rw [← trans_ι, Scheme.Hom.comp_apply]
     rfl
-  set x' : (l.overlap a b ⊓ l.overlap a c).toScheme := ⟨x.1, x.2, hx⟩
+  set x' : (l.overlap a b ⊓ l.overlap a c).toScheme := ⟨x.val, x.property, hx⟩
   have h2 : (Spec (l.ring a)).homOfLE inf_le_left x' = x := Scheme.homOfLE_apply' _ _ _
   rw [h1, ← h2, ← Scheme.Hom.comp_apply]
   exact hrange ⟨x', rfl⟩
@@ -329,9 +331,9 @@ noncomputable def overlapMap (a b : G.ι) : (l'.overlap a b).toScheme ⟶ (l.ove
   IsOpenImmersion.lift (l.overlap a b).ι ((l'.overlap a b).ι ≫ Spec.map (incl hll a)) (by
     rintro _ ⟨x, rfl⟩
     rw [Scheme.Opens.range_ι]
-    have hx : x.1 ∈ Spec.map (incl hll a) ⁻¹ᵁ l.overlap a b := by
+    have hx : x.val ∈ Spec.map (incl hll a) ⁻¹ᵁ l.overlap a b := by
       rw [SpecMap_incl_preimage_overlap]
-      exact x.2
+      exact x.property
     exact hx)
 
 @[reassoc (attr := simp)]

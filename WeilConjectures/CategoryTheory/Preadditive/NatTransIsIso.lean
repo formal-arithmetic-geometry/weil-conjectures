@@ -75,7 +75,7 @@ variable [HasZeroMorphisms C] [HasZeroMorphisms D] {F G : C ⥤ D} [F.PreservesZ
 map induced on the cokernels. -/
 lemma app_cokernel_eq :
     τ.app (cokernel f) = (PreservesCokernel.iso F f).hom ≫
-      cokernel.map (F.map f) (G.map f) (τ.app X) (τ.app Y) (τ.naturality f) ≫
+      cokernel.map (F.map f) (G.map f) (τ.app X) (τ.app Y) (τ.naturality f).symm ≫
         (PreservesCokernel.iso G f).inv := by
   rw [← Iso.inv_comp_eq, Iso.eq_comp_inv]
   refine coequalizer.hom_ext ?_
@@ -87,7 +87,7 @@ lemma app_cokernel_eq :
 cokernel of `f : X ⟶ Y`, if both functors preserve this cokernel. -/
 lemma isIso_app_cokernel [IsIso (τ.app X)] [IsIso (τ.app Y)] : IsIso (τ.app (cokernel f)) := by
   rw [app_cokernel_eq τ f]
-  have : IsIso (cokernel.map (F.map f) (G.map f) (τ.app X) (τ.app Y) (τ.naturality f)) :=
+  have : IsIso (cokernel.map (F.map f) (G.map f) (τ.app X) (τ.app Y) (τ.naturality f).symm) :=
     (cokernel.mapIso (F.map f) (G.map f) (asIso (τ.app X)) (asIso (τ.app Y))
       (τ.naturality f)).isIso_hom
   infer_instance

@@ -68,8 +68,8 @@ theorem finite_over_complete_local_product
   let C := AdicCompletion (IsLocalRing.maximalIdeal L) L
   let Q := m.primesOver S
   let D := fun q : Q ↦
-    AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime q.1))
-      (Localization.AtPrime q.1)
+    AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime q.val))
+      (Localization.AtPrime q.val)
   let eL : R ≃ₐ[R] L := IsLocalization.atUnits R m.primeCompl (by
     intro r hr
     exact (IsLocalRing.notMem_maximalIdeal.mp hr))
@@ -82,7 +82,7 @@ theorem finite_over_complete_local_product
     AdicCompletion.completion_finite_extension R S m
   have : Finite Q := hQ
   have hDN : ∀ q : Q, IsNoetherianRing (D q) := fun q ↦
-    AdicCompletion.isNoetherianRing (IsLocalRing.maximalIdeal (Localization.AtPrime q.1))
+    AdicCompletion.isNoetherianRing (IsLocalRing.maximalIdeal (Localization.AtPrime q.val))
   have hDL : ∀ q : Q, IsLocalRing (D q) := fun q ↦ inferInstance
   have hDC : ∀ q : Q, IsAdicComplete (IsLocalRing.maximalIdeal (D q)) (D q) :=
     fun q ↦ inferInstance
@@ -93,12 +93,12 @@ theorem finite_over_complete_local_product
   let eS : S ≃ₐ[R] (∀ q : Q, D q) := eT.trans (e.restrictScalars R)
   have hfin : Finite {M : Ideal S // M.IsMaximal} := by
     let f : {M : Ideal S // M.IsMaximal} → Q := fun M ↦ by
-      have : M.1.IsMaximal := M.2
-      have hcom := Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := R) M.1
-      exact ⟨M.1, M.2.isPrime, ⟨(IsLocalRing.eq_maximalIdeal hcom).symm⟩⟩
+      have : M.val.IsMaximal := M.property
+      have hcom := Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := R) M.val
+      exact ⟨M.val, M.property.isPrime, ⟨(IsLocalRing.eq_maximalIdeal hcom).symm⟩⟩
     exact Finite.of_injective f (by
       intro M N h
-      exact Subtype.ext (congrArg (fun q : Q ↦ q.1) h))
+      exact Subtype.ext (congrArg (fun q : Q ↦ q.val) h))
   refine ⟨hN, hfin, ?_, ?_⟩
   · let _ := Fintype.ofFinite Q
     let f := Fintype.equivFin Q

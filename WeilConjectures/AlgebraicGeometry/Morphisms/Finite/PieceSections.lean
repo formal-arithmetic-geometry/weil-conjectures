@@ -47,7 +47,7 @@ variable {X Y : Scheme.{u}} {f : X ⟶ Y} {Ω : Type u} [Field Ω] [IsSepClosed 
 /-- The inclusion of the `t`-th piece of a split neighbourhood into `U ×_Y X`, as a morphism
 of étale `X`-schemes. -/
 def pieceIncl (s : SplitNbhd f y) (t : GeometricFiber f y) :
-    s.pieceObj t ⟶ f.Etale.obj s.obj.1 :=
+    s.pieceObj t ⟶ f.Etale.obj s.obj.obj :=
   MorphismProperty.Over.homMk (s.piece t).ι rfl
 
 @[simp]
@@ -76,7 +76,7 @@ lemma pieceMap_comp_pieceIncl {s s' : SplitNbhd f y} (g : s ⟶ s') (t : Geometr
 /-- The pieces of a split neighbourhood cover `U ×_Y X` in the small étale topology. -/
 lemma ofArrows_pieceIncl_mem (s : SplitNbhd f y) :
     Sieve.ofArrows (fun t ↦ s.pieceObj t) (fun t ↦ s.pieceIncl t) ∈
-      X.smallEtaleTopology (f.Etale.obj s.obj.1) := by
+      X.smallEtaleTopology (f.Etale.obj s.obj.obj) := by
   rw [ofArrows_mem_smallEtaleTopology_iff]
   change ⋃ t, Set.range (s.piece t).ι.base = Set.univ
   simp only [Scheme.Opens.range_ι]
@@ -102,11 +102,11 @@ def sectionsFunctor : (SplitNbhd f y)ᵒᵖ ⥤ A :=
 /-- The sections of `G` over the `t`-th piece, as a functor on the opposite of the category of
 split neighbourhoods of `y`. -/
 def pieceSectionsFunctor (t : GeometricFiber f y) : (SplitNbhd f y)ᵒᵖ ⥤ A :=
-  (pieceFunctor t).op ⋙ (Functor.Elements.π (pointSmallEtale t.1).fiber).op ⋙ G.obj
+  (pieceFunctor t).op ⋙ (Functor.Elements.π (pointSmallEtale t.val).fiber).op ⋙ G.obj
 
 @[simp]
 lemma sectionsFunctor_obj (s : (SplitNbhd f y)ᵒᵖ) :
-    (sectionsFunctor f y G).obj s = G.obj.obj (op (f.Etale.obj s.unop.obj.1)) := rfl
+    (sectionsFunctor f y G).obj s = G.obj.obj (op (f.Etale.obj s.unop.obj.obj)) := rfl
 
 @[simp]
 lemma pieceSectionsFunctor_obj (t : GeometricFiber f y) (s : (SplitNbhd f y)ᵒᵖ) :

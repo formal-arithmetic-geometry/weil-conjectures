@@ -65,7 +65,7 @@ theorem exists_cover_continuousField_presentation_normalForm
   refine ⟨C, fun x ↦ ?_⟩
   obtain ⟨P, Q, hP, hQ, hPQ⟩ := hmat x
     (⟨(O x).ι.base.hom, (O x).ι.continuous⟩ : C((O x).toScheme, V))
-    (by rintro _ ⟨z, rfl⟩; exact z.2)
+    (by rintro _ ⟨z, rfl⟩; exact z.property)
   obtain ⟨s, t, a, b, hab⟩ := continuousField_matrix_sheaf_normalForm E R e f
     (O x).ι (r x) (ρ x) (γ x) (hρ x) (hγ x) P Q hP hQ hPQ
   exact ⟨r x, s, t, a, b, hab⟩

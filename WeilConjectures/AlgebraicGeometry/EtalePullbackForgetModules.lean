@@ -8,6 +8,7 @@ module
 
 public import WeilConjectures.SixFunctors.Etale.UpperLowerStar.Defs
 public import WeilConjectures.CategoryTheory.GrothendieckAbelian.ConcreteCoefficients
+public import Mathlib.CategoryTheory.Functor.KanExtension.Preserves
 
 @[expose] public section
 

@@ -44,8 +44,8 @@ lemma mono_mapMap (j : J) [(MorphismProperty.monomorphisms C).IsStableUnderColim
   MorphismProperty.IsStableUnderColimitsOfShape.condition
     (Discrete.functor (X.mapObjFun p j)) (Discrete.functor (Y.mapObjFun p j)) _ _
     (colimit.isColimit _) (colimit.isColimit _)
-    (Discrete.natTrans fun i ↦ φ i.as.1) (fun i ↦ hφ i.as.1) (mapMap φ p j)
-    (fun i ↦ ι_mapMap φ p i.as.1 j i.as.2)
+    (Discrete.natTrans fun i ↦ φ i.as.val) (fun i ↦ hφ i.as.val) (mapMap φ p j)
+    (fun i ↦ ι_mapMap φ p i.as.val j i.as.property)
 
 end CategoryTheory.GradedObject
 

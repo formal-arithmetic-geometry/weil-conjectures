@@ -111,7 +111,7 @@ instance : K.extendNat.HasTotal (up ℤ) := fun n ↦
   hasCoproduct_of_isZero (J := Fin (n.toNat + 1))
     (ι := fun k ↦ ⟨⟨k, n - k⟩, by simp⟩) _ (fun k k' h ↦ by
       ext
-      simpa using congrArg (fun x ↦ x.1.1) h) (by
+      simpa using congrArg (fun x ↦ x.val.1) h) (by
       rintro ⟨⟨x, y⟩, hxy : x + y = n⟩ h
       by_cases hx : 0 ≤ x
       · by_cases hy : 0 ≤ y

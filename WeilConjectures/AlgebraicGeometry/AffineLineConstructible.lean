@@ -55,7 +55,7 @@ lemma isClosed_singleton_of_isIso_of_not_isGenericPoint [IsDomain R] [Ring.Krull
     (f : X ⟶ Spec (.of R)) [IsIso f] {x : X}
     (hx : ¬ IsGenericPoint x univ) : IsClosed {x} := by
   have hne : (f x).asIdeal ≠ ⊥ := fun h ↦ hx (isGenericPoint_of_isIso_of_asIdeal_eq_bot f h)
-  have hmax : (f x).asIdeal.IsMaximal := Ideal.IsPrime.isMaximal_of_ne_bot (f x).2 hne
+  have hmax : (f x).asIdeal.IsMaximal := Ideal.IsPrime.isMaximal_of_ne_bot (f x).isPrime hne
   have hcl : IsClosed ({f x} : Set (Spec (.of R))) :=
     (PrimeSpectrum.isClosed_singleton_iff_isMaximal _).2 hmax
   have h2 : f.homeomorph ⁻¹' {f.homeomorph x} = {x} := by

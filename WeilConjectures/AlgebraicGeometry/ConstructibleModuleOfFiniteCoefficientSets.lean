@@ -391,11 +391,11 @@ private theorem exists_finite_coefficient_module_charts
   obtain ⟨⟨𝒰₀, h𝒰₀⟩, hfinite⟩ := hF
   let 𝒰 : Cover.{u} etalePrecoverage X :=
     { I₀ := { i : 𝒰₀.I₀ // Nonempty (𝒰₀.X i) }
-      X i := 𝒰₀.X i.1
-      f i := 𝒰₀.f i.1
+      X i := 𝒰₀.X i.val
+      f i := 𝒰₀.f i.val
       mem₀ := by
         refine (presieve₀_mem_precoverage_iff _).mpr
-          ⟨fun x => ?_, fun i => 𝒰₀.map_prop i.1⟩
+          ⟨fun x => ?_, fun i => 𝒰₀.map_prop i.val⟩
         obtain ⟨i, y, hy⟩ := 𝒰₀.exists_eq x
         exact ⟨⟨i, ⟨y⟩⟩, y, hy⟩ }
   have hcharts (i : 𝒰.I₀) :
@@ -407,8 +407,8 @@ private theorem exists_finite_coefficient_module_charts
                 ((MorphismProperty.Over.map ⊤ (𝒰.map_prop i)).obj
                   (𝒱.etalePrecoverageToEtale j))) (ModuleCat.{u + 1} Λ)).obj M) := by
     let U := 𝒰.etalePrecoverageToEtale i
-    have : Nonempty U.left := i.2
-    have := h𝒰₀ i.1
+    have : Nonempty U.left := i.property
+    have := h𝒰₀ i.val
     let H := ((sheafCompose X.smallEtaleTopology
       (CategoryTheory.forget AddCommGrpCat.{u + 1})).obj
         ((sheafCompose X.smallEtaleTopology

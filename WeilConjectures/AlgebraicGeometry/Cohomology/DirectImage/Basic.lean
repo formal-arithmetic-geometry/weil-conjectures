@@ -69,9 +69,9 @@ restriction of scalars along `f.appLE V U`.
 This is the affine-local form of the stalkwise condition "`ℱ_x` is flat over `𝒪_{T, f x}` for
 every `x`", and the two are equivalent. -/
 def IsFlatOver (ℱ : X.Modules) (f : X ⟶ T) : Prop :=
-  ∀ (V : T.affineOpens) (U : X.affineOpens) (e : U.1 ≤ f ⁻¹ᵁ V.1),
-    letI : Module Γ(T, V.1) Γ(ℱ, U.1) := Module.compHom _ (f.appLE V.1 U.1 e).hom
-    Module.Flat Γ(T, V.1) Γ(ℱ, U.1)
+  ∀ (V : T.affineOpens) (U : X.affineOpens) (e : U.val ≤ f ⁻¹ᵁ V.val),
+    letI : Module Γ(T, V.val) Γ(ℱ, U.val) := Module.compHom _ (f.appLE V.val U.val e).hom
+    Module.Flat Γ(T, V.val) Γ(ℱ, U.val)
 
 /-- **An invertible module is flat over the base of a flat morphism.** If `f : X ⟶ T` is flat
 and `ℱ` is an invertible `𝒪_X`-module, then `ℱ` is flat over `T`: on an affine open `U` the
@@ -80,12 +80,12 @@ sections `Γ(ℱ, U)` form an invertible, hence flat, `Γ(X, U)`-module, and `Γ
 theorem isFlatOver_of_isInvertible (f : X ⟶ T) [Flat f] (ℱ : X.Modules)
     [SheafOfModules.IsInvertible.{u, u, u} ℱ] : ℱ.IsFlatOver f := by
   intro V U e
-  let := (f.appLE V.1 U.1 e).hom.toAlgebra
-  have : Module.Flat Γ(T, V.1) Γ(X, U.1) := HasRingHomProperty.appLE @Flat f ‹_› V U e
-  have := flat_sections_of_isInvertible ℱ U.2
-  let : Module Γ(T, V.1) Γ(ℱ, U.1) := Module.compHom _ (f.appLE V.1 U.1 e).hom
-  have : IsScalarTower Γ(T, V.1) Γ(X, U.1) Γ(ℱ, U.1) := ⟨fun a b m ↦ mul_smul _ _ _⟩
-  exact Module.Flat.trans Γ(T, V.1) Γ(X, U.1) Γ(ℱ, U.1)
+  let := (f.appLE V.val U.val e).hom.toAlgebra
+  have : Module.Flat Γ(T, V.val) Γ(X, U.val) := HasRingHomProperty.appLE @Flat f ‹_› V U e
+  have := flat_sections_of_isInvertible ℱ U.property
+  let : Module Γ(T, V.val) Γ(ℱ, U.val) := Module.compHom _ (f.appLE V.val U.val e).hom
+  have : IsScalarTower Γ(T, V.val) Γ(X, U.val) Γ(ℱ, U.val) := ⟨fun a b m ↦ mul_smul _ _ _⟩
+  exact Module.Flat.trans Γ(T, V.val) Γ(X, U.val) Γ(ℱ, U.val)
 
 /-- The `q`-th **fibre dimension** `dim_{κ(t)} H^q(X_t, ℱ_t)` of an `𝒪_X`-module `ℱ` along a
 morphism `f : X ⟶ T` at a point `t` of `T`: the fibre `X_t = f.fiber t` is a scheme over the

@@ -110,9 +110,9 @@ lemma lifts_equiv_lifts_congr {T T' : C} (hT : IsTerminal T) (hT' : IsTerminal T
     (hS : (ShortComplex.mk ι d w).ShortExact) (s : Q.obj.obj (op T)) :
     lifts hT hS s ≈ lifts hT' hS (Q.obj.map (hT.from T').op s) := by
   refine ⟨Iso.ofHom (ObjectProperty.homMk
-    { app U := TypeCat.ofHom fun x ↦ ⟨x.1, ?_⟩
+    { app U := TypeCat.ofHom fun x ↦ ⟨x.val, ?_⟩
       naturality U V f := rfl }) fun U a x ↦ rfl⟩
-  change d.hom.app U x.1 = Q.obj.map (hT'.from U.unop).op (Q.obj.map (hT.from T').op s)
+  change d.hom.app U x.val = Q.obj.map (hT'.from U.unop).op (Q.obj.map (hT.from T').op s)
   rw [lifts_val hT hS x, ← ConcreteCategory.comp_apply, ← Q.obj.map_comp, ← op_comp]
   exact congrArg (fun f ↦ Q.obj.map f.op s) (hT.hom_ext _ _)
 
@@ -280,9 +280,9 @@ theorem classH1_eq_map_cohomologyMap_of_equivariant'
   -- the lifts of the local sections of `P` and `P'`
   obtain ⟨eP⟩ := hs
   obtain ⟨eP'⟩ := hs'
-  let b (U : Y.Etaleᵒᵖ) (y : P.sheaf.obj.obj U) : S.X₂.obj.obj U := (eP.iso.hom.hom.app U y).1
+  let b (U : Y.Etaleᵒᵖ) (y : P.sheaf.obj.obj U) : S.X₂.obj.obj U := (eP.iso.hom.hom.app U y).val
   let b' (U : X.Etaleᵒᵖ) (y : P'.sheaf.obj.obj U) : S'.X₂.obj.obj U :=
-    (eP'.iso.hom.hom.app U y).1
+    (eP'.iso.hom.hom.app U y).val
   have hb_nat {U V : Y.Etaleᵒᵖ} (f : U ⟶ V) (y) :
       S.X₂.obj.map f (b U y) = b V (P.sheaf.obj.map f y) := by
     have h := ConcreteCategory.congr_hom (eP.iso.hom.hom.naturality f) y

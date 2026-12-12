@@ -197,7 +197,7 @@ theorem finiteEtaleTrace_comp_restriction_app_of_split
   let Z : W.left.Etale := Scheme.Etale.mk (𝟙 W.left)
   have h := split_component_localized f F W.hom W.prop J D i t hc.some ht₁ ht₂ himm Z
   let W' : X.Etale := (MorphismProperty.Over.map ⊤ W.prop).obj Z
-  let e : W' ≅ W := MorphismProperty.Over.isoMk (Iso.refl W.left) (by simp [W', Z])
+  let e : W' ≅ W := MorphismProperty.Over.isoMk (Iso.refl W.left) (Category.id_comp _)
   let C := finiteEtaleRestriction f F ≫ finiteEtaleTrace f F
   have hn := C.hom.naturality e.hom.op
   change F.obj.map e.hom.op ≫ C.hom.app (op W') =
