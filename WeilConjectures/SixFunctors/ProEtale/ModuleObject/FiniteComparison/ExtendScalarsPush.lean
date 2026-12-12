@@ -88,8 +88,7 @@ theorem finiteCoefficientDerivedUpperStarExtendScalarsIso_cube
         ((finiteCoefficientModEquivalence Y T).functor.mapDerivedCategory.obj M) ≫
       L(sheafExtendScalars (algebraMap (ULift.{u + 1} T) (ULift.{u + 1} T')) X).map
         ((finiteCoefficientDerivedUpperStarIso T h).inv.app M) ≫
-      (finiteCoefficientDerivedEquivalenceSheafExtendScalarsIso X ρ).hom.app
-        (L((h)^*⟦Profinite.continuousMapRingObj.{u} T⟧).obj M) := by
+      (finiteCoefficientDerivedEquivalenceSheafExtendScalarsIso X ρ).hom.app _ := by
   let := ρ.ulift.toAlgebra
   have key := mateEquiv_app_cube_converse
     (PY := (finiteCoefficientModEquivalence Y T).functor.mapDerivedCategory)

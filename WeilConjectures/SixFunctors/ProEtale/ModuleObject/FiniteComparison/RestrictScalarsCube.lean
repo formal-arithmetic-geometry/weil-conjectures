@@ -13,7 +13,7 @@ public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.Res
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ChangeOfCoefficientsMate
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.ChangeOfRings
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.DerivedBaseChange
-public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EquivalenceCompCoherence
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.ExtendScalars
 
 /-!
 # Restriction of scalars, derived pullbacks and the two models of finite coefficients
@@ -50,23 +50,6 @@ universe u
 open CategoryTheory Limits
 
 open scoped CategoryTheory.Obj CategoryTheory.Functor
-
-namespace CategoryTheory
-
-/-- The mate of an isomorphism `λ : L ⋙ e_Y ≅ e_X ⋙ M` along the adjunctions of equivalences
-`e_X` and `e_Y` is the isomorphism `e_X⁻¹ ⋙ L ≅ M ⋙ e_Y⁻¹` obtained by conjugating `λ` with the
-equivalences. -/
-lemma mateEquiv_toAdjunction_hom {A_X A_Y B_X B_Y : Type*} [Category* A_X] [Category* A_Y]
-    [Category* B_X] [Category* B_Y] (eX : A_X ≌ B_X) (eY : A_Y ≌ B_Y) {L : A_X ⥤ A_Y}
-    {M : B_X ⥤ B_Y} (lam : L ⋙ eY.functor ≅ eX.functor ⋙ M) :
-    mateEquiv eX.toAdjunction eY.toAdjunction lam.hom =
-      (Iso.inverseCompIso (Iso.isoCompInverse lam ≪≫ Functor.associator _ _ _)).hom := by
-  ext N
-  apply eY.functor.map_injective
-  rw [Adjunction.functor_map_inverseCompIso_isoCompInverse_hom_app]
-  simp [mateEquiv_apply, Equivalence.fun_inv_map]
-
-end CategoryTheory
 
 namespace AlgebraicGeometry.ProEtale
 

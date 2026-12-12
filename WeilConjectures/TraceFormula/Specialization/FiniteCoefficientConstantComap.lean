@@ -5,7 +5,7 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.ChangeOfRings
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.ExtendScalars
 public import WeilConjectures.TraceFormula.Specialization.ThickOriginFiniteModule
 
 /-!
@@ -56,18 +56,6 @@ noncomputable def constantSheafCompComparisonUpperStarRestrictScalarsIso :
       ((constantSheafAdj Y.smallEtaleTopology (ModuleCat.{u + 1} (ULift.{u + 1} T))
         terminalIsTerminal).comp (comparisonAdjunction _ Y)))).symm
     (NatIso.ofComponents (fun _ ↦ Iso.refl _) fun _ ↦ rfl)
-
-/-- Restriction of scalars of module objects along `T_Y ⟶ T'_Y` after the inverse of the derived
-comparison is the inverse of the derived comparison after restriction of scalars of sheaves. -/
-noncomputable def finiteCoefficientDerivedEquivalenceInverseComapIso :
-    (finiteCoefficientDerivedEquivalence Y T').inverse ⋙
-        (Mod.comap (coefficientMap (Profinite.continuousMapRingObjMap.{u} ρ
-          continuous_of_discreteTopology) Y)).mapDerivedCategory ≅
-      Sheaf.derivedRestrictScalars (Scheme.ProEt.topology Y) ρ.ulift ⋙
-        (finiteCoefficientDerivedEquivalence Y T).inverse :=
-  Iso.inverseCompIso
-    (Iso.isoCompInverse (finiteCoefficientDerivedEquivalenceComapIso Y ρ) ≪≫
-      Functor.associator _ _ _)
 
 /-- **Constant complexes and restriction of scalars**: restricting scalars of the constant complex
 of a `T'`-module `N` along `T_Y ⟶ T'_Y` gives the constant complex of `N` viewed as a `T`-module.
