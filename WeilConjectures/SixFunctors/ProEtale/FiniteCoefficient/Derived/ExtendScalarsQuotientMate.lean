@@ -40,10 +40,9 @@ local instance (X : Scheme.{u}) : EssentiallySmall.{u + 1} X.Etale :=
 
 variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] {φ : Λ →+* Λ'} (X : Scheme.{u})
 
-variable [IsNoetherianRing Λ] (hφ : Function.Surjective φ) {a : Λ}
+variable (hφ : Function.Surjective φ) {a : Λ}
   (ha : RingHom.ker φ = Ideal.span {a})
 
-omit [IsNoetherianRing Λ] in
 /-- The levelwise identity behind `comparisonUpperStarDerivedExtendScalarsIso_hom_eq`: on the
 homotopy category, the unit of extension–restriction of scalars intertwines the commutations of
 `ν^*` with extension and with restriction of scalars. -/

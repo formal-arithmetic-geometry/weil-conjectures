@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTransition
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalarsQuotientMate
+public import WeilConjectures.CategoryTheory.Adjunction.ConjugateEquivalenceUnit
 
 /-!
 # The transpose of the étale reading of the reduction `𝒪_E ⧸ ℓⁿ⁺¹ ⟶ 𝒪_E ⧸ ℓⁿ`
@@ -52,7 +53,7 @@ lemma unit_app_comp_map_finiteCoefficientDerivedEquivalenceExtendScalarsIso_hom_
     (N : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
       (condensedRingObj (Profinite.continuousMapRingObj T) X))) :
     (ProEtale.derivedExtendScalarsAdjunction (φ := ρ.ulift) (fun y ↦ ⟨⟨(hρ y.down).choose⟩,
-        ULift.ext _ _ (hρ y.down).choose_spec⟩) ha X).unit.app
+        ULift.ext (hρ y.down).choose_spec⟩) ha X).unit.app
           ((finiteCoefficientDerivedEquivalence X T).functor.obj N) ≫
       (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology X) ρ.ulift).map
         ((finiteCoefficientDerivedEquivalenceExtendScalarsIso X hρ ha).hom.app N) =
@@ -61,53 +62,8 @@ lemma unit_app_comp_map_finiteCoefficientDerivedEquivalenceExtendScalarsIso_hom_
           (Profinite.continuousMapRingObjMap.{u} ρ continuous_of_discreteTopology) X)).unit.app N) ≫
       (finiteCoefficientDerivedEquivalenceComapIso X ρ).hom.app
         ((Mod.extendScalars (coefficientMap (Profinite.continuousMapRingObjMap.{u} ρ
-          continuous_of_discreteTopology) X)).leftDerivedFunctor.obj N) := by
-  let Φ := finiteCoefficientDerivedEquivalence X T
-  let Φ' := finiteCoefficientDerivedEquivalence X T'
-  let ψ := coefficientMap (Profinite.continuousMapRingObjMap.{u} ρ continuous_of_discreteTopology) X
-  let adjP := ProEtale.derivedExtendScalarsAdjunction (φ := ρ.ulift) (fun y ↦ ⟨⟨(hρ y.down).choose⟩,
-    ULift.ext _ _ (hρ y.down).choose_spec⟩) ha X
-  let i := finiteCoefficientDerivedEquivalenceComapIso X ρ
-  have h := unit_conjugateEquiv_symm ((Mod.derivedExtendMapDerivedCategoryAdjunction ψ).comp
-    Φ'.toAdjunction) (Φ.toAdjunction.comp adjP)
-    (Iso.isoCompInverse ((Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft Φ'.inverse i ≪≫
-      (Functor.associator _ _ _).symm ≪≫ Functor.isoWhiskerRight Φ'.counitIso _ ≪≫
-      Functor.leftUnitor _))).hom N
-  apply (Φ.toAdjunction.homEquiv _ _).injective
-  simp only [Adjunction.homEquiv_unit, Functor.map_comp, Equivalence.toAdjunction_unit]
-  have h' := h.symm
-  simp only [Adjunction.comp_unit_app, Equivalence.toAdjunction_unit, Functor.comp_map,
-    Category.assoc] at h'
-  erw [h']
-  have n1 := Φ.unitIso.hom.naturality
-    ((Mod.derivedExtendMapDerivedCategoryAdjunction ψ).unit.app N ≫
-      (Mod.comap ψ).mapDerivedCategory.map
-        (Φ'.unitIso.hom.app ((Mod.extendScalars ψ).leftDerivedFunctor.obj N)))
-  have n2 := i.hom.naturality (Φ'.unitIso.hom.app ((Mod.extendScalars ψ).leftDerivedFunctor.obj N))
-  have t := Φ'.functor_unit_comp ((Mod.extendScalars ψ).leftDerivedFunctor.obj N)
-  dsimp only [Functor.comp_map, Functor.id_map, Functor.comp_obj, Functor.id_obj] at n1 n2
-  simp only [Iso.isoCompInverse_hom_app, Iso.trans_hom, NatTrans.comp_app,
-    Functor.associator_hom_app, Functor.associator_inv_app, Functor.isoWhiskerLeft_hom,
-    Functor.whiskerLeft_app, Functor.isoWhiskerRight_hom, Functor.whiskerRight_app,
-    Functor.leftUnitor_hom_app, Iso.symm_hom, Category.id_comp, Functor.map_comp]
-  erw [CategoryTheory.Functor.map_id, Category.id_comp, CategoryTheory.Functor.map_id,
-    Category.comp_id]
-  have key : Φ.functor.map ((Mod.comap ψ).mapDerivedCategory.map
-      (Φ'.unitIso.hom.app ((Mod.extendScalars ψ).leftDerivedFunctor.obj N))) ≫
-        i.hom.app
-          (Φ'.inverse.obj (Φ'.functor.obj ((Mod.extendScalars ψ).leftDerivedFunctor.obj N))) ≫
-        (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology X) ρ.ulift).map
-          (Φ'.counitIso.hom.app (Φ'.functor.obj ((Mod.extendScalars ψ).leftDerivedFunctor.obj N))) =
-      i.hom.app ((Mod.extendScalars ψ).leftDerivedFunctor.obj N) := by
-    rw [reassoc_of% n2, ← Functor.map_comp]
-    erw [t, CategoryTheory.Functor.map_id, Category.comp_id]
-  rw [← Category.assoc, ← Category.assoc]
-  erw [n1]
-  have key₂ := congrArg Φ.inverse.map key
-  simp only [Functor.map_comp] at key₂
-  simp only [Functor.map_comp, Category.assoc]
-  exact congrArg (fun g ↦ Φ.unitIso.hom.app N ≫ Φ.inverse.map (Φ.functor.map
-    ((Mod.derivedExtendMapDerivedCategoryAdjunction ψ).unit.app N)) ≫ g) key₂
+          continuous_of_discreteTopology) X)).leftDerivedFunctor.obj N) :=
+  Adjunction.unit_app_comp_map_conjugateIsoEquiv_symm_isoCompInverse_hom_app _ _ _ _ _ N
 
 end ExtendScalars
 end AlgebraicGeometry.ProEtale
@@ -195,7 +151,7 @@ theorem unit_app_comp_map_etaleReductionExtendScalarsIsoApp_hom
       ((boundedConstructibleIntegersModPowReductionTransitionIso ℓ E n X.left).hom.app K)
   dsimp only [Functor.comp_map, Functor.comp_obj] at hω hi
   rw [etaleReductionExtendScalarsIsoApp_hom, finiteEtaleReadingExtendScalarsMap_app]
-  exact CategoryTheory.Functor.transpose_comp_eq_aux
+  have key := CategoryTheory.Functor.transpose_comp_eq_aux
     (Sheaf.derivedRestrictScalars X.left.smallEtaleTopology (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E n))
     (R(ν_*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)]))
     (R(ν_*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E (n + 1))]))
@@ -205,5 +161,9 @@ theorem unit_app_comp_map_etaleReductionExtendScalarsIsoApp_hom
     (finiteCoefficientDerivedEquivalence X.left (PadicAlgCl.integersModPow ℓ E n)).functor
     (Mod.comap (integersModPowTransition X.left ℓ E n)).mapDerivedCategory
     _ _ _ _ _ _ _ _ _ _ hstar hω hExt hi
+  dsimp only [finiteEtaleReading, Functor.comp_obj, Functor.comp_map, ObjectProperty.ι_obj] at key ⊢
+  refine Eq.trans ?_ (key.trans ?_)
+  · congr 1
+  · rfl
 
 end AlgebraicGeometry.ProEtale.CondensedRing

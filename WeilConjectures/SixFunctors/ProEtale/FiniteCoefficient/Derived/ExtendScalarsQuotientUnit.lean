@@ -47,10 +47,9 @@ local instance (X : Scheme.{u}) : EssentiallySmall.{u + 1} X.Etale :=
 
 variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] {φ : Λ →+* Λ'} (X : Scheme.{u})
 
-variable [IsNoetherianRing Λ] (hφ : Function.Surjective φ) {a : Λ}
+variable (hφ : Function.Surjective φ) {a : Λ}
   (ha : RingHom.ker φ = Ideal.span {a})
 
-omit [IsNoetherianRing Λ] in
 /-- The unit of `Ψ ⊣ Res` on pro-étale sheaves, on the image of a complex. -/
 lemma derivedExtendScalarsAdjunction_unit_app_Qh (K : HomotopyCategory
       (Sheaf (Scheme.ProEt.topology X) (ModuleCat.{u + 1} Λ)) (ComplexShape.up ℤ)) :
@@ -67,7 +66,6 @@ lemma derivedExtendScalarsAdjunction_unit_app_Qh (K : HomotopyCategory
   have := ProEtale.preservesKFlatQuasiIso_extendScalars hφ ha X
   Adjunction.derivedAdjunction_ofNatIsoRight_unit_app_Qh _ K
 
-omit [IsNoetherianRing Λ] in
 /-- The unit of `Ψ ⊣ Res` on étale sheaves, on the image of a complex. -/
 lemma _root_.AlgebraicGeometry.Etale.derivedExtendScalarsAdjunction_unit_app_Qh
     (K : HomotopyCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) (ComplexShape.up ℤ)) :
@@ -84,7 +82,6 @@ lemma _root_.AlgebraicGeometry.Etale.derivedExtendScalarsAdjunction_unit_app_Qh
   have := Etale.preservesKFlatQuasiIso_extendScalars hφ ha X
   Adjunction.derivedAdjunction_ofNatIsoRight_unit_app_Qh _ K
 
-omit [IsNoetherianRing Λ] in
 lemma comparisonUpperStarDerivedExtendScalarsCounit_app
     (Y : HomotopyCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) (ComplexShape.up ℤ)) :
     have := ProEtale.preservesKFlatQuasiIso_extendScalars hφ ha X
@@ -103,7 +100,6 @@ lemma comparisonUpperStarDerivedExtendScalarsCounit_app
   erw [Category.id_comp]
   rfl
 
-omit [IsNoetherianRing Λ] in
 /-- The transpose under `Ψ ⊣ Res` of the counit `comparisonUpperStarDerivedExtendScalarsCounit` on
 the image of a complex. -/
 lemma homEquiv_comparisonUpperStarDerivedExtendScalarsCounit_app
@@ -130,7 +126,6 @@ lemma homEquiv_comparisonUpperStarDerivedExtendScalarsCounit_app
   rw [reassoc_of% (derivedExtendScalarsAdjunction_unit_app_Qh X hφ ha
     (((ν^*(X)[ModuleCat.{u + 1} Λ]).mapHomotopyCategory (ComplexShape.up ℤ)).obj Y))]
 
-omit [IsNoetherianRing Λ] in
 lemma derivedExtendScalarsComparisonUpperStarCounit_app
     (Y : HomotopyCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) (ComplexShape.up ℤ)) :
     have := Etale.preservesKFlatQuasiIso_extendScalars hφ ha X
@@ -151,7 +146,6 @@ lemma derivedExtendScalarsComparisonUpperStarCounit_app
   erw [Category.id_comp]
 
 variable (φ) in
-omit [IsNoetherianRing Λ] in
 /-- The commutation `Res ν^* ≅ ν^* Res` on derived categories, on the image of a complex, modulo
 the factorizations of the functors induced by `ν^*` and `Res`. -/
 lemma derivedRestrictScalarsCompComparisonUpperStarIso_hom_app_Qh
@@ -179,7 +173,6 @@ lemma derivedRestrictScalarsCompComparisonUpperStarIso_hom_app_Qh
   erw [Iso.hom_inv_id_app, Category.comp_id]
   rfl
 
-omit [IsNoetherianRing Λ] in
 /-- The transpose under `Ψ ⊣ Res` of the mate of `derivedRestrictScalarsCompComparisonUpperStarIso`
 followed by the counit `derivedExtendScalarsComparisonUpperStarCounit`, on the image of a
 complex. -/
