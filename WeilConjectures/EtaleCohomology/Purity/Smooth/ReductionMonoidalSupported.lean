@@ -161,6 +161,22 @@ end General
 
 section LowerStar
 
+/-- The comparison `Ψ(M ⊗ᴸ N) ≅ Ψ M ⊗ᴸ Ψ N` is the tensor comparison of the left derived functor
+of the extension of scalars of étale sheaves `AlgebraicGeometry.Etale.sheafExtendScalars`. -/
+lemma derivedExtendScalarsDerivedTensorIso_hom_eq (X : Scheme.{u}) (M N : 𝐃(X, Λ)) :
+    (derivedExtendScalarsDerivedTensorIso hρ ha X M N).hom =
+      ((sheafExtendScalars ρ X).leftDerivedTensorComparison.app M).app N := by
+  -- in two steps, each of which the kernel checks quickly
+  have h₁ : (derivedExtendScalarsDerivedTensorIso hρ ha X M N).hom =
+      have := preservesKFlatQuasiIso_extendScalars hρ ha X
+      ((Sheaf.extendScalars X.smallEtaleTopology ρ).leftDerivedTensorComparison.app M).app N := by
+    rw [derivedExtendScalarsDerivedTensorIso_hom, derivedExtendScalarsMonoidal_eq]
+    rfl
+  have h₂ : (have := preservesKFlatQuasiIso_extendScalars hρ ha X
+      (Sheaf.extendScalars X.smallEtaleTopology ρ).leftDerivedTensorComparison) =
+        (sheafExtendScalars ρ X).leftDerivedTensorComparison := rfl
+  rw [h₁, ← h₂]
+
 variable {Z Y : Scheme.{u}} (g : Z ⟶ Y)
 
 /-- The inverse of the commutation `Lg^* ⋙ Ψ ≅ Ψ ⋙ Lg^*` of the reduction of coefficients is the
@@ -180,6 +196,38 @@ lemma derivedExtendScalarsLowerStarMap_eq :
         (leftDerivedUpperStarEtaleSheafExtendScalarsIso ρ g).hom := by
   rw [derivedExtendScalarsLowerStarMap, derivedExtendScalarsPullbackIso_inv]
   rfl
+
+/-- **The reduction of coefficients carries the projection maps of `Rg_*` to the projection
+maps**: through `Ψ Rg_* ⟶ Rg_* Ψ`, `Ψ(M ⊗ᴸ N) ≅ Ψ M ⊗ᴸ Ψ N` and `Ψ Lg^* ≅ Lg^* Ψ`, the image
+under `Ψ` of the projection map `Rg_* M ⊗ᴸ L ⟶ Rg_*(M ⊗ᴸ Lg^* L)` is the projection map at
+`(Ψ M, Ψ L)`. -/
+lemma derivedExtendScalars_map_rightDerivedLowerStarProjectionMap
+    (M : 𝐃(Z, Λ)) (L : 𝐃(Y, Λ)) :
+    (derivedExtendScalars hρ ha Y).map
+        (((rightDerivedLowerStarProjectionMap (ModuleCat.{u + 1} Λ) g).app M).app L) ≫
+      (derivedExtendScalarsLowerStarMap hρ ha g).app _ ≫
+        (R((g)_*[ModuleCat.{u + 1} Λ'])).map
+          ((derivedExtendScalarsDerivedTensorIso hρ ha Z M _).hom ≫
+            ((derivedTensor (ModuleCat.{u + 1} Λ') Z).obj _).map
+              ((derivedExtendScalarsPullbackMap hρ ha g).app L)) =
+      (derivedExtendScalarsDerivedTensorIso hρ ha Y _ L).hom ≫
+        ((derivedTensor (ModuleCat.{u + 1} Λ') Y).map
+          ((derivedExtendScalarsLowerStarMap hρ ha g).app M)).app _ ≫
+          ((rightDerivedLowerStarProjectionMap (ModuleCat.{u + 1} Λ') g).app _).app _ := by
+  rw [derivedExtendScalarsLowerStarMap_eq, derivedExtendScalarsPullbackMap_eq,
+    derivedExtendScalarsDerivedTensorIso_hom_eq, derivedExtendScalarsDerivedTensorIso_hom_eq]
+  -- restated with the instances of this file, which the kernel then compares cheaply
+  have H : Adjunction.ComparisonCompatible (leftDerivedUpperStarEtaleSheafExtendScalarsIso ρ g)
+      (leftDerivedUpperStarTensorComparison (ModuleCat.{u + 1} Λ) g)
+      (leftDerivedUpperStarTensorComparison (ModuleCat.{u + 1} Λ') g)
+      (asIso (sheafExtendScalars ρ Z).leftDerivedTensorComparison)
+      (asIso (sheafExtendScalars ρ Y).leftDerivedTensorComparison) :=
+    comparisonCompatible_leftDerivedUpperStarEtaleSheafExtendScalarsIso ρ g
+  -- the derived categories here are built on the shortcut instance
+  -- `ModuleCat.isGrothendieckAbelian_of_commRing`, which instance search does not find
+  exact map_rightDerivedLowerStarProjectionMap_comp_mateEquiv
+    (iA := ModuleCat.isGrothendieckAbelian_of_commRing Λ)
+    (iB := ModuleCat.isGrothendieckAbelian_of_commRing Λ') _ _ g H M L
 
 end LowerStar
 
