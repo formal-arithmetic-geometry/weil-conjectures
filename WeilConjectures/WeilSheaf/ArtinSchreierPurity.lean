@@ -148,7 +148,7 @@ theorem finrank_stalk_upperStar (φ : X ⟶ Y) [φ.IsOver (Spec (CommRingCat.of 
     (F : WeilSheaf k₀ l Y) (z : X.finitePoints) :
     Module.finrank (PadicAlgCl l) (((upperStar φ).obj F).stalk z).carrier =
       Module.finrank (PadicAlgCl l)
-        (F.stalk ⟨φ.base z.1, Scheme.Hom.map_mem_finitePoints φ z.2⟩).carrier := by
+        (F.stalk ⟨φ.base z.val, Scheme.Hom.map_mem_finitePoints φ z.property⟩).carrier := by
   rw [← LinearMap.charpoly_natDegree, charpoly_frobeniusEnd_stalk_upperStar,
     LinearMap.charpoly_natDegree]
 
@@ -167,23 +167,23 @@ theorem exists_frobeniusEnd_stalk_artinSchreier (a : k₀) (x : (affineLine k₀
     ∃ c : k₀, ∀ ψ : AddChar k₀ (PadicAlgCl l),
       ((artinSchreier ψ a).stalk x).frobeniusEnd = ψ c • LinearMap.id := by
   set f := affineLine k₀ ↘ Spec (CommRingCat.of k₀)
-  set d := f.degreeOver x.1
-  have hd : d ≠ 0 := Scheme.Hom.degreeOver_ne_zero _ x.2
+  set d := f.degreeOver x.val
+  have hd : d ≠ 0 := Scheme.Hom.degreeOver_ne_zero _ x.property
   have : Finite (FiniteField.galoisExtension k₀ d) := Module.finite_of_finite k₀
   -- an `𝔽_{q^d}`-rational point over `x`
   obtain ⟨y, hy⟩ : ∃ y : f.fieldPoints (FiniteField.galoisExtension k₀ d),
-      y.1.base (IsLocalRing.closedPoint _) = x.1 := by
-    let := (f.residueFieldAlgebraMap x.1).toAlgebra
-    obtain ⟨ψ⟩ : Nonempty ((affineLine k₀).residueField x.1 →ₐ[k₀]
+      y.val.base (IsLocalRing.closedPoint _) = x.val := by
+    let := (f.residueFieldAlgebraMap x.val).toAlgebra
+    obtain ⟨ψ⟩ : Nonempty ((affineLine k₀).residueField x.val →ₐ[k₀]
         FiniteField.galoisExtension k₀ d) := by
       rw [FiniteField.nonempty_algHom_iff_finrank_dvd, FiniteField.finrank_galoisExtension k₀ d hd]
       exact dvd_rfl
-    obtain ⟨y, hy⟩ := (f.exists_fieldPoints_base_eq_iff _ x.1).2
+    obtain ⟨y, hy⟩ := (f.exists_fieldPoints_base_eq_iff _ x.val).2
       ⟨CommRingCat.ofHom ψ.toRingHom, ψ.comp_algebraMap⟩
-    exact ⟨y, (congrArg y.1.base (Subsingleton.elim _ _)).trans hy⟩
+    exact ⟨y, (congrArg y.val.base (Subsingleton.elim _ _)).trans hy⟩
   refine ⟨Algebra.trace k₀ (FiniteField.galoisExtension k₀ d)
     (algebraMap k₀ _ a * (Scheme.ΓSpecIso (.of _)).hom.hom
-      (y.1.appTop (AffineSpace.coord _ PUnit.unit))), fun ψ ↦ ?_⟩
+      (y.val.appTop (AffineSpace.coord _ PUnit.unit))), fun ψ ↦ ?_⟩
   have h := traceFunction_eq_trace_frobeniusEnd_stalk_pow (artinSchreier ψ a) d y x hy
   rw [Nat.div_self (Nat.pos_of_ne_zero hd), pow_one, traceFunction_artinSchreier ψ a hd y] at h
   rw [h]

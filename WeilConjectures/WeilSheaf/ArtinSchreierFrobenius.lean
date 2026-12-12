@@ -99,7 +99,7 @@ lemma affineLine.lowerStar_map_adicConstantSheafToLowerStar_frobenius :
     ProEtale.adicConstantSheaf_obj_map, ProEtale.lowerStar_obj_obj_map',
     ProEtale.adicConstantSheafToLowerStar_hom_app, ← Functor.map_comp, ← op_comp]
   refine congrArg (fun φ : _ ⟶ ((MorphismProperty.Over.pullback @WeaklyEtale ⊤ ĀS).obj
-    V.unop).left ↦ x.down.1 (φ.base y)) ?_
+    V.unop).left ↦ x.down.val (φ.base y)) ?_
   apply pullback.hom_ext
   · simp [MorphismProperty.Over.pullbackCongr, MorphismProperty.Over.pullback,
       MorphismProperty.Over.mk, MorphismProperty.Over.pullbackComp,

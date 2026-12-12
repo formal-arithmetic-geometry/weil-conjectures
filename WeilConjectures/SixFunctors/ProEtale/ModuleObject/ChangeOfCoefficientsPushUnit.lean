@@ -102,18 +102,18 @@ for `𝒪_E ⟶ E` and any morphism `g` of separated `k`-schemes of finite type:
 `Rg_*(c_F(M)) ∘ c_G(Lg^* M) ∘ T(η_M) = η'_{T M}`, where `c_F` is the comparison for `Lg^*` and
 `c_G` the one for `Rg_*`, the mate of `c_F⁻¹`. -/
 theorem boundedConstructibleExtendScalars_map_unit_app (g : Z ⟶ Y)
-    (M : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (M : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     (boundedConstructibleExtendScalars Y.left ℓ E).map
-        ((PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E.1 g).unit.app
+        ((PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E.val g).unit.app
           M) ≫
       (boundedConstructibleLowerStarExtendScalarsIso ℓ E g).hom.app
-          ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ g).obj M) ≫
+          ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ g).obj M) ≫
         (ContinuousMapRingObj.boundedConstructibleLowerStar ℓ E g).map
           ((boundedConstructibleUpperStarExtendScalarsIso ℓ E g).hom.app M) =
       (ContinuousMapRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E g).unit.app
         ((boundedConstructibleExtendScalars Y.left ℓ E).obj M) := by
   have h :
-      (PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E.1 g).IsMateSquare
+      (PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E.val g).IsMateSquare
       (ContinuousMapRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E g)
       (boundedConstructibleUpperStarExtendScalarsIso ℓ E g)
       (boundedConstructibleLowerStarExtendScalarsIso ℓ E g) := by

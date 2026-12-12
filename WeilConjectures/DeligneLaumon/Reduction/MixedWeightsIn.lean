@@ -46,9 +46,9 @@ variable {k₀ : Type u} [Field k₀] [Finite k₀] {l : ℕ} [Fact l.Prime] [Fa
 omit [LocallyOfFiniteType (X ↘ Spec (CommRingCat.of k₀))] in
 /-- The residue cardinality `q_x` at a closed point is larger than one. -/
 lemma one_lt_residueCard (x : X.finitePoints) :
-    1 < ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.1 : ℝ) := by
+    1 < ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.val : ℝ) := by
   rw [Scheme.Hom.residueCard]
-  exact_mod_cast Nat.one_lt_pow (Scheme.Hom.degreeOver_ne_zero _ x.2) Finite.one_lt_card
+  exact_mod_cast Nat.one_lt_pow (Scheme.Hom.degreeOver_ne_zero _ x.property) Finite.one_lt_card
 
 omit [LocallyOfFiniteType (X ↘ Spec (CommRingCat.of k₀))] in
 /-- A zero Weil sheaf has no local Frobenius eigenvalues. -/
@@ -66,7 +66,7 @@ variable (ι) in
 local Frobenius `Fₓ` satisfies `|ι α| = q_x ^ (v / 2)` for some `v ∈ S`. -/
 def HasWeightsIn (F : WeilSheaf k₀ l X) (S : Set ℝ) : Prop :=
   ∀ (x : X.finitePoints) (α : PadicAlgCl l), (F.stalk x).frobeniusEnd.HasEigenvalue α →
-    ∃ v ∈ S, ‖ι α‖ = ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.1 : ℝ) ^ (v / 2)
+    ∃ v ∈ S, ‖ι α‖ = ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.val : ℝ) ^ (v / 2)
 
 omit [LocallyOfFiniteType (X ↘ Spec (CommRingCat.of k₀))] in
 /-- Punctual weights in `S` are punctual weights in any larger set. -/
@@ -113,7 +113,7 @@ theorem HasWeightsAtMost.hasWeightsIn_Iic {w : ℝ} (h : F.HasWeightsAtMost ι w
     obtain ⟨v, hv⟩ := hα.exists_hasEigenvector
     rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, h0, zero_smul] at hv
     exact hv.2 ((F.stalk x).frobenius.map_eq_zero_iff.1 hv.1)
-  refine ⟨2 * Real.logb ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.1) ‖ι α‖, ?_, ?_⟩
+  refine ⟨2 * Real.logb ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.val) ‖ι α‖, ?_, ?_⟩
   · rw [Set.mem_Iic, ← le_div_iff₀' two_pos, Real.logb_le_iff_le_rpow hq hα0]
     exact h x α hα
   · rw [mul_div_cancel_left₀ _ two_ne_zero, Real.rpow_logb (by linarith) hq.ne' hα0]
@@ -228,9 +228,9 @@ theorem IsMixed.isMixedOfWeightsIn (h : F.IsMixed ι) (hS : F.HasWeightsIn ι S)
     obtain ⟨α, hα⟩ := Module.End.exists_eigenvalue ((cokernel i).stalk x).frobeniusEnd
     obtain ⟨v', hv', hα'⟩ := hS.of_epi (cokernel.π i) x α hα
     have hq := one_lt_residueCard (k₀ := k₀) x
-    have h₁ := Real.logb_rpow (b := ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.1 : ℝ))
+    have h₁ := Real.logb_rpow (b := ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.val : ℝ))
       (x := v / 2) (by linarith) hq.ne'
-    have h₂ := Real.logb_rpow (b := ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.1 : ℝ))
+    have h₂ := Real.logb_rpow (b := ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.val : ℝ))
       (x := v' / 2) (by linarith) hq.ne'
     rw [← hpure x α hα] at h₁
     rw [← hα'] at h₂
