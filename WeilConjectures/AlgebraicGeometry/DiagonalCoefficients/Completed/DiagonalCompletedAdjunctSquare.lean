@@ -303,7 +303,8 @@ theorem completed_adjunct_square
     [DiagonalTraceLocalizations l (ProjectiveLine Y)]
     (s : UniformizerChernNormalizationData l Y) (p : NormalizedAdjunctPair l Y s) :
     let uP := (s.completedP.F.mapDerivedCategorySingleFunctor 0).app _ ≪≫
-      (DerivedCategory.singleFunctor _ 0).mapIso s.completedP.unitIso
+      (by simpa only [Functor.comp_obj] using
+        (DerivedCategory.singleFunctor _ 0).mapIso s.completedP.unitIso)
     s.completedY.F.mapDerivedCategory.map p.c ≫
         (s.q_square.derived.iso.hom.app _ ≫
           s.zl.Rq.R.map (s.completedP.shiftedLine l (ProjectiveLine Y))) =
@@ -325,7 +326,8 @@ theorem completed_adjunct_square
       s.q_square.ordinary s.q_square.ordinary_normalization
   let b := (DerivedCategory.singleFunctor _ 0).map m ≫ singlePushComparison t.Rc UP
   let iP := (s.completedP.F.mapDerivedCategorySingleFunctor 0).app UP ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso s.completedP.unitIso
+    (by simpa only [Functor.comp_obj] using
+      (DerivedCategory.singleFunctor _ 0).mapIso s.completedP.unitIso)
   have hb : s.completedY.F.mapDerivedCategory.map b ≫
       s.q_square.derived.iso.hom.app (DiagonalTrace.completedUnit l (ProjectiveLine Y)) ≫
         s.zl.Rq.R.map iP.hom =

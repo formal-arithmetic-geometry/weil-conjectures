@@ -86,7 +86,8 @@ def ChernCoefficientDiagram.scalarLocalArrow
   let G₁ := derivedScalars x.b (ProjectiveLine Y)
   let G₂ := derivedScalars x.q (ProjectiveLine Y)
   let i₀ := (x.completedP.F.mapDerivedCategorySingleFunctor 0).app _ ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso x.completedP.unitIso
+    (by simpa only [Functor.comp_obj] using
+      (DerivedCategory.singleFunctor _ 0).mapIso x.completedP.unitIso)
   let z₀ := (i₀.inv ≫ G₀.map z) ≫ x.completedP.shiftedLine l (ProjectiveLine Y)
   let z₁ := ((x.toIntegral.units (ProjectiveLine Y)).iso.inv ≫ G₁.map z₀) ≫
     x.toIntegral.lineP.shift x.b
@@ -124,7 +125,8 @@ theorem scalar_adjunct_transport
       x.tq.Rc.R.obj ((DiagonalTrace.completedLine l (ProjectiveLine Y))⟦(2 : ℤ)⟧))
     (first :
       let uP := (x.completedP.F.mapDerivedCategorySingleFunctor 0).app _ ≪≫
-        (DerivedCategory.singleFunctor _ 0).mapIso x.completedP.unitIso
+        (by simpa only [Functor.comp_obj] using
+          (DerivedCategory.singleFunctor _ 0).mapIso x.completedP.unitIso)
       x.completedY.F.mapDerivedCategory.map c ≫
           (x.q_square.derived.iso.hom.app _ ≫
             x.zl.Rq.R.map (x.completedP.shiftedLine l (ProjectiveLine Y))) =
@@ -144,7 +146,8 @@ theorem scalar_adjunct_transport
   let R₂ := x.integral.Rq.R
   let R₃ := x.d.Rq.R
   let i₀ := (x.completedP.F.mapDerivedCategorySingleFunctor 0).app _ ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso x.completedP.unitIso
+    (by simpa only [Functor.comp_obj] using
+      (DerivedCategory.singleFunctor _ 0).mapIso x.completedP.unitIso)
   let i₁ := (x.toIntegral.units (ProjectiveLine Y)).iso
   let i₂ := (x.scalar.units (ProjectiveLine Y)).iso
   let j₀ := x.completedP.shiftedLine l (ProjectiveLine Y)

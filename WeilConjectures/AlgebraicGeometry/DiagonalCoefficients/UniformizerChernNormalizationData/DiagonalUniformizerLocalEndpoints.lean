@@ -49,11 +49,13 @@ def ChernCoefficientDiagram.localUnitIso
       ((derivedScalars x.q (ProjectiveLine Y)).mapIso
         ((derivedScalars x.b (ProjectiveLine Y)).mapIso
           ((x.completedP.F.mapDerivedCategorySingleFunctor 0).app _ ≪≫
-            (DerivedCategory.singleFunctor _ 0).mapIso x.completedP.unitIso) ≪≫
+            (by simpa only [Functor.comp_obj] using
+              (DerivedCategory.singleFunctor _ 0).mapIso x.completedP.unitIso)) ≪≫
           (x.toIntegral.units (ProjectiveLine Y)).iso) ≪≫
         (x.scalar.units (ProjectiveLine Y)).iso) ≪≫
     (x.eP.F.mapDerivedCategorySingleFunctor 0).app _ ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso x.eP.unitIso ≪≫
+    (by simpa only [Functor.comp_obj] using
+      (DerivedCategory.singleFunctor _ 0).mapIso x.eP.unitIso) ≪≫
     (finiteUnitComparison A (ProjectiveLine Y)).symm
 
 end AbstractUnit

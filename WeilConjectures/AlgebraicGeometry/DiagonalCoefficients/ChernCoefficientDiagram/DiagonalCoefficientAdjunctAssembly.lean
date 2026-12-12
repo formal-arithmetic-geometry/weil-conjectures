@@ -157,7 +157,7 @@ theorem coefficient_adjunct_transport
         (F₂.map (F₁.map (x.completedY.singleUnit l Y) ≫
           (x.toIntegral.units Y).iso.hom) ≫ (x.scalar.units Y).iso.hom) ≫
             (a₃ ≫ R₃.map z₂) := by
-    unfold ChernCoefficientDiagram.scalarLocalArrow at hp
+    simp only [ChernCoefficientDiagram.scalarLocalArrow] at hp
     dsimp only [F₀, F₁, F₂, G₀, G₁, G₂,
       R₁, R₂, R₃, i₀, i₁, i₂, j₀, j₁, j₂, z₀, z₁, z₂, a₃, t₁, t₂,
       Functor.comp_map] at hp ⊢
