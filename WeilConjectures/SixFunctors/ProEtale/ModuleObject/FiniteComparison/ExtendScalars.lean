@@ -45,9 +45,9 @@ variable (X : Scheme.{u}) {T T' : Type} [TopologicalSpace T] [CommRing T] [IsTop
 /-- The mate of an isomorphism along adjunctions `L₁ ⊣ R₁` and `L₂ ⊣ R₂` whose counit,
 respectively unit, are isomorphisms (e.g. the adjunctions of equivalences) is an isomorphism. -/
 lemma _root_.CategoryTheory.isIso_mateEquiv_of_isIso_counit_unit {A B C D : Type*}
-    [Category* A] [Category* B] [Category* C] [Category* D] {G : A ⥤ C} {H : B ⥤ D} {L₁ : A ⥤ B} {R₁ : B ⥤ A}
-    {L₂ : C ⥤ D} {R₂ : D ⥤ C} (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) [IsIso adj₁.counit]
-    [IsIso adj₂.unit] (α : TwoSquare G L₁ L₂ H) [IsIso α] :
+    [Category* A] [Category* B] [Category* C] [Category* D] {G : A ⥤ C} {H : B ⥤ D}
+    {L₁ : A ⥤ B} {R₁ : B ⥤ A} {L₂ : C ⥤ D} {R₂ : D ⥤ C} (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂)
+    [IsIso adj₁.counit] [IsIso adj₂.unit] (α : TwoSquare G L₁ L₂ H) [IsIso α] :
     IsIso (mateEquiv adj₁ adj₂ α) := by
   have (d : B) : IsIso ((mateEquiv adj₁ adj₂ α).app d) := by
     rw [mateEquiv_apply]
@@ -84,11 +84,11 @@ sheaves of modules corresponds to the derived extension of scalars of module obj
 other (`finiteCoefficientDerivedEquivalenceComapIso`). -/
 noncomputable def finiteCoefficientDerivedEquivalenceSheafExtendScalarsIso :
     letI := ρ.ulift.toAlgebra
-    (finiteCoefficientDerivedEquivalence X T).functor ⋙
+    (finiteCoefficientModEquivalence X T).functor.mapDerivedCategory ⋙
         L(sheafExtendScalars (algebraMap (ULift.{u + 1} T) (ULift.{u + 1} T')) X) ≅
       L(Mod.extendScalars (coefficientMap (Profinite.continuousMapRingObjMap.{u} ρ
           continuous_of_discreteTopology) X)) ⋙
-        (finiteCoefficientDerivedEquivalence X T').functor :=
+        (finiteCoefficientModEquivalence X T').functor.mapDerivedCategory :=
   letI := ρ.ulift.toAlgebra
   (conjugateIsoEquiv
     ((Mod.derivedExtendMapDerivedCategoryAdjunction _).comp
@@ -110,10 +110,11 @@ theorem mateEquiv_finiteCoefficientDerivedEquivalenceSheafExtendScalarsIso_hom :
   let := ρ.ulift.toAlgebra
   apply (mateEquiv (finiteCoefficientDerivedEquivalence X T').toAdjunction
     (finiteCoefficientDerivedEquivalence X T).toAdjunction).injective
-  rw [iterated_mateEquiv_conjugateEquiv (Mod.derivedExtendMapDerivedCategoryAdjunction _)
+  refine (iterated_mateEquiv_conjugateEquiv (Mod.derivedExtendMapDerivedCategoryAdjunction _)
     (leftDerivedSheafExtendScalarsAdjunction (ULift.{u + 1} T) (ULift.{u + 1} T') X)
     (finiteCoefficientDerivedEquivalence X T).toAdjunction
-    (finiteCoefficientDerivedEquivalence X T').toAdjunction]
+    (finiteCoefficientDerivedEquivalence X T').toAdjunction
+    (finiteCoefficientDerivedEquivalenceSheafExtendScalarsIso X ρ).hom).trans ?_
   exact congrArg Iso.hom ((conjugateIsoEquiv _ _).apply_symm_apply _)
 
 end AlgebraicGeometry.ProEtale
