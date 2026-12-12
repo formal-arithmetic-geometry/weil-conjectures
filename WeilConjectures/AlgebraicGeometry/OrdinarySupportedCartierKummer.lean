@@ -62,8 +62,8 @@ namespace AlgebraicGeometry.Etale
 section
 
 -- Use the same category-instance proofs as the recorded derived module category.
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 end
 

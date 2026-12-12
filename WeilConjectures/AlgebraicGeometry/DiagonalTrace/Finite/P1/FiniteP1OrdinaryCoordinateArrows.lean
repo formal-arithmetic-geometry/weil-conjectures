@@ -20,7 +20,6 @@ set_option synthInstance.maxSize 4096
 universe u
 open CategoryTheory CategoryTheory.Limits
 namespace AlgebraicGeometry.ProEtale.DiagonalTrace
-set_option linter.auxLemma false in
 -- Reuse the sheafification and localization witnesses stored in the endpoint maps.
 attribute [local instance 100000] finiteKummerUnitCoordinate._proof_4
   finiteKummerUnitCoordinate._proof_5 finiteKummerUnitCoordinate._proof_9
@@ -32,9 +31,8 @@ attribute [local instance 100000] CategoryTheory.Abelian.toPreadditive
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
 
-set_option linter.auxLemma false in
-attribute [local instance 100000] Etale.DerivedCategoryModule._proof_1
-  Etale.DerivedCategoryModule._proof_2
+attribute [local instance 100000] Etale.DerivedCategoryModule.hasSheafify
+  Etale.DerivedCategoryModule.isGrothendieckAbelian
 attribute [local instance 100000] Etale.ordinaryFiniteDerivedCategoryInstance
 attribute [local implicit_reducible] Etale.ordinaryFiniteDerivedCategoryInstance
   Etale.ordinaryFiniteSingleFunctor Etale.ordinaryFiniteDegreeZero
