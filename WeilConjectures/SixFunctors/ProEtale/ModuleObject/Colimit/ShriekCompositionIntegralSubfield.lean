@@ -48,7 +48,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {E F : FiniteIntermediateField ℓ} (h : E
 /-- The underlying complex of the extension of scalars `𝒪_E ⟶ 𝒪_F` of a bounded constructible
 complex. -/
 lemma boundedConstructibleExtendScalarsIntegralSubfield_obj_obj (X : Scheme.{u})
-    (K : Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (K : Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     ((boundedConstructibleExtendScalarsIntegralSubfield X ℓ h).obj K).obj =
       (Mod.extendScalars (coefficientMap (finiteCoefficientIntegersPointMap ℓ h) X)
         ).leftDerivedFunctor.obj K.obj :=
@@ -57,7 +57,7 @@ lemma boundedConstructibleExtendScalarsIntegralSubfield_obj_obj (X : Scheme.{u})
 /-- The underlying morphism of the extension of scalars `𝒪_E ⟶ 𝒪_F` of a morphism of bounded
 constructible complexes. -/
 lemma boundedConstructibleExtendScalarsIntegralSubfield_map_hom (X : Scheme.{u})
-    {K L : Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.1⟧} (φ : K ⟶ L) :
+    {K L : Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.val⟧} (φ : K ⟶ L) :
     ((boundedConstructibleExtendScalarsIntegralSubfield X ℓ h).map φ).hom =
       (Mod.extendScalars (coefficientMap (finiteCoefficientIntegersPointMap ℓ h) X)
         ).leftDerivedFunctor.map φ.hom :=
@@ -72,18 +72,18 @@ omit [Fact (ringChar k).Prime] in
 /-- The underlying complex of `Rf_* K` for a bounded constructible complex `K` with coefficients
 `𝒪_G`. -/
 lemma boundedConstructibleLowerStar_padicIntegers_obj_obj (G : FiniteIntermediateField ℓ)
-    (f : X ⟶ Y) (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ G.1⟧) :
-    ((PadicIntegersRingObj.boundedConstructibleLowerStar ℓ G.1 f).obj K).obj =
-      (lowerStar (Profinite.padicIntegersRingObj ℓ G.1) f.left).rightDerivedFunctor.obj K.obj :=
+    (f : X ⟶ Y) (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ G.val⟧) :
+    ((PadicIntegersRingObj.boundedConstructibleLowerStar ℓ G.val f).obj K).obj =
+      (lowerStar (Profinite.padicIntegersRingObj ℓ G.val) f.left).rightDerivedFunctor.obj K.obj :=
   rfl
 
 omit [Fact (ringChar k).Prime] in
 /-- The underlying morphism of `Rf_* φ` for a morphism `φ` of bounded constructible complexes with
 coefficients `𝒪_G`. -/
 lemma boundedConstructibleLowerStar_padicIntegers_map_hom (G : FiniteIntermediateField ℓ)
-    (f : X ⟶ Y) {K L : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ G.1⟧} (φ : K ⟶ L) :
-    ((PadicIntegersRingObj.boundedConstructibleLowerStar ℓ G.1 f).map φ).hom =
-      (lowerStar (Profinite.padicIntegersRingObj ℓ G.1) f.left).rightDerivedFunctor.map φ.hom :=
+    (f : X ⟶ Y) {K L : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ G.val⟧} (φ : K ⟶ L) :
+    ((PadicIntegersRingObj.boundedConstructibleLowerStar ℓ G.val f).map φ).hom =
+      (lowerStar (Profinite.padicIntegersRingObj ℓ G.val) f.left).rightDerivedFunctor.map φ.hom :=
   rfl
 
 section Components
@@ -93,12 +93,12 @@ variable (f : X ⟶ Y)
 /-- The components of (Pull) for `𝒪_E ⟶ 𝒪_F` on bounded constructible complexes are those of
 (Pull) on the ambient derived categories. -/
 lemma boundedConstructibleUpperStarExtendScalarsIntegralSubfieldIso_hom_app_hom
-    (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     ((boundedConstructibleUpperStarExtendScalarsIntegralSubfieldIso ℓ h f).hom.app K).hom =
       (derivedPullIso (finiteCoefficientIntegersPointMap ℓ h) f.left).hom.app K.obj := by
+  delta boundedConstructibleUpperStarExtendScalarsIntegralSubfieldIso
   simp only [Functor.comp_obj, boundedConstructibleExtendScalarsIntegralSubfield_obj_obj,
     boundedConstructibleUpperStar_obj_obj,
-    boundedConstructibleUpperStarExtendScalarsIntegralSubfieldIso,
     Functor.whiskeringRight_obj_obj, boundedConstructibleExtendScalarsIntegralSubfieldCompatibility,
     ObjectProperty.liftCompιIso, boundedConstructibleUpperStarCompatibility,
     Functor.FullyFaithful.preimageIso_hom, Iso.trans_hom, Functor.isoWhiskerLeft_hom, Iso.refl_hom,
@@ -111,12 +111,12 @@ lemma boundedConstructibleUpperStarExtendScalarsIntegralSubfieldIso_hom_app_hom
 /-- The components of the inverse of (Pull) for `𝒪_E ⟶ 𝒪_F` on bounded constructible complexes
 are those of the inverse of (Pull) on the ambient derived categories. -/
 lemma boundedConstructibleUpperStarExtendScalarsIntegralSubfieldIso_inv_app_hom
-    (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     ((boundedConstructibleUpperStarExtendScalarsIntegralSubfieldIso ℓ h f).inv.app K).hom =
       (derivedPullIso (finiteCoefficientIntegersPointMap ℓ h) f.left).inv.app K.obj := by
+  delta boundedConstructibleUpperStarExtendScalarsIntegralSubfieldIso
   simp only [Functor.comp_obj, boundedConstructibleUpperStar_obj_obj,
     boundedConstructibleExtendScalarsIntegralSubfield_obj_obj,
-    boundedConstructibleUpperStarExtendScalarsIntegralSubfieldIso,
     Functor.whiskeringRight_obj_obj, boundedConstructibleExtendScalarsIntegralSubfieldCompatibility,
     ObjectProperty.liftCompιIso, boundedConstructibleUpperStarCompatibility,
     Functor.FullyFaithful.preimageIso_inv, Iso.trans_inv, Iso.symm_inv, Functor.isoWhiskerLeft_inv,
@@ -135,14 +135,14 @@ variable (j : X ⟶ Y) [IsOpenImmersion j.left]
 /-- The components of (Shriek) for `𝒪_E ⟶ 𝒪_F` and an open immersion on bounded constructible
 complexes are those on the ambient derived categories. -/
 lemma boundedConstructibleOpenImmersionLowerShriekExtendScalarsIntegralSubfieldIso_hom_app_hom
-    (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     ((boundedConstructibleOpenImmersionLowerShriekExtendScalarsIntegralSubfieldIso ℓ h j).hom.app
         K).hom =
       (derivedOpenImmersionShriekIso (finiteCoefficientIntegersPointMap ℓ h) j.left).hom.app
         K.obj := by
+  delta boundedConstructibleOpenImmersionLowerShriekExtendScalarsIntegralSubfieldIso
   simp only [Functor.comp_obj, boundedConstructibleExtendScalarsIntegralSubfield_obj_obj,
     boundedConstructibleOpenImmersionLowerShriek_obj_obj,
-    boundedConstructibleOpenImmersionLowerShriekExtendScalarsIntegralSubfieldIso,
     Functor.whiskeringRight_obj_obj, boundedConstructibleExtendScalarsIntegralSubfieldCompatibility,
     ObjectProperty.liftCompιIso, boundedConstructibleOpenImmersionLowerShriekCompatibility,
     Functor.FullyFaithful.preimageIso_hom, Iso.trans_hom, Functor.isoWhiskerLeft_hom, Iso.refl_hom,
@@ -155,14 +155,14 @@ lemma boundedConstructibleOpenImmersionLowerShriekExtendScalarsIntegralSubfieldI
 /-- The components of the inverse of (Shriek) for `𝒪_E ⟶ 𝒪_F` and an open immersion on bounded
 constructible complexes are those on the ambient derived categories. -/
 lemma boundedConstructibleOpenImmersionLowerShriekExtendScalarsIntegralSubfieldIso_inv_app_hom
-    (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     ((boundedConstructibleOpenImmersionLowerShriekExtendScalarsIntegralSubfieldIso ℓ h j).inv.app
         K).hom =
       (derivedOpenImmersionShriekIso (finiteCoefficientIntegersPointMap ℓ h) j.left).inv.app
         K.obj := by
+  delta boundedConstructibleOpenImmersionLowerShriekExtendScalarsIntegralSubfieldIso
   simp only [Functor.comp_obj, boundedConstructibleOpenImmersionLowerShriek_obj_obj,
     boundedConstructibleExtendScalarsIntegralSubfield_obj_obj,
-    boundedConstructibleOpenImmersionLowerShriekExtendScalarsIntegralSubfieldIso,
     Functor.whiskeringRight_obj_obj, boundedConstructibleExtendScalarsIntegralSubfieldCompatibility,
     ObjectProperty.liftCompιIso, boundedConstructibleOpenImmersionLowerShriekCompatibility,
     Functor.FullyFaithful.preimageIso_inv, Iso.trans_inv, Iso.symm_inv, Functor.isoWhiskerLeft_inv,
@@ -180,9 +180,9 @@ variable (k) in
 /-- The extension of scalars `𝒪_E ⟶ 𝒪_F` as a coefficient change of the bounded constructible six
 functors. -/
 noncomputable def integralSubfieldCoefficientChange :
-    BoundedConstructibleCoefficientChange (Profinite.padicIntegersRingObj ℓ E.1)
-      (Profinite.padicIntegersRingObj ℓ F.1) ℓ (padicIntegersPushforwardData ℓ k E.1)
-      (padicIntegersPushforwardData ℓ k F.1)
+    BoundedConstructibleCoefficientChange (Profinite.padicIntegersRingObj ℓ E.val)
+      (Profinite.padicIntegersRingObj ℓ F.val) ℓ (padicIntegersPushforwardData ℓ k E.val)
+      (padicIntegersPushforwardData ℓ k F.val)
       (fun X _ _ _ ↦ boundedConstructibleExtendScalarsIntegralSubfield X.left ℓ h)
       (fun f ↦ boundedConstructibleUpperStarExtendScalarsIntegralSubfieldIso ℓ h f) where
   pull_comp f g := by
@@ -256,8 +256,8 @@ lemma boundedConstructibleLowerShriekExtendScalarsIntegralSubfieldIso_eq_shriekO
 /-- The exchange for `f^!` along `𝒪_E ⟶ 𝒪_F` as the mate of a two-square. -/
 lemma boundedConstructibleUpperShriekExtendScalarsIntegralSubfield_eq_mateEquiv (f : X ⟶ Y) :
     boundedConstructibleUpperShriekExtendScalarsIntegralSubfield ℓ h f =
-      mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
-        (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ F.1 f)
+      mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f)
+        (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ F.val f)
         (TwoSquare.mk _ _ _ _
           (boundedConstructibleLowerShriekExtendScalarsIntegralSubfieldIso ℓ h f).inv) :=
   rfl
@@ -280,8 +280,8 @@ theorem squareCompatible_boundedConstructibleLowerShriekComp_integralSubfield :
       (Functor.pasteSquareIso
         (boundedConstructibleLowerShriekExtendScalarsIntegralSubfieldIso ℓ h f)
         (boundedConstructibleLowerShriekExtendScalarsIntegralSubfieldIso ℓ h g))
-      (boundedConstructibleLowerShriekComp_padicIntegers ℓ E.1 f g).hom
-      (boundedConstructibleLowerShriekComp_padicIntegers ℓ F.1 f g).hom := by
+      (boundedConstructibleLowerShriekComp_padicIntegers ℓ E.val f g).hom
+      (boundedConstructibleLowerShriekComp_padicIntegers ℓ F.val f g).hom := by
   have := isIso_padicIntegersPushforwardData_lowerStarOpenImmersionLowerShriekExchange ℓ E k
     (Compactification.exists_isPullback_overG_overI (compactificationOverField f)
       (compactificationOverField g)).choose_spec
@@ -290,8 +290,8 @@ theorem squareCompatible_boundedConstructibleLowerShriekComp_integralSubfield :
       (compactificationOverField g)).choose_spec
   have H :=
     (integralSubfieldCoefficientChange ℓ h k).squareCompatible_lowerShriekCompOfCompactifications
-    (isIsoRefinementPushforward_padicIntegersPushforwardData ℓ k E.1)
-    (isIsoRefinementPushforward_padicIntegersPushforwardData ℓ k F.1) _ _ _
+    (isIsoRefinementPushforward_padicIntegersPushforwardData ℓ k E.val)
+    (isIsoRefinementPushforward_padicIntegersPushforwardData ℓ k F.val) _ _ _
     (Compactification.exists_isPullback_overG_overI (compactificationOverField f)
       (compactificationOverField g)).choose_spec
   refine NatTrans.SquareCompatible.of_eq_natTrans (NatTrans.SquareCompatible.of_eq H
@@ -313,28 +313,28 @@ For the extension of scalars `T` along `𝒪_E ⟶ 𝒪_F`, the comparison
 `R(f ≫ g)^! ≅ Rg^! ⋙ Rf^!` over `𝒪_F` equals the composition isomorphism over `𝒪_E` followed by
 the comparisons for `g` and for `f`. -/
 theorem boundedConstructibleUpperShriekComp_integralSubfield
-    (K : Dᵇc(S.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (K : Dᵇc(S.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     (boundedConstructibleExtendScalarsIntegralSubfield X.left ℓ h).map
-        ((boundedConstructibleUpperShriekComp_padicIntegers ℓ E.1 f g).hom.app K) ≫
+        ((boundedConstructibleUpperShriekComp_padicIntegers ℓ E.val f g).hom.app K) ≫
       (boundedConstructibleUpperShriekExtendScalarsIntegralSubfield ℓ h f).app
-        ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 g).obj K) ≫
-      (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ F.1 f).map
+        ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val g).obj K) ≫
+      (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ F.val f).map
         ((boundedConstructibleUpperShriekExtendScalarsIntegralSubfield ℓ h g).app K) =
     (boundedConstructibleUpperShriekExtendScalarsIntegralSubfield ℓ h (f ≫ g)).app K ≫
-      (boundedConstructibleUpperShriekComp_padicIntegers ℓ F.1 f g).hom.app
+      (boundedConstructibleUpperShriekComp_padicIntegers ℓ F.val f g).hom.app
         ((boundedConstructibleExtendScalarsIntegralSubfield S.left ℓ h).obj K) :=
   mateEquiv_inv_app_comp_conjugateIsoEquiv'
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 g)
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 (f ≫ g))
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ F.1 f)
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ F.1 g)
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ F.1 (f ≫ g))
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val g)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val (f ≫ g))
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ F.val f)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ F.val g)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ F.val (f ≫ g))
     (boundedConstructibleLowerShriekExtendScalarsIntegralSubfieldIso ℓ h f)
     (boundedConstructibleLowerShriekExtendScalarsIntegralSubfieldIso ℓ h g)
     (boundedConstructibleLowerShriekExtendScalarsIntegralSubfieldIso ℓ h (f ≫ g))
-    (boundedConstructibleLowerShriekComp_padicIntegers ℓ E.1 f g)
-    (boundedConstructibleLowerShriekComp_padicIntegers ℓ F.1 f g)
+    (boundedConstructibleLowerShriekComp_padicIntegers ℓ E.val f g)
+    (boundedConstructibleLowerShriekComp_padicIntegers ℓ F.val f g)
     (squareCompatible_boundedConstructibleLowerShriekComp_integralSubfield ℓ h f g)
     (boundedConstructibleUpperShriekExtendScalarsIntegralSubfield_eq_mateEquiv ℓ h f)
     (boundedConstructibleUpperShriekExtendScalarsIntegralSubfield_eq_mateEquiv ℓ h g)
