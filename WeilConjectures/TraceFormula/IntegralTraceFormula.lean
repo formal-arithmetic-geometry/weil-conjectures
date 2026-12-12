@@ -313,7 +313,7 @@ theorem PadicIntegersRingObj.trace_compactPullback_comp_eq_sum [IsSepClosed k] {
       map_sum T.unitEndRingHom.toAddMonoidHom _ _
     apply End.ext
     exact hG.symm.trans (hQ.trans ((Finset.sum_congr rfl fun x _ ↦ hS x).trans
-      ((End.sum_asHom _ _ _).symm.trans (congrArg End.asHom hsum.symm))))
+      ((End.sum_asHom _ _).symm.trans (congrArg End.asHom hsum.symm))))
   simpa only [End.sum_asHom] using
     congrArg End.asHom (injective_unitEndRingHom_boundedConstructibleIntegersToPadicAlgCl ℓ E key)
 

@@ -980,7 +980,9 @@ private theorem endpointShift_iso_formula
         ((DerivedCategory.singleFunctor (Modules Λ S) 0).obj M) ≪≫
         (shiftFunctor _ (2 : ℤ)).mapIso
           (((CondensedRing.upperStar Λ f).singleFunctorCompLeftDerivedFunctorIso.app M) ≪≫
-            (DerivedCategory.singleFunctor _ 0).mapIso e.iso)).hom := by
+            (by
+              simp only [Functor.comp_obj]
+              exact (DerivedCategory.singleFunctor _ 0).mapIso e.iso))).hom := by
   rw [nativePullEndpointShift_formula]
   simp only [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Functor.map_comp]
   rfl
