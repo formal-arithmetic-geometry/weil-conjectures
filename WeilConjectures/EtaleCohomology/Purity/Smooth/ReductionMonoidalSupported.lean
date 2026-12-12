@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionMonoidal
+public import WeilConjectures.CategoryTheory.Functor.ExchangeProjectionTransport
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionPullbackMonoidal
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekCanonicalMapsCoherence
 public import WeilConjectures.Tactic.ExactModProofs
@@ -26,9 +27,24 @@ comparison `Ψ(M ⊗ᴸ N) ≅ Ψ M ⊗ᴸ Ψ N`
 * the compatibility with the left unitors through the identification `Ψ Λ_X ≅ Λ'_X` of
   `AlgebraicGeometry.Etale.reductionSupportedCoefficientChange`, which is the unit comparison of
   `Ψ` (`AlgebraicGeometry.Etale.derivedExtendScalarsConstantComplexIso_eq`);
-* towards the compatibility with the tensor maps `Ri^! M ⊗ᴸ Li^* N ⟶ Ri^!(M ⊗ᴸ N)` of closed
-  immersions: `Ψ` carries the projection maps `Rg_* M ⊗ᴸ L ⟶ Rg_*(M ⊗ᴸ Lg^* L)` to the projection
-  maps (`AlgebraicGeometry.Etale.derivedExtendScalars_map_rightDerivedLowerStarProjectionMap`).
+* the compatibility with the tensor maps `Ri^! M ⊗ᴸ Li^* N ⟶ Ri^!(M ⊗ᴸ N)` of closed
+  immersions (`AlgebraicGeometry.Etale.derivedExtendScalars_map_rightDerivedUpperShriekTensorMap`).
+  It follows from the compatibility with the projection maps of `Rg_*`
+  (`AlgebraicGeometry.Etale.derivedExtendScalars_map_rightDerivedLowerStarProjectionMap`), hence
+  of `Ri_! ≅ Ri_*` (`AlgebraicGeometry.Etale.derivedExtendScalars_map_projectionMap`).
+
+Hence the reduction of coefficients is a monoidal change of coefficients
+(`AlgebraicGeometry.Etale.reductionMonoidalSupportedCoefficientChange`) and preserves the section
+invariant construction at every closed immersion
+(`AlgebraicGeometry.Etale.preservesSectionInvariantIso_reductionSupportedCoefficientChange`).
+
+## Implementation details
+
+The kernel checks these statements quickly only if the objects of the compositions match
+syntactically: it compares `(F ⋙ G).obj X` with `G.obj (F.obj X)` inside large terms by unfolding
+the derived functors, which times out. The statements therefore give some implicit objects
+explicitly, the general compatibilities are stated over general functors or coefficient
+categories, and the remaining differences between proofs of instances are removed by `cast_proofs`.
 -/
 
 @[expose] public section
@@ -43,47 +59,6 @@ open scoped CategoryTheory.Functor
 -- `Etale.sheafBraidedCategory` of étale sheaves, as in `ReductionMonoidal`.
 attribute [local instance high] SymmetricCategory.toBraidedCategory
 attribute [local instance 20000] AlgebraicGeometry.Etale.sheafBraidedCategory
-
-namespace CategoryTheory
-
-/-- Transport of a compatibility of an exchange map with projection maps along isomorphisms.
-Let `Ψ_Z`, `Ψ_X` be functors, `e : R_s ≅ R_p` and `e' : R'_s ≅ R'_p` isomorphisms of functors,
-`β : R_p ⋙ Ψ_X ⟶ Ψ_Z ⋙ R'_p` an exchange map and `Ex : R_s ⋙ Ψ_X ⟶ Ψ_Z ⋙ R'_s` the exchange map
-obtained from `β` through `e` and `e'`. If `Ψ_X` carries the projection map `π_p` to `π'_p`
-through `β`, a comparison `m` natural in its first variable and `c`, and the projection maps
-`π_s`, `π'_s` correspond to `π_p`, `π'_p` through `e` and `e'`, then `Ψ_X` carries `π_s` to `π'_s`
-through `Ex`, `m` and `c`.
-
-For the derived extension of scalars, `R_s = Ri_!` and `R_p = Ri_*` for a closed immersion `i`.
-Stated over general functors, so that the kernel never compares `(Ψ_Z ⋙ R'_p).obj K` with the
-unfolded functors. -/
-lemma map_comp_exchange_comp_map_eq_of_iso
-    {CZ CX CZ' CX' : Type*} [Category* CZ] [Category* CX] [Category* CZ'] [Category* CX']
-    (TX : CX ⥤ CX ⥤ CX) (TX' : CX' ⥤ CX' ⥤ CX')
-    {ΨZ : CZ ⥤ CZ'} {ΨX : CX ⥤ CX'} {Rs Rp : CZ ⥤ CX} {Rs' Rp' : CZ' ⥤ CX'}
-    (e : Rs ≅ Rp) (e' : Rs' ≅ Rp') (β : Rp ⋙ ΨX ⟶ ΨZ ⋙ Rp') (Ex : Rs ⋙ ΨX ⟶ ΨZ ⋙ Rs')
-    (hEx : ∀ K, Ex.app K = ΨX.map (e.hom.app K) ≫ β.app K ≫ e'.inv.app (ΨZ.obj K))
-    {M W : CZ} {N : CX} {W' : CZ'} {N' : CX'}
-    (πs : (TX.obj (Rs.obj M)).obj N ⟶ Rs.obj W) (πp : (TX.obj (Rp.obj M)).obj N ⟶ Rp.obj W)
-    (πs' : (TX'.obj (Rs'.obj (ΨZ.obj M))).obj N' ⟶ Rs'.obj W')
-    (πp' : (TX'.obj (Rp'.obj (ΨZ.obj M))).obj N' ⟶ Rp'.obj W')
-    (c : ΨZ.obj W ⟶ W') (m : ∀ K, ΨX.obj ((TX.obj K).obj N) ⟶ (TX'.obj (ΨX.obj K)).obj N')
-    (hm : ∀ {K K' : CX} (φ : K ⟶ K'),
-      ΨX.map ((TX.map φ).app N) ≫ m K' = m K ≫ (TX'.map (ΨX.map φ)).app N')
-    (P : πs ≫ e.hom.app W = (TX.map (e.hom.app M)).app N ≫ πp)
-    (P' : πs' ≫ e'.hom.app W' = (TX'.map (e'.hom.app (ΨZ.obj M))).app N' ≫ πp')
-    (Q : ΨX.map πp ≫ β.app W ≫ Rp'.map c =
-      m (Rp.obj M) ≫ (TX'.map (β.app M)).app N' ≫ πp') :
-    ΨX.map πs ≫ Ex.app W ≫ Rs'.map c = m (Rs.obj M) ≫ (TX'.map (Ex.app M)).app N' ≫ πs' := by
-  have P'' : (TX'.map (e'.inv.app (ΨZ.obj M))).app N' ≫ πs' = πp' ≫ e'.inv.app W' := by
-    rw [← cancel_mono (e'.hom.app W'), Category.assoc, Category.assoc, P', Iso.inv_hom_id_app,
-      ← NatTrans.comp_app_assoc, ← Functor.map_comp, Iso.inv_hom_id_app, Functor.map_id,
-      NatTrans.id_app, Category.id_comp, Category.comp_id]
-  simp only [hEx, Functor.map_comp, NatTrans.comp_app, Category.assoc]
-  rw [P'', ← e'.inv.naturality c, ← Functor.map_comp_assoc, P, Functor.map_comp_assoc,
-    reassoc_of% Q, reassoc_of% (hm (e.hom.app M))]
-
-end CategoryTheory
 
 namespace AlgebraicGeometry
 
