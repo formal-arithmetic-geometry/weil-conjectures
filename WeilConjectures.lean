@@ -24155,6 +24155,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Original
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.OriginalIntegralOrdinaryQuotientKernelSeparatedFinitePresentation
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.OriginalIntegralOrdinaryQuotientKernelSeparatedReassembly
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.PadicAlgClNsmulCancel
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.PadicSubfieldLocalizing
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.PoincareDuality.ModuleObjectProjectionMorphism
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.PointImageVanishing
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.PointLineCoordinates
@@ -24243,6 +24244,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Scalar.S
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Scalar.ScalarSixNormalizedImmersion
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Scalar.ScalarSixOpenScalarRestriction
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Scalar.ScalarSixRestrictionComposition
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ScalarBaseChangeTransfer
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ScalarCompNormalization
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.SectionsWithSupportHomology
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ShortcutInstances
