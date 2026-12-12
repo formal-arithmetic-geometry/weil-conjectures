@@ -60,46 +60,48 @@ attribute [local instance] boundedConstructibleBraiding DerivedCategory.braidedC
 
 /-- The global part of `trace_reduction`. -/
 private lemma trace_reduction_global [IsSepClosed k] {Φ : X ⟶ X} [IsProper Φ.left]
-    (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)
-    (θ : (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ Φ).obj K ⟶ K)
-    (m : ℕ) [HasRightDual ((boundedConstructibleLowerShriek ℓ E.1 (toPoint X)).obj K)]
+    (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)
+    (θ : (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ Φ).obj K ⟶ K)
+    (m : ℕ) [HasRightDual ((boundedConstructibleLowerShriek ℓ E.val (toPoint X)).obj K)]
     [HasRightDual ((Etale.compactlySupportedGlobalSections
-      (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)) X.hom).obj
-        ((etaleReduction ℓ E.1 n X).obj K))] :
-    ∃ a : integers ℓ E.1,
-      trace (frobeniusCompactOperator ℓ E.1 θ m) = (integersUnitEndRingHom ℓ k E a).asHom ∧
-      trace (Etale.frobeniusCompactOperator (integersModPowCoeff.{u} ℓ E.1 n) Φ.left (Over.w Φ)
+      (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)) X.hom).obj
+        ((etaleReduction ℓ E.val n X).obj K))] :
+    ∃ a : integers ℓ E.val,
+      trace (frobeniusCompactOperator ℓ E.val θ m) = (integersUnitEndRingHom ℓ k E a).asHom ∧
+      trace (Etale.frobeniusCompactOperator (integersModPowCoeff.{u} ℓ E.val n) Φ.left (Over.w Φ)
         (etaleReductionFrobenius ℓ E n θ) m) =
-        (algebraMap (integersModPowCoeff.{u} ℓ E.1 n)
-          (End (𝟙_ (DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)))))
+        (algebraMap (integersModPowCoeff.{u} ℓ E.val n)
+          (End (𝟙_ (DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)))))
           (integersModPowCoeffMk ℓ E n a)).asHom := by
   obtain ⟨e, he⟩ := exists_pointReduction_map_frobeniusCompactOperator ℓ E n K θ m
   exact exists_trace_eq_and_trace_eq_of_pointReduction ℓ E n _ _ e he
 
 /-- The local part of `trace_reduction`. -/
 private lemma trace_reduction_stalk [IsSepClosed k] {Φ : X ⟶ X}
-    (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)
-    (θ : (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ Φ).obj K ⟶ K)
+    (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)
+    (θ : (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ Φ).obj K ⟶ K)
     (m : ℕ) (x : FixedPoint Φ m)
-    [HasRightDual ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ x.1).obj
+    [HasRightDual ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
+        x.val).obj
       K)]
     [HasRightDual
-      ((Etale.rightDerivedGlobalSections (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n))
+      ((Etale.rightDerivedGlobalSections (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))
         (point k).left).obj
-          ((L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)) x.1.left)).obj
-            ((etaleReduction ℓ E.1 n X).obj K)))] :
-    ∃ a : integers ℓ E.1,
-      trace (graphStalkMap K (frobeniusIterate Φ m) (frobeniusCoefficientIterate θ m) x.1
-        x.2) = (integersUnitEndRingHom ℓ k E a).asHom ∧
-      trace (Etale.frobeniusStalkMap (x := x.1.left) (h := ProEtale.iterateHom Φ.left m)
-        (by rw [ProEtale.iterateHom, ← frobeniusIterate_left, ← Over.comp_left, x.2])
+          ((L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))
+              x.val.left)).obj
+            ((etaleReduction ℓ E.val n X).obj K)))] :
+    ∃ a : integers ℓ E.val,
+      trace (graphStalkMap K (frobeniusIterate Φ m) (frobeniusCoefficientIterate θ m) x.val
+        x.property) = (integersUnitEndRingHom ℓ k E a).asHom ∧
+      trace (Etale.frobeniusStalkMap (x := x.val.left) (h := ProEtale.iterateHom Φ.left m)
+        (by rw [ProEtale.iterateHom, ← frobeniusIterate_left, ← Over.comp_left, x.property])
         (Etale.weilDatumIterate (etaleReductionFrobenius ℓ E n θ) m)) =
-        (algebraMap (integersModPowCoeff.{u} ℓ E.1 n)
-          (End (𝟙_ (DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)))))
+        (algebraMap (integersModPowCoeff.{u} ℓ E.val n)
+          (End (𝟙_ (DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)))))
           (integersModPowCoeffMk ℓ E n a)).asHom := by
   exact exists_trace_eq_and_trace_eq_of_pointReduction ℓ E n _ _
-    ((Etale.rightDerivedGlobalSections (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n))
-      (point k).left).mapIso ((etaleReductionUpperStarIso ℓ E.1 n x.1).app K))
+    ((Etale.rightDerivedGlobalSections (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))
+      (point k).left).mapIso ((etaleReductionUpperStarIso ℓ E.val n x.val).app K))
     (pointReduction_map_graphStalkMap ℓ E n θ m x)
 
 /-- **The integral traces reduce to the traces modulo `ℓⁿ`**: for a proper endomorphism `Φ`,
@@ -108,35 +110,35 @@ an integral Frobenius correspondence `θ : LΦ^* K ⟶ K` and `m, n ∈ ℕ`, th
 the operator `T_{c_m}((θ̄_n)_m)` on `RΓ_c(X, K_n)`, and the trace of each stalk map `θ_{m,x}` at a
 rational point `x` fixed by `Φ_m` is a scalar whose reduction is the trace of `(θ̄_n)_{m,x}`. -/
 theorem trace_reduction [IsSepClosed k] {Φ : X ⟶ X} [IsProper Φ.left]
-    (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)
-    (θ : (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ Φ).obj K ⟶ K)
-    (m : ℕ) [HasRightDual ((boundedConstructibleLowerShriek ℓ E.1 (toPoint X)).obj K)]
+    (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)
+    (θ : (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ Φ).obj K ⟶ K)
+    (m : ℕ) [HasRightDual ((boundedConstructibleLowerShriek ℓ E.val (toPoint X)).obj K)]
     [∀ x : RationalPoint X,
       HasRightDual
-        ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ x).obj K)]
+        ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ x).obj K)]
     [HasRightDual ((Etale.compactlySupportedGlobalSections
-      (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)) X.hom).obj
-        ((etaleReduction ℓ E.1 n X).obj K))]
+      (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)) X.hom).obj
+        ((etaleReduction ℓ E.val n X).obj K))]
     [∀ x : RationalPoint X, HasRightDual
-      ((Etale.rightDerivedGlobalSections (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n))
+      ((Etale.rightDerivedGlobalSections (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))
         (point k).left).obj
-          ((L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)) x.left)).obj
-            ((etaleReduction ℓ E.1 n X).obj K)))] :
-    (∃ a : integers ℓ E.1,
-      trace (frobeniusCompactOperator ℓ E.1 θ m) = (integersUnitEndRingHom ℓ k E a).asHom ∧
-      trace (Etale.frobeniusCompactOperator (integersModPowCoeff.{u} ℓ E.1 n) Φ.left (Over.w Φ)
+          ((L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)) x.left)).obj
+            ((etaleReduction ℓ E.val n X).obj K)))] :
+    (∃ a : integers ℓ E.val,
+      trace (frobeniusCompactOperator ℓ E.val θ m) = (integersUnitEndRingHom ℓ k E a).asHom ∧
+      trace (Etale.frobeniusCompactOperator (integersModPowCoeff.{u} ℓ E.val n) Φ.left (Over.w Φ)
         (etaleReductionFrobenius ℓ E n θ) m) =
-        (algebraMap (integersModPowCoeff.{u} ℓ E.1 n)
-          (End (𝟙_ (DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)))))
+        (algebraMap (integersModPowCoeff.{u} ℓ E.val n)
+          (End (𝟙_ (DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)))))
           (integersModPowCoeffMk ℓ E n a)).asHom) ∧
-    ∀ x : FixedPoint Φ m, ∃ a : integers ℓ E.1,
-      trace (graphStalkMap K (frobeniusIterate Φ m) (frobeniusCoefficientIterate θ m) x.1
-        x.2) = (integersUnitEndRingHom ℓ k E a).asHom ∧
-      trace (Etale.frobeniusStalkMap (x := x.1.left) (h := ProEtale.iterateHom Φ.left m)
-        (by rw [ProEtale.iterateHom, ← frobeniusIterate_left, ← Over.comp_left, x.2])
+    ∀ x : FixedPoint Φ m, ∃ a : integers ℓ E.val,
+      trace (graphStalkMap K (frobeniusIterate Φ m) (frobeniusCoefficientIterate θ m) x.val
+        x.property) = (integersUnitEndRingHom ℓ k E a).asHom ∧
+      trace (Etale.frobeniusStalkMap (x := x.val.left) (h := ProEtale.iterateHom Φ.left m)
+        (by rw [ProEtale.iterateHom, ← frobeniusIterate_left, ← Over.comp_left, x.property])
         (Etale.weilDatumIterate (etaleReductionFrobenius ℓ E n θ) m)) =
-        (algebraMap (integersModPowCoeff.{u} ℓ E.1 n)
-          (End (𝟙_ (DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)))))
+        (algebraMap (integersModPowCoeff.{u} ℓ E.val n)
+          (End (𝟙_ (DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)))))
           (integersModPowCoeffMk ℓ E n a)).asHom := by
   exact ⟨trace_reduction_global ℓ E n K θ m, fun x ↦ trace_reduction_stalk ℓ E n K θ m x⟩
 

@@ -59,8 +59,8 @@ lemma range_sigmaPointι_eq_liftPoint [IsAlgClosed k] (hΦ : IsModelFrobenius Φ
     (v : (boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ
       (frobeniusIterate Φ m)).obj K ⟶ K) (x : FixedPoint Φ m) :
     Set.range (sigmaPointι k (FixedPoint Φ m) x).left.base =
-      {((Correspondence.ofGraphFixedLocus hΦ hm K v).liftPoint x.1
-        ((Category.comp_id x.1).trans x.2.symm)).left.base (default : Spec (.of k))} := by
+      {((Correspondence.ofGraphFixedLocus hΦ hm K v).liftPoint x.val
+        ((Category.comp_id x.val).trans x.property.symm)).left.base (default : Spec (.of k))} := by
   rw [Correspondence.liftPoint_ofGraphFixedLocus hΦ hm K v x]
   ext y
   refine ⟨?_, fun hy ↦ ⟨(default : Spec (.of k)), hy.symm⟩⟩
@@ -88,11 +88,12 @@ theorem traceFormulaHolds_frobeniusIterate_of_localTerm [IsAlgClosed k] [IsPrope
     (hLT : ∀ (K : Dᵇc(X.left)⟦Profinite.padicAlgClRingObj ℓ⟧)
       (v : (boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ
         (frobeniusIterate Φ m)).obj K ⟶ K) [Finite (FixedPoint Φ m)] (x : FixedPoint Φ m)
-      [HasRightDual ((boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ x.1).obj K)],
+      [HasRightDual ((boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ x.val).obj
+          K)],
       ((Correspondence.ofGraph K (frobeniusIterate Φ m) v).traceClass
           (Correspondence.ofGraphFixedLocus hΦ hm K v)).localTerm
           (sigmaPointι k (FixedPoint Φ m) x) =
-        End.of (trace (Correspondence.graphStalkMap K (frobeniusIterate Φ m) v x.1 x.2))) :
+        End.of (trace (Correspondence.graphStalkMap K (frobeniusIterate Φ m) v x.val x.property))) :
     TraceFormulaHolds ℓ (frobeniusIterate Φ m) := by
   intro K v _ _ _
   let F := Correspondence.ofGraphFixedLocus hΦ hm K v
@@ -100,7 +101,7 @@ theorem traceFormulaHolds_frobeniusIterate_of_localTerm [IsAlgClosed k] [IsPrope
   rw [← Correspondence.globalOperator_ofGraph]
   suffices h : End.of (trace (Correspondence.ofGraph K (frobeniusIterate Φ m) v).globalOperator) =
       ∑ x : FixedPoint Φ m,
-        End.of (trace (Correspondence.graphStalkMap K (frobeniusIterate Φ m) v x.1 x.2)) by
+        End.of (trace (Correspondence.graphStalkMap K (frobeniusIterate Φ m) v x.val x.property)) by
     simpa only [End.sum_asHom] using congrArg End.asHom h
   rw [(Correspondence.ofGraph K (frobeniusIterate Φ m) v).trace_globalOperator_eq_sum_localTerm F
       (fun _ ↦ point k) (sigmaPointι k (FixedPoint Φ m))
@@ -116,7 +117,7 @@ theorem traceFormulaHolds_frobeniusIterate_of_smoothOfRelativeDimension_one [IsA
     TraceFormulaHolds ℓ (frobeniusIterate Φ m) :=
   traceFormulaHolds_frobeniusIterate_of_localTerm hΦ hm fun K v _ x _ ↦
     Correspondence.localTerm_traceClass_frobeniusGraph_eq_trace_of_smooth hΦ hm v
-      (Correspondence.ofGraphFixedLocus hΦ hm K v) x.1 x.2 (B := point k)
+      (Correspondence.ofGraphFixedLocus hΦ hm K v) x.val x.property (B := point k)
       (sigmaPointι k (FixedPoint Φ m) x) (range_sigmaPointι_eq_liftPoint hΦ hm K v x)
 
 /-- **The trace formula on a proper smooth curve**, degree one. -/
@@ -152,7 +153,7 @@ theorem traceFormulaHolds_of_isClosedImmersion [IsAlgClosed k] [IsClosedImmersio
   have := subsingleton_left_of_isClosedImmersion (X := X)
   have h := traceFormulaHolds_frobeniusIterate_of_localTerm (ℓ := ℓ) hΦ le_rfl fun K v _ x _ ↦
     Correspondence.localTerm_traceClass_ofGraph_eq_trace_of_subsingleton _ v
-      (Correspondence.ofGraphFixedLocus hΦ le_rfl K v) x.1 x.2 (B := point k)
+      (Correspondence.ofGraphFixedLocus hΦ le_rfl K v) x.val x.property (B := point k)
       (sigmaPointι k (FixedPoint Φ 1) x) (range_sigmaPointι_eq_liftPoint hΦ le_rfl K v x)
   rwa [traceFormulaHolds_congr (frobeniusIterate_one Φ)] at h
 
