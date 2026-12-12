@@ -574,6 +574,108 @@ private theorem closed_preserves
 set_option backward.isDefEq.respectTransparency.types false
 
 -- Composite adjunctions and full-subcategory comparisons require explicit elaboration.
+private theorem restrictionLocal_affineCover
+    (ℓ : ℕ) [Fact ℓ.Prime] (k : Type u) [Field k]
+    [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
+    (_hΛ :
+      (∃ E : PadicAlgCl.FiniteIntermediateField ℓ,
+        Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.continuousMapRingObj E.val))) ∨
+      Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.padicAlgClRingObj ℓ)))
+    {X Y : Scheme.{u}} [X.Over (Spec (.of k))] [Y.Over (Spec (.of k))]
+    [LocallyOfFiniteType (X ↘ Spec (.of k))]
+    [QuasiCompact (X ↘ Spec (.of k))]
+    [IsSeparated (X ↘ Spec (.of k))]
+    [LocallyOfFiniteType (Y ↘ Spec (.of k))]
+    [QuasiCompact (Y ↘ Spec (.of k))]
+    [IsSeparated (Y ↘ Spec (.of k))]
+    (f : X ⟶ Y) [f.IsOver (Spec (.of k))]
+    [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
+    (cf : Compactification.BoundaryCompactification f)
+    (hf : ∀ K : DerivedCategory
+        (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) (condensedRingObj Λ X)),
+      localizingClosureProEtale Λ X K →
+        localizingClosureProEtale Λ Y
+          ((CondensedRing.rightDerivedLowerShriekOfCompactification Λ cf.obj.obj).obj K))
+    (Ff : (localizingClosureProEtale Λ Y).FullSubcategory ⥤
+      (localizingClosureProEtale Λ X).FullSubcategory)
+    (_adjf : CondensedRing.localizingLowerShriek Λ cf.obj.obj hf ⊣ Ff) :
+    ∃ (n : ℕ) (U : Fin n → Scheme.{u}) (u : ∀ a, U a ⟶ X),
+        (∀ a, IsAffine (U a) ∧ IsOpenImmersion (u a)) ∧
+        (∀ x : X, ∃ a : Fin n, ∃ y : U a, (u a).base y = x) ∧
+        (∀ a, ∃ (V : Scheme.{u}) (v : V ⟶ Y),
+          IsAffine V ∧ IsOpenImmersion v ∧
+          ∃ (d : ℕ) (i : U a ⟶ AffineSpace (ULift.{u} (Fin d)) V)
+            (_hi : IsClosedImmersion i) (q : U a ⟶ V),
+            i ≫ (AffineSpace.over (ULift.{u} (Fin d)) V).hom = q ∧ q ≫ v = u a ≫ f) := by
+  classical
+  have : IsLocallyNoetherian X :=
+    LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
+  have : IsLocallyNoetherian Y :=
+    LocallyOfFiniteType.isLocallyNoetherian (Y ↘ Spec (.of k))
+  have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace (X ↘ Spec (.of k))
+  have : CompactSpace Y := QuasiCompact.compactSpace_of_compactSpace (Y ↘ Spec (.of k))
+  have : IsNoetherian X := ⟨⟩
+  have : IsNoetherian Y := ⟨⟩
+  obtain ⟨n, V, N, U, hUV, m, c, hV, hcovV, hU, hcovU, hc, -⟩ :=
+    exists_sf_affine_chart_factorization_gluing k X Y f
+  let I := Σ a : Fin n, Fin (N a)
+  let e := Fintype.equivFin I
+  refine ⟨Fintype.card I, fun a ↦ (U (e.symm a).1 (e.symm a).2).toScheme,
+    fun a ↦ (U (e.symm a).1 (e.symm a).2).ι, ?_, ?_, ?_⟩
+  · intro a
+    exact ⟨hU _ _, inferInstance⟩
+  · intro x
+    obtain ⟨a, ha⟩ := hcovV (f x)
+    obtain ⟨b, hb⟩ := hcovU a x ha
+    refine ⟨e ⟨a, b⟩, ?_⟩
+    change ∃ y : (U (e.symm (e ⟨a, b⟩)).1 (e.symm (e ⟨a, b⟩)).2).toScheme,
+      (U (e.symm (e ⟨a, b⟩)).1 (e.symm (e ⟨a, b⟩)).2).ι.base y = x
+    rw [e.symm_apply_apply]
+    exact (show ∃ y : (U a b).toScheme, (U a b).ι.base y = x from
+      ⟨⟨x, hb⟩, rfl⟩)
+  · intro a
+    let ab := e.symm a
+    refine ⟨(V ab.1).toScheme, (V ab.1).ι, hV _, inferInstance,
+      m ab.1 ab.2, c ab.1 ab.2, (hc _ _).1,
+      f.resLE (V ab.1) (U ab.1 ab.2) (hUV _ _), (hc _ _).2.1, ?_⟩
+    exact f.resLE_comp_ι _
+
+private theorem restrictionLocal_coefficientData
+    (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
+    [MonObj Λ] [IsCommMonObj Λ]
+    (ℓ : ℕ) [Fact ℓ.Prime]
+    (hΛ :
+      (∃ E : PadicAlgCl.FiniteIntermediateField ℓ,
+        Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.continuousMapRingObj E.val))) ∨
+      Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.padicAlgClRingObj ℓ))) :
+    IsLocalizingAdmissibleCoefficient ℓ Λ ∧
+      ∃ E : PadicAlgCl.FiniteIntermediateField ℓ,
+        Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.continuousMapRingObj E)) ∨
+        Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.padicAlgClRingObj ℓ)) := by
+  constructor
+  · rcases hΛ with ⟨E, hE⟩ | hQ
+    · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨E, hE⟩)))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr hQ))))
+  · rcases hΛ with ⟨E, hE⟩ | hQ
+    · exact ⟨E, Or.inl hE⟩
+    · exact ⟨⟨⊥, inferInstance⟩, Or.inr hQ⟩
+
+private theorem restrictionLocal_coefficientAlternative
+    (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
+    [MonObj Λ] [IsCommMonObj Λ]
+    (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
+    (hE : Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.continuousMapRingObj E)) ∨
+      Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.padicAlgClRingObj ℓ))) :
+    Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.continuousMapRingObj ℤ_[ℓ])) ∨
+      Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.continuousMapRingObj ℚ_[ℓ])) ∨
+      (∃ E : PadicAlgCl.FiniteIntermediateField ℓ,
+        Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.padicIntegersRingObj ℓ E.val)) ∨
+        Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.continuousMapRingObj E.val))) ∨
+      Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.padicAlgClRingObj ℓ)) := by
+  rcases hE with hE | hQ
+  · exact Or.inr (Or.inr (Or.inl ⟨E, Or.inr hE⟩))
+  · exact Or.inr (Or.inr (Or.inr hQ))
+
 /-- Local factorization of `f^!` on affine charts, together with bounded constructibility.
 Here `Ff`, `Fp`, `Fi` are right adjoints of `localizingLowerShriek` for `f`, the projection `p`
 and the closed immersion `i`, and `huStar`, `hvStar` are the derived pullback lifts. -/
@@ -672,16 +774,7 @@ theorem restrictionLocal
   set_option backward.isDefEq.respectTransparency.types true in
   set_option backward.isDefEq.respectTransparency true in
     classical
-    have hcoeff : IsLocalizingAdmissibleCoefficient ℓ Λ := by
-      rcases hΛ with ⟨E, hE⟩ | hQ
-      · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨E, hE⟩)))
-      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr hQ))))
-    obtain ⟨E, hE⟩ : ∃ E : PadicAlgCl.FiniteIntermediateField ℓ,
-        Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.continuousMapRingObj E)) ∨
-        Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.padicAlgClRingObj ℓ)) := by
-      rcases hΛ with ⟨E, hE⟩ | hQ
-      · exact ⟨E, Or.inl hE⟩
-      · exact ⟨⟨⊥, inferInstance⟩, Or.inr hQ⟩
+    obtain ⟨hcoeff, ⟨E, hE⟩⟩ := restrictionLocal_coefficientData Λ ℓ hΛ
     have : IsLocallyNoetherian X :=
       LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
     have : IsLocallyNoetherian Y :=
@@ -764,15 +857,7 @@ theorem restrictionLocal
       set_option backward.isDefEq.respectTransparency true in
         have hclosed := closed_preserves Λ ℓ k E hE hcoeff i ci hi' Fi adji
         have haffine := affine_preserves Λ ℓ k E hE V d cp hp Fp adjp
-        have hcoeff' : Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.continuousMapRingObj ℤ_[ℓ])) ∨
-            Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.continuousMapRingObj ℚ_[ℓ])) ∨
-            (∃ E : PadicAlgCl.FiniteIntermediateField ℓ,
-              Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.padicIntegersRingObj ℓ E.val)) ∨
-              Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.continuousMapRingObj E.val))) ∨
-            Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.padicAlgClRingObj ℓ)) := by
-          rcases hE with hE | hQ
-          · exact Or.inr (Or.inr (Or.inl ⟨E, Or.inr hE⟩))
-          · exact Or.inr (Or.inr (Or.inr hQ))
+        have hcoeff' := restrictionLocal_coefficientAlternative Λ ℓ E hE
         have heqY := (localizingClosure_ctf_equals_bc ℓ Y Λ hcoeff').1.2.2.1
         let := (constantModelConstructibleFiniteTor_wellDefined Λ U).2.1
         intro K hK
@@ -791,28 +876,6 @@ theorem restrictionLocal
             (AffineSpace (ULift.{u} (Fin d)) V) M.obj) Z ?_ haffine hclosed ⟨K, hmem⟩ hK
         intro M hM
         exact pullback_bounded_constructible Λ v (pullback_constructible Λ v) M.obj hM
-    · obtain ⟨n, V, N, U, hUV, m, c, hV, hcovV, hU, hcovU, hc, -⟩ :=
-        exists_sf_affine_chart_factorization_gluing k X Y f
-      let I := Σ a : Fin n, Fin (N a)
-      let e := Fintype.equivFin I
-      refine ⟨Fintype.card I, fun a ↦ (U (e.symm a).1 (e.symm a).2).toScheme,
-        fun a ↦ (U (e.symm a).1 (e.symm a).2).ι, ?_, ?_, ?_⟩
-      · intro a
-        exact ⟨hU _ _, inferInstance⟩
-      · intro x
-        obtain ⟨a, ha⟩ := hcovV (f x)
-        obtain ⟨b, hb⟩ := hcovU a x ha
-        refine ⟨e ⟨a, b⟩, ?_⟩
-        change ∃ y : (U (e.symm (e ⟨a, b⟩)).1 (e.symm (e ⟨a, b⟩)).2).toScheme,
-          (U (e.symm (e ⟨a, b⟩)).1 (e.symm (e ⟨a, b⟩)).2).ι.base y = x
-        rw [e.symm_apply_apply]
-        exact (show ∃ y : (U a b).toScheme, (U a b).ι.base y = x from
-          ⟨⟨x, hb⟩, rfl⟩)
-      · intro a
-        let ab := e.symm a
-        refine ⟨(V ab.1).toScheme, (V ab.1).ι, hV _, inferInstance,
-          m ab.1 ab.2, c ab.1 ab.2, (hc _ _).1,
-          f.resLE (V ab.1) (U ab.1 ab.2) (hUV _ _), (hc _ _).2.1, ?_⟩
-        exact f.resLE_comp_ι _
+    · exact restrictionLocal_affineCover Λ ℓ k hΛ f cf hf Ff _adjf
 
 end AlgebraicGeometry.ProEtale

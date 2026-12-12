@@ -139,7 +139,7 @@ set_option synthInstance.maxSize 1024 in
 instance commShift_boundedConstructibleOpenImmersionLowerShriekBaseChange'
     (sq : CommSq g' j' j g) :
     NatTrans.CommShift (boundedConstructibleOpenImmersionLowerShriekBaseChange' Λ ℓ sq) ℤ := by
-  unfold boundedConstructibleOpenImmersionLowerShriekBaseChange'
+  rw [boundedConstructibleOpenImmersionLowerShriekBaseChange'_def]
   unfold boundedConstructibleOpenImmersionLowerShriekBaseChangeUnitStep'
     boundedConstructibleOpenImmersionLowerShriekBaseChangeSquareStep'
     boundedConstructibleOpenImmersionLowerShriekBaseChangeCounitStep'
