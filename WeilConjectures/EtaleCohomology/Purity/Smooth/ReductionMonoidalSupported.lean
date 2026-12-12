@@ -29,6 +29,8 @@ universe u
 
 open CategoryTheory Limits MonoidalCategory Functor.LaxMonoidal Functor.OplaxMonoidal
 
+open scoped CategoryTheory.Functor
+
 -- The braiding of `ModuleCat` through its symmetric structure and the braiding
 -- `Etale.sheafBraidedCategory` of étale sheaves, as in `ReductionMonoidal`.
 attribute [local instance high] SymmetricCategory.toBraidedCategory
@@ -111,6 +113,75 @@ lemma derivedExtendScalars_map_derivedTensorLeftUnitor_hom' (X : Scheme.{u}) (M 
           (derivedTensorLeftUnitor (ModuleCat.{u + 1} Λ') X _).hom := by
   rw [derivedExtendScalarsConstantComplexIso_eq]
   exact derivedExtendScalars_map_derivedTensorLeftUnitor_hom hρ ha X M
+
+section General
+
+variable (A : Type*) [Category.{u + 1} A] [Abelian A] [iA : IsGrothendieckAbelian.{u + 1} A]
+  [MonoidalCategory A] [MonoidalPreadditive A] [SymmetricCategory A] [MonoidalClosed A]
+  [Abelian.HasFunctorialFlatResolution A] [Etale.UpperStarPreservesFlat A]
+  (B : Type*) [Category.{u + 1} B] [Abelian B] [iB : IsGrothendieckAbelian.{u + 1} B]
+  [MonoidalCategory B] [MonoidalPreadditive B] [SymmetricCategory B] [MonoidalClosed B]
+  [Abelian.HasFunctorialFlatResolution B] [Etale.UpperStarPreservesFlat B]
+  {Z Y : Scheme.{u}} (g : Z ⟶ Y)
+  {N_Y : _root_.DerivedCategory (Sheaf Y.smallEtaleTopology A) ⥤
+    _root_.DerivedCategory (Sheaf Y.smallEtaleTopology B)}
+  {N_Z : _root_.DerivedCategory (Sheaf Z.smallEtaleTopology A) ⥤
+    _root_.DerivedCategory (Sheaf Z.smallEtaleTopology B)}
+  {α : N_Y ⋙ L((g)^*[B]) ≅ L((g)^*[A]) ⋙ N_Z}
+  {m_Z : (Functor.postcompose₂.obj N_Z).obj (-⊗ᴸ-(Z)[A]) ≅
+    (((Functor.whiskeringLeft₂ _).obj N_Z).obj N_Z).obj (-⊗ᴸ-(Z)[B])}
+  {m_Y : (Functor.postcompose₂.obj N_Y).obj (-⊗ᴸ-(Y)[A]) ≅
+    (((Functor.whiskeringLeft₂ _).obj N_Y).obj N_Y).obj (-⊗ᴸ-(Y)[B])}
+
+include A B in
+/-- Let `N_Y`, `N_Z` be functors between derived categories of étale sheaves with tensor
+isomorphisms `m`, commuting with the derived pullbacks through `α` compatibly with the tensor
+comparisons. Then `N_Y` carries the projection map `Rg_* M ⊗ᴸ L ⟶ Rg_*(M ⊗ᴸ Lg^* L)` to the
+projection map at `(N_Z M, N_Y L)`, through the base change map `N_Y Rg_* ⟶ Rg_* N_Z` (the mate of
+`α`), `m` and `α`. Stated over general coefficient categories, so that the kernel checks it
+there. -/
+lemma map_rightDerivedLowerStarProjectionMap_comp_mateEquiv
+    (H : Adjunction.ComparisonCompatible α (leftDerivedUpperStarTensorComparison A g)
+      (leftDerivedUpperStarTensorComparison B g) m_Z m_Y)
+    (M : _root_.DerivedCategory (Sheaf Z.smallEtaleTopology A))
+    (L : _root_.DerivedCategory (Sheaf Y.smallEtaleTopology A)) :
+    N_Y.map (((rightDerivedLowerStarProjectionMap A g).app M).app L) ≫
+      (mateEquiv (derivedUpperStarLowerStarAdjunction A g)
+        (derivedUpperStarLowerStarAdjunction B g) α.hom).app _ ≫
+        (R((g)_*[B])).map ((m_Z.hom.app M).app _ ≫
+          ((-⊗ᴸ-(Z)[B]).obj (N_Z.obj M)).map (α.inv.app L)) =
+      (m_Y.hom.app _).app L ≫
+        ((-⊗ᴸ-(Y)[B]).map ((mateEquiv (derivedUpperStarLowerStarAdjunction A g)
+          (derivedUpperStarLowerStarAdjunction B g) α.hom).app M)).app _ ≫
+          ((rightDerivedLowerStarProjectionMap B g).app _).app _ :=
+  (derivedUpperStarLowerStarAdjunction A g).map_rightAdjointProjectionMap_comp_mateEquiv
+    (derivedUpperStarLowerStarAdjunction B g) H M L
+
+end General
+
+section LowerStar
+
+variable {Z Y : Scheme.{u}} (g : Z ⟶ Y)
+
+/-- The inverse of the commutation `Lg^* ⋙ Ψ ≅ Ψ ⋙ Lg^*` of the reduction of coefficients is the
+commutation `AlgebraicGeometry.Etale.leftDerivedUpperStarEtaleSheafExtendScalarsIso`. -/
+lemma derivedExtendScalarsPullbackIso_inv :
+    (derivedExtendScalarsPullbackIso hρ ha g).inv =
+      (leftDerivedUpperStarEtaleSheafExtendScalarsIso ρ g).hom := by
+  rw [← cancel_epi (derivedExtendScalarsPullbackIso hρ ha g).hom, Iso.hom_inv_id,
+    derivedExtendScalarsPullbackIso_hom, derivedExtendScalarsPullbackMap_eq, Iso.inv_hom_id]
+
+/-- The comparison `Ψ Rg_* ⟶ Rg_* Ψ` of the reduction of coefficients is the mate, along
+`Lg^* ⊣ Rg_*`, of `AlgebraicGeometry.Etale.leftDerivedUpperStarEtaleSheafExtendScalarsIso`. -/
+lemma derivedExtendScalarsLowerStarMap_eq :
+    derivedExtendScalarsLowerStarMap hρ ha g =
+      mateEquiv (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) g)
+        (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ') g)
+        (leftDerivedUpperStarEtaleSheafExtendScalarsIso ρ g).hom := by
+  rw [derivedExtendScalarsLowerStarMap, derivedExtendScalarsPullbackIso_inv]
+  rfl
+
+end LowerStar
 
 end Etale
 
