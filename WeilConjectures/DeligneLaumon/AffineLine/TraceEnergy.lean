@@ -449,11 +449,11 @@ theorem exists_norm_eq_of_isPunctuallyPureOfWeight (ι : PadicAlgCl l →+* ℂ)
     obtain ⟨v, hv⟩ := hα.exists_hasEigenvector
     rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, zero_smul] at hv
     exact hv.2 ((F.stalk x).frobenius.map_eq_zero_iff.1 hv.1)
-  set d := (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1
+  set d := (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val
   have hd : 0 < d := by
-    have : Finite (X.residueField x.1) := x.2
-    let := ((X ↘ Spec (CommRingCat.of k₀)).residueFieldAlgebraMap x.1).toAlgebra
-    have : Module.Finite k₀ (X.residueField x.1) := Module.Finite.of_finite
+    have : Finite (X.residueField x.val) := x.property
+    let := ((X ↘ Spec (CommRingCat.of k₀)).residueFieldAlgebraMap x.val).toAlgebra
+    have : Module.Finite k₀ (X.residueField x.val) := Module.Finite.of_finite
     exact Module.finrank_pos
   obtain ⟨c, hc⟩ := IsAlgClosed.exists_pow_nat_eq α⁻¹ hd
   have hc0 : c ≠ 0 := by
@@ -645,9 +645,9 @@ theorem l2Weight_eq_of_isReal (ι : PadicAlgCl l →+* ℂ) {V : Scheme.{u}}
     have hle := PowerSeries.radius_tprod_le_radius
       (hreal.hasNonnegCoeffs_lFactor_tensorObj hlisse) (constantCoeff_lFactor ι T)
       (multipliable_lFactor ι T) x
-    set d := (V ↘ Spec (CommRingCat.of k₀)).degreeOver x.1
+    set d := (V ↘ Spec (CommRingCat.of k₀)).degreeOver x.val
     set Q : Polynomial ℂ := ((T.stalk x).localPolynomial.map ι).comp (Polynomial.X ^ d)
-    have hd : d ≠ 0 := (V ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.2
+    have hd : d ≠ 0 := (V ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.property
     have hrank : Module.finrank (PadicAlgCl l) (T.stalk x).carrier ≠ 0 := by
       have e₁ : (T.stalk x).carrier ≃ₗ[PadicAlgCl l]
           (((G.dual hlisse).stalk x).carrier →ₗ[PadicAlgCl l] (G.stalk x).carrier) :=
@@ -771,7 +771,7 @@ noncomputable def boundaryEnergy (ι : PadicAlgCl l →+* ℂ) (D : LisseOnDense
     ℝ :=
   ∑ᶠ (y : (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).fieldPoints
       (FiniteField.galoisExtension k₀ m))
-    (_ : y.1.base (IsLocalRing.closedPoint _) ∉ Set.range D.j.base),
+    (_ : y.val.base (IsLocalRing.closedPoint _) ∉ Set.range D.j.base),
     ‖ι (D.directImage.traceFunction m y)‖ ^ 2
 
 /-- The boundary contribution is nonnegative, as a sum of squares. -/
@@ -794,19 +794,19 @@ theorem mem_range_mapFieldPoints_iff (D : LisseOnDenseOpen k₀ l) (m : ℕ)
     (y : (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).fieldPoints
       (FiniteField.galoisExtension k₀ m)) :
     y ∈ Set.range (D.j.mapFieldPoints (k₀ := k₀) (K := FiniteField.galoisExtension k₀ m)) ↔
-      y.1.base (IsLocalRing.closedPoint _) ∈ Set.range D.j.base := by
+      y.val.base (IsLocalRing.closedPoint _) ∈ Set.range D.j.base := by
   constructor
   · rintro ⟨y', rfl⟩
     exact ⟨_, rfl⟩
   · rintro ⟨u, hu⟩
-    have hr : Set.range y.1.base ⊆ Set.range D.j.base := by
+    have hr : Set.range y.val.base ⊆ Set.range D.j.base := by
       rintro _ ⟨z, rfl⟩
       rw [Subsingleton.elim z (IsLocalRing.closedPoint _)]
       exact ⟨u, hu⟩
-    refine ⟨⟨IsOpenImmersion.lift D.j y.1 hr, ?_⟩, Subtype.ext (IsOpenImmersion.lift_fac _ _ _)⟩
+    refine ⟨⟨IsOpenImmersion.lift D.j y.val hr, ?_⟩, Subtype.ext (IsOpenImmersion.lift_fac _ _ _)⟩
     rw [← comp_over D.j (Spec (CommRingCat.of k₀)), ← Category.assoc,
       IsOpenImmersion.lift_fac]
-    exact y.2
+    exact y.property
 
 lemma injective_mapFieldPoints (D : LisseOnDenseOpen k₀ l) (m : ℕ) :
     Function.Injective (D.j.mapFieldPoints (k₀ := k₀) (K := FiniteField.galoisExtension k₀ m)) :=
@@ -856,16 +856,17 @@ theorem exists_boundaryEnergy_le (ι : PadicAlgCl l →+* ℂ) (D : LisseOnDense
         (affineLine k₀ ↘ Spec (CommRingCat.of k₀)) 1) hU
   let B : Finset (affineLine k₀).finitePoints :=
     (hfin.preimage Subtype.val_injective.injOn).toFinset
-  have hB (x : (affineLine k₀).finitePoints) : x ∈ B ↔ x.1 ∉ Set.range D.j.base := by
+  have hB (x : (affineLine k₀).finitePoints) : x ∈ B ↔ x.val ∉ Set.range D.j.base := by
     simp [B]
   let N : ℕ := B.sup fun x ↦ Module.finrank (PadicAlgCl l) (D.directImage.stalk x).carrier
-  let d : ℕ := ∑ x ∈ B, (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).degreeOver x.1
+  let d : ℕ := ∑ x ∈ B, (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).degreeOver x.val
   refine ⟨d * N ^ 2, fun m ↦ ?_⟩
   have : Finite (FiniteField.galoisExtension k₀ m) := Module.finite_of_finite k₀
   have := (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).finite_fieldPoints
     (FiniteField.galoisExtension k₀ m)
   set s := {y : (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).fieldPoints
-    (FiniteField.galoisExtension k₀ m) | y.1.base (IsLocalRing.closedPoint _) ∉ Set.range D.j.base}
+    (FiniteField.galoisExtension k₀ m) | y.val.base (IsLocalRing.closedPoint _) ∉ Set.range
+        D.j.base}
   have hs : s.Finite := Set.toFinite s
   have hq : (0 : ℝ) ≤ Nat.card k₀ := Nat.cast_nonneg _
   -- each boundary term is at most `N² q^{mw}`
@@ -893,12 +894,13 @@ theorem exists_boundaryEnergy_le (ι : PadicAlgCl l →+* ℂ) (D : LisseOnDense
       (fun y hy ↦ (hB _).2 (hs.mem_toFinset.1 hy))]
     refine Finset.sum_le_sum fun x hx ↦ ?_
     calc _ ≤ Nat.card {p : (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).fieldPoints
-          (FiniteField.galoisExtension k₀ m) // p.1.base (IsLocalRing.closedPoint _) = x.1} := by
+          (FiniteField.galoisExtension k₀ m) // p.val.base (IsLocalRing.closedPoint _) = x.val} :=
+              by
           rw [← Nat.card_eq_finsetCard]
-          refine Nat.card_le_card_of_injective (fun p ↦ ⟨p.1, congrArg Subtype.val
-            (Finset.mem_filter.1 p.2).2⟩) fun p p' h ↦
+          refine Nat.card_le_card_of_injective (fun p ↦ ⟨p.val, congrArg Subtype.val
+            (Finset.mem_filter.1 p.property).2⟩) fun p p' h ↦
               Subtype.ext (by simpa using congrArg Subtype.val h)
-      _ ≤ _ := (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).card_fieldPoints_base_eq_le _ x.2
+      _ ≤ _ := (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).card_fieldPoints_base_eq_le _ x.property
   rw [boundaryEnergy]
   change ∑ᶠ y ∈ s, _ ≤ _
   rw [finsum_mem_eq_finite_toFinset_sum _ hs]

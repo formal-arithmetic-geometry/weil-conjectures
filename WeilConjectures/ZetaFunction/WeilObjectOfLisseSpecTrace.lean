@@ -105,12 +105,12 @@ theorem endTensorUnitRingEquiv_weilSheafStalkTrace_ofId_lowerShriekHomologyOfLis
   let y : (Spec (CommRingCat.of k₀) ↘ Spec (CommRingCat.of k₀)).fieldPoints
       (FiniteField.galoisExtension k₀ (n + 1)) := default
   have hy : (frobeniusFixedPointsReflOfFieldPoint
-      (X := overSpec (k₀ := k₀) (Spec (CommRingCat.of k₀))) n y).1 = specAlgebraicClosure k₀ := by
+      (X := overSpec (k₀ := k₀) (Spec (CommRingCat.of k₀))) n y).val = specAlgebraicClosure k₀ := by
     have h2 : (frobeniusFixedPointsReflOfFieldPoint
-        (X := overSpec (k₀ := k₀) (Spec (CommRingCat.of k₀))) n y).1 ≫ 𝟙 _ =
+        (X := overSpec (k₀ := k₀) (Spec (CommRingCat.of k₀))) n y).val ≫ 𝟙 _ =
         specAlgebraicClosure k₀ :=
       (frobeniusFixedPointsReflOfFieldPoint
-        (X := overSpec (k₀ := k₀) (Spec (CommRingCat.of k₀))) n y).2.1
+        (X := overSpec (k₀ := k₀) (Spec (CommRingCat.of k₀))) n y).property.1
     rwa [Category.comp_id] at h2
   have h := endTensorUnitRingEquiv_weilStalkTraceAlternatingSum_weilObjectOfLisse
     (X := Spec (CommRingCat.of k₀)) (isAdicLisseSheaf_lowerShriekHomologyAdicOfLisse hH j) 1 n y

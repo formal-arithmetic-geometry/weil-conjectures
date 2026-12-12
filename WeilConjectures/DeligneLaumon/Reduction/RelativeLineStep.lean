@@ -168,7 +168,7 @@ theorem hasDirectImageWeightBound_iteratedAffineLineProj :
     have H := (hasDirectImageWeightBound_affineLine (ι := ι) (iteratedAffineLine S r)).comp
       (hasDirectImageWeightBound_iteratedAffineLineProj r)
     obtain rfl : hom = iteratedAffineLineProj S (r + 1) ≫ S ↘ Spec (CommRingCat.of k₀) :=
-      h.1.symm
+      h.comp_over.symm
     simpa [iteratedAffineLineProj_succ] using H
 
 end AlgebraicGeometry

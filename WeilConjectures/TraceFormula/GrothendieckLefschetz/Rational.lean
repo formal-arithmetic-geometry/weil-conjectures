@@ -91,21 +91,21 @@ theorem trace_smul_map_eq_finsum_trace (hϖ : ϖ ∈ IsLocalRing.maximalIdeal R)
         (isPullback_endIterate f.isPullback_geometricGaloisFrobenius m) α hα) V)
     (β : ∀ (x : geometricFixedPoint f m) (n : ℕ),
       Sheaf.derivedRestrictScalars f.geometricFiber.smallEtaleTopology (I.powSuccFactor n) ⋙
-          geometricStalk (R ⧸ I ^ (n + 1 + 1)) x.1 ≅
-        geometricStalk (R ⧸ I ^ (n + 1)) x.1 ⋙
+          geometricStalk (R ⧸ I ^ (n + 1 + 1)) x.val ≅
+        geometricStalk (R ⧸ I ^ (n + 1)) x.val ⋙
           ModuleCat.derivedRestrictScalars (I.powSuccFactor n))
     (hβ : ∀ (x : geometricFixedPoint f m) (n : ℕ),
       IsCoefficientChange (I.powSuccFactor n) _ _ (β x n))
     (hβ' : ∀ (x : geometricFixedPoint f m) (n : ℕ),
-      IsStalkPullbackCompatible (I.powSuccFactor n) (β x n) x.2.2)
-    (cx : ∀ x : geometricFixedPoint f m, Cone (S.stalkTower x.1 (β x) (hβ x)).restrict)
+      IsStalkPullbackCompatible (I.powSuccFactor n) (β x n) x.property.2)
+    (cx : ∀ x : geometricFixedPoint f m, Cone (S.stalkTower x.val (β x) (hβ x)).restrict)
     (hcx : ∀ x : geometricFixedPoint f m, IsHomotopyLimit (cx x))
     [∀ x : geometricFixedPoint f m, HasRightDual (cx x).pt]
     [∀ (x : geometricFixedPoint f m) (n : ℕ),
-      HasRightDual ((S.stalkTower x.1 (β x) (hβ x)).obj n)]
+      HasRightDual ((S.stalkTower x.val (β x) (hβ x)).obj n)]
     (Vx : ∀ x : geometricFixedPoint f m, (cx x).pt ⟶ (cx x).pt)
-    (hVx : ∀ x : geometricFixedPoint f m, (S.stalkTower x.1 (β x) (hβ x)).IsLift (cx x)
-      ((F.iterate m).localOperatorFamily x.2.2 (β x) (hβ x)) (Vx x))
+    (hVx : ∀ x : geometricFixedPoint f m, (S.stalkTower x.val (β x) (hβ x)).IsLift (cx x)
+      ((F.iterate m).localOperatorFamily x.property.2 (β x) (hβ x)) (Vx x))
     (G : DerivedCategory (ModuleCat.{u + 1} R) ⥤ DerivedCategory (ModuleCat.{u + 1} E))
     [G.Braided] [G.Additive] (hG : (G.obj c.pt).IsPerfect)
     (hGx : ∀ x : geometricFixedPoint f m, (G.obj (cx x).pt).IsPerfect)

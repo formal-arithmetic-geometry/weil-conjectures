@@ -80,12 +80,13 @@ section EulerSeries
 variable (p) in
 /-- The local factor `(1 - T ^ eₓ)⁻¹` of the zeta function of the curve at a closed point `x`. -/
 noncomputable abbrev zetaFactor (x : C.finitePoints) : PowerSeries ℂ :=
-  ((1 : PowerSeries ℂ) - PowerSeries.X ^ p.degreeOver x.1)⁻¹
+  ((1 : PowerSeries ℂ) - PowerSeries.X ^ p.degreeOver x.val)⁻¹
 
 variable (p) in
 /-- The local factors of the zeta function form a multipliable family. -/
 lemma multipliable_zetaFactor : Multipliable (zetaFactor p) :=
-  PowerSeries.WithPiTopology.multipliable_inv_one_sub_X_pow (fun x ↦ p.degreeOver_ne_zero x.2)
+  PowerSeries.WithPiTopology.multipliable_inv_one_sub_X_pow (fun x ↦ p.degreeOver_ne_zero
+      x.property)
     (p.finite_setOf_degreeOver_le)
 
 omit [IsCurve p] in
@@ -106,7 +107,7 @@ lemma eulerFactor_eq_of_frobenius_eq_one {x : C.finitePoints} (hx : ρ (W.froben
   simp only [Polynomial.map_pow, Polynomial.map_sub, Polynomial.map_one, Polynomial.map_X,
     Polynomial.pow_comp, Polynomial.sub_comp, Polynomial.one_comp, Polynomial.X_comp,
     Polynomial.coe_pow, Polynomial.coe_sub, Polynomial.coe_one, Polynomial.coe_X]
-  exact inv_pow_eq_pow_inv (by simp [p.degreeOver_ne_zero x.2]) _
+  exact inv_pow_eq_pow_inv (by simp [p.degreeOver_ne_zero x.property]) _
 
 /-- The Euler series of a representation on which every Frobenius element acts trivially is a
 power of the zeta function. -/
@@ -185,7 +186,8 @@ lemma exists_zeta_mul_eq_coe [IsAffine C] [Fact (ringChar K ≠ l)] :
     obtain ⟨x, hx⟩ := p.exists_mem_finitePoints
     exact ⟨⟨x, hx⟩⟩
   have hZ (R : Polynomial ℂ) : ∏' x, zetaFactor p x ≠ R :=
-    PowerSeries.WithPiTopology.tprod_inv_one_sub_X_pow_ne_coe (fun x ↦ p.degreeOver_ne_zero x.2)
+    PowerSeries.WithPiTopology.tprod_inv_one_sub_X_pow_ne_coe (fun x ↦ p.degreeOver_ne_zero
+        x.property)
       (multipliable_zetaFactor p) R
   obtain ⟨ι⟩ := PadicAlgCl.nonempty_ringHom_complex l
   obtain ⟨P₀, hP₀⟩ := exists_eulerSeries_mul_eq_coe ι (W := W) (ρ := W.trivialLine l)
@@ -214,11 +216,12 @@ include W in
 /-- If the degrees of all closed points of an affine curve are divisible by `f ≥ 2`, the trace
 formula is contradicted. -/
 lemma false_of_dvd_degreeOver [IsAffine C] [Fact (ringChar K ≠ l)] {f : ℕ} (hf : 2 ≤ f)
-    (hfe : ∀ x : C.finitePoints, f ∣ p.degreeOver x.1) : False := by
+    (hfe : ∀ x : C.finitePoints, f ∣ p.degreeOver x.val) : False := by
   obtain ⟨P₀, hP₀, hndvd⟩ := exists_zeta_mul_eq_coe W l
   have hZf : ∏' x, zetaFactor p x ∈ PowerSeries.dvdSupportSubmonoid f :=
     tprod_mem (PowerSeries.WithPiTopology.isClosed_dvdSupportSubmonoid f) fun x ↦
-      PowerSeries.inv_one_sub_X_pow_mem_dvdSupportSubmonoid (p.degreeOver_ne_zero x.2) (hfe x)
+      PowerSeries.inv_one_sub_X_pow_mem_dvdSupportSubmonoid (p.degreeOver_ne_zero x.property) (hfe
+          x)
   have hζ := Complex.isPrimitiveRoot_exp f (by omega)
   set ζ := Complex.exp (2 * Real.pi * Complex.I / f)
   have h₁ := congrArg (PowerSeries.rescale ζ) hP₀
@@ -312,7 +315,7 @@ lemma false_of_map_geometric [IsAffine C] [Fact (ringChar K ≠ l)] (π : W.carr
     exact Filter.eventually_of_mem (hπo.mem_nhds π.ker.one_mem) fun g hg ↦ hg
   have hlisse : W.IsLisse l ρ := IsLisse.of_continuous_apply fun φ v ↦ by
     have : (fun g : W.geometric ↦ φ (ρ g v)) =
-        (fun q : Q ↦ φ ⟨ρQ q v, hVs q v.2⟩) ∘ π ∘ Subtype.val := rfl
+        (fun q : Q ↦ φ ⟨ρQ q v, hVs q v.property⟩) ∘ π ∘ Subtype.val := rfl
     rw [this]
     exact continuous_of_discreteTopology.comp (hπc.comp continuous_subtypeVal)
   -- the Frobenius elements act trivially
@@ -336,13 +339,13 @@ lemma false_of_map_geometric [IsAffine C] [Fact (ringChar K ≠ l)] (π : W.carr
     refine subsingleton_of_forall_eq 0 fun c ↦ Coinvariants.induction_on c fun v ↦ ?_
     rw [Coinvariants.mk_eq_zero]
     have hgh (h : H) : ∃ g : W.geometric, π g = h := by
-      obtain ⟨g, hg, hgh⟩ := Subgroup.mem_map.1 h.2
+      obtain ⟨g, hg, hgh⟩ := Subgroup.mem_map.1 h.property
       exact ⟨⟨g, hg⟩, hgh⟩
     choose gh hgh using hgh
     have hN : (Fintype.card H : k) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
     have key : (Fintype.card H : k) • v = ∑ h : H, (v - ρ (gh h) v) := by
       apply Subtype.ext
-      have hv : σ v = 0 := v.2
+      have hv : σ v = 0 := v.property
       simp only [σ, LinearMap.sum_apply] at hv
       simp only [Submodule.coe_smul, Submodule.coe_sum, Submodule.coe_sub, hρ, hgh,
         Finset.sum_sub_distrib, hv, sub_zero, Finset.sum_const, Finset.card_univ,
@@ -431,7 +434,7 @@ open subset of the Weil group. -/
 lemma isOpen_setOf_mem_geometric_toFundamentalGroup_mem
     (hN' : IsOpen (N' : Set W.fundamentalGroup)) :
     IsOpen {g : W.carrier | g ∈ W.geometric ∧ W.toFundamentalGroup g ∈ N'} := by
-  have h₁ : IsOpen ((fun g : W.geometric ↦ (W.weilGroupEquiv g).1.1) ⁻¹' N') :=
+  have h₁ : IsOpen ((fun g : W.geometric ↦ (W.weilGroupEquiv g).val.1) ⁻¹' N') :=
     hN'.preimage W.isEmbedding_ker.continuous
   convert W.isOpen_ker.isOpenMap_subtypeVal _ h₁ using 1
   ext g
@@ -485,7 +488,7 @@ theorem dense_frobenius_of_isAffine [IsAffine C] [SmoothOfRelativeDimension 1 p]
   rw [dense_iff_inter_open]
   rintro U hU ⟨w, hwU⟩
   -- an open normal subgroup `N'` of `π₁(C₀, s)` such that `w V ⊆ U`
-  let e : W.geometric → W.fundamentalGroup := fun g ↦ (W.weilGroupEquiv g).1.1
+  let e : W.geometric → W.fundamentalGroup := fun g ↦ (W.weilGroupEquiv g).val.1
   obtain ⟨O, hO, hOe⟩ := W.isEmbedding_ker.isInducing.isOpen_iff.1
     (hU.preimage (continuous_const.mul continuous_subtypeVal) :
       IsOpen {g : W.geometric | w * g ∈ U})
@@ -567,9 +570,9 @@ theorem Restriction.dense_frobenius (R : Restriction j WU WC)
   rw [← Subgroup.coe_map, Subgroup.map_normalClosure _ _ R.surjective_restrict]
   refine Subgroup.normalClosure_le_normal ?_
   rintro _ ⟨_, ⟨x, rfl⟩, rfl⟩
-  have : Finite (U.residueField x.1) := x.2
-  let y : C.finitePoints := ⟨j x.1, Finite.of_equiv _
-    (Scheme.FiniteEtale.residueFieldEquiv j x.1).symm.toEquiv⟩
+  have : Finite (U.residueField x.val) := x.property
+  let y : C.finitePoints := ⟨j x.val, Finite.of_equiv _
+    (Scheme.FiniteEtale.residueFieldEquiv j x.val).symm.toEquiv⟩
   obtain ⟨c, hc⟩ := isConj_iff.1 (R.restrict_frobenius x y rfl)
   rw [← hc]
   exact (Subgroup.normalClosure_normal (s := Set.range WC.frobenius)).conj_mem _

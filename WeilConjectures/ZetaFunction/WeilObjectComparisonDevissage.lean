@@ -110,7 +110,7 @@ def HasWeilObjectComparison
     ∀ (n : ℕ)
       (y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ (n + 1))),
       ι (weilStalkTraceAlternatingSum l (n + 1) _
-        (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).2.2 K') =
+        (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).property.2 K') =
         K.traceFunction (n + 1) y
 
 end WeilComplex

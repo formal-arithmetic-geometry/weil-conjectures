@@ -92,21 +92,21 @@ The closed points of `Y₀` are its points with finite residue field (`Algebraic
 finitePoints`). -/
 theorem Hom.euler_product {k : Type u} [Field k] [Finite k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] :
-    (∀ m : ℕ, {x : X.finitePoints | f.degreeOver x.1 ≤ m}.Finite) ∧
+    (∀ m : ℕ, {x : X.finitePoints | f.degreeOver x.val ≤ m}.Finite) ∧
     (∀ n : ℕ, n ≠ 0 → (f.pointCount n : ℕ) =
-      ∑ r ∈ n.divisors, r * Nat.card {x : X.finitePoints // f.degreeOver x.1 = r}) ∧
+      ∑ r ∈ n.divisors, r * Nat.card {x : X.finitePoints // f.degreeOver x.val = r}) ∧
     f.zetaSeries =
-      ∏' x : X.finitePoints, (1 - PowerSeries.X ^ f.degreeOver x.1 : PowerSeries ℚ)⁻¹ ∧
+      ∏' x : X.finitePoints, (1 - PowerSeries.X ^ f.degreeOver x.val : PowerSeries ℚ)⁻¹ ∧
     ∃ Z : PowerSeries ℤ, PowerSeries.constantCoeff Z = 1 ∧
       PowerSeries.map (Int.castRingHom ℚ) Z = f.zetaSeries := by
   classical
   refine ⟨f.finite_setOf_degreeOver_le, fun n hn ↦ ?_, f.zetaSeries_eq_tprod,
     (f.exists_int_zetaSeries_and_exists_rat_mul_eq).1⟩
   set T := (f.finite_setOf_degreeOver_le n).toFinset
-  have hT : ∀ x : X.finitePoints, f.degreeOver x.1 ∣ n → x ∈ T := fun x hx ↦ by
+  have hT : ∀ x : X.finitePoints, f.degreeOver x.val ∣ n → x ∈ T := fun x hx ↦ by
     simpa [T] using Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hx
   rw [f.pointCount_eq_sum hn hT]
-  set g : X.finitePoints → ℕ := fun x ↦ f.degreeOver x.1 with hg
+  set g : X.finitePoints → ℕ := fun x ↦ f.degreeOver x.val with hg
   set S : Finset X.finitePoints := T.filter (fun x ↦ g x ∣ n) with hS
   have hmaps : ∀ x ∈ S, g x ∈ n.divisors := fun x hx ↦
     Nat.mem_divisors.2 ⟨(Finset.mem_filter.1 hx).2, hn⟩
@@ -114,7 +114,7 @@ theorem Hom.euler_product {k : Type u} [Field k] [Finite k] {X : Scheme.{u}}
     (Finset.sum_fiberwise_of_maps_to hmaps g).symm
   refine key.trans (Finset.sum_congr rfl fun r hr ↦ ?_)
   have hrn : r ∣ n := Nat.dvd_of_mem_divisors hr
-  have hc : Nat.card {x : X.finitePoints // f.degreeOver x.1 = r} =
+  have hc : Nat.card {x : X.finitePoints // f.degreeOver x.val = r} =
       (S.filter (fun x ↦ g x = r)).card := by
     rw [← Nat.card_eq_finsetCard]
     refine Nat.card_congr (Equiv.subtypeEquivRight fun x ↦ ?_)
@@ -137,7 +137,7 @@ theorem Hom.weil_rationality {k : Type u} [Field k] [Finite k] {X : Scheme.{u}}
     (∃ Z : PowerSeries ℤ, PowerSeries.constantCoeff Z = 1 ∧
       PowerSeries.map (Int.castRingHom ℚ) Z = f.zetaSeries) ∧
     f.zetaSeries =
-      ∏' x : X.finitePoints, (1 - PowerSeries.X ^ f.degreeOver x.1 : PowerSeries ℚ)⁻¹ :=
+      ∏' x : X.finitePoints, (1 - PowerSeries.X ^ f.degreeOver x.val : PowerSeries ℚ)⁻¹ :=
   ⟨f.exists_int_mul_zetaSeries_eq, (f.exists_int_zetaSeries_and_exists_rat_mul_eq).1,
     f.zetaSeries_eq_tprod⟩
 
@@ -200,14 +200,14 @@ theorem weil_betti :
       (P 0).natDegree = 1 ∧ (P (Fin.last (2 * d))).natDegree = 1 ∧
       P 0 = 1 - Polynomial.X ∧
       P (Fin.last (2 * d)) = 1 - C ((Nat.card k₀ : ℤ) ^ d) * Polynomial.X ∧
-      ((∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.1),
+      ((∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.val),
           (P i).map (Int.castRingHom ℚ)).rootMultiplicity 1 = 1 ∧
-        ¬ (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.1),
+        ¬ (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.val),
           (P i).map (Int.castRingHom ℚ)).IsRoot 1) ∧
       (1 ≤ d →
-        (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.1),
+        (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.val),
           (P i).map (Int.castRingHom ℚ)).rootMultiplicity ((Nat.card k₀ : ℚ) ^ d)⁻¹ = 1 ∧
-        ¬ (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.1),
+        ¬ (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.val),
           (P i).map (Int.castRingHom ℚ)).IsRoot ((Nat.card k₀ : ℚ) ^ d)⁻¹) := by
   obtain ⟨P, hfact, -, -, hP⟩ := exists_isWeilFactorization_of_smoothProper k₀ X d
   obtain ⟨h1, -, h3, h4, h5, h6, h7, h8⟩ := betti_symmetry k₀ X d hP

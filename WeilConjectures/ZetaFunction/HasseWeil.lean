@@ -76,7 +76,7 @@ the number of points of `X` over the degree `n` extension of `k` is
 theorem Hom.pointCount_eq_sum_roots (f : X.Hom (Spec (.of k))) {q d : ℕ}
     {P : Fin (2 * d + 1) → Polynomial ℤ} (hfact : IsWeilFactorization q d f.zetaSeries P)
     {n : ℕ} (hn : n ≠ 0) :
-    (f.pointCount n : ℂ) = ∑ i : Fin (2 * d + 1), (-1) ^ i.1 *
+    (f.pointCount n : ℂ) = ∑ i : Fin (2 * d + 1), (-1) ^ i.val *
       (((P i).map (Int.castRingHom ℂ)).roots.map fun z ↦ z⁻¹ ^ n).sum := by
   classical
   set Q : Fin (2 * d + 1) → Polynomial ℂ := fun i ↦ (P i).map (Int.castRingHom ℂ) with hQdef
@@ -124,12 +124,12 @@ theorem Hom.pointCount_eq_sum_roots (f : X.Hom (Spec (.of k))) {q d : ℕ}
   simp only [map_add, map_sum, hNS, hT, PowerSeries.coeff_mk, map_neg, ite_eq_right hn,
     Finset.sum_neg_distrib, hse, hso, Finset.sum_filter, apply_ite (PowerSeries.coeff n),
     map_zero] at hc
-  have halt : ∀ c : Fin (2 * d + 1) → ℂ, ∑ i : Fin (2 * d + 1), (-1) ^ i.1 * c i =
-      (∑ i : Fin (2 * d + 1), if Even i.1 then c i else 0) -
-        ∑ i : Fin (2 * d + 1), if Odd i.1 then c i else 0 := fun c ↦ by
+  have halt : ∀ c : Fin (2 * d + 1) → ℂ, ∑ i : Fin (2 * d + 1), (-1) ^ i.val * c i =
+      (∑ i : Fin (2 * d + 1), if Even i.val then c i else 0) -
+        ∑ i : Fin (2 * d + 1), if Odd i.val then c i else 0 := fun c ↦ by
     rw [← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rcases Nat.even_or_odd i.1 with h | h
+    rcases Nat.even_or_odd i.val with h | h
     · rw [ite_eq_left h, ite_eq_right (by simpa using h), h.neg_one_pow, one_mul, sub_zero]
     · rw [ite_eq_right (by simpa using h), ite_eq_left h, h.neg_one_pow, neg_one_mul, zero_sub]
   rw [halt]
@@ -144,8 +144,8 @@ theorem Hom.abs_pointCount_sub_le (f : X.Hom (Spec (.of k))) {q d : ℕ}
     (hfact : IsWeilFactorization q d f.zetaSeries P)
     (hrh : WeilRiemannHypothesis q d P) {n : ℕ} (hn : n ≠ 0) :
     |(f.pointCount n : ℝ) - ((q : ℝ) ^ (d * n) + 1)| ≤
-      ∑ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ 0 < i.1 ∧ i.1 < 2 * d),
-        ((P i).natDegree : ℝ) * (q : ℝ) ^ ((i.1 : ℝ) * n / 2) := by
+      ∑ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ 0 < i.val ∧ i.val < 2 * d),
+        ((P i).natDegree : ℝ) * (q : ℝ) ^ ((i.val : ℝ) * n / 2) := by
   classical
   set s : Fin (2 * d + 1) → ℂ := fun i ↦
     (((P i).map (Int.castRingHom ℂ)).roots.map fun z ↦ z⁻¹ ^ n).sum with hs
@@ -170,13 +170,13 @@ theorem Hom.abs_pointCount_sub_le (f : X.Hom (Spec (.of k))) {q d : ℕ}
     have := congrArg Fin.val h
     simp only [Fin.val_last, h0v] at this
     omega
-  have hsplit : ∑ i : Fin (2 * d + 1), (-1) ^ i.1 * s i =
+  have hsplit : ∑ i : Fin (2 * d + 1), (-1) ^ i.val * s i =
       ((q : ℂ) ^ (d * n) + 1) + ∑ i ∈ Finset.univ.filter
-        (fun i : Fin (2 * d + 1) ↦ 0 < i.1 ∧ i.1 < 2 * d), (-1) ^ i.1 * s i := by
+        (fun i : Fin (2 * d + 1) ↦ 0 < i.val ∧ i.val < 2 * d), (-1) ^ i.val * s i := by
     have hmem : Fin.last (2 * d) ∈ Finset.univ.erase (0 : Fin (2 * d + 1)) :=
       Finset.mem_erase.2 ⟨hlast0, Finset.mem_univ _⟩
     have hfil : (Finset.univ.erase (0 : Fin (2 * d + 1))).erase (Fin.last (2 * d)) =
-        Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ 0 < i.1 ∧ i.1 < 2 * d) := by
+        Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ 0 < i.val ∧ i.val < 2 * d) := by
       ext i
       simp only [Finset.mem_erase, Finset.mem_univ, Finset.mem_filter, ne_eq, Fin.ext_iff,
         Fin.val_last, h0v, and_true, true_and]
@@ -184,11 +184,11 @@ theorem Hom.abs_pointCount_sub_le (f : X.Hom (Spec (.of k))) {q d : ℕ}
     rw [← Finset.add_sum_erase _ _ (Finset.mem_univ 0), ← Finset.add_sum_erase _ _ hmem, hfil,
       hs0, hslast, h0v, Fin.val_last, pow_zero, (even_two_mul d).neg_one_pow]
     ring
-  have hbound : ∀ i, ‖s i‖ ≤ ((P i).natDegree : ℝ) * (q : ℝ) ^ ((i.1 : ℝ) * n / 2) := by
+  have hbound : ∀ i, ‖s i‖ ≤ ((P i).natDegree : ℝ) * (q : ℝ) ^ ((i.val : ℝ) * n / 2) := by
     intro i
     have hq0' : (0 : ℝ) ≤ q := Nat.cast_nonneg q
     have hterm : ∀ z ∈ ((P i).map (Int.castRingHom ℂ)).roots,
-        ‖z⁻¹ ^ n‖ = (q : ℝ) ^ ((i.1 : ℝ) * n / 2) := by
+        ‖z⁻¹ ^ n‖ = (q : ℝ) ^ ((i.val : ℝ) * n / 2) := by
       intro z hz
       rw [norm_pow, norm_inv, hrh i z hz, ← Real.rpow_neg hq0', ← Real.rpow_natCast,
         ← Real.rpow_mul hq0']
@@ -217,8 +217,8 @@ theorem Hom.abs_pointCount_one_sub_le (f : X.Hom (Spec (.of k))) {q d : ℕ}
     (hfact : IsWeilFactorization q d f.zetaSeries P)
     (hrh : WeilRiemannHypothesis q d P) :
     |(f.pointCount 1 : ℝ) - ((q : ℝ) ^ d + 1)| ≤
-      ∑ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ 0 < i.1 ∧ i.1 < 2 * d),
-        ((P i).natDegree : ℝ) * (q : ℝ) ^ ((i.1 : ℝ) / 2) := by
+      ∑ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ 0 < i.val ∧ i.val < 2 * d),
+        ((P i).natDegree : ℝ) * (q : ℝ) ^ ((i.val : ℝ) / 2) := by
   simpa using f.abs_pointCount_sub_le hq hd hfact hrh one_ne_zero
 
 /-- **The degree of the middle Weil factor of a curve is twice the genus.** For a smooth proper
@@ -253,7 +253,7 @@ theorem Hom.abs_pointCount_sub_le_two_mul_genus (f : X ⟶ Spec (.of k))
       2 * f.genus * (Nat.card k : ℝ) ^ ((n : ℝ) / 2) := by
   obtain ⟨P, hfact, -, hrh⟩ := Scheme.weil_conjectures f 1
   have h := f.abs_pointCount_sub_le rfl le_rfl hfact hrh hn
-  have hfil : Finset.univ.filter (fun i : Fin (2 * 1 + 1) ↦ 0 < i.1 ∧ i.1 < 2 * 1) = {1} := by
+  have hfil : Finset.univ.filter (fun i : Fin (2 * 1 + 1) ↦ 0 < i.val ∧ i.val < 2 * 1) = {1} := by
     decide
   rw [hfil, Finset.sum_singleton, f.natDegree_eq_two_mul_genus_of_isWeilFactorization hfact,
     one_mul] at h
@@ -282,10 +282,10 @@ numbers `bᵢ = dim_{ℚ̄_ℓ} Hⁱ(X₀ ⊗ k̄, ℚ̄_ℓ)`. -/
 theorem abs_pointCount_sub_le_sum_finrank (l : ℕ) [Fact l.Prime] [Fact (ringChar k₀ ≠ l)]
     (hd : 1 ≤ d) {n : ℕ} (hn : n ≠ 0) :
     |((X ↘ Spec (CommRingCat.of k₀)).pointCount n : ℝ) - ((Nat.card k₀ : ℝ) ^ (d * n) + 1)| ≤
-      ∑ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ 0 < i.1 ∧ i.1 < 2 * d),
+      ∑ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ 0 < i.val ∧ i.val < 2 * d),
         (Module.finrank (PadicAlgCl l)
           ((WeilSheaf.adicConstant k₀ l X).cohomology (i : ℕ)).carrier : ℝ) *
-          (Nat.card k₀ : ℝ) ^ ((i.1 : ℝ) * n / 2) := by
+          (Nat.card k₀ : ℝ) ^ ((i.val : ℝ) * n / 2) := by
   obtain ⟨P, hfact, -, hrh, hP⟩ := exists_isWeilFactorization_of_smoothProper k₀ X d
   refine ((X ↘ Spec (CommRingCat.of k₀)).abs_pointCount_sub_le rfl hd hfact hrh hn).trans
     (le_of_eq (Finset.sum_congr rfl fun i _ ↦ ?_))

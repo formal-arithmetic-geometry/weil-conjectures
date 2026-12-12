@@ -159,18 +159,18 @@ variable {Y : Over (Spec (.of k))} [LocallyOfFiniteType Y.hom] [QuasiCompact Y.h
 /-- The pullbacks along equal morphisms agree up to the cast. -/
 lemma compactPullback_app_congr {h h' : Y ⟶ X} (e : h = h') [IsProper h.left]
     [IsProper h'.left] (K : Dᵇc(X.left)⟦𝒪⟧) :
-    (compactPullback ℓ E.1 h).app K ≫
-        (boundedConstructibleLowerShriek ℓ E.1 (toPoint Y)).map (eqToHom (by rw [e])) =
-      (compactPullback ℓ E.1 h').app K := by
+    (compactPullback ℓ E.val h).app K ≫
+        (boundedConstructibleLowerShriek ℓ E.val (toPoint Y)).map (eqToHom (by rw [e])) =
+      (compactPullback ℓ E.val h').app K := by
   subst e
   simp
 
 /-- The global operator in degree one is `T_{c_1}(θ) = RΓ_c(X, θ) ∘ Φ^♯`. -/
 lemma frobeniusCompactOperator_one {Φ : X ⟶ X} [IsProper Φ.left] {K : Dᵇc(X.left)⟦𝒪⟧}
     (θ : (boundedConstructibleUpperStar 𝒪 ℓ Φ).obj K ⟶ K) :
-    frobeniusCompactOperator ℓ E.1 θ 1 =
-      (compactPullback ℓ E.1 Φ).app K ≫
-        (boundedConstructibleLowerShriek ℓ E.1 (toPoint X)).map θ := by
+    frobeniusCompactOperator ℓ E.val θ 1 =
+      (compactPullback ℓ E.val Φ).app K ≫
+        (boundedConstructibleLowerShriek ℓ E.val (toPoint X)).map θ := by
   rw [frobeniusCompactOperator, frobeniusCoefficientIterate_one (ℓ := ℓ), Functor.map_comp,
     ← Category.assoc, compactPullback_app_congr ℓ E (frobeniusIterate_one Φ)]
 
@@ -187,8 +187,8 @@ attribute [local instance] boundedConstructibleBraiding
 `T_{c_m}(ψ_m)` of `ψ = T θ`. -/
 theorem integersToPadicAlgCl_map_pow_compactPullback_app_comp {Φ : X ⟶ X} [IsProper Φ.left]
     (K : Dᵇc(X.left)⟦𝒪⟧) (θ : (boundedConstructibleUpperStar 𝒪 ℓ Φ).obj K ⟶ K) (m : ℕ) :
-    (𝐓 (point k)).map (End.of ((PadicIntegersRingObj.compactPullback ℓ E.1 Φ).app K ≫
-          (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 (toPoint X)).map θ) ^
+    (𝐓 (point k)).map (End.of ((PadicIntegersRingObj.compactPullback ℓ E.val Φ).app K ≫
+          (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val (toPoint X)).map θ) ^
           m).asHom ≫
         (lowerShriekIntegersToPadicAlgClIso ℓ E (toPoint X)).hom.app K =
       (lowerShriekIntegersToPadicAlgClIso ℓ E (toPoint X)).hom.app K ≫
@@ -210,7 +210,7 @@ comparison `T RΓ_c ≅ RΓ_c T`, the extension of scalars of `T_{c_m}(θ_m)` is
 theorem integersToPadicAlgCl_map_frobeniusCompactOperator {Φ : X ⟶ X} [IsProper Φ.left]
     (K : Dᵇc(X.left)⟦𝒪⟧) (θ : (boundedConstructibleUpperStar 𝒪 ℓ Φ).obj K ⟶ K) {m : ℕ}
     (hm : 1 ≤ m) :
-    (𝐓 (point k)).map (PadicIntegersRingObj.frobeniusCompactOperator ℓ E.1 θ m) ≫
+    (𝐓 (point k)).map (PadicIntegersRingObj.frobeniusCompactOperator ℓ E.val θ m) ≫
         (lowerShriekIntegersToPadicAlgClIso ℓ E (toPoint X)).hom.app K =
       (lowerShriekIntegersToPadicAlgClIso ℓ E (toPoint X)).hom.app K ≫
         frobeniusCompactOperator ℓ (K := (𝐓 X).obj K)
@@ -230,12 +230,13 @@ theorem PadicIntegersRingObj.trace_pow_compactPullback_app_comp [IsSepClosed k] 
     [IsProper Φ.left] (K : Dᵇc(X.left)⟦𝒪⟧) (θ : (boundedConstructibleUpperStar 𝒪 ℓ Φ).obj K ⟶ K)
     {m : ℕ} (hm : 1 ≤ m)
     [HasRightDual
-      ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 (toPoint X)).obj K)] :
-    trace (End.of ((PadicIntegersRingObj.compactPullback ℓ E.1 Φ).app K ≫
-        (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 (toPoint X)).map θ) ^ m).asHom =
-      trace (PadicIntegersRingObj.frobeniusCompactOperator ℓ E.1 θ m) := by
+      ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val (toPoint X)).obj K)] :
+    trace (End.of ((PadicIntegersRingObj.compactPullback ℓ E.val Φ).app K ≫
+        (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val (toPoint X)).map θ) ^ m).asHom
+            =
+      trace (PadicIntegersRingObj.frobeniusCompactOperator ℓ E.val θ m) := by
   let T := 𝐓 (point k)
-  let A := (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 (toPoint X)).obj K
+  let A := (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val (toPoint X)).obj K
   let : ExactPairing (T.obj A) (T.obj Aᘁ) := ExactPairing.map T A Aᘁ
   let : HasRightDual (T.obj A) := ⟨T.obj Aᘁ⟩
   have := (nonempty_hasRightDual_point ℓ k
@@ -264,13 +265,13 @@ theorem PadicIntegersRingObj.trace_pow_compactFrobenius_eq_sum [IsAlgClosed k] {
     [IsProper Φ.left] (K : Dᵇc(X.left)⟦𝒪⟧) (φ : (boundedConstructibleUpperStar 𝒪 ℓ Φ).obj K ≅ K)
     {m : ℕ} (hm : 1 ≤ m) [Fintype (FixedPoint Φ m)]
     [HasRightDual
-      ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 (toPoint X)).obj K)]
+      ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val (toPoint X)).obj K)]
     [∀ x : RationalPoint X, HasRightDual ((boundedConstructibleUpperStar 𝒪 ℓ x).obj K)] :
-    trace (End.of ((PadicIntegersRingObj.compactPullback ℓ E.1 Φ).app K ≫
-        (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 (toPoint X)).map φ.hom) ^
+    trace (End.of ((PadicIntegersRingObj.compactPullback ℓ E.val Φ).app K ≫
+        (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val (toPoint X)).map φ.hom) ^
           m).asHom =
       ∑ x : FixedPoint Φ m, trace (PadicIntegersRingObj.graphStalkMap K (frobeniusIterate Φ m)
-        (frobeniusCoefficientIterate (ℓ := ℓ) φ.hom m) x.1 x.2) :=
+        (frobeniusCoefficientIterate (ℓ := ℓ) φ.hom m) x.val x.property) :=
   (PadicIntegersRingObj.trace_pow_compactPullback_app_comp ℓ E K φ.hom hm).trans
     (PadicIntegersRingObj.trace_frobeniusCompactOperator_eq_sum ℓ E hΦ K φ.hom hm)
 
