@@ -1,0 +1,181 @@
+/-
+Copyright (c) 2026 Claude. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Claude
+-/
+module
+
+public import WeilConjectures.AlgebraicGeometry.OverFibreSquare
+public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalTransition
+
+/-!
+# The composition isomorphism of the diagonal under the change of level
+
+Let `f : X ⟶ Y` be smooth of relative dimension `d`, `p₁ : X ×_Y X ⟶ X` the first projection and
+`Δ : X ⟶ X ×_Y X` the diagonal, so that `Δ ≫ p₁ = 𝟙`. Write `Ψ = - ⊗ᴸ_{𝒪_E ⧸ ℓⁿ⁺¹} 𝒪_E ⧸ ℓⁿ`
+for the étale change of level, `red_m` for the reductions modulo `ℓᵐ` read on the étale site
+(`ProEtale.CondensedRing.etaleReduction`), `β : Ψ ∘ red_{n+1} ≅ red_n`
+(`ProEtale.CondensedRing.etaleReductionExtendScalarsIso`) and
+`ζ_g : red_m ∘ Rg^! ≅ Rg^! ∘ red_m` (`ProEtale.CondensedRing.etaleReductionUpperShriekIso`).
+
+The hypothesis `hε` of
+`ProEtale.CondensedRing.etaleDualizingComplexTwistShiftCompatible_of_preservesKummerBoundaries`
+asks that the composition isomorphisms `ε_m : RΔ^! ω_{p₁} ≅ Λ_X`
+(`Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId`) correspond under `Ψ`, the
+comparison `Ψ RΔ^! ⟶ RΔ^! Ψ` of the closed immersion `Δ`
+(`Etale.derivedExtendScalarsUpperShriekMap`) and the identification `Ψ ω_{p₁} ≅ ω'_{p₁}` obtained
+from `Ψ ω_f ≅ ω'_f` by smooth base change
+(`Etale.derivedExtendScalarsDualizingComplexPullbackFstIso`).
+
+This file derives `hε` from four statements about the reduction of `𝒪_E`-complexes
+(`ProEtale.CondensedRing.map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_etaleReduction`):
+
+* (unit) `β` at `𝒪_E` is the identification `Ψ Λ_X ≅ Λ'_X`, through `red_m 𝒪_E ≅ Λ_X`;
+* (composition) `ε_m` is the reduction of an `𝒪_E`-morphism `RΔ^! Rp₁^! 𝒪_E ⟶ 𝒪_E`, through `ζ_Δ`
+  and `ζ_{p₁}`, for `m = n + 1` and `m = n`;
+* (closed immersion) under `β`, `ζ_Δ` at levels `n + 1` and `n` and the comparison
+  `Ψ RΔ^! ⟶ RΔ^! Ψ` agree;
+* (smooth base change) the identification `Ψ ω_{p₁} ≅ ω'_{p₁}` obtained by smooth base change is the
+  one induced by `β` and `ζ_{p₁}`.
+-/
+
+@[expose] public section
+
+universe u
+
+open CategoryTheory Category Limits MonoidalCategory
+
+open scoped CategoryTheory.Obj
+
+/-- The bookkeeping behind `hε`. Let `ξ : G₁ ⋙ Ψ ⟶ Ψ' ⋙ G₀` be a natural transformation,
+`β` morphisms `Ψ a₁ ⟶ a₀`, `Ψ o₁ ⟶ o₀`, `Ψ' k₁ ⟶ k₀` compatible with `e_i : a_i ⟶ o_i`, and
+`c : Ψ i₁ ⟶ i₀` compatible with `u_i : o_i ⟶ i_i`. If `e_i ≫ u_i = ζ_i ≫ G_i δ_i ≫ ε_i` with `ζ₁`
+and `δ₁` invertible, `Ψ ζ₁ ≫ ξ ≫ G₀ β_k = β_a ≫ ζ₀` and `v = Ψ' δ₁⁻¹ ≫ β_k ≫ δ₀`, then
+`Ψ ε₁ ≫ c = (ξ ≫ G₀ v) ≫ ε₀`. -/
+private lemma CategoryTheory.NatTrans.map_comp_eq_app_comp_map_comp {D₁ D₀ D₁' D₀' : Type*}
+    [Category D₁] [Category D₀] [Category D₁'] [Category D₀'] {Ψ : D₁ ⥤ D₀} {Ψ' : D₁' ⥤ D₀'}
+    {G₁ : D₁' ⥤ D₁} {G₀ : D₀' ⥤ D₀} (ξ : G₁ ⋙ Ψ ⟶ Ψ' ⋙ G₀) {a₁ o₁ i₁ : D₁} {a₀ o₀ i₀ : D₀}
+    {k₁ w₁ : D₁'} {k₀ w₀ : D₀'} (βa : Ψ.obj a₁ ⟶ a₀) (βo : Ψ.obj o₁ ⟶ o₀) (βk : Ψ'.obj k₁ ⟶ k₀)
+    (e₁ : a₁ ⟶ o₁) (e₀ : a₀ ⟶ o₀) (he : Ψ.map e₁ ≫ βo = βa ≫ e₀) (u₁ : o₁ ⟶ i₁) (u₀ : o₀ ⟶ i₀)
+    (c : Ψ.obj i₁ ⟶ i₀) (hu : Ψ.map u₁ ≫ c = βo ≫ u₀) (ζ₁ : a₁ ≅ G₁.obj k₁)
+    (ζ₀ : a₀ ⟶ G₀.obj k₀) (δ₁ : k₁ ≅ w₁) (δ₀ : k₀ ⟶ w₀) (ε₁ : G₁.obj w₁ ⟶ i₁)
+    (ε₀ : G₀.obj w₀ ⟶ i₀) (hC₁ : e₁ ≫ u₁ = ζ₁.hom ≫ G₁.map δ₁.hom ≫ ε₁)
+    (hC₀ : e₀ ≫ u₀ = ζ₀ ≫ G₀.map δ₀ ≫ ε₀)
+    (hB : Ψ.map ζ₁.hom ≫ ξ.app k₁ ≫ G₀.map βk = βa ≫ ζ₀) (v : Ψ'.obj w₁ ⟶ w₀)
+    (hA : v = Ψ'.map δ₁.inv ≫ βk ≫ δ₀) :
+    Ψ.map ε₁ ≫ c = (ξ.app w₁ ≫ G₀.map v) ≫ ε₀ := by
+  have hε₁ : ε₁ = G₁.map δ₁.inv ≫ ζ₁.inv ≫ e₁ ≫ u₁ := by
+    rw [hC₁, Iso.inv_hom_id_assoc, ← G₁.map_comp_assoc, Iso.inv_hom_id, G₁.map_id, id_comp]
+  have hξ := ξ.naturality δ₁.inv
+  simp only [Functor.comp_obj, Functor.comp_map] at hξ
+  have hB' : βa ≫ ζ₀ = Ψ.map ζ₁.hom ≫ ξ.app k₁ ≫ G₀.map βk := hB.symm
+  rw [hε₁, hA]
+  simp only [Functor.map_comp, assoc]
+  rw [hu, reassoc_of% he, ← hC₀, reassoc_of% hB', ← Ψ.map_comp_assoc, Iso.inv_hom_id,
+    Ψ.map_id, id_comp, ← reassoc_of% hξ]
+
+namespace AlgebraicGeometry.ProEtale.CondensedRing
+
+open Scheme
+
+variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime]
+  [Fact (ringChar k ≠ ℓ)]
+  {X Y : Over (Spec (.of k))}
+  [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
+  [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
+  (E : PadicAlgCl.FiniteIntermediateField ℓ) (f : X ⟶ Y) (d : ℕ)
+  [SmoothOfRelativeDimension d f.left]
+
+attribute [local instance] HasCompactification.of_over
+
+/-- **The composition isomorphisms `RΔ^! ω_{p₁} ≅ Λ_X` of the diagonal are compatible with the
+change of level** (the hypothesis `hε` of
+`etaleDualizingComplexTwistShiftCompatible_of_preservesKummerBoundaries`), given four statements
+on the reductions of `𝒪_E`-complexes:
+* `hU`: through `red_m 𝒪_E ≅ Λ_X` (`etaleReductionUnitIso`), `β` at `𝒪_E` is the identification
+  `Ψ Λ_X ≅ Λ'_X` (`Etale.derivedExtendScalarsConstantComplexIso`);
+* `hC`: for every `m`, through `ζ_Δ`, `ζ_{p₁}` (`etaleReductionUpperShriekIso`) and
+  `red_m 𝒪_E ≅ Λ_X`, the composition isomorphism `ε_m : RΔ^! ω_{p₁} ≅ Λ_X` is the reduction of
+  the `𝒪_E`-morphism `e : RΔ^! Rp₁^! 𝒪_E ⟶ 𝒪_E`;
+* `hB`: under `β`, `ζ_Δ` at levels `n + 1` and `n` and the comparison `Ψ RΔ^! ⟶ RΔ^! Ψ` of the
+  closed immersion `Δ` (`Etale.derivedExtendScalarsUpperShriekMap`) agree;
+* `hA`: the identification `Ψ ω_{p₁} ≅ ω'_{p₁}` obtained from `Ψ ω_f ≅ ω'_f` by smooth base change
+  (`Etale.derivedExtendScalarsDualizingComplexPullbackFstIso`) is the one induced by `β` and
+  `ζ_{p₁}` (`etaleReductionRelativeDualizingComplexExtendScalarsIso`). -/
+theorem map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_etaleReduction
+    (n : ℕ)
+    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 (n + 1)) X.left]
+    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 n) X.left]
+    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 (n + 1)) (pullback f.left f.left)]
+    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 n) (pullback f.left f.left)]
+    (hU : (integersModPowDerivedExtendScalars ℓ E.1 n X.left).map
+          (etaleReductionUnitIso ℓ E.1 (n + 1) X).hom ≫
+        (Etale.derivedExtendScalarsConstantComplexIso
+          (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) X.left).hom =
+      (etaleReductionExtendScalarsIso ℓ E.1 n X).hom.app (𝟙_ _) ≫
+        (etaleReductionUnitIso ℓ E.1 n X).hom)
+    (e : (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 (fibreSquareDiagonal f)).obj
+        ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 (fibreSquareFst f)).obj
+          (𝟙_ _)) ⟶ 𝟙_ _)
+    (hC : ∀ m : ℕ, (etaleReduction ℓ E.1 m X).map e ≫ (etaleReductionUnitIso ℓ E.1 m X).hom =
+      (etaleReductionUpperShriekIso ℓ E.1 m (fibreSquareDiagonal f)).hom.app _ ≫
+        (Etale.rightDerivedUpperShriek (integersModPowCoeff.{u} ℓ E.1 m)
+          (pullback.diagonal f.left)).map
+          (etaleReductionRelativeDualizingComplexIso ℓ E (fibreSquareFst f) m).hom ≫
+        (Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId
+          (integersModPowCoeff.{u} ℓ E.1 m) (pullback.fst f.left f.left)
+          (pullback.diagonal f.left) (pullback.diagonal_fst f.left)).hom)
+    (hB : ∀ K : Dᵇc((fibreSquare f).left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧,
+      (integersModPowDerivedExtendScalars ℓ E.1 n X.left).map
+          ((etaleReductionUpperShriekIso ℓ E.1 (n + 1) (fibreSquareDiagonal f)).hom.app K) ≫
+        (Etale.derivedExtendScalarsUpperShriekMap
+          (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n)
+          (pullback.diagonal f.left)).app ((etaleReduction ℓ E.1 (n + 1) (fibreSquare f)).obj K) ≫
+        (Etale.rightDerivedUpperShriek (integersModPowCoeff.{u} ℓ E.1 n)
+          (pullback.diagonal f.left)).map
+          ((etaleReductionExtendScalarsIso ℓ E.1 n (fibreSquare f)).hom.app K) =
+      (etaleReductionExtendScalarsIso ℓ E.1 n X).hom.app _ ≫
+        (etaleReductionUpperShriekIso ℓ E.1 n (fibreSquareDiagonal f)).hom.app K)
+    (hA : Etale.derivedExtendScalarsDualizingComplexPullbackFstIso
+        (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+        (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) f.left d
+        (etaleReductionRelativeDualizingComplexExtendScalarsIso ℓ E f n) =
+      etaleReductionRelativeDualizingComplexExtendScalarsIso ℓ E (fibreSquareFst f) n) :
+    (integersModPowDerivedExtendScalars ℓ E.1 n X.left).map
+          (Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId
+            (integersModPowCoeff.{u} ℓ E.1 (n + 1)) (pullback.fst f.left f.left)
+            (pullback.diagonal f.left) (pullback.diagonal_fst f.left)).hom ≫
+        (Etale.derivedExtendScalarsConstantComplexIso
+          (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) X.left).hom =
+      ((Etale.derivedExtendScalarsUpperShriekMap
+          (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n)
+          (pullback.diagonal f.left)).app
+          (Etale.dualizingComplex (integersModPowCoeff.{u} ℓ E.1 (n + 1))
+            (pullback.fst f.left f.left)) ≫
+          (Etale.rightDerivedUpperShriek (integersModPowCoeff.{u} ℓ E.1 n)
+            (pullback.diagonal f.left)).map
+            (Etale.derivedExtendScalarsDualizingComplexPullbackFstIso
+              (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+              (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) f.left d
+              (etaleReductionRelativeDualizingComplexExtendScalarsIso ℓ E f n)).hom) ≫
+        (Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId
+          (integersModPowCoeff.{u} ℓ E.1 n) (pullback.fst f.left f.left)
+          (pullback.diagonal f.left) (pullback.diagonal_fst f.left)).hom := by
+  refine CategoryTheory.NatTrans.map_comp_eq_app_comp_map_comp _
+    ((etaleReductionExtendScalarsIso ℓ E.1 n X).hom.app _)
+    ((etaleReductionExtendScalarsIso ℓ E.1 n X).hom.app (𝟙_ _))
+    ((etaleReductionExtendScalarsIso ℓ E.1 n (fibreSquare f)).hom.app _)
+    ((etaleReduction ℓ E.1 (n + 1) X).map e) ((etaleReduction ℓ E.1 n X).map e)
+    ((etaleReductionExtendScalarsIso ℓ E.1 n X).hom.naturality e)
+    _ _ _ hU ((etaleReductionUpperShriekIso ℓ E.1 (n + 1) (fibreSquareDiagonal f)).app _) _
+    (etaleReductionRelativeDualizingComplexIso ℓ E (fibreSquareFst f) (n + 1)) _ _ _
+    (hC (n + 1)) (hC n) (hB _) _ ?_
+  rw [hA, etaleReductionRelativeDualizingComplexExtendScalarsIso, Iso.trans_hom, Iso.trans_hom,
+    Iso.symm_hom, Functor.mapIso_inv, etaleReductionExtendScalarsIso_app]
+  rfl
+
+end AlgebraicGeometry.ProEtale.CondensedRing
