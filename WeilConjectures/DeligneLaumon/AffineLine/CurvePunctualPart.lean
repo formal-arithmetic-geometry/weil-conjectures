@@ -130,7 +130,7 @@ theorem finite_setOf_notMem_of_dense {X : Scheme.{u}} [X.Over (Spec (CommRingCat
     [LocallyOfFiniteType (X ↘ Spec (CommRingCat.of k₀))]
     [SmoothOfRelativeDimension 1 (X ↘ Spec (CommRingCat.of k₀))]
     [QuasiCompact (X ↘ Spec (CommRingCat.of k₀))] {O : Set X} (hO : IsOpen O)
-    (hd : Dense O) : {x : X.finitePoints | x.1 ∉ O}.Finite := by
+    (hd : Dense O) : {x : X.finitePoints | x.val ∉ O}.Finite := by
   have : IsNoetherian X := isNoetherian_of_locallyOfFiniteType (X ↘ Spec (.of k₀))
   have hdim := topologicalKrullDim_le_of_smoothOfRelativeDimension (X ↘ Spec (.of k₀)) 1
   exact (hO.finite_compl_of_genericPoints_subset (by exact_mod_cast hdim)
@@ -152,7 +152,8 @@ theorem support_finite_of_isZero_upperStar_of_dense
   refine (finite_setOf_notMem_of_dense (k₀ := k₀) j.isOpenEmbedding.isOpen_range hj).subset
     fun x hx ↦ ?_
   rintro ⟨y, hy⟩
-  have hy' : y ∈ U.finitePoints := Scheme.Hom.mem_finitePoints_of_isOpenImmersion j (hy ▸ x.2)
+  have hy' : y ∈ U.finitePoints := Scheme.Hom.mem_finitePoints_of_isOpenImmersion j (hy ▸
+      x.property)
   have h := (mem_support_upperStar_iff j G ⟨y, hy'⟩).2 (by convert hx)
   rw [support_eq_empty_of_isZero hG] at h
   exact h
@@ -168,16 +169,16 @@ theorem eq_zero_of_support_finite_of_isLisse
     {N : WeilSheaf k₀ l U} (hN : N.IsLisse) {G : WeilSheaf k₀ l X} (hG : G.support.Finite)
     (i : G ⟶ (lowerStar j).obj N) : i = 0 := by
   classical
-  set S : Set X := ⋃ x ∈ G.support, {x.1} with hS
+  set S : Set X := ⋃ x ∈ G.support, {x.val} with hS
   have hSc : IsClosed S :=
-    hG.isClosed_biUnion fun x _ ↦ X.isClosed_singleton_of_mem_finitePoints x.2
+    hG.isClosed_biUnion fun x _ ↦ X.isClosed_singleton_of_mem_finitePoints x.property
   let V₀ : X.Opens := ⟨Sᶜ, hSc.isOpen_compl⟩
   -- `G` vanishes on `V₀`
   have hz : IsZero ((upperStar V₀.ι).obj G) := by
     refine isZero_upperStar_of_forall_notMem_support V₀.ι G fun y hy ↦ ?_
-    have hV : V₀.ι.base y.1 ∈ (V₀ : Set X) := by
+    have hV : V₀.ι.base y.val ∈ (V₀ : Set X) := by
       rw [Scheme.Opens.ι_apply]
-      exact y.1.2
+      exact y.val.property
     exact hV (Set.mem_biUnion hy rfl)
   set jb := Scheme.Hom.geometricFiberMap j (comp_over j (Spec (CommRingCat.of k₀)))
   set gb := Scheme.Hom.geometricFiberMap V₀.ι (comp_over V₀.ι (Spec (CommRingCat.of k₀)))
@@ -212,7 +213,7 @@ theorem eq_zero_of_support_finite_of_isLisse
       rw [Set.mem_singleton_iff] at hxe
       refine not_isClosed_singleton_of_mem_genericPoints (X ↘ Spec (CommRingCat.of k₀)) hξg ?_
       rw [hxe]
-      exact X.isClosed_singleton_of_mem_finitePoints x.2
+      exact X.isClosed_singleton_of_mem_finitePoints x.property
     obtain ⟨v, hv1, -⟩ := Scheme.exists_preimage_of_isPullback
       (Scheme.Hom.isPullback_geometricFiberMap V₀.ι (comp_over V₀.ι _))
       (jb.base η) ⟨_, hξ⟩ (by rw [Scheme.Opens.ι_apply])

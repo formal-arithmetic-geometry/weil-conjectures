@@ -52,11 +52,11 @@ theorem augmentationCocone_ext {K L M : CochainComplex A ℤ} (phi : K ⟶ L)
     _ = f.f i ≫ ((CochainComplex.mappingCocone.fst phi).f i ≫
         (CochainComplex.mappingCocone.inl phi).v i i (by omega) +
         (CochainComplex.mappingCocone.snd phi).v i (i - 1) (by omega) ≫
-        (CochainComplex.mappingCocone.inr phi).1.v (i - 1) i (by omega)) := by rw [h]
+        (CochainComplex.mappingCocone.inr phi).val.v (i - 1) i (by omega)) := by rw [h]
     _ = g.f i ≫ ((CochainComplex.mappingCocone.fst phi).f i ≫
         (CochainComplex.mappingCocone.inl phi).v i i (by omega) +
         (CochainComplex.mappingCocone.snd phi).v i (i - 1) (by omega) ≫
-        (CochainComplex.mappingCocone.inr phi).1.v (i - 1) i (by omega)) := by
+        (CochainComplex.mappingCocone.inr phi).val.v (i - 1) i (by omega)) := by
       simp only [Preadditive.comp_add, ← Category.assoc, hf, hsnd]
     _ = g.f i := by rw [h, Category.comp_id]
 

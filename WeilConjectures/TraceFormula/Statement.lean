@@ -116,9 +116,9 @@ theorem weilShriekTraceFunction {X Y : Over (Spec (.of k))}
     (eX : X ≅ X) (eY : Y ≅ Y) {f : X ⟶ Y} (hf : eX.hom ≫ f = f ≫ eY.hom)
     (he : ∃ m > 0, eX.pow m = Iso.refl X)
     (K : WeilBoundedConstructible ℓ eX.hom) (n : ℕ) [NeZero n] (y : frobeniusFixedPoints eY n) :
-    weilStalkTraceAlternatingSum ℓ n y.1 y.2.2 ((weilLowerShriek ℓ eX eY hf).obj K) =
-      ∑ x : {x : frobeniusFixedPoints eX n // x.1 ≫ f.left = y.1},
-        weilStalkTraceAlternatingSum ℓ n x.1.1 x.1.2.2 K := by
+    weilStalkTraceAlternatingSum ℓ n y.val y.property.2 ((weilLowerShriek ℓ eX eY hf).obj K) =
+      ∑ x : {x : frobeniusFixedPoints eX n // x.val ≫ f.left = y.val},
+        weilStalkTraceAlternatingSum ℓ n x.val.val x.val.property.2 K := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (NeZero.ne n)
   obtain ⟨p, hp, hpe⟩ := he
   obtain ⟨p, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hp.ne'
@@ -151,10 +151,11 @@ theorem weilTraceFormula (he : ∃ m > 0, e.pow m = Iso.refl X)
     (K : WeilBoundedConstructible ℓ e.hom) (n : ℕ) [NeZero n] :
     weilStalkTraceAlternatingSum ℓ n (specAlgebraicClosure k) (specAlgebraicClosure_comp_pow n)
         ((weilCompactSupportCohomology ℓ e).obj K) =
-      ∑ x : frobeniusFixedPoints e n, weilStalkTraceAlternatingSum ℓ n x.1 x.2.2 K :=
+      ∑ x : frobeniusFixedPoints e n, weilStalkTraceAlternatingSum ℓ n x.val x.property.2 K :=
   (weilShriekTraceFunction ℓ e (Iso.refl (point k)) (f := toPoint X) (toPoint_ext _ _) he K n
     default).trans
-      (Fintype.sum_equiv (Equiv.subtypeUnivEquiv fun x ↦ by rw [toPoint_left]; exact x.2.1) _ _
+      (Fintype.sum_equiv (Equiv.subtypeUnivEquiv fun x ↦ by rw [toPoint_left]; exact x.property.1) _
+          _
         fun _ ↦ rfl)
 
 /-- **Point counting.** For the canonical Weil unit `ℚ̲̄_ℓ,X`, the global trace in degree `n ≠ 0`

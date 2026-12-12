@@ -65,7 +65,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (E : FiniteIntermediateField ℓ)
 first derived reduction is. -/
 theorem isIso_of_isIso_derivedReduction_map_of_isDerivedAdicComplete (Z : Scheme.{u})
     {K L : DerivedCategory (Mod (Sheaf (ProEt.topology Z) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Z))} (φ : K ⟶ L)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Z))} (φ : K ⟶ L)
     (hK : IsDerivedAdicComplete (ℓ : ℤ) K) (hL : IsDerivedAdicComplete (ℓ : ℤ) L)
     (h : IsIso ((derivedReduction Z ℓ E).map φ)) : IsIso φ := by
   obtain ⟨C, a, b, hT⟩ := distinguished_cocone_triangle φ
@@ -88,13 +88,13 @@ change morphism `Lg^* Rp_* R ⟶ Rp'_* Lg'^* R` is an isomorphism. -/
 theorem isIso_derivedReduction_map_baseChangeMap_app_of_isProper [IsProper p]
     (hsq : IsPullback g' p' p g)
     (R : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) (n : ℤ) [R.IsGE n]
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) (n : ℤ) [R.IsGE n]
     (hR₁ : DerivedCategory.plusEtaleOrigin (ModuleCat.{u + 1} (ResidueFieldCoeff.{u} ℓ E)) X
       ((derivedReduction X ℓ E).obj R)) :
     IsIso ((derivedReduction Y' ℓ E).map
-      ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.1) hsq.toCommSq).app R)) := by
+      ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.val) hsq.toCommSq).app R)) := by
   have : Finite (ResidueFieldCoeff.{u} ℓ E) :=
-    inferInstanceAs (Finite (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.1)))
+    inferInstanceAs (Finite (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.val)))
   unfold baseChangeMap
   have e := (nonempty_arrowIso_derivedReduction_map_exchangeRight ℓ E hsq.toCommSq R n).some
   have h₃ : IsIso ((ProEtale.derivedBaseChangeMap (ModuleCat.{u + 1} (ResidueFieldCoeff.{u} ℓ E))
@@ -110,19 +110,19 @@ then the base change morphism `Lg^* Rp_* R ⟶ Rp'_* Lg'^* R` is an isomorphism.
 theorem isIso_baseChangeMap_app_of_isProper_of_isDerivedAdicComplete_upperStar [IsProper p]
     (hsq : IsPullback g' p' p g)
     (R : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) (n : ℤ) [R.IsGE n]
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) (n : ℤ) [R.IsGE n]
     (hR₁ : DerivedCategory.plusEtaleOrigin (ModuleCat.{u + 1} (ResidueFieldCoeff.{u} ℓ E)) X
       ((derivedReduction X ℓ E).obj R))
     (h₁ : IsDerivedAdicComplete (ℓ : ℤ)
-      (L((g)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj
-        (R((p)_*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj R)))
+      (L((g)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj
+        (R((p)_*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj R)))
     (h₂ : IsDerivedAdicComplete (ℓ : ℤ)
-      (L((g')^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj R)) :
-    IsIso ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.1) hsq.toCommSq).app R) := by
+      (L((g')^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj R)) :
+    IsIso ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.val) hsq.toCommSq).app R) := by
   have h₂' : IsDerivedAdicComplete (ℓ : ℤ)
-      (R((p')_*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj
-        (L((g')^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj R)) := by
-    have := (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1)
+      (R((p')_*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj
+        (L((g')^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj R)) := by
+    have := (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val)
       p').rightAdjoint_preservesLimits.{0, 0}
     exact h₂.map' _
   exact isIso_of_isIso_derivedReduction_map_of_isDerivedAdicComplete ℓ E Y' _ h₁ h₂'
@@ -135,15 +135,15 @@ reduction is of étale origin, the base change morphism `Lg^* Rp_* R ⟶ Rp'_* L
 isomorphism. -/
 theorem isIso_baseChangeMap_app_of_isProper_of_isDerivedAdicComplete [IsProper p]
     (hsq : IsPullback g' p' p g)
-    [PreservesLimitsOfShape (Discrete ℕ) L((g)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)]
-    [PreservesLimitsOfShape (Discrete ℕ) L((g')^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)]
+    [PreservesLimitsOfShape (Discrete ℕ) L((g)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)]
+    [PreservesLimitsOfShape (Discrete ℕ) L((g')^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)]
     (R : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) (n : ℤ) [R.IsGE n]
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) (n : ℤ) [R.IsGE n]
     (hR : IsDerivedAdicComplete (ℓ : ℤ) R)
     (hR₁ : DerivedCategory.plusEtaleOrigin (ModuleCat.{u + 1} (ResidueFieldCoeff.{u} ℓ E)) X
       ((derivedReduction X ℓ E).obj R)) :
-    IsIso ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.1) hsq.toCommSq).app R) := by
-  have := (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1)
+    IsIso ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.val) hsq.toCommSq).app R) := by
+  have := (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val)
     p).rightAdjoint_preservesLimits.{0, 0}
   exact isIso_baseChangeMap_app_of_isProper_of_isDerivedAdicComplete_upperStar ℓ E hsq R n hR₁
     ((hR.map' _).map' _) (hR.map' _)

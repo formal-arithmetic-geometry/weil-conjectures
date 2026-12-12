@@ -319,7 +319,7 @@ theorem completedContinuousHomHypotheses (R : RationalModuleRealization l E X) :
   have hcop (I : Type (u + 1)) (M : I → PbcCompletedDerived X (pbcIntegralDatum l E))
       (s : Cofan M) (hs : IsColimit s) :
       IsColimit (Cofan.mk (T.obj s.pt) (fun i ↦ T.map (s.inj i))) :=
-    (isColimitMapCoconeCofanMkEquiv T M s.inj).1 (isColimitOfPreserves T hs)
+    (isColimitMapCoconeCofanMkEquiv T M s.inj).toFun (isColimitOfPreserves T hs)
   refine ⟨{
     equivalence := hT
     linear := hlin

@@ -112,18 +112,18 @@ variable {X Y : Scheme.{u}} [X.Over (Spec (CommRingCat.of k₀))]
 residue cardinality at the point is the corresponding power of that at the image. -/
 theorem residueCard_eq_pow_of_upperStar (φ : X ⟶ Y) [φ.IsOver (Spec (CommRingCat.of k₀))]
     (z : X.finitePoints) :
-    0 < (X ↘ Spec (CommRingCat.of k₀)).degreeOver z.1 /
-        (Y ↘ Spec (CommRingCat.of k₀)).degreeOver (φ.base z.1) ∧
-      (X ↘ Spec (CommRingCat.of k₀)).residueCard z.1 =
-        (Y ↘ Spec (CommRingCat.of k₀)).residueCard (φ.base z.1) ^
-          ((X ↘ Spec (CommRingCat.of k₀)).degreeOver z.1 /
-            (Y ↘ Spec (CommRingCat.of k₀)).degreeOver (φ.base z.1)) := by
-  have hx₂ := Scheme.Hom.map_mem_finitePoints φ z.2
-  have hdvd : (Y ↘ Spec (CommRingCat.of k₀)).degreeOver (φ.base z.1) ∣
-      (X ↘ Spec (CommRingCat.of k₀)).degreeOver z.1 := by
-    have := Scheme.Hom.degreeOver_dvd_degreeOver_comp φ (Y ↘ Spec (CommRingCat.of k₀)) z.2
+    0 < (X ↘ Spec (CommRingCat.of k₀)).degreeOver z.val /
+        (Y ↘ Spec (CommRingCat.of k₀)).degreeOver (φ.base z.val) ∧
+      (X ↘ Spec (CommRingCat.of k₀)).residueCard z.val =
+        (Y ↘ Spec (CommRingCat.of k₀)).residueCard (φ.base z.val) ^
+          ((X ↘ Spec (CommRingCat.of k₀)).degreeOver z.val /
+            (Y ↘ Spec (CommRingCat.of k₀)).degreeOver (φ.base z.val)) := by
+  have hx₂ := Scheme.Hom.map_mem_finitePoints φ z.property
+  have hdvd : (Y ↘ Spec (CommRingCat.of k₀)).degreeOver (φ.base z.val) ∣
+      (X ↘ Spec (CommRingCat.of k₀)).degreeOver z.val := by
+    have := Scheme.Hom.degreeOver_dvd_degreeOver_comp φ (Y ↘ Spec (CommRingCat.of k₀)) z.property
     rwa [comp_over φ (Spec (CommRingCat.of k₀))] at this
-  have hz := Scheme.Hom.degreeOver_ne_zero (X ↘ Spec (CommRingCat.of k₀)) z.2
+  have hz := Scheme.Hom.degreeOver_ne_zero (X ↘ Spec (CommRingCat.of k₀)) z.property
   have hx := Scheme.Hom.degreeOver_ne_zero (Y ↘ Spec (CommRingCat.of k₀)) hx₂
   refine ⟨Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hz) hdvd) (Nat.pos_of_ne_zero hx), ?_⟩
   rw [Scheme.Hom.residueCard, Scheme.Hom.residueCard, ← pow_mul, Nat.mul_div_cancel' hdvd]
@@ -134,9 +134,9 @@ characteristic polynomial of the `r`-th power of that at `φ z`, and `q_z = q_{�
 theorem isPureOfWeight_stalk_upperStar_iff (φ : X ⟶ Y) [φ.IsOver (Spec (CommRingCat.of k₀))]
     (F : WeilSheaf k₀ l Y) (z : X.finitePoints) {ι : PadicAlgCl l →+* ℂ} {w : ℝ} :
     (((upperStar φ).obj F).stalk z).IsPureOfWeight ι
-        ((X ↘ Spec (CommRingCat.of k₀)).residueCard z.1) w ↔
-      (F.stalk ⟨φ.base z.1, Scheme.Hom.map_mem_finitePoints φ z.2⟩).IsPureOfWeight ι
-        ((Y ↘ Spec (CommRingCat.of k₀)).residueCard (φ.base z.1)) w := by
+        ((X ↘ Spec (CommRingCat.of k₀)).residueCard z.val) w ↔
+      (F.stalk ⟨φ.base z.val, Scheme.Hom.map_mem_finitePoints φ z.property⟩).IsPureOfWeight ι
+        ((Y ↘ Spec (CommRingCat.of k₀)).residueCard (φ.base z.val)) w := by
   obtain ⟨hr, hq⟩ := residueCard_eq_pow_of_upperStar (k₀ := k₀) φ z
   rw [hq]
   exact (FrobeniusModule.isPureOfWeight_iff_of_charpoly_eq_pow hr
@@ -151,7 +151,7 @@ theorem HasWeightsAtMost.upperStar {ι : PadicAlgCl l →+* ℂ} {F : WeilSheaf 
   obtain ⟨hr, hq⟩ := residueCard_eq_pow_of_upperStar (k₀ := k₀) φ z
   rw [hq]
   exact FrobeniusModule.HasWeightsAtMost.of_charpoly_eq_pow
-    (h ⟨φ.base z.1, Scheme.Hom.map_mem_finitePoints φ z.2⟩) hr
+    (h ⟨φ.base z.val, Scheme.Hom.map_mem_finitePoints φ z.property⟩) hr
     (charpoly_frobeniusEnd_stalk_upperStar φ F z)
 
 /-- **The pullback of an `ι`-real sheaf is `ι`-real**: the local Frobenius of `φ^* F` at a closed

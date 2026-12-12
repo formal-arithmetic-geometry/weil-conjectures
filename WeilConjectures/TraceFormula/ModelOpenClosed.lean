@@ -138,7 +138,7 @@ theorem IsModelFrobenius.exists_finset_isAffineOpen (hΦ : IsModelFrobenius Φ f
       exact ⟨⟨U, hU⟩, hxU⟩))
   refine ⟨t.image Subtype.val, fun U hU ↦ ?_, eq_top_iff.2 fun x _ ↦ ?_⟩
   · obtain ⟨V, -, rfl⟩ := Finset.mem_image.1 hU
-    exact V.2
+    exact V.property
   · obtain ⟨U, hU, hxU⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
     exact TopologicalSpace.Opens.mem_iSup.2
       ⟨U, TopologicalSpace.Opens.mem_iSup.2 ⟨Finset.mem_image_of_mem _ hU, hxU⟩⟩

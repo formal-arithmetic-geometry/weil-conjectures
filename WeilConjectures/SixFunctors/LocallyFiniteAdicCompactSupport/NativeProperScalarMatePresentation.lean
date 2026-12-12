@@ -189,7 +189,7 @@ attribute [local implicit_reducible] CondensedRing.moduleObjectDerivedPushforwar
 private def scalarCompositeAdjunction (l : ℕ) [Fact l.Prime]
     (E : Index l (PadicAlgCl l)) (T : Scheme.{u}) :=
   @nativeScalarDerivedCompositeAdjunction.{u}
-    (Profinite.padicIntegersRingObj l E.1) (Profinite.continuousMapRingObj E.1)
+    (Profinite.padicIntegersRingObj l E.val) (Profinite.continuousMapRingObj E.val)
     (Profinite.padicAlgClRingObj l)
     inferInstance inferInstance inferInstance inferInstance inferInstance inferInstance
     (padicIntegersRingObjToContinuousMapRingObj l E)
@@ -202,12 +202,12 @@ attribute [local irreducible] mateEquiv TwoSquare.hComp Adjunction.comp
 private theorem scalarCompositeMate (l : ℕ) [Fact l.Prime]
     (E : Index l (PadicAlgCl l)) {U V : Scheme.{u}} (g : U ⟶ V)
     (M : DerivedCategory (Mod (Sheaf (ProEt.topology U) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj l E.1) U))) :
+      (condensedRingObj (Profinite.padicIntegersRingObj l E.val) U))) :
     (((mateEquiv (scalarCompositeAdjunction l E U) (scalarCompositeAdjunction l E V)).symm
       (nativeScalarCompositeRestrictionSquare l E g)).app M) =
         nativeScalarCondensedComposite l E g M := by
   have h := @nativeScalarDerivedCompositeMate.{u}
-    (Profinite.padicIntegersRingObj l E.1) (Profinite.continuousMapRingObj E.1)
+    (Profinite.padicIntegersRingObj l E.val) (Profinite.continuousMapRingObj E.val)
     (Profinite.padicAlgClRingObj l)
     inferInstance inferInstance inferInstance inferInstance inferInstance inferInstance
     (padicIntegersRingObjToContinuousMapRingObj l E)
@@ -281,7 +281,7 @@ theorem native_proper_scalar_mate_presentation
     ∃ (e : pbcModules U ((PurCompactSupport.completed l
           (Coefficient.{u} l (PadicAlgCl l) E)).ring U) ≌
         Mod (Sheaf (ProEt.topology U) Ab.{u + 1})
-          (condensedRingObj (Profinite.padicIntegersRingObj l E.1) U))
+          (condensedRingObj (Profinite.padicIntegersRingObj l E.val) U))
       (d : Mod (Sheaf (ProEt.topology V) Ab.{u + 1})
           (condensedRingObj (Profinite.padicAlgClRingObj l) V) ≌
         pbcModules V ((nativeCoefficients l).ring V))

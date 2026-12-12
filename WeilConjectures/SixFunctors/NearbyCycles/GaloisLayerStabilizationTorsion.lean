@@ -76,7 +76,7 @@ theorem exists_isIso_pullbackExchange_galoisLayerRestrict_of_isNoetherianObject
     L'.toIntermediateField T₀ hp C hC fun q σ hσ ↦ ?_⟩
   by_cases hq : q ∈ Finset.Icc a b
   · exact hL' q hq σ fun x ↦
-      (IntermediateField.mem_fixingSubgroup_iff L'.toIntermediateField σ).1 hσ x x.2
+      (IntermediateField.mem_fixingSubgroup_iff L'.toIntermediateField σ).1 hσ x x.property
   · rw [Finset.mem_Icc, not_and_or, not_le, not_le] at hq
     exact (hzero q (hq.imp id id)).eq_of_src _ _
 
