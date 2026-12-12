@@ -48,7 +48,7 @@ open AlgebraicGeometry.ProEtale
 /-- The section-ring map for the two actual condensed coefficient inclusions. -/
 def nativeScalarSectionMap (l : ℕ) [Fact l.Prime] (E : Index l (PadicAlgCl l))
     (T : Scheme.{u}) :
-    InternalModuleOperations.ring (Profinite.padicIntegersRingObj l E.1) T ⟶
+    InternalModuleOperations.ring (Profinite.padicIntegersRingObj l E.val) T ⟶
       InternalModuleOperations.ring (Profinite.padicAlgClRingObj l) T :=
   (sheafCompose (ProEt.topology T) (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).map
     (CondensedRing.sectionRingMap T
@@ -74,14 +74,14 @@ The two ring isomorphisms identify scalar inclusions and precomposition maps. -/
 structure NativeScalarRingModel (l : ℕ) [Fact l.Prime] (E : Index l (PadicAlgCl l))
     {R S : PurCompactSupport.Coefficients.{u}} (a : PurCompactSupport.Change R S) where
   integral : ∀ T : Scheme.{u}, (adicLisseForget T).obj (R.ring T) ≅
-    InternalModuleOperations.ring (Profinite.padicIntegersRingObj l E.1) T
+    InternalModuleOperations.ring (Profinite.padicIntegersRingObj l E.val) T
   closure : ∀ T : Scheme.{u}, (adicLisseForget T).obj (S.ring T) ≅
     InternalModuleOperations.ring (Profinite.padicAlgClRingObj l) T
   scalar : ∀ T : Scheme.{u},
     (adicLisseForget T).map (a.map T) ≫ (closure T).hom =
       (integral T).hom ≫ nativeScalarSectionMap l E T
   integral_natural : NativeScalarRingNaturality R
-    (Profinite.padicIntegersRingObj l E.1) integral
+    (Profinite.padicIntegersRingObj l E.val) integral
   closure_natural : NativeScalarRingNaturality S (Profinite.padicAlgClRingObj l) closure
 
 namespace NativeScalarRingModel
@@ -92,9 +92,9 @@ def integralEquivalence {l : ℕ} [Fact l.Prime] {E : Index l (PadicAlgCl l)}
     (P : NativeScalarRingModel l E a) (T : Scheme.{u}) :
     pbcModules T (R.ring T) ≌
       Mod (Sheaf (ProEt.topology T) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj l E.1) T) :=
+        (condensedRingObj (Profinite.padicIntegersRingObj l E.val) T) :=
   (CondensedRing.ringModuleEquivalenceOfIso T (P.integral T).symm).trans
-    (InternalModuleOperations.equivalence (Profinite.padicIntegersRingObj l E.1) T).symm
+    (InternalModuleOperations.equivalence (Profinite.padicIntegersRingObj l E.val) T).symm
 
 /-- The native-to-condensed module equivalence constructed from the supplied ring isomorphism. -/
 def closureEquivalence {l : ℕ} [Fact l.Prime] {E : Index l (PadicAlgCl l)}
@@ -218,34 +218,34 @@ private theorem nativeScalarChartValue (l : ℕ) [Fact l.Prime] [NativeRings.{u}
       (W : T.ProEtᵒᵖ) (s : (condensedRingObj (Profinite.continuousMapRingObj F) T).obj.obj W)
       (x : W.unop.left),
       (((((upperStarFromPoint T).map (Profinite.padicSubfieldRingObjToPadicAlgCl l F) ≫
-        (θ T).hom).hom.app W) s).down.1 x) =
+        (θ T).hom).hom.app W) s).down.val x) =
         (((chartComparison T F).hom.app W s).down x : PadicAlgCl l))
     (T : Scheme.{u}) (W : T.ProEtᵒᵖ)
-    (s : (InternalModuleOperations.ring (Profinite.padicIntegersRingObj l E.1) T).obj.obj W)
+    (s : (InternalModuleOperations.ring (Profinite.padicIntegersRingObj l E.val) T).obj.obj W)
     (x : W.unop.left) :
-    letI := PadicAlgCl.normedFieldOfAlgebra l E.1
-    (((θ T).hom.hom.app W ((nativeScalarSectionMap l E T).hom.app W s)).down.1 x) =
-      (((chartComparison T (PadicAlgCl.integers l E.1)).hom.app W s).down x : E.1) := by
-  let := PadicAlgCl.normedFieldOfAlgebra l E.1
+    letI := PadicAlgCl.normedFieldOfAlgebra l E.val
+    (((θ T).hom.hom.app W ((nativeScalarSectionMap l E T).hom.app W s)).down.val x) =
+      (((chartComparison T (PadicAlgCl.integers l E.val)).hom.app W s).down x : E.val) := by
+  let := PadicAlgCl.normedFieldOfAlgebra l E.val
   have h := hchart T E W
     ((coefficientMap (padicIntegersRingObjToContinuousMapRingObj l E) T).hom.app W s) x
-  have hn := chartComparison_naturality T (PadicAlgCl.integers l E.1) E.1
-    (PadicAlgCl.integers l E.1).toSubring.subtype continuous_subtypeVal
+  have hn := chartComparison_naturality T (PadicAlgCl.integers l E.val) E.val
+    (PadicAlgCl.integers l E.val).toSubring.subtype continuous_subtypeVal
   have hn' := ConcreteCategory.congr_hom
     (congr_app (congrArg (fun f : condensedRingObj
-      (Profinite.continuousMapRingObj (PadicAlgCl.integers l E.1)) T ⟶
+      (Profinite.continuousMapRingObj (PadicAlgCl.integers l E.val)) T ⟶
       (sheafCompose (ProEt.topology T) (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj
-        (continuousMapRingSheaf T E.1) ↦ f.hom) hn) W) s
+        (continuousMapRingSheaf T E.val) ↦ f.hom) hn) W) s
   change (((θ T).hom.hom.app W
     ((coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl l E) T).hom.app W
       ((coefficientMap
-        (padicIntegersRingObjToContinuousMapRingObj l E) T).hom.app W s))).down.1 x) = _
+        (padicIntegersRingObjToContinuousMapRingObj l E) T).hom.app W s))).down.val x) = _
   change (((θ T).hom.hom.app W
     ((coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl l E) T).hom.app W
       ((coefficientMap
-        (padicIntegersRingObjToContinuousMapRingObj l E) T).hom.app W s))).down.1 x) = _ at h
+        (padicIntegersRingObjToContinuousMapRingObj l E) T).hom.app W s))).down.val x) = _ at h
   rw [h]
-  exact congrArg (fun t : ULift.{u + 1} C(W.unop.left, E.1) ↦ (t.down x : PadicAlgCl l)) hn'
+  exact congrArg (fun t : ULift.{u + 1} C(W.unop.left, E.val) ↦ (t.down x : PadicAlgCl l)) hn'
 
 /-- The completed/native coefficient change has a natural ordinary ring presentation. -/
 theorem exists_nativeScalarRingModel
