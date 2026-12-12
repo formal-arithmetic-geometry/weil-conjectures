@@ -83,7 +83,7 @@ theorem squareCompatible_boundedConstructibleLowerShriekComp_extendScalars :
     NatTrans.SquareCompatible (boundedConstructibleLowerShriekExtendScalarsIso ℓ E (f ≫ g))
       (Functor.pasteSquareIso (boundedConstructibleLowerShriekExtendScalarsIso ℓ E f)
         (boundedConstructibleLowerShriekExtendScalarsIso ℓ E g))
-      (boundedConstructibleLowerShriekComp_padicIntegers ℓ E.1 f g).hom
+      (boundedConstructibleLowerShriekComp_padicIntegers ℓ E.val f g).hom
       (boundedConstructibleLowerShriekComp ℓ E f g).hom :=
   (squareCompatible_lowerShriekComp_extendScalars ℓ E k f g).of_eq_natTrans rfl
     (congrArg Iso.hom (boundedConstructibleLowerShriekComp_eq_lowerShriekComp ℓ E f g).symm)
@@ -94,27 +94,27 @@ the extension of scalars `T` along `𝒪_E ⟶ E`, the comparison
 `R(f ≫ g)^! ≅ Rg^! ⋙ Rf^!` over `E` equals the composition isomorphism over `𝒪_E` followed by the
 comparisons for `g` and for `f`. -/
 theorem boundedConstructibleUpperShriekComp_extendScalars
-    (K : Dᵇc(S.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (K : Dᵇc(S.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     (boundedConstructibleExtendScalars X.left ℓ E).map
-        ((boundedConstructibleUpperShriekComp_padicIntegers ℓ E.1 f g).hom.app K) ≫
+        ((boundedConstructibleUpperShriekComp_padicIntegers ℓ E.val f g).hom.app K) ≫
       (boundedConstructibleUpperShriekExtendScalars ℓ E f).app
-        ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 g).obj K) ≫
+        ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val g).obj K) ≫
       (ContinuousMapRingObj.boundedConstructibleUpperShriek ℓ E f).map
         ((boundedConstructibleUpperShriekExtendScalars ℓ E g).app K) =
     (boundedConstructibleUpperShriekExtendScalars ℓ E (f ≫ g)).app K ≫
       (boundedConstructibleUpperShriekComp ℓ E f g).hom.app
         ((boundedConstructibleExtendScalars S.left ℓ E).obj K) :=
   mateEquiv_inv_app_comp_conjugateIsoEquiv'
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 g)
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 (f ≫ g))
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val g)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val (f ≫ g))
     (ContinuousMapRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f)
     (ContinuousMapRingObj.boundedConstructibleUpperShriekAdjunction ℓ E g)
     (ContinuousMapRingObj.boundedConstructibleUpperShriekAdjunction ℓ E (f ≫ g))
     (boundedConstructibleLowerShriekExtendScalarsIso ℓ E f)
     (boundedConstructibleLowerShriekExtendScalarsIso ℓ E g)
     (boundedConstructibleLowerShriekExtendScalarsIso ℓ E (f ≫ g))
-    (boundedConstructibleLowerShriekComp_padicIntegers ℓ E.1 f g)
+    (boundedConstructibleLowerShriekComp_padicIntegers ℓ E.val f g)
     (boundedConstructibleLowerShriekComp ℓ E f g)
     (squareCompatible_boundedConstructibleLowerShriekComp_extendScalars ℓ E f g)
     (boundedConstructibleUpperShriekExtendScalars_eq_mateEquiv ℓ E f)
@@ -131,14 +131,14 @@ theorem squareCompatible_boundedConstructibleLowerShriekComp_integersToPadicAlgC
       (boundedConstructibleLowerShriekIntegersToPadicAlgClIso ℓ E (f ≫ g)).symm
       (Functor.pasteSquareIso (boundedConstructibleLowerShriekIntegersToPadicAlgClIso ℓ E f).symm
         (boundedConstructibleLowerShriekIntegersToPadicAlgClIso ℓ E g).symm)
-      (boundedConstructibleLowerShriekComp_padicIntegers ℓ E.1 f g).hom
+      (boundedConstructibleLowerShriekComp_padicIntegers ℓ E.val f g).hom
       (boundedConstructibleLowerShriekComp_padicAlgCl ℓ f g).hom := by
   intro M
   have H := NatTrans.SquareCompatible.hom_app_comp_of_comp_paste
     (squareCompatible_lowerShriekComp_extendScalars ℓ E k f g)
     (squareCompatible_lowerShriekComp_toPadicAlgCl ℓ E k f g) M
   have e₁ := boundedConstructibleLowerShriekIntegersToPadicAlgClIso_inv_app ℓ E g
-    ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 f).obj M)
+    ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val f).obj M)
   have e₂ := boundedConstructibleLowerShriekIntegersToPadicAlgClIso_inv_app ℓ E f M
   have e₃ := boundedConstructibleLowerShriekIntegersToPadicAlgClIso_inv_app ℓ E (f ≫ g) M
   rw [Functor.pasteSquareIso_hom_app]
@@ -148,7 +148,7 @@ theorem squareCompatible_boundedConstructibleLowerShriekComp_integersToPadicAlgC
 /-- The comparison for `f^!` along `𝒪_E ⟶ ℚ̄_ℓ` as the mate of the inverse of a two-square. -/
 lemma boundedConstructibleUpperShriekIntegersToPadicAlgCl_eq_mateEquiv_symm_inv :
     boundedConstructibleUpperShriekIntegersToPadicAlgCl ℓ E f =
-      mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
+      mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f)
         (boundedConstructibleUpperShriekAdjunction ℓ f)
         (TwoSquare.mk _ _ _ _
           (boundedConstructibleLowerShriekIntegersToPadicAlgClIso ℓ E f).symm.inv) :=
@@ -160,11 +160,11 @@ For the extension of scalars `T` along `𝒪_E ⟶ ℚ̄_ℓ`, the comparison
 `R(f ≫ g)^! ≅ Rg^! ⋙ Rf^!` over `ℚ̄_ℓ` equals the composition isomorphism over `𝒪_E` followed
 by the comparisons for `g` and for `f`. -/
 theorem boundedConstructibleUpperShriekComp_integersToPadicAlgCl
-    (K : Dᵇc(S.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (K : Dᵇc(S.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     (boundedConstructibleExtendScalars X.left ℓ E ⋙ boundedConstructibleToPadicAlgCl X.left ℓ E).map
-        ((boundedConstructibleUpperShriekComp_padicIntegers ℓ E.1 f g).hom.app K) ≫
+        ((boundedConstructibleUpperShriekComp_padicIntegers ℓ E.val f g).hom.app K) ≫
       (boundedConstructibleUpperShriekIntegersToPadicAlgCl ℓ E f).app
-        ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 g).obj K) ≫
+        ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val g).obj K) ≫
       (boundedConstructibleUpperShriek ℓ f).map
         ((boundedConstructibleUpperShriekIntegersToPadicAlgCl ℓ E g).app K) =
     (boundedConstructibleUpperShriekIntegersToPadicAlgCl ℓ E (f ≫ g)).app K ≫
@@ -172,23 +172,23 @@ theorem boundedConstructibleUpperShriekComp_integersToPadicAlgCl
         ((boundedConstructibleExtendScalars S.left ℓ E ⋙
           boundedConstructibleToPadicAlgCl S.left ℓ E).obj K) := by
   have h := mateEquiv_inv_app_comp_conjugateIsoEquiv
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 g)
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 (f ≫ g))
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val g)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val (f ≫ g))
     (boundedConstructibleUpperShriekAdjunction ℓ f) (boundedConstructibleUpperShriekAdjunction ℓ g)
     (boundedConstructibleUpperShriekAdjunction ℓ (f ≫ g))
     (boundedConstructibleLowerShriekIntegersToPadicAlgClIso ℓ E f).symm
     (boundedConstructibleLowerShriekIntegersToPadicAlgClIso ℓ E g).symm
     (boundedConstructibleLowerShriekIntegersToPadicAlgClIso ℓ E (f ≫ g)).symm
-    (boundedConstructibleLowerShriekComp_padicIntegers ℓ E.1 f g)
+    (boundedConstructibleLowerShriekComp_padicIntegers ℓ E.val f g)
     (boundedConstructibleLowerShriekComp_padicAlgCl ℓ f g)
     (squareCompatible_boundedConstructibleLowerShriekComp_integersToPadicAlgCl ℓ E f g) K
-  have hU : boundedConstructibleUpperShriekComp_padicIntegers ℓ E.1 f g =
+  have hU : boundedConstructibleUpperShriekComp_padicIntegers ℓ E.val f g =
       conjugateIsoEquiv
-        (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 (f ≫ g))
-        ((PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f).comp
-          (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 g))
-        (boundedConstructibleLowerShriekComp_padicIntegers ℓ E.1 f g).symm := rfl
+        (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val (f ≫ g))
+        ((PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f).comp
+          (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val g))
+        (boundedConstructibleLowerShriekComp_padicIntegers ℓ E.val f g).symm := rfl
   have hUₜ : boundedConstructibleUpperShriekComp_padicAlgCl ℓ f g =
       conjugateIsoEquiv (boundedConstructibleUpperShriekAdjunction ℓ (f ≫ g))
         ((boundedConstructibleUpperShriekAdjunction ℓ f).comp

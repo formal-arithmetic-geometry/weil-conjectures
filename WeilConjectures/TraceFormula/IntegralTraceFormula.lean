@@ -126,19 +126,20 @@ lemma eq_zero_of_pointModExtendScalars_map_eq_zero [IsSepClosed k]
     (u : 𝟙_ (PointModIntegral ℓ k E) ⟶ 𝟙_ (PointModIntegral ℓ k E))
     (h : (pointModExtendScalars ℓ k E).map u = 0) : u = 0 := by
   obtain ⟨r, hr⟩ := surjective_pointIntegersUnitEndRingHom ℓ k E (End.of u)
-  have h₁ := pointModExtendScalarsUnitIso_inv_comp_map ℓ k E (shrinkRingEquiv ℓ E.1 r)
-  have hu : (pointIntegersScalarsOp ℓ k E (shrinkRingEquiv ℓ E.1 r)).unop.asHom = u :=
+  have h₁ := pointModExtendScalarsUnitIso_inv_comp_map ℓ k E (shrinkRingEquiv ℓ E.val r)
+  have hu : (pointIntegersScalarsOp ℓ k E (shrinkRingEquiv ℓ E.val r)).unop.asHom = u :=
     congrArg End.asHom ((congrArg (pointIntegersUnitEndRingHom ℓ k E)
-      ((shrinkRingEquiv ℓ E.1).symm_apply_apply r)).trans hr)
+      ((shrinkRingEquiv ℓ E.val).symm_apply_apply r)).trans hr)
   rw [hu, h, Limits.comp_zero, eq_comm, Preadditive.IsIso.comp_right_eq_zero] at h₁
-  have h₂ : pointUnitEndRingHom ℓ k (integersToULift ℓ E.1 (shrinkRingEquiv ℓ E.1 r)).down = 0 := by
+  have h₂ : pointUnitEndRingHom ℓ k (integersToULift ℓ E.val (shrinkRingEquiv ℓ E.val r)).down =
+      0 := by
     apply End.ext
     rw [End.zero_asHom]
     exact h₁
-  have h₃ : integersToULift ℓ E.1 (shrinkRingEquiv ℓ E.1 r) = 0 :=
+  have h₃ : integersToULift ℓ E.val (shrinkRingEquiv ℓ E.val r) = 0 :=
     ULift.ext ((injective_iff_map_eq_zero _).1 (bijective_pointUnitEndRingHom ℓ k).1 _ h₂)
-  have hr0 : r = 0 := (map_eq_zero_iff _ (shrinkRingEquiv ℓ E.1).injective).1
-    ((injective_iff_map_eq_zero _).1 (integersToULift_injective ℓ E.1) _ h₃)
+  have hr0 : r = 0 := (map_eq_zero_iff _ (shrinkRingEquiv ℓ E.val).injective).1
+    ((injective_iff_map_eq_zero _).1 (integersToULift_injective ℓ E.val) _ h₃)
   rw [hr0, map_zero] at hr
   exact (congrArg End.asHom hr).symm
 
@@ -227,15 +228,15 @@ comparison `T RΓ_c ≅ RΓ_c T`, the extension of scalars of `RΓ_c(X, v) ∘ h
 the coefficient map `Lh^* T K ≅ T Lh^* K --T v--> T K`. -/
 theorem integersToPadicAlgCl_map_compactPullback_app_comp {h : X ⟶ X} [IsProper h.left]
     (K : Dᵇc(X.left)⟦𝒪⟧) (v : (boundedConstructibleUpperStar 𝒪 ℓ h).obj K ⟶ K) :
-    (𝐓 (point k)).map ((PadicIntegersRingObj.compactPullback ℓ E.1 h).app K ≫
-          (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 (toPoint X)).map v) ≫
+    (𝐓 (point k)).map ((PadicIntegersRingObj.compactPullback ℓ E.val h).app K ≫
+          (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val (toPoint X)).map v) ≫
         (lowerShriekIntegersToPadicAlgClIso ℓ E (toPoint X)).hom.app K =
       (lowerShriekIntegersToPadicAlgClIso ℓ E (toPoint X)).hom.app K ≫
         (compactPullback ℓ h).app ((𝐓 X).obj K) ≫
           (boundedConstructibleLowerShriek ℓ (toPoint X)).map
             ((boundedConstructibleUpperStarIntegersToPadicAlgClIso ℓ E h).inv.app K ≫
               (𝐓 X).map v) := by
-  refine map_compactPullback_comp_aux (PadicIntegersRingObj.compactPullback ℓ E.1 h)
+  refine map_compactPullback_comp_aux (PadicIntegersRingObj.compactPullback ℓ E.val h)
     (compactPullback ℓ h) (boundedConstructibleUpperStarIntegersToPadicAlgClIso ℓ E h)
     (lowerShriekIntegersToPadicAlgClIso ℓ E (toPoint X)) K ?_ v
   set_option maxRecDepth 20000 in
@@ -251,15 +252,16 @@ tr_{𝒪_E}(RΓ_c(X, θ) ∘ Φ^♯ | RΓ_c(X, K)) = ∑_{x ∈ X(k), Φ x = x} 
 theorem PadicIntegersRingObj.trace_compactPullback_comp_eq_sum [IsSepClosed k] {Φ : X ⟶ X}
     [IsProper Φ.left] (hΦ : TraceFormulaHolds ℓ Φ) (K : Dᵇc(X.left)⟦𝒪⟧)
     (θ : (boundedConstructibleUpperStar 𝒪 ℓ Φ).obj K ⟶ K)
-    [HasRightDual ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 (toPoint X)).obj K)]
+    [HasRightDual ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val (toPoint X)).obj
+        K)]
     [∀ x : RationalPoint X, HasRightDual ((boundedConstructibleUpperStar 𝒪 ℓ x).obj K)]
     [Fintype {x : RationalPoint X // x ≫ Φ = x}] :
-    trace ((PadicIntegersRingObj.compactPullback ℓ E.1 Φ).app K ≫
-        (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 (toPoint X)).map θ) =
+    trace ((PadicIntegersRingObj.compactPullback ℓ E.val Φ).app K ≫
+        (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val (toPoint X)).map θ) =
       ∑ x : {x : RationalPoint X // x ≫ Φ = x},
-        trace (PadicIntegersRingObj.graphStalkMap K Φ θ x.1 x.2) := by
+        trace (PadicIntegersRingObj.graphStalkMap K Φ θ x.val x.property) := by
   let T := 𝐓 (point k)
-  let A := (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 (toPoint X)).obj K
+  let A := (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val (toPoint X)).obj K
   let eG := (lowerShriekIntegersToPadicAlgClIso ℓ E (toPoint X)).app K
   let ψ := (boundedConstructibleUpperStarIntegersToPadicAlgClIso ℓ E Φ).inv.app K ≫ (𝐓 X).map θ
   let : ExactPairing (T.obj A) (T.obj Aᘁ) := ExactPairing.map T A Aᘁ
@@ -286,25 +288,28 @@ theorem PadicIntegersRingObj.trace_compactPullback_comp_eq_sum [IsSepClosed k] {
     ⟨T.obj ((boundedConstructibleUpperStar 𝒪 ℓ x).obj K)ᘁ⟩
   have hG : trace ((CondensedRing.compactPullback ℓ Φ).app ((𝐓 X).obj K) ≫
         (CondensedRing.boundedConstructibleLowerShriek ℓ (toPoint X)).map ψ) =
-      (T.unitEndRingHom (.of (trace ((PadicIntegersRingObj.compactPullback ℓ E.1 Φ).app K ≫
-        (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 (toPoint X)).map θ)))).asHom :=
+      (T.unitEndRingHom (.of (trace ((PadicIntegersRingObj.compactPullback ℓ E.val Φ).app K ≫
+        (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val (toPoint X)).map
+            θ)))).asHom :=
     T.trace_eq_unitEndRingHom_trace _ _ eG
       (integersToPadicAlgCl_map_compactPullback_app_comp ℓ E K θ)
   have hS : ∀ x : {x : RationalPoint X // x ≫ Φ = x},
-      trace (Correspondence.graphStalkMap ((𝐓 X).obj K) Φ ψ x.1 x.2) =
-        (T.unitEndRingHom (.of (trace (PadicIntegersRingObj.graphStalkMap K Φ θ x.1 x.2)))).asHom :=
+      trace (Correspondence.graphStalkMap ((𝐓 X).obj K) Φ ψ x.val x.property) =
+        (T.unitEndRingHom (.of (trace (PadicIntegersRingObj.graphStalkMap K Φ θ x.val
+            x.property)))).asHom :=
     fun x ↦ T.trace_eq_unitEndRingHom_trace _ _
-      ((boundedConstructibleUpperStarIntegersToPadicAlgClIso ℓ E x.1).app K)
-      (integersToPadicAlgCl_map_graphStalkMap ℓ E K θ x.1 x.2)
-  have key : T.unitEndRingHom (.of (trace ((PadicIntegersRingObj.compactPullback ℓ E.1 Φ).app K ≫
-        (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 (toPoint X)).map θ))) =
+      ((boundedConstructibleUpperStarIntegersToPadicAlgClIso ℓ E x.val).app K)
+      (integersToPadicAlgCl_map_graphStalkMap ℓ E K θ x.val x.property)
+  have key : T.unitEndRingHom (.of (trace ((PadicIntegersRingObj.compactPullback ℓ E.val Φ).app K ≫
+        (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val (toPoint X)).map θ))) =
       T.unitEndRingHom (∑ x : {x : RationalPoint X // x ≫ Φ = x},
-        .of (trace (PadicIntegersRingObj.graphStalkMap K Φ θ x.1 x.2))) := by
+        .of (trace (PadicIntegersRingObj.graphStalkMap K Φ θ x.val x.property))) := by
     have hQ := hΦ ((𝐓 X).obj K) ψ
     have hsum : T.unitEndRingHom (∑ x : {x : RationalPoint X // x ≫ Φ = x},
-          .of (trace (PadicIntegersRingObj.graphStalkMap K Φ θ x.1 x.2))) =
+          .of (trace (PadicIntegersRingObj.graphStalkMap K Φ θ x.val x.property))) =
         ∑ x : {x : RationalPoint X // x ≫ Φ = x},
-          T.unitEndRingHom (.of (trace (PadicIntegersRingObj.graphStalkMap K Φ θ x.1 x.2))) :=
+          T.unitEndRingHom (.of (trace (PadicIntegersRingObj.graphStalkMap K Φ θ x.val
+              x.property))) :=
       map_sum T.unitEndRingHom.toAddMonoidHom _ _
     apply End.ext
     exact hG.symm.trans (hQ.trans ((Finset.sum_congr rfl fun x _ ↦ hS x).trans
@@ -329,11 +334,12 @@ theorem PadicIntegersRingObj.trace_frobeniusCompactOperator_eq_sum [IsAlgClosed 
     (hΦ : IsModelFrobenius Φ f₀ p) [IsProper Φ.left] (K : Dᵇc(X.left)⟦𝒪⟧)
     (θ : (boundedConstructibleUpperStar 𝒪 ℓ Φ).obj K ⟶ K) {m : ℕ} (hm : 1 ≤ m)
     [Fintype (FixedPoint Φ m)]
-    [HasRightDual ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 (toPoint X)).obj K)]
+    [HasRightDual ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val (toPoint X)).obj
+        K)]
     [∀ x : RationalPoint X, HasRightDual ((boundedConstructibleUpperStar 𝒪 ℓ x).obj K)] :
-    trace (PadicIntegersRingObj.frobeniusCompactOperator ℓ E.1 θ m) =
+    trace (PadicIntegersRingObj.frobeniusCompactOperator ℓ E.val θ m) =
       ∑ x : FixedPoint Φ m, trace (PadicIntegersRingObj.graphStalkMap K (frobeniusIterate Φ m)
-        (frobeniusCoefficientIterate θ m) x.1 x.2) := by
+        (frobeniusCoefficientIterate θ m) x.val x.property) := by
   obtain ⟨k₁, _, _, _, _, _, hcard⟩ := exists_finiteField_natCard_eq_pow k₀ k (m := m) (by omega)
   exact PadicIntegersRingObj.trace_compactPullback_comp_eq_sum ℓ E
     (traceFormulaHolds_of_isModelFrobenius (hΦ.fieldChange (k₁ := k₁) hcard)) K

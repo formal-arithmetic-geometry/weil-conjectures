@@ -53,7 +53,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
 set_option quotPrecheck false in
 local notation "𝔼" => Profinite.continuousMapRingObj E.1
 
-variable {K : BoundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.1) X.left)}
+variable {K : BoundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.val) X.left)}
 
 variable (k) in
 /-- The composition isomorphism of `Rf_!` on bounded constructible `E`-complexes is the one of

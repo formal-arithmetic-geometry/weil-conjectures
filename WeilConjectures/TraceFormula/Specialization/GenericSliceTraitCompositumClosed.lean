@@ -180,7 +180,7 @@ theorem compositumSepMap_mem_range_algebraMap [IsSepClosed k'] (hD : D.HasResidu
       τ.commutes ⟨D.a r, subset_adjoin _ _ ⟨r, rfl⟩⟩
     have hσ' (m : D.toSliceTrait.Ω) : σ (D.sliceωK m) = D.sliceωK (τ m) := hσ m
     apply D.sliceωK.injective
-    rw [← hσ', hxy, algHom_apply_eq_of_mem_compositum τ σ hσ' y y.2]
+    rw [← hσ', hxy, algHom_apply_eq_of_mem_compositum τ σ hσ' y y.property]
   let := D.toSliceTrait.a.toAlgebra
   have : FaithfulSMul D.toSliceTrait.R D.toSliceTrait.Ω :=
     (faithfulSMul_iff_algebraMap_injective _ _).2 D.injective_a
@@ -191,7 +191,7 @@ theorem compositumSepMap_mem_range_algebraMap [IsSepClosed k'] (hD : D.HasResidu
   have hz : IsSeparable D.toSliceTrait.compositum z := by
     unfold IsSeparable
     rw [minpoly_eq]
-    exact mem_separableClosure_iff.1 x.2
+    exact mem_separableClosure_iff.1 x.property
   obtain ⟨c, hc⟩ := (Normal.isPurelyInseparable_fixedField (F := D.toSliceTrait.compositum)
     (E := D.toSliceTrait.Ω)).inseparable _ z hz
   exact ⟨c, Subtype.ext (congrArg (fun w : fixedField _ ↦ (w : D.toSliceTrait.Ω)) hc)⟩

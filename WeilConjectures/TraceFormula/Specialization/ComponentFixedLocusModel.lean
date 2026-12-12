@@ -52,8 +52,8 @@ include hb in
 /-- Functions vanishing at `x` pull back along `B ⊂ F ⊂ C ⟶ X` to functions vanishing at `b`. -/
 lemma map_siteIdeal_le_ker_component_comp_c₁ :
     ∀ ⦃U' : B.left.AffineZariskiSite⦄ ⦃U : X.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ (j ≫ F.ι ≫ c.c₁).left ⁻¹ᵁ U.1),
-      ((y ≫ c.c₁).left.ker.siteIdeal U).map ((j ≫ F.ι ≫ c.c₁).left.appLE U.1 U'.1 hU).hom ≤
+      (hU : U'.val ≤ (j ≫ F.ι ≫ c.c₁).left ⁻¹ᵁ U.val),
+      ((y ≫ c.c₁).left.ker.siteIdeal U).map ((j ≫ F.ι ≫ c.c₁).left.appLE U.val U'.val hU).hom ≤
         b.left.ker.siteIdeal U' :=
   map_siteIdeal_ker_le_of_comp_eq _ (by rw [← hb]; simp only [Category.assoc])
 

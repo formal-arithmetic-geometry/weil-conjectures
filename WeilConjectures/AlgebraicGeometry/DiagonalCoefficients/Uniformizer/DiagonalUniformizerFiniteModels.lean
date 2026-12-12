@@ -38,38 +38,38 @@ attribute [local irreducible] quotientLine quotientLineMap derivedScalars
 WeilConjectures.SixFunctors.Integral.IntegralModelsGenerators, specialized to the present
 quotient. -/
 private theorem finiteModels_residue_discrete (ℓ : ℕ) [Fact ℓ.Prime]
-    (E : PadicAlgCl.FiniteIntermediateField ℓ) (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1))
+    (E : PadicAlgCl.FiniteIntermediateField ℓ) (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val))
     (n : ℕ) : DiscreteTopology (completedResidue ℓ E π n) := by
   have hp : π ≠ 0 := by
     intro h
-    apply PadicAlgCl.maximalIdeal_integers_ne_bot ℓ E.1
+    apply PadicAlgCl.maximalIdeal_integers_ne_bot ℓ E.val
     rw [← hπ, h, Ideal.span_singleton_zero]
   let q := π ^ (n + 1)
-  have hq : (q.val : E.1) ≠ 0 := by
+  have hq : (q.val : E.val) ≠ 0 := by
     exact_mod_cast pow_ne_zero (n + 1) hp
-  let I : Ideal (PadicAlgCl.integers ℓ E.1) := (Ideal.span {π}) ^ (n + 1)
-  have hopen : IsOpen (I : Set (PadicAlgCl.integers ℓ E.1)) := by
+  let I : Ideal (PadicAlgCl.integers ℓ E.val) := (Ideal.span {π}) ^ (n + 1)
+  have hopen : IsOpen (I : Set (PadicAlgCl.integers ℓ E.val)) := by
     apply I.toAddSubgroup.isOpen_of_mem_nhds (g := 0)
-    have ho : IsOpen ((fun x : PadicAlgCl.integers ℓ E.1 ↦ (x : E.1)) ⁻¹'
-        Metric.ball 0 ‖(q : E.1)‖) :=
+    have ho : IsOpen ((fun x : PadicAlgCl.integers ℓ E.val ↦ (x : E.val)) ⁻¹'
+        Metric.ball 0 ‖(q : E.val)‖) :=
       Metric.isOpen_ball.preimage continuous_subtypeVal
     apply Filter.mem_of_superset (ho.mem_nhds (by
-      change dist (0 : E.1) 0 < ‖(q : E.1)‖
+      change dist (0 : E.val) 0 < ‖(q : E.val)‖
       simpa only [dist_self] using norm_pos_iff.mpr hq))
     intro x hx
-    have hx' : ‖(x : E.1)‖ < ‖(q : E.1)‖ := by
-      change dist (x : E.1) 0 < ‖(q : E.1)‖ at hx
+    have hx' : ‖(x : E.val)‖ < ‖(q : E.val)‖ := by
+      change dist (x : E.val) 0 < ‖(q : E.val)‖ at hx
       simpa only [dist_zero_right] using hx
-    have hdiv : (x : E.1) / q ∈ PadicAlgCl.integers ℓ E.1 := by
-      change ‖(x : E.1) / q‖₊ ≤ 1
+    have hdiv : (x : E.val) / q ∈ PadicAlgCl.integers ℓ E.val := by
+      change ‖(x : E.val) / q‖₊ ≤ 1
       rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnNorm, norm_div]
       exact (div_le_one (norm_pos_iff.mpr hq)).2 hx'.le
     change x ∈ (Ideal.span {π}) ^ (n + 1)
     rw [Ideal.span_singleton_pow, Ideal.mem_span_singleton]
-    refine ⟨⟨(x : E.1) / q, hdiv⟩, ?_⟩
+    refine ⟨⟨(x : E.val) / q, hdiv⟩, ?_⟩
     apply Subtype.ext
-    change (x : E.1) = (q : E.1) * ((x : E.1) / q)
+    change (x : E.val) = (q : E.val) * ((x : E.val) / q)
     exact (mul_div_cancel₀ _ hq).symm
   exact QuotientAddGroup.discreteTopology hopen
 

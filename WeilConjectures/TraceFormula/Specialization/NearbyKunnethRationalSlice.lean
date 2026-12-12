@@ -79,25 +79,25 @@ private lemma exists_tensor_isGE_of_boundedConstructible
     [TopologicalSpace.NoetherianSpace Z]
     {f₁ : Z ⟶ X} {f₂ : Z ⟶ Y} (E : PadicAlgCl.FiniteIntermediateField ℓ)
     {A₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))}
-    (hA₀ : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) A₀)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))}
+    (hA₀ : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) A₀)
     {B₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y))}
-    (hB₀ : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y) B₀) :
-    ∃ c : ℤ, (L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj A₀ ⊗
-      L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj B₀).IsGE c := by
-  have hAB : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Z)
-      (L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj A₀ ⊗
-        L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj B₀) :=
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y))}
+    (hB₀ : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y) B₀) :
+    ∃ c : ℤ, (L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj A₀ ⊗
+      L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj B₀).IsGE c := by
+  have hAB : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Z)
+      (L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj A₀ ⊗
+        L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj B₀) :=
     boundedConstructible_tensorObj
-      (PadicIntegersRingObj.lisseHypotheses ℓ E.1).toLisseTensorHypotheses
+      (PadicIntegersRingObj.lisseHypotheses ℓ E.val).toLisseTensorHypotheses
       (boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ f₁ A₀ hA₀)
       (boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ f₂ B₀ hB₀)
   exact hAB.1.1
 
 private lemma sliceKunnethFormula_padicAlgCl_isIso {n : ℕ}
     (h : ∀ E : PadicAlgCl.FiniteIntermediateField ℓ,
-      SliceKunnethFormula (Profinite.padicIntegersRingObj ℓ E.1) k' n) :
+      SliceKunnethFormula (Profinite.padicIntegersRingObj ℓ E.val) k' n) :
     SliceKunnethFormula (Profinite.padicAlgClRingObj ℓ) k' n := by
   refine ⟨?_⟩
   intro X Y Z X' Y' Z' M N P f₁ f₁' f₂ f₂' φ₁ φ₂ qM gM qN gN hM hN hpb hP hgen hX hY hZ b hb
@@ -108,18 +108,18 @@ private lemma sliceKunnethFormula_padicAlgCl_isIso {n : ℕ}
   rcases eB with ⟨eB⟩
   let s := baseChangeSpecialMap hP (φ₁.total ≫ b) (comp_coordinate_fst hb)
     (traitSlice (traitSliceCoord k')) (traitSlice_over (traitSliceCoord k'))
-  have h₀ : IsIso (L((s)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).map
-      (kunnethMap (Profinite.padicIntegersRingObj ℓ E.1) φ₁ φ₂ A₀.obj B₀.obj)) := by
-    exact (h E).isIso φ₁ φ₂ hM hN hpb hP hgen hX hY hZ hb hle h₁ h₂ heM heN A₀.2 B₀.2
+  have h₀ : IsIso (L((s)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).map
+      (kunnethMap (Profinite.padicIntegersRingObj ℓ E.val) φ₁ φ₂ A₀.obj B₀.obj)) := by
+    exact (h E).isIso φ₁ φ₂ hM hN hpb hP hgen hX hY hZ hb hle h₁ h₂ heM heN A₀.property B₀.property
   -- bounds below of `A₀`, `B₀` and of their external product
-  have ha : A₀.obj.IsGE A₀.2.1.1.choose := A₀.2.1.1.choose_spec
-  have ha' : B₀.obj.IsGE B₀.2.1.1.choose := B₀.2.1.1.choose_spec
-  have : A₀.obj.IsGE (min A₀.2.1.1.choose B₀.2.1.1.choose) :=
+  have ha : A₀.obj.IsGE A₀.property.1.1.choose := A₀.property.1.1.choose_spec
+  have ha' : B₀.obj.IsGE B₀.property.1.1.choose := B₀.property.1.1.choose_spec
+  have : A₀.obj.IsGE (min A₀.property.1.1.choose B₀.property.1.1.choose) :=
     DerivedCategory.TStructure.t.isGE_of_ge A₀.obj _ _ (min_le_left _ _)
-  have : B₀.obj.IsGE (min A₀.2.1.1.choose B₀.2.1.1.choose) :=
+  have : B₀.obj.IsGE (min A₀.property.1.1.choose B₀.property.1.1.choose) :=
     DerivedCategory.TStructure.t.isGE_of_ge B₀.obj _ _ (min_le_right _ _)
   obtain ⟨c, hc⟩ := exists_tensor_isGE_of_boundedConstructible E (X := X) (Y := Y) (Z := Z)
-    (f₁ := f₁) (f₂ := f₂) (A₀ := A₀.obj) (B₀ := B₀.obj) A₀.2 B₀.2
+    (f₁ := f₁) (f₂ := f₂) (A₀ := A₀.obj) (B₀ := B₀.obj) A₀.property B₀.property
   have : QuasiCompact M.j := MorphismProperty.of_isPullback hM.isPullback_j.flip inferInstance
   have : QuasiSeparated M.j := MorphismProperty.of_isPullback hM.isPullback_j.flip inferInstance
   have : QuasiCompact N.j := MorphismProperty.of_isPullback hN.isPullback_j.flip inferInstance
@@ -127,7 +127,7 @@ private lemma sliceKunnethFormula_padicAlgCl_isIso {n : ℕ}
   have : QuasiCompact P.j := MorphismProperty.of_isPullback hP.isPullback_j.flip inferInstance
   have : QuasiSeparated P.j := MorphismProperty.of_isPullback hP.isPullback_j.flip inferInstance
   have key := (isIso_map_map_map_kunnethMap_iff_padicAlgCl ℓ E φ₁ φ₂
-    s A₀.obj B₀.obj (min A₀.2.1.1.choose B₀.2.1.1.choose) c).1 (Functor.map_isIso _ _)
+    s A₀.obj B₀.obj (min A₀.property.1.1.choose B₀.property.1.1.choose) c).1 (Functor.map_isIso _ _)
   simpa only [s] using isIso_map_kunnethMap_of_iso _ _ φ₁ φ₂ eA.symm eB.symm key
 
 -- the Künneth maps of the derived categories of module objects are large terms
@@ -136,7 +136,7 @@ generic-slicing step holds with `𝒪_E`-coefficients in chart dimension `n` for
 subextension `E ⊆ ℚ̄_ℓ`, it holds with `ℚ̄_ℓ`-coefficients. -/
 theorem sliceKunnethFormula_padicAlgCl {n : ℕ}
     (h : ∀ E : PadicAlgCl.FiniteIntermediateField ℓ,
-      SliceKunnethFormula (Profinite.padicIntegersRingObj ℓ E.1) k' n) :
+      SliceKunnethFormula (Profinite.padicIntegersRingObj ℓ E.val) k' n) :
     SliceKunnethFormula (Profinite.padicAlgClRingObj ℓ) k' n :=
   sliceKunnethFormula_padicAlgCl_isIso h
 
@@ -147,27 +147,27 @@ subextension `E ⊆ ℚ̄_ℓ`, then the Künneth formula for proper models with
 in chart dimension `n` (`NearbyCyclesModel.ProperKunnethFormula`). -/
 theorem properKunnethFormula_padicAlgCl_of_integral {n : ℕ}
     (h : ∀ E : PadicAlgCl.FiniteIntermediateField ℓ,
-      KunnethFormula (Profinite.padicIntegersRingObj ℓ E.1) k' n) :
+      KunnethFormula (Profinite.padicIntegersRingObj ℓ E.val) k' n) :
     ProperKunnethFormula (Profinite.padicAlgClRingObj ℓ) k' n := by
   intro X Y Z X' Y' Z' M N P f₁ f₁' f₂ f₂' φ₁ φ₂ qM gM qN gN hM hN hpb hP hgen _ _ hX hY _ m₁ m₂
     hle h₁ h₂ eM heM eN heN A B hA hB
   obtain ⟨E, A₀, B₀, ⟨eA⟩, ⟨eB⟩⟩ :=
     ProEtale.exists_derivedExtendScalars_iso_integralModel_pair X Y ℓ ⟨A, hA⟩ ⟨B, hB⟩
-  have h₀ := h E φ₁ φ₂ hM hN hpb hP hgen hle h₁ h₂ heM heN A₀.2 B₀.2
+  have h₀ := h E φ₁ φ₂ hM hN hpb hP hgen hle h₁ h₂ heM heN A₀.property B₀.property
   -- bounds below of `A₀`, `B₀` and of their external product
-  obtain ⟨a, ha⟩ := A₀.2.1.1
-  obtain ⟨a', ha'⟩ := B₀.2.1.1
+  obtain ⟨a, ha⟩ := A₀.property.1.1
+  obtain ⟨a', ha'⟩ := B₀.property.1.1
   have : A₀.obj.IsGE (min a a') :=
     DerivedCategory.TStructure.t.isGE_of_ge A₀.obj _ _ (min_le_left a a')
   have : B₀.obj.IsGE (min a a') :=
     DerivedCategory.TStructure.t.isGE_of_ge B₀.obj _ _ (min_le_right a a')
-  have hAB : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Z)
-      (L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj A₀.obj ⊗
-        L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj B₀.obj) :=
+  have hAB : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Z)
+      (L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj A₀.obj ⊗
+        L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj B₀.obj) :=
     boundedConstructible_tensorObj
-      (PadicIntegersRingObj.lisseHypotheses ℓ E.1).toLisseTensorHypotheses
-      (boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ f₁ A₀.obj A₀.2)
-      (boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ f₂ B₀.obj B₀.2)
+      (PadicIntegersRingObj.lisseHypotheses ℓ E.val).toLisseTensorHypotheses
+      (boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ f₁ A₀.obj A₀.property)
+      (boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ f₂ B₀.obj B₀.property)
   obtain ⟨c, hc⟩ := hAB.1.1
   have : QuasiCompact M.j := MorphismProperty.of_isPullback hM.isPullback_j.flip inferInstance
   have : QuasiSeparated M.j := MorphismProperty.of_isPullback hM.isPullback_j.flip inferInstance
@@ -184,7 +184,7 @@ Künneth formula with `𝒪_E`-coefficients holds in chart dimension `n` for eve
 `E ⊆ ℚ̄_ℓ`, so does the one with `ℚ̄_ℓ`-coefficients. -/
 theorem kunnethFormula_padicAlgCl_of_integral {n : ℕ}
     (h : ∀ E : PadicAlgCl.FiniteIntermediateField ℓ,
-      KunnethFormula (Profinite.padicIntegersRingObj ℓ E.1) k' n) :
+      KunnethFormula (Profinite.padicIntegersRingObj ℓ E.val) k' n) :
     KunnethFormula (Profinite.padicAlgClRingObj ℓ) k' n := by
   intro X Y Z X' Y' Z' M N P f₁ f₁' f₂ f₂' φ₁ φ₂ qM gM qN gN hM hN hpb hP hgen m₁ m₂ hle h₁ h₂ eM
     heM eN heN A B hA hB

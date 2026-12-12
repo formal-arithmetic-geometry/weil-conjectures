@@ -126,7 +126,7 @@ theorem mem_range_of_isSeparable
   -- the inclusion `φ : B → R`
   obtain ⟨φ, hφ⟩ := IsIntegrallyClosed.exists_comp_eq_of_isIntegral (R := R) (K := F)
     ((algebraMap E F).comp (algebraMap B E)) fun b ↦
-      (b.2.map (IsScalarTower.toAlgHom R₁ E F)).tower_top
+      (b.property.map (IsScalarTower.toAlgHom R₁ E F)).tower_top
   have hφa (a : R₁) : φ (algebraMap R₁ B a) = algebraMap R₁ R a := by
     apply IsFractionRing.injective R F
     rw [← RingHom.comp_apply, hφ, RingHom.comp_apply, ← IsScalarTower.algebraMap_apply,

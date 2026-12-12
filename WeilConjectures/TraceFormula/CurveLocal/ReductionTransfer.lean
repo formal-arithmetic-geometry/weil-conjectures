@@ -87,14 +87,14 @@ variable (ℓ) in
 point `z` of the fixed locus, as an arrow of `D(𝒪_E)`. -/
 noncomputable def pointIntegralSupportedRestriction [IsSepClosed k] {c : Correspondence ℓ K}
     (F : c.FixedLocus) (z : RationalPoint F.F) (E : FiniteIntermediateField ℓ)
-    (M N : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
-    Arrow (DerivedCategory (ModuleCat.{u + 1} (Shrink.{u + 1} (integers ℓ E.1)))) :=
+    (M N : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
+    Arrow (DerivedCategory (ModuleCat.{u + 1} (Shrink.{u + 1} (integers ℓ E.val)))) :=
   Arrow.mk ((pointFiberFunctorIntegral ℓ k E).map
-    ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ z).map
+    ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ z).map
       (F.supportedRestrictionIntegral E
-        ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+        ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
             (prod.fst : X ⨯ X ⟶ X)).obj M ⊗
-          (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+          (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
             (prod.snd : X ⨯ X ⟶ X)).obj N))))
 
 /-- **The integral supported restriction reduces to classical supported restrictions**: for
@@ -110,11 +110,11 @@ theorem exists_reduction_pointIntegralSupportedRestriction [IsAlgClosed k]
     (v : (boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ
       (frobeniusIterate Φ m)).obj K ⟶ K)
     (F : (ofGraph K (frobeniusIterate Φ m) v).FixedLocus) (z : RationalPoint F.F)
-    (E : FiniteIntermediateField ℓ) (M N : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)
-    (hM : IsZero ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+    (E : FiniteIntermediateField ℓ) (M N : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)
+    (hM : IsZero ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
       (z ≫ F.ι)).obj M)) (n : ℕ) :
     ∃ (D : (frobeniusLocalModel hΦ hm v F z).CoefficientDatum ℓ)
-      (φ : Shrink.{u + 1} (integers ℓ E.1) →+* D.Λ)
+      (φ : Shrink.{u + 1} (integers ℓ E.val) →+* D.Λ)
       (πA : (pointIntegralSupportedRestriction ℓ F z E M N).left ⟶
         (ModuleCat.restrictScalars φ).mapDerivedCategory.obj D.source)
       (πB : (pointIntegralSupportedRestriction ℓ F z E M N).right ⟶

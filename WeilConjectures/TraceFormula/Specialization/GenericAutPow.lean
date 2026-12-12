@@ -108,7 +108,7 @@ lemma algEquiv_traitGenericFieldMap
       (traitGenericFieldMap k' K)).comp (algebraMap S (traitGenericField k')) =
       (traitGenericFieldMap k' K).comp (algebraMap S (traitGenericField k')) := by
     ext s
-    exact e.commutes ⟨_, subset_adjoin _ _ ⟨s, s.2, rfl⟩⟩
+    exact e.commutes ⟨_, subset_adjoin _ _ ⟨s, s.property, rfl⟩⟩
   exact RingHom.congr_fun
     (IsPurelyInseparable.injective_comp_algebraMap S (traitGenericField k') _ h) y
 
@@ -116,7 +116,7 @@ lemma algEquiv_traitGenericFieldMap
 noncomputable def toAlgEquivTraitGenericSepCompositum (σ : GenericAut k' K) :
     traitGenericField K ≃ₐ[traitGenericSepCompositum k' K] traitGenericField K :=
   .ofCommutes (toAlgEquiv σ).toRingEquiv fun x ↦
-    toAlgEquiv_apply_of_mem_traitGenericSepCompositum σ x.2
+    toAlgEquiv_apply_of_mem_traitGenericSepCompositum σ x.property
 
 @[simp]
 lemma toAlgEquivTraitGenericSepCompositum_apply (σ : GenericAut k' K)
