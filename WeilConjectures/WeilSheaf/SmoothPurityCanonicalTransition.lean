@@ -5,6 +5,7 @@ Authors: Claude
 -/
 module
 
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalOrientationReductionOrientation
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwistIntegersModPow
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTransitionCriterion
 public import WeilConjectures.SmoothPurity.OrientationTransitionShift
@@ -348,5 +349,72 @@ theorem canonicalIntegralOrientationCompatible_of_etaleReduction
     map_canonicalFiniteIntegralOrientationIso_comp_etaleReductionExtendScalarsIsoApp ℓ E f d
       (n + 1) (map_etaleReductionSmoothOrientationIso_comp_etaleReductionExtendScalarsIsoApp ℓ E f d
         (n + 1) (hT n) (hθ n))
+
+section Orientation
+
+attribute [local instance] HasCompactification.of_over
+
+omit [NeZero (ℓ : k)] in
+/-- **The étale orientations are compatible with the change of level** as soon as the three
+inputs of `Etale.map_dualizingComplexTwistShiftIso_reduction` hold for the reduction
+`𝒪_E ⧸ ℓⁿ⁺¹ ⟶ 𝒪_E ⧸ ℓⁿ` with its Tate shift datum `τ` and the identification
+`vω : Ψ ω_f ≅ ω'_f` induced by `β` (`etaleReductionDualizingComplexExtendScalarsIso`): the frame
+classes of the diagonal are preserved (`hframe`), the composition isomorphisms
+`RΔ^! ω_{p₁} ≅ Λ_X` correspond (`hε`), and the section invariant construction at the diagonal is
+preserved (`hL`). -/
+theorem etaleDualizingComplexTwistShiftCompatible_of_reduction (n : ℕ)
+    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 (n + 1)) X.left]
+    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 n) X.left]
+    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 (n + 1)) (pullback f.left f.left)]
+    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 n) (pullback f.left f.left)]
+    (hframe : ∀ F : (pullback.diagonal f.left).EtaleFrame d, IsOpenImmersion F.e →
+      (Etale.reductionSupportedCoefficientChange
+          (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n)
+          (Etale.integersModPowReductionTateShiftData ℓ E.1 n)).mapSupportedClass _
+        ((Etale.reductionSupportedCoefficientChange
+          (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n)
+          (Etale.integersModPowReductionTateShiftData ℓ E.1 n)).tateShiftIso F.U d)
+        (Etale.frameClass (integersModPowCoeff.{u} ℓ E.1 (n + 1)) F) =
+          Etale.frameClass (integersModPowCoeff.{u} ℓ E.1 n) F)
+    (hε : (integersModPowDerivedExtendScalars ℓ E.1 n X.left).map
+          (Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId
+            (integersModPowCoeff.{u} ℓ E.1 (n + 1)) (pullback.fst f.left f.left)
+            (pullback.diagonal f.left) (pullback.diagonal_fst f.left)).hom ≫
+        (Etale.derivedExtendScalarsConstantComplexIso
+          (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) X.left).hom =
+      ((Etale.derivedExtendScalarsUpperShriekMap
+          (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n)
+          (pullback.diagonal f.left)).app
+          (Etale.dualizingComplex (integersModPowCoeff.{u} ℓ E.1 (n + 1))
+            (pullback.fst f.left f.left)) ≫
+          (Etale.rightDerivedUpperShriek (integersModPowCoeff.{u} ℓ E.1 n)
+            (pullback.diagonal f.left)).map
+            (Etale.derivedExtendScalarsDualizingComplexPullbackFstIso
+              (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+              (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) f.left d
+              (etaleReductionDualizingComplexExtendScalarsIso ℓ E f n)).hom) ≫
+        (Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId
+          (integersModPowCoeff.{u} ℓ E.1 n) (pullback.fst f.left f.left)
+          (pullback.diagonal f.left) (pullback.diagonal_fst f.left)).hom)
+    (hL : (Etale.reductionSupportedCoefficientChange
+        (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+        (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n)
+        (Etale.integersModPowReductionTateShiftData ℓ E.1 n)).PreservesSectionInvariantIso
+      (pullback.diagonal f.left)) :
+    EtaleDualizingComplexTwistShiftCompatible ℓ E f d n := by
+  have : QuasiSeparatedSpace Y.left := quasiSeparatedSpace_of_quasiSeparated Y.hom
+  have : QuasiCompact f.left :=
+    HasCompactification.quasiCompact_of_locallyOfFiniteType f.left Y.hom
+  exact Etale.map_dualizingComplexTwistShiftIso_reduction
+    (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+    (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) f.left
+    (Etale.integersModPowReductionTateShiftData ℓ E.1 n) d Y.hom
+    (etaleReductionDualizingComplexExtendScalarsIso ℓ E f n) hframe hε hL
+
+end Orientation
 
 end AlgebraicGeometry.ProEtale.CondensedRing
