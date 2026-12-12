@@ -31,6 +31,16 @@ variable (l : ℕ) [Fact l.Prime] (Y : Scheme.{u})
   [DiagonalTraceLocalizations l Y]
   [DiagonalTraceLocalizations l (ProjectiveLine Y)]
 
+/-- The derived coefficient-unit comparison as an isomorphism. -/
+@[irreducible]
+def CompletedRealization.singleUnitIso (l : ℕ) [Fact l.Prime] (X : Scheme.{u})
+    [DiagonalTraceLocalizations l X] (e : CompletedRealization l X) :
+    e.F.mapDerivedCategory.obj (DiagonalTrace.completedUnit l X) ≅
+      unit (Profinite.continuousMapRingObj.{u} ℤ_[l]) X :=
+  (e.F.mapDerivedCategorySingleFunctor 0).app _ ≪≫
+    (by simpa only [Functor.comp_obj] using
+      (DerivedCategory.singleFunctor _ 0).mapIso e.unitIso)
+
 section AbstractUnit
 variable {B R : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}}
   [MonObj B] [IsCommMonObj B] [MonObj R] [IsCommMonObj R]

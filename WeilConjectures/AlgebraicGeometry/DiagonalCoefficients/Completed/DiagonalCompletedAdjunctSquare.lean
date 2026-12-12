@@ -302,15 +302,13 @@ theorem completed_adjunct_square
     [DiagonalTraceLocalizations l Y]
     [DiagonalTraceLocalizations l (ProjectiveLine Y)]
     (s : UniformizerChernNormalizationData l Y) (p : NormalizedAdjunctPair l Y s) :
-    let uP := (s.completedP.F.mapDerivedCategorySingleFunctor 0).app _ ≪≫
-      (by simpa only [Functor.comp_obj] using
-        (DerivedCategory.singleFunctor _ 0).mapIso s.completedP.unitIso)
     s.completedY.F.mapDerivedCategory.map p.c ≫
         (s.q_square.derived.iso.hom.app _ ≫
           s.zl.Rq.R.map (s.completedP.shiftedLine l (ProjectiveLine Y))) =
       s.completedY.singleUnit l Y ≫
         (coefficientUnitPush _ Y s.zl.Rq ≫ s.zl.Rq.R.map
-          ((uP.inv ≫ s.completedP.F.mapDerivedCategory.map p.z) ≫
+          (((s.completedP.singleUnitIso l (ProjectiveLine Y)).inv ≫
+              s.completedP.F.mapDerivedCategory.map p.z) ≫
             s.completedP.shiftedLine l (ProjectiveLine Y))) := by
   let t := s.tq.toPresentation
   let UY := SheafOfModules.unit (Scheme.purTwistRing Y (Scheme.purTwistZlCompletion Y l))
@@ -401,6 +399,7 @@ theorem completed_adjunct_square
     simpa only [Category.assoc, Functor.comp_map] using
       congrArg (fun k ↦ k ≫ t.LS.R.map
         (t.Rt.R.map (t.restrictionX.F.mapDerivedCategory.map theta))) hu
+  unfold CompletedRealization.singleUnitIso
   change s.completedY.F.mapDerivedCategory.map p.c ≫
       (s.q_square.derived.iso.hom.app _ ≫
         s.zl.Rq.R.map (s.completedP.shiftedLine l (ProjectiveLine Y))) =
