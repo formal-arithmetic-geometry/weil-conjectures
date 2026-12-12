@@ -9,6 +9,8 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ResidueE
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Reduction
 import all WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ResidueDualizable
 import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Finite.FiniteCoefficientProperFormulaTools
+import WeilConjectures.Tactic.TransportExact
+import WeilConjectures.Tactic.TransportModProofs
 
 /-! # Scalar reduction of the ambient geometric exchange -/
 
@@ -73,3 +75,72 @@ theorem isIso_derivedReduction_map_baseChangeMap_of_finiteExchange
   exact hmap
 
 end AlgebraicGeometry.ProEtale.CondensedRing.ResidueProjection
+
+namespace AlgebraicGeometry.ProEtale
+
+open Scheme CondensedRing PadicAlgCl
+
+variable {ℓ : ℕ} [Fact ℓ.Prime] {E : Type} [Field E] [Algebra E (PadicAlgCl ℓ)] [Algebra ℚ_[ℓ] E]
+  [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)] [FiniteDimensional ℚ_[ℓ] E]
+
+/-- The scalar ambient exchange with coefficients `𝔽_E` is invertible at `M` if the derived base
+change map of pro-étale sheaves of `𝔽_E`-modules is invertible at `D(G_X) M`. -/
+theorem isIso_scalarAmbientExchange_residueField_of_derivedBaseChangeMap
+    {X' X C Y : Scheme.{u}} {a : X' ⟶ X} {c : C ⟶ Y}
+    {f : X ⟶ Y} {f' : X' ⟶ C} (sq : ChosenCartesianSquare a f' f c)
+    (M : DerivedCategory (QuotientChange.Modules
+      (Profinite.continuousMapRingObj (integersResidueField ℓ E)) X))
+    (h : IsIso ((ProEtale.derivedBaseChangeMap
+      (ModuleCat.{u + 1} (ResidueFieldCoeff.{u} ℓ E)) sq.toCommSq).app
+        ((residueFieldModuleSheaf X ℓ E).mapDerivedCategory.obj M))) :
+    IsIso ((QuotientChange.scalarAmbientExchange
+      (Profinite.continuousMapRingObj (integersResidueField ℓ E)) sq).app M) := by
+  -- the two elaborations of `𝔽̲_E` differ by proofs, so we transport rather than unify
+  have h₁ := isIso_exchangeRight_residueField_of_derivedBaseChangeMap sq.toCommSq M h
+  have h₂ : IsIso ((CondensedRing.baseChangeMap
+      (Profinite.continuousMapRingObj (integersResidueField ℓ E)) sq.toCommSq).app M) := by
+    unfold CondensedRing.baseChangeMap
+    transport_mod_proofs h₁
+  have h₃ := QuotientChange.isIso_scalarAmbientExchange_app_of_baseChangeMap
+    (Profinite.continuousMapRingObj (integersResidueField ℓ E)) sq M h₂
+  transport_mod_proofs h₃
+
+end AlgebraicGeometry.ProEtale
+
+namespace AlgebraicGeometry.ProEtale.CondensedRing
+
+open Scheme PadicAlgCl
+
+variable (ℓ : ℕ) [Fact ℓ.Prime] (E : Type) [Field E]
+  [Algebra E (PadicAlgCl ℓ)] [Algebra ℚ_[ℓ] E]
+  [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)] [FiniteDimensional ℚ_[ℓ] E]
+
+/-- For a cartesian square `g' ≫ p = p' ≫ g` and a complex `K` of `𝒪_E`-module objects, the
+first derived reduction of the base change morphism `Lg^* Rp_* K ⟶ Rp'_* Lg'^* K` is an
+isomorphism if the pro-étale base change map with coefficients `𝔽_E` is an isomorphism at the
+first derived reduction of `K`. -/
+theorem isIso_derivedReduction_map_baseChangeMap_of_isIso_derivedBaseChangeMap
+    {X' X Y' Y : Scheme.{u}} {g' : X' ⟶ X} {p' : X' ⟶ Y'} {p : X ⟶ Y} {g : Y' ⟶ Y}
+    (hsq : IsPullback g' p' p g)
+    (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E) X)))
+    (h : IsIso ((ProEtale.derivedBaseChangeMap
+      (ModuleCat.{u + 1} (ResidueFieldCoeff.{u} ℓ E)) hsq.toCommSq).app
+        ((derivedReduction X ℓ E).obj K))) :
+    IsIso ((derivedReduction Y' ℓ E).map
+      ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E) hsq.toCommSq).app K)) := by
+  have sq : ChosenCartesianSquare g' p' p g :=
+    { toCommSq := hsq.toCommSq
+      isoPullback := hsq.isoPullback
+      hom_fst := hsq.isoPullback_hom_fst
+      hom_snd := hsq.isoPullback_hom_snd }
+  have hfin := isIso_scalarAmbientExchange_residueField_of_derivedBaseChangeMap sq
+    ((QuotientChange.D (Profinite.padicIntegersRingObjToResidueField ℓ E) X).obj K) (by
+      unfold QuotientChange.D
+      exact h)
+  -- the statements of `ResidueProjection` use local instances on `𝒪̲_E`
+  have key := ResidueProjection.isIso_derivedReduction_map_baseChangeMap_of_finiteExchange ℓ E
+    sq K (by transport_exact hfin)
+  transport_exact key
+
+end AlgebraicGeometry.ProEtale.CondensedRing

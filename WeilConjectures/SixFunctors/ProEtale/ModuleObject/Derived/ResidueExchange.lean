@@ -72,6 +72,19 @@ theorem isIso_scalarAmbient_of_integral
   (congrArg IsIso (congrArg (fun t ↦ t.app K)
     (scalarAmbientExchange_eq_integralAmbient R sq))).mpr h
 
+/-- The scalar presentation inherits invertibility from the module-object base change map. -/
+theorem isIso_scalarAmbientExchange_app_of_baseChangeMap
+    (R : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
+    [MonObj R] [IsCommMonObj R]
+    {X' X C Y : Scheme.{u}} {a : X' ⟶ X} {c : C ⟶ Y}
+    {f : X ⟶ Y} {f' : X' ⟶ C} (sq : ChosenCartesianSquare a f' f c)
+    (K : DerivedCategory (Modules R X))
+    (h : IsIso ((CondensedRing.baseChangeMap R sq.toCommSq).app K)) :
+    IsIso ((scalarAmbientExchange R sq).app K) := by
+  refine isIso_scalarAmbient_of_integral R sq K (isIso_integralAmbient_of_condensed R sq K ?_)
+  rw [condensedAmbientExchange_eq_baseChangeMap]
+  exact h
+
 /-- In a commuting rectangle, the middle map is invertible when the other five maps are. -/
 theorem isIso_middle_of_three
     {C : Type*} [Category C] {A B D E F G : C}
