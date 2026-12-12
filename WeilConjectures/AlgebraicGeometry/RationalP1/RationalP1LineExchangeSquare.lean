@@ -52,7 +52,7 @@ def LineExchangeSquare
       (spRationalTwist (diagonalSurface Y) l E) (spQbarTwist (diagonalSurface Y) l)
       (closureLineMap l E (diagonalSurface Y))) : Prop :=
   let a := Profinite.padicSubfieldRingObjToPadicAlgCl.{u} l E
-  let Λ := Profinite.continuousMapRingObj.{u} E.1
+  let Λ := Profinite.continuousMapRingObj.{u} E.val
   let Λ' := Profinite.padicAlgClRingObj.{u} l
   let F := moduleObjectDerivedPullback Λ (ProjectiveLine Y ↘ Y)
   let F' := moduleObjectDerivedPullback Λ' (ProjectiveLine Y ↘ Y)

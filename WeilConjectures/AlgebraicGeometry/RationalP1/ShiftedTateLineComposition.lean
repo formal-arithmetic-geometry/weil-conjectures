@@ -115,7 +115,8 @@ theorem shifted_line_comparison_comp
           (shiftedLineComparison l c g).hom ≫
         (shiftedLineComparison l c f).hom = (shiftedLineComparison l c (f ≫ g)).hom := by
   let := CondensedRing.pullbackComp_shift (coefficient l c).X f g
-  simpa only [shiftedLineComparison, singleLineIso, Iso.trans_hom, Iso.app_hom,
+  simpa only [moduleObjectDerivedPullback, shiftedLineComparison, singleLineIso,
+    Iso.trans_hom, Iso.app_hom, id_eq,
     Functor.mapIso_hom] using
     shifted_composite_comparison (moduleObjectDerivedPullback (coefficient l c).X g)
       (moduleObjectDerivedPullback (coefficient l c).X f)
