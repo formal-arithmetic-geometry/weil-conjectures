@@ -152,7 +152,6 @@ private theorem scalarExtension_additive
   dsimp only [scalarExtension]
   infer_instance
 
-set_option backward.isDefEq.respectTransparency false in
 private noncomputable def scalarExtensionPresheafIdIso
     {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
     (R : Sheaf J CommRingCat.{u})
@@ -180,7 +179,6 @@ private noncomputable def scalarExtensionIdIsoApp
       (scalarExtensionPresheafIdIso R M).symm ≪≫
     asIso ((PresheafOfModules.sheafificationAdjunction (𝟙 _)).counit.app M)
 
-set_option backward.isDefEq.respectTransparency false in
 private noncomputable def scalarExtensionIdIso
     {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
     (R : Sheaf J CommRingCat.{u}) : scalarExtension (𝟙 R) ≅ 𝟭 _ := by
@@ -258,7 +256,6 @@ private theorem flat_onSite_of_flat
   let := monoidalCategory R
   exact ObjectProperty.prop_of_iso (exactFunctor _ _) (siteTensorRightIso R M) hM
 
-set_option synthInstance.maxSize 256 in
 open MonoidalCategory in
 private theorem isKFlat_of_iso
     {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}

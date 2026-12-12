@@ -60,7 +60,6 @@ private theorem normalized_homOfSections {X S : Scheme.{u}} {n : Type u}
   rw [hres']
   simp only [Category.assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The morphism defined by the coordinate sections in a bijectively renamed order
 is an isomorphism. No finiteness or nonemptiness assumption is needed
 (Stacks, Tags 01NF and 01NE). -/

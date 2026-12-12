@@ -98,7 +98,6 @@ private theorem map_binaryOp_app {U V : Scheme.{u}} (f : U ⟶ V)
   rw [hprod] at hh
   exact hh
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The ring operations of the ring-valued direct image of étale sheaves are given by those of
 the underlying set-valued direct image (Stacks, Tags 00YV and 00YR). -/
 theorem etaleRingDirectImageOperations (U V : Scheme.{u}) (f : U ⟶ V)

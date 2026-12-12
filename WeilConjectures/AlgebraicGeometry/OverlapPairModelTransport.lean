@@ -27,9 +27,6 @@ namespace AlgebraicGeometry
 
 noncomputable section
 
-set_option backward.defeqAttrib.useBackward true
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 /-- The tensor and abstract pullbacks are canonically identified by their adjunctions
 (Stacks, Tag 0096). -/
@@ -260,8 +257,6 @@ def overlapPairMapOfModel {k : I} (hjk : j ≤ k)
     (Scheme.Modules.pullback (overlapPairToModel R f hij U a b hjk)).map α ≫
     (overlapModelStageComparisonSnd R f hij U a b hjk N).hom
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 attribute [local implicit_reducible] Precoverage.ZeroHypercover.pullback₁
   PreZeroHypercover.pullback₁ Scheme.Modules.pseudofunctor
@@ -279,8 +274,6 @@ attribute [local irreducible] Scheme.Modules.pullback Scheme.Modules.tensorPullb
   CategoryTheory.Pseudofunctor.overlapPairBaseChangeHom limit.cone
   overlapPairSquare CategoryTheory.Pseudofunctor.overlapPairBaseChangeSquare
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 
 

@@ -23,8 +23,6 @@ import Mathlib.Topology.Sheaves.SheafCondition.Sites
 
 @[expose] public section
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry MonoidalCategory Opposite
 namespace AlgebraicGeometry.Scheme.Modules
 universe u

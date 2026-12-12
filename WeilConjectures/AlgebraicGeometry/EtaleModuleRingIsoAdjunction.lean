@@ -131,9 +131,6 @@ private theorem exists_module_adjunction (U V : Scheme.{u}) (f : U ⟶ V)
   rw [Adjunction.mkOfHomEquiv_homEquiv]
   exact he_spec G F h
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Transport a linearity criterion through an isomorphism of ring sheaves
 (Stacks, Tags 03D3 and 03D7). -/
 theorem etaleModuleRingIsoAdjunction (U V : Scheme.{u}) (f : U ⟶ V)

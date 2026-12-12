@@ -156,9 +156,6 @@ private theorem productSectionsIso_hom_π {T : Type u}
   simp only [productSectionsIso, Iso.trans_hom, Category.assoc,
     piConcreteIso_hom_π, Pi.mapIso_hom_π]
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 /-- The canonical descended comparison cocone is colimiting.
 (Stacks, Tags 09YN, 09YQ and 09YP) -/
 theorem finite_cech_stage_data_is_colimit

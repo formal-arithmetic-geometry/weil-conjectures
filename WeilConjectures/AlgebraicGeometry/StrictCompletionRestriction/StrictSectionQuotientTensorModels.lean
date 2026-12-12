@@ -81,9 +81,6 @@ set_option autoImplicit false
 set_option Elab.async false
 set_option genSizeOfSpec false
 set_option genInjectivity false
-set_option synthInstance.maxSize 4096
-set_option backward.isDefEq.respectTransparency true
-set_option backward.isDefEq.respectTransparency.types false
 universe u
 open CategoryTheory CategoryTheory.Limits Opposite
 open WeilConjectures
@@ -750,7 +747,6 @@ end Assembly
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The normalized tensor identification of the section reductions, without the
 completion assertion. -/
 theorem strictSectionQuotientTensorModels (X : Scheme.{u})

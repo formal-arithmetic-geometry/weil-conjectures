@@ -27,8 +27,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 namespace AlgebraicGeometry
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 -- Pointwise form of the restriction comparison unit equation.
 -- Adapted from the proved helper in EtaleChartSectionsObjectComparison.
 private theorem restriction_unit
@@ -57,8 +55,6 @@ private theorem restriction_unit
   simp only [Category.id_comp, Category.comp_id, ← Functor.map_comp]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 -- Pointwise form of the composition unit equation, after restriction.
 -- Adapted from the proved helper in EtaleChartSectionsObjectComparison.
 private theorem composition_unit
@@ -147,8 +143,6 @@ private theorem pullback_comp_graph_diagonal {X W W' : Scheme.{u}} (g' : W' ⟶ 
         (congrArg (theta.left ≫ ·) (Category.comp_id _).symm))
   · simp [gamma, hθsnd, MorphismProperty.Over.pullback, MorphismProperty.Over.mk]
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Unit compatibility for an étale object in a cartesian square (Stacks, Tags 03CF, 03EF). -/
 theorem etale_restriction_pullback_unit_eq
     {X Y W W' : Scheme.{u}}

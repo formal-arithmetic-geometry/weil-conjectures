@@ -25,8 +25,6 @@ chosen tensor-pullback transformations. Composition in Lean is left to right.
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-set_option backward.defeqAttrib.useBackward true
-set_option synthInstance.maxSize 2048
 universe u
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 open scoped CategoryTheory.Obj

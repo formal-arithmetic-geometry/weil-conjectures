@@ -62,7 +62,6 @@ private theorem fixed_lift_exists {X S T : Scheme.{u}} (s : X ⟶ S) (h : X ⟶ 
     apply pullback.hom_ext <;> simp [Category.assoc, hg₁, hg₂, ha]
   exact ⟨pullback.lift a a w, pullback.lift_fst _ _ _⟩
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem fixed_quotient_lift {B : Type u} [CommRing B] (φ : B →+* B)
     (I : Ideal B) (hI : I = Ideal.span (Set.range (fun b : B ↦ φ b - b)))
     {T : Scheme.{u}} (a : T ⟶ Spec (.of B))
@@ -94,7 +93,6 @@ private theorem fixed_quotient_equalizes {B : Type u} [CommRing B] (φ : B →+*
   rw [hI]
   exact Ideal.subset_span ⟨b, rfl⟩
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem fixed_chart_exists {X S : Scheme.{u}} (s : X ⟶ S) (h : X ⟶ X)
     (g : X ⟶ pullback s s) (hg₁ : g ≫ pullback.fst s s = 𝟙 X)
     (hg₂ : g ≫ pullback.snd s s = h)
@@ -128,7 +126,6 @@ private theorem fixed_chart_exists {X S : Scheme.{u}} (s : X ⟶ S) (h : X ⟶ X
   · apply (cancel_mono (pullback.snd i c)).mp
     simp only [Category.assoc, hu, hv, Category.id_comp]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem field_germ_iso (k : Type u) [Field k] (a : Spec (.of k)) :
     IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ (Spec (.of k)).presheaf.Γgerm a) := by
   change IsIso (StructureSheaf.toStalk k a)
@@ -172,7 +169,6 @@ private theorem germ_isIso_and_length_of_section (k : Type u) [Field k] {E : Sch
   let := hf.toField
   exact Module.length_eq_one _ _
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Descent of evaluation-normalized affine equalizer charts to the canonical finite disjoint
 union of fixed rational points, including its finite étale structure and length-one stalks. -/
 theorem equalizer_point_chart_descent

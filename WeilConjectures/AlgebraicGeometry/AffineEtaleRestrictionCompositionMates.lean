@@ -162,8 +162,6 @@ private theorem affineEtale_restriction_composition_unit
     ((L (g ≫ f)).obj ((R X).obj G)).obj.map ((gamma f g).hom.app V).op x)
     (he X Z (g ≫ f) G V s)
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 /-- The composition isomorphisms of the affine étale base change functors induce compatible
 mates on sheaf inverse images (Stacks, Tags 03CB, 03CC and 0B65). -/
 theorem affineEtale_restriction_composition_mates

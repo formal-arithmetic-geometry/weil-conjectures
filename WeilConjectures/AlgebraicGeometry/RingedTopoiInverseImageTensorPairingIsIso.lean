@@ -26,8 +26,6 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open SheafOfModules SheafOfModules.GeometricConstruction
 namespace SheafOfModules.RingedTensor
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency true
-set_option backward.isDefEq.respectTransparency.types false
 variable {C D : Type u} [Category.{u} C] [Category.{u} D]
   {J : GrothendieckTopology C} {K : GrothendieckTopology D}
 
@@ -195,7 +193,6 @@ private theorem mate_naturalLeft
     a ≫ (adj.homEquiv Y H b ≫ e.inv)
   rw [adj.homEquiv_naturality_left, Category.assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem imageLift
     (F : Sheaf J (Type u) ⥤ Sheaf K (Type u)) [F.Monoidal]
     {X Y Z : Sheaf J (Type u)} (x : Z ⟶ X) (y : Z ⟶ Y) :
@@ -204,7 +201,6 @@ private theorem imageLift
   rw [← Functor.Monoidal.lift_μ]
   simp only [Category.assoc, IsIso.hom_inv_id, Category.comp_id]
 
-set_option backward.isDefEq.respectTransparency false in
 omit [PreservesFiniteLimits F] [PreservesFiniteLimits V] in
 private theorem transposePair_lift [F.Monoidal]
     (M N : SheafOfModules.{u} (RingedTensor.ringSheaf R))
@@ -608,7 +604,6 @@ theorem inverseImageTensorPairing_isIso
     rw [hE]
     exact mateIsoEquiv_equation adj (eI.app M0) (eP.app H0) α
   let : F.Monoidal := by
-    set_option backward.isDefEq.respectTransparency false in
       exact (Functor.Braided.ofChosenFiniteProducts F).toMonoidal
   have hExt H0 (a a' : I.modules.obj ((monoidalCategory R).tensorObj M N) ⟶ H0)
       (hh : inverseImagePurePairing R RI F I M N ≫ (RingedTensor.underlying RI).map a =

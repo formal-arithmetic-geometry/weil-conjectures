@@ -429,9 +429,6 @@ private theorem pushforward_conjugate_comparison_forget
     (pushforward_unit_forget J₁ J₃ h S₁ S₃ χ L₃ l₃ a₃ b₃ e₃ h₃)
     (unit_of_conjugate_comparison b₃ (b₁.comp b₂) δ γ hγ) G
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 /-- The abelian composition comparisons lift to module isomorphisms for inverse
 image with the specified unit equation. The gamma maps are characterized by constant
 sections. The inverse images, comparison maps and adjunctions are the data of

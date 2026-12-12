@@ -30,7 +30,6 @@ universe uNatural
 open CategoryTheory CategoryTheory.Limits
 namespace AlgebraicGeometry.Etale
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem ordinary_coefficient_naturality
     (X : Scheme.{uNatural})
     {G G' : Sheaf X.smallEtaleTopology AddCommGrpCat.{uNatural + 1}}
@@ -440,7 +439,6 @@ private theorem exists_etaleCE_normalized_row_presentation (X : Scheme.{uNatural
       (eSigned p q).hom ≫ (ceRowOrdinaryIso X (K.obj.X q) (R q) p).hom
     simp only [Category.id_comp, Category.assoc, Iso.inv_hom_id_assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 -- Elaborate the dependent CE and normalized page data together.
 /-- Construct normalized presentations and pin their first-page comparison to the
 concrete signed row comparison. No scheme-map naturality is asserted here

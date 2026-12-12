@@ -17,10 +17,6 @@ public import WeilConjectures.CategoryTheory.StrictRoosComparison
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-set_option maxRecDepth 2048
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-set_option backward.defeqAttrib.useBackward true
 
 universe uC vC r uD vD s wA wB
 open CategoryTheory CategoryTheory.Limits Opposite

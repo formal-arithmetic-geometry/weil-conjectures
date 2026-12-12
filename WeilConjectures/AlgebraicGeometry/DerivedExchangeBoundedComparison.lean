@@ -55,7 +55,6 @@ private lemma ι_map_mapDerivedCategoryPlus_map {C D : Type*} [Category C] [Cate
       G.mapDerivedCategory.map (DerivedCategory.Plus.ι.map x) :=
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The exchange comparison equation for a bounded below K-injective source complex.
 (Stacks, Tags 0736, 07A7, 070I, 070K, 0DVC). -/
 lemma derivedExchangeBoundedComparison

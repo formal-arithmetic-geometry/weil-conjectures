@@ -95,7 +95,6 @@ private theorem ker_homOfVector_zero_appTop {n : Type u} (T : Scheme.{u})
     simp
   rw [← hk, Ideal.map_comap_of_surjective θ hθ]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Every point of the base has a centred affine étale chart whose coordinate ideal
 is the section kernel and whose coordinates form a regular sequence. -/
 theorem exists_affineChart {V S : Scheme.{u}} (d : ℕ) (g : V ⟶ S)

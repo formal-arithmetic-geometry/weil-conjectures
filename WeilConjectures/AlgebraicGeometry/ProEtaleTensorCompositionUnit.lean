@@ -26,7 +26,6 @@ specify the tensor maps before using the adjunction-unit equation to characteriz
 @[expose] public noncomputable section
 
 set_option autoImplicit false
-set_option synthInstance.maxSize 2048
 
 universe u
 
@@ -62,7 +61,6 @@ def proEtalePullbackTensorScalar {X Y : Scheme.{u}} (f : X ⟶ Y)
 attribute [local irreducible] proEtaleRingModulePullbackObj
   proEtaleRingModulePullbackMap proEtaleRingModuleAdjunction
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem unit_smul {X Y : Scheme.{u}} (f : X ⟶ Y)
     (R : Sheaf (ProEt.topology Y) CommRingCat.{u + 1})
     (S : Sheaf (ProEt.topology X) CommRingCat.{u + 1})
@@ -91,8 +89,6 @@ private theorem unit_restrict {X Y : Scheme.{u}} (f : X ⟶ Y)
   PresheafOfModules.naturality_apply
     ((proEtaleRingModuleAdjunction f R S c).unit.app M).val p.op m
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 private theorem coefficient_comp
     {V W Z : Scheme.{u}} (h : Z ⟶ W) (k : W ⟶ V)
     (R_V : Sheaf (ProEt.topology V) CommRingCat.{u + 1})

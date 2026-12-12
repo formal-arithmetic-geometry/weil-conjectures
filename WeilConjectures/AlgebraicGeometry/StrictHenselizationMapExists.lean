@@ -159,7 +159,6 @@ private theorem eq_of_comp_eq_of_pointed {Ω : Type v} [Field Ω] {C : CommRingC
   have hv' : l = v := by simpa [d] using hv
   exact hu'.symm.trans hv'
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Existence of a local map over the base with the prescribed pointed residue map.
 -/
 theorem strictHenselizationMapExists

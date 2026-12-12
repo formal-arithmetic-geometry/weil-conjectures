@@ -148,7 +148,6 @@ private theorem exists_iso_of_isLimit_fan {D : Type*} [Category D] {P Q : D} {A 
     rw [Category.assoc, ha, ← Category.assoc, hb, Category.assoc,
       Iso.inv_hom_id, Category.comp_id, Category.id_comp]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Restriction isomorphisms for ordinary Hom complexes can be chosen
 naturally in the second complex. (Stacks, Tag 08DL) -/
 theorem homComplex_restrict_scheme_natural_components {Y : Scheme.{u}} (U : Y.Opens)
@@ -211,7 +210,6 @@ theorem homComplex_restrict_scheme_natural_components {Y : Scheme.{u}} (U : Y.Op
         (SheafOfModules.overFunctor.{u} Y.ringCatSheaf U ⋙
           (Scheme.Modules.overEquiv U).functor) := comp_preservesLimitsOfShape _ _
     have : PreservesLimitsOfShape (Discrete ℤ) F := by
-      set_option backward.isDefEq.respectTransparency false in
         exact preservesLimitsOfShape_of_natIso (Scheme.Modules.overFunctorEquiv U)
     obtain ⟨s, hs⟩ := internalHom_restrict_scheme U
     exact construction _ _

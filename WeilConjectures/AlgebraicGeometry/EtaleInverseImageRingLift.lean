@@ -97,7 +97,6 @@ private noncomputable def ringOne.{uC, vC, w} {C : Type uC} [Category.{vC} C]
        exact (G.obj.map f).hom.map_one |>.symm }⟩
 
 -- The exposed operation formulas require repeated reduction of the étale sheaf functors.
-set_option backward.isDefEq.respectTransparency false in
 
 /-- If the étale inverse image `f⁻¹` preserves finite limits, it lifts to sheaves of rings,
 compatibly with the forgetful functors (Stacks, Tag 00YV). -/

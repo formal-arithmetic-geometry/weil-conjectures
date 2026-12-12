@@ -57,7 +57,6 @@ private theorem module_inverse_image_exact (U V : Scheme.{u}) (f : U ⟶ V)
     infer_instance
 
 -- Elaborating the dependent witness package and its comparisons exceeds the default limit.
-set_option backward.defeqAttrib.useBackward true in
 /-- Constant-ring inverse image is the exact module pullback, with the abelian adjunction.
 (Stacks, Tags 03D2, 03D3, 03D6, 03D7, 04JC and 0H7J). -/
 theorem etaleInverseImageModulesExact (U V : Scheme.{u}) (f : U ⟶ V) (R : CommRingCat.{u + 1}) :

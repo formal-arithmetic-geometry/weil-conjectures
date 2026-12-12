@@ -101,9 +101,6 @@ private theorem torsorAction_comp_eq_apply {Z : Scheme.{u}}
   erw [hmf, hms, hzfst, hzsnd] at hh
   exact hh
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Two inverse-image actions specified on the adjunction units agree via their sheaf iso
 (Stacks, Tags 03Q1 and 0A5G). -/
 theorem etale_torsor_unit_action_unique
