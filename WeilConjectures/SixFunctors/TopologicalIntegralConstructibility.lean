@@ -108,8 +108,8 @@ theorem topological_integral_extension_constructible
     (L₀ : Mod (Sheaf (Scheme.ProEt.topology T) Ab.{u + 1})
       (integralCoefficientObject T ℓ E))
     (hL₀ : CondensedRing.LocallyFree (integralCoefficientObject T ℓ E) L₀) :
-    IsConstantModelConstructible (Profinite.padicIntegersRingObj ℓ E.1) X
-      (integralLowerShriek X (Profinite.padicIntegersRingObj ℓ E.1) j i L₀) :=
+    IsConstantModelConstructible (Profinite.padicIntegersRingObj ℓ E.val) X
+      (integralLowerShriek X (Profinite.padicIntegersRingObj ℓ E.val) j i L₀) :=
   isConstantModelConstructible_integralLowerShriek _ j i L₀ hL₀
 
 end WeilConjectures.SixFunctors

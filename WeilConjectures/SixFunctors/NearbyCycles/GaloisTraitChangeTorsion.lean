@@ -79,7 +79,7 @@ theorem Hom.isIso_pullbackExchange_app_of_galoisLayerMap_of_plusEtaleOrigin [Qua
     IsIso ((τ.pullbackExchange (Profinite.continuousMapRingObj T₀)).app C) := by
   have h₁split := N₁.exists_retraction_pullbackExchange_galoisLayerHom_coinvariant T₀ h₁ Ω₁ hp₁ C
     (plusEtaleOrigin_finiteCoefficientDerivedEquivalence_leftDerivedUpperStar_obj T₀ N₁.ε hC)
-    f' (fun k : {p : (Ω₁ ≃ₐ[L₁] Ω₁) × (Ω₂ ≃ₐ[L₂] Ω₂) // ∀ x, ω (p.1 x) = p.2 (ω x)} ↦ k.1.1)
+    f' (fun k : {p : (Ω₁ ≃ₐ[L₁] Ω₁) × (Ω₂ ≃ₐ[L₂] Ω₂) // ∀ x, ω (p.1 x) = p.2 (ω x)} ↦ k.val.1)
     fun L' a ↦ by
       obtain ⟨σ₂, σ₁, h₁, h₂⟩ := hlift L' a
       exact ⟨⟨(σ₁, σ₂), h₂⟩, h₁⟩
@@ -89,8 +89,8 @@ theorem Hom.isIso_pullbackExchange_app_of_galoisLayerMap_of_plusEtaleOrigin [Qua
       (plusEtaleOrigin_finiteCoefficientDerivedEquivalence_leftDerivedUpperStar_obj T₀ f hC))
   have key := Hom.isIso_pullbackExchange_app_of_galoisLayerMap
     (Profinite.continuousMapRingObj T₀) τ hτ C
-    (fun k : {p : (Ω₁ ≃ₐ[L₁] Ω₁) × (Ω₂ ≃ₐ[L₂] Ω₂) // ∀ x, ω (p.1 x) = p.2 (ω x)} ↦ k.1)
-    (fun k ↦ k.2) (by exact_mod_proofs h₁split) _ rfl
+    (fun k : {p : (Ω₁ ≃ₐ[L₁] Ω₁) × (Ω₂ ≃ₐ[L₂] Ω₂) // ∀ x, ω (p.1 x) = p.2 (ω x)} ↦ k.val)
+    (fun k ↦ k.property) (by exact_mod_proofs h₁split) _ rfl
     (by
       refine ⟨r, ?_, fun σ₂ ↦ ?_⟩
       · exact_mod_proofs hr

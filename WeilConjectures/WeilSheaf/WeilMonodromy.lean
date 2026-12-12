@@ -350,7 +350,7 @@ theorem exists_isBoundedOn_fundamentalRep_twist (hM : M.IsEquivalenceAt B.t)
     intro φ v
     have h (u : W.geometric) : φ (σ (W.geometric.subtype u) v) =
         φ (fundamentalRep M D F hF.1 (W.geometric.subtype u) v) := by
-      simp [σ, MonoidHom.mem_ker.1 u.2]
+      simp [σ, MonoidHom.mem_ker.1 u.property]
     simp_rw [h]
     exact fundamentalRep_isContinuousOn D F hF.1 hM φ v
   obtain ⟨X, e, he⟩ := exists_fundamentalRep_linearEquiv D hM _ σ hσ

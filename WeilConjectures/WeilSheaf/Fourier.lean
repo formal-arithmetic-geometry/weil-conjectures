@@ -441,19 +441,19 @@ to locally finite functions on `V ×_{𝔸¹_{k̄}} 𝔸¹_{k̄}`. -/
 noncomputable def affineLine.artinSchreierSplit (ψ : AddChar k₀ (PadicAlgCl l)) :
     locallyFiniteFunctions l V →ₗ[PadicAlgCl l]
       locallyFiniteFunctions l (pullback (v ≫ ĀS) ĀS : Scheme.{u}) where
-  toFun g := ⟨⟨fun z ↦ ψ (affineLine.artinSchreierIndex v z) * g.1 (pullback.fst (v ≫ ĀS) ĀS z),
+  toFun g := ⟨⟨fun z ↦ ψ (affineLine.artinSchreierIndex v z) * g.val (pullback.fst (v ≫ ĀS) ĀS z),
     ((affineLine.isLocallyConstant_artinSchreierIndex v).comp ψ).continuous.mul
-      (g.1.continuous.comp (pullback.fst (v ≫ ĀS) ĀS).continuous)⟩, fun z ↦ by
-    obtain ⟨U, hU, hfin⟩ := g.2 (pullback.fst (v ≫ ĀS) ĀS z)
+      (g.val.continuous.comp (pullback.fst (v ≫ ĀS) ĀS).continuous)⟩, fun z ↦ by
+    obtain ⟨U, hU, hfin⟩ := g.property (pullback.fst (v ≫ ĀS) ĀS z)
     refine ⟨(pullback.fst (v ≫ ĀS) ĀS).base ⁻¹' U ∩ affineLine.artinSchreierIndex v ⁻¹'
         {affineLine.artinSchreierIndex v z},
       Filter.inter_mem ((pullback.fst (v ≫ ĀS) ĀS).continuous.continuousAt.preimage_mem_nhds hU)
         (((affineLine.isLocallyConstant_artinSchreierIndex v).isOpen_fiber _).mem_nhds rfl),
-      Submodule.finiteDimensional_of_le (S₂ := (Submodule.span ℚ_[l] (g.1 '' U)).map
+      Submodule.finiteDimensional_of_le (S₂ := (Submodule.span ℚ_[l] (g.val '' U)).map
         (LinearMap.mulLeft ℚ_[l] (ψ (affineLine.artinSchreierIndex v z)))) ?_⟩
     refine Submodule.span_le.2 ?_
     rintro _ ⟨y, ⟨hy, hy'⟩, rfl⟩
-    refine ⟨g.1 (pullback.fst (v ≫ ĀS) ĀS y), Submodule.subset_span ⟨_, hy, rfl⟩, ?_⟩
+    refine ⟨g.val (pullback.fst (v ≫ ĀS) ĀS y), Submodule.subset_span ⟨_, hy, rfl⟩, ?_⟩
     have hy'' : affineLine.artinSchreierIndex v y = affineLine.artinSchreierIndex v z := hy'
     simp [hy'']⟩
   map_add' _ _ := Subtype.ext (ContinuousMap.ext fun _ ↦ mul_add _ _ _)
@@ -462,8 +462,8 @@ noncomputable def affineLine.artinSchreierSplit (ψ : AddChar k₀ (PadicAlgCl l
 @[simp]
 lemma affineLine.artinSchreierSplit_apply (ψ : AddChar k₀ (PadicAlgCl l))
     (g : PadicAlgCl.locallyFiniteFunctions l V) (z) :
-    (affineLine.artinSchreierSplit l v ψ g).1 z =
-      ψ (affineLine.artinSchreierIndex v z) * g.1 (pullback.fst (v ≫ ĀS) ĀS z) :=
+    (affineLine.artinSchreierSplit l v ψ g).val z =
+      ψ (affineLine.artinSchreierIndex v z) * g.val (pullback.fst (v ≫ ĀS) ĀS z) :=
   rfl
 
 open PadicAlgCl in
@@ -480,9 +480,9 @@ noncomputable def affineLine.artinSchreierAverage (ψ : AddChar k₀ (PadicAlgCl
 lemma affineLine.artinSchreierAverage_apply (ψ : AddChar k₀ (PadicAlgCl l))
     (h : PadicAlgCl.locallyFiniteFunctions l (pullback (v ≫ ĀS) ĀS : Scheme.{u})) (x : V) :
     letI := Fintype.ofFinite k₀
-    (affineLine.artinSchreierAverage l v ψ h).1 x =
+    (affineLine.artinSchreierAverage l v ψ h).val x =
       ∑ c : k₀, ((Nat.card k₀ : PadicAlgCl l)⁻¹ * ψ (-c)) *
-        h.1 (affineLine.artinSchreierSection v c x) := by
+        h.val (affineLine.artinSchreierSection v c x) := by
   simp [affineLine.artinSchreierAverage, LinearMap.sum_apply]
 
 /-- Averaging after splitting is the identity: `q⁻¹ ∑_c ψ(-c) ψ(c) g = g`. -/
@@ -496,11 +496,11 @@ lemma affineLine.artinSchreierAverage_artinSchreierSplit (ψ : AddChar k₀ (Pad
     affineLine.artinSchreierIndex_artinSchreierSection,
     affineLine.artinSchreierSection_fst_apply]
   have hq : (Nat.card k₀ : PadicAlgCl l) ≠ 0 := Nat.cast_ne_zero.2 Nat.card_pos.ne'
-  calc ∑ c : k₀, (Nat.card k₀ : PadicAlgCl l)⁻¹ * ψ (-c) * (ψ c * g.1 x)
-      = ∑ _c : k₀, (Nat.card k₀ : PadicAlgCl l)⁻¹ * g.1 x := Finset.sum_congr rfl fun c _ ↦ by
+  calc ∑ c : k₀, (Nat.card k₀ : PadicAlgCl l)⁻¹ * ψ (-c) * (ψ c * g.val x)
+      = ∑ _c : k₀, (Nat.card k₀ : PadicAlgCl l)⁻¹ * g.val x := Finset.sum_congr rfl fun c _ ↦ by
         rw [mul_assoc, ← mul_assoc (ψ (-c)), ← AddChar.map_add_eq_mul, neg_add_cancel,
           AddChar.map_zero_eq_one, one_mul]
-    _ = g.1 x := by
+    _ = g.val x := by
         rw [Finset.sum_const, Finset.card_univ, ← Nat.card_eq_fintype_card, nsmul_eq_mul,
           ← mul_assoc, mul_inv_cancel₀ hq, one_mul]
 
@@ -511,10 +511,10 @@ lemma affineLine.sum_apply_pullbackMap_translation (ψ : AddChar k₀ (PadicAlgC
     (z : (pullback (v ≫ ĀS) ĀS : Scheme.{u})) :
     letI := Fintype.ofFinite k₀
     ∑ c : k₀, ((Nat.card k₀ : PadicAlgCl l)⁻¹ * ψ (-c)) *
-      h.1 (pullback.map (v ≫ ĀS) ĀS (v ≫ ĀS) ĀS (𝟙 _)
+      h.val (pullback.map (v ≫ ĀS) ĀS (v ≫ ĀS) ĀS (𝟙 _)
         (affineLine.geometricTranslationIso k₀ c).hom (𝟙 _) (by simp)
         (by simp [affineLine.geometricTranslation_comp_artinSchreierMap]) z) =
-      (affineLine.artinSchreierSplit l v ψ (affineLine.artinSchreierAverage l v ψ h)).1 z := by
+      (affineLine.artinSchreierSplit l v ψ (affineLine.artinSchreierAverage l v ψ h)).val z := by
   let := Fintype.ofFinite k₀
   obtain ⟨⟨d, x⟩, rfl⟩ := (affineLine.artinSchreierHomeomorph v).surjective z
   rw [affineLine.artinSchreierHomeomorph_apply, affineLine.artinSchreierSplit_apply,
@@ -522,7 +522,7 @@ lemma affineLine.sum_apply_pullbackMap_translation (ψ : AddChar k₀ (PadicAlgC
     affineLine.artinSchreierAverage_apply, Finset.mul_sum]
   simp_rw [← Scheme.Hom.comp_apply, affineLine.artinSchreierSection_comp_pullbackMap_translation]
   let G : k₀ → PadicAlgCl l := fun c ↦ (Nat.card k₀ : PadicAlgCl l)⁻¹ * ψ (d - c) *
-    h.1 (affineLine.artinSchreierSection v c x)
+    h.val (affineLine.artinSchreierSection v c x)
   calc _ = ∑ c : k₀, G (Equiv.addLeft d c) := Finset.sum_congr rfl fun c _ ↦ by
           simp [G, sub_add_cancel_left]
     _ = ∑ c : k₀, G c := Equiv.sum_comp (Equiv.addLeft d) G
@@ -890,7 +890,7 @@ lemma affineLine.restriction_map_artinSchreierIdempotent (ψ : AddChar k₀ (Pad
   refine (Finset.sum_congr rfl fun c _ ↦ ?_).trans
     (affineLine.sum_apply_pullbackMap_translation V.unop.hom ψ h z)
   change (ModuleCat.Hom.hom ((artinSchreierTranslationSheafHom l c).hom.hom.app _)
-    (ULift.up.{u + 1} ((Nat.card k₀ : PadicAlgCl l)⁻¹ * ψ (-c)) • ULift.up h)).down.1 z = _
+    (ULift.up.{u + 1} ((Nat.card k₀ : PadicAlgCl l)⁻¹ * ψ (-c)) • ULift.up h)).down.val z = _
   rw [artinSchreierTranslationSheafHom_hom_app]
   rfl
 
@@ -998,7 +998,7 @@ lemma affineLine.artinSchreierEvalHom_hom_ext
       (g ≫ ε.hom.app _) ≫ (ε.inv.app _ ≫ (affineLine.artinSchreierEvalHom l c).hom) by
         simpa using h c)).trans (key c _))
   refine ULift.ext (Subtype.ext (ContinuousMap.ext fun z ↦ ?_))
-  have := congrArg (fun y ↦ y.down.1 (pullback.fst (V.hom ≫ ĀS) ĀS z))
+  have := congrArg (fun y ↦ y.down.val (pullback.fst (V.hom ≫ ĀS) ĀS z))
     (hc (affineLine.artinSchreierIndex V.hom z))
   simp only [adicFunctionsPresheaf_map, ModuleCat.hom_ofHom] at this
   rw [← affineLine.artinSchreierSection_artinSchreierIndex V.hom z]
@@ -1021,7 +1021,7 @@ lemma affineLine.artinSchreierSplitHom_comp_evalHom (ψ : AddChar k₀ (PadicAlg
   erw [affineLine.artinSchreierEvalHom_hom_app]
   refine ULift.ext (Subtype.ext (ContinuousMap.ext fun x ↦ ?_))
   change ψ (affineLine.artinSchreierIndex V.hom (affineLine.artinSchreierSection V.hom c x)) *
-    g.1 (pullback.fst (V.hom ≫ ĀS) ĀS (affineLine.artinSchreierSection V.hom c x)) = ψ c * g.1 x
+    g.val (pullback.fst (V.hom ≫ ĀS) ĀS (affineLine.artinSchreierSection V.hom c x)) = ψ c * g.val x
   rw [affineLine.artinSchreierIndex_artinSchreierSection, affineLine.artinSchreierSection_fst_apply]
 
 
@@ -1053,13 +1053,13 @@ lemma affineLine.artinSchreierAverageHom_eq_sum (ψ : AddChar k₀ (PadicAlgCl l
   rw [hsum, ModuleCat.hom_sum, LinearMap.sum_apply]
   refine ULift.ext (Subtype.ext (ContinuousMap.ext fun x ↦ ?_))
   rw [hdown, AddSubmonoidClass.coe_finsetSum, ContinuousMap.coe_sum, Finset.sum_apply]
-  change (affineLine.artinSchreierAverage l V.hom ψ h).1 x = _
+  change (affineLine.artinSchreierAverage l V.hom ψ h).val x = _
   rw [affineLine.artinSchreierAverage_apply]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
   change _ = (ULift.up ((Nat.card k₀ : PadicAlgCl l)⁻¹ * ψ (-c)) •
     ((ProEtale.upperStarIsoLocalizationRestriction (WeilCoefficients.{u} l) ĀS
       inferInstance).inv.app _ ≫ (affineLine.artinSchreierEvalHom l c).hom).hom.app (op V)
-        (ULift.up h)).down.1 x
+        (ULift.up h)).down.val x
   erw [affineLine.artinSchreierEvalHom_hom_app]
   rfl
 

@@ -45,12 +45,13 @@ point `y` is the stalk of `F` at `φ(y)`, the two being stalks at the same geome
 theorem mem_support_upperStar_iff (φ : Y ⟶ X) [φ.IsOver (Spec (CommRingCat.of k₀))]
     (F : WeilSheaf k₀ l X) (y : Y.finitePoints) :
     y ∈ ((upperStar φ).obj F).support ↔
-      (⟨φ.base y.1, Scheme.Hom.map_mem_finitePoints φ y.2⟩ : X.finitePoints) ∈ F.support := by
+      (⟨φ.base y.val, Scheme.Hom.map_mem_finitePoints φ y.property⟩ : X.finitePoints) ∈ F.support :=
+          by
   refine ⟨mem_support_of_mem_support_upperStar φ F, fun hx ↦ ?_⟩
   have e := asIso (stalkObjHomOfUpperStar φ ((upperStar φ).obj F) (𝟙 _)
     ((Y ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint y))
   have h1 := (nontrivial_stalk_iff_nontrivial_stalkObj F
-    ⟨φ.base y.1, Scheme.Hom.map_mem_finitePoints φ y.2⟩
+    ⟨φ.base y.val, Scheme.Hom.map_mem_finitePoints φ y.property⟩
     ((Y ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint y ≫
       Scheme.Hom.geometricFiberMap φ (comp_over φ _)) (by
       rw [Category.assoc, Scheme.Hom.geometricFiberMap_comp_geometricFiberProj, ← Category.assoc]
@@ -66,7 +67,7 @@ end WeilSheaf
 is a Noetherian space of dimension one. -/
 theorem affineLine.finite_setOf_notMem {k₀ : Type u} [Field k₀] {O : Set (affineLine k₀)}
     (hO : IsOpen O) (hne : O.Nonempty) :
-    {x : (affineLine k₀).finitePoints | x.1 ∉ O}.Finite := by
+    {x : (affineLine k₀).finitePoints | x.val ∉ O}.Finite := by
   have : SmoothOfRelativeDimension 1 (affineLine k₀ ↘ Spec (.of k₀)) := by
     simpa using AffineSpace.smoothOfRelativeDimension_over PUnit.{u + 1} (Spec (.of k₀))
   have : IsNoetherian (affineLine k₀) :=
@@ -89,11 +90,12 @@ theorem support_finite_of_support_upperStar_finite (j : U ⟶ affineLine k₀) [
     (hG : ((upperStar j).obj G).support.Finite) : G.support.Finite := by
   refine ((affineLine.finite_setOf_notMem j.isOpenEmbedding.isOpen_range
     (Set.range_nonempty _)).union (hG.image fun y ↦
-      (⟨j.base y.1, Scheme.Hom.map_mem_finitePoints j y.2⟩ :
+      (⟨j.base y.val, Scheme.Hom.map_mem_finitePoints j y.property⟩ :
         (affineLine k₀).finitePoints))).subset fun x hx ↦ ?_
-  by_cases hr : x.1 ∈ Set.range j.base
+  by_cases hr : x.val ∈ Set.range j.base
   · obtain ⟨y, hy⟩ := hr
-    have hy' : y ∈ U.finitePoints := Scheme.Hom.mem_finitePoints_of_isOpenImmersion j (hy ▸ x.2)
+    have hy' : y ∈ U.finitePoints := Scheme.Hom.mem_finitePoints_of_isOpenImmersion j (hy ▸
+        x.property)
     refine Or.inr ⟨⟨y, hy'⟩, (mem_support_upperStar_iff j G ⟨y, hy'⟩).2 ?_, ?_⟩
     · convert hx
     · exact Subtype.ext hy

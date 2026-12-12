@@ -671,8 +671,9 @@ theorem exists_isIrreducibleAdicLocalSystem_frobeniusTwist_iterate_eq
   have ht := Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow
     (X ↘ Spec (CommRingCat.of k₀)) x
   set t := (X ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint x
-  set m := (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1
-  have hm : 0 < m := Nat.pos_of_ne_zero ((X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.2)
+  set m := (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val
+  have hm : 0 < m := Nat.pos_of_ne_zero ((X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero
+      x.property)
   obtain ⟨M, hM⟩ := exists_lisseMonodromy (l := l)
     (Y := (X ↘ Spec (CommRingCat.of k₀)).geometricFiber) (Ω := k₀)
   have : Nontrivial (LisseMonodromy.StalkSpace t (F.toLisse hF)) := hx

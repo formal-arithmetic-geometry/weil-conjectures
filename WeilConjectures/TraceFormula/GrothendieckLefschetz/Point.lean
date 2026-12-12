@@ -132,7 +132,7 @@ theorem traceFormulaHolds_of_isClosedImmersion [IsClosedImmersion X.hom] (h : X 
       Functor.map_isZero (rightDerivedGlobalSections _ _) (Functor.map_isZero R(X.hom)_![_]
         (isZero_derivedCategory_of_isEmpty _ X.left K))
     have : IsEmpty {x : RationalPoint X // x ≫ h = x} :=
-      ⟨fun x ↦ hX.elim (x.1.left (IsLocalRing.closedPoint Ω))⟩
+      ⟨fun x ↦ hX.elim (x.val.left (IsLocalRing.closedPoint Ω))⟩
     rw [finsum_of_isEmpty, hz.eq_of_src (correspondenceOperator Λ h.left (Over.w h) ψ) 0]
     simp [MonoidalCategory.trace]
   · have : Surjective X.hom := ⟨fun _ ↦ ⟨x₀, Subsingleton.elim _ _⟩⟩

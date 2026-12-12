@@ -45,19 +45,19 @@ derived reduction is of étale origin, the first derived reduction of `Rf_* K` i
 origin. -/
 theorem plusEtaleOrigin_derivedReduction_rightDerivedLowerStar_obj
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) (n : ℤ) [K.IsGE n]
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) (n : ℤ) [K.IsGE n]
     (hK : DerivedCategory.plusEtaleOrigin (ModuleCat.{u + 1} (ResidueFieldCoeff.{u} ℓ E)) X
       ((derivedReduction X ℓ E).obj K)) :
     DerivedCategory.plusEtaleOrigin (ModuleCat.{u + 1} (ResidueFieldCoeff.{u} ℓ E)) Y
       ((derivedReduction Y ℓ E).obj
-        ((R((f)_*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj K)) := by
+        ((R((f)_*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj K)) := by
   have h₁ := isIso_derivedUpperStarExtendScalarsPushHom_residueField_app ℓ E f K n
   have h₂ := DerivedCategory.plusEtaleOrigin_rightDerivedLowerStar_obj
     (ModuleCat.{u + 1} (ResidueFieldCoeff.{u} ℓ E)) f hK
   refine ObjectProperty.prop_of_iso _ ?_ h₂
   exact ((residueFieldModuleSheaf Y ℓ E).mapDerivedCategory.mapIso
       (asIso ((derivedUpperStarExtendScalarsPushHom
-        (Profinite.padicIntegersRingObjToResidueField ℓ E.1) f).app K)) ≪≫
+        (Profinite.padicIntegersRingObjToResidueField ℓ E.val) f).app K)) ≪≫
     asIso ((residueFieldDerivedPushHom ℓ E f).app
       ((Mod.extendScalars (padicIntegersToResidueField X ℓ E)).leftDerivedFunctor.obj K))).symm
 
