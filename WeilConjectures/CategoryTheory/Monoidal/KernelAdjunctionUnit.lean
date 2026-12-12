@@ -34,6 +34,7 @@ linear for the projection maps of `Δ` and `ι` is compatible with `e` and the m
 
 ## Main definitions
 - `CategoryTheory.Adjunction.monoidalProjectionLeft`
+- `CategoryTheory.Adjunction.monoidalProjectionLeftNatTrans`
 - `CategoryTheory.Adjunction.kernelBaseChange`
 - `CategoryTheory.Adjunction.kernelComparison`
 - `CategoryTheory.Adjunction.kernelUnit`
@@ -91,6 +92,13 @@ lemma monoidalProjectionLeft_naturality_right (N : C) {M M' : D} (f : M ⟶ M') 
   rw [← δ_natural_right_assoc, map_monoidalProjectionLeft_counit_assoc, ← whiskerLeft_comp,
     ← whiskerLeft_comp]
   simp
+
+/-- The left projection maps `N ⊗ G M ⟶ G (F N ⊗ M)`, as a natural transformation in `M`. -/
+@[simps]
+noncomputable def monoidalProjectionLeftNatTrans (N : C) :
+    G ⋙ tensorLeft N ⟶ tensorLeft (F.obj N) ⋙ G where
+  app M := adj.monoidalProjectionLeft N M
+  naturality _ _ f := adj.monoidalProjectionLeft_naturality_right N f
 
 end General
 
