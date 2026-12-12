@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionMonoidal
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionPullbackMonoidal
+public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekCanonicalMapsCoherence
 public import WeilConjectures.Tactic.ExactModProofs
 
 /-!
@@ -249,7 +250,11 @@ lemma derivedExtendScalarsLowerStarMap_eq :
 /-- **The reduction of coefficients carries the projection maps of `Rg_*` to the projection
 maps**: through `Ψ Rg_* ⟶ Rg_* Ψ`, `Ψ(M ⊗ᴸ N) ≅ Ψ M ⊗ᴸ Ψ N` and `Ψ Lg^* ≅ Lg^* Ψ`, the image
 under `Ψ` of the projection map `Rg_* M ⊗ᴸ L ⟶ Rg_*(M ⊗ᴸ Lg^* L)` is the projection map at
-`(Ψ M, Ψ L)`. -/
+`(Ψ M, Ψ L)`.
+
+The source and target of `Ψ Lg^* L ≅ Lg^* Ψ L` are given explicitly, in the form in which the
+general compatibilities produce them: otherwise the kernel compares `(Lg^* ⋙ Ψ).obj L` with
+`Ψ.obj (Lg^* L)` inside large terms by unfolding `Ψ`, which times out. -/
 lemma derivedExtendScalars_map_rightDerivedLowerStarProjectionMap
     (M : 𝐃(Z, Λ)) (L : 𝐃(Y, Λ)) :
     (derivedExtendScalars hρ ha Y).map
@@ -260,13 +265,18 @@ lemma derivedExtendScalars_map_rightDerivedLowerStarProjectionMap
         (R((g)_*[ModuleCat.{u + 1} Λ'])).map
           ((derivedExtendScalarsDerivedTensorIso hρ ha Z M _).hom ≫
             ((derivedTensor (ModuleCat.{u + 1} Λ') Z).obj _).map
-              ((derivedExtendScalarsPullbackMap hρ ha g).app L)) =
+              (X := (derivedExtendScalars hρ ha Z).obj ((L((g)^*[ModuleCat.{u + 1} Λ])).obj L))
+              (Y := (derivedExtendScalars hρ ha Y ⋙ L((g)^*[ModuleCat.{u + 1} Λ'])).obj L)
+              (NatTrans.app (F := L((g)^*[ModuleCat.{u + 1} Λ]) ⋙ derivedExtendScalars hρ ha Z)
+                (G := derivedExtendScalars hρ ha Y ⋙ L((g)^*[ModuleCat.{u + 1} Λ']))
+                (derivedExtendScalarsPullbackIso hρ ha g).hom L)) =
       (derivedExtendScalarsDerivedTensorIso hρ ha Y _ L).hom ≫
         ((derivedTensor (ModuleCat.{u + 1} Λ') Y).map
           ((derivedExtendScalarsLowerStarMap hρ ha g).app M)).app _ ≫
           ((rightDerivedLowerStarProjectionMap (ModuleCat.{u + 1} Λ') g).app _).app _ := by
-  rw [derivedExtendScalarsLowerStarMap_eq, derivedExtendScalarsPullbackMap_eq,
-    derivedExtendScalarsDerivedTensorIso_hom_eq, derivedExtendScalarsDerivedTensorIso_hom_eq]
+  rw [derivedExtendScalarsLowerStarMap_eq, derivedExtendScalarsPullbackIso_hom,
+    derivedExtendScalarsPullbackMap_eq, derivedExtendScalarsDerivedTensorIso_hom_eq,
+    derivedExtendScalarsDerivedTensorIso_hom_eq]
   -- restated with the instances of this file, which the kernel then compares cheaply
   have H : Adjunction.ComparisonCompatible (leftDerivedUpperStarEtaleSheafExtendScalarsIso ρ g)
       (leftDerivedUpperStarTensorComparison (ModuleCat.{u + 1} Λ) g)
@@ -301,7 +311,11 @@ lemma derivedExtendScalars_map_projectionMap (M : 𝐃(Z, Λ)) (N : 𝐃(X, Λ))
         (R(i)_![ModuleCat.{u + 1} Λ']).map
           ((derivedExtendScalarsDerivedTensorIso hρ ha Z M _).hom ≫
             ((derivedTensor (ModuleCat.{u + 1} Λ') Z).obj _).map
-              ((derivedExtendScalarsPullbackMap hρ ha i).app N)) =
+              (X := (derivedExtendScalars hρ ha Z).obj ((L((i)^*[ModuleCat.{u + 1} Λ])).obj N))
+              (Y := (derivedExtendScalars hρ ha X ⋙ L((i)^*[ModuleCat.{u + 1} Λ'])).obj N)
+              (NatTrans.app (F := L((i)^*[ModuleCat.{u + 1} Λ]) ⋙ derivedExtendScalars hρ ha Z)
+                (G := derivedExtendScalars hρ ha X ⋙ L((i)^*[ModuleCat.{u + 1} Λ']))
+                (derivedExtendScalarsPullbackIso hρ ha i).hom N)) =
       (derivedExtendScalarsDerivedTensorIso hρ ha X _ N).hom ≫
         ((derivedTensor (ModuleCat.{u + 1} Λ') X).map
           ((derivedExtendScalarsLowerShriekIso hρ ha i).hom.app M)).app _ ≫
@@ -351,6 +365,145 @@ lemma derivedExtendScalars_map_projectionMap (M : 𝐃(Z, Λ)) (N : 𝐃(X, Λ))
     (derivedExtendScalars_map_rightDerivedLowerStarProjectionMap hρ ha i M N)
 
 end LowerShriek
+
+section TensorMap
+
+variable (A : Type*) [Category.{u + 1} A] [Abelian A] [iA : IsGrothendieckAbelian.{u + 1} A]
+  [MonoidalCategory A] [MonoidalPreadditive A] [SymmetricCategory A] [MonoidalClosed A]
+  [Abelian.HasFunctorialFlatResolution A] [Etale.UpperStarPreservesFlat A]
+  {FCA : A → A → Type*} {CCA : A → Type (u + 1)}
+  [∀ (P Q : A), FunLike (FCA P Q) (CCA P) (CCA Q)] [ConcreteCategory.{u + 1} A FCA]
+  [(CategoryTheory.forget A).ReflectsIsomorphisms]
+  [PreservesFilteredColimitsOfSize.{u + 1, u + 1} (CategoryTheory.forget A)]
+  [∀ Z : Scheme.{u}, Z.smallEtaleTopology.HasSheafCompose (CategoryTheory.forget A)]
+  (B : Type*) [Category.{u + 1} B] [Abelian B] [iB : IsGrothendieckAbelian.{u + 1} B]
+  [MonoidalCategory B] [MonoidalPreadditive B] [SymmetricCategory B] [MonoidalClosed B]
+  [Abelian.HasFunctorialFlatResolution B] [Etale.UpperStarPreservesFlat B]
+  {FCB : B → B → Type*} {CCB : B → Type (u + 1)}
+  [∀ (P Q : B), FunLike (FCB P Q) (CCB P) (CCB Q)] [ConcreteCategory.{u + 1} B FCB]
+  [(CategoryTheory.forget B).ReflectsIsomorphisms]
+  [PreservesFilteredColimitsOfSize.{u + 1, u + 1} (CategoryTheory.forget B)]
+  [∀ Z : Scheme.{u}, Z.smallEtaleTopology.HasSheafCompose (CategoryTheory.forget B)]
+  {Z X : Scheme.{u}} (i : Z ⟶ X) [HasCompactification i]
+  [IsIso (projectionMap A i)] [IsIso (projectionMap B i)]
+  {GA : _root_.DerivedCategory (Sheaf X.smallEtaleTopology A) ⥤
+    _root_.DerivedCategory (Sheaf Z.smallEtaleTopology A)}
+  {GB : _root_.DerivedCategory (Sheaf X.smallEtaleTopology B) ⥤
+    _root_.DerivedCategory (Sheaf Z.smallEtaleTopology B)}
+  {ΨZ : _root_.DerivedCategory (Sheaf Z.smallEtaleTopology A) ⥤
+    _root_.DerivedCategory (Sheaf Z.smallEtaleTopology B)}
+  {ΨX : _root_.DerivedCategory (Sheaf X.smallEtaleTopology A) ⥤
+    _root_.DerivedCategory (Sheaf X.smallEtaleTopology B)}
+
+include A B in
+/-- Let `Ψ_Z`, `Ψ_X` be functors between derived categories of étale sheaves with comparisons
+`m : Ψ(M ⊗ᴸ N) ⟶ Ψ M ⊗ᴸ Ψ N` and `κ : Ψ_Z Li^* ⟶ Li^* Ψ_X`, and `Ex : Ri_! ⋙ Ψ_X ⟶ Ψ_Z ⋙ Ri_!`
+an isomorphism compatible with the projection maps of `Ri_!`. Then the mate of `Ex⁻¹` along
+right adjoints `G` of `Ri_!` is compatible with the tensor maps `G M ⊗ᴸ Li^* N ⟶ G(M ⊗ᴸ N)`.
+This is `CategoryTheory.Adjunction.projectionTensorMap_mateEquiv`, stated with `derivedTensor`
+over general coefficient categories, where the kernel identifies `derivedTensor` with the tensor
+product of `D(X_ét)` quickly. -/
+lemma map_lowerShriekRightAdjointTensorMap_comp_mateEquiv
+    (adjA : R(i)_![A] ⊣ GA) (adjB : R(i)_![B] ⊣ GB)
+    (mZ : ∀ M N, ΨZ.obj (((-⊗ᴸ-(Z)[A]).obj M).obj N) ⟶
+      ((-⊗ᴸ-(Z)[B]).obj (ΨZ.obj M)).obj (ΨZ.obj N))
+    (mX : ∀ M N, ΨX.obj (((-⊗ᴸ-(X)[A]).obj M).obj N) ⟶
+      ((-⊗ᴸ-(X)[B]).obj (ΨX.obj M)).obj (ΨX.obj N))
+    (hmX : ∀ {M M'} (φ : M ⟶ M') N, ΨX.map (((-⊗ᴸ-(X)[A]).map φ).app N) ≫ mX M' N =
+      mX M N ≫ ((-⊗ᴸ-(X)[B]).map (ΨX.map φ)).app _)
+    (κ : L((i)^*[A]) ⋙ ΨZ ⟶ ΨX ⋙ L((i)^*[B]))
+    (Ex : R(i)_![A] ⋙ ΨX ⟶ ΨZ ⋙ R(i)_![B]) [IsIso Ex]
+    (ξ : TwoSquare ΨZ R(i)_![A] R(i)_![B] ΨX) (hExξ : ∀ M, Ex.app M ≫ ξ.app M = 𝟙 _)
+    (hEx : ∀ M N, ΨX.map (((projectionMap A i).app M).app N) ≫
+      Ex.app (((-⊗ᴸ-(Z)[A]).obj M).obj ((L((i)^*[A])).obj N)) ≫
+        (R(i)_![B]).map (mZ M _ ≫ ((-⊗ᴸ-(Z)[B]).obj _).map (κ.app N)) =
+      mX _ N ≫ ((-⊗ᴸ-(X)[B]).map (Ex.app M)).app _ ≫
+        ((projectionMap B i).app (ΨZ.obj M)).app (ΨX.obj N))
+    (M N : _root_.DerivedCategory (Sheaf X.smallEtaleTopology A)) :
+    ΨZ.map (lowerShriekRightAdjointTensorMap adjA M N) ≫
+        (mateEquiv adjA adjB ξ).app (((-⊗ᴸ-(X)[A]).obj M).obj N) ≫ GB.map (mX M N) =
+      mZ (GA.obj M) ((L((i)^*[A])).obj N) ≫
+        ((-⊗ᴸ-(Z)[B]).map ((mateEquiv adjA adjB ξ).app M)).app _ ≫
+          ((-⊗ᴸ-(Z)[B]).obj _).map (κ.app N) ≫ lowerShriekRightAdjointTensorMap adjB _ _ :=
+  Adjunction.projectionTensorMap_mateEquiv adjA adjB
+    (fun M N ↦ ((projectionMap A i).app M).app N)
+    (fun M N ↦ ((projectionMap B i).app M).app N)
+    (projectionMap_app_app_naturality_left i) mZ mX hmX (fun N ↦ κ.app N) Ex ξ hExξ
+    (fun M N ↦ by rw [← Functor.map_comp]; exact hEx M N) M N
+
+end TensorMap
+
+section Structure
+
+variable [Finite Λ] [Finite Λ']
+
+/-- **The reduction of coefficients is compatible with the tensor maps of `Ri^!`** for a closed
+immersion `i`: through `Ψ Ri^! ⟶ Ri^! Ψ`, `Ψ(M ⊗ᴸ N) ≅ Ψ M ⊗ᴸ Ψ N` and `Ψ Li^* ≅ Li^* Ψ`, the image
+under `Ψ` of the tensor map `Ri^! M ⊗ᴸ Li^* N ⟶ Ri^!(M ⊗ᴸ N)` is the tensor map at `(Ψ M, Ψ N)`.
+It follows from the compatibility with the projection maps of `Ri_!`
+(`AlgebraicGeometry.Etale.derivedExtendScalars_map_projectionMap`), since `Ψ Ri^! ⟶ Ri^! Ψ` is
+the mate of the inverse of `Ψ Ri_! ≅ Ri_! Ψ`. -/
+lemma derivedExtendScalars_map_rightDerivedUpperShriekTensorMap {Z X : Scheme.{u}} (i : Z ⟶ X)
+    [IsClosedImmersion i] (M N : 𝐃(X, Λ)) :
+    (derivedExtendScalars hρ ha Z).map (rightDerivedUpperShriekTensorMap i M N) ≫
+        (derivedExtendScalarsUpperShriekMap hρ ha i).app
+          (((derivedTensor (ModuleCat.{u + 1} Λ) X).obj M).obj N) ≫
+          (R(i)^![Λ']).map (derivedExtendScalarsDerivedTensorIso hρ ha X M N).hom =
+      (derivedExtendScalarsDerivedTensorIso hρ ha Z ((R(i)^![Λ]).obj M)
+          ((L((i)^*[ModuleCat.{u + 1} Λ])).obj N)).hom ≫
+        ((derivedTensor (ModuleCat.{u + 1} Λ') Z).map
+          ((derivedExtendScalarsUpperShriekMap hρ ha i).app M)).app _ ≫
+          ((derivedTensor (ModuleCat.{u + 1} Λ') Z).obj _).map
+            ((derivedExtendScalarsPullbackIso hρ ha i).hom.app N) ≫
+            rightDerivedUpperShriekTensorMap i _ _ :=
+  map_lowerShriekRightAdjointTensorMap_comp_mateEquiv (ModuleCat.{u + 1} Λ)
+    (iA := ModuleCat.isGrothendieckAbelian_of_commRing Λ) (ModuleCat.{u + 1} Λ')
+    (iB := ModuleCat.isGrothendieckAbelian_of_commRing Λ') i
+    (rightDerivedUpperShriekAdjunction Λ i) (rightDerivedUpperShriekAdjunction Λ' i)
+    (fun M M' ↦ (derivedExtendScalarsDerivedTensorIso hρ ha Z M M').hom)
+    (fun N N' ↦ (derivedExtendScalarsDerivedTensorIso hρ ha X N N').hom)
+    (fun φ N ↦ derivedExtendScalarsDerivedTensorIso_hom_naturality_left hρ ha X φ N)
+    (derivedExtendScalarsPullbackIso hρ ha i).hom
+    (derivedExtendScalarsLowerShriekIso hρ ha i).hom
+    (TwoSquare.mk _ _ _ _ (derivedExtendScalarsLowerShriekIso hρ ha i).inv)
+    (fun M ↦ Iso.hom_inv_id_app _ M)
+    -- the two sides differ only by proofs of instances, identified by `cast_proofs`
+    (fun M N ↦ by cast_proofs derivedExtendScalars_map_projectionMap hρ ha i M N) M N
+
+variable [HasTateTwist Λ] [HasTateTwist Λ']
+
+/-- **The reduction of coefficients as a monoidal change of coefficients.** The change of
+coefficients with supports `AlgebraicGeometry.Etale.reductionSupportedCoefficientChange` given by
+the derived extension of scalars `Ψ = - ⊗ᴸ_Λ Λ'` along a surjection `ρ : Λ →+* Λ'` of finite
+rings with principal kernel, together with `Ψ(M ⊗ᴸ N) ≅ Ψ M ⊗ᴸ Ψ N`
+(`AlgebraicGeometry.Etale.derivedExtendScalarsDerivedTensorIso`). -/
+noncomputable def reductionMonoidalSupportedCoefficientChange
+    (τ : DerivedExtendScalarsTateShiftData Λ Λ' hρ ha) :
+    MonoidalSupportedCoefficientChange Λ Λ' where
+  toSupportedCoefficientChange := reductionSupportedCoefficientChange hρ ha τ
+  tensorIso X M N := derivedExtendScalarsDerivedTensorIso hρ ha X M N
+  tensorIso_hom_naturality_left X _ _ φ N :=
+    derivedExtendScalarsDerivedTensorIso_hom_naturality_left hρ ha X φ N
+  tensorIso_hom_naturality_right X M _ _ ψ :=
+    derivedExtendScalarsDerivedTensorIso_hom_naturality_right hρ ha X M ψ
+  map_derivedTensorLeftUnitor X M :=
+    map_derivedTensorLeftUnitor_hom_derivedExtendScalarsConstantComplexIso hρ ha X M
+  map_derivedTensorBraidingIso X M N :=
+    derivedExtendScalars_map_derivedTensorBraidingIso_hom hρ ha X M N
+  map_rightDerivedUpperShriekTensorMap i _ M N :=
+    derivedExtendScalars_map_rightDerivedUpperShriekTensorMap hρ ha i M N
+
+/-- **The reduction of coefficients preserves the section invariant construction** at every
+closed immersion
+(`AlgebraicGeometry.Etale.SupportedCoefficientChange.PreservesSectionInvariantIso`),
+since it is a monoidal change of coefficients. -/
+theorem preservesSectionInvariantIso_reductionSupportedCoefficientChange
+    (τ : DerivedExtendScalarsTateShiftData Λ Λ' hρ ha) {V B : Scheme.{u}} (s : B ⟶ V)
+    [IsClosedImmersion s] :
+    (reductionSupportedCoefficientChange hρ ha τ).PreservesSectionInvariantIso s :=
+  (reductionMonoidalSupportedCoefficientChange hρ ha τ).preservesSectionInvariantIso s
+
+end Structure
 
 end Etale
 
