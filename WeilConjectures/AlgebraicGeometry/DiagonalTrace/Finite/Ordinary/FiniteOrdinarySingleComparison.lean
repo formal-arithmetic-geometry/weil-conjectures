@@ -24,9 +24,8 @@ open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits
 namespace AlgebraicGeometry.ProEtale.DiagonalTrace
 open SpTowerClasses
 
-set_option linter.auxLemma false in
-attribute [local instance 100000] Etale.DerivedCategoryModule._proof_1
-  Etale.DerivedCategoryModule._proof_2
+attribute [local instance 100000] Etale.DerivedCategoryModule.hasSheafify
+  Etale.DerivedCategoryModule.isGrothendieckAbelian
 attribute [local instance 100001] finiteOrdinaryDerived finiteOrdinaryExt
   finiteOrdinaryIntrinsicDerived
 attribute [local instance 100000] Etale.ordinaryFiniteDerivedCategoryInstance

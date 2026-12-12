@@ -27,9 +27,8 @@ namespace AlgebraicGeometry.ProEtale.DiagonalTrace
 open SpTowerClasses SpTowerClasses.FiniteExactArrow
 attribute [local instance 100000] CategoryTheory.Abelian.toPreadditive
 
-set_option linter.auxLemma false in
-attribute [local instance 100000] Etale.DerivedCategoryModule._proof_1
-  Etale.DerivedCategoryModule._proof_2
+attribute [local instance 100000] Etale.DerivedCategoryModule.hasSheafify
+  Etale.DerivedCategoryModule.isGrothendieckAbelian
 attribute [local instance 100002] finiteOrdinaryRealizationCompositeAdditive
   finiteOrdinaryScalarForgetAdditive finiteOrdinaryAbelianCompositeAdditive
 attribute [local instance 100001] finiteOrdinaryDerived finiteOrdinaryExt
