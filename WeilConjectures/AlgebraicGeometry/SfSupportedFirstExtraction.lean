@@ -132,6 +132,136 @@ private meta def coordinate_reduce_obj (e : Expr) : MetaM (Option Expr) := do
     | throwError "expected a component equation"
   return some rhs
 
+/-- Normalization steps of the support congruence, given the recursive call. -/
+private meta def coordinate_congr_normalize (rec : Expr → Expr → MetaM Expr) (a b : Expr) :
+    MetaM (Option Expr) := do
+  let af := a.getAppFn
+  let bf := b.getAppFn
+  if af.isMData then
+    return some (← rec (mkAppN af.consumeMData a.getAppArgs) b)
+  if bf.isMData then
+    return some (← rec a (mkAppN bf.consumeMData b.getAppArgs))
+  if af.isMVar || bf.isMVar then
+    unless ← isDefEq a b do throwError "unresolved tensor parameter"
+    return some (← mkHEqRefl a)
+  if let .proj n i f := af then
+    if n == ``CategoryTheory.Functor && i == 0 && a.getAppArgs.size == 1 then
+      let x ← mkAppM ``Functor.obj #[f, a.getAppArgs[0]!]
+      return some (← rec x b)
+  if let .proj n i f := bf then
+    if n == ``CategoryTheory.Functor && i == 0 && b.getAppArgs.size == 1 then
+      let x ← mkAppM ``Functor.obj #[f, b.getAppArgs[0]!]
+      return some (← rec a x)
+  if af.isConstOf ``Functor.obj && bf.isConstOf ``Functor.obj then
+    let fa := a.getAppArgs[4]!
+    let fb := b.getAppArgs[4]!
+    let wrapper (f : Expr) :=
+      f.getAppFn.isConstOf ``rightDerivedLowerShriek ||
+        f.getAppFn.isConstOf ``rightDerivedLowerShriekOfCompactification
+    if fa.getAppFn != fb.getAppFn then
+      if wrapper fa then
+        let some f ← withTransparency .all (unfoldDefinition? fa)
+          | throwError "cannot expand a supported image object"
+        let x ← mkAppM ``Functor.obj #[f, a.getAppArgs[5]!]
+        return some (← rec x b)
+      if wrapper fb then
+        let some f ← withTransparency .all (unfoldDefinition? fb)
+          | throwError "cannot expand a supported image object"
+        let x ← mkAppM ``Functor.obj #[f, b.getAppArgs[5]!]
+        return some (← rec a x)
+  if af.isConstOf ``Functor.obj && bf.isConstOf ``Functor.obj then
+    let fa := a.getAppArgs[4]!
+    let fb := b.getAppArgs[4]!
+    let na := if fa.getAppFn.isConstOf ``Functor.obj then
+      fa.getAppArgs[4]!.getAppFn.constName? else none
+    let nb := if fb.getAppFn.isConstOf ``Functor.obj then
+      fb.getAppArgs[4]!.getAppFn.constName? else none
+    if na != nb then
+      if let some a' ← coordinate_reduce_obj a then
+        return some (← rec a' b)
+      if let some b' ← coordinate_reduce_obj b then
+        return some (← rec a b')
+  if af.isConstOf ``Functor.obj && a.getAppArgs.size == 6 then
+    let ar := a.getAppArgs
+    if ar[4]!.getAppFn.isConstOf ``Functor.comp then
+      let fs := ar[4]!.getAppArgs
+      let x ← mkAppM ``Functor.obj #[fs[fs.size - 2]!, ar[5]!]
+      let y ← mkAppM ``Functor.obj #[fs.back!, x]
+      return some (← rec y b)
+  if bf.isConstOf ``Functor.obj && b.getAppArgs.size == 6 then
+    let ar := b.getAppArgs
+    if ar[4]!.getAppFn.isConstOf ``Functor.comp then
+      let fs := ar[4]!.getAppArgs
+      let x ← mkAppM ``Functor.obj #[fs[fs.size - 2]!, ar[5]!]
+      let y ← mkAppM ``Functor.obj #[fs.back!, x]
+      return some (← rec a y)
+  if af.isConstOf ``Iso.hom then
+    let i := a.getAppArgs.back!
+    if i.getAppFn.isConstOf ``Iso.symm then
+      let x ← mkAppM ``Iso.inv #[i.getAppArgs.back!]
+      return some (← rec x b)
+  if bf.isConstOf ``Iso.hom then
+    let i := b.getAppArgs.back!
+    if i.getAppFn.isConstOf ``Iso.symm then
+      let x ← mkAppM ``Iso.inv #[i.getAppArgs.back!]
+      return some (← rec a x)
+  if af.isConstOf ``Iso.inv then
+    let i := a.getAppArgs.back!
+    if i.getAppFn.isConstOf ``Iso.app then
+      let ar := i.getAppArgs
+      let j ← mkAppM ``Iso.inv #[ar[ar.size - 2]!]
+      let x ← mkAppM ``NatTrans.app #[j, ar.back!]
+      return some (← rec x b)
+  if bf.isConstOf ``Iso.inv then
+    let i := b.getAppArgs.back!
+    if i.getAppFn.isConstOf ``Iso.app then
+      let ar := i.getAppArgs
+      let j ← mkAppM ``Iso.inv #[ar[ar.size - 2]!]
+      let x ← mkAppM ``NatTrans.app #[j, ar.back!]
+      return some (← rec a x)
+  if af.isConstOf ``Functor.comp then
+    let ar := a.getAppArgs
+    let f := ar[ar.size - 2]!
+    if f.getAppFn.isConstOf ``Functor.comp then
+      let fs := f.getAppArgs
+      let gh ← mkAppM ``Functor.comp #[fs.back!, ar.back!]
+      let x ← mkAppM ``Functor.comp #[fs[fs.size - 2]!, gh]
+      return some (← rec x b)
+  if bf.isConstOf ``Functor.comp then
+    let ar := b.getAppArgs
+    let f := ar[ar.size - 2]!
+    if f.getAppFn.isConstOf ``Functor.comp then
+      let fs := f.getAppArgs
+      let gh ← mkAppM ``Functor.comp #[fs.back!, ar.back!]
+      let x ← mkAppM ``Functor.comp #[fs[fs.size - 2]!, gh]
+      return some (← rec a x)
+  if af.isConstOf ``rightDerivedLowerShriek then
+    let some x ← withTransparency .all (unfoldDefinition? a)
+      | throwError "cannot unfold the supported direct-image wrapper"
+    return some (← rec x b)
+  if bf.isConstOf ``rightDerivedLowerShriek then
+    let some x ← withTransparency .all (unfoldDefinition? b)
+      | throwError "cannot unfold the supported direct-image wrapper"
+    return some (← rec a x)
+  let aliasData (x : Expr) :=
+    x.getAppFn.isConstOf ``derivedTensorRight ||
+    x.getAppFn.isConstOf ``derivedTensorRightFunctor ||
+    x.getAppFn.isConstOf ``CoordinateTrace.pull ||
+    x.getAppFn.isConstOf ``CoordinateTrace.push ||
+    x.getAppFn.isConstOf ``CoordinateTrace.tensor ||
+    x.getAppFn.isConstOf ``push ||
+    x.getAppFn.isConstOf ``DerivedCategoryModule
+  if af != bf then
+    if aliasData a then
+      let some x ← withTransparency .all (unfoldDefinition? a)
+        | throwError "cannot unfold a coordinate alias"
+      return some (← rec x b)
+    if aliasData b then
+      let some x ← withTransparency .all (unfoldDefinition? b)
+        | throwError "cannot unfold a coordinate alias"
+      return some (← rec a x)
+  return none
+
 private meta def coordinate_congr_core
     (cache : IO.Ref (Std.HashMap (Expr × Expr) Expr)) : Nat → Expr → Expr → MetaM Expr
   | 0, _, _ => throwError "support congruence depth exhausted"
@@ -173,131 +303,10 @@ private meta def coordinate_congr_core
             (a.bindingBody!.instantiate1 x) (b.bindingBody!.instantiate1 x)
           let all ← mkLambdaFVars #[x] hp
           withTransparency .all (mkAppM ``coordinate_fun_heq #[a, b, all])
+      if let some pf ← coordinate_congr_normalize (coordinate_congr_core cache fuel) a b then
+        return pf
       let af := a.getAppFn
       let bf := b.getAppFn
-      if af.isMData then
-        return ← coordinate_congr_core cache fuel (mkAppN af.consumeMData a.getAppArgs) b
-      if bf.isMData then
-        return ← coordinate_congr_core cache fuel a (mkAppN bf.consumeMData b.getAppArgs)
-      if af.isMVar || bf.isMVar then
-        unless ← isDefEq a b do throwError "unresolved tensor parameter"
-        return ← mkHEqRefl a
-      if let .proj n i f := af then
-        if n == ``CategoryTheory.Functor && i == 0 && a.getAppArgs.size == 1 then
-          let x ← mkAppM ``Functor.obj #[f, a.getAppArgs[0]!]
-          return ← coordinate_congr_core cache fuel x b
-      if let .proj n i f := bf then
-        if n == ``CategoryTheory.Functor && i == 0 && b.getAppArgs.size == 1 then
-          let x ← mkAppM ``Functor.obj #[f, b.getAppArgs[0]!]
-          return ← coordinate_congr_core cache fuel a x
-      if af.isConstOf ``Functor.obj && bf.isConstOf ``Functor.obj then
-        let fa := a.getAppArgs[4]!
-        let fb := b.getAppArgs[4]!
-        let wrapper (f : Expr) :=
-          f.getAppFn.isConstOf ``rightDerivedLowerShriek ||
-            f.getAppFn.isConstOf ``rightDerivedLowerShriekOfCompactification
-        if fa.getAppFn != fb.getAppFn then
-          if wrapper fa then
-            let some f ← withTransparency .all (unfoldDefinition? fa)
-              | throwError "cannot expand a supported image object"
-            let x ← mkAppM ``Functor.obj #[f, a.getAppArgs[5]!]
-            return ← coordinate_congr_core cache fuel x b
-          if wrapper fb then
-            let some f ← withTransparency .all (unfoldDefinition? fb)
-              | throwError "cannot expand a supported image object"
-            let x ← mkAppM ``Functor.obj #[f, b.getAppArgs[5]!]
-            return ← coordinate_congr_core cache fuel a x
-      if af.isConstOf ``Functor.obj && bf.isConstOf ``Functor.obj then
-        let fa := a.getAppArgs[4]!
-        let fb := b.getAppArgs[4]!
-        let na := if fa.getAppFn.isConstOf ``Functor.obj then
-          fa.getAppArgs[4]!.getAppFn.constName? else none
-        let nb := if fb.getAppFn.isConstOf ``Functor.obj then
-          fb.getAppArgs[4]!.getAppFn.constName? else none
-        if na != nb then
-          if let some a' ← coordinate_reduce_obj a then
-            return ← coordinate_congr_core cache fuel a' b
-          if let some b' ← coordinate_reduce_obj b then
-            return ← coordinate_congr_core cache fuel a b'
-      if af.isConstOf ``Functor.obj && a.getAppArgs.size == 6 then
-        let ar := a.getAppArgs
-        if ar[4]!.getAppFn.isConstOf ``Functor.comp then
-          let fs := ar[4]!.getAppArgs
-          let x ← mkAppM ``Functor.obj #[fs[fs.size - 2]!, ar[5]!]
-          let y ← mkAppM ``Functor.obj #[fs.back!, x]
-          return ← coordinate_congr_core cache fuel y b
-      if bf.isConstOf ``Functor.obj && b.getAppArgs.size == 6 then
-        let ar := b.getAppArgs
-        if ar[4]!.getAppFn.isConstOf ``Functor.comp then
-          let fs := ar[4]!.getAppArgs
-          let x ← mkAppM ``Functor.obj #[fs[fs.size - 2]!, ar[5]!]
-          let y ← mkAppM ``Functor.obj #[fs.back!, x]
-          return ← coordinate_congr_core cache fuel a y
-      if af.isConstOf ``Iso.hom then
-        let i := a.getAppArgs.back!
-        if i.getAppFn.isConstOf ``Iso.symm then
-          let x ← mkAppM ``Iso.inv #[i.getAppArgs.back!]
-          return ← coordinate_congr_core cache fuel x b
-      if bf.isConstOf ``Iso.hom then
-        let i := b.getAppArgs.back!
-        if i.getAppFn.isConstOf ``Iso.symm then
-          let x ← mkAppM ``Iso.inv #[i.getAppArgs.back!]
-          return ← coordinate_congr_core cache fuel a x
-      if af.isConstOf ``Iso.inv then
-        let i := a.getAppArgs.back!
-        if i.getAppFn.isConstOf ``Iso.app then
-          let ar := i.getAppArgs
-          let j ← mkAppM ``Iso.inv #[ar[ar.size - 2]!]
-          let x ← mkAppM ``NatTrans.app #[j, ar.back!]
-          return ← coordinate_congr_core cache fuel x b
-      if bf.isConstOf ``Iso.inv then
-        let i := b.getAppArgs.back!
-        if i.getAppFn.isConstOf ``Iso.app then
-          let ar := i.getAppArgs
-          let j ← mkAppM ``Iso.inv #[ar[ar.size - 2]!]
-          let x ← mkAppM ``NatTrans.app #[j, ar.back!]
-          return ← coordinate_congr_core cache fuel a x
-      if af.isConstOf ``Functor.comp then
-        let ar := a.getAppArgs
-        let f := ar[ar.size - 2]!
-        if f.getAppFn.isConstOf ``Functor.comp then
-          let fs := f.getAppArgs
-          let gh ← mkAppM ``Functor.comp #[fs.back!, ar.back!]
-          let x ← mkAppM ``Functor.comp #[fs[fs.size - 2]!, gh]
-          return ← coordinate_congr_core cache fuel x b
-      if bf.isConstOf ``Functor.comp then
-        let ar := b.getAppArgs
-        let f := ar[ar.size - 2]!
-        if f.getAppFn.isConstOf ``Functor.comp then
-          let fs := f.getAppArgs
-          let gh ← mkAppM ``Functor.comp #[fs.back!, ar.back!]
-          let x ← mkAppM ``Functor.comp #[fs[fs.size - 2]!, gh]
-          return ← coordinate_congr_core cache fuel a x
-      if af.isConstOf ``rightDerivedLowerShriek then
-        let some x ← withTransparency .all (unfoldDefinition? a)
-          | throwError "cannot unfold the supported direct-image wrapper"
-        return ← coordinate_congr_core cache fuel x b
-      if bf.isConstOf ``rightDerivedLowerShriek then
-        let some x ← withTransparency .all (unfoldDefinition? b)
-          | throwError "cannot unfold the supported direct-image wrapper"
-        return ← coordinate_congr_core cache fuel a x
-      let aliasData (x : Expr) :=
-        x.getAppFn.isConstOf ``derivedTensorRight ||
-        x.getAppFn.isConstOf ``derivedTensorRightFunctor ||
-        x.getAppFn.isConstOf ``CoordinateTrace.pull ||
-        x.getAppFn.isConstOf ``CoordinateTrace.push ||
-        x.getAppFn.isConstOf ``CoordinateTrace.tensor ||
-        x.getAppFn.isConstOf ``push ||
-        x.getAppFn.isConstOf ``DerivedCategoryModule
-      if af != bf then
-        if aliasData a then
-          let some x ← withTransparency .all (unfoldDefinition? a)
-            | throwError "cannot unfold a coordinate alias"
-          return ← coordinate_congr_core cache fuel x b
-        if aliasData b then
-          let some x ← withTransparency .all (unfoldDefinition? b)
-            | throwError "cannot unfold a coordinate alias"
-          return ← coordinate_congr_core cache fuel a x
       let sharedType := af.isConstOf ``DerivedCategory ||
         af.isConstOf ``instCategoryDerivedCategory || af.isConstOf ``Sheaf ||
         af.isConstOf ``CategoryTheory.ObjectProperty.FullSubcategory.category ||

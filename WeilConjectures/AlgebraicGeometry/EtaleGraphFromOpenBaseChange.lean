@@ -149,6 +149,27 @@ private def ExchangeIso.leftUnitor
     ext K
     simp [ExchangeWord.comp, ExchangeWord.id, TwoSquare.hComp]
 
+/-- Paste a split proper composite through a Cartesian interchange. -/
+private def ExchangeIso.sidePaste
+    {C₀ C₀' C₁ C₁' C₂ C₂' C₃ C₃' D₁ D₁' D₂ D₂' : Type*}
+    [Category C₀] [Category C₀'] [Category C₁] [Category C₁'] [Category C₂] [Category C₂']
+    [Category C₃] [Category C₃'] [Category D₁] [Category D₁'] [Category D₂] [Category D₂']
+    {P₀ : C₀ ⥤ C₀'} {P₁ : C₁ ⥤ C₁'} {P₂ : C₂ ⥤ C₂'} {P₃ : C₃ ⥤ C₃'}
+    {Q₁ : D₁ ⥤ D₁'} {Q₂ : D₂ ⥤ D₂'}
+    {Rid : ExchangeWord P₀ P₁} {Jj : ExchangeWord P₁ P₂} {Rc : ExchangeWord P₂ P₃}
+    {Rs : ExchangeWord P₀ Q₁} {Rq : ExchangeWord Q₁ P₁} {Jb : ExchangeWord Q₁ Q₂}
+    {Rp : ExchangeWord Q₂ P₂} {Rh : ExchangeWord Q₂ P₃}
+    (comp : ExchangeIso (Rs.comp Rq) Rid) (ex : ExchangeIso (Rq.comp Jj) (Jb.comp Rp))
+    (compT : ExchangeIso (Rp.comp Rc) Rh) :
+    ExchangeIso (Rid.comp (Jj.comp Rc)) (Rs.comp (Jb.comp Rh)) :=
+  (comp.symm.comp (ExchangeIso.refl (Jj.comp Rc))).trans
+    ((ExchangeIso.associator Rs Rq (Jj.comp Rc)).trans
+      ((ExchangeIso.refl Rs).comp
+        ((ExchangeIso.associator Rq Jj Rc).symm.trans
+          ((ex.comp (ExchangeIso.refl Rc)).trans
+            ((ExchangeIso.associator Jb Rp Rc).trans
+              ((ExchangeIso.refl Jb).comp compT))))))
+
 private def properWord
     (A : Type (u + 1)) [CommRing A]
     {X X' Y Y' : Scheme.{u}}
@@ -539,11 +560,9 @@ theorem etaleGraphFromOpen_baseChange
   have hs₁q' : s₁' ≫ pullback.snd _ _ = 𝟙 X' := by simp [s₁', locallyClosedGraphS₁]
   have hs₂q' : s₂' ≫ pullback.snd _ _ = t'.a := by simp [s₂', locallyClosedGraphS₂]
   have hs₁₂u : s₁₂ ≫ pullback.fst _ _ = s₁ := by simp [s₁₂, s₁, locallyClosedGraphS₁₂]
-  have hs₁₂u' : s₁₂' ≫ pullback.fst _ _ = s₁' := by
-    simp [s₁₂', s₁', locallyClosedGraphS₁₂]
+  have hs₁₂u' : s₁₂' ≫ pullback.fst _ _ = s₁' := by simp [s₁₂', s₁', locallyClosedGraphS₁₂]
   have hs₁₂v : s₁₂ ≫ pullback.snd _ _ = s₂ := by simp [s₁₂, s₂, locallyClosedGraphS₁₂]
-  have hs₁₂v' : s₁₂' ≫ pullback.snd _ _ = s₂' := by
-    simp [s₁₂', s₂', locallyClosedGraphS₁₂]
+  have hs₁₂v' : s₁₂' ≫ pullback.snd _ _ = s₂' := by simp [s₁₂', s₂', locallyClosedGraphS₁₂]
   have hV : v ≫ locallyClosedGraphV t.a t.e t.p c.i c.g h =
       locallyClosedGraphV t'.a t'.e t'.p c'.i c'.g h' ≫ mT := by
     apply pullback.hom_ext
@@ -597,10 +616,6 @@ theorem etaleGraphFromOpen_baseChange
   let Ju₁ := openWord A mu₁
   let Ju₂ := openWord A mu₂
   let Rh := properWord A spT.toCommSq
-  let Rq₁ := properWord A mq₁.toCommSq
-  let Rq₂ := properWord A mq₂.toCommSq
-  let Rp₁ := properWord A mp₁.toCommSq
-  let Rp₂ := properWord A mp₂.toCommSq
   let sideSquare₁ := (IsPullback.of_hasPullback (pullback.snd t.p c.g) c.i).flip
   let sideSquare₁' := (IsPullback.of_hasPullback (pullback.snd t'.p c'.g) c'.i).flip
   let sideSquare₂ := (IsPullback.of_hasPullback (pullback.fst t.p c.g) t.e).flip
@@ -617,21 +632,9 @@ theorem etaleGraphFromOpen_baseChange
   let ex₂ := cartesianInterchange A sideSquare₂ sideSquare₂' mb₂ dt.eSquare mp₁ mq₂
   -- Paste the two side interchanges and the common-intersection comparison.
   let side₁ : ExchangeIso (Rid.comp (Jj.comp Rc)) (Rs₁.comp (Jb₁.comp Rh)) :=
-    (comp₁.symm.comp (ExchangeIso.refl (Jj.comp Rc))).trans
-      ((ExchangeIso.associator Rs₁ Rq₁ (Jj.comp Rc)).trans
-        ((ExchangeIso.refl Rs₁).comp
-          ((ExchangeIso.associator Rq₁ Jj Rc).symm.trans
-            ((ex₁.comp (ExchangeIso.refl Rc)).trans
-              ((ExchangeIso.associator Jb₁ Rp₂ Rc).trans
-                ((ExchangeIso.refl Jb₁).comp compT₁))))))
+    ExchangeIso.sidePaste comp₁ ex₁ compT₁
   let side₂ : ExchangeIso (Ra.comp (Je.comp Rp)) (Rs₂.comp (Jb₂.comp Rh)) :=
-    (comp₂.symm.comp (ExchangeIso.refl (Je.comp Rp))).trans
-      ((ExchangeIso.associator Rs₂ Rq₂ (Je.comp Rp)).trans
-        ((ExchangeIso.refl Rs₂).comp
-          ((ExchangeIso.associator Rq₂ Je Rp).symm.trans
-            ((ex₂.comp (ExchangeIso.refl Rp)).trans
-              ((ExchangeIso.associator Jb₂ Rp₁ Rp).trans
-                ((ExchangeIso.refl Jb₂).comp compT₂))))))
+    ExchangeIso.sidePaste comp₂ ex₂ compT₂
   let triangle₁ := graphTriangle A ss₁₂ ss₁ mu₁ hs₁₂u hs₁₂u'
   let triangle₂ := graphTriangle A ss₁₂ ss₂ mu₂ hs₁₂v hs₁₂v'
   let openComp₁ := openComp A mu₁ mb₁
@@ -651,62 +654,38 @@ theorem etaleGraphFromOpen_baseChange
   let comparison := side₁.trans (middle.trans side₂.symm)
   have hc := comparison.comm
   -- Identify the pasted maps with the fixed formula, including its identity normalization.
-  have htop : comparison.top =
-      etaleGraphOpenNormalization A c ≪≫ etaleGraphComparisonFromOpen A c t := by
-    apply Iso.ext
-    ext M
-    simp only [comparison, side₁, side₂, middle, middleSmall, triangle₁, triangle₂,
-      comp₁, comp₂, compT₁, compT₂, ex₁, ex₂, openComp₁, openComp₂,
-      ExchangeIso.trans, ExchangeIso.comp, ExchangeIso.symm, ExchangeIso.refl,
-      ExchangeIso.associator, ExchangeIso.leftUnitor,
-      properCompOfEq, openComp, openCompOfEq, graphTriangle, cartesianInterchange, openId,
-      Rid, Jj, Rc, Ra, Je, Rp, Rs₁, Rs₂, Rs₁₂, Jb₁, Jb₂, Ju₁, Ju₂, Rh, Rq₁, Rq₂, Rp₁, Rp₂,
-      ExchangeWord.comp, properWord, openWord, EtaleGraphPresentation.ofCompactification,
-      pT, pT', s₁, s₂, s₁₂, s₁', s₂', s₁₂',
-      etaleGraphOpenNormalization, etaleGraphComparisonFromOpen, locallyClosedGraphIso,
-      locallyClosedGraphSide₁, locallyClosedGraphSide₂, locallyClosedGraphMiddle,
-      rightDerivedLowerStarCompOpenImmersionLowerShriekIso,
-      Functor.isoWhiskerLeft_refl, Functor.isoWhiskerRight_refl,
-      Iso.refl_trans, Iso.trans_refl, Iso.trans_hom, Iso.trans_inv,
-      openCongr_inv,
-      Iso.symm_hom, Iso.symm_inv,
-      Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom,
-      Functor.isoWhiskerRight_inv, Functor.isoWhiskerLeft_inv,
-      NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app,
-      Functor.associator_hom_app, Functor.associator_inv_app,
-      Functor.leftUnitor_hom_app, Functor.leftUnitor_inv_app,
-      Functor.map_comp, Category.id_comp, Category.comp_id, Category.assoc]
-    dsimp only [Functor.comp_map, Functor.comp_obj, Functor.id_obj]
-    simp only [← Functor.map_comp_assoc, Iso.hom_inv_id_app_assoc,
-      Category.id_comp]
-  have hbot : comparison.bot =
-      etaleGraphOpenNormalization A c' ≪≫ etaleGraphComparisonFromOpen A c' t' := by
-    apply Iso.ext
-    ext M
-    simp only [comparison, side₁, side₂, middle, middleSmall, triangle₁, triangle₂,
-      comp₁, comp₂, compT₁, compT₂, ex₁, ex₂, openComp₁, openComp₂,
-      ExchangeIso.trans, ExchangeIso.comp, ExchangeIso.symm, ExchangeIso.refl,
-      ExchangeIso.associator, ExchangeIso.leftUnitor,
-      properCompOfEq, openComp, openCompOfEq, graphTriangle, cartesianInterchange, openId,
-      Rid, Jj, Rc, Ra, Je, Rp, Rs₁, Rs₂, Rs₁₂, Jb₁, Jb₂, Ju₁, Ju₂, Rh, Rq₁, Rq₂, Rp₁, Rp₂,
-      ExchangeWord.comp, properWord, openWord, EtaleGraphPresentation.ofCompactification,
-      pT, pT', s₁, s₂, s₁₂, s₁', s₂', s₁₂',
-      etaleGraphOpenNormalization, etaleGraphComparisonFromOpen, locallyClosedGraphIso,
-      locallyClosedGraphSide₁, locallyClosedGraphSide₂, locallyClosedGraphMiddle,
-      rightDerivedLowerStarCompOpenImmersionLowerShriekIso,
-      Functor.isoWhiskerLeft_refl, Functor.isoWhiskerRight_refl,
-      Iso.refl_trans, Iso.trans_refl, Iso.trans_hom, Iso.trans_inv,
-      openCongr_inv,
-      Iso.symm_hom, Iso.symm_inv,
-      Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom,
-      Functor.isoWhiskerRight_inv, Functor.isoWhiskerLeft_inv,
-      NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app,
-      Functor.associator_hom_app, Functor.associator_inv_app,
-      Functor.leftUnitor_hom_app, Functor.leftUnitor_inv_app,
-      Functor.map_comp, Category.id_comp, Category.comp_id, Category.assoc]
-    dsimp only [Functor.comp_map, Functor.comp_obj, Functor.id_obj]
-    simp only [← Functor.map_comp_assoc, Iso.hom_inv_id_app_assoc,
-      Category.id_comp]
+  obtain ⟨htop, hbot⟩ : comparison.top =
+        etaleGraphOpenNormalization A c ≪≫ etaleGraphComparisonFromOpen A c t ∧
+      comparison.bot =
+        etaleGraphOpenNormalization A c' ≪≫ etaleGraphComparisonFromOpen A c' t' := by
+    constructor
+    all_goals
+      apply Iso.ext
+      ext M
+      simp only [comparison, side₁, side₂, middle, middleSmall, triangle₁, triangle₂,
+        comp₁, comp₂, compT₁, compT₂, ex₁, ex₂, openComp₁, openComp₂,
+        ExchangeIso.trans, ExchangeIso.comp, ExchangeIso.symm, ExchangeIso.refl,
+        ExchangeIso.associator, ExchangeIso.leftUnitor, ExchangeIso.sidePaste,
+        properCompOfEq, openComp, openCompOfEq, graphTriangle, cartesianInterchange, openId,
+        Rid, Jj, Rc, Ra, Je, Rp, Rs₁, Rs₂, Rs₁₂, Jb₁, Jb₂, Ju₁, Ju₂, Rh,
+        ExchangeWord.comp, properWord, openWord, EtaleGraphPresentation.ofCompactification,
+        pT, pT', s₁, s₂, s₁₂, s₁', s₂', s₁₂',
+        etaleGraphOpenNormalization, etaleGraphComparisonFromOpen, locallyClosedGraphIso,
+        locallyClosedGraphSide₁, locallyClosedGraphSide₂, locallyClosedGraphMiddle,
+        rightDerivedLowerStarCompOpenImmersionLowerShriekIso,
+        Functor.isoWhiskerLeft_refl, Functor.isoWhiskerRight_refl,
+        Iso.refl_trans, Iso.trans_refl, Iso.trans_hom, Iso.trans_inv,
+        openCongr_inv,
+        Iso.symm_hom, Iso.symm_inv,
+        Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom,
+        Functor.isoWhiskerRight_inv, Functor.isoWhiskerLeft_inv,
+        NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app,
+        Functor.associator_hom_app, Functor.associator_inv_app,
+        Functor.leftUnitor_hom_app, Functor.leftUnitor_inv_app,
+        Functor.map_comp, Category.id_comp, Category.comp_id, Category.assoc]
+      dsimp only [Functor.comp_map, Functor.comp_obj, Functor.id_obj]
+      simp only [← Functor.map_comp_assoc, Iso.hom_inv_id_app_assoc,
+        Category.id_comp]
   rw [htop, hbot] at hc
   simpa only [Rid, Jj, Rc, Ra, Je, Rp, ExchangeWord.comp, properWord, openWord,
     TwoSquare.hComp, TwoSquare.mk,

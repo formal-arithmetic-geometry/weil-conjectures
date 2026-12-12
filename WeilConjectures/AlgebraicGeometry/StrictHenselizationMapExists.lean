@@ -42,7 +42,123 @@ universe v
 open CategoryTheory CategoryTheory.Limits
 namespace AlgebraicGeometry
 
-set_option backward.isDefEq.respectTransparency false in
+/-- An étale morphism to the spectrum of a strictly henselian local ring has a section through
+any point lying over the closed point. -/
+private theorem exists_pointed_section {Ω : Type v} [Field Ω] {C : CommRingCat.{v}}
+    [IsStrictlyHenselianLocalRing C] {X : Scheme.{v}} (f : X ⟶ Spec C) [AlgebraicGeometry.Etale f]
+    (t : Spec (.of Ω) ⟶ Spec C) (htclosed : t default = IsLocalRing.closedPoint C)
+    (a : Spec (.of Ω) ⟶ X) (hat : a ≫ f = t) :
+    ∃ σ : Spec C ⟶ X, σ ≫ f = 𝟙 _ ∧ t ≫ σ = a := by
+  let R := C
+  have ht : t default = IsLocalRing.closedPoint R := htclosed
+  obtain ⟨B, j, hj, haj, _⟩ :=
+    Scheme.exists_affine_mem_range_and_range_subset (x := a default) (U := ⊤) (by simp)
+  let : IsOpenImmersion j := hj
+  let l : Spec (.of Ω) ⟶ Spec B := IsOpenImmersion.lift j a (by
+    rintro _ ⟨z, rfl⟩
+    simpa only [Subsingleton.elim z default] using haj)
+  have hl : l ≫ j = a := IsOpenImmersion.lift_fac j a _
+  let φ : CommRingCat.of R ⟶ B := Spec.preimage (j ≫ f)
+  have hφ : Spec.map φ = j ≫ f := Spec.map_preimage _
+  have hφe : φ.hom.Etale := by
+    rw [← HasRingHomProperty.Spec_iff (P := @AlgebraicGeometry.Etale), hφ]
+    infer_instance
+  algebraize [φ.hom]
+  let q : PrimeSpectrum B := l default
+  have hq : q.asIdeal.comap φ.hom = IsLocalRing.maximalIdeal R := by
+    have h : (Spec.map φ) q = IsLocalRing.closedPoint R := by
+      rw [hφ]
+      change (l ≫ (j ≫ f)) default = _
+      rw [← Category.assoc, hl, hat]
+      exact ht
+    exact congrArg PrimeSpectrum.asIdeal h
+  let Bq := Localization.AtPrime q.asIdeal
+  have : Algebra.WeaklyEtale R B := inferInstance
+  have : Algebra.WeaklyEtale R Bq := Algebra.WeaklyEtale.trans R B Bq
+  have : IsLocalHom (algebraMap R Bq) := by
+    refine ⟨fun z hz ↦ ?_⟩
+    rw [IsScalarTower.algebraMap_apply R B Bq,
+      IsLocalization.AtPrime.isUnit_to_map_iff Bq q.asIdeal] at hz
+    by_contra hn
+    exact hz (by
+      have : z ∈ IsLocalRing.maximalIdeal R := hn
+      rw [← hq] at this
+      exact this)
+  let er : R ≃+* Bq := RingEquiv.ofBijective (algebraMap R Bq)
+    (Algebra.WeaklyEtale.bijective_of_isStrictlyHenselianLocalRing (R := R) (S := Bq))
+  let ψ : B ⟶ CommRingCat.of R :=
+    CommRingCat.ofHom (er.symm.toRingHom.comp (algebraMap B Bq))
+  have hψ : φ ≫ ψ = 𝟙 _ := by
+    ext z
+    change er.symm (algebraMap B Bq (algebraMap R B z)) = z
+    rw [← IsScalarTower.algebraMap_apply R B Bq]
+    exact er.symm_apply_apply z
+  let χ : B ⟶ CommRingCat.of Ω := Spec.preimage l
+  let θ : CommRingCat.of R ⟶ CommRingCat.of Ω := Spec.preimage t
+  have hχ : Spec.map χ = l := Spec.map_preimage _
+  have hθ : Spec.map θ = t := Spec.map_preimage _
+  have hφχ : φ ≫ χ = θ := by
+    apply Spec.map_injective
+    rw [Spec.map_comp, hχ, hφ, hθ, ← Category.assoc, hl, hat]
+  have hunit : ∀ z : q.asIdeal.primeCompl, IsUnit (χ.hom z) := by
+    intro z
+    apply isUnit_iff_ne_zero.mpr
+    intro hz
+    apply z.property
+    change z.val ∈ (l default).asIdeal
+    rw [← hχ, Spec.map_apply]
+    simpa only [PrimeSpectrum.comap_asIdeal, Ideal.mem_comap, Scheme.default_asIdeal,
+      Ideal.mem_bot] using hz
+  let χq : Bq →+* Ω := IsLocalization.lift hunit
+  have hχq : χq.comp (algebraMap R Bq) = θ.hom := by
+    ext z
+    rw [RingHom.comp_apply, IsScalarTower.algebraMap_apply R B Bq,
+      IsLocalization.lift_eq]
+    exact congrArg (fun m : CommRingCat.of R ⟶ CommRingCat.of Ω ↦ m.hom z) hφχ
+  have hψθ : ψ ≫ θ = χ := by
+    ext z
+    change θ.hom (er.symm (algebraMap B Bq z)) = χ.hom z
+    rw [← hχq, RingHom.comp_apply]
+    change χq (er (er.symm (algebraMap B Bq z))) = _
+    rw [er.apply_symm_apply]
+    exact IsLocalization.lift_eq hunit z
+  refine ⟨Spec.map ψ ≫ j, ?_, ?_⟩
+  · rw [Category.assoc, ← hφ, ← Spec.map_comp, hψ, Spec.map_id]
+    rfl
+  · rw [← hθ, ← Spec.map_comp_assoc, hψθ, hχ, hl]
+
+/-- Two maps from a local scheme which agree after a map with open diagonal and at a point
+over the closed point are equal. -/
+private theorem eq_of_comp_eq_of_pointed {Ω : Type v} [Field Ω] {C : CommRingCat.{v}}
+    [IsLocalRing C] (β : C →+* Ω) [IsLocalHom β] {Y Z : Scheme.{v}} (f : Y ⟶ Z)
+    [IsOpenImmersion (pullback.diagonal f)] (u v : Spec C ⟶ Y) (hbase : u ≫ f = v ≫ f)
+    (hpoint : Spec.map (CommRingCat.ofHom β) ≫ u = Spec.map (CommRingCat.ofHom β) ≫ v) :
+    u = v := by
+  let d := pullback.lift u v hbase
+  have hd : Spec.map (CommRingCat.ofHom β) ≫ d =
+      Spec.map (CommRingCat.ofHom β) ≫ u ≫ pullback.diagonal f := by
+    apply pullback.hom_ext
+    · simp [d]
+    · simpa [d] using hpoint.symm
+  have hclosed : d (IsLocalRing.closedPoint C) ∈ Set.range (pullback.diagonal f) := by
+    refine ⟨u (IsLocalRing.closedPoint C), ?_⟩
+    have hb : Spec.map (CommRingCat.ofHom β) (IsLocalRing.closedPoint Ω) =
+        IsLocalRing.closedPoint C := IsLocalRing.comap_closedPoint β
+    simpa only [Scheme.Hom.comp_apply, hb] using!
+      (congrArg (fun q ↦ q (IsLocalRing.closedPoint Ω)) hd).symm
+  have hrange : Set.range d ⊆ Set.range (pullback.diagonal f) := by
+    rintro _ ⟨x, rfl⟩
+    exact ((IsLocalRing.specializes_closedPoint x).map d.continuous).mem_open
+      (IsOpenImmersion.isOpen_range (pullback.diagonal f)) hclosed
+  let l := IsOpenImmersion.lift (pullback.diagonal f) d hrange
+  have hl : l ≫ pullback.diagonal f = d :=
+    IsOpenImmersion.lift_fac (pullback.diagonal f) d hrange
+  have hu := congrArg (fun q ↦ q ≫ pullback.fst f f) hl
+  have hv := congrArg (fun q ↦ q ≫ pullback.snd f f) hl
+  have hu' : l = u := by simpa [d] using hu
+  have hv' : l = v := by simpa [d] using hv
+  exact hu'.symm.trans hv'
+
 /-- Existence of a local map over the base with the prescribed pointed residue map.
 -/
 theorem strictHenselizationMapExists
@@ -140,89 +256,6 @@ theorem strictHenselizationMapExists
   have hstrict : IsStrictlyHenselianLocalRing (Scheme.strictHenselization barT) :=
     ⟨inferInstance⟩
   let : IsStrictlyHenselianLocalRing C := hstrict
-  -- Pointed section construction: localize an affine etale chart at the marked prime.
-  -- Olivier's theorem identifies that localization with C; the field map extends
-  -- to the localization and therefore the section preserves the specified point.
-  have pointedSection {X : Scheme.{v}} (f : X ⟶ Spec C) [AlgebraicGeometry.Etale f]
-      (a : Spec (.of Ω) ⟶ X) (hat : a ≫ f = t) :
-      ∃ σ : Spec C ⟶ X, σ ≫ f = 𝟙 _ ∧ t ≫ σ = a := by
-    let R := C
-    have ht : t default = IsLocalRing.closedPoint R := htclosed
-    obtain ⟨B, j, hj, haj, _⟩ :=
-      Scheme.exists_affine_mem_range_and_range_subset (x := a default) (U := ⊤) (by simp)
-    let : IsOpenImmersion j := hj
-    let l : Spec (.of Ω) ⟶ Spec B := IsOpenImmersion.lift j a (by
-      rintro _ ⟨z, rfl⟩
-      simpa only [Subsingleton.elim z default] using haj)
-    have hl : l ≫ j = a := IsOpenImmersion.lift_fac j a _
-    let φ : CommRingCat.of R ⟶ B := Spec.preimage (j ≫ f)
-    have hφ : Spec.map φ = j ≫ f := Spec.map_preimage _
-    have hφe : φ.hom.Etale := by
-      rw [← HasRingHomProperty.Spec_iff (P := @AlgebraicGeometry.Etale), hφ]
-      infer_instance
-    algebraize [φ.hom]
-    let q : PrimeSpectrum B := l default
-    have hq : q.asIdeal.comap φ.hom = IsLocalRing.maximalIdeal R := by
-      have h : (Spec.map φ) q = IsLocalRing.closedPoint R := by
-        rw [hφ]
-        change (l ≫ (j ≫ f)) default = _
-        rw [← Category.assoc, hl, hat]
-        exact ht
-      exact congrArg PrimeSpectrum.asIdeal h
-    let Bq := Localization.AtPrime q.asIdeal
-    have : Algebra.WeaklyEtale R B := inferInstance
-    have : Algebra.WeaklyEtale R Bq := Algebra.WeaklyEtale.trans R B Bq
-    have : IsLocalHom (algebraMap R Bq) := by
-      refine ⟨fun z hz ↦ ?_⟩
-      rw [IsScalarTower.algebraMap_apply R B Bq,
-        IsLocalization.AtPrime.isUnit_to_map_iff Bq q.asIdeal] at hz
-      by_contra hn
-      exact hz (by
-        have : z ∈ IsLocalRing.maximalIdeal R := hn
-        rw [← hq] at this
-        exact this)
-    let er : R ≃+* Bq := RingEquiv.ofBijective (algebraMap R Bq)
-      (Algebra.WeaklyEtale.bijective_of_isStrictlyHenselianLocalRing (R := R) (S := Bq))
-    let ψ : B ⟶ CommRingCat.of R :=
-      CommRingCat.ofHom (er.symm.toRingHom.comp (algebraMap B Bq))
-    have hψ : φ ≫ ψ = 𝟙 _ := by
-      ext z
-      change er.symm (algebraMap B Bq (algebraMap R B z)) = z
-      rw [← IsScalarTower.algebraMap_apply R B Bq]
-      exact er.symm_apply_apply z
-    let χ : B ⟶ CommRingCat.of Ω := Spec.preimage l
-    let θ : CommRingCat.of R ⟶ CommRingCat.of Ω := Spec.preimage t
-    have hχ : Spec.map χ = l := Spec.map_preimage _
-    have hθ : Spec.map θ = t := Spec.map_preimage _
-    have hφχ : φ ≫ χ = θ := by
-      apply Spec.map_injective
-      rw [Spec.map_comp, hχ, hφ, hθ, ← Category.assoc, hl, hat]
-    have hunit : ∀ z : q.asIdeal.primeCompl, IsUnit (χ.hom z) := by
-      intro z
-      apply isUnit_iff_ne_zero.mpr
-      intro hz
-      apply z.property
-      change z.val ∈ (l default).asIdeal
-      rw [← hχ, Spec.map_apply]
-      simpa only [PrimeSpectrum.comap_asIdeal, Ideal.mem_comap, Scheme.default_asIdeal,
-        Ideal.mem_bot] using hz
-    let χq : Bq →+* Ω := IsLocalization.lift hunit
-    have hχq : χq.comp (algebraMap R Bq) = θ.hom := by
-      ext z
-      rw [RingHom.comp_apply, IsScalarTower.algebraMap_apply R B Bq,
-        IsLocalization.lift_eq]
-      exact congrArg (fun m : CommRingCat.of R ⟶ CommRingCat.of Ω ↦ m.hom z) hφχ
-    have hψθ : ψ ≫ θ = χ := by
-      ext z
-      change θ.hom (er.symm (algebraMap B Bq z)) = χ.hom z
-      rw [← hχq, RingHom.comp_apply]
-      change χq (er (er.symm (algebraMap B Bq z))) = _
-      rw [er.apply_symm_apply]
-      exact IsLocalization.lift_eq hunit z
-    refine ⟨Spec.map ψ ≫ j, ?_, ?_⟩
-    · rw [Category.assoc, ← hφ, ← Spec.map_comp, hψ, Spec.map_id]
-      rfl
-    · rw [← hθ, ← Spec.map_comp_assoc, hψθ, hχ, hl]
   let b := Scheme.strictLocalizationToBase barT ≫ g
   have htb : t ≫ b = barS := by
     simp only [b, ← Category.assoc, htbase, ← hbar]
@@ -233,7 +266,7 @@ theorem strictHenselizationMapExists
       change (N.obj j).val.left ≫ p j = t ≫ b
       rw [htb]
       exact (N.obj j).val.w)
-    obtain ⟨σ, hσ, ha⟩ := pointedSection (pullback.snd (p j) b) a (by simp [a])
+    obtain ⟨σ, hσ, ha⟩ := exists_pointed_section (pullback.snd (p j) b) t htclosed a (by simp [a])
     refine ⟨σ ≫ pullback.fst (p j) b, ?_, ?_⟩
     · rw [Category.assoc, pullback.condition, ← Category.assoc, hσ, Category.id_comp]
     · rw [← Category.assoc, ha]
@@ -254,42 +287,10 @@ theorem strictHenselizationMapExists
             have hw : w ≫ p j.unop.unop = p i.unop.unop := (N.map f.unop.unop).hom.w
             have hp : (N.obj i.unop.unop).val.left ≫ w = (N.obj j.unop.unop).val.left :=
               congrArg Over.Hom.left (N.map f.unop.unop).map_val
-            have heq : l i.unop.unop ≫ w = l j.unop.unop := by
-              let u := l i.unop.unop ≫ w
-              let v := l j.unop.unop
-              let f := p j.unop.unop
-              let β := ψT
-              have hbase : u ≫ f = v ≫ f := by
-                dsimp [u, v, f]
-                rw [Category.assoc, hw, hlbase, hlbase]
-              have hpoint : Spec.map (CommRingCat.ofHom β) ≫ u =
-                  Spec.map (CommRingCat.ofHom β) ≫ v := by
-                dsimp [u, v, β]
-                rw [← Category.assoc, hlpoint, hp, hlpoint]
-              let d := pullback.lift u v hbase
-              have hd : Spec.map (CommRingCat.ofHom β) ≫ d =
-                  Spec.map (CommRingCat.ofHom β) ≫ u ≫ pullback.diagonal f := by
-                apply pullback.hom_ext
-                · simp [d]
-                · simpa [d] using hpoint.symm
-              have hclosed : d (IsLocalRing.closedPoint C) ∈ Set.range (pullback.diagonal f) := by
-                refine ⟨u (IsLocalRing.closedPoint C), ?_⟩
-                have hb : Spec.map (CommRingCat.ofHom β) (IsLocalRing.closedPoint Ω) =
-                    IsLocalRing.closedPoint C := IsLocalRing.comap_closedPoint β
-                simpa only [Scheme.Hom.comp_apply, hb] using!
-                  (congrArg (fun q ↦ q (IsLocalRing.closedPoint Ω)) hd).symm
-              have hrange : Set.range d ⊆ Set.range (pullback.diagonal f) := by
-                rintro _ ⟨x, rfl⟩
-                exact ((IsLocalRing.specializes_closedPoint x).map d.continuous).mem_open
-                  (IsOpenImmersion.isOpen_range (pullback.diagonal f)) hclosed
-              let l := IsOpenImmersion.lift (pullback.diagonal f) d hrange
-              have hl : l ≫ pullback.diagonal f = d :=
-                IsOpenImmersion.lift_fac (pullback.diagonal f) d hrange
-              have hu := congrArg (fun q ↦ q ≫ pullback.fst f f) hl
-              have hv := congrArg (fun q ↦ q ≫ pullback.snd f f) hl
-              have hu' : l = u := by simpa [d] using hu
-              have hv' : l = v := by simpa [d] using hv
-              exact hu'.symm.trans hv'
+            have heq : l i.unop.unop ≫ w = l j.unop.unop :=
+              eq_of_comp_eq_of_pointed ψT (p j.unop.unop) _ _
+                (by rw [Category.assoc, hw, hlbase, hlbase])
+                (by rw [← Category.assoc, hlpoint, hp, hlpoint])
             change (l i.unop.unop ≫
               (Spec (Opposite.unop (N.obj i.unop.unop).obj.left)).isoSpec.hom) ≫
               Spec.map (Spec.map (N.map f.unop.unop).hom.left.unop).appTop ≫

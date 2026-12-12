@@ -23,7 +23,43 @@ open CategoryTheory
 
 namespace AlgebraicGeometry.ProjectiveSpace
 
-set_option backward.isDefEq.respectTransparency false in
+/-- A section family whose `i`-th member is `1` factors through the `i`-th standard chart. -/
+private theorem normalized_homOfSections {X S : Scheme.{u}} {n : Type u}
+    (g : X ⟶ S) (s : n → Γ(X, ⊤)) (hs : Ideal.span (Set.range s) = ⊤)
+    (i : n) (hsi : s i = 1) :
+    homOfSections g s hs =
+      AffineSpace.homOfVector g (fun j : {j : n // j ≠ i} ↦ s j.val) ≫
+        (standardOpenIso n S i).inv ≫ (standardOpen n S i).ι := by
+  let B := X.basicOpen (s i)
+  have hB : B = ⊤ := by rw [show B = X.basicOpen (s i) from rfl, hsi, X.basicOpen_one]
+  have hle := (homOfSections_preimage_standardOpen g s hs i).ge
+  have : IsIso B.ι := by
+    rw [← X.isoOfEq_hom_ι hB, ← Scheme.topIso_hom]
+    infer_instance
+  have hres : (homOfSections g s hs).resLE (standardOpen n S i) B hle ≫
+      (standardOpenIso n S i).hom =
+      B.ι ≫ AffineSpace.homOfVector g (fun j : {j : n // j ≠ i} ↦ s j.val) := by
+    rw [homOfSections_resLE_standardOpenIso_hom]
+    apply AffineSpace.hom_ext
+    · simp [B]
+    · intro j
+      rw [Scheme.Hom.comp_appTop, CommRingCat.comp_apply,
+        AffineSpace.homOfVector_appTop_coord, AffineSpace.homOfVector_appTop_coord]
+      symm
+      apply X.eq_divBasicOpen
+      have h1 : (X.basicOpen (s i)).ι.appTop (s i) = 1 := by
+        rw [hsi, map_one]
+      rw [h1, mul_one]
+  apply (cancel_epi B.ι).mp
+  rw [← Scheme.Hom.resLE_comp_ι _ hle]
+  have hres' : (homOfSections g s hs).resLE (standardOpen n S i) B hle =
+      B.ι ≫ AffineSpace.homOfVector g (fun j : {j : n // j ≠ i} ↦ s j.val) ≫
+        (standardOpenIso n S i).inv := by
+    apply (cancel_mono (standardOpenIso n S i).hom).mp
+    simpa only [Category.assoc, Iso.inv_hom_id, Category.comp_id] using hres
+  rw [hres']
+  simp only [Category.assoc]
+
 /-- The morphism defined by the coordinate sections in a bijectively renamed order
 is an isomorphism. No finiteness or nonemptiness assumption is needed
 (Stacks, Tags 01NF and 01NE). -/
@@ -36,41 +72,6 @@ theorem isIso_homOfIsFreeGenerator_reindex (β γ : Type u) (b : γ ≃ β)
       isFreeGenerator_pullbackSection_twistOneSection (𝟙 ℙ(β; S)) (b j)
     let hU : ⨆ j, U j = ⊤ := (b.iSup_comp).trans (iSup_standardOpen β S)
     IsIso (homOfIsFreeGenerator s U hs (ℙ(β; S) ↘ S) hU) := by
-  have normalized_homOfSections {X S : Scheme.{u}} {n : Type u}
-      (g : X ⟶ S) (s : n → Γ(X, ⊤)) (hs : Ideal.span (Set.range s) = ⊤)
-      (i : n) (hsi : s i = 1) :
-      homOfSections g s hs =
-        AffineSpace.homOfVector g (fun j : {j : n // j ≠ i} ↦ s j.val) ≫
-          (standardOpenIso n S i).inv ≫ (standardOpen n S i).ι := by
-    let B := X.basicOpen (s i)
-    have hB : B = ⊤ := by rw [show B = X.basicOpen (s i) from rfl, hsi, X.basicOpen_one]
-    have hle := (homOfSections_preimage_standardOpen g s hs i).ge
-    have : IsIso B.ι := by
-      rw [← X.isoOfEq_hom_ι hB, ← Scheme.topIso_hom]
-      infer_instance
-    have hres : (homOfSections g s hs).resLE (standardOpen n S i) B hle ≫
-        (standardOpenIso n S i).hom =
-        B.ι ≫ AffineSpace.homOfVector g (fun j : {j : n // j ≠ i} ↦ s j.val) := by
-      rw [homOfSections_resLE_standardOpenIso_hom]
-      apply AffineSpace.hom_ext
-      · simp [B]
-      · intro j
-        rw [Scheme.Hom.comp_appTop, CommRingCat.comp_apply,
-          AffineSpace.homOfVector_appTop_coord, AffineSpace.homOfVector_appTop_coord]
-        symm
-        apply X.eq_divBasicOpen
-        have h1 : (X.basicOpen (s i)).ι.appTop (s i) = 1 := by
-          rw [hsi, map_one]
-        rw [h1, mul_one]
-    apply (cancel_epi B.ι).mp
-    rw [← Scheme.Hom.resLE_comp_ι _ hle]
-    have hres' : (homOfSections g s hs).resLE (standardOpen n S i) B hle =
-        B.ι ≫ AffineSpace.homOfVector g (fun j : {j : n // j ≠ i} ↦ s j.val) ≫
-          (standardOpenIso n S i).inv := by
-      apply (cancel_mono (standardOpenIso n S i).hom).mp
-      simpa only [Category.assoc, Iso.inv_hom_id, Category.comp_id] using hres
-    rw [hres']
-    simp only [Category.assoc]
   -- Identify chart coordinates using the normalized section family.
   have chart_coord {n : Type u} (S : Scheme.{u}) (i : n)
       (j : {j : n // j ≠ i}) :

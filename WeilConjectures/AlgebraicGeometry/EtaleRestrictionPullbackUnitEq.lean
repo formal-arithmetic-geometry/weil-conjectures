@@ -27,8 +27,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 namespace AlgebraicGeometry
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 -- Pointwise form of the restriction comparison unit equation.
 -- Adapted from the proved helper in EtaleChartSectionsObjectComparison.
 private theorem restriction_unit
@@ -57,8 +55,6 @@ private theorem restriction_unit
   simp only [Category.id_comp, Category.comp_id, ← Functor.map_comp]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 -- Pointwise form of the composition unit equation, after restriction.
 -- Adapted from the proved helper in EtaleChartSectionsObjectComparison.
 private theorem composition_unit
@@ -90,8 +86,63 @@ private theorem composition_unit
     ← Functor.map_comp, ← op_comp]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
+/-- The composite pullback square for the graph of `g'` and the diagonal of `p`. -/
+private theorem pullback_comp_graph_diagonal {X W W' : Scheme.{u}} (g' : W' ⟶ W)
+    (p : W ⟶ X) [Etale p] :
+    let w : W.Etale := Scheme.Etale.mk (𝟙 W)
+    let w' : W'.Etale := Scheme.Etale.mk (𝟙 W')
+    let wx : X.Etale := Scheme.Etale.mk p
+    let theta : w' ⟶ (MorphismProperty.Over.pullback @Etale ⊤ g').obj w :=
+      MorphismProperty.Over.homMk (pullback.lift g' (𝟙 W')
+        (by exact (Category.comp_id g').trans (Category.id_comp g').symm))
+        (by simp [w'])
+    let delta : w ⟶ (MorphismProperty.Over.pullback @Etale ⊤ p).obj wx :=
+      MorphismProperty.Over.homMk (pullback.lift (𝟙 W) (𝟙 W) (by simp [wx]))
+        (by simp [w])
+    let gamma : w' ⟶ (MorphismProperty.Over.pullback @Etale ⊤ (g' ≫ p)).obj wx :=
+      MorphismProperty.Over.homMk
+        (pullback.lift g' (𝟙 W') (rfl.symm.trans (Category.id_comp (g' ≫ p)).symm))
+        (by simp [w'])
+    gamma ≫ (MorphismProperty.Over.pullbackComp (P := @Etale) (Q := ⊤)
+        g' p (g' ≫ p) rfl).hom.app wx =
+      theta ≫ (MorphismProperty.Over.pullback @Etale ⊤ g').map delta := by
+  intro w w' wx theta delta gamma
+  have hθsnd : theta.left ≫ pullback.snd w.hom g' = 𝟙 W' := by
+    have h : theta.left ≫ pullback.snd w.hom g' = 𝟙 W' ≫ 𝟙 W' := theta.w
+    exact h.trans (Category.id_comp _)
+  have hθfst : theta.left ≫ pullback.fst w.hom g' = g' := by
+    have h := congrArg (theta.left ≫ ·) (pullback.condition (f := w.hom) (g := g'))
+    change theta.left ≫ (pullback.fst w.hom g' ≫ 𝟙 W) =
+      theta.left ≫ (pullback.snd w.hom g' ≫ g') at h
+    erw [Category.comp_id, ← Category.assoc, hθsnd, Category.id_comp] at h
+    exact h
+  apply MorphismProperty.Over.Hom.ext
+  change gamma.left ≫ ((MorphismProperty.Over.pullbackComp (P := @Etale) (Q := ⊤)
+    g' p (g' ≫ p) rfl).hom.app wx).left =
+      theta.left ≫ ((MorphismProperty.Over.pullback @Etale ⊤ g').map delta).left
+  simp only [MorphismProperty.Over.pullbackComp_hom_app_left,
+    MorphismProperty.Over.pullback_map_left]
+  apply pullback.hom_ext
+  · apply pullback.hom_ext
+    · suffices h : g' = theta.left ≫ pullback.fst w.hom g' ≫ 𝟙 W by
+        simp only [Functor.const_obj_obj, Functor.id_obj, MorphismProperty.Over.pullback,
+          MorphismProperty.Over.mk, Functor.comp_obj, MorphismProperty.Over.homMk_hom,
+          Over.homMk_left, Category.assoc, pullbackLeftPullbackSndIso_inv_fst,
+          limit.lift_π, PullbackCone.mk_π_app, Category.comp_id, gamma, delta]
+        exact h
+      exact (hθfst.symm).trans
+        (congrArg (theta.left ≫ ·) (Category.comp_id _).symm)
+    · suffices h : 𝟙 W' ≫ g' = theta.left ≫ pullback.fst w.hom g' ≫ 𝟙 W by
+        simp only [Functor.id_obj, Functor.const_obj_obj, MorphismProperty.Over.pullback,
+          MorphismProperty.Over.mk, Functor.comp_obj, MorphismProperty.Over.homMk_hom,
+          Over.homMk_left, Category.assoc, pullbackLeftPullbackSndIso_inv_fst_snd,
+          limit.lift_π_assoc, cospan_right, PullbackCone.mk_π_app, Category.comp_id,
+          limit.lift_π, gamma, delta]
+        exact h
+      exact (Category.id_comp _).trans ((hθfst.symm).trans
+        (congrArg (theta.left ≫ ·) (Category.comp_id _).symm))
+  · simp [gamma, hθsnd, MorphismProperty.Over.pullback, MorphismProperty.Over.mk]
+
 /-- Unit compatibility for an étale object in a cartesian square (Stacks, Tags 03CF, 03EF). -/
 theorem etale_restriction_pullback_unit_eq
     {X Y W W' : Scheme.{u}}
@@ -211,47 +262,14 @@ theorem etale_restriction_pullback_unit_eq
             pullbackLeftPullbackSndIso_inv_fst_snd, limit.lift_π_assoc, cospan_right,
             PullbackCone.mk_π_app, limit.lift_π, cospan_left, hbase, gamma, sigma]
           exact h
-        have hw : p' = iotaSite.left ≫ pullback.snd wx.hom g := by simpa [wy'] using iotaSite.w.symm
+        have hw : p' = iotaSite.left ≫ pullback.snd wx.hom g := by
+          simpa [wy'] using iotaSite.w.symm
         exact (Category.id_comp _).trans (hw.trans (Category.id_comp _).symm)
     · simp [gamma, sigma, hbase, MorphismProperty.Over.pullback, MorphismProperty.Over.mk]
-  have hθsnd : theta.left ≫ pullback.snd w.hom g' = 𝟙 W' := by
-    have h : theta.left ≫ pullback.snd w.hom g' = 𝟙 W' ≫ 𝟙 W' := theta.w
-    exact h.trans (Category.id_comp _)
-  have hθfst : theta.left ≫ pullback.fst w.hom g' = g' := by
-    have h := congrArg (theta.left ≫ ·) (pullback.condition (f := w.hom) (g := g'))
-    change theta.left ≫ (pullback.fst w.hom g' ≫ 𝟙 W) =
-      theta.left ≫ (pullback.snd w.hom g' ≫ g') at h
-    erw [Category.comp_id, ← Category.assoc, hθsnd, Category.id_comp] at h
-    exact h
   have hχq : gamma ≫ (MorphismProperty.Over.pullbackComp (P := @Etale) (Q := ⊤)
       g' p hbase rfl).hom.app wx =
-      theta ≫ (MorphismProperty.Over.pullback @Etale ⊤ g').map delta := by
-    apply MorphismProperty.Over.Hom.ext
-    change gamma.left ≫ ((MorphismProperty.Over.pullbackComp (P := @Etale) (Q := ⊤)
-      g' p hbase rfl).hom.app wx).left =
-        theta.left ≫ ((MorphismProperty.Over.pullback @Etale ⊤ g').map delta).left
-    simp only [MorphismProperty.Over.pullbackComp_hom_app_left,
-      MorphismProperty.Over.pullback_map_left]
-    apply pullback.hom_ext
-    · apply pullback.hom_ext
-      · suffices h : g' = theta.left ≫ pullback.fst w.hom g' ≫ 𝟙 W by
-          simp only [Functor.const_obj_obj, Functor.id_obj, MorphismProperty.Over.pullback,
-            MorphismProperty.Over.mk, Functor.comp_obj, MorphismProperty.Over.homMk_hom,
-            Over.homMk_left, Category.assoc, pullbackLeftPullbackSndIso_inv_fst,
-            limit.lift_π, PullbackCone.mk_π_app, Category.comp_id, gamma, delta]
-          exact h
-        exact (hθfst.symm).trans
-          (congrArg (theta.left ≫ ·) (Category.comp_id _).symm)
-      · suffices h : 𝟙 W' ≫ g' = theta.left ≫ pullback.fst w.hom g' ≫ 𝟙 W by
-          simp only [Functor.id_obj, Functor.const_obj_obj, MorphismProperty.Over.pullback,
-            MorphismProperty.Over.mk, Functor.comp_obj, MorphismProperty.Over.homMk_hom,
-            Over.homMk_left, Category.assoc, pullbackLeftPullbackSndIso_inv_fst_snd,
-            limit.lift_π_assoc, cospan_right, PullbackCone.mk_π_app, Category.comp_id,
-            limit.lift_π, gamma, delta]
-          exact h
-        exact (Category.id_comp _).trans ((hθfst.symm).trans
-          (congrArg (theta.left ≫ ·) (Category.comp_id _).symm))
-    · simp [gamma, hθsnd, MorphismProperty.Over.pullback, MorphismProperty.Over.mk]
+      theta ≫ (MorphismProperty.Over.pullback @Etale ⊤ g').map delta :=
+    pullback_comp_graph_diagonal g' p
   have hj := composition_unit p' g hbase hcomm F wx w' gamma
   rw [hχj, op_comp, Functor.map_comp] at hj
   change _ = ((Etale.upperStarLowerStarAdjunction A g).unit.app F).hom.app (op wx) ≫

@@ -54,6 +54,28 @@ local notation "Rp[" x "]" => HomogeneousLocalization 𝒜 T[x]
 local notation "Np[" x "]" => LocalizedModule T[x] M
 local notation "ModX" => SheafOfModules (moduleRings (Proj 𝒜).toRingedSpace)
 
+/-- Chart sections compatible with all chart restrictions form a compatible family. -/
+private theorem isCompatible_of_restrict {C : Type*} [Category* C] {FC : C → C → Type*}
+    {CC : C → Type*} [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)] [ConcreteCategory C FC]
+    (P : TopCat.Presheaf C (Proj 𝒜)) (s : ∀ f : Fidx, ToType (P.obj (op D[f])))
+    (hres : ∀ (f g : Fidx) (i : D[g] ≤ D[f]), P.map (homOfLE i).op (s f) = s g) :
+    TopCat.Presheaf.IsCompatible P (fun f : Fidx ↦ D[f]) s := by
+  intro f g
+  let h : Fidx := ⟨(f.val.1 * g.val.1, f.val.2 + g.val.2),
+    Nat.add_pos_left f.property.1 _, SetLike.mul_mem_graded f.property.2 g.property.2⟩
+  have heq : D[h] = D[f] ⊓ D[g] := basicOpen_mul 𝒜 f.val.1 g.val.1
+  have hi : D[h] ≤ D[f] := heq.le.trans inf_le_left
+  have hj : D[h] ≤ D[g] := heq.le.trans inf_le_right
+  have hh := (hres f h hi).trans (hres g h hj).symm
+  have transfer (V : (Proj 𝒜).Opens) (hv : V = D[f] ⊓ D[g])
+      (hi : V ≤ D[f]) (hj : V ≤ D[g])
+      (hh : P.map (homOfLE hi).op (s f) = P.map (homOfLE hj).op (s g)) :
+      P.map (homOfLE inf_le_left : D[f] ⊓ D[g] ⟶ D[f]).op (s f) =
+        P.map (homOfLE inf_le_right : D[f] ⊓ D[g] ⟶ D[g]).op (s g) := by
+    subst V
+    exact hh
+  exact transfer D[h] heq hi hj hh
+
 /-- Global sections for a graded-module chart system
 (Stacks, Constructions, Lemmas 01M7 and 01MB). -/
 theorem gradedModuleSheaf_globalSections
@@ -144,23 +166,8 @@ theorem gradedModuleSheaf_globalSections
     apply (alpha g).injective
     simpa [sf] using (hchart.2 f g i (sf m f)).trans (by simp [sf, hq])
   have hscompat (m : 𝓜 0) :
-      TopCat.Presheaf.IsCompatible E.obj (fun f : Fidx ↦ D[f]) (sf m) := by
-    intro f g
-    let h : Fidx := ⟨(f.val.1 * g.val.1, f.val.2 + g.val.2),
-      Nat.add_pos_left f.property.1 _, SetLike.mul_mem_graded f.property.2 g.property.2⟩
-    have heq : D[h] = D[f] ⊓ D[g] := basicOpen_mul 𝒜 f.val.1 g.val.1
-    have hi : D[h] ≤ D[f] := heq.le.trans inf_le_left
-    have hj : D[h] ≤ D[g] := heq.le.trans inf_le_right
-    have hh := (hsres m f h hi).trans (hsres m g h hj).symm
-    have transfer (V : (Proj 𝒜).Opens) (hv : V = D[f] ⊓ D[g])
-        (hi : V ≤ D[f]) (hj : V ≤ D[g])
-        (hh : F.val.map (homOfLE hi).op (sf m f) =
-          F.val.map (homOfLE hj).op (sf m g)) :
-        F.val.map (homOfLE inf_le_left : D[f] ⊓ D[g] ⟶ D[f]).op (sf m f) =
-          F.val.map (homOfLE inf_le_right : D[f] ⊓ D[g] ⟶ D[g]).op (sf m g) := by
-      subst V
-      exact hh
-    exact transfer D[h] heq hi hj hh
+      TopCat.Presheaf.IsCompatible E.obj (fun f : Fidx ↦ D[f]) (sf m) :=
+    isCompatible_of_restrict 𝒜 E.obj (sf m) (hsres m)
   have hglue (m : 𝓜 0) : ∃! s : F.val.obj (op ⊤),
       ∀ f : Fidx, alpha f (F.val.map (homOfLE le_top).op s) = q m f := by
     obtain ⟨s, hs, hu⟩ := E.existsUnique_gluing' (fun f : Fidx ↦ D[f]) ⊤
@@ -211,23 +218,8 @@ theorem gradedModuleSheaf_globalSections
       algebraMap S (Localization.Away g.val.1) (r : S)
     exact hbase r
   have hrcompat (r : 𝒜 0) :
-      TopCat.Presheaf.IsCompatible O.obj (fun f : Fidx ↦ D[f]) (rf r) := by
-    intro f g
-    let h : Fidx := ⟨(f.val.1 * g.val.1, f.val.2 + g.val.2),
-      Nat.add_pos_left f.property.1 _, SetLike.mul_mem_graded f.property.2 g.property.2⟩
-    have heq : D[h] = D[f] ⊓ D[g] := basicOpen_mul 𝒜 f.val.1 g.val.1
-    have hi : D[h] ≤ D[f] := heq.le.trans inf_le_left
-    have hj : D[h] ≤ D[g] := heq.le.trans inf_le_right
-    have hh := (hrres r f h hi).trans (hrres r g h hj).symm
-    have transfer (V : (Proj 𝒜).Opens) (hv : V = D[f] ⊓ D[g])
-        (hi : V ≤ D[f]) (hj : V ≤ D[g])
-        (hh : (Proj 𝒜).presheaf.map (homOfLE hi).op (rf r f) =
-          (Proj 𝒜).presheaf.map (homOfLE hj).op (rf r g)) :
-        (Proj 𝒜).presheaf.map (homOfLE inf_le_left : D[f] ⊓ D[g] ⟶ D[f]).op (rf r f) =
-          (Proj 𝒜).presheaf.map (homOfLE inf_le_right : D[f] ⊓ D[g] ⟶ D[g]).op (rf r g) := by
-      subst V
-      exact hh
-    exact transfer D[h] heq hi hj hh
+      TopCat.Presheaf.IsCompatible O.obj (fun f : Fidx ↦ D[f]) (rf r) :=
+    isCompatible_of_restrict 𝒜 O.obj (rf r) (hrres r)
   have hrglue (r : 𝒜 0) : ∃! s : (Proj 𝒜).presheaf.obj (op ⊤),
       ∀ f : Fidx, (Proj 𝒜).presheaf.map (homOfLE le_top).op s = rf r f :=
     O.existsUnique_gluing' (fun f : Fidx ↦ D[f]) ⊤
@@ -243,28 +235,10 @@ theorem gradedModuleSheaf_globalSections
       (fun _ ↦ homOfLE le_top) hcover s t h
   let eta : 𝒜 0 →+* (Proj 𝒜).presheaf.obj (op ⊤) :=
     { toFun := et
-      map_zero' := by
-        apply hrext
-        intro f
-        rw [het]
-        simp [rf]
-      map_one' := by
-        apply hrext
-        intro f
-        rw [het]
-        simp [rf]
-      map_add' := by
-        intro r t
-        apply hrext
-        intro f
-        rw [het]
-        simp [rf, het]
-      map_mul' := by
-        intro r t
-        apply hrext
-        intro f
-        rw [het]
-        simp [rf, het] }
+      map_zero' := hrext _ _ fun f ↦ by rw [het]; simp [rf]
+      map_one' := hrext _ _ fun f ↦ by rw [het]; simp [rf]
+      map_add' := fun r t ↦ hrext _ _ fun f ↦ by rw [het]; simp [rf, het]
+      map_mul' := fun r t ↦ hrext _ _ fun f ↦ by rw [het]; simp [rf, het] }
   refine ⟨eta, gamma, het, ?_, ?_⟩
   · intro r m
     apply hext

@@ -52,10 +52,23 @@ noncomputable def geometricPointGlobalGerm
       (Scheme.Etale.mk (𝟙 (Spec (.of Ω))))
       (Over.homMk (𝟙 _) (Category.comp_id _)) G.obj
 
-set_option maxRecDepth 2048 in
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
+/-- A point of a spectrum given by a residue field embedding is the closed point. -/
+private theorem spec_residue_default {R : CommRingCat.{u}} [IsLocalRing R] {K : Type u}
+    [Field K] (φ : IsLocalRing.ResidueField R →+* K) :
+    Spec.map (CommRingCat.ofHom (φ.comp (IsLocalRing.residue R))) default =
+      IsLocalRing.closedPoint R := by
+  rw [Subsingleton.elim (default : Spec (.of K)) (IsLocalRing.closedPoint K)]
+  change PrimeSpectrum.comap (φ.comp (IsLocalRing.residue R)) (IsLocalRing.closedPoint K) = _
+  rw [PrimeSpectrum.comap_comp]
+  exact IsLocalRing.PrimeSpectrum.comap_residue _ _
+
+/-- The hom of an isomorphism transported along a change of codomain. -/
+private theorem iso_mp_hom {C : Type*} [Category C] {A B B' : C} (i : A ≅ B)
+    (h : (A ≅ B) = (A ≅ B')) (hB : B = B') : (h.mp i).hom = i.hom ≫ eqToHom hB := by
+  subst hB
+  rw [eqToHom_refl, Category.comp_id]
+  rfl
+
 /-- For a qcqs morphism, exchange on the identity geometric stalk factors through
 sections over the strict henselization and restriction to the given geometric fibre.
 No invertibility of the fibre restriction is claimed. -/
@@ -102,15 +115,8 @@ theorem qcqs_geometricExchange_factorization
     (((IntermediateField.val
       (separableClosure (Y.residueField (s (IsLocalRing.closedPoint Ω))) Ω)).toRingHom.comp
         σ.toRingHom).comp (IsLocalRing.residue (Scheme.strictHenselizationRing s))))
-  have ht : t default = IsLocalRing.closedPoint (Scheme.strictHenselizationRing s) := by
-    rw [Subsingleton.elim (default : Spec (.of Ω)) (IsLocalRing.closedPoint Ω)]
-    change PrimeSpectrum.comap
-      ((((IntermediateField.val
-        (separableClosure (Y.residueField (s (IsLocalRing.closedPoint Ω))) Ω)).toRingHom).comp
-          σ.toRingHom).comp (IsLocalRing.residue (Scheme.strictHenselizationRing s)))
-      (IsLocalRing.closedPoint Ω) = _
-    rw [PrimeSpectrum.comap_comp]
-    exact IsLocalRing.PrimeSpectrum.comap_residue _ _
+  have ht : t default = IsLocalRing.closedPoint (Scheme.strictHenselizationRing s) :=
+    spec_residue_default _
   have htbase : t ≫ Scheme.strictHenselizationStructuralMap s = s := hbase
   let q := pullback.lift g' (f' ≫ t)
     (sq.w.trans (by rw [Category.assoc, htbase]))
@@ -177,36 +183,17 @@ theorem qcqs_geometricExchange_factorization
     simp only [← Category.assoc]
     congr 1
     apply pullback.hom_ext <;> simp [τ, Category.assoc]
-  let e : (Scheme.pointSmallEtale ((𝟙 (Spec (.of Ω))) ≫ s)).sheafFiber.obj
-      ((lowerStar (ModuleCat.{u + 1} Λ) f).obj F) ≅
-      (Sheaf.Γ (pullback f (Scheme.strictHenselizationStructuralMap s)).smallEtaleTopology
-        (ModuleCat.{u + 1} Λ)).obj
-        ((upperStar (ModuleCat.{u + 1} Λ)
-          (pullback.fst f (Scheme.strictHenselizationStructuralMap s))).obj F) :=
-    (eqToIso (by rw [Category.id_comp])) ≪≫ e₀
-  refine ⟨e, ?_⟩
+  refine ⟨eqToIso (by rw [Category.id_comp]) ≪≫ e₀, ?_⟩
   let P := (lowerStar (ModuleCat.{u + 1} Λ) f).obj F
   let e := geometricPointSourceStalkIso Λ s P
-  let r := globalSectionsUpperStarMap (ModuleCat.{u + 1} Λ) q
-        ((upperStar (ModuleCat.{u + 1} Λ)
-          (pullback.fst f (Scheme.strictHenselizationStructuralMap s))).obj F) ≫
-      (Sheaf.Γ _ (ModuleCat.{u + 1} Λ)).map
-        ((upperStarComp (ModuleCat.{u + 1} Λ) q
-          (pullback.fst f (Scheme.strictHenselizationStructuralMap s)) g' hq.symm).inv.app F)
-  let b := (lowerStarCompGlobalSectionsIso (ModuleCat.{u + 1} Λ) f').inv.app
-        ((upperStar (ModuleCat.{u + 1} Λ) g').obj F) ≫
-      (Sheaf.ΓNatIsoSheafSections _ _
-        (IsTerminal.isTerminalOfObj
-          (MorphismProperty.Over.forget @AlgebraicGeometry.Etale ⊤ (Spec (.of Ω)))
-          (Scheme.Etale.mk (𝟙 (Spec (.of Ω)))) Over.mkIdTerminal)).hom.app
-            ((lowerStar (ModuleCat.{u + 1} Λ) f').obj
-              ((upperStar (ModuleCat.{u + 1} Λ) g').obj F)) ≫
-      (Scheme.pointSmallEtale (𝟙 (Spec (.of Ω)))).toPresheafFiber
-        (Scheme.Etale.mk (𝟙 (Spec (.of Ω))))
-        (Over.homMk (𝟙 _) (Category.comp_id _))
-        ((lowerStar (ModuleCat.{u + 1} Λ) f').obj
-          ((upperStar (ModuleCat.{u + 1} Λ) g').obj F)).obj
-  change _ = e.hom ≫ e₀.hom ≫ r ≫ b
+  have hE0 : e.hom = ((upperStarCompSheafFiberIso (ModuleCat.{u + 1} Λ) s
+      (𝟙 (Spec (.of Ω)))).app P).hom ≫ eqToHom (by rw [Category.id_comp]) :=
+    iso_mp_hom _ _ _
+  have hE : (upperStarCompSheafFiberIso (ModuleCat.{u + 1} Λ) s (𝟙 (Spec (.of Ω)))).hom.app
+      ((lowerStar (ModuleCat.{u + 1} Λ) f).obj F) ≫
+      (eqToIso (by rw [Category.id_comp]) ≪≫ e₀).hom = e.hom ≫ e₀.hom := by
+    rw [hE0, Iso.trans_hom, eqToIso.hom, Iso.app_hom, Category.assoc]
+  rw [reassoc_of% hE]
   apply (Iso.inv_comp_eq e).1
   let N := (equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse ⋙
     Scheme.strictHenselizationAffineInclusion s ⋙ ObjectProperty.ι
@@ -219,7 +206,7 @@ theorem qcqs_geometricExchange_factorization
   apply hc.hom_ext
   intro j
   change (Scheme.pointSmallEtale s).toPresheafFiber _ _ P.obj ≫
-    (e.inv ≫ _) = (Scheme.pointSmallEtale s).toPresheafFiber _ _ P.obj ≫ (e₀.hom ≫ r ≫ b)
+    (e.inv ≫ _) = (Scheme.pointSmallEtale s).toPresheafFiber _ _ P.obj ≫ _
   have he := exchange_pointed_representative Λ sq.toCommSq F
     ((Scheme.AffineEtale.Spec Y).obj
         ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j.unop).obj)
@@ -266,11 +253,13 @@ theorem qcqs_geometricExchange_factorization
     unfold unitSectionRestriction
     rw [hg]
     rfl
-  have hr := hr.trans heq
-  have h := congrArg (fun k ↦ k ≫ r ≫ b) (he₀ j.unop)
-  simpa only [r, b, e, P, N, Scheme.strictHenselizationAffineInclusion,
-    Functor.comp_obj, Functor.op_obj, ObjectProperty.ι, ObjectProperty.lift,
-    Functor.Elements.precomp, inducedFunctor, Functor.elementsMk, Category.assoc] using
-    (he.trans (congrArg (fun k ↦ k ≫ b) hr).symm).trans h.symm
+  have h1 := reassoc_of% heq
+  have h2 := reassoc_of% hr
+  have h3 := reassoc_of% (he₀ j.unop)
+  unfold geometricPointGlobalGerm
+  refine he.trans ?_
+  refine (h1 _).symm.trans ?_
+  refine (h2 _).symm.trans ?_
+  exact (h3 _).symm
 
 end AlgebraicGeometry.Etale

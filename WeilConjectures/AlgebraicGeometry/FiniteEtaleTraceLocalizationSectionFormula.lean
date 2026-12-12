@@ -28,8 +28,15 @@ private theorem sum_sandwich {J : Type u} [Fintype J]
     a ≫ b ≫ (∑ j, c j) ≫ d = ∑ j, a ≫ b ≫ c j ≫ d := by
   simp only [Preadditive.comp_sum, Preadditive.sum_comp]
 
-set_option backward.isDefEq.respectTransparency false in
-set_option maxRecDepth 2048 in
+/-- Evaluation of a finite sum of morphisms of abelian groups. -/
+private theorem addCommGrp_sum_apply {J : Type u} [Fintype J] {M N : AddCommGrpCat.{u + 1}}
+    (v : J → (M ⟶ N)) (x : M) : (∑ j, v j) x = ∑ j, v j x := by
+  change ((∑ j, v j).hom) x = _
+  have hv := map_sum (AddCommGrpCat.homAddEquiv (M := M) (N := N)) v Finset.univ
+  change (∑ j, v j).hom = ∑ j, (v j).hom at hv
+  rw [hv]
+  exact AddMonoidHom.finsetSum_apply _ _ _
+
 /-- The transported trace section satisfies the local sum formula on every split
 object over `W`. This lemma concerns only the trace on `X`; no trace on `X'` is used.
 (Stacks, Section 03SH, after Definition 03SE; SGA 4, Exposé IX, 5.1.) -/
@@ -129,14 +136,8 @@ theorem finiteEtaleTrace_localization_section_formula
   have hca : IsColimit (Cofan.mk (pullback (T.hom ≫ g) f) a) :=
     IsColimit.ofIsoColimit hc (Cocone.ext q (by intro j; simp [a]))
   have : IsIso q.hom := ⟨⟨q.inv, q.hom_inv_id, q.inv_hom_id⟩⟩
-  have hao (j : J) : IsOpenImmersion (a j) := by
-    let := hopen j
-    dsimp [a]
-    infer_instance
-  have hac (j : J) : IsClosedImmersion (a j) := by
-    let := hclosed j
-    dsimp [a]
-    infer_instance
+  have hao (j : J) : IsOpenImmersion (a j) := by let := hopen j; dsimp [a]; infer_instance
+  have hac (j : J) : IsClosedImmersion (a j) := by let := hclosed j; dsimp [a]; infer_instance
   have hs := hτ (M.obj T) J V a t hca ha₁ ha₂ hao hac
   let σ : ∀ j, T ⟶ D'.obj T := fun j ↦ MorphismProperty.Over.homMk (t j ≫ i j)
     (by
@@ -197,12 +198,8 @@ theorem finiteEtaleTrace_localization_section_formula
       ρ.hom.hom.app (op (D'.obj T)) ≫ F.obj.map κT.inv.op ≫
         F.obj.map (M.map (σ j) ≫ κT.hom).op ≫ ρ.inv.hom.app (op T) =
       F'.obj.map (σ j).op := by
-    have hcancel : F.obj.map κT.inv.op ≫ F.obj.map κT.hom.op = 𝟙 _ := by
-      calc
-        _ = F.obj.map (κT.hom ≫ κT.inv).op :=
-          (F.obj.map_comp κT.inv.op κT.hom.op).symm
-        _ = F.obj.map (𝟙 (M.obj (D'.obj T))).op := by rw [κT.hom_inv_id]
-        _ = 𝟙 _ := F.obj.map_id _
+    have hcancel : F.obj.map κT.inv.op ≫ F.obj.map κT.hom.op = 𝟙 _ :=
+      (F.obj.mapIso κT.op).inv_hom_id
     simp only [op_comp, F.obj.map_comp, Category.assoc]
     rw [← Category.assoc (F.obj.map κT.inv.op), hcancel, Category.id_comp]
     have hnσ : ρ.hom.hom.app (op (D'.obj T)) ≫ F.obj.map (M.map (σ j)).op =
@@ -214,12 +211,8 @@ theorem finiteEtaleTrace_localization_section_formula
     rw [hρid, Category.comp_id]
   have hsum : ρ.hom.hom.app (op (D'.obj T)) ≫ F.obj.map κT.inv.op ≫
       (∑ j, F.obj.map (M.map (σ j) ≫ κT.hom).op) ≫ ρ.inv.hom.app (op T) =
-      ∑ j, F'.obj.map (σ j).op := by
-    calc
-      _ = ∑ j, ρ.hom.hom.app (op (D'.obj T)) ≫ F.obj.map κT.inv.op ≫
-          F.obj.map (M.map (σ j) ≫ κT.hom).op ≫ ρ.inv.hom.app (op T) := by
-        exact sum_sandwich _ _ _ _
-      _ = _ := Finset.sum_congr rfl (fun j _ ↦ heach j)
+      ∑ j, F'.obj.map (σ j).op :=
+    (sum_sandwich _ _ _ _).trans (Finset.sum_congr rfl fun j _ ↦ heach j)
   have he :
       (ρ.hom.hom.app (op (D'.obj W)) ≫ F.obj.map κ.inv.op ≫
         β.hom.app (op (M.obj W)) ≫ ρ.inv.hom.app (op W)) ≫ F'.obj.map h.op =
@@ -233,23 +226,17 @@ theorem finiteEtaleTrace_localization_section_formula
     simp only [Category.assoc]
     rw [hs]
     exact congrArg (fun z ↦ F'.obj.map (D'.map h).op ≫ z) hsum
-  have heval {M N : AddCommGrpCat.{u + 1}} (v : J → (M ⟶ N)) (x : M) :
-      (∑ j, v j) x = ∑ j, v j x := by
-    change ((∑ j, v j).hom) x = _
-    have hv := map_sum (AddCommGrpCat.homAddEquiv (M := M) (N := N)) v Finset.univ
-    change (∑ j, v j).hom = ∑ j, (v j).hom at hv
-    rw [hv]
-    exact AddMonoidHom.finsetSum_apply _ _ _
-  change F'.obj.map h.op
-    ((ρ.hom.hom.app (op (D'.obj W)) ≫ F.obj.map κ.inv.op ≫
-      β.hom.app (op (M.obj W)) ≫ ρ.inv.hom.app (op W)) s) =
-    ∑ j, F'.obj.map (σ j).op (F'.obj.map (D'.map h).op s)
-  have hev := congrArg (fun z ↦ z s) he
-  change F'.obj.map h.op
-    ((ρ.hom.hom.app (op (D'.obj W)) ≫ F.obj.map κ.inv.op ≫
-      β.hom.app (op (M.obj W)) ≫ ρ.inv.hom.app (op W)) s) = (∑ j, F'.obj.map (σ j).op)
-    (F'.obj.map (D'.map h).op s) at hev
-  rw [heval] at hev
-  exact hev
+  change _ = ∑ j, F'.obj.map (σ j).op (F'.obj.map (D'.map h).op s)
+  let ι := ((upperStarIsoLocalizationRestriction A f hf).app F).inv.hom.app (op (P.obj (M.obj W)))
+  have hβ : β.hom.app (op (M.obj W)) = ι ≫ τ.hom.app (op (M.obj W)) := rfl
+  have he' : (ρ.hom.hom.app (op (D'.obj W)) ≫ F.obj.map κ.inv.op ≫ ι ≫
+      τ.hom.app (op (M.obj W)) ≫ ρ.inv.hom.app (op W)) ≫ F'.obj.map h.op =
+      F'.obj.map (D'.map h).op ≫ ∑ j, F'.obj.map (σ j).op := by
+    rw [← he, hβ]
+    simp only [Category.assoc]
+  rw [← ConcreteCategory.comp_apply]
+  erw [he']
+  rw [ConcreteCategory.comp_apply, addCommGrp_sum_apply]
+  rfl
 
 end AlgebraicGeometry.Etale
