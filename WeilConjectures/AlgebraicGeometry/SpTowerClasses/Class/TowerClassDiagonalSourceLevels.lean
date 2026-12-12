@@ -13,6 +13,7 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.TowerRestrictedSc
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassCoefficientBasis
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassDiagonalSource
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.DiagonalIntegralUnitEpi
+public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Finite.FiniteBoundaryForgetComparison
 
 /-!
 # The supported quotient map of the diagonal on towers
@@ -109,12 +110,6 @@ def diagonalPushLevelIso (c : Chern l E (diagonalSurface S))
           (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S))))) :=
   diagonalPushLevelForgetIso c g n ≪≫ diagonalPushLevelEvalIso g n
 
-/-- Transport along an equality of abelian groups does not change elements up to `HEq`. -/
-theorem eqToHom_apply_heq {A B : AddCommGrpCat.{u + 1}} (e : A = B) (x : A) :
-    HEq ((eqToHom e) x) x := by
-  subst e
-  rfl
-
 /-- The identification of level `n` of `Δ_* O_E` with the direct image of `O_E/ℓ^{n+1}` does not
 change sections up to `HEq`. -/
 theorem diagonalPushLevelIso_hom_heq (c : Chern l E (diagonalSurface S))
@@ -124,7 +119,7 @@ theorem diagonalPushLevelIso_hom_heq (c : Chern l E (diagonalSurface S))
   change HEq (((g.ordinaryPushEvaluation n).hom.app
       (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S)))).val.app U
     ((eqToHom (c.reduction.forget.sections _ n U)) x)) x
-  exact (pushEvaluationSections l E g n _ U _).trans (eqToHom_apply_heq _ x)
+  exact (pushEvaluationSections l E g n _ U _).trans (finiteBoundary_cast_heq _ x)
 
 /-- Composing with the identification of level `n` of `Δ_* O_E` with the direct image of
 `O_E/ℓ^{n+1}` does not change sections up to `HEq`. -/
@@ -145,7 +140,7 @@ theorem diagonalPushLevelForgetIso_hom_heq (c : Chern l E (diagonalSurface S))
     (U : (diagonalSurface S).ProEtᵒᵖ) (x : ((diagonalPushForget c g).obj (op n)).obj.obj U) :
     HEq ((diagonalPushLevelForgetIso c g n).hom.hom.app U x) x := by
   change HEq ((eqToHom (c.reduction.forget.sections _ n U)) x) x
-  exact eqToHom_apply_heq _ x
+  exact finiteBoundary_cast_heq _ x
 
 /-- Composing with the action of a constant `β` on level `n` of `Δ_* O_E` acts on sections by
 `β • -`, up to `HEq`. -/
@@ -291,7 +286,7 @@ theorem directImageMap_comp_diagonalSourceLevel (c : Chern l E (diagonalSurface 
   let kR : (coefficient W (Rrings l W)).val.obj (op (n, U.unop)) :=
     (k.down : ((Rrings l W).obj (op n)).obj.obj U)
   have hy' : (eqToHom (F.sections _ n U)) y' = kR :=
-    eq_of_heq ((eqToHom_apply_heq _ y').trans hy)
+    eq_of_heq ((finiteBoundary_cast_heq _ y').trans hy)
   have hsG : HEq ((scalarGenerator l E W).val.app (op (n, U.unop)) kR)
       (k.down : (SpTowerShriek.B l E W n).obj.obj U) := by
     refine ((scalarGenerator_existsUnique l E W).exists.choose_spec _ _).trans ?_
@@ -325,7 +320,7 @@ theorem directImageMap_comp_diagonalSourceLevel (c : Chern l E (diagonalSurface 
       exact ht.symm
     have h₂ := ev_map_val_app_comp_res (scalarGenerator l E W) u n U kR
     have h₅ := h₂.trans (heq_of_eq h₁)
-    have h₆ := h₅.trans (eqToHom_apply_heq _ _)
+    have h₆ := h₅.trans (finiteBoundary_cast_heq _ _)
     refine h₆.trans ?_
     refine HEq.trans ?_ (toSheafify_comp_diagonalPushLevelIso_hom_heq c g n _ _ U k).symm
     exact heq_of_eq rfl
@@ -361,14 +356,14 @@ theorem forgetIso_diagonalUnitTower_heq (c : Chern l E (diagonalSurface S))
   let kR : (coefficient W (Rrings l W)).val.obj (op (n, U.unop)) :=
     (k.down : ((Rrings l W).obj (op n)).obj.obj U)
   have hy' : (eqToHom (F.sections _ n U)) y' = kR :=
-    eq_of_heq ((eqToHom_apply_heq _ y').trans hy)
+    eq_of_heq ((finiteBoundary_cast_heq _ y').trans hy)
   have h₁ : f.val.app (op (n, U.unop)) kR =
       (eqToHom (F.sections _ n U)) (((F.F.map f).app (op n)).hom.app U y') := by
     rw [← hy']
     exact ht.symm
   have h₅ := (ev_map_val_app_comp_res (scalarGenerator l E W) u n U kR).trans (heq_of_eq h₁)
   refine (diagonalPushLevelForgetIso_hom_heq c g n U _).trans ?_
-  refine HEq.trans ?_ (h₅.trans (eqToHom_apply_heq _ _)).symm
+  refine HEq.trans ?_ (h₅.trans (finiteBoundary_cast_heq _ _)).symm
   exact heq_of_eq rfl
 
 /-- The map of towers `Δ_* ℤ ⟶ Δ_* O_E` given levelwise by the supported quotient maps. -/

@@ -37,9 +37,6 @@ theorem ModuleCat.extendScalars_map_injective {R S : Type u} [CommRing R] [CommR
 
 namespace SheafOfModules
 
-set_option hygiene false in
-local notation "𝓡" R => (sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R
-
 variable {C : Type u₀} [Category.{v₀} C] {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify J AddCommGrpCat.{u}]
@@ -62,7 +59,8 @@ variable {R₁ R₂ : Sheaf J CommRingCat.{u}} (α : R₁ ⟶ R₂)
 theorem mono_changeOfRingsHom [HasSheafify J AddCommGrpCat.{u}]
     (hflat : ∀ U : Cᵒᵖ, Module.Flat (R₁.obj.obj U)
       ((ModuleCat.restrictScalars (α.hom.app U).hom).obj (ModuleCat.of _ (R₂.obj.obj U))))
-    {M N : SheafOfModules.{u} (𝓡 R₁)} (a : M ⟶ N) [Mono a] :
+    {M N : SheafOfModules.{u} ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R₁)}
+    (a : M ⟶ N) [Mono a] :
     Mono (changeOfRingsHom α M a) := by
   let p : changeOfRingsPresheaf α M ⟶ changeOfRingsPresheaf α N :=
     { app := fun U ↦ (ModuleCat.extendScalars (α.hom.app U).hom).map (a.val.app U)

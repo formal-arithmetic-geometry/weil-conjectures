@@ -37,6 +37,11 @@ For a basis `b` of `O_E/ℓ^{n+1}` over `ℤ/ℓ^{n+1}`, the map `ord(Δ_* ℤ)_
 * `AlgebraicGeometry.ProEtale.SpTowerClasses.isIso_diagonalSourceMap`: `a` is an isomorphism.
 * `AlgebraicGeometry.ProEtale.SpTowerClasses.nonempty_diagonal`: every geometry of the diagonal
   carries a tower diagonal class for normalized Chern data.
+
+## Implementation details
+
+`Diagonal.ofCoefficientPullback` identifies the supported source with `Δ_* O_E` through the
+ordinary map `a` adjoint to the supported quotient maps.
 -/
 
 @[expose] public noncomputable section
@@ -371,7 +376,7 @@ theorem diagonalSourceBasisMap_apply (c : Chern l E (diagonalSurface S))
       (show (g.push.obj (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S)))).val.obj
         X from a.val.app X (y i)) :=
     (diagonalPushLevelForgetIso_hom_heq c g n U _).trans
-      ((eqToHom_apply_heq _ _).symm.trans (heq_of_eq hm))
+      ((finiteBoundary_cast_heq _ _).symm.trans (heq_of_eq hm))
   exact levelConstant_smul_eq_of_heq _ n U (β i) _ _ hz
 
 /-- The ordinary source map `E(ord(Δ_* ℤ)) ⟶ Δ_* O_E` attached to the diagonal source tower is an
@@ -401,8 +406,7 @@ theorem isIso_diagonalSourceMap (c : Chern l E (diagonalSurface S))
   exact (diagonalSourceBasisMap_apply c p n β (op U) y).symm
 
 /-- The tower diagonal class of normalized Chern data on `P ×_S P`, attached to a geometry of the
-diagonal `Δ : P ⟶ P ×_S P` with a normalized coefficient pullback: the supported source is
-identified with `Δ_* O_E` through the ordinary map adjoint to the supported quotient maps. -/
+diagonal `Δ : P ⟶ P ×_S P` with a normalized coefficient pullback. -/
 def Diagonal.ofCoefficientPullback (c : Chern l E (diagonalSurface S)) (hc : c.Normalized l E)
     {g : SpTowerShriek.Geometry l E b (diagonalImmersion S)}
     (p : CoefficientPullback l E b (diagonalImmersion S) g) : Diagonal l E b S c :=
