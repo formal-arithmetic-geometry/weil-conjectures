@@ -255,4 +255,86 @@ lemma sheafExtendScalarsTateSheafIso_hom_pullback {X Y : Scheme.{u}} (g : X ⟶ 
   erw [hi']
   rw [reassoc_of% hN2, hk]
 
+
+omit [NeZero (ringChar Λ')] in
+/-- The comparisons `g^* Λ_Y(1) ⟶ Λ_X(1)` of the Tate sheaves are compatible with composition. -/
+lemma upperStarTateSheafToTateSheaf_comp (Λ : Type (u + 1)) [CommRing Λ] {X Y Z : Scheme.{u}}
+    (a : X ⟶ Y) (b : Y ⟶ Z) (ab : X ⟶ Z) (h : ab = a ≫ b) :
+    (upperStarComp _ a b ab h).hom.app (tateSheaf Λ Z) ≫
+        (a)^*[ModuleCat.{u + 1} Λ].map (upperStarTateSheafToTateSheaf Λ b) ≫
+        upperStarTateSheafToTateSheaf Λ a =
+      upperStarTateSheafToTateSheaf Λ ab := by
+  have hc : (upperStarComp _ a b ab h).hom.app (Z.rootsOfUnitySheaf (ringChar Λ)) ≫
+      (a)^*[AddCommGrpCat.{u + 1}].map
+        (Scheme.upperStarRootsOfUnitySheafToRootsOfUnitySheaf (ringChar Λ) b) ≫
+      Scheme.upperStarRootsOfUnitySheafToRootsOfUnitySheaf (ringChar Λ) a =
+      Scheme.upperStarRootsOfUnitySheafToRootsOfUnitySheaf (ringChar Λ) ab := by
+    subst h
+    exact Scheme.upperStarRootsOfUnitySheafToRootsOfUnitySheaf_comp _ a b
+  have := upperStarComp_hom_app_comp_upperStar_map_extendScalars Λ a b ab h _ _ _ hc
+    (𝟙 (tateSheaf Λ Z))
+  simpa [upperStarTateSheafToTateSheaf] using this
+
+
+variable [NeZero (ringChar Λ)]
+
+/-- The identifications `Λ' ⊗_Λ π^* Λ_S(1) ≅ π'^* Λ'_{S'}(1)` of the pulled back Tate sheaves are
+compatible with the pullbacks. -/
+lemma sheafExtendScalarsUpperStarTateSheafIso_hom_pullback {X Y : Scheme.{u}} (g : X ⟶ Y)
+    [HasInvertibleExponent Λ X] [HasInvertibleExponent Λ' X] [HasInvertibleExponent Λ Y]
+    [HasInvertibleExponent Λ' Y] :
+    (sheafExtendScalarsCompUpperStarIso ρ g).hom.app
+        ((toInvertibleExponentBase (Λ := Λ) Y)^*[ModuleCat.{u + 1} Λ].obj
+          (tateSheaf Λ (invertibleExponentBase.{u} Λ))) ≫
+      (Sheaf.extendScalars X.smallEtaleTopology ρ).map
+        ((upperStarComp _ g _ _ (comp_toInvertibleExponentBase g).symm).inv.app
+          (tateSheaf Λ (invertibleExponentBase.{u} Λ))) ≫
+      (sheafExtendScalarsUpperStarTateSheafIso ρ X).hom =
+    (g)^*[ModuleCat.{u + 1} Λ'].map (sheafExtendScalarsUpperStarTateSheafIso ρ Y).hom ≫
+      (upperStarComp _ g _ _ (comp_toInvertibleExponentBase g).symm).inv.app
+        (tateSheaf Λ' (invertibleExponentBase.{u} Λ')) := by
+  have c₂ := upperStarTateSheafToTateSheaf_comp Λ g (toInvertibleExponentBase (Λ := Λ) Y)
+    _ (comp_toInvertibleExponentBase g).symm
+  have c₂' := upperStarTateSheafToTateSheaf_comp Λ' g (toInvertibleExponentBase (Λ := Λ') Y)
+    _ (comp_toInvertibleExponentBase g).symm
+  have hn := (sheafExtendScalarsCompUpperStarIso ρ g).hom.naturality
+    (upperStarTateSheafToTateSheaf Λ (toInvertibleExponentBase (Λ := Λ) Y))
+  have c₀ := sheafExtendScalarsTateSheafIso_hom_pullback ρ g
+  simp only [sheafExtendScalarsUpperStarTateSheafIso, upperStarTateSheafIso, Iso.trans_hom,
+    Functor.mapIso_hom, asIso_hom, Iso.symm_hom, asIso_inv, Functor.map_comp, Category.assoc]
+  have d₂ : (upperStarComp _ g _ _ (comp_toInvertibleExponentBase g).symm).inv.app
+      (tateSheaf Λ (invertibleExponentBase.{u} Λ)) ≫
+      upperStarTateSheafToTateSheaf Λ (toInvertibleExponentBase (Λ := Λ) X) =
+      (g)^*[ModuleCat.{u + 1} Λ].map
+        (upperStarTateSheafToTateSheaf Λ (toInvertibleExponentBase (Λ := Λ) Y)) ≫
+      upperStarTateSheafToTateSheaf Λ g := by
+    rw [← c₂, Iso.inv_hom_id_app_assoc]
+  have := isIso_upperStarTateSheafToTateSheaf_of_isUnit Λ'
+    (toInvertibleExponentBase (Λ := Λ') Y) (isUnit_ringChar_invertibleExponentBase Λ')
+  have := isIso_upperStarTateSheafToTateSheaf_of_isUnit Λ'
+    (toInvertibleExponentBase (Λ := Λ') X) (isUnit_ringChar_invertibleExponentBase Λ')
+  have d₂' : (g)^*[ModuleCat.{u + 1} Λ'].map
+      (inv (upperStarTateSheafToTateSheaf Λ' (toInvertibleExponentBase (Λ := Λ') Y))) ≫
+      (upperStarComp _ g _ _ (comp_toInvertibleExponentBase g).symm).inv.app
+        (tateSheaf Λ' (invertibleExponentBase.{u} Λ')) =
+      upperStarTateSheafToTateSheaf Λ' g ≫
+        inv (upperStarTateSheafToTateSheaf Λ' (toInvertibleExponentBase (Λ := Λ') X)) := by
+    rw [← cancel_epi ((g)^*[ModuleCat.{u + 1} Λ'].map
+      (upperStarTateSheafToTateSheaf Λ' (toInvertibleExponentBase (Λ := Λ') Y))),
+      ← Functor.map_comp_assoc, IsIso.hom_inv_id, CategoryTheory.Functor.map_id, Category.id_comp,
+      ← Category.assoc, IsIso.eq_comp_inv, ← c₂', Iso.inv_hom_id_app_assoc]
+  have hn' : (sheafExtendScalarsCompUpperStarIso ρ g).hom.app
+      ((toInvertibleExponentBase (Λ := Λ) Y)^*[ModuleCat.{u + 1} Λ].obj
+        (tateSheaf Λ (invertibleExponentBase.{u} Λ))) ≫
+      (Sheaf.extendScalars X.smallEtaleTopology ρ).map ((g)^*[ModuleCat.{u + 1} Λ].map
+        (upperStarTateSheafToTateSheaf Λ (toInvertibleExponentBase (Λ := Λ) Y))) =
+      (g)^*[ModuleCat.{u + 1} Λ'].map ((Sheaf.extendScalars Y.smallEtaleTopology ρ).map
+        (upperStarTateSheafToTateSheaf Λ (toInvertibleExponentBase (Λ := Λ) Y))) ≫
+      (sheafExtendScalarsCompUpperStarIso ρ g).hom.app (tateSheaf Λ Y) := hn.symm
+  have c₀' := c₀ =≫
+    inv (upperStarTateSheafToTateSheaf Λ' (toInvertibleExponentBase (Λ := Λ') X))
+  simp only [Category.assoc] at c₀'
+  rw [← Functor.map_comp_assoc, d₂, Functor.map_comp_assoc, ← Category.assoc, hn',
+    Category.assoc, c₀', d₂']
+
 end AlgebraicGeometry.Etale
