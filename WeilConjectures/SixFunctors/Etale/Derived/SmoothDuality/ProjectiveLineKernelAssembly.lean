@@ -35,7 +35,9 @@ proved; the remaining inputs are the triviality of the braiding of `La^* Lq^* τ
 the two integrals of the class `c`
 (`AlgebraicGeometry.Etale.exists_projectiveLineAdjunction_of_class`). The result is stated in the
 form of the counit `AlgebraicGeometry.Etale.lowerShriekTraceCounit`, through
-`AlgebraicGeometry.Etale.exists_adjunction_lowerShriek_of_traceCounit`.
+`AlgebraicGeometry.Etale.exists_adjunction_lowerShriek_of_traceCounit`; its unit is the unit
+`CategoryTheory.Adjunction.kernelAdjunctionUnit` of the kernel of `c`
+(`AlgebraicGeometry.Etale.exists_projectiveLineAdjunction_of_class_unit`).
 
 ## Implementation notes
 
@@ -189,6 +191,184 @@ instance isClosedImmersion_projectiveLineDiagonal : IsClosedImmersion 𝐝 := by
     infer_instance
   exact IsClosedImmersion.of_comp 𝐝 (𝐖 ↘ 𝐏)
 
+/-- **The projective-line adjunction from a diagonal class on a fibre square, with its unit.**
+Let `W` with projections `a, b : W ⟶ P` be a fibre product `P ×_S P`, with `a` proper, and let
+`Δ : P ⟶ W` be a closed immersion with `Δ ≫ a = Δ ≫ b`. Let `c : RΔ_* Λ_P ⟶ La^* Lq^* τ` be a
+class (`τ = Λ_S(1)[2]`). If the braiding of `La^* Lq^* τ` with itself is trivial and the two
+integrals of `c` (along `a` against the trace of `a`, and along `b` against the trace of `b`, both
+obtained from the trace of `q` by base change) are `1`, then for every trace
+`t : Rq_! Λ(1)[2] ⟶ Λ_S` which is the trace of the projective line through `Rq_! ≅ Rq_*`, and
+every `γ : Lq^*(-)(1)[2] ≅ Λ(1)[2] ⊗ᴸ Lq^*(-)`, there is an adjunction `Rq_! ⊣ Lq^*(1)[2]` with
+counit `Rq_!(K(1)[2]) ≅ Rq_!(Λ(1)[2] ⊗ᴸ Lq^* K) ≅ Rq_! Λ(1)[2] ⊗ᴸ K ⟶ Λ_S ⊗ᴸ K ≅ K`, whose unit
+is the unit `CategoryTheory.Adjunction.kernelAdjunctionUnit` of the kernel of `c`,
+`K ⟶ La^*Lq^* τ ⊗ᴸ Lq^* Rq_* K`, followed by `Rq_* ≅ Rq_!`, `Lq^* τ ≅ Λ_P(1)[2]` and `γ⁻¹`. -/
+theorem exists_projectiveLineAdjunction_of_class_unit_of_isPullback {W : Scheme.{u}}
+    {a b : W ⟶ 𝐏} (sq : IsPullback b a (𝐏 ↘ S) (𝐏 ↘ S)) [IsProper a] (Δ : 𝐏 ⟶ W)
+    [IsClosedImmersion Δ] (hΔ : Δ ≫ a = Δ ≫ b)
+    [hA : ∀ M, IsIso (Adjunction.kernelBaseChange
+      (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝐏 ↘ S))
+      (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a)
+      (leftDerivedUpperStarCompSquareIso (ModuleCat.{u + 1} Λ) a b (𝐏 ↘ S) (b ≫ (𝐏 ↘ S))
+        sq.w rfl) M)]
+    [hB : ∀ M, IsIso (Adjunction.kernelBaseChange
+      (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝐏 ↘ S))
+      (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) b)
+      (leftDerivedUpperStarCompSquareIso (ModuleCat.{u + 1} Λ) a b (𝐏 ↘ S) (b ≫ (𝐏 ↘ S))
+        sq.w rfl).symm M)]
+    (c : (R((Δ)_*[ModuleCat.{u + 1} Λ])).obj (𝟙_ _) ⟶
+      (L((a)^*[ModuleCat.{u + 1} Λ])).obj ((L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ])).obj 𝛕))
+    (hsymm : (β_ ((L((a)^*[ModuleCat.{u + 1} Λ])).obj
+        ((L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ])).obj 𝛕))
+      ((L((a)^*[ModuleCat.{u + 1} Λ])).obj
+        ((L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ])).obj 𝛕))).hom = 𝟙 _)
+    (hintA : (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).unit.app (𝟙_ _) ≫
+      (R((a)_*[ModuleCat.{u + 1} Λ])).map (η (L((a)^*[ModuleCat.{u + 1} Λ])) ≫
+        ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) Δ).unit.app (𝟙_ _) ≫
+          (R((Δ)_*[ModuleCat.{u + 1} Λ])).map (η (L((Δ)^*[ModuleCat.{u + 1} Λ]))) ≫ c) ≫
+        (leftDerivedUpperStarCompSquareIso (ModuleCat.{u + 1} Λ) a b (𝐏 ↘ S) (b ≫ (𝐏 ↘ S))
+          sq.w rfl).hom.app 𝛕) ≫
+      Adjunction.kernelTraceA (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝐏 ↘ S))
+        (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a)
+        (leftDerivedUpperStarCompSquareIso (ModuleCat.{u + 1} Λ) a b (𝐏 ↘ S) (b ≫ (𝐏 ↘ S))
+          sq.w rfl) _ 𝐭 = 𝟙 _)
+    (hintB : (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) b).unit.app (𝟙_ _) ≫
+      (R((b)_*[ModuleCat.{u + 1} Λ])).map (η (L((b)^*[ModuleCat.{u + 1} Λ])) ≫
+        ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) Δ).unit.app (𝟙_ _) ≫
+          (R((Δ)_*[ModuleCat.{u + 1} Λ])).map (η (L((Δ)^*[ModuleCat.{u + 1} Λ]))) ≫ c)) ≫
+      Adjunction.kernelTraceA (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝐏 ↘ S))
+        (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) b)
+        (leftDerivedUpperStarCompSquareIso (ModuleCat.{u + 1} Λ) a b (𝐏 ↘ S) (b ≫ (𝐏 ↘ S))
+          sq.w rfl).symm _ 𝐭 = 𝟙 _)
+    (t : (R((𝐏 ↘ S))_![ModuleCat.{u + 1} Λ]).obj ((tateObject Λ 𝐏 1)⟦(2 : ℤ)⟧) ⟶ 𝟙_ _)
+    (ht : (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) (𝐏 ↘ S)).inv.app
+        ((tateObject Λ 𝐏 1)⟦(2 : ℤ)⟧) ≫ t =
+      (projectiveLineTrace Λ S :
+        (R(((𝐏 ↘ S))_*[ModuleCat.{u + 1} Λ])).obj ((tateObject Λ 𝐏 1)⟦(2 : ℤ)⟧) ⟶ 𝟙_ _))
+    (γ : L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ]) ⋙ twistShift Λ 𝐏 1 ≅
+      L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ]) ⋙
+        (-⊗ᴸ-(𝐏)[ModuleCat.{u + 1} Λ]).obj ((tateObject Λ 𝐏 1)⟦(2 : ℤ)⟧)) :
+    haveI := isIso_projectionMap_of_finite Λ (𝐏 ↘ S)
+    letI := leftDerivedUpperStarBraidedModuleCat Λ a
+    ∃ adj : R((𝐏 ↘ S))_![ModuleCat.{u + 1} Λ] ⊣
+        L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ]) ⋙ twistShift Λ 𝐏 1, (∀ K, adj.counit.app K =
+      (R((𝐏 ↘ S))_![ModuleCat.{u + 1} Λ]).map (γ.hom.app K) ≫
+        inv (((projectionMap (ModuleCat.{u + 1} Λ) (𝐏 ↘ S)).app
+          ((tateObject Λ 𝐏 1)⟦(2 : ℤ)⟧)).app K) ≫ t ▷ K ≫ (λ_ K).hom) ∧
+      ∀ K, adj.unit.app K =
+        (Adjunction.kernelAdjunctionUnit
+          (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝐏 ↘ S))
+          (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a)
+          (leftDerivedUpperStarCompSquareIso (ModuleCat.{u + 1} Λ) a b (𝐏 ↘ S) (b ≫ (𝐏 ↘ S))
+            sq.w rfl)
+          (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) Δ)
+          (leftDerivedUpperStarSectionSquareIso (ModuleCat.{u + 1} Λ) a b Δ hΔ)
+          ((L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ])).obj 𝛕)
+          (Adjunction.kernelOfClass (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) Δ)
+            c)).app K ≫
+        (L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ]) ⋙
+            tensorLeft ((L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ])).obj 𝛕)).map
+          ((rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ)
+            (𝐏 ↘ S)).inv.app K) ≫
+        ((-⊗ᴸ-(𝐏)[ModuleCat.{u + 1} Λ]).map (leftDerivedUpperStarTateTwoIso Λ (𝐏 ↘ S)).hom).app
+          ((L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ])).obj
+            ((R((𝐏 ↘ S))_![ModuleCat.{u + 1} Λ]).obj K)) ≫
+        γ.inv.app ((R((𝐏 ↘ S))_![ModuleCat.{u + 1} Λ]).obj K) := by
+  have htt :
+      (R(((𝐏 ↘ S))_*[ModuleCat.{u + 1} Λ])).map (leftDerivedUpperStarTateTwoIso Λ (𝐏 ↘ S)).hom ≫
+        (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) (𝐏 ↘ S)).inv.app
+          ((tateObject Λ 𝐏 1)⟦(2 : ℤ)⟧) ≫ t = 𝐭 := by
+    rw [ht]
+  let := leftDerivedUpperStarBraidedModuleCat Λ a
+  let adj₀ := Adjunction.kernelAdjunction
+    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝐏 ↘ S))
+    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a)
+    (leftDerivedUpperStarCompSquareIso (ModuleCat.{u + 1} Λ) a b (𝐏 ↘ S) (b ≫ (𝐏 ↘ S))
+      sq.w rfl)
+    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) Δ)
+    (leftDerivedUpperStarSectionSquareIso (ModuleCat.{u + 1} Λ) a b Δ hΔ)
+    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) b) 𝛕
+    ((R(((𝐏 ↘ S))_*[ModuleCat.{u + 1} Λ])).map (leftDerivedUpperStarTateTwoIso Λ (𝐏 ↘ S)).hom ≫
+      (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) (𝐏 ↘ S)).inv.app
+        ((tateObject Λ 𝐏 1)⟦(2 : ℤ)⟧) ≫ t)
+    (Adjunction.kernelOfClass (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) Δ) c)
+    ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) Δ).unit.app (𝟙_ _) ≫
+      (R((Δ)_*[ModuleCat.{u + 1} Λ])).map (η (L((Δ)^*[ModuleCat.{u + 1} Λ]))) ≫ c)
+    (map_μ_comp_leftDerivedUpperStarCompSquareIso_hom_app _ _ _ _ _ _ _)
+    (leftDerivedUpperStarCompSquareIso_hom_app_tensorUnit_comp_η _ _ _ _ _ _ _)
+    (leftDerivedUpperStarSectionSquareIso_hom_app_tensor _ _ _ _ _)
+    (leftDerivedUpperStarSectionSquareIso_hom_app_obj _ _ _ _ _ _ _ _ _)
+    (Adjunction.kernelOfClass_linear _ c)
+    (Adjunction.unit_app_comp_kernelOfClass_app _ c _) hsymm (by rw [htt]; exact hintA)
+    (by rw [htt]; exact hintB)
+  exact exists_adjunction_lowerShriek_of_traceCounit_unit Λ (𝐏 ↘ S)
+    ((tateObject Λ 𝐏 1)⟦(2 : ℤ)⟧) ((L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ])).obj 𝛕)
+    (leftDerivedUpperStarTateTwoIso Λ (𝐏 ↘ S)) t γ adj₀ (Adjunction.kernelAdjunction_counit ..)
+
+/-- **The projective-line adjunction from a diagonal class, with its unit.** Under the hypotheses
+of `AlgebraicGeometry.Etale.exists_projectiveLineAdjunction_of_class`, there is an adjunction
+`Rq_! ⊣ Lq^*(1)[2]` with the counit given there, whose unit is the unit
+`CategoryTheory.Adjunction.kernelAdjunctionUnit` of the kernel of the class `c`,
+`K ⟶ La^*Lq^* τ ⊗ᴸ Lq^* Rq_* K`, followed by `Rq_* ≅ Rq_!`, `Lq^* τ ≅ Λ_P(1)[2]` and `γ⁻¹`. -/
+theorem exists_projectiveLineAdjunction_of_class_unit
+    (c : (R((𝐝)_*[ModuleCat.{u + 1} Λ])).obj (𝟙_ _) ⟶
+      (L(((𝐖 ↘ 𝐏))^*[ModuleCat.{u + 1} Λ])).obj ((L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ])).obj 𝛕))
+    (hsymm : (β_ ((L(((𝐖 ↘ 𝐏))^*[ModuleCat.{u + 1} Λ])).obj
+        ((L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ])).obj 𝛕))
+      ((L(((𝐖 ↘ 𝐏))^*[ModuleCat.{u + 1} Λ])).obj
+        ((L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ])).obj 𝛕))).hom = 𝟙 _)
+    (hintA : (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝐖 ↘ 𝐏)).unit.app (𝟙_ _) ≫
+      (R(((𝐖 ↘ 𝐏))_*[ModuleCat.{u + 1} Λ])).map (η (L(((𝐖 ↘ 𝐏))^*[ModuleCat.{u + 1} Λ])) ≫
+        ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) 𝐝).unit.app (𝟙_ _) ≫
+          (R((𝐝)_*[ModuleCat.{u + 1} Λ])).map (η (L((𝐝)^*[ModuleCat.{u + 1} Λ]))) ≫ c) ≫
+        (projectiveLineKernelSquareIso Λ S).hom.app 𝛕) ≫
+      Adjunction.kernelTraceA (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝐏 ↘ S))
+        (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝐖 ↘ 𝐏))
+        (projectiveLineKernelSquareIso Λ S) _ 𝐭 = 𝟙 _)
+    (hintB : (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) 𝐛).unit.app (𝟙_ _) ≫
+      (R((𝐛)_*[ModuleCat.{u + 1} Λ])).map (η (L((𝐛)^*[ModuleCat.{u + 1} Λ])) ≫
+        ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) 𝐝).unit.app (𝟙_ _) ≫
+          (R((𝐝)_*[ModuleCat.{u + 1} Λ])).map (η (L((𝐝)^*[ModuleCat.{u + 1} Λ]))) ≫ c)) ≫
+      Adjunction.kernelTraceA (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝐏 ↘ S))
+        (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) 𝐛)
+        (projectiveLineKernelSquareIso Λ S).symm _ 𝐭 = 𝟙 _)
+    (t : (R((𝐏 ↘ S))_![ModuleCat.{u + 1} Λ]).obj ((tateObject Λ 𝐏 1)⟦(2 : ℤ)⟧) ⟶ 𝟙_ _)
+    (ht : (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) (𝐏 ↘ S)).inv.app
+        ((tateObject Λ 𝐏 1)⟦(2 : ℤ)⟧) ≫ t =
+      (projectiveLineTrace Λ S :
+        (R(((𝐏 ↘ S))_*[ModuleCat.{u + 1} Λ])).obj ((tateObject Λ 𝐏 1)⟦(2 : ℤ)⟧) ⟶ 𝟙_ _))
+    (γ : L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ]) ⋙ twistShift Λ 𝐏 1 ≅
+      L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ]) ⋙
+        (-⊗ᴸ-(𝐏)[ModuleCat.{u + 1} Λ]).obj ((tateObject Λ 𝐏 1)⟦(2 : ℤ)⟧)) :
+    haveI := isIso_projectionMap_of_finite Λ (𝐏 ↘ S)
+    letI := leftDerivedUpperStarBraidedModuleCat Λ (𝐖 ↘ 𝐏)
+    ∃ adj : R((𝐏 ↘ S))_![ModuleCat.{u + 1} Λ] ⊣
+        L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ]) ⋙ twistShift Λ 𝐏 1, (∀ K, adj.counit.app K =
+      (R((𝐏 ↘ S))_![ModuleCat.{u + 1} Λ]).map (γ.hom.app K) ≫
+        inv (((projectionMap (ModuleCat.{u + 1} Λ) (𝐏 ↘ S)).app
+          ((tateObject Λ 𝐏 1)⟦(2 : ℤ)⟧)).app K) ≫ t ▷ K ≫ (λ_ K).hom) ∧
+      ∀ K, adj.unit.app K =
+        (Adjunction.kernelAdjunctionUnit
+          (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝐏 ↘ S))
+          (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝐖 ↘ 𝐏))
+          (projectiveLineKernelSquareIso Λ S)
+          (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) 𝐝)
+          (projectiveLineKernelDiagonalIso Λ S) ((L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ])).obj 𝛕)
+          (Adjunction.kernelOfClass (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) 𝐝)
+            c)).app K ≫
+        (L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ]) ⋙
+            tensorLeft ((L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ])).obj 𝛕)).map
+          ((rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ)
+            (𝐏 ↘ S)).inv.app K) ≫
+        ((-⊗ᴸ-(𝐏)[ModuleCat.{u + 1} Λ]).map (leftDerivedUpperStarTateTwoIso Λ (𝐏 ↘ S)).hom).app
+          ((L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ])).obj
+            ((R((𝐏 ↘ S))_![ModuleCat.{u + 1} Λ]).obj K)) ≫
+        γ.inv.app ((R((𝐏 ↘ S))_![ModuleCat.{u + 1} Λ]).obj K) :=
+  exists_projectiveLineAdjunction_of_class_unit_of_isPullback Λ S
+    (ProjectiveSpace.isPullback_map _ (𝐏 ↘ S)) 𝐝
+    (by rw [ProjectiveSpace.diagonal_over, ProjectiveSpace.diagonal_map])
+    (hA := isIso_projectiveLineKernelSquareIso_kernelBaseChange Λ S)
+    (hB := isIso_projectiveLineKernelSquareIso_symm_kernelBaseChange Λ S) c hsymm hintA hintB t ht γ
+
 /-- **The projective-line adjunction from a diagonal class.** Let `c : RΔ_* Λ_P ⟶ La^* Lq^* τ`
 be a class (`τ = Λ_S(1)[2]`), with associated cycle class `δ_W : Λ_W ⟶ RΔ_* Λ_P ⟶ La^* Lq^* τ`.
 If the braiding of `La^* Lq^* τ` with itself is trivial and the two integrals of `δ_W` (along `a`
@@ -232,36 +412,9 @@ theorem exists_projectiveLineAdjunction_of_class
         L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ]) ⋙ twistShift Λ 𝐏 1, ∀ K, adj.counit.app K =
       (R((𝐏 ↘ S))_![ModuleCat.{u + 1} Λ]).map (γ.hom.app K) ≫
         inv (((projectionMap (ModuleCat.{u + 1} Λ) (𝐏 ↘ S)).app
-          ((tateObject Λ 𝐏 1)⟦(2 : ℤ)⟧)).app K) ≫ t ▷ K ≫ (λ_ K).hom := by
-  have htt :
-      (R(((𝐏 ↘ S))_*[ModuleCat.{u + 1} Λ])).map (leftDerivedUpperStarTateTwoIso Λ (𝐏 ↘ S)).hom ≫
-        (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) (𝐏 ↘ S)).inv.app
-          ((tateObject Λ 𝐏 1)⟦(2 : ℤ)⟧) ≫ t = 𝐭 := by
-    rw [ht]
-  let := leftDerivedUpperStarBraidedModuleCat Λ (𝐖 ↘ 𝐏)
-  let adj₀ := Adjunction.kernelAdjunction
-    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝐏 ↘ S))
-    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝐖 ↘ 𝐏))
-    (projectiveLineKernelSquareIso Λ S)
-    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) 𝐝)
-    (projectiveLineKernelDiagonalIso Λ S)
-    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) 𝐛) 𝛕
-    ((R(((𝐏 ↘ S))_*[ModuleCat.{u + 1} Λ])).map (leftDerivedUpperStarTateTwoIso Λ (𝐏 ↘ S)).hom ≫
-      (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) (𝐏 ↘ S)).inv.app
-        ((tateObject Λ 𝐏 1)⟦(2 : ℤ)⟧) ≫ t)
-    (Adjunction.kernelOfClass (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) 𝐝) c)
-    ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) 𝐝).unit.app (𝟙_ _) ≫
-      (R((𝐝)_*[ModuleCat.{u + 1} Λ])).map (η (L((𝐝)^*[ModuleCat.{u + 1} Λ]))) ≫ c)
-    (map_μ_comp_leftDerivedUpperStarCompSquareIso_hom_app _ _ _ _ _ _ _)
-    (leftDerivedUpperStarCompSquareIso_hom_app_tensorUnit_comp_η _ _ _ _ _ _ _)
-    (leftDerivedUpperStarSectionSquareIso_hom_app_tensor _ _ _ _ _)
-    (leftDerivedUpperStarSectionSquareIso_hom_app_obj _ _ _ _ _ _ _ _ _)
-    (Adjunction.kernelOfClass_linear _ c)
-    (Adjunction.unit_app_comp_kernelOfClass_app _ c _) hsymm (by rw [htt]; exact hintA)
-    (by rw [htt]; exact hintB)
-  exact exists_adjunction_lowerShriek_of_traceCounit Λ (𝐏 ↘ S) ((tateObject Λ 𝐏 1)⟦(2 : ℤ)⟧)
-    ((L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ])).obj 𝛕)
-    (leftDerivedUpperStarTateTwoIso Λ (𝐏 ↘ S)) t γ adj₀ (Adjunction.kernelAdjunction_counit ..)
+          ((tateObject Λ 𝐏 1)⟦(2 : ℤ)⟧)).app K) ≫ t ▷ K ≫ (λ_ K).hom :=
+  (exists_projectiveLineAdjunction_of_class_unit Λ S c hsymm hintA hintB t ht γ).imp
+    fun _ h ↦ h.1
 
 end ProjectiveLine
 
