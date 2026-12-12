@@ -115,7 +115,8 @@ def integralShiftedTwistPullIso {X S : Scheme.{u}} (f : X ⟶ S)
     (shiftFunctor _ (2 : ℤ)).mapIso
       (((CondensedRing.upperStar (Profinite.padicIntegersRingObj ℓ E.val)
         f).singleFunctorCompLeftDerivedFunctorIso.app _) ≪≫
-        (DerivedCategory.singleFunctor _ 0).mapIso (integralLinePullIso ℓ E f))
+        (by simpa only [Functor.comp_obj] using
+          (DerivedCategory.singleFunctor _ 0).mapIso (integralLinePullIso ℓ E f)))
 
 /-- The degree-zero form of `integralShiftedLinePullIso`. -/
 theorem integralShiftedLinePullIso_cast {X S : Scheme.{u}} (f : X ⟶ S)
@@ -130,7 +131,7 @@ theorem integralShiftedLinePullIso_cast {X S : Scheme.{u}} (f : X ⟶ S)
           (Modules (Profinite.padicIntegersRingObj ℓ E.val) X) 0).obj
             (spIntegralTwist X ℓ E)) ⟦(2 : ℤ)⟧) =
       integralShiftedTwistPullIso ℓ E f := by
-  unfold integralShiftedLinePullIso integralShiftedTwistPullIso
+  simp only [integralShiftedLinePullIso, integralShiftedTwistPullIso, id_eq]
   with_unfolding_all rfl
 
 private def integralDerivedLine {X S : Scheme.{u}} (f : X ⟶ S)
@@ -143,7 +144,8 @@ private def integralDerivedLine {X S : Scheme.{u}} (f : X ⟶ S)
       (DerivedCategory.singleFunctor
         (Modules (Profinite.padicIntegersRingObj ℓ E.val) X) 0).obj (spIntegralTwist X ℓ E) :=
   (nativeSingle (Profinite.padicIntegersRingObj ℓ E.val) f).app (spIntegralTwist S ℓ E) ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso (integralLinePullIso ℓ E f)
+    (by simpa only [Functor.comp_obj] using
+      (DerivedCategory.singleFunctor _ 0).mapIso (integralLinePullIso ℓ E f))
 
 private theorem integralDerivedLine_comp {X S R : Scheme.{u}} (f : X ⟶ S) (g : S ⟶ R)
     [∀ x : X, Invertible (ℓ : X.residueField x)]
@@ -154,7 +156,10 @@ private theorem integralDerivedLine_comp {X S R : Scheme.{u}} (f : X ⟶ S) (g :
       (moduleObjectDerivedPullback (Profinite.padicIntegersRingObj ℓ E.val) f).map
         (integralDerivedLine ℓ E g).hom ≫ (integralDerivedLine ℓ E f).hom =
       (integralDerivedLine ℓ E (f ≫ g)).hom := by
-  exact nativeComparison_comp (Profinite.padicIntegersRingObj ℓ E.val) f g
+  simpa only [integralDerivedLine, nativeComparison, Iso.trans_hom,
+    Functor.mapIso_hom, Functor.comp_obj, id_eq, Modules,
+    DerivedCategory.singleFunctor, DerivedCategory.singleFunctors] using
+    nativeComparison_comp (Profinite.padicIntegersRingObj ℓ E.val) f g
     (spIntegralTwist R ℓ E) (spIntegralTwist S ℓ E) (spIntegralTwist X ℓ E)
     (integralLinePullIso ℓ E g) (integralLinePullIso ℓ E f) (integralLinePullIso ℓ E (f ≫ g))
     (integralLinePullIso_comp ℓ E f g)
@@ -165,7 +170,9 @@ private theorem integralShiftedTwistPullIso_eq {X S : Scheme.{u}} (f : X ⟶ S)
     integralShiftedTwistPullIso ℓ E f =
       ((moduleObjectDerivedPullback (Profinite.padicIntegersRingObj ℓ E.val) f).commShiftIso
           (2 : ℤ)).app _ ≪≫ (shiftFunctor _ (2 : ℤ)).mapIso (integralDerivedLine ℓ E f) := by
-  rfl
+  simp only [integralShiftedTwistPullIso, integralDerivedLine, nativeSingle,
+    id_eq, Modules, Functor.comp_obj]
+  congr 1
 
 attribute [local irreducible] integralDerivedLine
 
