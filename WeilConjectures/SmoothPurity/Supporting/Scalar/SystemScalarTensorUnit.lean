@@ -374,6 +374,17 @@ private theorem scalarAssoc_tensor_good (D : Type u) [Field D] [Algebra (Padic l
     exact (SheafOfModules.KFlatTotalTensorModel.kFlat_total_tensor_model
       (coefficientSequenceCommRingSheaf.{u, u} l D W) P Q hP.1 hQ.1 hP.2 hQ.2).2.1⟩
 
+private theorem scalarAssoc_two_tensor_good (D : Type u) [Field D] [Algebra (Padic l) D]
+    [FiniteDimensional (Padic l) D] (W : Scheme.{u})
+    (P Q N : ScalarExtensionTower.Complex l D W)
+    (hP : ScalarExtensionTower.Good l D W P)
+    (hQ : ScalarExtensionTower.Good l D W Q)
+    (hN : ScalarExtensionTower.Good l D W N) :
+    ScalarExtensionTower.Good l D W ((ScalarExtensionTower.tensor l D W).obj (P, Q)) ∧
+      ScalarExtensionTower.Good l D W ((ScalarExtensionTower.tensor l D W).obj (Q, N)) :=
+  ⟨scalarAssoc_tensor_good l D W P Q hP hQ,
+    scalarAssoc_tensor_good l D W Q N hQ hN⟩
+
 /-- Naturality of a tensor comparison with its right input fixed. -/
 private theorem scalarAssoc_tensor_naturality_right
     {C D : Type*} [Category C] [Category D] [MonoidalCategory D]
@@ -469,12 +480,8 @@ private theorem scalarAssoc_representatives (A B C : ScalarExtensionTower.Comple
         ((integralComparisonDerivedSequenceScalar l E L ι W).obj M)
         ((integralComparisonDerivedSequenceScalar l E L ι W).obj N)
         ((integralComparisonDerivedSequenceScalar l E L ι W).obj P)).hom := by
-  let P := A
-  let Q := B
-  let N := C
-  have hPg := hA
-  have hQg := hB
-  have hNg := hC
+  let P := A; let Q := B; let N := C
+  have hPg := hA; have hQg := hB; have hNg := hC
   have hP := hA.1
   have hQ := hB.1
   have hN := hC.1
@@ -518,8 +525,7 @@ private theorem scalarAssoc_representatives (A B C : ScalarExtensionTower.Comple
   let A := coefficientTotalTensor.{u, u + 1, u} J' R'
   let PQ := B.obj (P, Q)
   let QN := B.obj (Q, N)
-  have hPQg := scalarAssoc_tensor_good l E W P Q hPg hQg
-  have hQNg := scalarAssoc_tensor_good l E W Q N hQg hNg
+  obtain ⟨hPQg, hQNg⟩ := scalarAssoc_two_tensor_good l E W P Q N hPg hQg hNg
   have hPQ := hPQg.1
   have hQN := hQNg.1
   have hUPg := ScalarExtensionTower.scalar_good l E L ι W P hPg

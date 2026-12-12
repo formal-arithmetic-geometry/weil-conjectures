@@ -225,6 +225,7 @@ instance commShift_boundedConstructibleLowerShriekOfCompactificationIso'_padicAl
     NatTrans.CommShift
       (boundedConstructibleLowerShriekOfCompactificationIso'_padicAlgCl ℓ c₁ c₂).hom ℤ := by
   rw [boundedConstructibleLowerShriekOfCompactificationIso'_padicAlgCl_def]
+  unfold boundedConstructibleLowerShriekOfCompactificationIso'_padicAlgClImpl
   dsimp only [Iso.trans_hom, Iso.symm_hom]
   infer_instance
 

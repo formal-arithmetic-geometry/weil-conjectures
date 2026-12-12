@@ -285,6 +285,67 @@ private theorem rationalFiniteScalars_constantUnit
 attribute [local irreducible] pbcRationalCoefficientEquiv pbcIntegralDatum
   reductionDerivedChange completedAdicDerivedChange
 
+private theorem rationalModule_scalar_comparison (X : Scheme.{u}) :
+    let d := pbcIntegralDatum l E
+    let b := AlgebraicGeometry.ProEtale.completedIso X l E
+    let c := (continuousCoefficientCompletion l E X).choose
+    pbcCompletedScalar X d ≫ (b ≪≫ c.symm).hom =
+      (let _ := coefficientExtensionNormedField l E
+       continuousCoefficientConstantComparison X (PbcIntegralRing l E)) := by
+  classical
+  let := coefficientExtensionNormedField l E
+  let d := pbcIntegralDatum l E
+  let b := AlgebraicGeometry.ProEtale.completedIso X l E
+  let c := (continuousCoefficientCompletion l E X).choose
+  have hc := (continuousCoefficientCompletion l E X).choose_spec
+  choose q hq hqn using hc
+  apply (cancel_mono c.hom).mp
+  change (pbcCompletedScalar X d ≫ (b.hom ≫ c.inv)) ≫ c.hom = _
+  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  apply limit.hom_ext
+  intro n
+  dsimp only [b]
+  simp only [Category.assoc]
+  rw [ProEtale.completedIso_scalar X l E n.unop]
+  apply (cancel_mono (q n.unop).hom).mp
+  apply ((sheafificationAdjunction (ProEt.topology X) CommRingCat.{u + 1}).homEquiv
+    ((Functor.const X.ProEtᵒᵖ).obj (CommRingCat.of (PbcIntegralRing l E))) _).injective
+  simp only [← Functor.map_comp, constantSheaf, Functor.comp_map, Category.assoc]
+  rw [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right]
+  have hη : ((sheafificationAdjunction (ProEt.topology X)
+      CommRingCat.{u + 1}).homEquiv
+        ((Functor.const X.ProEtᵒᵖ).obj (CommRingCat.of (PbcIntegralRing l E)))
+        (integralCoefficientSheaf l X E))
+        (continuousCoefficientConstantComparison X (PbcIntegralRing l E)) =
+      continuousCoefficientConstants X (PbcIntegralRing l E) :=
+    Equiv.apply_symm_apply
+      ((sheafificationAdjunction (ProEt.topology X) CommRingCat.{u + 1}).homEquiv
+        ((Functor.const X.ProEtᵒᵖ).obj (CommRingCat.of (PbcIntegralRing l E)))
+        (continuousCoefficientSheaf X (PbcIntegralRing l E))) _
+  erw [hη]
+  apply NatTrans.ext
+  funext V
+  apply CommRingCat.hom_ext
+  apply RingHom.ext
+  intro a
+  let : TopologicalSpace (finiteCoefficientRing l E n.unop) := ⊥
+  let : DiscreteTopology (finiteCoefficientRing l E n.unop) := ⟨rfl⟩
+  apply ContinuousMap.ext
+  intro x
+  change finiteContinuousCoefficientValue l E X n.unop V
+    ((q n.unop).hom.hom.app V ((toSheafify (ProEt.topology X)
+      ((Functor.const X.ProEtᵒᵖ).obj (finiteCoefficientRing l E n.unop))).app V _)) x = _
+  rw [hq]
+  change integralCoefficientULift l E n.unop (Ideal.Quotient.mk _ a) = _
+  have hu : integralCoefficientULift l E n.unop (Ideal.Quotient.mk _ a) =
+      ULift.up (Ideal.Quotient.mk (Padic.coefficientExtensionIdeal l E (n.unop + 1))
+        a.down) :=
+    (integralCoefficientULift_exists l E n.unop).exists.choose_spec a
+  erw [hu]
+  apply ULift.ext
+  exact (hqn n.unop V ((continuousCoefficientConstants X (PbcIntegralRing l E)).app V a)
+    x).symm
+
 attribute [-instance] WeilConjectures.integralOperationsAbSheafify
   WeilConjectures.integralOperationsAbLocallyBijective
   WeilConjectures.integralOperationsSiteSmall
@@ -299,7 +360,8 @@ theorem rationalModuleRealizationFunctor (X : Scheme.{u}) [IsNoetherian X]
   let d := pbcIntegralDatum l E
   let C := constantSheaf (ProEt.topology X) CommRingCat.{u + 1}
   let b := AlgebraicGeometry.ProEtale.completedIso X l E
-  obtain ⟨c, hc⟩ := continuousCoefficientCompletion l E X
+  let c := (continuousCoefficientCompletion l E X).choose
+  have hc := (continuousCoefficientCompletion l E X).choose_spec
   choose q hq hqn using hc
   let i := b ≪≫ c.symm
   let e (n : ℕ) := (pbcLevelConstantComparison X d n).symm ≪≫
@@ -349,54 +411,8 @@ theorem rationalModuleRealizationFunctor (X : Scheme.{u}) [IsNoetherian X]
     exact congrArg ((q n).hom.hom.app U) hn.symm
   have hs : pbcCompletedScalar X d ≫ i.hom =
       (letI := coefficientExtensionNormedField l E
-       continuousCoefficientConstantComparison X (PbcIntegralRing l E)) := by
-    let := coefficientExtensionNormedField l E
-    apply (cancel_mono c.hom).mp
-    change (pbcCompletedScalar X d ≫ (b.hom ≫ c.inv)) ≫ c.hom = _
-    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-    apply limit.hom_ext
-    intro n
-    dsimp only [b]
-    simp only [Category.assoc]
-    rw [ProEtale.completedIso_scalar X l E n.unop]
-    apply (cancel_mono (q n.unop).hom).mp
-    apply ((sheafificationAdjunction (ProEt.topology X) CommRingCat.{u + 1}).homEquiv
-      ((Functor.const X.ProEtᵒᵖ).obj (CommRingCat.of (PbcIntegralRing l E))) _).injective
-    simp only [← Functor.map_comp, constantSheaf, Functor.comp_map, Category.assoc]
-    rw [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right]
-    have hη : ((sheafificationAdjunction (ProEt.topology X)
-        CommRingCat.{u + 1}).homEquiv
-          ((Functor.const X.ProEtᵒᵖ).obj (CommRingCat.of (PbcIntegralRing l E)))
-          (integralCoefficientSheaf l X E))
-          (continuousCoefficientConstantComparison X (PbcIntegralRing l E)) =
-        continuousCoefficientConstants X (PbcIntegralRing l E) :=
-      Equiv.apply_symm_apply
-        ((sheafificationAdjunction (ProEt.topology X) CommRingCat.{u + 1}).homEquiv
-          ((Functor.const X.ProEtᵒᵖ).obj (CommRingCat.of (PbcIntegralRing l E)))
-          (continuousCoefficientSheaf X (PbcIntegralRing l E))) _
-    erw [hη]
-    apply NatTrans.ext
-    funext V
-    apply CommRingCat.hom_ext
-    apply RingHom.ext
-    intro a
-    let : TopologicalSpace (finiteCoefficientRing l E n.unop) := ⊥
-    let : DiscreteTopology (finiteCoefficientRing l E n.unop) := ⟨rfl⟩
-    apply ContinuousMap.ext
-    intro x
-    change finiteContinuousCoefficientValue l E X n.unop V
-      ((q n.unop).hom.hom.app V ((toSheafify (ProEt.topology X)
-        ((Functor.const X.ProEtᵒᵖ).obj (finiteCoefficientRing l E n.unop))).app V _)) x = _
-    rw [hq]
-    change integralCoefficientULift l E n.unop (Ideal.Quotient.mk _ a) = _
-    have hu : integralCoefficientULift l E n.unop (Ideal.Quotient.mk _ a) =
-        ULift.up (Ideal.Quotient.mk (Padic.coefficientExtensionIdeal l E (n.unop + 1))
-          a.down) :=
-      (integralCoefficientULift_exists l E n.unop).exists.choose_spec a
-    erw [hu]
-    apply ULift.ext
-    exact (hqn n.unop V ((continuousCoefficientConstants X (PbcIntegralRing l E)).app V a)
-      x).symm
+       continuousCoefficientConstantComparison X (PbcIntegralRing l E)) :=
+    rationalModule_scalar_comparison l E X
   obtain ⟨κ, hκ, hex, hdex, hcoh, J, hJadd, hJlin, hJshift, hJtri, hobj, hfrac⟩ :=
     rationalModuleLocalizationTransport l E X i hs
   obtain ⟨hlocal, hmodels⟩ := rationalModuleLocalModelsTransport l E X i hs
