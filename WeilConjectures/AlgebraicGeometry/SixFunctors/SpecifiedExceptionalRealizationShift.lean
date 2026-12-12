@@ -8,6 +8,7 @@ module
 public import WeilConjectures.AlgebraicGeometry.SixFunctors.SpecifiedExceptionalClassHom
 public import Mathlib.CategoryTheory.Shift.Adjunction
 import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.PlusBaseChange
+import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalarsQuotientShift
 import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangeShift
 import all WeilConjectures.CategoryTheory.SmoothPurity.CanonicalRightDerivedAdjunctionShift
 
@@ -187,27 +188,6 @@ private theorem fixedComparison_shift
     Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom]
   dsimp only [rightDerivedLowerShriekOfCompactification]
   apply NatTrans.CommShift.comp
-
-private theorem derivedComparison_shift
-    (Λ : Type (u + 1)) [CommRing Λ] (X : Scheme.{u}) :
-    (derivedComparisonAdjunction (ModuleCat.{u + 1} Λ) X).CommShift ℤ := by
-  have he : derivedComparisonAdjunction (ModuleCat.{u + 1} Λ) X =
-      (comparisonAdjunction (ModuleCat.{u + 1} Λ) X).mapDerivedCategoryRightDerivedAdjunction := by
-    let ad := comparisonAdjunction (ModuleCat.{u + 1} Λ) X
-    let iso :=
-      (comparisonUpperStar (ModuleCat.{u + 1} Λ) X).leftDerivedFunctorIsoMapDerivedCategory
-    have hd : ad.derivedAdjunction =
-        ad.mapDerivedCategoryRightDerivedAdjunction.ofNatIsoLeft iso.symm := by
-      have hf := Functor.leftDerivedFunctorIsoMapDerivedCategory_hom_fac
-        (comparisonUpperStar (ModuleCat.{u + 1} Λ) X)
-      exact Adjunction.derived_eq_ofNatIsoLeft _ _ _ _ _ _ iso hf.symm
-    apply Adjunction.ext
-    change (ad.derivedAdjunction.ofNatIsoLeft iso).unit = _
-    rw [hd]
-    ext M
-    simp [Adjunction.ofNatIsoLeft_unit, ← Functor.map_comp, Category.assoc, ad]
-  rw [he]
-  exact canonicalRightDerivedAdjunctionShift (comparisonAdjunction (ModuleCat.{u + 1} Λ) X)
 
 private theorem adjHom_shift
     {A B : Type*} [Category A] [Category B] [HasShift A ℤ] [HasShift B ℤ]
@@ -428,7 +408,8 @@ theorem specifiedExceptionalRealization_shift
     fullRX faithfulRX fullRY faithfulRY shiftRX shiftRY F G shiftF adj rF rG
     shiftRF hX hY origin hn
   have hFixed := fixedComparison_shift Λ c
-  have hComparison := derivedComparison_shift Λ Y
+  have hComparison : (derivedComparisonAdjunction (ModuleCat.{u + 1} Λ) Y).CommShift ℤ :=
+    inferInstance
   have hEtale := (Adjunction.ofIsLeftAdjoint
     (Etale.rightDerivedLowerShriekOfCompactification
       (ModuleCat.{u + 1} Λ) c)).commShift_of_leftAdjoint ℤ
