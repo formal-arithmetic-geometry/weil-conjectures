@@ -28,7 +28,7 @@ from `Ψ ω_f ≅ ω'_f` by smooth base change
 (`Etale.derivedExtendScalarsDualizingComplexPullbackFstIso`).
 
 This file derives `hε` from four statements about the reduction of `𝒪_E`-complexes
-(`ProEtale.CondensedRing.map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_etaleReduction`):
+(`map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_etaleReduction`):
 
 * (unit) `β` at `𝒪_E` is the identification `Ψ Λ_X ≅ Λ'_X`, through `red_m 𝒪_E ≅ Λ_X`;
 * (composition) `ε_m` is the reduction of an `𝒪_E`-morphism `RΔ^! Rp₁^! 𝒪_E ⟶ 𝒪_E`, through `ζ_Δ`
@@ -71,8 +71,7 @@ private lemma CategoryTheory.NatTrans.map_comp_eq_app_comp_map_comp {D₁ D₀ D
   have hB' : βa ≫ ζ₀ = Ψ.map ζ₁.hom ≫ ξ.app k₁ ≫ G₀.map βk := hB.symm
   rw [hε₁, hA]
   simp only [Functor.map_comp, assoc]
-  rw [hu, reassoc_of% he, ← hC₀, reassoc_of% hB', ← Ψ.map_comp_assoc, Iso.inv_hom_id,
-    Ψ.map_id, id_comp, ← reassoc_of% hξ]
+  rw [hu, reassoc_of% he, hC₀, reassoc_of% hB', Iso.inv_hom_id_map_assoc, reassoc_of% hξ]
 
 namespace AlgebraicGeometry.ProEtale.CondensedRing
 
@@ -135,7 +134,7 @@ theorem map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_eta
           (pullback.diagonal f.left)).app ((etaleReduction ℓ E.1 (n + 1) (fibreSquare f)).obj K) ≫
         (Etale.rightDerivedUpperShriek (integersModPowCoeff.{u} ℓ E.1 n)
           (pullback.diagonal f.left)).map
-          ((etaleReductionExtendScalarsIso ℓ E.1 n (fibreSquare f)).hom.app K) =
+          ((etaleReductionExtendScalarsIsoApp ℓ E.1 n (fibreSquare f) K).hom) =
       (etaleReductionExtendScalarsIso ℓ E.1 n X).hom.app _ ≫
         (etaleReductionUpperShriekIso ℓ E.1 n (fibreSquareDiagonal f)).hom.app K)
     (hA : Etale.derivedExtendScalarsDualizingComplexPullbackFstIso
@@ -165,17 +164,30 @@ theorem map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_eta
         (Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId
           (integersModPowCoeff.{u} ℓ E.1 n) (pullback.fst f.left f.left)
           (pullback.diagonal f.left) (pullback.diagonal_fst f.left)).hom := by
-  refine CategoryTheory.NatTrans.map_comp_eq_app_comp_map_comp _
-    ((etaleReductionExtendScalarsIso ℓ E.1 n X).hom.app _)
-    ((etaleReductionExtendScalarsIso ℓ E.1 n X).hom.app (𝟙_ _))
-    ((etaleReductionExtendScalarsIso ℓ E.1 n (fibreSquare f)).hom.app _)
-    ((etaleReduction ℓ E.1 (n + 1) X).map e) ((etaleReduction ℓ E.1 n X).map e)
-    ((etaleReductionExtendScalarsIso ℓ E.1 n X).hom.naturality e)
-    _ _ _ hU ((etaleReductionUpperShriekIso ℓ E.1 (n + 1) (fibreSquareDiagonal f)).app _) _
+  have he : (integersModPowDerivedExtendScalars ℓ E.1 n X.left).map
+        ((etaleReduction ℓ E.1 (n + 1) X).map e) ≫
+        (etaleReductionExtendScalarsIso ℓ E.1 n X).hom.app (𝟙_ _) =
+      (etaleReductionExtendScalarsIso ℓ E.1 n X).hom.app _ ≫ (etaleReduction ℓ E.1 n X).map e :=
+    (etaleReductionExtendScalarsIso ℓ E.1 n X).hom.naturality e
+  have hv : (etaleReductionRelativeDualizingComplexExtendScalarsIso ℓ E (fibreSquareFst f) n).hom =
+      (integersModPowDerivedExtendScalars ℓ E.1 n (fibreSquare f).left).map
+          (etaleReductionRelativeDualizingComplexIso ℓ E (fibreSquareFst f) (n + 1)).inv ≫
+        (etaleReductionExtendScalarsIsoApp ℓ E.1 n (fibreSquare f) _).hom ≫
+        (etaleReductionRelativeDualizingComplexIso ℓ E (fibreSquareFst f) n).hom :=
+    rfl
+  exact CategoryTheory.NatTrans.map_comp_eq_app_comp_map_comp
+    (Ψ := integersModPowDerivedExtendScalars ℓ E.1 n X.left)
+    (Ψ' := integersModPowDerivedExtendScalars ℓ E.1 n (fibreSquare f).left)
+    (G₁ := Etale.rightDerivedUpperShriek (integersModPowCoeff.{u} ℓ E.1 (n + 1))
+      (pullback.diagonal f.left))
+    (G₀ := Etale.rightDerivedUpperShriek (integersModPowCoeff.{u} ℓ E.1 n)
+      (pullback.diagonal f.left))
+    (Etale.derivedExtendScalarsUpperShriekMap
+      (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+      (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) (pullback.diagonal f.left))
+    _ _ _ _ _ he _ _ _ hU ((etaleReductionUpperShriekIso ℓ E.1 (n + 1)
+      (fibreSquareDiagonal f)).app _) _
     (etaleReductionRelativeDualizingComplexIso ℓ E (fibreSquareFst f) (n + 1)) _ _ _
-    (hC (n + 1)) (hC n) (hB _) _ ?_
-  rw [hA, etaleReductionRelativeDualizingComplexExtendScalarsIso, Iso.trans_hom, Iso.trans_hom,
-    Iso.symm_hom, Functor.mapIso_inv, etaleReductionExtendScalarsIso_app]
-  rfl
+    (hC (n + 1)) (hC n) (hB _) _ ((congrArg Iso.hom hA).trans hv)
 
 end AlgebraicGeometry.ProEtale.CondensedRing
