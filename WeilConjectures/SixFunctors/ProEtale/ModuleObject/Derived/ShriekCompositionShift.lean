@@ -215,6 +215,7 @@ shriek commutes with the shifts. -/
 instance commShift_boundedConstructibleLowerShriekComp_padicAlgCl_hom (f : X ⟶ Y) (g : Y ⟶ S) :
     NatTrans.CommShift (boundedConstructibleLowerShriekComp_padicAlgCl ℓ f g).hom ℤ := by
   rw [boundedConstructibleLowerShriekComp_padicAlgCl_def]
+  unfold boundedConstructibleLowerShriekComp_padicAlgClImpl
   dsimp only [Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerLeft_hom,
     Functor.isoWhiskerRight_hom, asIso_hom, asIso_inv]
   infer_instance
