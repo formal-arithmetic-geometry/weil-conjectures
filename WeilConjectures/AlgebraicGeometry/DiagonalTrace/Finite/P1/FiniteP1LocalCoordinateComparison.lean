@@ -24,6 +24,7 @@ set_option synthInstance.maxSize 4096
 universe u
 open CategoryTheory CategoryTheory.Limits
 namespace AlgebraicGeometry.ProEtale.DiagonalTrace
+set_option linter.auxLemma false in
 -- Reuse the sheafification and localization witnesses stored in the endpoint maps.
 attribute [local instance 100000] finiteKummerUnitCoordinate._proof_4
   finiteKummerUnitCoordinate._proof_5 finiteKummerUnitCoordinate._proof_9
