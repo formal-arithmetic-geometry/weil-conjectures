@@ -253,7 +253,7 @@ lemma extendScalarsAdjunction_homEquiv_extendScalarsToRestrictScalars_app_comp
     rw [Adjunction.homEquiv_unit]
     simp [extendScalarsToRestrictScalars]
   rw [e]
-  show ((extendScalarsAdjunction Λ X).comp (Sheaf.extendScalarsAdjunction _ ρ)).homEquiv _ _
+  change ((extendScalarsAdjunction Λ X).comp (Sheaf.extendScalarsAdjunction _ ρ)).homEquiv _ _
     ((extendScalarsCompSheafExtendScalarsIso ρ X).hom.app F ≫ g) = _
   rw [Adjunction.homEquiv_naturality_right, extendScalarsCompSheafExtendScalarsIso,
     Adjunction.homEquiv_leftAdjointUniq_hom_app, ← Adjunction.homEquiv_unit,
@@ -295,6 +295,65 @@ lemma extendScalarsConstantZModIso_inv_comp_extendScalarsToRestrictScalars_app_c
   exact (congrArg (fun x ↦ ((ModuleCat.restrictScalars ρ).map
     ((constantSheafAdj X.smallEtaleTopology (ModuleCat.{u + 1} Λ') terminalIsTerminal).unit.app
       (𝟙_ _))).hom x) ((ModuleCat.restrictScalars_η ρ 1).trans (map_one ρ))).symm
+
+/-- **The unit comparison of the extension of scalars of sheaves**: through `Λ ⊗ ℤ ≅ Λ_X` and
+`Λ' ⊗ ℤ ≅ Λ'_X`, the unit comparison `Λ' ⊗_Λ Λ_X ≅ Λ'_X` is the transitivity
+`Λ' ⊗_Λ (Λ ⊗ ℤ) ≅ Λ' ⊗ ℤ`. -/
+lemma sheafExtendScalars_map_extendScalarsConstantZModIso_inv_comp :
+    (Sheaf.extendScalars X.smallEtaleTopology ρ).map
+        (extendScalarsConstantZModIso (Λ := Λ) X (n := 0) (by simp)).inv ≫
+        (extendScalarsCompSheafExtendScalarsIso ρ X).hom.app X.constantSheafInt ≫
+        (extendScalarsConstantZModIso (Λ := Λ') X (n := 0) (by simp)).hom =
+      η (Sheaf.extendScalars X.smallEtaleTopology ρ) := by
+  apply (Sheaf.extendScalarsAdjunction X.smallEtaleTopology ρ).homEquiv _ _ |>.injective
+  refine Eq.trans ?_
+    (extendScalarsConstantZModIso_inv_comp_extendScalarsToRestrictScalars_app_comp ρ X)
+  rw [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_unit]
+  simp [extendScalarsToRestrictScalars]
 end Constant
+
+
+section Kummer
+
+variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] {ρ : Λ →+* Λ'} {a : Λ}
+  (hρ : Function.Surjective ρ) (ha : RingHom.ker ρ = Ideal.span {a}) (X : Scheme.{u})
+  [HasInvertibleExponent Λ X]
+  [HasInvertibleExponent Λ' X]
+
+/-- **The morphism `Ψ Λ_X ⟶ Λ'_X` of the Kummer classes is the unit comparison of `Ψ`**, as soon
+as the identifications `Λ_X ≅ (Λ ⊗ ℤ)[0]` and `Λ'_X ≅ (Λ' ⊗ ℤ)[0]` of the Kummer classes, pulled
+back from `Spec ℤ[1/n]`, are the direct ones
+(`AlgebraicGeometry.Etale.constantComplexIsoSingleFunctorExtendScalarsIntOfUnit`). -/
+theorem derivedExtendScalarsConstantComplexKummerMap_eq_of_eq
+    (h : constantComplexIsoSingleFunctorExtendScalarsInt X Λ =
+      constantComplexIsoSingleFunctorExtendScalarsIntOfUnit X Λ)
+    (h' : constantComplexIsoSingleFunctorExtendScalarsInt X Λ' =
+      constantComplexIsoSingleFunctorExtendScalarsIntOfUnit X Λ') :
+    derivedExtendScalarsConstantComplexKummerMap hρ ha X =
+      (derivedExtendScalarsConstantComplexEtaIso hρ ha X).hom := by
+  have := preservesKFlatQuasiIso_extendScalars hρ ha X
+  have hP : ObjectProperty.flat ((extendScalars Λ X).obj X.constantSheafInt) :=
+    ObjectProperty.prop_of_iso _ (extendScalarsConstantZModIso (Λ := Λ) X (n := 0) (by simp)).symm
+      (flat_unit_sheaf X Λ)
+  have hτ : ((Sheaf.extendScalarsAdjunction X.smallEtaleTopology ρ).homEquiv _ _).symm
+      ((extendScalarsToRestrictScalars ρ X).app X.constantSheafInt) =
+      (extendScalarsCompSheafExtendScalarsIso ρ X).hom.app X.constantSheafInt := by
+    rw [Equiv.symm_apply_eq, Adjunction.homEquiv_unit]
+    simp [extendScalarsToRestrictScalars]
+  have hn := Functor.leftDerivedFunctorSingleFunctorIsoOfFlat_naturality
+    (Sheaf.extendScalars X.smallEtaleTopology ρ) (flat_unit_sheaf X Λ) hP
+    (extendScalarsConstantZModIso (Λ := Λ) X (n := 0) (by simp)).inv
+  rw [derivedExtendScalarsConstantComplexKummerMap, h, h', derivedExtendScalarsAdjunction_eq,
+    Adjunction.singleTranspose_derivedAdjunctionMapDerivedCategory _ hP, hτ,
+    derivedExtendScalarsConstantComplexEtaIso_hom_eq]
+  simp only [constantComplexIsoSingleFunctorExtendScalarsIntOfUnit, Iso.trans_hom, Iso.trans_inv,
+    Iso.symm_hom, Iso.symm_inv, Functor.mapIso_hom, Functor.mapIso_inv, Category.assoc,
+    (derivedExtendScalars hρ ha X).map_comp]
+  erw [reassoc_of% hn]
+  rw [← Functor.map_comp_assoc, ← Functor.map_comp_assoc, Category.assoc]
+  exact congrArg (fun t ↦ _ ≫ _ ≫ (DerivedCategory.singleFunctor _ 0).map t ≫ _)
+    (sheafExtendScalars_map_extendScalarsConstantZModIso_inv_comp ρ X)
+
+end Kummer
 
 end AlgebraicGeometry.Etale
