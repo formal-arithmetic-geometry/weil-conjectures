@@ -7,7 +7,7 @@ module
 
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.RestrictCoextendScalars
 public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryMate
-public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.UnitRetraction
+public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.DerivedAdjunctionQh
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalarsQuotientComparison
 
 /-!
@@ -22,10 +22,9 @@ commutation `Res ν^* ≅ ν^* Res` of the exact functors `ν^*` and `Res`. This
 
 ## Main results
 
-- `CategoryTheory.Adjunction.derivedAdjunction_ofNatIsoRight_unit_app_Qh`,
-  `CategoryTheory.Adjunction.derivedAdjunction_ofNatIsoRight_counit_app_Qh`: the unit and counit
-  of the derived adjunction `Lf ⊣ D(g)` of an adjunction `f ⊣ g` with `g` exact, on the images of
-  complexes.
+- `AlgebraicGeometry.ProEtale.restrictScalarsCompComparisonUpperStar`: the comparison
+  `Res ν^* ⟶ ν^* Res`, an isomorphism (`ProEtale.isIso_restrictScalarsCompComparisonUpperStar`).
+- `AlgebraicGeometry.ProEtale.derivedRestrictScalarsCompComparisonUpperStarIso`: its derived form.
 -/
 
 @[expose] public section
@@ -35,72 +34,6 @@ universe u
 open CategoryTheory Category Limits MonoidalCategory Abelian
 
 open scoped CategoryTheory.Functor
-
-namespace CategoryTheory
-
-namespace Adjunction
-
-variable {C D : Type*} [Category C] [Category D] [Abelian C] [Abelian D]
-  [MonoidalCategory C] [MonoidalPreadditive C]
-  [HasCountableCoproducts C]
-  [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ C), GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
-  [∀ (X₁ X₂ X₃ : GradedObject ℤ C), GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
-  [∀ (X₁ X₂ X₃ : GradedObject ℤ C), GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
-  [HasColimitsOfShape ℤ C] [HasExactColimitsOfShape ℤ C]
-  [∀ (X : C), PreservesColimitsOfShape ℤ ((curriedTensor C).obj X)]
-  [∀ (X : C), PreservesColimitsOfShape ℤ ((curriedTensor C).flip.obj X)]
-  [Abelian.HasFunctorialFlatResolution C]
-  [HasDerivedCategory C] [HasDerivedCategory D] [HasKInjectiveResolutions D]
-  {f : C ⥤ D} {g : D ⥤ C} [f.Additive] [g.Additive] [f.PreservesKFlatQuasiIso]
-  [PreservesFiniteLimits g] [PreservesFiniteColimits g]
-
-/-- The unit of the derived adjunction `Lf ⊣ D(g)` of an adjunction `f ⊣ g` with `g` exact, on the
-image `Qh X` of a complex: modulo the counit of `Lf` and the factorization of `D(g)`, it is the
-levelwise unit of `f ⊣ g`. -/
-@[reassoc]
-lemma derivedAdjunction_ofNatIsoRight_unit_app_Qh (adj : f ⊣ g)
-    (X : HomotopyCategory C (ComplexShape.up ℤ)) :
-    (adj.derivedAdjunction.ofNatIsoRight g.rightDerivedFunctorIsoMapDerivedCategory).unit.app
-        (DerivedCategory.Qh.obj X) ≫
-      g.mapDerivedCategory.map (f.leftDerivedFunctorCounit.app X) =
-    DerivedCategory.Qh.map ((adj.mapHomotopyCategory (ComplexShape.up ℤ)).unit.app X) ≫
-      g.mapDerivedCategoryFactorsh.inv.app ((f.mapHomotopyCategory (ComplexShape.up ℤ)).obj X) := by
-  have h₁ := adj.derivedAdjunction_unit_app_Qh_fac X
-  have h₂ := NatTrans.congr_app g.rightDerivedFunctorIsoMapDerivedCategory_hom_fac
-    ((f.mapHomotopyCategory (ComplexShape.up ℤ)).obj X)
-  have h₃ := g.rightDerivedFunctorIsoMapDerivedCategory.hom.naturality
-    (f.leftDerivedFunctorCounit.app X)
-  simp only [NatTrans.comp_app, Functor.whiskerLeft_app] at h₂
-  simp only [Adjunction.ofNatIsoRight_unit, NatTrans.comp_app, Functor.whiskerLeft_app,
-    Category.assoc]
-  erw [← h₃, reassoc_of% h₁]
-  rw [← h₂]
-  rfl
-
-/-- The counit of the derived adjunction `Lf ⊣ D(g)` of an adjunction `f ⊣ g` with `g` exact, on
-the image `Qh Z` of a complex: modulo the counit of `Lf` and the factorization of `D(g)`, it is
-the levelwise counit of `f ⊣ g`. -/
-@[reassoc]
-lemma derivedAdjunction_ofNatIsoRight_counit_app_Qh (adj : f ⊣ g)
-    (Z : HomotopyCategory D (ComplexShape.up ℤ)) :
-    f.leftDerivedFunctor.map (g.mapDerivedCategoryFactorsh.inv.app Z) ≫
-      (adj.derivedAdjunction.ofNatIsoRight g.rightDerivedFunctorIsoMapDerivedCategory).counit.app
-        (DerivedCategory.Qh.obj Z) =
-    f.leftDerivedFunctorCounit.app ((g.mapHomotopyCategory (ComplexShape.up ℤ)).obj Z) ≫
-      DerivedCategory.Qh.map ((adj.mapHomotopyCategory (ComplexShape.up ℤ)).counit.app Z) := by
-  have h₁ := (adj.mapHomotopyCategory (ComplexShape.up ℤ)).derivedε_fac_app
-    (HomotopyCategory.quasiIso D (ComplexShape.up ℤ)) f.leftDerivedFunctorCounit
-    g.rightDerivedFunctorUnit Z
-  have h₂ := NatTrans.congr_app g.rightDerivedFunctorIsoMapDerivedCategory_hom_fac Z
-  simp only [NatTrans.comp_app, Functor.whiskerLeft_app] at h₂
-  simp only [Adjunction.ofNatIsoRight_counit, NatTrans.comp_app, Functor.whiskerRight_app]
-  rw [← h₂, ← Functor.map_comp_assoc, Category.assoc, Iso.hom_inv_id_app]
-  erw [Category.comp_id]
-  exact h₁
-
-end Adjunction
-
-end CategoryTheory
 
 attribute [local instance high] SymmetricCategory.toBraidedCategory
 attribute [local instance 20000] AlgebraicGeometry.Etale.sheafBraidedCategory
