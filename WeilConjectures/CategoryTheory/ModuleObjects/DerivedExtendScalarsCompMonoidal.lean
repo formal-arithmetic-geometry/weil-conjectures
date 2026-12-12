@@ -76,7 +76,7 @@ necessarily flat, the comparison `T ⊗ᴸ_R RHom(A, B) ⟶ RHom(T ⊗ᴸ_R A, T
 comparison for `φ` followed by the comparison for `ψ`, under the transitivity isomorphism
 `τ : (T ⊗ᴸ_S -) ∘ (S ⊗ᴸ_R -) ≅ T ⊗ᴸ_R -`:
 ```
-τ ≫ v_χ ≫ RHom(τ, -) = ψ_*(v_φ) ≫ v_ψ ≫ RHom(-, τ).
+τ ≫ v_χ ≫ RHom(τ, -) = (T ⊗ᴸ_S v_φ) ≫ v_ψ ≫ RHom(-, τ).
 ```
 -/
 theorem ihomComparison_derivedExtendScalarsCompIso (h : φ ≫ ψ = χ)
