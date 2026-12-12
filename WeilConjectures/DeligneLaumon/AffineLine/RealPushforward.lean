@@ -71,10 +71,10 @@ theorem IsReal.isReal_compactlySupportedCohomology_of_subsingleton {ι : PadicAl
     have := hvan i hi
     rw [Subsingleton.elim ((K.compactlySupportedCohomology i).frobeniusEnd ^ (m + 1)) 0,
       map_zero, smul_zero]] at hGL
-  have hRHS : (∑ᶠ x : X.finitePoints, if (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 ∣ m + 1
-      then ((X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 : PadicAlgCl l) *
+  have hRHS : (∑ᶠ x : X.finitePoints, if (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val ∣ m + 1
+      then ((X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val : PadicAlgCl l) *
         LinearMap.trace (PadicAlgCl l) (K.stalk x).carrier ((K.stalk x).frobeniusEnd ^
-          ((m + 1) / (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1))
+          ((m + 1) / (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val))
       else 0) ∈ ι.realSubfield := by
     refine finsum_induction _ (zero_mem _) (fun _ _ ↦ add_mem) fun x ↦ ?_
     split_ifs
@@ -117,8 +117,8 @@ theorem isReal_higherLowerShriek_one {ι : PadicAlgCl l →+* ℂ} {K : WeilShea
         (isZero_homologySheaf_derivedLowerShriek_of_neg ((upperStar g).obj K) h)
     · obtain ⟨ν, rfl⟩ := Int.eq_ofNat_of_zero_le h
       exact (hfib K ν).1 (hvan ν (by exact_mod_cast hi))
-  have hd := Scheme.Hom.degreeOver_ne_zero (Y ↘ Spec (CommRingCat.of k₀)) ξ.2
-  have := h₁ (n * (Y ↘ Spec (CommRingCat.of k₀)).degreeOver ξ.1)
+  have hd := Scheme.Hom.degreeOver_ne_zero (Y ↘ Spec (CommRingCat.of k₀)) ξ.property
+  have := h₁ (n * (Y ↘ Spec (CommRingCat.of k₀)).degreeOver ξ.val)
   have hc := (hfib K 1).2
   -- `hfib` states the characteristic polynomials with the instance
   -- `AlgebraicClosure.instCommRing`, while `localPolynomial` unfolds to `charpolyRev` through

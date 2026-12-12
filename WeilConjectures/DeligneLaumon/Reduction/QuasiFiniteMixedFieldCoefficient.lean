@@ -56,8 +56,8 @@ theorem FieldWeilSheaf.isMixed_toWeilSheaf_transition_of_locallyQuasiFinite
     [QuasiCompact (X ↘ Spec (CommRingCat.of k₀))]
     [LocallyQuasiFinite (X ↘ Spec (CommRingCat.of k₀))]
     (ι : PadicAlgCl l →+* ℂ) {E E' : PadicAlgCl.FiniteIntermediateField l} (h : E ≤ E')
-    (F : FieldWeilSheaf k₀ E.1 X) :
-    ((FieldWeilSheaf.toWeilSheaf k₀ X E'.1).obj
+    (F : FieldWeilSheaf k₀ E.val X) :
+    ((FieldWeilSheaf.toWeilSheaf k₀ X E'.val).obj
       ((FieldWeilSheaf.transition k₀ X h).obj F)).IsMixed ι :=
   WeilSheaf.isMixed_of_locallyQuasiFinite ι _
 
@@ -67,8 +67,8 @@ is `ι`-mixed, and for finite extensions `E ⊆ E'` of `ℚ_ℓ` inside `ℚ̄_�
 theorem WeilSheaf.isMixed_spec_and_isMixed_toWeilSheaf_transition (ι : PadicAlgCl l →+* ℂ) :
     (∀ F : WeilSheaf k₀ l (Spec (CommRingCat.of k₀)), F.IsMixed ι) ∧
       ∀ {E E' : PadicAlgCl.FiniteIntermediateField l} (h : E ≤ E')
-        (F : FieldWeilSheaf k₀ E.1 (Spec (CommRingCat.of k₀))),
-        ((FieldWeilSheaf.toWeilSheaf k₀ _ E'.1).obj
+        (F : FieldWeilSheaf k₀ E.val (Spec (CommRingCat.of k₀))),
+        ((FieldWeilSheaf.toWeilSheaf k₀ _ E'.val).obj
           ((FieldWeilSheaf.transition k₀ _ h).obj F)).IsMixed ι :=
   ⟨isMixed_of_locallyQuasiFinite ι, fun h F ↦
     FieldWeilSheaf.isMixed_toWeilSheaf_transition_of_locallyQuasiFinite ι h F⟩

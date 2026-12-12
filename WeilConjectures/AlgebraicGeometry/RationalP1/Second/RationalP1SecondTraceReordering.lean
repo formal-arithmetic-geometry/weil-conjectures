@@ -119,7 +119,7 @@ private theorem tensorShift_naturality
   rw [eq_of_heq ha, eq_of_heq hb]
   simp only [Functor.comp_obj, Functor.comp_map, Functor.flip_obj_obj, Functor.flip_obj_map,
     curriedTensor_obj_obj, curriedTensor_map_app, Iso.app_hom] at hn ⊢
-  convert hn using 1; rfl
+  convert hn using 1
 
 private theorem secondTraceStrength_evaluation
     (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})

@@ -70,7 +70,8 @@ theorem stalkAt_hasWeightsAtMost_of_filtration {ι : PadicAlgCl l →+* ℂ} {q 
     exact FrobeniusModule.HasWeightsAtMost.of_exact (stalkAtMap s m hs (φ j))
       (stalkAtMap_frobenius s m hs _) (stalkAtMap s m hs (cokernel.π (φ j)))
       (stalkAtMap_frobenius s m hs _) (injective_stalkAtMap s m hs _)
-      (range_stalkAtMap_eq_ker (ShortComplex.exact_cokernel (φ j)) s m hs) (ih j.castSucc.2) (h j)
+      (range_stalkAtMap_eq_ker (ShortComplex.exact_cokernel (φ j)) s m hs) (ih j.castSucc.isLt) (h
+          j)
 
 /-- A Weil sheaf which is `ι`-mixed of weights at most `w` has weights at most `w`: at every
 closed point `x`, every eigenvalue `α` of the local Frobenius satisfies `|ι α| ≤ q_x ^ (w / 2)`.
@@ -81,17 +82,17 @@ theorem IsMixedOfWeightsAtMost.hasWeightsAtMost {ι : PadicAlgCl l →+* ℂ} {F
   obtain ⟨n, G, φ, h0, ⟨e⟩, hmono, hpure⟩ := h
   have hs := Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow
     (X ↘ Spec (CommRingCat.of k₀)) x
-  have hq : 1 ≤ (X ↘ Spec (CommRingCat.of k₀)).residueCard x.1 :=
+  have hq : 1 ≤ (X ↘ Spec (CommRingCat.of k₀)).residueCard x.val :=
     Nat.one_le_pow _ _ Nat.card_pos
   have hquot (i : Fin n) : ((cokernel (φ i)).stalkAt _ _ hs).HasWeightsAtMost ι
-      ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.1) w := by
+      ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.val) w := by
     obtain ⟨v, hv, hpv⟩ := hpure i
     exact (hpv x).hasWeightsAtMost.mono hq hv
   have hlast : ((G (Fin.last n)).stalkAt _ _ hs).HasWeightsAtMost ι
-      ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.1) w :=
+      ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.val) w :=
     stalkAt_hasWeightsAtMost_of_filtration _ _ hs G φ h0 hmono hquot n n.lt_succ_self
   have hF : (F.stalkAt _ _ hs).HasWeightsAtMost ι
-      ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.1) w :=
+      ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.val) w :=
     FrobeniusModule.HasWeightsAtMost.of_injective (stalkAtMap _ _ hs e.inv)
       (stalkAtMap_frobenius _ _ hs _) (injective_stalkAtMap _ _ hs _) hlast
   exact hF

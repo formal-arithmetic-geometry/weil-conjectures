@@ -157,7 +157,7 @@ theorem Hom.pointCount_eq_sum_inverseRoots (f : X.Hom (Spec (.of k))) {q d : ℕ
   rw [f.pointCount_eq_sum_roots hfact hn, ← Nat.range_succ_eq_Iic,
     ← Fin.sum_univ_eq_sum_range]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [weilInverseRoots_of_lt P i.2, Multiset.map_map]
+  rw [weilInverseRoots_of_lt P i.isLt, Multiset.map_map]
   rfl
 
 /-- An `F`-point of `X` over a finite extension `E` of `k` is the same as a morphism
@@ -167,7 +167,7 @@ def Hom.overHomEquivFieldPoints (Y : Over (Spec (.of k))) (E : Type u) [Field E]
     (Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k E))) ⟶ Y) ≃
       Hom.fieldPoints (X := Y.left) (k := k) Y.hom E where
   toFun g := ⟨g.left, Over.w g⟩
-  invFun g := Over.homMk g.1 g.2
+  invFun g := Over.homMk g.val g.property
   left_inv _ := rfl
   right_inv _ := rfl
 

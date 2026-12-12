@@ -41,7 +41,7 @@ namespace AlgebraicGeometry
 with finite residue fields is dense: it contains every generic point. -/
 theorem Scheme.dense_compl_biUnion_finitePoints {K : Type u} [Field K] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of K)) [SmoothOfRelativeDimension 1 f] {S : Set X.finitePoints} :
-    Dense (⋃ x ∈ S, {x.1} : Set X)ᶜ := by
+    Dense (⋃ x ∈ S, {x.val} : Set X)ᶜ := by
   refine dense_iff_closure_eq.2 (Set.eq_univ_iff_forall.2 fun y ↦ ?_)
   have hC := irreducibleComponent_mem_irreducibleComponents y
   have hg := hC.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ hC)
@@ -49,12 +49,12 @@ theorem Scheme.dense_compl_biUnion_finitePoints {K : Type u} [Field K] {X : Sche
     change closure {_} ∈ irreducibleComponents _
     rw [hg.def]
     exact hC
-  have hηS : hC.1.genericPoint ∈ (⋃ x ∈ S, {x.1} : Set X)ᶜ := by
+  have hηS : hC.1.genericPoint ∈ (⋃ x ∈ S, {x.val} : Set X)ᶜ := by
     intro h
     obtain ⟨x, -, hx⟩ := Set.mem_iUnion₂.1 h
     rw [Set.mem_singleton_iff] at hx
     exact not_isClosed_singleton_of_mem_genericPoints f hη
-      (hx ▸ X.isClosed_singleton_of_mem_finitePoints x.2)
+      (hx ▸ X.isClosed_singleton_of_mem_finitePoints x.property)
   exact closure_mono (Set.singleton_subset_iff.2 hηS)
     (specializes_iff_mem_closure.1 (hg.specializes mem_irreducibleComponent))
 
@@ -91,8 +91,9 @@ theorem isIso_of_mono_of_exact {N : WeilSheaf k₀ l U} (hN : N.IsLisse) {M B C 
     exact inferInstanceAs (SmoothOfRelativeDimension (0 + 1) _)
   have : IsNoetherian U := isNoetherian_of_locallyOfFiniteType (U ↘ Spec (.of k₀))
   -- the dense open `V ⊆ U` of the points lying off the support of `C`
-  let V₀ : X.Opens := ⟨(⋃ x ∈ C.support, {x.1})ᶜ,
-    (hC.isClosed_biUnion fun x _ ↦ X.isClosed_singleton_of_mem_finitePoints x.2).isOpen_compl⟩
+  let V₀ : X.Opens := ⟨(⋃ x ∈ C.support, {x.val})ᶜ,
+    (hC.isClosed_biUnion fun x _ ↦ X.isClosed_singleton_of_mem_finitePoints
+        x.property).isOpen_compl⟩
   have hV₀ : Dense (V₀ : Set X) :=
     Scheme.dense_compl_biUnion_finitePoints (X ↘ Spec (CommRingCat.of k₀))
   let V : U.Opens := j ⁻¹ᵁ V₀
@@ -114,7 +115,7 @@ theorem isIso_of_mono_of_exact {N : WeilSheaf k₀ l U} (hN : N.IsLisse) {M B C 
   have hC0 : IsZero (ρ.obj C) := by
     refine isZero_upperStar_of_forall_notMem_support V.ι ((upperStar j).obj C) fun y hy ↦ ?_
     rw [mem_support_upperStar_iff] at hy
-    exact y.1.2 (Set.mem_biUnion hy rfl)
+    exact y.val.property (Set.mem_biUnion hy rfl)
   -- `ρ.map s` is an isomorphism, the cokernel `C` of `s` vanishing on `V`
   have eC : cokernel s ≅ C := (cokernelIsCokernel s).coconePointUniqueUpToIso h.gIsCokernel
   have : Epi (ρ.map s) := Preadditive.epi_of_isZero_cokernel _

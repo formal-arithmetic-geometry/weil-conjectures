@@ -74,9 +74,9 @@ of closed points containing those of degree at most `n`, the coefficients of `T 
 finite product over `s` and of the right-hand side agree. -/
 theorem coeff_prod_inv_localPolynomial_stalk_directImage (F : WeilSheaf k₀ l U) (hF : F.IsLisse)
     (n : ℕ) (s : Finset C.finitePoints)
-    (hs : ∀ x : C.finitePoints, (C ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 ≤ n → x ∈ s) :
+    (hs : ∀ x : C.finitePoints, (C ↘ Spec (CommRingCat.of k₀)).degreeOver x.val ≤ n → x ∈ s) :
     coeff n (∏ x ∈ s, (((((WeilSheaf.directImage j).obj F).stalk x).localPolynomial.comp
-        (Polynomial.X ^ (C ↘ Spec (CommRingCat.of k₀)).degreeOver x.1) : Polynomial _) :
+        (Polynomial.X ^ (C ↘ Spec (CommRingCat.of k₀)).degreeOver x.val) : Polynomial _) :
           (PadicAlgCl l)⟦X⟧)⁻¹) =
       coeff n ((((WeilSheaf.directImage j).obj F).compactlySupportedCohomology 1).localPolynomial *
         ((((((WeilSheaf.directImage j).obj F).compactlySupportedCohomology 2).localPolynomial :

@@ -111,15 +111,15 @@ theorem coeff_prod_inv_alternatingCharpolyRevProd_stalk (K : WeilComplex k₀ l 
     {S T : Finset ℤ}
     (hS : ∀ i ∉ S, Subsingleton (WeilComplex.compactlySupportedCohomology K i).carrier)
     (hT : ∀ j ∉ T, IsZero ((homologySheaf j).obj K)) (n : ℕ) (s : Finset X.finitePoints)
-    (hs : ∀ x : X.finitePoints, (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 ≤ n → x ∈ s) :
+    (hs : ∀ x : X.finitePoints, (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val ≤ n → x ∈ s) :
     coeff n (∏ x ∈ s, (LinearMap.alternatingCharpolyRevProd T
         (fun j ↦ (WeilComplex.stalk K j x).frobeniusEnd)
-          ((X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1))⁻¹) =
+          ((X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val))⁻¹) =
       coeff n (LinearMap.alternatingCharpolyRevProd S
         (fun i ↦ (WeilComplex.compactlySupportedCohomology K i).frobeniusEnd) 1)⁻¹ := by
   classical
-  have hd (x : X.finitePoints) : (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 ≠ 0 :=
-    (X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.2
+  have hd (x : X.finitePoints) : (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val ≠ 0 :=
+    (X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.property
   have hL := PowerSeries.X_mul_derivative_prod s fun x _ ↦
     LinearMap.X_mul_derivative_inv_alternatingCharpolyRevProd T
       (fun j ↦ (WeilComplex.stalk K j x).frobeniusEnd) (hd x)
@@ -150,7 +150,7 @@ theorem coeff_prod_inv_alternatingCharpolyRevProd_stalk (K : WeilComplex k₀ l 
       (X ↘ Spec (CommRingCat.of k₀)).finsum_fieldPoints_eq_sum hi0.ne' _
         (fun x ↦ ∑ j ∈ T, (j.negOnePow : ℤ) • LinearMap.trace (PadicAlgCl l) _
           ((WeilComplex.stalk K j x).frobeniusEnd ^
-            (i / (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1)))
+            (i / (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val)))
         (fun y x hx ↦ by
           rw [K.traceFunction_eq_sum T hT]
           refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -177,9 +177,9 @@ for a finite set `S` of degrees outside of which `H_cⁱ(X, F)` vanishes. -/
 theorem coeff_prod_inv_localPolynomial_stalk (F : WeilSheaf k₀ l X) {S : Finset ℤ}
     (hS : ∀ i ∉ S, Subsingleton (F.compactlySupportedCohomology i).carrier) (n : ℕ)
     (s : Finset X.finitePoints)
-    (hs : ∀ x : X.finitePoints, (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 ≤ n → x ∈ s) :
+    (hs : ∀ x : X.finitePoints, (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val ≤ n → x ∈ s) :
     coeff n (∏ x ∈ s, (((F.stalk x).localPolynomial.comp
-        (Polynomial.X ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1) : Polynomial _) :
+        (Polynomial.X ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val) : Polynomial _) :
           (PadicAlgCl l)⟦X⟧)⁻¹) =
       coeff n (LinearMap.alternatingCharpolyRevProd S
         (fun i ↦ (F.compactlySupportedCohomology i).frobeniusEnd) 1)⁻¹ := by

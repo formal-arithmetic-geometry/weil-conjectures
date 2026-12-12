@@ -455,9 +455,9 @@ theorem exists_hasLinearArtinSchreierConstituent_of_iso (hψ : ψ ≠ 1) (hD : �
   have hz : IsZero ((WeilSheaf.upperStar V.ι).obj G) := by
     refine WeilSheaf.isZero_upperStar_of_forall_notMem_support V.ι G fun y hy ↦ ?_
     refine hVS _ hy ?_
-    change V.ι.base y.1 ∈ (V : Set (affineLine k₀))
+    change V.ι.base y.val ∈ (V : Set (affineLine k₀))
     rw [Scheme.Opens.ι_apply]
-    exact y.1.2
+    exact y.val.property
   have : IsDominant V.ι := ⟨by rwa [DenseRange, Scheme.Opens.range_ι]⟩
   have : TopologicalSpace.NoetherianSpace (affineLine k₀) := by
     have := LocallyOfFiniteType.isLocallyNoetherian (affineLine k₀ ↘ Spec (CommRingCat.of k₀))

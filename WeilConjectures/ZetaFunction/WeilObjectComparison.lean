@@ -96,7 +96,7 @@ theorem WeilComplex.exists_weilBoundedConstructible_comparison (K : WeilComplex 
       ∀ (n : ℕ)
         (y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ (n + 1))),
         ι (weilStalkTraceAlternatingSum l (n + 1) _
-          (frobeniusFixedPointsReflOfFieldPoint (X := WeilComplex.overSpec X) n y).2.2 K') =
+          (frobeniusFixedPointsReflOfFieldPoint (X := WeilComplex.overSpec X) n y).property.2 K') =
           K.traceFunction (n + 1) y := by
   obtain ⟨ι, h⟩ := WeilSheaf.exists_hasWeilObjectComparison (k₀ := k₀) (l := l) (X := X)
   obtain ⟨K', hglob, hloc⟩ := WeilComplex.hasWeilObjectComparison_of_toComplex h K
@@ -116,7 +116,7 @@ theorem WeilComplex.finsum_trace_compactlySupportedCohomology_eq_of_comparison
   obtain ⟨K', ι, hglob, hloc⟩ := K.exists_weilBoundedConstructible_comparison
   set eqv := (fieldPointsEquivFrobeniusFixedPointsRefl
     (X := WeilComplex.overSpec (k₀ := k₀) X) n).symm
-  have heqv : ∀ x, ι (weilStalkTraceAlternatingSum l (n + 1) x.1 x.2.2 K') =
+  have heqv : ∀ x, ι (weilStalkTraceAlternatingSum l (n + 1) x.val x.property.2 K') =
       K.traceFunction (n + 1) (eqv x) := by
     intro x
     obtain ⟨y, rfl⟩ := (fieldPointsEquivFrobeniusFixedPointsRefl n).surjective x

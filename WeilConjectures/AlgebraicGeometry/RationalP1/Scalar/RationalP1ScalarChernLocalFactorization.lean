@@ -388,7 +388,7 @@ theorem scalar_chern_local_factorization
       ((family.toRational E).units Y) ((family.toRational E).units (ProjectiveLine Y))
       (family.toRational E).lineP hi
     have hfinal := canonical_local_adjunct_of_eq
-      (Profinite.continuousMapRingObj.{u} E.1) (ProjectiveLine Y ↘ Y)
+      (Profinite.continuousMapRingObj.{u} E.val) (ProjectiveLine Y ↘ Y)
       (family.rational E).Rq (family.rational E).q_canonical (family.rational E).q_unit
       (scalarUnitPullIso _ Y).hom (unitPullEndpoint_eq _ Y) hq
     simpa only [scalarQChern, scalarQLocalChern, coefficient, line] using hfinal
@@ -404,7 +404,7 @@ theorem scalar_chern_local_factorization
       ((family.toRational E).units (ProjectiveLine Y))
       ((family.toRational E).units (diagonalSurface Y)) (family.toRational E).lineW hi
     have hfinal := canonical_local_adjunct_of_eq
-      (Profinite.continuousMapRingObj.{u} E.1) (secondProjection Y)
+      (Profinite.continuousMapRingObj.{u} E.val) (secondProjection Y)
       (family.rational E).R₂ (family.rational E).p₂_canonical (family.rational E).p₂_unit
       (scalarP2UnitIso _ Y).hom (native_p2_endpoint _ Y) hq
     -- Reduce the identity wrappers in the named pushforward comparison explicitly.

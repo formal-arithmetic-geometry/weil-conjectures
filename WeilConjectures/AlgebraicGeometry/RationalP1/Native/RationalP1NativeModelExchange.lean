@@ -52,18 +52,18 @@ theorem closure_exchange_naturality_native
     (l : ℕ) [Fact l.Prime] (E : PadicAlgCl.FiniteIntermediateField l)
     (k : Type u) [Field k] (p : ℕ) [Fact p.Prime] [CharP k p] (hpl : p ≠ l)
     (Y : Scheme.{u}) [Y.Over (Spec (.of k))]
-    (d : Diagram (Profinite.continuousMapRingObj.{u} E.1) Y
+    (d : Diagram (Profinite.continuousMapRingObj.{u} E.val) Y
       (fun X ↦ spRationalTwist X l E))
     (d' : Diagram (Profinite.padicAlgClRingObj.{u} l) Y (fun X ↦ spQbarTwist X l))
     (s : ScalarCompatibility (Profinite.padicSubfieldRingObjToPadicAlgCl l E) Y
       (fun X ↦ spRationalTwist X l E) (fun X ↦ spQbarTwist X l)
       (closureLineMap l E) d d')
-    (x : unit (Profinite.continuousMapRingObj.{u} E.1) Y ⟶ d.Rq.R.obj
+    (x : unit (Profinite.continuousMapRingObj.{u} E.val) Y ⟶ d.Rq.R.obj
       (((DerivedCategory.singleFunctor
-        (Modules (Profinite.continuousMapRingObj.{u} E.1) (ProjectiveLine Y)) 0).obj
+        (Modules (Profinite.continuousMapRingObj.{u} E.val) (ProjectiveLine Y)) 0).obj
         (spRationalTwist (ProjectiveLine Y) l E)) ⟦(2 : ℤ)⟧)) :
     let a := Profinite.padicSubfieldRingObjToPadicAlgCl.{u} l E
-    let Λ := Profinite.continuousMapRingObj.{u} E.1
+    let Λ := Profinite.continuousMapRingObj.{u} E.val
     let Λ' := Profinite.padicAlgClRingObj.{u} l
     let F := moduleObjectDerivedPullback Λ (ProjectiveLine Y ↘ Y)
     let F' := moduleObjectDerivedPullback Λ' (ProjectiveLine Y ↘ Y)
