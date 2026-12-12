@@ -447,7 +447,8 @@ theorem exists_towerDiagonalKernel_universal_projectiveLine
                   ((levelBaseChange l E _ (projectiveLineCompactification S) n).app
                     ((levelOpen l E (projectiveLineCompactification S) b n).obj K))) ≫
               (levelTwistedPullback l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n).map β := by
-  obtain ⟨κ, hκ⟩ := exists_towerDiagonalKernel_etaleClass_projectiveLine l E S k b o q hP c hc t
+  obtain ⟨κ, hκ⟩ :=
+    exists_towerDiagonalKernel_forall_etaleClass_projectiveLine l E S k b o q hP c hc t
   refine ⟨κ, fun n κn hκn K hK N hN ↦ ?_⟩
   have := isIso_levelBaseChange_app_levelOpen_projectiveLine l E S k b o q n hK
   exact bijective_levelKernelPreUnit_of_isEtaleClassLevelKernel l E S k b hP c n κn

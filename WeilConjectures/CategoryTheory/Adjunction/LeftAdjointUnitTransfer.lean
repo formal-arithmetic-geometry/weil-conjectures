@@ -79,6 +79,24 @@ theorem exists_natTrans_comp_app_eq_of_isIso_unit {S₁ S₂ : T ⥤ T'} (κ : S
   rw [hκ₀, ← nb, reassoc_of% nκ', na']
   simp only [Category.assoc, Iso.inv_hom_id_app_assoc, reassoc_of% hs, Iso.hom_inv_id_app_assoc]
 
+/-- The natural transformation `κ₀` of `exists_natTrans_comp_app_eq_of_isIso_unit` is unique: if
+`ev` has a left adjoint with invertible unit, then `κ₀` is determined by its components at the
+objects `ev N`. -/
+theorem natTrans_ext_of_isIso_unit {S₁ S₂ : T ⥤ T'} (κ : S₁ ⟶ S₂)
+    {ev : T ⥤ C} {ev' : T' ⥤ C'} {s₁ s₂ : C ⥤ C'} (a : S₁ ⋙ ev' ≅ ev ⋙ s₁)
+    (b : S₂ ⋙ ev' ≅ ev ⋙ s₂) {L : C ⥤ T} (adj : L ⊣ ev) [IsIso adj.unit] {κ₀ κ₀' : s₁ ⟶ s₂}
+    (h : ∀ N : T, ev'.map (κ.app N) ≫ b.hom.app N = a.hom.app N ≫ κ₀.app (ev.obj N))
+    (h' : ∀ N : T, ev'.map (κ.app N) ≫ b.hom.app N = a.hom.app N ≫ κ₀'.app (ev.obj N)) :
+    κ₀ = κ₀' := by
+  ext M
+  have e : ∀ N : T, κ₀.app (ev.obj N) = κ₀'.app (ev.obj N) := fun N ↦ by
+    rw [← cancel_epi (a.hom.app N), ← h, ← h']
+  have hM := κ₀.naturality (adj.unit.app M)
+  have hM' := κ₀'.naturality (adj.unit.app M)
+  dsimp only [Functor.id_obj, Functor.comp_obj] at hM hM'
+  rw [e, hM'] at hM
+  exact ((cancel_mono (s₂.map (adj.unit.app M))).1 hM).symm
+
 end Adjunction
 
 namespace ObjectProperty

@@ -68,9 +68,9 @@ local notation "𝐭" =>
         ((L(((𝐏 ↘ S))^*[ModuleCat.{u + 1} Λ])).obj 𝛕) ⟶ 𝟙_ _)
 
 /-- A class `c : RΔ_* Λ_P ⟶ La^* Lq^* τ` on a fibre square `W = P ×_S P` of the projective line
-`q : P ⟶ S` with a closed-immersion section `Δ` is a *diagonal class* if the braiding of
-`La^* Lq^* τ` with itself is trivial and its integrals along `a` and along `b`, against the traces
-obtained from the trace of `q` by base change, are `1`. -/
+`q : P ⟶ S`, along an arbitrary map `Δ : P ⟶ W` (in practice the diagonal), is a *diagonal
+class* if the braiding of `La^* Lq^* τ` with itself is trivial and its integrals along `a` and
+along `b`, against the traces obtained from the trace of `q` by base change, are `1`. -/
 def IsProjectiveLineDiagonalClass {W : Scheme.{u}} {a b : W ⟶ 𝐏}
     (sq : IsPullback b a (𝐏 ↘ S) (𝐏 ↘ S)) (Δ : 𝐏 ⟶ W)
     [∀ M, IsIso (Adjunction.kernelBaseChange

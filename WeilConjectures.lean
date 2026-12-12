@@ -15939,6 +15939,8 @@ public import WeilConjectures.CategoryTheory.Monoidal.KernelAdjunctionBaseChange
 public import WeilConjectures.CategoryTheory.Monoidal.KernelAdjunctionClass
 public import WeilConjectures.CategoryTheory.Monoidal.KernelAdjunctionTriangle
 public import WeilConjectures.CategoryTheory.Monoidal.KernelAdjunctionUnit
+public import WeilConjectures.CategoryTheory.Monoidal.KernelBaseChangeCube
+public import WeilConjectures.CategoryTheory.Monoidal.KernelUnitComparisonChase
 public import WeilConjectures.CategoryTheory.Monoidal.MapIhomUnit
 public import WeilConjectures.CategoryTheory.Monoidal.MapIsoUnit
 public import WeilConjectures.CategoryTheory.Monoidal.Mod.Abelian
@@ -24332,6 +24334,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ZetaWeil
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.DerivedAdicCompleteConstructible
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.DerivedAdicCompleteRegular
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.DerivedCompCoherence
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.DerivedCompCoherenceSquare
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.DerivedComplete.Basic
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.DerivedComplete.Constructible
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.DerivedComplete.ConstructibleOfComplete

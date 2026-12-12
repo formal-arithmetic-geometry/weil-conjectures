@@ -6,8 +6,8 @@ Authors: Claude
 module
 
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginDiagonalUnitComparison
-public import WeilConjectures.CategoryTheory.Adjunction.MateCube
-public import WeilConjectures.CategoryTheory.Monoidal.KernelAdjunctionClass
+public import WeilConjectures.CategoryTheory.Monoidal.KernelBaseChangeCube
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.DerivedCompCoherenceSquare
 
 /-!
 # The étale to pro-étale comparison and base change maps
@@ -41,77 +41,6 @@ universe u
 open CategoryTheory
 
 open scoped CategoryTheory.Functor
-
-namespace CategoryTheory
-
-variable {Cs Cp Cw Ps Pp Pw : Type*} [Category* Cs] [Category* Cp] [Category* Cw] [Category* Ps]
-  [Category* Pp] [Category* Pw] {CS : Cs ⥤ Ps} {CP : Cp ⥤ Pp} {CW : Cw ⥤ Pw}
-  {lq : Cs ⥤ Cp} {la lb : Cp ⥤ Cw} {lA lB : Cs ⥤ Cw}
-  {pq : Ps ⥤ Pp} {pa pb : Pp ⥤ Pw} {pA pB : Ps ⥤ Pw}
-
-/-- Let `C` be compatible with composition isomorphisms `(aq)^* ≅ q^* ⋙ a^*` and
-`(bq)^* ≅ q^* ⋙ b^*` on both sides, and with transports `(aq)^* ≅ (bq)^*`. Then `C` carries the
-square `q^* ⋙ a^* ≅ (aq)^* ≅ (bq)^* ≅ q^* ⋙ b^*` to the corresponding square. -/
-theorem CompCoherence.map_squareIso_hom_app {eA : lA ≅ lq ⋙ la} {eB : lB ≅ lq ⋙ lb}
-    {cA : pq ⋙ pa ≅ pA} {cB : pq ⋙ pb ≅ pB} {φq : lq ⋙ CP ≅ CS ⋙ pq} {φa : la ⋙ CW ≅ CP ⋙ pa}
-    {φb : lb ⋙ CW ≅ CP ⋙ pb} {φA : lA ⋙ CW ≅ CS ⋙ pA} {φB : lB ⋙ CW ≅ CS ⋙ pB}
-    (tE : lA ≅ lB) (tP : pA ≅ pB)
-    (hA : CompCoherence eA cA.symm φq φa φA) (hB : CompCoherence eB cB.symm φq φb φB)
-    (ht : ∀ V, φA.hom.app V ≫ tP.hom.app (CS.obj V) = CW.map (tE.hom.app V) ≫ φB.hom.app V)
-    (V : Cs) :
-    pa.map (φq.inv.app V) ≫ φa.inv.app (lq.obj V) ≫
-        CW.map ((eA.symm ≪≫ tE ≪≫ eB).hom.app V) =
-      (cA ≪≫ tP ≪≫ cB.symm).hom.app (CS.obj V) ≫ pb.map (φq.inv.app V) ≫
-        φb.inv.app (lq.obj V) := by
-  have e₁ := hA V
-  have e₂ := hB V
-  dsimp at e₁ e₂
-  have e₁' : pa.map (φq.inv.app V) ≫ φa.inv.app (lq.obj V) ≫ CW.map (eA.inv.app V) =
-      cA.hom.app (CS.obj V) ≫ φA.inv.app V := by
-    rw [← cancel_mono (φA.hom.app V ≫ cA.inv.app (CS.obj V))]
-    simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
-    rw [e₁, ← CW.map_comp_assoc, Iso.inv_hom_id_app]
-    simp [← pa.map_comp]
-  have e₂' : φB.inv.app V ≫ CW.map (eB.hom.app V) = cB.inv.app (CS.obj V) ≫
-      pb.map (φq.inv.app V) ≫ φb.inv.app (lq.obj V) := by
-    rw [← cancel_epi (φB.hom.app V), Iso.hom_inv_id_app_assoc, reassoc_of% e₂]
-    simp
-  have ht' : φA.inv.app V ≫ CW.map (tE.hom.app V) =
-      tP.hom.app (CS.obj V) ≫ φB.inv.app V := by
-    rw [← cancel_epi (φA.hom.app V), Iso.hom_inv_id_app_assoc, reassoc_of% (ht V),
-      Iso.hom_inv_id_app]
-    exact (Category.comp_id _).symm
-  simp only [Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app, Functor.map_comp]
-  rw [reassoc_of% e₁', reassoc_of% ht', e₂']
-  simp only [Category.assoc]
-
-end CategoryTheory
-
-namespace CategoryTheory.Adjunction
-
-variable {DY DX DX' EY EX EX' : Type*} [Category* DY] [Category* DX] [Category* DX']
-  [Category* EY] [Category* EX] [Category* EX']
-  {Lf : DY ⥤ DX} {Rf : DX ⥤ DY} {Lf' : DX ⥤ DX'} {Rf' : DX' ⥤ DX}
-  {Mf : EY ⥤ EX} {Sf : EX ⥤ EY} {Mf' : EX ⥤ EX'} {Sf' : EX' ⥤ EX}
-
-/-- **Cubes of kernel base change maps.** The cube of mates `CategoryTheory.mateEquiv_app_cube`,
-for the base change map `CategoryTheory.Adjunction.kernelBaseChange` of a square
-`F ⋙ A ≅ F ⋙ B`. -/
-lemma kernelBaseChange_cube (af : Lf ⊣ Rf) (af' : Lf' ⊣ Rf') (bf : Mf ⊣ Sf) (bf' : Mf' ⊣ Sf')
-    {Hr : DX ⥤ DX'} {Gs : EY ⥤ EX} {Hs : EX ⥤ EX'} {PY : DY ⥤ EY} {PX : DX ⥤ EX}
-    {PX' : DX' ⥤ EX'} (σr : Lf ⋙ Lf' ≅ Lf ⋙ Hr) (σs : Gs ⋙ Mf' ⟶ Mf ⋙ Hs)
-    (αf : PY ⋙ Mf ⟶ Lf ⋙ PX) (αf' : PX ⋙ Mf' ⟶ Lf' ⋙ PX') (αg : PY ⋙ Gs ⟶ Lf ⋙ PX)
-    (αg' : PX ⋙ Hs ⟶ Hr ⋙ PX')
-    (h : ∀ M, Mf'.map (αg.app M) ≫ αf'.app (Lf.obj M) ≫ PX'.map (σr.hom.app M) =
-      σs.app (PY.obj M) ≫ Hs.map (αf.app M) ≫ αg'.app (Lf.obj M)) (K : DX) :
-    αg.app (Rf.obj K) ≫ PX.map (kernelBaseChange af af' σr K) ≫
-        (mateEquiv af' bf' αf').app (Hr.obj K) =
-      Gs.map ((mateEquiv af bf αf).app K) ≫ (mateEquiv bf bf' σs).app (PX.obj K) ≫
-        Sf'.map (αg'.app K) := by
-  rw [kernelBaseChange_eq_mateEquiv_app]
-  exact mateEquiv_app_cube af af' bf bf' _ σs αf αf' αg αg' h K
-
-end CategoryTheory.Adjunction
 
 namespace AlgebraicGeometry.ProEtale
 
