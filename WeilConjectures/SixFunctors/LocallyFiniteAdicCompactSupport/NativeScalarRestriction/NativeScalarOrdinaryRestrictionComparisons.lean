@@ -109,7 +109,7 @@ def ordinaryCompositeRestriction (l : ℕ) [Fact l.Prime]
     Mod (Sheaf (ProEt.topology T) Ab.{u + 1})
         (condensedRingObj (Profinite.padicAlgClRingObj l) T) ⥤
       Mod (Sheaf (ProEt.topology T) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj l E.1) T) :=
+        (condensedRingObj (Profinite.padicIntegersRingObj l E.val) T) :=
   Mod.comap (coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl l E) T) ⋙
     Mod.comap (padicIntegersToPadicSubfield T l E)
 
@@ -118,7 +118,7 @@ set_option backward.isDefEq.respectTransparency.types true in
 @[irreducible] private def internalRestrictionSections
     (l : ℕ) [Fact l.Prime] (E : Index l (PadicAlgCl l)) (T : Scheme.{u}) :
     ordinaryCompositeRestriction l E T ⋙
-        (InternalModuleOperations.equivalence (Profinite.padicIntegersRingObj l E.1) T).functor ≅
+        (InternalModuleOperations.equivalence (Profinite.padicIntegersRingObj l E.val) T).functor ≅
       (InternalModuleOperations.equivalence (Profinite.padicAlgClRingObj l) T).functor ⋙
         SheafOfModules.restrictScalars (nativeScalarSectionMap l E T) := by
   let φ := coefficientMap (padicIntegersRingObjToContinuousMapRingObj l E) T ≫
@@ -126,7 +126,7 @@ set_option backward.isDefEq.respectTransparency.types true in
   exact Functor.isoWhiskerRight
       (Mod.comapComp (coefficientMap (padicIntegersRingObjToContinuousMapRingObj l E) T)
         (coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl l E) T)).symm
-      (InternalModuleOperations.equivalence (Profinite.padicIntegersRingObj l E.1) T).functor ≪≫
+      (InternalModuleOperations.equivalence (Profinite.padicIntegersRingObj l E.val) T).functor ≪≫
     CondensedRing.sectionModuleComapIso T φ
 
 set_option backward.isDefEq.respectTransparency true in
@@ -169,7 +169,7 @@ def ordinaryCompositeSquare (l : ℕ) [Fact l.Prime]
     CondensedRing.lowerStar (Profinite.padicAlgClRingObj l) g ⋙
         ordinaryCompositeRestriction l E V ≅
       ordinaryCompositeRestriction l E U ⋙
-        CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.1) g :=
+        CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.val) g :=
   Functor.isoWhiskerRight
     (CondensedRing.comapLowerStarIso (Profinite.padicSubfieldRingObjToPadicAlgCl l E) g)
     (Mod.comap (padicIntegersToPadicSubfield V l E)) ≪≫
