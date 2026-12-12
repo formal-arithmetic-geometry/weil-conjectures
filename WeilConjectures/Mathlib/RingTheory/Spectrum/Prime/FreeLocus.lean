@@ -329,6 +329,34 @@ lemma FlatAway.of_iSup {a : R} (N : ℕ → Submodule R M) (hN : Monotone N)
   obtain ⟨n, hn⟩ := h i J z h2
   exact ⟨n, by rw [← hz, ← map_smul, hn, map_zero]⟩
 
+universe uA in
+private lemma adjoin_range_castSucc_last
+    {A : Type uA} [CommRing A] [Algebra R A] (n : ℕ)
+    (e : MvPolynomial (Fin (n + 1)) R ≃ₐ[R] A) :
+    ∀ y : A, y ∈ Algebra.adjoin
+      ((e.toAlgHom.comp (MvPolynomial.rename Fin.castSucc)).range : Subalgebra R A)
+      {e (MvPolynomial.X (Fin.last n))} := by
+  let ι : MvPolynomial (Fin n) R →ₐ[R] A :=
+    e.toAlgHom.comp (MvPolynomial.rename Fin.castSucc)
+  let T : Subalgebra R A := ι.range
+  let x : A := e (MvPolynomial.X (Fin.last n))
+  have hT (i : Fin n) : e (MvPolynomial.X i.castSucc) ∈ T :=
+    ⟨MvPolynomial.X i, by simp [ι]⟩
+  change ∀ y : A, y ∈ Algebra.adjoin T {x}
+  intro y
+  obtain ⟨p, rfl⟩ := e.surjective y
+  induction p using MvPolynomial.induction_on with
+  | C r =>
+    rw [← MvPolynomial.algebraMap_eq, AlgEquiv.commutes, IsScalarTower.algebraMap_apply R T A]
+    exact Subalgebra.algebraMap_mem _ _
+  | add p q hp hq => rw [map_add]; exact Subalgebra.add_mem _ hp hq
+  | mul_X p i hp =>
+    rw [map_mul]
+    refine Subalgebra.mul_mem _ hp ?_
+    induction i using Fin.lastCases with
+    | last => exact Algebra.subset_adjoin rfl
+    | cast i => exact Subalgebra.algebraMap_mem (Algebra.adjoin T {x}) (⟨_, hT i⟩ : T)
+
 universe uA uM in
 /-- Generic flatness for finite modules over a polynomial ring in `n` variables, by induction on
 `n` (Stacks, Tag 051R). -/
@@ -358,22 +386,7 @@ private lemma exists_flatAway_of_mvPolynomial [IsNoetherianRing R] [IsDomain R] 
     have eT : MvPolynomial (Fin n) R ≃ₐ[R] T := AlgEquiv.ofInjective ι hι
     have : IsNoetherianRing T := isNoetherianRing_of_ringEquiv _ eT.toRingEquiv
     let x : A := e (MvPolynomial.X (Fin.last n))
-    have hT (i : Fin n) : e (MvPolynomial.X i.castSucc) ∈ T :=
-      ⟨MvPolynomial.X i, by simp [ι]⟩
-    have hgen : ∀ y : A, y ∈ Algebra.adjoin T {x} := by
-      intro y
-      obtain ⟨p, rfl⟩ := e.surjective y
-      induction p using MvPolynomial.induction_on with
-      | C r =>
-        rw [← MvPolynomial.algebraMap_eq, AlgEquiv.commutes, IsScalarTower.algebraMap_apply R T A]
-        exact Subalgebra.algebraMap_mem _ _
-      | add p q hp hq => rw [map_add]; exact Subalgebra.add_mem _ hp hq
-      | mul_X p i hp =>
-        rw [map_mul]
-        refine Subalgebra.mul_mem _ hp ?_
-        induction i using Fin.lastCases with
-        | last => exact Algebra.subset_adjoin rfl
-        | cast i => exact Subalgebra.algebraMap_mem (Algebra.adjoin T {x}) (⟨_, hT i⟩ : T)
+    have hgen : ∀ y : A, y ∈ Algebra.adjoin T {x} := adjoin_range_castSucc_last n e
     -- The filtration `M i = span_T {x^j m | j ≤ i, m ∈ σ}`.
     obtain ⟨σ, hσ⟩ := Module.Finite.fg_top (R := A) (M := M)
     classical

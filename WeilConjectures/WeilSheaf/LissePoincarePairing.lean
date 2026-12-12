@@ -54,7 +54,8 @@ noncomputable def Equiv.ofIsPerfPair {M : FrobeniusModule.{max u v, v} K}
   map_frobenius x := by
     refine (LinearMap.ext fun y ↦ ?_ : P.toPerfPair (M.frobenius x) =
       c • N.dual.frobenius (P.toPerfPair x)).trans (frobeniusEnd_rescale_apply hc _).symm
-    rw [LinearMap.smul_apply, dual_frobenius_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    rw [LinearMap.smul_apply, dual_frobenius_apply, LinearMap.comp_apply,
+      LinearEquiv.coe_toLinearMap,
       LinearMap.toPerfPair_apply, LinearMap.toPerfPair_apply, smul_eq_mul, ← hP,
       LinearEquiv.apply_symm_apply]
 

@@ -57,7 +57,7 @@ private theorem natural_linear_map_matrix
     simp only [map_smul]
   rw [hfx]
   ext i
-  simp only [ContinuousMap.sum_apply, ContinuousMap.smul_apply', Finset.sum_apply,
+  simp only [sum_apply, ContinuousMap.smul_apply', Finset.sum_apply,
     Pi.smul_apply, smul_eq_mul, Matrix.mulVec, dotProduct]
   apply Finset.sum_congr rfl
   intro k _

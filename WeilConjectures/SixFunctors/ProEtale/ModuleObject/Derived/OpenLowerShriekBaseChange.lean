@@ -149,7 +149,7 @@ omit ℓ k in
 /-- The canonical exchange morphism `Lg'^* ⋙ j'_! ⟶ j_! ⋙ Lg^*` on bounded constructible
 complexes for a commutative square `g' ≫ j = j' ≫ g` of schemes with `j` and `j'` open
 immersions. -/
-noncomputable irreducible_def boundedConstructibleOpenImmersionLowerShriekBaseChange'
+@[no_expose] noncomputable def boundedConstructibleOpenImmersionLowerShriekBaseChange'
     (sq : CommSq g' j' j g) :
     boundedConstructibleUpperStar Λ ℓ g' ⋙ boundedConstructibleOpenImmersionLowerShriek Λ ℓ j' ⟶
       boundedConstructibleOpenImmersionLowerShriek Λ ℓ j ⋙
@@ -168,7 +168,7 @@ lemma boundedConstructibleOpenImmersionLowerShriekBaseChange'_eq_exchangeLeft
         (boundedConstructibleOpenImmersionLowerShriekUpperStarAdjunction Λ ℓ j)
         (boundedConstructibleOpenImmersionLowerShriekUpperStarAdjunction Λ ℓ j')
         (boundedConstructiblePullbackSquareComparison Λ ℓ sq.flip) := by
-  rw [boundedConstructibleOpenImmersionLowerShriekBaseChange'_def]
+  unfold boundedConstructibleOpenImmersionLowerShriekBaseChange'
   unfold boundedConstructibleOpenImmersionLowerShriekBaseChangeUnitStep'
     boundedConstructibleOpenImmersionLowerShriekBaseChangeSquareStep'
     boundedConstructibleOpenImmersionLowerShriekBaseChangeCounitStep' Adjunction.exchangeLeft
