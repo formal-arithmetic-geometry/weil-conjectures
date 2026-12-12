@@ -8,7 +8,7 @@ module
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginPullbackComparisonComp
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginPushforwardComparison
 public import WeilConjectures.Tactic.TransportExact
-public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarIdCoherence
+public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarCompTransport
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.CommSq
 
 /-!
@@ -354,18 +354,6 @@ theorem map_etaleDiagonalUnit_comp_pushforward
   transport_exact key
 
 omit [Finite A] in
-/-- The composition isomorphisms of étale derived pullbacks for two representatives of the same
-composite differ by the transport along their equality. -/
-theorem _root_.AlgebraicGeometry.Etale.leftDerivedUpperStarComp_hom_app_congr {T S R : Scheme.{u}}
-    (g₁ : T ⟶ S) (g₂ : S ⟶ R) {g₁₂ g₁₂' : T ⟶ R} (e : g₁₂ = g₁₂') (hg : g₁₂ = g₁ ≫ g₂)
-    (hg' : g₁₂' = g₁ ≫ g₂) (M : FiniteCoefficientEtaleDerivedCategory R (ULift.{u + 1, u} A)) :
-    (Etale.leftDerivedUpperStarComp 𝐌 g₁ g₂ g₁₂ hg).hom.app M =
-      (eqToHom (congrArg (fun k ↦ L(Etale.upperStar 𝐌 k)) e)).app M ≫
-        (Etale.leftDerivedUpperStarComp 𝐌 g₁ g₂ g₁₂' hg').hom.app M := by
-  subst e
-  simp
-
-omit [Finite A] in
 /-- For `j = 𝟙`, the étale isomorphism `Δ^* a^* j^* ≅ Δ^* b^*` is the identification `𝟙^* ≅ 𝟭`
 followed by the isomorphism `Δ^* a^* ≅ Δ^* b^*` of `Δ ≫ a = Δ ≫ b`. -/
 theorem etaleDiagonalPullbackIso_id_hom_app (b : W ⟶ X) (h : (Δ ≫ a) ≫ 𝟙 X = Δ ≫ b)
@@ -375,9 +363,9 @@ theorem etaleDiagonalPullbackIso_id_hom_app (b : W ⟶ X) (h : (Δ ≫ a) ≫ �
           ((Etale.leftDerivedUpperStarId 𝐌 X).hom.app M)) ≫
         (Etale.leftDerivedUpperStarSectionSquareIso 𝐌 a b Δ h').hom.app M := by
   have hid := Etale.leftDerivedUpperStarComp_id_right_hom_app 𝐌 (Δ ≫ a)
-  have h₁ := Etale.leftDerivedUpperStarComp_hom_app_congr A (Δ ≫ a) (𝟙 X)
+  have h₁ := Etale.leftDerivedUpperStarComp_hom_app_congr 𝐌 (Δ ≫ a) (𝟙 X)
     (Category.comp_id (Δ ≫ a)) rfl (Category.comp_id (Δ ≫ a)).symm
-  have h₂ := Etale.leftDerivedUpperStarComp_hom_app_congr A Δ b h' h' rfl
+  have h₂ := Etale.leftDerivedUpperStarComp_hom_app_congr 𝐌 Δ b h' h' rfl
   have key := Iso.diagonalIso_id_hom_app (Etale.leftDerivedUpperStarId 𝐌 X)
     (Etale.leftDerivedUpperStarComp 𝐌 Δ a) (Etale.leftDerivedUpperStarComp 𝐌 (Δ ≫ a) (𝟙 X))
     (Etale.leftDerivedUpperStarComp 𝐌 Δ b) (Etale.leftDerivedUpperStarComp 𝐌 Δ b (Δ ≫ a) h')
@@ -385,8 +373,8 @@ theorem etaleDiagonalPullbackIso_id_hom_app (b : W ⟶ X) (h : (Δ ≫ a) ≫ �
     (congrArg (fun k ↦ L(Etale.upperStar 𝐌 k)) h)
     (congrArg (fun k ↦ L(Etale.upperStar 𝐌 k)) h')
     (Etale.leftDerivedUpperStarComp 𝐌 (Δ ≫ a) (𝟙 X) (Δ ≫ a) (Category.comp_id (Δ ≫ a)).symm)
-    (fun M ↦ by transport_exact hid M) (fun M ↦ by transport_exact h₁ M)
-    (fun M ↦ by transport_exact h₂ M) M
+    (fun M ↦ by transport_exact hid M) (fun M ↦ by rw [eqToHom_app]; exact h₁ M)
+    (fun M ↦ by rw [eqToHom_app]; exact h₂ M) M
   transport_exact key
 
 omit [Finite A] in
