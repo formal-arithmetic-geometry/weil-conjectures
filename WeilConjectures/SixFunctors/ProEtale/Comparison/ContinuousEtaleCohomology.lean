@@ -243,8 +243,10 @@ theorem nonempty_continuousEtaleCohomology_iso
     infer_instance
   let E : F ⋙ DerivedCategory.singleFunctor S 0 ⋙ Etale.rightDerivedGlobalSections A X ≅
       (F ⋙ ν) ⋙ DerivedCategory.singleFunctor _ 0 ⋙ rightDerivedGlobalSections A X :=
-    asIso η' ≪≫ Functor.isoWhiskerLeft F
-      (Functor.isoWhiskerRight (ν.mapDerivedCategorySingleFunctor 0) _)
+    (Functor.associator _ _ _).symm ≪≫ asIso η' ≪≫ Functor.associator _ _ _ ≪≫
+      Functor.isoWhiskerLeft F ((Functor.associator _ _ _).symm ≪≫
+        Functor.isoWhiskerRight (ν.mapDerivedCategorySingleFunctor 0) _ ≪≫
+        Functor.associator _ _ _) ≪≫ (Functor.associator _ _ _).symm
   obtain ⟨c, hc, ⟨eπ⟩⟩ := exists_isHomotopyLimit_continuousEtaleCohomology F
   have hp := isHomotopyLimit_rightDerivedGlobalSections_mapCone_limitCone (F ⋙ ν)
     fun n ↦ by
