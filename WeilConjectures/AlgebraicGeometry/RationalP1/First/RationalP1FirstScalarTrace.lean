@@ -542,7 +542,7 @@ private theorem rational_root_scalar_square (l : ℕ) [Fact l.Prime]
       spIntegralComparison f l E ≫ rationalLineMap l E X := by
   exact extensionUnit_pull_natural (upperStar Ab.{u + 1} f)
     (padicIntegersToPadicSubfield S l E) (padicIntegersToPadicSubfield X l E)
-    (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.1) f)
+    (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.val) f)
     (spIntegralTwist S l E) (spIntegralTwist X l E)
     (spIntegralComparison f l E) ((adicComparison l f).rational E)
     ((adicComparison l f).rational_scalar E)
@@ -922,7 +922,7 @@ private def integralPullEndpoint (l : ℕ) [Fact l.Prime]
     (E : PadicAlgCl.FiniteIntermediateField l) {X S : Scheme.{u}} (f : X ⟶ S)
     [∀ x : X, Invertible (l : X.residueField x)]
     [∀ x : S, Invertible (l : S.residueField x)] :
-    PullEndpoint (Profinite.padicIntegersRingObj.{u} l E.1) f
+    PullEndpoint (Profinite.padicIntegersRingObj.{u} l E.val) f
       (spIntegralTwist S l E) (spIntegralTwist X l E) (spIntegralComparison f l E) :=
   cartesianPullEndpoint _ f _ _ _ ((adicComparison l f).integral_rational_cartesian E).1
 
@@ -949,7 +949,7 @@ private def nativeRationalEndpoint (l : ℕ) [Fact l.Prime]
     (E : PadicAlgCl.FiniteIntermediateField l) {X S : Scheme.{u}} (f : X ⟶ S)
     [∀ x : X, Invertible (l : X.residueField x)]
     [∀ x : S, Invertible (l : S.residueField x)] :
-    PullEndpoint (Profinite.continuousMapRingObj.{u} E.1) f
+    PullEndpoint (Profinite.continuousMapRingObj.{u} E.val) f
       (spRationalTwist S l E) (spRationalTwist X l E)
       ((adicComparison l f).rational E) := by
   have e := rationalPullEndpoint l E f
@@ -1221,7 +1221,7 @@ private theorem native_scalar_trace
     _ _ reference.q_trace reference.p₁_trace
   have hzl := nativeTraceSquare_of_pullback _ Y (zlLine l) family.zl line₀ hz
   have hi (E : PadicAlgCl.FiniteIntermediateField l) :
-      NativeTraceSquare (Profinite.padicIntegersRingObj.{u} l E.1) Y
+      NativeTraceSquare (Profinite.padicIntegersRingObj.{u} l E.val) Y
         (fun X ↦ spIntegralTwist X l E) (family.integral E)
         (nativePullEndpointShift (integralPullEndpoint l E (secondProjection Y))) := by
     have : ∀ S : Scheme.{u}, PreservesFiniteLimits
@@ -1231,10 +1231,10 @@ private theorem native_scalar_trace
       (family.toIntegral E) line₀ (integralPullEndpoint l E (secondProjection Y)) _ hzl
     exact (adicComparison l (secondProjection Y)).integral_inclusion
       (bottomField l) E (by
-        change (⊥ : IntermediateField ℚ_[l] (PadicAlgCl l)) ≤ E.1
+        change (⊥ : IntermediateField ℚ_[l] (PadicAlgCl l)) ≤ E.val
         exact bot_le)
   have hr (E : PadicAlgCl.FiniteIntermediateField l) :
-      NativeTraceSquare (Profinite.continuousMapRingObj.{u} E.1) Y
+      NativeTraceSquare (Profinite.continuousMapRingObj.{u} E.val) Y
         (fun X ↦ spRationalTwist X l E) (family.rational E)
         (nativePullEndpointShift (nativeRationalEndpoint l E (secondProjection Y))) := by
     have : ∀ S : Scheme.{u}, PreservesFiniteLimits

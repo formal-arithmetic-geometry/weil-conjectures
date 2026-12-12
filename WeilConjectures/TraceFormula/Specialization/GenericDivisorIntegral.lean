@@ -182,21 +182,21 @@ theorem isZero_upperStar_upperStar_nearbyCycles_lowerShriek_padicIntegers_of_res
     [CompactSpace M.generic] [QuasiSeparatedSpace M.generic] [CompactSpace M.total]
     [QuasiSeparatedSpace M.total] [CompactSpace Y] [QuasiSeparatedSpace Y]
     (K₀ : DerivedCategory (Mod (Sheaf (ProEt.topology U) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) U)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) U)))
     (hK₀ : derivedCompleteIntegers ℓ E X
-      (D((o)_!open⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj K₀))
-    (n : ℤ) (hn : ((L((M.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj
-      (D((o)_!open⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj K₀)).IsGE n)
-    (h : IsZero ((L((ι)^*⟦Profinite.continuousMapRingObj (integersResidueField ℓ E.1)⟧)).obj
-      (L((e)^*⟦Profinite.continuousMapRingObj (integersResidueField ℓ E.1)⟧).obj
-        ((M.nearbyCycles (Profinite.continuousMapRingObj (integersResidueField ℓ E.1))).obj
-          (D((o)_!open⟦Profinite.continuousMapRingObj (integersResidueField ℓ E.1)⟧).obj
+      (D((o)_!open⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj K₀))
+    (n : ℤ) (hn : ((L((M.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj
+      (D((o)_!open⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj K₀)).IsGE n)
+    (h : IsZero ((L((ι)^*⟦Profinite.continuousMapRingObj (integersResidueField ℓ E.val)⟧)).obj
+      (L((e)^*⟦Profinite.continuousMapRingObj (integersResidueField ℓ E.val)⟧).obj
+        ((M.nearbyCycles (Profinite.continuousMapRingObj (integersResidueField ℓ E.val))).obj
+          (D((o)_!open⟦Profinite.continuousMapRingObj (integersResidueField ℓ E.val)⟧).obj
             ((L(Mod.extendScalars (coefficientMap
-              (Profinite.padicIntegersRingObjToResidueField ℓ E.1) U))).obj K₀)))))) :
-    IsZero ((L((ι)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj
-      (L((e)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj
-        ((M.nearbyCycles (Profinite.padicIntegersRingObj ℓ E.1)).obj
-          (D((o)_!open⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj K₀)))) := by
+              (Profinite.padicIntegersRingObjToResidueField ℓ E.val) U))).obj K₀)))))) :
+    IsZero ((L((ι)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj
+      (L((e)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj
+        ((M.nearbyCycles (Profinite.padicIntegersRingObj ℓ E.val)).obj
+          (D((o)_!open⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj K₀)))) := by
   refine isZero_of_derivedCompleteIntegers_of_isZero_derivedReduction ?_ ?_
   · exact derivedCompleteIntegers_leftDerivedUpperStar_obj_of_isOpenImmersion ι
       (derivedCompleteIntegers_leftDerivedUpperStar_obj e
@@ -206,10 +206,10 @@ theorem isZero_upperStar_upperStar_nearbyCycles_lowerShriek_padicIntegers_of_res
   · rw [isZero_derivedReduction_iff]
     delta padicIntegersToResidueField residueFieldRingObj
     have hφ := isIso_derivedUpperStarExtendScalarsPushHom_residueField_app ℓ E M.j
-      ((L((M.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj
-        (D((o)_!open⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj K₀)) n
+      ((L((M.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj
+        (D((o)_!open⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj K₀)) n
     have k := isZero_extendScalars_upperStar_upperStar_nearbyCycles_lowerShriek
-      (Profinite.padicIntegersRingObjToResidueField ℓ E.1) M o e ι K₀
+      (Profinite.padicIntegersRingObjToResidueField ℓ E.val) M o e ι K₀
       (derivedUpperStarExtendScalarsPushHom _ M.j)
     -- the coefficient rings carry different proofs of `Precoherent Profinite`
     have k' := k (by transport_mod_proofs hφ) (by transport_mod_proofs h)
@@ -221,13 +221,13 @@ pushforward comparison theorems for a finite extension of the p-adics. -/
 private lemma isZero_upperStar_upperStar_nearbyCycles_lowerShriek_padic_transfer
     [QuasiCompact M.j] [QuasiSeparated M.j]
     (K₀ : DerivedCategory (Mod (Sheaf (ProEt.topology U) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) U)))
-    (n : ℤ) (hn : ((L((M.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj
-      (D((o)_!open⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj K₀)).IsGE n)
-    (h : IsZero ((L((ι)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj
-      (L((e)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj
-        ((M.nearbyCycles (Profinite.padicIntegersRingObj ℓ E.1)).obj
-          (D((o)_!open⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj K₀))))) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) U)))
+    (n : ℤ) (hn : ((L((M.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj
+      (D((o)_!open⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj K₀)).IsGE n)
+    (h : IsZero ((L((ι)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj
+      (L((e)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj
+        ((M.nearbyCycles (Profinite.padicIntegersRingObj ℓ E.val)).obj
+          (D((o)_!open⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj K₀))))) :
     type_of% (isZero_upperStar_upperStar_nearbyCycles_lowerShriek_flat_composite
     (ht12 := by intros; infer_instance) (ht23 := by intros; infer_instance)
     (ht4 := by intros; infer_instance)
@@ -264,13 +264,13 @@ scalars, `Rj_*` on bounded below complexes. -/
 theorem isZero_upperStar_upperStar_nearbyCycles_lowerShriek_padicAlgCl_of_padicIntegers
     [QuasiCompact M.j] [QuasiSeparated M.j]
     (K₀ : DerivedCategory (Mod (Sheaf (ProEt.topology U) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) U)))
-    (n : ℤ) (hn : ((L((M.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj
-      (D((o)_!open⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj K₀)).IsGE n)
-    (h : IsZero ((L((ι)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj
-      (L((e)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj
-        ((M.nearbyCycles (Profinite.padicIntegersRingObj ℓ E.1)).obj
-          (D((o)_!open⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj K₀))))) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) U)))
+    (n : ℤ) (hn : ((L((M.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj
+      (D((o)_!open⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj K₀)).IsGE n)
+    (h : IsZero ((L((ι)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj
+      (L((e)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj
+        ((M.nearbyCycles (Profinite.padicIntegersRingObj ℓ E.val)).obj
+          (D((o)_!open⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj K₀))))) :
     IsZero ((L((ι)^*⟦Profinite.padicAlgClRingObj ℓ⟧)).obj
       (L((e)^*⟦Profinite.padicAlgClRingObj ℓ⟧).obj
         ((M.nearbyCycles (Profinite.padicAlgClRingObj ℓ)).obj
@@ -342,10 +342,10 @@ theorem exists_isZero_upperStar_nearbyCycles_lowerShriek_padicAlgCl
   have hN₀ : boundedConstructible _ N₀.obj := by exact_mod_proofs N₀.property
   -- the finite-coefficient case, for the reduction of `N₀`
   have core := exists_isZero_upperStar_nearbyCycles_lowerShriek_residueField k' hX hh hI ζ hζ E
-    ((L(Mod.extendScalars (coefficientMap (Profinite.padicIntegersRingObjToResidueField ℓ E.1)
+    ((L(Mod.extendScalars (coefficientMap (Profinite.padicIntegersRingObjToResidueField ℓ E.val)
       (overRestrict X I.support.compl).left))).obj N₀.obj)
   have hF' : boundedConstructible _ ((L(Mod.extendScalars
-      (coefficientMap (Profinite.padicIntegersRingObjToResidueField ℓ E.1)
+      (coefficientMap (Profinite.padicIntegersRingObjToResidueField ℓ E.val)
         (overRestrict X I.support.compl).left))).obj N₀.obj) :=
     boundedConstructible_derivedExtendScalars_residueField _ ℓ E N₀.obj hN₀
   refine (core hF').elim fun U hU ↦ ?_
@@ -355,10 +355,10 @@ theorem exists_isZero_upperStar_nearbyCycles_lowerShriek_padicAlgCl
   have hK := boundedConstructible_openImmersionLowerShriek_obj _ ℓ
     (overRestrictι X I.support.compl) ⟨N₀.obj, hN₀⟩
   refine hK.1.1.elim fun n hn ↦ ?_
-  have hn' := isGE_leftDerivedUpperStar_obj (Profinite.padicIntegersRingObj ℓ E.1)
+  have hn' := isGE_leftDerivedUpperStar_obj (Profinite.padicIntegersRingObj ℓ E.val)
     (deformationModel X I k').ε
     (D(((overRestrictι X I.support.compl).left)_!open⟦
-      Profinite.padicIntegersRingObj ℓ E.1⟧).obj N₀.obj) n
+      Profinite.padicIntegersRingObj ℓ E.val⟧).obj N₀.obj) n
   have h₀ := isZero_upperStar_upperStar_nearbyCycles_lowerShriek_padicIntegers_of_residueField
     E (deformationModel X I k') (overRestrictι X I.support.compl).left
     (zeroSectionSpecialFibreMap X I k').left

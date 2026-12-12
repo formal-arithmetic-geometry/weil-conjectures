@@ -87,38 +87,38 @@ private theorem quotientMap_apply (l : ℕ) [Fact l.Prime]
 attribute [local irreducible] multiplicationHom quotientMap
 
 private theorem finiteModels_residue_discrete (ℓ : ℕ) [Fact ℓ.Prime]
-    (E : PadicAlgCl.FiniteIntermediateField ℓ) (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1))
+    (E : PadicAlgCl.FiniteIntermediateField ℓ) (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val))
     (n : ℕ) : DiscreteTopology (completedResidue ℓ E π n) := by
   have hp : π ≠ 0 := by
     intro h
-    apply PadicAlgCl.maximalIdeal_integers_ne_bot ℓ E.1
+    apply PadicAlgCl.maximalIdeal_integers_ne_bot ℓ E.val
     rw [← hπ, h, Ideal.span_singleton_zero]
   let q := π ^ (n + 1)
-  have hq : (q.val : E.1) ≠ 0 := by
+  have hq : (q.val : E.val) ≠ 0 := by
     exact_mod_cast pow_ne_zero (n + 1) hp
-  let I : Ideal (PadicAlgCl.integers ℓ E.1) := (Ideal.span {π}) ^ (n + 1)
-  have hopen : IsOpen (I : Set (PadicAlgCl.integers ℓ E.1)) := by
+  let I : Ideal (PadicAlgCl.integers ℓ E.val) := (Ideal.span {π}) ^ (n + 1)
+  have hopen : IsOpen (I : Set (PadicAlgCl.integers ℓ E.val)) := by
     apply I.toAddSubgroup.isOpen_of_mem_nhds (g := 0)
-    have ho : IsOpen ((fun x : PadicAlgCl.integers ℓ E.1 ↦ (x : E.1)) ⁻¹'
-        Metric.ball 0 ‖(q : E.1)‖) :=
+    have ho : IsOpen ((fun x : PadicAlgCl.integers ℓ E.val ↦ (x : E.val)) ⁻¹'
+        Metric.ball 0 ‖(q : E.val)‖) :=
       Metric.isOpen_ball.preimage continuous_subtypeVal
     apply Filter.mem_of_superset (ho.mem_nhds (by
-      change dist (0 : E.1) 0 < ‖(q : E.1)‖
+      change dist (0 : E.val) 0 < ‖(q : E.val)‖
       simpa only [dist_self] using norm_pos_iff.mpr hq))
     intro x hx
-    have hx' : ‖(x : E.1)‖ < ‖(q : E.1)‖ := by
-      change dist (x : E.1) 0 < ‖(q : E.1)‖ at hx
+    have hx' : ‖(x : E.val)‖ < ‖(q : E.val)‖ := by
+      change dist (x : E.val) 0 < ‖(q : E.val)‖ at hx
       simpa only [dist_zero_right] using hx
-    have hdiv : (x : E.1) / q ∈ PadicAlgCl.integers ℓ E.1 := by
-      change ‖(x : E.1) / q‖₊ ≤ 1
+    have hdiv : (x : E.val) / q ∈ PadicAlgCl.integers ℓ E.val := by
+      change ‖(x : E.val) / q‖₊ ≤ 1
       rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnNorm, norm_div]
       exact (div_le_one (norm_pos_iff.mpr hq)).2 hx'.le
     change x ∈ (Ideal.span {π}) ^ (n + 1)
     rw [Ideal.span_singleton_pow, Ideal.mem_span_singleton]
-    refine ⟨⟨(x : E.1) / q, hdiv⟩, ?_⟩
+    refine ⟨⟨(x : E.val) / q, hdiv⟩, ?_⟩
     apply Subtype.ext
-    change (x : E.1) = (q : E.1) * ((x : E.1) / q)
+    change (x : E.val) = (q : E.val) * ((x : E.val) / q)
     exact (mul_div_cancel₀ _ hq).symm
   exact QuotientAddGroup.discreteTopology hopen
 
@@ -129,23 +129,23 @@ theorem diagonalUniformizer_pointResolution
     (π : PadicAlgCl.integers l E)
     (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers l E)) (n : ℕ) :
     ∃ P : ShortComplex (IntegralFiniteScalar.PointModules
-        (CommMon.mk (Profinite.padicIntegersRingObj.{u} l E.1))),
+        (CommMon.mk (Profinite.padicIntegersRingObj.{u} l E.val))),
       P.ShortExact ∧
-      Nonempty (P.X₁ ≅ Mod.regular (Profinite.padicIntegersRingObj.{u} l E.1)) ∧
-      Nonempty (P.X₂ ≅ Mod.regular (Profinite.padicIntegersRingObj.{u} l E.1)) ∧
+      Nonempty (P.X₁ ≅ Mod.regular (Profinite.padicIntegersRingObj.{u} l E.val)) ∧
+      Nonempty (P.X₂ ≅ Mod.regular (Profinite.padicIntegersRingObj.{u} l E.val)) ∧
       Nonempty (P.X₃ ≅ (Mod.comap (quotientMap l E π n)).obj
         (Mod.regular (Profinite.continuousMapRingObj.{u} (completedResidue l E π n)))) := by
   classical
-  let O := PadicAlgCl.integers l E.1
+  let O := PadicAlgCl.integers l E.val
   let r : O := π ^ (n + 1)
   let I : Ideal O := (Ideal.span {π}) ^ (n + 1)
   have hp : π ≠ 0 := by
     intro h
-    apply PadicAlgCl.maximalIdeal_integers_ne_bot l E.1
+    apply PadicAlgCl.maximalIdeal_integers_ne_bot l E.val
     rw [← hπ, h, Ideal.span_singleton_zero]
   have hr : r ≠ 0 := pow_ne_zero _ hp
-  have hrE : (r : E.1) ≠ 0 := by exact_mod_cast hr
-  let Λ := Profinite.padicIntegersRingObj.{u} l E.1
+  have hrE : (r : E.val) ≠ 0 := by exact_mod_cast hr
+  let Λ := Profinite.padicIntegersRingObj.{u} l E.val
   let m : Mod.regular Λ ⟶ Mod.regular Λ := multiplicationHom O r
   let q := reductionHom (quotientMap.{u} l E π n)
   have hz : m ≫ q = 0 := by
@@ -187,14 +187,14 @@ theorem diagonalUniformizer_pointResolution
     rw [hf, hf] at hh
     exact mul_left_cancel₀ hr hh
   have hdiv (x : C(S, O)) (hx : ∀ z, Ideal.Quotient.mk I (x z) = 0) :
-      ∀ z, (x z : E.1) / (r : E.1) ∈ PadicAlgCl.integers l E.1 := by
+      ∀ z, (x z : E.val) / (r : E.val) ∈ PadicAlgCl.integers l E.val := by
     intro z
     have hmem := Ideal.Quotient.eq_zero_iff_mem.mp (hx z)
     change x z ∈ Ideal.span {π} ^ (n + 1) at hmem
     rw [Ideal.span_singleton_pow, Ideal.mem_span_singleton] at hmem
     obtain ⟨y, hy⟩ := hmem
-    have hh : (x z : E.1) = (r : E.1) * (y : E.1) := by
-      exact congrArg (fun t : O ↦ (t : E.1)) hy
+    have hh : (x z : E.val) = (r : E.val) * (y : E.val) := by
+      exact congrArg (fun t : O ↦ (t : E.val)) hy
     rw [hh, mul_div_cancel_left₀ _ hrE]
     exact y.property
   have hex : Function.Exact N.f N.g := by
@@ -206,15 +206,15 @@ theorem diagonalUniformizer_pointResolution
         have hh := congrArg (fun t ↦ t.down z) hx
         rw [hg] at hh
         exact hh
-      let y : C(S, O) := ⟨fun z ↦ ⟨(x.down z : E.1) / (r : E.1), hdiv x.down hx' z⟩,
-        ((continuous_subtypeVal.comp x.down.continuous).div_const (r : E.1)).subtype_mk _⟩
+      let y : C(S, O) := ⟨fun z ↦ ⟨(x.down z : E.val) / (r : E.val), hdiv x.down hx' z⟩,
+        ((continuous_subtypeVal.comp x.down.continuous).div_const (r : E.val)).subtype_mk _⟩
       refine ⟨ULift.up y, ?_⟩
       apply ULift.ext
       apply ContinuousMap.ext
       intro z
       rw [hf]
       apply Subtype.ext
-      change (r : E.1) * ((x.down z : E.1) / (r : E.1)) = (x.down z : E.1)
+      change (r : E.val) * ((x.down z : E.val) / (r : E.val)) = (x.down z : E.val)
       exact mul_div_cancel₀ _ hrE
     · rintro ⟨y, rfl⟩
       exact congrArg (fun t ↦ t y) N.zero

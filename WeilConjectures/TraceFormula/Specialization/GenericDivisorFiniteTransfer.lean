@@ -195,7 +195,7 @@ theorem nearbyCyclesVanishNear_rightDerivedLowerStar_of_isFinite
     nearbyCyclesVanishNear X I k' (Profinite.continuousMapRingObj T) ζ
       (R((f.left)_*⟦Profinite.continuousMapRingObj T⟧).obj K) := by
   have := ((centreMap f I).left.finite_preimage_singleton ζ).to_subtype
-  choose U hU hUK using fun ζ' : (centreMap f I).left ⁻¹' {ζ} ↦ h ζ'.1 ζ'.2
+  choose U hU hUK using fun ζ' : (centreMap f I).left ⁻¹' {ζ} ↦ h ζ'.val ζ'.property
   obtain ⟨V, hV, hζV, hVU⟩ := (centreMap f I).left.isClosedMap.exists_isOpen_mem_preimage_subset
     (isOpen_iUnion fun a ↦ (U a).isOpen) fun z hz ↦ Set.mem_iUnion.2 ⟨⟨z, hz⟩, hU _⟩
   refine ⟨⟨V, hV⟩, hζV,

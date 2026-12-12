@@ -95,7 +95,8 @@ private theorem uniformizerAssembly
         (ChernCoefficientDiagram.localAdjunctArrow l Y (s.diagram l Y) p.z)) := by
   apply coefficient_adjunct_transport l Y (s.diagram l Y) p.z p.c
   dsimp only [UniformizerChernNormalizationData.diagram]
-  exact completed_adjunct_square l Y s p
+  simpa only [CompletedRealization.singleUnitIso, id_eq] using
+    completed_adjunct_square l Y s p
 
 /-- The prescribed comparisons transport the model adjunct to the local coefficient image. -/
 theorem diagonalUniformizer_adjunctTransport

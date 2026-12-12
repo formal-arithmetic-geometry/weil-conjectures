@@ -406,11 +406,11 @@ theorem isIso_pullbackExchange_coordinateSliceTraitChangeHom_padicIntegers
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
     {B₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology
       (pullback (pullback.snd b D.toAffineLine) (Spec.map (CommRingCat.ofHom D.a)))) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val)
         (pullback (pullback.snd b D.toAffineLine) (Spec.map (CommRingCat.ofHom D.a)))))}
     (hB₀ : boundedConstructible _ B₀) :
     IsIso (((coordinateSliceTraitChangeHom hM b hb D).pullbackExchange
-      (Profinite.padicIntegersRingObj ℓ E.1)).app B₀) := by
+      (Profinite.padicIntegersRingObj ℓ E.val)).app B₀) := by
   have : Fact (ringChar D.κ ≠ ℓ) := ⟨D.ringChar_κ ▸ Fact.out⟩
   have := hM.locallyOfFiniteType
   have := hM.quasiCompact

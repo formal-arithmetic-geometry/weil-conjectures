@@ -67,7 +67,34 @@ structure AffineChart {V S : Scheme.{u}} (d : ℕ) (g : V ⟶ S)
     quotient (Ideal.Quotient.mk (s.ker.ideal U) b) = s.appLE U.val T.val sectionInto b
   regular : RingTheory.Sequence.IsRegular Γ(V, U.val) (List.ofFn x)
 
-set_option backward.isDefEq.respectTransparency false in
+/-- The zero section of affine space cuts out the image of the coordinate ideal. -/
+private theorem ker_homOfVector_zero_appTop {n : Type u} (T : Scheme.{u})
+    (hθ : Function.Surjective (MvPolynomial.eval₂Hom (AffineSpace n T ↘ T).appTop.hom
+      (AffineSpace.coord T))) :
+    RingHom.ker (AffineSpace.homOfVector (𝟙 T) (fun _ : n ↦ (0 : Γ(T, ⊤)))).appTop.hom =
+      (Ideal.span (Set.range (MvPolynomial.X : n → MvPolynomial n Γ(T, ⊤)))).map
+        (MvPolynomial.eval₂Hom (AffineSpace n T ↘ T).appTop.hom (AffineSpace.coord T)) := by
+  let π := AffineSpace n T ↘ T
+  let θ := MvPolynomial.eval₂Hom π.appTop.hom (AffineSpace.coord T)
+  let z := AffineSpace.homOfVector (𝟙 T) (fun _ : n ↦ (0 : Γ(T, ⊤)))
+  have hzero : z.appTop.hom.comp θ = MvPolynomial.eval (fun _ ↦ 0) := by
+    apply MvPolynomial.ringHom_ext
+    · intro a
+      simp only [RingHom.comp_apply, θ, MvPolynomial.eval₂Hom_C]
+      change (z ≫ π).appTop a = _
+      rw [MvPolynomial.eval_C]
+      change (AffineSpace.homOfVector (𝟙 T) _ ≫ π).appTop a = a
+      rw [AffineSpace.homOfVector_over]
+      rw [Scheme.Hom.id_appTop]
+      rfl
+    · intro j
+      simp [θ, z]
+  have hk : (RingHom.ker z.appTop.hom).comap θ =
+      Ideal.span (Set.range (MvPolynomial.X : n → MvPolynomial n Γ(T, ⊤))) := by
+    rw [RingHom.comap_ker, hzero, MvPolynomial.ker_eval]
+    simp
+  rw [← hk, Ideal.map_comap_of_surjective θ hθ]
+
 /-- Every point of the base has a centred affine étale chart whose coordinate ideal
 is the section kernel and whose coordinates form a regular sequence. -/
 theorem exists_affineChart {V S : Scheme.{u}} (d : ℕ) (g : V ⟶ S)
@@ -209,28 +236,11 @@ theorem exists_affineChart {V S : Scheme.{u}} (d : ℕ) (g : V ⟶ S)
         rw [hh]
         simpa only [CommRingCat.comp_apply, Iso.inv_hom_id_apply, map_zero]
           using congrArg T.topIso.inv (hxzero j.down)
-    have hzero : z.appTop.hom.comp θ = MvPolynomial.eval (fun _ ↦ 0) := by
-      apply MvPolynomial.ringHom_ext
-      · intro a
-        simp only [RingHom.comp_apply, θ, MvPolynomial.eval₂Hom_C]
-        change (z ≫ π).appTop a = _
-        rw [MvPolynomial.eval_C]
-        change (AffineSpace.homOfVector (𝟙 T.toScheme) _ ≫ π).appTop a = a
-        rw [AffineSpace.homOfVector_over]
-        rw [Scheme.Hom.id_appTop]
-        rfl
-      · intro j
-        simp [θ, z]
     have hzeroideal : RingHom.ker z.appTop.hom =
         (Ideal.span (Set.range
           (MvPolynomial.X : ULift.{u} (Fin d) →
             MvPolynomial (ULift.{u} (Fin d)) Γ(T.toScheme, ⊤)))).map θ := by
-      have hk : (RingHom.ker z.appTop.hom).comap θ =
-          Ideal.span (Set.range (MvPolynomial.X : ULift.{u} (Fin d) →
-            MvPolynomial (ULift.{u} (Fin d)) Γ(T.toScheme, ⊤))) := by
-        rw [RingHom.comap_ker, hzero, MvPolynomial.ker_eval]
-        simp
-      rw [← hk, Ideal.map_comap_of_surjective θ hθ.2]
+      exact ker_homOfVector_zero_appTop T.toScheme hθ.2
     apply isPullback_of_isClosedImmersion h z (𝟙 T.toScheme) e hcomm
     rw [Scheme.ker_of_isAffine, Scheme.IdealSheafData.comap_ofIdealTop, Scheme.ker_of_isAffine]
     congr 1

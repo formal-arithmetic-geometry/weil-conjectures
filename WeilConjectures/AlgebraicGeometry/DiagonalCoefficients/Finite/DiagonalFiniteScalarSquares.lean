@@ -66,9 +66,9 @@ private theorem finitePush_of_pointCopower {X Y : Scheme.{u}} (f : X ⟶ Y)
       (Mod (Sheaf (ProEt.topology X) Ab.{u + 1}) (condensedRingObj R X))) :
       IsIso ((derivedPushHom a f).app M) := by
     have : HasCoproduct (fun _ : I ↦ M) :=
-      (coefficientDerivedCoproducts R X I).has_colimit _
+      ((coefficientDerivedCoproducts R X).hasColimitsOfShape_discrete I).has_colimit _
     have : HasCoproduct (fun _ : I ↦ R((f)_*⟦R⟧).obj M) :=
-      (coefficientDerivedCoproducts R Y I).has_colimit _
+      ((coefficientDerivedCoproducts R Y).hasColimitsOfShape_discrete I).has_colimit _
     have : (Mod.comap (D := Sheaf (ProEt.topology Y) Ab.{u + 1})
         (coefficientMap a Y)).ReflectsIsomorphisms :=
       Mod.restrictionReflectsIsomorphisms _
@@ -305,20 +305,20 @@ private theorem integralPointBasis (l : ℕ) [Fact l.Prime]
     (E : PadicAlgCl.FiniteIntermediateField l) :
     ∃ n : ℕ, Nonempty (Mod.finiteFree (Profinite.continuousMapRingObj.{u} ℤ_[l]) n ≅
       (Mod.comap (integralMap l E)).obj
-        (Mod.regular (Profinite.padicIntegersRingObj.{u} l E.1))) := by
+        (Mod.regular (Profinite.padicIntegersRingObj.{u} l E.val))) := by
   classical
   let h : bottomField l ≤ E :=
-    show (⊥ : IntermediateField ℚ_[l] (PadicAlgCl l)) ≤ E.1 from bot_le
+    show (⊥ : IntermediateField ℚ_[l] (PadicAlgCl l)) ≤ E.val from bot_le
   obtain ⟨b⟩ := (cartesianCoefficients_finiteFree.{u} l h).1
-  let : Algebra (PadicAlgCl.integers l (bottomField l).1)
-      (PadicAlgCl.integers l E.1) := (finiteCoefficientIntegersMap l h).toAlgebra
+  let : Algebra (PadicAlgCl.integers l (bottomField l).val)
+      (PadicAlgCl.integers l E.val) := (finiteCoefficientIntegersMap l h).toAlgebra
   obtain ⟨θ, _⟩ := continuous_basis_iso.{u}
     ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _ |>.subtype_mk _)
     (finiteCoefficientDegree l h) b (integral_coordinates_continuous l h b)
   obtain ⟨e, eInt, _, heInt, _, _, _, _, q, z, _, _, hz, _⟩ :=
     Profinite.base_coefficient_condensed_identification.{u} l
   let z' : Profinite.continuousMapRingObj.{u} ℤ_[l] ≅
-      Profinite.padicIntegersRingObj.{u} l (bottomField l).1 :=
+      Profinite.padicIntegersRingObj.{u} l (bottomField l).val :=
     (Mon.forget _).mapIso z
   have hz' : z'.hom = integralMap l (bottomField l) := by
     ext T a
@@ -326,13 +326,13 @@ private theorem integralPointBasis (l : ℕ) [Fact l.Prime]
     apply ContinuousMap.ext
     intro x
     have hz₀ := hz T.unop a.down x
-    change _ = padicIntToIntegers l (bottomField l).1 (a.down x)
+    change _ = padicIntToIntegers l (bottomField l).val (a.down x)
     rw [← heInt]
     exact hz₀
   have hs : integralMap l E = z'.hom ≫ finiteCoefficientIntegersPointMap l h := by
     refine Eq.trans ?_ (congrArg
       (fun k : Profinite.continuousMapRingObj.{u} ℤ_[l] ⟶
-          Profinite.padicIntegersRingObj.{u} l (bottomField l).1 ↦
+          Profinite.padicIntegersRingObj.{u} l (bottomField l).val ↦
         k ≫ finiteCoefficientIntegersPointMap l h) hz'.symm)
     apply Sheaf.hom_ext
     apply NatTrans.ext
@@ -344,8 +344,8 @@ private theorem integralPointBasis (l : ℕ) [Fact l.Prime]
     intro x
     rfl
   let : IsMonHom z'.symm.hom := inferInstanceAs (IsMonHom z.inv.hom)
-  let : IsMonHom (Iso.refl (Profinite.padicIntegersRingObj.{u} l E.1)).hom :=
-    inferInstanceAs (IsMonHom (𝟙 (Profinite.padicIntegersRingObj.{u} l E.1)))
+  let : IsMonHom (Iso.refl (Profinite.padicIntegersRingObj.{u} l E.val)).hom :=
+    inferInstanceAs (IsMonHom (𝟙 (Profinite.padicIntegersRingObj.{u} l E.val)))
   have ez := Mod.freeRestrictedRegularIsoOfRingIso
     (finiteCoefficientIntegersPointMap l h) (integralMap l E)
     z'.symm (Iso.refl _) (by simpa only [Iso.refl_inv, Iso.symm_inv, Category.comp_id] using hs)
@@ -367,7 +367,7 @@ private theorem integralScalarComparison_isIso (l : ℕ) [Fact l.Prime]
       (Mod.extendScalars (coefficientMap (integralMap l E) T)) := by
     obtain ⟨e, _⟩ := pullback_basis_iso
       (Profinite.continuousMapRingObj.{u} ℤ_[l])
-      (Profinite.padicIntegersRingObj.{u} l E.1) (integralMap l E) n θ T
+      (Profinite.padicIntegersRingObj.{u} l E.val) (integralMap l E) n θ T
     exact finite_free_flat T _ _ _ n e
   let := hf
   let : HasColimitsOfSize.{u + 1, u + 1}
@@ -376,11 +376,11 @@ private theorem integralScalarComparison_isIso (l : ℕ) [Fact l.Prime]
   let : HasCoproducts.{u + 1}
       (Mod (Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
         (Profinite.continuousMapRingObj.{u} ℤ_[l])) :=
-    fun J ↦ HasColimitsOfShape.of_small.{u + 1, u + 1} _ (Discrete J)
+    .mk fun J ↦ HasColimitsOfShape.of_small.{u + 1, u + 1} _ (Discrete J)
   let I := ULift.{u + 1} (Fin n)
   let θ' : (∐ fun _ : I ↦ Mod.regular (Profinite.continuousMapRingObj.{u} ℤ_[l])) ≅
       (Mod.comap (integralMap l E)).obj
-        (Mod.regular (Profinite.padicIntegersRingObj.{u} l E.1)) :=
+        (Mod.regular (Profinite.padicIntegersRingObj.{u} l E.val)) :=
     Sigma.reindex Equiv.ulift
       (fun _ : Fin n ↦ Mod.regular (Profinite.continuousMapRingObj.{u} ℤ_[l])) ≪≫
         (biproduct.isoCoproduct _).symm ≪≫ θ
@@ -395,14 +395,14 @@ theorem diagonalFinite_scalarSquares
         (CondensedRing.lowerStar (Profinite.continuousMapRingObj.{u} ℤ_[l]) f),
       ∃ s : RestrictionSquare (integralMap l E) f R
           (canonicalDiagonalRightDerived
-            (CondensedRing.lowerStar (Profinite.padicIntegersRingObj.{u} l E.1) f)),
+            (CondensedRing.lowerStar (Profinite.padicIntegersRingObj.{u} l E.val) f)),
         IsIso ((s.mate (integralMap l E)).app
           (((DerivedCategory.singleFunctor _ 0).obj (zlLine l X))⟦(2 : ℤ)⟧))) ∧
     (∀ R : DiagonalRightDerived
-        (CondensedRing.lowerStar (Profinite.padicIntegersRingObj.{u} l E.1) f),
+        (CondensedRing.lowerStar (Profinite.padicIntegersRingObj.{u} l E.val) f),
       ∃ s : RestrictionSquare (padicIntegersRingObjToContinuousMapRingObj l E) f R
           (canonicalDiagonalRightDerived
-            (CondensedRing.lowerStar (Profinite.continuousMapRingObj.{u} E.1) f)),
+            (CondensedRing.lowerStar (Profinite.continuousMapRingObj.{u} E.val) f)),
         IsIso ((s.mate (padicIntegersRingObjToContinuousMapRingObj l E)).app
           (((DerivedCategory.singleFunctor _ 0).obj
             (spIntegralTwist X l E))⟦(2 : ℤ)⟧))) := by

@@ -54,12 +54,12 @@ variable {ℓ : ℕ} [Fact ℓ.Prime] {k' : Type u} [Field k'] [IsSepClosed k'] 
 theorem boundedConstructible_nearbyCycles_affineSpace_obj_padicSubfield (n : ℕ)
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
     {K₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology (affineSpaceModel k' n).total)
-      Ab.{u + 1}) (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1)
+      Ab.{u + 1}) (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val)
         (affineSpaceModel k' n).total))}
     (hK₀ : boundedConstructible _ K₀) :
-    boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.1)
+    boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.val)
       (traitStdSpecialFibre (𝔸(ULift.{u} (Fin n); trait k') ↘ trait k')).left)
-      (((affineSpaceModel k' n).geometric.nearbyCycles (Profinite.continuousMapRingObj E.1)).obj
+      (((affineSpaceModel k' n).geometric.nearbyCycles (Profinite.continuousMapRingObj E.val)).obj
         ((L(Mod.extendScalars (coefficientMap (padicIntegersRingObjToContinuousMapRingObj ℓ E)
           (affineSpaceModel k' n).total))).obj K₀)) := by
   let M := (affineSpaceModel k' n).geometric
@@ -71,9 +71,9 @@ theorem boundedConstructible_nearbyCycles_affineSpace_obj_padicSubfield (n : ℕ
   obtain ⟨m, hm⟩ := hK₀.1.1
   have : K₀.IsGE m := hm
   have h𝒪 := boundedConstructible_nearbyCycles_affineSpace_obj_padicIntegers n E hK₀
-  have hGE₁ := isGE_leftDerivedUpperStar_obj (Profinite.padicIntegersRingObj ℓ E.1) M.ε K₀ m
+  have hGE₁ := isGE_leftDerivedUpperStar_obj (Profinite.padicIntegersRingObj ℓ E.val) M.ε K₀ m
   have hpush₁ := isIso_derivedPushHom_app_padicIntegers_of_isGE ℓ E M.j
-    ((L((M.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj K₀) m
+    ((L((M.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj K₀) m
   obtain ⟨e₁⟩ := nonempty_extendScalars_nearbyCycles_iso
     (padicIntegersRingObjToContinuousMapRingObj ℓ E) M K₀
     (asIso ((derivedPushHom (padicIntegersRingObjToContinuousMapRingObj ℓ E) M.j).app _))
@@ -87,11 +87,11 @@ bounded constructible, so are those of `ℚ̄_ℓ ⊗ᴸ_E K₁`: they are `ℚ�
 theorem boundedConstructible_nearbyCycles_affineSpace_obj_padicAlgCl_of_padicSubfield (n : ℕ)
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
     {K₁ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology (affineSpaceModel k' n).total)
-      Ab.{u + 1}) (condensedRingObj (Profinite.continuousMapRingObj E.1)
+      Ab.{u + 1}) (condensedRingObj (Profinite.continuousMapRingObj E.val)
         (affineSpaceModel k' n).total))} (m : ℤ) [K₁.IsGE m]
-    (hK₁ : boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.1)
+    (hK₁ : boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.val)
       (traitStdSpecialFibre (𝔸(ULift.{u} (Fin n); trait k') ↘ trait k')).left)
-      (((affineSpaceModel k' n).geometric.nearbyCycles (Profinite.continuousMapRingObj E.1)).obj
+      (((affineSpaceModel k' n).geometric.nearbyCycles (Profinite.continuousMapRingObj E.val)).obj
         K₁)) :
     boundedConstructible (condensedRingObj (Profinite.padicAlgClRingObj ℓ)
       (traitStdSpecialFibre (𝔸(ULift.{u} (Fin n); trait k') ↘ trait k')).left)
@@ -104,9 +104,9 @@ theorem boundedConstructible_nearbyCycles_affineSpace_obj_padicAlgCl_of_padicSub
   have : QuasiSeparated M.j := inferInstanceAs
     (QuasiSeparated (pullback.fst (𝔸(ULift.{u} (Fin n); trait k') ↘ trait k')
       (traitGenericPoint k')))
-  have hGE₂ := isGE_leftDerivedUpperStar_obj (Profinite.continuousMapRingObj E.1) M.ε K₁ m
+  have hGE₂ := isGE_leftDerivedUpperStar_obj (Profinite.continuousMapRingObj E.val) M.ε K₁ m
   have hpush₂ := isIso_derivedPushHom_app_padicSubfieldRingObjToPadicAlgCl_of_isGE ℓ E M.j
-    ((L((M.ε)^*⟦Profinite.continuousMapRingObj E.1⟧)).obj K₁) m
+    ((L((M.ε)^*⟦Profinite.continuousMapRingObj E.val⟧)).obj K₁) m
   obtain ⟨e₂⟩ := nonempty_extendScalars_nearbyCycles_iso
     (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) M K₁
     (asIso ((derivedPushHom (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) M.j).app _))

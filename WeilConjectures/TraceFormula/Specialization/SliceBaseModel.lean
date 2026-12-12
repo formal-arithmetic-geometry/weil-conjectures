@@ -268,7 +268,8 @@ theorem isTraitModelOfBase_sliceBaseModel {q : M.total ⟶ trait k'}
       (pullback.snd b (traitSlice x)) (pullback.snd _ _) := by
   have hM := h.isTraitModelOver
   have hB := IsTraitModelOver.baseChange hM b hb (traitSlice x) (traitSlice_over x)
-  refine ⟨⟨hB.1, hB.2, hB.3, hB.4, hB.5⟩,
+  refine ⟨⟨hB.locallyOfFiniteType, hB.quasiCompact, hB.isSeparated, hB.isPullback_j,
+      hB.isPullback_i⟩,
     ⟨sliceBaseTotalMap hX hC b₀ hbe, rfl, sliceBaseTotalMap_hom hX hC b₀ hbe⟩, ?_⟩
   obtain ⟨u, hu, hu₁, hu₂⟩ := h.exists_openImmersion
   -- the coordinate `𝒳_η̄ ⟶ X ×_k Spec Ω ⟶ 𝔸¹_Ω` of the geometric generic fibre of `M`

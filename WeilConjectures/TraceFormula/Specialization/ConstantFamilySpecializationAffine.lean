@@ -373,10 +373,10 @@ theorem isIso_constantFamilySpecialization_app (L : Dᵇc(A.left)⟦Profinite.pa
     (show x ∈ (⊤ : A.left.Opens) from trivial)
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x : A.left ↦ ((U x : A.left.Opens) :
     Set A.left)) (fun x ↦ (U x).isOpen) (fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hxU x⟩)
-  let V (a : t) := overRestrict A (U a.1)
-  let g (a : t) : V a ⟶ A := overRestrictι A (U a.1)
+  let V (a : t) := overRestrict A (U a.val)
+  let g (a : t) : V a ⟶ A := overRestrictι A (U a.val)
   have hg (a : t) := siteIdeal_bot_map_appLE_le (g a).left ⊥
-  have hV (a : t) : IsAffine (V a).left := hU a.1
+  have hV (a : t) : IsAffine (V a).left := hU a.val
   have h (a : t) : IsIso (L(((deformationSpecialFibreMap (g a) (hg a) k').left)^*⟦
       Profinite.padicAlgClRingObj ℓ⟧).map
         ((constantFamilySpecialization k' (Profinite.padicAlgClRingObj ℓ) A).app L.obj)) := by

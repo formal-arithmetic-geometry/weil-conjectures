@@ -44,8 +44,8 @@ include hb in
 /-- Functions vanishing at `y` pull back along `B ⊂ F ⊂ C` to functions vanishing at `b`. -/
 lemma map_siteIdeal_le_ker_component :
     ∀ ⦃U' : B.left.AffineZariskiSite⦄ ⦃U : c.C.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ (j ≫ F.ι).left ⁻¹ᵁ U.1),
-      (y.left.ker.siteIdeal U).map ((j ≫ F.ι).left.appLE U.1 U'.1 hU).hom ≤
+      (hU : U'.val ≤ (j ≫ F.ι).left ⁻¹ᵁ U.val),
+      (y.left.ker.siteIdeal U).map ((j ≫ F.ι).left.appLE U.val U'.val hU).hom ≤
         b.left.ker.siteIdeal U' := by
   refine IdealSheafData.map_siteIdeal_le_of_comap_le _ ?_
   rw [IdealSheafData.comap_le_ker_iff, ← Over.comp_left, hb]

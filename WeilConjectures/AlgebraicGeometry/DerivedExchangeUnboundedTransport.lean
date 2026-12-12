@@ -25,6 +25,67 @@ namespace AlgebraicGeometry
 
 open Etale
 
+/-- A map of K-injective complexes inverted in the derived category is a quasi-isomorphism
+and a homotopy equivalence. -/
+private lemma quasiIso_and_isIso_quotient_map {X : Scheme.{u}}
+    {I₀ I : CochainComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) ℤ}
+    [I₀.IsKInjective] [I.IsKInjective] (a : I₀ ⟶ I)
+    [IsIso (DerivedCategory.Qh.map ((HomotopyCategory.quotient _ (.up ℤ)).map a))] :
+    QuasiIso a ∧ IsIso ((HomotopyCategory.quotient _ (.up ℤ)).map a) := by
+  have : QuasiIso a := by
+    rw [← DerivedCategory.isIso_Q_map_iff_quasiIso]
+    have hi := (DerivedCategory.quotientCompQhIso _).hom.naturality a
+    dsimp only [Functor.comp_map] at hi
+    have : IsIso ((DerivedCategory.quotientCompQhIso _).hom.app I₀ ≫
+        DerivedCategory.Q.map a) := by
+      rw [← hi]
+      infer_instance
+    exact IsIso.of_isIso_comp_left
+      ((DerivedCategory.quotientCompQhIso _).hom.app I₀) (DerivedCategory.Q.map a)
+  refine ⟨this, ?_⟩
+  have he := (CochainComplex.IsKInjective.quasiIso_iff a).mp inferInstance
+  rw [← HomotopyCategory.inverseImage_quotient_isomorphisms,
+    MorphismProperty.inverseImage_iff, MorphismProperty.isomorphisms.iff] at he
+  exact he
+
+/-- Transporting a derived map along a homotopy class through the inverse image
+factorization. -/
+private lemma mapDerivedCategoryFactorsh_hom_transport {X' X : Scheme.{u}} (g' : X' ⟶ X)
+    {A A' : HomotopyCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) (.up ℤ)}
+    {Z : DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1})}
+    {W : HomotopyCategory (Sheaf X'.smallEtaleTopology AddCommGrpCat.{u + 1}) (.up ℤ)}
+    (s₀ : Z ⟶ DerivedCategory.Qh.obj A) (s : Z ⟶ DerivedCategory.Qh.obj A') (φ : A ⟶ A')
+    (ha : s₀ ≫ DerivedCategory.Qh.map φ = s)
+    (ψ : (((g')^*[AddCommGrpCat.{u + 1}]).mapHomotopyCategory (.up ℤ)).obj A' ⟶ W) :
+    ((g')^*[AddCommGrpCat.{u + 1}]).mapDerivedCategory.map s₀ ≫
+      ((g')^*[AddCommGrpCat.{u + 1}]).mapDerivedCategoryFactorsh.hom.app A ≫
+      DerivedCategory.Qh.map
+        ((((g')^*[AddCommGrpCat.{u + 1}]).mapHomotopyCategory (.up ℤ)).map φ ≫ ψ) =
+    ((g')^*[AddCommGrpCat.{u + 1}]).mapDerivedCategory.map s ≫
+      ((g')^*[AddCommGrpCat.{u + 1}]).mapDerivedCategoryFactorsh.hom.app A' ≫
+      DerivedCategory.Qh.map ψ := by
+  rw [DerivedCategory.Qh.map_comp]
+  have ht := ((g')^*[AddCommGrpCat.{u + 1}]).mapDerivedCategoryFactorsh.hom.naturality φ
+  dsimp only [Functor.comp_map] at ht
+  rw [← reassoc_of% ht]
+  simp only [← Functor.map_comp, ← assoc, ha]
+
+/-- Precomposing with the inverse image of a homotopy class through the inverse image
+factorization. -/
+private lemma mapDerivedCategoryFactorsh_inv_comp {Y' Y : Scheme.{u}} (g : Y' ⟶ Y)
+    {A A' : HomotopyCategory (Sheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1}) (.up ℤ)}
+    (φ : A ⟶ A') {Z : DerivedCategory (Sheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1})}
+    (χ : DerivedCategory.Qh.obj A' ⟶ Z) :
+    DerivedCategory.Qh.map ((((g)^*[AddCommGrpCat.{u + 1}]).mapHomotopyCategory (.up ℤ)).map φ) ≫
+      ((g)^*[AddCommGrpCat.{u + 1}]).mapDerivedCategoryFactorsh.inv.app A' ≫
+        ((g)^*[AddCommGrpCat.{u + 1}]).mapDerivedCategory.map χ =
+    ((g)^*[AddCommGrpCat.{u + 1}]).mapDerivedCategoryFactorsh.inv.app A ≫
+      ((g)^*[AddCommGrpCat.{u + 1}]).mapDerivedCategory.map (DerivedCategory.Qh.map φ ≫ χ) := by
+  rw [Functor.map_comp]
+  have hs := ((g)^*[AddCommGrpCat.{u + 1}]).mapDerivedCategoryFactorsh.inv.naturality φ
+  dsimp only [Functor.comp_map] at hs
+  rw [← assoc, hs, assoc]
+
 /-- The bounded comparison formula implies the formula for arbitrary K-injective
 representatives of a bounded below derived object
 (Stacks, Tags 0736, 07A7, 070I, 070K). -/
@@ -140,9 +201,7 @@ lemma derivedExchangeUnboundedTransport
   let I₀ : CochainComplex C ℤ := P.obj.as
   let s₀ : DerivedCategory.Plus.ι.obj K ≅ DerivedCategory.Qh.obj (q.obj I₀) :=
     DerivedCategory.Plus.ι.mapIso (E.counitIso.symm.app K)
-  have : I₀.IsKInjective := by
-    dsimp only [I₀, P]
-    infer_instance
+  have : I₀.IsKInjective := by dsimp only [I₀, P]; infer_instance
   obtain ⟨n, hn⟩ : CochainComplex.plus C I₀ := by
     apply (HomotopyCategory.plus_quotient_obj_iff I₀).mp
     change HomotopyCategory.plus C (q.obj I₀)
@@ -155,24 +214,8 @@ lemma derivedExchangeUnboundedTransport
   have ha : s₀.hom ≫ DerivedCategory.Qh.map (q.map a) = s.hom := by
     rw [haₕ]
     simp
-  have : IsIso (DerivedCategory.Qh.map (q.map a)) := by
-    rw [haₕ]
-    infer_instance
-  have : QuasiIso a := by
-    rw [← DerivedCategory.isIso_Q_map_iff_quasiIso]
-    have hi := (DerivedCategory.quotientCompQhIso C).hom.naturality a
-    dsimp only [Functor.comp_map] at hi
-    have : IsIso ((DerivedCategory.quotientCompQhIso C).hom.app I₀ ≫
-        DerivedCategory.Q.map a) := by
-      rw [← hi]
-      infer_instance
-    exact IsIso.of_isIso_comp_left
-      ((DerivedCategory.quotientCompQhIso C).hom.app I₀) (DerivedCategory.Q.map a)
-  have : IsIso (q.map a) := by
-    have he := (CochainComplex.IsKInjective.quasiIso_iff a).mp inferInstance
-    rw [← HomotopyCategory.inverseImage_quotient_isomorphisms,
-      MorphismProperty.inverseImage_iff, MorphismProperty.isomorphisms.iff] at he
-    exact he
+  have : IsIso (DerivedCategory.Qh.map (q.map a)) := by rw [haₕ]; infer_instance
+  obtain ⟨_, _⟩ := quasiIso_and_isIso_quotient_map a
   let j₀ := (G'.mapHomologicalComplex (.up ℤ)).map a ≫ j
   have : QuasiIso j₀ := inferInstance
   dsimp only
@@ -188,21 +231,12 @@ lemma derivedExchangeUnboundedTransport
       G'.mapDerivedCategoryFactorsh.hom.app (q.obj I) ≫
       DerivedCategory.Qh.map (q'.map j) := by
     dsimp only [j₀]
-    rw [q'.map_comp, DerivedCategory.Qh.map_comp]
-    change G'.mapDerivedCategory.map s₀.hom ≫
-      G'.mapDerivedCategoryFactorsh.hom.app (q.obj I₀) ≫
-      DerivedCategory.Qh.map ((G'.mapHomotopyCategory (.up ℤ)).map (q.map a)) ≫
-      DerivedCategory.Qh.map (q'.map j) = _
-    have ht := G'.mapDerivedCategoryFactorsh.hom.naturality (q.map a)
-    dsimp only [Functor.comp_map] at ht
-    rw [← reassoc_of% ht]
-    simp only [← Functor.map_comp, ← assoc, ha]
+    rw [q'.map_comp]
+    exact mapDerivedCategoryFactorsh_hom_transport g' s₀.hom s.hom (q.map a) ha (q'.map j)
   have hh₀₂ : (G'.mapDerivedCategory.map s₀.hom ≫
       G'.mapDerivedCategoryFactorsh.hom.app (q.obj I₀) ≫
       DerivedCategory.Qh.map (q'.map j₀)) ≫ DerivedCategory.Qh.map h₀.2 =
-      DerivedCategory.Plus.ι.map (E'.counitIso.inv.app K') := by
-    rw [ht]
-    exact hh₂
+      DerivedCategory.Plus.ι.map (E'.counitIso.inv.app K') := by rw [ht]; exact hh₂
   have hb := bounded I₀ s₀ j₀ n h₀ hh₀₁ hh₀₂
   let U := DerivedCategory.Plus.ι.map (F.rightDerivedFunctorPlusUnith.app P ≫
     F.rightDerivedFunctorPlus.map (E.counitIso.hom.app K))
@@ -235,24 +269,10 @@ lemma derivedExchangeUnboundedTransport
       ((F.mapHomotopyCategory (.up ℤ)).map (q.map a)) ≫ χ := by
     simp only [χ₀, χ, h₀, Functor.map_comp, assoc]
   have hσ : DerivedCategory.Qh.map (qY.map b) ≫ σ = σ₀ := by
-    change DerivedCategory.Qh.map
-      ((G.mapHomotopyCategory (.up ℤ)).map
-        ((F.mapHomotopyCategory (.up ℤ)).map (q.map a))) ≫
-      (G.mapDerivedCategoryFactorsh.inv.app
-        ((F.mapHomotopyCategory (.up ℤ)).obj (q.obj I)) ≫
-        G.mapDerivedCategory.map χ) =
-      G.mapDerivedCategoryFactorsh.inv.app
-        ((F.mapHomotopyCategory (.up ℤ)).obj (q.obj I₀)) ≫ G.mapDerivedCategory.map χ₀
-    rw [hχ]
-    rw [Functor.map_comp]
-    have hs := G.mapDerivedCategoryFactorsh.inv.naturality
-      ((F.mapHomotopyCategory (.up ℤ)).map (q.map a))
-    dsimp only [Functor.comp_map] at hs
-    change DerivedCategory.Qh.map
-      ((G.mapHomotopyCategory (.up ℤ)).map
-        ((F.mapHomotopyCategory (.up ℤ)).map (q.map a))) ≫ _ = _
-    rw [← assoc, hs, assoc]
-    simp only [χ, Functor.map_comp]
+    have hs := mapDerivedCategoryFactorsh_inv_comp g
+      ((F.mapHomotopyCategory (.up ℤ)).map (q.map a)) χ
+    rw [← hχ] at hs
+    exact hs
   change σ ≫ DerivedCategory.Plus.ι.map
     ((Etale.derivedBaseChangeMapPlus B sq.toCommSq).app K) =
     DerivedCategory.Qh.map (qY.map e) ≫ χ'

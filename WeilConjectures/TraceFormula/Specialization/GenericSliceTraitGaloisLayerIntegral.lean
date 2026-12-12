@@ -78,14 +78,14 @@ lemma plusEtaleOrigin_extendScalars_integersModPow_of_boundedConstructible {ℓ 
     [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ) (n : ℕ) {Y : Scheme.{u}}
     [TopologicalSpace.NoetherianSpace Y]
     {C : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y))}
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y))}
     (hC : boundedConstructible _ C) :
     DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (integersModPow ℓ E.1 n))) Y
-      ((finiteCoefficientDerivedEquivalence Y (integersModPow ℓ E.1 n)).functor.obj
-        (L(Mod.extendScalars (integersModPowReduction Y ℓ E.1 n)).obj C)) :=
+      (ModuleCat.{u + 1} (ULift.{u + 1} (integersModPow ℓ E.val n))) Y
+      ((finiteCoefficientDerivedEquivalence Y (integersModPow ℓ E.val n)).functor.obj
+        (L(Mod.extendScalars (integersModPowReduction Y ℓ E.val n)).obj C)) :=
   (isEtaleOrigin_of_isConstructible _
-    (boundedConstructible_derivedExtendScalars_integersModPowReduction Y ℓ E.1 n C
+    (boundedConstructible_derivedExtendScalars_integersModPowReduction Y ℓ E.val n C
       hC)).plusEtaleOrigin
 
 end AlgebraicGeometry.ProEtale.CondensedRing
@@ -123,15 +123,15 @@ theorem isSplitMono_unit_toCartesian_generic_of_sliceTrait_padicIntegers
     [CompactSpace Y] [QuasiSeparatedSpace Y] [CompactSpace φ.cartesianModel.generic]
     [QuasiSeparatedSpace φ.cartesianModel.generic]
     (C : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y)))
     (hC : derivedCompleteIntegers ℓ E Y C) (m : ℤ) [C.IsGE m]
     (hred : ∀ n : ℕ, DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (integersModPow ℓ E.1 (n + 1)))) Y
-      ((finiteCoefficientDerivedEquivalence Y (integersModPow ℓ E.1 (n + 1))).functor.obj
-        (L(Mod.extendScalars (integersModPowReduction Y ℓ E.1 (n + 1))).obj C))) :
-    IsSplitMono ((derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1)
+      (ModuleCat.{u + 1} (ULift.{u + 1} (integersModPow ℓ E.val (n + 1)))) Y
+      ((finiteCoefficientDerivedEquivalence Y (integersModPow ℓ E.val (n + 1))).functor.obj
+        (L(Mod.extendScalars (integersModPowReduction Y ℓ E.val (n + 1))).obj C))) :
+    IsSplitMono ((derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val)
       φ.toCartesian.generic).unit.app
-        ((L((φ.cartesianModel.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj C)) := by
+        ((L((φ.cartesianModel.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj C)) := by
   have hsub := D.subsingleton_primeSpectrum ha₁ halg
   have hdeg := D.exists_finrank_eq_pow hp
   let := D.φ.toAlgebra

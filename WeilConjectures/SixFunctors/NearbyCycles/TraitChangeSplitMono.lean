@@ -122,26 +122,26 @@ theorem isSplitMono_pullbackExchange_app_of_isSplitMono_padicIntegers (φ : M.Ho
     [QuasiSeparatedSpace M.total] [CompactSpace X'] [QuasiSeparatedSpace X']
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
     (K₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y)))
     (n₀ : ℤ) [K₀.IsGE n₀]
     {B : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
       (condensedRingObj (Profinite.padicAlgClRingObj ℓ) Y))}
     (e : (L(Mod.extendScalars (coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E)
       Y))).obj ((L(Mod.extendScalars (coefficientMap
         (padicIntegersRingObjToContinuousMapRingObj ℓ E) Y))).obj K₀) ≅ B)
-    (h𝒪 : IsSplitMono ((L((M.i)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).map
+    (h𝒪 : IsSplitMono ((L((M.i)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).map
       ((Adjunction.exchangeRight
-        (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1) N.j)
-        (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1) M.j)
-        (pullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E.1) φ.commSq_j)).app
-          ((L((N.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj K₀)))) :
+        (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val) N.j)
+        (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val) M.j)
+        (pullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E.val) φ.commSq_j)).app
+          ((L((N.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj K₀)))) :
     IsSplitMono ((φ.pullbackExchange (Profinite.padicAlgClRingObj ℓ)).app B) := by
-  have hn₀ := isGE_leftDerivedUpperStar_obj (Profinite.padicIntegersRingObj ℓ E.1) N.ε K₀ n₀
+  have hn₀ := isGE_leftDerivedUpperStar_obj (Profinite.padicIntegersRingObj ℓ E.val) N.ε K₀ n₀
   have hE := isSplitMono_map_baseChangeMap_app_padicSubfield_of_padicIntegers ℓ E φ.commSq_j M.i
     _ n₀ hn₀ (by exact_mod_proofs h𝒪)
   have hnE := isGE_leftDerivedFunctor_extendScalars_obj
     (padicIntegersRingObjToContinuousMapRingObj ℓ E)
-    ((L((N.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj K₀) n₀
+    ((L((N.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj K₀) n₀
   have hA := isSplitMono_map_baseChangeMap_app_padicAlgCl_of_padicSubfield ℓ E φ.commSq_j M.i
     _ n₀ hnE (by exact_mod_proofs hE)
   have h := isSplitMono_map_app_of_two_pullIsos
@@ -173,19 +173,19 @@ theorem isSplitMono_pullbackExchange_app_of_unique_retractions (φ : M.Hom N f f
     [QuasiSeparatedSpace M.total] [CompactSpace X'] [QuasiSeparatedSpace X']
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
     (K₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y)))
     (hK₀ : derivedCompleteIntegers ℓ E Y K₀) (n₀ : ℤ) [K₀.IsGE n₀]
     {B : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
       (condensedRingObj (Profinite.padicAlgClRingObj ℓ) Y))}
     (e : (L(Mod.extendScalars (coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E)
       Y))).obj ((L(Mod.extendScalars (coefficientMap
         (padicIntegersRingObjToContinuousMapRingObj ℓ E) Y))).obj K₀) ≅ B)
-    (hT : HasUniqueTorsionRetractions ℓ E ((L((M.i)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).map
+    (hT : HasUniqueTorsionRetractions ℓ E ((L((M.i)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).map
       ((Adjunction.exchangeRight
-        (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1) N.j)
-        (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1) M.j)
-        (pullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E.1) φ.commSq_j)).app
-          ((L((N.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj K₀)))) :
+        (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val) N.j)
+        (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val) M.j)
+        (pullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E.val) φ.commSq_j)).app
+          ((L((N.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj K₀)))) :
     IsSplitMono ((φ.pullbackExchange (Profinite.padicAlgClRingObj ℓ)).app B) := by
   have h𝒪 :=
     isSplitMono_map_baseChangeMap_app_padicIntegers_of_hasUniqueTorsionRetractions ℓ E

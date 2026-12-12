@@ -97,7 +97,6 @@ private noncomputable def ringOne.{uC, vC, w} {C : Type uC} [Category.{vC} C]
        exact (G.obj.map f).hom.map_one |>.symm }⟩
 
 -- The exposed operation formulas require repeated reduction of the étale sheaf functors.
-set_option backward.isDefEq.respectTransparency false in
 
 /-- If the étale inverse image `f⁻¹` preserves finite limits, it lifts to sheaves of rings,
 compatibly with the forgetful functors (Stacks, Tag 00YV). -/
@@ -227,32 +226,35 @@ theorem etaleInverseImageRingLift (U V : Scheme.{u}) (f : U ⟶ V)
   have hs := ht prod.snd prod.snd (by
     dsimp only [q]
     rw [Category.assoc, prod.map_snd, ← Category.assoc, prodComparison_snd])
+  have key {P : Sheaf V.smallEtaleTopology (Type (u + 1))} (opV : P ⟶ X) (m : L.obj P ⟶ Y)
+      (h : opV ≫ (sheafForget V.smallEtaleTopology).map (ar.unit.app G) =
+        a.unit.app P ≫ R.map m) :
+      L.map opV = m ≫ er.hom.app G := by
+    apply (cancel_mono (er.inv.app G)).1
+    simp only [Category.assoc, er.hom_inv_id_app]
+    apply (a.homEquiv _ _).injective
+    change a.unit.app P ≫ R.map (L.map opV ≫ er.inv.app G) = a.unit.app P ≫ R.map m
+    have hn : a.unit.app P ≫ R.map (L.map opV) = opV ≫ a.unit.app X := a.unit_naturality opV
+    rw [R.map_comp, ← Category.assoc, hn, Category.assoc, ← hη]
+    exact h
+  have hfs (W : V.Etaleᵒᵖ) (x : (X ⨯ X).obj.obj W) :
+      (prod.fst : Y ⨯ Y ⟶ Y).hom.app (b.op.obj W) (t.hom.app W x) =
+        (ar.unit.app G).hom.app W ((prod.fst : X ⨯ X ⟶ X).hom.app W x) ∧
+      (prod.snd : Y ⨯ Y ⟶ Y).hom.app (b.op.obj W) (t.hom.app W x) =
+        (ar.unit.app G).hom.app W ((prod.snd : X ⨯ X ⟶ X).hom.app W x) :=
+    ⟨types_congr_hom (congrArg (fun k : X ⨯ X ⟶ R.obj Y ↦ k.hom.app W) hf) x,
+      types_congr_hom (congrArg (fun k : X ⨯ X ⟶ R.obj Y ↦ k.hom.app W) hs) x⟩
   refine ⟨ringAdd _ G, ringAdd _ (Lr.obj G), ringZero _ G,
     ringZero _ (Lr.obj G), ringNeg _ G, ringNeg _ (Lr.obj G),
     ringMul _ G, ringMul _ (Lr.obj G), ringOne _ G, ringOne _ (Lr.obj G),
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   all_goals try (intros; rfl)
-  · apply (cancel_mono (er.inv.app G)).1
-    change L.map (ringAdd _ G) ≫ er.inv.app G =
-      (q ≫ ringAdd _ (Lr.obj G) ≫ er.hom.app G) ≫ er.inv.app G
-    simp only [Category.assoc, er.hom_inv_id_app]
-    apply (a.homEquiv _ _).injective
-    change a.unit.app (X ⨯ X) ≫ R.map (L.map (ringAdd _ G) ≫ er.inv.app G) =
-      a.unit.app (X ⨯ X) ≫ R.map (q ≫ ringAdd _ (Lr.obj G))
-    have hn : a.unit.app (X ⨯ X) ≫ R.map (L.map (ringAdd _ G)) =
-        ringAdd _ G ≫ a.unit.app X := a.unit_naturality (ringAdd _ G)
-    rw [R.map_comp, R.map_comp, ← Category.assoc, hn, Category.assoc, ← hη]
+  · simp only [← Category.assoc]
+    refine key _ _ ?_
+    rw [R.map_comp, ← Category.assoc]
     change ringAdd _ G ≫ (sheafForget V.smallEtaleTopology).map (ar.unit.app G) =
       t ≫ R.map (ringAdd _ (Lr.obj G))
     ext W x
-    have hf' := types_congr_hom
-      (congrArg (fun k : X ⨯ X ⟶ R.obj Y ↦ k.hom.app W) hf) x
-    have hs' := types_congr_hom
-      (congrArg (fun k : X ⨯ X ⟶ R.obj Y ↦ k.hom.app W) hs) x
-    change (prod.fst : Y ⨯ Y ⟶ Y).hom.app (b.op.obj W) (t.hom.app W x) =
-      (ar.unit.app G).hom.app W ((prod.fst : X ⨯ X ⟶ X).hom.app W x) at hf'
-    change (prod.snd : Y ⨯ Y ⟶ Y).hom.app (b.op.obj W) (t.hom.app W x) =
-      (ar.unit.app G).hom.app W ((prod.snd : X ⨯ X ⟶ X).hom.app W x) at hs'
     change (ar.unit.app G).hom.app W
         (@Add.add (G.obj.obj W) inferInstance
           ((prod.fst : X ⨯ X ⟶ X).hom.app W x)
@@ -260,62 +262,23 @@ theorem etaleInverseImageRingLift (U V : Scheme.{u}) (f : U ⟶ V)
       @Add.add ((Lr.obj G).obj.obj (b.op.obj W)) inferInstance
         ((prod.fst : Y ⨯ Y ⟶ Y).hom.app (b.op.obj W) (t.hom.app W x))
         ((prod.snd : Y ⨯ Y ⟶ Y).hom.app (b.op.obj W) (t.hom.app W x))
-    rw [hf', hs']
+    rw [(hfs W x).1, (hfs W x).2]
     exact ((ar.unit.app G).hom.app W).hom.map_add _ _
-  · apply (cancel_mono (er.inv.app G)).1
-    change L.map (ringZero _ G) ≫ er.inv.app G =
-      (terminal.from _ ≫ ringZero _ (Lr.obj G) ≫ er.hom.app G) ≫ er.inv.app G
-    simp only [Category.assoc, er.hom_inv_id_app]
-    apply (a.homEquiv _ _).injective
-    change a.unit.app (⊤_ (Sheaf V.smallEtaleTopology (Type (u + 1)))) ≫
-      R.map (L.map (ringZero _ G) ≫ er.inv.app G) =
-      a.unit.app (⊤_ (Sheaf V.smallEtaleTopology (Type (u + 1)))) ≫
-        R.map (terminal.from _ ≫ ringZero _ (Lr.obj G))
-    have hn : a.unit.app (⊤_ (Sheaf V.smallEtaleTopology (Type (u + 1)))) ≫
-        R.map (L.map (ringZero _ G)) =
-        ringZero _ G ≫ a.unit.app ((sheafForget V.smallEtaleTopology).obj G) :=
-      a.unit_naturality (ringZero _ G)
-    rw [R.map_comp, R.map_comp, ← Category.assoc, hn, Category.assoc, ← hη]
+  · simp only [← Category.assoc]
+    refine key _ _ ?_
     ext W x
     exact ((ar.unit.app G).hom.app W).hom.map_zero
-  · apply (cancel_mono (er.inv.app G)).1
-    change L.map (ringNeg _ G) ≫ er.inv.app G =
-      (er.inv.app G ≫ ringNeg _ (Lr.obj G) ≫ er.hom.app G) ≫ er.inv.app G
-    simp only [Category.assoc, er.hom_inv_id_app]
-    apply (a.homEquiv _ _).injective
-    change a.unit.app ((sheafForget V.smallEtaleTopology).obj G) ≫
-      R.map (L.map (ringNeg _ G) ≫ er.inv.app G) =
-      a.unit.app ((sheafForget V.smallEtaleTopology).obj G) ≫
-        R.map (er.inv.app G ≫ ringNeg _ (Lr.obj G))
-    have hn : a.unit.app ((sheafForget V.smallEtaleTopology).obj G) ≫
-        R.map (L.map (ringNeg _ G)) =
-        ringNeg _ G ≫ a.unit.app ((sheafForget V.smallEtaleTopology).obj G) :=
-      a.unit_naturality (ringNeg _ G)
-    rw [R.map_comp, R.map_comp, ← Category.assoc, hn, Category.assoc]
-    rw [← hη, ← Category.assoc, ← hη]
+  · simp only [← Category.assoc]
+    refine key _ _ ?_
+    rw [R.map_comp, ← Category.assoc, ← hη]
     ext W x
     exact ((ar.unit.app G).hom.app W).hom.map_neg x
-  · apply (cancel_mono (er.inv.app G)).1
-    change L.map (ringMul _ G) ≫ er.inv.app G =
-      (q ≫ ringMul _ (Lr.obj G) ≫ er.hom.app G) ≫ er.inv.app G
-    simp only [Category.assoc, er.hom_inv_id_app]
-    apply (a.homEquiv _ _).injective
-    change a.unit.app (X ⨯ X) ≫ R.map (L.map (ringMul _ G) ≫ er.inv.app G) =
-      a.unit.app (X ⨯ X) ≫ R.map (q ≫ ringMul _ (Lr.obj G))
-    have hn : a.unit.app (X ⨯ X) ≫ R.map (L.map (ringMul _ G)) =
-        ringMul _ G ≫ a.unit.app X := a.unit_naturality (ringMul _ G)
-    rw [R.map_comp, R.map_comp, ← Category.assoc, hn, Category.assoc, ← hη]
+  · simp only [← Category.assoc]
+    refine key _ _ ?_
+    rw [R.map_comp, ← Category.assoc]
     change ringMul _ G ≫ (sheafForget V.smallEtaleTopology).map (ar.unit.app G) =
       t ≫ R.map (ringMul _ (Lr.obj G))
     ext W x
-    have hf' := types_congr_hom
-      (congrArg (fun k : X ⨯ X ⟶ R.obj Y ↦ k.hom.app W) hf) x
-    have hs' := types_congr_hom
-      (congrArg (fun k : X ⨯ X ⟶ R.obj Y ↦ k.hom.app W) hs) x
-    change (prod.fst : Y ⨯ Y ⟶ Y).hom.app (b.op.obj W) (t.hom.app W x) =
-      (ar.unit.app G).hom.app W ((prod.fst : X ⨯ X ⟶ X).hom.app W x) at hf'
-    change (prod.snd : Y ⨯ Y ⟶ Y).hom.app (b.op.obj W) (t.hom.app W x) =
-      (ar.unit.app G).hom.app W ((prod.snd : X ⨯ X ⟶ X).hom.app W x) at hs'
     change (ar.unit.app G).hom.app W
         (@Mul.mul (G.obj.obj W) inferInstance
           ((prod.fst : X ⨯ X ⟶ X).hom.app W x)
@@ -323,22 +286,10 @@ theorem etaleInverseImageRingLift (U V : Scheme.{u}) (f : U ⟶ V)
       @Mul.mul ((Lr.obj G).obj.obj (b.op.obj W)) inferInstance
         ((prod.fst : Y ⨯ Y ⟶ Y).hom.app (b.op.obj W) (t.hom.app W x))
         ((prod.snd : Y ⨯ Y ⟶ Y).hom.app (b.op.obj W) (t.hom.app W x))
-    rw [hf', hs']
+    rw [(hfs W x).1, (hfs W x).2]
     exact ((ar.unit.app G).hom.app W).hom.map_mul _ _
-  · apply (cancel_mono (er.inv.app G)).1
-    change L.map (ringOne _ G) ≫ er.inv.app G =
-      (terminal.from _ ≫ ringOne _ (Lr.obj G) ≫ er.hom.app G) ≫ er.inv.app G
-    simp only [Category.assoc, er.hom_inv_id_app]
-    apply (a.homEquiv _ _).injective
-    change a.unit.app (⊤_ (Sheaf V.smallEtaleTopology (Type (u + 1)))) ≫
-      R.map (L.map (ringOne _ G) ≫ er.inv.app G) =
-      a.unit.app (⊤_ (Sheaf V.smallEtaleTopology (Type (u + 1)))) ≫
-        R.map (terminal.from _ ≫ ringOne _ (Lr.obj G))
-    have hn : a.unit.app (⊤_ (Sheaf V.smallEtaleTopology (Type (u + 1)))) ≫
-        R.map (L.map (ringOne _ G)) =
-        ringOne _ G ≫ a.unit.app ((sheafForget V.smallEtaleTopology).obj G) :=
-      a.unit_naturality (ringOne _ G)
-    rw [R.map_comp, R.map_comp, ← Category.assoc, hn, Category.assoc, ← hη]
+  · simp only [← Category.assoc]
+    refine key _ _ ?_
     ext W x
     exact ((ar.unit.app G).hom.app W).hom.map_one
 

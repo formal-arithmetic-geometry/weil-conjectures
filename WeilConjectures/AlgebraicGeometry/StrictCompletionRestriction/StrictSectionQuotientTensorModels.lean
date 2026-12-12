@@ -81,9 +81,6 @@ set_option autoImplicit false
 set_option Elab.async false
 set_option genSizeOfSpec false
 set_option genInjectivity false
-set_option synthInstance.maxSize 4096
-set_option backward.isDefEq.respectTransparency true
-set_option backward.isDefEq.respectTransparency.types false
 universe u
 open CategoryTheory CategoryTheory.Limits Opposite
 open WeilConjectures
@@ -524,6 +521,37 @@ variable (X : Scheme.{u})
   (B : ℕᵒᵖ ⥤ Sheaf (Scheme.ProEt.topology X) CommRingCat.{u + 1})
   (ι : (Functor.const ℕᵒᵖ).obj R ⟶ B)
 
+/-- The coordinate maps of a presentation commute with the tower transitions. -/
+private theorem reductionModels_step
+    (T : Presentation.{u + 2, u + 1, u + 1} (SC (Scheme.ProEt.topology X) R))
+    (P : CC (Scheme.ProEt.topology X) R) (n : ℕ)
+    (c : ∀ n : ℕ, (T.tower.obj P).asFunctor.obj (op n) ⟶
+      (SheafOfModules.KFlatRoos.level.{u + 1, u, u + 1} B ι n).obj P)
+    (hcoord : ∀ (n : ℕ) (q : ℤ), (c n).f q =
+      (T.coordinates P n q).hom ≫
+        (biprod.fst : P.X q ⊞ P.X (q + 1) ⟶ P.X q) ≫
+        (SheafOfModules.KFlatRoos.tensorUnit.{u + 1, u, u + 1}
+          (ι.app (op n))).app (P.X q)) :
+    (T.tower.obj P).asFunctor.map (homOfLE (Nat.le_succ n)).op ≫ c n =
+      c (n + 1) ≫ SheafOfModules.KFlatRoos.transition B ι P n := by
+  ext i : 1
+  have ht := congrArg (fun f ↦ f ≫ biprod.fst ≫
+    (SheafOfModules.KFlatRoos.tensorUnit (ι.app (op n))).app (P.X i))
+      (T.transition P n i)
+  simp only [Category.assoc] at ht
+  erw [biprod.map_fst_assoc, Category.id_comp] at ht
+  have h := congrArg (fun η ↦ η.app (P.X i))
+    (SheafOfModules.KFlatRoos.tensorUnit_levelMap B ι n)
+  simp only [NatTrans.comp_app] at h
+  simp only [HomologicalComplex.comp_f, hcoord,
+    SheafOfModules.KFlatRoos.transition, NatTrans.mapHomologicalComplex_app_f]
+  change _ = (T.coordinates P (n + 1) i).hom ≫ biprod.fst ≫
+    (SheafOfModules.KFlatRoos.tensorUnit (ι.app (op (n + 1)))).app (P.X i) ≫
+    (SheafOfModules.siteSheafTensorRightMap
+      (SheafOfModules.KFlatRoos.levelMap B ι n)).app (P.X i)
+  erw [h]
+  exact ht
+
 -- Check the simultaneous normalization and all three representative equations together.
 private theorem reductionModels
     (T : Presentation.{u + 2, u + 1, u + 1} (SC (Scheme.ProEt.topology X) R))
@@ -681,25 +709,7 @@ private theorem reductionModels
     exact mapped_factor DerivedCategory.Q _ _ _ _ _ (T.reduction_unit_descent n P)
       ((Category.assoc _ _ _).trans hu)
   · intro n P hP
-    have hs : (T.tower.obj P).asFunctor.map (homOfLE (Nat.le_succ n)).op ≫ c P hP n =
-        c P hP (n + 1) ≫ SheafOfModules.KFlatRoos.transition B ι P n := by
-      ext i : 1
-      have ht := congrArg (fun f ↦ f ≫ biprod.fst ≫
-        (SheafOfModules.KFlatRoos.tensorUnit (ι.app (op n))).app (P.X i))
-          (T.transition P n i)
-      simp only [Category.assoc] at ht
-      erw [biprod.map_fst_assoc, Category.id_comp] at ht
-      have h := congrArg (fun η ↦ η.app (P.X i))
-        (SheafOfModules.KFlatRoos.tensorUnit_levelMap B ι n)
-      simp only [NatTrans.comp_app] at h
-      simp only [HomologicalComplex.comp_f, hcoord,
-        SheafOfModules.KFlatRoos.transition, NatTrans.mapHomologicalComplex_app_f]
-      change _ = (T.coordinates P (n + 1) i).hom ≫ biprod.fst ≫
-        (SheafOfModules.KFlatRoos.tensorUnit (ι.app (op (n + 1)))).app (P.X i) ≫
-        (SheafOfModules.siteSheafTensorRightMap
-          (SheafOfModules.KFlatRoos.levelMap B ι n)).app (P.X i)
-      erw [h]
-      exact ht
+    have hs := reductionModels_step X R B ι T P n (c P hP) (hcoord P hP)
     simp only [hmodel]
     exact mapped_composite_square DerivedCategory.Q _ _ _ _ _ _ _
       (T.reduction_step_descent n P) hs
@@ -737,7 +747,6 @@ end Assembly
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The normalized tensor identification of the section reductions, without the
 completion assertion. -/
 theorem strictSectionQuotientTensorModels (X : Scheme.{u})

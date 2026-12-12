@@ -157,6 +157,16 @@ private theorem literalBeta_transpose
   erw [Category.comp_id]
   exact h
 
+/-- A square of functor images commutes once it commutes before the functor up to `u`. -/
+private theorem map_square_of_inv_comp {C D : Type*} [Category C] [Category D] (R : C ⥤ D)
+    {A A' M M' N P : C} (u : A ≅ A') (σ : A ⟶ M) (z : M ⟶ M') (j : M' ⟶ N) (p : A' ⟶ P)
+    (β : P ⟶ N) (h : u.inv ≫ σ ≫ z ≫ j = p ≫ β) :
+    R.map σ ≫ R.map z ≫ R.map j = R.map u.hom ≫ R.map p ≫ R.map β := by
+  apply (cancel_epi (R.map u.inv)).mp
+  conv_rhs =>
+    rw [← R.map_comp_assoc, u.inv_hom_id, R.map_id, Category.id_comp]
+  simpa only [Functor.map_comp, Category.assoc] using congrArg R.map h
+
 /-- The scalar-adjunction mate is invariant under the two coefficient isomorphisms
 and the normalized presentations of ordinary direct image. The arrow on the right
 is the existing scalar mate over literal inverse-image ring sheaves. -/
@@ -332,17 +342,8 @@ theorem completedScalarMateCoefficientTransport
     rw [haX K]
   have hsquare : R.map σ ≫ tx.hom = sx.hom ≫
       R.map ((DerivedScalarMate.beta f χ).app (U.obj K)) := by
-    apply (cancel_epi (R.map u.inv)).mp
     simp only [sx, tx, Iso.trans_hom, Functor.mapIso_hom, Category.assoc]
-    change R.map u.inv ≫ R.map σ ≫
-        R.map (z.hom.app ((pbcDerivedExtend φX).obj K)) ≫
-        R.map (J.map (aX.hom.app K)) =
-      R.map u.inv ≫ R.map u.hom ≫
-        R.map ((proEtaleRingDerivedExtension χ).map (p.hom.app K)) ≫
-        R.map ((DerivedScalarMate.beta f χ).app (U.obj K))
-    conv_rhs =>
-      rw [← R.map_comp_assoc, u.inv_hom_id, R.map_id, Category.id_comp]
-    simpa only [Functor.map_comp, Category.assoc] using congrArg R.map hmate
+    exact map_square_of_inv_comp R u σ _ _ _ _ hmate
   let sq := r.app ((pbcDerivedExtend φY).obj (F.rightDerivedFunctor.obj K)) ≪≫ sx
   let tq := r.app (G.rightDerivedFunctor.obj ((pbcDerivedExtend φX).obj K)) ≪≫ tx
   have hsq : B.map ((pbcDerivedRestrict φY).map σ) ≫ tq.hom =

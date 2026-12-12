@@ -93,39 +93,40 @@ theorem exists_isIso_pullbackExchange_galoisLayerRestrict_of_integralModel
     (hC : boundedConstructible (condensedRingObj (Profinite.padicAlgClRingObj ℓ) N.generic)
       (L((N.ε)^*⟦Profinite.padicAlgClRingObj ℓ⟧).obj C))
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) N.generic))
+    (K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val)
+        N.generic))
     (e : (constructibleToPadicAlgCl N.generic ℓ E).obj
       ((boundedConstructibleExtendScalars N.generic ℓ E).obj K₀) ≅ ⟨_, hC⟩)
     (htors : boundedConstructible
-      (condensedRingObj (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1)) X')
+      (condensedRingObj (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val)) X')
       ((((N.toGenericWithSpecial N.i).galoisLayer h Ω).nearbyCycles
-        (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1))).obj
+        (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val))).obj
         (L((𝟙 N.generic)^*⟦Profinite.continuousMapRingObj.{u}
-          (integersResidueField ℓ E.1)⟧).obj
+          (integersResidueField ℓ E.val)⟧).obj
           ((Mod.extendScalars (coefficientMap
-            (Profinite.padicIntegersRingObjToResidueField ℓ E.1)
+            (Profinite.padicIntegersRingObjToResidueField ℓ E.val)
               N.generic)).leftDerivedFunctor.obj K₀.obj)))) :
     ∃ L' : FiniteGaloisIntermediateField L Ω,
       IsIso (((N.galoisLayerRestrict h Ω L'.toIntermediateField).pullbackExchange
         (Profinite.padicAlgClRingObj ℓ)).app C) := by
   have hC₀ := ObjectProperty.prop_of_iso _
-    ((finiteCoefficientDerivedEquivalence N.generic (integersResidueField ℓ E.1)).functor.mapIso
+    ((finiteCoefficientDerivedEquivalence N.generic (integersResidueField ℓ E.val)).functor.mapIso
       ((leftDerivedUpperStarId _ N.generic).app _).symm)
     (plusEtaleOrigin_extendScalars_residueField_of_boundedConstructible E K₀.property)
   obtain ⟨L', hL'⟩ := (N.toGenericWithSpecial N.i)
     |>.exists_isIso_pullbackExchange_galoisLayerRestrict_of_boundedConstructible h Ω
-      (integersResidueField ℓ E.1)
-      (fun M hM ↦ isUnit_natCast_integersResidueField_of_not_dvd E.1 (hdeg M hM)) _ hC₀ htors
+      (integersResidueField ℓ E.val)
+      (fun M hM ↦ isUnit_natCast_integersResidueField_of_not_dvd E.val (hdeg M hM)) _ hC₀ htors
   refine ⟨L', N.isIso_pullbackExchange_galoisLayerRestrict_padicAlgCl_of_integralModel h Ω ℓ C hC
     E K₀ e L' ?_⟩
   have h₁ := isIsoRestrictedExchange_galoisLayerRestrict_of_toGenericWithSpecial _ N h Ω
     L'.toIntermediateField _ hL'
   refine isIso_map_app_of_iso _ _
-    ((L(upperStar (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1))
+    ((L(upperStar (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val))
       (N.galoisLayerHom h L'.toIntermediateField).generic)).mapIso
-      ((leftDerivedUpperStarId (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1))
+      ((leftDerivedUpperStarId (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val))
         N.generic).app _) ≪≫
-    ((derivedUpperStarExtendScalarsIso (Profinite.padicIntegersRingObjToResidueField ℓ E.1)
+    ((derivedUpperStarExtendScalarsIso (Profinite.padicIntegersRingObjToResidueField ℓ E.val)
       (N.galoisLayerHom h L'.toIntermediateField).generic).app K₀.obj).symm) ?_
   transport_exact h₁
 
@@ -178,17 +179,18 @@ theorem exists_retraction_pullbackExchange_galoisLayerHom_of_integralModel
     (hC : boundedConstructible (condensedRingObj (Profinite.padicAlgClRingObj ℓ) N.generic)
       (L((N.ε)^*⟦Profinite.padicAlgClRingObj ℓ⟧).obj C))
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) N.generic))
+    (K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val)
+        N.generic))
     (e : (constructibleToPadicAlgCl N.generic ℓ E).obj
       ((boundedConstructibleExtendScalars N.generic ℓ E).obj K₀) ≅ ⟨_, hC⟩)
     (htors : boundedConstructible
-      (condensedRingObj (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1)) X')
+      (condensedRingObj (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val)) X')
       ((((N.toGenericWithSpecial N.i).galoisLayer h Ω).nearbyCycles
-        (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1))).obj
+        (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val))).obj
         (L((𝟙 N.generic)^*⟦Profinite.continuousMapRingObj.{u}
-          (integersResidueField ℓ E.1)⟧).obj
+          (integersResidueField ℓ E.val)⟧).obj
           ((Mod.extendScalars (coefficientMap
-            (Profinite.padicIntegersRingObjToResidueField ℓ E.1)
+            (Profinite.padicIntegersRingObjToResidueField ℓ E.val)
               N.generic)).leftDerivedFunctor.obj K₀.obj)))) :
     ∃ L' : FiniteGaloisIntermediateField L Ω,
       (∀ σ ∈ L'.toIntermediateField.fixingSubgroup,
@@ -214,7 +216,7 @@ theorem exists_retraction_pullbackExchange_galoisLayerHom_of_integralModel
 private theorem integralModel_induction (X : Scheme.{u}) [IsNoetherian X]
     (ℓ : ℕ) [Fact ℓ.Prime] (K : PadicAlgClConstructible X ℓ) {P : Prop}
     (step : ∀ (E : PadicAlgCl.FiniteIntermediateField ℓ)
-      (K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)),
+      (K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)),
       ((constructibleToPadicAlgCl X ℓ E).obj
         ((boundedConstructibleExtendScalars X ℓ E).obj K₀) ≅ K) → P) : P := by
   obtain ⟨E, K₀, ⟨e⟩⟩ := exists_padicAlgCl_iso_integralModel X ℓ K
@@ -237,15 +239,15 @@ theorem exists_retraction_pullbackExchange_galoisLayerHom_of_forall
       (L((N.ε)^*⟦Profinite.padicAlgClRingObj ℓ⟧).obj C))
     (htors : ∀ (E : PadicAlgCl.FiniteIntermediateField ℓ)
       (K₀ : DerivedCategory (Mod (Sheaf (ProEt.topology N.generic) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) N.generic))),
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) N.generic))),
       boundedConstructible _ K₀ → boundedConstructible
-        (condensedRingObj (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1)) X')
+        (condensedRingObj (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val)) X')
         ((((N.toGenericWithSpecial N.i).galoisLayer h Ω).nearbyCycles
-          (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1))).obj
+          (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val))).obj
           (L((𝟙 N.generic)^*⟦Profinite.continuousMapRingObj.{u}
-            (integersResidueField ℓ E.1)⟧).obj
+            (integersResidueField ℓ E.val)⟧).obj
             ((Mod.extendScalars (coefficientMap
-              (Profinite.padicIntegersRingObjToResidueField ℓ E.1)
+              (Profinite.padicIntegersRingObjToResidueField ℓ E.val)
                 N.generic)).leftDerivedFunctor.obj K₀)))) :
     ∃ L' : FiniteGaloisIntermediateField L Ω,
       (∀ σ ∈ L'.toIntermediateField.fixingSubgroup,

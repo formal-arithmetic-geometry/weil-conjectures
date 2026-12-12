@@ -83,26 +83,28 @@ of `Y` fixed by `Φ_Y`, for `Φ_X ≫ f = f ≫ Φ_Y`. -/
 noncomputable def fixedPointComp (hf : ΦX₁ ≫ f₁ = f₁ ≫ ΦY₁)
     (x : {x : RationalPoint X₁ // x ≫ ΦX₁ = x}) :
     {y : RationalPoint Y₁ // y ≫ ΦY₁ = y} :=
-  ⟨x.1 ≫ f₁, by rw [Category.assoc, ← hf, ← Category.assoc, x.2]⟩
+  ⟨x.val ≫ f₁, by rw [Category.assoc, ← hf, ← Category.assoc, x.property]⟩
 
 /-- The rational points of `X` fixed by `Φ_X` lying over a rational point `y` of `Y` fixed by
 `Φ_Y` are the rational points of the fibre `X ×_Y y` fixed by the restriction of `Φ_X`. -/
 noncomputable def fixedPointCompFibreEquiv (hf : ΦX₁ ≫ f₁ = f₁ ≫ ΦY₁)
     (y : {y : RationalPoint Y₁ // y ≫ ΦY₁ = y}) :
     {x : {x : RationalPoint X₁ // x ≫ ΦX₁ = x} // fixedPointComp hf x = y} ≃
-      {z : RationalPoint (pullback f₁ y.1) //
-        z ≫ fibreFrobenius f₁ hf 1 y.1 (comp_frobeniusIterate_one_of_comp_eq y.2) = z} where
-  toFun x := ⟨pullback.lift x.1.1 (𝟙 _) (by
+      {z : RationalPoint (pullback f₁ y.val) //
+        z ≫ fibreFrobenius f₁ hf 1 y.val (comp_frobeniusIterate_one_of_comp_eq y.property) = z}
+            where
+  toFun x := ⟨pullback.lift x.val.val (𝟙 _) (by
       rw [Category.id_comp]
-      exact congrArg Subtype.val x.2), pullback.hom_ext
+      exact congrArg Subtype.val x.property), pullback.hom_ext
     (by rw [Category.assoc, fibreFrobenius_fst, pullback.lift_fst_assoc, frobeniusIterate_one,
-      x.1.2, pullback.lift_fst])
+      x.val.property, pullback.lift_fst])
     (toPoint_ext _ _)⟩
-  invFun z := ⟨⟨z.1 ≫ pullback.fst f₁ y.1, comp_fst_comp_eq_of_comp_fibreFrobenius_eq hf _ z.2⟩,
+  invFun z := ⟨⟨z.val ≫ pullback.fst f₁ y.val, comp_fst_comp_eq_of_comp_fibreFrobenius_eq hf _
+      z.property⟩,
     Subtype.ext (by
       dsimp only [fixedPointComp]
       rw [Category.assoc, pullback.condition, ← Category.assoc,
-        toPoint_ext (z.1 ≫ pullback.snd f₁ y.1) (𝟙 _), Category.id_comp])⟩
+        toPoint_ext (z.val ≫ pullback.snd f₁ y.val) (𝟙 _), Category.id_comp])⟩
   left_inv x := Subtype.ext (Subtype.ext (pullback.lift_fst _ _ _))
   right_inv z := Subtype.ext (pullback.hom_ext (pullback.lift_fst _ _ _) (toPoint_ext _ _))
 
@@ -196,8 +198,8 @@ theorem trace_graphStalkMap_lowerShriekFrobeniusCoefficient [IsAlgClosed k] {k�
         (lowerShriekFrobeniusCoefficient ℓ ΦX ΦY hf ψ) y hy) =
       ∑ z : {z : RationalPoint (pullback f y) //
           z ≫ fibreFrobenius f hf 1 y (comp_frobeniusIterate_one_of_comp_eq hy) = z},
-        trace (Correspondence.graphStalkMap K ΦX ψ (z.1 ≫ pullback.fst f y)
-          (comp_fst_comp_eq_of_comp_fibreFrobenius_eq hf _ z.2)) := by
+        trace (Correspondence.graphStalkMap K ΦX ψ (z.val ≫ pullback.fst f y)
+          (comp_fst_comp_eq_of_comp_fibreFrobenius_eq hf _ z.property)) := by
   obtain ⟨k', _, _, _, Z₀, g₀, pZ, -, _, hZm⟩ :=
     hX.exists_isModelFrobenius_fibreFrobenius hY hf hfp h₀ one_ne_zero y
       (comp_frobeniusIterate_one_of_comp_eq hy)
@@ -232,7 +234,7 @@ theorem trace_graphStalkMap_lowerShriekFrobeniusCoefficient [IsAlgClosed k] {k�
       (relativeFrobenius f ΦX ΦY hf) (relativeFrobenius_snd ..) (relativeFrobenius_fst ..) hi hy
       hZ ψ), frobeniusCompactOperator_one,
     hfib k' Z₀ g₀ pZ hZm]
-  exact Finset.sum_congr rfl fun z _ ↦ trace_graphStalkMap_upperStar hi K ψ z.1 z.2
+  exact Finset.sum_congr rfl fun z _ ↦ trace_graphStalkMap_upperStar hi K ψ z.val z.property
 
 /-- **The trace formula along a morphism of models**: let `f : X ⟶ Y` be the base change of a
 morphism `f₀ : X₀ ⟶ Y₀` of models over the finite field `k₀`, commuting with the model Frobenii.
@@ -286,7 +288,8 @@ theorem traceFormulaHolds_of_fibres [IsAlgClosed k] {k₀ : Type u} [Field k₀]
     frobeniusCompactOperator_one, hYtf, ← Fintype.sum_fiberwise (fixedPointComp hf)]
   refine Finset.sum_congr rfl fun y _ ↦ ?_
   let := Fintype.ofEquiv _ (fixedPointCompFibreEquiv hf y)
-  rw [trace_graphStalkMap_lowerShriekFrobeniusCoefficient hX hY hf hfp h₀ y.1 y.2 (hfib y.1 y.2)]
+  rw [trace_graphStalkMap_lowerShriekFrobeniusCoefficient hX hY hf hfp h₀ y.val y.property (hfib
+      y.val y.property)]
   exact Fintype.sum_equiv (fixedPointCompFibreEquiv hf y).symm _ _ fun _ ↦ rfl
 
 end AlgebraicGeometry.ProEtale.CondensedRing

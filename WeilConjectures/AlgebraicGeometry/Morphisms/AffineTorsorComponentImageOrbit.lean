@@ -136,6 +136,50 @@ private theorem orbit_deck_cover
   dsimp only [e]
   simp
 
+/-- The restriction from a punctured spectrum of `C` to that of a subalgebra is surjective. -/
+private theorem resLE_basicOpen_surjective {H : CommRingCat.{u}} (C : Type u) [CommRing C]
+    [Algebra H C] [Module.Finite H C] (F : Subalgebra H C) (r : H)
+    (q : Scheme.Opens.toScheme (X := Spec (CommRingCat.of C))
+        (PrimeSpectrum.basicOpen (algebraMap H C r)) ⟶
+      Scheme.Opens.toScheme (X := Spec (CommRingCat.of F))
+        (PrimeSpectrum.basicOpen (algebraMap H F r)))
+    (he : q ≫ Scheme.Opens.ι _ =
+      Scheme.Opens.ι _ ≫ Spec.map (CommRingCat.ofHom F.val.toRingHom)) :
+    Function.Surjective q := by
+  have : Module.Finite F C := Module.Finite.of_restrictScalars_finite H F C
+  have : Algebra.IsIntegral F C := inferInstance
+  have hs := (algebraMap_isIntegral_iff (R := F) (A := C)).mpr
+    (inferInstance : Algebra.IsIntegral F C)
+  have hsur := hs.comap_surjective (fun a b h ↦ Subtype.ext h)
+  intro a
+  obtain ⟨c, hc⟩ := hsur a.val
+  have hcmem : c ∈ PrimeSpectrum.basicOpen (algebraMap H C r) := by
+    change algebraMap H C r ∉ c.asIdeal
+    have ha := a.property
+    change algebraMap H F r ∉ a.val.asIdeal at ha
+    rw [← hc] at ha
+    exact ha
+  refine ⟨⟨c, hcmem⟩, ?_⟩
+  apply Subtype.ext
+  have he' := congrArg (fun m ↦ m ⟨c, hcmem⟩) he
+  exact he'.trans hc
+
+/-- Precomposing with a surjective morphism does not change the range. -/
+private theorem range_eq_of_surjective_comp {A B D : Scheme.{u}} {q : A ⟶ B} (f : B ⟶ D)
+    (g : A ⟶ D) (hq : Function.Surjective q) (hqf : q ≫ f = g) :
+    Set.range f = Set.range g := by
+  ext z
+  constructor
+  · rintro ⟨c, hc⟩
+    obtain ⟨a, ha⟩ := hq c
+    refine ⟨a, ?_⟩
+    rw [← hqf, Hom.comp_apply, ha]
+    exact hc
+  · rintro ⟨a, ha⟩
+    refine ⟨q a, ?_⟩
+    rw [← Hom.comp_apply, hqf]
+    exact ha
+
 /-- Membership in one descended component is exactly membership in its label orbit. -/
 theorem affine_torsor_component_image_orbit
     (R H : CommRingCat.{u}) (g : R) (ι : R →+* H)
@@ -214,26 +258,8 @@ theorem affine_torsor_component_image_orbit
   let s := fixedSplitSectionOver p t k v w hk d δ hδ
   let A := fixedPunctureDescentAction R H g ι C G ρ hρone hρmul hne
     p T t k hk d δ hδ
-  have hq : Function.Surjective q := by
-    have : Module.Finite F C := Module.Finite.of_restrictScalars_finite H F C
-    have : Algebra.IsIntegral F C := inferInstance
-    have hs := (algebraMap_isIntegral_iff (R := F) (A := C)).mpr
-      (inferInstance : Algebra.IsIntegral F C)
-    have hsur := hs.comap_surjective (fun a b h ↦ Subtype.ext h)
-    intro a
-    obtain ⟨c, hc⟩ := hsur a.val
-    have hcmem : c ∈ PrimeSpectrum.basicOpen (algebraMap H C (ι g)) := by
-      change algebraMap H C (ι g) ∉ c.asIdeal
-      have ha := a.property
-      change algebraMap H F (ι g) ∉ a.val.asIdeal at ha
-      rw [← hc] at ha
-      exact ha
-    refine ⟨⟨c, hcmem⟩, ?_⟩
-    apply Subtype.ext
-    have he : q ≫ U.ι = i ≫ Spec.map (CommRingCat.ofHom F.val.toRingHom) :=
-      Hom.resLE_comp_ι _ _
-    have he' := congrArg (fun m ↦ m ⟨c, hcmem⟩) he
-    exact he'.trans hc
+  have hq : Function.Surjective q :=
+    resLE_basicOpen_surjective C F (ι g) q (Hom.resLE_comp_ι _ _)
   intro f _ hf hfx y a
   have hqf : q ≫ f = s x := by
     apply pullback.hom_ext
@@ -245,18 +271,8 @@ theorem affine_torsor_component_image_orbit
       dsimp only [q, v, i]
       rw [← Category.assoc, Hom.resLE_comp_ι, Category.assoc, ← Spec.map_comp]
       rfl
-  have hrange : Set.range f = Set.range (s x) := by
-    ext z
-    constructor
-    · rintro ⟨c, hc⟩
-      obtain ⟨a, ha⟩ := hq c
-      refine ⟨a, ?_⟩
-      rw [← hqf, Hom.comp_apply, ha]
-      exact hc
-    · rintro ⟨a, ha⟩
-      refine ⟨q a, ?_⟩
-      rw [← Hom.comp_apply, hqf]
-      exact ha
+  have hrange : Set.range f = Set.range (s x) :=
+    range_eq_of_surjective_comp f (s x) hq hqf
   let vg := fixedPunctureGeneric C (algebraMap H C (ι g)) hne
   have : Nonempty V := ⟨vg⟩
   have : IrreducibleSpace (Spec (CommRingCat.of C) : Scheme) := inferInstance

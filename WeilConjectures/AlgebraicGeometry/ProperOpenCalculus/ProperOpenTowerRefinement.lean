@@ -17,14 +17,51 @@ public import WeilConjectures.AlgebraicGeometry.ProperOpenCalculus.ProperOpenCal
 
 @[expose] public section
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 universe u v w
 
 open CategoryTheory CategoryTheory.Limits
 
 namespace AlgebraicGeometry.ProperOpenCalculus
+
+/-- The horizontal compatibility with the composite open immersions replaced by equal maps. -/
+private theorem horizontal_of_eq {A : Scheme.{u} → Prop} (C : ProperOpenCalculus.{u, v, w} A)
+    (U V E W Z F : {X : Scheme.{u} // A X})
+    (k : U.val ⟶ V.val) (l : V.val ⟶ E.val) (i : W.val ⟶ Z.val) (j : Z.val ⟶ F.val)
+    (r : U.val ⟶ W.val) (p : V.val ⟶ Z.val) (q : E.val ⟶ F.val)
+    (kl : U.val ⟶ E.val) (ij : W.val ⟶ F.val)
+    [IsOpenImmersion k] [IsOpenImmersion l] [IsOpenImmersion i] [IsOpenImmersion j]
+    [QuasiCompact k] [QuasiCompact l] [QuasiCompact i] [QuasiCompact j]
+    [IsOpenImmersion kl] [IsOpenImmersion ij] [QuasiCompact kl] [QuasiCompact ij]
+    [IsProper r] [IsProper p] [IsProper q]
+    (hkl : k ≫ l = kl) (hij : i ≫ j = ij)
+    (h₁ : k ≫ p = r ≫ i) (h₂ : l ≫ q = p ≫ j) (h : kl ≫ q = r ≫ ij) (M : C.obj U) :
+    (C.jComp W Z F i j ij hij).hom.app ((C.P U W r).obj M) ≫
+        (C.gamma U E W F kl r q ij h).hom.app M ≫
+        (C.P E F q).map ((C.jComp U V E k l kl hkl).inv.app M) =
+      (C.J Z F j).map ((C.gamma U V W Z k r p i h₁).hom.app M) ≫
+        (C.gamma V E Z F l p q j h₂).hom.app ((C.J U V k).obj M) := by
+  subst hkl hij
+  exact C.horizontal U V E W Z F k l i j r p q h₁ h₂ h M
+
+/-- The vertical compatibility with the composite proper maps replaced by equal maps. -/
+private theorem vertical_of_eq {A : Scheme.{u} → Prop} (C : ProperOpenCalculus.{u, v, w} A)
+    (U V W Z E F : {X : Scheme.{u} // A X})
+    (k : U.val ⟶ V.val) (i : W.val ⟶ Z.val) (j : E.val ⟶ F.val)
+    (r₁ : U.val ⟶ W.val) (r₂ : W.val ⟶ E.val) (p₁ : V.val ⟶ Z.val) (p₂ : Z.val ⟶ F.val)
+    (r₁₂ : U.val ⟶ E.val) (p₁₂ : V.val ⟶ F.val)
+    [IsOpenImmersion k] [IsOpenImmersion i] [IsOpenImmersion j]
+    [QuasiCompact k] [QuasiCompact i] [QuasiCompact j]
+    [IsProper r₁] [IsProper r₂] [IsProper p₁] [IsProper p₂] [IsProper r₁₂] [IsProper p₁₂]
+    (hr : r₁ ≫ r₂ = r₁₂) (hp : p₁ ≫ p₂ = p₁₂)
+    (h₁ : k ≫ p₁ = r₁ ≫ i) (h₂ : i ≫ p₂ = r₂ ≫ j) (h : k ≫ p₁₂ = r₁₂ ≫ j) (M : C.obj U) :
+    (C.J E F j).map ((C.pComp U W E r₁ r₂ r₁₂ hr).hom.app M) ≫
+        (C.gamma U V E F k r₁₂ p₁₂ j h).hom.app M ≫
+        (C.pComp V Z F p₁ p₂ p₁₂ hp).inv.app ((C.J U V k).obj M) =
+      (C.gamma W Z E F i r₂ p₂ j h₂).hom.app ((C.P U W r₁).obj M) ≫
+        (C.P Z F p₂).map ((C.gamma U V W Z k r₁ p₁ i h₁).hom.app M) := by
+  subst hr hp
+  exact C.vertical U V W Z E F k i j r₁ r₂ p₁ p₂ h₁ h₂ h M
 
 /-- A single refining binary tower commutes with its three refinement isomorphisms. -/
 theorem properOpen_tower_refinement {A : Scheme.{u} → Prop}
@@ -68,78 +105,31 @@ theorem properOpen_tower_refinement {A : Scheme.{u} → Prop}
   let kh := F.pComp V' V B r.rfg.hom T.p (r.rfg.hom ≫ T.p) rfl
   let kd := F.pComp V' B' B R.p r.rg.hom (r.rfg.hom ≫ T.p) r.p_comm.symm
   let gg := F.gamma U' V' Y B R.q R.cf.g (r.rfg.hom ≫ T.p) T.cg.i
-    (by rw [r.p_comm, ← Category.assoc, R.isPullback.w.symm,
-      Category.assoc, r.rg.i_hom])
+    (by rw [r.p_comm, ← Category.assoc, R.isPullback.w.symm, Category.assoc, r.rg.i_hom])
   have hh (M : F.obj X) :
       aT.hom.app ((F.P X X (𝟙 X.val)).obj M) ≫ ge.hom.app M ≫
         (F.P V' V r.rfg.hom).map (ar.inv.app M) =
-      (F.J U V T.q).map (ga.hom.app M) ≫ gf.hom.app ((F.J X U' R.cf.i).obj M) := by
-    have hh₀ := F.horizontal X U' V' X U V R.cf.i R.q T.cf.i T.q
-      (𝟙 X.val) r.rf.hom r.rfg.hom
-      (r.rf.i_hom.trans (Category.id_comp _).symm) r.q_comm
-      (by rw [Category.assoc, r.q_comm, ← Category.assoc, r.rf.i_hom,
-        Category.id_comp]) M
-    have transport (i : X.val ⟶ V.val) (j : X.val ⟶ V'.val)
-        [IsOpenImmersion i] [QuasiCompact i] [IsOpenImmersion j] [QuasiCompact j]
-        (hi : T.cf.i ≫ T.q = i) (hj : R.cf.i ≫ R.q = j) :
-        (F.jComp X U V T.cf.i T.q i hi).hom.app ((F.P X X (𝟙 X.val)).obj M) ≫
-          (F.gamma X V' X V j (𝟙 X.val) r.rfg.hom i
-            (by rw [← hi, ← hj, Category.assoc, r.q_comm,
-              ← Category.assoc, r.rf.i_hom, Category.id_comp])).hom.app M ≫
-          (F.P V' V r.rfg.hom).map
-            ((F.jComp X U' V' R.cf.i R.q j hj).inv.app M) =
-        (F.J U V T.q).map (ga.hom.app M) ≫
-          gf.hom.app ((F.J X U' R.cf.i).obj M) := by
-      subst i
-      subst j
-      exact hh₀
-    exact transport T.cfg.i R.cfg.i T.i_q R.i_q
+      (F.J U V T.q).map (ga.hom.app M) ≫ gf.hom.app ((F.J X U' R.cf.i).obj M) :=
+    horizontal_of_eq F X U' V' X U V R.cf.i R.q T.cf.i T.q (𝟙 X.val) r.rf.hom r.rfg.hom R.cfg.i
+      T.cfg.i R.i_q T.i_q (r.rf.i_hom.trans (Category.id_comp _).symm) r.q_comm
+      (r.rfg.i_hom.trans (Category.id_comp _).symm) M
   have hv₁ (N : F.obj U') :
       (F.J Y B T.cg.i).map (pt.hom.app N) ≫ gg.hom.app N ≫
         kh.inv.app ((F.J U' V' R.q).obj N) =
       gb.hom.app ((F.P U' U r.rf.hom).obj N) ≫
-        (F.P V B T.p).map (gf.hom.app N) := by
-    have hv₀ := F.vertical U' V' U V Y B R.q T.q T.cg.i r.rf.hom T.cf.g
-      r.rfg.hom T.p r.q_comm T.isPullback.w.symm
-      (by rw [← Category.assoc, r.q_comm, Category.assoc,
-        T.isPullback.w.symm, Category.assoc]) N
-    have transport (p : U'.val ⟶ Y.val) [IsProper p] (hp : r.rf.hom ≫ T.cf.g = p) :
-        (F.J Y B T.cg.i).map ((F.pComp U' U Y r.rf.hom T.cf.g p hp).hom.app N) ≫
-          (F.gamma U' V' Y B R.q p (r.rfg.hom ≫ T.p) T.cg.i
-            (by rw [← hp, ← Category.assoc, r.q_comm, Category.assoc,
-              T.isPullback.w.symm, Category.assoc])).hom.app N ≫
-          kh.inv.app ((F.J U' V' R.q).obj N) =
-        gb.hom.app ((F.P U' U r.rf.hom).obj N) ≫
-          (F.P V B T.p).map (gf.hom.app N) := by
-      subst p
-      exact hv₀
-    exact transport R.cf.g r.rf.hom_g
+        (F.P V B T.p).map (gf.hom.app N) :=
+    vertical_of_eq F U' V' U V Y B R.q T.q T.cg.i r.rf.hom T.cf.g r.rfg.hom T.p R.cf.g
+      (r.rfg.hom ≫ T.p) r.rf.hom_g rfl r.q_comm T.isPullback.w.symm
+      (by rw [r.p_comm, ← Category.assoc, R.isPullback.w.symm, Category.assoc, r.rg.i_hom]) N
   have hv₂ (N : F.obj U') :
       (F.J Y B T.cg.i).map ((F.pId Y).hom.app ((F.P U' Y R.cf.g).obj N)) ≫
           gg.hom.app N ≫ kd.inv.app ((F.J U' V' R.q).obj N) =
         gd.hom.app ((F.P U' Y R.cf.g).obj N) ≫
           (F.P B' B r.rg.hom).map (gc.hom.app N) := by
-    have hv₀ := F.vertical U' V' Y B' Y B R.q R.cg.i T.cg.i R.cf.g (𝟙 Y.val)
-      R.p r.rg.hom R.isPullback.w.symm
-      (r.rg.i_hom.trans (Category.id_comp _).symm)
-      (by rw [← Category.assoc, R.isPullback.w.symm, Category.assoc,
-        r.rg.i_hom, Category.comp_id]) N
-    have transport (p : U'.val ⟶ Y.val) (q : V'.val ⟶ B.val)
-        [IsProper p] [IsProper q] (hp : R.cf.g ≫ 𝟙 Y.val = p)
-        (hq : R.p ≫ r.rg.hom = q) :
-        (F.J Y B T.cg.i).map
-            ((F.pComp U' Y Y R.cf.g (𝟙 Y.val) p hp).hom.app N) ≫
-          (F.gamma U' V' Y B R.q p q T.cg.i
-            (by rw [← hp, ← hq, ← Category.assoc, R.isPullback.w.symm,
-              Category.assoc, r.rg.i_hom, Category.comp_id])).hom.app N ≫
-          (F.pComp V' B' B R.p r.rg.hom q hq).inv.app ((F.J U' V' R.q).obj N) =
-        gd.hom.app ((F.P U' Y R.cf.g).obj N) ≫
-          (F.P B' B r.rg.hom).map (gc.hom.app N) := by
-      subst p
-      subst q
-      exact hv₀
-    simpa only [F.pRight] using
-      transport R.cf.g (r.rfg.hom ≫ T.p) (Category.comp_id _) r.p_comm.symm
+    simpa only [F.pRight] using vertical_of_eq F U' V' Y B' Y B R.q R.cg.i T.cg.i R.cf.g
+      (𝟙 Y.val) R.p r.rg.hom R.cf.g (r.rfg.hom ≫ T.p) (Category.comp_id _) r.p_comm.symm
+      R.isPullback.w.symm (r.rg.i_hom.trans (Category.id_comp _).symm)
+      (by rw [r.p_comm, ← Category.assoc, R.isPullback.w.symm, Category.assoc, r.rg.i_hom]) N
   let ta (M : F.obj X) := (F.J X U T.cf.i).map ((F.pId X).inv.app M) ≫ ga.hom.app M
   let td (N : F.obj Y) := (F.J Y B T.cg.i).map ((F.pId Y).inv.app N) ≫ gd.hom.app N
   let te (M : F.obj X) := (F.J X V T.cfg.i).map ((F.pId X).inv.app M) ≫ ge.hom.app M
@@ -169,8 +159,7 @@ theorem properOpen_tower_refinement {A : Scheme.{u} → Prop}
       ((F.pId Y).hom.app ((F.P U' Y R.cf.g).obj N)))).mp
     apply (cancel_mono (kd.inv.app ((F.J U' V' R.q).obj N))).mp
     dsimp only [td]
-    simp only [Category.assoc, Iso.hom_inv_id_app, Functor.comp_obj,
-      Category.comp_id]
+    simp only [Category.assoc, Iso.hom_inv_id_app, Functor.comp_obj, Category.comp_id]
     simp only [← Category.assoc, ← Functor.map_comp, Iso.hom_inv_id_app,
       Functor.id_obj, CategoryTheory.Functor.map_id, Category.id_comp]
     simpa only [Category.assoc] using hv₂ N
@@ -183,8 +172,7 @@ theorem properOpen_tower_refinement {A : Scheme.{u} → Prop}
           kd.hom.app ((F.J U' V' R.q).obj N) := by
     rw [← hv₂']
     apply (cancel_mono (kh.inv.app ((F.J U' V' R.q).obj N))).mp
-    simp only [Category.assoc, Iso.hom_inv_id_app, Functor.comp_obj,
-      Category.comp_id]
+    simp only [Category.assoc, Iso.hom_inv_id_app, Functor.comp_obj, Category.comp_id]
     exact (hv₁ N).symm
   have core (M : F.obj X) :
       gb.hom.app ((F.J X U T.cf.i).obj M) ≫
