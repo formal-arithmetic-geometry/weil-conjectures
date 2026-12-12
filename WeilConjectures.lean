@@ -11565,6 +11565,7 @@ public import WeilConjectures.AlgebraicGeometry.QuotientChange.InternalScalarMat
 public import WeilConjectures.AlgebraicGeometry.QuotientChange.NormalizedScalarRestrictionPush
 public import WeilConjectures.AlgebraicGeometry.QuotientChange.NormalizedScalarSectionFamily
 public import WeilConjectures.AlgebraicGeometry.QuotientChange.ScalarGeometricExchangeRectangle
+public import WeilConjectures.AlgebraicGeometry.QuotientChange.ScalarProjectionDualizable
 public import WeilConjectures.AlgebraicGeometry.QuotientChange.ScalarPullbackSquareCoherence
 public import WeilConjectures.AlgebraicGeometry.QuotientFibreLimitTransfer
 public import WeilConjectures.AlgebraicGeometry.QuotientFirstFactorImageOpen
@@ -15083,7 +15084,6 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.Dualizable
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.DualizableProjectiveUnit
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.DualizableProjectiveUnitPerfect
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.DualizableShortExact
-public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.DualizableShortExactIndependent
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.DualizableSingle
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.DualizableTransfer
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.Equivalence
@@ -18361,6 +18361,7 @@ public import WeilConjectures.Mathlib.CategoryTheory.Functor.KanExtension.Adjunc
 public import WeilConjectures.Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
 public import WeilConjectures.Mathlib.CategoryTheory.Functor.KanExtension.Preserves
 public import WeilConjectures.Mathlib.CategoryTheory.Functor.MapCancelMono
+public import WeilConjectures.Mathlib.CategoryTheory.Functor.ReflectsIso.Basic
 public import WeilConjectures.Mathlib.CategoryTheory.Functor.ReflectsIso.Exact
 public import WeilConjectures.Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
 public import WeilConjectures.Mathlib.CategoryTheory.Functor.SquareTransport
@@ -23992,8 +23993,6 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Homology
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.IndConstructibleExact
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.IndConstructibleGrothendieck
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.IndConstructibleHeart
-public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.IntegersModPowDualizable
-public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.IntegersModPowProjection
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Integral.IntegralConstructibleNakayama
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Integral.IntegralDerivedCoefficientData
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Integral.IntegralExchangeReduction

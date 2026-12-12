@@ -11,8 +11,7 @@ public import
   WeilConjectures.CategoryTheory.ProEtaleCoefficients.InternalModuleSectionwiseShortExact
 public import Mathlib.CategoryTheory.Abelian.ShortExact
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.PushResidueInputs
-public import
-  WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.DualizableShortExactIndependent
+public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.DualizableShortExact
 
 /-! # Dualizability of the residue coefficient over the integral coefficient -/
 
@@ -108,7 +107,7 @@ theorem isDualizable_residueReduction (T : Scheme.{u}) :
     apply ShortExact.reflects_shortExact_of_faithful
       (Mod.forget (condensedRingObj R T))
     exact shortExact_padicIntegersRegularEnd T ℓ E ϖ hϖ
-  have h := DerivedCategory.isDualizable_singleFunctor_obj_of_shortExact_independent hs
+  have h := DerivedCategory.isDualizable_singleFunctor_obj_of_shortExact hs
     (show IsDualizable (𝟙_ (QuotientChange.Modules
       (Profinite.padicIntegersRingObj ℓ E) T)) from ⟨inferInstance⟩)
     (show IsDualizable (𝟙_ (QuotientChange.Modules

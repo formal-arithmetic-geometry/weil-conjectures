@@ -6,7 +6,7 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ResidueDualizable
-public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.IntegersModPowProjection
+public import WeilConjectures.AlgebraicGeometry.QuotientChange.ScalarProjectionDualizable
 import all WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ResidueDualizable
 
 /-! # Residue coefficient direct-image comparison -/
@@ -45,9 +45,9 @@ noncomputable def pullComparison :
       (Profinite.continuousMapRingObj (integersResidueField ℓ E))
       (residueIntegralMonObj ℓ E) (integralComm ℓ E)
       (residueMonObj ℓ E) (residueComm ℓ E)
-      (fun T ↦ IntegersModPowProjection.sectionDerived
+      (fun T ↦ QuotientChange.hasDerivedCategoryModules
         (Profinite.padicIntegersRingObj ℓ E) T)
-      (fun T ↦ IntegersModPowProjection.sectionDerived
+      (fun T ↦ QuotientChange.hasDerivedCategoryModules
         (Profinite.continuousMapRingObj (integersResidueField ℓ E)) T)
       (Profinite.padicIntegersRingObjToResidueField ℓ E)
       (inferInstance : IsMonHom (Profinite.padicIntegersRingObjToResidueField ℓ E))
@@ -68,9 +68,9 @@ theorem pullComparison_normalized :
       (Profinite.continuousMapRingObj (integersResidueField ℓ E))
       (residueIntegralMonObj ℓ E) (integralComm ℓ E)
       (residueMonObj ℓ E) (residueComm ℓ E)
-      (fun T ↦ IntegersModPowProjection.sectionDerived
+      (fun T ↦ QuotientChange.hasDerivedCategoryModules
         (Profinite.padicIntegersRingObj ℓ E) T)
-      (fun T ↦ IntegersModPowProjection.sectionDerived
+      (fun T ↦ QuotientChange.hasDerivedCategoryModules
         (Profinite.continuousMapRingObj (integersResidueField ℓ E)) T)
       (Profinite.padicIntegersRingObjToResidueField ℓ E)
       (inferInstance : IsMonHom (Profinite.padicIntegersRingObjToResidueField ℓ E))
@@ -94,9 +94,9 @@ noncomputable def ambientComparison :
       (Profinite.continuousMapRingObj (integersResidueField ℓ E))
       (residueIntegralMonObj ℓ E) (integralComm ℓ E)
       (residueMonObj ℓ E) (residueComm ℓ E)
-      (fun T ↦ IntegersModPowProjection.sectionDerived
+      (fun T ↦ QuotientChange.hasDerivedCategoryModules
         (Profinite.padicIntegersRingObj ℓ E) T)
-      (fun T ↦ IntegersModPowProjection.sectionDerived
+      (fun T ↦ QuotientChange.hasDerivedCategoryModules
         (Profinite.continuousMapRingObj (integersResidueField ℓ E)) T)
       (Profinite.padicIntegersRingObjToResidueField ℓ E)
       (inferInstance : IsMonHom (Profinite.padicIntegersRingObjToResidueField ℓ E))
@@ -117,14 +117,14 @@ noncomputable def ambientComparison :
   refine NatIso.ofComponents (fun K => ?_) (fun {K L} q => ?_)
   · have hp : IsIso (QuotientChange.scalarProjection
         (Profinite.padicIntegersRingObjToResidueField ℓ E) f K) :=
-      IntegersModPowProjection.scalarProjection_isIso _ _ _
+      QuotientChange.isIso_scalarProjection_of_isDualizable _ _ _
         (isDualizable_residueReduction ℓ E Y)
     have hr := ((@QuotientChange.internal_scalar_mate_projection.{u}
       (Profinite.padicIntegersRingObj ℓ E)
       (Profinite.continuousMapRingObj (integersResidueField ℓ E))
       (residueIntegralMonObj ℓ E) (integralComm ℓ E)
       (residueMonObj ℓ E) (residueComm ℓ E)
-      (fun T ↦ IntegersModPowProjection.sectionDerived
+      (fun T ↦ QuotientChange.hasDerivedCategoryModules
         (Profinite.padicIntegersRingObj ℓ E) T)
       (Profinite.padicIntegersRingObjToResidueField ℓ E)
       (inferInstance : IsMonHom (Profinite.padicIntegersRingObjToResidueField ℓ E))

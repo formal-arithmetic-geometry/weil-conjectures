@@ -10,6 +10,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Localizi
 public import WeilConjectures.AlgebraicGeometry.ChosenCartesianSquare
 import WeilConjectures.SixFunctors.ProEtale.ModuleObject.BaseChangeTheorems.SmoothPadicAlgCl
 import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ResidueFieldTransportSection
+import WeilConjectures.Mathlib.CategoryTheory.Functor.ReflectsIso.Basic
 
 /-! # Residue-field comparison for finite base change -/
 
@@ -19,19 +20,6 @@ universe u
 
 open CategoryTheory Limits
 open scoped CategoryTheory.Obj
-
-namespace CategoryTheory
-
-/-- A functor reflecting isomorphisms detects an arrow isomorphic to an invertible arrow. -/
-theorem isIso_of_reflected_arrowIso {C D : Type*} [Category C] [Category D]
-    (F : C ⥤ D) [F.ReflectsIsomorphisms]
-    {A B : C} (f : A ⟶ B) {A' B' : D} {g : A' ⟶ B'}
-    (e : Nonempty (Arrow.mk (F.map f) ≅ Arrow.mk g)) (hg : IsIso g) : IsIso f := by
-  have hm : IsIso (F.map f) :=
-    ((MorphismProperty.isomorphisms D).arrow_mk_iso_iff e.some).mpr hg
-  exact isIso_of_reflects_iso f F
-
-end CategoryTheory
 
 namespace AlgebraicGeometry.ProEtale
 

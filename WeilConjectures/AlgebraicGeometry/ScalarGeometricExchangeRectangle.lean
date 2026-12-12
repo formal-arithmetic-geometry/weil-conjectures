@@ -73,6 +73,22 @@ def mateRouteLeft
     cb.obj (T₀.obj (rf.obj J)) ⟶ rgb.obj (T₃.obj (a.obj J)) :=
   cb.map (r.app J) ≫ eb.app (T₁.obj J) ≫ rgb.map (la.app J)
 
+/-- The left route of a square of mates is invertible when its three components are. -/
+theorem isIso_mateRouteLeft
+    {A₀ A₁ A₃ B₀ B₁ B₂ B₃ : Type*}
+    [Category* A₀] [Category* A₁] [Category* A₃]
+    [Category* B₀] [Category* B₁] [Category* B₂] [Category* B₃]
+    {rf : A₁ ⥤ A₀} {T₀ : A₀ ⥤ B₀} {T₁ : A₁ ⥤ B₁}
+    {rfb : B₁ ⥤ B₀} {ab : B₁ ⥤ B₃} {rgb : B₃ ⥤ B₂}
+    {a : A₁ ⥤ A₃} {T₃ : A₃ ⥤ B₃}
+    (cb : B₀ ⥤ B₂) (r : rf ⋙ T₀ ⟶ T₁ ⋙ rfb)
+    (eb : rfb ⋙ cb ⟶ ab ⋙ rgb) (la : T₁ ⋙ ab ⟶ a ⋙ T₃) (J : A₁)
+    (hr : IsIso (r.app J)) (he : IsIso (eb.app (T₁.obj J)))
+    (hl : IsIso (la.app J)) : IsIso (mateRouteLeft cb r eb la J) := by
+  unfold mateRouteLeft
+  exact IsIso.comp_isIso' (@Functor.map_isIso _ _ _ _ _ _ _ _ hr)
+    (IsIso.comp_isIso' he (@Functor.map_isIso _ _ _ _ _ _ _ _ hl))
+
 /-- The right route in a square of mates, with endpoint types kept abstract. -/
 def mateRouteRight
     {A₀ A₁ A₂ A₃ B₀ B₂ B₃ : Type*}
