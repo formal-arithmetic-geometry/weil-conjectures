@@ -22,8 +22,8 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace AlgebraicGeometry.Etale.SfP1Transport
 
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 /-- The base-change equation for the splitting trace identifies the two chart
 traces with the coordinate traces of the explicitly transported trace. -/

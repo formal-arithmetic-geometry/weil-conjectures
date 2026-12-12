@@ -169,8 +169,8 @@ theorem constantSingleSectionUnits_eq {X Y : Scheme.{u}}
 
 end Generic
 
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 attribute [local instance 20000] SymmetricCategory.toBraidedCategory
 attribute [local instance 40000] Preadditive.preadditiveHasZeroMorphisms
 attribute [local instance 30000] Abelian.toPreadditive

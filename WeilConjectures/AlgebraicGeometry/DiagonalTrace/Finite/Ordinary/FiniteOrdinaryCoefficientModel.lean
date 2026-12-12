@@ -18,9 +18,8 @@ set_option cleanup.letToHave false
 set_option genSizeOf false
 set_option genInjectivity false
 set_option synthInstance.maxSize 4096
-set_option linter.auxLemma false in
-attribute [local instance 100000] AlgebraicGeometry.Etale.DerivedCategoryModule._proof_1
-  AlgebraicGeometry.Etale.DerivedCategoryModule._proof_2
+attribute [local instance 100000] AlgebraicGeometry.Etale.DerivedCategoryModule.hasSheafify
+  AlgebraicGeometry.Etale.DerivedCategoryModule.isGrothendieckAbelian
 universe u
 open CategoryTheory CategoryTheory.Limits
 namespace AlgebraicGeometry.ProEtale.DiagonalTrace

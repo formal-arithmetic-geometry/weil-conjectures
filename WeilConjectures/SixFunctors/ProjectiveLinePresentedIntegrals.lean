@@ -48,8 +48,8 @@ private theorem ordinary_supported_map_eq
           (SfP1Transport.supportedMap A N hA S κ) := by
   with_unfolding_all exact Eq.refl (ordinaryFiniteP1DiagonalSupportedMap A N hA S a κ)
 
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 attribute [local irreducible] DerivedCategory HasDerivedCategory.ofIsGrothendieckAbelian
   HasDerivedCategory.ofHasKInjectiveResolutions Functor.rightDerivedFunctor

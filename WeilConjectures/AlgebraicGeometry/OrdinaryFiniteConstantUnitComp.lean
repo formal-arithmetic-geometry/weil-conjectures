@@ -180,8 +180,8 @@ theorem constantDerivedUnit_comp (B : Type u') [Category.{u + 1} B] [Abelian B]
 end
 
 section
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 attribute [local instance 100001] ordinaryFiniteDerivedCategoryInstance
 attribute [local implicit_reducible] ordinaryFiniteDerivedCategoryInstance

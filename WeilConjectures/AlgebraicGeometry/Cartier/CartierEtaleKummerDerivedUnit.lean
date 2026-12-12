@@ -35,9 +35,8 @@ attribute [local instance] AlgebraicGeometry.cartierEtaleAbSheafify
   AlgebraicGeometry.ProEtale.geoCartierModuleExt
 namespace AlgebraicGeometry.ProEtale
 -- Reuse the instance witnesses fixed by the ordinary derived-category interface.
-set_option linter.auxLemma false in
-attribute [local instance 100000] Etale.DerivedCategoryModule._proof_1
-  Etale.DerivedCategoryModule._proof_2
+attribute [local instance 100000] Etale.DerivedCategoryModule.hasSheafify
+  Etale.DerivedCategoryModule.isGrothendieckAbelian
 attribute [local instance 10000] SheafExactDegreeZero.scalarWeakSheafify
 attribute [local irreducible] comparisonUpperStar cartierUnitsComparison
   cartierRootsComparison cartierRootsIso cartierEtaleKummerUnit cartierProKummerUnit

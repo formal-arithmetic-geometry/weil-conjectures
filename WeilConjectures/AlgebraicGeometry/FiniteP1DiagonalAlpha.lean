@@ -92,8 +92,8 @@ private theorem isIso_pasted_single_units (adj : f ⊣ g) (adj' : f' ⊣ g')
       (DerivedCategory.singleFunctor C 0).mapIso c')
 end
 
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 attribute [local irreducible] projectiveLineDiagonalAlpha ordinaryFiniteUnitPullback
   derivedUpperStarLowerStarAdjunction

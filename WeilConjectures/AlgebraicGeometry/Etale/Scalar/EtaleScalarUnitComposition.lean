@@ -22,8 +22,8 @@ open AlgebraicGeometry
 open scoped CategoryTheory.Functor
 namespace AlgebraicGeometry.Etale
 attribute [local instance 10000] SheafExactDegreeZero.scalarWeakSheafify
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 private theorem restriction_unit_comp
     {A B C : Type (u + 1)} [CommRing A] [CommRing B] [CommRing C]

@@ -200,8 +200,8 @@ private theorem ordinaryTwistTransport_exists
 section
 
 -- Use the same category-instance proofs as the recorded derived module category.
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 /-- The supported Cartier Kummer morphism, with its defining relative boundary,
 unit/Chern equation, Cartier-preserving pullback square, and derived scalar square.

@@ -37,8 +37,8 @@ namespace AlgebraicGeometry.Etale
 attribute [local instance 100000] SymmetricCategory.toBraidedCategory
 attribute [local irreducible] genericConstantIso
 
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 set_option linter.auxLemma false in
 attribute [local instance 100000] ordinaryFiniteClass._proof_1 ordinaryFiniteClass._proof_2
