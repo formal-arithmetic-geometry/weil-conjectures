@@ -109,7 +109,7 @@ lemma comp_inv_map_eq_of_comparison {𝒟 ℰ : Type*} [Category* 𝒟] [Categor
   rw [hpre, h₁]
   simp only [Category.assoc, C.map_comp]
   rw [← C.map_comp_assoc kU χ₀, hE, C.map_comp_assoc, reassoc_of% hn]
-  simp only [Category.assoc, ← L.map_comp]
+  simp only [← L.map_comp]
   rw [hH]
 
 /-- Abstract form of the comparison of base change maps along a transport `e = q`: if `C` carries
@@ -600,7 +600,7 @@ theorem levelKernelPreUnit_comp_inv_eq_of_isDiagonalClass (b : SpTowerShriek.Bas
       (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).monoidalProjectionLeft
       ((L(Etale.upperStar 𝐌ₙ (𝐏 ↘ S))).obj ((Etale.tateObject 𝚲 S 1)⟦(2 : ℤ)⟧))
       ((L(Etale.upperStar 𝐌ₙ (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))).obj M)) := by
-    letI := Etale.leftDerivedUpperStarBraidedModuleCat 𝚲 (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
+    let := Etale.leftDerivedUpperStarBraidedModuleCat 𝚲 (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
     infer_instance
   have key := comp_inv_map_eq_of_comparison
     (finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n))
@@ -741,20 +741,22 @@ theorem bijective_levelKernelPreUnit_comparison (k : Type u) [Field k]
   obtain ⟨adj, hadj⟩ := Etale.exists_projectiveLineAdjunction_of_isDiagonalClass_unit 𝚲 S
     (isPullback_projectiveLine S) (𝐜).selfGraph ((𝐜).selfGraph_snd.trans (𝐜).selfGraph_fst.symm)
     cl hcl (Etale.projectiveLineLowerShriekTrace 𝚲 S)
-    (Etale.rightDerivedLowerShriekIsoRightDerivedLowerStar_inv_app_projectiveLineLowerShriekTrace 𝚲 S)
+    (Etale.rightDerivedLowerShriekIsoRightDerivedLowerStar_inv_app_projectiveLineLowerShriekTrace
+      𝚲 S)
     (Functor.isoWhiskerLeft _ (Etale.twistShiftOneIsoTensor 𝚲 𝐏))
   have hp : IsIso ((Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ
       (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).monoidalProjectionLeft
       ((L(Etale.upperStar 𝐌ₙ (𝐏 ↘ S))).obj ((Etale.tateObject 𝚲 S 1)⟦(2 : ℤ)⟧))
       ((L(Etale.upperStar 𝐌ₙ (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))).obj M)) := by
-    letI := Etale.leftDerivedUpperStarBraidedModuleCat 𝚲 (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
+    let := Etale.leftDerivedUpperStarBraidedModuleCat 𝚲 (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
     infer_instance
   have hadj' := show (adj.homEquiv M _ (𝟙 _) : M ⟶ (Etale.twistShift 𝚲 𝐏 1).obj
       ((L(Etale.upperStar 𝐌ₙ (𝐏 ↘ S))).obj ((Etale.rightDerivedLowerShriek 𝐌ₙ (𝐏 ↘ S)).obj M))) =
       _ from (adj.homEquiv_id M).trans (hadj M)
   have hu :
         letI := Etale.leftDerivedUpperStarBraidedModuleCat 𝚲 (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
-        (Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).homEquiv _ _
+        (Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ
+          (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).homEquiv _ _
             ((Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ (𝐜).selfGraph).unit.app
                 ((L(Etale.upperStar 𝐌ₙ (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))).obj M) ≫
               (Etale.lowerStar 𝐌ₙ (𝐜).selfGraph).rightDerivedFunctor.map
@@ -783,7 +785,7 @@ theorem bijective_levelKernelPreUnit_comparison (k : Type u) [Field k]
                 (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)) (𝐏 ↘ S)
                 (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S) ≫ (𝐏 ↘ S)) (isPullback_projectiveLine S).w rfl)
               M) := by
-    letI := Etale.leftDerivedUpperStarBraidedModuleCat 𝚲 (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
+    let := Etale.leftDerivedUpperStarBraidedModuleCat 𝚲 (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
     exact comp_inv_whiskerRight_comp_eq (L(Etale.upperStar 𝐌ₙ (𝐏 ↘ S)))
       (Etale.twistShift 𝚲 𝐏 1)
       (Etale.twistShiftOneIsoTensor 𝚲 𝐏) (Etale.leftDerivedUpperStarTateTwoIso 𝚲 (𝐏 ↘ S))
