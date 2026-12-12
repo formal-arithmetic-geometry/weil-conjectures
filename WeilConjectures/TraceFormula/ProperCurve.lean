@@ -81,7 +81,7 @@ of `x`. -/
 lemma IsModelFrobenius.fixedLocusPoint_graphFixedLocus (hΦ : IsModelFrobenius Φ f₀ p)
     (hm : 1 ≤ m) [Finite (FixedPoint Φ m)] (K : WeilBoundedConstructible ℓ Φ)
     (x : FixedPoint Φ m) :
-    K.fixedLocusPoint m (hΦ.graphFixedLocus hm K) x.1 x.2 =
+    K.fixedLocusPoint m (hΦ.graphFixedLocus hm K) x.val x.property =
       sigmaPointι k (FixedPoint Φ m) x :=
   Fork.IsLimit.hom_ext (hΦ.graphFixedLocus hm K).isLimit
     (((hΦ.graphFixedLocus hm K).isLimit.fac _ WalkingParallelPair.zero).trans
@@ -112,9 +112,9 @@ theorem WeilBoundedConstructible.trace_globalOperator_graph_eq_sum [IsProper X.h
       HasRightDual ((boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ x).obj
         K.carrier)] :
     trace (K.graph m).globalOperator =
-      ∑ x : FixedPoint Φ m, trace (K.stalkFrobenius m x.1 x.2) := by
+      ∑ x : FixedPoint Φ m, trace (K.stalkFrobenius m x.val x.property) := by
   suffices h : End.of (trace (K.graph m).globalOperator) =
-      ∑ x : FixedPoint Φ m, End.of (trace (K.stalkFrobenius m x.1 x.2)) by
+      ∑ x : FixedPoint Φ m, End.of (trace (K.stalkFrobenius m x.val x.property)) by
     simpa only [End.sum_asHom] using congrArg End.asHom h
   let F := hΦ.graphFixedLocus hm K
   have : IsProper F.F.hom := inferInstanceAs (IsProper (sigmaPoint k (FixedPoint Φ m)).hom)
@@ -123,7 +123,7 @@ theorem WeilBoundedConstructible.trace_globalOperator_graph_eq_sum [IsProper X.h
     (iUnion_range_sigmaPointι k _)]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   have hB : Set.range (sigmaPointι k (FixedPoint Φ m) x).left.base =
-      {(K.fixedLocusPoint m F x.1 x.2).left.base (default : Spec (.of k))} := by
+      {(K.fixedLocusPoint m F x.val x.property).left.base (default : Spec (.of k))} := by
     rw [hΦ.fixedLocusPoint_graphFixedLocus hm K x]
     ext y
     refine ⟨?_, fun hy ↦ ⟨(default : Spec (.of k)), hy.symm⟩⟩
@@ -132,7 +132,7 @@ theorem WeilBoundedConstructible.trace_globalOperator_graph_eq_sum [IsProper X.h
     rfl
   rw [K.stalkFrobenius_eq_graphStalkMap]
   exact Correspondence.localTerm_traceClass_frobeniusGraph_eq_trace_of_smooth hΦ hm
-    (K.iterateStr m).hom F x.1 x.2 (sigmaPointι k _ x) hB
+    (K.iterateStr m).hom F x.val x.property (sigmaPointι k _ x) hB
 
 /-- **The trace formula on a proper smooth curve**, for the global Frobenius `F_{c,m}` of the
 compactly supported cohomology of the Weil object. -/
@@ -147,7 +147,8 @@ theorem WeilBoundedConstructible.trace_globalOperator_eq_sum_of_smoothOfRelative
     [∀ x : RationalPoint X,
       HasRightDual ((boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ x).obj
         K.carrier)] :
-    trace (K.globalOperator m) = ∑ x : FixedPoint Φ m, trace (K.stalkFrobenius m x.1 x.2) := by
+    trace (K.globalOperator m) = ∑ x : FixedPoint Φ m, trace (K.stalkFrobenius m x.val
+        x.property) := by
   rw [K.globalOperator_eq_correspondenceGlobalOperator m]
   exact K.trace_globalOperator_graph_eq_sum hΦ hm
 

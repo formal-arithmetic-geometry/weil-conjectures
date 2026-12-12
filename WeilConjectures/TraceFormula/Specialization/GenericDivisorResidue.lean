@@ -63,18 +63,18 @@ theorem exists_isZero_upperStar_nearbyCycles_lowerShriek_residueField
     (ζ : (centre X I).left) (hζ : closure {ζ} ∈ irreducibleComponents (centre X I).left)
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
     (F : DerivedCategory (Mod (Sheaf (ProEt.topology (overRestrict X I.support.compl).left)
-      Ab.{u + 1}) (condensedRingObj (Profinite.continuousMapRingObj (integersResidueField ℓ E.1))
+      Ab.{u + 1}) (condensedRingObj (Profinite.continuousMapRingObj (integersResidueField ℓ E.val))
         (overRestrict X I.support.compl).left)))
     (hF : boundedConstructible _ F) :
     ∃ U : (centre X I).left.Opens, ζ ∈ U ∧
       IsZero ((L((((constantSpecialFibreProj k' (centre X I)) ⁻¹ᵁ U).ι)^*⟦
-        Profinite.continuousMapRingObj (integersResidueField ℓ E.1)⟧)).obj
+        Profinite.continuousMapRingObj (integersResidueField ℓ E.val)⟧)).obj
         (L(((zeroSectionSpecialFibreMap X I k').left)^*⟦
-          Profinite.continuousMapRingObj (integersResidueField ℓ E.1)⟧).obj
+          Profinite.continuousMapRingObj (integersResidueField ℓ E.val)⟧).obj
           (((deformationModel X I k').nearbyCycles
-            (Profinite.continuousMapRingObj (integersResidueField ℓ E.1))).obj
+            (Profinite.continuousMapRingObj (integersResidueField ℓ E.val))).obj
             (D(((overRestrictι X I.support.compl).left)_!open⟦
-              Profinite.continuousMapRingObj (integersResidueField ℓ E.1)⟧).obj F)))) := by
+              Profinite.continuousMapRingObj (integersResidueField ℓ E.val)⟧).obj F)))) := by
   have hred := exists_opens_lisse_reduction k' hX hh hI ζ hζ E F hF
   obtain ⟨V, ζV, hζV, hXV, hhV, hIV, hζVg, K, F', -, ⟨a, b, ha, hb⟩, hl, ⟨e⟩, himp⟩ := hred
   exact himp (nearbyCyclesVanishNear_lowerShriek_residueField_of_lisse k' hXV hhV hIV ζV hζVg E K

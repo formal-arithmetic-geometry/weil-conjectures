@@ -66,8 +66,8 @@ class NativeRings where
       (s : (ringSheaf l V).obj.obj W)
       (x : ((proEtaleBaseChange g).obj W.unop).left),
     (((proEtaleSheafAdjunction g CommRingCat.{u + 1}).homEquiv _ _
-      (pull g).hom).hom.app W s).down.1 x =
-        s.down.1 ((pullback.fst W.unop.hom g).base x)
+      (pull g).hom).hom.app W s).down.val x =
+        s.down.val ((pullback.fst W.unop.hom g).base x)
 
 attribute [instance] NativeRings.commutative
 

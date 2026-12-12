@@ -114,7 +114,7 @@ morphism of special fibres maps the vertex of the tangent cone at `x` into the z
 lemma deformationSpecialFibreMap_vertex_mem_range {X Y : Over (Spec (.of k))} (f : X ⟶ Y)
     (x : RationalPoint X) {I : Y.left.IdealSheafData}
     (hJ : ∀ ⦃U' : X.left.AffineZariskiSite⦄ ⦃U : Y.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ f.left ⁻¹ᵁ U.1), (I.siteIdeal U).map (f.left.appLE U.1 U'.1 hU).hom ≤
+      (hU : U'.val ≤ f.left ⁻¹ᵁ U.val), (I.siteIdeal U).map (f.left.appLE U.val U'.val hU).hom ≤
         x.left.ker.siteIdeal U') (pt : (point k').left) :
     (deformationSpecialFibreMap f hJ k').left ((deformationVertex x k').left pt) ∈
       Set.range (deformationSpecialFibreZeroSection Y I k').left := by

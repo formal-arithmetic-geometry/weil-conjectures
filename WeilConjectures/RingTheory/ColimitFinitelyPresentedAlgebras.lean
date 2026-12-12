@@ -43,6 +43,48 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace CommAlgCat
 
+/-- Two maps of finitely presented algebras agreeing after `α` become equal after a finitely
+presented quotient through which `α` factors. -/
+private theorem exists_finitePresentation_quotient_equalizing (R : Type u) [CommRing R]
+    (A B Λ : CommAlgCat.{max u v} R)
+    (hA : Algebra.FinitePresentation R A) (hB : Algebra.FinitePresentation R B)
+    (f g : A ⟶ B) (α : B ⟶ Λ) (h : f ≫ α = g ≫ α) :
+    ∃ (C : CommAlgCat.{max u v} R), Algebra.FinitePresentation R C ∧
+      ∃ (q : B ⟶ C) (β : C ⟶ Λ), q ≫ β = α ∧ f ≫ q = g ≫ q := by
+  classical
+  let : Algebra.FinitePresentation R A := hA
+  let : Algebra.FinitePresentation R B := hB
+  obtain ⟨n, π, hπ, _⟩ := Algebra.FinitePresentation.out (R := R) (A := A)
+  let d : Fin n → B := fun i ↦ f (π (MvPolynomial.X i)) - g (π (MvPolynomial.X i))
+  let J : Ideal B := Ideal.span (Set.range d)
+  have hJ : J.FG := by
+    exact ⟨Finset.univ.image d, by simp [J]⟩
+  have hker : J ≤ RingHom.ker α.hom.toRingHom := by
+    apply Ideal.span_le.mpr
+    rintro b ⟨i, rfl⟩
+    change α (d i) = 0
+    have hi : α (f (π (MvPolynomial.X i))) = α (g (π (MvPolynomial.X i))) :=
+      ConcreteCategory.congr_hom h _
+    simpa [d, map_sub, sub_eq_zero] using hi
+  let C : CommAlgCat.{max u v} R := .of R (B ⧸ J)
+  let q : B ⟶ C := ofHom (Ideal.Quotient.mkₐ R J)
+  let β : C ⟶ Λ := ofHom (Ideal.Quotient.liftₐ J α.hom (fun b hb ↦ hker hb))
+  refine ⟨C, Algebra.FinitePresentation.quotient hJ, q, β, ?_, ?_⟩
+  · apply CommAlgCat.hom_ext
+    exact Ideal.Quotient.liftₐ_comp _ _ _
+  · apply CommAlgCat.hom_ext
+    have hpoly : (q.hom.comp f.hom).comp π = (q.hom.comp g.hom).comp π := by
+      apply MvPolynomial.algHom_ext
+      intro i
+      change Ideal.Quotient.mk J (f (π (MvPolynomial.X i))) =
+        Ideal.Quotient.mk J (g (π (MvPolynomial.X i)))
+      apply Ideal.Quotient.eq.mpr
+      exact Ideal.subset_span ⟨i, rfl⟩
+    apply AlgHom.ext
+    intro a
+    obtain ⟨p, rfl⟩ := hπ a
+    exact DFunLike.congr_fun hpoly p
+
 /-- Let `P` be a set of finitely presented `R`-algebras containing a representative of each
 finitely presented `R`-algebra. Then the category of pairs `(A, α : A ⟶ Λ)` with `A` in `P`
 (`CostructuredArrow P.ι Λ`) is small and filtered, and `Λ` is the colimit of the `A` over it,
@@ -93,52 +135,14 @@ theorem isFiltered_and_isColimit_finitelyPresentedAlgebras
       simp only [Category.assoc, Iso.hom_inv_id_assoc]
       apply CommAlgCat.hom_ext
       exact Algebra.TensorProduct.lift_comp_includeRight' _ _ (fun _ _ ↦ Commute.all _ _)
-  -- Kill the differences on a finite polynomial generating family.
-  have hequalizing
-      (A B Λ : CommAlgCat.{max u v} R)
-      (hA : Algebra.FinitePresentation R A) (hB : Algebra.FinitePresentation R B)
-      (f g : A ⟶ B) (α : B ⟶ Λ) (h : f ≫ α = g ≫ α) :
-      ∃ (C : CommAlgCat.{max u v} R), Algebra.FinitePresentation R C ∧
-        ∃ (q : B ⟶ C) (β : C ⟶ Λ), q ≫ β = α ∧ f ≫ q = g ≫ q := by
-    let : Algebra.FinitePresentation R A := hA
-    let : Algebra.FinitePresentation R B := hB
-    obtain ⟨n, π, hπ, _⟩ := Algebra.FinitePresentation.out (R := R) (A := A)
-    let d : Fin n → B := fun i ↦ f (π (MvPolynomial.X i)) - g (π (MvPolynomial.X i))
-    let J : Ideal B := Ideal.span (Set.range d)
-    have hJ : J.FG := by
-      exact ⟨Finset.univ.image d, by simp [J]⟩
-    have hker : J ≤ RingHom.ker α.hom.toRingHom := by
-      apply Ideal.span_le.mpr
-      rintro b ⟨i, rfl⟩
-      change α (d i) = 0
-      have hi : α (f (π (MvPolynomial.X i))) = α (g (π (MvPolynomial.X i))) :=
-        ConcreteCategory.congr_hom h _
-      simpa [d, map_sub, sub_eq_zero] using hi
-    let C : CommAlgCat.{max u v} R := .of R (B ⧸ J)
-    let q : B ⟶ C := ofHom (Ideal.Quotient.mkₐ R J)
-    let β : C ⟶ Λ := ofHom (Ideal.Quotient.liftₐ J α.hom (fun b hb ↦ hker hb))
-    refine ⟨C, Algebra.FinitePresentation.quotient hJ, q, β, ?_, ?_⟩
-    · apply CommAlgCat.hom_ext
-      exact Ideal.Quotient.liftₐ_comp _ _ _
-    · apply CommAlgCat.hom_ext
-      have hpoly : (q.hom.comp f.hom).comp π = (q.hom.comp g.hom).comp π := by
-        apply MvPolynomial.algHom_ext
-        intro i
-        change Ideal.Quotient.mk J (f (π (MvPolynomial.X i))) =
-          Ideal.Quotient.mk J (g (π (MvPolynomial.X i)))
-        apply Ideal.Quotient.eq.mpr
-        exact Ideal.subset_span ⟨i, rfl⟩
-      apply AlgHom.ext
-      intro a
-      obtain ⟨p, rfl⟩ := hπ a
-      exact DFunLike.congr_fun hpoly p
   have hequalize : ∀ (x y : CostructuredArrow P.ι Λ) (f g : x ⟶ y),
       ∃ (z : CostructuredArrow P.ι Λ) (q : y ⟶ z), f ≫ q = g ≫ q := by
     intro x y f g
     have h : f.left.hom ≫ y.hom = g.left.hom ≫ y.hom := by
       exact f.w.trans g.w.symm
     obtain ⟨C, hC, q, β, hq, hfg⟩ :=
-      hequalizing _ _ Λ (hfp _ x.left.property) (hfp _ y.left.property)
+      exists_finitePresentation_quotient_equalizing R _ _ Λ (hfp _ x.left.property)
+        (hfp _ y.left.property)
         f.left.hom g.left.hom y.hom h
     obtain ⟨B, ⟨e⟩⟩ := hrep C hC
     let z : CostructuredArrow P.ι Λ := CostructuredArrow.mk (Y := B) (e.inv ≫ β)

@@ -37,28 +37,29 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
 
 /-- The finite normalization determines the integral orientation uniquely. -/
 theorem eq_of_isIntegralSmoothOrientation
-    {φ ψ : (shiftFunctor (Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) (2 * d : ℤ)).obj
-        (integralTateTwistBoundedConstructible ℓ E.1 X.hom d) ⟶
-      (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 f).obj (𝟙_ _)}
+    {φ ψ : (shiftFunctor (Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) (2 * d : ℤ)).obj
+        (integralTateTwistBoundedConstructible ℓ E.val X.hom d) ⟶
+      (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val f).obj (𝟙_ _)}
     (hφ : IsIntegralSmoothOrientation ℓ E f d φ)
     (hψ : IsIntegralSmoothOrientation ℓ E f d ψ) : φ = ψ := by
   let K := (shiftFunctor _ (2 * d : ℤ)).obj
-    (integralTateTwistBoundedConstructible ℓ E.1 X.hom d)
-  let W := (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 f).obj (𝟙_ _)
-  have hW : derivedCompleteIntegers ℓ E.1 X.left W.obj := by
+    (integralTateTwistBoundedConstructible ℓ E.val X.hom d)
+  let W := (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val f).obj (𝟙_ _)
+  have hW : derivedCompleteIntegers ℓ E.val X.left W.obj := by
     have : IsNoetherian X.left := isNoetherian_of_locallyOfFiniteType X.hom
     exact derivedCompleteIntegers_of_boundedConstructible W.property
   have := fun n : ℕ ↦ finite_shift_hom_integralOrientation_reduction
-    (ℓ := ℓ) (E := E.1) f d (n + 1)
+    (ℓ := ℓ) (E := E.val) f d (n + 1)
   apply (ObjectProperty.fullyFaithfulι _).map_injective
   apply eq_of_derivedReduction_map_eq (K := K.obj) (L := W.obj) hW
   intro n
-  have hred := (finiteEtaleReadingFullyFaithful (etaleOriginReading ℓ E.1 (n + 1) X)).map_injective
+  have hred := (finiteEtaleReadingFullyFaithful (etaleOriginReading ℓ E.val (n + 1)
+      X)).map_injective
     ((hφ n).trans (hψ n).symm)
   have hι := congrArg (boundedConstructible (condensedRingObj
-    (Profinite.integersModPowRingObj ℓ E.1 (n + 1)) X.left)).ι.map hred
+    (Profinite.integersModPowRingObj ℓ E.val (n + 1)) X.left)).ι.map hred
   exact map_eq_of_comparison
-    (boundedConstructibleIntegersModPowReductionCompatibility X.left ℓ E.1 (n + 1)) φ ψ hι
+    (boundedConstructibleIntegersModPowReductionCompatibility X.left ℓ E.val (n + 1)) φ ψ hι
 
 /-- The specified integral normalization determines the rational orientation uniquely. -/
 theorem eq_of_isCanonicalSmoothOrientation

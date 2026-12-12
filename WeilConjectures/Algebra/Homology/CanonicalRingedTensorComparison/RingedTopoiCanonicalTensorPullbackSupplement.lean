@@ -420,6 +420,60 @@ private noncomputable def tensorPullbackTotalNatIso
 
 end CanonicalTensorPullbackProof
 
+/-- The ringed topos pullback preserves acyclic tensor K-flat complexes with flat terms. -/
+private theorem ringedTopoiPullback_preserves_flatKFlat
+    {C D : Type u} [Category.{u} C] [Category.{u} D]
+    {JC : GrothendieckTopology C} {JD : GrothendieckTopology D}
+    {R : Sheaf JC CommRingCat.{u}} {S RI : Sheaf JD CommRingCat.{u}}
+    (uInv : Sheaf JC (Type u) ⥤ Sheaf JD (Type u))
+    (uPush : Sheaf JD (Type u) ⥤ Sheaf JC (Type u))
+    (adj : uInv ⊣ uPush) [PreservesFiniteLimits uInv]
+    (I : AlgebraicInverseImage uInv R RI) (c : RI ⟶ S)
+    (uStar : SheafOfModules.{u}
+      ((sheafCompose JC (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⥤
+      SheafOfModules.{u}
+      ((sheafCompose JD (forget₂ CommRingCat.{u} RingCat.{u})).obj S))
+    (hobj : ∀ M : SheafOfModules.{u}
+      ((sheafCompose JC (forget₂ CommRingCat.{u} RingCat.{u})).obj R), uStar.obj M = changeOfRings
+        c (I.modules.obj M))
+    (hmap : ∀ {M N : SheafOfModules.{u}
+      ((sheafCompose JC (forget₂ CommRingCat.{u} RingCat.{u})).obj R)} (a : M ⟶ N), uStar.map a =
+      eqToHom (hobj M) ≫ changeOfRingsHom c (I.modules.obj M) (I.modules.map a) ≫
+        eqToHom (hobj N).symm)
+    [uStar.Additive]
+    (P : CochainComplex (SheafOfModules.{u}
+      ((sheafCompose JC (forget₂ CommRingCat.{u} RingCat.{u})).obj R)) ℤ)
+    (hp : P.IsAcyclicTensorKFlat) (hf : ∀ n : ℤ, (P.X n).IsFlat) :
+    CochainComplex.IsAcyclicTensorKFlat
+        ((uStar.mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ∧
+      ∀ n : ℤ, (((uStar.mapHomologicalComplex (ComplexShape.up ℤ)).obj P).X n).IsFlat := by
+  have hf' : ∀ n, IsFlatOnSite (J := JC) (R := R) (P.X n) := fun n ↦
+    (exactFunctor _ _).prop_of_iso (siteSheafTensorRightIso R (P.X n)).symm (hf n)
+  obtain ⟨hk, ht⟩ := isKFlat_ringedToposPullback
+    uInv uPush adj I c uStar hobj hmap P hp hf'
+  exact ⟨hk, fun n ↦ (exactFunctor _ _).prop_of_iso
+    (siteSheafTensorRightIso S _) (ht n)⟩
+
+/-- Every object of the homotopy category has a quasi-isomorphic acyclic tensor K-flat
+representative with flat terms. -/
+private theorem exists_quasiIso_from_flatKFlat
+    {C : Type u} [Category.{u} C] {JC : GrothendieckTopology C} {R : Sheaf JC CommRingCat.{u}}
+    (PR : ObjectProperty (CochainComplex (SheafOfModules.{u}
+      ((sheafCompose JC (forget₂ CommRingCat.{u} RingCat.{u})).obj R)) ℤ))
+    (hPR : ∀ P, PR P ↔ P.IsAcyclicTensorKFlat ∧ ∀ n : ℤ, (P.X n).IsFlat)
+    (H : ObjectProperty (HomotopyCategory (SheafOfModules.{u}
+      ((sheafCompose JC (forget₂ CommRingCat.{u} RingCat.{u})).obj R)) (.up ℤ)))
+    (hH : ∀ X, H X ↔ PR X.as)
+    (X : HomotopyCategory (SheafOfModules.{u}
+      ((sheafCompose JC (forget₂ CommRingCat.{u} RingCat.{u})).obj R)) (.up ℤ)) :
+    ∃ (Y : H.FullSubcategory) (f : Y.obj ⟶ X), HomotopyCategory.quasiIso _ (.up ℤ) f := by
+  obtain ⟨P, f, hp, hf, hq, _⟩ :=
+    CochainComplex.exists_isKFlatResolutionIndependentCoefficients X.as
+  have hflat : ∀ n, (P.X n).IsFlat := hf
+  refine ⟨⟨(HomotopyCategory.quotient _ (.up ℤ)).obj P, (hH _).2 ((hPR P).2 ⟨hp, hflat⟩)⟩,
+    (HomotopyCategory.quotient _ (.up ℤ)).map f, ?_⟩
+  exact (HomotopyCategory.quotient_map_mem_quasiIso_iff f).2 hq
+
 set_option synthInstance.maxSize 2048 in
 /-- Canonical derived comparison, uniquely characterized on K-flat flat-term representatives. -/
 theorem ringedTopoiCanonicalDerivedTensorPullback
@@ -515,20 +569,7 @@ theorem ringedTopoiCanonicalDerivedTensorPullback
                   rS.hom.app
                     (⟨(uStar.mapHomologicalComplex (ComplexShape.up ℤ)).obj P, hp'⟩,
                       ⟨(uStar.mapHomologicalComplex (ComplexShape.up ℤ)).obj Q, hq'⟩) := by
-  have hpres : ∀ P : CochainComplex (SheafOfModules.{u}
-      ((sheafCompose JC (forget₂ CommRingCat.{u} RingCat.{u})).obj R)) ℤ,
-      P.IsAcyclicTensorKFlat →
-      (∀ n : ℤ, (P.X n).IsFlat) →
-      CochainComplex.IsAcyclicTensorKFlat
-        ((uStar.mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ∧
-      ∀ n : ℤ, (((uStar.mapHomologicalComplex (ComplexShape.up ℤ)).obj P).X n).IsFlat := by
-    intro P hp hf
-    have hf' : ∀ n, IsFlatOnSite (J := JC) (R := R) (P.X n) := fun n ↦
-      (exactFunctor _ _).prop_of_iso (siteSheafTensorRightIso R (P.X n)).symm (hf n)
-    obtain ⟨hk, ht⟩ := isKFlat_ringedToposPullback
-      uInv uPush adj I c uStar hobj hmap P hp hf'
-    exact ⟨hk, fun n ↦ (exactFunctor _ _).prop_of_iso
-      (siteSheafTensorRightIso S _) (ht n)⟩
+  have hpres := ringedTopoiPullback_preserves_flatKFlat uInv uPush adj I c uStar hobj hmap
   let A := SheafOfModules.{u}
     ((sheafCompose JC (forget₂ CommRingCat.{u} RingCat.{u})).obj R)
   let B := SheafOfModules.{u}
@@ -543,9 +584,8 @@ theorem ringedTopoiCanonicalDerivedTensorPullback
       Functor.whiskerLeft (HomotopyCategory.quotient A (.up ℤ)) epsilon ≫
       Functor.whiskerRight (uStar.mapHomotopyCategoryFactors (.up ℤ)).hom DerivedCategory.Qh ≫
       Functor.whiskerLeft F (DerivedCategory.quotientCompQhIso B).hom
-  have hF : ∀ P, PR P → PS (F.obj P) := by
-    intro P hp
-    exact (hPS _).2 (hpres P ((hPR _).1 hp).1 ((hPR _).1 hp).2)
+  have hF : ∀ P, PR P → PS (F.obj P) := fun P hp ↦
+    (hPS _).2 (hpres P ((hPR _).1 hp).1 ((hPR _).1 hp).2)
   have hder := ringedTopoiDerivedPullback uInv uPush adj I c uStar hobj hmap
   let LF' := hder.choose
   let ε' := hder.choose_spec.choose
@@ -592,14 +632,8 @@ theorem ringedTopoiCanonicalDerivedTensorPullback
   let b := b0.symm
   let H : ObjectProperty (HomotopyCategory A (.up ℤ)) := fun X ↦ PR X.as
   have hres : ∀ X : HomotopyCategory A (.up ℤ),
-      ∃ (Y : H.FullSubcategory) (f : Y.obj ⟶ X), HomotopyCategory.quasiIso A (.up ℤ) f := by
-    intro X
-    obtain ⟨P, f, hp, hf, hq, _⟩ :=
-      CochainComplex.exists_isKFlatResolutionIndependentCoefficients X.as
-    have hflat : ∀ n, (P.X n).IsFlat := hf
-    refine ⟨⟨(HomotopyCategory.quotient A (.up ℤ)).obj P, (hPR P).2 ⟨hp, hflat⟩⟩,
-      (HomotopyCategory.quotient A (.up ℤ)).map f, ?_⟩
-    exact (HomotopyCategory.quotient_map_mem_quasiIso_iff f).2 hq
+      ∃ (Y : H.FullSubcategory) (f : Y.obj ⟶ X), HomotopyCategory.quasiIso A (.up ℤ) f :=
+    exists_quasiIso_from_flatKFlat PR hPR H (fun _ ↦ Iff.rfl)
   set_option backward.isDefEq.respectTransparency true in
     have hff := CategoryTheory.resolvingRepresentativesFullyFaithfulWhiskering
       (K := CochainComplex A ℤ) (H := HomotopyCategory A (.up ℤ))
@@ -631,15 +665,12 @@ theorem ringedTopoiCanonicalDerivedTensorPullback
     delta CanonicalRingedTensorComparison.totalIso
     rfl
   refine ⟨hpres, (existsUnique_congr ?_).mp hdes⟩
-  intro alpha
-  constructor
-  · intro ha P Q hp hq
-    refine ⟨hF P hp, hF Q hq, ?_⟩
+  refine fun alpha ↦ ⟨fun ha P Q hp hq ↦ ?_, fun ha P Q hp hq ↦ ?_⟩
+  · refine ⟨hF P hp, hF Q hq, ?_⟩
     have hh := ha P Q hp hq
     simp only [heps, hb] at hh
     exact hh
-  · intro ha P Q hp hq
-    set_option backward.isDefEq.respectTransparency true in
+  · set_option backward.isDefEq.respectTransparency true in
       have hh := (ha P Q hp hq).choose_spec.choose_spec
     simp only [heps, hb]
     exact hh

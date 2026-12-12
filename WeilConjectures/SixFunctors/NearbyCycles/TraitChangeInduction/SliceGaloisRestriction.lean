@@ -74,7 +74,7 @@ theorem sliceTraitOfStrictLocalizationHom_mem_compositum [IsAlgClosed Ω₁] [Is
   fun x hx ↦ SliceTrait.Hom.mem_compositum_of_ΩMap_mem ha₁ halg₁ ha₂ halg₂
     (ker_comp_eq_maximalIdeal ι b₂ hb₂) hb₂
     (sliceTraitOfStrictLocalizationHom ι hι c ha₁ halg₁ ha₂ halg₂ hc hb₂) (fun _ ↦ rfl)
-    (mem_separableClosure_iff.1 x.2) hx
+    (mem_separableClosure_iff.1 x.property) hx
 
 include hι ha₁ halg₁ ha₂ halg₂ hc hb₂ in
 /-- The relative separable closedness of `L₁` in `L₂`, in the form used for the restriction of
@@ -99,7 +99,7 @@ theorem sliceTraitOfStrictLocalizationHom_mem_range_algebraMap [IsAlgClosed Ω�
   have hmem := sliceTraitOfStrictLocalizationHom_mem_compositum ι hι c ha₁ halg₁ ha₂ halg₂ hc hb₂
     x (by
       rw [← SliceTrait.Hom.coe_compositumSepMap, ← hy]
-      exact y.2)
+      exact y.property)
   exact ⟨⟨x, hmem⟩, Subtype.ext rfl⟩
 
 end AlgebraicGeometry

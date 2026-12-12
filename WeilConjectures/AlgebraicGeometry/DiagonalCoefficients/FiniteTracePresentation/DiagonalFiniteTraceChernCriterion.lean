@@ -31,7 +31,8 @@ def FiniteRealization.shiftedLineIso
       (((DerivedCategory.singleFunctor _ 0).obj M)⟦(2 : ℤ)⟧) ≅ geoP1Twist A N hA X 1 2 :=
   (e.F.mapDerivedCategory.commShiftIso (2 : ℤ)).app _ ≪≫
     (shiftFunctor _ (2 : ℤ)).mapIso ((e.F.mapDerivedCategorySingleFunctor 0).app M) ≪≫
-    (shiftFunctor _ (2 : ℤ)).mapIso ((DerivedCategory.singleFunctor _ 0).mapIso i) ≪≫
+    (shiftFunctor _ (2 : ℤ)).mapIso
+      (by simpa only [Functor.comp_obj] using (DerivedCategory.singleFunctor _ 0).mapIso i) ≪≫
     (finiteLineComparison A N hA X).symm
 
 private theorem shiftedLineIso_hom
@@ -41,7 +42,7 @@ private theorem shiftedLineIso_hom
     (i : e.F.obj M ≅ geoCartierLine A N hA X) :
     (e.shiftedLineIso N hA M i).hom = e.shiftedLine N hA M i := by
   simp only [FiniteRealization.shiftedLineIso, FiniteRealization.shiftedLine,
-    Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Functor.mapIso_hom]
+    Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Functor.mapIso_hom, id_eq]
 
 variable (R : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
   [MonObj R] [IsCommMonObj R] (A : Type (u + 1)) [CommRing A]

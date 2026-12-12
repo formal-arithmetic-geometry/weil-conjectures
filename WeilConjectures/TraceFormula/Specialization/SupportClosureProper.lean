@@ -76,10 +76,10 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData
 open AffineZariskiSite
 
 variable {S : Scheme.{u}} (J₁ J₂ J : S.IdealSheafData)
-  (h₁ : ∀ ⦃U' : S.AffineZariskiSite⦄ ⦃U : S.AffineZariskiSite⦄ (hU : U'.1 ≤ (𝟙 S) ⁻¹ᵁ U.1),
-    (J₁.siteIdeal U).map (Scheme.Hom.appLE (𝟙 S) U.1 U'.1 hU).hom ≤ J.siteIdeal U')
-  (h₂ : ∀ ⦃U' : S.AffineZariskiSite⦄ ⦃U : S.AffineZariskiSite⦄ (hU : U'.1 ≤ (𝟙 S) ⁻¹ᵁ U.1),
-    (J₂.siteIdeal U).map (Scheme.Hom.appLE (𝟙 S) U.1 U'.1 hU).hom ≤ J.siteIdeal U')
+  (h₁ : ∀ ⦃U' : S.AffineZariskiSite⦄ ⦃U : S.AffineZariskiSite⦄ (hU : U'.val ≤ (𝟙 S) ⁻¹ᵁ U.val),
+    (J₁.siteIdeal U).map (Scheme.Hom.appLE (𝟙 S) U.val U'.val hU).hom ≤ J.siteIdeal U')
+  (h₂ : ∀ ⦃U' : S.AffineZariskiSite⦄ ⦃U : S.AffineZariskiSite⦄ (hU : U'.val ≤ (𝟙 S) ⁻¹ᵁ U.val),
+    (J₂.siteIdeal U).map (Scheme.Hom.appLE (𝟙 S) U.val U'.val hU).hom ≤ J.siteIdeal U')
 
 /-- The morphism `D_J S ⟶ D_{J₁} S ×_S D_{J₂} S` for `J₁, J₂ ⊆ J`. -/
 noncomputable def deformationSpaceToFibreProduct :
@@ -95,12 +95,12 @@ theorem isClosedImmersion_deformationSpaceToFibreProduct (hJ : J ≤ J₁ ⊔ J�
   set R := relativeGluingData J.coequifibered_toReesPresheaf
   set D₁ := extendedReesPullbackData (𝟙 S) J₁ J h₁
   set D₂ := extendedReesPullbackData (𝟙 S) J₂ J h₂
-  have hU (U : S.AffineZariskiSite) : U.1 ≤ (𝟙 S) ⁻¹ᵁ U.1 := le_rfl
+  have hU (U : S.AffineZariskiSite) : U.val ≤ (𝟙 S) ⁻¹ᵁ U.val := le_rfl
   have key (U : S.AffineZariskiSite) : ∃ (j : Spec (pushout (J₁.toReesPresheaf.app (op U))
       (J₂.toReesPresheaf.app (op U))) ⟶ pullback J₁.deformationSpaceProj J₂.deformationSpaceProj),
       IsOpenImmersion j ∧
       IsPullback j (Spec.map (pushout.inl _ _) ≫ R₁.natTrans.app U)
-        (pullback.fst _ _ ≫ J₁.deformationSpaceProj) U.1.ι ∧
+        (pullback.fst _ _ ≫ J₁.deformationSpaceProj) U.val.ι ∧
       IsPullback (colimit.ι R.functor U) (Spec.map (pushout.desc (D₁.map (hU U))
         (D₂.map (hU U)) (by rw [D₁.app_comp_map, D₂.app_comp_map])))
         (deformationSpaceToFibreProduct J₁ J₂ J h₁ h₂) j := by
@@ -114,7 +114,7 @@ theorem isClosedImmersion_deformationSpaceToFibreProduct (hJ : J ≤ J₁ ⊔ J�
           ⟨Category.id_comp _⟩)
       rwa [Category.comp_id] at this
     have hB := IsPullback.of_isPullback_of_baseChange (R₁.isPullback_natTrans_ι_toBase U).flip
-      (R₂.isPullback_natTrans_ι_toBase U).flip (IsPullback.id_vert U.1.ι) (Category.comp_id _)
+      (R₂.isPullback_natTrans_ι_toBase U).flip (IsPullback.id_vert U.val.ι) (Category.comp_id _)
       (Category.comp_id _) (R₁.isPullback_natTrans_ι_toBase U).w
       (R₂.isPullback_natTrans_ι_toBase U).w (IsPullback.of_hasPullback _ _) hZ
       (z := pullback.lift (Spec.map (pushout.inl _ _) ≫ colimit.ι R₁.functor U)
@@ -126,7 +126,7 @@ theorem isClosedImmersion_deformationSpaceToFibreProduct (hJ : J ≤ J₁ ⊔ J�
     · have e₁ : Spec.map (pushout.desc (D₁.map (hU U)) (D₂.map (hU U))
           (by rw [D₁.app_comp_map, D₂.app_comp_map])) ≫ Spec.map (pushout.inl _ _) ≫
           R₁.natTrans.app U = R.natTrans.app U := by
-        rw [← cancel_mono U.1.ι, Category.assoc, Category.assoc,
+        rw [← cancel_mono U.val.ι, Category.assoc, Category.assoc,
           (R₁.isPullback_natTrans_ι_toBase U).w, ← Spec.map_comp_assoc, pushout.inl_desc,
           (R.isPullback_natTrans_ι_toBase U).w]
         erw [← D₁.ι_comparison_assoc _ _ (hU U), D₁.comparison_toBase]
@@ -151,10 +151,10 @@ theorem isClosedImmersion_deformationSpaceToFibreProduct (hJ : J ≤ J₁ ⊔ J�
       ((pullback.fst _ _ ≫ J₁.deformationSpaceProj).base p)
     obtain ⟨q, -, hq⟩ := exists_preimage_of_isPullback (sqB U).flip s p hs
     exact ⟨U, q, hq⟩
-  · have hid : Scheme.Hom.appLE (𝟙 S) U.1 U.1 (hU U) = 𝟙 _ := by
+  · have hid : Scheme.Hom.appLE (𝟙 S) U.val U.val (hU U) = 𝟙 _ := by
       simp only [Scheme.Hom.appLE, Scheme.Hom.id_app, Category.id_comp]
       exact S.presheaf.map_id _
-    have hφ : Function.Surjective (Scheme.Hom.appLE (𝟙 S) U.1 U.1 (hU U)).hom := by
+    have hφ : Function.Surjective (Scheme.Hom.appLE (𝟙 S) U.val U.val (hU U)).hom := by
       rw [hid]
       exact Function.surjective_id
     have hle : Subring.closure (Set.range (D₁.map (hU U)).hom ∪ Set.range (D₂.map (hU U)).hom) ≤
@@ -168,7 +168,7 @@ theorem isClosedImmersion_deformationSpaceToFibreProduct (hJ : J ≤ J₁ ⊔ J�
         refine ⟨(pushout.inr _ (J₂.toReesPresheaf.app (op U))).hom z, ?_⟩
         rw [← CommRingCat.comp_apply, pushout.inr_desc]
     refine hle (Ideal.mem_closure_extendedReesAlgebraMap_sup _ hφ (h₁ (hU U)) (h₂ (hU U))
-      ((hJ ⟨U.1, U.2⟩).trans ?_) y)
+      ((hJ ⟨U.val, U.property⟩).trans ?_) y)
     rw [hid, CommRingCat.hom_id, Ideal.map_id, Ideal.map_id]
     exact le_rfl
 

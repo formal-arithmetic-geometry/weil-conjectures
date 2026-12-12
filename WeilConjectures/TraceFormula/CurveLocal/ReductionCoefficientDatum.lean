@@ -99,7 +99,7 @@ variable {k₀ : Type u} [Field k₀] [Finite k₀] [Algebra k₀ k] {X₀ : Sch
 
 /-- In `𝒪_E ⧸ ℓⁿ`, lifted to the universe of étale sheaves, `ℓⁿ = 0`. -/
 lemma natCast_pow_eq_zero_integersModPowCoeff (E : FiniteIntermediateField ℓ) (n : ℕ) :
-    (ℓ : integersModPowCoeff.{u} ℓ E.1 n) ^ n = 0 :=
+    (ℓ : integersModPowCoeff.{u} ℓ E.val n) ^ n = 0 :=
   ULift.down_injective (by simp [PadicAlgCl.natCast_pow_eq_zero_integersModPow])
 
 variable (ℓ) in
@@ -113,28 +113,29 @@ noncomputable def reductionCoefficientDatum [IsAlgClosed k]
     (v : (boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ
       (frobeniusIterate Φ m)).obj K ⟶ K)
     (F : (ofGraph K (frobeniusIterate Φ m) v).FixedLocus) (z : RationalPoint F.F)
-    (E : FiniteIntermediateField ℓ) (M N : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)
-    (hM : IsZero ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+    (E : FiniteIntermediateField ℓ) (M N : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)
+    (hM : IsZero ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
       (z ≫ F.ι)).obj M)) (n : ℕ) :
     (frobeniusLocalModel hΦ hm v F z).CoefficientDatum ℓ where
-  Λ := integersModPowCoeff.{u} ℓ E.1 n
+  Λ := integersModPowCoeff.{u} ℓ E.val n
   isNilpotent_natCast := ⟨n, natCast_pow_eq_zero_integersModPowCoeff E n⟩
-  L := (etaleReduction ℓ E.1 n X).obj N
-  K := (etaleReduction ℓ E.1 n X).obj M
-  boundedConstructibleFiniteTor_L := boundedConstructibleFiniteTor_etaleReduction ℓ E.1 n N
-  boundedConstructibleFiniteTor_K := boundedConstructibleFiniteTor_etaleReduction ℓ E.1 n M
-  isZero_upperStar_y := isZero_upperStar_etaleReduction_obj ℓ E.1 n (z ≫ F.ι) hM
+  L := (etaleReduction ℓ E.val n X).obj N
+  K := (etaleReduction ℓ E.val n X).obj M
+  boundedConstructibleFiniteTor_L := boundedConstructibleFiniteTor_etaleReduction ℓ E.val n N
+  boundedConstructibleFiniteTor_K := boundedConstructibleFiniteTor_etaleReduction ℓ E.val n M
+  isZero_upperStar_y := isZero_upperStar_etaleReduction_obj ℓ E.val n (z ≫ F.ι) hM
   P := (Functor.mapDerivedCategoryPlus (Etale.upperStar
-    (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)) (frobeniusLocalModel hΦ hm v F z).τ)).obj
-      (upperStarEtaleReductionPlus ℓ E.1 n (X ⨯ X) (swapPullbackToProd X)
-        ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+    (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)) (frobeniusLocalModel hΦ hm v F
+        z).τ)).obj
+      (upperStarEtaleReductionPlus ℓ E.val n (X ⨯ X) (swapPullbackToProd X)
+        ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
             (prod.fst : X ⨯ X ⟶ X)).obj M ⊗
-          (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+          (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
             (prod.snd : X ⨯ X ⟶ X)).obj N))
   iso := ((Etale.leftDerivedUpperStarIsoMapDerivedCategory _ _).app _).symm ≪≫
-    (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n))
+    (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))
       (frobeniusLocalModel hΦ hm v F z).τ)).mapIso
-        (nonempty_etaleReduction_externalProduct_iso ℓ E.1 n M N).some
+        (nonempty_etaleReduction_externalProduct_iso ℓ E.val n M N).some
 
 end Correspondence
 

@@ -53,7 +53,7 @@ lemma toRingAut_traitTensorCompositum (σ : GenericAut k' K) :
     refine adjoin_le_iff.2 ?_
     rintro _ ⟨a, rfl⟩
     exact toRingAut_algebraMap σ a
-  exact fun y ↦ hle y.2
+  exact fun y ↦ hle y.property
 
 /-- A generic automorphism as an automorphism of `Ω_K` over the compositum `L = Ω(K⟦t⟧)`. -/
 noncomputable def toCompositumAlgEquiv :

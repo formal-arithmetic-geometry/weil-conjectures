@@ -78,10 +78,10 @@ theorem IntermediateField.linearDisjoint_of_isSeparable
     have h := (isSeparable_map_iff A.val Subtype.val_injective).mpr
       (Algebra.IsSeparable.isSeparable F (⟨x, hB hx⟩ : A))
     exact h
-  have : Algebra.IsSeparable F I := ⟨fun y ↦ IsSeparable.of_algHom F I.val (hsep y y.2)⟩
+  have : Algebra.IsSeparable F I := ⟨fun y ↦ IsSeparable.of_algHom F I.val (hsep y y.property)⟩
   obtain ⟨α, hα⟩ := Field.exists_primitive_element F I
   have hI : F⟮(α : E)⟯ = I := by rw [← lift_adjoin_simple, hα, lift_top]
-  have h := IntermediateField.linearDisjoint_adjoin_simple_of_isSeparable hL (hsep α α.2)
+  have h := IntermediateField.linearDisjoint_adjoin_simple_of_isSeparable hL (hsep α α.property)
   rw [hI] at h
   exact h
 
@@ -143,7 +143,7 @@ theorem subsingleton_primeSpectrum_traitGenericField_tensorProduct
   have hbot : ∀ p : PrimeSpectrum (separableClosure (FractionRing (PowerSeries k'))
       (traitGenericField k') ⊗[FractionRing (PowerSeries k')] FractionRing (PowerSeries K)),
       p.asIdeal = ⊥ := fun p ↦ by
-    refine (Submodule.eq_bot_iff _).mpr fun x hx ↦ by_contra fun hx0 ↦ p.2.ne_top ?_
+    refine (Submodule.eq_bot_iff _).mpr fun x hx ↦ by_contra fun hx0 ↦ p.isPrime.ne_top ?_
     obtain ⟨y, hy⟩ := hF.mul_inv_cancel hx0
     exact (Ideal.eq_top_iff_one _).mpr (hy ▸ p.asIdeal.mul_mem_right y hx)
   refine ⟨fun p q ↦ (isHomeomorph_comap_traitGenericField_tensorProduct (K := K)).injective ?_⟩

@@ -63,14 +63,14 @@ attribute [local instance] GenericSliceTrait.algebraR GenericSliceTrait.algebra�
 omit [IsSepClosed k'] in
 /-- The powers of the characteristic of `k'` are invertible in `𝔽_E`, as `char k' ≠ ℓ`. -/
 theorem isUnit_ringChar_pow_integersResidueField (n : ℕ) :
-    IsUnit (((ringChar k' ^ n : ℕ)) : PadicAlgCl.integersResidueField ℓ E.1) := by
+    IsUnit (((ringChar k' ^ n : ℕ)) : PadicAlgCl.integersResidueField ℓ E.val) := by
   rw [Nat.cast_pow]
   refine IsUnit.pow n ?_
   rw [isUnit_iff_ne_zero]
   intro h
   have hℓ : ℓ ∣ ringChar k' := by
     rcases (Fact.out : ℓ.Prime).eq_one_or_self_of_dvd _
-      ((ringChar.spec _ ℓ).1 (PadicAlgCl.natCast_eq_zero_integersResidueField ℓ E.1)) with h₁ | h₁
+      ((ringChar.spec _ ℓ).1 (PadicAlgCl.natCast_eq_zero_integersResidueField ℓ E.val)) with h₁ | h₁
     · exact absurd h₁ CharP.ringChar_ne_one
     · exact h₁ ▸ (ringChar.spec _ _).1 h
   exact (Fact.out : ringChar k' ≠ ℓ)
@@ -89,15 +89,15 @@ theorem isIso_map_kunnethMap_toGeneric_of_isIso_coordinateSliceTrait
     {A : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology M.generic) Ab.{u + 1})
       (condensedRingObj 𝔽 M.generic))}
     (hA : DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.1))) M.generic
+      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.val))) M.generic
       ((finiteCoefficientDerivedEquivalence M.generic
-        (PadicAlgCl.integersResidueField ℓ E.1)).functor.obj A))
+        (PadicAlgCl.integersResidueField ℓ E.val)).functor.obj A))
     {B : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology N.generic) Ab.{u + 1})
       (condensedRingObj 𝔽 N.generic))}
     (hB : DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.1))) N.generic
+      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.val))) N.generic
       ((finiteCoefficientDerivedEquivalence N.generic
-        (PadicAlgCl.integersResidueField ℓ E.1)).functor.obj B))
+        (PadicAlgCl.integersResidueField ℓ E.val)).functor.obj B))
     (a : ℤ) (hBa : B.IsGE a)
     (hS : IsIso (kunnethMap 𝔽 (coordinateSliceTraitMap φ₁ b D)
       (coordinateSliceTraitSnd hP hb D (φ₂ := φ₂))
@@ -105,7 +105,7 @@ theorem isIso_map_kunnethMap_toGeneric_of_isIso_coordinateSliceTrait
     IsIso (L((𝟙 _ ≫ coordinateSliceTraitSpecial hP (φ₁.total ≫ b) (comp_coordinate_fst hb)
       D)^*⟦𝔽⟧).map (kunnethMap 𝔽 φ₁.toGeneric φ₂.toGeneric A B)) := by
   refine isIso_map_kunnethMap_of_galoisSlice
-    (PadicAlgCl.integersResidueField ℓ E.1)
+    (PadicAlgCl.integersResidueField ℓ E.val)
     φ₁.toGeneric φ₂.toGeneric (coordinateSliceGaloisMap φ₁ hM hP b hb D)
     (coordinateSliceGaloisModelHom hM b hb D)
     (coordinateSliceGaloisModelHom hP (φ₁.total ≫ b) (comp_coordinate_fst hb) D)

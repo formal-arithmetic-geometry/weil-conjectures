@@ -126,7 +126,7 @@ variable (k) in
 lemma squareCompatible_lowerShriekIsoLowerStar_extendScalars (p : X ⟶ Y) [IsProper p.left] :
     NatTrans.SquareCompatible (boundedConstructibleLowerShriekExtendScalarsIso ℓ E p)
       (boundedConstructibleLowerStarExtendScalarsIso ℓ E p)
-      (boundedConstructibleLowerShriekIsoLowerStar_padicIntegers ℓ E.1 p).hom
+      (boundedConstructibleLowerShriekIsoLowerStar_padicIntegers ℓ E.val p).hom
       (BoundedConstructiblePushforwardData.lowerShriekIsoLowerStar
         (isIsoRefinementPushforward_continuousMapPushforwardData ℓ k E) p).hom := by
   rw [boundedConstructibleLowerShriekExtendScalarsIso_eq_shriekOfCompactification ℓ E k,
@@ -159,7 +159,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField �
   [IsSeparated X.hom] [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
 
 lemma boundedConstructibleLowerShriekIntegersToPadicAlgClIso_inv_app (f : Y ⟶ X)
-    (M : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (M : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     (boundedConstructibleLowerShriekIntegersToPadicAlgClIso ℓ E f).inv.app M =
       (boundedConstructibleToPadicAlgCl X.left ℓ E).map
           ((boundedConstructibleLowerShriekExtendScalarsIso ℓ E f).hom.app M) ≫
@@ -168,7 +168,7 @@ lemma boundedConstructibleLowerShriekIntegersToPadicAlgClIso_inv_app (f : Y ⟶ 
   simp [boundedConstructibleLowerShriekIntegersToPadicAlgClIso, Functor.isoHComp]
 
 lemma boundedConstructibleLowerStarIntegersToPadicAlgClIso_hom_app (f : Y ⟶ X)
-    (M : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (M : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     (boundedConstructibleLowerStarIntegersToPadicAlgClIso ℓ E f).hom.app M =
       (boundedConstructibleToPadicAlgCl X.left ℓ E).map
           ((boundedConstructibleLowerStarExtendScalarsIso ℓ E f).hom.app M) ≫
@@ -181,9 +181,9 @@ lemma boundedConstructibleLowerStarIntegersToPadicAlgClIso_hom_app (f : Y ⟶ X)
 comparison `T Rh_! ≅ Rh_! T` corresponds to the comparison `T Rh_* ≅ Rh_* T` under the
 identifications `Rh_! ≅ Rh_*` over `𝒪_E` and over `ℚ̄_ℓ`. -/
 theorem integersToPadicAlgCl_map_lowerShriekIsoLowerStar_inv_app (h : Y ⟶ X) [IsProper h.left]
-    (M : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (M : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     (boundedConstructibleIntegersToPadicAlgCl ℓ E X).map
-          ((boundedConstructibleLowerShriekIsoLowerStar_padicIntegers ℓ E.1 h).inv.app M) ≫
+          ((boundedConstructibleLowerShriekIsoLowerStar_padicIntegers ℓ E.val h).inv.app M) ≫
         (boundedConstructibleLowerShriekIntegersToPadicAlgClIso ℓ E h).inv.app M =
       (boundedConstructibleLowerStarIntegersToPadicAlgClIso ℓ E h).hom.app M ≫
         (boundedConstructibleLowerShriekIsoLowerStar_padicAlgCl ℓ h).inv.app
@@ -217,9 +217,9 @@ variable (k) in
 lemma isIso_padicIntegersPushforwardData_lowerStarOpenImmersionLowerShriekExchange
     (sq : IsPullback p i' j p') :
     IsIso
-      ((padicIntegersPushforwardData ℓ k E.1).lowerStarOpenImmersionLowerShriekExchange sq) := by
+      ((padicIntegersPushforwardData ℓ k E.val).lowerStarOpenImmersionLowerShriekExchange sq) := by
   have h := isIso_boundedConstructibleLowerStarOpenImmersionLowerShriekExchange_padicIntegers
-    ℓ E.1 sq
+    ℓ E.val sq
   rw [boundedConstructibleLowerStarOpenImmersionLowerShriekExchange_padicIntegers_eq] at h
   exact h
 
@@ -257,9 +257,9 @@ lemma boundedConstructibleLowerShriekComp_padicIntegers_eq_pushforwardData :
     haveI := isIso_padicIntegersPushforwardData_lowerStarOpenImmersionLowerShriekExchange ℓ E k
       (Compactification.exists_isPullback_overG_overI (compactificationOverField f)
         (compactificationOverField g)).choose_spec
-    boundedConstructibleLowerShriekComp_padicIntegers ℓ E.1 f g =
+    boundedConstructibleLowerShriekComp_padicIntegers ℓ E.val f g =
       BoundedConstructiblePushforwardData.lowerShriekCompOfCompactifications
-        (isIsoRefinementPushforward_padicIntegersPushforwardData ℓ k E.1) _ _ _
+        (isIsoRefinementPushforward_padicIntegersPushforwardData ℓ k E.val) _ _ _
         (Compactification.exists_isPullback_overG_overI (compactificationOverField f)
           (compactificationOverField g)).choose_spec := by
   unfold boundedConstructibleLowerShriekComp_padicIntegers
@@ -292,7 +292,7 @@ lemma squareCompatible_lowerShriekComp_extendScalars :
     NatTrans.SquareCompatible (boundedConstructibleLowerShriekExtendScalarsIso ℓ E (f ≫ g))
       (Functor.pasteSquareIso (boundedConstructibleLowerShriekExtendScalarsIso ℓ E f)
         (boundedConstructibleLowerShriekExtendScalarsIso ℓ E g))
-      (boundedConstructibleLowerShriekComp_padicIntegers ℓ E.1 f g).hom
+      (boundedConstructibleLowerShriekComp_padicIntegers ℓ E.val f g).hom
       (BoundedConstructiblePushforwardData.lowerShriekCompOfCompactifications
         (isIsoRefinementPushforward_continuousMapPushforwardData ℓ k E) _ _ _
         (Compactification.exists_isPullback_overG_overI (compactificationOverField f)
@@ -305,7 +305,7 @@ lemma squareCompatible_lowerShriekComp_extendScalars :
       (compactificationOverField g)).choose_spec
   have h :=
     (extendScalarsCoefficientChange ℓ E k).squareCompatible_lowerShriekCompOfCompactifications
-    (isIsoRefinementPushforward_padicIntegersPushforwardData ℓ k E.1)
+    (isIsoRefinementPushforward_padicIntegersPushforwardData ℓ k E.val)
     (isIsoRefinementPushforward_continuousMapPushforwardData ℓ k E) _ _ _
     (Compactification.exists_isPullback_overG_overI (compactificationOverField f)
       (compactificationOverField g)).choose_spec
@@ -357,11 +357,11 @@ for `f : X ⟶ Y` and `g : Y ⟶ S`, the comparison `T R(f ≫ g)_! ≅ R(f ≫ 
 composition isomorphism `R(f ≫ g)_! ≅ Rg_! Rf_!` is `T` of the composition isomorphism followed
 by the comparisons for `g` and `f`. -/
 theorem integersToPadicAlgCl_map_lowerShriekComp_hom_app
-    (M : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (M : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     (boundedConstructibleIntegersToPadicAlgCl ℓ E S).map
-          ((boundedConstructibleLowerShriekComp_padicIntegers ℓ E.1 f g).hom.app M) ≫
+          ((boundedConstructibleLowerShriekComp_padicIntegers ℓ E.val f g).hom.app M) ≫
         (boundedConstructibleLowerShriekIntegersToPadicAlgClIso ℓ E g).inv.app
-          ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 f).obj M) ≫
+          ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val f).obj M) ≫
         (boundedConstructibleLowerShriek ℓ g).map
           ((boundedConstructibleLowerShriekIntegersToPadicAlgClIso ℓ E f).inv.app M) =
       (boundedConstructibleLowerShriekIntegersToPadicAlgClIso ℓ E (f ≫ g)).inv.app M ≫
@@ -374,7 +374,7 @@ theorem integersToPadicAlgCl_map_lowerShriekComp_hom_app
     (squareCompatible_lowerShriekComp_extendScalars ℓ E k f g)
     (squareCompatible_lowerShriekComp_toPadicAlgCl ℓ E k f g) M
   have e₁ := boundedConstructibleLowerShriekIntegersToPadicAlgClIso_inv_app ℓ E g
-    ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 f).obj M)
+    ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val f).obj M)
   have e₂ := boundedConstructibleLowerShriekIntegersToPadicAlgClIso_inv_app ℓ E f M
   have e₃ := boundedConstructibleLowerShriekIntegersToPadicAlgClIso_inv_app ℓ E (f ≫ g) M
   exact (congrArg₂ (fun a b ↦ _ ≫ a ≫ b) e₁

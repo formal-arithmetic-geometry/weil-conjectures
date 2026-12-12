@@ -69,6 +69,41 @@ private theorem patchT2 (A : Type u) [CommRing A] :
       exact hf ⟨fun h ↦ (hx h).elim, fun h ↦ (hy h).elim⟩
     exact ⟨U, Uᶜ, hU.isOpen, hU.compl.isOpen, hx, (fun h ↦ h hy), disjoint_compl_right⟩
 
+/-- The local rings of the principal w-localization are those of `A`. -/
+private theorem nonempty_algEquiv_localization_atPrime (A : Type u) [CommRing A]
+    (q : PrimeSpectrum (algebra A)) (P : PrimeSpectrum A)
+    (hP : PrimeSpectrum.comap (algebraMap A (algebra A)) q = P) :
+    Nonempty (Localization.AtPrime q.asIdeal ≃ₐ[A] Localization.AtPrime P.asIdeal) := by
+  have hind : Algebra.IndZariski A (algebra A) := indZariski A
+  let f : Localization.AtPrime (PrimeSpectrum.comap
+      (algebraMap A (algebra A)) q).asIdeal →ₐ[A] Localization.AtPrime q.asIdeal :=
+    { toRingHom := Localization.localRingHom _ _ (algebraMap A (algebra A)) rfl
+      commutes' a := by
+        change Localization.localRingHom _ _ (algebraMap A (algebra A)) rfl
+            (algebraMap A _ a) =
+          algebraMap (algebra A) _ (algebraMap A (algebra A) a)
+        exact Localization.localRingHom_to_map .. }
+  have hf : Function.Bijective f :=
+    Algebra.BijectiveOnStalks.bijective_localRingHom q.asIdeal
+  have hh := (AlgEquiv.ofBijective f hf).symm
+  rw [hP] at hh
+  exact ⟨hh⟩
+
+/-- Basic opens of `Spec A` pull back to clopen sets along a map continuous for the patch
+topology. -/
+private theorem isClopen_setOf_notMem_of_continuous_constructible {A X : Type*} [CommRing A]
+    [TopologicalSpace X] (π : X → PrimeSpectrum A)
+    (hπ : @Continuous X (PrimeSpectrum A) _ (constructibleTopology (PrimeSpectrum A)) π)
+    (f : A) : IsClopen {q | f ∉ (π q).asIdeal} := by
+  have h : @IsClopen (PrimeSpectrum A) (constructibleTopology (PrimeSpectrum A))
+      (PrimeSpectrum.basicOpen f : Set (PrimeSpectrum A)) :=
+    ⟨(PrimeSpectrum.isCompact_basicOpen f).isClosed_constructibleTopology_of_isOpen
+        (PrimeSpectrum.basicOpen f).isOpen,
+      (PrimeSpectrum.isCompact_basicOpen f).isOpen_constructibleTopology_of_isOpen
+        (PrimeSpectrum.basicOpen f).isOpen⟩
+  exact @IsClopen.preimage _ _ _ (constructibleTopology (PrimeSpectrum A))
+    _ h π hπ
+
 /-- The prime-pair description, local rings, component schemes, and closed points of the
 finite-partition principal w-localization. The closed immersion from `Spec A_x` with image the
 first-coordinate fibre equips that fibre with its canonical affine scheme structure. Its ring
@@ -106,33 +141,14 @@ theorem points (A : Type u) [CommRing A] :
   have hind : Algebra.IndZariski A (algebra A) := indZariski A
   have hlocal (q : PrimeSpectrum (algebra A)) :
       Nonempty (Localization.AtPrime q.asIdeal ≃ₐ[A]
-        Localization.AtPrime (e q).val.2.asIdeal) := by
-    let f : Localization.AtPrime (PrimeSpectrum.comap
-        (algebraMap A (algebra A)) q).asIdeal →ₐ[A] Localization.AtPrime q.asIdeal :=
-      { toRingHom := Localization.localRingHom _ _ (algebraMap A (algebra A)) rfl
-        commutes' a := by
-          change Localization.localRingHom _ _ (algebraMap A (algebra A)) rfl
-              (algebraMap A _ a) =
-            algebraMap (algebra A) _ (algebraMap A (algebra A) a)
-          exact Localization.localRingHom_to_map .. }
-    have hf : Function.Bijective f :=
-      Algebra.BijectiveOnStalks.bijective_localRingHom q.asIdeal
-    have hh := (AlgEquiv.ofBijective f hf).symm
-    rw [he q] at hh
-    exact ⟨hh⟩
+        Localization.AtPrime (e q).val.2.asIdeal) :=
+    nonempty_algEquiv_localization_atPrime A q _ (he q)
   let δ (x : PrimeSpectrum A) : PrimeSpectrum (algebra A) :=
     e.symm ⟨(x, x), le_rfl⟩
   have hδ (x : PrimeSpectrum A) : (e (δ x)).val = (x, x) := by
     simp [δ]
-  have hclopen (f : A) : IsClopen {q | f ∉ (e q).val.1.asIdeal} := by
-    have h : @IsClopen (PrimeSpectrum A) (constructibleTopology (PrimeSpectrum A))
-        (PrimeSpectrum.basicOpen f : Set (PrimeSpectrum A)) :=
-      ⟨(PrimeSpectrum.isCompact_basicOpen f).isClosed_constructibleTopology_of_isOpen
-          (PrimeSpectrum.basicOpen f).isOpen,
-        (PrimeSpectrum.isCompact_basicOpen f).isOpen_constructibleTopology_of_isOpen
-          (PrimeSpectrum.basicOpen f).isOpen⟩
-    exact @IsClopen.preimage _ _ _ (constructibleTopology (PrimeSpectrum A))
-      _ h (fun q ↦ (e q).val.1) hπ
+  have hclopen (f : A) : IsClopen {q | f ∉ (e q).val.1.asIdeal} :=
+    isClopen_setOf_notMem_of_continuous_constructible (fun q ↦ (e q).val.1) hπ f
   have hcc_first {q r : PrimeSpectrum (algebra A)} (hr : r ∈ connectedComponent q) :
       (e r).val.1 = (e q).val.1 := by
     apply PrimeSpectrum.ext

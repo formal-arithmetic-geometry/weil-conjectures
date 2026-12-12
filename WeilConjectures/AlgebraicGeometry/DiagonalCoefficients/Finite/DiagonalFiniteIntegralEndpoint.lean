@@ -74,10 +74,10 @@ private theorem integralLine_flat (l : ℕ) [Fact l.Prime] (X : Scheme.{u})
     [∀ x : X, Invertible (l : X.residueField x)]
     (E : PadicAlgCl.FiniteIntermediateField l) : ObjectProperty.flat (spIntegralTwist X l E) := by
   let R := InternalAbelianSheafModule.sectionRingSheaf.{u + 1, u + 1, u}
-    (Scheme.ProEt.topology X) (condensedRingObj (Profinite.padicIntegersRingObj l E.1) X)
+    (Scheme.ProEt.topology X) (condensedRingObj (Profinite.padicIntegersRingObj l E.val) X)
   let L := (InternalAbelianSheafModule.sectionModuleEquivalence.{u + 1, u + 1, u}
     (Scheme.ProEt.topology X)
-    (condensedRingObj (Profinite.padicIntegersRingObj l E.1) X)).functor.obj
+    (condensedRingObj (Profinite.padicIntegersRingObj l E.val) X)).functor.obj
       (spIntegralTwist X l E)
   have : L.IsFiniteLocallyFreeOfRank 1 := (spTwists_locallyFree X l E).1
   apply (InternalAbelianSheafModule.flat_iff_sectionModule
@@ -101,7 +101,7 @@ private theorem zlLine_flat (l : ℕ) [Fact l.Prime] (X : Scheme.{u})
   let a := integralMap l (bottomField l)
   have : IsIso a := bottomMap_isIso l
   have : IsIso (coefficientMap a X) := (upperStarFromPoint X).map_isIso a
-  let F : Modules (Profinite.padicIntegersRingObj.{u} l (bottomField l).1) X ⥤
+  let F : Modules (Profinite.padicIntegersRingObj.{u} l (bottomField l).val) X ⥤
       Modules (Profinite.continuousMapRingObj.{u} ℤ_[l]) X :=
     Mod.comap (coefficientMap a X)
   have : F.IsEquivalence := (Mod.comapEquivalenceOfIsIso (coefficientMap a X)).isEquivalence_functor
@@ -112,7 +112,7 @@ private theorem integralMap_point_comp (l : ℕ) [Fact l.Prime]
     (E : PadicAlgCl.FiniteIntermediateField l) (X : Scheme.{u}) :
     coefficientMap (integralMap l (bottomField l)) X ≫
         coefficientMap (finiteCoefficientIntegersPointMap l
-          (show (bottomField l).1 ≤ E.1 from bot_le)) X =
+          (show (bottomField l).val ≤ E.val from bot_le)) X =
       coefficientMap (integralMap l E) X := by
   rw [← coefficientMap_comp]
   congr 1
@@ -122,7 +122,7 @@ private theorem integralScalars_preserveLimits (l : ℕ) [Fact l.Prime]
     PreservesLimitsOfShape ℕᵒᵖ
       (Mod.extendScalars (coefficientMap (integralMap l E) X)) := by
   let a₀ := coefficientMap (integralMap l (bottomField l)) X
-  let h : (bottomField l).1 ≤ E.1 := bot_le
+  let h : (bottomField l).val ≤ E.val := bot_le
   let b := coefficientMap (finiteCoefficientIntegersPointMap l h) X
   let a := coefficientMap (integralMap l E) X
   have : IsIso (integralMap.{u} l (bottomField l)) := bottomMap_isIso l
@@ -134,11 +134,11 @@ private theorem integralScalars_preserveLimits (l : ℕ) [Fact l.Prime]
     (Mod.comap a₀).mapIso (e₀ X) ≪≫
     ((Mod.comapComp a₀ b).symm.app _) ≪≫ (Mod.comapCongr hab).app _
   let F : Modules (Profinite.continuousMapRingObj.{u} ℤ_[l]) X ⥤
-      Modules (Profinite.padicIntegersRingObj.{u} l E.1) X := Mod.extendScalars a
-  let U : Modules (Profinite.padicIntegersRingObj.{u} l E.1) X ⥤
+      Modules (Profinite.padicIntegersRingObj.{u} l E.val) X := Mod.extendScalars a
+  let U : Modules (Profinite.padicIntegersRingObj.{u} l E.val) X ⥤
       Modules (Profinite.continuousMapRingObj.{u} ℤ_[l]) X := Mod.comap a
   let R := condensedRingObj (Profinite.continuousMapRingObj.{u} ℤ_[l]) X
-  let S := condensedRingObj (Profinite.padicIntegersRingObj.{u} l E.1) X
+  let S := condensedRingObj (Profinite.padicIntegersRingObj.{u} l E.val) X
   let α : F ⋙ U ≅ Functor.const (Discrete (Fin (finiteCoefficientDegree l h))) ⋙ lim :=
     NatIso.ofComponents (Mod.finiteCoordinateIso θ)
       (fun f ↦ Mod.finiteCoordinateIso_naturality θ f)
@@ -155,11 +155,11 @@ private theorem integralOrdinaryComparison (l : ℕ) [Fact l.Prime]
       Mod.extendUnitHom (coefficientMap (integralMap l E) X) (zlLine l X) ≫
         j.hom.hom = integralLineMap l E X := by
   let a := coefficientMap (integralMap l E) X
-  let U : Modules (Profinite.padicIntegersRingObj.{u} l (bottomField l).1) X ⥤
+  let U : Modules (Profinite.padicIntegersRingObj.{u} l (bottomField l).val) X ⥤
       Modules (Profinite.continuousMapRingObj.{u} ℤ_[l]) X :=
     Mod.comap (coefficientMap (integralMap l (bottomField l)) X)
   let F : Modules (Profinite.continuousMapRingObj.{u} ℤ_[l]) X ⥤
-      Modules (Profinite.padicIntegersRingObj.{u} l E.1) X := Mod.extendScalars a
+      Modules (Profinite.padicIntegersRingObj.{u} l E.val) X := Mod.extendScalars a
   let T₀ := spIntegralTwistSystem X l (bottomField l)
   let T := spIntegralTwistSystem X l E
   obtain ⟨i, hi⟩ := diagonalIntegral_rootLevelScalars l E X
@@ -182,7 +182,7 @@ private theorem integralOrdinaryComparison (l : ℕ) [Fact l.Prime]
   rw [← Category.assoc, Mod.extendUnitHom_extendScalarsMap, Category.assoc]
   exact (congrArg ((U.map (limit.π T₀ n)).hom ≫ ·) (hi n.unop)).trans
     ((spIntegralTwistMap_existsUnique X l
-      (show (bottomField l).1 ≤ E.1 from bot_le)).exists.choose_spec n.unop).symm
+      (show (bottomField l).val ≤ E.val from bot_le)).exists.choose_spec n.unop).symm
 
 -- Keep the root-limit objects abstract in the derived adjunction calculation.
 attribute [local irreducible] spIntegralTwist spIntegralTwistSystem

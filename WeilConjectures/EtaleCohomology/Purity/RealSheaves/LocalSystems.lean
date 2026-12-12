@@ -956,6 +956,128 @@ lemma Scheme.isFiniteSheaf_terminal :
     exact Finite.of_equiv _
       (PreservesTerminal.iso (pointSmallEtale s).sheafFiber ≪≫ Types.terminalIso).toEquiv.symm
 
+/-- The module laws on the sections of a sheaf of sets over `V`, for operations `a`, `m`, `z`
+that induce a module structure on a stalk `St` detecting equality of morphisms into it. -/
+private theorem sections_moduleLaws_of_stalk {X : Scheme.{u}} {R : Type (u + 1)} [CommRing R]
+    {N : Type (u + 1)} [AddCommGroup N] [Module R N]
+    (St : Sheaf X.smallEtaleTopology (Type (u + 1)) ⥤ Type (u + 1))
+    {𝒮 : Sheaf X.smallEtaleTopology (Type (u + 1))} (e : St.obj 𝒮 ≃ N)
+    (a : 𝒮 ⨯ 𝒮 ⟶ 𝒮) (m : R → (𝒮 ⟶ 𝒮)) (z : ⊤_ _ ⟶ 𝒮)
+    (ha : ∀ u, e (St.map a u) = e (St.map prod.fst u) + e (St.map prod.snd u))
+    (hmc : ∀ c x, e (St.map (m c) x) = c • e x) (hz : ∀ x, e (St.map z x) = 0)
+    (ext1 : ∀ φ ψ : 𝒮 ⟶ 𝒮, (∀ w, e (St.map φ w) = e (St.map ψ w)) → φ = ψ)
+    (ext2 : ∀ φ ψ : 𝒮 ⨯ 𝒮 ⟶ 𝒮, (∀ w, e (St.map φ w) = e (St.map ψ w)) → φ = ψ)
+    (ext3 : ∀ φ ψ : 𝒮 ⨯ (𝒮 ⨯ 𝒮) ⟶ 𝒮, (∀ w, e (St.map φ w) = e (St.map ψ w)) → φ = ψ)
+    (ext0 : ∀ φ ψ : ⊤_ _ ⟶ 𝒮, (∀ w, e (St.map φ w) = e (St.map ψ w)) → φ = ψ)
+    (V : (X.Etale)ᵒᵖ) :
+    let Hv : Sheaf X.smallEtaleTopology (Type (u + 1)) ⥤ Type (u + 1) :=
+      sheafToPresheaf _ _ ⋙ (CategoryTheory.evaluation _ _).obj V
+    let unitV : Hv.obj (⊤_ _) := (PreservesTerminal.iso Hv ≪≫ Types.terminalIso).inv PUnit.unit
+    let addV (x y : Hv.obj 𝒮) : Hv.obj 𝒮 := Hv.map a ((Hv.prodEquiv 𝒮 𝒮).symm (x, y))
+    let zeroV : Hv.obj 𝒮 := Hv.map z unitV
+    let smulV (c : R) (x : Hv.obj 𝒮) : Hv.obj 𝒮 := Hv.map (m c) x
+    (∀ x y w, addV (addV x y) w = addV x (addV y w)) ∧ (∀ x, addV zeroV x = x) ∧
+      (∀ x y, addV x y = addV y x) ∧ (∀ x, addV (smulV (-1) x) x = zeroV) ∧
+      (∀ x, smulV 1 x = x) ∧ (∀ c d x, smulV (c * d) x = smulV c (smulV d x)) ∧
+      (∀ c x y, smulV c (addV x y) = addV (smulV c x) (smulV c y)) ∧
+      (∀ c d x, smulV (c + d) x = addV (smulV c x) (smulV d x)) ∧
+      (∀ c, smulV c zeroV = zeroV) ∧ (∀ x, smulV 0 x = zeroV) := by
+  intro Hv unitV addV zeroV smulV
+  have hunit (t : Hv.obj (⊤_ _)) : t = unitV :=
+    @Subsingleton.elim _ (Hv.subsingleton_obj_terminal) _ _
+  have hA {A : Sheaf X.smallEtaleTopology (Type (u + 1))} (χ : A ⟶ 𝒮 ⨯ 𝒮) (w : St.obj A) :
+      e (St.map (χ ≫ a) w) = e (St.map (χ ≫ prod.fst) w) + e (St.map (χ ≫ prod.snd) w) := by
+    rw [Functor.map_comp_apply, ha, Functor.map_comp_apply, Functor.map_comp_apply]
+  have hSm {A : Sheaf X.smallEtaleTopology (Type (u + 1))} (χ : A ⟶ 𝒮) (c : R) (w : St.obj A) :
+      e (St.map (χ ≫ m c) w) = c • e (St.map χ w) := by
+    rw [Functor.map_comp_apply, hmc]
+  have hZ {A : Sheaf X.smallEtaleTopology (Type (u + 1))} (χ : A ⟶ ⊤_ _) (w : St.obj A) :
+      e (St.map (χ ≫ z) w) = 0 := by
+    rw [Functor.map_comp_apply, hz]
+  -- the module laws, as identities of morphisms of sheaves
+  have L_assoc : (prod.lift (prod.lift prod.fst (prod.snd ≫ prod.fst) ≫ a)
+      (prod.snd ≫ prod.snd) ≫ a : 𝒮 ⨯ (𝒮 ⨯ 𝒮) ⟶ 𝒮) = prod.lift prod.fst (prod.snd ≫ a) ≫ a :=
+    ext3 _ _ fun w ↦ by
+      simp only [hA, prod.lift_fst, prod.lift_snd, add_assoc]
+  have L_zero_add : prod.lift (terminal.from 𝒮 ≫ z) (𝟙 𝒮) ≫ a = 𝟙 𝒮 :=
+    ext1 _ _ fun w ↦ by
+      simp only [hA, hZ, prod.lift_fst, prod.lift_snd, zero_add]
+  have L_add_comm : prod.lift prod.snd prod.fst ≫ a = a :=
+    ext2 _ _ fun w ↦ by
+      rw [hA, ha, prod.lift_fst, prod.lift_snd, add_comm]
+  have L_neg : prod.lift (m (-1)) (𝟙 𝒮) ≫ a = terminal.from 𝒮 ≫ z :=
+    ext1 _ _ fun w ↦ by
+      rw [hA, hZ, prod.lift_fst, prod.lift_snd, ← Category.id_comp (m (-1)), hSm,
+        neg_one_smul, neg_add_cancel]
+  have L_one : m 1 = 𝟙 𝒮 :=
+    ext1 _ _ fun w ↦ by
+      rw [← Category.id_comp (m 1), hSm, one_smul]
+  have L_mul (c d : R) : m (c * d) = m d ≫ m c :=
+    ext1 _ _ fun w ↦ by
+      rw [← Category.id_comp (m (c * d)), hSm, hSm, ← Category.id_comp (m d), hSm, mul_smul]
+  have L_smul_add (c : R) : a ≫ m c = prod.lift (prod.fst ≫ m c) (prod.snd ≫ m c) ≫ a :=
+    ext2 _ _ fun w ↦ by
+      rw [hSm, ha, hA, prod.lift_fst, prod.lift_snd, hSm, hSm, smul_add]
+  have L_add_smul (c d : R) : m (c + d) = prod.lift (m c) (m d) ≫ a :=
+    ext1 _ _ fun w ↦ by
+      rw [hA, prod.lift_fst, prod.lift_snd, ← Category.id_comp (m (c + d)), hSm,
+        ← Category.id_comp (m c), hSm, ← Category.id_comp (m d), hSm, add_smul]
+  have L_smul_zero (c : R) : z ≫ m c = z :=
+    ext0 _ _ fun w ↦ by
+      rw [hSm, ← Category.id_comp z, hZ, smul_zero]
+  have L_zero_smul : m 0 = terminal.from 𝒮 ≫ z :=
+    ext1 _ _ fun w ↦ by
+      rw [hZ, ← Category.id_comp (m 0), hSm, zero_smul]
+  refine ⟨fun x y w ↦ ?_, fun x ↦ ?_, fun x y ↦ ?_, fun x ↦ ?_, fun x ↦ ?_, fun c d x ↦ ?_,
+    fun c x y ↦ ?_, fun c d x ↦ ?_, fun c ↦ ?_, fun x ↦ ?_⟩
+  · have := congrArg (fun φ ↦ Hv.map φ
+      ((Hv.prodEquiv 𝒮 (𝒮 ⨯ 𝒮)).symm (x, (Hv.prodEquiv 𝒮 𝒮).symm (y, w)))) L_assoc
+    simpa only [Functor.map_comp_apply, Functor.map_prod_lift, Functor.map_fst_prodEquiv_symm,
+      Functor.map_snd_prodEquiv_symm] using this
+  · have := congrArg (fun φ ↦ Hv.map φ x) L_zero_add
+    simp only [Functor.map_comp_apply, Functor.map_prod_lift, Functor.map_id_apply] at this
+    rwa [hunit (Hv.map (terminal.from 𝒮) x)] at this
+  · have := congrArg (fun φ ↦ Hv.map φ ((Hv.prodEquiv 𝒮 𝒮).symm (y, x))) L_add_comm
+    simpa only [Functor.map_comp_apply, Functor.map_prod_lift, Functor.map_fst_prodEquiv_symm,
+      Functor.map_snd_prodEquiv_symm] using this
+  · have := congrArg (fun φ ↦ Hv.map φ x) L_neg
+    simp only [Functor.map_comp_apply, Functor.map_prod_lift, Functor.map_id_apply] at this
+    rwa [hunit (Hv.map (terminal.from 𝒮) x)] at this
+  · have := congrArg (fun φ ↦ Hv.map φ x) L_one
+    simpa only [Functor.map_id_apply] using this
+  · have := congrArg (fun φ ↦ Hv.map φ x) (L_mul c d)
+    simpa only [Functor.map_comp_apply] using this
+  · have := congrArg (fun φ ↦ Hv.map φ ((Hv.prodEquiv 𝒮 𝒮).symm (x, y))) (L_smul_add c)
+    simpa only [Functor.map_comp_apply, Functor.map_prod_lift, Functor.map_fst_prodEquiv_symm,
+      Functor.map_snd_prodEquiv_symm] using this
+  · have := congrArg (fun φ ↦ Hv.map φ x) (L_add_smul c d)
+    simpa only [Functor.map_comp_apply, Functor.map_prod_lift] using this
+  · have := congrArg (fun φ ↦ Hv.map φ (unitV)) (L_smul_zero c)
+    simpa only [Functor.map_comp_apply] using this
+  · have := congrArg (fun φ ↦ Hv.map φ x) L_zero_smul
+    simp only [Functor.map_comp_apply] at this
+    rwa [hunit (Hv.map (terminal.from 𝒮) x)] at this
+
+private theorem prodEquiv_symm_naturality {X : Scheme.{u}}
+    (𝒮 : Sheaf X.smallEtaleTopology (Type (u + 1))) {V W : (X.Etale)ᵒᵖ} (f : V ⟶ W)
+    (x y : 𝒮.obj.obj V) :
+    let HV : Sheaf X.smallEtaleTopology (Type (u + 1)) ⥤ Type (u + 1) :=
+      sheafToPresheaf _ _ ⋙ (CategoryTheory.evaluation _ _).obj V
+    let HW : Sheaf X.smallEtaleTopology (Type (u + 1)) ⥤ Type (u + 1) :=
+      sheafToPresheaf _ _ ⋙ (CategoryTheory.evaluation _ _).obj W
+    (𝒮 ⨯ 𝒮).obj.map f ((HV.prodEquiv 𝒮 𝒮).symm (x, y)) =
+      (HW.prodEquiv 𝒮 𝒮).symm (𝒮.obj.map f x, 𝒮.obj.map f y) := by
+  intro HV HW
+  apply (HW.prodEquiv 𝒮 𝒮).injective
+  rw [Equiv.apply_symm_apply]
+  refine Prod.ext ?_ ?_
+  · change (prod.fst : 𝒮 ⨯ 𝒮 ⟶ 𝒮).hom.app W ((𝒮 ⨯ 𝒮).obj.map f _) = _
+    rw [NatTrans.naturality_apply]
+    exact congrArg (𝒮.obj.map f) (HV.map_fst_prodEquiv_symm x y)
+  · change (prod.snd : 𝒮 ⨯ 𝒮 ⟶ 𝒮).hom.app W ((𝒮 ⨯ 𝒮).obj.map f _) = _
+    rw [NatTrans.naturality_apply]
+    exact congrArg (𝒮.obj.map f) (HV.map_snd_prodEquiv_symm x y)
+
 /-- **Finite continuous representations are stalks.** -/
 theorem Scheme.exists_galoisRepFunctor_obj_iso (M : Rep.{u + 1} Λ G)
     (hM : Rep.IsFiniteContinuous M) :
@@ -1031,105 +1153,25 @@ theorem Scheme.exists_galoisRepFunctor_obj_iso (M : Rep.{u + 1} Λ G)
   have hz (x : St.obj (⊤_ _)) : e (St.map z x) = 0 := by
     rw [hψz]
     simp
-  have hA {A : Sheaf Y.smallEtaleTopology (Type (u + 1))} (χ : A ⟶ 𝒮 ⨯ 𝒮) (w : St.obj A) :
-      e (St.map (χ ≫ a) w) = e (St.map (χ ≫ prod.fst) w) + e (St.map (χ ≫ prod.snd) w) := by
-    rw [Functor.map_comp_apply, ha, Functor.map_comp_apply, Functor.map_comp_apply]
-  have hSm {A : Sheaf Y.smallEtaleTopology (Type (u + 1))} (χ : A ⟶ 𝒮) (c : Λ) (w : St.obj A) :
-      e (St.map (χ ≫ m c) w) = c • e (St.map χ w) := by
-    rw [Functor.map_comp_apply, hmc]
-  have hZ {A : Sheaf Y.smallEtaleTopology (Type (u + 1))} (χ : A ⟶ ⊤_ _) (w : St.obj A) :
-      e (St.map (χ ≫ z) w) = 0 := by
-    rw [Functor.map_comp_apply, hz]
   have ext3 {A : Y.FiniteLocallyConstant} (φ ψ : A.obj ⟶ 𝒮)
       (h : ∀ w, e (St.map φ w) = e (St.map ψ w)) : φ = ψ :=
     congrArg (·.hom) (Scheme.FiniteLocallyConstant.hom_ext_of_sheafFiber s
       (φ := (ObjectProperty.homMk φ : A ⟶ S)) (ψ := ObjectProperty.homMk ψ)
       fun w ↦ e.injective (h w))
-  -- the module laws, as identities of morphisms of sheaves
-  have L_assoc : (prod.lift (prod.lift prod.fst (prod.snd ≫ prod.fst) ≫ a)
-      (prod.snd ≫ prod.snd) ≫ a : 𝒮 ⨯ (𝒮 ⨯ 𝒮) ⟶ 𝒮) = prod.lift prod.fst (prod.snd ≫ a) ≫ a :=
-    ext3 (A := S3) _ _ fun w ↦ by
-      simp only [hA, prod.lift_fst, prod.lift_snd, add_assoc]
-  have L_zero_add : prod.lift (terminal.from 𝒮 ≫ z) (𝟙 𝒮) ≫ a = 𝟙 𝒮 :=
-    ext3 (A := S) _ _ fun w ↦ by
-      simp only [hA, hZ, prod.lift_fst, prod.lift_snd, zero_add]
-  have L_add_comm : prod.lift prod.snd prod.fst ≫ a = a :=
-    ext3 (A := S2) _ _ fun w ↦ by
-      rw [hA, ha, prod.lift_fst, prod.lift_snd, add_comm]
-  have L_neg : prod.lift (m (-1)) (𝟙 𝒮) ≫ a = terminal.from 𝒮 ≫ z :=
-    ext3 (A := S) _ _ fun w ↦ by
-      rw [hA, hZ, prod.lift_fst, prod.lift_snd, ← Category.id_comp (m (-1)), hSm,
-        neg_one_smul, neg_add_cancel]
-  have L_one : m 1 = 𝟙 𝒮 :=
-    ext3 (A := S) _ _ fun w ↦ by
-      rw [← Category.id_comp (m 1), hSm, one_smul]
-  have L_mul (c d : Λ) : m (c * d) = m d ≫ m c :=
-    ext3 (A := S) _ _ fun w ↦ by
-      rw [← Category.id_comp (m (c * d)), hSm, hSm, ← Category.id_comp (m d), hSm, mul_smul]
-  have L_smul_add (c : Λ) : a ≫ m c = prod.lift (prod.fst ≫ m c) (prod.snd ≫ m c) ≫ a :=
-    ext3 (A := S2) _ _ fun w ↦ by
-      rw [hSm, ha, hA, prod.lift_fst, prod.lift_snd, hSm, hSm, smul_add]
-  have L_add_smul (c d : Λ) : m (c + d) = prod.lift (m c) (m d) ≫ a :=
-    ext3 (A := S) _ _ fun w ↦ by
-      rw [hA, prod.lift_fst, prod.lift_snd, ← Category.id_comp (m (c + d)), hSm,
-        ← Category.id_comp (m c), hSm, ← Category.id_comp (m d), hSm, add_smul]
-  have L_smul_zero (c : Λ) : z ≫ m c = z :=
-    ext3 (A := S0) _ _ fun w ↦ by
-      rw [hSm, ← Category.id_comp z, hZ, smul_zero]
-  have L_zero_smul : m 0 = terminal.from 𝒮 ≫ z :=
-    ext3 (A := S) _ _ fun w ↦ by
-      rw [hZ, ← Category.id_comp (m 0), hSm, zero_smul]
+  have hs := sections_moduleLaws_of_stalk St e a m z ha hmc hz (ext3 (A := S)) (ext3 (A := S2))
+    (ext3 (A := S3)) (ext3 (A := S0))
+  dsimp only at hs
+  choose s_assoc s_zero_add s_add_comm s_neg s_one s_mul s_smul_add s_add_smul s_smul_zero
+    s_zero_smul using hs
   -- the module structure on the sections of `𝒮`
   let Hv (V : (Y.Etale)ᵒᵖ) : Sheaf Y.smallEtaleTopology (Type (u + 1)) ⥤ Type (u + 1) :=
     sheafToPresheaf _ _ ⋙ (CategoryTheory.evaluation _ _).obj V
   let unitV (V : (Y.Etale)ᵒᵖ) : (Hv V).obj (⊤_ _) :=
     (PreservesTerminal.iso (Hv V) ≪≫ Types.terminalIso).inv PUnit.unit
-  have hunit (V : (Y.Etale)ᵒᵖ) (t : (Hv V).obj (⊤_ _)) : t = unitV V :=
-    @Subsingleton.elim _ ((Hv V).subsingleton_obj_terminal) _ _
   let addV (V : (Y.Etale)ᵒᵖ) (x y : (Hv V).obj 𝒮) : (Hv V).obj 𝒮 :=
     (Hv V).map a (((Hv V).prodEquiv 𝒮 𝒮).symm (x, y))
   let zeroV (V : (Y.Etale)ᵒᵖ) : (Hv V).obj 𝒮 := (Hv V).map z (unitV V)
   let smulV (V : (Y.Etale)ᵒᵖ) (c : Λ) (x : (Hv V).obj 𝒮) : (Hv V).obj 𝒮 := (Hv V).map (m c) x
-  have s_assoc (V) (x y w : (Hv V).obj 𝒮) :
-      addV V (addV V x y) w = addV V x (addV V y w) := by
-    have := congrArg (fun φ ↦ (Hv V).map φ
-      (((Hv V).prodEquiv 𝒮 (𝒮 ⨯ 𝒮)).symm (x, ((Hv V).prodEquiv 𝒮 𝒮).symm (y, w)))) L_assoc
-    simpa only [Functor.map_comp_apply, Functor.map_prod_lift, Functor.map_fst_prodEquiv_symm,
-      Functor.map_snd_prodEquiv_symm] using this
-  have s_zero_add (V) (x : (Hv V).obj 𝒮) : addV V (zeroV V) x = x := by
-    have := congrArg (fun φ ↦ (Hv V).map φ x) L_zero_add
-    simp only [Functor.map_comp_apply, Functor.map_prod_lift, Functor.map_id_apply] at this
-    rwa [hunit V ((Hv V).map (terminal.from 𝒮) x)] at this
-  have s_add_comm (V) (x y : (Hv V).obj 𝒮) : addV V x y = addV V y x := by
-    have := congrArg (fun φ ↦ (Hv V).map φ (((Hv V).prodEquiv 𝒮 𝒮).symm (y, x))) L_add_comm
-    simpa only [Functor.map_comp_apply, Functor.map_prod_lift, Functor.map_fst_prodEquiv_symm,
-      Functor.map_snd_prodEquiv_symm] using this
-  have s_neg (V) (x : (Hv V).obj 𝒮) : addV V (smulV V (-1) x) x = zeroV V := by
-    have := congrArg (fun φ ↦ (Hv V).map φ x) L_neg
-    simp only [Functor.map_comp_apply, Functor.map_prod_lift, Functor.map_id_apply] at this
-    rwa [hunit V ((Hv V).map (terminal.from 𝒮) x)] at this
-  have s_one (V) (x : (Hv V).obj 𝒮) : smulV V 1 x = x := by
-    have := congrArg (fun φ ↦ (Hv V).map φ x) L_one
-    simpa only [Functor.map_id_apply] using this
-  have s_mul (V) (c d : Λ) (x : (Hv V).obj 𝒮) : smulV V (c * d) x = smulV V c (smulV V d x) := by
-    have := congrArg (fun φ ↦ (Hv V).map φ x) (L_mul c d)
-    simpa only [Functor.map_comp_apply] using this
-  have s_smul_add (V) (c : Λ) (x y : (Hv V).obj 𝒮) :
-      smulV V c (addV V x y) = addV V (smulV V c x) (smulV V c y) := by
-    have := congrArg (fun φ ↦ (Hv V).map φ (((Hv V).prodEquiv 𝒮 𝒮).symm (x, y))) (L_smul_add c)
-    simpa only [Functor.map_comp_apply, Functor.map_prod_lift, Functor.map_fst_prodEquiv_symm,
-      Functor.map_snd_prodEquiv_symm] using this
-  have s_add_smul (V) (c d : Λ) (x : (Hv V).obj 𝒮) :
-      smulV V (c + d) x = addV V (smulV V c x) (smulV V d x) := by
-    have := congrArg (fun φ ↦ (Hv V).map φ x) (L_add_smul c d)
-    simpa only [Functor.map_comp_apply, Functor.map_prod_lift] using this
-  have s_smul_zero (V) (c : Λ) : smulV V c (zeroV V) = zeroV V := by
-    have := congrArg (fun φ ↦ (Hv V).map φ (unitV V)) (L_smul_zero c)
-    simpa only [Functor.map_comp_apply] using this
-  have s_zero_smul (V) (x : (Hv V).obj 𝒮) : smulV V 0 x = zeroV V := by
-    have := congrArg (fun φ ↦ (Hv V).map φ x) L_zero_smul
-    simp only [Functor.map_comp_apply] at this
-    rwa [hunit V ((Hv V).map (terminal.from 𝒮) x)] at this
   let grp (V : (Y.Etale)ᵒᵖ) : AddCommGroup ((Hv V).obj 𝒮) :=
     letI : Add ((Hv V).obj 𝒮) := ⟨addV V⟩
     letI : Zero ((Hv V).obj 𝒮) := ⟨zeroV V⟩
@@ -1153,16 +1195,8 @@ theorem Scheme.exists_galoisRepFunctor_obj_iso (M : Rep.{u + 1} Λ G)
   -- the presheaf of modules
   have nat_pair {V W : (Y.Etale)ᵒᵖ} (f : V ⟶ W) (x y : (Hv V).obj 𝒮) :
       (𝒮 ⨯ 𝒮).obj.map f (((Hv V).prodEquiv 𝒮 𝒮).symm (x, y)) =
-        ((Hv W).prodEquiv 𝒮 𝒮).symm (𝒮.obj.map f x, 𝒮.obj.map f y) := by
-    apply ((Hv W).prodEquiv 𝒮 𝒮).injective
-    rw [Equiv.apply_symm_apply]
-    refine Prod.ext ?_ ?_
-    · change (prod.fst : 𝒮 ⨯ 𝒮 ⟶ 𝒮).hom.app W ((𝒮 ⨯ 𝒮).obj.map f _) = _
-      rw [NatTrans.naturality_apply]
-      exact congrArg (𝒮.obj.map f) ((Hv V).map_fst_prodEquiv_symm x y)
-    · change (prod.snd : 𝒮 ⨯ 𝒮 ⟶ 𝒮).hom.app W ((𝒮 ⨯ 𝒮).obj.map f _) = _
-      rw [NatTrans.naturality_apply]
-      exact congrArg (𝒮.obj.map f) ((Hv V).map_snd_prodEquiv_symm x y)
+        ((Hv W).prodEquiv 𝒮 𝒮).symm (𝒮.obj.map f x, 𝒮.obj.map f y) :=
+    prodEquiv_symm_naturality 𝒮 f x y
   have nat_add {V W : (Y.Etale)ᵒᵖ} (f : V ⟶ W) (x y : (Hv V).obj 𝒮) :
       𝒮.obj.map f (addV V x y) = addV W (𝒮.obj.map f x) (𝒮.obj.map f y) := by
     change 𝒮.obj.map f (a.hom.app V _) = a.hom.app W _
