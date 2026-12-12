@@ -90,6 +90,8 @@ lemma _root_.CategoryTheory.Functor.transpose_comp_eq_aux {C₁ C₂ C₃ C₄ C
 
 namespace AlgebraicGeometry.ProEtale.CondensedRing
 
+open PadicAlgCl (integersModPowULiftTransition integersModPowULiftTransition_surjective
+  ker_integersModPowULiftTransition)
 open Scheme
 
 variable (ℓ : ℕ) [Fact ℓ.Prime] (E : Type) [Field E] [Algebra E (PadicAlgCl ℓ)]
@@ -105,14 +107,15 @@ omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 with the restrictions of scalars. -/
 theorem unit_app_comp_map_etaleReductionExtendScalarsIsoApp_hom
     (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
-    (Etale.derivedExtendScalarsAdjunction (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
-        (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left).unit.app
+    (Etale.derivedExtendScalarsAdjunction (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+        (ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left).unit.app
         ((finiteEtaleReading ℓ E (n + 1) X).obj
           ((boundedConstructibleIntegersModPowReduction X.left ℓ E (n + 1)).obj K)) ≫
       (Sheaf.derivedRestrictScalars X.left.smallEtaleTopology
-        (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E n)).map
+        (integersModPowULiftTransition.{u + 1} ℓ E n)).map
           (etaleReductionExtendScalarsIsoApp ℓ E n X K).hom ≫
-      (derivedRestrictScalarsCompComparisonLowerStarMap (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E n)
+      (derivedRestrictScalarsCompComparisonLowerStarMap
+        (integersModPowULiftTransition.{u + 1} ℓ E n)
         X.left).app ((finiteCoefficientDerivedEquivalence X.left
           (PadicAlgCl.integersModPow ℓ E n)).functor.obj ((boundedConstructible _).ι.obj
             ((boundedConstructibleIntegersModPowReduction X.left ℓ E n).obj K))) =
@@ -129,20 +132,23 @@ theorem unit_app_comp_map_etaleReductionExtendScalarsIsoApp_hom
           (PadicAlgCl.integersModPowTransition ℓ E n)).hom.app ((boundedConstructible _).ι.obj
             ((boundedConstructibleIntegersModPowReduction X.left ℓ E n).obj K))) := by
   have hstar := unit_app_comp_map_derivedExtendScalarsComparisonLowerStarMap_app X.left
-    (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E n) (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E n)
+    (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+    (ker_integersModPowULiftTransition.{u + 1} ℓ E n)
     ((finiteCoefficientDerivedEquivalence X.left
       (PadicAlgCl.integersModPow ℓ E (n + 1))).functor.obj
       ((boundedConstructible _).ι.obj ((boundedConstructibleIntegersModPowReduction X.left ℓ E
         (n + 1)).obj K)))
   have hExt := unit_app_comp_map_finiteCoefficientDerivedEquivalenceExtendScalarsIso_hom_app X.left
-    (PadicAlgCl.integersModPowTransition_surjective ℓ E n) (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E n)
+    (PadicAlgCl.integersModPowTransition_surjective ℓ E n)
+    (ker_integersModPowULiftTransition.{u + 1} ℓ E n)
     ((boundedConstructible _).ι.obj ((boundedConstructibleIntegersModPowReduction X.left ℓ E
         (n + 1)).obj K))
-  have hω := (derivedRestrictScalarsCompComparisonLowerStarMap (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E n)
+  have hω := (derivedRestrictScalarsCompComparisonLowerStarMap
+    (integersModPowULiftTransition.{u + 1} ℓ E n)
     X.left).naturality
       ((finiteCoefficientDerivedEquivalenceExtendScalarsIso X.left
           (PadicAlgCl.integersModPowTransition_surjective ℓ E n)
-          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E n)).hom.app ((boundedConstructible _).ι.obj
+          (ker_integersModPowULiftTransition.{u + 1} ℓ E n)).hom.app ((boundedConstructible _).ι.obj
             ((boundedConstructibleIntegersModPowReduction X.left ℓ E (n + 1)).obj K)) ≫
         (finiteCoefficientDerivedEquivalence X.left (PadicAlgCl.integersModPow ℓ E n)).functor.map
           ((boundedConstructibleIntegersModPowReductionTransitionIso ℓ E n X.left).hom.app K))
@@ -152,11 +158,12 @@ theorem unit_app_comp_map_etaleReductionExtendScalarsIsoApp_hom
   dsimp only [Functor.comp_map, Functor.comp_obj] at hω hi
   rw [etaleReductionExtendScalarsIsoApp_hom, finiteEtaleReadingExtendScalarsMap_app]
   have key := CategoryTheory.Functor.transpose_comp_eq_aux
-    (Sheaf.derivedRestrictScalars X.left.smallEtaleTopology (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E n))
+    (Sheaf.derivedRestrictScalars X.left.smallEtaleTopology
+      (integersModPowULiftTransition.{u + 1} ℓ E n))
     (R(ν_*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)]))
     (R(ν_*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E (n + 1))]))
     (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology X.left)
-      (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E n))
+      (integersModPowULiftTransition.{u + 1} ℓ E n))
     (finiteCoefficientDerivedEquivalence X.left (PadicAlgCl.integersModPow ℓ E (n + 1))).functor
     (finiteCoefficientDerivedEquivalence X.left (PadicAlgCl.integersModPow ℓ E n)).functor
     (Mod.comap (integersModPowTransition X.left ℓ E n)).mapDerivedCategory

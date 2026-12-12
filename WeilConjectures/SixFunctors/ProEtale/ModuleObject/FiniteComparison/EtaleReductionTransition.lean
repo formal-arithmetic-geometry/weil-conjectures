@@ -46,6 +46,8 @@ open scoped CategoryTheory.Functor CategoryTheory.Obj
 
 namespace AlgebraicGeometry.ProEtale.CondensedRing
 
+open PadicAlgCl (integersModPowULiftTransition integersModPowULiftTransition_surjective
+  ker_integersModPowULiftTransition)
 open Scheme
 
 variable (ℓ : ℕ) [Fact ℓ.Prime] (E : Type) [Field E] [Algebra E (PadicAlgCl ℓ)] (n : ℕ)
@@ -57,8 +59,8 @@ noncomputable abbrev integersModPowDerivedExtendScalars (Y : Scheme.{u}) :
         (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E (n + 1)))) ⥤
       DerivedCategory (Sheaf Y.smallEtaleTopology
         (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n))) :=
-  Etale.derivedExtendScalars (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
-    (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E n) Y
+  Etale.derivedExtendScalars (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+    (ker_integersModPowULiftTransition.{u + 1} ℓ E n) Y
 
 /-! ### The condensed transition -/
 
@@ -117,12 +119,12 @@ noncomputable def finiteEtaleReadingExtendScalarsMap :
   Functor.whiskerLeft ((boundedConstructible _).ι ⋙
       (finiteCoefficientDerivedEquivalence X.left (PadicAlgCl.integersModPow ℓ E (n + 1))).functor)
       (derivedExtendScalarsComparisonLowerStarMap
-        (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
-        (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left) ≫
+        (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+        (ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left) ≫
     Functor.whiskerLeft (boundedConstructible _).ι
       (Functor.whiskerRight (finiteCoefficientDerivedEquivalenceExtendScalarsIso X.left
         (PadicAlgCl.integersModPowTransition_surjective ℓ E n)
-        (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E n)).hom
+        (ker_integersModPowULiftTransition.{u + 1} ℓ E n)).hom
         R(ν_*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)]))
 
 omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
@@ -130,14 +132,14 @@ lemma finiteEtaleReadingExtendScalarsMap_app
     (M : Dᵇc(X.left)⟦Profinite.integersModPowRingObj ℓ E (n + 1)⟧) :
     (finiteEtaleReadingExtendScalarsMap ℓ E n X).app M =
       (derivedExtendScalarsComparisonLowerStarMap
-          (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
-          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left).app
+          (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+          (ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left).app
           ((finiteCoefficientDerivedEquivalence X.left
             (PadicAlgCl.integersModPow ℓ E (n + 1))).functor.obj M.obj) ≫
         R(ν_*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)]).map
           ((finiteCoefficientDerivedEquivalenceExtendScalarsIso X.left
             (PadicAlgCl.integersModPowTransition_surjective ℓ E n)
-            (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E n)).hom.app M.obj) :=
+            (ker_integersModPowULiftTransition.{u + 1} ℓ E n)).hom.app M.obj) :=
   rfl
 
 omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
@@ -158,8 +160,8 @@ lemma isIso_finiteEtaleReadingExtendScalarsMap_app
     exact ⟨M₀, hM₀.1.1, ⟨e⟩⟩
   have hL' : DerivedCategory.TStructure.t.plus
       ((ProEtale.derivedExtendScalars
-        (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
-        (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left).obj
+        (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+        (ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left).obj
         ((finiteCoefficientDerivedEquivalence X.left
           (PadicAlgCl.integersModPow ℓ E (n + 1))).functor.obj
           ((boundedConstructibleIntegersModPowReduction X.left ℓ E (n + 1)).obj K).obj)) := by
@@ -168,20 +170,20 @@ lemma isIso_finiteEtaleReadingExtendScalarsMap_app
     exact DerivedCategory.TStructure.t.plus.prop_of_iso
       (((finiteCoefficientDerivedEquivalenceExtendScalarsIso X.left
         (PadicAlgCl.integersModPowTransition_surjective ℓ E n)
-        (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E n)).app _ ≪≫
+        (ker_integersModPowULiftTransition.{u + 1} ℓ E n)).app _ ≪≫
         (finiteCoefficientDerivedEquivalence X.left
           (PadicAlgCl.integersModPow ℓ E n)).functor.mapIso
           ((boundedConstructibleIntegersModPowReductionTransitionIso ℓ E n X.left).app K)).symm)
       (DerivedCategory.plusEtaleOrigin.plus ⟨M₀, hM₀.1.1, ⟨e⟩⟩)
   have := isIso_derivedExtendScalarsComparisonLowerStarMap_app
-    (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
-    (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E n)
+    (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+    (ker_integersModPowULiftTransition.{u + 1} ℓ E n)
     X.left _ hL hL'
   infer_instance
 
 /-- **The étale reading carries the condensed reduction `𝒪_E ⧸ ℓⁿ⁺¹ ⟶ 𝒪_E ⧸ ℓⁿ` to `Ψ`**: the
-natural isomorphism `β : Ψ(red_{n+1} K) ≅ red_n K` of the étale readings of the reductions of bounded
-constructible `𝒪_E`-complexes, where `Ψ = - ⊗ᴸ_{𝒪_E ⧸ ℓⁿ⁺¹} 𝒪_E ⧸ ℓⁿ`. It is
+natural isomorphism `β : Ψ(red_{n+1} K) ≅ red_n K` of the étale readings of the reductions of
+bounded constructible `𝒪_E`-complexes, where `Ψ = - ⊗ᴸ_{𝒪_E ⧸ ℓⁿ⁺¹} 𝒪_E ⧸ ℓⁿ`. It is
 `finiteEtaleReadingExtendScalarsMap` at `red_{n+1} K`, followed by the étale reading of the
 condensed isomorphism `(𝒪_E ⧸ ℓⁿ) ⊗ᴸ red_{n+1} K ≅ red_n K`
 (`boundedConstructibleIntegersModPowReductionTransitionIso`). -/
