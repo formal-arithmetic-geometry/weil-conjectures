@@ -101,13 +101,13 @@ the residue cardinality `q_x`, to a Frobenius module `D_x̄` of weights at most 
 has weights at least `w + 2`), then the map vanishes on the stalks at `x`
 (`FrobeniusModule.eq_zero_of_hasWeightsAtMost_of_dual`). -/
 theorem stalkAtMap_eq_zero_of_dual {A R D : WeilSheaf k₀ l X} (u : A ⟶ R) (x : X.finitePoints)
-    {ι : PadicAlgCl l →+* ℂ} {w : ℝ} (hq : 1 < (X ↘ Spec (CommRingCat.of k₀)).residueCard x.1)
-    (hA : (A.stalk x).HasWeightsAtMost ι ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.1) w)
-    (hD : (D.stalk x).HasWeightsAtMost ι ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.1) (-w))
+    {ι : PadicAlgCl l →+* ℂ} {w : ℝ} (hq : 1 < (X ↘ Spec (CommRingCat.of k₀)).residueCard x.val)
+    (hA : (A.stalk x).HasWeightsAtMost ι ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.val) w)
+    (hD : (D.stalk x).HasWeightsAtMost ι ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.val) (-w))
     (hE : ∃ E : (D.stalk x).carrier ≃ₗ[PadicAlgCl l]
         Module.Dual (PadicAlgCl l) (R.stalk x).carrier,
       ∀ a b, E ((D.stalk x).frobenius a) ((R.stalk x).frobenius b) =
-        (((X ↘ Spec (CommRingCat.of k₀)).residueCard x.1 : PadicAlgCl l)) * E a b) :
+        (((X ↘ Spec (CommRingCat.of k₀)).residueCard x.val : PadicAlgCl l)) * E a b) :
     (stalkAtMap _ _ _ u : (A.stalk x).carrier →ₗ[PadicAlgCl l] (R.stalk x).carrier) = 0 := by
   obtain ⟨E, hE⟩ := hE
   exact FrobeniusModule.eq_zero_of_hasWeightsAtMost_of_dual _ (stalkAtMap_frobenius _ _ _ u) hq
@@ -150,7 +150,7 @@ theorem surjective_stalkAtMap_of_mem_range [IsOpenImmersion j]
     [LocallyOfFiniteType (X ↘ Spec (CommRingCat.of k₀))]
     [LocallyOfFiniteType (U ↘ Spec (CommRingCat.of k₀))]
     {M N : WeilSheaf k₀ l X} (g : M ⟶ N) [Epi ((upperStar j).map g)] (x : X.finitePoints)
-    (hx : x.1 ∈ Set.range j.base) :
+    (hx : x.val ∈ Set.range j.base) :
     Function.Surjective
       (stalkAtMap _ _ _ g : (M.stalk x).carrier →ₗ[PadicAlgCl l] (N.stalk x).carrier) := by
   set s := (X ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint x

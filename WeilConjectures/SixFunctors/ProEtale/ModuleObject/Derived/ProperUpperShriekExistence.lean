@@ -112,7 +112,7 @@ lemma isLeftAdjoint_lift_rightDerivedLowerStar_of_localizing
       ((boundedConstructible _).ι ⋙ (lowerStar Λ p).rightDerivedFunctor) hK).IsLeftAdjoint :=
   Adjunction.isLeftAdjoint_of_essImage adj (ObjectProperty.fullyFaithfulιOfLE _)
     (ObjectProperty.fullyFaithfulιOfLE _) (ιOfLEcompRightDerivedLowerShriekLocalizingIso Λ p hK hc)
-    fun L ↦ ⟨⟨_, hG _ L.2⟩, ⟨Iso.refl _⟩⟩
+    fun L ↦ ⟨⟨_, hG _ L.property⟩, ⟨Iso.refl _⟩⟩
 
 end General
 

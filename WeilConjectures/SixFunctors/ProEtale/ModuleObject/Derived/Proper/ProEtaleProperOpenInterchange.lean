@@ -508,11 +508,11 @@ private theorem properOpenInterchange_localizing
       Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.continuousMapRingObj ℤ_[ℓ])) ∨
       Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.continuousMapRingObj ℚ_[ℓ])) ∨
       (∃ E : PadicAlgCl.FiniteIntermediateField ℓ,
-        Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.padicIntegersRingObj ℓ E.1)) ∨
+        Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.padicIntegersRingObj ℓ E.val)) ∨
         Nonempty (Mon.mk Λ ≅ Mon.mk
           ((sheafCompose (coherentTopology Profinite.{u})
             (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj
-              (Profinite.padicSubfieldCondensedRing ℓ E.1)))) ∨
+              (Profinite.padicSubfieldCondensedRing ℓ E.val)))) ∨
       Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.padicAlgClRingObj ℓ))) :
     ∀ A : DerivedCategory (CategoryTheory.Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
           (condensedRingObj Λ X)),
@@ -702,11 +702,11 @@ theorem properOpenInterchange
       Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.continuousMapRingObj ℤ_[ℓ])) ∨
       Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.continuousMapRingObj ℚ_[ℓ])) ∨
       (∃ E : PadicAlgCl.FiniteIntermediateField ℓ,
-        Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.padicIntegersRingObj ℓ E.1)) ∨
+        Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.padicIntegersRingObj ℓ E.val)) ∨
         Nonempty (Mon.mk Λ ≅ Mon.mk
           ((sheafCompose (coherentTopology Profinite.{u})
             (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj
-              (Profinite.padicSubfieldCondensedRing ℓ E.1)))) ∨
+              (Profinite.padicSubfieldCondensedRing ℓ E.val)))) ∨
       Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.padicAlgClRingObj ℓ))) :
     c.obj.obj.g ⁻¹ᵁ i.opensRange = c.obj.obj.i.opensRange ∧
       ∀ A : DerivedCategory (CategoryTheory.Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})

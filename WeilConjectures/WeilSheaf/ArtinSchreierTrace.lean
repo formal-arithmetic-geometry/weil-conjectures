@@ -450,14 +450,14 @@ theorem affineLine.exists_comp_geometricArtinSchreierMap_eq {n : ℕ} (hn : n �
       (FiniteField.galoisExtension k₀ n)) :
     ∃ t : Spec (.of (AlgebraicClosure k₀)) ⟶
         (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).geometricFiber,
-      t ≫ ĀS = (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).geometricFiberPoint ι x.1 x.2 ∧
+      t ≫ ĀS = (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).geometricFiberPoint ι x.val x.property ∧
       (specGeometricFrobenius k₀ ^ n).asIso.hom ≫ t =
         (t ≫ (affineLine.geometricTranslationIso k₀
-          (-Algebra.trace k₀ _ (affineLine.pointCoord x.1))).hom) ≫
+          (-Algebra.trace k₀ _ (affineLine.pointCoord x.val))).hom) ≫
           ((affineLine k₀ ↘ Spec (CommRingCat.of k₀)).geometricGaloisFrobenius ^ n).asIso.hom := by
   have : Finite (FiniteField.galoisExtension k₀ n) := Module.finite_of_finite k₀
   let := Fintype.ofFinite k₀
-  set s := (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).geometricFiberPoint ι x.1 x.2
+  set s := (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).geometricFiberPoint ι x.val x.property
   obtain ⟨t₀, ht₀⟩ := AffineSpace.exists_comp_artinSchreierMap_eq k₀
     (s ≫ (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).geometricFiberProj)
   have ht₀' : t₀ ≫ affineLine.artinSchreierMap k₀ =
@@ -478,16 +478,16 @@ theorem affineLine.exists_comp_geometricArtinSchreierMap_eq {n : ℕ} (hn : n �
     pullback.lift_snd _ _ _
   -- the coordinate `y` of `t` is a root of `y ^ q - y = ι z`
   have hy : affineLine.pointCoord t₀ ^ Nat.card k₀ - affineLine.pointCoord t₀ =
-      ι (affineLine.pointCoord x.1) := by
+      ι (affineLine.pointCoord x.val) := by
     rw [← affineLine.pointCoord_comp_artinSchreierMap, ht₀',
       Scheme.Hom.geometricFiberPoint_comp_geometricFiberProj]
-    exact affineLine.pointCoord_specMap_comp ι.toRingHom x.1
+    exact affineLine.pointCoord_specMap_comp ι.toRingHom x.val
   have hφ := geometricFrobeniusAlgEquivOfAlgebraic_pow_apply_of_sub_eq hy
     (sum_pow_eq_algebraMap_trace (FiniteField.finrank_galoisExtension k₀ n hn) ι _)
   have hinj : Function.Injective (Scheme.ΓSpecIso (.of (AlgebraicClosure k₀))).hom.hom :=
     fun a b h ↦ by simpa using congrArg (Scheme.ΓSpecIso (.of (AlgebraicClosure k₀))).inv.hom h
   have h₀ : (specGeometricFrobenius k₀ ^ n).asIso.hom ≫ t₀ =
-      t₀ ≫ affineLine.translation k₀ (-Algebra.trace k₀ _ (affineLine.pointCoord x.1)) := by
+      t₀ ≫ affineLine.translation k₀ (-Algebra.trace k₀ _ (affineLine.pointCoord x.val)) := by
     refine AffineSpace.hom_ext ?_ fun _ ↦ hinj ?_
     · rw [Category.assoc, hstr, Category.assoc, comp_over, hstr, specGeometricFrobenius_pow_hom,
         ← Spec.map_comp]
@@ -525,7 +525,7 @@ theorem WeilSheaf.traceFunction_artinSchreier (ψ : AddChar k₀ (PadicAlgCl l))
     (artinSchreier ψ a).traceFunction n x =
       ψ (Algebra.trace k₀ (FiniteField.galoisExtension k₀ n)
         (algebraMap k₀ _ a * (Scheme.ΓSpecIso (.of _)).hom.hom
-          (x.1.appTop (AffineSpace.coord _ PUnit.unit)))) :=
+          (x.val.appTop (AffineSpace.coord _ PUnit.unit)))) :=
   by
   have : Finite (FiniteField.galoisExtension k₀ n) := Module.finite_of_finite k₀
   rw [artinSchreier, WeilSheaf.traceFunction_upperStar, WeilSheaf.traceFunction]
@@ -534,7 +534,8 @@ theorem WeilSheaf.traceFunction_artinSchreier (ψ : AddChar k₀ (PadicAlgCl l))
   obtain ⟨t, ht, hX⟩ := affineLine.exists_comp_geometricArtinSchreierMap_eq hn IsAlgClosed.lift
     ((affineLine.smul k₀ a).mapFieldPoints _ x)
   rw [affineLine.trace_frobeniusEnd_stalkAt_artinSchreierImage ψ (Nat.one_le_iff_ne_zero.2 hn) _ t
-    ht _ hX, neg_neg, Scheme.Hom.mapFieldPoints_coe, affineLine.pointCoord_comp_smul x.1 x.2]
+    ht _ hX, neg_neg, Scheme.Hom.mapFieldPoints_coe, affineLine.pointCoord_comp_smul x.val
+        x.property]
   rfl
 
 end AlgebraicGeometry

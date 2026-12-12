@@ -37,7 +37,7 @@ private theorem exists_padicAlgCl_iso_integralModel_obj_aux (ℓ : ℕ) [Fact �
       (condensedRingObj (Profinite.padicAlgClRingObj ℓ) X)))
     (hK : boundedConstructible _ K) :
     ∃ (E : FiniteIntermediateField ℓ)
-      (K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)),
+      (K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)),
       Nonempty ((L(Mod.extendScalars (coefficientMap
           (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) X))).obj
             ((L(Mod.extendScalars (coefficientMap
@@ -46,25 +46,25 @@ private theorem exists_padicAlgCl_iso_integralModel_obj_aux (ℓ : ℕ) [Fact �
 
 private theorem derivedCompleteIntegers_boundedConstructible_aux (ℓ : ℕ) [Fact ℓ.Prime]
     {X : Scheme.{u}} [IsNoetherian X] {E : FiniteIntermediateField ℓ}
-    {K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)} :
+    {K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)} :
     derivedCompleteIntegers ℓ E X K₀.obj :=
   derivedCompleteIntegers_of_boundedConstructible K₀.property
 
 private theorem exists_isGE_boundedConstructible_aux (ℓ : ℕ) [Fact ℓ.Prime]
     {X : Scheme.{u}} {E : FiniteIntermediateField ℓ}
-    {K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)} :
+    {K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)} :
     ∃ n : ℤ, K₀.obj.IsGE n :=
   K₀.property.1.1
 
 private theorem boundedConstructible_obj_aux (ℓ : ℕ) [Fact ℓ.Prime]
     {X : Scheme.{u}} {E : FiniteIntermediateField ℓ}
-    {K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)} :
+    {K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)} :
     boundedConstructible _ K₀.obj :=
   K₀.property
 
 private theorem integralModel_obj_to_derivedComplete_aux (ℓ : ℕ) [Fact ℓ.Prime]
     {X : Scheme.{u}} [IsNoetherian X] {E : FiniteIntermediateField ℓ}
-    {K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)}
+    {K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)}
     {K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
       (condensedRingObj (Profinite.padicAlgClRingObj ℓ) X))}
     (he : Nonempty ((L(Mod.extendScalars (coefficientMap
@@ -90,7 +90,7 @@ private theorem exists_derivedCompleteIntegers_iso_integralModel_aux (ℓ : ℕ)
     (hK : boundedConstructible _ K) :
     ∃ (E : FiniteIntermediateField ℓ) (K₀ : DerivedCategory (Mod
         (Sheaf (ProEt.topology X) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) (n : ℤ),
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) (n : ℤ),
       derivedCompleteIntegers ℓ E X K₀ ∧ K₀.IsGE n ∧ boundedConstructible _ K₀ ∧
         Nonempty ((L(Mod.extendScalars (coefficientMap
           (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) X))).obj
@@ -120,7 +120,7 @@ theorem exists_derivedCompleteIntegers_iso_integralModel (ℓ : ℕ) [Fact ℓ.P
     (hK : boundedConstructible _ K) :
     ∃ (E : FiniteIntermediateField ℓ) (K₀ : DerivedCategory (Mod
         (Sheaf (ProEt.topology X) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) (n : ℤ),
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) (n : ℤ),
       derivedCompleteIntegers ℓ E X K₀ ∧ K₀.IsGE n ∧ boundedConstructible _ K₀ ∧
         Nonempty ((L(Mod.extendScalars (coefficientMap
           (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) X))).obj

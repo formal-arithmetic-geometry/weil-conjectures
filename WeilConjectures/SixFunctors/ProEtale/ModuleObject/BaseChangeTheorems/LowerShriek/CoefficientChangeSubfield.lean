@@ -72,8 +72,9 @@ lemma boundedConstructibleUpperStarExtendScalarsSubfieldIso_hom_app_hom
     (K : Dᵇc(Y.left)⟦Profinite.continuousMapRingObj E⟧) :
     ((boundedConstructibleUpperStarExtendScalarsSubfieldIso ℓ h f).hom.app K).hom =
       (derivedPullIso (Profinite.padicSubfieldRingObjMap ℓ h) f.left).hom.app K.obj := by
+  delta boundedConstructibleUpperStarExtendScalarsSubfieldIso
   simp only [Functor.comp_obj, boundedConstructibleExtendScalarsSubfield_obj_obj,
-    boundedConstructibleUpperStar_obj_obj, boundedConstructibleUpperStarExtendScalarsSubfieldIso,
+    boundedConstructibleUpperStar_obj_obj,
     Functor.whiskeringRight_obj_obj, boundedConstructibleExtendScalarsSubfieldCompatibility,
     ObjectProperty.liftCompιIso, boundedConstructibleUpperStarCompatibility,
     Functor.FullyFaithful.preimageIso_hom, Iso.trans_hom, Functor.isoWhiskerLeft_hom, Iso.refl_hom,
@@ -89,9 +90,9 @@ lemma boundedConstructibleUpperStarExtendScalarsSubfieldIso_inv_app_hom
     (K : Dᵇc(Y.left)⟦Profinite.continuousMapRingObj E⟧) :
     ((boundedConstructibleUpperStarExtendScalarsSubfieldIso ℓ h f).inv.app K).hom =
       (derivedPullIso (Profinite.padicSubfieldRingObjMap ℓ h) f.left).inv.app K.obj := by
+  delta boundedConstructibleUpperStarExtendScalarsSubfieldIso
   simp only [Functor.comp_obj, boundedConstructibleUpperStar_obj_obj,
     boundedConstructibleExtendScalarsSubfield_obj_obj,
-    boundedConstructibleUpperStarExtendScalarsSubfieldIso,
     Functor.whiskeringRight_obj_obj, boundedConstructibleExtendScalarsSubfieldCompatibility,
     ObjectProperty.liftCompιIso, boundedConstructibleUpperStarCompatibility,
     Functor.FullyFaithful.preimageIso_inv, Iso.trans_inv, Iso.symm_inv, Functor.isoWhiskerLeft_inv,
@@ -114,9 +115,9 @@ lemma boundedConstructibleOpenImmersionLowerShriekExtendScalarsSubfieldIso_inv_a
     ((boundedConstructibleOpenImmersionLowerShriekExtendScalarsSubfieldIso ℓ h j).inv.app K).hom =
       (derivedOpenImmersionShriekIso (Profinite.padicSubfieldRingObjMap ℓ h)
         j.left).inv.app K.obj := by
+  delta boundedConstructibleOpenImmersionLowerShriekExtendScalarsSubfieldIso
   simp only [Functor.comp_obj, boundedConstructibleOpenImmersionLowerShriek_obj_obj,
     boundedConstructibleExtendScalarsSubfield_obj_obj,
-    boundedConstructibleOpenImmersionLowerShriekExtendScalarsSubfieldIso,
     Functor.whiskeringRight_obj_obj, boundedConstructibleExtendScalarsSubfieldCompatibility,
     ObjectProperty.liftCompιIso, boundedConstructibleOpenImmersionLowerShriekCompatibility,
     Functor.FullyFaithful.preimageIso_inv, Iso.trans_inv, Iso.symm_inv, Functor.isoWhiskerLeft_inv,

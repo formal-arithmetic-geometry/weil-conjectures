@@ -143,8 +143,15 @@ cartesian square `sq : p ≫ f = f' ≫ Φ_Y` and the relative Frobenius `r` wit
 `r ≫ f' = f`, a finite universal homeomorphism: compact-support base change for `sq`, the unit
 of `Lr^* ⊣ Rr_*`, the identification `Rr_! ≅ Rr_*` and the composition isomorphisms of the
 lower shriek and of the pullback. -/
-noncomputable irreducible_def weilLowerShriekFrobeniusComparison :=
+noncomputable def weilLowerShriekFrobeniusComparison :=
   @weilLowerShriekFrobeniusComparisonImpl
+
+theorem weilLowerShriekFrobeniusComparison_def :
+    weilLowerShriekFrobeniusComparison ℓ ΦX ΦY f sq r hrp hrf =
+      weilLowerShriekFrobeniusComparisonImpl ℓ ΦX ΦY f sq r hrp hrf := rfl
+
+attribute [irreducible] weilLowerShriekFrobeniusComparison
+attribute [eqns weilLowerShriekFrobeniusComparison_def] weilLowerShriekFrobeniusComparison
 
 /-- The *lower shriek of Weil objects* along a morphism `f` compatible with Frobenius
 endomorphisms: a Weil object `(K, φ)` for `Φ_X` is sent to `Rf_! K` with the Weil structure

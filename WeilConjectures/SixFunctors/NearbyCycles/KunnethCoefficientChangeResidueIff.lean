@@ -41,20 +41,20 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (E : FiniteIntermediateField ℓ)
 only if `Π_{𝔽_E ⊗ᴸ A₀, 𝔽_E ⊗ᴸ B₀}` is. -/
 theorem isIso_map_kunnethMap_iff_residueField (φ₁ : P.Hom M f₁ f₁') (φ₂ : P.Hom N f₂ f₂')
     (A₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
     (B₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y))) (n m : ℤ) [A₀.IsGE n]
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y))) (n m : ℤ) [A₀.IsGE n]
     [B₀.IsGE n]
-    [(L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj A₀ ⊗
-      L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj B₀).IsGE m] :
+    [(L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj A₀ ⊗
+      L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj B₀).IsGE m] :
     IsIso ((Mod.extendScalars (coefficientMap
-        (Profinite.padicIntegersRingObjToResidueField ℓ E.1) Z')).leftDerivedFunctor.map
-          (kunnethMap (Profinite.padicIntegersRingObj ℓ E.1) φ₁ φ₂ A₀ B₀)) ↔
-      IsIso (kunnethMap (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1)) φ₁ φ₂
+        (Profinite.padicIntegersRingObjToResidueField ℓ E.val) Z')).leftDerivedFunctor.map
+          (kunnethMap (Profinite.padicIntegersRingObj ℓ E.val) φ₁ φ₂ A₀ B₀)) ↔
+      IsIso (kunnethMap (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val)) φ₁ φ₂
           ((Mod.extendScalars (coefficientMap
-            (Profinite.padicIntegersRingObjToResidueField ℓ E.1) X)).leftDerivedFunctor.obj A₀)
+            (Profinite.padicIntegersRingObjToResidueField ℓ E.val) X)).leftDerivedFunctor.obj A₀)
           ((Mod.extendScalars (coefficientMap
-            (Profinite.padicIntegersRingObjToResidueField ℓ E.1) Y)).leftDerivedFunctor.obj
+            (Profinite.padicIntegersRingObjToResidueField ℓ E.val) Y)).leftDerivedFunctor.obj
               B₀)) :=
   (MorphismProperty.isomorphisms _).arrow_mk_iso_iff
     (nonempty_arrowIso_map_kunnethMap_residueField ℓ E φ₁ φ₂ A₀ B₀ n m).some
@@ -63,30 +63,30 @@ theorem isIso_map_kunnethMap_iff_residueField (φ₁ : P.Hom M f₁ f₁') (φ�
 def restrictedResidueKunnethIsIso (φ₁ : P.Hom M f₁ f₁')
     (φ₂ : P.Hom N f₂ f₂') {W : Scheme.{u}} (h : W ⟶ Z')
     (A₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
     (B₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y))) : Prop :=
-  IsIso (L((h)^*⟦Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1)⟧).map
-    (kunnethMap (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1)) φ₁ φ₂
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y))) : Prop :=
+  IsIso (L((h)^*⟦Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val)⟧).map
+    (kunnethMap (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val)) φ₁ φ₂
       ((Mod.extendScalars (coefficientMap
-        (Profinite.padicIntegersRingObjToResidueField ℓ E.1) X)).leftDerivedFunctor.obj A₀)
+        (Profinite.padicIntegersRingObjToResidueField ℓ E.val) X)).leftDerivedFunctor.obj A₀)
       ((Mod.extendScalars (coefficientMap
-        (Profinite.padicIntegersRingObjToResidueField ℓ E.1) Y)).leftDerivedFunctor.obj B₀)))
+        (Profinite.padicIntegersRingObjToResidueField ℓ E.val) Y)).leftDerivedFunctor.obj B₀)))
 
 /-- The named restricted Künneth condition is the original invertibility condition. -/
 theorem restrictedResidueKunnethIsIso_eq (φ₁ : P.Hom M f₁ f₁')
     (φ₂ : P.Hom N f₂ f₂') {W : Scheme.{u}} (h : W ⟶ Z')
     (A₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
     (B₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y))) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y))) :
     restrictedResidueKunnethIsIso ℓ E φ₁ φ₂ h A₀ B₀ =
-      IsIso (L((h)^*⟦Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1)⟧).map
-        (kunnethMap (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1)) φ₁ φ₂
+      IsIso (L((h)^*⟦Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val)⟧).map
+        (kunnethMap (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val)) φ₁ φ₂
           ((Mod.extendScalars (coefficientMap
-            (Profinite.padicIntegersRingObjToResidueField ℓ E.1) X)).leftDerivedFunctor.obj A₀)
+            (Profinite.padicIntegersRingObjToResidueField ℓ E.val) X)).leftDerivedFunctor.obj A₀)
           ((Mod.extendScalars (coefficientMap
-            (Profinite.padicIntegersRingObjToResidueField ℓ E.1) Y)).leftDerivedFunctor.obj
+            (Profinite.padicIntegersRingObjToResidueField ℓ E.val) Y)).leftDerivedFunctor.obj
               B₀))) := rfl
 
 /-- **The restricted Künneth map and the reduction `𝒪_E ⟶ 𝔽_E`**: under the hypotheses of
@@ -95,16 +95,16 @@ theorem restrictedResidueKunnethIsIso_eq (φ₁ : P.Hom M f₁ f₁')
 theorem isIso_map_map_kunnethMap_iff_residueField (φ₁ : P.Hom M f₁ f₁')
     (φ₂ : P.Hom N f₂ f₂') {W : Scheme.{u}} (h : W ⟶ Z')
     (A₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
     (B₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y))) (n m : ℤ) [A₀.IsGE n]
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y))) (n m : ℤ) [A₀.IsGE n]
     [B₀.IsGE n]
-    [(L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj A₀ ⊗
-      L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj B₀).IsGE m] :
+    [(L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj A₀ ⊗
+      L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj B₀).IsGE m] :
     IsIso ((Mod.extendScalars (coefficientMap
-        (Profinite.padicIntegersRingObjToResidueField ℓ E.1) W)).leftDerivedFunctor.map
-        (L((h)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).map
-          (kunnethMap (Profinite.padicIntegersRingObj ℓ E.1) φ₁ φ₂ A₀ B₀))) ↔
+        (Profinite.padicIntegersRingObjToResidueField ℓ E.val) W)).leftDerivedFunctor.map
+        (L((h)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).map
+          (kunnethMap (Profinite.padicIntegersRingObj ℓ E.val) φ₁ φ₂ A₀ B₀))) ↔
       restrictedResidueKunnethIsIso ℓ E φ₁ φ₂ h A₀ B₀ :=
   (MorphismProperty.isomorphisms _).arrow_mk_iso_iff
     (nonempty_arrowIso_map_map_kunnethMap_residueField ℓ E φ₁ φ₂ h A₀ B₀ n m).some

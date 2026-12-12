@@ -258,7 +258,7 @@ theorem isZero_upperStar_opensOverι_of_isOpen_range_diagonal
     rw [Scheme.Opens.range_ι]
     rintro _ ⟨x, rfl⟩
     rw [SetLike.mem_coe, Scheme.Hom.mem_preimage, Scheme.Hom.comp_apply, hΔ]
-    exact x.2
+    exact x.property
   let σl : O.toScheme ⟶ U.toScheme :=
     IsOpenImmersion.lift U.ι (O.ι ≫ pullback.diagonal f.left) hrange
   have hσU : σl ≫ U.ι = O.ι ≫ pullback.diagonal f.left :=
@@ -276,7 +276,7 @@ theorem isZero_upperStar_opensOverι_of_isOpen_range_diagonal
     ext1
     exact (reassoc_of% hσU) (pullback.snd f.left f.left) |>.trans
       (by rw [pullback.diagonal_snd, Category.comp_id]; rfl)
-  have hσx (x : O) : U.ι (σl x) = pullback.diagonal f.left x.1 := by
+  have hσx (x : O) : U.ι (σl x) = pullback.diagonal f.left x.val := by
     rw [← Scheme.Hom.comp_apply, hσU, Scheme.Hom.comp_apply]
     rfl
   have hset : Set.range σl.base = U.ι.base ⁻¹' (Set.range (pullback.diagonal f.left).base ∩
@@ -285,7 +285,7 @@ theorem isZero_upperStar_opensOverι_of_isOpen_range_diagonal
     ext y
     constructor
     · rintro ⟨x, rfl⟩
-      exact ⟨x.1, x.2, (hσx x).symm⟩
+      exact ⟨x.val, x.property, (hσx x).symm⟩
     · rintro ⟨z, hz, hzy⟩
       refine ⟨⟨z, hz⟩, U.ι.isOpenEmbedding.injective ?_⟩
       rw [hσx]

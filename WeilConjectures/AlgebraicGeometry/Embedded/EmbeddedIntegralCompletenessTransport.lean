@@ -126,8 +126,8 @@ attribute [-instance] integralModel_coefficientMonObj in
 theorem embeddedIntegralCompletenessTransport
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
     [FiniteDimensional ℚ_[ℓ] (ULift.{u} E.val)]
-    (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1))
+    (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val))
     (e : Mon.mk (Profinite.padicIntegersRingObj.{u} ℓ E.val) ≅
       sfbCondensedIntegers ℓ (ULift.{u} E.val))
     (X : Scheme.{u}) [IsNoetherian X]
@@ -145,7 +145,7 @@ theorem embeddedIntegralCompletenessTransport
           K))) := by
   obtain ⟨a, hsquare, hkernel⟩ := embeddedIntegralScalarKernelSquare ℓ E π hπ e X
   let R := condensedRingObj
-    (IntegralModelsEmbedded.discreteObj (PadicAlgCl.integers ℓ E.1)) X
+    (IntegralModelsEmbedded.discreteObj (PadicAlgCl.integers ℓ E.val)) X
   let S := condensedRingObj (IntegralModelsStacks.discreteObj
     (Padic.coefficientExtensionIntegers ℓ (ULift.{u} E.val))) X
   let φ := IntegralModelsEmbedded.scalarMap ℓ E X

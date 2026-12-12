@@ -41,23 +41,23 @@ theorem isIso_map_baseChangeMap_app_padicAlgCl_of_padicSubfield [QuasiCompact p]
     [QuasiSeparated p] [QuasiCompact p'] [QuasiSeparated p'] (sq : CommSq g' p' p g)
     (i : Z ⟶ Y')
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj E.1) X))) (n : ℤ) (hn : K.IsGE n)
-    (h : IsIso ((L((i)^*⟦Profinite.continuousMapRingObj E.1⟧)).map ((Adjunction.exchangeRight
-      (derivedUpperStarLowerStarAdjunction (Profinite.continuousMapRingObj E.1) p)
-      (derivedUpperStarLowerStarAdjunction (Profinite.continuousMapRingObj E.1) p')
-      (pullbackSquareComparison (Profinite.continuousMapRingObj E.1) sq)).app K))) :
+      (condensedRingObj (Profinite.continuousMapRingObj E.val) X))) (n : ℤ) (hn : K.IsGE n)
+    (h : IsIso ((L((i)^*⟦Profinite.continuousMapRingObj E.val⟧)).map ((Adjunction.exchangeRight
+      (derivedUpperStarLowerStarAdjunction (Profinite.continuousMapRingObj E.val) p)
+      (derivedUpperStarLowerStarAdjunction (Profinite.continuousMapRingObj E.val) p')
+      (pullbackSquareComparison (Profinite.continuousMapRingObj E.val) sq)).app K))) :
     IsIso ((L((i)^*⟦Profinite.padicAlgClRingObj ℓ⟧)).map ((Adjunction.exchangeRight
       (derivedUpperStarLowerStarAdjunction (Profinite.padicAlgClRingObj ℓ) p)
       (derivedUpperStarLowerStarAdjunction (Profinite.padicAlgClRingObj ℓ) p')
       (pullbackSquareComparison (Profinite.padicAlgClRingObj ℓ) sq)).app
       ((Mod.extendScalars (coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E)
         X)).leftDerivedFunctor.obj K))) := by
-  have := isGE_leftDerivedUpperStar_obj (Profinite.continuousMapRingObj E.1) g' K n
+  have := isGE_leftDerivedUpperStar_obj (Profinite.continuousMapRingObj E.val) g' K n
   have hA := isIso_map_baseChangeMap_app_derivedExtendScalars
     (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) (derivedPullIsoCompCoherence _) sq i K
     (isIso_derivedPushHom_app_padicSubfieldRingObjToPadicAlgCl_of_isGE ℓ E p K n)
     (isIso_derivedPushHom_app_padicSubfieldRingObjToPadicAlgCl_of_isGE ℓ E p'
-      ((g')^*⟦Profinite.continuousMapRingObj E.1⟧.leftDerivedFunctor.obj K) n)
+      ((g')^*⟦Profinite.continuousMapRingObj E.val⟧.leftDerivedFunctor.obj K) n)
   fo_apply hA using h
 
 end Coefficients

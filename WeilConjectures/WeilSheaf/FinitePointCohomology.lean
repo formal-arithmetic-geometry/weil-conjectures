@@ -42,11 +42,11 @@ geometric fiber over `k̄`. -/
 lemma Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricFiberToAlgebraicClosure'
     {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (x : X.finitePoints) :
     f.geometricFiberPointOfFinitePoint x ≫ f.geometricFiberToAlgebraicClosure = 𝟙 _ := by
-  let := (f.residueFieldAlgebraMap x.1).toAlgebra
-  have : Finite (X.residueField x.1) := X.mem_finitePoints.1 x.2
-  have : Module.Finite k (X.residueField x.1) := Module.Finite.of_finite
-  exact f.geometricFiberPoint_comp_geometricFiberToAlgebraicClosure (K := X.residueField x.1)
-    IsAlgClosed.lift (X.fromSpecResidueField x.1) (f.specMap_residueFieldAlgebraMap x.1).symm
+  let := (f.residueFieldAlgebraMap x.val).toAlgebra
+  have : Finite (X.residueField x.val) := X.mem_finitePoints.1 x.property
+  have : Module.Finite k (X.residueField x.val) := Module.Finite.of_finite
+  exact f.geometricFiberPoint_comp_geometricFiberToAlgebraicClosure (K := X.residueField x.val)
+    IsAlgClosed.lift (X.fromSpecResidueField x.val) (f.specMap_residueFieldAlgebraMap x.val).symm
 
 
 /-- For a finite étale `f : X ⟶ Spec k`, the geometric fiber `X̄ ⟶ Spec k̄` is finite étale, so
@@ -139,13 +139,13 @@ point of the finite discrete scheme `P̄`, and it intertwines `Fr^{deg x}` with 
 theorem exists_hasEigenvalue_globalSections_of_hasEigenvalue_stalk (G : WeilSheaf k₀ l P)
     (x : P.finitePoints) {β : PadicAlgCl l} (hβ : (G.stalk x).frobeniusEnd.HasEigenvalue β) :
     ∃ α : PadicAlgCl l, G.globalSections.frobeniusEnd.HasEigenvalue α ∧
-      α ^ (P ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 = β := by
+      α ^ (P ↘ Spec (CommRingCat.of k₀)).degreeOver x.val = β := by
   have := Scheme.Hom.isOpenImmersion_geometricFiberPointOfFinitePoint
     (P ↘ Spec (CommRingCat.of k₀)) x
   have := Scheme.Hom.isClosedImmersion_geometricFiberPointOfFinitePoint
     (P ↘ Spec (CommRingCat.of k₀)) x
   exact G.exists_hasEigenvalue_globalSections_of_surjective _ _
-    (Nat.one_le_iff_ne_zero.2 ((P ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.2))
+    (Nat.one_le_iff_ne_zero.2 ((P ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.property))
     (Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow _ x)
     (G.surjective_globalSectionsToStalkObj _ (Scheme.Hom.isClosedEmbedding _).isClosed_range) hβ
 
