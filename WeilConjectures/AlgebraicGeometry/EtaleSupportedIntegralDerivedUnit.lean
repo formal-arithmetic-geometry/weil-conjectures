@@ -113,8 +113,8 @@ end CategoryTheory.Functor
 
 namespace AlgebraicGeometry.Etale
 -- Reuse the instance witnesses fixed by the ordinary derived-category interface.
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 attribute [local instance 10000] SheafExactDegreeZero.scalarWeakSheafify
 private theorem cachedAbSheafify (Z : Scheme.{u}) :
     HasSheafify Z.smallEtaleTopology AddCommGrpCat.{u + 1} := inferInstance
