@@ -885,7 +885,7 @@ lemma affineLine.restriction_map_artinSchreierIdempotent (ψ : AddChar k₀ (Pad
   simp only [hsum, ModuleCat.hom_sum, ModuleCat.hom_comp,
     ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
   refine ULift.ext (Subtype.ext (ContinuousMap.ext fun z ↦ ?_))
-  rw [LinearMap.sum_apply, hdown, AddSubmonoidClass.coe_finsetSum, ContinuousMap.coe_sum,
+  rw [LinearMap.sum_apply, hdown, AddSubmonoidClass.coe_finsetSum, FunLike.coe_sum,
     Finset.sum_apply]
   refine (Finset.sum_congr rfl fun c _ ↦ ?_).trans
     (affineLine.sum_apply_pullbackMap_translation V.unop.hom ψ h z)
@@ -1052,7 +1052,7 @@ lemma affineLine.artinSchreierAverageHom_eq_sum (ψ : AddChar k₀ (PadicAlgCl l
   ext ⟨h⟩
   rw [hsum, ModuleCat.hom_sum, LinearMap.sum_apply]
   refine ULift.ext (Subtype.ext (ContinuousMap.ext fun x ↦ ?_))
-  rw [hdown, AddSubmonoidClass.coe_finsetSum, ContinuousMap.coe_sum, Finset.sum_apply]
+  rw [hdown, AddSubmonoidClass.coe_finsetSum, FunLike.coe_sum, Finset.sum_apply]
   change (affineLine.artinSchreierAverage l V.hom ψ h).val x = _
   rw [affineLine.artinSchreierAverage_apply]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
