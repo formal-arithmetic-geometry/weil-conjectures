@@ -57,6 +57,85 @@ variable {R₁ R₂ : Type u} [CommRing R₁] [IsDomain R₁] [IsDiscreteValuati
 local notation "𝒟₁" => sliceTraitOfStrictLocalization (a₁ := a₁) (b₁ := b₁) ha₁ halg₁ hb₁
 local notation "𝒟₂" => sliceTraitOfStrictLocalization (a₁ := a₂) (b₁ := b₂) ha₂ halg₂ hb₂
 
+/-- A finitely supported family with values in the image `S.map f` of a subfield under a field
+embedding lifts to a family with values in `S`. -/
+private lemma exists_mapRange_eq_of_forall_mem_map {K L ι : Type*} [Field K] [Field L]
+    (f : K →+* L) (S : Subfield K) (c : ι →₀ L) (hc : ∀ j, c j ∈ S.map f) :
+    ∃ c₁ : ι →₀ K, (∀ j, c₁ j ∈ S) ∧ c = c₁.mapRange f (map_zero f) := by
+  classical
+  let lf : L → K := fun y ↦ if h : ∃ x, f x = y then h.choose else 0
+  have hlf : ∀ x, lf (f x) = x := fun x ↦ by
+    have h : ∃ x', f x' = f x := ⟨x, rfl⟩
+    simp only [lf, dite_eq_left h]
+    exact f.injective h.choose_spec
+  have hlf0 : lf 0 = 0 := by
+    have := hlf 0
+    rwa [map_zero] at this
+  refine ⟨c.mapRange lf hlf0, fun j ↦ ?_, ?_⟩
+  · obtain ⟨s, hs, hsj⟩ := Subfield.mem_map.1 (hc j)
+    rw [Finsupp.mapRange_apply, ← hsj, hlf]
+    exact hs
+  · ext j
+    obtain ⟨s, hs, hsj⟩ := Subfield.mem_map.1 (hc j)
+    rw [Finsupp.mapRange_apply, Finsupp.mapRange_apply, ← hsj, hlf]
+
+/-- If `S` and `T` are integral and congruent modulo the maximal ideal, then so are their
+powers. -/
+private lemma valuation_pow_sub_pow_lt_one {F Γ₀ : Type*} [Field F]
+    [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation F Γ₀) {S T : F} (hS : v S ≤ 1)
+    (hT : v T ≤ 1) (hST : v (S - T) < 1) (k : ℕ) : v (S ^ k - T ^ k) < 1 := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have : S ^ (k + 1) - T ^ (k + 1) = S * (S ^ k - T ^ k) + T ^ k * (S - T) := by ring
+    rw [this]
+    refine lt_of_le_of_lt (v.map_add _ _) (max_lt ?_ ?_)
+    · rw [map_mul]; exact (mul_le_of_le_one_left zero_le hS).trans_lt ih
+    · rw [map_mul, map_pow]
+      exact (mul_le_of_le_one_left zero_le (pow_le_one' hT _)).trans_lt hST
+
+/-- If `a` is congruent to `b`, which is congruent to `∑ Y k ^ p * S ^ k`, and `S` is congruent
+to `z ^ p` (everything integral, `v p < 1`), then `a` is congruent to `(∑ Y k * z ^ k) ^ p`. -/
+private lemma valuation_sub_sum_mul_pow_pow_lt_one {F Γ₀ : Type*} [Field F]
+    [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation F Γ₀) (p : ℕ) (hp : p.Prime)
+    (hp1 : v (p : F) < 1) {N : ℕ} {Y : ℕ → F} (hY : ∀ k, v (Y k) ≤ 1) {z S a b : F}
+    (hz : v z ≤ 1) (hS : v (z ^ p - S) < 1) (hab : v (a - b) < 1)
+    (hb : v (b - ∑ k ∈ Finset.range N, Y k ^ p * S ^ k) < 1) :
+    v (a - (∑ k ∈ Finset.range N, Y k * z ^ k) ^ p) < 1 := by
+  set Z := ∑ k ∈ Finset.range N, Y k * z ^ k with hZdef
+  have hZp : v (Z ^ p - ∑ k ∈ Finset.range N, Y k ^ p * (z ^ p) ^ k) < 1 := by
+    have h := (valuation_sum_pow_sub_sum_pow_le p hp (Finset.range N)
+      (fun k ↦ Y k * z ^ k) (v := v) (μ := 1) fun k _ ↦ pow_le_one' (by
+        rw [map_mul, map_pow]
+        exact mul_le_one' (hY k) (pow_le_one' hz _)) _).2
+    have e : ∑ k ∈ Finset.range N, (Y k * z ^ k) ^ p =
+        ∑ k ∈ Finset.range N, Y k ^ p * (z ^ p) ^ k :=
+      Finset.sum_congr rfl fun k _ ↦ by rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm k p]
+    rw [e, mul_one] at h
+    exact h.trans_lt hp1
+  have hS1 : v S ≤ 1 := by
+    have : S = z ^ p - (z ^ p - S) := by ring
+    rw [this]
+    exact v.map_sub_le (by rw [map_pow]; exact pow_le_one' hz _) hS.le
+  have h2 : v (∑ k ∈ Finset.range N, Y k ^ p * S ^ k -
+      ∑ k ∈ Finset.range N, Y k ^ p * (z ^ p) ^ k) < 1 := by
+    rw [← Finset.sum_sub_distrib]
+    refine v.map_sum_lt one_ne_zero fun k _ ↦ ?_
+    rw [← mul_sub, map_mul, map_pow]
+    refine (mul_le_of_le_one_left zero_le (pow_le_one' (hY k) _)).trans_lt ?_
+    refine valuation_pow_sub_pow_lt_one v hS1 (by rw [map_pow]; exact pow_le_one' hz _) ?_ k
+    rw [← v.map_neg, neg_sub]
+    exact hS
+  have : a - Z ^ p = (a - b) + (b - ∑ k ∈ Finset.range N, Y k ^ p * S ^ k) +
+      (∑ k ∈ Finset.range N, Y k ^ p * S ^ k -
+        ∑ k ∈ Finset.range N, Y k ^ p * (z ^ p) ^ k) +
+      (∑ k ∈ Finset.range N, Y k ^ p * (z ^ p) ^ k - Z ^ p) := by ring
+  rw [this]
+  refine lt_of_le_of_lt (v.map_add _ _) (max_lt (lt_of_le_of_lt (v.map_add _ _)
+    (max_lt (lt_of_le_of_lt (v.map_add _ _) (max_lt hab hb)) h2)) ?_)
+  rw [← v.map_neg, neg_sub]
+  exact hZp
+
 omit [IsAlgClosed Ω₂] in
 include ha₁ halg₁ ha₂ halg₂ hb₁ hb₂ in
 /-- **Kummer equations over the slice composita, mixed characteristic.** For a morphism
@@ -98,27 +177,9 @@ theorem exists_pow_root_of_mixedChar (p : ℕ) [Fact p.Prime] [CharZero Ω₁]
   set L₂ : Subfield (𝒟₂).Ω := (𝒟₂).compositum.toSubfield with hL₂def
   set w₂ : ιw → (𝒟₂).Ω := fun i ↦ Γ (w i) with hw₂
   -- lifting along `Γ`
-  let lf : (𝒟₂).Ω → (𝒟₁).Ω := fun y ↦ if h : ∃ x, Γ x = y then h.choose else 0
-  have hlf : ∀ x, lf (Γ x) = x := fun x ↦ by
-    have h : ∃ x', Γ x' = Γ x := ⟨x, rfl⟩
-    simp only [lf, dite_eq_left h]
-    exact Γ.injective h.choose_spec
-  have hlf0 : lf 0 = 0 := by
-    have := hlf 0
-    rwa [map_zero] at this
   have hcomb : ∀ c₁ : Option (ιw × ℕ) →₀ (𝒟₁).Ω,
       frobeniusComb p w₂ (c₁.mapRange Γ (map_zero Γ)) = Γ (frobeniusComb p w c₁) :=
     frobeniusComb_mapRange p w Γ
-  have hliftc : ∀ (S : Subfield (𝒟₁).Ω) (c : Option (ιw × ℕ) →₀ (𝒟₂).Ω), (∀ j, c j ∈ S.map Γ) →
-      ∃ c₁ : Option (ιw × ℕ) →₀ (𝒟₁).Ω, (∀ j, c₁ j ∈ S) ∧ c = c₁.mapRange Γ (map_zero Γ) := by
-    intro S c hc
-    refine ⟨c.mapRange lf hlf0, fun j ↦ ?_, ?_⟩
-    · obtain ⟨s, hs, hsj⟩ := Subfield.mem_map.1 (hc j)
-      rw [Finsupp.mapRange_apply, ← hsj, hlf]
-      exact hs
-    · ext j
-      obtain ⟨s, hs, hsj⟩ := Subfield.mem_map.1 (hc j)
-      rw [Finsupp.mapRange_apply, Finsupp.mapRange_apply, ← hsj, hlf]
   have hmapc : ∀ (S : Subfield (𝒟₁).Ω) (c₁ : Option (ιw × ℕ) →₀ (𝒟₁).Ω), (∀ j, c₁ j ∈ S) →
       ∀ j, c₁.mapRange Γ (map_zero Γ) j ∈ S.map Γ := fun S c₁ hc₁ j ↦
     ⟨c₁ j, hc₁ j, (Finsupp.mapRange_apply ..).symm⟩
@@ -150,7 +211,7 @@ theorem exists_pow_root_of_mixedChar (p : ℕ) [Fact p.Prime] [CharZero Ω₁]
   have hval₂ : ∀ c : Option (ιw × ℕ) →₀ (𝒟₂).Ω, (∀ j, c j ∈ K) →
       ∀ j, v₂ (c j) ≤ v₂ (frobeniusComb p w₂ c) := by
     intro c hc j
-    obtain ⟨c₁, hc₁, rfl⟩ := hliftc _ c hc
+    obtain ⟨c₁, hc₁, rfl⟩ := exists_mapRange_eq_of_forall_mem_map Γ _ c hc
     rw [hcomb, Finsupp.mapRange_apply]
     exact (H.valuation_ΩMap_le_iff _ _).2 (hval c₁ hc₁ j)
   have hϖne : ϖ ≠ 0 := fun h ↦ by rw [h, map_zero] at hϖ0; exact lt_irrefl _ hϖ0
@@ -238,25 +299,13 @@ theorem exists_pow_root_of_mixedChar (p : ℕ) [Fact p.Prime] [CharZero Ω₁]
     simp only [RingHom.comp_apply] at h
     rw [h, hx₁]
     exact (hκ _).symm
-  have hpowcong : ∀ (S T : (𝒟₂).Ω), v₂ S ≤ 1 → v₂ T ≤ 1 → v₂ (S - T) < 1 →
-      ∀ k : ℕ, v₂ (S ^ k - T ^ k) < 1 := by
-    intro S T hS hT hST k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      have : S ^ (k + 1) - T ^ (k + 1) = S * (S ^ k - T ^ k) + T ^ k * (S - T) := by ring
-      rw [this]
-      refine lt_of_le_of_lt (v₂.map_add _ _) (max_lt ?_ ?_)
-      · rw [map_mul]; exact (mul_le_of_le_one_left zero_le hS).trans_lt ih
-      · rw [map_mul, map_pow]
-        exact (mul_le_of_le_one_left zero_le (pow_le_one' hT _)).trans_lt hST
   have hres : ∀ z ∈ L₂, v₂ z ≤ 1 → ∀ c : Option (ιw × ℕ) →₀ (𝒟₂).Ω, (∀ j, c j ∈ K) →
       (∀ j, v₂ (c j) ≤ 1) → v₂ (z ^ p - frobeniusComb p w₂ c) < 1 →
         ∀ i : ιw, v₂ (c (some (i, 0))) < 1 := by
     intro z hz hz1 c hcK hc1 hlt i
     by_contra hge
     rw [not_lt] at hge
-    obtain ⟨c₁, hc₁, rfl⟩ := hliftc _ c hcK
+    obtain ⟨c₁, hc₁, rfl⟩ := exists_mapRange_eq_of_forall_mem_map Γ _ c hcK
     simp only [Finsupp.mapRange_apply] at hc1 hge
     have hc₁1 : ∀ j, v₁ (c₁ j) ≤ 1 := fun j ↦ (H.valuation_ΩMap_le_one_iff _).1 (hc1 j)
     have hc₁i : v₁ (c₁ (some (i, 0))) = 1 :=
@@ -268,46 +317,12 @@ theorem exists_pow_root_of_mixedChar (p : ℕ) [Fact p.Prime] [CharZero Ω₁]
       have := (H.valuation_ΩMap_lt_one_iff _).2 hyv
       simpa only [map_sub, map_sum, map_mul, map_pow] using this
     have hy1 : ∀ k, v₂ (Γ (y k)) ≤ 1 := fun k ↦ (H.valuation_ΩMap_le_one_iff _).2 (hy k).2
-    set Z := ∑ k ∈ Finset.range N, Γ (y k) * z ^ k with hZdef
-    have hZL : Z ∈ L₂ :=
+    have hZL : ∑ k ∈ Finset.range N, Γ (y k) * z ^ k ∈ L₂ :=
       sum_mem fun k _ ↦ mul_mem (H.ΩMap_mem_compositum _ (hy k).1) (pow_mem hz _)
-    have hZ1 : v₂ Z ≤ 1 := v₂.map_sum_le fun k _ ↦ by
+    have hZ1 : v₂ (∑ k ∈ Finset.range N, Γ (y k) * z ^ k) ≤ 1 := v₂.map_sum_le fun k _ ↦ by
       rw [map_mul, map_pow]
       exact mul_le_one' (hy1 k) (pow_le_one' hz1 _)
-    have hZp : v₂ (Z ^ p - ∑ k ∈ Finset.range N, Γ (y k) ^ p * (z ^ p) ^ k) < 1 := by
-      have h := (valuation_sum_pow_sub_sum_pow_le p hp (Finset.range N)
-        (fun k ↦ Γ (y k) * z ^ k) (v := v₂) (μ := 1) fun k _ ↦ pow_le_one' (by
-          rw [map_mul, map_pow]
-          exact mul_le_one' (hy1 k) (pow_le_one' hz1 _)) _).2
-      have e : ∑ k ∈ Finset.range N, (Γ (y k) * z ^ k) ^ p =
-          ∑ k ∈ Finset.range N, Γ (y k) ^ p * (z ^ p) ^ k :=
-        Finset.sum_congr rfl fun k _ ↦ by rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm k p]
-      rw [e, mul_one] at h
-      exact h.trans_lt hp1
-    have hS1 : v₂ S ≤ 1 := by
-      have : S = z ^ p - (z ^ p - S) := by ring
-      rw [this]
-      exact v₂.map_sub_le (by rw [map_pow]; exact pow_le_one' hz1 _) hlt.le
-    have h2 : v₂ (∑ k ∈ Finset.range N, Γ (y k) ^ p * S ^ k -
-        ∑ k ∈ Finset.range N, Γ (y k) ^ p * (z ^ p) ^ k) < 1 := by
-      rw [← Finset.sum_sub_distrib]
-      refine v₂.map_sum_lt one_ne_zero fun k _ ↦ ?_
-      rw [← mul_sub, map_mul, map_pow]
-      refine (mul_le_of_le_one_left zero_le (pow_le_one' (hy1 k) _)).trans_lt ?_
-      refine hpowcong S (z ^ p) hS1 (by rw [map_pow]; exact pow_le_one' hz1 _) ?_ k
-      rw [← v₂.map_neg, neg_sub]
-      exact hlt
-    have h3 : v₂ ((𝒟₂).a x₂ - Z ^ p) < 1 := by
-      have : (𝒟₂).a x₂ - Z ^ p = ((𝒟₂).a x₂ - Γ ((𝒟₁).a x₁)) +
-          (Γ ((𝒟₁).a x₁) - ∑ k ∈ Finset.range N, Γ (y k) ^ p * S ^ k) +
-          (∑ k ∈ Finset.range N, Γ (y k) ^ p * S ^ k -
-            ∑ k ∈ Finset.range N, Γ (y k) ^ p * (z ^ p) ^ k) +
-          (∑ k ∈ Finset.range N, Γ (y k) ^ p * (z ^ p) ^ k - Z ^ p) := by ring
-      rw [this]
-      refine lt_of_le_of_lt (v₂.map_add _ _) (max_lt (lt_of_le_of_lt (v₂.map_add _ _)
-        (max_lt (lt_of_le_of_lt (v₂.map_add _ _) (max_lt hcoord h1)) h2)) ?_)
-      rw [← v₂.map_neg, neg_sub]
-      exact hZp
+    have h3 := valuation_sub_sum_mul_pow_pow_lt_one v₂ p hp hp1 hy1 hz1 hlt hcoord h1
     have h4 := valuation_coord_sub_pow_eq_one ha₂ halg₂ hb₂ p hx₂ hZL hZ1
     rw [h4] at h3
     exact lt_irrefl _ h3

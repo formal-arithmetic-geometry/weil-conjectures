@@ -117,6 +117,63 @@ section Generic
 variable {C P S s X : Scheme.{u}} (c : C ⟶ P) (q : P ⟶ S) (π₁ π₂ : S ⟶ s) (p₁ p₂ : P ⟶ X)
   (a : X ⟶ s) (δ : s ⟶ S) (c₁ c₂ : C ⟶ X) (c₁' c₂' : s ⟶ s)
 
+omit [Finite Λ] in
+/-- The coherence of the composition isomorphisms of `L(-)^*` used in
+`AlgebraicGeometry.Etale.homEquiv_sectionTrace_comp_exceptionalPushforwardMap`: this is
+`CategoryTheory.Adjunction.pushforward_kernel_gamma_abstract`, fed with the associativity and
+unit constraints of `L(-)^*`. -/
+private lemma leftDerivedUpperStarComp_pushforward_kernel_gamma (hq₂ : q ≫ π₂ = p₂ ≫ a)
+    (hδ₂ : δ ≫ π₂ = 𝟙 s) (hcq : ((c ≫ p₂) ≫ a) ≫ δ = c ≫ q)
+    (M : DerivedCategory (Sheaf s.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) c q _ hcq).hom.app
+        ((L((π₂)^*[ModuleCat.{u + 1} Λ])).obj M) ≫
+      (L((c)^*[ModuleCat.{u + 1} Λ])).map
+        ((leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) q π₂).inv.app M ≫
+          (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) p₂ a (q ≫ π₂) hq₂).hom.app M) ≫
+      (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) c p₂).inv.app
+        ((L((a)^*[ModuleCat.{u + 1} Λ])).obj M) =
+    (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) ((c ≫ p₂) ≫ a) δ).hom.app
+        ((L((π₂)^*[ModuleCat.{u + 1} Λ])).obj M) ≫
+      (L(((c ≫ p₂) ≫ a)^*[ModuleCat.{u + 1} Λ])).map
+        (((leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) δ π₂).app M).inv ≫
+          (eqToIso (by rw [hδ₂]) : (L((δ ≫ π₂)^*[ModuleCat.{u + 1} Λ])).obj M ≅
+            (L((𝟙 s)^*[ModuleCat.{u + 1} Λ])).obj M).hom ≫
+          (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) s).hom.app M) ≫
+      (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) (c ≫ p₂) a).hom.app M := by
+  have hb : (c ≫ p₂) ≫ a = (((c ≫ p₂) ≫ a) ≫ δ) ≫ π₂ := by
+    rw [Category.assoc ((c ≫ p₂) ≫ a) δ π₂, hδ₂, Category.comp_id]
+  have hcqb : (c ≫ p₂) ≫ a = c ≫ q ≫ π₂ := by
+    rw [hb, hcq, Category.assoc]
+  have A1 := leftDerivedUpperStarComp_hom_app_map_leftDerivedUpperStarComp_inv_app
+    (ModuleCat.{u + 1} Λ) c q π₂ (((c ≫ p₂) ≫ a) ≫ δ) (q ≫ π₂) ((c ≫ p₂) ≫ a) hcq rfl hb M
+  have A2 := leftDerivedUpperStarComp_assoc'_app (ModuleCat.{u + 1} Λ) c p₂ a (c ≫ p₂) (q ≫ π₂)
+    ((c ≫ p₂) ≫ a) rfl hq₂ rfl M
+  have A3 := map_leftDerivedUpperStarComp_inv_app_leftDerivedUpperStarComp_inv_app
+    (ModuleCat.{u + 1} Λ) ((c ≫ p₂) ≫ a) δ π₂ (((c ≫ p₂) ≫ a) ≫ δ) (𝟙 s) ((c ≫ p₂) ≫ a) rfl
+    hδ₂.symm hb M
+  have A4 := leftDerivedUpperStarComp_id_right_hom_app (ModuleCat.{u + 1} Λ) ((c ≫ p₂) ≫ a) M
+  have A5 := leftDerivedUpperStarComp_inv_app_comp_eqToHom δ π₂ (δ ≫ π₂) (𝟙 s) rfl hδ₂.symm M
+    (by rw [hδ₂])
+  transport_exact Adjunction.pushforward_kernel_gamma_abstract
+    (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) s)
+    (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) c q _ hcq)
+    (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) q π₂)
+    (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) p₂ a (q ≫ π₂) hq₂)
+    (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) c p₂)
+    (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) ((c ≫ p₂) ≫ a) δ)
+    (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) δ π₂)
+    (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) (c ≫ p₂) a)
+    (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) (((c ≫ p₂) ≫ a) ≫ δ) π₂ _ hb)
+    (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) c (q ≫ π₂) _ hcqb)
+    (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) δ π₂ (𝟙 s) hδ₂.symm)
+    (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) ((c ≫ p₂) ≫ a) (𝟙 s) _
+      (Category.comp_id _).symm)
+    M
+    (eqToIso (by rw [hδ₂]) : (L((δ ≫ π₂)^*[ModuleCat.{u + 1} Λ])).obj M ≅
+      (L((𝟙 s)^*[ModuleCat.{u + 1} Λ])).obj M)
+    (by transport_exact A1) (by transport_exact A2) (by transport_exact A3)
+    (by transport_exact A4) (by transport_exact A5)
+
 /-- **The core of the maps-into-`P` step, generically over schemes**: for
 `c : C ⟶ P`, `q : P ⟶ S`, `π₁ π₂ : S ⟶ s`, `p₁ p₂ : P ⟶ X`, `a : X ⟶ s`, `δ : s ⟶ S` with the
 relations of `X ×_s X`, `s ×_s s` and the support of a correspondence, the transpose along
@@ -210,27 +267,11 @@ theorem homEquiv_sectionTrace_comp_exceptionalPushforwardMap (hq₁ : q ≫ π�
     (((c ≫ p₂) ≫ a) ≫ δ) rfl
   have hU3 := unit_comp_inv_app_comp_map_unit_comp_inv_app (Λ := Λ) (c ≫ p₂) a
     ((c ≫ p₂) ≫ a) rfl
-  have hb : (c ≫ p₂) ≫ a = (((c ≫ p₂) ≫ a) ≫ δ) ≫ π₂ := by
-    rw [Category.assoc ((c ≫ p₂) ≫ a) δ π₂, hδ₂, Category.comp_id]
-  have hcqb : (c ≫ p₂) ≫ a = c ≫ q ≫ π₂ := by
-    rw [hb, hcq, Category.assoc]
   have h₁ : c ≫ p₁ ≫ a = (c ≫ p₁) ≫ a := (Category.assoc _ _ _).symm
   have h₁₂ : (c ≫ q) ≫ π₁ = (c ≫ p₁) ≫ a := by
     rw [Category.assoc c q π₁, hq₁, ← Category.assoc c p₁ a]
   have hbδ : (((c ≫ p₂) ≫ a) ≫ δ) ≫ π₁ = (c ≫ p₂) ≫ a := by
     rw [Category.assoc ((c ≫ p₂) ≫ a) δ π₁, hδ₁, Category.comp_id]
-  have A1 := leftDerivedUpperStarComp_hom_app_map_leftDerivedUpperStarComp_inv_app
-    (ModuleCat.{u + 1} Λ) c q π₂ (((c ≫ p₂) ≫ a) ≫ δ) (q ≫ π₂) ((c ≫ p₂) ≫ a) hcq rfl hb
-    ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)
-  have A2 := leftDerivedUpperStarComp_assoc'_app (ModuleCat.{u + 1} Λ) c p₂ a (c ≫ p₂) (q ≫ π₂)
-    ((c ≫ p₂) ≫ a) rfl hq₂ rfl ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)
-  have A3 := map_leftDerivedUpperStarComp_inv_app_leftDerivedUpperStarComp_inv_app
-    (ModuleCat.{u + 1} Λ) ((c ≫ p₂) ≫ a) δ π₂ (((c ≫ p₂) ≫ a) ≫ δ) (𝟙 s) ((c ≫ p₂) ≫ a) rfl
-    hδ₂.symm hb ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)
-  have A4 := leftDerivedUpperStarComp_id_right_hom_app (ModuleCat.{u + 1} Λ) ((c ≫ p₂) ≫ a)
-    ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)
-  have A5 := leftDerivedUpperStarComp_inv_app_comp_eqToHom δ π₂ (δ ≫ π₂) (𝟙 s) rfl hδ₂.symm
-    ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) (by rw [hδ₂])
   have B1 := rightDerivedLowerShriekCompIso_congr_assoc_app Λ c q (a'' := π₁) (a' := p₁ ≫ a)
     (a := (c ≫ p₁) ≫ a) h₁ hq₁ h₁₂
   have B2 := rightDerivedLowerShriekCompIso_congr_assoc_app Λ c p₁ (a'' := a) (a' := p₁ ≫ a)
@@ -305,26 +346,8 @@ theorem homEquiv_sectionTrace_comp_exceptionalPushforwardMap (hq₁ : q ≫ π�
     (by transport_exact hTc) (by transport_exact hTδ) (by transport_exact hid)
     (fun M ↦ by transport_exact hU1 M) (fun M ↦ by transport_exact hU2 M)
     (fun M ↦ by transport_exact hU3 M)
-    (by transport_exact Adjunction.pushforward_kernel_gamma_abstract
-          (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) s)
-          (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) c q _ hcq)
-          (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) q π₂)
-          (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) p₂ a (q ≫ π₂) hq₂)
-          (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) c p₂)
-          (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) ((c ≫ p₂) ≫ a) δ)
-          (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) δ π₂)
-          (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) (c ≫ p₂) a)
-          (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) (((c ≫ p₂) ≫ a) ≫ δ) π₂ _ hb)
-          (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) c (q ≫ π₂) _ hcqb)
-          (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) δ π₂ (𝟙 s) hδ₂.symm)
-          (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) ((c ≫ p₂) ≫ a) (𝟙 s) _
-            (Category.comp_id _).symm)
-          ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)
-          (eqToIso (by rw [hδ₂]) : (L((δ ≫ π₂)^*[ModuleCat.{u + 1} Λ])).obj
-              ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) ≅
-            (L((𝟙 s)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))
-          (by transport_exact A1) (by transport_exact A2) (by transport_exact A3)
-          (by transport_exact A4) (by transport_exact A5))
+    (by transport_exact leftDerivedUpperStarComp_pushforward_kernel_gamma c q π₂ p₂ a δ hq₂ hδ₂
+          hcq ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))
     (fun Y ↦ by
       transport_exact Adjunction.pushforward_kernel_psi_abstract
           (rightDerivedLowerShriekCongrIso Λ hcq) (rightDerivedLowerShriekCompIso Λ c q)

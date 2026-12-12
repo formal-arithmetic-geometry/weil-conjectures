@@ -120,6 +120,25 @@ private def normalizedAssociator {s t r : RingStage.{max u v} l}
       (normalizedScalar l Ω d T D) :=
   ⟨α.iso, α.normalized⟩
 
+/-- A composite equality transported along `HEq`s to images of morphisms under a functor. -/
+private theorem comp_eq_of_heq_map {A B : Type*} [Category A] [Category B] (Q : A ⥤ B)
+    {y₀ y₁ y₂ y₃ y₄ : B} {x₀ x₁ x₂ x₃ x₄ : A}
+    (h₀ : y₀ = Q.obj x₀) (h₁ : y₁ = Q.obj x₁) (h₂ : y₂ = Q.obj x₂) (h₃ : y₃ = Q.obj x₃)
+    (h₄ : y₄ = Q.obj x₄)
+    {f₁ : y₀ ⟶ y₁} {f₂ : y₁ ⟶ y₂} {f₃ : y₂ ⟶ y₃} {g₁ : y₀ ⟶ y₄} {g₂ : y₄ ⟶ y₃}
+    {p₁ : x₀ ⟶ x₁} {p₂ : x₁ ⟶ x₂} {p₃ : x₂ ⟶ x₃} {q₁ : x₀ ⟶ x₄} {q₂ : x₄ ⟶ x₃}
+    (h : p₁ ≫ p₂ ≫ p₃ = q₁ ≫ q₂)
+    (e₁ : HEq f₁ (Q.map p₁)) (e₂ : HEq f₂ (Q.map p₂)) (e₃ : HEq f₃ (Q.map p₃))
+    (e₄ : HEq g₁ (Q.map q₁)) (e₅ : HEq g₂ (Q.map q₂)) :
+    f₁ ≫ f₂ ≫ f₃ = g₁ ≫ g₂ := by
+  subst h₀ h₁ h₂ h₃ h₄
+  cases eq_of_heq e₁
+  cases eq_of_heq e₂
+  cases eq_of_heq e₃
+  cases eq_of_heq e₄
+  cases eq_of_heq e₅
+  simp only [← Functor.map_comp, h]
+
 /--
 The normalized rational left comparison satisfies scalar composition.
 -/
@@ -296,66 +315,16 @@ theorem ring_stage_rational_left_composition (D : FiniteFieldDatum.{max u v}) (h
         Q.obj (DY.functor.obj ((R.operation c (.integral E)).F.obj K)) :=
     (congrArg (rationalScalar.{u, v} l Ω E M (j.comp i) Y).obj hoa).trans
       (sy E M (j.comp i) ((R.operation c (.integral E)).F.obj K))
-  have hma : HEq
-      ((rationalScalar.{u, v} l Ω L M j Y).map
-        ((F.scalar c E L i).q.hom.app
-          ((rationalization.{u, v} l Ω E X).obj K)))
-      (Q.map (BY.functor.map (qa.hom.app K))) :=
-    (map_heq _ srcA tgtA
-      (F.scalar_normalized c E L i K)).trans
-        (Functor.hcongr_hom (sc L M j false) (qa.hom.app K))
-  have hmb : HEq
-      ((F.scalar c L M j).q.hom.app
-        ((rationalScalar.{u, v} l Ω E L i X).obj
-          ((rationalization.{u, v} l Ω E X).obj K)))
-      (Q.map (qb.hom.app (AX.functor.obj K))) :=
-    (app_heq (F.scalar c L M j).q.hom (sx E L i K)).trans
+  refine comp_eq_of_heq_map Q start middle afterB finish direct hi ?_ ?_ ?_ ?_
+    (F.scalar_normalized c E M (j.comp i) K)
+  · exact (map_heq _ srcA tgtA (F.scalar_normalized c E L i K)).trans
+      (Functor.hcongr_hom (sc L M j false) (qa.hom.app K))
+  · exact (app_heq (F.scalar c L M j).q.hom (sx E L i K)).trans
       (F.scalar_normalized c L M j (AX.functor.obj K))
-  have hmc : HEq
-      ((F.operation c M).F.map
-        ((sfRationalScalarComp l E.carrier L.carrier i X 0
-          (Fact.out : l.Prime).ne_zero M.carrier j).hom.app
-            ((rationalization.{u, v} l Ω E X).obj K)))
-      (Q.map ((R.operation c (.integral M)).F.map (αX.iso.hom.app K))) :=
-    (map_heq _ scalarXX
-      (sx E M (j.comp i) K) (co true K)).trans
-        ((F.action c M).2 _ _ (αX.iso.hom.app K))
-  have hmd : HEq
-      ((sfRationalScalarComp l E.carrier L.carrier i Y 0
-        (Fact.out : l.Prime).ne_zero M.carrier j).hom.app
-          ((F.operation c E).F.obj
-            ((rationalization.{u, v} l Ω E X).obj K)))
-      (Q.map (αY.iso.hom.app ((R.operation c (.integral E)).F.obj K))) :=
-    (app_heq (sfRationalScalarComp l E.carrier L.carrier i Y 0
+  · exact (map_heq _ scalarXX (sx E M (j.comp i) K) (co true K)).trans
+      ((F.action c M).2 _ _ (αX.iso.hom.app K))
+  · exact (app_heq (sfRationalScalarComp l E.carrier L.carrier i Y 0
       (Fact.out : l.Prime).ne_zero M.carrier j).hom hoa).trans
         (co false ((R.operation c (.integral E)).F.obj K))
-  have hleft : HEq
-      ((rationalScalar.{u, v} l Ω L M j Y).map
-          ((F.scalar c E L i).q.hom.app
-            ((rationalization.{u, v} l Ω E X).obj K)) ≫
-        (F.scalar c L M j).q.hom.app
-          ((rationalScalar.{u, v} l Ω E L i X).obj
-            ((rationalization.{u, v} l Ω E X).obj K)) ≫
-        (F.operation c M).F.map
-          ((sfRationalScalarComp l E.carrier L.carrier i X 0
-            (Fact.out : l.Prime).ne_zero M.carrier j).hom.app
-              ((rationalization.{u, v} l Ω E X).obj K)))
-      (Q.map (BY.functor.map (qa.hom.app K) ≫ qb.hom.app (AX.functor.obj K) ≫
-        (R.operation c (.integral M)).F.map (αX.iso.hom.app K))) := by
-    rw [Q.map_comp, Q.map_comp]
-    exact CategoryTheory.heq_comp start middle finish hma
-      (CategoryTheory.heq_comp middle afterB finish hmb hmc)
-  have hright : HEq
-      ((sfRationalScalarComp l E.carrier L.carrier i Y 0
-        (Fact.out : l.Prime).ne_zero M.carrier j).hom.app
-          ((F.operation c E).F.obj
-            ((rationalization.{u, v} l Ω E X).obj K)) ≫
-        (F.scalar c E M (j.comp i)).q.hom.app
-          ((rationalization.{u, v} l Ω E X).obj K))
-      (Q.map (αY.iso.hom.app ((R.operation c (.integral E)).F.obj K) ≫ qd.hom.app K)) := by
-    rw [Q.map_comp]
-    exact CategoryTheory.heq_comp start direct finish
-      hmd (F.scalar_normalized c E M (j.comp i) K)
-  exact eq_of_heq (hleft.trans ((heq_of_eq (congrArg Q.map hi)).trans hright.symm))
 
 end WeilConjectures.ConstructibleExceptionalCoefficients

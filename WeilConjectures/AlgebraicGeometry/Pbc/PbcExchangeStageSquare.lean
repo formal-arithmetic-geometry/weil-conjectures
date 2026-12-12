@@ -448,6 +448,101 @@ variable (X Y X' Y' : Scheme.{u})
   [iY' : Fact (∀ t : Y', IsUnit (l : Y'.presheaf.stalk t))]
 
 omit [IsAlgClosure ℚ_[l] Ω] in
+/-- A direct-image β satisfying `PbcDirectImageBetaSpec`, conjugated by the integral/scalar
+comparisons, is the localized canonical scalar mate up to `eqToHom`s. -/
+private theorem pbcDirectImageBetaSpec_eq_rational (f : X ⟶ Y)
+    (presRf : ∀ (E : Padic.FiniteCoefficientFields l Ω)
+      (K : pbcIntegralStage l Ω X E),
+      PbcIsBoundedConstructibleComplete Y (pbcStageDatum.{u} l Ω E)
+        ((pbcActualDerivedPush f (pbcStageDatum.{u} l Ω E)).obj K.obj))
+    (β : ∀ {E F : Padic.FiniteCoefficientFields l Ω} (h : E ≤ F),
+      pbcDescentDirectImage l Ω f presRf E ⋙ (pbcScalarSystem l Ω Y dY.out iY.out).T h ≅
+        (pbcScalarSystem l Ω X dX.out iX.out).T h ⋙ pbcDescentDirectImage l Ω f presRf F)
+    {coh : _} (bRf : PbcDirectImageBetaSpec l Ω f presRf ⟨_, β, coh⟩)
+    {E F : Padic.FiniteCoefficientFields l Ω} (h : E ≤ F) (K : pbcIntegralStage l Ω X E) :
+    (pbcScalarIntegralComparison l Ω Y dY.out iY.out h).inv.app
+        ((pbcConditionalIntegral (pbcStageDatum.{u} l Ω E)
+          (pbcActualDerivedPush f (pbcStageDatum.{u} l Ω E)) (presRf E)).obj K) ≫
+      (β h).hom.app (ScalarLocalization.mk K) ≫
+      (pbcDescentDirectImage l Ω f presRf F).map
+        ((pbcScalarIntegralComparison l Ω X dX.out iX.out h).hom.app K) =
+    eqToHom (by simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]) ≫
+      (pbcRationalization Y (pbcIntegralDatum l (pbcFiniteField.{u} l Ω F))
+          (pbcUniformizer l (pbcFiniteField.{u} l Ω F))).map
+        (ObjectProperty.homMk
+          (X := (pbcEmbeddingIntegralTensor l (pbcFiniteField.{u} l Ω E)
+            (pbcFiniteField.{u} l Ω F) (pbcFiniteFieldInclusion l Ω h) Y dY.out iY.out).obj
+              ((pbcConditionalIntegral (pbcIntegralDatum l (pbcFiniteField.{u} l Ω E))
+                (pbcActualDerivedPush f (pbcIntegralDatum l (pbcFiniteField.{u} l Ω E)))
+                (presRf E)).obj K))
+          (Y := (pbcConditionalIntegral (pbcIntegralDatum l (pbcFiniteField.{u} l Ω F))
+            (pbcActualDerivedPush f (pbcIntegralDatum l (pbcFiniteField.{u} l Ω F)))
+            (presRf F)).obj
+              ((pbcEmbeddingIntegralTensor l (pbcFiniteField.{u} l Ω E)
+                (pbcFiniteField.{u} l Ω F) (pbcFiniteFieldInclusion l Ω h) X dX.out iX.out).obj
+                K))
+          ((pbcScalarDirectImageIso l (pbcFiniteField.{u} l Ω E) (pbcFiniteField.{u} l Ω F)
+            (pbcFiniteFieldInclusion l Ω h) f).hom.app K.obj)) ≫
+      eqToHom (Eq.symm (by
+        simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]; rfl)) := by
+  have bRf₀ := bRf h rfl rfl K
+  simp only [eqToIso_refl, Iso.refl_symm, Functor.isoWhiskerRight_refl,
+    Functor.isoWhiskerLeft_refl, Iso.refl_trans, Iso.trans_refl] at bRf₀
+  have rRf := (pbcScalarDirectImage_rational l (pbcFiniteField.{u} l Ω E)
+    (pbcFiniteField.{u} l Ω F) (pbcFiniteFieldInclusion l Ω h) f
+    dX.out dY.out iX.out iY.out (presRf E) (presRf F)).exists.choose_spec ⟨K⟩
+  refine hom_eq_of_heq_objects ?_ ?_ (bRf₀.trans rRf)
+  simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]; rfl
+
+omit [IsAlgClosure ℚ_[l] Ω] in
+/-- A pullback β satisfying `PbcPullbackBetaSpec`, conjugated by the integral/scalar
+comparisons, is the localized canonical completed scalar comparison up to `eqToHom`s. -/
+private theorem pbcPullbackBetaSpec_eq_rational (g : X ⟶ Y)
+    (presLg : ∀ (E : Padic.FiniteCoefficientFields l Ω)
+      (K : pbcIntegralStage l Ω Y E),
+      PbcIsBoundedConstructibleComplete X (pbcStageDatum.{u} l Ω E)
+        ((pbcActualCompletedPull g (pbcStageDatum.{u} l Ω E)).obj K.obj))
+    (β : ∀ {E F : Padic.FiniteCoefficientFields l Ω} (h : E ≤ F),
+      pbcDescentPullback l Ω g presLg E ⋙ (pbcScalarSystem l Ω X dX.out iX.out).T h ≅
+        (pbcScalarSystem l Ω Y dY.out iY.out).T h ⋙ pbcDescentPullback l Ω g presLg F)
+    {coh : _} (bLg : PbcPullbackBetaSpec l Ω g presLg ⟨_, β, coh⟩)
+    {E F : Padic.FiniteCoefficientFields l Ω} (h : E ≤ F) (K : pbcIntegralStage l Ω Y E) :
+    (pbcDescentPullback l Ω g presLg F).map
+        ((pbcScalarIntegralComparison l Ω Y dY.out iY.out h).inv.app K) ≫
+      (β h).inv.app (ScalarLocalization.mk K) ≫
+      (pbcScalarIntegralComparison l Ω X dX.out iX.out h).hom.app
+        ((pbcConditionalIntegral (pbcStageDatum.{u} l Ω E)
+          (pbcActualCompletedPull g (pbcStageDatum.{u} l Ω E)) (presLg E)).obj K) =
+    eqToHom (by
+        simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]; rfl) ≫
+      (pbcRationalization X (pbcIntegralDatum l (pbcFiniteField.{u} l Ω F))
+          (pbcUniformizer l (pbcFiniteField.{u} l Ω F))).map
+        (ObjectProperty.homMk
+          (X := (pbcConditionalIntegral (pbcIntegralDatum l (pbcFiniteField.{u} l Ω F))
+            (pbcActualCompletedPull g (pbcIntegralDatum l (pbcFiniteField.{u} l Ω F)))
+            (presLg F)).obj
+              ((pbcEmbeddingIntegralTensor l (pbcFiniteField.{u} l Ω E)
+                (pbcFiniteField.{u} l Ω F) (pbcFiniteFieldInclusion l Ω h) Y dY.out iY.out).obj
+                K))
+          (Y := (pbcEmbeddingIntegralTensor l (pbcFiniteField.{u} l Ω E)
+            (pbcFiniteField.{u} l Ω F) (pbcFiniteFieldInclusion l Ω h) X dX.out iX.out).obj
+              ((pbcConditionalIntegral (pbcIntegralDatum l (pbcFiniteField.{u} l Ω E))
+                (pbcActualCompletedPull g (pbcIntegralDatum l (pbcFiniteField.{u} l Ω E)))
+                (presLg E)).obj K))
+          ((pbcScalarCompletedPullIso l (pbcFiniteField.{u} l Ω E) (pbcFiniteField.{u} l Ω F)
+            (pbcFiniteFieldInclusion l Ω h) g).hom.app K.obj)) ≫
+      eqToHom (Eq.symm (by
+        simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor])) := by
+  have bLg₀ := bLg h rfl rfl K
+  simp only [eqToIso_refl, Iso.refl_symm, Functor.isoWhiskerRight_refl,
+    Functor.isoWhiskerLeft_refl, Iso.refl_trans, Iso.trans_refl] at bLg₀
+  have rLg := (pbcScalarCompletedPull_rational l (pbcFiniteField.{u} l Ω E)
+    (pbcFiniteField.{u} l Ω F) (pbcFiniteFieldInclusion l Ω h) g
+    dX.out dY.out iX.out iY.out (presLg E) (presLg F)).exists.choose_spec ⟨K⟩
+  refine hom_eq_of_heq_objects ?_ ?_ (bLg₀.trans rLg)
+  simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]
+
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- `pbcExchangeStageSquare` on integral objects, with the composite comparisons of
 `StageSystem.Morphism.comp` expanded. -/
 theorem pbcExchangeStageSquare_integral
@@ -531,49 +626,15 @@ theorem pbcExchangeStageSquare_integral
   obtain rfl : ΦLg = _ := funext hLg
   obtain rfl : ΦLg' = _ := funext hLg'
   intro h K
-  -- The four BetaSpec identities, transported to homogeneous equations.
-  have bRf₀ := bRf h rfl rfl K
-  have bRf'₀ := bRf' h rfl rfl ((pbcConditionalIntegral (pbcStageDatum.{u} l Ω E)
-    (pbcActualCompletedPull g' (pbcStageDatum.{u} l Ω E)) (presLg' E)).obj K)
-  have bLg₀ := bLg h rfl rfl ((pbcConditionalIntegral (pbcStageDatum.{u} l Ω E)
-    (pbcActualDerivedPush f (pbcStageDatum.{u} l Ω E)) (presRf E)).obj K)
-  have bLg'₀ := bLg' h rfl rfl K
-  simp only [eqToIso_refl, Iso.refl_symm, Functor.isoWhiskerRight_refl,
-    Functor.isoWhiskerLeft_refl, Iso.refl_trans, Iso.trans_refl] at bRf₀ bRf'₀ bLg₀ bLg'₀
-  -- The localized ambient comparisons characterizing the four chosen rational ones.
-  have rRf := (pbcScalarDirectImage_rational l (pbcFiniteField.{u} l Ω E)
-    (pbcFiniteField.{u} l Ω F) (pbcFiniteFieldInclusion l Ω h) f
-    dX.out dY.out iX.out iY.out (presRf E) (presRf F)).exists.choose_spec ⟨K⟩
-  have rRf' := (pbcScalarDirectImage_rational l (pbcFiniteField.{u} l Ω E)
-    (pbcFiniteField.{u} l Ω F) (pbcFiniteFieldInclusion l Ω h) f'
-    dX'.out dY'.out iX'.out iY'.out (presRf' E) (presRf' F)).exists.choose_spec
-      ⟨(pbcConditionalIntegral (pbcStageDatum.{u} l Ω E)
-        (pbcActualCompletedPull g' (pbcStageDatum.{u} l Ω E)) (presLg' E)).obj K⟩
-  have rLg := (pbcScalarCompletedPull_rational l (pbcFiniteField.{u} l Ω E)
-    (pbcFiniteField.{u} l Ω F) (pbcFiniteFieldInclusion l Ω h) g
-    dY'.out dY.out iY'.out iY.out (presLg E) (presLg F)).exists.choose_spec
-      ⟨(pbcConditionalIntegral (pbcStageDatum.{u} l Ω E)
-        (pbcActualDerivedPush f (pbcStageDatum.{u} l Ω E)) (presRf E)).obj K⟩
-  have rLg' := (pbcScalarCompletedPull_rational l (pbcFiniteField.{u} l Ω E)
-    (pbcFiniteField.{u} l Ω F) (pbcFiniteFieldInclusion l Ω h) g'
-    dX'.out dX.out iX'.out iX.out (presLg' E) (presLg' F)).exists.choose_spec ⟨K⟩
-  -- Compose the heterogeneous specifications before transporting their endpoints.
-  have eRf := hom_eq_of_heq_objects ?x₁ ?y₁ (bRf₀.trans rRf)
-  rotate_left
-  · simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]
-  · simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]; rfl
-  have eRf' := hom_eq_of_heq_objects ?x₂ ?y₂ (bRf'₀.trans rRf')
-  rotate_left
-  · simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]
-  · simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]; rfl
-  have eLg := hom_eq_of_heq_objects ?x₃ ?y₃ (bLg₀.trans rLg)
-  rotate_left
-  · simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]; rfl
-  · simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]
-  have eLg' := hom_eq_of_heq_objects ?x₄ ?y₄ (bLg'₀.trans rLg')
-  rotate_left
-  · simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]; rfl
-  · simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]
+  -- The four BetaSpec identities, compared with the localized ambient comparisons.
+  have eRf := pbcDirectImageBetaSpec_eq_rational l Ω X Y f presRf βRf bRf h K
+  have eRf' := pbcDirectImageBetaSpec_eq_rational l Ω X' Y' f' presRf' βRf' bRf' h
+    ((pbcConditionalIntegral (pbcStageDatum.{u} l Ω E)
+      (pbcActualCompletedPull g' (pbcStageDatum.{u} l Ω E)) (presLg' E)).obj K)
+  have eLg := pbcPullbackBetaSpec_eq_rational l Ω Y' Y g presLg βLg bLg h
+    ((pbcConditionalIntegral (pbcStageDatum.{u} l Ω E)
+      (pbcActualDerivedPush f (pbcStageDatum.{u} l Ω E)) (presRf E)).obj K)
+  have eLg' := pbcPullbackBetaSpec_eq_rational l Ω X' X g' presLg' βLg' bLg' h K
   have hτE₁ := eq_of_heq (hτ E K)
   have βLg_inv := eq_inv_comp_comp_inv
     ((pbcDescentPullback l Ω g presLg F).mapIso

@@ -194,6 +194,77 @@ section Compactification
 
 variable {k' : Type u} [Field k']
 
+/-- The morphism of models `b̄ : M̄ ⟶ ℙ¹_S` from the generic standard model of `G ≫ (ℙ¹_S ⟶ S)`,
+for a proper `G : Z ⟶ ℙ¹_S`: its total map is `G`, and its maps `b̄₁`, `b̄₂` on the generic and
+special fibres are the (proper) base changes of `G`. -/
+private lemma exists_hom_projectiveLineModel {Z : Scheme.{u}} (G : Z ⟶ ProjectiveLine (trait k'))
+    [IsProper G] :
+    ∃ (b₁ : traitGenericBase (G ≫ ProjectiveLine (trait k') ↘ trait k') ⟶
+        overProjectiveLine (point (FractionRing (PowerSeries k')))) (_ : IsProper b₁.left)
+      (b₂ : traitStdSpecialFibre (G ≫ ProjectiveLine (trait k') ↘ trait k') ⟶
+        overProjectiveLine (point k')) (_ : IsProper b₂.left)
+      (bc : (traitFibreModel (G ≫ ProjectiveLine (trait k') ↘ trait k')).Hom
+        (projectiveLineModel k') b₁.left b₂.left),
+      bc.total = G ∧
+        pullback.snd (G ≫ ProjectiveLine (trait k') ↘ trait k') (traitGenericPoint k') =
+        bc.generic ≫ (ProjectiveLine (Spec (.of (traitGenericField k'))) ↘
+          Spec (.of (traitGenericField k'))) := by
+  let qc := G ≫ ProjectiveLine (trait k') ↘ trait k'
+  let Mc := traitFibreModel qc
+  let ιS := traitGenericSpec k'
+  let γ := traitGenericPointToSpec k'
+  have hγ : γ ≫ ιS = traitGenericPoint k' := traitGenericPointToSpec_traitGenericSpec k'
+  have hPη := isPullback_map (ULift.{u} (Fin 2)) ιS
+  have hPΩ := isPullback_map (ULift.{u} (Fin 2)) (traitGenericPoint k')
+  have hPs := isPullback_map (ULift.{u} (Fin 2)) (traitClosedPoint k')
+  let b₁l : pullback qc ιS ⟶ ProjectiveLine (Spec (.of (FractionRing (PowerSeries k')))) :=
+    hPη.lift (pullback.fst _ _ ≫ G) (pullback.snd _ _) (by
+      rw [Category.assoc]
+      exact pullback.condition)
+  let b₂l : pullback qc (traitClosedPoint k') ⟶ ProjectiveLine (Spec (.of k')) :=
+    hPs.lift (pullback.fst _ _ ≫ G) (pullback.snd _ _) (by
+      rw [Category.assoc]
+      exact pullback.condition)
+  let bgen : pullback qc (traitGenericPoint k') ⟶
+      ProjectiveLine (Spec (.of (traitGenericField k'))) :=
+    hPΩ.lift (pullback.fst _ _ ≫ G) (pullback.snd _ _) (by
+      rw [Category.assoc]
+      exact pullback.condition)
+  let b₁ : traitGenericBase qc ⟶ overProjectiveLine (point (FractionRing (PowerSeries k'))) :=
+    Over.homMk b₁l (by
+      change b₁l ≫ (_ ↘ _ ≫ 𝟙 _) = _
+      rw [Category.comp_id]
+      exact hPη.lift_snd _ _ _)
+  let b₂ : traitStdSpecialFibre qc ⟶ overProjectiveLine (point k') :=
+    Over.homMk b₂l (by
+      change b₂l ≫ (_ ↘ _ ≫ 𝟙 _) = _
+      rw [Category.comp_id]
+      exact hPs.lift_snd _ _ _)
+  have hb₁ : IsPullback (pullback.fst qc ιS) b₁l G (ProjectiveSpace.map _ ιS) := by
+    refine IsPullback.of_bot ?_ (hPη.lift_fst _ _ _).symm hPη
+    rw [hPη.lift_snd]
+    exact IsPullback.of_hasPullback qc ιS
+  have hb₂ : IsPullback (pullback.fst qc (traitClosedPoint k')) b₂l G
+      (ProjectiveSpace.map _ (traitClosedPoint k')) := by
+    refine IsPullback.of_bot ?_ (hPs.lift_fst _ _ _).symm hPs
+    rw [hPs.lift_snd]
+    exact IsPullback.of_hasPullback qc (traitClosedPoint k')
+  let bc : Mc.Hom (projectiveLineModel k') b₁.left b₂.left :=
+    { total := G
+      generic := bgen
+      comm_j := hPΩ.lift_fst _ _ _
+      comm_i := hPs.lift_fst _ _ _
+      comm_ε := by
+        change bgen ≫ ProjectiveSpace.map _ γ = Mc.ε ≫ b₁l
+        apply hPη.hom_ext
+        · rw [Category.assoc, Category.assoc, hPη.lift_fst, ← ProjectiveSpace.map_comp, hγ,
+            traitFibreModel_ε, pullback.lift_fst_assoc]
+          exact hPΩ.lift_fst _ _ _
+        · rw [Category.assoc, Category.assoc, hPη.lift_snd, traitFibreModel_ε, pullback.lift_snd,
+            ProjectiveSpace.map_over, ← Category.assoc, hPΩ.lift_snd] }
+  exact ⟨b₁, MorphismProperty.of_isPullback hb₁ inferInstance, b₂,
+    MorphismProperty.of_isPullback hb₂ inferInstance, bc, rfl, (hPΩ.lift_snd _ _ _).symm⟩
+
 /-- **Compactifying a trait model along a coordinate**: let `M` be a trait model of `X₁` over the
 generic base `(η, X₁, 𝟙)` whose generic fibre is all of `X₁` (`hfull`), and let
 `b : 𝒳 ⟶ 𝔸¹_S` be a coordinate over `S`. Then there are
@@ -275,64 +346,9 @@ theorem IsTraitModelOfGenericBase.exists_coordinateCompactification
   have hciq : c.i ≫ qc = q := by rw [← Category.assoc, hci, hf]
   let Mc := traitFibreModel qc
   have hc := isTraitModelOfGenericBase_traitFibreModel qc
-  have hcM := hc.isTraitModelOver
   -- the morphism of models `b̄ : M̄ ⟶ ℙ¹_S`
+  obtain ⟨b₁, hb₁p, b₂, hb₂p, bc, hbc, hbcg⟩ := exists_hom_projectiveLineModel (k' := k') c.g
   let ιS := traitGenericSpec k'
-  let γ := traitGenericPointToSpec k'
-  have hγ : γ ≫ ιS = traitGenericPoint k' := traitGenericPointToSpec_traitGenericSpec k'
-  have hPη := isPullback_map (ULift.{u} (Fin 2)) ιS
-  have hPΩ := isPullback_map (ULift.{u} (Fin 2)) (traitGenericPoint k')
-  have hPs := isPullback_map (ULift.{u} (Fin 2)) (traitClosedPoint k')
-  let b₁l : pullback qc ιS ⟶ ProjectiveLine (Spec (.of (FractionRing (PowerSeries k')))) :=
-    hPη.lift (pullback.fst _ _ ≫ c.g) (pullback.snd _ _) (by
-      rw [Category.assoc]
-      exact pullback.condition)
-  let b₂l : pullback qc (traitClosedPoint k') ⟶ ProjectiveLine (Spec (.of k')) :=
-    hPs.lift (pullback.fst _ _ ≫ c.g) (pullback.snd _ _) (by
-      rw [Category.assoc]
-      exact pullback.condition)
-  let bgen : pullback qc (traitGenericPoint k') ⟶
-      ProjectiveLine (Spec (.of (traitGenericField k'))) :=
-    hPΩ.lift (pullback.fst _ _ ≫ c.g) (pullback.snd _ _) (by
-      rw [Category.assoc]
-      exact pullback.condition)
-  let b₁ : traitGenericBase qc ⟶ overProjectiveLine (point (FractionRing (PowerSeries k'))) :=
-    Over.homMk b₁l (by
-      change b₁l ≫ (_ ↘ _ ≫ 𝟙 _) = _
-      rw [Category.comp_id]
-      exact hPη.lift_snd _ _ _)
-  let b₂ : traitStdSpecialFibre qc ⟶ overProjectiveLine (point k') :=
-    Over.homMk b₂l (by
-      change b₂l ≫ (_ ↘ _ ≫ 𝟙 _) = _
-      rw [Category.comp_id]
-      exact hPs.lift_snd _ _ _)
-  have hb₁ : IsPullback (pullback.fst qc ιS) b₁l c.g (ProjectiveSpace.map _ ιS) := by
-    refine IsPullback.of_bot ?_ (hPη.lift_fst _ _ _).symm hPη
-    rw [hPη.lift_snd]
-    exact IsPullback.of_hasPullback qc ιS
-  have hb₂ : IsPullback (pullback.fst qc (traitClosedPoint k')) b₂l c.g
-      (ProjectiveSpace.map _ (traitClosedPoint k')) := by
-    refine IsPullback.of_bot ?_ (hPs.lift_fst _ _ _).symm hPs
-    rw [hPs.lift_snd]
-    exact IsPullback.of_hasPullback qc (traitClosedPoint k')
-  have hb₁p : IsProper b₁.left := MorphismProperty.of_isPullback hb₁ inferInstance
-  have hb₂p : IsProper b₂.left := MorphismProperty.of_isPullback hb₂ inferInstance
-  let bc : Mc.Hom (projectiveLineModel k') b₁.left b₂.left :=
-    { total := c.g
-      generic := bgen
-      comm_j := hPΩ.lift_fst _ _ _
-      comm_i := hPs.lift_fst _ _ _
-      comm_ε := by
-        change bgen ≫ ProjectiveSpace.map _ γ = Mc.ε ≫ b₁l
-        apply hPη.hom_ext
-        · rw [Category.assoc, Category.assoc, hPη.lift_fst, ← ProjectiveSpace.map_comp, hγ,
-            traitFibreModel_ε, pullback.lift_fst_assoc]
-          exact hPΩ.lift_fst _ _ _
-        · rw [Category.assoc, Category.assoc, hPη.lift_snd, traitFibreModel_ε, pullback.lift_snd,
-            ProjectiveSpace.map_over, ← Category.assoc, hPΩ.lift_snd] }
-  have hbcg : pullback.snd qc (traitGenericPoint k') = bc.generic ≫
-      (ProjectiveLine (Spec (.of (traitGenericField k'))) ↘
-        Spec (.of (traitGenericField k'))) := (hPΩ.lift_snd _ _ _).symm
   -- the open `U = b̄⁻¹(𝔸¹_S)` and its coordinate
   let O := χ.opensRange
   let U : Mc.total.Opens := c.g ⁻¹ᵁ O
@@ -433,10 +449,11 @@ theorem IsTraitModelOfGenericBase.exists_coordinateCompactification
   refine ⟨traitGenericBase qc, inferInstance, inferInstance, inferInstance,
     isProper_toPoint_traitGenericBase qc, traitStdSpecialFibre qc, inferInstance, inferInstance,
     inferInstance, isProper_toPoint_traitStdSpecialFibre qc, Mc, qc, _, hc, inferInstance,
-    isPullback_traitFibreModel_ε qc, b₁, hb₁p, b₂, hb₂p, bc, rfl, hbcg, U, rfl, hUqc,
-    inferInstanceAs (LocallyOfFiniteType ((Mc.i ⁻¹ᵁ U).ι ≫ _)),
+    isPullback_traitFibreModel_ε qc, b₁, hb₁p, b₂, hb₂p, bc, by rw [hbc], hbcg, U, by rw [hbc],
+    hUqc, inferInstanceAs (LocallyOfFiniteType ((Mc.i ⁻¹ᵁ U).ι ≫ _)),
     inferInstanceAs (QuasiCompact ((Mc.i ⁻¹ᵁ U).ι ≫ _)),
-    inferInstanceAs (IsSeparated ((Mc.i ⁻¹ᵁ U).ι ≫ _)), bW, hbW, hbWχ, j,
+    inferInstanceAs (IsSeparated ((Mc.i ⁻¹ᵁ U).ι ≫ _)), bW, hbW,
+    by rw [hbc]; exact hbWχ, j,
     inferInstanceAs (IsOpenImmersion (inv e ≫ pm)), j', ‹_›, φ, ‹_›, hφpb, hφq, hφgq, hbb⟩
 
 end Compactification

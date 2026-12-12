@@ -400,6 +400,21 @@ lemma Compactification.isPullback_traitGenericSpec (C : h.Compactification)
           hnC_snd, Category.comp_id]
   simpa using htop.paste_vert hbot
 
+/-- A morphism whose composite with some `g` equals a separated morphism is separated. -/
+private lemma isSeparated_of_comp_eq {X Y Z : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z} {s : X ⟶ Z}
+    (w : f ≫ g = s) [IsSeparated s] : IsSeparated f := by
+  subst w
+  exact IsSeparated.of_comp f g
+
+/-- A morphism whose composite with a quasi-separated `g` equals a quasi-compact, separated
+morphism locally of finite type is itself quasi-compact, separated and locally of finite type. -/
+private lemma quasiCompact_and_isSeparated_and_locallyOfFiniteType_of_comp_eq
+    {X Y Z : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z} {s : X ⟶ Z} [QuasiSeparated g]
+    (w : f ≫ g = s) [QuasiCompact s] [IsSeparated s] [LocallyOfFiniteType s] :
+    QuasiCompact f ∧ IsSeparated f ∧ LocallyOfFiniteType f := by
+  subst w
+  exact ⟨QuasiCompact.of_comp f g, IsSeparated.of_comp f g, locallyOfFiniteType_of_comp f g⟩
+
 /-- **Common refinement of two compactifications**: any two compactifications `C₁`, `C₂` of a
 trait model over the base have a common refinement `C₃`. -/
 theorem Compactification.exists_refinement (C₁ C₂ : h.Compactification) :
@@ -447,21 +462,7 @@ theorem Compactification.exists_refinement (C₁ C₂ : h.Compactification) :
   have hF₂ : F ≫ pr₂ = C₂.hom.total := by simp [F, pr₂]
   have hFz : F ≫ zW = q := by
     simp [F, zW, z₃, -pullback.fst_comp_eq_toBase, -pullback.snd_comp_eq_toBase]
-  have : QuasiCompact F := by
-    have : QuasiCompact (F ≫ zW) := by
-      rw [hFz]
-      infer_instance
-    exact QuasiCompact.of_comp F zW
-  have : IsSeparated F := by
-    have : IsSeparated (F ≫ zW) := by
-      rw [hFz]
-      infer_instance
-    exact IsSeparated.of_comp F zW
-  have : LocallyOfFiniteType F := by
-    have : LocallyOfFiniteType (F ≫ zW) := by
-      rw [hFz]
-      infer_instance
-    exact locallyOfFiniteType_of_comp F zW
+  obtain ⟨_, _, _⟩ := quasiCompact_and_isSeparated_and_locallyOfFiniteType_of_comp_eq hFz
   -- the generic fibre `V = X₃ ×_k Spec K`, embedded in `W ×_S Spec K` as a graph
   let F' : pullback q (traitGenericSpec k') ⟶
       pullback X₃.hom (traitGenericSpec k' ≫ traitToBase k k') :=
@@ -505,10 +506,7 @@ theorem Compactification.exists_refinement (C₁ C₂ : h.Compactification) :
         pullback X₃.hom (traitGenericSpec k' ≫ traitToBase k k') :=
       pullback.lift (pullback.fst _ _ ≫ pr₃) (pullback.snd _ _)
         (by rw [Category.assoc, hpr₃, pullback.condition_assoc])
-    have : IsSeparated (ρ ≫ pullback.snd _ _) := by
-      rw [pullback.lift_snd]
-      infer_instance
-    have : IsSeparated ρ := IsSeparated.of_comp ρ (pullback.snd _ _)
+    have : IsSeparated ρ := isSeparated_of_comp_eq (pullback.lift_snd _ _ _)
     have : IsClosedImmersion (κ ≫ ρ) := by
       have : κ ≫ ρ = 𝟙 _ := by
         apply pullback.hom_ext
@@ -591,16 +589,10 @@ theorem Compactification.exists_refinement (C₁ C₂ : h.Compactification) :
     ((Category.assoc _ _ _).trans ((congrArg (p ≫ ·) hpr₃).trans (Category.assoc _ _ _).symm))
     hqc hcomm_j
   -- the refinements `C₃ ⟶ C₁` and `C₃ ⟶ C₂`
-  have hsep₁ : IsSeparated (p ≫ pr₁) := by
-    have : IsSeparated ((p ≫ pr₁) ≫ C₁.qc) := by
-      rw [Category.assoc, hpr₁]
-      exact hqcP.toIsSeparated
-    exact IsSeparated.of_comp _ C₁.qc
-  have hsep₂ : IsSeparated (p ≫ pr₂) := by
-    have : IsSeparated ((p ≫ pr₂) ≫ C₂.qc) := by
-      rw [Category.assoc, hpr₂]
-      exact hqcP.toIsSeparated
-    exact IsSeparated.of_comp _ C₂.qc
+  have hsep₁ : IsSeparated (p ≫ pr₁) :=
+    isSeparated_of_comp_eq (g := C₁.qc) (s := qc) (by rw [Category.assoc, hpr₁])
+  have hsep₂ : IsSeparated (p ≫ pr₂) :=
+    isSeparated_of_comp_eq (g := C₂.qc) (s := qc) (by rw [Category.assoc, hpr₂])
   have htot₁ : c ≫ p ≫ pr₁ = C₁.hom.total := by rw [← Category.assoc, hcp, hF₁]
   have htot₂ : c ≫ p ≫ pr₂ = C₂.hom.total := by rw [← Category.assoc, hcp, hF₂]
   have hpb₁ : IsPullback c (𝟙 N.total) (p ≫ pr₁) C₁.hom.total := by

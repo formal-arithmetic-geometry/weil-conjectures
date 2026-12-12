@@ -154,6 +154,132 @@ def scalarShiftLocalization
         ((rationalization.{u, v} l Ω E T).obj K)))) ∧
     c.hom.CommShift ℤ
 
+/-- An `eqToIso` factorization whose hom commutes with shifts witnesses
+`scalarShiftLocalization`. -/
+private theorem scalarShiftLocalization_of_eq
+    (E L : FieldStage.{max u v} l) (i : E.carrier →ₐ[Padic l] L.carrier)
+    (T : Scheme.{max u v})
+    (S : Scalar.{u, v} l Ω (s := .integral E) (t := .integral L)
+      (PurCompactSupport.completedChange l E.carrier L.carrier i) T)
+    (cs : (rationalScalar.{u, v} l Ω E L i T).CommShift ℤ)
+    (h : rationalization.{u, v} l Ω E T ⋙ rationalScalar.{u, v} l Ω E L i T =
+      S.functor ⋙ rationalization.{u, v} l Ω L T)
+    (hc : letI := cs
+      letI := S.commShift
+      letI := integralRationalizationShift.{u, v} l Ω E T
+      letI := integralRationalizationShift.{u, v} l Ω L T
+      (eqToIso h).hom.CommShift ℤ) :
+    scalarShiftLocalization.{u, v} l Ω E L i T S cs := by
+  unfold scalarShiftLocalization
+  refine ⟨eqToIso h, fun K => ?_, hc⟩
+  rw [eqToIso.hom, eqToHom_app]
+  exact eqToHom_heq_id_dom _ _ _
+
+/-- The counit equation for the localized scalar mate, given its values on rationalized
+objects and identity endpoint comparisons. -/
+private theorem scalar_mate_counit
+    (E L : FieldStage.{max u v} l) (i : E.carrier →ₐ[Padic l] L.carrier)
+    (A : Operation.{u, v} l Ω X Y (.integral E))
+    (B : Operation.{u, v} l Ω X Y (.integral L))
+    [A.F.Additive] [A.G.Additive] [B.F.Additive] [B.G.Additive]
+    [A.F.Linear (Padic.coefficientExtensionIntegers l E.carrier)]
+    [A.G.Linear (Padic.coefficientExtensionIntegers l E.carrier)]
+    [B.F.Linear (Padic.coefficientExtensionIntegers l L.carrier)]
+    [B.G.Linear (Padic.coefficientExtensionIntegers l L.carrier)]
+    {hEX : sfIntegralConstructible l E.carrier X = finiteTorConstructibleIntegral l E.carrier X}
+    {hEY : sfIntegralConstructible l E.carrier Y = finiteTorConstructibleIntegral l E.carrier Y}
+    {hLX : sfIntegralConstructible l L.carrier X = finiteTorConstructibleIntegral l L.carrier X}
+    {hLY : sfIntegralConstructible l L.carrier Y = finiteTorConstructibleIntegral l L.carrier Y}
+    (R : RawLocalizedAdjunction.{u, v} l Ω E X Y A hEX hEY)
+    (S : RawLocalizedAdjunction.{u, v} l Ω L X Y B hLX hLY)
+    (SX : Scalar.{u, v} l Ω (s := .integral E) (t := .integral L)
+      (PurCompactSupport.completedChange l E.carrier L.carrier i) X)
+    (SY : Scalar.{u, v} l Ω (s := .integral E) (t := .integral L)
+      (PurCompactSupport.completedChange l E.carrier L.carrier i) Y)
+    (hSX : SX.functor ⋙ RingStage.inclusion.{u, v} l Ω X (.integral L) =
+      RingStage.inclusion.{u, v} l Ω X (.integral E) ⋙
+        integralScalarExtensionOfUniverses l E.carrier L.carrier i X)
+    (hSY : SY.functor ⋙ RingStage.inclusion.{u, v} l Ω Y (.integral L) =
+      RingStage.inclusion.{u, v} l Ω Y (.integral E) ⋙
+        integralScalarExtensionOfUniverses l E.carrier L.carrier i Y)
+    [SX.functor.CommShift ℤ] [SY.functor.CommShift ℤ]
+    [(rationalization.{u, v} l Ω E X).CommShift ℤ]
+    [(rationalization.{u, v} l Ω E Y).CommShift ℤ]
+    [(rationalization.{u, v} l Ω L X).CommShift ℤ]
+    [(rationalization.{u, v} l Ω L Y).CommShift ℤ]
+    (d : CounitComparison.{u, v} l Ω A B SX.functor SY.functor)
+    (qA : CounitComparison.{u, v} l Ω A (R.operation l Ω E)
+      (rationalization.{u, v} l Ω E X) (rationalization.{u, v} l Ω E Y))
+    (qB : CounitComparison.{u, v} l Ω B (S.operation l Ω L)
+      (rationalization.{u, v} l Ω L X) (rationalization.{u, v} l Ω L Y))
+    (hqA' : ∀ K, qA.q.hom.app K = 𝟙 _) (hbA' : ∀ K, qA.b.hom.app K = 𝟙 _)
+    (hqB' : ∀ K, qB.q.hom.app K = 𝟙 _) (hbB' : ∀ K, qB.b.hom.app K = 𝟙 _)
+    (q : (R.operation l Ω E).F ⋙ rationalScalar.{u, v} l Ω E L i Y ≅
+      rationalScalar.{u, v} l Ω E L i X ⋙ (S.operation l Ω L).F)
+    (b : (R.operation l Ω E).G ⋙ rationalScalar.{u, v} l Ω E L i X ≅
+      rationalScalar.{u, v} l Ω E L i Y ⋙ (S.operation l Ω L).G)
+    (qval : ∀ K, q.hom.app ((rationalization.{u, v} l Ω E X).obj K) =
+      (eqToIso (scalar_factor.{u, v} l Ω E L i Y _ hSY)).hom.app (A.F.obj K) ≫
+        (rationalization.{u, v} l Ω L Y).map (d.q.hom.app K) ≫
+        (S.operation l Ω L).F.map
+          (X := (rationalization.{u, v} l Ω L X).obj (SX.functor.obj K))
+          (Y := (rationalScalar.{u, v} l Ω E L i X).obj
+            ((rationalization.{u, v} l Ω E X).obj K))
+          ((eqToIso (scalar_factor.{u, v} l Ω E L i X _ hSX)).inv.app K))
+    (bval : ∀ K, b.hom.app ((rationalization.{u, v} l Ω E Y).obj K) =
+      (eqToIso (scalar_factor.{u, v} l Ω E L i X _ hSX)).hom.app (A.G.obj K) ≫
+        (rationalization.{u, v} l Ω L X).map (d.b.hom.app K) ≫
+        (S.operation l Ω L).G.map
+          (X := (rationalization.{u, v} l Ω L Y).obj (SY.functor.obj K))
+          (Y := (rationalScalar.{u, v} l Ω E L i Y).obj
+            ((rationalization.{u, v} l Ω E Y).obj K))
+          ((eqToIso (scalar_factor.{u, v} l Ω E L i Y _ hSY)).inv.app K))
+    (M : C.{u, v} l Ω Y (.rational E)) :
+    q.hom.app ((R.operation l Ω E).G.obj M) ≫
+      (S.operation l Ω L).F.map (b.hom.app M) ≫
+      (S.operation l Ω L).adjunction.counit.app ((rationalScalar.{u, v} l Ω E L i Y).obj M) =
+      (rationalScalar.{u, v} l Ω E L i Y).map ((R.operation l Ω E).adjunction.counit.app M) := by
+  let QX := rationalization.{u, v} l Ω E X
+  let QY := rationalization.{u, v} l Ω E Y
+  let PX := rationalization.{u, v} l Ω L X
+  let PY := rationalization.{u, v} l Ω L Y
+  let TY := rationalScalar.{u, v} l Ω E L i Y
+  let A' := R.operation l Ω E
+  let B' := S.operation l Ω L
+  let cX := eqToIso (scalar_factor.{u, v} l Ω E L i X _ hSX)
+  let cY := eqToIso (scalar_factor.{u, v} l Ω E L i Y _ hSY)
+  have counitA (M) : A'.adjunction.counit.app (QY.obj M) =
+      QY.map (A.adjunction.counit.app M) := by
+    have h := qA.counit M
+    erw [hqA', hbA', CategoryTheory.Functor.map_id, Category.id_comp, Category.id_comp] at h
+    exact h
+  have counitB (M) : B'.adjunction.counit.app (PY.obj M) =
+      PY.map (B.adjunction.counit.app M) := by
+    have h := qB.counit M
+    erw [hqB', hbB', CategoryTheory.Functor.map_id, Category.id_comp, Category.id_comp] at h
+    exact h
+  obtain ⟨M, rfl⟩ : ∃ M₀, QY.obj M₀ = M :=
+    ⟨⟨M.obj.obj, hEY ▸ M.obj.property⟩, rfl⟩
+  change q.hom.app (QX.obj (A.G.obj M)) ≫ _ = _
+  erw [qval, bval]
+  erw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp]
+  repeat' erw [Category.assoc]
+  erw [reassoc_of% ((B'.F.mapIso (cX.app (A.G.obj M))).inv_hom_id)]
+  erw [B'.adjunction.counit_naturality (cY.inv.app M), counitB]
+  have hm : B'.F.map (PX.map (d.b.hom.app M)) =
+      PY.map (B.F.map (d.b.hom.app M)) := by
+    have h := qB.q.hom.naturality (d.b.hom.app M)
+    simp only [Functor.comp_map] at h
+    erw [hqB', hqB', Category.comp_id, Category.id_comp] at h
+    exact h.symm
+  have hd := congrArg (fun f => PY.map f) (d.counit M)
+  simp only [CategoryTheory.Functor.map_comp] at hd
+  erw [hm, reassoc_of% hd]
+  calc
+    _ = TY.map (QY.map (A.adjunction.counit.app M)) :=
+      iso_map_conjugate cY (A.adjunction.counit.app M)
+    _ = _ := congrArg (fun f => TY.map f) (counitA M).symm
+
 /-- Localize a single supplied counit square on the explicit raw tensor functors. -/
 theorem exists_integral_scalar_mate_localization
     (E L : FieldStage.{max u v} l) (i : E.carrier →ₐ[Padic l] L.carrier)
@@ -248,9 +374,9 @@ theorem exists_integral_scalar_mate_localization
     Functor.commShiftOfLocalization QY WY ℤ (SY.functor ⋙ PY) TY
   let : TX.CommShift ℤ := csX
   let : TY.CommShift ℤ := csY
-  have : cX.hom.CommShift ℤ :=
+  have hcX : cX.hom.CommShift ℤ :=
     NatTrans.commShift_iso_hom_of_localization QX WX ℤ (SX.functor ⋙ PX) TX
-  have : cY.hom.CommShift ℤ :=
+  have hcY : cY.hom.CommShift ℤ :=
     NatTrans.commShift_iso_hom_of_localization QY WY ℤ (SY.functor ⋙ PY) TY
   have : qA.q.hom.CommShift ℤ := qA.qShift
   have : qA.b.hom.CommShift ℤ := qA.bShift
@@ -324,40 +450,8 @@ theorem exists_integral_scalar_mate_localization
     repeat' erw [Category.id_comp] at h
     repeat' erw [Category.comp_id] at h
     exact h
-  have counitA (M) : A'.adjunction.counit.app (QY.obj M) =
-      QY.map (A.adjunction.counit.app M) := by
-    have h := qA.counit M
-    erw [hqA', hbA', CategoryTheory.Functor.map_id, Category.id_comp, Category.id_comp] at h
-    exact h
-  have counitB (M) : B'.adjunction.counit.app (PY.obj M) =
-      PY.map (B.adjunction.counit.app M) := by
-    have h := qB.counit M
-    erw [hqB', hbB', CategoryTheory.Functor.map_id, Category.id_comp, Category.id_comp] at h
-    exact h
-  have hc : ∀ M, q.hom.app (A'.G.obj M) ≫ B'.F.map (b.hom.app M) ≫
-      B'.adjunction.counit.app (TY.obj M) = TY.map (A'.adjunction.counit.app M) := by
-    intro M
-    obtain ⟨M, rfl⟩ : ∃ M₀, QY.obj M₀ = M :=
-      ⟨⟨M.obj.obj, hEY ▸ M.obj.property⟩, rfl⟩
-    change q.hom.app (QX.obj (A.G.obj M)) ≫ _ = _
-    erw [qval, bval]
-    erw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp]
-    repeat' erw [Category.assoc]
-    erw [reassoc_of% ((B'.F.mapIso (cX.app (A.G.obj M))).inv_hom_id)]
-    erw [B'.adjunction.counit_naturality (cY.inv.app M), counitB]
-    have hm : B'.F.map (PX.map (d.b.hom.app M)) =
-        PY.map (B.F.map (d.b.hom.app M)) := by
-      have h := qB.q.hom.naturality (d.b.hom.app M)
-      simp only [Functor.comp_map] at h
-      erw [hqB', hqB', Category.comp_id, Category.id_comp] at h
-      exact h.symm
-    have hd := congrArg (fun f => PY.map f) (d.counit M)
-    simp only [CategoryTheory.Functor.map_comp] at hd
-    erw [hm, reassoc_of% hd]
-    calc
-      _ = TY.map (QY.map (A.adjunction.counit.app M)) :=
-        iso_map_conjugate cY (A.adjunction.counit.app M)
-      _ = _ := congrArg (fun f => TY.map f) (counitA M).symm
+  have hc := scalar_mate_counit.{u, v} l Ω E L i A B R S SX SY hSX hSY d qA qB hqA' hbA'
+    hqB' hbB' q b qval bval
   let e : CounitFieldComparison.{u, v} l Ω A' B' TX TY :=
     { shiftX := csX
       shiftY := csY
@@ -374,17 +468,7 @@ theorem exists_integral_scalar_mate_localization
     dsimp only [cX, cY]
     simp only [eqToIso.hom, eqToIso.inv, eqToHom_app, eqToHom_map]
     exact (eqToHom_comp_heq _ _).trans (comp_eqToHom_heq _ _)
-  · unfold scalarShiftLocalization
-    refine ⟨cX, ?_, inferInstance⟩
-    intro K
-    dsimp only [cX]
-    rw [eqToIso.hom, eqToHom_app]
-    exact eqToHom_heq_id_dom _ _ _
-  · unfold scalarShiftLocalization
-    refine ⟨cY, ?_, inferInstance⟩
-    intro K
-    dsimp only [cY]
-    rw [eqToIso.hom, eqToHom_app]
-    exact eqToHom_heq_id_dom _ _ _
+  · exact scalarShiftLocalization_of_eq.{u, v} l Ω E L i X SX _ _ hcX
+  · exact scalarShiftLocalization_of_eq.{u, v} l Ω E L i Y SY _ _ hcY
 
 end WeilConjectures.ConstructibleExceptionalCoefficients
