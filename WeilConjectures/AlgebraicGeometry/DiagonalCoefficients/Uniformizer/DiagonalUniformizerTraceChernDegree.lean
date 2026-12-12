@@ -114,7 +114,7 @@ theorem diagonalUniformizer_traceChernDegree
     (zl : Diagram (Profinite.continuousMapRingObj.{u} ℤ_[l]) Y (zlLine l))
     (E : PadicAlgCl.FiniteIntermediateField l) (π : PadicAlgCl.integers l E)
     (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers l E)) (n : ℕ)
-    (integral : Diagram (Profinite.padicIntegersRingObj.{u} l E.1) Y
+    (integral : Diagram (Profinite.padicIntegersRingObj.{u} l E.val) Y
       (fun X ↦ spIntegralTwist X l E))
     (toIntegral : ScalarCompatibility (integralMap l E) Y (zlLine l)
       (fun X ↦ spIntegralTwist X l E) (integralLineMap l E) zl integral)
