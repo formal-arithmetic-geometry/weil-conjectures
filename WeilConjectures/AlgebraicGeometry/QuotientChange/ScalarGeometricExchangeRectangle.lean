@@ -796,6 +796,33 @@ private theorem right_route_section (φ : Λ ⟶ Λ') [IsMonHom φ]
       ModuleRingedComparison.derivedEquivalence, Functor.asEquivalence]
 attribute [local irreducible] rho SectionPullNormalized SectionScalarNormalized
 
+omit [∀ T : Scheme.{u},
+  HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules Λ T)]
+  [∀ T : Scheme.{u},
+    HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules Λ' T)] in
+/-- Scalar reduction carries the geometric exchange to the finite-coefficient exchange
+through the normalized pullback and direct-image mates. -/
+theorem scalar_geometric_exchange_rectangle_eq (φ : Λ ⟶ Λ') [IsMonHom φ]
+    {X' X C Y : Scheme.{u}} {a : X' ⟶ X} {c : C ⟶ Y}
+    {f : X ⟶ Y} {f' : X' ⟶ C} (sq : ChosenCartesianSquare a f' f c)
+    (b : ∀ {U V : Scheme.{u}} (h : U ⟶ V),
+      D φ V ⋙ L Λ' h ≅ L Λ h ⋙ D φ U)
+    (normalized : ∀ {U V : Scheme.{u}} (h : U ⟶ V), PullNormalized φ h (b h))
+    (J : DerivedCategory (Modules Λ X)) :
+    scalarExchangeLeft φ sq b J = scalarExchangeRight φ sq b J := by
+  unfold scalarExchangeLeft scalarExchangeRight
+  exact mate_rectangle_of_eq
+    (T₀ := D φ Y) (T₁ := D φ X) (T₂ := D φ C) (T₃ := D φ X')
+    (a := L Λ a) (c := L Λ c) (ab := L Λ' a) (cb := L Λ' c)
+    (adj Λ f) (adj Λ f') (adj Λ' f) (adj Λ' f')
+    (b f).hom (b f').hom (b a).hom (b c).hom
+    (scalarPullbackSquare Λ sq).hom (scalarPullbackSquare Λ' sq).hom
+    (scalar_pullback_square_coherence φ sq b normalized)
+    (rho φ f (b f)) (rho φ f' (b f'))
+    (scalarAmbientExchange Λ sq) (scalarAmbientExchange Λ' sq)
+    (scalar_rho_mate φ f (b f)) (scalar_rho_mate φ f' (b f'))
+    (ambient_mate Λ sq) (ambient_mate Λ' sq) J
+
 /-- Scalar change commutes with the actual ambient geometric exchange. The second
 conjunct supplies normalized section scalar and pullback comparisons, identifies
 each realized route with its section route after conjugating by the fixed source
