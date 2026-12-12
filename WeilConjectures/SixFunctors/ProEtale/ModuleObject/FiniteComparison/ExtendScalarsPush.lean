@@ -61,6 +61,8 @@ namespace AlgebraicGeometry.ProEtale
 
 open Scheme CondensedRing
 
+attribute [local irreducible] finiteCoefficientDerivedEquivalenceSheafExtendScalarsIso
+
 variable {T T' : Type} [TopologicalSpace T] [CommRing T] [IsTopologicalRing T]
   [DiscreteTopology T] [Finite T] [TopologicalSpace T'] [CommRing T'] [IsTopologicalRing T']
   [DiscreteTopology T'] [Finite T'] (ρ : T →+* T') {X Y : Scheme.{u}} (h : X ⟶ Y)
