@@ -10,6 +10,7 @@ public import Mathlib.Algebra.Category.Grp.Limits
 public import Mathlib.Algebra.Category.Grp.Preadditive
 public import Mathlib.CategoryTheory.Limits.Shapes.Kernels
 public import Mathlib.Algebra.BigOperators.Pi
+public import WeilConjectures.CategoryTheory.Sites.SheafCohomologyModules
 
 /-!
 # Finite powers of sheaves of abelian groups with sections the families of sections
@@ -63,17 +64,6 @@ abbrev addPi (F : Sheaf J AddCommGrpCat.{max u v}) (ι : Type (max u v)) :
     exact (Presheaf.isSheaf_of_iso_iff e).1 (Presheaf.isSheaf_comp_of_isSheaf J _ _
       ((Presheaf.isSheaf_iff_isSheaf_forget (s := forget AddCommGrpCat.{max u v}) J
         F.obj).1 F.property))
-
-theorem sum_hom_app_apply {F G : Sheaf J AddCommGrpCat.{max u v}} {ι : Type*} (s : Finset ι)
-    (f : ι → (F ⟶ G)) (U : Cᵒᵖ) (x : F.obj.obj U) :
-    (∑ i ∈ s, f i).hom.app U x = ∑ i ∈ s, (f i).hom.app U x := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rfl
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha, Finset.sum_insert ha, Sheaf.Hom.add_app]
-    change (f a).hom.app U x + (∑ i ∈ s, f i).hom.app U x = _
-    rw [ih]
 
 /-- The functoriality of `addPi`. -/
 def addPiMap {F G : Sheaf J AddCommGrpCat.{max u v}} (φ : F ⟶ G) (ι : Type (max u v)) :
@@ -131,7 +121,7 @@ theorem sum_addPiProj_comp_addPiSingle (F : Sheaf J AddCommGrpCat.{max u v})
   apply AddCommGrpCat.hom_ext
   apply AddMonoidHom.ext
   intro x
-  rw [sum_hom_app_apply]
+  rw [Hom.sum_hom_app_apply]
   change ∑ i, Pi.single (M := fun _ ↦ F.obj.obj U) i (x i) = x
   exact Finset.univ_sum_single x
 

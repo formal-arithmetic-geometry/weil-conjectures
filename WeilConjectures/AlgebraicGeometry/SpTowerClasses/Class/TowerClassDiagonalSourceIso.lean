@@ -336,7 +336,7 @@ theorem diagonalSourceBasisMap_apply (c : Chern l E (diagonalSurface S))
       ∑ i, systemConstant l E (diagonalSurface S) n U (β i) •
         (show (g.push.obj (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S)))).val.obj
           (op (n, U.unop)) from (diagonalSourceAdjunct c p).val.app (op (n, U.unop)) (y i)) := by
-  rw [diagonalSourceBasisMap, Sheaf.sum_hom_app_apply]
+  rw [diagonalSourceBasisMap, Sheaf.Hom.sum_hom_app_apply]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   let F := c.reduction.forget
   let a := diagonalSourceAdjunct c p

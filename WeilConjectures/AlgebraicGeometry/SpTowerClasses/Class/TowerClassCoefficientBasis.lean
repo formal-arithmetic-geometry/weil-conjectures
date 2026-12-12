@@ -149,7 +149,7 @@ theorem basisQuotient_integerSection (T : Scheme.{u}) (n : ℕ) {ι : Type (u + 
     (b : ι → ULift.{u + 1} (SpTowerShriek.R l E n)) (U : T.ProEtᵒᵖ) (k : ι → ℤ) :
     (basisQuotient T n b).hom.app U (fun i ↦ integerSection T n U (k i)) =
       systemConstant l E T n U (∑ i, (k i : ULift.{u + 1} (SpTowerShriek.R l E n)) * b i) := by
-  rw [basisQuotient, Sheaf.sum_hom_app_apply]
+  rw [basisQuotient, Sheaf.Hom.sum_hom_app_apply]
   unfold systemConstant
   rw [map_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -162,14 +162,6 @@ theorem basisQuotient_integerSection (T : Scheme.{u}) (n : ℕ) {ι : Type (u + 
     constantSection (Scheme.ProEt.topology T) (ULift.{u + 1} (SpTowerShriek.R l E n)) U
       ((k i : ULift.{u + 1} (SpTowerShriek.R l E n)) * b i)
   rw [← map_mul, mul_comm]
-
-/-- Every section of the level `n` integers is locally constant. -/
-theorem integerSection_locally (T : Scheme.{u}) (n : ℕ) {U : T.ProEt}
-    (x : ((abEvaluation T n).obj (integers T)).obj.obj (op U)) :
-    Presheaf.imageSieve (toSheafify (Scheme.ProEt.topology T)
-      ((Functor.const T.ProEtᵒᵖ).obj (AddCommGrpCat.of (ULift.{u + 1} ℤ)))) x ∈
-        Scheme.ProEt.topology T U :=
-  Presheaf.imageSieve_mem _ _ x
 
 theorem coefficientRingHom_intCast (n : ℕ) (k : ℤ) :
     coefficientRingHom l E n (k : ULift.{u + 1} (ZMod (l ^ (n + 1)))) =
@@ -192,15 +184,6 @@ theorem dvd_of_sum_intCast_mul_eq_zero (n : ℕ) {ι : Type (u + 1)} [Fintype ι
   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
   exact hi
 
-theorem nsmul_hom_app_apply {T : Scheme.{u}} {F G : DiagonalAb T} (f : F ⟶ G) (m : ℕ)
-    (U : T.ProEtᵒᵖ) (x : F.obj.obj U) : (m • f).hom.app U x = m • f.hom.app U x := by
-  induction m with
-  | zero => rfl
-  | succ m ih =>
-    rw [succ_nsmul, Sheaf.Hom.add_app]
-    change (m • f).hom.app U x + f.hom.app U x = _
-    rw [ih, succ_nsmul]
-
 theorem integerSection_nsmul (T : Scheme.{u}) (n : ℕ) (U : T.ProEtᵒᵖ) (m : ℕ) (k : ℤ) :
     m • integerSection T n U k = integerSection T n U (m * k) := by
   have h := map_nsmul (ConcreteCategory.hom ((toSheafify (Scheme.ProEt.topology T)
@@ -222,7 +205,8 @@ theorem basisQuotient_kernel (T : Scheme.{u}) (n : ℕ) {ι : Type (u + 1)} [Fin
       Scheme.ProEt.topology T V := by
   let J := Scheme.ProEt.topology T
   let Z := (abEvaluation T n).obj (integers T)
-  let S : J.Cover V := Finset.univ.inf fun i ↦ ⟨_, integerSection_locally T n (x i)⟩
+  let S : J.Cover V := Finset.univ.inf fun i ↦ ⟨_, Presheaf.imageSieve_mem J (toSheafify J
+    ((Functor.const T.ProEtᵒᵖ).obj (AddCommGrpCat.of (ULift.{u + 1} ℤ)))) (x i)⟩
   apply J.transitive S.2
   intro W h hh
   have hk (i : ι) : ∃ a : ULift.{u + 1} ℤ, (toSheafify J ((Functor.const T.ProEtᵒᵖ).obj
@@ -256,7 +240,7 @@ theorem basisQuotient_kernel (T : Scheme.{u}) (n : ℕ) {ι : Type (u + 1)} [Fin
   funext i
   change ((l ^ (n + 1)) • 𝟙 Z).hom.app (op W') (integerSection T n (op W') (m i)) =
     Z.obj.map (h' ≫ h).op (x i)
-  rw [nsmul_hom_app_apply, op_comp, Z.obj.map_comp, ConcreteCategory.comp_apply, ← ha i]
+  rw [Sheaf.nsmul_hom_app_apply, op_comp, Z.obj.map_comp, ConcreteCategory.comp_apply, ← ha i]
   change (l ^ (n + 1)) • integerSection T n (op W') (m i) =
     Z.obj.map h'.op (integerSection T n (op W) (a i).down)
   rw [integerSection_nsmul, ← hm i]
@@ -295,7 +279,7 @@ theorem nsmul_coefficient_eq_zero (T : Scheme.{u}) (n : ℕ) :
       (coefficient T (Arings l E T)))) = 0 := by
   apply Sheaf.hom_ext
   ext U y
-  rw [nsmul_hom_app_apply]
+  rw [Sheaf.nsmul_hom_app_apply]
   let y' : (SemilinearSections.systemRing.{u + 1, u, u + 1}
     (Scheme.ProEt.topology T) (SpTowerShriek.B l E T) (SpTowerShriek.tau l E T)).obj.obj
       (op (n, U.unop)) := y
