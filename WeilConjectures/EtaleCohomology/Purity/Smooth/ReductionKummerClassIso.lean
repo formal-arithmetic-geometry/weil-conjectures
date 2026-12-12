@@ -134,6 +134,15 @@ theorem derivedExtendScalars_map_kummerClassOf (v : Γ(X, ⊤)ˣ) :
     derivedExtendScalarsConstantComplexKummerMap]
   exact map_comp_comp_shift_map_inv_eq' _ _ _ _ h
 
+
+omit [NeZero (ringChar Λ)] [NeZero (ringChar Λ')] [HasInvertibleExponent Λ X]
+  [HasInvertibleExponent Λ' X] in
+/-- The characteristic of `Λ'` divides that of `Λ`, for a ring morphism `Λ →+* Λ'`. -/
+lemma ringChar_eq_mul_div_of_ringHom (ρ : Λ →+* Λ') :
+    ringChar Λ = ringChar Λ' * (ringChar Λ / ringChar Λ') :=
+  (Nat.mul_div_cancel' ((ringChar.spec Λ' (ringChar Λ)).1
+    (by rw [← map_natCast ρ, ringChar.Nat.cast_ringChar, map_zero]))).symm
+
 section TateTwistOne
 
 omit [NeZero (ringChar Λ)] [NeZero (ringChar Λ')] [HasInvertibleExponent Λ X]
