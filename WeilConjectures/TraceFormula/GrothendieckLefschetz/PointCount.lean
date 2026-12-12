@@ -57,20 +57,20 @@ omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
 Frobenius `F_{x̄,m}` of the canonical Weil structure of `Λ_X` is the identity of the stalk
 `(Λ_X)_x̄ = Λ`; its trace is `1`. -/
 theorem trace_localOperator_unit {m : ℕ} (x : geometricFixedPoint f m)
-    [HasRightDual ((geometricStalk Λ x.1).obj (𝟙_ _))] :
-    trace (localOperator Λ x.2.2 (iterateWeilDatum Λ _
+    [HasRightDual ((geometricStalk Λ x.val).obj (𝟙_ _))] :
+    trace (localOperator Λ x.property.2 (iterateWeilDatum Λ _
       (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) f.geometricGaloisFrobenius.asIso.hom).hom
         m)) =
       𝟙 _ := by
   rw [iterateWeilDatum_leftDerivedUpperStarUnitIso]
-  exact trace_localOperator_leftDerivedUpperStarUnitIso Λ x.2.2
+  exact trace_localOperator_leftDerivedUpperStarUnitIso Λ x.property.2
 
 /-- For the constant sheaf `Λ_X` with its canonical Weil structure and every `m ≥ 1`, the trace of
 `Frob_{X,Λ_X}^m` on `RΓ_c(X, Λ_X)` is `#X₀(𝔽_{q^m}) · 1_Λ`. -/
 theorem trace_globalOperator_unit_eq_natCard {m : ℕ} (hm : m ≠ 0)
     [HasRightDual ((compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ)
       f.geometricFiberToAlgebraicClosure).obj (𝟙_ _))]
-    [∀ x : geometricFixedPoint f m, HasRightDual ((geometricStalk Λ x.1).obj (𝟙_ _))] :
+    [∀ x : geometricFixedPoint f m, HasRightDual ((geometricStalk Λ x.val).obj (𝟙_ _))] :
     trace (globalOperator Λ (isPullback_endIterate f.isPullback_geometricGaloisFrobenius m)
       (iterateWeilDatum Λ _
         (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) f.geometricGaloisFrobenius.asIso.hom).hom

@@ -213,39 +213,40 @@ theorem stalkFrobeniusTrace_lowerStar [IsFinite f.left] [Etale f.left] [IsIso σ
     {Ω : Type u} [Field Ω] [IsSepClosed Ω] (eP : P ≅ Spec (.of Ω))
     {y : P ⟶ Y.left} (hy : y ≫ eY.hom.left = σ ≫ y) (F : WeilSheaf ℓ eX)
     (hF : ∀ x : FibrePoints f.left y,
-      Nonempty (HasRightDual ((x.1)^*⟦Profinite.padicAlgClRingObj ℓ⟧.obj F.carrier))) :
+      Nonempty (HasRightDual ((x.val)^*⟦Profinite.padicAlgClRingObj ℓ⟧.obj F.carrier))) :
     stalkFrobeniusTrace ℓ τ eY hy
         ((weilSheafLowerStarComparison ℓ eX eY hf).hom.app F.carrier ≫
           (f.left)_*⟦Profinite.padicAlgClRingObj ℓ⟧.map F.str.hom) =
-      ∑ᶠ x : {x : FibrePoints f.left y // x.1 ≫ eX.hom.left = σ ≫ x.1},
-        stalkFrobeniusTrace ℓ τ eX x.2 F.str.hom := by
+      ∑ᶠ x : {x : FibrePoints f.left y // x.val ≫ eX.hom.left = σ ≫ x.val},
+        stalkFrobeniusTrace ℓ τ eX x.property F.str.hom := by
   classical
   have := finite_fibrePoints f.left y eP
   have := Fintype.ofFinite (FibrePoints f.left y)
   obtain ⟨hlim⟩ := isLimit_stalkLowerStarFan (Profinite.padicAlgClRingObj ℓ) f.left y eP F.carrier
   have hsq := (commSq_left_of_comp_eq eX eY hf).w
   rw [stalkFrobeniusTrace_eq, traceOrZero_eq_sum_of_isLimit_fan _ hlim hF _
-    (fun x ↦ x.1 ≫ eX.hom.left = σ ≫ x.1) (fun x h ↦ stalkFrobenius ℓ τ eX h F.str.hom)
-    (fun x h ↦ stalkFrobenius_lowerStar_comp_stalkLowerStarProj ℓ eX eY hf τ hy x.2 x.2 h F)
-    (fun x h ↦ ⟨⟨inv σ ≫ x.1 ≫ eX.hom.left, by
-      rw [Category.assoc, Category.assoc, hsq, ← Category.assoc x.1, x.2, hy,
+    (fun x ↦ x.val ≫ eX.hom.left = σ ≫ x.val) (fun x h ↦ stalkFrobenius ℓ τ eX h F.str.hom)
+    (fun x h ↦ stalkFrobenius_lowerStar_comp_stalkLowerStarProj ℓ eX eY hf τ hy x.property
+        x.property h F)
+    (fun x h ↦ ⟨⟨inv σ ≫ x.val ≫ eX.hom.left, by
+      rw [Category.assoc, Category.assoc, hsq, ← Category.assoc x.val, x.property, hy,
         IsIso.inv_hom_id_assoc]⟩, fun he ↦ h (by
-      have h' : inv σ ≫ x.1 ≫ eX.hom.left = x.1 := congrArg Subtype.val he
-      calc x.1 ≫ eX.hom.left = σ ≫ inv σ ≫ x.1 ≫ eX.hom.left :=
+      have h' : inv σ ≫ x.val ≫ eX.hom.left = x.val := congrArg Subtype.val he
+      calc x.val ≫ eX.hom.left = σ ≫ inv σ ≫ x.val ≫ eX.hom.left :=
             (IsIso.hom_inv_id_assoc σ _).symm
-        _ = σ ≫ x.1 := by rw [h']), _,
-      stalkFrobenius_lowerStar_comp_stalkLowerStarProj ℓ eX eY hf τ hy x.2 _
+        _ = σ ≫ x.val := by rw [h']), _,
+      stalkFrobenius_lowerStar_comp_stalkLowerStarProj ℓ eX eY hf τ hy x.property _
         (by rw [IsIso.hom_inv_id_assoc]) F⟩)]
   rw [← finsum_eq_sum_of_fintype]
-  set G := fun x : FibrePoints f.left y ↦ if h : x.1 ≫ eX.hom.left = σ ≫ x.1 then
+  set G := fun x : FibrePoints f.left y ↦ if h : x.val ≫ eX.hom.left = σ ≫ x.val then
     traceOrZero (stalkFrobenius ℓ τ eX h F.str.hom) else 0 with hG
-  have hR : (∑ᶠ x : {x : FibrePoints f.left y // x.1 ≫ eX.hom.left = σ ≫ x.1},
-      stalkFrobeniusTrace ℓ τ eX x.2 F.str.hom) =
-      ∑ᶠ x : {x : FibrePoints f.left y // x.1 ≫ eX.hom.left = σ ≫ x.1}, G x.1 :=
-    finsum_congr fun x ↦ by dsimp only [G]; rw [dite_eq_left x.2]; rfl
+  have hR : (∑ᶠ x : {x : FibrePoints f.left y // x.val ≫ eX.hom.left = σ ≫ x.val},
+      stalkFrobeniusTrace ℓ τ eX x.property F.str.hom) =
+      ∑ᶠ x : {x : FibrePoints f.left y // x.val ≫ eX.hom.left = σ ≫ x.val}, G x.val :=
+    finsum_congr fun x ↦ by dsimp only [G]; rw [dite_eq_left x.property]; rfl
   rw [hR, finsum_subtype_eq_finsum_cond]
   refine finsum_congr fun x ↦ ?_
-  by_cases h : x.1 ≫ eX.hom.left = σ ≫ x.1
+  by_cases h : x.val ≫ eX.hom.left = σ ≫ x.val
   · rw [finsum_eq_if, ite_eq_left h]
   · rw [finsum_eq_if, ite_eq_right h]
     dsimp only [G]
@@ -259,12 +260,12 @@ lemma finsum_stalkFrobeniusTrace_eq {y : P ⟶ Y.left} (G : WeilSheaf ℓ eX)
     (hfix : ∀ i, pt i ≫ eX.hom.left = σ ≫ pt i) (hinj : Function.Injective pt)
     (hsurj : ∀ x : P ⟶ X.left, x ≫ f.left = y → x ≫ eX.hom.left = σ ≫ x → ∃ i, pt i = x) :
     ∑ᶠ i, stalkFrobeniusTrace ℓ τ eX (hfix i) G.str.hom =
-      ∑ᶠ x : {x : FibrePoints f.left y // x.1 ≫ eX.hom.left = σ ≫ x.1},
-        stalkFrobeniusTrace ℓ τ eX x.2 G.str.hom :=
+      ∑ᶠ x : {x : FibrePoints f.left y // x.val ≫ eX.hom.left = σ ≫ x.val},
+        stalkFrobeniusTrace ℓ τ eX x.property G.str.hom :=
   finsum_eq_of_bijective (fun i ↦ (⟨⟨pt i, hpt i⟩, hfix i⟩ :
-      {x : FibrePoints f.left y // x.1 ≫ eX.hom.left = σ ≫ x.1}))
-    ⟨fun _ _ hij ↦ hinj (congrArg (fun x ↦ x.1.1) hij), fun x ↦
-      (hsurj x.1.1 x.1.2 x.2).imp fun _ hi ↦ Subtype.ext (Subtype.ext hi)⟩
+      {x : FibrePoints f.left y // x.val ≫ eX.hom.left = σ ≫ x.val}))
+    ⟨fun _ _ hij ↦ hinj (congrArg (fun x ↦ x.val.val) hij), fun x ↦
+      (hsurj x.val.val x.val.property x.property).imp fun _ hi ↦ Subtype.ext (Subtype.ext hi)⟩
     fun _ ↦ rfl
 
 /-- The trace of the Frobenius of the stalk at `ȳ` of the pushforward `f_* G` of a Weil sheaf
@@ -275,7 +276,7 @@ theorem stalkFrobeniusTrace_weilSheafLowerStar [IsFinite f.left] [Etale f.left]
     [IsIso σ] {Ω : Type u} [Field Ω] [IsSepClosed Ω] (eP : P ≅ Spec (.of Ω))
     {y : P ⟶ Y.left} (hy : y ≫ eY.hom.left = σ ≫ y) (G : WeilSheaf ℓ eX)
     (hG : ∀ x : FibrePoints f.left y,
-      Nonempty (HasRightDual ((x.1)^*⟦Profinite.padicAlgClRingObj ℓ⟧.obj G.carrier)))
+      Nonempty (HasRightDual ((x.val)^*⟦Profinite.padicAlgClRingObj ℓ⟧.obj G.carrier)))
     {ι : Type*} (pt : ι → (P ⟶ X.left)) (hpt : ∀ i, pt i ≫ f.left = y)
     (hfix : ∀ i, pt i ≫ eX.hom.left = σ ≫ pt i) (hinj : Function.Injective pt)
     (hsurj : ∀ x : P ⟶ X.left, x ≫ f.left = y → x ≫ eX.hom.left = σ ≫ x → ∃ i, pt i = x) :

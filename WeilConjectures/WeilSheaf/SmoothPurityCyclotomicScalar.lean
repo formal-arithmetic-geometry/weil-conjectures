@@ -44,6 +44,6 @@ lemma purity_regularSmulIso_cyclotomic_cancel :
     exact (nsmul_one (Nat.card k₀)).symm
   rw [hn] at h
   simpa only [r, RingHom.comp_apply, regularSmulIso_hom, WeilSheaf.cyclotomicUnit_eq,
-    End.mul_asHom, End.zsmul_asHom, End.one_asHom] using congrArg End.asHom h
+    End.mul_asHom, End.smul_asHom, End.one_asHom] using congrArg End.asHom h
 
 end AlgebraicGeometry.ProEtaleWeilSheaf

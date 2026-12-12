@@ -79,14 +79,15 @@ variable {X Y W : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact
 `t_{n+1}(g^* K; w̄) = t_{n+1}(K; w̄ ≫ g)`. -/
 theorem weilStalkTraceAlternatingSum_weilUpperStar {g : W ⟶ X} (hg : eW.hom ≫ g = g ≫ eX.hom)
     (K : WeilBoundedConstructible ℓ eX.hom) (n : ℕ) (w : frobeniusFixedPoints eW (n + 1)) :
-    weilStalkTraceAlternatingSum ℓ (n + 1) w.1 w.2.2 ((weilUpperStar ℓ eW.hom eX.hom g hg).obj K) =
-      weilStalkTraceAlternatingSum ℓ (n + 1) (frobeniusFixedPointsMap eW eX hg n w).1
-        (frobeniusFixedPointsMap eW eX hg n w).2.2 K :=
+    weilStalkTraceAlternatingSum ℓ (n + 1) w.val w.property.2 ((weilUpperStar ℓ eW.hom eX.hom g
+        hg).obj K) =
+      weilStalkTraceAlternatingSum ℓ (n + 1) (frobeniusFixedPointsMap eW eX hg n w).val
+        (frobeniusFixedPointsMap eW eX hg n w).property.2 K :=
 by
   rw [weilStalkTraceAlternatingSum, weilStalkTraceAlternatingSum]
   refine finsum_congr fun j ↦ congrArg _ ?_
   obtain ⟨φ⟩ := nonempty_homologyFunctor_weilUpperStar_iso ℓ eX eW hg K j
-  rw [weilSheafStalkTrace_congr ℓ (n + 1) w.1 w.2.2 φ]
+  rw [weilSheafStalkTrace_congr ℓ (n + 1) w.val w.property.2 φ]
   exact weilSheafStalkTrace_weilSheafUpperStar ℓ eX eW hg _ n w
 
 section Points
@@ -112,13 +113,13 @@ omit [Fact (ringChar k).Prime] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
 /-- A point of `X` of degree `n + 1` in the image of a monomorphism `m` stable under `e_X` lifts
 to a point of `V` of degree `n + 1`. -/
 lemma exists_frobeniusFixedPointsMap_eq {n : ℕ} (x : frobeniusFixedPoints eX (n + 1))
-    (u : Spec (.of (AlgebraicClosure k)) ⟶ V.left) (hu : u ≫ m.left = x.1) :
+    (u : Spec (.of (AlgebraicClosure k)) ⟶ V.left) (hu : u ≫ m.left = x.val) :
     ∃ v : frobeniusFixedPoints eV (n + 1), frobeniusFixedPointsMap eV eX hm n v = x := by
   refine ⟨⟨u, ?_, ?_⟩, Subtype.ext hu⟩
-  · rw [← Over.w m, ← Category.assoc, hu, x.2.1]
+  · rw [← Over.w m, ← Category.assoc, hu, x.property.1]
   · rw [← cancel_mono m.left, Category.assoc, ← Over.comp_left,
       Iso.pow_hom_comp_eq_comp_pow_hom eV eX hm n, Over.comp_left, ← Category.assoc, hu,
-      x.2.2, Category.assoc, hu]
+      x.property.2, Category.assoc, hu]
 
 omit [Fact (ringChar k).Prime] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
   [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom] in
@@ -126,16 +127,17 @@ omit [Fact (ringChar k).Prime] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] 
 `ȳ`. -/
 lemma bijective_frobeniusFixedPointsMap_fiber {f : X ⟶ Y} (n : ℕ)
     (y : frobeniusFixedPoints eY (n + 1)) (P : Set (frobeniusFixedPoints eX (n + 1)))
-    (hP : ∀ x, x ∈ P ↔ ∃ u : Spec (.of (AlgebraicClosure k)) ⟶ V.left, u ≫ m.left = x.1) :
-    Function.Bijective (fun v : {v : frobeniusFixedPoints eV (n + 1) // v.1 ≫ (m ≫ f).left = y.1} ↦
-      (⟨⟨frobeniusFixedPointsMap eV eX hm n v.1, by
-          simpa only [frobeniusFixedPointsMap, Over.comp_left, Category.assoc] using v.2⟩,
-        (hP _).2 ⟨v.1.1, rfl⟩⟩ :
-        {x : {x : frobeniusFixedPoints eX (n + 1) // x.1 ≫ f.left = y.1} // x.1 ∈ P})) := by
+    (hP : ∀ x, x ∈ P ↔ ∃ u : Spec (.of (AlgebraicClosure k)) ⟶ V.left, u ≫ m.left = x.val) :
+    Function.Bijective (fun v : {v : frobeniusFixedPoints eV (n + 1) // v.val ≫ (m ≫ f).left =
+        y.val} ↦
+      (⟨⟨frobeniusFixedPointsMap eV eX hm n v.val, by
+          simpa only [frobeniusFixedPointsMap, Over.comp_left, Category.assoc] using v.property⟩,
+        (hP _).2 ⟨v.val.val, rfl⟩⟩ :
+        {x : {x : frobeniusFixedPoints eX (n + 1) // x.val ≫ f.left = y.val} // x.val ∈ P})) := by
   constructor
   · intro v₁ v₂ h
     refine Subtype.ext (Subtype.ext ?_)
-    have := congrArg (fun x ↦ x.1.1.1) h
+    have := congrArg (fun x ↦ x.val.val.val) h
     exact (cancel_mono m.left).1 this
   · rintro ⟨⟨x, hx⟩, hxP⟩
     obtain ⟨u, hu⟩ := (hP x).1 hxP
@@ -331,19 +333,21 @@ an open immersion `j` with closed complement `i`, both stable under `e_X`,
 theorem weilStalkTraceAlternatingSum_weilLowerShriek_eq_add
     (hcompl : IsCompl (Set.range j.left.base) (Set.range i.left.base))
     (K : WeilBoundedConstructible ℓ eX.hom) (n : ℕ) (y : frobeniusFixedPoints eY (n + 1)) :
-    weilStalkTraceAlternatingSum ℓ (n + 1) y.1 y.2.2 ((weilLowerShriek ℓ eX eY hf).obj K) =
-      weilStalkTraceAlternatingSum ℓ (n + 1) y.1 y.2.2
+    weilStalkTraceAlternatingSum ℓ (n + 1) y.val y.property.2 ((weilLowerShriek ℓ eX eY hf).obj K) =
+      weilStalkTraceAlternatingSum ℓ (n + 1) y.val y.property.2
           ((weilLowerShriek ℓ eU eY (comp_comm_of_comp_comm eU eY eX hj hf)).obj
             ((weilUpperStar ℓ eU.hom eX.hom j hj).obj K)) +
-        weilStalkTraceAlternatingSum ℓ (n + 1) y.1 y.2.2
+        weilStalkTraceAlternatingSum ℓ (n + 1) y.val y.property.2
           ((weilLowerShriek ℓ eZ eY (comp_comm_of_comp_comm eZ eY eX hi hf)).obj
             ((weilUpperStar ℓ eZ.hom eX.hom i hi).obj K)) :=
 by
   obtain ⟨α, β, h⟩ := exists_isDistTriang_openClosed ℓ eX eU eZ hj hi hcompl K
-  rw [weilStalkTraceAlternatingSum_eq_add_of_isDistTriang ℓ n y.1 y.2.2
+  rw [weilStalkTraceAlternatingSum_eq_add_of_isDistTriang ℓ n y.val y.property.2
       (h.weilLowerShriek_map ℓ eX eY hf),
-    weilStalkTraceAlternatingSum_congr ℓ n y.1 y.2.2 (weilLowerShriekCompIso ℓ eU eY eX hj hf _),
-    weilStalkTraceAlternatingSum_congr ℓ n y.1 y.2.2 (weilLowerShriekCompIso ℓ eZ eY eX hi hf _)]
+    weilStalkTraceAlternatingSum_congr ℓ n y.val y.property.2 (weilLowerShriekCompIso ℓ eU eY eX hj
+        hf _),
+    weilStalkTraceAlternatingSum_congr ℓ n y.val y.property.2 (weilLowerShriekCompIso ℓ eZ eY eX hi
+        hf _)]
 
 /-- **Dévissage along an open–closed decomposition**: the sheaf–function compatibility along
 `j ≫ f` and along `i ≫ f` gives it along `f`, for an automorphism `e_X` of finite order. -/
@@ -367,21 +371,21 @@ theorem shriekTraceFunctionAt_of_isCompl
   let := Fintype.ofFinite (frobeniusFixedPoints eU (n + 1))
   let := Fintype.ofFinite (frobeniusFixedPoints eZ (n + 1))
   simp only [finsum_eq_sum_of_fintype]
-  let P : Set (frobeniusFixedPoints eX (n + 1)) := {x | x.1.base default ∈ Set.range j.left.base}
-  have hPU : ∀ x, x ∈ P ↔ ∃ u : Spec (.of (AlgebraicClosure k)) ⟶ U.left, u ≫ j.left = x.1 := by
+  let P : Set (frobeniusFixedPoints eX (n + 1)) := {x | x.val.base default ∈ Set.range j.left.base}
+  have hPU : ∀ x, x ∈ P ↔ ∃ u : Spec (.of (AlgebraicClosure k)) ⟶ U.left, u ≫ j.left = x.val := by
     intro x
-    refine ⟨fun hx ↦ ⟨IsOpenImmersion.lift j.left x.1 ?_, IsOpenImmersion.lift_fac _ _ _⟩, ?_⟩
+    refine ⟨fun hx ↦ ⟨IsOpenImmersion.lift j.left x.val ?_, IsOpenImmersion.lift_fac _ _ _⟩, ?_⟩
     · rintro _ ⟨a, rfl⟩
       rwa [Subsingleton.elim a default]
     · rintro ⟨u, hu⟩
       exact ⟨u.base default, by rw [← hu]; rfl⟩
-  have hPZ : ∀ x, x ∈ Pᶜ ↔ ∃ z : Spec (.of (AlgebraicClosure k)) ⟶ Z.left, z ≫ i.left = x.1 := by
+  have hPZ : ∀ x, x ∈ Pᶜ ↔ ∃ z : Spec (.of (AlgebraicClosure k)) ⟶ Z.left, z ≫ i.left = x.val := by
     intro x
-    have hrange : x.1.base default ∈ Set.range i.left.base ↔ x ∈ Pᶜ := by
+    have hrange : x.val.base default ∈ Set.range i.left.base ↔ x ∈ Pᶜ := by
       rw [← hcompl.compl_eq, Set.mem_compl_iff, Set.mem_compl_iff]
       rfl
     rw [← hrange]
-    refine ⟨fun hx ↦ ⟨IsClosedImmersion.lift i.left x.1 ?_, IsClosedImmersion.lift_fac _ _ _⟩, ?_⟩
+    refine ⟨fun hx ↦ ⟨IsClosedImmersion.lift i.left x.val ?_, IsClosedImmersion.lift_fac _ _ _⟩, ?_⟩
     · rw [Scheme.IdealSheafData.le_ker_iff_range_subset_support, Scheme.Hom.support_ker,
         i.left.isClosedMap.isClosed_range.closure_eq]
       rintro _ ⟨a, rfl⟩
@@ -389,16 +393,18 @@ theorem shriekTraceFunctionAt_of_isCompl
     · rintro ⟨z, hz⟩
       exact ⟨z.base default, by rw [← hz]; rfl⟩
   rw [← Fintype.sum_subtype_add_sum_subtype
-    (p := fun x : {x : frobeniusFixedPoints eX (n + 1) // x.1 ≫ f.left = y.1} ↦ x.1 ∈ P)
-    (f := fun x ↦ weilStalkTraceAlternatingSum ℓ (n + 1) x.1.1 x.1.2.2 K)]
+    (p := fun x : {x : frobeniusFixedPoints eX (n + 1) // x.val ≫ f.left = y.val} ↦ x.val ∈ P)
+    (f := fun x ↦ weilStalkTraceAlternatingSum ℓ (n + 1) x.val.val x.val.property.2 K)]
   congr 1
   · exact Fintype.sum_bijective _ (bijective_frobeniusFixedPointsMap_fiber eX eY hj n y P hPU)
-      (fun v ↦ weilStalkTraceAlternatingSum ℓ (n + 1) (frobeniusFixedPointsMap eU eX hj n v.1).1
-        (frobeniusFixedPointsMap eU eX hj n v.1).2.2 K)
-      (fun x ↦ weilStalkTraceAlternatingSum ℓ (n + 1) x.1.1.1 x.1.1.2.2 K) fun _ ↦ rfl
+      (fun v ↦ weilStalkTraceAlternatingSum ℓ (n + 1) (frobeniusFixedPointsMap eU eX hj n v.val).val
+        (frobeniusFixedPointsMap eU eX hj n v.val).property.2 K)
+      (fun x ↦ weilStalkTraceAlternatingSum ℓ (n + 1) x.val.val.val x.val.val.property.2 K) fun _ ↦
+          rfl
   · exact Fintype.sum_bijective _ (bijective_frobeniusFixedPointsMap_fiber eX eY hi n y Pᶜ hPZ)
-      (fun v ↦ weilStalkTraceAlternatingSum ℓ (n + 1) (frobeniusFixedPointsMap eZ eX hi n v.1).1
-        (frobeniusFixedPointsMap eZ eX hi n v.1).2.2 K)
-      (fun x ↦ weilStalkTraceAlternatingSum ℓ (n + 1) x.1.1.1 x.1.1.2.2 K) fun _ ↦ rfl
+      (fun v ↦ weilStalkTraceAlternatingSum ℓ (n + 1) (frobeniusFixedPointsMap eZ eX hi n v.val).val
+        (frobeniusFixedPointsMap eZ eX hi n v.val).property.2 K)
+      (fun x ↦ weilStalkTraceAlternatingSum ℓ (n + 1) x.val.val.val x.val.val.property.2 K) fun _ ↦
+          rfl
 
 end AlgebraicGeometry.ProEtale.CondensedRing

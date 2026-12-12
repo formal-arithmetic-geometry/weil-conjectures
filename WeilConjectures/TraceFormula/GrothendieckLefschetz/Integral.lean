@@ -89,28 +89,28 @@ theorem trace_eq_finsum_trace (hϖ : ϖ ∈ IsLocalRing.maximalIdeal R) (hI : I 
         (isPullback_endIterate f.isPullback_geometricGaloisFrobenius m) α hα) V)
     (β : ∀ (x : geometricFixedPoint f m) (n : ℕ),
       Sheaf.derivedRestrictScalars f.geometricFiber.smallEtaleTopology (I.powSuccFactor n) ⋙
-          geometricStalk (R ⧸ I ^ (n + 1 + 1)) x.1 ≅
-        geometricStalk (R ⧸ I ^ (n + 1)) x.1 ⋙
+          geometricStalk (R ⧸ I ^ (n + 1 + 1)) x.val ≅
+        geometricStalk (R ⧸ I ^ (n + 1)) x.val ⋙
           ModuleCat.derivedRestrictScalars (I.powSuccFactor n))
     (hβ : ∀ (x : geometricFixedPoint f m) (n : ℕ),
       IsCoefficientChange (I.powSuccFactor n) _ _ (β x n))
     (hβ' : ∀ (x : geometricFixedPoint f m) (n : ℕ),
-      IsStalkPullbackCompatible (I.powSuccFactor n) (β x n) x.2.2)
-    (cx : ∀ x : geometricFixedPoint f m, Cone (S.stalkTower x.1 (β x) (hβ x)).restrict)
+      IsStalkPullbackCompatible (I.powSuccFactor n) (β x n) x.property.2)
+    (cx : ∀ x : geometricFixedPoint f m, Cone (S.stalkTower x.val (β x) (hβ x)).restrict)
     (hcx : ∀ x : geometricFixedPoint f m, IsHomotopyLimit (cx x))
     [∀ x : geometricFixedPoint f m, HasRightDual (cx x).pt]
     [∀ (x : geometricFixedPoint f m) (n : ℕ),
-      HasRightDual ((S.stalkTower x.1 (β x) (hβ x)).obj n)]
+      HasRightDual ((S.stalkTower x.val (β x) (hβ x)).obj n)]
     (Vx : ∀ x : geometricFixedPoint f m, (cx x).pt ⟶ (cx x).pt)
-    (hVx : ∀ x : geometricFixedPoint f m, (S.stalkTower x.1 (β x) (hβ x)).IsLift (cx x)
-      ((F.iterate m).localOperatorFamily x.2.2 (β x) (hβ x)) (Vx x)) :
+    (hVx : ∀ x : geometricFixedPoint f m, (S.stalkTower x.val (β x) (hβ x)).IsLift (cx x)
+      ((F.iterate m).localOperatorFamily x.property.2 (β x) (hβ x)) (Vx x)) :
     trace V = ∑ᶠ x : geometricFixedPoint f m, trace (Vx x) := by
   classical
   have := finite_geometricFixedPoint f hm
   have := Fintype.ofFinite (geometricFixedPoint f m)
   obtain ⟨r, hr, hrn⟩ := (F.iterate m).exists_trace_eq_globalOperatorFamily hϖ hI _ α hα hα' hc hV
   choose rx hrx hrxn using fun x ↦ (F.iterate m).exists_trace_eq_localOperatorFamily hϖ hI
-    x.2.2 (β x) (hβ x) (hβ' x) (hcx x) (hVx x)
+    x.property.2 (β x) (hβ x) (hβ' x) (hcx x) (hVx x)
   have hlevel (n : ℕ) : I.powSuccMk n r = I.powSuccMk n (∑ x, rx x) := by
     apply DerivedCategory.algebraMap_injective (R ⧸ I ^ (n + 1))
     apply End.ext
@@ -120,7 +120,7 @@ theorem trace_eq_finsum_trace (hϖ : ϖ ∈ IsLocalRing.maximalIdeal R) (hI : I 
     have h := trace_globalOperator_iterateWeilDatum_eq_finsum f (R ⧸ I ^ (n + 1))
       (S.boundedConstructibleFiniteTor (n + 1)) (F.coeff (n + 1)) hm (hΓ := inferInstanceAs
         (HasRightDual ((S.compactSupportTower f.geometricFiberToAlgebraicClosure α hα).obj n)))
-      (hx := fun x ↦ inferInstanceAs (HasRightDual ((S.stalkTower x.1 (β x) (hβ x)).obj n)))
+      (hx := fun x ↦ inferInstanceAs (HasRightDual ((S.stalkTower x.val (β x) (hβ x)).obj n)))
     exact h
   have hr' : r = ∑ x, rx x := by
     refine sub_eq_zero.1 (IsHausdorff.haus (inferInstance : IsHausdorff I R) _ fun n ↦ ?_)
