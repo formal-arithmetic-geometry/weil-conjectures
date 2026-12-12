@@ -19,7 +19,6 @@ import WeilConjectures.CategoryTheory.ExteriorKoszulScalarRealization
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-set_option synthInstance.maxSize 2048
 universe u
 open CategoryTheory CategoryTheory.Limits Opposite MonoidalCategory
 namespace CategoryTheory.ConstantCompletion
@@ -417,7 +416,7 @@ theorem constantKoszulCoefficientConeComparison
   let := SheafOfModules.symmetricCategory O
   let := Classical.choice (SheafOfModules.tensorClosed O).1
   let := Classical.choice (SheafOfModules.tensorClosed O).2.1
-  let mon : MonoidalCategory (Cx O) := inferInstance
+  let mon : MonoidalCategory (Cx O) := HomologicalComplex.monoidalCategory _ (.up ℤ)
   let : MonoidalCategoryStruct (Cx O) := mon.toMonoidalCategoryStruct
   let : MonoidalCategory (Cx O) := mon
   let s := fun x : A ↦ algebraSection (baseMap J A (Ideal.span (Set.range a)) b) x

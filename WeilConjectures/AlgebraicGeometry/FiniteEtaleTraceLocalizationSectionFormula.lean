@@ -37,8 +37,6 @@ private theorem addCommGrp_sum_apply {J : Type u} [Fintype J] {M N : AddCommGrpC
   rw [hv]
   exact AddMonoidHom.finsetSum_apply _ _ _
 
-set_option backward.isDefEq.respectTransparency false in
-set_option maxRecDepth 2048 in
 /-- The transported trace section satisfies the local sum formula on every split
 object over `W`. This lemma concerns only the trace on `X`; no trace on `X'` is used.
 (Stacks, Section 03SH, after Definition 03SE; SGA 4, Exposé IX, 5.1.) -/
@@ -228,16 +226,17 @@ theorem finiteEtaleTrace_localization_section_formula
     simp only [Category.assoc]
     rw [hs]
     exact congrArg (fun z ↦ F'.obj.map (D'.map h).op ≫ z) hsum
-  change F'.obj.map h.op
-    ((ρ.hom.hom.app (op (D'.obj W)) ≫ F.obj.map κ.inv.op ≫
-      β.hom.app (op (M.obj W)) ≫ ρ.inv.hom.app (op W)) s) =
-    ∑ j, F'.obj.map (σ j).op (F'.obj.map (D'.map h).op s)
-  have hev := congrArg (fun z ↦ z s) he
-  change F'.obj.map h.op
-    ((ρ.hom.hom.app (op (D'.obj W)) ≫ F.obj.map κ.inv.op ≫
-      β.hom.app (op (M.obj W)) ≫ ρ.inv.hom.app (op W)) s) = (∑ j, F'.obj.map (σ j).op)
-    (F'.obj.map (D'.map h).op s) at hev
-  rw [addCommGrp_sum_apply] at hev
-  exact hev
+  change _ = ∑ j, F'.obj.map (σ j).op (F'.obj.map (D'.map h).op s)
+  let ι := ((upperStarIsoLocalizationRestriction A f hf).app F).inv.hom.app (op (P.obj (M.obj W)))
+  have hβ : β.hom.app (op (M.obj W)) = ι ≫ τ.hom.app (op (M.obj W)) := rfl
+  have he' : (ρ.hom.hom.app (op (D'.obj W)) ≫ F.obj.map κ.inv.op ≫ ι ≫
+      τ.hom.app (op (M.obj W)) ≫ ρ.inv.hom.app (op W)) ≫ F'.obj.map h.op =
+      F'.obj.map (D'.map h).op ≫ ∑ j, F'.obj.map (σ j).op := by
+    rw [← he, hβ]
+    simp only [Category.assoc]
+  rw [← ConcreteCategory.comp_apply]
+  erw [he']
+  rw [ConcreteCategory.comp_apply, addCommGrp_sum_apply]
+  rfl
 
 end AlgebraicGeometry.Etale

@@ -14,8 +14,6 @@ import WeilConjectures.EtaleCohomology.TateTwist.RootsOfUnityPullback
 import WeilConjectures.SixFunctors.Etale.Derived.ProjectionFormula.Unit
 @[expose] public section
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 universe u
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open scoped CategoryTheory.Functor

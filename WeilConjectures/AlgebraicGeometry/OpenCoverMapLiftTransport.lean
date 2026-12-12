@@ -120,8 +120,6 @@ private theorem transport_recovery
 attribute [local irreducible] tensorPullbackCompositionIso openCoverTensorPullbackComparison
   pullback pullbackComp pullbackCongr tensorPullback
 
-set_option backward.isDefEq.respectTransparency true in
-set_option backward.isDefEq.respectTransparency.types true in
 private theorem transport_chart_map
     {X Y Z W : Scheme.{u}} (q : Y ⟶ X) (v : Z ⟶ X) (h : W ⟶ X)
     (pk : W ⟶ Y) (pl : W ⟶ Z) (wk : pk ≫ q = h) (wl : pl ≫ v = h)
@@ -199,8 +197,6 @@ private theorem baseChangeMap_comp_eq {X S : Scheme.{u}} (f : X ⟶ S) {T T' T''
   ext
   exact h
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- A chart lift at a supplied stage persists at every later stage. This is
 functorial transport only: no finite-presentation, affine-chart or limit hypothesis is
 assumed (Stacks, Tags 0095, 0096, 01ZR). -/
@@ -316,8 +312,6 @@ theorem openCover_map_lift_transport
           (U.pullbackHom p a)).map r ≫ t.hom.app (A.obj Gj) =
         (Scheme.Modules.pullback (V.f a)).map
           (e.inv.app Fj ≫ φ ≫ e.hom.app Gj) := by
-  set_option backward.isDefEq.respectTransparency false in
-  set_option backward.isDefEq.respectTransparency.types false in
     intro hr l hjl hkl
     let q := baseChangeMap f
       (T := Over.mk (Spec.map (R.map (homOfLE hij))))
@@ -389,13 +383,11 @@ theorem openCover_map_lift_transport
     have hz0 : z ≫ Vk.f a = Vl.f a := Limits.pullback.lift_fst ..
     let φ' : (Scheme.Modules.tensorPullback h).obj Fj ⟶
         (Scheme.Modules.tensorPullback h).obj Gj := φ
-    set_option backward.isDefEq.respectTransparency true in
-    set_option backward.isDefEq.respectTransparency.types true in
-      with_implicit
-        have transport := @Scheme.Modules.transport_chart_map
-          _ _ _ _ q v h pk pl wk wl Uj a d hd z hz hz0 Fj Gj φ'
-        have result := transport (by
-          exact hr)
-        exact result
+    with_implicit
+      have transport := @Scheme.Modules.transport_chart_map
+        _ _ _ _ q v h pk pl wk wl Uj a d hd z hz hz0 Fj Gj φ'
+      have result := transport (by
+        exact hr)
+      exact result
 
 end AlgebraicGeometry

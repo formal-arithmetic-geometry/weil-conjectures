@@ -25,8 +25,6 @@ import WeilConjectures.CategoryTheory.InverseMateEquivalence
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency true
-set_option synthInstance.maxSize 2048
 universe u
 open CategoryTheory CategoryTheory.Limits
 

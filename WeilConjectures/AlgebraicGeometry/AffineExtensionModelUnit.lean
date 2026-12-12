@@ -24,9 +24,6 @@ import WeilConjectures.CategoryTheory.GrothendieckAbelian.Monoidal.FlatResolutio
 @[expose] public section
 
 set_option autoImplicit false
-set_option synthInstance.maxSize 2048
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 universe u w
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open CategoryTheory.MonoidalCategory

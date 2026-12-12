@@ -292,9 +292,6 @@ namespace AlgebraicGeometry.Etale
 
 attribute [local instance 2000] Abelian.toPreadditive
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-set_option backward.defeqAttrib.useBackward true
 
 private theorem exists_sheafComparison (A : Type (u + 1)) [CommRing A]
     {U V W Z : Scheme.{u}} (k : U ⟶ V) (r : U ⟶ W) (p : V ⟶ Z) (i : W ⟶ Z)

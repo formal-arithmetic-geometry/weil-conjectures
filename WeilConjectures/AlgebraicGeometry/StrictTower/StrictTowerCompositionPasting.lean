@@ -24,8 +24,6 @@ independence can be used here without an import cycle.
 @[expose] public section
 
 set_option autoImplicit false
-set_option synthInstance.maxSize 2048
-set_option backward.isDefEq.respectTransparency.types false
 
 universe u v w
 
@@ -154,8 +152,6 @@ private theorem proper_pasting {U' U W' W Z' Z : Scheme.{u}}
     (refinementExchange B t l₁ r₁ h w₁) (pComp B r₁ r₂ r hr) (pComp B l₁ l₂ l hl) M
     (refinementMatePasting B U W Z U' W' Z' r₁ r₂ r l₁ l₂ l t h b hr hl w₁ w₂ w M)
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 private structure RawPastingData where
   obj : Scheme.{u} → Type w
   [category (X : Scheme.{u}) : Category.{v} (obj X)]
@@ -781,7 +777,6 @@ private theorem baseChange_transport (K : RawPastingData.{u, v, w})
   exact baseChange_pasting K T T' A
 
 end RawPastingData
-set_option backward.isDefEq.respectTransparency true
 private theorem actual_beta_open_comp {V U X V₁ U₁ X₁ : Scheme.{u}}
     (k : V ⟶ U) (j : U ⟶ X) (k₁ : V₁ ⟶ U₁) (j₁ : U₁ ⟶ X₁)
     (a : U₁ ⟶ U) (b : V₁ ⟶ V) (g : X₁ ⟶ X)
@@ -880,16 +875,13 @@ private theorem refinement_pasting {X Y Z : Scheme.{u}} {f : X ⟶ Y} {h : Y ⟶
     (compositionD B T) (compositionD B S) (compositionC B r.rfh) (compositionH B r)
     (by
       dsimp only [RawPastingData.compositionD, actualPastingData, compositionD, pComp, jCompNamed]
-      simp only [refinementGamma_eq, rCompEq_eq, Iso.trans_hom]
-      rfl)
+      simp only [refinementGamma_eq, rCompEq_eq, Iso.trans_hom])
     (by
       dsimp only [RawPastingData.compositionD, actualPastingData, compositionD, pComp, jCompNamed]
-      simp only [refinementGamma_eq, rCompEq_eq, Iso.trans_hom]
-      rfl)
+      simp only [refinementGamma_eq, rCompEq_eq, Iso.trans_hom])
     (by
       dsimp only [RawPastingData.compositionC, actualPastingData, compositionC, pComp]
-      simp only [refinementGamma_eq, rCompEq_eq, Iso.trans_hom]
-      rfl)
+      simp only [refinementGamma_eq, rCompEq_eq, Iso.trans_hom])
     (by
       dsimp only [RawPastingData.compositionH, compositionH, RawPastingData.compositionC,
         RawPastingData.compositionF, compositionC, compositionF, actualPastingData, pComp]
@@ -909,17 +901,14 @@ private theorem baseChange_pasting
     (compositionD B T) (compositionD B T') (compositionEhf B A) (compositionHorizontalE B A)
     (by
       dsimp only [RawPastingData.compositionD, actualPastingData, compositionD, pComp, jCompNamed]
-      simp only [refinementGamma_eq, rCompEq_eq, Iso.trans_hom]
-      rfl)
+      simp only [refinementGamma_eq, rCompEq_eq, Iso.trans_hom])
     (by
       dsimp only [RawPastingData.compositionD, actualPastingData, compositionD, pComp, jCompNamed]
-      simp only [refinementGamma_eq, rCompEq_eq, Iso.trans_hom]
-      rfl)
+      simp only [refinementGamma_eq, rCompEq_eq, Iso.trans_hom])
     (by
       dsimp only [RawPastingData.compositionEhf, RawPastingData.compositionE, actualPastingData,
         compositionEhf, compositionE]
-      simp only [refinementExchange_app_eq]
-      rfl)
+      simp only [refinementExchange_app_eq])
     (by
       dsimp only [RawPastingData.compositionHorizontalE, RawPastingData.compositionEf,
         RawPastingData.compositionEh, RawPastingData.compositionE, RawPastingData.compositionF,
@@ -1013,7 +1002,6 @@ theorem compositionPastingCoherence :
     exact baseChange_pasting B T T' A
 
 attribute [local irreducible] G R J adj jAdj rComp jComp rId gamma beta exchange
-set_option backward.isDefEq.respectTransparency true
 
 private theorem refinementFactor_isIso {A C D E : Type*}
     [Category A] [Category C] [Category D] [Category E]
@@ -1086,7 +1074,6 @@ noncomputable def compositionCommonComparison
 
 section CommonComparisonProof
 
-set_option backward.isDefEq.respectTransparency.types true
 
 attribute [local irreducible]
   compositionD compositionC compositionH compositionCommonComparison
