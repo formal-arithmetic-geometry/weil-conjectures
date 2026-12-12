@@ -9,6 +9,7 @@ public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityKernelUnitEta
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginFiniteTorComparison
 public import WeilConjectures.SixFunctors.Etale.Derived.SmoothDuality.ProjectiveLineDiagonalClass
 public import WeilConjectures.CategoryTheory.Adjunction.LeftAdjointUnitTransfer
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.EtaleLowerShriekCompactification
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginBaseChangeComparison
 
 /-!
@@ -62,6 +63,72 @@ attribute [local instance] AlgebraicGeometry.Etale.leftDerivedUpperStarMonoidal
 -- Reuse the inherited coefficient-universe sheafification, as `levelDiagonalUnitTail` does.
 attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall
 
+namespace CategoryTheory
+
+/-- Let `u = k ≫ (T ◁ bc ≫ p)⁻¹ ≫ T ◁ n' ≫ θ ▷ X ≫ τ⁻¹` for isomorphisms `θ : T ≅ Λ₂` and
+`τ : Ts ≅ Λ₂ ⊗ -`, where `n'` is a right inverse of `n`. Then
+`k ≫ p⁻¹ ≫ θ ▷ Y ≫ τ⁻¹ = u ≫ Ts (n ≫ bc)`. -/
+lemma comp_inv_whiskerRight_comp_eq {D : Type*} [Category* D] [MonoidalCategory D]
+    {T Λ₂ M X X' Y Z : D} (Ts : D ⥤ D) (tsI : Ts ≅ tensorLeft Λ₂) (θ : T ≅ Λ₂)
+    (n : X ⟶ X') (n' : X' ⟶ X) (hn : n' ≫ n = 𝟙 X') (bc : X' ⟶ Y) [IsIso bc]
+    (p : T ⊗ Y ⟶ Z) [IsIso p] (k : M ⟶ Z) (u : M ⟶ Ts.obj X)
+    (hu : u = k ≫ inv (T ◁ bc ≫ p) ≫ T ◁ n' ≫ θ.hom ▷ X ≫ tsI.inv.app X) :
+    k ≫ inv p ≫ θ.hom ▷ Y ≫ tsI.inv.app Y = u ≫ Ts.map (n ≫ bc) := by
+  have hn₁ := tsI.inv.naturality (n ≫ bc)
+  dsimp at hn₁
+  rw [hu]
+  simp only [Category.assoc]
+  rw [← hn₁, whisker_exchange_assoc, ← whiskerLeft_comp_assoc, reassoc_of% hn, IsIso.inv_comp,
+    Category.assoc, ← whisker_exchange_assoc, IsIso.inv_hom_id_assoc]
+
+/-- Abstract form of the comparison of a level kernel unit with an étale unit: if
+`pre ≫ L g = ω ≫ C (k ≫ χ₀) ≫ ζ ≫ L π` with `k ≫ χ₀ = u ≫ Ts x`, and
+`C x ≫ π ≫ g⁻¹ = φ ≫ qχ ≫ R`, then `pre ≫ (L R)⁻¹ = ω ≫ C u ≫ ζ ≫ L φ ≫ L qχ`. -/
+lemma comp_inv_map_eq_of_comparison {𝒟 ℰ : Type*} [Category* 𝒟] [Category* ℰ] (C : 𝒟 ⥤ ℰ)
+    (L : ℰ ⥤ ℰ) (Ts : 𝒟 ⥤ 𝒟) (ζ : Ts ⋙ C ⟶ C ⋙ L) {K Y Y' Z₁ Z₂ : ℰ} {M X A₁ A₂ : 𝒟}
+    (pre : K ⟶ L.obj Y) (ω : K ⟶ C.obj M) (kU : M ⟶ A₁) (u : M ⟶ Ts.obj X)
+    (χ₀ : A₁ ⟶ Ts.obj A₂) (x : X ⟶ A₂) (hE : kU ≫ χ₀ = u ≫ Ts.map x) (πa : C.obj A₂ ⟶ Y')
+    (g : Y ⟶ Y') (g' : Y' ⟶ Y) (hg : g ≫ g' = 𝟙 Y)
+    (h₁ : pre ≫ L.map g = ω ≫ C.map kU ≫ C.map χ₀ ≫ ζ.app A₂ ≫ L.map πa)
+    (φ : C.obj X ⟶ Z₁) (qχ : Z₁ ⟶ Z₂) (R : Z₂ ⟶ Y) (hH : C.map x ≫ πa ≫ g' = φ ≫ qχ ≫ R)
+    (ρ : L.obj Z₂ ⟶ L.obj Y) (hρ : ρ = L.map R) [IsIso ρ] :
+    pre ≫ inv ρ = ω ≫ C.map u ≫ ζ.app X ≫ L.map φ ≫ L.map qχ := by
+  subst hρ
+  rw [IsIso.comp_inv_eq]
+  have hn := ζ.naturality x
+  dsimp at hn
+  have hpre : pre = (pre ≫ L.map g) ≫ L.map g' := by
+    rw [Category.assoc, ← L.map_comp, hg, L.map_id, Category.comp_id]
+  rw [hpre, h₁, ← C.map_comp_assoc, hE, C.map_comp_assoc, reassoc_of% hn]
+  simp only [Category.assoc, ← L.map_comp]
+  rw [hH]
+
+/-- Abstract form of the comparison of base change maps along a transport `e = q`: if `C` carries
+`bc` to `bc'` through `φ` and the transports `E`, then `C (Lq ν ≫ bc) ≫ π ≫ φ_b ≫ H t` is
+`φ ≫ Fq (CS ν ≫ π_q ≫ Q t) ≫ E ≫ bc'`. -/
+lemma map_comp_comp_eq_of_baseChange {𝒟S 𝒟P ℰS ℰP : Type*} [Category* 𝒟S] [Category* 𝒟P]
+    [Category* ℰS] [Category* ℰP] (C : 𝒟P ⥤ ℰP) (CS : 𝒟S ⥤ ℰS) (Lq : 𝒟S ⥤ 𝒟P)
+    (Fq Fe : ℰS ⥤ ℰP) (Q : ℰP ⥤ ℰS) (Hb : ℰP ⥤ ℰP) (φq : Lq ⋙ C ≅ CS ⋙ Fq) (Eqe : Fq ⟶ Fe)
+    (Eeq : Fe ⟶ Fq) (hE : ∀ X, Eqe.app X ≫ Eeq.app X = 𝟙 _) (bc' : Q ⋙ Fe ⟶ Hb)
+    {M₁ M₂ : 𝒟S} {B : 𝒟P} {Y K₀ V : ℰP} (ν : M₁ ⟶ M₂) (bc : Lq.obj M₂ ⟶ B)
+    (πa : C.obj B ⟶ Y) (φbi : Hb.obj K₀ ⟶ Y) (φbh : Y ⟶ Hb.obj K₀) (hφ : φbi ≫ φbh = 𝟙 _)
+    (πq : CS.obj M₂ ⟶ Q.obj K₀) (t : K₀ ⟶ V)
+    (hBC : Eeq.app (CS.obj M₂) ≫ φq.inv.app M₂ ≫ C.map bc ≫ πa =
+      Fe.map πq ≫ bc'.app K₀ ≫ φbi) :
+    C.map (Lq.map ν ≫ bc) ≫ πa ≫ φbh ≫ Hb.map t =
+      φq.hom.app M₁ ≫ Fq.map (CS.map ν ≫ πq ≫ Q.map t) ≫ Eqe.app (Q.obj V) ≫ bc'.app V := by
+  have h₁ : C.map bc ≫ πa = φq.hom.app M₂ ≫ Eqe.app _ ≫ Fe.map πq ≫ bc'.app K₀ ≫ φbi := by
+    rw [← hBC, reassoc_of% (hE _), Iso.hom_inv_id_app_assoc]
+  have nφ := φq.hom.naturality ν
+  have nE := Eqe.naturality (CS.map ν ≫ πq ≫ Q.map t)
+  have nb := bc'.naturality t
+  dsimp at nφ nE nb
+  rw [C.map_comp_assoc, reassoc_of% h₁, reassoc_of% hφ, ← nb, reassoc_of% nφ,
+    reassoc_of% nE]
+  simp [Fe.map_comp]
+
+end CategoryTheory
+
 namespace AlgebraicGeometry.ProEtale.SpTowerCalculus
 
 open Scheme
@@ -97,6 +164,45 @@ theorem isPullback_projectiveLine :
   (congrArg (IsPullback (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
     (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)) (𝐏 ↘ S)) (Category.id_comp _)).mp
       (IsPullback.of_hasPullback _ _)
+
+/-- The unit `K ⟶ j^* j_! K` of the level `n` open adjunction along an open immersion `j` is
+invertible. -/
+instance isIso_comparisonLevelOpenAdjunction_unit_app (b : SpTowerShriek.Base l E)
+    {U T : Scheme.{u}} (j : U ⟶ T) [IsOpenImmersion j] (n : ℕ)
+    (K : proEtaleDerivedCategory U (SpTowerShriek.R l E n)) :
+    IsIso ((SpTowerShriek.comparisonLevelOpenAdjunction l E b j n).unit.app K) := by
+  let := b.finite n
+  have : (SpTowerShriek.comparisonFiniteRealization l E b U n).IsEquivalence :=
+    inferInstanceAs (sfIntrinsicDerivedEquivalence U _).functor.IsEquivalence
+  rw [← NatTrans.isIso_app_iff_of_iso _
+    ((SpTowerShriek.comparisonFiniteRealization l E b U n).objObjPreimageIso K)]
+  have h := comparisonLevelOpenAdjunction_unit_app_realization l E b j n
+    ((SpTowerShriek.comparisonFiniteRealization l E b U n).objPreimage K)
+  have : IsIso ((SpTowerShriek.comparisonLevelOpenAdjunction l E b j n).unit.app
+      ((SpTowerShriek.comparisonFiniteRealization l E b U n).obj
+        ((SpTowerShriek.comparisonFiniteRealization l E b U n).objPreimage K)) ≫
+      (proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) j).map
+        ((SpTowerShriek.comparisonFiniteOpen l E b j n).inv.app
+          ((SpTowerShriek.comparisonFiniteRealization l E b U n).objPreimage K))) := by
+    rw [h]
+    infer_instance
+  exact IsIso.of_isIso_comp_right _
+    ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) j).map
+      ((SpTowerShriek.comparisonFiniteOpen l E b j n).inv.app
+        ((SpTowerShriek.comparisonFiniteRealization l E b U n).objPreimage K)))
+
+/-- The transport of the level `n` twisted pullback along an equality `f = f'` is the level `n`
+twist and shift of the transport of the derived pullback. -/
+theorem levelTwistedPullback_eqToHom_app {X Y : Scheme.{u}} {f f' : X ⟶ Y} (h : f = f')
+    (hX : IsUnit (l : Γ(X, ⊤))) (ch : SpTowerClasses.Chern l E X) (n : ℕ)
+    (K : proEtaleDerivedCategory Y (SpTowerShriek.R l E n)) :
+    (eqToHom (congrArg (fun f ↦ levelTwistedPullback l E f hX ch n) h)).app K =
+      (levelTwistShift l E hX ch n).map
+        ((eqToHom (congrArg (proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n)) h)).app
+          K) := by
+  subst h
+  simp only [eqToHom_refl, NatTrans.id_app]
+  exact ((levelTwistShift l E hX ch n).map_id _).symm
 
 section Level
 
@@ -146,6 +252,32 @@ def levelKernelTargetComparison
       (Etale.lowerStar 𝐌ₙ (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).rightDerivedFunctor ζ.hom ≫
     Functor.whiskerRight (finiteCoefficientIntrinsicDerivedComparisonPushforward
       (SpTowerShriek.R l E n) (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))) (levelTwistShift l E hP ch n)
+
+theorem levelKernelTargetComparison_app
+    (ζ : Etale.twistShift 𝚲 𝐏 1 ⋙ finiteCoefficientIntrinsicDerivedComparison 𝐏
+        (SpTowerShriek.R l E n) ≅
+      finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n) ⋙
+        levelTwistShift l E hP ch n)
+    (Y : FiniteCoefficientEtaleDerivedCategory 𝐖 𝚲) :
+    letI := Etale.leftDerivedUpperStarBraidedModuleCat 𝚲 (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
+    (levelKernelTargetComparison l E S n hP ch ζ).app Y =
+      (finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).map
+        (inv ((Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ
+            (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).monoidalProjectionLeft
+            ((L(Etale.upperStar 𝐌ₙ (𝐏 ↘ S))).obj ((Etale.tateObject 𝚲 S 1)⟦(2 : ℤ)⟧)) Y) ≫
+          (Etale.leftDerivedUpperStarTateTwoIso 𝚲 (𝐏 ↘ S)).hom ▷
+            (Etale.lowerStar 𝐌ₙ (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).rightDerivedFunctor.obj Y ≫
+          (Etale.twistShiftOneIsoTensor 𝚲 𝐏).inv.app
+            ((Etale.lowerStar 𝐌ₙ (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).rightDerivedFunctor.obj Y)) ≫
+      ζ.hom.app
+        ((Etale.lowerStar 𝐌ₙ (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).rightDerivedFunctor.obj Y) ≫
+      (levelTwistShift l E hP ch n).map
+        ((finiteCoefficientIntrinsicDerivedComparisonPushforward (SpTowerShriek.R l E n)
+          (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).app Y) := by
+  simp only [levelKernelTargetComparison, NatTrans.comp_app, Functor.whiskerRight_app,
+    Functor.whiskerLeft_app, NatIso.isIso_inv_app, Adjunction.monoidalProjectionLeftNatTrans_app,
+    Functor.map_comp, Category.assoc]
+  rfl
 
 /-- Proper base change along `a : W ⟶ P` for the kernel adjunction of the projective line. -/
 instance isIso_kernelBaseChange_projectiveLine_snd
