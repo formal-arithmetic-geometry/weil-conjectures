@@ -114,6 +114,23 @@ lemma leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_unit_comp_η :
   rw [leftDerivedUpperStar_η_eq, leftDerivedUpperStar_η_eq]
   exact h
 
+/-- **The identifications `Ψ Λ_X ≅ Λ'_X` given by the unit comparison of `Ψ` are compatible with
+the derived pullbacks**
+(`AlgebraicGeometry.Etale.derivedExtendScalarsConstantComplexEtaIso`): for `g : Z ⟶ Y`,
+`Ψ(Lg^* Λ_Y ≅ Λ_Z) ≫ (Ψ Λ_Z ≅ Λ'_Z)` is
+`(Ψ Lg^* ≅ Lg^* Ψ) ≫ Lg^*(Ψ Λ_Y ≅ Λ'_Y) ≫ (Lg^* Λ'_Y ≅ Λ'_Z)`. -/
+lemma derivedExtendScalarsConstantComplexEtaIso_hom_pullback :
+    (derivedExtendScalars hρ ha Z).map (leftDerivedUpperStarConstantComplexIso Λ g).hom ≫
+        (derivedExtendScalarsConstantComplexEtaIso hρ ha Z).hom =
+      (derivedExtendScalarsPullbackMap hρ ha g).app _ ≫
+        (L((g)^*[ModuleCat.{u + 1} Λ'])).map
+            (derivedExtendScalarsConstantComplexEtaIso hρ ha Y).hom ≫
+          (leftDerivedUpperStarConstantComplexIso Λ' g).hom := by
+  rw [derivedExtendScalarsPullbackMap_eq,
+    ← cancel_epi ((leftDerivedUpperStarEtaleSheafExtendScalarsIso ρ g).hom.app _),
+    Iso.hom_inv_id_app_assoc]
+  exact leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_unit_comp_η ρ g
+
 end Unit
 
 end Etale

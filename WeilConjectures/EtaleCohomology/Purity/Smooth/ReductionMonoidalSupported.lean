@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionMonoidal
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionPullbackMonoidal
 
 /-!
 # The reduction of coefficients as a monoidal change of coefficients
@@ -82,6 +83,34 @@ lemma derivedExtendScalars_map_derivedTensorBraidingIso_hom (X : Scheme.{u}) (M 
     exact derivedExtendScalars_map_braiding_hom_δ hρ ha X M N
   rw [h₁, h₂, derivedExtendScalarsDerivedTensorIso_hom, derivedExtendScalarsDerivedTensorIso_hom]
   exact h
+
+/-- **The identification `Ψ Λ_X ≅ Λ'_X` of the reduction of coefficients is the unit comparison of
+`Ψ`.** The identification pulled back from the terminal scheme
+(`AlgebraicGeometry.Etale.derivedExtendScalarsConstantComplexIso`) is the unit comparison of the
+monoidal structure of `Ψ` (`AlgebraicGeometry.Etale.derivedExtendScalarsConstantComplexEtaIso`),
+since the latter is compatible with the derived pullbacks
+(`AlgebraicGeometry.Etale.derivedExtendScalarsConstantComplexEtaIso_hom_pullback`). -/
+lemma derivedExtendScalarsConstantComplexIso_eq (X : Scheme.{u}) :
+    derivedExtendScalarsConstantComplexIso hρ ha X =
+      derivedExtendScalarsConstantComplexEtaIso hρ ha X := by
+  ext
+  simp only [derivedExtendScalarsConstantComplexIso,
+    derivedExtendScalarsConstantComplexIsoOfPullback, Iso.trans_hom, Functor.mapIso_hom,
+    Iso.symm_hom, Iso.app_hom, derivedExtendScalarsPullbackIso_hom]
+  rw [← derivedExtendScalarsConstantComplexEtaIso_hom_pullback, ← Functor.map_comp_assoc,
+    Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp]
+
+/-- `Ψ(M ⊗ᴸ N) ≅ Ψ M ⊗ᴸ Ψ N` is compatible with the left unitors, through the identification
+`Ψ Λ_X ≅ Λ'_X` of the reduction of coefficients
+(`AlgebraicGeometry.Etale.derivedExtendScalarsConstantComplexIso`). -/
+lemma derivedExtendScalars_map_derivedTensorLeftUnitor_hom' (X : Scheme.{u}) (M : 𝐃(X, Λ)) :
+    (derivedExtendScalars hρ ha X).map (derivedTensorLeftUnitor (ModuleCat.{u + 1} Λ) X M).hom =
+      (derivedExtendScalarsDerivedTensorIso hρ ha X (constantComplex Λ X) M).hom ≫
+        ((derivedTensor (ModuleCat.{u + 1} Λ') X).map
+          (derivedExtendScalarsConstantComplexIso hρ ha X).hom).app _ ≫
+          (derivedTensorLeftUnitor (ModuleCat.{u + 1} Λ') X _).hom := by
+  rw [derivedExtendScalarsConstantComplexIso_eq]
+  exact derivedExtendScalars_map_derivedTensorLeftUnitor_hom hρ ha X M
 
 end Etale
 
