@@ -17558,6 +17558,7 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.AffineLineStrictlyLo
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.AffineLineStrictlyLocalHigher
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.AffineLineStrictlyLocalSections
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.AffineLineTrace
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.AffineLineCanonicalTrace
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.AffineLineTraceIso
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.AffineLineTraceZeroSection
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.AffineSpace

@@ -130,6 +130,18 @@ noncomputable def dualizingComplexSectionCompMap : dualizingComplex Λ p ⟶ dua
   (leftDerivedUpperStarId _ X).inv.app _ ≫
     dualizingComplexBaseChangeMap Λ (isPullback_id_sectionComp p hg)
 
+
+/-- The identification `ω_p ⟶ ω_g` (`AlgebraicGeometry.Etale.dualizingComplexSectionCompMap`) is
+an isomorphism, by smooth base change. -/
+theorem isIso_dualizingComplexSectionCompMap (d : ℕ) [SmoothOfRelativeDimension d p]
+    [HasInvertibleExponent Λ X] [QuasiSeparatedSpace Y] [QuasiCompact p] :
+    IsIso (dualizingComplexSectionCompMap Λ p hg) := by
+  have := isIso_rightDerivedUpperShriekBaseChangeMap_of_smoothOfRelativeDimension Λ p d
+    (isPullback_id_sectionComp p hg)
+  have := (isIso_dualizingComplexBaseChangeMap_iff Λ (isPullback_id_sectionComp p hg)).2
+    inferInstance
+  rw [dualizingComplexSectionCompMap]
+  infer_instance
 variable {Λ p hg}
 
 omit [Finite Λ] [HasCompactification p] [IsIso (s ≫ p)] [HasCompactification g] [QuasiCompact g] in
@@ -300,13 +312,7 @@ theorem rightDerivedUpperShriek_map_dualizingComplexTwistShiftIso_section :
   have hS := dualizingComplexTwistShiftIso_section Λ p d hs hg aY
   have : QuasiSeparatedSpace Y := quasiSeparatedSpace_of_quasiSeparated aY
   have : QuasiCompact p := HasCompactification.quasiCompact_of_locallyOfFiniteType p aY
-  have : IsIso (dualizingComplexSectionCompMap Λ p hg) := by
-    have := isIso_rightDerivedUpperShriekBaseChangeMap_of_smoothOfRelativeDimension Λ p d
-      (isPullback_id_sectionComp p hg)
-    have := (isIso_dualizingComplexBaseChangeMap_iff Λ (isPullback_id_sectionComp p hg)).2
-      inferInstance
-    rw [dualizingComplexSectionCompMap]
-    infer_instance
+  have := isIso_dualizingComplexSectionCompMap Λ p hg d
   have h : (L((s)^*[ModuleCat.{u + 1} Λ])).map (inv (dualizingComplexSectionCompMap Λ p hg) ≫
       (dualizingComplexTwistShiftIso Λ p d aY).hom ≫ (twistShiftConstantComplexIso Λ X d).hom) =
       (leftDerivedUpperStarIsoOfRightDerivedUpperShriekIso Λ s
