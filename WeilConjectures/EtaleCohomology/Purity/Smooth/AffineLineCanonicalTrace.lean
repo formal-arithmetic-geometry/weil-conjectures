@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalOrientationSection
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionCompIsoCoherence
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.StandardPurityNormalization
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ThomClassKummerBoundary
 public import WeilConjectures.SixFunctors.Etale.Derived.SmoothDuality.ProjectiveLineAdjunctionBaseChange
@@ -44,42 +45,6 @@ namespace AlgebraicGeometry
 open Scheme
 
 namespace Etale
-
-section Counit
-
-variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ] {V X Y : Scheme.{u}} (s : V ⟶ X)
-  (p : X ⟶ Y) [HasCompactification s] [HasCompactification p] [HasCompactification (s ≫ p)]
-
-/-- The counit of `R(s ≫ p)_! ⊣ R(s ≫ p)^!` on `x ∘ Rs^!(m)`, read through a composition
-isomorphism `α : R(s ≫ p)_! ≅ Rs_! ⋙ Rp_!` and its conjugate
-(`AlgebraicGeometry.Etale.rightDerivedUpperShriekCompIsoOfLowerShriek`), is the counit of
-`Rp_! ⊣ Rp^!` on `m` after the counit of `Rs_! ⊣ Rs^!` on `x`. -/
-lemma rightDerivedLowerShriekCompIso_hom_app_comp_counit_comp_counit
-    (α : R(s ≫ p)_![ModuleCat.{u + 1} Λ] ≅
-      R(s)_![ModuleCat.{u + 1} Λ] ⋙ R(p)_![ModuleCat.{u + 1} Λ])
-    {A : _root_.DerivedCategory (Sheaf V.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
-    {T : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
-    {K : _root_.DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
-    (x : A ⟶ (R(s)^![Λ]).obj T) (m : T ⟶ (R(p)^![Λ]).obj K) :
-    α.hom.app A ≫ (R(p)_![ModuleCat.{u + 1} Λ]).map
-        ((R(s)_![ModuleCat.{u + 1} Λ]).map x ≫
-          (rightDerivedUpperShriekAdjunction Λ s).counit.app T) ≫
-      (R(p)_![ModuleCat.{u + 1} Λ]).map m ≫ (rightDerivedUpperShriekAdjunction Λ p).counit.app K =
-    (R(s ≫ p)_![ModuleCat.{u + 1} Λ]).map
-        (x ≫ (R(s)^![Λ]).map m ≫ (rightDerivedUpperShriekCompIsoOfLowerShriek Λ s p α).hom.app K) ≫
-      (rightDerivedUpperShriekAdjunction Λ (s ≫ p)).counit.app K := by
-  have hε := (rightDerivedUpperShriekAdjunction Λ s).counit.naturality m
-  simp only [Functor.comp_map, Functor.id_map] at hε
-  have hα := α.hom.naturality (x ≫ (R(s)^![Λ]).map m)
-  simp only [Functor.comp_map] at hα
-  simp only [Functor.map_comp, Category.assoc]
-  rw [rightDerivedUpperShriekCompIsoOfLowerShriek_hom_app_counit,
-    ← Category.assoc ((R(s ≫ p)_![ModuleCat.{u + 1} Λ]).map x), ← Functor.map_comp, reassoc_of% hα]
-  simp only [Functor.map_comp, Category.assoc]
-  rw [← Functor.map_comp_assoc (R(p)_![ModuleCat.{u + 1} Λ])
-    ((R(s)_![ModuleCat.{u + 1} Λ]).map ((R(s)^![Λ]).map m)), hε, Functor.map_comp, Category.assoc]
-
-end Counit
 
 
 section AffineLine

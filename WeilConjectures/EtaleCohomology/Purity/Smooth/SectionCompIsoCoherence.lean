@@ -85,15 +85,15 @@ lemma rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_inv_transpose {V B : 
     (hs : s ≫ g = 𝟙 B) :
     (R(g)_![ModuleCat.{u + 1} Λ]).map ((R(s)_![ModuleCat.{u + 1} Λ]).map
         (rightDerivedUpperShriekDualizingComplexIsoOfCompEqId Λ g s hs).inv ≫
-          (rightDerivedUpperShriekAdjunction Λ s).counit.app ((R(g)^![Λ]).obj (𝟙_ _))) ≫
-      (rightDerivedUpperShriekAdjunction Λ g).counit.app (𝟙_ _) =
-    (rightDerivedLowerShriekCompIsoOfEq Λ s g (𝟙 B) hs).inv.app (𝟙_ _) ≫
-      (rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) B).hom.app (𝟙_ _) := by
+          (rightDerivedUpperShriekAdjunction Λ s).counit.app (dualizingComplex Λ g)) ≫
+      (rightDerivedUpperShriekAdjunction Λ g).counit.app (constantComplex Λ B) =
+    (rightDerivedLowerShriekCompIsoOfEq Λ s g (𝟙 B) hs).inv.app (constantComplex Λ B) ≫
+      (rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) B).hom.app (constantComplex Λ B) := by
   unfold rightDerivedUpperShriekDualizingComplexIsoOfCompEqId rightDerivedUpperShriekIdIso
   exact Adjunction.map_comp_counit_conjugateIsoEquiv_inv_app (rightDerivedUpperShriekAdjunction Λ s)
     (rightDerivedUpperShriekAdjunction Λ g) (rightDerivedUpperShriekAdjunction Λ (𝟙 B))
     (rightDerivedLowerShriekCompIsoOfEq Λ s g (𝟙 B) hs)
-    (rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) B) (𝟙_ _)
+    (rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) B) (constantComplex Λ B)
 
 
 
@@ -122,6 +122,37 @@ variable {V X Y : Scheme.{u}} (s : V ⟶ X) (g : X ⟶ V) (p : X ⟶ Y) (hs : s 
   (hg : g ≫ s ≫ p = p) [HasCompactification s] [HasCompactification g] [HasCompactification p]
   [HasCompactification (s ≫ p)] [QuasiCompact s] [QuasiCompact g] [QuasiCompact p]
   [QuasiCompact (s ≫ p)]
+
+omit [QuasiCompact s] [QuasiCompact p] [QuasiCompact (s ≫ p)] in
+/-- The counit of `R(s ≫ p)_! ⊣ R(s ≫ p)^!` on `x ∘ Rs^!(m)`, read through a composition
+isomorphism `α : R(s ≫ p)_! ≅ Rs_! ⋙ Rp_!` and its conjugate
+(`AlgebraicGeometry.Etale.rightDerivedUpperShriekCompIsoOfLowerShriek`), is the counit of
+`Rp_! ⊣ Rp^!` on `m` after the counit of `Rs_! ⊣ Rs^!` on `x`. -/
+lemma rightDerivedLowerShriekCompIso_hom_app_comp_counit_comp_counit
+    (α : R(s ≫ p)_![ModuleCat.{u + 1} Λ] ≅
+      R(s)_![ModuleCat.{u + 1} Λ] ⋙ R(p)_![ModuleCat.{u + 1} Λ])
+    {A : _root_.DerivedCategory (Sheaf V.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+    {T : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+    {K : _root_.DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+    (x : A ⟶ (R(s)^![Λ]).obj T) (m : T ⟶ (R(p)^![Λ]).obj K) :
+    α.hom.app A ≫ (R(p)_![ModuleCat.{u + 1} Λ]).map
+        ((R(s)_![ModuleCat.{u + 1} Λ]).map x ≫
+          (rightDerivedUpperShriekAdjunction Λ s).counit.app T) ≫
+      (R(p)_![ModuleCat.{u + 1} Λ]).map m ≫ (rightDerivedUpperShriekAdjunction Λ p).counit.app K =
+    (R(s ≫ p)_![ModuleCat.{u + 1} Λ]).map
+        (x ≫ (R(s)^![Λ]).map m ≫ (rightDerivedUpperShriekCompIsoOfLowerShriek Λ s p α).hom.app K) ≫
+      (rightDerivedUpperShriekAdjunction Λ (s ≫ p)).counit.app K := by
+  have hε := (rightDerivedUpperShriekAdjunction Λ s).counit.naturality m
+  simp only [Functor.comp_map, Functor.id_map] at hε
+  have hα := α.hom.naturality (x ≫ (R(s)^![Λ]).map m)
+  simp only [Functor.comp_map] at hα
+  simp only [Functor.map_comp, Category.assoc]
+  rw [rightDerivedUpperShriekCompIsoOfLowerShriek_hom_app_counit,
+    ← Category.assoc ((R(s ≫ p)_![ModuleCat.{u + 1} Λ]).map x), ← Functor.map_comp, reassoc_of% hα]
+  simp only [Functor.map_comp, Category.assoc]
+  rw [← Functor.map_comp_assoc (R(p)_![ModuleCat.{u + 1} Λ])
+    ((R(s)_![ModuleCat.{u + 1} Λ]).map ((R(s)^![Λ]).map m)), hε, Functor.map_comp, Category.assoc]
+
 
 /-- **The composition isomorphisms along `s ≫ g = 𝟙` and `g ≫ e = p` cancel.** For `e = s ≫ p`,
 the composite
@@ -302,5 +333,65 @@ lemma counit_comp_unit_comp_eq_compIsoOfEq_retraction [IsIso (s ≫ p)] :
   erw [IsIso.inv_hom_id_assoc]
   rw [Functor.map_comp, reassoc_of% hu]
   rfl
+
+/-- The formal assembly of
+`AlgebraicGeometry.Etale.unit_comp_counit_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_inv`:
+a composite `W` is the inverse of an isomorphism `ρ = ρ₁ ≫ ρ₂ ≫ ρ₃` as soon as `W ≫ ρ = 𝟙`, which
+is computed through a natural isomorphism `c : Fp ≅ Fg ⋙ Fe`. -/
+private lemma comp_map_comp_map_comp_eq_id {CV CX CY : Type*} [Category* CV] [Category* CX]
+    [Category* CY] {Fs : CV ⥤ CX} {Fg : CX ⥤ CV} {Fp : CX ⥤ CY} {Fe : CV ⥤ CY}
+    (c : Fp ≅ Fg ⋙ Fe) {L : CV} {ωg ωp : CX} {E E₁ E₂ : CY} (ρ₁ : E ⟶ E₁) (ρ₂ : E₁ ⟶ E₂)
+    (ρ₃ : E₂ ⟶ Fe.obj L) [IsIso ρ₁] [IsIso ρ₂] [IsIso ρ₃]
+    (a : Fe.obj L ⟶ Fp.obj (Fs.obj L)) (σ : Fs.obj L ⟶ ωg) (m : ωg ⟶ ωp) (n : ωp ⟶ ωg)
+    (εp : Fp.obj ωp ⟶ E) (εg : Fg.obj ωg ⟶ L) (κ : Fg.obj (Fs.obj L) ⟶ L)
+    (h₃ : εp ≫ ρ₁ ≫ ρ₂ ≫ ρ₃ = c.hom.app ωp ≫ Fe.map (Fg.map n ≫ εg)) (h₁ : Fg.map σ ≫ εg = κ)
+    (h₂ : a ≫ c.hom.app (Fs.obj L) ≫ Fe.map κ = 𝟙 _) (hmn : m ≫ n = 𝟙 _) :
+    ρ₁ ≫ ρ₂ ≫ ρ₃ ≫ a ≫ Fp.map σ ≫ Fp.map m ≫ εp = 𝟙 _ := by
+  have hm := c.hom.naturality m
+  have hσ := c.hom.naturality σ
+  simp only [Functor.comp_map] at hm hσ
+  have h : (a ≫ Fp.map σ ≫ Fp.map m ≫ εp) ≫ ρ₁ ≫ ρ₂ ≫ ρ₃ = 𝟙 _ := by
+    simp only [Category.assoc]
+    rw [h₃, reassoc_of% hm, ← Functor.map_comp, ← Functor.map_comp_assoc, hmn, Fg.map_id,
+      Category.id_comp, reassoc_of% hσ, ← Functor.map_comp, h₁, h₂]
+  rw [← cancel_mono (ρ₁ ≫ ρ₂ ≫ ρ₃)]
+  simp only [Category.assoc] at h ⊢
+  rw [h, Category.comp_id, Category.id_comp]
+
+/-- **The composition isomorphisms along a retraction and the identification `Λ_Y ≅ Re_! Λ_V`.**
+For a closed immersion `s` with `e = s ≫ p` an isomorphism and a retraction `g` of `s` with
+`g ≫ e = p`, the counit of `Re_! ⊣ Re^!` sends the composite
+`Λ_V ≅ Rs^! ω_g ≅ Rs^! ω_p ≅ Re^! Λ_Y`
+of the composition isomorphism `Rs^! ω_g ≅ Λ_V`
+(`AlgebraicGeometry.Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId`), the base change
+identification `ω_g ≅ ω_p` (`AlgebraicGeometry.Etale.dualizingComplexSectionCompMap`) and the
+composition isomorphism `Rs^! Rp^! ≅ Re^!`, read through `Λ_Y ≅ Re_* Λ_V ≅ Re_! Λ_V`, to `1`. -/
+theorem unit_comp_counit_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_inv
+    [IsIso (s ≫ p)] [IsIso (dualizingComplexSectionCompMap Λ p hg)] :
+    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (s ≫ p)).unit.app
+        (constantComplex Λ Y) ≫
+      (R((s ≫ p)_*[ModuleCat.{u + 1} Λ])).map
+        (leftDerivedUpperStarConstantComplexIso Λ (s ≫ p)).hom ≫
+      inv ((compactificationForgetSupports (ModuleCat.{u + 1} Λ)
+        (HasCompactification.compactification (s ≫ p))).app (constantComplex Λ V)) ≫
+      (R(s ≫ p)_![ModuleCat.{u + 1} Λ]).map
+        ((rightDerivedUpperShriekDualizingComplexIsoOfCompEqId Λ g s hs).inv ≫
+          (R(s)^![Λ]).map (inv (dualizingComplexSectionCompMap Λ p hg)) ≫
+          (rightDerivedUpperShriekCompIsoOfLowerShriek Λ s p
+            (rightDerivedLowerShriekCompIso Λ s p)).hom.app (constantComplex Λ Y)) ≫
+      (rightDerivedUpperShriekAdjunction Λ (s ≫ p)).counit.app (constantComplex Λ Y) = 𝟙 _ := by
+  have : (L((s ≫ p)^*[ModuleCat.{u + 1} Λ])).IsEquivalence := inferInstance
+  have hc := rightDerivedLowerShriekCompIso_hom_app_comp_counit_comp_counit Λ s p
+    (K := constantComplex Λ Y)
+    (rightDerivedLowerShriekCompIso Λ s p)
+    (rightDerivedUpperShriekDualizingComplexIsoOfCompEqId Λ g s hs).inv
+    (inv (dualizingComplexSectionCompMap Λ p hg))
+  have h₁ := rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_inv_transpose Λ g s hs
+  have h₂ := rightDerivedLowerShriekCompIso_hom_app_comp_compIsoOfEq_retraction Λ s g p hs hg
+    (constantComplex Λ V)
+  have h₃ := counit_comp_unit_comp_eq_compIsoOfEq_retraction Λ s g p hg
+  rw [← hc]
+  exact comp_map_comp_map_comp_eq_id (rightDerivedLowerShriekCompIsoOfEq Λ g (s ≫ p) p hg) _ _ _
+    _ _ _ _ _ _ _ h₃ h₁ h₂ (IsIso.inv_hom_id _)
 end Retraction
 end AlgebraicGeometry.Etale
