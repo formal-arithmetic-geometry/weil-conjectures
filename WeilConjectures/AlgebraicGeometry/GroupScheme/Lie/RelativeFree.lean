@@ -413,9 +413,10 @@ theorem tangentChartCoeff_algebraMap (y : Lie G) (c : k) :
 
 include he in
 /-- On `ker e`, the derivation of `y` is its linear form on the cotangent space. -/
-theorem tangentChartCoeff_eq_lieToDualCotangent (y : Lie G) {a : A} (ha : a ∈ RingHom.ker e) :
+theorem tangentChartCoeff_eq_lieToDualCotangent (y : Lie G) {a : A}
+    (ha : a ∈ RingHom.ker (e : A →+* k)) :
     tangentChartCoeff hj hx y a =
-      lieToDualCotangent hj hx he y ((RingHom.ker e).toCotangent ⟨a, ha⟩) :=
+      lieToDualCotangent hj hx he y ((RingHom.ker (e : A →+* k)).toCotangent ⟨a, ha⟩) :=
   (lieToDualCotangent_toCotangent hj hx he y ⟨a, ha⟩).symm
 
 variable {I : Type u} [Fintype I] [DecidableEq I] (b : Module.Basis I k (Lie G))
@@ -424,11 +425,11 @@ omit [Fintype I] in
 include he in
 /-- There are elements `a_i ∈ ker e` on which the derivations of a basis `(b_j)` of `Lie(G)` are
 `δ_ij`: the `b_j` are linearly independent forms on the cotangent space at `e`. -/
-theorem exists_dual_family [Finite I] : ∃ a : I → A, (∀ i, a i ∈ RingHom.ker e) ∧
+theorem exists_dual_family [Finite I] : ∃ a : I → A, (∀ i, a i ∈ RingHom.ker (e : A →+* k)) ∧
     ∀ i j, tangentChartCoeff hj hx (b j) (a i) = if i = j then 1 else 0 := by
   cases nonempty_fintype I
   set L := lieToDualCotangent hj hx he
-  let ev : (RingHom.ker e).Cotangent →ₗ[k] (I → k) := LinearMap.pi fun j ↦ L (b j)
+  let ev : (RingHom.ker (e : A →+* k)).Cotangent →ₗ[k] (I → k) := LinearMap.pi fun j ↦ L (b j)
   have hev : Function.Surjective ev := by
     rw [← LinearMap.dualMap_injective_iff, injective_iff_map_eq_zero]
     intro φ hφ
@@ -448,7 +449,7 @@ theorem exists_dual_family [Finite I] : ∃ a : I → A, (∀ i, a i ∈ RingHom
     rw [LinearMap.pi_apply_eq_sum_univ, LinearMap.zero_apply]
     exact Finset.sum_eq_zero fun j _ ↦ by rw [show φ _ = c j from rfl, h3 j, smul_zero]
   choose w hw using fun i ↦ hev (Pi.single i 1)
-  choose a' ha' using fun i ↦ (RingHom.ker e).toCotangent_surjective (w i)
+  choose a' ha' using fun i ↦ (RingHom.ker (e : A →+* k)).toCotangent_surjective (w i)
   refine ⟨fun i ↦ (a' i : A), fun i ↦ (a' i).property, fun i j ↦ ?_⟩
   rw [tangentChartCoeff_eq_lieToDualCotangent he hj hx _ (a' i).property, Subtype.coe_eta, ha' i]
   have := congrFun (hw i) j
@@ -462,26 +463,29 @@ the derivations of a basis `(b_j)` of `Lie(G)` are `δ_ij` on them, every deriva
 with values in a `k`-algebra satisfies `D(a) = ∑_j D_{b_j}(a) D(a_j)`. -/
 theorem derivation_eq_sum {R : Type u} [CommRing R] (σ : k →+* R) (D : A →+ R)
     (hD : ∀ a a', D (a * a') = σ (e a) * D a' + σ (e a') * D a)
-    (hc : ∀ c, D (algebraMap k A c) = 0) (a : I → A) (ha : ∀ i, a i ∈ RingHom.ker e)
+    (hc : ∀ c, D (algebraMap k A c) = 0) (a : I → A) (ha : ∀ i, a i ∈ RingHom.ker (e : A →+* k))
     (hab : ∀ i j, tangentChartCoeff hj hx (b j) (a i) = if i = j then 1 else 0) (a' : A) :
     D a' = ∑ j, σ (tangentChartCoeff hj hx (b j) a') * D (a j) := by
+  have hker {x : A} (h : x ∈ RingHom.ker (e : A →+* k)) : e x = 0 := RingHom.mem_ker.1 h
   have hsmul (c : k) (a'' : A) : D (c • a'') = σ c * D a'' := by
     rw [Algebra.smul_def, hD, hc, AlgHom.commutes, mul_zero, add_zero]
     rfl
   set m := a' - algebraMap k A (e a') - ∑ j, tangentChartCoeff hj hx (b j) a' • a j
-  have hm : m ∈ RingHom.ker e := by
-    rw [RingHom.mem_ker]
+  have hm : m ∈ RingHom.ker (e : A →+* k) := by
+    rw [RingHom.mem_ker, AlgHom.coe_toRingHom]
     simp only [m, map_sub, map_sum, map_smul, AlgHom.commutes, Algebra.algebraMap_self,
       RingHom.id_apply, sub_self, zero_sub, neg_eq_zero]
-    exact Finset.sum_eq_zero fun j _ ↦ by rw [RingHom.mem_ker.1 (ha j), smul_zero]
-  have hcot : (RingHom.ker e).toCotangent ⟨m, hm⟩ = 0 := by
+    exact Finset.sum_eq_zero fun j _ ↦ by rw [hker (ha j), smul_zero]
+  have hcot : (RingHom.ker (e : A →+* k)).toCotangent ⟨m, hm⟩ = 0 := by
     rw [← Module.forall_dual_apply_eq_zero_iff k]
     intro φ
     obtain ⟨y, rfl⟩ := lieToDualCotangent_surjective hj hx he φ
     let f : Lie G →ₗ[k] k :=
-      LinearMap.applyₗ ((RingHom.ker e).toCotangent ⟨m, hm⟩) ∘ₗ lieToDualCotangent hj hx he
+      LinearMap.applyₗ ((RingHom.ker (e : A →+* k)).toCotangent ⟨m, hm⟩) ∘ₗ
+        lieToDualCotangent hj hx he
     have hf : f = 0 := b.ext fun i ↦ by
-      change lieToDualCotangent hj hx he (b i) ((RingHom.ker e).toCotangent ⟨m, hm⟩) = 0
+      change lieToDualCotangent hj hx he (b i)
+        ((RingHom.ker (e : A →+* k)).toCotangent ⟨m, hm⟩) = 0
       rw [← tangentChartCoeff_eq_lieToDualCotangent he hj hx _ hm]
       simp only [m, map_sub, map_sum, map_smul, tangentChartCoeff_algebraMap, sub_zero,
         smul_eq_mul, hab, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
@@ -492,7 +496,7 @@ theorem derivation_eq_sum {R : Type u} [CommRing R] (σ : k →+* R) (D : A →+
     rw [pow_two] at hz
     refine Submodule.mul_induction_on (C := fun z ↦ D z = 0) hz (fun p hp q hq ↦ ?_)
       (fun p q hp hq ↦ ?_)
-    · rw [hD, RingHom.mem_ker.1 hp, RingHom.mem_ker.1 hq, map_zero, zero_mul, zero_mul, add_zero]
+    · rw [hD, hker hp, hker hq, map_zero, zero_mul, zero_mul, add_zero]
     · rw [map_add, hp, hq, add_zero]
   simp only [m, map_sub, map_sum, hsmul, hc, sub_zero] at hsq
   exact sub_eq_zero.1 hsq
@@ -509,13 +513,14 @@ end Chart
 /-- The cotangent space `I/I²` of a noetherian `k`-algebra at a `k`-point is finite-dimensional:
 it is finite over `A`, and `A` acts on it through the point. -/
 theorem _root_.AlgHom.finite_cotangent_ker {A : Type u} [CommRing A] [Algebra k A]
-    [IsNoetherianRing A] (e : A →ₐ[k] k) : Module.Finite k (RingHom.ker e).Cotangent := by
-  set I := RingHom.ker e
+    [IsNoetherianRing A] (e : A →ₐ[k] k) :
+    Module.Finite k (RingHom.ker (e : A →+* k)).Cotangent := by
+  set I := RingHom.ker (e : A →+* k)
   have hsmul (c : A) (w : I.Cotangent) : c • w = e c • w := by
     obtain ⟨y, rfl⟩ := I.toCotangent_surjective w
     have hc : c - algebraMap k A (e c) ∈ I := by
-      rw [RingHom.mem_ker, map_sub, AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply,
-        sub_self]
+      rw [RingHom.mem_ker, AlgHom.coe_toRingHom, map_sub, AlgHom.commutes,
+        Algebra.algebraMap_self, RingHom.id_apply, sub_self]
     rw [← algebraMap_smul A (e c), ← sub_eq_zero, ← sub_smul, ← map_smul,
       Ideal.toCotangent_eq_zero, pow_two]
     exact Ideal.mul_mem_mul hc y.property
