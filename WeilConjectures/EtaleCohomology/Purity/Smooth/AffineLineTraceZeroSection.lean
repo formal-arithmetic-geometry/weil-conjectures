@@ -1,0 +1,103 @@
+/-
+Copyright (c) 2026 Claude. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Claude
+-/
+module
+
+public import WeilConjectures.AlgebraicGeometry.ForgetSupportsComposition
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.AffineLineTrace
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.Orientation
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.ProjectiveLineSwapTrace
+public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekCompIsoUnit
+
+/-!
+# The trace map of the affine line on the zero section
+
+Let `p : 𝔸¹_S ⟶ S` be the affine line, `s : V(t) ⟶ 𝔸¹_S` its zero section and `e = s ≫ p`, an
+isomorphism. We compute the trace map `Tr_p` (`AlgebraicGeometry.Etale.affineLineTrace`) on the
+Gysin map `Rs_! Λ ⟶ Λ(1)[2]` of the zero section, the orientation `pur_s`
+(`AlgebraicGeometry.Etale.affineLineOrientation`) followed by the counit of `Rs_! ⊣ Rs^!`.
+
+## Main statements
+-/
+
+@[expose] public section
+
+universe u
+
+open CategoryTheory Limits
+
+open scoped CategoryTheory.Functor
+
+namespace AlgebraicGeometry
+
+open Scheme
+
+namespace Etale
+
+variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ] [HasKummerClass Λ]
+  [HasKummerClass.IsNormalized Λ] (S : Scheme.{u}) [HasInvertibleExponent Λ S]
+  [HasCompactification (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+    {AffineSpace.coord S (ULift.up 0)} ≫ (𝔸(ULift.{u} (Fin 1); S) ↘ S))]
+
+instance isIso_zeroLocusSubschemeι_comp_affineSpace :
+    IsIso (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+      {AffineSpace.coord S (ULift.up 0)} ≫ (𝔸(ULift.{u} (Fin 1); S) ↘ S)) :=
+  inferInstanceAs (IsIso (AffineSpace.zeroSectionIsoZeroLocusSubscheme (ULift.{u} (Fin 1)) S
+    (s := {AffineSpace.coord S (ULift.up 0)}) Set.range_unique).inv)
+
+/-- **The composition isomorphism and the compactification of the affine line, after forgetting
+supports.** For the zero section `s` of `p : 𝔸¹_S ⟶ S` and `e = s ≫ p`, the composite
+
+`R(e)_* ≅ R(e)_! ≅ Rp_! Rs_! ≅ Rq_* Dj_! Rs_! ⟶ Rp_* Rs_!`
+
+of the forget-supports isomorphism of `e`, the composition isomorphism, the identification of
+`Rp_!` with the compactification `𝔸¹_S ⊆ ℙ¹_S` and its forget-supports map is the composition
+isomorphism `R(e)_* ≅ Rp_* Rs_*` followed by the inverse of the forget-supports isomorphism of `s`.
+-/
+theorem affineLineZeroSection_forgetSupports :
+    inv ((compactificationForgetSupports (ModuleCat.{u + 1} Λ) (HasCompactification.compactification
+        (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)} ≫
+          (𝔸(ULift.{u} (Fin 1); S) ↘ S)))).app (constantComplex Λ _)) ≫
+      (rightDerivedLowerShriekCompIso Λ
+        (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)})
+        (𝔸(ULift.{u} (Fin 1); S) ↘ S)).hom.app _ ≫
+      (rightDerivedLowerShriekIso Λ (sfAffineLineCompactification S)).inv.app _ ≫
+      (compactificationForgetSupports (ModuleCat.{u + 1} Λ) (sfAffineLineCompactification S)).app _ =
+    (rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) _ _ _ rfl).inv.app _ ≫
+      (R((𝔸(ULift.{u} (Fin 1); S) ↘ S)_*[ModuleCat.{u + 1} Λ])).map
+        (inv ((compactificationForgetSupports (ModuleCat.{u + 1} Λ) (HasCompactification.compactification
+          (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+            {AffineSpace.coord S (ULift.up 0)}))).app (constantComplex Λ _))) := by
+  have h₂ := rightDerivedLowerShriekOfCompactificationIso_hom_app_comp_toLowerStar Λ
+    (sfAffineLineCompactification S)
+    (HasCompactification.compactification (𝔸(ULift.{u} (Fin 1); S) ↘ S))
+    ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+      {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).obj (constantComplex Λ _))
+  have h₂' : (rightDerivedLowerShriekIso Λ (sfAffineLineCompactification S)).inv.app
+        ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+          {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).obj (constantComplex Λ _)) ≫
+      (compactificationForgetSupports (ModuleCat.{u + 1} Λ) (sfAffineLineCompactification S)).app
+        ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+          {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).obj (constantComplex Λ _)) =
+      (compactificationForgetSupports (ModuleCat.{u + 1} Λ)
+        (HasCompactification.compactification (𝔸(ULift.{u} (Fin 1); S) ↘ S))).app
+        ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+          {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).obj (constantComplex Λ _)) := by
+    rw [← cancel_epi ((rightDerivedLowerShriekIso Λ (sfAffineLineCompactification S)).hom.app _),
+      Iso.hom_inv_id_app_assoc]
+    exact h₂.symm
+  have h₁ := rightDerivedLowerShriekCompIso_inv_app_comp_forgetSupports Λ
+    (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)})
+    (𝔸(ULift.{u} (Fin 1); S) ↘ S) (constantComplex Λ _)
+  rw [h₂', IsIso.inv_comp_eq, ← cancel_epi ((rightDerivedLowerShriekCompIso Λ
+      (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)})
+      (𝔸(ULift.{u} (Fin 1); S) ↘ S)).inv.app (constantComplex Λ _)),
+    Iso.inv_hom_id_app_assoc, reassoc_of% h₁]
+  simp only [Category.assoc, Iso.hom_inv_id_app_assoc, ← Functor.map_comp, IsIso.hom_inv_id,
+    CategoryTheory.Functor.map_id, Category.comp_id]
+
+end Etale
+
+end AlgebraicGeometry
