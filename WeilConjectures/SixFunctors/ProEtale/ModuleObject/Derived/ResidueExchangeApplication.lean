@@ -71,7 +71,7 @@ theorem isIso_map_baseChangeMap_app_of_isIso_map_scalarAmbientExchange
     (K : DerivedCategory (Modules Λ X))
     (h : IsIso ((D φ C).map ((scalarAmbientExchange Λ sq).app K))) :
     IsIso ((D φ C).map ((CondensedRing.baseChangeMap Λ sq.toCommSq).app K)) := by
-  rw [scalarAmbientExchange_eq_integralAmbient, CondensedRing.quotient_ambient_eq,
+  rw [← IntegralQuotient.ambient_eq_scalar, CondensedRing.quotient_ambient_eq,
     condensedAmbientExchange_eq_baseChangeMap] at h
   unfold F L at h
   exact h

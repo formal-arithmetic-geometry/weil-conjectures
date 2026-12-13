@@ -58,41 +58,7 @@ theorem condensedAmbientExchange_eq_baseChangeMap
   rw [Adjunction.exchangeRight_eq_mateEquiv]
   rfl
 
-/-- The scalar presentation agrees with the recorded ambient exchange. -/
-theorem scalarAmbientExchange_eq_integralAmbient
-    (R : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
-    [MonObj R] [IsCommMonObj R]
-    {X' X C Y : Scheme.{u}} {a : X' ⟶ X} {c : C ⟶ Y}
-    {f : X ⟶ Y} {f' : X' ⟶ C} (sq : ChosenCartesianSquare a f' f c) :
-    scalarAmbientExchange R sq = IntegralQuotient.ambient R sq := by
-  unfold scalarAmbientExchange IntegralQuotient.ambient
-  rfl
-
 attribute [local semireducible] L F adj
-
-/-- The recorded ambient exchange inherits invertibility from the concrete exchange. -/
-theorem isIso_integralAmbient_of_condensed
-    (R : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
-    [MonObj R] [IsCommMonObj R]
-    {X' X C Y : Scheme.{u}} {a : X' ⟶ X} {c : C ⟶ Y}
-    {f : X ⟶ Y} {f' : X' ⟶ C} (sq : ChosenCartesianSquare a f' f c)
-    (K : DerivedCategory (Modules R X))
-    (h : IsIso ((CondensedRing.condensedAmbientExchange R sq).app K)) :
-    IsIso ((IntegralQuotient.ambient R sq).app K) :=
-  (congrArg IsIso (congrArg (fun t ↦ t.app K)
-    (CondensedRing.quotient_ambient_eq R sq))).mpr h
-
-/-- The scalar presentation inherits invertibility from the recorded ambient exchange. -/
-theorem isIso_scalarAmbient_of_integral
-    (R : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
-    [MonObj R] [IsCommMonObj R]
-    {X' X C Y : Scheme.{u}} {a : X' ⟶ X} {c : C ⟶ Y}
-    {f : X ⟶ Y} {f' : X' ⟶ C} (sq : ChosenCartesianSquare a f' f c)
-    (K : DerivedCategory (Modules R X))
-    (h : IsIso ((IntegralQuotient.ambient R sq).app K)) :
-    IsIso ((scalarAmbientExchange R sq).app K) :=
-  (congrArg IsIso (congrArg (fun t ↦ t.app K)
-    (scalarAmbientExchange_eq_integralAmbient R sq))).mpr h
 
 /-- The scalar presentation inherits invertibility from the module-object base change map. -/
 theorem isIso_scalarAmbientExchange_app_of_baseChangeMap
@@ -103,8 +69,8 @@ theorem isIso_scalarAmbientExchange_app_of_baseChangeMap
     (K : DerivedCategory (Modules R X))
     (h : IsIso ((CondensedRing.baseChangeMap R sq.toCommSq).app K)) :
     IsIso ((scalarAmbientExchange R sq).app K) := by
-  refine isIso_scalarAmbient_of_integral R sq K (isIso_integralAmbient_of_condensed R sq K ?_)
-  rw [condensedAmbientExchange_eq_baseChangeMap]
+  rw [← IntegralQuotient.ambient_eq_scalar, CondensedRing.quotient_ambient_eq,
+    condensedAmbientExchange_eq_baseChangeMap]
   exact h
 
 /-- The module-object base change map is invertible where the scalar presentation of the
@@ -116,7 +82,7 @@ theorem isIso_baseChangeMap_app_of_scalarAmbientExchange
     (K : DerivedCategory (Modules R X))
     (h : IsIso ((scalarAmbientExchange R sq).app K)) :
     IsIso ((CondensedRing.baseChangeMap R sq.toCommSq).app K) := by
-  rw [scalarAmbientExchange_eq_integralAmbient, CondensedRing.quotient_ambient_eq,
+  rw [← IntegralQuotient.ambient_eq_scalar, CondensedRing.quotient_ambient_eq,
     condensedAmbientExchange_eq_baseChangeMap] at h
   unfold F L at h
   exact h

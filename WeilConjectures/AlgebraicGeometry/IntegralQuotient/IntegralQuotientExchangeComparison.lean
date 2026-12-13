@@ -138,7 +138,8 @@ attribute [local irreducible] ambient sectionSquare sectionExchange pullSection 
   sectionRectangleExchange
 
 omit [∀ T : Scheme.{u}, HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules Λ T)] in
-private theorem ambient_eq_scalar (sq : ChosenCartesianSquare h f' f g) :
+/-- The recorded ambient exchange is the scalar presentation of the ambient exchange. -/
+theorem ambient_eq_scalar (sq : ChosenCartesianSquare h f' f g) :
     ambient Λ sq = scalarAmbientExchange Λ sq := by
   delta ambient scalarAmbientExchange
   rfl
