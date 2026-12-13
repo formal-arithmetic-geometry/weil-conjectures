@@ -65,7 +65,7 @@ lemma polyToChartBasicOpen_C (i : ULift.{u} (Fin 2)) (g : k[X]) (c : k) :
     polyToChartBasicOpen k i g (C c) =
       (ProjectiveLine (Spec (.of k)) ↘ Spec (.of k)).specStructureMap _ c := by
   rw [polyToChartBasicOpen, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
-    RingEquiv.coe_toRingHom, polyEquivChart_apply, polyToChart, Polynomial.coe_eval₂RingHom,
+    RingHom.coe_coe, polyEquivChart_apply, polyToChart, Polynomial.coe_eval₂RingHom,
     Polynomial.eval₂_C, presheaf_map_chartConst]
   rfl
 
@@ -121,7 +121,7 @@ theorem isFreeGenerator_sectionsD_polyToChartBasicOpen_X (i : ULift.{u} (Fin 2))
     IsFreeGenerator ((ProjectiveLine (Spec (.of k)) ↘ Spec (.of k)).sectionsD _
       (polyToChartBasicOpen k i g X)) := by
   rw [polyToChartBasicOpen, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
-    RingEquiv.coe_toRingHom, polyEquivChart_apply, polyToChart, Polynomial.coe_eval₂RingHom,
+    RingHom.coe_coe, polyEquivChart_apply, polyToChart, Polynomial.coe_eval₂RingHom,
     Polynomial.eval₂_X, Scheme.Hom.sectionsD_map]
   exact (isFreeGenerator_sectionsD_coord k i).map _
 
