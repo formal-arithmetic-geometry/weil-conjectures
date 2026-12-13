@@ -88,7 +88,8 @@ private theorem sigma_isEquivalence : (sigma J s R a).IsEquivalence := by
   let : s.symm.functor.IsContinuous J J := inferInstanceAs (s.inverse.IsContinuous J J)
   let : s.symm.inverse.IsContinuous J J := inferInstanceAs (s.functor.IsContinuous J J)
   exact inferInstanceAs
-    (SheafOfModules.pushforwardPushforwardEquivalence s.symm c.hom ψ H₁ H₂).functor.IsEquivalence
+    (SheafOfModules.pushforwardPushforwardEquivalence s.symm c.hom ψ
+      (Sheaf.hom_ext H₁) (Sheaf.hom_ext H₂)).functor.IsEquivalence
 
 /-- Construction of the integer-labelled ringed site and its restriction equivalences. -/
 theorem siteRestriction [HasPullbacks C] : Nonempty (RestrictionPresentation J s R a) := by
