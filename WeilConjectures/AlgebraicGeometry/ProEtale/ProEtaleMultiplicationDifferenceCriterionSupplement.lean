@@ -227,7 +227,21 @@ private theorem module_equivalence
       (Category.id_comp (c.inv.hom.app U))).trans hc
   have : e.symm.functor.IsContinuous K J := inferInstanceAs (e.inverse.IsContinuous K J)
   have : e.symm.inverse.IsContinuous J K := inferInstanceAs (e.functor.IsContinuous J K)
-  exact ⟨SheafOfModules.pushforwardPushforwardEquivalence e.symm c.hom ψ H₁ H₂⟩
+  have := Functor.isContinuous_comp e.symm.inverse e.symm.functor J K J
+  have := Functor.isContinuous_comp e.symm.functor e.symm.inverse K J K
+  have := Functor.isContinuous_comp e.functor e.inverse J K J
+  have := Functor.isContinuous_comp e.inverse e.functor K J K
+  have H₁' : SheafOfModules.pushforwardIdHom R ≫
+      (Functor.sheafPushforwardContinuousNatTrans e.symm.counit RingCat J J).app R =
+        SheafOfModules.pushforwardCompHom ψ c.hom := by
+    ext U : 3
+    simpa using NatTrans.congr_app H₁ U
+  have H₂' : SheafOfModules.pushforwardCompHom c.hom ψ ≫
+      (Functor.sheafPushforwardContinuousNatTrans e.symm.unit RingCat K K).app S =
+        SheafOfModules.pushforwardIdHom S := by
+    ext U : 3
+    simpa using NatTrans.congr_app H₂ U
+  exact ⟨SheafOfModules.pushforwardPushforwardEquivalence e.symm c.hom ψ H₁' H₂'⟩
 
 private theorem conjugate_isIso_iff
     {B : Type*} [Category* B] {M N : B} (e : M ≅ N)

@@ -322,7 +322,7 @@ private def pieceAdjunction {X Y : Scheme.{t}} (j : Y ⟶ X) [IsOpenImmersion j]
     (inferInstance : WeaklyEtale j) trivial
   exact SheafOfModules.pushforwardPushforwardAdj adj (𝟙 _) (pieceRingMap j R)
     (by rfl) (by
-      ext U : 2
+      ext U : 3
       change R.obj.map _ ≫ R.obj.map _ = 𝟙 _
       change R.obj.map (adj.counit.app (((MorphismProperty.Over.map ⊤
           (inferInstance : WeaklyEtale j)).obj U.unop))).op ≫

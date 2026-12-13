@@ -217,8 +217,30 @@ private noncomputable def finiteTensorModelEquivalence (X : Scheme.{u})
     infer_instance
   exact SheafOfModules.pushforwardPushforwardEquivalence
     (AsSmall.equiv.{u, u + 1, u + 1} (C := X.ProEt)) (𝟙 A) (𝟙 B)
-    (by ext U; dsimp [AsSmall.equiv]; erw [B.obj.map_id]; rfl)
-    (by ext U; dsimp [AsSmall.equiv]; erw [A.obj.map_id]; rfl)
+    (by
+      ext U x
+      simp only [ObjectProperty.FullSubcategory.comp_hom, SheafOfModules.pushforwardIdHom_hom,
+        Functor.sheafPushforwardContinuousNatTrans_app_hom, ObjectProperty.ι_obj,
+        NatTrans.comp_app, PresheafOfModules.pushforwardIdHom_app, Functor.whiskerRight_app,
+        Functor.op_obj, Functor.id_obj, Opposite.op_unop, Functor.comp_obj, NatTrans.op_app,
+        Functor.sheafPushforwardContinuous_obj_obj_map, Quiver.Hom.unop_op, AsSmall.down_map,
+        Category.id_comp, SheafOfModules.pushforwardCompHom_hom,
+        ObjectProperty.FullSubcategory.id_hom, PresheafOfModules.pushforwardCompHom_app,
+        NatTrans.id_app, Category.comp_id]
+      erw [A.obj.map_id]
+      rfl)
+    (by
+      ext U x
+      simp only [ObjectProperty.FullSubcategory.comp_hom, SheafOfModules.pushforwardCompHom_hom,
+        ObjectProperty.ι_obj, ObjectProperty.FullSubcategory.id_hom,
+        Functor.sheafPushforwardContinuousNatTrans_app_hom, NatTrans.comp_app,
+        PresheafOfModules.pushforwardCompHom_app, Functor.comp_obj, Functor.op_obj,
+        NatTrans.id_app, Category.id_comp, Functor.whiskerRight_app, Functor.id_obj,
+        Opposite.op_unop, NatTrans.op_app, RingCat.hom_comp, RingHom.coe_comp, Function.comp_apply,
+        SheafOfModules.pushforwardIdHom_hom, PresheafOfModules.pushforwardIdHom_app,
+        RingCat.hom_id]
+      erw [A.obj.map_id]
+      rfl)
 
 private noncomputable def finiteTensorScalarEquivalence (X : Scheme.{u})
     {A B : Sheaf (ProEt.topology X) RingCat.{u + 1}} (rc : A ≅ B) :
@@ -235,17 +257,31 @@ private noncomputable def finiteTensorScalarEquivalence (X : Scheme.{u})
     (J := ProEt.topology X) (K := ProEt.topology X) (S := A) (R := B)
     (CategoryTheory.Equivalence.refl (C := X.ProEt)) rc.hom rc.inv
     (by
-      apply NatTrans.ext
-      funext U
-      dsimp [CategoryTheory.Equivalence.refl]
-      erw [B.obj.map_id]
-      exact congrArg (fun q ↦ q.hom.app U) rc.inv_hom_id.symm)
+      ext U x
+      have h := congrArg (fun q ↦ RingCat.Hom.hom (q.hom.app U) x) rc.inv_hom_id
+      simp only [CategoryTheory.Equivalence.refl, Equivalence.Equivalence_mk'_counit,
+        Iso.refl_hom, ObjectProperty.FullSubcategory.comp_hom,
+        SheafOfModules.pushforwardIdHom_hom, Functor.sheafPushforwardContinuousNatTrans_app_hom,
+        NatTrans.op_id, ObjectProperty.ι_obj, NatTrans.comp_app,
+        PresheafOfModules.pushforwardIdHom_app, Functor.whiskerRight_app, Functor.op_obj,
+        Functor.id_obj, Opposite.op_unop, Functor.comp_obj, NatTrans.id_app,
+        CategoryTheory.Functor.map_id, Category.id_comp, RingCat.hom_id,
+        SheafOfModules.pushforwardCompHom_hom, PresheafOfModules.pushforwardCompHom_app,
+        RingCat.hom_comp, RingHom.coe_comp, Function.comp_apply]
+      exact h.symm)
     (by
-      apply NatTrans.ext
-      funext U
-      dsimp [CategoryTheory.Equivalence.refl]
-      erw [A.obj.map_id, Category.comp_id]
-      exact congrArg (fun q ↦ q.hom.app U) rc.hom_inv_id)
+      ext U x
+      have h := congrArg (fun q ↦ RingCat.Hom.hom (q.hom.app U) x) rc.hom_inv_id
+      simp only [CategoryTheory.Equivalence.refl, Equivalence.Equivalence_mk'_unit, Iso.refl_hom,
+        ObjectProperty.FullSubcategory.comp_hom, SheafOfModules.pushforwardCompHom_hom,
+        ObjectProperty.ι_obj, Functor.sheafPushforwardContinuousNatTrans_app_hom,
+        NatTrans.op_id, NatTrans.comp_app, PresheafOfModules.pushforwardCompHom_app,
+        Functor.comp_obj, Functor.op_obj, Functor.id_obj, Opposite.op_unop,
+        Functor.whiskerRight_app, NatTrans.id_app, CategoryTheory.Functor.map_id,
+        Category.assoc, RingCat.hom_comp, RingHom.coe_comp, Function.comp_apply,
+        SheafOfModules.pushforwardIdHom_hom, PresheafOfModules.pushforwardIdHom_app,
+        RingCat.hom_id]
+      exact h)
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in

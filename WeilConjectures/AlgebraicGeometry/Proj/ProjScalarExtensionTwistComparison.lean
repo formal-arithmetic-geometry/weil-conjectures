@@ -155,7 +155,7 @@ private theorem scalarExtension_irrelevant_le
   induction hb using Submodule.span_induction with
   | mem x hx =>
       obtain ⟨a, ha, rfl⟩ := hx
-      exact Ideal.mem_map_of_mem ψ (HomogeneousIdeal.mem_irrelevant_of_mem 𝒜 hn ha)
+      exact Ideal.mem_map_of_mem (ψ : A →+* B) (HomogeneousIdeal.mem_irrelevant_of_mem 𝒜 hn ha)
   | zero => exact Ideal.zero_mem _
   | add x y hx hy ihx ihy => exact Ideal.add_mem _ ihx ihy
   | smul s x hx ih =>

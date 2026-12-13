@@ -146,8 +146,12 @@ private noncomputable def modelModuleEquivalence (Z : Scheme.{t})
     (S := R)
     (R := (modelEquivalence.{t, u} Z RingCat.{max u (t + 1)}).inverse.obj R)
     (𝟙 _) (𝟙 _)
-    (by ext : 2; exact R.obj.map_id _)
-    (by ext : 2; exact R.obj.map_id _)
+    (by
+      ext : 3
+      exact (Category.id_comp _).trans ((R.obj.map_id _).trans (Category.id_comp _).symm))
+    (by
+      ext : 3
+      exact (Category.id_comp _).trans (R.obj.map_id _))
 
 private noncomputable def modelForgetIso (Z : Scheme.{t})
     (R : Sheaf (ProEt.topology Z) RingCat.{max u (t + 1)}) :
