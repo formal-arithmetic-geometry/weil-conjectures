@@ -173,7 +173,7 @@ theorem leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso_hom_app_comp_
       ρ continuous_of_discreteTopology) f).symm
     (upperStarRestrictScalarsIso ρ.ulift f)
     (Iso.ext (NatTrans.ext (funext fun M ↦ by simpa using h M))) K
-  simp only [Functor.mapDerivedCategorySquareIso_symm, Iso.symm_inv, Iso.symm_hom] at key
+  simp only [Functor.mapDerivedCategorySquareIso_symm, Iso.symm_hom] at key
   rw [show Functor.mapDerivedCategorySquareIso (finiteCoefficientModEquivalenceComapIso Y ρ) =
       finiteCoefficientDerivedEquivalenceComapIso Y ρ from rfl,
     show Functor.mapDerivedCategorySquareIso (finiteCoefficientModEquivalenceComapIso X ρ) =
