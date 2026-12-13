@@ -59,11 +59,13 @@ theorem popescu_partial_chart_polynomial (R : Type a) (Cbar : Type c)
   dsimp only
   let I := Ideal.span (Set.range F)
   let S := MvPolynomial (Fin (d.n + d.m)) R ⧸ I
+  let : CommRing S := Ideal.Quotient.commRing I
   let J : Ideal d.polynomial := Ideal.span (Set.range (fun i : Fin d.m ⊕ Fin d.m ↦
     match i with
     | .inl j => d.equation (.inl j)
     | .inr l => d.equation (.inr (k, l))))
   let Dk := ULift.{0} (d.polynomial ⧸ J)
+  let : CommRing Dk := ULift.commRing
   let ren := MvPolynomial.renameEquiv R (finSumFinEquiv :
     Fin d.n ⊕ Fin d.m ≃ Fin (d.n + d.m))
   let q : d.polynomial →ₐ[R] S := (Ideal.Quotient.mkₐ R I).comp ren.toAlgHom
@@ -155,9 +157,10 @@ theorem popescu_partial_chart_polynomial (R : Type a) (Cbar : Type c)
   have hf : Function.Surjective f :=
     Algebra.TensorProduct.map_surjective (AlgHom.id B B) φ Function.surjective_id hφ
   have hker : ∀ x, f x = 0 → algebraMap A L x = 0 := by
-    have hmap : RingHom.ker f = (RingHom.ker φ).map inc :=
+    have hmap : RingHom.ker (f : A →+* B ⊗[R] Dk) =
+        (RingHom.ker (φ : S →+* Dk)).map (inc : S →+* A) :=
       Algebra.TensorProduct.lTensor_ker (A := B) φ hφ
-    have hle : RingHom.ker f ≤ RingHom.ker (algebraMap A L) := by
+    have hle : RingHom.ker (f : A →+* B ⊗[R] Dk) ≤ RingHom.ker (algebraMap A L) := by
       rw [hmap, Ideal.map_le_iff_le_comap]
       intro x hx
       obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective x
