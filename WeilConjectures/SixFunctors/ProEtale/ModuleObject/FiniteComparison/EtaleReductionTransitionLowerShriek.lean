@@ -26,45 +26,17 @@ This file shows:
   (`Etale.derivedExtendScalarsLowerShriekIsoOfIsOpenImmersion`), as soon as the reduction
   comparisons of the pullback `j^*` (`etaleReductionUpperStarIso`) are compatible with `β` and
   with the commutation of `Ψ` with `Lj^*`
-  (`ProEtale.CondensedRing.map_etaleReductionLowerShriekIsoOfIsOpenImmersion_inv_app_comp_of_upperStar`);
+  (`map_etaleReductionLowerShriekIsoOfIsOpenImmersion_inv_app_comp_of_upperStar`);
 * compatibility is preserved by composition
   (`ProEtale.CondensedRing.map_etaleReductionLowerShriekIsoOfComp_inv_app_comp`), hence holds for
   the comparison `etaleReductionLowerShriekIsoOfCompactification` of a compactification
   `f = p ∘ i` as soon as it holds for `i` and for the proper `p`
-  (`ProEtale.CondensedRing.map_etaleReductionLowerShriekIsoOfCompactification_inv_app_comp_of_upperStar`).
+  (`map_etaleReductionLowerShriekIsoOfCompactification_inv_app_comp_of_upperStar`).
 
 The arguments are computations in plain categories:
 `CategoryTheory.app_comp_map_app_comp_eq_of_mateEquiv` (the converse of
 `CategoryTheory.mateEquiv_app_comp_mateEquiv_app_comp_eq`) and
 `CategoryTheory.TwoSquare.map_app_comp_app_eq_hComp`.
--/
-# The change of level of the reduction comparisons for `Rf_!`
-
-Write `red_m` for the reduction modulo `ℓᵐ` of bounded constructible `𝒪_E`-complexes read on the
-étale site (`ProEtale.CondensedRing.etaleReduction`), `β : Ψ(red_{n+1} K) ≅ red_n K`
-(`ProEtale.CondensedRing.etaleReductionExtendScalarsIso`) for the change of level
-`Ψ = - ⊗ᴸ_{𝒪_E ⧸ ℓⁿ⁺¹} 𝒪_E ⧸ ℓⁿ`, and `γ_f : Rf_! ⋙ red ≅ red ⋙ Rf_!` for the reduction
-comparisons of `Rf_!`. Given a comparison `d : Ψ ⋙ Rf_! ⟶ Rf_! ⋙ Ψ`, say that `γ_f` is
-*compatible with the change of level* if, for every `M`,
-`d ≫ Ψ(γ_f⁻¹) ≫ β = Rf_!(β) ≫ γ_f⁻¹` (at levels `n + 1` and `n`).
-
-This file shows:
-
-* for an open immersion `j`, `γ_j` (`etaleReductionLowerShriekIsoOfIsOpenImmersion`) is
-  compatible with the change of level for the transpose of the commutation of `Ψ` with
-  `Rj^! ≅ Lj^*` (`Etale.derivedExtendScalarsLowerShriekSquareOfIsOpenImmersion`), as soon as the
-  reduction comparisons of the pullback `j^*` (`etaleReductionUpperStarIso`) are compatible with
-  `β` and with the commutation of `Ψ` with `Lj^*`
-  (`ProEtale.CondensedRing.map_etaleReductionLowerShriekIsoOfIsOpenImmersion_inv_app_of_upperStar`);
-* compatibility is preserved by composition
-  (`ProEtale.CondensedRing.map_etaleReductionLowerShriekIsoOfComp_inv_app`), hence holds for the
-  comparison `etaleReductionLowerShriekIsoOfCompactification` of a compactification
-  `f = p ∘ j` as soon as it holds for `j` and for the proper `p`.
-
-The arguments are computations in plain categories:
-`CategoryTheory.app_comp_map_app_comp_eq_of_mateEquiv` (the converse of
-`CategoryTheory.mateEquiv_app_comp_mateEquiv_app_comp_eq`) and
-`CategoryTheory.TwoSquare.app_comp_map_app_comp_eq_vComp`.
 -/
 
 @[expose] public section
