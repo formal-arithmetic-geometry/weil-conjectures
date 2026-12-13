@@ -410,9 +410,7 @@ private theorem completedScalarChainComparison_isIso
   have h1 : IsIso ((completedScalarComparison_existsUnique l E L ι Y).exists.choose.app
       (DerivedCategory.Q.obj P.obj)) :=
     ((finiteFreeCompletedScalarComparison l E L ι Y).2.1 _ hc).1
-  have h2 : IsIso (completedScalarCounit l E L ι Y P.obj) :=
-    (completedScalarChangeData l E L ι Y).choose_spec.choose_spec.choose_spec.choose_spec.2.2
-      |>.choose_spec.choose_spec.2.2 P.obj P.property.1
+  have h2 := isIso_completedScalarCounit l E L ι Y P.obj P.property.1
   have h3 := IsIso.comp_isIso' h1
     (inferInstance : IsIso ((integralScalarExtensionComparisonOfUniverses l E L ι Y).hom.app P))
   rw [h] at h3

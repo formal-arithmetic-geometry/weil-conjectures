@@ -933,6 +933,14 @@ private theorem completedScalarCochainModel_counit
       completedScalarCounit l E L ι Y P := by
   rfl
 
+/-- The universal counit is invertible on K-flat complexes. -/
+theorem isIso_completedScalarCounit (P : CochainComplex (integralTowerModules l E Y) ℤ)
+    (hP : CochainComplex.IsKFlatIndependentCoefficients
+      (R := completedIntegralCommRingSheafUnrestricted l E Y) P) :
+    IsIso (completedScalarCounit l E L ι Y P) := by
+  rw [← completedScalarCochainModel_counit l E L ι Y]
+  exact (completedScalarCochainModel l E L ι Y).computes P hP
+
 private theorem localization_descent_with_comparison
     {C D H : Type*} [Category C] [Category D] [Category H]
     (Λ : C ⥤ D) (W : MorphismProperty C) [Λ.IsLocalization W]
