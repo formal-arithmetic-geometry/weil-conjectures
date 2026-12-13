@@ -467,8 +467,8 @@ noncomputable def openSliceEquivalence {X : Scheme.{u}} (U : X.ProEt)
        naturality := fun _ _ _ ↦ rfl }⟩
     ⟨{ app := fun _ ↦ 𝟙 _
        naturality := fun _ _ _ ↦ rfl }⟩
-    (by ext V : 2; exact ((latticeModuleRing U.left T).obj.map_id V).trans rfl)
-    (by ext V : 2; exact (((latticeModuleRing X T).over U).obj.map_id V).trans (by simp))
+    (by ext V : 3; exact ((latticeModuleRing U.left T).obj.map_id V).trans rfl)
+    (by ext V : 3; exact (((latticeModuleRing X T).over U).obj.map_id V).trans (by simp))
 
 
 set_option backward.isDefEq.respectTransparency false in
@@ -589,7 +589,7 @@ private theorem nonempty_continuousRestriction_iso_pull {X : Scheme.{u}} (U : X.
       simp only [a]
       exact pullback.lift_fst _ _ _
     exact congrArg (fun g ↦ s.down (g x)) h
-  let d := SheafOfModules.pushforwardPushforwardAdj a φ ψ H₁ H₂
+  let d := SheafOfModules.pushforwardPushforwardAdj a φ ψ (by ext1; exact H₁) (by ext1; exact H₂)
   let adj := Scheme.proEtaleRingModuleAdjunction U.hom (latticeCoefficientSheaf X E)
     (latticeCoefficientSheaf U.left E) (asIso (continuousCoefficientInverseImageMap U.hom E))
   have hψ : SheafOfModules.pushforward.{u + 1} ψ ≅ Scheme.proEtaleRingModuleDirectImage U.hom
