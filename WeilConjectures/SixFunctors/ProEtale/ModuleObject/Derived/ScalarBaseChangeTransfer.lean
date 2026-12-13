@@ -12,10 +12,10 @@ public import WeilConjectures.AlgebraicGeometry.InternalPullNormalizationExisten
 public import WeilConjectures.AlgebraicGeometry.IntegralQuotient.IntegralQuotientExchangeComparison
 public import WeilConjectures.CategoryTheory.RingedSiteModulesGrothendieckOfUniverses
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Localizing
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Finite.FiniteCoefficientProperFormulaTools
 import WeilConjectures.AlgebraicGeometry.CanonicalCoefficientTensorNormalization
 import WeilConjectures.CategoryTheory.Adjunction.ExchangeRightPaste
 import WeilConjectures.Tactic.TransportExact
-import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Finite.FiniteCoefficientProperFormulaTools
 
 /-!
 # Transfer of base change along a change of coefficients
@@ -123,17 +123,7 @@ theorem isIso_baseChangeMap_app_of_scalarAmbientExchange
 
 end ExchangeIdentification
 
-/-- The section derived category of module objects over a commutative condensed ring. -/
-@[instance_reducible]
-noncomputable def hasDerivedCategoryModules
-    (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
-    [MonObj Λ] [IsCommMonObj Λ] (T : Scheme.{u}) :
-    HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules Λ T) :=
-  @HasDerivedCategory.ofIsGrothendieckAbelian _ _ _
-    (SheafOfModules.isGrothendieckAbelianOfUniverses.{u + 1, u, u + 1, 0}
-      (Scheme.ProEt.topology T) _)
-
-attribute [local instance] hasDerivedCategoryModules
+attribute [local instance] CondensedRing.hasDerivedCategoryModules
 
 open CondensedRing
 
@@ -186,7 +176,7 @@ lemma isIso_rho_app_of_isDualizable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
 /-- The internal derived scalar extension is the left derived functor of the extension of
 scalars. -/
-lemma D_eq (X : Scheme.{u}) :
+lemma D_eq_leftDerivedFunctor (X : Scheme.{u}) :
     D φ X = (Mod.extendScalars (coefficientMap φ X)).leftDerivedFunctor := by
   unfold D
   rfl
@@ -236,7 +226,7 @@ theorem isIso_baseChangeMap_app_derivedExtendScalars
     (isIso_scalarAmbientExchange_app_of_baseChangeMap Λ sq K (by transport_exact hK))
     (isIso_rho_app_of_isIso_projectionMap φ p K hp)
     (isIso_rho_app_of_isIso_projectionMap φ p' _ (hL ▸ hp'))
-  rw [← D_eq φ X]
+  rw [← D_eq_leftDerivedFunctor φ X]
   have h := isIso_baseChangeMap_app_of_scalarAmbientExchange Λ' sq _ hs
   transport_exact h
 

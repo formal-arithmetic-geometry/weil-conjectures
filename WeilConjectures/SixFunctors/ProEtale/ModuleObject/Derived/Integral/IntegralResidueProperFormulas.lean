@@ -113,7 +113,7 @@ attribute [local instance] finiteProperCache1 finiteProperCache2 finiteProperCac
   finiteProperCache8 finiteProperCache9 finiteProperCache10 finiteProperCache11
   finiteProperCache12
 
-attribute [local instance] sectionDerived modulesClosed modulesSymmetric modulesFlat
+attribute [local instance] hasDerivedCategoryModules modulesClosed modulesSymmetric modulesFlat
 
 -- Compare canonical derived maps without expanding their resolving constructions.
 private theorem quotient_formulas

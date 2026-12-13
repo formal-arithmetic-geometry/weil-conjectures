@@ -203,6 +203,18 @@ private meta def coefficientCongrGoal : TacticM Unit := do
     goal.assign (← mkEqOfHEq h)
     return []
 
+/-- The section derived category of module objects over a commutative condensed ring. -/
+@[instance_reducible]
+noncomputable def hasDerivedCategoryModules
+    (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
+    [MonObj Λ] [IsCommMonObj Λ] (T : Scheme.{u}) :
+    HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules Λ T) :=
+  @HasDerivedCategory.ofIsGrothendieckAbelian _ _ _
+    (SheafOfModules.isGrothendieckAbelianOfUniverses.{u + 1, u, u + 1, 0}
+      (Scheme.ProEt.topology T) _)
+
+attribute [local instance] hasDerivedCategoryModules
+
 section Helpers
 
 attribute [local semireducible] L F adj IntegralQuotient.actualProjection
@@ -214,14 +226,6 @@ attribute [local instance] finiteProperCache1 finiteProperCache2 finiteProperCac
   finiteProperCache4 finiteProperCache5 finiteProperCache6 finiteProperCache7
   finiteProperCache8 finiteProperCache9 finiteProperCache10 finiteProperCache11
   finiteProperCache12
-
-private instance sectionDerived
-    (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
-    [MonObj Λ] [IsCommMonObj Λ] (T : Scheme.{u}) :
-    HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules Λ T) :=
-  @HasDerivedCategory.ofIsGrothendieckAbelian _ _ _
-    (SheafOfModules.isGrothendieckAbelianOfUniverses.{u + 1, u, u + 1, 0}
-      (Scheme.ProEt.topology T) _)
 
 private noncomputable instance modulesClosed
     (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
