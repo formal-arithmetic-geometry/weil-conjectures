@@ -68,7 +68,7 @@ private noncomputable def polynomial_fiber_equiv_quotient
         Algebra.TensorProduct.includeRight.comp φ := by
       ext i
       simp
-    exact .trans_eq (by intro; aesop) congr(RingHom.ker $hh).symm
+    exact .trans_eq (by intro; aesop) congr(RingHom.ker (AlgHom.toRingHom $hh)).symm
   · apply Ideal.Quotient.algHom_ext
     ext i
     simp [Ibar, k, Ideal.Quotient.liftₐ]
