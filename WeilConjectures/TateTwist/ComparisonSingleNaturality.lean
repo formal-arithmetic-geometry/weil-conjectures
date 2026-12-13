@@ -30,10 +30,6 @@ namespace AlgebraicGeometry.ProEtale
 
 open Scheme
 
--- The instance `IsGrothendieckAbelian (ModuleCat Λ)` of the definition of
--- `rightDerivedComparisonLowerStarSingleFunctorIso`.
-attribute [local instance 20000] instIsGrothendieckAbelianModuleCat
-
 variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] (φ : Λ →+* Λ') (X : Scheme.{u})
 
 /-- The naturality of `Rν_* ν^* S ≅ S` (`rightDerivedComparisonLowerStarSingleFunctorIso`) in the
