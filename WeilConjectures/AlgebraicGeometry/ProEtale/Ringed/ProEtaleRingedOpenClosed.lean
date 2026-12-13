@@ -175,8 +175,31 @@ private noncomputable def proEtaleModuleModelEquivalence (X : Scheme.{u})
     infer_instance
   exact SheafOfModules.pushforwardPushforwardEquivalence
     (AsSmall.equiv.{u, u + 1, u + 1} (C := X.ProEt)) (𝟙 A) (𝟙 B)
-    (by ext U; dsimp [AsSmall.equiv]; erw [B.obj.map_id]; rfl)
-    (by ext U; dsimp [AsSmall.equiv]; erw [A.obj.map_id]; rfl)
+    (by
+      ext U x
+      simp only [ObjectProperty.FullSubcategory.comp_hom, SheafOfModules.pushforwardIdHom_hom,
+        Functor.sheafPushforwardContinuousNatTrans_app_hom, ObjectProperty.ι_obj,
+        NatTrans.comp_app, PresheafOfModules.pushforwardIdHom_app, Functor.whiskerRight_app,
+        Functor.op_obj, Functor.id_obj, op_unop, Functor.comp_obj, NatTrans.op_app,
+        Functor.sheafPushforwardContinuous_obj_obj_map, Quiver.Hom.unop_op, AsSmall.down_map,
+        Category.id_comp, SheafOfModules.pushforwardCompHom_hom,
+        ObjectProperty.FullSubcategory.id_hom, PresheafOfModules.pushforwardCompHom_app,
+        NatTrans.id_app, Category.comp_id]
+      erw [A.obj.map_id]
+      rfl)
+    (by
+      ext U x
+      simp only [ObjectProperty.FullSubcategory.comp_hom, SheafOfModules.pushforwardCompHom_hom,
+        ObjectProperty.ι_obj, ObjectProperty.FullSubcategory.id_hom,
+        Functor.sheafPushforwardContinuousNatTrans_app_hom, NatTrans.comp_app,
+        PresheafOfModules.pushforwardCompHom_app, Functor.comp_obj, Functor.op_obj,
+        NatTrans.id_app, Category.id_comp, Functor.whiskerRight_app, Functor.id_obj, op_unop,
+        NatTrans.op_app, RingCat.hom_comp, RingHom.coe_comp, Function.comp_apply,
+        SheafOfModules.pushforwardIdHom_hom, PresheafOfModules.pushforwardIdHom_app,
+        RingCat.hom_id]
+      erw [A.obj.map_id]
+      rfl)
+
 
 set_option backward.isDefEq.respectTransparency false in
 private noncomputable def ringedInverseImageAdjunction {X Y : Scheme.{u}} (f : X ⟶ Y)
