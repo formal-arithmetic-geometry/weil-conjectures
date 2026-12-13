@@ -31,7 +31,7 @@ lemma RingHom.Flat.of_pure_ker_of_surjective {A B : Type*} [CommRing A] [CommRin
     {f : A →+* B} (hsurj : Function.Surjective f) (h : (RingHom.ker f).Pure) :
     f.Flat := by
   algebraize [f]
-  have : Module.Flat A (A ⧸ RingHom.ker (Algebra.ofId A B)) := h
+  have : Module.Flat A (A ⧸ RingHom.ker (Algebra.ofId A B : A →+* B)) := h
   exact .of_linearEquiv (Ideal.quotientKerAlgEquivOfSurjective
     (f := Algebra.ofId A B) hsurj).symm.toLinearEquiv
 

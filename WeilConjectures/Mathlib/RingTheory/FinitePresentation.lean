@@ -45,7 +45,7 @@ theorem exists_fg_subalgebra_isPushout
     exact Algebra.subset_adjoin⟩
   let B₀ := P.ModelOfHasCoeffs A₀
   let f : B₀ →ₐ[A₀] B := Ideal.Quotient.liftₐ _ (aeval P.val) fun a ha ↦
-    (Ideal.span_le (I := RingHom.ker (aeval (R := A₀) P.val))).mpr
+    RingHom.mem_ker.mp <| (Ideal.span_le (I := RingHom.ker (aeval (R := A₀) P.val : _ →+* B))).mpr
       (Set.range_subset_iff.mpr fun i ↦ by simp) ha
   let _ : Algebra B₀ B := f.toRingHom.toAlgebra
   have : IsScalarTower A₀ B₀ B := .of_algebraMap_eq fun x ↦ (f.commutes x).symm
@@ -76,7 +76,7 @@ theorem exists_fg_subalgebra_with_section
     exact Set.subset_union_left.trans Algebra.subset_adjoin⟩
   let B₀ := P.ModelOfHasCoeffs A₀
   let f : B₀ →ₐ[A₀] B := Ideal.Quotient.liftₐ _ (aeval P.val) fun a ha ↦
-    (Ideal.span_le (I := RingHom.ker (aeval (R := A₀) P.val))).mpr
+    RingHom.mem_ker.mp <| (Ideal.span_le (I := RingHom.ker (aeval (R := A₀) P.val : _ →+* B))).mpr
       (Set.range_subset_iff.mpr fun i ↦ by simp) ha
   let _ : Algebra B₀ B := f.toRingHom.toAlgebra
   have : IsScalarTower A₀ B₀ B := .of_algebraMap_eq fun x ↦ (f.commutes x).symm
@@ -87,8 +87,9 @@ theorem exists_fg_subalgebra_with_section
     simp [t]
   have ht (p : MvPolynomial _ A₀) : (t p : A) = s (aeval P.val p) := congr($ht' p)
   let s₀ : B₀ →ₐ[A₀] A₀ := Ideal.Quotient.liftₐ _ t fun a ha ↦
-    (Ideal.span_le (I := RingHom.ker t)).mpr (Set.range_subset_iff.mpr fun i ↦ by
-      simp [← Subtype.val_inj, ht]) ha
+    RingHom.mem_ker.mp <| (Ideal.span_le (I := RingHom.ker (t : _ →+* A₀))).mpr
+      (Set.range_subset_iff.mpr fun i ↦ by
+        simp [← Subtype.val_inj, ht]) ha
   refine ⟨A₀, B₀, inferInstance, inferInstance, inferInstance, inferInstance, hA₀,
     inferInstance, ⟨.of_equiv (P.tensorModelOfHasCoeffsEquiv A₀).toLinearEquiv fun b ↦ ?_⟩,
     s₀, fun b ↦ ?_⟩

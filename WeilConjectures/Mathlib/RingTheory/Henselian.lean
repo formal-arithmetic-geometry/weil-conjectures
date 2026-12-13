@@ -67,17 +67,17 @@ theorem IsLocalRing.exists_isRoot_algebraMap_eq_of_exists_algHom_comap_maximalId
   let P := StandardEtalePair.ofMonic hf 1
   have hP : P.HasMap x := ⟨hx, by simpa [P, StandardEtalePair.ofMonic] using hx'⟩
   let χ := P.lift x hP
-  have hq : (RingHom.ker χ).comap (algebraMap R P.Ring) = maximalIdeal R := by
+  have hq : (RingHom.ker (χ : P.Ring →+* K)).comap (algebraMap R P.Ring) = maximalIdeal R := by
     ext r
-    rw [← hK, Ideal.mem_comap, RingHom.mem_ker, RingHom.mem_ker, AlgHom.commutes]
-  have := RingHom.ker_isPrime χ
-  obtain ⟨ψ, hψ⟩ := H P.Ring (RingHom.ker χ) hq
+    rw [← hK, Ideal.mem_comap, RingHom.mem_ker, RingHom.mem_ker, RingHom.coe_coe, AlgHom.commutes]
+  have := RingHom.ker_isPrime (χ : P.Ring →+* K)
+  obtain ⟨ψ, hψ⟩ := H P.Ring (RingHom.ker (χ : P.Ring →+* K)) hq
   refine ⟨ψ P.X, ?_, ?_⟩
   · have h := congr_arg ψ (StandardEtalePair.hasMap_X (P := P)).1
     rwa [← aeval_algHom_apply, map_zero, aeval_def, Algebra.algebraMap_self, eval₂_id] at h
   · have hmem : P.X - algebraMap R P.Ring (ψ P.X) ∈ (maximalIdeal R).comap ψ := by
       simp [Ideal.mem_comap]
-    rw [hψ, RingHom.mem_ker, map_sub, AlgHom.commutes, sub_eq_zero] at hmem
+    rw [hψ, RingHom.mem_ker, RingHom.coe_coe, map_sub, AlgHom.commutes, sub_eq_zero] at hmem
     rw [← hmem]
     exact P.lift_X x hP
 
