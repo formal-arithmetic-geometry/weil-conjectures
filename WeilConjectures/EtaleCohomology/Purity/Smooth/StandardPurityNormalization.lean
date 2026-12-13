@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.AffineLineTraceIso
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.AffineLineTraceZeroSection
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.Normalization
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.StandardPurityIso
 
@@ -200,6 +201,58 @@ theorem smoothPurityTrace_standardSmoothPurityIso_affineLine_of_gysin
       ((rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) _).app _).symm
   refine smoothPurityTrace_standardSmoothPurityIso_affineLine_of_fundamentalClass Λ Y aY α ψ ?_
   simp only [affineLineFundamentalClass, Category.assoc, h, Preadditive.comp_neg]
+
+omit [CommRing Λ] [Finite Λ] [HasKummerClass Λ] [HasKummerClass.IsNormalized Λ] in
+private lemma eq_neg_of_comp_eq_one {C : Type*} [Category* C] [Preadditive C] {A B D E F : C}
+    (a : A ⟶ B) (b : B ⟶ D) (c : D ⟶ E) (d : E ⟶ F) [IsIso a] [IsIso b] [IsIso c] [IsIso d]
+    {X Y : F ⟶ A} (hX : a ≫ b ≫ c ≫ d ≫ X = 𝟙 _) (hY : a ≫ b ≫ c ≫ d ≫ Y = -𝟙 _) :
+    X = -Y := by
+  rw [← cancel_epi (a ≫ b ≫ c ≫ d)]
+  simp only [Category.assoc, Preadditive.comp_neg, hX, hY, neg_neg]
+
+/-- **Normalization of the standard purity isomorphism on the affine line, from the canonical
+trace of the zero section.** Read through the canonical identification
+`Λ_Y ≅ Re_* Λ ≅ Re_! Λ ≅ Rp_! Rs_! Λ` (`e = s ≫ p`), suppose that the smooth trace of the
+canonical purity isomorphism (`AlgebraicGeometry.Etale.canonicalSmoothPurityIso`) sends the
+Gysin map `g = ε_s ∘ Rs_!(pur_s)` of the zero section to `1`. Then `ε_p ∘ Rp_!(γ^std_p) = Tr_p`:
+the trace map `Tr_p` sends `g` to `-1` (`AlgebraicGeometry.Etale.affineLineTrace_zeroSection`). -/
+theorem smoothPurityTrace_standardSmoothPurityIso_affineLine_of_canonicalTrace
+    (h : (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
+          (𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι {AffineSpace.coord Y (ULift.up 0)} ≫
+            (𝔸(ULift.{u} (Fin 1); Y) ↘ Y))).unit.app (constantComplex Λ Y) ≫
+      (R((𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι {AffineSpace.coord Y (ULift.up 0)} ≫
+          (𝔸(ULift.{u} (Fin 1); Y) ↘ Y))_*[ModuleCat.{u + 1} Λ])).map
+        (leftDerivedUpperStarConstantComplexIso Λ _).hom ≫
+      inv ((compactificationForgetSupports (ModuleCat.{u + 1} Λ)
+        (HasCompactification.compactification
+          (𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι {AffineSpace.coord Y (ULift.up 0)} ≫
+            (𝔸(ULift.{u} (Fin 1); Y) ↘ Y)))).app (constantComplex Λ _)) ≫
+      (rightDerivedLowerShriekCompIso Λ
+        (𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι {AffineSpace.coord Y (ULift.up 0)})
+        (𝔸(ULift.{u} (Fin 1); Y) ↘ Y)).hom.app _ ≫
+      (R(𝔸(ULift.{u} (Fin 1); Y) ↘ Y)_![ModuleCat.{u + 1} Λ]).map
+        ((R(𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι
+            {AffineSpace.coord Y (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).map
+            (affineLineOrientation Λ Y) ≫
+          (rightDerivedUpperShriekAdjunction Λ
+            (𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι
+              {AffineSpace.coord Y (ULift.up 0)})).counit.app
+            ((tateObject Λ 𝔸(ULift.{u} (Fin 1); Y) 1)⟦(2 : ℤ)⟧)) ≫
+      (R(𝔸(ULift.{u} (Fin 1); Y) ↘ Y)_![ModuleCat.{u + 1} Λ]).map
+        (affineLineTwistShiftIso Λ Y).inv ≫
+      smoothPurityTrace Λ ((1 : ℕ) : ℤ) _
+        ((canonicalSmoothPurityIso Λ (𝔸(ULift.{u} (Fin 1); Y) ↘ Y) 1 aY).app
+          (constantComplex Λ Y)) = 𝟙 _) :
+    (R(𝔸(ULift.{u} (Fin 1); Y) ↘ Y)_![ModuleCat.{u + 1} Λ]).map
+        (affineLineTwistShiftIso Λ Y).inv ≫
+      smoothPurityTrace Λ ((1 : ℕ) : ℤ) _
+        ((standardSmoothPurityIso Λ (𝔸(ULift.{u} (Fin 1); Y) ↘ Y) 1 aY).app
+          (constantComplex Λ Y)) = affineLineTrace Λ Y := by
+  have : (L((𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι {AffineSpace.coord Y (ULift.up 0)} ≫
+      (𝔸(ULift.{u} (Fin 1); Y) ↘ Y))^*[ModuleCat.{u + 1} Λ])).IsEquivalence := inferInstance
+  refine smoothPurityTrace_standardSmoothPurityIso_affineLine_of_gysin Λ Y aY
+    (eq_neg_of_comp_eq_one _ _ _ _ ?_ (affineLineTrace_zeroSection Λ Y))
+  exact h
 
 end Etale
 
