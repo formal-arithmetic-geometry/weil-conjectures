@@ -82,8 +82,11 @@ theorem exists_iso_spec_mvPolynomial_quotient {X₀ : Scheme.{u}} (f₀ : X₀ �
       (Scheme.ΓSpecIso _).commRingCatIsoToRingEquiv.symm.surjective)
   let := g.hom.toAlgebra
   obtain ⟨n, f, hf⟩ := Algebra.FiniteType.iff_quotient_mvPolynomial''.mp hg
-  refine ⟨n, RingHom.ker f, X₀.isoSpec ≪≫ specIsoOfAlgEquiv
-    (Ideal.quotientKerAlgEquivOfSurjective hf), ?_⟩
+  let I : Ideal (MvPolynomial (Fin n) k₀) :=
+    RingHom.ker (f : MvPolynomial (Fin n) k₀ →+* Γ(X₀, ⊤))
+  let ε : (MvPolynomial (Fin n) k₀ ⧸ I) ≃ₐ[k₀] Γ(X₀, ⊤) :=
+    Ideal.quotientKerAlgEquivOfSurjective hf
+  refine ⟨n, I, X₀.isoSpec ≪≫ specIsoOfAlgEquiv ε, ?_⟩
   rw [Iso.trans_hom, Category.assoc, specIsoOfAlgEquiv_hom_comp, hf₀]
   rfl
 
