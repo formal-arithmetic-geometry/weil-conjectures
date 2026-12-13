@@ -302,4 +302,80 @@ theorem map_etaleReductionLowerShriekIsoOfComp_inv_app (w : f ≫ g = h)
   convert key using 3 <;> rfl
 
 end Comp
+
+section Compactification
+
+variable {X Y : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+  [IsSeparated X.hom] [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
+  {f : X ⟶ Y} [QuasiCompact f.left] (c : Compactification f.left)
+
+omit [QuasiCompact f.left] in
+/-- The reduction comparison of a compactification `f = p ∘ i` is the stacked comparison of the
+ones of `i` and `p`. -/
+lemma etaleReductionLowerShriekIsoOfCompactification_eq :
+    etaleReductionLowerShriekIsoOfCompactification ℓ E n c =
+      etaleReductionLowerShriekIsoOfComp ℓ E n c.overI_overG
+        (etaleReductionLowerShriekIsoOfIsOpenImmersion ℓ E n c.overI)
+        (etaleReductionLowerShriekIso ℓ E n c.overG) :=
+  rfl
+
+/-- **The reduction comparison of a compactification is compatible with the change of level**,
+as soon as the reduction comparisons of the pullback along its open immersion `i` are, and its
+proper part `p` (`etaleReductionLowerShriekIso`) is compatible with a comparison
+`d : Ψ ⋙ Rp_! ⟶ Rp_! ⋙ Ψ`. The comparison for `Rf_!` is the paste
+(`Etale.derivedExtendScalarsLowerShriekSquareOfComp`) of the one of `i`
+(`Etale.derivedExtendScalarsLowerShriekSquareOfIsOpenImmersion`) and `d`. -/
+theorem map_etaleReductionLowerShriekIsoOfCompactification_inv_app_of_upperStar
+    (hi : ∀ K : Dᵇc(c.overObj.left)⟦Profinite.padicIntegersRingObj ℓ E⟧,
+      (integersModPowDerivedExtendScalars ℓ E n X.left).map
+          ((etaleReductionUpperStarIso ℓ E (n + 1) c.overI).hom.app K) ≫
+        (Etale.derivedExtendScalarsPullbackIso
+          (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+          (ker_integersModPowULiftTransition.{u + 1} ℓ E n) c.overI.left).hom.app
+          ((etaleReduction ℓ E (n + 1) c.overObj).obj K) ≫
+        (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) c.overI.left)).map
+          ((etaleReductionExtendScalarsIso ℓ E n c.overObj).hom.app K) =
+      (etaleReductionExtendScalarsIso ℓ E n X).hom.app _ ≫
+        (etaleReductionUpperStarIso ℓ E n c.overI).hom.app K)
+    (d : TwoSquare (integersModPowDerivedExtendScalars ℓ E n c.overObj.left)
+      (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E (n + 1)))
+        c.overG.left)
+      (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n))
+        c.overG.left)
+      (integersModPowDerivedExtendScalars ℓ E n Y.left))
+    (hp : ∀ M : Dᵇc(c.overObj.left)⟦Profinite.padicIntegersRingObj ℓ E⟧,
+      d.app ((etaleReduction ℓ E (n + 1) c.overObj).obj M) ≫
+          (integersModPowDerivedExtendScalars ℓ E n Y.left).map
+            ((etaleReductionLowerShriekIso ℓ E (n + 1) c.overG).inv.app M) ≫
+          (etaleReductionExtendScalarsIso ℓ E n Y).hom.app
+            ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E c.overG).obj M) =
+        (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n))
+          c.overG.left).map ((etaleReductionExtendScalarsIso ℓ E n c.overObj).hom.app M) ≫
+          (etaleReductionLowerShriekIso ℓ E n c.overG).inv.app M)
+    (M : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
+    (Etale.derivedExtendScalarsLowerShriekSquareOfComp
+        (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+        (ker_integersModPowULiftTransition.{u + 1} ℓ E n) c.overI.left c.overG.left f.left
+        c.comm.symm
+        (Etale.derivedExtendScalarsLowerShriekSquareOfIsOpenImmersion
+          (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+          (ker_integersModPowULiftTransition.{u + 1} ℓ E n) c.overI.left) d).app
+        ((etaleReduction ℓ E (n + 1) X).obj M) ≫
+      (integersModPowDerivedExtendScalars ℓ E n Y.left).map
+        ((etaleReductionLowerShriekIsoOfCompactification ℓ E (n + 1) c).inv.app M) ≫
+      (etaleReductionExtendScalarsIso ℓ E n Y).hom.app
+        ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E f).obj M) =
+    (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n))
+        f.left).map ((etaleReductionExtendScalarsIso ℓ E n X).hom.app M) ≫
+      (etaleReductionLowerShriekIsoOfCompactification ℓ E n c).inv.app M := by
+  have key :=
+    map_etaleReductionLowerShriekIsoOfComp_inv_app ℓ E n c.overI_overG _ _ _ _ _ d
+      (map_etaleReductionLowerShriekIsoOfIsOpenImmersion_inv_app_of_upperStar ℓ E n c.overI hi)
+      hp M
+  rw [etaleReductionLowerShriekIsoOfCompactification_eq,
+    etaleReductionLowerShriekIsoOfCompactification_eq]
+  with_reducible exact key
+
+end Compactification
+
 end AlgebraicGeometry.ProEtale.CondensedRing
