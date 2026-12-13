@@ -308,13 +308,13 @@ private theorem polynomial_restrict (S : Scheme.{u}) (r : ℕ)
     apply MvPolynomial.ringHom_ext
     · intro a
       simp only [RingHom.comp_apply, MvPolynomial.map_C, RingEquiv.toRingHom_eq_coe,
-        RingEquiv.coe_toRingHom, polynomial_C]
+        RingHom.coe_coe, polynomial_C]
       exact (CategoryTheory.congr_fun
         ((algebra S r).algebra.obj.hom.hom.naturality
           (homOfLE (X := S.Opens) h).op) a).symm
     · intro i
       simp only [RingHom.comp_apply, MvPolynomial.map_X, RingEquiv.toRingHom_eq_coe,
-        RingEquiv.coe_toRingHom, polynomial_X]
+        RingHom.coe_coe, polynomial_X]
       exact coordinate_restrict S r h i
   exact DFunLike.congr_fun he p
 
@@ -328,7 +328,7 @@ private theorem integralGradedMap_restrict (S : Scheme.{u}) (r : ℕ)
     · intro a
       dsimp only [integralGradedMap, integralPolynomialMap]
       simp only [RingHom.comp_apply, GradedRingHom.coe_toRingHom,
-        MvPolynomial.eval₂Hom_C, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+        MvPolynomial.eval₂Hom_C, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
       rw [polynomial_restrict, MvPolynomial.map_C]
       congr 2
       rcases a with ⟨a⟩
@@ -338,7 +338,7 @@ private theorem integralGradedMap_restrict (S : Scheme.{u}) (r : ℕ)
     · intro i
       dsimp only [integralGradedMap, integralPolynomialMap]
       simp only [RingHom.comp_apply, GradedRingHom.coe_toRingHom,
-        MvPolynomial.eval₂Hom_X', RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+        MvPolynomial.eval₂Hom_X', RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
       rw [polynomial_restrict, MvPolynomial.map_X]
   apply GradedRingHom.ext
   intro p

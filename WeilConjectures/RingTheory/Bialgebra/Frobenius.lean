@@ -222,7 +222,7 @@ augmentation ideal. -/
 theorem sub_algebraMap_mem_sq_of_mem_frobenius [Nontrivial A] [Fact p.Prime] [CharP K p]
     {b : A} (hb : b ∈ frobenius K A p) :
     b - algebraMap K A (Bialgebra.counitAlgHom K A b) ∈
-      RingHom.ker (Bialgebra.counitAlgHom K A) ^ 2 := by
+      RingHom.ker (Bialgebra.counitAlgHom K A : A →+* K) ^ 2 := by
   have : CharP A p := charP_of_injective_algebraMap (algebraMap K A).injective p
   set ε := Bialgebra.counitAlgHom K A
   induction hb using Algebra.adjoin_induction with
@@ -363,7 +363,7 @@ namespace AlgHom
 variable {K A : Type*} [Field K] [CommRing A] [Algebra K A] [IsLocalRing A] (ε : A →ₐ[K] K)
 
 /-- The ideal of a `K`-point of a local `K`-algebra is the maximal ideal. -/
-theorem ker_eq_maximalIdeal : RingHom.ker ε = maximalIdeal A :=
+theorem ker_eq_maximalIdeal : RingHom.ker (ε : A →+* K) = maximalIdeal A :=
   IsLocalRing.eq_maximalIdeal (RingHom.ker_isMaximal_of_surjective _ fun c ↦
     ⟨algebraMap K A c, ε.commutes c⟩)
 
@@ -371,24 +371,27 @@ variable [FiniteDimensional K A]
 
 /-- Elements of a finite local `K`-algebra lifting a spanning family of the cotangent space at a
 `K`-point generate the algebra. -/
-theorem adjoin_eq_top_of_span_toCotangent {ι : Type*} [_root_.Finite ι] (x : ι → RingHom.ker ε)
-    (hx : Submodule.span K (Set.range fun i ↦ (RingHom.ker ε).toCotangent (x i)) = ⊤) :
+theorem adjoin_eq_top_of_span_toCotangent {ι : Type*} [_root_.Finite ι]
+    (x : ι → RingHom.ker (ε : A →+* K))
+    (hx : Submodule.span K (Set.range fun i ↦ (RingHom.ker (ε : A →+* K)).toCotangent (x i)) =
+      ⊤) :
     Algebra.adjoin K (Set.range fun i ↦ (x i : A)) = ⊤ := by
   have : IsNoetherianRing A := isNoetherian_of_tower K inferInstance
   have := Fintype.ofFinite ι
   -- the `xᵢ` generate the ideal of `ε` (Nakayama)
-  have h₁ : RingHom.ker ε ≤ Ideal.span (Set.range fun i ↦ (x i : A)) := by
-    refine Submodule.le_of_le_smul_of_le_jacobson (I := RingHom.ker ε)
+  have h₁ : RingHom.ker (ε : A →+* K) ≤ Ideal.span (Set.range fun i ↦ (x i : A)) := by
+    refine Submodule.le_of_le_smul_of_le_jacobson (I := RingHom.ker (ε : A →+* K))
       (IsNoetherian.noetherian _) ((ker_eq_maximalIdeal ε).le.trans
         (ringJacobson_eq_maximalIdeal A).ge) fun a ha ↦ ?_
     obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun K).1
-      (hx ▸ Submodule.mem_top : (RingHom.ker ε).toCotangent ⟨a, ha⟩ ∈ _)
-    let y : RingHom.ker ε := ∑ i, algebraMap K A (c i) • x i
+      (hx ▸ Submodule.mem_top : (RingHom.ker (ε : A →+* K)).toCotangent ⟨a, ha⟩ ∈ _)
+    let y : RingHom.ker (ε : A →+* K) := ∑ i, algebraMap K A (c i) • x i
     have hy : (y : A) ∈ Ideal.span (Set.range fun i ↦ (x i : A)) := by
       simp only [y, Submodule.coe_sum, Submodule.coe_smul, smul_eq_mul]
       exact sum_mem fun i _ ↦ Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨i, rfl⟩)
-    have hay : a - y ∈ RingHom.ker ε ^ 2 := by
-      have : (RingHom.ker ε).toCotangent ⟨a, ha⟩ = (RingHom.ker ε).toCotangent y := by
+    have hay : a - y ∈ RingHom.ker (ε : A →+* K) ^ 2 := by
+      have : (RingHom.ker (ε : A →+* K)).toCotangent ⟨a, ha⟩ =
+          (RingHom.ker (ε : A →+* K)).toCotangent y := by
         rw [← hc]
         simp only [y, map_sum, algebraMap_smul, LinearMap.map_smul_of_tower]
       exact (Ideal.toCotangent_eq _).1 this
@@ -432,7 +435,7 @@ namespace Bialgebra
 variable {K A : Type*} [Field K] [CommRing A] [Bialgebra K A] [FiniteDimensional K A]
   [IsLocalRing A] {p : ℕ} [Fact p.Prime] [CharP K p]
 
-local notation "𝔪" => RingHom.ker (Bialgebra.counitAlgHom K A)
+local notation "𝔪" => RingHom.ker (Bialgebra.counitAlgHom K A : A →+* K)
 
 variable (K A p) in
 /-- A finite-dimensional commutative local bialgebra `A` over a field of characteristic `p > 0`
@@ -443,21 +446,21 @@ theorem finrank_eq_pow_mul_finrank_frobenius :
   set ε := Bialgebra.counitAlgHom K A
   have : IsNoetherianRing A := isNoetherian_of_tower K inferInstance
   have : CharP A p := charP_of_injective_algebraMap (algebraMap K A).injective p
-  have : FiniteDimensional K (RingHom.ker ε).Cotangent := ε.finiteDimensional_cotangent
-  set r := finrank K (RingHom.ker ε).Cotangent
+  have : FiniteDimensional K (RingHom.ker (ε : A →+* K)).Cotangent :=
+    ε.finiteDimensional_cotangent
+  set r := finrank K (RingHom.ker (ε : A →+* K)).Cotangent
   set B := Subalgebra.frobenius K A p
-  let bV := Module.finBasis K (RingHom.ker ε).Cotangent
-  choose x hx using fun i ↦ Ideal.toCotangent_surjective (RingHom.ker ε) (bV i)
+  let bV := Module.finBasis K (RingHom.ker (ε : A →+* K)).Cotangent
+  choose x hx using fun i ↦ Ideal.toCotangent_surjective (RingHom.ker (ε : A →+* K)) (bV i)
   choose D hD using fun k ↦ Bialgebra.exists_derivation_of_cotangent K A (bV.coord k)
   have hε (k i : Fin r) : ε (D k (x i)) = (1 : Matrix (Fin r) (Fin r) K) k i := by
     rw [hD k _ (x i).property, hx, bV.coord_apply, bV.repr_self, Finsupp.single_apply,
         Matrix.one_apply]
-    simp only [eq_comm]
   -- normalise the invariant derivations so that `D' k (x i) = δ_{ki}`
   let M : Matrix (Fin r) (Fin r) A := Matrix.of fun k i ↦ D k (x i)
   have hM : IsUnit M.det := by
     by_contra h
-    have hmem : M.det ∈ RingHom.ker ε :=
+    have hmem : M.det ∈ RingHom.ker (ε : A →+* K) :=
       ε.ker_eq_maximalIdeal ▸ (mem_maximalIdeal _).2 h
     have : ε M.det = 1 := by
       rw [AlgHom.map_det]
@@ -536,7 +539,7 @@ theorem exists_finrank_eq_pow : ∃ r : ℕ, finrank K A = p ^ r := by
   | _ n ih =>
   set ε := Bialgebra.counitAlgHom K A
   have : IsNoetherianRing A := isNoetherian_of_tower K inferInstance
-  by_cases hm : RingHom.ker ε = ⊥
+  by_cases hm : RingHom.ker (ε : A →+* K) = ⊥
   · refine ⟨0, ?_⟩
     rw [← hn, pow_zero, ← Module.finrank_self K]
     exact (LinearEquiv.ofBijective ε.toLinearMap
