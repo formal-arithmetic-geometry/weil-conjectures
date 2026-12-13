@@ -17653,8 +17653,8 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionMonoidalSup
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionPullbackMonoidal
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateShiftData
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwist
-public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwistProduct
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwistIntegersModPow
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwistProduct
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwistZero
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTensorShift
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionUnitComparison
