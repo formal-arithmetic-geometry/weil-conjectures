@@ -22,10 +22,32 @@ On `ℙ¹_P ≅ P ×_S P`, `P = ℙ¹_S`, the automorphism `σ × σ`
 `σ` along `ℙ¹_P ⟶ P` is `σ × σ` preceded by the fibrewise swap
 (`AlgebraicGeometry.ProjectiveSpace.map_lineSwap`).
 
+The swap exchanges the two standard charts of `ℙ¹_S`: the chart at infinity `z ↦ [z : 1]` is the
+standard chart `t ↦ [1 : t]` followed by `σ`
+(`AlgebraicGeometry.ProjectiveSpace.lineInfinityChart_eq`). This is checked on the integral
+model, where `σ` acts on the standard affine charts of `Proj ℤ[T_∞, T₀]` through the renaming
+of the variables (`AlgebraicGeometry.Proj.exists_awayι_comp_renameMap`).
+
 ## Main definitions
 
 - `AlgebraicGeometry.ProjectiveSpace.lineSwap`: the involution `σ` of `ℙ¹_S`.
 - `AlgebraicGeometry.ProjectiveSpace.diagonalLineSwap`: the automorphism `σ × σ` of `ℙ¹_P`.
+
+## Main statements
+
+- `AlgebraicGeometry.ProjectiveSpace.map_lineSwap`: `map σ` is the fibrewise swap followed by
+  `σ × σ`.
+- `AlgebraicGeometry.ProjectiveSpace.lineInfinityChart_eq`,
+  `AlgebraicGeometry.ProjectiveSpace.toRelativeProjectiveSpace_eq`: the two charts of `ℙ¹_S`
+  differ by `σ`.
+
+## Implementation notes
+
+`AlgebraicGeometry.AffineSpace.reindex_toSpecMvPoly` belongs in
+`WeilConjectures.Mathlib.AlgebraicGeometry.AffineSpace`, and
+`AlgebraicGeometry.Proj.exists_awayι_comp_renameMap` next to `AlgebraicGeometry.Proj.renameMap`
+in `WeilConjectures.Compactification.AffineCharts`; they are kept here to avoid rebuilding the
+many files importing those.
 -/
 
 @[expose] public section
@@ -130,3 +152,124 @@ lemma map_lineSwap :
     ← map_comp_lineSwap_assoc, lineSwap_lineSwap, Category.comp_id]
 
 end AlgebraicGeometry.ProjectiveSpace
+
+section Charts
+
+open MvPolynomial HomogeneousLocalization
+
+attribute [local instance] MvPolynomial.gradedAlgebra
+
+namespace AlgebraicGeometry
+
+namespace AffineSpace
+
+/-- Reindexing the coordinates of `𝔸(n; S)` is `Spec` of the renaming of the variables of the
+integral model. -/
+@[reassoc]
+lemma reindex_toSpecMvPoly {n m : Type u} (i : m → n) (S : Scheme.{u}) :
+    reindex i S ≫ toSpecMvPoly m S =
+      toSpecMvPoly n S ≫ Spec.map (CommRingCat.ofHom (rename i).toRingHom) := by
+  apply (toSpecMvPolyIntEquiv m).injective
+  funext j
+  rw [toSpecMvPolyIntEquiv_comp, toSpecMvPolyIntEquiv_comp_SpecMap, ← coord, reindex_appTop_coord]
+  simp only [CommRingCat.hom_ofHom, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, rename_X]
+  rfl
+
+end AffineSpace
+
+namespace Proj
+
+variable {σ τ : Type u}
+
+/-- The renaming map of projective spectra on the standard affine charts: if the renaming `E`
+sends `Tᵢ` to `t`, then `D₊(t)` is mapped to `D₊(Tᵢ)` by `Spec` of a ring map sending
+`Tⱼ / Tᵢ` to `E(Tⱼ) / t`. -/
+lemma exists_awayι_comp_renameMap (E : σ ≃ τ) (i : σ) (t : MvPolynomial τ (ULift.{u} ℤ))
+    (ht : t ∈ homogeneousSubmodule τ (ULift.{u} ℤ) 1) (h : renameGradedHom E (X i) = t) :
+    ∃ φ : Away (homogeneousSubmodule σ (ULift.{u} ℤ)) (X i) →+*
+        Away (homogeneousSubmodule τ (ULift.{u} ℤ)) t,
+      (∀ j, φ (Away.mk _ (X_mem_homogeneousSubmodule_one _ i) 1 (X j)
+          (by simpa using X_mem_homogeneousSubmodule_one (ULift.{u} ℤ) j)) =
+        Away.mk _ ht 1 (X (E j))
+          (by simpa using X_mem_homogeneousSubmodule_one (ULift.{u} ℤ) (E j))) ∧
+      awayι _ t ht Nat.one_pos ≫ renameMap E =
+        Spec.map (CommRingCat.ofHom φ) ≫
+          awayι _ (X i) (X_mem_homogeneousSubmodule_one _ i) Nat.one_pos := by
+  subst h
+  refine ⟨Away.map (renameGradedHom E) (X i), fun j ↦ ?_, ?_⟩
+  · rw [Away.map_mk]
+    apply HomogeneousLocalization.val_injective
+    simp [Away.val_mk]
+  · rw [renameMap]
+    exact awayι_comp_map (renameGradedHom E) _ Nat.one_pos (X i)
+      (X_mem_homogeneousSubmodule_one _ i)
+
+end Proj
+
+end AlgebraicGeometry
+
+namespace AlgebraicGeometry.ProjectiveSpace
+
+variable (B : Scheme.{u})
+
+/-- **The chart at infinity is the swapped standard chart.** The chart at infinity
+`z ↦ [z : 1]` onto `D₊(T₀)` (`AlgebraicGeometry.ProjectiveSpace.lineInfinityChart`) is the
+standard chart `t ↦ [1 : t]` onto `D₊(T_∞)`
+(`AlgebraicGeometry.AffineSpace.toRelativeProjectiveSpace`)
+followed by the swap `σ` of the two homogeneous coordinates. -/
+lemma lineInfinityChart_eq :
+    lineInfinityChart B =
+      AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) B ≫ lineSwap B := by
+  refine hom_ext _ B (by simp [lineSwap]) ?_
+  -- the chart at infinity, read on the integral model through the chart `D₊(T₀) ≅ 𝔸¹`
+  let e := @homogeneousLocalizationAwayXEquiv (ULift.{u} ℤ) _ _ (Classical.decEq _)
+    (some (⟨0⟩ : ULift.{u} (Fin 1)))
+  let U := Proj.basicOpen (homogeneousSubmodule (Option (ULift.{u} (Fin 1))) (ULift.{u} ℤ))
+    (X (some (⟨0⟩ : ULift.{u} (Fin 1))))
+  have hsq := standardOpenIso_hom_toSpecMvPoly (Option (ULift.{u} (Fin 1))) B (some ⟨0⟩)
+  have h₁ : (standardOpenIso (Option (ULift.{u} (Fin 1))) B (some ⟨0⟩)).inv ≫
+      (toProjInt _ B).resLE U (standardOpen _ B (some ⟨0⟩)) le_rfl =
+      AffineSpace.toSpecMvPoly _ B ≫
+        (projIntBasicOpenIso (Option (ULift.{u} (Fin 1))) (some ⟨0⟩)).inv := by
+    rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv, hsq]
+  have h₂ : (lineInfinityOpen B).ι ≫ toProjInt _ B =
+      (toProjInt _ B).resLE U (standardOpen _ B (some ⟨0⟩)) le_rfl ≫ U.ι :=
+    (Scheme.Hom.resLE_comp_ι _ _).symm
+  have h₃ : (projIntBasicOpenIso (Option (ULift.{u} (Fin 1))) (some ⟨0⟩)).inv ≫ U.ι =
+      Spec.map (CommRingCat.ofHom e.toRingHom) ≫
+        Proj.awayι _ _ (X_mem_homogeneousSubmodule_one _ _) Nat.one_pos := by
+    have hS : Spec.map (CommRingCat.ofHom e.symm.toRingHom) ≫
+        Spec.map (CommRingCat.ofHom e.toRingHom) = 𝟙 _ := by
+      rw [← Spec.map_comp, ← Spec.map_id]
+      congr 1
+      ext x
+      simp
+    rw [Iso.inv_comp_eq, projIntBasicOpenIso_hom, Category.assoc, reassoc_of% hS,
+      ← Proj.basicOpenIsoSpec_inv_ι, Iso.hom_inv_id_assoc]
+  -- the swapped standard chart, read on the integral model
+  obtain ⟨φ, hφ, hmap⟩ := Proj.exists_awayι_comp_renameMap
+    (Equiv.swap (none : Option (ULift.{u} (Fin 1))) (some ⟨0⟩)) (some ⟨0⟩) (X none)
+    (MvPolynomial.isHomogeneous_X_none) (by simp)
+  rw [lineInfinityChart, Category.assoc, Category.assoc, h₂,
+    reassoc_of% h₁, Category.assoc, lineSwap, rename_toProjInt,
+    AffineSpace.toRelativeProjectiveSpace_toProjInt_assoc, AffineSpace.toProjectiveSpaceInt,
+    Category.assoc, hmap, AffineSpace.reindex_toSpecMvPoly_assoc, h₃]
+  -- both send `T_∞ / T₀` to the coordinate
+  congr 1
+  rw [← Spec.map_comp_assoc, ← Spec.map_comp_assoc]
+  congr 2
+  rw [← cancel_epi e.symm.toRingEquiv.toCommRingCatIso.hom]
+  refine AffineSpace.of_mvPolynomial_int_ext fun j ↦ ?_
+  obtain rfl : j = ⟨none, by simp⟩ := Subsingleton.elim _ _
+  simp [e, hφ]
+
+/-- The standard chart `t ↦ [1 : t]` onto `D₊(T_∞)` is the chart at infinity `z ↦ [z : 1]`
+followed by the swap of the two homogeneous coordinates. -/
+lemma toRelativeProjectiveSpace_eq :
+    AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) B =
+      lineInfinityChart B ≫ lineSwap B := by
+  rw [lineInfinityChart_eq, Category.assoc, lineSwap_lineSwap, Category.comp_id]
+
+end AlgebraicGeometry.ProjectiveSpace
+
+end Charts
