@@ -8,7 +8,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.Invertible
 public import WeilConjectures.SixFunctors.Etale.Derived.TensorStructure
 import WeilConjectures.AlgebraicGeometry.EtaleSingleCochainMonoidal
 
-/-! # Associativity of the canonical degree-zero tensor comparison -/
+/-! # Associativity and unit laws of the canonical degree-zero tensor comparison -/
 
 @[expose] public section
 
@@ -92,5 +92,54 @@ theorem singleFunctorObjTensorIso_associativity
   rw [fac L M hL, fac (L ⊗ M) N (ObjectProperty.prop_tensor hL hM),
     fac M N hM, fac L (M ⊗ N) hL, derivedTensorAssociator_eq]
   exact Functor.LaxMonoidal.associativity _ L M N
+
+private lemma ε_singleFunctor_transport
+    (ms : (HomologicalComplex.single (Sheaf X.smallEtaleTopology B) (.up ℤ) 0).Monoidal)
+    (hε : letI := ms
+      Functor.LaxMonoidal.ε (HomologicalComplex.single (Sheaf X.smallEtaleTopology B) (.up ℤ) 0) =
+        𝟙 _) :
+    letI := ms
+    let e := singleIsoQh (B := B) (X := X)
+    letI := Functor.LaxMonoidal.transport e.symm
+    Functor.LaxMonoidal.ε (DerivedCategory.singleFunctor (Sheaf X.smallEtaleTopology B) 0) =
+      (singleFunctorObjUnitIso B X).inv := by
+  dsimp only
+  let := ms
+  let e := singleIsoQh (B := B) (X := X)
+  rw [Functor.LaxMonoidal.transport_ε e.symm]
+  simp only [Functor.LaxMonoidal.comp_ε, hε]
+  simp [e, singleIsoQh, singleFunctorObjUnitIso, singleFunctorObjIsoQh]
+
+/-- The left unit law of the canonical flat single tensorators. -/
+theorem singleFunctorObjTensorIso_leftUnitor (M : Sheaf X.smallEtaleTopology B) :
+    (singleFunctorObjTensorIso (𝟙_ _) M (ObjectProperty.prop_unit _)).hom ≫
+      (DerivedCategory.singleFunctor _ 0).map (λ_ M).hom =
+    (singleFunctorObjUnitIso B X).hom ▷ _ ≫ (λ_ _).hom := by
+  obtain ⟨ms, hms, hε⟩ := exists_singleCochainMonoidal_ε (C := Sheaf X.smallEtaleTopology B)
+  let := ms
+  let e := singleIsoQh (B := B) (X := X)
+  let ls := Functor.LaxMonoidal.transport e.symm
+  have fac := singleTensorator_eq_transport ms hms (𝟙_ _) M (ObjectProperty.prop_unit _)
+  have hε' := ε_singleFunctor_transport ms hε
+  have hu := Functor.LaxMonoidal.left_unitality (DerivedCategory.singleFunctor _ 0) M
+  dsimp only at fac hε'
+  rw [fac, hu, hε', ← comp_whiskerRight_assoc, Iso.hom_inv_id, id_whiskerRight, Category.id_comp]
+
+/-- The right unit law of the canonical flat single tensorators. -/
+theorem singleFunctorObjTensorIso_rightUnitor (L : Sheaf X.smallEtaleTopology B)
+    (hL : ObjectProperty.flat L) :
+    (singleFunctorObjTensorIso L (𝟙_ _) hL).hom ≫
+      (DerivedCategory.singleFunctor _ 0).map (ρ_ L).hom =
+    _ ◁ (singleFunctorObjUnitIso B X).hom ≫ (ρ_ _).hom := by
+  obtain ⟨ms, hms, hε⟩ := exists_singleCochainMonoidal_ε (C := Sheaf X.smallEtaleTopology B)
+  let := ms
+  let e := singleIsoQh (B := B) (X := X)
+  let ls := Functor.LaxMonoidal.transport e.symm
+  have fac := singleTensorator_eq_transport ms hms L (𝟙_ _) hL
+  have hε' := ε_singleFunctor_transport ms hε
+  have hu := Functor.LaxMonoidal.right_unitality (DerivedCategory.singleFunctor _ 0) L
+  dsimp only at fac hε'
+  rw [fac, hu, hε', ← MonoidalCategory.whiskerLeft_comp_assoc, Iso.hom_inv_id,
+    MonoidalCategory.whiskerLeft_id, Category.id_comp]
 
 end AlgebraicGeometry.Etale
