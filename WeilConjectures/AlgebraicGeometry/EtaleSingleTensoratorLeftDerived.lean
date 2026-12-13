@@ -69,6 +69,28 @@ lemma leftDerivedFunctorSingleFunctorIsoOfFlat_hom_comp {P : Sheaf X.smallEtaleT
   erw [DerivedCategory.Qh.map_id, Category.id_comp]
 
 
+omit [MonoidalCategory B'] [MonoidalPreadditive B'] [SymmetricCategory B'] [MonoidalClosed B']
+  [Abelian.HasFunctorialFlatResolution B'] in
+/-- The identifications `L(F)(P[0]) ≅ (F P)[0]` are natural in the flat sheaf `P`. -/
+@[reassoc]
+lemma leftDerivedFunctorSingleFunctorIsoOfFlat_hom_naturality {P Q : Sheaf X.smallEtaleTopology B}
+    (f : P ⟶ Q) (hP : ObjectProperty.flat P) (hQ : ObjectProperty.flat Q) :
+    F.leftDerivedFunctor.map ((DerivedCategory.singleFunctor _ 0).map f) ≫
+        (F.leftDerivedFunctorSingleFunctorIsoOfFlat hQ).hom =
+      (F.leftDerivedFunctorSingleFunctorIsoOfFlat hP).hom ≫
+        (DerivedCategory.singleFunctor _ 0).map (F.map f) := by
+  rw [← cancel_mono (singleFunctorObjIsoQh (F.obj Q)).hom, Category.assoc,
+    leftDerivedFunctorSingleFunctorIsoOfFlat_hom_comp, Category.assoc, single_isoQh_naturality,
+    reassoc_of% leftDerivedFunctorSingleFunctorIsoOfFlat_hom_comp, ← Functor.map_comp_assoc,
+    single_isoQh_naturality, Functor.map_comp_assoc]
+  have hn := F.leftDerivedFunctorCounit.naturality
+    ((HomotopyCategory.quotient _ (.up ℤ)).map ((HomologicalComplex.single _ (.up ℤ) 0).map f))
+  have hc := (HomologicalComplex.singleMapHomologicalComplex F (.up ℤ) 0).hom.naturality f
+  dsimp at hn hc
+  rw [reassoc_of% hn, ← DerivedCategory.Qh.map_comp, ← DerivedCategory.Qh.map_comp]
+  congr 3
+  rw [← Functor.map_comp, ← Functor.map_comp, hc]
+
 /-- **The identifications `L(F)(P[0]) ≅ (F P)[0]` are compatible with the tensor comparisons**: for
 flat sheaves `L` and `M`, `L(F)(L[0] ⊗ᴸ M[0]) ≅ L(F)((L ⊗ M)[0]) ≅ (F(L ⊗ M))[0] ⟶ (F L ⊗ F M)[0]`
 is `L(F)(L[0] ⊗ᴸ M[0]) ⟶ L(F)(L[0]) ⊗ᴸ L(F)(M[0]) ≅ (F L)[0] ⊗ᴸ (F M)[0] ≅ (F L ⊗ F M)[0]`. -/
