@@ -6,6 +6,8 @@ Authors: Claude
 module
 
 public import WeilConjectures.CategoryTheory.Adjunction.MateCube
+public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryCube
+public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategorySquareIsoSymm
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalarsQuotientPullback
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.ChangeOfRings
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.UpperStarDerived
@@ -144,5 +146,94 @@ theorem map_leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso_hom_app_c
         CondensedRing.mateEquiv_derivedUpperStarExtendScalarsIso_hom,
         derivedExtendScalarsPullbackMap, Equiv.apply_symm_apply]
       exact h K) N
+
+/-- **The cube of the commutations of `Φ`, `Res` and `Lf^*`**, given the cube of the underived
+commutations of the comparison of the two models of finite coefficients, the restrictions of
+scalars and the pullbacks (`h`): all functors involved are exact, and the derived commutations
+are induced by the underived ones (`CategoryTheory.Functor.mapDerivedCategorySquareIso_cube`). -/
+theorem leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso_hom_app_comp_of_cube
+    (h : ∀ M : Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
+        (condensedRingObj (Profinite.continuousMapRingObj T') Y),
+      (upperStarFiniteCoefficientModEquivalenceIso f T).hom.app
+          ((Mod.comap (coefficientMap (Profinite.continuousMapRingObjMap.{u} ρ
+            continuous_of_discreteTopology) Y)).obj M) ≫
+        (ProEtale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1} T)) f).map
+          ((finiteCoefficientModEquivalenceComapIso Y ρ).hom.app M) ≫
+        (upperStarRestrictScalarsIso ρ.ulift f).hom.app
+          ((finiteCoefficientModEquivalence Y T').functor.obj M) =
+      (finiteCoefficientModEquivalence X T).functor.map
+          ((CondensedRing.comapUpperStarIso (Profinite.continuousMapRingObjMap.{u}
+            ρ continuous_of_discreteTopology) f).inv.app M) ≫
+        (finiteCoefficientModEquivalenceComapIso X ρ).hom.app
+          ((CondensedRing.upperStar (Profinite.continuousMapRingObj T') f).obj M) ≫
+        (Sheaf.restrictScalars (Scheme.ProEt.topology X) ρ.ulift).map
+          ((upperStarFiniteCoefficientModEquivalenceIso f T').hom.app M))
+    (K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
+        (condensedRingObj (Profinite.continuousMapRingObj T') Y))) :
+    (leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso f T).hom.app
+        (D(Mod.comap (coefficientMap (Profinite.continuousMapRingObjMap.{u} ρ
+          continuous_of_discreteTopology) Y)).obj K) ≫
+      (L(ProEtale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1} T)) f)).map
+        ((finiteCoefficientDerivedEquivalenceComapIso Y ρ).hom.app K) ≫
+      (leftDerivedUpperStarRestrictScalarsIso ρ.ulift f).hom.app
+        ((finiteCoefficientDerivedEquivalence Y T').functor.obj K) =
+    (finiteCoefficientDerivedEquivalence X T).functor.map
+        ((CondensedRing.derivedComapLeftDerivedUpperStarIso (Profinite.continuousMapRingObjMap.{u}
+          ρ continuous_of_discreteTopology) f).hom.app K) ≫
+      (finiteCoefficientDerivedEquivalenceComapIso X ρ).hom.app
+        ((L(CondensedRing.upperStar (Profinite.continuousMapRingObj T') f)).obj K) ≫
+      (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology X) ρ.ulift).map
+        ((leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso f T').hom.app K) := by
+  have key := Functor.mapDerivedCategorySquareIso_cube
+    (upperStarFiniteCoefficientModEquivalenceIso f T).symm
+    (upperStarFiniteCoefficientModEquivalenceIso f T').symm
+    (finiteCoefficientModEquivalenceComapIso Y ρ) (finiteCoefficientModEquivalenceComapIso X ρ)
+    (CondensedRing.comapUpperStarIso (Profinite.continuousMapRingObjMap.{u}
+      ρ continuous_of_discreteTopology) f).symm
+    (upperStarRestrictScalarsIso ρ.ulift f) h K
+  simp only [Functor.mapDerivedCategorySquareIso_symm, Iso.symm_inv, Iso.symm_hom] at key
+  rw [show Functor.mapDerivedCategorySquareIso (finiteCoefficientModEquivalenceComapIso Y ρ) =
+      finiteCoefficientDerivedEquivalenceComapIso Y ρ from rfl,
+    show Functor.mapDerivedCategorySquareIso (finiteCoefficientModEquivalenceComapIso X ρ) =
+      finiteCoefficientDerivedEquivalenceComapIso X ρ from rfl] at key
+  have hι := (leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} (ULift.{u + 1} T))
+    f).inv.naturality ((finiteCoefficientDerivedEquivalenceComapIso Y ρ).hom.app K)
+  have hε' : (finiteCoefficientDerivedEquivalence X T).functor.map
+        (D(Mod.comap (coefficientMap (Profinite.continuousMapRingObjMap.{u} ρ
+          continuous_of_discreteTopology) X)).map
+          ((CondensedRing.upperStar (Profinite.continuousMapRingObj T')
+            f).leftDerivedFunctorIsoMapDerivedCategory.inv.app K)) ≫
+      (finiteCoefficientDerivedEquivalenceComapIso X ρ).hom.app
+          ((L(CondensedRing.upperStar (Profinite.continuousMapRingObj T') f)).obj K) ≫
+        (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology X) ρ.ulift).map
+          ((finiteCoefficientDerivedEquivalence X T').functor.map
+            ((CondensedRing.leftDerivedUpperStarIsoMapDerivedCategory
+              (Profinite.continuousMapRingObj T') f).hom.app K)) =
+      (finiteCoefficientDerivedEquivalenceComapIso X ρ).hom.app
+        (D(CondensedRing.upperStar (Profinite.continuousMapRingObj T') f).obj K) := by
+    have hn := (finiteCoefficientDerivedEquivalenceComapIso X ρ).hom.naturality
+      ((CondensedRing.leftDerivedUpperStarIsoMapDerivedCategory
+        (Profinite.continuousMapRingObj T') f).hom.app K)
+    dsimp only [Functor.comp_obj, Functor.comp_map] at hn
+    rw [← hn, ← Functor.map_comp_assoc, ← Functor.map_comp]
+    erw [Iso.inv_hom_id_app]
+    erw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, Category.id_comp]
+  dsimp only [Functor.comp_obj, Functor.comp_map] at hι
+  simp only [leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso,
+    leftDerivedUpperStarRestrictScalarsIso_hom_app,
+    CondensedRing.derivedComapLeftDerivedUpperStarIso_hom_app, Iso.trans_hom,
+    NatTrans.comp_app, Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom, Iso.symm_hom,
+    Functor.whiskerLeft_app, Functor.whiskerRight_app, Category.assoc, Functor.map_comp]
+  erw [← reassoc_of% hι, Iso.inv_hom_id_app_assoc, reassoc_of% hε']
+  congr 1
+  simp only [Functor.mapDerivedCategorySquareIso, Iso.trans_hom, Iso.trans_inv, Iso.symm_hom,
+    Iso.symm_inv, NatTrans.comp_app, Category.assoc, Functor.map_comp] at key
+  simp only [Functor.mapDerivedCategoryNatIso_symm]
+  have key' := key =≫ (Sheaf.derivedRestrictScalars _ ρ.ulift).map
+    ((leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} (ULift.{u + 1} T')) f).inv.app
+      ((finiteCoefficientDerivedEquivalence Y T').functor.obj K))
+  simp only [Category.assoc] at key'
+  convert key' using 2
+  all_goals rfl
 
 end AlgebraicGeometry.ProEtale
