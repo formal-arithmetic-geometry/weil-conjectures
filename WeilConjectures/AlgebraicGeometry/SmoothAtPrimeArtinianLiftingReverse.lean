@@ -100,7 +100,7 @@ theorem artinian_lifting_smooth_on_open_reverse
   let := π.toRingHom.toAlgebra
   have : IsScalarTower R C₀ A := IsScalarTower.of_algebraMap_eq' π.comp_algebraMap.symm
   let Q := q.comap (algebraMap C₀ A)
-  have : Q.IsPrime := Ideal.comap_isPrime _ q
+  have : Q.IsPrime := Ideal.comap_isPrime q _
   have : q.LiesOver Q := ⟨rfl⟩
   let := Localization.AtPrime.algebraOfLiesOver Q q
   let C := Localization.AtPrime Q
