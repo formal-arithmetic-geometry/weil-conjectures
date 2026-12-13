@@ -141,6 +141,16 @@ namespace AlgebraicGeometry.ProEtale.CondensedRing
 
 open Scheme PadicAlgCl
 
+/-- Transport of `IsIso (H.map (α.app X))` along equalities of `H` and `α`. Stated with `rfl`
+at the use sites, it makes the elaborator compare `H` and `α` directly instead of unfolding the
+projections `Functor.map` and `NatTrans.app` (which are expensive when the two sides differ only in
+the spelling of the `Ring` instance on the coefficients). -/
+private theorem isIso_map_app_congr {C D E : Type*} [Category* C] [Category* D] [Category* E]
+    {F G : C ⥤ D} {H H' : D ⥤ E} {α β : F ⟶ G} {X : C}
+    (h : IsIso (H.map (α.app X))) (hH : H' = H) (hα : β = α) : IsIso (H'.map (β.app X)) := by
+  subst hH hα
+  exact h
+
 variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime]
   [Fact (ringChar k ≠ ℓ)]
   {X Y X' Y' : Over (Spec (.of k))}
@@ -622,12 +632,14 @@ theorem isIso_upperShriekBaseChange_of_etaleReductionProperCompatible
     ((etaleReduction ℓ E.val 1 Y).obj P)
   refine isIso_of_isIso_etaleReduction_map ℓ E.val one_ne_zero _
     ((NatIso.isIso_map_iff (etaleReductionUpperStarIso ℓ E.val 1 o) _).2 ?_)
-  exact isIso_map_etaleReduction_map_upperShriekBaseChange_integral ℓ E.val sqp
+  have key := isIso_map_etaleReduction_map_upperShriekBaseChange_integral ℓ E.val sqp
     (etaleReductionLowerShriekIso ℓ E.val 1 c.overG)
     (etaleReductionLowerShriekIso ℓ E.val 1 (pullback.snd c.overG g))
     (isIso_mateEquiv_etaleReductionLowerShriekIso ℓ E.val 1 c.overG)
     (isIso_mateEquiv_etaleReductionLowerShriekIso ℓ E.val 1 (pullback.snd c.overG g)) (h E) P
-    (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val 1)) o.left)) hét
+    (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val 1)) o.left))
+    (isIso_map_app_congr hét rfl rfl)
+  exact key
 
 variable (k) in
 /-- **The canonical reduction comparisons for proper morphisms are compatible with compact-support
