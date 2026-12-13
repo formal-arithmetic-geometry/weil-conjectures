@@ -204,7 +204,10 @@ lemma extendScalars_map_upperStarComp_hom_app (x : Z ⟶ Y) (h : Y ⟶ X)
     boundedConstructibleUpperStar_map_hom,
     boundedConstructibleUpperStarExtendScalarsIso_hom_app_hom,
     boundedConstructibleUpperStarComp_hom_app_hom]
-  exact (derivedPullIsoCompCoherence _ x.left h.left K.obj).symm
+  dsimp only [boundedConstructibleUpperStar_obj_obj, boundedConstructibleExtendScalars_obj_obj,
+    Functor.comp_obj, Over.comp_left]
+  with_reducible_and_instances exact (derivedPullIso_hom_app_comp _ x.left h.left
+    (padicIntegersRingObjToContinuousMapRingObj ℓ E) K.obj).symm
 
 /-- The comparison `Lf^*_E ⋙ T ≅ T ⋙ Lf^*_{ℚ̄_ℓ}` for the extension of scalars `E ⟶ ℚ̄_ℓ`
 commutes with the composition isomorphisms `L(x ≫ h)^* ≅ Lh^* ⋙ Lx^*`. -/
@@ -223,7 +226,10 @@ lemma toPadicAlgCl_map_upperStarComp_hom_app (x : Z ⟶ Y) (h : Y ⟶ X)
   simp only [ObjectProperty.FullSubcategory.comp_hom, boundedConstructibleToPadicAlgCl_map_hom,
     boundedConstructibleUpperStar_map_hom, boundedConstructibleUpperStarToPadicAlgClIso_hom_app_hom,
     boundedConstructibleUpperStarComp_hom_app_hom]
-  exact (derivedPullIsoCompCoherence _ x.left h.left K.obj).symm
+  dsimp only [boundedConstructibleUpperStar_obj_obj, boundedConstructibleToPadicAlgCl_obj_obj,
+    Functor.comp_obj, Over.comp_left]
+  with_reducible_and_instances exact (derivedPullIso_hom_app_comp _ x.left h.left
+    (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) K.obj).symm
 
 /-- The components of the comparison `Lf^*_{𝒪_E} ⋙ T ≅ T ⋙ Lf^*_{ℚ̄_ℓ}`: the comparison for
 `𝒪_E ⟶ E` followed by the one for `E ⟶ ℚ̄_ℓ`. -/
