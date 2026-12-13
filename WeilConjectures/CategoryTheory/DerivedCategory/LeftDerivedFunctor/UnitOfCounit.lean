@@ -80,3 +80,36 @@ lemma app_unit_comp_map_comp_eq_of_counit (α : LG₁ ⋙ LG₂ ≅ LF₁ ⋙ LF
     ← QE.map_comp_assoc, ← QE.map_comp_assoc, assoc, ht, QE.map_comp_assoc]
 
 end CategoryTheory.Functor
+
+namespace CategoryTheory.Functor
+
+variable {HC HD HD' HE C D D' E : Type*} [Category* HC] [Category* HD] [Category* HD']
+  [Category* HE] [Category* C] [Category* D] [Category* D'] [Category* E]
+  {QC : HC ⥤ C} {QD : HD ⥤ D} {QD' : HD' ⥤ D'} {QE : HE ⥤ E}
+  {F₁ : HC ⥤ HD} {F₂ : HD ⥤ HE} {G₁ : HC ⥤ HD'} {G₂ : HD' ⥤ HE}
+  {LF₁ : C ⥤ D} {LF₂ : D ⥤ E} {LG₁ : C ⥤ D'} {LG₂ : D' ⥤ E}
+  (cF₁ : QC ⋙ LF₁ ⟶ F₁ ⋙ QD) (cF₂ : QD ⋙ LF₂ ⟶ F₂ ⋙ QE)
+  (cG₁ : QC ⋙ LG₁ ⟶ G₁ ⋙ QD') (cG₂ : QD' ⋙ LG₂ ⟶ G₂ ⋙ QE)
+  {oHC : HC} {oHD : HD} {oHD' : HD'} {oHE : HE} {oC : C} {oD : D} {oD' : D'} {oE : E}
+  (εC : oC ≅ QC.obj oHC) (εD : oD ≅ QD.obj oHD) (εD' : oD' ≅ QD'.obj oHD')
+  (εE : oE ≅ QE.obj oHE)
+  (ηF₁ : F₁.obj oHC ⟶ oHD) (ηF₂ : F₂.obj oHD ⟶ oHE) (ηG₁ : G₁.obj oHC ⟶ oHD')
+  (ηG₂ : G₂.obj oHD' ⟶ oHE)
+
+/-- `CategoryTheory.Functor.app_unit_comp_map_comp_eq_of_counit`, with the composites of the unit
+comparisons given names. -/
+lemma app_unit_comp_map_comp_eq_of_counit_of_eq (α : LG₁ ⋙ LG₂ ≅ LF₁ ⋙ LF₂)
+    (t : ∀ X : HC, G₂.obj (G₁.obj X) ⟶ F₂.obj (F₁.obj X))
+    (hα : ∀ X, α.hom.app (QC.obj X) ≫ LF₂.map (cF₁.app X) ≫ cF₂.app (F₁.obj X) =
+      LG₂.map (cG₁.app X) ≫ cG₂.app (G₁.obj X) ≫ QE.map (t X))
+    (ht : t oHC ≫ F₂.map ηF₁ ≫ ηF₂ = G₂.map ηG₁ ≫ ηG₂) {b₁ : LF₁.obj oC ⟶ oD}
+    {e₂ : LF₂.obj oD ⟶ oE} {e₁ : LG₁.obj oC ⟶ oD'} {b₂ : LG₂.obj oD' ⟶ oE}
+    (hb₁ : LF₁.map εC.hom ≫ cF₁.app oHC ≫ QD.map ηF₁ ≫ εD.inv = b₁)
+    (he₂ : LF₂.map εD.hom ≫ cF₂.app oHD ≫ QE.map ηF₂ ≫ εE.inv = e₂)
+    (he₁ : LG₁.map εC.hom ≫ cG₁.app oHC ≫ QD'.map ηG₁ ≫ εD'.inv = e₁)
+    (hb₂ : LG₂.map εD'.hom ≫ cG₂.app oHD' ≫ QE.map ηG₂ ≫ εE.inv = b₂) :
+    α.hom.app oC ≫ LF₂.map b₁ ≫ e₂ = LG₂.map e₁ ≫ b₂ := by
+  subst hb₁ he₂ he₁ hb₂
+  exact app_unit_comp_map_comp_eq_of_counit cF₁ cF₂ cG₁ cG₂ εC εD εD' εE ηF₁ ηF₂ ηG₁ ηG₂ α t hα ht
+
+end CategoryTheory.Functor

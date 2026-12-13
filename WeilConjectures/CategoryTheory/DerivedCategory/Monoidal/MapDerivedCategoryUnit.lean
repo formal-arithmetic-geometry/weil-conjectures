@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import WeilConjectures.CategoryTheory.DerivedCategory.FlatModel
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.MonoidalIso
+public import WeilConjectures.CategoryTheory.Monoidal.Instances.DerivedCategory
 
 /-!
 # Unit comparisons of functors induced on homotopy and derived categories
@@ -33,6 +34,10 @@ universe u u₁ u₂
 open CategoryTheory MonoidalCategory Functor.OplaxMonoidal Functor.LaxMonoidal
 open _root_.DerivedCategory
 
+-- The monoidal structure of derived categories used by
+-- `AlgebraicGeometry.ProEtale.DerivedCategory.mapDerivedCategoryComparisonUpperStarUnitIso`.
+attribute [local instance 2000] DerivedCategory.monoidalCategoryOfMonoidalClosedBraidedCategory
+
 namespace CategoryTheory.Functor
 
 variable {C : Type u₁} [Category.{u + 1} C] [Abelian C] [IsGrothendieckAbelian.{u + 1} C]
@@ -52,13 +57,15 @@ variable (F : C ⥤ D) [F.Additive] [Limits.PreservesFiniteLimits F]
 `Qh`, the comparison `D(F) ∘ Qh ≅ Qh ∘ K(F)`, the unit comparison of `K(F)` and the inverse of the
 unit comparison of `Qh`. -/
 lemma mapDerivedCategory_map_singleFunctorObjUnitIso_inv_comp :
+    haveI := isIso_ε_Qh C
     haveI := isIso_ε_Qh D
     F.mapDerivedCategory.map (singleFunctorObjUnitIso C).inv ≫
         (F.mapDerivedCategorySingleFunctor 0).hom.app (𝟙_ C) ≫
           (singleFunctor D 0).map (η F) ≫ (singleFunctorObjUnitIso D).hom =
-      F.mapDerivedCategory.map (ε Qh) ≫ F.mapDerivedCategoryFactorsh.hom.app (𝟙_ _) ≫
-        Qh.map (η (F.mapHomotopyCategory (.up ℤ))) ≫ CategoryTheory.inv (ε Qh) := by
+      F.mapDerivedCategory.map (asIso (ε Qh)).hom ≫ F.mapDerivedCategoryFactorsh.hom.app (𝟙_ _) ≫
+        Qh.map (η (F.mapHomotopyCategory (.up ℤ))) ≫ (asIso (ε Qh)).inv := by
   have := isIso_ε_Qh D
+  rw [asIso_hom, asIso_inv]
   rw [← cancel_mono (ε DerivedCategory.Qh)]
   have hε : ε (HomotopyCategory.quotient C (.up ℤ)) = 𝟙 _ := rfl
   have hη : η (HomotopyCategory.quotient D (.up ℤ)) = 𝟙 _ := rfl
@@ -120,5 +127,22 @@ lemma natTransMapHomotopyCategory_app_unit_comp_η_of_unit (τ : F ⟶ F')
   rw [reassoc_of% h, Iso.hom_inv_id]
 
 end NatTransUnit
+
+section LeftDerived
+
+variable (F : C ⥤ D) [F.Additive] [F.PreservesKFlatQuasiIso] [F.PreservesFlat] [F.IsLeftAdjoint]
+  [F.Monoidal]
+
+/-- The unit comparison of the oplax monoidal functor `LF`, through the counit of `LF`. -/
+lemma leftDerivedFunctorOplaxMonoidal_η_eq :
+    letI := F.leftDerivedFunctorOplaxMonoidal
+    haveI := isIso_ε_Qh C
+    haveI := isIso_ε_Qh D
+    η F.leftDerivedFunctor = F.leftDerivedFunctor.map (asIso (ε Qh)).hom ≫
+      F.leftDerivedFunctorCounit.app (𝟙_ _) ≫ Qh.map (η (F.mapHomotopyCategory (.up ℤ))) ≫
+        (asIso (ε Qh)).inv :=
+  rfl
+
+end LeftDerived
 
 end CategoryTheory.Functor
