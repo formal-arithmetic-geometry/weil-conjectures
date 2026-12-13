@@ -88,7 +88,9 @@ theorem exists_finitePresentation_tensorProduct_algEquiv (hc : IsColimit c) (B :
       eP (Algebra.TensorProduct.includeRight (A := c.pt) (R := F.obj i) (q p)) = p := by
     rw [Algebra.TensorProduct.includeRight_apply, MvPolynomial.algebraTensorAlgEquiv_tmul,
       one_smul, RingHom.algebraMap_toAlgebra, hq]
-  have hmap : I = (Ii.map (Algebra.TensorProduct.includeRight (A := c.pt) (R := F.obj i))).map
+  have hmap : I = (Ii.map (Algebra.TensorProduct.includeRight (A := c.pt) (R := F.obj i)
+      (B := MvPolynomial (Fin n) (F.obj i)) :
+      MvPolynomial (Fin n) (F.obj i) →+* c.pt ⊗[F.obj i] MvPolynomial (Fin n) (F.obj i))).map
       (eP : c.pt ⊗[F.obj i] MvPolynomial (Fin n) (F.obj i) →+* MvPolynomial (Fin n) c.pt) := by
     rw [Ideal.map_span, Ideal.map_span, Set.image_image, ← Set.range_comp, ← hgens]
     congr 1

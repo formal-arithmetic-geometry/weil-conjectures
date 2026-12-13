@@ -33,7 +33,7 @@ variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
 
 /-- The contraction of a prime `Q` of the fibre ring `p.Fiber S` to `S` lies over `p`. -/
 lemma Fiber.comap_includeRight_liesOver (p : Ideal R) [p.IsPrime] (Q : Ideal (p.Fiber S))
-    [Q.IsPrime] : (Q.comap (includeRight : S →ₐ[R] p.Fiber S)).LiesOver p := by
+    [Q.IsPrime] : (Q.comap ((includeRight : S →ₐ[R] p.Fiber S) : S →+* p.Fiber S)).LiesOver p := by
   infer_instance
 
 /-- **Height formula at a prime of the fibre ring.** Let `R → S` be a flat map of noetherian rings,
@@ -41,8 +41,9 @@ lemma Fiber.comap_includeRight_liesOver (p : Ideal R) [p.IsPrime] (Q : Ideal (p.
 to `S`. Then `ht q = ht p + ht Q`. -/
 theorem height_comap_includeRight_eq_height_add [IsNoetherianRing R] [IsNoetherianRing S]
     [Module.Flat R S] (p : Ideal R) [p.IsPrime] (Q : Ideal (p.Fiber S)) [Q.IsPrime] :
-    (Q.comap (includeRight : S →ₐ[R] p.Fiber S)).height = p.height + Q.height := by
-  set q := Q.comap (includeRight : S →ₐ[R] p.Fiber S)
+    (Q.comap ((includeRight : S →ₐ[R] p.Fiber S) : S →+* p.Fiber S)).height =
+      p.height + Q.height := by
+  set q := Q.comap ((includeRight : S →ₐ[R] p.Fiber S) : S →+* p.Fiber S)
   have := Fiber.comap_includeRight_liesOver p Q
   let Rp := Localization.AtPrime p
   let Sq := Localization.AtPrime q

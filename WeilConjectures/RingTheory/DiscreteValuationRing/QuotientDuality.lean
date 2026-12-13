@@ -181,14 +181,14 @@ theorem isReflexive_quotient_pow (M : Type*) [AddCommGroup M]
       simpa [Algebra.smul_def, Ideal.Quotient.algebraMap_eq] using h'
     exact Ideal.Quotient.eq_zero_iff_mem.1 h''
   let g : M ≃ₗ[R] ∀ i, (R ⧸ Ideal.span {ϖ ^ n}) ⧸
-      Ideal.map (Ideal.Quotient.mkₐ R (Ideal.span {ϖ ^ n})) (R ∙ p i ^ e i) :=
+      Ideal.map (Ideal.Quotient.mk (Ideal.span {ϖ ^ n})) (R ∙ p i ^ e i) :=
     f ≪≫ₗ DirectSum.linearEquivFunOnFintype R ι _ ≪≫ₗ
       LinearEquiv.piCongrRight fun i ↦
         (DoubleQuot.quotQuotEquivQuotOfLEₐ R (hle i)).symm.toLinearEquiv
   have := fun i ↦ isReflexive_quotient_quotient_pow hϖ n
-    (Ideal.map (Ideal.Quotient.mkₐ R (Ideal.span {ϖ ^ n})) (R ∙ p i ^ e i))
+    (Ideal.map (Ideal.Quotient.mk (Ideal.span {ϖ ^ n})) (R ∙ p i ^ e i))
   have := IsReflexive.pi (A := R ⧸ Ideal.span {ϖ ^ n}) fun i ↦ (R ⧸ Ideal.span {ϖ ^ n}) ⧸
-    Ideal.map (Ideal.Quotient.mkₐ R (Ideal.span {ϖ ^ n})) (R ∙ p i ^ e i)
+    Ideal.map (Ideal.Quotient.mk (Ideal.span {ϖ ^ n})) (R ∙ p i ^ e i)
   exact Module.equiv (g.extendScalarsOfSurjective Ideal.Quotient.mk_surjective).symm
 
 omit [IsDiscreteValuationRing R] in

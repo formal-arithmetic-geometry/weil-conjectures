@@ -59,7 +59,7 @@ private theorem ringEquiv_symm_comp_comp_naturality {Dj Dk Ej Ek Xj Xk Yj Yk : T
   apply ck.injective
   have hd' := DFunLike.congr_fun hd z
   have he' := DFunLike.congr_fun he (cj.symm (χj (dj z)))
-  simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
+  simp only [RingHom.comp_apply, RingEquiv.coe_toRingHom,
     RingEquiv.apply_symm_apply] at hd' he' ⊢
   rw [he', hd']
   exact (hχ (dj z)).symm

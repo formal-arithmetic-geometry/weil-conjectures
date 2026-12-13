@@ -83,7 +83,7 @@ private theorem isSeparable_residueField_atPrime {B C : Type u} [CommRing B] [Is
   apply RingHom.ext
   intro x
   obtain ⟨b, rfl⟩ := p.algebraMap_residueField_surjective x
-  simp only [RingHom.comp_apply, RingEquiv.coe_toRingHom,
+  simp only [RingHom.comp_apply, RingHom.coe_coe,
     he1, RingEquiv.refl_apply, IsLocalRing.ResidueField.algebraMap_residue]
   simp only [← IsScalarTower.algebraMap_apply B p.ResidueField R.ResidueField]
   rfl
@@ -202,7 +202,7 @@ theorem dvr_normalized_compositum_local_diagram
       map_add' := fun _ _ ↦ Subtype.ext (map_add iE _ _)
       map_mul' := fun _ _ ↦ Subtype.ext (map_mul iE _ _) }
   let R := Q.comap iC
-  have hR : R.IsPrime := Ideal.comap_isPrime iC Q
+  have hR : R.IsPrime := Ideal.IsPrime.comap iC
   have hRover : R.comap (algebraMap B C) = IsLocalRing.maximalIdeal B := by
     change (Q.comap iC).comap (algebraMap B C) = _
     rw [Ideal.comap_comap]
