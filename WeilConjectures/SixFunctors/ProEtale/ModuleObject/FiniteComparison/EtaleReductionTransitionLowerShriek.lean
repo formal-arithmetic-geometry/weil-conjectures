@@ -228,5 +228,78 @@ theorem map_etaleReductionLowerShriekIsoOfIsOpenImmersion_inv_app_of_upperStar
   convert key using 3
 
 end OpenImmersion
+section Comp
 
+variable {X Y S : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+  [IsSeparated X.hom] [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
+  [LocallyOfFiniteType S.hom] [QuasiCompact S.hom] [IsSeparated S.hom]
+  {f : X ⟶ Y} {g : Y ⟶ S} {h : X ⟶ S} [QuasiCompact h.left]
+
+/-- **Compatibility of reduction comparisons for `R_!` with the change of level is preserved by
+composition.** Let `f ≫ g = h`, let `γ_f, γ_g` be reduction comparisons at levels `n + 1` and
+`n`, and let `d : Ψ ⋙ Rf_! ⟶ Rf_! ⋙ Ψ`, `e : Ψ ⋙ Rg_! ⟶ Rg_! ⋙ Ψ` be comparisons with which they
+are compatible. Then the stacked comparisons `γ_h` (`etaleReductionLowerShriekIsoOfComp`) are
+compatible with the pasted comparison
+(`Etale.derivedExtendScalarsLowerShriekSquareOfComp`). -/
+theorem map_etaleReductionLowerShriekIsoOfComp_inv_app (w : f ≫ g = h)
+    (γf : PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E f ⋙
+        etaleReduction ℓ E (n + 1) Y ≅ etaleReduction ℓ E (n + 1) X ⋙
+          Etale.rightDerivedLowerShriek
+            (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E (n + 1))) f.left)
+    (γf' : PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E f ⋙
+        etaleReduction ℓ E n Y ≅ etaleReduction ℓ E n X ⋙
+          Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) f.left)
+    (γg : PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E g ⋙
+        etaleReduction ℓ E (n + 1) S ≅ etaleReduction ℓ E (n + 1) Y ⋙
+          Etale.rightDerivedLowerShriek
+            (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E (n + 1))) g.left)
+    (γg' : PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E g ⋙
+        etaleReduction ℓ E n S ≅ etaleReduction ℓ E n Y ⋙
+          Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g.left)
+    (d : TwoSquare (integersModPowDerivedExtendScalars ℓ E n X.left)
+      (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E (n + 1)))
+        f.left)
+      (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) f.left)
+      (integersModPowDerivedExtendScalars ℓ E n Y.left))
+    (e : TwoSquare (integersModPowDerivedExtendScalars ℓ E n Y.left)
+      (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E (n + 1)))
+        g.left)
+      (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g.left)
+      (integersModPowDerivedExtendScalars ℓ E n S.left))
+    (hf : ∀ M : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E⟧,
+      d.app ((etaleReduction ℓ E (n + 1) X).obj M) ≫
+          (integersModPowDerivedExtendScalars ℓ E n Y.left).map (γf.inv.app M) ≫
+          (etaleReductionExtendScalarsIso ℓ E n Y).hom.app
+            ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E f).obj M) =
+        (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n))
+          f.left).map ((etaleReductionExtendScalarsIso ℓ E n X).hom.app M) ≫ γf'.inv.app M)
+    (hg : ∀ M : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E⟧,
+      e.app ((etaleReduction ℓ E (n + 1) Y).obj M) ≫
+          (integersModPowDerivedExtendScalars ℓ E n S.left).map (γg.inv.app M) ≫
+          (etaleReductionExtendScalarsIso ℓ E n S).hom.app
+            ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E g).obj M) =
+        (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n))
+          g.left).map ((etaleReductionExtendScalarsIso ℓ E n Y).hom.app M) ≫ γg'.inv.app M)
+    (M : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
+    (Etale.derivedExtendScalarsLowerShriekSquareOfComp
+        (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+        (ker_integersModPowULiftTransition.{u + 1} ℓ E n) f.left g.left h.left
+        (by rw [← w]; rfl) d e).app ((etaleReduction ℓ E (n + 1) X).obj M) ≫
+      (integersModPowDerivedExtendScalars ℓ E n S.left).map
+        ((etaleReductionLowerShriekIsoOfComp ℓ E (n + 1) w γf γg).inv.app M) ≫
+      (etaleReductionExtendScalarsIso ℓ E n S).hom.app
+        ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E h).obj M) =
+    (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n))
+        h.left).map ((etaleReductionExtendScalarsIso ℓ E n X).hom.app M) ≫
+      (etaleReductionLowerShriekIsoOfComp ℓ E n w γf' γg').inv.app M := by
+  have key := TwoSquare.app_comp_map_app_comp_eq_vComp (TwoSquare.mk _ _ _ _ γf.inv)
+    (TwoSquare.mk _ _ _ _ γg.inv) (TwoSquare.mk _ _ _ _ γf'.inv) (TwoSquare.mk _ _ _ _ γg'.inv)
+    d e _ _ _ (boundedConstructibleLowerShriekCompIsoOfEq_padicIntegers ℓ E w)
+    (Etale.rightDerivedLowerShriekCompIsoOfEq (integersModPowCoeff.{u} ℓ E (n + 1)) f.left g.left
+      h.left (by rw [← w]; rfl))
+    (Etale.rightDerivedLowerShriekCompIsoOfEq (integersModPowCoeff.{u} ℓ E n) f.left g.left
+      h.left (by rw [← w]; rfl)) hf hg M
+  convert key using 3 <;> rfl
+
+end Comp
 end AlgebraicGeometry.ProEtale.CondensedRing
