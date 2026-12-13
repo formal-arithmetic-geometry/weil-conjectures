@@ -444,12 +444,14 @@ private noncomputable def scalarIsoEquivalence (c : R ≅ S) :
     inferInstanceAs (Functor.IsContinuous (𝟭 C) J J)
   exact pushforwardPushforwardEquivalence (CategoryTheory.Equivalence.refl (C := C)) d.hom d.inv
     (by
+      ext1
       change Functor.whiskerRight (𝟙 (𝟭 Cᵒᵖ))
         ((sheafCompose J (forget₂ CommRingCat RingCat)).obj S).obj =
           d.inv.hom ≫ d.hom.hom
       rw [Functor.whiskerRight_id']
       exact (congrArg (fun f ↦ f.hom) d.inv_hom_id).symm)
     (by
+      ext1
       change d.hom.hom ≫ d.inv.hom ≫ Functor.whiskerRight (𝟙 (𝟭 Cᵒᵖ))
         ((sheafCompose J (forget₂ CommRingCat RingCat)).obj R).obj = 𝟙 _
       rw [Functor.whiskerRight_id']
