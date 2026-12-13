@@ -153,7 +153,8 @@ private theorem evaluation_ring_app (n : ℕ) (U : Cᵒᵖ) :
   rw [eqToHom_map, eqToHom_app]
   rfl
 
-private theorem evaluation_smul (n : ℕ) (M : Systems.{c, v, max c v r} J B τ)
+/-- The coefficient action on an evaluation of a system is the action on the system. -/
+theorem evaluation_smul_apply (n : ℕ) (M : Systems.{c, v, max c v r} J B τ)
     (U : Cᵒᵖ) (a : (B n).obj.obj U) (x : M.val.obj (op (n, U.unop))) :
     (a • (show ((evaluation.{c, v, max c v r} J B τ n).obj M).val.obj U from x)) =
       ((show (systemRing.{c, v, max c v r} J B τ).obj.obj (op (n, U.unop)) from a) • x
@@ -163,7 +164,9 @@ private theorem evaluation_smul (n : ℕ) (M : Systems.{c, v, max c v r} J B τ)
   erw [evaluation_ring_app.{c, v, r} J B τ n U]
   rfl
 
-private theorem evaluation_ring_map (n : ℕ) {U V : Cᵒᵖ} (f : U ⟶ V)
+/-- The restriction of the system ring along a map of a single level is the restriction of the
+ring at that level. -/
+theorem evaluation_ring_map_apply (n : ℕ) {U V : Cᵒᵖ} (f : U ⟶ V)
     (a : (systemRing.{c, v, max c v r} J B τ).obj.obj (op (n, U.unop))) :
     (systemRing.{c, v, max c v r} J B τ).obj.map ((Prod.sectR n C).map f.unop).op a =
       (B n).obj.map f (show (B n).obj.obj U from a) := by
@@ -189,7 +192,7 @@ private theorem evaluationSectionEquiv_smul (n : ℕ)
     evaluationSectionEquiv.{c, v, r} J B τ n M U (a • x) =
       evaluationCoefficientEquiv.{c, v, r} J B τ n U a •
         evaluationSectionEquiv.{c, v, r} J B τ n M U x :=
-  evaluation_smul.{c, v, r} J B τ n M U a x
+  evaluation_smul_apply.{c, v, r} J B τ n M U a x
 
 private theorem evaluationSectionEquiv_map (n : ℕ)
     (M : Systems.{c, v, max c v r} J B τ) {U V : Cᵒᵖ} (f : U ⟶ V)
@@ -204,7 +207,7 @@ private theorem evaluationCoefficientEquiv_map (n : ℕ) {U V : Cᵒᵖ} (f : U 
     evaluationCoefficientEquiv.{c, v, r} J B τ n V ((B n).obj.map f a) =
       (systemRing.{c, v, max c v r} J B τ).obj.map ((Prod.sectR n C).map f.unop).op
         (evaluationCoefficientEquiv.{c, v, r} J B τ n U a) :=
-  (evaluation_ring_map.{c, v, r} J B τ n f a).symm
+  (evaluation_ring_map_apply.{c, v, r} J B τ n f a).symm
 
 attribute [local irreducible] evaluation evaluationCoefficientEquiv evaluationSectionEquiv
 
