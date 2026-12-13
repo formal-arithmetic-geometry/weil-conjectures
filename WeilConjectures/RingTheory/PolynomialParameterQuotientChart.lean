@@ -90,7 +90,7 @@ theorem exists_polynomial_parameter_quotient_chart
     (MvPolynomial.mapAlgHom (Ideal.Quotient.mkₐ k (p₀ ^ n))).comp E.toAlgHom
   have hθ : Function.Surjective θ :=
     (MvPolynomial.map_surjective _ Ideal.Quotient.mk_surjective).comp E.surjective
-  have hker : RingHom.ker θ.toRingHom = H ^ n := by
+  have hker : RingHom.ker (θ : R →+* MvPolynomial (Fin d) B) = H ^ n := by
     change RingHom.ker ((MvPolynomial.map (Ideal.Quotient.mk (p₀ ^ n))).comp
       E.toRingHom) = H ^ n
     rw [← RingHom.comap_ker, MvPolynomial.ker_map, Ideal.mk_ker]

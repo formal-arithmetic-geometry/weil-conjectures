@@ -76,7 +76,7 @@ private theorem prefix_decomposition (v : Fin (r + 1) →₀ R) :
       v (Fin.last r) • Finsupp.single (Fin.last r) 1 = v := by
   ext i
   refine Fin.lastCases ?_ (fun j ↦ ?_) i
-  · simp only [Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_eq_same,
+  · simp only [add_apply, smul_apply, Finsupp.single_eq_same,
       smul_eq_mul, mul_one, koszulPrefixInclusion, Finsupp.lmapDomain_apply]
     rw [Finsupp.mapDomain_of_notMem_range]
     · exact zero_add _
@@ -134,9 +134,9 @@ private theorem last_form_apply (v : Fin (r + 1) →₀ R) :
       v (Fin.last r) := by
   have h : Finsupp.linearCombination R
       (fun i : Fin (r + 1) ↦ if i = Fin.last r then (1 : R) else 0) =
-      Finsupp.lapply (Fin.last r) := by
+      FunLike.evalLinearMap R (Fin (r + 1) →₀ R) (Fin.last r) := by
     ext i
-    simp [Finsupp.lapply, Finsupp.single_apply]
+    simp [Finsupp.single_apply, eq_comm]
   exact LinearMap.congr_fun h v
 
 private theorem exterior_split (x : ExteriorAlgebra R (Fin (r + 1) →₀ R)) :

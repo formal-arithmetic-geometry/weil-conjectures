@@ -49,7 +49,7 @@ theorem quotient_span_singleton_of_isUnit_derivation
   intro q hq
   let I := Ideal.span ({f} : Set R)
   let p := q.comap (Ideal.Quotient.mk I)
-  have hp : p.IsPrime := Ideal.comap_isPrime _ q
+  have hp : p.IsPrime := Ideal.comap_isPrime q _
   let L := Localization.AtPrime p
   let a := algebraMap R L
   have hf : f ∈ p := by

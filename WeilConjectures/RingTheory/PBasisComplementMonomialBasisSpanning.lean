@@ -50,7 +50,7 @@ theorem pBasisComplementMonomialBasis_spanning
   classical
   let F := IntermediateField.adjoin (ZMod p) (Set.range (fun x : k ↦ x ^ p))
   have hF : F.toSubfield ≤ kJ := by
-    change Subfield.closure _ ≤ kJ
+    rw [IntermediateField.adjoin_toSubfield]
     apply Subfield.closure_le.mpr
     rintro x (⟨a, rfl⟩ | hx)
     · rw [← ZMod.natCast_zmod_val a, map_natCast]

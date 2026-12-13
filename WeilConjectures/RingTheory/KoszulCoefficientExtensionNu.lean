@@ -142,7 +142,7 @@ theorem exists_koszul_coefficient_extension_nu
       Module.Basis.coord_apply]
     simp only [Finsupp.mapRange_apply, Module.Basis.repr_self, algebraMap_smul]
     simp only [Algebra.smul_def, Finsupp.single_apply,
-      mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finsupp.mem_support_iff]
+      mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finsupp.mem_support_iff]
     refine Eq.trans ?_ ((congrArg q (RingHom.map_det (Ideal.Quotient.mk I)
       (Matrix.of fun i j ↦ v i j))).trans (RingHom.map_det q _)).symm
     congr 1

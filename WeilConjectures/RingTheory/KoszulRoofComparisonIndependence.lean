@@ -58,7 +58,7 @@ private theorem pairingDual_injective_of_basis
     simp only [Module.Basis.coord_apply, Module.Basis.repr_self,
       Finsupp.single_apply, LinearMap.flip_apply]
     simp only [bd, exteriorPower.basis_apply]
-    change (if t = s then 1 else 0) =
+    change (if s = t then 1 else 0) =
       exteriorPower.pairingDual R M n
         (exteriorPower.ιMulti_family R n b.dualBasis t)
         (exteriorPower.ιMulti_family R n b s)
@@ -66,7 +66,7 @@ private theorem pairingDual_injective_of_basis
     · subst t
       simpa [exteriorPower.ιMultiDual, Module.Basis.dualBasis_apply] using
         (exteriorPower.ιMultiDual_apply_diag R n b s).symm
-    · simpa [h, exteriorPower.ιMultiDual, Module.Basis.dualBasis_apply] using
+    · simpa [Ne.symm h, exteriorPower.ιMultiDual, Module.Basis.dualBasis_apply] using
         (exteriorPower.ιMultiDual_apply_nondiag R n b t s h).symm
   intro w w' h
   apply bd.repr.injective
