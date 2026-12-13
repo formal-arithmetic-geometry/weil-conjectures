@@ -17659,6 +17659,7 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionLocalizatio
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionLowerShriekSquares
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionMonoidal
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionMonoidalSupported
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionPullbackComparison
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionPullbackMonoidal
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionPullbackShift
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateShiftData
