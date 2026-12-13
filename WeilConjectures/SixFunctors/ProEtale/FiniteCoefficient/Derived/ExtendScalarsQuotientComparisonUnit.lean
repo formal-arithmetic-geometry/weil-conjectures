@@ -1,21 +1,63 @@
+/-
+Copyright (c) 2026 Claude. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Claude
+-/
 module
 
-public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalarsQuotientComparison
-public import WeilConjectures.SixFunctors.ProEtale.ScalarExtensionComparisonUpperStar
-public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.HomComparison
-public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.MonoidalIso
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.UnitOfCounit
+public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.MapDerivedCategoryUnit
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalarsQuotientComparison
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.HomComparison
+public import WeilConjectures.SixFunctors.ProEtale.ScalarExtensionComparisonUpperStar
+
+/-!
+# The commutation of `ν^*` with the derived extension of scalars and the units
+
+Let `φ : Λ →+* Λ'` be a surjective morphism of commutative rings with principal kernel and
+`Ψ = - ⊗ᴸ_Λ Λ'` the derived extensions of scalars of étale and pro-étale sheaves. The
+commutation `Ψ ν^* ≅ ν^* Ψ`
+(`AlgebraicGeometry.ProEtale.comparisonUpperStarDerivedExtendScalarsIso`) is compatible with the
+unit comparisons `Ψ Λ ≅ Λ'` of both sides and with the identifications `ν^* Λ ≅ Λ`
+(`AlgebraicGeometry.ProEtale.DerivedCategory.mapDerivedCategoryComparisonUpperStarUnitIso`):
+```
+Ψ Λ ──Ψ(ν^* Λ ≅ Λ)⁻¹──▶ Ψ ν^* Λ ──≅──▶ ν^* Ψ Λ ──ν^* η──▶ ν^* Λ' ──≅──▶ Λ'
+```
+is the unit comparison of the pro-étale `Ψ`
+(`AlgebraicGeometry.ProEtale.map_mapDerivedCategoryComparisonUpperStarUnitIso_inv_comp`).
+
+Both composites are computed through the counits of the left derived functors
+(`CategoryTheory.Functor.app_unit_comp_map_comp_eq_of_counit`): the commutation is induced by the
+isomorphism `ν^*(Λ' ⊗_Λ -) ≅ Λ' ⊗_Λ ν^*(-)` of sheaves, which is compatible with the unit
+comparisons, being monoidal
+(`AlgebraicGeometry.ProEtale.isMonoidal_sheafExtendScalarsCompComparisonUpperStarIso_hom`).
+
+## Main definitions and statements
+
+- `AlgebraicGeometry.ProEtale.derivedExtendScalarsUnitIso`: the unit comparison `Ψ Λ ≅ Λ'` of the
+  pro-étale `Ψ`.
+- `AlgebraicGeometry.ProEtale.map_mapDerivedCategoryComparisonUpperStarUnitIso_inv_comp`.
+-/
 
 @[expose] public section
 
-universe u u₁ u₂
+universe u
+
 open CategoryTheory MonoidalCategory Functor.OplaxMonoidal Functor.LaxMonoidal
+open _root_.DerivedCategory
+
 open scoped CategoryTheory.Functor
+
 namespace AlgebraicGeometry.ProEtale
+
 open Scheme
+
+section Sheaf
 
 variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] (φ : Λ →+* Λ') (X : Scheme.{u})
 
+/-- The isomorphism `ν^*(Λ' ⊗_Λ -) ≅ Λ' ⊗_Λ ν^*(-)` of sheaves is compatible with the unit
+comparisons, being monoidal. -/
 lemma comparisonUpperStarCompExtendScalarsIso_inv_app_unit_comp_η :
     (comparisonUpperStarCompExtendScalarsIso φ X).inv.app (𝟙_ _) ≫
         (Sheaf.extendScalars (ProEt.topology X) φ).map (η ν^*(X)[ModuleCat.{u + 1} Λ]) ≫
@@ -33,94 +75,12 @@ lemma comparisonUpperStarCompExtendScalarsIso_inv_app_unit_comp_η :
   rw [Functor.OplaxMonoidal.comp_η, Functor.OplaxMonoidal.comp_η] at h'
   exact h'
 
-end AlgebraicGeometry.ProEtale
-
-open _root_.DerivedCategory
-
-namespace CategoryTheory.Functor
-
-variable {C : Type u₁} [Category.{u + 1} C] [Abelian C] [IsGrothendieckAbelian.{u + 1} C]
-  [MonoidalCategory C] [MonoidalPreadditive C] [MonoidalClosed C] [BraidedCategory C]
-  [Abelian.HasFunctorialFlatResolution C]
-  {D : Type u₂} [Category.{u + 1} D] [Abelian D] [IsGrothendieckAbelian.{u + 1} D]
-  [MonoidalCategory D] [MonoidalPreadditive D] [MonoidalClosed D] [BraidedCategory D]
-  [Abelian.HasFunctorialFlatResolution D]
-  (F : C ⥤ D) [F.Additive] [Limits.PreservesFiniteLimits F] [Limits.PreservesFiniteColimits F]
-  [F.IsLeftAdjoint] [F.Monoidal]
-
-lemma mapDerivedCategory_map_singleFunctorObjUnitIso_inv_comp :
-    F.mapDerivedCategory.map (singleFunctorObjUnitIso C).inv ≫
-        (F.mapDerivedCategorySingleFunctor 0).hom.app (𝟙_ C) ≫
-          (singleFunctor D 0).map (η F) ≫ (singleFunctorObjUnitIso D).hom =
-      F.mapDerivedCategory.map (ε Qh) ≫ F.mapDerivedCategoryFactorsh.hom.app (𝟙_ _) ≫
-        Qh.map (η (F.mapHomotopyCategory (.up ℤ))) ≫ CategoryTheory.inv (ε Qh) := by
-  have := DerivedCategory.isIso_ε_Qh D
-  rw [← cancel_mono (ε DerivedCategory.Qh)]
-  have hε : ε (HomotopyCategory.quotient C (.up ℤ)) = 𝟙 _ := rfl
-  have hη : η (HomotopyCategory.quotient D (.up ℤ)) = 𝟙 _ := rfl
-  have hf : (F.mapHomotopyCategoryFactors (.up ℤ)).inv.app (𝟙_ _) = 𝟙 _ := rfl
-  simp only [singleFunctorObjUnitIso, comp_obj, HomotopyCategory.quotient_obj_singleFunctors_obj,
-    mapIso_symm, Iso.trans_inv, Iso.symm_inv, asIso_hom, mapIso_hom, Monoidal.εIso_hom,
-    Iso.app_inv, Category.assoc, map_comp, mapDerivedCategorySingleFunctor_hom_app,
-    Iso.trans_hom, Iso.app_hom, Iso.symm_hom, mapIso_inv, Monoidal.εIso_inv, asIso_inv,
-    NatTrans.naturality_assoc, comp_map, Iso.inv_hom_id_app_assoc, Iso.inv_hom_id_app_map_assoc,
-    IsIso.inv_hom_id, Category.comp_id, mapHomotopyCategory_obj]
-  erw [Functor.mapDerivedCategoryFactorsh_hom_app]
-  simp only [Category.assoc]
-  refine congrArg (_ ≫ ·) ?_
-  rw [hε]
-  erw [CategoryTheory.Functor.map_id DerivedCategory.Qh,
-    CategoryTheory.Functor.map_id F.mapDerivedCategory]
-  erw [Category.id_comp]
-  rw [hη]
-  erw [CategoryTheory.Functor.map_id DerivedCategory.Qh]
-  erw [Category.comp_id]
-  rw [hf]
-  erw [CategoryTheory.Functor.map_id DerivedCategory.Qh]
-  erw [Category.id_comp]
-  simp only [Functor.mapHomotopyCategory_η, Functor.mapCochainComplex_η,
-    Functor.mapCochainComplexεIso, Iso.trans_inv, Iso.symm_inv, Functor.mapIso_inv,
-    Functor.Monoidal.εIso_inv, Iso.app_hom, Functor.map_comp, Category.assoc]
-  rfl
-
-section NatTransUnit
-
-variable {F F' : C ⥤ D} [F.Additive] [F.IsLeftAdjoint] [F.Monoidal]
-  [F'.Additive] [F'.IsLeftAdjoint] [F'.Monoidal]
-
-omit [Abelian.HasFunctorialFlatResolution C] [Abelian.HasFunctorialFlatResolution D] in
-lemma natTransMapHomotopyCategory_app_unit_comp_η_of_unit (τ : F ⟶ F')
-    (hτ : τ.app (𝟙_ C) ≫ η F' = η F) :
-    (NatTrans.mapHomotopyCategory τ (.up ℤ)).app (𝟙_ _) ≫ η (F'.mapHomotopyCategory (.up ℤ)) =
-      η (F.mapHomotopyCategory (.up ℤ)) := by
-  have hε : ε F ≫ τ.app (𝟙_ C) = ε F' := by
-    rw [← cancel_mono (η F'), Category.assoc, hτ, Functor.Monoidal.ε_η, Functor.Monoidal.ε_η]
-  refine (?_ : (HomotopyCategory.quotient D (.up ℤ)).map
-      ((NatTrans.mapHomologicalComplex τ (.up ℤ)).app (𝟙_ _)) ≫
-        (HomotopyCategory.quotient D (.up ℤ)).map F'.mapCochainComplexεIso.inv =
-      (HomotopyCategory.quotient D (.up ℤ)).map F.mapCochainComplexεIso.inv)
-  rw [← Functor.map_comp]
-  congr 1
-  rw [← cancel_epi F.mapCochainComplexεIso.hom, Iso.hom_inv_id]
-  have h : F.mapCochainComplexεIso.hom ≫ (NatTrans.mapHomologicalComplex τ (.up ℤ)).app (𝟙_ _) =
-      F'.mapCochainComplexεIso.hom := by
-    apply HomologicalComplex.from_single_hom_ext
-    simp only [HomologicalComplex.comp_f, NatTrans.mapHomologicalComplex_app_f,
-      mapCochainComplexεIso_hom_f_zero, Category.assoc]
-    erw [τ.naturality]
-    rw [reassoc_of% hε]
-  rw [reassoc_of% h, Iso.hom_inv_id]
-
-end NatTransUnit
-
-end CategoryTheory.Functor
-
-namespace AlgebraicGeometry.ProEtale
-
-open Scheme
+end Sheaf
 
 variable (Λ : Type (u + 1)) [CommRing Λ] (X : Scheme.{u})
 
+/-- The identification `ν^* Λ ≅ Λ` of the units, through the counit of `D(ν^*)` and the unit
+comparisons of `Qh` and of `ν^*` on homotopy categories. -/
 lemma mapDerivedCategoryComparisonUpperStarUnitIso_hom_eq :
     (DerivedCategory.mapDerivedCategoryComparisonUpperStarUnitIso Λ X).hom =
       D(ν^*(X)[ModuleCat.{u + 1} Λ]).map (ε Qh) ≫
@@ -134,6 +94,8 @@ section Counit
 variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] {φ : Λ →+* Λ'}
   (hφ : Function.Surjective φ) {a : Λ} (ha : RingHom.ker φ = Ideal.span {a}) (X : Scheme.{u})
 
+/-- The commutation `Ψ ν^* ≅ ν^* Ψ` is induced through the counits of the left derived functors
+by the isomorphism `ν^*(Λ' ⊗_Λ -) ≅ Λ' ⊗_Λ ν^*(-)` of sheaves. -/
 lemma comparisonUpperStarDerivedExtendScalarsIso_inv_app_comp_counit
     [(Sheaf.extendScalars (ProEt.topology X) φ).PreservesKFlatQuasiIso]
     [(Sheaf.extendScalars X.smallEtaleTopology φ).PreservesKFlatQuasiIso]
@@ -192,6 +154,8 @@ noncomputable def derivedExtendScalarsUnitIso :
   haveI := (Sheaf.extendScalars (Scheme.ProEt.topology X) φ).isIso_leftDerivedFunctorOplaxMonoidal_η
   asIso (η (Sheaf.extendScalars (Scheme.ProEt.topology X) φ).leftDerivedFunctor)
 
+/-- The isomorphism `K(ν^*) ⋙ K(Λ' ⊗_Λ -) ≅ K(Λ' ⊗_Λ -) ⋙ K(ν^*)` on homotopy categories is
+compatible with the unit comparisons. -/
 lemma comparisonUpperStarCompExtendScalarsIso_inv_app_mapHomotopyCategory_unit_comp_η :
     ((Functor.mapHomotopyCategoryCompIso (Iso.refl _) (.up ℤ)).hom.app (𝟙_ _) ≫
         (Functor.mapHomotopyCategoryCompIso (comparisonUpperStarCompExtendScalarsIso φ X)
@@ -209,6 +173,8 @@ lemma comparisonUpperStarCompExtendScalarsIso_inv_app_mapHomotopyCategory_unit_c
   refine Functor.natTransMapHomotopyCategory_app_unit_comp_η_of_unit _ ?_
   exact comparisonUpperStarCompExtendScalarsIso_inv_app_unit_comp_η φ X
 
+/-- The commutation `Ψ ν^* ≅ ν^* Ψ` is compatible with the unit comparisons of `Ψ` and the
+identifications `ν^* Λ ≅ Λ`. -/
 lemma comparisonUpperStarDerivedExtendScalarsIso_inv_app_unit_comp :
     haveI := Etale.preservesKFlatQuasiIso_extendScalars hφ ha X
     letI := (Sheaf.extendScalars X.smallEtaleTopology φ).leftDerivedFunctorOplaxMonoidal
@@ -245,6 +211,11 @@ lemma comparisonUpperStarDerivedExtendScalarsIso_inv_app_unit_comp :
     ← mapDerivedCategoryComparisonUpperStarUnitIso_hom_eq] at h
   exact h
 
+/-- **The commutation of `ν^*` with the change of coefficients is compatible with the units.** The
+composite `Ψ Λ ≅ Ψ ν^* Λ ≅ ν^* Ψ Λ ≅ ν^* Λ' ≅ Λ'` of the identification
+`ν^* Λ ≅ Λ` (`DerivedCategory.mapDerivedCategoryComparisonUpperStarUnitIso`), the commutation
+`comparisonUpperStarDerivedExtendScalarsIso` and the unit comparison of the étale `Ψ` is the unit
+comparison of the pro-étale `Ψ` (`derivedExtendScalarsUnitIso`). -/
 theorem map_mapDerivedCategoryComparisonUpperStarUnitIso_inv_comp :
     haveI := Etale.preservesKFlatQuasiIso_extendScalars hφ ha X
     letI := (Sheaf.extendScalars X.smallEtaleTopology φ).leftDerivedFunctorOplaxMonoidal

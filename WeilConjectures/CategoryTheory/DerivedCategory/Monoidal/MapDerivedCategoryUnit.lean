@@ -1,0 +1,124 @@
+/-
+Copyright (c) 2026 Claude. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Claude
+-/
+module
+
+public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+public import WeilConjectures.CategoryTheory.DerivedCategory.FlatModel
+public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.MonoidalIso
+
+/-!
+# Unit comparisons of functors induced on homotopy and derived categories
+
+Let `F : C ⥤ D` be a monoidal functor between monoidal Grothendieck abelian categories.
+
+* For `F` exact, the isomorphism `F(𝟙) ≅ 𝟙` on derived categories obtained from the unit
+  comparison of `F` through `D(F)(𝟙[0]) ≅ (F 𝟙)[0]` is the composite
+  `D(F)(𝟙) ⟶ D(F)(Qh 𝟙) ⟶ Qh(K(F) 𝟙) ⟶ Qh 𝟙 ≅ 𝟙` of the unit comparisons of `Qh` and of the
+  functor `K(F)` induced on homotopy categories
+  (`CategoryTheory.Functor.mapDerivedCategory_map_singleFunctorObjUnitIso_inv_comp`).
+* A natural transformation `τ : F ⟶ F'` compatible with the unit comparisons is compatible with
+  the unit comparisons of `K(F)` and `K(F')`
+  (`CategoryTheory.Functor.natTransMapHomotopyCategory_app_unit_comp_η_of_unit`). Unlike
+  `CategoryTheory.Functor.natTransMapHomotopyCategory_app_unit_comp_η`, this does not ask `τ` to
+  be monoidal, which avoids comparing the lax monoidal structures found by instance search.
+-/
+
+@[expose] public section
+
+universe u u₁ u₂
+
+open CategoryTheory MonoidalCategory Functor.OplaxMonoidal Functor.LaxMonoidal
+open _root_.DerivedCategory
+
+namespace CategoryTheory.Functor
+
+variable {C : Type u₁} [Category.{u + 1} C] [Abelian C] [IsGrothendieckAbelian.{u + 1} C]
+  [MonoidalCategory C] [MonoidalPreadditive C] [MonoidalClosed C] [BraidedCategory C]
+  [Abelian.HasFunctorialFlatResolution C]
+  {D : Type u₂} [Category.{u + 1} D] [Abelian D] [IsGrothendieckAbelian.{u + 1} D]
+  [MonoidalCategory D] [MonoidalPreadditive D] [MonoidalClosed D] [BraidedCategory D]
+  [Abelian.HasFunctorialFlatResolution D]
+
+section Exact
+
+variable (F : C ⥤ D) [F.Additive] [Limits.PreservesFiniteLimits F]
+  [Limits.PreservesFiniteColimits F] [F.IsLeftAdjoint] [F.Monoidal]
+
+/-- For an exact monoidal functor `F`, the isomorphism `D(F)(𝟙) ≅ 𝟙` read through
+`D(F)(𝟙[0]) ≅ (F 𝟙)[0]` and the unit comparison of `F` is the composite of the unit comparison of
+`Qh`, the comparison `D(F) ∘ Qh ≅ Qh ∘ K(F)`, the unit comparison of `K(F)` and the inverse of the
+unit comparison of `Qh`. -/
+lemma mapDerivedCategory_map_singleFunctorObjUnitIso_inv_comp :
+    haveI := isIso_ε_Qh D
+    F.mapDerivedCategory.map (singleFunctorObjUnitIso C).inv ≫
+        (F.mapDerivedCategorySingleFunctor 0).hom.app (𝟙_ C) ≫
+          (singleFunctor D 0).map (η F) ≫ (singleFunctorObjUnitIso D).hom =
+      F.mapDerivedCategory.map (ε Qh) ≫ F.mapDerivedCategoryFactorsh.hom.app (𝟙_ _) ≫
+        Qh.map (η (F.mapHomotopyCategory (.up ℤ))) ≫ CategoryTheory.inv (ε Qh) := by
+  have := isIso_ε_Qh D
+  rw [← cancel_mono (ε DerivedCategory.Qh)]
+  have hε : ε (HomotopyCategory.quotient C (.up ℤ)) = 𝟙 _ := rfl
+  have hη : η (HomotopyCategory.quotient D (.up ℤ)) = 𝟙 _ := rfl
+  have hf : (F.mapHomotopyCategoryFactors (.up ℤ)).inv.app (𝟙_ _) = 𝟙 _ := rfl
+  simp only [singleFunctorObjUnitIso, comp_obj, HomotopyCategory.quotient_obj_singleFunctors_obj,
+    mapIso_symm, Iso.trans_inv, Iso.symm_inv, asIso_hom, mapIso_hom, Monoidal.εIso_hom,
+    Iso.app_inv, Category.assoc, map_comp, mapDerivedCategorySingleFunctor_hom_app,
+    Iso.trans_hom, Iso.app_hom, Iso.symm_hom, mapIso_inv, Monoidal.εIso_inv, asIso_inv,
+    NatTrans.naturality_assoc, comp_map, Iso.inv_hom_id_app_assoc, Iso.inv_hom_id_app_map_assoc,
+    IsIso.inv_hom_id, Category.comp_id, mapHomotopyCategory_obj]
+  erw [Functor.mapDerivedCategoryFactorsh_hom_app]
+  simp only [Category.assoc]
+  refine congrArg (_ ≫ ·) ?_
+  rw [hε]
+  erw [CategoryTheory.Functor.map_id DerivedCategory.Qh,
+    CategoryTheory.Functor.map_id F.mapDerivedCategory]
+  erw [Category.id_comp]
+  rw [hη]
+  erw [CategoryTheory.Functor.map_id DerivedCategory.Qh]
+  erw [Category.comp_id]
+  rw [hf]
+  erw [CategoryTheory.Functor.map_id DerivedCategory.Qh]
+  erw [Category.id_comp]
+  simp only [Functor.mapHomotopyCategory_η, Functor.mapCochainComplex_η,
+    Functor.mapCochainComplexεIso, Iso.trans_inv, Iso.symm_inv, Functor.mapIso_inv,
+    Functor.Monoidal.εIso_inv, Iso.app_hom, Functor.map_comp]
+  rfl
+
+end Exact
+
+section NatTransUnit
+
+variable {F F' : C ⥤ D} [F.Additive] [F.IsLeftAdjoint] [F.Monoidal]
+  [F'.Additive] [F'.IsLeftAdjoint] [F'.Monoidal]
+
+omit [Abelian.HasFunctorialFlatResolution C] [Abelian.HasFunctorialFlatResolution D] in
+/-- A natural transformation `τ : F ⟶ F'` compatible with the unit comparisons `F(𝟙) ⟶ 𝟙` is
+compatible with the unit comparisons of the induced functors on homotopy categories. -/
+lemma natTransMapHomotopyCategory_app_unit_comp_η_of_unit (τ : F ⟶ F')
+    (hτ : τ.app (𝟙_ C) ≫ η F' = η F) :
+    (NatTrans.mapHomotopyCategory τ (.up ℤ)).app (𝟙_ _) ≫ η (F'.mapHomotopyCategory (.up ℤ)) =
+      η (F.mapHomotopyCategory (.up ℤ)) := by
+  have hε : ε F ≫ τ.app (𝟙_ C) = ε F' := by
+    rw [← cancel_mono (η F'), Category.assoc, hτ, Functor.Monoidal.ε_η, Functor.Monoidal.ε_η]
+  refine (?_ : (HomotopyCategory.quotient D (.up ℤ)).map
+      ((NatTrans.mapHomologicalComplex τ (.up ℤ)).app (𝟙_ _)) ≫
+        (HomotopyCategory.quotient D (.up ℤ)).map F'.mapCochainComplexεIso.inv =
+      (HomotopyCategory.quotient D (.up ℤ)).map F.mapCochainComplexεIso.inv)
+  rw [← Functor.map_comp]
+  congr 1
+  rw [← cancel_epi F.mapCochainComplexεIso.hom, Iso.hom_inv_id]
+  have h : F.mapCochainComplexεIso.hom ≫ (NatTrans.mapHomologicalComplex τ (.up ℤ)).app (𝟙_ _) =
+      F'.mapCochainComplexεIso.hom := by
+    apply HomologicalComplex.from_single_hom_ext
+    simp only [HomologicalComplex.comp_f, NatTrans.mapHomologicalComplex_app_f,
+      mapCochainComplexεIso_hom_f_zero, Category.assoc]
+    erw [τ.naturality]
+    rw [reassoc_of% hε]
+  rw [reassoc_of% h, Iso.hom_inv_id]
+
+end NatTransUnit
+
+end CategoryTheory.Functor
