@@ -94,4 +94,33 @@ lemma rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_inv_transpose {V B : 
     (rightDerivedLowerShriekCompIsoOfEq Λ s g (𝟙 B) hs)
     (rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) B) (𝟙_ _)
 
+
+section Retraction
+
+variable {V X Y : Scheme.{u}} (s : V ⟶ X) (g : X ⟶ V) (p : X ⟶ Y) (hs : s ≫ g = 𝟙 V)
+  (hg : g ≫ s ≫ p = p) [HasCompactification s] [HasCompactification g] [HasCompactification p]
+  [HasCompactification (s ≫ p)] [QuasiCompact s] [QuasiCompact g] [QuasiCompact p]
+  [QuasiCompact (s ≫ p)]
+
+/-- **The composition isomorphisms along `s ≫ g = 𝟙` and `g ≫ e = p` cancel.** For `e = s ≫ p`,
+the composite
+`R(e)_! ≅ Rp_! Rs_! ≅ Re_! Rg_! Rs_! ≅ Re_! R(𝟙)_! ≅ Re_!`
+of the composition isomorphisms and of `R(𝟙)_! ≅ 𝟭` is the identity. -/
+lemma rightDerivedLowerShriekCompIso_hom_app_comp_compIsoOfEq_retraction
+    (P : _root_.DerivedCategory (Sheaf V.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (rightDerivedLowerShriekCompIso Λ s p).hom.app P ≫
+      (rightDerivedLowerShriekCompIsoOfEq Λ g (s ≫ p) p hg).hom.app
+        ((R(s)_![ModuleCat.{u + 1} Λ]).obj P) ≫
+      (R(s ≫ p)_![ModuleCat.{u + 1} Λ]).map
+        ((rightDerivedLowerShriekCompIsoOfEq Λ s g (𝟙 V) hs).inv.app P ≫
+          (rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) V).hom.app P) = 𝟙 _ := by
+  have h := rightDerivedLowerShriekCompIsoOfEq_assoc_hom_app (Λ := Λ) s g (s ≫ p) p (s ≫ p) (𝟙 V)
+    rfl
+    hg hs (Category.id_comp _) P
+  have hα := rightDerivedLowerShriekCompIsoOfEq_hom_app_eq (Λ := Λ) s p (s ≫ p) rfl P
+  rw [rightDerivedLowerShriekCongrIso_hom_app_self, Category.id_comp] at hα
+  rw [← hα, reassoc_of% h.symm, ← Functor.map_comp, Iso.hom_inv_id_app_assoc]
+  exact rightDerivedLowerShriekCompIsoOfEq_id_left_hom_app (Λ := Λ) (s ≫ p) P
+
+end Retraction
 end AlgebraicGeometry.Etale
