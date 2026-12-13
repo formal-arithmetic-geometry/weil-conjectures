@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.LowerStarProjection
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.Localization
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.HomAdjunction
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapIsIso
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.UpperLowerStar.FlatModuleCat
 
@@ -18,7 +19,9 @@ Let `i : Z ⟶ X` be a closed immersion into a noetherian scheme. The projection
 is an isomorphism for all `M` in `D(Z_proét)` and `L` in `D(X_proét)`, with no boundedness,
 constructibility or Tor-finiteness assumption.
 
-Since `Ri_*` is fully faithful, the counit of `Li^* ⊣ Ri_*` is invertible, and it suffices that
+Since `Ri_*` is fully faithful, the counit of `Li^* ⊣ Ri_*` is invertible
+(`AlgebraicGeometry.ProEtale.isIso_derivedUpperStarLowerStarAdjunction_counit_of_isClosedImmersion`),
+and it suffices that
 the unit is invertible at `Ri_* M ⊗ᴸ L`. The restriction of `Ri_* M ⊗ᴸ L` to the open complement
 `j : U ⟶ X` of `i` is `Lj^* Ri_* M ⊗ᴸ Lj^* L = 0`, so `Ri_* M ⊗ᴸ L` lies in the essential image of
 `Ri_*` (`AlgebraicGeometry.ProEtale.rightDerivedFunctor_lowerStar_essImage_of_isZero`), on which
@@ -45,11 +48,6 @@ namespace ProEtale
 
 variable (R : Type (u + 1)) [CommRing R] {Z X : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
 
-/-- The counit `Li^* Ri_* ⟶ 𝟭` of the derived adjunction along a closed immersion is an
-isomorphism, since `Ri_*` is fully faithful. -/
-instance isIso_derivedUpperStarLowerStarAdjunction_counit_of_isClosedImmersion :
-    IsIso (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} R) i).counit :=
-  (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} R) i).counit_isIso_of_R_fully_faithful
 /-- For a closed immersion `i : Z ⟶ X` into a noetherian scheme, the unit of `Li^* ⊣ Ri_*` is an
 isomorphism at `Ri_* M ⊗ᴸ L`: the restriction of `Ri_* M ⊗ᴸ L` to the open complement of `i` is
 zero, so `Ri_* M ⊗ᴸ L` lies in the essential image of `Ri_*`. -/
