@@ -234,7 +234,7 @@ lemma boundedConstructibleIntegersModPowReductionTransitionIso_hom_app_unit_comp
     Iso.inv_hom_id_app_assoc, Functor.map_comp, Functor.OplaxMonoidal.comp_η]
   exact congrArg (_ ≫ ·) (((reassoc_of% hn) _).symm.trans (congrArg (_ ≫ ·) h₂a))
 
-omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [IsSeparated X.hom] in
 /-- **The pro-étale compatibility of the reductions of the unit with the change of level**, the
 hypothesis of `map_etaleReductionUnitIso_hom_comp_eq_of_proEtale`, follows from two statements on
 units, for some `η' : Ψ Λ_{n+1} ⟶ Λ_n` on the pro-étale site:

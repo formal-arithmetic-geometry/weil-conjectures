@@ -6,6 +6,9 @@ Authors: Claude
 module
 
 public import WeilConjectures.AlgebraicGeometry.OverFibreSquare
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionMonoidalSupported
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTransitionUnit
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTransitionUpperShriek
 public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalTransition
 
 /-!
@@ -45,7 +48,7 @@ universe u
 
 open CategoryTheory Category Limits MonoidalCategory
 
-open scoped CategoryTheory.Obj
+open scoped CategoryTheory.Functor CategoryTheory.Obj
 
 /-- The bookkeeping behind `hε`. Let `ξ : G₁ ⋙ Ψ ⟶ Ψ' ⋙ G₀` be a natural transformation,
 `β` morphisms `Ψ a₁ ⟶ a₀`, `Ψ o₁ ⟶ o₀`, `Ψ' k₁ ⟶ k₀` compatible with `e_i : a_i ⟶ o_i`, and
@@ -189,5 +192,171 @@ theorem map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_eta
       (fibreSquareDiagonal f)).app _) _
     (etaleReductionRelativeDualizingComplexIso ℓ E (fibreSquareFst f) (n + 1)) _ _ _
     (hC (n + 1)) (hC n) (hB _) _ ((congrArg Iso.hom hA).trans hv)
+
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
+/-- **The reductions of the unit are compatible with the change of level** (the hypothesis `hU`
+of `map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_etaleReduction`), given
+the statements `h₁` and `h₂` of `proEtaleReductionUnitIso_extendScalars_of_unit` on the units of
+the comparisons `ν^*` and `Φ` with the change of level. The identification `Ψ Λ_X ≅ Λ'_X` is the
+unit comparison of `Ψ` (`Etale.derivedExtendScalarsConstantComplexIso_eq`). -/
+theorem map_etaleReductionUnitIso_hom_comp_derivedExtendScalarsConstantComplexIso_hom
+    (n : ℕ)
+    (η' : (ProEtale.derivedExtendScalars
+      (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+      (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) X.left).obj (𝟙_ _) ⟶ 𝟙_ _)
+    (h₁ : (ProEtale.derivedExtendScalars
+          (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) X.left).map
+          (DerivedCategory.mapDerivedCategoryComparisonUpperStarUnitIso
+            (integersModPowCoeff.{u} ℓ E.1 (n + 1)) X.left).inv ≫
+        (comparisonUpperStarDerivedExtendScalarsIso
+          (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) X.left).hom.app (𝟙_ _) ≫
+        D(ν^*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)]).map
+          (Etale.derivedExtendScalarsConstantComplexEtaIso
+            (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+            (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) X.left).hom ≫
+        (DerivedCategory.mapDerivedCategoryComparisonUpperStarUnitIso
+          (integersModPowCoeff.{u} ℓ E.1 n) X.left).hom = η')
+    (h₂ : letI := Mod.extendScalarsMonoidal (integersModPowTransition X.left ℓ E.1 n)
+      letI := (Mod.extendScalars
+        (integersModPowTransition X.left ℓ E.1 n)).leftDerivedFunctorMonoidal
+      (ProEtale.derivedExtendScalars
+          (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) X.left).map
+          (finiteCoefficientDerivedEquivalenceUnitIso X.left
+            (PadicAlgCl.integersModPow ℓ E.1 (n + 1))).hom ≫ η' =
+        (finiteCoefficientDerivedEquivalenceExtendScalarsIso X.left
+          (PadicAlgCl.integersModPowTransition_surjective ℓ E.1 n)
+          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n)).hom.app (𝟙_ _) ≫
+        (finiteCoefficientDerivedEquivalence X.left
+          (PadicAlgCl.integersModPow ℓ E.1 n)).functor.map
+          (Functor.OplaxMonoidal.η
+            (Mod.extendScalars (integersModPowTransition X.left ℓ E.1 n)).leftDerivedFunctor) ≫
+        (finiteCoefficientDerivedEquivalenceUnitIso X.left
+          (PadicAlgCl.integersModPow ℓ E.1 n)).hom) :
+    (integersModPowDerivedExtendScalars ℓ E.1 n X.left).map
+          (etaleReductionUnitIso ℓ E.1 (n + 1) X).hom ≫
+        (Etale.derivedExtendScalarsConstantComplexIso
+          (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) X.left).hom =
+      (etaleReductionExtendScalarsIso ℓ E.1 n X).hom.app (𝟙_ _) ≫
+        (etaleReductionUnitIso ℓ E.1 n X).hom := by
+  refine (congrArg (_ ≫ ·) (congrArg Iso.hom
+    (Etale.derivedExtendScalarsConstantComplexIso_eq _ _ X.left))).trans ?_
+  exact map_etaleReductionUnitIso_hom_comp_eq_of_proEtale ℓ E.1 X n
+    (proEtaleReductionUnitIso_extendScalars_of_unit ℓ E.1 X n η' h₁ h₂)
+
+/-- **The composition isomorphisms `RΔ^! ω_{p₁} ≅ Λ_X` of the diagonal are compatible with the
+change of level** (the hypothesis `hε` of
+`etaleDualizingComplexTwistShiftCompatible_of_preservesKummerBoundaries`), given `hC` and `hA` of
+`map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_etaleReduction` and:
+* in place of `hU`, the statements `h₁` and `h₂` of `proEtaleReductionUnitIso_extendScalars_of_unit`
+  on the units of the comparisons `ν^*` and `Φ` with the change of level, on `X`;
+* in place of `hB`, the statement `hB` of
+  `map_etaleReductionUpperShriekIso_hom_app_comp_of_lowerShriek` for `Rf_!`: under `β`, the
+  reduction comparisons `γ_Δ : RΔ_! ⋙ red ≅ red ⋙ RΔ_!` at levels `n + 1` and `n` and the
+  commutation `Ψ RΔ_! ≅ RΔ_! Ψ` (`Etale.derivedExtendScalarsLowerShriekIso`) agree. -/
+theorem map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_proEtale
+    (n : ℕ)
+    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 (n + 1)) X.left]
+    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 n) X.left]
+    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 (n + 1)) (pullback f.left f.left)]
+    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 n) (pullback f.left f.left)]
+    (η' : (ProEtale.derivedExtendScalars
+      (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+      (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) X.left).obj (𝟙_ _) ⟶ 𝟙_ _)
+    (h₁ : (ProEtale.derivedExtendScalars
+          (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) X.left).map
+          (DerivedCategory.mapDerivedCategoryComparisonUpperStarUnitIso
+            (integersModPowCoeff.{u} ℓ E.1 (n + 1)) X.left).inv ≫
+        (comparisonUpperStarDerivedExtendScalarsIso
+          (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) X.left).hom.app (𝟙_ _) ≫
+        D(ν^*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)]).map
+          (Etale.derivedExtendScalarsConstantComplexEtaIso
+            (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+            (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) X.left).hom ≫
+        (DerivedCategory.mapDerivedCategoryComparisonUpperStarUnitIso
+          (integersModPowCoeff.{u} ℓ E.1 n) X.left).hom = η')
+    (h₂ : letI := Mod.extendScalarsMonoidal (integersModPowTransition X.left ℓ E.1 n)
+      letI := (Mod.extendScalars
+        (integersModPowTransition X.left ℓ E.1 n)).leftDerivedFunctorMonoidal
+      (ProEtale.derivedExtendScalars
+          (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) X.left).map
+          (finiteCoefficientDerivedEquivalenceUnitIso X.left
+            (PadicAlgCl.integersModPow ℓ E.1 (n + 1))).hom ≫ η' =
+        (finiteCoefficientDerivedEquivalenceExtendScalarsIso X.left
+          (PadicAlgCl.integersModPowTransition_surjective ℓ E.1 n)
+          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n)).hom.app (𝟙_ _) ≫
+        (finiteCoefficientDerivedEquivalence X.left
+          (PadicAlgCl.integersModPow ℓ E.1 n)).functor.map
+          (Functor.OplaxMonoidal.η
+            (Mod.extendScalars (integersModPowTransition X.left ℓ E.1 n)).leftDerivedFunctor) ≫
+        (finiteCoefficientDerivedEquivalenceUnitIso X.left (PadicAlgCl.integersModPow ℓ E.1 n)).hom)
+    (e : (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 (fibreSquareDiagonal f)).obj
+        ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 (fibreSquareFst f)).obj
+          (𝟙_ _)) ⟶ 𝟙_ _)
+    (hC : ∀ m : ℕ, (etaleReduction ℓ E.1 m X).map e ≫ (etaleReductionUnitIso ℓ E.1 m X).hom =
+      (etaleReductionUpperShriekIso ℓ E.1 m (fibreSquareDiagonal f)).hom.app _ ≫
+        (Etale.rightDerivedUpperShriek (integersModPowCoeff.{u} ℓ E.1 m)
+          (pullback.diagonal f.left)).map
+          (etaleReductionRelativeDualizingComplexIso ℓ E (fibreSquareFst f) m).hom ≫
+        (Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId
+          (integersModPowCoeff.{u} ℓ E.1 m) (pullback.fst f.left f.left)
+          (pullback.diagonal f.left) (pullback.diagonal_fst f.left)).hom)
+    (hB : ∀ M : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧,
+      (Etale.derivedExtendScalarsLowerShriekIso
+          (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n)
+          (pullback.diagonal f.left)).inv.app ((etaleReduction ℓ E.1 (n + 1) X).obj M) ≫
+        (integersModPowDerivedExtendScalars ℓ E.1 n (fibreSquare f).left).map
+          ((etaleReductionLowerShriekIsoOfCompactification ℓ E.1 (n + 1)
+            (compactificationOverField (fibreSquareDiagonal f))).inv.app M) ≫
+        (etaleReductionExtendScalarsIso ℓ E.1 n (fibreSquare f)).hom.app
+          ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1
+            (fibreSquareDiagonal f)).obj M) =
+      (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n))
+          (pullback.diagonal f.left)).map ((etaleReductionExtendScalarsIso ℓ E.1 n X).hom.app M) ≫
+        (etaleReductionLowerShriekIsoOfCompactification ℓ E.1 n
+          (compactificationOverField (fibreSquareDiagonal f))).inv.app M)
+    (hA : Etale.derivedExtendScalarsDualizingComplexPullbackFstIso
+        (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+        (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) f.left d
+        (etaleReductionRelativeDualizingComplexExtendScalarsIso ℓ E f n) =
+      etaleReductionRelativeDualizingComplexExtendScalarsIso ℓ E (fibreSquareFst f) n) :
+    (integersModPowDerivedExtendScalars ℓ E.1 n X.left).map
+          (Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId
+            (integersModPowCoeff.{u} ℓ E.1 (n + 1)) (pullback.fst f.left f.left)
+            (pullback.diagonal f.left) (pullback.diagonal_fst f.left)).hom ≫
+        (Etale.derivedExtendScalarsConstantComplexIso
+          (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) X.left).hom =
+      ((Etale.derivedExtendScalarsUpperShriekMap
+          (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n)
+          (pullback.diagonal f.left)).app
+          (Etale.dualizingComplex (integersModPowCoeff.{u} ℓ E.1 (n + 1))
+            (pullback.fst f.left f.left)) ≫
+          (Etale.rightDerivedUpperShriek (integersModPowCoeff.{u} ℓ E.1 n)
+            (pullback.diagonal f.left)).map
+            (Etale.derivedExtendScalarsDualizingComplexPullbackFstIso
+              (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
+              (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) f.left d
+              (etaleReductionRelativeDualizingComplexExtendScalarsIso ℓ E f n)).hom) ≫
+        (Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId
+          (integersModPowCoeff.{u} ℓ E.1 n) (pullback.fst f.left f.left)
+          (pullback.diagonal f.left) (pullback.diagonal_fst f.left)).hom := by
+  have : IsSeparated f.left :=
+    have : IsSeparated (f.left ≫ Y.hom) := by rw [Over.w f]; infer_instance
+    IsSeparated.of_comp f.left Y.hom
+  have : IsClosedImmersion (fibreSquareDiagonal f).left :=
+    inferInstanceAs (IsClosedImmersion (pullback.diagonal f.left))
+  exact map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_etaleReduction ℓ E f
+    d n (map_etaleReductionUnitIso_hom_comp_derivedExtendScalarsConstantComplexIso_hom ℓ E n η' h₁
+      h₂) e hC (map_etaleReductionUpperShriekIso_hom_app_comp_of_lowerShriek ℓ E.1 n
+      (fibreSquareDiagonal f) hB) hA
 
 end AlgebraicGeometry.ProEtale.CondensedRing
