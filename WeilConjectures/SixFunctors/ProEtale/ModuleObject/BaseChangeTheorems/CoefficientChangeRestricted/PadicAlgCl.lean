@@ -55,9 +55,14 @@ theorem isIso_map_baseChangeMap_app_padicAlgCl_of_padicSubfield [QuasiCompact p]
   have := isGE_leftDerivedUpperStar_obj (Profinite.continuousMapRingObj E.val) g' K n
   have hA := isIso_map_baseChangeMap_app_derivedExtendScalars
     (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) (derivedPullIsoCompCoherence _) sq i K
-    (isIso_derivedPushHom_app_padicSubfieldRingObjToPadicAlgCl_of_isGE ℓ E p K n)
-    (isIso_derivedPushHom_app_padicSubfieldRingObjToPadicAlgCl_of_isGE ℓ E p'
-      ((g')^*⟦Profinite.continuousMapRingObj E.val⟧.leftDerivedFunctor.obj K) n)
+    ?h₁ ?h₂
+  -- the instances of the transfer theorem differ from those on the concrete coefficient rings by
+  -- proofs: compare the hypotheses up to proofs, not by unification
+  case h₁ =>
+    exact_mod_proofs isIso_derivedPushHom_app_padicSubfieldRingObjToPadicAlgCl_of_isGE ℓ E p K n
+  case h₂ =>
+    exact_mod_proofs isIso_derivedPushHom_app_padicSubfieldRingObjToPadicAlgCl_of_isGE ℓ E p'
+      ((g')^*⟦Profinite.continuousMapRingObj E.val⟧.leftDerivedFunctor.obj K) n
   fo_apply hA using h
 
 end Coefficients
