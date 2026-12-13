@@ -12,9 +12,7 @@ public import WeilConjectures.TateTwist.ComparisonSingle
 
 The inverse of `AlgebraicGeometry.ProEtale.rightDerivedComparisonLowerStarSingleFunctorIso` is the
 unit of the comparison adjunction followed by `Rν_*` of `D(ν^*)(S[0]) ≅ (ν^* S)[0]`
-(`AlgebraicGeometry.ProEtale.rightDerivedComparisonLowerStarSingleFunctorIso_inv`). It is stated
-here, in the instance context of the definition, so that its kernel check does not compare
-different spellings of the instances.
+(`AlgebraicGeometry.ProEtale.rightDerivedComparisonLowerStarSingleFunctorIso_inv`).
 -/
 
 @[expose] public section
