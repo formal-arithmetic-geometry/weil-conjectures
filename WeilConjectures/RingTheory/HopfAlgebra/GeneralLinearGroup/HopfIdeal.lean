@@ -200,7 +200,7 @@ theorem zeroLocus.coe_map_apply {I : Ideal (CoordinateRing n k)} [I.IsHopfIdeal 
 /-- The ideal of equations vanishing on a set `S` of invertible matrices over `k`. For a subgroup
 `S`, it cuts out the Zariski closure of `S`. -/
 noncomputable def vanishingIdeal (S : Set (GL n k)) : Ideal (CoordinateRing n k) :=
-  ⨅ g ∈ S, RingHom.ker (evalAlgHom (k := k) g)
+  ⨅ g ∈ S, RingHom.ker (evalAlgHom (k := k) g).toRingHom
 
 theorem mem_vanishingIdeal {S : Set (GL n k)} {a : CoordinateRing n k} :
     a ∈ vanishingIdeal S ↔ ∀ g ∈ S, evalAlgHom g a = 0 := by
@@ -638,7 +638,7 @@ theorem evalAlgHom_mem_of_mem_zeroLocus_vanishingIdeal {Γ : Subgroup (GL n k)}
 /-- Over an algebraically closed field, every maximal ideal of the coordinate ring of `GL_n` is the
 ideal of a point. -/
 theorem exists_ker_evalAlgHom_eq [IsAlgClosed k] (m : Ideal (CoordinateRing n k)) [m.IsMaximal] :
-    ∃ g : GL n k, RingHom.ker (evalAlgHom g) = m := by
+    ∃ g : GL n k, RingHom.ker (evalAlgHom g).toRingHom = m := by
   let : Field (CoordinateRing n k ⧸ m) := Ideal.Quotient.field m
   have : Module.Finite k (CoordinateRing n k ⧸ m) := finite_of_finite_type_of_isJacobsonRing k _
   let φ : CoordinateRing n k →ₐ[k] k :=
@@ -676,7 +676,7 @@ theorem vanishingIdeal_zeroLocus_le_of_isRadical [IsAlgClosed k] (I : Ideal (Coo
 /-- The point of `Spec k[x_ij, det⁻¹]` given by an invertible matrix `g`: the kernel of evaluation
 at `g`. -/
 noncomputable def toPrimeSpectrum (g : GL n k) : PrimeSpectrum (CoordinateRing n k) :=
-  ⟨RingHom.ker (evalAlgHom (k := k) g), RingHom.ker_isPrime _⟩
+  ⟨RingHom.ker (evalAlgHom (k := k) g).toRingHom, RingHom.ker_isPrime _⟩
 
 theorem toPrimeSpectrum_mem_zeroLocus_iff {I : Ideal (CoordinateRing n k)} [I.IsHopfIdeal k]
     {g : GL n k} :
@@ -1124,11 +1124,12 @@ section Cartier
 of `V(I)`. -/
 private noncomputable abbrev localVanishing (I : Ideal (CoordinateRing n k))
     (c : CoordinateRing n k ⧸ I →ₐ[k] k) : Ideal (CoordinateRing n k) :=
-  (⨅ r : ℕ, RingHom.ker c ^ r).comap (Ideal.Quotient.mk I)
+  (⨅ r : ℕ, RingHom.ker c.toRingHom ^ r).comap (Ideal.Quotient.mk I)
 
 private theorem localVanishing_le [CharZero k] (I : Ideal (CoordinateRing n k))
     (c : CoordinateRing n k ⧸ I →ₐ[k] k) {q : Ideal (CoordinateRing n k)} [q.IsPrime] (hIq : I ≤ q)
-    (hq : q ≤ RingHom.ker (c.comp (Ideal.Quotient.mkₐ k I))) : localVanishing I c ≤ q := by
+    (hq : q ≤ RingHom.ker (c.comp (Ideal.Quotient.mkₐ k I)).toRingHom) :
+    localVanishing I c ≤ q := by
   intro a ha
   have := Algebra.FiniteType.isNoetherianRing k (CoordinateRing n k)
   obtain ⟨t, ht, hta⟩ := AlgHom.mem_iInf_pow_ker_iff.1 (Ideal.mem_comap.1 ha)
@@ -1136,7 +1137,8 @@ private theorem localVanishing_le [CharZero k] (I : Ideal (CoordinateRing n k))
   rw [← map_mul, Ideal.Quotient.eq_zero_iff_mem] at hta
   refine ((‹q.IsPrime›.mem_or_mem (hIq hta)).resolve_left fun htq ↦ ?_)
   have := hq htq
-  rw [RingHom.mem_ker, AlgHom.comp_apply, Ideal.Quotient.mkₐ_eq_mk, ht] at this
+  rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, AlgHom.comp_apply,
+    Ideal.Quotient.mkₐ_eq_mk, ht] at this
   exact one_ne_zero this
 
 private theorem le_localVanishing (I : Ideal (CoordinateRing n k))
@@ -1146,7 +1148,7 @@ private theorem le_localVanishing (I : Ideal (CoordinateRing n k))
 
 private theorem localVanishing_le_ker (I : Ideal (CoordinateRing n k))
     (c : CoordinateRing n k ⧸ I →ₐ[k] k) :
-    localVanishing I c ≤ RingHom.ker (c.comp (Ideal.Quotient.mkₐ k I)) := fun a ha ↦ by
+    localVanishing I c ≤ RingHom.ker (c.comp (Ideal.Quotient.mkₐ k I)).toRingHom := fun a ha ↦ by
   have := (Submodule.mem_iInf _).1 (Ideal.mem_comap.1 ha) 1
   rw [pow_one] at this
   exact this
@@ -1180,9 +1182,9 @@ theorem IsConnected.isPrime [IsAlgClosed k] [CharZero k] {I : Ideal (CoordinateR
       Q = P := by
     obtain ⟨M, hM, hxM⟩ := x.asIdeal.exists_le_maximal x.isPrime.ne_top
     obtain ⟨φ, hφ⟩ := exists_algHom_ker_eq_of_isMaximal k (CoordinateRing n k) M
-    have hIM : I ≤ RingHom.ker φ := hφ ▸ hQ.1.2.trans (hQx.trans hxM)
+    have hIM : I ≤ RingHom.ker φ.toRingHom := hφ ▸ hQ.1.2.trans (hQx.trans hxM)
     let c : CoordinateRing n k ⧸ I →ₐ[k] k := Ideal.Quotient.liftₐ I φ fun a ha ↦ hIM ha
-    have hc : RingHom.ker (c.comp (Ideal.Quotient.mkₐ k I)) = M := by
+    have hc : RingHom.ker (c.comp (Ideal.Quotient.mkₐ k I)).toRingHom = M := by
       rw [← hφ]
       congr 1
     have : Q.IsPrime := hQ.1.1
@@ -1194,8 +1196,8 @@ theorem IsConnected.isPrime [IsAlgClosed k] [CharZero k] {I : Ideal (CoordinateR
   have h1 : toPrimeSpectrum (1 : GL n k) ∈ PrimeSpectrum.zeroLocus (P : Set (CoordinateRing n k)) :=
     fun b hb ↦ by
       have hb' := localVanishing_le_ker I e hb
-      rw [RingHom.mem_ker, AlgHom.comp_apply, Ideal.Quotient.mkₐ_eq_mk,
-        Bialgebra.counitAlgHom_apply, Bialgebra.Quotient.counit_mk] at hb'
+      rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, AlgHom.comp_apply,
+        Ideal.Quotient.mkₐ_eq_mk, Bialgebra.counitAlgHom_apply, Bialgebra.Quotient.counit_mk] at hb'
       exact hb'
   have h1I : toPrimeSpectrum (1 : GL n k) ∈
       PrimeSpectrum.zeroLocus (I : Set (CoordinateRing n k)) :=
