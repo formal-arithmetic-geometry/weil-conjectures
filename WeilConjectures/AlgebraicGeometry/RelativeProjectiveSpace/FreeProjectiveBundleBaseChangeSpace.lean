@@ -242,7 +242,7 @@ private theorem integral_pullback (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens)
     induction hb using Submodule.span_induction with
     | mem x hx =>
         obtain ⟨a, ha, rfl⟩ := hx
-        exact Ideal.mem_map_of_mem ψ (HomogeneousIdeal.mem_irrelevant_of_mem _ hn ha)
+        exact Ideal.mem_map_of_mem ψ.toRingHom (HomogeneousIdeal.mem_irrelevant_of_mem _ hn ha)
     | zero => exact Ideal.zero_mem _
     | add x y hx hy hx' hy' => exact Ideal.add_mem _ hx' hy'
     | smul s x hx hx' =>
