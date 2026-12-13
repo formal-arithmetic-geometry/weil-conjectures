@@ -115,6 +115,8 @@ direct sums. -/
 instance preservesColimitsOfShape_rightDerived_lowerStar {X Y : Scheme.{u}} (f : X ⟶ Y)
     [QuasiCompact f] [QuasiSeparated f] (ι : Type (u + 1)) (q : ℕ) :
     PreservesColimitsOfShape (Discrete ι) (((f)_*[ModuleCat.{u + 1} Λ]).rightDerived q) :=
+  have : HasColimitsOfShape (Discrete ι) (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
+    Sheaf.instHasColimitsOfShape
   have := Etale.preservesFilteredColimitsOfSize_higherDirectImage Λ f q
   have : PreservesColimitsOfShape (Finset (Discrete ι))
       (((f)_*[ModuleCat.{u + 1} Λ]).rightDerived q) :=
@@ -130,6 +132,10 @@ theorem preservesCoproducts_rightDerivedLowerStar {X Y : Scheme.{u}}
     (hf : HasFiniteCohomologicalDimensionMorphism Λ f) (ι : Type (u + 1)) :
     PreservesColimitsOfShape (Discrete ι) (R((f)_*[ModuleCat.{u + 1} Λ])) := by
   obtain ⟨d, hd⟩ := hf
+  have : HasColimitsOfShape (Discrete ι) (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
+    Sheaf.instHasColimitsOfShape
+  have : HasColimitsOfShape (Discrete ι) (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
+    Sheaf.instHasColimitsOfShape
   exact ((f)_*[ModuleCat.{u + 1} Λ]).preservesColimitsOfShape_rightDerivedFunctor_of_rightDerived
     ι d.toNat (fun F q hq ↦ Functor.isZero_rightDerived_of_isZero_homology _ F q (hd F q (by lia)))
     fun n ↦ inferInstance
@@ -206,6 +212,8 @@ instance preservesColimitsOfShape_rightDerived_globalSections (X : Scheme.{u}) [
     [QuasiSeparatedSpace X] (ι : Type (u + 1)) (q : ℕ) :
     PreservesColimitsOfShape (Discrete ι)
       ((Sheaf.Γ X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).rightDerived q) :=
+  have : HasColimitsOfShape (Discrete ι) (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
+    Sheaf.instHasColimitsOfShape
   have := Etale.preservesColimitsOfShape_shiftedHomFunctor_freeSheaf_finalObject Λ X q
     (Finset (Discrete ι))
   have : PreservesColimitsOfShape (Finset (Discrete ι))
@@ -225,6 +233,8 @@ theorem preservesCoproducts_rightDerivedGlobalSections (X : Scheme.{u})
     (ι : Type (u + 1)) :
     PreservesColimitsOfShape (Discrete ι) (rightDerivedGlobalSections (ModuleCat.{u + 1} Λ) X) := by
   obtain ⟨d, hd⟩ := hX
+  have : HasColimitsOfShape (Discrete ι) (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
+    Sheaf.instHasColimitsOfShape
   exact (Sheaf.Γ X.smallEtaleTopology
     (ModuleCat.{u + 1} Λ)).preservesColimitsOfShape_rightDerivedFunctor_of_rightDerived ι d.toNat
     (fun F q hq ↦ Functor.isZero_rightDerived_of_isZero_homology _ F q (hd F q (by lia)))

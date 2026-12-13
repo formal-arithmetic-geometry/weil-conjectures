@@ -82,7 +82,7 @@ theorem tensorPowAddIso_inv_block_interchange {X : Scheme.{u}}
   choose W hx hWU ell he using fun x : U ↦ exists_isFreeGenerator L x.property
   refine TopCat.Sheaf.eq_of_locally_eq'
     ⟨(L.tensorPow (a + b)).presheaf, (L.tensorPow (a + b)).isSheaf⟩
-    (fun x ↦ (W x).1) U (fun x ↦ homOfLE (hWU x))
+    (fun x ↦ (W x).val) U (fun x ↦ homOfLE (hWU x))
     (fun x hxU ↦ Opens.mem_iSup.mpr ⟨⟨x, hxU⟩, hx _⟩) _ _ fun x ↦ ?_
   rw [← Hom.app_presheaf_map, ← Hom.app_presheaf_map]
   obtain ⟨r, hr⟩ := ((localPowerSection_free (he x) a).tmulSection

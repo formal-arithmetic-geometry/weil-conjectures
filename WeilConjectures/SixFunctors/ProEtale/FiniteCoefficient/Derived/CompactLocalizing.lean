@@ -39,6 +39,14 @@ variable {Λ : Type (u + 1)} [CommRing Λ] [Finite Λ] {k : Type u} [Field k]
   (aX : X ⟶ Spec (.of k)) [LocallyOfFiniteType aX] [QuasiCompact aX] [QuasiSeparated aX]
   [HasInvertibleExponent Λ X]
 
+local instance (X : Scheme.{u}) :
+    HasCoproducts.{u + 1} (Sheaf (Scheme.ProEt.topology X) (ModuleCat.{u + 1} Λ)) :=
+  .mk fun _ ↦ Sheaf.instHasColimitsOfShape
+
+local instance (X : Scheme.{u}) :
+    HasCoproducts.{u + 1} (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
+  .mk fun _ ↦ Sheaf.instHasColimitsOfShape
+
 namespace DerivedCategory
 
 include hk aX in
@@ -125,7 +133,8 @@ lemma compactFor_of_isGE_of_isLE
     exact isGE_of_isGE_mapDerivedCategory_comparisonUpperStar (t.isGE_of_iso (e j).symm a)
   have hS : (∐ G).IsGE a := _root_.DerivedCategory.isGE_sigma G a hGa
   have : PreservesColimitsOfShape (Discrete J) D(ν^*(X)[ModuleCat.{u + 1} Λ]) :=
-    (derivedComparisonAdjunction (ModuleCat.{u + 1} Λ) X).leftAdjoint_preservesColimits.1
+    (derivedComparisonAdjunction (ModuleCat.{u + 1} Λ) X).leftAdjoint_preservesColimits
+      |>.preservesColimitsOfShape
   let φ := sigmaComparison D(ν^*(X)[ModuleCat.{u + 1} Λ]) G
   let ψ := Limits.Sigma.map fun j ↦ (e j).inv
   intro f

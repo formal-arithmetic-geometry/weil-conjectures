@@ -68,7 +68,7 @@ lemma exists_mul_eq_one_of_vecMul_eq_zero {n m : ℕ} (M : Matrix (Fin n) (Fin m
     exact h _ (by rw [sub_vecMul]; exact sub_eq_zero.2 hc)
   have hr : LinearMap.range M.mulVecLin = ⊤ := by
     refine Submodule.eq_top_of_finrank_eq ?_
-    rw [Module.finrank_fintype_fun_eq_card]
+    rw [Module.finrank_fintype_fun_eq_card, Matrix.finrank_range_mulVecLin]
     exact (Matrix.vecMul_injective_iff.1 hinj).rank_matrix
   intro y
   obtain ⟨x, hx⟩ := LinearMap.range_eq_top.1 hr y
@@ -116,7 +116,7 @@ theorem exists_mul_eq_one_of_forall_residue (π : O →+* k) (hπ : Continuous �
       ContinuousMap.const V (lift (c a)) * (LocallyConstant.charFn O (hZ v)).toContinuousMap
     have hy (a : Fin n) (w : V) : y a w = lift (c a) * Set.indicator {w | Tb w = Tb v} 1 w := rfl
     have := H y fun b w ↦ by
-      simp only [ContinuousMap.coe_sum, Finset.sum_apply, ContinuousMap.mul_apply, hy, map_sum,
+      simp only [FunLike.coe_sum, Finset.sum_apply, mul_apply, hy, map_sum,
         map_mul, hlift]
       by_cases hw : w ∈ {w | Tb w = Tb v}
       · simp only [Set.indicator_of_mem hw, Pi.one_apply, map_one]
@@ -158,8 +158,8 @@ theorem exists_mul_eq_one_of_forall_residue (π : O →+* k) (hπ : Continuous �
   ext a c v
   have h := congrFun (congrFun (hTS v) a) c
   simp only [Matrix.mul_apply, T, Matrix.of_apply] at h
-  simp only [Matrix.mul_apply, Matrix.of_apply, ContinuousMap.coe_sum, Finset.sum_apply,
-    ContinuousMap.mul_apply, ContinuousMap.coe_mk, h, Matrix.one_apply]
+  simp only [Matrix.mul_apply, Matrix.of_apply, FunLike.coe_sum, Finset.sum_apply,
+    mul_apply, ContinuousMap.coe_mk, h, Matrix.one_apply]
   split_ifs <;> rfl
 
 end ContinuousMap
@@ -301,7 +301,7 @@ lemma isUnit_continuousMap_integers {V : Type*} [TopologicalSpace V] :
     rw [← eq_inv_of_mul_eq_one_left h']
     exact SetLike.coe_mem _
   let g : C(V, integers ℓ E) := ⟨fun v ↦ ⟨((d v : integers ℓ E) : E)⁻¹, hmem v⟩,
-    ((continuous_subtype_val.comp d.continuous).inv₀ hne).subtype_mk _⟩
+    ((continuous_subtypeVal.comp d.continuous).inv₀ hne).subtype_mk _⟩
   refine IsUnit.of_mul_eq_one g (ContinuousMap.ext fun v ↦ Subtype.ext ?_)
   exact mul_inv_cancel₀ (hne v)
 

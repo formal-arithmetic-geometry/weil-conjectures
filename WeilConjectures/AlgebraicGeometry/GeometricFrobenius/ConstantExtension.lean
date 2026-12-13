@@ -309,8 +309,8 @@ with finite residue field is fixed by `Fr₀^{deg₀ y}` up to `σ₀^{deg₀ y}
 `deg₀ y = [k₁ : k₀] deg₁ y` is the degree over `k₀`. -/
 theorem geometricFiberExtensionPoint_geometricFiberPointOfFinitePoint_comp (y : Y.finitePoints) :
     geometricFiberExtensionPoint f₁ f₀ hf θ (f₁.geometricFiberPointOfFinitePoint y) ≫
-        (f₀.geometricGaloisFrobenius ^ (Module.finrank k₀ k₁ * f₁.degreeOver y.1)).asIso.hom =
-      (specGeometricFrobenius k₀ ^ (Module.finrank k₀ k₁ * f₁.degreeOver y.1)).asIso.hom ≫
+        (f₀.geometricGaloisFrobenius ^ (Module.finrank k₀ k₁ * f₁.degreeOver y.val)).asIso.hom =
+      (specGeometricFrobenius k₀ ^ (Module.finrank k₀ k₁ * f₁.degreeOver y.val)).asIso.hom ≫
         geometricFiberExtensionPoint f₁ f₀ hf θ (f₁.geometricFiberPointOfFinitePoint y) :=
   geometricFiberExtensionPoint_comp_geometricGaloisFrobenius_pow f₁ f₀ hf θ
     (f₁.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow y)
@@ -320,7 +320,7 @@ omit [Finite k₀] in
 with finite residue field lies over `y`. -/
 theorem geometricFiberExtensionPoint_geometricFiberPointOfFinitePoint_base (y : Y.finitePoints) :
     (geometricFiberExtensionPoint f₁ f₀ hf θ (f₁.geometricFiberPointOfFinitePoint y) ≫
-      f₀.geometricFiberProj).base (IsLocalRing.closedPoint (AlgebraicClosure k₀)) = y.1 :=
+      f₀.geometricFiberProj).base (IsLocalRing.closedPoint (AlgebraicClosure k₀)) = y.val :=
   (geometricFiberExtensionPoint_comp_geometricFiberProj_base f₁ f₀ hf θ _).trans
     (f₁.geometricFiberPointOfFinitePoint_comp_geometricFiberProj_base y)
 

@@ -154,6 +154,7 @@ noncomputable def pointFiberFunctorUnitIso :
       ((DerivedCategory.quotientCompQhIso (PointMod ℓ k)).app
         (𝟙_ (CochainComplex (PointMod ℓ k) ℤ))) ≪≫
     ((pointSections ℓ k).mapDerivedCategorySingleFunctor 0).app (𝟙_ (PointMod ℓ k)) ≪≫
+    eqToIso (by rfl) ≪≫
     (DerivedCategory.singleFunctor _ 0).mapIso (pointSectionsUnitIso ℓ k).symm
 
 /-- An object of `Mod_{ℚ̲̄_ℓ,s}` is *finite free* if it is a finite direct sum of copies of the

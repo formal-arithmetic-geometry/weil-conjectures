@@ -37,8 +37,8 @@ theorem gradedLineFraction_test
     (hPs : ∀ (W : T.Opens) (l : Γ(L, W)) (n : ℕ),
       P l (n + 1) = tmulSection l (P l n))
     (c : GradedLineFractionCoefficients h A L)
-    (hc : ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-      (l : Γ(L, W.1)), IsFreeGenerator l → ∀ (n : ℕ) (a : A.grading U n),
+    (hc : ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+      (l : Γ(L, W.val)), IsFreeGenerator l → ∀ (n : ℕ) (a : A.grading U n),
       c U W hWU l n a • P l n =
         (L.tensorPow n).val.map (homOfLE hWU).op (ψ.component U n a))
     (ρ : ∀ i : GradedLineFractionChart h A L,
@@ -48,7 +48,7 @@ theorem gradedLineFraction_test
     (F : T ⟶ A.relProj)
     (hF : ∀ i : GradedLineFractionChart h A L, i.source c ≫ F = i.target c ρ)
     (W : Scheme.{u}) (j : W ⟶ T) (hj : IsOpenImmersion j)
-    (V : S.affineOpens) (q : (⊤ : W.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.1))
+    (V : S.affineOpens) (q : (⊤ : W.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.val))
     (e : (tensorPullback j).obj L ≅ SheafOfModules.unit W.ringCatSheaf)
     (α : A.obj V →+* Γ(W, ⊤))
     (hα : ∀ (n : ℕ) (a : A.grading V n), α a =

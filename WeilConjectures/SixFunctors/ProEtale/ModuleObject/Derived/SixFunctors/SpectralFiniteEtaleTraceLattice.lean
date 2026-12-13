@@ -524,7 +524,7 @@ private def FiniteEtaleLatticeOverSubring {E : Type} [NontriviallyNormedField E]
     (Profinite.continuousMapRingObj E)
     ((sheafCompose (coherentTopology Profinite.{u})
       (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
-        (Profinite.continuousMapRingSheafMap A.subtype continuous_subtype_val)) X
+        (Profinite.continuousMapRingSheafMap A.subtype continuous_subtypeVal)) X
 
 /-- Rationalize the locally free trace image and change the integral subring. -/
 private theorem normedFiniteEtaleTrace_lattice
@@ -544,7 +544,7 @@ private theorem normedFiniteEtaleTrace_lattice
       ((sheafCompose (coherentTopology Profinite.{u})
         (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
           (Profinite.continuousMapRingSheafMap
-            (continuousIntegers l E).subtype continuous_subtype_val)) X rfl h0
+            (continuousIntegers l E).subtype continuous_subtypeVal)) X rfl h0
   exact Eq.mp (congrArg (fun A ↦ FiniteEtaleLatticeOverSubring A X)
     (continuousIntegers_eq l E)) h
 
@@ -601,7 +601,7 @@ private def normedCoefficientDiagram
     ((sheafCompose (coherentTopology Profinite.{u})
       (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
         (Profinite.continuousMapRingSheafMap
-          (Padic.coefficientExtensionIntegers l E).subtype continuous_subtype_val))
+          (Padic.coefficientExtensionIntegers l E).subtype continuous_subtypeVal))
 
 /-- The same diagram with the original field and algebra retained explicitly. -/
 private def originalCoefficientDiagram
@@ -619,7 +619,7 @@ private def originalCoefficientDiagram
     ((sheafCompose (coherentTopology Profinite.{u})
       (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
         (Profinite.continuousMapRingSheafMap
-          (Padic.coefficientExtensionIntegers l E).subtype continuous_subtype_val))
+          (Padic.coefficientExtensionIntegers l E).subtype continuous_subtypeVal))
 
 /-- Finite dimensionality transported to coherent normed algebra data. -/
 private theorem normedFiniteDimensional_of_coherent
@@ -662,7 +662,7 @@ private theorem normedDiagram_finiteLattice
     ((sheafCompose (coherentTopology Profinite.{u})
       (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
         (Profinite.continuousMapRingSheafMap
-          (Padic.coefficientExtensionIntegers l E).subtype continuous_subtype_val)) X
+          (Padic.coefficientExtensionIntegers l E).subtype continuous_subtypeVal)) X
   exact normedFiniteEtaleTrace_lattice l E X
 
 /-- Finite etale trace descent gives an integral lattice over spectral coefficients. -/
@@ -676,7 +676,7 @@ theorem spectralFiniteEtaleTrace_lattice
     let a : A ⟶ B := (sheafCompose (coherentTopology Profinite.{u})
       (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
         (Profinite.continuousMapRingSheafMap
-          (Padic.coefficientExtensionIntegers l E).subtype continuous_subtype_val)
+          (Padic.coefficientExtensionIntegers l E).subtype continuous_subtypeVal)
     ∀ (P : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) (condensedRingObj B X)),
       LocallyFree (condensedRingObj B X) P →
       ∀ {U : Scheme.{u}} (p : U ⟶ X) [IsFinite p] [Etale p] [Surjective p]

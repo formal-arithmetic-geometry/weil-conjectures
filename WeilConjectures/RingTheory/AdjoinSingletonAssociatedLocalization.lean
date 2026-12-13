@@ -51,9 +51,9 @@ theorem adjoin_singleton_associated_localization
         {algebraMap (Algebra.adjoin R ({x} : Set K)) (Localization.AtPrime m)
           ⟨x, Algebra.subset_adjoin (Set.mem_singleton x)⟩})) :
     ∃ (q : Ideal R) (_ : q.IsPrime), q.height = 1 ∧
-      Nonempty (Localization.AtPrime p.1 ≃+* Localization.AtPrime q) := by
+      Nonempty (Localization.AtPrime p.val ≃+* Localization.AtPrime q) := by
   let S := Algebra.adjoin R ({x} : Set K)
-  let qS : Ideal S := p.1.under S
+  let qS : Ideal S := p.val.under S
   let q : Ideal R := qS.under R
   have hqass := adjoin_singleton_associated_contraction R K x hx0 m hx p
   have hheight : q.height = 1 :=
@@ -78,7 +78,7 @@ theorem adjoin_singleton_associated_localization
     apply isUnit_iff_ne_zero.mpr
     intro h
     have hs : (s : S) = 0 := hgS (by simpa only [map_zero] using h)
-    exact s.2 (hs ▸ qS.zero_mem)
+    exact s.property (hs ▸ qS.zero_mem)
   let g : C →+* FractionRing R := IsLocalization.lift hu
   have hg : Function.Injective g := by
     apply (IsLocalization.lift_injective_iff hu).mpr
@@ -112,6 +112,6 @@ theorem adjoin_singleton_associated_localization
     exact hbij.1 (congrArg g.rangeRestrict hab)
   let e : B ≃+* C := RingEquiv.ofBijective f ⟨hfinj, hfsurj⟩
   let ei := IsLocalization.localizationLocalizationAtPrimeIsoLocalization
-    m.primeCompl p.1
+    m.primeCompl p.val
   exact ⟨q, inferInstance, hheight, ⟨ei.toRingEquiv.symm.trans e.symm⟩⟩
 

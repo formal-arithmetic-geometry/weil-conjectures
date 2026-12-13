@@ -47,7 +47,7 @@ def iteratedExtensions : ℕ → ObjectProperty (DerivedCategory C)
 instance essentiallySmall_singleObjects [ObjectProperty.EssentiallySmall.{w'} P] :
     ObjectProperty.EssentiallySmall.{w'} (singleObjects P) := by
   obtain ⟨P₀, _, hP₀⟩ := ObjectProperty.EssentiallySmall.exists_small_le' P
-  refine ⟨ObjectProperty.ofObj (fun x : ℤ × Subtype P₀ ↦ (singleFunctor C x.1).obj x.2.1),
+  refine ⟨ObjectProperty.ofObj (fun x : ℤ × Subtype P₀ ↦ (singleFunctor C x.1).obj x.2.val),
     inferInstance, ?_⟩
   rintro K ⟨n, M, hM, ⟨e⟩⟩
   obtain ⟨M₀, hM₀, ⟨e'⟩⟩ := hP₀ M hM

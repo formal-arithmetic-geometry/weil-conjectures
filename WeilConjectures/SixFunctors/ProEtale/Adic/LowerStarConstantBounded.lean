@@ -150,7 +150,7 @@ lemma isZero_rightDerived_lowerStar_adicConstantSheaf (i : ℕ) (hi : 2 * d + 1 
         AddCommGrpCat.{u + 1})).obj (adicConstantSheaf l T))) := by
   have hc := isColimitRightDerivedLowerStarAdicConstantSheafCocone g l i
   exact (IsZero.iff_id_eq_zero _).2 (hc.hom_ext fun E ↦
-    (isZero_rightDerived_lowerStar_padicSubfieldSheaf g aT aY hg d hd l E.1 i hi).eq_of_src _ _)
+    (isZero_rightDerived_lowerStar_padicSubfieldSheaf g aT aY hg d hd l E.val i hi).eq_of_src _ _)
 
 /-- **Boundedness of the derived pushforward of the constant `ℓ`-adic sheaf**: for
 `g : T ⟶ Y` quasi-compact and quasi-separated between schemes of finite type over a field with

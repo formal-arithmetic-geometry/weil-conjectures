@@ -51,8 +51,8 @@ noncomputable abbrev finiteIntermediateFieldBot : FiniteIntermediateField l :=
 /-- The `ℓ`-adic topology on the ring of integers `𝒪_E` of a finite extension `E ⊆ ℚ̄_ℓ` of
 `ℚ_ℓ`, restricted from `ℚ̄_ℓ`. -/
 noncomputable abbrev integersTopology (E : FiniteIntermediateField l) :
-    TopologicalSpace (integers l E.1) :=
-  letI := normedFieldOfAlgebra l E.1
+    TopologicalSpace (integers l E.val) :=
+  letI := normedFieldOfAlgebra l E.val
   inferInstance
 
 /-- **Semilinearity of integral identifications**: for every weakly étale `p : S ⟶ S₀`, every
@@ -62,19 +62,19 @@ the induced maps `ψ_U : C(U, M) → (p^* j^* Rⁱg_* ℚ̄_ℓ,T)(U)` are `C(U,
 def IntegralLatticeSemilinear {T Y : Scheme.{u}} (g : T ⟶ Y) (i : ℕ)
     (E : FiniteIntermediateField l) : Prop :=
   ∀ ⦃S S₀ : Scheme.{u}⦄ (p : S ⟶ S₀) [WeaklyEtale p] (j : S₀ ⟶ Y) (M : Type) [AddCommGroup M]
-    [TopologicalSpace M] [IsTopologicalAddGroup M] [TopologicalSpace (integers l E.1)]
-    [IsTopologicalRing (integers l E.1)] [Module (integers l E.1) M]
-    [Module.Finite (integers l E.1) M] [ContinuousSMul (integers l E.1) M]
-    (hι : Continuous (algebraMap (integers l E.1) (PadicAlgCl l)))
-    (_ : ‹TopologicalSpace (integers l E.1)› = integersTopology l E)
+    [TopologicalSpace M] [IsTopologicalAddGroup M] [TopologicalSpace (integers l E.val)]
+    [IsTopologicalRing (integers l E.val)] [Module (integers l E.val) M]
+    [Module.Finite (integers l E.val) M] [ContinuousSMul (integers l E.val) M]
+    (hι : Continuous (algebraMap (integers l E.val) (PadicAlgCl l)))
+    (_ : ‹TopologicalSpace (integers l E.val)› = integersTopology l E)
     (θ : continuousMapAddSheaf S M ⟶ (p ≫ j)^*[Ab.{u + 1}].obj
       (((g)_*[Ab.{u + 1}].rightDerived i).obj
-        ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf T l E.1))))
-    [IsIso θ] (U : S.ProEt) (f : C(U.left, integers l E.1)) (m : C(U.left, M)),
+        ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf T l E.val))))
+    [IsIso θ] (U : S.ProEt) (f : C(U.left, integers l E.val)) (m : C(U.left, M)),
     integralLatticeSectionsOfIdentification
         ((AdicAbIdentification.ofUpperStar g i j).upperStar p) E θ U (f • m) =
       AdicSheaf.sectionAct _
-        (ULift.up (AdicSheaf.ringValuedFunction _ hι (algebraMap_integers_mem l E.1) f))
+        (ULift.up (AdicSheaf.ringValuedFunction _ hι (algebraMap_integers_mem l E.val) f))
         (integralLatticeSectionsOfIdentification
           ((AdicAbIdentification.ofUpperStar g i j).upperStar p) E θ U m)
 
@@ -116,47 +116,47 @@ theorem isAdicLisseSheaf_upperStar_adicRightDerivedLowerStarUnit_of_universalCov
     {T Y S U : Scheme.{u}} (g : T ⟶ Y) [QuasiCompact g] [QuasiSeparated g] [NoetherianSpace U]
     (i : S ⟶ U) [IsClosedImmersion i] (o : U ⟶ Y) [IsOpenImmersion o]
     (h : ∀ k : ℕ, Etale.flcProperty S
-      (upperStarRightDerivedIntegersModL l E.1 g (i ≫ o) k))
+      (upperStarRightDerivedIntegersModL l E.val g (i ≫ o) k))
     {Ω : Type u} [Field Ω] (Ũ : Scheme.UniversalCovers S Ω)
     (y : Spec (.of (AlgebraicClosure Ω)) ⟶ S) (k : ℕ)
-    (hsurj : Function.Surjective (integersPadicIntHom l E.1))
+    (hsurj : Function.Surjective (integersPadicIntHom l E.val))
     (hψι : IntegralLatticeSemilinear l g k E) :
     IsAdicLisseSheaf ((i ≫ o)^*ᵃ[l].obj (adicRightDerivedLowerStarUnit l g k)) := by
   have := Ũ.weaklyEtale_proj y
   have : Surjective (Ũ.proj y) := ⟨Ũ.surjective_proj y⟩
   have := Ũ.quasiCompact_proj y
-  obtain ⟨θ⟩ := nonempty_iso_upperStar_rightDerived_integersStratum l E.1 g i o h Ũ y k
-  have hH' (n : ℕ) := isSetFLC_upperStar_higherDirectImageQuotPowTower_integers l E.1 g
+  obtain ⟨θ⟩ := nonempty_iso_upperStar_rightDerived_integersStratum l E.val g i o h Ũ y k
+  have hH' (n : ℕ) := isSetFLC_upperStar_higherDirectImageQuotPowTower_integers l E.val g
     (i ≫ o) h n (k : ℤ)
-  let G := Etale.higherDirectImageQuotPowTower (integersShrinkIdeal.{u} l E.1) g k ⋙
-    Etale.upperStar (ModuleCat.{u + 1} (integersShrink.{u} l E.1)) (i ≫ o) ⋙
+  let G := Etale.higherDirectImageQuotPowTower (integersShrinkIdeal.{u} l E.val) g k ⋙
+    Etale.upperStar (ModuleCat.{u + 1} (integersShrink.{u} l E.val)) (i ≫ o) ⋙
       (pointSmallEtale (Ũ.pt y ≫ Ũ.proj y)).sheafFiber
   have (n : ℕ) : Small.{0} (G.obj (op n)) :=
     have : Finite (G.obj (op n)) := (hH' n).finite_sheafFiber _
     inferInstance
-  let := ModuleCat.towerLimitModuleOf G (shrinkRingEquiv.{0, u} l E.1)
-  have := towerLimit_finite_integersStratum l E.1 g (i ≫ o) (Ũ.pt y ≫ Ũ.proj y) k (h k) hH'
+  let := ModuleCat.towerLimitModuleOf G (shrinkRingEquiv.{0, u} l E.val)
+  have := towerLimit_finite_integersStratum l E.val g (i ≫ o) (Ũ.pt y ≫ Ũ.proj y) k (h k) hH'
   let θ' : continuousMapAddSheaf (Ũ.cover y) (ModuleCat.towerLimit G) ⟶
       (Ũ.proj y ≫ i ≫ o)^*[Ab.{u + 1}].obj (((g)_*[Ab.{u + 1}].rightDerived k).obj
         ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj
-          (padicIntegersSheaf T l E.1))) := θ.hom
+          (padicIntegersSheaf T l E.val))) := θ.hom
   have : IsIso θ' := inferInstanceAs (IsIso θ.hom)
-  let : TopologicalSpace (integers l E.1) := integersTopology l E
-  have : IsTopologicalRing (integers l E.1) := isTopologicalRing_integers l E.1
-  have : CompactSpace (integers l E.1) := compactSpace_integers l E.1
-  have : IsModuleTopology (integers l E.1) (ModuleCat.towerLimit G) :=
-    towerLimit_isModuleTopology_integersStratum l E.1 g (i ≫ o) (Ũ.pt y ≫ Ũ.proj y) k (h k) hH'
-  have hι : Continuous (algebraMap (integers l E.1) (PadicAlgCl l)) :=
-    continuous_algebraMap_integers l E.1
-  have hκ : Continuous (integersPadicIntHom l E.1) := continuous_integersPadicIntHom l E.1
-  have iCS : ContinuousSMul (integers l E.1) (ModuleCat.towerLimit G) :=
+  let : TopologicalSpace (integers l E.val) := integersTopology l E
+  have : IsTopologicalRing (integers l E.val) := isTopologicalRing_integers l E.val
+  have : CompactSpace (integers l E.val) := compactSpace_integers l E.val
+  have : IsModuleTopology (integers l E.val) (ModuleCat.towerLimit G) :=
+    towerLimit_isModuleTopology_integersStratum l E.val g (i ≫ o) (Ũ.pt y ≫ Ũ.proj y) k (h k) hH'
+  have hι : Continuous (algebraMap (integers l E.val) (PadicAlgCl l)) :=
+    continuous_algebraMap_integers l E.val
+  have hκ : Continuous (integersPadicIntHom l E.val) := continuous_integersPadicIntHom l E.val
+  have iCS : ContinuousSMul (integers l E.val) (ModuleCat.towerLimit G) :=
     IsModuleTopology.toContinuousSMul _ _
-  have hθ (U : (Ũ.cover y).ProEt) [IsAffine U.left] (r : integers l E.1)
+  have hθ (U : (Ũ.cover y).ProEt) [IsAffine U.left] (r : integers l E.val)
       (m : C(U.left, ModuleCat.towerLimit G)) :=
     integralLattice_map_smul_of_surjective g (Ũ.proj y ≫ i ≫ o) k E θ' hsurj U r m
   have hψι' := hψι (Ũ.proj y) (i ≫ o) (ModuleCat.towerLimit G) hι rfl θ'
   exact IsAdicLisseSheaf.of_integralLatticeIdentification E (Ũ.proj y)
     ((AdicAbIdentification.ofUpperStar g k (i ≫ o)).upperStar (Ũ.proj y)) θ' hι hκ
-    (algebraMap_integersPadicIntHom l E.1) (fun U _ r m ↦ hθ U r m) hψι'
+    (algebraMap_integersPadicIntHom l E.val) (fun U _ r m ↦ hθ U r m) hψι'
 
 end AlgebraicGeometry.ProEtale

@@ -49,7 +49,7 @@ private theorem split_tensor_equiv_triplet
   let b := ((S.residueFieldCongr T.hy).inv ≫ g.residueFieldMap T.y).hom.toAlgebra
   let : Algebra k A := a
   let : Algebra k B := b
-  let e' : L ≃ₐ[k] B := { e with commutes' := he }
+  let e' : L ≃ₐ[k] B := .ofCommutes e he
   let c := ((Algebra.TensorProduct.congr e' (AlgEquiv.refl : A ≃ₐ[k] A)).trans
     (Algebra.TensorProduct.comm k B A)).toRingEquiv
   let d := (CommRingCat.isPushout_tensorProduct k A B).isoPushout.commRingCatIsoToRingEquiv

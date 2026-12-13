@@ -14,8 +14,8 @@ set_option autoImplicit false
 universe u
 open CategoryTheory MonoidalCategory
 namespace AlgebraicGeometry.Etale
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 attribute [local implicit_reducible] GrothendieckTopology.monoidalCategory_sheaf_of_essentiallySmall
 attribute [local implicit_reducible] sheafMonoidalCategory sheafBraidedCategory
 attribute [local instance 21000] sheafBraidedCategory

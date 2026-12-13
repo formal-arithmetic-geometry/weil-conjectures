@@ -52,8 +52,8 @@ private theorem chart_cover_closed {X : Scheme.{u}} {n : ℕ} (U : Fin n → X.O
     (hdisjoint : Pairwise (fun i j ↦ Disjoint (U i) (U j))) (i : Fin n) :
     IsClosed (U i : Set X) := by
   classical
-  apply (isClopen_of_disjoint_cover_open (b := ⋃ j : {j // j ≠ i}, (U j.1 : Set X))
-    ?_ (U i).isOpen (isOpen_iUnion fun j ↦ (U j.1).isOpen) ?_).isClosed
+  apply (isClopen_of_disjoint_cover_open (b := ⋃ j : {j // j ≠ i}, (U j.val : Set X))
+    ?_ (U i).isOpen (isOpen_iUnion fun j ↦ (U j.val).isOpen) ?_).isClosed
   · intro x hx
     obtain ⟨j, hj⟩ := TopologicalSpace.Opens.mem_iSup.mp
       (show x ∈ ⨆ j, U j from hcover.symm ▸ hx)

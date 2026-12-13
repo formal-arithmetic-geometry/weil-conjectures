@@ -37,7 +37,7 @@ theorem exists_awayAlgEquiv_of_isIdempotentElem (s : S →ₐ[R] R) {e : S}
     (IsLocalization.algEquiv (Submonoid.powers e) (Localization.Away e) R).toRingEquiv
   have hψ : ∀ x : S, ψ (algebraMap S _ x) = s x := fun x ↦
     (IsLocalization.algEquiv (Submonoid.powers e) (Localization.Away e) R).commutes x
-  refine ⟨{ ψ with commutes' := fun r ↦ ?_ }, hψ⟩
+  refine ⟨.ofCommutes ψ fun r ↦ ?_, hψ⟩
   change ψ (algebraMap R (Localization.Away e) r) = algebraMap R R r
   rw [IsScalarTower.algebraMap_apply R S (Localization.Away e), hψ, s.commutes]
 

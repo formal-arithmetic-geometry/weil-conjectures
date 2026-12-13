@@ -220,8 +220,8 @@ lemma exists_acyclic_degreewiseCardinalGenerated_le [Fact κ.IsRegular] (hκ : C
   have key : ∀ V : { V : Subobject Q // degreewiseCardinalGenerated G κ
       (V : CochainComplex C ℤ) },
       ∃ V' : { V : Subobject Q // degreewiseCardinalGenerated G κ (V : CochainComplex C ℤ) },
-        V.1 ≤ V'.1 ∧ ∀ n : ℤ, subobjectEval Q n V.1 ⊓ kernelSubobject (Q.d n (n + 1)) ≤
-          (Subobject.«exists» (Q.d (n - 1) n)).obj (subobjectEval Q (n - 1) V'.1) := by
+        V.val ≤ V'.val ∧ ∀ n : ℤ, subobjectEval Q n V.val ⊓ kernelSubobject (Q.d n (n + 1)) ≤
+          (Subobject.«exists» (Q.d (n - 1) n)).obj (subobjectEval Q (n - 1) V'.val) := by
     rintro ⟨V, hV⟩
     obtain ⟨V', hle, hgen, hkey⟩ := exists_step G κ hκ hG hsub hQ V hV
     exact ⟨⟨V', hgen⟩, hle, hkey⟩
@@ -229,19 +229,19 @@ lemma exists_acyclic_degreewiseCardinalGenerated_le [Fact κ.IsRegular] (hκ : C
   set A : ℕ → { V : Subobject Q // degreewiseCardinalGenerated G κ (V : CochainComplex C ℤ) } :=
     fun k ↦ Nat.rec ⟨S, hS⟩ (fun _ x ↦ F x) k with hA
   have hAsucc : ∀ k, A (k + 1) = F (A k) := fun _ ↦ rfl
-  have hAmono : Monotone (fun k ↦ (A k).1) :=
+  have hAmono : Monotone (fun k ↦ (A k).val) :=
     monotone_nat_of_le_succ (fun k ↦ by rw [hAsucc]; exact hF₁ (A k))
-  refine ⟨⨆ k : ULift.{w} ℕ, (A k.down).1, le_iSup_of_le ⟨0⟩ le_rfl,
-    degreewiseCardinalGenerated_iSup G κ hκ _ hcard (fun k ↦ (A k.down).2), ?_⟩
+  refine ⟨⨆ k : ULift.{w} ℕ, (A k.down).val, le_iSup_of_le ⟨0⟩ le_rfl,
+    degreewiseCardinalGenerated_iSup G κ hκ _ hcard (fun k ↦ (A k.down).property), ?_⟩
   refine (HomologicalComplex.acyclic_subobject_iff Q _).2 fun n ↦ ?_
   have hne : Nonempty (ULift.{w} ℕ) := ⟨⟨0⟩⟩
-  have hdir : Directed (· ≤ ·) (fun k : ULift.{w} ℕ ↦ subobjectEval Q n (A k.down).1) :=
+  have hdir : Directed (· ≤ ·) (fun k : ULift.{w} ℕ ↦ subobjectEval Q n (A k.down).val) :=
     fun i j ↦ ⟨⟨max i.down j.down⟩,
       monotone_subobjectEval Q n (hAmono (le_max_left _ _)),
       monotone_subobjectEval Q n (hAmono (le_max_right _ _))⟩
-  have hinf : subobjectEval Q n (⨆ k : ULift.{w} ℕ, (A k.down).1) ⊓
+  have hinf : subobjectEval Q n (⨆ k : ULift.{w} ℕ, (A k.down).val) ⊓
       kernelSubobject (Q.d n (n + 1)) =
-      ⨆ k : ULift.{w} ℕ, (subobjectEval Q n (A k.down).1 ⊓
+      ⨆ k : ULift.{w} ℕ, (subobjectEval Q n (A k.down).val ⊓
         kernelSubobject (Q.d n (n + 1))) := by
     rw [subobjectEval_iSup, inf_comm, IsGrothendieckAbelian.inf_iSup_of_directed _ _ hdir]
     exact iSup_congr fun k ↦ inf_comm _ _

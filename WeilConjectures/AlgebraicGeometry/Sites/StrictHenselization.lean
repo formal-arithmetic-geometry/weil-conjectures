@@ -86,7 +86,7 @@ namespace PointedEtaleNeighborhood
 
 /-- The property of a pointed étale neighbourhood `(V, v)` that `V` is affine. -/
 def isAffine : ObjectProperty (PointedEtaleNeighborhood s) :=
-  fun x ↦ IsAffine x.1.left
+  fun x ↦ IsAffine x.obj.left
 
 /-- The pointed étale neighbourhood `(S, s)`; it is a terminal object. -/
 noncomputable def base : PointedEtaleNeighborhood s :=
@@ -94,7 +94,7 @@ noncomputable def base : PointedEtaleNeighborhood s :=
 
 /-- The structure morphism of a pointed étale neighbourhood, as a morphism to `base s`. -/
 noncomputable def toBase (x : PointedEtaleNeighborhood s) : x ⟶ base s :=
-  Functor.Elements.homMk (MorphismProperty.Over.homMk x.1.hom (Category.comp_id _)) (by
+  Functor.Elements.homMk (MorphismProperty.Over.homMk x.obj.hom (Category.comp_id _)) (by
     obtain @⟨X, x⟩ := x
     exact CategoryTheory.Over.OverMorphism.ext (CategoryTheory.Over.w x))
 
@@ -143,7 +143,7 @@ neighbourhoods. -/
 noncomputable abbrev ι : AffinePointedEtaleNeighborhood s ⥤ PointedEtaleNeighborhood s :=
   (PointedEtaleNeighborhood.isAffine s).ι
 
-instance (x : AffinePointedEtaleNeighborhood s) : IsAffine x.obj.1.left := x.2
+instance (x : AffinePointedEtaleNeighborhood s) : IsAffine x.obj.obj.left := x.property
 
 /-- The refinement of a pointed étale neighbourhood by an affine one. -/
 lemma exists_hom (d : PointedEtaleNeighborhood s) :
@@ -180,7 +180,7 @@ noncomputable def affineNeighborhoodDiagram : AffinePointedEtaleNeighborhood s �
 
 instance (x : AffinePointedEtaleNeighborhood s) :
     IsAffine ((affineNeighborhoodDiagram s).obj x) :=
-  x.2
+  x.property
 
 /-- The diagram `(V, v) ↦ Γ(V, 𝒪_V)` of rings of the affine pointed étale neighbourhoods of
 `s`, indexed by the opposite category so that the restriction maps point forward. -/
@@ -246,7 +246,7 @@ noncomputable def strictLocalizationToBase : strictLocalization s ⟶ S :=
 
 @[reassoc (attr := simp)]
 lemma strictLocalizationCone_π_app_hom (x : AffinePointedEtaleNeighborhood s) :
-    (strictLocalizationCone s).π.app x ≫ x.obj.1.hom = strictLocalizationToBase s :=
+    (strictLocalizationCone s).π.app x ≫ x.obj.obj.hom = strictLocalizationToBase s :=
   (Functor.Initial.extendCone_obj_π_app' (F := AffinePointedEtaleNeighborhood.ι s) _
     (PointedEtaleNeighborhood.toBase s ((AffinePointedEtaleNeighborhood.ι s).obj x))).symm
 

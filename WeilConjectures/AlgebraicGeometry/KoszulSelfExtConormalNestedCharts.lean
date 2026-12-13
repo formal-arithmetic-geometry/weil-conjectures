@@ -84,20 +84,20 @@ theorem koszulRegularImmersion_self_ext_conormal_nested_charts
       (Scheme.Modules.dual (Scheme.Modules.exteriorPower
         ((Scheme.Modules.tensorPullback i).obj i.ker.toModules) n))
     ∃ c : ∀ (U : Y.affineOpens)
-      (_hU : ∃ (m : ℕ) (f : Fin m → Γ(Y, U.1)),
+      (_hU : ∃ (m : ℕ) (f : Fin m → Γ(Y, U.val)),
         Ideal.span (Set.range f) = i.ker.ideal U ∧
           RingTheory.Sequence.IsKoszulRegular f),
-        F.over (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.1)) ≅ T.over (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.1)),
+        F.over (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.val)) ≅ T.over (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.val)),
       ∀ (U₀ U₁ : Y.affineOpens)
-        (h₀ : ∃ (m : ℕ) (f : Fin m → Γ(Y, U₀.1)),
+        (h₀ : ∃ (m : ℕ) (f : Fin m → Γ(Y, U₀.val)),
           Ideal.span (Set.range f) = i.ker.ideal U₀ ∧
             RingTheory.Sequence.IsKoszulRegular f)
-        (h₁ : ∃ (m : ℕ) (f : Fin m → Γ(Y, U₁.1)),
+        (h₁ : ∃ (m : ℕ) (f : Fin m → Γ(Y, U₁.val)),
           Ideal.span (Set.range f) = i.ker.ideal U₁ ∧
             RingTheory.Sequence.IsKoszulRegular f)
-        (_h : U₀.1 ≤ U₁.1) (A : V.toScheme.Opens)
-        (hA₀ : A ≤ V.ι ⁻¹ᵁ (i ⁻¹ᵁ U₀.1))
-        (hA₁ : A ≤ V.ι ⁻¹ᵁ (i ⁻¹ᵁ U₁.1)),
+        (_h : U₀.val ≤ U₁.val) (A : V.toScheme.Opens)
+        (hA₀ : A ≤ V.ι ⁻¹ᵁ (i ⁻¹ᵁ U₀.val))
+        (hA₁ : A ≤ V.ι ⁻¹ᵁ (i ⁻¹ᵁ U₁.val)),
         (c U₀ h₀).hom.val.app (op (Over.mk (homOfLE hA₀))) =
           (c U₁ h₁).hom.val.app (op (Over.mk (homOfLE hA₁))) := by
   classical
@@ -108,17 +108,17 @@ theorem koszulRegularImmersion_self_ext_conormal_nested_charts
   let R := Scheme.Modules.restrictFunctor V.ι
   let φ : T ⟶ F := R.map ε ≫ R.map κ
   have hφ (U : Y.affineOpens)
-      (hU : ∃ (m : ℕ) (f : Fin m → Γ(Y, U.1)),
+      (hU : ∃ (m : ℕ) (f : Fin m → Γ(Y, U.val)),
         Ideal.span (Set.range f) = i.ker.ideal U ∧
           RingTheory.Sequence.IsKoszulRegular f) :
-      IsIso (φ.over (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.1))) := by
+      IsIso (φ.over (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.val))) := by
     have := hκ V U hU
     have := hε V U hU
     exact over_comp_isIso (R.map ε) (R.map κ) _
-  let I := {U : Y.affineOpens // ∃ (m : ℕ) (f : Fin m → Γ(Y, U.1)),
+  let I := {U : Y.affineOpens // ∃ (m : ℕ) (f : Fin m → Γ(Y, U.val)),
     Ideal.span (Set.range f) = i.ker.ideal U ∧ RingTheory.Sequence.IsKoszulRegular f}
   obtain ⟨d, hd⟩ := compatible_inverse_family
-    (fun U : I ↦ V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.val.1)) φ (fun U ↦ hφ U.val U.property)
+    (fun U : I ↦ V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.val.val)) φ (fun U ↦ hφ U.val U.property)
   refine ⟨fun U hU ↦ d ⟨U, hU⟩, ?_⟩
   intro U₀ U₁ h₀ h₁ _h A hA₀ hA₁
   exact hd ⟨U₀, h₀⟩ ⟨U₁, h₁⟩ A hA₀ hA₁

@@ -55,7 +55,8 @@ theorem exists_finite_open_partition_thickening_transport
       · intro hx
         obtain ⟨k, hk⟩ := Set.mem_iUnion.mp hx
         intro hxj
-        exact (Set.disjoint_left.mp (TopologicalSpace.Opens.coe_disjoint.mpr (hVdisj k.2))) hk hxj
+        exact (Set.disjoint_left.mp (TopologicalSpace.Opens.coe_disjoint.mpr (hVdisj k.property)))
+            hk hxj
     rw [← isOpen_compl_iff, hcompl]
     exact isOpen_iUnion (fun k ↦ (V k).isOpen)
   have : IsClosedImmersion (V j).ι :=
@@ -71,11 +72,11 @@ theorem exists_finite_open_partition_thickening_transport
   have : Surjective (p ∣_ V j) := by
     constructor
     intro x
-    obtain ⟨y, hy⟩ := p.surjective x.1
+    obtain ⟨y, hy⟩ := p.surjective x.val
     refine ⟨⟨y, ?_⟩, ?_⟩
     · change p y ∈ V j
       rw [hy]
-      exact x.2
+      exact x.property
     · apply Subtype.ext
       simpa only [morphismRestrict_base_coe] using hy
   refine ⟨inferInstance, a, inferInstance, inferInstance, ?_⟩

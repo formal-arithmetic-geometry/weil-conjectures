@@ -41,23 +41,23 @@ theorem closedPushforwardAbelianStalks
     (∀ x : X, x ∉ C →
       IsZero (TopCat.Presheaf.stalk
         ((TopCat.Sheaf.pushforward AddCommGrpCat
-          (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩)).obj F).1 x)) ∧
+          (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩)).obj F).obj x)) ∧
     (∀ z : (TopCat.of C),
       IsIso (TopCat.Presheaf.stalkPushforward AddCommGrpCat
-        (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩) F.1 z)) ∧
+        (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩) F.obj z)) ∧
     (∀ (G : (TopCat.of C).Sheaf AddCommGrpCat.{u}) (φ : F ⟶ G)
       (z : (TopCat.of C)),
       (TopCat.Presheaf.stalkFunctor AddCommGrpCat
         (Subtype.val z)).map
           ((TopCat.Presheaf.pushforward AddCommGrpCat
-            (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩)).map φ.1) ≫
+            (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩)).map φ.hom) ≫
           TopCat.Presheaf.stalkPushforward AddCommGrpCat
-            (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩) G.1 z =
+            (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩) G.obj z =
         TopCat.Presheaf.stalkPushforward AddCommGrpCat
-          (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩) F.1 z ≫
-          (TopCat.Presheaf.stalkFunctor AddCommGrpCat z).map φ.1) := by
-  let i : TopCat.of C ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
-  let P := (TopCat.Presheaf.pushforward AddCommGrpCat i).obj F.1
+          (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩) F.obj z ≫
+          (TopCat.Presheaf.stalkFunctor AddCommGrpCat z).map φ.hom) := by
+  let i : TopCat.of C ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
+  let P := (TopCat.Presheaf.pushforward AddCommGrpCat i).obj F.obj
   refine ⟨?_, ?_, ?_⟩
   · intro x hx
     change IsZero (P.stalk x)
@@ -76,16 +76,16 @@ theorem closedPushforwardAbelianStalks
     exact map_zero _
   · intro z
     exact Presheaf.stalkPushforward.stalkPushforward_iso_of_isInducing
-      AddCommGrpCat Topology.IsInducing.subtypeVal F.1 z
+      AddCommGrpCat Topology.IsInducing.subtypeVal F.obj z
   · intro G φ z
     apply Presheaf.stalk_hom_ext P
     intro V hxV
     change P.germ V (i z) hxV ≫
       (Presheaf.stalkFunctor AddCommGrpCat (i z)).map
-        ((Presheaf.pushforward AddCommGrpCat i).map φ.1) ≫
-        Presheaf.stalkPushforward AddCommGrpCat i G.1 z =
-      P.germ V (i z) hxV ≫ Presheaf.stalkPushforward AddCommGrpCat i F.1 z ≫
-        (Presheaf.stalkFunctor AddCommGrpCat z).map φ.1
+        ((Presheaf.pushforward AddCommGrpCat i).map φ.hom) ≫
+        Presheaf.stalkPushforward AddCommGrpCat i G.obj z =
+      P.germ V (i z) hxV ≫ Presheaf.stalkPushforward AddCommGrpCat i F.obj z ≫
+        (Presheaf.stalkFunctor AddCommGrpCat z).map φ.hom
     rw [Presheaf.stalkFunctor_map_germ_assoc]
     conv_rhs => rw [← Category.assoc]
     erw [Presheaf.stalkPushforward_germ]

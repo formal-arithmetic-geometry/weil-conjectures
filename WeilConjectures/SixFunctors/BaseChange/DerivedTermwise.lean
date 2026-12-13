@@ -199,8 +199,7 @@ lemma Etale.derivedBaseChangeMapPlus_eq_termwise (sq : CommSq g' f' f g)
   let ι' := DerivedCategory.Plus.ι (C := C')
   let cK : DerivedCategory.Plus.Qh.obj P ⟶ K := E.counitIso.hom.app K
   let cK' : DerivedCategory.Plus.Qh.obj P' ⟶ K' := E'.counitIso.hom.app K'
-  have hρ' : ρ' ≫ ι'.map cK' = 𝟙 _ := by
-    rw [← Functor.map_comp, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id]
+  have hρ' : ρ' ≫ ι'.map cK' = 𝟙 _ := (ι'.mapIso (E'.counitIso.app K')).inv_hom_id
   have hfac : ι'.map (G'.mapDerivedCategoryPlusFactorsh.inv.app P) =
       G'.mapDerivedCategoryFactorsh.inv.app P.obj :=
     (Iso.inv_eq_inv (ι'.mapIso (G'.mapDerivedCategoryPlusFactorsh.app P))
@@ -289,8 +288,7 @@ lemma Etale.derivedBaseChangeMapPlus_eq_termwise (sq : CommSq g' f' f g)
     have := congrArg ιY.map H₁
     rw [H₂] at this
     simp only [Functor.map_comp, assoc] at this
-    rw [a₁, a₂, a₃] at this
-    exact this
+    rwa [a₁, a₂, a₃] at this
   simp only [σ, χ, χ', Functor.map_comp, assoc]
   erw [H₅]
   have e₆ := G.mapDerivedCategoryFactorsh.hom.naturality ((F.mapHomotopyCategory _).map h.1)
@@ -298,10 +296,9 @@ lemma Etale.derivedBaseChangeMapPlus_eq_termwise (sq : CommSq g' f' f g)
   rw [reassoc_of% e₆, Iso.inv_hom_id_app_assoc]
   have hid : qY.map ((F'.mapHomologicalComplex _).map ((G'.mapHomologicalComplex _).map φ₁)) ≫
       qY.map ((F'.mapHomologicalComplex _).map ((G'.mapHomologicalComplex _).map ψ₁)) = 𝟙 _ := by
-    have : (F'.mapHomotopyCategory _).map ((G'.mapHomotopyCategory _).map (q.map φ₁ ≫ q.map ψ₁)) =
-        𝟙 _ := by
-      rw [hφψ, CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id]
-    simp only [Functor.map_comp] at this
+    have := congrArg
+      (fun f ↦ (F'.mapHomotopyCategory _).map ((G'.mapHomotopyCategory _).map f)) hφψ
+    simp only [Functor.map_comp, CategoryTheory.Functor.map_id] at this
     exact this
   have key : (G.mapHomotopyCategory _).map ((F.mapHomotopyCategory _).map h.1) ≫
       qY.map ((NatTrans.mapHomologicalComplex (Etale.baseChangeMap A sq) _).app P.obj.as) ≫

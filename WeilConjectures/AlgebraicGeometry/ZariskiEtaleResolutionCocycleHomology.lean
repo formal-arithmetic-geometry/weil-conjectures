@@ -71,11 +71,11 @@ theorem zariski_etale_resolution_cocycle_homology
         (b.f q).hom.app (op V) ((a.hom.app (op V)).hom
           (((toSheafify (Opens.grothendieckTopology X.carrier)
             (yoneda.obj V ⋙ AddCommGrpCat.free)).app (op V)).hom
-              (FreeAbelianGroup.of (𝟙 V)))) =
+              (FreeAddCommGroup.of (𝟙 V)))) =
         ((c.hom.app (op (i.obj V))).hom
           (((toSheafify X.smallEtaleTopology
             (yoneda.obj (i.obj V) ⋙ AddCommGrpCat.free)).app (op (i.obj V))).hom
-              (FreeAbelianGroup.of (𝟙 (i.obj V))))) →
+              (FreeAddCommGroup.of (𝟙 (i.obj V))))) →
         e₂ (I.extMk c (q + 1) rfl hc) =
         (HomologicalComplex.homologyMap
           (((sheafToPresheaf (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u + 1} ⋙

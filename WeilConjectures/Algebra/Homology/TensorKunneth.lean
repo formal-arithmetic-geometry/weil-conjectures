@@ -43,33 +43,33 @@ theorem tensor_kunneth {k : Type u} [Field k]
     (hA : ∃ m : ℤ, ∀ p : ℤ, p < m → IsZero (A.X p))
     (hB : ∃ m : ℤ, ∀ q : ℤ, q < m → IsZero (B.X q)) (n : ℤ) :
     ∃ e : (⨁ s : {pq : ℤ × ℤ // pq.1 + pq.2 = n},
-      (A.homology s.1.1) ⊗[k] (B.homology s.1.2)) ≃ₗ[k]
+      (A.homology s.val.1) ⊗[k] (B.homology s.val.2)) ≃ₗ[k]
       (mapBifunctor A B (curriedTensor (ModuleCat.{u} k)) (ComplexShape.up ℤ)).homology n,
       ∀ (s : {pq : ℤ × ℤ // pq.1 + pq.2 = n})
-        (a : A.cycles s.1.1) (b : B.cycles s.1.2),
+        (a : A.cycles s.val.1) (b : B.cycles s.val.2),
         ∃ z : (mapBifunctor A B (curriedTensor (ModuleCat.{u} k)) (ComplexShape.up ℤ)).cycles n,
           (mapBifunctor A B (curriedTensor (ModuleCat.{u} k)) (ComplexShape.up ℤ)).iCycles n z =
             ιMapBifunctor A B (curriedTensor (ModuleCat.{u} k)) (ComplexShape.up ℤ)
-              s.1.1 s.1.2 n s.2
-              ((A.iCycles s.1.1 a) ⊗ₜ[k] (B.iCycles s.1.2 b)) ∧
+              s.val.1 s.val.2 n s.property
+              ((A.iCycles s.val.1 a) ⊗ₜ[k] (B.iCycles s.val.2 b)) ∧
           e (DirectSum.lof k _ _ s
-            ((A.homologyπ s.1.1 a) ⊗ₜ[k] (B.homologyπ s.1.2 b))) =
+            ((A.homologyπ s.val.1 a) ⊗ₜ[k] (B.homologyπ s.val.2 b))) =
               (mapBifunctor A B (curriedTensor (ModuleCat.{u} k))
                 (ComplexShape.up ℤ)).homologyπ n z :=
   by
   classical
   let T := mapBifunctor A B (curriedTensor (ModuleCat.{u} k)) (ComplexShape.up ℤ)
   let S := {pq : ℤ × ℤ // pq.1 + pq.2 = n}
-  choose c hc using fun s : S ↦ tensor_homology_pairing A B s.1.1 s.1.2 n s.2
-  let f : (⨁ s : S, (A.homology s.1.1) ⊗[k] (B.homology s.1.2)) →ₗ[k]
+  choose c hc using fun s : S ↦ tensor_homology_pairing A B s.val.1 s.val.2 n s.property
+  let f : (⨁ s : S, (A.homology s.val.1) ⊗[k] (B.homology s.val.2)) →ₗ[k]
       T.homology n := DirectSum.toModule k S _ (fun s ↦ TensorProduct.lift (c s))
-  have hf : ∀ (s : S) (a : A.cycles s.1.1) (b : B.cycles s.1.2)
+  have hf : ∀ (s : S) (a : A.cycles s.val.1) (b : B.cycles s.val.2)
       (z : T.cycles n),
       T.iCycles n z =
         ιMapBifunctor A B (curriedTensor (ModuleCat.{u} k)) (ComplexShape.up ℤ)
-          s.1.1 s.1.2 n s.2 ((A.iCycles s.1.1 a) ⊗ₜ[k] (B.iCycles s.1.2 b)) →
+          s.val.1 s.val.2 n s.property ((A.iCycles s.val.1 a) ⊗ₜ[k] (B.iCycles s.val.2 b)) →
       f (DirectSum.lof k _ _ s
-        ((A.homologyπ s.1.1 a) ⊗ₜ[k] (B.homologyπ s.1.2 b))) = T.homologyπ n z := by
+        ((A.homologyπ s.val.1 a) ⊗ₜ[k] (B.homologyπ s.val.2 b))) = T.homologyπ n z := by
     intro s a b z hz
     obtain ⟨z', hz', hc'⟩ := hc s a b
     have hzz : z' = z := by

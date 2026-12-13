@@ -93,7 +93,7 @@ noncomputable def generator {S Y : Scheme.{v}} (h : Y ⟶ S) (U : S.Etale) :
   let x : A.obj.obj (op U) :=
     (toSheafify S.smallEtaleTopology
       (uliftYoneda.{v + 1}.obj U ⋙ AddCommGrpCat.free)).app (op U)
-        (FreeAbelianGroup.of (ULift.up (𝟙 U)))
+        (FreeAddCommGroup.of (ULift.up (𝟙 U)))
   exact (sectionsIso W G).inv
     (((upperStarLowerStarAdjunction AddCommGrpCat.{v + 1} h).unit.app A).hom.app (op U) x)
 

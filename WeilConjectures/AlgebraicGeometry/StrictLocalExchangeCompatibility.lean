@@ -73,9 +73,9 @@ theorem strictLocal_exchange_compatibility
     (hpoint : ∀ j : SmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s),
       t ≫ (Scheme.strictHenselizationAffineCone s).π.app (op (op j)) ≫
         (Spec (unop ((equivSmallModel.{u}
-          (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1.left)).isoSpec.inv =
+          (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).obj.left)).isoSpec.inv =
         ((equivSmallModel.{u}
-          (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).2.left)
+          (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).val.left)
     (q : X' ⟶ pullback f (Scheme.strictLocalizationToBase s))
     (hqt : q ≫ pullback.snd f (Scheme.strictLocalizationToBase s) = f' ≫ t)
     (hq : q ≫ pullback.fst f (Scheme.strictLocalizationToBase s) = g')
@@ -135,7 +135,7 @@ theorem strictLocal_exchange_compatibility
   apply (Iso.inv_comp_eq e).1
   let N := (equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse ⋙
     Scheme.strictHenselizationAffineInclusion s ⋙ ObjectProperty.ι
-      (fun n : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine n.1.left)
+      (fun n : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine n.obj.left)
   have : N.Initial := (Scheme.strictHenselizationAffineProperties s).1
   let c := ((Scheme.pointSmallEtale s).presheafFiberCocone P.obj).whisker N.op
   let hc : IsColimit c :=
@@ -147,8 +147,8 @@ theorem strictLocal_exchange_compatibility
     (e.inv ≫ _) = (Scheme.pointSmallEtale s).toPresheafFiber _ _ P.obj ≫ (a ≫ r ≫ b)
   have he := exchange_pointed_representative Λ sq.toCommSq F
     ((Scheme.AffineEtale.Spec Y).obj
-        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j.unop).1)
-    ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j.unop).2
+        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j.unop).obj)
+    ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j.unop).val
   have hr := strictLocal_section_pullback Λ sq.toCommSq F t hpoint q hqt hq j.unop
   have h := congrArg (fun k ↦ k ≫ r ≫ b) (ha j.unop)
   simpa only [r, b, e, P, N, Scheme.strictHenselizationAffineInclusion,

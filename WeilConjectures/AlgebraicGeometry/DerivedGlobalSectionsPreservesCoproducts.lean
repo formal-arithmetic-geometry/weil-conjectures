@@ -17,7 +17,7 @@ import WeilConjectures.AlgebraicGeometry.DerivedQCohDirectSumsAux
 
 /-! # Derived global sections preserves quasi-coherent coproducts. -/
 
-@[expose] public section
+@[expose] public noncomputable section
 
 universe u w
 open CategoryTheory CategoryTheory.Limits Opposite

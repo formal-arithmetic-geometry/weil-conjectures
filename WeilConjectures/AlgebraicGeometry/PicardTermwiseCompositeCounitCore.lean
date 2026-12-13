@@ -32,7 +32,7 @@ attribute [local irreducible] picardTermwiseCounit Modules.tensorPullbackComposi
   Modules.tensorPullback Modules.tensorPullbackObj
 attribute [local instance_reducible] Scheme.Modules
 attribute [local implicit_reducible] Modules.Hom DerivedCategory
-  HomotopyCategory DerivedCategory.Q DerivedCategory.Qh
+  DerivedCategory.Q DerivedCategory.Qh
 
 private theorem invert_factorization_map
     {C D : Type*} [Category C] [Category D] (Q : C ⥤ D)

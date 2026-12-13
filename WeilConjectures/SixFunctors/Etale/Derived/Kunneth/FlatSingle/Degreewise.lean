@@ -161,7 +161,7 @@ lemma map_smulDesc_eq_zero [Preadditive C] [Preadditive D] [Linear Λ C]
   rw [← cancel_epi (Φ.mapBiproduct (fun _ : I ↦ A)).inv, comp_zero]
   refine biproduct.hom_ext' _ _ fun x ↦ ?_
   rw [Functor.mapBiproduct_inv, biproduct.ι_desc_assoc, ← Φ.map_comp, smulDesc,
-    biproduct.ι_desc, hΦ x x.2, comp_zero]
+    biproduct.ι_desc, hΦ x x.property, comp_zero]
 
 end Smul
 

@@ -60,7 +60,7 @@ theorem stalk_normalization_finite {S C : Scheme.{u}} [IsNoetherian S]
   cases isEmpty_or_nonempty C with
   | inl h =>
     let : IsEmpty ↥(pullback c (S.fromSpecStalk s)) :=
-      (pullback.fst c (S.fromSpecStalk s)).base.hom.1.isEmpty
+      (pullback.fst c (S.fromSpecStalk s)).base.hom.toFun.isEmpty
     infer_instance
   | inr h =>
     obtain ⟨hC, hη, hnC, hnη⟩ :=

@@ -87,7 +87,6 @@ variable {U V : Scheme.{t}} (f : U ⟶ V)
 
 attribute [local irreducible] SheafOfModules.monoidalCategory
   Functor.mapDerivedCategory Functor.leftAdjoint presheafToSheaf
-attribute [local implicit_reducible] Functor.map₂HomologicalComplex
 
 private theorem exactSquareFactors
     {A B C D : Type*} [Category A] [Category B] [Category C] [Category D]

@@ -78,7 +78,7 @@ private theorem quotientScalar_id (n : ℕ) :
   congr 1
   ext x
   obtain ⟨x⟩ := x
-  induction x using Quotient.inductionOn' with
+  induction x using Quotient.inductionOn with
   | h x => rfl
 
 private theorem completedScalar_id :
@@ -100,7 +100,7 @@ private theorem quotientScalar_comp
   congr 1
   ext x
   obtain ⟨x⟩ := x
-  induction x using Quotient.inductionOn' with
+  induction x using Quotient.inductionOn with
   | h x => rfl
 
 private theorem completedScalar_comp

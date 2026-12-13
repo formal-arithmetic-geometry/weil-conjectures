@@ -239,7 +239,7 @@ instance : IsIso (liftingIsoHom C) := by
   rw [NatTrans.isIso_iff_isIso_app]
   intro K
   exact DerivedMonoidal.isIso_counit_app_app_of_kFlat_left Qh _ _ _
-    ((HomotopyCategory.kFlat_quotient_obj_iff _).2 P.2)
+    ((HomotopyCategory.kFlat_quotient_obj_iff _).2 P.property)
 
 noncomputable instance lifting :
     Localization.Lifting₂ (LKFlat C) (L C) (HomologicalComplex.quasiIso C (.up ℤ)).WKFlat
@@ -277,8 +277,8 @@ induced through `Qh` by `P ⊗ -`. -/
 lemma commShiftTensorLeft_eq (P : CochainComplex.KFlat C) :
     commShiftTensorLeft C ((LKFlat C).obj P) =
       commShiftTensorLeftQhObj ((HomotopyCategory.quotient C _).obj P.obj)
-        ((HomotopyCategory.kFlat_quotient_obj_iff _).2 P.2) := by
-  have hP := (HomotopyCategory.kFlat_quotient_obj_iff _).2 P.2
+        ((HomotopyCategory.kFlat_quotient_obj_iff _).2 P.property) := by
+  have hP := (HomotopyCategory.kFlat_quotient_obj_iff _).2 P.property
   refine Functor.CommShift.eq_of_natTransCommShift (L C) (HomologicalComplex.quasiIso C (.up ℤ))
     _ _ ((Localization.Lifting₂.iso (LKFlat C) (L C) _ _ (F C)
       (curriedTensor (DerivedCategory C))).app P)
@@ -328,7 +328,7 @@ induced through `Qh` by `- ⊗ P`. -/
 lemma commShiftTensorRight_eq (P : CochainComplex.KFlat C) :
     commShiftTensorRight C ((LKFlat C).obj P) =
       commShiftTensorRightQhObj ((HomotopyCategory.quotient C _).obj P.obj)
-        ((HomotopyCategory.kFlat_quotient_obj_iff _).2 P.2) := by
+        ((HomotopyCategory.kFlat_quotient_obj_iff _).2 P.property) := by
   -- Reuse the coproduct and graded-tensor instances throughout the localization comparison.
   have (J : Type) : HasColimitsOfShape (Discrete J) C := inferInstance
   have (X₁ X₂ : GradedObject ℤ C) : X₁.HasTensor X₂ := inferInstance
@@ -338,7 +338,7 @@ lemma commShiftTensorRight_eq (P : CochainComplex.KFlat C) :
       GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃ := inferInstance
   have (X₁ X₂ X₃ : GradedObject ℤ C) :
       GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃ := inferInstance
-  have hP := (HomotopyCategory.kFlat_quotient_obj_iff _).2 P.2
+  have hP := (HomotopyCategory.kFlat_quotient_obj_iff _).2 P.property
   refine Functor.CommShift.eq_of_natTransCommShift (LKFlat C)
     (HomologicalComplex.quasiIso C (.up ℤ)).WKFlat _ _
     ((Localization.Lifting₂.iso (L C) (LKFlat C) _ _ (F C).flip
@@ -394,7 +394,7 @@ instance isTriangulated_tensorLeft (K : DerivedCategory C) :
   let P := (LKFlat C).objPreimage K
   have hP : ((curriedTensor (DerivedCategory C)).obj ((LKFlat C).obj P)).IsTriangulated := by
     have h := isTriangulated_tensorLeftQhObj ((HomotopyCategory.quotient C _).obj P.obj)
-      ((HomotopyCategory.kFlat_quotient_obj_iff _).2 P.2)
+      ((HomotopyCategory.kFlat_quotient_obj_iff _).2 P.property)
     rw [← commShiftTensorLeft_eq] at h
     exact h
   have : NatTrans.CommShift ((curriedTensor (DerivedCategory C)).mapIso
@@ -412,7 +412,7 @@ instance isTriangulated_tensorRight (K : DerivedCategory C) :
   let P := (LKFlat C).objPreimage K
   have hP : ((curriedTensor (DerivedCategory C)).flip.obj ((LKFlat C).obj P)).IsTriangulated := by
     have h := isTriangulated_tensorRightQhObj ((HomotopyCategory.quotient C _).obj P.obj)
-      ((HomotopyCategory.kFlat_quotient_obj_iff _).2 P.2)
+      ((HomotopyCategory.kFlat_quotient_obj_iff _).2 P.property)
     rw [← commShiftTensorRight_eq] at h
     exact h
   have : NatTrans.CommShift ((curriedTensor (DerivedCategory C)).flip.mapIso

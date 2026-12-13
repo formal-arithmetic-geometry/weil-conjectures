@@ -116,7 +116,7 @@ lemma exists_pullSection_eq_map (t : ((i)^*[AddCommGrpCat.{u + 1}].obj G).obj.ob
         simp [c, e]
       change (c.left ≫ pullback.fst U.hom i) z ∈ O
       rw [hc, Scheme.Hom.comp_apply]
-      exact (pullback.fst U'.hom i z).2
+      exact (pullback.fst U'.hom i z).property
     rw [map_sub, map_pullSection, ← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp,
       Scheme.Etale.hom_ext_mk_id (c ≫ toTerminalOfPullback i U) (toTerminalOfPullback i U'),
       sub_eq_zero] at hD
@@ -288,7 +288,7 @@ lemma exists_glue_of_isConnected_inter [CompactSpace X] [QuasiSeparatedSpace X] 
   have : ∀ n, IsOpenImmersion (Scheme.Etale.mk (N n).ι).hom :=
     fun n ↦ inferInstanceAs (IsOpenImmersion (N n).ι)
   obtain ⟨W, hWo, hWN, hWcov, hWagree, hNW⟩ := SpectralSpace.exists_shrink_of_isConnected_inter
-    hT₀ hC (fun m ↦ (N m : Set X)) (fun m ↦ (N m).2) hNc hcov
+    hT₀ hC (fun m ↦ (N m : Set X)) (fun m ↦ (N m).is_open') hNc hcov
     (fun m n ↦ germEqLocus F (σ m) (σ n)) (fun m n ↦ isOpen_germEqLocus _ _)
     (fun m x hx ↦ ⟨Scheme.Etale.mk (N m).ι, 𝟙 _, 𝟙 _, ⟨x, hx⟩, rfl, rfl⟩)
     (fun m n ↦ germEqLocus_symm _ _) (fun m n k ↦ germEqLocus_trans _ _ _) hagree
@@ -306,10 +306,10 @@ lemma exists_glue_of_isConnected_inter [CompactSpace X] [QuasiSeparatedSpace X] 
         refine ⟨?_, ?_⟩
         · change (pullback.fst (W' m).ι (W' n).ι ≫ (W' m).ι) x ∈ W' m
           rw [Scheme.Hom.comp_apply]
-          exact (pullback.fst (W' m).ι (W' n).ι x).2
+          exact (pullback.fst (W' m).ι (W' n).ι x).property
         · change (pullback.fst (W' m).ι (W' n).ι ≫ (W' m).ι) x ∈ W' n
           rw [pullback.condition, Scheme.Hom.comp_apply]
-          exact (pullback.snd (W' m).ι (W' n).ι x).2
+          exact (pullback.snd (W' m).ι (W' n).ι x).property
       obtain ⟨Wt, b₁, b₂, w, hw, hb⟩ := hWagree m n hy
       let qO : O ⟶ Scheme.Etale.mk (𝟙 X) := MorphismProperty.Over.homMk O.hom (Category.comp_id _)
       let qW : Wt ⟶ Scheme.Etale.mk (𝟙 X) :=
@@ -453,10 +453,10 @@ lemma exists_surjective_etale_pullSection_eq
     (fun y₀ ↦ (pullback.snd (U y₀).hom i).isOpenMap.isOpen_range)
     (fun y₀ _ ↦ Set.mem_iUnion.2 ⟨y₀, hy y₀⟩)
   let Yc : Y.Opens := ⟨(Set.range i)ᶜ, i.isClosedEmbedding.isClosed_range.isOpen_compl⟩
-  let E : Option K → Y.Etale := fun o ↦ Option.elim o (Scheme.Etale.mk Yc.ι) (fun k ↦ U k.1)
+  let E : Option K → Y.Etale := fun o ↦ Option.elim o (Scheme.Etale.mk Yc.ι) (fun k ↦ U k.val)
   let gE : ∀ o, G.obj.obj (op (E o)) := fun o ↦ match o with
     | none => 0
-    | some k => g k.1
+    | some k => g k.val
   obtain ⟨gt, hgt⟩ := exists_map_sigmaEtaleι_eq G E gE
   have hι : ∀ o, Sigma.ι (fun o ↦ (E o).left) o ≫ (sigmaEtale E).hom = (E o).hom :=
     fun o ↦ Sigma.ι_comp_desc _ _
@@ -479,12 +479,12 @@ lemma exists_surjective_etale_pullSection_eq
       have : IsEmpty ((MorphismProperty.Over.pullback @Etale ⊤ i).obj (E none)).left :=
         ⟨fun w ↦ by
         have h₁ : ((E none).hom ((pullback.fst (E none).hom i) w)) ∈ (Set.range i)ᶜ :=
-          ((pullback.fst (E none).hom i) w).2
+          ((pullback.fst (E none).hom i) w).property
         apply h₁
         rw [← Scheme.Hom.comp_apply, pullback.condition, Scheme.Hom.comp_apply]
         exact ⟨_, rfl⟩⟩
       exact eq_of_isEmpty _ _ _
-    | some k => exact hg k.1
+    | some k => exact hg k.val
 
 set_option backward.isDefEq.respectTransparency false in
 -- the proof assembles several constructions and is long
@@ -522,15 +522,15 @@ theorem surjective_pullSection_of_henselianRing :
     intro y _
     obtain ⟨a, ha⟩ : ∃ a, y ∈ W a := TopologicalSpace.Opens.mem_iSup.1 (hWtop ▸ trivial)
     obtain ⟨_, ⟨N, hN, rfl⟩, hyN, hNW⟩ :=
-      Y'.isBasis_affineOpens.exists_subset_of_mem_open ha (W a).2
+      Y'.isBasis_affineOpens.exists_subset_of_mem_open ha (W a).is_open'
     exact ⟨N, hN.isCompact, hyN, a, hNW⟩
   choose N hNc hyN aN hNa using hcovT
   obtain ⟨M, hM⟩ := hT₀c.isCompact.elim_finite_subcover
-    (fun y : Set.range i' ↦ (N y.1 y.2 : Set Y')) (fun y ↦ (N y.1 y.2).2)
+    (fun y : Set.range i' ↦ (N y.val y.property : Set Y')) (fun y ↦ (N y.val y.property).is_open')
     (fun y hy ↦ Set.mem_iUnion.2 ⟨⟨y, hy⟩, hyN y hy⟩)
-  let N' : M → Y'.Opens := fun m ↦ N m.1.1 m.1.2
-  let a' : M → J := fun m ↦ aN m.1.1 m.1.2
-  have hN'W : ∀ m, N' m ≤ W (a' m) := fun m ↦ hNa m.1.1 m.1.2
+  let N' : M → Y'.Opens := fun m ↦ N m.val.val m.val.property
+  let a' : M → J := fun m ↦ aN m.val.val m.val.property
+  have hN'W : ∀ m, N' m ≤ W (a' m) := fun m ↦ hNa m.val.val m.val.property
   let ψ : ∀ m, (N' m).toScheme ⟶ Ut.left := fun m ↦ Y'.homOfLE (hN'W m) ≫ φ (a' m)
   have hψ : ∀ m, ψ m ≫ Ut.hom = (Scheme.Etale.mk (N' m).ι).hom ≫ r := fun m ↦ by
     simp only [ψ, Category.assoc, hφ]

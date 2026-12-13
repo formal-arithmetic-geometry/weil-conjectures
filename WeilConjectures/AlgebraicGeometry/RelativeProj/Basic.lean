@@ -70,8 +70,8 @@ lemma relProjFunctor_map {U V : X.affineOpens} (f : U ⟶ V) :
   rfl
 
 /-- The structure morphism `Proj (A(U)) ⟶ U` over an affine open `U`. -/
-noncomputable def toOpen (U : X.affineOpens) : Proj (A.grading U) ⟶ U.1 :=
-  Proj.toSpecOfAlgebra (A.grading U) ≫ U.2.isoSpec.inv
+noncomputable def toOpen (U : X.affineOpens) : Proj (A.grading U) ⟶ U.val :=
+  Proj.toSpecOfAlgebra (A.grading U) ≫ U.property.isoSpec.inv
 
 /-- The restriction squares of the local `Proj`s are pullbacks: for affine opens `U ≤ V`,
 `Proj (A(U)) = U ×_V Proj (A(V))`. -/
@@ -79,7 +79,7 @@ lemma isPullback_relProjFunctor_map {U V : X.affineOpens} (h : U ≤ V) :
     IsPullback (A.relProjFunctor.map (homOfLE h)) (A.toOpen U) (A.toOpen V) (X.homOfLE h) := by
   have key := Proj.isPullback_map_of_isGradedBaseChangeAlong _ _ (A.isGradedBaseChangeAlong h)
   have w : Spec.map (CommRingCat.ofHom (X.presheaf.map (homOfLE (X := X.Opens) h).op).hom) ≫
-      V.2.isoSpec.inv = U.2.isoSpec.inv ≫ X.homOfLE h := by
+      V.property.isoSpec.inv = U.property.isoSpec.inv ≫ X.homOfLE h := by
     rw [CommRingCat.ofHom_hom]
     exact specMap_res_isoSpec_inv h
   exact key.paste_vert (IsPullback.of_vert_isIso ⟨w⟩)
@@ -132,21 +132,21 @@ instance (U : X.affineOpens) : IsOpenImmersion (A.relProjι U) :=
 /-- The chart embeddings are compatible with the structure morphisms. -/
 @[reassoc (attr := simp)]
 lemma relProjι_relProjHom (U : X.affineOpens) :
-    A.relProjι U ≫ A.relProjHom = A.toOpen U ≫ U.1.ι :=
+    A.relProjι U ≫ A.relProjHom = A.toOpen U ≫ U.val.ι :=
   A.relProjGluingData.ι_toBase U
 
 /-- The preimage of an affine open under the structure morphism is the corresponding chart. -/
 lemma relProjHom_preimage (U : X.affineOpens) :
-    A.relProjHom ⁻¹ᵁ U.1 = (A.relProjι U).opensRange := by
+    A.relProjHom ⁻¹ᵁ U.val = (A.relProjι U).opensRange := by
   have h := A.relProjGluingData.toBase_preimage_eq_opensRange_ι U
-  rwa [show (X.directedAffineCover.f U).opensRange = U.1 from
-    Scheme.Opens.opensRange_ι U.1] at h
+  rwa [show (X.directedAffineCover.f U).opensRange = U.val from
+    Scheme.Opens.opensRange_ι U.val] at h
 
 /-- **Affine restriction of the relative `Proj`**: over every affine open `V ⊆ X`, the relative
 `Proj` restricts to `Proj (Γ(V, 𝒜))`, i.e. `Proj (Γ(V, 𝒜)) = V ×_X Proj_X(𝒜)` via the chart
 embedding and the structure morphisms. -/
 theorem isPullback_relProjι (U : X.affineOpens) :
-    IsPullback (A.toOpen U) (A.relProjι U) U.1.ι A.relProjHom :=
+    IsPullback (A.toOpen U) (A.relProjι U) U.val.ι A.relProjHom :=
   A.relProjGluingData.isPullback_natTrans_ι_toBase U
 
 /-- The chart embeddings are compatible with further restriction: for affine opens `U ≤ V`, the
@@ -165,12 +165,12 @@ lemma relProjFunctor_map_homOfLE {U V : X.affineOpens} (h : U ≤ V) :
 /-- The local structure morphism `Proj (A(U)) ⟶ U` is `Proj.toSpecOfAlgebra` followed by
 `Spec Γ(X, U) ≅ U`. -/
 lemma toOpen_eq (U : X.affineOpens) :
-    A.toOpen U = Proj.toSpecOfAlgebra (A.grading U) ≫ U.2.isoSpec.inv :=
+    A.toOpen U = Proj.toSpecOfAlgebra (A.grading U) ≫ U.property.isoSpec.inv :=
   rfl
 
 /-- The restriction isomorphism `Proj (Γ(V, 𝒜)) ≅ V ×_X Proj_X(𝒜)` over an affine open `V`. -/
 noncomputable def relProjRestrictIso (U : X.affineOpens) :
-    Proj (A.grading U) ≅ pullback U.1.ι A.relProjHom :=
+    Proj (A.grading U) ≅ pullback U.val.ι A.relProjHom :=
   (A.isPullback_relProjι U).isoPullback
 
 @[reassoc (attr := simp)]
@@ -189,7 +189,7 @@ restriction morphism `Proj (A(U)) ⟶ Proj (A(V))` corresponds to the inclusion
 @[reassoc]
 lemma relProjRestrictIso_hom_naturality {U V : X.affineOpens} (h : U ≤ V) :
     (A.relProjRestrictIso U).hom ≫
-        pullback.map U.1.ι A.relProjHom V.1.ι A.relProjHom (X.homOfLE h) (𝟙 _) (𝟙 _)
+        pullback.map U.val.ι A.relProjHom V.val.ι A.relProjHom (X.homOfLE h) (𝟙 _) (𝟙 _)
           (by simp) (by simp) =
       A.relProjFunctor.map (homOfLE h) ≫ (A.relProjRestrictIso V).hom := by
   refine pullback.hom_ext ?_ ?_

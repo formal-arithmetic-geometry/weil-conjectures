@@ -38,7 +38,7 @@ variable {A B : CochainComplex AddCommGrpCat.{u + 1} ℤ} (r : A ⟶ B)
 /-- The first coordinate of an element of degree `n` of the shifted cone. -/
 def fst (n m : ℤ) (h : m + 1 = n) : ((mappingCone r)⟦(-1 : ℤ)⟧).X n ⟶ A.X n :=
   ((mappingCone r).shiftFunctorObjXIso (-1) n m (by omega)).hom ≫
-    (mappingCone.fst r).1.v m n h
+    (mappingCone.fst r).val.v m n h
 
 /-- The second coordinate of an element of degree `n` of the shifted cone. -/
 def snd (n m : ℤ) (h : m + 1 = n) : ((mappingCone r)⟦(-1 : ℤ)⟧).X n ⟶ B.X m :=
@@ -73,7 +73,7 @@ lemma inr_snd (n m : ℤ) (h : m + 1 = n) : inr r n m h ≫ snd r n m h = 𝟙 _
 lemma fst_inl_add_snd_inr (n m : ℤ) (h : m + 1 = n) :
     fst r n m h ≫ inl r n m h + snd r n m h ≫ inr r n m h = 𝟙 _ := by
   simp only [fst, inl, snd, inr, Category.assoc]
-  rw [← Category.assoc ((mappingCone.fst r).1.v m n h),
+  rw [← Category.assoc ((mappingCone.fst r).val.v m n h),
     ← Category.assoc ((mappingCone.snd r).v m m (add_zero m)), ← Preadditive.comp_add,
     ← Preadditive.add_comp, mappingCone.id_X r m n h]
   simp

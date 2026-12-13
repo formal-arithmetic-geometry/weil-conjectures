@@ -168,13 +168,13 @@ instance : Category (Idx f U) := Preorder.smallCategory _
 instance : Quiver.IsThin (Idx f U) := fun _ _ ↦ inferInstanceAs (Subsingleton (ULift _))
 
 /-- The open subscheme `W` of `U`, as an étale `X`-scheme. -/
-abbrev obj (W : Idx f U) : X.Etale := Etale.mk (W.1.ι ≫ U.hom)
+abbrev obj (W : Idx f U) : X.Etale := Etale.mk (W.val.ι ≫ U.hom)
 
 /-- A chosen étale `Y`-scheme whose base change is `W`. -/
-noncomputable def V (W : Idx f U) : Y.Etale := W.2.witness
+noncomputable def V (W : Idx f U) : Y.Etale := W.property.witness
 
 /-- The chosen isomorphism between the base change of `V W` and `W`. -/
-noncomputable def e (W : Idx f U) : f.Etale.obj (V f U W) ≅ obj f U W := W.2.getIso
+noncomputable def e (W : Idx f U) : f.Etale.obj (V f U W) ≅ obj f U W := W.property.getIso
 
 /-- The inclusion of open subschemes as a morphism of étale `X`-schemes. -/
 noncomputable def incl {W W' : Idx f U} (g : W ⟶ W') : obj f U W ⟶ obj f U W' :=
@@ -243,15 +243,15 @@ lemma homeo_symm_fst (W : Idx f U) (y : (pullback (V f U W).hom f : Scheme.{u}))
 
 /-- The identification of the points of `V W` with the points of `W ⊆ U`. -/
 noncomputable def pt (W : Idx f U) (x : (V f U W).left) : U.left :=
-  W.1.ι ((e f U W).hom.left ((homeo f U W).symm x))
+  W.val.ι ((e f U W).hom.left ((homeo f U W).symm x))
 
 lemma pt_injective (W : Idx f U) : Function.Injective (pt f U W) := by
   intro x y h
-  have := W.1.ι.isOpenEmbedding.injective h
+  have := W.val.ι.isOpenEmbedding.injective h
   have := (e f U W).hom.left.homeomorph.injective this
   exact (homeo f U W).symm.injective this
 
-lemma range_pt (W : Idx f U) : Set.range (pt f U W) = W.1 := by
+lemma range_pt (W : Idx f U) : Set.range (pt f U W) = W.val := by
   apply le_antisymm
   · rintro _ ⟨x, rfl⟩
     rw [← Scheme.Opens.range_ι]
@@ -260,7 +260,7 @@ lemma range_pt (W : Idx f U) : Set.range (pt f U W) = W.1 := by
     refine ⟨homeo f U W ((e f U W).hom.left.homeomorph.symm ⟨u, hu⟩), ?_⟩
     have h := (e f U W).hom.left.homeomorph.apply_symm_apply ⟨u, hu⟩
     rw [Scheme.Hom.homeomorph_apply] at h
-    change W.1.ι ((e f U W).hom.left ((homeo f U W).symm (homeo f U W _))) = u
+    change W.val.ι ((e f U W).hom.left ((homeo f U W).symm (homeo f U W _))) = u
     rw [Homeomorph.symm_apply_apply, h]
     rfl
 
@@ -283,16 +283,17 @@ lemma pt_map {W W' : Idx f U} (g : W ⟶ W') (x : (V f U W).left) :
     rw [h]
     rfl
   rw [h2]
-  change (U.left.homOfLE (leOfHom g) ≫ W'.1.ι) _ = _
+  change (U.left.homOfLE (leOfHom g) ≫ W'.val.ι) _ = _
   rw [Scheme.homOfLE_ι]
 
 /-- The intersection of two indices. -/
 def inf (i j : Idx f U) : Idx f U :=
-  ⟨i.1 ⊓ j.1, etale_essImage_of_le f i.2 inf_le_left⟩
+  ⟨i.val ⊓ j.val, etale_essImage_of_le f i.property inf_le_left⟩
 
-lemma inf_le_left (i j : Idx f U) : inf f U i j ≤ i := _root_.inf_le_left (a := i.1) (b := j.1)
+lemma inf_le_left (i j : Idx f U) : inf f U i j ≤ i := _root_.inf_le_left (a := i.val) (b := j.val)
 
-lemma inf_le_right (i j : Idx f U) : inf f U i j ≤ j := _root_.inf_le_right (a := i.1) (b := j.1)
+lemma inf_le_right (i j : Idx f U) : inf f U i j ≤ j := _root_.inf_le_right (a := i.val) (b :=
+    j.val)
 
 /-- The diagram of the `V W` is locally directed: the points of `V W` are the points of `W`,
 and the intersection of two indices is again an index. -/
@@ -367,7 +368,7 @@ section Glue
 
 /-- The map `W ⟶ glued ×_Y X` for an index `W`, obtained from the chosen isomorphism
 `V W ×_Y X ≅ W` and the base change of the structure map `V W ⟶ glued`. -/
-noncomputable def θW (W : Idx f U) : (W.1 : Scheme.{u}) ⟶ pullback (glued f U).hom f :=
+noncomputable def θW (W : Idx f U) : (W.val : Scheme.{u}) ⟶ pullback (glued f U).hom f :=
   (e f U W).inv.left ≫ (f.Etale.map (ι f U W)).left
 
 instance (W : Idx f U) : IsOpenImmersion (θW f U W) := by
@@ -385,14 +386,14 @@ lemma homOfLE_θW {W W' : Idx f U} (g : W ⟶ W') :
     exact congrArg _ (colimit.w (F f U) g).symm
   rw [hw, MorphismProperty.Comma.comp_left, map_F_map, MorphismProperty.Comma.comp_left,
     MorphismProperty.Comma.comp_left, incl_left]
-  have : (e f U W).inv.left ≫ (e f U W).hom.left = 𝟙 (W.1 : Scheme.{u}) := by
+  have : (e f U W).inv.left ≫ (e f U W).hom.left = 𝟙 (W.val : Scheme.{u}) := by
     rw [← MorphismProperty.Comma.comp_left, Iso.inv_hom_id]; rfl
   simp only [← Category.assoc, this, Category.id_comp]
 
 lemma θW_compat (i j : Idx f U) :
-    pullback.fst i.1.ι j.1.ι ≫ θW f U i = pullback.snd i.1.ι j.1.ι ≫ θW f U j := by
-  have hr : Set.range (pullback.fst i.1.ι j.1.ι ≫ i.1.ι).base ⊆
-      Set.range (inf f U i j).1.ι.base := by
+    pullback.fst i.val.ι j.val.ι ≫ θW f U i = pullback.snd i.val.ι j.val.ι ≫ θW f U j := by
+  have hr : Set.range (pullback.fst i.val.ι j.val.ι ≫ i.val.ι).base ⊆
+      Set.range (inf f U i j).val.ι.base := by
     rw [Scheme.Opens.range_ι]
     rintro _ ⟨x, rfl⟩
     refine ⟨?_, ?_⟩
@@ -400,12 +401,12 @@ lemma θW_compat (i j : Idx f U) :
       exact ⟨_, rfl⟩
     · rw [← Scheme.Opens.range_ι, pullback.condition]
       exact ⟨_, rfl⟩
-  let π := IsOpenImmersion.lift (inf f U i j).1.ι (pullback.fst _ _ ≫ i.1.ι) hr
-  have hπ : π ≫ (inf f U i j).1.ι = pullback.fst _ _ ≫ i.1.ι := IsOpenImmersion.lift_fac _ _ _
-  have h1 : pullback.fst i.1.ι j.1.ι = π ≫ U.left.homOfLE (inf_le_left f U i j) := by
-    rw [← cancel_mono i.1.ι, Category.assoc, Scheme.homOfLE_ι, hπ]
-  have h2 : pullback.snd i.1.ι j.1.ι = π ≫ U.left.homOfLE (inf_le_right f U i j) := by
-    rw [← cancel_mono j.1.ι, Category.assoc, Scheme.homOfLE_ι, hπ, pullback.condition]
+  let π := IsOpenImmersion.lift (inf f U i j).val.ι (pullback.fst _ _ ≫ i.val.ι) hr
+  have hπ : π ≫ (inf f U i j).val.ι = pullback.fst _ _ ≫ i.val.ι := IsOpenImmersion.lift_fac _ _ _
+  have h1 : pullback.fst i.val.ι j.val.ι = π ≫ U.left.homOfLE (inf_le_left f U i j) := by
+    rw [← cancel_mono i.val.ι, Category.assoc, Scheme.homOfLE_ι, hπ]
+  have h2 : pullback.snd i.val.ι j.val.ι = π ≫ U.left.homOfLE (inf_le_right f U i j) := by
+    rw [← cancel_mono j.val.ι, Category.assoc, Scheme.homOfLE_ι, hπ, pullback.condition]
   rw [h1, h2, Category.assoc, Category.assoc, homOfLE_θW f U (homOfLE (inf_le_left f U i j)),
     homOfLE_θW f U (homOfLE (inf_le_right f U i j))]
 
@@ -413,7 +414,7 @@ variable (h : ∀ u : U.left, ∃ W : U.left.Opens, u ∈ W ∧ f.Etale.essImage
 
 /-- The open cover of `U` by the indices. -/
 noncomputable def cover : U.left.OpenCover :=
-  Scheme.Cover.mkOfCovers (Idx f U) (fun W ↦ W.1.toScheme) (fun W ↦ W.1.ι) (fun u ↦ by
+  Scheme.Cover.mkOfCovers (Idx f U) (fun W ↦ W.val.toScheme) (fun W ↦ W.val.ι) (fun u ↦ by
     obtain ⟨W, hu, hW⟩ := h u
     exact ⟨⟨W, hW⟩, ⟨u, hu⟩, rfl⟩)
 
@@ -421,17 +422,17 @@ noncomputable def cover : U.left.OpenCover :=
 noncomputable def θ : U.left ⟶ pullback (glued f U).hom f :=
   (cover f U h).glueMorphisms (θW f U) (θW_compat f U)
 
-lemma ι_θ (W : Idx f U) : W.1.ι ≫ θ f U h = θW f U W :=
+lemma ι_θ (W : Idx f U) : W.val.ι ≫ θ f U h = θW f U W :=
   (cover f U h).ι_glueMorphisms (θW f U) (θW_compat f U) W
 
 lemma θ_snd : θ f U h ≫ pullback.snd (glued f U).hom f = U.hom := by
   apply (cover f U h).hom_ext
   intro W
-  change W.1.ι ≫ θ f U h ≫ _ = W.1.ι ≫ U.hom
+  change W.val.ι ≫ θ f U h ≫ _ = W.val.ι ≫ U.hom
   rw [← Category.assoc, ι_θ, θW, Category.assoc]
   have h1 : (f.Etale.map (ι f U W)).left ≫ pullback.snd (glued f U).hom f =
       pullback.snd (V f U W).hom f := MorphismProperty.Over.w (f.Etale.map (ι f U W))
-  have h2 : (e f U W).inv.left ≫ pullback.snd (V f U W).hom f = W.1.ι ≫ U.hom :=
+  have h2 : (e f U W).inv.left ≫ pullback.snd (V f U W).hom f = W.val.ι ≫ U.hom :=
     MorphismProperty.Over.w (e f U W).inv
   rw [h1, h2]
 
@@ -439,9 +440,9 @@ lemma fst_θ_pt (W : Idx f U) (x : (V f U W).left) :
     pullback.fst (glued f U).hom f (θ f U h (pt f U W x)) = (ι f U W).left x := by
   obtain ⟨y, rfl⟩ := (homeo f U W).surjective x
   simp only [pt, Homeomorph.symm_apply_apply]
-  have h1 : θ f U h (W.1.ι ((e f U W).hom.left y)) =
+  have h1 : θ f U h (W.val.ι ((e f U W).hom.left y)) =
       (f.Etale.map (ι f U W)).left ((e f U W).inv.left ((e f U W).hom.left y)) := by
-    change (W.1.ι ≫ θ f U h) _ = ((e f U W).inv.left ≫ (f.Etale.map (ι f U W)).left) _
+    change (W.val.ι ≫ θ f U h) _ = ((e f U W).inv.left ≫ (f.Etale.map (ι f U W)).left) _
     rw [ι_θ, θW]
     rfl
   have h2 : (e f U W).inv.left ((e f U W).hom.left y) = y := by

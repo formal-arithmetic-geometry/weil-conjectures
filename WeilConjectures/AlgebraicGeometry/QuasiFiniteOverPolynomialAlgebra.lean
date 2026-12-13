@@ -64,15 +64,15 @@ private theorem exists_away_fibre_dimension_eq
   have hQ : j Q = q := congrArg Subtype.val (e.symm_apply_apply ⟨q, rfl⟩)
   let N := {U : TopologicalSpace.Opens (PrimeSpectrum F) // Q ∈ U}
   let : Nonempty N := ⟨⟨⊤, trivial⟩⟩
-  obtain ⟨U, hU⟩ := ciInf_mem (fun V : N ↦ topologicalKrullDim V.1)
-  have hmin : topologicalKrullDim U.1 = (n : WithBot ℕ∞) := by
+  obtain ⟨U, hU⟩ := ciInf_mem (fun V : N ↦ topologicalKrullDim V.val)
+  have hmin : topologicalKrullDim U.val = (n : WithBot ℕ∞) := by
     calc
-      topologicalKrullDim U.1 = topologicalKrullDimAt Q := by
+      topologicalKrullDim U.val = topologicalKrullDimAt Q := by
         simpa [topologicalKrullDimAt, N, iInf_subtype] using hU
       _ = n := hdim
-  obtain ⟨V, hV, hUV⟩ := hj.isInducing.isOpen_iff.mp U.1.isOpen
+  obtain ⟨V, hV, hUV⟩ := hj.isInducing.isOpen_iff.mp U.val.isOpen
   have hqV : q ∈ V := by
-    have hQU : Q ∈ (U.1 : Set (PrimeSpectrum F)) := U.2
+    have hQU : Q ∈ (U.val : Set (PrimeSpectrum F)) := U.property
     rw [← hUV] at hQU
     rwa [Set.mem_preimage, hQ] at hQU
   obtain ⟨_, ⟨g, rfl⟩, hqg, hgV⟩ :=
@@ -81,7 +81,7 @@ private theorem exists_away_fibre_dimension_eq
   have hQa : Q ∈ PrimeSpectrum.basicOpen a := by
     change g ∉ (j Q).asIdeal
     rwa [hQ]
-  have hsub : (PrimeSpectrum.basicOpen a : Set (PrimeSpectrum F)) ⊆ U.1 := by
+  have hsub : (PrimeSpectrum.basicOpen a : Set (PrimeSpectrum F)) ⊆ U.val := by
     intro x hx
     rw [← hUV]
     exact hgV hx
@@ -123,12 +123,12 @@ private theorem isOpen_singleton_fiber_of_embedding
   have hk : Topology.IsEmbedding k := (hi.restrictPreimage A).comp e.isEmbedding
   have hs : Function.Surjective k := by
     intro y
-    obtain ⟨z, hz⟩ := hcover y.1 y.2
+    obtain ⟨z, hz⟩ := hcover y.val y.property
     have hzB : z ∈ B := by
       rw [hB]
       change i z ∈ A
       rw [hz]
-      exact y.2
+      exact y.property
     exact ⟨⟨z, hzB⟩, Subtype.ext hz⟩
   let H := hk.toHomeomorphOfSurjective hs
   have hx : H ⟨x, rfl⟩ = ⟨i x, rfl⟩ := by rfl
@@ -306,7 +306,7 @@ theorem exists_quasiFinite_over_polynomial_algebra
     (isQuasiFiniteAtPrime_iff_quasiFiniteAt A S₀ q₀).mp hqf₀
   obtain ⟨S', hS', r, hh, hr⟩ :=
     QuasiFiniteAt.exists_fg_and_exists_notMem_and_awayMap_bijective (R := A) q₀.asIdeal
-  let h : S₀ := r.1
+  let h : S₀ := r.val
   have : Module.Finite A S' := Module.Finite.iff_fg.mpr hS'
   have : QuasiFinite A (Localization.Away r) := inferInstance
   have : QuasiFinite A (Localization.Away h) :=
@@ -338,7 +338,7 @@ theorem exists_quasiFinite_over_polynomial_algebra
   refine ⟨g₀ * b, q.isPrime.mul_notMem hg₀ hb, f, hft, ?_⟩
   intro q'
   let eA : T ≃ₐ[A] Localization.Away (g₀ * b) :=
-    { e.toRingEquiv with commutes' := fun a ↦ rfl }
+    .ofCommutes e.toRingEquiv fun a ↦ rfl
   let qT := q'.comap eA.toRingHom
   let : QuasiFiniteAt A qT.asIdeal :=
     (isQuasiFiniteAtPrime_iff_quasiFiniteAt A T qT).mp (hquasi qT)

@@ -50,13 +50,13 @@ lemma Fiber.toResidueField_one_tmul (q : Ideal S) [q.IsPrime] (hq : q.under R = 
 lemma Fiber.isPrime_comap_includeRight (Q : Ideal (p.Fiber S)) (hQ : Q.IsPrime) :
     (Q.comap includeRight.toRingHom).IsPrime ∧ (Q.comap includeRight.toRingHom).under R = p := by
   let x := (PrimeSpectrum.preimageEquivFiber R S ⟨p, ‹_›⟩).symm ⟨Q, hQ⟩
-  exact ⟨x.1.2, congr($(x.2).asIdeal)⟩
+  exact ⟨x.val.isPrime, congr($(x.property).asIdeal)⟩
 
 lemma Fiber.comap_ker_toResidueField (q : Ideal S) [q.IsPrime] (hq : q.under R = p) :
     (RingHom.ker (Fiber.toResidueField p q hq)).comap includeRight.toRingHom = q := by
   let x : PrimeSpectrum.comap (algebraMap R S) ⁻¹' {⟨p, ‹_›⟩} :=
     ⟨⟨q, ‹_›⟩, PrimeSpectrum.ext hq⟩
-  exact congr($((PrimeSpectrum.preimageEquivFiber R S ⟨p, ‹_›⟩).left_inv x).1.asIdeal)
+  exact congr($((PrimeSpectrum.preimageEquivFiber R S ⟨p, ‹_›⟩).left_inv x).val.asIdeal)
 
 lemma Fiber.comap_includeRight_le_iff (Q Q' : Ideal (p.Fiber S)) (hQ : Q.IsPrime)
     (hQ' : Q'.IsPrime) :

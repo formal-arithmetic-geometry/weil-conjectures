@@ -80,7 +80,7 @@ theorem isClosed_range_of_basicOpen_fractions {S : CommRingCat.{u}} {ι : Type*}
     simp only [Set.mem_iUnion, Set.mem_range] at he
     obtain ⟨i, j, rfl⟩ := he
     -- `y` lies in one of the basic pieces
-    have hy : y.1 ∈ ⨆ i, B i := by rw [← hO]; exact y.2
+    have hy : y.val ∈ ⨆ i, B i := by rw [← hO]; exact y.property
     obtain ⟨i₀, hi₀⟩ := TopologicalSpace.Opens.mem_iSup.mp hy
     obtain ⟨y', rfl⟩ := (mem_opensRange_homOfLE (hB i₀) y).mpr hi₀
     rw [← Scheme.Hom.comp_apply]

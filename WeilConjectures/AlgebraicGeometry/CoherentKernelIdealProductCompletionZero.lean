@@ -32,10 +32,10 @@ namespace AlgebraicGeometry
 set_option backward.isDefEq.respectTransparency false in
 private noncomputable def completionSectionsUnit {X : Scheme.{u}}
     (I : X.IdealSheafData) (M : X.Modules) (U : X.affineOpens) :
-    (SheafOfModules.evaluation X.ringCatSheaf (op U.1)).obj M ⟶
+    (SheafOfModules.evaluation X.ringCatSheaf (op U.val)).obj M ⟶
       limit (formalCompletionSystem I M ⋙
-        SheafOfModules.evaluation X.ringCatSheaf (op U.1)) := by
-  let E := SheafOfModules.evaluation X.ringCatSheaf (op U.1)
+        SheafOfModules.evaluation X.ringCatSheaf (op U.val)) := by
+  let E := SheafOfModules.evaluation X.ringCatSheaf (op U.val)
   refine limit.lift (formalCompletionSystem I M ⋙ E) { pt := E.obj M, π :=
     { app := fun n : ℕᵒᵖ ↦ E.map (formalModuleQuotientπ I (n.unop + 1) M)
       naturality := ?_ } }
@@ -50,18 +50,18 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem completionSectionsUnit_π {X : Scheme.{u}}
     (I : X.IdealSheafData) (M : X.Modules) (U : X.affineOpens) (n : ℕᵒᵖ) :
     completionSectionsUnit I M U ≫ limit.π _ n =
-      (SheafOfModules.evaluation X.ringCatSheaf (op U.1)).map
+      (SheafOfModules.evaluation X.ringCatSheaf (op U.val)).map
         (formalModuleQuotientπ I (n.unop + 1) M) := by
   simpa only [completionSectionsUnit] using
     (limit.lift_π (F := formalCompletionSystem I M ⋙
-      SheafOfModules.evaluation X.ringCatSheaf (op U.1)) _ n)
+      SheafOfModules.evaluation X.ringCatSheaf (op U.val)) _ n)
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem completionSectionsUnit_naturality {X : Scheme.{u}}
     (I : X.IdealSheafData) {M N : X.Modules} (f : M ⟶ N) (U : X.affineOpens) :
     completionSectionsUnit I M U ≫ lim.map (Functor.whiskerRight
-        (formalCompletionMap I f) (SheafOfModules.evaluation X.ringCatSheaf (op U.1))) =
-      (SheafOfModules.evaluation X.ringCatSheaf (op U.1)).map f ≫
+        (formalCompletionMap I f) (SheafOfModules.evaluation X.ringCatSheaf (op U.val))) =
+      (SheafOfModules.evaluation X.ringCatSheaf (op U.val)).map f ≫
         completionSectionsUnit I N U := by
   apply limit.hom_ext
   intro n
@@ -70,7 +70,7 @@ private theorem completionSectionsUnit_naturality {X : Scheme.{u}}
   erw [limMap_π]
   rw [ ← Category.assoc, completionSectionsUnit_π,
     Category.assoc, completionSectionsUnit_π]
-  change _ ≫ (SheafOfModules.evaluation X.ringCatSheaf (op U.1)).map
+  change _ ≫ (SheafOfModules.evaluation X.ringCatSheaf (op U.val)).map
     (formalModuleQuotientMap I f (Nat.le_refl _)) = _
   rw [← Functor.map_comp, ← Functor.map_comp]
   simp [formalModuleQuotientMap, formalModuleQuotientπ]
@@ -79,24 +79,24 @@ set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 private theorem completionSections_dictionary {X : Scheme.{u}}
     (I : X.IdealSheafData) (M : X.Modules) [M.IsQuasicoherent] (U : X.affineOpens) :
-    let A := Γ(X, U.1)
+    let A := Γ(X, U.val)
     let J := I.ideal U
-    let E := SheafOfModules.evaluation X.ringCatSheaf (op U.1)
+    let E := SheafOfModules.evaluation X.ringCatSheaf (op U.val)
     ∃ (q : ∀ n : ℕ, ModuleCat.of A
-        (Γ(M, U.1) ⧸ (J ^ (n + 1) • (⊤ : Submodule A Γ(M, U.1)))) ≅
+        (Γ(M, U.val) ⧸ (J ^ (n + 1) • (⊤ : Submodule A Γ(M, U.val)))) ≅
           E.obj (formalModuleQuotient I (n + 1) M))
-      (e : ModuleCat.of A (AdicCompletion J Γ(M, U.1)) ≅
+      (e : ModuleCat.of A (AdicCompletion J Γ(M, U.val)) ≅
         limit (formalCompletionSystem I M ⋙ E)),
       (∀ n, ModuleCat.ofHom (Submodule.mkQ (J ^ (n + 1) • ⊤)) ≫ (q n).hom =
         E.map (formalModuleQuotientπ I (n + 1) M)) ∧
       (∀ n, e.hom ≫ limit.π _ (op n) =
-        ModuleCat.ofHom (AdicCompletion.eval J Γ(M, U.1) (n + 1)) ≫ (q n).hom) := by
-  let E := SheafOfModules.evaluation X.ringCatSheaf (op U.1)
+        ModuleCat.ofHom (AdicCompletion.eval J Γ(M, U.val) (n + 1)) ≫ (q n).hom) := by
+  let E := SheafOfModules.evaluation X.ringCatSheaf (op U.val)
   let S := formalCompletionSystem I M
-  obtain ⟨q, hq, e, he⟩ := formalCompletion_affine_sections I M U.1 U.2
+  obtain ⟨q, hq, e, he⟩ := formalCompletion_affine_sections I M U.val U.property
   let e' := e ≪≫ preservesLimitIso E S
   have he' (n : ℕ) : e'.hom ≫ limit.π _ (op n) =
-      ModuleCat.ofHom (AdicCompletion.eval (I.ideal U) Γ(M, U.1) (n + 1)) ≫
+      ModuleCat.ofHom (AdicCompletion.eval (I.ideal U) Γ(M, U.val) (n + 1)) ≫
         (q n).hom := by
     dsimp only [e', Iso.trans_hom]
     rw [Category.assoc, preservesLimitIso_hom_π, he]
@@ -123,15 +123,15 @@ set_option backward.isDefEq.respectTransparency.types false in
 private theorem completionSections_map_injective {X : Scheme.{u}} [IsNoetherian X]
     (I : X.IdealSheafData) {M N : X.Modules}
     [M.IsQuasicoherent] [N.IsQuasicoherent] (f : M ⟶ N) [Mono f]
-    (U : X.affineOpens) [Module.Finite Γ(X, U.1) Γ(N, U.1)] :
+    (U : X.affineOpens) [Module.Finite Γ(X, U.val) Γ(N, U.val)] :
     Function.Injective (lim.map (Functor.whiskerRight (formalCompletionMap I f)
-      (SheafOfModules.evaluation X.ringCatSheaf (op U.1)))) := by
-  let A := Γ(X, U.1)
+      (SheafOfModules.evaluation X.ringCatSheaf (op U.val)))) := by
+  let A := Γ(X, U.val)
   let J := I.ideal U
-  let E := SheafOfModules.evaluation X.ringCatSheaf (op U.1)
+  let E := SheafOfModules.evaluation X.ringCatSheaf (op U.val)
   let L := (E.map f).hom
   have : IsNoetherianRing A := IsLocallyNoetherian.component_noetherian U
-  have : Module.Finite A (E.obj N) := ‹Module.Finite Γ(X, U.1) Γ(N, U.1)›
+  have : Module.Finite A (E.obj N) := ‹Module.Finite Γ(X, U.val) Γ(N, U.val)›
   have hinj : Function.Injective L :=
     (ModuleCat.mono_iff_injective _).mp (E.map_mono f)
   obtain ⟨qM, eM, hqM, heM⟩ := completionSections_dictionary I M U
@@ -196,9 +196,9 @@ theorem coherentKernel_idealProduct_completion_zero
     {X : Scheme.{u}} [IsNoetherian X] (I K : X.IdealSheafData)
     (F G : CoherentModules X) (a : F ⟶ G) (t : ℕ)
     (h : ∀ U : X.affineOpens,
-      K.ideal U ^ t ≤ Module.annihilator Γ(X, U.1) (LinearMap.ker
+      K.ideal U ^ t ≤ Module.annihilator Γ(X, U.val) (LinearMap.ker
         (lim.map (Functor.whiskerRight ((completion X I).map a).hom
-          (SheafOfModules.evaluation X.ringCatSheaf (op U.1)))).hom)) :
+          (SheafOfModules.evaluation X.ringCatSheaf (op U.val)))).hom)) :
     RingedSpace.IsCoherent X.toRingedSpace
       (Scheme.idealModuleProduct (Scheme.idealSheafPower K.toModulesι t).2
         (kernel a.hom)) ∧
@@ -228,48 +228,48 @@ theorem coherentKernel_idealProduct_completion_zero
   have : F.obj.IsFiniteType := hF.2
   let j : H ⟶ F.obj := i ≫ kernel.ι a.hom
   have : Mono j := by dsimp [j]; infer_instance
-  have hz (U : X.affineOpens) (s : Γ(H, U.1)) :
+  have hz (U : X.affineOpens) (s : Γ(H, U.val)) :
       completionSectionsUnit I H U s = 0 := by
-    let E := SheafOfModules.evaluation X.ringCatSheaf (op U.1)
-    have : (F.obj.over U.1).IsFiniteType :=
+    let E := SheafOfModules.evaluation X.ringCatSheaf (op U.val)
+    have : (F.obj.over U.val).IsFiniteType :=
       Scheme.Modules.isFiniteType_over (_root_.Opens.grothendieckTopology X)
-        X.ringCatSheaf F.obj U.1
-    have : Module.Finite Γ(X, U.1) Γ(F.obj, U.1) :=
+        X.ringCatSheaf F.obj U.val
+    have : Module.Finite Γ(X, U.val) Γ(F.obj, U.val) :=
       (((Scheme.Modules.quasicoherent_finite_type_affine.{u, u} X).2 F.obj hF.1).1
-        U.1 U.2).1.mp inferInstance
+        U.val U.property).1.mp inferInstance
     have hinj := completionSections_map_injective I j U
     apply hinj
     rw [map_zero]
     have hnat := ConcreteCategory.congr_hom (completionSectionsUnit_naturality I j U) s
     change (lim.map (Functor.whiskerRight (formalCompletionMap I j) E))
       (completionSectionsUnit I H U s) =
-        completionSectionsUnit I F.obj U (j.app U.1 s) at hnat
+        completionSectionsUnit I F.obj U (j.app U.val s) at hnat
     rw [hnat]
-    have hk (x : Γ(L, U.1)) :
-        completionSectionsUnit I F.obj U ((kernel.ι a.hom).app U.1 x) ∈
+    have hk (x : Γ(L, U.val)) :
+        completionSectionsUnit I F.obj U ((kernel.ι a.hom).app U.val x) ∈
           LinearMap.ker (lim.map (Functor.whiskerRight ((completion X I).map a).hom E)).hom := by
       change (lim.map (Functor.whiskerRight (formalCompletionMap I a.hom) E))
-        (completionSectionsUnit I F.obj U ((kernel.ι a.hom).app U.1 x)) = 0
+        (completionSectionsUnit I F.obj U ((kernel.ι a.hom).app U.val x)) = 0
       have hn := ConcreteCategory.congr_hom
-        (completionSectionsUnit_naturality I a.hom U) ((kernel.ι a.hom).app U.1 x)
+        (completionSectionsUnit_naturality I a.hom U) ((kernel.ι a.hom).app U.val x)
       change (lim.map (Functor.whiskerRight (formalCompletionMap I a.hom) E))
-        (completionSectionsUnit I F.obj U ((kernel.ι a.hom).app U.1 x)) =
+        (completionSectionsUnit I F.obj U ((kernel.ι a.hom).app U.val x)) =
           completionSectionsUnit I G.obj U
-            (a.hom.app U.1 ((kernel.ι a.hom).app U.1 x)) at hn
+            (a.hom.app U.val ((kernel.ι a.hom).app U.val x)) at hn
       rw [hn]
-      have ha : a.hom.app U.1 ((kernel.ι a.hom).app U.1 x) = 0 :=
+      have ha : a.hom.app U.val ((kernel.ι a.hom).app U.val x) = 0 :=
         ConcreteCategory.congr_hom (congrArg E.map (kernel.condition a.hom)) x
-      change completionSectionsUnit I G.obj U (a.hom.app U.1 _) = 0
+      change completionSectionsUnit I G.obj U (a.hom.app U.val _) = 0
       rw [ha, map_zero]
     have hr := Scheme.Modules.multiplication_range
       (Scheme.idealSheafPower K.toModulesι t).2 L U
     have hp : (LinearMap.range
-        ((Scheme.idealSheafPower K.toModulesι t).2.val.app (op U.1)).hom :
-          Ideal Γ(X, U.1)) = K.ideal U ^ t := by
+        ((Scheme.idealSheafPower K.toModulesι t).2.val.app (op U.val)).hom :
+          Ideal Γ(X, U.val)) = K.ideal U ^ t := by
       cases t with
       | zero =>
         rw [pow_zero, Ideal.one_eq_top]
-        change LinearMap.range (LinearMap.id : Γ(X, U.1) →ₗ[Γ(X, U.1)] Γ(X, U.1)) = ⊤
+        change LinearMap.range (LinearMap.id : Γ(X, U.val) →ₗ[Γ(X, U.val)] Γ(X, U.val)) = ⊤
         apply LinearMap.range_eq_top.mpr
         exact Function.surjective_id
       | succ t =>
@@ -278,32 +278,33 @@ theorem coherentKernel_idealProduct_completion_zero
             (t + 1) (Nat.succ_pos t))
     dsimp only at hr
     rw [hp] at hr
-    have hs : i.app U.1 s ∈ K.ideal U ^ t •
-        (⊤ : Submodule Γ(X, U.1) Γ(L, U.1)) := by
-      have hm : i.app U.1 s ∈ Set.range
+    have hs : i.app U.val s ∈ K.ideal U ^ t •
+        (⊤ : Submodule Γ(X, U.val) Γ(L, U.val)) := by
+      have hm : i.app U.val s ∈ Set.range
           ((Scheme.idealModuleProductι (Scheme.idealSheafPower K.toModulesι t).2 L).app
-            U.1) := ⟨s, rfl⟩
+            U.val) := ⟨s, rfl⟩
       rw [hr] at hm
       exact hm
-    change completionSectionsUnit I F.obj U ((kernel.ι a.hom).app U.1 (i.app U.1 s)) = 0
+    change completionSectionsUnit I F.obj U ((kernel.ι a.hom).app U.val (i.app U.val s)) = 0
     exact linearMap_eq_zero_of_mem_smul_top_of_annihilator (K.ideal U ^ t)
       ((completionSectionsUnit I F.obj U).hom.comp (E.map (kernel.ι a.hom)).hom)
       (lim.map (Functor.whiskerRight ((completion X I).map a).hom E)).hom hk (h U) hs
   intro n
-  have hquot (U : X.affineOpens) (s : Γ(H, U.1)) :
-      (formalModuleQuotientπ I (n + 1) H).app U.1 s = 0 := by
+  have hquot (U : X.affineOpens) (s : Γ(H, U.val)) :
+      (formalModuleQuotientπ I (n + 1) H).app U.val s = 0 := by
     have he := ConcreteCategory.congr_hom (completionSectionsUnit_π I H U (op n)) s
     change (limit.π (formalCompletionSystem I H ⋙
-      SheafOfModules.evaluation X.ringCatSheaf (op U.1)) (op n)) (completionSectionsUnit I H U s) =
-      (formalModuleQuotientπ I (n + 1) H).app U.1 s at he
+      SheafOfModules.evaluation X.ringCatSheaf (op U.val)) (op n)) (completionSectionsUnit I H U s)
+          =
+      (formalModuleQuotientπ I (n + 1) H).app U.val s at he
     rw [hz U s, map_zero] at he
     exact he.symm
   have hsections (U : X.affineOpens) :
-      Subsingleton Γ(formalModuleQuotient I (n + 1) H, U.1) := by
-    obtain ⟨q, hq, e, he⟩ := formalCompletion_affine_sections I H U.1 U.2
-    have hsurj : Function.Surjective ((formalModuleQuotientπ I (n + 1) H).app U.1) := by
+      Subsingleton Γ(formalModuleQuotient I (n + 1) H, U.val) := by
+    obtain ⟨q, hq, e, he⟩ := formalCompletion_affine_sections I H U.val U.property
+    have hsurj : Function.Surjective ((formalModuleQuotientπ I (n + 1) H).app U.val) := by
       have hs := (q n).toLinearEquiv.surjective.comp
-        ((I.ideal U) ^ (n + 1) • (⊤ : Submodule Γ(X, U.1) Γ(H, U.1))).mkQ_surjective
+        ((I.ideal U) ^ (n + 1) • (⊤ : Submodule Γ(X, U.val) Γ(H, U.val))).mkQ_surjective
       have hq' := fun s ↦ ConcreteCategory.congr_hom (hq n) s
       intro x
       obtain ⟨s, hs⟩ := hs x

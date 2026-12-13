@@ -80,14 +80,14 @@ variable {X Y : Over (Spec (.of k))}
 variable (X) in
 /-- The shifted integral Tate twist `𝒪_{E,X}(d)[n]`, as a bounded constructible complex. -/
 noncomputable def boundedConstructibleTateTwist (d : ℕ) (n : ℤ) :
-    Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧ :=
-  (shiftFunctor _ n).obj (integralTateTwistBoundedConstructible ℓ E.1 X.hom d)
+    Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧ :=
+  (shiftFunctor _ n).obj (integralTateTwistBoundedConstructible ℓ E.val X.hom d)
 
 /-- The integral twisted pullback `K ↦ f^* K (d)[2d] = f^* K ⊗ᴸ 𝒪_{E,X}(d)[2d]` on bounded
 constructible complexes. -/
 noncomputable def twistedUpperStar (f : X ⟶ Y) (d : ℕ) :
-    Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧ ⥤
-      Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧ :=
+    Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧ ⥤
+      Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧ :=
   boundedConstructibleUpperStar _ ℓ f ⋙ tensorRight (boundedConstructibleTateTwist ℓ E X d (2 * d))
 
 attribute [local instance] boundedConstructibleBraiding in
@@ -96,15 +96,15 @@ there is an isomorphism, natural in `K ∈ Dᵇc(Y)⟦𝒪̲_E⟧`,
 `γ_{f,𝒪_E}(K) : f^*_{𝒪_E} K (d)[2d] ≅ f^!_{𝒪_E} K`. -/
 theorem nonempty_twistedUpperStarIsoUpperShriek (f : X ⟶ Y) (d : ℕ)
     [SmoothOfRelativeDimension d f.left] :
-    Nonempty (twistedUpperStar ℓ E f d ≅ boundedConstructibleUpperShriek ℓ E.1 f) := by
-  have : ∀ K, IsIso ((upperShriekUnitTensorMapNatTrans ℓ E.1 f).app K) :=
-    isIso_upperShriekUnitTensorMap ℓ E.1 f d
-  have := NatIso.isIso_of_isIso_app (upperShriekUnitTensorMapNatTrans ℓ E.1 f)
-  obtain ⟨τ⟩ := nonempty_iso_integralTateTwist_upperShriekUnit (ℓ := ℓ) (E := E.1) f d
+    Nonempty (twistedUpperStar ℓ E f d ≅ boundedConstructibleUpperShriek ℓ E.val f) := by
+  have : ∀ K, IsIso ((upperShriekUnitTensorMapNatTrans ℓ E.val f).app K) :=
+    isIso_upperShriekUnitTensorMap ℓ E.val f d
+  have := NatIso.isIso_of_isIso_app (upperShriekUnitTensorMapNatTrans ℓ E.val f)
+  obtain ⟨τ⟩ := nonempty_iso_integralTateTwist_upperShriekUnit (ℓ := ℓ) (E := E.val) f d
   let τ' : boundedConstructibleTateTwist ℓ E X d (2 * d) ≅
-      (boundedConstructibleUpperShriek ℓ E.1 f).obj (𝟙_ _) := τ
+      (boundedConstructibleUpperShriek ℓ E.val f).obj (𝟙_ _) := τ
   exact ⟨Functor.isoWhiskerLeft _ ((curriedTensor _).flip.mapIso τ') ≪≫
-    asIso (upperShriekUnitTensorMapNatTrans ℓ E.1 f) ≪≫ Functor.leftUnitor _⟩
+    asIso (upperShriekUnitTensorMapNatTrans ℓ E.val f) ≪≫ Functor.leftUnitor _⟩
 
 end PadicIntegersRingObj
 
@@ -118,15 +118,15 @@ variable (X) in
 /-- The shifted Tate twist `E_X(d)[n] = 𝒪_{E,X}(d)[n] [1/ℓ]`, as a bounded constructible
 complex: the extension of scalars along `𝒪_E ⟶ E` of the integral Tate twist. -/
 noncomputable def boundedConstructibleTateTwist (d : ℕ) (n : ℤ) :
-    Dᵇc(X.left)⟦Profinite.continuousMapRingObj E.1⟧ :=
+    Dᵇc(X.left)⟦Profinite.continuousMapRingObj E.val⟧ :=
   (boundedConstructibleExtendScalars X.left ℓ E).obj
     (PadicIntegersRingObj.boundedConstructibleTateTwist ℓ E X d n)
 
 /-- The twisted pullback `K ↦ f_E^* K (d)[2d] = f_E^* K ⊗ᴸ E_X(d)[2d]` on bounded constructible
 complexes with coefficients in `E`. -/
 noncomputable def twistedUpperStar (f : X ⟶ Y) (d : ℕ) :
-    Dᵇc(Y.left)⟦Profinite.continuousMapRingObj E.1⟧ ⥤
-      Dᵇc(X.left)⟦Profinite.continuousMapRingObj E.1⟧ :=
+    Dᵇc(Y.left)⟦Profinite.continuousMapRingObj E.val⟧ ⥤
+      Dᵇc(X.left)⟦Profinite.continuousMapRingObj E.val⟧ :=
   boundedConstructibleUpperStar _ ℓ f ⋙ tensorRight (boundedConstructibleTateTwist ℓ E X d (2 * d))
 
 /-- The extension of scalars along `𝒪_E ⟶ E` commutes with the twisted pullbacks:
@@ -151,7 +151,7 @@ theorem nonempty_twistedUpperStarIsoUpperShriek (f : X ⟶ Y) (d : ℕ)
   obtain ⟨γ⟩ := PadicIntegersRingObj.nonempty_twistedUpperStarIsoUpperShriek ℓ E f d
   exact ⟨(Localization.whiskeringLeftFunctor' (boundedConstructibleExtendScalars Y.left ℓ E)
     (Rationalization.W (Submonoid.powers (ℓ : ℤ))
-      (Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)) _).preimageIso
+      (Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)) _).preimageIso
     ((twistedUpperStarExtendScalarsIso ℓ E f d).symm ≪≫ Functor.isoWhiskerRight γ _ ≪≫
       boundedConstructibleUpperShriekExtendScalarsIso ℓ E f)⟩
 

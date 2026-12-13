@@ -96,7 +96,7 @@ def FieldModel.integerEquiv (m : FieldModel l E) :
 /-- The identification of the unit balls is continuous. -/
 theorem FieldModel.integerEquiv_continuous (m : FieldModel l E) :
     Continuous m.integerEquiv :=
-  (m.isometry.continuous.comp continuous_subtype_val).subtype_mk _
+  (m.isometry.continuous.comp continuous_subtypeVal).subtype_mk _
 
 /-- The inverse presentation is continuous on the unit balls as well. -/
 theorem FieldModel.integerEquiv_symm_continuous (m : FieldModel l E) :
@@ -104,7 +104,7 @@ theorem FieldModel.integerEquiv_symm_continuous (m : FieldModel l E) :
   have hi : Isometry m.equiv.symm := fun x y ↦ by
     simpa only [m.equiv.apply_symm_apply] using
       (m.isometry (m.equiv.symm x) (m.equiv.symm y)).symm
-  exact (hi.continuous.comp continuous_subtype_val).subtype_mk _
+  exact (hi.continuous.comp continuous_subtypeVal).subtype_mk _
 
 /-- Postcomposition by a continuous ring equivalence identifies the actual
 continuous-function sheaves, including their universe lifts. -/
@@ -158,7 +158,7 @@ def scalarRingMap : Profinite.continuousCoefficientRingSheaf (integers l E) ⟶
   ⟨
     { app := fun _ ↦ RingCat.ofHom
         (ULift.ringEquiv.symm.toRingHom.comp
-          (((integers l E).subtype.compLeftContinuous _ continuous_subtype_val).comp
+          (((integers l E).subtype.compLeftContinuous _ continuous_subtypeVal).comp
             ULift.ringEquiv.toRingHom))
       naturality := fun _ _ _ ↦ rfl }⟩
 

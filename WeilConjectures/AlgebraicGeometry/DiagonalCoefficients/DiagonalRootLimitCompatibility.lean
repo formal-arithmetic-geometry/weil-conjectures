@@ -30,7 +30,7 @@ theorem diagonalBottomIntegralRoots_isIso
   let U := Mod.forget
     (C := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
     (D := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-    (condensedRingObj (Profinite.padicIntegersRingObj.{u} l (bottomField l).1) X)
+    (condensedRingObj (Profinite.padicIntegersRingObj.{u} l (bottomField l).val) X)
   let F := Scheme.proEtaleRootsOfUnityTower X l (Fact.out : l.Prime)
   let t : F ⟶ T ⋙ U := NatTrans.ofOpSequence
     (fun n ↦ (Mod.freeForgetAdjunction
@@ -66,18 +66,18 @@ theorem diagonalIntegralRoots_transition
   apply (isLimitOfPreserves
     (Mod.forget (C := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
       (D := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj.{u} l E.1) X))
+      (condensedRingObj (Profinite.padicIntegersRingObj.{u} l E.val) X))
     (limit.isLimit (spIntegralTwistSystem X l E))).hom_ext
   intro j
   change (r.hom ≫ integralLineMap l E X) ≫
     (limit.π (spIntegralTwistSystem X l E) j).hom =
       s.hom ≫ (limit.π (spIntegralTwistSystem X l E) j).hom
   have hm := (spIntegralTwistMap_existsUnique X l
-    (show (bottomField l).1 ≤ E.1 from bot_le)).exists.choose_spec j.unop
+    (show (bottomField l).val ≤ E.val from bot_le)).exists.choose_spec j.unop
   change integralLineMap l E X ≫
     (limit.π (spIntegralTwistSystem X l E) j).hom = _ at hm
   rw [Category.assoc, hm, ← Category.assoc, r.projections j.unop, s.projections j.unop]
-  let h : (bottomField l).1 ≤ E.1 := bot_le
+  let h : (bottomField l).val ≤ E.val := bot_le
   have := spEllReduction_epi X l (bottomField l) j.unop
   have : IsMonHom (spIntegersMap X l h) := (spIntegersMap_spec X l h).1
   have : IsMonHom (spEllReduction X l (bottomField l) j.unop) :=

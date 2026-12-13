@@ -50,9 +50,57 @@ private noncomputable def torsorAction {Z : Scheme.{u}}
            ((prod.snd : (sheafForget Z.smallEtaleTopology).obj H ⨯ S.sheaf ⟶
              S.sheaf).hom.naturality f) x }⟩
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency.types false in
+/-- A morphism of torsors intertwining the bundled actions commutes with `vadd`. -/
+private theorem torsorAction_comp_eq_apply {Z : Scheme.{u}}
+    {H : Sheaf Z.smallEtaleTopology AddCommGrpCat.{u + 1}} {S₁ S₂ : Sheaf.Torsor H}
+    (q : S₁.sheaf ⟶ S₂.sheaf)
+    (hq : torsorAction _ S₁ ≫ q =
+      prod.map (𝟙 ((sheafForget Z.smallEtaleTopology).obj H)) q ≫ torsorAction _ S₂)
+    (U : Z.Etaleᵒᵖ) (g : H.obj.obj U) (x : S₁.sheaf.obj.obj U) :
+    q.hom.app U (S₁.vadd U g x) = S₂.vadd U g (q.hom.app U x) := by
+  let ev := (sheafSections Z.smallEtaleTopology (Type (u + 1))).obj U
+  have : PreservesLimitsOfShape (Discrete WalkingPair) ev := by
+    dsimp [ev, sheafSections]
+    change PreservesLimitsOfShape (Discrete WalkingPair)
+      (sheafToPresheaf Z.smallEtaleTopology (Type (u + 1)) ⋙
+        (evaluation _ _).obj U)
+    infer_instance
+  let B := (sheafForget Z.smallEtaleTopology).obj H
+  let z := (PreservesLimitPair.iso ev B S₁.sheaf).inv
+    ((Types.binaryProductIso (ev.obj B) (ev.obj S₁.sheaf)).inv (g, x))
+  have hzfst : (prod.fst : B ⨯ S₁.sheaf ⟶ B).hom.app U z = g := by
+    have hf := ConcreteCategory.congr_hom
+      (PreservesLimitPair.iso_inv_fst ev B S₁.sheaf)
+      ((Types.binaryProductIso (ev.obj B) (ev.obj S₁.sheaf)).inv (g, x))
+    exact hf.trans (Types.binaryProductIso_inv_comp_fst_apply _ _ _)
+  have hzsnd : (prod.snd : B ⨯ S₁.sheaf ⟶ S₁.sheaf).hom.app U z = x := by
+    have hf := ConcreteCategory.congr_hom
+      (PreservesLimitPair.iso_inv_snd ev B S₁.sheaf)
+      ((Types.binaryProductIso (ev.obj B) (ev.obj S₁.sheaf)).inv (g, x))
+    exact hf.trans (Types.binaryProductIso_inv_comp_snd_apply _ _ _)
+  have hh := congrArg (fun f : B ⨯ S₁.sheaf ⟶ S₂.sheaf ↦ f.hom.app U z) hq
+  dsimp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    types_comp_apply, torsorAction] at hh
+  have hmf := congrArg (fun f : B ⨯ S₁.sheaf ⟶ B ↦ f.hom.app U z)
+    (prod.map_fst (𝟙 B) q)
+  have hms := congrArg (fun f : B ⨯ S₁.sheaf ⟶ S₂.sheaf ↦ f.hom.app U z)
+    (prod.map_snd (𝟙 B) q)
+  change (prod.fst : B ⨯ S₂.sheaf ⟶ B).hom.app U
+      ((prod.map (𝟙 B) q).hom.app U z) =
+    (prod.fst : B ⨯ S₁.sheaf ⟶ B).hom.app U z at hmf
+  change (prod.snd : B ⨯ S₂.sheaf ⟶ S₂.sheaf).hom.app U
+      ((prod.map (𝟙 B) q).hom.app U z) =
+    q.hom.app U ((prod.snd : B ⨯ S₁.sheaf ⟶ S₁.sheaf).hom.app U z) at hms
+  change q.hom.app U (S₁.vadd U
+      ((prod.fst : B ⨯ S₁.sheaf ⟶ B).hom.app U z)
+      ((prod.snd : B ⨯ S₁.sheaf ⟶ S₁.sheaf).hom.app U z)) =
+    S₂.vadd U
+      ((prod.fst : B ⨯ S₂.sheaf ⟶ B).hom.app U ((prod.map (𝟙 B) q).hom.app U z))
+      ((prod.snd : B ⨯ S₂.sheaf ⟶ S₂.sheaf).hom.app U
+        ((prod.map (𝟙 B) q).hom.app U z)) at hh
+  erw [hmf, hms, hzfst, hzsnd] at hh
+  exact hh
+
 /-- Two inverse-image actions specified on the adjunction units agree via their sheaf iso
 (Stacks, Tags 03Q1 and 0A5G). -/
 theorem etale_torsor_unit_action_unique
@@ -234,48 +282,6 @@ theorem etale_torsor_unit_action_unique
       _ = k₁ ≫ prod.map (𝟙 _) q ≫ torsorAction _ S₂ := by
         rw [← hm, Category.assoc]
         rfl
-  intro U g x
-  let ev := (sheafSections Y₀.smallEtaleTopology (Type (u + 1))).obj U
-  have : PreservesLimitsOfShape (Discrete WalkingPair) ev := by
-    dsimp [ev, sheafSections]
-    change PreservesLimitsOfShape (Discrete WalkingPair)
-      (sheafToPresheaf Y₀.smallEtaleTopology (Type (u + 1)) ⋙
-        (evaluation _ _).obj U)
-    infer_instance
-  let B := F₀.obj ((upperStar AddCommGrpCat.{u + 1} i).obj G)
-  let z := (PreservesLimitPair.iso ev B S₁.sheaf).inv
-    ((Types.binaryProductIso (ev.obj B) (ev.obj S₁.sheaf)).inv (g, x))
-  have hzfst : (prod.fst : B ⨯ S₁.sheaf ⟶ B).hom.app U z = g := by
-    have hf := ConcreteCategory.congr_hom
-      (PreservesLimitPair.iso_inv_fst ev B S₁.sheaf)
-      ((Types.binaryProductIso (ev.obj B) (ev.obj S₁.sheaf)).inv (g, x))
-    exact hf.trans (Types.binaryProductIso_inv_comp_fst_apply _ _ _)
-  have hzsnd : (prod.snd : B ⨯ S₁.sheaf ⟶ S₁.sheaf).hom.app U z = x := by
-    have hf := ConcreteCategory.congr_hom
-      (PreservesLimitPair.iso_inv_snd ev B S₁.sheaf)
-      ((Types.binaryProductIso (ev.obj B) (ev.obj S₁.sheaf)).inv (g, x))
-    exact hf.trans (Types.binaryProductIso_inv_comp_snd_apply _ _ _)
-  have hh := congrArg (fun f : B ⨯ S₁.sheaf ⟶ S₂.sheaf ↦ f.hom.app U z) hq
-  dsimp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
-    types_comp_apply, torsorAction] at hh
-  have hmf := congrArg (fun f : B ⨯ S₁.sheaf ⟶ B ↦ f.hom.app U z)
-    (prod.map_fst (𝟙 B) q)
-  have hms := congrArg (fun f : B ⨯ S₁.sheaf ⟶ S₂.sheaf ↦ f.hom.app U z)
-    (prod.map_snd (𝟙 B) q)
-  change (prod.fst : B ⨯ S₂.sheaf ⟶ B).hom.app U
-      ((prod.map (𝟙 B) q).hom.app U z) =
-    (prod.fst : B ⨯ S₁.sheaf ⟶ B).hom.app U z at hmf
-  change (prod.snd : B ⨯ S₂.sheaf ⟶ S₂.sheaf).hom.app U
-      ((prod.map (𝟙 B) q).hom.app U z) =
-    q.hom.app U ((prod.snd : B ⨯ S₁.sheaf ⟶ S₁.sheaf).hom.app U z) at hms
-  change q.hom.app U (S₁.vadd U
-      ((prod.fst : B ⨯ S₁.sheaf ⟶ B).hom.app U z)
-      ((prod.snd : B ⨯ S₁.sheaf ⟶ S₁.sheaf).hom.app U z)) =
-    S₂.vadd U
-      ((prod.fst : B ⨯ S₂.sheaf ⟶ B).hom.app U ((prod.map (𝟙 B) q).hom.app U z))
-      ((prod.snd : B ⨯ S₂.sheaf ⟶ S₂.sheaf).hom.app U
-        ((prod.map (𝟙 B) q).hom.app U z)) at hh
-  erw [hmf, hms, hzfst, hzsnd] at hh
-  exact hh
+  exact torsorAction_comp_eq_apply q hq
 
 end AlgebraicGeometry.Etale

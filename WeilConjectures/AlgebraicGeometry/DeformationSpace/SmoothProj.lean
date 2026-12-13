@@ -61,7 +61,7 @@ lemma exists_isStandardSmoothOfRelativeDimension_appLE_basicOpen [Smooth g] (v :
 `V ×_B 𝔾_{m,B}`, so `g̃` is smooth there. -/
 lemma exists_smooth_chart_of_notMem_range [Smooth g] [IsClosedImmersion s] (v : V)
     (hv : v ∉ Set.range s) :
-    ∃ U : V.AffineZariskiSite, v ∈ U.1 ∧ Smooth
+    ∃ U : V.AffineZariskiSite, v ∈ U.val ∧ Smooth
       (colimit.ι (relativeGluingData s.ker.coequifibered_toReesPresheaf).functor U ≫
         deformationSpaceProj g s) := by
   let O : V.Opens := ⟨(Set.range s)ᶜ, s.isClosedEmbedding.isClosed_range.isOpen_compl⟩
@@ -87,9 +87,9 @@ section. -/
 lemma exists_etale_coordinates_of_mem_range_of_smooth [Smooth g] [IsClosedImmersion s]
     (hs : s ≫ g = 𝟙 B) (b : B) :
     ∃ (d : ℕ) (W : B.Opens) (_ : IsAffineOpen W) (U : V.AffineZariskiSite)
-      (hUW : U.1 ≤ g ⁻¹ᵁ W),
-      b ∈ W ∧ s ⁻¹ᵁ U.1 = W ∧ ∃ ψ : MvPolynomial (Fin d) Γ(B, W) →+* Γ(V, U.1), ψ.Etale ∧
-        ψ.comp MvPolynomial.C = (g.appLE W U.1 hUW).hom ∧
+      (hUW : U.val ≤ g ⁻¹ᵁ W),
+      b ∈ W ∧ s ⁻¹ᵁ U.val = W ∧ ∃ ψ : MvPolynomial (Fin d) Γ(B, W) →+* Γ(V, U.val), ψ.Etale ∧
+        ψ.comp MvPolynomial.C = (g.appLE W U.val hUW).hom ∧
         s.ker.siteIdeal U = (Ideal.mvPolynomialOrigin Γ(B, W) (Fin d)).map ψ := by
   have hgs : ∀ b, g (s b) = b := fun b ↦ by rw [← Scheme.Hom.comp_apply, hs]; rfl
   obtain ⟨d, W₀, hW₀, U₀, hU₀, hvU₀, -, hUW₀, hQ₀⟩ :=
@@ -147,13 +147,13 @@ lemma exists_etale_coordinates_of_mem_range_of_smooth [Smooth g] [IsClosedImmers
 in which `s` is the origin, and on the corresponding chart `g̃` is smooth. -/
 lemma exists_smooth_chart_of_mem_range [Smooth g] [IsClosedImmersion s] (hs : s ≫ g = 𝟙 B)
     (b : B) :
-    ∃ U : V.AffineZariskiSite, s b ∈ U.1 ∧ Smooth
+    ∃ U : V.AffineZariskiSite, s b ∈ U.val ∧ Smooth
       (colimit.ι (relativeGluingData s.ker.coequifibered_toReesPresheaf).functor U ≫
         deformationSpaceProj g s) := by
   obtain ⟨d, W, hW, U, hUW, hbW, hsU, ψ, hψ, hψf, hI⟩ :=
     exists_etale_coordinates_of_mem_range_of_smooth g s hs b
   refine ⟨U, ?_, ?_⟩
-  · change b ∈ s ⁻¹ᵁ U.1
+  · change b ∈ s ⁻¹ᵁ U.val
     rwa [hsU]
   · have := smoothOfRelativeDimension_ι_deformationSpaceProj d U hW hUW (s := s) (by
       rw [hI]
@@ -166,7 +166,7 @@ theorem smooth_deformationSpaceProj [Smooth g] [IsClosedImmersion s] (hs : s ≫
     Smooth (deformationSpaceProj g s) := by
   have H : ∀ x, ∃ O : s.ker.deformationSpace.Opens, x ∈ O ∧
       Smooth (O.ι ≫ deformationSpaceProj g s) := fun x ↦ by
-    have hex : ∃ U : V.AffineZariskiSite, s.ker.deformationSpaceProj x ∈ U.1 ∧ Smooth
+    have hex : ∃ U : V.AffineZariskiSite, s.ker.deformationSpaceProj x ∈ U.val ∧ Smooth
         (colimit.ι (relativeGluingData s.ker.coequifibered_toReesPresheaf).functor U ≫
           deformationSpaceProj g s) := by
       by_cases h : s.ker.deformationSpaceProj x ∈ Set.range s

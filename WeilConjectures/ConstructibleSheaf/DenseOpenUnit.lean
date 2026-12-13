@@ -63,7 +63,7 @@ theorem exists_isOpen_irreducibleSpace_of_isDomain_stalk {X : Scheme.{u}} [IsLoc
     Subtype.connectedSpace isConnected_connectedComponent
   have : IsLocallyNoetherian O := inferInstance
   exact irreducibleSpace_of_isDomain_stalk O fun y ↦
-    have := h y.1
+    have := h y.val
     MulEquiv.isDomain _ (O.stalkIso y).commRingCatIsoToRingEquiv.toMulEquiv
 
 /-- The preimage of an open subscheme `U` of `X` in a scheme `W` over `X` with irreducible

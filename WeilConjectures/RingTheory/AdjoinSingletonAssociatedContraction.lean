@@ -95,7 +95,7 @@ theorem adjoin_singleton_associated_contraction
       (Localization.AtPrime m ⧸ Ideal.span
         {algebraMap (Algebra.adjoin R ({x} : Set K)) (Localization.AtPrime m)
           ⟨x, Algebra.subset_adjoin (Set.mem_singleton x)⟩})) :
-    (p.1.under (Algebra.adjoin R ({x} : Set K))).under R ∈ associatedPrimes R
+    (p.val.under (Algebra.adjoin R ({x} : Set K))).under R ∈ associatedPrimes R
       (R ⧸ (Submodule.span R ({x} : Set K)).comap (Algebra.linearMap R K)) := by
   let S := Algebra.adjoin R ({x} : Set K)
   let A := Localization.AtPrime m
@@ -105,16 +105,16 @@ theorem adjoin_singleton_associated_contraction
   let L := A ⧸ I.map (algebraMap S A)
   have hmap : I.map (algebraMap S A) = Ideal.span {algebraMap S A t} := by
     simp only [I, Ideal.map_span, Set.image_singleton]
-  have hp : p.1 ∈ associatedPrimes A L := by
-    change p.1 ∈ associatedPrimes A (A ⧸ I.map (algebraMap S A))
+  have hp : p.val ∈ associatedPrimes A L := by
+    change p.val ∈ associatedPrimes A (A ⧸ I.map (algebraMap S A))
     rw [hmap]
-    exact p.2
+    exact p.property
   let fL : (S ⧸ I) →ₗ[S] L := (IsScalarTower.toAlgHom S (S ⧸ I) L).toLinearMap
   have : IsLocalizedModule m.primeCompl fL := inferInstance
-  have hqS : p.1.under S ∈ associatedPrimes S (S ⧸ I) :=
+  have hqS : p.val.under S ∈ associatedPrimes S (S ⧸ I) :=
     comap_mem_associatedPrimes_of_mem_associatedPrimes_of_isLocalizedModule_of_fg
-      m.primeCompl fL p.1 hp ((isNoetherianRing_iff_ideal_fg S).mp inferInstance _)
-  let qS : Ideal S := p.1.under S
+      m.primeCompl fL p.val hp ((isNoetherianRing_iff_ideal_fg S).mp inferInstance _)
+  let qS : Ideal S := p.val.under S
   let q : Ideal R := qS.under R
   let : qS.IsPrime := inferInstance
   let : q.IsPrime := inferInstance

@@ -67,7 +67,7 @@ theorem Scheme.isPullback_of_isOpenImmersion_family {X Z S B : Scheme.{u}} {h : 
     IsOpenImmersion.lift (ι a) ((W a).ι ≫ pullback.fst s π) (by
       rintro _ ⟨x, rfl⟩
       rw [Scheme.Hom.comp_apply]
-      exact x.2)
+      exact x.property)
   have hq (a : J) : q a ≫ ι a = (W a).ι ≫ pullback.fst s π := IsOpenImmersion.lift_fac _ _ _
   have hW (a : J) : IsPullback (q a) ((W a).ι ≫ pullback.snd s π) (ι a ≫ s) π :=
     (IsOpenImmersion.isPullback (q a) (W a).ι (ι a) (pullback.fst s π) (hq a).symm

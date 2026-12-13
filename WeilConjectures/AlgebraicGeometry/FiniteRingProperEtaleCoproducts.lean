@@ -39,6 +39,12 @@ open CategoryTheory Limits ZeroObject
 open scoped CategoryTheory.Functor
 namespace AlgebraicGeometry.Etale
 
+/-- Coproducts of étale sheaves of modules (stated directly: the search times out). -/
+local instance hasColimitsOfShape_discrete_etaleModuleSheaf (Λ : Type (u + 1)) [Ring Λ]
+    (X : Scheme.{u}) (I : Type (u + 1)) :
+    HasColimitsOfShape (Discrete I) (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
+  Sheaf.instHasColimitsOfShape
+
 private theorem isZero_derivedSections_of_subsingleton_H {X : Scheme.{u}}
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) (q : ℕ)
     (h : Subsingleton (Sheaf.H F q)) :

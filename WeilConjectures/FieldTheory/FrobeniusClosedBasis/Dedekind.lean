@@ -55,7 +55,7 @@ theorem exists_valuations_of_transcendental (y : E) (hy : Transcendental k y)
     (faithfulSMul_iff_algebraMap_injective _ _).2 fun a b hab ↦
       transcendental_iff_injective.1 hy (by rw [← halg, ← halg, hab])
   have : IsFractionRing k[X] k⟮y⟯ := IsFractionRing.of_field _ _ fun z ↦ by
-    obtain ⟨r, s, hrs⟩ := (mem_adjoin_simple_iff k (z : E)).1 z.2
+    obtain ⟨r, s, hrs⟩ := (mem_adjoin_simple_iff k (z : E)).1 z.property
     exact ⟨r, s, Subtype.ext (by rw [hrs, IntermediateField.coe_div, halg, halg])⟩
   have := integralClosure.isDedekindDomain k[X] k⟮y⟯ E
   have := integralClosure.isFractionRing_of_finite_extension (A := k[X]) k⟮y⟯ E
@@ -74,7 +74,7 @@ theorem exists_valuations_of_transcendental (y : E) (hy : Transcendental k y)
       simpa using hc
     exact le_antisymm (hle _ (hc' c)) ((inv_le_one₀ hpos).1 h2)
   · obtain ⟨a, rfl⟩ := IsDedekindDomain.HeightOneSpectrum.mem_integers_of_valuation_le_one E f hf
-    have ha : IsIntegral k[X] (algebraMap (integralClosure k[X] E) E a) := a.2
+    have ha : IsIntegral k[X] (algebraMap (integralClosure k[X] E) E a) := a.property
     rw [minpoly.isIntegrallyClosed_eq_field_fractions' k⟮y⟯ ha, coeff_map]
     exact ⟨_, halg _⟩
 

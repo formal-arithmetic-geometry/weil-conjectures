@@ -43,8 +43,8 @@ theorem koszulRegularImmersion_self_ext_exterior
     {Z Y : Scheme.{u}} (i : Z ⟶ Y)
     [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]
     [IsClosedImmersion i] (V : Z.Opens) (n : ℕ)
-    (hregular : ∀ z : Z, z ∈ V → ∃ U : Y.affineOpens, i z ∈ U.1 ∧
-      ∃ (m : ℕ) (f : Fin m → Γ(Y, U.1)),
+    (hregular : ∀ z : Z, z ∈ V → ∃ U : Y.affineOpens, i z ∈ U.val ∧
+      ∃ (m : ℕ) (f : Fin m → Γ(Y, U.val)),
         Ideal.span (Set.range f) = i.ker.ideal U ∧
           RingTheory.Sequence.IsKoszulRegular f) :
     let B := (Scheme.Modules.pushforward i).obj (SheafOfModules.unit Z.ringCatSheaf)
@@ -67,7 +67,7 @@ theorem koszulRegularImmersion_self_ext_exterior
   have : IsIso φ := by
     apply Scheme.Modules.isIso_of_bijective_stalkLinearMap
     intro z
-    obtain ⟨U, hzU, m, f, hf, hreg⟩ := hregular z.1 z.2
+    obtain ⟨U, hzU, m, f, hf, hreg⟩ := hregular z.val z.property
     obtain ⟨⟨bT⟩, ⟨bE⟩⟩ :=
       koszulRegularImmersion_self_ext_stalk_bases i V n z U hzU m f hf hreg
     let := Module.Finite.of_basis bT

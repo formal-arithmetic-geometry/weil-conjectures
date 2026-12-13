@@ -446,11 +446,11 @@ theorem Family.IsCanonical.pullbackCompatibility (k : Type u) [Field k]
     [g.IsOver (Spec (.of k))] {family : Family l Y} {family' : Family l Y'}
     (_h : family.IsCanonical l Y) (_h' : family'.IsCanonical l Y') :
     (∀ E : PadicAlgCl.FiniteIntermediateField l,
-      Nonempty (PullbackCompatibility (Profinite.padicIntegersRingObj.{u} l E.1) g
+      Nonempty (PullbackCompatibility (Profinite.padicIntegersRingObj.{u} l E.val) g
         (fun X ↦ spIntegralTwist X l E) (family.integral E) (family'.integral E)
         (spIntegralComparison (baseP g) l E) (spIntegralComparison (baseW g) l E))) ∧
     (∀ E : PadicAlgCl.FiniteIntermediateField l,
-      Nonempty (PullbackCompatibility (Profinite.continuousMapRingObj.{u} E.1) g
+      Nonempty (PullbackCompatibility (Profinite.continuousMapRingObj.{u} E.val) g
         (fun X ↦ spRationalTwist X l E) (family.rational E) (family'.rational E)
         (rationalTwistComparison l k (projectiveLineToSpec k Y') (projectiveLineToSpec k Y)
           (baseP g) E)

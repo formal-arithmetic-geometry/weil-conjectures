@@ -48,13 +48,13 @@ theorem scheme_clopen_idempotent (X : Scheme.{u}) :
       IsClosed (idempotentOpen e) ∧
       idempotentOpen (1 - e) = (idempotentOpen e)ᶜ) ∧
     (Function.Injective (fun (e : {e : Γ(X, ⊤) // IsIdempotentElem e}) ↦
-      idempotentOpen e.1) ∧
+      idempotentOpen e.val) ∧
       (∀ (U : Set X), IsOpen U ∧ IsClosed U → ∃ e : Γ(X, ⊤),
         IsIdempotentElem e ∧ idempotentOpen e = U)) ∧
     (∀ (U : {U : Set X // IsOpen U ∧ IsClosed U}), ∃! (e : Γ(X, ⊤)),
       IsIdempotentElem e ∧
-      (∀ x : X, x ∈ U.1 → X.presheaf.Γgerm x e = 1) ∧
-      (∀ x : X, x ∉ U.1 → X.presheaf.Γgerm x e = 0)) ∧
+      (∀ x : X, x ∈ U.val → X.presheaf.Γgerm x e = 1) ∧
+      (∀ x : X, x ∉ U.val → X.presheaf.Γgerm x e = 0)) ∧
     (∀ {Y : Scheme.{u}} (g : Y ⟶ X) (e : Γ(X, ⊤)), IsIdempotentElem e →
       IsIdempotentElem (g.appTop e) ∧
       idempotentOpen (g.appTop e) = g.base ⁻¹' idempotentOpen e) := by
@@ -77,15 +77,15 @@ theorem scheme_clopen_idempotent (X : Scheme.{u}) :
     ext x
     rcases values e he x with h | h <;> simp [idempotentOpen, h]
   have inj : Function.Injective
-      (fun (e : {e : Γ(X, ⊤) // IsIdempotentElem e}) ↦ idempotentOpen e.1) := by
+      (fun (e : {e : Γ(X, ⊤) // IsIdempotentElem e}) ↦ idempotentOpen e.val) := by
     intro e f h
     apply Subtype.ext
     apply ext
     intro x
     have hx := Set.ext_iff.mp h x
-    change (X.presheaf.Γgerm x e.1 ≠ 0 ↔ X.presheaf.Γgerm x f.1 ≠ 0) at hx
-    rcases values e.1 e.2 x with he | he <;>
-      rcases values f.1 f.2 x with hf | hf
+    change (X.presheaf.Γgerm x e.val ≠ 0 ↔ X.presheaf.Γgerm x f.val ≠ 0) at hx
+    rcases values e.val e.property x with he | he <;>
+      rcases values f.val f.property x with hf | hf
     · exact he.trans hf.symm
     · exact False.elim ((hx.mpr (hf ▸ one_ne_zero)) (he ▸ rfl))
     · exact False.elim ((hx.mp (he ▸ one_ne_zero)) (hf ▸ rfl))
@@ -139,7 +139,7 @@ theorem scheme_clopen_idempotent (X : Scheme.{u}) :
     simp only [idempotentOpen, Set.mem_ofPred_eq, hg]
     split_ifs with hx <;> simp [hx]
   · intro U
-    obtain ⟨e, he, hg⟩ := exists_section U.1 U.2
+    obtain ⟨e, he, hg⟩ := exists_section U.val U.property
     refine ⟨e, ⟨he, ?_, ?_⟩, ?_⟩
     · intro x hx
       simp [hg, hx]
@@ -148,7 +148,7 @@ theorem scheme_clopen_idempotent (X : Scheme.{u}) :
     · intro f hf
       apply ext
       intro x
-      by_cases hx : x ∈ U.1
+      by_cases hx : x ∈ U.val
       · rw [hf.2.1 x hx, hg, ite_eq_left hx]
       · rw [hf.2.2 x hx, hg, ite_eq_right hx]
   · intro Y g e he

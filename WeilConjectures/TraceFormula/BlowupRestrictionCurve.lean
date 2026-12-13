@@ -98,7 +98,7 @@ lemma range_puncturedSpec_subset
     exact ⟨hf, hg⟩
   have hm : maximalIdeal R ≤ q.asIdeal :=
     hfg.trans ((Ideal.radical_mono hspan).trans q.isPrime.radical.le)
-  refine p.2 (show p.val = IsLocalRing.closedPoint _ from ?_)
+  refine p.property (show p.val = IsLocalRing.closedPoint _ from ?_)
   refine PrimeSpectrum.ext (le_antisymm (IsLocalRing.le_maximalIdeal p.val.isPrime.ne_top) ?_)
   intro a ha
   obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective a

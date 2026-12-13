@@ -131,6 +131,10 @@ commute with direct sums indexed by `Type (u + 1)`. -/
 lemma preservesColimitsOfShape_discrete_rightDerived_lowerStar_ab (B : Type (u + 1)) (q : ℕ) :
     PreservesColimitsOfShape (Discrete B) (((f)_*[Ab.{u + 1}]).rightDerived q) :=
   have := preservesColimitsOfShape_rightDerived_lowerStar f (Finset (Discrete B)) q
+  have : HasColimitsOfShape (Discrete B) (Sheaf (ProEt.topology X) Ab.{u + 1}) :=
+    Sheaf.instHasColimitsOfShape
+  have : HasColimitsOfShape (Discrete B) (Sheaf (ProEt.topology Y) Ab.{u + 1}) :=
+    Sheaf.instHasColimitsOfShape
   preservesColimitsOfShape_discrete_of_preservesFiniteCoproducts _
 
 omit [IsCommMonObj Λ] in

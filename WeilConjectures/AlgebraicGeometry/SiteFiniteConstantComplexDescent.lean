@@ -200,9 +200,9 @@ theorem exists_local_constant_complex_of_constant_terms
   classical
   let φ (q : ℤ) := (e q).inv ≫ P.d q (q + 1) ≫ (e (q + 1)).hom
   let ι := ↥(Finset.Icc a b)
-  let (q : ι) : Module.Finite B (M q.1) := hfinite q.1
+  let (q : ι) : Module.Finite B (M q.val) := hfinite q.val
   obtain ⟨S, hS, h⟩ := exists_sieve_overMap_maps J B T
-    (fun q : ι ↦ M q.1) (fun q : ι ↦ M (q.1 + 1)) (fun q ↦ φ q.1)
+    (fun q : ι ↦ M q.val) (fun q : ι ↦ M (q.val + 1)) (fun q ↦ φ q.val)
   refine ⟨S, hS, fun U f hf ↦ ?_⟩
   let R := J.overMapPullback (ModuleCat.{u} B) f
   let A := (R.mapHomologicalComplex (ComplexShape.up ℤ)).obj P

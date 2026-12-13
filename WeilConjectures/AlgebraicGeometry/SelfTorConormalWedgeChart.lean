@@ -36,16 +36,16 @@ theorem exists_selfTor_conormal_wedge_chart
     (n : ℕ) (U : Y.affineOpens) :
     let N := (Scheme.Modules.tensorPullback i).obj i.ker.toModules
     let E := Scheme.Modules.exteriorPower N n
-    let M := conormalExteriorModule (Γ(Y, U.1) : Type u) (i.ker.ideal U) n
-    let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom ⋙
-      Scheme.Modules.pushforward U.1.ι ⋙ Scheme.Modules.tensorPullback i
-    ∃ s : E.over (i ⁻¹ᵁ U.1) ≅ (T.obj M).over (i ⁻¹ᵁ U.1),
-      ∀ b : Fin n → i.ker.toModules.val.obj (op U.1),
-        s.hom.val.app (op (Over.mk (𝟙 (i ⁻¹ᵁ U.1))))
-            (Scheme.Modules.wedge (M := N) (r := n) (U := (i ⁻¹ᵁ U.1))
+    let M := conormalExteriorModule (Γ(Y, U.val) : Type u) (i.ker.ideal U) n
+    let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom ⋙
+      Scheme.Modules.pushforward U.val.ι ⋙ Scheme.Modules.tensorPullback i
+    ∃ s : E.over (i ⁻¹ᵁ U.val) ≅ (T.obj M).over (i ⁻¹ᵁ U.val),
+      ∀ b : Fin n → i.ker.toModules.val.obj (op U.val),
+        s.hom.val.app (op (Over.mk (𝟙 (i ⁻¹ᵁ U.val))))
+            (Scheme.Modules.wedge (M := N) (r := n) (U := (i ⁻¹ᵁ U.val))
               (fun j ↦ ((Classical.choose
                 (Scheme.Modules.exists_tensorPullbackAdjunction i)).unit.app
-                  i.ker.toModules).val.app (op U.1) (b j))) =
+                  i.ker.toModules).val.app (op U.val) (b j))) =
           selfTorAffineSection i U M (selfTorIdealWedge i U n b) := by
   obtain ⟨e, he⟩ := exists_selfTor_conormal_wedge_chart_section_equiv i n U
   obtain ⟨s, hs⟩ := exists_selfTor_conormal_wedge_chart_from_sections i n U e

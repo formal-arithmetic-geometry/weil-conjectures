@@ -70,7 +70,7 @@ theorem etale_limit_affine_stage_eventual_zero_tail
       ∃ (j : I) (f : i ⟶ j), (H.map f).hom x = 0  := by
   intro i hi x hx
   let J := Set.Ici i₀
-  let t : J ⥤ I := (Subtype.mono_coe (· ∈ Set.Ici i₀)).functor
+  let t : J ⥤ I := (Subtype.val_monotone (· ∈ Set.Ici i₀)).functor
   let : Nonempty J := ⟨⟨i₀, le_rfl⟩⟩
   let : IsDirected J (· ≤ ·) := ⟨fun a b ↦ by
     obtain ⟨k, ha, hb⟩ := exists_ge_ge a.val b.val

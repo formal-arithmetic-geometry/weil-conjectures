@@ -77,12 +77,12 @@ private theorem additive_affine_derived_vanishing (X : Scheme.{u})
 
 private theorem cechEvaluation_preservesFiniteLimits (X : Scheme.{u})
     {ι : Type u} (U : ι → X.Opens) (n : ℕ) :
-    PreservesFiniteLimits (cechComplexFunctor (A := AddCommGrpCat.{u + 1}) U ⋙
+    PreservesFiniteLimits (cechComplexFunctor.{u} (A := AddCommGrpCat.{u + 1}) U ⋙
       HomologicalComplex.eval _ (.up ℕ) n) := by
   let V := (Limits.FormalCoproduct.mk _ U).cech.obj (op (SimplexCategory.mk n))
   let T : Discrete V.I ⥤ X.Opensᵒᵖ :=
     Discrete.functor (fun t ↦ op (V.obj t))
-  let F := cechComplexFunctor (A := AddCommGrpCat.{u + 1}) U ⋙
+  let F := cechComplexFunctor.{u} (A := AddCommGrpCat.{u + 1}) U ⋙
     HomologicalComplex.eval _ (.up ℕ) n
   let L := (Functor.whiskeringLeft _ _ AddCommGrpCat.{u + 1}).obj T ⋙ lim
   let e : F ≅ L := NatIso.ofComponents (fun P ↦ Pi.isoLimit (T ⋙ P)) (by
@@ -128,7 +128,7 @@ private noncomputable def coefficient_sections_kernel (X : Scheme.{u})
     (Functor.whiskeringLeft _ _ AddCommGrpCat.{u + 1}).obj
       (additiveCechOpenInclusion X).op ⋙ cechComplexFunctor U ⋙
         HomologicalComplex.eval _ (.up ℕ) n
-  have : PreservesFiniteLimits (cechComplexFunctor (A := AddCommGrpCat.{u + 1}) U ⋙
+  have : PreservesFiniteLimits (cechComplexFunctor.{u} (A := AddCommGrpCat.{u + 1}) U ⋙
       HomologicalComplex.eval _ (.up ℕ) n) := cechEvaluation_preservesFiniteLimits X U n
   have : PreservesFiniteLimits E := inferInstance
   have hk := KernelFork.mapIsLimit _ I.isLimitKernelFork E

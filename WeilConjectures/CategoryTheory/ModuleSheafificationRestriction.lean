@@ -7,6 +7,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
 public import WeilConjectures.CategoryTheory.ModuleSheafificationLocalIso
 import Mathlib.Algebra.Category.ModuleCat.Sheaf.Localization
+public import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
 
 /-! # Module sheafification and restriction along a morphism of sites
 

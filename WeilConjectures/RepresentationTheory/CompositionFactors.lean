@@ -44,7 +44,7 @@ variable {k : Type*} [Field k] {W : Type*} [Group W] {V : Type*} [AddCommGroup V
 `0 = F 0 ⋖ F 1 ⋖ ⋯ ⋖ F n = ρ`; its factors are the `F (i + 1) / F i`. -/
 def ofChain {n : ℕ} {F : ℕ → Subrepresentation ρ} (h0 : F 0 = ⊥) (hn : F n = ⊤)
     (hF : ∀ i < n, F i ⋖ F (i + 1)) : ρ.CompositionSeries where
-  series := { length := n, toFun := fun i ↦ F i, step := fun i ↦ hF i i.2 }
+  series := { length := n, toFun := fun i ↦ F i, step := fun i ↦ hF i i.isLt }
   head_eq := by simpa [RelSeries.head] using h0
   last_eq := by simpa [RelSeries.last] using hn
 
@@ -201,7 +201,7 @@ theorem le_iSup_of_isInternal {ι : Type*} [Finite ι] [DecidableEq ι]
   have hproj (g : W) (v : V) (a : ι) : ((e.symm (ρ g v)) a : V) = ρ g (e.symm v a) := by
     set x := e.symm v
     let y : DirectSum ι fun a ↦ M a := DFinsupp.equivFunOnFintype.symm fun b ↦
-      ⟨ρ g (x b), (Vs b).apply_mem_toSubmodule g (x b).2⟩
+      ⟨ρ g (x b), (Vs b).apply_mem_toSubmodule g (x b).property⟩
     have hy : e y = ρ g v := by
       rw [hsum, ← e.apply_symm_apply v, hsum, map_sum]
       rfl
@@ -212,7 +212,7 @@ theorem le_iSup_of_isInternal {ι : Type*} [Finite ι] [DecidableEq ι]
   refine Submodule.sum_mem _ fun a _ ↦ ?_
   by_cases ha : Nonempty (S.toRepresentation.Equiv (Vs a).toRepresentation)
   · exact (le_iSup₂ (f := fun a (_ : Nonempty (S.toRepresentation.Equiv
-      (Vs a).toRepresentation)) ↦ Vs a) a ha : _) (e.symm v a).2
+      (Vs a).toRepresentation)) ↦ Vs a) a ha : _) (e.symm v a).property
   · let f : S.toRepresentation.IntertwiningMap (Vs a).toRepresentation :=
       ⟨DirectSum.component k ι (fun a ↦ M a) a ∘ₗ e.symm.toLinearMap ∘ₗ S.toSubmodule.subtype,
         fun g ↦ by
@@ -254,7 +254,7 @@ theorem exists_compositionSeries_of_iSupIndep {t : ℕ} {Vs : Fin t → Subrepre
   · simp only [F]
     rw [← htop]
     exact le_antisymm (iSup₂_le fun j _ ↦ le_iSup Vs j)
-      (iSup_le fun j ↦ le_iSup₂ (f := fun (j : Fin t) (_ : (j : ℕ) < t) ↦ Vs j) j j.2)
+      (iSup_le fun j ↦ le_iSup₂ (f := fun (j : Fin t) (_ : (j : ℕ) < t) ↦ Vs j) j j.isLt)
   · have hle : F i ≤ F (i + 1) := by
       rw [show i + 1 = ((⟨i, hi⟩ : Fin t) : ℕ) + 1 from rfl, hsucc ⟨i, hi⟩]
       exact le_sup_left

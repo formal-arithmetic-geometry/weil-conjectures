@@ -33,9 +33,9 @@ private theorem principal_localization_zero
     (g : HomogeneousLocalization.Away 𝒜 f) (z : LocalizedModule.Away f A)
     (hz : ∀ p : basicOpen 𝒜 f,
       let F := IsLocalization.map (M := Submonoid.powers f)
-        (T := p.1.asHomogeneousIdeal.toIdeal.primeCompl)
-        (Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) (RingHom.id A)
-        (Submonoid.powers_le.mpr p.2)
+        (T := p.val.asHomogeneousIdeal.toIdeal.primeCompl)
+        (Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) (RingHom.id A)
+        (Submonoid.powers_le.mpr p.property)
       IsUnit (F (algebraMap (HomogeneousLocalization.Away 𝒜 f)
         (LocalizedModule.Away f A) g)) → F z = 0) :
     LocalizedModule.mkLinearMap (Submonoid.powers g) (LocalizedModule.Away f A) z = 0 := by
@@ -47,14 +47,14 @@ private theorem principal_localization_zero
     apply basicOpen_localization_detection 𝒜 (f * g.num) (b + g.deg)
       (by omega) (SetLike.mul_mem_graded hf g.num_mem_deg) _ 0
     intro p
-    have hfp : f ∉ p.1.asHomogeneousIdeal.toIdeal := fun h ↦
-      p.2 (p.1.asHomogeneousIdeal.toIdeal.mul_mem_right g.num h)
-    have hgp : g.num ∉ p.1.asHomogeneousIdeal.toIdeal := fun h ↦
-      p.2 (p.1.asHomogeneousIdeal.toIdeal.mul_mem_left f h)
-    let p' : basicOpen 𝒜 f := ⟨p.1, hfp⟩
+    have hfp : f ∉ p.val.asHomogeneousIdeal.toIdeal := fun h ↦
+      p.property (p.val.asHomogeneousIdeal.toIdeal.mul_mem_right g.num h)
+    have hgp : g.num ∉ p.val.asHomogeneousIdeal.toIdeal := fun h ↦
+      p.property (p.val.asHomogeneousIdeal.toIdeal.mul_mem_left f h)
+    let p' : basicOpen 𝒜 f := ⟨p.val, hfp⟩
     let F := IsLocalization.map (M := Submonoid.powers f) (S := M)
-      (T := p.1.asHomogeneousIdeal.toIdeal.primeCompl)
-      (Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) (RingHom.id A)
+      (T := p.val.asHomogeneousIdeal.toIdeal.primeCompl)
+      (Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) (RingHom.id A)
       (Submonoid.powers_le.mpr hfp)
     have hden : q g.den * g.val = q g.num := by
       simpa only [Algebra.smul_def] using g.den_smul_val
@@ -62,12 +62,12 @@ private theorem principal_localization_zero
       have hnum : IsUnit (F (q g.num)) := by
         rw [IsLocalization.map_eq, RingHom.id_apply]
         exact IsLocalization.map_units
-          (M := p.1.asHomogeneousIdeal.toIdeal.primeCompl) _ ⟨g.num, hgp⟩
+          (M := p.val.asHomogeneousIdeal.toIdeal.primeCompl) _ ⟨g.num, hgp⟩
       have heq := congrArg F hden
       rw [map_mul] at heq
       exact (IsUnit.mul_iff.mp (heq.symm ▸ hnum)).2
     have hz' : F z = 0 := hz p' hu
-    have hap : algebraMap A (Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) a = 0 := by
+    have hap : algebraMap A (Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) a = 0 := by
       have h := congrArg F hrep
       rw [map_mul, hz', zero_mul, IsLocalization.map_eq, RingHom.id_apply] at h
       exact h.symm
@@ -116,13 +116,13 @@ theorem twist_localOverlap_pointwise
       (LocalizedModule.Away f A))
     (hlocal : ∀ (i : Fin n) (p : basicOpen 𝒜 f),
       let F := IsLocalization.map (M := Submonoid.powers f)
-        (T := p.1.asHomogeneousIdeal.toIdeal.primeCompl)
-        (Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) (RingHom.id A)
-        (Submonoid.powers_le.mpr p.2)
+        (T := p.val.asHomogeneousIdeal.toIdeal.primeCompl)
+        (Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) (RingHom.id A)
+        (Submonoid.powers_le.mpr p.property)
       IsUnit (F (algebraMap (HomogeneousLocalization.Away 𝒜 f)
         (LocalizedModule.Away f A) (g i))) →
       ∃ e : LocalizedModule.Away (g i) (LocalizedModule.Away f A) →+
-          Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal,
+          Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal,
         (∀ z : LocalizedModule.Away f A,
           e (LocalizedModule.mkLinearMap (Submonoid.powers (g i))
             (LocalizedModule.Away f A) z) = F z) ∧
@@ -130,7 +130,7 @@ theorem twist_localOverlap_pointwise
           (x : LocalizedModule.Away (g i) (LocalizedModule.Away f A)),
           e (a • x) = F (algebraMap (HomogeneousLocalization.Away 𝒜 f)
             (LocalizedModule.Away f A) a) * e x) ∧
-        e (t i) = (s.1 p).1)
+        e (t i) = (s.val p).val)
     (i j : Fin n) :
       let ρ := fun (a h : HomogeneousLocalization.Away 𝒜 f) (ha : a ∣ h) ↦
         IsLocalizedModule.lift (Submonoid.powers a)
@@ -162,9 +162,9 @@ theorem twist_localOverlap_pointwise
     dsimp only
     intro hu
     let F := IsLocalization.map (M := Submonoid.powers f) (S := M)
-      (T := p.1.asHomogeneousIdeal.toIdeal.primeCompl)
-      (Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) (RingHom.id A)
-      (Submonoid.powers_le.mpr p.2)
+      (T := p.val.asHomogeneousIdeal.toIdeal.primeCompl)
+      (Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) (RingHom.id A)
+      (Submonoid.powers_le.mpr p.property)
     have hui : IsUnit (F (algebraMap B M (g i))) := by
       have hu' : IsUnit (F (algebraMap B M (g i)) * F (algebraMap B M (g j))) := by
         simpa only [map_mul] using hu
@@ -175,9 +175,9 @@ theorem twist_localOverlap_pointwise
       exact (IsUnit.mul_iff.mp hu').2
     obtain ⟨ei, hei, hsi, hti⟩ := hlocal i p hui
     obtain ⟨ej, hej, hsj, htj⟩ := hlocal j p huj
-    have hFx : F x = F (algebraMap B M (d : B)) * (s.1 p).1 := by
+    have hFx : F x = F (algebraMap B M (d : B)) * (s.val p).val := by
       rw [← hei x, ← hx, hsi, hti]
-    have hFy : F y = F (algebraMap B M (e : B)) * (s.1 p).1 := by
+    have hFy : F y = F (algebraMap B M (e : B)) * (s.val p).val := by
       rw [← hej y, ← hy, hsj, htj]
     change F ((e : B) • x - (d : B) • y) = 0
     simp only [map_sub, Algebra.smul_def, map_mul, hFx, hFy]
@@ -218,16 +218,16 @@ theorem twist_localOverlap_compatibility
     ∀ (n : ℕ) (g : Fin n → B) (t : ∀ i : Fin n, LocalizedModule.Away (g i) M),
       (∀ (i : Fin n) (p : basicOpen 𝒜 f),
       let F := IsLocalization.map (M := Submonoid.powers f)
-        (T := p.1.asHomogeneousIdeal.toIdeal.primeCompl)
-        (Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) (RingHom.id A)
-        (Submonoid.powers_le.mpr p.2)
+        (T := p.val.asHomogeneousIdeal.toIdeal.primeCompl)
+        (Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) (RingHom.id A)
+        (Submonoid.powers_le.mpr p.property)
       IsUnit (F (algebraMap B (Localization.Away f) (g i))) →
       ∃ e : LocalizedModule.Away (g i) M →+
-          Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal,
+          Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal,
         (∀ z : M, e (LocalizedModule.mkLinearMap (Submonoid.powers (g i)) M z) = F z) ∧
         (∀ (a : B) (x : LocalizedModule.Away (g i) M),
           e (a • x) = F (algebraMap B (Localization.Away f) a) * e x) ∧
-        e (t i) = (s.1 p).1) →
+        e (t i) = (s.val p).val) →
       let ρ := fun (a h : B) (ha : a ∣ h) ↦
         IsLocalizedModule.lift (Submonoid.powers a)
           (LocalizedModule.mkLinearMap (Submonoid.powers a) M)

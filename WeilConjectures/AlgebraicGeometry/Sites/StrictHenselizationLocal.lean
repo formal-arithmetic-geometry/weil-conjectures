@@ -54,19 +54,19 @@ noncomputable def strictHenselizationEval : strictHenselization s ⟶ CommRingCa
   colimit.desc (strictHenselizationDiagram s)
     { pt := CommRingCat.of Ω
       ι :=
-        { app x := Scheme.Γ.map (x.unop.obj.2.left).op ≫ (Scheme.ΓSpecIso (.of Ω)).hom
+        { app x := Scheme.Γ.map (x.unop.obj.val.left).op ≫ (Scheme.ΓSpecIso (.of Ω)).hom
           naturality x y f := by
-            have h : y.unop.obj.2.left ≫ f.unop.hom.1.left = x.unop.obj.2.left :=
-              congrArg CommaMorphism.left f.unop.hom.2
-            change Scheme.Γ.map f.unop.hom.1.left.op ≫ Scheme.Γ.map y.unop.obj.2.left.op ≫ _ =
-              (Scheme.Γ.map x.unop.obj.2.left.op ≫ _) ≫ 𝟙 _
+            have h : y.unop.obj.val.left ≫ f.unop.hom.hom.left = x.unop.obj.val.left :=
+              congrArg CommaMorphism.left f.unop.hom.map_val
+            change Scheme.Γ.map f.unop.hom.hom.left.op ≫ Scheme.Γ.map y.unop.obj.val.left.op ≫ _ =
+              (Scheme.Γ.map x.unop.obj.val.left.op ≫ _) ≫ 𝟙 _
             rw [Category.comp_id, ← h, op_comp, Scheme.Γ.map_comp, Category.assoc] } }
 
 set_option backward.isDefEq.respectTransparency false in
 @[reassoc (attr := simp)]
 lemma ι_strictHenselizationEval (x : AffinePointedEtaleNeighborhood s) :
     colimit.ι (strictHenselizationDiagram s) (op x) ≫ strictHenselizationEval s =
-      Scheme.Γ.map (x.obj.2.left).op ≫ (Scheme.ΓSpecIso (.of Ω)).hom :=
+      Scheme.Γ.map (x.obj.val.left).op ≫ (Scheme.ΓSpecIso (.of Ω)).hom :=
   colimit.ι_desc _ _
 
 /-- A pointed étale neighbourhood of `s` given by a ring: an étale morphism `Spec R ⟶ S`
@@ -94,7 +94,7 @@ noncomputable def toAffine : AffinePointedEtaleNeighborhood s :=
     (inferInstance : IsAffine (Spec N.R))⟩
 
 set_option backward.isDefEq.respectTransparency.types false in
-lemma toAffine_left : N.toAffine.obj.2.left = Spec.map N.pt := rfl
+lemma toAffine_left : N.toAffine.obj.val.left = Spec.map N.pt := rfl
 
 /-- The canonical map from the ring of a pointed étale neighbourhood `Spec R` of `s` to the
 strict henselization. -/
@@ -118,7 +118,7 @@ lemma comp_ι {N N' : SpecPointedEtaleNeighborhood s} (u : N.R ⟶ N'.R)
     u ≫ N'.ι = N.ι := by
   let g : (Etale.mk N'.hom : S.Etale) ⟶ Etale.mk N.hom :=
     MorphismProperty.Over.homMk (Spec.map u) hu
-  have hg : (pointSmallEtale s).fiber.map g N'.toAffine.obj.2 = N.toAffine.obj.2 := by
+  have hg : (pointSmallEtale s).fiber.map g N'.toAffine.obj.val = N.toAffine.obj.val := by
     apply CategoryTheory.Over.OverMorphism.ext
     change Spec.map N'.pt ≫ Spec.map u = Spec.map N.pt
     rw [← Spec.map_comp, hu']
@@ -174,8 +174,8 @@ set_option backward.isDefEq.respectTransparency false in
 lemma exists_specPointedEtaleNeighborhood_range_subset (x : AffinePointedEtaleNeighborhood s) :
     ∃ N : SpecPointedEtaleNeighborhood s,
       Set.range (colimit.ι (strictHenselizationDiagram s) (op x)) ⊆ Set.range N.ι := by
-  let y : Spec (CommRingCat.of Ω) ⟶ x.obj.1.left := x.obj.2.left
-  have hyw : y ≫ x.obj.1.hom = s := CategoryTheory.Over.w x.obj.2
+  let y : Spec (CommRingCat.of Ω) ⟶ x.obj.obj.left := x.obj.val.left
+  have hyw : y ≫ x.obj.obj.hom = s := CategoryTheory.Over.w x.obj.val
   obtain ⟨R, j, hj, hmem, -⟩ := exists_affine_mem_range_and_range_subset
     (x := y default) (U := ⊤) trivial
   have hsub : Set.range y ⊆ Set.range j := by
@@ -185,12 +185,12 @@ lemma exists_specPointedEtaleNeighborhood_range_subset (x : AffinePointedEtaleNe
   have hspec : Spec.map (Spec.preimage (IsOpenImmersion.lift j y hsub)) =
     IsOpenImmersion.lift j y hsub := Spec.map_preimage _
   have hw : Spec.map (Spec.preimage (IsOpenImmersion.lift j y hsub)) ≫
-      (j ≫ x.obj.1.hom) = s := by
+      (j ≫ x.obj.obj.hom) = s := by
     rw [hspec, ← Category.assoc, hl, hyw]
   let N : SpecPointedEtaleNeighborhood s :=
-    ⟨R, j ≫ x.obj.1.hom, inferInstance, Spec.preimage (IsOpenImmersion.lift j y hsub), hw⟩
-  let g : (Etale.mk N.hom : S.Etale) ⟶ x.obj.1 := MorphismProperty.Over.homMk j rfl
-  have hg : (pointSmallEtale s).fiber.map g N.toAffine.obj.2 = x.obj.2 := by
+    ⟨R, j ≫ x.obj.obj.hom, inferInstance, Spec.preimage (IsOpenImmersion.lift j y hsub), hw⟩
+  let g : (Etale.mk N.hom : S.Etale) ⟶ x.obj.obj := MorphismProperty.Over.homMk j rfl
+  have hg : (pointSmallEtale s).fiber.map g N.toAffine.obj.val = x.obj.val := by
     apply CategoryTheory.Over.OverMorphism.ext
     change Spec.map (Spec.preimage (IsOpenImmersion.lift j y hsub)) ≫ j = y
     rw [hspec, hl]
@@ -410,18 +410,18 @@ set_option backward.isDefEq.respectTransparency false in
 lemma spec_map_strictHenselizationEval_comp_strictLocalizationCone_π_app
     (x : AffinePointedEtaleNeighborhood s) :
     Spec.map (strictHenselizationEval s) ≫ (strictLocalizationCone s).π.app x =
-      x.obj.2.left := by
-  let y : Spec (CommRingCat.of Ω) ⟶ x.obj.1.left := x.obj.2.left
+      x.obj.val.left := by
+  let y : Spec (CommRingCat.of Ω) ⟶ x.obj.obj.left := x.obj.val.left
   have hy : Spec.map (Scheme.Γ.map y.op ≫ (Scheme.ΓSpecIso (.of Ω)).hom) =
-      y ≫ x.obj.1.left.toSpecΓ := by
+      y ≫ x.obj.obj.left.toSpecΓ := by
     rw [Spec.map_comp, SpecMap_ΓSpecIso_hom, Scheme.Γ_map_op, Scheme.toSpecΓ_naturality]
   rw [strictLocalizationCone_π_app]
   change Spec.map (strictHenselizationEval s) ≫
     Spec.map (colimit.ι (strictHenselizationDiagram s) (op x)) ≫
-      inv x.obj.1.left.toSpecΓ = y
+      inv x.obj.obj.left.toSpecΓ = y
   rw [← Spec.map_comp_assoc, ι_strictHenselizationEval]
   change Spec.map (Scheme.Γ.map y.op ≫ (Scheme.ΓSpecIso (.of Ω)).hom) ≫
-    inv x.obj.1.left.toSpecΓ = y
+    inv x.obj.obj.left.toSpecΓ = y
   rw [hy, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
 
 set_option backward.isDefEq.respectTransparency false in
@@ -430,18 +430,18 @@ set_option backward.isDefEq.respectTransparency false in
 lemma spec_map_strictHenselizationEval_comp_strictLocalizationToBase :
     Spec.map (strictHenselizationEval s) ≫ strictLocalizationToBase s = s := by
   obtain ⟨x⟩ := IsCofiltered.nonempty (C := AffinePointedEtaleNeighborhood s)
-  let y : Spec (CommRingCat.of Ω) ⟶ x.obj.1.left := x.obj.2.left
-  have hyw : y ≫ x.obj.1.hom = s := CategoryTheory.Over.w x.obj.2
+  let y : Spec (CommRingCat.of Ω) ⟶ x.obj.obj.left := x.obj.val.left
+  have hyw : y ≫ x.obj.obj.hom = s := CategoryTheory.Over.w x.obj.val
   have hy : Spec.map (Scheme.Γ.map y.op ≫ (Scheme.ΓSpecIso (.of Ω)).hom) =
-      y ≫ x.obj.1.left.toSpecΓ := by
+      y ≫ x.obj.obj.left.toSpecΓ := by
     rw [Spec.map_comp, SpecMap_ΓSpecIso_hom, Scheme.Γ_map_op, Scheme.toSpecΓ_naturality]
   rw [← strictLocalizationCone_π_app_hom s x, strictLocalizationCone_π_app]
   change (Spec.map (strictHenselizationEval s) ≫
     Spec.map (colimit.ι (strictHenselizationDiagram s) (op x)) ≫
-      inv x.obj.1.left.toSpecΓ) ≫ x.obj.1.hom = s
+      inv x.obj.obj.left.toSpecΓ) ≫ x.obj.obj.hom = s
   rw [← Spec.map_comp_assoc, ι_strictHenselizationEval]
   change (Spec.map (Scheme.Γ.map y.op ≫ (Scheme.ΓSpecIso (.of Ω)).hom) ≫
-    inv x.obj.1.left.toSpecΓ) ≫ x.obj.1.hom = s
+    inv x.obj.obj.left.toSpecΓ) ≫ x.obj.obj.hom = s
   rw [hy]
   have key : ∀ {A B C D : Scheme.{u}} (a : A ⟶ B) (t : B ⟶ C) [IsIso t] (h : B ⟶ D),
       (a ≫ t) ≫ inv t ≫ h = a ≫ h := by intros; simp

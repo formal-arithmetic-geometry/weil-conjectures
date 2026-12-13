@@ -511,7 +511,7 @@ representation. -/
 theorem fundamentalRep_geometric (F : WeilSheaf K l X) (hF : F.IsLisse) (u : D.deg.ker) :
     D.fundamentalRep M F hF u = M.rep B.t (F.toLisse hF) (D.geomEquiv.symm u) := by
   simp only [fundamentalRep, MonoidHom.comp_apply, Units.coeHom_apply]
-  rw [Monodromy.DegreeDatum.lift_apply_of_mem_ker _ _ _ _ u.2]
+  rw [Monodromy.DegreeDatum.lift_apply_of_mem_ker _ _ _ _ u.property]
   rfl
 
 /-- On a loop `g` at `t`, the Weil fundamental representation is the monodromy of `g`. -/
@@ -747,7 +747,7 @@ theorem isIrreducible_fundamentalRep [LocallyOfFiniteType (X ↘ Spec (.of K))]
     ((D.fundamentalRep_isContinuousOn M F hF.1 hM).subrepresentation U')
   obtain ⟨f, hf⟩ := D.exists_stalkMap_eq M hM (G := ⟨F, hF.1⟩) (U.subtype ∘ₗ e.toLinearMap)
     fun w v ↦ by
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, he]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, he]
       rfl
   have hinj : Function.Injective (B.stalkMap f.hom Y.property hF.1) := by
     rw [hf]
@@ -901,7 +901,7 @@ theorem exists_isBoundedOn_fundamentalRep_twist (hM : M.IsEquivalenceAt B.t)
     intro φ v
     have h (g : Aut (fiber B.t)) : φ (σ (D.geomHom g) v) =
         φ (D.fundamentalRep M F hF.1 (D.geomHom g) v) := by
-      simp [σ, geomHom_apply, MonoidHom.mem_ker.1 (D.geomEquiv g).2]
+      simp [σ, geomHom_apply, MonoidHom.mem_ker.1 (D.geomEquiv g).property]
     simp_rw [h]
     exact D.fundamentalRep_isContinuousOn M F hF.1 hM φ v
   obtain ⟨Y, e, he⟩ := D.exists_fundamentalRep_linearEquiv M hM _ σ hσ
@@ -914,7 +914,7 @@ theorem exists_isBoundedOn_fundamentalRep_twist (hM : M.IsEquivalenceAt B.t)
   rintro _ ⟨w, -, rfl⟩
   have h := hc _ ⟨w, Set.mem_univ _, rfl⟩
   beta_reduce at h
-  rwa [LinearMap.comp_apply, ← he, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply] at h
+  rwa [LinearMap.comp_apply, ← he, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply] at h
 
 end WeilData
 
@@ -1021,7 +1021,7 @@ lemma toWeilGroupHom_inr (n : Multiplicative ℤ) :
 lemma deg_comp_toWeilGroupHom : D.deg.comp D.toWeilGroupHom = B.weilData.deg := by
   refine SemidirectProduct.hom_ext (MonoidHom.ext fun g ↦ ?_) (MonoidHom.ext fun n ↦ ?_)
   · simp only [MonoidHom.comp_apply, toWeilGroupHom_inl, geomHom_apply]
-    exact (D.geomEquiv g).2.trans (SemidirectProduct.rightHom_inl g).symm
+    exact (D.geomEquiv g).property.trans (SemidirectProduct.rightHom_inl g).symm
   · simp only [MonoidHom.comp_apply, toWeilGroupHom_inr, map_zpow, D.deg_frobLift]
     rw [← ofAdd_zsmul, smul_eq_mul, mul_one, ofAdd_toAdd]
     exact (SemidirectProduct.rightHom_inr n).symm

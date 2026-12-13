@@ -34,14 +34,14 @@ lemma exists_pow_lt_of_pow_eq_zpow {γ δ : Γ₀} (hγ0 : γ ≠ 0) (hγ1 : γ 
     {m : ℤ} (h : δ ^ n = γ ^ m) : ∃ N : ℕ, γ ^ N < δ := by
   refine ⟨m.toNat + 1, lt_of_pow_lt_pow_left₀ n zero_le ?_⟩
   rw [h, ← pow_mul, ← zpow_natCast]
-  refine zpow_lt_zpow_right_of_lt_one₀ (zero_lt_iff.2 hγ0) hγ1 ?_
+  refine zpow_lt_zpow_right_of_lt_one₀ (pos_iff_ne_zero.2 hγ0) hγ1 ?_
   push_cast
   nlinarith [Int.self_le_toNat m]
 
 /-- An integral power `γ ^ m < 1` of `0 < γ < 1` is at most `γ`. -/
 lemma zpow_le_self_of_zpow_lt_one {γ : Γ₀} (hγ0 : γ ≠ 0) (hγ1 : γ < 1) {m : ℤ} (h : γ ^ m < 1) :
     γ ^ m ≤ γ := by
-  have h0 : 0 < γ := zero_lt_iff.2 hγ0
+  have h0 : 0 < γ := pos_iff_ne_zero.2 hγ0
   have hm : 0 < m := by
     by_contra hm
     exact (one_le_zpow_of_nonpos₀ h0 hγ1.le (not_lt.1 hm)).not_gt h
@@ -68,10 +68,10 @@ lemma exists_pow_eq_zpow_of_aeval_eq_zero {K₀ : Subfield F} {γ : Γ₀} (hγ 
       intro h0
       simp only [hx, h0, zero_mul, map_zero] at hv
       exact hi (v.zero_iff.1 hv)
-    obtain ⟨mi, hmi⟩ := hK₀ _ (P.coeff i).2 hci
-    obtain ⟨mi', hmi'⟩ := hK₀ _ (P.coeff i').2 hci'
+    obtain ⟨mi, hmi⟩ := hK₀ _ (P.coeff i).property hci
+    obtain ⟨mi', hmi'⟩ := hK₀ _ (P.coeff i').property hci'
     have hvz : v z ^ (i : ℕ) ≠ 0 := pow_ne_zero _ ((v.ne_zero_iff).2 hz)
-    refine ⟨i' - i, Nat.sub_pos_of_lt hlt, (Nat.sub_le _ _).trans (Nat.lt_succ_iff.1 i'.2),
+    refine ⟨i' - i, Nat.sub_pos_of_lt hlt, (Nat.sub_le _ _).trans (Nat.lt_succ_iff.1 i'.isLt),
       mi - mi', ?_⟩
     rw [zpow_sub₀ hγ, eq_div_iff (zpow_ne_zero _ hγ)]
     refine mul_right_cancel₀ hvz ?_
@@ -115,7 +115,7 @@ theorem exists_uniformizer_of_finiteDimensional {K₀ : Subfield F} (Kst : Inter
   set M := (Module.finrank K₀ Kst).factorial with hM
   have hM0 : 0 < M := Nat.factorial_pos _
   have hγ : v ϖ ≠ 0 := (v.ne_zero_iff).2 hϖ0
-  have hγ0 : 0 < v ϖ := zero_lt_iff.2 hγ
+  have hγ0 : 0 < v ϖ := pos_iff_ne_zero.2 hγ
   have hex : ∃ g : ℕ, 0 < g ∧ ∃ z ∈ Kst, z ≠ 0 ∧ v z ^ M = v ϖ ^ (g : ℤ) :=
     ⟨M, hM0, ϖ, Kst.algebraMap_mem ⟨ϖ, hϖK⟩, hϖ0, by rw [zpow_natCast]⟩
   obtain ⟨hg0, ϖ', hϖ'K, hϖ'0, hϖ'⟩ := Nat.find_spec hex
@@ -126,7 +126,7 @@ theorem exists_uniformizer_of_finiteDimensional {K₀ : Subfield F} (Kst : Inter
     have h1 : 1 ≤ v ϖ' ^ M := one_le_pow₀ (not_lt.1 h)
     rw [hϖ', zpow_natCast] at h1
     exact h1.not_gt (pow_lt_one₀ hγ0.le hϖ1 hg0.ne')
-  refine ⟨ϖ', hϖ'K, zero_lt_iff.2 hv', hlt, fun c hc hc0 ↦ ?_, M, hM0, ?_⟩
+  refine ⟨ϖ', hϖ'K, pos_iff_ne_zero.2 hv', hlt, fun c hc hc0 ↦ ?_, M, hM0, ?_⟩
   · obtain ⟨m, hm⟩ := exists_pow_factorial_eq_zpow Kst hγ hK₀ hc hc0
     have hy : c * ϖ' ^ (-(m / g)) ∈ Kst := mul_mem hc (zpow_mem hϖ'K _)
     have hy0 : c * ϖ' ^ (-(m / g)) ≠ 0 := mul_ne_zero hc0 (zpow_ne_zero _ hϖ'0)

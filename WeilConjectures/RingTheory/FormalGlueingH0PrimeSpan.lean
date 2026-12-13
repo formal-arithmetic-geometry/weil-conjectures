@@ -92,7 +92,7 @@ private theorem tuple_mem_h0_iff {R : Type u} {S : Type v}
   simp only [h0, Submodule.mem_inf, Submodule.mem_iInf, LinearMap.mem_ker,
     LinearMap.sub_apply, sub_eq_zero, LinearMap.comp_apply, LinearMap.fst_apply,
     LinearMap.snd_apply, LinearMap.proj_apply, LocalizedModule.mkLinearMap_apply,
-    LinearEquiv.coe_coe]
+    LinearEquiv.coe_toLinearMap]
   rfl
 
 private theorem canonical_tuple {R : Type u} {S : Type v}

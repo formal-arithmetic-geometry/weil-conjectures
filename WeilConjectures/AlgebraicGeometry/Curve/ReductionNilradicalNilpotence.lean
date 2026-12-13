@@ -25,7 +25,7 @@ namespace AlgebraicGeometry.Scheme
 -/
 theorem exists_nilradical_pow_succ_eq_bot (X : Scheme.{u}) [IsNoetherian X] :
     ∃ n : ℕ, X.nilradical ^ (n + 1) = ⊥ := by
-  have key (x : X) : ∃ (V : X.affineOpens) (N : ℕ), x ∈ V.1 ∧
+  have key (x : X) : ∃ (V : X.affineOpens) (N : ℕ), x ∈ V.val ∧
       X.nilradical.ideal V ^ N = ⊥ := by
     obtain ⟨V, hV, hxV, -⟩ := exists_isAffineOpen_mem_and_subset (x := x) (U := ⊤) trivial
     have := IsLocallyNoetherian.component_noetherian ⟨V, hV⟩
@@ -33,18 +33,18 @@ theorem exists_nilradical_pow_succ_eq_bot (X : Scheme.{u}) [IsNoetherian X] :
     refine ⟨⟨V, hV⟩, N, hxV, ?_⟩
     exact hN
   choose V N hxV hN using key
-  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x ↦ (V x).1 : X → Set X)
-    (fun x ↦ (V x).1.isOpen) (fun x _ ↦ Set.mem_iUnion.2 ⟨x, hxV x⟩)
+  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x ↦ (V x).val : X → Set X)
+    (fun x ↦ (V x).val.isOpen) (fun x _ ↦ Set.mem_iUnion.2 ⟨x, hxV x⟩)
   refine ⟨t.sup N, IdealSheafData.ext_of_iSup_eq_top (fun x : t ↦ V x) ?_ ?_⟩
   · apply top_le_iff.mp
     intro x hx
-    obtain ⟨y, hyt, hxy⟩ : ∃ y ∈ t, x ∈ (V y).1 := by simpa using ht (Set.mem_univ x)
+    obtain ⟨y, hyt, hxy⟩ : ∃ y ∈ t, x ∈ (V y).val := by simpa using ht (Set.mem_univ x)
     exact Opens.mem_iSup.mpr ⟨⟨y, hyt⟩, hxy⟩
   · intro x
     simp only [IdealSheafData.ideal_pow, Pi.pow_apply, IdealSheafData.ideal_bot,
       Pi.bot_apply]
     apply le_bot_iff.mp
     exact (Ideal.pow_le_pow_right
-      ((Finset.le_sup x.2).trans (Nat.le_succ _))).trans (hN x).le
+      ((Finset.le_sup x.property).trans (Nat.le_succ _))).trans (hN x).le
 
 end AlgebraicGeometry.Scheme

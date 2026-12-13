@@ -66,7 +66,7 @@ noncomputable def tensorι {A : Sheaf J CommRingCat.{w}}
       (PresheafOfModules.{w}
         ((sheafCompose J (forget₂ CommRingCat.{w} RingCat.{w})).obj A).obj) :=
     fun _ _ ↦ PresheafOfModules.hasColimitsOfShape _ _
-  have : HasCoproducts.{0} (Modules A) := fun I ↦ by
+  have : HasCoproducts.{0} (Modules A) := .mk fun I ↦ by
     have : HasColimitsOfShape (Discrete I) (PresheafOfModules.{w}
         ((sheafCompose J (forget₂ CommRingCat.{w} RingCat.{w})).obj A).obj) :=
       PresheafOfModules.hasColimitsOfShape _ _
@@ -85,7 +85,7 @@ def totalPure {A : Sheaf J CommRingCat.{w}} (P Q : Complex A)
 
 @[no_expose] private noncomputable instance tensorCoproducts (R : Sheaf J CommRingCat.{w}) :
     HasCoproducts.{0} (Modules R) := by
-  intro I
+  refine .mk fun I ↦ ?_
   have : HasColimitsOfShape (Discrete I) (PresheafOfModules.{w}
       ((sheafCompose J (forget₂ CommRingCat.{w} RingCat.{w})).obj R).obj) :=
     PresheafOfModules.hasColimitsOfShape _ _

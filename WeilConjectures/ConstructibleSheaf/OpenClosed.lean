@@ -144,11 +144,12 @@ def Stratification.ofOpenImmersion (j : U ⟶ X) [IsOpenImmersion j] [QuasiCompa
   haveI := hfin.to_subtype
   let e := (Finite.equivFin ↥(Set.range j.base)ᶜ).symm
   { n := Nat.card ↥(Set.range j.base)ᶜ + 1
-    stratum := Fin.cases (Set.range j.base) fun i ↦ {(e i).1}
+    stratum := Fin.cases (Set.range j.base) fun i ↦ {(e i).val}
     isLocallyClosed_stratum := Fin.cases j.isOpenEmbedding.isOpen_range.isLocallyClosed
-      fun i ↦ (hcl _ (e i).2).isLocallyClosed
+      fun i ↦ (hcl _ (e i).property).isLocallyClosed
     isConstructible_stratum := Fin.cases (j.isConstructible_range)
-      fun i ↦ isConstructible_singleton_of_isOpenImmersion j hfin (e i).2 (hcl _ (e i).2)
+      fun i ↦ isConstructible_singleton_of_isOpenImmersion j hfin (e i).property (hcl _ (e
+          i).property)
     iUnion_stratum_eq_univ := by
       refine Set.eq_univ_of_forall fun x ↦ Set.mem_iUnion.mpr ?_
       by_cases hx : x ∈ Set.range j.base
@@ -164,22 +165,22 @@ def Stratification.ofOpenImmersion (j : U ⟶ X) [IsOpenImmersion j] [QuasiCompa
         | zero => exact absurd rfl hab
         | succ b =>
           simp only [Function.onFun, Fin.cases_zero, Fin.cases_succ]
-          exact Set.disjoint_singleton_right.mpr (e b).2
+          exact Set.disjoint_singleton_right.mpr (e b).property
       | succ a =>
         induction b using Fin.cases with
         | zero =>
           simp only [Function.onFun, Fin.cases_zero, Fin.cases_succ]
-          exact Set.disjoint_singleton_left.mpr (e a).2
+          exact Set.disjoint_singleton_left.mpr (e a).property
         | succ b =>
           have : e a ≠ e b := fun h ↦ hab (by rw [e.injective h])
           simp only [Function.onFun, Fin.cases_succ]
           exact Set.disjoint_singleton.mpr (Subtype.coe_injective.ne this)
-    domain := Fin.cases U fun i ↦ Spec (X.residueField (e i).1)
-    immersion := Fin.cases j fun i ↦ X.fromSpecResidueField (e i).1
+    domain := Fin.cases U fun i ↦ Spec (X.residueField (e i).val)
+    immersion := Fin.cases j fun i ↦ X.fromSpecResidueField (e i).val
     isImmersion := Fin.cases (inferInstanceAs (IsImmersion j)) fun i ↦
-      have := (isClosed_singleton_iff_isClosedImmersion (x := (e i).1)).mp (hcl _ (e i).2)
-      inferInstanceAs (IsImmersion (X.fromSpecResidueField (e i).1))
-    range_immersion := Fin.cases rfl fun i ↦ Scheme.range_fromSpecResidueField (e i).1 }
+      have := (isClosed_singleton_iff_isClosedImmersion (x := (e i).val)).mp (hcl _ (e i).property)
+      inferInstanceAs (IsImmersion (X.fromSpecResidueField (e i).val))
+    range_immersion := Fin.cases rfl fun i ↦ Scheme.range_fromSpecResidueField (e i).val }
 
 end OpenImmersionPoints
 

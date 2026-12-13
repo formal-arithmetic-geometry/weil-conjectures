@@ -60,10 +60,10 @@ for a split monomorphism `f : K ⟶ L` of `𝒪_E`-complexes with `L` derived co
 `𝔽_E ⊗ᴸ f` is invertible, so is `f`. -/
 theorem isIso_of_isSplitMono_of_isIso_extendScalars_map
     {K L : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))} (f : K ⟶ L)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))} (f : K ⟶ L)
     [IsSplitMono f] (hL : derivedCompleteIntegers ℓ E X L)
     (h : IsIso ((Mod.extendScalars (coefficientMap
-      (Profinite.padicIntegersRingObjToResidueField ℓ E.1) X)).leftDerivedFunctor.map f)) :
+      (Profinite.padicIntegersRingObjToResidueField ℓ E.val) X)).leftDerivedFunctor.map f)) :
     IsIso f :=
   isIso_of_derivedCompleteIntegers_of_isIso_extendScalars_map ℓ E f
     (derivedCompleteIntegers_of_isSplitMono f hL) hL h

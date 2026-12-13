@@ -48,17 +48,17 @@ theorem projectiveLine_twist_product_morphism (k : Type u) [Field k] :
       (∀ (n m : ℤ) (U : (Proj (MvPolynomial.homogeneousSubmodule (Fin 2) k)).Opens)
         (s : Γ(Proj.twist (MvPolynomial.homogeneousSubmodule (Fin 2) k) n, U))
         (t : Γ(Proj.twist (MvPolynomial.homogeneousSubmodule (Fin 2) k) m, U)) (x : U),
-        (((μ n m).app U (tmulSection s t)).1 x :
-            Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) =
-          (s.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) * (t.1 x)) := by
+        (((μ n m).app U (tmulSection s t)).val x :
+            Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
+          (s.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) * (t.val x)) := by
   classical
   let 𝒜 := MvPolynomial.homogeneousSubmodule (Fin 2) k
   let product (n m : ℤ) (U : (Proj 𝒜).Opens)
       (s : Γ(Proj.twist 𝒜 n, U)) (t : Γ(Proj.twist 𝒜 m, U)) :
       Γ(Proj.twist 𝒜 (n + m), U) :=
-    ⟨fun x ↦ ⟨s.1 x * t.1 x,
-      HomogeneousLocalization.mul_mem_degreePart (s.1 x).2 (t.1 x).2⟩,
-      ProjectiveSpectrum.Twist.isLocallyFraction_mul rfl s.2 t.2⟩
+    ⟨fun x ↦ ⟨s.val x * t.val x,
+      HomogeneousLocalization.mul_mem_degreePart (s.val x).property (t.val x).property⟩,
+      ProjectiveSpectrum.Twist.isLocallyFraction_mul rfl s.property t.property⟩
   let β (n m : ℤ) (U : (Proj 𝒜).Opensᵒᵖ) :
       Γ(Proj.twist 𝒜 n, U.unop) →ₗ[Γ(Proj 𝒜, U.unop)]
         Γ(Proj.twist 𝒜 m, U.unop) →ₗ[Γ(Proj 𝒜, U.unop)]
@@ -91,6 +91,6 @@ theorem projectiveLine_twist_product_morphism (k : Type u) [Field k] :
   intro n m U s t x
   have h := (hex n m).choose_spec U s t
   exact congrArg (fun z : Γ(Proj.twist 𝒜 (n + m), U) ↦
-    (z.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal)) h
+    (z.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal)) h
 
 end AlgebraicGeometry

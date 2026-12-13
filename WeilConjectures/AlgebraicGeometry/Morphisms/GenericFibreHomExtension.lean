@@ -11,6 +11,7 @@ public import Mathlib.AlgebraicGeometry.Geometrically.Connected
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 public import Mathlib.AlgebraicGeometry.Morphisms.Etale
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
+public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 import WeilConjectures.AlgebraicGeometry.Morphisms.GenericFibreHomExtensionExistence
 import WeilConjectures.AlgebraicGeometry.Morphisms.GenericFibreCoverDensity
 import Mathlib.AlgebraicGeometry.Morphisms.Separated

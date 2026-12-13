@@ -35,12 +35,12 @@ private theorem map_cone_hom_ext {A B : Type*} [Category A] [Abelian A]
   have hid := congrArg F.map (CochainComplex.mappingCone.id_X s q (q + 1) rfl)
   simp only [Functor.map_add, Functor.map_comp] at hid
   calc
-    f = (F.map ((CochainComplex.mappingCone.fst s).1.v q (q + 1) rfl) ≫
+    f = (F.map ((CochainComplex.mappingCone.fst s).val.v q (q + 1) rfl) ≫
           F.map ((CochainComplex.mappingCone.inl s).v (q + 1) q (by omega)) +
         F.map ((CochainComplex.mappingCone.snd s).v q q (add_zero q)) ≫
           F.map ((CochainComplex.mappingCone.inr s).f q)) ≫ f := by
       rw [hid, F.map_id, Category.id_comp]
-    _ = (F.map ((CochainComplex.mappingCone.fst s).1.v q (q + 1) rfl) ≫
+    _ = (F.map ((CochainComplex.mappingCone.fst s).val.v q (q + 1) rfl) ≫
           F.map ((CochainComplex.mappingCone.inl s).v (q + 1) q (by omega)) +
         F.map ((CochainComplex.mappingCone.snd s).v q q (add_zero q)) ≫
           F.map ((CochainComplex.mappingCone.inr s).f q)) ≫ g := by

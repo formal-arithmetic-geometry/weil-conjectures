@@ -69,7 +69,7 @@ lemma isField_of_etale_of_subsingleton {K : Type u} [Field K] (W : (Spec (.of K)
   have : Nontrivial Γ(W.left, ⊤) := (Classical.arbitrary (PrimeSpectrum _)).nontrivial
   refine ⟨exists_pair_ne _, mul_comm, fun {x} hx ↦ ?_⟩
   by_contra hu
-  have hunit : ¬ IsUnit x := fun h ↦ hu ⟨h.unit⁻¹.1, h.mul_val_inv⟩
+  have hunit : ¬ IsUnit x := fun h ↦ hu ⟨h.unit⁻¹.val, h.mul_val_inv⟩
   obtain ⟨m, hm, hxm⟩ := Ideal.exists_le_maximal _ ((Ideal.span_singleton_ne_top hunit))
   have hnil : IsNilpotent x := by
     refine (nilpotent_iff_mem_prime).2 fun J hJ ↦ ?_
@@ -138,7 +138,7 @@ theorem surjective_app_of_shortExact_gmSheaf_of_compactSpace (W : (Spec (.of K))
   have hcov : ⋃ x, Set.range (g x).left = Set.univ :=
     Set.eq_univ_of_forall fun x ↦ Set.mem_iUnion.2 ⟨x, by rw [hg]; rfl⟩
   have (x : W.left) : Subsingleton (Etale.ofOpens W (O x)).left :=
-    ⟨fun a b ↦ Subtype.ext (a.2.trans b.2.symm)⟩
+    ⟨fun a b ↦ Subtype.ext (a.property.trans b.property.symm)⟩
   have (x : W.left) : Nonempty (Etale.ofOpens W (O x)).left := ⟨⟨x, rfl⟩⟩
   intro q
   choose e he using fun x ↦

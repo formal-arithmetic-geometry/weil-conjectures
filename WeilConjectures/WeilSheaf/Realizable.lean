@@ -49,7 +49,8 @@ theorem localPolynomial_stalk_biprod_constantTwist_dual {F : WeilSheaf k₀ l X}
     (hF : F.IsLisse) (c : (PadicAlgCl l)ˣ) (x : X.finitePoints) :
     ((F ⊞ (F.dual hF).constantTwist c).stalk x).localPolynomial =
       ((F.stalk x).prod ((F.stalk x).dual.rescale
-        ((c : PadicAlgCl l) ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1))).localPolynomial := by
+        ((c : PadicAlgCl l) ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val))).localPolynomial :=
+            by
   obtain ⟨e₁⟩ := F.nonempty_equiv_stalk_biprod ((F.dual hF).constantTwist c) x
   obtain ⟨e₂⟩ := (F.dual hF).nonempty_equiv_stalk_constantTwist c x
   obtain ⟨e₃⟩ := nonempty_equiv_stalk_dual hF x
@@ -67,7 +68,7 @@ theorem IsPunctuallyPureOfWeight.isReal_biprod_constantTwist_dual {ι : PadicAlg
     (localPolynomial_stalk_biprod_constantTwist_dual hF c x)
   refine (h x).isReal_prod_rescale_dual (pow_pos Nat.card_pos _) ?_
   have hq : (0 : ℝ) ≤ Nat.card k₀ := Nat.cast_nonneg _
-  change _ = ((((Nat.card k₀ ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 : ℕ) : ℝ) ^ w : ℝ) :
+  change _ = ((((Nat.card k₀ ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val : ℕ) : ℝ) ^ w : ℝ) :
     ℂ)
   rw [map_pow, hc, ← Complex.ofReal_pow, Nat.cast_pow, ← Real.rpow_mul_natCast hq, mul_comm,
     Real.rpow_natCast_mul hq]

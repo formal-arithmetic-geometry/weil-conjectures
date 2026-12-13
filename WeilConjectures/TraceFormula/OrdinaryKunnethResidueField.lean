@@ -64,20 +64,20 @@ theorem isIso_lowerStarKunnethMap'_of_isPullback_residueField (p₁ : P.left ⟶
     (A : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X.left) Ab.{u + 1})
       (condensedRingObj 𝔽 X.left)))
     (hA : DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.1))) X.left
-      ((finiteCoefficientDerivedEquivalence X.left (integersResidueField ℓ E.1)).functor.obj A))
+      (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.val))) X.left
+      ((finiteCoefficientDerivedEquivalence X.left (integersResidueField ℓ E.val)).functor.obj A))
     (B : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y.left) Ab.{u + 1})
       (condensedRingObj 𝔽 Y.left)))
     (hB : DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.1))) Y.left
-      ((finiteCoefficientDerivedEquivalence Y.left (integersResidueField ℓ E.1)).functor.obj B)) :
+      (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.val))) Y.left
+      ((finiteCoefficientDerivedEquivalence Y.left (integersResidueField ℓ E.val)).functor.obj B)) :
     IsIso (lowerStarKunnethMap' 𝔽
       (⟨w₁⟩ : CommSq p₁ P.hom X.hom (𝟙 _)) (⟨w₂⟩ : CommSq p₂ P.hom Y.hom (𝟙 _)) A B) := by
   have := quasiSeparated_of_locallyOfFiniteType_spec_field X.hom
   have := hasInvertibleExponent_residueFieldCoeff ℓ E (𝟙 (Spec (.of k)))
-  have h₁ := isIso_baseChangeMap_app_of_field_residueField ℓ E.1 h A hA
-  have h₂ := isIso_projectionMorphism_residueField_leftDerivedUpperStar ℓ E.1 X.hom Y.hom h hA hB
-  have h₃ := isIso_projectionMorphism_residueField_rightDerivedLowerStar ℓ E.1 X.hom Y.hom hA hB
+  have h₁ := isIso_baseChangeMap_app_of_field_residueField ℓ E.val h A hA
+  have h₂ := isIso_projectionMorphism_residueField_leftDerivedUpperStar ℓ E.val X.hom Y.hom h hA hB
+  have h₃ := isIso_projectionMorphism_residueField_rightDerivedLowerStar ℓ E.val X.hom Y.hom hA hB
   refine isIso_lowerStarKunnethMap'_of_isIso 𝔽 ⟨w₁⟩ ⟨w₂⟩ (CommSq.mk h.w) A B ?_ ?_ ?_
   · transport_exact h₁
   · transport_exact h₂

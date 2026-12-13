@@ -135,8 +135,8 @@ theorem isCoherent_pushforward_of_isFinite {X Y : Scheme.{u}} (f : Y ⟶ X)
     exact Module.Finite.trans Γ(Y, f ⁻¹ᵁ U) Γ((pushforward f).obj F, U)
   have hft : ((pushforward f).obj F).IsFiniteType :=
     ((((quasicoherent_finite_type_affine.{u, u} X).2 _ hp).2.1)
-      X.affineOpens (fun U ↦ U.1) (iSup_affineOpens_eq_top X)
-      (fun U ↦ U.2) (fun U ↦ hs U.1 U.2)).1
+      X.affineOpens (fun U ↦ U.val) (iSup_affineOpens_eq_top X)
+      (fun U ↦ U.property) (fun U ↦ hs U.val U.property)).1
   exact ⟨(isCoherent_iff_isQuasicoherent_and_isFiniteType X _).mpr ⟨hp, hft⟩,
     fun U hU ↦ ⟨rfl, hs U hU⟩⟩
 

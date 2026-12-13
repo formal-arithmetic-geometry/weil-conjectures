@@ -63,31 +63,31 @@ theorem ideal_power_numerator_presentation
     {X : Scheme.{u}} {I : X.Modules}
     (ι : I ⟶ SheafOfModules.unit X.ringCatSheaf) [Mono ι] [I.IsQuasicoherent]
     (F : X.Modules) (V : X.affineOpens) (t k : ℕ)
-    (g : Fin t → Γ(X, V.1)) (x : Fin t → Γ(F, V.1))
-    (hg : (LinearMap.range (ι.val.app (op V.1)).hom : Ideal Γ(X, V.1)) =
+    (g : Fin t → Γ(X, V.val)) (x : Fin t → Γ(F, V.val))
+    (hg : (LinearMap.range (ι.val.app (op V.val)).hom : Ideal Γ(X, V.val)) =
       Ideal.span (Set.range g))
     (hx : ∀ i j, g j ^ k • x i = g i ^ k • x j) :
     let n := t * k + 1
     ((idealSheafPower ι n).1).IsQuasicoherent ∧
-    (LinearMap.range ((idealSheafPower ι n).2.val.app (op V.1)).hom :
-      Ideal Γ(X, V.1)) ≤ Ideal.span (Set.range (fun i ↦ g i ^ k)) ∧
-    ∃ (E : ModuleCat.{u} Γ(X, V.1))
-      (p : E →ₗ[Γ(X, V.1)] Γ((idealSheafPower ι n).1, V.1))
-      (q : E →ₗ[Γ(X, V.1)] Γ(F, V.1)),
+    (LinearMap.range ((idealSheafPower ι n).2.val.app (op V.val)).hom :
+      Ideal Γ(X, V.val)) ≤ Ideal.span (Set.range (fun i ↦ g i ^ k)) ∧
+    ∃ (E : ModuleCat.{u} Γ(X, V.val))
+      (p : E →ₗ[Γ(X, V.val)] Γ((idealSheafPower ι n).1, V.val))
+      (q : E →ₗ[Γ(X, V.val)] Γ(F, V.val)),
       Function.Surjective p ∧ ∀ (i : Fin t) (z : E),
         g i ^ k • q z =
-          (show Γ(X, V.1) from (idealSheafPower ι n).2.app V.1 (p z)) • x i := by
+          (show Γ(X, V.val) from (idealSheafPower ι n).2.app V.val (p z)) • x i := by
   classical
   let n := t * k + 1
   obtain ⟨hP, hJ⟩ := general_ideal_power_affine_sections ι n
   have hrange : (LinearMap.range
-      ((idealSheafPower ι n).2.val.app (op V.1)).hom : Ideal Γ(X, V.1)) ≤
+      ((idealSheafPower ι n).2.val.app (op V.val)).hom : Ideal Γ(X, V.val)) ≤
       Ideal.span (Set.range (fun i ↦ g i ^ k)) := by
     rw [hJ V, hg]
     exact span_generator_powers_bound t k g
-  let j : Γ((idealSheafPower ι n).1, V.1) →ₗ[Γ(X, V.1)] Γ(X, V.1) :=
-    ((idealSheafPower ι n).2.val.app (op V.1)).hom
-  let L : Submodule Γ(X, V.1) (Γ((idealSheafPower ι n).1, V.1) × Γ(F, V.1)) :=
+  let j : Γ((idealSheafPower ι n).1, V.val) →ₗ[Γ(X, V.val)] Γ(X, V.val) :=
+    ((idealSheafPower ι n).2.val.app (op V.val)).hom
+  let L : Submodule Γ(X, V.val) (Γ((idealSheafPower ι n).1, V.val) × Γ(F, V.val)) :=
     { carrier := {z | ∀ i, g i ^ k • z.2 = j z.1 • x i}
       zero_mem' := by simp
       add_mem' := by
@@ -97,15 +97,15 @@ theorem ideal_power_numerator_presentation
         intro r z hz i
         simp only [Prod.smul_fst, Prod.smul_snd, LinearMap.map_smul,
           smul_comm (g i ^ k) r, hz i, smul_smul, smul_eq_mul] }
-  let p := (LinearMap.fst Γ(X, V.1) Γ((idealSheafPower ι n).1, V.1)
-    Γ(F, V.1)).comp L.subtype
-  let q := (LinearMap.snd Γ(X, V.1) Γ((idealSheafPower ι n).1, V.1)
-    Γ(F, V.1)).comp L.subtype
+  let p := (LinearMap.fst Γ(X, V.val) Γ((idealSheafPower ι n).1, V.val)
+    Γ(F, V.val)).comp L.subtype
+  let q := (LinearMap.snd Γ(X, V.val) Γ((idealSheafPower ι n).1, V.val)
+    Γ(F, V.val)).comp L.subtype
   have hp : Function.Surjective p := by
     intro b
     have hb : j b ∈ Ideal.span (Set.range (fun i ↦ g i ^ k)) := hrange ⟨b, rfl⟩
     have hex : ∀ r ∈ Ideal.span (Set.range (fun i ↦ g i ^ k)),
-        ∃ m : Γ(F, V.1), ∀ i, g i ^ k • m = r • x i := by
+        ∃ m : Γ(F, V.val), ∀ i, g i ^ k • m = r • x i := by
       intro r hr
       induction hr using Submodule.span_induction with
       | mem r hr =>
@@ -123,7 +123,7 @@ theorem ideal_power_numerator_presentation
         rfl
     obtain ⟨m, hm⟩ := hex (j b) hb
     exact ⟨⟨(b, m), hm⟩, rfl⟩
-  refine ⟨hP, hrange, ModuleCat.of Γ(X, V.1) L, p, q, hp, ?_⟩
+  refine ⟨hP, hrange, ModuleCat.of Γ(X, V.val) L, p, q, hp, ?_⟩
   intro i z
   exact z.property i
 

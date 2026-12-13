@@ -25,8 +25,7 @@ open CategoryTheory CategoryTheory.Limits Opposite
 open WeilConjectures AlgebraicGeometry.ProEtale.SpTowerClasses
 namespace AlgebraicGeometry.ProEtale.DiagonalTrace
 attribute [local implicit_reducible] spCoefficientCommRings SpTowerShriek.tau
-  CategoryTheory.Functor.ofOpSequence CategoryTheory.Functor.ofSequence
-  WeilConjectures.SemilinearSections.evaluation
+  CategoryTheory.Functor.ofOpSequence WeilConjectures.SemilinearSections.evaluation
   SheafOfModules.pushforward PresheafOfModules.pushforward PresheafOfModules.pushforward₀
   PresheafOfModules.pushforward₀Obj Scheme.proEtaleRingModuleDirectImage
 attribute [local irreducible] CategoryTheory.constantSheaf Padic

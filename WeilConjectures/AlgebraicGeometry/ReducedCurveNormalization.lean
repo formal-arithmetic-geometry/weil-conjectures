@@ -59,19 +59,19 @@ private theorem exists_integral_component_cover_of_reduced_curve
   have : Fintype A := (finite_irreducibleComponents_of_isNoetherian (X := X)).fintype
   let e : Fin (Fintype.card A) ≃ A := (Fintype.equivFin A).symm
   let Z (i : Fin (Fintype.card A)) : TopologicalSpace.Closeds X :=
-    ⟨(e i).1, isClosed_of_mem_irreducibleComponents _ (e i).2⟩
+    ⟨(e i).val, isClosed_of_mem_irreducibleComponents _ (e i).property⟩
   let I (i : Fin (Fintype.card A)) := Scheme.IdealSheafData.vanishingIdeal (Z i)
   refine ⟨Fintype.card A, fun i => (I i).subscheme, fun i => (I i).subschemeι,
     ?_, ?_, ?_⟩
   · intro i
-    have hr : Set.range (I i).subschemeι = (e i).1 := by
+    have hr : Set.range (I i).subschemeι = (e i).val := by
       simp [I, Z]
     have hi : IrreducibleSpace (I i).subscheme := by
-      exact Subtype.irreducibleSpace (e i).2.1
+      exact Subtype.irreducibleSpace (e i).property.1
     have : IsIntegral (I i).subscheme := isIntegral_of_irreducibleSpace_of_isReduced _
     exact ⟨inferInstance, inferInstance,
       ((I i).subschemeι.isClosedEmbedding.isInducing.topologicalKrullDim_le).trans hdim,
-      hr.symm ▸ (e i).2⟩
+      hr.symm ▸ (e i).property⟩
   · intro i j hij
     apply e.injective
     apply Subtype.ext

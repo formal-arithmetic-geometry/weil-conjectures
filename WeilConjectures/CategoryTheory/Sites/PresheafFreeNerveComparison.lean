@@ -33,13 +33,13 @@ private noncomputable def freeNerveHomEquiv : ((PresheafOfModules.free R).obj P 
     ((AddCommGrpCat.adj.whiskerRight Cᵒᵖ).homEquiv P M.presheaf).symm
 private lemma freeNerveHomEquiv_apply (a : (PresheafOfModules.free R).obj P ⟶ M)
     (X : Cᵒᵖ) (x : P.obj X) :
-    ((freeNerveHomEquiv R P M) a).app X (FreeAbelianGroup.of x) =
+    ((freeNerveHomEquiv R P M) a).app X (FreeAddCommGroup.of x) =
       a.app X (ModuleCat.freeMk x) := by
   have h := ((AddCommGrpCat.adj.whiskerRight Cᵒᵖ).homEquiv P M.presheaf).apply_symm_apply
     (PresheafOfModules.freeHomEquiv a)
   rw [Adjunction.homEquiv_unit] at h
   have hx := congrArg (fun t => (t.app X) x) h
-  change ((freeNerveHomEquiv R P M) a).app X (FreeAbelianGroup.of x) =
+  change ((freeNerveHomEquiv R P M) a).app X (FreeAddCommGroup.of x) =
     a.app X (ModuleCat.freeMk x) at hx
   exact hx
 
@@ -50,11 +50,11 @@ private noncomputable def freeNerveHomAddEquiv : ((PresheafOfModules.free R).obj
     apply NatTrans.ext
     funext X
     apply AddCommGrpCat.hom_ext
-    apply FreeAbelianGroup.lift_ext
+    apply FreeAddCommGroup.lift_ext
     intro x
-    change (freeNerveHomEquiv R P M (a + b)).app X (FreeAbelianGroup.of x) =
-      (freeNerveHomEquiv R P M a).app X (FreeAbelianGroup.of x) +
-        (freeNerveHomEquiv R P M b).app X (FreeAbelianGroup.of x)
+    change (freeNerveHomEquiv R P M (a + b)).app X (FreeAddCommGroup.of x) =
+      (freeNerveHomEquiv R P M a).app X (FreeAddCommGroup.of x) +
+        (freeNerveHomEquiv R P M b).app X (FreeAddCommGroup.of x)
     simp only [freeNerveHomEquiv_apply]
     rfl
 private lemma freeNerveHomAddEquiv_natural {Q : Cᵒᵖ ⥤ Type v} (t : P ⟶ Q)
@@ -64,15 +64,15 @@ private lemma freeNerveHomAddEquiv_natural {Q : Cᵒᵖ ⥤ Type v} (t : P ⟶ Q
   apply NatTrans.ext
   funext X
   apply AddCommGrpCat.hom_ext
-  apply FreeAbelianGroup.lift_ext
+  apply FreeAddCommGroup.lift_ext
   intro x
   change (freeNerveHomEquiv R P M ((PresheafOfModules.free R).map t ≫ a)).app X
-    (FreeAbelianGroup.of x) =
-    (freeNerveHomEquiv R Q M a).app X ((AddCommGrpCat.free.map (t.app X)) (FreeAbelianGroup.of x))
+    (FreeAddCommGroup.of x) =
+    (freeNerveHomEquiv R Q M a).app X ((AddCommGrpCat.free.map (t.app X)) (FreeAddCommGroup.of x))
   rw [freeNerveHomEquiv_apply]
   change a.app X ((ModuleCat.free (R.obj X)).map (t.app X) (ModuleCat.freeMk x)) = _
-  simp only [AddCommGrpCat.free_map_coe, FreeAbelianGroup.map_of, freeNerveHomEquiv_apply,
-    ModuleCat.free_map_apply]
+  change _ = (freeNerveHomEquiv R Q M a).app X (FreeAddCommGroup.of (t.app X x))
+  simp only [freeNerveHomEquiv_apply, ModuleCat.free_map_apply]
 
 
 set_option backward.isDefEq.respectTransparency false in

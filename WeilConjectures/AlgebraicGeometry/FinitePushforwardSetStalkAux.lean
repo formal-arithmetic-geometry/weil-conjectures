@@ -30,7 +30,7 @@ theorem finite_pushforward_set_stalk_map_bijective_of_finite
               Y.smallEtaleTopology X.smallEtaleTopology).obj H) ↦
           fun t : {x : Spec (.of Ω) ⟶ X // x ≫ f = y} ↦
             (colimit.pre
-              ((Functor.Elements.π (Scheme.pointSmallEtale t.1).fiber).op ⋙ H.obj)
+              ((Functor.Elements.π (Scheme.pointSmallEtale t.val).fiber).op ⋙ H.obj)
               (Etale.baseChangeNbhd f y t).op) a) := by
   set_option backward.isDefEq.respectTransparency.types false in
   open Scheme Scheme.Hom Scheme.Hom.SplitNbhd Opposite in
@@ -50,15 +50,15 @@ theorem finite_pushforward_set_stalk_map_bijective_of_finite
         ((f.Etale.sheafPushforwardContinuous (Type (u + 1))
           Y.smallEtaleTopology X.smallEtaleTopology).obj H).obj)
   let e₁ (t : GeometricFiber f y) :
-      colimit (pieceSectionsFunctor f y H t) ≅ (pointSmallEtale t.1).sheafFiber.obj H :=
+      colimit (pieceSectionsFunctor f y H t) ≅ (pointSmallEtale t.val).sheafFiber.obj H :=
     Functor.Final.colimitIso (pieceFunctor t).op
-      ((Functor.Elements.π (pointSmallEtale t.1).fiber).op ⋙ H.obj)
+      ((Functor.Elements.π (pointSmallEtale t.val).fiber).op ⋙ H.obj)
   let r (t : GeometricFiber f y) :
       (pointSmallEtale y).sheafFiber.obj
         ((f.Etale.sheafPushforwardContinuous (Type (u + 1))
           Y.smallEtaleTopology X.smallEtaleTopology).obj H) ⟶
-        (pointSmallEtale t.1).sheafFiber.obj H :=
-    colimit.pre ((Functor.Elements.π (pointSmallEtale t.1).fiber).op ⋙ H.obj)
+        (pointSmallEtale t.val).sheafFiber.obj H :=
+    colimit.pre ((Functor.Elements.π (pointSmallEtale t.val).fiber).op ⋙ H.obj)
       (Etale.baseChangeNbhd f y t).op
   have he : e₀.hom ≫ Pi.lift r =
       colim.map (sectionsIsoPi f y H).hom ≫
@@ -71,12 +71,12 @@ theorem finite_pushforward_set_stalk_map_bijective_of_finite
     simp only [Category.assoc, Pi.lift_comp_π, Limits.Pi.map_π, PreservesProduct.iso_hom]
     dsimp only [r, e₀, e₁]
     erw [Functor.Final.ι_colimitIso_hom_assoc,
-      colimit.ι_pre ((Functor.Elements.π (pointSmallEtale t.1).fiber).op ⋙ H.obj)
+      colimit.ι_pre ((Functor.Elements.π (pointSmallEtale t.val).fiber).op ⋙ H.obj)
         (Etale.baseChangeNbhd f y t).op (op s.unop.obj),
       piComparison_comp_π_assoc, colim_map, ι_colimMap_assoc, ι_colimMap_assoc,
       sectionsIsoPi_hom, ← NatTrans.comp_app_assoc, Pi.lift_comp_π,
       Functor.Final.ι_colimitIso_hom]
-    exact (colimit.w ((Functor.Elements.π (pointSmallEtale t.1).fiber).op ⋙ H.obj)
+    exact (colimit.w ((Functor.Elements.π (pointSmallEtale t.val).fiber).op ⋙ H.obj)
       (Functor.Elements.homMk
         (x := Functor.elementsMk _ (s.unop.pieceObj t) (s.unop.piecePt t))
         (y := (Etale.baseChangeNbhd f y t).obj s.unop.obj) (s.unop.pieceIncl t)
@@ -87,7 +87,7 @@ theorem finite_pushforward_set_stalk_map_bijective_of_finite
     infer_instance
   let e := asIso (Pi.lift r) ≪≫
     Types.productIso.{u, u + 1}
-      (fun t : GeometricFiber f y ↦ (pointSmallEtale t.1).sheafFiber.obj H)
+      (fun t : GeometricFiber f y ↦ (pointSmallEtale t.val).sheafFiber.obj H)
   have hmap : (fun a ↦ e.hom a) = (fun a t ↦ r t a) := by
     funext a t
     have hp : e.hom ≫ (↾fun z ↦ z t) = r t := by

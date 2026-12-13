@@ -55,10 +55,9 @@ attribute [local implicit_reducible] SheafOfModules.toSheaf SheafOfModules.forge
   PresheafOfModules.restrictScalarsObj PresheafOfModules.presheaf ModuleCat.restrictScalars
 
 attribute [local implicit_reducible] Scheme.ProEt spCoefficientCommRings SpTowerShriek.tau
-  SemilinearSections.evaluation CategoryTheory.Functor.ofOpSequence
-  CategoryTheory.Functor.ofSequence
-  SheafOfModules.pushforward PresheafOfModules.pushforward PresheafOfModules.pushforward₀
-  PresheafOfModules.pushforward₀Obj Scheme.proEtaleRingModuleDirectImage
+  SemilinearSections.evaluation CategoryTheory.Functor.ofOpSequence SheafOfModules.pushforward
+  PresheafOfModules.pushforward PresheafOfModules.pushforward₀ PresheafOfModules.pushforward₀Obj
+  Scheme.proEtaleRingModuleDirectImage
 
 private theorem cancelMappedIso
     {C D : Type*} [Category C] [Category D] (R : C ⥤ D)

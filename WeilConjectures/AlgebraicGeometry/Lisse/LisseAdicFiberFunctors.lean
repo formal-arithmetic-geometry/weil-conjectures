@@ -219,6 +219,17 @@ theorem lisseAlgebraicFiber_ofModel (E₀ : Padic.FiniteCoefficientFields l K)
     (F : LisseRationalSheaf l E₀.val Y) :
     lisseAlgebraicFiber l Y K y (lisseAlgebraicOfModel l Y K E₀ F) =
       ModuleCat.of K (TensorProduct E₀.val K (lisseRationalFiber l E₀.val Y y F)) := by
+  have hP : lisseAlgebraicPair l Y K (lisseAlgebraicOfModel l Y K E₀ F) =
+      { base := E₀
+        fiber :=
+          (eqToHom ((lisseCoefficientDiagramData l Y K).obj_eq E₀).symm).toFunctor.obj F } := by
+    unfold lisseAlgebraicPair lisseAlgebraicOfModel
+    rw [← Localization.Construction.objEquiv_apply, Equiv.symm_apply_apply]
+  let Φ := fun P : LisseCoefficientPairs l Y K ↦ ModuleCat.of K (TensorProduct P.base.val K
+    (lisseRationalFiber l P.base.val Y y (lisseCoefficientPairModel l Y K P)))
+  have hΦ : lisseAlgebraicFiber l Y K y (lisseAlgebraicOfModel l Y K E₀ F) =
+      Φ (lisseAlgebraicPair l Y K (lisseAlgebraicOfModel l Y K E₀ F)) := rfl
+  rw [hΦ, hP]
   change ModuleCat.of K (TensorProduct E₀.val K
     (lisseRationalFiber l E₀.val Y y
       ((eqToHom ((lisseCoefficientDiagramData l Y K).obj_eq E₀)).toFunctor.obj
@@ -306,7 +317,15 @@ noncomputable def lisseAlgebraicFiberFunctor :
 /-- Its object value is the recorded algebraic fibre. -/
 theorem lisseAlgebraicFiberFunctor_obj (F : LisseAlgebraicSheaf l Y K) :
     (lisseAlgebraicFiberFunctor l Y y K).obj F = lisseAlgebraicFiber l Y K y F := by
-  unfold lisseAlgebraicFiberFunctor lisseCanonicalCoefficientFiberFunctor
+  have hF : (lisseCoefficientCocartesian l Y K).Q.obj (lisseAlgebraicPair l Y K F) = F :=
+    Localization.Construction.objEquiv_apply_symm_apply _ F
+  have hfac := Functor.congr_obj (Localization.Construction.fac
+    (lisseCanonicalCoefficientFiberFunctor l Y y K)
+    (lisseCanonicalCoefficientFiberFunctor_inverts l Y y K)) (lisseAlgebraicPair l Y K F)
+  unfold lisseAlgebraicFiberFunctor
+  conv_lhs => rw [← hF]
+  rw [← Functor.comp_obj, hfac]
+  unfold lisseCanonicalCoefficientFiberFunctor
     Pseudofunctor.normalizedGrothendieckFiberFunctor
     lisseCanonicalCoefficientModelFiberFunctor
   change ModuleCat.of K (TensorProduct (lisseAlgebraicPair l Y K F).base.val K

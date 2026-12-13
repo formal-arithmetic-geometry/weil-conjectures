@@ -52,8 +52,8 @@ theorem exactAt_of_presheaf_evaluations
 private def nerveRangeEquiv {A B : Type v} (f : A → B) (n : ℕ) :
     AlgebraicTopology.setCechNerve f n ≃
       AlgebraicTopology.setCechNerve (Set.rangeFactorization f) n where
-  toFun x := ⟨x.1, fun i ↦ Subtype.ext (x.2 i)⟩
-  invFun x := ⟨x.1, fun i ↦ congrArg Subtype.val (x.2 i)⟩
+  toFun x := ⟨x.val, fun i ↦ Subtype.ext (x.property i)⟩
+  invFun x := ⟨x.val, fun i ↦ congrArg Subtype.val (x.property i)⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -92,25 +92,25 @@ private def nerveSectionsEquiv {C : Type u} [Category.{v} C]
     ((WidePullbackShape.wideCospan f.right (fun _ : Fin (n + 1) ↦ f.left)
       (fun _ ↦ f.hom)) ⋙ (evaluation Cᵒᵖ (Type v)).obj X).sections ≃
       AlgebraicTopology.setCechNerve (f.hom.app X) n where
-  toFun s := ⟨fun i ↦ s.1 (some i), by
+  toFun s := ⟨fun i ↦ s.val (some i), by
     intro i
-    have hi : f.hom.app X (s.1 (some i)) = s.1 none := by
-      simpa [WidePullbackShape.wideCospan] using s.2 (WidePullbackShape.Hom.term i)
-    have h0 : f.hom.app X (s.1 (some 0)) = s.1 none := by
-      simpa [WidePullbackShape.wideCospan] using s.2 (WidePullbackShape.Hom.term 0)
+    have hi : f.hom.app X (s.val (some i)) = s.val none := by
+      simpa [WidePullbackShape.wideCospan] using s.property (WidePullbackShape.Hom.term i)
+    have h0 : f.hom.app X (s.val (some 0)) = s.val none := by
+      simpa [WidePullbackShape.wideCospan] using s.property (WidePullbackShape.Hom.term 0)
     exact hi.trans h0.symm⟩
   invFun x := ⟨fun j ↦ match j with
-    | none => f.hom.app X (x.1 0)
-    | some i => x.1 i, by
+    | none => f.hom.app X (x.val 0)
+    | some i => x.val i, by
       intro i j g
       cases g with
       | id j => rfl
-      | term i => exact x.2 i⟩
+      | term i => exact x.property i⟩
   left_inv s := by
     apply Subtype.ext
     funext j
     cases j with
-    | none => exact s.2 (WidePullbackShape.Hom.term 0)
+    | none => exact s.property (WidePullbackShape.Hom.term 0)
     | some i => rfl
   right_inv _ := rfl
 
@@ -173,7 +173,7 @@ private theorem evaluatedNerveLinearEquiv_d
   intro x r
   simp only [Arrow.cechNerve_obj, AlgebraicTopology.setCechDifferential,
     Finsupp.smul_single, smul_eq_mul, mul_one, evaluatedNerveLinearEquiv,
-    LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply, Finsupp.domLCongr_apply,
+    LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply, Finsupp.domLCongr_apply,
     Finsupp.domCongr_apply, Finsupp.equivMapDomain_single, Finsupp.lift_apply,
     Finset.smul_sum, zero_mul, Finsupp.single_zero, Finset.sum_const_zero,
     Finsupp.sum_single_index, PresheafOfModules.evaluation, PresheafOfModules.free,

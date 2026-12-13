@@ -316,7 +316,8 @@ theorem second_trace_strength_projection_action
   have hs := normalized_projection_swap Λ (projection_existsUnique Λ).exists.choose
     (projection_existsUnique Λ).exists.choose_spec (projectionMate_existsUnique Λ).exists.choose
     (projectionMate_existsUnique Λ).exists.choose_spec f A B N
-  unfold secondTraceStrengthTail twistProjectionMap pullTwistIso
+  simp only [secondTraceStrengthTail]
+  unfold twistProjectionMap pullTwistIso
   let := tensorBraided Λ (ProjectiveLine Y)
   let := tensorBraided Λ X
   simpa only [tensorBraided_braiding, secondTraceBraided_braiding, tensorIso_hom,

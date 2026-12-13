@@ -47,26 +47,26 @@ theorem exists_picardDegree_equiv_picardFunctorDegree [IsSepClosed k]
       (picardFunctorDegree (X ↘ Spec (.of k)) d).obj.obj (.op (𝟙_ (Over (Spec (.of k))))),
       ∀ L, ∃ h, Φ L = (toSheafify (fppfTopology.over (Spec (.of k)))
         (picardSubfunctorDegree (X ↘ Spec (.of k)) d).toFunctor).app _
-          ⟨Pic.map (pullback.fst (X ↘ Spec (.of k)) (𝟙_ (Over (Spec (.of k)))).hom) L.1, h⟩ := by
+          ⟨Pic.map (pullback.fst (X ↘ Spec (.of k)) (𝟙_ (Over (Spec (.of k)))).hom) L.val, h⟩ := by
   set f := X ↘ Spec (.of k)
   let T₀ := 𝟙_ (Over (Spec (.of k)))
   let J := fppfTopology.over (Spec (.of k))
   let S := picardSubfunctorDegree f d
   -- a class of degree `d` on `X` pulls back to a class of fibrewise degree `d` on `X_k`
   have hmem (L : {L : X.Pic // picDegreeHom k X L = .ofAdd d}) :
-      Pic.map (pullback.fst f T₀.hom) L.1 ∈ S.obj (.op T₀) := by
+      Pic.map (pullback.fst f T₀.hom) L.val ∈ S.obj (.op T₀) := by
     intro K _ _ t
     rw [picardFibreDegree_map_fst]
-    have h := L.2
+    have h := L.property
     rw [picDegreeHom_apply, Hom.picDegree_eq] at h
     exact Multiplicative.ofAdd.injective h
   -- the split exact sequence at `T₀ = Spec k`
   have : Smooth f := SmoothOfRelativeDimension.smooth 1 f
   have : IsIntegral X := GeometricallyIntegral.isIntegral_of_subsingleton f
   obtain ⟨pt⟩ := Hom.nonempty_fieldPoints (k := k) f
-  have hσ : pt.1 ≫ f = 𝟙 _ := by
-    rw [pt.2, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
-  have hsplit := bijective_pic_split f pt.1 hσ
+  have hσ : pt.val ≫ f = 𝟙 _ := by
+    rw [pt.property, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
+  have hsplit := bijective_pic_split f pt.val hσ
     isIso_pushforwardUnitMap_pullback_snd_of_geometricallyIntegral T₀
   -- `X_k ⟶ X` is an isomorphism
   have : IsIso (pullback.fst f T₀.hom) := inferInstanceAs (IsIso (pullback.fst f (𝟙 _)))
@@ -83,10 +83,10 @@ theorem exists_picardDegree_equiv_picardFunctorDegree [IsSepClosed k]
   · have h' := congrArg ((picardFunctorDegreeι f d).hom.app _) h
     simp only [φ] at h'
     rw [picardFunctorDegreeι_app_toSheafify, picardFunctorDegreeι_app_toSheafify] at h'
-    have hM := hsplit.1 (a₁ := Pic.map (pullback.fst f T₀.hom) L₁.1)
-      (a₂ := Pic.map (pullback.fst f T₀.hom) L₂.1)
+    have hM := hsplit.1 (a₁ := Pic.map (pullback.fst f T₀.hom) L₁.val)
+      (a₂ := Pic.map (pullback.fst f T₀.hom) L₂.val)
       (Prod.ext (Subsingleton.elim (h := Pic.subsingleton_spec_field k) _ _) h')
-    exact Subtype.ext (by rw [← hinv L₁.1, hM, hinv])
+    exact Subtype.ext (by rw [← hinv L₁.val, hM, hinv])
   · -- the image of `s` in `Pic_{X/k}(k)` comes from a class `M` on `X_k` of degree `d`
     obtain ⟨M, hM⟩ := hsplit.2 (1, (picardFunctorDegreeι f d).hom.app _ s)
     have hM₂ : (toPicardFunctor f).app _ M = (picardFunctorDegreeι f d).hom.app _ s :=
@@ -143,7 +143,7 @@ theorem theorem_of_the_base [IsSepClosed k]
         (𝟙_ (Over (Spec (.of k))) ⟶ Pd d),
         ∀ L, ∃ h, (e d).homEquiv (Φ L) = (toSheafify (fppfTopology.over (Spec (.of k)))
           (picardSubfunctorDegree (X ↘ Spec (.of k)) d).toFunctor).app _
-            ⟨Pic.map (pullback.fst (X ↘ Spec (.of k)) (𝟙_ (Over (Spec (.of k)))).hom) L.1,
+            ⟨Pic.map (pullback.fst (X ↘ Spec (.of k)) (𝟙_ (Over (Spec (.of k)))).hom) L.val,
               h⟩ := by
   obtain ⟨P, -, hP, -⟩ := isRepresentable_picardFunctor (X ↘ Spec (.of k))
   obtain ⟨Pd, j, e, h₁, -, h₂, h₃, h₄, hj⟩ :=

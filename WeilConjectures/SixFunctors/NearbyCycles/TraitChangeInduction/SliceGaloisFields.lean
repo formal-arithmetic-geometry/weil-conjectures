@@ -94,7 +94,7 @@ lemma ΩMap_mem_compositum (x : D₁.Ω) (hx : x ∈ D₁.compositum) : H.ΩMap 
 
 /-- The map `l : L₁ ⟶ L₂` of composita induced by `H.ΩMap`. -/
 noncomputable def compositumMap : D₁.compositum →+* D₂.compositum :=
-  (H.ΩMap.comp D₁.compositum.val.toRingHom).codRestrict _ fun x ↦ H.ΩMap_mem_compositum x x.2
+  (H.ΩMap.comp D₁.compositum.val.toRingHom).codRestrict _ fun x ↦ H.ΩMap_mem_compositum x x.property
 
 @[simp]
 lemma coe_compositumMap (x : D₁.compositum) : (H.compositumMap x : D₂.Ω) = H.ΩMap x :=
@@ -117,7 +117,7 @@ lemma ΩMap_mem_compositumSep (x : D₁.Ω) (hx : x ∈ D₁.compositumSep) :
 /-- The map `ω : L₁^sep ⟶ L₂^sep` of separable closures induced by `H.ΩMap`. -/
 noncomputable def compositumSepMap : D₁.compositumSep →+* D₂.compositumSep :=
   (H.ΩMap.comp D₁.compositumSep.val.toRingHom).codRestrict _ fun x ↦
-    H.ΩMap_mem_compositumSep x x.2
+    H.ΩMap_mem_compositumSep x x.property
 
 @[simp]
 lemma coe_compositumSepMap (x : D₁.compositumSep) :

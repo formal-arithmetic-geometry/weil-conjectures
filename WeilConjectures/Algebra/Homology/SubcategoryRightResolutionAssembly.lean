@@ -74,9 +74,9 @@ theorem exists_complex_of_cokernel_pushout_system
   let e := ComplexShape.embeddingUpIntGE a
   let ψ : K.restriction e ⟶ L :=
     CochainComplex.ofHom α (fun m ↦ by
-      change α m ≫ CochainComplex.of.d X d m (m + 1) = _
+      change _ = α m ≫ CochainComplex.of.d X d m (m + 1)
       rw [CochainComplex.of_d]
-      exact hα m)
+      exact (hα m).symm)
   have hψ : e.HasLift ψ := by
     intro m hm n hn
     have hm0 : m = 0 :=

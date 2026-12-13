@@ -92,9 +92,9 @@ theorem isIso_kunnethMap_residueField_of_isProper [IsNoetherian X] [IsNoetherian
       (condensedRingObj 𝒪 Y))} (hB₀ : boundedConstructible (condensedRingObj 𝒪 Y) B₀) :
     IsIso (kunnethMap 𝔽 φ₁ φ₂
       ((Mod.extendScalars (coefficientMap
-        (Profinite.padicIntegersRingObjToResidueField ℓ E.1) X)).leftDerivedFunctor.obj A₀)
+        (Profinite.padicIntegersRingObjToResidueField ℓ E.val) X)).leftDerivedFunctor.obj A₀)
       ((Mod.extendScalars (coefficientMap
-        (Profinite.padicIntegersRingObjToResidueField ℓ E.1) Y)).leftDerivedFunctor.obj B₀)) := by
+        (Profinite.padicIntegersRingObjToResidueField ℓ E.val) Y)).leftDerivedFunctor.obj B₀)) := by
   have : TopologicalSpace.NoetherianSpace X := inferInstance
   have : TopologicalSpace.NoetherianSpace Y := inferInstance
   have ha : A₀.IsGE hA₀.1.1.choose := hA₀.1.1.choose_spec
@@ -107,7 +107,7 @@ theorem isIso_kunnethMap_residueField_of_isProper [IsNoetherian X] [IsNoetherian
   have : QuasiSeparated N.j := MorphismProperty.of_isPullback hN.isPullback_j.flip inferInstance
   have : QuasiCompact P.j := MorphismProperty.of_isPullback hP.isPullback_j.flip inferInstance
   have : QuasiSeparated P.j := MorphismProperty.of_isPullback hP.isPullback_j.flip inferInstance
-  have hT : IsField (PadicAlgCl.integersResidueField ℓ E.1) := Field.toIsField _
+  have hT : IsField (PadicAlgCl.integersResidueField ℓ E.val) := Field.toIsField _
   have hAe := plusEtaleOrigin_extendScalars_residueField_of_boundedConstructible E hA₀
   have hBe := plusEtaleOrigin_extendScalars_residueField_of_boundedConstructible E hB₀
   -- bounds below of `A₀`, `B₀` and of their external product
@@ -117,14 +117,14 @@ theorem isIso_kunnethMap_residueField_of_isProper [IsNoetherian X] [IsNoetherian
     DerivedCategory.TStructure.t.isGE_of_ge B₀ _ _ (min_le_right _ _)
   -- Infer the external product from the preservation lemmas to reuse its derived tensor structure.
   have hAB := boundedConstructible_tensorObj
-    (PadicIntegersRingObj.lisseHypotheses ℓ E.1).toLisseTensorHypotheses
+    (PadicIntegersRingObj.lisseHypotheses ℓ E.val).toLisseTensorHypotheses
     (boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ f₁ A₀ hA₀)
     (boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ f₂ B₀ hB₀)
   refine hAB.1.1.elim fun c hc ↦ ?_
   -- its global sections are invertible
   have hΓ := isIso_lowerStar_kunnethMap_residueField ℓ E hM hN hpb hP hgen
-    (boundedConstructible_derivedExtendScalars_residueField X ℓ E.1 A₀ hA₀)
-    (boundedConstructible_derivedExtendScalars_residueField Y ℓ E.1 B₀ hB₀)
+    (boundedConstructible_derivedExtendScalars_residueField X ℓ E.val A₀ hA₀)
+    (boundedConstructible_derivedExtendScalars_residueField Y ℓ E.val B₀ hB₀)
   have hs := plusEtaleOrigin_kunnethMap_source _ (M := M) (N := N) (f₁' := f₁') (f₂' := f₂')
     hT hAe hBe
   have ht := plusEtaleOrigin_kunnethMap_target _ (P := P) (f₁ := f₁) (f₂ := f₂) hT hAe hBe

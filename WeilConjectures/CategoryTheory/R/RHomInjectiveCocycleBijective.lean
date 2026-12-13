@@ -59,7 +59,7 @@ theorem rhom_injective_cocycle_map_bijective
   let J := (V.mapHomologicalComplex (ComplexShape.up ℤ)).obj I.obj
   let K := (CochainComplex.singleFunctor C 0).obj M
   let := _hi
-  obtain ⟨m, hm⟩ := I.2
+  obtain ⟨m, hm⟩ := I.property
   let := hm
   have : I.obj.IsKInjective := CochainComplex.isKInjective_of_injective I.obj m
   have : Localization.HasSmallLocalizedShiftedHom.{w}

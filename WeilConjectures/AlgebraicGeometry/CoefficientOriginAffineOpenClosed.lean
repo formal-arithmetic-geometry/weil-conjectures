@@ -144,6 +144,7 @@ private theorem fixed_extensions (X : Scheme.{u})
     (Scheme.smallModelComparisonEtaleTopology.{u, v} X) A).asEquivalence
   let eP := (coefficientModelFixedScalars
     (Scheme.coefficientProEtaleModelTopology.{u, v} X) A).asEquivalence
+  have := eP.inverse.preservesZeroMorphisms_of_full
   have : eP.inverse.Additive := Functor.additive_of_preserves_binary_products _
   let q := comparisonFixedLeft.{u, v} X A
   have hp (Y) (hY : (fixedComparison.{u, v} X A).essImage Y) :

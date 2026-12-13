@@ -195,12 +195,13 @@ theorem open_tor_bound_finite_constant_tests
     · exact lower_bound_rightDerived F a E (fun r hr ↦ hE r (Or.inl hr)) q hq
     · exact upper_bound_rightDerived F e _he _hvanish b E
         (fun r hr ↦ hE r (Or.inr hr)) q hq
+  let c₀ : _ ≅ (_root_.DerivedCategory.singleFunctor _ 0).obj MV :=
+    (_root_.DerivedCategory.singleFunctor _ 0).mapIso
+      ((constantSheafCompUpperStarIso (Λ := A) j).app M)
   let c : (upperStar (ModuleCat.{u + 1} A) j).leftDerivedFunctor.obj
       ((_root_.DerivedCategory.singleFunctor _ 0).obj MT) ≅
         (_root_.DerivedCategory.singleFunctor _ 0).obj MV :=
-    (singleFunctorCompLeftDerivedUpperStarIso (ModuleCat.{u + 1} A) j).app MT ≪≫
-      (_root_.DerivedCategory.singleFunctor _ 0).mapIso
-        ((constantSheafCompUpperStarIso (Λ := A) j).app M)
+    (singleFunctorCompLeftDerivedUpperStarIso (ModuleCat.{u + 1} A) j).app MT ≪≫ c₀
   have := _hproj M hM
   let i := asIso (((rightDerivedLowerStarProjectionMap (ModuleCat.{u + 1} A) j).app
     (DerivedCategory.Plus.ι.obj L)).app

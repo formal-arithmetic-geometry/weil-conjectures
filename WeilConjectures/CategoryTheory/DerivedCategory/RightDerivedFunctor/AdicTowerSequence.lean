@@ -135,10 +135,10 @@ theorem exists_artinRees (A : AdicTowerStructure G ℓ) (j : ℤ) [IsNoetherianR
     Module.Finite R (ModuleCat.sectionsSubmodule (G ⋙ homologyRightDerived F Φ j)) ∧
       ∃ c : ℕ, ∀ m : ℕ,
         (∀ x : ModuleCat.sectionsSubmodule (G ⋙ homologyRightDerived F Φ j),
-          x.1 (op m) = 0 ↔ ∃ y, ℓ ^ m • y = x) ∧
+          x.val (op m) = 0 ↔ ∃ y, ℓ ^ m • y = x) ∧
         ∀ z : (homologyRightDerived F Φ j).obj (G.obj (op (m + c))),
           ∃ x : ModuleCat.sectionsSubmodule (G ⋙ homologyRightDerived F Φ j),
-            x.1 (op m) = ((homologyRightDerived F Φ j).map
+            x.val (op m) = ((homologyRightDerived F Φ j).map
               (G.map (homOfLE (Nat.le_add_right m c)).op)).hom z := by
   have (n : ℕᵒᵖ) : Finite ((G ⋙ homologyRightDerived F Φ j).obj n) :=
     inferInstanceAs (Finite ((homologyRightDerived F Φ j).obj (G.obj n)))

@@ -50,37 +50,39 @@ private theorem exterior_section_map {X : Scheme.{u}} (M : X.Modules) (n : ℕ)
 set_option backward.isDefEq.respectTransparency false in
 private theorem conormal_wedge_coordinate_restrict
     {Z Y : Scheme.{u}} (i : Z ⟶ Y) (n : ℕ) (U V : Y.affineOpens)
-    (h : V.1 ≤ U.1) (P : Z.Modules)
+    (h : V.val ≤ U.val) (P : Z.Modules)
     (s : (Scheme.Modules.exteriorPower
-      ((Scheme.Modules.tensorPullback i).obj i.ker.toModules) n).over (i ⁻¹ᵁ U.1) ≅
-        P.over (i ⁻¹ᵁ U.1))
-    (b : Fin n → i.ker.toModules.val.obj (op U.1)) :
+      ((Scheme.Modules.tensorPullback i).obj i.ker.toModules) n).over (i ⁻¹ᵁ U.val) ≅
+        P.over (i ⁻¹ᵁ U.val))
+    (b : Fin n → i.ker.toModules.val.obj (op U.val)) :
     let N := (Scheme.Modules.tensorPullback i).obj i.ker.toModules
     let η := (Classical.choose (Scheme.Modules.exists_tensorPullbackAdjunction i)).unit.app
       i.ker.toModules
     s.hom.val.app (op (Over.mk (homOfLE (i.preimage_mono h))))
-        (Scheme.Modules.wedge (M := N) (r := n) (U := (i ⁻¹ᵁ V.1)) (fun j ↦ η.val.app (op V.1)
+        (Scheme.Modules.wedge (M := N) (r := n) (U := (i ⁻¹ᵁ V.val)) (fun j ↦ η.val.app (op V.val)
             (i.ker.toModules.val.map (homOfLE h).op (b j)))) =
       P.val.map (homOfLE (i.preimage_mono h)).op
-        (s.hom.val.app (op (Over.mk (𝟙 (i ⁻¹ᵁ U.1))))
-          (Scheme.Modules.wedge (M := N) (r := n) (U := (i ⁻¹ᵁ U.1)) (fun j ↦ η.val.app (op U.1) (b
+        (s.hom.val.app (op (Over.mk (𝟙 (i ⁻¹ᵁ U.val))))
+          (Scheme.Modules.wedge (M := N) (r := n) (U := (i ⁻¹ᵁ U.val)) (fun j ↦ η.val.app (op U.val)
+              (b
               j)))) := by
   let N := (Scheme.Modules.tensorPullback i).obj i.ker.toModules
   let η := (Classical.choose (Scheme.Modules.exists_tensorPullbackAdjunction i)).unit.app
     i.ker.toModules
   let d := homOfLE (i.preimage_mono h)
-  let z := Scheme.Modules.wedge (M := N) (r := n) (U := (i ⁻¹ᵁ U.1)) (fun j ↦ η.val.app (op U.1) (b
+  let z := Scheme.Modules.wedge (M := N) (r := n) (U := (i ⁻¹ᵁ U.val)) (fun j ↦ η.val.app (op U.val)
+      (b
       j))
-  have hu (j : Fin n) : N.val.map d.op (η.val.app (op U.1) (b j)) =
-      η.val.app (op V.1) (i.ker.toModules.val.map (homOfLE h).op (b j)) :=
+  have hu (j : Fin n) : N.val.map d.op (η.val.app (op U.val) (b j)) =
+      η.val.app (op V.val) (i.ker.toModules.val.map (homOfLE h).op (b j)) :=
     (PresheafOfModules.naturality_apply η.val (homOfLE h).op (b j)).symm
   have hz : (Scheme.Modules.exteriorPower N n).val.map d.op z =
-      Scheme.Modules.wedge (M := N) (r := n) (U := (i ⁻¹ᵁ V.1)) (fun j ↦ η.val.app (op V.1)
+      Scheme.Modules.wedge (M := N) (r := n) (U := (i ⁻¹ᵁ V.val)) (fun j ↦ η.val.app (op V.val)
           (i.ker.toModules.val.map (homOfLE h).op (b j))) := by
     rw [exterior_section_map]
-    exact congrArg (Scheme.Modules.wedge (M := N) (r := n) (U := (i ⁻¹ᵁ V.1)) ) (funext hu)
+    exact congrArg (Scheme.Modules.wedge (M := N) (r := n) (U := (i ⁻¹ᵁ V.val)) ) (funext hu)
   have hs := PresheafOfModules.naturality_apply s.hom.val
-    (Over.homMk d : Over.mk (d ≫ 𝟙 _) ⟶ Over.mk (𝟙 (i ⁻¹ᵁ U.1))).op z
+    (Over.homMk d : Over.mk (d ≫ 𝟙 _) ⟶ Over.mk (𝟙 (i ⁻¹ᵁ U.val))).op z
   change s.hom.val.app (op (Over.mk d))
       ((Scheme.Modules.exteriorPower N n).val.map d.op z) =
     P.val.map d.op (s.hom.val.app (op (Over.mk (𝟙 _))) z) at hs
@@ -107,26 +109,28 @@ theorem exists_basic_ideal_wedge_selfTor_coordinates
     let E := Scheme.Modules.exteriorPower
       ((Scheme.Modules.tensorPullback i).obj i.ker.toModules) n
     let T := fun U : Y.affineOpens ↦
-      tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom ⋙
-        Scheme.Modules.pushforward U.1.ι ⋙ Scheme.Modules.tensorPullback i
+      tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom ⋙
+        Scheme.Modules.pushforward U.val.ι ⋙ Scheme.Modules.tensorPullback i
     let c := fun U : Y.affineOpens ↦
-      selfTorConormalComparison (Γ(Y, U.1) : Type u) (i.ker.ideal U) n
+      selfTorConormalComparison (Γ(Y, U.val) : Type u) (i.ker.ideal U) n
     ∃ (s : ∀ U : Y.affineOpens,
-        E.over (i ⁻¹ᵁ U.1) ≅ ((T U).obj _).over (i ⁻¹ᵁ U.1))
+        E.over (i ⁻¹ᵁ U.val) ≅ ((T U).obj _).over (i ⁻¹ᵁ U.val))
       (t : ∀ U : Y.affineOpens,
-        ((T U).obj _).over (i ⁻¹ᵁ U.1) ≅ Q.over (i ⁻¹ᵁ U.1)),
-      let φ := fun U ↦ (s U).hom ≫ ((T U).map (c U)).over (i ⁻¹ᵁ U.1) ≫ (t U).hom
+        ((T U).obj _).over (i ⁻¹ᵁ U.val) ≅ Q.over (i ⁻¹ᵁ U.val)),
+      let φ := fun U ↦ (s U).hom ≫ ((T U).map (c U)).over (i ⁻¹ᵁ U.val) ≫ (t U).hom
       let N := (Scheme.Modules.tensorPullback i).obj i.ker.toModules
       let η := (Classical.choose (Scheme.Modules.exists_tensorPullbackAdjunction i)).unit.app
         i.ker.toModules
-      ∀ (V U : Y.affineOpens) (h : V.1 ≤ U.1)
-        (_hbasic : ∃ f : Γ(Y, U.1), Y.basicOpen f = V.1)
-        (b : Fin n → i.ker.toModules.val.obj (op U.1)),
+      ∀ (V U : Y.affineOpens) (h : V.val ≤ U.val)
+        (_hbasic : ∃ f : Γ(Y, U.val), Y.basicOpen f = V.val)
+        (b : Fin n → i.ker.toModules.val.obj (op U.val)),
         (φ U).val.app (op (Over.mk (homOfLE (i.preimage_mono h))))
-            (Scheme.Modules.wedge (M := N) (r := n) (U := (i ⁻¹ᵁ V.1)) (fun j ↦ η.val.app (op V.1)
+            (Scheme.Modules.wedge (M := N) (r := n) (U := (i ⁻¹ᵁ V.val)) (fun j ↦ η.val.app (op
+                V.val)
                 (i.ker.toModules.val.map (homOfLE h).op (b j)))) =
-          (φ V).val.app (op (Over.mk (𝟙 (i ⁻¹ᵁ V.1))))
-            (Scheme.Modules.wedge (M := N) (r := n) (U := (i ⁻¹ᵁ V.1)) (fun j ↦ η.val.app (op V.1)
+          (φ V).val.app (op (Over.mk (𝟙 (i ⁻¹ᵁ V.val))))
+            (Scheme.Modules.wedge (M := N) (r := n) (U := (i ⁻¹ᵁ V.val)) (fun j ↦ η.val.app (op
+                V.val)
                 (i.ker.toModules.val.map (homOfLE h).op (b j)))) := by
   classical
   let B := (Scheme.Modules.pushforward i).obj (SheafOfModules.unit Z.ringCatSheaf)
@@ -137,10 +141,10 @@ theorem exists_basic_ideal_wedge_selfTor_coordinates
       (SheafOfModules.{u} (moduleRings Y.toRingedSpace)) (-(n : ℤ))).obj
         (S.obj B ⊗ S.obj B))
   let T := fun U : Y.affineOpens ↦
-    tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom ⋙
-      Scheme.Modules.pushforward U.1.ι ⋙ Scheme.Modules.tensorPullback i
+    tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom ⋙
+      Scheme.Modules.pushforward U.val.ι ⋙ Scheme.Modules.tensorPullback i
   let c := fun U : Y.affineOpens ↦
-    selfTorConormalComparison (Γ(Y, U.1) : Type u) (i.ker.ideal U) n
+    selfTorConormalComparison (Γ(Y, U.val) : Type u) (i.ker.ideal U) n
   choose s hs using fun U ↦ exists_selfTor_conormal_wedge_chart i n U
   obtain ⟨t, ht⟩ := exists_selfTor_target_basic_localization.{u, w} i n
   refine ⟨s, t, ?_⟩
@@ -157,22 +161,22 @@ theorem exists_basic_ideal_wedge_selfTor_coordinates
     (selfTorAffineSection i U _ (selfTorIdealWedge i U n b))
   have hc := selfTorAffineSection_map i U (c U) (selfTorIdealWedge i U n b)
   change (t U).hom.val.app (op (Over.mk d))
-      (((T U).map (c U)).val.app (op (i ⁻¹ᵁ V.1))
+      (((T U).map (c U)).val.app (op (i ⁻¹ᵁ V.val))
         ((s U).hom.val.app (op (Over.mk d))
-          (Scheme.Modules.wedge (M := N) (r := n) (U := (i ⁻¹ᵁ V.1)) (fun j ↦ η.val.app (op V.1)
+          (Scheme.Modules.wedge (M := N) (r := n) (U := (i ⁻¹ᵁ V.val)) (fun j ↦ η.val.app (op V.val)
               (bV j))))) =
     (t V).hom.val.app (op (Over.mk (𝟙 _)))
-      (((T V).map (c V)).val.app (op (i ⁻¹ᵁ V.1))
+      (((T V).map (c V)).val.app (op (i ⁻¹ᵁ V.val))
         ((s V).hom.val.app (op (Over.mk (𝟙 _)))
-          (Scheme.Modules.wedge (M := N) (r := n) (U := (i ⁻¹ᵁ V.1)) (fun j ↦ η.val.app (op V.1)
+          (Scheme.Modules.wedge (M := N) (r := n) (U := (i ⁻¹ᵁ V.val)) (fun j ↦ η.val.app (op V.val)
               (bV j)))))
-  have hU' := (congrArg (((T U).map (c U)).val.app (op (i ⁻¹ᵁ V.1))) hU).trans
+  have hU' := (congrArg (((T U).map (c U)).val.app (op (i ⁻¹ᵁ V.val))) hU).trans
     (hm.trans (congrArg (((T U).obj _).val.map d.op) hc))
-  have hV' := (congrArg (((T V).map (c V)).val.app (op (i ⁻¹ᵁ V.1))) hV).trans
+  have hV' := (congrArg (((T V).map (c V)).val.app (op (i ⁻¹ᵁ V.val))) hV).trans
     (selfTorAffineSection_map i V (c V) (selfTorIdealWedge i V n bV))
   exact (congrArg ((t U).hom.val.app (op (Over.mk d))) hU').trans
     ((ht V U h hbasic b).trans
-      (congrArg ((t V).hom.val.app (op (Over.mk (𝟙 (i ⁻¹ᵁ V.1))))) hV').symm)
+      (congrArg ((t V).hom.val.app (op (Over.mk (𝟙 (i ⁻¹ᵁ V.val))))) hV').symm)
 
 
 end AlgebraicGeometry

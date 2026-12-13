@@ -30,7 +30,7 @@ namespace AlgebraicGeometry.ProperOpenCalculus
 theorem properOpen_staircase {A : Scheme.{u} → Prop}
     (F : ProperOpenCalculus.{u, v, w} A)
     (X Y Z W : {X : Scheme.{u} // A X})
-      (f : X.1 ⟶ Y.1) (g : Y.1 ⟶ Z.1) (h : Z.1 ⟶ W.1)
+      (f : X.val ⟶ Y.val) (g : Y.val ⟶ Z.val) (h : Z.val ⟶ W.val)
       [QuasiCompact f]
       [QuasiCompact g]
       [QuasiCompact h]
@@ -90,7 +90,7 @@ theorem properOpen_staircase {A : Scheme.{u} → Prop}
       T.isPullback_mid.w.symm T.isPullback_gh.w.symm
       (by rw [← Category.assoc, T.isPullback_mid.w.symm, Category.assoc,
         T.isPullback_gh.w.symm, Category.assoc]) N
-    have transport (pg : V.1 ⟶ Z.1) [IsProper pg] (hp : T.p ≫ T.cg.g = pg) :
+    have transport (pg : V.val ⟶ Z.val) [IsProper pg] (hp : T.p ≫ T.cg.g = pg) :
         (F.J Z C T.ch.i).map ((F.pComp V B Z T.p T.cg.g pg hp).hom.app N) ≫
           (F.gamma V E Z C T.q' pg (T.p₁ ≫ T.p₂) T.ch.i
             ((show T.q' ≫ (T.p₁ ≫ T.p₂) = (T.p ≫ T.cg.g) ≫ T.ch.i by
@@ -112,7 +112,7 @@ theorem properOpen_staircase {A : Scheme.{u} → Prop}
       T.isPullback_fg.w.symm T.isPullback_mid.w.symm
       (by rw [Category.assoc, T.isPullback_mid.w.symm, ← Category.assoc,
         T.isPullback_fg.w.symm, Category.assoc]) N
-    have transport (ij : Y.1 ⟶ D.1) [IsOpenImmersion ij] [QuasiCompact ij]
+    have transport (ij : Y.val ⟶ D.val) [IsOpenImmersion ij] [QuasiCompact ij]
         (hi : T.cg.i ≫ T.q₂ = ij) :
         (F.jComp Y B D T.cg.i T.q₂ ij hi).hom.app ((F.P U Y T.cf.g).obj N) ≫
           (F.gamma U E Y D (T.q ≫ T.q') T.cf.g T.p₁ ij

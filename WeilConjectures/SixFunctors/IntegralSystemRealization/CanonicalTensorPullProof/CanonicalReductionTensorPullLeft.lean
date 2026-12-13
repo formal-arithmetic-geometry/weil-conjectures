@@ -26,7 +26,6 @@ universe u
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Scheme
 namespace WeilConjectures.IntegralSystemRealization.CanonicalTensorPullProof
 attribute [local irreducible] pullbackTensorCalculus
-attribute [local implicit_reducible] CategoryTheory.Functor.map₂HomologicalComplex
 attribute [local irreducible] CategoryTheory.Functor.leftAdjoint
   CategoryTheory.Functor.mapDerivedCategory
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]

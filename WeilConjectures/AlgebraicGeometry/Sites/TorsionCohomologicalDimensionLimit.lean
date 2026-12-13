@@ -384,7 +384,7 @@ lemma exists_affine_ofOpens {X : Scheme.{u}} (W : X.Etale) (x : W.left) :
     (show x ∈ W.hom ⁻¹ᵁ N from hxN) (W.hom ⁻¹ᵁ N).isOpen
   refine ⟨V₀, N, hV₀, hN, hxV₀, ?_⟩
   rintro _ ⟨z, rfl⟩
-  exact hV₀N z.2
+  exact hV₀N z.property
 
 include hc in
 /-- Every section of `F` is locally the image of a section of some `pᵢ^* pᵢ_* F`. -/

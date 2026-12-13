@@ -138,7 +138,7 @@ theorem restrictedComparison_generator_pullback {S Y Y' : Scheme.{v}}
     let x : A.obj.obj (op U) :=
       (toSheafify S.smallEtaleTopology
         (uliftYoneda.{v + 1}.obj U ⋙ AddCommGrpCat.free)).app (op U)
-          (FreeAbelianGroup.of (ULift.up (𝟙 U)))
+          (FreeAddCommGroup.of (ULift.up (𝟙 U)))
     change (((upperStarLowerStarAdjunction AddCommGrpCat.{v + 1} h).unit.app A).hom.app
       (op U) ≫ (sectionsIso W G).inv ≫ b ≫ (sectionsIso W' G').hom) x =
         (sectionsIso W' G').hom ((sectionsIso W' G').inv

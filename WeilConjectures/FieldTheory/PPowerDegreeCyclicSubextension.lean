@@ -169,7 +169,7 @@ theorem mem_of_prime_dvd_finrank (S : Set ℕ)
   have : Fact ℓ.Prime := ⟨hℓ⟩
   obtain ⟨F, x, hx⟩ := IsGalois.exists_not_pow_eq_of_prime_dvd_finrank (hζ ℓ hℓ hS) hdvd
   have : FiniteDimensional L (lift F) := (liftAlgEquiv F).toLinearEquiv.finiteDimensional
-  obtain ⟨y, hy, hyx⟩ := hpow ℓ hℓ hS (lift F) inferInstance _ (liftAlgEquiv F x).2
+  obtain ⟨y, hy, hyx⟩ := hpow ℓ hℓ hS (lift F) inferInstance _ (liftAlgEquiv F x).property
   apply hx ((liftAlgEquiv F).symm ⟨y, hy⟩)
   rw [← map_pow, AlgEquiv.symm_apply_eq]
   exact Subtype.ext hyx

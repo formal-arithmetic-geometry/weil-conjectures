@@ -20,6 +20,103 @@ open CategoryTheory CategoryTheory.Limits Opposite
 open CategoryTheory.Functor.sheafPullbackConstruction
 namespace CategoryTheory
 
+private theorem sheafPullback_unit_unique
+    {C D : Type u} [SmallCategory C] [SmallCategory D]
+    (T : GrothendieckTopology C) (S : GrothendieckTopology D)
+    (f : C ⥤ D) [f.IsContinuous T S]
+    (G : Sheaf T (Type u)) (H : Sheaf S (Type u))
+    (a b : (sheafPullback f (Type u) T S).obj G ⟶ H)
+    (h : ∀ X : C,
+      Arrow.mk (((sheafAdjunctionContinuous f (Type u) T S).unit.app G).hom.app
+        (op X) ≫ a.hom.app (op (f.obj X))) =
+      Arrow.mk (((sheafAdjunctionContinuous f (Type u) T S).unit.app G).hom.app
+        (op X) ≫ b.hom.app (op (f.obj X)))) : a = b := by
+  apply ((sheafAdjunctionContinuous f (Type u) T S).homEquiv G H).injective
+  ext1
+  apply NatTrans.ext
+  funext X
+  exact (Arrow.mk_inj _ _).mp (h (unop X))
+
+/-- Two compatible triangles compose to the triangle for the composite. -/
+private theorem sheafPullback_triangle_comp
+    {C D E Z : Type u} [SmallCategory C] [SmallCategory D]
+    [SmallCategory E] [SmallCategory Z]
+    (T : GrothendieckTopology C) (S : GrothendieckTopology D)
+    (R : GrothendieckTopology E) (Q : GrothendieckTopology Z)
+    (f : C ⥤ D) (g : D ⥤ E) (k : E ⥤ Z)
+    (h : C ⥤ E) (l : C ⥤ Z) (m : D ⥤ Z)
+    [f.IsContinuous T S] [g.IsContinuous S R] [k.IsContinuous R Q]
+    [h.IsContinuous T R] [l.IsContinuous T Q] [m.IsContinuous S Q]
+    (w₁ : f ⋙ g = h) (w₂ : h ⋙ k = l) (w₃ : g ⋙ k = m)
+    (G : Sheaf T (Type u))
+    (a : (sheafPullback f (Type u) T S).obj G ⟶
+      (g.sheafPushforwardContinuous (Type u) S R).obj
+        ((sheafPullback h (Type u) T R).obj G))
+    (b : (sheafPullback h (Type u) T R).obj G ⟶
+      (k.sheafPushforwardContinuous (Type u) R Q).obj
+        ((sheafPullback l (Type u) T Q).obj G))
+    (c : (sheafPullback f (Type u) T S).obj G ⟶
+      (m.sheafPushforwardContinuous (Type u) S Q).obj
+        ((sheafPullback l (Type u) T Q).obj G))
+    (ha : ∀ X : C,
+      Arrow.mk (((sheafAdjunctionContinuous f (Type u) T S).unit.app G).hom.app
+        (op X) ≫ a.hom.app (op (f.obj X))) =
+      Arrow.mk (((sheafAdjunctionContinuous h (Type u) T R).unit.app G).hom.app
+        (op X)))
+    (hb : ∀ X : C,
+      Arrow.mk (((sheafAdjunctionContinuous h (Type u) T R).unit.app G).hom.app
+        (op X) ≫ b.hom.app (op (h.obj X))) =
+      Arrow.mk (((sheafAdjunctionContinuous l (Type u) T Q).unit.app G).hom.app
+        (op X)))
+    (hc : ∀ X : C,
+      Arrow.mk (((sheafAdjunctionContinuous f (Type u) T S).unit.app G).hom.app
+        (op X) ≫ c.hom.app (op (f.obj X))) =
+      Arrow.mk (((sheafAdjunctionContinuous l (Type u) T Q).unit.app G).hom.app
+        (op X))) (Y : D) :
+    Arrow.mk (a.hom.app (op Y) ≫ b.hom.app (op (g.obj Y))) =
+      Arrow.mk (c.hom.app (op Y)) := by
+  subst h
+  subst l
+  subst m
+  have eq : a ≫ (g.sheafPushforwardContinuous (Type u) S R).map b = c := by
+    apply sheafPullback_unit_unique T S f G _
+    intro X
+    change Arrow.mk
+      (((sheafAdjunctionContinuous f (Type u) T S).unit.app G).hom.app (op X) ≫
+        (a.hom.app (op (f.obj X)) ≫ b.hom.app (op (g.obj (f.obj X))))) = _
+    rw [← Category.assoc, (Arrow.mk_inj _ _).mp (ha X)]
+    exact (hb X).trans (hc X).symm
+  exact congrArg (fun z ↦ Arrow.mk (z.hom.app (op Y))) eq
+
+/-- The identity also satisfies the unit equation. -/
+private theorem sheafPullback_triangle_id
+    {C D : Type u} [SmallCategory C] [SmallCategory D]
+    (T : GrothendieckTopology C) (S : GrothendieckTopology D)
+    (f : C ⥤ D) (g : D ⥤ D)
+    [f.IsContinuous T S] [g.IsContinuous S S]
+    (w : g = 𝟭 D) (G : Sheaf T (Type u))
+    (a : (sheafPullback f (Type u) T S).obj G ⟶
+      (g.sheafPushforwardContinuous (Type u) S S).obj
+        ((sheafPullback f (Type u) T S).obj G))
+    (ha : ∀ X : C,
+      Arrow.mk (((sheafAdjunctionContinuous f (Type u) T S).unit.app G).hom.app
+        (op X) ≫ a.hom.app (op (f.obj X))) =
+      Arrow.mk (((sheafAdjunctionContinuous f (Type u) T S).unit.app G).hom.app
+        (op X))) (Y : D) :
+    Arrow.mk (a.hom.app (op Y)) =
+      Arrow.mk (𝟙 (((sheafPullback f (Type u) T S).obj G).obj.obj (op Y))) := by
+  subst g
+  let b : (sheafPullback f (Type u) T S).obj G ⟶
+      ((𝟭 D).sheafPushforwardContinuous (Type u) S S).obj
+        ((sheafPullback f (Type u) T S).obj G) := ⟨𝟙 _⟩
+  have eq : a = b := by
+    apply sheafPullback_unit_unique T S f G _
+    intro X
+    change Arrow.mk (_ ≫ a.hom.app (op (f.obj X))) = Arrow.mk (_ ≫ 𝟙 _)
+    rw [Category.comp_id]
+    exact ha X
+  simpa [b] using congrArg (fun z ↦ Arrow.mk (z.hom.app (op Y))) eq
+
 /-- Construct the section diagram from transition maps satisfying the unit equation.
 Source: Stacks Project, Sites, Tag 0A35, section formula and adjunction paragraph. -/
 theorem stage_section_functor_from_transitions
@@ -56,100 +153,6 @@ theorem stage_section_functor_from_transitions
         Arrow.mk ((E t).hom.app G ≫ ((θ t t' b).app G).hom.app
           (op ((F.map t.hom).toFunctor.obj U))) =
         Arrow.mk ((L.obj G).map b ≫ (E t').hom.app G) := by
-  have sheaf_unit_unique
-      {C D : Type u} [SmallCategory C] [SmallCategory D]
-      (T : GrothendieckTopology C) (S : GrothendieckTopology D)
-      (f : C ⥤ D) [f.IsContinuous T S]
-      (G : Sheaf T (Type u)) (H : Sheaf S (Type u))
-      (a b : (sheafPullback f (Type u) T S).obj G ⟶ H)
-      (h : ∀ X : C,
-        Arrow.mk (((sheafAdjunctionContinuous f (Type u) T S).unit.app G).hom.app
-          (op X) ≫ a.hom.app (op (f.obj X))) =
-        Arrow.mk (((sheafAdjunctionContinuous f (Type u) T S).unit.app G).hom.app
-          (op X) ≫ b.hom.app (op (f.obj X)))) : a = b := by
-    apply ((sheafAdjunctionContinuous f (Type u) T S).homEquiv G H).injective
-    ext1
-    apply NatTrans.ext
-    funext X
-    exact (Arrow.mk_inj _ _).mp (h (unop X))
-  -- Two compatible triangles compose to the triangle for the composite.
-  have sheaf_triangle_comp
-      {C D E Z : Type u} [SmallCategory C] [SmallCategory D]
-      [SmallCategory E] [SmallCategory Z]
-      (T : GrothendieckTopology C) (S : GrothendieckTopology D)
-      (R : GrothendieckTopology E) (Q : GrothendieckTopology Z)
-      (f : C ⥤ D) (g : D ⥤ E) (k : E ⥤ Z)
-      (h : C ⥤ E) (l : C ⥤ Z) (m : D ⥤ Z)
-      [f.IsContinuous T S] [g.IsContinuous S R] [k.IsContinuous R Q]
-      [h.IsContinuous T R] [l.IsContinuous T Q] [m.IsContinuous S Q]
-      (w₁ : f ⋙ g = h) (w₂ : h ⋙ k = l) (w₃ : g ⋙ k = m)
-      (G : Sheaf T (Type u))
-      (a : (sheafPullback f (Type u) T S).obj G ⟶
-        (g.sheafPushforwardContinuous (Type u) S R).obj
-          ((sheafPullback h (Type u) T R).obj G))
-      (b : (sheafPullback h (Type u) T R).obj G ⟶
-        (k.sheafPushforwardContinuous (Type u) R Q).obj
-          ((sheafPullback l (Type u) T Q).obj G))
-      (c : (sheafPullback f (Type u) T S).obj G ⟶
-        (m.sheafPushforwardContinuous (Type u) S Q).obj
-          ((sheafPullback l (Type u) T Q).obj G))
-      (ha : ∀ X : C,
-        Arrow.mk (((sheafAdjunctionContinuous f (Type u) T S).unit.app G).hom.app
-          (op X) ≫ a.hom.app (op (f.obj X))) =
-        Arrow.mk (((sheafAdjunctionContinuous h (Type u) T R).unit.app G).hom.app
-          (op X)))
-      (hb : ∀ X : C,
-        Arrow.mk (((sheafAdjunctionContinuous h (Type u) T R).unit.app G).hom.app
-          (op X) ≫ b.hom.app (op (h.obj X))) =
-        Arrow.mk (((sheafAdjunctionContinuous l (Type u) T Q).unit.app G).hom.app
-          (op X)))
-      (hc : ∀ X : C,
-        Arrow.mk (((sheafAdjunctionContinuous f (Type u) T S).unit.app G).hom.app
-          (op X) ≫ c.hom.app (op (f.obj X))) =
-        Arrow.mk (((sheafAdjunctionContinuous l (Type u) T Q).unit.app G).hom.app
-          (op X))) (Y : D) :
-      Arrow.mk (a.hom.app (op Y) ≫ b.hom.app (op (g.obj Y))) =
-        Arrow.mk (c.hom.app (op Y)) := by
-    subst h
-    subst l
-    subst m
-    have eq : a ≫ (g.sheafPushforwardContinuous (Type u) S R).map b = c := by
-      apply sheaf_unit_unique T S f G _
-      intro X
-      change Arrow.mk
-        (((sheafAdjunctionContinuous f (Type u) T S).unit.app G).hom.app (op X) ≫
-          (a.hom.app (op (f.obj X)) ≫ b.hom.app (op (g.obj (f.obj X))))) = _
-      rw [← Category.assoc, (Arrow.mk_inj _ _).mp (ha X)]
-      exact (hb X).trans (hc X).symm
-    exact congrArg (fun z ↦ Arrow.mk (z.hom.app (op Y))) eq
-  -- The identity also satisfies the unit equation.
-  have sheaf_triangle_id
-      {C D : Type u} [SmallCategory C] [SmallCategory D]
-      (T : GrothendieckTopology C) (S : GrothendieckTopology D)
-      (f : C ⥤ D) (g : D ⥤ D)
-      [f.IsContinuous T S] [g.IsContinuous S S]
-      (w : g = 𝟭 D) (G : Sheaf T (Type u))
-      (a : (sheafPullback f (Type u) T S).obj G ⟶
-        (g.sheafPushforwardContinuous (Type u) S S).obj
-          ((sheafPullback f (Type u) T S).obj G))
-      (ha : ∀ X : C,
-        Arrow.mk (((sheafAdjunctionContinuous f (Type u) T S).unit.app G).hom.app
-          (op X) ≫ a.hom.app (op (f.obj X))) =
-        Arrow.mk (((sheafAdjunctionContinuous f (Type u) T S).unit.app G).hom.app
-          (op X))) (Y : D) :
-      Arrow.mk (a.hom.app (op Y)) =
-        Arrow.mk (𝟙 (((sheafPullback f (Type u) T S).obj G).obj.obj (op Y))) := by
-    subst g
-    let b : (sheafPullback f (Type u) T S).obj G ⟶
-        ((𝟭 D).sheafPushforwardContinuous (Type u) S S).obj
-          ((sheafPullback f (Type u) T S).obj G) := ⟨𝟙 _⟩
-    have eq : a = b := by
-      apply sheaf_unit_unique T S f G _
-      intro X
-      change Arrow.mk (_ ≫ a.hom.app (op (f.obj X))) = Arrow.mk (_ ≫ 𝟙 _)
-      rw [Category.comp_id]
-      exact ha X
-    simpa [b] using congrArg (fun z ↦ Arrow.mk (z.hom.app (op Y))) eq
   -- Evaluate the coherent triangles to obtain diagrams and their maps.
   let S := fun t : Under i => sheafPullback (F.map t.hom).toFunctor (Type u)
     (P i).toGrothendieck (P t.right).toGrothendieck
@@ -177,7 +180,7 @@ theorem stage_section_functor_from_transitions
       congrArg (fun f ↦ f.obj X) (w b)
     have hid (t : Under i) (Y : F.obj t.right) :
         Arrow.mk (((θ t t (𝟙 t)).app G).hom.app (op Y)) = Arrow.mk (𝟙 ((L t).obj.obj (op Y))) := by
-      exact sheaf_triangle_id (P i).toGrothendieck (P t.right).toGrothendieck
+      exact sheafPullback_triangle_id (P i).toGrothendieck (P t.right).toGrothendieck
         (F.map t.hom).toFunctor (F.map (Under.Hom.right (𝟙 t))).toFunctor
         (by change (F.map (𝟙 t.right)).toFunctor = _; simp) G ((θ t t (𝟙 t)).app G)
         (hθ G t t (𝟙 t)) Y
@@ -186,7 +189,7 @@ theorem stage_section_functor_from_transitions
         Arrow.mk (((θ t t' b).app G).hom.app (op Y) ≫
           ((θ t' t'' c).app G).hom.app (op ((F.map b.right).toFunctor.obj Y))) =
         Arrow.mk (((θ t t'' (b ≫ c)).app G).hom.app (op Y)) := by
-      apply sheaf_triangle_comp (P i).toGrothendieck (P t.right).toGrothendieck
+      apply sheafPullback_triangle_comp (P i).toGrothendieck (P t.right).toGrothendieck
         (P t'.right).toGrothendieck (P t''.right).toGrothendieck
         (F.map t.hom).toFunctor (F.map b.right).toFunctor (F.map c.right).toFunctor
         (F.map t'.hom).toFunctor (F.map t''.hom).toFunctor

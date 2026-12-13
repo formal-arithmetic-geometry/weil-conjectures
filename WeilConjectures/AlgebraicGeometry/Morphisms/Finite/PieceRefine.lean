@@ -50,8 +50,8 @@ theorem exists_forall_exists_pieceObj_hom {ι : Type*} (W : ι → X.Etale)
     exact Set.mem_iUnion.mpr ⟨i, w, hw⟩
   have hpiece (t : GeometricFiber f y) :
       ∃ (s : SplitNbhd f y) (i : ι), Nonempty (s.pieceObj t ⟶ W i) := by
-    obtain ⟨Z, h, hh, z, -⟩ := (pointSmallEtale t.1).jointly_surjective _ hR
-      (CategoryTheory.Over.homMk t.1 (by simp [T]))
+    obtain ⟨Z, h, hh, z, -⟩ := (pointSmallEtale t.val).jointly_surjective _ hR
+      (CategoryTheory.Over.homMk t.val (by simp [T]))
     obtain ⟨_, g, _, ⟨i⟩, rfl⟩ := hh
     obtain ⟨s, ⟨a⟩⟩ := exists_pieceFunctor_obj_hom f t (Functor.elementsMk _ Z z)
     exact ⟨s, i, ⟨a.val ≫ g⟩⟩

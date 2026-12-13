@@ -76,7 +76,7 @@ point vanishes, so does its extension of scalars `ℚ̄_ℓ ⊗ g`, the point fi
 faithful. -/
 theorem boundedConstructibleIntegersToPadicAlgCl_map_eq_zero [IsSepClosed k]
     {E : FiniteIntermediateField ℓ}
-    {A B : Dᵇc((point k).left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧} (g : A ⟶ B)
+    {A B : Dᵇc((point k).left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧} (g : A ⟶ B)
     (h : (pointFiberFunctorIntegral ℓ k E).map g = 0) :
     (boundedConstructibleIntegersToPadicAlgCl ℓ E (point k)).map g = 0 := by
   have : (pointFiberFunctor ℓ k).Additive := by unfold pointFiberFunctor; infer_instance
@@ -87,12 +87,12 @@ theorem boundedConstructibleIntegersToPadicAlgCl_map_eq_zero [IsSepClosed k]
   rw [Functor.map_zero]
   refine NatIso.map_eq_zero_of_map_eq_zero (pointFiberFunctorIntegralExtendScalarsIso ℓ k E).symm
     (f := g) ?_
-  have : (ModuleCat.derivedExtendScalars (integersToULift.{u} ℓ E.1)
-      (flat_integersToULift.{u} ℓ E.1)).Additive := by
+  have : (ModuleCat.derivedExtendScalars (integersToULift.{u} ℓ E.val)
+      (flat_integersToULift.{u} ℓ E.val)).Additive := by
     unfold ModuleCat.derivedExtendScalars
     infer_instance
-  have h' := congrArg (ModuleCat.derivedExtendScalars (integersToULift.{u} ℓ E.1)
-    (flat_integersToULift.{u} ℓ E.1)).map h
+  have h' := congrArg (ModuleCat.derivedExtendScalars (integersToULift.{u} ℓ E.val)
+    (flat_integersToULift.{u} ℓ E.val)).map h
   rw [Functor.map_zero] at h'
   exact h'
 
@@ -129,7 +129,7 @@ restriction of `T_E P`. -/
 theorem upperStar_map_supportedRestriction_eq_zero_of_integersToPadicAlgCl (F : c.FixedLocus)
     (E : FiniteIntermediateField ℓ) {T : Over (Spec (.of k))} [LocallyOfFiniteType T.hom]
     [QuasiCompact T.hom] [IsSeparated T.hom] (z : T ⟶ F.F)
-    (P : Dᵇc((X ⨯ X).left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)
+    (P : Dᵇc((X ⨯ X).left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)
     (h : (boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ z).map
       ((boundedConstructibleIntegersToPadicAlgCl ℓ E F.F).map
         (F.supportedRestrictionIntegral E P)) = 0) :
@@ -163,11 +163,11 @@ restrictions on a strictly local model vanishes, if `RestrictionZero` holds: the
 vanish, so `f₀` is divisible by every `ℓⁿ`, hence zero by the Krull intersection theorem. -/
 lemma eq_zero_of_forall_reduction [IsAlgClosed k] {M : Etale.CurveLocalModel k}
     {E : FiniteIntermediateField ℓ}
-    {A₀ B₀ : DerivedCategory (ModuleCat.{u + 1} (Shrink.{u + 1} (PadicAlgCl.integers ℓ E.1)))}
+    {A₀ B₀ : DerivedCategory (ModuleCat.{u + 1} (Shrink.{u + 1} (PadicAlgCl.integers ℓ E.val)))}
     {f₀ : A₀ ⟶ B₀} (hA : A₀.IsPerfect) (hB : B₀.IsPerfect)
     (hRZ : Etale.CurveLocalModel.RestrictionZero k ℓ)
     (hred : ∀ n : ℕ, ∃ (D : M.CoefficientDatum ℓ)
-      (φ : Shrink.{u + 1} (PadicAlgCl.integers ℓ E.1) →+* D.Λ)
+      (φ : Shrink.{u + 1} (PadicAlgCl.integers ℓ E.val) →+* D.Λ)
       (πA : A₀ ⟶ (ModuleCat.restrictScalars φ).mapDerivedCategory.obj D.source)
       (πB : B₀ ⟶ (ModuleCat.restrictScalars φ).mapDerivedCategory.obj D.target)
       (δ : (ModuleCat.restrictScalars φ).mapDerivedCategory.obj D.target ⟶ B₀⟦(1 : ℤ)⟧),
@@ -176,7 +176,7 @@ lemma eq_zero_of_forall_reduction [IsAlgClosed k] {M : Etale.CurveLocalModel k}
         f₀ ≫ πB) :
     f₀ = 0 := by
   refine DerivedCategory.IsPerfect.eq_zero_of_forall_eq_pow_smul hA hB
-    (PadicAlgCl.natCast_mem_maximalIdeal_shrink ℓ E.1) fun n ↦ ?_
+    (PadicAlgCl.natCast_mem_maximalIdeal_shrink ℓ E.val) fun n ↦ ?_
   have hn := hred n
   obtain ⟨D, hn⟩ := hn
   obtain ⟨φ, hn⟩ := hn
@@ -198,8 +198,8 @@ theorem pointIntegralSupportedRestriction_hom_eq_zero [IsAlgClosed k]
     (v : (boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ
       (frobeniusIterate Φ m)).obj K ⟶ K)
     (F : (ofGraph K (frobeniusIterate Φ m) v).FixedLocus) (z : RationalPoint F.F)
-    (E : FiniteIntermediateField ℓ) (M N : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)
-    (hM : IsZero ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+    (E : FiniteIntermediateField ℓ) (M N : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)
+    (hM : IsZero ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
       (z ≫ F.ι)).obj M)) :
     (pointIntegralSupportedRestriction ℓ F z E M N).hom = 0 :=
   eq_zero_of_forall_reduction (isPerfect_pointFiberFunctorIntegral_obj ℓ k E _)
@@ -231,12 +231,12 @@ theorem upperStar_map_supportedRestriction_frobeniusGraph_eq_zero [IsAlgClosed k
     (F.supportedRestriction (externalProduct ℓ K (verdierDual ℓ K))) = 0 := by
   obtain ⟨E, M, ⟨e⟩, hM⟩ := exists_integralModel_isZero_upperStar K (z ≫ F.ι) hK
   have h0 := pointIntegralSupportedRestriction_hom_eq_zero hΦ hm v F z E M
-    (PadicIntegersRingObj.boundedConstructibleVerdierDual ℓ E.1 (toPoint X) M) hM
+    (PadicIntegersRingObj.boundedConstructibleVerdierDual ℓ E.val (toPoint X) M) hM
   have hT := boundedConstructibleIntegersToPadicAlgCl_map_eq_zero ℓ k
-    ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ z).map
+    ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ z).map
       (F.supportedRestrictionIntegral E
-        (PadicIntegersRingObj.boundedConstructibleExternalProduct ℓ E.1 M
-          (PadicIntegersRingObj.boundedConstructibleVerdierDual ℓ E.1 (toPoint X) M)))) h0
+        (PadicIntegersRingObj.boundedConstructibleExternalProduct ℓ E.val M
+          (PadicIntegersRingObj.boundedConstructibleVerdierDual ℓ E.val (toPoint X) M)))) h0
   have hz := NatIso.map_eq_zero_of_map_eq_zero
     (boundedConstructibleUpperStarIntegersToPadicAlgClIso ℓ E z) hT
   exact F.upperStar_map_supportedRestriction_eq_zero_of_iso z

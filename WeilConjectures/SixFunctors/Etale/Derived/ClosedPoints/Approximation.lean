@@ -60,13 +60,14 @@ instance : PartialOrder (FiniteClosedPoints X) :=
   inferInstanceAs (PartialOrder {S : Set X // S.Finite ∧ S ⊆ closedPoints X})
 
 instance : IsDirectedOrder (FiniteClosedPoints X) :=
-  ⟨fun S T ↦ ⟨⟨S.1 ∪ T.1, S.2.1.union T.2.1, Set.union_subset S.2.2 T.2.2⟩,
+  ⟨fun S T ↦ ⟨⟨S.val ∪ T.val, S.property.1.union T.property.1, Set.union_subset S.property.2
+      T.property.2⟩,
     Set.subset_union_left, Set.subset_union_right⟩⟩
 
 instance : Nonempty (FiniteClosedPoints X) := ⟨⟨∅, Set.finite_empty, Set.empty_subset _⟩⟩
 
 /-- The open complement of a finite set of closed points. -/
-abbrev openCompl (S : FiniteClosedPoints X) : X.Opens := openComplOfFinite S.2.1 S.2.2
+abbrev openCompl (S : FiniteClosedPoints X) : X.Opens := openComplOfFinite S.property.1 S.property.2
 
 lemma openCompl_le {S T : FiniteClosedPoints X} (h : S ≤ T) : openCompl T ≤ openCompl S :=
   fun _ hx hxS ↦ hx (h hxS)

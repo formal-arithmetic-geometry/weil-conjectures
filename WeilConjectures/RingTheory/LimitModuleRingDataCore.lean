@@ -58,9 +58,9 @@ theorem exists_limit_module_ring_data_core
       ∃ (B : {i : I // i₀ ≤ i} ⥤ CommRingCat.{u})
         (β : B ⟶ (Functor.const _).obj T),
         Nonempty (IsColimit (Cocone.mk T β)) ∧
-        ∃ (τ₀ : ∀ i : {i : I // i₀ ≤ i}, F.obj i.1 →+* B.obj i),
+        ∃ (τ₀ : ∀ i : {i : I // i₀ ≤ i}, F.obj i.val →+* B.obj i),
           (∀ i, IsLocalHom (τ₀ i)) ∧ (∀ i, (τ₀ i).EssFiniteType) ∧
-          (∀ i, (β.app i).hom.comp (τ₀ i) = τ.comp (c.ι.app i.1).hom) ∧
+          (∀ i, (β.app i).hom.comp (τ₀ i) = τ.comp (c.ι.app i.val).hom) ∧
           (∀ (i j : {i : I // i₀ ≤ i}) (h : i ≤ j),
             (B.map (homOfLE h)).hom.comp (τ₀ i) =
               (τ₀ j).comp (F.map (homOfLE h)).hom) ∧
@@ -79,11 +79,11 @@ theorem exists_limit_module_ring_data_core
   let e := eQ.trans r.toRingEquiv
   have hσcomp (i : {i : I // i₀ ≤ i}) :
       e.toRingHom.comp ((colimit.ι D i).hom.comp (σ i)) =
-        (algebraMap c.pt P).comp (c.ι.app i.1).hom := by
+        (algebraMap c.pt P).comp (c.ι.app i.val).hom := by
     change r.toRingHom.comp (eQ.toRingHom.comp ((colimit.ι D i).hom.comp (σ i))) = _
     rw [hσcompQ]
     ext x
-    exact r.commutes ((c.ι.app i.1).hom x)
+    exact r.commutes ((c.ι.app i.val).hom x)
   let J := {i : I // i₀ ≤ i}
   have : Nonempty J := ⟨⟨i₀, le_rfl⟩⟩
   have : IsDirected J (· ≤ ·) := ⟨fun i j ↦ by
@@ -102,16 +102,16 @@ theorem exists_limit_module_ring_data_core
       rfl
   obtain ⟨B, β, ιB, hcol, hιfinite, hβlocal, hιcomp⟩ :=
     exists_localized_filtered_ring_system D T g V hV
-  let τ₀ (i : J) : F.obj i.1 →+* B.obj i := (ιB.app i).hom.comp (σ i)
+  let τ₀ (i : J) : F.obj i.val →+* B.obj i := (ιB.app i).hom.comp (σ i)
   have hcomp (i : J) :
-      (β.app i).hom.comp (τ₀ i) = τ.comp (c.ι.app i.1).hom := by
+      (β.app i).hom.comp (τ₀ i) = τ.comp (c.ι.app i.val).hom := by
     change (β.app i).hom.comp ((ιB.app i).hom.comp (σ i)) = _
     rw [← RingHom.comp_assoc, hιcomp]
     change f.comp (e.toRingHom.comp ((colimit.ι D i).hom.comp (σ i))) = _
     rw [hσcomp, ← RingHom.comp_assoc, hf]
   refine ⟨i₀, B, β, hcol, τ₀, ?_, ?_, hcomp, ?_, ?_, hβlocal, ?_⟩
   · intro i
-    have : IsLocalHom (c.ι.app i.1).hom := hcLocal i.1
+    have : IsLocalHom (c.ι.app i.val).hom := hcLocal i.val
     have : IsLocalHom ((β.app i).hom.comp (τ₀ i)) := by
       rw [hcomp]
       infer_instance

@@ -76,7 +76,7 @@ lemma exists_lt_diff_subset_stratum (U : TopologicalSpace.Opens X) (hU : U ≠ �
     ∃ U' : TopologicalSpace.Opens X, U < U' ∧ ∃ k, (U' : Set X) \ U ⊆ S.stratum k := by
   set C := (U : Set X)ᶜ
   have hC : C.Nonempty := by
-    rw [Set.nonempty_iff_ne_empty, Ne, Set.compl_empty_iff]
+    rw [← Set.ne_empty_iff_nonempty, Ne, Set.compl_empty_iff]
     exact fun h ↦ hU (TopologicalSpace.Opens.coe_eq_univ.mp h)
   have : Nonempty C := hC.to_subtype
   let s : Fin S.n → Set C := fun k ↦ Subtype.val ⁻¹' S.stratum k
@@ -84,7 +84,7 @@ lemma exists_lt_diff_subset_stratum (U : TopologicalSpace.Opens X) (hU : U ≠ �
     by_contra! h
     have hN : IsNowhereDense (⋃ k, s k) := isNowhereDense_iUnion fun k ↦
       ((S.isLocallyClosed_stratum k).preimage
-        continuous_subtype_val).isNowhereDense_of_interior_eq_empty (h k)
+        continuous_subtypeVal).isNowhereDense_of_interior_eq_empty (h k)
     have hs : (⋃ k, s k) = Set.univ := by
       simp [s, ← Set.preimage_iUnion, S.iUnion_stratum_eq_univ]
     rw [hs, IsNowhereDense, closure_univ, interior_univ] at hN
@@ -92,8 +92,8 @@ lemma exists_lt_diff_subset_stratum (U : TopologicalSpace.Opens X) (hU : U ≠ �
   obtain ⟨N, hN, hNs⟩ := isOpen_induced_iff.mp (isOpen_interior (s := s k))
   refine ⟨U ⊔ ⟨N, hN⟩, ?_, k, ?_⟩
   · obtain ⟨c, hc⟩ := hk
-    refine lt_of_le_of_ne le_sup_left fun h ↦ c.2 ?_
-    have : c.1 ∈ (U ⊔ ⟨N, hN⟩ : TopologicalSpace.Opens X) := by
+    refine lt_of_le_of_ne le_sup_left fun h ↦ c.property ?_
+    have : c.val ∈ (U ⊔ ⟨N, hN⟩ : TopologicalSpace.Opens X) := by
       rw [← hNs] at hc
       exact Or.inr hc
     rwa [← h] at this
@@ -200,7 +200,7 @@ theorem Etale.exists_filtration_isFiniteLocallyConstant [Finite Λ] {X : Scheme.
         ((Scheme.Opens.ι (V 0))^*[ModuleCat.{u + 1} Λ].obj F)) := by
       rw [hV0]
       have : IsEmpty (⊥ : X.Opens).toScheme := 
-        ⟨fun x ↦ TopologicalSpace.Opens.mem_bot.mp x.2⟩
+        ⟨fun x ↦ TopologicalSpace.Opens.mem_bot.mp x.property⟩
       exact Functor.map_isZero _ (Scheme.Etale.isZero_sheaf_of_isEmpty _)
     exact h0.of_iso (Subobject.underlyingIso _)
   · obtain ⟨Z, i, _, hi⟩ := exists_isClosedImmersion_range_eq_compl (⊤ : X.Opens).ι

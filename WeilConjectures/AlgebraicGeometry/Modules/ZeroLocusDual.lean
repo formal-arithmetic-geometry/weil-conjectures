@@ -76,19 +76,19 @@ lemma comp_toPushforwardSubscheme_zeroLocus {L : X.Modules}
     ψ ≫ ψ.zeroLocus.toPushforwardSubscheme = 0 := by
   refine Modules.hom_ext _ _ fun W ↦ ?_
   ext m
-  have key (x : W) : ∃ V : X.affineOpens, x.1 ∈ V.1 ∧ V.1 ≤ W := by
+  have key (x : W) : ∃ V : X.affineOpens, x.val ∈ V.val ∧ V.val ≤ W := by
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open x.2 W.2
+      X.isBasis_affineOpens.exists_subset_of_mem_open x.property W.is_open'
     exact ⟨⟨V, hV⟩, hxV, hVW⟩
   choose V hxV hVW using key
   let T : X.Modules := (SheafOfModules.pushforward ψ.zeroLocus.subschemeι.toRingCatSheafHom).obj
     (SheafOfModules.unit ψ.zeroLocus.subscheme.ringCatSheaf)
-  refine TopCat.Sheaf.eq_of_locally_eq' ⟨T.presheaf, T.isSheaf⟩ (fun x ↦ (V x).1) W
+  refine TopCat.Sheaf.eq_of_locally_eq' ⟨T.presheaf, T.isSheaf⟩ (fun x ↦ (V x).val) W
     (fun x ↦ homOfLE (hVW x))
     (fun x hx ↦ TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨x, hx⟩, hxV _⟩) _ _ fun x ↦ ?_
   have h1 := Hom.app_presheaf_map (ψ ≫ ψ.zeroLocus.toPushforwardSubscheme) (homOfLE (hVW x)) m
-  have h2 : ψ.zeroLocus.subschemeι.app (V x).1
-      (ψ.app (V x).1 (L.presheaf.map (homOfLE (hVW x)).op m)) = 0 := by
+  have h2 : ψ.zeroLocus.subschemeι.app (V x).val
+      (ψ.app (V x).val (L.presheaf.map (homOfLE (hVW x)).op m)) = 0 := by
     rw [← IdealSheafData.mem_idealOfOpens_iff, IdealSheafData.idealOfOpens_eq_ideal]
     exact ψ.app_mem_ideal_zeroLocus _ _
   refine h1.symm.trans (h2.trans ?_)
@@ -113,19 +113,19 @@ instance epi_toZeroLocusToModules {L : X.Modules} [SheafOfModules.IsInvertible.{
     IsInvertible.sheafOfModules_isInvertible (𝟙_ X.Modules)
   refine epi_of_forall_exists_app_eq _ fun W y x hx ↦ ?_
   obtain ⟨V, hxV, hVW, e, he⟩ := exists_isFreeGenerator L hx
-  refine ⟨V.1, hVW, hxV, ?_⟩
+  refine ⟨V.val, hVW, hxV, ?_⟩
   -- the restriction of `y` to `V` lies in the ideal `(ψ(e))` of `Z(ψ)` over `V`
-  let y₀ : Γ(X, V.1) :=
-    ψ.zeroLocus.toModulesι.app V.1 (ψ.zeroLocus.toModules.presheaf.map (homOfLE hVW).op y)
-  let b : Γ(X, V.1) := ψ.app V.1 e
+  let y₀ : Γ(X, V.val) :=
+    ψ.zeroLocus.toModulesι.app V.val (ψ.zeroLocus.toModules.presheaf.map (homOfLE hVW).op y)
+  let b : Γ(X, V.val) := ψ.app V.val e
   have hy : y₀ ∈ ψ.zeroLocus.ideal V := by
     rw [← SetLike.mem_coe, ← IdealSheafData.range_toModulesι_app]
     exact ⟨_, rfl⟩
-  rw [Hom.ideal_zeroLocus ψ V he (isFreeGenerator_one V.1) (b := b) (mul_one b).symm,
+  rw [Hom.ideal_zeroLocus ψ V he (isFreeGenerator_one V.val) (b := b) (mul_one b).symm,
     Ideal.mem_span_singleton'] at hy
   obtain ⟨r, hr⟩ := hy
-  refine ⟨r • e, IdealSheafData.injective_toModulesι_app _ V.1 ?_⟩
-  exact (congrArg (fun f ↦ f.app V.1 (r • e)) ψ.toZeroLocusToModules_toModulesι).trans
+  refine ⟨r • e, IdealSheafData.injective_toModulesι_app _ V.val ?_⟩
+  exact (congrArg (fun f ↦ f.app V.val (r • e)) ψ.toZeroLocusToModules_toModulesι).trans
     ((Hom.app_smul ψ r e).trans hr)
 
 /-- **The image of a morphism to `𝒪_X` is the ideal of its zero scheme.** For a morphism

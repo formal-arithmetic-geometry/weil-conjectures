@@ -26,7 +26,7 @@ variable {ι A B σ τ : Type*} [CommRing A] [SetLike σ A] [AddSubgroupClass σ
 /-- The degree-zero component of a graded ring homomorphism, as a ring homomorphism
 between the degree-zero subrings. -/
 def gradeZeroRingHom (f : 𝒜 →+*ᵍ ℬ) : 𝒜 0 →+* ℬ 0 where
-  toFun a := ⟨f a, f.map_mem a.2⟩
+  toFun a := ⟨f a, f.map_mem a.property⟩
   map_one' := Subtype.ext (by simp)
   map_mul' x y := Subtype.ext (by simp)
   map_zero' := Subtype.ext (by simp)
@@ -51,7 +51,7 @@ theorem exists_mem_of_surjective {f : 𝒜 →+*ᵍ ℬ} (hf : Function.Surjecti
 /-- A surjective graded ring homomorphism induces a surjection on each graded piece. -/
 theorem surjective_gradedAddHom {f : 𝒜 →+*ᵍ ℬ} (hf : Function.Surjective f) (i : ι) :
     Function.Surjective (f.gradedAddHom i) := fun b ↦ by
-  obtain ⟨a, ha, hab⟩ := exists_mem_of_surjective hf b.2
+  obtain ⟨a, ha, hab⟩ := exists_mem_of_surjective hf b.property
   exact ⟨⟨a, ha⟩, Subtype.ext hab⟩
 
 

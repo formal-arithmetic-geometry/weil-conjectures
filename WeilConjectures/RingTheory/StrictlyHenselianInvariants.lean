@@ -41,7 +41,7 @@ variable {A : Type*} [CommRing A] (G : Type*) [Group G] [MulSemiringAction G A]
 lemma isUnit_subring_iff (x : FixedPoints.subring A G) : IsUnit x ↔ IsUnit (x : A) := by
   refine ⟨fun h ↦ h.map (FixedPoints.subring A G).subtype, fun ⟨u, hu⟩ ↦ ?_⟩
   have hinv : (↑u⁻¹ : A) ∈ FixedPoints.subring A G := fun g ↦ by
-    have hx : g • (x : A) = x := x.2 g
+    have hx : g • (x : A) = x := x.property g
     rw [← hu] at hx
     have h' : g • ((u⁻¹ : Aˣ) : A) * g • (u : A) = 1 := by
       rw [← smul_mul', Units.inv_mul, smul_one]
@@ -111,7 +111,7 @@ theorem henselianLocalRing_subring [HenselianLocalRing A]
     -- the derivative at `a` is a unit
     have hua : IsUnit (fA.derivative.eval a) := by
       by_contra hn
-      obtain ⟨k, hk⟩ := fA.derivative.binomExpansion a ((a₀ : A) - a)
+      obtain ⟨k, hk⟩ := fA.derivative.binom_expansion a ((a₀ : A) - a)
       rw [add_sub_cancel] at hk
       have hm : (a₀ : A) - a ∈ maximalIdeal A := by
         rw [← neg_sub]
@@ -126,7 +126,7 @@ theorem henselianLocalRing_subring [HenselianLocalRing A]
       have hfA : g • fA = fA := by
         ext n
         simp only [fA, AddMonoidAlgebra.coeff_smul_apply, coeff_map, Subring.subtype_apply]
-        exact (f.coeff n).2 g
+        exact (f.coeff n).property g
       have hroot : fA.IsRoot (g • a) := by
         rw [IsRoot, ← hfA, smul_eval_smul, ha.eq_zero, smul_zero]
       exact (IsLocalRing.eq_of_eval_eq_zero_of_not_isUnit_sub ha hroot
@@ -194,7 +194,7 @@ theorem isStrictlyHenselianLocalRing_subring [IsStrictlyHenselianLocalRing A]
       have hfA : g • PA = PA := by
         ext n
         simp only [PA, AddMonoidAlgebra.coeff_smul_apply, coeff_map, Subring.subtype_apply]
-        exact (P.coeff n).2 g
+        exact (P.coeff n).property g
       have hroot : PA.IsRoot (g • b) := by
         rw [IsRoot, ← hfA, smul_eval_smul, hb.eq_zero, smul_zero]
       exact (IsLocalRing.eq_of_eval_eq_zero_of_not_isUnit_sub hb hroot

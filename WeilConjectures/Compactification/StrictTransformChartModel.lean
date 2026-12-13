@@ -283,9 +283,9 @@ structure StrictTransformChart where
   U : X.affineOpens
   /-- The affine open `V = Spec B` of `Y` lying over `U`. -/
   V : Y.affineOpens
-  le_preimage : V.1 ≤ f ⁻¹ᵁ U.1
+  le_preimage : V.val ≤ f ⁻¹ᵁ U.val
   /-- The element `a ∈ I(U)` at which the chart is taken. -/
-  a : Γ(X, U.1)
+  a : Γ(X, U.val)
   mem : a ∈ I.ideal U
 
 namespace StrictTransformChart
@@ -293,18 +293,18 @@ namespace StrictTransformChart
 variable {I f} (c : I.StrictTransformChart f)
 
 /-- The `Γ(X, U)`-algebra structure on `Γ(Y, V)` of a chart. -/
-noncomputable abbrev algebra : Algebra Γ(X, c.U.1) Γ(Y, c.V.1) :=
-  (f.appLE c.U.1 c.V.1 c.le_preimage).hom.toAlgebra
+noncomputable abbrev algebra : Algebra Γ(X, c.U.val) Γ(Y, c.V.val) :=
+  (f.appLE c.U.val c.V.val c.le_preimage).hom.toAlgebra
 
 attribute [local instance] algebra
 
 /-- The coordinate ring `C_a(A, B, I) = B ⊗_A A[I/a]` of the chart. -/
 noncomputable abbrev Ring : Type u :=
-  AffineBlowup.BaseChangeChart Γ(Y, c.V.1) (I.ideal c.U) c.a
+  AffineBlowup.BaseChangeChart Γ(Y, c.V.val) (I.ideal c.U) c.a
 
 /-- The chart `Spec C_a(A, B, I) ⟶ Y ×_X Bl_I(X)` of the fibre product at `(U, V, a)`. -/
 noncomputable def ι : Spec (.of c.Ring) ⟶ pullback f I.blowupMap :=
-  AffineBlowup.baseChangeChartι Γ(Y, c.V.1) (I.ideal c.U) c.mem ≫
+  AffineBlowup.baseChangeChartι Γ(Y, c.V.val) (I.ideal c.U) c.mem ≫
     pullbackChart I f c.U c.V c.le_preimage
 
 instance : IsOpenImmersion c.ι := by
@@ -314,9 +314,9 @@ instance : IsOpenImmersion c.ι := by
 /-- The closed immersion `Spec C_a^st(A, B, I) ⟶ Spec C_a(A, B, I)` cut out by the `a`-power
 torsion. -/
 noncomputable abbrev strictι :
-    Spec (.of (AffineBlowup.StrictChart Γ(Y, c.V.1) (I.ideal c.U) c.a)) ⟶ Spec (.of c.Ring) :=
+    Spec (.of (AffineBlowup.StrictChart Γ(Y, c.V.val) (I.ideal c.U) c.a)) ⟶ Spec (.of c.Ring) :=
   Spec.map (CommRingCat.ofHom
-    (Ideal.Quotient.mk (AffineBlowup.baseChangeChartTorsion Γ(Y, c.V.1) (I.ideal c.U) c.a)))
+    (Ideal.Quotient.mk (AffineBlowup.baseChangeChartTorsion Γ(Y, c.V.val) (I.ideal c.U) c.a)))
 
 /-- The canonical morphism `Bl_{I·O_Y}(Y) ⟶ Y ×_X Bl_I(X)` has the same kernel as the strict
 transform: both are the kernel of the open locus over the complement of the centre. -/
@@ -331,10 +331,10 @@ lemma ker_strictTransformι_eq_ker_pullbackLift {ρ : (I.comap f).blowup ⟶ I.b
 `Bl_{I(U)B}(Spec B) ⟶ Spec B ×_{Spec A} Bl_{I(U)}(Spec A)`. -/
 lemma isPullback_pullbackChart {ρ : (I.comap f).blowup ⟶ I.blowup}
     (hρ : (I.comap f).blowupMap ≫ f = ρ ≫ I.blowupMap)
-    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
+    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
     IsPullback ((I.comap f).blowupι V)
       (pullback.lift (AffineBlowup.toSpec ((I.comap f).ideal V))
-          (AffineBlowup.hom (f.appLE U.1 V.1 hVU).hom (I.ideal_comap_appLE f U V hVU).symm)
+          (AffineBlowup.hom (f.appLE U.val V.val hVU).hom (I.ideal_comap_appLE f U V hVU).symm)
           (AffineBlowup.hom_toSpec _ (I.ideal_comap_appLE f U V hVU).symm).symm)
       (pullback.lift (I.comap f).blowupMap ρ hρ) (pullbackChart I f U V hVU) :=
   (IsOpenImmersion.isPullback _ _ _ _ (I.blowupι_comp_pullbackLift f hρ U V hVU)
@@ -353,7 +353,7 @@ theorem comap_ker_strictTransformι :
   rw [ker_strictTransformι_eq_ker_pullbackLift hρ.symm, ι, comap_comp,
     Scheme.Hom.comap_ker_of_isPullback (isPullback_pullbackChart hρ.symm c.U c.V
       c.le_preimage)]
-  exact AffineBlowup.comap_ker_baseChangeChartι Γ(Y, c.V.1) (I.ideal c.U) c.mem
+  exact AffineBlowup.comap_ker_baseChangeChartι Γ(Y, c.V.val) (I.ideal c.U) c.mem
     (I.ideal_comap_appLE f c.U c.V c.le_preimage).symm
 
 variable (I f) in
@@ -368,12 +368,12 @@ theorem iSup_opensRange_ι : ⨆ c : I.StrictTransformChart f, c.ι.opensRange =
       Scheme.Hom.comp_apply]
     exact hVU hpV
   obtain ⟨q, rfl⟩ := hp
-  let := (f.appLE U.1 V.1 hVU).hom.toAlgebra
-  have hq : pullback.snd (Spec.map (CommRingCat.ofHom (f.appLE U.1 V.1 hVU).hom))
+  let := (f.appLE U.val V.val hVU).hom.toAlgebra
+  have hq : pullback.snd (Spec.map (CommRingCat.ofHom (f.appLE U.val V.val hVU).hom))
       (AffineBlowup.toSpec (I.ideal U)) q ∈ (⊤ : (AffineBlowup (I.ideal U)).Opens) := trivial
   rw [← AffineBlowup.iSup_basicOpen_reesX_eq_top] at hq
   obtain ⟨⟨a, ha⟩, hqa⟩ := TopologicalSpace.Opens.mem_iSup.mp hq
-  have hq' : q ∈ (AffineBlowup.baseChangeChartι Γ(Y, V.1) (I.ideal U) ha).opensRange := by
+  have hq' : q ∈ (AffineBlowup.baseChangeChartι Γ(Y, V.val) (I.ideal U) ha).opensRange := by
     rw [AffineBlowup.opensRange_baseChangeChartι, Scheme.Hom.mem_preimage,
       AffineBlowup.opensRange_chart]
     exact hqa

@@ -239,6 +239,19 @@ private theorem scalarConeAugmentation_at_zero_isIso
   exact transport (0 + k) (Nat.zero_add k)
     (homOfLE (Nat.le_add_left k 0)).op _ h
 
+private theorem diagonalScalarExtension_mono_nsmul (ℓ : ℕ) [Fact ℓ.Prime]
+    (W : Scheme.{u}) (P : CochainComplex (DiagonalAb W) ℤ)
+    (hP : ∀ (m : ℕ) (i : ℤ), Mono (ℓ ^ (m + 1) • 𝟙 (P.X i)))
+    (m : ℕ) (i : ℤ) :
+    Mono (ℓ ^ (m + 1) • 𝟙 ((diagonalScalarExtension ℓ W).obj (P.X i))) := by
+  have : PreservesFiniteLimits (diagonalScalarExtension ℓ W) := scalarExtension_exact ℓ W
+  have : (diagonalScalarExtension ℓ W).Additive := scalarExtension_additive ℓ W
+  have hm : Mono ((diagonalScalarExtension ℓ W).map (ℓ ^ (m + 1) • 𝟙 (P.X i))) :=
+    inferInstance
+  simp only [Functor.map_nsmul] at hm
+  rw [(diagonalScalarExtension ℓ W).map_id] at hm
+  exact hm
+
 /-- The explicit scalar-cone comparison for a regular strict quotient tower is invertible. -/
 theorem diagonal_tower_scalar_cone_isIso (ℓ : ℕ) [Fact ℓ.Prime] (W : Scheme.{u})
     [HasDerivedCategory.{u + 1} (DiagonalMod ℓ W)]
@@ -253,12 +266,8 @@ theorem diagonal_tower_scalar_cone_isIso (ℓ : ℕ) [Fact ℓ.Prime] (W : Schem
   have : S.Additive := scalarExtension_additive ℓ W
   let V := (S.mapHomologicalComplex (.up ℤ)).obj P
   let X := (O.E.mapHomologicalComplex (.up ℤ)).obj P
-  have hmono (m : ℕ) (i : ℤ) : Mono (ℓ ^ (m + 1) • 𝟙 (S.obj (P.X i))) := by
-    have : Mono (ℓ ^ (m + 1) • 𝟙 (P.X i)) := hP m i
-    have hm : Mono (S.map (ℓ ^ (m + 1) • 𝟙 (P.X i))) := inferInstance
-    simp only [Functor.map_nsmul] at hm
-    rw [S.map_id] at hm
-    exact hm
+  have hmono (m : ℕ) (i : ℤ) : Mono (ℓ ^ (m + 1) • 𝟙 (S.obj (P.X i))) :=
+    diagonalScalarExtension_mono_nsmul ℓ W P hP m i
   have hV (m : ℕ) : Mono ((ℓ : ℤ) ^ m • 𝟙 V) := by
     cases m with
     | zero => simp only [pow_zero, one_smul]; infer_instance

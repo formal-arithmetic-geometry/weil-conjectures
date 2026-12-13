@@ -33,12 +33,12 @@ namespace AlgebraicGeometry.ProEtale.CondensedRing
 on all profinite sections. The valuation topology is the existing restricted topology. -/
 def IsIntegralFiniteScalarMap (ell : ℕ) [Fact ell.Prime]
     (E : PadicAlgCl.FiniteIntermediateField ell) (A : Type u) [CommRing A]
-    (a : (⟨Profinite.padicIntegersRingObj ell E.1⟩ : ScalarSixRing.{u}) ⟶
+    (a : (⟨Profinite.padicIntegersRingObj ell E.val⟩ : ScalarSixRing.{u}) ⟶
       ⟨cartesianFinitePointRing A⟩) : Prop :=
-  letI := PadicAlgCl.normedFieldOfAlgebra ell E.1
-  ∃ φ : PadicAlgCl.integers ell E.1 →+* A,
+  letI := PadicAlgCl.normedFieldOfAlgebra ell E.val
+  ∃ φ : PadicAlgCl.integers ell E.val →+* A,
     @Continuous _ _ inferInstance ⊥ φ ∧
-    ∀ (P : Profinite.{u}) (s : ULift.{u + 1} C(P, PadicAlgCl.integers ell E.1))
+    ∀ (P : Profinite.{u}) (s : ULift.{u + 1} C(P, PadicAlgCl.integers ell E.val))
       (x : P), ((a.hom.hom.hom.app (op P)) s).down x = φ (s.down x)
 
 end AlgebraicGeometry.ProEtale.CondensedRing
