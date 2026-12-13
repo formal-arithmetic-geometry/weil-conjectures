@@ -5,7 +5,7 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.EtaleCohomology.Purity.Smooth.AffineLineTrace
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.AffineLineTraceIso
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.Normalization
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.StandardPurityIso
 
@@ -27,14 +27,13 @@ hyperplane class `c₁(𝒪(1))` to `1` (`AlgebraicGeometry.Etale.projectiveLine
 sign `(-1)^1` of `γ^std_p` exactly compensates.
 
 This file proves the formal part of the argument: the normalization follows from the two
-values of the traces of the fundamental class and from the invertibility of `Tr_p`, which
-make the fundamental class an isomorphism.
+values of the traces of the fundamental class, since `Tr_p` is an isomorphism
+(`AlgebraicGeometry.Etale.isIso_affineLineTrace`) and hence so is the fundamental class.
 
 ## Main statements
 
 - `AlgebraicGeometry.Etale.smoothPurityTrace_standardSmoothPurityIso_affineLine_of_traces`:
-  `ε_p ∘ Rp_!(γ^std_p) = Tr_p`, given the traces of the fundamental class and the invertibility
-  of `Tr_p`.
+  `ε_p ∘ Rp_!(γ^std_p) = Tr_p`, given the traces of the fundamental class.
 -/
 
 @[expose] public section
@@ -64,8 +63,7 @@ the fundamental class.** Let `cl` be the fundamental class of the zero section o
 `p : 𝔸¹_Y ⟶ Y` (`AlgebraicGeometry.Etale.affineLineFundamentalClass`), read through a
 composition isomorphism `α` and an identification `ψ : Λ_Y ≅ R(s ≫ p)_! Λ`. Assume
 * `hcan`: the smooth trace of the canonical purity isomorphism sends `cl` to `1`;
-* `htr`: the trace map `Tr_p` (`AlgebraicGeometry.Etale.affineLineTrace`) sends `cl` to `-1`;
-* `Tr_p` is an isomorphism.
+* `htr`: the trace map `Tr_p` (`AlgebraicGeometry.Etale.affineLineTrace`) sends `cl` to `-1`.
 
 Then the smooth trace of the standard purity isomorphism
 (`AlgebraicGeometry.Etale.standardSmoothPurityIso`) is the trace map:
@@ -87,8 +85,7 @@ theorem smoothPurityTrace_standardSmoothPurityIso_affineLine_of_traces
       smoothPurityTrace Λ ((1 : ℕ) : ℤ) _
         ((canonicalSmoothPurityIso Λ (𝔸(ULift.{u} (Fin 1); Y) ↘ Y) 1 aY).app
           (constantComplex Λ Y)) = 𝟙 _)
-    (htr : ψ.hom ≫ affineLineFundamentalClass Λ Y α ≫ affineLineTrace Λ Y = -𝟙 _)
-    [IsIso (affineLineTrace Λ Y)] :
+    (htr : ψ.hom ≫ affineLineFundamentalClass Λ Y α ≫ affineLineTrace Λ Y = -𝟙 _) :
     (R(𝔸(ULift.{u} (Fin 1); Y) ↘ Y)_![ModuleCat.{u + 1} Λ]).map
         (affineLineTwistShiftIso Λ Y).inv ≫
       smoothPurityTrace Λ ((1 : ℕ) : ℤ) _
