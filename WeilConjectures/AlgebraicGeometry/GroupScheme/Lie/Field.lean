@@ -208,25 +208,27 @@ variable {e : A →ₐ[k] k}
   (he : Spec.map (CommRingCat.ofHom e.toRingHom) ≫ j = (1 : points G k).left)
 
 /-- The linear form on the cotangent space at `e` of a tangent vector `v` is `a ↦ D_v(a)`. -/
-theorem cotangentForm_tangentChartHom_toCotangent (v : pointsKer G aug₁) (a : RingHom.ker e) :
+theorem cotangentForm_tangentChartHom_toCotangent (v : pointsKer G aug₁)
+    (a : RingHom.ker (e : A →+* k)) :
     e.cotangentForm (tangentChartHom hj hx v) (fstHom_comp_tangentChartHom hj hx he v)
-      ((RingHom.ker e).toCotangent a) = tangentCoeff v (chartStalkHom j x hx a) :=
+      ((RingHom.ker (e : A →+* k)).toCotangent a) = tangentCoeff v (chartStalkHom j x hx a) :=
   rfl
 
 /-- The linear form on the cotangent space of `A` at `e` of a tangent vector of `G`. -/
-noncomputable def lieToDualCotangent : Lie G →ₗ[k] Module.Dual k (RingHom.ker e).Cotangent where
+noncomputable def lieToDualCotangent :
+    Lie G →ₗ[k] Module.Dual k (RingHom.ker (e : A →+* k)).Cotangent where
   toFun y := e.cotangentForm (tangentChartHom hj hx (lieEquivTangent G y))
     (fstHom_comp_tangentChartHom hj hx he _)
   map_add' y y' := by
     refine LinearMap.ext fun w ↦ ?_
-    obtain ⟨a, rfl⟩ := (RingHom.ker e).toCotangent_surjective w
+    obtain ⟨a, rfl⟩ := (RingHom.ker (e : A →+* k)).toCotangent_surjective w
     rw [LinearMap.add_apply, cotangentForm_tangentChartHom_toCotangent hj hx he,
       cotangentForm_tangentChartHom_toCotangent hj hx he,
       cotangentForm_tangentChartHom_toCotangent hj hx he,
       lieEquivTangent_add, tangentCoeff_mul]
   map_smul' c y := by
     refine LinearMap.ext fun w ↦ ?_
-    obtain ⟨a, rfl⟩ := (RingHom.ker e).toCotangent_surjective w
+    obtain ⟨a, rfl⟩ := (RingHom.ker (e : A →+* k)).toCotangent_surjective w
     rw [LinearMap.smul_apply, cotangentForm_tangentChartHom_toCotangent hj hx he,
       cotangentForm_tangentChartHom_toCotangent hj hx he, lieEquivTangent_smul,
       tangentCoeff_tangentScale, RingHom.id_apply, smul_eq_mul]
@@ -239,8 +241,8 @@ theorem lieToDualCotangent_apply (y : Lie G) :
 
 /-- `lieToDualCotangent y` sends the class of `a ∈ ker e` to `D_v(a)`, `v` the tangent vector of
 `y`. -/
-theorem lieToDualCotangent_toCotangent (y : Lie G) (a : RingHom.ker e) :
-    lieToDualCotangent hj hx he y ((RingHom.ker e).toCotangent a) =
+theorem lieToDualCotangent_toCotangent (y : Lie G) (a : RingHom.ker (e : A →+* k)) :
+    lieToDualCotangent hj hx he y ((RingHom.ker (e : A →+* k)).toCotangent a) =
       tangentCoeff (lieEquivTangent G y) (chartStalkHom j x hx a) :=
   rfl
 
@@ -276,7 +278,7 @@ theorem lieToDualCotangent_surjective : Function.Surjective (lieToDualCotangent 
       refine Over.OverMorphism.ext ?_
       rw [points.map_left, hpψ, ← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp, h, he]
     refine ⟨(lieEquivTangent G).symm ⟨p, hp⟩, LinearMap.ext fun w ↦ ?_⟩
-    obtain ⟨a, rfl⟩ := (RingHom.ker e).toCotangent_surjective w
+    obtain ⟨a, rfl⟩ := (RingHom.ker (e : A →+* k)).toCotangent_surjective w
     have hψ := kerHom_comp_chartStalkHom hx ⟨p, hp⟩ ψ.toRingHom hpψ
     rw [lieToDualCotangent_toCotangent, Equiv.apply_symm_apply, tangentCoeff,
       ← RingHom.comp_apply, hψ, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
@@ -296,7 +298,7 @@ theorem finrank_lie_eq_finrank_cotangent {A : Type u} [CommRing A] [Algebra k A]
     (j : Spec (.of A) ⟶ G.left) [IsOpenImmersion j]
     (hj : j ≫ G.hom = Spec.map (CommRingCat.ofHom (algebraMap k A))) (e : A →ₐ[k] k)
     (he : Spec.map (CommRingCat.ofHom e.toRingHom) ≫ j = (1 : points G k).left) :
-    Module.finrank k (Lie G) = Module.finrank k (RingHom.ker e).Cotangent := by
+    Module.finrank k (Lie G) = Module.finrank k (RingHom.ker (e : A →+* k)).Cotangent := by
   have hx : j (Spec.map (CommRingCat.ofHom e.toRingHom) (IsLocalRing.closedPoint k)) =
       onePoint G := by
     rw [← Scheme.Hom.comp_apply, he]
@@ -340,7 +342,7 @@ theorem finrank_lie_le_topologicalKrullDim [CharZero k] [LocallyOfFiniteType G.h
     (Module.finrank k (Lie G) : WithBot ℕ∞) ≤ topologicalKrullDim G.left := by
   obtain ⟨A, _, _, j, _, e, _, hj, he⟩ := exists_affine_chart G
   rw [finrank_lie_eq_finrank_cotangent j hj e he]
-  calc (Module.finrank k (RingHom.ker e).Cotangent : WithBot ℕ∞) ≤ ringKrullDim A :=
+  calc (Module.finrank k (RingHom.ker (e : A →+* k)).Cotangent : WithBot ℕ∞) ≤ ringKrullDim A :=
         AlgHom.finrank_cotangent_le_ringKrullDim
           (exists_derivation_of_isOpenImmersion (G := G) j hj e)
     _ = topologicalKrullDim (Spec (.of A)) :=
