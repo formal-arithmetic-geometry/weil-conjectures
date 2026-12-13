@@ -20,6 +20,22 @@ Gysin map `Rs_! Λ ⟶ Λ(1)[2]` of the zero section, the orientation `pur_s`
 (`AlgebraicGeometry.Etale.affineLineOrientation`) followed by the counit of `Rs_! ⊣ Rs^!`.
 
 ## Main statements
+
+- `AlgebraicGeometry.Etale.affineLineTrace_zeroSection`: through the canonical identification
+  `Λ_S ≅ Re_* Λ ≅ Re_! Λ ≅ Rp_! Rs_! Λ`, `Tr_p` sends the Gysin map of the zero section to `-1`.
+- `AlgebraicGeometry.Etale.comp_gysin_eq_lineSwap_projectiveLineHyperplaneClassAux`: the class on
+  `ℙ¹_S` of the zero section of the standard chart is `σ^*(-h)`.
+- `AlgebraicGeometry.Etale.affineLineZeroSection_forgetSupports`: the composition isomorphism and
+  the compactification `𝔸¹_S ⊆ ℙ¹_S` after forgetting supports.
+
+## Implementation notes
+
+The identification `Λ_S ≅ Rp_! Rs_! Λ` is compared with the compactification of `p` through
+the forget-supports maps (`AlgebraicGeometry.Etale.compactificationForgetSupports`), which are
+compatible with the composition isomorphism and with changing the compactification. The class
+with supports on `ℙ¹_S` is then the unique lift through the counit of `Ri_! ⊣ Ri^!`, and it is
+determined by its restriction to the chart, where it is the Kummer boundary of the coordinate.
+The proofs are split into many small lemmas: unification in these derived categories is costly.
 -/
 
 @[expose] public section
@@ -38,7 +54,7 @@ namespace Etale
 
 variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ] [HasKummerClass Λ]
   [HasKummerClass.IsNormalized Λ] (S : Scheme.{u}) [HasInvertibleExponent Λ S]
-  [HasCompactification (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+  [hc : HasCompactification (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
     {AffineSpace.coord S (ULift.up 0)} ≫ (𝔸(ULift.{u} (Fin 1); S) ↘ S))]
 
 instance isIso_zeroLocusSubschemeι_comp_affineSpace :
@@ -47,6 +63,7 @@ instance isIso_zeroLocusSubschemeι_comp_affineSpace :
   inferInstanceAs (IsIso (AffineSpace.zeroSectionIsoZeroLocusSubscheme (ULift.{u} (Fin 1)) S
     (s := {AffineSpace.coord S (ULift.up 0)}) Set.range_unique).inv)
 
+omit [HasKummerClass Λ] [HasKummerClass.IsNormalized Λ] [HasInvertibleExponent Λ S] in
 /-- **The composition isomorphism and the compactification of the affine line, after forgetting
 supports.** For the zero section `s` of `p : 𝔸¹_S ⟶ S` and `e = s ≫ p`, the composite
 
@@ -57,17 +74,20 @@ of the forget-supports isomorphism of `e`, the composition isomorphism, the iden
 isomorphism `R(e)_* ≅ Rp_* Rs_*` followed by the inverse of the forget-supports isomorphism of `s`.
 -/
 theorem affineLineZeroSection_forgetSupports :
-    inv ((compactificationForgetSupports (ModuleCat.{u + 1} Λ) (HasCompactification.compactification
+    inv ((compactificationForgetSupports (ModuleCat.{u + 1} Λ)
+      (HasCompactification.compactification
         (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)} ≫
           (𝔸(ULift.{u} (Fin 1); S) ↘ S)))).app (constantComplex Λ _)) ≫
       (rightDerivedLowerShriekCompIso Λ
         (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)})
         (𝔸(ULift.{u} (Fin 1); S) ↘ S)).hom.app _ ≫
       (rightDerivedLowerShriekIso Λ (sfAffineLineCompactification S)).inv.app _ ≫
-      (compactificationForgetSupports (ModuleCat.{u + 1} Λ) (sfAffineLineCompactification S)).app _ =
+      (compactificationForgetSupports (ModuleCat.{u + 1} Λ)
+        (sfAffineLineCompactification S)).app _ =
     (rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) _ _ _ rfl).inv.app _ ≫
       (R((𝔸(ULift.{u} (Fin 1); S) ↘ S)_*[ModuleCat.{u + 1} Λ])).map
-        (inv ((compactificationForgetSupports (ModuleCat.{u + 1} Λ) (HasCompactification.compactification
+        (inv ((compactificationForgetSupports (ModuleCat.{u + 1} Λ)
+          (HasCompactification.compactification
           (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
             {AffineSpace.coord S (ULift.up 0)}))).app (constantComplex Λ _))) := by
   have h₂ := rightDerivedLowerShriekOfCompactificationIso_hom_app_comp_toLowerStar Λ
@@ -84,7 +104,8 @@ theorem affineLineZeroSection_forgetSupports :
       (compactificationForgetSupports (ModuleCat.{u + 1} Λ)
         (HasCompactification.compactification (𝔸(ULift.{u} (Fin 1); S) ↘ S))).app
         ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
-          {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).obj (constantComplex Λ _)) := by
+          {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).obj
+            (constantComplex Λ _)) := by
     rw [← cancel_epi ((rightDerivedLowerShriekIso Λ (sfAffineLineCompactification S)).hom.app _),
       Iso.hom_inv_id_app_assoc]
     exact h₂.symm
@@ -95,7 +116,7 @@ theorem affineLineZeroSection_forgetSupports :
       (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)})
       (𝔸(ULift.{u} (Fin 1); S) ↘ S)).inv.app (constantComplex Λ _)),
     Iso.inv_hom_id_app_assoc, reassoc_of% h₁]
-  simp only [Category.assoc, Iso.hom_inv_id_app_assoc, ← Functor.map_comp, IsIso.hom_inv_id,
+  simp only [Iso.hom_inv_id_app_assoc, ← Functor.map_comp, IsIso.hom_inv_id,
     CategoryTheory.Functor.map_id, Category.comp_id]
 
 omit [HasKummerClass Λ] [HasKummerClass.IsNormalized Λ] in
@@ -147,16 +168,16 @@ lemma unit_app_comp_map_derivedOpenImmersionLowerShriekToLowerStar_comp_counit {
   rw [derivedUpperStarLowerStarAdjunction_eq]
   simp only [derivedOpenImmersionLowerShriekLeftDerivedUpperStarAdjunction,
     Adjunction.ofNatIsoRight_unit, Adjunction.ofNatIsoLeft_counit, NatTrans.comp_app,
-    Functor.whiskerLeft_app, Functor.whiskerRight_app, Iso.symm_hom, Iso.symm_inv,
+    Functor.whiskerLeft_app, Iso.symm_hom, Iso.symm_inv,
     Category.assoc]
   rw [← (leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} Λ) j).inv.naturality_assoc,
     Iso.inv_hom_id_app_assoc]
   simp only [derivedOpenImmersionLowerShriekToLowerStar, NatTrans.comp_app,
     Functor.whiskerLeft_app, Functor.whiskerRight_app, Functor.associator_inv_app,
-    Category.id_comp, Functor.map_comp, Category.assoc, Adjunction.counit_naturality,
-    Adjunction.left_triangle_components_assoc]
+    Category.id_comp, Functor.map_comp, Category.assoc]
   exact unit_comp_map_unit_comp_map_map_inv_comp_counit _ _ M
 
+omit [HasKummerClass.IsNormalized Λ] hc in
 /-- **The class of the zero section, from the trace map.** Let `j : 𝔸¹_S ⟶ ℙ¹_S` be the standard
 chart and `s` the zero section of `𝔸¹_S`. For a morphism `r : Λ_{ℙ¹} ⟶ Dj_! Rs_! Λ` restricting
 along `j` to the restriction map `Λ_{𝔸¹} ⟶ Rs_! Λ`, the class
@@ -167,20 +188,20 @@ obtained from the Gysin map of `s` (the orientation `pur_s` followed by the coun
 `Rs_! ⊣ Rs^!`) and the counit of `Dj_! ⊣ Lj^*` is `σ^*(-h)`. -/
 theorem comp_gysin_eq_lineSwap_projectiveLineHyperplaneClassAux
     (r : constantComplex Λ ℙ(Option (ULift.{u} (Fin 1)); S) ⟶
-      (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)_!open[
-          ModuleCat.{u + 1} Λ])).obj
+      (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1))
+          S)_!open[ModuleCat.{u + 1} Λ])).obj
         ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
           {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).obj (constantComplex Λ _)))
     (hr : (leftDerivedUpperStarConstantComplexIso Λ
         (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)).inv ≫
-      (L((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)^*[
-          ModuleCat.{u + 1} Λ])).map r ≫
+      (L((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1))
+          S)^*[ModuleCat.{u + 1} Λ])).map r ≫
       inv ((derivedOpenImmersionLowerShriekLeftDerivedUpperStarAdjunction Λ
         (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)).unit.app _) =
       supportedRestrictionMap Λ
         (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)})) :
-    r ≫ (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)_!open[
-          ModuleCat.{u + 1} Λ])).map
+    r ≫ (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1))
+          S)_!open[ModuleCat.{u + 1} Λ])).map
         ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
             {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).map
             (affineLineOrientation Λ S) ≫
@@ -219,8 +240,8 @@ theorem comp_gysin_eq_lineSwap_projectiveLineHyperplaneClassAux
   have hSR' : SR ≫ (rightDerivedUpperShriekAdjunction Λ
       (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)})).counit.app
         ((tateObject Λ 𝔸(ULift.{u} (Fin 1); S) 1)⟦(2 : ℤ)⟧) =
-      (L((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)^*[
-          ModuleCat.{u + 1} Λ])).map ((rightDerivedUpperShriekAdjunction Λ
+      (L((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1))
+          S)^*[ModuleCat.{u + 1} Λ])).map ((rightDerivedUpperShriekAdjunction Λ
         (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)} ≫
           AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)).counit.app
             ((tateObject Λ ℙ(Option (ULift.{u} (Fin 1)); S) 1)⟦(2 : ℤ)⟧)) ≫
@@ -230,8 +251,8 @@ theorem comp_gysin_eq_lineSwap_projectiveLineHyperplaneClassAux
   have hψ : ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
         {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).map
         (affineLineOrientation Λ S) ≫ inv SR) ≫
-      (L((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)^*[
-          ModuleCat.{u + 1} Λ])).map ((rightDerivedUpperShriekAdjunction Λ
+      (L((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1))
+          S)^*[ModuleCat.{u + 1} Λ])).map ((rightDerivedUpperShriekAdjunction Λ
         (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)} ≫
           AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)).counit.app
             ((tateObject Λ ℙ(Option (ULift.{u} (Fin 1)); S) 1)⟦(2 : ℤ)⟧)) =
@@ -248,8 +269,8 @@ theorem comp_gysin_eq_lineSwap_projectiveLineHyperplaneClassAux
     congr 1
     rw [IsIso.inv_comp_eq, reassoc_of% hSR', Iso.hom_inv_id, Category.comp_id]
   refine Eq.trans ?_ (comp_counit_eq_lineSwap_projectiveLineHyperplaneClassAux Λ S
-    (r ≫ (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)_!open[
-          ModuleCat.{u + 1} Λ])).map ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+    (r ≫ (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1))
+          S)_!open[ModuleCat.{u + 1} Λ])).map ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
         {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).map
         (affineLineOrientation Λ S) ≫ inv SR) ≫
       (derivedOpenImmersionLowerShriekLeftDerivedUpperStarAdjunction Λ
@@ -277,7 +298,8 @@ omit [Finite Λ] [HasKummerClass Λ] [HasKummerClass.IsNormalized Λ] in
 /-- Units of composite adjunctions: the transpose along `Lq ⊣ Rq` of a class `y`, followed by the
 composition map `Rj ⋙ Rq ⟶ Rp`, is the unit of `e = s ≫ p` exactly when `y` restricts along
 `j` to the unit of `s`. -/
-private lemma counit_comp_eq_unit_of_homEquiv_comp {CY CP CA CV : Type*} [Category* CY] [Category* CP] [Category* CA]
+private lemma counit_comp_eq_unit_of_homEquiv_comp {CY CP CA CV : Type*} [Category* CY]
+    [Category* CP] [Category* CA]
     [Category* CV] {Lq : CY ⥤ CP} {Rq : CP ⥤ CY} {Lj : CP ⥤ CA} {Rj : CA ⥤ CP}
     {Ls : CA ⥤ CV} {Rs : CV ⥤ CA} {Lp : CY ⥤ CA} {Rp : CA ⥤ CY} {Le : CY ⥤ CV} {Re : CV ⥤ CY}
     (aq : Lq ⊣ Rq) (aj : Lj ⊣ Rj) (as : Ls ⊣ Rs) (ap : Lp ⊣ Rp) (ae : Le ⊣ Re)
@@ -352,13 +374,13 @@ private lemma comp_comp_inv_comp {C : Type*} [Category* C] {W X Y Z : C} (a : X 
     (f : W ⟶ Z) [IsIso f] : (a ≫ b ≫ inv f) ≫ f = a ≫ b := by
   simp
 
-omit [HasKummerClass.IsNormalized Λ] in
+omit [Finite Λ] [HasKummerClass Λ] [HasKummerClass.IsNormalized Λ] [HasInvertibleExponent Λ S] hc in
 /-- The hypothesis of `AlgebraicGeometry.Etale.restrict_eq_supportedRestrictionMap`, moved past
 the forget-supports isomorphism of `s`. -/
 private lemma homEquiv_comp_forgetSupports_eq_of_eq
     (r : constantComplex Λ ℙ(Option (ULift.{u} (Fin 1)); S) ⟶
-      (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)_!open[
-          ModuleCat.{u + 1} Λ])).obj
+      (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1))
+          S)_!open[ModuleCat.{u + 1} Λ])).obj
         ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
           {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).obj (constantComplex Λ _)))
     (hΩ : (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
@@ -406,7 +428,8 @@ private lemma homEquiv_comp_forgetSupports_eq_of_eq
           (leftDerivedUpperStarConstantComplexIso Λ _).hom ≫
         (rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) _ _ _ rfl).inv.app _ := by
   have hy := homEquiv_comp_comp_map_comp_app
-    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))
+    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
+      (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))
     (rightDerivedLowerStarCompHom (ModuleCat.{u + 1} Λ)
       (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)
       (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) (𝔸(ULift.{u} (Fin 1); S) ↘ S)
@@ -420,14 +443,15 @@ private lemma homEquiv_comp_forgetSupports_eq_of_eq
   exact hy
 
 
+omit [Finite Λ] [HasKummerClass Λ] [HasKummerClass.IsNormalized Λ] [HasInvertibleExponent Λ S] hc in
 /-- **The bridge restricts to the restriction map.** Let `r : Λ_{ℙ¹} ⟶ Dj_! Rs_! Λ` be a
 morphism whose transpose along `Lq^* ⊣ Rq_*`, followed by the forget-supports map of the
 compactification `𝔸¹_S ⊆ ℙ¹_S`, is the unit of `e = s ≫ p` read in `Rp_* Rs_! Λ`. Then `r`
 restricts along the standard chart `j` to the restriction map `Λ_{𝔸¹} ⟶ Rs_! Λ`. -/
 theorem restrict_eq_supportedRestrictionMap
     (r : constantComplex Λ ℙ(Option (ULift.{u} (Fin 1)); S) ⟶
-      (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)_!open[
-          ModuleCat.{u + 1} Λ])).obj
+      (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1))
+          S)_!open[ModuleCat.{u + 1} Λ])).obj
         ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
           {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).obj (constantComplex Λ _)))
     (hΩ : (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
@@ -455,8 +479,8 @@ theorem restrict_eq_supportedRestrictionMap
                 {AffineSpace.coord S (ULift.up 0)}))).app (constantComplex Λ _)))) :
     (leftDerivedUpperStarConstantComplexIso Λ
         (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)).inv ≫
-      (L((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)^*[
-          ModuleCat.{u + 1} Λ])).map r ≫
+      (L((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1))
+          S)^*[ModuleCat.{u + 1} Λ])).map r ≫
       inv ((derivedOpenImmersionLowerShriekLeftDerivedUpperStarAdjunction Λ
         (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)).unit.app _) =
       supportedRestrictionMap Λ
@@ -467,7 +491,8 @@ theorem restrict_eq_supportedRestrictionMap
   rw [Category.comp_id, CategoryTheory.Functor.map_id, Category.comp_id] at hS
   have h78 : (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ)
       (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)})).inv =
-      inv (compactificationForgetSupports (ModuleCat.{u + 1} Λ) (HasCompactification.compactification
+      inv (compactificationForgetSupports (ModuleCat.{u + 1} Λ)
+        (HasCompactification.compactification
         (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)}))) := by
     refine IsIso.eq_inv_of_hom_inv_id ?_
     rw [← rightDerivedLowerShriekIsoRightDerivedLowerStar_hom_eq_compactificationForgetSupports Λ]
@@ -483,7 +508,8 @@ theorem restrict_eq_supportedRestrictionMap
         {AffineSpace.coord S (ULift.up 0)}))).app (constantComplex Λ _))]
   have hy := homEquiv_comp_forgetSupports_eq_of_eq Λ S r hΩ
   have key := counit_comp_eq_unit_of_homEquiv_comp
-    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))
+    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
+      (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))
     (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
       (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S))
     (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
@@ -524,29 +550,32 @@ theorem restrict_eq_supportedRestrictionMap
 omit [Finite Λ] [HasKummerClass Λ] [HasKummerClass.IsNormalized Λ] in
 private lemma homEquiv_comp_map_comp_eq {C D : Type*} [Category* C] [Category* D] {F : C ⥤ D}
     {G : D ⥤ C} (adj : F ⊣ G) {X : C} {P Q Q' R : D} (Ω : X ⟶ G.obj Q) (c : F.obj X ⟶ P)
-    (r : P ⟶ Q) (g : Q ⟶ Q') (g' : Q' ⟶ R) {T : C} (t : G.obj R ⟶ T) (h : adj.homEquiv _ _ (c ≫ r) = Ω) :
+    (r : P ⟶ Q) (g : Q ⟶ Q') (g' : Q' ⟶ R) {T : C} (t : G.obj R ⟶ T)
+    (h : adj.homEquiv _ _ (c ≫ r) = Ω) :
     Ω ≫ G.map g ≫ G.map g' ≫ t = adj.homEquiv _ _ (c ≫ r ≫ g ≫ g') ≫ t := by
   rw [← h]
   simp [Adjunction.homEquiv_unit]
 
+omit hc in
 /-- **The trace map of the affine line on the zero section, from a bridge.** -/
 private lemma affineLineTrace_zeroSection_of_bridge
-    (Ω : constantComplex Λ S ⟶ (R((ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)_*[ModuleCat.{u + 1} Λ])).obj
-      ((D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)_!open[
-          ModuleCat.{u + 1} Λ])).obj
+    (Ω : constantComplex Λ S ⟶
+      (R((ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)_*[ModuleCat.{u + 1} Λ])).obj
+      ((D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1))
+          S)_!open[ModuleCat.{u + 1} Λ])).obj
         ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
           {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).obj (constantComplex Λ _))))
     (r : constantComplex Λ ℙ(Option (ULift.{u} (Fin 1)); S) ⟶
-      (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)_!open[
-          ModuleCat.{u + 1} Λ])).obj
+      (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1))
+          S)_!open[ModuleCat.{u + 1} Λ])).obj
         ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
           {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).obj (constantComplex Λ _)))
     (hr : (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
           (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)).homEquiv _ _
           ((leftDerivedUpperStarConstantComplexIso Λ (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)).hom ≫
             r) = Ω)
-    (hcl : r ≫ (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)_!open[
-          ModuleCat.{u + 1} Λ])).map
+    (hcl : r ≫ (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1))
+          S)_!open[ModuleCat.{u + 1} Λ])).map
         ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
             {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).map
             (affineLineOrientation Λ S) ≫
@@ -573,9 +602,10 @@ private lemma affineLineTrace_zeroSection_of_bridge
             ((tateObject Λ 𝔸(ULift.{u} (Fin 1); S) 1)⟦(2 : ℤ)⟧)) ≫
       affineLineTraceOfCompactification Λ S = -𝟙 _ := by
   have h₁ := homEquiv_comp_map_comp_eq
-    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))
-    Ω _ r ((D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)_!open[
-          ModuleCat.{u + 1} Λ])).map
+    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
+      (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))
+    Ω _ r ((D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1))
+          S)_!open[ModuleCat.{u + 1} Λ])).map
         ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
             {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).map
             (affineLineOrientation Λ S) ≫
@@ -583,8 +613,8 @@ private lemma affineLineTrace_zeroSection_of_bridge
             (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
               {AffineSpace.coord S (ULift.up 0)})).counit.app
             ((tateObject Λ 𝔸(ULift.{u} (Fin 1); S) 1)⟦(2 : ℤ)⟧)))
-    ((D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)_!open[
-          ModuleCat.{u + 1} Λ])).map
+    ((D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1))
+          S)_!open[ModuleCat.{u + 1} Λ])).map
         (leftDerivedUpperStarTateTwoIso Λ
           (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)).inv ≫
         (derivedOpenImmersionLowerShriekLeftDerivedUpperStarAdjunction Λ
@@ -595,12 +625,12 @@ private lemma affineLineTrace_zeroSection_of_bridge
     Preadditive.comp_neg]
   erw [homEquiv_projectiveLineHyperplaneClassAux_lineSwap_comp_projectiveLineTraceAux]
 
-
+omit [HasKummerClass Λ] [HasKummerClass.IsNormalized Λ] [HasInvertibleExponent Λ S] in
 /-- The bridge `Λ_S ⟶ Rq_* Dj_! Rs_! Λ` of the zero section, after forgetting supports. -/
 private lemma bridge_forgetSupports
     (r : constantComplex Λ ℙ(Option (ULift.{u} (Fin 1)); S) ⟶
-      (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)_!open[
-          ModuleCat.{u + 1} Λ])).obj
+      (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1))
+          S)_!open[ModuleCat.{u + 1} Λ])).obj
         ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
           {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).obj (constantComplex Λ _)))
     (hr : (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
@@ -656,13 +686,14 @@ private lemma bridge_forgetSupports
   simp only [Category.assoc]
   exact h'
 
+omit [HasKummerClass.IsNormalized Λ] in
 /-- A bridge of the zero section: a class on `ℙ¹_S` whose transpose is the canonical
 identification `Λ_S ≅ Rp_! Rs_! Λ` read in `Rq_* Dj_! Rs_! Λ`, and the class of the zero section it
 defines. -/
 private lemma exists_bridge :
     ∃ r : constantComplex Λ ℙ(Option (ULift.{u} (Fin 1)); S) ⟶
-      (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)_!open[
-          ModuleCat.{u + 1} Λ])).obj
+      (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1))
+          S)_!open[ModuleCat.{u + 1} Λ])).obj
         ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
           {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).obj (constantComplex Λ _)),
       (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
@@ -683,8 +714,8 @@ private lemma exists_bridge :
           (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)})
           (𝔸(ULift.{u} (Fin 1); S) ↘ S)).hom.app _ ≫
         (rightDerivedLowerShriekIso Λ (sfAffineLineCompactification S)).inv.app _ ∧
-      r ≫ (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)_!open[
-          ModuleCat.{u + 1} Λ])).map
+      r ≫ (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1))
+          S)_!open[ModuleCat.{u + 1} Λ])).map
         ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
             {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).map
             (affineLineOrientation Λ S) ≫
@@ -702,8 +733,8 @@ private lemma exists_bridge :
           (projectiveLineHyperplaneClassAux Λ S) ≫
         (leftDerivedUpperStarTateTwoIso Λ (ProjectiveSpace.lineSwap S)).hom := by
   obtain ⟨r, hr⟩ : ∃ r : constantComplex Λ ℙ(Option (ULift.{u} (Fin 1)); S) ⟶
-      (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)_!open[
-          ModuleCat.{u + 1} Λ])).obj
+      (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1))
+          S)_!open[ModuleCat.{u + 1} Λ])).obj
         ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
           {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).obj (constantComplex Λ _)),
       (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
@@ -742,7 +773,8 @@ the counit of `Rs_! ⊣ Rs^!`. Through the canonical identification
 (the unit of `e`, the forget-supports isomorphism of the proper `e` and the composition
 isomorphism), the trace map `Tr_p` (`AlgebraicGeometry.Etale.affineLineTrace`) sends `Rp_!(g)` to
 `-1`. Indeed the class of the zero section of `𝔸¹_S ⊆ ℙ¹_S` is `σ^* h`, whose trace is `1`
-(`AlgebraicGeometry.Etale.homEquiv_projectiveLineHyperplaneClass_lineSwap_comp_projectiveLineTrace`),
+(the trace of `σ^* h`,
+`AlgebraicGeometry.Etale.homEquiv_projectiveLineHyperplaneClass_lineSwap_comp_projectiveLineTrace`),
 and its Kummer orientation carries the sign `-1`. -/
 theorem affineLineTrace_zeroSection :
     (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)

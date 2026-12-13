@@ -40,6 +40,11 @@ is one (`AlgebraicGeometry.Etale.isIso_affineLineTrace`), so it can be cancelled
   class.
 - `AlgebraicGeometry.Etale.smoothPurityTrace_standardSmoothPurityIso_affineLine_of_traces`: the
   same, given the two traces `1` and `-1` of the fundamental class.
+- `AlgebraicGeometry.Etale.smoothPurityTrace_standardSmoothPurityIso_affineLine_of_gysin`: the
+  same, from the Gysin map of the zero section; no composition isomorphism enters.
+- `AlgebraicGeometry.Etale.smoothPurityTrace_standardSmoothPurityIso_affineLine_of_canonicalTrace`:
+  the same, given only that the canonical smooth trace sends the Gysin map of the zero section to
+  `1`; the value `-1` of `Tr_p` is `AlgebraicGeometry.Etale.affineLineTrace_zeroSection`.
 -/
 
 @[expose] public section
