@@ -107,7 +107,7 @@ theorem exists_isIdempotentElem_mul_eq_of_mem_kaehlerDifferential_ideal
   set w' : P.diag.obj k ⊗[R] P.diag.obj k :=
     Algebra.TensorProduct.map (P.diag.map f).hom (P.diag.map f).hom w with hw'def
   have hw' : w' ∈ KaehlerDifferential.ideal R (P.diag.obj k) := by
-    rw [RingHom.mem_ker, ← AlgHom.coe_toRingHom, AlgHom.coe_toRingHom, lmul'_map, hfg']
+    rw [RingHom.mem_ker, RingHom.coe_coe, lmul'_map, hfg']
   obtain ⟨e₀, he₀, hsp⟩ : ∃ e₀, IsIdempotentElem e₀ ∧
       KaehlerDifferential.ideal R (P.diag.obj k) = (P.diag.obj k ⊗[R] P.diag.obj k) ∙ e₀ :=
     (Ideal.isIdempotentElem_iff_of_fg _ (KaehlerDifferential.ideal_fg R _)).mp <|
@@ -125,8 +125,8 @@ theorem exists_isIdempotentElem_mul_eq_of_mem_kaehlerDifferential_ideal
   have hΦw' : Φ k w' = x := by
     rw [hw'def, ← AlgHom.comp_apply, ← Algebra.TensorProduct.map_comp, hφcomp, hw]
   refine ⟨Φ k e₀, ?_, he₀.map (Φ k), ?_⟩
-  · rw [RingHom.mem_ker, ← AlgHom.coe_toRingHom, AlgHom.coe_toRingHom, lmul'_map]
-    rw [RingHom.mem_ker] at he₀mem
+  · rw [RingHom.mem_ker, RingHom.coe_coe, lmul'_map]
+    rw [RingHom.mem_ker, RingHom.coe_coe] at he₀mem
     rw [he₀mem, map_zero]
   · rw [← hΦw', ← map_mul, hmul]
 
