@@ -15,11 +15,12 @@ Let `ρ : Λ →+* Λ'` be a surjective morphism of finite coefficient rings wit
 `Ψ = - ⊗ᴸ_Λ Λ'` the derived extension of scalars (`AlgebraicGeometry.Etale.derivedExtendScalars`).
 For a closed immersion, `Ψ` commutes with `Ri_!`
 (`AlgebraicGeometry.Etale.derivedExtendScalarsLowerShriekIso`). This file provides the
-comparisons `Ψ ⋙ Rf_! ⟶ Rf_! ⋙ Ψ` used to compare reductions of `Rf_!` along a
+comparisons `Rf_! ⋙ Ψ ⟶ Ψ ⋙ Rf_!` used to compare reductions of `Rf_!` along a
 compactification `f = p ∘ j`:
 
-* for an open immersion `j`, the transpose under `Rj_! ⊣ Rj^!` of the commutation of `Ψ` with
-  `Rj^! ≅ Lj^*` (`AlgebraicGeometry.Etale.derivedExtendScalarsPullbackIso`);
+* for an open immersion `j`, the inverse of the transpose under `Rj_! ⊣ Rj^!` of the commutation
+  of `Ψ` with `Rj^! ≅ Lj^*` (`AlgebraicGeometry.Etale.derivedExtendScalarsPullbackIso`); the
+  transpose is invertible, as `Ψ` commutes with extension by zero;
 * for a composite `f ≫ g = h`, the paste of the comparisons for `f` and `g` along the composition
   isomorphisms `Rh_! ≅ Rf_! ⋙ Rg_!`.
 
@@ -29,7 +30,9 @@ compactification `f = p ∘ j`:
   `Rj^! ⋙ Ψ ≅ Ψ ⋙ Rj^!` for an open immersion `j`.
 - `AlgebraicGeometry.Etale.derivedExtendScalarsLowerShriekSquareOfIsOpenImmersion`:
   `Ψ ⋙ Rj_! ⟶ Rj_! ⋙ Ψ`, its transpose.
-- `AlgebraicGeometry.Etale.derivedExtendScalarsLowerShriekSquareOfComp`: the paste for a
+- `AlgebraicGeometry.Etale.derivedExtendScalarsLowerShriekIsoOfIsOpenImmersion`:
+  `Rj_! ⋙ Ψ ≅ Ψ ⋙ Rj_!`, its inverse.
+- `AlgebraicGeometry.Etale.derivedExtendScalarsLowerShriekMapOfComp`: the paste for a
   composite.
 -/
 
@@ -149,6 +152,22 @@ instance isIso_derivedExtendScalarsLowerShriekSquareOfIsOpenImmersion :
       exact ⟨0, h₁.eq_of_src _ _, h₂.eq_of_src _ _⟩
   exact NatIso.isIso_of_isIso_app _
 
+
+/-- **The derived extension of scalars commutes with `Rj_!`** for an open immersion `j`:
+`Ψ_X(Rj_! N) ≅ Rj_!(Ψ_U N)`, the inverse of
+`derivedExtendScalarsLowerShriekSquareOfIsOpenImmersion`. -/
+noncomputable def derivedExtendScalarsLowerShriekIsoOfIsOpenImmersion :
+    R(j)_![ModuleCat.{u + 1} Λ] ⋙ derivedExtendScalars hρ ha X ≅
+      derivedExtendScalars hρ ha U ⋙ R(j)_![ModuleCat.{u + 1} Λ'] :=
+  (asIso (derivedExtendScalarsLowerShriekSquareOfIsOpenImmersion hρ ha j)).symm
+
+@[reassoc (attr := simp)]
+lemma derivedExtendScalarsLowerShriekIsoOfIsOpenImmersion_hom_app_comp
+    (N : _root_.DerivedCategory (Sheaf U.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (derivedExtendScalarsLowerShriekIsoOfIsOpenImmersion hρ ha j).hom.app N ≫
+        (derivedExtendScalarsLowerShriekSquareOfIsOpenImmersion hρ ha j).app N = 𝟙 _ :=
+  (derivedExtendScalarsLowerShriekIsoOfIsOpenImmersion hρ ha j).hom_inv_id_app N
+
 end OpenImmersion
 
 section Comp
@@ -156,18 +175,18 @@ section Comp
 variable {X Y S : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ S) (h : X ⟶ S) (w : f ≫ g = h)
   [HasCompactification f] [HasCompactification g] [HasCompactification h] [QuasiCompact h]
 
-/-- The comparison `Ψ ⋙ Rh_! ⟶ Rh_! ⋙ Ψ` for a composite `f ≫ g = h`: the vertical paste of
-comparisons `d` for `f` and `e` for `g`, transported along the composition isomorphisms
+/-- The comparison `Rh_! ⋙ Ψ ⟶ Ψ ⋙ Rh_!` for a composite `f ≫ g = h`: the horizontal paste of
+comparisons `θ` for `f` and `ε` for `g`, transported along the composition isomorphisms
 `Rh_! ≅ Rf_! ⋙ Rg_!` (`AlgebraicGeometry.Etale.rightDerivedLowerShriekCompIsoOfEq`). -/
-noncomputable def derivedExtendScalarsLowerShriekSquareOfComp
-    (d : TwoSquare (derivedExtendScalars hρ ha X) R(f)_![ModuleCat.{u + 1} Λ]
-      R(f)_![ModuleCat.{u + 1} Λ'] (derivedExtendScalars hρ ha Y))
-    (e : TwoSquare (derivedExtendScalars hρ ha Y) R(g)_![ModuleCat.{u + 1} Λ]
-      R(g)_![ModuleCat.{u + 1} Λ'] (derivedExtendScalars hρ ha S)) :
-    TwoSquare (derivedExtendScalars hρ ha X) R(h)_![ModuleCat.{u + 1} Λ]
-      R(h)_![ModuleCat.{u + 1} Λ'] (derivedExtendScalars hρ ha S) :=
-  ((d.vComp e).whiskerLeft (rightDerivedLowerShriekCompIsoOfEq Λ f g h w).inv).whiskerRight
-    (rightDerivedLowerShriekCompIsoOfEq Λ' f g h w).hom
+noncomputable def derivedExtendScalarsLowerShriekMapOfComp
+    (θ : TwoSquare R(f)_![ModuleCat.{u + 1} Λ] (derivedExtendScalars hρ ha X)
+      (derivedExtendScalars hρ ha Y) R(f)_![ModuleCat.{u + 1} Λ'])
+    (ε : TwoSquare R(g)_![ModuleCat.{u + 1} Λ] (derivedExtendScalars hρ ha Y)
+      (derivedExtendScalars hρ ha S) R(g)_![ModuleCat.{u + 1} Λ']) :
+    TwoSquare R(h)_![ModuleCat.{u + 1} Λ] (derivedExtendScalars hρ ha X)
+      (derivedExtendScalars hρ ha S) R(h)_![ModuleCat.{u + 1} Λ'] :=
+  ((θ.hComp ε).whiskerTop (rightDerivedLowerShriekCompIsoOfEq Λ f g h w).hom).whiskerBottom
+    (rightDerivedLowerShriekCompIsoOfEq Λ' f g h w).inv
 
 end Comp
 
