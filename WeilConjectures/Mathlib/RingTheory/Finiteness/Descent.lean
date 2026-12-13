@@ -79,20 +79,21 @@ variable {A₀ A B₀ : Type u} [CommRing A₀] [CommRing A] [CommRing B₀] [Al
 lemma flat_tensorProduct_of_map_eq_top {R₁ R : Subalgebra A₀ A} (h : R₁ ≤ R)
     (U : Set (PrimeSpectrum (R₁ ⊗[A₀] B₀)))
     (hU : ∀ q ∈ U, Module.Flat R₁ (Localization.AtPrime q.asIdeal))
-    (hI : (Ideal.span {f | (basicOpen f : Set _) ⊆ U}).map
-      (Algebra.TensorProduct.map (Subalgebra.inclusion h) (AlgHom.id A₀ B₀)) = ⊤) :
+    (hI : (Ideal.span {f | (basicOpen f : Set _) ⊆ U}).map (RingHomClass.toRingHom
+      (Algebra.TensorProduct.map (Subalgebra.inclusion h) (AlgHom.id A₀ B₀))) = ⊤) :
     Module.Flat R (R ⊗[A₀] B₀) := by
   have H (Q : Ideal (R ⊗[A₀] B₀)) [Q.IsPrime] : Module.Flat R (Localization.AtPrime Q) := by
-    obtain ⟨f, hfU, hfP⟩ : ∃ f, (basicOpen f : Set _) ⊆ U ∧ f ∉ Q.comap
-        (Algebra.TensorProduct.map (Subalgebra.inclusion h) (AlgHom.id A₀ B₀)).toRingHom := by
+    obtain ⟨f, hfU, hfP⟩ : ∃ f, (basicOpen f : Set _) ⊆ U ∧ f ∉ Q.comap (RingHomClass.toRingHom
+        (Algebra.TensorProduct.map (Subalgebra.inclusion h) (AlgHom.id A₀ B₀))) := by
       by_contra! H
       have hle : Ideal.span {f | (basicOpen f : Set _) ⊆ U} ≤
-          Q.comap (Algebra.TensorProduct.map (Subalgebra.inclusion h) (AlgHom.id A₀ B₀)) :=
+          Q.comap (RingHomClass.toRingHom
+            (Algebra.TensorProduct.map (Subalgebra.inclusion h) (AlgHom.id A₀ B₀))) :=
         Ideal.span_le.mpr fun f hf ↦ H f hf
       have := Ideal.map_le_iff_le_comap.mpr hle
       rw [hI] at this
       exact Ideal.IsPrime.ne_top ‹_› (top_le_iff.mp this)
-    have hP := hU ⟨_, Ideal.comap_isPrime _ Q⟩ (hfU hfP)
+    have hP := hU ⟨_, Ideal.comap_isPrime Q _⟩ (hfU hfP)
     exact Module.Flat.localization_tensorProduct_map (Subalgebra.inclusion h) Q _ rfl hP
   exact Module.flat_of_isLocalized_maximal (R ⊗[A₀] B₀) (R ⊗[A₀] B₀)
     (fun P ↦ Localization.AtPrime P) (fun P ↦ Algebra.linearMap _ _) fun Q _ ↦ H Q
@@ -110,11 +111,14 @@ theorem exists_fg_faithfullyFlat_tensorProduct [IsNoetherianRing A₀]
   let κ {R R' : Subalgebra A₀ A} (h : R ≤ R') : R ⊗[A₀] B₀ →ₐ[A₀] R' ⊗[A₀] B₀ :=
     Algebra.TensorProduct.map (Subalgebra.inclusion h) (AlgHom.id A₀ B₀)
   have hmapκ {R R' R'' : Subalgebra A₀ A} (h : R ≤ R') (h' : R' ≤ R'')
-      (J : Ideal (R ⊗[A₀] B₀)) : (J.map (κ h)).map (κ h') = J.map (κ (h.trans h')) := by
+      (J : Ideal (R ⊗[A₀] B₀)) :
+      (J.map (RingHomClass.toRingHom (κ h))).map (RingHomClass.toRingHom (κ h')) =
+        J.map (RingHomClass.toRingHom (κ (h.trans h'))) := by
     have hA : (κ h').comp (κ h) = κ (h.trans h') := by ext <;> rfl
-    have : (κ h').toRingHom.comp (κ h).toRingHom = (κ (h.trans h')).toRingHom :=
+    have : (RingHomClass.toRingHom (κ h')).comp (RingHomClass.toRingHom (κ h)) =
+        RingHomClass.toRingHom (κ (h.trans h')) :=
       RingHom.ext fun x ↦ DFunLike.congr_fun hA x
-    exact (Ideal.map_map (κ h).toRingHom (κ h').toRingHom).trans (by rw [this]; rfl)
+    rw [Ideal.map_map, this]
   -- A model which is flat at the points coming from `A ⊗[A₀] B₀`.
   obtain ⟨R₁, hR₁, hflat⟩ := exists_fg_forall_flat_localization_tensor_of_isCompact
     (R₀ := A₀) (S₀ := B₀) (A := A) (K := Set.univ) isCompact_univ
@@ -123,7 +127,7 @@ theorem exists_fg_faithfullyFlat_tensorProduct [IsNoetherianRing A₀]
   let U := {q : PrimeSpectrum (R₁ ⊗[A₀] B₀) | Module.Flat R₁ (Localization.AtPrime q.asIdeal)}
   have hU : IsOpen U := isOpen_setOf_flat_localization
   let I : Ideal (R₁ ⊗[A₀] B₀) := Ideal.span {f | (basicOpen f : Set _) ⊆ U}
-  have hI : I.map (ι R₁) = ⊤ := by
+  have hI : I.map (RingHomClass.toRingHom (ι R₁)) = ⊤ := by
     by_contra h
     obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal _ h
     let P : PrimeSpectrum (R₁ ⊗[A₀] B₀) := comap (ι R₁).toRingHom ⟨m, hm.isPrime⟩
@@ -141,7 +145,7 @@ theorem exists_fg_faithfullyFlat_tensorProduct [IsNoetherianRing A₀]
   let V := Set.range (comap (algebraMap R₂ (R₂ ⊗[A₀] B₀)))
   have hV : IsOpen V := isOpenMap_comap_of_hasGoingDown_of_finitePresentation.isOpen_range
   let J : Ideal R₂ := Ideal.span {g | (basicOpen g : Set _) ⊆ V}
-  have hJ : J.map R₂.val = ⊤ := by
+  have hJ : J.map (RingHomClass.toRingHom R₂.val) = ⊤ := by
     by_contra h
     obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal _ h
     obtain ⟨q, hq⟩ := PrimeSpectrum.comap_surjective_of_faithfullyFlat (A := A)
@@ -160,9 +164,9 @@ theorem exists_fg_faithfullyFlat_tensorProduct [IsNoetherianRing A₀]
   have : Module.Flat R₃ (R₃ ⊗[A₀] B₀) := hflat₂ h₂₃
   refine ⟨R₃, hR₃, .of_comap_surjective fun P ↦ ?_⟩
   obtain ⟨g, hgV, hgp⟩ : ∃ g, (basicOpen g : Set _) ⊆ V ∧
-      g ∉ P.asIdeal.comap (Subalgebra.inclusion h₂₃) := by
+      g ∉ P.asIdeal.comap (RingHomClass.toRingHom (Subalgebra.inclusion h₂₃)) := by
     by_contra! H
-    have hle : J ≤ P.asIdeal.comap (Subalgebra.inclusion h₂₃) :=
+    have hle : J ≤ P.asIdeal.comap (RingHomClass.toRingHom (Subalgebra.inclusion h₂₃)) :=
       Ideal.span_le.mpr fun g hg ↦ H g hg
     have := Ideal.map_le_iff_le_comap.mpr hle
     rw [hJ₃] at this
