@@ -8,6 +8,9 @@ module
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.CompositionBaseChange
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.OrientationComposition
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionTwistShiftTransport
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionInvariantComp
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.NestedCupRestriction
+public import WeilConjectures.SixFunctors.Etale.Derived.SmoothDuality.ProjectiveLineKernelBraiding
 
 /-!
 # The canonical orientation along a section
@@ -38,6 +41,40 @@ universe u
 open CategoryTheory Limits MonoidalCategory
 
 open scoped CategoryTheory.Functor
+
+namespace CategoryTheory
+
+variable {C D : Type*} [Category* C] [Category* D] [MonoidalCategory C] [MonoidalCategory D]
+  [BraidedCategory D] {U S : D ⥤ C} (τ : ∀ M N : D, S.obj M ⊗ U.obj N ⟶ S.obj (M ⊗ N))
+
+/-- **Recovering `S φ` from `U φ`.** Let `τ : S M ⊗ U N ⟶ S (M ⊗ N)` be natural in `M` and `N`,
+let `θ : S Y ≅ 𝟙` and `ε : S X ≅ 𝟙`, and suppose that `Y` has trivial self-braiding and that
+`U Y` has a tensor inverse. If `U φ` of `φ : X ⟶ Y` is the composite
+`U X ≅ 𝟙 ⊗ U X ⟶ S Y ⊗ U X ⟶ S (Y ⊗ X) ⟶ S (X ⊗ Y) ⟶ S X ⊗ U Y ⟶ 𝟙 ⊗ U Y ≅ U Y`
+built from `θ⁻¹`, `ε` and the symmetry, then `θ ∘ S φ = ε`. -/
+lemma map_comp_hom_eq_of_map_eq
+    (hτl : ∀ {M M' : D} (k : M ⟶ M') (N : D),
+      S.map k ▷ U.obj N ≫ τ M' N = τ M N ≫ S.map (k ▷ N))
+    (hτr : ∀ (M : D) {N N' : D} (g : N ⟶ N'),
+      S.obj M ◁ U.map g ≫ τ M N' = τ M N ≫ S.map (M ◁ g))
+    {X Y : D} (θ : S.obj Y ≅ 𝟙_ C) (ε : S.obj X ≅ 𝟙_ C) [IsIso (τ X Y)] [IsIso (τ Y Y)]
+    (hβ : (β_ Y Y).hom = 𝟙 _) {Y' : C} (e : U.obj Y ⊗ Y' ≅ 𝟙_ C) (φ : X ⟶ Y)
+    [Epi (U.map φ)]
+    (h : U.map φ = (λ_ _).inv ≫ θ.inv ▷ _ ≫ τ Y X ≫ S.map (β_ Y X).hom ≫ inv (τ X Y) ≫
+      ε.hom ▷ _ ≫ (λ_ _).hom) :
+    S.map φ ≫ θ.hom = ε.hom := by
+  have h₁ := classTensorMap_braiding_of_eq τ θ.inv ε (U.map φ) h
+  have h₂ := classTensorMap_naturality_right τ hτr θ.inv φ
+  have h₃ := classTensorMap_comp_map τ hτl ε.inv φ Y
+  have key : classTensorMap τ (ε.inv ≫ S.map φ) Y = classTensorMap τ θ.inv Y := by
+    rw [← cancel_epi (U.map φ), h₃, ← Category.assoc, ← h₁, Category.assoc, ← S.map_comp,
+      ← BraidedCategory.braiding_naturality_right, hβ, Category.comp_id, h₂]
+  simp only [classTensorMap, cancel_epi, cancel_mono] at key
+  rw [← cancel_epi ε.inv, Iso.inv_hom_id, ← Category.assoc,
+    whiskerRight_injective_of_tensorIso e key,
+    Iso.inv_hom_id]
+
+end CategoryTheory
 
 namespace AlgebraicGeometry.Etale
 
@@ -161,6 +198,39 @@ lemma leftDerivedUpperStar_map_sectionInvariantDiagonalIso_inv_sectionGraphMap (
 
 end Orientation
 
+section UpperShriek
+
+attribute [local instance high] SymmetricCategory.toBraidedCategory
+attribute [local instance] DerivedCategory.braidedCategory'
+
+variable {Λ : Type (u + 1)} [CommRing Λ] [Finite Λ] {V B : Scheme.{u}} (s : B ⟶ V)
+  [HasCompactification s]
+
+/-- **The section invariant isomorphism determines `Rs^!`.** If `φ : ω ⟶ T` is an isomorphism of
+invertible objects whose pullback `Ls^* φ` is the section invariant isomorphism of `θ : Rs^! T ≅ Λ`
+and `ε : Rs^! ω ≅ Λ`
+(`AlgebraicGeometry.Etale.leftDerivedUpperStarIsoOfRightDerivedUpperShriekIso`),
+and `T` has trivial self-braiding, then `θ ∘ Rs^! φ = ε`. -/
+lemma rightDerivedUpperShriek_map_comp_eq_of_leftDerivedUpperStar_map_eq
+    {ω T : _root_.DerivedCategory (Sheaf V.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+    (hω : DerivedCategory.isInvertible Λ V ω) (hT : DerivedCategory.isInvertible Λ V T)
+    (θ : (R(s)^![Λ]).obj T ≅ constantComplex Λ B) (ε : (R(s)^![Λ]).obj ω ≅ constantComplex Λ B)
+    (φ : ω ⟶ T) [IsIso φ] (hβ : (β_ T T).hom = 𝟙 _)
+    (h : (L((s)^*[ModuleCat.{u + 1} Λ])).map φ =
+      (leftDerivedUpperStarIsoOfRightDerivedUpperShriekIso Λ s hω hT θ ε).hom) :
+    (R(s)^![Λ]).map φ ≫ θ.hom = ε.hom := by
+  have hT' := (isInvertible_iff_exists_derivedTensor _).2 hT
+  have := isIso_lowerShriekRightAdjointTensorMap_of_isInvertible
+    (rightDerivedUpperShriekAdjunction Λ s) ω hT'
+  have := isIso_lowerShriekRightAdjointTensorMap_of_isInvertible
+    (rightDerivedUpperShriekAdjunction Λ s) T hT'
+  obtain ⟨Y', ⟨e⟩, -⟩ := isInvertible_leftDerivedUpperStar_obj s hT'
+  exact map_comp_hom_eq_of_map_eq (fun M N ↦ rightDerivedUpperShriekTensorMap s M N)
+    (rightDerivedUpperShriekTensorMap_whiskerRight_naturality s)
+    (rightDerivedUpperShriekTensorMap_whiskerLeft_naturality s) θ ε hβ e φ h
+
+end UpperShriek
+
 section Main
 
 variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ] [HasKummerClass Λ]
@@ -212,6 +282,47 @@ theorem dualizingComplexTwistShiftIso_section :
   simp only [Category.assoc]
   rfl
 
+
+attribute [local instance high] SymmetricCategory.toBraidedCategory in
+attribute [local instance] DerivedCategory.braidedCategory' in
+/-- **The canonical orientation along a section, through `Rs^!`.** With `s`, `g` as in
+`AlgebraicGeometry.Etale.dualizingComplexTwistShiftIso_section`, `Rs^!` of the canonical
+orientation `θ_p : ω_p ≅ Λ_X(d)[2d]` followed by the purity of the section
+`Rs^!(Λ_X(d)[2d]) ≅ Λ_B` (`AlgebraicGeometry.Etale.rightDerivedUpperShriekTateObjectIsoOfSection`)
+is `Rs^!` of `ω_p ⟶ ω_g` followed by the composition isomorphism `Rs^! ω_g ≅ Λ_B`
+(`AlgebraicGeometry.Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId`). -/
+theorem rightDerivedUpperShriek_map_dualizingComplexTwistShiftIso_section :
+    (R(s)^![Λ]).map ((dualizingComplexTwistShiftIso Λ p d aY).hom ≫
+        (twistShiftConstantComplexIso Λ X d).hom) ≫
+      (rightDerivedUpperShriekTateObjectIsoOfSection Λ d g s hs (s ≫ p ≫ aY)).hom =
+    (R(s)^![Λ]).map (dualizingComplexSectionCompMap Λ p hg) ≫
+      (rightDerivedUpperShriekDualizingComplexIsoOfCompEqId Λ g s hs).hom := by
+  have hS := dualizingComplexTwistShiftIso_section Λ p d hs hg aY
+  have : QuasiSeparatedSpace Y := quasiSeparatedSpace_of_quasiSeparated aY
+  have : QuasiCompact p := HasCompactification.quasiCompact_of_locallyOfFiniteType p aY
+  have : IsIso (dualizingComplexSectionCompMap Λ p hg) := by
+    have := isIso_rightDerivedUpperShriekBaseChangeMap_of_smoothOfRelativeDimension Λ p d
+      (isPullback_id_sectionComp p hg)
+    have := (isIso_dualizingComplexBaseChangeMap_iff Λ (isPullback_id_sectionComp p hg)).2
+      inferInstance
+    rw [dualizingComplexSectionCompMap]
+    infer_instance
+  have h : (L((s)^*[ModuleCat.{u + 1} Λ])).map (inv (dualizingComplexSectionCompMap Λ p hg) ≫
+      (dualizingComplexTwistShiftIso Λ p d aY).hom ≫ (twistShiftConstantComplexIso Λ X d).hom) =
+      (leftDerivedUpperStarIsoOfRightDerivedUpperShriekIso Λ s
+        (isInvertible_dualizingComplex Λ (d := d) g)
+        ((isInvertible_tateObject Λ X d).shift (2 * (d : ℤ)))
+        (rightDerivedUpperShriekTateObjectIsoOfSection Λ d g s hs (s ≫ p ≫ aY))
+        (rightDerivedUpperShriekDualizingComplexIsoOfCompEqId Λ g s hs)).hom := by
+    simp only [sectionInvariantTwistShiftIsoOfSection, twistShiftConstantComplexBaseChangeIso,
+      Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom] at hS
+    rw [Functor.map_comp, Functor.map_inv, IsIso.inv_comp_eq, ← cancel_mono
+      ((leftDerivedUpperStarTateShiftIso Λ s d).hom ≫ (twistShiftConstantComplexIso Λ B d).inv)]
+    simpa only [Functor.map_comp, Category.assoc] using hS
+  have key := rightDerivedUpperShriek_map_comp_eq_of_leftDerivedUpperStar_map_eq s _ _ _ _ _
+    (braiding_shift_tateObject_self Λ X d ⟨d, by ring⟩) h
+  rw [Functor.map_comp, Functor.map_inv, Category.assoc, IsIso.inv_comp_eq] at key
+  exact key
 end Main
 
 end AlgebraicGeometry.Etale
