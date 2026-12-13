@@ -15168,6 +15168,7 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor
 public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.CompExactAcyclic
 public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.Defs
 public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.DerivedAdjunctionQh
+public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.DerivedAdjunctionSingleFlat
 public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.FullyFaithful
 public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.HomologySequence
 public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.HomologyZero
@@ -21460,6 +21461,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsProjection
 public import WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsProjectionMap
 public import WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsProjectionPullback
 public import WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsRestrictScalarsMate
+public import WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsUnitSingle
 public import WeilConjectures.SixFunctors.Etale.Derived.FieldExtension.DirectImageBaseChange
 public import WeilConjectures.SixFunctors.Etale.Derived.FieldExtension.UpperShriekBaseChange
 public import WeilConjectures.SixFunctors.Etale.Derived.FieldStagePointers
