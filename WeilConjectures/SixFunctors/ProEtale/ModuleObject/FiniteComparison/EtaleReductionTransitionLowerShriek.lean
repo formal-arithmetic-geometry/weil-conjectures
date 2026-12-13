@@ -441,6 +441,129 @@ theorem map_etaleReductionLowerShriekIsoOfCompactification_inv_app_comp_of_upper
     etaleReductionLowerShriekIsoOfCompactification_eq]
   with_reducible exact key
 
+
+/-- **The reduction comparison of a compactification of a proper morphism is compatible with the
+change of level**, for the commutation `Rf_! ⋙ Ψ ⟶ Ψ ⋙ Rf_!` of the proper `f`
+(`Etale.derivedExtendScalarsLowerShriekMapOfIsProper`), as soon as the reduction comparisons of
+the pullback along the open immersion `i` of the compactification are compatible with `β`, and
+the proper part `p` (`etaleReductionLowerShriekIso`) is compatible with the commutation of the
+proper `p`. The open immersion `i` is then also closed, so that its two commutations with `Ψ`
+agree (`Etale.derivedExtendScalarsLowerShriekIsoOfIsOpenImmersion_hom_eq`), and the commutations
+of proper morphisms compose (`Etale.derivedExtendScalarsLowerShriekMapOfComp_eq`). -/
+theorem map_etaleReductionLowerShriekIsoOfCompactification_inv_app_comp_of_isProper
+    [IsProper f.left]
+    (hi : ∀ K : Dᵇc(c.overObj.left)⟦Profinite.padicIntegersRingObj ℓ E⟧,
+      (integersModPowDerivedExtendScalars ℓ E n X.left).map
+          ((etaleReductionUpperStarIso ℓ E (n + 1) c.overI).hom.app K) ≫
+        (Etale.derivedExtendScalarsPullbackIso
+          (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+          (ker_integersModPowULiftTransition.{u + 1} ℓ E n) c.overI.left).hom.app
+          ((etaleReduction ℓ E (n + 1) c.overObj).obj K) ≫
+        (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n))
+          c.overI.left)).map ((etaleReductionExtendScalarsIso ℓ E n c.overObj).hom.app K) =
+      (etaleReductionExtendScalarsIso ℓ E n X).hom.app _ ≫
+        (etaleReductionUpperStarIso ℓ E n c.overI).hom.app K)
+    (hp : ∀ M : Dᵇc(c.overObj.left)⟦Profinite.padicIntegersRingObj ℓ E⟧,
+      (integersModPowDerivedExtendScalars ℓ E n Y.left).map
+          ((etaleReductionLowerShriekIso ℓ E (n + 1) c.overG).inv.app M) ≫
+        (etaleReductionExtendScalarsIso ℓ E n Y).hom.app
+          ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E c.overG).obj M) =
+      (Etale.derivedExtendScalarsLowerShriekMapOfIsProper
+          (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+          (ker_integersModPowULiftTransition.{u + 1} ℓ E n) c.overG.left).app
+          ((etaleReduction ℓ E (n + 1) c.overObj).obj M) ≫
+        (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n))
+          c.overG.left).map ((etaleReductionExtendScalarsIso ℓ E n c.overObj).hom.app M) ≫
+        (etaleReductionLowerShriekIso ℓ E n c.overG).inv.app M)
+    (M : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
+    (integersModPowDerivedExtendScalars ℓ E n Y.left).map
+        ((etaleReductionLowerShriekIsoOfCompactification ℓ E (n + 1) c).inv.app M) ≫
+      (etaleReductionExtendScalarsIso ℓ E n Y).hom.app
+        ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E f).obj M) =
+    (Etale.derivedExtendScalarsLowerShriekMapOfIsProper
+        (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+        (ker_integersModPowULiftTransition.{u + 1} ℓ E n) f.left).app
+        ((etaleReduction ℓ E (n + 1) X).obj M) ≫
+      (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n))
+        f.left).map ((etaleReductionExtendScalarsIso ℓ E n X).hom.app M) ≫
+      (etaleReductionLowerShriekIsoOfCompactification ℓ E n c).inv.app M := by
+  have : IsClosedImmersion c.overI.left := c.isClosedImmersion_openImmersion ‹_›
+  have key :=
+    map_etaleReductionLowerShriekIsoOfCompactification_inv_app_comp_of_upperStar ℓ E n c hi _ hp M
+  rw [Etale.derivedExtendScalarsLowerShriekIsoOfIsOpenImmersion_hom_eq,
+    Etale.derivedExtendScalarsLowerShriekMapOfComp_eq] at key
+  exact key
+
 end Compactification
+
+section ClosedImmersion
+
+variable {Z W : Over (Spec (.of k))} [LocallyOfFiniteType Z.hom] [QuasiCompact Z.hom]
+  [IsSeparated Z.hom] [LocallyOfFiniteType W.hom] [QuasiCompact W.hom] [IsSeparated W.hom]
+  (i : Z ⟶ W) [IsClosedImmersion i.left]
+
+/-- **The reduction comparison for `Ri_!` is compatible with the change of level**, for a closed
+immersion `i` and the commutation `Ψ Ri_! ≅ Ri_! Ψ` (`Etale.derivedExtendScalarsLowerShriekIso`):
+this is the hypothesis `h` of `map_etaleReductionUpperShriekIso_hom_app_comp_of_lowerShriek`. It
+holds as soon as, for the chosen compactification `i = p ∘ j` (`compactificationOverField`), the
+reduction comparisons of the pullback `j^*` are compatible with `β` (`hi`) and the reduction
+comparison `γ_p` of the proper `p` is compatible with `β` and the commutation of `Ψ` with
+`Rp_! ≅ Rp_*` (`hp`). -/
+theorem derivedExtendScalarsLowerShriekIso_inv_app_comp_of_compactification
+    (hi : ∀ K : Dᵇc((compactificationOverField i).overObj.left)⟦
+        Profinite.padicIntegersRingObj ℓ E⟧,
+      (integersModPowDerivedExtendScalars ℓ E n Z.left).map
+          ((etaleReductionUpperStarIso ℓ E (n + 1) (compactificationOverField i).overI).hom.app
+            K) ≫
+        (Etale.derivedExtendScalarsPullbackIso
+          (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+          (ker_integersModPowULiftTransition.{u + 1} ℓ E n)
+          (compactificationOverField i).overI.left).hom.app
+          ((etaleReduction ℓ E (n + 1) (compactificationOverField i).overObj).obj K) ≫
+        (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n))
+          (compactificationOverField i).overI.left)).map
+          ((etaleReductionExtendScalarsIso ℓ E n (compactificationOverField i).overObj).hom.app
+            K) =
+      (etaleReductionExtendScalarsIso ℓ E n Z).hom.app _ ≫
+        (etaleReductionUpperStarIso ℓ E n (compactificationOverField i).overI).hom.app K)
+    (hp : ∀ M : Dᵇc((compactificationOverField i).overObj.left)⟦
+        Profinite.padicIntegersRingObj ℓ E⟧,
+      (integersModPowDerivedExtendScalars ℓ E n W.left).map
+          ((etaleReductionLowerShriekIso ℓ E (n + 1) (compactificationOverField i).overG).inv.app
+            M) ≫
+        (etaleReductionExtendScalarsIso ℓ E n W).hom.app
+          ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E
+            (compactificationOverField i).overG).obj M) =
+      (Etale.derivedExtendScalarsLowerShriekMapOfIsProper
+          (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+          (ker_integersModPowULiftTransition.{u + 1} ℓ E n)
+          (compactificationOverField i).overG.left).app
+          ((etaleReduction ℓ E (n + 1) (compactificationOverField i).overObj).obj M) ≫
+        (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n))
+          (compactificationOverField i).overG.left).map
+          ((etaleReductionExtendScalarsIso ℓ E n (compactificationOverField i).overObj).hom.app
+            M) ≫
+        (etaleReductionLowerShriekIso ℓ E n (compactificationOverField i).overG).inv.app M)
+    (M : Dᵇc(Z.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
+    (Etale.derivedExtendScalarsLowerShriekIso
+        (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+        (ker_integersModPowULiftTransition.{u + 1} ℓ E n) i.left).inv.app
+        ((etaleReduction ℓ E (n + 1) Z).obj M) ≫
+      (integersModPowDerivedExtendScalars ℓ E n W.left).map
+        ((etaleReductionLowerShriekIsoOfCompactification ℓ E (n + 1)
+          (compactificationOverField i)).inv.app M) ≫
+      (etaleReductionExtendScalarsIso ℓ E n W).hom.app
+        ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E i).obj M) =
+    (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n))
+        i.left).map ((etaleReductionExtendScalarsIso ℓ E n Z).hom.app M) ≫
+      (etaleReductionLowerShriekIsoOfCompactification ℓ E n
+        (compactificationOverField i)).inv.app M := by
+  have := quasiCompact_left_of_over i
+  have key := map_etaleReductionLowerShriekIsoOfCompactification_inv_app_comp_of_isProper ℓ E n
+    (compactificationOverField i) hi hp M
+  rw [Etale.derivedExtendScalarsLowerShriekMapOfIsProper_eq] at key
+  rw [key, Iso.inv_hom_id_app_assoc]
+
+end ClosedImmersion
 
 end AlgebraicGeometry.ProEtale.CondensedRing
