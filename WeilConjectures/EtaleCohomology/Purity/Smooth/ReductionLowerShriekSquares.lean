@@ -44,12 +44,99 @@ open CategoryTheory Limits
 
 open scoped CategoryTheory.Functor
 
+namespace CategoryTheory
+
+open Category
+
+variable {S X W S' X' W' : Type*} [Category S] [Category X] [Category W] [Category S']
+  [Category X'] [Category W'] {Ff : S ⥤ X} {Gf : X ⥤ S} {Fp : X ⥤ W} {Gp : W ⥤ X}
+  {Fc : S ⥤ W} {Gc : W ⥤ S} {Ff' : S' ⥤ X'} {Gf' : X' ⥤ S'} {Fp' : X' ⥤ W'} {Gp' : W' ⥤ X'}
+  {Fc' : S' ⥤ W'} {Gc' : W' ⥤ S'} (af : Ff ⊣ Gf) (ap : Fp ⊣ Gp) (ac : Fc ⊣ Gc)
+  (af' : Ff' ⊣ Gf') (ap' : Fp' ⊣ Gp') (ac' : Fc' ⊣ Gc')
+  {ΨS : S ⥤ S'} {ΨX : X ⥤ X'} {ΨW : W ⥤ W'}
+
+/-- **Transposes of pullback comparisons compose.** Let `π_f, π_p, π_c` be squares
+`Ψ ⋙ F' ⟶ F ⋙ Ψ` for the left adjoints of adjunctions `F_f ⊣ G_f`, `F_p ⊣ G_p`, `F_c ⊣ G_c`,
+compatible with an isomorphism `ι : F_c ≅ F_f ⋙ F_p`. Then the transpose of `π_c` is the paste
+of the transposes of `π_f` and `π_p`, through the conjugate `G_p ⋙ G_f ≅ G_c` of `ι`. -/
+lemma mateEquiv_app_eq_of_conjugateIsoEquiv (πf : TwoSquare ΨS Ff Ff' ΨX)
+    (πp : TwoSquare ΨX Fp Fp' ΨW) (πc : TwoSquare ΨS Fc Fc' ΨW) (ι : Fc ≅ Ff ⋙ Fp)
+    (ι' : Fc' ≅ Ff' ⋙ Fp')
+    (h : ∀ K, πc.app K ≫ ΨW.map (ι.hom.app K) =
+      ι'.hom.app (ΨS.obj K) ≫ Fp'.map (πf.app K) ≫ πp.app (Ff.obj K)) (K : W) :
+    (mateEquiv ac ac' πc).app K =
+      ΨS.map ((conjugateIsoEquiv (af.comp ap) ac ι).inv.app K) ≫
+        (mateEquiv af af' πf).app (Gp.obj K) ≫ Gf'.map ((mateEquiv ap ap' πp).app K) ≫
+        (conjugateIsoEquiv (af'.comp ap') ac' ι').hom.app (ΨW.obj K) := by
+  apply (ac'.homEquiv _ _).symm.injective
+  simp only [Adjunction.homEquiv_counit, Functor.map_comp, assoc]
+  have hκ : Fc.map ((conjugateIsoEquiv (af.comp ap) ac ι).hom.app K) ≫ ac.counit.app K =
+      ι.hom.app (Gf.obj (Gp.obj K)) ≫ Fp.map (af.counit.app (Gp.obj K)) ≫ ap.counit.app K := by
+    rw [conjugateIsoEquiv_apply_hom, conjugateEquiv_counit, Adjunction.comp_counit_app]
+    rfl
+  have hκ' : Fc'.map ((conjugateIsoEquiv (af'.comp ap') ac' ι').hom.app (ΨW.obj K)) ≫
+      ac'.counit.app (ΨW.obj K) =
+      ι'.hom.app _ ≫ Fp'.map (af'.counit.app (Gp'.obj (ΨW.obj K))) ≫
+        ap'.counit.app (ΨW.obj K) := by
+    rw [conjugateIsoEquiv_apply_hom, conjugateEquiv_counit, Adjunction.comp_counit_app]
+    rfl
+  have hε : ac.counit.app K = Fc.map ((conjugateIsoEquiv (af.comp ap) ac ι).inv.app K) ≫
+      ι.hom.app (Gf.obj (Gp.obj K)) ≫ Fp.map (af.counit.app (Gp.obj K)) ≫ ap.counit.app K := by
+    rw [← hκ, ← Fc.map_comp_assoc, Iso.inv_hom_id_app, Functor.map_id, id_comp]
+  have hπc := πc.naturality ((conjugateIsoEquiv (af.comp ap) ac ι).inv.app K)
+  have hπp := πp.naturality (af.counit.app (Gp.obj K))
+  have hp := mateEquiv_counit ap ap' πp K
+  have hf := mateEquiv_counit af af' πf (Gp.obj K)
+  have hι := ι'.hom.naturality ((mateEquiv af af' πf).app (Gp.obj K) ≫
+    Gf'.map ((mateEquiv ap ap' πp).app K))
+  have hn := af'.counit.naturality ((mateEquiv ap ap' πp).app K)
+  simp only [Functor.comp_obj, Functor.comp_map, Functor.id_obj, Functor.id_map,
+    Functor.map_comp, assoc] at hπc hπp hp hf hι hn
+  rw [mateEquiv_counit, hε]
+  simp only [Functor.map_comp]
+  rw [← reassoc_of% hπc, reassoc_of% (h _), ← reassoc_of% hπp, ← hp, hκ', reassoc_of% hι]
+  rw [← Fp'.map_comp_assoc, ← Fp'.map_comp_assoc, ← hf]
+  simp only [Functor.map_comp, assoc]
+  rw [← Fp'.map_comp_assoc (Ff'.map (Gf'.map _)), hn, Fp'.map_comp_assoc]
+
+end CategoryTheory
+
 namespace AlgebraicGeometry.Etale
 
 open Scheme
 
 variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] {ρ : Λ →+* Λ'} {a : Λ}
   (hρ : Function.Surjective ρ) (ha : RingHom.ker ρ = Ideal.span {a}) [Finite Λ] [Finite Λ']
+
+section LowerStar
+
+omit [Finite Λ] [Finite Λ'] in
+/-- **The comparisons `Ψ Rf_* ⟶ Rf_* Ψ` compose**: for `p ≫ f = c`, the comparison for `c` is
+the paste of those for `f` and `p` through the composition isomorphisms `Rp_* ⋙ Rf_* ≅ Rc_*`
+(`AlgebraicGeometry.Etale.rightDerivedLowerStarCompIsoOfComp`). -/
+lemma derivedExtendScalarsLowerStarMap_app_eq_comp {W X S : Scheme.{u}} (p : W ⟶ X) (f : X ⟶ S)
+    (c : W ⟶ S) (hp : p ≫ f = c)
+    (K : _root_.DerivedCategory (Sheaf W.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (derivedExtendScalarsLowerStarMap hρ ha c).app K =
+      (derivedExtendScalars hρ ha S).map
+          ((rightDerivedLowerStarCompIsoOfComp _ p f c hp).inv.app K) ≫
+        (derivedExtendScalarsLowerStarMap hρ ha f).app ((R((p)_*[ModuleCat.{u + 1} Λ])).obj K) ≫
+        (R((f)_*[ModuleCat.{u + 1} Λ'])).map ((derivedExtendScalarsLowerStarMap hρ ha p).app K) ≫
+        (rightDerivedLowerStarCompIsoOfComp _ p f c hp).hom.app
+          ((derivedExtendScalars hρ ha W).obj K) := by
+  refine mateEquiv_app_eq_of_conjugateIsoEquiv _ _ _ _ _ _ _ _ _
+    (leftDerivedUpperStarComp _ p f c hp.symm) (leftDerivedUpperStarComp _ p f c hp.symm)
+    (fun K ↦ ?_) K
+  have h := derivedExtendScalarsPullbackMap_comp hρ ha p f c hp.symm K
+  simp only [← derivedExtendScalarsPullbackIso_hom] at h
+  simp only [TwoSquare.mk, Functor.comp_obj]
+  rw [← cancel_epi ((derivedExtendScalarsPullbackIso hρ ha c).hom.app K),
+    Iso.hom_inv_id_app_assoc, ← reassoc_of% h, ← Functor.map_comp_assoc, Iso.hom_inv_id_app]
+  dsimp only [Functor.comp_obj]
+  rw [CategoryTheory.Functor.map_id, Category.id_comp, Iso.hom_inv_id_app]
+  exact (Category.comp_id _).symm
+
+end LowerStar
 
 section OpenImmersion
 
