@@ -241,5 +241,66 @@ lemma rightDerivedLowerShriekCompIsoOfEq_hom_app_comp_map_baseChangeNatIso_inv [
   erw [CategoryTheory.Functor.map_id, Category.comp_id]
   erw [reassoc_of% h]
 
+
+omit [HasCompactification s] [QuasiCompact s] [QuasiCompact (s ≫ p)] in
+/-- **The counit of `Rp_! ⊣ Rp^!` through the retraction.** For `e = s ≫ p` an isomorphism, the
+counit `Rp_! ω_p ⟶ Λ_Y` followed by the canonical identification `ρ_e : Λ_Y ≅ Re_* Λ_V ≅ Re_! Λ_V`
+is `c₂ : Rp_! ≅ Re_! Rg_!` followed by `Re_!` of the transpose of `ω_p ⟶ ω_g`
+(`AlgebraicGeometry.Etale.dualizingComplexSectionCompMap`). -/
+lemma counit_comp_unit_comp_eq_compIsoOfEq_retraction [IsIso (s ≫ p)] :
+    (rightDerivedUpperShriekAdjunction Λ p).counit.app (constantComplex Λ Y) ≫
+      (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (s ≫ p)).unit.app
+        (constantComplex Λ Y) ≫
+      (R((s ≫ p)_*[ModuleCat.{u + 1} Λ])).map
+        (leftDerivedUpperStarConstantComplexIso Λ (s ≫ p)).hom ≫
+      inv ((compactificationForgetSupports (ModuleCat.{u + 1} Λ)
+        (HasCompactification.compactification (s ≫ p))).app (constantComplex Λ V)) =
+    (rightDerivedLowerShriekCompIsoOfEq Λ g (s ≫ p) p hg).hom.app (dualizingComplex Λ p) ≫
+      (R(s ≫ p)_![ModuleCat.{u + 1} Λ]).map
+        ((R(g)_![ModuleCat.{u + 1} Λ]).map (dualizingComplexSectionCompMap Λ p hg) ≫
+          (rightDerivedUpperShriekAdjunction Λ g).counit.app (constantComplex Λ V)) := by
+  have sq := isPullback_id_sectionComp p hg
+  have hν : (R(g)_![ModuleCat.{u + 1} Λ]).map (dualizingComplexSectionCompMap Λ p hg) ≫
+      (rightDerivedUpperShriekAdjunction Λ g).counit.app (constantComplex Λ V) =
+      (R(g)_![ModuleCat.{u + 1} Λ]).map
+          ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).inv.app (dualizingComplex Λ p)) ≫
+        (rightDerivedLowerShriekBaseChangeNatIso Λ sq).inv.app (dualizingComplex Λ p) ≫
+        (L((s ≫ p)^*[ModuleCat.{u + 1} Λ])).map
+          ((rightDerivedUpperShriekAdjunction Λ p).counit.app (constantComplex Λ Y)) ≫
+        (leftDerivedUpperStarConstantComplexIso Λ (s ≫ p)).hom := by
+    have e₂ := map_rightDerivedUpperShriekBaseChangeMap_app_counit (Λ := Λ) sq (𝟙_ _)
+    have e₃ := (rightDerivedUpperShriekAdjunction Λ g).counit.naturality
+      (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) (s ≫ p)).hom
+    simp only [Functor.comp_map, Functor.id_map] at e₃
+    have e₁ : (R(g)_![ModuleCat.{u + 1} Λ]).map (dualizingComplexSectionCompMap Λ p hg) =
+        (R(g)_![ModuleCat.{u + 1} Λ]).map
+          ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).inv.app (dualizingComplex Λ p)) ≫
+        (R(g)_![ModuleCat.{u + 1} Λ]).map ((rightDerivedUpperShriekBaseChangeMap Λ sq).app (𝟙_ _)) ≫
+        (R(g)_![ModuleCat.{u + 1} Λ]).map ((R(g)^![Λ]).map
+          (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) (s ≫ p)).hom) := by
+      rw [← Functor.map_comp, ← Functor.map_comp]
+      rfl
+    rw [e₁, Category.assoc, Category.assoc]
+    change _ ≫ _ ≫ _ ≫ (rightDerivedUpperShriekAdjunction Λ g).counit.app (𝟙_ _) = _
+    rw [e₃, reassoc_of% e₂, leftDerivedUpperStarConstantComplexIso_hom]
+    rfl
+  have h₃ := rightDerivedLowerShriekCompIsoOfEq_hom_app_comp_map_baseChangeNatIso_inv Λ s g p hg
+    (dualizingComplex Λ p)
+  have hFS := (compactificationForgetSupports (ModuleCat.{u + 1} Λ)
+    (HasCompactification.compactification (s ≫ p))).naturality
+      ((L((s ≫ p)^*[ModuleCat.{u + 1} Λ])).map
+          ((rightDerivedUpperShriekAdjunction Λ p).counit.app (constantComplex Λ Y)) ≫
+        (leftDerivedUpperStarConstantComplexIso Λ (s ≫ p)).hom)
+  have hu := (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (s ≫ p)).unit.naturality
+    ((rightDerivedUpperShriekAdjunction Λ p).counit.app (constantComplex Λ Y))
+  simp only [Functor.comp_map, Functor.id_map] at hu
+  rw [hν, ← Category.assoc ((R(g)_![ModuleCat.{u + 1} Λ]).map _), Functor.map_comp,
+    reassoc_of% h₃, ← cancel_mono ((compactificationForgetSupports (ModuleCat.{u + 1} Λ)
+      (HasCompactification.compactification (s ≫ p))).app (constantComplex Λ V))]
+  simp only [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
+  erw [hFS]
+  erw [IsIso.inv_hom_id_assoc]
+  rw [Functor.map_comp, reassoc_of% hu]
+  rfl
 end Retraction
 end AlgebraicGeometry.Etale
