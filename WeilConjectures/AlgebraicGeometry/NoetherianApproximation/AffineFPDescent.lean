@@ -43,7 +43,7 @@ variable {R : Type*} (A : Type*) [CommRing R] [CommRing A] [Algebra R A] {σ ι 
 lemma map_span_range_includeRight :
     Ideal.span (Set.range fun l ↦ map (algebraMap R A) (r l)) =
       ((Ideal.span (Set.range r)).map
-        (Algebra.TensorProduct.includeRight (R := R) (A := A))).map
+        (Algebra.TensorProduct.includeRightRingHom (R := R) (A := A))).map
         ((algebraTensorAlgEquiv (σ := σ) R A : A ⊗[R] MvPolynomial σ R ≃ₐ[A] MvPolynomial σ A) :
           A ⊗[R] MvPolynomial σ R →+* MvPolynomial σ A) := by
   rw [Ideal.map_span, Ideal.map_span, ← Set.range_comp, ← Set.range_comp]
