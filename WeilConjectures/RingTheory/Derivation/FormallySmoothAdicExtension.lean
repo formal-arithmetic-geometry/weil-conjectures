@@ -138,7 +138,7 @@ theorem exists_extension_of_formallySmoothAdic
   let : Algebra R A := ψ.toAlgebra
   let q : A →ₐ[R] S :=
     { (TrivSqZeroExt.fstHom S S S).toRingHom with commutes' := fun _ => rfl }
-  let J : Ideal A := RingHom.ker q.toRingHom
+  let J : Ideal A := RingHom.ker (q : A →+* S)
   have hJmem (x : A) : x ∈ J ↔ x.fst = 0 := Iff.rfl
   have hJzero : J ^ 2 = ⊥ := by
     apply le_antisymm _ bot_le

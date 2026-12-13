@@ -170,7 +170,7 @@ private theorem coefficient_formula {A : Type w} [CommRing A] (r : ℕ)
     simp only [hsign, smul_eq_mul]
     by_cases h : I.val.erase (I.val.orderEmbOfFin hi i) = L.val
     · simp [h]
-    · simp [h, Subtype.ext_iff]
+    · simp [h, Ne.symm h, Subtype.ext_iff]
 
 private theorem scalar_sum_comp
     {C : Type w} [SmallCategory C] {T : GrothendieckTopology C}

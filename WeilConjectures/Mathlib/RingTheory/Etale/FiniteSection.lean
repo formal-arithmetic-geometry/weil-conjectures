@@ -161,7 +161,7 @@ theorem exists_etale_algHom_tensor_comp_eq [Module.Finite A B] [Algebra.Etale B 
   let φ₁' : A₁' →+* Ω := ρ.comp (E.symm.toRingHom.comp (algebraMap A₁' P'.ResidueField))
   have hφ₁' : φ₁'.comp (algebraMap A₁ A₁') = φ₁ := by
     ext a
-    simp only [φ₁', RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+    simp only [φ₁', RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
     rw [← Ideal.ResidueField.map_algebraMap (q₁.under A₁) P' (algebraMap A₁ A₁') (P'.over_def _)]
     have hE : E (algebraMap A₁ _ a) = Ideal.ResidueField.map (q₁.under A₁) P' (algebraMap A₁ A₁')
         (P'.over_def _) (algebraMap A₁ _ a) := RingEquiv.ofBijective_apply _ _ _
@@ -169,7 +169,7 @@ theorem exists_etale_algHom_tensor_comp_eq [Module.Finite A B] [Algebra.Etale B 
   have hker₁' : RingHom.ker φ₁' = P' := by
     ext x
     simp only [φ₁', RingHom.mem_ker, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
-      RingEquiv.coe_toRingHom]
+      RingHom.coe_coe]
     rw [map_eq_zero_iff ρ ρ.injective, map_eq_zero_iff E.symm E.symm.injective,
       Ideal.algebraMap_residueField_eq_zero]
   -- Step 5: assemble.

@@ -86,7 +86,7 @@ theorem exists_desingularization_annihilator_bound
   let f : A →ₐ[R] D ⧸ ID := φ.comp (Ideal.Quotient.mkₐ R _)
   let σ : T →ₐ[D] D ⧸ ID := AlgHom.liftEquiv R D A (D ⧸ ID) f
   have hσ : ∀ t ∈ IT, σ t = 0 := by
-    change IT ≤ RingHom.ker σ
+    change IT ≤ RingHom.ker (σ : T →+* D ⧸ ID)
     apply Ideal.span_le.mpr
     intro t ht
     rcases Set.mem_singleton_iff.mp ht with rfl
