@@ -219,7 +219,7 @@ theorem finite_field_relations_evaluation (D : WeilConjectures.FiniteFieldDatum.
     AlgHom.pi (fun x ↦ MvPolynomial.aeval (fun i ↦ (x i).val))
   have hv (f : P) (x : T) : v f x = MvPolynomial.eval (fun i ↦ (x i).val) f := rfl
   have hsurj : Function.Surjective v := subfield_grid_surjective E r
-  have hker : RingHom.ker v = J := by
+  have hker : RingHom.ker (v : P →+* (T → D.k)) = J := by
     ext f
     change v f = 0 ↔ f ∈ J
     rw [funext_iff]
@@ -285,7 +285,7 @@ theorem finite_field_relations_evaluation (D : WeilConjectures.FiniteFieldDatum.
     refine ⟨fun x ↦ if hx : x ∈ S then z ⟨x, hx⟩ else 0, ?_⟩
     ext x
     simp [ρ, x.property]
-  have hρker : RingHom.ker ρ = Ideal.pi L := by
+  have hρker : RingHom.ker ρ.toRingHom = Ideal.pi L := by
     ext z
     change (fun x : S ↦ z x.val) = 0 ↔ ∀ x, z x ∈ L x
     rw [funext_iff]
@@ -299,8 +299,8 @@ theorem finite_field_relations_evaluation (D : WeilConjectures.FiniteFieldDatum.
       simpa only [hbot x.val x.property, Ideal.mem_bot, Pi.zero_apply] using hz x.val
   let w : P →ₐ[D.k] (S → D.k) := ρ.comp v
   have hwsurj : Function.Surjective w := hρsurj.comp hsurj
-  have hwker : RingHom.ker w = A ⊔ J := by
-    change Ideal.comap v.toRingHom (RingHom.ker ρ) = _
+  have hwker : RingHom.ker (w : P →+* (S → D.k)) = A ⊔ J := by
+    change Ideal.comap v.toRingHom (RingHom.ker ρ.toRingHom) = _
     rw [hρker, ← hmap, Ideal.comap_map_of_surjective v.toRingHom hsurj,
       ← RingHom.ker_eq_comap_bot]
     exact congrArg (A ⊔ ·) hker
