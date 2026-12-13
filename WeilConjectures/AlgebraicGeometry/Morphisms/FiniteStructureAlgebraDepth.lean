@@ -68,15 +68,15 @@ private theorem ideal_smul_top_ne_top {A : Type*} [CommRing A]
 -- Ring equivalences transport depth along arbitrary proper ideals.
 private theorem ideal_depth_le_of_ringEquiv {A : Type*} {B : Type*}
     [CommRing A] [CommRing B] (e : A ≃+* B) (I : Ideal A) (hI : I ≠ ⊤) :
-    I.depth A ≤ (I.map e).depth B := by
+    I.depth A ≤ (I.map (e : A →+* B)).depth B := by
   classical
-  have hmap : I.map e ≠ ⊤ := by
+  have hmap : I.map (e : A →+* B) ≠ ⊤ := by
     intro h
     apply hI
-    have hh := congrArg (Ideal.comap e) h
-    simpa only [Ideal.comap_map_of_bijective _ e.bijective, Ideal.comap_top] using hh
+    have hh := congrArg (Ideal.comap (e : A →+* B)) h
+    simpa only [Ideal.comap_map_of_bijective (e : A →+* B) e.bijective, Ideal.comap_top] using hh
   simp only [Ideal.depth, ideal_smul_top_ne_top I hI,
-    ideal_smul_top_ne_top (I.map e) hmap, ↓reduceIte]
+    ideal_smul_top_ne_top (I.map (e : A →+* B)) hmap, ↓reduceIte]
   apply sSup_le
   rintro n ⟨rs, hreg, hmem, rfl⟩
   apply le_sSup
@@ -86,7 +86,7 @@ private theorem ideal_depth_le_of_ringEquiv {A : Type*} {B : Type*}
       (fun r _ x ↦ e.map_mul r x))
   · intro x hx
     obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hx
-    exact Ideal.mem_map_of_mem e (hmem a ha)
+    exact Ideal.mem_map_of_mem (e : A →+* B) (hmem a ha)
 
 -- Only the lower bound in Tag 0AUK is needed: localize each regular sequence.
 private theorem depth_le_localization {R B : Type*} [CommRing R] [IsLocalRing R]

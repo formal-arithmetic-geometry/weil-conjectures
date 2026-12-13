@@ -71,7 +71,6 @@ theorem completedAffine_complement_base_change
       PrimeSpectrum.zeroLocus (K.ideal U : Set B)
     rw [PrimeSpectrum.preimage_comap_zeroLocus]
     simp only [L, Ideal.map, PrimeSpectrum.zeroLocus_span]
-    rfl
   let V : Y.Opens := K.support.compl
   let W := g ⁻¹ᵁ V
   let t := g ∣_ V

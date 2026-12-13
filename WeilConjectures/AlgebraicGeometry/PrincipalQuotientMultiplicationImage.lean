@@ -127,8 +127,7 @@ private theorem principal_quotient_affine_ideal
           (CommRingCat.ofHom (Ideal.Quotient.mk (Ideal.span {π})))
         have he := RingHom.ker_equiv_comp q.appTop.hom
           (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ Ideal.span {π}))).commRingCatIsoToRingEquiv
-        rw [RingEquiv.toRingHom_eq_coe,
-          Iso.commRingCatIsoToRingEquiv_toRingHom] at he
+        rw [Iso.commRingCatIsoToRingEquiv_toRingHom] at he
         change RingHom.ker (q.appTop ≫
           (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ Ideal.span {π}))).hom).hom = _ at he
         rw [hn] at he

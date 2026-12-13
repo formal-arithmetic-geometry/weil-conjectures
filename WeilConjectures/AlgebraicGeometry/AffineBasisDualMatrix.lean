@@ -124,18 +124,18 @@ private lemma free_component {R : CommRingCat.{u}} {X : Scheme.{u}}
     SheafOfModules.ιFree i ≫ (T.mapIso p ≪≫ e I).inv ≫ T.map f ≫
       (T.mapIso q ≪≫ e J).hom ≫ Scheme.Modules.freeπ j =
     e₀.inv ≫ T.map (ModuleCat.ofHom (Finsupp.lsingle i) ≫ p.inv ≫ f ≫ q.hom ≫
-      ModuleCat.ofHom (Finsupp.lapply j)) ≫ e₀.hom := by
+      ModuleCat.ofHom (FunLike.evalLinearMap R (J →₀ R) j)) ≫ e₀.hom := by
   have hinv (K : Type u) (k : K) : SheafOfModules.ιFree k ≫ (e K).inv =
       e₀.inv ≫ T.map (ModuleCat.ofHom (Finsupp.lsingle k)) := by
     rw [Iso.comp_inv_eq, Category.assoc, hι, Iso.inv_hom_id_assoc]
   have hπ : (e J).hom ≫ Scheme.Modules.freeπ j =
-      T.map (ModuleCat.ofHom (Finsupp.lapply j)) ≫ e₀.hom := by
+      T.map (ModuleCat.ofHom (FunLike.evalLinearMap R (J →₀ R) j)) ≫ e₀.hom := by
     rw [← cancel_epi (e J).inv, Iso.inv_hom_id_assoc]
     apply Scheme.Modules.free_hom_ext
     intro k
     rw [reassoc_of% (hinv J k), ← T.map_comp_assoc]
     have h : ModuleCat.ofHom (Finsupp.lsingle k (R := R) (M := R)) ≫
-        ModuleCat.ofHom (Finsupp.lapply j) =
+        ModuleCat.ofHom (FunLike.evalLinearMap R (J →₀ R) j) =
         if k = j then 𝟙 _ else 0 := by
       split_ifs with h
       · subst k
@@ -188,9 +188,9 @@ theorem affineBasisDualMatrix_component {Y : Scheme.{u}} (U : Y.affineOpens)
     let df := ModuleCat.ofHom (Linear.leftComp Γ(Y, U.val)
       (ModuleCat.of Γ(Y, U.val) Γ(Y, U.val)) f)
     have halg : ModuleCat.ofHom (Finsupp.lsingle i) ≫ pdM.inv ≫ df ≫ pdN.hom ≫
-        ModuleCat.ofHom (Finsupp.lapply j) =
+        ModuleCat.ofHom (FunLike.evalLinearMap Γ(Y, U.val) (J →₀ Γ(Y, U.val)) j) =
       ModuleCat.ofHom (Finsupp.lsingle j) ≫ pN.inv ≫ f ≫ pM.hom ≫
-        ModuleCat.ofHom (Finsupp.lapply i) := by
+        ModuleCat.ofHom (FunLike.evalLinearMap Γ(Y, U.val) (I →₀ Γ(Y, U.val)) i) := by
       ext
       simp [pM, pN, pdM, pdN, df, ModuleCat.homLinearEquiv]
       rfl
