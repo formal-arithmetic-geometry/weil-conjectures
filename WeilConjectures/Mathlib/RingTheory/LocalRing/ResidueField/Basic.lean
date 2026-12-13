@@ -32,7 +32,7 @@ theorem exists_comp_eq_residue_comp {P K V : Type*} [CommRing P] [CommRing K] [C
   have hmk : ((RingHom.quotientKerEquivOfSurjective hπ).symm : K →+* P ⧸ RingHom.ker π) (π a) =
       Ideal.Quotient.mk (RingHom.ker π) a := by
     apply (RingHom.quotientKerEquivOfSurjective hπ).injective
-    rw [RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply]
+    rw [RingHom.coe_coe, RingEquiv.apply_symm_apply]
     exact (RingHom.kerLift_mk π a).symm
   simp only [RingHom.comp_apply]
   rw [hmk, Ideal.Quotient.lift_mk, RingHom.comp_apply]
