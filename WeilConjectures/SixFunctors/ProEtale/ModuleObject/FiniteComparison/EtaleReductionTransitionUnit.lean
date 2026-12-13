@@ -7,6 +7,8 @@ module
 
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalOrientationReduction
 public import WeilConjectures.CategoryTheory.ModuleObjects.DerivedExtendScalarsCompUnit
+public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.DerivedAdjunctionUnit
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.UnitChangeOfRings
 public import WeilConjectures.PoincareDuality.Biduality.EtaleReductionDualizingUnit
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTransition
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTransitionTranspose
@@ -378,5 +380,75 @@ theorem finiteCoefficientDerivedEquivalenceUnitIso_extendScalars_of_transpose (n
     (unit_app_comp_map_finiteCoefficientDerivedEquivalenceExtendScalarsIso_hom_app X.left
       (PadicAlgCl.integersModPowTransition_surjective ℓ E n)
       (ker_integersModPowULiftTransition.{u + 1} ℓ E n) (𝟙_ _)) _ _ _ _ h
+
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [QuasiCompact X.hom] [IsSeparated X.hom]
+  [LocallyOfFiniteType X.hom] in
+/-- **The transposed statement `h₂ᵗ`**, the hypothesis of
+`finiteCoefficientDerivedEquivalenceUnitIso_extendScalars_of_transpose`. It follows from its
+abelian counterpart (`finiteCoefficientModEquivalenceUnitIso_hom_comp_unit_app_comp_map_η`): the
+identification `Φ_{n+1} 𝒪 ≅ Λ_{n+1}`
+(`finiteCoefficientModEquivalenceUnitIso`) followed by the unit map `Λ_{n+1} ⟶ Res Λ_n` of the
+extension of scalars of sheaves is the unit map `𝒪 ⟶ Res 𝒪'` of the condensed change of level read
+through the equivalence, followed by the commutation of the equivalences with the restrictions of
+scalars (`finiteCoefficientModEquivalenceComapIso`) and `Res(Φ_n 𝒪' ≅ Λ_n)`. -/
+theorem finiteCoefficientDerivedEquivalenceUnitIso_transpose (n : ℕ) :
+    letI := Mod.extendScalarsMonoidal (integersModPowTransition X.left ℓ E n)
+    letI := (Mod.extendScalars (integersModPowTransition X.left ℓ E n)).leftDerivedFunctorMonoidal
+    (finiteCoefficientDerivedEquivalenceUnitIso X.left
+        (PadicAlgCl.integersModPow ℓ E (n + 1))).hom ≫
+      (ProEtale.derivedExtendScalarsAdjunction
+        (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+        (ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left).unit.app (𝟙_ _) ≫
+      (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology X.left)
+        (integersModPowULiftTransition.{u + 1} ℓ E n)).map
+        (ProEtale.derivedExtendScalarsUnitIso
+          (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+          (ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left).hom =
+    (finiteCoefficientDerivedEquivalence X.left
+        (PadicAlgCl.integersModPow ℓ E (n + 1))).functor.map
+        ((Mod.derivedExtendMapDerivedCategoryAdjunction
+            (integersModPowTransition X.left ℓ E n)).unit.app (𝟙_ _) ≫
+          (Mod.comap (integersModPowTransition X.left ℓ E n)).mapDerivedCategory.map
+            (Functor.OplaxMonoidal.η
+              (Mod.extendScalars (integersModPowTransition X.left ℓ E n)).leftDerivedFunctor)) ≫
+      (finiteCoefficientDerivedEquivalenceComapIso X.left
+        (PadicAlgCl.integersModPowTransition ℓ E n)).hom.app (𝟙_ _) ≫
+      (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology X.left)
+        (integersModPowULiftTransition.{u + 1} ℓ E n)).map
+        (finiteCoefficientDerivedEquivalenceUnitIso X.left
+          (PadicAlgCl.integersModPow ℓ E n)).hom := by
+  let := Mod.extendScalarsMonoidal (integersModPowTransition X.left ℓ E n)
+  have := ProEtale.preservesKFlatQuasiIso_extendScalars
+    (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+    (ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left
+  have hP := Adjunction.derivedAdjunction_unit_app_comp_map_leftDerivedFunctorObjUnitIso
+    (Sheaf.extendScalarsAdjunction (Scheme.ProEt.topology X.left)
+      (integersModPowULiftTransition.{u + 1} ℓ E n))
+  have hC := Adjunction.derivedAdjunction_unit_app_comp_map_leftDerivedFunctorObjUnitIso
+    (Mod.extendRestrictAdjunction (integersModPowTransition X.left ℓ E n))
+  have h₄ := Functor.mapDerivedCategoryObjUnitIso_hom_comp_mapDerivedCategoryUnitMap
+    (finiteCoefficientModEquivalenceComapIso X.left (PadicAlgCl.integersModPowTransition ℓ E n))
+    _ _ _ _ (finiteCoefficientModEquivalenceUnitIso_hom_comp_unit_app_comp_map_η X.left
+      (PadicAlgCl.integersModPowTransition ℓ E n))
+  exact (congrArg (_ ≫ ·) hP).trans (h₄.trans
+    (congrArg (fun t ↦ (finiteCoefficientDerivedEquivalence X.left
+      (PadicAlgCl.integersModPow ℓ E (n + 1))).functor.map t ≫ _) hC.symm))
+
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
+/-- **The reductions of the unit are compatible with the change of level** (`hU`): `Ψ` of
+`u_{n+1} : red_{n+1} 𝒪_E ≅ Λ_{n+1}`, followed by the unit comparison `Ψ Λ_{n+1} ≅ Λ_n`, is `β`
+at `𝒪_E` followed by `u_n`. -/
+theorem map_etaleReductionUnitIso_hom_comp_eq (n : ℕ) :
+    (integersModPowDerivedExtendScalars ℓ E n X.left).map
+          (etaleReductionUnitIso ℓ E (n + 1) X).hom ≫
+        (Etale.derivedExtendScalarsConstantComplexEtaIso
+          (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+          (ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left).hom =
+      (etaleReductionExtendScalarsIsoApp ℓ E n X (𝟙_ _)).hom ≫
+        (etaleReductionUnitIso ℓ E n X).hom :=
+  map_etaleReductionUnitIso_hom_comp_eq_of_proEtale ℓ E X n
+    (proEtaleReductionUnitIso_extendScalars_of_unit ℓ E X n
+      (finiteCoefficientDerivedEquivalenceUnitIso_extendScalars_of_transpose ℓ E X n
+        (finiteCoefficientDerivedEquivalenceUnitIso_transpose ℓ E X n)))
 
 end AlgebraicGeometry.ProEtale.CondensedRing
