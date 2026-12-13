@@ -88,7 +88,8 @@ private theorem polynomial_quotient_base_change
   let e : K ⊗[A] MvPolynomial σ A ≃ₐ[K] MvPolynomial σ K :=
     MvPolynomial.algebraTensorAlgEquiv A K
   have hmap : Ideal.span {MvPolynomial.map (algebraMap A K) P} =
-      (Ideal.span {P} |>.map (includeRight (A := K) (R := A))).map e := by
+      (Ideal.span {P} |>.map (includeRight (A := K) (R := A) (B := MvPolynomial σ A)).toRingHom).map
+        (e : K ⊗[A] MvPolynomial σ A →+* MvPolynomial σ K) := by
     change Ideal.span {MvPolynomial.map (algebraMap A K) P} =
       ((Ideal.span {P}).map (includeRight (A := K) (R := A)).toRingHom).map e.toRingEquiv.toRingHom
     rw [Ideal.map_map, Ideal.map_span]
