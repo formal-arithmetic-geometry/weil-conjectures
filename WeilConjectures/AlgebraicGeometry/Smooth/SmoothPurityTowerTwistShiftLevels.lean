@@ -11,6 +11,7 @@ import all WeilConjectures.SmoothPurity.CanonicalCoefficient.CanonicalCoefficien
 import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.FlatOnSiteFiniteFree
 import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelTensorSection
 import WeilConjectures.SecSmoothPurity.ModuleTensorGenerators
+import Mathlib.CategoryTheory.Products.Bifunctor
 import WeilConjectures.AlgebraicGeometry.SpTowerClasses.TensorCoordinates.TowerClassTensorComparison
 
 /-!
@@ -438,9 +439,9 @@ theorem twistShiftIsoTensor_inv_app_Q (b : SpTowerShriek.Base l E) {X : Scheme.{
     (SemilinearSections.tensorModelIso.{u + 1, u, u + 1} _ _ (b.calculus X).closed
       (b.calculus X).tensorModels (lineShiftComplex l E c) P (lineShiftComplex_isKFlat l E t)
         hP).hom)]
-  simp only [Category.assoc, Iso.hom_inv_id_assoc, ← Functor.map_comp, Iso.hom_inv_id_app,
-    CategoryTheory.Functor.map_id]
+  simp only [Category.assoc, Iso.hom_inv_id_assoc, ← Functor.map_comp, Iso.hom_inv_id_app]
   rw [← reassoc_of% (twistShiftIsoTensor_hom_app_Q l E b t P hP), Iso.hom_inv_id_app_assoc]
+  erw [CategoryTheory.Functor.map_id]
   exact (Category.comp_id _).symm
 
 /-- **Level `n` of the twist-shift constraint on K-flat models.** Let `P` be a K-flat complex of

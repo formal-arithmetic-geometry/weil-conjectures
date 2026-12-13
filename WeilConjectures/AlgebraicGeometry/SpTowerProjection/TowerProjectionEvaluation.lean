@@ -11,6 +11,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.HomEquivComparison
 
 import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerBaseChangeLevels
 import WeilConjectures.AlgebraicGeometry.SpTowerShriek.TowerGeometryAdjunctionEvaluation
+import Mathlib.CategoryTheory.Products.Bifunctor
 
 /-!
 # Levels of the proper projection map on towers

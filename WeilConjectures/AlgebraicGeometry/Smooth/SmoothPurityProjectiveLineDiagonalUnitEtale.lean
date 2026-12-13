@@ -72,12 +72,11 @@ spelled so that both sides of each transported equation have syntactically equal
 
 Prove `exists_towerDiagonalKernel_etaleClass_projectiveLine` with
 `κ := towerClassKernel tW v δ` and the data of `exists_towerClassData_projectiveLine`. Missing:
-* `AlgebraicGeometry.Etale.cartierKummerCycleClass` is the Chern class of `O(D)`
-  (`AlgebraicGeometry.Etale.chernClass`); by
-  `singleFunctorObjUnitIso_hom_comp_cartierKummerCycleClass_comp_tateObjectOneIso` this identifies
-  the cycle class with `AlgebraicGeometry.Etale.ordinaryFiniteFirstChern`. It needs the local
-  principal case: the supported localization boundary, the pole class of a principal divisor and
-  the sign of the Kummer boundary.
+* the étale class `c`: the class whose comparison is level `n` of `δ`. Its cycle class is the
+  Chern class of `O(Δ)`, by `levelCycleClass_eq_finiteOrdinaryCoordinateArrow`,
+  `singleFunctorObjUnitIso_hom_comp_chernClass_comp_tateObjectOneIso` and
+  `AlgebraicGeometry.Etale.cartierKummerCycleClass_eq_chernClass`, so it is a diagonal class by
+  `AlgebraicGeometry.Etale.isProjectiveLineDiagonalClass_of_cycleClass`.
 * level `n` formulas for `twistShiftIsoTensor` and for the unitor of `tensorUnitIso` (the level
   closed structure has no fixed unit), and the comparison through `C` of the level twist-push mate
   (`levelTwistPushMate`) with the projection formula along `a`, which fixes `ζ`.
@@ -317,6 +316,172 @@ def IsEtaleClassLevelKernel (κn : levelKernelSource l E 𝐜 n ⟶ levelKernelT
               (Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ (𝐜).selfGraph) c).app N)) ≫
         (levelKernelTargetComparison l E S n hP ch ζ).app N
 
+omit [NeZero (ringChar 𝚲)] [HasInvertibleExponent 𝚲 S] [HasInvertibleExponent 𝚲 𝐏] in
+/-- The comparison `C` carries the étale base change map along `a`, at the étale `q_!`, to the
+level base change map, up to the commutations of `C` with `q^*`, `a_*` and `b^*`. -/
+theorem map_kernelBaseChange_comp_eq_levelBaseChange
+    (M : FiniteCoefficientEtaleDerivedCategory 𝐏 𝚲) :
+    (finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).map
+        ((L(Etale.upperStar 𝐌ₙ (𝐏 ↘ S))).map
+            ((Etale.rightDerivedLowerShriekIsoRightDerivedLowerStar 𝐌ₙ (𝐏 ↘ S)).hom.app M) ≫
+          Adjunction.kernelBaseChange (Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ (𝐏 ↘ S))
+            (Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))
+            (Etale.leftDerivedUpperStarCompSquareIso 𝐌ₙ (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
+              (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)) (𝐏 ↘ S)
+              (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S) ≫ (𝐏 ↘ S)) (isPullback_projectiveLine S).w rfl)
+            M) ≫
+      (finiteCoefficientIntrinsicDerivedComparisonPushforward (SpTowerShriek.R l E n)
+        (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).app
+          ((L(Etale.upperStar 𝐌ₙ (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))).obj M) ≫
+      (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+          (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).rightDerivedFunctor.map
+          ((finiteCoefficientIntrinsicDerivedComparisonPullbackIso (SpTowerShriek.R l E n)
+            (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).hom.app M) ≫
+        (proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n)
+            (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)) ⋙
+          (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+            (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).rightDerivedFunctor).map
+          ((sfIntrinsicDerivedOpenId (SpTowerShriek.R l E n) 𝐏).inv.app
+            ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M)) =
+    (finiteCoefficientIntrinsicDerivedComparisonPullbackIso (SpTowerShriek.R l E n)
+        (𝐏 ↘ S)).hom.app ((Etale.rightDerivedLowerShriek 𝐌ₙ (𝐏 ↘ S)).obj M) ≫
+      (proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) (𝐏 ↘ S)).map
+        ((finiteCoefficientIntrinsicDerivedComparison S (SpTowerShriek.R l E n)).map
+            ((Etale.rightDerivedLowerShriekIsoRightDerivedLowerStar 𝐌ₙ (𝐏 ↘ S)).hom.app M) ≫
+          (finiteCoefficientIntrinsicDerivedComparisonPushforward (SpTowerShriek.R l E n)
+            (𝐏 ↘ S)).app M ≫
+          (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (𝐜).g).rightDerivedFunctor.map
+            ((sfIntrinsicDerivedOpenId (SpTowerShriek.R l E n) 𝐏).inv.app
+              ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M))) ≫
+      (eqToHom (congrArg (proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n))
+          (Category.id_comp (𝐏 ↘ S)).symm)).app
+        ((proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (𝐜).g).rightDerivedFunctor.obj
+          ((sfIntrinsicDerivedOpen (SpTowerShriek.R l E n) (𝟙 𝐏)).obj
+            ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M))) ≫
+        (levelBaseChange l E _ 𝐜 n).app ((sfIntrinsicDerivedOpen (SpTowerShriek.R l E n)
+          (𝟙 𝐏)).obj ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj
+            M)) := by
+  have hBC := map_kernelBaseChange_comp_pushforward (SpTowerShriek.R l E n) (𝐏 ↘ S)
+    (𝟙 𝐏 ≫ 𝐏 ↘ S) (Category.id_comp _) (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
+    (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)) pullback.condition M
+  have hH := map_comp_comp_eq_of_baseChange
+    (finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n))
+    (finiteCoefficientIntrinsicDerivedComparison S (SpTowerShriek.R l E n))
+    (L(Etale.upperStar 𝐌ₙ (𝐏 ↘ S)))
+    (proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) (𝐏 ↘ S))
+    (proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) (𝟙 𝐏 ≫ 𝐏 ↘ S))
+    (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (𝐜).g).rightDerivedFunctor
+    (proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n)
+        (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)) ⋙
+      (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+        (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).rightDerivedFunctor)
+    (finiteCoefficientIntrinsicDerivedComparisonPullbackIso (SpTowerShriek.R l E n) (𝐏 ↘ S))
+    (eqToHom (congrArg (proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n))
+      (Category.id_comp (𝐏 ↘ S)).symm))
+    (eqToHom (congrArg (proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n))
+      (Category.id_comp (𝐏 ↘ S))))
+    (fun _ ↦ by simp) (levelBaseChange l E (𝟙 𝐏 ≫ 𝐏 ↘ S) 𝐜 n)
+    ((Etale.rightDerivedLowerShriekIsoRightDerivedLowerStar 𝐌ₙ (𝐏 ↘ S)).hom.app M)
+    (Adjunction.kernelBaseChange (Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ (𝐏 ↘ S))
+      (Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))
+      (Etale.leftDerivedUpperStarCompSquareIso 𝐌ₙ (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
+        (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)) (𝐏 ↘ S)
+        (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S) ≫ (𝐏 ↘ S)) (isPullback_projectiveLine S).w rfl) M)
+    ((finiteCoefficientIntrinsicDerivedComparisonPushforward (SpTowerShriek.R l E n)
+      (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).app
+        ((L(Etale.upperStar 𝐌ₙ (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))).obj M))
+    ((proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+      (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).rightDerivedFunctor.map
+      ((finiteCoefficientIntrinsicDerivedComparisonPullbackIso (SpTowerShriek.R l E n)
+        (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).inv.app M))
+    ((proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+      (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).rightDerivedFunctor.map
+      ((finiteCoefficientIntrinsicDerivedComparisonPullbackIso (SpTowerShriek.R l E n)
+        (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).hom.app M))
+    ((proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+      (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).rightDerivedFunctor.mapIso
+        ((finiteCoefficientIntrinsicDerivedComparisonPullbackIso (SpTowerShriek.R l E n)
+          (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).app M)).inv_hom_id
+    ((finiteCoefficientIntrinsicDerivedComparisonPushforward (SpTowerShriek.R l E n)
+      (𝐏 ↘ S)).app M)
+    ((sfIntrinsicDerivedOpenId (SpTowerShriek.R l E n) 𝐏).inv.app
+      ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M))
+    (by transport_exact hBC)
+  transport_exact hH
+
+omit [NeZero (ringChar 𝚲)] [HasInvertibleExponent 𝚲 S] [HasInvertibleExponent 𝚲 𝐏] in
+/-- The identifications `𝟙^* ≅ 𝟭` and `C b^* ≅ b^* C`, and their inverses, cancel after `a_*`. -/
+theorem pushforward_map_sfIntrinsicDerivedOpenId_comp_pullbackIso_eq_id
+    (M : FiniteCoefficientEtaleDerivedCategory 𝐏 𝚲) :
+    (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+        (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).rightDerivedFunctor.map
+        ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n)
+            (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).map
+            ((sfIntrinsicDerivedOpenId (SpTowerShriek.R l E n) 𝐏).hom.app
+              ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M)) ≫
+          (finiteCoefficientIntrinsicDerivedComparisonPullbackIso (SpTowerShriek.R l E n)
+            (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).inv.app M) ≫
+      (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+          (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).rightDerivedFunctor.map
+          ((finiteCoefficientIntrinsicDerivedComparisonPullbackIso (SpTowerShriek.R l E n)
+            (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).hom.app M) ≫
+        (proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n)
+            (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)) ⋙
+          (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+            (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).rightDerivedFunctor).map
+          ((sfIntrinsicDerivedOpenId (SpTowerShriek.R l E n) 𝐏).inv.app
+            ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M)) =
+      𝟙 _ :=
+  map_comp_map_comp_eq_id
+    (proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n)
+      (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))
+    (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+      (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).rightDerivedFunctor
+    ((sfIntrinsicDerivedOpenId (SpTowerShriek.R l E n) 𝐏).hom.app
+      ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M))
+    ((sfIntrinsicDerivedOpenId (SpTowerShriek.R l E n) 𝐏).inv.app
+      ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M))
+    (Iso.hom_inv_id_app _ _)
+    ((finiteCoefficientIntrinsicDerivedComparisonPullbackIso (SpTowerShriek.R l E n)
+      (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).hom.app M)
+    ((finiteCoefficientIntrinsicDerivedComparisonPullbackIso (SpTowerShriek.R l E n)
+      (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).inv.app M)
+    (Iso.inv_hom_id_app _ _)
+
+omit [Finite (SpTowerShriek.R l E n)] [NeZero (ringChar 𝚲)] [HasInvertibleExponent 𝚲 S]
+  [HasInvertibleExponent 𝚲 𝐏] in
+/-- The transport of the level twisted pullback along `𝟙 ≫ q = q`, followed by the level base
+change map, is the level twist and shift of the transport followed by the base change map. -/
+theorem eqToHom_app_comp_map_levelBaseChange (b : SpTowerShriek.Base l E)
+    (M : FiniteCoefficientEtaleDerivedCategory 𝐏 𝚲) :
+    (eqToHom (congrArg (fun f ↦ levelTwistedPullback l E f hP ch n)
+        (Category.id_comp (𝐏 ↘ S)).symm)).app
+          ((proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (𝐜).g).rightDerivedFunctor.obj
+            ((levelOpen l E 𝐜 b n).obj
+              ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M))) ≫
+      (levelTwistShift l E hP ch n).map
+        ((levelBaseChange l E _ 𝐜 n).app ((levelOpen l E 𝐜 b n).obj
+          ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M))) =
+      (levelTwistShift l E hP ch n).map
+        ((eqToHom (congrArg (proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n))
+            (Category.id_comp (𝐏 ↘ S)).symm)).app
+          ((proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (𝐜).g).rightDerivedFunctor.obj
+            ((levelOpen l E 𝐜 b n).obj
+              ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M))) ≫
+          (levelBaseChange l E _ 𝐜 n).app ((levelOpen l E 𝐜 b n).obj
+            ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M))) := by
+  rw [levelTwistedPullback_eqToHom_app l E (Category.id_comp (𝐏 ↘ S)).symm, Functor.map_comp]
+
+/-- The projection formula along `a` is invertible at `a^* q^* Λ(1)[2]` and `b^* M`. -/
+instance isIso_monoidalProjectionLeft_projectiveLine
+    (M : FiniteCoefficientEtaleDerivedCategory 𝐏 𝚲) :
+    IsIso ((Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ
+      (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).monoidalProjectionLeft
+      ((L(Etale.upperStar 𝐌ₙ (𝐏 ↘ S))).obj ((Etale.tateObject 𝚲 S 1)⟦(2 : ℤ)⟧))
+      ((L(Etale.upperStar 𝐌ₙ (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))).obj M)) := by
+  let := Etale.leftDerivedUpperStarBraidedModuleCat 𝚲 (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
+  infer_instance
+
 /-- **The level `n` kernel unit of a level kernel given by an étale diagonal class.** If `κn` is
 the comparison of the kernel of an étale diagonal class `c`, and the unit of
 `adj : Rq_! ⊣ Lq^*(1)[2]` is the kernel unit of `c`, then the level `n` kernel pre-unit of `κn` at
@@ -424,92 +589,7 @@ theorem levelKernelPreUnit_comp_inv_eq_of_isDiagonalClass (b : SpTowerShriek.Bas
     (levelKernelTargetComparison l E S n hP ch ζ) hκ M
     ((sfIntrinsicDerivedOpenId (SpTowerShriek.R l E n) 𝐏).hom.app
       ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M))
-  have hτ := levelKernelTargetComparison_app l E S n hP ch ζ
-    ((L(Etale.upperStar 𝐌ₙ (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))).obj M)
-  have hBC := map_kernelBaseChange_comp_pushforward (SpTowerShriek.R l E n) (𝐏 ↘ S)
-    (𝟙 𝐏 ≫ 𝐏 ↘ S) (Category.id_comp _) (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
-    (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)) pullback.condition M
-  have hH := map_comp_comp_eq_of_baseChange
-    (finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n))
-    (finiteCoefficientIntrinsicDerivedComparison S (SpTowerShriek.R l E n))
-    (L(Etale.upperStar 𝐌ₙ (𝐏 ↘ S)))
-    (proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) (𝐏 ↘ S))
-    (proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) (𝟙 𝐏 ≫ 𝐏 ↘ S))
-    (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (𝐜).g).rightDerivedFunctor
-    (proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n)
-        (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)) ⋙
-      (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
-        (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).rightDerivedFunctor)
-    (finiteCoefficientIntrinsicDerivedComparisonPullbackIso (SpTowerShriek.R l E n) (𝐏 ↘ S))
-    (eqToHom (congrArg (proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n))
-      (Category.id_comp (𝐏 ↘ S)).symm))
-    (eqToHom (congrArg (proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n))
-      (Category.id_comp (𝐏 ↘ S))))
-    (fun _ ↦ by simp) (levelBaseChange l E (𝟙 𝐏 ≫ 𝐏 ↘ S) 𝐜 n)
-    ((Etale.rightDerivedLowerShriekIsoRightDerivedLowerStar 𝐌ₙ (𝐏 ↘ S)).hom.app M)
-    (Adjunction.kernelBaseChange (Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ (𝐏 ↘ S))
-      (Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))
-      (Etale.leftDerivedUpperStarCompSquareIso 𝐌ₙ (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
-        (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)) (𝐏 ↘ S)
-        (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S) ≫ (𝐏 ↘ S)) (isPullback_projectiveLine S).w rfl) M)
-    ((finiteCoefficientIntrinsicDerivedComparisonPushforward (SpTowerShriek.R l E n)
-      (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).app
-        ((L(Etale.upperStar 𝐌ₙ (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))).obj M))
-    ((proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
-      (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).rightDerivedFunctor.map
-      ((finiteCoefficientIntrinsicDerivedComparisonPullbackIso (SpTowerShriek.R l E n)
-        (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).inv.app M))
-    ((proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
-      (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).rightDerivedFunctor.map
-      ((finiteCoefficientIntrinsicDerivedComparisonPullbackIso (SpTowerShriek.R l E n)
-        (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).hom.app M))
-    ((proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
-      (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).rightDerivedFunctor.mapIso
-        ((finiteCoefficientIntrinsicDerivedComparisonPullbackIso (SpTowerShriek.R l E n)
-          (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).app M)).inv_hom_id
-    ((finiteCoefficientIntrinsicDerivedComparisonPushforward (SpTowerShriek.R l E n)
-      (𝐏 ↘ S)).app M)
-    ((sfIntrinsicDerivedOpenId (SpTowerShriek.R l E n) 𝐏).inv.app
-      ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M))
-    (by transport_exact hBC)
-  have hg := map_comp_map_comp_eq_id
-    (proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n)
-      (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))
-    (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
-      (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).rightDerivedFunctor
-    ((sfIntrinsicDerivedOpenId (SpTowerShriek.R l E n) 𝐏).hom.app
-      ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M))
-    ((sfIntrinsicDerivedOpenId (SpTowerShriek.R l E n) 𝐏).inv.app
-      ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M))
-    (Iso.hom_inv_id_app _ _)
-    ((finiteCoefficientIntrinsicDerivedComparisonPullbackIso (SpTowerShriek.R l E n)
-      (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).hom.app M)
-    ((finiteCoefficientIntrinsicDerivedComparisonPullbackIso (SpTowerShriek.R l E n)
-      (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).inv.app M)
-    (Iso.inv_hom_id_app _ _)
-  have hρ : (eqToHom (congrArg (fun f ↦ levelTwistedPullback l E f hP ch n)
-        (Category.id_comp (𝐏 ↘ S)).symm)).app
-          ((proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (𝐜).g).rightDerivedFunctor.obj
-            ((levelOpen l E 𝐜 b n).obj
-              ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M))) ≫
-      (levelTwistShift l E hP ch n).map
-        ((levelBaseChange l E _ 𝐜 n).app ((levelOpen l E 𝐜 b n).obj
-          ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M))) =
-      (levelTwistShift l E hP ch n).map
-        ((eqToHom (congrArg (proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n))
-            (Category.id_comp (𝐏 ↘ S)).symm)).app
-          ((proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (𝐜).g).rightDerivedFunctor.obj
-            ((levelOpen l E 𝐜 b n).obj
-              ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M))) ≫
-          (levelBaseChange l E _ 𝐜 n).app ((levelOpen l E 𝐜 b n).obj
-            ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M))) := by
-    rw [levelTwistedPullback_eqToHom_app l E (Category.id_comp (𝐏 ↘ S)).symm, Functor.map_comp]
-  have : IsIso ((Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ
-      (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).monoidalProjectionLeft
-      ((L(Etale.upperStar 𝐌ₙ (𝐏 ↘ S))).obj ((Etale.tateObject 𝚲 S 1)⟦(2 : ℤ)⟧))
-      ((L(Etale.upperStar 𝐌ₙ (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))).obj M)) := by
-    let := Etale.leftDerivedUpperStarBraidedModuleCat 𝚲 (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
-    infer_instance
+  have hg := pushforward_map_sfIntrinsicDerivedOpenId_comp_pullbackIso_eq_id l E S n M
   have key := comp_inv_map_eq_of_comparison
     (finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n))
     (levelTwistShift l E hP ch n) (Etale.twistShift 𝚲 𝐏 1) ζ.hom
@@ -576,7 +656,8 @@ theorem levelKernelPreUnit_comp_inv_eq_of_isDiagonalClass (b : SpTowerShriek.Bas
           ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M)))
     (by transport_exact hg) ((levelKernelTargetComparison l E S n hP ch ζ).app
       ((L(Etale.upperStar 𝐌ₙ (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))).obj M))
-    h₁ (by transport_exact hτ)
+    h₁ (by transport_exact (levelKernelTargetComparison_app l E S n hP ch ζ
+      ((L(Etale.upperStar 𝐌ₙ (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))).obj M)))
     ((finiteCoefficientIntrinsicDerivedComparisonPullbackIso (SpTowerShriek.R l E n)
       (𝐏 ↘ S)).hom.app ((Etale.rightDerivedLowerShriek 𝐌ₙ (𝐏 ↘ S)).obj M))
     ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) (𝐏 ↘ S)).map
@@ -594,7 +675,7 @@ theorem levelKernelPreUnit_comp_inv_eq_of_isDiagonalClass (b : SpTowerShriek.Bas
           ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M))) ≫
       (levelBaseChange l E _ 𝐜 n).app ((sfIntrinsicDerivedOpen (SpTowerShriek.R l E n)
         (𝟙 𝐏)).obj ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M)))
-    (by transport_exact hH)
+    (by transport_exact (map_kernelBaseChange_comp_eq_levelBaseChange l E S n M))
     ((eqToHom (congrArg (fun f ↦ levelTwistedPullback l E f hP ch n)
         (Category.id_comp (𝐏 ↘ S)).symm)).app
           ((proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (𝐜).g).rightDerivedFunctor.obj
@@ -603,7 +684,7 @@ theorem levelKernelPreUnit_comp_inv_eq_of_isDiagonalClass (b : SpTowerShriek.Bas
       (levelTwistShift l E hP ch n).map
         ((levelBaseChange l E _ 𝐜 n).app ((levelOpen l E 𝐜 b n).obj
           ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M))))
-    (by transport_exact hρ)
+    (by transport_exact (eqToHom_app_comp_map_levelBaseChange l E S n hP ch b M))
   transport_exact key
 
 end Level

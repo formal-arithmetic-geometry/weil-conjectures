@@ -184,8 +184,8 @@ def modelTensorUnitIso (S : Scheme.{u})
 
 /-- `tensorUnitIso` is `modelTensorUnitIso` for the chosen normalized tensor model. -/
 theorem tensorUnitIso_eq_modelTensorUnitIso (b : SpTowerShriek.Base l E) (S : Scheme.{u}) :
-    tensorUnitIso l E b S = modelTensorUnitIso l E S (b.tensorNormalization S).some.1
-      (b.calculus S).closed (b.tensorNormalization S).some.2 :=
+    tensorUnitIso l E b S = modelTensorUnitIso l E S (b.tensorNormalization S).some.val
+      (b.calculus S).closed (b.tensorNormalization S).some.property :=
   rfl
 
 /-- The coefficient complex of strict systems is K-flat. -/
@@ -193,7 +193,7 @@ theorem unitComplex_isKFlat (b : SpTowerShriek.Base l E) (S : Scheme.{u}) :
     CochainComplex.IsKFlatIndependentCoefficients.{u + 1, u, u + 1}
       (J := coefficientSequenceTopology (Scheme.ProEt.topology S)) (R := systemRing l E S)
       (unitComplex l E S) :=
-  (b.tensorNormalization S).some.1.unitKFlat
+  (b.tensorNormalization S).some.val.unitKFlat
 
 /-- On a K-flat complex `P` of strict systems, the unit constraint built from a normalized tensor
 model is, through the total-tensor model of the tensor product, the localization of a chain map
@@ -299,7 +299,7 @@ theorem exists_tensorUnitIso_levelChain (b : SpTowerShriek.Base l E) (S : Scheme
         (((b.calculus S).tensorEvaluationModel n).chain (unitComplex l E S) P ≫
           ((SpTowerShriek.ev l E S n).mapHomologicalComplex (.up ℤ)).map m) := by
   obtain ⟨m, hgen, hsys⟩ := exists_modelTensorUnitIso_hom_app_Q l E S
-    (b.tensorNormalization S).some.1 _ (b.tensorNormalization S).some.2
+    (b.tensorNormalization S).some.val _ (b.tensorNormalization S).some.property
     (b.calculus S).tensorModels P (unitComplex_isKFlat l E b S) hP
   refine ⟨m, hgen, ?_⟩
   have hsys' : (tensorUnitIso l E b S).hom.app (DerivedCategory.Q.obj P) =
