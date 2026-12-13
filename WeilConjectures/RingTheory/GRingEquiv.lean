@@ -40,7 +40,7 @@ theorem isGRing_of_ringEquiv
   refine ⟨isNoetherianRing_of_ringEquiv R e, ?_⟩
   intro p hp
   let q : Ideal R := p.comap e.toRingHom
-  let : q.IsPrime := Ideal.comap_isPrime e.toRingHom p
+  let : q.IsPrime := Ideal.comap_isPrime (f := e.toRingHom) p
   let a : Localization.AtPrime q ≃+* Localization.AtPrime p :=
     Localization.localRingEquiv q p e rfl
   obtain ⟨b, hb⟩ := AdicCompletion.exists_ringEquiv
