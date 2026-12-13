@@ -83,6 +83,36 @@ lemma mapDerivedCategory_map_singleFunctorObjUnitIso_inv_comp :
     Functor.Monoidal.εIso_inv, Iso.app_hom, Functor.map_comp, Category.assoc]
   rfl
 
+section NatTransUnit
+
+variable {F F' : C ⥤ D} [F.Additive] [F.IsLeftAdjoint] [F.Monoidal]
+  [F'.Additive] [F'.IsLeftAdjoint] [F'.Monoidal]
+
+omit [Abelian.HasFunctorialFlatResolution C] [Abelian.HasFunctorialFlatResolution D] in
+lemma natTransMapHomotopyCategory_app_unit_comp_η_of_unit (τ : F ⟶ F')
+    (hτ : τ.app (𝟙_ C) ≫ η F' = η F) :
+    (NatTrans.mapHomotopyCategory τ (.up ℤ)).app (𝟙_ _) ≫ η (F'.mapHomotopyCategory (.up ℤ)) =
+      η (F.mapHomotopyCategory (.up ℤ)) := by
+  have hε : ε F ≫ τ.app (𝟙_ C) = ε F' := by
+    rw [← cancel_mono (η F'), Category.assoc, hτ, Functor.Monoidal.ε_η, Functor.Monoidal.ε_η]
+  refine (?_ : (HomotopyCategory.quotient D (.up ℤ)).map
+      ((NatTrans.mapHomologicalComplex τ (.up ℤ)).app (𝟙_ _)) ≫
+        (HomotopyCategory.quotient D (.up ℤ)).map F'.mapCochainComplexεIso.inv =
+      (HomotopyCategory.quotient D (.up ℤ)).map F.mapCochainComplexεIso.inv)
+  rw [← Functor.map_comp]
+  congr 1
+  rw [← cancel_epi F.mapCochainComplexεIso.hom, Iso.hom_inv_id]
+  have h : F.mapCochainComplexεIso.hom ≫ (NatTrans.mapHomologicalComplex τ (.up ℤ)).app (𝟙_ _) =
+      F'.mapCochainComplexεIso.hom := by
+    apply HomologicalComplex.from_single_hom_ext
+    simp only [HomologicalComplex.comp_f, NatTrans.mapHomologicalComplex_app_f,
+      mapCochainComplexεIso_hom_f_zero, Category.assoc]
+    erw [τ.naturality]
+    rw [reassoc_of% hε]
+  rw [reassoc_of% h, Iso.hom_inv_id]
+
+end NatTransUnit
+
 end CategoryTheory.Functor
 
 namespace AlgebraicGeometry.ProEtale
@@ -152,6 +182,81 @@ lemma comparisonUpperStarDerivedExtendScalarsIso_inv_app_comp_counit
   simp only [← Functor.map_comp, Iso.hom_inv_id_app]
   erw [CategoryTheory.Functor.map_id, Category.comp_id]
   rfl
+
+/-- The unit comparison of the derived extension of scalars of pro-étale sheaves,
+`Ψ Λ_X ≅ Λ'_X`. -/
+noncomputable def derivedExtendScalarsUnitIso :
+    (derivedExtendScalars hφ ha X).obj (𝟙_ _) ≅ 𝟙_ _ :=
+  haveI := preservesKFlatQuasiIso_extendScalars hφ ha X
+  letI := (Sheaf.extendScalars (Scheme.ProEt.topology X) φ).leftDerivedFunctorOplaxMonoidal
+  haveI := (Sheaf.extendScalars (Scheme.ProEt.topology X) φ).isIso_leftDerivedFunctorOplaxMonoidal_η
+  asIso (η (Sheaf.extendScalars (Scheme.ProEt.topology X) φ).leftDerivedFunctor)
+
+lemma comparisonUpperStarCompExtendScalarsIso_inv_app_mapHomotopyCategory_unit_comp_η :
+    ((Functor.mapHomotopyCategoryCompIso (Iso.refl _) (.up ℤ)).hom.app (𝟙_ _) ≫
+        (Functor.mapHomotopyCategoryCompIso (comparisonUpperStarCompExtendScalarsIso φ X)
+          (.up ℤ)).inv.app (𝟙_ _)) ≫
+        ((Sheaf.extendScalars (ProEt.topology X) φ).mapHomotopyCategory (.up ℤ)).map
+          (η ((ν^*(X)[ModuleCat.{u + 1} Λ]).mapHomotopyCategory (.up ℤ))) ≫
+        η ((Sheaf.extendScalars (ProEt.topology X) φ).mapHomotopyCategory (.up ℤ)) =
+      ((ν^*(X)[ModuleCat.{u + 1} Λ']).mapHomotopyCategory (.up ℤ)).map
+          (η ((Sheaf.extendScalars X.smallEtaleTopology φ).mapHomotopyCategory (.up ℤ))) ≫
+        η ((ν^*(X)[ModuleCat.{u + 1} Λ']).mapHomotopyCategory (.up ℤ)) := by
+  rw [Functor.mapHomotopyCategory_map_η_comp_η, Functor.mapHomotopyCategory_map_η_comp_η,
+    Functor.mapHomotopyCategoryCompIso_refl_hom_app, Category.id_comp]
+  refine (?_ : (NatTrans.mapHomotopyCategory (comparisonUpperStarCompExtendScalarsIso φ X).inv
+    (.up ℤ)).app (𝟙_ _) ≫ _ = _)
+  refine Functor.natTransMapHomotopyCategory_app_unit_comp_η_of_unit _ ?_
+  exact comparisonUpperStarCompExtendScalarsIso_inv_app_unit_comp_η φ X
+
+lemma comparisonUpperStarDerivedExtendScalarsIso_inv_app_unit_comp :
+    haveI := Etale.preservesKFlatQuasiIso_extendScalars hφ ha X
+    letI := (Sheaf.extendScalars X.smallEtaleTopology φ).leftDerivedFunctorOplaxMonoidal
+    (comparisonUpperStarDerivedExtendScalarsIso hφ ha X).inv.app (𝟙_ _) ≫
+        (derivedExtendScalars hφ ha X).map
+          (DerivedCategory.mapDerivedCategoryComparisonUpperStarUnitIso Λ X).hom ≫
+        (derivedExtendScalarsUnitIso hφ ha X).hom =
+      D(ν^*(X)[ModuleCat.{u + 1} Λ']).map
+          (η (Sheaf.extendScalars X.smallEtaleTopology φ).leftDerivedFunctor) ≫
+        (DerivedCategory.mapDerivedCategoryComparisonUpperStarUnitIso Λ' X).hom := by
+  have := preservesKFlatQuasiIso_extendScalars hφ ha X
+  have := Etale.preservesKFlatQuasiIso_extendScalars hφ ha X
+  have := DerivedCategory.isIso_ε_Qh (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))
+  have := DerivedCategory.isIso_ε_Qh (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ'))
+  have := DerivedCategory.isIso_ε_Qh (Sheaf (ProEt.topology X) (ModuleCat.{u + 1} Λ))
+  have := DerivedCategory.isIso_ε_Qh (Sheaf (ProEt.topology X) (ModuleCat.{u + 1} Λ'))
+  have h := Functor.app_unit_comp_map_comp_eq_of_counit
+    (ν^*(X)[ModuleCat.{u + 1} Λ]).mapDerivedCategoryFactorsh.hom
+    (Sheaf.extendScalars (ProEt.topology X) φ).leftDerivedFunctorCounit
+    (Sheaf.extendScalars X.smallEtaleTopology φ).leftDerivedFunctorCounit
+    (ν^*(X)[ModuleCat.{u + 1} Λ']).mapDerivedCategoryFactorsh.hom
+    (asIso (ε Qh)) (asIso (ε Qh)) (asIso (ε Qh)) (asIso (ε Qh))
+    (η ((ν^*(X)[ModuleCat.{u + 1} Λ]).mapHomotopyCategory (.up ℤ)))
+    (η ((Sheaf.extendScalars (ProEt.topology X) φ).mapHomotopyCategory (.up ℤ)))
+    (η ((Sheaf.extendScalars X.smallEtaleTopology φ).mapHomotopyCategory (.up ℤ)))
+    (η ((ν^*(X)[ModuleCat.{u + 1} Λ']).mapHomotopyCategory (.up ℤ)))
+    (comparisonUpperStarDerivedExtendScalarsIso hφ ha X).symm
+    (fun K ↦ (Functor.mapHomotopyCategoryCompIso (Iso.refl _) (.up ℤ)).hom.app K ≫
+      (Functor.mapHomotopyCategoryCompIso (comparisonUpperStarCompExtendScalarsIso φ X)
+        (.up ℤ)).inv.app K)
+    (comparisonUpperStarDerivedExtendScalarsIso_inv_app_comp_counit hφ ha X)
+    (comparisonUpperStarCompExtendScalarsIso_inv_app_mapHomotopyCategory_unit_comp_η X)
+  simp only [asIso_hom, asIso_inv, Iso.symm_hom,
+    ← mapDerivedCategoryComparisonUpperStarUnitIso_hom_eq] at h
+  exact h
+
+theorem map_mapDerivedCategoryComparisonUpperStarUnitIso_inv_comp :
+    haveI := Etale.preservesKFlatQuasiIso_extendScalars hφ ha X
+    letI := (Sheaf.extendScalars X.smallEtaleTopology φ).leftDerivedFunctorOplaxMonoidal
+    (derivedExtendScalars hφ ha X).map
+          (DerivedCategory.mapDerivedCategoryComparisonUpperStarUnitIso Λ X).inv ≫
+        (comparisonUpperStarDerivedExtendScalarsIso hφ ha X).hom.app (𝟙_ _) ≫
+        D(ν^*(X)[ModuleCat.{u + 1} Λ']).map
+          (η (Sheaf.extendScalars X.smallEtaleTopology φ).leftDerivedFunctor) ≫
+        (DerivedCategory.mapDerivedCategoryComparisonUpperStarUnitIso Λ' X).hom =
+      (derivedExtendScalarsUnitIso hφ ha X).hom := by
+  rw [← comparisonUpperStarDerivedExtendScalarsIso_inv_app_unit_comp, Iso.hom_inv_id_app_assoc,
+    ← Functor.map_comp_assoc, Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp]
 
 end Counit
 
