@@ -40,6 +40,11 @@ This file derives `hε` from four statements about the reduction of `𝒪_E`-com
   `Ψ RΔ^! ⟶ RΔ^! Ψ` agree;
 * (smooth base change) the identification `Ψ ω_{p₁} ≅ ω'_{p₁}` obtained by smooth base change is the
   one induced by `β` and `ζ_{p₁}`.
+
+The unit statement holds
+(`map_etaleReductionUnitIso_hom_comp_derivedExtendScalarsConstantComplexIso_hom`), so
+`map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_proEtale` derives `hε` from
+the three others, the closed immersion one in its form for `RΔ_!`.
 -/
 
 @[expose] public section
@@ -195,32 +200,11 @@ theorem map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_eta
 
 omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- **The reductions of the unit are compatible with the change of level** (the hypothesis `hU`
-of `map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_etaleReduction`), given
-the statement `h₂` of `proEtaleReductionUnitIso_extendScalars_of_unit` on the unit of the
-comparison `Φ` with the change of level. The identification `Ψ Λ_X ≅ Λ'_X` is the
+of `map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_etaleReduction`), from
+`map_etaleReductionUnitIso_hom_comp_eq`. The identification `Ψ Λ_X ≅ Λ'_X` is the
 unit comparison of `Ψ` (`Etale.derivedExtendScalarsConstantComplexIso_eq`). -/
 theorem map_etaleReductionUnitIso_hom_comp_derivedExtendScalarsConstantComplexIso_hom
-    (n : ℕ)
-    (h₂ : letI := Mod.extendScalarsMonoidal (integersModPowTransition X.left ℓ E.val n)
-      letI := (Mod.extendScalars
-        (integersModPowTransition X.left ℓ E.val n)).leftDerivedFunctorMonoidal
-      (ProEtale.derivedExtendScalars
-          (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.val n)
-          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left).map
-          (finiteCoefficientDerivedEquivalenceUnitIso X.left
-            (PadicAlgCl.integersModPow ℓ E.val (n + 1))).hom ≫
-          (ProEtale.derivedExtendScalarsUnitIso
-            (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.val n)
-            (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left).hom =
-        (finiteCoefficientDerivedEquivalenceExtendScalarsIso X.left
-          (PadicAlgCl.integersModPowTransition_surjective ℓ E.val n)
-          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.val n)).hom.app (𝟙_ _) ≫
-        (finiteCoefficientDerivedEquivalence X.left
-          (PadicAlgCl.integersModPow ℓ E.val n)).functor.map
-          (Functor.OplaxMonoidal.η
-            (Mod.extendScalars (integersModPowTransition X.left ℓ E.val n)).leftDerivedFunctor) ≫
-        (finiteCoefficientDerivedEquivalenceUnitIso X.left
-          (PadicAlgCl.integersModPow ℓ E.val n)).hom) :
+    (n : ℕ) :
     (integersModPowDerivedExtendScalars ℓ E.val n X.left).map
           (etaleReductionUnitIso ℓ E.val (n + 1) X).hom ≫
         (Etale.derivedExtendScalarsConstantComplexIso
@@ -230,45 +214,22 @@ theorem map_etaleReductionUnitIso_hom_comp_derivedExtendScalarsConstantComplexIs
         (etaleReductionUnitIso ℓ E.val n X).hom := by
   refine (congrArg (_ ≫ ·) (congrArg Iso.hom
     (Etale.derivedExtendScalarsConstantComplexIso_eq _ _ X.left))).trans ?_
-  exact map_etaleReductionUnitIso_hom_comp_eq_of_proEtale ℓ E.val X n
-    (proEtaleReductionUnitIso_extendScalars_of_unit ℓ E.val X n h₂)
+  exact map_etaleReductionUnitIso_hom_comp_eq ℓ E.val X n
 
 /-- **The composition isomorphisms `RΔ^! ω_{p₁} ≅ Λ_X` of the diagonal are compatible with the
 change of level** (the hypothesis `hε` of
 `etaleDualizingComplexTwistShiftCompatible_of_preservesKummerBoundaries`), given `hC` and `hA` of
-`map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_etaleReduction` and:
-* in place of `hU`, the statement `h₂` of `proEtaleReductionUnitIso_extendScalars_of_unit` on the
-  unit of the comparison `Φ` with the change of level, on `X`;
-* in place of `hB`, the statement `hB` of
-  `map_etaleReductionUpperShriekIso_hom_app_comp_of_lowerShriek` for `Rf_!`: under `β`, the
-  reduction comparisons `γ_Δ : RΔ_! ⋙ red ≅ red ⋙ RΔ_!` at levels `n + 1` and `n` and the
-  commutation `Ψ RΔ_! ≅ RΔ_! Ψ` (`Etale.derivedExtendScalarsLowerShriekIso`) agree. -/
+`map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_etaleReduction` and, in
+place of `hB`, the statement `hB` of `map_etaleReductionUpperShriekIso_hom_app_comp_of_lowerShriek`
+for `Rf_!`: under `β`, the reduction comparisons `γ_Δ : RΔ_! ⋙ red ≅ red ⋙ RΔ_!` at levels `n + 1`
+and `n` and the commutation `Ψ RΔ_! ≅ RΔ_! Ψ` (`Etale.derivedExtendScalarsLowerShriekIso`) agree.
+The hypothesis `hU` holds by `map_etaleReductionUnitIso_hom_comp_eq`. -/
 theorem map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_proEtale
     (n : ℕ)
     [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1)) X.left]
     [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) X.left]
     [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1)) (pullback f.left f.left)]
     [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) (pullback f.left f.left)]
-    (h₂ : letI := Mod.extendScalarsMonoidal (integersModPowTransition X.left ℓ E.val n)
-      letI := (Mod.extendScalars
-        (integersModPowTransition X.left ℓ E.val n)).leftDerivedFunctorMonoidal
-      (ProEtale.derivedExtendScalars
-          (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.val n)
-          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left).map
-          (finiteCoefficientDerivedEquivalenceUnitIso X.left
-            (PadicAlgCl.integersModPow ℓ E.val (n + 1))).hom ≫
-          (ProEtale.derivedExtendScalarsUnitIso
-            (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.val n)
-            (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left).hom =
-        (finiteCoefficientDerivedEquivalenceExtendScalarsIso X.left
-          (PadicAlgCl.integersModPowTransition_surjective ℓ E.val n)
-          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.val n)).hom.app (𝟙_ _) ≫
-        (finiteCoefficientDerivedEquivalence X.left
-          (PadicAlgCl.integersModPow ℓ E.val n)).functor.map
-          (Functor.OplaxMonoidal.η
-            (Mod.extendScalars (integersModPowTransition X.left ℓ E.val n)).leftDerivedFunctor) ≫
-        (finiteCoefficientDerivedEquivalenceUnitIso X.left
-          (PadicAlgCl.integersModPow ℓ E.val n)).hom)
     (e : (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val (fibreSquareDiagonal f)).obj
         ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val (fibreSquareFst f)).obj
           (𝟙_ _)) ⟶ 𝟙_ _)
@@ -328,7 +289,7 @@ theorem map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_pro
   have : IsClosedImmersion (fibreSquareDiagonal f).left :=
     inferInstanceAs (IsClosedImmersion (pullback.diagonal f.left))
   exact map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_etaleReduction ℓ E f
-    d n (map_etaleReductionUnitIso_hom_comp_derivedExtendScalarsConstantComplexIso_hom ℓ E n h₂)
+    d n (map_etaleReductionUnitIso_hom_comp_derivedExtendScalarsConstantComplexIso_hom ℓ E n)
     e hC
     (map_etaleReductionUpperShriekIso_hom_app_comp_of_lowerShriek ℓ E.val n
       (fibreSquareDiagonal f) hB) hA
