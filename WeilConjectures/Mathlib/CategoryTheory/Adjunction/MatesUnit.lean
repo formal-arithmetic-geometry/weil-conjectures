@@ -158,6 +158,23 @@ theorem homEquiv_app_comp_map_eq_map_homEquiv_comp_mateEquiv_app
     ← Category.assoc, unit_mateEquiv, Category.assoc, R₂.map_comp]
   rfl
 
+/-- The adjoint along `L₂ ⊣ R₂` of `L₂ c ≅ L₂ (G c') ⟶ H (L₁ c') ≅ H x' ≅ x`, followed by `R₂` of
+`x ≅ H x'`, the inverse of the mate of `α` at `x'` and `G δ'`, is `G` of the adjoint of
+`L₁ c' ≅ x'` followed by `δ'`, read through `G c' ≅ c`. -/
+theorem homEquiv_comp_inv_mateEquiv_app_comp_map (α : TwoSquare G L₁ L₂ H) {c' : C} {x' : D}
+    {c : E} {x : F} {K' : C} [IsIso ((mateEquiv adj₁ adj₂ α).app x')] (eG : G.obj c' ≅ c)
+    (eH : H.obj x' ≅ x) (e' : L₁.obj c' ≅ x') (δ' : R₁.obj x' ⟶ K') :
+    adj₂.homEquiv _ _ (L₂.map eG.inv ≫ α.app c' ≫ H.map e'.hom ≫ eH.hom) ≫ R₂.map eH.inv ≫
+        inv ((mateEquiv adj₁ adj₂ α).app x') ≫ G.map δ' =
+      eG.inv ≫ G.map (adj₁.homEquiv _ _ e'.hom ≫ δ') := by
+  have h1 : adj₂.homEquiv _ _ (L₂.map eG.inv ≫ α.app c' ≫ H.map e'.hom ≫ eH.hom) =
+      eG.inv ≫ adj₂.homEquiv _ _ (α.app c' ≫ H.map e'.hom) ≫ R₂.map eH.hom := by
+    rw [Adjunction.homEquiv_naturality_left, ← Adjunction.homEquiv_naturality_right,
+      Category.assoc]
+  rw [h1, homEquiv_app_comp_map_eq_map_homEquiv_comp_mateEquiv_app adj₁ adj₂ α c' e'.hom]
+  simp only [Category.assoc, ← R₂.map_comp_assoc, Iso.hom_inv_id, R₂.map_id, Category.id_comp,
+    IsIso.hom_inv_id_assoc, G.map_comp]
+
 end HomEquiv
 
 end CategoryTheory
