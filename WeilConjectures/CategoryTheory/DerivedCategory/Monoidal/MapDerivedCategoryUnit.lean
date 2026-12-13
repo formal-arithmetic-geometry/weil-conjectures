@@ -45,7 +45,17 @@ variable {C : Type u₁} [Category.{u + 1} C] [Abelian C] [IsGrothendieckAbelian
 section Exact
 
 variable (F : C ⥤ D) [F.Additive] [Limits.PreservesFiniteLimits F]
-  [Limits.PreservesFiniteColimits F] [F.IsLeftAdjoint] [F.Monoidal]
+  [Limits.PreservesFiniteColimits F]
+
+/-- For an exact functor `F` and an isomorphism `e : F(𝟙) ≅ 𝟙`, the isomorphism `D(F)(𝟙) ≅ 𝟙` read
+through `D(F)(𝟙[0]) ≅ (F 𝟙)[0]`. -/
+noncomputable def mapDerivedCategoryObjUnitIso (e : F.obj (𝟙_ C) ≅ 𝟙_ D) :
+    F.mapDerivedCategory.obj (𝟙_ _) ≅ 𝟙_ _ :=
+  F.mapDerivedCategory.mapIso (singleFunctorObjUnitIso C).symm ≪≫
+    (F.mapDerivedCategorySingleFunctor 0).app _ ≪≫ (singleFunctor D 0).mapIso e ≪≫
+    singleFunctorObjUnitIso D
+
+variable [F.IsLeftAdjoint] [F.Monoidal]
 
 /-- For an exact monoidal functor `F`, the isomorphism `D(F)(𝟙) ≅ 𝟙` read through
 `D(F)(𝟙[0]) ≅ (F 𝟙)[0]` and the unit comparison of `F` is the composite of the unit comparison of
@@ -87,6 +97,19 @@ lemma mapDerivedCategory_map_singleFunctorObjUnitIso_inv_comp :
   simp only [Functor.mapHomotopyCategory_η, Functor.mapCochainComplex_η,
     Functor.mapCochainComplexεIso, Iso.trans_inv, Iso.symm_inv, Functor.mapIso_inv,
     Functor.Monoidal.εIso_inv, Iso.app_hom, Functor.map_comp]
+  rfl
+
+/-- For an exact monoidal functor `F` and `e : F(𝟙) ≅ 𝟙` given by the unit comparison of `F`, the
+isomorphism `D(F)(𝟙) ≅ 𝟙` is the composite of the unit comparison of `Qh`, the comparison
+`D(F) ∘ Qh ≅ Qh ∘ K(F)`, the unit comparison of `K(F)` and the inverse of the unit comparison of
+`Qh`. -/
+lemma mapDerivedCategoryObjUnitIso_hom_eq (e : F.obj (𝟙_ C) ≅ 𝟙_ D) (he : e.hom = η F) :
+    haveI := isIso_ε_Qh C
+    haveI := isIso_ε_Qh D
+    (F.mapDerivedCategoryObjUnitIso e).hom =
+      F.mapDerivedCategory.map (asIso (ε Qh)).hom ≫ F.mapDerivedCategoryFactorsh.hom.app (𝟙_ _) ≫
+        Qh.map (η (F.mapHomotopyCategory (.up ℤ))) ≫ (asIso (ε Qh)).inv := by
+  rw [← F.mapDerivedCategory_map_singleFunctorObjUnitIso_inv_comp, ← he]
   rfl
 
 end Exact
@@ -136,6 +159,17 @@ lemma leftDerivedFunctorOplaxMonoidal_η_eq :
     η F.leftDerivedFunctor = F.leftDerivedFunctor.map (asIso (ε Qh)).hom ≫
       F.leftDerivedFunctorCounit.app (𝟙_ _) ≫ Qh.map (η (F.mapHomotopyCategory (.up ℤ))) ≫
         (asIso (ε Qh)).inv :=
+  rfl
+
+/-- The unit comparison `LF(𝟙) ≅ 𝟙` of the oplax monoidal functor `LF`. -/
+noncomputable def leftDerivedFunctorObjUnitIso : F.leftDerivedFunctor.obj (𝟙_ _) ≅ 𝟙_ _ :=
+  letI := F.leftDerivedFunctorOplaxMonoidal
+  haveI := F.isIso_leftDerivedFunctorOplaxMonoidal_η
+  asIso (η F.leftDerivedFunctor)
+
+lemma leftDerivedFunctorObjUnitIso_hom :
+    letI := F.leftDerivedFunctorOplaxMonoidal
+    F.leftDerivedFunctorObjUnitIso.hom = η F.leftDerivedFunctor :=
   rfl
 
 end LeftDerived

@@ -17,6 +17,7 @@ public import WeilConjectures.SixFunctors.ProEtale.Comparison
 public import WeilConjectures.SixFunctors.ProEtale.Comparison.Flat
 public import WeilConjectures.SixFunctors.ProEtale.Comparison.Monoidal
 public import WeilConjectures.CategoryTheory.DerivedCategory.FlatModel
+public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.MapDerivedCategoryUnit
 public import WeilConjectures.CategoryTheory.DerivedCategory.TorAmplitudeMapDerivedCategory
 public import WeilConjectures.SixFunctors.Etale.Derived.Stability.DirectImage
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.OpenCover
@@ -84,14 +85,11 @@ variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ]
 
 omit [Finite Λ] in
 /-- The derived comparison pullback `ν^*` sends the monoidal unit `Λ_{X_ét}` of `D(X_ét)` to
-the monoidal unit `Λ_X` of `D(X_proét)`. -/
+the monoidal unit `Λ_X` of `D(X_proét)`, through the identification `ν^* Λ_{X_ét} ≅ Λ_X` of
+the unit sheaves (`AlgebraicGeometry.ProEtale.comparisonUpperStarUnitIso`). -/
 noncomputable def mapDerivedCategoryComparisonUpperStarUnitIso (X : Scheme.{u}) :
     D(ν^*(X)[ModuleCat.{u + 1} Λ]).obj (𝟙_ _) ≅ 𝟙_ _ :=
-  D(ν^*(X)[ModuleCat.{u + 1} Λ]).mapIso
-      (_root_.DerivedCategory.singleFunctorObjUnitIso _).symm ≪≫
-    ((ν^*(X)[ModuleCat.{u + 1} Λ]).mapDerivedCategorySingleFunctor 0).app _ ≪≫
-    (_root_.DerivedCategory.singleFunctor _ 0).mapIso (comparisonUpperStarUnitIso Λ X) ≪≫
-    _root_.DerivedCategory.singleFunctorObjUnitIso _
+  (ν^*(X)[ModuleCat.{u + 1} Λ]).mapDerivedCategoryObjUnitIso (comparisonUpperStarUnitIso Λ X)
 
 end DerivedCategory
 
