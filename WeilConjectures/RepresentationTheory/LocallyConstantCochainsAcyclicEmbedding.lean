@@ -241,7 +241,8 @@ private def integerOrbitMap (G : Type u) [Group G] [TopologicalSpace G]
             have h₁ := congrArg (fun z : M.obj.V ↦ M.obj.ρ x z)
               (int_smul_eq_zsmul M.obj.hV2 a b)
             exact h₁.trans ((map_zsmul (M.obj.ρ x).toAddMonoidHom a b).trans
-              (map_zsmul (LocallyConstant.evalAddMonoidHom x) a (orbitFunction G M b)).symm) }
+              (map_zsmul (FunLike.evalAddMonoidHom (LocallyConstant G _) x) a
+                (orbitFunction G M b)).symm) }
       isIntertwining' := by
         intro h
         apply LinearMap.ext
@@ -346,12 +347,12 @@ theorem locallyConstantCochains_acyclic_embedding
     have hsum : ∀ a : Fin (n + 1) → LocallyConstant G (E.functor.obj M).obj.V,
         (∑ k, a k) x = ∑ k, a k x := by
       intro a
-      exact map_sum (LocallyConstant.evalAddMonoidHom x) a Finset.univ
+      exact map_sum (FunLike.evalAddMonoidHom (LocallyConstant G _) x) a Finset.univ
     have hsmul : ∀ (z : ℤ) (a : LocallyConstant G (E.functor.obj M).obj.V),
         (z • a) x = z • a x := by
       intro z a
-      exact map_zsmul (LocallyConstant.evalAddMonoidHom x) z a
-    simp only [map_add, map_sum, map_zsmul, LocallyConstant.add_apply, hsum, hsmul]
+      exact map_zsmul (FunLike.evalAddMonoidHom (LocallyConstant G _) x) z a
+    simp only [map_add, map_sum, map_zsmul, add_apply, hsum, hsmul]
     apply congrArg (fun z ↦ z + ∑ k : Fin (n + 1),
       (-1 : ℤ) ^ (k.val + 1) • q (e N n y (Fin.contractNth k (· * ·) g)) x)
     have he := Rep.hom_comm_apply i.hom.hom (g 0) (e N n y (fun k ↦ g k.succ))
