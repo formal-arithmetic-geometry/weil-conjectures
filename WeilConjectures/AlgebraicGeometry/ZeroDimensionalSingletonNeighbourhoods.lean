@@ -66,7 +66,7 @@ theorem zeroDimensional_singleton_neighbourhoods
   refine ⟨U, t, fun c ↦ ⟨IsOpenImmersion.lift_fac _ _ (hrange c), rfl, ?_⟩⟩
   let : Subsingleton (U c).toScheme := ⟨fun a b ↦ by
     apply Subtype.ext
-    exact (Set.mem_singleton_iff.mp a.2).trans (Set.mem_singleton_iff.mp b.2).symm⟩
+    exact (Set.mem_singleton_iff.mp a.property).trans (Set.mem_singleton_iff.mp b.property).symm⟩
   let : IsAffine (U c).toScheme := inferInstance
   let R := Γ((U c).toScheme, ⊤)
   let e : (U c).toScheme ≅ Spec R := (U c).toScheme.isoSpec

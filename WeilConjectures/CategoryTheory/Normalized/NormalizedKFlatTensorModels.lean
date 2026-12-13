@@ -49,6 +49,42 @@ def KFlatTensorModelNormalization
           (DerivedCategory.Q.obj I)).symm
             (DerivedCategory.Q.map φ ≫ (R.model T I hI).inv)
 
+omit [HasCountableProducts A] [HasCountableCoproducts A] [HasDerivedCategory A]
+  [F.flip.Additive] in
+private theorem normalizedKFlatTensorModels_functorAdditive : F.Additive := by
+  constructor
+  intro A B f g
+  apply NatTrans.ext
+  funext P
+  exact (F.flip.obj P).map_add
+
+omit [HasCountableProducts A] [HasCountableCoproducts A] [HasDerivedCategory A]
+  [∀ P, (F.flip.obj P).Additive] in
+private theorem normalizedKFlatTensorModels_objAdditive (X : A) : (F.obj X).Additive := by
+  constructor
+  intro B C f g
+  exact congrArg (fun t ↦ t.app X) (F.flip.map_add (f := f) (g := g))
+
+omit [HasCountableProducts A] [HasDerivedCategory A] in
+private theorem normalizedKFlatTensorModels_flat [F.Additive] [∀ P, (F.obj P).Additive]
+    (hflat : ∀ T, KFlat T →
+      ∀ {P P' : CochainComplex A ℤ} (f : P ⟶ P'), QuasiIso f →
+        QuasiIso ((F.flip.map₂CochainComplex.flip.obj T).map f))
+    (T : CochainComplex A ℤ) (hT : KFlat T)
+    {P P' : CochainComplex A ℤ} (f : P ⟶ P') (h : QuasiIso f) :
+    QuasiIso (HomologicalComplex.mapBifunctorMap (𝟙 T) f F (.up ℤ)) := by
+  have hf := hflat T hT f h
+  have he := HomologicalComplex.mapBifunctorFlipIso_hom_naturality
+    (𝟙 T) f F (.up ℤ)
+  have hf' : QuasiIso (HomologicalComplex.mapBifunctorMap f (𝟙 T) F.flip (.up ℤ)) := hf
+  have : QuasiIso
+      (HomologicalComplex.mapBifunctorMap f (𝟙 T) F.flip (.up ℤ) ≫
+        (HomologicalComplex.mapBifunctorFlipIso T P' F (.up ℤ)).hom) := by
+    infer_instance
+  rw [he] at this
+  exact (quasiIso_iff_comp_left
+    (HomologicalComplex.mapBifunctorFlipIso T P F (.up ℤ)).hom _).1 this
+
 /-- Normalized total tensor models, including their evaluation and naturality equations.
 Source: Stacks 0A96, 08J9 and 06YN. -/
 theorem normalizedKFlatTensorModels [Abelian.HasKInjectiveResolutions A]
@@ -69,30 +105,12 @@ theorem normalizedKFlatTensorModels [Abelian.HasKInjectiveResolutions A]
               (F.flip.map₂CochainComplex.obj P').map g)) ∧
       KFlatTensorModelNormalization F H₀ adj.adj H R S KFlat model := by
   classical
-  let : F.Additive := by
-    constructor
-    intro A B f g
-    apply NatTrans.ext
-    funext P
-    exact (F.flip.obj P).map_add
-  let (A : A) : (F.obj A).Additive := by
-    constructor
-    intro B C f g
-    exact congrArg (fun t ↦ t.app A) (F.flip.map_add (f := f) (g := g))
+  let : F.Additive := normalizedKFlatTensorModels_functorAdditive F
+  let (A : A) : (F.obj A).Additive := normalizedKFlatTensorModels_objAdditive F A
   let flat (T : CochainComplex A ℤ) (hT : KFlat T)
       {P P' : CochainComplex A ℤ} (f : P ⟶ P') (h : QuasiIso f) :
-      QuasiIso (HomologicalComplex.mapBifunctorMap (𝟙 T) f F (.up ℤ)) := by
-    have hf := hflat T hT f h
-    have he := HomologicalComplex.mapBifunctorFlipIso_hom_naturality
-      (𝟙 T) f F (.up ℤ)
-    have hf' : QuasiIso (HomologicalComplex.mapBifunctorMap f (𝟙 T) F.flip (.up ℤ)) := hf
-    have : QuasiIso
-        (HomologicalComplex.mapBifunctorMap f (𝟙 T) F.flip (.up ℤ) ≫
-          (HomologicalComplex.mapBifunctorFlipIso T P' F (.up ℤ)).hom) := by
-      infer_instance
-    rw [he] at this
-    exact (quasiIso_iff_comp_left
-      (HomologicalComplex.mapBifunctorFlipIso T P F (.up ℤ)).hom _).1 this
+      QuasiIso (HomologicalComplex.mapBifunctorMap (𝟙 T) f F (.up ℤ)) :=
+    normalizedKFlatTensorModels_flat F KFlat hflat T hT f h
   let d (P T : CochainComplex A ℤ) (hT : KFlat T)
       (I : CochainComplex A ℤ) [I.IsKInjective] :
       (DerivedCategory.Q.obj ((F.flip.map₂CochainComplex.obj P).obj T) ⟶

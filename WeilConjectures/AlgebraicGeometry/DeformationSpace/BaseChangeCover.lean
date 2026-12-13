@@ -131,26 +131,26 @@ variable {V B B' : Scheme.{u}} (g : V ⟶ B) (s : B ⟶ V) (hs : s ≫ g = 𝟙 
 the ideal of `s` over `U`. -/
 lemma Scheme.Hom.siteIdeal_ker_baseChangeSection [IsClosedImmersion s]
     (U' : (pullback g b).AffineZariskiSite) (U : V.AffineZariskiSite)
-    (hU : U'.1 ≤ pullback.fst g b ⁻¹ᵁ U.1) :
+    (hU : U'.val ≤ pullback.fst g b ⁻¹ᵁ U.val) :
     (baseChangeSection g s hs b).ker.siteIdeal U' =
-      (s.ker.siteIdeal U).map ((pullback.fst g b).appLE U.1 U'.1 hU).hom := by
+      (s.ker.siteIdeal U).map ((pullback.fst g b).appLE U.val U'.val hU).hom := by
   rw [IdealSheafData.siteIdeal, ker_baseChangeSection,
-    IdealSheafData.ideal_comap_appLE s.ker _ ⟨U.1, U.2⟩ ⟨U'.1, U'.2⟩ hU]
+    IdealSheafData.ideal_comap_appLE s.ker _ ⟨U.val, U.property⟩ ⟨U'.val, U'.property⟩ hU]
 
 /-- Away from the section, the chart condition of
 `Scheme.Hom.exists_isPushout_extendedReesAlgebraMap_baseChange` holds with unit ideals. -/
 lemma Scheme.Hom.exists_isPushout_extendedReesAlgebraMap_baseChange_of_notMem
     [IsClosedImmersion s] (x : ↥(pullback g b)) (hx : pullback.fst g b x ∉ Set.range s) :
     ∃ (U' : (pullback g b).AffineZariskiSite) (U : V.AffineZariskiSite)
-      (hU : U'.1 ≤ pullback.fst g b ⁻¹ᵁ U.1), x ∈ U'.1 ∧
-      ∃ hle : (s.ker.siteIdeal U).map ((pullback.fst g b).appLE U.1 U'.1 hU).hom ≤
+      (hU : U'.val ≤ pullback.fst g b ⁻¹ᵁ U.val), x ∈ U'.val ∧
+      ∃ hle : (s.ker.siteIdeal U).map ((pullback.fst g b).appLE U.val U'.val hU).hom ≤
           (baseChangeSection g s hs b).ker.siteIdeal U',
-        IsPushout ((pullback.fst g b).appLE U.1 U'.1 hU)
-          (CommRingCat.ofHom (algebraMap Γ(V, U.1) (s.ker.siteIdeal U).extendedReesAlgebra))
-          (CommRingCat.ofHom (algebraMap Γ(pullback g b, U'.1)
+        IsPushout ((pullback.fst g b).appLE U.val U'.val hU)
+          (CommRingCat.ofHom (algebraMap Γ(V, U.val) (s.ker.siteIdeal U).extendedReesAlgebra))
+          (CommRingCat.ofHom (algebraMap Γ(pullback g b, U'.val)
             ((baseChangeSection g s hs b).ker.siteIdeal U').extendedReesAlgebra))
           (CommRingCat.ofHom ((s.ker.siteIdeal U).extendedReesAlgebraMap
-            ((pullback.fst g b).appLE U.1 U'.1 hU).hom _ hle)) := by
+            ((pullback.fst g b).appLE U.val U'.val hU).hom _ hle)) := by
   let O : V.Opens := ⟨(Set.range s)ᶜ, s.isClosedEmbedding.isClosed_range.isOpen_compl⟩
   obtain ⟨U, hU, hxU, hUO⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp V.isBasis_affineOpens
     (U := O) hx
@@ -174,19 +174,19 @@ lemma Scheme.Hom.exists_isPushout_extendedReesAlgebraMap_baseChange_of_mem (d : 
     [SmoothOfRelativeDimension d g] [IsClosedImmersion s] (x : ↥(pullback g b))
     (hx : pullback.fst g b x ∈ Set.range s) :
     ∃ (U' : (pullback g b).AffineZariskiSite) (U : V.AffineZariskiSite)
-      (hU : U'.1 ≤ pullback.fst g b ⁻¹ᵁ U.1), x ∈ U'.1 ∧
-      ∃ hle : (s.ker.siteIdeal U).map ((pullback.fst g b).appLE U.1 U'.1 hU).hom ≤
+      (hU : U'.val ≤ pullback.fst g b ⁻¹ᵁ U.val), x ∈ U'.val ∧
+      ∃ hle : (s.ker.siteIdeal U).map ((pullback.fst g b).appLE U.val U'.val hU).hom ≤
           (baseChangeSection g s hs b).ker.siteIdeal U',
-        IsPushout ((pullback.fst g b).appLE U.1 U'.1 hU)
-          (CommRingCat.ofHom (algebraMap Γ(V, U.1) (s.ker.siteIdeal U).extendedReesAlgebra))
-          (CommRingCat.ofHom (algebraMap Γ(pullback g b, U'.1)
+        IsPushout ((pullback.fst g b).appLE U.val U'.val hU)
+          (CommRingCat.ofHom (algebraMap Γ(V, U.val) (s.ker.siteIdeal U).extendedReesAlgebra))
+          (CommRingCat.ofHom (algebraMap Γ(pullback g b, U'.val)
             ((baseChangeSection g s hs b).ker.siteIdeal U').extendedReesAlgebra))
           (CommRingCat.ofHom ((s.ker.siteIdeal U).extendedReesAlgebraMap
-            ((pullback.fst g b).appLE U.1 U'.1 hU).hom _ hle)) := by
+            ((pullback.fst g b).appLE U.val U'.val hU).hom _ hle)) := by
   obtain ⟨b₀, hb₀⟩ := hx
   obtain ⟨W, hW, U, hUW, hb₀W, hsU, ψ, hψ, hψf, hI⟩ :=
     exists_etale_coordinates_of_mem_range g s d hs b₀
-  have hxU : pullback.fst g b x ∈ U.1 := by
+  have hxU : pullback.fst g b x ∈ U.val := by
     rw [← hb₀, ← Scheme.Hom.mem_preimage, hsU]
     exact hb₀W
   have hxW : pullback.snd g b x ∈ b ⁻¹ᵁ W := by
@@ -197,11 +197,11 @@ lemma Scheme.Hom.exists_isPushout_extendedReesAlgebraMap_baseChange_of_mem (d : 
   obtain ⟨W', hW', hxW', hW'W⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp
     B'.isBasis_affineOpens hxW
   have H := IsPullback.of_hasPullback g b
-  have hT := H.isAffineOpen_inf_preimage hW U.2 hUW hW' hW'W
-  have P₁ := H.isPushout_appLE_inf_preimage hW U.2 hUW hW' hW'W
-  set T := pullback.fst g b ⁻¹ᵁ U.1 ⊓ pullback.snd g b ⁻¹ᵁ W'
+  have hT := H.isAffineOpen_inf_preimage hW U.property hUW hW' hW'W
+  have P₁ := H.isPushout_appLE_inf_preimage hW U.property hUW hW' hW'W
+  set T := pullback.fst g b ⁻¹ᵁ U.val ⊓ pullback.snd g b ⁻¹ᵁ W'
   set κ := (b.appLE W W' hW'W).hom
-  set a := ((pullback.fst g b).appLE U.1 T inf_le_left).hom
+  set a := ((pullback.fst g b).appLE U.val T inf_le_left).hom
   set ψ' : MvPolynomial (Fin d) Γ(B', W') →+* Γ(pullback g b, T) :=
     MvPolynomial.eval₂Hom ((pullback.snd g b).appLE W' T inf_le_right).hom
       fun i ↦ a (ψ (MvPolynomial.X i))
@@ -224,7 +224,7 @@ lemma Scheme.Hom.exists_isPushout_extendedReesAlgebraMap_baseChange_of_mem (d : 
   have outer : IsPushout (CommRingCat.ofHom MvPolynomial.C ≫ CommRingCat.ofHom ψ)
       (CommRingCat.ofHom κ) (CommRingCat.ofHom a)
       (CommRingCat.ofHom MvPolynomial.C ≫ CommRingCat.ofHom ψ') := by
-    have e₁ : CommRingCat.ofHom MvPolynomial.C ≫ CommRingCat.ofHom ψ = g.appLE W U.1 hUW := by
+    have e₁ : CommRingCat.ofHom MvPolynomial.C ≫ CommRingCat.ofHom ψ = g.appLE W U.val hUW := by
       ext1
       exact hψf
     have e₂ : CommRingCat.ofHom MvPolynomial.C ≫ CommRingCat.ofHom ψ' =
@@ -250,15 +250,15 @@ base-changed section `s'` over `U'` is the base change of the extended Rees alge
 theorem Scheme.Hom.exists_isPushout_extendedReesAlgebraMap_baseChange (d : ℕ)
     [SmoothOfRelativeDimension d g] [IsClosedImmersion s] (x : ↥(pullback g b)) :
     ∃ (U' : (pullback g b).AffineZariskiSite) (U : V.AffineZariskiSite)
-      (hU : U'.1 ≤ pullback.fst g b ⁻¹ᵁ U.1), x ∈ U'.1 ∧
-      ∃ hle : (s.ker.siteIdeal U).map ((pullback.fst g b).appLE U.1 U'.1 hU).hom ≤
+      (hU : U'.val ≤ pullback.fst g b ⁻¹ᵁ U.val), x ∈ U'.val ∧
+      ∃ hle : (s.ker.siteIdeal U).map ((pullback.fst g b).appLE U.val U'.val hU).hom ≤
           (baseChangeSection g s hs b).ker.siteIdeal U',
-        IsPushout ((pullback.fst g b).appLE U.1 U'.1 hU)
-          (CommRingCat.ofHom (algebraMap Γ(V, U.1) (s.ker.siteIdeal U).extendedReesAlgebra))
-          (CommRingCat.ofHom (algebraMap Γ(pullback g b, U'.1)
+        IsPushout ((pullback.fst g b).appLE U.val U'.val hU)
+          (CommRingCat.ofHom (algebraMap Γ(V, U.val) (s.ker.siteIdeal U).extendedReesAlgebra))
+          (CommRingCat.ofHom (algebraMap Γ(pullback g b, U'.val)
             ((baseChangeSection g s hs b).ker.siteIdeal U').extendedReesAlgebra))
           (CommRingCat.ofHom ((s.ker.siteIdeal U).extendedReesAlgebraMap
-            ((pullback.fst g b).appLE U.1 U'.1 hU).hom _ hle)) := by
+            ((pullback.fst g b).appLE U.val U'.val hU).hom _ hle)) := by
   by_cases hx : pullback.fst g b x ∈ Set.range s
   · exact exists_isPushout_extendedReesAlgebraMap_baseChange_of_mem g s hs b d x hx
   · exact exists_isPushout_extendedReesAlgebraMap_baseChange_of_notMem g s hs b x hx

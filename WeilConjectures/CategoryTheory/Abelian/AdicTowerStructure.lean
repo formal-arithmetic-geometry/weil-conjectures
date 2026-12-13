@@ -157,15 +157,15 @@ noncomputable def ofIsColimit (G : ℕᵒᵖ ⥤ C) (ℓ : ℕ)
     AdicTowerStructure G ℓ :=
   have hι (n m : ℕ) := CokernelCofork.IsColimit.desc' (hcoker (Nat.le_add_right n m))
     (ℓ ^ m • 𝟙 (G.obj (op (n + m)))) (pow_smul_id_comp_pow_smul_id_eq_zero G ℓ hzero n m)
-  have hι' (n m : ℕ) : G.map (homOfLE (Nat.le_add_right n m)).op ≫ (hι n m).1 =
-      ℓ ^ m • 𝟙 (G.obj (op (n + m))) := (hι n m).2
+  have hι' (n m : ℕ) : G.map (homOfLE (Nat.le_add_right n m)).op ≫ (hι n m).val =
+      ℓ ^ m • 𝟙 (G.obj (op (n + m))) := (hι n m).property
   have hepi {n k : ℕ} (h : n ≤ k) : Epi (G.map (homOfLE h).op) :=
     epi_of_isColimit_cofork (hcoker h)
-  have ι_map (n m : ℕ) : (hι n m).1 ≫ G.map (homOfLE (Nat.le_add_left m n)).op = 0 := by
+  have ι_map (n m : ℕ) : (hι n m).val ≫ G.map (homOfLE (Nat.le_add_left m n)).op = 0 := by
     have := hepi (Nat.le_add_right n m)
     rw [← cancel_epi (G.map (homOfLE (Nat.le_add_right n m)).op), reassoc_of% (hι' n m),
       Limits.comp_zero, pow_smul_id_comp_map_eq_zero G ℓ hzero (Nat.le_add_left m n)]
-  { ι n m := (hι n m).1
+  { ι n m := (hι n m).val
     map_ι := hι'
     ι_map
     shortExact n m := by
@@ -185,7 +185,7 @@ noncomputable def ofIsColimit (G : ℕᵒᵖ ⥤ C) (ℓ : ℕ)
           comm₂₃ := by
             dsimp
             rw [Category.id_comp, Category.comp_id] }
-      have : Mono (hι n m).1 := by
+      have : Mono (hι n m).val := by
         refine Abelian.mono_of_epi_of_kernel_ι_comp_eq_zero (hι' n m) ?_
         have := (ShortComplex.exact_iff_epi_kernel_lift _).1 (hflat n m)
         rw [← cancel_epi (kernel.lift (ℓ ^ m • 𝟙 (G.obj (op (n + m))))

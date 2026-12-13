@@ -73,7 +73,7 @@ noncomputable def isColimitIntegralCoeffSmulSequenceCocone :
   refine Types.FilteredColimit.isColimitOf' _ _ ?_ ?_
   · intro x
     obtain ⟨x⟩ := x
-    let φ := (continuousIntegers ℓ E).subtype.compLeftContinuous S.unop continuous_subtype_val
+    let φ := (continuousIntegers ℓ E).subtype.compLeftContinuous S.unop continuous_subtypeVal
     let := φ.toAlgebra
     have hloc := continuousIntegralFunctions_isLocalization ℓ E S.unop
     obtain ⟨n, a, ha⟩ := IsLocalization.Away.surj

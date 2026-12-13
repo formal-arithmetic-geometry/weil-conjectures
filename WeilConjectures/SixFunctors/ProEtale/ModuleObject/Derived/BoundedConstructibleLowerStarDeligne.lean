@@ -222,16 +222,16 @@ lemma boundedConstructible_rightDerivedLowerStar_obj
   have : IsLocallyNoetherian Y.left := LocallyOfFiniteType.isLocallyNoetherian Y.hom
   have : CompactSpace Y.left := QuasiCompact.compactSpace_of_compactSpace Y.hom
   have : IsNoetherian Y.left := ⟨⟩
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
-  let : NormedAlgebra ℚ_[ℓ] E.1 :=
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
+  let : NormedAlgebra ℚ_[ℓ] E.val :=
     { norm_smul_le c x := by
-        change ‖algebraMap E.1 (PadicAlgCl ℓ) (c • x)‖ ≤
-          ‖c‖ * ‖algebraMap E.1 (PadicAlgCl ℓ) x‖
+        change ‖algebraMap E.val (PadicAlgCl ℓ) (c • x)‖ ≤
+          ‖c‖ * ‖algebraMap E.val (PadicAlgCl ℓ) x‖
         rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply, norm_mul,
           PadicAlgCl.norm_extends] }
   exact boundedConstructible_rightDerivedLowerStar_obj_of_single _ f inferInstance
     (ContinuousMapRingObj.finiteTypeDirectImage_single_boundedAbove ℓ f E)
-    (ContinuousMapRingObj.finiteTypeDirectImage_single_constructible ℓ f E.1) K.property
+    (ContinuousMapRingObj.finiteTypeDirectImage_single_constructible ℓ f E.val) K.property
 
 /-- The derived pushforward `Rf_* : Dᵇc(X)⟦E̲⟧ ⥤ Dᵇc(Y)⟦E̲⟧` on bounded constructible
 complexes: the restriction of `R((f)_*⟦E̲⟧)`. -/

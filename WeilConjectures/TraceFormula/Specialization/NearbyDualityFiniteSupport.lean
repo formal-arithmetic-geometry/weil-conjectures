@@ -260,7 +260,7 @@ theorem exists_finset_isIso_upperStar_nearbyDualityMap_of_finite
   refine ⟨Finset.univ, fun x _ ↦ isClosed_discrete _, ?_⟩
   have : IsEmpty (opensOver (finsetComplOpens (Finset.univ : Finset X'.left)
       fun x _ ↦ isClosed_discrete _)).left :=
-    ⟨fun x ↦ x.2 (Finset.mem_coe.2 (Finset.mem_univ _))⟩
+    ⟨fun x ↦ x.property (Finset.mem_coe.2 (Finset.mem_univ _))⟩
   have hz (A : Dᵇc((opensOver (finsetComplOpens (Finset.univ : Finset X'.left)
       fun x _ ↦ isClosed_discrete _)).left)⟦Profinite.padicAlgClRingObj ℓ⟧) : IsZero A :=
     IsZero.of_full_of_faithful_of_isZero (boundedConstructible _).ι A

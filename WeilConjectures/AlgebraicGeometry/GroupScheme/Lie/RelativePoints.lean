@@ -236,8 +236,8 @@ theorem mem_infPointsAt {v : overDualNumbers X ⟶ G} :
     v ∈ infPointsAt G X ↔ overDualNumbersι X ≫ v = 1 :=
   MonoidHom.mem_ker
 
-theorem ι_comp_infPointsAt (v : infPointsAt G X) : overDualNumbersι X ≫ v.1 = 1 :=
-  mem_infPointsAt.1 v.2
+theorem ι_comp_infPointsAt (v : infPointsAt G X) : overDualNumbersι X ≫ v.val = 1 :=
+  mem_infPointsAt.1 v.property
 
 /-- Base change of infinitesimal points along a morphism `φ : Y ⟶ X` over `S`: `v ↦ φ[ε] ≫ v`. -/
 noncomputable def infPointsAtMap {Y : Over S} (φ : Y ⟶ X) : infPointsAt G X →* infPointsAt G Y :=
@@ -249,7 +249,7 @@ noncomputable def infPointsAtMap {Y : Over S} (φ : Y ⟶ X) : infPointsAt G X �
 
 @[simp]
 theorem coe_infPointsAtMap {Y : Over S} (φ : Y ⟶ X) (v : infPointsAt G X) :
-    (infPointsAtMap φ v : overDualNumbers Y ⟶ G) = overDualNumbersMap φ ≫ v.1 :=
+    (infPointsAtMap φ v : overDualNumbers Y ⟶ G) = overDualNumbersMap φ ≫ v.val :=
   rfl
 
 theorem infPointsAtMap_id (v : infPointsAt G X) : infPointsAtMap (𝟙 X) v = v :=
@@ -269,7 +269,7 @@ noncomputable def infPointsAtScale (c : Γ(X.left, ⊤)) : infPointsAt G X →* 
 
 @[simp]
 theorem coe_infPointsAtScale (c : Γ(X.left, ⊤)) (v : infPointsAt G X) :
-    (infPointsAtScale X c v : overDualNumbers X ⟶ G) = overDualNumbersScale X c ≫ v.1 :=
+    (infPointsAtScale X c v : overDualNumbers X ⟶ G) = overDualNumbersScale X c ≫ v.val :=
   rfl
 
 theorem infPointsAtScale_one (v : infPointsAt G X) : infPointsAtScale X 1 v = v :=
@@ -288,7 +288,7 @@ theorem infPointsAtMap_infPointsAtScale {Y : Over S} (φ : Y ⟶ X) (c : Γ(X.le
 /-- The conjugation `v ↦ x v x⁻¹` of infinitesimal points with values in `X` by an `X`-point `x`
 of `G`, pulled back to `X[ε]`. This is the adjoint action of `x` on `Lie(G) ⊗ Γ(X, 𝒪_X)`. -/
 noncomputable def infPointsAtConj (x : X ⟶ G) : infPointsAt G X →* infPointsAt G X where
-  toFun v := ⟨(overDualNumbersProj X ≫ x) * v.1 * (overDualNumbersProj X ≫ x)⁻¹, by
+  toFun v := ⟨(overDualNumbersProj X ≫ x) * v.val * (overDualNumbersProj X ≫ x)⁻¹, by
     rw [mem_infPointsAt, MonObj.comp_mul, MonObj.comp_mul, GrpObj.comp_inv,
       overDualNumbersι_comp_proj_assoc, ι_comp_infPointsAt, mul_one, mul_inv_cancel]⟩
   map_one' := Subtype.ext (by simp)
@@ -297,7 +297,7 @@ noncomputable def infPointsAtConj (x : X ⟶ G) : infPointsAt G X →* infPoints
 @[simp]
 theorem coe_infPointsAtConj (x : X ⟶ G) (v : infPointsAt G X) :
     (infPointsAtConj x v : overDualNumbers X ⟶ G) =
-      (overDualNumbersProj X ≫ x) * v.1 * (overDualNumbersProj X ≫ x)⁻¹ :=
+      (overDualNumbersProj X ≫ x) * v.val * (overDualNumbersProj X ≫ x)⁻¹ :=
   rfl
 
 theorem infPointsAtConj_one (v : infPointsAt G X) : infPointsAtConj (1 : X ⟶ G) v = v :=

@@ -58,24 +58,24 @@ theorem exists_limit_finite_presentation_core
     CommRingCat.exists_isPushout_of_finitePresentation
       (CommRingCat.fgSubalgebraDiagram R) (CommRingCat.fgSubalgebraCocone R)
       (CommRingCat.isColimitFgSubalgebraCocone R) (CommRingCat.ofHom φ) hφ
-  let P : Subalgebra ℤ R → Prop := fun A ↦ A.FG ∧ j.1 ≤ A
+  let P : Subalgebra ℤ R → Prop := fun A ↦ A.FG ∧ j.val ≤ A
   let Λ := {A : Subalgebra ℤ R // P A}
-  let : Nonempty Λ := ⟨⟨j.1, j.2, le_rfl⟩⟩
+  let : Nonempty Λ := ⟨⟨j.val, j.property, le_rfl⟩⟩
   let : IsDirectedOrder Λ := ⟨fun A B ↦
-    ⟨⟨A.1 ⊔ B.1, A.2.1.sup B.2.1, A.2.2.trans le_sup_left⟩,
+    ⟨⟨A.val ⊔ B.val, A.property.1.sup B.property.1, A.property.2.trans le_sup_left⟩,
       Subtype.coe_le_coe.mp le_sup_left, Subtype.coe_le_coe.mp le_sup_right⟩⟩
-  have hsup : ⨆ A : Λ, A.1 = ⊤ := by
+  have hsup : ⨆ A : Λ, A.val = ⊤ := by
     apply top_unique
     intro x _
-    let A : Λ := ⟨j.1 ⊔ (Subalgebra.fgAdjoinSingleton ℤ R x).1,
-      j.2.sup (Subalgebra.fgAdjoinSingleton ℤ R x).2, le_sup_left⟩
-    exact le_iSup (fun A : Λ ↦ A.1) A
-      ((show (Subalgebra.fgAdjoinSingleton ℤ R x).1 ≤ A.1 from le_sup_right)
+    let A : Λ := ⟨j.val ⊔ (Subalgebra.fgAdjoinSingleton ℤ R x).val,
+      j.property.sup (Subalgebra.fgAdjoinSingleton ℤ R x).property, le_sup_left⟩
+    exact le_iSup (fun A : Λ ↦ A.val) A
+      ((show (Subalgebra.fgAdjoinSingleton ℤ R x).val ≤ A.val from le_sup_right)
         (Subalgebra.self_mem_fgAdjoinSingleton ℤ R x))
   let F := CommRingCat.subalgebraDiagram R P
   let c := CommRingCat.subalgebraCocone R P
-  let a (l : Λ) : CommRingCat.of j.1 ⟶ F.obj l :=
-    CommRingCat.ofHom (Subalgebra.inclusion l.2.2).toRingHom
+  let a (l : Λ) : CommRingCat.of j.val ⟶ F.obj l :=
+    CommRingCat.ofHom (Subalgebra.inclusion l.property.2).toRingHom
   have ha {l m : Λ} (f : l ⟶ m) : a l ≫ F.map f = a m := by
     ext x
     rfl
@@ -115,7 +115,7 @@ theorem exists_limit_finite_presentation_core
     exact RingHom.finiteType_isStableUnderBaseChange.pushout_inl
       RingHom.finiteType_respectsIso (a l) g (RingHom.FiniteType.of_finitePresentation hg)
   · intro l
-    exact RingHom.finiteType_algebraMap.mpr ((l.1.fg_iff_finiteType).mp l.2.1)
+    exact RingHom.finiteType_algebraMap.mpr ((l.val.fg_iff_finiteType).mp l.property.1)
   · intro l m h
     have hm := CategoryTheory.IsPushout.of_hasPushout (a m) g
     have hl := CategoryTheory.IsPushout.of_hasPushout (a l) g

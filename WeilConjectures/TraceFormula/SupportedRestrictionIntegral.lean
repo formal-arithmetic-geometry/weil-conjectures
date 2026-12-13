@@ -56,24 +56,24 @@ variable (F : c.FixedLocus) (E : FiniteIntermediateField ℓ)
 /-- Compact-support base change `Rc_! ⋙ LΔ^* ≅ Lι^* ⋙ Rd_!` in the fixed square, with
 `𝒪_E`-coefficients. -/
 noncomputable def lowerShriekBaseChangeIsoIntegral :
-    PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 c.support ⋙
-        boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ (diag X) ≅
-      boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ F.ι ⋙
-        PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 F.d :=
-  haveI := isIso_boundedConstructibleLowerShriekBaseChange_padicIntegers ℓ E.1 F.isPullback
-  asIso (boundedConstructibleLowerShriekBaseChange_padicIntegers ℓ E.1 F.isPullback)
+    PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val c.support ⋙
+        boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ (diag X) ≅
+      boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ F.ι ⋙
+        PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val F.d :=
+  haveI := isIso_boundedConstructibleLowerShriekBaseChange_padicIntegers ℓ E.val F.isPullback
+  asIso (boundedConstructibleLowerShriekBaseChange_padicIntegers ℓ E.val F.isPullback)
 
 /-- The supported restriction `Lι^* Rc^! P ⟶ Rd^! LΔ^* P` with `𝒪_E`-coefficients: the mate
 `Rc^! ⋙ Lι^* ⟶ LΔ^* ⋙ Rd^!` of the inverse of compact-support base change in the fixed square. -/
 noncomputable def supportedRestrictionIntegral
-    (P : Dᵇc((X ⨯ X).left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (P : Dᵇc((X ⨯ X).left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     (boundedConstructibleUpperStar _ ℓ F.ι).obj
-        ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 c.support).obj P) ⟶
-      (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 F.d).obj
+        ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val c.support).obj P) ⟶
+      (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val F.d).obj
         ((boundedConstructibleUpperStar _ ℓ (diag X)).obj P) :=
-  (CategoryTheory.mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1
+  (CategoryTheory.mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val
       c.support)
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 F.d)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val F.d)
     (TwoSquare.mk _ _ _ _ (F.lowerShriekBaseChangeIsoIntegral E).inv)).app P
 
 /-- **The supported restriction under `𝒪_E ⟶ E`**: the extension of scalars `T` of the
@@ -81,7 +81,7 @@ noncomputable def supportedRestrictionIntegral
 comparison for `Δ`, is the pullback comparison for `ι`, then `Lι^*` of the `f^!`-exchange for `c`,
 then the `E`-supported restriction of `T P`. -/
 theorem map_supportedRestrictionIntegral_comp
-    (P : Dᵇc((X ⨯ X).left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (P : Dᵇc((X ⨯ X).left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     (boundedConstructibleExtendScalars F.F.left ℓ E).map (F.supportedRestrictionIntegral E P) ≫
         (boundedConstructibleUpperShriekExtendScalars ℓ E F.d).app _ ≫
         (ContinuousMapRingObj.boundedConstructibleUpperShriek ℓ E F.d).map
@@ -94,14 +94,14 @@ theorem map_supportedRestrictionIntegral_comp
   -- (or matching the composite against `h` at default transparency) makes the elaborator unfold
   -- the full-subcategory compositions, so pass `σ.hom = s` and compare reducibly.
   have e : (F.lowerShriekBaseChangeIsoIntegral E).hom =
-      boundedConstructibleLowerShriekBaseChange_padicIntegers ℓ E.1 F.isPullback :=
+      boundedConstructibleLowerShriekBaseChange_padicIntegers ℓ E.val F.isPullback :=
     @asIso_hom _ _ _ _ _
-      (isIso_boundedConstructibleLowerShriekBaseChange_padicIntegers ℓ E.1 F.isPullback)
+      (isIso_boundedConstructibleLowerShriekBaseChange_padicIntegers ℓ E.val F.isPullback)
   have e' : (F.lowerShriekBaseChangeIsoE E).hom =
       boundedConstructibleLowerShriekBaseChange_padicSubfield ℓ E F.isPullback := asIso_hom _
   have h := Adjunction.map_mateEquiv_app_comp_of_hom_eq
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 c.support)
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 F.d)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val c.support)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val F.d)
     (boundedConstructibleUpperStar _ ℓ F.ι) (boundedConstructibleUpperStar _ ℓ (diag X))
     (F.lowerShriekBaseChangeIsoIntegral E)
     (ContinuousMapRingObj.boundedConstructibleUpperShriekAdjunction ℓ E c.support)
@@ -129,7 +129,7 @@ along `z : T ⟶ Fix(c)` of the extension of scalars to `E` of the `𝒪_E`-supp
 theorem upperStar_map_supportedRestrictionE_eq_zero_of_supportedRestrictionIntegral
     {T : Over (Spec (.of k))} [LocallyOfFiniteType T.hom] [QuasiCompact T.hom]
     [IsSeparated T.hom] (z : T ⟶ F.F)
-    (P : Dᵇc((X ⨯ X).left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)
+    (P : Dᵇc((X ⨯ X).left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)
     (h : (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E) ℓ z).map
       ((boundedConstructibleExtendScalars F.F.left ℓ E).map
         (F.supportedRestrictionIntegral E P)) = 0) :
@@ -149,8 +149,8 @@ stalk of the `E`-supported restriction of `E ⊗ P`. -/
 theorem upperStar_map_supportedRestrictionE_eq_zero_of_upperStar_map_supportedRestrictionIntegral
     {T : Over (Spec (.of k))} [LocallyOfFiniteType T.hom] [QuasiCompact T.hom]
     [IsSeparated T.hom] (z : T ⟶ F.F)
-    (P : Dᵇc((X ⨯ X).left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)
-    (h : (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ z).map
+    (P : Dᵇc((X ⨯ X).left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)
+    (h : (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ z).map
       (F.supportedRestrictionIntegral E P) = 0) :
     (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E) ℓ z).map
       (F.supportedRestrictionE E ((boundedConstructibleExtendScalars (X ⨯ X).left ℓ E).obj P)) =

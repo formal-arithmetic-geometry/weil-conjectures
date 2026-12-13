@@ -80,7 +80,7 @@ theorem finiteSupportCover (R : Type (u + 1)) [Ring R]
       apply Over.OverMorphism.ext
       exact r.w₀ i
     rw [← hg]
-    exact S.downward_closed (hS₀S _ _ e.2) g
+    exact S.downward_closed (hS₀S _ _ e.property) g
   let K (i : B.I₀) : Set T :=
     if F.obj.map (f i).op s = 0 then ∅ else Set.range ((f i).left ≫ q)
   have hK (i : B.I₀) : IsCompact (K i) := by

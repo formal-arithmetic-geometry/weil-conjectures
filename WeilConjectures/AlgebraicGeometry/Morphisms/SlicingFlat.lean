@@ -107,7 +107,7 @@ theorem GeometricallyReduced.dense_smoothLocus_of_isPurelyInseparable {K : Type 
   have hW := (pullback.snd f g).dense_smoothLocus_of_perfectField
   have hh : IsHomeomorph (pullback.fst f g) := (pullback.fst f g).isHomeomorph
   let O : X.Opens := ⟨pullback.fst f g '' (pullback.snd f g).smoothLocus,
-    hh.isOpenMap _ (pullback.snd f g).smoothLocus.2⟩
+    hh.isOpenMap _ (pullback.snd f g).smoothLocus.is_open'⟩
   have hO : Smooth (O.ι ≫ f) := by
     refine MorphismProperty.of_pullback_snd_of_descendsAlong
       (Q := @Surjective ⊓ @Flat ⊓ @QuasiCompact) (g := g)
@@ -117,7 +117,7 @@ theorem GeometricallyReduced.dense_smoothLocus_of_isPurelyInseparable {K : Type 
       suffices Smooth (pullback.snd O.ι (pullback.fst f g) ≫ pullback.snd f g) from inferInstance
       rw [← Scheme.Hom.smoothLocus_eq_top_iff, ← Scheme.Hom.preimage_smoothLocus_eq, eq_top_iff]
       rintro z -
-      obtain ⟨w, hw, hwz⟩ := (pullback.fst O.ι (pullback.fst f g) z).2
+      obtain ⟨w, hw, hwz⟩ := (pullback.fst O.ι (pullback.fst f g) z).property
       have hzw : pullback.fst f g (pullback.snd O.ι (pullback.fst f g) z) =
           pullback.fst f g w := by
         rw [hwz, ← Scheme.Hom.comp_apply, ← pullback.condition, Scheme.Hom.comp_apply]
@@ -142,7 +142,7 @@ theorem exists_mem_smoothLocus_of_geometricallyReduced {X S : Scheme.{u}} (f : X
     (hx : x ∈ U) : ∃ x' ∈ U, f x' = f x ∧ x' ∈ f.smoothLocus := by
   obtain ⟨w, hwU, hw⟩ := (GeometricallyReduced.dense_smoothLocus (K := S.residueField (f x))
     (f.fiberToSpecResidueField (f x))).inter_open_nonempty (f.fiberι (f x) ⁻¹ᵁ U)
-    (f.fiberι (f x) ⁻¹ᵁ U).2 ⟨f.asFiber x, by simpa using hx⟩
+    (f.fiberι (f x) ⁻¹ᵁ U).is_open' ⟨f.asFiber x, by simpa using hx⟩
   exact ⟨f.fiberι _ w, hwU, (f.range_fiberι _).subset ⟨w, rfl⟩,
     f.fiberι_mem_smoothLocus hw⟩
 
@@ -355,8 +355,8 @@ theorem isCompact_setOf_mem_connectedComponentIn_preimage_singleton {X Y : Schem
     rfl
   -- the pairs `U₁, U₂` and the constructible sets they define
   let ι := {p : Set X × Set X // IsOpen p.1 ∧ IsCompact p.1 ∧ IsOpen p.2 ∧ IsCompact p.2}
-  let G (p : ι) : Set Y := (f '' (p.1.1 ∩ p.1.2) ∪ f '' (p.1.1 ∪ p.1.2)ᶜ)ᶜ
-  let E (p : ι) : Set X := f ⁻¹' (G p ∩ σ ⁻¹' p.1.1) ∩ p.1.1ᶜ
+  let G (p : ι) : Set Y := (f '' (p.val.1 ∩ p.val.2) ∪ f '' (p.val.1 ∪ p.val.2)ᶜ)ᶜ
+  let E (p : ι) : Set X := f ⁻¹' (G p ∩ σ ⁻¹' p.val.1) ∩ p.val.1ᶜ
   have hE (p : ι) : IsConstructible (E p)ᶜ := by
     obtain ⟨⟨U₁, U₂⟩, hU₁, hU₁', hU₂, hU₂'⟩ := p
     have h₁ : IsConstructible U₁ := hU₁'.isConstructible hU₁
@@ -399,7 +399,8 @@ theorem isCompact_setOf_mem_connectedComponentIn_preimage_singleton {X Y : Schem
         V ∩ f ⁻¹' {f z} ⊆ connectedComponentIn (f ⁻¹' {f z}) z := by
       obtain ⟨U, hzU, hU⟩ := f.exists_opens_inter_preimage_subset_connectedComponentIn z
       obtain ⟨V, hV, hzV, hVU⟩ := exists_isAffineOpen_mem_and_subset hzU
-      exact ⟨(V : Set X), V.2, hV.isCompact, hzV, Set.inter_subset_inter_left _ hVU |>.trans hU⟩
+      exact ⟨(V : Set X), V.is_open', hV.isCompact, hzV, Set.inter_subset_inter_left _ hVU |>.trans
+          hU⟩
     choose V hV hVc hVC hVC' using key
     obtain ⟨t, htF, hFt⟩ := (f.isCompact_preimage_singleton y).elim_nhds_subcover V
       fun z _ ↦ (hV z).mem_nhds (hVC z)
@@ -527,7 +528,7 @@ private theorem exists_etale_factorization_of_mem_aux {X S : Scheme.{u}} (f : X 
     ext p
     constructor
     · rintro ⟨w, hw, rfl⟩
-      exact ⟨w.2, hw⟩
+      exact ⟨w.property, hw⟩
     · rintro ⟨hpW, hpn⟩
       exact ⟨⟨p, hpW⟩, hpn, rfl⟩
   · simp only [Category.assoc]

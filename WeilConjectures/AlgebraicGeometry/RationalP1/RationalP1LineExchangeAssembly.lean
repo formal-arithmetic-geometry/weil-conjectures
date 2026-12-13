@@ -445,10 +445,14 @@ private theorem option_shifted_line_square
   have : NatTrans.CommShift α ℤ := scalar_pull_shift a f
   let e := (Functor.singleFunctorCompLeftDerivedFunctorIso
       (CondensedRing.upperStar (coefficient l c).X f)).app (line l c S) ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso (lineComparison l c f)
+    (by
+      simp only [Functor.comp_obj]
+      exact (DerivedCategory.singleFunctor _ 0).mapIso (lineComparison l c f))
   let e' := (Functor.singleFunctorCompLeftDerivedFunctorIso
       (CondensedRing.upperStar (coefficient l c').X f)).app (line l c' S) ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso (lineComparison l c' f)
+    (by
+      simp only [Functor.comp_obj]
+      exact (DerivedCategory.singleFunctor _ 0).mapIso (lineComparison l c' f))
   have h0 : PullEndpointSquare α cS.iso.hom e.hom e'.hom cX.iso.hom :=
     option_unshifted_line_square l c c' a f cS cX hr
   have h := shift_endpoint_square α cS.iso.hom e.hom e'.hom cX.iso.hom (2 : ℤ) h0

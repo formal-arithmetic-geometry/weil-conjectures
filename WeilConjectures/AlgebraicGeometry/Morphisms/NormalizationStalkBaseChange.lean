@@ -56,12 +56,11 @@ private theorem normalizationPullback_affine_localization {X C Y : Scheme.{u}}
   let e₀ := (CommRingCat.isPushout_tensorProduct ..).flip.isoPushout ≪≫
     (pushout.congrHom f.app_eq_appLE rfl ≪≫ @asIso _ _ _ _ _ this :)
   let e : Γ(Y, V) ⊗[Γ(C, U)] Γ(X, f ⁻¹ᵁ U) ≃ₐ[Γ(Y, V)] Γ(pullback f g, pullback.snd f g ⁻¹ᵁ V) :=
-    { toRingEquiv := e₀.commRingCatIsoToRingEquiv,
-      commutes' r := by
-        change (CommRingCat.ofHom Algebra.TensorProduct.includeLeftRingHom ≫ e₀.hom) r =
-          (pullback.snd f g).app V r
-        congr 2
-        simp [e₀, pushout.inr_desc_assoc, Scheme.Hom.app_eq_appLE] }
+    .ofCommutes e₀.commRingCatIsoToRingEquiv fun r ↦ by
+      change (CommRingCat.ofHom Algebra.TensorProduct.includeLeftRingHom ≫ e₀.hom) r =
+        (pullback.snd f g).app V r
+      congr 2
+      simp [e₀, pushout.inr_desc_assoc, Scheme.Hom.app_eq_appLE]
   let ψ : Γ(Y, V) ⊗[Γ(C, U)] integralClosure Γ(C, U) Γ(X, f ⁻¹ᵁ U) →ₐ[Γ(Y, V)]
       integralClosure Γ(Y, V) Γ(pullback f g, pullback.snd f g ⁻¹ᵁ V) :=
     e.mapIntegralClosure.toAlgHom.comp (TensorProduct.toIntegralClosure _ _ _)
@@ -176,10 +175,9 @@ theorem Hom.isIso_normalizationPullback_stalk {S C P : Scheme.{u}}
     rw [← Functor.map_comp_assoc, hm, CategoryTheory.Functor.map_id, Category.id_comp,
       Iso.inv_hom_id, Category.comp_id]
   let e : (S.presheaf.stalk s) ≃ₐ[Γ(S, B)] Γ(Spec (S.presheaf.stalk s), ⊤) :=
-    { (ΓSpecIso (S.presheaf.stalk s)).symm.commRingCatIsoToRingEquiv with
-      commutes' r := by
-        exact congrArg (fun m : Γ(S, B) ⟶ Γ(Spec (S.presheaf.stalk s), ⊤) ↦ m r)
-          ((Iso.comp_inv_eq (ΓSpecIso (S.presheaf.stalk s))).mpr he.symm) }
+    .ofCommutes (ΓSpecIso (S.presheaf.stalk s)).symm.commRingCatIsoToRingEquiv fun r ↦
+      congrArg (fun m : Γ(S, B) ⟶ Γ(Spec (S.presheaf.stalk s), ⊤) ↦ m r)
+        ((Iso.comp_inv_eq (ΓSpecIso (S.presheaf.stalk s))).mpr he.symm)
   have : IsLocalization M Γ(Spec (S.presheaf.stalk s), ⊤) :=
     IsLocalization.isLocalization_of_algEquiv M e
   have : Algebra.IsPushout Γ(S, B) Γ(C, U)

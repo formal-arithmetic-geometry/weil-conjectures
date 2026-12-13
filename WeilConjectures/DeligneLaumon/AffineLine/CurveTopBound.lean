@@ -91,9 +91,9 @@ theorem WeilSheaf.hasWeightsAtMostOver_compactlySupportedCohomology_two
   · obtain ⟨x, α, hα⟩ := hex
     obtain ⟨w', b, hw', hb⟩ := hw.exists_units_norm_eq ι
     -- the weight `w'` of the normalization is `w`, as seen on the eigenvalue `α`
-    have hqx : (1 : ℝ) < (C ↘ Spec (CommRingCat.of k₀)).residueCard x.1 := by
+    have hqx : (1 : ℝ) < (C ↘ Spec (CommRingCat.of k₀)).residueCard x.val := by
       rw [Scheme.Hom.residueCard, Nat.cast_pow]
-      exact one_lt_pow₀ hq (Scheme.Hom.degreeOver_ne_zero _ x.2)
+      exact one_lt_pow₀ hq (Scheme.Hom.degreeOver_ne_zero _ x.property)
     have hww' : w' / 2 = w / 2 :=
       (Real.rpow_right_inj (by linarith) hqx.ne').1 ((hw' x α hα).symm.trans (hw x α hα))
     obtain rfl : w' = w := by linarith

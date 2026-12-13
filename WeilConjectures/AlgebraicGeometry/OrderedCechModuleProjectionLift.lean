@@ -118,7 +118,7 @@ theorem orderedCech_module_projection_exists {X' T' : Scheme.{u}} (f' : X' ⟶ T
       IsOrderedCechModuleProjection f' M W₀ D e P := by
   obtain ⟨Q, hQ⟩ := orderedCech_degreewise_projection_exists M W₀ D e hlinear
   let q : D ⟶ D := CochainComplex.ofHom Q
-    (orderedCech_degreewise_projection_comm M W₀ D e hd Q hQ)
+    (fun p ↦ (orderedCech_degreewise_projection_comm M W₀ D e hd Q hQ p).symm)
   let v := ((Modules.pushforward f').mapHomologicalComplex (ComplexShape.up ℕ)).map q
   refine ⟨HomologicalComplex.extendMap v ComplexShape.embeddingUpNat, ?_⟩
   intro p B s y

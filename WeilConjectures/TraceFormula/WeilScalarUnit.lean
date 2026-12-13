@@ -282,7 +282,7 @@ lemma powSuccStr_εIso_symm_trans_scalarAut_hom (c : (_root_.PadicAlgCl ℓ)ˣ) 
   rw [Units.val_pow_eq_pow_val, map_pow]
   exact e.powSuccStr_symm_trans_hom_eq _ _
     (fun g ↦ Functor.Monoidal.εIso (g.left)^*⟦Profinite.padicAlgClRingObj ℓ⟧)
-    (fun f g ↦ upperStarComp_hom_app_unit_of_eq _ f.left g.left (Over.comp_left _ _ _ f g).symm
+    (fun f g ↦ upperStarComp_hom_app_unit_of_eq _ f.left g.left (Over.comp_left f g).symm
       _ (upperStarComp_left_eq ℓ f g)) (scalarAut ℓ X.left c) _ (scalarAut_hom ℓ X.left c)
     (fun g ↦ map_scalarEndRingHom_comp_εIso_inv ℓ g.left c) n
 

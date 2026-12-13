@@ -58,16 +58,16 @@ noncomputable def pointReductionSectionsIso :
       integersModPowReductionAmbient ℓ E n (point k) ⋙
         (pointModObjSections ℓ k E n).mapDerivedCategory :=
   Functor.isoWhiskerRight
-      (boundedConstructibleIntegersModPowReductionCompatibility (point k).left ℓ E.1 n)
+      (boundedConstructibleIntegersModPowReductionCompatibility (point k).left ℓ E.val n)
       ((pointModIntegersModPowEquivalence ℓ k E n).functor.mapDerivedCategory ⋙
-        R(ν_*((point k).left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)]) ⋙
-        Etale.rightDerivedGlobalSections (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n))
+        R(ν_*((point k).left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)]) ⋙
+        Etale.rightDerivedGlobalSections (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))
           (point k).left) ≪≫
     Functor.isoWhiskerLeft (integersModPowReductionAmbient ℓ E n (point k))
       (Functor.isoWhiskerLeft (pointModIntegersModPowEquivalence ℓ k E n).functor.mapDerivedCategory
           (comparisonLowerStarCompRightDerivedGlobalSectionsIso _ (point k).left ≪≫
             (Sheaf.Γ (Scheme.ProEt.topology (point k).left)
-              (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n))
+              (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))
               ).rightDerivedFunctorIsoMapDerivedCategory) ≪≫
         Functor.mapDerivedCategoryCompIso _ _ ≪≫
         Functor.mapDerivedCategoryNatIso (pointModObjSectionsIso ℓ k E n).symm)
@@ -94,16 +94,17 @@ noncomputable def pointReductionCounit :
       (pointSectionsCounit ℓ k E n)
 
 instance isIso_pointReductionCounit_app
-    (N : Dᵇc((point k).left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (N : Dᵇc((point k).left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     IsIso ((pointReductionCounit ℓ k E n).app N) := by
   have hfp (m : ℤ) : IsIso ((pointConstantModObjAdjunction ℓ k E n).counit.app
       ((DerivedCategory.homologyFunctor _ m).obj
-        ((boundedConstructibleIntegersModPowReduction (point k).left ℓ E.1 n ⋙
+        ((boundedConstructibleIntegersModPowReduction (point k).left ℓ E.val n ⋙
           (boundedConstructible _).ι).obj N))) := by
     obtain ⟨p, q, g, ⟨e⟩⟩ := isFinitelyPresented_upperStar_of_isConstructibleModuleObject
-      (Profinite.integersModPowRingObj ℓ E.1 n) (Field.toIsField k) IsField.isSepClosed_toField
+      (Profinite.integersModPowRingObj ℓ E.val n) (Field.toIsField k) IsField.isSepClosed_toField
       (((mem_boundedConstructible_iff _ _).1
-        ((boundedConstructibleIntegersModPowReduction (point k).left ℓ E.1 n).obj N).property).2 m)
+        ((boundedConstructibleIntegersModPowReduction (point k).left ℓ E.val n).obj N).property).2
+            m)
       (𝟙 _)
     exact isIso_pointConstantModuleAdjunction_counit_app ℓ k E n
       ⟨p, q, g, ⟨((upperStarId _ _).app _).symm ≪≫ e⟩⟩
@@ -112,7 +113,7 @@ instance isIso_pointReductionCounit_app
         ((integersModPowReductionAmbient ℓ E n (point k)).obj N)) :=
     Functor.isIso_mapDerivedCategoryNatTrans_app _ _ fun m ↦
       NatTrans.isIso_app_of_iso _ ((DerivedCategory.homologyFunctor _ m).mapIso
-        ((boundedConstructibleIntegersModPowReductionCompatibility (point k).left ℓ E.1 n).app
+        ((boundedConstructibleIntegersModPowReductionCompatibility (point k).left ℓ E.val n).app
           N).symm)
   dsimp only [pointReductionCounit, pointSectionsCounit, NatTrans.comp_app,
     Functor.whiskerRight_app, Functor.whiskerLeft_app]
@@ -123,27 +124,28 @@ instance isIso_pointReductionCounit_app
 variable (k) in
 /-- The `𝒪_E`-linear structure on `𝒪̲_E`-module objects on the point, `a` acting through the
 constant global section `a`. -/
-noncomputable abbrev pointModIntegralLinear : Linear (integers ℓ E.1) (PointModIntegral ℓ k E) :=
-  modLinear (Profinite.padicIntegersRingObj ℓ E.1) (padicIntegersConstRingHom ℓ E) (point k).left
+noncomputable abbrev pointModIntegralLinear : Linear (integers ℓ E.val) (PointModIntegral ℓ k E) :=
+  modLinear (Profinite.padicIntegersRingObj ℓ E.val) (padicIntegersConstRingHom ℓ E) (point k).left
 
 /-- The constant global sections `𝒪_E ⧸ ℓⁿ →+* Γ (𝒪_E ⧸ ℓⁿ)̲` of the condensed ring
 `(𝒪_E ⧸ ℓⁿ)̲`, from the universe-lifted coefficient ring. -/
 noncomputable def integersModPowCoeffConstRingHom :
-    integersModPowCoeff.{u} ℓ E.1 n →+* MonObj.Γ (Profinite.integersModPowRingObj.{u} ℓ E.1 n) :=
-  (Profinite.continuousMapConstRingHom (PadicAlgCl.integersModPow ℓ E.1 n)).comp
+    integersModPowCoeff.{u} ℓ E.val n →+* MonObj.Γ (Profinite.integersModPowRingObj.{u} ℓ E.val
+        n) :=
+  (Profinite.continuousMapConstRingHom (PadicAlgCl.integersModPow ℓ E.val n)).comp
     ULift.ringEquiv.toRingHom
 
 variable (k) in
 /-- The `𝒪_E ⧸ ℓⁿ`-linear structure on `(𝒪_E ⧸ ℓⁿ)̲`-module objects on the point. -/
 noncomputable abbrev pointModIntegersModPowLinear :
-    Linear (integersModPowCoeff.{u} ℓ E.1 n) (PointModIntegersModPow ℓ k E n) :=
-  modLinear (Profinite.integersModPowRingObj ℓ E.1 n) (integersModPowCoeffConstRingHom ℓ E n)
+    Linear (integersModPowCoeff.{u} ℓ E.val n) (PointModIntegersModPow ℓ k E n) :=
+  modLinear (Profinite.integersModPowRingObj ℓ E.val n) (integersModPowCoeffConstRingHom ℓ E n)
     (point k).left
 
 omit [IsSepClosed k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- The integral scalar `a` on the unit of `Dᵇc(s)⟦𝒪_E⟧` is the multiplication by `a` in the
 ambient derived category. -/
-lemma ι_map_integersUnitEndRingHom (a : integers ℓ E.1) :
+lemma ι_map_integersUnitEndRingHom (a : integers ℓ E.val) :
     letI := pointModIntegralLinear ℓ k E
     (boundedConstructible _).ι.map (integersUnitEndRingHom ℓ k E a).asHom = a • 𝟙 _ := by
   let := pointModIntegralLinear ℓ k E
@@ -152,7 +154,7 @@ lemma ι_map_integersUnitEndRingHom (a : integers ℓ E.1) :
     exact Mod.regularEndRingHom_asHom _
   have h₁ := congrArg End.asHom (RingEquiv.apply_symm_apply (RingEquiv.ofBijective
     ((ObjectProperty.ι _).mapEndRingHom
-      (𝟙_ (Dᵇc((point k).left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)))
+      (𝟙_ (Dᵇc((point k).left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)))
     ((ObjectProperty.fullyFaithfulι _).mulEquivEnd _).bijective)
     ((asIso (Functor.LaxMonoidal.ε
       (DerivedCategory.Qh (C := PointModIntegral ℓ k E)))).symm.conjRingEquiv
@@ -163,16 +165,16 @@ omit [IsSepClosed k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- The reduction modulo `ℓⁿ` of module objects sends the multiplication by `a ∈ 𝒪_E` to the
 multiplication by `a mod ℓⁿ`. -/
 lemma extendScalars_integersModPowReduction_map_smul_id (X : PointModIntegral ℓ k E)
-    (a : integers ℓ E.1) :
+    (a : integers ℓ E.val) :
     letI := pointModIntegralLinear ℓ k E
     letI := pointModIntegersModPowLinear ℓ k E n
-    (Mod.extendScalars (integersModPowReduction (point k).left ℓ E.1 n)).map (a • 𝟙 X) =
+    (Mod.extendScalars (integersModPowReduction (point k).left ℓ E.val n)).map (a • 𝟙 X) =
       integersModPowCoeffMk ℓ E n a • 𝟙 _ := by
   let := pointModIntegralLinear ℓ k E
   let := pointModIntegersModPowLinear ℓ k E n
-  have h : (constRingHom (Profinite.padicIntegersRingObj ℓ E.1) (padicIntegersConstRingHom ℓ E)
-      (point k).left a).hom ≫ integersModPowReduction (point k).left ℓ E.1 n =
-      (constRingHom (Profinite.integersModPowRingObj ℓ E.1 n)
+  have h : (constRingHom (Profinite.padicIntegersRingObj ℓ E.val) (padicIntegersConstRingHom ℓ E)
+      (point k).left a).hom ≫ integersModPowReduction (point k).left ℓ E.val n =
+      (constRingHom (Profinite.integersModPowRingObj ℓ E.val n)
         (integersModPowCoeffConstRingHom ℓ E n) (point k).left
           (integersModPowCoeffMk ℓ E n a)).hom := by
     rw [constRingHom_hom, constRingHom_hom, Category.assoc, ← Functor.map_comp,
@@ -183,13 +185,13 @@ lemma extendScalars_integersModPowReduction_map_smul_id (X : PointModIntegral �
 
 omit [IsSepClosed k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- The reduction sends the integral scalar `a` on the unit to the multiplication by `a mod ℓⁿ`. -/
-lemma integersModPowReductionAmbient_map_integersUnitEndRingHom (a : integers ℓ E.1) :
+lemma integersModPowReductionAmbient_map_integersUnitEndRingHom (a : integers ℓ E.val) :
     letI := pointModIntegersModPowLinear ℓ k E n
     (integersModPowReductionAmbient ℓ E n (point k)).map (integersUnitEndRingHom ℓ k E a).asHom =
       integersModPowCoeffMk ℓ E n a • 𝟙 _ := by
   let := pointModIntegralLinear ℓ k E
   let := pointModIntegersModPowLinear ℓ k E n
-  exact (congrArg L(Mod.extendScalars (integersModPowReduction (point k).left ℓ E.1 n)).map
+  exact (congrArg L(Mod.extendScalars (integersModPowReduction (point k).left ℓ E.val n)).map
     (ι_map_integersUnitEndRingHom ℓ E a)).trans
       (Functor.leftDerivedFunctor_map_smul_id (integersModPowCoeffMk ℓ E n) _
         (extendScalars_integersModPowReduction_map_smul_id ℓ E n) _ a)
@@ -198,13 +200,13 @@ omit [IsSepClosed k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- The sections over the point are `𝒪_E ⧸ ℓⁿ`-linear. -/
 lemma pointModObjSections_linear :
     letI := pointModIntegersModPowLinear ℓ k E n
-    (pointModObjSections ℓ k E n).Linear (integersModPowCoeff.{u} ℓ E.1 n) := by
+    (pointModObjSections ℓ k E n).Linear (integersModPowCoeff.{u} ℓ E.val n) := by
   let := pointModIntegersModPowLinear ℓ k E n
-  have key (N : PointModIntegersModPow ℓ k E n) (t : integersModPowCoeff.{u} ℓ E.1 n) :
+  have key (N : PointModIntegersModPow ℓ k E n) (t : integersModPowCoeff.{u} ℓ E.val n) :
       (pointModObjSections ℓ k E n).map (t • 𝟙 N) = t • 𝟙 _ := by
     ext x
     rw [Mod.linearOfRingHom_smul_id]
-    exact (finiteCoefficientModEquivalence_smul (point k).left (PadicAlgCl.integersModPow ℓ E.1 n)
+    exact (finiteCoefficientModEquivalence_smul (point k).left (PadicAlgCl.integersModPow ℓ E.val n)
       N _ t.down x).symm
   refine ⟨fun {M N} f t ↦ ?_⟩
   have hf : t • f = f ≫ (t • 𝟙 N) := by rw [Linear.comp_smul, Category.comp_id]
@@ -213,8 +215,8 @@ lemma pointModObjSections_linear :
 omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- The reduction on the point sends the scalar `a ∈ 𝒪_E` on the unit to the scalar
 `a mod ℓⁿ`. -/
-lemma pointReduction_map_integersUnitEndRingHom_comp (a : integers ℓ E.1)
-    {Y : DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n))}
+lemma pointReduction_map_integersUnitEndRingHom_comp (a : integers ℓ E.val)
+    {Y : DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))}
     (φ : (pointReduction ℓ k E n).obj (𝟙_ _) ⟶ Y) :
     (pointReduction ℓ k E n).map (integersUnitEndRingHom ℓ k E a).asHom ≫ φ =
       integersModPowCoeffMk ℓ E n a • φ := by
@@ -227,17 +229,17 @@ variable (k) in
 /-- The reduction on the point sends the unit to the unit. -/
 noncomputable def pointReductionUnitIso :
     (pointReduction ℓ k E n).obj (𝟙_ _) ≅
-      𝟙_ (DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n))) :=
+      𝟙_ (DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))) :=
   (Etale.rightDerivedGlobalSections _ (point k).left).mapIso
-      (etaleReductionUnitIso ℓ E.1 n (point k)) ≪≫
-    Etale.rightDerivedGlobalSectionsUnitIsoOfIsSepClosed (integersModPowCoeff.{u} ℓ E.1 n) k
+      (etaleReductionUnitIso ℓ E.val n (point k)) ≪≫
+    Etale.rightDerivedGlobalSectionsUnitIsoOfIsSepClosed (integersModPowCoeff.{u} ℓ E.val n) k
 
 omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- The derived constant module objects are faithful on the endomorphisms of the unit. -/
 lemma injective_leftDerivedPointConstantModObj_unitEnd :
     letI := leftDerivedPointConstantModObjBraided ℓ k E n
     Function.Injective fun t : 𝟙_ (DerivedCategory (ModuleCat.{u + 1}
-        (integersModPowCoeff.{u} ℓ E.1 n))) ⟶ 𝟙_ _ ↦
+        (integersModPowCoeff.{u} ℓ E.val n))) ⟶ 𝟙_ _ ↦
       Functor.LaxMonoidal.ε (pointConstantModObj ℓ k E n).leftDerivedFunctor ≫
         (pointConstantModObj ℓ k E n).leftDerivedFunctor.map t ≫
           Functor.OplaxMonoidal.η (pointConstantModObj ℓ k E n).leftDerivedFunctor :=
@@ -252,20 +254,20 @@ an isomorphism `RΓ(s, N_{𝒪_E ⧸ ℓⁿ}) ≅ M` intertwines the reduction o
 dualizable `N ∈ Dᵇc(s)⟦𝒪_E⟧` with an endomorphism `g` of a dualizable `M ∈ D(𝒪_E ⧸ ℓⁿ)`, and the
 trace of `f` is the scalar `a ∈ 𝒪_E`, then the trace of `g` is the reduction of `a` modulo `ℓⁿ`. -/
 theorem trace_eq_algebraMap_of_pointReduction [IsSepClosed k]
-    {N : Dᵇc((point k).left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧} [HasRightDual N]
-    {M : DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n))} [HasRightDual M]
+    {N : Dᵇc((point k).left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧} [HasRightDual N]
+    {M : DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))} [HasRightDual M]
     (f : N ⟶ N) (g : M ⟶ M) (e : (pointReduction ℓ k E n).obj N ≅ M)
-    (h : (pointReduction ℓ k E n).map f ≫ e.hom = e.hom ≫ g) (a : integers ℓ E.1)
+    (h : (pointReduction ℓ k E n).map f ≫ e.hom = e.hom ≫ g) (a : integers ℓ E.val)
     (ha : trace f = (integersUnitEndRingHom ℓ k E a).asHom) :
-    trace g = (algebraMap (integersModPowCoeff.{u} ℓ E.1 n)
-      (End (𝟙_ (DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)))))
+    trace g = (algebraMap (integersModPowCoeff.{u} ℓ E.val n)
+      (End (𝟙_ (DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)))))
       (integersModPowCoeffMk ℓ E n a)).asHom := by
   let := leftDerivedIntegersModPowReductionBraided ℓ E n (point k)
   let := leftDerivedPointConstantModObjBraided ℓ k E n
   have hγ : (pointReduction ℓ k E n).map (integersUnitEndRingHom ℓ k E a).asHom ≫
       (pointReductionUnitIso ℓ k E n).hom = (pointReductionUnitIso ℓ k E n).hom ≫
-        (algebraMap (integersModPowCoeff.{u} ℓ E.1 n)
-          (End (𝟙_ (DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)))))
+        (algebraMap (integersModPowCoeff.{u} ℓ E.val n)
+          (End (𝟙_ (DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)))))
           (integersModPowCoeffMk ℓ E n a)).asHom :=
     (pointReduction_map_integersUnitEndRingHom_comp ℓ E n a _).trans
       (Linear.comp_algebraMap_asHom _ _).symm
@@ -286,13 +288,13 @@ omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 of a dualizable `N ∈ Dᵇc(s)⟦𝒪_E⟧` with an endomorphism `g` of a dualizable `M ∈ D(𝒪_E ⧸ ℓⁿ)`,
 then the trace of `f` is a scalar `a ∈ 𝒪_E` and the trace of `g` is its reduction modulo `ℓⁿ`. -/
 theorem exists_trace_eq_and_trace_eq_of_pointReduction [IsSepClosed k]
-    {N : Dᵇc((point k).left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧} [HasRightDual N]
-    {M : DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n))} [HasRightDual M]
+    {N : Dᵇc((point k).left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧} [HasRightDual N]
+    {M : DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))} [HasRightDual M]
     (f : N ⟶ N) (g : M ⟶ M) (e : (pointReduction ℓ k E n).obj N ≅ M)
     (h : (pointReduction ℓ k E n).map f ≫ e.hom = e.hom ≫ g) :
-    ∃ a : integers ℓ E.1, trace f = (integersUnitEndRingHom ℓ k E a).asHom ∧
-      trace g = (algebraMap (integersModPowCoeff.{u} ℓ E.1 n)
-        (End (𝟙_ (DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)))))
+    ∃ a : integers ℓ E.val, trace f = (integersUnitEndRingHom ℓ k E a).asHom ∧
+      trace g = (algebraMap (integersModPowCoeff.{u} ℓ E.val n)
+        (End (𝟙_ (DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)))))
         (integersModPowCoeffMk ℓ E n a)).asHom := by
   obtain ⟨a, ha⟩ := surjective_integersUnitEndRingHom ℓ k E (End.of (trace f))
   replace ha : trace f = (integersUnitEndRingHom ℓ k E a).asHom := by rw [ha]

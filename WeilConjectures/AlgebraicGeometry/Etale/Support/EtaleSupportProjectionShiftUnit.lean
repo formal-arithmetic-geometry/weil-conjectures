@@ -176,7 +176,7 @@ noncomputable def supportConstantUnitIso (T : Scheme.{u}) :
       ((_root_.DerivedCategory.singleFunctor A 0).obj (𝟙_ A)) ≅
         𝟙_ (DerivedCategory (Sheaf T.smallEtaleTopology A)) :=
   ((constantSheaf T.smallEtaleTopology A).mapDerivedCategorySingleFunctor 0).app (𝟙_ A) ≪≫
-    (_root_.DerivedCategory.singleFunctor _ 0).mapIso
+    (_root_.DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso
       (Functor.Monoidal.εIso (constantSheaf T.smallEtaleTopology A)).symm ≪≫
     singleFunctorObjUnitIso A T
 

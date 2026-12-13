@@ -48,8 +48,8 @@ theorem pointed_etale_ring_colimit
   let c := smallStrictHenselizationCocone barY
   let N := (equivSmallModel.{u} (strictHenselizationNeighbourhoods barY)).inverse
   let k (j : I) : Spec (F.obj (Opposite.op j)) ⟶ Spec R :=
-    Spec.map (ΓSpecIso (N.obj j).1.left.unop).inv ≫
-      ((AffineEtale.Spec (Spec R)).obj (N.obj j).1).hom
+    Spec.map (ΓSpecIso (N.obj j).obj.left.unop).inv ≫
+      ((AffineEtale.Spec (Spec R)).obj (N.obj j).obj).hom
   let a : (Functor.const Iᵒᵖ).obj R ⟶ F :=
     { app := fun j ↦ Spec.preimage (k j.unop)
       naturality := by
@@ -58,15 +58,15 @@ theorem pointed_etale_ring_colimit
         change Spec.map (Spec.preimage (k j.unop)) =
           Spec.map (Spec.preimage (k i.unop) ≫ F.map h)
         simp only [Spec.map_comp, Spec.map_preimage]
-        let g := (N.map h.unop).1.left.unop
+        let g := (N.map h.unop).hom.left.unop
         have hg := congrArg Spec.map (ΓSpecIso_inv_naturality g)
         simp only [Spec.map_comp] at hg
-        have hw := (N.map h.unop).1.w
-        change Spec.map (ΓSpecIso (N.obj j.unop).1.left.unop).inv ≫
-          ((AffineEtale.Spec (Spec R)).obj (N.obj j.unop).1).hom =
+        have hw := (N.map h.unop).hom.w
+        change Spec.map (ΓSpecIso (N.obj j.unop).obj.left.unop).inv ≫
+          ((AffineEtale.Spec (Spec R)).obj (N.obj j.unop).obj).hom =
             Spec.map (Spec.map g).appTop ≫
-              Spec.map (ΓSpecIso (N.obj i.unop).1.left.unop).inv ≫
-                ((AffineEtale.Spec (Spec R)).obj (N.obj i.unop).1).hom
+              Spec.map (ΓSpecIso (N.obj i.unop).obj.left.unop).inv ≫
+                ((AffineEtale.Spec (Spec R)).obj (N.obj i.unop).obj).hom
         rw [← Category.assoc, ← hg, Category.assoc]
         congr 1
         simpa using hw.symm }
@@ -86,12 +86,12 @@ theorem pointed_etale_ring_colimit
       dsimp [k]
       infer_instance
     refine ⟨this, ?_⟩
-    let lift := (N.obj j.unop).2
-    let e := Scheme.Spec.mapIso (ΓSpecIso (N.obj j.unop).1.left.unop).op
+    let lift := (N.obj j.unop).val
+    let e := Scheme.Spec.mapIso (ΓSpecIso (N.obj j.unop).obj.left.unop).op
     let x : Spec (.of Ω) := ⟨⊥, Ideal.isPrime_bot⟩
     refine ⟨(lift.left ≫ e.hom) x, ?_⟩
     have hw := Over.w lift
-    have he : e.hom ≫ Spec.map (ΓSpecIso (N.obj j.unop).1.left.unop).inv = 𝟙 _ := by
+    have he : e.hom ≫ Spec.map (ΓSpecIso (N.obj j.unop).obj.left.unop).inv = 𝟙 _ := by
       exact e.hom_inv_id
     have hh : (lift.left ≫ e.hom) ≫ k j.unop = barY := by
       dsimp [k]

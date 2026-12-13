@@ -84,7 +84,7 @@ attribute [local irreducible] upperStarFromPoint
 /-- The canonical push comparison for the coefficient inclusion `O_E → E`. -/
 def rationalizationPushHom (ℓ : ℕ) [Fact ℓ.Prime]
     (E : PadicAlgCl.FiniteIntermediateField ℓ) {X Y : Scheme.{u}} (p : X ⟶ Y) :
-    (lowerStar (Profinite.padicIntegersRingObj ℓ E.1) p).rightDerivedFunctor ⋙
+    (lowerStar (Profinite.padicIntegersRingObj ℓ E.val) p).rightDerivedFunctor ⋙
         (Mod.extendScalars (padicIntegersToPadicSubfield Y ℓ E)).leftDerivedFunctor ⟶
       (Mod.extendScalars (padicIntegersToPadicSubfield X ℓ E)).leftDerivedFunctor ⋙
         (lowerStar (Profinite.continuousMapRingObj E) p).rightDerivedFunctor :=
@@ -144,7 +144,7 @@ that the public statement stays small. -/
 abbrev IsIsoRationalizationPushHomApp (ℓ : ℕ) [Fact ℓ.Prime]
     (E : PadicAlgCl.FiniteIntermediateField ℓ) {X Y : Scheme.{u}} (p : X ⟶ Y)
     (K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) : Prop :=
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) : Prop :=
   IsIso ((rationalizationPushHom ℓ E p).app K)
 
 /-- The proposition of `isIso_finiteCoefficientPushHom_boundedBelow`: the component of the
@@ -179,7 +179,7 @@ omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
 theorem isIso_rationalizationPushHom_boundedBelow
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
     (K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X.left) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X.left)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X.left)))
     (_hK : DerivedCategory.TStructure.t.plus K) :
     IsIsoRationalizationPushHomApp ℓ E p.left K := by
   have h := localizedDirectImageComparison_isIso ℓ E p.left K _hK

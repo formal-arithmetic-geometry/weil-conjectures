@@ -82,7 +82,7 @@ lemma unitHomEval_subfieldSectionRingHom (f : C(X, E)) :
 
 /-- The inclusion `E ⊆ F` of finite subextensions, as a continuous map. -/
 noncomputable def subfieldInclusion {E F : FiniteIntermediateField ℓ} (h : E ≤ F) : C(E, F) :=
-  ⟨IntermediateField.inclusion h, continuous_subtype_val.subtype_mk _⟩
+  ⟨IntermediateField.inclusion h, continuous_subtypeVal.subtype_mk _⟩
 
 variable {E} in
 /-- The global sections of `E_X` given by continuous maps are compatible with the inclusions
@@ -92,11 +92,11 @@ lemma Γ_map_padicSubfieldRingObjMap_subfieldSectionRingHom {F : FiniteIntermedi
     Γ.map (padicSubfieldRingObjMap X ℓ h) (subfieldSectionRingHom ℓ X E f) =
       subfieldSectionRingHom ℓ X F ((subfieldInclusion ℓ h).comp f) := by
   have hn := continuousMapComparison_naturality X (IntermediateField.inclusion h).toRingHom
-    (continuous_subtype_val.subtype_mk _)
+    (continuous_subtypeVal.subtype_mk _)
   have hn' : inv (continuousMapComparison X E) ≫ padicSubfieldRingObjMap X ℓ h =
       (sheafCompose (ProEt.topology X) (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
         (continuousMapRingSheafMap X (IntermediateField.inclusion h).toRingHom
-          (continuous_subtype_val.subtype_mk _)) ≫ inv (continuousMapComparison X F) := by
+          (continuous_subtypeVal.subtype_mk _)) ≫ inv (continuousMapComparison X F) := by
     rw [IsIso.inv_comp_eq, ← Category.assoc, ← hn, Category.assoc, IsIso.hom_inv_id,
       Category.comp_id]
     rfl
@@ -201,20 +201,20 @@ end Qcqs
 
 /-- Two finite subextensions are contained in a third one. -/
 lemma exists_le_le (E F : FiniteIntermediateField ℓ) : ∃ G, E ≤ G ∧ F ≤ G :=
-  ⟨⟨E.1 ⊔ F.1, inferInstance⟩, le_sup_left (a := E.1), le_sup_right (a := E.1)⟩
+  ⟨⟨E.val ⊔ F.val, inferInstance⟩, le_sup_left (a := E.val), le_sup_right (a := E.val)⟩
 
 variable {ℓ X} in
 /-- A continuous function `X → ℚ̄_ℓ` with values in a finite subextension `E`, as a continuous
 map `X → E`. -/
 noncomputable def restrictSubfield (f : C(X, PadicAlgCl ℓ)) (E : FiniteIntermediateField ℓ)
-    (hE : ∀ x, f x ∈ E.1) : C(X, E) :=
+    (hE : ∀ x, f x ∈ E.val) : C(X, E) :=
   ⟨fun x ↦ ⟨f x, hE x⟩, f.continuous.subtype_mk _⟩
 
 variable {ℓ X} in
 /-- The global section of `ℚ̄_ℓ,X` given by a continuous function with values in `E` does not
 depend on the finite subextension `E ≤ F`. -/
 lemma subfieldToPadicAlgClSection_restrictSubfield_of_le (f : C(X, PadicAlgCl ℓ))
-    {E F : FiniteIntermediateField ℓ} (h : E ≤ F) (hE : ∀ x, f x ∈ E.1) (hF : ∀ x, f x ∈ F.1) :
+    {E F : FiniteIntermediateField ℓ} (h : E ≤ F) (hE : ∀ x, f x ∈ E.val) (hF : ∀ x, f x ∈ F.val) :
     subfieldToPadicAlgClSection ℓ X F (subfieldSectionRingHom ℓ X F (restrictSubfield f F hF)) =
       subfieldToPadicAlgClSection ℓ X E
         (subfieldSectionRingHom ℓ X E (restrictSubfield f E hE)) := by
@@ -225,13 +225,13 @@ variable {ℓ X} in
 /-- The global section of `ℚ̄_ℓ,X` given by a continuous function with values in a finite
 subextension does not depend on the finite subextension. -/
 lemma subfieldToPadicAlgClSection_restrictSubfield_eq (f : C(X, PadicAlgCl ℓ))
-    {E F : FiniteIntermediateField ℓ} (hE : ∀ x, f x ∈ E.1) (hF : ∀ x, f x ∈ F.1) :
+    {E F : FiniteIntermediateField ℓ} (hE : ∀ x, f x ∈ E.val) (hF : ∀ x, f x ∈ F.val) :
     subfieldToPadicAlgClSection ℓ X F (subfieldSectionRingHom ℓ X F (restrictSubfield f F hF)) =
       subfieldToPadicAlgClSection ℓ X E
         (subfieldSectionRingHom ℓ X E (restrictSubfield f E hE)) := by
   obtain ⟨G, hEG, hFG⟩ := exists_le_le ℓ E F
   rw [← subfieldToPadicAlgClSection_restrictSubfield_of_le f hFG hF
-      (fun x ↦ (hFG : F.1 ≤ G.1) (hF x)),
+      (fun x ↦ (hFG : F.val ≤ G.val) (hF x)),
     subfieldToPadicAlgClSection_restrictSubfield_of_le f hEG hE]
 
 variable {ℓ X} in
@@ -239,26 +239,26 @@ variable {ℓ X} in
 finite subextension. -/
 noncomputable def padicAlgClSectionFun (f : finiteIntermediateFieldValued ℓ X) :
     Γ (padicAlgClRingObj X ℓ) :=
-  subfieldToPadicAlgClSection ℓ X ⟨f.2.choose, f.2.choose_spec.1⟩
-    (subfieldSectionRingHom ℓ X _ (restrictSubfield f.1 _ f.2.choose_spec.2))
+  subfieldToPadicAlgClSection ℓ X ⟨f.property.choose, f.property.choose_spec.1⟩
+    (subfieldSectionRingHom ℓ X _ (restrictSubfield f.val _ f.property.choose_spec.2))
 
 variable {ℓ X} in
 lemma padicAlgClSectionFun_eq (f : finiteIntermediateFieldValued ℓ X)
-    (E : FiniteIntermediateField ℓ) (hE : ∀ x, f.1 x ∈ E.1) :
+    (E : FiniteIntermediateField ℓ) (hE : ∀ x, f.val x ∈ E.val) :
     padicAlgClSectionFun f =
       subfieldToPadicAlgClSection ℓ X E
-        (subfieldSectionRingHom ℓ X E (restrictSubfield f.1 E hE)) :=
-  subfieldToPadicAlgClSection_restrictSubfield_eq f.1 _ _
+        (subfieldSectionRingHom ℓ X E (restrictSubfield f.val E hE)) :=
+  subfieldToPadicAlgClSection_restrictSubfield_eq f.val _ _
 
 variable {ℓ X} in
 /-- Two functions with values in finite subextensions take values in a common one. -/
 lemma exists_finiteIntermediateField_forall_mem (f g : finiteIntermediateFieldValued ℓ X) :
-    ∃ E : FiniteIntermediateField ℓ, (∀ x, f.1 x ∈ E.1) ∧ ∀ x, g.1 x ∈ E.1 := by
-  obtain ⟨E, hE, hfE⟩ := f.2
-  obtain ⟨F, hF, hgF⟩ := g.2
+    ∃ E : FiniteIntermediateField ℓ, (∀ x, f.val x ∈ E.val) ∧ ∀ x, g.val x ∈ E.val := by
+  obtain ⟨E, hE, hfE⟩ := f.property
+  obtain ⟨F, hF, hgF⟩ := g.property
   obtain ⟨G, hEG, hFG⟩ := exists_le_le ℓ (⟨E, hE⟩ : FiniteIntermediateField ℓ) ⟨F, hF⟩
-  exact ⟨G, fun x ↦ (hEG : E ≤ G.1) (hfE x),
-    fun x ↦ (hFG : F ≤ G.1) (hgF x)⟩
+  exact ⟨G, fun x ↦ (hEG : E ≤ G.val) (hfE x),
+    fun x ↦ (hFG : F ≤ G.val) (hgF x)⟩
 
 /-- The global sections of `ℚ̄_ℓ,X` given by continuous functions with values in finite
 subextensions, as a ring homomorphism. -/
@@ -288,7 +288,7 @@ variable [CompactSpace X] [QuasiSeparatedSpace X]
 
 lemma padicAlgClSectionRingHom_bijective : Function.Bijective (padicAlgClSectionRingHom ℓ X) := by
   refine ⟨(injective_iff_map_eq_zero _).2 fun f hf ↦ ?_, fun s ↦ ?_⟩
-  · obtain ⟨E, hE, hfE⟩ := f.2
+  · obtain ⟨E, hE, hfE⟩ := f.property
     change padicAlgClSectionFun f = 0 at hf
     rw [padicAlgClSectionFun_eq f ⟨E, hE⟩ hfE] at hf
     obtain ⟨F, h, hF⟩ := exists_map_eq_zero_of_subfieldToPadicAlgClSection_eq_zero _ hf
@@ -298,9 +298,9 @@ lemma padicAlgClSectionRingHom_bijective : Function.Bijective (padicAlgClSection
     exact Subtype.ext (ContinuousMap.ext fun x ↦
       congrArg (fun k : C(X, F) ↦ ((k x : F) : PadicAlgCl ℓ)) h0)
   · obtain ⟨E, f, rfl⟩ := exists_subfieldToPadicAlgClSection_eq s
-    refine ⟨⟨⟨fun x ↦ ((f x : E.1) : PadicAlgCl ℓ), continuous_subtype_val.comp f.continuous⟩,
-      E.1, E.2, fun x ↦ (f x).2⟩, ?_⟩
-    exact padicAlgClSectionFun_eq _ E (fun x ↦ (f x).2)
+    refine ⟨⟨⟨fun x ↦ ((f x : E.val) : PadicAlgCl ℓ), continuous_subtypeVal.comp f.continuous⟩,
+      E.val, E.property, fun x ↦ (f x).property⟩, ?_⟩
+    exact padicAlgClSectionFun_eq _ E (fun x ↦ (f x).property)
 
 /-- **The global sections of `ℚ̄_ℓ,X` over a quasi-compact quasi-separated scheme** are the
 continuous functions `X → ℚ̄_ℓ` with values in a finite subextension of `ℚ̄_ℓ / ℚ_ℓ`. -/
@@ -367,8 +367,8 @@ variable {ℓ} in
 finite subextension. -/
 noncomputable def finiteIntermediateFieldValuedComp (f : finiteIntermediateFieldValued ℓ X) :
     finiteIntermediateFieldValued ℓ X' :=
-  ⟨f.1.comp g.base.hom, by
-    obtain ⟨E, hE, hfE⟩ := f.2
+  ⟨f.val.comp g.base.hom, by
+    obtain ⟨E, hE, hfE⟩ := f.property
     exact ⟨E, hE, fun x ↦ hfE _⟩⟩
 
 @[simp]
@@ -385,7 +385,7 @@ lemma Γ_map_condensedPullbackHom_padicAlgClSectionRingHom
     Γ.map (condensedPullbackHom (Profinite.padicAlgClRingObj.{u} ℓ) g)
         (Γ.mapFunctor (g)^*[Ab.{u + 1}] (padicAlgClSectionRingHom ℓ X f)) =
       padicAlgClSectionRingHom ℓ X' (finiteIntermediateFieldValuedComp g f) := by
-  obtain ⟨E, hE, hfE⟩ := f.2
+  obtain ⟨E, hE, hfE⟩ := f.property
   have nat : (g)^*[Ab.{u + 1}].map (padicSubfieldRingObjToPadicAlgCl X ℓ ⟨E, hE⟩) ≫
       condensedPullbackHom (Profinite.padicAlgClRingObj.{u} ℓ) g =
       condensedPullbackHom

@@ -56,7 +56,7 @@ noncomputable def lisseIntegerToField (l : ℕ) [Fact l.Prime] (E : Type) [Field
   letI := spectralNorm.normedField ℚ_[l] E
   ⟨{ app := fun U ↦ CommRingCat.ofHom
        ((continuousMapRingPresheafMap X (Padic.coefficientExtensionIntegers l E).subtype
-         continuous_subtype_val).app U).hom
+         continuous_subtypeVal).app U).hom
      naturality := fun _ _ _ ↦ rfl }⟩
 
 /-- Composition with an etale arrow embeds its small pro-etale site into the ambient site. -/

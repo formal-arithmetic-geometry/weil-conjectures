@@ -102,7 +102,7 @@ lemma toRingAut_algebraMap_fractionRing (σ : GenericAut k' K)
 absolute Galois group of `Frac K⟦t⟧` (with its Krull topology). -/
 noncomputable def toAlgEquiv : GenericAut k' K →*
     (traitGenericField K ≃ₐ[FractionRing (PowerSeries K)] traitGenericField K) where
-  toFun σ := AlgEquiv.ofRingEquiv (f := toRingAut σ) (toRingAut_algebraMap_fractionRing σ)
+  toFun σ := AlgEquiv.ofCommutes (e := toRingAut σ) (toRingAut_algebraMap_fractionRing σ)
   map_one' := by ext; simp
   map_mul' _ _ := by ext; simp
 

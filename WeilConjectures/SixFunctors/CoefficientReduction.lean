@@ -577,8 +577,7 @@ private lemma coefficientUnit
     (K : DerivedCategory (Sheaf J (ModuleCat.{u + 1} A))) :
     Sheaf.IsDerivedBaseChange (ad.unit.app K) := by
   intro N
-  convert (ad.homEquiv K N).bijective using 1
-  funext g
+  refine (congrArg Function.Bijective (funext fun g ↦ ?_)).mpr (ad.homEquiv K N).bijective
   exact (ad.homEquiv_unit K N g).symm
 
 private lemma coefficientIso

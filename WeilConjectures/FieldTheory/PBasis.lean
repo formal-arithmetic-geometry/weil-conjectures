@@ -127,32 +127,32 @@ lemma mem_span_of_mem_adjoin (hp : 0 < p) (hF : ∀ x : K, x ^ p ∈ (algebraMap
 
 omit [Field K] in
 lemma red_insert_mem [NeZero p] {T : Set K} {x : K} (hx : x ∉ T) (E : red p T) (j : Fin p) :
-    E.1 + Finsupp.single x (j : ℕ) ∈ red p (insert x T) := by
+    E.val + Finsupp.single x (j : ℕ) ∈ red p (insert x T) := by
   classical
   refine ⟨?_, fun s => ?_⟩
   · refine (Finset.coe_subset.2 Finsupp.support_add).trans ?_
     intro s hs
     simp only [Finset.coe_union, Set.mem_union, Finset.mem_coe] at hs
     rcases hs with hs | hs
-    · exact Set.mem_insert_of_mem _ (E.2.1 hs)
+    · exact Set.mem_insert_of_mem _ (E.property.1 hs)
     · rw [Finset.mem_coe.1 (Finsupp.support_single_subset hs) |> Finset.mem_singleton.1]
       exact Set.mem_insert _ _
-  · have hEx : E.1 x = 0 := Finsupp.notMem_support_iff.1 fun h => hx (E.2.1 h)
+  · have hEx : E.val x = 0 := Finsupp.notMem_support_iff.1 fun h => hx (E.property.1 h)
     by_cases hs : s = x
     · subst hs; simp [hEx]
-    · simpa [Finsupp.single_apply, Ne.symm hs] using E.2.2 s
+    · simpa [Finsupp.single_apply, Ne.symm hs] using E.property.2 s
 
 omit [Field K] in
 lemma red_insert_bij [NeZero p] {T : Set K} {x : K} (hx : x ∉ T) :
     Bijective (fun q : red p T × Fin p =>
-      (⟨q.1.1 + Finsupp.single x (q.2 : ℕ), red_insert_mem hx q.1 q.2⟩ :
+      (⟨q.1.val + Finsupp.single x (q.2 : ℕ), red_insert_mem hx q.1 q.2⟩ :
         red p (insert x T))) := by
   classical
-  have hEx : ∀ E : red p T, E.1 x = 0 := fun E =>
-    Finsupp.notMem_support_iff.1 fun h => hx (E.2.1 h)
+  have hEx : ∀ E : red p T, E.val x = 0 := fun E =>
+    Finsupp.notMem_support_iff.1 fun h => hx (E.property.1 h)
   constructor
   · rintro ⟨E, j⟩ ⟨E', j'⟩ h
-    have h' : E.1 + Finsupp.single x (j : ℕ) = E'.1 + Finsupp.single x (j' : ℕ) :=
+    have h' : E.val + Finsupp.single x (j : ℕ) = E'.val + Finsupp.single x (j' : ℕ) :=
       congrArg Subtype.val h
     have hj : (j : ℕ) = j' := by
       simpa [hEx] using DFunLike.congr_fun h' x
@@ -187,15 +187,15 @@ lemma linearIndepOn_red_insert (hF : ∀ x : K, x ^ p ∈ (algebraMap F K).range
     · refine irreducible_X_pow_sub_C_of_prime hp fun b hb => hx ?_
       have : (b : K) ^ p = x ^ p := congrArg Subtype.val hb
       have : (b : K) = x := frobenius_inj K p this
-      exact this ▸ b.2
+      exact this ▸ b.property
     · simp
   have hdeg : (minpoly L x).natDegree = p := by
     rw [hmin]; exact Polynomial.natDegree_X_pow_sub_C _
   have hc := linearIndependent_pow (K := L) x
   rw [hdeg] at hc
-  have hmemL : ∀ E : red p T, mono E.1 ∈ L := fun E =>
-    prod_mem fun s hs => pow_mem (IntermediateField.subset_adjoin F T (E.2.1 hs)) _
-  have hb : LinearIndependent F (fun E : red p T => (⟨mono E.1, hmemL E⟩ : L)) :=
+  have hmemL : ∀ E : red p T, mono E.val ∈ L := fun E =>
+    prod_mem fun s hs => pow_mem (IntermediateField.subset_adjoin F T (E.property.1 hs)) _
+  have hb : LinearIndependent F (fun E : red p T => (⟨mono E.val, hmemL E⟩ : L)) :=
     LinearIndependent.of_comp L.val.toLinearMap hT
   have hprod := linearIndependent_smul hb hc
   refine (linearIndependent_equiv' (Equiv.ofBijective _ (red_insert_bij hxT)) ?_).1 hprod
@@ -236,7 +236,7 @@ lemma exists_red_span (hF : ∀ x : K, x ^ p ∈ (algebraMap F K).range) (S0 : S
 omit [Field K] [Fact p.Prime] [CharP K p] in
 lemma mapDomain_mem_red [NeZero p] {ι : Type*} {z : ι → K} (hz : Injective z) {T : Set K}
     (hzT : range z = T) (E : {E : ι →₀ ℕ // ∀ i, E i < p}) :
-    E.1.mapDomain z ∈ red p T := by
+    E.val.mapDomain z ∈ red p T := by
   classical
   subst hzT
   refine ⟨?_, fun s => ?_⟩
@@ -245,20 +245,20 @@ lemma mapDomain_mem_red [NeZero p] {ι : Type*} {z : ι → K} (hz : Injective z
     exact ⟨i, rfl⟩
   · by_cases hs : s ∈ range z
     · obtain ⟨i, rfl⟩ := hs
-      rw [Finsupp.mapDomain_apply_of_injective hz]; exact E.2 i
+      rw [Finsupp.mapDomain_apply_of_injective hz]; exact E.property i
     · rw [Finsupp.mapDomain_of_notMem_range _ _ hs]; exact Nat.pos_of_neZero p
 
 omit [Field K] [Fact p.Prime] [CharP K p] in
 lemma mapDomain_red_bij [NeZero p] {ι : Type*} {z : ι → K} (hz : Injective z) {T : Set K}
     (hzT : range z = T) :
     Bijective (fun E : {E : ι →₀ ℕ // ∀ i, E i < p} =>
-      (⟨E.1.mapDomain z, mapDomain_mem_red hz hzT E⟩ : red p T)) := by
+      (⟨E.val.mapDomain z, mapDomain_mem_red hz hzT E⟩ : red p T)) := by
   refine ⟨fun E E' h => Subtype.ext (Finsupp.mapDomain_injective hz (congrArg Subtype.val h)),
     fun G => ?_⟩
-  have hG : ↑G.1.support ⊆ range z := hzT ▸ G.2.1
-  refine ⟨⟨G.1.comapDomain z hz.injOn, fun i => ?_⟩, Subtype.ext ?_⟩
-  · rw [Finsupp.comapDomain_apply]; exact G.2.2 _
-  · exact Finsupp.mapDomain_comapDomain z hz G.1 hG
+  have hG : ↑G.val.support ⊆ range z := hzT ▸ G.property.1
+  refine ⟨⟨G.val.comapDomain z hz.injOn, fun i => ?_⟩, Subtype.ext ?_⟩
+  · rw [Finsupp.comapDomain_apply]; exact G.property.2 _
+  · exact Finsupp.mapDomain_comapDomain z hz G.val hG
 
 omit [Fact p.Prime] [CharP K p] in
 lemma mono_mapDomain {ι : Type*} (z : ι → K) (E : ι →₀ ℕ) :
@@ -271,14 +271,14 @@ lemma exists_basis_of_injective [NeZero p] {ι : Type*} {z : ι → K} (hz : Inj
     {T : Set K} (hzT : range z = T) (hT : LinearIndepOn F mono (red p T))
     (hsp : ∀ y : K, y ∈ Submodule.span F (mono '' red p T)) :
     ∃ b : Basis {E : ι →₀ ℕ // ∀ i, E i < p} F K,
-      ⇑b = fun E => E.1.prod fun i e => z i ^ e := by
-  have hsp' : ⊤ ≤ Submodule.span F (range fun E : red p T => mono E.1) := by
+      ⇑b = fun E => E.val.prod fun i e => z i ^ e := by
+  have hsp' : ⊤ ≤ Submodule.span F (range fun E : red p T => mono E.val) := by
     rw [← Set.image_eq_range]; exact fun y _ => hsp y
-  refine ⟨(Basis.mk (v := fun E : red p T => mono E.1) hT hsp').reindex
+  refine ⟨(Basis.mk (v := fun E : red p T => mono E.val) hT hsp').reindex
     (Equiv.ofBijective _ (mapDomain_red_bij hz hzT)).symm, ?_⟩
   ext E
   rw [Basis.reindex_apply, Equiv.symm_symm]
-  exact (Basis.mk_apply _ _ _).trans (mono_mapDomain z E.1)
+  exact (Basis.mk_apply _ _ _).trans (mono_mapDomain z E.val)
 
 end PBasisAux
 
@@ -294,9 +294,9 @@ a `p`-basis. -/
 theorem exists_pBasis_extension_of_pow_mem (hF : ∀ x : K, x ^ p ∈ (algebraMap F K).range)
     {I : Type*} (x : I → K)
     (hx : LinearIndependent F
-      fun E : {E : I →₀ ℕ // ∀ i, E i < p} => E.1.prod fun i e => x i ^ e) :
+      fun E : {E : I →₀ ℕ // ∀ i, E i < p} => E.val.prod fun i e => x i ^ e) :
     ∃ (J : Type u) (y : J → K) (b : Basis {E : (I ⊕ J) →₀ ℕ // ∀ l, E l < p} F K),
-      ⇑b = fun E => E.1.prod fun l e => Sum.elim x y l ^ e := by
+      ⇑b = fun E => E.val.prod fun l e => Sum.elim x y l ^ e := by
   have hp := (Fact.out : p.Prime)
   have hp1 : 1 < p := hp.one_lt
   have hxinj : Injective x := by
@@ -304,19 +304,19 @@ theorem exists_pBasis_extension_of_pow_mem (hF : ∀ x : K, x ^ p ∈ (algebraMa
     have hmem : ∀ l : I, ∀ m, (Finsupp.single l 1 : I →₀ ℕ) m < p := by
       classical
       intro l m; rw [Finsupp.single_apply]; split_ifs <;> omega
-    have key : (fun E : {E : I →₀ ℕ // ∀ i, E i < p} => E.1.prod fun i e => x i ^ e)
+    have key : (fun E : {E : I →₀ ℕ // ∀ i, E i < p} => E.val.prod fun i e => x i ^ e)
         ⟨Finsupp.single i 1, hmem i⟩ =
-        (fun E : {E : I →₀ ℕ // ∀ i, E i < p} => E.1.prod fun i e => x i ^ e)
+        (fun E : {E : I →₀ ℕ // ∀ i, E i < p} => E.val.prod fun i e => x i ^ e)
         ⟨Finsupp.single j 1, hmem j⟩ := by
       simp [hij]
     exact Finsupp.single_left_injective one_ne_zero (congrArg Subtype.val (hx.injective key))
   have h0 : LinearIndepOn F mono (red p (range x)) :=
     (linearIndependent_equiv' (Equiv.ofBijective _ (mapDomain_red_bij hxinj rfl))
-      (f := fun E : red p (range x) => mono E.1)
-      (funext fun E => mono_mapDomain x E.1)).1 hx
+      (f := fun E : red p (range x) => mono E.val)
+      (funext fun E => mono_mapDomain x E.val)).1 hx
   obtain ⟨T, hST, hT, hsp⟩ := exists_red_span hF _ h0
   set z : I ⊕ ↥(T \ range x) → K := Sum.elim x Subtype.val
-  have hz : Injective z := hxinj.sumElim Subtype.val_injective fun i j h => j.2.2 ⟨i, h⟩
+  have hz : Injective z := hxinj.sumElim Subtype.val_injective fun i j h => j.property.2 ⟨i, h⟩
   have hzT : range z = T := by
     rw [Set.Sum.elim_range, Subtype.range_coe]
     exact Set.union_sdiff_cancel hST
@@ -326,7 +326,7 @@ theorem exists_pBasis_extension_of_pow_mem (hF : ∀ x : K, x ^ p ∈ (algebraMa
 /-- Over a field `F → K` containing all `p`-th powers of `K`, `K` has a `p`-basis. -/
 theorem exists_pBasis_of_pow_mem (hF : ∀ x : K, x ^ p ∈ (algebraMap F K).range) :
     ∃ (I : Type u) (t : I → K) (b : Basis {E : I →₀ ℕ // ∀ i, E i < p} F K),
-      ⇑b = fun E => E.1.prod fun i e => t i ^ e := by
+      ⇑b = fun E => E.val.prod fun i e => t i ^ e := by
   have h0 : LinearIndepOn F mono (red p (∅ : Set K)) := by
     refine (LinearIndepOn.singleton (v := mono) (R := F) (i := 0) ?_).mono fun E hE => ?_
     · rw [mono_zero]; exact one_ne_zero
@@ -344,10 +344,10 @@ of `K`. -/
 theorem exists_pBasis_extension {k : Type*} [Field k] [Algebra k K] (p : ℕ) [Fact p.Prime]
     [CharP K p] {I : Type*} (x : I → K)
     (hx : LinearIndependent (IntermediateField.adjoin k (Set.range fun b : K => b ^ p))
-      fun E : {E : I →₀ ℕ // ∀ i, E i < p} => E.1.prod fun i e => x i ^ e) :
+      fun E : {E : I →₀ ℕ // ∀ i, E i < p} => E.val.prod fun i e => x i ^ e) :
     ∃ (J : Type u) (y : J → K) (b : Basis {E : (I ⊕ J) →₀ ℕ // ∀ l, E l < p}
         (IntermediateField.adjoin k (Set.range fun b : K => b ^ p)) K),
-      ⇑b = fun E => E.1.prod fun l e => Sum.elim x y l ^ e :=
+      ⇑b = fun E => E.val.prod fun l e => Sum.elim x y l ^ e :=
   exists_pBasis_extension_of_pow_mem
     (fun a => ⟨⟨a ^ p, IntermediateField.subset_adjoin _ _ ⟨a, rfl⟩⟩, rfl⟩) x hx
 
@@ -357,7 +357,7 @@ form a basis of `k` over the subfield `k^p` of `p`-th powers. -/
 theorem exists_pBasis (k : Type u) [Field k] (p : ℕ) [Fact p.Prime] [CharP k p] :
     ∃ (I : Type u) (t : I → k)
       (b : Basis {E : I →₀ ℕ // ∀ i, E i < p} (frobenius k p).fieldRange k),
-      ⇑b = fun E => E.1.prod fun i e => t i ^ e :=
+      ⇑b = fun E => E.val.prod fun i e => t i ^ e :=
   exists_pBasis_of_pow_mem fun a => ⟨⟨a ^ p, a, rfl⟩, rfl⟩
 
 end Field

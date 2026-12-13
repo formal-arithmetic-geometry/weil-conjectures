@@ -270,7 +270,7 @@ theorem IsReal.curvePullback [LocallyOfFiniteType (X ↘ Spec (CommRingCat.of k�
   obtain ⟨hs, e, -⟩ := exists_equiv_stalkAt_curvePullback j hj hN θ F hss'
     (Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow _ y)
   exact FrobeniusModule.IsReal.of_equiv e (hF.stalkAt _ (mul_ne_zero hN₀
-    (Scheme.Hom.degreeOver_ne_zero _ y.2)) hs)
+    (Scheme.Hom.degreeOver_ne_zero _ y.property)) hs)
 
 end WeilSheaf
 

@@ -104,7 +104,7 @@ theorem leftComposite_commShift (rX : Reconstruction l E X) (rY : Reconstruction
 the transport record, and the coordinate changes are exact equivalences. -/
 theorem Systems.left_isTriangulated (s : Systems l E c) : (s.left l E c).IsTriangulated := by
   let := s.transport.val.leftShift
-  have : (exceptionalProSupport s.properOpen).IsTriangulated := s.transport.2.2.2.2.2.2.2.1
+  have : (exceptionalProSupport s.properOpen).IsTriangulated := s.transport.property.2.2.2.2.2.2.1
   let : (integralExceptionalCoordinates l E X).asEquivalence.functor.Additive :=
     inferInstanceAs (integralExceptionalCoordinates l E X).Additive
   let : (integralExceptionalCoordinates l E Y).asEquivalence.functor.Additive :=

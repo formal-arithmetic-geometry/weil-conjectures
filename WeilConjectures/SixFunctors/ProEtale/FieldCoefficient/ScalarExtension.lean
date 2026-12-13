@@ -84,12 +84,12 @@ noncomputable def fieldFunctionsToLocallyFinite (T : Type u) [TopologicalSpace T
       (ModuleCat.restrictScalars.{u + 1} (fieldToAdicRingHom.{u} e)).obj
         (ModuleCat.of (ULift.{u + 1} (PadicAlgCl l))
           (ULift.{u + 1} (PadicAlgCl.locallyFiniteFunctions l T))) where
-  toFun s := ULift.up ⟨(ContinuousMap.mk e he).comp s.down.1,
+  toFun s := ULift.up ⟨(ContinuousMap.mk e he).comp s.down.val,
     comp_mem_locallyFiniteFunctions_of_algHom he _⟩
   map_add' s t :=
-    ULift.ext (Subtype.ext (ContinuousMap.ext fun x ↦ map_add e (s.down.1 x) (t.down.1 x)))
+    ULift.ext (Subtype.ext (ContinuousMap.ext fun x ↦ map_add e (s.down.val x) (t.down.val x)))
   map_smul' c s :=
-    ULift.ext (Subtype.ext (ContinuousMap.ext fun x ↦ map_mul e c.down (s.down.1 x)))
+    ULift.ext (Subtype.ext (ContinuousMap.ext fun x ↦ map_mul e c.down (s.down.val x)))
 
 /-- The morphism of sheaves of rings `Λ_X ⟶ ℚ̄_ℓ,X`, composing functions with `e`, as a morphism
 of sheaves of `Λ`-modules into the restriction of scalars of `ℚ̄_ℓ,X`. -/
@@ -202,11 +202,11 @@ instance : Presheaf.IsLocallyInjective (Scheme.ProEt.topology X)
     rw [extendScalarsFieldConstantPresheafHom_app]
     refine ModuleCat.injective_homEquiv_symm_of_eval _ _ (T := U.unop.left)
       (fun t ↦
-        { toFun x := ULift.up (x.down.1 t)
+        { toFun x := ULift.up (x.down.val t)
           map_add' _ _ := rfl
           map_smul' _ _ := rfl })
       (fun t ↦
-        { toFun y := ULift.up (y.down.1 t)
+        { toFun y := ULift.up (y.down.val t)
           map_add' _ _ := rfl
           map_smul' _ _ := rfl }) (fun x hx ↦ ?_) (fun _ _ ↦ rfl)
     exact ULift.ext (Subtype.ext (ContinuousMap.ext fun t ↦ congrArg ULift.down (hx t)))
@@ -222,18 +222,18 @@ lemma isLocallySurjective_extendScalarsFieldConstantPresheafHom :
     Presheaf.IsLocallySurjective (Scheme.ProEt.topology X)
       (extendScalarsFieldConstantPresheafHom he X) where
   imageSieve_mem {U} s := by
-    choose N hN hfin using s.down.2
+    choose N hN hfin using s.down.property
     refine Scheme.ProEt.mem_topology_of_openImmersion _
       (fun x ↦ Scheme.Opens.ι (X := U.left) ⟨interior (N x), isOpen_interior⟩)
       (fun x ↦ ⟨x, by simpa using mem_interior_iff_mem_nhds.2 (hN x)⟩) fun x ↦ ?_
     let O : U.left.Opens := ⟨interior (N x), isOpen_interior⟩
-    let V := Submodule.span ℚ_[l] (⇑s.down.1 '' N x)
+    let V := Submodule.span ℚ_[l] (⇑s.down.val '' N x)
     have := hfin x
     let b := Module.finBasis ℚ_[l] V
-    have hsV (y : (O : Scheme)) : s.down.1 (O.ι y) ∈ V :=
+    have hsV (y : (O : Scheme)) : s.down.val (O.ι y) ∈ V :=
       Submodule.subset_span ⟨O.ι y, interior_subset (by simp), rfl⟩
-    let σ : C((O : Scheme), V) := ⟨fun y ↦ ⟨s.down.1 (O.ι y), hsV y⟩,
-      (s.down.1.continuous.comp (O.ι).base.hom.continuous).subtype_mk _⟩
+    let σ : C((O : Scheme), V) := ⟨fun y ↦ ⟨s.down.val (O.ι y), hsV y⟩,
+      (s.down.val.continuous.comp (O.ι).base.hom.continuous).subtype_mk _⟩
     let c (k : Fin (Module.finrank ℚ_[l] V)) : C((O : Scheme), ℚ_[l]) :=
       ⟨fun y ↦ b.coord k (σ y), (LinearMap.continuous_of_finiteDimensional _).comp σ.continuous⟩
     let a (k : Fin (Module.finrank ℚ_[l] V)) : C((O : Scheme), Λ) :=
@@ -243,8 +243,8 @@ lemma isLocallySurjective_extendScalarsFieldConstantPresheafHom :
     apply ULift.ext; apply Subtype.ext; ext y
     rw [extendScalarsFieldConstantPresheafHom_app]
     let ev : ULift.{u + 1} (PadicAlgCl.locallyFiniteFunctions l (O : Scheme)) →+ PadicAlgCl l :=
-      { toFun f := f.down.1 y, map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
-    change ev _ = s.down.1 (O.ι y)
+      { toFun f := f.down.val y, map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
+    change ev _ = s.down.val (O.ι y)
     rw [map_sum, map_sum]
     have h2 := congrArg Subtype.val (b.sum_repr (σ y))
     rw [Submodule.coe_sum] at h2

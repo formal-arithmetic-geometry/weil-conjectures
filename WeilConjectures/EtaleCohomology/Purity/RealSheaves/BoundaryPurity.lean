@@ -67,7 +67,7 @@ variable {K : Type u} [Field K] [Finite K] {C : Scheme.{u}} {p : C ⟶ Spec (.of
 /-- The eigenvalues of the geometric Frobenius on `H_c² (U, ℱ) = V_{π₁(U)} (-1)` are bounded by
 `q ^ (β / 2 + 1)` as soon as `ℱ` has weights at most `β` at a single closed point `x`. -/
 theorem norm_le_of_hasEigenvalue_compactTopFrobenius_of_forall (x : C.finitePoints) {β : ℝ}
-    (hw : ∀ α ∈ W.localEigenvalues l ρ x, frobeniusWeight ι (C.pointNorm x.1) α ≤ β)
+    (hw : ∀ α ∈ W.localEigenvalues l ρ x, frobeniusWeight ι (C.pointNorm x.val) α ≤ β)
     {μ : PadicAlgCl l} (hμ : (W.compactTopFrobenius l ρ).HasEigenvalue μ) :
     ‖ι μ‖ ≤ (Nat.card K : ℝ) ^ (β / 2 + 1) := by
   set q : ℝ := (Nat.card K : ℝ) with hqdef
@@ -95,8 +95,8 @@ theorem norm_le_of_hasEigenvalue_compactTopFrobenius_of_forall (x : C.finitePoin
           rw [smul_smul, inv_mul_cancel₀ hqK, one_smul]
       _ = c • v := by rw [h, smul_smul, inv_mul_eq_div]
   -- the local Frobenius at `x` acts on the coinvariants as `γ ^ e`
-  set e := p.degreeOver x.1
-  have he : e ≠ 0 := p.degreeOver_ne_zero x.2
+  set e := p.degreeOver x.val
+  have he : e ≠ 0 := p.degreeOver_ne_zero x.property
   have htriv (g : W.carrier) (hg : g ∈ G) : Q g = 1 :=
     (inferInstance : Representation.IsTrivial (Q.comp G.subtype)).out ⟨g, hg⟩
   have hn : W.frobenius x * (W.frobeniusLift ^ e)⁻¹ ∈ G := by
@@ -121,8 +121,9 @@ theorem norm_le_of_hasEigenvalue_compactTopFrobenius_of_forall (x : C.finitePoin
     exact hρx
   have hc0 : c ≠ 0 := div_ne_zero hμ0 hqK
   have hwt := hw _ hmem
-  rw [frobeniusWeight_le_iff ι (C.one_lt_pointNorm x.2) ((map_ne_zero ι).2 (pow_ne_zero _ hc0)),
-    Scheme.Hom.pointNorm_eq_pow_degreeOver p x.2] at hwt
+  rw [frobeniusWeight_le_iff ι (C.one_lt_pointNorm x.property) ((map_ne_zero ι).2 (pow_ne_zero _
+      hc0)),
+    Scheme.Hom.pointNorm_eq_pow_degreeOver p x.property] at hwt
   -- `|ι c| ≤ q ^ (β / 2)`
   have hcle : ‖ι c‖ ≤ q ^ (β / 2) := by
     have h1 : ‖ι c‖ ^ (2 * e) ≤ (q ^ (β / 2)) ^ (2 * e) := by
@@ -149,12 +150,12 @@ degree `e`, at which `ℱ` has weights at most `β`, and suppose that the Euler 
 `c ∈ S` has `|c| ≤ q ^ (β / 2 + 1)`. Then `B` has no zero in the disc of radius
 `R = q ^ (-(β / 2 + 1))`. -/
 theorem le_norm_of_mul_eq_mul (T : Set C.finitePoints) {β : ℝ}
-    (hw : ∀ x ∈ T, ∀ α ∈ W.localEigenvalues l ρ x, frobeniusWeight ι (C.pointNorm x.1) α ≤ β)
+    (hw : ∀ x ∈ T, ∀ α ∈ W.localEigenvalues l ρ x, frobeniusWeight ι (C.pointNorm x.val) α ≤ β)
     {A : ℝ} (hA : ∀ (s : Finset T) (e : ℕ),
-      ((s.filter fun x ↦ p.degreeOver x.1.1 = e).card : ℝ) ≤ A * (Nat.card K : ℝ) ^ e)
+      ((s.filter fun x ↦ p.degreeOver x.val.val = e).card : ℝ) ≤ A * (Nat.card K : ℝ) ^ e)
     {S : Multiset ℂ} (hS : ∀ c ∈ S, ‖c‖ ≤ (Nat.card K : ℝ) ^ (β / 2 + 1))
     {P B : Polynomial ℂ} (hB0 : B.coeff 0 ≠ 0)
-    (hP : (∏' x : T, W.eulerFactor l ρ ι x.1) *
+    (hP : (∏' x : T, W.eulerFactor l ρ ι x.val) *
       (S.map fun c ↦ 1 - PowerSeries.C c * PowerSeries.X).prod = P * B)
     {z : ℂ} (hz : B.eval z = 0) :
     (Nat.card K : ℝ) ^ (-(β / 2 + 1)) ≤ ‖z‖ := by
@@ -164,7 +165,7 @@ theorem le_norm_of_mul_eq_mul (T : Set C.finitePoints) {β : ℝ}
   have hR : 0 < R := Real.rpow_pos_of_pos hq0 _
   have hRq : q ^ (β / 2 + 1) * R = 1 := by
     rw [← Real.rpow_add hq0, add_neg_cancel, Real.rpow_zero]
-  set L := ∏' x : T, W.eulerFactor l ρ ι x.1
+  set L := ∏' x : T, W.eulerFactor l ρ ι x.val
   set Dser : PowerSeries ℂ := (S.map fun c ↦ 1 - PowerSeries.C c * PowerSeries.X).prod
   have hDser0 : PowerSeries.constantCoeff Dser = 1 := by
     rw [map_multiset_prod, Multiset.map_map, Multiset.prod_eq_one fun a ha ↦ by
@@ -238,16 +239,16 @@ variable (W l ρ ι)
 
 /-- The local polynomial `ι P_x (ℱ, T ^ e_x)` is `1` modulo `T ^ e_x`. -/
 theorem X_pow_dvd_coe_localPolynomial_sub_one (x : C.finitePoints) :
-    (PowerSeries.X : PowerSeries ℂ) ^ p.degreeOver x.1 ∣
-      ((((W.localPolynomial l ρ x).map ι).comp (Polynomial.X ^ p.degreeOver x.1) :
+    (PowerSeries.X : PowerSeries ℂ) ^ p.degreeOver x.val ∣
+      ((((W.localPolynomial l ρ x).map ι).comp (Polynomial.X ^ p.degreeOver x.val) :
         Polynomial ℂ) : PowerSeries ℂ) - 1 := by
   have hP : (Polynomial.X : Polynomial ℂ) ∣ (W.localPolynomial l ρ x).map ι - 1 := by
     rw [Polynomial.X_dvd_iff, Polynomial.coeff_sub, Polynomial.coeff_zero_eq_eval_zero,
       eval_zero_map_localPolynomial, AddMonoidAlgebra.coeff_one_zero, sub_self]
   obtain ⟨R, hR⟩ := hP
-  have hQ : (Polynomial.X : Polynomial ℂ) ^ p.degreeOver x.1 ∣
-      ((W.localPolynomial l ρ x).map ι).comp (Polynomial.X ^ p.degreeOver x.1) - 1 :=
-    ⟨R.comp (Polynomial.X ^ p.degreeOver x.1), by
+  have hQ : (Polynomial.X : Polynomial ℂ) ^ p.degreeOver x.val ∣
+      ((W.localPolynomial l ρ x).map ι).comp (Polynomial.X ^ p.degreeOver x.val) - 1 :=
+    ⟨R.comp (Polynomial.X ^ p.degreeOver x.val), by
       rw [← Polynomial.one_comp (p := Polynomial.X ^ _), ← Polynomial.sub_comp, hR,
         Polynomial.mul_comp, Polynomial.X_comp]⟩
   have hQ' := map_dvd (Polynomial.coeToPowerSeries.ringHom (R := ℂ)) hQ
@@ -256,17 +257,17 @@ theorem X_pow_dvd_coe_localPolynomial_sub_one (x : C.finitePoints) :
 
 /-- The Euler product over any set of closed points converges. -/
 theorem multipliable_eulerFactor_subtype (T : Set C.finitePoints) :
-    Multipliable fun x : T ↦ W.eulerFactor l ρ ι x.1 :=
+    Multipliable fun x : T ↦ W.eulerFactor l ρ ι x.val :=
   PowerSeries.WithPiTopology.multipliable_inv_of_X_pow_dvd_sub_one
-    (e := fun x : T ↦ p.degreeOver x.1.1) (fun x ↦ p.degreeOver_ne_zero x.1.2)
-    (fun x ↦ X_pow_dvd_coe_localPolynomial_sub_one W l ρ ι x.1)
+    (e := fun x : T ↦ p.degreeOver x.val.val) (fun x ↦ p.degreeOver_ne_zero x.val.property)
+    (fun x ↦ X_pow_dvd_coe_localPolynomial_sub_one W l ρ ι x.val)
     (fun n ↦ (p.finite_setOf_degreeOver_le n).preimage Subtype.val_injective.injOn)
 
 /-- The Euler series splits into the Euler product over a set `T` of closed points with finite
 complement and the finitely many local factors at the points outside `T`. -/
 theorem eulerSeries_eq_tprod_mul_prod {T : Set C.finitePoints} (hT : Tᶜ.Finite) :
     W.eulerSeries l ρ ι =
-      (∏' x : T, W.eulerFactor l ρ ι x.1) * ∏ x ∈ hT.toFinset, W.eulerFactor l ρ ι x := by
+      (∏' x : T, W.eulerFactor l ρ ι x.val) * ∏ x ∈ hT.toFinset, W.eulerFactor l ρ ι x := by
   have : Finite ↥Tᶜ := hT.to_subtype
   rw [eulerSeries, ← (W.multipliable_eulerFactor_subtype l ρ ι T).tprod_mul_tprod_compl
     (Multipliable.of_finite), ← Finset.tprod_subtype']
@@ -279,9 +280,9 @@ most `β`. Then every local eigenvalue of `ℱ`, at any closed point, has weight
 theorem frobeniusWeight_le_add_two_of_isAffine [IsAffine C] [SmoothOfRelativeDimension 1 p]
     [GeometricallyConnected p] [Fact (ringChar K ≠ l)] (hρ : W.IsLisse l ρ)
     {T : Set C.finitePoints} (hT : Tᶜ.Finite) {x₀ : C.finitePoints} (hx₀ : x₀ ∈ T) {β : ℝ}
-    (hw : ∀ x ∈ T, ∀ α ∈ W.localEigenvalues l ρ x, frobeniusWeight ι (C.pointNorm x.1) α ≤ β)
+    (hw : ∀ x ∈ T, ∀ α ∈ W.localEigenvalues l ρ x, frobeniusWeight ι (C.pointNorm x.val) α ≤ β)
     (s : C.finitePoints) {α : PadicAlgCl l} (hα : α ∈ W.localEigenvalues l ρ s) :
-    frobeniusWeight ι (C.pointNorm s.1) α ≤ β + 2 := by
+    frobeniusWeight ι (C.pointNorm s.val) α ≤ β + 2 := by
   classical
   by_cases hs : s ∈ T
   · linarith [hw s hs α hα]
@@ -289,7 +290,7 @@ theorem frobeniusWeight_le_add_two_of_isAffine [IsAffine C] [SmoothOfRelativeDim
   obtain ⟨P, hP⟩ := exists_eulerSeries_mul_eq_coe ρ ι hρ
   obtain ⟨A, hA⟩ := p.exists_card_filter_degreeOver_le (IsCurve.krullDim_le_one p)
   set lp : C.finitePoints → Polynomial ℂ := fun x ↦
-    ((W.localPolynomial l ρ x).map ι).comp (Polynomial.X ^ p.degreeOver x.1)
+    ((W.localPolynomial l ρ x).map ι).comp (Polynomial.X ^ p.degreeOver x.val)
   set B : Polynomial ℂ := ∏ x ∈ hT.toFinset, lp x
   set S := (W.compactTopFrobenius l ρ).charpoly.roots.map ι
   have hS : ∀ c ∈ S, ‖c‖ ≤ (Nat.card K : ℝ) ^ (β / 2 + 1) := by
@@ -307,25 +308,25 @@ theorem frobeniusWeight_le_add_two_of_isAffine [IsAffine C] [SmoothOfRelativeDim
       PowerSeries ℂ) ≠ 0 := by
     rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, Polynomial.coeff_coe,
       Polynomial.coeff_zero_eq_eval_zero, Polynomial.eval_comp, Polynomial.eval_pow,
-      Polynomial.eval_X, zero_pow (p.degreeOver_ne_zero x.2), eval_zero_map_localPolynomial]
+      Polynomial.eval_X, zero_pow (p.degreeOver_ne_zero x.property), eval_zero_map_localPolynomial]
     exact one_ne_zero
   have hFB : (∏ x ∈ hT.toFinset, W.eulerFactor l ρ ι x) * (B : PowerSeries ℂ) = 1 := by
     rw [← Polynomial.coeToPowerSeries.ringHom_apply, map_prod, ← Finset.prod_mul_distrib]
     exact Finset.prod_eq_one fun x _ ↦ PowerSeries.inv_mul_cancel _ (hlp0 x)
-  have hP' : (∏' x : T, W.eulerFactor l ρ ι x.1) *
+  have hP' : (∏' x : T, W.eulerFactor l ρ ι x.val) *
       (S.map fun c ↦ 1 - PowerSeries.C c * PowerSeries.X).prod = P * B := by
     rw [← hDser, ← hP, W.eulerSeries_eq_tprod_mul_prod l ρ ι hT]
-    linear_combination -(∏' x : T, W.eulerFactor l ρ ι x.1) *
+    linear_combination -(∏' x : T, W.eulerFactor l ρ ι x.val) *
       (((W.compactTopFrobenius l ρ).charpolyRev.map ι : Polynomial ℂ) : PowerSeries ℂ) * hFB
   have hB0 : B.coeff 0 ≠ 0 := by
     rw [Polynomial.coeff_zero_eq_eval_zero, Polynomial.eval_prod]
     refine Finset.prod_ne_zero_iff.2 fun x _ ↦ ?_
     rw [Polynomial.eval_comp, Polynomial.eval_pow, Polynomial.eval_X,
-      zero_pow (p.degreeOver_ne_zero x.2), eval_zero_map_localPolynomial]
+      zero_pow (p.degreeOver_ne_zero x.property), eval_zero_map_localPolynomial]
     exact one_ne_zero
   -- the zero `z` of the local polynomial at `s`
-  set e := p.degreeOver s.1
-  have he : e ≠ 0 := p.degreeOver_ne_zero s.2
+  set e := p.degreeOver s.val
+  have he : e ≠ 0 := p.degreeOver_ne_zero s.property
   have hα0 : ι α ≠ 0 :=
     (map_ne_zero ι).2 fun h ↦ zero_notMem_localEigenvalues (ρ := ρ) s (h ▸ hα)
   obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq (ι α)⁻¹ (Nat.pos_of_ne_zero he)
@@ -338,7 +339,7 @@ theorem frobeniusWeight_le_add_two_of_isAffine [IsAffine C] [SmoothOfRelativeDim
       Multiset.mem_map_of_mem _ (Multiset.mem_map_of_mem ι hα), ?_⟩)
     simp [hα0]
   have hzR := le_norm_of_mul_eq_mul T hw (hA T) hS hB0 hP' hBz
-  rw [Scheme.Hom.pointNorm_eq_pow_degreeOver p s.2]
+  rw [Scheme.Hom.pointNorm_eq_pow_degreeOver p s.property]
   exact frobeniusWeight_le_add_two_of_le_norm hα0 he hz hzR
 
 /-- For a lisse sheaf `ℱ` on a smooth geometrically connected affine curve with weights at most
@@ -350,9 +351,9 @@ theorem frobeniusWeight_le_add_div_two_pow_of_isAffine [IsAffine C]
       [FiniteDimensional (PadicAlgCl l) V] (ρ : Representation (PadicAlgCl l) W.carrier V),
       W.IsLisse l ρ → ∀ {T : Set C.finitePoints}, Tᶜ.Finite → ∀ {x₀ : C.finitePoints}, x₀ ∈ T →
       ∀ {β : ℝ}, (∀ x ∈ T, ∀ α ∈ W.localEigenvalues l ρ x,
-        frobeniusWeight ι (C.pointNorm x.1) α ≤ β) →
+        frobeniusWeight ι (C.pointNorm x.val) α ≤ β) →
       ∀ (s : C.finitePoints) {α : PadicAlgCl l}, α ∈ W.localEigenvalues l ρ s →
-        frobeniusWeight ι (C.pointNorm s.1) α ≤ β + 2 / 2 ^ k := by
+        frobeniusWeight ι (C.pointNorm s.val) α ≤ β + 2 / 2 ^ k := by
   induction k with
   | zero =>
     intro V _ _ _ ρ hρ T hT x₀ hx₀ β hw s α hα
@@ -360,7 +361,7 @@ theorem frobeniusWeight_le_add_div_two_pow_of_isAffine [IsAffine C]
   | succ k ih =>
     intro V _ _ _ ρ hρ T hT x₀ hx₀ β hw s α hα
     have hw2 : ∀ x ∈ T, ∀ γ ∈ W.localEigenvalues l (ρ.tprod ρ) x,
-        frobeniusWeight ι (C.pointNorm x.1) γ ≤ 2 * β := by
+        frobeniusWeight ι (C.pointNorm x.val) γ ≤ 2 * β := by
       intro x hx γ hγ
       rw [localEigenvalues_tprod] at hγ
       obtain ⟨⟨a, b⟩, hab, rfl⟩ := Multiset.mem_map.1 hγ
@@ -381,7 +382,7 @@ everywhere. -/
 theorem frobeniusWeight_le_of_isAffine [IsAffine C] [SmoothOfRelativeDimension 1 p]
     [GeometricallyConnected p] [Fact (ringChar K ≠ l)] (hρ : W.IsLisse l ρ)
     {T : Set C.finitePoints} (hT : Tᶜ.Finite) {x₀ : C.finitePoints} (hx₀ : x₀ ∈ T) {β : ℝ}
-    (hw : ∀ x ∈ T, ∀ α ∈ W.localEigenvalues l ρ x, frobeniusWeight ι (C.pointNorm x.1) α ≤ β) :
+    (hw : ∀ x ∈ T, ∀ α ∈ W.localEigenvalues l ρ x, frobeniusWeight ι (C.pointNorm x.val) α ≤ β) :
     W.HasWeightsAtMost l ρ ι β := by
   intro s α hα
   refine le_of_forall_pos_lt_add fun ε hε ↦ ?_
@@ -421,25 +422,25 @@ give weights at most `β` on all of `C₀`, for a lisse sheaf on `C₀`. -/
 theorem hasWeightsAtMost_of_forall_mem_range [SmoothOfRelativeDimension 1 p]
     [GeometricallyConnected p] [Fact (ringChar K ≠ l)] {U : Scheme.{u}} (j : U ⟶ C)
     [IsOpenImmersion j] [Nonempty U] (hρ : W.IsLisse l ρ) {β : ℝ}
-    (hw : ∀ x : C.finitePoints, x.1 ∈ Set.range j.base → ∀ α ∈ W.localEigenvalues l ρ x,
-      frobeniusWeight ι (C.pointNorm x.1) α ≤ β) :
+    (hw : ∀ x : C.finitePoints, x.val ∈ Set.range j.base → ∀ α ∈ W.localEigenvalues l ρ x,
+      frobeniusWeight ι (C.pointNorm x.val) α ≤ β) :
     W.HasWeightsAtMost l ρ ι β := by
   intro x α hα
   have := SmoothOfRelativeDimension.smooth 1 p
   have := W.connectedSpace
-  obtain ⟨X', hX', hxX', -⟩ := exists_isAffineOpen_mem_and_subset (x := x.1) (U := ⊤) trivial
+  obtain ⟨X', hX', hxX', -⟩ := exists_isAffineOpen_mem_and_subset (x := x.val) (U := ⊤) trivial
   have : IsAffine X' := hX'
-  have : Nonempty X' := ⟨⟨x.1, hxX'⟩⟩
+  have : Nonempty X' := ⟨⟨x.val, hxX'⟩⟩
   have : IsCurve (X'.ι ≫ p) := isCurve_comp_of_isAffine X'.ι
   have : SmoothOfRelativeDimension 1 (X'.ι ≫ p) := by
     simpa using smoothOfRelativeDimension_comp (n := 0) (m := 1) X'.ι p
   have : GeometricallyConnected (X'.ι ≫ p) := geometricallyConnected_comp X'.ι
   obtain ⟨W', ⟨R⟩⟩ := Restriction.exists_weilGroup W X'.ι rfl
-  set T : Set X'.toScheme.finitePoints := {y | (X'.ι.mapFinitePoints y).1 ∈ Set.range j.base}
+  set T : Set X'.toScheme.finitePoints := {y | (X'.ι.mapFinitePoints y).val ∈ Set.range j.base}
   -- the points of `X'₀` outside `U₀` are boundary points of `U₀`
   have hT : Tᶜ.Finite := by
     refine ((finite_boundary (p := p) j).preimage
-      (f := fun y : X'.toScheme.finitePoints ↦ X'.ι.base y.1) fun y _ y' _ h ↦ ?_).subset
+      (f := fun y : X'.toScheme.finitePoints ↦ X'.ι.base y.val) fun y _ y' _ h ↦ ?_).subset
       fun y hy ↦ hy
     exact Subtype.ext (X'.ι.isOpenEmbedding.injective h)
   -- a closed point of `X'₀` in `U₀`
@@ -450,23 +451,23 @@ theorem hasWeightsAtMost_of_forall_mem_range [SmoothOfRelativeDimension 1 p]
     have : IsNoetherian C := {}
     obtain ⟨u⟩ := (inferInstance : Nonempty U)
     obtain ⟨y, hyX', hyU⟩ := nonempty_preirreducible_inter X'.isOpen j.opensRange.isOpen
-      ⟨x.1, hxX'⟩ ⟨j.base u, u, rfl⟩
+      ⟨x.val, hxX'⟩ ⟨j.base u, u, rfl⟩
     set V := X' ⊓ j.opensRange
     have : Nonempty V := ⟨⟨y, hyX', hyU⟩⟩
     obtain ⟨v, hv⟩ := (V.ι ≫ p).exists_mem_finitePoints
     have hvC := (Scheme.Hom.mem_finitePoints_iff_of_isIso V.ι v).2 hv
-    have hvX' : V.ι.base v ∈ X' := v.2.1
+    have hvX' : V.ι.base v ∈ X' := v.property.1
     refine ⟨⟨⟨V.ι.base v, hvX'⟩, (Scheme.Hom.mem_finitePoints_iff_of_isIso X'.ι _).1 hvC⟩, ?_⟩
-    exact v.2.2
+    exact v.property.2
   -- weights at the points of `T`
   have hw' : ∀ y ∈ T, ∀ γ ∈ W'.localEigenvalues l (ρ.comp R.restrict) y,
-      frobeniusWeight ι (X'.toScheme.pointNorm y.1) γ ≤ β := by
+      frobeniusWeight ι (X'.toScheme.pointNorm y.val) γ ≤ β := by
     intro y hy γ hγ
     rw [R.localEigenvalues_comp] at hγ
     rw [← X'.ι.pointNorm_mapFinitePoints]
     exact hw _ hy γ hγ
-  have hy : (⟨x.1, hxX'⟩ : X') ∈ X'.toScheme.finitePoints :=
-    (Scheme.Hom.mem_finitePoints_iff_of_isIso X'.ι _).1 x.2
+  have hy : (⟨x.val, hxX'⟩ : X') ∈ X'.toScheme.finitePoints :=
+    (Scheme.Hom.mem_finitePoints_iff_of_isIso X'.ι _).1 x.property
   have hxy : X'.ι.mapFinitePoints ⟨_, hy⟩ = x := Subtype.ext rfl
   rw [← hxy] at hα ⊢
   rw [← R.localEigenvalues_comp] at hα
@@ -480,8 +481,8 @@ open `U₀` is punctually `ι`-pure of weight `w` on all of `C₀`. -/
 theorem isPunctuallyPure_of_forall_mem_range [SmoothOfRelativeDimension 1 p]
     [GeometricallyConnected p] [Fact (ringChar K ≠ l)] {U : Scheme.{u}} (j : U ⟶ C)
     [IsOpenImmersion j] [Nonempty U] (hρ : W.IsLisse l ρ) {w : ℝ}
-    (hpure : ∀ x : C.finitePoints, x.1 ∈ Set.range j.base → ∀ α ∈ W.localEigenvalues l ρ x,
-      frobeniusWeight ι (C.pointNorm x.1) α = w) :
+    (hpure : ∀ x : C.finitePoints, x.val ∈ Set.range j.base → ∀ α ∈ W.localEigenvalues l ρ x,
+      frobeniusWeight ι (C.pointNorm x.val) α = w) :
     W.IsPunctuallyPure l ρ ι w := by
   have hup := W.hasWeightsAtMost_of_forall_mem_range l ρ ι j hρ fun x hx α hα ↦
     (hpure x hx α hα).le

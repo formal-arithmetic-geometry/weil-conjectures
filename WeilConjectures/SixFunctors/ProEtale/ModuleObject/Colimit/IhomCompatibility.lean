@@ -61,7 +61,7 @@ omit [Fact (ringChar k).Prime] in
 and `B`, `v_{A,B} : T RHom(A, B) ⟶ RHom(T A, T B)` is an isomorphism, `T` being a rationalization
 and `v` the mate of the tensorator. -/
 theorem isIso_ihomComparison_boundedConstructibleExtendScalars
-    (A : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (A : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     IsIso (Functor.LaxMonoidal.ihomComparison
       (boundedConstructibleExtendScalars X.left ℓ E) A) := by
   have := noetherianSpace_left_of_over X
@@ -79,7 +79,7 @@ bounded constructible `E`-complexes `A` and `B`, the comparison
 `(RHom(A, B))_{ℚ̄_ℓ} ⊗ A_{ℚ̄_ℓ} ≅ (RHom(A, B) ⊗ A)_{ℚ̄_ℓ} ⟶ B_{ℚ̄_ℓ}` (the mate of the tensorator,
 `CategoryTheory.Functor.LaxMonoidal.ihomComparison`), is an isomorphism. -/
 theorem isIso_ihomComparison_constructibleToPadicAlgCl
-    (A : Dᵇc(X.left)⟦Profinite.continuousMapRingObj E.1⟧) :
+    (A : Dᵇc(X.left)⟦Profinite.continuousMapRingObj E.val⟧) :
     IsIso (Functor.LaxMonoidal.ihomComparison (constructibleToPadicAlgCl X.left ℓ E) A) :=
   isIso_ihomComparison_constructibleToPadicAlgCl_of_twoColimit ℓ X E A
 
@@ -88,7 +88,7 @@ omit [Fact (ringChar k).Prime] in
 composite extension of
 scalars `𝒪_E ⟶ E ⟶ ℚ̄_ℓ` is the composite of the comparisons. -/
 theorem isIso_ihomComparison_boundedConstructibleIntegersToPadicAlgCl
-    (A : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (A : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     IsIso (Functor.LaxMonoidal.ihomComparison
       (boundedConstructibleExtendScalars X.left ℓ E ⋙ constructibleToPadicAlgCl X.left ℓ E)
         A) := by

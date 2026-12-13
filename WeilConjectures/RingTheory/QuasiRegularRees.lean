@@ -188,7 +188,7 @@ theorem injective_mvPolynomialToReesQuot (ha : MvPolynomial.IsRevRegular a) :
     rw [← coeff_mvPolynomialToRees, ← hw]
     simp only [MulMemClass.coe_mul, coe_extendedReesAlgebraT, T,
       AddMonoidAlgebra.coeff_mul_single_apply, mul_one]
-    have := coeff_mem_pow_of_mem_extendedReesAlgebra w.2 (-(d : ℤ) - 1)
+    have := coeff_mem_pow_of_mem_extendedReesAlgebra w.property (-(d : ℤ) - 1)
     rwa [show (-(-(d : ℤ) - 1)).toNat = d + 1 by omega] at this
   ext m
   rw [MvPolynomial.coeff_map]

@@ -116,20 +116,20 @@ theorem isPureOfWeight_stalk_iff_stalkAt (F : WeilSheaf k₀ l X) (ι : PadicAlg
       (specGeometricFrobenius k₀ ^ m).asIso.hom ≫ s)
     (x : X.finitePoints)
     (hx : (s ≫ (X ↘ Spec (CommRingCat.of k₀)).geometricFiberProj).base
-      (IsLocalRing.closedPoint _) = x.1) :
-    (F.stalk x).IsPureOfWeight ι ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.1) w ↔
+      (IsLocalRing.closedPoint _) = x.val) :
+    (F.stalk x).IsPureOfWeight ι ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.val) w ↔
       (F.stalkAt s m hs).IsPureOfWeight ι (Nat.card k₀ ^ m) w := by
   have hx₁ :=
     (X ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint_comp_geometricFiberProj_base x
   have hdvd :=
     (Scheme.Hom.mem_finitePoints_and_degreeOver_dvd_of_geometricGaloisFrobenius_pow _ s hm hs).2
   rw [hx] at hdvd
-  have hd := Scheme.Hom.degreeOver_ne_zero (X ↘ Spec (CommRingCat.of k₀)) x.2
-  have h := F.charpoly_frobeniusEnd_stalkAt_of_dvd _ s (hx₁.trans hx.symm) (hx₁ ▸ x.2) hdvd
+  have hd := Scheme.Hom.degreeOver_ne_zero (X ↘ Spec (CommRingCat.of k₀)) x.property
+  have h := F.charpoly_frobeniusEnd_stalkAt_of_dvd _ s (hx₁.trans hx.symm) (hx₁ ▸ x.property) hdvd
     (Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow
       (X ↘ Spec (CommRingCat.of k₀)) x) hs
-  have hq : Nat.card k₀ ^ m = (X ↘ Spec (CommRingCat.of k₀)).residueCard x.1 ^
-      (m / (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1) := by
+  have hq : Nat.card k₀ ^ m = (X ↘ Spec (CommRingCat.of k₀)).residueCard x.val ^
+      (m / (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val) := by
     rw [Scheme.Hom.residueCard, ← pow_mul, Nat.mul_div_cancel' hdvd]
   rw [hq]
   exact FrobeniusModule.isPureOfWeight_iff_of_charpoly_eq_pow
@@ -158,7 +158,7 @@ theorem isPunctuallyPureOfWeight_of_forall_stalkAt {F : WeilSheaf k₀ l X}
       (hs : s ≫ ((X ↘ Spec (CommRingCat.of k₀)).geometricGaloisFrobenius ^ m).asIso.hom =
         (specGeometricFrobenius k₀ ^ m).asIso.hom ≫ s),
       (s ≫ (X ↘ Spec (CommRingCat.of k₀)).geometricFiberProj).base
-        (IsLocalRing.closedPoint _) = x.1 ∧
+        (IsLocalRing.closedPoint _) = x.val ∧
       (F.stalkAt s m hs).IsPureOfWeight ι (Nat.card k₀ ^ m) w) :
     F.IsPunctuallyPureOfWeight ι w := fun x ↦ by
   obtain ⟨s, m, hm, hs, hx, hpure⟩ := h x

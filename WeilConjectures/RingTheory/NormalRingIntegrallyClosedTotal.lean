@@ -51,7 +51,7 @@ theorem integral_totalFraction_mem_range_of_normal
     have hu : ∀ t : nonZeroDivisors R, IsUnit (g t) := by
       intro t
       have ht : algebraMap R A t ∈ nonZeroDivisors A :=
-        IsLocalization.nonZeroDivisors_le_comap p.primeCompl A t.2
+        IsLocalization.nonZeroDivisors_le_comap p.primeCompl A t.property
       simpa only [g, Algebra.ofId_apply, IsScalarTower.algebraMap_apply R A K] using
         IsLocalization.map_units K (⟨algebraMap R A t, ht⟩ : nonZeroDivisors A)
     let f : FractionRing R →ₐ[R] K := IsLocalization.liftAlgHom hu

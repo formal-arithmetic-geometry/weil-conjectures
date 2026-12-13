@@ -55,7 +55,7 @@ theorem trace_eq_trace_restrict_add_trace_mapQ [FiniteDimensional K V] (φ : V �
   obtain ⟨q, hq⟩ := p.exists_isCompl
   have h₁ : p.projectionOnto q hq ∘ₗ φ ∘ₗ p.subtype = φ.restrict hp := by
     ext x
-    simp [Submodule.projectionOnto_apply_of_mem_left hq (hp x x.2)]
+    simp [Submodule.projectionOnto_apply_of_mem_left hq (hp x x.property)]
   have h₂ : (Submodule.quotientEquivOfIsCompl p q hq).conj (p.mapQ p φ hp) =
       q.projectionOnto p hq.symm ∘ₗ φ ∘ₗ q.subtype := by
     ext x

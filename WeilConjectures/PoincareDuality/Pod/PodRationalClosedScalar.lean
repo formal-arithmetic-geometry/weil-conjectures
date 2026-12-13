@@ -279,7 +279,7 @@ theorem completedTranspose_scalar (SA : CoefficientClosedStructure HA)
     rw [← cancel_epi tc.hom, Iso.hom_inv_id, htc]
     simp only [Category.assoc]
     rw [← CB.map_comp_assoc]
-    simp
+    simp [← prod_id]
   have hun : uB _ _ ≫ sto.inv.app (K, M) = μ.inv.app (K, M) ≫ Fo.map (uA K M) := by
     rw [← cancel_epi (μ.hom.app (K, M)), ← reassoc_of% (hunit K M)]
     simp

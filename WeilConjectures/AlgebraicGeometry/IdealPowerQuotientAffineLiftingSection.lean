@@ -57,8 +57,8 @@ theorem ideal_power_quotient_affine_lifting_section
       Function.Bijective ((cokernel.π (a n)).app W))
     (V : X.affineOpens) :
     ∀ s : Γ(F, U), ∃ (n : ℕ)
-      (φ : ((idealSheafPower ι n).1).over V.1 ⟶ (cokernel (a n)).over V.1),
-      ∀ (W : X.Opens) (hWU : W ≤ U) (hWV : W ≤ V.1),
+      (φ : ((idealSheafPower ι n).1).over V.val ⟶ (cokernel (a n)).over V.val),
+      ∀ (W : X.Opens) (hWU : W ≤ U) (hWV : W ≤ V.val),
         (cokernel.π (a n)).app W (F.presheaf.map (homOfLE hWU).op s) =
           φ.val.app (op (Over.mk (homOfLE hWV)))
             (((idealSheafPower ι n).1).presheaf.map (homOfLE hWU).op (one n)) := by
@@ -66,21 +66,21 @@ theorem ideal_power_quotient_affine_lifting_section
   obtain ⟨n, K, hP, hK, f, hf⟩ := ideal_power_affine_denominator_map
     ι F U hU A a hmono hqc hann hquot V s
   have := hP
-  let π : Γ(F, V.1) →ₗ[Γ(X, V.1)] Γ(cokernel (a n), V.1) :=
-    ((cokernel.π (a n)).val.app (op V.1)).hom
+  let π : Γ(F, V.val) →ₗ[Γ(X, V.val)] Γ(cokernel (a n), V.val) :=
+    ((cokernel.π (a n)).val.app (op V.val)).hom
   have hker : K ≤ LinearMap.ker π := by
     intro x hx
     obtain ⟨y, hy⟩ := hK hx
     change π x = 0
     rw [← hy]
-    have hz := congrArg (fun g : A n ⟶ cokernel (a n) => g.app V.1 y)
+    have hz := congrArg (fun g : A n ⟶ cokernel (a n) => g.app V.val y)
       (cokernel.condition (a n))
     exact hz
-  let q : (Γ(F, V.1) ⧸ K) →ₗ[Γ(X, V.1)] Γ(cokernel (a n), V.1) :=
+  let q : (Γ(F, V.val) ⧸ K) →ₗ[Γ(X, V.val)] Γ(cokernel (a n), V.val) :=
     K.liftQ π hker
   let g := q.comp f
-  have hg (W : X.Opens) (hWU : W ≤ U) (hWV : W ≤ V.1)
-      (b : Γ((idealSheafPower ι n).1, V.1)) :
+  have hg (W : X.Opens) (hWU : W ≤ U) (hWV : W ≤ V.val)
+      (b : Γ((idealSheafPower ι n).1, V.val)) :
       (cokernel (a n)).presheaf.map (homOfLE hWV).op (g b) =
         ((cokernel (a n)).smul (U := W) ((idealSheafPower ι n).2.val.app (op W)
           (((idealSheafPower ι n).1).presheaf.map (homOfLE hWV).op b))).asHom.hom
@@ -109,27 +109,27 @@ theorem ideal_power_quotient_affine_lifting_section
   let Q := cokernel (a n)
   let j := (idealSheafPower ι n).2
   let sQ : Γ(Q, U) := (cokernel.π (a n)).app U s
-  let app (W : X.Opens) (h : W ≤ V.1) : Γ(P, W) →ₗ[Γ(X, W)] Γ(Q, W) :=
+  let app (W : X.Opens) (h : W ≤ V.val) : Γ(P, W) →ₗ[Γ(X, W)] Γ(Q, W) :=
     (φ.val.app (op (Over.mk (homOfLE h)))).hom
-  change ∀ b : Γ(P, V.1), app V.1 (le_refl V.1) b = g b at hφV
-  have app_nat (W T : X.Opens) (hWV : W ≤ V.1) (hTW : T ≤ W) (b : Γ(P, W)) :
+  change ∀ b : Γ(P, V.val), app V.val (le_refl V.val) b = g b at hφV
+  have app_nat (W T : X.Opens) (hWV : W ≤ V.val) (hTW : T ≤ W) (b : Γ(P, W)) :
       app T (hTW.trans hWV) (P.presheaf.map (homOfLE hTW).op b) =
         Q.presheaf.map (homOfLE hTW).op (app W hWV b) := by
     exact congrArg (fun f => f b) (φ.val.naturality
       (Over.homMk (homOfLE hTW) : Over.mk (homOfLE (hTW.trans hWV)) ⟶
         Over.mk (homOfLE hWV)).op)
-  have hφ (W : X.Opens) (hWU : W ≤ U) (hWV : W ≤ V.1) (b : Γ(P, W)) :
+  have hφ (W : X.Opens) (hWU : W ≤ U) (hWV : W ≤ V.val) (b : Γ(P, W)) :
       app W hWV b =
         (Q.smul (U := W) (j.val.app (op W) b)).asHom.hom
           (Q.presheaf.map (homOfLE hWU).op sQ) := by
     apply TopCat.Presheaf.IsSheaf.section_ext (Modules.isSheaf Q)
     intro x hxW
-    obtain ⟨r, hrW, hxr⟩ := V.2.exists_basicOpen_le ⟨x, hxW⟩ (hWV hxW)
+    obtain ⟨r, hrW, hxr⟩ := V.property.exists_basicOpen_le ⟨x, hxW⟩ (hWV hxW)
     let D := X.basicOpen r
-    have hDV : D ≤ V.1 := X.basicOpen_le r
+    have hDV : D ≤ V.val := X.basicOpen_le r
     have hDU : D ≤ U := hrW.trans hWU
     let bD : Γ(P, D) := P.presheaf.map (homOfLE hrW).op b
-    obtain ⟨k, c, hc⟩ := Modules.exists_map_eq_pow_smul_of_isAffineOpen P V.2 r bD
+    obtain ⟨k, c, hc⟩ := Modules.exists_map_eq_pow_smul_of_isAffineOpen P V.property r bD
     change P.presheaf.map (homOfLE hDV).op c =
       X.presheaf.map (homOfLE hDV).op r ^ k • bD at hc
     refine ⟨D, hrW, hxr, ?_⟩
@@ -137,7 +137,7 @@ theorem ideal_power_quotient_affine_lifting_section
         (Q.smul (U := D) (j.val.app (op D)
           (P.presheaf.map (homOfLE hDV).op c))).asHom.hom
           (Q.presheaf.map (homOfLE hDU).op sQ) := by
-      rw [app_nat V.1 D (le_refl V.1) hDV, hφV]
+      rw [app_nat V.val D (le_refl V.val) hDV, hφV]
       exact hg D hDU hDV c
     have hu : IsUnit (X.presheaf.map (homOfLE hDV).op r ^ k) :=
       (X.toRingedSpace.isUnit_res_basicOpen r).pow k

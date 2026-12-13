@@ -360,9 +360,8 @@ private theorem unshiftedTransition_square (W : AlgebraicGeometry.Scheme.{t})
 
 attribute [local implicit_reducible] integralOperationsTensorLevel integralOperationsRestrict
   SheafOfModules.restrictScalars PresheafOfModules.restrictScalars
-  PresheafOfModules.restrictScalarsObj CategoryTheory.Functor.map₂HomologicalComplex
-  integralCoefficientCommRingSheaf completedIntegralCommRingSheafUnrestricted
-  integralCoefficientSheaf ModuleCat.restrictScalars
+  PresheafOfModules.restrictScalarsObj integralCoefficientCommRingSheaf
+  completedIntegralCommRingSheafUnrestricted integralCoefficientSheaf ModuleCat.restrictScalars
 
 private theorem unshiftedTransition_generator (W : AlgebraicGeometry.Scheme.{t})
     (r : ℤ) (n : ℕ)

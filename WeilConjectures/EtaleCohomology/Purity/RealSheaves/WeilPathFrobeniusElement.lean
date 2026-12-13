@@ -38,41 +38,41 @@ variable {K : Type u} [Field K] [Finite K] {C : Scheme.{u}} (p : C ⟶ Spec (.of
 inverse arithmetic Frobenius of `κ(x)‾` to the `[κ(x) : K]`-th power of the geometric
 Frobenius of `K̄`. -/
 theorem exists_ringEquiv_geometricFiberPointOfFinitePoint (x : C.finitePoints) :
-    haveI : Finite (C.residueField x.1) := x.2
+    haveI : Finite (C.residueField x.val) := x.property
     letI := Fintype.ofFinite K
-    ∃ j : AlgebraicClosure (C.residueField x.1) ≃+* AlgebraicClosure K,
+    ∃ j : AlgebraicClosure (C.residueField x.val) ≃+* AlgebraicClosure K,
       Spec.map (CommRingCat.ofHom j.toRingHom) ≫
-          Scheme.FiniteEtale.residueFieldPoint C x.1 =
+          Scheme.FiniteEtale.residueFieldPoint C x.val =
         p.geometricFiberPointOfFinitePoint x ≫ p.geometricFiberProj ∧
-      ∀ a, j ((Scheme.FiniteEtale.arithmeticFrobeniusAt x.1).symm a) =
+      ∀ a, j ((Scheme.FiniteEtale.arithmeticFrobeniusAt x.val).symm a) =
         (FiniteField.geometricFrobeniusAlgEquivOfAlgebraic K (AlgebraicClosure K) ^
-          p.degreeOver x.1) (j a) := by
+          p.degreeOver x.val) (j a) := by
   let := Fintype.ofFinite K
-  let := (p.residueFieldAlgebraMap x.1).toAlgebra
-  have : Finite (C.residueField x.1) := x.2
-  have : Module.Finite K (C.residueField x.1) := Module.Finite.of_finite
-  let ι : C.residueField x.1 →ₐ[K] AlgebraicClosure K := IsAlgClosed.lift
+  let := (p.residueFieldAlgebraMap x.val).toAlgebra
+  have : Finite (C.residueField x.val) := x.property
+  have : Module.Finite K (C.residueField x.val) := Module.Finite.of_finite
+  let ι : C.residueField x.val →ₐ[K] AlgebraicClosure K := IsAlgClosed.lift
   have hx : p.geometricFiberPointOfFinitePoint x ≫ p.geometricFiberProj =
-      Spec.map (CommRingCat.ofHom ι.toRingHom) ≫ C.fromSpecResidueField x.1 :=
-    p.geometricFiberPoint_comp_geometricFiberProj ι _ (p.specMap_residueFieldAlgebraMap x.1).symm
-  let : Algebra (C.residueField x.1) (AlgebraicClosure K) := ι.toRingHom.toAlgebra
-  have : IsScalarTower K (C.residueField x.1) (AlgebraicClosure K) :=
+      Spec.map (CommRingCat.ofHom ι.toRingHom) ≫ C.fromSpecResidueField x.val :=
+    p.geometricFiberPoint_comp_geometricFiberProj ι _ (p.specMap_residueFieldAlgebraMap x.val).symm
+  let : Algebra (C.residueField x.val) (AlgebraicClosure K) := ι.toRingHom.toAlgebra
+  have : IsScalarTower K (C.residueField x.val) (AlgebraicClosure K) :=
     IsScalarTower.of_algebraMap_eq fun c ↦ (ι.commutes c).symm
-  have : Algebra.IsAlgebraic (C.residueField x.1) (AlgebraicClosure K) :=
-    Algebra.IsAlgebraic.tower_top (K := K) (C.residueField x.1)
-  have : IsAlgClosure (C.residueField x.1) (AlgebraicClosure K) := ⟨inferInstance, inferInstance⟩
-  let j := IsAlgClosure.equiv (C.residueField x.1) (AlgebraicClosure (C.residueField x.1))
+  have : Algebra.IsAlgebraic (C.residueField x.val) (AlgebraicClosure K) :=
+    Algebra.IsAlgebraic.tower_top (K := K) (C.residueField x.val)
+  have : IsAlgClosure (C.residueField x.val) (AlgebraicClosure K) := ⟨inferInstance, inferInstance⟩
+  let j := IsAlgClosure.equiv (C.residueField x.val) (AlgebraicClosure (C.residueField x.val))
     (AlgebraicClosure K)
   refine ⟨j.toRingEquiv, ?_, fun a ↦ ?_⟩
   · rw [hx, Scheme.FiniteEtale.residueFieldPoint_eq, ← Category.assoc, ← Spec.map_comp]
     congr 2
     ext a
     exact j.commutes a
-  · have hcard : Nat.card (C.residueField x.1) = Fintype.card K ^ p.degreeOver x.1 := by
+  · have hcard : Nat.card (C.residueField x.val) = Fintype.card K ^ p.degreeOver x.val := by
       rw [← Nat.card_eq_fintype_card]
-      exact Module.natCard_eq_pow_finrank (K := K) (V := C.residueField x.1)
-    set b := (Scheme.FiniteEtale.arithmeticFrobeniusAt x.1).symm a
-    have hb : a = b ^ Nat.card (C.residueField x.1) := by
+      exact Module.natCard_eq_pow_finrank (K := K) (V := C.residueField x.val)
+    set b := (Scheme.FiniteEtale.arithmeticFrobeniusAt x.val).symm a
+    have hb : a = b ^ Nat.card (C.residueField x.val) := by
       rw [← Scheme.FiniteEtale.arithmeticFrobeniusAt_apply, AlgEquiv.apply_symm_apply]
     rw [FiniteField.geometricFrobeniusAlgEquivOfAlgebraic_eq_inv, inv_pow, AlgEquiv.aut_inv,
       AlgEquiv.eq_symm_apply, AlgEquiv.coe_pow,
@@ -123,15 +123,15 @@ variable {K : Type u} [Field K] [Finite K] {C : Scheme.{u}} {p : C ⟶ Spec (.of
 degree `m`, for a path `π : F_x̄ ≅ F_t`. -/
 noncomputable def frobeniusLoop (x : C.finitePoints)
     (π : fiber (p.geometricFiberPointOfFinitePoint x) ≅ fiber B.t) :
-    fiber B.t ≅ fiber (B.t ≫ (p.geometricGaloisFrobenius ^ p.degreeOver x.1).asIso.hom) :=
-  π.symm ≪≫ (fiberReparamIso (specGeometricFrobenius K ^ p.degreeOver x.1).asIso _).symm ≪≫
+    fiber B.t ≅ fiber (B.t ≫ (p.geometricGaloisFrobenius ^ p.degreeOver x.val).asIso.hom) :=
+  π.symm ≪≫ (fiberReparamIso (specGeometricFrobenius K ^ p.degreeOver x.val).asIso _).symm ≪≫
     eqToIso (congrArg fiber
       (p.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow x).symm) ≪≫
-    pullbackPathIso (p.geometricGaloisFrobenius ^ p.degreeOver x.1).asIso.hom π
+    pullbackPathIso (p.geometricGaloisFrobenius ^ p.degreeOver x.val).asIso.hom π
 
 /-- The endpoint `t ≫ Frᵐ` of the local Frobenius loop has the same image in `C₀` as `t`. -/
 lemma frobeniusLoop_comp_geometricFiberProj (x : C.finitePoints) :
-    (B.t ≫ (p.geometricGaloisFrobenius ^ p.degreeOver x.1).asIso.hom) ≫ p.geometricFiberProj =
+    (B.t ≫ (p.geometricGaloisFrobenius ^ p.degreeOver x.val).asIso.hom) ≫ p.geometricFiberProj =
       B.t ≫ p.geometricFiberProj := by
   rw [Category.assoc, Scheme.Hom.geometricGaloisFrobenius_pow_hom_comp_geometricFiberProj]
 
@@ -139,7 +139,7 @@ omit [IsCurve p] in
 /-- The image `x̄ ≫ proj` in `C₀` of the geometric point over `x` is fixed by `σᵐ`,
 `m = [κ(x) : K]`. -/
 lemma specGeometricFrobenius_pow_comp_geometricFiberPointOfFinitePoint (x : C.finitePoints) :
-    (specGeometricFrobenius K ^ p.degreeOver x.1).asIso.hom ≫
+    (specGeometricFrobenius K ^ p.degreeOver x.val).asIso.hom ≫
         p.geometricFiberPointOfFinitePoint x ≫ p.geometricFiberProj =
       p.geometricFiberPointOfFinitePoint x ≫ p.geometricFiberProj := by
   rw [← Category.assoc, ← p.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow,
@@ -152,7 +152,7 @@ lemma pullbackPathIso_frobeniusLoop (x : C.finitePoints)
     pullbackPathIso p.geometricFiberProj (B.frobeniusLoop x π) ≪≫
         eqToIso (congrArg fiber (B.frobeniusLoop_comp_geometricFiberProj x)) =
       (pullbackPathIso p.geometricFiberProj π).symm ≪≫
-        fiberPrecompIso _ (specGeometricFrobenius K ^ p.degreeOver x.1).asIso
+        fiberPrecompIso _ (specGeometricFrobenius K ^ p.degreeOver x.val).asIso
           (specGeometricFrobenius_pow_comp_geometricFiberPointOfFinitePoint x) ≪≫
         pullbackPathIso p.geometricFiberProj π := by
   rw [frobeniusLoop, pullbackPathIso_trans, pullbackPathIso_trans, pullbackPathIso_trans,
@@ -180,14 +180,14 @@ element at `x`. -/
 theorem isFrobeniusElement_downAut (x : C.finitePoints)
     (π : fiber (p.geometricFiberPointOfFinitePoint x) ≅ fiber B.t) :
     haveI := W.connectedSpace
-    haveI : Finite (C.residueField x.1) := x.2
-    IsFrobeniusElement W.basePoint W.fundamentalGroup x.1
+    haveI : Finite (C.residueField x.val) := x.property
+    IsFrobeniusElement W.basePoint W.fundamentalGroup x.val
       (B.downAut (B.frobeniusLoop x π) (B.frobeniusLoop_comp_geometricFiberProj x)) := by
   have := W.connectedSpace
-  have : Finite (C.residueField x.1) := x.2
+  have : Finite (C.residueField x.val) := x.property
   let := Fintype.ofFinite K
   obtain ⟨j, hj, hfrob⟩ := p.exists_ringEquiv_geometricFiberPointOfFinitePoint x
-  let τ₀ : fiber (residueFieldPoint C x.1) ≅
+  let τ₀ : fiber (residueFieldPoint C x.val) ≅
       fiber (p.geometricFiberPointOfFinitePoint x ≫ p.geometricFiberProj) :=
     fiberIsoOfIso (Scheme.Spec.mapIso j.toCommRingCatIso.op) hj
   refine ⟨τ₀ ≪≫ pullbackPathIso p.geometricFiberProj π ≪≫ B.path, fun P y ↦ ?_⟩
@@ -201,7 +201,7 @@ theorem isFrobeniusElement_downAut (x : C.finitePoints)
   rw [← Category.assoc, ← Category.assoc]
   congr 1
   change _ ≫ Spec.map (CommRingCat.ofHom j.toRingHom) = Spec.map (CommRingCat.ofHom j.toRingHom) ≫
-    Spec.map (CommRingCat.ofHom (arithmeticFrobeniusAt x.1).symm.toRingEquiv.toRingHom)
+    Spec.map (CommRingCat.ofHom (arithmeticFrobeniusAt x.val).symm.toRingEquiv.toRingHom)
   rw [specGeometricFrobenius_pow_hom, ← Spec.map_comp, ← Spec.map_comp]
   congr 1
   ext a

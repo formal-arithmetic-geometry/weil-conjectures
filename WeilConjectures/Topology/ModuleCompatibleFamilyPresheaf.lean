@@ -80,8 +80,8 @@ noncomputable abbrev openModuleFamilyComponent (V : Opens X) (i : I) (W : Opens 
 def openModuleFamilyEquiv (V : Opens X) :
     OpenModuleFamily X I U Fi V ≃
       (∀ t : Σ i : I, {W : Opens X // W ≤ U i ∧ W ≤ V},
-        openModuleFamilyComponent X I U Fi V t.1 t.2.1 t.2.2.1 t.2.2.2) where
-  toFun a t := a t.1 t.2.1 t.2.2.1 t.2.2.2
+        openModuleFamilyComponent X I U Fi V t.1 t.2.val t.2.property.1 t.2.property.2) where
+  toFun a t := a t.1 t.2.val t.2.property.1 t.2.property.2
   invFun a i W hi hWV := a ⟨i, W, hi, hWV⟩
   left_inv _ := rfl
   right_inv _ := rfl
@@ -135,9 +135,9 @@ noncomputable def coherentOpenModuleSubmodule (V : Opens X) :
 def coherentOpenModuleRestrict {V W : Opens X} (h : W ≤ V)
     (a : coherentOpenModuleSubmodule X I U Fi φij V) :
     coherentOpenModuleSubmodule X I U Fi φij W :=
-  ⟨fun i Z hi hZW => a.1 i Z hi (hZW.trans h),
-    ⟨fun i Z T hi hZW hTZ => a.2.1 i Z T hi (hZW.trans h) hTZ,
-      fun i j Z hi hj hZW => a.2.2 i j Z hi hj (hZW.trans h)⟩⟩
+  ⟨fun i Z hi hZW => a.val i Z hi (hZW.trans h),
+    ⟨fun i Z T hi hZW hTZ => a.property.1 i Z T hi (hZW.trans h) hTZ,
+      fun i j Z hi hj hZW => a.property.2 i j Z hi hj (hZW.trans h)⟩⟩
 
 /-- The compatible-family presheaf, before shrinking its section types. -/
 noncomputable def coherentOpenModulePresheaf :
@@ -153,9 +153,9 @@ noncomputable def coherentOpenModulePresheaf :
         apply Subtype.ext
         funext i Z hi hZW
         change ((moduleRings X).obj.map (homOfLE (hZW.trans (leOfHom f.unop))).op r)
-          • a.1 i Z hi _ =
+          • a.val i Z hi _ =
           ((moduleRings X).obj.map (homOfLE hZW).op ((moduleRings X).obj.map f r))
-          • a.1 i Z hi _
+          • a.val i Z hi _
         rw [← RingCat.comp_apply, ← Functor.map_comp]
         rfl }
   map_id V := by ext a; rfl

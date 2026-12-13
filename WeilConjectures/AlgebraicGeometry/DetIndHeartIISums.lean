@@ -97,12 +97,12 @@ theorem det_ind_heart_ii_sums
     IsGrothendieckAbelian.hasColimits _
   let : HasCoproducts.{u + 1} (Mod
       (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (coefficientHeartRingObj R) X)) := fun J ↦
+      (condensedRingObj (coefficientHeartRingObj R) X)) := .mk fun J ↦
     HasColimitsOfSize.has_colimits_of_shape (Discrete J)
   let : HasCoproducts.{u + 1} (DerivedCategory (Mod
       (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
       (condensedRingObj (coefficientHeartRingObj R) X))) :=
-    fun J ↦ inferInstance
+    .mk fun J ↦ inferInstance
   have hcompact0 :=
     DerivedCategory.compactFor_singleFunctor_of_homFactorsThroughFilteredColimits
       hcont (-q) B

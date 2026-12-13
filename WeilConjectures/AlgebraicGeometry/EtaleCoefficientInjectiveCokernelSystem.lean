@@ -79,7 +79,7 @@ theorem etale_coefficient_injective_cokernel_system
   let φR := fun {i j : I} (f : i ⟶ j) ↦
     (PreservesCokernel.iso (upperStar AddCommGrpCat.{u + 1} (D.map f.op)) (ai i)).hom ≫
       cokernel.map ((upperStar AddCommGrpCat.{u + 1} (D.map f.op)).map (ai i))
-        (ai j) (φ f) (ψ f) (ha i j f).symm
+        (ai j) (φ f) (ψ f) (ha i j f)
   have hb : ∀ (i j : I) (f : i ⟶ j),
       ψ f ≫ bi j = (upperStar AddCommGrpCat.{u + 1} (D.map f.op)).map (bi i) ≫ φR f := by
     intro i j f

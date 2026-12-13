@@ -206,7 +206,7 @@ theorem exists_hasDirectImageBaseChangeOnPlus_of_dense_smooth {n : ℕ}
       have hw' : w ∈ g ⁻¹ᵁ XU := by
         change g w ∈ XU
         rw [hw]
-        exact x.2
+        exact x.property
       refine ⟨⟨w, hw'⟩, XU.ι.isOpenEmbedding.injective ?_⟩
       rw [← Scheme.Hom.comp_apply, morphismRestrict_ι, Scheme.Hom.comp_apply]
       exact hw

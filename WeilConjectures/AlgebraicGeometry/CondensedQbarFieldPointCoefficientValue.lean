@@ -110,14 +110,14 @@ theorem condensedQbar_field_point_coefficient_value (ℓ : ℕ) [Fact ℓ.Prime]
       (Profinite.padicAlgClRingObj ℓ)).hom.app (op S)).hom (ULift.up a) =
     (A.obj.map (geometricFieldTestFinalMap X).op).hom
       ((inv (CondensedQbarGeometricEvaluation.fieldCoefficientIso K ℓ).hom.hom).hom
-        (ULift.up (a.1 default))) := by
+        (ULift.up (a.val default))) := by
   dsimp only
-  have h := point_coefficient_value ℓ K (a.1 default)
+  have h := point_coefficient_value ℓ K (a.val default)
   have ha : boundedConstant ℓ (Profinite.of (ULift.{u, 0} PUnit.{1}))
-      (a.1 default) = a := by
+      (a.val default) = a := by
     apply Subtype.ext
     apply ContinuousMap.ext
     intro x
-    exact congrArg a.1 (Subsingleton.elim default x)
+    exact congrArg a.val (Subsingleton.elim default x)
   simpa only [ha] using h
 end AlgebraicGeometry.ProEtale

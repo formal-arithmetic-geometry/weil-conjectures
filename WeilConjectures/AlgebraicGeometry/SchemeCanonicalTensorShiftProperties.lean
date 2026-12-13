@@ -38,7 +38,7 @@ private lemma independent_tensorRight_eq (P : CochainComplex.KFlat C) :
     Functor.CommShift₂.commShiftFlipObj (G := curriedTensor (DerivedCategory C))
       (h := .int) ((LKFlat C).obj P) =
       commShiftTensorRightQhObj ((HomotopyCategory.quotient C _).obj P.obj)
-        ((HomotopyCategory.kFlat_quotient_obj_iff _).2 P.2) := by
+        ((HomotopyCategory.kFlat_quotient_obj_iff _).2 P.property) := by
   exact commShiftTensorRight_eq C P
 
 private lemma independent_tensorRight_exact (K : DerivedCategory C) :
@@ -51,7 +51,7 @@ private lemma independent_tensorRight_exact (K : DerivedCategory C) :
   let P := (LKFlat C).objPreimage K
   have hP : (tensorRight ((LKFlat C).obj P)).IsTriangulated := by
     have h := isTriangulated_tensorRightQhObj ((HomotopyCategory.quotient C _).obj P.obj)
-      ((HomotopyCategory.kFlat_quotient_obj_iff _).2 P.2)
+      ((HomotopyCategory.kFlat_quotient_obj_iff _).2 P.property)
     rw [← independent_tensorRight_eq] at h
     exact h
   have : NatTrans.CommShift ((curriedTensor (DerivedCategory C)).flip.mapIso

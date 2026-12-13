@@ -207,7 +207,7 @@ theorem exists_marked_curve_diagram_restriction
     have he := congrArg (fun h : T' i ⟶ V ↦ h s) (pullback.condition (f := t i) (g := aV))
     change g (t i (aT i s)) ∈ U₀
     rw [show t i (aT i s) = aV (t' i s) from he]
-    exact (t' i s).2
+    exact (t' i s).property
   have hpfib (i : Fin n) : Smooth (p' i) ∧ IsProper (p' i) ∧
       ∀ s : T' i, GeometricallyConnected ((p' i).fiberToSpecResidueField s) ∧
         topologicalKrullDim ((p' i).fiber s) ≤ 1 := by
@@ -219,12 +219,12 @@ theorem exists_marked_curve_diagram_restriction
       Surjective (((Sigma.ι Y' i ≫ ν') ⁻¹ᵁ W').ι ≫ j' i ≫ p' i) := by
     refine ⟨fun s ↦ ?_⟩
     obtain ⟨y, hy⟩ := (hgood i (aT i s) (hpoint i s)).2.2
-    obtain ⟨y', hya, hys⟩ := Scheme.exists_preimage_of_isPullback (hjp i) y.1 s hy
+    obtain ⟨y', hya, hys⟩ := Scheme.exists_preimage_of_isPullback (hjp i) y.val s hy
     have hymem : y' ∈ (Sigma.ι Y' i ≫ ν') ⁻¹ᵁ W' := by
       change ((Sigma.ι Y' i ≫ ν') ≫ aX) y' ∈ W
       simp only [ν', Sigma.ι_comp_desc]
       rw [(Hνi i).w.symm]
-      have hyW : (Sigma.ι Y i ≫ ν) y.1 ∈ W := y.2
+      have hyW : (Sigma.ι Y i ≫ ν) y.val ∈ W := y.property
       simpa only [Scheme.Hom.comp_apply, hya] using hyW
     exact ⟨⟨y', hymem⟩, hys⟩
   have hjp' (i : Fin n) : Smooth (j' i ≫ p' i) ∧ Surjective (j' i ≫ p' i) := by
@@ -232,7 +232,7 @@ theorem exists_marked_curve_diagram_restriction
     have : Smooth (p' i) := (hp' i).1
     refine ⟨inferInstance, ⟨fun s ↦ ?_⟩⟩
     obtain ⟨y, hy⟩ := (hmark i).surj s
-    exact ⟨y.1, hy⟩
+    exact ⟨y.val, hy⟩
   have hthick : IsThickening (pullback.snd ν' W'.ι) := by
     have hc : IsClosedImmersion (ν ∣_ W) := by
       have : IsClosedImmersion (pullback.snd ν W.ι) := hW.1

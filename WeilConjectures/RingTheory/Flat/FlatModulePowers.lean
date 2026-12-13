@@ -125,42 +125,42 @@ theorem flat_of_flat_quotients_powers {R : Type u} {S : Type v} {M : Type w}
       exact hx
     obtain ⟨s, hs⟩ := (IsLocalizedModule.eq_zero_iff q.primeCompl
       (TensorProduct.AlgebraTensorModule.rTensor R R ℓ)).mp hx'
-    have hxs : J.subtype.lTensor M (s.1 • x) = 0 := by
-      change TensorProduct.AlgebraTensorModule.lTensor S M J.subtype (s.1 • x) = 0
-      change s.1 • TensorProduct.AlgebraTensorModule.lTensor S M J.subtype x = 0 at hs
+    have hxs : J.subtype.lTensor M (s.val • x) = 0 := by
+      change TensorProduct.AlgebraTensorModule.lTensor S M J.subtype (s.val • x) = 0
+      change s.val • TensorProduct.AlgebraTensorModule.lTensor S M J.subtype x = 0 at hs
       rwa [map_smul]
     have : Module.Finite R J := IsNoetherian.finite R J
     have : Module.Finite S (TensorProduct R M J) :=
       Module.Finite.equiv (TensorProduct.AlgebraTensorModule.cancelBaseChange R S S M J)
-    have hmem : s.1 • x ∈
+    have hmem : s.val • x ∈
         (⨅ n : ℕ, I.map (algebraMap R S) ^ n • ⊤ : Submodule S (TensorProduct R M J)) := by
       rw [Submodule.mem_iInf]
       intro n
       rw [← Ideal.map_pow]
-      refine Submodule.smul_induction_on (hker J (s.1 • x) hxs n)
+      refine Submodule.smul_induction_on (hker J (s.val • x) hxs n)
         (fun r hr y _ ↦ ?_) (fun _ _ ↦ Submodule.add_mem _)
       rw [← algebraMap_smul S r y]
       exact Submodule.smul_mem_smul (Ideal.mem_map_of_mem _ hr) trivial
     obtain ⟨r, hr⟩ := ((I.map (algebraMap R S)).mem_iInf_smul_pow_eq_bot_iff
-      (s.1 • x)).mp hmem
-    have ht : 1 - r.1 ∉ q := by
+      (s.val • x)).mp hmem
+    have ht : 1 - r.val ∉ q := by
       intro ht
       have hone : (1 : S) ∈ q := by
-        have := q.add_mem ht (hIq r.2)
+        have := q.add_mem ht (hIq r.property)
         simpa using this
       exact (Ideal.IsPrime.ne_top inferInstance) (q.eq_top_of_isUnit_mem hone isUnit_one)
-    have hzero : (1 - r.1) • (s.1 • x) = 0 := by
+    have hzero : (1 - r.val) • (s.val • x) = 0 := by
       rw [sub_smul, one_smul, hr, sub_self]
     apply (IsLocalizedModule.eq_zero_iff q.primeCompl
       (TensorProduct.AlgebraTensorModule.rTensor R J ℓ)).mpr
-    exact ⟨⟨(1 - r.1) * s.1, q.primeCompl.mul_mem ht s.2⟩, by
+    exact ⟨⟨(1 - r.val) * s.val, q.primeCompl.mul_mem ht s.property⟩, by
       simpa only [Submonoid.smul_def, mul_smul] using hzero⟩
   refine ⟨hloc, ?_⟩
   intro _ hI
   let q := IsLocalRing.maximalIdeal S
   let := hloc q hI
   let : IsLocalizedModule q.primeCompl (LinearMap.id : M →ₗ[S] M) :=
-    { map_units := fun s ↦ (IsLocalRing.notMem_maximalIdeal.mp s.2).map
+    { map_units := fun s ↦ (IsLocalRing.notMem_maximalIdeal.mp s.property).map
         (algebraMap S (Module.End S M))
       surj := fun m ↦ ⟨⟨m, 1⟩, one_smul _ _⟩
       exists_of_eq := fun h ↦ ⟨1, by simpa using h⟩ }

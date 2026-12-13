@@ -399,9 +399,9 @@ theorem normed_coefficient_realization (ℓ : ℕ) [Fact ℓ.Prime]
       sE.hom = condenseMap σ.toRingHom _hσ ∧
       sA.hom = condenseMap τ.toRingHom _hτ ∧
       condenseMap (Padic.coefficientExtensionIntegers ℓ E).subtype
-          continuous_subtype_val ≫ sE.hom =
+          continuous_subtypeVal ≫ sE.hom =
         sA.hom ≫ condenseMap (Padic.coefficientExtensionIntegers ℓ E').subtype
-          continuous_subtype_val ∧
+          continuous_subtypeVal ∧
       IsCoefficientTransport sE ∧ IsCoefficientTransport sA := by
   let : IsAlgClosed Ω := IsAlgClosure.isAlgClosed ℚ_[ℓ]
   let i : E →ₐ[ℚ_[ℓ]] Ω := IsAlgClosed.lift

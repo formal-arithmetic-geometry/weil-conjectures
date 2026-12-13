@@ -32,7 +32,7 @@ namespace AlgebraicGeometry.Scheme
 private theorem descent_split_ι_clopen (T : Scheme.{u}) (d : ℕ) (i : Fin d) :
     IsClopen (Set.range (Sigma.ι (fun _ : Fin d ↦ T) i)) := by
   have hc : (Set.range (Sigma.ι (fun _ : Fin d ↦ T) i))ᶜ =
-      ⋃ j : {j : Fin d // j ≠ i}, Set.range (Sigma.ι (fun _ : Fin d ↦ T) j.1) := by
+      ⋃ j : {j : Fin d // j ≠ i}, Set.range (Sigma.ι (fun _ : Fin d ↦ T) j.val) := by
     ext z
     constructor
     · intro hz
@@ -44,7 +44,7 @@ private theorem descent_split_ι_clopen (T : Scheme.{u}) (d : ℕ) (i : Fin d) :
     · intro hz hi
       obtain ⟨j, y, hy⟩ := Set.mem_iUnion.mp hz
       obtain ⟨w, hw⟩ := hi
-      exact j.2 (congrArg Sigma.fst
+      exact j.property (congrArg Sigma.fst
         ((sigmaι_eq_iff (fun _ : Fin d ↦ T) _ _ _ _).mp (hy.trans hw.symm)))
   refine ⟨?_, IsOpenImmersion.isOpen_range _⟩
   rw [← isOpen_compl_iff, hc]

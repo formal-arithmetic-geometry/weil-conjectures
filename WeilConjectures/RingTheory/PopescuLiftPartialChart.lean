@@ -247,7 +247,7 @@ theorem partial_chart_fibre_dimension [Algebra R Cbar]
   let qF : PrimeSpectrum T := PrimeSpectrum.preimageEquivFiber R S p ⟨q', rfl⟩
   let t : T := Algebra.TensorProduct.includeRight (R := R) (A := B) s
   have ht : t ∉ qF.asIdeal := by
-    have he := congrArg (fun x ↦ x.1.asIdeal)
+    have he := congrArg (fun x ↦ x.val.asIdeal)
       ((PrimeSpectrum.preimageEquivFiber R S p).symm_apply_apply ⟨q', rfl⟩)
     change Ideal.comap Algebra.TensorProduct.includeRight.toRingHom qF.asIdeal =
       q'.asIdeal at he
@@ -270,7 +270,7 @@ theorem partial_chart_fibre_dimension [Algebra R Cbar]
     (d.E k).card).2 (d.n - (d.E k).card) ⟨bC⟩
   let : Algebra P L := model.toRingHom.toAlgebra
   have : IsScalarTower B P L := IsScalarTower.of_algHom model.toAlgHom
-  let modelP : P ≃ₐ[P] L := AlgEquiv.ofRingEquiv (f := model.toRingEquiv) (fun _ ↦ rfl)
+  let modelP : P ≃ₐ[P] L := AlgEquiv.ofCommutes (e := model.toRingEquiv) (fun _ ↦ rfl)
   have : FormallyEtale P L := FormallyEtale.of_equiv modelP
   let bL := (bP.baseChange L).map
     (KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale B P L)
@@ -314,7 +314,7 @@ theorem partial_chart_flat [Algebra R Cbar] [IsNoetherianRing R]
     (Localization.AtPrime q'.asIdeal) (d.chartLocal k q) e.toRingEquiv
     (e.toRingEquiv.map_primeCompl_comap_eq (d.chartPrime k q).asIdeal)
   let eA : Localization.AtPrime q'.asIdeal ≃ₐ[R] d.chartLocal k q :=
-    AlgEquiv.ofRingEquiv (f := el) fun r ↦ by
+    AlgEquiv.ofCommutes (e := el) fun r ↦ by
       dsimp only [el]
       rw [IsScalarTower.algebraMap_apply R (d.finiteChartAlgebra k)
         (Localization.AtPrime q'.asIdeal), IsLocalization.ringEquivOfRingEquiv_eq]

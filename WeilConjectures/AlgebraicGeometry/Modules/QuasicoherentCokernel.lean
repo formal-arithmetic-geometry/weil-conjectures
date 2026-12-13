@@ -60,14 +60,14 @@ theorem isQuasicoherent_cokernel {M N : X.Modules}
     [SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) N] (φ : M ⟶ N) :
     SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) (cokernel φ) := by
   refine isQuasicoherent_of_iSup_opensRange_eq_top (cokernel φ)
-    (fun U : {U : X.Opens // IsAffineOpen U} ↦ U.2.fromSpec) iSup_opensRange_fromSpec_eq_top
+    (fun U : {U : X.Opens // IsAffineOpen U} ↦ U.property.fromSpec) iSup_opensRange_fromSpec_eq_top
     fun U ↦ ?_
-  have : IsIso (M.restrict U.2.fromSpec).fromTildeΓ := isIso_fromTildeΓ_of_isQuasicoherent _
-  have : IsIso (N.restrict U.2.fromSpec).fromTildeΓ := isIso_fromTildeΓ_of_isQuasicoherent _
-  have : IsIso (cokernel ((restrictFunctor U.2.fromSpec).map φ)).fromTildeΓ :=
+  have : IsIso (M.restrict U.property.fromSpec).fromTildeΓ := isIso_fromTildeΓ_of_isQuasicoherent _
+  have : IsIso (N.restrict U.property.fromSpec).fromTildeΓ := isIso_fromTildeΓ_of_isQuasicoherent _
+  have : IsIso (cokernel ((restrictFunctor U.property.fromSpec).map φ)).fromTildeΓ :=
     isIso_fromTildeΓ_cokernel _
-  let e := PreservesCokernel.iso (restrictFunctor U.2.fromSpec) φ
-  haveI : IsIso (C := SheafOfModules.{u} (Spec Γ(X, U.1)).ringCatSheaf) e.inv :=
+  let e := PreservesCokernel.iso (restrictFunctor U.property.fromSpec) φ
+  haveI : IsIso (C := SheafOfModules.{u} (Spec Γ(X, U.val)).ringCatSheaf) e.inv :=
     (inferInstance : IsIso e.inv)
   exact (presentationOfIsIsoFromTildeΓ _).ofIsIso e.inv
 
@@ -83,25 +83,29 @@ theorem isFinitePresentation_cokernel [IsLocallyNoetherian X] {M N : X.Modules}
     SheafOfModules.IsFinitePresentation (R := X.ringCatSheaf) (cokernel φ) := by
   have := isQuasicoherent_cokernel φ
   have hfin (U : {U : X.Opens // IsAffineOpen U}) :
-      Module.Finite Γ(X, U.1) Γ((cokernel φ).restrict U.2.fromSpec, ⊤) := by
-    have : IsIso (M.restrict U.2.fromSpec).fromTildeΓ := isIso_fromTildeΓ_of_isQuasicoherent _
-    have : IsIso (N.restrict U.2.fromSpec).fromTildeΓ := isIso_fromTildeΓ_of_isQuasicoherent _
-    have := finite_sections_of_isFinitePresentation (N.restrict U.2.fromSpec)
-      (isAffineOpen_top (Spec Γ(X, U.1)))
-    have hN := finite_sections_top_of_finite (N.restrict U.2.fromSpec)
-    let φ' := (restrictFunctor U.2.fromSpec).map φ
+      Module.Finite Γ(X, U.val) Γ((cokernel φ).restrict U.property.fromSpec, ⊤) := by
+    have : IsIso (M.restrict U.property.fromSpec).fromTildeΓ := isIso_fromTildeΓ_of_isQuasicoherent
+        _
+    have : IsIso (N.restrict U.property.fromSpec).fromTildeΓ := isIso_fromTildeΓ_of_isQuasicoherent
+        _
+    have := finite_sections_of_isFinitePresentation (N.restrict U.property.fromSpec)
+      (isAffineOpen_top (Spec Γ(X, U.val)))
+    have hN := finite_sections_top_of_finite (N.restrict U.property.fromSpec)
+    let φ' := (restrictFunctor U.property.fromSpec).map φ
     let Q := cokernel (moduleSpecΓFunctor.map φ')
-    have : Module.Finite Γ(X, U.1) Q := by
-      have : Module.Finite Γ(X, U.1) (moduleSpecΓFunctor.obj (N.restrict U.2.fromSpec)) := hN
+    have : Module.Finite Γ(X, U.val) Q := by
+      have : Module.Finite Γ(X, U.val) (moduleSpecΓFunctor.obj (N.restrict U.property.fromSpec)) :=
+          hN
       exact Module.Finite.of_surjective (cokernel.π (moduleSpecΓFunctor.map φ')).hom
         ((ModuleCat.epi_iff_surjective _).mp inferInstance)
-    let e : Q ≅ moduleSpecΓFunctor.obj ((cokernel φ).restrict U.2.fromSpec) :=
+    let e : Q ≅ moduleSpecΓFunctor.obj ((cokernel φ).restrict U.property.fromSpec) :=
       tilde.isoTop Q ≪≫ moduleSpecΓFunctor.mapIso
-        (tildeCokernelIso φ' ≪≫ (PreservesCokernel.iso (restrictFunctor U.2.fromSpec) φ).symm)
+        (tildeCokernelIso φ' ≪≫ (PreservesCokernel.iso (restrictFunctor U.property.fromSpec)
+            φ).symm)
     exact Module.Finite.equiv e.toLinearEquiv
   choose P hP using fun U : {U : X.Opens // IsAffineOpen U} ↦
-    have := IsLocallyNoetherian.component_noetherian ⟨U.1, U.2⟩
-    exists_presentation_isFinite (R := Γ(X, U.1)) ((cokernel φ).restrict U.2.fromSpec)
+    have := IsLocallyNoetherian.component_noetherian ⟨U.val, U.property⟩
+    exists_presentation_isFinite (R := Γ(X, U.val)) ((cokernel φ).restrict U.property.fromSpec)
   exact isFinitePresentation_of_iSup_opensRange_eq_top (cokernel φ) _
     iSup_opensRange_fromSpec_eq_top P
 

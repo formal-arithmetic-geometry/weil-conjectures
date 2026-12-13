@@ -42,12 +42,12 @@ lemma finite_Iic (b : FiniteGaloisIntermediateField L Ω) : (Set.Iic b).Finite :
     Field.finite_intermediateField_of_exists_primitive_element L b
       (Field.exists_primitive_element L b)
   refine Set.finite_coe_iff.1 (Finite.of_injective
-    (fun k : Set.Iic b ↦ IntermediateField.restrict (F := k.1.toIntermediateField) k.2) ?_)
+    (fun k : Set.Iic b ↦ IntermediateField.restrict (F := k.val.toIntermediateField) k.property) ?_)
   intro k k' hkk'
   apply Subtype.ext
   apply val_injective
-  rw [← lift_restrict (F := k.1.toIntermediateField) k.2,
-    ← lift_restrict (F := k'.1.toIntermediateField) k'.2]
+  rw [← lift_restrict (F := k.val.toIntermediateField) k.property,
+    ← lift_restrict (F := k'.val.toIntermediateField) k'.property]
   exact congrArg lift hkk'
 
 /-- The finite Galois subextensions of a Galois extension form a locally finite order. -/
@@ -89,7 +89,7 @@ omit [IsGalois L Ω] in
 lemma fixingSubgroup_bot :
     (⊥ : FiniteGaloisIntermediateField L Ω).toIntermediateField.fixingSubgroup = ⊤ :=
   top_le_iff.1 fun σ _ x ↦ by
-    obtain ⟨y, hy⟩ := IntermediateField.mem_bot.1 x.2
+    obtain ⟨y, hy⟩ := IntermediateField.mem_bot.1 x.property
     rw [AlgEquiv.smul_def, ← hy, AlgEquiv.commutes]
 
 /-- The image `N j k` of `Gal(Ω/k)` in `Gal(j/L)` under restriction. -/
@@ -151,7 +151,7 @@ lemma bijective_restrictNormalHom_mul {j k : FiniteGaloisIntermediateField L Ω}
       have e : (r (c a'))⁻¹ * r (c a) = n' * (n : j ≃ₐ[L] j)⁻¹ := by
         rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ← h, mul_inv_cancel_right]
       rw [map_mul, map_inv, e]
-      exact mul_mem n'.2 (inv_mem n.2)
+      exact mul_mem n'.property (inv_mem n.property)
     have h1 := mem_fixingSubgroup_of_mem_restrictFixingSubgroup hkj hmem
     rw [fixingSubgroup_eq_ker, MonoidHom.mem_ker, map_mul, map_inv, hc, hc, inv_mul_eq_one] at h1
     subst h1

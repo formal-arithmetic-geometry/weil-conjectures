@@ -77,21 +77,21 @@ section modules on a specified affine covering. No finiteness or descent is asse
 theorem affine_cover_module_tensor_flat_criterion
     (A T : CommRingCat.{u}) {X Y : Scheme.{u}} (f : X ⟶ Spec A)
     (M : X.Modules) [M.IsQuasicoherent]
-    {n : ℕ} (U : Fin n → X.affineOpens) (hcover : ∀ x : X, ∃ b, x ∈ (U b).1)
+    {n : ℕ} (U : Fin n → X.affineOpens) (hcover : ∀ x : X, ∃ b, x ∈ (U b).val)
     (q : A ⟶ T) (p : Y ⟶ Spec A) (e : Y ≅ Spec T)
     (he : e.hom ≫ Spec.map q = p) :
     let a := fun b ↦ ((Scheme.ΓSpecIso A).inv ≫
-      f.appLE ⊤ (U b).1 (by simp)).hom
+      f.appLE ⊤ (U b).val (by simp)).hom
     Scheme.Modules.IsFlatOver
       ((Scheme.Modules.tensorPullback (pullback.fst f p)).obj M) (pullback.snd f p) ↔
-    (∀ b, letI : Module (A : Type u) Γ(M, (U b).1) := Module.compHom _ (a b)
+    (∀ b, letI : Module (A : Type u) Γ(M, (U b).val) := Module.compHom _ (a b)
       letI : Algebra (A : Type u) (T : Type u) := q.hom.toAlgebra
       letI : Algebra (A : Type u) ((T : Type u) ⊗[(A : Type u)] (A : Type u)) :=
         Algebra.TensorProduct.rightAlgebra
       letI : Module (A : Type u) ((T : Type u) ⊗[(A : Type u)] (A : Type u)) :=
         Algebra.toModule
       Module.Flat ((T : Type u) ⊗[(A : Type u)] (A : Type u))
-        (((T : Type u) ⊗[(A : Type u)] (A : Type u)) ⊗[(A : Type u)] Γ(M, (U b).1))) := by
+        (((T : Type u) ⊗[(A : Type u)] (A : Type u)) ⊗[(A : Type u)] Γ(M, (U b).val))) := by
   classical
   dsimp only
   let a := pullback.fst f p
@@ -104,10 +104,10 @@ theorem affine_cover_module_tensor_flat_criterion
       (E.app M).symm (Scheme.Modules.isQuasicoherent_pullback a M)
   constructor
   · intro hflat i
-    let : Module (A : Type u) Γ(M, (U i).1) := Module.compHom _
-      (((Scheme.ΓSpecIso A).inv ≫ f.appLE ⊤ (U i).1 (by simp)).hom)
+    let : Module (A : Type u) Γ(M, (U i).val) := Module.compHom _
+      (((Scheme.ΓSpecIso A).inv ≫ f.appLE ⊤ (U i).val (by simp)).hom)
     let : Algebra (A : Type u) (T : Type u) := q.hom.toAlgebra
-    apply (flat_tensor_right_unit_iff (A : Type u) (T : Type u) Γ(M, (U i).1)).mpr
+    apply (flat_tensor_right_unit_iff (A : Type u) (T : Type u) Γ(M, (U i).val)).mpr
     apply (affine_pullback_chart_tensor_flat_iff_stalks A T f M (U i) q p e he).mpr
     intro z _
     let := (b.stalkMap z).hom.toAlgebra
@@ -116,11 +116,11 @@ theorem affine_cover_module_tensor_flat_criterion
     apply relative_flat_of_stalks b G
     intro z
     obtain ⟨i, hi⟩ := hcover (a z)
-    let : Module (A : Type u) Γ(M, (U i).1) := Module.compHom _
-      (((Scheme.ΓSpecIso A).inv ≫ f.appLE ⊤ (U i).1 (by simp)).hom)
+    let : Module (A : Type u) Γ(M, (U i).val) := Module.compHom _
+      (((Scheme.ΓSpecIso A).inv ≫ f.appLE ⊤ (U i).val (by simp)).hom)
     let : Algebra (A : Type u) (T : Type u) := q.hom.toAlgebra
-    have ht : Module.Flat (T : Type u) ((T : Type u) ⊗[(A : Type u)] Γ(M, (U i).1)) :=
-      (flat_tensor_right_unit_iff (A : Type u) (T : Type u) Γ(M, (U i).1)).mp (hflat i)
+    have ht : Module.Flat (T : Type u) ((T : Type u) ⊗[(A : Type u)] Γ(M, (U i).val)) :=
+      (flat_tensor_right_unit_iff (A : Type u) (T : Type u) Γ(M, (U i).val)).mp (hflat i)
     exact (affine_pullback_chart_tensor_flat_iff_stalks A T f M (U i) q p e he).mp ht z hi
 
 end AlgebraicGeometry

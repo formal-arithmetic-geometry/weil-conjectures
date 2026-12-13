@@ -151,7 +151,7 @@ private theorem finite_of_finite_source_restrict
     IsFinite (f ∣_ V) := by
   let i := U.ι ∣_ (f ⁻¹ᵁ V)
   have hi : Surjective i := ⟨fun x ↦ by
-    refine ⟨⟨⟨x.1, hle x.2⟩, x.2⟩, ?_⟩
+    refine ⟨⟨⟨x.val, hle x.property⟩, x.property⟩, ?_⟩
     apply Subtype.ext
     exact morphismRestrict_base_coe U.ι (f ⁻¹ᵁ V) _⟩
   have : IsIso i := (isIso_iff_isOpenImmersion_and_surjective i).mpr ⟨inferInstance, hi⟩
@@ -191,12 +191,12 @@ private theorem generic_finite_neighborhood
     apply mem_genericPoints_iff_forall_specializes.mpr
     intro y hy
     apply Subtype.ext
-    exact mem_genericPoints_iff_forall_specializes.mp hη y.1
+    exact mem_genericPoints_iff_forall_specializes.mp hη y.val
       (hy.map V₀.ι.continuous)
   have hf₀ : ((f ∣_ V₀) ⁻¹' {η₀}).Finite := by
     apply (hf.preimage (f ⁻¹ᵁ V₀).ι.isOpenEmbedding.injective.injOn).subset
     intro x hx
-    change f x.1 = η
+    change f x.val = η
     have he := congrArg Subtype.val hx
     exact (morphismRestrict_base_coe f V₀ x).symm.trans he
   obtain ⟨W, hW, hfin⟩ := generic_finite_neighborhood_affine_target (f ∣_ V₀) hη₀ hf₀
@@ -246,6 +246,6 @@ theorem Scheme.Hom.exists_dense_open_isFinite_of_finite_generic_fibers
       apply (MorphismProperty.arrow_mk_iso_iff (P := @IsFinite)
         (morphismRestrictRestrict f V (V.ι ⁻¹ᵁ U i))).mpr
       rw [he]
-      exact i.2
+      exact i.property
 
 end AlgebraicGeometry

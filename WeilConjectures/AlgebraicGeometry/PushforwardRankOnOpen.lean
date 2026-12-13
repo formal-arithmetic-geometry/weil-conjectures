@@ -194,7 +194,7 @@ theorem isFiniteLocallyFreeOfRank_pushforward_unit_over {X Y : Scheme.{u}} (f : 
   have hr : ∀ y : U, (f ∣_ U).finrank y = n := by
     intro y
     exact (Hom.finrank_of_isPullback _ _ f U.ι
-      (isPullback_morphismRestrict f U).flip y).trans (h y.1 y.2)
+      (isPullback_morphismRestrict f U).flip y).trans (h y.val y.property)
   have := rank_pushforward_unit (f ∣_ U) n hr
   obtain ⟨e⟩ := pushforward_restrict_iso f U (SheafOfModules.unit X.ringCatSheaf)
   have e' := e ≪≫ (pushforward (f ∣_ U)).mapIso (restrictUnitIso (f ⁻¹ᵁ U).ι)

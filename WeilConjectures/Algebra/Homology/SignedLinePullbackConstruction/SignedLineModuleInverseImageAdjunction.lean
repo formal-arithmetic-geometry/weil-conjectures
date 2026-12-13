@@ -10,6 +10,7 @@ public import WeilConjectures.CategoryTheory.SignedLinePullbackConstruction.Shea
 import WeilConjectures.Algebra.Homology.SignedLinePullbackConstruction.SignedLineModuleInverseImageActionOfPresentations
 import WeilConjectures.CategoryTheory.SignedLinePullbackConstruction.SignedLineSheafPullbackForgetComparison
 import all WeilConjectures.AlgebraicGeometry.EtaleInverseImageModuleAdjunction
+public import Mathlib.CategoryTheory.Functor.KanExtension.Preserves
 /-! # Restricting the abelian inverse-image adjunction to modules
 
 ## References

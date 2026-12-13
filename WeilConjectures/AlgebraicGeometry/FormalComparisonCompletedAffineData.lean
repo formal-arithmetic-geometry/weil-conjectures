@@ -70,15 +70,15 @@ theorem formalComparison_completed_affine_data
       adj.unit.app (G.obj.obj (op n)) ≫
         (Scheme.Modules.pushforward f).map (β.hom.app (op n)))
     (U : Y.affineOpens)
-    [IsNoetherianRing (AdicCompletion (J.ideal U) Γ(Y, U.1))] :
-    let B := Γ(Y, U.1)
+    [IsNoetherianRing (AdicCompletion (J.ideal U) Γ(Y, U.val))] :
+    let B := Γ(Y, U.val)
     let R := AdicCompletion (J.ideal U) B
     let S := Spec (CommRingCat.of R)
     let I := (J.ideal U).map (algebraMap B R)
     let J₀ := Scheme.IdealSheafData.ofIdealTop
       (I.map (Scheme.ΓSpecIso (CommRingCat.of R)).inv.hom)
     let g : S ⟶ Y := Spec.map (CommRingCat.ofHom (algebraMap B R)) ≫
-      U.2.isoSpec.inv ≫ U.1.ι
+      U.property.isoSpec.inv ≫ U.val.ι
     let Z := pullback f g
     let p : Z ⟶ S := pullback.snd f g
     ∃ (adjR : Scheme.Modules.tensorPullback p ⊣ Scheme.Modules.pushforward p)
@@ -108,14 +108,14 @@ theorem formalComparison_completed_affine_data
         α₀.hom ≫ δ.hom = eqToHom hG ≫
           Functor.whiskerRight α.hom (Scheme.Modules.tensorPullback g) := by
   classical
-  let B := Γ(Y, U.1)
+  let B := Γ(Y, U.val)
   let R := AdicCompletion (J.ideal U) B
   let S := Spec (CommRingCat.of R)
   let I := (J.ideal U).map (algebraMap B R)
   let J₀ := Scheme.IdealSheafData.ofIdealTop
     (I.map (Scheme.ΓSpecIso (CommRingCat.of R)).inv.hom)
   let g : S ⟶ Y := Spec.map (CommRingCat.ofHom (algebraMap B R)) ≫
-    U.2.isoSpec.inv ≫ U.1.ι
+    U.property.isoSpec.inv ≫ U.val.ι
   let Z := pullback f g
   let p : Z ⟶ S := pullback.snd f g
   change ∃ (adjR : Scheme.Modules.tensorPullback p ⊣ Scheme.Modules.pushforward p)

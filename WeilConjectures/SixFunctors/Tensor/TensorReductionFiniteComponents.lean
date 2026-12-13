@@ -90,7 +90,7 @@ private theorem conjugate_map
   rw [← h, ← e.inv.naturality_assoc]
   simp only [Iso.inv_hom_id_app, Category.comp_id]
 
-attribute [local implicit_reducible] Functor.ofOpSequence Functor.ofSequence
+attribute [local implicit_reducible] Functor.ofOpSequence
 attribute [local irreducible] coefficientTotalTensor coefficientSequenceEvaluation
   SheafOfModules.systemSequenceEvaluation pullbackTensorOrdinaryReduction
 

@@ -164,7 +164,7 @@ theorem bijOn_geometricPointsToPoints_torsionBy [IsAlgClosed Ω] (hℓ : (ℓ : 
     ((Nat.card_congr e'.toEquiv).trans (Nat.card_congr e.toEquiv).symm).le
   intro y hy
   obtain ⟨x, hx⟩ := hbij.2 ⟨y, hy⟩
-  exact ⟨x, x.2, congrArg Subtype.val hx⟩
+  exact ⟨x, x.property, congrArg Subtype.val hx⟩
 
 /-- The Tate module does not change under extension of the algebraically closed field.
 

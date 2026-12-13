@@ -130,7 +130,7 @@ theorem exists_continuousMonoidHom_zmod [IsAlgClosed Ω] {N : ℕ} (hN : N ≠ 0
     · apply Subtype.val_injective
       rw [AlgEquiv.restrictNormalHom_apply, AlgEquiv.coe_pow,
         coe_frobeniusAlgEquivOfAlgebraic_iterate]
-      simp [h y ((hmem y).1 y.2)]
+      simp [h y ((hmem y).1 y.property)]
   refine ⟨⟨χ, ?_⟩, hχ⟩
   refine continuous_of_continuousAt_one χ ?_
   rw [ContinuousAt, map_one, nhds_discrete (Multiplicative (ZMod N)), Filter.tendsto_pure]
@@ -169,7 +169,7 @@ theorem exists_isEllAdicQuotient [IsAlgClosed Ω] [Algebra.IsAlgebraic k Ω] (�
       ZMod.cast_natCast (pow_dvd_pow ℓ (Nat.le_add_right n 1))]
   set χ := (PadicInt.continuousMonoidHomEquiv ℓ Gal(Ω/k)).symm ⟨c, hcompat⟩
   have hχc (n : ℕ) (g : Gal(Ω/k)) : PadicInt.toZModPow n (χ g).toAdd = (c n g).toAdd :=
-    congrArg (fun f ↦ (f.1 n g).toAdd)
+    congrArg (fun f ↦ (f.val n g).toAdd)
       ((PadicInt.continuousMonoidHomEquiv ℓ Gal(Ω/k)).apply_symm_apply ⟨c, hcompat⟩)
   have hc1 (n : ℕ) : c n φ = .ofAdd 1 := by
     simpa using (hc n φ 1).2 fun x _ ↦ by simp [φ]

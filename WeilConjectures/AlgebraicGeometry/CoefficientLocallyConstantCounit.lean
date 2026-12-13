@@ -275,7 +275,7 @@ private theorem isIso_app_of_colimits {C J : Type*} [Category* C] [Category* J]
   let e : K.op ⋙ P ≅ K.op ⋙ Q := NatIso.ofComponents
     (fun i ↦ asIso (a.app (op (K.obj i.unop))))
     (fun f ↦ a.naturality (K.map f.unop).op)
-  let h := (IsColimit.precomposeHomEquiv e (Q.mapCocone c.op)).2 hQ
+  let h := (IsColimit.precomposeHomEquiv e (Q.mapCocone c.op)).invFun hQ
   have heq : a.app (op c.pt) = (hP.coconePointUniqueUpToIso h).hom := by
     apply hP.hom_ext
     intro i

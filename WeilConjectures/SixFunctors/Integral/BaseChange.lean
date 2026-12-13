@@ -80,7 +80,7 @@ lemma Etale.stalkRestrict_sheafFiber_map_baseChangeMap_app (sq : IsPullback g' f
     {Ω : Type u} [Field Ω] [IsAlgClosed Ω] {y' : Spec (.of Ω) ⟶ Y'}
     (t : f'.GeometricFiber y') (F : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))
     (a : ToType ((pointSmallEtale (y' ≫ g)).sheafFiber.obj ((f)_*[ModuleCat.{u + 1} Λ].obj F))) :
-    (Etale.upperStarCompSheafFiberIso (ModuleCat.{u + 1} Λ) g' t.1).hom.app F
+    (Etale.upperStarCompSheafFiberIso (ModuleCat.{u + 1} Λ) g' t.val).hom.app F
         (Etale.stalkRestrict (ModuleCat.{u + 1} Λ) f' y' t (((g')^*[ModuleCat.{u + 1} Λ]).obj F)
           ((pointSmallEtale y').sheafFiber.map
             ((Etale.baseChangeMap (ModuleCat.{u + 1} Λ) sq.toCommSq).app F)
@@ -113,16 +113,16 @@ lemma Etale.isIso_sheafFiber_map_baseChangeMap_app_of_isIntegralHom (sq : IsPull
       ((f)_*[ModuleCat.{u + 1} Λ].obj F) ≫ (pointSmallEtale y').sheafFiber.map
         ((Etale.baseChangeMap (ModuleCat.{u + 1} Λ) sq.toCommSq).app F)
   have key (t : f'.GeometricFiber y') a :
-      (Etale.upperStarCompSheafFiberIso (ModuleCat.{u + 1} Λ) g' t.1).hom.app F
+      (Etale.upperStarCompSheafFiberIso (ModuleCat.{u + 1} Λ) g' t.val).hom.app F
         (Etale.stalkRestrict (ModuleCat.{u + 1} Λ) f' y' t
           (((g')^*[ModuleCat.{u + 1} Λ]).obj F) (M a)) =
         Etale.stalkRestrict (ModuleCat.{u + 1} Λ) f (y' ≫ g) (e t) F a :=
     Etale.stalkRestrict_sheafFiber_map_baseChangeMap_app Λ sq t F a
   have hinj (t : f'.GeometricFiber y') x
-      (hx : (Etale.upperStarCompSheafFiberIso (ModuleCat.{u + 1} Λ) g' t.1).hom.app F x = 0) :
+      (hx : (Etale.upperStarCompSheafFiberIso (ModuleCat.{u + 1} Λ) g' t.val).hom.app F x = 0) :
       x = 0 := by
     have := congrArg
-      ((Etale.upperStarCompSheafFiberIso (ModuleCat.{u + 1} Λ) g' t.1).inv.app F) hx
+      ((Etale.upperStarCompSheafFiberIso (ModuleCat.{u + 1} Λ) g' t.val).inv.app F) hx
     rwa [← ConcreteCategory.comp_apply, Iso.hom_inv_id_app, ConcreteCategory.id_apply,
       map_zero] at this
   have hM : IsIso M := by
@@ -135,7 +135,7 @@ lemma Etale.isIso_sheafFiber_map_baseChangeMap_app_of_isIntegralHom (sq : IsPull
     · -- surjectivity: patch finitely many local preimages of `b`
       have hsurj (t : f'.GeometricFiber y') : ∃ a,
           Etale.stalkRestrict (ModuleCat.{u + 1} Λ) f (y' ≫ g) (e t) F a =
-            (Etale.upperStarCompSheafFiberIso (ModuleCat.{u + 1} Λ) g' t.1).hom.app F
+            (Etale.upperStarCompSheafFiberIso (ModuleCat.{u + 1} Λ) g' t.val).hom.app F
               (Etale.stalkRestrict (ModuleCat.{u + 1} Λ) f' y' t
                 (((g')^*[ModuleCat.{u + 1} Λ]).obj F) b) :=
         Etale.surjective_stalkRestrict_of_isIntegralHom Λ f (y' ≫ g) (e t) F _
@@ -147,7 +147,7 @@ lemma Etale.isIso_sheafFiber_map_baseChangeMap_app_of_isIntegralHom (sq : IsPull
       choose S hS using fun t ↦ Etale.exists_finset_stalkRestrict_eq_zero Λ sq y' c₀
         (((g')^*[ModuleCat.{u + 1} Λ]).obj F) (M (a t) - b) t (hd t)
       obtain ⟨T, hT⟩ := Nbhd.exists_finset_geometricFiber_cover f c₀ fun t ↦ S (e.symm t)
-      let enum : Fin T.card → f.GeometricFiber (y' ≫ g) := fun i ↦ (T.equivFin.symm i).1
+      let enum : Fin T.card → f.GeometricFiber (y' ≫ g) := fun i ↦ (T.equivFin.symm i).val
       let P (t : f.GeometricFiber (y' ≫ g)) (i : Fin T.card) : Prop :=
         ∀ r ∈ S (e.symm (enum i)),
           (basePt f c₀ t).appTopPoint r = (basePt f c₀ (enum i)).appTopPoint r

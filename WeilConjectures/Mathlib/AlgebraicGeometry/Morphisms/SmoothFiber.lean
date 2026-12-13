@@ -140,7 +140,7 @@ theorem Scheme.Hom.fiberι_mem_smoothLocus {X Y : Scheme.{u}} (f : X ⟶ Y) [Fla
     [LocallyOfFinitePresentation f] {y : Y} {w : f.fiber y}
     (hw : w ∈ (f.fiberToSpecResidueField y).smoothLocus) : f.fiberι y w ∈ f.smoothLocus := by
   obtain ⟨G, hG, hGw⟩ := (f.fiberι y).isEmbedding.isInducing.isOpen_iff.mp
-    (f.fiberToSpecResidueField y).smoothLocus.2
+    (f.fiberToSpecResidueField y).smoothLocus.is_open'
   have hfx : f (f.fiberι y w) = y := (f.range_fiberι y).subset ⟨w, rfl⟩
   obtain ⟨_, ⟨U, hU, rfl⟩, hyU, -⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ y) isOpen_univ
@@ -149,7 +149,7 @@ theorem Scheme.Hom.fiberι_mem_smoothLocus {X Y : Scheme.{u}} (f : X ⟶ Y) [Fla
     exact hw
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVUG⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
     (a := f.fiberι y w) (u := (f ⁻¹ᵁ U : Set X) ∩ G) ⟨by rwa [SetLike.mem_coe,
-      Scheme.Hom.mem_preimage, hfx], hxG⟩ ((f ⁻¹ᵁ U).2.inter hG)
+      Scheme.Hom.mem_preimage, hfx], hxG⟩ ((f ⁻¹ᵁ U).is_open'.inter hG)
   have hVU : V ≤ f ⁻¹ᵁ U := fun v hv ↦ (hVUG hv).1
   obtain ⟨x', hx'⟩ : f.fiberι y w ∈ Set.range hV.fromSpec := hV.range_fromSpec ▸ hxV
   have hw' := IsAffineOpen.SpecMap_appLE_fromSpec f hU hV hVU

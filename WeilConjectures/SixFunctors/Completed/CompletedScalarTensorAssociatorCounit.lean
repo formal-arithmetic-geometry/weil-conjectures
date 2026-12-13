@@ -57,6 +57,7 @@ private theorem pbc_counit_eq (P : CochainComplex (integralTowerModules l E T) â
     Functor.mapHomotopyCategoryFactors]
   erw [(pbcDerivedExtend (completedCoefficientMap l E L i T)).map_id,
     DerivedCategory.Qh.map_id, Category.id_comp, Category.comp_id]
+  erw [Category.comp_id]
   rfl
 end
 

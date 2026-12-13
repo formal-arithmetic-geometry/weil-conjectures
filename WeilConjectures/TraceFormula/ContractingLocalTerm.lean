@@ -83,7 +83,8 @@ theorem restrict_traceClass_eq_pushforward_of_isContractingAt (F : c.FixedLocus)
       ((ofEnd _ (contractingStalkMap hc)).traceClass (fixedLocusOfEnd _)) := by
   have hle := preimage_pointComplOpens_le_of_isPullback hc.comp_c₁_eq_comp_c₂ hc.isPullback
   have hc' : (c.withCoeff (pointOpenPiece K (y ≫ c.c₁))
-      (c.pointOpenPieceCoeff (y ≫ c.c₁) hle)).IsContractingAt y := ⟨hc.1, hc.2, hc.3⟩
+      (c.pointOpenPieceCoeff (y ≫ c.c₁) hle)).IsContractingAt y := ⟨hc.comp_c₁_eq_comp_c₂,
+          hc.isPullback, hc.exists_le_pow⟩
   have hK : IsZero ((boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ
       (y ≫ c.c₁)).obj (pointOpenPiece K (y ≫ c.c₁))) :=
     isZero_boundedConstructibleUpperStar_obj_openImmersionLowerShriek _ ℓ

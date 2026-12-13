@@ -123,7 +123,7 @@ lemma faithfullyFlat_of_colimitPresentation {S : CommAlgCat.{u} R}
     rw [← flat_iff, flat, ObjectProperty.inverseImage, ← ModuleCat.ind_flat R,
       ← ObjectProperty.prop_inverseImage_iff (ModuleCat.flat.{u} R).ind]
     refine ObjectProperty.ind_inverseImage_le _ _ _ ⟨J, ‹_›, ‹_›, pres, fun j ↦ ?_⟩
-    exact (h j).1
+    exact (h j).toFlat
   refine Module.FaithfullyFlat.of_nontrivial_tensor_quotient fun m hm ↦ ?_
   let qpres : ColimitPresentation J (CommAlgCat.of R <| (R ⧸ m) ⊗[R] S) :=
     pres.map <| MonoidalCategory.tensorLeft (CommAlgCat.of R (R ⧸ m))

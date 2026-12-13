@@ -103,7 +103,7 @@ variable {K : Type u} [Field K] {C : Scheme.{u}} (p : C ⟶ Spec (.of K))
 `C = C₀ ×_K K̄` of a constant cover `C₀ ×_K Spec A`, given by the projection `π` and the morphism
 `C ⟶ Spec K̄ ⟶ Spec A` induced by a `K̄`-point `u : Spec K̄ ⟶ Spec A` of `Spec A` over `K`. -/
 noncomputable def sectionOfPoint (A : FiniteEtaleAlgebra K)
-    (u : Spec (.of (AlgebraicClosure K)) ⟶ Spec (.of A.1))
+    (u : Spec (.of (AlgebraicClosure K)) ⟶ Spec (.of A.val))
     (hu : u ≫ A.specHom = (Scheme.specAlgebraicClosure K).hom) :
     p.geometricFiber ⟶ ((pullback p.geometricFiberProj).obj (constantCover p A)).obj.left :=
   Limits.pullback.lift (f := (constantCover p A).obj.hom) (g := p.geometricFiberProj)
@@ -113,7 +113,7 @@ noncomputable def sectionOfPoint (A : FiniteEtaleAlgebra K)
 
 @[reassoc (attr := simp)]
 lemma sectionOfPoint_snd (A : FiniteEtaleAlgebra K)
-    (u : Spec (.of (AlgebraicClosure K)) ⟶ Spec (.of A.1))
+    (u : Spec (.of (AlgebraicClosure K)) ⟶ Spec (.of A.val))
     (hu : u ≫ A.specHom = (Scheme.specAlgebraicClosure K).hom) :
     sectionOfPoint p A u hu ≫
       Limits.pullback.snd (constantCover p A).obj.hom p.geometricFiberProj = 𝟙 _ :=
@@ -121,7 +121,7 @@ lemma sectionOfPoint_snd (A : FiniteEtaleAlgebra K)
 
 @[reassoc (attr := simp)]
 lemma sectionOfPoint_fst_fst (A : FiniteEtaleAlgebra K)
-    (u : Spec (.of (AlgebraicClosure K)) ⟶ Spec (.of A.1))
+    (u : Spec (.of (AlgebraicClosure K)) ⟶ Spec (.of A.val))
     (hu : u ≫ A.specHom = (Scheme.specAlgebraicClosure K).hom) :
     sectionOfPoint p A u hu ≫
       Limits.pullback.fst (constantCover p A).obj.hom p.geometricFiberProj ≫
@@ -130,7 +130,7 @@ lemma sectionOfPoint_fst_fst (A : FiniteEtaleAlgebra K)
 
 @[reassoc (attr := simp)]
 lemma sectionOfPoint_fst_snd (A : FiniteEtaleAlgebra K)
-    (u : Spec (.of (AlgebraicClosure K)) ⟶ Spec (.of A.1))
+    (u : Spec (.of (AlgebraicClosure K)) ⟶ Spec (.of A.val))
     (hu : u ≫ A.specHom = (Scheme.specAlgebraicClosure K).hom) :
     sectionOfPoint p A u hu ≫
       Limits.pullback.fst (constantCover p A).obj.hom p.geometricFiberProj ≫
@@ -161,7 +161,7 @@ variable {t : Spec (.of (AlgebraicClosure K)) ⟶ p.geometricFiber}
 of a constant cover. -/
 noncomputable abbrev pointOfFiber (A : FiniteEtaleAlgebra K)
     (y : (fiber t).obj ((pullback p.geometricFiberProj).obj (constantCover p A))) :
-    Spec (.of (AlgebraicClosure K)) ⟶ Spec (.of A.1) :=
+    Spec (.of (AlgebraicClosure K)) ⟶ Spec (.of A.val) :=
   y.left ≫ Limits.pullback.fst (constantCover p A).obj.hom p.geometricFiberProj ≫
     Limits.pullback.snd p A.specHom
 

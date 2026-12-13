@@ -62,9 +62,9 @@ theorem HasWeightsAtMost.upperStar_of_isOpenImmersion {ι : PadicAlgCl l →+* �
     [IsOpenImmersion φ] [φ.IsOver (Spec (CommRingCat.of k₀))] {F : WeilSheaf k₀ l Y} {w : ℝ}
     (hF : F.HasWeightsAtMost ι w) : ((WeilSheaf.upperStar φ).obj F).HasWeightsAtMost ι w := by
   intro z α hα
-  have hdeg := degreeOver_eq_of_isOpenImmersion (k₀ := k₀) φ z.1
+  have hdeg := degreeOver_eq_of_isOpenImmersion (k₀ := k₀) φ z.val
   obtain ⟨e⟩ := nonempty_equiv_stalk_upperStar φ F z
-    ⟨φ.base z.1, Scheme.Hom.map_mem_finitePoints φ z.2⟩ rfl hdeg
+    ⟨φ.base z.val, Scheme.Hom.map_mem_finitePoints φ z.property⟩ rfl hdeg
   have h := hF _ α (e.hasEigenvalue hα)
   rw [Scheme.Hom.residueCard] at h
   rwa [Scheme.Hom.residueCard, hdeg]
@@ -96,9 +96,9 @@ theorem norm_le_of_hasEigenvalue_stalk_directImage_of_isPullback {X' U' : Scheme
     [IsOpenImmersion i'] [QuasiCompact i'] [i'.IsOver (Spec (CommRingCat.of k₀))]
     (h : IsPullback j' i' i j) {F : WeilSheaf k₀ l U} (hF : F.IsLisse) {β : ℝ}
     (hw : F.HasWeightsAtMost ι β) (y : X'.finitePoints) (x : C.finitePoints)
-    (hyx : i.base y.1 = x.1) {α : PadicAlgCl l}
+    (hyx : i.base y.val = x.val) {α : PadicAlgCl l}
     (hα : (((directImage j).obj F).stalk x).frobeniusEnd.HasEigenvalue α) :
-    ‖ι α‖ ≤ ((C ↘ Spec (CommRingCat.of k₀)).residueCard x.1 : ℝ) ^ (β / 2) := by
+    ‖ι α‖ ≤ ((C ↘ Spec (CommRingCat.of k₀)).residueCard x.val : ℝ) ^ (β / 2) := by
   have : LocallyOfFiniteType (X' ↘ Spec (CommRingCat.of k₀)) :=
     haveI := SmoothOfRelativeDimension.smooth 1 (X' ↘ Spec (CommRingCat.of k₀))
     inferInstance

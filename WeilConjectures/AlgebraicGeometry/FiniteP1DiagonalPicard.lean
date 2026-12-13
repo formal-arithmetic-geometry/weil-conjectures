@@ -87,9 +87,9 @@ theorem finiteP1_diagonal_picard (S : Scheme.{u})
     IsInvertible.sheafOfModules_isInvertible _
   have hzero : (pullback.diagonal (P ↘ S)).ker = φ.zeroLocus := by
     let C := {U : Q.affineOpens // ∃ i j : ULift.{u} (Fin 2),
-      U.1 ≤ p₁ ⁻¹ᵁ standardOpen (ULift.{u} (Fin 2)) S i ∧
-      U.1 ≤ p₂ ⁻¹ᵁ standardOpen (ULift.{u} (Fin 2)) S j}
-    have hcov : ⨆ c : C, c.val.1 = ⊤ := by
+      U.val ≤ p₁ ⁻¹ᵁ standardOpen (ULift.{u} (Fin 2)) S i ∧
+      U.val ≤ p₂ ⁻¹ᵁ standardOpen (ULift.{u} (Fin 2)) S j}
+    have hcov : ⨆ c : C, c.val.val = ⊤ := by
       apply eq_top_iff.mpr
       intro z _
       obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp
@@ -101,7 +101,7 @@ theorem finiteP1_diagonal_picard (S : Scheme.{u})
           p₁ ⁻¹ᵁ standardOpen (ULift.{u} (Fin 2)) S i ⊓
             p₂ ⁻¹ᵁ standardOpen (ULift.{u} (Fin 2)) S j from ⟨hi, hj⟩)
           (p₁ ⁻¹ᵁ standardOpen (ULift.{u} (Fin 2)) S i ⊓
-            p₂ ⁻¹ᵁ standardOpen (ULift.{u} (Fin 2)) S j).2
+            p₂ ⁻¹ᵁ standardOpen (ULift.{u} (Fin 2)) S j).is_open'
       exact TopologicalSpace.Opens.mem_iSup.mpr
         ⟨⟨⟨V, hV⟩, i, j, hVW.trans inf_le_left, hVW.trans inf_le_right⟩, hzV⟩
     apply Scheme.IdealSheafData.ext_of_iSup_eq_top (fun c : C ↦ c.val) hcov
@@ -109,9 +109,9 @@ theorem finiteP1_diagonal_picard (S : Scheme.{u})
     obtain ⟨i, j, hi, hj⟩ := c.property
     let U := c.val
     let xx (k : ULift.{u} (Fin 2)) :=
-      A.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op (x k)
+      A.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op (x k)
     let yy (k : ULift.{u} (Fin 2)) :=
-      B.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op (y k)
+      B.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op (y k)
     have hx : IsFreeGenerator (xx i) := by
       have h := (isFreeGenerator_pullbackSection_twistOneSection p₁ i).map hi
       simpa only [xx, x, A, L, pullbackTopSection,
@@ -121,12 +121,12 @@ theorem finiteP1_diagonal_picard (S : Scheme.{u})
       simpa only [yy, y, B, L, pullbackTopSection,
         presheaf_map_homOfLE_map_homOfLE] using h
     let r (k : ULift.{u} (Fin 2)) :=
-      p₁.appLE _ U.1 hi (coordRatio (ULift.{u} (Fin 2)) S i k)
+      p₁.appLE _ U.val hi (coordRatio (ULift.{u} (Fin 2)) S i k)
     let s (k : ULift.{u} (Fin 2)) :=
-      p₂.appLE _ U.1 hj (coordRatio (ULift.{u} (Fin 2)) S j k)
-    have hxx (k) : xx k = r k • xx i := coordinate_restrict p₁ i k U.1 hi
-    have hyy (k) : yy k = s k • yy j := coordinate_restrict p₂ j k U.1 hj
-    have ht : φ.app U.1 (1 : Γ(Q, U.1)) =
+      p₂.appLE _ U.val hj (coordRatio (ULift.{u} (Fin 2)) S j k)
+    have hxx (k) : xx k = r k • xx i := coordinate_restrict p₁ i k U.val hi
+    have hyy (k) : yy k = s k • yy j := coordinate_restrict p₂ j k U.val hj
+    have ht : φ.app U.val (1 : Γ(Q, U.val)) =
         (r ⟨0⟩ * s ⟨1⟩ - r ⟨1⟩ * s ⟨0⟩) • tmulSection (xx i) (yy j) := by
       rw [p1SectionHom_app_one]
       simp only [t, map_sub, tmulSection_map]
@@ -135,7 +135,7 @@ theorem finiteP1_diagonal_picard (S : Scheme.{u})
       rw [hxx ⟨0⟩, hxx ⟨1⟩, hyy ⟨0⟩, hyy ⟨1⟩]
       rw [smul_tmulSection, tmulSection_smul, smul_smul,
         smul_tmulSection, tmulSection_smul, smul_smul, sub_smul]
-    rw [φ.ideal_zeroLocus U (isFreeGenerator_one U.1) (hx.tmulSection hy) ht]
+    rw [φ.ideal_zeroLocus U (isFreeGenerator_one U.val) (hx.tmulSection hy) ht]
     exact p1_diagonal_ideal_on_chart S i j U hi hj
   have hφ : φ.zeroLocus.IsInvertible := hzero ▸ hI
   obtain ⟨e⟩ := φ.nonempty_iso_dual_toModules_tensorObj hφ

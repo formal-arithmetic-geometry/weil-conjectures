@@ -35,6 +35,7 @@ variable (T : Scheme.{u})
   (E : FiniteDiscreteProEtaleSheaves B T ≌ FiniteDiscreteInternalModules B T)
 
 noncomputable instance finiteDiscreteEncoding_additive : E.functor.Additive :=
+  have : E.functor.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   Functor.additive_of_preserves_binary_products _
 
 end AlgebraicGeometry.ProEtale.CondensedRing

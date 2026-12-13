@@ -306,6 +306,8 @@ theorem exists_site_bounded_truncation_models
   obtain ⟨G, hG, ⟨ec⟩, hslice⟩ :=
     site_moduleSheaf_restriction_equivalence J.toGrothendieck B R α
   have : G.IsEquivalence := hG
+  have : G.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isLeftAdjoint G
   have : G.Additive := Functor.additive_of_preserves_binary_products _
   let T := P.truncGE a
   let N := (G.mapHomologicalComplex (.up ℤ)).obj T
@@ -360,6 +362,8 @@ theorem exists_site_bounded_truncation_models
   obtain ⟨E, hz, hfinite, ⟨e⟩⟩ := h U f hf
   obtain ⟨GU, hGU, ⟨eU⟩⟩ := hslice U
   have : GU.IsEquivalence := hGU
+  have : GU.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isLeftAdjoint GU
   have : GU.Additive := Functor.additive_of_preserves_binary_products _
   refine ⟨E, max a b, hz, hfinite, ⟨GU.mapDerivedCategory.preimageIso ?_⟩⟩
   let F := J.toGrothendieck.overPullback (ModuleCat.{u} B) U

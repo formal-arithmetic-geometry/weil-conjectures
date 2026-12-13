@@ -202,12 +202,12 @@ theorem exists_isZero_higherDirectImage_graph_twist
   have hv (V : S.affineOpens) :=
     exists_isZero_higherDirectImage_twist_on_affine_open p
       (MonoidalCategory.tensorUnit Y.Modules) hF L
-      V.1 V.2 (hA V.1 V.2)
+      V.val V.property (hA V.val V.property)
   choose d hd using hv
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
-    (fun V : S.affineOpens ↦ (V.1 : Set S))
-    (fun V ↦ V.1.isOpen) (fun x _ ↦ by
-      have hx : x ∈ ⨆ V : S.affineOpens, V.1 := by
+    (fun V : S.affineOpens ↦ (V.val : Set S))
+    (fun V ↦ V.val.isOpen) (fun x _ ↦ by
+      have hx : x ∈ ⨆ V : S.affineOpens, V.val := by
         rw [iSup_affineOpens_eq_top S]
         trivial
       obtain ⟨V, hxV⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
@@ -215,7 +215,7 @@ theorem exists_isZero_higherDirectImage_graph_twist
   refine ⟨s.sup d, fun n hn q hq ↦ ?_⟩
   have hzero : IsZero ((higherDirectImage p q).obj
       (tensorObj (MonoidalCategory.tensorUnit Y.Modules) (L.tensorPow n))) := by
-    refine isZero_of_iSup_eq_top _ (fun V : s ↦ V.val.1) ?_
+    refine isZero_of_iSup_eq_top _ (fun V : s ↦ V.val.val) ?_
       (fun V ↦ hd V.val n ((Finset.le_sup V.property).trans hn) q hq)
     apply eq_top_iff.2
     intro x _

@@ -30,14 +30,14 @@ private abbrev AffineNhds (S : Scheme.{u}) (η : S) :=
 
 private noncomputable def nhdsDiagram (S : Scheme.{u}) (η : S) :
     AffineNhds S η ⥤ Scheme.{u} :=
-  (show Monotone (fun V : AffineNhds S η ↦ V.1) from fun _ _ h ↦ h).functor ⋙
+  (show Monotone (fun V : AffineNhds S η ↦ V.val) from fun _ _ h ↦ h).functor ⋙
     S.restrictFunctor ⋙ Over.forget S
 
 private noncomputable def nhdsCone (S : Scheme.{u}) (η : S) : Cone (nhdsDiagram S η) where
   pt := Spec (S.residueField η)
-  π.app V := Spec.map (S.residue η) ≫ V.1.fromSpecStalkOfMem η V.2.2
+  π.app V := Spec.map (S.residue η) ≫ V.val.fromSpecStalkOfMem η V.property.2
   π.naturality V T f := by
-    apply (cancel_mono T.1.ι).mp
+    apply (cancel_mono T.val.ι).mp
     simp [nhdsDiagram]
 
 private theorem nhds_cofiltered (S : Scheme.{u}) (η : S) : IsCofiltered (AffineNhds S η) := by
@@ -47,7 +47,7 @@ private theorem nhds_cofiltered (S : Scheme.{u}) (η : S) : IsCofiltered (Affine
     exact ⟨⟨V, hV, hηV⟩⟩
   have : IsDirected (AffineNhds S η) (· ≥ ·) := ⟨fun V T ↦ by
     obtain ⟨Z, hZ, hηZ, hZVT⟩ :=
-      exists_isAffineOpen_mem_and_subset (show η ∈ V.1 ⊓ T.1 from ⟨V.2.2, T.2.2⟩)
+      exists_isAffineOpen_mem_and_subset (show η ∈ V.val ⊓ T.val from ⟨V.property.2, T.property.2⟩)
     exact ⟨⟨Z, hZ, hηZ⟩, hZVT.trans inf_le_left, hZVT.trans inf_le_right⟩⟩
   infer_instance
 
@@ -65,12 +65,12 @@ private theorem nhdsCone_limit (S : Scheme.{u}) [IsIntegral S] (η : S)
   obtain ⟨_, _, _, _, _, _, _, _, _, h⟩ := S.fromSpecStalk_limit_affine_neighbourhoods η
   let s : Cone (nhdsDiagram S η) :=
     { pt := Spec (S.presheaf.stalk η)
-      π.app V := V.1.fromSpecStalkOfMem η V.2.2
+      π.app V := V.val.fromSpecStalkOfMem η V.property.2
       π.naturality V T f := by
-        apply (cancel_mono T.1.ι).mp
+        apply (cancel_mono T.val.ι).mp
         simp [nhdsDiagram] }
   have hx (t : Cone (nhdsDiagram S η)) : ∃! g : t.pt ⟶ Spec (S.presheaf.stalk η),
-      ∀ V : AffineNhds S η, g ≫ V.1.fromSpecStalkOfMem η V.2.2 = t.π.app V := by
+      ∀ V : AffineNhds S η, g ≫ V.val.fromSpecStalkOfMem η V.property.2 = t.π.app V := by
     apply h t.pt (fun V ↦ t.π.app V)
     intro V T hTV
     exact t.w (homOfLE hTV)
@@ -79,7 +79,7 @@ private theorem nhdsCone_limit (S : Scheme.{u}) [IsIntegral S] (η : S)
       fac := fun t V ↦ (hx t).choose_spec.1 V
       uniq := fun t g hg ↦ (hx t).choose_spec.2 g hg }
   exact ⟨hs.ofIsoLimit (Cone.ext (asIso (Spec.map (S.residue η))).symm (fun V ↦ by
-    change V.1.fromSpecStalkOfMem η V.2.2 =
+    change V.val.fromSpecStalkOfMem η V.property.2 =
       inv (Spec.map (S.residue η)) ≫ Spec.map (S.residue η) ≫ _
     simp))⟩
 
@@ -102,10 +102,10 @@ theorem exists_base_open_iso_of_generic_fibre_iso
   let D := nhdsDiagram S η
   let c := nhdsCone S η
   obtain ⟨hc⟩ := nhdsCone_limit S η hη
-  have (V : AffineNhds S η) : IsAffine (D.obj V) := V.2.1
+  have (V : AffineNhds S η) : IsAffine (D.obj V) := V.property.1
   have {V W : AffineNhds S η} (a : V ⟶ W) : IsAffineHom (D.map a) := by
-    have : IsAffine V.1.toScheme := V.2.1
-    have : IsAffine W.1.toScheme := W.2.1
+    have : IsAffine V.val.toScheme := V.property.1
+    have : IsAffine W.val.toScheme := W.property.1
     exact inferInstanceAs (IsAffineHom (S.homOfLE (leOfHom a)))
   let k : AffineNhds S η := ⟨⊤, isAffineOpen_top S, by trivial⟩
   let f₀ : X ⟶ D.obj k := f ≫ S.topIso.inv
@@ -135,33 +135,33 @@ theorem exists_base_open_iso_of_generic_fibre_iso
     (isPullbackLift_fst t H₁) (isPullbackLift_snd t H₁)
     (IsPullback.of_hasPullback _ _)
     (isPullbackLift_fst t H₂) (isPullbackLift_snd t H₂)
-  have transition : j.1.ι ≫ S.topIso.inv = D.map t := by
+  have transition : j.val.ι ≫ S.topIso.inv = D.map t := by
     apply (cancel_mono (⊤ : S.Opens).ι).mp
     simp [D, nhdsDiagram, k, Scheme.homOfLE_ι]
-  have HP : IsPullback (f ⁻¹ᵁ j.1).ι (f ∣_ j.1) f₀ (D.map t) := by
-    exact (isPullback_morphismRestrict f j.1).flip.of_iso
+  have HP : IsPullback (f ⁻¹ᵁ j.val).ι (f ∣_ j.val) f₀ (D.map t) := by
+    exact (isPullback_morphismRestrict f j.val).flip.of_iso
       (Iso.refl _) (Iso.refl _) (Iso.refl _) S.topIso.symm
       (by simp) (by simp) (by simp [f₀]) (by simpa using transition)
-  have HQ : IsPullback (g ⁻¹ᵁ j.1).ι (g ∣_ j.1) g₀ (D.map t) := by
-    exact (isPullback_morphismRestrict g j.1).flip.of_iso
+  have HQ : IsPullback (g ⁻¹ᵁ j.val).ι (g ∣_ j.val) g₀ (D.map t) := by
+    exact (isPullback_morphismRestrict g j.val).flip.of_iso
       (Iso.refl _) (Iso.refl _) (Iso.refl _) S.topIso.symm
       (by simp) (by simp) (by simp [g₀]) (by simpa using transition)
   let a' := HP.isoPullback ≪≫ a ≪≫ HQ.isoPullback.symm
-  refine ⟨j.1, j.2.2, a', ?_⟩
-  have hf : HP.isoPullback.hom ≫ pullback.snd f₀ (D.map t) = f ∣_ j.1 :=
+  refine ⟨j.val, j.property.2, a', ?_⟩
+  have hf : HP.isoPullback.hom ≫ pullback.snd f₀ (D.map t) = f ∣_ j.val :=
     HP.isoPullback_hom_snd
-  have hg : HQ.isoPullback.inv ≫ (g ∣_ j.1) = pullback.snd g₀ (D.map t) := by
+  have hg : HQ.isoPullback.inv ≫ (g ∣_ j.val) = pullback.snd g₀ (D.map t) := by
     rw [Iso.inv_comp_eq, HQ.isoPullback_hom_snd]
   calc
-    a'.hom ≫ (g ⁻¹ᵁ j.1).ι ≫ g = a'.hom ≫ (g ∣_ j.1) ≫ j.1.ι := by simp
-    _ = (f ∣_ j.1) ≫ j.1.ι := by
-      have heq : a'.hom ≫ (g ∣_ j.1) = f ∣_ j.1 := by
-        change (HP.isoPullback.hom ≫ a.hom ≫ HQ.isoPullback.inv) ≫ (g ∣_ j.1) = _
+    a'.hom ≫ (g ⁻¹ᵁ j.val).ι ≫ g = a'.hom ≫ (g ∣_ j.val) ≫ j.val.ι := by simp
+    _ = (f ∣_ j.val) ≫ j.val.ι := by
+      have heq : a'.hom ≫ (g ∣_ j.val) = f ∣_ j.val := by
+        change (HP.isoPullback.hom ≫ a.hom ≫ HQ.isoPullback.inv) ≫ (g ∣_ j.val) = _
         simp only [Category.assoc]
         erw [hg]
         erw [ha]
         exact hf
-      simpa only [Category.assoc] using congrArg (· ≫ j.1.ι) heq
-    _ = (f ⁻¹ᵁ j.1).ι ≫ f := morphismRestrict_ι _ _
+      simpa only [Category.assoc] using congrArg (· ≫ j.val.ι) heq
+    _ = (f ⁻¹ᵁ j.val).ι ≫ f := morphismRestrict_ι _ _
 
 end AlgebraicGeometry

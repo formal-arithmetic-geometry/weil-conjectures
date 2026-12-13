@@ -704,9 +704,9 @@ theorem exists_isQuasicoherent_toDescentData_iso_of_mem_fpqcTopology {T : Scheme
       Nonempty ((modulesPseudofunctor.toDescentData g).obj M ≅ D) := by
   choose κ Wf w hfin haff hflat hS hcov using fun U : T.affineOpens ↦
     Scheme.exists_finite_affine_flat_of_mem_fpqcTopology
-      (Scheme.fpqcTopology.pullback_stable U.2.fromSpec hg)
+      (Scheme.fpqcTopology.pullback_stable U.property.fromSpec hg)
   choose i k hk using fun a : Σ U, κ U ↦ (Sieve.mem_ofArrows_iff _ _ _).1 (hS a.1 a.2)
-  let ιU : ∀ U : T.affineOpens, Spec Γ(T, U.1) ⟶ T := fun U ↦ U.2.fromSpec
+  let ιU : ∀ U : T.affineOpens, Spec Γ(T, U.val) ⟶ T := fun U ↦ U.property.fromSpec
   let F : ∀ a : Σ U, κ U, Wf a.1 a.2 ⟶ T := fun a ↦ w a.1 a.2 ≫ ιU a.1
   have hF : Sieve.ofArrows _ F ∈ Scheme.fpqcTopology T := by
     have hZ := ofArrows_mem_fpqcTopology_of_isOpenImmersion ιU (by
@@ -793,11 +793,12 @@ theorem isQuasicoherent_of_toDescentData_iso_of_mem_fpqcTopology {T : Scheme.{u}
   obtain ⟨e⟩ := hM
   choose κ Wf w hfin haff hflat hS hcov using fun U : T.affineOpens ↦
     Scheme.exists_finite_affine_flat_of_mem_fpqcTopology
-      (Scheme.fpqcTopology.pullback_stable U.2.fromSpec hg)
+      (Scheme.fpqcTopology.pullback_stable U.property.fromSpec hg)
   choose i k hk using fun a : Σ U, κ U ↦ (Sieve.mem_ofArrows_iff _ _ _).1 (hS a.1 a.2)
-  let F : ∀ a : Σ U, κ U, Wf a.1 a.2 ⟶ T := fun a ↦ w a.1 a.2 ≫ a.1.2.fromSpec
+  let F : ∀ a : Σ U, κ U, Wf a.1 a.2 ⟶ T := fun a ↦ w a.1 a.2 ≫ a.1.property.fromSpec
   have hF : Sieve.ofArrows _ F ∈ Scheme.fpqcTopology T := by
-    have hZ := ofArrows_mem_fpqcTopology_of_isOpenImmersion (fun U : T.affineOpens ↦ U.2.fromSpec)
+    have hZ := ofArrows_mem_fpqcTopology_of_isOpenImmersion (fun U : T.affineOpens ↦
+        U.property.fromSpec)
       (by simpa only [IsAffineOpen.opensRange_fromSpec] using iSup_affineOpens_eq_top T)
     refine Scheme.fpqcTopology.transitive hZ _ fun Y h hh ↦ ?_
     obtain ⟨U, m, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hh

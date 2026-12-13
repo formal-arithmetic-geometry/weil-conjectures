@@ -74,7 +74,7 @@ lemma isInvariant_iff (U : V.left.Opens) :
       (by rw [Category.assoc, Category.assoc, Category.assoc, pullback.condition])
       (Over.homMk (W.ι ≫ pullback.fst _ _) (by simp)) (by
         rintro _ ⟨w, rfl⟩
-        exact w.2)
+        exact w.property)
     have e : (D.transport (W.ι ≫ pullback.fst _ _ ≫ V.hom) (W.ι ≫ pullback.snd _ _)
         (by rw [Category.assoc, Category.assoc, Category.assoc, pullback.condition])
         (Over.homMk (W.ι ≫ pullback.fst _ _) (by simp))).left = W.ι ≫ D.univ :=
@@ -107,7 +107,7 @@ noncomputable def restrictTransport {U : V.left.Opens} (hU : D.IsInvariant U) {T
       rw [Scheme.Opens.range_ι]
       refine hU _ _ _ _ ?_
       rintro _ ⟨t, rfl⟩
-      exact (a.left t).2)
+      exact (a.left t).property)
 
 @[reassoc (attr := simp)]
 lemma restrictTransport_ι {U : V.left.Opens} (hU : D.IsInvariant U) {T : Scheme.{u}}

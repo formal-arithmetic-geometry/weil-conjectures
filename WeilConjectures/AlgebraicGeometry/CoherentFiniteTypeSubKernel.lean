@@ -122,7 +122,7 @@ private theorem finiteType_of_cover
           (Over.iteratedSliceEquiv ((D ij.1).X ij.2))
           (S := (R.over (V ij.1)).over ((D ij.1).X ij.2))
           (R := R.over ((D ij.1).X ij.2).left) (𝟙 _) (𝟙 _)
-          (by ext : 2; exact R.1.map_id _) (by ext : 2; exact R.1.map_id _)
+          (by ext : 2; exact R.obj.map_id _) (by ext : 2; exact R.obj.map_id _)
         exact (((D ij.1).generators ij.2).map e.inverse (Iso.refl _)).ofEpi
           (e.fullyFaithfulFunctor.preimageIso
             (by exact e.counitIso.app ((M.over (V ij.1)).over ((D ij.1).X ij.2)))).hom }

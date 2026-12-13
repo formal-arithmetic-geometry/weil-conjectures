@@ -55,9 +55,9 @@ private theorem tilde_preservesHomology (R : CommRingCat.{u}) :
     intro U s t h
     apply Subtype.ext
     funext x
-    apply IsLocalizedModule.map_injective x.1.asIdeal.primeCompl
-      (LocalizedModule.mkLinearMap x.1.asIdeal.primeCompl M)
-      (LocalizedModule.mkLinearMap x.1.asIdeal.primeCompl N)
+    apply IsLocalizedModule.map_injective x.val.asIdeal.primeCompl
+      (LocalizedModule.mkLinearMap x.val.asIdeal.primeCompl M)
+      (LocalizedModule.mkLinearMap x.val.asIdeal.primeCompl N)
       f.hom ((ModuleCat.mono_iff_injective f).mp inferInstance)
     exact congrArg (fun z ↦ z.val x) h⟩
   exact Functor.preservesHomology_of_preservesMonos_and_cokernels T

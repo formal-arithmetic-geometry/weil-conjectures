@@ -135,7 +135,7 @@ theorem isGenericCurveModel_morphismRestrict {S₀ X₀ : Scheme.{u}} [IsIntegra
     exact IsFinite.of_comp ν t
   have hν's : Surjective ν' := by
     refine ⟨fun x ↦ ?_⟩
-    obtain ⟨z, hz⟩ := hsurj (X'.ι x) x.2
+    obtain ⟨z, hz⟩ := hsurj (X'.ι x) x.property
     obtain ⟨w, hw₁, hw₂⟩ := Scheme.Pullback.exists_preimage_pullback (f := ν₀) (g := X'.ι) z x hz
     exact ⟨Hσ.isoPullback.inv w, by
       rw [← Scheme.Hom.comp_apply, Hσ.isoPullback_inv_snd]
@@ -162,7 +162,7 @@ theorem isGenericCurveModel_morphismRestrict {S₀ X₀ : Scheme.{u}} [IsIntegra
     rw [hrange, compl_compl]
   have hX'W : X'.ι ⁻¹ᵁ (W₀ ⊓ F₀ ⁻¹ᵁ V) = W' := by
     ext x
-    exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, x.2⟩⟩
+    exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, x.property⟩⟩
   refine ⟨T, t, htci, htsurj, hTred, ι, inferInstance, Y', ν, hνfin, hνs, D, dd, inferInstance,
     ?_, ?_, fun a ↦ ?_⟩
   · -- finiteness of `D` over `V`
@@ -170,7 +170,7 @@ theorem isGenericCurveModel_morphismRestrict {S₀ X₀ : Scheme.{u}} [IsIntegra
     have : IsProper (dd ≫ t ≫ F') := inferInstance
     have : LocallyQuasiFinite (dd ≫ t ≫ F') := by
       refine LocallyQuasiFinite.of_finite_preimage_singleton _ fun s ↦ ?_
-      refine ((hfin (V.ι s) s.2).preimage
+      refine ((hfin (V.ι s) s.property).preimage
         (f := fun y ↦ X'.ι (t (dd y))) ?_).subset ?_
       · intro y₁ _ y₂ _ hy
         exact dd.isClosedEmbedding.injective (t.isClosedEmbedding.injective

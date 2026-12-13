@@ -137,7 +137,7 @@ theorem IsFiniteFreeComplex.exists_opens_range_subset_iff {Y : Scheme.{u}}
         SheafOfModules.free (ULift.{u} (Fin (if q = i then r else 0)))) := by
       set j := (V y').ι
       obtain ⟨I, Pm, σ, τ, h₁, h₂, h₃, h₄⟩ :=
-        (hW y' (j ≫ g) (by rintro _ ⟨z, rfl⟩; exact z.2) q).of_equiv Equiv.ulift.symm
+        (hW y' (j ≫ g) (by rintro _ ⟨z, rfl⟩; exact z.property) q).of_equiv Equiv.ulift.symm
       let E (n : ℤ) := (Modules.pullback j).mapIso (eg n) ≪≫
         pullbackFreeIso j (ULift.{u} (Fin (rk n)))
       obtain ⟨φ⟩ := nonempty_homology_iso_free_of_split

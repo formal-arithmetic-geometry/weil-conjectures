@@ -56,14 +56,14 @@ theorem exists_ideal_filtration_length_one (B : Type u) [CommRing B]
     let f : (↥(F i.succ)) →ₗ[B] (↥(G i.succ)) :=
       (J.subtype.comp (F i.succ).subtype).codRestrict (G i.succ) (by
         intro x
-        exact ⟨x, x.2, by simp⟩)
+        exact ⟨x, x.property, by simp⟩)
     have hf : Function.Bijective f := by
       constructor
       · intro x y h
         apply Subtype.ext
         simpa [f] using congr_arg Subtype.val h
       · intro y
-        rcases y.2 with ⟨x, hx, hxy⟩
+        rcases y.property with ⟨x, hx, hxy⟩
         refine ⟨⟨x, hx⟩, ?_⟩
         apply Subtype.ext
         simpa [f] using hxy
@@ -72,16 +72,16 @@ theorem exists_ideal_filtration_length_one (B : Type u) [CommRing B]
       ext x
       constructor
       · rintro ⟨y, hy, rfl⟩
-        change (J.subtype y.1) ∈ Submodule.map J.subtype (F i.castSucc)
-        exact Submodule.mem_map.mpr ⟨y.1, (Submodule.mem_comap.mp hy), rfl⟩
+        change (J.subtype y.val) ∈ Submodule.map J.subtype (F i.castSucc)
+        exact Submodule.mem_map.mpr ⟨y.val, (Submodule.mem_comap.mp hy), rfl⟩
       · intro hx
-        have hx' : x.1 ∈ G i.castSucc := Submodule.mem_comap.mp hx
+        have hx' : x.val ∈ G i.castSucc := Submodule.mem_comap.mp hx
         obtain ⟨y, hy, hxy⟩ := Submodule.mem_map.mp hx'
         have hy' : y ∈ F i.succ := (hlt i).le hy
         refine Submodule.mem_map.mpr ⟨⟨y, hy'⟩, ?_, ?_⟩
         · exact Submodule.mem_comap.mpr hy
         · apply Subtype.ext
-          change J.subtype y = x.1
+          change J.subtype y = x.val
           exact hxy
     have es := Submodule.Quotient.equiv p q e he
     exact (Module.length_eq_one_iff).2 ((es.isSimpleModule_iff).mp (hs i))

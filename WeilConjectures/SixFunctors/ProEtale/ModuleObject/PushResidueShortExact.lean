@@ -116,7 +116,7 @@ lemma shortExact_padicIntegersRingObjMulLeft_residueField (ϖ : PadicAlgCl.integ
       have hbc : Continuous b := by
         refine Topology.IsInducing.subtypeVal.continuous_iff.2 ?_
         simp only [Function.comp_def, hbv]
-        exact continuous_const.mul (continuous_subtype_val.comp a.down.continuous)
+        exact continuous_const.mul (continuous_subtypeVal.comp a.down.continuous)
       exact ⟨ULift.up ⟨b, hbc⟩, ULift.ext (ContinuousMap.ext fun s ↦
         (hf S _ s).trans ((mul_comm _ _).trans (hb s)))⟩
     rw [ShortComplex.exact_iff_isZero_homology] at h

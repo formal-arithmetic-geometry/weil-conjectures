@@ -57,7 +57,7 @@ private theorem model_iso_on_overlap
       (constantSheaf (ProEt.topology V.left) (ModuleCat.{u + 1} Λ)).obj N)
     (z : (pullback U.hom V.hom : Scheme.{u})) : Nonempty (M ≅ N) := by
   let Ω := AlgebraicClosure ((pullback U.hom V.hom).residueField z)
-  let y : Spec (.of Ω) ⟶ pullback U.hom V.hom := (SpecToEquivOfField Ω _).2
+  let y : Spec (.of Ω) ⟶ pullback U.hom V.hom := (SpecToEquivOfField Ω _).invFun
     ⟨z, CommRingCat.ofHom (algebraMap ((pullback U.hom V.hom).residueField z) Ω)⟩
   let x := y ≫ pullback.fst U.hom V.hom ≫ U.hom
   let Φ := AlgebraicGeometry.ProEtale.geometricPoint x

@@ -57,20 +57,20 @@ theorem exists_affineOpen_closed_stratum (Y : Scheme.{u}) (N : ℕ)
       · intro hx
         exact (hSk ▸ hx).2
       · intro hx
-        have hxW : (x.1 : Y) ∈ W := hVW x.property
+        have hxW : (x.val : Y) ∈ W := hVW x.property
         exact hSk ▸ ⟨hxW, hx⟩
     rw [hpre]
-    exact hZ.preimage continuous_subtype_val
+    exact hZ.preimage continuous_subtypeVal
   · intro i
     constructor
-    · exact (hlocallyClosed i).preimage continuous_subtype_val
+    · exact (hlocallyClosed i).preimage continuous_subtypeVal
     · exact (hconstructible i).preimage_of_isOpenEmbedding
-        V.2.isOpenEmbedding_subtypeVal
+        V.is_open'.isOpenEmbedding_subtypeVal
   · have hC : Topology.IsConstructible
         ((Subtype.val ⁻¹' S k : Set V)ᶜ) := by
       rw [← Set.preimage_compl]
       exact (hconstructible k).compl.preimage_of_isOpenEmbedding
-        V.2.isOpenEmbedding_subtypeVal
+        V.is_open'.isOpenEmbedding_subtypeVal
     exact @IsRetrocompact.isCompact V _ _
       (@Scheme.compactSpace_of_isAffine V hVaff) hC.isRetrocompact
 

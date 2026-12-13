@@ -149,30 +149,30 @@ set_option backward.isDefEq.respectTransparency.types false in
 of degreewise finite free chain complexes (Stacks, Tags 0BQZ and 01HV). -/
 theorem affine_finite_free_dual_complex_comparison
     {Y : Scheme.{u}} (U : Y.affineOpens)
-    (K : ChainComplex (ModuleCat.{u} Γ(Y, U.1)) ℕ)
-    (hfree : ∀ q : ℕ, Module.Free Γ(Y, U.1) (K.X q))
-    (hfinite : ∀ q : ℕ, Module.Finite Γ(Y, U.1) (K.X q)) :
-    let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+    (K : ChainComplex (ModuleCat.{u} Γ(Y, U.val)) ℕ)
+    (hfree : ∀ q : ℕ, Module.Free Γ(Y, U.val) (K.X q))
+    (hfinite : ∀ q : ℕ, Module.Finite Γ(Y, U.val) (K.X q)) :
+    let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
     let E := (T.mapHomologicalComplex (ComplexShape.up ℤ)).obj
       (K.extend ComplexShape.embeddingDownNat)
-    Nonempty (signedSheafDualComplex (R := U.1.toScheme.toRingedSpace.sheaf) E
-      (SheafOfModules.unit U.1.toScheme.ringCatSheaf) ≅
+    Nonempty (signedSheafDualComplex (R := U.val.toScheme.toRingedSpace.sheaf) E
+      (SheafOfModules.unit U.val.toScheme.ringCatSheaf) ≅
       (T.mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (ModuleCat.signedDualCochainComplex K)) := by
   classical
-  let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
-  have : (tilde.functor Γ(Y, U.1)).Additive := by
+  let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
+  have : (tilde.functor Γ(Y, U.val)).Additive := by
     constructor
     intro M N f g
-    exact tilde.map_add (R := Γ(Y, U.1)) f g
-  have : (Scheme.Modules.restrictFunctor U.2.isoSpec.hom).Additive := ⟨by intros; rfl⟩
+    exact tilde.map_add (R := Γ(Y, U.val)) f g
+  have : (Scheme.Modules.restrictFunctor U.property.isoSpec.hom).Additive := ⟨by intros; rfl⟩
   have hT : T.Additive := inferInstanceAs
-    (tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom).Additive
-  have (q : ℕ) : Module.Free Γ(Y, U.1) (K.X q) := hfree q
-  have (q : ℕ) : Module.Finite Γ(Y, U.1) (K.X q) := hfinite q
-  let b (q : ℕ) := Module.Free.chooseBasis Γ(Y, U.1) (K.X q)
-  exact signed_dual_iso_of_components (R := U.1.toScheme.toRingedSpace.sheaf) T hT K
-    (SheafOfModules.unit U.1.toScheme.ringCatSheaf)
+    (tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom).Additive
+  have (q : ℕ) : Module.Free Γ(Y, U.val) (K.X q) := hfree q
+  have (q : ℕ) : Module.Finite Γ(Y, U.val) (K.X q) := hfinite q
+  let b (q : ℕ) := Module.Free.chooseBasis Γ(Y, U.val) (K.X q)
+  exact signed_dual_iso_of_components (R := U.val.toScheme.toRingedSpace.sheaf) T hT K
+    (SheafOfModules.unit U.val.toScheme.ringCatSheaf)
     (fun q ↦ affineBasisDualIso U (K.X q) (b q))
     (fun q ↦ affineBasisDualIso_naturality U (K.X q) (K.X (q + 1))
       (b q) (b (q + 1)) (K.d (q + 1) q))

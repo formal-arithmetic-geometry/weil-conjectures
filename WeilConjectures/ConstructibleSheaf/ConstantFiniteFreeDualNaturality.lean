@@ -111,7 +111,7 @@ private noncomputable def finiteFreePairing {Λ : Type (u + 1)} [CommRing Λ]
             (TensorProduct.lid Λ _).symm.toLinearMap ∘ₗ
               (TensorProduct.rid Λ _).toLinearMap := by
           refine TensorProduct.ext' fun φ r ↦ ?_
-          simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+          simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
             LinearMap.lTensor_tmul, LinearMap.toSpanSingleton_apply, TensorProduct.rid_tmul,
             TensorProduct.lid_symm_apply, tmul_smul, map_smul]
           simp only [tmul_sum, map_sum, TensorProduct.assoc_symm_tmul,
@@ -136,7 +136,7 @@ private noncomputable def finiteFreePairing {Λ : Type (u + 1)} [CommRing Λ]
               (TensorProduct.rid Λ M).symm.toLinearMap ∘ₗ
                 (TensorProduct.lid Λ M).toLinearMap := by
           refine TensorProduct.ext' fun r q ↦ ?_
-          simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+          simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
             LinearMap.rTensor_tmul, LinearMap.toSpanSingleton_apply, TensorProduct.lid_tmul,
             TensorProduct.rid_symm_apply, ← smul_tmul', map_smul, sum_tmul, map_sum,
             TensorProduct.assoc_tmul, LinearMap.lTensor_tmul, contractLeft_apply]

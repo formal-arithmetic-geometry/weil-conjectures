@@ -82,18 +82,18 @@ theorem hasFiniteLocallyConstantHomology_puncturedYι_jW_constantZModModule
   -- purity on `Q`
   have hf : Set.range ((Q d).ι ≫ C.W.ι) ⊆ (O d : Set C.Z) := by
     rintro _ ⟨w, rfl⟩
-    exact w.2
+    exact w.property
   have hjQ : Set.range ((C.jW ∣_ Q d) ≫ (Q d).ι ≫ C.W.ι) =
       Set.range ((Q d).ι ≫ C.W.ι) ∩ Set.range C.j := by
     rw [← Category.assoc, morphismRestrict_ι, Category.assoc, jW_ι]
     ext z
     constructor
     · rintro ⟨v, rfl⟩
-      refine ⟨⟨⟨C.jW v.1, v.2⟩, ?_⟩, ⟨C.i v.1, rfl⟩⟩
+      refine ⟨⟨⟨C.jW v.val, v.property⟩, ?_⟩, ⟨C.i v.val, rfl⟩⟩
       rw [Scheme.Hom.comp_apply, ← jW_ι]
       rfl
     · rintro ⟨⟨q, rfl⟩, hz⟩
-      have hzX : ((Q d).ι ≫ C.W.ι) q ∉ Set.range C.iX := ((Q d).ι q).2
+      have hzX : ((Q d).ι ≫ C.W.ι) q ∉ Set.range C.iX := ((Q d).ι q).property
       have hzY : ((Q d).ι ≫ C.W.ι) q ∉ Set.range C.iY := by
         rw [← Set.mem_compl_iff, ← C.range_j]
         exact hz
@@ -105,7 +105,7 @@ theorem hasFiniteLocallyConstantHomology_puncturedYι_jW_constantZModModule
         rw [← Scheme.Hom.comp_apply, jW_ι, hv, Scheme.Hom.comp_apply])
       refine ⟨⟨v, ?_⟩, ?_⟩
       · rw [Scheme.Hom.mem_preimage, hq]
-        exact q.2
+        exact q.property
       · rw [Scheme.Hom.comp_apply, Scheme.Hom.comp_apply]
         exact hv
   obtain ⟨D', i', _, hi', hdi⟩ := hO' d (Q d) ((Q d).ι ≫ C.W.ι) hf _ (C.jW ∣_ Q d) hjQ

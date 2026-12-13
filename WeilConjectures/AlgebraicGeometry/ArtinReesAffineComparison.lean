@@ -40,29 +40,29 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem multiplication_range {X : Scheme.{u}} {K : X.Modules}
     (i : K ⟶ SheafOfModules.unit X.ringCatSheaf) (M : X.Modules)
     [K.IsQuasicoherent] [M.IsQuasicoherent] (U : X.affineOpens) :
-    let I : Ideal Γ(X, U.1) := LinearMap.range (i.val.app (Opposite.op U.1)).hom
-    Set.range ((idealModuleProductι i M).app U.1) =
-      {s | s ∈ I • (⊤ : Submodule Γ(X, U.1) Γ(M, U.1))} := by
+    let I : Ideal Γ(X, U.val) := LinearMap.range (i.val.app (Opposite.op U.val)).hom
+    Set.range ((idealModuleProductι i M).app U.val) =
+      {s | s ∈ I • (⊤ : Submodule Γ(X, U.val) Γ(M, U.val))} := by
   let : MonoidalCategory X.Modules := SheafOfModules.monoidalCategory X.sheaf
   let a := i ▷ M ≫ (λ_ M).hom
   have := (Modules.quasiCoherent_tensor_product_affine_sections K M).1
-  have ht := (Modules.quasiCoherent_tensor_product_affine_sections K M).2 U.1 U.2
-  let I : Ideal Γ(X, U.1) := LinearMap.range (i.val.app (Opposite.op U.1)).hom
-  have hp (s : Γ(K, U.1)) (t : Γ(M, U.1)) :
-      a.app U.1 (Modules.tensorSectionsMap K M U.1 (s ⊗ₜ t)) =
-        (show Γ(X, U.1) from i.app U.1 s) • t := by
+  have ht := (Modules.quasiCoherent_tensor_product_affine_sections K M).2 U.val U.property
+  let I : Ideal Γ(X, U.val) := LinearMap.range (i.val.app (Opposite.op U.val)).hom
+  have hp (s : Γ(K, U.val)) (t : Γ(M, U.val)) :
+      a.app U.val (Modules.tensorSectionsMap K M U.val (s ⊗ₜ t)) =
+        (show Γ(X, U.val) from i.app U.val s) • t := by
     rw [Modules.tensorSectionsMap_tmul]
-    change (λ_ M).hom.app U.1 ((i ▷ M).app U.1 (Modules.tmulSection s t)) = _
+    change (λ_ M).hom.app U.val ((i ▷ M).app U.val (Modules.tmulSection s t)) = _
     rw [Modules.whiskerRight_app_tmulSection, Modules.leftUnitor_hom_app_tmulSection']
     rfl
-  have ha : LinearMap.range (a.val.app (Opposite.op U.1)).hom =
-      I • (⊤ : Submodule Γ(X, U.1) Γ(M, U.1)) := by
+  have ha : LinearMap.range (a.val.app (Opposite.op U.val)).hom =
+      I • (⊤ : Submodule Γ(X, U.val) Γ(M, U.val)) := by
     apply le_antisymm
     · rintro _ ⟨z, rfl⟩
       obtain ⟨w, rfl⟩ := ht.2 z
       induction w using TensorProduct.inductionOn with
       | tmul s t =>
-        change a.app U.1 (Modules.tensorSectionsMap K M U.1 (s ⊗ₜ t)) ∈ I • ⊤
+        change a.app U.val (Modules.tensorSectionsMap K M U.val (s ⊗ₜ t)) ∈ I • ⊤
         rw [hp]
         exact Submodule.smul_mem_smul ⟨s, rfl⟩ (Submodule.mem_top)
       | add x y hx hy =>
@@ -71,28 +71,28 @@ private theorem multiplication_range {X : Scheme.{u}} {K : X.Modules}
     · apply Submodule.smul_le.mpr
       intro r hr t _
       obtain ⟨s, rfl⟩ := hr
-      exact ⟨Modules.tensorSectionsMap K M U.1 (s ⊗ₜ t), hp s t⟩
+      exact ⟨Modules.tensorSectionsMap K M U.val (s ⊗ₜ t), hp s t⟩
   have hb := (Modules.quasiCoherent_cokernel_image a).2.2.2.2.2.2.2.2 U
-  have hi : Set.range ((idealModuleProductι i M).app U.1) =
-      Set.range ((Abelian.image.ι a).app U.1) := by
+  have hi : Set.range ((idealModuleProductι i M).app U.val) =
+      Set.range ((Abelian.image.ι a).app U.val) := by
     let e := Abelian.imageIsoImage a
     ext s
     constructor
     · rintro ⟨t, rfl⟩
-      refine ⟨e.inv.app U.1 t, ?_⟩
+      refine ⟨e.inv.app U.val t, ?_⟩
       have h : e.inv ≫ Abelian.image.ι a = image.ι a := by
         calc
           _ = e.inv ≫ e.hom ≫ image.ι a :=
             congrArg (fun f ↦ e.inv ≫ f)
               (Abelian.imageIsoImage_hom_comp_image_ι a).symm
           _ = _ := by simp
-      exact congrArg (fun f ↦ f.app U.1 t) h
+      exact congrArg (fun f ↦ f.app U.val t) h
     · rintro ⟨t, rfl⟩
-      refine ⟨e.hom.app U.1 t, ?_⟩
-      exact congrArg (fun f ↦ f.app U.1 t)
+      refine ⟨e.hom.app U.val t, ?_⟩
+      exact congrArg (fun f ↦ f.app U.val t)
         (Abelian.imageIsoImage_hom_comp_image_ι a)
   rw [hi, hb.1]
-  exact congrArg (fun P : Submodule Γ(X, U.1) Γ(M, U.1) ↦ (P : Set Γ(M, U.1))) ha
+  exact congrArg (fun P : Submodule Γ(X, U.val) Γ(M, U.val) ↦ (P : Set Γ(M, U.val))) ha
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem power_qc {X : Scheme.{u}} (I : X.IdealSheafData) (n : ℕ) :
@@ -107,14 +107,14 @@ private theorem power_qc {X : Scheme.{u}} (I : X.IdealSheafData) (n : ℕ) :
 set_option backward.isDefEq.respectTransparency false in
 private theorem power_range {X : Scheme.{u}} (I : X.IdealSheafData)
     (U : X.affineOpens) (n : ℕ) :
-    (LinearMap.range ((idealSheafPower I.toModulesι n).2.val.app (Opposite.op U.1)).hom :
-      Ideal Γ(X, U.1)) = I.ideal U ^ n := by
+    (LinearMap.range ((idealSheafPower I.toModulesι n).2.val.app (Opposite.op U.val)).hom :
+      Ideal Γ(X, U.val)) = I.ideal U ^ n := by
   have := SheafOfModules.isQuasicoherent_unit (R := X.ringCatSheaf)
   cases n with
   | zero =>
     apply SetLike.coe_injective
     ext s
-    change (∃ y : Γ(X, U.1), y = s) ↔ s ∈ (1 : Ideal Γ(X, U.1))
+    change (∃ y : Γ(X, U.val), y = s) ↔ s ∈ (1 : Ideal Γ(X, U.val))
     simp
   | succ n =>
     exact SetLike.coe_injective
@@ -126,11 +126,11 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem power_product_range {X : Scheme.{u}} (I : X.IdealSheafData)
     (M : X.Modules) [M.IsQuasicoherent] (U : X.affineOpens) (n : ℕ) :
     LinearMap.range ((idealModuleProductι (idealSheafPower I.toModulesι n).2 M).val.app
-      (Opposite.op U.1)).hom = I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(M, U.1)) := by
+      (Opposite.op U.val)).hom = I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(M, U.val)) := by
   have := power_qc I n
   apply SetLike.coe_injective
   change Set.range ((idealModuleProductι (idealSheafPower I.toModulesι n).2 M).app
-    U.1) = {s | s ∈ I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(M, U.1))}
+    U.val) = {s | s ∈ I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(M, U.val))}
   simpa only [power_range] using
     multiplication_range (idealSheafPower I.toModulesι n).2 M U
 
@@ -174,12 +174,12 @@ private theorem pullback_range {X : Scheme.{u}} {A B C : X.Modules}
 set_option backward.isDefEq.respectTransparency false in
 private theorem app_zero_below_affine {X : Scheme.{u}} {M N : X.Modules}
     [M.IsQuasicoherent] (φ : M ⟶ N) (U : X.affineOpens)
-    (h : ∀ t : Γ(M, U.1), φ.app U.1 t = 0) (W : X.Opens) (hWU : W ≤ U.1) :
+    (h : ∀ t : Γ(M, U.val), φ.app U.val t = 0) (W : X.Opens) (hWU : W ≤ U.val) :
     ∀ s : Γ(M, W), φ.app W s = 0 := by
   intro s
   classical
-  have hlocal (x : W) : ∃ (f : Γ(X, U.1)), X.basicOpen f ≤ W ∧ x.1 ∈ X.basicOpen f := by
-    obtain ⟨f, hf, hx⟩ := U.2.exists_basicOpen_le x (hWU x.2)
+  have hlocal (x : W) : ∃ (f : Γ(X, U.val)), X.basicOpen f ≤ W ∧ x.val ∈ X.basicOpen f := by
+    obtain ⟨f, hf, hx⟩ := U.property.exists_basicOpen_le x (hWU x.property)
     exact ⟨f, hf, hx⟩
   choose f hf hx using hlocal
   refine TopCat.Sheaf.eq_of_locally_eq' ⟨N.presheaf, N.isSheaf⟩
@@ -188,7 +188,7 @@ private theorem app_zero_below_affine {X : Scheme.{u}} {M N : X.Modules}
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨x, hxW⟩, hx ⟨x, hxW⟩⟩
   · intro x
     rw [map_zero, ← Modules.Hom.app_presheaf_map]
-    obtain ⟨k, t, ht⟩ := Modules.exists_map_eq_pow_smul_of_isAffineOpen M U.2 (f x)
+    obtain ⟨k, t, ht⟩ := Modules.exists_map_eq_pow_smul_of_isAffineOpen M U.property (f x)
       (M.presheaf.map (homOfLE (hf x)).op s)
     have hz : (X.presheaf.map (homOfLE (X.basicOpen_le (f x))).op (f x)) ^ k •
         φ.app (X.basicOpen (f x)) (M.presheaf.map (homOfLE (hf x)).op s) = 0 := by
@@ -202,14 +202,14 @@ private theorem app_zero_below_affine {X : Scheme.{u}} {M N : X.Modules}
 set_option backward.isDefEq.respectTransparency false in
 private theorem range_le_below_affine {X : Scheme.{u}} {A B F : X.Modules}
     [A.IsQuasicoherent] (i : A ⟶ F) (j : B ⟶ F) [Mono j] (U : X.affineOpens)
-    (h : Set.range (i.app U.1) ⊆ Set.range (j.app U.1))
-    (W : X.Opens) (hWU : W ≤ U.1) : Set.range (i.app W) ⊆ Set.range (j.app W) := by
-  have hz : ∀ a : Γ(A, U.1), (i ≫ cokernel.π j).app U.1 a = 0 := by
+    (h : Set.range (i.app U.val) ⊆ Set.range (j.app U.val))
+    (W : X.Opens) (hWU : W ≤ U.val) : Set.range (i.app W) ⊆ Set.range (j.app W) := by
+  have hz : ∀ a : Γ(A, U.val), (i ≫ cokernel.π j).app U.val a = 0 := by
     intro a
     obtain ⟨b, hb⟩ := h ⟨a, rfl⟩
-    change (cokernel.π j).app U.1 (i.app U.1 a) = 0
+    change (cokernel.π j).app U.val (i.app U.val a) = 0
     rw [← hb]
-    exact congrArg (fun q : B ⟶ cokernel j ↦ q.app U.1 b) (cokernel.condition j)
+    exact congrArg (fun q : B ⟶ cokernel j ↦ q.app U.val b) (cokernel.condition j)
   rintro s ⟨a, rfl⟩
   have hs : (cokernel.π j).app W (i.app W a) = 0 :=
     app_zero_below_affine (i ≫ cokernel.π j) U hz W hWU a
@@ -230,12 +230,12 @@ an equality of the corresponding subsheaves on that affine open (Stacks, Tag 01Y
 theorem artin_rees_affine_comparison {X : Scheme.{u}}
     (F G : X.Modules) [F.IsQuasicoherent] [G.IsQuasicoherent]
     (g : G ⟶ F) [Mono g] (I : X.IdealSheafData) (U : X.affineOpens) (c n : ℕ)
-    (hmodule : I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1)) ⊓
-        LinearMap.range (g.val.app (.op U.1)).hom =
+    (hmodule : I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val)) ⊓
+        LinearMap.range (g.val.app (.op U.val)).hom =
       I.ideal U ^ (n - c) • (I.ideal U ^ c •
-        (⊤ : Submodule Γ(X, U.1) Γ(F, U.1)) ⊓
-          LinearMap.range (g.val.app (.op U.1)).hom)) :
-    ∀ W : X.Opens, W ≤ U.1 →
+        (⊤ : Submodule Γ(X, U.val) Γ(F, U.val)) ⊓
+          LinearMap.range (g.val.app (.op U.val)).hom)) :
+    ∀ W : X.Opens, W ≤ U.val →
       Set.range ((idealModuleProductι (idealSheafPower I.toModulesι (n - c)).2
         (pullback (idealModuleProductι (idealSheafPower I.toModulesι c).2 F) g) ≫
           pullback.fst (idealModuleProductι (idealSheafPower I.toModulesι c).2 F) g ≫
@@ -286,35 +286,35 @@ theorem artin_rees_affine_comparison {X : Scheme.{u}}
   have : N.IsQuasicoherent := pullback_qc (p n) g
   have : Mono j := by dsimp [j]; infer_instance
   have hi (t : ℕ) :
-      LinearMap.range ((pullback.fst (p t) g ≫ p t).val.app (Opposite.op U.1)).hom =
-        I.ideal U ^ t • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1)) ⊓
-          LinearMap.range (g.val.app (Opposite.op U.1)).hom := by
+      LinearMap.range ((pullback.fst (p t) g ≫ p t).val.app (Opposite.op U.val)).hom =
+        I.ideal U ^ t • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val)) ⊓
+          LinearMap.range (g.val.app (Opposite.op U.val)).hom := by
     apply SetLike.coe_injective
-    have he := pullback_range (p t) g U.1
-    have hf := congrArg (fun Q : Submodule Γ(X, U.1) Γ(F, U.1) ↦
-      (Q : Set Γ(F, U.1))) (power_product_range I F U t)
-    change Set.range ((pullback.fst (p t) g ≫ p t).app U.1) =
-      {s | s ∈ I.ideal U ^ t • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))} ∩
-        Set.range (g.app U.1)
+    have he := pullback_range (p t) g U.val
+    have hf := congrArg (fun Q : Submodule Γ(X, U.val) Γ(F, U.val) ↦
+      (Q : Set Γ(F, U.val))) (power_product_range I F U t)
+    change Set.range ((pullback.fst (p t) g ≫ p t).app U.val) =
+      {s | s ∈ I.ideal U ^ t • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val))} ∩
+        Set.range (g.app U.val)
     rw [he]
-    exact congrArg (fun Q ↦ Q ∩ Set.range (g.app U.1)) hf
-  have hl : LinearMap.range (l.val.app (Opposite.op U.1)).hom =
+    exact congrArg (fun Q ↦ Q ∩ Set.range (g.app U.val)) hf
+  have hl : LinearMap.range (l.val.app (Opposite.op U.val)).hom =
       I.ideal U ^ (n - c) • (I.ideal U ^ c •
-        (⊤ : Submodule Γ(X, U.1) Γ(F, U.1)) ⊓
-          LinearMap.range (g.val.app (Opposite.op U.1)).hom) := by
-    change LinearMap.range ((h.val.app (Opposite.op U.1)).hom.comp
+        (⊤ : Submodule Γ(X, U.val) Γ(F, U.val)) ⊓
+          LinearMap.range (g.val.app (Opposite.op U.val)).hom) := by
+    change LinearMap.range ((h.val.app (Opposite.op U.val)).hom.comp
       ((idealModuleProductι (idealSheafPower I.toModulesι (n - c)).2 H).val.app
-        (Opposite.op U.1)).hom) = _
+        (Opposite.op U.val)).hom) = _
     rw [LinearMap.range_comp, power_product_range, Submodule.map_smul'',
       Submodule.map_top]
-    exact congrArg (fun Q : Submodule Γ(X, U.1) Γ(F, U.1) ↦
+    exact congrArg (fun Q : Submodule Γ(X, U.val) Γ(F, U.val) ↦
       I.ideal U ^ (n - c) • Q) (hi c)
-  have he : Set.range (l.app U.1) = Set.range (j.app U.1) := by
-    have he' : LinearMap.range (l.val.app (Opposite.op U.1)).hom =
-        LinearMap.range (j.val.app (Opposite.op U.1)).hom :=
+  have he : Set.range (l.app U.val) = Set.range (j.app U.val) := by
+    have he' : LinearMap.range (l.val.app (Opposite.op U.val)).hom =
+        LinearMap.range (j.val.app (Opposite.op U.val)).hom :=
       hl.trans (hmodule.symm.trans (hi n).symm)
-    exact congrArg (fun Q : Submodule Γ(X, U.1) Γ(F, U.1) ↦
-      (Q : Set Γ(F, U.1))) he'
+    exact congrArg (fun Q : Submodule Γ(X, U.val) Γ(F, U.val) ↦
+      (Q : Set Γ(F, U.val))) he'
   intro W hWU
   have heW : Set.range (l.app W) = Set.range (j.app W) :=
     Set.Subset.antisymm (range_le_below_affine l j U he.subset W hWU)

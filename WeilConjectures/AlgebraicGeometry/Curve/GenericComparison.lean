@@ -79,16 +79,16 @@ namespace Scheme
 variable {X : Scheme.{u}} [IsIntegral X]
 
 instance (U : X.NonemptyAffineOpens) : IsOpenImmersion (X.affineOpensDiagramι.app U) :=
-  inferInstanceAs (IsOpenImmersion U.2.1.fromSpec)
+  inferInstanceAs (IsOpenImmersion U.property.1.fromSpec)
 
 instance (U : X.NonemptyAffineOpens) : IsAffine (X.affineOpensDiagram.obj U) :=
-  inferInstanceAs (IsAffine (Spec Γ(X, U.1)))
+  inferInstanceAs (IsAffine (Spec Γ(X, U.val)))
 
 instance (U : X.NonemptyAffineOpens) : CompactSpace (X.affineOpensDiagram.obj U) :=
-  inferInstanceAs (CompactSpace (Spec Γ(X, U.1)))
+  inferInstanceAs (CompactSpace (Spec Γ(X, U.val)))
 
 instance (U : X.NonemptyAffineOpens) : QuasiSeparatedSpace (X.affineOpensDiagram.obj U) :=
-  inferInstanceAs (QuasiSeparatedSpace (Spec Γ(X, U.1)))
+  inferInstanceAs (QuasiSeparatedSpace (Spec Γ(X, U.val)))
 
 instance {U V : X.NonemptyAffineOpens} (f : U ⟶ V) : IsAffineHom (X.affineOpensDiagram.map f) :=
   isAffineHom_of_isAffine _
@@ -213,17 +213,17 @@ theorem subsingleton_H_of_genericVanishing
     have hz : IsZero ((j)^*[AddCommGrpCat.{u + 1}].obj (K U)) :=
       (isZero_kernel_of_mono ((j)^*[AddCommGrpCat.{u + 1}].map (C.affineOpenUnit U G))).of_iso
         (PreservesKernel.iso _ _)
-    have hz' : IsZero ((U.1.ι)^*[AddCommGrpCat.{u + 1}].obj (K U)) :=
-      (Functor.map_isZero ((U.2.1.isoSpec.hom)^*[AddCommGrpCat.{u + 1}]) hz).of_iso
-        ((Etale.upperStarComp AddCommGrpCat.{u + 1} U.2.1.isoSpec.hom j U.1.ι
-          U.2.1.isoSpec_hom_fromSpec.symm).app _)
-    have hne : (U.1 : Set C).Nonempty := U.2.2
-    exact Etale.subsingleton_H_of_isZero_upperStar U.1
-      (U.1.isOpen.finite_compl_of_topologicalKrullDim_le_one hdim hne)
-      (fun x hx ↦ U.1.isOpen.isClosed_singleton_of_mem_compl hdim hne hx)
+    have hz' : IsZero ((U.val.ι)^*[AddCommGrpCat.{u + 1}].obj (K U)) :=
+      (Functor.map_isZero ((U.property.1.isoSpec.hom)^*[AddCommGrpCat.{u + 1}]) hz).of_iso
+        ((Etale.upperStarComp AddCommGrpCat.{u + 1} U.property.1.isoSpec.hom j U.val.ι
+          U.property.1.isoSpec_hom_fromSpec.symm).app _)
+    have hne : (U.val : Set C).Nonempty := U.property.2
+    exact Etale.subsingleton_H_of_isZero_upperStar U.val
+      (U.val.isOpen.finite_compl_of_topologicalKrullDim_le_one hdim hne)
+      (fun x hx ↦ U.val.isOpen.isClosed_singleton_of_mem_compl hdim hne hx)
       (fun x hx ↦ by
         have := Scheme.isAlgClosed_residueField_of_isClosed f x
-          (U.1.isOpen.isClosed_singleton_of_mem_compl hdim hne hx)
+          (U.val.isOpen.isClosed_singleton_of_mem_compl hdim hne hx)
         infer_instance) _ hz' i
   refine subsingleton_of_forall_eq 0 fun x ↦ ?_
   have := essentiallySmallSelf.{u + 1} C.NonemptyAffineOpensᵒᵖ

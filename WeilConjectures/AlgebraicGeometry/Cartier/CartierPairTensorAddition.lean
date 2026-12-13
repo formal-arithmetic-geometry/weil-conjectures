@@ -85,7 +85,7 @@ def cartierPairFrameVal {D T : Scheme.{u}} (i : D ⟶ T) (hI : i.ker.IsInvertibl
     {U : T.Etaleᵒᵖ} (x : (cartierPairFrameTorsor i hI).sheaf.obj.obj U) :
     (Scheme.Modules.pullback U.unop.hom).obj (Scheme.Modules.unit T) ⟶
       (Scheme.Modules.pullback U.unop.hom).obj (Scheme.Modules.dual i.ker.toModules) :=
-  x.down.1
+  x.down.val
 
 /-- Inclusion of one open in another as an object of the small etale site. -/
 def cartierPairOpenInclusion {T : Scheme.{u}} {W V : T.Opens} (h : W ≤ V) :
@@ -230,9 +230,9 @@ private theorem pair_restrict {T : Scheme.{u}} {W V : T.Opens} (h : W ≤ V)
     rw [map_zero, sub_self]
   have hr : (I.cocomplex.X 0).obj.map
       ((MorphismProperty.Over.mkIdTerminal @Etale T).from (Scheme.Etale.mk W.ι)).op 0 =
-      (show (I.cocomplex.X 0).obj.obj (op (Scheme.Etale.mk W.ι)) from z'.2.1) -
+      (show (I.cocomplex.X 0).obj.obj (op (Scheme.Etale.mk W.ι)) from z'.2.val) -
         (show (I.cocomplex.X 0).obj.obj (op (Scheme.Etale.mk W.ι)) from
-          (etaleSectionMap (cartierPairOpenInclusion h) I.cocomplex).f 0 z.2.1) := by
+          (etaleSectionMap (cartierPairOpenInclusion h) I.cocomplex).f 0 z.2.val) := by
     rw [map_zero, eq_comm, sub_eq_zero]
     exact congrArg Subtype.val (ConcreteCategory.congr_hom
       (e.iso.hom.hom.naturality (cartierPairOpenInclusion h).op) τ)

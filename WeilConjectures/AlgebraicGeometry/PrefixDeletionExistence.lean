@@ -252,9 +252,9 @@ theorem prefixDeletionExistence {I : Type v} [LinearOrder I] (p : ℕ)
       (t y.1 = t (y.1.succAbove (y.2.1 y.2.2.1)) ∧
         y.1 < y.1.succAbove (y.2.1 y.2.2.1)))}), ∀ x,
       let y := e x
-      x.1.2.1.val = y.1.2.2.1.val + 1 ∧
-      ∃ hr : x.1.2.2.2.val < p + 2,
-        x.1.2.2.1 ⟨x.1.2.2.2.val, hr⟩ = y.1.1 := by
+      x.val.2.1.val = y.val.2.2.1.val + 1 ∧
+      ∃ hr : x.val.2.2.2.val < p + 2,
+        x.val.2.2.1 ⟨x.val.2.2.2.val, hr⟩ = y.val.1 := by
   classical
   let e := Equiv.ofBijective (prefix_delete p t)
     ⟨prefix_delete_injective p t, prefix_delete_surjective p t⟩

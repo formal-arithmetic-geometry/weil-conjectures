@@ -55,7 +55,7 @@ theorem IsAdicLisseSheaf.eq_zero_of_globalSectionsToUpperStar_eq_zero' {Y : Sche
     have : (M i).map (PadicAlgCl.locallyFiniteFunctionsEval v₀) =
         (M i).map (PadicAlgCl.locallyFiniteFunctionsEval v) := by
       ext a b
-      exact (hv.map ((M i) a b).1.continuous).eq
+      exact (hv.map ((M i) a b).val.continuous).eq
     simp only [rk, this]
   have hsurj : ∀ y, ∃ i, y ∈ Set.range (f i) :=
     ((Scheme.ofArrows_mem_precoverage_iff (P := @WeaklyEtale)).1
@@ -117,7 +117,7 @@ theorem IsAdicLisseSheaf.eq_zero_of_globalSectionsToUpperStar_eq_zero' {Y : Sche
     rw [e4, map_zero] at e5
     have e6 : PadicAlgCl.locallyFiniteFunctionsComp l t.base.hom (AdicSheaf.unitEndFun ψ) = 0 :=
       adicConstantGlobalSection_injective (e5.symm.trans (map_zero _).symm)
-    have e7 := congrArg (fun c ↦ c.1 (IsLocalRing.closedPoint K)) e6
+    have e7 := congrArg (fun c ↦ c.val (IsLocalRing.closedPoint K)) e6
     simp only [Matrix.map_apply, Matrix.zero_apply]
     rw [hMab]
     exact e7
@@ -130,7 +130,8 @@ theorem IsAdicLisseSheaf.eq_zero_of_globalSectionsToUpperStar_eq_zero' {Y : Sche
         exact hstalk K s hs
       have : (M i).map (PadicAlgCl.locallyFiniteFunctionsEval v) = 0 := by
         have h0' : ((M i).map (PadicAlgCl.locallyFiniteFunctionsEval v)).rank = 0 := h0
-        rw [Matrix.rank, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h0'
+        rw [← Matrix.finrank_range_mulVecLin, Submodule.finrank_eq_zero,
+          LinearMap.range_eq_bot] at h0'
         exact Matrix.toLin'.injective (by rw [map_zero]; exact h0')
       exact congrArg (fun N ↦ N a b) this
     have : (eU i).inv ≫ (f i)^*ᵃ[l].map β ≫ (e i).some.hom = 0 := by

@@ -97,7 +97,7 @@ theorem exists_connectedComponent_isFinite_etale_surjective {Y : Scheme.{u}} (p 
       let z : Spec (.of S.K) := IsLocalRing.closedPoint S.K
       have hz : l (Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) z) ∈ (U : Set Y) := by
         rw [← Scheme.Hom.comp_apply, hl₁, Scheme.Hom.comp_apply]
-        exact (S.i₁ z).2
+        exact (S.i₁ z).property
       rw [show (U : Set Y) = connectedComponent y from rfl, connectedComponent_eq hz]
       exact (isPreconnected_range l.continuous).subset_connectedComponent ⟨_, rfl⟩
     let l' : Spec (.of S.R) ⟶ U := IsOpenImmersion.lift U.ι l (by rwa [U.range_ι])

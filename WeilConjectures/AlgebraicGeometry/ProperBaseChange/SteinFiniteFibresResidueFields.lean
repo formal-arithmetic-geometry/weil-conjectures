@@ -68,7 +68,7 @@ theorem Scheme.Hom.steinFactorizationBase_finite_fibres_residueFields
     apply PrimeSpectrum.ext
     have hle : b.val.asIdeal ≤ c.val.asIdeal :=
       (PrimeSpectrum.le_iff_specializes _ _).mpr
-        (hbc.map continuous_subtype_val)
+        (hbc.map continuous_subtypeVal)
     by_contra hne
     have hlt := Ideal.IsIntegral.under_lt_under (R := A) (lt_of_le_of_ne hle hne)
     apply (ne_of_lt hlt)

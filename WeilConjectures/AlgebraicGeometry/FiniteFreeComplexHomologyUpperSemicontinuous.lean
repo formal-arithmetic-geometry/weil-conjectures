@@ -134,7 +134,7 @@ private theorem finiteFreeComplex_fibre_rank_formula
       | add x y hx hy => simp only [map_add, hx, hy]
       | tmul s x =>
         apply (E m).injective
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe,
+        simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
           LinearEquiv.apply_symm_apply, LinearMap.baseChange_tmul]
         change ((ModuleCat.extendScalars (algebraMap A F)).map (K.d n m))
           (tensorEquiv A F (K.X n) (TensorProduct.tmul A s x)) =

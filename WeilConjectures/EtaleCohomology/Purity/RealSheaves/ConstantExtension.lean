@@ -113,14 +113,15 @@ noncomputable def constantExtensionMap : W'.carrier →* W.carrier :=
     ((((W.constantExtensionFundamentalGroupMap W' τ).prodMap
       (powMonoidHom (Module.finrank K L))).comp
         (weilGroup (constantExtensionHom p L) W'.basePoint W'.fundamentalGroup).subtype).codRestrict
-          _ fun w ↦ (W.mem_weilGroup_constantExtensionFundamentalGroupMap_iff W' τ _ _).1 w.2).comp
+          _ fun w ↦ (W.mem_weilGroup_constantExtensionFundamentalGroupMap_iff W' τ _ _).1
+              w.property).comp
       W'.weilGroupEquiv.toMonoidHom
 
 lemma weilGroupEquiv_constantExtensionMap (w : W'.carrier) :
     ((W.weilGroupEquiv (W.constantExtensionMap W' τ w) : _) :
       W.fundamentalGroup × Multiplicative ℤ) =
-      (W.constantExtensionFundamentalGroupMap W' τ (W'.weilGroupEquiv w).1.1,
-        (W'.weilGroupEquiv w).1.2 ^ Module.finrank K L) := by
+      (W.constantExtensionFundamentalGroupMap W' τ (W'.weilGroupEquiv w).val.1,
+        (W'.weilGroupEquiv w).val.2 ^ Module.finrank K L) := by
   simp only [constantExtensionMap, MonoidHom.coe_comp, Function.comp_apply,
     MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply, MonoidHom.codRestrict_apply]
   rfl
@@ -170,19 +171,19 @@ lemma range_constantExtensionMap :
     set e := W.weilGroupEquiv w with he
     rw [W.deg_eq] at hdvd
     obtain ⟨g, hg⟩ := mem_range_of_mem_weilGroup_constantExtension p W'.basePoint τ
-      W.fundamentalGroup W'.fundamentalGroup e.1.1 e.1.2 e.2 hdvd
+      W.fundamentalGroup W'.fundamentalGroup e.val.1 e.val.2 e.property hdvd
     obtain ⟨k, hk⟩ := hdvd
-    have hk' : e.1.2.toAdd = Module.finrank K L * k := hk
-    have hn : e.1.2 = Multiplicative.ofAdd k ^ Module.finrank K L := by
+    have hk' : e.val.2.toAdd = Module.finrank K L * k := hk
+    have hn : e.val.2 = Multiplicative.ofAdd k ^ Module.finrank K L := by
       apply Multiplicative.toAdd.injective
       rw [toAdd_pow, toAdd_ofAdd, nsmul_eq_mul, hk']
     have hmem : (g, Multiplicative.ofAdd k) ∈
         weilGroup (constantExtensionHom p L) W'.basePoint W'.fundamentalGroup := by
       rw [W.mem_weilGroup_constantExtensionFundamentalGroupMap_iff W' τ, ← hn]
-      have he' : ((W.constantExtensionFundamentalGroupMap W' τ g, e.1.2) :
-          W.fundamentalGroup × Multiplicative ℤ) = e.1 := Prod.ext hg rfl
+      have he' : ((W.constantExtensionFundamentalGroupMap W' τ g, e.val.2) :
+          W.fundamentalGroup × Multiplicative ℤ) = e.val := Prod.ext hg rfl
       rw [he']
-      exact e.2
+      exact e.property
     refine ⟨W'.weilGroupEquiv.symm ⟨_, hmem⟩, W.weilGroupEquiv.injective (Subtype.ext ?_)⟩
     rw [weilGroupEquiv_constantExtensionMap, MulEquiv.apply_symm_apply]
     exact Prod.ext hg hn.symm
@@ -219,7 +220,7 @@ lemma continuous_constantExtensionMap : Continuous (W.constantExtensionMap W' τ
   refine ContinuousOn.continuousAt ?_ (W'.isOpen_ker.mem_nhds W'.geometric.one_mem)
   rw [continuousOn_iff_continuous_domRestrict]
   let ψ : W'.geometric → W.geometric := fun g ↦ ⟨W.constantExtensionMap W' τ g, by
-    rw [MonoidHom.mem_ker, deg_constantExtensionMap, MonoidHom.mem_ker.1 g.2, one_pow]⟩
+    rw [MonoidHom.mem_ker, deg_constantExtensionMap, MonoidHom.mem_ker.1 g.property, one_pow]⟩
   have hψ : Continuous ψ := by
     refine W.isEmbedding_ker.isInducing.continuous_iff.2 ?_
     have hρ : Continuous (W.constantExtensionFundamentalGroupMap W' τ) := by
@@ -228,7 +229,7 @@ lemma continuous_constantExtensionMap : Continuous (W.constantExtensionMap W' τ
       exact continuous_fundamentalGroupMap τ W'.fundamentalGroup W.fundamentalGroup
     refine (hρ.comp W'.isEmbedding_ker.continuous).congr fun g ↦ ?_
     exact (W.toFundamentalGroup_constantExtensionMap W' τ g).symm
-  exact continuous_subtype_val.comp hψ
+  exact continuous_subtypeVal.comp hψ
 
 /-- The natural map, as an isomorphism `W(C₀') ≃ W(C₀)^[m]`. -/
 noncomputable def constantExtensionEquiv :

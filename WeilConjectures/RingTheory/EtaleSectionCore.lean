@@ -44,7 +44,7 @@ theorem exists_idempotent_core
     ∃ (e : S) (he : IsIdempotentElem e),
       s e = 1 ∧ RingHom.ker s.toRingHom = Ideal.span {1 - e} ∧
       (∃ (_ : Algebra R he.one_sub.Corner),
-        (∀ r : R, (algebraMap R he.one_sub.Corner r).1 =
+        (∀ r : R, (algebraMap R he.one_sub.Corner r).val =
           (1 - e) * algebraMap R S r) ∧
         ∃ Φ : S ≃ₐ[R] R × he.one_sub.Corner, ∀ x : S, (Φ x).1 = s x) := by
   have hs : Function.Surjective s := fun r ↦ ⟨algebraMap R S r, s.commutes r⟩
@@ -82,7 +82,7 @@ theorem exists_idempotent_core
         have h : s x = s y := congrArg Prod.fst hxy
         rw [map_sub, h, sub_self]
       have hqxy : (1 - e) * (x - y) = 0 := by
-        have h := congrArg (fun z : R × hf.Corner ↦ z.2.1) hxy
+        have h := congrArg (fun z : R × hf.Corner ↦ z.2.val) hxy
         change (1 - e) * x = (1 - e) * y at h
         rw [mul_sub, h, sub_self]
       have hm : x - y ∈ Ideal.span {(1 - e)} := hker' ▸ RingHom.mem_ker.mpr hsxy
@@ -92,18 +92,18 @@ theorem exists_idempotent_core
         x - y = (1 - e) * (x - y) := by rw [hz, ← mul_assoc, hf.eq]
         _ = 0 := hqxy
     · rintro ⟨r, y⟩
-      have hfy : (1 - e) * y.1 = y.1 := ((Subsemigroup.mem_corner_iff hf).mp y.2).1
-      have hsy : s y.1 = 0 := by
+      have hfy : (1 - e) * y.val = y.val := ((Subsemigroup.mem_corner_iff hf).mp y.property).1
+      have hsy : s y.val = 0 := by
         rw [← hfy, map_mul, hsf, zero_mul]
-      refine ⟨e * algebraMap R S r + y.1, ?_⟩
+      refine ⟨e * algebraMap R S r + y.val, ?_⟩
       have hse : s e = 1 := by
         have h : 1 - s e = 0 := by simpa using hsf
         exact (sub_eq_zero.mp h).symm
       apply Prod.ext
-      · change s (e * algebraMap R S r + y.1) = r
+      · change s (e * algebraMap R S r + y.val) = r
         simp [hse, hsy]
       · apply Subtype.ext
-        change (1 - e) * (e * algebraMap R S r + y.1) = y.1
+        change (1 - e) * (e * algebraMap R S r + y.val) = y.val
         rw [mul_add, ← mul_assoc, sub_mul, one_mul, he.eq, sub_self, zero_mul,
           zero_add, hfy]
   refine ⟨e, he, ?_, hker', inferInstance, fun _ ↦ rfl,

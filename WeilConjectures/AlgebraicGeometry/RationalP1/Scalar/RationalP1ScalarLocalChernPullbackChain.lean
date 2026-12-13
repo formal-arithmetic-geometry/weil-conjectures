@@ -261,13 +261,13 @@ theorem pull_equation_chain (l : ℕ) [Fact l.Prime]
     (cq : UnitPullEndpoint (Profinite.continuousMapRingObj.{u} ℤ_[l]) (ProjectiveLine Y ↘ Y))
     (c₁ : UnitPullEndpoint (Profinite.continuousMapRingObj.{u} ℤ_[l]) (firstProjection Y))
     (c₂ : UnitPullEndpoint (Profinite.continuousMapRingObj.{u} ℤ_[l]) (secondProjection Y))
-    (dq : UnitPullEndpoint (Profinite.padicIntegersRingObj.{u} l E.1) (ProjectiveLine Y ↘ Y))
-    (d₁ : UnitPullEndpoint (Profinite.padicIntegersRingObj.{u} l E.1) (firstProjection Y))
-    (d₂ : UnitPullEndpoint (Profinite.padicIntegersRingObj.{u} l E.1) (secondProjection Y))
-    (eq : UnitPullEndpoint (Profinite.continuousMapRingObj.{u} E.1) (ProjectiveLine Y ↘ Y))
-    (e₁ : UnitPullEndpoint (Profinite.continuousMapRingObj.{u} E.1) (firstProjection Y))
-    (e₂ : UnitPullEndpoint (Profinite.continuousMapRingObj.{u} E.1) (secondProjection Y))
-    (ℓ : PullEndpoint (Profinite.continuousMapRingObj.{u} E.1) (firstProjection Y)
+    (dq : UnitPullEndpoint (Profinite.padicIntegersRingObj.{u} l E.val) (ProjectiveLine Y ↘ Y))
+    (d₁ : UnitPullEndpoint (Profinite.padicIntegersRingObj.{u} l E.val) (firstProjection Y))
+    (d₂ : UnitPullEndpoint (Profinite.padicIntegersRingObj.{u} l E.val) (secondProjection Y))
+    (eq : UnitPullEndpoint (Profinite.continuousMapRingObj.{u} E.val) (ProjectiveLine Y ↘ Y))
+    (e₁ : UnitPullEndpoint (Profinite.continuousMapRingObj.{u} E.val) (firstProjection Y))
+    (e₂ : UnitPullEndpoint (Profinite.continuousMapRingObj.{u} E.val) (secondProjection Y))
+    (ℓ : PullEndpoint (Profinite.continuousMapRingObj.{u} E.val) (firstProjection Y)
       (spRationalTwist (ProjectiveLine Y) l E) (spRationalTwist (diagonalSurface Y) l E)
       ((adicComparison l (firstProjection Y)).rational E))
     (x : unit (Profinite.continuousMapRingObj.{u} ℤ_[l]) (ProjectiveLine Y) ⟶
@@ -289,22 +289,22 @@ theorem pull_equation_chain (l : ℕ) [Fact l.Prime]
           (cq.derived ≫ x) ≫ line₀.shift =
       (derivedUpper (Profinite.continuousMapRingObj.{u} ℤ_[l]) (secondProjection Y)).map
         cq.derived ≫ c₂.derived ≫ y) :
-    ((CondensedRing.leftDerivedUpperStarComp (Profinite.continuousMapRingObj.{u} E.1)
+    ((CondensedRing.leftDerivedUpperStarComp (Profinite.continuousMapRingObj.{u} E.val)
           (secondProjection Y) (ProjectiveLine Y ↘ Y)).symm ≪≫
         Functor.leftDerivedFunctorNatIso _ (CondensedRing.upperStarCongr
-          (Profinite.continuousMapRingObj.{u} E.1)
+          (Profinite.continuousMapRingObj.{u} E.val)
           (pullback.condition.symm : secondProjection Y ≫ (ProjectiveLine Y ↘ Y) =
             firstProjection Y ≫ (ProjectiveLine Y ↘ Y))) ≪≫
-        CondensedRing.leftDerivedUpperStarComp (Profinite.continuousMapRingObj.{u} E.1)
+        CondensedRing.leftDerivedUpperStarComp (Profinite.continuousMapRingObj.{u} E.val)
           (firstProjection Y) (ProjectiveLine Y ↘ Y)).hom.app
-            (unit (Profinite.continuousMapRingObj.{u} E.1) Y) ≫
-        (derivedUpper (Profinite.continuousMapRingObj.{u} E.1) (firstProjection Y)).map
+            (unit (Profinite.continuousMapRingObj.{u} E.val) Y) ≫
+        (derivedUpper (Profinite.continuousMapRingObj.{u} E.val) (firstProjection Y)).map
           (eq.derived ≫ extendLocalChern (padicIntegersRingObjToContinuousMapRingObj l E) _
             ((family.toRational E).units (ProjectiveLine Y)) (family.toRational E).lineP
             (extendLocalChern (integralMap l E) _
               ((family.toIntegral E).units (ProjectiveLine Y)) (family.toIntegral E).lineP x)) ≫
           ℓ.shift =
-      (derivedUpper (Profinite.continuousMapRingObj.{u} E.1) (secondProjection Y)).map
+      (derivedUpper (Profinite.continuousMapRingObj.{u} E.val) (secondProjection Y)).map
         eq.derived ≫ e₂.derived ≫
           extendLocalChern (padicIntegersRingObjToContinuousMapRingObj l E) _
             ((family.toRational E).units (diagonalSurface Y)) (family.toRational E).lineW
@@ -319,7 +319,7 @@ theorem pull_equation_chain (l : ℕ) [Fact l.Prime]
     (family.toIntegral E).lineP (family.toIntegral E).lineW
     line₀ (integralPullEndpoint l E (firstProjection Y))
     ((adicComparison l (firstProjection Y)).integral_inclusion (bottomField l) E (by
-      change (⊥ : IntermediateField ℚ_[l] (PadicAlgCl l)) ≤ E.1
+      change (⊥ : IntermediateField ℚ_[l] (PadicAlgCl l)) ≤ E.val
       exact bot_le))
     cq c₁ c₂ dq d₁ d₂ x y h
   have : ∀ S : Scheme.{u}, PreservesFiniteLimits

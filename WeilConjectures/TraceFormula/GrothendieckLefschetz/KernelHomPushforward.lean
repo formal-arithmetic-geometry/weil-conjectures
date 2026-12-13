@@ -117,6 +117,58 @@ section Generic
 variable {C P S s X : Scheme.{u}} (c : C ⟶ P) (q : P ⟶ S) (π₁ π₂ : S ⟶ s) (p₁ p₂ : P ⟶ X)
   (a : X ⟶ s) (δ : s ⟶ S) (c₁ c₂ : C ⟶ X) (c₁' c₂' : s ⟶ s)
 
+private lemma pushforward_kernel_geometry (hq₁ : q ≫ π₁ = p₁ ≫ a)
+    (hδ₁ : δ ≫ π₁ = 𝟙 s) (hδ₂ : δ ≫ π₂ = 𝟙 s)
+    (hcq : ((c ≫ p₂) ≫ a) ≫ δ = c ≫ q) :
+    ((c ≫ p₂) ≫ a = (((c ≫ p₂) ≫ a) ≫ δ) ≫ π₂) ∧
+    ((c ≫ p₂) ≫ a = c ≫ q ≫ π₂) ∧
+    ((c ≫ q) ≫ π₁ = (c ≫ p₁) ≫ a) ∧
+    ((((c ≫ p₂) ≫ a) ≫ δ) ≫ π₁ = (c ≫ p₂) ≫ a) := by
+  have hb : (c ≫ p₂) ≫ a = (((c ≫ p₂) ≫ a) ≫ δ) ≫ π₂ := by
+    rw [Category.assoc ((c ≫ p₂) ≫ a) δ π₂, hδ₂, Category.comp_id]
+  have hcqb : (c ≫ p₂) ≫ a = c ≫ q ≫ π₂ := by
+    rw [hb, hcq, Category.assoc]
+  have h₁₂ : (c ≫ q) ≫ π₁ = (c ≫ p₁) ≫ a := by
+    rw [Category.assoc c q π₁, hq₁, ← Category.assoc c p₁ a]
+  have hbδ : (((c ≫ p₂) ≫ a) ≫ δ) ≫ π₁ = (c ≫ p₂) ≫ a := by
+    rw [Category.assoc ((c ≫ p₂) ≫ a) δ π₁, hδ₁, Category.comp_id]
+  exact ⟨hb, hcqb, h₁₂, hbδ⟩
+
+omit [Finite Λ] in
+private lemma lowerShriekCongrIso_square (hcq : ((c ≫ p₂) ≫ a) ≫ δ = c ≫ q)
+    (h₁₂ : (c ≫ q) ≫ π₁ = (c ≫ p₁) ≫ a)
+    (hbδ : (((c ≫ p₂) ≫ a) ≫ δ) ≫ π₁ = (c ≫ p₂) ≫ a)
+    (hw : (c ≫ p₁) ≫ a = (c ≫ p₂) ≫ a)
+    [HasCompactification ((((c ≫ p₂) ≫ a) ≫ δ) ≫ π₁)]
+    [HasCompactification ((c ≫ q) ≫ π₁)]
+    [HasCompactification ((c ≫ p₂) ≫ a)]
+    [HasCompactification ((c ≫ p₁) ≫ a)]
+    (Y : DerivedCategory (Sheaf C.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (rightDerivedLowerShriekCongrIso Λ (congrArg (fun f => f ≫ π₁) hcq)).hom.app Y ≫
+      (rightDerivedLowerShriekCongrIso Λ h₁₂).hom.app Y =
+    (rightDerivedLowerShriekCongrIso Λ hbδ).hom.app Y ≫
+      (rightDerivedLowerShriekCongrIso Λ hw.symm).hom.app Y := by
+  rw [← NatTrans.comp_app, ← NatTrans.comp_app, rightDerivedLowerShriekCongrIso_hom_comp_hom,
+    rightDerivedLowerShriekCongrIso_hom_comp_hom]
+
+private lemma lowerShriekOperatorMk_expand
+    (hw : (c ≫ p₁) ≫ a = (c ≫ p₂) ≫ a)
+    [HasCompactification a] [HasCompactification (c ≫ p₁)]
+    [HasCompactification ((c ≫ p₁) ≫ a)]
+    [IsProper (c ≫ p₂)] [QuasiCompact ((c ≫ p₁) ≫ a)]
+    (K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
+    (u : (L(((c ≫ p₂))^*[ModuleCat.{u + 1} Λ])).obj K ⟶
+      (R(c ≫ p₁)^![Λ]).obj K)
+    (T : (R(a)_![ModuleCat.{u + 1} Λ]).obj K ⟶ (R(a)_![ModuleCat.{u + 1} Λ]).obj K)
+    (hT : T = lowerShriekOperatorMk (c ≫ p₁) (c ≫ p₂) hw u) :
+    T = (correspondencePullback (c ≫ p₁) (c ≫ p₂) hw).app K ≫
+      (R((c ≫ p₁) ≫ a)_![ModuleCat.{u + 1} Λ]).map u ≫
+      (rightDerivedLowerShriekCompIso Λ (c ≫ p₁) a).hom.app _ ≫
+      (R(a)_![ModuleCat.{u + 1} Λ]).map
+        ((rightDerivedUpperShriekAdjunction Λ (c ≫ p₁)).counit.app K) := by
+  rw [hT]
+  rfl
+
 /-- **The core of the maps-into-`P` step, generically over schemes**: for
 `c : C ⟶ P`, `q : P ⟶ S`, `π₁ π₂ : S ⟶ s`, `p₁ p₂ : P ⟶ X`, `a : X ⟶ s`, `δ : s ⟶ S` with the
 relations of `X ×_s X`, `s ×_s s` and the support of a correspondence, the transpose along
@@ -204,21 +256,12 @@ theorem homEquiv_sectionTrace_comp_exceptionalPushforwardMap (hq₁ : q ≫ π�
   have hid := rightDerivedUpperShriekAdjunction_id_counit_app Λ s
     ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)
   rw [← rightDerivedUpperShriekIdIso_eq] at hid
-  have hU1 := unit_comp_inv_app_comp_map_unit_comp_inv_app (Λ := Λ) c q
-    (((c ≫ p₂) ≫ a) ≫ δ) hcq
-  have hU2 := unit_comp_inv_app_comp_map_unit_comp_inv_app (Λ := Λ) ((c ≫ p₂) ≫ a) δ
-    (((c ≫ p₂) ≫ a) ≫ δ) rfl
-  have hU3 := unit_comp_inv_app_comp_map_unit_comp_inv_app (Λ := Λ) (c ≫ p₂) a
-    ((c ≫ p₂) ≫ a) rfl
-  have hb : (c ≫ p₂) ≫ a = (((c ≫ p₂) ≫ a) ≫ δ) ≫ π₂ := by
-    rw [Category.assoc ((c ≫ p₂) ≫ a) δ π₂, hδ₂, Category.comp_id]
-  have hcqb : (c ≫ p₂) ≫ a = c ≫ q ≫ π₂ := by
-    rw [hb, hcq, Category.assoc]
+  have hU1 := unit_comp_inv_app_comp_map_unit_comp_inv_app (Λ := Λ) c q _ hcq
+  have hU2 := unit_comp_inv_app_comp_map_unit_comp_inv_app (Λ := Λ) ((c ≫ p₂) ≫ a) δ _ rfl
+  have hU3 := unit_comp_inv_app_comp_map_unit_comp_inv_app (Λ := Λ) (c ≫ p₂) a _ rfl
+  obtain ⟨hb, hcqb, h₁₂, hbδ⟩ :=
+    pushforward_kernel_geometry c q π₁ π₂ p₁ p₂ a δ hq₁ hδ₁ hδ₂ hcq
   have h₁ : c ≫ p₁ ≫ a = (c ≫ p₁) ≫ a := (Category.assoc _ _ _).symm
-  have h₁₂ : (c ≫ q) ≫ π₁ = (c ≫ p₁) ≫ a := by
-    rw [Category.assoc c q π₁, hq₁, ← Category.assoc c p₁ a]
-  have hbδ : (((c ≫ p₂) ≫ a) ≫ δ) ≫ π₁ = (c ≫ p₂) ≫ a := by
-    rw [Category.assoc ((c ≫ p₂) ≫ a) δ π₁, hδ₁, Category.comp_id]
   have A1 := leftDerivedUpperStarComp_hom_app_map_leftDerivedUpperStarComp_inv_app
     (ModuleCat.{u + 1} Λ) c q π₂ (((c ≫ p₂) ≫ a) ≫ δ) (q ≫ π₂) ((c ≫ p₂) ≫ a) hcq rfl hb
     ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)
@@ -239,20 +282,9 @@ theorem homEquiv_sectionTrace_comp_exceptionalPushforwardMap (hq₁ : q ≫ π�
     (a' := 𝟙 s) (a := (c ≫ p₂) ≫ a) (Category.comp_id _) hδ₁ hbδ
   have B4 := rightDerivedLowerShriekCompIso_id_right_hom_app Λ ((c ≫ p₂) ≫ a)
   have B5 := map_congrIso_hom_app_comp_compIso_inv_app (Λ := Λ) hcq π₁
-  have B6 (Y : DerivedCategory (Sheaf C.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
-      (rightDerivedLowerShriekCongrIso Λ (congrArg (fun f => f ≫ π₁) hcq)).hom.app Y ≫
-        (rightDerivedLowerShriekCongrIso Λ h₁₂).hom.app Y =
-      (rightDerivedLowerShriekCongrIso Λ hbδ).hom.app Y ≫
-        (rightDerivedLowerShriekCongrIso Λ hw.symm).hom.app Y := by
-    rw [← NatTrans.comp_app, ← NatTrans.comp_app, rightDerivedLowerShriekCongrIso_hom_comp_hom,
-      rightDerivedLowerShriekCongrIso_hom_comp_hom]
-  have hT' : T = (correspondencePullback (c ≫ p₁) (c ≫ p₂) hw).app K ≫
-      (R((c ≫ p₁) ≫ a)_![ModuleCat.{u + 1} Λ]).map u ≫
-      (rightDerivedLowerShriekCompIso Λ (c ≫ p₁) a).hom.app _ ≫
-      (R(a)_![ModuleCat.{u + 1} Λ]).map
-        ((rightDerivedUpperShriekAdjunction Λ (c ≫ p₁)).counit.app K) := by
-    rw [hT]
-    rfl
+  have B6 (Y : DerivedCategory (Sheaf C.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :=
+    lowerShriekCongrIso_square c q π₁ p₁ p₂ a δ hcq h₁₂ hbδ hw Y
+  have hT' := lowerShriekOperatorMk_expand (Λ := Λ) c p₁ p₂ a hw K u T hT
   transport_exact Adjunction.pushforward_kernel_core_abstract
     (rightDerivedUpperShriekAdjunction Λ π₁) (L((π₂)^*[ModuleCat.{u + 1} Λ]))
     (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) q)
@@ -276,11 +308,9 @@ theorem homEquiv_sectionTrace_comp_exceptionalPushforwardMap (hq₁ : q ≫ π�
     (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (((c ≫ p₂) ≫ a) ≫ δ))
     (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ)
       (((c ≫ p₂) ≫ a) ≫ δ))
-    (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) c p₂)
-    (rightDerivedUpperShriekCompIso Λ c p₁)
+    (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) c p₂) (rightDerivedUpperShriekCompIso Λ c p₁)
     (rightDerivedLowerShriekCompIso Λ q π₁) (rightDerivedLowerShriekCongrIso Λ hq₁)
-    (rightDerivedLowerShriekCompIso Λ p₁ a)
-    (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) q π₂)
+    (rightDerivedLowerShriekCompIso Λ p₁ a) (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) q π₂)
     (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) p₂ a (q ≫ π₂) hq₂)
     (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) δ π₂)
     (rightDerivedUpperShriekIsoOfEq (Λ := Λ) hδ₁.symm) (rightDerivedUpperShriekCompIso Λ δ π₁)
@@ -301,8 +331,7 @@ theorem homEquiv_sectionTrace_comp_exceptionalPushforwardMap (hq₁ : q ≫ π�
       (L((𝟙 s)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))
     u T (correspondencePullback (c ≫ p₁) (c ≫ p₂) hw) β ξ
     hξ (by rw [hβ, tensorBaseChangeCounitApp]) hT' (by rw [correspondencePullback])
-    (eqToIso_refl _) rfl
-    (by transport_exact hTc) (by transport_exact hTδ) (by transport_exact hid)
+    (eqToIso_refl _) rfl (by transport_exact hTc) (by transport_exact hTδ) (by transport_exact hid)
     (fun M ↦ by transport_exact hU1 M) (fun M ↦ by transport_exact hU2 M)
     (fun M ↦ by transport_exact hU3 M)
     (by transport_exact Adjunction.pushforward_kernel_gamma_abstract

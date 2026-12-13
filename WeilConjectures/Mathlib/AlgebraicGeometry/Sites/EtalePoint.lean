@@ -119,7 +119,7 @@ variable (S : Scheme.{u})
 of `s`. -/
 noncomputable def algClosurePoint (s : S) :
     Spec (.of (AlgebraicClosure (S.residueField s))) ⟶ S :=
-  (SpecToEquivOfField (AlgebraicClosure (S.residueField s)) _).2
+  (SpecToEquivOfField (AlgebraicClosure (S.residueField s)) _).invFun
     ⟨s, CommRingCat.ofHom (algebraMap (S.residueField s) _)⟩
 
 @[simp]
@@ -367,7 +367,7 @@ private theorem exists_map_comp_eq_pointSmallEtaleElementsBaseChange
   -- the agreement locus of `σ` and `σ'` is the trace of an open `V₀` of `V`
   obtain ⟨S, hS, hSU⟩ :=
     (pullback.fst V.hom i).isClosedEmbedding.isInducing.isOpen_iff.1
-      (FormallyUnramified.eqLocus W.hom σ.hom.left σ'.hom.left hab).2
+      (FormallyUnramified.eqLocus W.hom σ.hom.left σ'.hom.left hab).is_open'
   set V₀ : V.left.Opens := ⟨S, hS⟩
   -- `V₀` contains the marked point of `V`, which is the image of `p`
   have hVrange : Set.range v.left.base ⊆ Set.range V₀.ι.base := by

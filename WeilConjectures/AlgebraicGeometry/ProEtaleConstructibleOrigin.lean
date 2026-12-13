@@ -64,10 +64,25 @@ private theorem fixedDerivedOrigin (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ]
       F.essImage ((DerivedCategory.singleFunctor _ 0).obj G) := by
     obtain ⟨H, ⟨e⟩⟩ := hG
     refine ⟨(DerivedCategory.Plus.singleFunctor _ 0).obj H, ⟨?_⟩⟩
-    exact (ν.mapDerivedCategoryPlusCompatibility.app _) ≪≫
-      ν.mapDerivedCategory.mapIso ((DerivedCategory.Plus.singleFunctorιIso _ 0).app H) ≪≫
-      (ν.mapDerivedCategorySingleFunctor 0).app H ≪≫
+    let e₁ : DerivedCategory.Plus.ι.obj
+        ((DerivedCategory.Plus.singleFunctor
+          (Sheaf T.smallEtaleTopology (ModuleCat.{u + 1} Λ)) 0).obj H) ≅
+        (DerivedCategory.singleFunctor
+          (Sheaf T.smallEtaleTopology (ModuleCat.{u + 1} Λ)) 0).obj H :=
+      (DerivedCategory.Plus.singleFunctorιIso.{u + 1, u + 2, u + 1} _ 0).app H
+    let e₂ : ν.mapDerivedCategory.obj
+        ((DerivedCategory.singleFunctor
+          (Sheaf T.smallEtaleTopology (ModuleCat.{u + 1} Λ)) 0).obj H) ≅
+        (DerivedCategory.singleFunctor
+          (Sheaf (Scheme.ProEt.topology T) (ModuleCat.{u + 1} Λ)) 0).obj (ν.obj H) :=
+      (ν.mapDerivedCategorySingleFunctor 0).app H
+    let e₃ : (DerivedCategory.singleFunctor
+          (Sheaf (Scheme.ProEt.topology T) (ModuleCat.{u + 1} Λ)) 0).obj (ν.obj H) ≅
+        (DerivedCategory.singleFunctor
+          (Sheaf (Scheme.ProEt.topology T) (ModuleCat.{u + 1} Λ)) 0).obj G :=
       (DerivedCategory.singleFunctor _ 0).mapIso e
+    exact (ν.mapDerivedCategoryPlusCompatibility.app _) ≪≫
+      ν.mapDerivedCategory.mapIso e₁ ≪≫ e₂ ≪≫ e₃
   have hGE : K.IsGE a := (DerivedCategory.isGE_iff K a).mpr
     (fun q hq ↦ hz q (Or.inl hq))
   have hLE : K.IsLE b := (DerivedCategory.isLE_iff K b).mpr

@@ -176,11 +176,7 @@ variable {X Y S : Over (Spec (.of k))}
   [IsSeparated S.hom]
   (f : X ⟶ Y) (g : Y ⟶ S)
 
-/-- The composition isomorphism `R(f ≫ g)_! ≅ Rf_! ⋙ Rg_!` for the derived lower shriek on
-bounded constructible `ℚ̄_ℓ`-sheaves, built from the chosen compactifications of `f` and `g` and a
-compactification of the composite of the first compactification's proper part with the open
-immersion of the second. -/
-noncomputable irreducible_def boundedConstructibleLowerShriekComp_padicAlgCl :
+noncomputable def boundedConstructibleLowerShriekComp_padicAlgClImpl :
     boundedConstructibleLowerShriek ℓ (f ≫ g) ≅
       boundedConstructibleLowerShriek ℓ f ⋙
         boundedConstructibleLowerShriek ℓ g :=
@@ -193,7 +189,7 @@ noncomputable irreducible_def boundedConstructibleLowerShriekComp_padicAlgCl :
     rw [Over.comp_left]
     infer_instance
   have : IsProper e.hom.left := by
-    simp only [e, Compactification.overCompObjIso, Over.isoMk_hom_left, Iso.refl_hom]
+    simp only [e, Compactification.overCompObjIso]
     infer_instance
   have sqe : IsPullback (𝟙 X) (c.overComp c' d).overI (c.overI ≫ d.overI) e.hom :=
     IsPullback.of_horiz_isIso ⟨by simp [e]⟩
@@ -213,6 +209,28 @@ noncomputable irreducible_def boundedConstructibleLowerShriekComp_padicAlgCl :
       Functor.associator _ _ _) ≪≫
     (Functor.associator _ _ _).symm
 
+noncomputable opaque boundedConstructibleLowerShriekComp_padicAlgClWrapped :
+    { z : boundedConstructibleLowerShriek ℓ (f ≫ g) ≅
+        boundedConstructibleLowerShriek ℓ f ⋙ boundedConstructibleLowerShriek ℓ g //
+      z = boundedConstructibleLowerShriekComp_padicAlgClImpl ℓ f g } :=
+  ⟨boundedConstructibleLowerShriekComp_padicAlgClImpl ℓ f g, rfl⟩
+
+/-- The composition isomorphism `R(f ≫ g)_! ≅ Rf_! ⋙ Rg_!` for the derived lower shriek on
+bounded constructible `ℚ̄_ℓ`-sheaves, built from the chosen compactifications of `f` and `g` and a
+compactification of the composite of the first compactification's proper part with the open
+immersion of the second. -/
+noncomputable def boundedConstructibleLowerShriekComp_padicAlgCl :=
+  (boundedConstructibleLowerShriekComp_padicAlgClWrapped ℓ f g).val
+
+theorem boundedConstructibleLowerShriekComp_padicAlgCl_def :
+    boundedConstructibleLowerShriekComp_padicAlgCl ℓ f g =
+      boundedConstructibleLowerShriekComp_padicAlgClImpl ℓ f g :=
+  (boundedConstructibleLowerShriekComp_padicAlgClWrapped ℓ f g).property
+
+attribute [irreducible] boundedConstructibleLowerShriekComp_padicAlgCl
+attribute [eqns boundedConstructibleLowerShriekComp_padicAlgCl_def]
+  boundedConstructibleLowerShriekComp_padicAlgCl
+
 /-- The isomorphism `R(f ≫ g)_! ≅ Rf_!^c ⋙ Rg_!^{c'}` attached to compactifications `c` of `f` and
 `c'` of `g` and a compactification `d` of `p ≫ j` with cartesian square `hd`, as in the definition
 of `boundedConstructibleLowerShriekComp_padicAlgCl`. -/
@@ -227,7 +245,7 @@ noncomputable def boundedConstructibleLowerShriekCompOfCompactifications_padicAl
     rw [Over.comp_left]
     infer_instance
   have : IsProper (Compactification.overCompObjIso c c' d).hom.left := by
-    simp only [Compactification.overCompObjIso, Over.isoMk_hom_left, Iso.refl_hom]
+    simp only [Compactification.overCompObjIso]
     infer_instance
   have sqe : IsPullback (𝟙 X) (c.overComp c' d).overI (c.overI ≫ d.overI)
       (Compactification.overCompObjIso c c' d).hom :=
@@ -258,6 +276,7 @@ lemma boundedConstructibleLowerShriekComp_padicAlgCl_eq :
         (Compactification.exists_isPullback_overG_overI (compactificationOverField f)
           (compactificationOverField g)).choose_spec := by
   simp only [boundedConstructibleLowerShriekComp_padicAlgCl_def,
+    boundedConstructibleLowerShriekComp_padicAlgClImpl,
     boundedConstructibleLowerShriekCompOfCompactifications_padicAlgCl]
 
 end AlgebraicGeometry.ProEtale.CondensedRing

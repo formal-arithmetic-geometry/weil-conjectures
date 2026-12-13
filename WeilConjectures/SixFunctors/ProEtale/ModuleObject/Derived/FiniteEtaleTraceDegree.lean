@@ -60,18 +60,18 @@ theorem nat_card_eq_of_isColimit {T P : Scheme.{u}} {J : Type u} (p : P ⟶ T) (
   · have h := congrArg (fun f ↦ (f ≫ e.hom) (default : Spec (.of Ω))) (congrArg Subtype.val hij)
     simp only [Category.assoc, he, Scheme.Hom.comp_apply] at h
     exact congrArg Sigma.fst ((sigmaι_eq_iff _ i j _ _).mp h)
-  · obtain ⟨⟨j, z⟩, hz⟩ := (sigmaMk fun _ : J ↦ T).surjective ((y.1 ≫ e.hom) default)
+  · obtain ⟨⟨j, z⟩, hz⟩ := (sigmaMk fun _ : J ↦ T).surjective ((y.val ≫ e.hom) default)
     rw [sigmaMk_mk] at hz
-    have hr : Set.range (y.1 ≫ e.hom).base ⊆ Set.range (Sigma.ι (fun _ : J ↦ T) j).base := by
+    have hr : Set.range (y.val ≫ e.hom).base ⊆ Set.range (Sigma.ι (fun _ : J ↦ T) j).base := by
       rintro _ ⟨q, rfl⟩
       rw [Subsingleton.elim q default]
       exact ⟨z, hz⟩
-    let w := IsOpenImmersion.lift (Sigma.ι (fun _ : J ↦ T) j) (y.1 ≫ e.hom) hr
-    have hw : w ≫ Sigma.ι (fun _ : J ↦ T) j = y.1 ≫ e.hom := IsOpenImmersion.lift_fac _ _ _
-    have hy : w ≫ s j = y.1 := by
+    let w := IsOpenImmersion.lift (Sigma.ι (fun _ : J ↦ T) j) (y.val ≫ e.hom) hr
+    have hw : w ≫ Sigma.ι (fun _ : J ↦ T) j = y.val ≫ e.hom := IsOpenImmersion.lift_fac _ _ _
+    have hy : w ≫ s j = y.val := by
       rw [← cancel_mono e.hom, Category.assoc, he, hw]
     have hwx : w = x := by
-      rw [← y.2, ← hy, Category.assoc, hs, Category.comp_id]
+      rw [← y.property, ← hy, Category.assoc, hs, Category.comp_id]
     exact ⟨j, Subtype.ext (by rw [← hy, hwx])⟩
 
 end AlgebraicGeometry.Scheme.Hom.GeometricFiber

@@ -42,19 +42,19 @@ theorem exists_affine_neighbourhood_stalk_limit (X : Scheme.{u}) (x : X) :
         e.hom ≫ c.π.app (op i) ≫ eU.hom ≫ U.ι = X.fromSpecStalk x := by
   classical
   let N := {U : X.Opens // IsAffineOpen U ∧ x ∈ U}
-  have hex {V : X.Opens} (hx : x ∈ V) : ∃ U : N, U.1 ≤ V := by
+  have hex {V : X.Opens} (hx : x ∈ V) : ∃ U : N, U.val ≤ V := by
     obtain ⟨U, hU, hxU, hUV⟩ := (Opens.isBasis_iff_nbhd.1 X.isBasis_affineOpens) hx
     exact ⟨⟨U, hU, hxU⟩, hUV⟩
   let : Nonempty N := ⟨(hex (V := ⊤) trivial).choose⟩
   let : IsDirected N (· ≥ ·) := ⟨fun U V ↦ by
-    obtain ⟨W, hW⟩ := hex (V := U.1 ⊓ V.1) ⟨U.2.2, V.2.2⟩
+    obtain ⟨W, hW⟩ := hex (V := U.val ⊓ V.val) ⟨U.property.2, V.property.2⟩
     exact ⟨W, hW.trans inf_le_left, hW.trans inf_le_right⟩⟩
   let F : N ⥤ OpenNhds x :=
-    (show Monotone (fun U : N ↦ (⟨U.1, U.2.2⟩ : OpenNhds x)) from
+    (show Monotone (fun U : N ↦ (⟨U.val, U.property.2⟩ : OpenNhds x)) from
       fun _ _ h ↦ h).functor
   have : F.op.Final := Functor.final_of_exists_of_isFiltered _
     (fun V ↦ by
-      obtain ⟨U, hU⟩ := hex V.unop.2
+      obtain ⟨U, hU⟩ := hex V.unop.property
       exact ⟨op U, ⟨(homOfLE hU).op⟩⟩)
     (fun s s' ↦ ⟨_, 𝟙 _, Subsingleton.elim _ _⟩)
   let R := F.op ⋙ (OpenNhds.inclusion x).op ⋙ X.presheaf
@@ -72,20 +72,20 @@ theorem exists_affine_neighbourhood_stalk_limit (X : Scheme.{u}) (x : X) :
   refine ⟨Nᵒᵈ, inferInstance, inferInstance, inferInstance, D, c, Iso.refl _,
     ⟨ha.whiskerEquivalence E⟩, ?_, ?_, ?_⟩
   · intro i
-    exact inferInstanceAs (IsAffine (Spec Γ(X, (E.functor.obj i).1)))
+    exact inferInstanceAs (IsAffine (Spec Γ(X, (E.functor.obj i).val)))
   · intro i j f
     have : IsAffine (D.obj i) :=
-      inferInstanceAs (IsAffine (Spec Γ(X, (E.functor.obj i).1)))
+      inferInstanceAs (IsAffine (Spec Γ(X, (E.functor.obj i).val)))
     have : IsAffine (D.obj j) :=
-      inferInstanceAs (IsAffine (Spec Γ(X, (E.functor.obj j).1)))
+      inferInstanceAs (IsAffine (Spec Γ(X, (E.functor.obj j).val)))
     infer_instance
   · intro i
     let U := E.functor.obj (op i)
-    refine ⟨U.1, U.2.2, U.2.1, U.2.1.isoSpec.symm, ?_⟩
-    change 𝟙 _ ≫ Spec.map (X.presheaf.germ U.1 x U.2.2) ≫
-      U.2.1.isoSpec.inv ≫ U.1.ι = _
+    refine ⟨U.val, U.property.2, U.property.1, U.property.1.isoSpec.symm, ?_⟩
+    change 𝟙 _ ≫ Spec.map (X.presheaf.germ U.val x U.property.2) ≫
+      U.property.1.isoSpec.inv ≫ U.val.ι = _
     simpa only [Category.id_comp, IsAffineOpen.isoSpec_inv_ι,
       IsAffineOpen.fromSpecStalk] using
-      U.2.1.fromSpecStalk_eq_fromSpecStalk U.2.2
+      U.property.1.fromSpecStalk_eq_fromSpecStalk U.property.2
 
 end AlgebraicGeometry

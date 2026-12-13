@@ -61,7 +61,7 @@ theorem integralClosure.exists_bijective_awayMap_of_isIso_restrict
     ∃ g : integralClosure A B,
       Ideal.Quotient.mk (Ideal.map (algebraMap A (integralClosure A B)) I) g =
         eB'.symm (1, 0) ∧
-      (∀ p : PrimeSpectrum (integralClosure A B), g ∉ (p.1 : Set (integralClosure A B)) →
+      (∀ p : PrimeSpectrum (integralClosure A B), g ∉ (p.asIdeal : Set (integralClosure A B)) →
         (p : Spec (.of (integralClosure A B))) ∈ U) ∧
       Function.Bijective (Localization.awayMap (algebraMap (integralClosure A B) B) g) := by
   -- These compatibility hypotheses belong to the fixed statement; the proof is more general.
@@ -71,7 +71,7 @@ theorem integralClosure.exists_bijective_awayMap_of_isIso_restrict
   have hex : ∃ g : integralClosure A B,
       Ideal.Quotient.mk (Ideal.map (algebraMap A (integralClosure A B)) I) g =
         eB'.symm (1, 0) ∧
-      (∀ p : PrimeSpectrum (integralClosure A B), g ∉ (p.1 : Set (integralClosure A B)) →
+      (∀ p : PrimeSpectrum (integralClosure A B), g ∉ (p.asIdeal : Set (integralClosure A B)) →
         (p : Spec (.of (integralClosure A B))) ∈ U) := by
     let R : Type u := integralClosure A B
     let W : TopologicalSpace.Opens (PrimeSpectrum R) := U

@@ -33,12 +33,12 @@ private theorem descent_coordinate
     (G : Sheaf X.smallEtaleTopology (Type (u + 1)))
     {Ω : Type u} [Field Ω] [IsAlgClosed Ω] (x : Spec (.of Ω) ⟶ X)
     (t : {t : Spec (.of Ω) ⟶ X' // t ≫ f = x}) :
-    ∃ c : (Scheme.pointSmallEtale t.1).sheafFiber.obj
+    ∃ c : (Scheme.pointSmallEtale t.val).sheafFiber.obj
         ((Scheme.etaleSetPullback f).obj G) →
         (Scheme.pointSmallEtale x).sheafFiber.obj G,
       Function.Bijective c ∧ ∀ a : (Scheme.pointSmallEtale x).sheafFiber.obj G,
         c ((colimit.pre
-          ((Functor.Elements.π (Scheme.pointSmallEtale t.1).fiber).op ⋙
+          ((Functor.Elements.π (Scheme.pointSmallEtale t.val).fiber).op ⋙
             ((Scheme.etaleSetPullback f).obj G).obj)
           (Etale.baseChangeNbhd f x t).op)
           ((Scheme.pointSmallEtale x).sheafFiber.map
@@ -110,7 +110,7 @@ theorem finiteSurjectiveSetDescent_compatible_germ_lifts
         X.smallEtaleTopology X'.smallEtaleTopology).obj
           ((Scheme.etaleSetPullback f).obj G)).obj s'
   let r := fun t : {t : Spec (.of Ω) ⟶ X' // t ≫ f = x} ↦ (colimit.pre
-          ((Functor.Elements.π (Scheme.pointSmallEtale t.1).fiber).op ⋙
+          ((Functor.Elements.π (Scheme.pointSmallEtale t.val).fiber).op ⋙
             ((Scheme.etaleSetPullback f).obj G).obj)
           (Etale.baseChangeNbhd f x t).op)
   obtain ⟨x', hx'⟩ := f.surjective (x default)

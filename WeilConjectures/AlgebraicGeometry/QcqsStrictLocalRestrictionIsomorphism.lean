@@ -46,13 +46,13 @@ theorem isIso_qcqsStrictLocalRestriction_of_formula
     (ha : ∀ j : SmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s),
       (Scheme.pointSmallEtale s).toPresheafFiber
         ((Scheme.AffineEtale.Spec Y).obj
-          ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1)
-        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).2
+          ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).obj)
+        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).val
         ((lowerStar (ModuleCat.{u + 1} Λ) f).obj F).obj ≫ a =
   ((upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
     (pullback.fst f (Scheme.strictLocalizationToBase s))).unit.app F).hom.app
       (op (f.Etale.obj ((Scheme.AffineEtale.Spec Y).obj
-        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1))) ≫
+        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).obj))) ≫
     ((upperStar (ModuleCat.{u + 1} Λ)
       (pullback.fst f (Scheme.strictLocalizationToBase s))).obj F).obj.map
         (MorphismProperty.Over.homMk

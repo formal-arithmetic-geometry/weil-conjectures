@@ -153,7 +153,7 @@ lemma IsTraitModel.exists_affineOpens_cover {M : NearbyCyclesModel X X'.left}
   obtain ⟨s, hs, hs'⟩ := (isCompact_iff_finite_and_eq_biUnion_affineOpens (X := M.total)
     (U := ⊤)).1 isCompact_univ
   have := hs.fintype
-  refine ⟨Fintype.card s, fun a ↦ ((Fintype.equivFin s).symm a).1, fun x ↦ ?_⟩
+  refine ⟨Fintype.card s, fun a ↦ ((Fintype.equivFin s).symm a).val, fun x ↦ ?_⟩
   have hx : x ∈ (⊤ : M.total.Opens) := trivial
   rw [hs'] at hx
   simp only [TopologicalSpace.Opens.mem_iSup] at hx
