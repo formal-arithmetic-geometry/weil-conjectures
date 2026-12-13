@@ -94,16 +94,17 @@ theorem exists_map_subtype_eq_of_mem_map_inf_map (φ : A →ₐ[R] C) (ψ : B �
     obtain ⟨x, hx, rfl⟩ := (Ideal.mem_map_iff_of_surjective _ hμ.2).mp h
     convert hx
     exact e.symm_apply_apply x
-  have hmem : e.symm c ∈ (I.map (includeLeft : A →ₐ[R] A ⊗[R] B)).restrictScalars R ⊓
-      (J.map (includeRight : B →ₐ[R] A ⊗[R] B)).restrictScalars R := by
+  have hmem : e.symm c ∈ (I.map (includeLeftRingHom : A →+* A ⊗[R] B)).restrictScalars R ⊓
+      (J.map (includeRightRingHom : B →+* A ⊗[R] B)).restrictScalars R := by
     refine ⟨h1 _ rfl ?_, h1 _ rfl ?_⟩
-    · have : Ideal.map μ (Ideal.map (includeLeft : A →ₐ[R] A ⊗[R] B) I) = Ideal.map φ I := by
-        rw [← Ideal.map_coe μ, ← Ideal.map_coe includeLeft, Ideal.map_map, ← Ideal.map_coe φ, hφ]
+    · have : (I.map (includeLeftRingHom : A →+* A ⊗[R] B)).map (μ : A ⊗[R] B →+* C) =
+          I.map (φ : A →+* C) := by
+        rw [Ideal.map_map, hφ]
         rfl
       exact this ▸ hc.1
-    · have : Ideal.map μ (Ideal.map (includeRight : B →ₐ[R] A ⊗[R] B) J) = Ideal.map ψ J := by
-        rw [← Ideal.map_coe μ, ← Ideal.map_coe includeRight, Ideal.map_map, ← Ideal.map_coe ψ,
-          hψ]
+    · have : (J.map (includeRightRingHom : B →+* A ⊗[R] B)).map (μ : A ⊗[R] B →+* C) =
+          J.map (ψ : B →+* C) := by
+        rw [Ideal.map_map, hψ]
         rfl
       exact this ▸ hc.2
   rw [Ideal.map_includeLeft_eq, Ideal.map_includeRight_eq,
