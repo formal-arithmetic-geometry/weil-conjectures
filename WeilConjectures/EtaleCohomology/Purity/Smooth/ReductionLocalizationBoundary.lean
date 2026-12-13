@@ -8,6 +8,7 @@ module
 public import WeilConjectures.Mathlib.CategoryTheory.Shift.CommShift
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalOrientationReductionSupports
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalOrientationCoefficientsFrame
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionPullbackShift
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwist
 
 /-!
@@ -58,20 +59,6 @@ local instance derivedExtendScalars_isTriangulated (X : Scheme.{u}) :
 section Shift
 
 variable {U X : Scheme.{u}} (e : U ⟶ X)
-
-instance commShift_leftDerivedUpperStarRestrictScalarsIso_hom :
-    NatTrans.CommShift (leftDerivedUpperStarRestrictScalarsIso ρ e).hom ℤ := by
-  have : NatTrans.CommShift (leftDerivedUpperStarIsoMapDerivedCategory
-      (ModuleCat.{u + 1} Λ) e).inv ℤ := NatTrans.CommShift.of_iso_inv _ ℤ
-  dsimp only [leftDerivedUpperStarRestrictScalarsIso, Iso.trans_hom, Iso.symm_hom,
-    Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom]
-  infer_instance
-
-instance commShift_derivedExtendScalarsPullbackMap :
-    NatTrans.CommShift (derivedExtendScalarsPullbackMap hρ ha e) ℤ := by
-  dsimp only [derivedExtendScalarsPullbackMap, mateEquiv, Equiv.coe_fn_symm_mk,
-    TwoSquare.mk]
-  infer_instance
 
 instance commShift_derivedExtendScalarsPullbackIso_inv :
     NatTrans.CommShift (derivedExtendScalarsPullbackIso hρ ha e).inv ℤ :=
