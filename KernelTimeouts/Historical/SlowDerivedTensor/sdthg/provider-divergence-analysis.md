@@ -1,0 +1,7 @@
+# Provider divergence
+
+**Direct Tensor-root evidence:** the earlier selected frames at β call 69, φ call 894930 and h call 1174671 contain the same first raw divergence, left `instIsRightCancelAddOfAddRightReflectLE ...` versus right `instMonoidalCategoryHomotopyCategoryIntUp_weilConjectures._proof_2`, both inferred as `IsRightCancelAdd Int Int.instAdd`. Their complete raw Exprs, inferred types and AST paths are in the checksummed prior capture `prior-first-divergences.txt`. The 248-event ancestry shows that every selected `homGroup` root lies under one of those containing comparison paths (including the second β and h endpoints).
+
+**Direct source evidence:** the left K-side monoidal instance expands the canonical HomotopyCategory construction; the right uses the shortcut instance. The differing integer proof providers are nested in that structure. The `IsRightCancelAdd` provider is a proof/instance parameter in the compared construction, not a direct `homGroup` argument. The direct Hom-group argument pairs share the same category and preadditive-instance Exprs, while their endpoint object Exprs differ.
+
+**Inference:** the provider divergence can propagate through the J/F/G construction into the generated object and map operands. The evidence establishes ancestry and occurrence, not a provider-only causal cost attribution. A local type-preserving replacement control was not constructed; the control result is Unknown.
