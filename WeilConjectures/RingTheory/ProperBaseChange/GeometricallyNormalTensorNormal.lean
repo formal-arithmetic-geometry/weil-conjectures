@@ -69,7 +69,7 @@ private theorem normal_equiv {R S : Type*} [CommRing R] [CommRing S]
       IsDomain (Localization.AtPrime q) ∧ IsIntegrallyClosed (Localization.AtPrime q) := by
   intro q hq
   let p := q.comap e.toRingHom
-  let : p.IsPrime := Ideal.comap_isPrime e.toRingHom q
+  let : p.IsPrime := Ideal.comap_isPrime q e.toRingHom
   obtain ⟨hd, hi⟩ := hR p
   let : IsDomain (Localization.AtPrime p) := hd
   let : IsIntegrallyClosed (Localization.AtPrime p) := hi
@@ -84,7 +84,7 @@ private theorem normal_localization {R S : Type*} [CommRing R] [CommRing S]
       IsDomain (Localization.AtPrime q) ∧ IsIntegrallyClosed (Localization.AtPrime q) := by
   intro q hq
   let p := q.comap (algebraMap R S)
-  let : p.IsPrime := Ideal.comap_isPrime (algebraMap R S) q
+  let : p.IsPrime := Ideal.comap_isPrime q (algebraMap R S)
   obtain ⟨hd, hi⟩ := hR p
   let : IsDomain (Localization.AtPrime p) := hd
   let : IsIntegrallyClosed (Localization.AtPrime p) := hi
@@ -153,7 +153,7 @@ private theorem normal_tensor_of_normal_localizations_right
       IsDomain (Localization.AtPrime r) ∧ IsIntegrallyClosed (Localization.AtPrime r) := by
   intro r hr
   let q := r.comap (TensorProduct.includeRight (R := k) (A := A)).toRingHom
-  let : q.IsPrime := Ideal.comap_isPrime _ r
+  let : q.IsPrime := Ideal.comap_isPrime r _
   let B' := Localization.AtPrime q
   let : Algebra (A ⊗[k] B) (A ⊗[k] B') :=
     (TensorProduct.map (AlgHom.id k A) (IsScalarTower.toAlgHom k B B')).toAlgebra

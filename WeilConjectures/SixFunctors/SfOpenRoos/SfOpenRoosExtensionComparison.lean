@@ -319,7 +319,7 @@ private theorem module_transport
   have : e.symm.functor.IsContinuous K J := inferInstanceAs (e.inverse.IsContinuous K J)
   have : e.symm.inverse.IsContinuous J K := inferInstanceAs (e.functor.IsContinuous J K)
   exact ⟨SheafOfModules.pushforwardPushforwardEquivalence
-    (R := R) (S := S) e.symm c.hom ψ H₁ H₂⟩
+    (R := R) (S := S) e.symm c.hom ψ (by ext1; exact H₁) (by ext1; exact H₂)⟩
 
 private theorem slice_products (X : Scheme.{t}) (U : X.ProEt)
     (R : Sheaf (Scheme.ProEt.topology X) RingCat.{max u (t + 1)}) :

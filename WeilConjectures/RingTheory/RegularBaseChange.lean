@@ -57,7 +57,7 @@ theorem regular_base_change
       (Algebra.TensorProduct.commRight R R' Λ).symm.toLinearEquiv
   · intro q hq
     let p : Ideal R := q.comap (algebraMap R R')
-    have : p.IsPrime := Ideal.comap_isPrime _ q
+    have : p.IsPrime := Ideal.comap_isPrime q _
     have : q.LiesOver p := ⟨rfl⟩
     let : Algebra (Localization.AtPrime p) (Localization.AtPrime q) :=
       Localization.AtPrime.algebraOfLiesOver p q
