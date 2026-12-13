@@ -42,6 +42,11 @@ to `σ^* h`, whose trace is therefore `1`.
 - `homEquiv_projectiveLineHyperplaneClass_lineSwap_comp_projectiveLineTrace`: `t_q(σ^* h) = 1`.
 - `cartierKummerCycleClassAux_diagonal_lineSwap_baseChange`: the diagonal class restricts at
   the point `0` to `σ^*(-h)`.
+- `comp_counit_eq_lineSwap_projectiveLineHyperplaneClassAux`: a class with supports on the zero
+  section of the standard chart `j : 𝔸¹_S ⟶ ℙ¹_S` which restricts along `j` to the Kummer boundary
+  `∂κ(t)` of the coordinate forgets supports to `σ^*(-h)`. Indeed `j` is the chart at infinity
+  followed by `σ` (`AlgebraicGeometry.ProjectiveSpace.toRelativeProjectiveSpace_eq`), and classes
+  supported on the zero section are determined by their restriction to `j`.
 -/
 
 @[expose] public section
@@ -231,6 +236,120 @@ theorem homEquiv_projectiveLineHyperplaneClass_lineSwap_comp_projectiveLineTrace
   exact this
 
 end Swap
+
+section ZeroSection
+
+attribute [local instance] HasInvertibleExponent.opens
+
+variable (S : Scheme.{u}) [HasInvertibleExponent Λ S]
+
+omit [HasKummerClass.IsNormalized Λ] in
+/-- **The class at infinity, read on the chart at infinity.** Along the chart at infinity
+`𝔸¹_S ⟶ ℙ¹_S`, the class with supports of the section at infinity
+(`AlgebraicGeometry.Etale.chartBoundarySupportedClass`) restricts to the Kummer boundary
+`∂κ(t)` of the coordinate, supported on the zero section. -/
+theorem restrictSupportedClass_lineInfinityChart_chartBoundarySupportedClass
+    (gW : 𝔸(ULift.{u} (Fin 1); S).zeroLocusSubscheme {AffineSpace.coord S (ULift.up 0)} ⟶
+      ProjectiveSpace.lineInfinity S)
+    (hgW : IsPullback gW (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+      {AffineSpace.coord S (ULift.up 0)}) (ProjectiveSpace.lineInfinityι S)
+      (ProjectiveSpace.lineInfinityChart S)) :
+    restrictSupportedClass Λ (ProjectiveSpace.lineInfinityChart S)
+        (ProjectiveSpace.lineInfinityι S) _ gW hgW
+        (leftDerivedUpperStarConstantComplexIso Λ _).inv
+        (leftDerivedUpperStarTateShiftIso Λ _ ((1 : ℕ) : ℤ))
+        (chartBoundarySupportedClass Λ (ProjectiveSpace.lineInfinityOpen S)
+          (ProjectiveSpace.coordRatio (Option (ULift.{u} (Fin 1))) S (some ⟨0⟩) none)) =
+      shiftSupportedClass Λ _ 2 (kummerBoundary Λ (AffineSpace.coord S (ULift.up 0))) := by
+  set V := ProjectiveSpace.lineInfinityOpen S
+  set m := ProjectiveSpace.lineInfinityChartToOpen S
+  have hs : m.appTop '' {ProjectiveSpace.lineInfinityCoord S} =
+      {AffineSpace.coord S (ULift.up 0)} := by
+    rw [Set.image_singleton, ProjectiveSpace.lineInfinityChartToOpen_appTop]
+  have hm := Scheme.isPullback_zeroLocusSubschemeι m _ _ hs
+  have hid := isPullback_id_comp_of_mono
+    (V.toScheme.zeroLocusSubschemeι {ProjectiveSpace.lineInfinityCoord S}) V.ι
+  rw [restrictSupportedClass_comp_tateShift Λ (c := 1) m V.ι
+    (ProjectiveSpace.lineInfinityChart S) (ProjectiveSpace.lineInfinityChartToOpen_ι S).symm
+    _ _ _ (𝟙 _) hid _ hm gW hgW]
+  rw [show leftDerivedUpperStarTateShiftIso Λ V.ι ((1 : ℕ) : ℤ) =
+      leftDerivedUpperStarTateTwoIso Λ V.ι from rfl,
+    restrictSupportedClass_chartBoundarySupportedClass,
+    show leftDerivedUpperStarTateShiftIso Λ m ((1 : ℕ) : ℤ) =
+      leftDerivedUpperStarTateTwoIso Λ m from rfl, leftDerivedUpperStarTateTwoIso,
+    restrictSupportedClass_shiftSupportedClass,
+    kummerBoundary_baseChange_of_eq Λ m _ _ (ProjectiveSpace.lineInfinityChartToOpen_appTop S)]
+
+
+omit [HasKummerClass Λ] in
+/-- The zero section of the standard chart `𝔸¹_S ⟶ ℙ¹_S` is a closed immersion into `ℙ¹_S`: it is
+the section at infinity moved by the swap `σ`. -/
+instance isClosedImmersion_zeroLocusSubschemeι_toRelativeProjectiveSpace :
+    IsClosedImmersion (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+      {AffineSpace.coord S (ULift.up 0)} ≫
+        AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S) := by
+  obtain ⟨gW, _, hgW⟩ := ProjectiveSpace.exists_isIso_isPullback_lineInfinityChart S
+  have h : 𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)} ≫
+      AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S =
+      gW ≫ ProjectiveSpace.lineInfinityι S ≫ ProjectiveSpace.lineSwap S := by
+    rw [ProjectiveSpace.toRelativeProjectiveSpace_eq, ← Category.assoc, ← hgW.w,
+      Category.assoc]
+  rw [h]
+  infer_instance
+
+omit [HasKummerClass.IsNormalized Λ] in
+/-- **The class of the zero section of the standard chart.** Let `s` be the zero section of
+`𝔸¹_S`, embedded in `ℙ¹_S` by the standard chart `j : 𝔸¹_S ⟶ ℙ¹_S`. A class `γ` with supports on
+`j ∘ s` which restricts along `j` to the Kummer boundary `∂κ(t)` of the coordinate forgets
+supports to `σ^*(-h)`, the pullback along the swap `σ` of the auxiliary hyperplane class
+(`AlgebraicGeometry.Etale.projectiveLineHyperplaneClassAux`). -/
+theorem comp_counit_eq_lineSwap_projectiveLineHyperplaneClassAux
+    (γ : constantComplex Λ ℙ(Option (ULift.{u} (Fin 1)); S) ⟶
+      (R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)} ≫
+          AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)_![ModuleCat.{u + 1} Λ]).obj
+        ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)} ≫
+          AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)^![Λ]).obj
+            ((tateObject Λ ℙ(Option (ULift.{u} (Fin 1)); S) 1)⟦(2 : ℤ)⟧)))
+    (hγ : restrictSupportedClass Λ (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)
+        _ _ (𝟙 _) (isPullback_id_comp_of_mono _ _)
+        (leftDerivedUpperStarConstantComplexIso Λ _).inv
+        (leftDerivedUpperStarTateTwoIso Λ _) γ =
+      shiftSupportedClass Λ _ 2 (kummerBoundary Λ (AffineSpace.coord S (ULift.up 0)))) :
+    γ ≫ (rightDerivedUpperShriekAdjunction Λ
+        (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)} ≫
+          AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)).counit.app
+        ((tateObject Λ ℙ(Option (ULift.{u} (Fin 1)); S) 1)⟦(2 : ℤ)⟧) =
+      (leftDerivedUpperStarConstantComplexIso Λ (ProjectiveSpace.lineSwap S)).inv ≫
+        (L((ProjectiveSpace.lineSwap S)^*[ModuleCat.{u + 1} Λ])).map
+          (projectiveLineHyperplaneClassAux Λ S) ≫
+        (leftDerivedUpperStarTateTwoIso Λ (ProjectiveSpace.lineSwap S)).hom := by
+  obtain ⟨gW, _, hgW⟩ := ProjectiveSpace.exists_isIso_isPullback_lineInfinityChart S
+  have hσ : IsPullback gW (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+      {AffineSpace.coord S (ULift.up 0)} ≫
+        AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)
+      (ProjectiveSpace.lineInfinityι S) (ProjectiveSpace.lineSwap S) :=
+    IsPullback.of_horiz_isIso ⟨by
+      rw [Category.assoc, ← ProjectiveSpace.lineInfinityChart_eq]
+      exact hgW.w⟩
+  have key : γ = restrictSupportedClass Λ (ProjectiveSpace.lineSwap S)
+      (ProjectiveSpace.lineInfinityι S) _ gW hσ
+      (leftDerivedUpperStarConstantComplexIso Λ _).inv
+      (leftDerivedUpperStarTateTwoIso Λ _)
+      (chartBoundarySupportedClass Λ (ProjectiveSpace.lineInfinityOpen S)
+        (ProjectiveSpace.coordRatio (Option (ULift.{u} (Fin 1))) S (some ⟨0⟩) none)) := by
+    refine restrictSupportedClass_injective_of_isOpenImmersion Λ _
+      (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)
+      (leftDerivedUpperStarTateTwoIso Λ _) ?_
+    rw [hγ]
+    exact ((restrictSupportedClass_comp_tateShift Λ (c := 1)
+      (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S) (ProjectiveSpace.lineSwap S)
+      (ProjectiveSpace.lineInfinityChart S) (ProjectiveSpace.lineInfinityChart_eq S) _ _ _ gW hσ
+      (𝟙 _) (isPullback_id_comp_of_mono _ _) gW hgW _).symm.trans
+      (restrictSupportedClass_lineInfinityChart_chartBoundarySupportedClass Λ S gW hgW)).symm
+  rw [key, restrictSupportedClass_comp_counit, ← chartBoundaryClass_eq,
+    projectiveLineHyperplaneClassAux]
+
+end ZeroSection
 
 end Etale
 
