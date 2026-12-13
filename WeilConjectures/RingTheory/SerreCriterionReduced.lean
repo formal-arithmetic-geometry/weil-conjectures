@@ -160,9 +160,9 @@ theorem isReduced_iff_serreR_zero_and_serreS_one (R : Type u) [CommRing R]
             apply reduced_of_localizations
             intro Q hQ
             let Q' : Ideal A := Q.comap (algebraMap A B)
-            have : Q'.IsPrime := Ideal.comap_isPrime _ Q
+            have : Q'.IsPrime := Ideal.comap_isPrime _ _
             let q : Ideal R := Q'.comap (algebraMap R A)
-            have : q.IsPrime := Ideal.comap_isPrime _ Q'
+            have : q.IsPrime := Ideal.comap_isPrime _ _
             have hqle : q ≤ p :=
               ((IsLocalization.AtPrime.orderIsoOfPrime A p) ⟨Q', inferInstance⟩).property.2
             have htQ : t ∉ Q' := by

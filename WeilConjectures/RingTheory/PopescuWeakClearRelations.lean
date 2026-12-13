@@ -39,7 +39,7 @@ theorem exists_cleared_submersive_relations
       (Fin (n + m)) (Fin c))
     (f : Fin c → MvPolynomial (Fin (n + m)) R)
     (hkernel : Ideal.map (MvPolynomial.map (algebraMap R (Localization.AtPrime p)))
-      (Ideal.span (Set.range f)) = RingHom.ker (aeval P.val))
+      (Ideal.span (Set.range f)) = RingHom.ker (RingHomClass.toRingHom <| aeval P.val))
     (g : Fin t → MvPolynomial (Fin n) R)
     (hg : ∀ j, aeval (fun i : Fin n ↦ P.val (Fin.castAdd m i)) (g j) = 0) :
     ∃ (s : Fin t → R),
@@ -56,7 +56,7 @@ theorem exists_cleared_submersive_relations
       Ideal.map (algebraMap (MvPolynomial (Fin (n + m)) R)
         (MvPolynomial (Fin (n + m)) (Localization.AtPrime p)))
         (Ideal.span (Set.range f)) := by
-    rw [MvPolynomial.algebraMap_def, hkernel, RingHom.mem_ker,
+    rw [MvPolynomial.algebraMap_def, hkernel, RingHom.mem_ker, RingHom.coe_coe,
       MvPolynomial.aeval_map_algebraMap, MvPolynomial.aeval_rename]
     exact hg j
   have hex (j : Fin t) : ∃ s : R, s ∉ p ∧

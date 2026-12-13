@@ -116,7 +116,8 @@ theorem generators_and_finitePresentation (R : Type u) (M : Type v) [CommRing R]
     have hrel : Ideal.span (Set.range (fun j ↦ e (ι R (Fin n → R) (y j)))) =
         RingHom.ker f.toRingHom := by
       rw [show Set.range (fun j ↦ e (ι R (Fin n → R) (y j))) =
-        e '' Set.range (fun j ↦ ι R (Fin n → R) (y j)) from
+        (e.toRingEquiv : SymmetricAlgebra R (Fin n → R) →+* MvPolynomial (Fin n) R) ''
+          Set.range (fun j ↦ ι R (Fin n → R) (y j)) from
           (Set.range_comp e _), ← Ideal.map_span]
       rw [hspan, ← hker]
       change Ideal.map (e.toRingEquiv : SymmetricAlgebra R (Fin n → R) →+*
@@ -135,9 +136,8 @@ theorem generators_and_finitePresentation (R : Type u) (M : Type v) [CommRing R]
           rw [Algebra.Generators.ker_eq_ker_aeval_val]
           apply hrel.trans
           change RingHom.ker f.toRingHom =
-            RingHom.ker (MvPolynomial.aeval (fun i ↦ f (MvPolynomial.X i)))
-          rw [heval]
-          rfl }
+            RingHom.ker (MvPolynomial.aeval (fun i ↦ f (MvPolynomial.X i))).toRingHom
+          rw [heval] }
     have hlin (j : Fin m) : P.relation j =
         ∑ i : Fin n, b.repr (y j) i • (MvPolynomial.X i : MvPolynomial (Fin n) R) := by
       change e (ι R (Fin n → R) (y j)) = _

@@ -51,7 +51,7 @@ theorem exists_cleared_submersive_presentation_core
           Ideal.span (Set.range f)) ∧
       (∀ j, aeval P.val (f j) = 0) ∧
       Ideal.map (MvPolynomial.map (algebraMap R (Localization.AtPrime p)))
-        (Ideal.span (Set.range f)) = RingHom.ker (aeval P.val) := by
+        (Ideal.span (Set.range f)) = RingHom.ker (RingHomClass.toRingHom <| aeval P.val) := by
   classical
   let := MvPolynomial.algebraMvPolynomial (σ := Fin (n + m))
     (R := R) (S := Localization.AtPrime p)
@@ -75,7 +75,7 @@ theorem exists_cleared_submersive_presentation_core
     have h := congrArg (aeval P.val) (hclear j)
     simpa [φ, MvPolynomial.algebraMap_def, MvPolynomial.aeval_map_algebraMap] using h
   have hkernel : Ideal.map φ (Ideal.span (Set.range f)) =
-      RingHom.ker (aeval P.val) := by
+      RingHom.ker (RingHomClass.toRingHom <| aeval P.val) := by
     rw [Ideal.map_span, ← Set.range_comp]
     apply le_antisymm
     · refine Ideal.span_le.mpr ?_
@@ -124,7 +124,7 @@ theorem exists_cleared_submersive_presentation_core
   change q * φ (d : MvPolynomial (Fin (n + m)) R) = φ h at hd
   obtain ⟨t, ht, htd⟩ := d.property
   have hmem : φ (C t - h * Δ) ∈ Ideal.map φ (Ideal.span (Set.range f)) := by
-    rw [hkernel, RingHom.mem_ker]
+    rw [hkernel, RingHom.mem_ker, RingHom.coe_coe]
     have hqmul : q * C (algebraMap R (Localization.AtPrime p) t) = φ h := by
       simpa [φ, ← htd, MvPolynomial.map_C] using hd
     have heval := congrArg (aeval P.val) hqmul

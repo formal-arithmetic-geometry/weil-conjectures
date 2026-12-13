@@ -51,10 +51,10 @@ theorem valuation_coeff_kummer_sub_lt_one (p : ℕ) [hp : Fact p.Prime]
   simp only [coeff_sub, coeff_X_add_C_pow, coeff_C, coeff_X_pow, coeff_X]
   rcases Nat.lt_or_ge p i with hpi | hip
   · simp [Nat.choose_eq_zero_of_lt hpi, show i ≠ 0 by omega, show i ≠ p by omega,
-      show 1 ≠ i by omega]
+      show i ≠ 1 by omega]
   rcases eq_or_ne i 0 with rfl | hi0
   · have : ϖ⁻¹ ^ p * ((p.choose 0 : ℕ) : Ω) - (1 + x) / ϖ ^ p -
-        ((if 0 = p then 1 else 0) - (if 1 = 0 then 1 else 0) - x / ϖ ^ p) = 0 := by
+        ((if 0 = p then 1 else 0) - (if 0 = 1 then 1 else 0) - x / ϖ ^ p) = 0 := by
       rw [ite_eq_right (by omega), ite_eq_right (by omega), Nat.choose_zero_right, inv_pow]
       field_simp
       ring
@@ -62,7 +62,7 @@ theorem valuation_coeff_kummer_sub_lt_one (p : ℕ) [hp : Fact p.Prime]
     rw [this, map_zero]
     exact zero_lt_one
   rcases eq_or_ne i p with h | hip'
-  · simp [h, show p ≠ 0 by omega, show 1 ≠ p by omega]
+  · simp [h, show p ≠ 0 by omega, show p ≠ 1 by omega]
   rcases eq_or_ne i 1 with rfl | hi1
   · have hp0 : (p : Ω) ≠ 0 := by
       intro h
@@ -72,7 +72,7 @@ theorem valuation_coeff_kummer_sub_lt_one (p : ℕ) [hp : Fact p.Prime]
     rw [inv_pow, hϖ, Nat.choose_one_right, inv_neg, neg_mul, inv_mul_cancel₀ hp0, neg_add_cancel,
       map_zero]
     exact zero_lt_one
-  · simp only [hi0, hip', Ne.symm hi1, ite_false, sub_zero]
+  · simp only [hi0, hip', hi1, ite_false, sub_zero]
     obtain ⟨m, hm⟩ := hp.out.dvd_choose_self hi0 (lt_of_le_of_ne hip hip')
     rw [hm, Nat.cast_mul, map_mul, map_mul, map_pow, map_inv₀, ← hvϖ]
     have hvm : 𝒪.valuation (m : Ω) ≤ 1 := (valuation_le_one_iff _ _).2 (natCast_mem 𝒪 m)
@@ -140,7 +140,7 @@ theorem exists_pow_eq_one_add [IsAlgClosed Ω] (N : Subfield Ω) [Algebra.IsAlge
       rw [eval_eq_sum_range]
       refine Valuation.map_sum_lt _ one_ne_zero fun i _ => ?_
       rw [map_mul, map_pow]
-      exact mul_lt_one_of_lt_of_le (hD i) (pow_le_one' ((valuation_le_one_iff _ _).2 hn𝒪) _)
+      exact mul_lt_one_of_lt_of_le (hD i) (pow_le_one ((valuation_le_one_iff _ _).2 hn𝒪) _)
     rw [← sub_add_cancel g (X ^ p - X - C (x / ϖ ^ p)), eval_add]
     refine (Valuation.map_add _ _ _).trans_lt (max_lt h1 ?_)
     simpa using hn
