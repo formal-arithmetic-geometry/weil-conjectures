@@ -65,7 +65,7 @@ def fixingSubgroupContinuousMulEquiv : E.fixingSubgroup ≃ₜ* Gal(L/E) where
     have : FiniteDimensional K (adjoin K (S : Set L)) :=
       finiteDimensional_adjoin fun x _ ↦ (Algebra.IsAlgebraic.isAlgebraic x).isIntegral
     refine Filter.mem_of_superset (((adjoin K (S : Set L)).fixingSubgroup_isOpen.preimage
-      continuous_subtype_val).mem_nhds (Set.mem_preimage.2 (one_mem _))) fun σ hσ ↦ hFN ?_
+      continuous_subtypeVal).mem_nhds (Set.mem_preimage.2 (one_mem _))) fun σ hσ ↦ hFN ?_
     rw [SetLike.mem_coe, ← hS, mem_fixingSubgroup_adjoin_iff]
     exact (mem_fixingSubgroup_adjoin_iff _ (σ : Gal(L/K))).1 hσ
   continuous_invFun := by

@@ -65,10 +65,10 @@ private theorem restriction_comparison {U V : S.affineOpens} (h : U ≤ V) :
       Proj.IsScalarExtensionTwistComparison (A.res h)
         (A.relProjFunctor.map (homOfLE h)) θ := by
   let f := (S.presheaf.map (homOfLE (X := S.Opens) h).op).hom
-  let : Algebra Γ(S, V.1) Γ(S, U.1) := f.toAlgebra
-  let : Algebra Γ(S, V.1) (A.obj U) :=
-    ((algebraMap Γ(S, U.1) (A.obj U)).comp f).toAlgebra
-  have : IsScalarTower Γ(S, V.1) Γ(S, U.1) (A.obj U) :=
+  let : Algebra Γ(S, V.val) Γ(S, U.val) := f.toAlgebra
+  let : Algebra Γ(S, V.val) (A.obj U) :=
+    ((algebraMap Γ(S, U.val) (A.obj U)).comp f).toAlgebra
+  have : IsScalarTower Γ(S, V.val) Γ(S, U.val) (A.obj U) :=
     IsScalarTower.of_algebraMap_eq' rfl
   have hb : (A.res h).IsGradedBaseChange := A.isGradedBaseChangeAlong h
   obtain ⟨β, hβ, hgraded⟩ := baseChange_data (A.res h) hb
@@ -104,18 +104,18 @@ private theorem restriction_comparison_comp {U V W : S.affineOpens}
       (tensorPullback (A.relProjFunctor.map (homOfLE h))).mapIso (θ j) ≪≫ η j := by
   let f := (S.presheaf.map (homOfLE (X := S.Opens) k).op).hom
   let g := (S.presheaf.map (homOfLE (X := S.Opens) h).op).hom
-  let : Algebra Γ(S, W.1) Γ(S, V.1) := f.toAlgebra
-  let : Algebra Γ(S, V.1) Γ(S, U.1) := g.toAlgebra
-  let : Algebra Γ(S, W.1) Γ(S, U.1) := (g.comp f).toAlgebra
-  have : IsScalarTower Γ(S, W.1) Γ(S, V.1) Γ(S, U.1) :=
+  let : Algebra Γ(S, W.val) Γ(S, V.val) := f.toAlgebra
+  let : Algebra Γ(S, V.val) Γ(S, U.val) := g.toAlgebra
+  let : Algebra Γ(S, W.val) Γ(S, U.val) := (g.comp f).toAlgebra
+  have : IsScalarTower Γ(S, W.val) Γ(S, V.val) Γ(S, U.val) :=
     IsScalarTower.of_algebraMap_eq' rfl
-  let : Algebra Γ(S, W.1) (A.obj V) :=
-    ((algebraMap Γ(S, V.1) (A.obj V)).comp f).toAlgebra
-  have : IsScalarTower Γ(S, W.1) Γ(S, V.1) (A.obj V) :=
+  let : Algebra Γ(S, W.val) (A.obj V) :=
+    ((algebraMap Γ(S, V.val) (A.obj V)).comp f).toAlgebra
+  have : IsScalarTower Γ(S, W.val) Γ(S, V.val) (A.obj V) :=
     IsScalarTower.of_algebraMap_eq' rfl
-  let : Algebra Γ(S, V.1) (A.obj U) :=
-    ((algebraMap Γ(S, U.1) (A.obj U)).comp g).toAlgebra
-  have : IsScalarTower Γ(S, V.1) Γ(S, U.1) (A.obj U) :=
+  let : Algebra Γ(S, V.val) (A.obj U) :=
+    ((algebraMap Γ(S, U.val) (A.obj U)).comp g).toAlgebra
+  have : IsScalarTower Γ(S, V.val) Γ(S, U.val) (A.obj U) :=
     IsScalarTower.of_algebraMap_eq' rfl
   have hb : (A.res k).IsGradedBaseChange := A.isGradedBaseChangeAlong k
   have hc : (A.res h).IsGradedBaseChange := A.isGradedBaseChangeAlong h

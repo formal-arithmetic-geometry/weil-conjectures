@@ -28,6 +28,7 @@ import WeilConjectures.CategoryTheory.Sites.SheafCohomologyRightDerived
 import WeilConjectures.AlgebraicGeometry.EtaleModuleInjectiveForgetAcyclic
 import Mathlib.Algebra.CharP.CharAndCard
 import Mathlib.Algebra.CharP.Algebra
+import Mathlib.Algebra.FiveLemma
 
 /-!
 # The finite coefficient setting for purity

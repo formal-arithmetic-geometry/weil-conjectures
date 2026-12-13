@@ -37,7 +37,7 @@ variable {l : ℕ} [Fact l.Prime] {T : Type*} [TopologicalSpace T]
 /-- Evaluation of locally finite functions at a point. -/
 noncomputable def locallyFiniteFunctionsEval (t : T) :
     locallyFiniteFunctions l T →+* PadicAlgCl l where
-  toFun f := f.1 t
+  toFun f := f.val t
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
@@ -45,24 +45,24 @@ noncomputable def locallyFiniteFunctionsEval (t : T) :
 
 @[simp]
 lemma locallyFiniteFunctionsEval_apply (t : T) (f : locallyFiniteFunctions l T) :
-    locallyFiniteFunctionsEval t f = f.1 t :=
+    locallyFiniteFunctionsEval t f = f.val t :=
   rfl
 
 /-- A nowhere vanishing locally finite function is invertible. -/
-lemma isUnit_of_forall_ne_zero (f : locallyFiniteFunctions l T) (hf : ∀ t, f.1 t ≠ 0) :
+lemma isUnit_of_forall_ne_zero (f : locallyFiniteFunctions l T) (hf : ∀ t, f.val t ≠ 0) :
     IsUnit f := by
-  have hc : Continuous fun t ↦ (f.1 t)⁻¹ := f.1.continuous.inv₀ hf
-  let g : C(T, PadicAlgCl l) := ⟨fun t ↦ (f.1 t)⁻¹, hc⟩
+  have hc : Continuous fun t ↦ (f.val t)⁻¹ := f.val.continuous.inv₀ hf
+  let g : C(T, PadicAlgCl l) := ⟨fun t ↦ (f.val t)⁻¹, hc⟩
   have hg : g ∈ locallyFiniteFunctions l T := by
     intro x
-    obtain ⟨U, hU, hfU⟩ := f.2 x
+    obtain ⟨U, hU, hfU⟩ := f.property x
     refine ⟨U, hU, ?_⟩
     obtain ⟨S, hS⟩ := Module.Finite.iff_fg.1 hfU
     let E := IntermediateField.adjoin ℚ_[l] (S : Set (PadicAlgCl l))
     have : FiniteDimensional ℚ_[l] E := IntermediateField.finiteDimensional_adjoin
       fun x _ ↦ (Algebra.IsAlgebraic.isAlgebraic x).isIntegral
-    have hfE : ∀ y ∈ U, f.1 y ∈ E := fun y hy ↦ by
-      have : f.1 y ∈ Submodule.span ℚ_[l] (S : Set (PadicAlgCl l)) := by
+    have hfE : ∀ y ∈ U, f.val y ∈ E := fun y hy ↦ by
+      have : f.val y ∈ Submodule.span ℚ_[l] (S : Set (PadicAlgCl l)) := by
         rw [hS]; exact Submodule.subset_span ⟨y, hy, rfl⟩
       exact (Submodule.span_le (p := Subalgebra.toSubmodule E.toSubalgebra)).2
         (fun z hz ↦ IntermediateField.subset_adjoin _ _ hz) this
@@ -110,7 +110,7 @@ lemma exists_isOpen_eq_mul (M : Matrix κ ι (locallyFiniteFunctions l T)) (r : 
     by_contra hne
     exact h (by rw [Matrix.det_zero_of_column_eq hne (by intro; simp [hab]), map_zero])
   let δ := (M.submatrix ρ γ).det
-  refine ⟨{t | δ.1 t ≠ 0}, ρ, γ, hρ, hγ, isOpen_compl_singleton.preimage δ.1.continuous, h,
+  refine ⟨{t | δ.val t ≠ 0}, ρ, γ, hρ, hγ, isOpen_compl_singleton.preimage δ.val.continuous, h,
     fun {T'} _ g hg ↦ ?_⟩
   let M' := M.map (locallyFiniteFunctionsCompAlgHom l g)
   let N := M'.reindex (sumComplEquiv ρ hρ) (sumComplEquiv γ hγ)
@@ -238,10 +238,10 @@ noncomputable def adicConstantSheafMul (a : PadicAlgCl.locallyFiniteFunctions l 
      naturality U U' g := by
        ext s
        refine ULift.ext (Subtype.ext (ContinuousMap.ext fun x ↦ ?_))
-       change s.down.1 (g.unop.left x) * a.1 (U'.unop.hom x) =
-         s.down.1 (g.unop.left x) * a.1 (U.unop.hom (g.unop.left x))
+       change s.down.val (g.unop.left x) * a.val (U'.unop.hom x) =
+         s.down.val (g.unop.left x) * a.val (U.unop.hom (g.unop.left x))
        congr 1
-       exact congrArg a.1 (by rw [← MorphismProperty.Over.w g.unop]; rfl) }⟩
+       exact congrArg a.val (by rw [← MorphismProperty.Over.w g.unop]; rfl) }⟩
 
 lemma adicConstantSheafMul_app (a : PadicAlgCl.locallyFiniteFunctions l V) (U : V.ProEtᵒᵖ)
     (s : (adicConstantSheaf l V).obj.obj U) :

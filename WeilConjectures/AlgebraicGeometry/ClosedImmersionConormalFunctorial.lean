@@ -60,11 +60,11 @@ theorem closedImmersion_conormal_functorial
               (γ ≫ ((Classical.choose (exists_tensorPullbackAdjunction i)).unit.app
                 i.ker.toModules)) ≫
             (pushforwardComp i g).hom.app ((tensorPullback i).obj i.ker.toModules)) ∧
-          ∀ (U : X.affineOpens) (U' : X'.affineOpens) (H : U.1 ≤ g ⁻¹ᵁ U'.1)
-            (s' : Γ(i'.ker.toModules, U'.1)),
-            ∃ s : Γ(i.ker.toModules, U.1),
-              i.ker.toModulesι.app U.1 s = g.appLE U'.1 U.1 H
-                (i'.ker.toModulesι.app U'.1 s') ∧
+          ∀ (U : X.affineOpens) (U' : X'.affineOpens) (H : U.val ≤ g ⁻¹ᵁ U'.val)
+            (s' : Γ(i'.ker.toModules, U'.val)),
+            ∃ s : Γ(i.ker.toModules, U.val),
+              i.ker.toModulesι.app U.val s = g.appLE U'.val U.val H
+                (i'.ker.toModulesι.app U'.val s') ∧
               ((tensorPullback i).obj i.ker.toModules).val.map
                 (homOfLE (i.preimage_mono H)).op
                 ((((Classical.choose (exists_tensorPullbackAdjunction i')).unit.app
@@ -75,9 +75,9 @@ theorem closedImmersion_conormal_functorial
                         (pushforward f).map c) ≫
                   (pushforwardComp f i').hom.app ((tensorPullback i).obj i.ker.toModules) ≫
                   (pushforwardCongr h.symm).hom.app
-                    ((tensorPullback i).obj i.ker.toModules)).app U'.1 s') =
+                    ((tensorPullback i).obj i.ker.toModules)).app U'.val s') =
                 ((Classical.choose (exists_tensorPullbackAdjunction i)).unit.app
-                  i.ker.toModules).app U.1 s := by
+                  i.ker.toModules).app U.val s := by
   classical
   have hle : i'.ker.comap g ≤ i.ker := by
     rw [← IdealSheafData.le_map_iff_comap_le, IdealSheafData.map_ker, h]
@@ -169,16 +169,16 @@ theorem closedImmersion_conormal_functorial
     exact (heq c).symm.trans hc
   refine ⟨c, ⟨hc', ?_⟩, ?_⟩
   · intro U U' H s'
-    let s : Γ(i.ker.toModules, U.1) :=
+    let s : Γ(i.ker.toModules, U.val) :=
       i.ker.toModules.presheaf.map (homOfLE H).op
-        (γ.app (g ⁻¹ᵁ U'.1) ((adjg.unit.app J.toModules).app U'.1 s'))
+        (γ.app (g ⁻¹ᵁ U'.val) ((adjg.unit.app J.toModules).app U'.val s'))
     refine ⟨s, ?_, ?_⟩
     · rw [Hom.app_presheaf_map, hγ]
       rfl
     · rw [hc']
       have hu := (adji.unit.app i.ker.toModules).val.naturality (homOfLE H).op
       have hus := congrArg (fun q ↦ q
-        (γ.app (g ⁻¹ᵁ U'.1) ((adjg.unit.app J.toModules).app U'.1 s'))) hu
+        (γ.app (g ⁻¹ᵁ U'.val) ((adjg.unit.app J.toModules).app U'.val s'))) hu
       simp only [t, Hom.comp_app, pushforward_map_app, pushforwardComp_hom_app_app,
         ConcreteCategory.comp_apply]
       exact hus.symm

@@ -152,7 +152,7 @@ lemma isIso_liftCounitOfRangeEqUniv {X Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedIm
     (hi : Set.range i.base = Set.univ)
     {K L : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))} (φ : K ⟶ L)
     [IsIso φ] : IsIso (liftCounitOfRangeEqUniv Λ i hi φ) := by
-  have : IsEmpty i.openComplement.toScheme := ⟨fun x ↦ x.2 (hi ▸ Set.mem_univ _)⟩
+  have : IsEmpty i.openComplement.toScheme := ⟨fun x ↦ x.property (hi ▸ Set.mem_univ _)⟩
   have := isIso_counit_app_of_isZero Λ i L (isZero_derivedCategory_of_isEmpty _ _ _)
   have hγ : liftCounitOfRangeEqUniv Λ i hi φ ≫
       (rightDerivedUpperShriekAdjunction Λ i).counit.app L = φ :=

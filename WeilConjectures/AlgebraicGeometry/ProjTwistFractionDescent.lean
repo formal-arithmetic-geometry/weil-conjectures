@@ -39,9 +39,9 @@ theorem twist_fraction_descent
         (Submonoid.powers f) ∧
       ∀ p : basicOpen 𝒜 f,
         IsLocalization.map (M := Submonoid.powers f)
-          (T := p.1.asHomogeneousIdeal.toIdeal.primeCompl)
-          (Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) (RingHom.id A)
-          (Submonoid.powers_le.mpr p.2) z = (s.1 p).1 := by
+          (T := p.val.asHomogeneousIdeal.toIdeal.primeCompl)
+          (Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) (RingHom.id A)
+          (Submonoid.powers_le.mpr p.property) z = (s.val p).val := by
   let B := HomogeneousLocalization.Away 𝒜 f
   let M := LocalizedModule.Away f A
   let : Module B M := Module.compHom M (algebraMap B (Localization.Away f))
@@ -49,14 +49,14 @@ theorem twist_fraction_descent
   obtain ⟨z, hz, _⟩ := (RingTheory.coverModuleExact (M := M) n g hspan).2 t ht
   have hvalue (p : basicOpen 𝒜 f) :
       IsLocalization.map (M := Submonoid.powers f)
-        (T := p.1.asHomogeneousIdeal.toIdeal.primeCompl)
-        (Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) (RingHom.id A)
-        (Submonoid.powers_le.mpr p.2) z = (s.1 p).1 := by
+        (T := p.val.asHomogeneousIdeal.toIdeal.primeCompl)
+        (Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) (RingHom.id A)
+        (Submonoid.powers_le.mpr p.property) z = (s.val p).val := by
     obtain ⟨i, e, he, hs⟩ := heval p
     exact (he z).symm.trans ((congrArg e (hz i)).trans hs)
   refine ⟨z, twist_degree_detection 𝒜 k f b hb hf z ?_, hvalue⟩
   intro p
   rw [hvalue p]
-  exact (s.1 p).2
+  exact (s.val p).property
 
 end AlgebraicGeometry.Proj

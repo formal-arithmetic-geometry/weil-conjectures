@@ -160,8 +160,8 @@ and preserves and reflects local derived completeness for every complex.
 -/
 theorem integralModelsEmbeddedCompletion
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1))
+    (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val))
     (X : Scheme.{u}) [IsNoetherian X] :
     (∃ e : ObjectProperty.FullSubcategory (IntegralModelsEmbedded.completedComplete ℓ E π X) ≌
         ObjectProperty.FullSubcategory (IntegralModelsEmbedded.constantComplete ℓ E π X),
@@ -174,8 +174,8 @@ theorem integralModelsEmbeddedCompletion
         IntegralModelsEmbedded.constantComplete ℓ E π X
           ((IntegralModelsEmbedded.restriction ℓ E X).obj K) := by
   let R := condensedRingObj
-    (IntegralModelsEmbedded.discreteObj (PadicAlgCl.integers ℓ E.1)) X
-  let B := (upperStarFromPoint X).obj (Profinite.padicIntegersRingObj ℓ E.1)
+    (IntegralModelsEmbedded.discreteObj (PadicAlgCl.integers ℓ E.val)) X
+  let B := (upperStarFromPoint X).obj (Profinite.padicIntegersRingObj ℓ E.val)
   let φ := IntegralModelsStacks.smallMap X (IntegralModelsEmbedded.scalarMap ℓ E X)
   let q := IntegralModelsStacks.smallMap X (IntegralModelsEmbedded.residueMap ℓ E π X)
   let qB := IntegralModelsStacks.smallMap X

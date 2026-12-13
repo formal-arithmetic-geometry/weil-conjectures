@@ -53,14 +53,14 @@ private def restrictBaseEquivalence {R S : Type u} [CommRing R] [CommRing S]
   functor := restrictBase e.toRingHom
   inverse := restrictBase e.symm.toRingHom
   unitIso := NatIso.ofComponents (fun A ↦ CommAlgCat.isoMk
-    (@AlgEquiv.ofRingEquiv (f := RingEquiv.refl A) _ _ _ _ _ _
+    (@AlgEquiv.ofCommutes (e := RingEquiv.refl A) _ _ _ _ _ _
       A.algebra
       ((restrictBase e.symm.toRingHom).obj ((restrictBase e.toRingHom).obj A)).algebra
       (fun s ↦ by
         change algebraMap S A s = algebraMap S A (e (e.symm s))
         rw [e.apply_symm_apply]))) (by intros; ext; rfl)
   counitIso := NatIso.ofComponents (fun A ↦ CommAlgCat.isoMk
-    (@AlgEquiv.ofRingEquiv (f := RingEquiv.refl A) _ _ _ _ _ _
+    (@AlgEquiv.ofCommutes (e := RingEquiv.refl A) _ _ _ _ _ _
       ((restrictBase e.toRingHom).obj ((restrictBase e.symm.toRingHom).obj A)).algebra
       A.algebra
       (fun r ↦ by
@@ -81,7 +81,7 @@ private theorem ind_smooth_transport
   obtain ⟨J, _, _, pres, hp⟩ := hB
   let fA : CommAlgCat.of R A ≅ E.functor.obj (CommAlgCat.of S B) :=
     CommAlgCat.isoMk
-      (@AlgEquiv.ofRingEquiv (f := f) _ _ _ _ _ _ inferInstance
+      (@AlgEquiv.ofCommutes (e := f) _ _ _ _ _ _ inferInstance
         (E.functor.obj (CommAlgCat.of S B)).algebra hcompat)
   refine ⟨J, inferInstance, inferInstance, (pres.map E.functor).ofIso fA.symm, ?_⟩
   intro j

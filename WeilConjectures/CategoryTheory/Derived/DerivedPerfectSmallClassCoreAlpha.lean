@@ -41,8 +41,8 @@ private theorem alphaCompact_common_bound
   classical
   obtain ⟨Q, hQsmall, hQP, hPQ⟩ := ObjectProperty.EssentiallySmall.exists_small_le P
   have h (X : Subtype Q) :
-      ∃ (κ : Cardinal.{v}) (_ : Fact κ.IsRegular), IsAlphaCompact X.1 κ :=
-    hP X.1 (hQP _ X.2)
+      ∃ (κ : Cardinal.{v}) (_ : Fact κ.IsRegular), IsAlphaCompact X.val κ :=
+    hP X.val (hQP _ X.property)
   choose κ hκ hX using h
   let R := Shrink.{v} (Subtype Q)
   let r : R → Subtype Q := (equivShrink.{v} (Subtype Q)).symm

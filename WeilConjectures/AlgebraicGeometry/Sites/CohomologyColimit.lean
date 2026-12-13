@@ -189,18 +189,18 @@ theorem subsingleton_H_one_of_isColimit_cofan [CompactSpace X] [QuasiSeparatedSp
   let S₀ : Finset ι := Finset.univ.biUnion fun ab : Fin n × Fin n ↦ S ab.1 ab.2
   have hS₀ (a b : Fin n) : S a b ⊆ S₀ :=
     Finset.subset_biUnion_of_mem (fun ab : Fin n × Fin n ↦ S ab.1 ab.2) (Finset.mem_univ (a, b))
-  let F' : S₀ → Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1} := fun i ↦ F i.1
+  let F' : S₀ → Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1} := fun i ↦ F i.val
   have : HasFiniteBiproducts (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) :=
     Abelian.hasFiniteBiproducts
-  let j : ⨁ F' ⟶ c.pt := biproduct.desc fun i ↦ c.inj i.1
+  let j : ⨁ F' ⟶ c.pt := biproduct.desc fun i ↦ c.inj i.val
   have hj (i : ι) (hi : i ∈ S₀) : c.inj i = biproduct.ι F' ⟨i, hi⟩ ≫ j := by simp [j]
   have : Mono j := by
     let r : c.pt ⟶ ⨁ F' :=
       Cofan.IsColimit.desc hc fun i ↦ if hi : i ∈ S₀ then biproduct.ι F' ⟨i, hi⟩ else 0
     refine SplitMono.mono ⟨r, biproduct.hom_ext' _ _ fun i ↦ ?_⟩
-    simp [j, r, Cofan.IsColimit.fac, i.2]
+    simp [j, r, Cofan.IsColimit.fac, i.property]
   have hG : Subsingleton (Sheaf.H (⨁ F') 1) :=
-    have (i : S₀) : Subsingleton (Sheaf.H (F' i) 1) := hF i.1
+    have (i : S₀) : Subsingleton (Sheaf.H (F' i) 1) := hF i.val
     (Abelian.Ext.addEquivBiproduct _ (biproduct.isBilimit F') 1).toEquiv.subsingleton
   let ρ := cokernel.π (j ≫ ι')
   have hSρ : (ShortComplex.mk (j ≫ ι') ρ (cokernel.condition _)).ShortExact :=
@@ -249,12 +249,12 @@ instance : HasFiniteBiproducts (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}
   Abelian.hasFiniteBiproducts
 
 /-- For a finite set `S` of indices, the morphism `⨁_{i ∈ S} Fᵢ ⟶ c.pt` to a coproduct. -/
-noncomputable def cofanFinsetDesc (S : Finset ι) : (⨁ fun i : S ↦ F i.1) ⟶ c.pt :=
-  biproduct.desc fun i ↦ c.inj i.1
+noncomputable def cofanFinsetDesc (S : Finset ι) : (⨁ fun i : S ↦ F i.val) ⟶ c.pt :=
+  biproduct.desc fun i ↦ c.inj i.val
 
 @[reassoc (attr := simp)]
 lemma ι_cofanFinsetDesc (S : Finset ι) (i : S) :
-    biproduct.ι (fun i : S ↦ F i.1) i ≫ cofanFinsetDesc c S = c.inj i.1 := by
+    biproduct.ι (fun i : S ↦ F i.val) i ≫ cofanFinsetDesc c S = c.inj i.val := by
   simp [cofanFinsetDesc]
 
 variable {c}
@@ -262,7 +262,7 @@ variable {c}
 /-- The morphism `⨁_{i ∈ S} Fᵢ ⟶ c.pt` is a split monomorphism. -/
 lemma cofanFinsetDesc_comp_desc [DecidableEq ι] (hc : IsColimit c) (S : Finset ι) :
     cofanFinsetDesc c S ≫ Cofan.IsColimit.desc hc
-      (fun i ↦ if hi : i ∈ S then biproduct.ι (fun i : S ↦ F i.1) ⟨i, hi⟩ else 0) = 𝟙 _ := by
+      (fun i ↦ if hi : i ∈ S then biproduct.ι (fun i : S ↦ F i.val) ⟨i, hi⟩ else 0) = 𝟙 _ := by
   refine biproduct.hom_ext' _ _ fun i ↦ ?_
   simp [Cofan.IsColimit.fac]
 
@@ -271,7 +271,7 @@ lemma injective_cofanFinsetDesc_app (hc : IsColimit c) (S : Finset ι) (W : X.Et
     Function.Injective ((cofanFinsetDesc c S).hom.app W) := fun a b h ↦ by
   classical
   have := congrArg ((Cofan.IsColimit.desc hc
-    (fun i ↦ if hi : i ∈ S then biproduct.ι (fun i : S ↦ F i.1) ⟨i, hi⟩ else 0)).hom.app W) h
+    (fun i ↦ if hi : i ∈ S then biproduct.ι (fun i : S ↦ F i.val) ⟨i, hi⟩ else 0)).hom.app W) h
   rwa [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, ← NatTrans.comp_app,
     ← ObjectProperty.FullSubcategory.comp_hom, cofanFinsetDesc_comp_desc,
     ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app] at this
@@ -279,7 +279,7 @@ lemma injective_cofanFinsetDesc_app (hc : IsColimit c) (S : Finset ι) (W : X.Et
 /-- A finite sum of sections of the `Fᵢ` in `c.pt` comes from `⨁_{i ∈ S} Fᵢ`. -/
 lemma sum_eq_cofanFinsetDesc_app (S : Finset ι) (W : X.Etaleᵒᵖ) (x : ∀ i, (F i).obj.obj W) :
     ∑ i ∈ S, (c.inj i).hom.app W (x i) = (cofanFinsetDesc c S).hom.app W
-      (∑ i : S, (biproduct.ι (fun i : S ↦ F i.1) i).hom.app W (x i)) := by
+      (∑ i : S, (biproduct.ι (fun i : S ↦ F i.val) i).hom.app W (x i)) := by
   rw [map_sum, ← Finset.sum_coe_sort S]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app,
@@ -288,7 +288,7 @@ lemma sum_eq_cofanFinsetDesc_app (S : Finset ι) (W : X.Etaleᵒᵖ) (x : ∀ i,
 /-- For `S ⊆ S'`, the morphism `⨁_{i ∈ S} Fᵢ ⟶ c.pt` factors through `⨁_{i ∈ S'} Fᵢ`. -/
 lemma cofanFinsetDesc_eq_comp {S S' : Finset ι} (h : S ⊆ S') :
     cofanFinsetDesc c S = biproduct.desc (fun i : S ↦
-      biproduct.ι (fun i : S' ↦ F i.1) ⟨i.1, h i.2⟩) ≫ cofanFinsetDesc c S' := by
+      biproduct.ι (fun i : S' ↦ F i.val) ⟨i.val, h i.property⟩) ≫ cofanFinsetDesc c S' := by
   refine biproduct.hom_ext' _ _ fun i ↦ ?_
   simp
 
@@ -299,7 +299,7 @@ quasi-compact underlying space. Every section of `c.pt` over `W` comes from `⨁
 a finite set `S` of indices. -/
 lemma exists_cofanFinsetDesc_app_eq (hc : IsColimit c) {W : X.Etale} [CompactSpace W.left]
     (s : c.pt.obj.obj (op W)) :
-    ∃ (S : Finset ι) (y : (⨁ fun i : S ↦ F i.1).obj.obj (op W)),
+    ∃ (S : Finset ι) (y : (⨁ fun i : S ↦ F i.val).obj.obj (op W)),
       (cofanFinsetDesc c S).hom.app (op W) y = s := by
   classical
   obtain ⟨R, hR, hsum⟩ := exists_mem_forall_eq_sum_of_isColimit_cofan hc s
@@ -308,16 +308,17 @@ lemma exists_cofanFinsetDesc_app_eq (hc : IsColimit c) {W : X.Etale} [CompactSpa
   let S₀ : Finset ι := Finset.univ.biUnion S
   have hS (a : Fin n) : S a ⊆ S₀ := Finset.subset_biUnion_of_mem S (Finset.mem_univ a)
   -- the local lifts to `⨁_{i ∈ S₀} Fᵢ`
-  let z (a : Fin n) : (⨁ fun i : S₀ ↦ F i.1).obj.obj (op (U a)) :=
-    (biproduct.desc (fun i : S a ↦ biproduct.ι (fun i : S₀ ↦ F i.1) ⟨i.1, hS a i.2⟩)).hom.app _
-      (∑ i : S a, (biproduct.ι (fun i : S a ↦ F i.1) i).hom.app _ (x a i))
+  let z (a : Fin n) : (⨁ fun i : S₀ ↦ F i.val).obj.obj (op (U a)) :=
+    (biproduct.desc (fun i : S a ↦
+      biproduct.ι (fun i : S₀ ↦ F i.val) ⟨i.val, hS a i.property⟩)).hom.app _
+      (∑ i : S a, (biproduct.ι (fun i : S a ↦ F i.val) i).hom.app _ (x a i))
   have hz (a : Fin n) : (cofanFinsetDesc c S₀).hom.app _ (z a) = c.pt.obj.map (g a).op s := by
     rw [hx a, sum_eq_cofanFinsetDesc_app, cofanFinsetDesc_eq_comp (hS a)]
     rfl
   obtain ⟨y, hy, -⟩ := ((Presieve.isSheafFor_arrows_iff_pullbacks _ g).1
     (isSheafFor_ofArrows _ g hcov)) z fun a b ↦ injective_cofanFinsetDesc_app hc S₀ _ (by
-      change (cofanFinsetDesc c S₀).hom.app _ ((⨁ fun i : S₀ ↦ F i.1).obj.map _ (z a)) =
-        (cofanFinsetDesc c S₀).hom.app _ ((⨁ fun i : S₀ ↦ F i.1).obj.map _ (z b))
+      change (cofanFinsetDesc c S₀).hom.app _ ((⨁ fun i : S₀ ↦ F i.val).obj.map _ (z a)) =
+        (cofanFinsetDesc c S₀).hom.app _ ((⨁ fun i : S₀ ↦ F i.val).obj.map _ (z b))
       rw [NatTrans.naturality_apply, NatTrans.naturality_apply, hz, hz,
         ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, ← Functor.map_comp,
         ← Functor.map_comp, ← op_comp, ← op_comp, pullback.condition])
@@ -407,8 +408,9 @@ lemma exactAt_cechComplex_of_isColimit_cofan [∀ i, Injective (F i)] (hc : IsCo
   let S₀ : Finset ι := Finset.univ.biUnion S
   have hS (y : Fin (q + 2) → Fin n) : S y ⊆ S₀ :=
     Finset.subset_biUnion_of_mem S (Finset.mem_univ y)
-  let z' : ((cechComplex U).obj (⨁ fun i : S₀ ↦ F i.1).obj).X (q + 1) := fun y ↦
-    (biproduct.desc (fun i : S y ↦ biproduct.ι (fun i : S₀ ↦ F i.1) ⟨i.1, hS y i.2⟩)).hom.app _
+  let z' : ((cechComplex U).obj (⨁ fun i : S₀ ↦ F i.val).obj).X (q + 1) := fun y ↦
+    (biproduct.desc (fun i : S y ↦
+      biproduct.ι (fun i : S₀ ↦ F i.val) ⟨i.val, hS y i.property⟩)).hom.app _
       (w y)
   have hz' : ((cechComplex U).map (cofanFinsetDesc c S₀).hom).f (q + 1) z' = z := by
     funext y
@@ -416,7 +418,7 @@ lemma exactAt_cechComplex_of_isColimit_cofan [∀ i, Injective (F i)] (hc : IsCo
     rfl
   have hinj := cechComplex_map_f_injective U _ (injective_cofanFinsetDesc_app hc S₀)
   obtain ⟨b, hb⟩ := (exactAt_cechComplex_iff U _ q).1
-    (Sheaf.exactAt_cechComplex_of_injective (⨁ fun i : S₀ ↦ F i.1) U q) z'
+    (Sheaf.exactAt_cechComplex_of_injective (⨁ fun i : S₀ ↦ F i.val) U q) z'
     (hinj _ (by rw [cechComplex_map_f_d_apply, hz', hz, map_zero]))
   exact ⟨((cechComplex U).map (cofanFinsetDesc c S₀).hom).f q b, by
     rw [← cechComplex_map_f_d_apply, hb, hz']⟩
@@ -468,8 +470,8 @@ theorem subsingleton_H_of_isColimit_cofan (X : Scheme.{u}) [CompactSpace X]
     refine ⟨fun a b ↦ (Sheaf.H.equiv₀ c.pt hT).injective ?_⟩
     have key (s : c.pt.obj.obj (op T)) : s = 0 := by
       obtain ⟨S, y, rfl⟩ := exists_cofanFinsetDesc_app_eq hc s
-      have (i : S) : Subsingleton (Sheaf.H (F i.1) 0) := hF i.1
-      have : Subsingleton (Sheaf.H (⨁ fun i : S ↦ F i.1) 0) :=
+      have (i : S) : Subsingleton (Sheaf.H (F i.val) 0) := hF i.val
+      have : Subsingleton (Sheaf.H (⨁ fun i : S ↦ F i.val) 0) :=
         (Abelian.Ext.addEquivBiproduct _ (biproduct.isBilimit _) 0).toEquiv.subsingleton
       rw [← (Sheaf.H.equiv₀ _ hT).apply_symm_apply y, Subsingleton.elim
         ((Sheaf.H.equiv₀ _ hT).symm y) 0, map_zero, map_zero]
@@ -478,11 +480,11 @@ theorem subsingleton_H_of_isColimit_cofan (X : Scheme.{u}) [CompactSpace X]
   | zero => exact subsingleton_H_one_of_isColimit_cofan X hc hF
   | succ n ih =>
     -- dimension shifting along `0 → ⨁ Fᵢ → ⨁ Iᵢ → ⨁ Qᵢ → 0` with `Iᵢ` injective
-    have : HasCoproducts.{u} (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) := fun _ ↦
-      ⟨fun _ ↦ HasColimit.mk ⟨Sheaf.sheafifyCocone (colimit.cocone _),
+    have : HasCoproducts.{u} (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) :=
+      .mk fun _ ↦ ⟨fun _ ↦ HasColimit.mk ⟨Sheaf.sheafifyCocone (colimit.cocone _),
         Sheaf.isColimitSheafifyCocone _ (colimit.isColimit _)⟩⟩
-    have : HasCoproducts.{u + 1} (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) := fun _ ↦
-      ⟨fun _ ↦ HasColimit.mk ⟨Sheaf.sheafifyCocone (colimit.cocone _),
+    have : HasCoproducts.{u + 1} (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) :=
+      .mk fun _ ↦ ⟨fun _ ↦ HasColimit.mk ⟨Sheaf.sheafifyCocone (colimit.cocone _),
         Sheaf.isColimitSheafifyCocone _ (colimit.isColimit _)⟩⟩
     have : HasExactColimitsOfShape (Discrete (ULift.{u + 1} ι))
         (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) := AB4OfSize.ofShape _

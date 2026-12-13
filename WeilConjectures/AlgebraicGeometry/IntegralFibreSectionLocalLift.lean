@@ -44,7 +44,7 @@ theorem integralFibreSection_localLift
   obtain ⟨b, hb⟩ := exists_integralStrictLocalFibreComparison Λ sq F
   let N := (equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse ⋙
     strictHenselizationAffineInclusion s ⋙ ObjectProperty.ι
-      (fun n : (pointSmallEtale s).fiber.Elements ↦ IsAffine n.1.left)
+      (fun n : (pointSmallEtale s).fiber.Elements ↦ IsAffine n.obj.left)
   let : N.Initial := (strictHenselizationAffineProperties s).1
   let := (strictHenselizationAffineProperties s).2.1
   have : CategoryTheory.Limits.PreservesFilteredColimitsOfSize.{u, u}
@@ -58,8 +58,8 @@ theorem integralFibreSection_localLift
   obtain ⟨j, z, hz⟩ := CategoryTheory.Limits.Types.jointly_surjective_of_isColimit
     (CategoryTheory.Limits.isColimitOfPreserves (forget (ModuleCat.{u + 1} Λ)) hc) (e.inv (b.inv t))
   refine ⟨((AffineEtale.Spec Y).obj
-    ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j.unop).1),
-    ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j.unop).2,
+    ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j.unop).obj),
+    ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j.unop).val,
     z, ?_⟩
   have h := congrArg (fun a ↦ b.hom (e.hom a)) hz
   have hformula := congrArg (fun a ↦ a z)

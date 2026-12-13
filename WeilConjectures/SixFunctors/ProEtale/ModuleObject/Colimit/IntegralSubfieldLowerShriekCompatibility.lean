@@ -68,10 +68,10 @@ variable {X Y : Over (Spec (.of k))}
 `Lf^*_{𝒪_E} ⋙ T_X ≅ T_Y ⋙ Lf^*_{𝒪_F}`, the restriction of
 `ProEtale.CondensedRing.derivedPullIso` along the fully faithful inclusions. -/
 noncomputable def boundedConstructibleUpperStarExtendScalarsIntegralSubfieldIso :
-    boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ f ⋙
+    boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ f ⋙
         boundedConstructibleExtendScalarsIntegralSubfield X.left ℓ h ≅
       boundedConstructibleExtendScalarsIntegralSubfield Y.left ℓ h ⋙
-        boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.1) ℓ f :=
+        boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ f :=
   ((ObjectProperty.fullyFaithfulι _).whiskeringRight _).preimageIso
     (Functor.associator _ _ _ ≪≫
       Functor.isoWhiskerLeft _
@@ -102,10 +102,10 @@ variable {U X : Over (Spec (.of k))}
 immersion `j`: `j_!^{𝒪_E} ⋙ T_X ≅ T_U ⋙ j_!^{𝒪_F}`, the restriction of
 `ProEtale.CondensedRing.derivedOpenImmersionShriekIso`. -/
 noncomputable def boundedConstructibleOpenImmersionLowerShriekExtendScalarsIntegralSubfieldIso :
-    boundedConstructibleOpenImmersionLowerShriek (Profinite.padicIntegersRingObj ℓ E.1) ℓ j ⋙
+    boundedConstructibleOpenImmersionLowerShriek (Profinite.padicIntegersRingObj ℓ E.val) ℓ j ⋙
         boundedConstructibleExtendScalarsIntegralSubfield X.left ℓ h ≅
       boundedConstructibleExtendScalarsIntegralSubfield U.left ℓ h ⋙
-        boundedConstructibleOpenImmersionLowerShriek (Profinite.padicIntegersRingObj ℓ F.1) ℓ j :=
+        boundedConstructibleOpenImmersionLowerShriek (Profinite.padicIntegersRingObj ℓ F.val) ℓ j :=
   ((ObjectProperty.fullyFaithfulι _).whiskeringRight _).preimageIso
     (Functor.associator _ _ _ ≪≫
       Functor.isoWhiskerLeft _
@@ -126,10 +126,10 @@ noncomputable def boundedConstructibleOpenImmersionLowerShriekExtendScalarsInteg
 /-- The exchange `j^*_{𝒪_E} ⋙ T_U ⟶ T_X ⋙ j^*_{𝒪_F}` for an open immersion `j`: the mate of
 the inverse of (Shriek) under the adjunctions `j_! ⊣ j^*`. -/
 noncomputable def boundedConstructibleOpenImmersionUpperStarExtendScalarsIntegralSubfield :
-    boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ j ⋙
+    boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ j ⋙
         boundedConstructibleExtendScalarsIntegralSubfield U.left ℓ h ⟶
       boundedConstructibleExtendScalarsIntegralSubfield X.left ℓ h ⋙
-        boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.1) ℓ j :=
+        boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ F.val) ℓ j :=
   mateEquiv (boundedConstructibleOpenImmersionLowerShriekUpperStarAdjunction _ ℓ j)
     (boundedConstructibleOpenImmersionLowerShriekUpperStarAdjunction _ ℓ j)
     (boundedConstructibleOpenImmersionLowerShriekExtendScalarsIntegralSubfieldIso ℓ h j).inv
@@ -160,10 +160,10 @@ variable {f : X ⟶ Y} (c : Compactification f.left)
 and (Push) for the proper `g`. -/
 noncomputable def
     boundedConstructibleLowerShriekOfCompactificationExtendScalarsIntegralSubfieldIso :
-    PadicIntegersRingObj.boundedConstructibleLowerShriekOfCompactification ℓ E.1 c ⋙
+    PadicIntegersRingObj.boundedConstructibleLowerShriekOfCompactification ℓ E.val c ⋙
         boundedConstructibleExtendScalarsIntegralSubfield Y.left ℓ h ≅
       boundedConstructibleExtendScalarsIntegralSubfield X.left ℓ h ⋙
-        PadicIntegersRingObj.boundedConstructibleLowerShriekOfCompactification ℓ F.1 c :=
+        PadicIntegersRingObj.boundedConstructibleLowerShriekOfCompactification ℓ F.val c :=
   Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _
       (asIso (boundedConstructibleLowerStarExtendScalarsIntegralSubfield ℓ h c.overG)) ≪≫
@@ -188,14 +188,14 @@ lemma boundedConstructibleLowerShriekOfCompactificationExtendScalarsIntegralSubf
 /-- The exchange `Rg^!_{𝒪_E} ⋙ T_Z ⟶ T_Y ⋙ Rg^!_{𝒪_F}` for the proper part `g` of a
 compactification: the mate of the inverse of (Push) under the adjunctions `Rg_* ⊣ Rg^!`. -/
 noncomputable def boundedConstructibleProperUpperShriekExtendScalarsIntegralSubfield :
-    (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.1 c.overG).rightAdjoint ⋙
+    (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.val c.overG).rightAdjoint ⋙
         boundedConstructibleExtendScalarsIntegralSubfield c.overObj.left ℓ h ⟶
       boundedConstructibleExtendScalarsIntegralSubfield Y.left ℓ h ⋙
-        (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ F.1 c.overG).rightAdjoint :=
+        (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ F.val c.overG).rightAdjoint :=
   mateEquiv (Adjunction.ofIsLeftAdjoint _) (Adjunction.ofIsLeftAdjoint _)
     (TwoSquare.mk (boundedConstructibleExtendScalarsIntegralSubfield c.overObj.left ℓ h)
-      (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.1 c.overG)
-      (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ F.1 c.overG)
+      (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.val c.overG)
+      (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ F.val c.overG)
       (boundedConstructibleExtendScalarsIntegralSubfield Y.left ℓ h)
       (inv (boundedConstructibleLowerStarExtendScalarsIntegralSubfield ℓ h c.overG)))
 
@@ -207,13 +207,13 @@ instance isIso_boundedConstructibleProperUpperShriekExtendScalarsIntegralSubfiel
 /-- The exchange `Rf^!(c)_{𝒪_E} ⋙ T_X ⟶ T_Y ⋙ Rf^!(c)_{𝒪_F}` along a compactification `c`: the
 mate of the inverse of (Shriek) under the adjunctions `Rf_!(c) ⊣ Rf^!(c)`. -/
 noncomputable def boundedConstructibleUpperShriekOfCompactificationExtendScalarsIntegralSubfield :
-    PadicIntegersRingObj.boundedConstructibleUpperShriekOfCompactification ℓ E.1 c ⋙
+    PadicIntegersRingObj.boundedConstructibleUpperShriekOfCompactification ℓ E.val c ⋙
         boundedConstructibleExtendScalarsIntegralSubfield X.left ℓ h ⟶
       boundedConstructibleExtendScalarsIntegralSubfield Y.left ℓ h ⋙
-        PadicIntegersRingObj.boundedConstructibleUpperShriekOfCompactification ℓ F.1 c :=
+        PadicIntegersRingObj.boundedConstructibleUpperShriekOfCompactification ℓ F.val c :=
   mateEquiv
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekOfCompactificationAdjunction ℓ E.1 c)
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekOfCompactificationAdjunction ℓ F.1 c)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekOfCompactificationAdjunction ℓ E.val c)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekOfCompactificationAdjunction ℓ F.val c)
     (boundedConstructibleLowerShriekOfCompactificationExtendScalarsIntegralSubfieldIso ℓ h c).inv
 
 /-- The exchange for `f^!` along a compactification `c = (X ⟶[i] Z ⟶[g] Y)` is the horizontal
@@ -228,15 +228,17 @@ lemma boundedConstructibleUpperShriekOfCompactificationExtendScalarsIntegralSubf
   unfold boundedConstructibleUpperShriekOfCompactificationExtendScalarsIntegralSubfield
   exact eq_of_heq (mateEquiv_heq_hComp_of_heq
     (boundedConstructibleOpenImmersionLowerShriekUpperStarAdjunction
-      (Profinite.padicIntegersRingObj ℓ E.1) ℓ c.overI)
+      (Profinite.padicIntegersRingObj ℓ E.val) ℓ c.overI)
     (boundedConstructibleOpenImmersionLowerShriekUpperStarAdjunction
-      (Profinite.padicIntegersRingObj ℓ F.1) ℓ c.overI)
-    (Adjunction.ofIsLeftAdjoint (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.1 c.overG))
-    (Adjunction.ofIsLeftAdjoint (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ F.1 c.overG))
+      (Profinite.padicIntegersRingObj ℓ F.val) ℓ c.overI)
+    (Adjunction.ofIsLeftAdjoint (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.val
+        c.overG))
+    (Adjunction.ofIsLeftAdjoint (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ F.val
+        c.overG))
     (boundedConstructibleOpenImmersionLowerShriekExtendScalarsIntegralSubfieldIso ℓ h c.overI).inv
     (inv (boundedConstructibleLowerStarExtendScalarsIntegralSubfield ℓ h c.overG))
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekOfCompactificationAdjunction ℓ E.1 c)
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekOfCompactificationAdjunction ℓ F.1 c)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekOfCompactificationAdjunction ℓ E.val c)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekOfCompactificationAdjunction ℓ F.val c)
     (boundedConstructibleLowerShriekOfCompactificationExtendScalarsIntegralSubfieldIso ℓ h c).inv
     rfl rfl rfl rfl (HEq.refl _) (HEq.refl _) (heq_of_eq h'))
 
@@ -254,10 +256,10 @@ variable (f : X ⟶ Y)
 /-- **(Shriek)** on bounded constructible complexes, for the inclusion `𝒪_E ⟶ 𝒪_F`:
 `Rf_!^{𝒪_E} ⋙ T_Y ≅ T_X ⋙ Rf_!^{𝒪_F}`, along the chosen compactification. -/
 noncomputable def boundedConstructibleLowerShriekExtendScalarsIntegralSubfieldIso :
-    PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 f ⋙
+    PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val f ⋙
         boundedConstructibleExtendScalarsIntegralSubfield Y.left ℓ h ≅
       boundedConstructibleExtendScalarsIntegralSubfield X.left ℓ h ⋙
-        PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ F.1 f :=
+        PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ F.val f :=
   boundedConstructibleLowerShriekOfCompactificationExtendScalarsIntegralSubfieldIso ℓ h
     (compactificationOverField f)
 
@@ -266,12 +268,12 @@ transformation `Rf^!_{𝒪_E} ⋙ T_X ⟶ T_Y ⋙ Rf^!_{𝒪_F}`, the mate of th
 (`boundedConstructibleLowerShriekExtendScalarsIntegralSubfieldIso`) under the adjunctions
 `Rf_! ⊣ Rf^!`. -/
 noncomputable def boundedConstructibleUpperShriekExtendScalarsIntegralSubfield :
-    PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 f ⋙
+    PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val f ⋙
         boundedConstructibleExtendScalarsIntegralSubfield X.left ℓ h ⟶
       boundedConstructibleExtendScalarsIntegralSubfield Y.left ℓ h ⋙
-        PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ F.1 f :=
-  mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ F.1 f)
+        PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ F.val f :=
+  mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ F.val f)
     (boundedConstructibleLowerShriekExtendScalarsIntegralSubfieldIso ℓ h f).inv
 
 /-- **The exchange for `f^!` is an isomorphism** for the inclusion `𝒪_E ⟶ 𝒪_F`: the

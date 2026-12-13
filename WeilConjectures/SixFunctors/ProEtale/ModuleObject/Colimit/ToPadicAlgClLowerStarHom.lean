@@ -60,11 +60,12 @@ lemma boundedConstructibleLowerStarToPadicAlgClHom_app_hom
     (K : Dᵇc(X.left)⟦Profinite.continuousMapRingObj E⟧) :
     ((boundedConstructibleLowerStarToPadicAlgClHom ℓ E p).app K).hom =
       (derivedPushHom (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) p.left).app K.obj := by
+  unfold boundedConstructibleLowerStarToPadicAlgClHom
   simp only [Functor.comp_obj, boundedConstructibleToPadicAlgCl_obj_obj,
     ContinuousMapRingObj.boundedConstructibleLowerStar_obj_obj,
-    boundedConstructibleLowerStar_obj_obj, boundedConstructibleLowerStarToPadicAlgClHom,
-    Functor.whiskeringRight_obj_obj, boundedConstructibleToPadicAlgClCompatibility,
-    ObjectProperty.liftCompιIso, ContinuousMapRingObj.boundedConstructibleLowerStarCompatibility,
+    boundedConstructibleLowerStar_obj_obj, Functor.whiskeringRight_obj_obj,
+    boundedConstructibleToPadicAlgClCompatibility, ObjectProperty.liftCompιIso,
+    ContinuousMapRingObj.boundedConstructibleLowerStarCompatibility,
     boundedConstructibleLowerStarCompatibility, Iso.refl_hom, Iso.refl_inv,
     Functor.FullyFaithful.whiskeringRight_preimage_app, NatTrans.comp_app, ObjectProperty.ι_obj,
     Functor.associator_hom_app, Functor.whiskerLeft_app, NatTrans.id_app,

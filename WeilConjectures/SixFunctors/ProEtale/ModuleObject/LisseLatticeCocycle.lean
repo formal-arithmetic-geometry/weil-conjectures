@@ -63,6 +63,130 @@ lemma exists_lift_sigmaι {κ : Type u} [Small.{u} κ] (V : κ → Scheme.{u}) {
     hv
   exact ⟨j, _, pullback.snd _ _, pullback.fst _ _, r, hr₂, pullback.condition⟩
 
+/-- Transition values at two points of charts of `(∐ X) ×_S (∐ X)` with the same image agree. -/
+private lemma eq_of_chart_apply_eq
+    {S : Scheme.{u}} {ι : Type u} (X : ι → Scheme.{u}) (f : ∀ k, X k ⟶ S) {F : ∐ X ⟶ S}
+    (chart : ∀ (j k : ι) (R : Scheme.{u}) (a : R ⟶ X j) (b : R ⟶ X k),
+      a ≫ f j = b ≫ f k → (R ⟶ pullback F F))
+    (hchart₁ : ∀ j k R a b h, chart j k R a b h ≫ pullback.fst F F = a ≫ Sigma.ι X j)
+    (hchart₂ : ∀ j k R a b h, chart j k R a b h ≫ pullback.snd F F = b ≫ Sigma.ι X k)
+    {G : Type*} [Mul G] (Tval : ∀ (j k : ι) (W : Scheme.{u}) (a : W ⟶ X j) (b : W ⟶ X k),
+      a ≫ f j = b ≫ f k → W → G)
+    (hcomp : ∀ j k (W W' : Scheme.{u}) (c : W' ⟶ W) a b h h' x,
+      Tval j k W' (c ≫ a) (c ≫ b) h' x = Tval j k W a b h (c.base x))
+    {j k : ι} {R : Scheme.{u}} {a : R ⟶ X j} {b : R ⟶ X k} {h : a ≫ f j = b ≫ f k} {r : R}
+    {j' k' : ι} {R' : Scheme.{u}} {a' : R' ⟶ X j'} {b' : R' ⟶ X k'}
+    {h' : a' ≫ f j' = b' ≫ f k'} {r' : R'}
+    (he : (chart j k R a b h) r = (chart j' k' R' a' b' h') r') :
+    Tval j k R a b h r = Tval j' k' R' a' b' h' r' := by
+  have hTcongr (j k : ι) (W : Scheme.{u}) {a a₁ : W ⟶ X j} {b b₁ : W ⟶ X k}
+      (ha : a = a₁) (hb : b = b₁) (h : a ≫ f j = b ≫ f k) (h₁ : a₁ ≫ f j = b₁ ≫ f k)
+      (x : W) : Tval j k W a b h x = Tval j k W a₁ b₁ h₁ x := by
+    subst ha hb
+    rfl
+  obtain ⟨q, hq₁, hq₂⟩ := Scheme.Pullback.exists_preimage_pullback
+    (f := chart j k R a b h) (g := chart j' k' R' a' b' h') r r' he
+  have hw := pullback.condition (f := chart j k R a b h) (g := chart j' k' R' a' b' h')
+  have hfst : pullback.fst _ _ ≫ a ≫ Sigma.ι X j =
+      pullback.snd (chart j k R a b h) (chart j' k' R' a' b' h') ≫ a' ≫ Sigma.ι X j' := by
+    rw [← hchart₁ j k R a b h, ← hchart₁ j' k' R' a' b' h', reassoc_of% hw]
+  have hsnd : pullback.fst _ _ ≫ b ≫ Sigma.ι X k =
+      pullback.snd (chart j k R a b h) (chart j' k' R' a' b' h') ≫ b' ≫ Sigma.ι X k' := by
+    rw [← hchart₂ j k R a b h, ← hchart₂ j' k' R' a' b' h', reassoc_of% hw]
+  obtain rfl : j = j' := by
+    have := congrArg (fun φ ↦ φ.base q) hfst
+    simp only [Scheme.Hom.comp_apply] at this
+    exact congrArg Sigma.fst ((sigmaι_eq_iff _ _ _ _ _).1 this)
+  obtain rfl : k = k' := by
+    have := congrArg (fun φ ↦ φ.base q) hsnd
+    simp only [Scheme.Hom.comp_apply] at this
+    exact congrArg Sigma.fst ((sigmaι_eq_iff _ _ _ _ _).1 this)
+  have ha : pullback.fst (chart j k R a b h) (chart j k R' a' b' h') ≫ a =
+      pullback.snd (chart j k R a b h) (chart j k R' a' b' h') ≫ a' := by
+    rw [← cancel_mono (Sigma.ι X j), Category.assoc, Category.assoc]
+    exact hfst
+  have hb : pullback.fst (chart j k R a b h) (chart j k R' a' b' h') ≫ b =
+      pullback.snd (chart j k R a b h) (chart j k R' a' b' h') ≫ b' := by
+    rw [← cancel_mono (Sigma.ι X k), Category.assoc, Category.assoc]
+    exact hsnd
+  rw [← hq₁, ← hq₂, ← hcomp j k R _ _ a b h (by rw [Category.assoc, h, Category.assoc]),
+    ← hcomp j k R' _ _ a' b' h' (by rw [Category.assoc, h', Category.assoc])]
+  exact hTcongr j k _ ha hb _ _ q
+
+/-- The cocycle on `(∐ X) ×_S (∐ X)` defined by transition values on charts satisfies the
+cocycle condition. -/
+private lemma chart_cocycle_condition
+    {S : Scheme.{u}} {ι : Type u} (X : ι → Scheme.{u}) (f : ∀ k, X k ⟶ S) {F : ∐ X ⟶ S}
+    (chart : ∀ (j k : ι) (R : Scheme.{u}) (a : R ⟶ X j) (b : R ⟶ X k),
+      a ≫ f j = b ≫ f k → (R ⟶ pullback F F))
+    (hchart₁ : ∀ j k R a b h, chart j k R a b h ≫ pullback.fst F F = a ≫ Sigma.ι X j)
+    (hchart₂ : ∀ j k R a b h, chart j k R a b h ≫ pullback.snd F F = b ≫ Sigma.ι X k)
+    {G : Type*} [Mul G] (Tval : ∀ (j k : ι) (W : Scheme.{u}) (a : W ⟶ X j) (b : W ⟶ X k),
+      a ≫ f j = b ≫ f k → W → G)
+    (htrans : ∀ j k l W a b c h h' h'' x,
+      Tval j l W a c h'' x = Tval j k W a b h x * Tval k l W b c h' x)
+    (hιF : ∀ k, Sigma.ι X k ≫ F = f k) (γ : ↥(pullback F F) → G)
+    (hγ : ∀ j k R a b h r, γ ((chart j k R a b h) r) = Tval j k R a b h r)
+    (w : ↥(tripleProduct F)) : γ ((tripleProj₁₃ F) w) =
+      γ ((pullback.fst (pullback.snd F F) (pullback.fst F F)) w) *
+        γ ((pullback.snd (pullback.snd F F) (pullback.fst F F)) w) := by
+  have hq : pullback.fst (pullback.snd F F) (pullback.fst F F) ≫ pullback.snd F F =
+      pullback.snd (pullback.snd F F) (pullback.fst F F) ≫ pullback.fst F F :=
+    pullback.condition
+  obtain ⟨j₁, R₁, ρ₁, a₁, r₁, rfl, ha₁⟩ := exists_lift_sigmaι X
+    (pullback.fst (pullback.snd F F) (pullback.fst F F) ≫ pullback.fst F F) w
+  obtain ⟨j₂, R₂, ρ₂, a₂, r₂, rfl, ha₂⟩ := exists_lift_sigmaι X
+    (ρ₁ ≫ pullback.fst (pullback.snd F F) (pullback.fst F F) ≫ pullback.snd F F) r₁
+  obtain ⟨j₃, R₃, ρ₃, a₃, r₃, rfl, ha₃⟩ := exists_lift_sigmaι X
+    (ρ₂ ≫ ρ₁ ≫ pullback.snd (pullback.snd F F) (pullback.fst F F) ≫ pullback.snd F F) r₂
+  obtain ⟨ρ, hρ⟩ : ∃ ρ, ρ = ρ₃ ≫ ρ₂ ≫ ρ₁ := ⟨_, rfl⟩
+  obtain ⟨b₁, hb₁'⟩ : ∃ b₁, b₁ = ρ₃ ≫ ρ₂ ≫ a₁ := ⟨_, rfl⟩
+  obtain ⟨b₂, hb₂'⟩ : ∃ b₂, b₂ = ρ₃ ≫ a₂ := ⟨_, rfl⟩
+  have hb₁ : b₁ ≫ Sigma.ι X j₁ =
+      ρ ≫ pullback.fst (pullback.snd F F) (pullback.fst F F) ≫ pullback.fst F F := by
+    rw [hb₁', hρ, Category.assoc, Category.assoc, ha₁, Category.assoc, Category.assoc]
+  have hb₂ : b₂ ≫ Sigma.ι X j₂ =
+      ρ ≫ pullback.fst (pullback.snd F F) (pullback.fst F F) ≫ pullback.snd F F := by
+    rw [hb₂', hρ, Category.assoc, ha₂, Category.assoc, Category.assoc]
+  have hb₂'' : b₂ ≫ Sigma.ι X j₂ =
+      ρ ≫ pullback.snd (pullback.snd F F) (pullback.fst F F) ≫ pullback.fst F F := by
+    rw [hb₂, hq]
+  have hb₃ : a₃ ≫ Sigma.ι X j₃ =
+      ρ ≫ pullback.snd (pullback.snd F F) (pullback.fst F F) ≫ pullback.snd F F := by
+    simp only [ha₃, hρ, Category.assoc]
+  have hF₁ : b₁ ≫ f j₁ =
+      ρ ≫ pullback.fst (pullback.snd F F) (pullback.fst F F) ≫ pullback.fst F F ≫ F := by
+    rw [← hιF, ← Category.assoc, hb₁, Category.assoc, Category.assoc]
+  have hF₂ : b₂ ≫ f j₂ =
+      ρ ≫ pullback.fst (pullback.snd F F) (pullback.fst F F) ≫ pullback.fst F F ≫ F := by
+    rw [← hιF, ← Category.assoc, hb₂, Category.assoc, Category.assoc,
+      pullback.condition (f := F) (g := F)]
+  have hF₃ : a₃ ≫ f j₃ =
+      ρ ≫ pullback.fst (pullback.snd F F) (pullback.fst F F) ≫ pullback.fst F F ≫ F := by
+    rw [← hιF, ← Category.assoc, hb₃, Category.assoc, Category.assoc,
+      ← pullback.condition (f := F) (g := F), ← reassoc_of% hq,
+      pullback.condition (f := F) (g := F)]
+  have h₁₂ : b₁ ≫ f j₁ = b₂ ≫ f j₂ := hF₁.trans hF₂.symm
+  have h₂₃ : b₂ ≫ f j₂ = a₃ ≫ f j₃ := hF₂.trans hF₃.symm
+  have h₁₃ : b₁ ≫ f j₁ = a₃ ≫ f j₃ := hF₁.trans hF₃.symm
+  have e₁₂ : ρ ≫ pullback.fst (pullback.snd F F) (pullback.fst F F) =
+      chart j₁ j₂ R₃ b₁ b₂ h₁₂ :=
+    pullback.hom_ext (by rw [hchart₁ _ _ _ _ _ h₁₂, hb₁, Category.assoc])
+      (by rw [hchart₂ _ _ _ _ _ h₁₂, hb₂, Category.assoc])
+  have e₂₃ : ρ ≫ pullback.snd (pullback.snd F F) (pullback.fst F F) =
+      chart j₂ j₃ R₃ b₂ a₃ h₂₃ :=
+    pullback.hom_ext (by rw [hchart₁ _ _ _ _ _ h₂₃, hb₂'', Category.assoc])
+      (by rw [hchart₂ _ _ _ _ _ h₂₃, hb₃, Category.assoc])
+  have e₁₃ : ρ ≫ tripleProj₁₃ F = chart j₁ j₃ R₃ b₁ a₃ h₁₃ :=
+    pullback.hom_ext
+      (by rw [hchart₁ _ _ _ _ _ h₁₃, hb₁, Category.assoc, tripleProj₁₃, pullback.lift_fst])
+      (by rw [hchart₂ _ _ _ _ _ h₁₃, hb₃, Category.assoc, tripleProj₁₃, pullback.lift_snd])
+  have hw : ρ₁.base (ρ₂.base (ρ₃.base r₃)) = ρ r₃ := by
+    rw [hρ, Scheme.Hom.comp_apply, Scheme.Hom.comp_apply]
+  rw [hw, ← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, e₁₂, e₂₃,
+    e₁₃, hγ, hγ, hγ]
+  exact htrans j₁ j₂ j₃ R₃ b₁ b₂ a₃ h₁₂ h₂₃ h₁₃ r₃
+
 /-- **Integral conjugates of transition values.** Let `S` be a quasi-compact quasi-separated locally
 Noetherian scheme on which every descent cocycle `γ` acting on the lattices of `Eⁿ`, on a
 single-morphism pro-étale cover, has a lattice-valued twisted section. Then transition values on a
@@ -139,52 +263,13 @@ theorem exists_integral_conj_of_transitionValues_of_forall_exists_isTwistedSecti
       (by rw [hchart₁ j k R _ b h, Category.assoc, ha₁, Category.assoc])
       (by rw [hchart₂ j k R _ b h, hb, Category.assoc])
     rw [e, Scheme.Hom.comp_apply, hr, hr₁]
-  -- the values do not depend on the chart
-  have hTcongr (j k : 𝒰.I₀) (W : Scheme.{u}) {a a₁ : W ⟶ 𝒰.X j} {b b₁ : W ⟶ 𝒰.X k}
-      (ha : a = a₁) (hb : b = b₁) (h : a ≫ 𝒰.f j = b ≫ 𝒰.f k) (h₁ : a₁ ≫ 𝒰.f j = b₁ ≫ 𝒰.f k)
-      (x : W) : Tval j k W a b h x = Tval j k W a₁ b₁ h₁ x := by
-    subst ha hb
-    rfl
-  have hcons (j k : 𝒰.I₀) (R : Scheme.{u}) (a : R ⟶ 𝒰.X j) (b : R ⟶ 𝒰.X k)
-      (h : a ≫ 𝒰.f j = b ≫ 𝒰.f k) (r : R) (j' k' : 𝒰.I₀) (R' : Scheme.{u}) (a' : R' ⟶ 𝒰.X j')
-      (b' : R' ⟶ 𝒰.X k') (h' : a' ≫ 𝒰.f j' = b' ≫ 𝒰.f k') (r' : R')
-      (he : (chart j k R a b h) r = (chart j' k' R' a' b' h') r') :
-      Tval j k R a b h r = Tval j' k' R' a' b' h' r' := by
-    obtain ⟨q, hq₁, hq₂⟩ := Scheme.Pullback.exists_preimage_pullback
-      (f := chart j k R a b h) (g := chart j' k' R' a' b' h') r r' he
-    have hw := pullback.condition (f := chart j k R a b h) (g := chart j' k' R' a' b' h')
-    have hfst : pullback.fst _ _ ≫ a ≫ Sigma.ι 𝒰.X j =
-        pullback.snd (chart j k R a b h) (chart j' k' R' a' b' h') ≫ a' ≫ Sigma.ι 𝒰.X j' := by
-      rw [← hchart₁ j k R a b h, ← hchart₁ j' k' R' a' b' h', reassoc_of% hw]
-    have hsnd : pullback.fst _ _ ≫ b ≫ Sigma.ι 𝒰.X k =
-        pullback.snd (chart j k R a b h) (chart j' k' R' a' b' h') ≫ b' ≫ Sigma.ι 𝒰.X k' := by
-      rw [← hchart₂ j k R a b h, ← hchart₂ j' k' R' a' b' h', reassoc_of% hw]
-    obtain rfl : j = j' := by
-      have := congrArg (fun φ ↦ φ.base q) hfst
-      simp only [Scheme.Hom.comp_apply] at this
-      exact congrArg Sigma.fst ((sigmaι_eq_iff _ _ _ _ _).1 this)
-    obtain rfl : k = k' := by
-      have := congrArg (fun φ ↦ φ.base q) hsnd
-      simp only [Scheme.Hom.comp_apply] at this
-      exact congrArg Sigma.fst ((sigmaι_eq_iff _ _ _ _ _).1 this)
-    have ha : pullback.fst (chart j k R a b h) (chart j k R' a' b' h') ≫ a =
-        pullback.snd (chart j k R a b h) (chart j k R' a' b' h') ≫ a' := by
-      rw [← cancel_mono (Sigma.ι 𝒰.X j), Category.assoc, Category.assoc]
-      exact hfst
-    have hb : pullback.fst (chart j k R a b h) (chart j k R' a' b' h') ≫ b =
-        pullback.snd (chart j k R a b h) (chart j k R' a' b' h') ≫ b' := by
-      rw [← cancel_mono (Sigma.ι 𝒰.X k), Category.assoc, Category.assoc]
-      exact hsnd
-    rw [← hq₁, ← hq₂, ← hcomp j k R _ _ a b h (by rw [Category.assoc, h, Category.assoc]),
-      ← hcomp j k R' _ _ a' b' h' (by rw [Category.assoc, h', Category.assoc])]
-    exact hTcongr j k _ ha hb _ _ q
   -- the cocycle on the fibre product
   choose cj ck cR ca cb ch cr hcr using hex
   let γ : ↥(pullback F F) → GL (Fin n) E := fun z ↦
     Tval (cj z) (ck z) (cR z) (ca z) (cb z) (ch z) (cr z)
   have hγ (j k : 𝒰.I₀) (R : Scheme.{u}) (a : R ⟶ 𝒰.X j) (b : R ⟶ 𝒰.X k)
       (h : a ≫ 𝒰.f j = b ≫ 𝒰.f k) (r : R) : γ ((chart j k R a b h) r) = Tval j k R a b h r :=
-    hcons _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hcr _)
+    eq_of_chart_apply_eq 𝒰.X 𝒰.f chart hchart₁ hchart₂ Tval hcomp (hcr _)
   -- the charts of the fibre products `V_j ×_S V_k` are open immersions covering
   have hopen (j k : 𝒰.I₀) : IsOpenImmersion (chart j k _ (pullback.fst (𝒰.f j) (𝒰.f k))
       (pullback.snd (𝒰.f j) (𝒰.f k)) pullback.condition) := by
@@ -246,69 +331,10 @@ theorem exists_integral_conj_of_transitionValues_of_forall_exists_isTwistedSecti
         (by rw [Category.assoc, pullback.diagonal_snd, Category.comp_id,
           hchart₂ j j R a a rfl, ha])
     rw [← Scheme.Hom.comp_apply, e, hγ j j R a a rfl, hself j R a rfl]
-  -- the cocycle condition
-  have hcoc (w : ↥(tripleProduct F)) : γ ((tripleProj₁₃ F) w) =
-      γ ((pullback.fst (pullback.snd F F) (pullback.fst F F)) w) *
-        γ ((pullback.snd (pullback.snd F F) (pullback.fst F F)) w) := by
-    have hq : pullback.fst (pullback.snd F F) (pullback.fst F F) ≫ pullback.snd F F =
-        pullback.snd (pullback.snd F F) (pullback.fst F F) ≫ pullback.fst F F :=
-      pullback.condition
-    obtain ⟨j₁, R₁, ρ₁, a₁, r₁, rfl, ha₁⟩ := exists_lift_sigmaι 𝒰.X
-      (pullback.fst (pullback.snd F F) (pullback.fst F F) ≫ pullback.fst F F) w
-    obtain ⟨j₂, R₂, ρ₂, a₂, r₂, rfl, ha₂⟩ := exists_lift_sigmaι 𝒰.X
-      (ρ₁ ≫ pullback.fst (pullback.snd F F) (pullback.fst F F) ≫ pullback.snd F F) r₁
-    obtain ⟨j₃, R₃, ρ₃, a₃, r₃, rfl, ha₃⟩ := exists_lift_sigmaι 𝒰.X
-      (ρ₂ ≫ ρ₁ ≫ pullback.snd (pullback.snd F F) (pullback.fst F F) ≫ pullback.snd F F) r₂
-    obtain ⟨ρ, hρ⟩ : ∃ ρ, ρ = ρ₃ ≫ ρ₂ ≫ ρ₁ := ⟨_, rfl⟩
-    obtain ⟨b₁, hb₁'⟩ : ∃ b₁, b₁ = ρ₃ ≫ ρ₂ ≫ a₁ := ⟨_, rfl⟩
-    obtain ⟨b₂, hb₂'⟩ : ∃ b₂, b₂ = ρ₃ ≫ a₂ := ⟨_, rfl⟩
-    have hb₁ : b₁ ≫ Sigma.ι 𝒰.X j₁ =
-        ρ ≫ pullback.fst (pullback.snd F F) (pullback.fst F F) ≫ pullback.fst F F := by
-      rw [hb₁', hρ, Category.assoc, Category.assoc, ha₁, Category.assoc, Category.assoc]
-    have hb₂ : b₂ ≫ Sigma.ι 𝒰.X j₂ =
-        ρ ≫ pullback.fst (pullback.snd F F) (pullback.fst F F) ≫ pullback.snd F F := by
-      rw [hb₂', hρ, Category.assoc, ha₂, Category.assoc, Category.assoc]
-    have hb₂'' : b₂ ≫ Sigma.ι 𝒰.X j₂ =
-        ρ ≫ pullback.snd (pullback.snd F F) (pullback.fst F F) ≫ pullback.fst F F := by
-      rw [hb₂, hq]
-    have hb₃ : a₃ ≫ Sigma.ι 𝒰.X j₃ =
-        ρ ≫ pullback.snd (pullback.snd F F) (pullback.fst F F) ≫ pullback.snd F F := by
-      simp only [ha₃, hρ, Category.assoc]
-    have hF₁ : b₁ ≫ 𝒰.f j₁ =
-        ρ ≫ pullback.fst (pullback.snd F F) (pullback.fst F F) ≫ pullback.fst F F ≫ F := by
-      rw [← hιF, ← Category.assoc, hb₁, Category.assoc, Category.assoc]
-    have hF₂ : b₂ ≫ 𝒰.f j₂ =
-        ρ ≫ pullback.fst (pullback.snd F F) (pullback.fst F F) ≫ pullback.fst F F ≫ F := by
-      rw [← hιF, ← Category.assoc, hb₂, Category.assoc, Category.assoc,
-        pullback.condition (f := F) (g := F)]
-    have hF₃ : a₃ ≫ 𝒰.f j₃ =
-        ρ ≫ pullback.fst (pullback.snd F F) (pullback.fst F F) ≫ pullback.fst F F ≫ F := by
-      rw [← hιF, ← Category.assoc, hb₃, Category.assoc, Category.assoc,
-        ← pullback.condition (f := F) (g := F), ← reassoc_of% hq,
-        pullback.condition (f := F) (g := F)]
-    have h₁₂ : b₁ ≫ 𝒰.f j₁ = b₂ ≫ 𝒰.f j₂ := hF₁.trans hF₂.symm
-    have h₂₃ : b₂ ≫ 𝒰.f j₂ = a₃ ≫ 𝒰.f j₃ := hF₂.trans hF₃.symm
-    have h₁₃ : b₁ ≫ 𝒰.f j₁ = a₃ ≫ 𝒰.f j₃ := hF₁.trans hF₃.symm
-    have e₁₂ : ρ ≫ pullback.fst (pullback.snd F F) (pullback.fst F F) =
-        chart j₁ j₂ R₃ b₁ b₂ h₁₂ :=
-      pullback.hom_ext (by rw [hchart₁ _ _ _ _ _ h₁₂, hb₁, Category.assoc])
-        (by rw [hchart₂ _ _ _ _ _ h₁₂, hb₂, Category.assoc])
-    have e₂₃ : ρ ≫ pullback.snd (pullback.snd F F) (pullback.fst F F) =
-        chart j₂ j₃ R₃ b₂ a₃ h₂₃ :=
-      pullback.hom_ext (by rw [hchart₁ _ _ _ _ _ h₂₃, hb₂'', Category.assoc])
-        (by rw [hchart₂ _ _ _ _ _ h₂₃, hb₃, Category.assoc])
-    have e₁₃ : ρ ≫ tripleProj₁₃ F = chart j₁ j₃ R₃ b₁ a₃ h₁₃ :=
-      pullback.hom_ext
-        (by rw [hchart₁ _ _ _ _ _ h₁₃, hb₁, Category.assoc, tripleProj₁₃, pullback.lift_fst])
-        (by rw [hchart₂ _ _ _ _ _ h₁₃, hb₃, Category.assoc, tripleProj₁₃, pullback.lift_snd])
-    have hw : ρ₁.base (ρ₂.base (ρ₃.base r₃)) = ρ r₃ := by
-      rw [hρ, Scheme.Hom.comp_apply, Scheme.Hom.comp_apply]
-    rw [hw, ← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, e₁₂, e₂₃,
-      e₁₃, hγ, hγ, hγ]
-    exact htrans j₁ j₂ j₃ R₃ b₁ b₂ a₃ h₁₂ h₂₃ h₁₃ r₃
   -- the lattice theorem
   have hdc := ProEtale.AdicSheaf.isDescentCocycle_smul_compactOpenLattice F γ hγc hγc'
-    (fun v ↦ hdiag v) (fun w ↦ hcoc w)
+    (fun v ↦ hdiag v)
+    (chart_cocycle_condition 𝒰.X 𝒰.f chart hchart₁ hchart₂ Tval htrans hιF γ hγ)
   obtain ⟨σ, hσlc, hσ⟩ := hσ F γ hdc
   let s : ∐ 𝒰.X ⟶ pullback F (𝟙 S) :=
     pullback.lift (𝟙 _) F (by rw [Category.id_comp, Category.comp_id])

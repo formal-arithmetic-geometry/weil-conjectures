@@ -145,7 +145,7 @@ lemma upperStarCompSheafFiberIso_hom_toPresheafFiber_pullSection (s : Spec (.of 
       rw [Category.assoc, hφ, reassoc_of% hv])
   have hv : v.left ≫ V.hom = s := CategoryTheory.Over.w v
   have e : (pointSmallEtale s).fiber.map (homToPullback t φ hφ) v =
-      ((Etale.baseChangeNbhd t (s ≫ t) ⟨s, rfl⟩).obj (Functor.elementsMk _ U u)).2 := by
+      ((Etale.baseChangeNbhd t (s ≫ t) ⟨s, rfl⟩).obj (Functor.elementsMk _ U u)).val := by
     refine CategoryTheory.Over.OverMorphism.ext (pullback.hom_ext ?_ ?_)
     · change (v.left ≫ (homToPullback t φ hφ).left) ≫ _ = _
       simp [u, Scheme.Hom.basePt]
@@ -315,12 +315,12 @@ lemma exists_pullSection_eq_map_toEtaleMkId [Surjective r]
   obtain ⟨x, hx⟩ := r.surjective y
   obtain ⟨t₀, -⟩ := Scheme.Hom.GeometricFiber.exists_apply_default_eq r ybar x
     (by simp [ybar, hx])
-  obtain ⟨V₀, a₀, U, φ₀, hφ₀, g, ⟨x₀, hx₀⟩, hrep₀⟩ := exists_pullSection_eq r G σ' (t₀.1 default)
+  obtain ⟨V₀, a₀, U, φ₀, hφ₀, g, ⟨x₀, hx₀⟩, hrep₀⟩ := exists_pullSection_eq r G σ' (t₀.val default)
   have ha₀ := left_eq_hom_of_etaleMkId a₀
-  obtain ⟨v₀, hv₀, -⟩ := exists_fac_of_etale_of_isSepClosed V₀.hom t₀.1 x₀ (by
+  obtain ⟨v₀, hv₀, -⟩ := exists_fac_of_etale_of_isSepClosed V₀.hom t₀.val x₀ (by
     exact (congrArg (fun f : V₀.left ⟶ Y' ↦ f x₀) ha₀).symm.trans hx₀)
   have hu : (v₀ ≫ φ₀) ≫ U.hom = ybar := by
-    rw [Category.assoc, hφ₀, reassoc_of% hv₀, t₀.2]
+    rw [Category.assoc, hφ₀, reassoc_of% hv₀, t₀.property]
   set δ := ((r)^*[AddCommGrpCat.{u + 1}].obj G).obj.map
       (toEtaleMkId ((MorphismProperty.Over.pullback @Etale ⊤ r).obj U)).op σ' -
     pullSection r G (V := (MorphismProperty.Over.pullback @Etale ⊤ r).obj U)
@@ -336,21 +336,21 @@ lemma exists_pullSection_eq_map_toEtaleMkId [Surjective r]
     rw [ConcreteCategory.comp_apply] at e
     erw [e]
     obtain ⟨V₁, a₁, U₁, φ₁, hφ₁, g₁, ⟨x₁, hx₁⟩, hrep₁⟩ :=
-      exists_pullSection_eq r G σ' (t.1 default)
+      exists_pullSection_eq r G σ' (t.val default)
     have ha₁ := left_eq_hom_of_etaleMkId a₁
     obtain ⟨v₁, hv₁, -⟩ :=
-      exists_fac_of_etale_of_isSepClosed V₁.hom t.1 x₁ (by
+      exists_fac_of_etale_of_isSepClosed V₁.hom t.val x₁ (by
         exact (congrArg (fun f : V₁.left ⟶ Y' ↦ f x₁) ha₁).symm.trans hx₁)
-    have hu₁ : (v₁ ≫ φ₁) ≫ U₁.hom = t.1 ≫ r := by
+    have hu₁ : (v₁ ≫ φ₁) ≫ U₁.hom = t.val ≫ r := by
       rw [Category.assoc, hφ₁, reassoc_of% hv₁]
-    have hu' : (v₀ ≫ φ₀) ≫ U.hom = t.1 ≫ r := hu.trans t.2.symm
+    have hu' : (v₀ ≫ φ₀) ≫ U.hom = t.val ≫ r := hu.trans t.property.symm
     have C := toPresheafFiber_eq_of_restrictAlong_eq r G σ' h a₁ a₀ φ₁ hφ₁ φ₀ hφ₀ g₁ g hrep₁
       hrep₀ v₁ v₀ hu₁ hu'
     rw [hδ, map_sub, sub_eq_zero]
     apply (ConcreteCategory.bijective_of_isIso
-      ((upperStarCompSheafFiberIso AddCommGrpCat.{u + 1} r t.1).hom.app G)).1
+      ((upperStarCompSheafFiberIso AddCommGrpCat.{u + 1} r t.val).hom.app G)).1
     erw [GrothendieckTopology.Point.toPresheafFiber_w_apply]
-    rw [toPresheafFiber_etaleMkId _ _ ((pointSmallEtale t.1).fiber.map a₁ (fiberPt v₁ hv₁)),
+    rw [toPresheafFiber_etaleMkId _ _ ((pointSmallEtale t.val).fiber.map a₁ (fiberPt v₁ hv₁)),
       ← GrothendieckTopology.Point.toPresheafFiber_w_apply, hrep₁,
       upperStarCompSheafFiberIso_hom_toPresheafFiber_pullSection]
     erw [upperStarCompSheafFiberIso_hom_toPresheafFiber_pullSection]

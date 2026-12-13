@@ -60,7 +60,7 @@ theorem IsAdicConstructibleSheaf.exists_dense_isAdicLisseSheaf
     hF.exists_opens_isAdicLisseSheaf' hη, ?_⟩
   set U : X.Opens := ⟨L, hL⟩
   refine IsAdicLisseSheaf.of_forall_exists_opens fun y ↦ ?_
-  obtain ⟨W, hyW, hW⟩ := y.2
+  obtain ⟨W, hyW, hW⟩ := y.property
   refine ⟨U.ι ⁻¹ᵁ W, hyW, ?_⟩
   have h₁ := hW.upperStar (U.ι ∣_ W)
   have h₂ : IsAdicLisseSheaf ((U.ι ∣_ W ≫ W.ι)^*ᵃ[l].obj F) :=

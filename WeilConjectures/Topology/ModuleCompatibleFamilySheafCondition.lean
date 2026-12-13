@@ -62,7 +62,7 @@ private theorem family_coherent_of_local_gluing
     (ha : ∀ (i : I) (W : Opens X) (hi : W ≤ U i) (hWV : W ≤ V)
       (Z : Opens X) (hZW : Z ≤ W) (hf : S (homOfLE (hZW.trans hWV))),
       (Fi i).val.map (Over.homMk (homOfLE hZW)).op (a i W hi hWV) =
-        (sf (homOfLE (hZW.trans hWV)) hf).1 i Z (hZW.trans hi) le_rfl) :
+        (sf (homOfLE (hZW.trans hWV)) hf).val i Z (hZW.trans hi) le_rfl) :
     OpenModuleFamilyCoherent X I U Fi φij V a := by
   constructor
   · intro i W Z hi hWV hZW
@@ -93,7 +93,7 @@ private theorem family_coherent_of_local_gluing
       (fun s => (φij i j).hom.val.app
         (op (Over.mk (homOfLE (le_inf (hTW.trans hi) (hTW.trans hj))))) s)
       (ha i W hi hWV T hTW hf)).trans
-        (((sf (homOfLE (hTW.trans hWV)) hf).2.2
+        (((sf (homOfLE (hTW.trans hWV)) hf).property.2
           i j T (hTW.trans hi) (hTW.trans hj) le_rfl).trans
             (ha j W hj hWV T hTW hf).symm)
 
@@ -111,14 +111,14 @@ private theorem coherent_open_module_type_isSheaf :
         ∀ (Z : Opens X) (hZW : Z ≤ W)
           (hf : S (homOfLE (hZW.trans hWV))),
           (Fi i).val.map (Over.homMk (homOfLE hZW)).op a =
-            (sf (homOfLE (hZW.trans hWV)) hf).1 i Z (hZW.trans hi) le_rfl := by
+            (sf (homOfLE (hZW.trans hWV)) hf).val i Z (hZW.trans hi) le_rfl := by
     let O : Over (U i) := Over.mk (homOfLE hi)
     let T := (Sieve.overEquiv O).symm (S.pullback (homOfLE hWV))
     have hT : T ∈ ((Opens.grothendieckTopology X).over (U i)) O :=
       (Opens.grothendieckTopology X).overEquiv_symm_mem_over O _
         ((Opens.grothendieckTopology X).pullback_stable (homOfLE hWV) hS)
     let t : Presieve.FamilyOfElements ((Fi i).val.presheaf ⋙ forget _) T.arrows :=
-      fun Z f hf => (sf (f.left ≫ homOfLE hWV) hf).1
+      fun Z f hf => (sf (f.left ≫ homOfLE hWV) hf).val
         i Z.left (leOfHom Z.hom) le_rfl
     have ht : t.Compatible := by
       rw [Presieve.compatible_iff_sieveCompatible]
@@ -128,17 +128,17 @@ private theorem coherent_open_module_type_isSheaf :
         (f.left ≫ homOfLE hWV) g.left hf
       have hh := congrArg
         (fun b : coherentOpenModuleSubmodule X I U Fi φij Y.left =>
-          b.1 i Y.left (leOfHom Y.hom) le_rfl) hg
-      change (sf (g.left ≫ (f.left ≫ homOfLE hWV)) _).1
+          b.val i Y.left (leOfHom Y.hom) le_rfl) hg
+      change (sf (g.left ≫ (f.left ≫ homOfLE hWV)) _).val
         i Y.left (leOfHom Y.hom) le_rfl =
-        (sf (f.left ≫ homOfLE hWV) hf).1
+        (sf (f.left ≫ homOfLE hWV) hf).val
           i Y.left (leOfHom Y.hom) (leOfHom g.left) at hh
-      have hr := (sf (f.left ≫ homOfLE hWV) hf).2.1
+      have hr := (sf (f.left ≫ homOfLE hWV) hf).property.1
         i Z.left Y.left (leOfHom Z.hom) le_rfl (leOfHom g.left)
-      change (sf ((g.left ≫ f.left) ≫ homOfLE hWV) _).1
+      change (sf ((g.left ≫ f.left) ≫ homOfLE hWV) _).val
         i Y.left (leOfHom Y.hom) le_rfl =
           (Fi i).val.map g.op
-            ((sf (f.left ≫ homOfLE hWV) hf).1 i Z.left (leOfHom Z.hom) le_rfl)
+            ((sf (f.left ≫ homOfLE hWV) hf).val i Z.left (leOfHom Z.hom) le_rfl)
       exact hh.trans hr.symm
     refine ⟨(hlocal i T hT).amalgamate t ht, ?_⟩
     intro Z hZW hf
@@ -156,9 +156,9 @@ private theorem coherent_open_module_type_isSheaf :
     have hh := (Presieve.compatible_iff_sieveCompatible sf).mp hcompat
       f (homOfLE hZW) hf
     have he := congrArg
-      (fun b : coherentOpenModuleSubmodule X I U Fi φij Z => b.1 i Z hi le_rfl) hh
+      (fun b : coherentOpenModuleSubmodule X I U Fi φij Z => b.val i Z hi le_rfl) hh
     have ha0' : a i Z hi (hZW.trans (leOfHom f)) =
-        (sf (homOfLE (hZW.trans (leOfHom f))) hfZ).1 i Z hi le_rfl := by
+        (sf (homOfLE (hZW.trans (leOfHom f))) hfZ).val i Z hi le_rfl := by
       change (Fi i).val.map (𝟙 (op (Over.mk (homOfLE hi))))
         (a i Z hi (hZW.trans (leOfHom f))) = _ at ha0
       simpa using ha0
@@ -168,11 +168,11 @@ private theorem coherent_open_module_type_isSheaf :
     funext i W hi hWV
     apply local_section_ext X I U Fi V S hS i W hi hWV
     intro Z hZW hf
-    rw [b.2.1, ha i W hi hWV Z hZW hf]
+    rw [b.property.1, ha i W hi hWV Z hZW hf]
     have hh := hb (homOfLE (hZW.trans hWV)) hf
     exact congrArg
       (fun b : coherentOpenModuleSubmodule X I U Fi φij Z =>
-        b.1 i Z (hZW.trans hi) le_rfl) hh
+        b.val i Z (hZW.trans hi) le_rfl) hh
 
 end
 

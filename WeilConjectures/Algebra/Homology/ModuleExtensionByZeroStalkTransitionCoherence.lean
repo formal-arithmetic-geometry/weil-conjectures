@@ -139,7 +139,7 @@ theorem ModuleExtensionByZeroStalkTransitionCoherence (X : RingedSpace.{u})
       have hf (V : (Opens W)ᵒᵖ) : IsIso (f.app V) := by
         have := hr W
         let U := W.isOpenEmbedding.functor.obj V.unop
-        let j : U ⟶ W := homOfLE (Set.image_subset_iff.2 (fun y _ ↦ y.2))
+        let j : U ⟶ W := homOfLE (Set.image_subset_iff.2 (fun y _ ↦ y.property))
         have : IsIso (((SheafOfModules.forget ((moduleRings X).over W) ⋙
             PresheafOfModules.toPresheaf ((moduleRings X).over W).obj).map
             ((SheafOfModules.overFunctor (moduleRings X) W).map

@@ -133,9 +133,9 @@ theorem pbcTateSheafTensor_linear (m : ℤ) :
     apply SheafOfModules.hom_ext
     ext U x
     change ((a • f).val.app U) x = _
-    change _ = (e.inv.hom.app U (s.1 U)) • ((f.val.app U) x)
+    change _ = (e.inv.hom.app U (s.val U)) • ((f.val.app U) x)
     change pbcCompletedSection X d U a • f.val.app U x = _
-    have hc : e.inv.hom.app U (s.1 U) = pbcCompletedSection X d U a :=
+    have hc : e.inv.hom.app U (s.val U) = pbcCompletedSection X d U a :=
       ConcreteCategory.congr_hom (congrArg (fun k ↦ k.hom.app U) e.hom_inv_id) _
     rw [hc]
   have h2 := hs.map_smul ((purOrdinaryCoefficientModel l E X).map f) s

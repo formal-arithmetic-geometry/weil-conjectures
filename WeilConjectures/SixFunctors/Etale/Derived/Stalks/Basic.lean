@@ -61,21 +61,21 @@ noncomputable abbrev tautologicalElement :
 `(V, x)` receives the unique morphism `x : Spec Ω ⟶ V`. -/
 noncomputable def isInitialTautologicalElement : IsInitial (tautologicalElement (Ω := Ω)) :=
   IsInitial.ofUniqueHom
-    (fun Y ↦ ⟨MorphismProperty.Over.homMk Y.2.left (by simpa using Over.w Y.2), by
+    (fun Y ↦ ⟨MorphismProperty.Over.homMk Y.val.left (by simpa using Over.w Y.val), by
       apply Over.OverMorphism.ext
       simp [pointSmallEtale, Etale.forget]⟩)
     (fun Y m ↦ by
       refine Functor.Elements.hom_ext ?_
       apply MorphismProperty.Over.Hom.ext
-      have := congrArg CommaMorphism.left m.2
+      have := congrArg CommaMorphism.left m.map_val
       simpa [pointSmallEtale, Etale.forget] using this)
 
 /-- The germ map from the sections over the tautological neighbourhood to the stalk at the
 tautological point of `Spec Ω` is an isomorphism. -/
 instance isIso_toPresheafFiber_tautological
     (P : (Spec (.of Ω)).Etaleᵒᵖ ⥤ ModuleCat.{u + 1} Λ) :
-    IsIso ((pointSmallEtale (𝟙 (Spec (.of Ω)))).toPresheafFiber tautologicalElement.1
-      tautologicalElement.2 P) :=
+    IsIso ((pointSmallEtale (𝟙 (Spec (.of Ω)))).toPresheafFiber tautologicalElement.obj
+      tautologicalElement.val P) :=
   isIso_ι_of_isTerminal isInitialTautologicalElement.op _
 
 /-- The germ map at the tautological point of `Spec Ω`, as a natural transformation from the
@@ -85,8 +85,8 @@ noncomputable def sectionsToSheafFiberTautological :
         (op (Scheme.Etale.mk (𝟙 (Spec (.of Ω))))) ⟶
       (pointSmallEtale (𝟙 (Spec (.of Ω)))).sheafFiber :=
   Functor.whiskerLeft (sheafToPresheaf (Spec (.of Ω)).smallEtaleTopology (ModuleCat.{u + 1} Λ))
-    ((pointSmallEtale (𝟙 (Spec (.of Ω)))).toPresheafFiberNatTrans tautologicalElement.1
-      tautologicalElement.2)
+    ((pointSmallEtale (𝟙 (Spec (.of Ω)))).toPresheafFiberNatTrans tautologicalElement.obj
+      tautologicalElement.val)
 
 instance : IsIso (sectionsToSheafFiberTautological Λ (Ω := Ω)) :=
   @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _

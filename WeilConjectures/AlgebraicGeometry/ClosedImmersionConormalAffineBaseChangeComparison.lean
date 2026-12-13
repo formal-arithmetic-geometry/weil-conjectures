@@ -72,28 +72,28 @@ private theorem targetCoordinates {X Z X' Z' : Scheme.{u}} (i : Z ⟶ X) (i' : Z
     [IsClosedImmersion i] [IsClosedImmersion i']
     (g : X ⟶ X') (f : Z ⟶ Z') (h : i ≫ g = f ≫ i')
     (hc : IsLimit (PullbackCone.mk i f h))
-    (U : X.affineOpens) (U' : X'.affineOpens) (H : U.1 ≤ g ⁻¹ᵁ U'.1) :
-    letI : Algebra Γ(X', U'.1) Γ(X, U.1) := (g.appLE U'.1 U.1 H).hom.toAlgebra
-    ∃ eT : Γ((tensorPullback i).obj i.ker.toModules, i ⁻¹ᵁ U.1) ≃+
+    (U : X.affineOpens) (U' : X'.affineOpens) (H : U.val ≤ g ⁻¹ᵁ U'.val) :
+    letI : Algebra Γ(X', U'.val) Γ(X, U.val) := (g.appLE U'.val U.val H).hom.toAlgebra
+    ∃ eT : Γ((tensorPullback i).obj i.ker.toModules, i ⁻¹ᵁ U.val) ≃+
         ((i'.ker.ideal U').map (Algebra.TensorProduct.includeRight.toRingHom :
-          Γ(X', U'.1) →+* Γ(X, U.1) ⊗[Γ(X', U'.1)] Γ(X', U'.1))).Cotangent,
-      ∀ (b : Γ(X, U.1)) (a : i'.ker.ideal U') (s : Γ(i.ker.toModules, U.1)),
-        i.ker.toModulesι.app U.1 s = g.appLE U'.1 U.1 H (a : Γ(X', U'.1)) →
-        eT (i.app U.1 b •
-          (show Γ((tensorPullback i).obj i.ker.toModules, i ⁻¹ᵁ U.1) from
+          Γ(X', U'.val) →+* Γ(X, U.val) ⊗[Γ(X', U'.val)] Γ(X', U'.val))).Cotangent,
+      ∀ (b : Γ(X, U.val)) (a : i'.ker.ideal U') (s : Γ(i.ker.toModules, U.val)),
+        i.ker.toModulesι.app U.val s = g.appLE U'.val U.val H (a : Γ(X', U'.val)) →
+        eT (i.app U.val b •
+          (show Γ((tensorPullback i).obj i.ker.toModules, i ⁻¹ᵁ U.val) from
             ((Classical.choose (exists_tensorPullbackAdjunction i)).unit.app
-              i.ker.toModules).app U.1 s)) =
-          (i'.ker.ideal U').tensorCotangentHom Γ(X', U'.1) Γ(X, U.1)
-            (b ⊗ₜ[Γ(X', U'.1)] (i'.ker.ideal U').toCotangent a) := by
+              i.ker.toModules).app U.val s)) =
+          (i'.ker.ideal U').tensorCotangentHom Γ(X', U'.val) Γ(X, U.val)
+            (b ⊗ₜ[Γ(X', U'.val)] (i'.ker.ideal U').toCotangent a) := by
   classical
   dsimp only
-  let : Algebra Γ(X', U'.1) Γ(X, U.1) := (g.appLE U'.1 U.1 H).hom.toAlgebra
-  let A := Γ(X', U'.1)
-  let B := Γ(X, U.1)
+  let : Algebra Γ(X', U'.val) Γ(X, U.val) := (g.appLE U'.val U.val H).hom.toAlgebra
+  let A := Γ(X', U'.val)
+  let B := Γ(X, U.val)
   let J := i'.ker.ideal U'
   let K := J.map (Algebra.TensorProduct.includeRight.toRingHom : A →+* B ⊗[A] A)
   let r : B ⊗[A] A ≃ₐ[B] B := Algebra.TensorProduct.rid A B B
-  have hi : i.ker.ideal U = J.map (g.appLE U'.1 U.1 H).hom := by
+  have hi : i.ker.ideal U = J.map (g.appLE U'.val U.val H).hom := by
     let p : IsPullback i f g i' := IsPullback.of_isLimit hc
     have hk : i.ker = i'.ker.comap g := by
       rw [← p.isoPullback_hom_fst, Scheme.Hom.ker_comp_of_isIso,
@@ -119,15 +119,15 @@ private theorem targetCoordinates {X Z X' Z' : Scheme.{u}} (i : Z ⟶ X) (i' : Z
   let x : K := ⟨1 ⊗ₜ[A] (a : A), Ideal.mem_map_of_mem _ a.property⟩
   let y : i.ker.ideal U := ⟨r (x : B ⊗[A] A), by
     rw [← hr]; exact Ideal.mem_map_of_mem _ x.property⟩
-  have hy : (y : B) = g.appLE U'.1 U.1 H (a : A) := by
+  have hy : (y : B) = g.appLE U'.val U.val H (a : A) := by
     simp only [y, x, r, Algebra.TensorProduct.rid_tmul, Algebra.smul_def, mul_one]
     rfl
   have hunit : C ((i.ker.ideal U).toCotangent y) =
       ((Classical.choose (exists_tensorPullbackAdjunction i)).unit.app
-        i.ker.toModules).app U.1 s := hC y s (hs.trans hy.symm)
+        i.ker.toModules).app U.val s := hC y s (hs.trans hy.symm)
   change E.symm (C.symm (b •
     (((Classical.choose (exists_tensorPullbackAdjunction i)).unit.app
-      i.ker.toModules).app U.1 s))) = _
+      i.ker.toModules).app U.val s))) = _
   rw [← hunit, C.symm.map_smulₛₗ, C.symm_apply_apply]
   change E.symm (b • (i.ker.ideal U).toCotangent y) = _
   rw [E.symm.map_smul]
@@ -148,19 +148,19 @@ theorem closedImmersion_conormal_affine_base_change_comparison
       (tensorPullback i).obj i.ker.toModules)
     (hcanonical : c = Classical.choose ((Classical.choose_spec
       (closedImmersion_conormal_functorial i i' g f h).2).2))
-    (U : X.affineOpens) (U' : X'.affineOpens) (H : U.1 ≤ g ⁻¹ᵁ U'.1) :
-    letI : Algebra Γ(X', U'.1) Γ(X, U.1) := (g.appLE U'.1 U.1 H).hom.toAlgebra
+    (U : X.affineOpens) (U' : X'.affineOpens) (H : U.val ≤ g ⁻¹ᵁ U'.val) :
+    letI : Algebra Γ(X', U'.val) Γ(X, U.val) := (g.appLE U'.val U.val H).hom.toAlgebra
     ∃ (eS : Γ((tensorPullback f).obj ((tensorPullback i').obj i'.ker.toModules),
-          i ⁻¹ᵁ U.1) ≃
-        Γ(X, U.1) ⊗[Γ(X', U'.1)] (i'.ker.ideal U').Cotangent)
-      (eT : Γ((tensorPullback i).obj i.ker.toModules, i ⁻¹ᵁ U.1) ≃
+          i ⁻¹ᵁ U.val) ≃
+        Γ(X, U.val) ⊗[Γ(X', U'.val)] (i'.ker.ideal U').Cotangent)
+      (eT : Γ((tensorPullback i).obj i.ker.toModules, i ⁻¹ᵁ U.val) ≃
         ((i'.ker.ideal U').map (Algebra.TensorProduct.includeRight.toRingHom :
-          Γ(X', U'.1) →+* Γ(X, U.1) ⊗[Γ(X', U'.1)] Γ(X', U'.1))).Cotangent),
-      ∀ s, eT (c.app (i ⁻¹ᵁ U.1) s) =
-        (i'.ker.ideal U').tensorCotangentHom Γ(X', U'.1) Γ(X, U.1) (eS s) := by
+          Γ(X', U'.val) →+* Γ(X, U.val) ⊗[Γ(X', U'.val)] Γ(X', U'.val))).Cotangent),
+      ∀ s, eT (c.app (i ⁻¹ᵁ U.val) s) =
+        (i'.ker.ideal U').tensorCotangentHom Γ(X', U'.val) Γ(X, U.val) (eS s) := by
   classical
   dsimp only
-  let : Algebra Γ(X', U'.1) Γ(X, U.1) := (g.appLE U'.1 U.1 H).hom.toAlgebra
+  let : Algebra Γ(X', U'.val) Γ(X, U.val) := (g.appLE U'.val U.val H).hom.toAlgebra
   obtain ⟨eS, hS⟩ :=
     closedImmersion_conormal_affine_source_coordinates i i' g f h hc U U' H
   obtain ⟨eT, hT⟩ := targetCoordinates i i' g f h hc U U' H
@@ -177,46 +177,46 @@ theorem closedImmersion_conormal_affine_base_change_comparison
         j ≫ (pushforward i').map ((pushforward f).map c) ≫ q.hom.app T := by
     simpa only [Functor.comp_map, Category.assoc] using
       congrArg (fun k ↦ j ≫ k) (q.hom.naturality c).symm
-  have hclasses (s' : Γ(i'.ker.toModules, U'.1)) :
-      ∃ s : Γ(i.ker.toModules, U.1),
-        i.ker.toModulesι.app U.1 s = g.appLE U'.1 U.1 H
-          (i'.ker.toModulesι.app U'.1 s') ∧
-        c.app (i ⁻¹ᵁ U.1)
+  have hclasses (s' : Γ(i'.ker.toModules, U'.val)) :
+      ∃ s : Γ(i.ker.toModules, U.val),
+        i.ker.toModulesι.app U.val s = g.appLE U'.val U.val H
+          (i'.ker.toModulesι.app U'.val s') ∧
+        c.app (i ⁻¹ᵁ U.val)
           (S.val.map (homOfLE (i.preimage_mono H)).op
-            ((j ≫ q.hom.app S).app U'.1 s')) =
+            ((j ≫ q.hom.app S).app U'.val s')) =
           ((Classical.choose (exists_tensorPullbackAdjunction i)).unit.app
-            i.ker.toModules).app U.1 s := by
+            i.ker.toModules).app U.val s := by
     have hfun := (Classical.choose_spec ((Classical.choose_spec
       (closedImmersion_conormal_functorial i i' g f h).2).2)).1.2
     rw [← hcanonical] at hfun
     obtain ⟨s, hs, he⟩ := hfun U U' H s'
     refine ⟨s, hs, ?_⟩
     have hn := c.val.naturality (homOfLE (i.preimage_mono H)).op
-    have hn' := congrArg (fun k ↦ k ((j ≫ q.hom.app S).app U'.1 s')) hn
-    have hv := congrArg (fun k ↦ k.app U'.1 s') hmap
-    have hv' : c.app ((i ≫ g) ⁻¹ᵁ U'.1) ((j ≫ q.hom.app S).app U'.1 s') =
+    have hn' := congrArg (fun k ↦ k ((j ≫ q.hom.app S).app U'.val s')) hn
+    have hv := congrArg (fun k ↦ k.app U'.val s') hmap
+    have hv' : c.app ((i ≫ g) ⁻¹ᵁ U'.val) ((j ≫ q.hom.app S).app U'.val s') =
         (j ≫ (pushforward i').map ((pushforward f).map c) ≫
-          q.hom.app T).app U'.1 s' := hv
+          q.hom.app T).app U'.val s' := hv
     rw [← he]
     calc
-      c.app (i ⁻¹ᵁ U.1)
+      c.app (i ⁻¹ᵁ U.val)
           (S.val.map (homOfLE (i.preimage_mono H)).op
-            ((j ≫ q.hom.app S).app U'.1 s')) =
+            ((j ≫ q.hom.app S).app U'.val s')) =
           T.val.map (homOfLE (i.preimage_mono H)).op
-            (c.app ((i ≫ g) ⁻¹ᵁ U'.1) ((j ≫ q.hom.app S).app U'.1 s')) := hn'
+            (c.app ((i ≫ g) ⁻¹ᵁ U'.val) ((j ≫ q.hom.app S).app U'.val s')) := hn'
       _ = _ := by
         rw [hv']
         simp only [j, q, T, Iso.trans_hom, NatTrans.comp_app, Functor.map_comp,
           Category.assoc]
   refine ⟨eS.toEquiv, eT.toEquiv, ?_⟩
   intro s
-  have ht (t : Γ(X, U.1) ⊗[Γ(X', U'.1)] (i'.ker.ideal U').Cotangent) :
-      eT (c.app (i ⁻¹ᵁ U.1) (eS.symm t)) =
-        (i'.ker.ideal U').tensorCotangentHom Γ(X', U'.1) Γ(X, U.1) t := by
+  have ht (t : Γ(X, U.val) ⊗[Γ(X', U'.val)] (i'.ker.ideal U').Cotangent) :
+      eT (c.app (i ⁻¹ᵁ U.val) (eS.symm t)) =
+        (i'.ker.ideal U').tensorCotangentHom Γ(X', U'.val) Γ(X, U.val) t := by
     induction t using TensorProduct.inductionOn with
     | tmul b a =>
       obtain ⟨a, rfl⟩ := (i'.ker.ideal U').toCotangent_surjective a
-      have ha : (a : Γ(X', U'.1)) ∈ Set.range (i'.ker.toModulesι.app U'.1) := by
+      have ha : (a : Γ(X', U'.val)) ∈ Set.range (i'.ker.toModulesι.app U'.val) := by
         rw [i'.ker.range_toModulesι_app U']
         exact a.property
       obtain ⟨s', hs'⟩ := ha
@@ -229,8 +229,8 @@ theorem closedImmersion_conormal_affine_base_change_comparison
       apply hT b a s
       simpa only [hs'] using hs
     | add t t' ht ht' => simp only [map_add, ht, ht']
-  change eT (c.app (i ⁻¹ᵁ U.1) s) =
-    (i'.ker.ideal U').tensorCotangentHom Γ(X', U'.1) Γ(X, U.1) (eS s)
+  change eT (c.app (i ⁻¹ᵁ U.val) s) =
+    (i'.ker.ideal U').tensorCotangentHom Γ(X', U'.val) Γ(X, U.val) (eS s)
   simpa only [AddEquiv.symm_apply_apply] using ht (eS s)
 
 end AlgebraicGeometry.Scheme.Modules

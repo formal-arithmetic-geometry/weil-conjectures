@@ -116,7 +116,7 @@ lemma pro_eq_unop_ind_op : pro.{w} P = (ind.{w} P.op).unop := by
   ext X Y f
   refine ⟨fun ⟨J, _, _, D, t, s, hs, hst⟩ ↦ ?_, fun ⟨J, _, _, D, t, s, hs, hst⟩ ↦ ?_⟩
   · exact ⟨Jᵒᵖ, inferInstance, inferInstance, D.op, NatTrans.op t,
-      NatTrans.op s, isColimitOfUnop hs, fun j ↦ ⟨(hst j.1).1, by simp [← (hst j.1).2]⟩⟩
+      NatTrans.op s, isColimitOfUnop hs, fun j ↦ ⟨(hst j.unop).1, by simp [← (hst j.unop).2]⟩⟩
   · exact ⟨Jᵒᵖ, inferInstance, inferInstance, D.leftOp, NatTrans.leftOp t,
       NatTrans.leftOp s, isLimitOfCoconeRightOpOfCone D.leftOp hs, fun j ↦ ⟨(hst _).1,
       op_injective (hst _).2⟩⟩

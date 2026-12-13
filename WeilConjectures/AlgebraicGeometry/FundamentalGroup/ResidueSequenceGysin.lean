@@ -61,7 +61,7 @@ lemma addMonoidHom_ext_rootsOfUnity {k : Type u} [Field k] {N : ℕ} [NeZero N] 
     φ = ψ := by
   refine AddMonoidHom.ext fun ξ ↦ ?_
   have hξ : ((ξ.toMul : kˣ) : k) ^ N = 1 := by
-    rw [← Units.val_pow_eq_pow_val, (mem_rootsOfUnity N _).1 ξ.toMul.2, Units.val_one]
+    rw [← Units.val_pow_eq_pow_val, (mem_rootsOfUnity N _).1 ξ.toMul.property, Units.val_one]
   obtain ⟨i, -, hi⟩ := hζ.eq_pow_of_pow_eq_one hξ
   have hξi : ξ = i • Additive.ofMul hζ.toRootsOfUnity := by
     apply Additive.toMul.injective
@@ -268,7 +268,7 @@ noncomputable def fintypeBoundary : Fintype ↥(Set.range j.base)ᶜ :=
 variable (k) in
 /-- A boundary point, as a closed point. -/
 noncomputable def boundaryClosedPoint (z : ↥(Set.range j.base)ᶜ) : closedPoints C :=
-  ⟨z.1, isClosed_singleton_of_notMem_range k j z.2⟩
+  ⟨z.val, isClosed_singleton_of_notMem_range k j z.property⟩
 
 lemma boundaryClosedPoint_injective : Function.Injective (boundaryClosedPoint k j) :=
   fun _ _ h ↦ Subtype.ext (congrArg Subtype.val h :)
@@ -287,12 +287,12 @@ lemma boundaryDivisor_apply_boundaryClosedPoint (c : ↥(Set.range j.base)ᶜ �
   simp
 
 lemma boundaryDivisor_apply_of_mem_range (c : ↥(Set.range j.base)ᶜ → ℤ) (P : closedPoints C)
-    (hP : P.1 ∈ Set.range j.base) : boundaryDivisor k j c P = 0 := by
+    (hP : P.val ∈ Set.range j.base) : boundaryDivisor k j c P = 0 := by
   classical
   rw [boundaryDivisor, Finsupp.finsetSum_apply]
   refine Finset.sum_eq_zero fun z _ ↦ Finsupp.single_eq_of_ne ?_
   rintro rfl
-  exact z.2 hP
+  exact z.property hP
 
 lemma degree_boundaryDivisor (c : ↥(Set.range j.base)ᶜ → ℤ) :
     Divisor.degree C (boundaryDivisor k j c) = letI := fintypeBoundary k j; ∑ z, c z := by
@@ -418,19 +418,19 @@ theorem range_residueH1_eq_ker_gysinH2 (N : ℕ) [NeZero N] [NeZero (N : k)] :
     have hf0 : f ≠ 0 := ne_zero_of_algebraMap_eq_pow hx0 hf
     -- `div f` is divisible by `N` away from the boundary
     set F : Additive C.functionFieldˣ := .ofMul (Units.mk0 f hf0)
-    set E := boundaryDivisor k j fun z ↦ C.ord f z.1
+    set E := boundaryDivisor k j fun z ↦ C.ord f z.val
     have hdvd (P : closedPoints C) : (N : ℤ) ∣ (C.div F - E) P := by
       rw [Finsupp.sub_apply, div_apply]
-      by_cases hP : P.1 ∈ Set.range j.base
+      by_cases hP : P.val ∈ Set.range j.base
       · rw [boundaryDivisor_apply_of_mem_range j _ P hP, sub_zero]
-        have h := hres P.1
-        rw [residue_eq_zero_of_mem_range T hP P.2, AddMonoidHom.zero_apply, eq_comm,
+        have h := hres P.val
+        rw [residue_eq_zero_of_mem_range T hP P.property, AddMonoidHom.zero_apply, eq_comm,
           ZMod.intCast_zmod_eq_zero_iff_dvd] at h
         exact h
       · have h := boundaryDivisor_apply_boundaryClosedPoint (k := k) j
-          (fun z ↦ C.ord f z.1) ⟨P.1, hP⟩
-        rw [show E P = C.ord f P.1 from h]
-        change (N : ℤ) ∣ C.ord f P.1 - C.ord f P.1
+          (fun z ↦ C.ord f z.val) ⟨P.val, hP⟩
+        rw [show E P = C.ord f P.val from h]
+        change (N : ℤ) ∣ C.ord f P.val - C.ord f P.val
         rw [sub_self]
         exact dvd_zero _
     have hdeg : (N : ℤ) ∣ Divisor.degree C (C.div F - E) := by
@@ -439,7 +439,7 @@ theorem range_residueH1_eq_ker_gysinH2 (N : ℕ) [NeZero N] [NeZero (N : k)] :
     rw [map_sub, degree_div_eq_zero k, zero_sub, dvd_neg, degree_boundaryDivisor,
       ← ZMod.intCast_zmod_eq_zero_iff_dvd, Int.cast_sum] at hdeg
     rw [← hdeg]
-    exact Finset.sum_congr rfl fun z _ ↦ hres z.1
+    exact Finset.sum_congr rfl fun z _ ↦ hres z.val
   · intro ha
     -- the divisor `E = ∑_z a_z(ζ) [z]` has degree divisible by `N`
     set c : ↥(Set.range j.base)ᶜ → ℤ := fun z ↦ ((a z ξ).val : ℤ)
@@ -482,7 +482,7 @@ theorem range_residueH1_eq_ker_gysinH2 (N : ℕ) [NeZero N] [NeZero (N : k)] :
     let m : U'.toScheme ⟶ W.toScheme := IsOpenImmersion.lift W.ι (U'.ι ≫ j) (by
       rw [Scheme.Opens.range_ι]
       rintro _ ⟨w, rfl⟩
-      exact w.2)
+      exact w.property)
     set g : Γ(U', ⊤) := m.appTop (W.topIso.inv s)
     have hg : IsUnit g := (hs.map W.topIso.inv.hom).map m.appTop.hom
     have hgf : toFunctionField (U'.ι ≫ j) g = f :=
@@ -495,15 +495,15 @@ theorem range_residueH1_eq_ker_gysinH2 (N : ℕ) [NeZero N] [NeZero (N : k)] :
         T'.residue (U'.ι ≫ j) p y = 0 := fun y hy hy' ↦ by
       refine addMonoidHom_ext_rootsOfUnity hζ ?_
       have hyc := isClosed_singleton_of_notMem_range k (U'.ι ≫ j) hy'
-      rw [hT', AddMonoidHom.zero_apply, show y = (⟨y, hyc⟩ : closedPoints C).1 from rfl, hord,
+      rw [hT', AddMonoidHom.zero_apply, show y = (⟨y, hyc⟩ : closedPoints C).val from rfl, hord,
         boundaryDivisor_apply_of_mem_range j _ _ hy]
       simp
     obtain ⟨T, hT⟩ := exists_isIsomorphic_pullback_of_residue_eq_zero (p := p) U'.ι T' hext
     refine ⟨classH1 _ U ⟦T⟧, funext fun z ↦ ?_⟩
     rw [residueH1_classH1, ← residue_pullback j U'.ι p T,
-      congrFun (residue_eq_of_isIsomorphic (U'.ι ≫ j) p hT) z.1]
+      congrFun (residue_eq_of_isIsomorphic (U'.ι ≫ j) p hT) z.val]
     refine addMonoidHom_ext_rootsOfUnity hζ ?_
-    rw [hT', show z.1 = (boundaryClosedPoint k j z).1 from rfl, hord,
+    rw [hT', show z.val = (boundaryClosedPoint k j z).val from rfl, hord,
       boundaryDivisor_apply_boundaryClosedPoint]
     simp [c, ξ]
 

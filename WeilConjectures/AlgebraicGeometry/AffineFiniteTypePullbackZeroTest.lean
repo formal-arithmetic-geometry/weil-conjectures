@@ -59,11 +59,11 @@ theorem exists_affine_finiteType_pullback_zero_test
     rw [hs] at hk
     intro x
     exact hk (Submodule.mem_top : x ∈ (⊤ : Submodule Γ(Y, V) Γ(F, V)))
-  have hAffine (A : X.affineOpens) (hA : A.1 ≤ g ⁻¹ᵁ V) :
-      ((tensorPullback g).map δ).app A.1 = 0 := by
-    let : Algebra Γ(Y, V) Γ(X, A.1) := (g.appLE V A.1 hA).hom.toAlgebra
-    let : ∀ H : Y.Modules, Module Γ(Y, V) Γ((tensorPullback g).obj H, A.1) :=
-      fun H ↦ Module.compHom _ (g.appLE V A.1 hA).hom
+  have hAffine (A : X.affineOpens) (hA : A.val ≤ g ⁻¹ᵁ V) :
+      ((tensorPullback g).map δ).app A.val = 0 := by
+    let : Algebra Γ(Y, V) Γ(X, A.val) := (g.appLE V A.val hA).hom.toAlgebra
+    let : ∀ H : Y.Modules, Module Γ(Y, V) Γ((tensorPullback g).obj H, A.val) :=
+      fun H ↦ Module.compHom _ (g.appLE V A.val hA).hom
     obtain ⟨c, hc, _, hpure, hn⟩ := exists_tensorPullback_affine_sections g ⟨V, hV⟩ A hA
     ext y
     obtain ⟨t, rfl⟩ := (hc F hF_qc).2 y
@@ -79,7 +79,7 @@ theorem exists_affine_finiteType_pullback_zero_test
       simp
     | add t t' ht ht' => rw [map_add, map_add, ht, ht', add_zero]
   let S : Sieve W :=
-    { arrows := fun Z _ ↦ ∃ A : X.affineOpens, Z ≤ A.1 ∧ A.1 ≤ W
+    { arrows := fun Z _ ↦ ∃ A : X.affineOpens, Z ≤ A.val ∧ A.val ≤ W
       downward_closed := by
         intro Z Z' f hf t
         obtain ⟨A, hZA, hAW⟩ := hf
@@ -87,7 +87,7 @@ theorem exists_affine_finiteType_pullback_zero_test
   have hS : S ∈ Opens.grothendieckTopology X W := by
     intro x hx
     obtain ⟨_, ⟨A, hA, rfl⟩, hxA, hAW⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hx W.2
+      X.isBasis_affineOpens.exists_subset_of_mem_open hx W.is_open'
     exact ⟨A, homOfLE hAW, ⟨⟨A, hA⟩, le_rfl, hAW⟩, hxA⟩
   ext x
   apply (((tensorPullback g).obj G).isSheaf_presheaf_comp_forget _ hS).isSeparatedFor.ext

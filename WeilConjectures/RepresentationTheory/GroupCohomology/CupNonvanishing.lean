@@ -260,7 +260,6 @@ lemma freeLiftLEquiv_d_comp {n : ℕ} (A : Rep.{u} k G)
       (inhomogeneousCochains.d A n).hom (Rep.freeLiftLEquiv k G (Fin n → G) A g) := by
   rw [inhomogeneousCochains.d_eq]
   simp
-  rfl
 
 /-- The `Ext`-form of `groupCohomology.not_isZero_of_dualFamily`: for a dual family as there,
 `Extⁿ(k, k) ≠ 0` in `Rep k G`. -/

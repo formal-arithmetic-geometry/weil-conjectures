@@ -88,7 +88,7 @@ similitude factor `qᵈ`, yields a family of integer polynomials whose images in
 `ι (D.P i)` and which satisfies the Weil factorisation, the Weil functional equation and the
 Riemann hypothesis. -/
 theorem exists_isWeilFactorization_and_functionalEquation_and_riemannHypothesis (hq : 1 < q)
-    (ι : K →+* ℂ) (hpure : ∀ i, ((D.P i).map ι).IsUniversallyPureOfWeight q i.1)
+    (ι : K →+* ℂ) (hpure : ∀ i, ((D.P i).map ι).IsUniversallyPureOfWeight q i.val)
     (hzero : (D.P 0).map ι = 1 - Polynomial.X)
     (hlast : (D.P (Fin.last (2 * d))).map ι = 1 - Polynomial.C ((q : ℂ) ^ d) * Polynomial.X)
     (hp : ∀ i, (p i).IsPerfPair)

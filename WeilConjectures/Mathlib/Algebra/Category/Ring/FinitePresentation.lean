@@ -234,12 +234,12 @@ theorem exists_isPushout_of_finitePresentation {S : CommRingCat.{u}} (f : c.pt �
     exact ⟨ofHom π, by ext1; exact π.comp_algebraMap, h₁, h₂⟩
   -- All of the finitely many relations are already defined over some stage `i`.
   obtain ⟨i, hi⟩ := exists_forall_mem_range_map_ι_app F c hc s
-  choose lift hlift using fun p : s ↦ hi p p.2
+  choose lift hlift using fun p : s ↦ hi p p.property
   have hrange : (↑s : Set (MvPolynomial (Fin n) c.pt)) =
       Set.range fun x ↦ MvPolynomial.map (c.ι.app i).hom (lift x) := by
     refine Set.ext fun p ↦ ⟨fun hp ↦ ⟨⟨p, hp⟩, hlift ⟨p, hp⟩⟩, ?_⟩
     rintro ⟨x, hx⟩
-    exact Set.mem_of_eq_of_mem (hx.symm.trans (hlift x)) (Finset.mem_coe.mpr x.2)
+    exact Set.mem_of_eq_of_mem (hx.symm.trans (hlift x)) (Finset.mem_coe.mpr x.property)
   obtain ⟨h, hpush⟩ := exists_isPushout_quotient_span (R := c.pt) (c.ι.app i) lift π hπ
     (by rw [← hs, hrange]; rfl)
   refine ⟨i, _, _, ?_, h, hpush⟩
@@ -273,7 +273,7 @@ theorem exists_isPushout_of_finitePresentation_of_surjective {S : CommRingCat.{u
     exact Algebra.FinitePresentation.ker_fG_of_surjective (Algebra.ofId c.pt S) hsurj'
   -- Lift the generators of the kernel to a common stage `j`.
   obtain ⟨j, hj⟩ := exists_forall_mem_range_ι_app F c hc s
-  choose lift hlift₀ using fun x : s ↦ hj x x.2
+  choose lift hlift₀ using fun x : s ↦ hj x x.property
   have hlift : ∀ x : s, (c.ι.app j).hom (lift x) = (x : c.pt) := fun x ↦ hlift₀ x
   set I : Ideal (F.obj j) := Ideal.span (Set.range lift) with hI
   -- The quotient by the lifted generators is a finitely presented quotient.
@@ -283,7 +283,7 @@ theorem exists_isPushout_of_finitePresentation_of_surjective {S : CommRingCat.{u
     exact ⟨s.attach.image lift, by rw [hI]; simp⟩
   -- The generators die in `S`, so the quotient maps to `S`.
   have hmem : ∀ x : s, f.hom (x : c.pt) = 0 := fun x ↦ by
-    have hx : (x : c.pt) ∈ RingHom.ker f.hom := by rw [← hs]; exact Ideal.subset_span x.2
+    have hx : (x : c.pt) ∈ RingHom.ker f.hom := by rw [← hs]; exact Ideal.subset_span x.property
     exact RingHom.mem_ker.mp hx
   have hIle : I ≤ RingHom.ker (f.hom.comp (c.ι.app j).hom) := by
     rw [hI, Ideal.span_le]

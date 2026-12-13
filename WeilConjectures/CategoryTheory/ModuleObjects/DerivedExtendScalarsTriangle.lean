@@ -89,6 +89,9 @@ theorem exists_distinguished_zsmul_derivedExtendScalars (k : ℤ) (w : (k • �
   let e₃ : DerivedCategory.Q.obj
       (((extendScalars φ ⋙ comap φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ≅
       (comap φ).mapDerivedCategory.obj ((extendScalars φ).leftDerivedFunctor.obj K) :=
+    ((Functor.isoWhiskerRight (Functor.mapHomologicalComplexCompIso
+      (Iso.refl (extendScalars φ ⋙ comap φ))
+      (ComplexShape.up ℤ)) DerivedCategory.Q).app P).symm ≪≫
     ((comap φ).mapDerivedCategoryFactors.app
         (((extendScalars φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)).symm ≪≫
       (comap φ).mapDerivedCategory.mapIso

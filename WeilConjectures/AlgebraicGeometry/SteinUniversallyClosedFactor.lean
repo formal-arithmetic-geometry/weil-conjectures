@@ -96,21 +96,21 @@ theorem stein_universally_closed_factor
       (TopCat.Sheaf.pushforward CommRingCat.{u} q'.base).obj (Scheme.sheaf X') := ⟨q'.c⟩
   have : IsIso φ' := by
     apply TopCat.Sheaf.isIso_iff_isIso_basis
-      (B := fun W : B'.affineOpens ↦ W.1)
+      (B := fun W : B'.affineOpens ↦ W.val)
     · simpa only [Subtype.range_coe] using B'.isBasis_affineOpens
     intro W
-    change IsIso (q'.app W.1)
-    let hbt : W.1 ≤ b ⁻¹ᵁ (⊤ : (Spec Γ(X, ⊤)).Opens) := by simp
+    change IsIso (q'.app W.val)
+    let hbt : W.val ≤ b ⁻¹ᵁ (⊤ : (Spec Γ(X, ⊤)).Opens) := by simp
     let hqt : (⊤ : X.Opens) ≤ X.toSpecΓ ⁻¹ᵁ (⊤ : (Spec Γ(X, ⊤)).Opens) := by simp
-    let hy : q' ⁻¹ᵁ W.1 = x ⁻¹ᵁ (⊤ : X.Opens) ⊓ q' ⁻¹ᵁ W.1 := by simp
+    let hy : q' ⁻¹ᵁ W.val = x ⁻¹ᵁ (⊤ : X.Opens) ⊓ q' ⁻¹ᵁ W.val := by simp
     have hp : IsIso (pushoutSection hq hbt hqt hy) :=
       isIso_pushoutSection_of_isQuasiSeparated_of_flat_right hq hbt hqt hy
-        (isAffineOpen_top _) W.2 isCompact_univ isQuasiSeparated_univ
+        (isAffineOpen_top _) W.property isCompact_univ isQuasiSeparated_univ
     have : IsIso (X.toSpecΓ.appLE ⊤ ⊤ hqt) := by
       rw [Scheme.Hom.appLE_top_top, Scheme.toSpecΓ_appTop]
       infer_instance
-    have he : pushout.inr (X.toSpecΓ.appLE ⊤ ⊤ hqt) (b.appLE ⊤ W.1 hbt) ≫
-        pushoutSection hq hbt hqt hy = q'.app W.1 := by
+    have he : pushout.inr (X.toSpecΓ.appLE ⊤ ⊤ hqt) (b.appLE ⊤ W.val hbt) ≫
+        pushoutSection hq hbt hqt hy = q'.app W.val := by
       simp only [pushoutSection, pushout.inr_desc, Scheme.Hom.appLE_eq_app]
     rw [← he]
     infer_instance

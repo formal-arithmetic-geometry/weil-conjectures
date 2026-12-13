@@ -47,16 +47,16 @@ theorem exists_isAmple_of_reduced_dim_le_one (X : Scheme.{u})
   let r := Fintype.card A
   let e : Fin r ≃ A := (Fintype.equivFin A).symm
   let Z (a : Fin r) : TopologicalSpace.Closeds X :=
-    ⟨(e a).1, isClosed_of_mem_irreducibleComponents _ (e a).2⟩
+    ⟨(e a).val, isClosed_of_mem_irreducibleComponents _ (e a).property⟩
   let I (a : Fin r) := Scheme.IdealSheafData.vanishingIdeal (Z a)
   let C (a : Fin r) := (I a).subscheme
   let i (a : Fin r) : C a ⟶ X := (I a).subschemeι
-  have hrange (a : Fin r) : Set.range (i a) = (e a).1 := by
-    change Set.range (I a).subschemeι = (e a).1
+  have hrange (a : Fin r) : Set.range (i a) = (e a).val := by
+    change Set.range (I a).subschemeι = (e a).val
     rw [Scheme.IdealSheafData.range_subschemeι]
     simp [I, Z]
   have hcomponents (a : Fin r) : Set.range (i a) ∈ irreducibleComponents X :=
-    (hrange a).symm ▸ (e a).2
+    (hrange a).symm ▸ (e a).property
   have hdistinct : Function.Injective fun a ↦ Set.range (i a) := by
     intro a b hab
     apply e.injective
@@ -75,7 +75,7 @@ theorem exists_isAmple_of_reduced_dim_le_one (X : Scheme.{u})
   have (a : Fin r) : IsClosedImmersion (i a) := inferInstance
   have (a : Fin r) : IsReduced (C a) := inferInstance
   have (a : Fin r) : IsIntegral (C a) := by
-    have : IrreducibleSpace (C a) := Subtype.irreducibleSpace (e a).2.1
+    have : IrreducibleSpace (C a) := Subtype.irreducibleSpace (e a).property.1
     exact isIntegral_of_irreducibleSpace_of_isReduced _
   have : IsNoetherian X := ⟨⟩
   have (a : Fin r) : IsNoetherian (C a) := isNoetherian_of_locallyOfFiniteType (i a)

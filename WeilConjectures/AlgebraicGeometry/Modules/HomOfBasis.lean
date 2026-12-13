@@ -46,9 +46,10 @@ include hcov in
 lemma IsBasisGlueValue.unique {W : X.Opens} {m : Γ(M, W)} {n n' : Γ(N, W)}
     (hn : IsBasisGlueValue O φ m n) (hn' : IsBasisGlueValue O φ m n') : n = n' :=
   TopCat.Sheaf.eq_of_locally_eq' ⟨N.presheaf, N.isSheaf⟩
-    (fun i : {i // O i ≤ W} ↦ O i) W (fun i ↦ homOfLE i.2) (fun x hx ↦ by
+    (fun i : {i // O i ≤ W} ↦ O i) W (fun i ↦ homOfLE i.property) (fun x hx ↦ by
       obtain ⟨i, hx, hi⟩ := hcov W x hx
-      exact Opens.mem_iSup.mpr ⟨⟨i, hi⟩, hx⟩) n n' fun i ↦ (hn i.1 i.2).trans (hn' i.1 i.2).symm
+      exact Opens.mem_iSup.mpr ⟨⟨i, hi⟩, hx⟩) n n' fun i ↦ (hn i.val i.property).trans (hn' i.val
+          i.property).symm
 
 variable (hcomp : ∀ i j (h : O j ≤ O i) (m : Γ(M, O i)),
     φ j (M.presheaf.map (homOfLE h).op m) = N.presheaf.map (homOfLE h).op (φ i m))
@@ -62,23 +63,23 @@ lemma map_φ_restrict {i l : ι} (h : O l ≤ O i) {W : X.Opens} (hi : O i ≤ W
 
 include hcov hcomp in
 lemma exists_isBasisGlueValue {W : X.Opens} (m : Γ(M, W)) : ∃ n, IsBasisGlueValue O φ m n := by
-  let sf (i : {i // O i ≤ W}) : Γ(N, O i) := φ i (M.presheaf.map (homOfLE i.2).op m)
+  let sf (i : {i // O i ≤ W}) : Γ(N, O i) := φ i (M.presheaf.map (homOfLE i.property).op m)
   have hsf : TopCat.Presheaf.IsCompatible N.presheaf (fun i : {i // O i ≤ W} ↦ O i) sf := by
     intro i j
     refine TopCat.Sheaf.eq_of_locally_eq' ⟨N.presheaf, N.isSheaf⟩
-      (fun l : {l // O l ≤ O i ⊓ O j} ↦ O l) _ (fun l ↦ homOfLE l.2) (fun x hx ↦ by
+      (fun l : {l // O l ≤ O i ⊓ O j} ↦ O l) _ (fun l ↦ homOfLE l.property) (fun x hx ↦ by
         obtain ⟨l, hx, hl⟩ := hcov _ x hx
         exact Opens.mem_iSup.mpr ⟨⟨l, hl⟩, hx⟩) _ _ fun l ↦ ?_
     change N.presheaf.map _ (N.presheaf.map _ (sf i)) = N.presheaf.map _ (N.presheaf.map _ (sf j))
     simp only [sf, presheaf_map_map_apply]
-    rw [Subsingleton.elim (homOfLE l.2 ≫ Opens.infLELeft (O i) (O j))
-        (homOfLE (l.2.trans inf_le_left)),
-      Subsingleton.elim (homOfLE l.2 ≫ Opens.infLERight (O i) (O j))
-        (homOfLE (l.2.trans inf_le_right)),
-      map_φ_restrict hcomp _ i.2 (l.2.trans (inf_le_left.trans i.2)),
-      map_φ_restrict hcomp _ j.2 (l.2.trans (inf_le_left.trans i.2))]
+    rw [Subsingleton.elim (homOfLE l.property ≫ Opens.infLELeft (O i) (O j))
+        (homOfLE (l.property.trans inf_le_left)),
+      Subsingleton.elim (homOfLE l.property ≫ Opens.infLERight (O i) (O j))
+        (homOfLE (l.property.trans inf_le_right)),
+      map_φ_restrict hcomp _ i.property (l.property.trans (inf_le_left.trans i.property)),
+      map_φ_restrict hcomp _ j.property (l.property.trans (inf_le_left.trans i.property))]
   obtain ⟨n, hn, -⟩ := TopCat.Sheaf.existsUnique_gluing' ⟨N.presheaf, N.isSheaf⟩
-    (fun i : {i // O i ≤ W} ↦ O i) W (fun i ↦ homOfLE i.2) (fun x hx ↦ by
+    (fun i : {i // O i ≤ W} ↦ O i) W (fun i ↦ homOfLE i.property) (fun x hx ↦ by
       obtain ⟨i, hx, hi⟩ := hcov W x hx
       exact Opens.mem_iSup.mpr ⟨⟨i, hi⟩, hx⟩) sf hsf
   exact ⟨n, fun i h ↦ hn ⟨i, h⟩⟩

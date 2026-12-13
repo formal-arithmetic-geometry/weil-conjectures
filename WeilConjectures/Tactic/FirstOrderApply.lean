@@ -460,7 +460,8 @@ def sealProof (ty pf : Expr) : MetaM Expr := do
   for d in lctx.decls.toArray.reverse do
     if let some d := d then
       if needed.contains d.fvarId then
-        needed := (collectFVars { fvarSet := needed } d.type).fvarSet
+        for x in (collectFVars {} d.type).fvarSet do
+          needed := needed.insert x
   let fvars := lctx.foldl (init := #[]) fun acc d =>
     if needed.contains d.fvarId && !d.isLet then acc.push d.toExpr else acc
   let type ← instantiateMVars (← mkForallFVars fvars ty)

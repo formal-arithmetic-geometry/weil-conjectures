@@ -12,6 +12,7 @@ public import Mathlib.AlgebraicGeometry.FunctionField
 public import Mathlib.AlgebraicGeometry.Geometrically.Connected
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
+public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 import WeilConjectures.AlgebraicGeometry.Morphisms.NormalPointedFamilyApproximation
 import WeilConjectures.AlgebraicGeometry.Morphisms.CartesianFamilyGenericLimit
 

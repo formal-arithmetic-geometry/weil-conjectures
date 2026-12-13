@@ -35,24 +35,24 @@ set_option backward.isDefEq.respectTransparency.types false in
 private theorem affine_refinement
     {Y : Scheme.{v}} {Ω : Type v} [Field Ω] [IsAlgClosed Ω]
     (x : Spec (.of Ω) ⟶ Y) (c : (pointSmallEtale x).fiber.Elements)
-    (U : c.1.left.Opens) (hU : c.2.left (default : Spec (.of Ω)) ∈ U) :
+    (U : c.obj.left.Opens) (hU : c.val.left (default : Spec (.of Ω)) ∈ U) :
     ∃ (d : (pointSmallEtale x).fiber.Elements) (f : d ⟶ c),
-      IsAffine d.1.left ∧ Set.range f.1.left ⊆ U := by
+      IsAffine d.obj.left ∧ Set.range f.hom.left ⊆ U := by
   obtain ⟨R, j, hj, hmem, hsub⟩ := exists_affine_mem_range_and_range_subset hU
   have := hj
-  have hpoint : Set.range c.2.left ⊆ Set.range j := by
+  have hpoint : Set.range c.val.left ⊆ Set.range j := by
     rintro _ ⟨a, rfl⟩
     have ha : a = (default : Spec (.of Ω)) :=
       @Subsingleton.elim (Spec (.of Ω)) inferInstance a default
     rwa [ha]
-  let l := IsOpenImmersion.lift j c.2.left hpoint
-  have hl : l ≫ j = c.2.left := IsOpenImmersion.lift_fac j c.2.left hpoint
+  let l := IsOpenImmersion.lift j c.val.left hpoint
+  have hl : l ≫ j = c.val.left := IsOpenImmersion.lift_fac j c.val.left hpoint
   let d : (pointSmallEtale x).fiber.Elements :=
-    Functor.elementsMk _ (Etale.mk (j ≫ c.1.hom))
+    Functor.elementsMk _ (Etale.mk (j ≫ c.obj.hom))
       (Over.homMk l (by
-        change l ≫ (j ≫ c.1.hom) = x
+        change l ≫ (j ≫ c.obj.hom) = x
         rw [← Category.assoc, hl]
-        exact Over.w c.2))
+        exact Over.w c.val))
   refine ⟨d, ⟨MorphismProperty.Over.homMk j rfl (by simp), ?_⟩,
     inferInstanceAs (IsAffine (Spec R)), hsub⟩
   apply Over.OverMorphism.ext
@@ -123,9 +123,9 @@ theorem etale_local_ring_triples
     let K := separableClosure F Ω
     let χ : F ⟶ CommRingCat.of K := CommRingCat.ofHom (algebraMap F K)
     let Nall := (pointSmallEtale x).fiber.Elements
-    let P : ObjectProperty Nall := fun c => IsAffine c.1.left
+    let P : ObjectProperty Nall := fun c => IsAffine c.obj.left
     let N := P.FullSubcategory
-    let Q : ObjectProperty N := fun c => ∃ g : c.obj.1.left ⟶ Spec A, g ≫ i = c.obj.1.hom
+    let Q : ObjectProperty N := fun c => ∃ g : c.obj.obj.left ⟶ Spec A, g ≫ i = c.obj.obj.hom
     let NU := Q.FullSubcategory
     let D := (P.ι ⋙ Functor.Elements.π (pointSmallEtale x).fiber ⋙
       Etale.forget Y ⋙ Over.forget Y).op ⋙ Scheme.Γ
@@ -134,15 +134,15 @@ theorem etale_local_ring_triples
     let DT := etaleResidueTriplesRingDiagram A p K χ
     IsCofiltered N ∧ Q.ι.Initial ∧
       (∀ c : N, ∃ d : NU, Nonempty (d.obj ⟶ c)) ∧
-      (∀ (c : NU) (z : c.obj.obj.1.left.residueField
-          (SpecToEquivOfField Ω c.obj.obj.1.left c.obj.obj.2.left).1),
-        (SpecToEquivOfField Ω c.obj.obj.1.left c.obj.obj.2.left).2 z ∈ K) ∧
+      (∀ (c : NU) (z : c.obj.obj.obj.left.residueField
+          (SpecToEquivOfField Ω c.obj.obj.obj.left c.obj.obj.val.left).1),
+        (SpecToEquivOfField Ω c.obj.obj.obj.left c.obj.obj.val.left).2 z ∈ K) ∧
       ∃ (E : NUᵒᵖ ≌ T) (δ : DU ≅ E.functor ⋙ DT),
         (∀ c : NU,
           let t := E.functor.obj (op c)
-          (∀ g : c.obj.obj.1.left ⟶ Spec A, g ≫ i = c.obj.obj.1.hom →
+          (∀ g : c.obj.obj.obj.left ⟶ Spec A, g ≫ i = c.obj.obj.obj.hom →
             (ΓSpecIso A).inv ≫ g.appTop ≫ δ.hom.app (op c) = t.α) ∧
-          c.obj.obj.2.left ≫ c.obj.obj.1.left.toSpecΓ =
+          c.obj.obj.val.left ≫ c.obj.obj.obj.left.toSpecΓ =
             Spec.map (CommRingCat.ofHom K.subtype) ≫
               Spec.map ((ΓSpecIso t.B).inv ≫ (Spec t.B).Γevaluation t.q ≫ t.φ) ≫
               Spec.map (δ.hom.app (op c))) ∧
@@ -155,9 +155,9 @@ theorem etale_local_ring_triples
   classical
   dsimp only
   let x := xU ≫ i
-  let P : ObjectProperty (pointSmallEtale x).fiber.Elements := fun c ↦ IsAffine c.1.left
+  let P : ObjectProperty (pointSmallEtale x).fiber.Elements := fun c ↦ IsAffine c.obj.left
   let Q : ObjectProperty P.FullSubcategory :=
-    fun c ↦ ∃ g : c.obj.1.left ⟶ Spec A, g ≫ i = c.obj.1.hom
+    fun c ↦ ∃ g : c.obj.obj.left ⟶ Spec A, g ≫ i = c.obj.obj.hom
   have hP : ∀ c, ∃ d : P.FullSubcategory, Nonempty (P.ι.obj d ⟶ c) := by
     intro c
     obtain ⟨d, f, hd, -⟩ := affine_refinement x c ⊤ (by simp)
@@ -167,38 +167,38 @@ theorem etale_local_ring_triples
   have := hN
   have hQ : ∀ c, ∃ d : Q.FullSubcategory, Nonempty (d.obj ⟶ c) := by
     intro c
-    have hx : c.obj.1.hom (c.obj.2.left (default : Spec (.of Ω))) ∈ Set.range i := by
+    have hx : c.obj.obj.hom (c.obj.val.left (default : Spec (.of Ω))) ∈ Set.range i := by
       refine ⟨xU default, ?_⟩
-      have hw := congrArg (fun f : Spec (.of Ω) ⟶ Y ↦ f default) (Over.w c.obj.2)
+      have hw := congrArg (fun f : Spec (.of Ω) ⟶ Y ↦ f default) (Over.w c.obj.val)
       exact hw.symm
     obtain ⟨d, f, hd, hsub⟩ := affine_refinement x c.obj
-      (c.obj.1.hom ⁻¹ᵁ i.opensRange) hx
-    have hr : Set.range (d.1.hom) ⊆ Set.range i := by
+      (c.obj.obj.hom ⁻¹ᵁ i.opensRange) hx
+    have hr : Set.range (d.obj.hom) ⊆ Set.range i := by
       rintro _ ⟨a, rfl⟩
-      have hf : f.1.left ≫ c.obj.1.hom = d.1.hom := Over.w f.1.hom
+      have hf : f.hom.left ≫ c.obj.obj.hom = d.obj.hom := Over.w f.hom.hom
       rw [← hf]
       exact hsub ⟨a, rfl⟩
-    let g := IsOpenImmersion.lift i d.1.hom hr
-    have hg : g ≫ i = d.1.hom := IsOpenImmersion.lift_fac i d.1.hom hr
+    let g := IsOpenImmersion.lift i d.obj.hom hr
+    have hg : g ≫ i = d.obj.hom := IsOpenImmersion.lift_fac i d.obj.hom hr
     exact ⟨⟨⟨d, hd⟩, g, hg⟩, ⟨P.homMk f⟩⟩
   have hinitial : Q.ι.Initial :=
     Functor.initial_of_exists_of_isCofiltered_of_fullyFaithful Q.ι hQ
   let : Algebra ((Spec A).residueField (SpecToEquivOfField Ω (Spec A) xU).1) Ω :=
     (SpecToEquivOfField Ω (Spec A) xU).2.hom.toAlgebra
   have hres : ∀ (c : Q.FullSubcategory)
-      (z : c.obj.obj.1.left.residueField
-        (SpecToEquivOfField Ω c.obj.obj.1.left c.obj.obj.2.left).1),
-      (SpecToEquivOfField Ω c.obj.obj.1.left c.obj.obj.2.left).2 z ∈
+      (z : c.obj.obj.obj.left.residueField
+        (SpecToEquivOfField Ω c.obj.obj.obj.left c.obj.obj.val.left).1),
+      (SpecToEquivOfField Ω c.obj.obj.obj.left c.obj.obj.val.left).2 z ∈
         separableClosure ((Spec A).residueField (SpecToEquivOfField Ω (Spec A) xU).1) Ω := by
     intro c z
     obtain ⟨g, hg⟩ := c.property
-    have : Etale (g ≫ i) := hg.symm ▸ c.obj.obj.1.prop
+    have : Etale (g ≫ i) := hg.symm ▸ c.obj.obj.obj.prop
     have : Etale g := Etale.of_comp g i
-    have heq : c.obj.obj.2.left ≫ g = xU := by
+    have heq : c.obj.obj.val.left ≫ g = xU := by
       apply (cancel_mono i).1
       rw [Category.assoc, hg]
-      exact Over.w c.obj.obj.2
-    have h := residue_image_separable g c.obj.obj.2.left z
+      exact Over.w c.obj.obj.val
+    have h := residue_image_separable g c.obj.obj.val.left z
     rw [heq] at h
     exact h
   refine ⟨hN, hinitial, hQ, hres, ?_⟩

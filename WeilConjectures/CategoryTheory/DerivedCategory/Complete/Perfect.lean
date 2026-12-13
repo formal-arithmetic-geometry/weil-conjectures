@@ -391,7 +391,7 @@ lemma isPerfect_singleFunctor_obj (M : ModuleCat.{u} R) [Module.Finite R M] (n :
   let K := LinearMap.ker f
   let S : ShortComplex (ModuleCat.{u} R) :=
     ShortComplex.mk (ModuleCat.ofHom K.subtype) (ModuleCat.ofHom f)
-      (by ext1; exact LinearMap.ext fun x ↦ x.2)
+      (by ext1; exact LinearMap.ext fun x ↦ x.property)
   have hS : S.ShortExact :=
     { exact := (ShortComplex.moduleCat_exact_iff_ker_sub_range _).2
         fun x hx ↦ ⟨⟨x, hx⟩, rfl⟩

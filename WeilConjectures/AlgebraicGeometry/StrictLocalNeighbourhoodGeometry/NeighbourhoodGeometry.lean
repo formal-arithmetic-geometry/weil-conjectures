@@ -74,7 +74,7 @@ theorem smallModelFirst {X S : Scheme.{v}} {f : X ⟶ S}
         (Scheme.strictHenselizationCone s).π.app (op (op i)) ≫
           Spec.map (Scheme.ΓSpecIso
             ((equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj
-              i).1.left.unop).inv := by
+              i).obj.left.unop).inv := by
   classical
   let : HasColimit (AlgebraicGeometry.Scheme.strictHenselizationDiagram s) := inferInstance
   let rep := (equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse
@@ -98,7 +98,7 @@ theorem smallModelFirst {X S : Scheme.{v}} {f : X ⟶ S}
         (op (incl.obj (rep.obj i)))) ≫ _ = _
   simpa [Category.assoc, Scheme.strictHenselizationCone] using congrArg
     (fun k ↦ pullback.snd f (Scheme.strictHenselizationStructuralMap s) ≫ k ≫
-      Spec.map (Scheme.ΓSpecIso (rep.obj i).1.left.unop).inv) hh
+      Spec.map (Scheme.ΓSpecIso (rep.obj i).obj.left.unop).inv) hh
 
 end StrictLocalNeighbourhoodGeometry
 end AlgebraicGeometry.Etale

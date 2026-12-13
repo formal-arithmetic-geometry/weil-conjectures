@@ -80,7 +80,7 @@ theorem additive_cohomology_tensor_kernel
       (Scheme.Modules.H.baseChange (S := k') f M 1).comp t.toLinearMap := by
     apply TensorProduct.AlgebraTensorModule.ext
     intro b x
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, hβ, map_smul, he]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hβ, map_smul, he]
     rfl
   have hinj := (Scheme.Modules.H.baseChange_bijective_of_isSeparated
     (S := k') f M 1).injective

@@ -62,7 +62,8 @@ theorem objectProperty_truncLT (K : WeilComplex k₀ l X) (b : ℤ) :
   by_cases hm : m < b
   · have := isIso_homologyFunctor_map_truncLTι_app K.obj b m hm
     exact (WeilSheaf.objectProperty k₀ l X).prop_of_iso
-      (asIso ((homologyFunctor _ m).map ((TStructure.t.truncLTι b).app K.obj))).symm (K.2.2 m)
+      (asIso ((homologyFunctor _ m).map ((TStructure.t.truncLTι b).app K.obj))).symm (K.property.2
+          m)
   · have : ((TStructure.t.truncLT b).obj K.obj).IsLE (b - 1) :=
       TStructure.t.isLE_truncLT_obj _ _ _ (by lia)
     exact (WeilSheaf.objectProperty k₀ l X).prop_of_isZero (isZero_of_isLE _ (b - 1) _ (by lia))
@@ -75,7 +76,7 @@ theorem exists_iso_singleComplex (Z : WeilComplex k₀ l X) (b : ℤ) [Z.obj.IsG
   obtain ⟨G, ⟨e⟩⟩ := exists_iso_singleFunctor_obj_of_isGE_of_isLE Z.obj b
   let eG : (homologyFunctor _ b).obj Z.obj ≅ G :=
     (homologyFunctor _ b).mapIso e ≪≫ (singleFunctorCompHomologyFunctorIso _ b).app G
-  exact ⟨⟨G, (WeilSheaf.objectProperty k₀ l X).prop_of_iso eG (Z.2.2 b)⟩,
+  exact ⟨⟨G, (WeilSheaf.objectProperty k₀ l X).prop_of_iso eG (Z.property.2 b)⟩,
     ⟨ObjectProperty.isoMk _ e⟩, ⟨eG⟩⟩
 
 variable [LocallyOfFiniteType (X ↘ Spec (CommRingCat.of k₀))]
@@ -347,19 +348,19 @@ theorem WeilSheaf.exists_fiber_expand_charpolyRev_stalk_higherLowerShriek (y : Y
       (_ : QuasiCompact (X' ↘ Spec (CommRingCat.of k₀))), ∀ (F : WeilSheaf k₀ l X) (i : ℕ),
         (IsZero ((WeilSheaf.higherLowerShriek k₀ l f i).obj F) →
           Subsingleton (((WeilSheaf.upperStar g).obj F).compactlySupportedCohomology i).carrier) ∧
-        Polynomial.expand _ ((Y ↘ Spec (CommRingCat.of k₀)).degreeOver y.1)
+        Polynomial.expand _ ((Y ↘ Spec (CommRingCat.of k₀)).degreeOver y.val)
           (((WeilSheaf.higherLowerShriek k₀ l f i).obj F).stalk y).frobeniusEnd.charpolyRev =
         (((WeilSheaf.upperStar g).obj F).compactlySupportedCohomology
           i).frobeniusEnd.charpolyRev := by
   -- the closed point `y`, as the spectrum of its residue field, a finite extension of `k₀`
-  let Z : Scheme.{u} := Spec (Y.residueField y.1)
-  let t : Z ⟶ Y := Y.fromSpecResidueField y.1
+  let Z : Scheme.{u} := Spec (Y.residueField y.val)
+  let t : Z ⟶ Y := Y.fromSpecResidueField y.val
   let : Z.Over (Spec (CommRingCat.of k₀)) := ⟨t ≫ Y ↘ Spec (CommRingCat.of k₀)⟩
   have : t.IsOver (Spec (CommRingCat.of k₀)) := ⟨rfl⟩
-  have : Finite (Y.residueField y.1) := y.2
+  have : Finite (Y.residueField y.val) := y.property
   have hfin : IsFinite (t ≫ Y ↘ Spec (CommRingCat.of k₀)) := by
     rw [← Scheme.Hom.specMap_residueFieldAlgebraMap, IsFinite.SpecMap_iff]
-    let := ((Y ↘ Spec (CommRingCat.of k₀)).residueFieldAlgebraMap y.1).toAlgebra
+    let := ((Y ↘ Spec (CommRingCat.of k₀)).residueFieldAlgebraMap y.val).toAlgebra
     exact Module.Finite.of_finite
   have : IsFinite (Z ↘ Spec (CommRingCat.of k₀)) := hfin
   have : LocallyOfFiniteType (X ↘ Spec (CommRingCat.of k₀)) := by
@@ -399,13 +400,13 @@ theorem WeilSheaf.exists_fiber_expand_charpolyRev_stalk_higherLowerShriek (y : Y
           WeilSheaf.toComplex.map_isZero <| (WeilSheaf.upperStar t).map_isZero h
     exact E.toLinearEquiv.symm.injective.subsingleton
   -- the degree `d` of `y` and the unique point `z₀` of `Z`
-  set d := (Y ↘ Spec (CommRingCat.of k₀)).degreeOver y.1 with hd_def
-  have hd : d ≠ 0 := Scheme.Hom.degreeOver_ne_zero _ y.2
-  let z₀ : Z := IsLocalRing.closedPoint (Y.residueField y.1)
-  have hiz (z : Z) : t.base z = y.1 := Scheme.fromSpecResidueField_apply _ _
+  set d := (Y ↘ Spec (CommRingCat.of k₀)).degreeOver y.val with hd_def
+  have hd : d ≠ 0 := Scheme.Hom.degreeOver_ne_zero _ y.property
+  let z₀ : Z := IsLocalRing.closedPoint (Y.residueField y.val)
+  have hiz (z : Z) : t.base z = y.val := Scheme.fromSpecResidueField_apply _ _
   have (z : Z) : IsIso (t.residueFieldMap z) := Scheme.Hom.isIso_residueFieldMap t z
   have hz₀ : z₀ ∈ Z.finitePoints :=
-    (Scheme.Hom.mem_finitePoints_iff_of_isIso t z₀).1 ((hiz z₀).symm ▸ y.2)
+    (Scheme.Hom.mem_finitePoints_iff_of_isIso t z₀).1 ((hiz z₀).symm ▸ y.property)
   have hdegZ (z : Z) : (Z ↘ Spec (CommRingCat.of k₀)).degreeOver z = d :=
     (Scheme.Hom.degreeOver_comp_of_isIso t (Y ↘ Spec (CommRingCat.of k₀)) z).trans
       (congrArg _ (hiz z))

@@ -235,7 +235,7 @@ theorem trace_frobeniusCompactOperator_eq_sum [IsAlgClosed k] {k₀ : Type u} [F
       HasRightDual ((boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ x).obj K)] :
     trace (frobeniusCompactOperator ℓ ψ m) =
       ∑ x : FixedPoint Φ m, trace (Correspondence.graphStalkMap K (frobeniusIterate Φ m)
-        (frobeniusCoefficientIterate ψ m) x.1 x.2) := by
+        (frobeniusCoefficientIterate ψ m) x.val x.property) := by
   obtain ⟨k₁, _, _, _, _, _, hcard⟩ := exists_finiteField_natCard_eq_pow k₀ k (m := m) (by omega)
   exact (traceFormulaHolds_of_isModelFrobenius
     (hΦ.fieldChange (k₁ := k₁) hcard)).trace_frobeniusCompactOperator K ψ

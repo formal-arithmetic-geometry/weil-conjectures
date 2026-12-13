@@ -63,9 +63,9 @@ theorem etale_chart_residue_triples_full
     let K := separableClosure F Ω
     let χ : F ⟶ CommRingCat.of K := CommRingCat.ofHom (algebraMap F K)
     let Nall := (pointSmallEtale x).fiber.Elements
-    let P : ObjectProperty Nall := fun c ↦ IsAffine c.1.left
+    let P : ObjectProperty Nall := fun c ↦ IsAffine c.obj.left
     let N := P.FullSubcategory
-    let Q : ObjectProperty N := fun c ↦ ∃ g : c.obj.1.left ⟶ Spec A, g ≫ i = c.obj.1.hom
+    let Q : ObjectProperty N := fun c ↦ ∃ g : c.obj.obj.left ⟶ Spec A, g ≫ i = c.obj.obj.hom
     let NU := Q.FullSubcategory
     let D := (P.ι ⋙ Functor.Elements.π (pointSmallEtale x).fiber ⋙
       Etale.forget Y ⋙ Over.forget Y).op ⋙ Scheme.Γ
@@ -75,9 +75,9 @@ theorem etale_chart_residue_triples_full
     ∀ (H : NUᵒᵖ ⥤ T) (δ : DU ≅ H ⋙ DT),
         (∀ c : NU,
           let t := H.obj (op c)
-          (∀ g : c.obj.obj.1.left ⟶ Spec A, g ≫ i = c.obj.obj.1.hom →
+          (∀ g : c.obj.obj.obj.left ⟶ Spec A, g ≫ i = c.obj.obj.obj.hom →
             (ΓSpecIso A).inv ≫ g.appTop ≫ δ.hom.app (op c) = t.α) ∧
-          c.obj.obj.2.left ≫ c.obj.obj.1.left.toSpecΓ =
+          c.obj.obj.val.left ≫ c.obj.obj.obj.left.toSpecΓ =
             Spec.map (CommRingCat.ofHom K.subtype) ≫
               Spec.map ((ΓSpecIso t.B).inv ≫ (Spec t.B).Γevaluation t.q ≫ t.φ) ≫
               Spec.map (δ.hom.app (op c))) → H.Full := by
@@ -85,18 +85,18 @@ theorem etale_chart_residue_triples_full
   intros x p F e K χ Nall P N Q NU D DU T DT H δ hδ
   constructor
   intro c d f
-  have : IsAffine c.unop.obj.obj.1.left := c.unop.obj.property
-  have : IsAffine d.unop.obj.obj.1.left := d.unop.obj.property
+  have : IsAffine c.unop.obj.obj.obj.left := c.unop.obj.property
+  have : IsAffine d.unop.obj.obj.obj.left := d.unop.obj.property
   let r := δ.hom.app c ≫ DT.map f ≫ δ.inv.app d
-  let k : d.unop.obj.obj.1.left ⟶ c.unop.obj.obj.1.left :=
-    d.unop.obj.obj.1.left.toSpecΓ ≫ Spec.map r ≫ c.unop.obj.obj.1.left.isoSpec.inv
+  let k : d.unop.obj.obj.obj.left ⟶ c.unop.obj.obj.obj.left :=
+    d.unop.obj.obj.obj.left.toSpecΓ ≫ Spec.map r ≫ c.unop.obj.obj.obj.left.isoSpec.inv
   have hk : k.appTop = r := by
     have hn := Scheme.toSpecΓ_naturality k
-    have he : k ≫ c.unop.obj.obj.1.left.toSpecΓ =
-        d.unop.obj.obj.1.left.toSpecΓ ≫ Spec.map r := by
+    have he : k ≫ c.unop.obj.obj.obj.left.toSpecΓ =
+        d.unop.obj.obj.obj.left.toSpecΓ ≫ Spec.map r := by
       dsimp [k]
       rw [Category.assoc, Category.assoc, Scheme.isoSpec_inv_toSpecΓ]
-      exact congrArg (fun z ↦ d.unop.obj.obj.1.left.toSpecΓ ≫ z)
+      exact congrArg (fun z ↦ d.unop.obj.obj.obj.left.toSpecΓ ≫ z)
         (Category.comp_id (Spec.map r))
     rw [he] at hn
     have ha := congrArg Scheme.Hom.appTop hn
@@ -127,11 +127,11 @@ theorem etale_chart_residue_triples_full
     apply (cancel_epi (ΓSpecIso A).inv).mp
     change ((ΓSpecIso A).inv ≫ gc.appTop) ≫ r = (ΓSpecIso A).inv ≫ gd.appTop at hr
     exact (Category.assoc _ _ _).symm.trans hr
-  have hpoint : d.unop.obj.obj.2.left ≫ k = c.unop.obj.obj.2.left := by
-    rw [← cancel_mono c.unop.obj.obj.1.left.toSpecΓ]
+  have hpoint : d.unop.obj.obj.val.left ≫ k = c.unop.obj.obj.val.left := by
+    rw [← cancel_mono c.unop.obj.obj.obj.left.toSpecΓ]
     rw [Category.assoc, Scheme.toSpecΓ_naturality, hk]
-    change (d.unop.obj.obj.2.left ≫ d.unop.obj.obj.1.left.toSpecΓ) ≫ Spec.map r =
-      c.unop.obj.obj.2.left ≫ c.unop.obj.obj.1.left.toSpecΓ
+    change (d.unop.obj.obj.val.left ≫ d.unop.obj.obj.obj.left.toSpecΓ) ≫ Spec.map r =
+      c.unop.obj.obj.val.left ≫ c.unop.obj.obj.obj.left.toSpecΓ
     rw [(hδ d.unop).2, (hδ c.unop).2]
     have hf : DT.map f ≫
         ((ΓSpecIso (H.obj d).B).inv ≫ (Spec (H.obj d).B).Γevaluation
@@ -144,7 +144,7 @@ theorem etale_chart_residue_triples_full
       Spec.map _ ≫ Spec.map (δ.hom.app c) at hs
     simpa only [Category.assoc] using
       congrArg (fun z ↦ Spec.map (CommRingCat.ofHom K.subtype) ≫ z) hs
-  let a : d.unop.obj.obj.1 ⟶ c.unop.obj.obj.1 :=
+  let a : d.unop.obj.obj.obj ⟶ c.unop.obj.obj.obj :=
     MorphismProperty.Over.homMk k (by rw [← hgc, ← hgd, ← Category.assoc, hbase])
   let b : d.unop.obj.obj ⟶ c.unop.obj.obj := ⟨a, by
     apply Over.OverMorphism.ext

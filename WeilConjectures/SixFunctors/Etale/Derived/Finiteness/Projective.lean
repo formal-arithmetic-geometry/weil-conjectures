@@ -113,21 +113,21 @@ theorem hasConstructibleDirectImages_projectiveLine [HasInvertibleExponent Λ (S
   have : IsNoetherian S := {}
   refine HasConstructibleDirectImages.of_iSup_eq_top _ (fun U : S.affineOpens ↦ (U : S.Opens))
     (iSup_affineOpens_eq_top S) fun U ↦ ?_
-  have : IsAffine U.1 := U.2
-  have : QuasiCompact (U.1.ι ≫ aS) :=
+  have : IsAffine U.val := U.property
+  have : QuasiCompact (U.val.ι ≫ aS) :=
     (HasAffineProperty.iff_of_isAffine (P := @QuasiCompact)).2 inferInstance
-  have : IsLocallyNoetherian (ProjectiveLine U.1) :=
-    LocallyOfFiniteType.isLocallyNoetherian (ProjectiveLine U.1 ↘ U.1 ≫ U.1.ι ≫ aS)
-  have : CompactSpace (ProjectiveLine U.1) :=
-    QuasiCompact.compactSpace_of_compactSpace (ProjectiveLine U.1 ↘ U.1 ≫ U.1.ι ≫ aS)
-  have : IsNoetherian (ProjectiveLine U.1) := {}
+  have : IsLocallyNoetherian (ProjectiveLine U.val) :=
+    LocallyOfFiniteType.isLocallyNoetherian (ProjectiveLine U.val ↘ U.val ≫ U.val.ι ≫ aS)
+  have : CompactSpace (ProjectiveLine U.val) :=
+    QuasiCompact.compactSpace_of_compactSpace (ProjectiveLine U.val ↘ U.val ≫ U.val.ι ≫ aS)
+  have : IsNoetherian (ProjectiveLine U.val) := {}
   -- `π ∣_ U` is `ℙ¹_U ⟶ U`, up to the isomorphism of the two pullbacks of `π` along `U ⟶ S`
-  rw [← (isPullback_morphismRestrict (ProjectiveLine S ↘ S) U.1).flip.isoIsPullback_hom_snd _ _
-    (isPullback_map (ULift.{u} (Fin 2)) U.1.ι)]
+  rw [← (isPullback_morphismRestrict (ProjectiveLine S ↘ S) U.val).flip.isoIsPullback_hom_snd _ _
+    (isPullback_map (ULift.{u} (Fin 2)) U.val.ι)]
   exact HasConstructibleDirectImages.comp (fun F _ ↦
     (boundedConstructible_rightDerivedLowerStar_of_isFinite Λ _
       (DerivedCategory.boundedConstructible_singleFunctor_obj F 0)).2)
-    (hasConstructibleDirectImages_projectiveLine_of_isAffine (U.1.ι ≫ aS))
+    (hasConstructibleDirectImages_projectiveLine_of_isAffine (U.val.ι ≫ aS))
 
 /-- **`𝒞` for finite morphisms.** A finite morphism `f : X ⟶ S` with Noetherian target
 satisfies `𝒞(f)`. -/

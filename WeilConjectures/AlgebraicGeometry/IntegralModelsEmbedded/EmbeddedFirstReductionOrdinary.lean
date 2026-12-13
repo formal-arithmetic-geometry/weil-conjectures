@@ -449,7 +449,7 @@ private theorem constant_function_naturality
 attribute [-instance] integralModel_coefficientMonObj in
 private theorem first_reduction_square
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1) (X : Scheme.{u}) :
+    (π : PadicAlgCl.integers ℓ E.val) (X : Scheme.{u}) :
     scalarMap ℓ E X ≫ (integralModelReductionMap X ℓ E π 1).hom =
       residueMap ℓ E π X ≫ finiteScalarMap X (completedResidue ℓ E π 0) := by
   let F := sheafCompose (coherentTopology Profinite.{u})
@@ -471,8 +471,8 @@ attribute [-instance] integralModel_coefficientMonObj in
 /-- Ordinary reduction commutes with restriction of the actual embedded coefficient map. -/
 theorem embeddedFirstReductionOrdinary
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1))
+    (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val))
     (X : Scheme.{u}) [IsNoetherian X]
     [Finite (completedResidue ℓ E π 0)] [DiscreteTopology (completedResidue ℓ E π 0)] :
     Nonempty ((Mod.comap (scalarMap ℓ E X) ⋙ Mod.extendScalars (residueMap ℓ E π X)) ⋙
@@ -487,9 +487,9 @@ theorem embeddedFirstReductionOrdinary
   let qs := IntegralModelsStacks.smallMap X q
   let ps := IntegralModelsStacks.smallMap X p
   let J := Scheme.coefficientProEtaleModelTopology.{u, u} X
-  let A := ULift.{u + 1} (PadicAlgCl.integers ℓ E.1)
+  let A := ULift.{u + 1} (PadicAlgCl.integers ℓ E.val)
   let : IsNoetherianRing A :=
-    isNoetherianRing_of_ringEquiv (PadicAlgCl.integers ℓ E.1) ULift.ringEquiv.symm
+    isNoetherianRing_of_ringEquiv (PadicAlgCl.integers ℓ E.val) ULift.ringEquiv.symm
   have hd := quotient_section_data J A (ULift.up π) φs qs ps
     ⟨integralModelsEmbeddedConstantIso ℓ E X, integralModelsEmbeddedCompletedIso ℓ E π hπ X,
       integralModelsEmbeddedResidueIso ℓ E π X,

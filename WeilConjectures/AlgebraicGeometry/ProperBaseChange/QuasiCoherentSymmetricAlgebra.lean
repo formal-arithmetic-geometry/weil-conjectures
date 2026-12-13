@@ -43,20 +43,20 @@ theorem exists_quasiCoherentSymmetricAlgebra
         ∃! t : S ⟶ B, ∀ (U : X.Opens) (x : F.val.obj (op U)),
           (t.right.hom.app (op U)) (j.val.app (op U) x) = f.val.app (op U) x) ∧
       (∀ (U : X.affineOpens),
-        ∃ e : SymmetricAlgebra (X.presheaf.obj (op U.1)) (F.val.obj (op U.1)) ≃+*
-            S.right.obj.obj (op U.1),
-          (∀ r : X.presheaf.obj (op U.1),
-            e (algebraMap (X.presheaf.obj (op U.1))
-              (SymmetricAlgebra (X.presheaf.obj (op U.1)) (F.val.obj (op U.1))) r) =
-              S.hom.hom.app (op U.1) r) ∧
-          (∀ x : F.val.obj (op U.1),
-            e (SymmetricAlgebra.ι (X.presheaf.obj (op U.1)) (F.val.obj (op U.1)) x) =
-              j.val.app (op U.1) x)) := by
+        ∃ e : SymmetricAlgebra (X.presheaf.obj (op U.val)) (F.val.obj (op U.val)) ≃+*
+            S.right.obj.obj (op U.val),
+          (∀ r : X.presheaf.obj (op U.val),
+            e (algebraMap (X.presheaf.obj (op U.val))
+              (SymmetricAlgebra (X.presheaf.obj (op U.val)) (F.val.obj (op U.val))) r) =
+              S.hom.hom.app (op U.val) r) ∧
+          (∀ x : F.val.obj (op U.val),
+            e (SymmetricAlgebra.ι (X.presheaf.obj (op U.val)) (F.val.obj (op U.val)) x) =
+              j.val.app (op U.val) x)) := by
   obtain ⟨hqc, hAffine⟩ := quasiCoherentSymmetricAlgebra_affine_comparison X F
   refine ⟨SymmetricAlgebraSheaf.algebra F, SymmetricAlgebraSheaf.inclusion F, hqc,
     exists_quasiCoherentSymmetricAlgebra_core X F, ?_⟩
   intro U
-  refine ⟨RingEquiv.ofBijective (SymmetricAlgebraSheaf.sectionMap F (op U.1))
+  refine ⟨RingEquiv.ofBijective (SymmetricAlgebraSheaf.sectionMap F (op U.val))
     (hAffine U), ?_, ?_⟩
   · intro r
     rfl

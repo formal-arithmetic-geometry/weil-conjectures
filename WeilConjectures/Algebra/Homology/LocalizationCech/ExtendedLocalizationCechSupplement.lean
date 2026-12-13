@@ -283,7 +283,7 @@ theorem transition_comm (R : Sheaf J CommRingCat.{u}) (r : ℕ)
 noncomputable def transition (R : Sheaf J CommRingCat.{u}) (r : ℕ)
     (f : Fin r → (unit (rings R)).sections) (n : ℕ) :
     koszul R r f n ⟶ koszul R r f (n + 1) :=
-  CochainComplex.ofHom (transitionTerm R r f) (transition_comm R r f n)
+  CochainComplex.ofHom (transitionTerm R r f) fun q ↦ (transition_comm R r f n q).symm
 
 /-- Sequential diagram of positive-power Koszul complexes. -/
 noncomputable def diagram (R : Sheaf J CommRingCat.{u}) (r : ℕ)
@@ -406,7 +406,7 @@ noncomputable def comparisonStage {R B : Sheaf J CommRingCat.{u}} (φ : R ⟶ B)
     koszul R r f n ⟶
       ((restriction φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (koszul B r (mapSection φ ∘ f) n) :=
-  CochainComplex.ofHom (comparisonTerm φ r) (comparison_comm φ r f n)
+  CochainComplex.ofHom (comparisonTerm φ r) fun q ↦ (comparison_comm φ r f n q).symm
 
 /-- Stage maps give a cocone into the restricted target Čech complex. -/
 theorem comparisonCocone_naturality {R B : Sheaf J CommRingCat.{u}} (φ : R ⟶ B)

@@ -35,7 +35,7 @@ theorem fpqc_effectivity_of_affine_bases (P : MorphismProperty Scheme.{u})
     {V : Over X} (D : Over.DescentDatum f V) (hV : P V.hom) : D.IsEffective := by
   apply fpqc_isEffective_of_affine_open_restrictions f hf D
   intro U
-  let i := U.1.ι
+  let i := U.val.ι
   let h := pullback.fst f i
   let g := pullback.snd f i
   obtain ⟨E, hE⟩ := exists_canonical_pullback_descent_datum f (g ≫ i) h

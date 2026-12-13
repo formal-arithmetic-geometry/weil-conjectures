@@ -67,7 +67,7 @@ variable (R : Type u) [CommRing R] (P : Subalgebra ℤ R → Prop)
 satisfying a predicate `P`, with the inclusions as transition maps. -/
 @[simps]
 def subalgebraDiagram : {A : Subalgebra ℤ R // P A} ⥤ CommRingCat.{u} where
-  obj A := .of A.1
+  obj A := .of A.val
   map {A B} f := ofHom (Subalgebra.inclusion (leOfHom f)).toRingHom
 
 /-- The ring `R`, as a cocone on the diagram of the `ℤ`-subalgebras of `R` satisfying `P`.
@@ -81,16 +81,16 @@ def subalgebraDiagram : {A : Subalgebra ℤ R // P A} ⥤ CommRingCat.{u} where
 @[simps]
 def subalgebraCocone : Cocone (subalgebraDiagram R P) where
   pt := .of R
-  ι := { app A := ofHom A.1.val.toRingHom }
+  ι := { app A := ofHom A.val.val.toRingHom }
 
 variable [Nonempty {A : Subalgebra ℤ R // P A}] [IsDirectedOrder {A : Subalgebra ℤ R // P A}]
 
 /-- Auxiliary definition for `CommRingCat.isColimitSubalgebraCocone`: the ring
 homomorphism out of `R` induced by a cocone on `CommRingCat.subalgebraDiagram`. -/
-noncomputable def subalgebraDesc (hP : ⨆ A : {A : Subalgebra ℤ R // P A}, A.1 = ⊤)
+noncomputable def subalgebraDesc (hP : ⨆ A : {A : Subalgebra ℤ R // P A}, A.val = ⊤)
     (s : Cocone (subalgebraDiagram R P)) : R →+* s.pt :=
-  ((Subalgebra.iSupLift (fun A : {A : Subalgebra ℤ R // P A} ↦ A.1)
-      (Subtype.mono_coe _).directed_le
+  ((Subalgebra.iSupLift (fun A : {A : Subalgebra ℤ R // P A} ↦ A.val)
+      (Subtype.val_monotone _).directed_le
       -- `by exact` postpones elaboration until the `ℤ`-algebra structure on `↥A.1` has
       -- been unified with the one on `(subalgebraDiagram R P).obj A`
       (fun A ↦ by exact (s.ι.app A).hom.toIntAlgHom)
@@ -99,11 +99,11 @@ noncomputable def subalgebraDesc (hP : ⨆ A : {A : Subalgebra ℤ R // P A}, A.
       ⊤ hP.ge).comp Subalgebra.topEquiv.symm.toAlgHom).toRingHom
 
 @[simp]
-lemma subalgebraDesc_val (hP : ⨆ A : {A : Subalgebra ℤ R // P A}, A.1 = ⊤)
-    (s : Cocone (subalgebraDiagram R P)) (A : {A : Subalgebra ℤ R // P A}) (x : A.1) :
-    subalgebraDesc R P hP s (A.1.val x) = (s.ι.app A).hom x := by
-  have h : Subalgebra.topEquiv.symm.toAlgHom (A.1.val x)
-      = Subalgebra.inclusion (le_top : A.1 ≤ ⊤) x := Subtype.ext rfl
+lemma subalgebraDesc_val (hP : ⨆ A : {A : Subalgebra ℤ R // P A}, A.val = ⊤)
+    (s : Cocone (subalgebraDiagram R P)) (A : {A : Subalgebra ℤ R // P A}) (x : A.val) :
+    subalgebraDesc R P hP s (A.val.val x) = (s.ι.app A).hom x := by
+  have h : Subalgebra.topEquiv.symm.toAlgHom (A.val.val x)
+      = Subalgebra.inclusion (le_top : A.val ≤ ⊤) x := Subtype.ext rfl
   -- a terminal `simp` rewrites the coercion of `Subalgebra.topEquiv.symm` past the shape
   -- `Subalgebra.iSupLift_inclusion` expects, so the rewrites are spelled out
   simp only [subalgebraDesc, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, AlgHom.comp_apply, h,
@@ -114,15 +114,15 @@ lemma subalgebraDesc_val (hP : ⨆ A : {A : Subalgebra ℤ R // P A}, A.1 = ⊤)
 directed poset with supremum `⊤`, then `R` is their colimit in `CommRingCat`. This is the
 categorical companion of `Subalgebra.iSupLift`. -/
 noncomputable def isColimitSubalgebraCocone
-    (hP : ⨆ A : {A : Subalgebra ℤ R // P A}, A.1 = ⊤) : IsColimit (subalgebraCocone R P) where
+    (hP : ⨆ A : {A : Subalgebra ℤ R // P A}, A.val = ⊤) : IsColimit (subalgebraCocone R P) where
   desc s := ofHom (subalgebraDesc R P hP s)
   fac s A := by
     ext x
     exact subalgebraDesc_val R P hP s A x
   uniq s m hm := by
     ext x
-    have hx : x ∈ ⋃ A : {A : Subalgebra ℤ R // P A}, (A.1 : Set R) := by
-      rw [← Subalgebra.coe_iSup_of_directed (Subtype.mono_coe _).directed_le, hP]
+    have hx : x ∈ ⋃ A : {A : Subalgebra ℤ R // P A}, (A.val : Set R) := by
+      rw [← Subalgebra.coe_iSup_of_directed (Subtype.val_monotone _).directed_le, hP]
       trivial
     obtain ⟨A, hA⟩ := Set.mem_iUnion.mp hx
     exact (ConcreteCategory.congr_hom (hm A) ⟨x, hA⟩).trans
@@ -196,7 +196,7 @@ noncomputable def awayProdToAtPrime (s : Finset p.primeCompl) :
     (f := Algebra.ofId A (Localization.AtPrime p)) (by
       rintro ⟨_, n, rfl⟩
       simpa using (IsLocalization.map_units (M := p.primeCompl) (Localization.AtPrime p)
-        ⟨_, Submonoid.prod_mem _ fun x _ ↦ x.2⟩).pow n)
+        ⟨_, Submonoid.prod_mem _ fun x _ ↦ x.property⟩).pow n)
 
 /-- The localization `A_p` as a cocone over `awayProdDiagram p`. -/
 @[simps]
@@ -285,32 +285,32 @@ variable (k K : Type u) [Field k] [CommRing K] [Algebra k K]
 /-- The diagram in `CommRingCat` of the finitely generated `k`-subalgebras of a `k`-algebra `K`. -/
 @[simps]
 def fgSubalgebraDiagramOf : {A : Subalgebra k K // A.FG} ⥤ CommRingCat.{u} where
-  obj A := .of A.1
+  obj A := .of A.val
   map {A B} f := ofHom (Subalgebra.inclusion (leOfHom f)).toRingHom
 
 /-- `K` as a cocone over its finitely generated `k`-subalgebras. -/
 @[simps]
 def fgSubalgebraCoconeOf : Cocone (fgSubalgebraDiagramOf k K) where
   pt := .of K
-  ι := { app A := ofHom A.1.val.toRingHom }
+  ι := { app A := ofHom A.val.val.toRingHom }
 
 lemma iSup_restrictScalars_fg :
-    ⨆ A : {A : Subalgebra k K // A.FG}, A.1.restrictScalars ℤ = ⊤ := by
+    ⨆ A : {A : Subalgebra k K // A.FG}, A.val.restrictScalars ℤ = ⊤ := by
   rw [eq_top_iff]
   rintro x -
   let A : {A : Subalgebra k K // A.FG} :=
     ⟨Algebra.adjoin k ↑({x} : Finset K), Subalgebra.fg_adjoin_finset _⟩
-  have hx : x ∈ A.1 := Algebra.subset_adjoin (Finset.mem_coe.mpr (Finset.mem_singleton_self x))
+  have hx : x ∈ A.val := Algebra.subset_adjoin (Finset.mem_coe.mpr (Finset.mem_singleton_self x))
   exact Algebra.mem_iSup_of_mem (S := fun A : {A : Subalgebra k K // A.FG} ↦
-    A.1.restrictScalars ℤ) A hx
+    A.val.restrictScalars ℤ) A hx
 
 lemma directed_restrictScalars :
-    Directed (· ≤ ·) fun A : {A : Subalgebra k K // A.FG} ↦ A.1.restrictScalars ℤ :=
-  Monotone.directed_le fun A B h _ hx ↦ (show A.1 ≤ B.1 from h) hx
+    Directed (· ≤ ·) fun A : {A : Subalgebra k K // A.FG} ↦ A.val.restrictScalars ℤ :=
+  Monotone.directed_le fun A B h _ hx ↦ (show A.val ≤ B.val from h) hx
 
 /-- (Implementation) The ring homomorphism out of `K` induced by a cocone. -/
 noncomputable def fgSubalgebraDescOf (s : Cocone (fgSubalgebraDiagramOf k K)) : K →+* s.pt :=
-  ((Subalgebra.iSupLift (fun A : {A : Subalgebra k K // A.FG} ↦ A.1.restrictScalars ℤ)
+  ((Subalgebra.iSupLift (fun A : {A : Subalgebra k K // A.FG} ↦ A.val.restrictScalars ℤ)
       (directed_restrictScalars k K)
       (fun A ↦ by exact (s.ι.app A).hom.toIntAlgHom)
       (fun A B h ↦ AlgHom.ext fun x ↦
@@ -319,10 +319,10 @@ noncomputable def fgSubalgebraDescOf (s : Cocone (fgSubalgebraDiagramOf k K)) : 
       ⊤ (iSup_restrictScalars_fg k K).ge).comp Subalgebra.topEquiv.symm.toAlgHom).toRingHom
 
 lemma fgSubalgebraDescOf_val (s : Cocone (fgSubalgebraDiagramOf k K))
-    (A : {A : Subalgebra k K // A.FG}) (x : A.1) :
-    fgSubalgebraDescOf k K s (A.1.val x) = (s.ι.app A).hom x := by
-  have h : Subalgebra.topEquiv.symm.toAlgHom (A.1.val x)
-      = Subalgebra.inclusion (le_top : A.1.restrictScalars ℤ ≤ ⊤) x := Subtype.ext rfl
+    (A : {A : Subalgebra k K // A.FG}) (x : A.val) :
+    fgSubalgebraDescOf k K s (A.val.val x) = (s.ι.app A).hom x := by
+  have h : Subalgebra.topEquiv.symm.toAlgHom (A.val.val x)
+      = Subalgebra.inclusion (le_top : A.val.restrictScalars ℤ ≤ ⊤) x := Subtype.ext rfl
   simp only [fgSubalgebraDescOf, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, AlgHom.comp_apply, h,
     Subalgebra.iSupLift_inclusion]
   rfl

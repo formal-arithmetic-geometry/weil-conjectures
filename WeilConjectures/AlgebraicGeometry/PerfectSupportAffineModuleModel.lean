@@ -46,9 +46,9 @@ private theorem affineSheafification_preservesFiniteLimits
     intro V s t h
     apply Subtype.ext
     funext x
-    apply IsLocalizedModule.map_injective x.1.asIdeal.primeCompl
-      (LocalizedModule.mkLinearMap x.1.asIdeal.primeCompl M)
-      (LocalizedModule.mkLinearMap x.1.asIdeal.primeCompl N)
+    apply IsLocalizedModule.map_injective x.val.asIdeal.primeCompl
+      (LocalizedModule.mkLinearMap x.val.asIdeal.primeCompl M)
+      (LocalizedModule.mkLinearMap x.val.asIdeal.primeCompl N)
       g.hom ((ModuleCat.mono_iff_injective g).mp inferInstance)
     exact congrArg (fun z ↦ z.val x) h⟩
   let : T.PreservesHomology :=

@@ -144,8 +144,8 @@ An `S`-morphism `φ : T' ⟶ T` acts by pulling back the ideal sheaf along the b
 `X_{T'} ⟶ X_T`. -/
 noncomputable def hilbertPresheaf (f : X ⟶ S) (d : ℕ) : (Over S)ᵒᵖ ⥤ Type u where
   obj T := { I : (Limits.pullback f T.unop.hom).IdealSheafData // IsHilbertSubscheme f d T.unop I }
-  map φ := TypeCat.ofHom fun I ↦ ⟨I.1.comap (baseChangeMap f φ.unop),
-    IsHilbertSubscheme.comap φ.unop I.2⟩
+  map φ := TypeCat.ofHom fun I ↦ ⟨I.val.comap (baseChangeMap f φ.unop),
+    IsHilbertSubscheme.comap φ.unop I.property⟩
   map_id T := congrArg TypeCat.ofHom (funext fun I ↦ Subtype.ext (by
     simp [baseChangeMap_id, Scheme.IdealSheafData.comap_id]))
   map_comp φ ψ := congrArg TypeCat.ofHom (funext fun I ↦ Subtype.ext (by
@@ -162,16 +162,16 @@ theorem isSheaf_hilbertPresheaf (f : X ⟶ S) (d : ℕ) :
   intro T R hR x hx
   -- the covering family of `T.left` underlying `R`
   let ι := { p : Σ Y : Over S, Y ⟶ T // R p.2 }
-  let g : ∀ i : ι, i.1.1.left ⟶ T.left := fun i ↦ i.1.2.left
+  let g : ∀ i : ι, i.val.1.left ⟶ T.left := fun i ↦ i.val.2.left
   have hg : Sieve.ofArrows _ g ∈ Scheme.fpqcTopology T.left := by
     refine Scheme.fpqcTopology.superset_covering ?_
       (Scheme.fppfTopology_le_fpqcTopology _ ((GrothendieckTopology.mem_over_iff _ _).1 hR))
     rintro Y h ⟨Z, k, l, hk, rfl⟩
     exact (Sieve.mem_ofArrows_iff ..).mpr ⟨⟨⟨Z, k⟩, hk⟩, l, rfl⟩
-  let I : ∀ i : ι, (pullback f i.1.1.hom).IdealSheafData := fun i ↦ (x i.1.2 i.2).1
-  have hI (i : ι) : IsHilbertSubscheme f d i.1.1 (I i) := (x i.1.2 i.2).2
-  have hcompat : ∀ ⦃W : Scheme.{u}⦄ ⦃i j : ι⦄ (a : W ⟶ pullback f i.1.1.hom)
-      (b : W ⟶ pullback f j.1.1.hom), a ≫ baseChangeMap f i.1.2 = b ≫ baseChangeMap f j.1.2 →
+  let I : ∀ i : ι, (pullback f i.val.1.hom).IdealSheafData := fun i ↦ (x i.val.2 i.property).val
+  have hI (i : ι) : IsHilbertSubscheme f d i.val.1 (I i) := (x i.val.2 i.property).property
+  have hcompat : ∀ ⦃W : Scheme.{u}⦄ ⦃i j : ι⦄ (a : W ⟶ pullback f i.val.1.hom)
+      (b : W ⟶ pullback f j.val.1.hom), a ≫ baseChangeMap f i.val.2 = b ≫ baseChangeMap f j.val.2 →
       (I i).comap a = (I j).comap b := by
     intro W i j a b hab
     have hfst {Y Y' : Over S} (φ : Y ⟶ Y') :
@@ -180,22 +180,22 @@ theorem isSheaf_hilbertPresheaf (f : X ⟶ S) (d : ℕ) :
     have hsnd {Y Y' : Over S} (φ : Y ⟶ Y') :
         baseChangeMap f φ ≫ pullback.snd f Y'.hom = pullback.snd f Y.hom ≫ φ.left :=
       pullback.lift_snd _ _ _
-    have hab₁ : a ≫ pullback.fst f i.1.1.hom = b ≫ pullback.fst f j.1.1.hom := by
+    have hab₁ : a ≫ pullback.fst f i.val.1.hom = b ≫ pullback.fst f j.val.1.hom := by
       simpa only [Category.assoc, hfst] using congrArg (· ≫ pullback.fst f T.hom) hab
-    have hab₂ : (a ≫ pullback.snd f i.1.1.hom) ≫ i.1.2.left =
-        (b ≫ pullback.snd f j.1.1.hom) ≫ j.1.2.left := by
+    have hab₂ : (a ≫ pullback.snd f i.val.1.hom) ≫ i.val.2.left =
+        (b ≫ pullback.snd f j.val.1.hom) ≫ j.val.2.left := by
       simpa only [Category.assoc, hsnd] using congrArg (· ≫ pullback.snd f T.hom) hab
-    have hW : (a ≫ pullback.snd f i.1.1.hom) ≫ i.1.1.hom =
-        (b ≫ pullback.snd f j.1.1.hom) ≫ j.1.1.hom := by
+    have hW : (a ≫ pullback.snd f i.val.1.hom) ≫ i.val.1.hom =
+        (b ≫ pullback.snd f j.val.1.hom) ≫ j.val.1.hom := by
       simpa only [Category.assoc, Over.w] using congrArg (· ≫ T.hom) hab₂
-    let Z : Over S := Over.mk ((a ≫ pullback.snd f i.1.1.hom) ≫ i.1.1.hom)
-    let g₁ : Z ⟶ i.1.1 := Over.homMk (a ≫ pullback.snd f i.1.1.hom)
-    let g₂ : Z ⟶ j.1.1 := Over.homMk (b ≫ pullback.snd f j.1.1.hom) hW.symm
-    have hcomm : g₁ ≫ i.1.2 = g₂ ≫ j.1.2 := by
+    let Z : Over S := Over.mk ((a ≫ pullback.snd f i.val.1.hom) ≫ i.val.1.hom)
+    let g₁ : Z ⟶ i.val.1 := Over.homMk (a ≫ pullback.snd f i.val.1.hom)
+    let g₂ : Z ⟶ j.val.1 := Over.homMk (b ≫ pullback.snd f j.val.1.hom) hW.symm
+    have hcomm : g₁ ≫ i.val.2 = g₂ ≫ j.val.2 := by
       ext
       exact hab₂
-    have key := congrArg Subtype.val (hx g₁ g₂ i.2 j.2 hcomm)
-    let s : W ⟶ pullback f Z.hom := pullback.lift (a ≫ pullback.fst f i.1.1.hom) (𝟙 W) (by
+    have key := congrArg Subtype.val (hx g₁ g₂ i.property j.property hcomm)
+    let s : W ⟶ pullback f Z.hom := pullback.lift (a ≫ pullback.fst f i.val.1.hom) (𝟙 W) (by
       simp [Z, pullback.condition])
     have hs₁ : s ≫ baseChangeMap f g₁ = a := by
       apply pullback.hom_ext
@@ -212,13 +212,13 @@ theorem isSheaf_hilbertPresheaf (f : X ⟶ S) (d : ℕ) :
     rw [← hs₁, ← hs₂, Scheme.IdealSheafData.comap_comp, Scheme.IdealSheafData.comap_comp]
     exact congrArg (Scheme.IdealSheafData.comap · s) key
   obtain ⟨J, hJ, hfin, hflat, hfp, hdeg, huniq⟩ := isSheaf_fpqc_finiteLocallyFreeSubscheme g hg
-    (pullback.snd f T.hom) d (fun i ↦ baseChangeMap f i.1.2) (fun i ↦ pullback.snd f i.1.1.hom)
-    (fun i ↦ isPullback_baseChangeMap f i.1.2) I (fun i ↦ (hI i).1) (fun i ↦ (hI i).2.1)
+    (pullback.snd f T.hom) d (fun i ↦ baseChangeMap f i.val.2) (fun i ↦ pullback.snd f i.val.1.hom)
+    (fun i ↦ isPullback_baseChangeMap f i.val.2) I (fun i ↦ (hI i).1) (fun i ↦ (hI i).2.1)
     (fun i ↦ (hI i).2.2.1) (fun i ↦ (hI i).2.2.2) hcompat
   refine ⟨⟨J, hfin, hflat, hfp, hdeg⟩, fun Y h hh ↦ Subtype.ext (hJ ⟨⟨Y, h⟩, hh⟩), ?_⟩
   intro y hy
   refine Subtype.ext (huniq _ fun i ↦ ?_)
-  exact congrArg Subtype.val (hy i.1.2 i.2)
+  exact congrArg Subtype.val (hy i.val.2 i.property)
 
 /-- The Hilbert functor is a Zariski sheaf, since it is an fppf sheaf and Zariski coverings are
 fppf coverings. -/

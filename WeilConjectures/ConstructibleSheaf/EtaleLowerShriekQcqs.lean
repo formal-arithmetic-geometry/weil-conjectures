@@ -40,7 +40,7 @@ theorem isConstructibleSheaf_lowerShriekUnit_of_isAffine_of_cover {Y : Scheme.{u
     have h0 : U 0 = ⊤ := by
       rw [← hcov]
       exact le_antisymm (le_iSup U 0) (iSup_le fun i ↦ by
-        rw [(Fin.ext (by have := i.2; omega) : i = 0)])
+        rw [(Fin.ext (by have := i.isLt; omega) : i = 0)])
     have : IsAffine V := by
       have := hU 0
       rw [h0] at this
@@ -79,18 +79,18 @@ theorem isConstructibleSheaf_lowerShriekUnit_of_isAffine {Y : Scheme.{u}} [IsAff
   classical
   have : CompactSpace V := QuasiCompact.compactSpace_of_compactSpace v
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun U : V.affineOpens ↦ (U : Set V))
-    (fun U ↦ U.1.isOpen) (by
+    (fun U ↦ U.val.isOpen) (by
       intro x _
       have : x ∈ (⨆ i : V.affineOpens, (i : V.Opens)) := by
         rw [iSup_affineOpens_eq_top]; trivial
       simpa [TopologicalSpace.Opens.mem_iSup] using this)
   let U : Fin (s.card + 1) → V.Opens :=
-    Fin.cons ⊥ fun i ↦ (s.equivFin.symm i).1.1
+    Fin.cons ⊥ fun i ↦ (s.equivFin.symm i).val.val
   refine isConstructibleSheaf_lowerShriekUnit_of_isAffine_of_cover s.card v U
     (fun i ↦ ?_) ?_
   · induction i using Fin.cases with
     | zero => exact isAffineOpen_bot V
-    | succ i => exact (s.equivFin.symm i).1.2
+    | succ i => exact (s.equivFin.symm i).val.property
   · refine eq_top_iff.mpr fun x _ ↦ ?_
     obtain ⟨W, hW, hx⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ x))
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨(s.equivFin ⟨W, hW⟩).succ, by simpa [U] using hx⟩
@@ -126,7 +126,7 @@ theorem isConstructibleSheaf_lowerShriekUnit_of_cover_of_isAffine (n : ℕ) :
     have h0 : W 0 = ⊤ := by
       rw [← hcov]
       exact le_antisymm (le_iSup W 0) (iSup_le fun i ↦ by
-        rw [(Fin.ext (by have := i.2; omega) : i = 0)])
+        rw [(Fin.ext (by have := i.isLt; omega) : i = 0)])
     have : IsAffine X := by
       have := hW 0
       rw [h0] at this
@@ -172,16 +172,16 @@ theorem isConstructibleSheaf_lowerShriekUnit_of_isAffine_source {X : Scheme.{u}}
     [IsAffine U] : IsConstructibleSheaf (Etale.lowerShriekUnit (Λ := Λ) v inferInstance) := by
   classical
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun U : X.affineOpens ↦ (U : Set X))
-    (fun U ↦ U.1.isOpen) (by
+    (fun U ↦ U.val.isOpen) (by
       intro x _
       have : x ∈ (⨆ i : X.affineOpens, (i : X.Opens)) := by
         rw [iSup_affineOpens_eq_top]; trivial
       simpa [TopologicalSpace.Opens.mem_iSup] using this)
-  let W : Fin (s.card + 1) → X.Opens := Fin.cons ⊥ fun i ↦ (s.equivFin.symm i).1.1
+  let W : Fin (s.card + 1) → X.Opens := Fin.cons ⊥ fun i ↦ (s.equivFin.symm i).val.val
   refine isConstructibleSheaf_lowerShriekUnit_of_cover_of_isAffine s.card W (fun i ↦ ?_) ?_ v
   · induction i using Fin.cases with
     | zero => exact isAffineOpen_bot X
-    | succ i => exact (s.equivFin.symm i).1.2
+    | succ i => exact (s.equivFin.symm i).val.property
   · refine eq_top_iff.mpr fun x _ ↦ ?_
     obtain ⟨V, hV, hx⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ x))
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨(s.equivFin ⟨V, hV⟩).succ, by simpa [W] using hx⟩

@@ -116,8 +116,10 @@ noncomputable def derivedEquivCondensedSingleGeometricFiberPullbackIso (H : Adic
           ((adicSheafEquivCondensedMod l X).functor.obj H)) :=
   (ProEtaleWeilSheaf.singleFunctorCompDerivedEquivCondensedIso k₀ l X 0).app
       ((ProEtaleWeilSheaf.geometricFiberPullback k₀ l X).obj H) ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso
-      ((ProEtaleWeilSheaf.geometricFiberPullbackCompToCondensedIso k₀ l X).app H) ≪≫
+    (by
+      simp only [Functor.comp_obj]
+      exact (DerivedCategory.singleFunctor _ 0).mapIso
+        ((ProEtaleWeilSheaf.geometricFiberPullbackCompToCondensedIso k₀ l X).app H)) ≪≫
     ((geometricFiberWeilLowerStar (Profinite.padicAlgClRingObj l)
       (X ↘ Spec (CommRingCat.of k₀))).mapDerivedCategorySingleFunctor 0).symm.app
         ((adicSheafEquivCondensedMod l X).functor.obj H)

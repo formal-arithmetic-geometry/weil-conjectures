@@ -53,31 +53,31 @@ theorem ideal_power_evaluation_eventually_zero
   obtain ⟨S, hfin, hcover⟩ :=
     isCompact_and_isOpen_iff_finite_and_eq_biUnion_affineOpens.mp
       ⟨isCompact_univ (X := X), isOpen_univ⟩
-  have hcover' : (⨆ V : S, V.1.1) = ⊤ := by
+  have hcover' : (⨆ V : S, V.val.val) = ⊤ := by
     ext x
     simpa using (Set.ext_iff.mp hcover x).symm
   have hlocal (V : S) :=
-    ideal_power_evaluation_affine_eventually_zero ι F U one r hU hone hr V.1 n φ hφ
+    ideal_power_evaluation_affine_eventually_zero ι F U one r hU hone hr V.val n φ hφ
   choose k hk hzero using hlocal
   have := hfin.to_subtype
   let := Fintype.ofFinite S
   let m := max n (Finset.univ.sup k)
   have hnm : n ≤ m := le_max_left _ _
   refine ⟨m, hnm, ?_⟩
-  apply (glue_sheaves_of_modules X.toRingedSpace S (fun V ↦ V.1.1) hcover').2.1
+  apply (glue_sheaves_of_modules X.toRingedSpace S (fun V ↦ V.val.val) hcover').2.1
   intro V
   have hkm : k V ≤ m := (Finset.le_sup (Finset.mem_univ V)).trans (le_max_right _ _)
   have : Mono (idealSheafPower ι n).2 := formalPolynomial_power_mono ι n
   have hcomp : r (k V) m hkm ≫ r n (k V) (hk V) = r n m hnm := by
     apply (cancel_mono (idealSheafPower ι n).2).mp
     rw [Category.assoc, hr, hr, hr]
-  have hz : (r n m hnm ≫ φ).over V.1.1 = 0 := by
+  have hz : (r n m hnm ≫ φ).over V.val.val = 0 := by
     rw [← hcomp, Category.assoc]
-    change (SheafOfModules.overFunctor X.ringCatSheaf V.1.1).map
+    change (SheafOfModules.overFunctor X.ringCatSheaf V.val.val).map
       (r (k V) m hkm ≫ (r n (k V) (hk V) ≫ φ)) = 0
     rw [Functor.map_comp]
-    change (r (k V) m hkm).over V.1.1 ≫
-      (r n (k V) (hk V) ≫ φ).over V.1.1 = 0
+    change (r (k V) m hkm).over V.val.val ≫
+      (r n (k V) (hk V) ≫ φ).over V.val.val = 0
     rw [hzero V, comp_zero]
   simpa using hz
 

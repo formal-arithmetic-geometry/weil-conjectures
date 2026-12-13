@@ -67,7 +67,7 @@ theorem exists_isConstructibleSheaf_isPullback_of_isLimit {I : Type u} [Preorder
   have : QuasiSeparatedSpace Y₀ := quasiSeparatedSpace_of_quasiSeparated p
   obtain ⟨i, F', hF', e⟩ := Scheme.exists_constructible_limit_descent_general
     (baseChangeIciDiagram D l p) (baseChangeIciCone H) (isLimitBaseChangeIciCone hc H) Λ F
-  exact ⟨i.1, _, _, _, F', isPullback_baseChangeIciCone H (op i),
+  exact ⟨i.val, _, _, _, F', isPullback_baseChangeIciCone H (op i),
     MorphismProperty.pullback_snd _ _ hp, hF', e⟩
 
 /-- **Proper direct images over an affine base over a field.** Let `Λ` be a finite ring killed
@@ -102,10 +102,10 @@ theorem hasConstructibleDirectImages_of_isProper_of_isNoetherian {k : Type u} [F
     [HasInvertibleExponent Λ (Spec (.of k))] {Y S : Scheme.{u}} [IsNoetherian S]
     (aS : S ⟶ Spec (.of k)) (b : Y ⟶ S) [IsProper b] :
     HasConstructibleDirectImages Λ b :=
-  HasConstructibleDirectImages.of_iSup_eq_top b (fun U : S.affineOpens ↦ U.1)
+  HasConstructibleDirectImages.of_iSup_eq_top b (fun U : S.affineOpens ↦ U.val)
     (iSup_affineOpens_eq_top S) fun U ↦
-      have : IsAffine U.1 := U.2
-      hasConstructibleDirectImages_of_isProper_of_isAffine (U.1.ι ≫ aS) (b ∣_ U.1)
+      have : IsAffine U.val := U.property
+      hasConstructibleDirectImages_of_isProper_of_isAffine (U.val.ι ≫ aS) (b ∣_ U.val)
 
 end Etale
 

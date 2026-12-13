@@ -191,7 +191,11 @@ theorem coefficientComparison_injectiveAcyclic (X : Scheme.{u})
   have : Φa.PreservesHomology := {}
   have : PreservesFiniteColimits V := (moduleSheaves_colimits_forgetful _).2.2.1
   have : V.PreservesHomology := {}
+  have : V.PreservesZeroMorphisms := inferInstance
+  have : eE.inverse.PreservesZeroMorphisms := eE.inverse.preservesZeroMorphisms_of_full
   let Φ := V ⋙ eE.inverse ⋙ Φa
+  have : Φ.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_comp V (eE.inverse ⋙ Φa)
   have : Φ.Additive := Functor.additive_of_preserves_binary_products Φ
   have : Φ.PreservesHomology := {}
   rw [← S.exact_map_iff_of_faithful Φ]

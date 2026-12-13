@@ -111,7 +111,7 @@ private theorem regular_completion_of_surjective
     exact (he (algebraMap A Ahat a)).trans (DFunLike.congr_fun hcomm a)
   let : Algebra B (TensorProduct A Ahat B) := Algebra.TensorProduct.rightAlgebra
   let eB : TensorProduct A Ahat B ≃ₐ[B] Bhat :=
-    { eTotal with commutes' := hTotal }
+    .ofCommutes eTotal hTotal
   -- The B-algebra equivalence identifies includeRight with the completion map.
   have hbase := RingHom.regular_base_change (R' := B) hreg
   exact regular_of_algEquiv eB hbase

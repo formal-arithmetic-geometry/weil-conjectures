@@ -271,8 +271,8 @@ private theorem openProjectionInverse_preserved
         Prod.mkHom (U'.map q.1) (U'.map q.2) =
       Prod.mkHom (𝟙 ((V Q.X).obj K)) ((c.directAdjunction Q.f).left.hom.app N) ≫ m' := by
     apply Prod.hom_ext
-    · simpa only [prod_comp_fst, Category.id_comp, Category.assoc] using hu
-    · simpa only [prod_comp_snd, Category.assoc] using hv
+    · simpa only [prod_comp, Category.id_comp, Category.assoc] using hu
+    · simpa only [prod_comp, Category.assoc] using hv
   have ht : (V Q.X).map τ ≫
       (c.directAdjunction Q.i).left.hom.app (((T Q.Z).obj (J.obj K)).obj L) ≫
         U'.map y.hom = x.hom ≫ τ' := by

@@ -183,8 +183,8 @@ theorem indConstructible_filteredColimits_and_sums
       intro C hC
       exact hff.1 ⟨C, hC⟩
     let : IsNoetherian X := {}
-    have hcoeff := (coefficientHeart_closure ℓ (Profinite.padicSubfieldCondensedRing ℓ E.1)
-      (Or.inl ⟨E.1, inferInstance, rfl⟩)).2 X
+    have hcoeff := (coefficientHeart_closure ℓ (Profinite.padicSubfieldCondensedRing ℓ E.val)
+      (Or.inl ⟨E.val, inferInstance, rfl⟩)).2 X
     let := hcoeff.2.2.2.1.some
     let := hcoeff.2.2.2.2.2.1
     exact ind_coproduct P hfp

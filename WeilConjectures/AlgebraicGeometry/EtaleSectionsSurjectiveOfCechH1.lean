@@ -105,7 +105,7 @@ theorem surjective_sections_of_cech_h1_vanishing
   have hR : R ∈ X.smallEtaleTopology U := Presheaf.imageSieve_mem _ S.g.hom s
   let I := Σ V : X.Etale, { f : V ⟶ U // R f }
   let V : I → X.Etale := fun i ↦ i.1
-  let f : ∀ i : I, V i ⟶ U := fun i ↦ i.2.1
+  let f : ∀ i : I, V i ⟶ U := fun i ↦ i.2.val
   have hcov : Sieve.ofArrows V f ∈ X.smallEtaleTopology U := by
     apply X.smallEtaleTopology.superset_covering _ hR
     intro Y g hg
@@ -115,7 +115,7 @@ theorem surjective_sections_of_cech_h1_vanishing
       S.g.hom.app _ t = S.X₃.obj.map (g k).op s := by
     intro k
     obtain ⟨i, a, ha⟩ := href k
-    obtain ⟨t, ht⟩ := i.2.2
+    obtain ⟨t, ht⟩ := i.2.property
     refine ⟨S.X₂.obj.map a.op t, ?_⟩
     rw [NatTrans.naturality_apply, ht, ← ConcreteCategory.comp_apply,
       ← Functor.map_comp, ← op_comp, ha]

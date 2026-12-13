@@ -31,30 +31,30 @@ namespace AlgebraicGeometry
 01HV, 0BQZ). -/
 theorem affine_finite_free_coefficient_comparisons
     {Y : Scheme.{u}} (U : Y.affineOpens)
-    (K : ChainComplex (ModuleCat.{u} Γ(Y, U.1)) ℕ)
-    (hfree : ∀ q : ℕ, Module.Free Γ(Y, U.1) (K.X q))
-    (hfinite : ∀ q : ℕ, Module.Finite Γ(Y, U.1) (K.X q)) :
-    let A := (Γ(Y, U.1) : Type u)
-    let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+    (K : ChainComplex (ModuleCat.{u} Γ(Y, U.val)) ℕ)
+    (hfree : ∀ q : ℕ, Module.Free Γ(Y, U.val) (K.X q))
+    (hfinite : ∀ q : ℕ, Module.Finite Γ(Y, U.val) (K.X q)) :
+    let A := (Γ(Y, U.val) : Type u)
+    let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
     ∃ e : ∀ (q : ℕ) (N : ModuleCat.{u} A),
-        SheafOfModules.homObj (R := U.1.toScheme.toRingedSpace.sheaf)
+        SheafOfModules.homObj (R := U.val.toScheme.toRingedSpace.sheaf)
           (T.obj (K.X q)) (T.obj N) ≅ T.obj (ModuleCat.of A (K.X q ⟶ N)),
       (∀ (q : ℕ) (N : ModuleCat.{u} A),
-        SheafOfModules.homObjMap (R := U.1.toScheme.toRingedSpace.sheaf)
+        SheafOfModules.homObjMap (R := U.val.toScheme.toRingedSpace.sheaf)
           (T.map (K.d (q + 1) q)) (𝟙 (T.obj N)) ≫ (e (q + 1) N).hom =
         (e q N).hom ≫ T.map (ModuleCat.ofHom (Linear.leftComp A N (K.d (q + 1) q)))) ∧
       (∀ (q : ℕ) (N N' : ModuleCat.{u} A) (g : N ⟶ N'),
-        SheafOfModules.homObjMap (R := U.1.toScheme.toRingedSpace.sheaf)
+        SheafOfModules.homObjMap (R := U.val.toScheme.toRingedSpace.sheaf)
           (𝟙 (T.obj (K.X q))) (T.map g) ≫ (e q N').hom =
         (e q N).hom ≫ T.map (ModuleCat.ofHom (Linear.rightComp A (K.X q) g))) := by
   classical
   dsimp only
-  let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+  let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
   have hT : T.Additive := by
-    have : (Scheme.Modules.restrictFunctor U.2.isoSpec.hom).Additive := ⟨by intros; rfl⟩
+    have : (Scheme.Modules.restrictFunctor U.property.isoSpec.hom).Additive := ⟨by intros; rfl⟩
     infer_instance
   obtain ⟨c, hpre, hpost, hunit⟩ := exists_affine_hom_comparison_maps U
-  have hc (q : ℕ) (N : ModuleCat.{u} Γ(Y, U.1)) : IsIso (c (K.X q) N) := by
+  have hc (q : ℕ) (N : ModuleCat.{u} Γ(Y, U.val)) : IsIso (c (K.X q) N) := by
     have := hfree q
     have := hfinite q
     exact affine_hom_comparison_isIso_of_finite_free U T hT c hpre hunit (K.X q) N

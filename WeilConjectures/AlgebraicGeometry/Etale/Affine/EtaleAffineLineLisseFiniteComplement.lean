@@ -58,7 +58,7 @@ theorem exists_dense_affine_open_lisse_finite_complement
       (U'.ι ≫ a) U.ι ?_ F
     rw [Scheme.Opens.range_ι]
     rintro _ ⟨x, rfl⟩
-    exact x.2
+    exact x.property
   exact Scheme.IsFiniteLocallyConstantSheaf.of_iso
     ((Etale.upperStarComp (ModuleCat.{u + 1} Λ) U'.ι a).app F)
 

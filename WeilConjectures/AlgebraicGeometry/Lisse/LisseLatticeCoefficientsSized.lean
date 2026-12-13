@@ -92,7 +92,7 @@ def lisseIntegerToFieldSized (l : ℕ) [Fact l.Prime] (E : Type (u + 1)) [Field 
   ⟨{ app := fun _ ↦ CommRingCat.ofHom
        (ULift.ringEquiv.symm.toRingHom.comp
          (((Padic.coefficientExtensionIntegers l E).subtype.compLeftContinuous _
-           continuous_subtype_val).comp ULift.ringEquiv.toRingHom))
+           continuous_subtypeVal).comp ULift.ringEquiv.toRingHom))
      naturality := fun _ _ _ ↦ rfl }⟩
 
 /-- The constant integral section, in the same topology as the coefficient sheaf. -/

@@ -472,6 +472,8 @@ lemma Etale.mem_iSup_range_sheafFiber_map_upperStar {S X : Scheme.{u}} (p : X �
     y ∈ ⨆ i, LinearMap.range
       ((X.uliftPointSmallEtale x).sheafFiber.map (((p)^*[ModuleCat.{u + 1} Λ]).map (τ i))).hom := by
   have : ∀ Z : Scheme.{u}, LocallySmall.{u + 1} Z.Etale := fun _ ↦ locallySmall_max.{u + 1, u}
+  have : HasColimitsOfShape (Discrete I) (Sheaf S.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
+    Sheaf.instHasColimitsOfShape
   let σ : ∐ M ⟶ N := Sigma.desc τ
   -- `σ` is an epimorphism, since it is surjective on all stalks
   have hepi : ∀ s : S, Epi ((S.uliftPointSmallEtale s).sheafFiber.map σ) := fun s ↦ by

@@ -94,46 +94,46 @@ private theorem affine_sections_flat_of_flat_stalks {X : Scheme.{u}} (G : X.Modu
     [G.IsQuasicoherent] (U : X.affineOpens)
     (hf : ∀ x : X, Module.Flat (X.presheaf.stalk x)
       ((RingedSpace.moduleStalkFunctor X.toRingedSpace x).obj G)) :
-    Module.Flat Γ(X, U.1) Γ(G, U.1) := by
+    Module.Flat Γ(X, U.val) Γ(G, U.val) := by
   classical
-  let A := Γ(X, U.1)
-  let xp (P : Ideal A) [P.IsMaximal] : U.1 :=
-    U.2.isoSpec.inv ⟨P, inferInstance⟩
-  let L (P : Ideal A) [P.IsMaximal] := X.presheaf.stalk (xp P).1
+  let A := Γ(X, U.val)
+  let xp (P : Ideal A) [P.IsMaximal] : U.val :=
+    U.property.isoSpec.inv ⟨P, inferInstance⟩
+  let L (P : Ideal A) [P.IsMaximal] := X.presheaf.stalk (xp P).val
   let (P : Ideal A) [P.IsMaximal] : Algebra A (L P) :=
     TopCat.Presheaf.algebra_section_stalk X.presheaf (xp P)
   have hloc (P : Ideal A) [P.IsMaximal] : IsLocalization P.primeCompl (L P) := by
-    have h : U.2.primeIdealOf (xp P) = ⟨P, inferInstance⟩ := by
-      change U.2.isoSpec.hom (U.2.isoSpec.inv ⟨P, inferInstance⟩) = _
-      rw [← Scheme.Hom.comp_apply, U.2.isoSpec.inv_hom_id]
+    have h : U.property.primeIdealOf (xp P) = ⟨P, inferInstance⟩ := by
+      change U.property.isoSpec.hom (U.property.isoSpec.inv ⟨P, inferInstance⟩) = _
+      rw [← Scheme.Hom.comp_apply, U.property.isoSpec.inv_hom_id]
       rfl
-    have := U.2.isLocalization_stalk (xp P)
+    have := U.property.isLocalization_stalk (xp P)
     simpa only [h] using this
-  let T (P : Ideal A) [P.IsMaximal] := TensorProduct A (L P) Γ(G, U.1)
+  let T (P : Ideal A) [P.IsMaximal] := TensorProduct A (L P) Γ(G, U.val)
   have hlocal : ∀ (P : Ideal A) [P.IsMaximal],
-      IsLocalizedModule.AtPrime P (TensorProduct.mk A (L P) Γ(G, U.1) 1) := by
+      IsLocalizedModule.AtPrime P (TensorProduct.mk A (L P) Γ(G, U.val) 1) := by
     intro P _
     have := hloc P
     infer_instance
-  apply @Module.flat_of_isLocalized_maximal A A _ _ _ Γ(G, U.1) _ _ _ _ T
-    _ _ _ _ (fun P _ ↦ TensorProduct.mk A (L P) Γ(G, U.1) 1) hlocal
+  apply @Module.flat_of_isLocalized_maximal A A _ _ _ Γ(G, U.val) _ _ _ _ T
+    _ _ _ _ (fun P _ ↦ TensorProduct.mk A (L P) Γ(G, U.val) 1) hlocal
   intro P hP
   have := hloc P
-  have hid : ((𝟙 X : X ⟶ X).appLE U.1 U.1 (le_rfl)).hom =
-      RingHom.id Γ(X, U.1) := by
+  have hid : ((𝟙 X : X ⟶ X).appLE U.val U.val (le_rfl)).hom =
+      RingHom.id Γ(X, U.val) := by
     simp only [Scheme.Hom.appLE, Scheme.Hom.id_base, Scheme.Hom.id_app,
       homOfLE_refl, op_id, Category.id_comp]
-    exact congrArg CommRingCat.Hom.hom (X.presheaf.map_id (Opposite.op U.1))
-  have hmod : Module.compHom Γ(G, U.1)
-      ((𝟙 X : X ⟶ X).appLE U.1 U.1 (le_rfl)).hom =
-      (inferInstance : Module Γ(X, U.1) Γ(G, U.1)) := by
+    exact congrArg CommRingCat.Hom.hom (X.presheaf.map_id (Opposite.op U.val))
+  have hmod : Module.compHom Γ(G, U.val)
+      ((𝟙 X : X ⟶ X).appLE U.val U.val (le_rfl)).hom =
+      (inferInstance : Module Γ(X, U.val) Γ(G, U.val)) := by
     rw [hid]
     rfl
   have he := AlgebraicGeometry.affine_sections_stalk_tensor_presentation G U
-    (xp P).1 (xp P).2
+    (xp P).val (xp P).property
   rw [hmod] at he
   obtain ⟨e⟩ := he
-  have := hf (xp P).1
+  have := hf (xp P).val
   have : Module.Flat (L P) (T P) := Module.Flat.of_linearEquiv e
   have : Module.Flat A (L P) := IsLocalization.flat (L P) P.primeCompl
   exact Module.Flat.trans A (L P) (T P)
@@ -189,14 +189,14 @@ theorem isFlatOver_opcycles_zero_of_quasiIso {X : Scheme.{u}}
     exact Module.Flat.of_linearEquiv i.toLinearEquiv.symm
   have : (Q.opcycles 0).IsQuasicoherent := hqcO
   intro V U hUV
-  let f := ((𝟙 X : X ⟶ X).appLE V.1 U.1 hUV).hom
+  let f := ((𝟙 X : X ⟶ X).appLE V.val U.val hUV).hom
   let := f.toAlgebra
-  have : Module.Flat Γ(X, V.1) Γ(X, U.1) :=
+  have : Module.Flat Γ(X, V.val) Γ(X, U.val) :=
     HasRingHomProperty.appLE @Flat (𝟙 X) inferInstance V U hUV
   have := affine_sections_flat_of_flat_stalks (Q.opcycles 0) U hs
-  let : Module Γ(X, V.1) Γ(Q.opcycles 0, U.1) := Module.compHom _ f
-  have : IsScalarTower Γ(X, V.1) Γ(X, U.1) Γ(Q.opcycles 0, U.1) :=
+  let : Module Γ(X, V.val) Γ(Q.opcycles 0, U.val) := Module.compHom _ f
+  have : IsScalarTower Γ(X, V.val) Γ(X, U.val) Γ(Q.opcycles 0, U.val) :=
     ⟨fun a b m ↦ mul_smul _ _ _⟩
-  exact Module.Flat.trans Γ(X, V.1) Γ(X, U.1) Γ(Q.opcycles 0, U.1)
+  exact Module.Flat.trans Γ(X, V.val) Γ(X, U.val) Γ(Q.opcycles 0, U.val)
 
 end AlgebraicGeometry.Scheme.Modules

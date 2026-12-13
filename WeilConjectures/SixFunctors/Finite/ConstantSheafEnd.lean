@@ -57,10 +57,10 @@ lemma Etale.sheafFiber_map_lowerStarConstantSheafEndOfOver_stalkRestrict {X Y : 
     (pointSmallEtale y).sheafFiber.map (lowerStarConstantSheafEndOfOver (Λ := Λ) f g h) ≫
         Etale.stalkRestrict (ModuleCat.{u + 1} Λ) f y t (𝟙_ _) =
       Etale.stalkRestrict (ModuleCat.{u + 1} Λ) f y
-          ⟨t.1 ≫ g, by rw [Category.assoc, h, t.2]⟩ (𝟙_ _) ≫
-        (pointSmallEtale (t.1 ≫ g)).sheafFiber.map
+          ⟨t.val ≫ g, by rw [Category.assoc, h, t.property]⟩ (𝟙_ _) ≫
+        (pointSmallEtale (t.val ≫ g)).sheafFiber.map
           (Functor.LaxMonoidal.ε (g)_*[ModuleCat.{u + 1} Λ]) ≫
-        Etale.stalkRestrict (ModuleCat.{u + 1} Λ) g (t.1 ≫ g) ⟨t.1, rfl⟩ (𝟙_ _) := by
+        Etale.stalkRestrict (ModuleCat.{u + 1} Λ) g (t.val ≫ g) ⟨t.val, rfl⟩ (𝟙_ _) := by
   rw [lowerStarConstantSheafEndOfOver_eq, Functor.map_comp, Category.assoc,
     Etale.sheafFiber_map_lowerStarComp_hom_app_stalkRestrict (ModuleCat.{u + 1} Λ) g f f h.symm
       y t, ← Category.assoc, ← Etale.stalkRestrict_naturality, Category.assoc]

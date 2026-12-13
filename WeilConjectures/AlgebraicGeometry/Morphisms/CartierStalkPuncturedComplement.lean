@@ -64,7 +64,7 @@ private theorem cartier_preimage_closedPoint
   have hI : I.IsInvertible := hJ.comap_of_flat (N.fromSpecStalk z)
   obtain ⟨U, hU, a, ha, hgen⟩ := hI (IsLocalRing.closedPoint R)
   have htop : U = ⟨⊤, isAffineOpen_top _⟩ :=
-    Subtype.ext ((IsLocalRing.closedPoint_mem_iff U.1).mp hU)
+    Subtype.ext ((IsLocalRing.closedPoint_mem_iff U.val).mp hU)
   subst U
   have hsupport : (I.support : Set (Spec R)) = (Spec R).zeroLocus ({a} : Set Γ(Spec R, ⊤)) := by
     have heq : I = IdealSheafData.ofIdealTop (Ideal.span {a}) :=

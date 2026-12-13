@@ -67,7 +67,7 @@ theorem exists_valuation_eq_exp_mul_of_forall_inertia (m : Ideal R) [m.IsMaximal
       rw [IntermediateField.adjoin_simple_le_iff, IntermediateField.mem_fixedField_iff]
       rintro _ ⟨n, rfl⟩
       exact (MulAction.stabilizer Gal(Ω/K) x).zpow_mem (hI σ hσ) n
-    exact (IntermediateField.mem_fixedField_iff _ _).1 (hle (y : L).2) σ
+    exact (IntermediateField.mem_fixedField_iff _ _).1 (hle (y : L).property) σ
       (Subgroup.mem_zpowers σ)
   set 𝔭 := Q.comap (integralClosureMap ψ)
   have he := ramificationIdx_comap_integralClosureMap_eq_one ψ Q m hI'

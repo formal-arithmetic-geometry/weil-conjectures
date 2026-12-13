@@ -38,8 +38,7 @@ private theorem resolution_triangle
   let eV : V ≅ W := Triangle.isoMk V W e₁ e₂ e₃ hf hg (by
     change V.mor₃ ≫ e₁.hom⟦(1 : ℤ)⟧' =
       e₃.hom ≫ e₃.inv ≫ V.mor₃ ≫ e₁.hom⟦(1 : ℤ)⟧'
-    simp only [Iso.hom_inv_id_assoc]
-    rfl)
+    simp only [Iso.hom_inv_id_assoc])
   exact ⟨δ, isomorphic_distinguished V (DerivedCategory.triangleOfSES_distinguished hS)
     W eV.symm⟩
 

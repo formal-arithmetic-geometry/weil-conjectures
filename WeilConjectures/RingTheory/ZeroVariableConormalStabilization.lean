@@ -157,7 +157,7 @@ private noncomputable def zeroCompCotangentEquiv
     rw [← h]
     simp [TensorProduct.smul_tmul']
   let e := ((Generators.Cotangent.exact Q.toGenerators G).splitInjectiveEquiv
-    (Generators.Cotangent.surjective_map_ofComp Q.toGenerators G) ⟨l, hl⟩).1
+    (Generators.Cotangent.surjective_map_ofComp Q.toGenerators G) ⟨l, hl⟩).val
   exact e.trans (LinearEquiv.prodCongr (_root_.TensorProduct.lid A G.toExtension.Cotangent)
     Q.cotangentEquiv)
 

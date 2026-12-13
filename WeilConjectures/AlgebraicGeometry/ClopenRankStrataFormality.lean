@@ -67,7 +67,7 @@ theorem clopenRankStrata_formality
         exact Finset.mem_image.mpr
           ⟨n.toNat, hfinite.mem_toFinset.mpr hmem, Int.toNat_of_nonneg hnonneg⟩
       have : IsEmpty (Scheme.Modules.exteriorRankOpen r n.toNat).toScheme :=
-        ⟨fun x => hnot ⟨x.1, x.2⟩⟩
+        ⟨fun x => hnot ⟨x.val, x.property⟩⟩
       exact F.map_isZero ((Scheme.Modules.pushforward
         (Scheme.Modules.exteriorRankOpen r n.toNat).ι).map_isZero
           (Scheme.Modules.isZero_of_isEmpty (E n.toNat)))

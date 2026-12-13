@@ -315,7 +315,7 @@ theorem res_integralPart_eq_zero (hH0 : Module.Finite k (⨅ x, O x : Subalgebra
   -- `V / (A + B)` is finite-dimensional
   have hsup : (⊤ : Submodule k 𝔸).AlmostLE (A ⊔ B) := by
     let ppV : 𝔸 →ₗ[k] Π₀ x, K ⧸ Subalgebra.toSubmodule (O x) :=
-      { toFun v := toDFinsupp O (v : P → K) v.2
+      { toFun v := toDFinsupp O (v : P → K) v.property
         map_add' v w := by ext x; simp [toDFinsupp_apply]
         map_smul' c v := by ext x; simp [toDFinsupp_apply] }
     have hppV : ∀ v x, ppV v x = Submodule.Quotient.mk ((v : P → K) x) := fun v x ↦

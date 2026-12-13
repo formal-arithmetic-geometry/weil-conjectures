@@ -82,7 +82,7 @@ def twistShiftIsoTensor (b : SpTowerShriek.Base l E) {X : Scheme.{u}} (c : Chern
     (WeilConjectures.coefficientSequenceTopology (Scheme.ProEt.topology X))
   let M := (b.tensorNormalization X).some
   let T : WeilConjectures.CoefficientTensorModels.{u + 1, u + 1, u, u + 2} _ _
-      (b.calculus X).closed := M.2 ▸ M.1.models
+      (b.calculus X).closed := M.property ▸ M.val.models
   T.mapDerivedCategoryShiftIsoTensor _ _ (lineModule l E c) t.equivalence.functor
     (eqToIso t.forward ≪≫
       SheafOfModules.siteSheafTensorRightIso (systemRing l E X) (lineModule l E c)) 2
@@ -92,10 +92,10 @@ def twistShiftIsoTensor (b : SpTowerShriek.Base l E) {X : Scheme.{u}} (c : Chern
 def tensorUnitIso (b : SpTowerShriek.Base l E) (S : Scheme.{u}) :
     (Functor.curry.obj (SpTowerShriek.tensor l E b S)).obj (unit S (Arings l E S)) ≅ 𝟭 _ :=
   let M := (b.tensorNormalization S).some
-  letI := M.1.closed.monoidal
-  (M.2 ▸ ((Functor.curry.obj (MonoidalCategory.tensor _)).mapIso
+  letI := M.val.closed.monoidal
+  (M.property ▸ ((Functor.curry.obj (MonoidalCategory.tensor _)).mapIso
       ((DerivedCategory.singleFunctorIsoCompQ _ 0).app _ ≪≫
-        (RingedSiteDualityModel.unitIso.{u + 1, u, u + 1, u + 2} M.1).symm) ≪≫
+        (RingedSiteDualityModel.unitIso.{u + 1, u, u + 1, u + 2} M.val).symm) ≪≫
       NatIso.ofComponents (fun K ↦ MonoidalCategoryStruct.leftUnitor K) fun f ↦ by simp) :
     (Functor.curry.obj (b.calculus S).closed.tensor).obj (unit S (Arings l E S)) ≅ 𝟭 _)
 

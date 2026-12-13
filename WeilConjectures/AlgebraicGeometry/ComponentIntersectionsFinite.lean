@@ -55,7 +55,7 @@ theorem component_intersections_finite (Y : Scheme.{u}) [IsLocallyNoetherian Y]
     have hd : topologicalKrullDim Z₁ ≤ 1 :=
       Topology.IsInducing.subtypeVal.topologicalKrullDim_le.trans h_dim
     let U : Set Z₁ := Subtype.val ⁻¹' Z₂ᶜ
-    have hU : IsOpen U := hc₂.isOpen_compl.preimage continuous_subtype_val
+    have hU : IsOpen U := hc₂.isOpen_compl.preimage continuous_subtypeVal
     have hUne : U.Nonempty := by
       by_contra hempty
       have hsub : Z₁ ⊆ Z₂ := by
@@ -71,7 +71,7 @@ theorem component_intersections_finite (Y : Scheme.{u}) [IsLocallyNoetherian Y]
     · intro y hy
       have hcy : IsClosed ({⟨y, hy.1⟩} : Set Z₁) :=
         hU.isClosed_singleton_of_mem_compl hd hUne (fun h ↦ h hy.2)
-      simpa using hc₁.isClosedMap_subtype_val _ hcy
+      simpa using hc₁.isClosedMap_subtypeVal _ hcy
   have hTfinite : T.Finite := by
     have hbig : (⋃ Z₁ ∈ irreducibleComponents Y, ⋃ Z₂ ∈ irreducibleComponents Y,
         ⋃ (_ : Z₁ ≠ Z₂), Z₁ ∩ Z₂).Finite :=

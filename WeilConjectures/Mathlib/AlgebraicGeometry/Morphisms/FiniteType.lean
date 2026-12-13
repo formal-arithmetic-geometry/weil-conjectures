@@ -146,8 +146,8 @@ theorem topologicalKrullDim_opens_eq {K : Type u} [Field K] {X : Scheme.{u}}
   refine le_antisymm (topologicalKrullDim_subspace_le X U) ?_
   calc topologicalKrullDim X ≤ topologicalKrullDim (V : Set X) := by
         refine topologicalKrullDim_le_of_iSup_eq_top
-          (fun W : {W : X.affineOpens // (W.1 : Set X).Nonempty} ↦ W.1.1) ?_ _ fun W ↦
-            (W.1.2.topologicalKrullDim_eq_of_isIntegral f hV W.2 ⟨x, hxV⟩).le
+          (fun W : {W : X.affineOpens // (W.val : Set X).Nonempty} ↦ W.val.val) ?_ _ fun W ↦
+            (W.val.property.topologicalKrullDim_eq_of_isIntegral f hV W.property ⟨x, hxV⟩).le
         refine eq_top_iff.mpr fun y _ ↦ ?_
         obtain ⟨_, ⟨W, hW, rfl⟩, hyW, -⟩ :=
           X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ y) isOpen_univ
@@ -194,18 +194,18 @@ theorem topologicalKrullDim_ne_top_of_compactSpace {K : Type u} [Field K] {X : S
     (f : X ⟶ Spec (.of K)) [LocallyOfFiniteType f] [CompactSpace X] :
     topologicalKrullDim X ≠ ⊤ := by
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun U : X.affineOpens ↦ (U : Set X))
-    (fun U ↦ U.1.isOpen) fun x _ ↦ by
+    (fun U ↦ U.val.isOpen) fun x _ ↦ by
       obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
         X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
       exact Set.mem_iUnion.mpr ⟨⟨U, hU⟩, hxU⟩
-  refine (lt_of_le_of_lt (topologicalKrullDim_le_of_iSup_eq_top (fun U : t ↦ U.1.1) ?_
-    (t.sup fun U ↦ topologicalKrullDim U.1) fun U ↦
-      Finset.le_sup (f := fun V : X.affineOpens ↦ topologicalKrullDim V.1) U.2) ?_).ne
+  refine (lt_of_le_of_lt (topologicalKrullDim_le_of_iSup_eq_top (fun U : t ↦ U.val.val) ?_
+    (t.sup fun U ↦ topologicalKrullDim U.val) fun U ↦
+      Finset.le_sup (f := fun V : X.affineOpens ↦ topologicalKrullDim V.val) U.property) ?_).ne
   · refine eq_top_iff.mpr fun x _ ↦ ?_
     obtain ⟨U, hU, hxU⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨U, hU⟩, hxU⟩
   · exact (Finset.sup_lt_iff bot_lt_top).mpr fun U _ ↦
-      (U.2.topologicalKrullDim_ne_top f).lt_top
+      (U.property.topologicalKrullDim_ne_top f).lt_top
 
 /-- A scheme which is quasi-compact and locally of finite type over a field has finite
 dimension. -/
@@ -292,12 +292,12 @@ lemma isAffineLocallyOfFiniteType_restrictAffineOpens_obj {X : Over Y}
     (hX : isAffineHomLocallyOfFiniteType X) (U : Y.affineOpens) :
     isAffineLocallyOfFiniteType ((restrictAffineOpens X).obj U) := by
   obtain ⟨_, _⟩ := hX
-  have : IsAffine U.1.toScheme := U.2
+  have : IsAffine U.val.toScheme := U.property
   refine ⟨?_, ?_⟩
-  · have : IsAffineHom (pullback.snd X.hom U.1.ι) :=
+  · have : IsAffineHom (pullback.snd X.hom U.val.ι) :=
       MorphismProperty.pullback_snd (P := @IsAffineHom) _ _ ‹_›
-    exact isAffine_of_isAffineHom (pullback.snd X.hom U.1.ι)
-  · exact inferInstanceAs (LocallyOfFiniteType (pullback.fst X.hom U.1.ι ≫ X.hom))
+    exact isAffine_of_isAffineHom (pullback.snd X.hom U.val.ι)
+  · exact inferInstanceAs (LocallyOfFiniteType (pullback.fst X.hom U.val.ι ≫ X.hom))
 
 /-- **`Y`-schemes affine and locally of finite type over `Y` form an essentially small
 family.** -/

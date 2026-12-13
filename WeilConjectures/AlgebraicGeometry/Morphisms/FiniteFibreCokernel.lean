@@ -31,7 +31,7 @@ is a closed immersion. -/
 theorem IsFinite.subsingleton_residueField_tensor_cokernel
     {X S : Scheme.{u}} (f : X ⟶ S) [IsFinite f]
     (U : S.Opens) (hU : IsAffineOpen U) (s : U)
-    (hf : IsClosedImmersion (f.fiberToSpecResidueField s.1)) :
+    (hf : IsClosedImmersion (f.fiberToSpecResidueField s.val)) :
     letI := (f.app U).hom.toAlgebra
     Subsingleton ((hU.primeIdealOf s).asIdeal.ResidueField ⊗[Γ(S, U)]
       (Γ(X, f ⁻¹ᵁ U) ⧸ (Algebra.linearMap Γ(S, U) Γ(X, f ⁻¹ᵁ U)).range)) := by

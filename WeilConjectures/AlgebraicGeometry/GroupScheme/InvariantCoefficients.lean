@@ -31,8 +31,8 @@ noncomputable def infinitesimalRightTranslation (v : infPoints G) :
     G.left.dualNumbers ⟶ G.left :=
   let X := Over.mk (G.left.dualNumbersProj ≫ G.hom)
   let p : X ⟶ G := Over.homMk G.left.dualNumbersProj rfl
-  let q : X ⟶ G := Over.homMk (G.hom.dualNumbers ≫ v.1.left) (by
-    rw [Category.assoc, Over.w v.1]
+  let q : X ⟶ G := Over.homMk (G.hom.dualNumbers ≫ v.val.left) (by
+    rw [Category.assoc, Over.w v.val]
     exact Scheme.Hom.dualNumbers_comp_proj G.hom)
   (p * q).left
 
@@ -44,17 +44,17 @@ theorem infinitesimalRightTranslation_reduction (v : infPoints G) :
     change G.left.dualNumbersι ≫ G.left.dualNumbersProj ≫ G.hom = G.hom
     simp)
   let p : X ⟶ G := Over.homMk G.left.dualNumbersProj rfl
-  let q : X ⟶ G := Over.homMk (G.hom.dualNumbers ≫ v.1.left) (by
-    rw [Category.assoc, Over.w v.1]
+  let q : X ⟶ G := Over.homMk (G.hom.dualNumbers ≫ v.val.left) (by
+    rw [Category.assoc, Over.w v.val]
     exact Scheme.Hom.dualNumbers_comp_proj G.hom)
   have hp : i ≫ p = 𝟙 G := by
     apply Over.OverMorphism.ext
     exact Scheme.dualNumbersι_comp_proj _
   have hq : i ≫ q = 1 := by
     apply Over.OverMorphism.ext
-    change G.left.dualNumbersι ≫ G.hom.dualNumbers ≫ v.1.left = _
+    change G.left.dualNumbersι ≫ G.hom.dualNumbers ≫ v.val.left = _
     rw [← Category.assoc, Scheme.Hom.ι_comp_dualNumbers, Category.assoc,
-      ι_comp_left_eq G v.2]
+      ι_comp_left_eq G v.property]
     simp [Hom.one_def, unitSection, Over.toUnit_left]
   exact congrArg Over.Hom.left ((MonObj.comp_mul i p q).trans (by rw [hp, hq, mul_one]))
 
@@ -78,11 +78,11 @@ noncomputable def invariantCoefficient (v : infPoints G) :
     map_add' a b := by rw [map_add]; rfl }
 
 private theorem infinitesimalRightTranslation_unit (v : infPoints G) :
-    (unitSection G).dualNumbers ≫ infinitesimalRightTranslation G v = v.1.left := by
+    (unitSection G).dualNumbers ≫ infinitesimalRightTranslation G v = v.val.left := by
   let X := Over.mk (G.left.dualNumbersProj ≫ G.hom)
   let p : X ⟶ G := Over.homMk G.left.dualNumbersProj rfl
-  let q : X ⟶ G := Over.homMk (G.hom.dualNumbers ≫ v.1.left) (by
-    rw [Category.assoc, Over.w v.1]
+  let q : X ⟶ G := Over.homMk (G.hom.dualNumbers ≫ v.val.left) (by
+    rw [Category.assoc, Over.w v.val]
     exact Scheme.Hom.dualNumbers_comp_proj G.hom)
   let j : Scheme.dualNumbersOver S ⟶ X := Over.homMk (unitSection G).dualNumbers (by
     change (unitSection G).dualNumbers ≫ G.left.dualNumbersProj ≫ G.hom =
@@ -94,9 +94,9 @@ private theorem infinitesimalRightTranslation_unit (v : infPoints G) :
     change (unitSection G).dualNumbers ≫ G.left.dualNumbersProj = _
     rw [Scheme.Hom.dualNumbers_comp_proj]
     simp [Hom.one_def, unitSection, Over.toUnit_left]
-  have hq : j ≫ q = v.1 := by
+  have hq : j ≫ q = v.val := by
     apply Over.OverMorphism.ext
-    change (unitSection G).dualNumbers ≫ G.hom.dualNumbers ≫ v.1.left = v.1.left
+    change (unitSection G).dualNumbers ≫ G.hom.dualNumbers ≫ v.val.left = v.val.left
     rw [← Category.assoc, ← Scheme.Hom.dualNumbers_comp, unitSection_comp_hom,
       Scheme.Hom.dualNumbers_id, Category.id_comp]
   exact congrArg Over.Hom.left ((MonObj.comp_mul j p q).trans (by rw [hp, hq, one_mul]))
@@ -171,8 +171,8 @@ private theorem infinitesimalRightTranslation_over (v : infPoints G) :
       G.hom.dualNumbers ≫ S.dualNumbersProj := by
   let X := Over.mk (G.left.dualNumbersProj ≫ G.hom)
   let p : X ⟶ G := Over.homMk G.left.dualNumbersProj rfl
-  let q : X ⟶ G := Over.homMk (G.hom.dualNumbers ≫ v.1.left) (by
-    rw [Category.assoc, Over.w v.1]
+  let q : X ⟶ G := Over.homMk (G.hom.dualNumbers ≫ v.val.left) (by
+    rw [Category.assoc, Over.w v.val]
     exact Scheme.Hom.dualNumbers_comp_proj G.hom)
   exact (Over.w (p * q)).trans (Scheme.Hom.dualNumbers_comp_proj G.hom).symm
 
@@ -203,13 +203,13 @@ private theorem liftedRightTranslation_comp (v w : infPoints G) :
     rw [← Category.assoc, liftedRightTranslation_proj]
     exact (infinitesimalRightTranslation_over G v).trans
       (Scheme.Hom.dualNumbers_comp_proj G.hom))
-  have hp : F ≫ p = p * (k ≫ v.1) := by
+  have hp : F ≫ p = p * (k ≫ v.val) := by
     apply Over.OverMorphism.ext
     exact liftedRightTranslation_proj G v
   have hk : F ≫ k = k := by
     apply Over.OverMorphism.ext
     exact liftedRightTranslation_over G v
-  have h : F ≫ (p * (k ≫ w.1)) = p * (k ≫ (v.1 * w.1)) := by
+  have h : F ≫ (p * (k ≫ w.val)) = p * (k ≫ (v.val * w.val)) := by
     rw [MonObj.comp_mul, hp, ← Category.assoc F k, hk, MonObj.comp_mul, mul_assoc]
   exact congrArg Over.Hom.left h
 

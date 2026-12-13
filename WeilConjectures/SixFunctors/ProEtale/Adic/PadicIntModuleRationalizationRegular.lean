@@ -164,7 +164,7 @@ variable {l} in
 noncomputable def padicIntScaled (T : Type*) [TopologicalSpace T] (n : ℕ) :
     C(T, ℤ_[l]) →+ C(T, ℚ_[l]) where
   toFun g := ((l : ℚ_[l]) ^ n)⁻¹ •
-    (⟨((↑) : ℤ_[l] → ℚ_[l]), continuous_subtype_val⟩ : C(ℤ_[l], ℚ_[l])).comp g
+    (⟨((↑) : ℤ_[l] → ℚ_[l]), continuous_subtypeVal⟩ : C(ℤ_[l], ℚ_[l])).comp g
   map_zero' := by
     ext
     simp
@@ -199,7 +199,7 @@ noncomputable def scaledPadicIntFunctions (T : Type*) [TopologicalSpace T] :
     refine ⟨n + m, (l : ℤ_[l]) ^ m • g + (l : ℤ_[l]) ^ n • h, ?_⟩
     have hl : (l : ℚ_[l]) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : l.Prime).ne_zero
     ext t
-    simp only [padicIntScaled_apply, ContinuousMap.add_apply, ContinuousMap.smul_apply,
+    simp only [padicIntScaled_apply, add_apply, smul_apply,
       smul_eq_mul, PadicInt.coe_add, PadicInt.coe_mul, PadicInt.coe_pow, PadicInt.coe_natCast]
     field_simp
     ring
@@ -254,8 +254,8 @@ continuous, whose sheafification is `ℚ_ℓ,X`. -/
 noncomputable def scaledPadicIntPresheaf : X.ProEtᵒᵖ ⥤ Ab.{u + 1} where
   obj U := AddCommGrpCat.of (ULift.{u + 1} (scaledPadicIntFunctions (l := l) U.unop.left))
   map f := AddCommGrpCat.ofHom
-    { toFun x := ULift.up ⟨x.down.1.comp f.unop.left.base.hom, by
-        obtain ⟨n, g, hg⟩ := x.down.2
+    { toFun x := ULift.up ⟨x.down.val.comp f.unop.left.base.hom, by
+        obtain ⟨n, g, hg⟩ := x.down.property
         exact ⟨n, g.comp f.unop.left.base.hom, by rw [← hg]; rfl⟩⟩
       map_zero' := rfl
       map_add' _ _ := rfl }
@@ -275,7 +275,7 @@ noncomputable def padicIntToScaledPadicIntPresheaf (n : ℕ) :
 noncomputable def scaledPadicIntPresheafToPadicAbSheaf :
     scaledPadicIntPresheaf l X ⟶ (padicAbSheaf l X).obj where
   app _ := AddCommGrpCat.ofHom
-    { toFun x := ULift.up x.down.1
+    { toFun x := ULift.up x.down.val
       map_zero' := rfl
       map_add' _ _ := rfl }
   naturality _ _ _ := rfl
@@ -316,10 +316,10 @@ noncomputable def isColimitScaledPadicIntPresheafCocone :
     IsColimit (scaledPadicIntPresheafCocone l X) :=
   evaluationJointlyReflectsColimits _ fun _ ↦
     AddCommGrpCat.isColimitOfInjective _
-      (fun x ↦ ⟨x.down.2.choose, ULift.up x.down.2.choose_spec.choose,
-        ULift.ext (Subtype.ext x.down.2.choose_spec.choose_spec.symm)⟩)
+      (fun x ↦ ⟨x.down.property.choose, ULift.up x.down.property.choose_spec.choose,
+        ULift.ext (Subtype.ext x.down.property.choose_spec.choose_spec.symm)⟩)
       fun n _ _ h ↦ ULift.ext (padicIntScaled_injective l n
-        (congrArg (fun z ↦ z.down.1) h))
+        (congrArg (fun z ↦ z.down.val) h))
 
 /-- The inclusion of `scaledPadicIntPresheaf` into `ℚ_ℓ,X` is locally injective. -/
 instance isLocallyInjective_scaledPadicIntPresheafToPadicAbSheaf :
@@ -507,7 +507,7 @@ lemma injective_padicDirectSumPresheafToAdicAbSheaf_app (U : X.ProEtᵒᵖ) :
     refine linearIndependent_iff'.1 (linearIndependent_padicAlgClBasisIndex l) x.support
       (fun b ↦ (x b).down t) ?_
     let ev : (adicAbSheaf l X).obj.obj U →+ PadicAlgCl l :=
-      { toFun y := y.down.1 t
+      { toFun y := y.down.val t
         map_zero' := rfl
         map_add' _ _ := rfl }
     have h := congrArg ev hx
@@ -536,8 +536,8 @@ continuous coefficients `q_b` to `ℚ_ℓ`, and open covers are coverings of `X_
 instance isLocallySurjective_padicDirectSumPresheafToAdicAbSheaf :
     Presheaf.IsLocallySurjective (ProEt.topology X) (padicDirectSumPresheafToAdicAbSheaf l X) where
   imageSieve_mem {U} s := by
-    let f : C(U.left, PadicAlgCl l) := s.down.1
-    have hf : f ∈ PadicAlgCl.locallyFiniteFunctions l U.left := s.down.2
+    let f : C(U.left, PadicAlgCl l) := s.down.val
+    have hf : f ∈ PadicAlgCl.locallyFiniteFunctions l U.left := s.down.property
     choose N hN hfin using hf
     choose W hWN hWo hxW using fun x ↦ mem_nhds_iff.1 (hN x)
     refine (ProEt.topology X).superset_covering ?_ (ProEt.generate_ofArrows_mem_topology U
@@ -550,13 +550,13 @@ instance isLocallySurjective_padicDirectSumPresheafToAdicAbSheaf :
       Submodule.finiteDimensional_of_le (S₂ := Submodule.span ℚ_[l] (f '' N x))
         (Submodule.span_mono (by
           rintro _ ⟨y, rfl⟩
-          exact ⟨_, hWN x y.2, rfl⟩))
+          exact ⟨_, hWN x y.property, rfl⟩))
     obtain ⟨S, q, hq⟩ := exists_finset_sum_padicAlgClBasisIndex l g hg
     refine ⟨∑ b ∈ S, DirectSum.of (fun _ ↦ (padicAbSheaf l X).obj.obj _) b (ULift.up (q b)), ?_⟩
     refine ULift.ext (Subtype.ext (ContinuousMap.ext fun t ↦ ?_))
     refine Eq.trans ?_ (hq t).symm
     let ev : (adicAbSheaf l X).obj.obj (op (ProEt.ofOpens U ⟨W x, hWo x⟩)) →+ PadicAlgCl l :=
-      { toFun y := y.down.1 t
+      { toFun y := y.down.val t
         map_zero' := rfl
         map_add' _ _ := rfl }
     refine (map_sum (ev.comp ((padicDirectSumPresheafToAdicAbSheaf l X).app _).hom) _ S).trans

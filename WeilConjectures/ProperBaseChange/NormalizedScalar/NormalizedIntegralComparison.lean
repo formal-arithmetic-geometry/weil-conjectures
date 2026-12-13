@@ -98,12 +98,12 @@ def canonicalIntegersIso :
     change @Continuous A B _ tb e
     rw [htb]
     apply continuous_induced_rng.2
-    exact continuous_subtype_val
+    exact continuous_subtypeVal
   have hei : Continuous e.symm := by
     change @Continuous B A tb _ e.symm
     rw [htb]
     apply continuous_induced_rng.2
-    exact continuous_subtype_val
+    exact continuous_subtypeVal
   let er := coefficientRingIso e he hei
   let ea := (sheafCompose (coherentTopology Profinite.{u})
     (forget₂ RingCat.{u + 1} Ab.{u + 1})).mapIso er

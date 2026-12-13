@@ -49,9 +49,9 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (F : FiniteIntermediateField ℓ)
 the constant global section `b` of `𝒪_{F,X}`. -/
 @[instance_reducible]
 noncomputable def padicIntegersModLinear (X : Scheme.{u}) :
-    Linear (PadicAlgCl.integers ℓ F.1) (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ F.1) X)) :=
-  modLinear _ (Profinite.continuousMapConstRingHom.{u} (PadicAlgCl.integers ℓ F.1)) X
+    Linear (PadicAlgCl.integers ℓ F.val) (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ F.val) X)) :=
+  modLinear _ (Profinite.continuousMapConstRingHom.{u} (PadicAlgCl.integers ℓ F.val)) X
 
 attribute [local instance] padicIntegersModLinear HasFiniteBiproducts.of_hasFiniteProducts
 
@@ -64,21 +64,21 @@ omit [Fact (ringChar k).Prime] in
 /-- The derived pushforward `Rg_* : Dᵇc(Z)⟦𝒪_F⟧ ⥤ Dᵇc(Y)⟦𝒪_F⟧` on bounded constructible complexes
 is `𝒪_F`-linear. -/
 lemma linear_boundedConstructibleLowerStar_padicIntegers :
-    (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ F.1 g).Linear
-      (PadicAlgCl.integers ℓ F.1) :=
+    (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ F.val g).Linear
+      (PadicAlgCl.integers ℓ F.val) :=
   haveI := linear_rightDerivedLowerStar _
-    (Profinite.continuousMapConstRingHom.{u} (PadicAlgCl.integers ℓ F.1)) g.left
+    (Profinite.continuousMapConstRingHom.{u} (PadicAlgCl.integers ℓ F.val)) g.left
   ObjectProperty.lift_linear _ _ _ _
 
 omit [Fact (ringChar k).Prime] in
 /-- The derived pushforward `Rg_*` on bounded constructible complexes commutes with the
 multiplication by a scalar `b ∈ 𝒪_F`. -/
-lemma boundedConstructibleLowerStar_map_smul_id_padicIntegers (b : PadicAlgCl.integers ℓ F.1)
-    (K : Dᵇc(Z.left)⟦Profinite.padicIntegersRingObj ℓ F.1⟧) :
-    (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ F.1 g).map (b • 𝟙 K) = b • 𝟙 _ :=
+lemma boundedConstructibleLowerStar_map_smul_id_padicIntegers (b : PadicAlgCl.integers ℓ F.val)
+    (K : Dᵇc(Z.left)⟦Profinite.padicIntegersRingObj ℓ F.val⟧) :
+    (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ F.val g).map (b • 𝟙 K) = b • 𝟙 _ :=
   haveI := linear_boundedConstructibleLowerStar_padicIntegers ℓ F g
-  ((PadicIntegersRingObj.boundedConstructibleLowerStar ℓ F.1 g).map_smul b (𝟙 K)).trans
-    (congrArg (b • ·) ((PadicIntegersRingObj.boundedConstructibleLowerStar ℓ F.1 g).map_id K))
+  ((PadicIntegersRingObj.boundedConstructibleLowerStar ℓ F.val g).map_smul b (𝟙 K)).trans
+    (congrArg (b • ·) ((PadicIntegersRingObj.boundedConstructibleLowerStar ℓ F.val g).map_id K))
 
 end Linear
 
@@ -93,8 +93,8 @@ maps of the unbounded derived category: they exhibit `Res (𝒪_{F,X} ⊗ᴸ K)`
 do on the underlying complexes. -/
 theorem isIso_biproductDesc_boundedConstructibleExtendRestrictScalarsIntegralSubfield_unit_smul
     (X : Scheme.{u}) [TopologicalSpace.NoetherianSpace X] {d : ℕ}
-    (b : Fin d → PadicAlgCl.integers ℓ F.1)
-    (K : Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)
+    (b : Fin d → PadicAlgCl.integers ℓ F.val)
+    (K : Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)
     (hK : IsIso (biproduct.desc fun i : Fin d ↦
       (Mod.derivedExtendMapDerivedCategoryAdjunction
           (coefficientMap (finiteCoefficientIntegersPointMap ℓ h) X)).unit.app K.obj ≫
@@ -123,9 +123,9 @@ theorem isIso_biproductDesc_boundedConstructibleExtendRestrictScalarsIntegralSub
 maps `K ⟶ Res (𝒪_{F,X} ⊗ᴸ K)` given by the unit followed by multiplication by `bᵢ` exhibit
 `Res (𝒪_{F,X} ⊗ᴸ K)` as the direct sum of `d` copies of `K`. -/
 theorem exists_isIso_biproductDesc_unit_smul_integralSubfield :
-    ∃ (d : ℕ) (b : Fin d → PadicAlgCl.integers ℓ F.1), ∀ (X : Scheme.{u})
+    ∃ (d : ℕ) (b : Fin d → PadicAlgCl.integers ℓ F.val), ∀ (X : Scheme.{u})
       [TopologicalSpace.NoetherianSpace X]
-      (K : Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.1⟧),
+      (K : Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.val⟧),
       IsIso (biproduct.desc fun i : Fin d ↦
         (boundedConstructibleExtendRestrictScalarsIntegralSubfieldAdjunction X ℓ h).unit.app K ≫
           (boundedConstructibleRestrictScalarsIntegralSubfield X ℓ h).map
@@ -135,6 +135,6 @@ theorem exists_isIso_biproductDesc_unit_smul_integralSubfield :
       isIso_biproductDesc_boundedConstructibleExtendRestrictScalarsIntegralSubfield_unit_smul ℓ h
         X b K (isIso_biproductDesc_derivedUnit_coefficientMap
           (finiteCoefficientIntegersPointMap ℓ h)
-          (Profinite.continuousMapConstRingHom (PadicAlgCl.integers ℓ F.1)) b hb X K.obj)⟩
+          (Profinite.continuousMapConstRingHom (PadicAlgCl.integers ℓ F.val)) b hb X K.obj)⟩
 
 end AlgebraicGeometry.ProEtale.CondensedRing

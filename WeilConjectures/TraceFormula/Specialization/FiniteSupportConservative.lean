@@ -133,13 +133,13 @@ theorem isZero_of_isZero_rightDerivedLowerStar_of_isFinite {Y B : Over (Spec (.o
     choose W hyW hWU hWz using hloc
     obtain ⟨s, hs⟩ :=
       (TopologicalSpace.NoetherianSpace.isCompact (U : Set Y.left)).elim_finite_subcover
-      (fun i : U ↦ (W i.1 i.2 : Set Y.left)) (fun i ↦ (W i.1 i.2).isOpen)
+      (fun i : U ↦ (W i.val i.property : Set Y.left)) (fun i ↦ (W i.val i.property).isOpen)
       (fun y hy ↦ Set.mem_iUnion.2 ⟨⟨y, hy⟩, hyW y hy⟩)
-    have hWU' (i : s) : Set.range (opensOverι (W i.1.1 i.1.2)).left.base ⊆ U := by
+    have hWU' (i : s) : Set.range (opensOverι (W i.val.val i.val.property)).left.base ⊆ U := by
       rw [range_opensOverι]
       exact hWU _ _
-    let g (i : s) : opensOver (W i.1.1 i.1.2) ⟶ opensOver U :=
-      opensOverLift U (opensOverι (W i.1.1 i.1.2)) (hWU' i)
+    let g (i : s) : opensOver (W i.val.val i.val.property) ⟶ opensOver U :=
+      opensOverLift U (opensOverι (W i.val.val i.val.property)) (hWU' i)
     have : ∀ i, QuasiCompact (g i).left := fun i ↦ quasiCompact_left _
     have hcov (x : (opensOver U).left) : ∃ i, x ∈ Set.range (g i).left.base := by
       have hx : (opensOverι U).left.base x ∈ (U : Set Y.left) := by
@@ -150,7 +150,8 @@ theorem isZero_of_isZero_rightDerivedLowerStar_of_isFinite {Y B : Over (Spec (.o
       rw [range_opensOverι]
       exact hxi
     have hiso := isIso_of_forall_isIso_boundedConstructibleUpperStar_map
-      (Profinite.padicAlgClRingObj ℓ) ℓ (Z := fun i : s ↦ opensOver (W i.1.1 i.1.2)) g hcov
+      (Profinite.padicAlgClRingObj ℓ) ℓ (Z := fun i : s ↦ opensOver (W i.val.val i.val.property)) g
+          hcov
       (0 : (boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ
         (opensOverι U)).obj E ⟶ _) fun i ↦ by
         have h0 := isZero_upperStar_obj_upperStar_obj _ ℓ (g i) (opensOverι U) E

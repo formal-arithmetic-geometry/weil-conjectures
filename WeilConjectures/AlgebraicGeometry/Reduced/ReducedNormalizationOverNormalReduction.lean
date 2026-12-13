@@ -68,9 +68,9 @@ private theorem closed_component_openImmersion {C R : Scheme.{u}} [IsLocallyNoet
   have : IsClosedImmersion (g ≫ W.ι) := by rw [hg]; infer_instance
   have : IsClosedImmersion g := IsClosedImmersion.of_comp g W.ι
   have : Surjective g := ⟨fun y => by
-    obtain ⟨x, hx⟩ := y.2
+    obtain ⟨x, hx⟩ := y.property
     refine ⟨x, W.ι.isOpenEmbedding.injective ?_⟩
-    change (g ≫ W.ι) x = y.1
+    change (g ≫ W.ι) x = y.val
     rwa [hg]⟩
   have : IsIso g := isIso_of_isClosedImmersion_of_surjective g
   rw [← hg]
@@ -131,10 +131,10 @@ private theorem component_to_normal_reduction_openImmersion
       change U.ι (j (r x)) ∈ Set.range a
       change U.ι ((r ≫ j) x) ∈ Set.range a
       rw [hfac]
-      exact ⟨x.1, (morphismRestrict_base_coe a U x).symm⟩
+      exact ⟨x.val, (morphismRestrict_base_coe a U x).symm⟩
     · intro hy
       obtain ⟨x,hx⟩ := hy
-      let xU : a ⁻¹ᵁ U := ⟨x, by change a x ∈ U; rw [hx]; exact (j y).2⟩
+      let xU : a ⁻¹ᵁ U := ⟨x, by change a x ∈ U; rw [hx]; exact (j y).property⟩
       refine ⟨xU, j.isClosedEmbedding.injective ?_⟩
       change (r ≫ j) xU = j y
       rw [hfac]
@@ -185,10 +185,10 @@ private theorem range_liftNilradical_restrict
     change U.ι (j (r x)) ∈ Set.range a
     change U.ι ((r ≫ j) x) ∈ Set.range a
     rw [hfac]
-    exact ⟨x.1, (morphismRestrict_base_coe a U x).symm⟩
+    exact ⟨x.val, (morphismRestrict_base_coe a U x).symm⟩
   · intro hy
     obtain ⟨x,hx⟩ := hy
-    let xU : a ⁻¹ᵁ U := ⟨x, by change a x ∈ U; rw [hx]; exact (j y).2⟩
+    let xU : a ⁻¹ᵁ U := ⟨x, by change a x ∈ U; rw [hx]; exact (j y).property⟩
     refine ⟨xU, j.isClosedEmbedding.injective ?_⟩
     change (r ≫ j) xU = j y
     rw [hfac]
@@ -234,15 +234,15 @@ theorem reducedNormalization_over_normal_reduction
   let C (Z : irreducibleComponents T) := T.reducedNormalizationComponent Z
   let c (Z : irreducibleComponents T) : C Z ⟶ T :=
     (Scheme.IdealSheafData.vanishingIdeal
-      ⟨Z.1, isClosed_of_mem_irreducibleComponents _ Z.2⟩).subschemeι
-  have hc (Z : irreducibleComponents T) : Set.range (c Z) = Z.1 := by
+      ⟨Z.val, isClosed_of_mem_irreducibleComponents _ Z.property⟩).subschemeι
+  have hc (Z : irreducibleComponents T) : Set.range (c Z) = Z.val := by
     change Set.range (Scheme.IdealSheafData.vanishingIdeal
-      ⟨Z.1, isClosed_of_mem_irreducibleComponents _ Z.2⟩).subschemeι = _
+      ⟨Z.val, isClosed_of_mem_irreducibleComponents _ Z.property⟩).subschemeι = _
     rw [Scheme.IdealSheafData.range_subschemeι]
     rfl
   let G (Z : irreducibleComponents T) := (C Z).normalization
   let g (Z : irreducibleComponents T) : G Z ⟶ T := (C Z).fromNormalization ≫ c Z
-  have hg (Z : irreducibleComponents T) : Set.range (g Z) = Z.1 := by
+  have hg (Z : irreducibleComponents T) : Set.range (g Z) = Z.val := by
     rw [show Set.range (g Z) = Set.range (c Z) from by
       ext x
       constructor
@@ -254,29 +254,29 @@ theorem reducedNormalization_over_normal_reduction
   let b (Z : irreducibleComponents T) : (g Z ⁻¹ᵁ U).toScheme ⟶ R :=
     (g Z ∣_ U).liftNilradical
   have hbopen (Z) : IsOpenImmersion (b Z) :=
-    normalized_component_openImmersion (c Z) ((hc Z).symm ▸ Z.2) U hU hnormal
-  have hbrange (Z) : Set.range (b Z) = j ⁻¹' (U.ι ⁻¹' Z.1) := by
+    normalized_component_openImmersion (c Z) ((hc Z).symm ▸ Z.property) U hU hnormal
+  have hbrange (Z) : Set.range (b Z) = j ⁻¹' (U.ι ⁻¹' Z.val) := by
     simpa only [b, hg] using range_liftNilradical_restrict (g Z) U
   have hj := reduction_homeomorph U.toScheme
   have hcomp (Z : irreducibleComponents T) :
       Set.range (b Z) ∈ irreducibleComponents R := by
     rw [hbrange]
-    have h1 := preimage_mem_irreducibleComponents Z.2 U.ι.isOpenEmbedding
-      (dense_open_component_nonempty T U hU Z.1 Z.2)
+    have h1 := preimage_mem_irreducibleComponents Z.property U.ι.isOpenEmbedding
+      (dense_open_component_nonempty T U hU Z.val Z.property)
     exact preimage_mem_irreducibleComponents h1 hj.isOpenEmbedding (by
       simpa only [j, hj.surjective.range_eq, Set.inter_univ] using h1.1.nonempty)
   have hrinj : Function.Injective (fun Z => Set.range (b Z)) := by
     intro Z W he
-    have he' : U.ι ⁻¹' Z.1 = U.ι ⁻¹' W.1 := by
+    have he' : U.ι ⁻¹' Z.val = U.ι ⁻¹' W.val := by
       apply Set.preimage_injective.mpr hj.surjective
       simpa only [hbrange] using he
     have hh (V : irreducibleComponents T) :
-        closure (U.ι '' (U.ι ⁻¹' V.1)) = V.1 := by
+        closure (U.ι '' (U.ι ⁻¹' V.val)) = V.val := by
       apply closure_image_preimage_of_isPreirreducible U.ι U.ι.isOpenEmbedding.isOpenMap
-      · obtain ⟨x,hxV,y,hy⟩ := dense_open_component_nonempty T U hU V.1 V.2
-        exact ⟨y, show U.ι y ∈ V.1 by rwa [hy]⟩
-      · exact V.2.1.2
-      · exact isClosed_of_mem_irreducibleComponents _ V.2
+      · obtain ⟨x,hxV,y,hy⟩ := dense_open_component_nonempty T U hU V.val V.property
+        exact ⟨y, show U.ι y ∈ V.val by rwa [hy]⟩
+      · exact V.property.1.2
+      · exact isClosed_of_mem_irreducibleComponents _ V.property
     apply Subtype.ext
     rw [← hh Z, ← hh W, he']
   have hbiso : IsIso (Sigma.desc b) := by

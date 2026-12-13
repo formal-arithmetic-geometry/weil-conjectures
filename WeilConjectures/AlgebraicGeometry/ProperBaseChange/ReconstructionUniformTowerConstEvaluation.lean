@@ -81,9 +81,8 @@ theorem uniformPullConstIso_evaluation
           (uniformPullConstStrictIso g d).hom (.up ℤ)).app P) = 𝟙 _ := by
       ext
       simp [uniformPullConstStrictIso]
-    rw [ht, CategoryTheory.Functor.map_id]
-    erw [Category.comp_id]
-    rfl
+    rw [ht]
+    erw [CategoryTheory.Functor.map_id, Category.comp_id]
   have h := congrArg (fun τ ↦ τ.app K) key
   simp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app] at h
   rw [← cancel_epi ((uniformConstantEvaluation Y (uniformLocalRing g d) n).hom.app _),

@@ -84,7 +84,7 @@ theorem nonvanishingLocus_eq_compl_support_zeroLocus (X : Scheme.{u}) (M : X.Mod
   ext x
   obtain ⟨V, hxV, -, e, he⟩ := exists_isFreeGenerator M (x := x) (W := ⊤) trivial
   let f := he.coeff (M.presheaf.map (homOfLE le_top).op s)
-  let g := TopCat.Presheaf.germ M.val.presheaf V.1 x hxV e
+  let g := TopCat.Presheaf.germ M.val.presheaf V.val x hxV e
   have hg := bijective_smul_germ M he x hxV
   have hspan : Submodule.span (X.presheaf.stalk x) ({g} : Set _) = ⊤ := by
     apply eq_top_iff.mpr
@@ -92,18 +92,18 @@ theorem nonvanishingLocus_eq_compl_support_zeroLocus (X : Scheme.{u}) (M : X.Mod
     obtain ⟨a, ha⟩ := hg.2 z
     exact Submodule.mem_span_singleton.mpr ⟨a, ha⟩
   have hsg : TopCat.Presheaf.germ M.val.presheaf ⊤ x trivial s =
-      X.presheaf.germ V.1 x hxV f • g := by
+      X.presheaf.germ V.val x hxV f • g := by
     rw [← TopCat.Presheaf.germ_res_apply M.val.presheaf (homOfLE le_top) x hxV s]
     have hf := he.coeff_smul (M.presheaf.map (homOfLE le_top).op s)
     change f • e = M.presheaf.map (homOfLE le_top).op s at hf
-    change TopCat.Presheaf.germ M.val.presheaf V.1 x hxV
+    change TopCat.Presheaf.germ M.val.presheaf V.val x hxV
       (M.presheaf.map (homOfLE le_top).op s) = _
     rw [← hf, PresheafOfModules.germ_smul]
     rfl
   have hmem : TopCat.Presheaf.germ M.val.presheaf ⊤ x trivial s ∈
       (IsLocalRing.maximalIdeal (X.presheaf.stalk x)) • (⊤ : Submodule (X.presheaf.stalk x)
         ↑(TopCat.Presheaf.stalk M.val.presheaf x)) ↔
-      X.presheaf.germ V.1 x hxV f ∈ IsLocalRing.maximalIdeal (X.presheaf.stalk x) := by
+      X.presheaf.germ V.val x hxV f ∈ IsLocalRing.maximalIdeal (X.presheaf.stalk x) := by
     rw [hsg, ← hspan, Submodule.mem_smul_span_singleton]
     constructor
     · rintro ⟨a, ha, heq⟩
@@ -111,10 +111,10 @@ theorem nonvanishingLocus_eq_compl_support_zeroLocus (X : Scheme.{u}) (M : X.Mod
     · intro ha
       exact ⟨_, ha, rfl⟩
   have hbasic := basicOpen_coeff_eq (homOfGlobalSection M s) V he
-  have hone : (homOfGlobalSection M s).app V.1 (unitSectionsEquiv V.1 1) =
-      M.presheaf.map (homOfLE le_top).op s := homOfGlobalSection_app_one M s V.1
+  have hone : (homOfGlobalSection M s).app V.val (unitSectionsEquiv V.val 1) =
+      M.presheaf.map (homOfLE le_top).op s := homOfGlobalSection_app_one M s V.val
   have hbasic' : X.basicOpen f =
-      V.1 ⊓ (Hom.zeroLocus (homOfGlobalSection M s)).support.compl :=
+      V.val ⊓ (Hom.zeroLocus (homOfGlobalSection M s)).support.compl :=
     (congrArg (fun a ↦ X.basicOpen (he.coeff a)) hone).symm.trans hbasic
   have hloc : x ∈ (Hom.zeroLocus (homOfGlobalSection M s)).support.compl ↔
       x ∈ X.basicOpen f := by

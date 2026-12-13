@@ -227,7 +227,7 @@ theorem map_canonicalGenerator_eq_transitionUnit_smul {i j : n} (hij : i ≠ j) 
     (canonicalModule n (Spec (.of A)) d).presheaf.map (homOfLE (inf_le_left :
         standardOpen n _ i ⊓ standardOpen n _ j ≤ _)).op
         (canonicalGenerator A e i) =
-      (transitionUnit n (Spec (.of A)) (-(d : ℤ) - 1) i j).1 •
+      (transitionUnit n (Spec (.of A)) (-(d : ℤ) - 1) i j).val •
         (canonicalModule n (Spec (.of A)) d).presheaf.map (homOfLE inf_le_right).op
           (canonicalGenerator A e j) := by
   set X := ℙ(n; Spec (.of A))
@@ -247,7 +247,7 @@ theorem map_canonicalGenerator_eq_transitionUnit_smul {i j : n} (hij : i ≠ j) 
     exact h.symm
   have key := exteriorPower.ιMulti_chart_transition (g.sectionsD V) (g.sectionsD_mul V) y z
     (e.injective.ne hij) hy hinv
-  have hyq : y (e j) ^ (d + 1) = (transitionUnit n _ (-(d : ℤ) - 1) i j).1 := by
+  have hyq : y (e j) ^ (d + 1) = (transitionUnit n _ (-(d : ℤ) - 1) i j).val := by
     have h : -(d : ℤ) - 1 = -((d + 1 : ℕ) : ℤ) := by push_cast; ring
     simp only [y, Equiv.symm_apply_apply]
     rw [map_coordRatio_eq_ratioUnit_inv, transitionUnit, h, zpow_neg, zpow_natCast, ← inv_pow,
@@ -308,7 +308,7 @@ def canonicalModuleIsoTwist :
   isoOfIsFreeGenerator (iSup_standardOpen n _) (isFreeGenerator_canonicalGenerator A e)
     (isFreeGenerator_twistGenerator n _ _)
     (transition_of_eq_smul (isFreeGenerator_canonicalGenerator A e)
-      (fun i j ↦ (transitionUnit n _ (-(d : ℤ) - 1) i j).1)
+      (fun i j ↦ (transitionUnit n _ (-(d : ℤ) - 1) i j).val)
       (fun _ _ hij ↦ map_canonicalGenerator_eq_transitionUnit_smul A e hij)
       (fun i j _ ↦ map_twistGenerator_eq_transitionUnit_smul n _ _ i j))
 

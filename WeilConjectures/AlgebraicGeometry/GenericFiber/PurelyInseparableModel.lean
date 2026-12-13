@@ -163,7 +163,7 @@ theorem exists_finite_isUniversalHomeomorphism_isFractionRing (R K L : Type u) [
   refine ⟨c, hc, B, inferInstance, inferInstance, inferInstance, inferInstance, hfrac, hfin,
     ?_, fun x ↦ ?_⟩
   · refine Algebra.IsUniversalHomeomorphism.of_pow_mem q fun x ↦ ⟨e, ?_⟩
-    obtain ⟨a, ha⟩ := hpow x x.2
+    obtain ⟨a, ha⟩ := hpow x x.property
     exact ⟨a, hBL (by rw [← IsScalarTower.algebraMap_apply]; exact ha.trans (by simp))⟩
   · rw [← IsScalarTower.algebraMap_apply, hRL]
 

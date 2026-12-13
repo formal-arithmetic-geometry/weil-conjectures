@@ -168,27 +168,27 @@ def spFiniteTwist (A : Type (u + 1)) [CommRing A] [Finite A] (r : ℕ)
 set_option backward.isDefEq.respectTransparency false in
 /-- The two recorded integer-ring models agree as subrings of the fixed finite field. -/
 theorem spIntegers_eq (E : PadicAlgCl.FiniteIntermediateField ℓ) :
-    Padic.coefficientExtensionIntegers ℓ E.1 = (PadicAlgCl.integers ℓ E.1).toSubring := by
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
-  let : NormedAlgebra (Padic ℓ) E.1 :=
+    Padic.coefficientExtensionIntegers ℓ E.val = (PadicAlgCl.integers ℓ E.val).toSubring := by
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
+  let : NormedAlgebra (Padic ℓ) E.val :=
     { norm_smul_le c x := by
-        change ‖algebraMap E.1 (PadicAlgCl ℓ) (c • x)‖ ≤
-          ‖c‖ * ‖algebraMap E.1 (PadicAlgCl ℓ) x‖
+        change ‖algebraMap E.val (PadicAlgCl ℓ) (c • x)‖ ≤
+          ‖c‖ * ‖algebraMap E.val (PadicAlgCl ℓ) x‖
         rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply, norm_mul,
           norm_algebraMap'] }
-  have hmem (x : E.1) : x ∈ Padic.coefficientExtensionIntegers ℓ E.1 ↔
-      (Padic.coefficientExtensionAbsoluteValue ℓ E.1) x ≤ 1 :=
-    (Padic.coefficientExtensionIntegers_dvr ℓ E.1).choose_spec.1 x
+  have hmem (x : E.val) : x ∈ Padic.coefficientExtensionIntegers ℓ E.val ↔
+      (Padic.coefficientExtensionAbsoluteValue ℓ E.val) x ≤ 1 :=
+    (Padic.coefficientExtensionIntegers_dvr ℓ E.val).choose_spec.1 x
   apply Subring.ext
   intro x
   rw [hmem x]
-  change spectralNorm (Padic ℓ) E.1 x ≤ 1 ↔
-    ‖algebraMap E.1 (PadicAlgCl ℓ) x‖₊ ≤ 1
+  change spectralNorm (Padic ℓ) E.val x ≤ 1 ↔
+    ‖algebraMap E.val (PadicAlgCl ℓ) x‖₊ ≤ 1
   rw [← NormedAlgebra.norm_eq_spectralNorm (Padic ℓ)]
-  change ‖algebraMap E.1 (PadicAlgCl ℓ) x‖ ≤ 1 ↔
-    ‖algebraMap E.1 (PadicAlgCl ℓ) x‖₊ ≤ 1
+  change ‖algebraMap E.val (PadicAlgCl ℓ) x‖ ≤ 1 ↔
+    ‖algebraMap E.val (PadicAlgCl ℓ) x‖₊ ≤ 1
   simpa only [NNReal.coe_one, coe_nnNorm] using
-    (NNReal.coe_le_coe (r₁ := ‖algebraMap E.1 (PadicAlgCl ℓ) x‖₊) (r₂ := 1))
+    (NNReal.coe_le_coe (r₁ := ‖algebraMap E.val (PadicAlgCl ℓ) x‖₊) (r₂ := 1))
 
 set_option backward.isDefEq.respectTransparency false in
 attribute [local irreducible] spEllPointReduction
@@ -235,7 +235,7 @@ theorem spIntegralTwistLevel_comparison (E : PadicAlgCl.FiniteIntermediateField 
       Nonempty ((spIntegralTwistLevel X ℓ E n).X ≅
         (SheafOfModules.toSheaf _).obj
           (Scheme.tateFiniteLine X ℓ (ULift.{u + 1} (spEllQuotient ℓ E n)) n a)) := by
-  let : CommRing (PadicAlgCl.integers ℓ E.1) := inferInstance
+  let : CommRing (PadicAlgCl.integers ℓ E.val) := inferInstance
   let B := spEllQuotient ℓ E n
   let : CommRing B := Ideal.Quotient.commRing _
   let : TopologicalSpace B := ⊥

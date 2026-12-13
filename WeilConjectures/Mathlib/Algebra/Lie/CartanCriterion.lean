@@ -58,7 +58,7 @@ theorem isSolvable_of_trace_mul_eq_zero (A : LieSubalgebra k (Module.End k M))
   set D := derivedSeries k A 1
   have hD : traceForm k D M = 0 := by
     ext X Y
-    exact h X X.2 Y
+    exact h X X.property Y
   have hDD := isNilpotent_derivedSeries_of_traceForm_eq_zero hD
   set DD := derivedSeries k D 1
   have hS : LieRing.IsNilpotent (toEnd k DD M).range := by

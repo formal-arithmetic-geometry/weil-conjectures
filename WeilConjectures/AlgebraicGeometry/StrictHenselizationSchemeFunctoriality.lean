@@ -37,7 +37,7 @@ private theorem fullStrictHenselizationCone
       Etale.forget S ⋙ Over.forget S
     ∃ π : (Functor.const _).obj (strictLocalization s) ⟶ D,
       Nonempty (IsLimit (Cone.mk _ π)) ∧
-      ∀ j, π.app j ≫ j.1.hom = strictLocalizationToBase s := by
+      ∀ j, π.app j ≫ j.obj.hom = strictLocalizationToBase s := by
   classical
   let N := (equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse
   let Q := N ⋙ Functor.Elements.precomp (AffineEtale.Spec S) (pointSmallEtale s).fiber
@@ -67,7 +67,7 @@ private theorem fullStrictHenselizationCone
       ((strictHenselizationAffineProperties s).2.2.some.whiskerEquivalence E)
   have hleg (j : SmallModel.{u} (strictHenselizationNeighbourhoods s)) :
       c.π.app j = (strictHenselizationAffineCone s).π.app
-        (Opposite.op (Opposite.op j)) ≫ Spec.map (ΓSpecIso (N.obj j).1.left.unop).inv := by
+        (Opposite.op (Opposite.op j)) ≫ Spec.map (ΓSpecIso (N.obj j).obj.left.unop).inv := by
     dsimp [c, cR]
     change _ ≫ (inv α).app j = _
     rw [NatIso.isIso_inv_app]
@@ -76,17 +76,17 @@ private theorem fullStrictHenselizationCone
     change (Spec _).isoSpec.inv = _
     exact isoSpec_Spec_inv _
   have hq (j : SmallModel.{u} (strictHenselizationNeighbourhoods s)) :
-      c.π.app j ≫ (Q.obj j).1.hom = strictLocalizationToBase s := by
+      c.π.app j ≫ (Q.obj j).obj.hom = strictLocalizationToBase s := by
     rw [hleg]
     exact strictHenselizationStructuralMap_eq s j
   let c' := (Functor.Initial.extendCone (F := Q) (G := D)).obj c
   refine ⟨c'.π, ⟨(Functor.Initial.isLimitExtendConeEquiv Q c).symm hc⟩, ?_⟩
   intro j
   change (c.π.app (Functor.Initial.lift Q j) ≫
-    D.map (Functor.Initial.homToLift Q j)) ≫ j.1.hom = _
+    D.map (Functor.Initial.homToLift Q j)) ≫ j.obj.hom = _
   rw [Category.assoc]
   change c.π.app (Functor.Initial.lift Q j) ≫
-    (Functor.Initial.homToLift Q j).1.left ≫ j.1.hom = _
+    (Functor.Initial.homToLift Q j).hom.left ≫ j.obj.hom = _
   rw [MorphismProperty.Over.w]
   exact hq _
 
@@ -130,19 +130,19 @@ theorem exists_strictHenselizationSchemeMap
   let D := Functor.Elements.π (pointSmallEtale s).fiber ⋙
     Etale.forget S ⋙ Over.forget S
   let π : (Functor.const _).obj (strictLocalization t) ⟶ D :=
-    { app := fun j ↦ πt.app (PB.obj j) ≫ pullback.fst j.1.hom g
+    { app := fun j ↦ πt.app (PB.obj j) ≫ pullback.fst j.obj.hom g
       naturality := by
         intro j k a
         simp only [Functor.const_obj_map]
         have hn := (Cone.mk _ πt).w (PB.map a)
-        change πt.app (PB.obj j) ≫ (PB.map a).1.left = πt.app (PB.obj k) at hn
-        have ha : (PB.map a).1.left ≫ pullback.fst k.1.hom g =
-            pullback.fst j.1.hom g ≫ a.1.left := by
-          change pullback.lift (pullback.fst j.1.hom g ≫ a.1.left)
-            (pullback.snd j.1.hom g) _ ≫ pullback.fst k.1.hom g = _
+        change πt.app (PB.obj j) ≫ (PB.map a).hom.left = πt.app (PB.obj k) at hn
+        have ha : (PB.map a).hom.left ≫ pullback.fst k.obj.hom g =
+            pullback.fst j.obj.hom g ≫ a.hom.left := by
+          change pullback.lift (pullback.fst j.obj.hom g ≫ a.hom.left)
+            (pullback.snd j.obj.hom g) _ ≫ pullback.fst k.obj.hom g = _
           exact pullback.lift_fst _ _ _
-        change πt.app (PB.obj k) ≫ pullback.fst k.1.hom g =
-          (πt.app (PB.obj j) ≫ pullback.fst j.1.hom g) ≫ a.1.left
+        change πt.app (PB.obj k) ≫ pullback.fst k.obj.hom g =
+          (πt.app (PB.obj j) ≫ pullback.fst j.obj.hom g) ≫ a.hom.left
         rw [Category.assoc, ← ha, ← Category.assoc, hn] }
   let c := Cone.mk _ π
   let f := hs.lift c
@@ -150,7 +150,7 @@ theorem exists_strictHenselizationSchemeMap
   let j : (pointSmallEtale s).fiber.Elements :=
     Classical.choice (IsCofiltered.nonempty (C := (pointSmallEtale s).fiber.Elements))
   rw [← hqs j, ← Category.assoc, hs.fac c j]
-  change (πt.app (PB.obj j) ≫ pullback.fst j.1.hom g) ≫ j.1.hom = _
+  change (πt.app (PB.obj j) ≫ pullback.fst j.obj.hom g) ≫ j.obj.hom = _
   rw [Category.assoc, pullback.condition, ← Category.assoc]
   exact congrArg (fun k ↦ k ≫ g) (hqt (PB.obj j))
 

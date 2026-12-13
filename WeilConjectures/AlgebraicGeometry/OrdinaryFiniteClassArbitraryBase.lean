@@ -21,8 +21,8 @@ open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits Opposite
 namespace AlgebraicGeometry.Etale
 
 -- Match the proposition arguments of the cached degree-zero and class constructions.
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 /-- Constants adjunction followed by evaluation of an A-linear map at one. -/
 private noncomputable def constantModuleHomEquiv (A : Type (u + 1)) [CommRing A]

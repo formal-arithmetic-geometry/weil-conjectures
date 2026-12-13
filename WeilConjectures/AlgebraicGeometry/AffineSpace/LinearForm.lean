@@ -48,7 +48,7 @@ coordinates `xⱼ`, `j ≠ i`, and replacing `xᵢ` by the linear form `∑ⱼ c
 noncomputable def linearCoordHom :
     pullback (𝔸(n; S) ↘ S) g ⟶ 𝔸(PUnit.{u + 1}; 𝔸({j // j ≠ i}; T)) :=
   homOfVector (homOfVector (pullback.snd (𝔸(n; S) ↘ S) g)
-    fun j ↦ (pullback.fst (𝔸(n; S) ↘ S) g).appTop (coord S j.1)) fun _ ↦ linearForm g c
+    fun j ↦ (pullback.fst (𝔸(n; S) ↘ S) g).appTop (coord S j.val)) fun _ ↦ linearForm g c
 
 /-- `AlgebraicGeometry.AffineSpace.linearCoordHom` lies over `T`. -/
 @[reassoc]
@@ -66,7 +66,7 @@ lemma linearCoordHom_appTop_coord :
 /-- `AlgebraicGeometry.AffineSpace.linearCoordHom` keeps the coordinates `xⱼ`, `j ≠ i`. -/
 lemma linearCoordHom_over_appTop_coord (j : {j // j ≠ i}) :
     (linearCoordHom g c i ≫ 𝔸(PUnit.{u + 1}; 𝔸({j // j ≠ i}; T)) ↘ 𝔸({j // j ≠ i}; T)).appTop
-      (coord T j) = (pullback.fst (𝔸(n; S) ↘ S) g).appTop (coord S j.1) := by
+      (coord T j) = (pullback.fst (𝔸(n; S) ↘ S) g).appTop (coord S j.val) := by
   rw [linearCoordHom, homOfVector_over, homOfVector_appTop_coord]
 
 variable [DecidableEq n] {c i} (hc : IsUnit (c i))
@@ -93,9 +93,9 @@ lemma linearCoordInvCoord_self : linearCoordInvCoord hc i =
         𝔸({j // j ≠ i}; T) ↘ T).appTop (c j)) :=
   dite_eq_left rfl
 
-lemma linearCoordInvCoord_of_ne (j : {j // j ≠ i}) : linearCoordInvCoord hc j.1 =
+lemma linearCoordInvCoord_of_ne (j : {j // j ≠ i}) : linearCoordInvCoord hc j.val =
     (𝔸(PUnit.{u + 1}; 𝔸({j // j ≠ i}; T)) ↘ 𝔸({j // j ≠ i}; T)).appTop (coord T j) :=
-  dite_eq_right j.2
+  dite_eq_right j.property
 
 /-- The inverse of `AlgebraicGeometry.AffineSpace.linearCoordHom`, when `cᵢ` is a unit:
 `xᵢ = cᵢ⁻¹ (y - ∑_{j ≠ i} cⱼ xⱼ)`. -/

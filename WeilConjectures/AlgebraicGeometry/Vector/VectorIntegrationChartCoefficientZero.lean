@@ -34,8 +34,8 @@ attribute [local implicit_reducible] Scheme.Modules vectorIntegrationCoefficient
   vectorIntegrationChartCoefficient vectorIntegrationBaseCoefficientPullback
   affineLinearCoefficientDescent
 
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 private lemma named_compositor
     (A : Type (u + 1)) [CommRing A] {X Y Z : Scheme.{u}}

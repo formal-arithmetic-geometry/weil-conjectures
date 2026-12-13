@@ -31,7 +31,7 @@ namespace AlgebraicGeometry
 
 private theorem graded_projection_surjective {X : Scheme.{u}} (I : X.IdealSheafData)
     (n : ℕ) (U : X.affineOpens) :
-    Function.Surjective ((formalAssociatedGradedπ I n).val.app (op U.1)) := by
+    Function.Surjective ((formalAssociatedGradedπ I n).val.app (op U.val)) := by
   have : (SheafOfModules.unit X.ringCatSheaf).IsQuasicoherent :=
     SheafOfModules.isQuasicoherent_unit (R := X.ringCatSheaf)
   have h := Scheme.Modules.ideal_times_quasiCoherent_affine_sections I
@@ -47,20 +47,20 @@ private theorem graded_projection_surjective {X : Scheme.{u}} (I : X.IdealSheafD
 private theorem graded_heq_of_affine {X : Scheme.{u}} (B : ℕ → X.Modules)
     {m n : ℕ} (hmn : m = n) (U : X.Opens)
     (a : (B m).val.obj (op U)) (b : (B n).val.obj (op U))
-    (h : ∀ (V : X.affineOpens) (hVU : V.1 ≤ U),
+    (h : ∀ (V : X.affineOpens) (hVU : V.val ≤ U),
       HEq ((B m).val.map (homOfLE hVU).op a) ((B n).val.map (homOfLE hVU).op b)) :
     HEq a b := by
   subst n
   apply heq_of_eq
   refine TopCat.Sheaf.eq_of_locally_eq' ⟨(B m).presheaf, (B m).isSheaf⟩
-    (fun i : {V : X.affineOpens // V.1 ≤ U} ↦ i.1.1) U
-    (fun i ↦ homOfLE i.2) ?_ _ _ ?_
+    (fun i : {V : X.affineOpens // V.val ≤ U} ↦ i.val.val) U
+    (fun i ↦ homOfLE i.property) ?_ _ _ ?_
   · intro x hx
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+      X.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨V, hV⟩, hVU⟩, hxV⟩
   · intro i
-    exact eq_of_heq (h i.1 i.2)
+    exact eq_of_heq (h i.val i.property)
 
 private theorem power_injective {X : Scheme.{u}} (I : X.IdealSheafData)
     (n : ℕ) (U : X.Opens) :
@@ -127,13 +127,13 @@ theorem formalAssociatedGraded_algebra_exists {X : Scheme.{u}}
     obtain ⟨c', hc⟩ := graded_projection_surjective I n V
       ((formalAssociatedGradedPiece I n).val.map (homOfLE hVU).op c)
     rw [← ha, ← hb, ← hc]
-    obtain ⟨ab, hab, hqab⟩ := hrep l m V.1 a' b'
-    obtain ⟨bc, hbc, hqbc⟩ := hrep m n V.1 b' c'
+    obtain ⟨ab, hab, hqab⟩ := hrep l m V.val a' b'
+    obtain ⟨bc, hbc, hqbc⟩ := hrep m n V.val b' c'
     rw [hqab, hqbc]
-    obtain ⟨abc, habc, hqabc⟩ := hrep (l + m) n V.1 ab c'
-    obtain ⟨abc', habc', hqabc'⟩ := hrep l (m + n) V.1 a' bc
+    obtain ⟨abc, habc, hqabc⟩ := hrep (l + m) n V.val ab c'
+    obtain ⟨abc', habc', hqabc'⟩ := hrep l (m + n) V.val a' bc
     rw [hqabc, hqabc']
-    apply quotient_heq_of_inclusion_eq I (Nat.add_assoc l m n) V.1
+    apply quotient_heq_of_inclusion_eq I (Nat.add_assoc l m n) V.val
     simp only [habc, habc', hab, hbc, id_eq, mul_assoc]
   have hcomm : ∀ (m n : ℕ) (U : X.Opens)
       (a : (formalAssociatedGradedPiece I m).val.obj (op U))
@@ -148,12 +148,12 @@ theorem formalAssociatedGraded_algebra_exists {X : Scheme.{u}}
     obtain ⟨b', hb⟩ := graded_projection_surjective I n V
       ((formalAssociatedGradedPiece I n).val.map (homOfLE hVU).op b)
     rw [← ha, ← hb]
-    obtain ⟨ab, hab, hqab⟩ := hrep m n V.1 a' b'
-    obtain ⟨ba, hba, hqba⟩ := hrep n m V.1 b' a'
+    obtain ⟨ab, hab, hqab⟩ := hrep m n V.val a' b'
+    obtain ⟨ba, hba, hqba⟩ := hrep n m V.val b' a'
     rw [hqab, hqba]
-    apply quotient_heq_of_inclusion_eq I (Nat.add_comm m n) V.1
+    apply quotient_heq_of_inclusion_eq I (Nat.add_comm m n) V.val
     rw [hab, hba]
-    change (@id Γ(X, V.1) _) * (@id Γ(X, V.1) _) = _
+    change (@id Γ(X, V.val) _) * (@id Γ(X, V.val) _) = _
     exact mul_comm _ _
   have hone : ∀ (n : ℕ) (U : X.Opens)
       (a : (formalAssociatedGradedPiece I n).val.obj (op U)),
@@ -165,7 +165,7 @@ theorem formalAssociatedGraded_algebra_exists {X : Scheme.{u}}
     rw [hnat]
     have hp := (formalAssociatedGradedπ I 0).val.naturality (homOfLE hVU).op
     have hp' := congrArg (fun f ↦ f (1 : X.ringCatSheaf.obj.obj (op U))) hp
-    change (formalAssociatedGradedπ I 0).val.app (op V.1)
+    change (formalAssociatedGradedπ I 0).val.app (op V.val)
         ((Scheme.idealSheafPower I.toModulesι 0).1.val.map (homOfLE hVU).op
           (1 : X.ringCatSheaf.obj.obj (op U))) =
       (formalAssociatedGradedPiece I 0).val.map (homOfLE hVU).op
@@ -174,20 +174,20 @@ theorem formalAssociatedGraded_algebra_exists {X : Scheme.{u}}
     rw [← hp']
     have hmap : (Scheme.idealSheafPower I.toModulesι 0).1.val.map (homOfLE hVU).op
         (1 : X.ringCatSheaf.obj.obj (op U)) =
-        (1 : X.ringCatSheaf.obj.obj (op V.1)) := by
+        (1 : X.ringCatSheaf.obj.obj (op V.val)) := by
       change (X.presheaf.map (homOfLE hVU).op).hom 1 = 1
       exact map_one _
     rw [hmap]
     obtain ⟨a', ha⟩ := graded_projection_surjective I n V
       ((formalAssociatedGradedPiece I n).val.map (homOfLE hVU).op a)
     rw [← ha]
-    obtain ⟨c, hc, hqc⟩ := hrep 0 n V.1 (1 : X.ringCatSheaf.obj.obj (op V.1)) a'
+    obtain ⟨c, hc, hqc⟩ := hrep 0 n V.val (1 : X.ringCatSheaf.obj.obj (op V.val)) a'
     rw [hqc]
-    apply quotient_heq_of_inclusion_eq I (Nat.zero_add n) V.1
-    change (Scheme.idealSheafPower I.toModulesι (0 + n)).2.val.app (op V.1) c =
-      (1 : Γ(X, V.1)) *
-        (@id Γ(X, V.1)
-          ((Scheme.idealSheafPower I.toModulesι n).2.val.app (op V.1) a')) at hc
+    apply quotient_heq_of_inclusion_eq I (Nat.zero_add n) V.val
+    change (Scheme.idealSheafPower I.toModulesι (0 + n)).2.val.app (op V.val) c =
+      (1 : Γ(X, V.val)) *
+        (@id Γ(X, V.val)
+          ((Scheme.idealSheafPower I.toModulesι n).2.val.app (op V.val) a')) at hc
     simpa only [one_mul, id_eq] using hc
   have hmulone : ∀ (n : ℕ) (U : X.Opens)
       (a : (formalAssociatedGradedPiece I n).val.obj (op U)),

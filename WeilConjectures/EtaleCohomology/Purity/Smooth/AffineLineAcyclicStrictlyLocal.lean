@@ -169,7 +169,7 @@ theorem subsingleton_sheafH_affineLine_of_isStrictlyHenselianLocalRing [Finite �
     exact subsingleton_sheafH_affineLine_of_affineLineAcyclicAt Λ
       (ψ.comp ULift.ringEquiv.toRingHom) N hN₀ hN hNA (affineLineAcyclicAt_of_field Λ _) M q hq
   · let ψ : Localization.AtPrime P →+* R :=
-      IsLocalization.lift (M := P.primeCompl) (g := Int.castRingHom R) fun y ↦ hP y y.2
+      IsLocalization.lift (M := P.primeCompl) (g := Int.castRingHom R) fun y ↦ hP y y.property
     have : IsDiscreteValuationRing (Localization.AtPrime P) :=
       IsLocalization.AtPrime.isDiscreteValuationRing_of_dedekind_domain ℤ hP0 _
     have : IsDomain (ULift.{u} (Localization.AtPrime P)) :=

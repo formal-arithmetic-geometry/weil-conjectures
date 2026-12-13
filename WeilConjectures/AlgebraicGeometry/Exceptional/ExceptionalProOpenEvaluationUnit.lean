@@ -163,9 +163,10 @@ private theorem openDerivedEvaluation_unit_Q
       have e4 := hrep n K
       simp only [Category.assoc]
       rw [← e4, Iso.inv_hom_id_app_assoc, ← lDO.map_comp_assoc, Iso.inv_hom_id_app,
-        CategoryTheory.Functor.map_id, Category.id_comp, ← Functor.map_comp, Iso.inv_hom_id_app,
-        CategoryTheory.Functor.map_id]
-      exact (Category.comp_id _).symm
+        CategoryTheory.Functor.map_id, Category.id_comp, ← Functor.map_comp, Iso.inv_hom_id_app]
+      change lOF.hom.app V = lOF.hom.app V ≫ DerivedCategory.Q.map (𝟙 _)
+      rw [CategoryTheory.Functor.map_id]
+      exact (Category.comp_id (lOF.hom.app V)).symm
     have r₂ := congrArg invL.map hlev
     simp only [Functor.map_comp] at r₂
     have r₄ : invLF.inv.app (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj V) ≫

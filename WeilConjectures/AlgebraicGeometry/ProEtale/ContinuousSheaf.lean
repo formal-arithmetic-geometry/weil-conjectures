@@ -69,13 +69,13 @@ homomorphism. -/
 noncomputable def continuousMapPresheafAbULiftMap (φ : ContinuousAddMonoidHom A B) :
     continuousMapPresheafAbULift.{u} A ⟶ continuousMapPresheafAbULift.{u} B where
   app U := AddCommGrpCat.ofHom
-    { toFun f := ULift.up ((φ : C(A, B)).comp f.down)
+    { toFun f := ULift.up (φ.toContinuousMap.comp f.down)
       map_zero' := by ext; simp
       map_add' f g := by
         let f' : C(U.unop, A) := f.down
         let g' : C(U.unop, A) := g.down
-        change ULift.up ((φ : C(A, B)).comp (f' + g')) =
-          ULift.up ((φ : C(A, B)).comp f' + (φ : C(A, B)).comp g')
+        change ULift.up (φ.toContinuousMap.comp (f' + g')) =
+          ULift.up (φ.toContinuousMap.comp f' + φ.toContinuousMap.comp g')
         congr 1
         ext x
         exact map_add φ (f' x) (g' x) }
@@ -90,7 +90,7 @@ noncomputable def continuousSheafMap (φ : ContinuousAddMonoidHom A B) :
 
 lemma continuousSheafMap_app_apply (φ : ContinuousAddMonoidHom A B) (U : S.ProEt)
     (f : ULift.{u + 1} C(U.left, A)) :
-    (continuousSheafMap S φ).hom.app (op U) f = ULift.up ((φ : C(A, B)).comp f.down) :=
+    (continuousSheafMap S φ).hom.app (op U) f = ULift.up (φ.toContinuousMap.comp f.down) :=
   rfl
 
 
