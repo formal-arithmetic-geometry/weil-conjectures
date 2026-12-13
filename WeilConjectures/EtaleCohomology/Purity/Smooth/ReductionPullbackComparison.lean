@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.CategoryTheory.Adjunction.MateCube
+public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryCube
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalOrientationReduction
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ComparisonUpperStar
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalarsQuotientMate
@@ -137,5 +138,73 @@ theorem map_derivedExtendScalarsPullbackMap_app_comp_derivedComparisonUpperStarU
   rw [← reassoc_of% hc]
   simp only [← Functor.map_comp, Iso.hom_inv_id_app, Functor.comp_obj]
   erw [CategoryTheory.Functor.map_id, Category.comp_id]
+
+/-- **The cube of the commutations of `Res`, `Lg^*` and `ν^*`**, given the cube of the underived
+commutations of the restrictions of scalars, the pullbacks and `ν^*` (`h`): all four functors are
+exact, and the derived commutations are induced by the underived ones
+(`CategoryTheory.Functor.mapDerivedCategorySquareIso_cube`). -/
+theorem derivedComparisonUpperStarUpperStarIso_inv_app_comp_restrictScalars_of_cube
+    (h : ∀ X : Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ'),
+      (comparisonUpperStarUpperStarIso (ModuleCat.{u + 1} Λ) g).inv.app
+          ((Sheaf.restrictScalars Y.smallEtaleTopology φ).obj X) ≫
+        (upperStar (ModuleCat.{u + 1} Λ) g).map
+          ((restrictScalarsCompComparisonUpperStar φ Y).app X) ≫
+        (upperStarRestrictScalarsIso φ g).hom.app ((ν^*(Y)[ModuleCat.{u + 1} Λ']).obj X) =
+      (ν^*(Z)[ModuleCat.{u + 1} Λ]).map ((Etale.upperStarRestrictScalarsIso φ g).hom.app X) ≫
+        (restrictScalarsCompComparisonUpperStar φ Z).app
+          ((Etale.upperStar (ModuleCat.{u + 1} Λ') g).obj X) ≫
+        (Sheaf.restrictScalars (Scheme.ProEt.topology Z) φ).map
+          ((comparisonUpperStarUpperStarIso (ModuleCat.{u + 1} Λ') g).inv.app X))
+    (K : DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ'))) :
+    (derivedComparisonUpperStarUpperStarIso (ModuleCat.{u + 1} Λ) g).inv.app
+        ((Sheaf.derivedRestrictScalars Y.smallEtaleTopology φ).obj K) ≫
+      (L(upperStar (ModuleCat.{u + 1} Λ) g)).map
+        ((derivedRestrictScalarsCompComparisonUpperStarIso φ Y).hom.app K) ≫
+      (leftDerivedUpperStarRestrictScalarsIso φ g).hom.app
+        ((D(ν^*(Y)[ModuleCat.{u + 1} Λ'])).obj K) =
+    D(ν^*(Z)[ModuleCat.{u + 1} Λ]).map
+        ((Etale.leftDerivedUpperStarRestrictScalarsIso φ g).hom.app K) ≫
+      (derivedRestrictScalarsCompComparisonUpperStarIso φ Z).hom.app
+        ((L(Etale.upperStar (ModuleCat.{u + 1} Λ') g)).obj K) ≫
+      (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology Z) φ).map
+        ((derivedComparisonUpperStarUpperStarIso (ModuleCat.{u + 1} Λ') g).inv.app K) := by
+  have key := Functor.mapDerivedCategorySquareIso_cube
+    (comparisonUpperStarUpperStarIso (ModuleCat.{u + 1} Λ) g)
+    (comparisonUpperStarUpperStarIso (ModuleCat.{u + 1} Λ') g)
+    (asIso (restrictScalarsCompComparisonUpperStar φ Y))
+    (asIso (restrictScalarsCompComparisonUpperStar φ Z))
+    (Etale.upperStarRestrictScalarsIso φ g) (upperStarRestrictScalarsIso φ g) h K
+  have hι := (leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} Λ) g).inv.naturality
+    ((derivedRestrictScalarsCompComparisonUpperStarIso φ Y).hom.app K)
+  have hε := (derivedRestrictScalarsCompComparisonUpperStarIso φ Z).hom.naturality
+    ((Etale.leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} Λ') g).hom.app K)
+  dsimp only [Functor.comp_obj, Functor.comp_map] at hι hε
+  simp only [derivedComparisonUpperStarUpperStarIso, leftDerivedUpperStarRestrictScalarsIso_hom_app,
+    Etale.leftDerivedUpperStarRestrictScalarsIso_hom_app, Iso.trans_inv, NatTrans.comp_app,
+    Functor.isoWhiskerLeft_inv, Functor.isoWhiskerRight_inv, Iso.symm_inv,
+    Functor.whiskerLeft_app, Functor.whiskerRight_app, Category.assoc, Functor.map_comp]
+  have hε' : D(ν^*(Z)[ModuleCat.{u + 1} Λ]).map
+        ((Sheaf.derivedRestrictScalars Z.smallEtaleTopology φ).map
+          ((Etale.leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} Λ') g).inv.app K)) ≫
+      (derivedRestrictScalarsCompComparisonUpperStarIso φ Z).hom.app
+          ((L(Etale.upperStar (ModuleCat.{u + 1} Λ') g)).obj K) ≫
+        (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology Z) φ).map
+          (D(ν^*(Z)[ModuleCat.{u + 1} Λ']).map
+            ((Etale.leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} Λ') g).hom.app
+              K)) =
+      (derivedRestrictScalarsCompComparisonUpperStarIso φ Z).hom.app
+        ((Etale.upperStar (ModuleCat.{u + 1} Λ') g).mapDerivedCategory.obj K) := by
+    rw [← hε, ← Functor.map_comp_assoc, ← Functor.map_comp, Iso.inv_hom_id_app]
+    erw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, Category.id_comp]
+  rw [← reassoc_of% hι, Iso.inv_hom_id_app_assoc, reassoc_of% hε']
+  simp only [Functor.mapDerivedCategorySquareIso, Iso.trans_hom, Iso.trans_inv, Iso.symm_hom,
+    Iso.symm_inv, NatTrans.comp_app, Category.assoc, Functor.map_comp] at key
+  congr 1
+  simp only [derivedRestrictScalarsCompComparisonUpperStarIso, Functor.mapDerivedCategorySquareIso,
+    Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app, Category.assoc,
+    Functor.map_comp]
+  simpa only [Category.assoc] using key =≫ (Sheaf.derivedRestrictScalars _ φ).map
+    ((leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} Λ') g).inv.app
+      (D(ν^*(Y)[ModuleCat.{u + 1} Λ']).obj K))
 
 end AlgebraicGeometry.ProEtale
