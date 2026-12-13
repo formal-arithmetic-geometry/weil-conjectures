@@ -9,6 +9,7 @@ public import WeilConjectures.EtaleCohomology.TateTwist.FiniteEtaleTateLineSheaf
 public import WeilConjectures.EtaleCohomology.TateTwist.FiniteKummerLevelBaseChange
 public import WeilConjectures.AlgebraicGeometry.OrdinaryFiniteP1Arrows
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.Conventions
+public import WeilConjectures.TateTwist.EtaleTateSheafPow
 
 /-!
 # The pullback of the Tate object as a twist transport
@@ -67,23 +68,6 @@ lemma finiteEtaleTateOneGenerator_eq_smul (N : ℕ) (T : Scheme.{u}) (hA : (N : 
   simpa only [mul_one] using
     (ModuleCat.ExtendScalars.smul_tmul (finiteEtaleTwistScalar N Λ hA)
       (M := finiteEtaleMuModuleObj T N W) a 1 z).symm
-
-/-- The generators `1 ⊗ ζ` of the finite étale Tate line are the values of
-`AlgebraicGeometry.Etale.ordinaryFiniteRootMap`. -/
-lemma ordinaryFiniteRootMap_app (N : ℕ) (T : Scheme.{u}) (hA : (N : Λ) = 0)
-    (W : T.Etaleᵒᵖ) (z : (T.rootsOfUnitySheaf N).obj.obj W) :
-    (ordinaryFiniteRootMap Λ N hA T).hom.app W z = finiteEtaleTateOneGenerator Λ N T hA W 1 z :=
-  rfl
-
-variable {Λ} in
-/-- When `n = ringChar Λ ≠ 0` is invertible on `Y`, the comparison `f^* Λ_Y(1) ⟶ Λ_X(1)` of Tate
-sheaves is an isomorphism. -/
-lemma isIso_upperStarTateSheafToTateSheaf_of_isUnit [NeZero (ringChar Λ)] {X Y : Scheme.{u}}
-    (f : X ⟶ Y) (hY : IsUnit ((ringChar Λ : ℕ) : Γ(Y, ⊤))) :
-    IsIso (upperStarTateSheafToTateSheaf Λ f) := by
-  have := isIso_upperStarRootsOfUnitySheafToRootsOfUnitySheaf_of_isUnit (ringChar Λ) f hY
-  dsimp only [upperStarTateSheafToTateSheaf]
-  infer_instance
 
 /-- The comparison `f^*(μₙ ⊗ Λ) ≅ μₙ ⊗ Λ` of finite étale Tate lines, `n = ringChar Λ`, induced by
 the comparison `f^* μₙ ⟶ μₙ` (`AlgebraicGeometry.Etale.upperStarTateSheafToTateSheaf`). -/
@@ -148,9 +132,13 @@ lemma upperStarFiniteEtaleTateLineIso_generator {X Y : Scheme.{u}} (f : X ⟶ Y)
         ((MorphismProperty.Over.pullback @AlgebraicGeometry.Etale ⊤ f).op.obj W) a
         (((upperStarLowerStarAdjunction AddCommGrpCat.{u + 1} f).homEquiv _ _
           (upperStarRootsOfUnitySheafToRootsOfUnitySheaf (ringChar Λ) f)).hom.app W z) := by
+  have hr (T : Scheme.{u}) (W : T.Etaleᵒᵖ)
+      (z : (T.rootsOfUnitySheaf (ringChar Λ)).obj.obj W) :
+      (ordinaryFiniteRootMap Λ (ringChar Λ) ringChar.Nat.cast_ringChar T).hom.app W z =
+        finiteEtaleTateOneGenerator Λ (ringChar Λ) T ringChar.Nat.cast_ringChar W 1 z :=
+    rfl
   rw [finiteEtaleTateOneGenerator_eq_smul, _root_.map_smul,
-    finiteEtaleTateOneGenerator_eq_smul Λ _ X, ← ordinaryFiniteRootMap_app,
-    ← ordinaryFiniteRootMap_app]
+    finiteEtaleTateOneGenerator_eq_smul Λ _ X, ← hr, ← hr]
   congr 1
   exact congrArg (fun φ ↦ φ.hom.app W z)
     (ordinaryFiniteRootMap_comp_homEquiv_upperStarFiniteEtaleTateLineIso Λ f)
@@ -165,16 +153,16 @@ noncomputable def finiteEtaleTateLineTwistTransport :
     haveI := isIso_upperStarRootsOfUnitySheafToRootsOfUnitySheaf_of_isUnit _ f hY
     asIso (upperStarRootsOfUnitySheafToRootsOfUnitySheaf _ f)
   line f hY :=
-    haveI := isIso_upperStarTateSheafToTateSheaf_of_isUnit f hY
+    haveI := isIso_upperStarTateSheafToTateSheaf_of_isUnit Λ f hY
     upperStarFiniteEtaleTateLineIso Λ f
   roots_normalization f _ := (upperStarRootsOfUnitySheafToRootsOfUnitySheaf_ι _ f).symm
   line_normalization f hY :=
-    haveI := isIso_upperStarTateSheafToTateSheaf_of_isUnit f hY
+    haveI := isIso_upperStarTateSheafToTateSheaf_of_isUnit Λ f hY
     upperStarFiniteEtaleTateLineIso_generator f
 
 lemma finiteEtaleTateLineTwistTransport_line {X Y : Scheme.{u}} (f : X ⟶ Y)
     (hY : IsUnit ((ringChar Λ : ℕ) : Γ(Y, ⊤))) :
-    haveI := isIso_upperStarTateSheafToTateSheaf_of_isUnit f hY
+    haveI := isIso_upperStarTateSheafToTateSheaf_of_isUnit Λ f hY
     (finiteEtaleTateLineTwistTransport Λ).line f hY = upperStarFiniteEtaleTateLineIso Λ f :=
   rfl
 
@@ -219,7 +207,7 @@ theorem exists_ordinaryFiniteTwistTransport_tateObjectOneIso (Λ : Type (u + 1))
           (DerivedCategory.singleFunctor _ 0).map (t.line f hY).hom ≫
           (tateObjectOneIsoFiniteEtaleTateLine Λ (ringChar Λ)).inv := by
   refine ⟨finiteEtaleTateLineTwistTransport Λ, fun {X Y} _ _ f hY ↦ ?_⟩
-  have := isIso_upperStarTateSheafToTateSheaf_of_isUnit f hY
+  have := isIso_upperStarTateSheafToTateSheaf_of_isUnit Λ f hY
   exact Iso.map_inv_comp_eq_of_comp_hom_eq (ordinaryFinitePullback Λ f)
     (tateObjectOneIsoFiniteEtaleTateLine Λ (ringChar Λ))
     (tateObjectOneIsoFiniteEtaleTateLine Λ (ringChar Λ))
