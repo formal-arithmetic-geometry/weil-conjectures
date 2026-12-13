@@ -87,17 +87,18 @@ theorem completion_tensor_quotient_separated
       exact he.symm
   have hmem : x ∈ ((IsLocalRing.maximalIdeal C) ^ n).map (algebraMap C T) := by
     have hz : x ∈ RingHom.ker
-        (Algebra.TensorProduct.map ((evalₐ m n).restrictScalars R) (AlgHom.id R S)) :=
+        (Algebra.TensorProduct.map ((evalₐ m n).restrictScalars R) (AlgHom.id R S) :
+          T →+* (A ⧸ m ^ n) ⊗[R] S) :=
       hx n
     rw [Algebra.TensorProduct.rTensor_ker ((evalₐ m n).restrictScalars R)
       (surjective_evalₐ m n)] at hz
     change x ∈ (RingHom.ker (evalₐ m n).toRingHom).map
-      (Algebra.TensorProduct.includeLeft : C →ₐ[R] T) at hz
+      (Algebra.TensorProduct.includeLeftRingHom : C →+* T) at hz
     rw [hker] at hz
     rw [show IsLocalRing.maximalIdeal C = m.map (algebraMap A C) from
       maximalIdeal_eq_map]
     change x ∈ ((m.map (algebraMap A C)) ^ n).map
-      (Algebra.TensorProduct.includeLeft : C →ₐ[R] T)
+      (Algebra.TensorProduct.includeLeftRingHom : C →+* T)
     simpa only [Ideal.map_pow] using hz
   rw [SModEq.zero, Ideal.smul_top_eq_map]
   exact hmem
