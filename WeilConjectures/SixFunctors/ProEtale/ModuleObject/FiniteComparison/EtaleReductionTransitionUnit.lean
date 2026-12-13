@@ -259,16 +259,35 @@ lemma boundedConstructibleIntegersModPowReductionTransitionIso_hom_app_unit_comp
 
 omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [IsSeparated X.hom] in
 /-- **The pro-étale compatibility of the reductions of the unit with the change of level**, the
-hypothesis of `map_etaleReductionUnitIso_hom_comp_eq_of_proEtale`, follows from the statement `h₂`
-on the comparison `Φ` of the finite-coefficient models: the commutation of `Φ` with the extensions
-of scalars (`finiteCoefficientDerivedEquivalenceExtendScalarsIso`) at the unit, read through
-`Φ Λ ≅ Λ` (`finiteCoefficientDerivedEquivalenceUnitIso`) and the unit comparison of the condensed
-change of level, is the unit comparison `Ψ Λ_{n+1} ≅ Λ_n` of the pro-étale change of level
-(`ProEtale.derivedExtendScalarsUnitIso`). The corresponding statement for the comparison `ν^*` is
-`ProEtale.map_mapDerivedCategoryComparisonUpperStarUnitIso_inv_comp`, and the condensed change of
-level of the reductions is compatible with the unit comparisons by
+hypothesis of `map_etaleReductionUnitIso_hom_comp_eq_of_proEtale`, follows from two statements on
+units, written with the unit comparison `η' : Ψ Λ_{n+1} ≅ Λ_n` of the pro-étale change of level
+(`ProEtale.derivedExtendScalarsUnitIso`):
+* `h₁` (the comparison `ν^*`): `Ψ ν^* Λ ≅ ν^* Ψ Λ` (`comparisonUpperStarDerivedExtendScalarsIso`),
+  read through `ν^* Λ ≅ Λ` (`DerivedCategory.mapDerivedCategoryComparisonUpperStarUnitIso`) and the
+  unit comparison of `Ψ` on the étale site, is `η'`;
+* `h₂` (the comparison `Φ` of the finite-coefficient models): the commutation of `Φ` with the
+  extensions of scalars (`finiteCoefficientDerivedEquivalenceExtendScalarsIso`) at the unit, read
+  through `Φ Λ ≅ Λ` (`finiteCoefficientDerivedEquivalenceUnitIso`) and the unit comparison of the
+  condensed change of level, is `η'`.
+The condensed change of level of the reductions is compatible with the unit comparisons by
 `Mod.derivedExtendScalarsCompIso_inv_app_unit_comp_η`. -/
 theorem proEtaleReductionUnitIso_extendScalars_of_unit (n : ℕ)
+    (h₁ : (ProEtale.derivedExtendScalars (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+          (ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left).map
+          (DerivedCategory.mapDerivedCategoryComparisonUpperStarUnitIso
+            (integersModPowCoeff.{u} ℓ E (n + 1)) X.left).inv ≫
+        (comparisonUpperStarDerivedExtendScalarsIso
+          (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+          (ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left).hom.app (𝟙_ _) ≫
+        D(ν^*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)]).map
+          (Etale.derivedExtendScalarsConstantComplexEtaIso
+            (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+            (ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left).hom ≫
+        (DerivedCategory.mapDerivedCategoryComparisonUpperStarUnitIso
+          (integersModPowCoeff.{u} ℓ E n) X.left).hom =
+      (ProEtale.derivedExtendScalarsUnitIso
+        (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+        (ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left).hom)
     (h₂ : letI := Mod.extendScalarsMonoidal (integersModPowTransition X.left ℓ E n)
       letI := (Mod.extendScalars (integersModPowTransition X.left ℓ E n)).leftDerivedFunctorMonoidal
       (ProEtale.derivedExtendScalars (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
@@ -310,7 +329,7 @@ theorem proEtaleReductionUnitIso_extendScalars_of_unit (n : ℕ)
     (finiteCoefficientDerivedEquivalenceExtendScalarsIso X.left
       (PadicAlgCl.integersModPowTransition_surjective ℓ E n)
       (ker_integersModPowULiftTransition.{u + 1} ℓ E n)).hom _ _ _ _ _ _ _ _ _ _ _
-    (map_mapDerivedCategoryComparisonUpperStarUnitIso_inv_comp _ _ X.left) h₂
+    h₁ h₂
     (boundedConstructibleIntegersModPowReductionTransitionIso_hom_app_unit_comp_η ℓ E X n)
 
 omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [QuasiCompact X.hom] [IsSeparated X.hom]

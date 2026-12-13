@@ -8,7 +8,6 @@ module
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import WeilConjectures.CategoryTheory.DerivedCategory.FlatModel
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.MonoidalIso
-public import WeilConjectures.CategoryTheory.Monoidal.Instances.DerivedCategory
 
 /-!
 # Unit comparisons of functors induced on homotopy and derived categories
@@ -33,10 +32,6 @@ universe u u₁ u₂
 
 open CategoryTheory MonoidalCategory Functor.OplaxMonoidal Functor.LaxMonoidal
 open _root_.DerivedCategory
-
--- The monoidal structure of derived categories used by
--- `AlgebraicGeometry.ProEtale.DerivedCategory.mapDerivedCategoryComparisonUpperStarUnitIso`.
-attribute [local instance 2000] DerivedCategory.monoidalCategoryOfMonoidalClosedBraidedCategory
 
 namespace CategoryTheory.Functor
 
