@@ -471,8 +471,8 @@ theorem integersToPadicAlgCl_map_compactPullback_app (h : Y ⟶ X) [IsProper h.l
   · intro M
     exact integersToPadicAlgCl_map_lowerShriekIsoLowerStar_inv_app ℓ E h M
   · intro M
-    set_option maxRecDepth 20000 in
-    exact integersToPadicAlgCl_map_lowerShriekCompToPoint_hom_app ℓ E h M
+    with_reducible_and_instances
+      exact integersToPadicAlgCl_map_lowerShriekCompToPoint_hom_app ℓ E h M
 
 /-- The comparisons `T Lx^* ≅ Lx^* T` along equal morphisms agree up to the casts. -/
 lemma boundedConstructibleUpperStarIntegersToPadicAlgClIso_hom_app_congr {a b : Y ⟶ X}
