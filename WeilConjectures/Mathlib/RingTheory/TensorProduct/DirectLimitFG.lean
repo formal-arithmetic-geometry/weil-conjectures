@@ -32,18 +32,20 @@ variable {R₀ A : Type*} [CommRing R₀] [CommRing A] [Algebra R₀ A]
 /-- An ideal of a finitely generated subalgebra `R` of `A` generating the unit ideal of `A`
 generates the unit ideal of some finitely generated subalgebra containing `R`. -/
 theorem exists_map_inclusion_eq_top {R : Subalgebra R₀ A} (hR : R.FG) (J : Ideal R)
-    (hJ : J.map R.val = ⊤) :
-    ∃ (R' : Subalgebra R₀ A) (h : R ≤ R'), R'.FG ∧ J.map (inclusion h) = ⊤ := by
+    (hJ : J.map (R.val : R →+* A) = ⊤) :
+    ∃ (R' : Subalgebra R₀ A) (h : R ≤ R'), R'.FG ∧ J.map (inclusion h : R →+* R') = ⊤ := by
   classical
   have hm {R' R'' : Subalgebra R₀ A} (h : R ≤ R') (h' : R' ≤ R'') (y : R')
-      (hy : y ∈ J.map (inclusion h)) : inclusion h' y ∈ J.map (inclusion (h.trans h')) := by
+      (hy : y ∈ J.map (inclusion h : R →+* R')) :
+      inclusion h' y ∈ J.map (inclusion (h.trans h') : R →+* R'') := by
     refine (Ideal.map_le_iff_le_comap.mpr ?_ :
-      J.map (inclusion h) ≤ (J.map (inclusion (h.trans h'))).comap (inclusion h')) hy
+      J.map (inclusion h : R →+* R') ≤
+        (J.map (inclusion (h.trans h') : R →+* R'')).comap (inclusion h' : R' →+* R'')) hy
     intro j hj
     rw [Ideal.mem_comap]
-    exact Ideal.mem_map_of_mem (inclusion (h.trans h')) hj
-  have key : ∀ x ∈ J.map R.val, ∃ (R' : Subalgebra R₀ A) (h : R ≤ R'), R'.FG ∧
-      ∃ y ∈ J.map (inclusion h), (y : A) = x := by
+    exact Ideal.mem_map_of_mem (inclusion (h.trans h') : R →+* R'') hj
+  have key : ∀ x ∈ J.map (R.val : R →+* A), ∃ (R' : Subalgebra R₀ A) (h : R ≤ R'), R'.FG ∧
+      ∃ y ∈ J.map (inclusion h : R →+* R'), (y : A) = x := by
     intro x hx
     induction hx using Submodule.span_induction with
     | mem x hx =>
@@ -77,9 +79,11 @@ variable {S₀ : Type*} [CommRing S₀] [Algebra R₀ S₀]
 ideal of `A ⊗[R₀] S₀` generates the unit ideal of `R' ⊗[R₀] S₀` for some finitely generated
 subalgebra `R'` containing `R`. -/
 theorem exists_map_tensorProduct_inclusion_eq_top {R : Subalgebra R₀ A} (hR : R.FG)
-    (J : Ideal (R ⊗[R₀] S₀)) (hJ : J.map (Algebra.TensorProduct.map R.val (AlgHom.id R₀ S₀)) = ⊤) :
+    (J : Ideal (R ⊗[R₀] S₀)) (hJ : J.map (Algebra.TensorProduct.map R.val (AlgHom.id R₀ S₀) :
+      R ⊗[R₀] S₀ →+* A ⊗[R₀] S₀) = ⊤) :
     ∃ (R' : Subalgebra R₀ A) (h : R ≤ R'), R'.FG ∧
-      J.map (Algebra.TensorProduct.map (inclusion h) (AlgHom.id R₀ S₀)) = ⊤ := by
+      J.map (Algebra.TensorProduct.map (inclusion h) (AlgHom.id R₀ S₀) :
+        R ⊗[R₀] S₀ →+* R' ⊗[R₀] S₀) = ⊤ := by
   classical
   let ι (R : Subalgebra R₀ A) : R ⊗[R₀] S₀ →ₐ[R₀] A ⊗[R₀] S₀ :=
     Algebra.TensorProduct.map R.val (AlgHom.id R₀ S₀)
@@ -100,15 +104,19 @@ theorem exists_map_tensorProduct_inclusion_eq_top {R : Subalgebra R₀ A} (hR : 
       (κ h).toLinearMap = (inclusion h).toLinearMap.rTensor S₀ :=
     TensorProduct.ext' fun _ _ ↦ rfl
   have hm {R' R'' : Subalgebra R₀ A} (h : R ≤ R') (h' : R' ≤ R'') (y : R' ⊗[R₀] S₀)
-      (hy : y ∈ J.map (κ h)) : κ h' y ∈ J.map (κ (h.trans h')) := by
+      (hy : y ∈ J.map (κ h : R ⊗[R₀] S₀ →+* R' ⊗[R₀] S₀)) :
+      κ h' y ∈ J.map (κ (h.trans h') : R ⊗[R₀] S₀ →+* R'' ⊗[R₀] S₀) := by
     refine (Ideal.map_le_iff_le_comap.mpr ?_ :
-      J.map (κ h) ≤ (J.map (κ (h.trans h'))).comap (κ h')) hy
+      J.map (κ h : R ⊗[R₀] S₀ →+* R' ⊗[R₀] S₀) ≤
+        (J.map (κ (h.trans h') : R ⊗[R₀] S₀ →+* R'' ⊗[R₀] S₀)).comap
+          (κ h' : R' ⊗[R₀] S₀ →+* R'' ⊗[R₀] S₀)) hy
     intro j hj
-    change κ h' (κ h j) ∈ J.map (κ (h.trans h'))
+    change κ h' (κ h j) ∈ J.map (κ (h.trans h') : R ⊗[R₀] S₀ →+* R'' ⊗[R₀] S₀)
     rw [hκκ]
     exact Ideal.mem_map_of_mem _ hj
-  have key : ∀ x ∈ J.map (ι R), ∃ (R' : Subalgebra R₀ A) (h : R ≤ R'), R'.FG ∧
-      ∃ y ∈ J.map (κ h), ι R' y = x := by
+  have key : ∀ x ∈ J.map (ι R : R ⊗[R₀] S₀ →+* A ⊗[R₀] S₀),
+      ∃ (R' : Subalgebra R₀ A) (h : R ≤ R'), R'.FG ∧
+      ∃ y ∈ J.map (κ h : R ⊗[R₀] S₀ →+* R' ⊗[R₀] S₀), ι R' y = x := by
     intro x hx
     induction hx using Submodule.span_induction with
     | mem x hx =>
