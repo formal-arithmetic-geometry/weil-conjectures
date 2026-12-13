@@ -58,7 +58,7 @@ private theorem exists_flat_tensor_model
   have hU : IsOpen U := PrimeSpectrum.isOpen_setOf_flat_localization
   let J : Ideal (T ⊗[A₀] B₀) := Ideal.span
     {g | (PrimeSpectrum.basicOpen g : Set _) ⊆ U}
-  have hJ : J.map (Algebra.TensorProduct.map T.val (AlgHom.id A₀ B₀)) = ⊤ := by
+  have hJ : J.map (Algebra.TensorProduct.map T.val (AlgHom.id A₀ B₀)).toRingHom = ⊤ := by
     by_contra h
     obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal _ h
     let q : PrimeSpectrum (T ⊗[A₀] B₀) := PrimeSpectrum.comap
