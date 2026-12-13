@@ -15083,6 +15083,7 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.BraidingSh
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.Closed
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.ClosedHomComplex
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.ClosedTriangulated
+public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.DerivedAdjunctionUnit
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.Dualizable
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.DualizableBounded
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.DualizableCriterion
