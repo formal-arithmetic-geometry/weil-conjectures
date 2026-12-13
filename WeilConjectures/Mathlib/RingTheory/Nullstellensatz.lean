@@ -38,7 +38,7 @@ variable (k A : Type*) [Field k] [IsAlgClosed k] [CommRing A] [Algebra k A]
 /-- Over an algebraically closed field `k`, every maximal ideal of a finitely generated
 `k`-algebra is the kernel of a `k`-algebra map to `k`: closed points have residue field `k`. -/
 theorem exists_algHom_ker_eq_of_isMaximal (𝔪 : Ideal A) [𝔪.IsMaximal] :
-    ∃ φ : A →ₐ[k] k, RingHom.ker φ = 𝔪 := by
+    ∃ φ : A →ₐ[k] k, RingHom.ker (φ : A →+* k) = 𝔪 := by
   let : Field (A ⧸ 𝔪) := Ideal.Quotient.field 𝔪
   have : Module.Finite k (A ⧸ 𝔪) := finite_of_finite_type_of_isJacobsonRing k _
   refine ⟨(IsAlgClosed.lift : (A ⧸ 𝔪) →ₐ[k] k).comp (Ideal.Quotient.mkₐ k 𝔪), ?_⟩
@@ -48,7 +48,7 @@ theorem exists_algHom_ker_eq_of_isMaximal (𝔪 : Ideal A) [𝔪.IsMaximal] :
 /-- The vanishing principle: over an algebraically closed field `k`, an element of a finitely
 generated `k`-algebra vanishing at every `k`-point is nilpotent. -/
 theorem iInf_ker_algHom_eq_nilradical :
-    (⨅ φ : A →ₐ[k] k, RingHom.ker φ) = nilradical A := by
+    (⨅ φ : A →ₐ[k] k, RingHom.ker (φ : A →+* k)) = nilradical A := by
   have : IsJacobsonRing A := isJacobsonRing_of_finiteType (A := k)
   refine le_antisymm ?_ ?_
   · rw [nilradical, Ideal.radical_eq_jacobson, Ideal.jacobson]
@@ -56,7 +56,7 @@ theorem iInf_ker_algHom_eq_nilradical :
     rintro 𝔪 ⟨-, h𝔪⟩
     obtain ⟨φ, rfl⟩ := exists_algHom_ker_eq_of_isMaximal k A 𝔪
     exact iInf_le _ φ
-  · exact le_iInf fun φ ↦ @nilradical_le_prime _ _ _ (RingHom.ker_isPrime φ)
+  · exact le_iInf fun φ ↦ @nilradical_le_prime _ _ _ (RingHom.ker_isPrime (φ : A →+* k))
 
 /-- The vanishing principle for reduced algebras: over an algebraically closed field `k`, an
 element of a reduced finitely generated `k`-algebra vanishing at every `k`-point is zero. -/
