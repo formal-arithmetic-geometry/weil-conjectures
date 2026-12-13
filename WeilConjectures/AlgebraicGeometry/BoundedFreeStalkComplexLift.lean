@@ -40,9 +40,8 @@ private theorem openModuleDirectImage_restrict_iso (X : Scheme.{u}) (U : X.Opens
   let := Functor.isContinuous_comp (Over.forget U) (Over.star U)
     ((Opens.grothendieckTopology X).over U) (Opens.grothendieckTopology X)
     ((Opens.grothendieckTopology X).over U)
-  let φ := 𝟙 ((moduleRings X.toRingedSpace).over U) ≫
-    ((Over.forget U).sheafPushforwardContinuous RingCat _ _).map
-      (SheafOfModules.pushforwardOver (R := moduleRings X.toRingedSpace) U)
+  let φ := SheafOfModules.pushforwardCompHom (𝟙 ((moduleRings X.toRingedSpace).over U))
+    (SheafOfModules.pushforwardOver (R := moduleRings X.toRingedSpace) U)
   have : IsIso (SheafOfModules.pushforwardNatTrans.{u}
       (G := Over.forget U ⋙ Over.star U)
       (S := (moduleRings X.toRingedSpace).over U) φ
