@@ -45,7 +45,7 @@ private theorem regular_tensor_of_maximal
   intro n hn
   let f := (Algebra.TensorProduct.includeRight : S →ₐ[R] TensorProduct R K S)
   let q := n.comap f.toRingHom
-  have : q.IsPrime := Ideal.comap_isPrime _ n
+  have : q.IsPrime := Ideal.comap_isPrime n _
   obtain ⟨m, hm, hqm⟩ := q.exists_le_maximal (show q.IsPrime from inferInstance).ne_top
   let _ := hm
   let M := m.primeCompl.map f
