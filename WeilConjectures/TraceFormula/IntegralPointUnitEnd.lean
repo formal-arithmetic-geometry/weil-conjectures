@@ -51,9 +51,9 @@ noncomputable abbrev pointSingleFunctorIntegral :
 subcategory `Dᵇc(s)⟦𝒪_E⟧`. -/
 noncomputable def unitEndRingEquivIntegral :
     End (𝟙_ (DerivedCategory (PointModIntegral ℓ k E))) ≃+*
-      End (𝟙_ (Dᵇc((point k).left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)) :=
+      End (𝟙_ (Dᵇc((point k).left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)) :=
   have hι : Function.Bijective ((ObjectProperty.ι _).mapEndRingHom (𝟙_
-      (Dᵇc((point k).left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧))) :=
+      (Dᵇc((point k).left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧))) :=
     ((ObjectProperty.fullyFaithfulι _).mulEquivEnd _).bijective
   have : IsIso (Functor.LaxMonoidal.ε (DerivedCategory.Qh (C := PointModIntegral ℓ k E))) :=
     inferInstanceAs (IsIso (𝟙 _))
@@ -64,11 +64,11 @@ noncomputable def unitEndRingEquivIntegral :
 /-- The scalars `𝒪_E →+* End (𝟙_ Dᵇc(Spec k)⟦𝒪_E⟧)`: a scalar `a` acts on the unit `𝒪_E,s` by
 multiplication by the constant global section `a`, placed in degree `0`. -/
 noncomputable def integersUnitEndRingHom :
-    integers ℓ E.1 →+*
-      End (𝟙_ (Dᵇc((point k).left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)) :=
+    integers ℓ E.val →+*
+      End (𝟙_ (Dᵇc((point k).left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)) :=
   (unitEndRingEquivIntegral ℓ k E).toRingHom.comp
     (((pointSingleFunctorIntegral ℓ k E).mapEndRingHom (Mod.regular
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) (point k).left))).comp
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) (point k).left))).comp
         (pointIntegersUnitEndRingHom ℓ k E))
 
 omit [Fact (ringChar k ≠ ℓ)] in
@@ -82,7 +82,7 @@ theorem surjective_integersUnitEndRingHom [IsSepClosed k] :
   have : (pointSingleFunctorIntegral ℓ k E).Full := Functor.Full.of_iso e
   have : (pointSingleFunctorIntegral ℓ k E).Faithful := Functor.Faithful.of_iso e
   have hF : Function.Bijective ((pointSingleFunctorIntegral ℓ k E).mapEndRingHom
-      (Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) (point k).left))) :=
+      (Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) (point k).left))) :=
     ((Functor.FullyFaithful.ofFullyFaithful
       (pointSingleFunctorIntegral ℓ k E)).mulEquivEnd _).bijective
   rw [integersUnitEndRingHom, RingHom.coe_comp]
@@ -93,12 +93,12 @@ end Scalars
 /-- Every ring homomorphism from `𝒪_E` to a field of characteristic zero is injective, since
 every element of `E` becomes integral after multiplication by a power of `ℓ`. -/
 lemma injective_of_ringHom_integers {L : Type*} [Field L] [CharZero L]
-    (φ : integers ℓ E.1 →+* L) : Function.Injective φ := by
+    (φ : integers ℓ E.val →+* L) : Function.Injective φ := by
   refine (injective_iff_map_eq_zero φ).2 fun a ha ↦ ?_
   by_contra ha0
-  have ha0' : (a : E.1) ≠ 0 := fun h ↦ ha0 (Subtype.ext h)
-  obtain ⟨n, hn⟩ := exists_pow_mul_mem_integers ℓ E.1 (a : E.1)⁻¹
-  have hb : a * ⟨_, hn⟩ = (ℓ : integers ℓ E.1) ^ n := by
+  have ha0' : (a : E.val) ≠ 0 := fun h ↦ ha0 (Subtype.ext h)
+  obtain ⟨n, hn⟩ := exists_pow_mul_mem_integers ℓ E.val (a : E.val)⁻¹
+  have hb : a * ⟨_, hn⟩ = (ℓ : integers ℓ E.val) ^ n := by
     apply Subtype.ext
     push_cast
     field_simp

@@ -228,7 +228,7 @@ theorem proper_image_localizing_proper
   have : HasColimitsOfSize.{u + 1, u + 1} C :=
     IsGrothendieckAbelian.hasColimits C
   have : HasCoproducts.{u + 1} C :=
-    fun I ↦ HasColimitsOfShape.of_small.{u + 1, u + 1} C (Discrete I)
+    .mk fun I ↦ HasColimitsOfShape.of_small.{u + 1, u + 1} C (Discrete I)
   have : HasCoproducts.{u + 1}
       (DerivedCategory (CategoryTheory.Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
         (condensedRingObj Λ.X X))) := derived_hasCoproducts
@@ -414,7 +414,7 @@ private theorem properHypotheses_rational
   · intro I K hK
     obtain ⟨c, hc, c', hc', _, _, hi⟩ := hsum.2 I K (fun i ↦ hloc _ (hK i))
     have := hi
-    exact ⟨c, ⟨hc⟩, ⟨(Cofan.isColimitMapCoconeEquiv _ K c).2 hc'.ofPointIso⟩⟩
+    exact ⟨c, ⟨hc⟩, ⟨(Cofan.isColimitMapCoconeEquiv _ K c).invFun hc'.ofPointIso⟩⟩
 
 include k in
 omit [Fact (ringChar k).Prime] [X.Over (Spec (.of k))] [IsSeparated (X ↘ Spec (.of k))]

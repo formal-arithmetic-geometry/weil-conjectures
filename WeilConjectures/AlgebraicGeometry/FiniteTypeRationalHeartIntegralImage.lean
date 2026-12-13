@@ -89,11 +89,14 @@ theorem finiteTypeRationalHeart_integralImage
               (DerivedCategory.isZero_of_isGE _ 0 i hi)
           · exact ProEtale.constructible_of_isZero _ _
               (DerivedCategory.isZero_of_isLE _ 0 i hi)⟩
+  let eN' : (DerivedCategory.singleFunctor _ 0).obj
+        ((Mod.extendScalars (coefficientMap (integralScalarMap ℓ E) X.left)).obj N) ≅
+      (DerivedCategory.singleFunctor _ 0).obj F :=
+    (DerivedCategory.singleFunctor _ 0).mapIso eN
   let eK : (integralScalarExtension ℓ E X.left).obj K.obj ≅
       (DerivedCategory.singleFunctor _ 0).obj F :=
     (Functor.singleFunctorCompLeftDerivedFunctorIso
-      (Mod.extendScalars (coefficientMap (integralScalarMap ℓ E) X.left))).app N ≪≫
-      (DerivedCategory.singleFunctor _ 0).mapIso eN
+      (Mod.extendScalars (coefficientMap (integralScalarMap ℓ E) X.left))).app N ≪≫ eN'
   have : IsIso ((derivedPushHom (integralScalarMap ℓ E) f.left).app K.obj) :=
     integralScalarPushHom_isIso ℓ E f.left K
   exact ⟨N, hN, ⟨asIso ((derivedPushHom (integralScalarMap ℓ E) f.left).app K.obj) ≪≫

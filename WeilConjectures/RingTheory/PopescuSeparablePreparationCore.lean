@@ -134,7 +134,7 @@ theorem exists_popescu_separable_preparation_core
     change ev (MvPolynomial.X (Sum.inl i)) = φ (MvPolynomial.X i)
     simp [ev]
   let g : B →ₐ[R] Λ :=
-    { gk with
+    { toRingHom := gk.toRingHom
       commutes' := fun r ↦ by
         change gk (f r) = φ r
         exact DFunLike.congr_fun hg r }

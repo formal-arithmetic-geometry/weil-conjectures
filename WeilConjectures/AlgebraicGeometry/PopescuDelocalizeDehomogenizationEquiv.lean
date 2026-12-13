@@ -81,6 +81,87 @@ private theorem quotientAway_ext
   apply Ideal.Quotient.algHom_ext
   exact AlgHom.ext h
 
+/-- The scaled evaluation kills the homogenized equations and the dehomogenized ones. -/
+private theorem aeval_dehomogenize_eq_zero
+    {R D : Type u} [CommRing R] [CommRing D] [Algebra R D]
+    (n m c t : ℕ)
+    (f : Fin c → MvPolynomial (Fin (n + m)) R)
+    (g : Fin t → MvPolynomial (Fin n) R)
+    (s : Fin (t + 1) → R)
+    (hg : ∀ j : Fin t,
+      C (s j.succ) * rename (Fin.castLE (Nat.le_add_right n m)) (g j) ∈
+        Ideal.span (Set.range f))
+    (d : Fin c → ℕ)
+    (hdegree : ∀ j : Fin c, ∀ e ∈ (f j).support,
+      (∑ i : Fin (n + m), if n ≤ i.val then e i else 0) ≤ d j)
+    (F : Fin c → MvPolynomial (Fin (n + m + 2)) R)
+    (hF : ∀ j : Fin c, F j =
+      ∑ e ∈ (f j).support,
+        C ((f j).coeff e) *
+          (∏ i : Fin (n + m), X i.castSucc.succ ^ e i) *
+          X (Fin.last (n + m + 1)) ^
+            (d j - ∑ i : Fin (n + m), if n ≤ i.val then e i else 0))
+    (qD : MvPolynomial (Fin (n + m + 2)) R →ₐ[R] D) (w : D) (a : Fin (n + m + 2) → D)
+    (hJ : ∀ j : Fin c, qD (rename (fun i : Fin (n + m) ↦ i.castSucc.succ) (f j)) = 0)
+    (hs : ∀ k : Fin (t + 1), IsUnit (qD (C (s k))))
+    (haw : a (Fin.last (n + m + 1)) = w)
+    (hai : ∀ i : Fin (n + m), a i.castSucc.succ =
+      if n ≤ i.val then qD (X i.castSucc.succ) * w else qD (X i.castSucc.succ)) :
+    ∀ p ∈ Ideal.span
+      (Set.range (fun j : Fin t ↦
+        rename (fun i : Fin n ↦
+          (Fin.castLE (Nat.le_add_right n m) i).castSucc.succ) (g j)) ∪
+        Set.range (fun j : Fin c ↦ X (0 : Fin (n + m + 2)) * F j)), aeval a p = 0 := by
+  classical
+  have hqDf (j : Fin c) :
+      aeval (fun i : Fin (n + m) ↦ qD (X i.castSucc.succ)) (f j) = 0 := by
+    have he : (aeval (fun i : Fin (n + m) ↦ qD (X i.castSucc.succ))) =
+        qD.comp (rename (fun i : Fin (n + m) ↦ i.castSucc.succ)) := by
+      ext i
+      simp [MvPolynomial.rename_X, MvPolynomial.aeval_X]
+    rw [he, AlgHom.comp_apply, hJ]
+  have hφF (j : Fin c) : aeval a (F j) = 0 := by
+    rw [hF j]
+    simp only [map_sum, map_mul, map_prod, map_pow, MvPolynomial.aeval_C,
+      MvPolynomial.aeval_X, haw, hai]
+    rw [homogenization_eval n m (f j) (d j) (hdegree j)]
+    rw [hqDf, mul_zero]
+  have hφg (j : Fin t) :
+      aeval a (rename (fun i : Fin n ↦
+        (Fin.castLE (Nat.le_add_right n m) i).castSucc.succ) (g j)) = 0 := by
+    let E : MvPolynomial (Fin (n + m)) R →ₐ[R] D :=
+      aeval (fun i : Fin (n + m) ↦ qD (X i.castSucc.succ))
+    have hE : ∀ p ∈ Ideal.span (Set.range f), E p = 0 := by
+      suffices Ideal.span (Set.range f) ≤ RingHom.ker E.toRingHom from
+        fun p hp ↦ this hp
+      exact Ideal.span_le.mpr (by rintro _ ⟨k, rfl⟩; exact hqDf k)
+    have hEC (r : R) : E (C r) = qD (C r) := by
+      dsimp only [E]
+      rw [MvPolynomial.aeval_C]
+      exact (qD.commutes r).symm
+    have hz := hE _ (hg j)
+    rw [map_mul, hEC] at hz
+    have hz' : E (rename (Fin.castLE (Nat.le_add_right n m)) (g j)) = 0 :=
+      (hs j.succ).mul_left_cancel (by simpa only [mul_zero] using hz)
+    have he : (aeval a).comp (rename (fun i : Fin n ↦
+        (Fin.castLE (Nat.le_add_right n m) i).castSucc.succ)) =
+        E.comp (rename (Fin.castLE (Nat.le_add_right n m))) := by
+      apply MvPolynomial.algHom_ext
+      intro i
+      dsimp only [E]
+      simp only [AlgHom.comp_apply, MvPolynomial.rename_X, MvPolynomial.aeval_X]
+      have hi := i.isLt
+      rw [hai]
+      simp only [Fin.val_castLE, show ¬n ≤ (i : ℕ) by omega, ↓reduceIte]
+    exact (AlgHom.congr_fun he (g j)).trans hz'
+  suffices h : Ideal.span _ ≤ RingHom.ker (aeval a : MvPolynomial _ R →ₐ[R] D).toRingHom from
+    fun p hp ↦ h hp
+  apply Ideal.span_le.mpr
+  rintro p (⟨j, rfl⟩ | ⟨j, rfl⟩)
+  · exact hφg j
+  · change aeval a (X (0 : Fin (n + m + 2)) * F j) = 0
+    simp [hφF]
+
 /-- The localized quotient by the homogenized equations is `R`-algebra isomorphic to the
 localized quotient by the original equations (Stacks, Tag 07F9). -/
 theorem popescu_delocalize_dehomogenization_equiv_exists
@@ -179,69 +260,18 @@ theorem popescu_delocalize_dehomogenization_equiv_exists
     simp only [aB, scaled, Fin.val_succ, Fin.val_castSucc]
     have hi := i.isLt
     split_ifs <;> simp_all
-  have hqDf (j : Fin c) :
-      aeval (fun i : Fin (n + m) ↦ qD (X i.castSucc.succ)) (f j) = 0 := by
-    have he : (aeval (fun i : Fin (n + m) ↦ qD (X i.castSucc.succ))) =
-        qD.comp (rename (fun i : Fin (n + m) ↦ i.castSucc.succ)) := by
-      ext i
-      dsimp only [P]
-      simp [MvPolynomial.rename_X, MvPolynomial.aeval_X]
-    rw [he, AlgHom.comp_apply]
+  have hJD (j : Fin c) : qD (rename (fun i : Fin (n + m) ↦ i.castSucc.succ) (f j)) = 0 := by
     change algebraMap (P ⧸ J) DL (Ideal.Quotient.mk J _) = 0
-    have hm : rename (fun i : Fin (n + m) ↦ i.castSucc.succ) (f j) ∈ J :=
-      Ideal.subset_span ⟨j, rfl⟩
+    have hm : rename (fun i : Fin (n + m) ↦ i.castSucc.succ) (f j) ∈ J := Ideal.subset_span ⟨j, rfl⟩
     rw [Ideal.Quotient.eq_zero_iff_mem.mpr hm, map_zero]
-  have hφF (j : Fin c) : φ (F j) = 0 := by
-    rw [show φ (F j) = aeval aD (F j) from rfl, hF j]
-    simp only [map_sum, map_mul, map_prod, map_pow, MvPolynomial.aeval_C,
-      MvPolynomial.aeval_X, haDw, haDi]
-    rw [homogenization_eval n m (f j) (d j) (hdegree j)]
-    rw [hqDf, mul_zero]
-  have hφg (j : Fin t) :
-      φ (rename (fun i : Fin n ↦
-        (Fin.castLE (Nat.le_add_right n m) i).castSucc.succ) (g j)) = 0 := by
-    let E : MvPolynomial (Fin (n + m)) R →ₐ[R] DL :=
-      aeval (fun i : Fin (n + m) ↦ qD (X i.castSucc.succ))
-    have hE : ∀ p ∈ Ideal.span (Set.range f), E p = 0 := by
-      suffices Ideal.span (Set.range f) ≤ RingHom.ker E.toRingHom from
-        fun p hp ↦ this hp
-      exact Ideal.span_le.mpr (by rintro _ ⟨k, rfl⟩; exact hqDf k)
-    have hs : ∀ k : Fin (t + 1), IsUnit (qD (C (s k))) := by
-      have hparts : (IsUnit (qD (X (0 : Fin (n + m + 2)))) ∧
-          IsUnit (qD (X (Fin.last (n + m + 1))))) ∧
-          ∀ k : Fin (t + 1), IsUnit (qD (C (s k))) := by
-        simpa [b] using huD
-      exact hparts.2
-    have hEC (r : R) : E (C r) = qD (C r) := by
-      dsimp only [E, P]
-      rw [MvPolynomial.aeval_C]
-      exact (qD.commutes r).symm
-    have hz := hE _ (hg j)
-    rw [map_mul, hEC] at hz
-    have hz' : E (rename (Fin.castLE (Nat.le_add_right n m)) (g j)) = 0 :=
-      (hs j.succ).mul_left_cancel (by simpa only [mul_zero] using hz)
-    have he : φ.comp (rename (fun i : Fin n ↦
-        (Fin.castLE (Nat.le_add_right n m) i).castSucc.succ)) =
-        E.comp (rename (Fin.castLE (Nat.le_add_right n m))) := by
-      apply MvPolynomial.algHom_ext
-      intro i
-      dsimp only [φ, E, P]
-      simp only [AlgHom.comp_apply, MvPolynomial.rename_X, MvPolynomial.aeval_X]
-      have hi : ¬scaled (Fin.castLE (Nat.le_add_right n m) i).castSucc.succ := by
-        dsimp only [scaled]
-        simp only [Fin.val_succ, Fin.val_castSucc, Fin.val_castLE]
-        have hi := i.isLt
-        omega
-      simp only [aD, ite_eq_right hi]
-      rfl
-    exact (AlgHom.congr_fun he (g j)).trans hz'
-  have hφI : ∀ p ∈ I, φ p = 0 := by
-    suffices I ≤ RingHom.ker φ.toRingHom from fun p hp ↦ this hp
-    apply Ideal.span_le.mpr
-    rintro p (⟨j, rfl⟩ | ⟨j, rfl⟩)
-    · exact hφg j
-    · change φ (X (0 : Fin (n + m + 2)) * F j) = 0
-      simp [hφF]
+  have hs : ∀ k : Fin (t + 1), IsUnit (qD (C (s k))) := by
+    have hparts : (IsUnit (qD (X (0 : Fin (n + m + 2)))) ∧
+        IsUnit (qD (X (Fin.last (n + m + 1))))) ∧
+        ∀ k : Fin (t + 1), IsUnit (qD (C (s k))) := by
+      simpa [b] using huD
+    exact hparts.2
+  have hφI : ∀ p ∈ I, φ p = 0 :=
+    aeval_dehomogenize_eq_zero n m c t f g s hg d hdegree F hF qD wD aD hJD hs haDw haDi
   have hψf (j : Fin c) :
       ψ (rename (fun i : Fin (n + m) ↦ i.castSucc.succ) (f j)) = 0 := by
     have hqBF : qB (F j) = 0 := by
@@ -279,13 +309,11 @@ theorem popescu_delocalize_dehomogenization_equiv_exists
     exact Ideal.span_le.mpr (by rintro _ ⟨j, rfl⟩; exact hψf j)
   have hφb : φ b = qD b := by
     dsimp only [P]
-    simp only [φ, b, map_mul, MvPolynomial.aeval_X, MvPolynomial.aeval_C,
-      haDx, haDw]
+    simp only [φ, b, map_mul, MvPolynomial.aeval_X, MvPolynomial.aeval_C, haDx, haDw]
     congr 1
   have hψb : ψ b = qB b := by
     dsimp only [P]
-    simp only [ψ, b, map_mul, MvPolynomial.aeval_X, MvPolynomial.aeval_C,
-      haBx, haBw]
+    simp only [ψ, b, map_mul, MvPolynomial.aeval_X, MvPolynomial.aeval_C, haBx, haBw]
     congr 1
   let α : BL →ₐ[R] DL := quotientAwayLift I b φ hφI (hφb.symm ▸ huD)
   let β : DL →ₐ[R] BL := quotientAwayLift J b ψ hψJ (hψb.symm ▸ huB)
@@ -293,14 +321,10 @@ theorem popescu_delocalize_dehomogenization_equiv_exists
   have hβ (p : P) : β (qD p) = ψ p := quotientAwayLift_mk _ _ _ _ _ p
   have hαw : α (wB : BL) = (wD : DL) := by
     rw [hwB, hα]
-    dsimp only [φ, P]
-    rw [MvPolynomial.aeval_X]
-    exact haDw
+    exact (MvPolynomial.aeval_X aD _).trans haDw
   have hβw : β (wD : DL) = (wB : BL) := by
     rw [hwD, hβ]
-    dsimp only [ψ, P]
-    rw [MvPolynomial.aeval_X]
-    exact haBw
+    exact (MvPolynomial.aeval_X aB _).trans haBw
   have hαwi : α (↑wB⁻¹ : BL) = (↑wD⁻¹ : DL) := by
     have he : Units.map α.toMonoidHom wB = wD := Units.ext hαw
     simpa using congrArg (fun w : DLˣ ↦ (↑w⁻¹ : DL)) he

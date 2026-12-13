@@ -314,7 +314,7 @@ theorem restrict_traceClass_ofGraph_eq_pushforward_of_isContractingAt (h : X ⟶
   have hc' : ((ofGraph K h v).withCoeff (pointOpenPiece K x)
       (graphOpenPieceCoeff K v hx ≫
         (boundedConstructibleUpperShriekId ℓ X).inv.app _)).IsContractingAt x :=
-    ⟨hc.1, hc.2, hc.3⟩
+    ⟨hc.comp_c₁_eq_comp_c₂, hc.isPullback, hc.exists_le_pow⟩
   have hK : IsZero ((boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ
       (x ≫ 𝟙 X)).obj (pointOpenPiece K x)) := by
     refine isZero_boundedConstructibleUpperStar_obj_openImmersionLowerShriek _ ℓ

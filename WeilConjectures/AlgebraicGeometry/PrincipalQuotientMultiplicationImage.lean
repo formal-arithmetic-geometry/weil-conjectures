@@ -117,7 +117,7 @@ private theorem principal_quotient_affine_ideal
     let i := pullback.fst f (Spec.map (CommRingCat.ofHom
       (Ideal.Quotient.mk (Ideal.span {π}))))
     let r := (((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appTop).hom π)
-    i.ker.ideal U = Ideal.span {X.presheaf.map (homOfLE (le_top (a := U.1))).op r} := by
+    i.ker.ideal U = Ideal.span {X.presheaf.map (homOfLE (le_top (a := U.val))).op r} := by
   let q := Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Ideal.span {π})))
   let e := (Scheme.ΓSpecIso (CommRingCat.of A)).commRingCatIsoToRingEquiv
   have hk : RingHom.ker q.appTop.hom = (Ideal.span {π}).map e.symm.toRingHom := by

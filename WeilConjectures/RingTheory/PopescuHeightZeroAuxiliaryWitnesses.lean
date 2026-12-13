@@ -63,7 +63,7 @@ theorem exists_popescu_height_zero_auxiliary_witnesses
     · exact ⟨c, hc, by simp⟩
     · intro a
       exact False.elim (Finset.notMem_empty a.val a.property)
-  have : Nonempty s := Finset.nonempty_coe_sort.mpr (Finset.nonempty_iff_ne_empty.mpr hs0)
+  have : Nonempty s := Finset.nonempty_coe_sort.mpr (Finset.ne_empty_iff_nonempty.mp hs0)
   let : Algebra A C := β.toRingHom.toAlgebra
   let : IsScalarTower R A C := IsScalarTower.of_algHom β
   let : FinitePresentation A C :=

@@ -215,6 +215,7 @@ theorem coefficientActionAdjointGeneration
         (ULift.ringEquiv : ULift.{v} R ≃+* R)).symm
   let : Abelian.HasKInjectiveResolutions (ModuleCat.{max u v} R) :=
     Abelian.hasKInjectiveResolutions_of_isGrothendieckAbelian.{max u v}
+  have : HasCoproducts.{max u v} (DerivedCategory (ModuleCat.{max u v} R)) := {}
   obtain ⟨htri, hcop, hret, _⟩ :=
     NatTrans.isoLocus_localizing.{max u v} ⊥ _ _ (α M)
   have : (α M).isoLocus.IsTriangulated := htri

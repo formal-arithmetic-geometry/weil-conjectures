@@ -58,7 +58,7 @@ theorem cauchy_binet {R : Type u} [CommRing R] (m n : ℕ)
     let e := b.exteriorPower m
     let v : Fin m → (Fin n → R) := fun i j => B j i
     let f : Fin m → Module.Dual R (Fin n → R) :=
-      fun i => (LinearMap.proj i).comp A.toLin'
+      fun i => (LinearMap.proj i).comp A.mulVecLin
     let L := exteriorPower.alternatingMapToDual R (Fin n → R) m f
     have h := congrArg L (e.sum_repr (exteriorPower.ιMulti R m v))
     simp only [map_sum, map_smul, smul_eq_mul] at h
@@ -77,7 +77,7 @@ theorem cauchy_binet {R : Type u} [CommRing R] (m n : ℕ)
     rw [exteriorPower.alternatingMapToDual_apply_ιMulti]
     simp only [Set.powersetCard.ofFinEmbEquiv_symm_apply, Module.Basis.coord_apply,
       Pi.basisFun_repr, Function.comp_apply, Pi.basisFun_apply, LinearMap.coe_comp,
-      LinearMap.coe_proj, Function.eval, toLin'_apply, mulVec_single, MulOpposite.op_one,
+      LinearMap.coe_proj, Function.eval, mulVecLin_apply, mulVec_single, MulOpposite.op_one,
       Pi.smul_apply, col_apply, one_smul, b, v, f]
     change (B.submatrix (S.val.orderEmbOfFin S.property) id).transpose.det *
         (A.submatrix id (S.val.orderEmbOfFin S.property)).transpose.det = _

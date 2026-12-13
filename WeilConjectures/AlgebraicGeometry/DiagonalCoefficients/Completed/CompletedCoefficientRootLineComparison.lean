@@ -73,7 +73,7 @@ theorem completedCoefficientRootLineComparison_exists (l : ℕ) [Fact l.Prime]
   let U := Mod.forget
     (C := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
     (D := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-    (condensedRingObj (Profinite.padicIntegersRingObj.{u} l (bottomField l).1) X)
+    (condensedRingObj (Profinite.padicIntegersRingObj.{u} l (bottomField l).val) X)
   let C := Mod.comap
     (C := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
     (D := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})

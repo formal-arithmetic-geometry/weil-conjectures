@@ -89,7 +89,7 @@ theorem exists_pullback_inl_iso (PA : A.FiniteEtale) (PB : B.FiniteEtale)
         MorphismProperty.Comma.forget_map, Over.forget_map, ← Category.assoc, hinv, eL]
       exact
         (Category.id_comp (Limits.pullback.fst PB.obj.hom dB)).symm
-  let q := Limits.pushout.map f' g' dA dB PA.obj.hom PB.obj.hom γ hf.symm hg.symm
+  let q := Limits.pushout.map f' g' dA dB PA.obj.hom PB.obj.hom γ hf hg
   have hinl := isPullback_pushout_map_inl_of_isPullback dA dB f' g' PA.obj.hom PB.obj.hom γ hf hg
     HB
   have hinr := isPullback_pushout_map_inr_of_isPullback dA dB f' g' PA.obj.hom PB.obj.hom γ hf hg

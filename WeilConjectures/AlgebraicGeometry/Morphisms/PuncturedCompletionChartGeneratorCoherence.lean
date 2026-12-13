@@ -401,7 +401,7 @@ private theorem chart_tensor_naturality
     refine TensorProduct.inductionOn x ?_ ?_
     · intro z m
       rw [compare_tmul, extendMapR_tmul, hQ]
-      simp only [LinearEquiv.coe_coe]
+      simp only [LinearEquiv.coe_toLinearMap]
       rw [bl i j m, dt, map_mul, scalar_restrict, app_restrict]
     · intro x y hx hy
       rw [mk_add_one (Submonoid.powers (f j))
@@ -455,7 +455,7 @@ theorem affine_chart_transition_generator_coherence
     simp only [FormalGlueing.Transitions.squareLeft,
       FormalGlueing.Transitions.squareRight, LinearMap.comp_apply]
     rw [map_mk, swap_mk, map_mk, hleft, hright]
-    simp only [LinearEquiv.coe_coe]
+    simp only [LinearEquiv.coe_toLinearMap]
     rw [T.d_prime i m, T.d_prime j m]
     let O := pullback q (completionSpecMap A ∣_ U)
     change ((D.toCompleted.appTop ≫
@@ -490,7 +490,7 @@ theorem affine_chart_transition_generator_coherence
         e₁.toLinearMap := by
       apply double_ext (f j) (f k) _ _ hj hk
       intro x
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
       rw [map_mk]
       change e₂ (LocalizedModule.mk (T.F.alpha_overlap i j (LocalizedModule.mk x 1)) 1) =
         e₁ (LocalizedModule.mk (LocalizedModule.mk x 1) 1)
@@ -501,7 +501,7 @@ theorem affine_chart_transition_generator_coherence
         e₂.toLinearMap := by
       apply double_ext (f i) (f k) _ _ hi hk
       intro x
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
       rw [swap_mk, h₃, T.b_right, h₂, T.b_right]
       simp only [restriction_chain]
     have hjk : e₄.toLinearMap.comp
@@ -509,7 +509,7 @@ theorem affine_chart_transition_generator_coherence
         e₃.toLinearMap := by
       apply double_ext (f k) (f i) _ _ hk hi
       intro x
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
       rw [map_mk]
       change e₄ (LocalizedModule.mk (T.F.alpha_overlap j k (LocalizedModule.mk x 1)) 1) =
         e₃ (LocalizedModule.mk (LocalizedModule.mk x 1) 1)
@@ -520,7 +520,7 @@ theorem affine_chart_transition_generator_coherence
         e₆.toLinearMap := by
       apply double_ext (f k) (f j) _ _ hk hj
       intro x
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
       rw [map_mk]
       change e₅ (LocalizedModule.mk (T.F.alpha_overlap i k (LocalizedModule.mk x 1)) 1) =
         e₆ (LocalizedModule.mk (LocalizedModule.mk x 1) 1)
@@ -531,7 +531,7 @@ theorem affine_chart_transition_generator_coherence
         e₅.toLinearMap := by
       apply double_ext (f i) (f j) _ _ hi hj
       intro x
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
       rw [swap_mk, h₄, T.b_right, h₅, T.b_right]
       simp only [restriction_chain]
     have hsi : e₆.toLinearMap.comp
@@ -539,7 +539,7 @@ theorem affine_chart_transition_generator_coherence
         e₁.toLinearMap := by
       apply double_ext (f j) (f k) _ _ hj hk
       intro x
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
       rw [swap_mk, h₆, T.b_right, h₁, T.b_right]
       simp only [restriction_chain]
     apply e₄.injective

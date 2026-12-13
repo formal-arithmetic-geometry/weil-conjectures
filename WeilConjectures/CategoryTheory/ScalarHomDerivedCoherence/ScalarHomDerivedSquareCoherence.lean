@@ -232,7 +232,10 @@ theorem coherence : DerivedCoherence.{c, v, r, w} (J := J) M μ := by
     generalize hz : φ ≫ d = z at h ⊢
     generalize hz' : a ≫ φ' = z' at h ⊢
     cases h
-    simp [H]
+    have hH : ∀ P Q, H.map (Prod.mkHom (𝟙 P) (𝟙 Q)) = 𝟙 _ := fun P Q ↦ H.map_id (P, Q)
+    simp only [eqToIso_refl, Iso.refl_inv, NatTrans.id_app, op_id, Iso.refl_hom, hH,
+      Category.id_comp]
+    exact Category.comp_id _
   have h1 := hc φ d K L
   have h2 := hc a φ' K L
   rw [← Category.assoc] at h1 h2

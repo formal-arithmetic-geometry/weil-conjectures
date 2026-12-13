@@ -74,7 +74,7 @@ theorem Ideal.exists_forall_dvd_mul_of_mem_minimalPrimes {A : Type*} [CommRing A
   classical
   by_cases hP𝔮 : P ≤ 𝔮
   swap
-  · obtain ⟨a, haP, ha𝔮⟩ := IsConcreteLE.not_le_iff_exists.1 hP𝔮
+  · obtain ⟨a, haP, ha𝔮⟩ := not_le_iff_exists_mem_notMem.1 hP𝔮
     exact ⟨a, haP, fun h ↦ ha𝔮 (h ▸ zero_mem _), fun b _ ↦ ⟨a, ha𝔮, dvd_mul_right a b⟩⟩
   let L := Localization.AtPrime 𝔮
   have hPprime : P.IsPrime := hP.1.1
@@ -119,7 +119,7 @@ theorem Ideal.exists_forall_dvd_mul_of_mem_minimalPrimes {A : Type*} [CommRing A
   have hbL : algebraMap A L b ∈ Ideal.span {p} := hmap ▸ Ideal.mem_map_of_mem _ hb
   obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.1 hbL
   obtain ⟨⟨d, u⟩, hdu⟩ := IsLocalization.surj 𝔮.primeCompl c
-  refine ⟨t * u, (𝔮.primeCompl.mul_mem t.2 u.2 :), d, inj ?_⟩
+  refine ⟨t * u, (𝔮.primeCompl.mul_mem t.property u.property :), d, inj ?_⟩
   simp only at hat hdu
   rw [map_mul, map_mul, map_mul, ← hc, ← hat, ← hdu]
   ring

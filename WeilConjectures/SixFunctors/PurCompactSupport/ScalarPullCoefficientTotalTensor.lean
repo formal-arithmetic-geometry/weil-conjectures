@@ -26,7 +26,6 @@ namespace WeilConjectures.PurCompactSupport
 attribute [local irreducible] scalarPullComplex scalarTensorTotal proEtaleTensorPullbackTotalIso
   SheafOfModules.monoidalCategory CategoryTheory.Functor.mapBifunctorHomologicalComplex
   HomologicalComplex₂.total CategoryTheory.Functor.mapDerivedCategory
-attribute [local implicit_reducible] CategoryTheory.Functor.map₂HomologicalComplex
 
 attribute [local instance] SheafOfModules.monoidalCategory
 attribute [local instance 100000] coefficientSiteSmall coefficientRingSheafify

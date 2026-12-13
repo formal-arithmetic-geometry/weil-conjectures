@@ -78,14 +78,14 @@ theorem Scheme.Hom.exists_isFinite_morphismRestrict_of_irreducibleSpace {W S : S
       · rintro ⟨x, rfl⟩
         exact subset_closure ⟨_, (hι x).symm⟩
       · intro hv
-        have hvD : v.1 ∉ D := fun h ↦ v.2 ⟨v.1, h, rfl⟩
-        obtain ⟨w, hw⟩ : v.1 ∈ Set.range j := by
+        have hvD : v.val ∉ D := fun h ↦ v.property ⟨v.val, h, rfl⟩
+        obtain ⟨w, hw⟩ : v.val ∈ Set.range j := by
           by_contra h
           exact hvD ⟨hv, h⟩
         let x : (j ⁻¹ᵁ (p ⁻¹ᵁ U)).toScheme := ⟨w, by
           change j w ∈ p ⁻¹ᵁ U
           rw [hw]
-          exact v.2⟩
+          exact v.property⟩
         exact ⟨x, Subtype.ext ((hι x).trans hw)⟩
     rw [hr]
     exact isClosed_closure.preimage (p ⁻¹ᵁ U).ι.continuous

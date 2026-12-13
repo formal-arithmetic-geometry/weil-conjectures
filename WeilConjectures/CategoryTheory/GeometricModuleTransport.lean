@@ -547,6 +547,30 @@ private theorem linear_mate_equiv
       (P.map b) _ _ (hB M H f) (hB M H' _) (eP.hom.naturality b)
 
 end Helpers
+/-- The sheaf of sets underlying a sheaf of commutative rings. -/
+local macro "𝒪[" J:term ", " R:term "]" : term => do
+  let u : Lean.TSyntax `level := ⟨Lean.mkIdent `u⟩
+  `((sheafCompose $J (CategoryTheory.forget CommRingCat.{$u})).obj $R)
+/-- The sheaf of rings underlying a sheaf of commutative rings. -/
+local macro "𝒪ᵣ[" J:term ", " R:term "]" : term => do
+  let u : Lean.TSyntax `level := ⟨Lean.mkIdent `u⟩
+  `((sheafCompose $J (forget₂ CommRingCat.{$u} RingCat.{$u})).obj $R)
+/-- The forgetful functor from sheaves of modules to sheaves of sets. -/
+local macro "𝔐[" J:term ", " R:term "]" : term => do
+  let u : Lean.TSyntax `level := ⟨Lean.mkIdent `u⟩
+  `((toSheaf 𝒪ᵣ[$J, $R] ⋙ sheafCompose $J (CategoryTheory.forget AddCommGrpCat.{$u})))
+/-- The sheaf of sets underlying a sheaf of modules. -/
+local macro "𝔪[" J:term ", " R:term ", " M:term "]" : term => do
+  let u : Lean.TSyntax `level := ⟨Lean.mkIdent `u⟩
+  `((toSheaf 𝒪ᵣ[$J, $R] ⋙ sheafCompose $J (CategoryTheory.forget AddCommGrpCat.{$u})).obj $M)
+
+/-- The first projection of a binary product. -/
+local macro "π₁[" X:term ", " Y:term "]" : term => `((prod.fst : $X ⨯ $Y ⟶ $X))
+/-- The second projection of a binary product. -/
+local macro "π₂[" X:term ", " Y:term "]" : term => `((prod.snd : $X ⨯ $Y ⟶ $Y))
+
+
+
 
 -- The statement records every operation and its underlying comparison.
 
@@ -554,290 +578,94 @@ end Helpers
 Source: Stacks Project, Tags 03D1--03D3, and Tag 03D7. -/
 theorem geometric_module_transport
     {C D : Type u} [Category.{u} C] [Category.{u} D]
-    (J : GrothendieckTopology C) (K : GrothendieckTopology D)
-    :
+    (J : GrothendieckTopology C) (K : GrothendieckTopology D) :
     letI : ∀ X Y : Sheaf J (Type u), HasBinaryProduct X Y := fun _ _ ↦ inferInstance
     letI : ∀ X Y : Sheaf K (Type u), HasBinaryProduct X Y := fun _ _ ↦ inferInstance
-    ∀ (L : Sheaf J (Type u) ⥤ Sheaf K (Type u))
-    (V : Sheaf K (Type u) ⥤ Sheaf J (Type u))
-    (adj : L ⊣ V) [PreservesFiniteLimits L]
-    (R : Sheaf J CommRingCat.{u}) (S : Sheaf K CommRingCat.{u})
-    (A : Sheaf K CommRingCat.{u}) (eR : ((sheafCompose K (CategoryTheory.forget
-      CommRingCat.{u})).obj A) ≅ L.obj ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj
-      R))
-      (addR mulR : (Limits.prod ((sheafCompose J
-        (CategoryTheory.forget CommRingCat.{u})).obj R)
-        ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R)) ⟶
-        ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R))
-      (addA mulA : (Limits.prod ((sheafCompose K
-        (CategoryTheory.forget CommRingCat.{u})).obj A)
-        ((sheafCompose K (CategoryTheory.forget CommRingCat.{u})).obj A)) ⟶
-        ((sheafCompose K (CategoryTheory.forget CommRingCat.{u})).obj A))
-    (_hRing : (∀ (W : Cᵒᵖ) (x : (((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R) ⨯
-        ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R)).obj.obj W),
-        addR.hom.app W x = @Add.add (R.obj.obj W) inferInstance (((prod.fst : ((sheafCompose J
-          (CategoryTheory.forget CommRingCat.{u})).obj R) ⨯ ((sheafCompose J (CategoryTheory.forget
-          CommRingCat.{u})).obj R) ⟶ ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj
-          R)).hom.app W x) : R.obj.obj W) (((prod.snd : ((sheafCompose J (CategoryTheory.forget
-          CommRingCat.{u})).obj R) ⨯ ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj
-          R) ⟶ ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R)).hom.app W x) :
-          R.obj.obj W)) ∧
-      (∀ (W : Cᵒᵖ) (x : (((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R) ⨯
-        ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R)).obj.obj W),
-        mulR.hom.app W x = @Mul.mul (R.obj.obj W) inferInstance (((prod.fst : ((sheafCompose J
-          (CategoryTheory.forget CommRingCat.{u})).obj R) ⨯ ((sheafCompose J (CategoryTheory.forget
-          CommRingCat.{u})).obj R) ⟶ ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj
-          R)).hom.app W x) : R.obj.obj W) (((prod.snd : ((sheafCompose J (CategoryTheory.forget
-          CommRingCat.{u})).obj R) ⨯ ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj
-          R) ⟶ ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R)).hom.app W x) :
-          R.obj.obj W)) ∧
-      (∀ (W : Dᵒᵖ) (x : (((sheafCompose K (CategoryTheory.forget CommRingCat.{u})).obj A) ⨯
-        ((sheafCompose K (CategoryTheory.forget CommRingCat.{u})).obj A)).obj.obj W),
-        addA.hom.app W x = @Add.add (A.obj.obj W) inferInstance (((prod.fst : ((sheafCompose K
-          (CategoryTheory.forget CommRingCat.{u})).obj A) ⨯ ((sheafCompose K (CategoryTheory.forget
-          CommRingCat.{u})).obj A) ⟶ ((sheafCompose K (CategoryTheory.forget CommRingCat.{u})).obj
-          A)).hom.app W x) : A.obj.obj W) (((prod.snd : ((sheafCompose K (CategoryTheory.forget
-          CommRingCat.{u})).obj A) ⨯ ((sheafCompose K (CategoryTheory.forget CommRingCat.{u})).obj
-          A) ⟶ ((sheafCompose K (CategoryTheory.forget CommRingCat.{u})).obj A)).hom.app W x) :
-          A.obj.obj W)) ∧
-      (∀ (W : Dᵒᵖ) (x : (((sheafCompose K (CategoryTheory.forget CommRingCat.{u})).obj A) ⨯
-        ((sheafCompose K (CategoryTheory.forget CommRingCat.{u})).obj A)).obj.obj W),
-        mulA.hom.app W x = @Mul.mul (A.obj.obj W) inferInstance (((prod.fst : ((sheafCompose K
-          (CategoryTheory.forget CommRingCat.{u})).obj A) ⨯ ((sheafCompose K (CategoryTheory.forget
-          CommRingCat.{u})).obj A) ⟶ ((sheafCompose K (CategoryTheory.forget CommRingCat.{u})).obj
-          A)).hom.app W x) : A.obj.obj W) (((prod.snd : ((sheafCompose K (CategoryTheory.forget
-          CommRingCat.{u})).obj A) ⨯ ((sheafCompose K (CategoryTheory.forget CommRingCat.{u})).obj
-          A) ⟶ ((sheafCompose K (CategoryTheory.forget CommRingCat.{u})).obj A)).hom.app W x) :
-          A.obj.obj W)) ∧
-      L.map addR = prodComparison L ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R)
-        ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R) ≫
+    ∀ (L : Sheaf J (Type u) ⥤ Sheaf K (Type u)) (V : Sheaf K (Type u) ⥤ Sheaf J (Type u))
+    (adj : L ⊣ V) [PreservesFiniteLimits L] (R : Sheaf J CommRingCat.{u})
+    (S : Sheaf K CommRingCat.{u}) (A : Sheaf K CommRingCat.{u})
+    (eR : (𝒪[K, A]) ≅ L.obj (𝒪[J, R])) (addR mulR : (Limits.prod (𝒪[J, R]) (𝒪[J, R])) ⟶ (𝒪[J, R]))
+    (addA mulA : (Limits.prod (𝒪[K, A]) (𝒪[K, A])) ⟶ (𝒪[K, A]))
+    (_hRing : (∀ (W : Cᵒᵖ) (x : ((𝒪[J, R]) ⨯ (𝒪[J, R])).obj.obj W),
+        addR.hom.app W x = @Add.add (R.obj.obj W) inferInstance
+          (((π₁[𝒪[J, R], 𝒪[J, R]]).hom.app W x) : R.obj.obj W)
+          (((π₂[𝒪[J, R], 𝒪[J, R]]).hom.app W x) : R.obj.obj W)) ∧
+      (∀ (W : Cᵒᵖ) (x : ((𝒪[J, R]) ⨯ (𝒪[J, R])).obj.obj W),
+        mulR.hom.app W x = @Mul.mul (R.obj.obj W) inferInstance
+          (((π₁[𝒪[J, R], 𝒪[J, R]]).hom.app W x) : R.obj.obj W)
+          (((π₂[𝒪[J, R], 𝒪[J, R]]).hom.app W x) : R.obj.obj W)) ∧
+      (∀ (W : Dᵒᵖ) (x : ((𝒪[K, A]) ⨯ (𝒪[K, A])).obj.obj W),
+        addA.hom.app W x = @Add.add (A.obj.obj W) inferInstance
+          (((π₁[𝒪[K, A], 𝒪[K, A]]).hom.app W x) : A.obj.obj W)
+          (((π₂[𝒪[K, A], 𝒪[K, A]]).hom.app W x) : A.obj.obj W)) ∧
+      (∀ (W : Dᵒᵖ) (x : ((𝒪[K, A]) ⨯ (𝒪[K, A])).obj.obj W),
+        mulA.hom.app W x = @Mul.mul (A.obj.obj W) inferInstance
+          (((π₁[𝒪[K, A], 𝒪[K, A]]).hom.app W x) : A.obj.obj W)
+          (((π₂[𝒪[K, A], 𝒪[K, A]]).hom.app W x) : A.obj.obj W)) ∧
+      L.map addR = prodComparison L (𝒪[J, R]) (𝒪[J, R]) ≫
         prod.map eR.inv eR.inv ≫ addA ≫ eR.hom ∧
-      L.map mulR = prodComparison L ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R)
-        ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R) ≫
+      L.map mulR = prodComparison L (𝒪[J, R]) (𝒪[J, R]) ≫
         prod.map eR.inv eR.inv ≫ mulA ≫ eR.hom)
     (c : A ⟶ S),
-      ∃ (I : SheafOfModules.{u} ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⥤
-        SheafOfModules.{u} ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj A))
-        (P : SheafOfModules.{u} ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj S) ⥤
-          SheafOfModules.{u} ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R))
-        (eI : I ⋙ (toSheaf ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj A) ⋙
-          sheafCompose K (CategoryTheory.forget AddCommGrpCat.{u})) ≅ (toSheaf ((sheafCompose J
-          (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J (CategoryTheory.forget
-          AddCommGrpCat.{u})) ⋙ L)
-        (eP : P ⋙ (toSheaf ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙
-          sheafCompose J (CategoryTheory.forget AddCommGrpCat.{u})) ≅ (toSheaf ((sheafCompose K
-          (forget₂ CommRingCat.{u} RingCat.{u})).obj S) ⋙ sheafCompose K (CategoryTheory.forget
-          AddCommGrpCat.{u})) ⋙ V),
-        (∀ M : SheafOfModules.{u} ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R),
-          ∃ (addM : ((toSheaf ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙
-            sheafCompose J (CategoryTheory.forget AddCommGrpCat.{u})).obj M) ⨯ ((toSheaf
-            ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J
-            (CategoryTheory.forget AddCommGrpCat.{u})).obj M) ⟶ ((toSheaf ((sheafCompose J (forget₂
-            CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J (CategoryTheory.forget
-            AddCommGrpCat.{u})).obj M))
-            (muM : ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R) ⨯ ((toSheaf
-              ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J
-              (CategoryTheory.forget AddCommGrpCat.{u})).obj M) ⟶ ((toSheaf ((sheafCompose J
-              (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J (CategoryTheory.forget
-              AddCommGrpCat.{u})).obj M))
-            (addI : ((toSheaf ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj A) ⋙
-              sheafCompose K (CategoryTheory.forget AddCommGrpCat.{u})).obj (I.obj M)) ⨯ ((toSheaf
-              ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj A) ⋙ sheafCompose K
-              (CategoryTheory.forget AddCommGrpCat.{u})).obj (I.obj M)) ⟶ ((toSheaf ((sheafCompose K
-              (forget₂ CommRingCat.{u} RingCat.{u})).obj A) ⋙ sheafCompose K (CategoryTheory.forget
-              AddCommGrpCat.{u})).obj (I.obj M)))
-            (muI : ((sheafCompose K (CategoryTheory.forget CommRingCat.{u})).obj A) ⨯ ((toSheaf
-              ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj A) ⋙ sheafCompose K
-              (CategoryTheory.forget AddCommGrpCat.{u})).obj (I.obj M)) ⟶ ((toSheaf ((sheafCompose K
-              (forget₂ CommRingCat.{u} RingCat.{u})).obj A) ⋙ sheafCompose K (CategoryTheory.forget
-              AddCommGrpCat.{u})).obj (I.obj M))),
-      (∀ (W : Cᵒᵖ) (x : (((toSheaf ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙
-        sheafCompose J (CategoryTheory.forget AddCommGrpCat.{u})).obj M) ⨯ ((toSheaf ((sheafCompose
-        J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J (CategoryTheory.forget
-        AddCommGrpCat.{u})).obj M)).obj.obj W),
-        addM.hom.app W x = @Add.add (M.val.obj W) inferInstance (((prod.fst : ((toSheaf
-          ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J
-          (CategoryTheory.forget AddCommGrpCat.{u})).obj M) ⨯ ((toSheaf ((sheafCompose J (forget₂
-          CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J (CategoryTheory.forget
-          AddCommGrpCat.{u})).obj M) ⟶ ((toSheaf ((sheafCompose J (forget₂ CommRingCat.{u}
-          RingCat.{u})).obj R) ⋙ sheafCompose J (CategoryTheory.forget AddCommGrpCat.{u})).obj
-          M)).hom.app W x) : M.val.obj W) (((prod.snd : ((toSheaf ((sheafCompose J (forget₂
-          CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J (CategoryTheory.forget
-          AddCommGrpCat.{u})).obj M) ⨯ ((toSheaf ((sheafCompose J (forget₂ CommRingCat.{u}
-          RingCat.{u})).obj R) ⋙ sheafCompose J (CategoryTheory.forget AddCommGrpCat.{u})).obj M) ⟶
-          ((toSheaf ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J
-          (CategoryTheory.forget AddCommGrpCat.{u})).obj M)).hom.app W x) : M.val.obj W)) ∧
-      (∀ (W : Cᵒᵖ) (x : (((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R) ⨯
-        ((toSheaf ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J
-        (CategoryTheory.forget AddCommGrpCat.{u})).obj M)).obj.obj W),
-        muM.hom.app W x = @SMul.smul (R.obj.obj W) (M.val.obj W) inferInstance (((prod.fst :
-          ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R) ⨯ ((toSheaf
-          ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J
-          (CategoryTheory.forget AddCommGrpCat.{u})).obj M) ⟶ ((sheafCompose J
-          (CategoryTheory.forget CommRingCat.{u})).obj R)).hom.app W x) : R.obj.obj W) (((prod.snd :
-          ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R) ⨯ ((toSheaf
-          ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J
-          (CategoryTheory.forget AddCommGrpCat.{u})).obj M) ⟶ ((toSheaf ((sheafCompose J (forget₂
-          CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J (CategoryTheory.forget
-          AddCommGrpCat.{u})).obj M)).hom.app W x) : M.val.obj W)) ∧
-      (∀ (W : Dᵒᵖ) (x : (((toSheaf ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj A) ⋙
-        sheafCompose K (CategoryTheory.forget AddCommGrpCat.{u})).obj (I.obj M)) ⨯ ((toSheaf
-        ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj A) ⋙ sheafCompose K
-        (CategoryTheory.forget AddCommGrpCat.{u})).obj (I.obj M))).obj.obj W),
-        addI.hom.app W x = @Add.add ((I.obj M).val.obj W) inferInstance (((prod.fst : ((toSheaf
-          ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj A) ⋙ sheafCompose K
-          (CategoryTheory.forget AddCommGrpCat.{u})).obj (I.obj M)) ⨯ ((toSheaf ((sheafCompose K
-          (forget₂ CommRingCat.{u} RingCat.{u})).obj A) ⋙ sheafCompose K (CategoryTheory.forget
-          AddCommGrpCat.{u})).obj (I.obj M)) ⟶ ((toSheaf ((sheafCompose K (forget₂ CommRingCat.{u}
-          RingCat.{u})).obj A) ⋙ sheafCompose K (CategoryTheory.forget AddCommGrpCat.{u})).obj
-          (I.obj M))).hom.app W x) : (I.obj M).val.obj W) (((prod.snd : ((toSheaf ((sheafCompose K
-          (forget₂ CommRingCat.{u} RingCat.{u})).obj A) ⋙ sheafCompose K (CategoryTheory.forget
-          AddCommGrpCat.{u})).obj (I.obj M)) ⨯ ((toSheaf ((sheafCompose K (forget₂ CommRingCat.{u}
-          RingCat.{u})).obj A) ⋙ sheafCompose K (CategoryTheory.forget AddCommGrpCat.{u})).obj
-          (I.obj M)) ⟶ ((toSheaf ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj A) ⋙
-          sheafCompose K (CategoryTheory.forget AddCommGrpCat.{u})).obj (I.obj M))).hom.app W x) :
-          (I.obj M).val.obj W)) ∧
-      (∀ (W : Dᵒᵖ) (x : (((sheafCompose K (CategoryTheory.forget CommRingCat.{u})).obj A) ⨯
-        ((toSheaf ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj A) ⋙ sheafCompose K
-        (CategoryTheory.forget AddCommGrpCat.{u})).obj (I.obj M))).obj.obj W),
-        muI.hom.app W x = @SMul.smul (A.obj.obj W) ((I.obj M).val.obj W) inferInstance (((prod.fst :
-          ((sheafCompose K (CategoryTheory.forget CommRingCat.{u})).obj A) ⨯ ((toSheaf
-          ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj A) ⋙ sheafCompose K
-          (CategoryTheory.forget AddCommGrpCat.{u})).obj (I.obj M)) ⟶ ((sheafCompose K
-          (CategoryTheory.forget CommRingCat.{u})).obj A)).hom.app W x) : A.obj.obj W) (((prod.snd :
-          ((sheafCompose K (CategoryTheory.forget CommRingCat.{u})).obj A) ⨯ ((toSheaf
-          ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj A) ⋙ sheafCompose K
-          (CategoryTheory.forget AddCommGrpCat.{u})).obj (I.obj M)) ⟶ ((toSheaf ((sheafCompose K
-          (forget₂ CommRingCat.{u} RingCat.{u})).obj A) ⋙ sheafCompose K (CategoryTheory.forget
-          AddCommGrpCat.{u})).obj (I.obj M))).hom.app W x) : (I.obj M).val.obj W)) ∧
-          L.map addM = prodComparison L ((toSheaf ((sheafCompose J (forget₂ CommRingCat.{u}
-            RingCat.{u})).obj R) ⋙ sheafCompose J (CategoryTheory.forget AddCommGrpCat.{u})).obj M)
-            ((toSheaf ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose
-            J (CategoryTheory.forget AddCommGrpCat.{u})).obj M) ≫
+      ∃ (I : SheafOfModules.{u} (𝒪ᵣ[J, R]) ⥤ SheafOfModules.{u} (𝒪ᵣ[K, A]))
+        (P : SheafOfModules.{u} (𝒪ᵣ[K, S]) ⥤ SheafOfModules.{u} (𝒪ᵣ[J, R]))
+        (eI : I ⋙ 𝔐[K, A] ≅ 𝔐[J, R] ⋙ L) (eP : P ⋙ 𝔐[J, R] ≅ 𝔐[K, S] ⋙ V),
+        (∀ M : SheafOfModules.{u} (𝒪ᵣ[J, R]),
+          ∃ (addM : (𝔪[J, R, M]) ⨯ (𝔪[J, R, M]) ⟶ (𝔪[J, R, M]))
+            (muM : (𝒪[J, R]) ⨯ (𝔪[J, R, M]) ⟶ (𝔪[J, R, M]))
+            (addI : (𝔪[K, A, I.obj M]) ⨯ (𝔪[K, A, I.obj M]) ⟶ (𝔪[K, A, I.obj M]))
+            (muI : (𝒪[K, A]) ⨯ (𝔪[K, A, I.obj M]) ⟶ (𝔪[K, A, I.obj M])),
+      (∀ (W : Cᵒᵖ) (x : ((𝔪[J, R, M]) ⨯ (𝔪[J, R, M])).obj.obj W),
+        addM.hom.app W x = @Add.add (M.val.obj W) inferInstance
+          (((π₁[𝔪[J, R, M], 𝔪[J, R, M]]).hom.app W x) : M.val.obj W)
+          (((π₂[𝔪[J, R, M], 𝔪[J, R, M]]).hom.app W x) : M.val.obj W)) ∧
+      (∀ (W : Cᵒᵖ) (x : ((𝒪[J, R]) ⨯ (𝔪[J, R, M])).obj.obj W),
+        muM.hom.app W x = @SMul.smul (R.obj.obj W) (M.val.obj W) inferInstance
+          (((π₁[𝒪[J, R], 𝔪[J, R, M]]).hom.app W x) : R.obj.obj W)
+          (((π₂[𝒪[J, R], 𝔪[J, R, M]]).hom.app W x) : M.val.obj W)) ∧
+      (∀ (W : Dᵒᵖ) (x : ((𝔪[K, A, I.obj M]) ⨯ (𝔪[K, A, I.obj M])).obj.obj W),
+        addI.hom.app W x = @Add.add ((I.obj M).val.obj W) inferInstance
+          (((π₁[𝔪[K, A, I.obj M], 𝔪[K, A, I.obj M]]).hom.app W x) : (I.obj M).val.obj W)
+          (((π₂[𝔪[K, A, I.obj M], 𝔪[K, A, I.obj M]]).hom.app W x) : (I.obj M).val.obj W)) ∧
+      (∀ (W : Dᵒᵖ) (x : ((𝒪[K, A]) ⨯ (𝔪[K, A, I.obj M])).obj.obj W),
+        muI.hom.app W x = @SMul.smul (A.obj.obj W) ((I.obj M).val.obj W) inferInstance
+          (((π₁[𝒪[K, A], 𝔪[K, A, I.obj M]]).hom.app W x) : A.obj.obj W)
+          (((π₂[𝒪[K, A], 𝔪[K, A, I.obj M]]).hom.app W x) : (I.obj M).val.obj W)) ∧
+          L.map addM = prodComparison L (𝔪[J, R, M]) (𝔪[J, R, M]) ≫
             prod.map (eI.inv.app M) (eI.inv.app M) ≫ addI ≫ eI.hom.app M ∧
-          L.map muM = prodComparison L ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj
-            R) ((toSheaf ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙
-            sheafCompose J (CategoryTheory.forget AddCommGrpCat.{u})).obj M) ≫
+          L.map muM = prodComparison L (𝒪[J, R]) (𝔪[J, R, M]) ≫
             prod.map eR.inv (eI.inv.app M) ≫ muI ≫ eI.hom.app M) ∧
-        (∀ H : SheafOfModules.{u} ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj S),
-          ∃ (addH : ((toSheaf ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj S) ⋙
-            sheafCompose K (CategoryTheory.forget AddCommGrpCat.{u})).obj H) ⨯ ((toSheaf
-            ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj S) ⋙ sheafCompose K
-            (CategoryTheory.forget AddCommGrpCat.{u})).obj H) ⟶ ((toSheaf ((sheafCompose K (forget₂
-            CommRingCat.{u} RingCat.{u})).obj S) ⋙ sheafCompose K (CategoryTheory.forget
-            AddCommGrpCat.{u})).obj H))
-            (muH : ((sheafCompose K (CategoryTheory.forget CommRingCat.{u})).obj S) ⨯ ((toSheaf
-              ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj S) ⋙ sheafCompose K
-              (CategoryTheory.forget AddCommGrpCat.{u})).obj H) ⟶ ((toSheaf ((sheafCompose K
-              (forget₂ CommRingCat.{u} RingCat.{u})).obj S) ⋙ sheafCompose K (CategoryTheory.forget
-              AddCommGrpCat.{u})).obj H))
-            (addP : ((toSheaf ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙
-              sheafCompose J (CategoryTheory.forget AddCommGrpCat.{u})).obj (P.obj H)) ⨯ ((toSheaf
-              ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J
-              (CategoryTheory.forget AddCommGrpCat.{u})).obj (P.obj H)) ⟶ ((toSheaf ((sheafCompose J
-              (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J (CategoryTheory.forget
-              AddCommGrpCat.{u})).obj (P.obj H)))
-            (muP : ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R) ⨯ ((toSheaf
-              ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J
-              (CategoryTheory.forget AddCommGrpCat.{u})).obj (P.obj H)) ⟶ ((toSheaf ((sheafCompose J
-              (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J (CategoryTheory.forget
-              AddCommGrpCat.{u})).obj (P.obj H)))
-            (k : ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R) ⨯ ((toSheaf
-              ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J
-              (CategoryTheory.forget AddCommGrpCat.{u})).obj (P.obj H)) ⟶ V.obj (((sheafCompose K
-              (CategoryTheory.forget CommRingCat.{u})).obj S) ⨯ ((toSheaf ((sheafCompose K (forget₂
-              CommRingCat.{u} RingCat.{u})).obj S) ⋙ sheafCompose K (CategoryTheory.forget
-              AddCommGrpCat.{u})).obj H))),
-      (∀ (W : Dᵒᵖ) (x : (((toSheaf ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj S) ⋙
-        sheafCompose K (CategoryTheory.forget AddCommGrpCat.{u})).obj H) ⨯ ((toSheaf ((sheafCompose
-        K (forget₂ CommRingCat.{u} RingCat.{u})).obj S) ⋙ sheafCompose K (CategoryTheory.forget
-        AddCommGrpCat.{u})).obj H)).obj.obj W),
-        addH.hom.app W x = @Add.add (H.val.obj W) inferInstance (((prod.fst : ((toSheaf
-          ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj S) ⋙ sheafCompose K
-          (CategoryTheory.forget AddCommGrpCat.{u})).obj H) ⨯ ((toSheaf ((sheafCompose K (forget₂
-          CommRingCat.{u} RingCat.{u})).obj S) ⋙ sheafCompose K (CategoryTheory.forget
-          AddCommGrpCat.{u})).obj H) ⟶ ((toSheaf ((sheafCompose K (forget₂ CommRingCat.{u}
-          RingCat.{u})).obj S) ⋙ sheafCompose K (CategoryTheory.forget AddCommGrpCat.{u})).obj
-          H)).hom.app W x) : H.val.obj W) (((prod.snd : ((toSheaf ((sheafCompose K (forget₂
-          CommRingCat.{u} RingCat.{u})).obj S) ⋙ sheafCompose K (CategoryTheory.forget
-          AddCommGrpCat.{u})).obj H) ⨯ ((toSheaf ((sheafCompose K (forget₂ CommRingCat.{u}
-          RingCat.{u})).obj S) ⋙ sheafCompose K (CategoryTheory.forget AddCommGrpCat.{u})).obj H) ⟶
-          ((toSheaf ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj S) ⋙ sheafCompose K
-          (CategoryTheory.forget AddCommGrpCat.{u})).obj H)).hom.app W x) : H.val.obj W)) ∧
-      (∀ (W : Dᵒᵖ) (x : (((sheafCompose K (CategoryTheory.forget CommRingCat.{u})).obj S) ⨯
-        ((toSheaf ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj S) ⋙ sheafCompose K
-        (CategoryTheory.forget AddCommGrpCat.{u})).obj H)).obj.obj W),
-        muH.hom.app W x = @SMul.smul (S.obj.obj W) (H.val.obj W) inferInstance (((prod.fst :
-          ((sheafCompose K (CategoryTheory.forget CommRingCat.{u})).obj S) ⨯ ((toSheaf
-          ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj S) ⋙ sheafCompose K
-          (CategoryTheory.forget AddCommGrpCat.{u})).obj H) ⟶ ((sheafCompose K
-          (CategoryTheory.forget CommRingCat.{u})).obj S)).hom.app W x) : S.obj.obj W) (((prod.snd :
-          ((sheafCompose K (CategoryTheory.forget CommRingCat.{u})).obj S) ⨯ ((toSheaf
-          ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj S) ⋙ sheafCompose K
-          (CategoryTheory.forget AddCommGrpCat.{u})).obj H) ⟶ ((toSheaf ((sheafCompose K (forget₂
-          CommRingCat.{u} RingCat.{u})).obj S) ⋙ sheafCompose K (CategoryTheory.forget
-          AddCommGrpCat.{u})).obj H)).hom.app W x) : H.val.obj W)) ∧
-      (∀ (W : Cᵒᵖ) (x : (((toSheaf ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙
-        sheafCompose J (CategoryTheory.forget AddCommGrpCat.{u})).obj (P.obj H)) ⨯ ((toSheaf
-        ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J
-        (CategoryTheory.forget AddCommGrpCat.{u})).obj (P.obj H))).obj.obj W),
-        addP.hom.app W x = @Add.add ((P.obj H).val.obj W) inferInstance (((prod.fst : ((toSheaf
-          ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J
-          (CategoryTheory.forget AddCommGrpCat.{u})).obj (P.obj H)) ⨯ ((toSheaf ((sheafCompose J
-          (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J (CategoryTheory.forget
-          AddCommGrpCat.{u})).obj (P.obj H)) ⟶ ((toSheaf ((sheafCompose J (forget₂ CommRingCat.{u}
-          RingCat.{u})).obj R) ⋙ sheafCompose J (CategoryTheory.forget AddCommGrpCat.{u})).obj
-          (P.obj H))).hom.app W x) : (P.obj H).val.obj W) (((prod.snd : ((toSheaf ((sheafCompose J
-          (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J (CategoryTheory.forget
-          AddCommGrpCat.{u})).obj (P.obj H)) ⨯ ((toSheaf ((sheafCompose J (forget₂ CommRingCat.{u}
-          RingCat.{u})).obj R) ⋙ sheafCompose J (CategoryTheory.forget AddCommGrpCat.{u})).obj
-          (P.obj H)) ⟶ ((toSheaf ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙
-          sheafCompose J (CategoryTheory.forget AddCommGrpCat.{u})).obj (P.obj H))).hom.app W x) :
-          (P.obj H).val.obj W)) ∧
-      (∀ (W : Cᵒᵖ) (x : (((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R) ⨯
-        ((toSheaf ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J
-        (CategoryTheory.forget AddCommGrpCat.{u})).obj (P.obj H))).obj.obj W),
-        muP.hom.app W x = @SMul.smul (R.obj.obj W) ((P.obj H).val.obj W) inferInstance (((prod.fst :
-          ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R) ⨯ ((toSheaf
-          ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J
-          (CategoryTheory.forget AddCommGrpCat.{u})).obj (P.obj H)) ⟶ ((sheafCompose J
-          (CategoryTheory.forget CommRingCat.{u})).obj R)).hom.app W x) : R.obj.obj W) (((prod.snd :
-          ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R) ⨯ ((toSheaf
-          ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J
-          (CategoryTheory.forget AddCommGrpCat.{u})).obj (P.obj H)) ⟶ ((toSheaf ((sheafCompose J
-          (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J (CategoryTheory.forget
-          AddCommGrpCat.{u})).obj (P.obj H))).hom.app W x) : (P.obj H).val.obj W)) ∧
-          V.map addH = prodComparison V ((toSheaf ((sheafCompose K (forget₂ CommRingCat.{u}
-            RingCat.{u})).obj S) ⋙ sheafCompose K (CategoryTheory.forget AddCommGrpCat.{u})).obj H)
-            ((toSheaf ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj S) ⋙ sheafCompose
-            K (CategoryTheory.forget AddCommGrpCat.{u})).obj H) ≫
+        (∀ H : SheafOfModules.{u} (𝒪ᵣ[K, S]),
+          ∃ (addH : (𝔪[K, S, H]) ⨯ (𝔪[K, S, H]) ⟶ (𝔪[K, S, H]))
+            (muH : (𝒪[K, S]) ⨯ (𝔪[K, S, H]) ⟶ (𝔪[K, S, H]))
+            (addP : (𝔪[J, R, P.obj H]) ⨯ (𝔪[J, R, P.obj H]) ⟶ (𝔪[J, R, P.obj H]))
+            (muP : (𝒪[J, R]) ⨯ (𝔪[J, R, P.obj H]) ⟶ (𝔪[J, R, P.obj H]))
+            (k : (𝒪[J, R]) ⨯ (𝔪[J, R, P.obj H]) ⟶ V.obj ((𝒪[K, S]) ⨯ (𝔪[K, S, H]))),
+      (∀ (W : Dᵒᵖ) (x : ((𝔪[K, S, H]) ⨯ (𝔪[K, S, H])).obj.obj W),
+        addH.hom.app W x = @Add.add (H.val.obj W) inferInstance
+          (((π₁[𝔪[K, S, H], 𝔪[K, S, H]]).hom.app W x) : H.val.obj W)
+          (((π₂[𝔪[K, S, H], 𝔪[K, S, H]]).hom.app W x) : H.val.obj W)) ∧
+      (∀ (W : Dᵒᵖ) (x : ((𝒪[K, S]) ⨯ (𝔪[K, S, H])).obj.obj W),
+        muH.hom.app W x = @SMul.smul (S.obj.obj W) (H.val.obj W) inferInstance
+          (((π₁[𝒪[K, S], 𝔪[K, S, H]]).hom.app W x) : S.obj.obj W)
+          (((π₂[𝒪[K, S], 𝔪[K, S, H]]).hom.app W x) : H.val.obj W)) ∧
+      (∀ (W : Cᵒᵖ) (x : ((𝔪[J, R, P.obj H]) ⨯ (𝔪[J, R, P.obj H])).obj.obj W),
+        addP.hom.app W x = @Add.add ((P.obj H).val.obj W) inferInstance
+          (((π₁[𝔪[J, R, P.obj H], 𝔪[J, R, P.obj H]]).hom.app W x) : (P.obj H).val.obj W)
+          (((π₂[𝔪[J, R, P.obj H], 𝔪[J, R, P.obj H]]).hom.app W x) : (P.obj H).val.obj W)) ∧
+      (∀ (W : Cᵒᵖ) (x : ((𝒪[J, R]) ⨯ (𝔪[J, R, P.obj H])).obj.obj W),
+        muP.hom.app W x = @SMul.smul (R.obj.obj W) ((P.obj H).val.obj W) inferInstance
+          (((π₁[𝒪[J, R], 𝔪[J, R, P.obj H]]).hom.app W x) : R.obj.obj W)
+          (((π₂[𝒪[J, R], 𝔪[J, R, P.obj H]]).hom.app W x) : (P.obj H).val.obj W)) ∧
+          V.map addH = prodComparison V (𝔪[K, S, H]) (𝔪[K, S, H]) ≫
             prod.map (eP.inv.app H) (eP.inv.app H) ≫ addP ≫ eP.hom.app H ∧
-          k ≫ V.map (prod.fst : ((sheafCompose K (CategoryTheory.forget CommRingCat.{u})).obj S) ⨯
-            ((toSheaf ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj S) ⋙ sheafCompose
-            K (CategoryTheory.forget AddCommGrpCat.{u})).obj H) ⟶ ((sheafCompose K
-            (CategoryTheory.forget CommRingCat.{u})).obj S)) =
-            (prod.fst : ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R) ⨯ ((toSheaf
-              ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J
-              (CategoryTheory.forget AddCommGrpCat.{u})).obj (P.obj H)) ⟶ ((sheafCompose J
-              (CategoryTheory.forget CommRingCat.{u})).obj R)) ≫
-              adj.homEquiv ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R)
-                ((sheafCompose K (CategoryTheory.forget CommRingCat.{u})).obj S)
+          k ≫ V.map (π₁[𝒪[K, S], 𝔪[K, S, H]]) =
+            (π₁[𝒪[J, R], 𝔪[J, R, P.obj H]]) ≫
+              adj.homEquiv (𝒪[J, R]) (𝒪[K, S])
                 (eR.inv ≫ (sheafCompose K (CategoryTheory.forget CommRingCat.{u})).map c) ∧
-          k ≫ V.map (prod.snd : ((sheafCompose K (CategoryTheory.forget CommRingCat.{u})).obj S) ⨯
-            ((toSheaf ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj S) ⋙ sheafCompose
-            K (CategoryTheory.forget AddCommGrpCat.{u})).obj H) ⟶ ((toSheaf ((sheafCompose K
-            (forget₂ CommRingCat.{u} RingCat.{u})).obj S) ⋙ sheafCompose K (CategoryTheory.forget
-            AddCommGrpCat.{u})).obj H)) =
-            (prod.snd : ((sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R) ⨯ ((toSheaf
-              ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J
-              (CategoryTheory.forget AddCommGrpCat.{u})).obj (P.obj H)) ⟶ ((toSheaf ((sheafCompose J
-              (forget₂ CommRingCat.{u} RingCat.{u})).obj R) ⋙ sheafCompose J (CategoryTheory.forget
-              AddCommGrpCat.{u})).obj (P.obj H))) ≫ eP.hom.app H ∧
+          k ≫ V.map (π₂[𝒪[K, S], 𝔪[K, S, H]]) = (π₂[𝒪[J, R], 𝔪[J, R, P.obj H]]) ≫ eP.hom.app H ∧
           muP ≫ eP.hom.app H = k ≫ V.map muH) ∧
-        ∃ B : ∀ (M : SheafOfModules.{u}
-            ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R))
-            (H : SheafOfModules.{u}
-              ((sheafCompose K (forget₂ CommRingCat.{u} RingCat.{u})).obj S)),
+        ∃ B : ∀ (M : SheafOfModules.{u} (𝒪ᵣ[J, R])) (H : SheafOfModules.{u} (𝒪ᵣ[K, S])),
             (I.obj M ⟶ (restrictScalars
               ((sheafCompose K (forget₂ CommRingCat RingCat)).map c)).obj H) ≃ (M ⟶ P.obj H),
           (∀ {M N} (a : M ⟶ N) H f, B M H (I.map a ≫ f) = a ≫ B N H f) ∧
@@ -851,8 +679,7 @@ theorem geometric_module_transport
                 eP.hom.app H =
               adj.homEquiv _ _ (eI.inv.app M ≫
                 (toSheaf ((sheafCompose K (forget₂ CommRingCat RingCat)).obj A) ⋙
-                  sheafCompose K (CategoryTheory.forget AddCommGrpCat.{u})).map f)
- := by
+                  sheafCompose K (CategoryTheory.forget AddCommGrpCat.{u})).map f) := by
   dsimp only
   intro L V adj hL R S A eR addR mulR addA mulA hRing c
   let : ∀ X Y : Sheaf J (Type u), HasBinaryProduct X Y := sheafHasBinaryProduct

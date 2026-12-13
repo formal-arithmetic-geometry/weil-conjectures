@@ -83,7 +83,7 @@ lemma eq_of_isOpenImmersion_of_inf_nonempty {V S : Scheme.{u}} [IrreducibleSpace
   let O' : S.Opens := ((W₁ ⊓ W₂).ι ≫ p).opensRange
   have hO' : O' ≤ O := by
     rintro _ ⟨a, rfl⟩
-    exact ⟨⟨⟨a.1, a.2.1⟩, rfl⟩, ⟨a.1, a.2.2⟩, rfl⟩
+    exact ⟨⟨⟨a.val, a.property.1⟩, rfl⟩, ⟨a.val, a.property.2⟩, rfl⟩
   let σ₁ := IsOpenImmersion.lift (W₁.ι ≫ p) O.ι
     ((Scheme.Opens.range_ι O).trans_subset fun _ h ↦ h.1)
   let σ₂ := IsOpenImmersion.lift (W₂.ι ≫ p) O.ι
@@ -140,14 +140,14 @@ theorem IsLocalIso.exists_opens_isOpenImmersion {V S : Scheme.{u}} [IrreducibleS
     eq_of_isOpenImmersion_of_inf_nonempty p (W₁ := W x) (W₂ := W x) ⟨x, hxW x, hxW x⟩
       (h.mem_open (W x).isOpen (hxW x)) (h'.mem_open (W x).isOpen (hxW x)) (hv.trans hv'.symm)
   -- the piece of a point `v` over the generic point consists of its specialisations
-  let U (v : {v : V // p v = genericPoint S}) : V.Opens := ⟨{x | v.1 ⤳ x}, by
+  let U (v : {v : V // p v = genericPoint S}) : V.Opens := ⟨{x | v.val ⤳ x}, by
     rw [isOpen_iff_forall_mem_open]
-    exact fun x hx ↦ ⟨W x, fun z hz ↦ key v.2 hx hz, (W x).isOpen, hxW x⟩⟩
+    exact fun x hx ↦ ⟨W x, fun z hz ↦ key v.property hx hz, (W x).isOpen, hxW x⟩⟩
   refine ⟨{v : V // p v = genericPoint S}, U, fun v ↦ ⟨v, specializes_rfl⟩, ?_, ?_, ?_⟩
   · intro i j hij
     rw [disjoint_iff, eq_bot_iff]
     rintro x ⟨hi, hj⟩
-    exact (hij (Subtype.ext (uniq i.2 j.2 hi hj))).elim
+    exact (hij (Subtype.ext (uniq i.property j.property hi hj))).elim
   · refine eq_top_iff.2 fun x _ ↦ ?_
     obtain ⟨w, hw, hpw⟩ := hη x
     exact TopologicalSpace.Opens.mem_iSup.2

@@ -67,11 +67,11 @@ def TraceFormulaHolds (h : X ⟶ X) [IsProper h.left] : Prop :=
     (ψ : (L((h.left)^*[ModuleCat.{u + 1} Λ])).obj K ⟶ K)
     [HasRightDual ((compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ) X.hom).obj K)]
     [∀ x : {x : RationalPoint X // x ≫ h = x},
-      HasRightDual ((geometricStalk Λ x.1.left).obj K)],
+      HasRightDual ((geometricStalk Λ x.val.left).obj K)],
     trace (correspondenceOperator Λ h.left (Over.w h) ψ) =
       ∑ᶠ x : {x : RationalPoint X // x ≫ h = x},
-        trace (X := (geometricStalk Λ x.1.left).obj K)
-          (frobeniusStalkMap (left_comp_left_eq_of_comp_eq x.2) ψ)
+        trace (X := (geometricStalk Λ x.val.left).obj K)
+          (frobeniusStalkMap (left_comp_left_eq_of_comp_eq x.property) ψ)
 
 variable {Λ} in
 /-- The trace formula in degree one only depends on the endomorphism. -/

@@ -82,7 +82,7 @@ variable {X : Scheme.{u}}
 /-- The `a`-chart of the blow-up over an affine open meets the `b`-chart in the basic open of
 the slope `b / a`. -/
 lemma Scheme.IdealSheafData.blowupChart_preimage_opensRange (K : X.IdealSheafData)
-    (V : X.affineOpens) {a b : Γ(X, V.1)} (ha : a ∈ K.ideal V) (hb : b ∈ K.ideal V) :
+    (V : X.affineOpens) {a b : Γ(X, V.val)} (ha : a ∈ K.ideal V) (hb : b ∈ K.ideal V) :
     K.blowupChart V ha ⁻¹ᵁ (K.blowupChart V hb).opensRange =
       PrimeSpectrum.basicOpen (AffineBlowup.awaySlope (K.ideal V) ha hb) := by
   rw [← AffineBlowup.chart_preimage_opensRange ha hb]
@@ -133,7 +133,7 @@ lemma Scheme.isClosed_preimage_range_pullbackLift {X Bl : Scheme.{u}} {σ : Type
         rw [← Scheme.Hom.comp_apply, ← hq_fst, Scheme.Hom.comp_apply, ← hw,
           ← Scheme.Hom.comp_apply, pullback.lift_fst]
       have hmemO : (𝔸(σ; Spec R) ↘ Spec R) y ∈ chart ⁻¹ᵁ W := by
-        have hmem : chart ((𝔸(σ; Spec R) ↘ Spec R) y) ∈ W := by rw [hfst]; exact w.2
+        have hmem : chart ((𝔸(σ; Spec R) ↘ Spec R) y) ∈ W := by rw [hfst]; exact w.property
         exact hmem
       refine ⟨⟨(𝔸(σ; Spec R) ↘ Spec R) y, hmemO⟩, ?_⟩
       have hlw : lam ⟨(𝔸(σ; Spec R) ↘ Spec R) y, hmemO⟩ = w := by

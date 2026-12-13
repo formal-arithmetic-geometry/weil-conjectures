@@ -70,15 +70,15 @@ noncomputable def geometricFiberSpecEquiv {R S : Type u} [CommRing R] [CommRing 
     {Ω : Type u} [Field Ω] (ζ : R →+* Ω) :
     (Spec.map (CommRingCat.ofHom (algebraMap R S))).GeometricFiber
       (Spec.map (CommRingCat.ofHom ζ)) ≃ RingHom.PointsOver ζ S where
-  toFun x := ⟨(Spec.preimage x.1).hom, by
-    have h : CommRingCat.ofHom (algebraMap R S) ≫ Spec.preimage x.1 = CommRingCat.ofHom ζ :=
-      Spec.map_injective (by rw [Spec.map_comp, Spec.map_preimage, x.2])
+  toFun x := ⟨(Spec.preimage x.val).hom, by
+    have h : CommRingCat.ofHom (algebraMap R S) ≫ Spec.preimage x.val = CommRingCat.ofHom ζ :=
+      Spec.map_injective (by rw [Spec.map_comp, Spec.map_preimage, x.property])
     exact congrArg CommRingCat.Hom.hom h⟩
-  invFun χ := ⟨Spec.map (CommRingCat.ofHom χ.1), by
+  invFun χ := ⟨Spec.map (CommRingCat.ofHom χ.val), by
     rw [← Spec.map_comp]
     congr 1
     ext a
-    exact RingHom.congr_fun χ.2 a⟩
+    exact RingHom.congr_fun χ.property a⟩
   left_inv x := Subtype.ext (by simp)
   right_inv χ := by
     refine Subtype.ext ?_
@@ -112,7 +112,7 @@ theorem natCard_geometricFiber_Spec_map_eq_finrank {R S : Type u} [CommRing R] [
   refine Nat.card_congr ((geometricFiberSpecEquiv ζ).trans
     ((RingHom.PointsOver.tensorEquiv (φ' := RingHom.id Ω) (A' := Ω) rfl).symm.trans ?_))
   exact
-    { toFun t := { t.1 with commutes' := RingHom.congr_fun t.2 }
+    { toFun t := { t.val with commutes' := RingHom.congr_fun t.property }
       invFun t := ⟨t.toRingHom, RingHom.ext t.commutes⟩
       left_inv t := rfl
       right_inv t := rfl }
@@ -122,11 +122,11 @@ fibres. -/
 noncomputable def geometricFiberPullbackEquiv {X₁ X₂ T : Scheme.{u}} (f₁ : X₁ ⟶ T) (f₂ : X₂ ⟶ T)
     {Ω : Type u} [Field Ω] (z : Spec (.of Ω) ⟶ T) :
     (pullback.fst f₁ f₂ ≫ f₁).GeometricFiber z ≃ f₁.GeometricFiber z × f₂.GeometricFiber z where
-  toFun x := (⟨x.1 ≫ pullback.fst f₁ f₂, by rw [Category.assoc]; exact x.2⟩,
-    ⟨x.1 ≫ pullback.snd f₁ f₂, by rw [Category.assoc, ← pullback.condition]; exact x.2⟩)
-  invFun y := ⟨pullback.lift y.1.1 y.2.1 (by rw [y.1.2, y.2.2]), by
+  toFun x := (⟨x.val ≫ pullback.fst f₁ f₂, by rw [Category.assoc]; exact x.property⟩,
+    ⟨x.val ≫ pullback.snd f₁ f₂, by rw [Category.assoc, ← pullback.condition]; exact x.property⟩)
+  invFun y := ⟨pullback.lift y.1.val y.2.val (by rw [y.1.property, y.2.property]), by
     rw [pullback.lift_fst_assoc]
-    exact y.1.2⟩
+    exact y.1.property⟩
   left_inv x := Subtype.ext (pullback.hom_ext (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _))
   right_inv y := Prod.ext (Subtype.ext (pullback.lift_fst _ _ _))
     (Subtype.ext (pullback.lift_snd _ _ _))
@@ -135,8 +135,8 @@ noncomputable def geometricFiberPullbackEquiv {X₁ X₂ T : Scheme.{u}} (f₁ :
 noncomputable def geometricFiberCompIsoEquiv {X X' Y : Scheme.{u}} (α : X ⟶ X') [IsIso α]
     (f : X' ⟶ Y) {Ω : Type u} [Field Ω] (z : Spec (.of Ω) ⟶ Y) :
     (α ≫ f).GeometricFiber z ≃ f.GeometricFiber z where
-  toFun x := ⟨x.1 ≫ α, by rw [Category.assoc, x.2]⟩
-  invFun y := ⟨y.1 ≫ inv α, by rw [Category.assoc, IsIso.inv_hom_id_assoc, y.2]⟩
+  toFun x := ⟨x.val ≫ α, by rw [Category.assoc, x.property]⟩
+  invFun y := ⟨y.val ≫ inv α, by rw [Category.assoc, IsIso.inv_hom_id_assoc, y.property]⟩
   left_inv x := Subtype.ext (by simp)
   right_inv y := Subtype.ext (by simp)
 

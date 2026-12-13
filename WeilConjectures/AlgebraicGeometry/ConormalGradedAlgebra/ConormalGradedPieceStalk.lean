@@ -106,7 +106,7 @@ theorem graded_piece_stalk (n : ℕ) (z : Z) :
     change eO.hom (S.map (powerInclusion i n) m) = _
     exact (congrArg eO.hom (stalk_map_germ (i z) (powerInclusion i n) U hz a)).trans
       (heO U hz ((powerInclusion i n).val.app (op U) a))
-  refine ⟨heI ▸ (eI m).2, ?_⟩
+  refine ⟨heI ▸ (eI m).property, ?_⟩
   have hc : c (TopCat.Presheaf.germ
       ((Scheme.Modules.pushforward i).obj (piece i n)).val.presheaf U (i z) hz
         (representative i n U a)) =

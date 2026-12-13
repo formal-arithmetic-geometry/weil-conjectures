@@ -229,9 +229,9 @@ theorem sum_tmul_eq_zero [CompactSpace X] [CompactSpace Y] [CompactSpace Z] [T2S
     ext
     simp
   rw [← Finset.sum_coe_sort s] at hs ⊢
-  let cX : LocallyConstant X (s → R) := unflip fun p : s ↦ p.1.2
-  let cY : LocallyConstant Y (s → R) := unflip fun p : s ↦ p.1.1
-  set z := ∑ p : s, p.1.1 ⊗ₜ[LocallyConstant Z R] p.1.2 with hz
+  let cX : LocallyConstant X (s → R) := unflip fun p : s ↦ p.val.2
+  let cY : LocallyConstant Y (s → R) := unflip fun p : s ↦ p.val.1
+  set z := ∑ p : s, p.val.1 ⊗ₜ[LocallyConstant Z R] p.val.2 with hz
   have h1 : (1 : LocallyConstant Y R ⊗[LocallyConstant Z R] LocallyConstant X R) =
       ∑ β ∈ cY.range_finite.toFinset, ∑ α ∈ cX.range_finite.toFinset,
         fiberCharFn R cY β ⊗ₜ fiberCharFn R cX α := by
@@ -246,8 +246,8 @@ theorem sum_tmul_eq_zero [CompactSpace X] [CompactSpace Y] [CompactSpace Z] [T2S
     rw [hz, Finset.mul_sum, hconst, Finset.sum_smul]
     refine Finset.sum_congr rfl fun p _ ↦ ?_
     rw [Algebra.TensorProduct.tmul_mul_tmul,
-      fiberCharFn_mul_eq cY β p.1.1 (β p) (fun t ht ↦ by rw [← ht]; rfl),
-      fiberCharFn_mul_eq cX α p.1.2 (α p) (fun t ht ↦ by rw [← ht]; rfl),
+      fiberCharFn_mul_eq cY β p.val.1 (β p) (fun t ht ↦ by rw [← ht]; rfl),
+      fiberCharFn_mul_eq cX α p.val.2 (α p) (fun t ht ↦ by rw [← ht]; rfl),
       ← hsmulX, ← hsmulY, ← smul_tmul', tmul_smul, smul_smul]
   have hz1 : z = ∑ β ∈ cY.range_finite.toFinset, ∑ α ∈ cX.range_finite.toFinset,
       (fiberCharFn R cY β ⊗ₜ[LocallyConstant Z R] fiberCharFn R cX α) * z := by
@@ -331,7 +331,7 @@ theorem isPushout_locallyConstant {X Y Z : Profinite.{u}} (f : X ⟶ Z) (g : Y �
   have : IsScalarTower (LocallyConstant Z ℤ) (LocallyConstant Y ℤ) (LocallyConstant P ℤ) :=
     IsScalarTower.of_algebraMap_eq fun a ↦ by
       ext q
-      exact congrArg a q.2
+      exact congrArg a q.property
   refine IsPushout.flip ((CommRingCat.isPushout_iff_isPushout (R := LocallyConstant Z ℤ)
     (R' := LocallyConstant Y ℤ) (S := LocallyConstant X ℤ) (S' := LocallyConstant P ℤ)).2 ?_)
   rw [Algebra.isPushout_iff]

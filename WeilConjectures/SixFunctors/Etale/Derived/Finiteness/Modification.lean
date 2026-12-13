@@ -67,7 +67,8 @@ noncomputable def upperStarRightDerivedLowerStarSingleIso {X Y X' Y' : Scheme.{u
       ((((g')^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusSingleFunctor 0).app E)) ≪≫
     (f')_*[ModuleCat.{u + 1} Λ].rightDerivedFunctorPlusCompatibility.app _ ≪≫
     (R((f')_*[ModuleCat.{u + 1} Λ])).mapIso
-      ((Plus.singleFunctorιIso _ 0).app ((g')^*[ModuleCat.{u + 1} Λ].obj E))
+      ((Plus.singleFunctorιIso (Sheaf X'.smallEtaleTopology (ModuleCat.{u + 1} Λ)) 0).app
+        ((g')^*[ModuleCat.{u + 1} Λ].obj E))
 
 variable [Finite Λ]
 
@@ -123,7 +124,8 @@ theorem nonempty_rightDerivedLowerStar_openImmersionLowerShriek_iso {X Y U U' : 
         (asIso ((openImmersionLowerShriekUpperStarAdjunction A j').unit.app _)).symm) ≪≫
       (rightDerivedFunctorLowerStarIsoMapDerivedCategory _ π').app _ ≪≫
       (((π')_*[A]).mapDerivedCategorySingleFunctor 0).app _ ≪≫
-      (singleFunctor _ 0).mapIso (asIso ((upperStarLowerStarAdjunction A π').unit.app G)).symm
+      (singleFunctor (Sheaf U.smallEtaleTopology A) 0).mapIso
+        (asIso ((upperStarLowerStarAdjunction A π').unit.app G)).symm
   exact ⟨(asIso ((derivedOpenImmersionLowerShriekUpperStarAdjunction A j).counit.app M)).symm ≪≫
     D((j)_!open[A]).mapIso e₁ ≪≫ (((j)_!open[A]).mapDerivedCategorySingleFunctor 0).app G⟩
 

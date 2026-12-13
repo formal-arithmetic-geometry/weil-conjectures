@@ -35,14 +35,14 @@ theorem HasTorsionCohomologicalDimensionLE.spec_of_forall_fg {L : Type u} [Field
     (Spec (.of S)).HasTorsionCohomologicalDimensionLE n := by
   let D := (fgSubalgebraDiagramOf L S).op ⋙ Scheme.Spec
   have : ∀ i, CompactSpace (D.obj i) :=
-    fun i ↦ inferInstanceAs (CompactSpace (Spec (.of i.unop.1)))
+    fun i ↦ inferInstanceAs (CompactSpace (Spec (.of i.unop.val)))
   have : ∀ i, QuasiSeparatedSpace (D.obj i) :=
-    fun i ↦ inferInstanceAs (QuasiSeparatedSpace (Spec (.of i.unop.1)))
+    fun i ↦ inferInstanceAs (QuasiSeparatedSpace (Spec (.of i.unop.val)))
   have : ∀ {i j} (g : i ⟶ j), IsAffineHom (D.map g) :=
     fun g ↦ inferInstanceAs (IsAffineHom (Spec.map ((fgSubalgebraDiagramOf L S).map g.unop)))
   exact HasTorsionCohomologicalDimensionLE.of_isLimit (n := n) D
     (Scheme.Spec.mapCone (fgSubalgebraCoconeOf L S).op)
     (isLimitOfPreserves Scheme.Spec (isColimitFGSubalgebraCocone L S).op)
-    fun i ↦ (h i.unop.1 i.unop.2 :)
+    fun i ↦ (h i.unop.val i.unop.property :)
 
 end AlgebraicGeometry.Scheme

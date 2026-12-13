@@ -63,7 +63,7 @@ private noncomputable def shriekEvalEquiv (W : X.Etale)
   let T : W.left.Etale := Etale.mk (𝟙 W.left)
   let hT : IsTerminal T := MorphismProperty.Over.mkIdTerminal _ _
   let e : (MorphismProperty.Over.map ⊤ W.prop).obj T ≅ W :=
-    MorphismProperty.Over.isoMk (Iso.refl W.left) (by simp [T])
+    MorphismProperty.Over.isoMk (Iso.refl W.left) (Category.id_comp _)
   let adj := (Etale.etaleLowerShriekUpperStarAdjunction
     (ModuleCat.{u + 1} Λ) W.hom W.prop).ofNatIsoRight
       (Etale.upperStarIsoLocalizationRestriction (ModuleCat.{u + 1} Λ) W.hom W.prop)
@@ -91,7 +91,7 @@ private lemma shriekEvalEquiv_comp (W : X.Etale)
   dsimp only [shriekEvalEquiv, Equiv.trans_apply]
   rw [h1, h2]
   let e : (MorphismProperty.Over.map ⊤ W.prop).obj (Etale.mk (𝟙 W.left)) ≅ W :=
-    MorphismProperty.Over.isoMk (Iso.refl W.left) (by simp)
+    MorphismProperty.Over.isoMk (Iso.refl W.left) (Category.id_comp _)
   let z := adjc.homEquiv _ _ (adj.homEquiv _ _ a)
   change G.obj.map e.op.inv (b.hom.app _ (z 1)) =
     b.hom.app _ (F.obj.map e.op.inv (z 1))

@@ -88,7 +88,7 @@ its values on `s`. Hence `A` admits only finitely many homomorphisms into a fini
 private lemma finite_and_card_ringHom_le {A F : Type*} [CommRing A] [CommRing F] [Finite F]
     (s : Finset A) (hcl : Subring.closure (↑s : Set A) = ⊤) :
     Finite (A →+* F) ∧ Nat.card (A →+* F) ≤ Nat.card F ^ s.card := by
-  have hinj : Function.Injective fun (φ : A →+* F) (x : ↑s) ↦ φ x.1 := by
+  have hinj : Function.Injective fun (φ : A →+* F) (x : ↑s) ↦ φ x.val := by
     intro φ ψ h
     have hle : Subring.closure (↑s : Set A) ≤ φ.eqLocus ψ :=
       Subring.closure_le.mpr fun x hx ↦ congrFun h ⟨x, hx⟩
@@ -112,27 +112,27 @@ private lemma finite_and_card_fiber_le {A : Type*} [CommRing A] (s : Finset A)
   have : Finite y₀.asIdeal.ResidueField :=
     Nat.finite_of_card_ne_zero (by rw [hy₀]; omega)
   have hequiv : ∀ y : {y : PrimeSpectrum A // Nat.card y.asIdeal.ResidueField = q},
-      Nonempty (y.1.asIdeal.ResidueField ≃+* y₀.asIdeal.ResidueField) := by
+      Nonempty (y.val.asIdeal.ResidueField ≃+* y₀.asIdeal.ResidueField) := by
     intro y
-    have : Finite y.1.asIdeal.ResidueField :=
-      Nat.finite_of_card_ne_zero (by rw [y.2]; omega)
-    have := Fintype.ofFinite y.1.asIdeal.ResidueField
+    have : Finite y.val.asIdeal.ResidueField :=
+      Nat.finite_of_card_ne_zero (by rw [y.property]; omega)
+    have := Fintype.ofFinite y.val.asIdeal.ResidueField
     have := Fintype.ofFinite y₀.asIdeal.ResidueField
     exact ⟨FiniteField.ringEquivOfCardEq (by
-      rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, y.2, hy₀])⟩
+      rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, y.property, hy₀])⟩
   have e := fun y ↦ (hequiv y).some
   have hker : ∀ y : {y : PrimeSpectrum A // Nat.card y.asIdeal.ResidueField = q},
-      RingHom.ker ((e y).toRingHom.comp (algebraMap A y.1.asIdeal.ResidueField)) =
-        y.1.asIdeal := by
+      RingHom.ker ((e y).toRingHom.comp (algebraMap A y.val.asIdeal.ResidueField)) =
+        y.val.asIdeal := by
     intro y
     ext a
     rw [RingHom.mem_ker, RingHom.comp_apply,
-      ← Ideal.algebraMap_residueField_eq_zero (I := y.1.asIdeal) (x := a)]
+      ← Ideal.algebraMap_residueField_eq_zero (I := y.val.asIdeal) (x := a)]
     exact ⟨fun h0 ↦ (e y).injective (by rw [map_zero]; exact h0),
       fun h0 ↦ by rw [h0, map_zero]⟩
   have hinj : Function.Injective
       fun y : {y : PrimeSpectrum A // Nat.card y.asIdeal.ResidueField = q} ↦
-        (e y).toRingHom.comp (algebraMap A y.1.asIdeal.ResidueField) := by
+        (e y).toRingHom.comp (algebraMap A y.val.asIdeal.ResidueField) := by
     intro y₁ y₂ h
     apply Subtype.ext
     apply PrimeSpectrum.ext
@@ -165,7 +165,7 @@ private lemma summable_primeSpectrum {A : Type*} [CommRing A] (s : Finset A)
     · refine summable_zero.congr fun y ↦ ?_
       rw [Nat.cast_zero, Real.zero_rpow (neg_ne_zero.mpr hσpos.ne')]
     rcases eq_or_ne q 1 with rfl | hq1
-    · have : IsEmpty {y : PrimeSpectrum A // c y = 1} := ⟨fun y ↦ hone y.1 y.2⟩
+    · have : IsEmpty {y : PrimeSpectrum A // c y = 1} := ⟨fun y ↦ hone y.val y.property⟩
       exact summable_empty
     have : Finite {y : PrimeSpectrum A // c y = q} :=
       (finite_and_card_fiber_le s hcl (by omega)).1
@@ -180,7 +180,7 @@ private lemma summable_primeSpectrum {A : Type*} [CommRing A] (s : Finset A)
       rw [hL]
       exact Real.rpow_nonneg (Nat.cast_nonneg _) _
     rcases eq_or_ne q 1 with rfl | hq1
-    · have : IsEmpty {y : PrimeSpectrum A // c y = 1} := ⟨fun y ↦ hone y.1 y.2⟩
+    · have : IsEmpty {y : PrimeSpectrum A // c y = 1} := ⟨fun y ↦ hone y.val y.property⟩
       rw [tsum_empty]
       exact Real.rpow_nonneg (Nat.cast_nonneg _) _
     obtain ⟨hfin, hcard⟩ := finite_and_card_fiber_le s hcl (q := q) (by omega)
@@ -223,43 +223,43 @@ private lemma pointNorm_eq_chart {U : Scheme.{u}} [IsAffine U] (g : U ⟶ X)
 /-- The analytic half of the convergence theorem: if the series `∑ N(x) ^ (-s)` converges
 absolutely for some `s` with `1 ≤ re s`, then the Euler product converges at `s`. -/
 private lemma multipliable_of_summable_norm {z : ℂ} (hz : 1 ≤ z.re)
-    (h : Summable fun x : X.finitePoints ↦ ‖(X.pointNorm x.1 : ℂ) ^ (-z)‖) :
-    Multipliable fun x : X.finitePoints ↦ X.eulerFactor x.1 z := by
-  have hnorm : ∀ x : X.finitePoints, ‖(X.pointNorm x.1 : ℂ) ^ (-z)‖ ≤ 2⁻¹ := by
+    (h : Summable fun x : X.finitePoints ↦ ‖(X.pointNorm x.val : ℂ) ^ (-z)‖) :
+    Multipliable fun x : X.finitePoints ↦ X.eulerFactor x.val z := by
+  have hnorm : ∀ x : X.finitePoints, ‖(X.pointNorm x.val : ℂ) ^ (-z)‖ ≤ 2⁻¹ := by
     intro x
-    rw [Complex.norm_natCast_cpow_of_pos (X.pointNorm_pos x.2)]
-    have h2 : (2 : ℝ) ≤ (X.pointNorm x.1 : ℝ) := by exact_mod_cast X.one_lt_pointNorm x.2
+    rw [Complex.norm_natCast_cpow_of_pos (X.pointNorm_pos x.property)]
+    have h2 : (2 : ℝ) ≤ (X.pointNorm x.val : ℝ) := by exact_mod_cast X.one_lt_pointNorm x.property
     have hle : (-z).re ≤ -1 := by rw [Complex.neg_re]; linarith
-    calc (X.pointNorm x.1 : ℝ) ^ (-z).re
+    calc (X.pointNorm x.val : ℝ) ^ (-z).re
         ≤ (2 : ℝ) ^ (-z).re := Real.rpow_le_rpow_of_nonpos (by norm_num) h2 (by linarith)
       _ ≤ (2 : ℝ) ^ (-1 : ℝ) := Real.rpow_le_rpow_of_exponent_le one_le_two hle
       _ = 2⁻¹ := Real.rpow_neg_one 2
-  have hne0 : ∀ x : X.finitePoints, (1 : ℂ) - (X.pointNorm x.1 : ℂ) ^ (-z) ≠ 0 := by
+  have hne0 : ∀ x : X.finitePoints, (1 : ℂ) - (X.pointNorm x.val : ℂ) ^ (-z) ≠ 0 := by
     intro x h0
-    have h1 := norm_sub_norm_le (1 : ℂ) ((X.pointNorm x.1 : ℂ) ^ (-z))
+    have h1 := norm_sub_norm_le (1 : ℂ) ((X.pointNorm x.val : ℂ) ^ (-z))
     rw [h0, norm_zero, norm_one] at h1
     linarith [hnorm x]
-  have hinv : ∀ x : X.finitePoints, ‖(1 - (X.pointNorm x.1 : ℂ) ^ (-z))⁻¹‖ ≤ 2 := by
+  have hinv : ∀ x : X.finitePoints, ‖(1 - (X.pointNorm x.val : ℂ) ^ (-z))⁻¹‖ ≤ 2 := by
     intro x
-    have h1 := norm_sub_norm_le (1 : ℂ) ((X.pointNorm x.1 : ℂ) ^ (-z))
+    have h1 := norm_sub_norm_le (1 : ℂ) ((X.pointNorm x.val : ℂ) ^ (-z))
     rw [norm_one] at h1
     rw [norm_inv]
-    calc ‖1 - (X.pointNorm x.1 : ℂ) ^ (-z)‖⁻¹
+    calc ‖1 - (X.pointNorm x.val : ℂ) ^ (-z)‖⁻¹
         ≤ ((2 : ℝ)⁻¹)⁻¹ := inv_anti₀ (by norm_num) (by linarith [hnorm x])
       _ = 2 := inv_inv 2
   have hw : Summable fun x : X.finitePoints ↦
-      (X.pointNorm x.1 : ℂ) ^ (-z) * (1 - (X.pointNorm x.1 : ℂ) ^ (-z))⁻¹ := by
+      (X.pointNorm x.val : ℂ) ^ (-z) * (1 - (X.pointNorm x.val : ℂ) ^ (-z))⁻¹ := by
     refine Summable.of_norm_bounded (h.mul_right 2) fun x ↦ ?_
     rw [norm_mul]
     exact mul_le_mul_of_nonneg_left (hinv x) (norm_nonneg _)
   refine (Complex.multipliable_one_add_of_summable hw).congr fun x ↦ ?_
-  have h1 : ((1 : ℂ) - (X.pointNorm x.1 : ℂ) ^ (-z)) *
-      (1 - (X.pointNorm x.1 : ℂ) ^ (-z))⁻¹ = 1 := mul_inv_cancel₀ (hne0 x)
-  calc 1 + (X.pointNorm x.1 : ℂ) ^ (-z) * (1 - (X.pointNorm x.1 : ℂ) ^ (-z))⁻¹
-      = ((1 - (X.pointNorm x.1 : ℂ) ^ (-z)) + (X.pointNorm x.1 : ℂ) ^ (-z)) *
-          (1 - (X.pointNorm x.1 : ℂ) ^ (-z))⁻¹ := by rw [add_mul, h1]
-    _ = (1 - (X.pointNorm x.1 : ℂ) ^ (-z))⁻¹ := by ring
-    _ = X.eulerFactor x.1 z := rfl
+  have h1 : ((1 : ℂ) - (X.pointNorm x.val : ℂ) ^ (-z)) *
+      (1 - (X.pointNorm x.val : ℂ) ^ (-z))⁻¹ = 1 := mul_inv_cancel₀ (hne0 x)
+  calc 1 + (X.pointNorm x.val : ℂ) ^ (-z) * (1 - (X.pointNorm x.val : ℂ) ^ (-z))⁻¹
+      = ((1 - (X.pointNorm x.val : ℂ) ^ (-z)) + (X.pointNorm x.val : ℂ) ^ (-z)) *
+          (1 - (X.pointNorm x.val : ℂ) ^ (-z))⁻¹ := by rw [add_mul, h1]
+    _ = (1 - (X.pointNorm x.val : ℂ) ^ (-z))⁻¹ := by ring
+    _ = X.eulerFactor x.val z := rfl
 
 /-- For a scheme of finite type over `ℤ`, the Euler product defining the zeta function
 converges on a right half-plane. (For `X` of dimension `d` one can take `a = d`, but we
@@ -267,7 +267,7 @@ do not state this.) -/
 theorem multipliable_eulerFactor_of_finiteType (f : X ⟶ Spec (.of (ULift.{u} ℤ)))
     [LocallyOfFiniteType f] [QuasiCompact f] :
     ∃ a : ℝ, ∀ s : ℂ, a < s.re →
-      Multipliable fun x : X.finitePoints ↦ X.eulerFactor x.1 s := by
+      Multipliable fun x : X.finitePoints ↦ X.eulerFactor x.val s := by
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace f
   let 𝒰 : X.OpenCover := X.affineCover.finiteSubcover
   have : Fintype 𝒰.I₀ := inferInstanceAs (Fintype X.affineCover.finiteSubcover.I₀)
@@ -280,23 +280,23 @@ theorem multipliable_eulerFactor_of_finiteType (f : X ⟶ Spec (.of (ULift.{u} �
   have hsum0 : (0 : ℝ) ≤ ∑ i, ((t i).card : ℝ) :=
     Finset.sum_nonneg fun i _ ↦ Nat.cast_nonneg _
   refine multipliable_of_summable_norm X (by linarith) ?_
-  have key : Summable fun x : X.finitePoints ↦ (X.pointNorm x.1 : ℝ) ^ (-z.re) := by
+  have key : Summable fun x : X.finitePoints ↦ (X.pointNorm x.val : ℝ) ^ (-z.re) := by
     refine (summable_partition (fun x ↦ Real.rpow_nonneg (Nat.cast_nonneg _) _)
-      (s := fun i ↦ {x : X.finitePoints | 𝒰.idx x.1 = i})
-      (fun x ↦ ⟨𝒰.idx x.1, rfl, fun j hj ↦ hj.symm⟩)).mpr
+      (s := fun i ↦ {x : X.finitePoints | 𝒰.idx x.val = i})
+      (fun x ↦ ⟨𝒰.idx x.val, rfl, fun j hj ↦ hj.symm⟩)).mpr
       ⟨fun i ↦ ?_, Summable.of_finite⟩
     have hle : ((t i).card : ℝ) ≤ ∑ j, ((t j).card : ℝ) :=
       Finset.single_le_sum (f := fun j ↦ ((t j).card : ℝ))
         (fun j _ ↦ Nat.cast_nonneg _) (Finset.mem_univ i)
     have hchart := summable_primeSpectrum (t i) (ht i) (σ := z.re) (by linarith)
-    have hmem : ∀ x : {x : X.finitePoints | 𝒰.idx x.1 = i}, x.1.1 ∈ Set.range ⇑(𝒰.f i) := by
+    have hmem : ∀ x : {x : X.finitePoints | 𝒰.idx x.val = i}, x.val.val ∈ Set.range ⇑(𝒰.f i) := by
       intro x
-      have hidx : 𝒰.idx x.1.1 = i := x.2
-      have hx := 𝒰.covers x.1.1
+      have hidx : 𝒰.idx x.val.val = i := x.property
+      have hx := 𝒰.covers x.val.val
       rw [hidx] at hx
       exact hx
     choose y hy using hmem
-    have hinj : Function.Injective fun x : {x : X.finitePoints | 𝒰.idx x.1 = i} ↦
+    have hinj : Function.Injective fun x : {x : X.finitePoints | 𝒰.idx x.val = i} ↦
         (𝒰.X i).isoSpec.hom (y x) := by
       intro x₁ x₂ hx
       have h' : y x₁ = y x₂ := (𝒰.X i).isoSpec.hom.isOpenEmbedding.injective hx
@@ -309,6 +309,6 @@ theorem multipliable_eulerFactor_of_finiteType (f : X ⟶ Spec (.of (ULift.{u} �
     simp only [Function.comp_apply]
     rw [← hpn]
   exact key.congr fun x ↦ by
-    rw [Complex.norm_natCast_cpow_of_pos (X.pointNorm_pos x.2), Complex.neg_re]
+    rw [Complex.norm_natCast_cpow_of_pos (X.pointNorm_pos x.property), Complex.neg_re]
 
 end AlgebraicGeometry.Scheme

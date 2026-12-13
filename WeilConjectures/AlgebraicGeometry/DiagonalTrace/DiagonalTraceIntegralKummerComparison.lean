@@ -197,7 +197,7 @@ attribute [local irreducible] DerivedCategory Functor.mapDerivedCategory
   Ext.homEquiv Ext.comp Ext.mk₀ Ext.mk₀CompMk₀ Ext.mapExactFunctor
 attribute [local instance] comp_preservesFiniteLimits comp_preservesFiniteColimits
 attribute [local implicit_reducible] powerUnits constant Functor.ofOpSequence
-  Functor.ofSequence Scheme.proEtaleRootsOfUnityTower
+  Scheme.proEtaleRootsOfUnityTower
 
 private theorem mapSingleArrow_ext {C D : Type*} [Category C] [Category D]
     [Abelian C] [Abelian D] [HasDerivedCategory C] [HasDerivedCategory D]

@@ -74,7 +74,7 @@ theorem nat_card_galoisExtension [Finite k] (hn : n ≠ 0) :
   have hq1 : 1 < Nat.card k := Finite.one_lt_card
   have hqs : Nat.card k = p ^ (s : ℕ) := by rw [Nat.card_eq_fintype_card]; exact hcard
   have hpq : p ∣ Nat.card k ^ n :=
-    dvd_trans (hqs ▸ dvd_pow_self p s.2.ne') (dvd_pow_self _ hn)
+    dvd_trans (hqs ▸ dvd_pow_self p s.property.ne') (dvd_pow_self _ hn)
   have hg0 : g ≠ 0 := Polynomial.X_pow_sub_X_ne_zero (Nat.one_lt_pow hn hq1)
   have hsep : g.Separable := galois_poly_separable p (Nat.card k ^ n) hpq
   -- every element of `L` is fixed by the `q ^ n`-power Frobenius
@@ -140,13 +140,13 @@ point sets. -/
 noncomputable def Hom.fieldPointsCongr (f : X.Hom (Spec (.of k))) {K L : Type u}
     [Field K] [Field L] [Algebra k K] [Algebra k L] (e : K ≃ₐ[k] L) :
     f.fieldPoints K ≃ f.fieldPoints L where
-  toFun g := ⟨Spec.map (CommRingCat.ofHom (e : K →+* L)) ≫ g.1, by
-    rw [Category.assoc, g.2, ← Spec.map_comp]
+  toFun g := ⟨Spec.map (CommRingCat.ofHom (e : K →+* L)) ≫ g.val, by
+    rw [Category.assoc, g.property, ← Spec.map_comp]
     congr 1
     ext a
     simp⟩
-  invFun h := ⟨Spec.map (CommRingCat.ofHom (e.symm : L →+* K)) ≫ h.1, by
-    rw [Category.assoc, h.2, ← Spec.map_comp]
+  invFun h := ⟨Spec.map (CommRingCat.ofHom (e.symm : L →+* K)) ≫ h.val, by
+    rw [Category.assoc, h.property, ← Spec.map_comp]
     congr 1
     ext a
     simp⟩
@@ -155,14 +155,14 @@ noncomputable def Hom.fieldPointsCongr (f : X.Hom (Spec (.of k))) {K L : Type u}
         𝟙 (CommRingCat.of K) := by
       ext a
       simp
-    change Spec.map _ ≫ Spec.map _ ≫ g.1 = g.1
+    change Spec.map _ ≫ Spec.map _ ≫ g.val = g.val
     rw [← Category.assoc, ← Spec.map_comp, h, Spec.map_id, Category.id_comp]
   right_inv h := Subtype.ext <| by
     have hy : CommRingCat.ofHom (e.symm : L →+* K) ≫ CommRingCat.ofHom (e : K →+* L) =
         𝟙 (CommRingCat.of L) := by
       ext a
       simp
-    change Spec.map _ ≫ Spec.map _ ≫ h.1 = h.1
+    change Spec.map _ ≫ Spec.map _ ≫ h.val = h.val
     rw [← Category.assoc, ← Spec.map_comp, hy, Spec.map_id, Category.id_comp]
 
 /-- The number of rational points is invariant under isomorphisms of the coefficient

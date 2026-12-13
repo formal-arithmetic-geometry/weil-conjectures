@@ -89,7 +89,7 @@ noncomputable def geometricSliceProductFibreIso
   refine NatIso.ofComponents (fun H ↦ NatIso.ofComponents (fun U ↦ ?_) ?_) ?_
   · exact Equiv.toIso
       { toFun := fun x ↦ x.val.2
-        invFun := fun x ↦ ⟨(U.unop.unop.2, x), rfl⟩
+        invFun := fun x ↦ ⟨(U.unop.unop.val, x), rfl⟩
         left_inv := fun x ↦ Subtype.ext (Prod.ext x.property.symm rfl)
         right_inv := fun x ↦ rfl }
   · intro U V h

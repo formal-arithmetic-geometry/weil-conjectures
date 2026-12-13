@@ -121,17 +121,17 @@ variable {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 lies in `W`. -/
 noncomputable def Hom.fieldPointsOpensEquiv (W : X.Opens) (K : Type u) [Field K]
     [Algebra k K] :
-    (W.ι ≫ f).fieldPoints K ≃ {g : f.fieldPoints K // g.1 default ∈ W} where
-  toFun h := ⟨⟨h.1 ≫ W.ι, by rw [Category.assoc]; exact h.2⟩, by
-    have : W.ι (h.1 default) ∈ Set.range W.ι := ⟨_, rfl⟩
+    (W.ι ≫ f).fieldPoints K ≃ {g : f.fieldPoints K // g.val default ∈ W} where
+  toFun h := ⟨⟨h.val ≫ W.ι, by rw [Category.assoc]; exact h.property⟩, by
+    have : W.ι (h.val default) ∈ Set.range W.ι := ⟨_, rfl⟩
     rw [Opens.range_ι] at this
     exact this⟩
-  invFun g := ⟨IsOpenImmersion.lift W.ι g.1.1 (by
+  invFun g := ⟨IsOpenImmersion.lift W.ι g.val.val (by
       rintro - ⟨y, rfl⟩
       rw [Unique.eq_default y, Opens.range_ι]
-      exact g.2), by
+      exact g.property), by
     rw [← Category.assoc, IsOpenImmersion.lift_fac]
-    exact g.1.2⟩
+    exact g.val.property⟩
   left_inv h := Subtype.ext <| by
     rw [← cancel_mono W.ι, IsOpenImmersion.lift_fac]
   right_inv g := Subtype.ext <| Subtype.ext <| IsOpenImmersion.lift_fac _ _ _
@@ -140,7 +140,7 @@ noncomputable def Hom.fieldPointsOpensEquiv (W : X.Opens) (K : Type u) [Field K]
 `W`. -/
 theorem Hom.pointCount_opens_ι_comp (W : X.Opens) (n : ℕ) :
     (W.ι ≫ f).pointCount n =
-      {g : f.fieldPoints (FiniteField.galoisExtension k n) | g.1 default ∈ W}.ncard := by
+      {g : f.fieldPoints (FiniteField.galoisExtension k n) | g.val default ∈ W}.ncard := by
   rw [Hom.pointCount, Nat.card_congr (f.fieldPointsOpensEquiv W _)]
   rfl
 
@@ -160,8 +160,8 @@ theorem Hom.pointCount_sup_add_pointCount_inf [Finite k] [QuasiCompact f]
   have := f.finite_fieldPoints (FiniteField.galoisExtension k n)
   simp only [Hom.pointCount_opens_ι_comp]
   rw [← Set.ncard_union_add_ncard_inter
-    {g : f.fieldPoints (FiniteField.galoisExtension k n) | g.1 default ∈ W}
-    {g | g.1 default ∈ U}]
+    {g : f.fieldPoints (FiniteField.galoisExtension k n) | g.val default ∈ W}
+    {g | g.val default ∈ U}]
   congr 2
 
 end Opens

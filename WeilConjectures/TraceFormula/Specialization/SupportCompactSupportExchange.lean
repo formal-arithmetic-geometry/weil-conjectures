@@ -159,7 +159,7 @@ spaces. -/
 lemma isPullback_deformationSpecialFibreMap {X Y : Over (Spec (.of k))} (f : X ⟶ Y)
     {I : Y.left.IdealSheafData} {J : X.left.IdealSheafData}
     (hJ : ∀ ⦃U' : X.left.AffineZariskiSite⦄ ⦃U : Y.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ f.left ⁻¹ᵁ U.1), (I.siteIdeal U).map (f.left.appLE U.1 U'.1 hU).hom ≤
+      (hU : U'.val ≤ f.left ⁻¹ᵁ U.val), (I.siteIdeal U).map (f.left.appLE U.val U'.val hU).hom ≤
         J.siteIdeal U') :
     IsPullback (deformationSpecialToTotal X J k') (deformationSpecialFibreMap f hJ k').left
       (deformationTotalMap f hJ k') (deformationSpecialToTotal Y I k') := by
@@ -174,11 +174,11 @@ lemma isPullback_deformationProdLiftSpecial {X Y C : Over (Spec (.of k))}
     {I : X.left.IdealSheafData} {J : Y.left.IdealSheafData} {K : C.left.IdealSheafData}
     (c₁ : C ⟶ X)
     (hJ₁ : ∀ ⦃U' : C.left.AffineZariskiSite⦄ ⦃U : X.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ c₁.left ⁻¹ᵁ U.1), (I.siteIdeal U).map (c₁.left.appLE U.1 U'.1 hU).hom ≤
+      (hU : U'.val ≤ c₁.left ⁻¹ᵁ U.val), (I.siteIdeal U).map (c₁.left.appLE U.val U'.val hU).hom ≤
         K.siteIdeal U')
     (c₂ : C ⟶ Y)
     (hJ₂ : ∀ ⦃U' : C.left.AffineZariskiSite⦄ ⦃U : Y.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ c₂.left ⁻¹ᵁ U.1), (J.siteIdeal U).map (c₂.left.appLE U.1 U'.1 hU).hom ≤
+      (hU : U'.val ≤ c₂.left ⁻¹ᵁ U.val), (J.siteIdeal U).map (c₂.left.appLE U.val U'.val hU).hom ≤
         K.siteIdeal U') :
     IsPullback (deformationModel C K k').i
       (prod.lift (deformationSpecialFibreMap c₁ hJ₁ k') (deformationSpecialFibreMap c₂ hJ₂ k')).left
@@ -195,19 +195,19 @@ immersion. -/
 lemma _root_.AlgebraicGeometry.Scheme.IdealSheafData.deformationSpaceMap_comp_of_isOpenImmersion
     {X₁ X₂ X₃ : Scheme.{u}} (f : X₁ ⟶ X₂) [IsOpenImmersion f] (g : X₂ ⟶ X₃)
     {I₃ : X₃.IdealSheafData} {I₂ : X₂.IdealSheafData} {I₁ : X₁.IdealSheafData}
-    (hf : ∀ ⦃U' : X₁.AffineZariskiSite⦄ ⦃U : X₂.AffineZariskiSite⦄ (hU : U'.1 ≤ f ⁻¹ᵁ U.1),
-      (I₂.siteIdeal U).map (f.appLE U.1 U'.1 hU).hom ≤ I₁.siteIdeal U')
-    (hg : ∀ ⦃U' : X₂.AffineZariskiSite⦄ ⦃U : X₃.AffineZariskiSite⦄ (hU : U'.1 ≤ g ⁻¹ᵁ U.1),
-      (I₃.siteIdeal U).map (g.appLE U.1 U'.1 hU).hom ≤ I₂.siteIdeal U')
+    (hf : ∀ ⦃U' : X₁.AffineZariskiSite⦄ ⦃U : X₂.AffineZariskiSite⦄ (hU : U'.val ≤ f ⁻¹ᵁ U.val),
+      (I₂.siteIdeal U).map (f.appLE U.val U'.val hU).hom ≤ I₁.siteIdeal U')
+    (hg : ∀ ⦃U' : X₂.AffineZariskiSite⦄ ⦃U : X₃.AffineZariskiSite⦄ (hU : U'.val ≤ g ⁻¹ᵁ U.val),
+      (I₃.siteIdeal U).map (g.appLE U.val U'.val hU).hom ≤ I₂.siteIdeal U')
     (hfg : ∀ ⦃U' : X₁.AffineZariskiSite⦄ ⦃U : X₃.AffineZariskiSite⦄
-      (hU : U'.1 ≤ (f ≫ g) ⁻¹ᵁ U.1),
-      (I₃.siteIdeal U).map ((f ≫ g).appLE U.1 U'.1 hU).hom ≤ I₁.siteIdeal U') :
+      (hU : U'.val ≤ (f ≫ g) ⁻¹ᵁ U.val),
+      (I₃.siteIdeal U).map ((f ≫ g).appLE U.val U'.val hU).hom ≤ I₁.siteIdeal U') :
     IdealSheafData.deformationSpaceMap f I₂ I₁ hf ≫ IdealSheafData.deformationSpaceMap g I₃ I₂ hg =
       IdealSheafData.deformationSpaceMap (f ≫ g) I₃ I₁ hfg := by
   refine AffineZariskiSite.hom_ext_of_le_preimage (f ≫ g) I₁.coequifibered_toReesPresheaf
     fun U₁ U₃ hU ↦ ?_
-  have h₁ : U₁.1 ≤ f ⁻¹ᵁ (IdealSheafData.imageSite f U₁).1 := (f.preimage_image_eq U₁.1).ge
-  have h₂ : (IdealSheafData.imageSite f U₁).1 ≤ g ⁻¹ᵁ U₃.1 :=
+  have h₁ : U₁.val ≤ f ⁻¹ᵁ (IdealSheafData.imageSite f U₁).val := (f.preimage_image_eq U₁.val).ge
+  have h₂ : (IdealSheafData.imageSite f U₁).val ≤ g ⁻¹ᵁ U₃.val :=
     (f.image_mono (hU.trans (Scheme.Hom.comp_preimage f g _).le)).trans
       (f.image_preimage_le _)
   rw [IdealSheafData.deformationSpaceMap, IdealSheafData.deformationSpaceMap,
@@ -225,14 +225,14 @@ lemma _root_.AlgebraicGeometry.Scheme.IdealSheafData.deformationSpaceMap_comp_of
 variable {X Y Z : Over (Spec (.of k))} (f : X ⟶ Y) [IsOpenImmersion f.left] (g : Y ⟶ Z)
   {I₃ : Z.left.IdealSheafData} {I₂ : Y.left.IdealSheafData} {I₁ : X.left.IdealSheafData}
   (hf : ∀ ⦃U' : X.left.AffineZariskiSite⦄ ⦃U : Y.left.AffineZariskiSite⦄
-    (hU : U'.1 ≤ f.left ⁻¹ᵁ U.1), (I₂.siteIdeal U).map (f.left.appLE U.1 U'.1 hU).hom ≤
+    (hU : U'.val ≤ f.left ⁻¹ᵁ U.val), (I₂.siteIdeal U).map (f.left.appLE U.val U'.val hU).hom ≤
       I₁.siteIdeal U')
   (hg : ∀ ⦃U' : Y.left.AffineZariskiSite⦄ ⦃U : Z.left.AffineZariskiSite⦄
-    (hU : U'.1 ≤ g.left ⁻¹ᵁ U.1), (I₃.siteIdeal U).map (g.left.appLE U.1 U'.1 hU).hom ≤
+    (hU : U'.val ≤ g.left ⁻¹ᵁ U.val), (I₃.siteIdeal U).map (g.left.appLE U.val U'.val hU).hom ≤
       I₂.siteIdeal U')
   (hfg : ∀ ⦃U' : X.left.AffineZariskiSite⦄ ⦃U : Z.left.AffineZariskiSite⦄
-    (hU : U'.1 ≤ (f ≫ g).left ⁻¹ᵁ U.1),
-    (I₃.siteIdeal U).map ((f ≫ g).left.appLE U.1 U'.1 hU).hom ≤
+    (hU : U'.val ≤ (f ≫ g).left ⁻¹ᵁ U.val),
+    (I₃.siteIdeal U).map ((f ≫ g).left.appLE U.val U'.val hU).hom ≤
       I₁.siteIdeal U')
 
 lemma deformationTotalMap_comp_of_isOpenImmersion :
@@ -263,7 +263,7 @@ lemma deformationSpecialFibreMap_comp_of_isOpenImmersion :
 omit [IsOpenImmersion f.left] in
 lemma deformationSpecialFibreMap_congr {f' : X ⟶ Z} (e : f' = f ≫ g)
     (hf' : ∀ ⦃U' : X.left.AffineZariskiSite⦄ ⦃U : Z.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ f'.left ⁻¹ᵁ U.1), (I₃.siteIdeal U).map (f'.left.appLE U.1 U'.1 hU).hom ≤
+      (hU : U'.val ≤ f'.left ⁻¹ᵁ U.val), (I₃.siteIdeal U).map (f'.left.appLE U.val U'.val hU).hom ≤
         I₁.siteIdeal U') :
     deformationSpecialFibreMap f' hf' k' = deformationSpecialFibreMap (f ≫ g) hfg k' := by
   subst e
@@ -349,11 +349,11 @@ lemma isPullback_deformationProdTotalToSpaces :
 
 variable {X Y} {C : Over (Spec (.of k))} {K : C.left.IdealSheafData} {I J} (c₁ : C ⟶ X)
   (hJ₁ : ∀ ⦃U' : C.left.AffineZariskiSite⦄ ⦃U : X.left.AffineZariskiSite⦄
-    (hU : U'.1 ≤ c₁.left ⁻¹ᵁ U.1), (I.siteIdeal U).map (c₁.left.appLE U.1 U'.1 hU).hom ≤
+    (hU : U'.val ≤ c₁.left ⁻¹ᵁ U.val), (I.siteIdeal U).map (c₁.left.appLE U.val U'.val hU).hom ≤
       K.siteIdeal U')
   (c₂ : C ⟶ Y)
   (hJ₂ : ∀ ⦃U' : C.left.AffineZariskiSite⦄ ⦃U : Y.left.AffineZariskiSite⦄
-    (hU : U'.1 ≤ c₂.left ⁻¹ᵁ U.1), (J.siteIdeal U).map (c₂.left.appLE U.1 U'.1 hU).hom ≤
+    (hU : U'.val ≤ c₂.left ⁻¹ᵁ U.val), (J.siteIdeal U).map (c₂.left.appLE U.val U'.val hU).hom ≤
       K.siteIdeal U')
 
 /-- The square of geometric generic fibres of `(c₁, c₂) : 𝒞 ⟶ 𝒳 ×_S 𝒴` over `(c₁, c₂)` is
@@ -466,8 +466,9 @@ noncomputable def supportClosureIdeal : (supportClosure c).left.IdealSheafData :
 lemma _root_.AlgebraicGeometry.Scheme.IdealSheafData.map_siteIdeal_le_of_comap_le
     {X' Y' : Scheme.{u}} (g : X' ⟶ Y') {I : Y'.IdealSheafData} {J : X'.IdealSheafData}
     (hle : I.comap g ≤ J) ⦃U' : X'.AffineZariskiSite⦄ ⦃U : Y'.AffineZariskiSite⦄
-    (hU : U'.1 ≤ g ⁻¹ᵁ U.1) : (I.siteIdeal U).map (g.appLE U.1 U'.1 hU).hom ≤ J.siteIdeal U' :=
-  (IdealSheafData.map_siteIdeal_le_comap g I hU).trans (hle ⟨U'.1, U'.2⟩)
+    (hU : U'.val ≤ g ⁻¹ᵁ U.val) : (I.siteIdeal U).map (g.appLE U.val U'.val hU).hom ≤ J.siteIdeal
+        U' :=
+  (IdealSheafData.map_siteIdeal_le_comap g I hU).trans (hle ⟨U'.val, U'.property⟩)
 
 include hc in
 /-- The contracting hypothesis: the fibre `c₁⁻¹(x)` is the reduced point `y`, so
@@ -500,8 +501,8 @@ variable (c y) in
 /-- The ideal of `x` pulls back along `c̄ ≫ q` into `Z'`, for a retraction `q` of the diagonal. -/
 lemma map_siteIdeal_le_supportClosureIdeal (q : X ⨯ X ⟶ X) (hq : diag X ≫ q = 𝟙 X) :
     ∀ ⦃U' : (supportClosure c).left.AffineZariskiSite⦄ ⦃U : X.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ (supportClosureMap c ≫ q).left ⁻¹ᵁ U.1),
-      ((y ≫ c.c₁).left.ker.siteIdeal U).map ((supportClosureMap c ≫ q).left.appLE U.1 U'.1
+      (hU : U'.val ≤ (supportClosureMap c ≫ q).left ⁻¹ᵁ U.val),
+      ((y ≫ c.c₁).left.ker.siteIdeal U).map ((supportClosureMap c ≫ q).left.appLE U.val U'.val
         hU).hom ≤ (supportClosureIdeal c y).siteIdeal U' := by
   refine IdealSheafData.map_siteIdeal_le_of_comap_le _ ?_
   rw [show (supportClosureMap c ≫ q).left = (supportClosureMap c).left ≫ q.left from rfl,
@@ -513,8 +514,8 @@ include hc in
 /-- The ideal `Z'` pulls back along `h : C ⟶ C̄` into the ideal of `y`. -/
 lemma map_siteIdeal_le_ker :
     ∀ ⦃U' : c.C.left.AffineZariskiSite⦄ ⦃U : (supportClosure c).left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ (supportClosureι c).left ⁻¹ᵁ U.1),
-      ((supportClosureIdeal c y).siteIdeal U).map ((supportClosureι c).left.appLE U.1 U'.1
+      (hU : U'.val ≤ (supportClosureι c).left ⁻¹ᵁ U.val),
+      ((supportClosureIdeal c y).siteIdeal U).map ((supportClosureι c).left.appLE U.val U'.val
         hU).hom ≤ y.left.ker.siteIdeal U' :=
   IdealSheafData.map_siteIdeal_le_of_comap_le _ hc.comap_supportClosureIdeal.ge
 
@@ -527,16 +528,18 @@ lemma prodLift_supportClosureMap :
 variable (c y) in
 lemma map_siteIdeal_le_closureLeg₁ :
     ∀ ⦃U' : (supportClosure c).left.AffineZariskiSite⦄ ⦃U : X.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ (supportClosureMap c ≫ prod.fst).left ⁻¹ᵁ U.1),
-      ((y ≫ c.c₁).left.ker.siteIdeal U).map ((supportClosureMap c ≫ prod.fst).left.appLE U.1 U'.1
+      (hU : U'.val ≤ (supportClosureMap c ≫ prod.fst).left ⁻¹ᵁ U.val),
+      ((y ≫ c.c₁).left.ker.siteIdeal U).map ((supportClosureMap c ≫ prod.fst).left.appLE U.val
+          U'.val
         hU).hom ≤ (supportClosureIdeal c y).siteIdeal U' :=
   map_siteIdeal_le_supportClosureIdeal c y prod.fst (by rw [diag, prod.lift_fst])
 
 variable (c y) in
 lemma map_siteIdeal_le_closureLeg₂ :
     ∀ ⦃U' : (supportClosure c).left.AffineZariskiSite⦄ ⦃U : X.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ (supportClosureMap c ≫ prod.snd).left ⁻¹ᵁ U.1),
-      ((y ≫ c.c₁).left.ker.siteIdeal U).map ((supportClosureMap c ≫ prod.snd).left.appLE U.1 U'.1
+      (hU : U'.val ≤ (supportClosureMap c ≫ prod.snd).left ⁻¹ᵁ U.val),
+      ((y ≫ c.c₁).left.ker.siteIdeal U).map ((supportClosureMap c ≫ prod.snd).left.appLE U.val
+          U'.val
         hU).hom ≤ (supportClosureIdeal c y).siteIdeal U' :=
   map_siteIdeal_le_supportClosureIdeal c y prod.snd (by rw [diag, prod.lift_snd])
 

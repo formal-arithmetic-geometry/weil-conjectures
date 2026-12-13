@@ -68,7 +68,7 @@ theorem isLocallyConstantSheaf_of_discrete_finiteType_module
     let T := (O z).toScheme
     let t : T := ⟨z, rfl⟩
     let : Subsingleton T := ⟨fun a b ↦ Subtype.ext
-      ((Set.mem_singleton_iff.mp a.2).trans (Set.mem_singleton_iff.mp b.2).symm)⟩
+      ((Set.mem_singleton_iff.mp a.property).trans (Set.mem_singleton_iff.mp b.property).symm)⟩
     let q := T.fromSpecResidueField t
     have ht : IsClosed ({t} : Set T) := isClosed_discrete _
     let : IsClosedImmersion q := isClosed_singleton_iff_isClosedImmersion.mp ht

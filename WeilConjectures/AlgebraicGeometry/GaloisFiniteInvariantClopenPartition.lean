@@ -153,18 +153,19 @@ theorem exists_finite_invariant_clopen_partition
   have hp (σ : L ≃ₐ[k] L) (x : Z) : p (a σ x) = p x := by
     simpa only [ha, σX, p, g, Scheme.Hom.comp_apply, Over.mk_hom] using
       congrArg (fun q : Z ⟶ X ↦ q x) (baseChangeMap_fst f (specAlgEquivOver σ))
-  have hcompact (W : X.Opens) (hW : IsAffineOpen W) : IsCompact (p ⁻¹' W.1 ∩ U) := by
+  have hcompact (W : X.Opens) (hW : IsAffineOpen W) : IsCompact (p ⁻¹' W.carrier ∩ U) := by
     have : QuasiCompact g := inferInstance
-    exact (QuasiCompact.isCompact_preimage (f := p) W.1 W.2 hW.isCompact).inter_right hU.isClosed
+    exact (QuasiCompact.isCompact_preimage (f := p) W.carrier W.is_open' hW.isCompact).inter_right
+        hU.isClosed
   have hfinite (W : X.Opens) (hW : IsAffineOpen W) :
-      (Set.range fun σ : L ≃ₐ[k] L ↦ a σ '' (p ⁻¹' W.1 ∩ U)).Finite := by
-    let A : Z.Opens := ⟨p ⁻¹' W.1 ∩ U, (W.2.preimage p.continuous).inter hU.isOpen⟩
+      (Set.range fun σ : L ≃ₐ[k] L ↦ a σ '' (p ⁻¹' W.carrier ∩ U)).Finite := by
+    let A : Z.Opens := ⟨p ⁻¹' W.carrier ∩ U, (W.is_open'.preimage p.continuous).inter hU.isOpen⟩
     obtain ⟨-, -, E, hE, -, -, -, -, -, hfix⟩ :=
       galois_baseChange_qc_open_descends k L X f A (hcompact W hW)
     have := hE
     let res : (L ≃ₐ[k] L) → (E →ₐ[k] L) :=
       fun σ ↦ σ.symm.toAlgHom.comp E.val
-    have hfactor : Function.FactorsThrough (fun σ : L ≃ₐ[k] L ↦ a σ '' A.1) res := by
+    have hfactor : Function.FactorsThrough (fun σ : L ≃ₐ[k] L ↦ a σ '' A.carrier) res := by
       intro σ τ heq
       let ρ : L ≃ₐ[k] L := τ * σ⁻¹
       have hρ : ∀ x : E, ρ (x : L) = (x : L) := by
@@ -173,15 +174,15 @@ theorem exists_finite_invariant_clopen_partition
         change σ.symm (x : L) = τ.symm (x : L) at hx
         change τ (σ.symm (x : L)) = (x : L)
         rw [hx, AlgEquiv.apply_symm_apply]
-      have hρA : a ρ '' A.1 = A.1 := by
+      have hρA : a ρ '' A.carrier = A.carrier := by
         simpa only [Set.image, ha, σX, Z, g, Over.mk_hom] using hfix ρ hρ
       have hτσ : τ = ρ * σ := by simp [ρ]
-      have him : a τ '' A.1 = a σ '' (a ρ '' A.1) := by
+      have him : a τ '' A.carrier = a σ '' (a ρ '' A.carrier) := by
         rw [Set.image_image, hτσ]
         congr 1
         funext x
         exact hmul ρ σ x
-      change a σ '' A.1 = a τ '' A.1
+      change a σ '' A.carrier = a τ '' A.carrier
       rw [him, hρA]
     obtain ⟨b, hb⟩ := (Function.factorsThrough_iff _).mp hfactor
     rw [hb]
@@ -189,7 +190,7 @@ theorem exists_finite_invariant_clopen_partition
   obtain ⟨u, hu⟩ := hne
   obtain ⟨W₀, hW₀, huW₀, -⟩ :=
     exists_isAffineOpen_mem_and_subset (X := X) (x := p u) (U := ⊤) trivial
-  let A : Z.Opens := ⟨p ⁻¹' W₀.1 ∩ U, (W₀.2.preimage p.continuous).inter hU.isOpen⟩
+  let A : Z.Opens := ⟨p ⁻¹' W₀.carrier ∩ U, (W₀.is_open'.preimage p.continuous).inter hU.isOpen⟩
   obtain ⟨-, -, K, hK, -, -, -, -, -, hfix⟩ :=
     galois_baseChange_qc_open_descends k L X f A (hcompact W₀ hW₀)
   have := hK
@@ -205,16 +206,16 @@ theorem exists_finite_invariant_clopen_partition
       (Set.range fun σ : L ≃ₐ[K] L ↦ b σ '' (p ⁻¹' W ∩ U)).Finite := by
     obtain ⟨W, hW, hxW, -⟩ :=
       exists_isAffineOpen_mem_and_subset (X := X) (x := x) (U := ⊤) trivial
-    refine ⟨W.1, hxW, W.2, (hfinite W hW).subset ?_⟩
+    refine ⟨W.carrier, hxW, W.is_open', (hfinite W hW).subset ?_⟩
     rintro C ⟨σ, rfl⟩
     exact ⟨σ.restrictScalars k, rfl⟩
-  have hAinv (σ : L ≃ₐ[K] L) : b σ '' A.1 = A.1 := by
+  have hAinv (σ : L ≃ₐ[K] L) : b σ '' A.carrier = A.carrier := by
     have hs : ∀ x : K, (σ.restrictScalars k) (x : L) = (x : L) := by
       intro x
       exact σ.commutes x
     simpa only [b, Set.image, ha, σX, Z, g, Over.mk_hom] using hfix _ hs
   obtain ⟨V, hV, hVne, hVcne, hVinv⟩ := orbit_intersection b p p.continuous hb1 hbmul
-    hbp U hU hlocal A.1 ⟨u, huW₀, hu⟩ Set.inter_subset_right hAinv hne'
+    hbp U hU hlocal A.carrier ⟨u, huW₀, hu⟩ Set.inter_subset_right hAinv hne'
   let gK := Spec.map (CommRingCat.ofHom (algebraMap k K))
   let gL := Spec.map (CommRingCat.ofHom (algebraMap K L))
   have heq : gL ≫ gK = g := by

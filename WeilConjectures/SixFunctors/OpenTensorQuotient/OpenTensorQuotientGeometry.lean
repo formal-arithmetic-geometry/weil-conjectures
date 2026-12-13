@@ -117,6 +117,56 @@ private theorem finiteProperties_iso (T : Scheme.{u}) (n : ℕ)
     ((DerivedCategory.homologyFunctor _ i).mapIso e).symm (hK.2 i)⟩, hsupport.trans hs⟩
 
 attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall in
+private theorem systemRestriction_preservesFiniteLimits
+    (C : CompletedOpenTensor.Context l E j) :
+    PreservesFiniteLimits (IntegralOpenReduction.systemRestriction l E j C.operations) := by
+  let hInv : PreservesLimitsOfSize.{0, 0} C.operations.systems.inverse :=
+    C.operations.systems.toAdjunction.rightAdjoint_preservesLimits
+  have hInvFinite : PreservesFiniteLimits C.operations.systems.inverse :=
+    @PreservesLimitsOfSize.preservesFiniteLimits _ _ _ _ C.operations.systems.inverse hInv
+  let := SemilinearSections.openRestrictionLimits.{u + 1, u, u + 1} (ProEt.topology X)
+    (IntegralOpenReduction.rings l E X) (IntegralOpenReduction.transitions l E X)
+    (IntegralOpenReduction.openObject j)
+  dsimp only [IntegralOpenReduction.systemRestriction]
+  exact @comp_preservesFiniteLimits _ _ _ _ _ _ _ _ (by infer_instance) hInvFinite
+
+attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall in
+private theorem systemRestriction_preservesFiniteColimits
+    (C : CompletedOpenTensor.Context l E j) :
+    PreservesFiniteColimits (IntegralOpenReduction.systemRestriction l E j C.operations) := by
+  let hInv : PreservesColimitsOfSize.{0, 0} C.operations.systems.inverse :=
+    C.operations.systems.symm.toAdjunction.leftAdjoint_preservesColimits
+  have hInvFinite : PreservesFiniteColimits C.operations.systems.inverse :=
+    @PreservesColimitsOfSize.preservesFiniteColimits _ _ _ _ C.operations.systems.inverse hInv
+  let := SemilinearSections.openRestrictionColimits.{u + 1, u, u + 1} (ProEt.topology X)
+    (IntegralOpenReduction.rings l E X) (IntegralOpenReduction.transitions l E X)
+    (IntegralOpenReduction.openObject j)
+  dsimp only [IntegralOpenReduction.systemRestriction]
+  exact @comp_preservesFiniteColimits _ _ _ _ _ _ _ _ (by infer_instance) hInvFinite
+
+omit [Fact l.Prime] in
+private theorem isUnit_stalk_of_global (hlX : IsUnit (l : Γ(X, ⊤))) :
+    ∀ x : X, IsUnit (l : X.presheaf.stalk x) := by
+  intro x
+  simpa only [map_natCast] using (hlX.map (X.presheaf.germ ⊤ x trivial).hom)
+
+attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall in
+private def finiteExtensionIso (C : CompletedOpenTensor.Context l E j) (n : ℕ) :
+    IntegralOpenReduction.finiteExtension l E j C.operations n ≅
+      sfIntrinsicExtensionByZero j (Padic.coefficientExtensionRing l E (n + 1)) :=
+  sfFiniteOpenLeftComparison l E j C.operations n
+    (sfFiniteOpenRestriction_presentation l E j C.operations n).exists.choose
+
+attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall in
+private theorem systemExtension_exact (C : CompletedOpenTensor.Context l E j) :
+    (IntegralOpenReduction.systemExtension l E j C.operations).Additive ∧
+      PreservesFiniteLimits (IntegralOpenReduction.systemExtension l E j C.operations) ∧
+      PreservesFiniteColimits (IntegralOpenReduction.systemExtension l E j C.operations) :=
+  ⟨IntegralOpenReduction.systemExtensionAdditive l E j C.operations,
+    IntegralOpenReduction.systemExtensionLimits l E j C.operations,
+    IntegralOpenReduction.systemExtensionColimits l E j C.operations⟩
+
+attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall in
 /-- Finite coefficient identification and integral constructibility for the same open
 operations. This concerns the geometric part of open reduction, independently of tensor
 augmentations and normalized tensor chain maps. -/
@@ -130,46 +180,21 @@ theorem openQuotientModelGeometry [IsNoetherian X] [IsNoetherian U]
   -- The finite comparison is fixed by the normalized restriction presentation.
   let (n : ℕ) : Finite (Padic.coefficientExtensionRing l E (n + 1)) :=
     Padic.finite_coefficientExtensionRing l E (n + 1) (Nat.succ_le_succ n.zero_le)
-  let ι (n : ℕ) : IntegralOpenReduction.finiteExtension l E j C.operations n ≅
-      sfIntrinsicExtensionByZero j (Padic.coefficientExtensionRing l E (n + 1)) :=
-    sfFiniteOpenLeftComparison l E j C.operations n
-      (sfFiniteOpenRestriction_presentation l E j C.operations n).exists.choose
+  let ι (n : ℕ) := finiteExtensionIso l E j C n
   let ρ (n : ℕ) : IntegralOpenReduction.finiteRestriction l E j C.operations n ≅
       proEtaleConstantRingPullback (Padic.coefficientExtensionRing l E (n + 1)) j :=
     (sfFiniteOpenRestriction_presentation l E j C.operations n).exists.choose ≪≫
       (sfIntrinsicExtensionByZeroAdjunction j _).rightAdjointUniq
         (sfIntrinsicOpenAdjunction _ j) ≪≫ (openSquarePullbackModel _ j).symm
-  let hSysExtA : (IntegralOpenReduction.systemExtension l E j C.operations).Additive :=
-    IntegralOpenReduction.systemExtensionAdditive l E j C.operations
-  let hSysExtL : PreservesFiniteLimits (IntegralOpenReduction.systemExtension l E j C.operations) :=
-    IntegralOpenReduction.systemExtensionLimits l E j C.operations
-  let hSysExtC :
-      PreservesFiniteColimits (IntegralOpenReduction.systemExtension l E j C.operations) :=
-    IntegralOpenReduction.systemExtensionColimits l E j C.operations
+  obtain ⟨hSysExtA, hSysExtL, hSysExtC⟩ := systemExtension_exact l E j C
   let hSysResA : (IntegralOpenReduction.systemRestriction l E j C.operations).Additive :=
     IntegralOpenReduction.systemRestrictionAdditive l E j C.operations
   let hSysResL :
-      PreservesFiniteLimits (IntegralOpenReduction.systemRestriction l E j C.operations) := by
-    let hInv : PreservesLimitsOfSize.{0, 0} C.operations.systems.inverse :=
-      C.operations.systems.toAdjunction.rightAdjoint_preservesLimits
-    have hInvFinite : PreservesFiniteLimits C.operations.systems.inverse :=
-      @PreservesLimitsOfSize.preservesFiniteLimits _ _ _ _ C.operations.systems.inverse hInv
-    let := SemilinearSections.openRestrictionLimits.{u + 1, u, u + 1} (ProEt.topology X)
-      (IntegralOpenReduction.rings l E X) (IntegralOpenReduction.transitions l E X)
-      (IntegralOpenReduction.openObject j)
-    dsimp only [IntegralOpenReduction.systemRestriction]
-    exact @comp_preservesFiniteLimits _ _ _ _ _ _ _ _ (by infer_instance) hInvFinite
+      PreservesFiniteLimits (IntegralOpenReduction.systemRestriction l E j C.operations) :=
+    systemRestriction_preservesFiniteLimits l E j C
   let hSysResC :
-      PreservesFiniteColimits (IntegralOpenReduction.systemRestriction l E j C.operations) := by
-    let hInv : PreservesColimitsOfSize.{0, 0} C.operations.systems.inverse :=
-      C.operations.systems.symm.toAdjunction.leftAdjoint_preservesColimits
-    have hInvFinite : PreservesFiniteColimits C.operations.systems.inverse :=
-      @PreservesColimitsOfSize.preservesFiniteColimits _ _ _ _ C.operations.systems.inverse hInv
-    let := SemilinearSections.openRestrictionColimits.{u + 1, u, u + 1} (ProEt.topology X)
-      (IntegralOpenReduction.rings l E X) (IntegralOpenReduction.transitions l E X)
-      (IntegralOpenReduction.openObject j)
-    dsimp only [IntegralOpenReduction.systemRestriction]
-    exact @comp_preservesFiniteColimits _ _ _ _ _ _ _ _ (by infer_instance) hInvFinite
+      PreservesFiniteColimits (IntegralOpenReduction.systemRestriction l E j C.operations) :=
+    systemRestriction_preservesFiniteColimits l E j C
   -- The compatible context already contains the reduction squares; descend the
   -- ordinary evaluation squares and then apply finite geometric preservation.
   have hext (K : DerivedCategory (scalarReductionSource l E U))
@@ -241,9 +266,8 @@ theorem openQuotientModelGeometry [IsNoetherian X] [IsNoetherian U]
         (sfIntrinsicExtensionByZero j (Padic.coefficientExtensionRing l E (n + 1)))
         hFinA hIntrinsicA hFinL hFinC hIntrinsicL hIntrinsicC (ι n)).app
         ((scalarReductionDerivedExtension l E U n).obj K)
-    have hl : ∀ x : X, IsUnit (l : X.presheaf.stalk x) := by
-      intro x
-      simpa only [map_natCast] using (hlX.map (X.presheaf.germ ⊤ x trivial).hom)
+    have hl : ∀ x : X, IsUnit (l : X.presheaf.stalk x) :=
+      isUnit_stalk_of_global l hlX
     have h := open_finite_constructibility_interval l E (n + 1)
       (Nat.succ_le_succ n.zero_le) j hl a b hab
       ((scalarReductionDerivedExtension l E U n).obj K) (hred n).1 (hred n).2

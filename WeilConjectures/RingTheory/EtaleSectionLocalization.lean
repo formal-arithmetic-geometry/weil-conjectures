@@ -49,7 +49,7 @@ theorem exists_localization_equiv_of_idempotent
   let φ := IsLocalization.algEquiv (Submonoid.powers e) (Localization.Away e) R
   have hφ (x : S) : φ (algebraMap S (Localization.Away e) x) = s x :=
     φ.commutes x
-  let ψ : Localization.Away e ≃ₐ[R] R := AlgEquiv.ofRingEquiv (f := φ.toRingEquiv)
+  let ψ : Localization.Away e ≃ₐ[R] R := AlgEquiv.ofCommutes (e := φ.toRingEquiv)
     (fun r ↦ by
       rw [IsScalarTower.algebraMap_apply R S (Localization.Away e)]
       exact (hφ (algebraMap R S r)).trans (s.commutes r))

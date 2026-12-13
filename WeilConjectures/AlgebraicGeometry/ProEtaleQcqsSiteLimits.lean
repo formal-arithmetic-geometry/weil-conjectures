@@ -65,7 +65,7 @@ private theorem qc_mem_of_le {T : Scheme.{u}} {R S : Presieve T}
   have : QuasiCompactCover R.preZeroHypercover :=
     presieve₀_mem_qcPrecoverage_iff.mp (by simpa using hR)
   let φ : R.preZeroHypercover.Hom S.preZeroHypercover :=
-    { s₀ := fun i ↦ ⟨i.1, h _ _ i.2⟩
+    { s₀ := fun i ↦ ⟨i.val, h _ _ i.property⟩
       h₀ := fun _ ↦ 𝟙 _ }
   have : QuasiCompactCover S.preZeroHypercover := QuasiCompactCover.of_hom φ
   simpa using (presieve₀_mem_qcPrecoverage_iff.mpr this)

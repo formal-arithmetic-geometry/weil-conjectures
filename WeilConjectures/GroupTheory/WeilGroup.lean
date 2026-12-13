@@ -65,7 +65,7 @@ theorem weilGroupDeg_apply (w : weilGroup π Φ) : weilGroupDeg π Φ w = (w : G
 def kerToWeilGroup : π.ker →* weilGroup π Φ :=
   ((π.ker.subtype).prod 1).codRestrict _ fun g ↦ by
     rw [mem_weilGroup]
-    exact (mem_ker.1 g.2).trans (zpow_zero Φ).symm
+    exact (mem_ker.1 g.property).trans (zpow_zero Φ).symm
 
 @[simp]
 theorem coe_kerToWeilGroup_apply (g : π.ker) :
@@ -93,9 +93,9 @@ theorem exact_weilGroupDeg (hπ : Φ ∈ π.range) (hΦ : ¬IsOfFinOrder Φ) :
     · intro hw
       rw [mem_ker, weilGroupDeg_apply] at hw
       have hg : (w : G × Multiplicative ℤ).1 ∈ π.ker := by
-        rw [mem_ker, mem_weilGroup.1 w.2, hw, toAdd_one, zpow_zero]
+        rw [mem_ker, mem_weilGroup.1 w.property, hw, toAdd_one, zpow_zero]
       exact ⟨⟨_, hg⟩, Subtype.ext (Prod.ext rfl hw.symm)⟩
-  · have h := mem_weilGroup.1 w.2
+  · have h := mem_weilGroup.1 w.property
     rw [hw] at h
     apply Multiplicative.toAdd.injective
     have := (injective_zpow_iff_not_isOfFinOrder.2 hΦ) (h.symm.trans (zpow_one Φ).symm)

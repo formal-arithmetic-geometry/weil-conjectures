@@ -127,8 +127,9 @@ lemma upperStarFactor_hom_app {A : Type*} [Category.{u + 1} A] [Abelian A]
     [IsGrothendieckAbelian.{u + 1} A] {P Z Y : Scheme.{u}} {a : P ⟶ Y} {b : P ⟶ Z} {c : Z ⟶ Y}
     (e : b ≫ c = a) (M : Sheaf (Scheme.ProEt.topology Y) A) :
     (upperStarFactor A e).hom.app M =
-      (upperStarCongr A e.symm).hom.app M ≫ (upperStarComp A b c).hom.app M :=
-  rfl
+      (upperStarCongr A e.symm).hom.app M ≫ (upperStarComp A b c).hom.app M := by
+  rw [show upperStarFactor A e = upperStarCongr A e.symm ≪≫ upperStarComp A b c from rfl]
+  exact NatTrans.comp_app (upperStarCongr A e.symm).hom (upperStarComp A b c).hom M
 
 /-- The adjoint transpose, along `a^* ⊣ a_*`, of the morphism `a^* M ≅ b^* c^* M ⟶ b^* b_* N ⟶ N`
 induced by `β : c^* M ⟶ b_* N` and a factorisation `b ≫ c = a` is `M ⟶ c_* c^* M ⟶ c_* b_* N ≅

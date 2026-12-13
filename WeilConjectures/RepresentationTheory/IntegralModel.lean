@@ -228,13 +228,13 @@ theorem exists_lattice_of_forall_mem {G : Type*} [Group G] {V : Type*} [AddCommG
     (I • (⊤ : Submodule O L)).liftQ (P.mkQ ∘ₗ L.subtype) <| by
       rw [Submodule.smul_le]
       intro r hr m _
-      exact (Submodule.Quotient.mk_eq_zero _).mpr (Submodule.smul_mem_smul hr m.2)
+      exact (Submodule.Quotient.mk_eq_zero _).mpr (Submodule.smul_mem_smul hr m.property)
   have : Finite (L ⧸ I • (⊤ : Submodule O L)) := Module.finite_of_finite (O ⧸ I)
   let cb := Module.Free.chooseBasis O L
   refine (Set.finite_range fun q : Module.Free.ChooseBasisIndex O L → L ⧸ I • (⊤ : Submodule O L) ↦
     fun x : L ↦ ∑ k, cb.repr x k • π' (q k)).subset ?_
   rintro _ ⟨g, rfl⟩
-  refine ⟨fun k ↦ Submodule.Quotient.mk ⟨σ g (cb k), hstab g _ (cb k).2⟩, funext fun x ↦ ?_⟩
+  refine ⟨fun k ↦ Submodule.Quotient.mk ⟨σ g (cb k), hstab g _ (cb k).property⟩, funext fun x ↦ ?_⟩
   have hx : (x : V) = ∑ k, cb.repr x k • (cb k : V) := by
     nth_rw 1 [← cb.sum_repr x]
     simp only [Submodule.coe_sum, Submodule.coe_smul]

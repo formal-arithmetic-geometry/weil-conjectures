@@ -238,8 +238,8 @@ private theorem mapCone_fst (H : A ⥤ B) [H.Additive]
     {P Q : CochainComplex A ℤ} (f : P ⟶ Q) (n : ℤ) :
     (CochainComplex.mappingCone.mapHomologicalComplexIso f H).hom.f n ≫
         (CochainComplex.mappingCone.fst
-          ((H.mapHomologicalComplex (.up ℤ)).map f)).1.v n (n + 1) rfl =
-      H.map ((CochainComplex.mappingCone.fst f).1.v n (n + 1) rfl) := by
+          ((H.mapHomologicalComplex (.up ℤ)).map f)).val.v n (n + 1) rfl =
+      H.map ((CochainComplex.mappingCone.fst f).val.v n (n + 1) rfl) := by
   simp only [CochainComplex.mappingCone.mapHomologicalComplexIso,
     HomologicalComplex.Hom.isoOfComponents_hom_f,
     CochainComplex.mappingCone.mapHomologicalComplexXIso,
@@ -270,8 +270,8 @@ private theorem coneMap_fst {P Q P' Q' : CochainComplex A ℤ}
     (f : P ⟶ Q) (g : P' ⟶ Q') (a : P ⟶ P') (b : Q ⟶ Q')
     (h : f ≫ b = a ≫ g) (n : ℤ) :
     (CochainComplex.mappingCone.map f g a b h).f n ≫
-        (CochainComplex.mappingCone.fst g).1.v n (n + 1) rfl =
-      (CochainComplex.mappingCone.fst f).1.v n (n + 1) rfl ≫ a.f (n + 1) := by
+        (CochainComplex.mappingCone.fst g).val.v n (n + 1) rfl =
+      (CochainComplex.mappingCone.fst f).val.v n (n + 1) rfl ≫ a.f (n + 1) := by
   apply CochainComplex.mappingCone.ext_from f (n + 1) n rfl <;>
     simp [CochainComplex.mappingCone.map,
       CochainComplex.HomComplex.Cochain.zero_cochain_comp_v, Category.assoc]

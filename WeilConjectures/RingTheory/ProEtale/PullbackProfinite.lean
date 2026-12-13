@@ -111,7 +111,7 @@ def algEquivPi (R : Type*) [CommRing R] (S : Type*) [TopologicalSpace S]
   right_inv _ := rfl
   map_mul' _ _ := rfl
   map_add' _ _ := rfl
-  commutes' _ := rfl
+  map_smul' _ _ := rfl
 
 variable (R : Type u) [CommRing R] (T : Type u) [TopologicalSpace T] [CompactSpace T]
 

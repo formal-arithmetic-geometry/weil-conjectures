@@ -32,6 +32,64 @@ universe u v
 
 namespace Algebra
 
+/-- A ring map killing the relations and inverting `c` descends to the localized quotient. -/
+private theorem exists_away_lift_of_relations
+    {A P D : Type*} [CommRing A] [CommRing P] [CommRing D] [Algebra A P]
+    {ι : Type*} (rel : ι → P) (ev : P →+* D) (hev : ∀ i, ev (rel i) = 0) (c : A)
+    (hc : IsUnit (ev (algebraMap A P c))) :
+    ∃ s : Localization.Away (algebraMap A (P ⧸ Ideal.span (Set.range rel)) c) →+* D,
+      ∀ p, s (algebraMap _ _ (Ideal.Quotient.mk (Ideal.span (Set.range rel)) p)) = ev p := by
+  have hI : ∀ p, p ∈ Ideal.span (Set.range rel) → ev p = 0 := fun p hp ↦
+    (Ideal.span_le.mpr (by rintro _ ⟨i, rfl⟩; exact hev i) hp : p ∈ RingHom.ker ev)
+  let q := Ideal.Quotient.lift _ ev hI
+  have hq : IsUnit (q (algebraMap A _ c)) := hc
+  refine ⟨IsLocalization.Away.lift _ hq, fun p ↦ ?_⟩
+  rw [IsLocalization.Away.lift_eq]
+  exact Ideal.Quotient.lift_mk _ ev hI
+
+/-- A ring map from the localized quotient that is a left inverse on the quotient is a left
+inverse. -/
+private theorem away_comp_eq_id_of_comp_eq
+    {A P D : Type*} [CommRing A] [CommRing P] [CommRing D] [Algebra A P]
+    (I : Ideal P) (c : A) (s : Localization.Away (algebraMap A (P ⧸ I) c) →+* D)
+    (t : D →+* Localization.Away (algebraMap A (P ⧸ I) c)) (ev : P →+* D)
+    (hs : ∀ p, s (algebraMap _ _ (Ideal.Quotient.mk I p)) = ev p)
+    (htEv : t.comp ev = (algebraMap _ _).comp (Ideal.Quotient.mk I)) :
+    t.comp s = RingHom.id _ := by
+  apply IsLocalization.ringHom_ext (Submonoid.powers (algebraMap A (P ⧸ I) c))
+  apply RingHom.ext
+  intro b
+  obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective b
+  change t (s (algebraMap _ _ (Ideal.Quotient.mk I p))) = _
+  rw [hs]
+  exact DFunLike.congr_fun htEv p
+
+/-- The displayed relations hold in any algebra over the quotient. -/
+private theorem coefficientLocalization_relation
+    {A : Type v} [CommRing A] (d n : ℕ) {m : ℕ} (a : Fin m → A) (L : Type*) [CommRing L]
+    [Algebra A L] (I : Ideal (MvPolynomial (Fin d ⊕ (Fin d × Fin m)) A))
+    [Algebra (MvPolynomial (Fin d ⊕ (Fin d × Fin m)) A ⧸ I) L]
+    [IsScalarTower A (MvPolynomial (Fin d ⊕ (Fin d × Fin m)) A ⧸ I) L]
+    (hI : I = Ideal.span (Set.range (fun i : Fin d ↦
+      MvPolynomial.X (Sum.inl i) ^ n -
+        ∑ l : Fin m, MvPolynomial.X (Sum.inr (i, l)) * MvPolynomial.C (a l))))
+    (i : Fin d) :
+    algebraMap _ L (Ideal.Quotient.mk I (MvPolynomial.X (Sum.inl i))) ^ n =
+      ∑ l, algebraMap _ L (Ideal.Quotient.mk I (MvPolynomial.X (Sum.inr (i, l)))) *
+        algebraMap A L (a l) := by
+  have hz : Ideal.Quotient.mk I (MvPolynomial.X (Sum.inl i) ^ n -
+      ∑ l : Fin m, MvPolynomial.X (Sum.inr (i, l)) * MvPolynomial.C (a l)) = 0 :=
+    Ideal.Quotient.eq_zero_iff_mem.mpr (by rw [hI]; exact Ideal.subset_span ⟨i, rfl⟩)
+  have hz' := congrArg (algebraMap _ L) hz
+  simp only [map_sub, map_pow, map_sum, map_mul, map_zero] at hz'
+  rw [sub_eq_zero] at hz'
+  have hcoeff (c : A) : algebraMap _ L (Ideal.Quotient.mk I (MvPolynomial.C c)) =
+      algebraMap A L c := by
+    change algebraMap _ L (algebraMap A _ c) = _
+    exact (IsScalarTower.algebraMap_apply A _ L c).symm
+  simp only [hcoeff] at hz'
+  exact hz'
+
 /-- Eliminating the variables in column `j` identifies the localization with a polynomial
 algebra over the base change of the coefficient localization. -/
 private theorem coefficientLocalization_equiv
@@ -97,22 +155,8 @@ private theorem coefficientLocalization_equiv
     dsimp only [w]
     rw [mul_right_comm inv, hinv, one_mul]
     ring
-  have hI : ∀ p, p ∈ I → ev p = 0 := by
-    intro p hp
-    exact (Ideal.span_le.mpr (by
-      rintro _ ⟨i, rfl⟩
-      exact hev i) hp : p ∈ RingHom.ker ev)
-  let q : B →+* D := Ideal.Quotient.lift I ev hI
-  have hq : IsUnit (q (algebraMap A B (a j))) := by
-    change IsUnit (q (Ideal.Quotient.mk I (MvPolynomial.C (a j))))
-    rw [show q (Ideal.Quotient.mk I (MvPolynomial.C (a j))) =
-      ev (MvPolynomial.C (a j)) from rfl, hevC]
-    exact hu
-  let s : L →+* D := IsLocalization.Away.lift (algebraMap A B (a j)) hq
-  have hs (p : P) : s (algebraMap B L (Ideal.Quotient.mk I p)) = ev p := by
-    dsimp only [s]
-    rw [IsLocalization.Away.lift_eq]
-    exact Ideal.Quotient.lift_mk I ev hI
+  obtain ⟨s, hs⟩ : ∃ s : L →+* D, ∀ p, s (algebraMap B L (Ideal.Quotient.mk I p)) = ev p :=
+    exists_away_lift_of_relations rel ev hev (a j) (by rwa [MvPolynomial.algebraMap_eq, hevC])
   -- In the reverse direction, include the coefficients and the remaining variables.
   let caL : A' →ₐ[k] L := IsLocalization.Away.liftAlgHom (a j)
     (f := IsScalarTower.toAlgHom k A L)
@@ -123,7 +167,7 @@ private theorem coefficientLocalization_equiv
   let ct : T →ₐ[R] L := TensorProduct.lift (Algebra.ofId R L) caL
     (fun _ _ ↦ Commute.all _ _)
   let vL : Fin d × {l : Fin m // l ≠ j} → L := fun p ↦
-    algebraMap B L (Ideal.Quotient.mk I (MvPolynomial.X (Sum.inr (p.1, p.2.1))))
+    algebraMap B L (Ideal.Quotient.mk I (MvPolynomial.X (Sum.inr (p.1, p.2.val))))
   let t : D →+* L := MvPolynomial.eval₂Hom ct.toRingHom vL
   have htR (r : R) : t (algebraMap R D r) = algebraMap R L r := by
     rw [IsScalarTower.algebraMap_apply R T D]
@@ -142,14 +186,12 @@ private theorem coefficientLocalization_equiv
       change ca (algebraMap k A c) = algebraMap R D (MvPolynomial.C c)
       change MvPolynomial.C (TensorProduct.includeRight
         (algebraMap A A' (algebraMap k A c))) = _
-      rw [← IsScalarTower.algebraMap_apply k A A']
-      rw [TensorProduct.includeRight.commutes]
+      rw [← IsScalarTower.algebraMap_apply k A A', TensorProduct.includeRight.commutes]
       change algebraMap k D c = algebraMap R D (algebraMap k R c)
       exact IsScalarTower.algebraMap_apply k R D c
     · intro i
       change s (algebraMap B L (f (MvPolynomial.X i))) = _
-      rw [MvPolynomial.aeval_X]
-      rw [hs]
+      rw [MvPolynomial.aeval_X, hs]
       exact hevX (Sum.inl i)
   have hsca : s.comp caL.toRingHom = ca' := by
     apply IsLocalization.ringHom_ext (Submonoid.powers (a j))
@@ -161,8 +203,7 @@ private theorem coefficientLocalization_equiv
     change s (algebraMap B L (Ideal.Quotient.mk I (MvPolynomial.C c))) = ca c
     rw [hs]
     exact hevC c
-  have hsR' (r : R) : s (algebraMap R L r) = algebraMap R D r :=
-    DFunLike.congr_fun hsR r
+  have hsR' (r : R) : s (algebraMap R L r) = algebraMap R D r := DFunLike.congr_fun hsR r
   have hsca' (b : A') : s (caL b) = ca' b := DFunLike.congr_fun hsca b
   -- The composite on the free algebra fixes coefficients and variables.
   have hst : s.comp t = RingHom.id D := by
@@ -213,19 +254,8 @@ private theorem coefficientLocalization_equiv
     · exact MvPolynomial.eval₂Hom_X' ct.toRingHom vL (i, ⟨l, h⟩)
   have hrel (i : Fin d) :
       t (x i) ^ n = ∑ l, y i l * algebraMap A L (a l) := by
-    have hz : Ideal.Quotient.mk I (rel i) = 0 :=
-      Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_range_self i))
-    have hz' := congrArg (algebraMap B L) hz
-    dsimp only [rel] at hz'
-    simp only [map_sub, map_pow, map_sum, map_mul, map_zero] at hz'
-    rw [sub_eq_zero] at hz'
-    have hcoeff (c : A) : algebraMap B L (Ideal.Quotient.mk I (MvPolynomial.C c)) =
-        algebraMap A L c := by
-      change algebraMap B L (algebraMap A B c) = _
-      exact (IsScalarTower.algebraMap_apply A B L c).symm
-    simp only [hcoeff] at hz'
     rw [htx]
-    exact hz'
+    exact coefficientLocalization_relation d n a L I rfl i
   -- The quotient relation recovers the eliminated variable after multiplying by the unit.
   have htw (i : Fin d) : t (w i) = y i j := by
     apply (hu.map t).mul_left_injective
@@ -235,9 +265,7 @@ private theorem coefficientLocalization_equiv
     simp only [map_mul, htca, htz₀, ite_mul, zero_mul]
     have hinv' : t inv * algebraMap A L (a j) = 1 := by
       simpa only [map_mul, htca, map_one] using congrArg t hinv
-    rw [mul_right_comm (t inv), hinv', one_mul]
-    rw [hrel]
-    rw [← Finset.sum_sub_distrib]
+    rw [mul_right_comm (t inv), hinv', one_mul, hrel, ← Finset.sum_sub_distrib]
     simp only [sub_ite, sub_zero, sub_self]
     simp
   have htEv : t.comp ev = (algebraMap B L).comp (Ideal.Quotient.mk I) := by
@@ -261,19 +289,13 @@ private theorem coefficientLocalization_equiv
           simp
         · simp
   -- The other composite fixes the original quotient and hence its localization.
-  have hts : t.comp s = RingHom.id L := by
-    apply IsLocalization.ringHom_ext (Submonoid.powers (algebraMap A B (a j)))
-    apply RingHom.ext
-    intro b
-    obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective b
-    change t (s (algebraMap B L (Ideal.Quotient.mk I p))) = _
-    rw [hs]
-    exact DFunLike.congr_fun htEv p
-  exact ⟨{ t with
-    invFun := s
-    left_inv := fun p ↦ DFunLike.congr_fun hst p
-    right_inv := fun p ↦ DFunLike.congr_fun hts p
-    commutes' := htR }⟩
+  have hts : t.comp s = RingHom.id L := away_comp_eq_id_of_comp_eq I (a j) s t ev hs htEv
+  exact ⟨.ofCommutes
+    { t with
+      invFun := s
+      left_inv := fun p ↦ DFunLike.congr_fun hst p
+      right_inv := fun p ↦ DFunLike.congr_fun hts p }
+    htR⟩
 
 /-- Inverting one coefficient in the displayed relations yields a smooth algebra over
 `k[X_i]`, provided the corresponding coefficient localization of `A` is smooth over `k`. -/

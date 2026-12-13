@@ -55,7 +55,7 @@ theorem exists_localCotangentComparison_naturality
         r • Extension.Cotangent.mk (P := P) ⟨algebraMap B A x.val, by
           change IsLocalRing.residue A (algebraMap B A x.val) = 0
           rw [← IsLocalRing.ResidueField.algebraMap_residue]
-          have hx : IsLocalRing.residue B x.val = 0 := x.2
+          have hx : IsLocalRing.residue B x.val = 0 := x.property
           rw [hx, map_zero]⟩) ∧
       μ.comp (c₀.baseChange K) =
         c.comp ((H1Cotangent.map k k K₀ K).liftBaseChange K) := by

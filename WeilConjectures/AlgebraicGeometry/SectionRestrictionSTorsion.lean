@@ -40,31 +40,31 @@ theorem section_restriction_s_torsion
   have : SheafOfModules.IsInvertible.{u, u, u} L :=
     IsInvertible.sheafOfModules_isInvertible L
   let σ := homOfGlobalSection L s
-  have hcov (x : X) : ∃ V : X.affineOpens, x ∈ V.1 ∧
-      ∃ e : Γ(L, V.1), IsFreeGenerator e := by
+  have hcov (x : X) : ∃ V : X.affineOpens, x ∈ V.val ∧
+      ∃ e : Γ(L, V.val), IsFreeGenerator e := by
     obtain ⟨V, hx, -, he⟩ := exists_isFreeGenerator L (x := x) (W := ⊤) trivial
     exact ⟨V, hx, he⟩
   choose V hxV e he using hcov
-  obtain ⟨T, hT⟩ := isCompact_univ.elim_finite_subcover (fun x ↦ ((V x).1 : Set X))
-    (fun x ↦ (V x).1.isOpen) (fun x _ ↦ Set.mem_iUnion.2 ⟨x, hxV x⟩)
+  obtain ⟨T, hT⟩ := isCompact_univ.elim_finite_subcover (fun x ↦ ((V x).val : Set X))
+    (fun x ↦ (V x).val.isOpen) (fun x _ ↦ Set.mem_iUnion.2 ⟨x, hxV x⟩)
   let ι := {x // x ∈ T}
-  let W : ι → X.Opens := fun j ↦ (V j.1).1
-  have hW (j : ι) : IsAffineOpen (W j) := (V j.1).2
+  let W : ι → X.Opens := fun j ↦ (V j.val).val
+  have hW (j : ι) : IsAffineOpen (W j) := (V j.val).property
   have hcover : ⊤ ≤ iSup W := by
     intro x _
     obtain ⟨i, hi, hxi⟩ := Set.mem_iUnion₂.1 (hT (Set.mem_univ x))
     exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨i, hi⟩, hxi⟩
   let fc : ∀ j : ι, Γ(X, W j) := fun j ↦
-    (he j.1).coeff (σ.app (W j) (unitSectionsEquiv _ 1))
-  have hfc (j : ι) : σ.app (W j) (unitSectionsEquiv _ 1) = fc j • e j.1 :=
-    ((he j.1).coeff_smul _).symm
+    (he j.val).coeff (σ.app (W j) (unitSectionsEquiv _ 1))
+  have hfc (j : ι) : σ.app (W j) (unitSectionsEquiv _ 1) = fc j • e j.val :=
+    ((he j.val).coeff_smul _).symm
   have hXs' : (Hom.zeroLocus σ).support.compl = X_s := by
     ext x
     exact Set.ext_iff.mp
       ((nonvanishingLocus_eq_compl_support_zeroLocus X L s).symm.trans hXs.symm) x
   have hD (j : ι) : X.basicOpen (fc j) = W j ⊓ X_s := by
     rw [← hXs']
-    exact basicOpen_coeff_eq σ (V j.1) (he j.1)
+    exact basicOpen_coeff_eq σ (V j.val) (he j.val)
   have hDle (j : ι) : X.basicOpen (fc j) ≤ X_s := (hD j).le.trans inf_le_right
   have hz (j : ι) : F.presheaf.map (homOfLE (X.basicOpen_le (fc j))).op
       (F.presheaf.map (homOfLE (le_top : W j ≤ ⊤)).op t) = 0 := by
@@ -83,7 +83,7 @@ theorem section_restriction_s_torsion
   intro j
   change (tensorObj F (L.tensorPow m)).presheaf.map (homOfLE (le_top : W j ≤ ⊤)).op _ =
     (tensorObj F (L.tensorPow m)).presheaf.map (homOfLE (le_top : W j ≤ ⊤)).op 0
-  obtain ⟨E, -, hE⟩ := exists_tensorPowSectionOne_eq_pow_smul σ (he j.1) (hfc j) m
+  obtain ⟨E, -, hE⟩ := exists_tensorPowSectionOne_eq_pow_smul σ (he j.val) (hfc j) m
   rw [map_zero, tmulSection_map, presheaf_map_tensorPowSectionOne, hE,
     tmulSection_smul, ← smul_tmulSection]
   have hkill : fc j ^ m •

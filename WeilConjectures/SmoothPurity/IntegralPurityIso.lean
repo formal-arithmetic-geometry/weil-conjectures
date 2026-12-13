@@ -106,10 +106,10 @@ relative dimension `d`: the lift of the canonical finite orientations
 isomorphism (`nonempty_iso_integralTateTwist_upperShriekUnit`). -/
 noncomputable def smoothOrientation :
     boundedConstructibleTateTwist ℓ E X d (2 * d) ⟶
-      (boundedConstructibleUpperShriek ℓ E.1 f).obj (𝟙_ _) := by
+      (boundedConstructibleUpperShriek ℓ E.val f).obj (𝟙_ _) := by
   classical
   exact if h : ∃ φ, IsIntegralSmoothOrientation ℓ E f d φ then h.choose
-    else (Classical.choice (nonempty_iso_integralTateTwist_upperShriekUnit (ℓ := ℓ) (E := E.1)
+    else (Classical.choice (nonempty_iso_integralTateTwist_upperShriekUnit (ℓ := ℓ) (E := E.val)
       f d)).hom
 
 /-- The orientation is an isomorphism. -/
@@ -146,18 +146,18 @@ variable (f : X ⟶ Y) (d : ℕ) [SmoothOfRelativeDimension d f.left]
 `γ_{f,𝒪_E}(K) : f^* K (d)[2d] ≅ f^! K`, natural in `K ∈ Dᵇc(Y)⟦𝒪̲_E⟧`, composite of
 `f^* K ⊗ o_f` (`smoothOrientation`) and the purity map `f^* K ⊗ Rf^! 𝒪_{E,Y} ⟶ Rf^! K`. -/
 noncomputable def smoothPurityIso :
-    twistedUpperStar ℓ E f d ≅ boundedConstructibleUpperShriek ℓ E.1 f :=
-  haveI : ∀ K, IsIso ((upperShriekUnitTensorMapNatTrans ℓ E.1 f).app K) :=
-    isIso_upperShriekUnitTensorMap ℓ E.1 f d
-  haveI := NatIso.isIso_of_isIso_app (upperShriekUnitTensorMapNatTrans ℓ E.1 f)
+    twistedUpperStar ℓ E f d ≅ boundedConstructibleUpperShriek ℓ E.val f :=
+  haveI : ∀ K, IsIso ((upperShriekUnitTensorMapNatTrans ℓ E.val f).app K) :=
+    isIso_upperShriekUnitTensorMap ℓ E.val f d
+  haveI := NatIso.isIso_of_isIso_app (upperShriekUnitTensorMapNatTrans ℓ E.val f)
   Functor.isoWhiskerLeft _ ((curriedTensor _).flip.mapIso (asIso (smoothOrientation ℓ E f d))) ≪≫
-    asIso (upperShriekUnitTensorMapNatTrans ℓ E.1 f) ≪≫ Functor.leftUnitor _
+    asIso (upperShriekUnitTensorMapNatTrans ℓ E.val f) ≪≫ Functor.leftUnitor _
 
-lemma smoothPurityIso_hom_app (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+lemma smoothPurityIso_hom_app (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     (smoothPurityIso ℓ E f d).hom.app K =
-      (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ f).obj K ◁
+      (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ f).obj K ◁
           smoothOrientation ℓ E f d ≫
-        upperShriekUnitTensorMap ℓ E.1 f K := by
+        upperShriekUnitTensorMap ℓ E.val f K := by
   simp [smoothPurityIso]
 
 end Purity
@@ -173,37 +173,38 @@ map `β` satisfies `β ∘ g'^* γ_f(K) = γ_{f'}(g^* K)`, the sources being ide
 structure of `g'^*`, the comparison `g'^* f^* ≅ f'^* g^*` and `τ`. -/
 theorem smoothPurityIso_baseChange (sq : IsPullback g' f' f g) (d : ℕ)
     [SmoothOfRelativeDimension d f.left] [SmoothOfRelativeDimension d f'.left] :
-    ∃ τ : (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ g').obj
+    ∃ τ : (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ g').obj
         (boundedConstructibleTateTwist ℓ E X d (2 * d)) ≅
           boundedConstructibleTateTwist ℓ E X' d (2 * d),
-      ∀ K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧,
-        (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ g').map
+      ∀ K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧,
+        (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ g').map
             ((smoothPurityIso ℓ E f d).hom.app K) ≫
-          (upperShriekBaseChange ℓ E.1 sq).app K =
-        δ (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ g')
-            ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ f).obj K)
+          (upperShriekBaseChange ℓ E.val sq).app K =
+        δ (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ g')
+            ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ f).obj K)
             (boundedConstructibleTateTwist ℓ E X d (2 * d)) ≫
-          ((boundedConstructiblePullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+          ((boundedConstructiblePullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E.val) ℓ
             sq.toCommSq).inv.app K ▷ _) ≫
-          ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ f').obj
-              ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ g).obj K) ◁
+          ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ f').obj
+              ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ g).obj K) ◁
             τ.hom) ≫
           (smoothPurityIso ℓ E f' d).hom.app
-            ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ g).obj K) := by
-  have := isIso_upperShriekBaseChange_of_smoothOfRelativeDimension ℓ E.1 sq d
-    (𝟙_ (Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧))
-  let b := (upperShriekBaseChange ℓ E.1 sq).app
-      (𝟙_ (Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)) ≫
-    (boundedConstructibleUpperShriek ℓ E.1 f').map
-      (η (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ g))
+            ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ g).obj K) :=
+                by
+  have := isIso_upperShriekBaseChange_of_smoothOfRelativeDimension ℓ E.val sq d
+    (𝟙_ (Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧))
+  let b := (upperShriekBaseChange ℓ E.val sq).app
+      (𝟙_ (Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)) ≫
+    (boundedConstructibleUpperShriek ℓ E.val f').map
+      (η (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ g))
   have : IsIso b := inferInstance
-  refine ⟨asIso ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ g').map
+  refine ⟨asIso ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ g').map
     (smoothOrientation ℓ E f d) ≫ b ≫ inv (smoothOrientation ℓ E f' d)), fun K ↦ ?_⟩
-  have h₁ := map_upperShriekUnitTensorMap_comp_upperShriekBaseChange ℓ E.1 sq
-    (pfBaseChange_boundedConstructibleExceptionalProjection ℓ E.1 sq) K
+  have h₁ := map_upperShriekUnitTensorMap_comp_upperShriekBaseChange ℓ E.val sq
+    (pfBaseChange_boundedConstructibleExceptionalProjection ℓ E.val sq) K
   have h₂ := smoothPurityIso_hom_app ℓ E f d K
   have h₃ := smoothPurityIso_hom_app ℓ E f' d
-    ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ g).obj K)
+    ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ g).obj K)
   refine map_whiskerLeft_comp_comp_eq _ _ _ _ _ _ _ _ _ h₂ h₃ h₁ ?_
   simp only [asIso_hom, Category.assoc, IsIso.inv_hom_id, Category.comp_id]
   rfl

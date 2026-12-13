@@ -71,6 +71,7 @@ theorem finiteCoefficientSliceRestriction_exact (X : Scheme.{t}) (B : Type t) [C
   have := (scalar_exact X ((sheafCompose (ProEt.topology X)
     (forget₂ CommRingCat.{t + 1} RingCat.{t + 1})).map φ)).2
   have := proEtaleModuleRestriction_isEquivalence X B
+  have := (proEtaleModuleRestriction X B).preservesZeroMorphisms_of_full
   have : (proEtaleModuleRestriction X B).Additive :=
     Functor.additive_of_preserves_binary_products _
   have : (ProEtale.localizationRestriction

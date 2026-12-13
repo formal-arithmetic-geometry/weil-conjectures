@@ -75,10 +75,10 @@ def AffineChartFormulas : Prop :=
         (x : Proj.basicOpen 𝒜 (ι m)),
         ((τ (degreePart.mk (m := 1) ⟨a, ha⟩ ⟨(ι m) ^ k, hp⟩
           (⟨k, rfl⟩ : (ι m) ^ k ∈ Submonoid.powers (ι m))
-          (by omega))).1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) =
+          (by omega))).val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
             Localization.mk a
-              (⟨(ι m) ^ k, x.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem x.2 k⟩ :
-                x.1.asHomogeneousIdeal.toIdeal.primeCompl))) ∧
+              (⟨(ι m) ^ k, x.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem x.property k⟩ :
+                x.val.asHomogeneousIdeal.toIdeal.primeCompl))) ∧
   (∀ m v : M,
     (Proj.unitToTwist (hι v)).app (Proj.basicOpen 𝒜 (ι m))
         (1 : Γ(Proj 𝒜, Proj.basicOpen 𝒜 (ι m))) =
@@ -197,9 +197,9 @@ private theorem chart_cocycle (m n l : M) (W : (Proj 𝒜).Opens)
   rw [hg n hn, hg l hl]
   refine Subtype.ext (funext fun x ↦ Subtype.ext ?_)
   change (((Proj.unitToTwist (hι m)).app (Proj.basicOpen 𝒜 (ι n))
-    (1 : Γ(Proj 𝒜, Proj.basicOpen 𝒜 (ι n)))).1 ⟨x.1, hn x.2⟩).1 =
+    (1 : Γ(Proj 𝒜, Proj.basicOpen 𝒜 (ι n)))).val ⟨x.val, hn x.property⟩).val =
     (((Proj.unitToTwist (hι m)).app (Proj.basicOpen 𝒜 (ι l))
-      (1 : Γ(Proj 𝒜, Proj.basicOpen 𝒜 (ι l)))).1 ⟨x.1, hl x.2⟩).1
+      (1 : Γ(Proj 𝒜, Proj.basicOpen 𝒜 (ι l)))).val ⟨x.val, hl x.property⟩).val
   rw [Proj.val_unitToTwist_app_apply, Proj.val_unitToTwist_app_apply]
   simp
 
@@ -251,10 +251,10 @@ private theorem chart_full_equiv (m : M) :
         (x : Proj.basicOpen 𝒜 (ι m)),
         ((τ (degreePart.mk (m := 1) ⟨a, ha⟩ ⟨(ι m) ^ k, hp⟩
           (⟨k, rfl⟩ : (ι m) ^ k ∈ Submonoid.powers (ι m))
-          (by omega))).1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) =
+          (by omega))).val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
             Localization.mk a
-              (⟨(ι m) ^ k, x.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem x.2 k⟩ :
-                x.1.asHomogeneousIdeal.toIdeal.primeCompl)) := by
+              (⟨(ι m) ^ k, x.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem x.property k⟩ :
+                x.val.asHomogeneousIdeal.toIdeal.primeCompl)) := by
   classical
   set_option backward.isDefEq.respectTransparency true in
    set_option backward.isDefEq.respectTransparency.types true in
@@ -322,15 +322,15 @@ private theorem symmetric_chart_cover {R M : Type u} [CommRing R]
 
 private theorem affine_chart_formulas (S : Scheme.{u}) (E : S.Modules)
     [E.IsQuasicoherent] (U : S.affineOpens) :
-    ∃ hι : ∀ m : E.val.obj (op U.1),
-      SymmetricAlgebra.ι Γ(S, U.1) (E.val.obj (op U.1)) m ∈
+    ∃ hι : ∀ m : E.val.obj (op U.val),
+      SymmetricAlgebra.ι Γ(S, U.val) (E.val.obj (op U.val)) m ∈
         (SymmetricAlgebraSheaf.gradedAlgebraData E).grading U 1,
       AffineChartFormulas ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading U)
-        (SymmetricAlgebra.ι Γ(S, U.1) (E.val.obj (op U.1))) hι := by
+        (SymmetricAlgebra.ι Γ(S, U.val) (E.val.obj (op U.val))) hι := by
   let : GradedAlgebra ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading U) :=
     (SymmetricAlgebraSheaf.gradedAlgebraData E).gradedAlgebra U
-  let hι (m : E.val.obj (op U.1)) :
-      SymmetricAlgebra.ι Γ(S, U.1) (E.val.obj (op U.1)) m ∈
+  let hι (m : E.val.obj (op U.val)) :
+      SymmetricAlgebra.ι Γ(S, U.val) (E.val.obj (op U.val)) m ∈
         (SymmetricAlgebraSheaf.gradedAlgebraData E).grading U 1 := by
     change _ ∈ _ ^ 1
     rw [pow_one]
@@ -383,11 +383,11 @@ theorem symmetric_proj_tautological_chart_gluing (S : Scheme.{u}) (E : S.Modules
       ProjectiveBundleQuotientGeometry.HasFreeCompatibility D ∧
       AffineRestrictionFormulas E D ∧
       ∀ U : S.affineOpens,
-        ∃ hι : ∀ m : E.val.obj (op U.1),
-          SymmetricAlgebra.ι Γ(S, U.1) (E.val.obj (op U.1)) m ∈
+        ∃ hι : ∀ m : E.val.obj (op U.val),
+          SymmetricAlgebra.ι Γ(S, U.val) (E.val.obj (op U.val)) m ∈
             (SymmetricAlgebraSheaf.gradedAlgebraData E).grading U 1,
           AffineChartFormulas ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading U)
-            (SymmetricAlgebra.ι Γ(S, U.1) (E.val.obj (op U.1))) hι := by
+            (SymmetricAlgebra.ι Γ(S, U.val) (E.val.obj (op U.val))) hι := by
   set_option backward.isDefEq.respectTransparency true in
    set_option backward.isDefEq.respectTransparency.types true in
     obtain ⟨D, hD⟩ := exists_normalized_quotient_with_affine_restriction S E

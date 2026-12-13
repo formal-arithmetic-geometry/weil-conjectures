@@ -165,7 +165,7 @@ private theorem affine_finite_refinement (Y : Scheme.{u})
   have : IsAffine V.left := hV.isAffine
   have hD : QuasiCompactCover D :=
     ⟨fun {O} hO ↦ IsCompactOpenCovered.of_finite_of_isSpectralMap
-      (fun i ↦ (D.f i).isSpectralMap) (fun x _ ↦ hs x) O.2 hO.isCompact⟩
+      (fun i ↦ (D.f i).isSpectralMap) (fun x _ ↦ hs x) O.is_open' hO.isCompact⟩
   exact ⟨Scheme.presieve₀_mem_qcPrecoverage_iff.2 hD,
     (Scheme.ofArrows_mem_precoverage_iff (P := @WeaklyEtale)).2
       ⟨hs, fun i ↦ by

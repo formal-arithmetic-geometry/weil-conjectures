@@ -54,10 +54,8 @@ attribute [local implicit_reducible] integralOperationsTensorTowerFunctor
 attribute [local implicit_reducible] integralOperationsTensorOnGood
   integralOperationsTensorComplexFunctor integralOperationsGoodLocalization
 
-attribute [local implicit_reducible] integralOperationsTensorLevel
-  integralOperationsTensorComposite SheafOfModules.restrictScalars podGoodReindex
-  podShiftTower Functor.ofOpSequence Functor.ofSequence
-attribute [local implicit_reducible] Functor.map₂HomologicalComplex
+attribute [local implicit_reducible] integralOperationsTensorLevel integralOperationsTensorComposite
+  SheafOfModules.restrictScalars podGoodReindex podShiftTower Functor.ofOpSequence
 attribute [local implicit_reducible] isoSectionwiseModuleInverseImage
   SheafOfModules.pushforward PresheafOfModules.pushforward
   PresheafOfModules.pushforward₀ PresheafOfModules.pushforward₀Obj

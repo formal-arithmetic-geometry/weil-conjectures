@@ -641,7 +641,7 @@ private def coneEvaluationComparison (T : Scheme.{u}) (n : ℕ) :
       ((ev l E T n).mapHomologicalComplex (.up ℤ))
   let e : strictRed l E T ⋙ (ev l E T n).mapHomologicalComplex (.up ℤ) ⋙
       DerivedCategory.Q ≅ DerivedNakayama.UnitScalar.coneOf τ :=
-    NatIso.ofComponents (fun P ↦ DerivedCategory.Q.mapIso
+    NatIso.ofComponents (fun P ↦ (DerivedCategory.Q (C := AdicCompletion.Modules l E T)).mapIso
       (CochainComplex.mappingCone.mapHomologicalComplexIso
         ((complexPowerMap l E T).app P) (ev l E T n))) (by
           intro P Q a

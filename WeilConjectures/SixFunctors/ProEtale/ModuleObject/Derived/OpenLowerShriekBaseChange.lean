@@ -145,18 +145,43 @@ noncomputable def boundedConstructibleOpenImmersionLowerShriekBaseChangeCounitSt
 
 variable {j g j' g'}
 
+noncomputable def boundedConstructibleOpenImmersionLowerShriekBaseChange'Impl
+    (sq : CommSq g' j' j g) :=
+  boundedConstructibleOpenImmersionLowerShriekBaseChangeUnitStep' Λ ℓ j j' g' ≫
+    (boundedConstructibleOpenImmersionLowerShriekBaseChangeSquareStep' Λ ℓ sq).hom ≫
+      boundedConstructibleOpenImmersionLowerShriekBaseChangeCounitStep' Λ ℓ j g j'
+
+noncomputable opaque boundedConstructibleOpenImmersionLowerShriekBaseChange'Wrapped
+    (sq : CommSq g' j' j g) :
+    { z : boundedConstructibleUpperStar Λ ℓ g' ⋙
+        boundedConstructibleOpenImmersionLowerShriek Λ ℓ j' ⟶
+        boundedConstructibleOpenImmersionLowerShriek Λ ℓ j ⋙
+          boundedConstructibleUpperStar Λ ℓ g //
+      z = boundedConstructibleOpenImmersionLowerShriekBaseChange'Impl Λ ℓ sq } :=
+  ⟨boundedConstructibleOpenImmersionLowerShriekBaseChange'Impl Λ ℓ sq, rfl⟩
+
 omit ℓ k in
 /-- The canonical exchange morphism `Lg'^* ⋙ j'_! ⟶ j_! ⋙ Lg^*` on bounded constructible
 complexes for a commutative square `g' ≫ j = j' ≫ g` of schemes with `j` and `j'` open
 immersions. -/
-noncomputable irreducible_def boundedConstructibleOpenImmersionLowerShriekBaseChange'
+noncomputable def boundedConstructibleOpenImmersionLowerShriekBaseChange'
     (sq : CommSq g' j' j g) :
     boundedConstructibleUpperStar Λ ℓ g' ⋙ boundedConstructibleOpenImmersionLowerShriek Λ ℓ j' ⟶
       boundedConstructibleOpenImmersionLowerShriek Λ ℓ j ⋙
         boundedConstructibleUpperStar Λ ℓ g :=
-  boundedConstructibleOpenImmersionLowerShriekBaseChangeUnitStep' Λ ℓ j j' g' ≫
-    (boundedConstructibleOpenImmersionLowerShriekBaseChangeSquareStep' Λ ℓ sq).hom ≫
-      boundedConstructibleOpenImmersionLowerShriekBaseChangeCounitStep' Λ ℓ j g j'
+  (boundedConstructibleOpenImmersionLowerShriekBaseChange'Wrapped Λ ℓ sq).val
+
+theorem boundedConstructibleOpenImmersionLowerShriekBaseChange'_def
+    (sq : CommSq g' j' j g) :
+    boundedConstructibleOpenImmersionLowerShriekBaseChange' Λ ℓ sq =
+      boundedConstructibleOpenImmersionLowerShriekBaseChangeUnitStep' Λ ℓ j j' g' ≫
+        (boundedConstructibleOpenImmersionLowerShriekBaseChangeSquareStep' Λ ℓ sq).hom ≫
+          boundedConstructibleOpenImmersionLowerShriekBaseChangeCounitStep' Λ ℓ j g j' := by
+  exact (boundedConstructibleOpenImmersionLowerShriekBaseChange'Wrapped Λ ℓ sq).property
+
+attribute [irreducible] boundedConstructibleOpenImmersionLowerShriekBaseChange'
+attribute [eqns boundedConstructibleOpenImmersionLowerShriekBaseChange'_def]
+  boundedConstructibleOpenImmersionLowerShriekBaseChange'
 
 /-- The exchange morphism `Lg'^* ⋙ j'_! ⟶ j_! ⋙ Lg^*` is the exchange morphism
 `CategoryTheory.Adjunction.exchangeLeft` of the pullback comparison of the square under the

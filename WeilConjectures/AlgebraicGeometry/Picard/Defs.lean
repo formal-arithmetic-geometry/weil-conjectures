@@ -432,7 +432,7 @@ lemma picardFunctorNormalizedObjEquivPic_apply {k : Type u} [Field k]
     (f : X ⟶ Spec (.of k)) (σ : Spec (.of k) ⟶ X) (hσ : σ ≫ f = 𝟙 _)
     (L : (picardFunctorNormalized f σ hσ).obj (Opposite.op (Over.mk (𝟙 _)))) :
     picardFunctorNormalizedObjEquivPic f σ hσ L =
-      Pic.map (inv (Limits.pullback.fst f (𝟙 _))) (L.1 : (Limits.pullback f (𝟙 _)).Pic) :=
+      Pic.map (inv (Limits.pullback.fst f (𝟙 _))) (L.val : (Limits.pullback f (𝟙 _)).Pic) :=
   rfl
 
 @[simp]
@@ -665,17 +665,17 @@ theorem picardFunctorNormalized_eq_of_iso_tensorObj (f : X ⟶ S) (σ : S ⟶ X)
     (hσ : σ ≫ f = 𝟙 S) {T : Over S}
     (L L' : (picardFunctorNormalized f σ hσ).toFunctor.obj (.op T))
     (P : (Limits.pullback f T.hom).Modules) (N N' : T.left.Modules)
-    (e : (fromSkeleton _).obj L.1.val ≅
+    (e : (fromSkeleton _).obj L.val.val ≅
       P ⊗ (Modules.pullback (Limits.pullback.snd f T.hom)).obj N)
-    (e' : (fromSkeleton _).obj L'.1.val ≅
+    (e' : (fromSkeleton _).obj L'.val.val ≅
       P ⊗ (Modules.pullback (Limits.pullback.snd f T.hom)).obj N') :
     L = L' := by
   have key (M : (picardFunctorNormalized f σ hσ).toFunctor.obj (.op T)) (Q : T.left.Modules)
-      (eM : (fromSkeleton _).obj M.1.val ≅
+      (eM : (fromSkeleton _).obj M.val.val ≅
         P ⊗ (Modules.pullback (Limits.pullback.snd f T.hom)).obj Q) :
       Nonempty (𝟙_ T.left.Modules ≅
         (Modules.pullback (sectionBaseChange f σ hσ T)).obj P ⊗ Q) := by
-    obtain ⟨n⟩ := Pic.nonempty_iso_unit_of_map_eq _ M.2
+    obtain ⟨n⟩ := Pic.nonempty_iso_unit_of_map_eq _ M.property
     obtain ⟨t⟩ := Modules.nonempty_pullback_tensorObj_iso (sectionBaseChange f σ hσ T) P
       ((Modules.pullback (Limits.pullback.snd f T.hom)).obj Q)
     exact ⟨n.symm ≪≫ (Modules.pullback _).mapIso eM ≪≫ t ≪≫
@@ -709,16 +709,16 @@ theorem isSheaf_fpqc_picardFunctorNormalized (f : X ⟶ S) (σ : S ⟶ X) (hσ :
   intro x hx
   refine existsUnique_of_exists_of_unique ?_ ?_
   · -- The modules `ℒ i` and the trivialisations of their pullbacks along the sections.
-    let L (i : ι) : (pullback f (T' i).hom).Modules := (fromSkeleton _).obj (x i).1.val
+    let L (i : ι) : (pullback f (T' i).hom).Modules := (fromSkeleton _).obj (x i).val.val
     have hL (i : ι) : (L i).IsInvertible :=
-      have := (x i).1.isInvertible
+      have := (x i).val.isInvertible
       Modules.IsInvertible.of_sheafOfModules (L i)
     let α (i : ι) : (Modules.pullback (sectionBaseChange f σ hσ (T' i))).obj (L i) ≅
         (Modules.pullback (g i).left).obj (SheafOfModules.unit T.left.ringCatSheaf) :=
-      (Pic.nonempty_iso_unit_of_map_eq _ (x i).2).some ≪≫ (Modules.pullbackObjUnitIso _).symm
+      (Pic.nonempty_iso_unit_of_map_eq _ (x i).property).some ≪≫ (Modules.pullbackObjUnitIso _).symm
     -- The isomorphisms on the double overlaps.
-    have hxij (i j : ι) : Pic.map (chosenPullbackBaseChangeMap f (g i) (g j)).p₁ (x i).1 =
-        Pic.map (chosenPullbackBaseChangeMap f (g i) (g j)).p₂ (x j).1 :=
+    have hxij (i j : ι) : Pic.map (chosenPullbackBaseChangeMap f (g i) (g j)).p₁ (x i).val =
+        Pic.map (chosenPullbackBaseChangeMap f (g i) (g j)).p₂ (x j).val :=
       congrArg Subtype.val (hx i j _ (pullback.fst _ _) (pullback.snd _ _) pullback.condition)
     let e (i j : ι) : (Modules.pullback (chosenPullbackBaseChangeMap f (g i) (g j)).p₁).obj (L i) ≅
         (Modules.pullback (chosenPullbackBaseChangeMap f (g i) (g j)).p₂).obj (L j) :=
@@ -770,7 +770,7 @@ theorem isSheaf_fpqc_picardFunctorNormalized (f : X ⟶ S) (σ : S ⟶ X) (hσ :
       (Modules.pullbackComp _ _).app M' ≪≫
         (Modules.pullbackCongr (sectionBaseChange_comp_baseChangeMap f σ hσ (g i)).symm).app M' ≪≫
         ((Modules.pullbackComp _ _).app M').symm ≪≫ (Modules.pullback _).mapIso (eMi i) ≪≫
-        (Pic.nonempty_iso_unit_of_map_eq _ (x i).2).some
+        (Pic.nonempty_iso_unit_of_map_eq _ (x i).property).some
     let E : (Modules.pullback (g i).left).obj (Modules.dual Mσ) ≅ SheafOfModules.unit _ :=
       (λ_ _).symm ≪≫ (A.symm ⊗ᵢ Iso.refl _) ≪≫
         (Modules.nonempty_pullback_tensorObj_iso _ _ _).some.symm ≪≫
@@ -784,9 +784,9 @@ theorem isSheaf_fpqc_picardFunctorNormalized (f : X ⟶ S) (σ : S ⟶ X) (hσ :
         Modules.pullbackObjUnitIso _)) ≪≫ ρ_ _⟩
   · intro t t' ht ht'
     have heq (i : ι) : Pic.map (baseChangeMap f
-        (Over.homMk (U := Over.mk ((g i).left ≫ T.hom)) (g i).left)) t.1 =
+        (Over.homMk (U := Over.mk ((g i).left ≫ T.hom)) (g i).left)) t.val =
           Pic.map (baseChangeMap f
-            (Over.homMk (U := Over.mk ((g i).left ≫ T.hom)) (g i).left)) t'.1 := by
+            (Over.homMk (U := Over.mk ((g i).left ≫ T.hom)) (g i).left)) t'.val := by
       have e : (Over.homMk (U := Over.mk ((g i).left ≫ T.hom)) (g i).left : _ ⟶ T) =
           Over.homMk (U := Over.mk ((g i).left ≫ T.hom)) (V := T' i) (𝟙 _) ≫ g i := by
         ext
@@ -794,7 +794,7 @@ theorem isSheaf_fpqc_picardFunctorNormalized (f : X ⟶ S) (σ : S ⟶ X) (hσ :
       have h := congrArg Subtype.val ((ht i).trans (ht' i).symm)
       rw [e, baseChangeMap_comp, Pic.map_comp, Pic.map_comp]
       exact congrArg _ h
-    obtain ⟨N, ⟨e⟩⟩ := exists_iso_tensorObj_of_pic_map_eq f hf (fun i ↦ (g i).left) hR' t.1 t'.1
+    obtain ⟨N, ⟨e⟩⟩ := exists_iso_tensorObj_of_pic_map_eq f hf (fun i ↦ (g i).left) hR' t.val t'.val
       heq
     exact picardFunctorNormalized_eq_of_iso_tensorObj f σ hσ t t' _ ((fromSkeleton _).obj N.val)
       (SheafOfModules.unit _) e
@@ -828,7 +828,7 @@ theorem bijective_toPicardFunctor_picardFunctorNormalized (f : X ⟶ S) (σ : S 
     (hf : ∀ T : Over S, IsIso (pushforwardUnitMap (Limits.pullback.snd f T.hom)))
     (T : Over S) :
     Function.Bijective (fun L : (picardFunctorNormalized f σ hσ).toFunctor.obj (.op T) ↦
-      (toPicardFunctor f).app (.op T) L.1) := by
+      (toPicardFunctor f).app (.op T) L.val) := by
   -- `Pic_{X/S,σ} ⟶ Pic_{X/S}` is a morphism of fppf sheaves (`isSheaf_picardFunctorNormalized`)
   -- which is locally injective, as `Pic_{X/S,σ} ⊆ Pic_{X/S}` and `toPicardFunctor` is, and
   -- locally surjective, as both `Pic_{X/S,σ} ⊆ Pic_{X/S}` and `toPicardFunctor` are.
@@ -932,14 +932,14 @@ theorem bijective_pic_split (f : X ⟶ S) (σ : S ⟶ X) (hσ : σ ≫ f = 𝟙 
   · -- Write the class in `Pic_{X/S}(T)` as the image of a `σ`-normalized `ℒ₀`; then
     -- `ℒ₀ ⊗ f_T^* 𝒩` has the same image and `σ_T^* (ℒ₀ ⊗ f_T^* 𝒩) ≅ 𝒪_T ⊗ 𝒩 ≅ 𝒩`.
     obtain ⟨L₀, rfl⟩ := (bijective_toPicardFunctor_picardFunctorNormalized f σ hσ hf T).2 s
-    have := L₀.1.isInvertible
+    have := L₀.val.isInvertible
     have := N.isInvertible
-    have := Modules.IsInvertible.of_sheafOfModules ((fromSkeleton _).obj L₀.1.val)
+    have := Modules.IsInvertible.of_sheafOfModules ((fromSkeleton _).obj L₀.val.val)
     have := Modules.IsInvertible.of_sheafOfModules ((fromSkeleton _).obj N.val)
-    let M := (fromSkeleton _).obj L₀.1.val ⊗
+    let M := (fromSkeleton _).obj L₀.val.val ⊗
       (Modules.pullback (Limits.pullback.snd f T.hom)).obj ((fromSkeleton _).obj N.val)
     have := Modules.IsInvertible.sheafOfModules_isInvertible M
-    obtain ⟨e₀⟩ := Pic.nonempty_iso_unit_of_map_eq _ L₀.2
+    obtain ⟨e₀⟩ := Pic.nonempty_iso_unit_of_map_eq _ L₀.property
     refine ⟨Pic.mk M, Prod.ext (Pic.eq_iff_nonempty_iso.2 ⟨fromSkeletonToSkeletonIso _ ≪≫
       (Modules.pullback _).mapIso (fromSkeletonToSkeletonIso M) ≪≫
       (Modules.nonempty_pullback_tensorObj_iso _ _ _).some ≪≫

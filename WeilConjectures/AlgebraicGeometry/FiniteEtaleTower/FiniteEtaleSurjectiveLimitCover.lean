@@ -316,16 +316,16 @@ theorem exists_finiteEtale_surjective_limit_cover {X : Scheme.{u}}
     have : IsAffine ((FiniteEtaleTower.affineDiagram D U).obj (op n)) := ha n
     exact ⟨Scheme.Hom.finite_appTop _, HasRingHomProperty.appTop (P := @Etale) _
       inferInstance⟩
-  let A := X.openCoverOfIsOpenCover (fun U : X.affineOpens ↦ U.1)
+  let A := X.openCoverOfIsOpenCover (fun U : X.affineOpens ↦ U.val)
     (iSup_affineOpens_eq_top X)
   have hwe : WeaklyEtale c.pt.hom := by
     apply IsZariskiLocalAtTarget.of_openCover (P := @WeaklyEtale) A
     intro U
-    exact (charts U.1 U.2).1
+    exact (charts U.val U.property).1
   have hs : Surjective c.pt.hom := by
     apply IsZariskiLocalAtTarget.of_openCover (P := @Surjective) A
     intro U
-    exact (charts U.1 U.2).2.1
+    exact (charts U.val U.property).2.1
   have : WeaklyEtale c.pt.hom := hwe
   have : Surjective c.pt.hom := hs
   refine ⟨c, ⟨hc⟩, hca, hs, ⟨hwe, ?_⟩, fun U hU ↦ (charts U hU).2.2⟩

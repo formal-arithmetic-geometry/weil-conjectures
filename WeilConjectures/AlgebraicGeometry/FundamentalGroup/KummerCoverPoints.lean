@@ -63,14 +63,14 @@ noncomputable def kummerAlgebraHomEquiv :
     {ψ : CommRingCat.of (KummerAlgebra Y n f) ⟶ Γ(T, ⊤) //
         CommRingCat.ofHom (algebraMap Γ(Y, ⊤) (KummerAlgebra Y n f)) ≫ ψ = h.appTop} ≃
       {w : Γ(T, ⊤) // w ^ n = h.appTop f} where
-  toFun ψ := ⟨ψ.1 (AdjoinRoot.root _), by
+  toFun ψ := ⟨ψ.val (AdjoinRoot.root _), by
     have hr : (AdjoinRoot.root (X ^ n - C f) : KummerAlgebra Y n f) ^ n =
         algebraMap Γ(Y, ⊤) (KummerAlgebra Y n f) f := by
       have := AdjoinRoot.eval₂_root (X ^ n - C f)
       simpa [sub_eq_zero] using this
     rw [← map_pow, hr]
-    exact congr($(ψ.2).hom f)⟩
-  invFun w := ⟨CommRingCat.ofHom (AdjoinRoot.lift h.appTop.hom w.1 (by simp [w.2])), by
+    exact congr($(ψ.property).hom f)⟩
+  invFun w := ⟨CommRingCat.ofHom (AdjoinRoot.lift h.appTop.hom w.val (by simp [w.property])), by
     ext x
     simp [AdjoinRoot.algebraMap_eq]⟩
   left_inv ψ := by
@@ -78,7 +78,7 @@ noncomputable def kummerAlgebraHomEquiv :
     ext1
     refine AdjoinRoot.ringHom_ext ?_ ?_
     · ext x
-      have := congr($(ψ.2).hom x)
+      have := congr($(ψ.property).hom x)
       simp only [CommRingCat.hom_comp, CommRingCat.hom_ofHom, RingHom.coe_comp,
         Function.comp_apply, AdjoinRoot.algebraMap_eq] at this ⊢
       rw [AdjoinRoot.lift_of]
@@ -88,7 +88,8 @@ noncomputable def kummerAlgebraHomEquiv :
   right_inv w := by
     apply Subtype.ext
     dsimp only
-    exact AdjoinRoot.lift_root (f := X ^ n - C f) (i := h.appTop.hom) (a := w.1) (by simp [w.2])
+    exact AdjoinRoot.lift_root (f := X ^ n - C f) (i := h.appTop.hom) (a := w.val) (by simp
+        [w.property])
 
 /-- The `Y`-morphisms `T ⟶ 𝒯_f` are the morphisms `T ⟶ Spec Γ(Y)[T₀]/(T₀ⁿ - f)` compatible with
 `h` over `Spec Γ(Y)`, by the universal property of the pullback `𝒯_f`. -/
@@ -97,13 +98,13 @@ noncomputable def kummerCoverHomEquivSpec :
       {g : T ⟶ Spec (.of (KummerAlgebra Y n f)) //
         g ≫ Spec.map (CommRingCat.ofHom (algebraMap Γ(Y, ⊤) (KummerAlgebra Y n f))) =
           h ≫ Y.toSpecΓ} where
-  toFun g := ⟨g.1 ≫ pullback.snd _ _, by
-    rw [Category.assoc, ← pullback.condition, ← Category.assoc, g.2]⟩
-  invFun g := ⟨pullback.lift h g.1 g.2.symm, pullback.lift_fst _ _ _⟩
+  toFun g := ⟨g.val ≫ pullback.snd _ _, by
+    rw [Category.assoc, ← pullback.condition, ← Category.assoc, g.property]⟩
+  invFun g := ⟨pullback.lift h g.val g.property.symm, pullback.lift_fst _ _ _⟩
   left_inv g := by
     apply Subtype.ext
     apply pullback.hom_ext
-    · rw [pullback.lift_fst]; exact g.2.symm
+    · rw [pullback.lift_fst]; exact g.property.symm
     · simp
   right_inv g := by
     apply Subtype.ext
@@ -117,14 +118,14 @@ noncomputable def specHomEquivKummerAlgebraHom :
           h ≫ Y.toSpecΓ} ≃
       {ψ : CommRingCat.of (KummerAlgebra Y n f) ⟶ Γ(T, ⊤) //
         CommRingCat.ofHom (algebraMap Γ(Y, ⊤) (KummerAlgebra Y n f)) ≫ ψ = h.appTop} where
-  toFun g := ⟨homSpecEquiv T _ g.1, by
-    rw [← homSpecEquiv_comp_specMap, g.2]; exact homSpecEquiv_comp_toSpecΓ h⟩
-  invFun ψ := ⟨(homSpecEquiv T _).symm ψ.1, by
+  toFun g := ⟨homSpecEquiv T _ g.val, by
+    rw [← homSpecEquiv_comp_specMap, g.property]; exact homSpecEquiv_comp_toSpecΓ h⟩
+  invFun ψ := ⟨(homSpecEquiv T _).symm ψ.val, by
     apply (homSpecEquiv T _).injective
-    rw [homSpecEquiv_comp_specMap, Equiv.apply_symm_apply, ψ.2]
+    rw [homSpecEquiv_comp_specMap, Equiv.apply_symm_apply, ψ.property]
     exact (homSpecEquiv_comp_toSpecΓ h).symm⟩
-  left_inv g := Subtype.ext ((homSpecEquiv T _).symm_apply_apply g.1)
-  right_inv ψ := Subtype.ext ((homSpecEquiv T _).apply_symm_apply ψ.1)
+  left_inv g := Subtype.ext ((homSpecEquiv T _).symm_apply_apply g.val)
+  right_inv ψ := Subtype.ext ((homSpecEquiv T _).apply_symm_apply ψ.val)
 
 /-- The Kummer cover `𝒯_f` of a global function `f` on `Y` is the scheme of `n`-th roots of
 `f`: for `h : T ⟶ Y`, the morphisms `T ⟶ 𝒯_f` over `Y` correspond to the global functions `w`

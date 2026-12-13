@@ -126,7 +126,7 @@ noncomputable def isColimitSmulSequenceCoconeMap {D : Type*} [Category* D] [Prea
     [PreservesColimit (smulSequence X n) F] :
     IsColimit (smulSequenceCocone n (fun k ↦ F.map (c k)) fun k ↦ by
       rw [← F.map_nsmul, hc]) :=
-  (IsColimit.precomposeHomEquiv (smulSequenceCompIso F X n) _).1
+  (IsColimit.precomposeHomEquiv (smulSequenceCompIso F X n) _).toFun
     (IsColimit.ofIsoColimit (isColimitOfPreserves F hS)
       (Cocone.ext (Iso.refl _) fun k ↦ by simp [smulSequenceCompIso]))
 

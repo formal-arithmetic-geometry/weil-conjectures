@@ -95,11 +95,11 @@ theorem exists_separableGeneric_affineEtale_limit
         Spec.map (Scheme.ΓSpecIso
           (Opposite.unop ((equivSmallModel
             (Scheme.strictHenselizationNeighbourhoods η)).inverse.obj
-              (Opposite.unop (R.obj i))).1.left)).inv ≫
+              (Opposite.unop (R.obj i))).obj.left)).inv ≫
           ((Scheme.AffineEtale.Spec S).obj
             ((equivSmallModel
               (Scheme.strictHenselizationNeighbourhoods η)).inverse.obj
-              (Opposite.unop (R.obj i))).1).hom :=
+              (Opposite.unop (R.obj i))).obj).hom :=
     hrest.2.2.2.2.2.2
   obtain ⟨e, hEval, hc⟩ := separableGeneric_affineEtale_limit S Ω A hpre hdir hne
     R hR π₀ hπcan

@@ -604,7 +604,7 @@ theorem norm_lt_one_of_mem_maximalIdeal {x : integers l E}
     (hx : x ∈ IsLocalRing.maximalIdeal (integers l E)) :
     ‖algebraMap E (PadicAlgCl l) (x : E)‖ < 1 := by
   have hle : ‖algebraMap E (PadicAlgCl l) (x : E)‖ ≤ 1 := by
-    exact_mod_cast (mem_integers_iff l E _).1 x.2
+    exact_mod_cast (mem_integers_iff l E _).1 x.property
   refine lt_of_le_of_ne hle fun h ↦ ?_
   have hx0 : (x : E) ≠ 0 := by
     intro h0
@@ -646,7 +646,7 @@ theorem exists_pow_norm_sub_one_le {ρ : ℝ} (hρ : 0 < ρ) :
     exact this.symm
   rw [hyE, map_mul, map_pow, norm_mul, norm_pow]
   have hy1 : ‖algebraMap E (PadicAlgCl l) (y : E)‖ ≤ 1 := by
-    exact_mod_cast (mem_integers_iff l E _).1 y.2
+    exact_mod_cast (mem_integers_iff l E _).1 y.property
   calc ‖algebraMap E (PadicAlgCl l) (y : E)‖ * ‖algebraMap E (PadicAlgCl l) (ϖ : E)‖ ^ k
       ≤ 1 * ‖algebraMap E (PadicAlgCl l) (ϖ : E)‖ ^ k := by gcongr
     _ ≤ ρ := by rw [one_mul]; exact hk.le
@@ -663,7 +663,7 @@ theorem mem_maximalIdeal_pow_iff {ϖ : integers l E}
   constructor
   · rintro ⟨y, rfl⟩
     have hy1 : ‖algebraMap E (PadicAlgCl l) (y : E)‖ ≤ 1 := by
-      exact_mod_cast (mem_integers_iff l E _).1 y.2
+      exact_mod_cast (mem_integers_iff l E _).1 y.property
     change ‖algebraMap E (PadicAlgCl l) ((y : E) * (ϖ : E) ^ r)‖ ≤ _
     rw [map_mul, map_pow, norm_mul, norm_pow]
     exact mul_le_of_le_one_left (by positivity) hy1

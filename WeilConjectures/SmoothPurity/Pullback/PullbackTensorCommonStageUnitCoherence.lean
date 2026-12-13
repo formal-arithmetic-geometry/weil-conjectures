@@ -306,6 +306,54 @@ private theorem withSource_hom {C : Type*} [Category* C] {A A' B : C}
 variable (l : ℕ) [Fact l.Prime]
   (Ω : Type v) [Field Ω] [Algebra (Padic l) Ω] [IsAlgClosure (Padic l) Ω]
 
+private theorem commonTensor_obj_eq (W : Scheme.{u})
+    [∀ w : W, Invertible (l : W.residueField w)]
+    (A B : generalAlgebraicallyClosedConstructibleCategory l Ω W) :
+    (commonStageDerivedTensor l Ω W).obj (A, B) = commonStageTensorObject l Ω W A B := by
+  unfold commonStageDerivedTensor
+  exact (commonStageDerivedTensor_existsUnique l Ω W).exists.choose_spec.1 A B
+
+private theorem commonPullback_obj_eq {X Y : Scheme.{u}} (f : X ⟶ Y)
+    [∀ x : X, Invertible (l : X.residueField x)]
+    [∀ y : Y, Invertible (l : Y.residueField y)]
+    (A : generalAlgebraicallyClosedConstructibleCategory l Ω Y) :
+    (commonStageDerivedPullback l Ω f).obj A = commonStagePullbackObject l Ω f A := by
+  unfold commonStageDerivedPullback
+  exact (commonStageDerivedPullback_existsUnique l Ω f).exists.choose_spec.1 A
+
+private theorem commonPullback_map_heq {X Y : Scheme.{u}} (f : X ⟶ Y)
+    [∀ x : X, Invertible (l : X.residueField x)]
+    [∀ y : Y, Invertible (l : Y.residueField y)]
+    {L : AlgebraicallyClosedCoefficients.Index l Ω}
+    {A B A' B' : generalAlgebraicallyClosedConstructibleCategory l Ω Y}
+    (hA : A = A') (hB : B = B') (hA' : A'.stage ≤ L) (hB' : B'.stage ≤ L)
+    (c : A ⟶ B) (d : A'.toStage hA' ⟶ B'.toStage hB')
+    (hc : HEq c (ofHom A' B' L hA' hB' d)) :
+    HEq ((commonStageDerivedPullback l Ω f).map c)
+      (ofHom (commonStagePullbackObject l Ω f A')
+        (commonStagePullbackObject l Ω f B') L hA' hB'
+        ((commonStagePullbackComparison l Ω f A' L hA').hom ≫
+          (rationalDerivedPullback l
+            (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω L) f).map d ≫
+          (commonStagePullbackComparison l Ω f B' L hB').inv)) := by
+  refine (cached_map_heq (commonStageDerivedPullback l Ω f) hA hB hc).trans ?_
+  unfold commonStageDerivedPullback
+  exact (commonStageDerivedPullback_existsUnique l Ω f).exists.choose_spec.2
+    A' B' L hA' hB' d
+
+private theorem commonStage_ofHom_three (W : Scheme.{u})
+    [∀ w : W, Invertible (l : W.residueField w)]
+    {L : AlgebraicallyClosedCoefficients.Index l Ω}
+    {A B C D : generalAlgebraicallyClosedConstructibleCategory l Ω W}
+    (hA : A.stage ≤ L) (hB : B.stage ≤ L) (hC : C.stage ≤ L) (hD : D.stage ≤ L)
+    (a : A.toStage hA ⟶ B.toStage hB) (b : B.toStage hB ⟶ C.toStage hC)
+    (c : C.toStage hC ⟶ D.toStage hD) :
+    (ofHom A B L hA hB a ≫ ofHom B C L hB hC b) ≫ ofHom C D L hC hD c =
+      ofHom A D L hA hD ((a ≫ b) ≫ c) := by
+  exact (congrArg (fun t ↦ t ≫ ofHom C D L hC hD c)
+    (StageSystem.PairCategory.mkHom_comp_mkHom a b)).trans
+    (StageSystem.PairCategory.mkHom_comp_mkHom (a ≫ b) c)
+
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- The prescribed common-stage comparison preserves the coefficient-ring unit uniquely. -/
@@ -322,15 +370,9 @@ theorem pullbackTensorCommonStageUnitCoherence {X Y : Scheme.{u}} (f : X ⟶ Y)
   let PB := commonStagePullbackObject l Ω f
   let UY := pullbackTensorCommonUnit l Ω Y
   let UX := pullbackTensorCommonUnit l Ω X
-  have hoY (A B) : TY.obj (A, B) = OY A B := by
-    unfold TY commonStageDerivedTensor
-    exact (commonStageDerivedTensor_existsUnique l Ω Y).exists.choose_spec.1 A B
-  have hoX (A B) : TX.obj (A, B) = OX A B := by
-    unfold TX commonStageDerivedTensor
-    exact (commonStageDerivedTensor_existsUnique l Ω X).exists.choose_spec.1 A B
-  have hoF (A) : F.obj A = PB A := by
-    unfold F commonStageDerivedPullback
-    exact (commonStageDerivedPullback_existsUnique l Ω f).exists.choose_spec.1 A
+  have hoY (A B) : TY.obj (A, B) = OY A B := commonTensor_obj_eq l Ω Y A B
+  have hoX (A B) : TX.obj (A, B) = OX A B := commonTensor_obj_eq l Ω X A B
+  have hoF (A) : F.obj A = PB A := commonPullback_obj_eq l Ω f A
   let E (L : AlgebraicallyClosedCoefficients.Index l Ω) :=
     AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω L
   let eR (L : AlgebraicallyClosedCoefficients.Index l Ω) :=
@@ -350,32 +392,8 @@ theorem pullbackTensorCommonStageUnitCoherence {X Y : Scheme.{u}} (f : X ⟶ Y)
       (hy : UY.stage ≤ L) (hx : UX.stage ≤ L) :
       HEq (eAt L hy hx).hom (ofHom (PB UY) UX L hy hx (er L hy hx).hom) :=
     (withSource_hom (hoF UY) _).trans (heq_of_eq (atStageIso_hom _ _ _ _ _ _ _))
-  have hmap {L : AlgebraicallyClosedCoefficients.Index l Ω}
-      {A B A' B' : generalAlgebraicallyClosedConstructibleCategory l Ω Y}
-      (hA : A = A') (hB : B = B') (hA' : A'.stage ≤ L) (hB' : B'.stage ≤ L)
-      (c : A ⟶ B) (d : A'.toStage hA' ⟶ B'.toStage hB')
-      (hc : HEq c (ofHom A' B' L hA' hB' d)) :
-      HEq (F.map c) (ofHom (PB A') (PB B') L hA' hB'
-        ((commonStagePullbackComparison l Ω f A' L hA').hom ≫
-          (rationalDerivedPullback l (E L) f).map d ≫
-          (commonStagePullbackComparison l Ω f B' L hB').inv)) := by
-    refine (cached_map_heq F hA hB hc).trans ?_
-    dsimp only [F, PB, E]
-    unfold commonStageDerivedPullback
-    exact (commonStageDerivedPullback_existsUnique l Ω f).exists.choose_spec.2
-      A' B' L hA' hB' d
   have hTX := chosen_spec (commonStageDerivedTensor_existsUnique l Ω X) TX
     (by unfold TX commonStageDerivedTensor; rfl)
-  have hthree {L : AlgebraicallyClosedCoefficients.Index l Ω}
-      {A B C D : generalAlgebraicallyClosedConstructibleCategory l Ω X}
-      (hA : A.stage ≤ L) (hB : B.stage ≤ L) (hC : C.stage ≤ L) (hD : D.stage ≤ L)
-      (a : A.toStage hA ⟶ B.toStage hB) (b : B.toStage hB ⟶ C.toStage hC)
-      (c : C.toStage hC ⟶ D.toStage hD) :
-      (ofHom A B L hA hB a ≫ ofHom B C L hB hC b) ≫ ofHom C D L hC hD c =
-        ofHom A D L hA hD ((a ≫ b) ≫ c) := by
-    exact (congrArg (fun t ↦ t ≫ ofHom C D L hC hD c)
-      (StageSystem.PairCategory.mkHom_comp_mkHom a b)).trans
-      (StageSystem.PairCategory.mkHom_comp_mkHom (a ≫ b) c)
   have hleft (M : generalAlgebraicallyClosedConstructibleCategory l Ω Y)
       (L : AlgebraicallyClosedCoefficients.Index l Ω)
       (hs : (OY UY M).stage ≤ L) (ht : (OX UX (PB M)).stage ≤ L) :
@@ -393,7 +411,7 @@ theorem pullbackTensorCommonStageUnitCoherence {X Y : Scheme.{u}} (f : X ⟶ Y)
     change HEq (canonicalCommonStagePullbackTensor l Ω f UY M).hom _ at hμ
     have hylam := (pullbackTensorCommonLeftUnitor_existsUnique l Ω Y M).exists.choose_spec L hs
     change HEq (pullbackTensorCommonLeftUnitor l Ω Y M).hom _ at hylam
-    have hyF := hmap (hoY UY M) rfl hs hm _ _ hylam
+    have hyF := commonPullback_map_heq l Ω f (hoY UY M) rfl hs hm _ _ hylam
     have hxlam := (pullbackTensorCommonLeftUnitor_existsUnique l Ω X (PB M)).exists.choose_spec L ht
     change HEq (pullbackTensorCommonLeftUnitor l Ω X (PB M)).hom _ at hxlam
     have hxcongr : HEq (pullbackTensorCommonLeftUnitor l Ω X (F.obj M)).hom
@@ -417,7 +435,8 @@ theorem pullbackTensorCommonStageUnitCoherence {X Y : Scheme.{u}} (f : X ⟶ Y)
     refine hl.trans ((heq_of_eq ?_).trans hyF.symm)
     change (ofHom _ _ L _ _ _ ≫ ofHom _ _ L _ _ _) ≫ ofHom _ _ L _ _ _ =
       ofHom _ _ L _ _ _
-    refine (hthree _ _ _ _ _ _ _).trans (congrArg (ofHom _ _ L _ _) ?_)
+    refine (commonStage_ofHom_three l Ω X _ _ _ _ _ _ _).trans
+      (congrArg (ofHom _ _ L _ _) ?_)
     dsimp only [pullbackTensorAtCommonStage, er, Iso.trans_hom, Iso.symm_hom,
       Functor.mapIso_hom, Iso.prod_hom]
     exact representative_left_unit
@@ -455,7 +474,7 @@ theorem pullbackTensorCommonStageUnitCoherence {X Y : Scheme.{u}} (f : X ⟶ Y)
     change HEq (canonicalCommonStagePullbackTensor l Ω f M UY).hom _ at hμ
     have hyρ := (pullbackTensorCommonRightUnitor_existsUnique l Ω Y M).exists.choose_spec L hs
     change HEq (pullbackTensorCommonRightUnitor l Ω Y M).hom _ at hyρ
-    have hyF := hmap (hoY M UY) rfl hs hm _ _ hyρ
+    have hyF := commonPullback_map_heq l Ω f (hoY M UY) rfl hs hm _ _ hyρ
     have hxρ := (pullbackTensorCommonRightUnitor_existsUnique l Ω X (PB M)).exists.choose_spec L ht
     change HEq (pullbackTensorCommonRightUnitor l Ω X (PB M)).hom _ at hxρ
     have hxcongr : HEq (pullbackTensorCommonRightUnitor l Ω X (F.obj M)).hom
@@ -479,7 +498,8 @@ theorem pullbackTensorCommonStageUnitCoherence {X Y : Scheme.{u}} (f : X ⟶ Y)
     refine hl.trans ((heq_of_eq ?_).trans hyF.symm)
     change (ofHom _ _ L _ _ _ ≫ ofHom _ _ L _ _ _) ≫ ofHom _ _ L _ _ _ =
       ofHom _ _ L _ _ _
-    refine (hthree _ _ _ _ _ _ _).trans (congrArg (ofHom _ _ L _ _) ?_)
+    refine (commonStage_ofHom_three l Ω X _ _ _ _ _ _ _).trans
+      (congrArg (ofHom _ _ L _ _) ?_)
     dsimp only [pullbackTensorAtCommonStage, er, Iso.trans_hom, Iso.symm_hom,
       Functor.mapIso_hom, Iso.prod_hom]
     exact representative_right_unit

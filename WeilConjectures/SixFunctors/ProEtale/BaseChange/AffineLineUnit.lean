@@ -92,7 +92,7 @@ theorem isIso_unit_affineLine_singleFunctor_tensorUnit :
   let e : (DerivedCategory.Plus.ι ⋙ D(ν^*(Y)[ModuleCat.{u + 1} Λ])).obj G ≅
       (DerivedCategory.singleFunctor _ 0).obj (𝟙_ _) :=
     ((ν^*(Y)[ModuleCat.{u + 1} Λ]).mapDerivedCategorySingleFunctor 0).app _ ≪≫
-      (DerivedCategory.singleFunctor _ 0).mapIso (comparisonUpperStarUnitIso Λ Y)
+      (DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso (comparisonUpperStarUnitIso Λ Y)
   exact (NatTrans.isIso_app_iff_of_iso _ e).1 this
 
 end ProEtale

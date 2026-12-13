@@ -55,12 +55,12 @@ restriction of `d` to every `t` whose point `(u₀, t ≫ g')` agrees with `(u�
 `S` vanishes. -/
 theorem Etale.exists_finset_stalkRestrict_eq_zero (sq : IsPullback g' f' f g)
     {Ω : Type u} [Field Ω] [IsAlgClosed Ω] (y' : Spec (.of Ω) ⟶ Y')
-    (c₀ : Nbhd (y' ≫ g)) [IsAffine c₀.1.left]
+    (c₀ : Nbhd (y' ≫ g)) [IsAffine c₀.obj.left]
     (G : Sheaf X'.smallEtaleTopology (ModuleCat.{u + 1} Λ))
     (d : ToType ((pointSmallEtale y').sheafFiber.obj ((f')_*[ModuleCat.{u + 1} Λ].obj G)))
     (t₀ : f'.GeometricFiber y')
     (hd : Etale.stalkRestrict (ModuleCat.{u + 1} Λ) f' y' t₀ G d = 0) :
-    ∃ S : Finset Γ(pullback c₀.1.hom f, ⊤), ∀ t : f'.GeometricFiber y',
+    ∃ S : Finset Γ(pullback c₀.obj.hom f, ⊤), ∀ t : f'.GeometricFiber y',
       (∀ b ∈ S, (basePt f c₀ (GeometricFiber.baseChangeEquiv sq y' t)).appTopPoint b =
         (basePt f c₀ (GeometricFiber.baseChangeEquiv sq y' t₀)).appTopPoint b) →
       Etale.stalkRestrict (ModuleCat.{u + 1} Λ) f' y' t G d = 0 := by
@@ -76,57 +76,57 @@ theorem Etale.exists_finset_stalkRestrict_eq_zero (sq : IsPullback g' f' f g)
   let k₁ : c ⟶ c₁ := h₂ ≫ IsCofiltered.minToLeft c₁ c₀'
   let k₀ : c ⟶ c₀' := h₂ ≫ IsCofiltered.minToRight c₁ c₀'
   -- the section over `c`, and its germs
-  let σ' : ToType (G.obj.obj (op (f'.Etale.obj c.1))) :=
+  let σ' : ToType (G.obj.obj (op (f'.Etale.obj c.obj))) :=
     ((f')_*[ModuleCat.{u + 1} Λ].obj G).obj.map k₁.val.op σ
-  have hgerm : (pointSmallEtale y').toPresheafFiber c₁.1 c₁.2
+  have hgerm : (pointSmallEtale y').toPresheafFiber c₁.obj c₁.val
       ((f')_*[ModuleCat.{u + 1} Λ].obj G).obj σ =
-      (pointSmallEtale y').toPresheafFiber c.1 c.2 ((f')_*[ModuleCat.{u + 1} Λ].obj G).obj
+      (pointSmallEtale y').toPresheafFiber c.obj c.val ((f')_*[ModuleCat.{u + 1} Λ].obj G).obj
         σ' := by
-    have h := (pointSmallEtale y').toPresheafFiber_w_apply k₁.val c.2
+    have h := (pointSmallEtale y').toPresheafFiber_w_apply k₁.val c.val
       ((f')_*[ModuleCat.{u + 1} Λ].obj G).obj σ
     rw [Functor.Elements.Hom.val, k₁.map_val] at h
     exact h.symm
   have hres (t : f'.GeometricFiber y') :
       Etale.stalkRestrict (ModuleCat.{u + 1} Λ) f' y' t G
-        ((pointSmallEtale y').toPresheafFiber c₁.1 c₁.2
+        ((pointSmallEtale y').toPresheafFiber c₁.obj c₁.val
           ((f')_*[ModuleCat.{u + 1} Λ].obj G).obj σ) = 0 ↔
       basePt f' c t default ∈ Etale.vanishingSet Λ G σ' := by
     rw [hgerm]
     have h : Etale.stalkRestrict (ModuleCat.{u + 1} Λ) f' y' t G
-        ((pointSmallEtale y').toPresheafFiber c.1 c.2 ((f')_*[ModuleCat.{u + 1} Λ].obj G).obj
+        ((pointSmallEtale y').toPresheafFiber c.obj c.val ((f')_*[ModuleCat.{u + 1} Λ].obj G).obj
           σ') =
-        (pointSmallEtale t.1).toPresheafFiber _ ((Etale.baseChangeNbhd f' y' t).obj c).2 G.obj
+        (pointSmallEtale t.val).toPresheafFiber _ ((Etale.baseChangeNbhd f' y' t).obj c).val G.obj
           σ' :=
       ConcreteCategory.congr_hom
         (Etale.toPresheafFiber_stalkRestrict (ModuleCat.{u + 1} Λ) f' y' t G c) σ'
     rw [h]
-    exact Etale.toPresheafFiber_eq_zero_iff_mem_vanishingSet Λ G σ' t.1 _
+    exact Etale.toPresheafFiber_eq_zero_iff_mem_vanishingSet Λ G σ' t.val _
   -- a basic open around `(v, t₀)` on which `σ'` vanishes
-  have : IsAffine ((𝟭 Scheme).obj c.1.left) := hc
-  have : IsAffine (pullback c.1.hom f') := isAffine_of_isAffineHom (pullback.fst c.1.hom f')
-  have : IsAffine ((𝟭 Scheme).obj c₀.1.left) := ‹IsAffine c₀.1.left›
-  have : IsAffine (pullback c₀.1.hom f) := isAffine_of_isAffineHom (pullback.fst c₀.1.hom f)
+  have : IsAffine ((𝟭 Scheme).obj c.obj.left) := hc
+  have : IsAffine (pullback c.obj.hom f') := isAffine_of_isAffineHom (pullback.fst c.obj.hom f')
+  have : IsAffine ((𝟭 Scheme).obj c₀.obj.left) := ‹IsAffine c₀.obj.left›
+  have : IsAffine (pullback c₀.obj.hom f) := isAffine_of_isAffineHom (pullback.fst c₀.obj.hom f)
   obtain ⟨_, ⟨h, rfl⟩, hx, hle⟩ :=
-    TopologicalSpace.Opens.isBasis_iff_nbhd.mp (isBasis_basicOpen (pullback c.1.hom f'))
+    TopologicalSpace.Opens.isBasis_iff_nbhd.mp (isBasis_basicOpen (pullback c.obj.hom f'))
       (U := ⟨_, Etale.isOpen_vanishingSet Λ G σ'⟩) ((hres t₀).1 hd)
   -- the square `V ×_{Y'} X' = V ×_{U₀} (U₀ ×_Y X)`
-  let κ : c.1.left ⟶ c₀.1.left := k₀.val.left ≫ pullback.fst c₀.1.hom g
-  have hκ : κ ≫ c₀.1.hom = c.1.hom ≫ g := by
+  let κ : c.obj.left ⟶ c₀.obj.left := k₀.val.left ≫ pullback.fst c₀.obj.hom g
+  have hκ : κ ≫ c₀.obj.hom = c.obj.hom ≫ g := by
     simp only [κ, Category.assoc, pullback.condition]
     rw [← Category.assoc]
     congr 1
     exact MorphismProperty.Over.w k₀.val
-  let ψ : pullback c.1.hom f' ⟶ pullback c₀.1.hom f :=
-    pullback.lift (pullback.fst c.1.hom f' ≫ κ) (pullback.snd c.1.hom f' ≫ g') (by
+  let ψ : pullback c.obj.hom f' ⟶ pullback c₀.obj.hom f :=
+    pullback.lift (pullback.fst c.obj.hom f' ≫ κ) (pullback.snd c.obj.hom f' ≫ g') (by
       rw [Category.assoc, hκ, ← Category.assoc, pullback.condition, Category.assoc,
         Category.assoc, sq.w])
-  have hs : IsPullback (ψ ≫ pullback.snd c₀.1.hom f) (pullback.fst c.1.hom f') f
-      (κ ≫ c₀.1.hom) := by
+  have hs : IsPullback (ψ ≫ pullback.snd c₀.obj.hom f) (pullback.fst c.obj.hom f') f
+      (κ ≫ c₀.obj.hom) := by
     rw [pullback.lift_snd, hκ]
-    exact (IsPullback.of_hasPullback c.1.hom f').flip.paste_horiz sq
-  have hP : IsPullback (pullback.fst c.1.hom f') ψ κ (pullback.fst c₀.1.hom f) :=
+    exact (IsPullback.of_hasPullback c.obj.hom f').flip.paste_horiz sq
+  have hP : IsPullback (pullback.fst c.obj.hom f') ψ κ (pullback.fst c₀.obj.hom f) :=
     (IsPullback.of_right hs (pullback.lift_fst _ _ _)
-      (IsPullback.of_hasPullback c₀.1.hom f).flip).flip
+      (IsPullback.of_hasPullback c₀.obj.hom f).flip).flip
   obtain ⟨S₁, S₂, hS⟩ :=
     Scheme.Hom.exists_finset_appTopPoint_eq_of_isPullback hP (Ω := Ω) h
   -- the points `(v, t)` map to the points `(u₀, t ≫ g')`
@@ -135,8 +135,8 @@ theorem Etale.exists_finset_stalkRestrict_eq_zero (sq : IsPullback g' f' f g)
     apply pullback.hom_ext
     · rw [Category.assoc, pullback.lift_fst, basePt_fst_assoc, basePt_fst]
       simp only [κ, ← Category.assoc]
-      rw [show c.2.left ≫ k₀.val.left = c₀'.2.left from
-        congrArg CategoryTheory.Over.Hom.left k₀.2]
+      rw [show c.val.left ≫ k₀.val.left = c₀'.val.left from
+        congrArg CategoryTheory.Over.Hom.left k₀.map_val]
       exact basePt_fst g c₀ ⟨y', rfl⟩
     · rw [Category.assoc, pullback.lift_snd, basePt_snd_assoc, basePt_snd,
         GeometricFiber.baseChangeEquiv_apply_coe]

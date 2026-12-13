@@ -229,26 +229,26 @@ private theorem freeSectionBasis_apply (U : X.Opens) (i : Fin (r + 1)) :
 
 private theorem affinePolynomialEquiv_exists_aux (V : X.affineOpens)
     (B : X.CommAlgebraSheaf) (hB : B = SymmetricAlgebraSheaf.algebra (freeModule X r)) :
-    ∃ e : MvPolynomial (Fin (r + 1)) Γ(X, V.1) ≃+* B.right.obj.obj (op V.1),
-      (∀ a : Γ(X, V.1), e (MvPolynomial.C a) = B.hom.hom.app (op V.1) a) ∧
+    ∃ e : MvPolynomial (Fin (r + 1)) Γ(X, V.val) ≃+* B.right.obj.obj (op V.val),
+      (∀ a : Γ(X, V.val), e (MvPolynomial.C a) = B.hom.hom.app (op V.val) a) ∧
       (∀ i : Fin (r + 1), e (MvPolynomial.X i) =
-        (eqToHom hB.symm).right.hom.app (op V.1) (generator X r V.1 i)) := by
+        (eqToHom hB.symm).right.hom.app (op V.val) (generator X r V.val i)) := by
   subst B
   have : (freeModule X r).IsQuasicoherent :=
     SheafOfModules.isQuasicoherent_free.{u, u, u} (R := X.ringCatSheaf) _
-  let e := (SymmetricAlgebra.equivMvPolynomial (freeSectionBasis X r V.1)).symm
-  let t := RingEquiv.ofBijective (SymmetricAlgebraSheaf.sectionMap (freeModule X r) (op V.1))
+  let e := (SymmetricAlgebra.equivMvPolynomial (freeSectionBasis X r V.val)).symm
+  let t := RingEquiv.ofBijective (SymmetricAlgebraSheaf.sectionMap (freeModule X r) (op V.val))
     ((quasiCoherentSymmetricAlgebra_affine_comparison X (freeModule X r)).2 V)
   refine ⟨e.toRingEquiv.trans t, ?_, ?_⟩
   · intro a
-    change SymmetricAlgebraSheaf.sectionMap (freeModule X r) (op V.1)
-      (e (algebraMap Γ(X, V.1) (MvPolynomial (Fin (r + 1)) Γ(X, V.1)) a)) = _
+    change SymmetricAlgebraSheaf.sectionMap (freeModule X r) (op V.val)
+      (e (algebraMap Γ(X, V.val) (MvPolynomial (Fin (r + 1)) Γ(X, V.val)) a)) = _
     rw [e.commutes]
     rfl
   · intro i
-    change SymmetricAlgebraSheaf.sectionMap (freeModule X r) (op V.1)
-      ((SymmetricAlgebra.equivMvPolynomial (freeSectionBasis X r V.1)).symm
-        (MvPolynomial.X i)) = generator X r V.1 i
+    change SymmetricAlgebraSheaf.sectionMap (freeModule X r) (op V.val)
+      ((SymmetricAlgebra.equivMvPolynomial (freeSectionBasis X r V.val)).symm
+        (MvPolynomial.X i)) = generator X r V.val i
     rw [SymmetricAlgebra.equivMvPolynomial_symm_X, freeSectionBasis_apply]
     rfl
 
@@ -338,42 +338,42 @@ private theorem directSumBasis_apply (U : X.Opens) (a : Σ n, monomials.{u} r n)
 set_option backward.isDefEq.respectTransparency.types false in
 private theorem monomialSum_bijective (V : X.affineOpens) :
     Function.Bijective
-      (DirectSum.toModule Γ(X, V.1) ℕ
-        ((SymmetricAlgebraSheaf.algebra (freeModule X r)).toModule.val.obj (op V.1))
-        (fun n ↦ ((monomialMap X r n).val.app (op V.1)).hom)) := by
+      (DirectSum.toModule Γ(X, V.val) ℕ
+        ((SymmetricAlgebraSheaf.algebra (freeModule X r)).toModule.val.obj (op V.val))
+        (fun n ↦ ((monomialMap X r n).val.app (op V.val)).hom)) := by
   classical
   obtain ⟨e, hC, hX⟩ := affinePolynomialEquiv_exists_aux X r V
     (SymmetricAlgebraSheaf.algebra (freeModule X r)) rfl
-  let L : MvPolynomial (Fin (r + 1)) Γ(X, V.1) ≃ₗ[Γ(X, V.1)]
-      (SymmetricAlgebraSheaf.algebra (freeModule X r)).toModule.val.obj (op V.1) :=
+  let L : MvPolynomial (Fin (r + 1)) Γ(X, V.val) ≃ₗ[Γ(X, V.val)]
+      (SymmetricAlgebraSheaf.algebra (freeModule X r)).toModule.val.obj (op V.val) :=
     { toEquiv := e.toEquiv
       map_add' := fun a b ↦ e.map_add a b
       map_smul' := by
         intro a q
         rw [Algebra.smul_def]
         change e (MvPolynomial.C a * q) =
-          (SymmetricAlgebraSheaf.algebra (freeModule X r)).hom.hom.app (op V.1) a * e q
+          (SymmetricAlgebraSheaf.algebra (freeModule X r)).hom.hom.app (op V.val) a * e q
         rw [map_mul, hC] }
-  let b := DFinsupp.basis (fun n ↦ monomialSectionBasis X r n V.1)
-  let c := (MvPolynomial.basisMonomials (Fin (r + 1)) Γ(X, V.1)).map L
+  let b := DFinsupp.basis (fun n ↦ monomialSectionBasis X r n V.val)
+  let c := (MvPolynomial.basisMonomials (Fin (r + 1)) Γ(X, V.val)).map L
   let E := b.equiv c (monomialIndexEquiv r)
-  have hE : DirectSum.toModule Γ(X, V.1) ℕ
-      ((SymmetricAlgebraSheaf.algebra (freeModule X r)).toModule.val.obj (op V.1))
-      (fun n ↦ ((monomialMap X r n).val.app (op V.1)).hom) = E.toLinearMap := by
+  have hE : DirectSum.toModule Γ(X, V.val) ℕ
+      ((SymmetricAlgebraSheaf.algebra (freeModule X r)).toModule.val.obj (op V.val))
+      (fun n ↦ ((monomialMap X r n).val.app (op V.val)).hom) = E.toLinearMap := by
     apply b.ext
     intro a
-    rw [LinearEquiv.coe_coe, Module.Basis.equiv_apply]
+    rw [LinearEquiv.coe_toLinearMap, Module.Basis.equiv_apply]
     change _ = c (monomialIndexEquiv r a)
     rw [directSumBasis_apply]
-    rw [← DirectSum.lof_eq_of Γ(X, V.1)]
+    rw [← DirectSum.lof_eq_of Γ(X, V.val)]
     erw [DirectSum.toModule_lof, monomialMap_basis]
-    change monomial X r a.1 a.2 V.1 =
+    change monomial X r a.1 a.2 V.val =
       e (MvPolynomial.monomial (Finsupp.equivFunOnFinite.symm a.2.down.val) 1)
     have hp : (∏ i : Fin (r + 1), (MvPolynomial.X i :
-        MvPolynomial (Fin (r + 1)) Γ(X, V.1)) ^ a.2.down.val i) =
+        MvPolynomial (Fin (r + 1)) Γ(X, V.val)) ^ a.2.down.val i) =
         MvPolynomial.monomial (Finsupp.equivFunOnFinite.symm a.2.down.val) 1 := by
       rw [MvPolynomial.prod_X_pow]
-      apply congrArg (fun d ↦ MvPolynomial.monomial d (1 : Γ(X, V.1)))
+      apply congrArg (fun d ↦ MvPolynomial.monomial d (1 : Γ(X, V.val)))
       ext i
       simp
     rw [← hp]
@@ -390,53 +390,53 @@ private theorem monomialCofan_isColimit : Nonempty (IsColimit (Cofan.mk
     SheafOfModules.free (R := X.ringCatSheaf) (monomials.{u} r n)
   let N : X.Modules := (SymmetricAlgebraSheaf.algebra (freeModule X r)).toModule
   let b : ∀ n, P n ⟶ N := monomialMap X r
-  let sumB (U : X.affineOpens) := DirectSum.toModule Γ(X, U.1) ℕ
-    (N.val.obj (op U.1)) (fun n ↦ ((b n).val.app (op U.1)).hom)
+  let sumB (U : X.affineOpens) := DirectSum.toModule Γ(X, U.val) ℕ
+    (N.val.obj (op U.val)) (fun n ↦ ((b n).val.app (op U.val)).hom)
   have hb (U : X.affineOpens) : Function.Bijective (sumB U) :=
     monomialSum_bijective X r U
   let e (U : X.affineOpens) := LinearEquiv.ofBijective (sumB U) (hb U)
   have hext (M : X.Modules) (f g : N ⟶ M)
       (hfg : ∀ d, b d ≫ f = b d ≫ g) : f = g := by
-    have haff (U : X.affineOpens) (z : N.val.obj (op U.1)) :
-        f.val.app (op U.1) z = g.val.app (op U.1) z := by
+    have haff (U : X.affineOpens) (z : N.val.obj (op U.val)) :
+        f.val.app (op U.val) z = g.val.app (op U.val) z := by
       obtain ⟨v, rfl⟩ := (hb U).surjective z
-      have h : (f.val.app (op U.1)).hom.comp (sumB U) =
-          (g.val.app (op U.1)).hom.comp (sumB U) := by
+      have h : (f.val.app (op U.val)).hom.comp (sumB U) =
+          (g.val.app (op U.val)).hom.comp (sumB U) := by
         apply DirectSum.linearMap_ext
         intro d
         apply LinearMap.ext
         intro a
         simp only [LinearMap.comp_apply, sumB, DirectSum.toModule_lof]
-        exact congrArg (fun k ↦ k.val.app (op U.1) a) (hfg d)
+        exact congrArg (fun k ↦ k.val.app (op U.val) a) (hfg d)
       exact LinearMap.congr_fun h v
     refine Scheme.Modules.hom_ext f g fun U ↦ ?_
     ext z
     refine TopCat.Sheaf.eq_of_locally_eq' ⟨M.presheaf, M.isSheaf⟩
-      (fun i : {V : X.affineOpens // V.1 ≤ U} ↦ i.1.1) U
-      (fun i ↦ homOfLE i.2) ?_ _ _ fun i ↦ ?_
+      (fun i : {V : X.affineOpens // V.val ≤ U} ↦ i.val.val) U
+      (fun i ↦ homOfLE i.property) ?_ _ _ fun i ↦ ?_
     · intro y hy
       obtain ⟨_, ⟨V, hV, rfl⟩, hyV, hVU⟩ :=
-        X.isBasis_affineOpens.exists_subset_of_mem_open hy U.2
+        X.isBasis_affineOpens.exists_subset_of_mem_open hy U.is_open'
       exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨⟨V, hV⟩, hVU⟩, hyV⟩
     · rw [← Scheme.Modules.Hom.app_presheaf_map, ← Scheme.Modules.Hom.app_presheaf_map]
-      exact haff i.1 _
+      exact haff i.val _
   have hexists (M : X.Modules) (c : ∀ d : ℕ, P d ⟶ M) :
       ∃ f : N ⟶ M, ∀ d, b d ≫ f = c d := by
-    let localMap (U : X.affineOpens) : N.val.obj (op U.1) →ₗ[Γ(X, U.1)]
-        M.val.obj (op U.1) :=
-      (DirectSum.toModule Γ(X, U.1) ℕ (M.val.obj (op U.1))
-        (fun d ↦ ((c d).val.app (op U.1)).hom)) ∘ₗ (e U).symm.toLinearMap
-    have localFac (U : X.affineOpens) (d : ℕ) (a : (P d).val.obj (op U.1)) :
-        localMap U ((b d).val.app (op U.1) a) = (c d).val.app (op U.1) a := by
-      have he : e U (DirectSum.lof Γ(X, U.1) ℕ
-          (fun d ↦ (P d).val.obj (op U.1)) d a) = (b d).val.app (op U.1) a :=
+    let localMap (U : X.affineOpens) : N.val.obj (op U.val) →ₗ[Γ(X, U.val)]
+        M.val.obj (op U.val) :=
+      (DirectSum.toModule Γ(X, U.val) ℕ (M.val.obj (op U.val))
+        (fun d ↦ ((c d).val.app (op U.val)).hom)) ∘ₗ (e U).symm.toLinearMap
+    have localFac (U : X.affineOpens) (d : ℕ) (a : (P d).val.obj (op U.val)) :
+        localMap U ((b d).val.app (op U.val) a) = (c d).val.app (op U.val) a := by
+      have he : e U (DirectSum.lof Γ(X, U.val) ℕ
+          (fun d ↦ (P d).val.obj (op U.val)) d a) = (b d).val.app (op U.val) a :=
         DirectSum.toModule_lof _ _ _
       rw [← he]
-      simp only [localMap, LinearMap.comp_apply, LinearEquiv.coe_coe,
+      simp only [localMap, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
         LinearEquiv.symm_apply_apply]
       exact DirectSum.toModule_lof _ _ _
-    have localNat (U V : X.affineOpens) (i : V.1 ⟶ U.1)
-        (z : N.val.obj (op U.1)) :
+    have localNat (U V : X.affineOpens) (i : V.val ⟶ U.val)
+        (z : N.val.obj (op U.val)) :
         M.presheaf.map i.op (localMap U z) =
           localMap V (N.presheaf.map i.op z) := by
       obtain ⟨v, rfl⟩ := (hb U).surjective z
@@ -444,12 +444,12 @@ private theorem monomialCofan_isColimit : Nonempty (IsColimit (Cofan.mk
       | zero => simp
       | of d a =>
         change M.presheaf.map i.op
-            (localMap U (sumB U (DirectSum.lof Γ(X, U.1) ℕ
-              (fun d ↦ (P d).val.obj (op U.1)) d a))) =
-          localMap V (N.presheaf.map i.op (sumB U (DirectSum.lof Γ(X, U.1) ℕ
-            (fun d ↦ (P d).val.obj (op U.1)) d a)))
-        have he : sumB U (DirectSum.lof Γ(X, U.1) ℕ
-            (fun d ↦ (P d).val.obj (op U.1)) d a) = (b d).val.app (op U.1) a :=
+            (localMap U (sumB U (DirectSum.lof Γ(X, U.val) ℕ
+              (fun d ↦ (P d).val.obj (op U.val)) d a))) =
+          localMap V (N.presheaf.map i.op (sumB U (DirectSum.lof Γ(X, U.val) ℕ
+            (fun d ↦ (P d).val.obj (op U.val)) d a)))
+        have he : sumB U (DirectSum.lof Γ(X, U.val) ℕ
+            (fun d ↦ (P d).val.obj (op U.val)) d a) = (b d).val.app (op U.val) a :=
           DirectSum.toModule_lof _ _ _
         simp only [he, localFac]
         have hcn := PresheafOfModules.naturality_apply (c d).val i.op a
@@ -458,60 +458,60 @@ private theorem monomialCofan_isColimit : Nonempty (IsColimit (Cofan.mk
           (congrArg (localMap V) hbn))
       | add v w hv hw => simp only [map_add, hv, hw]
     have hbasis : TopologicalSpace.Opens.IsBasis
-        (Set.range (fun U : X.affineOpens ↦ U.1)) := by
+        (Set.range (fun U : X.affineOpens ↦ U.val)) := by
       simpa only [Subtype.range_coe] using X.isBasis_affineOpens
-    let alpha : (CategoryTheory.inducedFunctor (fun U : X.affineOpens ↦ U.1)).op ⋙
+    let alpha : (CategoryTheory.inducedFunctor (fun U : X.affineOpens ↦ U.val)).op ⋙
         N.presheaf ⟶
-        (CategoryTheory.inducedFunctor (fun U : X.affineOpens ↦ U.1)).op ⋙ M.presheaf :=
+        (CategoryTheory.inducedFunctor (fun U : X.affineOpens ↦ U.val)).op ⋙ M.presheaf :=
       { app := fun U ↦ AddCommGrpCat.ofHom (localMap U.unop).toAddMonoidHom
         naturality := by
           intro U V i
           ext z
           exact (localNat U.unop V.unop
-            ((CategoryTheory.inducedFunctor (fun U : X.affineOpens ↦ U.1)).map i.unop) z).symm }
+            ((CategoryTheory.inducedFunctor (fun U : X.affineOpens ↦ U.val)).map i.unop) z).symm }
     let f := TopCat.Sheaf.restrictHomEquivHom N.presheaf ⟨M.presheaf, M.isSheaf⟩
       hbasis alpha
-    have fAffine (U : X.affineOpens) (z : N.val.obj (op U.1)) :
-        f.app (op U.1) z = localMap U z := by
+    have fAffine (U : X.affineOpens) (z : N.val.obj (op U.val)) :
+        f.app (op U.val) z = localMap U z := by
       change (TopCat.Sheaf.restrictHomEquivHom N.presheaf
-        ⟨M.presheaf, M.isSheaf⟩ hbasis alpha).app (op U.1) z = _
+        ⟨M.presheaf, M.isSheaf⟩ hbasis alpha).app (op U.val) z = _
       rw [TopCat.Sheaf.extend_hom_app]
       rfl
     have fLinear (U : X.Opensᵒᵖ) (a : X.ringCatSheaf.obj.obj U) (z : N.val.obj U) :
         f.app U (a • z) = a • (show M.val.obj U from f.app U z) := by
       refine TopCat.Sheaf.eq_of_locally_eq' ⟨M.presheaf, M.isSheaf⟩
-        (fun i : {V : X.affineOpens // V.1 ≤ U.unop} ↦ i.1.1) U.unop
-        (fun i ↦ homOfLE i.2) ?_ _ _ fun i ↦ ?_
+        (fun i : {V : X.affineOpens // V.val ≤ U.unop} ↦ i.val.val) U.unop
+        (fun i ↦ homOfLE i.property) ?_ _ _ fun i ↦ ?_
       · intro y hy
         obtain ⟨_, ⟨V, hV, rfl⟩, hyV, hVU⟩ :=
-          X.isBasis_affineOpens.exists_subset_of_mem_open hy U.unop.2
+          X.isBasis_affineOpens.exists_subset_of_mem_open hy U.unop.is_open'
         exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨⟨V, hV⟩, hVU⟩, hyV⟩
       · have hf (z : N.val.obj U) :
-            M.presheaf.map (homOfLE i.2).op (f.app U z) =
-              f.app (op i.1.1) (N.presheaf.map (homOfLE i.2).op z) :=
-          (ConcreteCategory.congr_hom (f.naturality (homOfLE i.2).op) z).symm
+            M.presheaf.map (homOfLE i.property).op (f.app U z) =
+              f.app (op i.val.val) (N.presheaf.map (homOfLE i.property).op z) :=
+          (ConcreteCategory.congr_hom (f.naturality (homOfLE i.property).op) z).symm
         rw [hf]
-        change f.app (op i.1.1) (N.val.map (homOfLE i.2).op (a • z)) =
-          M.val.map (homOfLE i.2).op (a • (show M.val.obj U from f.app U z))
-        have hf' : M.val.map (homOfLE i.2).op
+        change f.app (op i.val.val) (N.val.map (homOfLE i.property).op (a • z)) =
+          M.val.map (homOfLE i.property).op (a • (show M.val.obj U from f.app U z))
+        have hf' : M.val.map (homOfLE i.property).op
             (show M.val.obj U from f.app U z) =
-              f.app (op i.1.1) (N.val.map (homOfLE i.2).op z) := hf z
+              f.app (op i.val.val) (N.val.map (homOfLE i.property).op z) := hf z
         rw [N.val.map_smul, M.val.map_smul, hf', fAffine, fAffine]
-        exact (localMap i.1).map_smul _ _
+        exact (localMap i.val).map_smul _ _
     let fm : N ⟶ M := ⟨PresheafOfModules.homMk f fLinear⟩
     refine ⟨fm, ?_⟩
     intro d
     refine Scheme.Modules.hom_ext (b d ≫ fm) (c d) fun U ↦ ?_
     ext z
     refine TopCat.Sheaf.eq_of_locally_eq' ⟨M.presheaf, M.isSheaf⟩
-      (fun i : {V : X.affineOpens // V.1 ≤ U} ↦ i.1.1) U
-      (fun i ↦ homOfLE i.2) ?_ _ _ fun i ↦ ?_
+      (fun i : {V : X.affineOpens // V.val ≤ U} ↦ i.val.val) U
+      (fun i ↦ homOfLE i.property) ?_ _ _ fun i ↦ ?_
     · intro y hy
       obtain ⟨_, ⟨V, hV, rfl⟩, hyV, hVU⟩ :=
-        X.isBasis_affineOpens.exists_subset_of_mem_open hy U.2
+        X.isBasis_affineOpens.exists_subset_of_mem_open hy U.is_open'
       exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨⟨V, hV⟩, hVU⟩, hyV⟩
     · rw [← Scheme.Modules.Hom.app_presheaf_map, ← Scheme.Modules.Hom.app_presheaf_map]
-      change f.app (op i.1.1) ((b d).val.app (op i.1.1) _) = (c d).val.app (op i.1.1) _
+      change f.app (op i.val.val) ((b d).val.app (op i.val.val) _) = (c d).val.app (op i.val.val) _
       rw [fAffine, localFac]
   let desc (t : Cofan P) := Classical.choose (hexists t.pt t.inj)
   have hfac (t : Cofan P) (d : ℕ) : (Cofan.mk N b).inj d ≫ desc t = t.inj d :=
@@ -770,16 +770,16 @@ theorem algebra_eq : (algebra X r).algebra.obj =
 
 /-- The coordinate section in the actual graded section ring used for local Proj. -/
 def coordinate (V : X.affineOpens) (i : Fin (r + 1)) : (algebra X r).sections V :=
-  (eqToHom (algebra_eq X r).symm).right.hom.app (op V.1) (generator X r V.1 i)
+  (eqToHom (algebra_eq X r).symm).right.hom.app (op V.val) (generator X r V.val i)
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- On an affine base the polynomial identification is uniquely determined by its
 coefficients and its ordered degree-one generators. -/
 theorem existsUnique_affinePolynomialEquiv (V : X.affineOpens) :
-    ∃! e : MvPolynomial (Fin (r + 1)) (X.presheaf.obj (op V.1)) ≃+*
+    ∃! e : MvPolynomial (Fin (r + 1)) (X.presheaf.obj (op V.val)) ≃+*
         (algebra X r).sections V,
-      (∀ a : X.presheaf.obj (op V.1),
-        e (MvPolynomial.C a) = (algebra X r).algebra.obj.hom.hom.app (op V.1) a) ∧
+      (∀ a : X.presheaf.obj (op V.val),
+        e (MvPolynomial.C a) = (algebra X r).algebra.obj.hom.hom.app (op V.val) a) ∧
       (∀ i : Fin (r + 1), e (MvPolynomial.X i) = coordinate X r V i) := by
   obtain ⟨e, he⟩ := affinePolynomialEquiv_exists_aux X r V
     (algebra X r).algebra.obj (algebra_eq X r)
@@ -792,12 +792,12 @@ theorem existsUnique_affinePolynomialEquiv (V : X.affineOpens) :
 
 /-- The canonical polynomial identification, preserving coefficients and coordinates. -/
 def affinePolynomialEquiv (V : X.affineOpens) :
-    MvPolynomial (Fin (r + 1)) (X.presheaf.obj (op V.1)) ≃+* (algebra X r).sections V :=
+    MvPolynomial (Fin (r + 1)) (X.presheaf.obj (op V.val)) ≃+* (algebra X r).sections V :=
   (existsUnique_affinePolynomialEquiv X r V).exists.choose
 
-private theorem affinePolynomialEquiv_C (V : X.affineOpens) (a : Γ(X, V.1)) :
+private theorem affinePolynomialEquiv_C (V : X.affineOpens) (a : Γ(X, V.val)) :
     affinePolynomialEquiv X r V (MvPolynomial.C a) =
-      (algebra X r).algebra.obj.hom.hom.app (op V.1) a :=
+      (algebra X r).algebra.obj.hom.hom.app (op V.val) a :=
   (existsUnique_affinePolynomialEquiv X r V).exists.choose_spec.1 a
 
 private theorem affinePolynomialEquiv_X (V : X.affineOpens) (i : Fin (r + 1)) :
@@ -834,10 +834,10 @@ private theorem homogeneous_range_aux
 
 set_option backward.isDefEq.respectTransparency.types false in
 private theorem polynomial_monomial_span (V : X.affineOpens) (n : ℕ) :
-    MvPolynomial.homogeneousSubmodule (Fin (r + 1)) Γ(X, V.1) n =
-      Submodule.span Γ(X, V.1) (Set.range fun a : monomials.{u} r n ↦
+    MvPolynomial.homogeneousSubmodule (Fin (r + 1)) Γ(X, V.val) n =
+      Submodule.span Γ(X, V.val) (Set.range fun a : monomials.{u} r n ↦
         ∏ i : Fin (r + 1), (MvPolynomial.X i : MvPolynomial (Fin (r + 1))
-          Γ(X, V.1)) ^ a.down.val i) := by
+          Γ(X, V.val)) ^ a.down.val i) := by
   classical
   rw [MvPolynomial.homogeneousSubmodule_eq_finsupp_supported,
     AddMonoidAlgebra.supported_eq_span_single]
@@ -847,9 +847,9 @@ private theorem polynomial_monomial_span (V : X.affineOpens) (n : ℕ) :
   · rintro ⟨d, hd, rfl⟩
     refine ⟨⟨⟨d, (Finsupp.degree_eq_sum d).symm.trans hd⟩⟩, ?_⟩
     change ∏ i : Fin (r + 1), (MvPolynomial.X i : MvPolynomial (Fin (r + 1))
-      Γ(X, V.1)) ^ d i = MvPolynomial.monomial d 1
+      Γ(X, V.val)) ^ d i = MvPolynomial.monomial d 1
     rw [MvPolynomial.prod_X_pow]
-    apply congrArg (fun d ↦ MvPolynomial.monomial d (1 : Γ(X, V.1)))
+    apply congrArg (fun d ↦ MvPolynomial.monomial d (1 : Γ(X, V.val)))
     ext i
     simp
   · rintro ⟨a, rfl⟩
@@ -859,55 +859,55 @@ private theorem polynomial_monomial_span (V : X.affineOpens) (n : ℕ) :
       rw [Finsupp.degree_eq_sum]
       exact a.down.property
     · change MvPolynomial.monomial d 1 = ∏ i : Fin (r + 1),
-        (MvPolynomial.X i : MvPolynomial (Fin (r + 1)) Γ(X, V.1)) ^ a.down.val i
+        (MvPolynomial.X i : MvPolynomial (Fin (r + 1)) Γ(X, V.val)) ^ a.down.val i
       rw [MvPolynomial.prod_X_pow]
-      apply congrArg (fun d ↦ MvPolynomial.monomial d (1 : Γ(X, V.1)))
+      apply congrArg (fun d ↦ MvPolynomial.monomial d (1 : Γ(X, V.val)))
       ext i
       simp [d]
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Symmetric degree is polynomial total degree in the standard coordinates. -/
 theorem affinePolynomial_homogeneous (V : X.affineOpens) (n : ℕ)
-    (p : MvPolynomial (Fin (r + 1)) (X.presheaf.obj (op V.1))) :
+    (p : MvPolynomial (Fin (r + 1)) (X.presheaf.obj (op V.val))) :
     affinePolynomialEquiv X r V p ∈ (algebra X r).sectionGrade V n ↔
       p ∈ MvPolynomial.homogeneousSubmodule (Fin (r + 1))
-        (X.presheaf.obj (op V.1)) n := by
+        (X.presheaf.obj (op V.val)) n := by
   classical
-  let L : MvPolynomial (Fin (r + 1)) Γ(X, V.1) ≃ₗ[Γ(X, V.1)]
-      (algebra X r).algebra.obj.toModule.val.obj (op V.1) :=
+  let L : MvPolynomial (Fin (r + 1)) Γ(X, V.val) ≃ₗ[Γ(X, V.val)]
+      (algebra X r).algebra.obj.toModule.val.obj (op V.val) :=
     { toEquiv := (affinePolynomialEquiv X r V).toEquiv
       map_add' := fun a b ↦ (affinePolynomialEquiv X r V).map_add a b
       map_smul' := by
         intro a q
         rw [Algebra.smul_def]
         change affinePolynomialEquiv X r V (MvPolynomial.C a * q) =
-          (algebra X r).algebra.obj.hom.hom.app (op V.1) a *
+          (algebra X r).algebra.obj.hom.hom.app (op V.val) a *
             affinePolynomialEquiv X r V q
         rw [map_mul, affinePolynomialEquiv_C] }
   have hs := (existsUnique_symmetricInput X r).exists.choose_spec
   have hr := homogeneous_range_aux X r (algebra X r).algebra.obj
     ((algebra X r).piece n)
     (Sigma.ι (algebra X r).piece n ≫ (algebra X r).decomposition.hom)
-    hs.1 n (congrFun hs.2.1 n) (hs.2.2 n) V.1
+    hs.1 n (congrFun hs.2.1 n) (hs.2.2 n) V.val
   have hm (a : monomials.{u} r n) :
       L (∏ i : Fin (r + 1), (MvPolynomial.X i :
-        MvPolynomial (Fin (r + 1)) Γ(X, V.1)) ^ a.down.val i) =
-      (eqToHom hs.1.symm).right.hom.app (op V.1) (monomial X r n a V.1) := by
+        MvPolynomial (Fin (r + 1)) Γ(X, V.val)) ^ a.down.val i) =
+      (eqToHom hs.1.symm).right.hom.app (op V.val) (monomial X r n a V.val) := by
     change affinePolynomialEquiv X r V _ = _
     simp only [map_prod, map_pow, affinePolynomialEquiv_X, monomial, coordinate]
     rfl
   have he : LinearMap.range
       ((Sigma.ι (algebra X r).piece n ≫ (algebra X r).decomposition.hom).val.app
-        (op V.1)).hom =
-      (MvPolynomial.homogeneousSubmodule (Fin (r + 1)) Γ(X, V.1) n).map
+        (op V.val)).hom =
+      (MvPolynomial.homogeneousSubmodule (Fin (r + 1)) Γ(X, V.val) n).map
         L.toLinearMap := by
     rw [hr, polynomial_monomial_span, Submodule.map_span, ← Set.range_comp]
-    apply congrArg (Submodule.span Γ(X, V.1))
+    apply congrArg (Submodule.span Γ(X, V.val))
     apply congrArg Set.range
     exact funext (fun a ↦ (hm a).symm)
   change L p ∈ LinearMap.range
     ((Sigma.ι (algebra X r).piece n ≫ (algebra X r).decomposition.hom).val.app
-      (op V.1)).hom ↔ p ∈ MvPolynomial.homogeneousSubmodule (Fin (r + 1)) Γ(X, V.1) n
+      (op V.val)).hom ↔ p ∈ MvPolynomial.homogeneousSubmodule (Fin (r + 1)) Γ(X, V.val) n
   rw [he]
   constructor
   · rintro ⟨q, hq, hqp⟩
@@ -924,7 +924,7 @@ def localStandardOpen (V : X.affineOpens) (i : Fin (r + 1)) :
 There is no independent choice of opens or charts. -/
 def standardOpen (i : Fin (r + 1)) : (scheme X r).Opens :=
   ⨆ V : X.affineOpens,
-    ((π X r ⁻¹ᵁ V.1).ι.opensFunctor.obj
+    ((π X r ⁻¹ᵁ V.val).ι.opensFunctor.obj
       ((TopologicalSpace.Opens.map ((construction X r).restrictionIso V).hom.base).obj
         (localStandardOpen X r V i)))
 
@@ -933,10 +933,10 @@ private theorem coordinate_restriction {V W : X.affineOpens} (h : W ≤ V)
     (algebra X r).restriction h (coordinate X r V i) = coordinate X r W i := by
   let t := (eqToHom (algebra_eq X r).symm).right.hom
   have ht := CategoryTheory.congr_fun (t.naturality (homOfLE (X := X.Opens) h).op)
-    (generator X r V.1 i)
-  change t.app (op W.1)
+    (generator X r V.val i)
+  change t.app (op W.val)
       ((SymmetricAlgebraSheaf.algebra (freeModule X r)).right.obj.map (homOfLE (X := X.Opens) h).op
-        (generator X r V.1 i)) =
+        (generator X r V.val i)) =
     (algebra X r).restriction h (coordinate X r V i) at ht
   rw [generator_restriction] at ht
   exact ht.symm
@@ -960,24 +960,24 @@ private theorem localStandardOpen_compat {V W : X.affineOpens} (h : W ≤ V)
 /-- The global standard open restricts to the specified local standard open on every
 affine base. The chart map is therefore the inherited relative-Proj chart map. -/
 theorem standardOpen_restrict (V : X.affineOpens) (i : Fin (r + 1)) :
-    (TopologicalSpace.Opens.map (π X r ⁻¹ᵁ V.1).ι.base).obj (standardOpen X r i) =
+    (TopologicalSpace.Opens.map (π X r ⁻¹ᵁ V.val).ι.base).obj (standardOpen X r i) =
       (TopologicalSpace.Opens.map ((construction X r).restrictionIso V).hom.base).obj
         (localStandardOpen X r V i) := by
   ext x
-  change x.1 ∈ standardOpen X r i ↔
+  change x.val ∈ standardOpen X r i ↔
     x ∈ ((construction X r).restrictionIso V).hom ⁻¹ᵁ localStandardOpen X r V i
   constructor
   · intro hx
     obtain ⟨W, hW⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
     obtain ⟨y, hy, hyx⟩ := hW
     obtain ⟨Z, hZ, hxZ, hZVW⟩ := exists_isAffineOpen_mem_and_subset
-      (show (π X r) x.1 ∈ V.1 ⊓ W.1 from ⟨x.2, by
+      (show (π X r) x.val ∈ V.val ⊓ W.val from ⟨x.property, by
         rw [← hyx]
-        exact y.2⟩)
+        exact y.property⟩)
     let Z' : X.affineOpens := ⟨Z, hZ⟩
     have hZV : Z' ≤ V := fun z hz ↦ (hZVW hz).1
     have hZW : Z' ≤ W := fun z hz ↦ (hZVW hz).2
-    let z : (π X r ⁻¹ᵁ Z).toScheme := ⟨x.1, hxZ⟩
+    let z : (π X r ⁻¹ᵁ Z).toScheme := ⟨x.val, hxZ⟩
     have hzy : (scheme X r).homOfLE ((π X r).preimage_mono hZW) z = y := by
       apply Subtype.ext
       rw [Scheme.homOfLE_apply]

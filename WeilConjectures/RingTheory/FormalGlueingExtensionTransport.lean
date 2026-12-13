@@ -72,7 +72,7 @@ private theorem factor_transport {R : Type u} {S : Type v}
     obtain ⟨x, hx⟩ := (A.alpha i).surjective z
     refine ⟨x, (B.alpha i).injective ?_⟩
     have h := LinearMap.congr_fun (F.prime_compat i) x
-    simpa only [LinearMap.comp_apply, LinearEquiv.coe_coe, hx, hz] using h
+    simpa only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hx, hz] using h
   let Φ : B ⟶ X :=
     { prime := p.toLinearMap
       chart := c
@@ -94,7 +94,7 @@ private theorem factor_transport {R : Type u} {S : Type v}
         have hlx := LinearMap.congr_fun hl x
         have hrx := LinearMap.congr_fun hr ((A.alpha i) x)
         dsimp only [LinearMap.comp_apply] at h hF hlx hrx ⊢
-        simp only [LinearEquiv.coe_coe] at h hF hrx ⊢
+        simp only [LinearEquiv.coe_toLinearMap] at h hF hrx ⊢
         rw [hlx, hF, hrx]
         exact h
       chart_compat := by
@@ -113,7 +113,7 @@ private theorem factor_transport {R : Type u} {S : Type v}
         have hix := LinearMap.congr_fun hi x
         have hkx := LinearMap.congr_fun hk ((A.alpha_overlap i k) x)
         dsimp only [LinearMap.comp_apply] at h hF hix hkx ⊢
-        simp only [LinearEquiv.coe_coe] at h hF hkx ⊢
+        simp only [LinearEquiv.coe_toLinearMap] at h hF hkx ⊢
         rw [hix, hF, hkx]
         exact h }
   exact ⟨Φ, p.bijective, fun i ↦ (hψ i).comp (e i).symm.bijective⟩

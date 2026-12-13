@@ -439,7 +439,9 @@ private theorem constantModelIso [IsIso φ]
     (H ⋙ S).mapDerivedCategory.mapIso
       ((eUnit.app (DerivedCategory.Q.obj (finiteModelConstantComplex X B P))).symm) ≪≫
     (H ⋙ S).mapDerivedCategoryFactors.app (finiteModelConstantComplex X B P) ≪≫
-      DerivedCategory.Q.mapIso ((NatIso.mapHomologicalComplex e (.up ℤ)).app Pu)⟩
+      (DerivedCategory.Q (C := Sheaf (ProEt.topology W.left)
+        (ModuleCat.{t + 1} (ULift.{t + 1} B)))).mapIso
+          ((NatIso.mapHomologicalComplex e (.up ℤ)).app Pu)⟩
 
 end Coordinates
 
@@ -507,7 +509,7 @@ theorem finiteCoefficient_slice_model_transport
     N.mapDerivedCategory.mapIso eP ≪≫
       N.mapDerivedCategoryFactors.app
         (((constantSheaf W.left.smallEtaleTopology A).mapHomologicalComplex (.up ℤ)).obj Pu) ≪≫
-      DerivedCategory.Q.mapIso
+      (DerivedCategory.Q (C := Sheaf (ProEt.topology W.left) A)).mapIso
         ((NatIso.mapHomologicalComplex
           (constantSheafCompComparisonUpperStarIso A W.left) (.up ℤ)).app Pu)
   obtain ⟨eModel⟩ := SliceModelTransportProof.constantModelIso X B R φ W P

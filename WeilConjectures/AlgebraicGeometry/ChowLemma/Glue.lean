@@ -202,7 +202,7 @@ lemma le_preimage_modificationMap (i : ι) :
   have h : (modificationMap M).base
       (((ChowGraph M).homOfLE (le_iSup (projPreimage M) i)).base y) ∈ U i := by
     rw [← Scheme.Hom.comp_apply, homOfLE_modificationMap, Scheme.Hom.comp_apply]
-    exact ((projRestrict M i).base y).2
+    exact ((projRestrict M i).base y).property
   exact h
 
 /-- Under the identification of `Vᵢ` with an open subscheme of `X'`, the inclusion of `Vᵢ`

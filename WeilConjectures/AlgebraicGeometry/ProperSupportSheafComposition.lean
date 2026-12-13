@@ -155,6 +155,148 @@ private theorem support_squareUpperStarIso {Λ : Type (u + 1)} [CommRing Λ]
     support_upperStarComp_hom a f (f' ≫ b) sq.w.symm]
   simp only [Category.assoc]
 
+/-- Base change of proper-support functors is compatible with their composition. -/
+private theorem support_baseChange_comp {Λ : Type (u + 1)} [CommRing Λ]
+    (L : ∀ {X Y : Scheme.{u}} (f : X ⟶ Y) [IsSeparated f] [LocallyOfFiniteType f],
+      Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ) ⥤
+        Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))
+    (ι : ∀ {X Y : Scheme.{u}} (f : X ⟶ Y) [IsSeparated f] [LocallyOfFiniteType f],
+      L f ⟶ lowerStar (ModuleCat.{u + 1} Λ) f)
+    (hi : ∀ {X Y : Scheme.{u}} (f : X ⟶ Y) [IsSeparated f] [LocallyOfFiniteType f]
+      (F : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) (V : Y.Etale),
+      Function.Injective (((ι f).app F).hom.app (op V)))
+    (c : ∀ (X Y Z : Scheme.{u}) (f : X ⟶ Y) (g : Y ⟶ Z)
+      [IsSeparated f] [LocallyOfFiniteType f] [IsSeparated g] [LocallyOfFiniteType g],
+      L f ⋙ L g ≅ L (f ≫ g))
+    (hc : ∀ (X Y Z : Scheme.{u}) (f : X ⟶ Y) (g : Y ⟶ Z)
+      [IsSeparated f] [LocallyOfFiniteType f] [IsSeparated g] [LocallyOfFiniteType g],
+      (c X Y Z f g).hom ≫ ι (f ≫ g) =
+        Functor.whiskerLeft (L f) (ι g) ≫
+          Functor.whiskerRight (ι f) (lowerStar (ModuleCat.{u + 1} Λ) g) ≫
+          (lowerStarComp (ModuleCat.{u + 1} Λ) f g).hom)
+    (e : ∀ (X Y X' Y' : Scheme.{u}) (f : X ⟶ Y) (a : X' ⟶ X)
+      (b : Y' ⟶ Y) (f' : X' ⟶ Y') [IsSeparated f] [LocallyOfFiniteType f]
+      [IsSeparated f'] [LocallyOfFiniteType f'] (_sq : IsPullback a f' f b),
+      L f ⋙ upperStar (ModuleCat.{u + 1} Λ) b ≅ upperStar (ModuleCat.{u + 1} Λ) a ⋙ L f')
+    (he : ∀ (X Y X' Y' : Scheme.{u}) (f : X ⟶ Y) (a : X' ⟶ X)
+      (b : Y' ⟶ Y) (f' : X' ⟶ Y') [IsSeparated f] [LocallyOfFiniteType f]
+      [IsSeparated f'] [LocallyOfFiniteType f'] (sq : IsPullback a f' f b),
+      (e X Y X' Y' f a b f' sq).hom ≫
+          Functor.whiskerLeft (upperStar (ModuleCat.{u + 1} Λ) a) (ι f') =
+        Functor.whiskerRight (ι f) (upperStar (ModuleCat.{u + 1} Λ) b) ≫
+          baseChangeMap (ModuleCat.{u + 1} Λ) sq.toCommSq)
+    {X Y Z X' Y' Z' : Scheme.{u}}
+    (f : X ⟶ Y) (g : Y ⟶ Z) (f' : X' ⟶ Y') (g' : Y' ⟶ Z')
+    (a : Z' ⟶ Z) (b : Y' ⟶ Y) (d : X' ⟶ X)
+    [IsSeparated f] [LocallyOfFiniteType f] [IsSeparated g] [LocallyOfFiniteType g]
+    [IsSeparated f'] [LocallyOfFiniteType f'] [IsSeparated g'] [LocallyOfFiniteType g']
+    (sf : IsPullback d f' f b) (sg : IsPullback b g' g a)
+    (sfg : IsPullback d (f' ≫ g') (f ≫ g) a)
+    (F : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :
+    (upperStar (ModuleCat.{u + 1} Λ) a).map ((c X Y Z f g).hom.app F) ≫
+        (e X Z X' Z' (f ≫ g) d a (f' ≫ g') sfg).hom.app F =
+      (e Y Z Y' Z' g b a g' sg).hom.app ((L f).obj F) ≫
+        (L g').map ((e X Y X' Y' f d b f' sf).hom.app F) ≫
+        (c X' Y' Z' f' g').hom.app
+          ((upperStar (ModuleCat.{u + 1} Λ) d).obj F) := by
+  have hcf := NatTrans.congr_app (hc X Y Z f g) F
+  have hcf' := NatTrans.congr_app (hc X' Y' Z' f' g')
+    ((upperStar (ModuleCat.{u + 1} Λ) d).obj F)
+  have hef := NatTrans.congr_app (he X Y X' Y' f d b f' sf) F
+  have heg := NatTrans.congr_app (he Y Z Y' Z' g b a g' sg) ((L f).obj F)
+  have hefg := NatTrans.congr_app
+    (he X Z X' Z' (f ≫ g) d a (f' ≫ g') sfg) F
+  simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app]
+    at hcf hcf' hef heg hefg
+  have hp :
+      (upperStar (ModuleCat.{u + 1} Λ) a).map
+          ((lowerStarComp (ModuleCat.{u + 1} Λ) f g).hom.app F) ≫
+        (baseChangeMap (ModuleCat.{u + 1} Λ) sfg.toCommSq).app F =
+      (baseChangeMap (ModuleCat.{u + 1} Λ) sg.toCommSq).app
+          ((lowerStar (ModuleCat.{u + 1} Λ) f).obj F) ≫
+        (lowerStar (ModuleCat.{u + 1} Λ) g').map
+          ((baseChangeMap (ModuleCat.{u + 1} Λ) sf.toCommSq).app F) ≫
+        (lowerStarComp (ModuleCat.{u + 1} Λ) f' g').hom.app
+          ((upperStar (ModuleCat.{u + 1} Λ) d).obj F) := by
+    rw [baseChangeMap_paste_vert_app (ModuleCat.{u + 1} Λ)
+      sf.toCommSq sg.toCommSq sfg.toCommSq F]
+    simp only [← Category.assoc, ← Functor.map_comp, Iso.hom_inv_id_app]
+    dsimp only [Functor.comp_obj]
+    rw [CategoryTheory.Functor.map_id, Category.id_comp]
+  apply support_cancel ((ι (f' ≫ g')).app
+    ((upperStar (ModuleCat.{u + 1} Λ) d).obj F))
+    (hi (f' ≫ g') ((upperStar (ModuleCat.{u + 1} Λ) d).obj F))
+  calc
+    _ = (upperStar (ModuleCat.{u + 1} Λ) a).map
+        ((c X Y Z f g).hom.app F ≫ (ι (f ≫ g)).app F) ≫
+        (baseChangeMap (ModuleCat.{u + 1} Λ) sfg.toCommSq).app F := by
+      rw [Category.assoc, hefg, ← Category.assoc, ← Functor.map_comp]
+    _ = (upperStar (ModuleCat.{u + 1} Λ) a).map
+        ((ι g).app ((L f).obj F)) ≫
+        (upperStar (ModuleCat.{u + 1} Λ) a).map
+          ((lowerStar (ModuleCat.{u + 1} Λ) g).map ((ι f).app F)) ≫
+        (baseChangeMap (ModuleCat.{u + 1} Λ) sg.toCommSq).app
+          ((lowerStar (ModuleCat.{u + 1} Λ) f).obj F) ≫
+        (lowerStar (ModuleCat.{u + 1} Λ) g').map
+          ((baseChangeMap (ModuleCat.{u + 1} Λ) sf.toCommSq).app F) ≫
+        (lowerStarComp (ModuleCat.{u + 1} Λ) f' g').hom.app
+          ((upperStar (ModuleCat.{u + 1} Λ) d).obj F) := by
+      rw [hcf]
+      simp only [Functor.map_comp, Category.assoc]
+      rw [hp]
+    _ = (upperStar (ModuleCat.{u + 1} Λ) a).map
+        ((ι g).app ((L f).obj F)) ≫
+        (baseChangeMap (ModuleCat.{u + 1} Λ) sg.toCommSq).app ((L f).obj F) ≫
+        (lowerStar (ModuleCat.{u + 1} Λ) g').map
+          ((upperStar (ModuleCat.{u + 1} Λ) b).map ((ι f).app F)) ≫
+        (lowerStar (ModuleCat.{u + 1} Λ) g').map
+          ((baseChangeMap (ModuleCat.{u + 1} Λ) sf.toCommSq).app F) ≫
+        (lowerStarComp (ModuleCat.{u + 1} Λ) f' g').hom.app
+          ((upperStar (ModuleCat.{u + 1} Λ) d).obj F) := by
+      have hn := (baseChangeMap (ModuleCat.{u + 1} Λ) sg.toCommSq).naturality
+        ((ι f).app F)
+      simpa only [Functor.comp_map, Category.assoc] using
+        congrArg (fun k => (upperStar (ModuleCat.{u + 1} Λ) a).map
+          ((ι g).app ((L f).obj F)) ≫ k ≫
+          (lowerStar (ModuleCat.{u + 1} Λ) g').map
+            ((baseChangeMap (ModuleCat.{u + 1} Λ) sf.toCommSq).app F) ≫
+          (lowerStarComp (ModuleCat.{u + 1} Λ) f' g').hom.app
+            ((upperStar (ModuleCat.{u + 1} Λ) d).obj F)) hn
+    _ = (e Y Z Y' Z' g b a g' sg).hom.app ((L f).obj F) ≫
+        (ι g').app ((upperStar (ModuleCat.{u + 1} Λ) b).obj ((L f).obj F)) ≫
+        (lowerStar (ModuleCat.{u + 1} Λ) g').map
+          ((e X Y X' Y' f d b f' sf).hom.app F) ≫
+        (lowerStar (ModuleCat.{u + 1} Λ) g').map
+          ((ι f').app ((upperStar (ModuleCat.{u + 1} Λ) d).obj F)) ≫
+        (lowerStarComp (ModuleCat.{u + 1} Λ) f' g').hom.app
+          ((upperStar (ModuleCat.{u + 1} Λ) d).obj F) := by
+      have h₁ := congrArg (fun k =>
+        (upperStar (ModuleCat.{u + 1} Λ) a).map ((ι g).app ((L f).obj F)) ≫
+          (baseChangeMap (ModuleCat.{u + 1} Λ) sg.toCommSq).app ((L f).obj F) ≫
+          (lowerStar (ModuleCat.{u + 1} Λ) g').map k ≫
+          (lowerStarComp (ModuleCat.{u + 1} Λ) f' g').hom.app
+            ((upperStar (ModuleCat.{u + 1} Λ) d).obj F)) hef
+      have h₂ := congrArg (fun k => k ≫
+        (lowerStar (ModuleCat.{u + 1} Λ) g').map
+          ((e X Y X' Y' f d b f' sf).hom.app F) ≫
+        (lowerStar (ModuleCat.{u + 1} Λ) g').map
+          ((ι f').app ((upperStar (ModuleCat.{u + 1} Λ) d).obj F)) ≫
+        (lowerStarComp (ModuleCat.{u + 1} Λ) f' g').hom.app
+          ((upperStar (ModuleCat.{u + 1} Λ) d).obj F)) heg
+      simp only [Functor.map_comp, Category.assoc] at h₁ h₂
+      exact h₁.symm.trans h₂.symm
+    _ = _ := by
+      have hn := (ι g').naturality ((e X Y X' Y' f d b f' sf).hom.app F)
+      have h := congrArg (fun k =>
+        (e Y Z Y' Z' g b a g' sg).hom.app ((L f).obj F) ≫ k ≫
+        (lowerStar (ModuleCat.{u + 1} Λ) g').map
+          ((ι f').app ((upperStar (ModuleCat.{u + 1} Λ) d).obj F)) ≫
+        (lowerStarComp (ModuleCat.{u + 1} Λ) f' g').hom.app
+          ((upperStar (ModuleCat.{u + 1} Λ) d).obj F)) hn
+      dsimp only [Functor.comp_obj] at h
+      simpa only [Category.assoc, hcf'] using h.symm
+
+
 /-- The proper-support subsheaves form functors, with composition, proper and open
 specializations, and base change compatible with composition.
 (Stacks, Tags 0F4X, 0F4Y, 0F50, 0F51, 0F55, 0F77)
@@ -309,101 +451,6 @@ theorem properSupportSheafComposition (Λ : Type (u + 1)) [CommRing Λ] :
     rw [baseChangeMap, support_squareUpperStarIso] at h
     simpa [mateEquiv, Functor.map_comp, Category.assoc] using h
   · intro X Y Z X' Y' Z' f g f' g' a b d _ _ _ _ _ _ _ _ sf sg sfg F
-    have hcf := NatTrans.congr_app (hc X Y Z f g) F
-    have hcf' := NatTrans.congr_app (hc X' Y' Z' f' g')
-      ((upperStar (ModuleCat.{u + 1} Λ) d).obj F)
-    have hef := NatTrans.congr_app (he X Y X' Y' f d b f' sf) F
-    have heg := NatTrans.congr_app (he Y Z Y' Z' g b a g' sg) ((L f).obj F)
-    have hefg := NatTrans.congr_app
-      (he X Z X' Z' (f ≫ g) d a (f' ≫ g') sfg) F
-    simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app]
-      at hcf hcf' hef heg hefg
-    have hp :
-        (upperStar (ModuleCat.{u + 1} Λ) a).map
-            ((lowerStarComp (ModuleCat.{u + 1} Λ) f g).hom.app F) ≫
-          (baseChangeMap (ModuleCat.{u + 1} Λ) sfg.toCommSq).app F =
-        (baseChangeMap (ModuleCat.{u + 1} Λ) sg.toCommSq).app
-            ((lowerStar (ModuleCat.{u + 1} Λ) f).obj F) ≫
-          (lowerStar (ModuleCat.{u + 1} Λ) g').map
-            ((baseChangeMap (ModuleCat.{u + 1} Λ) sf.toCommSq).app F) ≫
-          (lowerStarComp (ModuleCat.{u + 1} Λ) f' g').hom.app
-            ((upperStar (ModuleCat.{u + 1} Λ) d).obj F) := by
-      rw [baseChangeMap_paste_vert_app (ModuleCat.{u + 1} Λ)
-        sf.toCommSq sg.toCommSq sfg.toCommSq F]
-      simp only [← Category.assoc, ← Functor.map_comp, Iso.hom_inv_id_app]
-      dsimp only [Functor.comp_obj]
-      rw [CategoryTheory.Functor.map_id, Category.id_comp]
-    apply support_cancel ((ι (f' ≫ g')).app
-      ((upperStar (ModuleCat.{u + 1} Λ) d).obj F))
-      (hi (f' ≫ g') ((upperStar (ModuleCat.{u + 1} Λ) d).obj F))
-    calc
-      _ = (upperStar (ModuleCat.{u + 1} Λ) a).map
-          ((c X Y Z f g).hom.app F ≫ (ι (f ≫ g)).app F) ≫
-          (baseChangeMap (ModuleCat.{u + 1} Λ) sfg.toCommSq).app F := by
-        rw [Category.assoc, hefg, ← Category.assoc, ← Functor.map_comp]
-      _ = (upperStar (ModuleCat.{u + 1} Λ) a).map
-          ((ι g).app ((L f).obj F)) ≫
-          (upperStar (ModuleCat.{u + 1} Λ) a).map
-            ((lowerStar (ModuleCat.{u + 1} Λ) g).map ((ι f).app F)) ≫
-          (baseChangeMap (ModuleCat.{u + 1} Λ) sg.toCommSq).app
-            ((lowerStar (ModuleCat.{u + 1} Λ) f).obj F) ≫
-          (lowerStar (ModuleCat.{u + 1} Λ) g').map
-            ((baseChangeMap (ModuleCat.{u + 1} Λ) sf.toCommSq).app F) ≫
-          (lowerStarComp (ModuleCat.{u + 1} Λ) f' g').hom.app
-            ((upperStar (ModuleCat.{u + 1} Λ) d).obj F) := by
-        rw [hcf]
-        simp only [Functor.map_comp, Category.assoc]
-        rw [hp]
-      _ = (upperStar (ModuleCat.{u + 1} Λ) a).map
-          ((ι g).app ((L f).obj F)) ≫
-          (baseChangeMap (ModuleCat.{u + 1} Λ) sg.toCommSq).app ((L f).obj F) ≫
-          (lowerStar (ModuleCat.{u + 1} Λ) g').map
-            ((upperStar (ModuleCat.{u + 1} Λ) b).map ((ι f).app F)) ≫
-          (lowerStar (ModuleCat.{u + 1} Λ) g').map
-            ((baseChangeMap (ModuleCat.{u + 1} Λ) sf.toCommSq).app F) ≫
-          (lowerStarComp (ModuleCat.{u + 1} Λ) f' g').hom.app
-            ((upperStar (ModuleCat.{u + 1} Λ) d).obj F) := by
-        have hn := (baseChangeMap (ModuleCat.{u + 1} Λ) sg.toCommSq).naturality
-          ((ι f).app F)
-        simpa only [Functor.comp_map, Category.assoc] using
-          congrArg (fun k => (upperStar (ModuleCat.{u + 1} Λ) a).map
-            ((ι g).app ((L f).obj F)) ≫ k ≫
-            (lowerStar (ModuleCat.{u + 1} Λ) g').map
-              ((baseChangeMap (ModuleCat.{u + 1} Λ) sf.toCommSq).app F) ≫
-            (lowerStarComp (ModuleCat.{u + 1} Λ) f' g').hom.app
-              ((upperStar (ModuleCat.{u + 1} Λ) d).obj F)) hn
-      _ = (e Y Z Y' Z' g b a g' sg).hom.app ((L f).obj F) ≫
-          (ι g').app ((upperStar (ModuleCat.{u + 1} Λ) b).obj ((L f).obj F)) ≫
-          (lowerStar (ModuleCat.{u + 1} Λ) g').map
-            ((e X Y X' Y' f d b f' sf).hom.app F) ≫
-          (lowerStar (ModuleCat.{u + 1} Λ) g').map
-            ((ι f').app ((upperStar (ModuleCat.{u + 1} Λ) d).obj F)) ≫
-          (lowerStarComp (ModuleCat.{u + 1} Λ) f' g').hom.app
-            ((upperStar (ModuleCat.{u + 1} Λ) d).obj F) := by
-        have h₁ := congrArg (fun k =>
-          (upperStar (ModuleCat.{u + 1} Λ) a).map ((ι g).app ((L f).obj F)) ≫
-            (baseChangeMap (ModuleCat.{u + 1} Λ) sg.toCommSq).app ((L f).obj F) ≫
-            (lowerStar (ModuleCat.{u + 1} Λ) g').map k ≫
-            (lowerStarComp (ModuleCat.{u + 1} Λ) f' g').hom.app
-              ((upperStar (ModuleCat.{u + 1} Λ) d).obj F)) hef
-        have h₂ := congrArg (fun k => k ≫
-          (lowerStar (ModuleCat.{u + 1} Λ) g').map
-            ((e X Y X' Y' f d b f' sf).hom.app F) ≫
-          (lowerStar (ModuleCat.{u + 1} Λ) g').map
-            ((ι f').app ((upperStar (ModuleCat.{u + 1} Λ) d).obj F)) ≫
-          (lowerStarComp (ModuleCat.{u + 1} Λ) f' g').hom.app
-            ((upperStar (ModuleCat.{u + 1} Λ) d).obj F)) heg
-        simp only [Functor.map_comp, Category.assoc] at h₁ h₂
-        exact h₁.symm.trans h₂.symm
-      _ = _ := by
-        have hn := (ι g').naturality ((e X Y X' Y' f d b f' sf).hom.app F)
-        have h := congrArg (fun k =>
-          (e Y Z Y' Z' g b a g' sg).hom.app ((L f).obj F) ≫ k ≫
-          (lowerStar (ModuleCat.{u + 1} Λ) g').map
-            ((ι f').app ((upperStar (ModuleCat.{u + 1} Λ) d).obj F)) ≫
-          (lowerStarComp (ModuleCat.{u + 1} Λ) f' g').hom.app
-            ((upperStar (ModuleCat.{u + 1} Λ) d).obj F)) hn
-        dsimp only [Functor.comp_obj] at h
-        simpa only [Category.assoc, hcf'] using h.symm
+    exact support_baseChange_comp L ι hi c hc e he f g f' g' a b d sf sg sfg F
 
 end AlgebraicGeometry.Etale

@@ -149,7 +149,7 @@ lemma chartToLaurent_apply (z) : chartToLaurent I z =
       Localization.Away (X : R[X])) := rfl
 
 lemma chartToLaurent_mem (z) : chartToLaurent I z ∈ I.extendedReesAlgebra :=
-  awayXEquivLaurent_mem_extendedReesAlgebra (homogeneousAwayToChart _ _ z).2
+  awayXEquivLaurent_mem_extendedReesAlgebra (homogeneousAwayToChart _ _ z).property
 
 /-- **The blow-up chart at `t·X` is the extended Rees algebra**: for `J = I R[t] + (t)`,
 `Away (reesGrading J) (t·X) ≃+* R[t, I t⁻¹]`, `x·Xⁿ / (t·X)ⁿ ↦ x t⁻ⁿ`. -/

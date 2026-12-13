@@ -58,23 +58,23 @@ theorem isInvertible_comap_blowupMap : (I.comap I.blowupMap).IsInvertible := by
     I.iSup_opensRange_blowupι_eq_top fun U ↦ ?_
   rw [← comap_comp, blowupι_blowupMap]
   refine IsInvertible.of_iSup_opensRange_eq_top
-    (fun a : I.ideal U ↦ AffineBlowup.chart (I.ideal U) (reesX (I.ideal U) a a.2)
-      (reesX_mem (I.ideal U) a a.2)) ?_ fun a ↦ ?_
+    (fun a : I.ideal U ↦ AffineBlowup.chart (I.ideal U) (reesX (I.ideal U) a a.property)
+      (reesX_mem (I.ideal U) a a.property)) ?_ fun a ↦ ?_
   · simpa only [AffineBlowup.opensRange_chart] using
       AffineBlowup.iSup_basicOpen_reesX_eq_top (I.ideal U)
   · rw [← comap_comp]
-    have hfac : AffineBlowup.chart (I.ideal U) (reesX (I.ideal U) a a.2)
-          (reesX_mem (I.ideal U) a a.2) ≫ (I.blowupNatTrans.app U ≫ U.1.ι) =
+    have hfac : AffineBlowup.chart (I.ideal U) (reesX (I.ideal U) a a.property)
+          (reesX_mem (I.ideal U) a a.property) ≫ (I.blowupNatTrans.app U ≫ U.val.ι) =
         Spec.map (CommRingCat.ofHom
-          (AffineBlowup.awayAlgebraMap (I.ideal U) (reesX (I.ideal U) a a.2))) ≫
-          U.2.fromSpec := by
+          (AffineBlowup.awayAlgebraMap (I.ideal U) (reesX (I.ideal U) a a.property))) ≫
+          U.property.fromSpec := by
       rw [blowupNatTrans_app, Category.assoc, AffineBlowup.chart_toSpec_assoc,
         IsAffineOpen.isoSpec_inv_ι]
     rw [hfac]
     refine IsInvertible.of_specMap_ofHom_fromSpec U _ ?_
     rw [AffineBlowup.map_awayAlgebraMap_reesX_eq_span_singleton]
     exact Ideal.isRegularPrincipal_span_singleton_of_isRegular
-      (AffineBlowup.isRegular_awayAlgebraMap_reesX (I.ideal U) a a.2)
+      (AffineBlowup.isRegular_awayAlgebraMap_reesX (I.ideal U) a a.property)
 
 /-- **The exceptional divisor is an effective Cartier centre.** The closed subscheme of the
 blow-up cut out by the extended ideal `I · 𝒪_{Bl_I(X)}` is an effective Cartier centre, since

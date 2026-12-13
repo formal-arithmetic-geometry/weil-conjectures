@@ -57,7 +57,7 @@ at a closed point `x` of degree `d(x)`. -/
 noncomputable def lFactor (ι : PadicAlgCl l →+* ℂ) (F : WeilSheaf k₀ l X)
     (x : X.finitePoints) : PowerSeries ℂ :=
   ((((F.stalk x).localPolynomial.map ι).comp
-    (Polynomial.X ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1) : Polynomial ℂ) :
+    (Polynomial.X ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val) : Polynomial ℂ) :
       PowerSeries ℂ)⁻¹
 
 /-- The `L`-series `L(X₀, F, t) = ∏_{x ∈ |X₀|} det(1 - Fₓ t^{d(x)} | F_x̄)⁻¹ ∈ ℂ⟦t⟧` of a Weil
@@ -68,7 +68,7 @@ into `t^{d(x)}` for the degree `d(x) = [κ(x) : k₀]`. It is taken in the produ
 (`AlgebraicGeometry.WeilSheaf.multipliable_lFactor`). -/
 noncomputable def lSeries (ι : PadicAlgCl l →+* ℂ) (F : WeilSheaf k₀ l X) : PowerSeries ℂ :=
   ∏' x : X.finitePoints, ((((F.stalk x).localPolynomial.map ι).comp
-    (Polynomial.X ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1) : Polynomial ℂ) :
+    (Polynomial.X ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val) : Polynomial ℂ) :
       PowerSeries ℂ)⁻¹
 
 theorem lSeries_eq_tprod (ι : PadicAlgCl l →+* ℂ) (F : WeilSheaf k₀ l X) :
@@ -99,8 +99,8 @@ noncomputable abbrev traceGen (ι : PadicAlgCl l →+* ℂ) (F : WeilSheaf k₀ 
 `d(x) ∑_{m ≥ 1} ι tr(Fₓᵐ) t^{d(x) m}`. -/
 noncomputable def lFactorLogDeriv (ι : PadicAlgCl l →+* ℂ) (F : WeilSheaf k₀ l X)
     (x : X.finitePoints) : ℂ⟦X⟧ :=
-  C ((X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 : ℂ) *
-    expand _ ((X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.2) (traceGen ι F x)
+  C ((X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val : ℂ) *
+    expand _ ((X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.property) (traceGen ι F x)
 
 private lemma constantCoeff_locPoly (ι : PadicAlgCl l →+* ℂ) (F : WeilSheaf k₀ l X)
     (x : X.finitePoints) : constantCoeff (locPoly ι F x) = 1 := by
@@ -109,7 +109,8 @@ private lemma constantCoeff_locPoly (ι : PadicAlgCl l →+* ℂ) (F : WeilSheaf
 
 private lemma lFactor_eq (ι : PadicAlgCl l →+* ℂ) (F : WeilSheaf k₀ l X) (x : X.finitePoints) :
     F.lFactor ι x =
-      (expand _ ((X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.2) (locPoly ι F x))⁻¹ := by
+      (expand _ ((X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.property) (locPoly ι F x))⁻¹ :=
+          by
   rw [lFactor, Polynomial.coe_comp_X_pow]
 
 /-- The constant coefficient of a local factor is `1`. -/
@@ -123,8 +124,8 @@ theorem X_mul_derivative_lFactor (ι : PadicAlgCl l →+* ℂ) (F : WeilSheaf k�
     (x : X.finitePoints) :
     PowerSeries.X * derivative (R := ℂ) (F.lFactor ι x) =
       F.lFactorLogDeriv ι x * F.lFactor ι x := by
-  set d := (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1
-  have hd : d ≠ 0 := (X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.2
+  set d := (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val
+  have hd : d ≠ 0 := (X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.property
   set P := locPoly ι F x
   set Q := expand d hd P
   have hP : constantCoeff P = 1 := constantCoeff_locPoly ι F x
@@ -151,9 +152,9 @@ private lemma X_pow_dvd_expand {f : ℂ⟦X⟧} (hf : constantCoeff f = 0) {d : 
 
 /-- A local factor at a point of degree `d(x) > n` is congruent to `1` modulo `X ^ (n + 1)`. -/
 theorem X_pow_dvd_lFactor_sub_one (ι : PadicAlgCl l →+* ℂ) (F : WeilSheaf k₀ l X)
-    {x : X.finitePoints} {n : ℕ} (hx : n < (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1) :
+    {x : X.finitePoints} {n : ℕ} (hx : n < (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val) :
     PowerSeries.X ^ (n + 1) ∣ F.lFactor ι x - 1 := by
-  have hd := (X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.2
+  have hd := (X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.property
   have h : PowerSeries.X ^ (n + 1) ∣ expand _ hd (locPoly ι F x) - 1 := by
     refine (pow_dvd_pow _ hx).trans ?_
     have h0 : constantCoeff (locPoly ι F x - 1) = 0 := by
@@ -168,7 +169,7 @@ theorem X_pow_dvd_lFactor_sub_one (ι : PadicAlgCl l →+* ℂ) (F : WeilSheaf k
 /-- The logarithmic derivative of a local factor at a point of degree `d(x) > n` is divisible by
 `X ^ (n + 1)`. -/
 theorem X_pow_dvd_lFactorLogDeriv (ι : PadicAlgCl l →+* ℂ) (F : WeilSheaf k₀ l X)
-    {x : X.finitePoints} {n : ℕ} (hx : n < (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1) :
+    {x : X.finitePoints} {n : ℕ} (hx : n < (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val) :
     PowerSeries.X ^ (n + 1) ∣ F.lFactorLogDeriv ι x :=
   ((pow_dvd_pow _ hx).trans (X_pow_dvd_expand (by
     rw [traceGen, <- coeff_zero_eq_constantCoeff_apply, coeff_map, coeff_mk, ite_eq_left rfl,
@@ -179,18 +180,18 @@ theorem X_pow_dvd_lFactorLogDeriv (ι : PadicAlgCl l →+* ℂ) (F : WeilSheaf k
 theorem coeff_lFactorLogDeriv (ι : PadicAlgCl l →+* ℂ) (F : WeilSheaf k₀ l X)
     (x : X.finitePoints) (n : ℕ) :
     coeff n (F.lFactorLogDeriv ι x) =
-      if (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 ∣ n ∧ n ≠ 0 then
-        ((X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 : ℂ) *
+      if (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val ∣ n ∧ n ≠ 0 then
+        ((X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val : ℂ) *
           ι (LinearMap.trace (PadicAlgCl l) _ ((F.stalk x).frobeniusEnd ^
-            (n / (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1)))
+            (n / (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val)))
       else 0 := by
-  have hd := (X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.2
+  have hd := (X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.property
   rw [lFactorLogDeriv, coeff_C_mul, coeff_expand]
-  by_cases h₁ : (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 ∣ n
+  by_cases h₁ : (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val ∣ n
   · rw [ite_eq_left h₁]
     rcases eq_or_ne n 0 with rfl | hn
     · simp
-    · have hnd : n / (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 ≠ 0 :=
+    · have hnd : n / (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val ≠ 0 :=
         (Nat.div_ne_zero_iff_of_dvd h₁).2 ⟨hn, hd⟩
       rw [ite_eq_left ⟨h₁, hn⟩, traceGen, coeff_map, coeff_mk, ite_eq_right hnd]
   · rw [ite_eq_right h₁, ite_eq_right fun h ↦ h₁ h.1, mul_zero]
@@ -217,18 +218,18 @@ over a closed point `x` with `d(x) ∣ n` are `d(x)` in number, each with trace 
 Here `T` is any finite set of closed points containing those of degree dividing `n`. -/
 theorem sum_traceFunction_eq_sum (F : WeilSheaf k₀ l X) {n : ℕ} (hn : n ≠ 0)
     {T : Finset X.finitePoints}
-    (hT : ∀ x : X.finitePoints, (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 ∣ n → x ∈ T) :
+    (hT : ∀ x : X.finitePoints, (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val ∣ n → x ∈ T) :
     ∑ᶠ y, F.traceFunction n y =
-      ∑ x ∈ T with (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 ∣ n,
-        ((X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 : PadicAlgCl l) *
+      ∑ x ∈ T with (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val ∣ n,
+        ((X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val : PadicAlgCl l) *
           LinearMap.trace (PadicAlgCl l) _ ((F.stalk x).frobeniusEnd ^
-            (n / (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1)) := by
+            (n / (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val)) := by
   classical
   set K := FiniteField.galoisExtension k₀ n
   have : Finite K := Module.finite_of_finite k₀
   have := (X ↘ Spec (CommRingCat.of k₀)).finite_fieldPoints K
   let : Fintype ((X ↘ Spec (CommRingCat.of k₀)).fieldPoints K) := Fintype.ofFinite _
-  set T' := T.filter fun x ↦ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 ∣ n
+  set T' := T.filter fun x ↦ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val ∣ n
   -- the number of rational points over a closed point
   have hmaps : ∀ y ∈ (Finset.univ : Finset ((X ↘ Spec (CommRingCat.of k₀)).fieldPoints K)),
       finitePointOfFieldPoint y ∈ T' :=
@@ -236,14 +237,15 @@ theorem sum_traceFunction_eq_sum (F : WeilSheaf k₀ l X) {n : ℕ} (hn : n ≠ 
       degreeOver_finitePointOfFieldPoint_dvd y⟩
   have hcle : ∀ x ∈ T', (Finset.univ.filter fun y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints K ↦
         finitePointOfFieldPoint y = x).card ≤
-      (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 := fun x _ ↦ by
-    refine le_trans ?_ ((X ↘ Spec (CommRingCat.of k₀)).card_fieldPoints_base_eq_le K x.2)
+      (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val := fun x _ ↦ by
+    refine le_trans ?_ ((X ↘ Spec (CommRingCat.of k₀)).card_fieldPoints_base_eq_le K x.property)
     rw [← Nat.card_eq_finsetCard]
-    refine Nat.card_le_card_of_injective (fun p ↦ ⟨p.1, congrArg Subtype.val
-      (Finset.mem_filter.1 p.2).2⟩) fun p p' h ↦ Subtype.ext (by simpa using congrArg Subtype.val h)
+    refine Nat.card_le_card_of_injective
+      (fun p ↦ ⟨p.val, congrArg Subtype.val (Finset.mem_filter.1 p.property).2⟩)
+      (fun p p' h ↦ Subtype.ext (by simpa using congrArg Subtype.val h))
   have hcsum : ∑ x ∈ T', (Finset.univ.filter fun y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints K ↦
         finitePointOfFieldPoint y = x).card =
-      ∑ x ∈ T', (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 := by
+      ∑ x ∈ T', (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val := by
     rw [← (X ↘ Spec (CommRingCat.of k₀)).pointCount_eq_sum hn hT, Scheme.Hom.pointCount,
       Nat.card_eq_fintype_card, ← Finset.card_univ, Finset.card_eq_sum_card_fiberwise hmaps]
   have hc := (Finset.sum_eq_sum_iff_of_le hcle).1 hcsum
@@ -265,7 +267,7 @@ theorem X_mul_derivative_lSeries (ι : PadicAlgCl l →+* ℂ) (F : WeilSheaf k�
   classical
   have hfin := (X ↘ Spec (CommRingCat.of k₀)).finite_setOf_degreeOver_le
   have hmem {n : ℕ} {x : X.finitePoints} (hx : x ∉ (hfin n).toFinset) :
-      n < (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 := by
+      n < (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val := by
     by_contra h
     exact hx ((hfin n).mem_toFinset.2 (not_lt.1 h))
   refine WithPiTopology.X_mul_derivative_tprod_of_X_pow_dvd_sub_one (fun n ↦ (hfin n).toFinset)

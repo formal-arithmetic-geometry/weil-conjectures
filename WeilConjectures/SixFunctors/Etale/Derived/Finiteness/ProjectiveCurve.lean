@@ -316,7 +316,7 @@ theorem isConstructibleSheaf_homology_rightDerivedLowerStar_zmod (aS : S ⟶ Spe
         rw [IsHomeomorph.topologicalKrullDim_eq _
           (pullbackLeftPullbackSndIso f g s).hom.homeomorph.isHomeomorph]
         exact hf Ω (s ≫ g)) ℓ q
-  refine ⟨U, Set.nonempty_iff_ne_empty.2 fun h ↦
+  refine ⟨U, Set.ne_empty_iff_nonempty.1 fun h ↦
     hU (TopologicalSpace.Opens.ext (h.trans TopologicalSpace.Opens.coe_bot.symm)), ?_⟩
   -- `(U ⟶ S)^* Rᵠf_* 𝔽_ℓ` is `Rᵠ` of the restriction to `U` of the base change of `f`
   exact IsConstructibleSheaf.of_iso ((_root_.DerivedCategory.homologyFunctor _ q).mapIso

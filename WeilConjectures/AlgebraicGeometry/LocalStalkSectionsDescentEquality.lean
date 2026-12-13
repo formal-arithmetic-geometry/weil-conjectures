@@ -41,7 +41,7 @@ theorem localStalkSections_descent_equality
       (LocalStalkSections.neighbourhoodDiagram i x F).map f s =
         (LocalStalkSections.neighbourhoodDiagram i x F).map g t := by
   obtain ⟨A, hA, hxA, hAU⟩ := exists_isAffineOpen_mem_and_subset
-    (X := X) (U := U.unop.1 ⊓ V.unop.1) ⟨U.unop.2, V.unop.2⟩
+    (X := X) (U := U.unop.val ⊓ V.unop.val) ⟨U.unop.property, V.unop.property⟩
   let A' : (OpenNhds x)ᵒᵖ := op ⟨A, hxA⟩
   let f : U ⟶ A' := (homOfLE (show A'.unop ≤ U.unop from
     fun y hy ↦ (hAU hy).1)).op

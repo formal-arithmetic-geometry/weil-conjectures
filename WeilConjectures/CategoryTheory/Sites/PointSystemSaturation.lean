@@ -81,6 +81,67 @@ private structure GermSystem {C : Type u} [SmallCategory C]
 
 attribute [instance] GermSystem.order GermSystem.nonempty GermSystem.directed
 
+private lemma colimit_const_punit_injective {C : Type u} [SmallCategory C]
+    (G : Cᵒᵖ ⥤ Type w) (W : C) :
+    Function.Injective
+      (colimit.ι (((Functor.const PUnit.{u + 1}).obj (op W) : PUnit.{u + 1} ⥤ Cᵒᵖ) ⋙ G)
+        PUnit.unit) := by
+  let V₀ : PUnit.{u + 1} ⥤ Cᵒᵖ := (Functor.const _).obj (op W)
+  let c₀ : Cocone (V₀ ⋙ G) :=
+    { pt := G.obj (op W)
+      ι := { app := fun _ ↦ 𝟙 _, naturality := by intros; simp [V₀] } }
+  intro x y h
+  have he := congrArg (fun t ↦ colimit.desc _ c₀ t) h
+  simpa [← comp_apply, colimit.ι_desc, c₀, V₀] using he
+
+/- One refinement step of a germ system lifting all finite coverings.
+Source: Stacks Project, Sites, Tags 00YP and 00YQ. -/
+private lemma GermSystem.exists_refinement
+    {C : Type u} [SmallCategory C] (J : Precoverage C) (hJ : J.IsSiteForCoverings)
+    {F : Sheaf J.toGrothendieck (Type (max u w))} (A : GermSystem F) :
+    ∃ (B : GermSystem F) (e : A.I ↪o B.I)
+      (h : A.diagram = e.monotone.functor ⋙ B.diagram),
+      B.first = pointSystemRefinementMap A.diagram B.diagram e h F.obj A.first ∧
+      B.second = pointSystemRefinementMap A.diagram B.diagram e h F.obj A.second ∧
+      ∀ (n : ℕ) (X : C) (V : Fin n → C) (f : ∀ k, V k ⟶ X),
+        Presieve.ofArrows V f ∈ J X →
+        ∀ x : colimit (A.diagram ⋙ uliftYoneda.{u}.obj X),
+          ∃ (k : Fin n) (i : B.I) (b : (B.diagram.obj i).unop ⟶ V k),
+            pointSystemRefinementMap A.diagram B.diagram e h
+              (uliftYoneda.{u}.obj X) x =
+                colimit.ι (B.diagram ⋙ uliftYoneda.{u}.obj X) i
+                  (ULift.up (b ≫ f k)) := by
+  obtain ⟨I, po, ne, di, U, e, h, hs, hl⟩ :=
+    exists_pointSystem_refinement_all J hJ A.diagram F A.first A.second A.distinct
+  exact ⟨⟨I, po, ne, di, U, _, _, hs⟩, e, h, rfl, rfl, hl⟩
+
+/-- Two compatible sequences of elements of a sequential diagram of types which are
+pointwise distinct have distinct images in the colimit. -/
+private lemma colimit_ι_ne_of_sequence {Q : ℕ ⥤ Type w} (x y : ∀ n, Q.obj n)
+    (hx : ∀ n, Q.map (homOfLE n.le_succ) (x n) = x (n + 1))
+    (hy : ∀ n, Q.map (homOfLE n.le_succ) (y n) = y (n + 1))
+    (hne : ∀ n, x n ≠ y n) :
+    colimit.ι Q 0 (x 0) ≠ colimit.ι Q 0 (y 0) := by
+  let ft : (Functor.const ℕ).obj PUnit.{w + 1} ⟶ Q :=
+    NatTrans.ofSequence (fun n ↦ TypeCat.ofHom (fun _ ↦ x n))
+      (by intro n; ext z; simpa using (hx n).symm)
+  let st : (Functor.const ℕ).obj PUnit.{w + 1} ⟶ Q :=
+    NatTrans.ofSequence (fun n ↦ TypeCat.ofHom (fun _ ↦ y n))
+      (by intro n; ext z; simpa using (hy n).symm)
+  intro he
+  obtain ⟨n, f, hn⟩ := (Types.FilteredColimit.isColimit_eq_iff'
+    (colimit.isColimit Q) _ _).1 he
+  have hf' := congr_hom (ft.naturality f) PUnit.unit
+  have hg' := congr_hom (st.naturality f) PUnit.unit
+  change x n = Q.map f (x 0) at hf'
+  change y n = Q.map f (y 0) at hg'
+  exact hne n (hf'.trans (hn.trans hg'.symm))
+
+private lemma grothendieck_isThin {A : ℕ ⥤ Cat.{u, u}}
+    (h : ∀ n, Quiver.IsThin (A.obj n)) : Quiver.IsThin (Grothendieck A) :=
+  fun _ _ ↦ ⟨fun f g ↦
+    Grothendieck.ext f g (Subsingleton.elim _ _) (Subsingleton.elim _ _)⟩
+
 /- Countable iteration of the refinement lemma gives an inverse system lifting every
 finite covering and retaining two distinct section germs.
 Source: Stacks Project, Sites, Tags 00YP and 00YQ. -/
@@ -99,13 +160,6 @@ private theorem exists_filteredSystem_finiteCoverLifting
             colimMap (U.whiskerLeft (uliftYoneda.map (f k))) y = x := by
   classical
   let V₀ : PUnit.{u + 1} ⥤ Cᵒᵖ := (Functor.const _).obj (op W)
-  let c₀ : Cocone (V₀ ⋙ F.obj) :=
-    { pt := F.obj.obj (op W)
-      ι := { app := fun _ ↦ 𝟙 _, naturality := by intros; simp [V₀] } }
-  have hi₀ : Function.Injective (colimit.ι (V₀ ⋙ F.obj) PUnit.unit) := by
-    intro x y h
-    have he := congrArg (fun t ↦ colimit.desc _ c₀ t) h
-    simpa [← comp_apply, colimit.ι_desc, c₀, V₀] using he
   let initial : GermSystem F :=
     { I := PUnit.{u + 1}
       order := inferInstance
@@ -114,24 +168,8 @@ private theorem exists_filteredSystem_finiteCoverLifting
       diagram := V₀
       first := colimit.ι (V₀ ⋙ F.obj) PUnit.unit s
       second := colimit.ι (V₀ ⋙ F.obj) PUnit.unit s'
-      distinct := fun h ↦ hne (hi₀ h) }
-  have step (A : GermSystem F) :
-      ∃ (B : GermSystem F) (e : A.I ↪o B.I)
-        (h : A.diagram = e.monotone.functor ⋙ B.diagram),
-        B.first = pointSystemRefinementMap A.diagram B.diagram e h F.obj A.first ∧
-        B.second = pointSystemRefinementMap A.diagram B.diagram e h F.obj A.second ∧
-        ∀ (n : ℕ) (X : C) (V : Fin n → C) (f : ∀ k, V k ⟶ X),
-          Presieve.ofArrows V f ∈ J X →
-          ∀ x : colimit (A.diagram ⋙ uliftYoneda.{u}.obj X),
-            ∃ (k : Fin n) (i : B.I) (b : (B.diagram.obj i).unop ⟶ V k),
-              pointSystemRefinementMap A.diagram B.diagram e h
-                (uliftYoneda.{u}.obj X) x =
-                  colimit.ι (B.diagram ⋙ uliftYoneda.{u}.obj X) i
-                    (ULift.up (b ≫ f k)) := by
-    obtain ⟨I, po, ne, di, U, e, h, hs, hl⟩ :=
-      exists_pointSystem_refinement_all J hJ A.diagram F A.first A.second A.distinct
-    exact ⟨⟨I, po, ne, di, U, _, _, hs⟩, e, h, rfl, rfl, hl⟩
-  choose next e h hf hg hl using step
+      distinct := fun h ↦ hne (colimit_const_punit_injective F.obj W h) }
+  choose next e h hf hg hl using GermSystem.exists_refinement J hJ (F := F)
   let sys : ℕ → GermSystem F := Nat.rec initial (fun _ A ↦ next A)
   let (n : ℕ) : PartialOrder (sys n).I := (sys n).order
   let (n : ℕ) : SmallCategory (sys n).I :=
@@ -147,7 +185,7 @@ private theorem exists_filteredSystem_finiteCoverLifting
   let S : ℕ ⥤ Over (Cat.of Cᵒᵖ) := Functor.ofSequence transition
   let A := S ⋙ Over.forget (Cat.of Cᵒᵖ)
   have (n : ℕ) : IsFiltered (A.obj n) :=
-    @isFiltered_of_directed_le_nonempty (sys n).I (sys n).order.toPreorder
+    @instIsFilteredOfIsDirectedOrderOfNonempty (sys n).I (sys n).order.toPreorder
       (sys n).directed (sys n).nonempty
   let U := overUnion S
   let P := U ⋙ F.obj
@@ -198,22 +236,9 @@ private theorem exists_filteredSystem_finiteCoverLifting
   have second_step (n : ℕ) : Q.map (homOfLE n.le_succ) (second n) = second (n + 1) := by
     change Q.map (homOfLE n.le_succ) ((bridge n).hom (sys n).second) = _
     rw [← comp_apply, bridge_step, comp_apply, ← hg]
-  let ft : (Functor.const ℕ).obj PUnit.{max u w + 1} ⟶ Q :=
-    NatTrans.ofSequence (fun n ↦ TypeCat.ofHom (fun _ ↦ first n))
-      (by intro n; ext z; simpa using (first_step n).symm)
-  let st : (Functor.const ℕ).obj PUnit.{max u w + 1} ⟶ Q :=
-    NatTrans.ofSequence (fun n ↦ TypeCat.ofHom (fun _ ↦ second n))
-      (by intro n; ext z; simpa using (second_step n).symm)
-  have hseq : colimit.ι Q 0 (first 0) ≠ colimit.ι Q 0 (second 0) := by
-    intro he
-    obtain ⟨n, f, hn⟩ := (Types.FilteredColimit.isColimit_eq_iff'
-      (colimit.isColimit Q) _ _).1 he
-    have hf' := congr_hom (ft.naturality f) PUnit.unit
-    have hg' := congr_hom (st.naturality f) PUnit.unit
-    change first n = Q.map f (first 0) at hf'
-    change second n = Q.map f (second 0) at hg'
-    have he' : first n = second n := hf'.trans (hn.trans hg'.symm)
-    exact (sys n).distinct ((bridge n).toEquiv.injective he')
+  have hseq : colimit.ι Q 0 (first 0) ≠ colimit.ι Q 0 (second 0) :=
+    colimit_ι_ne_of_sequence first second first_step second_step
+      (fun n he' ↦ (sys n).distinct ((bridge n).toEquiv.injective he'))
   have hfinal : colimit.ι P ⟨0, PUnit.unit⟩ s ≠
       colimit.ι P ⟨0, PUnit.unit⟩ s' := by
     intro he
@@ -232,8 +257,7 @@ private theorem exists_filteredSystem_finiteCoverLifting
     let := (sys n).order
     change Quiver.IsThin (sys n).I
     infer_instance
-  have : Quiver.IsThin (Grothendieck A) := fun _ _ ↦ ⟨fun f g ↦
-    Grothendieck.ext f g (Subsingleton.elim _ _) (Subsingleton.elim _ _)⟩
+  have : Quiver.IsThin (Grothendieck A) := grothendieck_isThin this
   refine ⟨Grothendieck A, inferInstance, inferInstance, inferInstance, U,
     ⟨0, PUnit.unit⟩, 𝟙 W, ?_, ?_⟩
   · change colimit.ι P ⟨0, PUnit.unit⟩ (F.obj.map (𝟙 (op W)) s) ≠

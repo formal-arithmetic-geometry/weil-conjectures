@@ -99,10 +99,15 @@ noncomputable def stalkHomologyRightDerivedLowerStarQuotIso (i : ℕ) :
       (pointSmallEtale s).sheafFiber.obj
         ((Sheaf.restrictScalars Y.smallEtaleTopology (Ideal.Quotient.mk I)).obj
           (((g)_*[ModuleCat.{u + 1} (Λ ⧸ I)].rightDerived i).obj (constantQuotSheaf Λ I T))) :=
+  let e₀ : (DerivedCategory.quotPowTriangle T.smallEtaleTopology hϖ hI 1).obj₃ ≅
+      (_root_.DerivedCategory.singleFunctor _ 0).obj
+        ((Sheaf.restrictScalars T.smallEtaleTopology (Ideal.Quotient.mk I)).obj
+          (constantQuotSheaf Λ I T)) :=
+    (_root_.DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso
+      (restrictScalarsConstantQuotSheafIso I T).symm
   (pointSmallEtale s).sheafFiber.mapIso
     ((_root_.DerivedCategory.homologyFunctor _ i).mapIso
-      ((R((g)_*[ModuleCat.{u + 1} Λ])).mapIso ((_root_.DerivedCategory.singleFunctor _ 0).mapIso
-          (restrictScalarsConstantQuotSheafIso I T).symm) ≪≫
+      ((R((g)_*[ModuleCat.{u + 1} Λ])).mapIso e₀ ≪≫
         (restrictScalarsRightDerivedLowerStarSingleIso (Ideal.Quotient.mk I) g _).symm) ≪≫
       (((Sheaf.restrictScalars Y.smallEtaleTopology
         (Ideal.Quotient.mk I)).mapDerivedCategoryHomologyFunctorIso i).app _).symm ≪≫

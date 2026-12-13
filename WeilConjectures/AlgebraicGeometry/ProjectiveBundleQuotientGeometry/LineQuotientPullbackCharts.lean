@@ -134,30 +134,30 @@ private theorem pullbackSection_smul {X Y : Scheme.{u}} (f : X ⟶ Y)
 private theorem generator_pullback {S T T' : Scheme.{u}} (h : T ⟶ S)
     (u : T' ⟶ T) (E : S.Modules) (L : T.Modules)
     (q : (tensorPullback h).obj E ⟶ L)
-    (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-    (l : Γ(L, W.1)) (hl : IsFreeGenerator l)
-    (W' : T'.affineOpens) (hWW' : W'.1 ≤ u ⁻¹ᵁ W.1)
-    (hW'U : W'.1 ≤ (u ≫ h) ⁻¹ᵁ U.1) (m : Γ(E, U.1)) :
+    (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+    (l : Γ(L, W.val)) (hl : IsFreeGenerator l)
+    (W' : T'.affineOpens) (hWW' : W'.val ≤ u ⁻¹ᵁ W.val)
+    (hW'U : W'.val ≤ (u ≫ h) ⁻¹ᵁ U.val) (m : Γ(E, U.val)) :
     quotientGeneratorCoefficient (u ≫ h) E ((tensorPullback u).obj L)
       (lineQuotientPullback h u E L q) U W' hW'U
       (((tensorPullback u).obj L).val.map (homOfLE hWW').op
-        (tensorPullbackSection u L W.1 l)) m =
-      u.appLE W.1 W'.1 hWW' (quotientGeneratorCoefficient h E L q U W hWU l m) := by
+        (tensorPullbackSection u L W.val l)) m =
+      u.appLE W.val W'.val hWW' (quotientGeneratorCoefficient h E L q U W hWU l m) := by
   have hl' : IsFreeGenerator
       (((tensorPullback u).obj L).val.map (homOfLE hWW').op
-        (tensorPullbackSection u L W.1 l)) := (pullbackSection_free u L W.1 l hl).map hWW'
+        (tensorPullbackSection u L W.val l)) := (pullbackSection_free u L W.val l hl).map hWW'
   apply hl'.smul_left_injective
   dsimp only
   erw [quotientGeneratorCoefficient_smul (u ≫ h) E _
     (lineQuotientPullback h u E L q) U W' hW'U _ hl' m]
   have he := congrArg (fun z ↦ ((tensorPullback u).obj L).presheaf.map
-    (homOfLE hWW').op (tensorPullbackSection u L W.1 z))
+    (homOfLE hWW').op (tensorPullbackSection u L W.val z))
     (quotientGeneratorCoefficient_smul h E L q U W hWU l hl m)
   rw [pullbackSection_smul, map_smul] at he
-  change u.appLE W.1 W'.1 hWW'
+  change u.appLE W.val W'.val hWW'
       (quotientGeneratorCoefficient h E L q U W hWU l m) •
       (((tensorPullback u).obj L).val.map (homOfLE hWW').op
-        (tensorPullbackSection u L W.1 l)) = _ at he
+        (tensorPullbackSection u L W.val l)) = _ at he
   rw [he]
   erw [Hom.app_presheaf_map, lineQuotientPullback_section,
     Hom.app_presheaf_map, pullbackSection_map, presheaf_map_map_apply]
@@ -166,8 +166,8 @@ private theorem generator_pullback {S T T' : Scheme.{u}} (h : T ⟶ S)
 private noncomputable def coefficientRing {S T : Scheme.{u}} {h : T ⟶ S}
     {A : S.GradedAlgebraData} {L : T.Modules}
     (ψ : RelativeGradedLineMap h A L) (U : S.affineOpens) (W : T.affineOpens)
-    (hWU : W.1 ≤ h ⁻¹ᵁ U.1) (l : Γ(L, W.1)) (hl : IsFreeGenerator l) :
-    A.obj U →+* Γ(T, W.1) :=
+    (hWU : W.val ≤ h ⁻¹ᵁ U.val) (l : Γ(L, W.val)) (hl : IsFreeGenerator l) :
+    A.obj U →+* Γ(T, W.val) :=
   atlasCoefficientRingHom ψ (fun l n ↦ quotientFramePower l n)
     (fun _ _ ↦ rfl) (fun _ _ _ ↦ rfl) U W hWU l hl
     (ψ.quotientCoefficient U W hWU l)
@@ -176,7 +176,7 @@ private noncomputable def coefficientRing {S T : Scheme.{u}} {h : T ⟶ S}
 private theorem coefficientRing_apply {S T : Scheme.{u}} {h : T ⟶ S}
     {A : S.GradedAlgebraData} {L : T.Modules}
     (ψ : RelativeGradedLineMap h A L) (U : S.affineOpens) (W : T.affineOpens)
-    (hWU : W.1 ≤ h ⁻¹ᵁ U.1) (l : Γ(L, W.1)) (hl : IsFreeGenerator l)
+    (hWU : W.val ≤ h ⁻¹ᵁ U.val) (l : Γ(L, W.val)) (hl : IsFreeGenerator l)
     (d : ℕ) (z : A.grading U d) :
     coefficientRing ψ U W hWU l hl z.val = ψ.quotientCoefficient U W hWU l d z :=
   atlasCoefficientRingHom_apply ψ (fun l n ↦ quotientFramePower l n)
@@ -187,15 +187,15 @@ private theorem coefficientRing_apply {S T : Scheme.{u}} {h : T ⟶ S}
 private theorem coefficientRing_scalar {S T : Scheme.{u}} {h : T ⟶ S}
     {A : S.GradedAlgebraData} {L : T.Modules}
     (ψ : RelativeGradedLineMap h A L) (U : S.affineOpens) (W : T.affineOpens)
-    (hWU : W.1 ≤ h ⁻¹ᵁ U.1) (l : Γ(L, W.1)) (hl : IsFreeGenerator l)
-    (r : Γ(S, U.1)) :
-    coefficientRing ψ U W hWU l hl (algebraMap Γ(S, U.1) (A.obj U) r) =
-      h.appLE U.1 W.1 hWU r := by
+    (hWU : W.val ≤ h ⁻¹ᵁ U.val) (l : Γ(L, W.val)) (hl : IsFreeGenerator l)
+    (r : Γ(S, U.val)) :
+    coefficientRing ψ U W hWU l hl (algebraMap Γ(S, U.val) (A.obj U) r) =
+      h.appLE U.val W.val hWU r := by
   let z : A.grading U 0 :=
-    ⟨algebraMap Γ(S, U.1) (A.obj U) r, SetLike.algebraMap_mem_graded _ r⟩
+    ⟨algebraMap Γ(S, U.val) (A.obj U) r, SetLike.algebraMap_mem_graded _ r⟩
   change coefficientRing ψ U W hWU l hl z.val = _
   rw [coefficientRing_apply]
-  apply (isFreeGenerator_one W.1).smul_left_injective
+  apply (isFreeGenerator_one W.val).smul_left_injective
   change _ • quotientFramePower l 0 = _ • quotientFramePower l 0
   rw [quotientCoefficient_smul_frame ψ U W hWU l hl]
   have hz : z = r • ⟨1, SetLike.one_mem_graded (A.grading U)⟩ := by
@@ -203,7 +203,7 @@ private theorem coefficientRing_scalar {S T : Scheme.{u}} {h : T ⟶ S}
     exact (Algebra.smul_def r 1).trans (mul_one _ ) |>.symm
   rw [hz, ψ.smul, ψ.one]
   change (𝟙_ T.Modules).presheaf.map (homOfLE hWU).op
-    (h.app U.1 r • unitSectionsEquiv (h ⁻¹ᵁ U.1) 1) = _
+    (h.app U.val r • unitSectionsEquiv (h ⁻¹ᵁ U.val) 1) = _
   rw [map_smul]
   rw [presheaf_map_unitSectionsEquiv, map_one]
   rfl
@@ -216,34 +216,35 @@ private theorem homogeneous_pullback {S T T' : Scheme.{u}} (h : T ⟶ S)
     (ψ' : RelativeGradedLineMap (u ≫ h) (SymmetricAlgebraSheaf.gradedAlgebraData E)
       ((tensorPullback u).obj L))
     (hψ' : ψ'.ExtendsLineQuotient (u ≫ h) E _ (lineQuotientPullback h u E L q))
-    (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-    (l : Γ(L, W.1)) (hl : IsFreeGenerator l)
-    (W' : T'.affineOpens) (hWW' : W'.1 ≤ u ⁻¹ᵁ W.1)
-    (hW'U : W'.1 ≤ (u ≫ h) ⁻¹ᵁ U.1) (d : ℕ)
+    (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+    (l : Γ(L, W.val)) (hl : IsFreeGenerator l)
+    (W' : T'.affineOpens) (hWW' : W'.val ≤ u ⁻¹ᵁ W.val)
+    (hW'U : W'.val ≤ (u ≫ h) ⁻¹ᵁ U.val) (d : ℕ)
     (z : (SymmetricAlgebraSheaf.gradedAlgebraData E).grading U d) :
     ψ'.quotientCoefficient U W' hW'U
       (((tensorPullback u).obj L).val.map (homOfLE hWW').op
-        (tensorPullbackSection u L W.1 l)) d z =
-      u.appLE W.1 W'.1 hWW' (ψ.quotientCoefficient U W hWU l d z) := by
-  let l' : Γ((tensorPullback u).obj L, W'.1) := ((tensorPullback u).obj L).val.map (homOfLE hWW').op
-    (tensorPullbackSection u L W.1 l)
-  have hl' : IsFreeGenerator l' := (pullbackSection_free u L W.1 l hl).map hWW'
+        (tensorPullbackSection u L W.val l)) d z =
+      u.appLE W.val W'.val hWW' (ψ.quotientCoefficient U W hWU l d z) := by
+  let l' : Γ((tensorPullback u).obj L, W'.val) := ((tensorPullback u).obj L).val.map (homOfLE
+      hWW').op
+    (tensorPullbackSection u L W.val l)
+  have hl' : IsFreeGenerator l' := (pullbackSection_free u L W.val l hl).map hWW'
   let α := coefficientRing ψ U W hWU l hl
   let α' := coefficientRing ψ' U W' hW'U l' hl'
-  have he : α' = (u.appLE W.1 W'.1 hWW').hom.comp α := by
+  have he : α' = (u.appLE W.val W'.val hWW').hom.comp α := by
     ext a
-    change α' a = u.appLE W.1 W'.1 hWW' (α a)
+    change α' a = u.appLE W.val W'.val hWW' (α a)
     induction a using SymmetricAlgebra.induction with
     | algebraMap r =>
       dsimp only [α, α']
       erw [coefficientRing_scalar ψ' U W' hW'U l' hl' r,
         coefficientRing_scalar ψ U W hWU l hl r]
-      exact (congrArg (fun f : CommRingCat.of Γ(S, U.1) ⟶
-          CommRingCat.of Γ(T', W'.1) ↦ f r)
-        (Scheme.Hom.appLE_comp_appLE u h U.1 W.1 W'.1 hWU hWW')).symm
+      exact (congrArg (fun f : CommRingCat.of Γ(S, U.val) ⟶
+          CommRingCat.of Γ(T', W'.val) ↦ f r)
+        (Scheme.Hom.appLE_comp_appLE u h U.val W.val W'.val hWU hWW')).symm
     | ι m =>
       change α' (quotientSymmetricGenerator E U m).val =
-        u.appLE W.1 W'.1 hWW' (α (quotientSymmetricGenerator E U m).val)
+        u.appLE W.val W'.val hWW' (α (quotientSymmetricGenerator E U m).val)
       dsimp only [α, α']
       rw [coefficientRing_apply, coefficientRing_apply,
         quotientCoefficient_generator ψ hψ U W hWU l hl,
@@ -255,21 +256,21 @@ private theorem homogeneous_pullback {S T T' : Scheme.{u}} (h : T ⟶ S)
   simpa only [RingHom.comp_apply, coefficientRing_apply, α, α'] using hz
 
 private theorem fractionSource_pullback {T T' : Scheme.{u}} (u : T' ⟶ T)
-    (W : T.affineOpens) (W' : T'.affineOpens) (j : W'.1 ≤ u ⁻¹ᵁ W.1)
-    (b : Γ(T, W.1)) :
-    quotientFractionSource W' (u.appLE W.1 W'.1 j b) ≫ u =
-      Spec.map (CommRingCat.ofHom (Localization.awayMap (u.appLE W.1 W'.1 j).hom b)) ≫
+    (W : T.affineOpens) (W' : T'.affineOpens) (j : W'.val ≤ u ⁻¹ᵁ W.val)
+    (b : Γ(T, W.val)) :
+    quotientFractionSource W' (u.appLE W.val W'.val j b) ≫ u =
+      Spec.map (CommRingCat.ofHom (Localization.awayMap (u.appLE W.val W'.val j).hom b)) ≫
         quotientFractionSource W b := by
-  change Spec.map (CommRingCat.ofHom (algebraMap _ _)) ≫ W'.2.fromSpec ≫ u =
+  change Spec.map (CommRingCat.ofHom (algebraMap _ _)) ≫ W'.property.fromSpec ≫ u =
     Spec.map (CommRingCat.ofHom _) ≫
-      Spec.map (CommRingCat.ofHom (algebraMap _ _)) ≫ W.2.fromSpec
-  rw [← W.2.SpecMap_appLE_fromSpec u W'.2 j, ← Spec.map_comp_assoc,
+      Spec.map (CommRingCat.ofHom (algebraMap _ _)) ≫ W.property.fromSpec
+  rw [← W.property.SpecMap_appLE_fromSpec u W'.property j, ← Spec.map_comp_assoc,
     ← Spec.map_comp_assoc]
   congr 2
   ext r
-  change algebraMap Γ(T', W'.1) _ (u.appLE W.1 W'.1 j r) =
-    Localization.awayMap (u.appLE W.1 W'.1 j).hom b
-      (algebraMap Γ(T, W.1) _ r)
+  change algebraMap Γ(T', W'.val) _ (u.appLE W.val W'.val j r) =
+    Localization.awayMap (u.appLE W.val W'.val j).hom b
+      (algebraMap Γ(T, W.val) _ r)
   simp only [Localization.awayMap, IsLocalization.Away.map, IsLocalization.map_eq]
 
 private theorem pullback_map_eq {S T T' : Scheme.{u}} (h : T ⟶ S)
@@ -291,21 +292,22 @@ private theorem pullback_map_eq {S T T' : Scheme.{u}} (h : T ⟶ S)
   obtain ⟨V, hV, hxV, _⟩ := exists_isAffineOpen_mem_and_subset
     (x := h (u x)) (U := ⊤) trivial
   let U : S.affineOpens := ⟨V, hV⟩
-  have hxU : u x ∈ h ⁻¹ᵁ U.1 := hxV
+  have hxU : u x ∈ h ⁻¹ᵁ U.val := hxV
   have : SheafOfModules.IsInvertible.{u, u, u} L :=
     IsInvertible.sheafOfModules_isInvertible L
   obtain ⟨W, hxW, hWU, l, hl⟩ := exists_isFreeGenerator L hxU
   obtain ⟨V', hV', hxV', hV'W⟩ := exists_isAffineOpen_mem_and_subset
-    (x := x) (U := u ⁻¹ᵁ W.1) hxW
+    (x := x) (U := u ⁻¹ᵁ W.val) hxW
   let W' : T'.affineOpens := ⟨V', hV'⟩
-  have hWW' : W'.1 ≤ u ⁻¹ᵁ W.1 := hV'W
-  have hW'U : W'.1 ≤ (u ≫ h) ⁻¹ᵁ U.1 := hWW'.trans (u.preimage_mono hWU)
-  let l' : Γ((tensorPullback u).obj L, W'.1) := ((tensorPullback u).obj L).val.map (homOfLE hWW').op
-    (tensorPullbackSection u L W.1 l)
-  have hl' : IsFreeGenerator l' := (pullbackSection_free u L W.1 l hl).map hWW'
+  have hWW' : W'.val ≤ u ⁻¹ᵁ W.val := hV'W
+  have hW'U : W'.val ≤ (u ≫ h) ⁻¹ᵁ U.val := hWW'.trans (u.preimage_mono hWU)
+  let l' : Γ((tensorPullback u).obj L, W'.val) := ((tensorPullback u).obj L).val.map (homOfLE
+      hWW').op
+    (tensorPullbackSection u L W.val l)
+  have hl' : IsFreeGenerator l' := (pullbackSection_free u L W.val l hl).map hWW'
   have hW := hcharts.2 U W hWU l hl
   have hW' := hcharts'.2 U W' hW'U l' hl'
-  have hx : x ∈ (⨆ m : Γ(E, U.1), T'.basicOpen
+  have hx : x ∈ (⨆ m : Γ(E, U.val), T'.basicOpen
       (quotientGeneratorCoefficient (u ≫ h) E _
         (lineQuotientPullback h u E L q) U W' hW'U l' m)) := by
     rw [hW'.2.2.1]
@@ -340,13 +342,13 @@ private theorem pullback_map_eq {S T T' : Scheme.{u}} (h : T ⟶ S)
   rw [hgen] at hc'
   obtain ⟨ρ', hρ'⟩ := hc'
   let b := quotientGeneratorCoefficient h E L q U W hWU l m
-  let β := Localization.awayMap (u.appLE W.1 W'.1 hWW').hom b
+  let β := Localization.awayMap (u.appLE W.val W'.val hWW').hom b
   have hβ (d : ℕ) (a : (SymmetricAlgebraSheaf.gradedAlgebraData E).grading U d) :
       β (Localization.mk (ψ.quotientCoefficient U W hWU l d a)
         (⟨b ^ d, ⟨d, rfl⟩⟩ : Submonoid.powers b)) =
       Localization.mk (ψ'.quotientCoefficient U W' hW'U l' d a)
-        (⟨u.appLE W.1 W'.1 hWW' b ^ d, ⟨d, rfl⟩⟩ :
-          Submonoid.powers (u.appLE W.1 W'.1 hWW' b)) := by
+        (⟨u.appLE W.val W'.val hWW' b ^ d, ⟨d, rfl⟩⟩ :
+          Submonoid.powers (u.appLE W.val W'.val hWW' b)) := by
     rw [hcoef]
     simp only [β, Localization.mk_eq_mk',
       IsLocalization.Away.map, IsLocalization.map_mk', map_pow]
@@ -361,12 +363,12 @@ private theorem pullback_map_eq {S T T' : Scheme.{u}} (h : T ⟶ S)
     exact (hρ'.1 d ⟨a, ha'⟩).trans
       ((hβ d ⟨a, ha'⟩).symm.trans (congrArg β (hρ.1 d ⟨a, ha'⟩).symm))
   have hs := fractionSource_pullback u W W' hWW' b
-  have hmaps : quotientFractionSource W' (u.appLE W.1 W'.1 hWW' b) ≫ F' =
-      quotientFractionSource W' (u.appLE W.1 W'.1 hWW' b) ≫ (u ≫ F) := by
+  have hmaps : quotientFractionSource W' (u.appLE W.val W'.val hWW' b) ≫ F' =
+      quotientFractionSource W' (u.appLE W.val W'.val hWW' b) ≫ (u ≫ F) := by
     rw [← Category.assoc, hs, Category.assoc, hρ.2.2.1, hρ'.2, he]
     simp only [← Category.assoc, ← Spec.map_comp]
     rfl
-  let f := quotientFractionSource W' (u.appLE W.1 W'.1 hWW' b)
+  let f := quotientFractionSource W' (u.appLE W.val W'.val hWW' b)
   refine ⟨f.opensRange, ?_, ?_⟩
   · rw [quotientFractionSource_opensRange]
     exact hgen ▸ hxm
@@ -386,21 +388,21 @@ theorem lineQuotient_pullback_charts {S T T' : Scheme.{u}} (h : T ⟶ S)
       ((tensorPullback u).obj L))
     (hψ' : ψ'.ExtendsLineQuotient (u ≫ h) E _ (lineQuotientPullback h u E L q)) :
     ψ'.HasQuotientFractionCharts (u ≫ h) E _ (lineQuotientPullback h u E L q) (u ≫ F) ∧
-      (∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-          (l : Γ(L, W.1)), IsFreeGenerator l →
-          ∀ (W' : T'.affineOpens) (hWW' : W'.1 ≤ u ⁻¹ᵁ W.1)
-            (hW'U : W'.1 ≤ (u ≫ h) ⁻¹ᵁ U.1),
+      (∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+          (l : Γ(L, W.val)), IsFreeGenerator l →
+          ∀ (W' : T'.affineOpens) (hWW' : W'.val ≤ u ⁻¹ᵁ W.val)
+            (hW'U : W'.val ≤ (u ≫ h) ⁻¹ᵁ U.val),
             (∀ (d : ℕ) (z : (SymmetricAlgebraSheaf.gradedAlgebraData E).grading U d),
               ψ'.quotientCoefficient U W' hW'U
                 (((tensorPullback u).obj L).val.map (homOfLE hWW').op
-                  (tensorPullbackSection u L W.1 l)) d z =
-                u.appLE W.1 W'.1 hWW' (ψ.quotientCoefficient U W hWU l d z)) ∧
-            ∀ m : Γ(E, U.1),
+                  (tensorPullbackSection u L W.val l)) d z =
+                u.appLE W.val W'.val hWW' (ψ.quotientCoefficient U W hWU l d z)) ∧
+            ∀ m : Γ(E, U.val),
               quotientGeneratorCoefficient (u ≫ h) E ((tensorPullback u).obj L)
                 (lineQuotientPullback h u E L q) U W' hW'U
                 (((tensorPullback u).obj L).val.map (homOfLE hWW').op
-                  (tensorPullbackSection u L W.1 l)) m =
-                u.appLE W.1 W'.1 hWW'
+                  (tensorPullbackSection u L W.val l)) m =
+                u.appLE W.val W'.val hWW'
                   (quotientGeneratorCoefficient h E L q U W hWU l m)) := by
   have := ((invertible_pullback_tensor u).1 L).2
   have := lineQuotientPullback_epi h u E L q

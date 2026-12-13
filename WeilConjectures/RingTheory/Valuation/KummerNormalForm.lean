@@ -403,7 +403,7 @@ theorem kummer_stage2_base (hp : p.Prime) (hp1 : v (p : Ω) < 1) (hp0 : (p : Ω)
         exact not_lt.2 zero_le hsm
       have hlt : v (p : Ω) * σ < σ ^ p := by
         rw [← pow_sub_one_mul (by omega : p ≠ 0)]
-        exact mul_lt_mul_of_pos_right hsm (zero_lt_iff.2 hσ0)
+        exact mul_lt_mul_of_pos_right hsm (pos_iff_ne_zero.2 hσ0)
       have hvFσ : v F = σ ^ p := by
         rw [← hvFn₂, hexp, v.map_add_eq_of_lt_left (by rw [map_pow]; exact hrest.trans_lt hlt),
           map_pow]
@@ -418,7 +418,7 @@ theorem kummer_stage2_base (hp : p.Prime) (hp1 : v (p : Ω) < 1) (hp0 : (p : Ω)
       have hγp : v (γ ^ p) = v F := by rw [map_pow, hvγ, hvFσ]
       have hFne : v F ≠ 0 := by rw [hvFσ]; exact pow_ne_zero _ hσ0
       have hcv : ∀ i ∈ s, v (c i) ≤ 1 := fun i hi ↦ by
-        rw [hcdef, map_div₀, hγp, div_le_one₀ (zero_lt_iff.2 hFne), hvF]; exact hmax i hi
+        rw [hcdef, map_div₀, hγp, div_le_one₀ (pos_iff_ne_zero.2 hFne), hvF]; exact hmax i hi
       have hc₀ : v (c i₀) = 1 := by rw [hcdef, map_div₀, hγp, hvF, div_self (hvF ▸ hFne)]
       have hzL : s₀ / γ ∈ L₂ := div_mem (sub_mem hYL (one_mem _)) (hL (hKL₁ hγK))
       have hz1 : v (s₀ / γ) ≤ 1 := by rw [map_div₀, hvγ, div_self hσ0]
@@ -431,7 +431,7 @@ theorem kummer_stage2_base (hp : p.Prime) (hp1 : v (p : Ω) < 1) (hp0 : (p : Ω)
         congr 1
         linear_combination -hexp
       have hlt1 : v ((s₀ / γ) ^ p - ∑ i ∈ s, c i * w i) < 1 := by
-        rw [hident, map_div₀, hγp, div_lt_one₀ (zero_lt_iff.2 hFne)]
+        rw [hident, map_div₀, hγp, div_lt_one₀ (pos_iff_ne_zero.2 hFne)]
         refine lt_of_le_of_lt (v.map_sub _ _) (max_lt hn₂F ?_)
         rw [hvFσ]; exact hrest.trans_lt hlt
       have := hres _ hzL hz1 s c hcK hcv hlt1 i₀ hi₀

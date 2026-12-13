@@ -91,10 +91,10 @@ theorem Scheme.exists_equiv_isClopen_graph {U V Y : Scheme.{u}} (p : U ⟶ Y) (q
     ∃ e : {a : U ⟶ V // a ≫ q = p} ≃
         {W : (pullback q p).Opens // IsClosed (W : Set ↥(pullback q p)) ∧
           IsIso (W.ι ≫ pullback.snd q p)},
-      ∀ a, ((e a).1 : Set ↥(pullback q p)) = Set.range (pullback.lift a.1 (𝟙 U)
-        (by rw [a.2, Category.id_comp])).base := by
+      ∀ a, ((e a).val : Set ↥(pullback q p)) = Set.range (pullback.lift a.val (𝟙 U)
+        (by rw [a.property, Category.id_comp])).base := by
   let s (a : {a : U ⟶ V // a ≫ q = p}) : U ⟶ pullback q p :=
-    pullback.lift a.1 (𝟙 U) (by rw [a.2, Category.id_comp])
+    pullback.lift a.val (𝟙 U) (by rw [a.property, Category.id_comp])
   have hs (a) : s a ≫ pullback.snd q p = 𝟙 U := pullback.lift_snd _ _ _
   have hs' (a) := isOpenImmersion_and_isClosedImmersion_of_comp_eq_id _ _ (hs a)
   have hι (a) [IsOpenImmersion (s a)] :
@@ -102,12 +102,12 @@ theorem Scheme.exists_equiv_isClopen_graph {U V Y : Scheme.{u}} (p : U ⟶ Y) (q
     rw [← cancel_epi (s a).isoOpensRange.hom, Iso.hom_inv_id, ← Category.assoc,
       Scheme.Hom.isoOpensRange_hom_ι, hs]
   let σ (W : {W : (pullback q p).Opens //
-      IsClosed (W : Set ↥(pullback q p)) ∧ IsIso (W.ι ≫ pullback.snd q p)}) : U ≅ W.1 :=
-    (@asIso _ _ _ _ _ W.2.2).symm
+      IsClosed (W : Set ↥(pullback q p)) ∧ IsIso (W.ι ≫ pullback.snd q p)}) : U ≅ W.val :=
+    (@asIso _ _ _ _ _ W.property.2).symm
   have hσ (W : {W : (pullback q p).Opens //
       IsClosed (W : Set ↥(pullback q p)) ∧ IsIso (W.ι ≫ pullback.snd q p)}) :
-      (σ W).hom ≫ W.1.ι ≫ pullback.snd q p = 𝟙 U :=
-    (@asIso _ _ _ _ _ W.2.2).inv_hom_id
+      (σ W).hom ≫ W.val.ι ≫ pullback.snd q p = 𝟙 U :=
+    (@asIso _ _ _ _ _ W.property.2).inv_hom_id
   let toFun (a : {a : U ⟶ V // a ≫ q = p}) : {W : (pullback q p).Opens //
       IsClosed (W : Set ↥(pullback q p)) ∧ IsIso (W.ι ≫ pullback.snd q p)} := by
     have := (hs' a).1
@@ -119,23 +119,23 @@ theorem Scheme.exists_equiv_isClopen_graph {U V Y : Scheme.{u}} (p : U ⟶ Y) (q
   let invFun (W : {W : (pullback q p).Opens //
       IsClosed (W : Set ↥(pullback q p)) ∧ IsIso (W.ι ≫ pullback.snd q p)}) :
       {a : U ⟶ V // a ≫ q = p} :=
-    ⟨(σ W).hom ≫ W.1.ι ≫ pullback.fst q p, by
+    ⟨(σ W).hom ≫ W.val.ι ≫ pullback.fst q p, by
       simp only [Category.assoc, pullback.condition, reassoc_of% (hσ W)]⟩
   have hinvs (W : {W : (pullback q p).Opens //
       IsClosed (W : Set ↥(pullback q p)) ∧ IsIso (W.ι ≫ pullback.snd q p)}) :
-      s (invFun W) = (σ W).hom ≫ W.1.ι := by
+      s (invFun W) = (σ W).hom ≫ W.val.ι := by
     apply pullback.hom_ext
     · simp [s, invFun]
     · simp only [s, pullback.lift_snd, Category.assoc, hσ]
   refine ⟨⟨toFun, invFun, fun a ↦ ?_, fun W ↦ ?_⟩, fun a ↦ rfl⟩
   · have := (hs' a).1
-    have := (toFun a).2.2
+    have := (toFun a).property.2
     have hσa : (σ (toFun a)).hom = (s a).isoOpensRange.hom := by
-      rw [← cancel_mono ((toFun a).1.ι ≫ pullback.snd q p), hσ]
+      rw [← cancel_mono ((toFun a).val.ι ≫ pullback.snd q p), hσ]
       change 𝟙 U = _ ≫ (s a).opensRange.ι ≫ _
       rw [hι, Iso.hom_inv_id]
     apply Subtype.ext
-    change (σ (toFun a)).hom ≫ (s a).opensRange.ι ≫ pullback.fst q p = a.1
+    change (σ (toFun a)).hom ≫ (s a).opensRange.ι ≫ pullback.fst q p = a.val
     rw [hσa, Scheme.Hom.isoOpensRange_hom_ι_assoc]
     exact pullback.lift_fst _ _ _
   · apply Subtype.ext

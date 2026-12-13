@@ -88,38 +88,38 @@ generators of `M` over `U`, on which the units act by multiplication. -/
 noncomputable def generatorsTorsor [M.IsInvertible] : Sheaf.Torsor X.unitsSheaf where
   sheaf := ⟨(generatorsSubfunctor M).toFunctor, isSheaf_generatorsSubfunctor⟩
   vadd U g s := ⟨((unitsSheaf.toUnits g : Γ(X, U.unop)ˣ) : Γ(X, U.unop)) •
-    (show Γ(M, U.unop) from s.1), IsFreeGenerator.units_smul s.2 _⟩
-  zero_vadd U s := Subtype.ext (one_smul _ (show Γ(M, U.unop) from s.1))
-  add_vadd U g h s := Subtype.ext (mul_smul _ _ (show Γ(M, U.unop) from s.1))
-  map_vadd f g s := Subtype.ext (map_smul M f.unop _ (show Γ(M, _) from s.1))
+    (show Γ(M, U.unop) from s.val), IsFreeGenerator.units_smul s.property _⟩
+  zero_vadd U s := Subtype.ext (one_smul _ (show Γ(M, U.unop) from s.val))
+  add_vadd U g h s := Subtype.ext (mul_smul _ _ (show Γ(M, U.unop) from s.val))
+  map_vadd f g s := Subtype.ext (map_smul M f.unop _ (show Γ(M, _) from s.val))
   bijective_vadd U t := by
     refine ⟨fun g₁ g₂ h ↦ ?_, fun s ↦ ?_⟩
-    · have := t.2.smul_left_injective (congr_arg Subtype.val h)
+    · have := t.property.smul_left_injective (congr_arg Subtype.val h)
       exact Additive.toMul.injective (Units.ext this)
-    · have ht : IsFreeGenerator (show Γ(M, U.unop) from t.1) := t.2
-      have hs : IsFreeGenerator (show Γ(M, U.unop) from s.1) := s.2
-      have hab : hs.coeff t.1 * ht.coeff s.1 = 1 := by
+    · have ht : IsFreeGenerator (show Γ(M, U.unop) from t.val) := t.property
+      have hs : IsFreeGenerator (show Γ(M, U.unop) from s.val) := s.property
+      have hab : hs.coeff t.val * ht.coeff s.val = 1 := by
         refine ht.smul_left_injective ?_
         dsimp only
         rw [mul_smul, ht.coeff_smul, hs.coeff_smul, one_smul]
-      refine ⟨unitsSheaf.ofUnits ⟨ht.coeff s.1, hs.coeff t.1, by rw [mul_comm, hab], hab⟩,
+      refine ⟨unitsSheaf.ofUnits ⟨ht.coeff s.val, hs.coeff t.val, by rw [mul_comm, hab], hab⟩,
         Subtype.ext ?_⟩
       exact ht.coeff_smul _
   nonemptySieve_mem U := by
     intro x hx
     obtain ⟨Y, hxY, hYU, s, hs⟩ := exists_isFreeGenerator M (W := U) hx
-    exact ⟨Y.1, homOfLE hYU, ⟨⟨s, hs⟩⟩, hxY⟩
+    exact ⟨Y.val, homOfLE hYU, ⟨⟨s, hs⟩⟩, hxY⟩
 
 /-- Isomorphic invertible modules have isomorphic torsors of generators. -/
 lemma generatorsTorsor_equiv_of_iso {N : X.Modules} [M.IsInvertible] [N.IsInvertible]
     (e : M ≅ N) : M.generatorsTorsor ≈ N.generatorsTorsor := by
   refine ⟨Sheaf.Torsor.Iso.ofHom (ObjectProperty.homMk
-    { app U := TypeCat.ofHom fun s ↦ ⟨e.hom.app U.unop s.1, IsFreeGenerator.app_hom e s.2⟩
+    { app U := TypeCat.ofHom fun s ↦ ⟨e.hom.app U.unop s.val, IsFreeGenerator.app_hom e s.property⟩
       naturality U V f := ?_ }) fun U a s ↦ Subtype.ext ?_⟩
   · ext s
     apply Subtype.ext
-    change e.hom.val.app V (M.val.map f s.1) = N.val.map f (e.hom.val.app U s.1)
-    exact PresheafOfModules.naturality_apply e.hom.val f s.1
+    change e.hom.val.app V (M.val.map f s.val) = N.val.map f (e.hom.val.app U s.val)
+    exact PresheafOfModules.naturality_apply e.hom.val f s.val
   · exact Hom.app_smul e.hom _ _
 
 section OfUnitsTorsor
@@ -145,22 +145,22 @@ variable {T}
 
 @[ext]
 lemma unitsTorsorSections.ext {U : X.Opens} {f f' : unitsTorsorSections T U}
-    (h : ∀ (V : X.Opens) (i : V ⟶ U) (t : T.sheaf.obj.obj (op V)), f.1 V i t = f'.1 V i t) :
+    (h : ∀ (V : X.Opens) (i : V ⟶ U) (t : T.sheaf.obj.obj (op V)), f.val V i t = f'.val V i t) :
     f = f' :=
   Subtype.ext (funext fun V ↦ funext fun i ↦ funext fun t ↦ h V i t)
 
 lemma unitsTorsorSections.map_apply {U V W : X.Opens} (f : unitsTorsorSections T U)
     (i : V ⟶ U) (j : W ⟶ V) (t : T.sheaf.obj.obj (op V)) :
-    f.1 W (j ≫ i) (T.sheaf.obj.map j.op t) = X.presheaf.map j.op (f.1 V i t) :=
-  f.2.1 i j t
+    f.val W (j ≫ i) (T.sheaf.obj.map j.op t) = X.presheaf.map j.op (f.val V i t) :=
+  f.property.1 i j t
 
 lemma unitsTorsorSections.vadd_apply {U V : X.Opens} (f : unitsTorsorSections T U)
     (i : V ⟶ U) (g : X.unitsSheaf.obj.obj (op V)) (t : T.sheaf.obj.obj (op V)) :
-    f.1 V i (T.vadd (op V) g t) = ((unitsSheaf.toUnits g)⁻¹ : Γ(X, V)ˣ) * f.1 V i t :=
-  f.2.2 i g t
+    f.val V i (T.vadd (op V) g t) = ((unitsSheaf.toUnits g)⁻¹ : Γ(X, V)ˣ) * f.val V i t :=
+  f.property.2 i g t
 
 instance (U : X.Opens) : SMul Γ(X, U) (unitsTorsorSections T U) where
-  smul a f := ⟨fun V i t ↦ X.presheaf.map i.op a * f.1 V i t,
+  smul a f := ⟨fun V i t ↦ X.presheaf.map i.op a * f.val V i t,
     fun V W i j t ↦ by
       dsimp only
       rw [unitsTorsorSections.map_apply f, map_mul, Scheme.presheaf_map_map_apply],
@@ -171,18 +171,18 @@ instance (U : X.Opens) : SMul Γ(X, U) (unitsTorsorSections T U) where
 @[simp]
 lemma unitsTorsorSections.smul_apply {U V : X.Opens} (a : Γ(X, U)) (f : unitsTorsorSections T U)
     (i : V ⟶ U) (t : T.sheaf.obj.obj (op V)) :
-    (a • f).1 V i t = X.presheaf.map i.op a * f.1 V i t :=
+    (a • f).val V i t = X.presheaf.map i.op a * f.val V i t :=
   rfl
 
 @[simp]
 lemma unitsTorsorSections.add_apply {U V : X.Opens} (f f' : unitsTorsorSections T U)
     (i : V ⟶ U) (t : T.sheaf.obj.obj (op V)) :
-    (f + f').1 V i t = f.1 V i t + f'.1 V i t :=
+    (f + f').val V i t = f.val V i t + f'.val V i t :=
   rfl
 
 @[simp]
 lemma unitsTorsorSections.zero_apply {U V : X.Opens} (i : V ⟶ U) (t : T.sheaf.obj.obj (op V)) :
-    (0 : unitsTorsorSections T U).1 V i t = 0 :=
+    (0 : unitsTorsorSections T U).val V i t = 0 :=
   rfl
 
 instance (U : X.Opens) : Module Γ(X, U) (unitsTorsorSections T U) where
@@ -199,7 +199,7 @@ variable (T) in
 noncomputable def unitsTorsorPresheaf : X.Opensᵒᵖ ⥤ Ab.{u} where
   obj U := AddCommGrpCat.of (unitsTorsorSections T U.unop)
   map {_ _} i := AddCommGrpCat.ofHom
-    { toFun f := ⟨fun V j t ↦ f.1 V (j ≫ i.unop) t,
+    { toFun f := ⟨fun V j t ↦ f.val V (j ≫ i.unop) t,
         fun _ _ j k t ↦ unitsTorsorSections.map_apply f (j ≫ i.unop) k t,
         fun _ j g t ↦ unitsTorsorSections.vadd_apply f (j ≫ i.unop) g t⟩
       map_zero' := rfl
@@ -214,7 +214,7 @@ instance (U : X.Opensᵒᵖ) :
 lemma unitsTorsorPresheaf_map_apply {U U' : X.Opensᵒᵖ} (i : U ⟶ U')
     (f : unitsTorsorSections T U.unop) {V : X.Opens} (j : V ⟶ U'.unop)
     (t : T.sheaf.obj.obj (op V)) :
-    ((unitsTorsorPresheaf T).map i f).1 V j t = f.1 V (j ≫ i.unop) t :=
+    ((unitsTorsorPresheaf T).map i f).val V j t = f.val V (j ≫ i.unop) t :=
   rfl
 
 lemma unitsTorsorPresheaf_map_smul {U U' : X.Opensᵒᵖ} (i : U ⟶ U')
@@ -235,14 +235,14 @@ lemma isSheaf_unitsTorsorPresheaf :
   have hy (W : X.Opens) (k : W ⟶ U) (t : T.sheaf.obj.obj (op W)) :
       (Presieve.FamilyOfElements.Compatible (P := X.presheaf ⋙ CategoryTheory.forget CommRingCat)
         (R := (S.pullback k).arrows)
-        fun Z l hl ↦ (x (l ≫ k) hl).1 Z (𝟙 Z) (T.sheaf.obj.map l.op t)) := by
+        fun Z l hl ↦ (x (l ≫ k) hl).val Z (𝟙 Z) (T.sheaf.obj.map l.op t)) := by
     intro Z₁ Z₂ Z' m₁ m₂ l₁ l₂ hl₁ hl₂ hcomm
-    change X.presheaf.map m₁.op ((x (l₁ ≫ k) hl₁).1 Z₁ (𝟙 Z₁) _) =
-      X.presheaf.map m₂.op ((x (l₂ ≫ k) hl₂).1 Z₂ (𝟙 Z₂) _)
+    change X.presheaf.map m₁.op ((x (l₁ ≫ k) hl₁).val Z₁ (𝟙 Z₁) _) =
+      X.presheaf.map m₂.op ((x (l₂ ≫ k) hl₂).val Z₂ (𝟙 Z₂) _)
     rw [← unitsTorsorSections.map_apply, ← unitsTorsorSections.map_apply, T.map_map_apply,
       T.map_map_apply, hcomm]
     have := congr_arg (fun f : (unitsTorsorPresheaf T).obj (op Z') ↦
-      f.1 Z' (𝟙 Z') (T.sheaf.obj.map (m₂ ≫ l₂).op t))
+      f.val Z' (𝟙 Z') (T.sheaf.obj.map (m₂ ≫ l₂).op t))
       (hx m₁ m₂ hl₁ hl₂ (by rw [← Category.assoc, hcomm, Category.assoc]))
     exact this
   have hO (W : X.Opens) (k : W ⟶ U) := X.isSheaf_presheaf_comp_forget _
@@ -251,7 +251,7 @@ lemma isSheaf_unitsTorsorPresheaf :
     fun W k t ↦ (hO W k).amalgamate _ (hy W k t)
   have hF (W : X.Opens) (k : W ⟶ U) (t : T.sheaf.obj.obj (op W)) ⦃Z : X.Opens⦄ (l : Z ⟶ W)
       (hl : S (l ≫ k)) :
-      X.presheaf.map l.op (F W k t) = (x (l ≫ k) hl).1 Z (𝟙 Z) (T.sheaf.obj.map l.op t) :=
+      X.presheaf.map l.op (F W k t) = (x (l ≫ k) hl).val Z (𝟙 Z) (T.sheaf.obj.map l.op t) :=
     (hO W k).valid_glue (hy W k t) l hl
   have hFmem : F ∈ unitsTorsorSections T U := by
     refine ⟨fun V W i j t ↦ ?_, fun V i g t ↦ ?_⟩
@@ -271,11 +271,11 @@ lemma isSheaf_unitsTorsorPresheaf :
       fun Z l hl ↦ ?_
     rw [hF W (j ≫ i) t l hl, ← unitsTorsorSections.map_apply]
     have := congr_arg (fun f : (unitsTorsorPresheaf T).obj (op Z) ↦
-      f.1 Z (𝟙 Z) (T.sheaf.obj.map l.op t))
+      f.val Z (𝟙 Z) (T.sheaf.obj.map l.op t))
       (hx (𝟙 Z) (l ≫ j) hl hi (by simp))
     exact this
   · refine unitsTorsorSections.ext fun W k t ↦ ?_
-    change f.1 W k t = F W k t
+    change f.val W k t = F W k t
     refine ext_of_mem ((Opens.grothendieckTopology X).pullback_stable k hS)
       fun Z l hl ↦ ?_
     rw [hF W k t l hl, ← unitsTorsorSections.map_apply, ← hf (l ≫ k) hl]
@@ -292,14 +292,14 @@ noncomputable def ofUnitsTorsor : X.Modules where
 @[simp]
 lemma ofUnitsTorsor_smul_apply {U V : X.Opens} (a : Γ(X, U)) (f : Γ(ofUnitsTorsor T, U))
     (i : V ⟶ U) (t : T.sheaf.obj.obj (op V)) :
-    (show unitsTorsorSections T U from a • f).1 V i t =
-      X.presheaf.map i.op a * (show unitsTorsorSections T U from f).1 V i t :=
+    (show unitsTorsorSections T U from a • f).val V i t =
+      X.presheaf.map i.op a * (show unitsTorsorSections T U from f).val V i t :=
   rfl
 
 lemma ofUnitsTorsor_map_apply {U U' V : X.Opens} (j : U' ⟶ U) (f : Γ(ofUnitsTorsor T, U))
     (i : V ⟶ U') (t : T.sheaf.obj.obj (op V)) :
-    (show unitsTorsorSections T U' from (ofUnitsTorsor T).presheaf.map j.op f).1 V i t =
-      (show unitsTorsorSections T U from f).1 V (i ≫ j) t :=
+    (show unitsTorsorSections T U' from (ofUnitsTorsor T).presheaf.map j.op f).val V i t =
+      (show unitsTorsorSections T U from f).val V (i ≫ j) t :=
   rfl
 
 variable (T) in
@@ -321,7 +321,7 @@ noncomputable def unitsTorsorBasis {U : X.Opens} (t : T.sheaf.obj.obj (op U)) :
 
 lemma unitsTorsorBasis_apply {U V : X.Opens} (t : T.sheaf.obj.obj (op U)) (i : V ⟶ U)
     (s : T.sheaf.obj.obj (op V)) :
-    (show unitsTorsorSections T U from unitsTorsorBasis T t).1 V i s =
+    (show unitsTorsorSections T U from unitsTorsorBasis T t).val V i s =
       ((unitsSheaf.toUnits (T.sub (T.sheaf.obj.map i.op t) s))⁻¹ : Γ(X, V)ˣ) :=
   rfl
 
@@ -334,7 +334,7 @@ lemma map_unitsTorsorBasis {U V : X.Opens} (t : T.sheaf.obj.obj (op U)) (j : V �
 /-- Every section of `L(T)` over `U` is a multiple of the basis section `f_t`. -/
 lemma eq_smul_unitsTorsorBasis {U : X.Opens} (f : Γ(ofUnitsTorsor T, U))
     (t : T.sheaf.obj.obj (op U)) :
-    f = (show unitsTorsorSections T U from f).1 U (𝟙 U) t • unitsTorsorBasis T t := by
+    f = (show unitsTorsorSections T U from f).val U (𝟙 U) t • unitsTorsorBasis T t := by
   refine unitsTorsorSections.ext fun V i s ↦ ?_
   rw [ofUnitsTorsor_smul_apply, unitsTorsorBasis_apply,
     ← unitsTorsorSections.map_apply (show unitsTorsorSections T U from f) (𝟙 U) i t]
@@ -344,7 +344,7 @@ lemma eq_smul_unitsTorsorBasis {U : X.Opens} (f : Γ(ofUnitsTorsor T, U))
 
 @[simp]
 lemma unitsTorsorBasis_apply_self {U : X.Opens} (t : T.sheaf.obj.obj (op U)) :
-    (show unitsTorsorSections T U from unitsTorsorBasis T t).1 U (𝟙 U) t = 1 := by
+    (show unitsTorsorSections T U from unitsTorsorBasis T t).val U (𝟙 U) t = 1 := by
   rw [unitsTorsorBasis_apply]
   change (((Additive.toMul (T.sub (T.sheaf.obj.map (𝟙 (op U)) t) t))⁻¹ : Γ(X, U)ˣ) : Γ(X, U))
     = 1
@@ -358,7 +358,7 @@ lemma isFreeGenerator_unitsTorsorBasis {U : X.Opens} (t : T.sheaf.obj.obj (op U)
   rw [map_unitsTorsorBasis]
   refine ⟨fun a b hab ↦ ?_, fun f ↦ ⟨_, (eq_smul_unitsTorsorBasis f _).symm⟩⟩
   have := congr_arg (fun f : Γ(ofUnitsTorsor T, V) ↦
-    (show unitsTorsorSections T V from f).1 V (𝟙 V) (T.sheaf.obj.map (homOfLE h).op t)) hab
+    (show unitsTorsorSections T V from f).val V (𝟙 V) (T.sheaf.obj.map (homOfLE h).op t)) hab
   simpa using this
 
 instance isInvertible_ofUnitsTorsor :
@@ -402,7 +402,7 @@ noncomputable def ofUnitsTorsorMap (φ : T.sheaf ⟶ T'.sheaf)
   ⟨PresheafOfModules.homMk
     { app U := AddCommGrpCat.ofHom
         { toFun f := show unitsTorsorSections T U.unop from
-            ⟨fun V i t ↦ (show unitsTorsorSections T' U.unop from f).1 V i (φ.hom.app _ t),
+            ⟨fun V i t ↦ (show unitsTorsorSections T' U.unop from f).val V i (φ.hom.app _ t),
               fun V W i j t ↦ by
                 dsimp only
                 rw [← unitsTorsorSections.map_apply]
@@ -418,8 +418,8 @@ noncomputable def ofUnitsTorsorMap (φ : T.sheaf ⟶ T'.sheaf)
 lemma ofUnitsTorsorMap_apply (φ : T.sheaf ⟶ T'.sheaf)
     (hφ : ∀ U g t, φ.hom.app U (T.vadd U g t) = T'.vadd U g (φ.hom.app U t)) {U V : X.Opens}
     (f : Γ(ofUnitsTorsor T', U)) (i : V ⟶ U) (t : T.sheaf.obj.obj (op V)) :
-    (show unitsTorsorSections T U from (ofUnitsTorsorMap φ hφ).app U f).1 V i t =
-      (show unitsTorsorSections T' U from f).1 V i (φ.hom.app _ t) := by
+    (show unitsTorsorSections T U from (ofUnitsTorsorMap φ hφ).app U f).val V i t =
+      (show unitsTorsorSections T' U from f).val V i (φ.hom.app _ t) := by
   unfold ofUnitsTorsorMap
   dsimp [Hom.app, Hom.mapPresheaf]
   rfl
@@ -478,11 +478,11 @@ variable (M) in
 generator `s` to the coefficient of `m` with respect to `s`. -/
 noncomputable def toUnitsTorsorSections {U : X.Opens} (m : Γ(M, U)) :
     unitsTorsorSections M.generatorsTorsor U :=
-  ⟨fun V i s ↦ IsFreeGenerator.coeff s.2 (M.presheaf.map i.op m),
+  ⟨fun V i s ↦ IsFreeGenerator.coeff s.property (M.presheaf.map i.op m),
     fun V W i j s ↦ by
       dsimp only
       rw [← presheaf_map_map_apply i j m]
-      exact IsFreeGenerator.coeff_map s.2 (leOfHom j) _,
+      exact IsFreeGenerator.coeff_map s.property (leOfHom j) _,
     fun V i g s ↦ by
       dsimp only
       rw [IsFreeGenerator.coeff_eq_iff]
@@ -493,8 +493,8 @@ noncomputable def toUnitsTorsorSections {U : X.Opens} (m : Γ(M, U)) :
 
 lemma toUnitsTorsorSections_apply {U V : X.Opens} (m : Γ(M, U)) (i : V ⟶ U)
     (s : M.generatorsTorsor.sheaf.obj.obj (op V)) :
-    (toUnitsTorsorSections M m).1 V i s =
-      IsFreeGenerator.coeff s.2 (M.presheaf.map i.op m) :=
+    (toUnitsTorsorSections M m).val V i s =
+      IsFreeGenerator.coeff s.property (M.presheaf.map i.op m) :=
   rfl
 
 variable (M) in
@@ -512,14 +512,14 @@ noncomputable def toOfUnitsTorsor : M ⟶ ofUnitsTorsor M.generatorsTorsor :=
       naturality U U' f := by
         ext m
         refine unitsTorsorSections.ext fun V i s ↦ ?_
-        change (toUnitsTorsorSections M (U := U'.unop) (M.presheaf.map f m)).1 V i s =
-          (toUnitsTorsorSections M (U := U.unop) m).1 V (i ≫ f.unop) s
+        change (toUnitsTorsorSections M (U := U'.unop) (M.presheaf.map f m)).val V i s =
+          (toUnitsTorsorSections M (U := U.unop) m).val V (i ≫ f.unop) s
         rw [toUnitsTorsorSections_apply, toUnitsTorsorSections_apply, ← presheaf_map_map_apply]
         rfl }
     fun U a m ↦ by
       refine unitsTorsorSections.ext (U := U.unop) fun V i s ↦ ?_
-      change (toUnitsTorsorSections M (U := U.unop) (a • m)).1 V i s =
-        X.presheaf.map i.op a * (toUnitsTorsorSections M (U := U.unop) m).1 V i s
+      change (toUnitsTorsorSections M (U := U.unop) (a • m)).val V i s =
+        X.presheaf.map i.op a * (toUnitsTorsorSections M (U := U.unop) m).val V i s
       rw [toUnitsTorsorSections_apply, toUnitsTorsorSections_apply,
         map_smul, IsFreeGenerator.coeff_smul_left]⟩
 
@@ -535,14 +535,14 @@ lemma bijective_toUnitsTorsorSections (U : X.Opens) :
   have hM := Modules.isSheaf_presheaf_comp_forget M _ hS
   refine ⟨fun m m' h ↦ ?_, fun F ↦ ?_⟩
   · refine hM.isSeparatedFor.ext fun V f ⟨s⟩ ↦ ?_
-    have := congr_arg (fun F : unitsTorsorSections M.generatorsTorsor U ↦ F.1 V f s) h
+    have := congr_arg (fun F : unitsTorsorSections M.generatorsTorsor U ↦ F.val V f s) h
     simp only [toUnitsTorsorSections_apply] at this
     change M.presheaf.map f.op m = M.presheaf.map f.op m'
-    rw [← IsFreeGenerator.coeff_smul s.2 (M.presheaf.map f.op m), this,
+    rw [← IsFreeGenerator.coeff_smul s.property (M.presheaf.map f.op m), this,
       IsFreeGenerator.coeff_smul]
   · -- two generators give the same section `F(s) • s`
     have key {V : X.Opens} (f : V ⟶ U) (s s' : M.generatorsTorsor.sheaf.obj.obj (op V)) :
-        F.1 V f s • (show Γ(M, V) from s.1) = F.1 V f s' • (show Γ(M, V) from s'.1) := by
+        F.val V f s • (show Γ(M, V) from s.val) = F.val V f s' • (show Γ(M, V) from s'.val) := by
       rw [← (generatorsTorsor M).sub_vadd s s', unitsTorsorSections.vadd_apply]
       change _ = _ • (((unitsSheaf.toUnits ((generatorsTorsor M).sub s s') : Γ(X, V)ˣ) :
         Γ(X, V)) • _)
@@ -550,15 +550,15 @@ lemma bijective_toUnitsTorsorSections (U : X.Opens) :
         ← mul_assoc, Units.inv_mul, one_mul]
     let x : Presieve.FamilyOfElements (M.presheaf ⋙ CategoryTheory.forget AddCommGrpCat)
         (Sheaf.nonemptySieve (generatorsTorsor M).sheaf.obj U).arrows :=
-      fun V f hf ↦ F.1 V f hf.some • (show Γ(M, V) from hf.some.1)
+      fun V f hf ↦ F.val V f hf.some • (show Γ(M, V) from hf.some.val)
     have hx : x.Compatible := by
       intro Z₁ Z₂ V g₁ g₂ f₁ f₂ hf₁ hf₂ hcomm
-      change M.presheaf.map g₁.op (F.1 Z₁ f₁ hf₁.some • _) =
-        M.presheaf.map g₂.op (F.1 Z₂ f₂ hf₂.some • _)
+      change M.presheaf.map g₁.op (F.val Z₁ f₁ hf₁.some • _) =
+        M.presheaf.map g₂.op (F.val Z₂ f₂ hf₂.some • _)
       rw [map_smul, map_smul, ← unitsTorsorSections.map_apply,
         ← unitsTorsorSections.map_apply]
       have hc : g₁ ≫ f₁ = g₂ ≫ f₂ := hcomm
-      exact (congr_arg (fun k ↦ F.1 V k _ • _) hc).trans
+      exact (congr_arg (fun k ↦ F.val V k _ • _) hc).trans
         (key (g₂ ≫ f₂) (M.generatorsTorsor.sheaf.obj.map g₁.op hf₁.some)
           (M.generatorsTorsor.sheaf.obj.map g₂.op hf₂.some))
     refine ⟨hM.amalgamate x hx, unitsTorsorSections.ext fun V i s ↦ ?_⟩

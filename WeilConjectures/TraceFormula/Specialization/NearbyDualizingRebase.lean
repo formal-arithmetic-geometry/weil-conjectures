@@ -162,7 +162,8 @@ theorem isTraitModelOfGenericBase_rebase (h : M.IsTraitModelOfGenericBase X₁ �
       reassoc_of% hw'₁]
     exact hw₁
   have hM := h.isTraitModelOver
-  refine ⟨⟨hM.1, hM.2, hM.3, hM.4, hM.5⟩, w', inferInstanceAs (IsOpenImmersion (w ≫ _)), hw'₂, ?_⟩
+  refine ⟨⟨hM.locallyOfFiniteType, hM.quasiCompact, hM.isSeparated, hM.isPullback_j,
+      hM.isPullback_i⟩, w', inferInstanceAs (IsOpenImmersion (w ≫ _)), hw'₂, ?_⟩
   rw [hw'₁]
   apply pullback.hom_ext
   · exact hw₂.trans (pullback.lift_fst _ _ _).symm

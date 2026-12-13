@@ -164,7 +164,7 @@ private theorem evaluate_injective (A B T H : SheafOfModules.{u}
   apply TensorProduct.ext'
   intro q z
   induction q using TensorProduct.inductionOn with
-  | tmul x y => exact congrArg (fun b ↦ b.1 U x y z) h
+  | tmul x y => exact congrArg (fun b ↦ b.val U x y z) h
   | add q q' hq hq' => simp only [TensorProduct.add_tmul, map_add, hq, hq']
 
 private def curry (A B T H : SheafOfModules.{u}
@@ -173,13 +173,13 @@ private def curry (A B T H : SheafOfModules.{u}
     A.val.obj U →ₗ[R.obj.obj U]
       B.val.obj U →ₗ[R.obj.obj U] T.val.obj U →ₗ[R.obj.obj U] H.val.obj U where
   toFun x :=
-    { toFun := fun y ↦ IsLinearMap.mk' (β.1 U x y) (β.2.2.2.1 U x y)
-      map_add' := fun y y' ↦ LinearMap.ext (fun z ↦ (β.2.2.1 U x z).map_add y y')
-      map_smul' := fun r y ↦ LinearMap.ext (fun z ↦ (β.2.2.1 U x z).map_smul r y) }
+    { toFun := fun y ↦ IsLinearMap.mk' (β.val U x y) (β.property.2.2.1 U x y)
+      map_add' := fun y y' ↦ LinearMap.ext (fun z ↦ (β.property.2.1 U x z).map_add y y')
+      map_smul' := fun r y ↦ LinearMap.ext (fun z ↦ (β.property.2.1 U x z).map_smul r y) }
   map_add' x x' := LinearMap.ext (fun y ↦ LinearMap.ext
-    (fun z ↦ (β.2.1 U y z).map_add x x'))
+    (fun z ↦ (β.property.1 U y z).map_add x x'))
   map_smul' r x := LinearMap.ext (fun y ↦ LinearMap.ext
-    (fun z ↦ (β.2.1 U y z).map_smul r x))
+    (fun z ↦ (β.property.1 U y z).map_smul r x))
 
 private noncomputable def liftTriple (A B T H : SheafOfModules.{u}
       ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R)) (β : Families R A B T H) :
@@ -194,7 +194,7 @@ private noncomputable def liftTriple (A B T H : SheafOfModules.{u}
     induction q using TensorProduct.inductionOn with
     | tmul q z =>
       induction q using TensorProduct.inductionOn with
-      | tmul x y => exact β.2.2.2.2 i x y z
+      | tmul x y => exact β.property.2.2.2 i x y z
       | add q q' hq hq' =>
         simp only [TensorProduct.add_tmul, map_add, hq, hq']
     | add q q' hq hq' => simp only [map_add, hq, hq']
@@ -220,7 +220,7 @@ private theorem trilinearEquiv_apply (A B T H : SheafOfModules.{u}
     (f : (siteSheafTensorRight (A := R) T).obj
       ((siteSheafTensorRight (A := R) B).obj A) ⟶ H)
     (U : Cᵒᵖ) (x : A.val.obj U) (y : B.val.obj U) (z : T.val.obj U) :
-    (trilinearEquiv R A B T H f).1 U x y z =
+    (trilinearEquiv R A B T H f).val U x y z =
       f.val.app U (siteSheafTensorTmul (A := R) _ T U
         (siteSheafTensorTmul (A := R) A B U x y) z) :=
   tripleHomEquiv_apply R A B T H f U x y z
@@ -282,7 +282,7 @@ theorem tensor_trilinear_universal
         (f : (siteSheafTensorRight (A := R) T).obj
           ((siteSheafTensorRight (A := R) B).obj A) ⟶ H)
         (U : Cᵒᵖ) (x : A.val.obj U) (y : B.val.obj U) (z : T.val.obj U),
-        ((e A B T H).toFun f).1 U x y z = f.val.app U
+        ((e A B T H).toFun f).val U x y z = f.val.app U
           (siteSheafTensorTmul (A := R) ((siteSheafTensorRight (A := R) B).obj A) T U
             (siteSheafTensorTmul (A := R) A B U x y) z)) ∧
       (∀ (A B T H A' B' T' H' : CategoryTheory.ringedSiteModules.{u, u, vC, uC}
@@ -296,8 +296,8 @@ theorem tensor_trilinear_universal
               ((siteSheafTensorRight (A := R) B').map a ≫
                 siteSheafTensorSecondMap (A := R) A b) ≫
             siteSheafTensorSecondMap (A := R)
-              ((siteSheafTensorRight (A := R) B).obj A) t ≫ f ≫ h)).1 U x y z =
-          h.val.app U (((e A B T H).toFun f).1 U
+              ((siteSheafTensorRight (A := R) B).obj A) t ≫ f ≫ h)).val U x y z =
+          h.val.app U (((e A B T H).toFun f).val U
             (a.val.app U x) (b.val.app U y) (t.val.app U z))) ∧
       (∀ (A B T H : CategoryTheory.ringedSiteModules.{u, u, vC, uC}
           ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R))

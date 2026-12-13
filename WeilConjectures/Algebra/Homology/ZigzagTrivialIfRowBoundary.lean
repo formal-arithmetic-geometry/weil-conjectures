@@ -47,7 +47,7 @@ theorem zigzag_trivial_if_row_boundary
     (hboundary : ∃ y : (A.opcycles 0).X (n + 1),
       (A.opcycles 0).d (n + 1) n y = (A.pOpcycles 0).f n
         (DirectSum.component R (ZigzagIndex n)
-          (fun i : ZigzagIndex n => (A.X i.1.1).X i.1.2) ⟨(0, n), by simp⟩ a)) :
+          (fun i : ZigzagIndex n => (A.X i.val.1).X i.val.2) ⟨(0, n), by simp⟩ a)) :
     a ∈ zigzagBoundaries A n := by
   obtain ⟨b, hbz, hb0⟩ := zigzagBoundary_reduction A hrow n a ha hboundary
   have hbb := zigzag_zero_component_boundary A hrow n (a - zigzagBoundary A n b) hbz hb0

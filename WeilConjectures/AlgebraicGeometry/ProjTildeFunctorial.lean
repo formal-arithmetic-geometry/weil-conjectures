@@ -185,7 +185,7 @@ private theorem tilde_chart_map_exists
       H.app U (r • s) = r • H.app U s := by
     apply TopCat.Presheaf.IsSheaf.section_ext (F j).isSheaf
     intro x hx
-    obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ := hB.exists_subset_of_mem_open hx U.unop.2
+    obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ := hB.exists_subset_of_mem_open hx U.unop.is_open'
     rcases hV with ⟨⟨⟨g, b⟩, hb, hg⟩, rfl⟩
     refine ⟨basicOpen 𝒜 g, hVU, hxV, ?_⟩
     have hnat := H.naturality_apply (homOfLE hVU).op

@@ -26,9 +26,8 @@ universe u
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Scheme Opposite
 open MonoidalCategory TensorProduct
 namespace WeilConjectures
-attribute [local implicit_reducible] CategoryTheory.Functor.map₂HomologicalComplex
-  PresheafOfModules.restrictScalars PresheafOfModules.restrictScalarsObj
-  ModuleCat.restrictScalars
+attribute [local implicit_reducible] PresheafOfModules.restrictScalars
+  PresheafOfModules.restrictScalarsObj ModuleCat.restrictScalars
 attribute [local irreducible] SheafOfModules.monoidalCategory
   proEtaleTensorPullbackTotalIso CategoryTheory.Functor.mapBifunctorHomologicalComplex
   HomologicalComplex₂.total

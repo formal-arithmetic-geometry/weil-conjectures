@@ -120,7 +120,7 @@ lemma valuation_ΩMap_le_iff (y z : D₁.Ω) :
       D₁.valuationSubring.valuation y ≤ D₁.valuationSubring.valuation z := by
   by_cases hz : z = 0
   · subst hz
-    simp only [map_zero, le_zero_iff, Valuation.zero_iff, map_eq_zero_iff _ H.ΩMap.injective]
+    simp only [map_zero, nonpos_iff_eq_zero, Valuation.zero_iff, map_eq_zero_iff _ H.ΩMap.injective]
   · have hz' : H.ΩMap z ≠ 0 := (map_ne_zero_iff _ H.ΩMap.injective).2 hz
     have e₁ : D₁.valuationSubring.valuation y ≤ D₁.valuationSubring.valuation z ↔
         D₁.valuationSubring.valuation (y / z) ≤ 1 := by

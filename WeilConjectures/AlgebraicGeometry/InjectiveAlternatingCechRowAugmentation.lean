@@ -71,10 +71,10 @@ private theorem alternatingRow_positive {X : Scheme.{u}} {r : ℕ}
   let A := ((forget₂ _ AddCommGrpCat).mapHomologicalComplex (ComplexShape.up ℕ)).obj
     (alternatingCechComplex U P)
   let e : ∀ p : ℕ, A.X p ≅ AddCommGrpCat.of
-      (∀ t : {t : Fin (p + 1) → Fin r // StrictMono t}, F.obj (op (S.W p t.1))) :=
+      (∀ t : {t : Fin (p + 1) → Fin r // StrictMono t}, F.obj (op (S.W p t.val))) :=
     fun p ↦
       { hom := AddCommGrpCat.ofHom
-          { toFun := fun s t ↦ s (OrderEmbedding.ofStrictMono t.1 t.2)
+          { toFun := fun s t ↦ s (OrderEmbedding.ofStrictMono t.val t.property)
             map_zero' := rfl
             map_add' := fun _ _ ↦ rfl }
         inv := AddCommGrpCat.ofHom
@@ -94,13 +94,14 @@ private theorem alternatingRow_positive {X : Scheme.{u}} {r : ℕ}
       funext t
       simp only [SiteCechComplex.complex, A, alternatingCechComplex,
         Functor.mapHomologicalComplex_obj_d, CochainComplex.of_d]
+      symm
       change (alternatingCechDifferential U P p).hom
         (fun t : Fin (p + 1) ↪o Fin r ↦ s t) t = (S.differentialValue F p s) t
       rw [alternatingRow_d_apply]
       rfl)
   have hq : ∀ (p : ℕ) (s : S.cochains F p)
       (t : {t : Fin (p + 1) → Fin r // StrictMono t}),
-      (e p).hom ((q.f p) s) t = s t.1 := by intros; rfl
+      (e p).hom ((q.f p) s) t = s t.val := by intros; rfl
   obtain ⟨i, ⟨hqi⟩, ⟨hiq⟩⟩ :=
     Scheme.alternatingCechRestrictionHomotopy X U F S A e q hq
   let E : HomotopyEquiv (S.complex F) A := ⟨q, i, hqi, hiq⟩

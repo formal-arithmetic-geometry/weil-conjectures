@@ -42,8 +42,8 @@ private theorem tilde_scalar_sections (R : CommRingCat.{u}) (M : ModuleCat.{u} R
   dsimp [StructureSheaf.comapₗ, StructureSheaf.comapFun,
     tilde.modulesSpecToSheafIso, LinearEquiv.toModuleIso]
   change StructureSheaf.Localizations.comapFun (r • LinearMap.id : M →ₗ[R] M)
-    y.1 (x.1 y) = r • x.1 y
-  induction x.1 y using LocalizedModule.induction_on with
+    y.val (x.val y) = r • x.val y
+  induction x.val y using LocalizedModule.induction_on with
   | _ m s =>
     simp only [StructureSheaf.Localizations.comapFun_mk,
       LinearMap.smul_apply, LinearMap.id_apply]

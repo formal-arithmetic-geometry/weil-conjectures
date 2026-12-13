@@ -57,7 +57,7 @@ theorem bijective_sub_const_mul_succ (hT : ∀ x : T, ‖x‖ ≤ 1) {t : T} (ht
       simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (norm_nonneg t) ht).mul_const 2
     refine ge_of_tendsto' h0 fun k ↦ ?_
     have hw := congrArg (fun f : C(W, T) ↦ f w) (hk k n)
-    simp only [ContinuousMap.sub_apply, ContinuousMap.mul_apply, ContinuousMap.const_apply] at hw
+    simp only [sub_apply, mul_apply, ContinuousMap.const_apply] at hw
     rw [hw]
     refine (norm_mul_le _ _).trans (mul_le_mul (norm_pow_le _ _) ((norm_sub_le _ _).trans ?_)
       (norm_nonneg _) (pow_nonneg (norm_nonneg _) _))
@@ -68,7 +68,7 @@ theorem bijective_sub_const_mul_succ (hT : ∀ x : T, ‖x‖ ≤ 1) {t : T} (ht
     let y (n : ℕ) : C(W, T) := ⟨fun w ↦ ∑' k, t ^ k * x (n + k) w,
       continuous_tsum (fun k ↦ continuous_const.mul (x (n + k)).continuous) hg (hb x n)⟩
     refine ⟨y, funext fun n ↦ ContinuousMap.ext fun w ↦ ?_⟩
-    simp only [y, ContinuousMap.sub_apply, ContinuousMap.mul_apply, ContinuousMap.const_apply,
+    simp only [y, sub_apply, mul_apply, ContinuousMap.const_apply,
       ContinuousMap.coe_mk]
     rw [(hs n w).tsum_eq_zero_add, ← (hs (n + 1) w).tsum_mul_left]
     simp only [pow_zero, one_mul, add_zero, pow_succ, mul_assoc]

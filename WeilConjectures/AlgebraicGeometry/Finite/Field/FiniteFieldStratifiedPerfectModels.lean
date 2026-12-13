@@ -160,11 +160,19 @@ private noncomputable def comparisonConstantComplexIso
         (DerivedCategory.Q.obj
           (((constantSheaf (Scheme.ProEt.topology X)
             (ModuleCat.{u + 1} k)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)) :=
+  let e₀ : DerivedCategory.Q.obj
+      (((comparisonUpperStar (ModuleCat.{u + 1} k) X).mapHomologicalComplex
+        (ComplexShape.up ℤ)).obj
+        (((constantSheaf X.smallEtaleTopology (ModuleCat.{u + 1} k)).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj P)) ≅
+      DerivedCategory.Q.obj
+        (((constantSheaf (Scheme.ProEt.topology X)
+          (ModuleCat.{u + 1} k)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) :=
+    DerivedCategory.Q.mapIso ((Functor.mapHomologicalComplexCompIso
+      (comparisonUpperStarConstantSheafIso k X) (ComplexShape.up ℤ)).app P)
   (Functor.mapDerivedCategoryCompIso _ _).symm.app _ ≪≫
     (finiteCoefficientRealization X k).mapDerivedCategory.mapIso
-      ((comparisonUpperStar (ModuleCat.{u + 1} k) X).mapDerivedCategoryFactors.app _ ≪≫
-        DerivedCategory.Q.mapIso ((Functor.mapHomologicalComplexCompIso
-          (comparisonUpperStarConstantSheafIso k X) (ComplexShape.up ℤ)).app P))
+      ((comparisonUpperStar (ModuleCat.{u + 1} k) X).mapDerivedCategoryFactors.app _ ≪≫ e₀)
 
 /-- A bounded constructible etale complex over a finite field has, on an etale cover
 of each constructible locally closed stratum, an actual bounded finite-dimensional

@@ -45,9 +45,10 @@ lemma boundedConstructibleOpenImmersionLowerShriekToPadicAlgClIso_hom_app_hom
     ((boundedConstructibleOpenImmersionLowerShriekToPadicAlgClIso ℓ E j).hom.app K).hom =
       (derivedOpenImmersionShriekIso (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E)
         j.left).hom.app K.obj := by
+  delta boundedConstructibleOpenImmersionLowerShriekToPadicAlgClIso
   simp only [Functor.comp_obj, boundedConstructibleToPadicAlgCl_obj_obj,
     boundedConstructibleOpenImmersionLowerShriek_obj_obj,
-    boundedConstructibleOpenImmersionLowerShriekToPadicAlgClIso, Functor.whiskeringRight_obj_obj,
+    Functor.whiskeringRight_obj_obj,
     boundedConstructibleToPadicAlgClCompatibility, ObjectProperty.liftCompιIso,
     boundedConstructibleOpenImmersionLowerShriekCompatibility,
     Functor.FullyFaithful.preimageIso_hom, Iso.trans_hom, Functor.isoWhiskerLeft_hom, Iso.refl_hom,
@@ -62,9 +63,10 @@ lemma boundedConstructibleOpenImmersionLowerShriekToPadicAlgClIso_inv_app_hom
     ((boundedConstructibleOpenImmersionLowerShriekToPadicAlgClIso ℓ E j).inv.app K).hom =
       (derivedOpenImmersionShriekIso (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E)
         j.left).inv.app K.obj := by
+  delta boundedConstructibleOpenImmersionLowerShriekToPadicAlgClIso
   simp only [Functor.comp_obj, boundedConstructibleOpenImmersionLowerShriek_obj_obj,
     boundedConstructibleToPadicAlgCl_obj_obj,
-    boundedConstructibleOpenImmersionLowerShriekToPadicAlgClIso, Functor.whiskeringRight_obj_obj,
+    Functor.whiskeringRight_obj_obj,
     boundedConstructibleToPadicAlgClCompatibility, ObjectProperty.liftCompιIso,
     boundedConstructibleOpenImmersionLowerShriekCompatibility,
     Functor.FullyFaithful.preimageIso_inv, Iso.trans_inv, Iso.symm_inv, Functor.isoWhiskerLeft_inv,

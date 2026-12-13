@@ -203,14 +203,14 @@ theorem spRootBasisLevel
         a • (Scheme.purTwistRootsModule X ℓ n).val.map V.unop.hom.op ζ)
     (E : PadicAlgCl.FiniteIntermediateField ℓ) :
     ∃ i : (spRootBasisSliceSections X
-        (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X) W).obj
+        (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X) W).obj
           (spEllCoefficientLevel X ℓ E n) ≅
       (spRootBasisSliceSections X
-        (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X) W).obj
+        (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X) W).obj
           (spIntegralTwistLevel X ℓ E n),
       ∀ (V : (Over W)ᵒᵖ)
         (b : ((spRootBasisSliceSections X
-          (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X) W).obj
+          (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X) W).obj
             (spEllCoefficientLevel X ℓ E n)).val.obj V),
         i.hom.val.app V b =
           (Functor.LaxMonoidal.μ
@@ -220,7 +220,7 @@ theorem spRootBasisLevel
               (b ⊗ₜ[ℤ] (Scheme.purTwistRootsModule X ℓ n).val.map V.unop.hom.op ζ) := by
   let J := Scheme.ProEt.topology X
   let F := sheafToPresheaf J AddCommGrpCat.{u + 1}
-  let R := condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X
+  let R := condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X
   let B := condensedRingObj.{u} (spEllPointRingObj ℓ E n) X
   let M := Scheme.proEtaleRootsOfUnitySheaf X (ℓ ^ (n + 1))
   let K := Scheme.purTwistRing X (Scheme.purTwistFiniteRing X ℓ n)

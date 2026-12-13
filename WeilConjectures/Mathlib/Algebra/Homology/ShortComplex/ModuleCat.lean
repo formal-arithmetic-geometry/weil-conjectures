@@ -122,14 +122,14 @@ lemma homologyClass_surjective :
 lemma iCycles_cyclesIsoSc'_inv_moduleCatCyclesIso_inv
     (z : LinearMap.ker (K.d j k).hom) :
     K.iCycles j ((K.cyclesIsoSc' i j k hi hk).inv ((K.sc' i j k).moduleCatCyclesIso.inv z)) =
-      z.1 := by
+      z.val := by
   rw [← CategoryTheory.comp_apply, K.cyclesIsoSc'_inv_iCycles]
   exact (ConcreteCategory.congr_hom (K.sc' i j k).moduleCatCyclesIso_inv_iCycles z).trans rfl
 
 /-- The class of a cycle `z` is the image under `homologyπ` of any element of `K.cycles j` lying
 over `z`. -/
 lemma homologyClass_eq_homologyπ (z : LinearMap.ker (K.d j k).hom)
-    (y : K.cycles j) (hy : K.iCycles j y = z.1) :
+    (y : K.cycles j) (hy : K.iCycles j y = z.val) :
     K.homologyClass i j k hi hk z = K.homologyπ j y := by
   have hw : (K.cyclesIsoSc' i j k hi hk).inv ((K.sc' i j k).moduleCatCyclesIso.inv z) = y :=
     (ModuleCat.mono_iff_injective (K.iCycles j)).1 inferInstance
@@ -145,12 +145,12 @@ lemma homologyMap_homologyClass {L : CochainComplex (ModuleCat.{u} R) ℕ}
     (φ : K ⟶ L) (z : LinearMap.ker (K.d j k).hom) :
     HomologicalComplex.homologyMap φ j (K.homologyClass i j k hi hk z) =
       L.homologyClass i j k hi hk ⟨φ.f j z, by
-        have h := ConcreteCategory.congr_hom (φ.comm j k) z.1
+        have h := ConcreteCategory.congr_hom (φ.comm j k) z.val
         simp only [CategoryTheory.comp_apply] at h
-        change L.d j k (φ.f j z.1) = 0
-        rw [h, LinearMap.mem_ker.1 z.2, map_zero]⟩ := by
+        change L.d j k (φ.f j z.val) = 0
+        rw [h, LinearMap.mem_ker.1 z.property, map_zero]⟩ := by
   set y := (K.cyclesIsoSc' i j k hi hk).inv ((K.sc' i j k).moduleCatCyclesIso.inv z)
-  have hy : K.iCycles j y = z.1 := K.iCycles_cyclesIsoSc'_inv_moduleCatCyclesIso_inv hi hk z
+  have hy : K.iCycles j y = z.val := K.iCycles_cyclesIsoSc'_inv_moduleCatCyclesIso_inv hi hk z
   rw [K.homologyClass_eq_homologyπ hi hk z y hy, ← CategoryTheory.comp_apply,
     HomologicalComplex.homologyπ_naturality, CategoryTheory.comp_apply]
   refine (L.homologyClass_eq_homologyπ hi hk _ _ ?_).symm

@@ -22,7 +22,7 @@ namespace CategoryTheory
 This is the component form of their whiskered composite; naturality follows by
 naturality of those maps and functoriality.
 Source: Stacks Tag 0F7B. -/
-noncomputable irreducible_def clopenMateComposite.{v₁, u₁, v₂, u₂, v₃, u₃, v₄, u₄, v₅, u₅}
+@[no_expose] noncomputable def clopenMateComposite.{v₁, u₁, v₂, u₂, v₃, u₃, v₄, u₄, v₅, u₅}
     {A : Type u₁} {B : Type u₂} {C : Type u₃} {D : Type u₄} {E : Type u₅}
     [Category.{v₁} A] [Category.{v₂} B] [Category.{v₃} C] [Category.{v₄} D] [Category.{v₅} E]
     (U : A ⥤ E) (P : E ⥤ D) (Q : A ⥤ B) (S : B ⥤ C)
@@ -49,6 +49,6 @@ theorem clopenMateComposite_app
     (clopenMateComposite U P Q S J B₀ K R β π c d).app F =
       β.app F ≫ B₀.map (π.app (Q.obj F)) ≫ c.app (S.obj (Q.obj F)) ≫
         K.map (d.app F) := by
-  rw [clopenMateComposite_def]
+  rfl
 
 end CategoryTheory

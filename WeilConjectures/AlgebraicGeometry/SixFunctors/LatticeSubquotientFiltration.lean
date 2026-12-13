@@ -115,7 +115,7 @@ def LatticeSubquotientFiltration (ℓ : ℕ) [Fact ℓ.Prime]
   let c := (sheafCompose (coherentTopology Profinite.{u})
     (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
       (Profinite.continuousMapRingSheafMapOfUniverse.{u, u}
-        (Padic.coefficientExtensionIntegers ℓ E).subtype continuous_subtype_val)
+        (Padic.coefficientExtensionIntegers ℓ E).subtype continuous_subtypeVal)
   letI : IsNoetherian X :=
     { toIsLocallyNoetherian := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
       toCompactSpace := QuasiCompact.compactSpace_of_compactSpace (X ↘ Spec (.of k)) }
@@ -225,7 +225,7 @@ theorem exists_latticeSubquotientFiltration (ℓ : ℕ) [Fact ℓ.Prime]
   let c := (sheafCompose (coherentTopology Profinite.{u})
     (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
       (Profinite.continuousMapRingSheafMapOfUniverse.{u, u}
-        (Padic.coefficientExtensionIntegers ℓ E).subtype continuous_subtype_val)
+        (Padic.coefficientExtensionIntegers ℓ E).subtype continuous_subtypeVal)
   have : IsCommMonObj A := Sheaf.isCommMonObj_sheafCompose_obj _
     (Profinite.continuousMapRingSheafOfUniverse.{u, u}
       (Padic.coefficientExtensionIntegers ℓ E))

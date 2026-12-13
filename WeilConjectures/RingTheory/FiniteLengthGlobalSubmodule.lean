@@ -61,7 +61,7 @@ theorem length_quotSMulTop_lt_top_of_ringKrullDim_eq_one
       (f := Algebra.ofId R K) (fun s : m.asIdeal.primeCompl ↦ by
         apply isUnit_iff_ne_zero.mpr
         exact IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors
-          (mem_nonZeroDivisors_iff_ne_zero.mpr (fun hs ↦ s.2 (hs ▸ m.asIdeal.zero_mem))))
+          (mem_nonZeroDivisors_iff_ne_zero.mpr (fun hs ↦ s.property (hs ▸ m.asIdeal.zero_mem))))
     let : Algebra A K := φ.toRingHom.toAlgebra
     have : IsScalarTower R A K := IsScalarTower.of_algHom φ
     have : IsFractionRing A K :=

@@ -111,15 +111,15 @@ theorem boundedConstructible_derivedHom
   have := HasInvertibleExponent.of_hom_of_nonempty (Λ := Λ) aX
   -- a finite cover by affine opens
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun V : X.affineOpens ↦ (V : Set X))
-    (fun V ↦ V.1.isOpen) (fun x _ ↦ by
+    (fun V ↦ V.val.isOpen) (fun x _ ↦ by
       obtain ⟨V, hV, hxV, -⟩ := (TopologicalSpace.Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens)
         (show x ∈ (⊤ : X.Opens) from trivial)
       exact Set.mem_iUnion.2 ⟨⟨V, hV⟩, hxV⟩)
-  let U : Fin t.card → X.Opens := fun i ↦ (t.equivFin.symm i).1.1
+  let U : Fin t.card → X.Opens := fun i ↦ (t.equivFin.symm i).val.val
   refine boundedConstructible_of_openCover Λ U (fun x ↦ ?_) _ (fun i ↦ ?_)
   · obtain ⟨V, hV, hx⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
     exact ⟨t.equivFin ⟨V, hV⟩, by simpa [U] using hx⟩
-  have : IsAffine (U i) := (t.equivFin.symm i).1.2
+  have : IsAffine (U i) := (t.equivFin.symm i).val.property
   let aU := (U i).ι ≫ aX
   obtain ⟨e⟩ := nonempty_iso_mapDerivedCategory_upperStar_derivedHom _ (U i).ι K M
   exact (boundedConstructible _ _).prop_of_iso e.symm
@@ -149,15 +149,15 @@ theorem torAmplitudeIn_derivedHom
   have := HasInvertibleExponent.of_hom_of_nonempty (Λ := Λ) aX
   -- a finite cover by affine opens
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun V : X.affineOpens ↦ (V : Set X))
-    (fun V ↦ V.1.isOpen) (fun x _ ↦ by
+    (fun V ↦ V.val.isOpen) (fun x _ ↦ by
       obtain ⟨V, hV, hxV, -⟩ := (TopologicalSpace.Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens)
         (show x ∈ (⊤ : X.Opens) from trivial)
       exact Set.mem_iUnion.2 ⟨⟨V, hV⟩, hxV⟩)
-  let U : Fin t.card → X.Opens := fun i ↦ (t.equivFin.symm i).1.1
+  let U : Fin t.card → X.Opens := fun i ↦ (t.equivFin.symm i).val.val
   refine torAmplitudeIn_of_openCover _ U (fun x ↦ ?_) _ (fun i ↦ ?_)
   · obtain ⟨V, hV, hx⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
     exact ⟨t.equivFin ⟨V, hV⟩, by simpa [U] using hx⟩
-  have : IsAffine (U i) := (t.equivFin.symm i).1.2
+  have : IsAffine (U i) := (t.equivFin.symm i).val.property
   let aU := (U i).ι ≫ aX
   have hmU : topologicalKrullDim (U i) ≤ (m : WithBot ℕ∞) :=
     ((U i).ι.isOpenEmbedding.isInducing.topologicalKrullDim_le).trans hm

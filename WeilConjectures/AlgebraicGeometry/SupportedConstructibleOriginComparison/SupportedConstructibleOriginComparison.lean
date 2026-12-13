@@ -86,11 +86,12 @@ its A-action through f; the constant comparison preserves every b in B. -/
           ((ModuleCat.restrictScalars f).obj (ModuleCat.of B B)))) ≅
     (_root_.DerivedCategory.singleFunctor _ 0).obj
       ((constantSheaf (Scheme.ProEt.topology T) (ModuleCat.{u + 1} A)).obj
-        ((ModuleCat.restrictScalars f).obj (ModuleCat.of B B))) :=
-  ((comparisonUpperStar (ModuleCat.{u + 1} A) T).mapDerivedCategorySingleFunctor 0).app _ ≪≫
-    (_root_.DerivedCategory.singleFunctor _ 0).mapIso
-      ((constantModuleComparison T A).app
-        ((ModuleCat.restrictScalars f).obj (ModuleCat.of B B)))
+        ((ModuleCat.restrictScalars f).obj (ModuleCat.of B B))) := by
+  refine ((comparisonUpperStar (ModuleCat.{u + 1} A) T).mapDerivedCategorySingleFunctor 0).app _ ≪≫
+    ?_
+  exact (_root_.DerivedCategory.singleFunctor _ 0).mapIso
+    ((constantModuleComparison T A).app
+      ((ModuleCat.restrictScalars f).obj (ModuleCat.of B B)))
 
 /-- The canonical c_e: descend the natural sheaf comparison termwise, then apply
 pro-etale extension by zero to the specified e. These are the fixed-module coordinates

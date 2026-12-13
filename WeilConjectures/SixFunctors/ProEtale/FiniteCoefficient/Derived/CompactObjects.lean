@@ -9,6 +9,7 @@ public import WeilConjectures.CategoryTheory.CompactObjectFiniteThickFactor
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.CoefficientSetup
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ConstructibleRetract
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.UpperShriekLocalizing
+import WeilConjectures.CategoryTheory.GrothendieckDerivedCoproducts
 
 /-!
 # The compact objects of `Loc(Dctf(X, Λ))`, finite coefficients
@@ -61,6 +62,12 @@ theorem constructibleFiniteTor_of_isCompactObj (C : DerivedCategoryLocalizingFin
     (hC : BrownRepresentability.IsCompactObj C) :
     constructibleFiniteTor (ModuleCat.{u + 1} Λ) X C.obj := by
   classical
+  have : HasCoproducts.{u + 1}
+      (Sheaf (ProEt.topology X) (ModuleCat.{u + 1} Λ)) :=
+    .mk fun _ ↦ Sheaf.instHasColimitsOfShape
+  have : HasCoproducts.{u + 1}
+      (_root_.DerivedCategory (Sheaf (ProEt.topology X) (ModuleCat.{u + 1} Λ))) :=
+    CategoryTheory.derived_hasCoproducts
   let L := localizingConstructibleFiniteTor Λ X
   let P' : ObjectProperty L.FullSubcategory :=
     (constructibleFiniteTor (ModuleCat.{u + 1} Λ) X).inverseImage L.ι
@@ -86,9 +93,9 @@ theorem constructibleFiniteTor_of_isCompactObj (C : DerivedCategoryLocalizingFin
   have hS' (i : ι) : P' (S i) := by
     obtain ⟨Y, n, hY, ⟨e⟩⟩ := hSP i
     exact P'.prop_of_iso e.symm (P'.le_shift n Y hY)
-  have hsum : P' (∐ fun i : {i // i ∈ T} ↦ S i.1) :=
+  have hsum : P' (∐ fun i : {i // i ∈ T} ↦ S i.val) :=
     P'.prop_of_iso ((biproduct.isoCoproduct _).symm ≪≫ biproduct.isoProduct _).symm
-      (P'.prop_product fun i ↦ hS' i.1)
+      (P'.prop_product fun i ↦ hS' i.val)
   exact P'.prop_of_retract r
     ((ObjectProperty.triangEnvelope_le_iff _ (Q := P')).2
       (ObjectProperty.singleton_le_iff.2 hsum) Q hQ)

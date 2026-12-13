@@ -39,12 +39,12 @@ theorem normalized_pullback_generator_local_coefficients_q
       ((Scheme.Modules.tensorPullback g).obj E))
     (b : Scheme.GradedAlgebraData.PullbackData g (SymmetricAlgebraSheaf.gradedAlgebraData E)
       (SymmetricAlgebraSheaf.gradedAlgebraData ((Scheme.Modules.tensorPullback g).obj E)))
-    (_hb : ∀ (U : S.affineOpens) (W : X.affineOpens) (h : W.1 ≤ g ⁻¹ᵁ U.1)
-      (m : E.val.obj (op U.1)),
-      b.map h (SymmetricAlgebra.ι Γ(S, U.1) _ m) =
-        SymmetricAlgebra.ι Γ(X, W.1) _
+    (_hb : ∀ (U : S.affineOpens) (W : X.affineOpens) (h : W.val ≤ g ⁻¹ᵁ U.val)
+      (m : E.val.obj (op U.val)),
+      b.map h (SymmetricAlgebra.ι Γ(S, U.val) _ m) =
+        SymmetricAlgebra.ι Γ(X, W.val) _
           (((Scheme.Modules.tensorPullback g).obj E).presheaf.map (homOfLE h).op
-            (Scheme.Modules.tensorPullbackSection g E U.1 m)))
+            (Scheme.Modules.tensorPullbackSection g E U.val m)))
     (_e : (Scheme.Modules.tensorPullback
         (b.relProjComparison ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom)).obj E =
       (Scheme.Modules.tensorPullback
@@ -60,15 +60,15 @@ theorem normalized_pullback_generator_local_coefficients_q
         (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom).hom.app E ≫
         (Scheme.Modules.tensorPullback b.relProjComparison).map D.quotient
     ∀ (U : S.affineOpens) (W : T.Opens) (h : W ≤
-      (b.relProjComparison ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom) ⁻¹ᵁ U.1)
+      (b.relProjComparison ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom) ⁻¹ᵁ U.val)
       (x : T), x ∈ W →
       ∃ (Z : T.Opens) (hZW : Z ≤ W) (_ : x ∈ Z)
-        (a : Γ(P, Z)) (c : Γ(E, U.1) → Γ(T, Z)),
-        ∀ t : Γ(E, U.1),
+        (a : Γ(P, Z)) (c : Γ(E, U.val) → Γ(T, Z)),
+        ∀ t : Γ(E, U.val),
           let s := M.presheaf.map (homOfLE (hZW.trans h)).op
             (Scheme.Modules.tensorPullbackSection
               (b.relProjComparison ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom)
-              E U.1 t)
+              E U.val t)
           q.app Z s = c t • a := by
   classical
   intro T M P q U W h x hx
@@ -81,13 +81,13 @@ theorem normalized_pullback_generator_local_coefficients_q
   have : SheafOfModules.IsInvertible.{u, u, u} P :=
     Scheme.Modules.IsInvertible.sheafOfModules_isInvertible P
   obtain ⟨Z, hxZ, hZW, a, ha⟩ := Scheme.Modules.exists_isFreeGenerator P hx
-  let s (t : Γ(E, U.1)) : Γ(M, Z.1) :=
+  let s (t : Γ(E, U.val)) : Γ(M, Z.val) :=
     M.presheaf.map (homOfLE (hZW.trans h)).op
       (Scheme.Modules.tensorPullbackSection
         (b.relProjComparison ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom)
-        E U.1 t)
-  refine ⟨Z.1, hZW, hxZ, a, fun t ↦ ha.coeff (q.app Z.1 (s t)), ?_⟩
+        E U.val t)
+  refine ⟨Z.val, hZW, hxZ, a, fun t ↦ ha.coeff (q.app Z.val (s t)), ?_⟩
   intro t
-  exact (ha.coeff_smul (q.app Z.1 (s t))).symm
+  exact (ha.coeff_smul (q.app Z.val (s t))).symm
 
 end AlgebraicGeometry.SymmetricProjTautologicalCharts

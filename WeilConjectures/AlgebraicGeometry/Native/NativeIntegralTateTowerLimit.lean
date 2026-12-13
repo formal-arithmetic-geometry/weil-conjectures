@@ -130,13 +130,13 @@ theorem spIntegralTwist_inverseImage_isLimit
       ((Mod.forget
         (C := Sheaf (Scheme.ProEt.topology Y) AddCommGrpCat.{u + 1})
         (D := Sheaf (Scheme.ProEt.topology Y) AddCommGrpCat.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.1) Y)).mapCone
+        (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.val) Y)).mapCone
         (limit.cone (spIntegralTwistSystem Y ℓ E))))) := by
   let T := spIntegralTwistSystem Y ℓ E
   let V := Mod.forget
     (C := Sheaf (Scheme.ProEt.topology Y) AddCommGrpCat.{u + 1})
     (D := Sheaf (Scheme.ProEt.topology Y) AddCommGrpCat.{u + 1})
-    (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.1) Y)
+    (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.val) Y)
   let Ry := sheafCompose (Scheme.ProEt.topology Y) (forget AddCommGrpCat.{u + 1})
   let Rx := sheafCompose (Scheme.ProEt.topology X) (forget AddCommGrpCat.{u + 1})
   let L := upperStar AddCommGrpCat.{u + 1} f

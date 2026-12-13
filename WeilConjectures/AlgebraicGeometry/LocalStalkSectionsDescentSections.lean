@@ -41,30 +41,30 @@ theorem localStalkSections_descent_sections
   classical
   obtain ⟨_, _, _, _, _, _, _, _, _, hlim⟩ :=
     Scheme.fromSpecStalk_limit_affine_neighbourhoods X x
-  let affine : ObjectProperty (OpenNhds x) := fun U ↦ IsAffineOpen U.1
+  let affine : ObjectProperty (OpenNhds x) := fun U ↦ IsAffineOpen U.val
   let A := affine.FullSubcategory
   let j : A ⥤ OpenNhds x := affine.ι
   have hsmall : ∀ U, ∃ V : A, Nonempty (j.obj V ⟶ U) := by
     intro U
-    obtain ⟨W, hW, hxW, hWU⟩ := exists_isAffineOpen_mem_and_subset U.2
+    obtain ⟨W, hW, hxW, hWU⟩ := exists_isAffineOpen_mem_and_subset U.property
     exact ⟨⟨⟨W, hxW⟩, hW⟩, ⟨homOfLE hWU⟩⟩
   have : IsCofiltered A :=
     IsCofiltered.of_exists_of_isCofiltered_of_fullyFaithful j hsmall
   let D : A ⥤ X.Etale := j ⋙ OpenNhds.inclusion x ⋙ i
   have (U : A) : IsAffine (D.obj U).left := by
-    have : IsAffine (X.restrictFunctor.obj U.obj.1).left := U.property
-    exact IsAffine.of_isIso (LocalStalkSections.openIso i hi U.obj.1).hom.left
-  have hw (U : A) : (LocalStalkSections.openIso i hi U.obj.1).hom.left ≫
-      Scheme.Opens.ι (X := X) U.obj.1 = (i.obj U.obj.1).hom :=
-    (LocalStalkSections.openIso i hi U.obj.1).hom.w
+    have : IsAffine (X.restrictFunctor.obj U.obj.val).left := U.property
+    exact IsAffine.of_isIso (LocalStalkSections.openIso i hi U.obj.val).hom.left
+  have hw (U : A) : (LocalStalkSections.openIso i hi U.obj.val).hom.left ≫
+      Scheme.Opens.ι (X := X) U.obj.val = (i.obj U.obj.val).hom :=
+    (LocalStalkSections.openIso i hi U.obj.val).hom.w
   have (U : A) : IsOpenImmersion (D.obj U).hom := by
-    change IsOpenImmersion (i.obj U.obj.1).hom
+    change IsOpenImmersion (i.obj U.obj.val).hom
     rw [← hw U]
     infer_instance
   have hmap {U V : A} (f : U ⟶ V) :
-      (D.map f).left ≫ (LocalStalkSections.openIso i hi V.obj.1).hom.left =
-        (LocalStalkSections.openIso i hi U.obj.1).hom.left ≫ X.homOfLE f.hom.le := by
-    apply (cancel_mono (Scheme.Opens.ι (X := X) V.obj.1)).mp
+      (D.map f).left ≫ (LocalStalkSections.openIso i hi V.obj.val).hom.left =
+        (LocalStalkSections.openIso i hi U.obj.val).hom.left ≫ X.homOfLE f.hom.le := by
+    apply (cancel_mono (Scheme.Opens.ι (X := X) V.obj.val)).mp
     rw [Category.assoc, hw V,
       Category.assoc, X.homOfLE_ι]
     exact (D.map f).w.trans (hw U).symm
@@ -78,29 +78,29 @@ theorem localStalkSections_descent_sections
               LocalStalkSections.lift i hi x U.obj ≫ (D.map f).left
             exact (LocalStalkSections.lift_naturality i hi x f.hom).symm } }
   have hcanonical (U : A) : c.π.app U ≫
-      (LocalStalkSections.openIso i hi U.obj.1).hom.left =
-        Scheme.Opens.fromSpecStalkOfMem (X := X) U.obj.1 x U.obj.2 := by
-    apply (cancel_mono (Scheme.Opens.ι (X := X) U.obj.1)).mp
+      (LocalStalkSections.openIso i hi U.obj.val).hom.left =
+        Scheme.Opens.fromSpecStalkOfMem (X := X) U.obj.val x U.obj.property := by
+    apply (cancel_mono (Scheme.Opens.ι (X := X) U.obj.val)).mp
     rw [Category.assoc, hw U]
     exact (LocalStalkSections.lift_fac i hi x U.obj).trans
-      (Scheme.Opens.fromSpecStalkOfMem_ι U.obj.1 x U.obj.2).symm
+      (Scheme.Opens.fromSpecStalkOfMem_ι U.obj.val x U.obj.property).symm
   have hc : IsLimit c := by
     apply IsLimit.ofExistsUnique
     intro a
     let toA := fun W : {W : X.Opens // IsAffineOpen W ∧ x ∈ W} ↦
-      (⟨⟨W.1, W.2.2⟩, W.2.1⟩ : A)
+      (⟨⟨W.val, W.property.2⟩, W.property.1⟩ : A)
     obtain ⟨t, ht, huniq⟩ := hlim a.pt
-      (fun W ↦ a.π.app (toA W) ≫ (LocalStalkSections.openIso i hi W.1).hom.left) (by
+      (fun W ↦ a.π.app (toA W) ≫ (LocalStalkSections.openIso i hi W.val).hom.left) (by
         intro W V hVW
         let f : toA V ⟶ toA W := ObjectProperty.homMk (homOfLE hVW)
         rw [Category.assoc, ← hmap f, ← Category.assoc]
-        exact congrArg (fun g ↦ g ≫ (LocalStalkSections.openIso i hi W.1).hom.left)
+        exact congrArg (fun g ↦ g ≫ (LocalStalkSections.openIso i hi W.val).hom.left)
           (a.w f))
     refine ⟨t, ?_, ?_⟩
     · intro U
-      apply (cancel_mono (LocalStalkSections.openIso i hi U.obj.1).hom.left).mp
+      apply (cancel_mono (LocalStalkSections.openIso i hi U.obj.val).hom.left).mp
       rw [Category.assoc, hcanonical]
-      exact ht ⟨U.obj.1, U.property, U.obj.2⟩
+      exact ht ⟨U.obj.val, U.property, U.obj.property⟩
     · intro t' ht'
       apply huniq t'
       intro W

@@ -179,20 +179,20 @@ noncomputable def toDiscreteContinuousRepCompInvariantsIso :
         forget₂ (ModuleCat.{max u w} ℤ) AddCommGrpCat.{max u w} ≅
       invariants G :=
   NatIso.ofComponents (fun M ↦ AddEquiv.toAddCommGrpIso
-    { toFun x := ⟨x.1, x.2⟩
-      invFun x := ⟨x.1, x.2⟩
+    { toFun x := ⟨x.val, x.property⟩
+      invFun x := ⟨x.val, x.property⟩
       map_add' _ _ := rfl }) fun _ ↦ rfl
 
 @[simp]
 lemma toDiscreteContinuousRepCompInvariantsIso_hom_app_apply_coe (M : DiscreteModule.{w} G)
     (x : ((toDiscreteContinuousRep G).obj M).obj.ρ.invariants) :
-    (((toDiscreteContinuousRepCompInvariantsIso G).hom.app M).hom x).1 = x.1 :=
+    (((toDiscreteContinuousRepCompInvariantsIso G).hom.app M).hom x).val = x.val :=
   rfl
 
 @[simp]
 lemma toDiscreteContinuousRepCompInvariantsIso_inv_app_apply_coe (M : DiscreteModule.{w} G)
     (x : invariantsSubgroup M) :
-    (((toDiscreteContinuousRepCompInvariantsIso G).inv.app M).hom x).1 = x.1 :=
+    (((toDiscreteContinuousRepCompInvariantsIso G).inv.app M).hom x).val = x.val :=
   rfl
 
 /-- Morphisms out of the trivial module `ℤ` are naturally the invariants. -/

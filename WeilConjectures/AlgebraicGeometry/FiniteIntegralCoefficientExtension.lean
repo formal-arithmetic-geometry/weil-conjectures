@@ -45,17 +45,17 @@ theorem finiteIntegralCoefficientExtension_exact_products
     (Mod.extendScalars (coefficientMap (finiteCoefficientIntegersPointMap ℓ h) T)).Additive ∧
       (∀ K : ShortComplex
           (Mod (Sheaf (Scheme.ProEt.topology T) Ab.{u + 1})
-            (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) T)),
+            (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) T)),
         K.ShortExact →
           (K.map (Mod.extendScalars
             (coefficientMap (finiteCoefficientIntegersPointMap ℓ h) T))).ShortExact) ∧
       (∀ M : ℕ → Mod (Sheaf (Scheme.ProEt.topology T) Ab.{u + 1})
-          (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) T),
+          (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) T),
         IsIso (piComparison
           (Mod.extendScalars (coefficientMap (finiteCoefficientIntegersPointMap ℓ h) T)) M)) := by
   let φ := coefficientMap (finiteCoefficientIntegersPointMap ℓ h) T
-  let S := condensedRingObj (Profinite.padicIntegersRingObj ℓ F.1) T
-  let R := condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) T
+  let S := condensedRingObj (Profinite.padicIntegersRingObj ℓ F.val) T
+  let R := condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) T
   obtain ⟨b⟩ := (cartesianCoefficients_finiteFree.{u} ℓ h).1
   obtain ⟨e₀, _⟩ := (cartesianCoefficients_finiteFree.{u} ℓ h).2.1 b
   have hlim : PreservesFiniteLimits (Mod.extendScalars φ) :=

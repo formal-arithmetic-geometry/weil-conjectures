@@ -78,12 +78,12 @@ theorem exists_subsingleton_H_preimage_of_hFiber_eq_zero (f : X ⟶ T) [IsProper
   have hVU₀ : V ≤ U₀ := fun v hv ↦ by
     obtain ⟨w, -, hw⟩ := hVU hv
     rw [← hw]
-    exact w.2
+    exact w.property
   set g := T.homOfLE hVU₀
   have hrange : Set.range g.base ⊆ U₀.toScheme.basicOpen δa ⊓ U₀.toScheme.basicOpen δb := by
     rintro _ ⟨v, rfl⟩
     have hv : (V.ι v) ∈ U₀.ι ''ᵁ (U₀.toScheme.basicOpen δa ⊓ U₀.toScheme.basicOpen δb) :=
-      hVU v.2
+      hVU v.property
     obtain ⟨w, hw, hwv⟩ := hv
     have : w = g.base v := U₀.ι.isOpenEmbedding.injective (hwv.trans (by
       change V.ι.base v = (g ≫ U₀.ι).base v

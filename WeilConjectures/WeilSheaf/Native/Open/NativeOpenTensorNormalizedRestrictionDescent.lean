@@ -208,6 +208,15 @@ theorem restriction_derived_representative
     Functor.uncurry_obj_obj, Functor.id_obj, ObjectProperty.ι_obj]
   simp only [Category.assoc]
   rw [← Functor.map_comp_assoc]
+  have hcancel :
+      Prod.mkHom (c.R.mapDerivedCategoryFactors.inv.app P)
+          (c.R.mapDerivedCategoryFactors.inv.app T) ≫
+        Prod.mkHom (c.R.mapDerivedCategoryFactors.hom.app P)
+          (c.R.mapDerivedCategoryFactors.hom.app T) = 𝟙 _ :=
+    Prod.hom_ext (Iso.inv_hom_id_app _ P) (Iso.inv_hom_id_app _ T)
+  rw [hcancel]
+  simp only [Functor.comp_obj]
+  rw [c.DA.map_id]
   simp
 
 end NativeRestrictionDescentProof

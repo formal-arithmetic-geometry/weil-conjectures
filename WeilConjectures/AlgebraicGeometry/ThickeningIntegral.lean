@@ -51,11 +51,11 @@ theorem isIntegralHom_iff_of_thickenings {S S' X X' : Scheme.{u}}
       have : Surjective (i_X ∣_ (f' ⁻¹ᵁ U)) := by
         constructor
         intro x
-        obtain ⟨y, hy⟩ := i_X.surjective x.1
+        obtain ⟨y, hy⟩ := i_X.surjective x.val
         refine ⟨⟨y, ?_⟩, ?_⟩
         · change i_X y ∈ f' ⁻¹ᵁ U
           rw [hy]
-          exact x.2
+          exact x.property
         · apply Subtype.ext
           simpa only [morphismRestrict_base_coe] using hy
       exact isAffine_of_isThickening (i_X ∣_ (f' ⁻¹ᵁ U))

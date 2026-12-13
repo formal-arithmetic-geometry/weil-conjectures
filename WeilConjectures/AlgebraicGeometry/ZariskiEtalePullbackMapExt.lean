@@ -88,14 +88,14 @@ theorem zariski_etale_pullback_eq_mapExt
         ((Abelian.Ext.addEquiv₀ ((fstar 0 V A).hom x)).hom.app (op (i.obj V))).hom
             (((toSheafify X.smallEtaleTopology
               (yoneda.obj (i.obj V) ⋙ AddCommGrpCat.free)).app (op (i.obj V))).hom
-                (FreeAbelianGroup.of (𝟙 (i.obj V)))) =
+                (FreeAddCommGroup.of (𝟙 (i.obj V)))) =
           (((sheafAdjunctionContinuous i AddCommGrpCat.{u + 1}
             (Opens.grothendieckTopology X.carrier) X.smallEtaleTopology).unit.app A).hom.app
               (op V)).hom
             (((Abelian.Ext.addEquiv₀ x).hom.app (op V)).hom
               (((toSheafify (Opens.grothendieckTopology X.carrier)
                 (yoneda.obj V ⋙ AddCommGrpCat.free)).app (op V)).hom
-                  (FreeAbelianGroup.of (𝟙 V))))))
+                  (FreeAddCommGroup.of (𝟙 V))))))
     (V : X.Opens)
     (t : (presheafToSheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}).obj
       (yoneda.obj (i.obj V) ⋙ AddCommGrpCat.free) ⟶
@@ -106,7 +106,7 @@ theorem zariski_etale_pullback_eq_mapExt
     (ht : ((t.hom.app (op (i.obj V))).hom
         (((toSheafify X.smallEtaleTopology
           (yoneda.obj (i.obj V) ⋙ AddCommGrpCat.free)).app (op (i.obj V))).hom
-            (FreeAbelianGroup.of (𝟙 (i.obj V))))) =
+            (FreeAddCommGroup.of (𝟙 (i.obj V))))) =
       ((((sheafAdjunctionContinuous i AddCommGrpCat.{u + 1}
         (Opens.grothendieckTopology X.carrier) X.smallEtaleTopology).unit.app
           ((presheafToSheaf (Opens.grothendieckTopology X.carrier)
@@ -114,7 +114,7 @@ theorem zariski_etale_pullback_eq_mapExt
               (op V)).hom
         (((toSheafify (Opens.grothendieckTopology X.carrier)
           (yoneda.obj V ⋙ AddCommGrpCat.free)).app (op V)).hom
-            (FreeAbelianGroup.of (𝟙 V)))))
+            (FreeAddCommGroup.of (𝟙 V)))))
     (p : ℕ) (A : Sheaf (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u + 1})
     (x : Sheaf.H' A p V) :
     (fstar p V A).hom x = (Abelian.Ext.mk₀ t).comp

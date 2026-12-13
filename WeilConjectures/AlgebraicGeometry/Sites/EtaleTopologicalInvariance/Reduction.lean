@@ -63,7 +63,7 @@ lemma etale_essImage_of_isEmpty {X Y : Scheme.{u}} (f : X ⟶ Y) (U : X.Etale) [
   have : IsEmpty (f.Etale.obj (Etale.mk (⊥ : Y.Opens).ι)).left := by
     constructor
     intro x
-    exact (pullback.fst (⊥ : Y.Opens).ι f x).2
+    exact (pullback.fst (⊥ : Y.Opens).ι f x).property
   exact ⟨Etale.mk (⊥ : Y.Opens).ι, ⟨MorphismProperty.Over.isoMk (asIso (isInitialOfIsEmpty.to _))
     (isInitialOfIsEmpty.hom_ext _ _)⟩⟩
 

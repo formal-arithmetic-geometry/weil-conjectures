@@ -48,12 +48,12 @@ lemma range_polynomialSpecZeroSection :
 
 /-- On the chart `Spec Γ(U)[t]`, the zero section is `V(t)`. -/
 lemma chart_mem_range_polynomialSpecZeroSection_iff (U : X.AffineZariskiSite)
-    (p : Spec (.of (Polynomial Γ(X, U.1)))) :
+    (p : Spec (.of (Polynomial Γ(X, U.val)))) :
     colimit.ι (relativeGluingData X.coequifibered_toPolynomialPresheaf).functor U p ∈
-        Set.range X.polynomialSpecZeroSection ↔ p ∈ Set.range (zeroFibre Γ(X, U.1)) := by
+        Set.range X.polynomialSpecZeroSection ↔ p ∈ Set.range (zeroFibre Γ(X, U.val)) := by
   have hsq := isPullback_ι_relativeGluingMap X.coequifibered_toPolynomialPresheaf
     X.coequifibered_toPolynomialZeroPresheaf X.polynomialToPolynomialZero rfl U
-  have hzero : Set.range (zeroFibre Γ(X, U.1)) =
+  have hzero : Set.range (zeroFibre Γ(X, U.val)) =
       Set.range (Spec.map (X.polynomialToPolynomialZero.app (.op U))) := by
     rw [zeroFibre]
     change Set.range (PrimeSpectrum.comap _) = Set.range (PrimeSpectrum.comap _)
@@ -70,7 +70,7 @@ lemma chart_mem_range_polynomialSpecZeroSection_iff (U : X.AffineZariskiSite)
   constructor
   · rintro ⟨z, hz⟩
     have hz' : z ∈ X.polynomialZeroSpecToPolynomialSpec ⁻¹ᵁ
-        ((relativeGluingData X.coequifibered_toPolynomialPresheaf).toBase ⁻¹ᵁ U.1) := by
+        ((relativeGluingData X.coequifibered_toPolynomialPresheaf).toBase ⁻¹ᵁ U.val) := by
       rw [Scheme.Hom.mem_preimage]
       rw [hz, toBase_preimage]
       exact ⟨p, rfl⟩
@@ -91,26 +91,26 @@ variable (I : X.IdealSheafData)
 
 /-- On the chart `Spec Γ(U)[t]`, the support of the center is `V(I(U) Γ(U)[t] + (t))`. -/
 lemma chart_mem_support_deformationCenterSheaf_iff (U : X.AffineZariskiSite)
-    (p : Spec (.of (Polynomial Γ(X, U.1)))) :
+    (p : Spec (.of (Polynomial Γ(X, U.val)))) :
     colimit.ι (relativeGluingData X.coequifibered_toPolynomialPresheaf).functor U p ∈
         I.deformationCenterSheaf.support ↔
       p ∈ PrimeSpectrum.zeroLocus
-        (deformationCenter (I.siteIdeal U) : Set (Polynomial Γ(X, U.1))) := by
+        (deformationCenter (I.siteIdeal U) : Set (Polynomial Γ(X, U.val))) := by
   set e := sectionsIso X.coequifibered_toPolynomialPresheaf U
   have hx : colimit.ι (relativeGluingData X.coequifibered_toPolynomialPresheaf).functor U p =
-      (polynomialSpecChartOpen X U).2.fromSpec (Spec.map e.hom p) := by
+      (polynomialSpecChartOpen X U).property.fromSpec (Spec.map e.hom p) := by
     rw [ι_eq_specMap_sectionsIso_hom_fromSpec]
     rfl
   have hmem : colimit.ι (relativeGluingData X.coequifibered_toPolynomialPresheaf).functor U p ∈
-      (polynomialSpecChartOpen X U).1 := by
-    change _ ∈ (relativeGluingData X.coequifibered_toPolynomialPresheaf).toBase ⁻¹ᵁ U.1
+      (polynomialSpecChartOpen X U).val := by
+    change _ ∈ (relativeGluingData X.coequifibered_toPolynomialPresheaf).toBase ⁻¹ᵁ U.val
     rw [toBase_preimage]
     exact ⟨p, rfl⟩
-  have hb : ∀ g, (polynomialSpecChartOpen X U).2.fromSpec (Spec.map e.hom p) ∈
+  have hb : ∀ g, (polynomialSpecChartOpen X U).property.fromSpec (Spec.map e.hom p) ∈
       X.polynomialSpec.basicOpen g ↔ e.hom g ∉ p.asIdeal := by
     intro g
     have := congr(Spec.map e.hom p ∈
-      $((polynomialSpecChartOpen X U).2.fromSpec_preimage_basicOpen g))
+      $((polynomialSpecChartOpen X U).property.fromSpec_preimage_basicOpen g))
     rw [eq_iff_iff] at this
     refine this.trans ?_
     rw [PrimeSpectrum.mem_basicOpen, Spec.map_apply, PrimeSpectrum.comap_asIdeal,
@@ -148,9 +148,9 @@ theorem range_deformationSpaceToBlowup :
           Set.range X.polynomialSpecZeroSection)))ᶜ := by
   ext y
   obtain ⟨U, hU⟩ : ∃ U : X.AffineZariskiSite,
-      y ∈ I.deformationCenterSheaf.blowupMap ⁻¹ᵁ (polynomialSpecChartOpen X U).1 := by
+      y ∈ I.deformationCenterSheaf.blowupMap ⁻¹ᵁ (polynomialSpecChartOpen X U).val := by
     have : y ∈ I.deformationCenterSheaf.blowupMap ⁻¹ᵁ
-        (⨆ U : X.AffineZariskiSite, (polynomialSpecChartOpen X U).1) := by
+        (⨆ U : X.AffineZariskiSite, (polynomialSpecChartOpen X U).val) := by
       rw [iSup_polynomialSpecChartOpen]; trivial
     rw [Scheme.Hom.preimage_iSup] at this
     exact TopologicalSpace.Opens.mem_iSup.mp this
@@ -172,8 +172,8 @@ theorem range_deformationSpaceToBlowup :
         (I.deformationCenterSheaf.support : Set X.polynomialSpec)ᶜ ∩
           Set.range X.polynomialSpecZeroSection ↔
       toSpec (deformationCenter (I.siteIdeal U)) z ∈
-        (centerCompl (I.siteIdeal U) : Set (Spec (.of (Polynomial Γ(X, U.1))))) ∩
-          Set.range (zeroFibre Γ(X, U.1))
+        (centerCompl (I.siteIdeal U) : Set (Spec (.of (Polynomial Γ(X, U.val))))) ∩
+          Set.range (zeroFibre Γ(X, U.val))
     rw [Category.assoc, chartBlowupHom_blowupι_blowupMap, Scheme.Hom.comp_apply]
     exact and_congr (not_congr (I.chart_mem_support_deformationCenterSheaf_iff U _))
       (chart_mem_range_polynomialSpecZeroSection_iff U _)
@@ -189,7 +189,7 @@ theorem range_deformationSpaceToBlowup :
   constructor
   · rintro ⟨d, hd⟩
     have hd' : d ∈ I.deformationSpaceToBlowup ⁻¹ᵁ
-        (I.deformationCenterSheaf.blowupMap ⁻¹ᵁ (polynomialSpecChartOpen X U).1) := by
+        (I.deformationCenterSheaf.blowupMap ⁻¹ᵁ (polynomialSpecChartOpen X U).val) := by
       rw [Scheme.Hom.mem_preimage]
       rw [hd, blowupMap_preimage]
       exact ⟨_, rfl⟩
@@ -219,10 +219,10 @@ is the image of the locus of the affine blow-up over the complement of its cente
 lemma preimage_compl_support_inter_chart (U : X.AffineZariskiSite) :
     I.deformationCenterSheaf.blowupMap ⁻¹'
         ((I.deformationCenterSheaf.support.compl : Set X.polynomialSpec) ∩
-          (polynomialSpecChartOpen X U).1) =
+          (polynomialSpecChartOpen X U).val) =
       (I.chartBlowupHom U ≫ I.deformationCenterSheaf.blowupι (polynomialSpecChartOpen X U)) ''
         (toSpec (deformationCenter (I.siteIdeal U)) ⁻¹'
-          (centerCompl (I.siteIdeal U) : Set (Spec (.of (Polynomial Γ(X, U.1)))))) := by
+          (centerCompl (I.siteIdeal U) : Set (Spec (.of (Polynomial Γ(X, U.val)))))) := by
   set g := I.chartBlowupHom U ≫ I.deformationCenterSheaf.blowupι (polynomialSpecChartOpen X U)
   have hg : ∀ z, I.deformationCenterSheaf.blowupMap (g z) =
       colimit.ι (relativeGluingData X.coequifibered_toPolynomialPresheaf).functor U
@@ -234,7 +234,7 @@ lemma preimage_compl_support_inter_chart (U : X.AffineZariskiSite) :
   ext y
   constructor
   · rintro ⟨h0, h1⟩
-    have hy : y ∈ I.deformationCenterSheaf.blowupMap ⁻¹ᵁ (polynomialSpecChartOpen X U).1 :=
+    have hy : y ∈ I.deformationCenterSheaf.blowupMap ⁻¹ᵁ (polynomialSpecChartOpen X U).val :=
       h1
     rw [blowupMap_preimage] at hy
     obtain ⟨y₁, rfl⟩ := hy
@@ -252,7 +252,7 @@ lemma preimage_compl_support_inter_chart (U : X.AffineZariskiSite) :
       rw [hg, chart_mem_support_deformationCenterSheaf_iff]
       exact hz
     · change I.deformationCenterSheaf.blowupMap (g z) ∈
-        (relativeGluingData X.coequifibered_toPolynomialPresheaf).toBase ⁻¹ᵁ U.1
+        (relativeGluingData X.coequifibered_toPolynomialPresheaf).toBase ⁻¹ᵁ U.val
       rw [hg, toBase_preimage]
       exact ⟨_, rfl⟩
 
@@ -267,19 +267,19 @@ lemma quasiCompact_strictTransformOpen_ι (hI : I.ofFiniteType) :
   set π := I.deformationCenterSheaf.blowupMap
   set W := strictTransformOpen f π I.deformationCenterSheaf.support.compl
   let V : X.AffineZariskiSite → (pullback f π).Opens :=
-    fun U ↦ pullback.snd f π ⁻¹ᵁ (π ⁻¹ᵁ (polynomialSpecChartOpen X U).1)
+    fun U ↦ pullback.snd f π ⁻¹ᵁ (π ⁻¹ᵁ (polynomialSpecChartOpen X U).val)
   have hV : iSup V = ⊤ := by
     simp only [V, ← Scheme.Hom.preimage_iSup, iSup_polynomialSpecChartOpen,
       Scheme.Hom.preimage_top]
   refine IsZariskiLocalAtTarget.of_iSup_eq_top V hV fun U ↦ ?_
   have hJ : (deformationCenter (I.siteIdeal U)).FG :=
-    deformationCenter_fg ((I.ofFiniteType_iff.mp hI) ⟨U.1, U.2⟩)
+    deformationCenter_fg ((I.ofFiniteType_iff.mp hI) ⟨U.val, U.property⟩)
   have : IsProper (toSpec (deformationCenter (I.siteIdeal U))) := isProper_toSpec _ hJ
   set g := I.chartBlowupHom U ≫ I.deformationCenterSheaf.blowupι (polynomialSpecChartOpen X U)
   have hrange : Set.range ((V U).ι ≫ pullback.snd f π) ⊆ Set.range g := by
     rintro _ ⟨v, rfl⟩
-    have hv : pullback.snd f π ((V U).ι v) ∈ π ⁻¹ᵁ (polynomialSpecChartOpen X U).1 := by
-      have := v.2
+    have hv : pullback.snd f π ((V U).ι v) ∈ π ⁻¹ᵁ (polynomialSpecChartOpen X U).val := by
+      have := v.property
       rwa [Scheme.Opens.ι_apply]
     rw [blowupMap_preimage] at hv
     obtain ⟨y₁, hy₁⟩ := hv
@@ -297,13 +297,13 @@ lemma quasiCompact_strictTransformOpen_ι (hI : I.ofFiniteType) :
   have hW : ((W : Set ↥(pullback f π)) ∩ (V U : Set ↥(pullback f π))) =
       pullback.snd f π ⁻¹' (π ⁻¹'
       ((I.deformationCenterSheaf.support.compl : Set X.polynomialSpec) ∩
-        (polynomialSpecChartOpen X U).1)) := rfl
+        (polynomialSpecChartOpen X U).val)) := rfl
   have hcpt : IsCompact ((W : Set ↥(pullback f π)) ∩ (V U : Set ↥(pullback f π))) := by
     rw [hW, preimage_compl_support_inter_chart]
     refine QuasiCompact.isCompact_preimage (f := pullback.snd f π) _ ?_ ?_
     · rw [← preimage_compl_support_inter_chart]
       exact (π ⁻¹ᵁ (I.deformationCenterSheaf.support.compl ⊓
-        (polynomialSpecChartOpen X U).1)).isOpen
+        (polynomialSpecChartOpen X U).val)).isOpen
     · refine IsCompact.image ?_ g.continuous
       exact (toSpec (deformationCenter (I.siteIdeal U))).isProperMap.isCompact_preimage
         (PrimeSpectrum.isCompact_isOpen_iff_ideal.mpr ⟨_, hJ, rfl⟩).1

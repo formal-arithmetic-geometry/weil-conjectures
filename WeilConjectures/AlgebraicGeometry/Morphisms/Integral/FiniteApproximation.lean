@@ -77,7 +77,7 @@ lemma hom_ext_of_isLimit_opensCone [IsCofiltered I] (i₀ : I) {σ : Type*}
     rw [Scheme.Opens.range_ι]
     change (((q ⁻¹ᵁ U a).ι ≫ m) ≫ c.π.app i₀) t ∈ U a
     rw [Category.assoc, hm']
-    exact t.2
+    exact t.property
   have h₁ := hr m₁ rfl
   have h₂ := hr m₂ (hm i₀).symm
   rw [← IsOpenImmersion.lift_fac (c.π.app i₀ ⁻¹ᵁ U a).ι _ h₁,
@@ -221,7 +221,7 @@ lemma RingHom.isLocalization_dualSubringMap (α : R →+* A) (α' : R' →+* A')
         IsUnit.mul_val_inv, map_one]
     · simp
   · intro z
-    obtain ⟨t', ht'⟩ := RingHom.mem_dualSubring.mp z.2
+    obtain ⟨t', ht'⟩ := RingHom.mem_dualSubring.mp z.property
     obtain ⟨n, a, hn⟩ := IsLocalization.Away.surj r t'
     obtain ⟨m, b, hm⟩ := IsLocalization.Away.surj (α r) (z : DualNumber A').snd
     rw [RingHom.algebraMap_toAlgebra] at hn hm
@@ -272,7 +272,7 @@ lemma Subring.isLocalization_away_of_le (ρ : A →+* A') (s : A)
     rw [Subring.coe_mul, hφ, mul_comm]
     exact hus
   · intro z
-    obtain ⟨b, hb, n, hn⟩ := hfrac z z.2
+    obtain ⟨b, hb, n, hn⟩ := hfrac z z.property
     refine ⟨n, ⟨b, hb⟩, Subtype.ext ?_⟩
     rw [Subring.coe_mul, ← map_pow, hφ, hφ]
     simpa using hn
@@ -345,7 +345,7 @@ noncomputable def dualAlgFst : dualAlg α ⟶ F where
   app U := CommRingCat.ofHom ((fstHom ℤ _ _).toRingHom.comp (α.app U).hom.dualSubring.subtype)
   naturality {U V} i := by
     refine CommRingCat.hom_ext (RingHom.ext fun z ↦ ?_)
-    change (DualNumber.map (F.map i).hom z.1).fst = _
+    change (DualNumber.map (F.map i).hom z.val).fst = _
     exact DualNumber.fst_map _ _
 
 lemma dualAlgMap_comp_dualAlgFst : dualAlgMap α ≫ dualAlgFst α = α := by
@@ -354,7 +354,7 @@ lemma dualAlgMap_comp_dualAlgFst : dualAlgMap α ≫ dualAlgFst α = α := by
 
 lemma coequifibered_dualAlgMap (H : α.Coequifibered) : (dualAlgMap α).Coequifibered := by
   refine coequifibered_iff_forall_isLocalizationAway.mpr fun U r ↦ ?_
-  have hR : IsLocalization.Away r Γ(S, S.basicOpen r) := U.2.isLocalization_basicOpen r
+  have hR : IsLocalization.Away r Γ(S, S.basicOpen r) := U.property.isLocalization_basicOpen r
   exact RingHom.isLocalization_dualSubringMap _ _ _ _ (comp_hom_eq_of_naturality _) r hR
     (coequifibered_iff_forall_isLocalizationAway.mp H U r)
 
@@ -385,17 +385,17 @@ instance : IsAffineHom (dualGluedι H) := by
 
 /-- The preimage in `D` of an affine open `U` of `S`, as an affine open. -/
 noncomputable def dualAffineOpen (U : S.AffineZariskiSite) : (dualGlueData H).glued.affineOpens :=
-  ⟨(dualGlueData H).toBase ⁻¹ᵁ U.1, U.2.preimage _⟩
+  ⟨(dualGlueData H).toBase ⁻¹ᵁ U.val, U.property.preimage _⟩
 
 /-- The sections of `D` over the preimage of `U` are `𝒪_S(U) + ε F(U)`. -/
 noncomputable def dualSectionsEquiv (U : S.AffineZariskiSite) :
-    Γ((dualGlueData H).glued, (dualAffineOpen H U).1) ≃+* (dualAlg α).obj (.op U) :=
+    Γ((dualGlueData H).glued, (dualAffineOpen H U).val) ≃+* (dualAlg α).obj (.op U) :=
   (sectionsIso (coequifibered_dualAlgMap H) U).commRingCatIsoToRingEquiv
 
 lemma mem_ker_dualGluedι_iff (U : S.AffineZariskiSite)
-    (z : Γ((dualGlueData H).glued, (dualAffineOpen H U).1)) :
+    (z : Γ((dualGlueData H).glued, (dualAffineOpen H U).val)) :
     z ∈ (dualGluedι H).ker.ideal (dualAffineOpen H U) ↔
-      (dualSectionsEquiv H U z).1.fst = 0 := by
+      (dualSectionsEquiv H U z).val.fst = 0 := by
   have hpre := relativeGluingMap_preimage (coequifibered_dualAlgMap H) H (dualAlgFst α)
     dualAlgMap_comp_dualAlgFst U
   have key := ConcreteCategory.congr_hom
@@ -421,7 +421,7 @@ lemma dualAffineOpen_le {U V : S.AffineZariskiSite} (i : V ⟶ U) :
   (dualGlueData H).toBase.preimage_mono (toOpens_mono i.le)
 
 lemma dualSectionsEquiv_res {U V : S.AffineZariskiSite} (i : V ⟶ U)
-    (z : Γ((dualGlueData H).glued, (dualAffineOpen H U).1)) :
+    (z : Γ((dualGlueData H).glued, (dualAffineOpen H U).val)) :
     dualSectionsEquiv H V ((dualGlueData H).glued.presheaf.map
       (homOfLE (dualAffineOpen_le H i)).op z) = (dualAlg α).map i.op (dualSectionsEquiv H U z) :=
   ConcreteCategory.congr_hom (sectionsIso_hom_naturality (coequifibered_dualAlgMap H) i) z
@@ -439,7 +439,7 @@ lemma dualAlg_map_dualInr {U V : S.AffineZariskiSite} (i : V ⟶ U) (m : F.obj (
     simp
 
 lemma eq_dualInr_of_fst_eq_zero {U : S.AffineZariskiSite} (z : (dualAlg α).obj (.op U))
-    (hz : z.1.fst = 0) : z = dualInr z.1.snd :=
+    (hz : z.val.fst = 0) : z = dualInr z.val.snd :=
   Subtype.ext (TrivSqZeroExt.ext hz rfl)
 
 variable {H} in
@@ -463,7 +463,7 @@ lemma subAlg_mono {J J' : (dualGlueData H).glued.IdealSheafData} (h : J ≤ J')
   Subring.closure_mono (Set.union_subset_union_right _ (subMod_mono H h U))
 
 lemma algebraMap_mem_subAlg (J : (dualGlueData H).glued.IdealSheafData) (U : S.AffineZariskiSite)
-    (r : Γ(S, U.1)) : α.app (.op U) r ∈ subAlg J U :=
+    (r : Γ(S, U.val)) : α.app (.op U) r ∈ subAlg J U :=
   Subring.subset_closure (Or.inl ⟨r, rfl⟩)
 
 lemma subMod_subset_subAlg (J : (dualGlueData H).glued.IdealSheafData)
@@ -492,18 +492,18 @@ lemma map_mem_subAlg (J : (dualGlueData H).glued.IdealSheafData) {U V : S.Affine
 
 
 lemma snd_dualInr_mul {U : S.AffineZariskiSite} (m : F.obj (.op U)) (y : (dualAlg α).obj (.op U)) :
-    (dualInr m * y).1.snd = m * y.1.fst := by
-  change (inr m * y.1 : DualNumber (F.obj (.op U))).snd = _
+    (dualInr m * y).val.snd = m * y.val.fst := by
+  change (inr m * y.val : DualNumber (F.obj (.op U))).snd = _
   simp [mul_comm]
 
 lemma fst_dualInr_mul {U : S.AffineZariskiSite} (m : F.obj (.op U)) (y : (dualAlg α).obj (.op U)) :
-    (dualInr m * y).1.fst = 0 := by
-  change (inr m * y.1 : DualNumber (F.obj (.op U))).fst = _
+    (dualInr m * y).val.fst = 0 := by
+  change (inr m * y.val : DualNumber (F.obj (.op U))).fst = _
   simp
 
 
 lemma exists_mul_pow_eq_of_mem_subMod (J : (dualGlueData H).glued.IdealSheafData)
-    (hJ : J ≤ (dualGluedι H).ker) (U : S.AffineZariskiSite) (r : Γ(S, U.1))
+    (hJ : J ≤ (dualGluedι H).ker) (U : S.AffineZariskiSite) (r : Γ(S, U.val))
     {m' : F.obj (.op (U.basicOpen r))} (hm' : m' ∈ subMod J (U.basicOpen r)) :
     ∃ m ∈ subMod J U, ∃ n : ℕ, m' * (F.map (homOfLE (U.basicOpen_le r)).op (α.app _ r)) ^ n =
       F.map (homOfLE (U.basicOpen_le r)).op m := by
@@ -530,24 +530,24 @@ lemma exists_mul_pow_eq_of_mem_subMod (J : (dualGlueData H).glued.IdealSheafData
   obtain ⟨w, rfl⟩ : ∃ w, eU w = x := ⟨eU.symm x, eU.apply_symm_apply x⟩
   rw [RingEquiv.symm_apply_apply] at hx
   have hw := hx
-  have hw0 : (eU w).1.fst = 0 := (mem_ker_dualGluedι_iff H U w).mp (hJ _ hw)
-  refine ⟨(eU w).1.snd, ?_, n, ?_⟩
+  have hw0 : (eU w).val.fst = 0 := (mem_ker_dualGluedι_iff H U w).mp (hJ _ hw)
+  refine ⟨(eU w).val.snd, ?_, n, ?_⟩
   · change eU.symm (dualInr _) ∈ J.ideal (dualAffineOpen H U)
     rwa [← eq_dualInr_of_fst_eq_zero _ hw0, RingEquiv.symm_apply_apply]
-  · have := congrArg (fun z : (dualAlg α).obj (.op (U.basicOpen r)) ↦ z.1.snd) hxn
+  · have := congrArg (fun z : (dualAlg α).obj (.op (U.basicOpen r)) ↦ z.val.snd) hxn
     simp only at this
     rw [snd_dualInr_mul] at this
     convert this using 2
     · change _ = (DualNumber.map (F.map i.op).hom (inl ((α.app (.op U)).hom r) ^ n)).fst
       simp
       rfl
-    · change _ = (DualNumber.map (F.map i.op).hom (eU w).1).snd
+    · change _ = (DualNumber.map (F.map i.op).hom (eU w).val).snd
       simp
       rfl
 
 
 lemma exists_mul_pow_eq_of_mem_subAlg (J : (dualGlueData H).glued.IdealSheafData)
-    (hJ : J ≤ (dualGluedι H).ker) (U : S.AffineZariskiSite) (r : Γ(S, U.1))
+    (hJ : J ≤ (dualGluedι H).ker) (U : S.AffineZariskiSite) (r : Γ(S, U.val))
     {b' : F.obj (.op (U.basicOpen r))} (hb' : b' ∈ subAlg J (U.basicOpen r)) :
     ∃ b ∈ subAlg J U, ∃ n : ℕ, b' * (F.map (homOfLE (U.basicOpen_le r)).op (α.app _ r)) ^ n =
       F.map (homOfLE (U.basicOpen_le r)).op b := by
@@ -558,10 +558,10 @@ lemma exists_mul_pow_eq_of_mem_subAlg (J : (dualGlueData H).glued.IdealSheafData
   | mem x hx =>
     rcases hx with ⟨t', rfl⟩ | hx
     · let := (S.presheaf.map (homOfLE (S.basicOpen_le r)).op).hom.toAlgebra
-      have : IsLocalization.Away r Γ(S, S.basicOpen r) := U.2.isLocalization_basicOpen r
+      have : IsLocalization.Away r Γ(S, S.basicOpen r) := U.property.isLocalization_basicOpen r
       obtain ⟨n, a, hn⟩ := IsLocalization.Away.surj (S := Γ(S, S.basicOpen r)) r t'
       refine ⟨(α.app (.op U)).hom a, algebraMap_mem_subAlg H J U a, n, ?_⟩
-      have hnat (t : Γ(S, U.1)) : ρ ((α.app (.op U)).hom t) =
+      have hnat (t : Γ(S, U.val)) : ρ ((α.app (.op U)).hom t) =
           (α.app (.op (U.basicOpen r))).hom (S.presheaf.map (homOfLE (S.basicOpen_le r)).op t) :=
         (ConcreteCategory.congr_hom (α.naturality (homOfLE (U.basicOpen_le r)).op) t).symm
       change _ * ρ s ^ n = _
@@ -598,7 +598,7 @@ noncomputable def subAlgRes (J : (dualGlueData H).glued.IdealSheafData)
 
 lemma subAlgRes_apply_coe (J : (dualGlueData H).glued.IdealSheafData)
     {U V : S.AffineZariskiSiteᵒᵖ} (i : U ⟶ V) (b : subAlg J U.unop) :
-    ((subAlgRes J i).hom b).1 = (F.map i).hom b.1 :=
+    ((subAlgRes J i).hom b).val = (F.map i).hom b.val :=
   RingHom.coe_restrict_apply (F.map i).hom _ _ (fun _ hb ↦ map_mem_subAlg H J i.unop hb) b
 
 variable {H} in
@@ -625,12 +625,12 @@ lemma subAlgFunctor_map (J : (dualGlueData H).glued.IdealSheafData)
 variable {H} in
 /-- The components of the structure morphism `𝒪_S ⟶ subAlgFunctor J`. -/
 noncomputable def subAlgMapApp (J : (dualGlueData H).glued.IdealSheafData)
-    (U : S.AffineZariskiSiteᵒᵖ) : Γ(S, U.unop.1) ⟶ CommRingCat.of (subAlg J U.unop) :=
+    (U : S.AffineZariskiSiteᵒᵖ) : Γ(S, U.unop.val) ⟶ CommRingCat.of (subAlg J U.unop) :=
   CommRingCat.ofHom ((α.app U).hom.codRestrict _ (algebraMap_mem_subAlg H J U.unop))
 
 lemma subAlgMapApp_apply_coe (J : (dualGlueData H).glued.IdealSheafData)
-    (U : S.AffineZariskiSiteᵒᵖ) (r : Γ(S, U.unop.1)) :
-    ((subAlgMapApp J U).hom r).1 = (α.app U).hom r :=
+    (U : S.AffineZariskiSiteᵒᵖ) (r : Γ(S, U.unop.val)) :
+    ((subAlgMapApp J U).hom r).val = (α.app U).hom r :=
   RingHom.codRestrict_apply _ _ _ _
 
 variable {H} in
@@ -657,11 +657,11 @@ noncomputable def subAlgInclusionApp {J J' : (dualGlueData H).glued.IdealSheafDa
     (U : S.AffineZariskiSiteᵒᵖ) :
     CommRingCat.of (subAlg J U.unop) ⟶ CommRingCat.of (subAlg J' U.unop) :=
   CommRingCat.ofHom ((subAlg J U.unop).subtype.codRestrict _
-    fun b ↦ subAlg_mono H h U.unop b.2)
+    fun b ↦ subAlg_mono H h U.unop b.property)
 
 lemma subAlgInclusionApp_apply_coe {J J' : (dualGlueData H).glued.IdealSheafData} (h : J ≤ J')
     (U : S.AffineZariskiSiteᵒᵖ) (b : subAlg J U.unop) :
-    ((subAlgInclusionApp h U).hom b).1 = b.1 :=
+    ((subAlgInclusionApp h U).hom b).val = b.val :=
   (RingHom.codRestrict_apply _ _ _ _).trans (Subring.subtype_apply _)
 
 variable {H} in
@@ -688,7 +688,7 @@ noncomputable def subAlgιApp (J : (dualGlueData H).glued.IdealSheafData)
   CommRingCat.ofHom (subAlg J U.unop).subtype
 
 lemma subAlgιApp_apply (J : (dualGlueData H).glued.IdealSheafData)
-    (U : S.AffineZariskiSiteᵒᵖ) (b : subAlg J U.unop) : (subAlgιApp J U).hom b = b.1 :=
+    (U : S.AffineZariskiSiteᵒᵖ) (b : subAlg J U.unop) : (subAlgιApp J U).hom b = b.val :=
   Subring.subtype_apply _
 
 variable {H} in
@@ -748,7 +748,7 @@ lemma coequifibered_subAlgMap (J : (dualGlueData H).glued.IdealSheafData)
   set ρ := (F.map (homOfLE (U.basicOpen_le r)).op).hom
   have hA := coequifibered_iff_forall_isLocalizationAway.mp H U r
   let := (S.presheaf.map (homOfLE (S.basicOpen_le r)).op).hom.toAlgebra
-  have hR : IsLocalization.Away r Γ(S, S.basicOpen r) := U.2.isLocalization_basicOpen r
+  have hR : IsLocalization.Away r Γ(S, S.basicOpen r) := U.property.isLocalization_basicOpen r
   have hu : IsUnit (S.presheaf.map (homOfLE (S.basicOpen_le r)).op r) :=
     IsLocalization.Away.algebraMap_isUnit (S := Γ(S, S.basicOpen r)) r
   have hnat : ρ ((α.app (.op U)).hom r) =
@@ -770,15 +770,15 @@ lemma exists_finset_subAlg_eq_closure (J : (dualGlueData H).glued.IdealSheafData
   classical
   obtain ⟨T, hT⟩ := hfg
   let eU := dualSectionsEquiv H U
-  have hfst (x : Γ((dualGlueData H).glued, (dualAffineOpen H U).1))
-      (hx : x ∈ J.ideal (dualAffineOpen H U)) : (eU x).1.fst = 0 :=
+  have hfst (x : Γ((dualGlueData H).glued, (dualAffineOpen H U).val))
+      (hx : x ∈ J.ideal (dualAffineOpen H U)) : (eU x).val.fst = 0 :=
     (mem_ker_dualGluedι_iff H U x).mp (hJ _ hx)
-  refine ⟨T.image fun t ↦ (eU t).1.snd, le_antisymm ?_ ?_⟩
+  refine ⟨T.image fun t ↦ (eU t).val.snd, le_antisymm ?_ ?_⟩
   · refine Subring.closure_le.mpr (Set.union_subset (fun x hx ↦
       Subring.subset_closure (Or.inl hx)) fun m hm ↦ ?_)
     let C := Subring.closure (Set.range (α.app (.op U)) ∪
-      ↑(T.image fun t ↦ (eU t).1.snd))
-    have key : ∀ x ∈ J.ideal (dualAffineOpen H U), (eU x).1.snd ∈ C := by
+      ↑(T.image fun t ↦ (eU t).val.snd))
+    have key : ∀ x ∈ J.ideal (dualAffineOpen H U), (eU x).val.snd ∈ C := by
       intro x hx
       rw [← hT] at hx
       induction hx using Submodule.span_induction with
@@ -791,9 +791,9 @@ lemma exists_finset_subAlg_eq_closure (J : (dualGlueData H).glued.IdealSheafData
       | smul a x hx hx' =>
         have h0 := hfst x (hT ▸ hx)
         rw [smul_eq_mul, map_mul]
-        change (eU a).1.fst * (eU x).1.snd + (eU a).1.snd * (eU x).1.fst ∈ C
+        change (eU a).val.fst * (eU x).val.snd + (eU a).val.snd * (eU x).val.fst ∈ C
         rw [h0, mul_zero, add_zero]
-        obtain ⟨r, hr⟩ := RingHom.mem_dualSubring.mp (eU a).2
+        obtain ⟨r, hr⟩ := RingHom.mem_dualSubring.mp (eU a).property
         exact mul_mem (Subring.subset_closure (Or.inl ⟨r, hr⟩)) hx'
     have := key _ hm
     rwa [RingEquiv.apply_symm_apply] at this
@@ -820,7 +820,7 @@ instance [QuasiSeparatedSpace S] : QuasiSeparatedSpace (dualGlueData H).glued :=
 /-- Every section of `F` over an affine open lies in the subalgebra attached to some ideal sheaf
 of finite type contained in `ε F`. -/
 lemma exists_fgSub_mem_subAlg [CompactSpace S] [QuasiSeparatedSpace S] (U : S.AffineZariskiSite)
-    (a : F.obj (.op U)) : ∃ J : (dualGluedι H).ker.FGSub, a ∈ subAlg J.1 U := by
+    (a : F.obj (.op U)) : ∃ J : (dualGluedι H).ker.FGSub, a ∈ subAlg J.val U := by
   have hs : (dualSectionsEquiv H U).symm (dualInr a) ∈
       (dualGluedι H).ker.ideal (dualAffineOpen H U) := by
     rw [mem_ker_dualGluedι_iff, RingEquiv.apply_symm_apply]
@@ -835,8 +835,8 @@ abbrev ApproxIndex : Type u := ((dualGluedι H).ker.FGSub)ᵒᵖ
 
 example : IsCofiltered (ApproxIndex H) := inferInstance
 
-lemma coequifibered_approx (j : ApproxIndex H) : (subAlgMap (H := H) j.unop.1).Coequifibered :=
-  coequifibered_subAlgMap H j.unop.1 j.unop.2.1
+lemma coequifibered_approx (j : ApproxIndex H) : (subAlgMap (H := H) j.unop.val).Coequifibered :=
+  coequifibered_subAlgMap H j.unop.val j.unop.property.1
 
 /-- The stages `Spec_S B_J` of the finite approximation. -/
 noncomputable def approxDiagram : ApproxIndex H ⥤ Scheme.{u} where
@@ -844,7 +844,7 @@ noncomputable def approxDiagram : ApproxIndex H ⥤ Scheme.{u} where
   map {j j'} f := relativeGluingMap (coequifibered_approx H j') (coequifibered_approx H j)
     (subAlgInclusion (leOfHom f.unop))
   map_id j := by
-    rw [show subAlgInclusion (leOfHom (𝟙 j).unop) = subAlgInclusion (le_refl j.unop.1) from rfl,
+    rw [show subAlgInclusion (leOfHom (𝟙 j).unop) = subAlgInclusion (le_refl j.unop.val) from rfl,
       subAlgInclusion_refl, relativeGluingMap_id]
   map_comp {j j' j''} f g := by
     rw [show subAlgInclusion (leOfHom (f ≫ g).unop) = subAlgInclusion
@@ -862,7 +862,7 @@ lemma approxDiagram_map_approxP {j j' : ApproxIndex H} (f : j ⟶ j') :
 /-- The projections from `Spec_S F` to the stages. -/
 noncomputable def approxπ : (Functor.const (ApproxIndex H)).obj (relativeGluingData H).glued ⟶
     approxDiagram H where
-  app j := relativeGluingMap (coequifibered_approx H j) H (subAlgι j.unop.1)
+  app j := relativeGluingMap (coequifibered_approx H j) H (subAlgι j.unop.val)
   naturality {j j'} f := by
     dsimp only [Functor.const_obj_obj, Functor.const_obj_map, approxDiagram]
     rw [Category.id_comp, ← relativeGluingMap_comp, subAlgInclusion_comp_subAlgι]
@@ -873,16 +873,16 @@ lemma approxπ_approxP (j : ApproxIndex H) :
 
 lemma isFinite_approxP (hα : ∀ U, (α.app U).hom.IsIntegral) (j : ApproxIndex H) :
     IsFinite (approxP H j) :=
-  isFinite_toBase _ fun _ ↦ subAlgMap_app_finite H hα _ j.unop.2.1 j.unop.2.2 _
+  isFinite_toBase _ fun _ ↦ subAlgMap_app_finite H hα _ j.unop.property.1 j.unop.property.2 _
 
 
 /-- The diagram of the rings `B_J(U)`, for an affine open `U`. -/
 noncomputable def approxRingDiagram (U : S.AffineZariskiSite) :
     ApproxIndex H ⥤ CommRingCat.{u}ᵒᵖ where
-  obj j := Opposite.op ((subAlgFunctor j.unop.1).obj (.op U))
+  obj j := Opposite.op ((subAlgFunctor j.unop.val).obj (.op U))
   map {j j'} f := ((subAlgInclusion (leOfHom f.unop)).app (.op U)).op
   map_id j := by
-    rw [show subAlgInclusion (leOfHom (𝟙 j).unop) = subAlgInclusion (le_refl j.unop.1) from rfl,
+    rw [show subAlgInclusion (leOfHom (𝟙 j).unop) = subAlgInclusion (le_refl j.unop.val) from rfl,
       subAlgInclusion_refl]
     rfl
   map_comp {j j' j''} f g := by
@@ -895,7 +895,7 @@ noncomputable def approxRingDiagram (U : S.AffineZariskiSite) :
 noncomputable def approxRingCocone (U : S.AffineZariskiSite) (j₀ : ApproxIndex H) :
     Cocone (Over.forget j₀ ⋙ approxRingDiagram H U).leftOp where
   pt := F.obj (.op U)
-  ι.app j := (subAlgι j.unop.left.unop.1).app (.op U)
+  ι.app j := (subAlgι j.unop.left.unop.val).app (.op U)
   ι.naturality {j j'} f := by
     dsimp [approxRingDiagram]
     rw [Category.comp_id, ← NatTrans.comp_app, subAlgInclusion_comp_subAlgι]
@@ -910,9 +910,9 @@ noncomputable def isColimitApproxRingCocone [CompactSpace S] [QuasiSeparatedSpac
   · intro a
     obtain ⟨J, hJ⟩ := exists_fgSub_mem_subAlg H U a
     obtain ⟨k, hk₀, hkJ, -⟩ := IsCofilteredOrEmpty.cone_objs j₀ (Opposite.op J)
-    have hb : a ∈ subAlg k.unop.1 U := subAlg_mono H (leOfHom hkJ.unop) U hJ
+    have hb : a ∈ subAlg k.unop.val U := subAlg_mono H (leOfHom hkJ.unop) U hJ
     refine ⟨Opposite.op (Over.mk hk₀), ⟨a, hb⟩, ?_⟩
-    exact (subAlgιApp_apply H k.unop.1 (.op U) ⟨a, hb⟩).symm
+    exact (subAlgιApp_apply H k.unop.val (.op U) ⟨a, hb⟩).symm
   · intro i x y hxy
     refine ⟨i, 𝟙 i, ?_⟩
     have : x = y := Subtype.ext ((subAlgιApp_apply H _ _ x).symm.trans
@@ -925,13 +925,13 @@ noncomputable abbrev approxCone : Cone (approxDiagram H) :=
   ⟨(relativeGluingData H).glued, approxπ H⟩
 
 lemma approxDiagram_map_preimage {j₀ j : ApproxIndex H} (f : j ⟶ j₀) (U : S.AffineZariskiSite) :
-    (approxDiagram H).map f ⁻¹ᵁ approxP H j₀ ⁻¹ᵁ U.1 =
+    (approxDiagram H).map f ⁻¹ᵁ approxP H j₀ ⁻¹ᵁ U.val =
       (colimit.ι (relativeGluingData (coequifibered_approx H j)).functor U).opensRange := by
   rw [← Scheme.Hom.comp_preimage, approxDiagram_map_approxP]
   exact toBase_preimage _ U
 
 lemma approxπ_preimage (j₀ : ApproxIndex H) (U : S.AffineZariskiSite) :
-    (approxπ H).app j₀ ⁻¹ᵁ approxP H j₀ ⁻¹ᵁ U.1 =
+    (approxπ H).app j₀ ⁻¹ᵁ approxP H j₀ ⁻¹ᵁ U.val =
       (colimit.ι (relativeGluingData H).functor U).opensRange := by
   rw [← Scheme.Hom.comp_preimage, approxπ_approxP]
   exact toBase_preimage _ U
@@ -944,7 +944,7 @@ lemma approx_ι_map {j j' : ApproxIndex H} (f : j ⟶ j') (U : S.AffineZariskiSi
 
 lemma approx_ι_π (j : ApproxIndex H) (U : S.AffineZariskiSite) :
     colimit.ι (relativeGluingData H).functor U ≫ (approxπ H).app j =
-      Spec.map ((subAlgι j.unop.1).app (.op U)) ≫
+      Spec.map ((subAlgι j.unop.val).app (.op U)) ≫
         colimit.ι (relativeGluingData (coequifibered_approx H j)).functor U :=
   ι_relativeGluingMap _ _ _ U
 
@@ -957,7 +957,7 @@ lemma approx_ι_π' (j₀ : ApproxIndex H) (j : Over j₀) (U : S.AffineZariskiS
 
 /-- The restriction of a stage over an affine open `U` is `Spec B_J(U)`. -/
 noncomputable def approxOpensIso (j₀ : ApproxIndex H) (U : S.AffineZariskiSite) (j : Over j₀) :
-    (opensDiagram (approxDiagram H) j₀ (approxP H j₀ ⁻¹ᵁ U.1)).obj j ≅
+    (opensDiagram (approxDiagram H) j₀ (approxP H j₀ ⁻¹ᵁ U.val)).obj j ≅
       ((Over.forget j₀ ⋙ approxRingDiagram H U) ⋙ Scheme.Spec).obj j :=
   IsOpenImmersion.isoOfRangeEq (Scheme.Opens.ι _)
     (colimit.ι (relativeGluingData (coequifibered_approx H j.left)).functor U)
@@ -973,7 +973,7 @@ lemma approxOpensIso_hom_ι (j₀ : ApproxIndex H) (U : S.AffineZariskiSite) (j 
 
 /-- The restricted diagram of stages over an affine open `U` is the diagram `Spec B_J(U)`. -/
 noncomputable def approxOpensDiagramIso (j₀ : ApproxIndex H) (U : S.AffineZariskiSite) :
-    opensDiagram (approxDiagram H) j₀ (approxP H j₀ ⁻¹ᵁ U.1) ≅
+    opensDiagram (approxDiagram H) j₀ (approxP H j₀ ⁻¹ᵁ U.val) ≅
       (Over.forget j₀ ⋙ approxRingDiagram H U) ⋙ Scheme.Spec :=
   NatIso.ofComponents (approxOpensIso H j₀ U) fun {j j'} k ↦ by
     rw [← cancel_mono (colimit.ι (relativeGluingData (coequifibered_approx H j'.left)).functor U),
@@ -983,7 +983,7 @@ noncomputable def approxOpensDiagramIso (j₀ : ApproxIndex H) (U : S.AffineZari
 
 /-- The restriction of `Spec_S F` over an affine open `U` is `Spec F(U)`. -/
 noncomputable def approxConeOpensIso (j₀ : ApproxIndex H) (U : S.AffineZariskiSite) :
-    (opensCone (approxDiagram H) (approxCone H) j₀ (approxP H j₀ ⁻¹ᵁ U.1)).pt ≅
+    (opensCone (approxDiagram H) (approxCone H) j₀ (approxP H j₀ ⁻¹ᵁ U.val)).pt ≅
       Spec (F.obj (.op U)) :=
   IsOpenImmersion.isoOfRangeEq (Scheme.Opens.ι _)
     (colimit.ι (relativeGluingData H).functor U)
@@ -999,7 +999,7 @@ lemma approxConeOpensIso_hom_ι (j₀ : ApproxIndex H) (U : S.AffineZariskiSite)
 the stages. -/
 noncomputable def isLimitApproxOpensCone [CompactSpace S] [QuasiSeparatedSpace S]
     (j₀ : ApproxIndex H) (U : S.AffineZariskiSite) :
-    IsLimit (opensCone (approxDiagram H) (approxCone H) j₀ (approxP H j₀ ⁻¹ᵁ U.1)) := by
+    IsLimit (opensCone (approxDiagram H) (approxCone H) j₀ (approxP H j₀ ⁻¹ᵁ U.val)) := by
   have hS := isLimitOfPreserves Scheme.Spec
     (isLimitConeOfCoconeLeftOp _ (isColimitApproxRingCocone H U j₀))
   refine (IsLimit.postcomposeHomEquiv (approxOpensDiagramIso H j₀ U) _)
@@ -1020,7 +1020,7 @@ noncomputable abbrev approxBot : ApproxIndex H := Opposite.op ⊥
 noncomputable def isLimitApproxCone [CompactSpace S] [QuasiSeparatedSpace S] :
     IsLimit (approxCone H) :=
   isLimitOfIsLimitOpensCone' (approxDiagram H) (approxCone H) (approxBot H)
-    (fun U : S.AffineZariskiSite ↦ approxP H (approxBot H) ⁻¹ᵁ U.1) (by
+    (fun U : S.AffineZariskiSite ↦ approxP H (approxBot H) ⁻¹ᵁ U.val) (by
       refine eq_top_iff.mpr fun x _ ↦ ?_
       obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ := S.isBasis_affineOpens.exists_subset_of_mem_open
         (Set.mem_univ (approxP H (approxBot H) x)) isOpen_univ
@@ -1108,9 +1108,9 @@ theorem Scheme.Hom.nonempty_finiteApproximation_of_isIntegralHom {X S : Scheme.{
     Nonempty f.FiniteApproximation := by
   have hα : ∀ U, (f.normalizationDiagramMap.app ((toOpensFunctor S).op.obj U)).hom.IsIntegral := by
     intro U
-    let := (f.app U.unop.1).hom.toAlgebra
-    change (algebraMap Γ(S, U.unop.1)
-      (integralClosure Γ(S, U.unop.1) Γ(X, f ⁻¹ᵁ U.unop.1))).IsIntegral
+    let := (f.app U.unop.val).hom.toAlgebra
+    change (algebraMap Γ(S, U.unop.val)
+      (integralClosure Γ(S, U.unop.val) Γ(X, f ⁻¹ᵁ U.unop.val))).IsIntegral
     exact algebraMap_isIntegral_iff.mpr inferInstance
   let G := finiteApproximation f.coequifibered_normalizationDiagramMap hα
   let e := asIso f.toNormalization

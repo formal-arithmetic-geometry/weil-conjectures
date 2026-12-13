@@ -210,15 +210,15 @@ theorem isPunctuallyPureOfWeight_higherLowerStar {F : WeilSheaf k₀ l X} (hF : 
     ((higherLowerStar f i).obj F).IsPunctuallyPureOfWeight ι (w + i) := by
   intro y
   -- the closed point `y` as the finite étale `k₀`-scheme `P = Spec κ(y)`
-  let P := Spec (Y.residueField y.1)
-  let iy : P ⟶ Y := Y.fromSpecResidueField y.1
+  let P := Spec (Y.residueField y.val)
+  let iy : P ⟶ Y := Y.fromSpecResidueField y.val
   let : P.Over (Spec (CommRingCat.of k₀)) :=
-    ⟨Spec.map (CommRingCat.ofHom ((Y ↘ Spec (CommRingCat.of k₀)).residueFieldAlgebraMap y.1))⟩
+    ⟨Spec.map (CommRingCat.ofHom ((Y ↘ Spec (CommRingCat.of k₀)).residueFieldAlgebraMap y.val))⟩
   have hiy : iy ≫ (Y ↘ Spec (CommRingCat.of k₀)) = P ↘ Spec (CommRingCat.of k₀) :=
-    ((Y ↘ Spec (CommRingCat.of k₀)).specMap_residueFieldAlgebraMap y.1).symm
+    ((Y ↘ Spec (CommRingCat.of k₀)).specMap_residueFieldAlgebraMap y.val).symm
   have : iy.IsOver (Spec (CommRingCat.of k₀)) := ⟨hiy⟩
   obtain ⟨hPf, hPe⟩ := isFinite_and_etale_specMap_residueFieldAlgebraMap
-    (Y ↘ Spec (CommRingCat.of k₀)) y.2
+    (Y ↘ Spec (CommRingCat.of k₀)) y.property
   have : IsFinite (P ↘ Spec (CommRingCat.of k₀)) := hPf
   have : Etale (P ↘ Spec (CommRingCat.of k₀)) := hPe
   have : LocallyOfFiniteType (P ↘ Spec (CommRingCat.of k₀)) := inferInstance
@@ -259,14 +259,14 @@ theorem isPunctuallyPureOfWeight_higherLowerStar {F : WeilSheaf k₀ l X} (hF : 
     (g' := g) ‹IsProper f›
     (IsPullback.of_hasPullback f iy) F i
   -- the closed point of `P` over `y`
-  have hK : Finite (Y.residueField y.1) := y.2
+  have hK : Finite (Y.residueField y.val) := y.property
   let p : P.finitePoints := ⟨_, closedPoint_mem_finitePoints
-    (K := Y.residueField y.1)⟩
-  have hp : iy.base p.1 = y.1 := Y.fromSpecResidueField_apply y.1 _
+    (K := Y.residueField y.val)⟩
+  have hp : iy.base p.val = y.val := Y.fromSpecResidueField_apply y.val _
   obtain ⟨E⟩ := nonempty_equiv_stalk_of_iso e' p
   have h3 := (hG p).of_equiv E
   have h4 := (isPureOfWeight_stalk_upperStar_iff iy ((higherLowerStar f i).obj F) p).1 h3
-  have hy : (⟨iy.base p.1, Scheme.Hom.map_mem_finitePoints iy p.2⟩ : Y.finitePoints) = y :=
+  have hy : (⟨iy.base p.val, Scheme.Hom.map_mem_finitePoints iy p.property⟩ : Y.finitePoints) = y :=
     Subtype.ext hp
   rw [hy, hp, Int.cast_natCast] at h4
   exact h4

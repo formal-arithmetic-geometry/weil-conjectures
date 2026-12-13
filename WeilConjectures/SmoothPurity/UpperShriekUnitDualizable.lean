@@ -59,7 +59,7 @@ at the unit, followed by the unit comparisons of the monoidal functors `T`. -/
 noncomputable def integersToPadicAlgClUpperShriekUnitIso (E : PadicAlgCl.FiniteIntermediateField ℓ)
     (f : X ⟶ Y) :
     (boundedConstructibleExtendScalars X.left ℓ E ⋙ constructibleToPadicAlgCl X.left ℓ E).obj
-        ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 f).obj (𝟙_ _)) ≅
+        ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val f).obj (𝟙_ _)) ≅
       (boundedConstructibleUpperShriek ℓ f).obj (𝟙_ _) :=
   haveI := isIso_boundedConstructibleUpperShriekToPadicAlgCl ℓ E f
   (constructibleToPadicAlgCl X.left ℓ E).mapIso
@@ -77,9 +77,9 @@ theorem isDualizable_upperShriek_unit_of_connectedSpace (E : PadicAlgCl.FiniteIn
     IsDualizable ((boundedConstructibleUpperShriek ℓ f).obj
       (𝟙_ (Dᵇc(Y.left)⟦Profinite.padicAlgClRingObj ℓ⟧))) := by
   have := neZero_natCast_of_ringChar_ne ℓ (k := k)
-  obtain ⟨e⟩ := nonempty_iso_integralTateTwist_upperShriekUnit (ℓ := ℓ) (E := E.1) f d
+  obtain ⟨e⟩ := nonempty_iso_integralTateTwist_upperShriekUnit (ℓ := ℓ) (E := E.val) f d
   have h₁ := IsDualizable.map (F := boundedConstructibleExtendScalars X.left ℓ E)
-    (isDualizable_shift_integralTateTwistBoundedConstructible ℓ E.1 X d (2 * d))
+    (isDualizable_shift_integralTateTwistBoundedConstructible ℓ E.val X d (2 * d))
   have h₂ := IsDualizable.map (F := constructibleToPadicAlgCl X.left ℓ E) h₁
   exact (h₂.of_iso ((boundedConstructibleExtendScalars X.left ℓ E ⋙
     constructibleToPadicAlgCl X.left ℓ E).mapIso e)).of_iso

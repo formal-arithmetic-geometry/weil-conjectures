@@ -117,7 +117,7 @@ theorem exists_isPerfPair_compactlySupportedCohomology_adicConstant (d : ℕ)
   let E := cohomologyEquivOfIso e j
   refine ⟨P.compl₁₂ (LinearEquiv.refl _ _).toLinearMap E.toLinearEquiv.toLinearMap,
     LinearMap.IsPerfPair.compl₁₂ (p := P) (LinearEquiv.refl _ _) E.toLinearEquiv, fun x y ↦ ?_⟩
-  simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, LinearEquiv.refl_apply]
+  simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.refl_apply]
   rw [E.map_frobenius, hPF]
 
 end Ingredients
@@ -278,7 +278,7 @@ theorem poincareDuality_compactlySupportedCohomology_adicConstant :
       rw [LinearEquiv.apply_symm_apply, map_smul]
       erw [h₁]
       rw [smul_smul, mul_comm, hqd, one_smul]
-    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, LinearEquiv.refl_apply]
+    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.refl_apply]
     erw [hE]
     rw [map_smul, hPF, smul_eq_mul]
     rfl

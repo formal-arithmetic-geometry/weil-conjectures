@@ -86,7 +86,7 @@ theorem boundedConstructible_nearbyCycles_traitStdModel_of_isGenericPoint_of_ope
       (b : ι → (U.toScheme ⟶ 𝔸(ULift.{u} (Fin 1); Spec (.of k')))),
       (∀ i, LocallyOfFiniteType (b i)) ∧ (∀ v : U, (∀ i, IsClosed {b i v}) → IsClosed {v}) ∧
       ∀ i (v : U), IsGenericPoint (b i v) Set.univ →
-        ∃ V : P.Opens, (traitStdModel p).i v.1 ∈ V ∧ boundedConstructible _
+        ∃ V : P.Opens, (traitStdModel p).i v.val ∈ V ∧ boundedConstructible _
           (((traitStdModel (V.ι ≫ p)).geometric.nearbyCycles
             (Profinite.padicAlgClRingObj ℓ)).obj
               ((L((V.ι)^*⟦Profinite.padicAlgClRingObj ℓ⟧)).obj
@@ -105,7 +105,7 @@ theorem boundedConstructible_nearbyCycles_traitStdModel_of_isGenericPoint_of_ope
     (Profinite.padicAlgClRingObj ℓ) W.ι U.ι).app _) ?_
   refine boundedConstructible_upperStar_nearbyCycles_of_opens p _ V ?_ hV
   rintro _ ⟨w, rfl⟩
-  exact w.2
+  exact w.property
 
 end NearbyCyclesModel
 

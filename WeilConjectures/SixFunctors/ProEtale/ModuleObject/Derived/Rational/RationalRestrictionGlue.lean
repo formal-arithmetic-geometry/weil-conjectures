@@ -303,7 +303,7 @@ theorem rationalRestrictionGlue
   have : IsNoetherian Y := noeth Y
   have hcoeff :
       (∃ E : PadicAlgCl.FiniteIntermediateField ℓ,
-        Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.continuousMapRingObj E.1))) ∨
+        Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.continuousMapRingObj E.val))) ∨
       Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.padicAlgClRingObj ℓ)) := by
     rcases hΛ with h | h
     · exact Or.inl ⟨⟨E, inferInstance⟩, h⟩

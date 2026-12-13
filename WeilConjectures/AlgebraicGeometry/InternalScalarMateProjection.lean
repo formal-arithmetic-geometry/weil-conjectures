@@ -75,7 +75,7 @@ def scalarCoefficientUnit (a : Λ ⟶ Λ') [IsMonHom a] (T : Scheme.{u}) :
   cast (by rfl) <| (V₀ a T).mapDerivedCategoryFactors.app
       ((CochainComplex.singleFunctor (Modules Λ' T) 0).obj
         (Mod.regular (condensedRingObj Λ' T))) ≪≫
-    DerivedCategory.Q.mapIso
+    (DerivedCategory.Q (C := Modules Λ T)).mapIso
       ((HomologicalComplex.singleMapHomologicalComplex (V₀ a T) (.up ℤ) 0).app
         (Mod.regular (condensedRingObj Λ' T)))
 

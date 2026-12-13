@@ -179,8 +179,8 @@ degree `e` are the `α q ^ (-n e)` for the local eigenvalues `α` of `ℱ`. -/
 theorem localEigenvalues_tprod_tateLine (n : ℤ) (x : C.finitePoints) :
     W.localEigenvalues l (ρ.tprod (W.tateLine l n)) x =
       (W.localEigenvalues l ρ x).map
-        (· * ((Nat.card K : PadicAlgCl l) ^ (-n)) ^ p.degreeOver x.1) := by
-  set c := ((Nat.card K : PadicAlgCl l) ^ (-n)) ^ p.degreeOver x.1
+        (· * ((Nat.card K : PadicAlgCl l) ^ (-n)) ^ p.degreeOver x.val) := by
+  set c := ((Nat.card K : PadicAlgCl l) ^ (-n)) ^ p.degreeOver x.val
   have h : W.tateLine l n (W.frobenius x) = c • LinearMap.id := by
     ext
     simp [c, tateLine, constLine, W.deg_frobenius x, Units.smul_def, inv_pow]
@@ -208,10 +208,10 @@ theorem IsPunctuallyPure.tprod_tateLine {w : ℝ} (h : W.IsPunctuallyPure l ρ �
   intro x β hβ
   rw [localEigenvalues_tprod_tateLine, Multiset.mem_map] at hβ
   obtain ⟨α, hα, rfl⟩ := hβ
-  have he := p.degreeOver_ne_zero x.2
+  have he := p.degreeOver_ne_zero x.property
   rw [frobeniusWeight_mul ι _ (fun h ↦ zero_notMem_localEigenvalues x (h ▸ hα))
     (pow_ne_zero _ (zpow_ne_zero _ (Nat.cast_ne_zero.2 Nat.card_pos.ne'))), h x α hα,
-    Scheme.Hom.pointNorm_eq_pow_degreeOver p x.2, frobeniusWeight_zpow_card ι he]
+    Scheme.Hom.pointNorm_eq_pow_degreeOver p x.property, frobeniusWeight_zpow_card ι he]
   ring
 
 /-- If `ℱ` has weights at most `w`, its Tate twist `ℱ (n)` has weights at most `w - 2 n`. -/
@@ -220,12 +220,12 @@ theorem HasWeightsAtMost.tprod_tateLine {w : ℝ} (h : W.HasWeightsAtMost l ρ �
   intro x β hβ
   rw [localEigenvalues_tprod_tateLine, Multiset.mem_map] at hβ
   obtain ⟨α, hα, rfl⟩ := hβ
-  have he := p.degreeOver_ne_zero x.2
+  have he := p.degreeOver_ne_zero x.property
   rw [frobeniusWeight_mul ι _ (fun h ↦ zero_notMem_localEigenvalues x (h ▸ hα))
     (pow_ne_zero _ (zpow_ne_zero _ (Nat.cast_ne_zero.2 Nat.card_pos.ne'))),
-    Scheme.Hom.pointNorm_eq_pow_degreeOver p x.2, frobeniusWeight_zpow_card ι he]
+    Scheme.Hom.pointNorm_eq_pow_degreeOver p x.property, frobeniusWeight_zpow_card ι he]
   have := h x α hα
-  rw [Scheme.Hom.pointNorm_eq_pow_degreeOver p x.2] at this
+  rw [Scheme.Hom.pointNorm_eq_pow_degreeOver p x.property] at this
   linarith
 
 end TateTwist
@@ -255,8 +255,8 @@ all power sums `∑ (ι α) ^ n` of the complex local eigenvalues of `σ` at `x`
 theorem hasNonnegCoeffs_eulerFactor_of_sum_pow_nonneg (x : C.finitePoints)
     (hsum : ∀ n : ℕ, 0 ≤ (((W.localEigenvalues l σ x).map ι).map (· ^ n)).sum) :
     (W.eulerFactor l σ ι x).HasNonnegCoeffs := by
-  set e := p.degreeOver x.1
-  have he : e ≠ 0 := p.degreeOver_ne_zero x.2
+  set e := p.degreeOver x.val
+  have he : e ≠ 0 := p.degreeOver_ne_zero x.property
   set M := (W.localEigenvalues l σ x).map ι
   set P : ℂ⟦X⟧ := (M.map fun c ↦ 1 - PowerSeries.C c * X).prod
   have hP : constantCoeff P = 1 := by
@@ -396,7 +396,7 @@ theorem exists_isConstituent_hasDetWeight_of_hasEigenvalue {α : PadicAlgCl l}
     refine Submodule.linearMap_qext _ (LinearMap.ext fun v ↦ ?_)
     change Submodule.Quotient.mk _ = Submodule.Quotient.mk _
     rw [Submodule.Quotient.eq]
-    exact Representation.Coinvariants.sub_mem_ker (ρ := ρ.comp G.subtype) ⟨g, hg⟩ v.1
+    exact Representation.Coinvariants.sub_mem_ker (ρ := ρ.comp G.subtype) ⟨g, hg⟩ v.val
   -- every eigenvalue of `γ` on `σ` is `β`
   have heig : ∀ μ ∈ (σ W.frobeniusLift).charpoly.roots, μ = β := by
     intro μ hμ
@@ -419,20 +419,20 @@ theorem exists_isConstituent_hasDetWeight_of_hasEigenvalue {α : PadicAlgCl l}
     rw [LinearMap.det_eq_prod_roots_charpoly, Multiset.eq_replicate.2
       ⟨LinearMap.card_roots_charpoly _, heig⟩, Multiset.prod_replicate]
   -- the local Frobenius at `x` acts on `σ` as `γ ^ e`
-  set e := p.degreeOver x.1
-  have he : e ≠ 0 := p.degreeOver_ne_zero x.2
+  set e := p.degreeOver x.val
+  have he : e ≠ 0 := p.degreeOver_ne_zero x.property
   have hn : W.frobenius x * (W.frobeniusLift ^ e)⁻¹ ∈ G := by
     rw [MonoidHom.mem_ker, map_mul, map_inv, map_pow, W.deg_frobenius, W.deg_frobeniusLift,
       ← ofAdd_nsmul, nsmul_one, mul_inv_eq_one]
   have hσx : σ (W.frobenius x) = σ W.frobeniusLift ^ e := by
     rw [show W.frobenius x = (W.frobenius x * (W.frobeniusLift ^ e)⁻¹) * W.frobeniusLift ^ e
       by group, map_mul, hσtriv _ hn, one_mul, map_pow]
-  rw [hσx, map_pow, hdet, ← pow_mul, Scheme.Hom.pointNorm_eq_pow_degreeOver p x.2]
+  rw [hσx, map_pow, hdet, ← pow_mul, Scheme.Hom.pointNorm_eq_pow_degreeOver p x.property]
   have hlog : Real.log (Nat.card K) ≠ 0 :=
     (Real.log_pos (by exact_mod_cast Finite.one_lt_card_iff_nontrivial.2 inferInstance)).ne'
   simp only [frobeniusWeight, map_pow, norm_pow, Real.log_pow, Nat.cast_pow, Nat.cast_mul]
   have he' : (e : ℝ) ≠ 0 := Nat.cast_ne_zero.2 he
-  have he'' : ((p.degreeOver x.1 : ℕ) : ℝ) ≠ 0 := he'
+  have he'' : ((p.degreeOver x.val : ℕ) : ℝ) ≠ 0 := he'
   field_simp
   ring
 

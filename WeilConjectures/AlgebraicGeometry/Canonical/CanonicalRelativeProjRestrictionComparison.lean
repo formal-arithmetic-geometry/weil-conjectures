@@ -73,21 +73,21 @@ private theorem chart_iso {S : Scheme.{u}} (E : S.Modules) [E.IsQuasicoherent]
     (U : S.Opens) [(E.restrict U.ι).IsQuasicoherent] (V : U.toScheme.affineOpens) :
     let A := SymmetricAlgebraSheaf.gradedAlgebraData E
     let B := SymmetricAlgebraSheaf.gradedAlgebraData (E.restrict U.ι)
-    let W : S.affineOpens := ⟨U.ι ''ᵁ V.1, V.2.image_of_isOpenImmersion U.ι⟩
+    let W : S.affineOpens := ⟨U.ι ''ᵁ V.val, V.property.image_of_isOpenImmersion U.ι⟩
     ∃ e : B.relProjFunctor.obj V ≅ A.relProjFunctor.obj W,
-      e.hom ≫ A.toOpen W ≫ W.1.ι = B.toOpen V ≫ V.1.ι ≫ U.ι := by
+      e.hom ≫ A.toOpen W ≫ W.val.ι = B.toOpen V ≫ V.val.ι ≫ U.ι := by
   dsimp only
-  obtain ⟨e, he⟩ := symmetricProj_congr (R := Γ(S, U.ι ''ᵁ V.1))
-    _ _ (moduleObj_eq E U V.1)
+  obtain ⟨e, he⟩ := symmetricProj_congr (R := Γ(S, U.ι ''ᵁ V.val))
+    _ _ (moduleObj_eq E U V.val)
     (SymmetricAlgebraSheaf.sectionGradedAlgebra (E.restrict U.ι) V)
     (SymmetricAlgebraSheaf.sectionGradedAlgebra E
-      ⟨U.ι ''ᵁ V.1, V.2.image_of_isOpenImmersion U.ι⟩)
+      ⟨U.ι ''ᵁ V.val, V.property.image_of_isOpenImmersion U.ι⟩)
   have h := IsAffineOpen.SpecMap_appLE_fromSpec U.ι
-    (V.2.image_of_isOpenImmersion U.ι) V.2 (U.ι.preimage_image_eq V.1).ge
+    (V.property.image_of_isOpenImmersion U.ι) V.property (U.ι.preimage_image_eq V.val).ge
   rw [← Scheme.Hom.appIso_hom', Scheme.Opens.ι_appIso, Iso.refl_hom,
     Spec.map_id] at h
   have h' := (Category.id_comp _).symm.trans h
-  have hp := congrArg (fun f ↦ f ≫ (V.2.image_of_isOpenImmersion U.ι).fromSpec) he
+  have hp := congrArg (fun f ↦ f ≫ (V.property.image_of_isOpenImmersion U.ι).fromSpec) he
   refine ⟨e, ?_⟩
   convert hp using 1
   · rfl
@@ -112,13 +112,13 @@ theorem exists_canonicalRelativeProj_restrict_iso {S : Scheme.{u}} (E : S.Module
   let A := SymmetricAlgebraSheaf.gradedAlgebraData E
   let B := SymmetricAlgebraSheaf.gradedAlgebraData (E.restrict U.ι)
   let T : U.toScheme.affineOpens := ⟨⊤, isAffineOpen_top U.toScheme⟩
-  let V : S.affineOpens := ⟨U.ι ''ᵁ T.1, T.2.image_of_isOpenImmersion U.ι⟩
+  let V : S.affineOpens := ⟨U.ι ''ᵁ T.val, T.property.image_of_isOpenImmersion U.ι⟩
   obtain ⟨e, hej⟩ := chart_iso E U T
-  have : IsIso T.1.ι := inferInstanceAs (IsIso U.toScheme.topIso.hom)
+  have : IsIso T.val.ι := inferInstanceAs (IsIso U.toScheme.topIso.hom)
   have : IsIso (B.relProjι T) := (B.isPullback_relProjι T).isIso_snd_of_isIso
   let ec := (A.isPullback_relProjι V).isoIsPullback _ _
-    (isPullback_morphismRestrict A.relProjHom V.1)
-  have hVU : V.1 = U := U.ι_image_top
+    (isPullback_morphismRestrict A.relProjHom V.val)
+  have hVU : V.val = U := U.ι_image_top
   let er := A.relProj.isoOfEq (congrArg (fun W ↦ A.relProjHom ⁻¹ᵁ W) hVU)
   let ei := (asIso (B.relProjι T)).symm ≪≫ e ≪≫ ec ≪≫ er
   refine ⟨ei, ?_⟩

@@ -78,7 +78,7 @@ noncomputable instance Scheme.Hom.uniqueFieldPointsSpecSelf (K : Type u) [Field 
     [Algebra k₀ K] :
     Unique ((Spec (CommRingCat.of k₀) ↘ Spec (CommRingCat.of k₀)).fieldPoints K) where
   default := ⟨Spec.map (CommRingCat.ofHom (algebraMap k₀ K)), Category.comp_id _⟩
-  uniq y := Subtype.ext ((Category.comp_id _).symm.trans y.2)
+  uniq y := Subtype.ext ((Category.comp_id _).symm.trans y.property)
 
 namespace WeilSheaf
 
@@ -122,7 +122,7 @@ theorem traceFunction_spec_eq_trace_globalSections
       LinearMap.trace (PadicAlgCl l) _ (G.globalSections.frobeniusEnd ^ m) := by
   have : Finite (FiniteField.galoisExtension k₀ m) := Module.finite_of_finite k₀
   set s := (Spec (CommRingCat.of k₀) ↘ Spec (CommRingCat.of k₀)).geometricFiberPoint
-    IsAlgClosed.lift y.1 y.2
+    IsAlgClosed.lift y.val y.property
   have hs := Scheme.Hom.geometricFiberPoint_fieldPoints_comp_geometricGaloisFrobenius_pow
     (Spec (CommRingCat.of k₀) ↘ Spec (CommRingCat.of k₀)) m IsAlgClosed.lift y
   have : IsIso (Spec (CommRingCat.of k₀) ↘ Spec (CommRingCat.of k₀)) :=

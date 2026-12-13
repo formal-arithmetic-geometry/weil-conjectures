@@ -67,14 +67,14 @@ theorem twist_finiteLocalization_data
         ∀ p : basicOpen 𝒜 f,
           ∃ (i : Fin n)
             (e : LocalizedModule.Away (g i) M →+
-              Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal),
+              Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal),
             (∀ z : M,
               e (LocalizedModule.mkLinearMap (Submonoid.powers (g i)) M z) =
                 IsLocalization.map (M := Submonoid.powers f)
-                  (T := p.1.asHomogeneousIdeal.toIdeal.primeCompl)
-                  (Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) (RingHom.id A)
-                  (Submonoid.powers_le.mpr p.2) z) ∧
-            e (t i) = (s.1 p).1  := by
+                  (T := p.val.asHomogeneousIdeal.toIdeal.primeCompl)
+                  (Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) (RingHom.id A)
+                  (Submonoid.powers_le.mpr p.property) z) ∧
+            e (t i) = (s.val p).val  := by
   rcases twist_finiteLocal_representatives 𝒜 k f b hb hf s with
     ⟨n, g, hspan, t, hlocal⟩
   refine ⟨n, g, hspan, t, ?_, ?_⟩
@@ -82,9 +82,9 @@ theorem twist_finiteLocalization_data
   · intro p
     let F := IsLocalization.map (M := Submonoid.powers f)
       (S := LocalizedModule.Away f A)
-      (T := p.1.asHomogeneousIdeal.toIdeal.primeCompl)
-      (Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) (RingHom.id A)
-      (Submonoid.powers_le.mpr p.2)
+      (T := p.val.asHomogeneousIdeal.toIdeal.primeCompl)
+      (Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) (RingHom.id A)
+      (Submonoid.powers_le.mpr p.property)
     obtain ⟨i, hi⟩ := exists_unit_of_span_top g hspan
       (F.comp (algebraMap (HomogeneousLocalization.Away 𝒜 f) (Localization.Away f)))
     obtain ⟨e, he, _, hs⟩ := hlocal i p hi

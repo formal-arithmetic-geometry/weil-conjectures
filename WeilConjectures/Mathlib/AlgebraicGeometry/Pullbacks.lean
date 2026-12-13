@@ -236,10 +236,10 @@ lemma Scheme.Pullback.opensRange_map {X Y Z X' Y' : Scheme.{u}} {f : X ⟶ Z} {g
       pullback.fst f g ⁻¹ᵁ u.opensRange ⊓ pullback.snd f g ⁻¹ᵁ v.opensRange with hW
     have h1 : Set.range (W.ι ≫ pullback.fst f g).base ⊆ Set.range u.base := by
       rintro _ ⟨y, rfl⟩
-      exact y.2.1
+      exact y.property.1
     have h2 : Set.range (W.ι ≫ pullback.snd f g).base ⊆ Set.range v.base := by
       rintro _ ⟨y, rfl⟩
-      exact y.2.2
+      exact y.property.2
     have hab : IsOpenImmersion.lift u _ h1 ≫ (u ≫ f) =
         IsOpenImmersion.lift v _ h2 ≫ (v ≫ g) := by
       rw [← Category.assoc, IsOpenImmersion.lift_fac, ← Category.assoc,
