@@ -44,8 +44,7 @@ private theorem adjoin_pow_eq_range
     (IntermediateField.adjoin k (Set.range (fun x : K ↦ x ^ p))).toSubfield =
       (frobenius K p).fieldRange := by
   apply le_antisymm
-  · change Subfield.closure _ ≤ _
-    rw [Subfield.closure_le]
+  · rw [IntermediateField.adjoin_toSubfield, Subfield.closure_le]
     rintro x (hx | hx)
     · rcases hx with ⟨c, rfl⟩
       obtain ⟨d, hd⟩ := surjective_frobenius k p c
