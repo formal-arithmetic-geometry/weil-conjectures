@@ -74,7 +74,7 @@ namespace Ideal
 generated ideal is stable under a positive power of `σ`. -/
 theorem FG.exists_map_pow_eq {R A : Type*} [CommSemiring R] [CommRing A] [Algebra R A]
     (σ : A ≃ₐ[R] A) (hσ : ∀ x, ∃ n, 0 < n ∧ (σ ^ n) x = x) {J : Ideal A} (hJ : J.FG) :
-    ∃ m, 0 < m ∧ J.map (σ ^ m) = J := by
+    ∃ m, 0 < m ∧ J.map ((σ ^ m : A ≃ₐ[R] A) : A →+* A) = J := by
   classical
   obtain ⟨G, rfl⟩ := hJ
   choose n hn hfix using hσ
@@ -83,7 +83,9 @@ theorem FG.exists_map_pow_eq {R A : Type*} [CommSemiring R] [CommRing A] [Algebr
   congr 1
   refine Set.EqOn.image_eq_self fun g hg ↦ ?_
   obtain ⟨c, hc⟩ := Finset.dvd_prod_of_mem n hg
-  rw [hc, pow_mul, AlgEquiv.coe_pow]
+  rw [hc, pow_mul]
+  change ((σ ^ n g) ^ c) g = g
+  rw [AlgEquiv.coe_pow]
   exact Function.IsFixedPt.iterate (hfix g) c
 
 end Ideal

@@ -620,9 +620,9 @@ private noncomputable def openRestrictionAdjunction (m : Mode) {U X : Scheme.{u}
         (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj (restrictRing m j R)) :=
     ⟨Functor.whiskerRight (NatTrans.op a.counit) A.obj⟩
   exact SheafOfModules.pushforwardPushforwardAdj a (𝟙 _) ψ
-    (by ext W : 2; exact (Category.comp_id _).symm)
+    (by ext W : 3; exact (Category.comp_id _).symm)
     (by
-      ext W : 2
+      ext W : 3
       change A.obj.map (a.counit.app ((openInclusion m j).obj W.unop)).op ≫
         A.obj.map ((openInclusion m j).map (a.unit.app W.unop)).op = 𝟙 _
       rw [← A.obj.map_comp, ← op_comp]
@@ -782,7 +782,8 @@ private theorem moduleTransport
       (Category.id_comp (c.inv.hom.app U))).trans hc
   have : e.symm.functor.IsContinuous K J := inferInstanceAs (e.inverse.IsContinuous K J)
   have : e.symm.inverse.IsContinuous J K := inferInstanceAs (e.functor.IsContinuous J K)
-  refine ⟨SheafOfModules.pushforwardPushforwardEquivalence e.symm c.hom ψ H₁ H₂, rfl⟩
+  refine ⟨SheafOfModules.pushforwardPushforwardEquivalence e.symm c.hom ψ
+    (by ext1; exact H₁) (by ext1; exact H₂), rfl⟩
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem sequenceContinuous
