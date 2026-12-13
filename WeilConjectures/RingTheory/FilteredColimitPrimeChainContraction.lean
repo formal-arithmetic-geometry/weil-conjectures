@@ -65,7 +65,8 @@ theorem filteredColimit_prime_chain_contraction
       _ = x q := hy q
   refine ⟨k, ?_, ?_⟩
   · intro j
-    exact @Ideal.comap_isPrime _ _ _ _ _ _ (colimit.ι R k).hom (p j) _ (hp j)
+    have := hp j
+    exact Ideal.IsPrime.comap (colimit.ι R k).hom
   · intro a b hab
     refine lt_of_le_not_ge (Ideal.comap_mono (hmono hab).le) ?_
     intro hba
