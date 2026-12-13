@@ -188,6 +188,16 @@ lemma upperStarIsoLowerStarInv_hom_app_of_eq_refl {e : X ≅ X} (he : e = Iso.re
 
 end Unit
 
+/-- The composition isomorphism `(b ≫ c)^* ≅ c^* ⋙ b^*` is the congruence isomorphism along
+`b ≫ c = a` followed by the factorisation isomorphism of `a`. -/
+private lemma upperStarComp_hom_app_comp_eq {P Y Z : Scheme.{u}} {a : P ⟶ Y} {b : P ⟶ Z}
+    {c : Z ⟶ Y} (e : b ≫ c = a) (M : Sheaf (Scheme.ProEt.topology Y) A)
+    {N : Sheaf (Scheme.ProEt.topology P) A} (f : (b)^*[A].obj ((c)^*[A].obj M) ⟶ N) :
+    (upperStarComp A b c).hom.app M ≫ f =
+      (upperStarCongr A e).hom.app M ≫ (upperStarFactor A e).hom.app M ≫ f := by
+  subst e
+  simp [upperStarFactor_rfl, upperStarCongr]
+
 end AlgebraicGeometry.ProEtale
 
 namespace AlgebraicGeometry.WeilSheaf
@@ -280,7 +290,7 @@ lemma globalSectionsTransport_frobeniusPowStr_comp
         (F.frobeniusPowStr a) ≫ F.frobeniusPowStr b =
       (ProEtale.upperStarCongr _ hg).hom.app F.obj.carrier.X ≫ F.frobeniusPowStr (a + b) := by
     rw [← add]
-    simp [ProEtale.upperStarFactor, ProEtale.upperStarCongr]
+    exact ProEtale.upperStarComp_hom_app_comp_eq _ hg _ _
   rw [ProEtale.globalSectionsTransport_comp _ ha hb' h'',
     ProEtale.globalSectionsTransport_congr _ h'' hg _ _ hψ,
     ProEtale.globalSectionsTransport_congr_left _ _ hτ]
