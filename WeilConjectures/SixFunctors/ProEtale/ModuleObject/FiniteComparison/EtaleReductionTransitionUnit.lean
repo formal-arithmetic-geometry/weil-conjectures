@@ -1,0 +1,177 @@
+/-
+Copyright (c) 2026 Claude. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Claude
+-/
+module
+
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalOrientationReduction
+public import WeilConjectures.PoincareDuality.Biduality.EtaleReductionDualizingUnit
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTransition
+
+/-!
+# The change of level of the reduction of the unit
+
+Write `red_m` for the reduction modulo `ℓᵐ` of bounded constructible `𝒪_E`-complexes read on the
+étale site (`ProEtale.CondensedRing.etaleReduction`), `u_m : red_m 𝒪_E ≅ Λ_m`
+(`ProEtale.CondensedRing.etaleReductionUnitIso`) and `β : Ψ(red_{n+1} K) ≅ red_n K`
+(`ProEtale.CondensedRing.etaleReductionExtendScalarsIso`) for the change of level
+`Ψ = - ⊗ᴸ_{𝒪_E ⧸ ℓⁿ⁺¹} 𝒪_E ⧸ ℓⁿ`. This file shows that the compatibility of `u` with `β` and with
+the unit comparison `Ψ Λ_{n+1} ≅ Λ_n` of `Ψ` is a statement on the pro-étale site, where `Rν_*`
+no longer appears
+(`ProEtale.CondensedRing.map_etaleReductionUnitIso_hom_comp_eq_of_proEtale`).
+
+## Main definitions
+
+- `ProEtale.CondensedRing.proEtaleReductionUnitIso`: `Φ(red_m 𝒪_E) ≅ ν^* Λ_m`, through which `u_m`
+  is `Rν_*` followed by the inverse of the unit of `ν^* ⊣ Rν_*`.
+-/
+
+@[expose] public section
+
+universe u
+
+open CategoryTheory Category Limits MonoidalCategory
+
+open scoped CategoryTheory.Functor CategoryTheory.Obj
+
+/-- The bookkeeping behind `map_etaleReductionUnitIso_hom_comp_eq_of_proEtale`. Let
+`ν₁ ⊣ R₁`, `ν₀ ⊣ R₀` have units `η₁`, `η₀`, let `b : R₁ ⋙ Ψ ⟶ Ψ' ⋙ R₀` be the mate of
+`c : ν₁ ⋙ Ψ' ≅ Ψ ⋙ ν₀`, and let `u_i ≫ η_i = R_i(P_i)`. If `Ψ'(P₁) ≫ c ≫ ν₀(e) = g ≫ P₀` and
+`η₀` is a monomorphism at `o₀`, then `Ψ(u₁) ≫ e = (b ≫ R₀(g)) ≫ u₀`. -/
+private lemma CategoryTheory.NatTrans.map_comp_eq_of_unit {C₁ C₀ D₁ D₀ : Type*} [Category C₁]
+    [Category C₀] [Category D₁] [Category D₀] {Ψ : C₁ ⥤ C₀} {Ψ' : D₁ ⥤ D₀} {ν₁ : C₁ ⥤ D₁}
+    {ν₀ : C₀ ⥤ D₀} {R₁ : D₁ ⥤ C₁} {R₀ : D₀ ⥤ C₀} (η₁ : 𝟭 C₁ ⟶ ν₁ ⋙ R₁) (η₀ : 𝟭 C₀ ⟶ ν₀ ⋙ R₀)
+    (b : R₁ ⋙ Ψ ⟶ Ψ' ⋙ R₀) (c : ν₁ ⋙ Ψ' ≅ Ψ ⋙ ν₀)
+    (hb : ∀ N, Ψ.map (η₁.app N) ≫ b.app (ν₁.obj N) = η₀.app (Ψ.obj N) ≫ R₀.map (c.inv.app N))
+    {p₁ : D₁} {p₀ : D₀} {o₁ : C₁} {o₀ : C₀} (P₁ : p₁ ⟶ ν₁.obj o₁) (P₀ : p₀ ⟶ ν₀.obj o₀)
+    (u₁ : R₁.obj p₁ ⟶ o₁) (u₀ : R₀.obj p₀ ⟶ o₀) (hu₁ : u₁ ≫ η₁.app o₁ = R₁.map P₁)
+    (hu₀ : u₀ ≫ η₀.app o₀ = R₀.map P₀) (e : Ψ.obj o₁ ⟶ o₀) (g : Ψ'.obj p₁ ⟶ p₀)
+    (hP : Ψ'.map P₁ ≫ c.hom.app o₁ ≫ ν₀.map e = g ≫ P₀) [Mono (η₀.app o₀)] :
+    Ψ.map u₁ ≫ e = (b.app p₁ ≫ R₀.map g) ≫ u₀ := by
+  rw [← cancel_mono (η₀.app o₀), assoc, assoc, hu₀]
+  have hη := η₀.naturality e
+  have hbP := b.naturality P₁
+  simp only [Functor.id_obj, Functor.comp_obj, Functor.id_map, Functor.comp_map] at hη hbP
+  have hb' : η₀.app (Ψ.obj o₁) =
+      Ψ.map (η₁.app o₁) ≫ b.app (ν₁.obj o₁) ≫ R₀.map (c.hom.app o₁) := by
+    rw [reassoc_of% (hb o₁), ← R₀.map_comp]
+    simp
+  rw [hη, hb']
+  simp only [assoc]
+  rw [← Ψ.map_comp_assoc, hu₁, reassoc_of% hbP]
+  simp only [← R₀.map_comp, hP]
+
+namespace AlgebraicGeometry.ProEtale.CondensedRing
+
+open PadicAlgCl (integersModPowULiftTransition integersModPowULiftTransition_surjective
+  ker_integersModPowULiftTransition)
+open Scheme
+
+variable (ℓ : ℕ) [Fact ℓ.Prime] (E : Type) [Field E] [Algebra E (PadicAlgCl ℓ)]
+  [Algebra ℚ_[ℓ] E] [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)] [FiniteDimensional ℚ_[ℓ] E]
+  {k : Type u} [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
+  (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
+
+/-- The reduction of the unit read on the pro-étale site: `Φ(red_m 𝒪_E) ≅ ν^* Λ_m`, through the
+monoidal structure of the derived reduction, the comparison `Φ` of the finite-coefficient models
+(`ProEtale.finiteCoefficientDerivedEquivalenceUnitIso`) and `ν^* Λ_m ≅ Λ_m`
+(`ProEtale.DerivedCategory.mapDerivedCategoryComparisonUpperStarUnitIso`). -/
+noncomputable def proEtaleReductionUnitIso (m : ℕ) :
+    (finiteCoefficientDerivedEquivalence X.left (PadicAlgCl.integersModPow ℓ E m)).functor.obj
+        ((boundedConstructible _).ι.obj
+          ((boundedConstructibleIntegersModPowReduction X.left ℓ E m).obj (𝟙_ _))) ≅
+      D(ν^*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E m)]).obj (𝟙_ _) :=
+  letI := Mod.extendScalarsMonoidal (integersModPowReduction X.left ℓ E m)
+  letI := (Mod.extendScalars (integersModPowReduction X.left ℓ E m)).leftDerivedFunctorMonoidal
+  (finiteCoefficientDerivedEquivalence X.left (PadicAlgCl.integersModPow ℓ E m)).functor.mapIso
+      ((boundedConstructibleIntegersModPowReductionCompatibility X.left ℓ E m).app (𝟙_ _) ≪≫
+        (Functor.Monoidal.εIso _).symm) ≪≫
+    finiteCoefficientDerivedEquivalenceUnitIso _ _ ≪≫
+    (DerivedCategory.mapDerivedCategoryComparisonUpperStarUnitIso _ X.left).symm
+
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
+/-- The reduction of the unit `u_m : red_m 𝒪_E ≅ Λ_m`, followed by the unit of `ν^* ⊣ Rν_*`, is
+`Rν_*` of `proEtaleReductionUnitIso`. -/
+@[reassoc]
+lemma etaleReductionUnitIso_hom_comp_unit_app (m : ℕ) :
+    (etaleReductionUnitIso ℓ E m X).hom ≫
+        (derivedComparisonAdjunction (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E m))
+          X.left).unit.app (𝟙_ _) =
+      R(ν_*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E m)]).map
+        (proEtaleReductionUnitIso ℓ E X m).hom := by
+  simp [etaleReductionUnitIso, proEtaleReductionUnitIso, rightDerivedComparisonLowerStarUnitIso]
+
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
+/-- **The compatibility of the reductions of the unit with the change of level is a pro-étale
+statement.** Suppose that `Ψ` of `Φ(red_{n+1} 𝒪_E) ≅ ν^* Λ_{n+1}` (`proEtaleReductionUnitIso`),
+followed by `Ψ ν^* ≅ ν^* Ψ` (`ProEtale.comparisonUpperStarDerivedExtendScalarsIso`) and `ν^*` of the
+unit comparison `Ψ Λ_{n+1} ≅ Λ_n` (`Etale.derivedExtendScalarsConstantComplexEtaIso`), is the
+commutation of `Φ` with the extensions of scalars
+(`ProEtale.finiteCoefficientDerivedEquivalenceExtendScalarsIso`), followed by `Φ` of the condensed
+change of level `(𝒪_E ⧸ ℓⁿ) ⊗ᴸ red_{n+1} 𝒪_E ≅ red_n 𝒪_E` and by `Φ(red_n 𝒪_E) ≅ ν^* Λ_n`. Then
+`Ψ(u_{n+1})`, followed by the unit comparison of `Ψ`, is `β` at `𝒪_E` followed by `u_n`. -/
+theorem map_etaleReductionUnitIso_hom_comp_eq_of_proEtale (n : ℕ)
+    (hP : (ProEtale.derivedExtendScalars (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+          (ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left).map
+          (proEtaleReductionUnitIso ℓ E X (n + 1)).hom ≫
+        (comparisonUpperStarDerivedExtendScalarsIso
+          (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+          (ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left).hom.app (𝟙_ _) ≫
+        D(ν^*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)]).map
+          (Etale.derivedExtendScalarsConstantComplexEtaIso
+            (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+            (ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left).hom =
+      (finiteCoefficientDerivedEquivalenceExtendScalarsIso X.left
+          (PadicAlgCl.integersModPowTransition_surjective ℓ E n)
+          (ker_integersModPowULiftTransition.{u + 1} ℓ E n)).hom.app
+          ((boundedConstructible _).ι.obj
+            ((boundedConstructibleIntegersModPowReduction X.left ℓ E (n + 1)).obj (𝟙_ _))) ≫
+        (finiteCoefficientDerivedEquivalence X.left (PadicAlgCl.integersModPow ℓ E n)).functor.map
+          ((boundedConstructibleIntegersModPowReductionTransitionIso ℓ E n X.left).hom.app
+            (𝟙_ _)) ≫
+        (proEtaleReductionUnitIso ℓ E X n).hom) :
+    (integersModPowDerivedExtendScalars ℓ E n X.left).map
+          (etaleReductionUnitIso ℓ E (n + 1) X).hom ≫
+        (Etale.derivedExtendScalarsConstantComplexEtaIso
+          (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+          (ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left).hom =
+      (etaleReductionExtendScalarsIsoApp ℓ E n X (𝟙_ _)).hom ≫
+        (etaleReductionUnitIso ℓ E n X).hom := by
+  have : IsIso ((derivedComparisonAdjunction (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n))
+      X.left).unit.app (𝟙_ _)) :=
+    isIso_derivedComparisonAdjunction_unit_app _ X.left (𝟙_ _)
+      ⟨0, _root_.DerivedCategory.TStructure.t.isGE_of_iso
+        (_root_.DerivedCategory.singleFunctorObjUnitIso _) 0⟩
+  rw [etaleReductionExtendScalarsIsoApp_hom, finiteEtaleReadingExtendScalarsMap_app]
+  have h := CategoryTheory.NatTrans.map_comp_eq_of_unit
+    (derivedComparisonAdjunction (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E (n + 1)))
+      X.left).unit
+    (derivedComparisonAdjunction (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) X.left).unit
+    (derivedExtendScalarsComparisonLowerStarMap
+      (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+      (ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left)
+    (comparisonUpperStarDerivedExtendScalarsIso
+      (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+      (ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left)
+    (map_unit_app_comp_derivedExtendScalarsComparisonLowerStarMap_app
+      (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+      (ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left)
+    _ _ _ _ (etaleReductionUnitIso_hom_comp_unit_app ℓ E X (n + 1))
+    (etaleReductionUnitIso_hom_comp_unit_app ℓ E X n)
+    (Etale.derivedExtendScalarsConstantComplexEtaIso
+      (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+      (ker_integersModPowULiftTransition.{u + 1} ℓ E n) X.left).hom
+    ((finiteCoefficientDerivedEquivalenceExtendScalarsIso X.left
+        (PadicAlgCl.integersModPowTransition_surjective ℓ E n)
+        (ker_integersModPowULiftTransition.{u + 1} ℓ E n)).hom.app
+        ((boundedConstructible _).ι.obj
+          ((boundedConstructibleIntegersModPowReduction X.left ℓ E (n + 1)).obj (𝟙_ _))) ≫
+      (finiteCoefficientDerivedEquivalence X.left (PadicAlgCl.integersModPow ℓ E n)).functor.map
+        ((boundedConstructibleIntegersModPowReductionTransitionIso ℓ E n X.left).hom.app
+          (𝟙_ _))) (by simpa only [assoc] using hP)
+  refine h.trans ?_
+  simp only [Functor.comp_map, Functor.map_comp, assoc]
+  rfl
+
+end AlgebraicGeometry.ProEtale.CondensedRing
