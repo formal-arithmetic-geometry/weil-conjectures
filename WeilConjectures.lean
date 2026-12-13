@@ -14435,6 +14435,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.AmbiTransfer
 public import WeilConjectures.CategoryTheory.Adjunction.BaseChangeCounit
 public import WeilConjectures.CategoryTheory.Adjunction.BifunctorProjectionComparison
 public import WeilConjectures.CategoryTheory.Adjunction.ClopenIdempotent
+public import WeilConjectures.CategoryTheory.Adjunction.CompCoherenceSquare
 public import WeilConjectures.CategoryTheory.Adjunction.CompUnitCounit
 public import WeilConjectures.CategoryTheory.Adjunction.ComparisonCompatibleEssSurj
 public import WeilConjectures.CategoryTheory.Adjunction.ComparisonMateTransport
@@ -24353,7 +24354,6 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ZetaWeil
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.DerivedAdicCompleteConstructible
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.DerivedAdicCompleteRegular
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.DerivedCompCoherence
-public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.DerivedCompCoherenceSquare
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.DerivedComplete.Basic
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.DerivedComplete.Constructible
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.DerivedComplete.ConstructibleOfComplete

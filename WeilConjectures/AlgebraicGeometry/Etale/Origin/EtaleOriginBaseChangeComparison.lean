@@ -7,7 +7,7 @@ module
 
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginDiagonalUnitComparison
 public import WeilConjectures.CategoryTheory.Monoidal.KernelBaseChangeCube
-public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.DerivedCompCoherenceSquare
+public import WeilConjectures.CategoryTheory.Adjunction.CompCoherenceSquare
 
 /-!
 # The étale to pro-étale comparison and base change maps
