@@ -322,4 +322,59 @@ theorem upperStarFiniteCoefficientModEquivalenceIso_hom_app_comp_of_lowerStar
   erw [CategoryTheory.Functor.map_id, Category.comp_id]
   rw [hc, Iso.hom_inv_id_app_assoc]
 
+/-- **The cube of the commutations of `Φ`, `Res` and the pushforwards**: the two composites
+`Φ_Y (Res (f_* K)) ⟶ f_* (Res (Φ_X K))` agree. All functors keep the underlying abelian sheaves
+and all four commutations are identities on them. -/
+theorem finiteCoefficientModEquivalenceComapIso_hom_app_comp_lowerStar
+    (K : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
+        (condensedRingObj (Profinite.continuousMapRingObj T') X)) :
+    (finiteCoefficientModEquivalenceComapIso Y ρ).hom.app
+        ((CondensedRing.lowerStar (Profinite.continuousMapRingObj T') f).obj K) ≫
+      (Sheaf.restrictScalars (Scheme.ProEt.topology Y) ρ.ulift).map
+        ((lowerStarFiniteCoefficientModEquivalenceIso f T').hom.app K) =
+    (finiteCoefficientModEquivalence Y T).functor.map
+        ((CondensedRing.comapLowerStarIso (Profinite.continuousMapRingObjMap.{u} ρ
+          continuous_of_discreteTopology) f).hom.app K) ≫
+      (lowerStarFiniteCoefficientModEquivalenceIso f T).hom.app
+        ((Mod.comap (coefficientMap (Profinite.continuousMapRingObjMap.{u} ρ
+          continuous_of_discreteTopology) X)).obj K) ≫
+      (ProEtale.lowerStar (ModuleCat.{u + 1} (ULift.{u + 1} T)) f).map
+        ((finiteCoefficientModEquivalenceComapIso X ρ).hom.app K) := by
+  apply (sheafCompose (Scheme.ProEt.topology Y)
+    (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})).map_injective
+  ext U x
+  rfl
+
+variable {ρ} (hρ : Function.Surjective ρ) {a : ULift.{u + 1} T}
+  (ha : RingHom.ker ρ.ulift = Ideal.span {a})
+
+/-- **`Φ` carries the condensed commutation of `Ψ` with pullback to the pro-étale one**: the two
+composites `Ψ(Φ(Lf^* N)) ⟶ Lf^*(Φ(Ψ N))`, built from the commutations of `Φ` with `Ψ` and with
+`Lf^*` and the commutations of `Ψ` with `Lf^*` of condensed module objects
+(`CondensedRing.derivedUpperStarExtendScalarsIso`) and of pro-étale sheaves
+(`derivedExtendScalarsPullbackMap`), agree. -/
+theorem map_leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso_hom_app_comp
+    (N : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
+      (condensedRingObj (Profinite.continuousMapRingObj T) Y))) :
+    (derivedExtendScalars (φ := ρ.ulift) (fun y ↦ ⟨⟨(hρ y.down).choose⟩,
+        ULift.ext (hρ y.down).choose_spec⟩) ha X).map
+        ((leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso f T).hom.app N) ≫
+      (derivedExtendScalarsPullbackMap (φ := ρ.ulift) (fun y ↦ ⟨⟨(hρ y.down).choose⟩,
+        ULift.ext (hρ y.down).choose_spec⟩) ha f).app
+        ((finiteCoefficientDerivedEquivalence Y T).functor.obj N) ≫
+      (L(ProEtale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1} T')) f)).map
+        ((finiteCoefficientDerivedEquivalenceExtendScalarsIso Y hρ ha).hom.app N) =
+    (finiteCoefficientDerivedEquivalenceExtendScalarsIso X hρ ha).hom.app
+        ((L(CondensedRing.upperStar (Profinite.continuousMapRingObj T) f)).obj N) ≫
+      (finiteCoefficientDerivedEquivalence X T').functor.map
+        ((CondensedRing.derivedUpperStarExtendScalarsIso (Profinite.continuousMapRingObjMap.{u}
+          ρ continuous_of_discreteTopology) f).hom.app N) ≫
+      (leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso f T').hom.app
+        ((Mod.extendScalars (coefficientMap (Profinite.continuousMapRingObjMap.{u} ρ
+          continuous_of_discreteTopology) Y)).leftDerivedFunctor.obj N) :=
+  map_leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso_hom_app_comp_of_cube hρ ha f
+    (leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso_hom_app_comp_of_cube f
+      (upperStarFiniteCoefficientModEquivalenceIso_hom_app_comp_of_lowerStar ρ f
+        (finiteCoefficientModEquivalenceComapIso_hom_app_comp_lowerStar ρ f))) N
+
 end AlgebraicGeometry.ProEtale
