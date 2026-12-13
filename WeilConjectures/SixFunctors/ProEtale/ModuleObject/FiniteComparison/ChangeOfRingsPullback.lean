@@ -6,12 +6,15 @@ Authors: Claude
 module
 
 public import WeilConjectures.CategoryTheory.Adjunction.MateCube
+public import WeilConjectures.CategoryTheory.Adjunction.MateConjugateEquivalence
 public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryCube
 public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategorySquareIsoSymm
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalarsQuotientPullback
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.ChangeOfRings
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.UpperStarDerived
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.RestrictScalarsMate
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ChangeOfCoefficientsMate
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.RestrictScalarsUnit
 
 /-!
 # The finite-coefficient comparison, extension of scalars and pullback
@@ -39,28 +42,6 @@ universe u
 open CategoryTheory
 
 open scoped CategoryTheory.Obj CategoryTheory.Functor
-
-namespace CategoryTheory
-
-variable {C C' D D' : Type*} [Category* C] [Category* C'] [Category* D] [Category* D']
-  {L₁ : C ⥤ C'} {R₁ : C' ⥤ C} {L₂ : D ⥤ D'} {R₂ : D' ⥤ D}
-
-/-- Let `E : C ≌ D` and `E' : C' ≌ D'` be equivalences and `L₁ ⊣ R₁`, `L₂ ⊣ R₂` adjunctions. The
-commutation `E ⋙ L₂ ≅ L₁ ⋙ E'` conjugate, along the composite adjunctions, to an isomorphism
-`R₁ ⋙ E ≅ E' ⋙ R₂` transported to `E'⁻¹ ⋙ R₁ ≅ R₂ ⋙ E⁻¹` is the mate of this isomorphism. -/
-lemma mateEquiv_conjugateIsoEquiv_symm_isoCompInverse (E : C ≌ D) (E' : C' ≌ D')
-    (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) (i : R₁ ⋙ E.functor ≅ E'.functor ⋙ R₂) :
-    mateEquiv adj₁ adj₂ ((conjugateIsoEquiv (adj₁.comp E'.toAdjunction)
-      (E.toAdjunction.comp adj₂)).symm (Iso.isoCompInverse (Functor.associator _ _ _ ≪≫
-        Functor.isoWhiskerLeft E'.inverse i ≪≫ (Functor.associator _ _ _).symm ≪≫
-        Functor.isoWhiskerRight E'.counitIso _ ≪≫ Functor.leftUnitor _))).hom = i.hom := by
-  apply (mateEquiv E'.toAdjunction E.toAdjunction).injective
-  rw [iterated_mateEquiv_conjugateEquiv]
-  erw [Equiv.apply_symm_apply]
-  ext K
-  simp [mateEquiv_apply, Iso.isoCompInverse]
-
-end CategoryTheory
 
 namespace AlgebraicGeometry.ProEtale
 
@@ -236,4 +217,41 @@ theorem leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso_hom_app_comp_
   convert key' using 2
   all_goals rfl
 
+variable (T) in
+/-- The commutation `f^* ⋙ Φ_X ≅ Φ_Y ⋙ f^*` of the comparison of the two models of finite
+coefficients with the pullbacks is the mate, under the adjunctions `f^* ⊣ f_*`, of its
+commutation `f_* ⋙ Φ_Y ≅ Φ_X ⋙ f_*` with the pushforwards. -/
+lemma mateEquiv_upperStarFiniteCoefficientModEquivalenceIso_inv :
+    mateEquiv (CondensedRing.upperStarLowerStarAdjunction (Profinite.continuousMapRingObj T) f)
+      (upperStarLowerStarAdjunction (ModuleCat.{u + 1} (ULift.{u + 1} T)) f)
+      (upperStarFiniteCoefficientModEquivalenceIso f T).inv =
+    (lowerStarFiniteCoefficientModEquivalenceIso f T).hom :=
+  mateEquiv_conjugateIsoEquiv_symm_inverseCompIso _ _ _ _ _
+
 end AlgebraicGeometry.ProEtale
+
+namespace AlgebraicGeometry.ProEtale.CondensedRing
+
+variable {Λ Λ' : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}} [MonObj Λ] [IsCommMonObj Λ]
+  [MonObj Λ'] [IsCommMonObj Λ'] (a : Λ ⟶ Λ') [IsMonHom a] {X Y : Scheme.{u}} (f : X ⟶ Y)
+
+/-- The commutation `Res ⋙ f^* ≅ f^* ⋙ Res` of the restriction of scalars of module objects with
+the pullbacks is the mate, under the adjunctions `f^* ⊣ f_*`, of its commutation
+`f_* ⋙ Res ≅ Res ⋙ f_*` with the pushforwards. -/
+lemma mateEquiv_comapUpperStarIso_inv :
+    mateEquiv (upperStarLowerStarAdjunction Λ' f) (upperStarLowerStarAdjunction Λ f)
+      (comapUpperStarIso a f).inv = (comapLowerStarIso a f).hom := by
+  rw [← Equiv.eq_symm_apply]
+  refine NatTrans.ext (funext fun N ↦ ?_)
+  apply ((upperStarLowerStarAdjunction Λ f).homEquiv _ _).injective
+  rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit]
+  have hs := unit_mateEquiv_symm (upperStarLowerStarAdjunction Λ' f)
+    (upperStarLowerStarAdjunction Λ f) (comapLowerStarIso a f).hom N
+  have h := squareCompatible_upperStarLowerStarAdjunction_unit a f N
+  simp only [Functor.id_obj, Functor.comp_obj, Functor.pasteSquareIso_hom_app,
+    Functor.idSquareIso_hom_app, Category.id_comp] at h
+  dsimp only [Functor.id_obj, Functor.comp_obj] at hs ⊢
+  rw [← hs, ← h, Category.assoc, Category.assoc, ← Functor.map_comp, Iso.hom_inv_id_app]
+  simp
+
+end AlgebraicGeometry.ProEtale.CondensedRing
