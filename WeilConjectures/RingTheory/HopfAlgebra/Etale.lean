@@ -51,7 +51,7 @@ open Coalgebra
 
 variable {K A : Type*} [Field K] [CommRing A] [Bialgebra K A]
 
-local notation "𝔪" => RingHom.ker (Bialgebra.counitAlgHom K A)
+local notation "𝔪" => RingHom.ker (Bialgebra.counitAlgHom K A : A →+* K)
 
 /-- The augmentation ideal is prime. -/
 instance isPrime_ker_counitAlgHom : (𝔪).IsPrime := RingHom.ker_isPrime _
@@ -107,11 +107,13 @@ noncomputable abbrev identityComponentCounit : (A ⧸ identityComponentIdeal K A
 
 /-- The augmentation ideal of the coordinate ring of the identity component is nilpotent. -/
 theorem isNilpotent_ker_identityComponentCounit :
-    IsNilpotent (RingHom.ker (identityComponentCounit K A)) := by
+    IsNilpotent
+      (RingHom.ker (identityComponentCounit K A : A ⧸ identityComponentIdeal K A →+* K)) := by
   have := isLocalRing_quotient_identityComponentIdeal (K := K) (A := A)
   have : IsArtinianRing (A ⧸ identityComponentIdeal K A) := .of_finite K _
   have h := IsLocalRing.eq_maximalIdeal (RingHom.ker_isMaximal_of_surjective
-    (identityComponentCounit K A) fun c ↦ ⟨algebraMap K _ c, by simp⟩)
+    (identityComponentCounit K A : A ⧸ identityComponentIdeal K A →+* K)
+    fun c ↦ ⟨algebraMap K _ c, by simp⟩)
   rw [h, ← IsLocalRing.ringJacobson_eq_maximalIdeal]
   exact IsArtinianRing.isNilpotent_jacobson _
 
@@ -158,7 +160,7 @@ open Bialgebra
 
 variable {K A : Type*} [Field K] [CommRing A] [HopfAlgebra K A]
 
-local notation "𝔪" => RingHom.ker (Bialgebra.counitAlgHom K A)
+local notation "𝔪" => RingHom.ker (Bialgebra.counitAlgHom K A : A →+* K)
 
 /-- Over an algebraically closed field, translations identify the local ring of a finite
 group scheme at any point with the local ring at the identity. -/
@@ -168,7 +170,8 @@ theorem finrank_localization_eq [IsAlgClosed K] [FiniteDimensional K A] (m : Ide
   obtain ⟨g, rfl⟩ := exists_algHom_ker_eq_of_isMaximal K A m
   obtain ⟨τ, hτ⟩ := exists_algEquiv_comp_eq_counitAlgHom g
   have hτ' (a : A) : counitAlgHom K A a = g (τ a) := by rw [← hτ]; rfl
-  have H : (𝔪).primeCompl.map τ.toRingEquiv.toMonoidHom = (RingHom.ker g).primeCompl := by
+  have H : (𝔪).primeCompl.map τ.toRingEquiv.toMonoidHom =
+      (RingHom.ker (g : A →+* K)).primeCompl := by
     ext y
     constructor
     · rintro ⟨x, hx, rfl⟩
@@ -177,11 +180,11 @@ theorem finrank_localization_eq [IsAlgClosed K] [FiniteDimensional K A] (m : Ide
       refine ⟨τ.symm y, ?_, by simp⟩
       simpa [Ideal.primeCompl, RingHom.mem_ker, hτ'] using hy
   let e := IsLocalization.ringEquivOfRingEquiv (Localization.AtPrime 𝔪)
-    (Localization.AtPrime (RingHom.ker g)) τ.toRingEquiv H
-  let e' : Localization.AtPrime 𝔪 ≃ₐ[K] Localization.AtPrime (RingHom.ker g) :=
+    (Localization.AtPrime (RingHom.ker (g : A →+* K))) τ.toRingEquiv H
+  let e' : Localization.AtPrime 𝔪 ≃ₐ[K] Localization.AtPrime (RingHom.ker (g : A →+* K)) :=
     AlgEquiv.ofCommutes (e := e) fun c ↦ by
       rw [IsScalarTower.algebraMap_apply K A, IsLocalization.ringEquivOfRingEquiv_eq,
-        IsScalarTower.algebraMap_apply K A (Localization.AtPrime (RingHom.ker g))]
+        IsScalarTower.algebraMap_apply K A (Localization.AtPrime (RingHom.ker (g : A →+* K)))]
       simp
   exact e'.toLinearEquiv.finrank_eq.symm
 
