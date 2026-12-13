@@ -107,7 +107,7 @@ theorem CurveCoefficientPair.finite_pushforward_data
   have hstalk (Ω : Type u) [Field Ω] [IsAlgClosed Ω] (s : Spec (.of Ω) ⟶ P.C) :
       Epi ((Scheme.pointSmallEtale s).sheafFiber.map beta) := by
     let D := fun t : Scheme.Hom.GeometricFiber f (s ≫ f) ↦
-      (Scheme.pointSmallEtale t.1).sheafFiber.obj P.F
+      (Scheme.pointSmallEtale t.val).sheafFiber.obj P.F
     have hrestrict : Epi (Etale.stalkRestrict AddCommGrpCat.{u + 1} f
         (s ≫ f) ⟨s, rfl⟩ P.F) := by
       have he : (Etale.stalkIsoPi AddCommGrpCat.{u + 1} f (s ≫ f) P.F).hom ≫

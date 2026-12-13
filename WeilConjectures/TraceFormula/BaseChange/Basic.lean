@@ -384,16 +384,16 @@ noncomputable def frobeniusFixedPointsEquiv (e : X ≅ X) (n : ℕ) :
     frobeniusFixedPoints e (n + 1) ≃
       {y : RationalPoint ((geometricBaseChange k (AlgebraicClosure k)).obj X) //
         y ≫ baseChangeModelFrobenius (AlgebraicClosure k) X (n + 1) (e.pow (n + 1)).hom = y} where
-  toFun x := ⟨geometricBaseChangePoint x.1 x.2.1,
+  toFun x := ⟨geometricBaseChangePoint x.val x.property.1,
     (geometricBaseChangePoint_comp_modelFrobenius_eq_iff _ _ _ _ _
-      (geometricFrobeniusField_pow_inv n)).2 x.2.2⟩
-  invFun y := ⟨y.1.left ≫ geometricBaseChangeProj X, rationalPoint_left_comp_proj_comp y.1, by
+      (geometricFrobeniusField_pow_inv n)).2 x.property.2⟩
+  invFun y := ⟨y.val.left ≫ geometricBaseChangeProj X, rationalPoint_left_comp_proj_comp y.val, by
     rw [← geometricBaseChangePoint_comp_modelFrobenius_eq_iff _
-      (rationalPoint_left_comp_proj_comp y.1) _ _ _ (geometricFrobeniusField_pow_inv n),
+      (rationalPoint_left_comp_proj_comp y.val) _ _ _ (geometricFrobeniusField_pow_inv n),
       geometricBaseChangePoint_left_comp_proj_eq]
-    exact y.2⟩
-  left_inv x := Subtype.ext (geometricBaseChangePoint_left_comp_proj _ x.2.1)
-  right_inv y := Subtype.ext (geometricBaseChangePoint_left_comp_proj_eq y.1)
+    exact y.property⟩
+  left_inv x := Subtype.ext (geometricBaseChangePoint_left_comp_proj _ x.property.1)
+  right_inv y := Subtype.ext (geometricBaseChangePoint_left_comp_proj_eq y.val)
 
 end Points
 

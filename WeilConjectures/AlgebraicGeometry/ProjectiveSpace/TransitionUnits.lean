@@ -214,7 +214,7 @@ structure TwistData (d : ℤ) (𝓛 : (ProjectiveLine S).Modules) where
     Function.Bijective fun a : Γ(ProjectiveLine S, V) ↦ a • 𝓛.presheaf.map (homOfLE hV).op g₁
   /-- The glueing relation `g₀ = t^{-d} g₁` over `U₀ ∩ U₁`, with `t = x₁ / x₀`. -/
   map_g₀ : 𝓛.presheaf.map (homOfLE inf_le_left).op g₀ =
-    (transitionUnit (ULift.{u} (Fin 2)) S d ⟨0⟩ ⟨1⟩).1 •
+    (transitionUnit (ULift.{u} (Fin 2)) S d ⟨0⟩ ⟨1⟩).val •
       𝓛.presheaf.map (homOfLE inf_le_right).op g₁
 
 end AlgebraicGeometry.ProjectiveLine

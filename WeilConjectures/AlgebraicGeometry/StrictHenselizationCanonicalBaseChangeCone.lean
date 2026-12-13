@@ -52,7 +52,7 @@ theorem strictHenselizationAffineBaseChangeCone_exists
           (strictHenselizationAffineCone y).π.app (op (op j)) ≫
             Spec.map (ΓSpecIso
               ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj
-                j).1.left.unop).inv) := by
+                j).obj.left.unop).inv) := by
   classical
   let A := strictHenselizationEtaleDiagram y
   let D := A ⋙ Etale.forget Y ⋙ Over.forget Y
@@ -79,7 +79,7 @@ theorem strictHenselizationAffineBaseChangeCone_exists
       cY.π.app j = (strictHenselizationAffineCone y).π.app (op (op j)) ≫
         Spec.map (ΓSpecIso
           ((equivSmallModel.{v} (strictHenselizationNeighbourhoods y)).inverse.obj
-            j).1.left.unop).inv := by
+            j).obj.left.unop).inv := by
     dsimp [cY, cR]
     change _ ≫ (inv α).app j = _
     rw [NatIso.isIso_inv_app]

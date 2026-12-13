@@ -134,7 +134,7 @@ noncomputable def fourierKernelFibreIso :
         (artinSchreierSheafZMod (pullback π (ξ ≫ π')) Ψ (pairingAt π π' b ξ)) :=
   ((leftDerivedUpperStarIsoMapDerivedCategory _ _).app _).symm ≪≫
     (singleFunctorCompLeftDerivedUpperStarIso _ _).app _ ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso
+    (DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso
       (artinSchreierSheafZModPullbackIso (fibreToProduct π π' ξ) Ψ b)
 
 /-- Pulling the Fourier integrand back to the fibre `V_ξ`: with `g = ⟨p₁, p₂ ≫ ξ⟩`,

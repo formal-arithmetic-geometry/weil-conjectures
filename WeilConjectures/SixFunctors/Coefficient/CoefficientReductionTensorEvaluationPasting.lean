@@ -248,9 +248,9 @@ private theorem evaluation_on_representatives
   let ρ := (R.reductionEvaluation n).hom
   let μ := (R.evaluationTensor n).hom
   let κ := Prod.mkHom (κC n).hom (κD n).hom
-  have hp := (hPC.1 n)
-  have hq := (hPD.1 n)
-  have hz := (hPZ.1 n)
+  have hp := (hPC.finite n)
+  have hq := (hPD.finite n)
+  have hz := (hPZ.finite n)
   unfold CoefficientComparisonEquation at hp hq hz
   have hprod : T.map (Prod.mkHom (ρ.app (DerivedCategory.Q.obj P))
       (ρ.app (DerivedCategory.Q.obj Q))) ≫ T.map (Prod.mkHom mp.hom mq.hom) =

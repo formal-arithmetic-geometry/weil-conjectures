@@ -407,7 +407,7 @@ theorem scalarLocalization_telescopeOfUniverses
     SheafOfModules.isGrothendieckAbelian_coefficientUniverse _
   have : HasFiniteBiproducts B := Abelian.hasFiniteBiproducts
   have hB : HasColimitsOfSize.{u, u} B := IsGrothendieckAbelian.hasColimits B
-  have : HasCoproducts.{u} B := fun J ↦ hB.has_colimits_of_shape (Discrete J)
+  have : HasCoproducts.{u} B := .mk fun J ↦ hB.has_colimits_of_shape (Discrete J)
   have : HasCoproducts.{0} B := hasCoproducts_shrink.{0, u} (C := B)
   have : HasCountableCoproducts B := hasCountableCoproducts_of_hasCoproducts B
   have : AB5OfSize.{0, 0} B := AB5OfSize_shrink.{0, 0, u, u} B

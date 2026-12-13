@@ -38,21 +38,21 @@ reduction. -/
 theorem derivedCompleteIntegers_leftDerivedUpperStar_obj_of_isOpenImmersion {U X : Scheme.{u}}
     (j : U ⟶ X) [IsOpenImmersion j]
     {K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))}
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))}
     (hK : derivedCompleteIntegers ℓ E X K) :
     derivedCompleteIntegers ℓ E U
-      ((L((j)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj K) := by
+      ((L((j)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj K) := by
   intro Z hZ g
   have hZ' : IsZero ((derivedReduction X ℓ E).obj
-      (D((j)_!open⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj Z)) := by
+      (D((j)_!open⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj Z)) := by
     rw [isZero_derivedReduction_iff] at hZ ⊢
-    exact ((D((j)_!open⟦Profinite.continuousMapRingObj (integersResidueField ℓ E.1)⟧)).map_isZero
+    exact ((D((j)_!open⟦Profinite.continuousMapRingObj (integersResidueField ℓ E.val)⟧)).map_isZero
       hZ).of_iso ((derivedOpenImmersionShriekIso
-        (Profinite.padicIntegersRingObjToResidueField ℓ E.1) j).app Z)
+        (Profinite.padicIntegersRingObjToResidueField ℓ E.val) j).app Z)
   let e := (CondensedRing.leftDerivedUpperStarIsoMapDerivedCategory_of_isOpenImmersion
-    (Profinite.padicIntegersRingObj ℓ E.1) j).app K
+    (Profinite.padicIntegersRingObj ℓ E.val) j).app K
   have h := (CondensedRing.derivedOpenImmersionLowerShriekUpperStarAdjunction
-    (Profinite.padicIntegersRingObj ℓ E.1) j).eq_zero_of_forall_eq_zero (hK hZ')
+    (Profinite.padicIntegersRingObj ℓ E.val) j).eq_zero_of_forall_eq_zero (hK hZ')
     (g ≫ e.hom)
   calc
     g = (g ≫ e.hom) ≫ e.inv := by rw [Category.assoc, e.hom_inv_id, Category.comp_id]

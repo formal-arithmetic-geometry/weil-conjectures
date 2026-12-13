@@ -58,23 +58,23 @@ theorem formalComparison_completed_affine_model
       adj.unit.app (G.obj.obj (op n)) ≫
         (Scheme.Modules.pushforward f).map (β.hom.app (op n))) :
     ∀ U : Y.affineOpens,
-      let B := Γ(Y, U.1)
+      let B := Γ(Y, U.val)
       let R := AdicCompletion (J.ideal U) B
       let L := (K.ideal U).map (algebraMap B R)
       let Q := Scheme.IdealSheafData.ofIdealTop
         (L.map (Scheme.ΓSpecIso (CommRingCat.of R)).inv.hom)
       ∃ (A D : CoherentModules (Spec (CommRingCat.of R))) (c : A.obj ⟶ D.obj),
         IsIso ((Scheme.Modules.restrictFunctor (Scheme.Opens.ι Q.support.compl)).map c) ∧
-        ∃ eA : limit (G.obj ⋙ SheafOfModules.evaluation Y.ringCatSheaf (op U.1)) ≅
+        ∃ eA : limit (G.obj ⋙ SheafOfModules.evaluation Y.ringCatSheaf (op U.val)) ≅
             (ModuleCat.restrictScalars (algebraMap B R)).obj
               ((moduleSpecΓFunctor (R := CommRingCat.of R)).obj A.obj),
         ∃ eD : limit (((completion Y J).obj
             ⟨(Scheme.Modules.pushforward f).obj F.obj, h⟩).obj ⋙
-              SheafOfModules.evaluation Y.ringCatSheaf (op U.1)) ≅
+              SheafOfModules.evaluation Y.ringCatSheaf (op U.val)) ≅
             (ModuleCat.restrictScalars (algebraMap B R)).obj
               ((moduleSpecΓFunctor (R := CommRingCat.of R)).obj D.obj),
           lim.map (Functor.whiskerRight α.hom
-            (SheafOfModules.evaluation Y.ringCatSheaf (op U.1))) ≫ eD.hom =
+            (SheafOfModules.evaluation Y.ringCatSheaf (op U.val))) ≫ eD.hom =
           eA.hom ≫ (ModuleCat.restrictScalars (algebraMap B R)).map
             ((moduleSpecΓFunctor (R := CommRingCat.of R)).map c) := by
   intro U

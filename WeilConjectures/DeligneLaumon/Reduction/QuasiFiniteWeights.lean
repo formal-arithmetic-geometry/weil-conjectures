@@ -77,20 +77,20 @@ point `x` above `y` with `deg x = e · deg y`. -/
 theorem WeilSheaf.exists_hasEigenvalue_stalk_of_hasEigenvalue_stalk_higherLowerShriek_zero
     (F : WeilSheaf k₀ l X) {y : Y.finitePoints} {β : PadicAlgCl l}
     (hβ : (((WeilSheaf.higherLowerShriek k₀ l f 0).obj F).stalk y).frobeniusEnd.HasEigenvalue β) :
-    ∃ (x : X.finitePoints) (e : ℕ), f.base x.1 = y.1 ∧ e ≠ 0 ∧
-      (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 =
-        (Y ↘ Spec (CommRingCat.of k₀)).degreeOver y.1 * e ∧
+    ∃ (x : X.finitePoints) (e : ℕ), f.base x.val = y.val ∧ e ≠ 0 ∧
+      (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val =
+        (Y ↘ Spec (CommRingCat.of k₀)).degreeOver y.val * e ∧
       (F.stalk x).frobeniusEnd.HasEigenvalue (β ^ e) := by
   obtain ⟨s, hs, hA⟩ := F.exists_charpolyRev_stalk_higherLowerShriek_zero f y
   obtain ⟨x, hx, hxβ⟩ := LinearMap.exists_hasEigenvalue_pow_of_charpolyRev_eq _ s
     (fun x ↦ (F.stalk x).frobeniusEnd) _ hA hβ (FrobeniusModule.ne_zero_of_hasEigenvalue hβ)
   have hfx := (hs x).1 hx
-  have hdvd := Scheme.Hom.degreeOver_dvd_of_isOver (k₀ := k₀) f x.2
+  have hdvd := Scheme.Hom.degreeOver_dvd_of_isOver (k₀ := k₀) f x.property
   rw [hfx] at hdvd
   have hde := Nat.mul_div_cancel' hdvd
   refine ⟨x, _, hfx, fun h0 ↦ ?_, hde.symm, hxβ⟩
   rw [h0, mul_zero] at hde
-  exact Scheme.Hom.degreeOver_ne_zero _ x.2 hde.symm
+  exact Scheme.Hom.degreeOver_ne_zero _ x.property hde.symm
 
 /-- For a separated quasi-finite morphism `f : X ⟶ Y` of `k₀`-schemes the exact functor `f₀!`
 preserves punctual upper weight bounds. -/
@@ -134,13 +134,13 @@ theorem WeilSheaf.IsReal.higherLowerShriek_zero_of_quasiFinite {F : WeilSheaf k�
   intro y
   obtain ⟨s, hs, hA⟩ := F.exists_charpolyRev_stalk_higherLowerShriek_zero f y
   refine isReal_of_charpolyRev_eq_prod _ (fun x : X.finitePoints ↦ F.stalk x) s
-    (fun x ↦ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 /
-      (Y ↘ Spec (CommRingCat.of k₀)).degreeOver y.1) hA ?_ (fun x _ ↦ h x)
+    (fun x ↦ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val /
+      (Y ↘ Spec (CommRingCat.of k₀)).degreeOver y.val) hA ?_ (fun x _ ↦ h x)
   intro x hx
-  have hdvd := Scheme.Hom.degreeOver_dvd_of_isOver (k₀ := k₀) f x.2
+  have hdvd := Scheme.Hom.degreeOver_dvd_of_isOver (k₀ := k₀) f x.property
   rw [(hs x).1 hx] at hdvd
   exact (Nat.div_ne_zero_iff_of_dvd hdvd).2
-    ⟨Scheme.Hom.degreeOver_ne_zero _ x.2, Scheme.Hom.degreeOver_ne_zero _ y.2⟩
+    ⟨Scheme.Hom.degreeOver_ne_zero _ x.property, Scheme.Hom.degreeOver_ne_zero _ y.property⟩
 
 end DirectImage
 
@@ -157,7 +157,7 @@ theorem WeilSheaf.exists_hasEigenvalue_stalk_of_hasEigenvalue_compactlySupported
     {β : PadicAlgCl l} (hβ : (G.compactlySupportedCohomology 0).frobeniusEnd.HasEigenvalue β) :
     ∃ t : T.finitePoints,
       (G.stalk t).frobeniusEnd.HasEigenvalue
-        (β ^ (T ↘ Spec (CommRingCat.of k₀)).degreeOver t.1) := by
+        (β ^ (T ↘ Spec (CommRingCat.of k₀)).degreeOver t.val) := by
   have : Finite T :=
     Scheme.Hom.finite_of_locallyQuasiFinite_toSpecField (T ↘ Spec (CommRingCat.of k₀))
   let : Fintype T.finitePoints := Fintype.ofFinite _
@@ -178,7 +178,7 @@ theorem WeilSheaf.HasWeightsAtMost.compactlySupportedCohomology_zero {w : ℝ}
   have hw := h t _ ht
   simp only [Scheme.Hom.residueCard, map_pow, norm_pow] at hw
   exact (pow_le_natCast_pow_rpow_iff (norm_nonneg _) _
-    (Scheme.Hom.degreeOver_ne_zero _ t.2) _).1 hw
+    (Scheme.Hom.degreeOver_ne_zero _ t.property) _).1 hw
 
 /-- On a scheme quasi-finite over `k₀`, punctual purity of weight `w` gives purity of weight `w`
 of `H_c^0`, relative to `q = #k₀`. -/
@@ -191,7 +191,7 @@ theorem WeilSheaf.IsPunctuallyPureOfWeight.compactlySupportedCohomology_zero {w 
   have hw := h t _ ht
   simp only [Scheme.Hom.residueCard, map_pow, norm_pow] at hw
   exact (pow_eq_natCast_pow_rpow_iff (norm_nonneg _) _
-    (Scheme.Hom.degreeOver_ne_zero _ t.2) _).1 hw
+    (Scheme.Hom.degreeOver_ne_zero _ t.property) _).1 hw
 
 /-- On a scheme quasi-finite over `k₀`, `H_c^0` of an `ι`-real Weil sheaf is `ι`-real: its local
 polynomial is the product of the expansions `det (1 - T^{deg t} F_t)`. -/
@@ -204,7 +204,7 @@ theorem WeilSheaf.IsReal.compactlySupportedCohomology_zero (h : G.IsReal ι) :
   rw [FrobeniusModule.localPolynomial,
     G.charpolyRev_compactlySupportedCohomology_zero_of_locallyQuasiFinite]
   exact Polynomial.coeff_prod_fixed ι (starRingEnd ℂ) _ _ (fun t _ ↦
-    (Polynomial.forall_coeff_expand_fixed_iff ι _ (Scheme.Hom.degreeOver_ne_zero _ t.2) _).2
+    (Polynomial.forall_coeff_expand_fixed_iff ι _ (Scheme.Hom.degreeOver_ne_zero _ t.property) _).2
       (h t)) n
 
 variable [Subsingleton T]
@@ -216,7 +216,7 @@ theorem WeilSheaf.hasWeightsAtMost_of_compactlySupportedCohomology_zero {v : ℝ
     (h : (G.compactlySupportedCohomology 0).HasWeightsAtMostOver k₀ ι v) :
     G.HasWeightsAtMost ι v := by
   intro t γ hγ
-  have hd := Scheme.Hom.degreeOver_ne_zero (T ↘ Spec (CommRingCat.of k₀)) t.2
+  have hd := Scheme.Hom.degreeOver_ne_zero (T ↘ Spec (CommRingCat.of k₀)) t.property
   obtain ⟨β, hβ, rfl⟩ := LinearMap.exists_hasEigenvalue_pow_eq_of_charpolyRev_eq_expand _ _ hd
     (G.charpolyRev_compactlySupportedCohomology_zero_of_subsingleton t) hγ
     (FrobeniusModule.ne_zero_of_hasEigenvalue hγ)
@@ -229,7 +229,7 @@ theorem WeilSheaf.isPunctuallyPureOfWeight_of_compactlySupportedCohomology_zero 
     (h : (G.compactlySupportedCohomology 0).IsPureOfWeightOver k₀ ι v) :
     G.IsPunctuallyPureOfWeight ι v := by
   intro t γ hγ
-  have hd := Scheme.Hom.degreeOver_ne_zero (T ↘ Spec (CommRingCat.of k₀)) t.2
+  have hd := Scheme.Hom.degreeOver_ne_zero (T ↘ Spec (CommRingCat.of k₀)) t.property
   obtain ⟨β, hβ, rfl⟩ := LinearMap.exists_hasEigenvalue_pow_eq_of_charpolyRev_eq_expand _ _ hd
     (G.charpolyRev_compactlySupportedCohomology_zero_of_subsingleton t) hγ
     (FrobeniusModule.ne_zero_of_hasEigenvalue hγ)
@@ -244,7 +244,7 @@ theorem WeilSheaf.isReal_of_compactlySupportedCohomology_zero
   rw [FrobeniusModule.IsReal, FrobeniusModule.localPolynomial,
     G.charpolyRev_compactlySupportedCohomology_zero_of_subsingleton t] at h
   exact (Polynomial.forall_coeff_expand_fixed_iff ι _
-    (Scheme.Hom.degreeOver_ne_zero _ t.2) _).1 h
+    (Scheme.Hom.degreeOver_ne_zero _ t.property) _).1 h
 
 end CompactlySupportedCohomology
 

@@ -46,7 +46,7 @@ noncomputable abbrev retr (n : ℤ) : (obj (K := K) (L := L)).X n ⟶ K.X n :=
 noncomputable abbrev complProj (n : ℤ) :
     (obj (K := K) (L := L)).X n ⟶ L.X n ⊞ K.X (n + 1) :=
   biprod.lift ((biprod.fst : obj (K := K) (L := L) ⟶ _).f n - retr n ≫ α.f n)
-    ((biprod.snd : obj (K := K) (L := L) ⟶ _).f n ≫ (mappingCone.fst (𝟙 K)).1.v n (n + 1) rfl)
+    ((biprod.snd : obj (K := K) (L := L) ⟶ _).f n ≫ (mappingCone.fst (𝟙 K)).val.v n (n + 1) rfl)
 
 /-- The inclusion of the complement `L.X n ⊞ K.X (n + 1)` into
 `(L ⊞ mappingCone (𝟙 K)).X n`. -/

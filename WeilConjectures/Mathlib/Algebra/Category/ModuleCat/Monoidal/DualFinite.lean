@@ -58,7 +58,7 @@ theorem finite_of_exactPairing (M N : ModuleCat.{u} R) [ExactPairing M N] :
   induction y using TensorProduct.inductionOn with
   | tmul x n =>
     simp only [φ, LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearMap.lTensor_tmul]
-    exact J.smul_mem _ x.2
+    exact J.smul_mem _ x.property
   | add x z hx hz => rw [map_add, map_add]; exact J.add_mem hx hz
 
 end ModuleCat

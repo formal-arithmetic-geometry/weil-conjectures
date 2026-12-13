@@ -151,8 +151,8 @@ private theorem map_square {C D : Type*} [Category C] [Category D]
 theorem embeddedIntegralResidueTransport
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
     [FiniteDimensional ℚ_[ℓ] (ULift.{u} E.val)]
-    (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1))
+    (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val))
     (e : Mon.mk (Profinite.padicIntegersRingObj.{u} ℓ E.val) ≅
       sfbCondensedIntegers ℓ (ULift.{u} E.val))
     (X : Scheme.{u}) [IsNoetherian X]
@@ -166,7 +166,7 @@ theorem embeddedIntegralResidueTransport
             e.inv.hom)).mapDerivedCategory.obj
           K)) := by
   obtain ⟨d, r, hd, hr⟩ := embeddedIntegralResidueSquare ℓ E π hπ e
-  let A := IntegralModelsEmbedded.discreteObj.{u} (PadicAlgCl.integers ℓ E.1)
+  let A := IntegralModelsEmbedded.discreteObj.{u} (PadicAlgCl.integers ℓ E.val)
   let B := IntegralModelsStacks.discreteObj
     (Padic.coefficientExtensionIntegers ℓ (ULift.{u} E.val))
   let T := IntegralModelsEmbedded.discreteObj.{u} (completedResidue ℓ E π 0)

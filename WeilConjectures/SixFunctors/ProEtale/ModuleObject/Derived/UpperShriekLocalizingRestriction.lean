@@ -50,7 +50,7 @@ noncomputable abbrev rightDerivedLowerShriekBoundedConstructible
       (boundedConstructible (condensedRingObj Λ Y)).FullSubcategory :=
   (boundedConstructible (condensedRingObj Λ Y)).lift
     ((boundedConstructible _).ι ⋙ rightDerivedLowerShriekOfCompactification Λ c)
-    fun K ↦ hc.2.1 K.obj K.2
+    fun K ↦ hc.2.1 K.obj K.property
 
 omit [IsCommMonObj Λ] in
 /-- The compact-support direct image `Rf_!(c)` on bounded constructible complexes is a left
@@ -83,7 +83,7 @@ theorem boundedConstructible_rightAdjoint_obj_of_isLeftAdjoint
   let Lb : (boundedConstructible (condensedRingObj Λ Y)).FullSubcategory := ⟨L.obj, hL⟩
   let Tb := Fb.rightAdjoint.obj Lb
   let T : LocalizingBoundedConstructible Λ X :=
-    ⟨Tb.obj, ObjectProperty.le_localizingClosure _ _ Tb.2⟩
+    ⟨Tb.obj, ObjectProperty.le_localizingClosure _ _ Tb.property⟩
   let ε : (rightDerivedLowerShriekLocalizing hc).obj T ⟶ L :=
     ObjectProperty.homMk (adjb.counit.app Lb).hom
   have hε : ∀ A : LocalizingBoundedConstructible Λ X,
@@ -106,6 +106,6 @@ theorem boundedConstructible_rightAdjoint_obj_of_isLeftAdjoint
     · exact ⟨fun g g' h ↦ by ext; simpa using congrArg (fun x ↦ x.hom) h,
         fun g ↦ ⟨ObjectProperty.homMk g.hom, rfl⟩⟩
   exact (boundedConstructible (condensedRingObj Λ X)).prop_of_iso
-    ((ObjectProperty.ι _).mapIso (asIso (adj.homEquiv T L ε))) Tb.2
+    ((ObjectProperty.ι _).mapIso (asIso (adj.homEquiv T L ε))) Tb.property
 
 end AlgebraicGeometry.ProEtale.CondensedRing

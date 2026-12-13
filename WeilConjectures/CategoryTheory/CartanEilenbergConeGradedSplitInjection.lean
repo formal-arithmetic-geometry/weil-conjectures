@@ -139,7 +139,7 @@ private theorem cartanEilenberg_cone_retained_lift
     Subobject.ofLE _ _ hjL' ≫ (Subobject.underlyingIso ((F.step p).arrow.f m)).hom
   have hlL : lL ≫ (F.step p).arrow.f m = jL := by
     simp [lL]
-  let w := (CochainComplex.mappingCone.fst c).1.v (m - p) (m - p + 1) (by omega) ≫ lL +
+  let w := (CochainComplex.mappingCone.fst c).val.v (m - p) (m - p + 1) (by omega) ≫ lL +
     (CochainComplex.mappingCone.snd c).v (m - p) (m - p) (by omega) ≫ lR
   have hwL : (CochainComplex.mappingCone.inl c).v (m - p + 1) (m - p) (by omega) ≫
       w = lL := by simp [w]
@@ -228,7 +228,7 @@ private theorem cartanEilenberg_cone_retained_projection
         (by change i + j = m at h; omega) hj).hom ≫ e₀.hom.f (m - p) ≫
           (CochainComplex.mappingCone.inr c).f (m - p)
       else 0)
-  let t := (CochainComplex.mappingCone.fst aug).1.v m (m + 1) (by omega) ≫ s +
+  let t := (CochainComplex.mappingCone.fst aug).val.v m (m + 1) (by omega) ≫ s +
     (CochainComplex.mappingCone.snd aug).v m m (by omega) ≫ r
   have hs : (CochainComplex.mappingCone.inl aug).v (m + 1) m (by omega) ≫ t = s := by
     simp [t]

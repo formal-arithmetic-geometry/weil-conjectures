@@ -70,7 +70,7 @@ attribute [local irreducible] coneBeta
 private theorem coneAlphaBeta {H : HomData A} (P : Spec H U)
     (I : CochainComplex A ℤ) {E G : CochainComplex A ℤ} (f : E ⟶ G) :
     δ 0 1 (coneAlpha P I f) +
-      (Cochain.ofHom ((dualF U I).map f.op)).comp (coneBeta P I f).1 (zero_add 1) = 0 := by
+      (Cochain.ofHom ((dualF U I).map f.op)).comp (coneBeta P I f).val (zero_add 1) = 0 := by
   ext q q' h
   have hq : q' = q + 1 := by omega
   subst hq
@@ -101,7 +101,7 @@ private theorem ordinaryConeComparison_inl {H : HomData A} (P : Spec H U)
 
 private theorem ordinaryConeComparison_inr {H : HomData A} (P : Spec H U)
     (I : CochainComplex A ℤ) {E G : CochainComplex A ℤ} (f : E ⟶ G) (q : ℤ) :
-    (mappingCocone.inr ((dualF U I).map f.op)).1.v q (q + 1) rfl ≫
+    (mappingCocone.inr ((dualF U I).map f.op)).val.v q (q + 1) rfl ≫
       (ordinaryConeComparison P I f).f (q + 1) = q.negOnePow • inA P I f q := by
   simpa only [ordinaryConeComparison, coneBeta, Cocycle.mk_coe, coneBetaCochain_v] using
     mappingCocone.inr_v_desc_f ((dualF U I).map f.op)
@@ -123,14 +123,14 @@ private theorem ordinaryConeComparison_isIso {H : HomData A} (P : Spec H U)
     outB P I f (t + 1) ≫
       (mappingCocone.inl ((dualF U I).map f.op)).v (t + 1) (t + 1) (by omega) +
       t.negOnePow • (outA P I f (t + 1) t rfl ≫
-        (mappingCocone.inr ((dualF U I).map f.op)).1.v t (t + 1) rfl)
+        (mappingCocone.inr ((dualF U I).map f.op)).val.v t (t + 1) rfl)
   refine ⟨⟨g, ?_, ?_⟩⟩
   · have hext {T : A}
         {a b : (mappingCocone ((dualF U I).map f.op)).X (t + 1) ⟶ T}
         (h₁ : (mappingCocone.inl ((dualF U I).map f.op)).v (t + 1) (t + 1) (by omega) ≫ a =
           (mappingCocone.inl ((dualF U I).map f.op)).v (t + 1) (t + 1) (by omega) ≫ b)
-        (h₂ : (mappingCocone.inr ((dualF U I).map f.op)).1.v t (t + 1) rfl ≫ a =
-          (mappingCocone.inr ((dualF U I).map f.op)).1.v t (t + 1) rfl ≫ b) :
+        (h₂ : (mappingCocone.inr ((dualF U I).map f.op)).val.v t (t + 1) rfl ≫ a =
+          (mappingCocone.inr ((dualF U I).map f.op)).val.v t (t + 1) rfl ≫ b) :
         a = b := by
       rw [← Category.id_comp a, ← mappingCocone.id_X _ (t + 1) t (by omega)]
       simp only [Preadditive.add_comp, Category.assoc, h₁, h₂]
@@ -158,8 +158,8 @@ private theorem cocone_ext {K L : CochainComplex A ℤ} (g : K ⟶ L)
     (t : ℤ) {T : A} {a b : (mappingCocone g).X (t + 1) ⟶ T}
     (h₁ : (mappingCocone.inl g).v (t + 1) (t + 1) (by omega) ≫ a =
       (mappingCocone.inl g).v (t + 1) (t + 1) (by omega) ≫ b)
-    (h₂ : (mappingCocone.inr g).1.v t (t + 1) rfl ≫ a =
-      (mappingCocone.inr g).1.v t (t + 1) rfl ≫ b) : a = b := by
+    (h₂ : (mappingCocone.inr g).val.v t (t + 1) rfl ≫ a =
+      (mappingCocone.inr g).val.v t (t + 1) rfl ≫ b) : a = b := by
   rw [← Category.id_comp a, ← mappingCocone.id_X g (t + 1) t (by omega)]
   simp only [Preadditive.add_comp, Category.assoc, h₁, h₂]
   rw [← Category.assoc, ← Category.assoc, ← Preadditive.add_comp,
@@ -199,7 +199,7 @@ private theorem ordinaryConeComparison_boundary {H : HomData A} (P : Spec H U)
   have h : (mappingCone.inr ((dualF U I).map f.op)).f q ≫
         ((shiftFunctorCompIsoId (CochainComplex A ℤ) (-1 : ℤ) 1 (by omega)).inv.app
         (mappingCone ((dualF U I).map f.op))).f q =
-      (mappingCocone.inr ((dualF U I).map f.op)).1.v q (q + 1) rfl := by
+      (mappingCocone.inr ((dualF U I).map f.op)).val.v q (q + 1) rfl := by
     simp [mappingCocone.inr, Cocycle.rightShift_coe, Cochain.rightShift_v,
       shiftFunctorCompIsoId,
       CochainComplex.shiftFunctorAdd'_hom_app_f',

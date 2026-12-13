@@ -77,11 +77,11 @@ private theorem subsingleton_hom_of_comap
     (Mod.comapEquivalenceOfIsIso (coefficientMap φ X)).isEquivalence_functor
   let G := Φ.mapDerivedCategory
   have : G.IsEquivalence := Functor.isEquivalence_mapDerivedCategory _
-  let a := (Φ.mapDerivedCategorySingleFunctor 0).app _ ≪≫
+  let a := (Φ.mapDerivedCategorySingleFunctor 0).app _ ≪≫ eqToIso (by rfl) ≪≫
     (DerivedCategory.singleFunctor _ 0).mapIso ((comapLowerStarIso φ i).app _ ≪≫
       (lowerStar Λ' i).mapIso ((comapOpenImmersionLowerShriekIso φ u).app L))
   let b := (G.commShiftIso q).app _ ≪≫ (shiftFunctor _ q).mapIso
-    ((Φ.mapDerivedCategorySingleFunctor 0).app _ ≪≫
+    ((Φ.mapDerivedCategorySingleFunctor 0).app _ ≪≫ eqToIso (by rfl) ≪≫
       (DerivedCategory.singleFunctor _ 0).mapIso ((comapLowerStarIso φ i').app _ ≪≫
         (lowerStar Λ' i').mapIso ((comapOpenImmersionLowerShriekIso φ u').app M)))
   refine ⟨fun f g ↦ G.map_injective ?_⟩

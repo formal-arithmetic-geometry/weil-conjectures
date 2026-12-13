@@ -82,13 +82,26 @@ lemma upperStarComp_id_right_hom_app {Y Y' : Scheme.{u}} (g : Y' ⟶ Y)
   rw [upperStarComp_id_right]
   simp [← Functor.map_comp]
 
-/-- The restriction of sections `Γ(T, t^* F) ⟶ Γ(S, s^* F)` along a morphism `h : S ⟶ T` of
-schemes over `Z` (`h ≫ t = s`): the restriction along `h` followed by
-`h^* t^* F ≅ (h ≫ t)^* F = s^* F`. -/
-noncomputable irreducible_def resOver {S T Z : Scheme.{u}} {s : S ⟶ Z} {t : T ⟶ Z} (h : S ⟶ T)
+/-- The body of `resOver`. -/
+private noncomputable def resOverAux {S T Z : Scheme.{u}} {s : S ⟶ Z} {t : T ⟶ Z} (h : S ⟶ T)
     (e : h ≫ t = s) : (t)^*[A] ⋙ Sheaf.Γ _ A ⟶ (s)^*[A] ⋙ Sheaf.Γ _ A :=
   Functor.whiskerLeft (t)^*[A] (globalSectionsToUpperStar A h) ≫
     Functor.whiskerRight (upperStarFactor A e).inv (Sheaf.Γ _ A)
+
+/-- An opaque copy of `resOverAux`, so that the kernel never unfolds `resOver`. -/
+private noncomputable opaque resOverWrapped : Subtype (Eq @resOverAux.{u}) := ⟨_, rfl⟩
+
+/-- The restriction of sections `Γ(T, t^* F) ⟶ Γ(S, s^* F)` along a morphism `h : S ⟶ T` of
+schemes over `Z` (`h ≫ t = s`): the restriction along `h` followed by
+`h^* t^* F ≅ (h ≫ t)^* F = s^* F`. -/
+@[no_expose]
+noncomputable def resOver {S T Z : Scheme.{u}} {s : S ⟶ Z} {t : T ⟶ Z} (h : S ⟶ T)
+    (e : h ≫ t = s) : (t)^*[A] ⋙ Sheaf.Γ _ A ⟶ (s)^*[A] ⋙ Sheaf.Γ _ A :=
+  resOverWrapped.val A h e
+
+private lemma resOver_eq_resOverAux {S T Z : Scheme.{u}} {s : S ⟶ Z} {t : T ⟶ Z} (h : S ⟶ T)
+    (e : h ≫ t = s) : resOver A h e = resOverAux A h e := by
+  rw [resOver, ← resOverWrapped.property]
 
 variable {A} in
 /-- The components of the restriction over `Z`. -/
@@ -96,7 +109,7 @@ lemma resOver_app {S T Z : Scheme.{u}} {s : S ⟶ Z} {t : T ⟶ Z} (h : S ⟶ T)
     (F : Sheaf (Scheme.ProEt.topology Z) A) :
     (resOver A h e).app F = (globalSectionsToUpperStar A h).app ((t)^*[A].obj F) ≫
       (Sheaf.Γ _ A).map ((upperStarFactor A e).inv.app F) := by
-  rw [resOver_def]
+  rw [resOver_eq_resOverAux]
   rfl
 
 /-- Composites of the isomorphisms `g^* ≅ g'^*` for equalities `g = g'`. -/

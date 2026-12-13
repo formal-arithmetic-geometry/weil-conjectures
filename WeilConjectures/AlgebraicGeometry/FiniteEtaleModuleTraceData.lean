@@ -38,8 +38,8 @@ private theorem unit_stalk_component
     (Scheme.pointSmallEtale s).sheafFiber.map
         ((upperStarLowerStarAdjunction (ModuleCat.{u + 1} R) f).unit.app G) ≫
       stalkRestrict (ModuleCat.{u + 1} R) f s t ((f)^*[ModuleCat.{u + 1} R].obj G) =
-    eqToHom (by rw [t.2]; rfl) ≫
-      ((upperStarCompSheafFiberIso (ModuleCat.{u + 1} R) f t.1).app G).inv := by
+    eqToHom (by rw [t.property]; rfl) ≫
+      ((upperStarCompSheafFiberIso (ModuleCat.{u + 1} R) f t.val).app G).inv := by
   obtain ⟨t, rfl⟩ := t
   simp only [eqToHom_refl, Category.id_comp]
   erw [stalkRestrict_eq_counit]
@@ -59,8 +59,8 @@ private theorem trace_stalk_component
     sheafFiberToLowerStar (ModuleCat.{u + 1} R) f t ((f)^*[ModuleCat.{u + 1} R].obj G) ≫
       (Scheme.pointSmallEtale s).sheafFiber.map
         ((lowerStarUpperStarAdjunctionOfIsFinite (ModuleCat.{u + 1} R) f).counit.app G) =
-    ((upperStarCompSheafFiberIso (ModuleCat.{u + 1} R) f t.1).app G).hom ≫
-      eqToHom (by rw [t.2]; rfl) := by
+    ((upperStarCompSheafFiberIso (ModuleCat.{u + 1} R) f t.val).app G).hom ≫
+      eqToHom (by rw [t.property]; rfl) := by
   obtain ⟨t, rfl⟩ := t
   erw [← finiteEtaleUnit_stalk_inclusion R f
     ((f)^*[ModuleCat.{u + 1} R].obj G) (t ≫ f) ⟨t, rfl⟩]

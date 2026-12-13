@@ -48,14 +48,15 @@ section Free
 over `U`. -/
 noncomputable def freeYonedaPresheafHom (U : C) (F : Cᵒᵖ ⥤ AddCommGrpCat.{max w v})
     (s : F.obj (op U)) : (uliftYoneda.{w}.obj U ⋙ AddCommGrpCat.free) ⟶ F where
-  app V := AddCommGrpCat.ofHom (FreeAbelianGroup.lift fun g ↦ F.map g.down.op s)
+  app V := AddCommGrpCat.ofHom (FreeAddCommGroup.lift fun g ↦ F.map g.down.op s)
   naturality V W g := by
     apply AddCommGrpCat.hom_ext
-    refine FreeAbelianGroup.lift_ext _ _ fun x ↦ ?_
-    change FreeAbelianGroup.lift _ ((AddCommGrpCat.free.map _) (FreeAbelianGroup.of x)) =
-      F.map g (FreeAbelianGroup.lift _ (FreeAbelianGroup.of x))
-    rw [AddCommGrpCat.free_map_coe, FreeAbelianGroup.map_of, FreeAbelianGroup.lift_apply_of,
-      FreeAbelianGroup.lift_apply_of]
+    refine FreeAddCommGroup.lift_ext _ _ fun x ↦ ?_
+    change FreeAddCommGroup.lift (fun g : (uliftYoneda.{w}.obj U).obj W ↦ F.map g.down.op s)
+        (FreeAddCommGroup.of ((uliftYoneda.{w}.obj U).map g x)) =
+      F.map g (FreeAddCommGroup.lift (fun g : (uliftYoneda.{w}.obj U).obj V ↦ F.map g.down.op s)
+        (FreeAddCommGroup.of x))
+    rw [FreeAddCommGroup.lift_apply_of, FreeAddCommGroup.lift_apply_of]
     change (F.map ((g.unop ≫ x.down).op)) s = _
     rw [op_comp, F.map_comp]
     rfl
@@ -63,13 +64,13 @@ noncomputable def freeYonedaPresheafHom (U : C) (F : Cᵒᵖ ⥤ AddCommGrpCat.{
 /-- The generator of the free abelian presheaf on `U` over `U`: the identity of `U`. -/
 noncomputable def freeYonedaGen (U : C) :
     (uliftYoneda.{w}.obj U ⋙ AddCommGrpCat.free).obj (op U) :=
-  FreeAbelianGroup.of (ULift.up (𝟙 U))
+  FreeAddCommGroup.of (ULift.up (𝟙 U))
 
 lemma freeYonedaPresheafHom_gen (U : C) (F : Cᵒᵖ ⥤ AddCommGrpCat.{max w v})
     (s : F.obj (op U)) :
     (freeYonedaPresheafHom.{w} U F s).app (op U) (freeYonedaGen.{w} U) = s := by
-  change FreeAbelianGroup.lift _ (FreeAbelianGroup.of _) = s
-  erw [FreeAbelianGroup.lift_apply_of]
+  change FreeAddCommGroup.lift _ (FreeAddCommGroup.of _) = s
+  erw [FreeAddCommGroup.lift_apply_of]
   simp
 
 /-- Multiplication by `n ≠ 0` on the free abelian presheaf on `U` is a monomorphism. -/
@@ -80,12 +81,12 @@ lemma mono_nsmul_id_freeYonedaPresheaf (U : C) {n : ℕ} (hn : n ≠ 0) :
     intro x y hxy
     simp only [NatTrans.app_nsmul, NatTrans.id_app] at hxy
     let X := (uliftYoneda.{w}.obj U).obj V
-    let e := (FreeAbelianGroup.equivFinsupp X).toAddMonoidHom
-    have hxy' : n • (x : FreeAbelianGroup X) = n • (y : FreeAbelianGroup X) := hxy
-    apply (FreeAbelianGroup.equivFinsupp X).injective
+    let e := (FreeAddCommGroup.equivFinsupp X).toAddMonoidHom
+    have hxy' : n • (x : FreeAddCommGroup X) = n • (y : FreeAddCommGroup X) := hxy
+    apply (FreeAddCommGroup.equivFinsupp X).injective
     have := congrArg e hxy'
-    have h1 : e (n • (x : FreeAbelianGroup X)) = n • e x := map_nsmul e n x
-    have h2 : e (n • (y : FreeAbelianGroup X)) = n • e y := map_nsmul e n y
+    have h1 : e (n • (x : FreeAddCommGroup X)) = n • e x := map_nsmul e n x
+    have h2 : e (n • (y : FreeAddCommGroup X)) = n • e y := map_nsmul e n y
     rw [h1, h2] at this
     exact nsmul_right_injective hn this
   exact NatTrans.mono_of_mono_app _

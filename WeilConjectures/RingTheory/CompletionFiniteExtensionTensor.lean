@@ -48,8 +48,8 @@ theorem completion_finite_extension_tensor
     let J := p.map (algebraMap R B)
     let Q := p.primesOver S
     let _D := fun q : Q ↦
-      AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime q.1))
-        (Localization.AtPrime q.1)
+      AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime q.val))
+        (Localization.AtPrime q.val)
     letI := Algebra.TensorProduct.rightAlgebra (R := R) (A := C) (B := S)
     Nonempty ((C ⊗[R] S) ≃ₐ[S] AdicCompletion J B) := by
   intro A m C B J Q D

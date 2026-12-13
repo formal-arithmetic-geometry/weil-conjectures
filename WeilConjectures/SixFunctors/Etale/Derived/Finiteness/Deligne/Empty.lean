@@ -74,7 +74,7 @@ theorem exists_hasDirectImageBaseChangeOnPlus_of_genericPoint_not_mem_range {S X
     rw [genericPoint_spec S, irreducibleComponents_eq_singleton]
     rfl) hX
   let U₀ : S.Opens := ⟨u, hu⟩
-  have : IsEmpty (j ⁻¹ᵁ (fY ⁻¹ᵁ U₀)) := ⟨fun x ↦ hus x.2 ⟨x.1, rfl⟩⟩
+  have : IsEmpty (j ⁻¹ᵁ (fY ⁻¹ᵁ U₀)) := ⟨fun x ↦ hus x.property ⟨x.val, rfl⟩⟩
   refine ⟨U₀, ⟨_, hηu⟩, ?_⟩
   have h := HasDirectImageBaseChangeOnPlus.of_restrict_base (Λ := Λ) (fY := fY) j U₀ (K := K)
     (V := Set.univ) (HasDirectImageBaseChangeOnPlus.of_isEmpty _ _ _ _)

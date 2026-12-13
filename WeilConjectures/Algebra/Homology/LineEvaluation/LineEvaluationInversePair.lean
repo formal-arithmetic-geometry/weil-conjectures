@@ -502,8 +502,8 @@ private theorem tensor_linear (P : Modules.{uC, vC, r} R) :
   rw [tensorHom_id] at hm hn
   change ((tensorRight P).map (a • f)).val.app U (pureTensor.{uC, vC, r} R M P U x p) = _ at hm
   erw [hm]
-  change pureTensor.{uC, vC, r} R N P U (a.1 U • f.val.app U x) p =
-    a.1 U • ((f ▷ P).val.app U (pureTensor.{uC, vC, r} R M P U x p))
+  change pureTensor.{uC, vC, r} R N P U (a.val U • f.val.app U x) p =
+    a.val U • ((f ▷ P).val.app U (pureTensor.{uC, vC, r} R M P U x p))
   rw [hn, pure_smul_left.{uC, vC, r}]
   rfl
 

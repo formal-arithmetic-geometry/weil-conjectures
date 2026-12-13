@@ -83,7 +83,8 @@ private theorem exactAdjunction_eq
       Functor.whiskerLeft_app, Category.assoc]
     rw [← reassoc_of% h₄]
     erw [reassoc_of% h₁]
-    rw [reassoc_of% h₃, Iso.inv_hom_id_app]
+    rw [reassoc_of% h₃]
+    erw [Iso.inv_hom_id_app]
     exact Category.comp_id _
   have ha (K : CochainComplex C ℤ) :
       a.mapExactDerivedCategory.unit.app (DerivedCategory.Q.obj K) ≫

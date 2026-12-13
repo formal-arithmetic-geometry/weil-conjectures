@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.PointCount
 public import WeilConjectures.FieldTheory.SepClosedFiniteExtension
+public import Mathlib.RingTheory.RingHom.EssFiniteType
 
 /-! # Residue fields of closed points of schemes of finite type over a field
 

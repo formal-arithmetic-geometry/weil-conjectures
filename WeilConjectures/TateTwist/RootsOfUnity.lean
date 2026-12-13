@@ -72,11 +72,11 @@ lemma rootsOfUnityFunctor_map_apply_val {R S : CommRingCat.{u}} (f : R ⟶ S)
 /-- The `m`-th power map `μ_{m n}(R) ⟶ μ_n(R)`, as a monoid homomorphism. -/
 def rootsOfUnityPowHom (m : ℕ) (R : Type*) [CommMonoid R] :
     rootsOfUnity (m * n) R →* rootsOfUnity n R where
-  toFun x := ⟨x.1 ^ m, (mem_rootsOfUnity _ _).2 (by
+  toFun x := ⟨x.val ^ m, (mem_rootsOfUnity _ _).2 (by
     rw [← pow_mul]
-    exact (mem_rootsOfUnity _ _).1 x.2)⟩
+    exact (mem_rootsOfUnity _ _).1 x.property)⟩
   map_one' := Subtype.ext (one_pow m)
-  map_mul' x y := Subtype.ext (mul_pow x.1 y.1 m)
+  map_mul' x y := Subtype.ext (mul_pow x.val y.val m)
 
 /-- The `m`-th power map `μ_{m n} ⟶ μ_n`, natural in the commutative ring. -/
 noncomputable def rootsOfUnityPow (m : ℕ) :

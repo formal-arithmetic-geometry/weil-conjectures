@@ -386,7 +386,7 @@ private theorem closedKernelConstruction
       change aj.unit.app _ ≫ K.map (J.map f) = 0
       rw [(hz P).eq_of_src (J.map f) 0, Functor.map_zero, comp_zero]
     let g := KernelFork.IsLimit.lift' (hk N) f hzero
-    exact ⟨g.1, g.2⟩
+    exact ⟨g.val, g.property⟩
   let a0 := kernelAdjunction R H (H ⋙ L) k eH hf
   have : (H ⋙ L).Additive := a0.right_adjoint_additive
   exact ⟨inferInstance, a0, eH, rfl, kernelAdjunction_counit _ _ _ _ _ _⟩

@@ -95,7 +95,7 @@ lemma continuousMapConstRingHom_hom_comp_padicIntegersRingObjToSubfieldRingObj :
   rw [← MonObj.Γ.map_hom]
   exact congrArg MonObj.Γ.hom (Sheaf.Γ_map_ringHomΓSheafCompose _
     (Profinite.continuousMapRingSheafMap (PadicAlgCl.integers ℓ E).subtype
-      continuous_subtype_val) (Profinite.continuousMapConstSectionRingHom _) (fun _ _ ↦ rfl)
+      continuous_subtypeVal) (Profinite.continuousMapConstSectionRingHom _) (fun _ _ ↦ rfl)
       (Profinite.continuousMapConstSectionRingHom _) (fun _ _ ↦ rfl) (r := ϖ) (r' := (ϖ : E))
       fun _ ↦ rfl)
 

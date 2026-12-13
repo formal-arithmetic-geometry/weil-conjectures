@@ -109,7 +109,7 @@ private theorem depth_free_ge {R : Type u} [CommRing R] [IsLocalRing R]
       refine ⟨rs, ?_, hm, rfl⟩
       apply RingTheory.Sequence.IsRegular.of_isWeaklyRegular_of_mem_maximalIdeal (ι → R) hm
       exact (RingTheory.Sequence.isWeaklyRegular_map_algebraMap_iff
-        (ι → R) (ι → R) rs).mp (hr.1.of_flat (S := ι → R))
+        (ι → R) (ι → R) rs).mp (hr.toIsWeaklyRegular.of_flat (S := ι → R))
 
 private theorem depth_kernel_ge {R : Type u} [CommRing R]
     [IsNoetherianRing R] [IsLocalRing R]

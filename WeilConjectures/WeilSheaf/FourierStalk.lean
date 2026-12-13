@@ -255,10 +255,10 @@ theorem nonempty_equiv_stalk_homologySheaf_fourierTransform_rationalPoint
     (Spec (CommRingCat.of k₀) ↘ Spec (CommRingCat.of k₀)) (𝟙 _) (Category.id_comp _)
     (IsLocalRing.closedPoint k₀)
   let y : (Spec (CommRingCat.of k₀)).finitePoints := ⟨_, hy⟩
-  have hdy : (Spec (CommRingCat.of k₀) ↘ Spec (CommRingCat.of k₀)).degreeOver y.1 = 1 :=
+  have hdy : (Spec (CommRingCat.of k₀) ↘ Spec (CommRingCat.of k₀)).degreeOver y.val = 1 :=
     Scheme.Hom.degreeOver_eq_one_of_comp_eq_id _ (𝟙 _) (Category.id_comp _) _
   have hdx : (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).degreeOver
-      (affineLine.rationalPoint k₀ a).1 = 1 :=
+      (affineLine.rationalPoint k₀ a).val = 1 :=
     Scheme.Hom.degreeOver_eq_one_of_comp_eq_id _ p (affineLine.rationalPointHom_comp_over a) _
   obtain ⟨e₁⟩ := WeilSheaf.nonempty_equiv_stalk_upperStar p
     ((WeilComplex.homologySheaf r).obj ((fourierTransform ψ).obj K)) y

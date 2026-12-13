@@ -105,7 +105,7 @@ instance isInvertibleData_ofIso {M N : SheafOfModules.{u} R} (q : M.LocalGenerat
 instance IsInvertibleData.shrink {M : SheafOfModules.{u} R} (q : M.LocalGeneratorsData)
     [q.IsInvertibleData] : q.shrink.IsInvertibleData where
   __ := (inferInstance : q.shrink.IsLocallyFreeData)
-  nonempty_unique i := IsInvertibleData.nonempty_unique (q := q) i.2.choose
+  nonempty_unique i := IsInvertibleData.nonempty_unique (q := q) i.property.choose
 
 end LocalGeneratorsData
 

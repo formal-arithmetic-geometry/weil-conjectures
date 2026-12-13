@@ -126,23 +126,23 @@ theorem ideal_power_torsionFree_section_lifting
   obtain ⟨S, hfin, hcover⟩ :=
     isCompact_and_isOpen_iff_finite_and_eq_biUnion_affineOpens.mp
       ⟨isCompact_univ (X := X), isOpen_univ⟩
-  have hcover' : (⨆ V : S, V.1.1) = ⊤ := by
+  have hcover' : (⨆ V : S, V.val.val) = ⊤ := by
     ext x
     simpa using (Set.ext_iff.mp hcover x).symm
   have := hfin.to_subtype
   let := Fintype.ofFinite S
   have hlift (V : S) := ideal_power_quotient_affine_lifting_section
     ι F U one hU hone (fun _ ↦ Z) (fun _ ↦ a) (fun _ ↦ hmono)
-    (fun _ ↦ hqc) hann hquot V.1 s
+    (fun _ ↦ hqc) hann hquot V.val s
   choose k φ hφ using hlift
   have : IsIso (Limits.cokernel.π a) := by dsimp [a]; infer_instance
   let p : Limits.cokernel a ⟶ F := inv (Limits.cokernel.π a)
   have hπp : Limits.cokernel.π a ≫ p = 𝟙 F := IsIso.hom_inv_id _
   let n := Finset.univ.sup k
   have hkn (V : S) : k V ≤ n := Finset.le_sup (Finset.mem_univ V)
-  let α (V : S) : ((idealSheafPower ι n).1).over V.1.1 ⟶ F.over V.1.1 :=
-    (r (k V) n (hkn V)).over V.1.1 ≫ φ V ≫ p.over V.1.1
-  have hα (V : S) (W : X.Opens) (hWU : W ≤ U) (hWV : W ≤ V.1.1) :
+  let α (V : S) : ((idealSheafPower ι n).1).over V.val.val ⟶ F.over V.val.val :=
+    (r (k V) n (hkn V)).over V.val.val ≫ φ V ≫ p.over V.val.val
+  have hα (V : S) (W : X.Opens) (hWU : W ≤ U) (hWV : W ≤ V.val.val) :
       (α V).val.app (op (Over.mk (homOfLE hWV)))
           (((idealSheafPower ι n).1).presheaf.map (homOfLE hWU).op (one n)) =
         F.presheaf.map (homOfLE hWU).op s := by
@@ -152,7 +152,7 @@ theorem ideal_power_torsionFree_section_lifting
     change (Limits.cokernel.π a ≫ p).app W _ = _
     rw [hπp]
     rfl
-  have hagree (V V' : S) (W : X.Opens) (hWV : W ≤ V.1.1) (hWV' : W ≤ V'.1.1) :
+  have hagree (V V' : S) (W : X.Opens) (hWV : W ≤ V.val.val) (hWV' : W ≤ V'.val.val) :
       (α V).val.app (op (Over.mk (homOfLE hWV))) =
         (α V').val.app (op (Over.mk (homOfLE hWV'))) := by
     ext b
@@ -171,7 +171,7 @@ theorem ideal_power_torsionFree_section_lifting
       apply power_injective ι n T
       rw [Modules.Hom.app_smul, honeT]
       exact (mul_one c).symm
-    have nat (V : S) (hWV : W ≤ V.1.1) :
+    have nat (V : S) (hWV : W ≤ V.val.val) :
         F.presheaf.map j.op ((α V).val.app (op (Over.mk (homOfLE hWV))) b) =
           (α V).val.app (op (Over.mk (homOfLE (inf_le_left.trans hWV)))) bT := by
       exact (PresheafOfModules.naturality_apply (α V).val
@@ -183,10 +183,10 @@ theorem ideal_power_torsionFree_section_lifting
     erw [nat V hWV, nat V' hWV', hbT, map_smul, map_smul,
       hα V T inf_le_right, hα V' T inf_le_right]
   obtain ⟨ψ, hψ, _⟩ := (glue_sheaves_of_modules X.toRingedSpace S
-    (fun V ↦ V.1.1) hcover').1 _ _ α hagree
+    (fun V ↦ V.val.val) hcover').1 _ _ α hagree
   refine ⟨n, ψ, ?_⟩
   let T : TopCat.Sheaf Ab X := ⟨F.presheaf, F.isSheaf⟩
-  apply T.eq_of_locally_eq' (fun V : S ↦ U ⊓ V.1.1) U
+  apply T.eq_of_locally_eq' (fun V : S ↦ U ⊓ V.val.val) U
     (fun V ↦ homOfLE inf_le_left)
     (by simp only [← inf_iSup_eq, hcover', inf_top_eq, le_refl])
   intro V
@@ -194,8 +194,8 @@ theorem ideal_power_torsionFree_section_lifting
     F.presheaf.map (homOfLE inf_le_left).op s
   erw [← PresheafOfModules.naturality_apply ψ.val]
   have he := congrArg (fun f ↦ f.val.app
-    (op (Over.mk (homOfLE (inf_le_right : U ⊓ V.1.1 ≤ V.1.1))))) (hψ V)
-  change (ψ.over V.1.1).val.app (op (Over.mk (homOfLE inf_le_right))) _ = _
+    (op (Over.mk (homOfLE (inf_le_right : U ⊓ V.val.val ≤ V.val.val))))) (hψ V)
+  change (ψ.over V.val.val).val.app (op (Over.mk (homOfLE inf_le_right))) _ = _
   rw [he]
   exact hα V _ inf_le_left inf_le_right
 

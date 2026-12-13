@@ -90,12 +90,12 @@ private theorem freeSheaf_mono (T : Scheme.{u}) (X : DiagonalAb T) (m : ℕ) (hm
     apply (NatTrans.mono_iff_mono_app _).2
     intro U
     apply (AddCommGrpCat.mono_iff_injective _).2
-    change Function.Injective (fun a : FreeAbelianGroup (X.obj.obj U) ↦ m • a)
+    change Function.Injective (fun a : FreeAddCommGroup (X.obj.obj U) ↦ m • a)
     intro a b hab
-    apply (FreeAbelianGroup.equivFinsupp _).injective
+    apply (FreeAddCommGroup.equivFinsupp _).injective
     exact nsmul_right_injective hm
       (by simpa only [map_nsmul] using
-        congrArg (FreeAbelianGroup.equivFinsupp (X.obj.obj U)) hab)
+        congrArg (FreeAddCommGroup.equivFinsupp (X.obj.obj U)) hab)
   let F := presheafToSheaf (Scheme.ProEt.topology T) AddCommGrpCat.{u + 1}
   have hmono := F.map_mono (m • 𝟙 A)
   have hmap : F.map (m • 𝟙 A) = m • 𝟙 (F.obj A) :=
@@ -156,7 +156,7 @@ private theorem coverπF_comm (T : Scheme.{u}) (K : CochainComplex (Ab T) ℤ) (
   · simp [coverD, Category.assoc]
 
 private def coverπ (T : Scheme.{u}) (K : CochainComplex (Ab T) ℤ) : cover T K ⟶ K :=
-  CochainComplex.ofHom (coverπF T K) (coverπF_comm T K)
+  CochainComplex.ofHom (coverπF T K) fun i ↦ (coverπF_comm T K i).symm
 
 private theorem coverπ_epi (T : Scheme.{u}) (K : CochainComplex (Ab T) ℤ) :
     Epi (coverπ T K) := by

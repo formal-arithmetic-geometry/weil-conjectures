@@ -248,7 +248,7 @@ theorem exists_mem_and_comp_eq_of_subsingleton_image {X Y Z : Scheme.{u}}
   have hjV : Set.range (j ≫ g) ⊆ V := by
     rintro _ ⟨w, rfl⟩
     by_contra hw
-    refine hUC (pullback.snd fX fU w).2 ⟨j w, hw, ?_⟩
+    refine hUC (pullback.snd fX fU w).property ⟨j w, hw, ?_⟩
     rw [← Scheme.Hom.comp_apply, hj, Scheme.Hom.comp_apply]
     rfl
   let φ : pullback fX fU ⟶ V := IsOpenImmersion.lift V.ι (j ≫ g) (by simpa using hjV)

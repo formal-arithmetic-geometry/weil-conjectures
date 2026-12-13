@@ -261,15 +261,15 @@ lemma isOpen_rightStab_comp_mul {A : Type*} {f : G → A} (hf : IsOpen (rightSta
 /-- Right translation by `g` on smooth functions. -/
 @[simps]
 def translate (g : G) : smoothFunctions G A →+ smoothFunctions G A where
-  toFun f := ⟨fun x ↦ f.1 (x * g), isOpen_rightStab_comp_mul f.2 g⟩
+  toFun f := ⟨fun x ↦ f.val (x * g), isOpen_rightStab_comp_mul f.property g⟩
   map_zero' := rfl
   map_add' _ _ := rfl
 
 /-- Postcomposition with an additive map on smooth functions. -/
 @[simps]
 def smoothFunctionsMap (φ : A →+ B) : smoothFunctions G A →+ smoothFunctions G B where
-  toFun f := ⟨fun x ↦ φ (f.1 x), Subgroup.isOpen_mono (H₁ := rightStab G f.1)
-    (fun g hg x ↦ by simp [(mem_rightStab.1 hg) x]) f.2⟩
+  toFun f := ⟨fun x ↦ φ (f.val x), Subgroup.isOpen_mono (H₁ := rightStab G f.val)
+    (fun g hg x ↦ by simp [(mem_rightStab.1 hg) x]) f.property⟩
   map_zero' := by ext; simp
   map_add' _ _ := by ext; simp
 
@@ -288,7 +288,7 @@ def coind₁Action (A : AddCommGrpCat.{max u w}) : Action AddCommGrpCat.{max u w
         simp [End.mul_asHom, mul_assoc]) }
 
 lemma coind₁Action_stabilizer (A : AddCommGrpCat.{max u w}) (f : (coind₁Action G A).V) :
-    (coind₁Action G A).stabilizer f = rightStab G f.1 := by
+    (coind₁Action G A).stabilizer f = rightStab G f.val := by
   ext g
   simp only [mem_stabilizer, mem_rightStab]
   change (translate g f = f) ↔ _
@@ -300,7 +300,7 @@ variable (G) in
 def coind₁Obj (A : AddCommGrpCat.{max u w}) : DiscreteModule.{w} G :=
   ⟨coind₁Action G A, fun f ↦ by
     rw [coind₁Action_stabilizer]
-    exact f.2⟩
+    exact f.property⟩
 
 variable (G) in
 /-- The coinduction functor from abelian groups to discrete `G`-modules, `A ↦ C^sm(G, A)`. It is
@@ -330,20 +330,20 @@ def coind₁Lift {X : DiscreteModule.{w} G} {A : AddCommGrpCat.{max u w}} (φ : 
 @[simp]
 lemma coind₁Lift_apply {X : DiscreteModule.{w} G} {A : AddCommGrpCat.{max u w}}
     (φ : X.obj.V ⟶ A) (x : X.obj.V) (g : G) :
-    ((coind₁Lift φ).hom.hom.hom x).1 g = φ.hom ((X.obj.ρ g).asHom.hom x) :=
+    ((coind₁Lift φ).hom.hom.hom x).val g = φ.hom ((X.obj.ρ g).asHom.hom x) :=
   rfl
 
 variable (G) in
 /-- Evaluation at `1` on smooth functions. -/
 def eval₁ (A : AddCommGrpCat.{max u w}) : ((coind₁ G).obj A).obj.V ⟶ A :=
   AddCommGrpCat.ofHom
-    { toFun f := f.1 1
+    { toFun f := f.val 1
       map_zero' := rfl
       map_add' _ _ := rfl }
 
 @[simp]
 lemma eval₁_apply (A : AddCommGrpCat.{max u w}) (f : ((coind₁ G).obj A).obj.V) :
-    (eval₁ G A).hom f = f.1 1 :=
+    (eval₁ G A).hom f = f.val 1 :=
   rfl
 
 variable (G) in
@@ -360,9 +360,9 @@ def coind₁Adjunction : forget₂Ab.{w} G ⊣ coind₁ G :=
           right_inv F := by
             ext x
             refine Subtype.ext (funext fun g ↦ ?_)
-            change ((F.hom.hom.hom ((X.obj.ρ g).asHom.hom x))).1 1 = (F.hom.hom.hom x).1 g
+            change ((F.hom.hom.hom ((X.obj.ρ g).asHom.hom x))).val 1 = (F.hom.hom.hom x).val g
             rw [hom_comm_apply]
-            change (F.hom.hom.hom x).1 (1 * g) = _
+            change (F.hom.hom.hom x).val (1 * g) = _
             rw [one_mul] }
       homEquiv_naturality_left_symm f g := rfl
       homEquiv_naturality_right f g := rfl }
@@ -374,7 +374,7 @@ lemma surjective_smoothFunctionsMap {A B : Type*} [AddCommGroup A] [AddCommGroup
     (φ : A →+ B) (hφ : Function.Surjective φ) :
     Function.Surjective (smoothFunctionsMap (G := G) φ) := by
   intro f
-  let U : Subgroup G := rightStab G f.1
+  let U : Subgroup G := rightStab G f.val
   let rep : G → G := fun x ↦ Quotient.out (QuotientGroup.mk x : G ⧸ U)
   have hrep (x : G) : x⁻¹ * rep x ∈ U :=
     QuotientGroup.leftRel_apply.1
@@ -383,8 +383,8 @@ lemma surjective_smoothFunctionsMap {A B : Type*} [AddCommGroup A] [AddCommGroup
     simp only [rep]
     congr 1
     exact QuotientGroup.eq.2 (by simpa using hu)
-  refine ⟨⟨fun x ↦ Function.surjInv hφ (f.1 (rep x)), Subgroup.isOpen_mono (H₁ := U)
-    (fun u hu x ↦ by simp only; rw [hrep' x u hu]) f.2⟩, ?_⟩
+  refine ⟨⟨fun x ↦ Function.surjInv hφ (f.val (rep x)), Subgroup.isOpen_mono (H₁ := U)
+    (fun u hu x ↦ by simp only; rw [hrep' x u hu]) f.property⟩, ?_⟩
   refine Subtype.ext (funext fun x ↦ ?_)
   simp only [smoothFunctionsMap_apply_coe, Function.surjInv_eq]
   have := mem_rightStab.1 (hrep x) x
@@ -448,7 +448,7 @@ def invariants : DiscreteModule.{w} G ⥤ AddCommGrpCat.{max u w} where
   obj M := AddCommGrpCat.of (invariantsSubgroup M)
   map {M N} f := AddCommGrpCat.ofHom
     ((f.hom.hom.hom.comp (invariantsSubgroup M).subtype).codRestrict _ fun x g ↦ by
-      simp [← hom_comm_apply, x.2 g])
+      simp [← hom_comm_apply, x.property g])
 
 variable (G) in
 /-- The trivial discrete `G`-module `ℤ`. -/
@@ -461,10 +461,10 @@ def homIntTrivialEquiv : (intTrivial G ⟶ M) ≃+ (invariants G).obj M where
     rw [← hom_comm_apply]
     rfl⟩
   invFun x := ObjectProperty.homMk
-    { hom := AddCommGrpCat.ofHom ((zmultiplesHom _ x.1).comp AddEquiv.ulift.toAddMonoidHom)
+    { hom := AddCommGrpCat.ofHom ((zmultiplesHom _ x.val).comp AddEquiv.ulift.toAddMonoidHom)
       comm g := AddCommGrpCat.ext fun n ↦ by
-        change n.down • x.1 = (M.obj.ρ g).asHom.hom (n.down • x.1)
-        rw [map_zsmul, x.2 g] }
+        change n.down • x.val = (M.obj.ρ g).asHom.hom (n.down • x.val)
+        rw [map_zsmul, x.property g] }
   left_inv f := by
     ext x
     change x.down • f.hom.hom.hom (ULift.up 1) = f.hom.hom.hom x
@@ -474,7 +474,7 @@ def homIntTrivialEquiv : (intTrivial G ⟶ M) ≃+ (invariants G).obj M where
     exact ULift.ext (by simp)
   right_inv x := by
     refine Subtype.ext ?_
-    change (1 : ℤ) • x.1 = x.1
+    change (1 : ℤ) • x.val = x.val
     simp
   map_add' _ _ := rfl
 

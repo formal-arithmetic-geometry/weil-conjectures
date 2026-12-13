@@ -43,9 +43,9 @@ private theorem finite_germ_representatives
   let O : Finset Φ.fiber.Elements := (Set.finite_range X).toFinset
   obtain ⟨W, hW⟩ := IsCofiltered.inf_objs_exists O
   let f : ∀ i, W ⟶ X i := fun i ↦ (hW (by simp [O])).some
-  refine ⟨W.1, W.2, fun i ↦ G.obj.map (f i).1.op (σ i), fun i ↦ ?_⟩
-  exact (ConcreteCategory.congr_hom (Φ.toPresheafFiber_w (f i).1 W.2 G.obj) (σ i)).trans
-    ((congrArg (fun a ↦ Φ.toPresheafFiber (U i) a G.obj (σ i)) (f i).2).trans (hσ i))
+  refine ⟨W.obj, W.val, fun i ↦ G.obj.map (f i).hom.op (σ i), fun i ↦ ?_⟩
+  exact (ConcreteCategory.congr_hom (Φ.toPresheafFiber_w (f i).hom W.val G.obj) (σ i)).trans
+    ((congrArg (fun a ↦ Φ.toPresheafFiber (U i) a G.obj (σ i)) (f i).map_val).trans (hσ i))
 
 private theorem finite_germ_relations
     {S : Scheme.{u}} {Λ : Type (u + 1)} [CommRing Λ]

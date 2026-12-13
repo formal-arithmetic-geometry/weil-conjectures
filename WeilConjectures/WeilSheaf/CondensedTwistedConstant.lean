@@ -317,6 +317,43 @@ lemma upperStarComp'_hom_app_map_upperStarIsoLocalizationRestriction
   NatTrans.congr_app (upperStarComp'_hom_comp_upperStarIsoLocalizationRestriction
     Ab.{u + 1} s q inferInstance inferInstance q hs.symm inferInstance) M
 
+omit [Finite Γ] in
+/-- `upperStarComp'_hom_app_map_upperStarIsoLocalizationRestriction` for the endomorphisms
+`ρ σ`, for equations `hρ' σ : q = ρ σ ≫ q` and with the instances passed as the instance
+variables: in this form it is the compatibility hypothesis of
+`CategoryTheory.Adjunction.isLimitFanGaloisComponentOfIso` used in
+`AlgebraicGeometry.ProEtale.isLimitFanUpperStarGaloisComponentOfEq` up to beta-reduction. -/
+lemma upperStarComp'_hom_app_map_upperStarIsoLocalizationRestriction_family
+    (hρ' : ∀ σ, q = ρ σ ≫ q) (σ : Γ) (M : Sheaf (ProEt.topology X) Ab.{u + 1}) :
+    (upperStarComp' Ab.{u + 1} (ρ σ) q q (hρ' σ)).symm.inv.app M ≫
+        (ρ σ)^*[Ab.{u + 1}].map
+          ((upperStarIsoLocalizationRestriction Ab.{u + 1} q ‹_›).hom.app M) ≫
+        (upperStarIsoLocalizationRestriction Ab.{u + 1} (ρ σ) (‹∀ σ, WeaklyEtale (ρ σ)› σ)).hom.app
+          ((localizationRestriction Ab.{u + 1} q ‹_›).obj M) =
+      (upperStarIsoLocalizationRestriction Ab.{u + 1} q ‹_›).hom.app M ≫
+        (localizationRestrictionComp Ab.{u + 1} (ρ σ) q (‹∀ σ, WeaklyEtale (ρ σ)› σ) ‹_› q
+          (hρ' σ) ‹_›).hom.app M :=
+  NatTrans.congr_app (upperStarComp'_hom_comp_upperStarIsoLocalizationRestriction Ab.{u + 1}
+    (ρ σ) q (‹∀ σ, WeaklyEtale (ρ σ)› σ) ‹_› q (hρ' σ) ‹_›) M
+
+/-- `AlgebraicGeometry.ProEtale.isLimitFanUpperStarGaloisComponent` for given equations
+`hρ' σ : q = ρ σ ≫ q`. Taking them as a variable keeps the auxiliary proofs out of the
+compatibility hypothesis, whose kernel check would otherwise compare them under the composites. -/
+noncomputable def isLimitFanUpperStarGaloisComponentOfEq (hρ' : ∀ σ, q = ρ σ ≫ q)
+    (hgal : IsGaloisAction q ρ) (hfree : IsFreeAction ρ) (G : Sheaf (ProEt.topology Y) Ab.{u + 1}) :
+    IsLimit (Fan.mk ((q)^*[Ab.{u + 1}].obj ((q)_*[Ab.{u + 1}].obj G)) fun σ ↦
+      (upperStarLowerStarAdjunction Ab.{u + 1} q).galoisComponent (fun σ ↦ (ρ σ)^*[Ab.{u + 1}])
+        (fun σ ↦ (upperStarComp' Ab.{u + 1} (ρ σ) q q (hρ' σ)).symm) σ G) :=
+  (upperStarLowerStarAdjunction Ab.{u + 1} q).isLimitFanGaloisComponentOfIso
+    (localizationRestrictionLowerStarAdjunction Ab.{u + 1} q ‹_›)
+    (upperStarIsoLocalizationRestriction Ab.{u + 1} q ‹_›)
+    (fun N ↦ Adjunction.leftAdjointUniq_hom_app_counit _ _ N)
+    (fun σ ↦ upperStarIsoLocalizationRestriction Ab.{u + 1} (ρ σ) (‹∀ σ, WeaklyEtale (ρ σ)› σ))
+    (fun σ ↦ (localizationRestrictionComp Ab.{u + 1} (ρ σ) q (‹∀ σ, WeaklyEtale (ρ σ)› σ) ‹_› q
+      (hρ' σ) ‹_›).hom)
+    (upperStarComp'_hom_app_map_upperStarIsoLocalizationRestriction_family q hρ')
+    G (isLimitFanGaloisComponentRestriction Ab.{u + 1} q hρ hgal hfree G)
+
 /-- **Sections of a pushforward along a free Galois covering**: for a free Galois action `ρ` of a
 finite `Γ` on `q : Y ⟶ X` by weakly étale endomorphisms over `X`, the Galois components
 `q^* q_* G ⟶ (ρ σ)^* G` of abelian sheaves form a limit fan, i.e. `q^* q_* G ≅ ∏_σ (ρ σ)^* G`. -/
@@ -325,15 +362,7 @@ noncomputable def isLimitFanUpperStarGaloisComponent (hgal : IsGaloisAction q ρ
     IsLimit (Fan.mk ((q)^*[Ab.{u + 1}].obj ((q)_*[Ab.{u + 1}].obj G)) fun σ ↦
       (upperStarLowerStarAdjunction Ab.{u + 1} q).galoisComponent (fun σ ↦ (ρ σ)^*[Ab.{u + 1}])
         (fun σ ↦ (upperStarComp' Ab.{u + 1} (ρ σ) q q (hρ σ).symm).symm) σ G) :=
-  (upperStarLowerStarAdjunction Ab.{u + 1} q).isLimitFanGaloisComponentOfIso
-    (localizationRestrictionLowerStarAdjunction Ab.{u + 1} q inferInstance)
-    (upperStarIsoLocalizationRestriction Ab.{u + 1} q inferInstance)
-    (fun N ↦ Adjunction.leftAdjointUniq_hom_app_counit _ _ N)
-    (fun σ ↦ upperStarIsoLocalizationRestriction Ab.{u + 1} (ρ σ) inferInstance)
-    (fun σ ↦ (localizationRestrictionComp Ab.{u + 1} (ρ σ) q inferInstance inferInstance q
-      (hρ σ).symm inferInstance).hom)
-    (fun σ M ↦ upperStarComp'_hom_app_map_upperStarIsoLocalizationRestriction q (ρ σ) (hρ σ) M)
-    G (isLimitFanGaloisComponentRestriction Ab.{u + 1} q hρ hgal hfree G)
+  isLimitFanUpperStarGaloisComponentOfEq q hρ (fun σ ↦ (hρ σ).symm) hgal hfree G
 
 end AlgebraicGeometry.ProEtale
 
@@ -356,6 +385,21 @@ lemma upperStarForgetIso_hom_app_map_upperStarCongr_inv_app {f g : Y ⟶ X} (h :
 
 variable (q : Y ⟶ X) {s : Y ⟶ Y} (hs : s ≫ q = q)
 
+/-- `upperStarForgetIso_hom_app_map_upperStarComp_symm_trans_inv_app` for a factorisation
+`s ≫ q = t` of an arbitrary `t`, which can be substituted away. -/
+private lemma upperStarForgetIso_hom_app_map_upperStarComp_symm_trans_inv_app_of_eq {t : Y ⟶ X}
+    (ht : s ≫ q = t) (M : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) (condensedRingObj Λ X)) :
+    (upperStarForgetIso Λ t).hom.app M ≫
+        (Mod.forget _).map (((upperStarComp Λ s q).symm ≪≫ upperStarCongr Λ ht).inv.app M) =
+      (ProEtale.upperStarComp' Ab.{u + 1} s q t ht.symm).symm.inv.app ((Mod.forget _).obj M) ≫
+        (s)^*[Ab.{u + 1}].map ((upperStarForgetIso Λ q).hom.app M) ≫
+        (upperStarForgetIso Λ s).hom.app ((q)^*⟦Λ⟧.obj M) := by
+  subst ht
+  simp only [Iso.trans_inv, Iso.symm_inv, NatTrans.comp_app, Functor.map_comp, Category.assoc,
+    ProEtale.upperStarComp', Iso.trans_hom]
+  rw [reassoc_of% (upperStarForgetIso_hom_app_map_upperStarCongr_inv_app Λ rfl M),
+    upperStarComp_hom_app_upperStarForgetIso]
+
 /-- The identifications `upperStarForgetIso` are compatible with the canonical isomorphisms
 `s^* q^* ≅ (s ≫ q)^* = q^*` for `s ≫ q = q`. -/
 lemma upperStarForgetIso_hom_app_map_upperStarComp_symm_trans_inv_app
@@ -364,11 +408,8 @@ lemma upperStarForgetIso_hom_app_map_upperStarComp_symm_trans_inv_app
         (Mod.forget _).map (((upperStarComp Λ s q).symm ≪≫ upperStarCongr Λ hs).inv.app M) =
       (ProEtale.upperStarComp' Ab.{u + 1} s q q hs.symm).symm.inv.app ((Mod.forget _).obj M) ≫
         (s)^*[Ab.{u + 1}].map ((upperStarForgetIso Λ q).hom.app M) ≫
-        (upperStarForgetIso Λ s).hom.app ((q)^*⟦Λ⟧.obj M) := by
-  simp only [Iso.trans_inv, Iso.symm_inv, NatTrans.comp_app, Functor.map_comp, Category.assoc,
-    ProEtale.upperStarComp', Iso.trans_hom]
-  rw [reassoc_of% (upperStarForgetIso_hom_app_map_upperStarCongr_inv_app Λ hs M),
-    upperStarComp_hom_app_upperStarForgetIso]
+        (upperStarForgetIso Λ s).hom.app ((q)^*⟦Λ⟧.obj M) :=
+  upperStarForgetIso_hom_app_map_upperStarComp_symm_trans_inv_app_of_eq Λ q hs M
 
 variable {q} {Γ : Type u} {ρ : Γ → (Y ⟶ Y)} (hρ : ∀ σ, ρ σ ≫ q = q)
 

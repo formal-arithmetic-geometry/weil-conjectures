@@ -58,15 +58,15 @@ theorem exists_ringAdjoint_of_homogeneousFormula {X Z X' Z' : Scheme.{u}}
     (A : Presentation i) (A' : Presentation i')
     (q : A'.algebra.toModule ⟶ (pushforward f).obj A.algebra.toModule)
     (hq : ∀ (U : X.affineOpens) (U' : X'.affineOpens)
-      (H : U.1 ≤ g ⁻¹ᵁ U'.1) (Hf : i ⁻¹ᵁ U.1 ≤ f ⁻¹ᵁ (i' ⁻¹ᵁ U'.1))
-      (n : ℕ) (a : (power i' n).val.obj (op U'.1)),
-      ∃ b : (power i n).val.obj (op U.1),
-        (powerInclusion i n).app U.1 b =
-          g.appLE U'.1 U.1 H ((powerInclusion i' n).app U'.1 a) ∧
+      (H : U.val ≤ g ⁻¹ᵁ U'.val) (Hf : i ⁻¹ᵁ U.val ≤ f ⁻¹ᵁ (i' ⁻¹ᵁ U'.val))
+      (n : ℕ) (a : (power i' n).val.obj (op U'.val)),
+      ∃ b : (power i n).val.obj (op U.val),
+        (powerInclusion i n).app U.val b =
+          g.appLE U'.val U.val H ((powerInclusion i' n).app U'.val a) ∧
         A.algebra.right.obj.map (homOfLE Hf).op
-          (q.val.app (op (i' ⁻¹ᵁ U'.1))
-            (homogeneousClass i' A'.algebra A'.inclusion n U'.1 a)) =
-          homogeneousClass i A.algebra A.inclusion n U.1 b) :
+          (q.val.app (op (i' ⁻¹ᵁ U'.val))
+            (homogeneousClass i' A'.algebra A'.inclusion n U'.val a)) =
+          homogeneousClass i A.algebra A.inclusion n U.val b) :
     ∃ ρ : A'.algebra.right ⟶
         (TopCat.Sheaf.pushforward CommRingCat.{u} f.base).obj A.algebra.right,
       (A'.algebra.hom ≫ ρ =
@@ -78,13 +78,13 @@ theorem exists_ringAdjoint_of_homogeneousFormula {X Z X' Z' : Scheme.{u}}
   let S := sectionMap f A'.algebra A.algebra q
   have laws (V : Z'.Opens) : S V 1 = 1 ∧ ∀ a b, S V (a * b) = S V a * S V b := by
     let Charts := {p : X.affineOpens × X'.affineOpens //
-      i' ⁻¹ᵁ p.2.1 ≤ V ∧ p.1.1 ≤ g ⁻¹ᵁ p.2.1}
-    let W (t : Charts) := i ⁻¹ᵁ t.1.1.1
-    have Hf (t : Charts) : W t ≤ f ⁻¹ᵁ (i' ⁻¹ᵁ t.1.2.1) := by
-      change W t ≤ (f ≫ i') ⁻¹ᵁ t.1.2.1
+      i' ⁻¹ᵁ p.2.val ≤ V ∧ p.1.val ≤ g ⁻¹ᵁ p.2.val}
+    let W (t : Charts) := i ⁻¹ᵁ t.val.1.val
+    have Hf (t : Charts) : W t ≤ f ⁻¹ᵁ (i' ⁻¹ᵁ t.val.2.val) := by
+      change W t ≤ (f ≫ i') ⁻¹ᵁ t.val.2.val
       rw [← h]
-      exact i.preimage_mono t.2.2
-    have HW (t : Charts) : W t ≤ f ⁻¹ᵁ V := (Hf t).trans (f.preimage_mono t.2.1)
+      exact i.preimage_mono t.property.2
+    have HW (t : Charts) : W t ≤ f ⁻¹ᵁ V := (Hf t).trans (f.preimage_mono t.property.1)
     have cover : f ⁻¹ᵁ V ≤ ⨆ t, W t := by
       intro z hz
       obtain ⟨O, hO, hOV⟩ := i'.isClosedEmbedding.isInducing.isOpen_iff.mp V.isOpen
@@ -104,25 +104,25 @@ theorem exists_ringAdjoint_of_homogeneousFormula {X Z X' Z' : Scheme.{u}}
         exact hU'O hx
       exact TopologicalSpace.Opens.mem_iSup.mpr
         ⟨⟨(⟨U, hU⟩, ⟨U', hU'⟩), hU'V, hUU'⟩, hzU⟩
-    let F (t : Charts) : A'.algebra.right.obj.obj (op (i' ⁻¹ᵁ t.1.2.1)) →+
+    let F (t : Charts) : A'.algebra.right.obj.obj (op (i' ⁻¹ᵁ t.val.2.val)) →+
         A.algebra.right.obj.obj (op (W t)) :=
       (A.algebra.right.obj.map (homOfLE (Hf t)).op).hom.toAddMonoidHom.comp
-        (S (i' ⁻¹ᵁ t.1.2.1))
+        (S (i' ⁻¹ᵁ t.val.2.val))
     have hF (t : Charts) : F t 1 = 1 ∧ ∀ a b, F t (a * b) = F t a * F t b := by
-      apply homogeneous_preserves_ringOperations i i' A A' t.1.1 t.1.2
-        (g.appLE t.1.2.1 t.1.1.1 t.2.2).hom (F t)
+      apply homogeneous_preserves_ringOperations i i' A A' t.val.1 t.val.2
+        (g.appLE t.val.2.val t.val.1.val t.property.2).hom (F t)
       intro n a
       dsimp only [F, S]
       unfold sectionMap
-      exact hq t.1.1 t.1.2 t.2.2 (Hf t) n a
+      exact hq t.val.1 t.val.2 t.property.2 (Hf t) n a
     have hres (t : Charts) (a : A'.algebra.right.obj.obj (op V)) :
         A.algebra.right.obj.map (homOfLE (HW t)).op (S V a) =
-          F t (A'.algebra.right.obj.map (homOfLE t.2.1).op a) := by
+          F t (A'.algebra.right.obj.map (homOfLE t.property.1).op a) := by
       change A.algebra.right.obj.map _ (S V a) =
         A.algebra.right.obj.map _ (S _ (A'.algebra.right.obj.map _ a))
-      rw [show S (i' ⁻¹ᵁ t.1.2.1) (A'.algebra.right.obj.map (homOfLE t.2.1).op a) =
-        A.algebra.right.obj.map (homOfLE (f.preimage_mono t.2.1)).op (S V a) from
-          sectionMap_naturality f A'.algebra A.algebra q _ _ t.2.1 a]
+      rw [show S (i' ⁻¹ᵁ t.val.2.val) (A'.algebra.right.obj.map (homOfLE t.property.1).op a) =
+        A.algebra.right.obj.map (homOfLE (f.preimage_mono t.property.1)).op (S V a) from
+          sectionMap_naturality f A'.algebra A.algebra q _ _ t.property.1 a]
       rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
       rfl
     constructor
@@ -139,7 +139,7 @@ theorem exists_ringAdjoint_of_homogeneousFormula {X Z X' Z' : Scheme.{u}}
         A.algebra.right.obj.map (homOfLE (HW t)).op (S V a * S V b)
       rw [map_mul (A.algebra.right.obj.map (homOfLE (HW t)).op).hom]
       rw [hres t (a * b), hres t a, hres t b]
-      rw [map_mul (A'.algebra.right.obj.map (homOfLE t.2.1).op).hom, (hF t).2]
+      rw [map_mul (A'.algebra.right.obj.map (homOfLE t.property.1).op).hom, (hF t).2]
   let ρ : A'.algebra.right ⟶
       (TopCat.Sheaf.pushforward CommRingCat.{u} f.base).obj A.algebra.right :=
     ⟨{ app := fun V ↦ CommRingCat.ofHom

@@ -878,7 +878,7 @@ private theorem quotientSheafFactor (m n k : ℕ) (hn : n ≤ m) (h : k = m + 1)
   apply RingHom.ext
   rintro ⟨x⟩
   apply ULift.ext
-  induction x using Quotient.inductionOn' with
+  induction x using Quotient.inductionOn with
   | h x => exact (hφ x).symm
 
 /-- The completed inclusion reduces to the specified retained quotient inclusion. -/
@@ -1210,7 +1210,7 @@ theorem completedMap_composition (L : Type u) [Field L] [Algebra ℚ_[l] L]
         integralScalarQuotientMap l E L (j.comp i) n := by
       apply RingHom.ext
       intro x
-      induction x using Quotient.inductionOn' with
+      induction x using Quotient.inductionOn with
       | h x => rfl
     unfold integralScalarQuotientSheafMap
     rw [← Functor.map_comp]

@@ -140,7 +140,7 @@ theorem smooth_of_isRegular {k : Type u} [Field k] [PerfectField k] {X : Scheme.
     let := (φ.comp e).toAlgebra
     have : Algebra.FiniteType k Γ(X, V) := hft
     exact Algebra.Smooth.of_isRegularLocalRing (k := k)
-      (V.2.isRegularLocalRing_localization fun x _ ↦ IsRegular.isRegularLocalRing_stalk x)
+      (V.property.isRegularLocalRing_localization fun x _ ↦ IsRegular.isRegularLocalRing_stalk x)
   have := RingHom.Smooth.comp (RingHom.Smooth.of_bijective he') hψ
   rwa [RingHom.comp_assoc, he, RingHom.comp_id] at this
 

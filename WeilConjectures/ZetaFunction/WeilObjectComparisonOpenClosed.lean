@@ -82,16 +82,16 @@ theorem Scheme.Hom.mem_range_mapFieldPoints_iff_of_isOpenImmersion (j : Y ⟶ X)
     [IsOpenImmersion j] [j.IsOver (Spec (CommRingCat.of k₀))]
     (y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints K) :
     y ∈ Set.range (j.mapFieldPoints K) ↔
-      y.1.base (IsLocalRing.closedPoint K) ∈ Set.range j.base := by
-  refine ⟨fun ⟨u, hu⟩ ↦ ⟨u.1.base (IsLocalRing.closedPoint K), ?_⟩, fun h ↦ ?_⟩
+      y.val.base (IsLocalRing.closedPoint K) ∈ Set.range j.base := by
+  refine ⟨fun ⟨u, hu⟩ ↦ ⟨u.val.base (IsLocalRing.closedPoint K), ?_⟩, fun h ↦ ?_⟩
   · rw [← hu]
     rfl
-  · have hsub : Set.range y.1.base ⊆ Set.range j.base := by
+  · have hsub : Set.range y.val.base ⊆ Set.range j.base := by
       rw [Scheme.range_eq_singleton_closedPoint]
       exact Set.singleton_subset_iff.2 h
-    refine ⟨⟨IsOpenImmersion.lift j y.1 hsub, ?_⟩, Subtype.ext (IsOpenImmersion.lift_fac _ _ _)⟩
+    refine ⟨⟨IsOpenImmersion.lift j y.val hsub, ?_⟩, Subtype.ext (IsOpenImmersion.lift_fac _ _ _)⟩
     rw [← comp_over j (Spec (CommRingCat.of k₀)), ← Category.assoc, IsOpenImmersion.lift_fac,
-      y.2]
+      y.property]
 
 omit [Finite k₀] in
 /-- A rational point of `X` comes from the closed subscheme `i : Z ↪ X` if and only if its image
@@ -100,20 +100,20 @@ theorem Scheme.Hom.mem_range_mapFieldPoints_iff_of_isClosedImmersion (i : Y ⟶ 
     [IsClosedImmersion i] [i.IsOver (Spec (CommRingCat.of k₀))]
     (y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints K) :
     y ∈ Set.range (i.mapFieldPoints K) ↔
-      y.1.base (IsLocalRing.closedPoint K) ∈ Set.range i.base := by
-  refine ⟨fun ⟨u, hu⟩ ↦ ⟨u.1.base (IsLocalRing.closedPoint K), ?_⟩, fun h ↦ ?_⟩
+      y.val.base (IsLocalRing.closedPoint K) ∈ Set.range i.base := by
+  refine ⟨fun ⟨u, hu⟩ ↦ ⟨u.val.base (IsLocalRing.closedPoint K), ?_⟩, fun h ↦ ?_⟩
   · rw [← hu]
     rfl
-  · have hsub : i.ker ≤ y.1.ker := by
+  · have hsub : i.ker ≤ y.val.ker := by
       rw [Scheme.IdealSheafData.le_ker_iff_range_subset_support, Scheme.Hom.support_ker,
         i.isClosedEmbedding.isClosed_range.closure_eq]
       rintro _ ⟨a, rfl⟩
       rw [Subsingleton.elim a (IsLocalRing.closedPoint K)]
       exact h
-    refine ⟨⟨IsClosedImmersion.lift i y.1 hsub, ?_⟩,
+    refine ⟨⟨IsClosedImmersion.lift i y.val hsub, ?_⟩,
       Subtype.ext (IsClosedImmersion.lift_fac _ _ _)⟩
     rw [← comp_over i (Spec (CommRingCat.of k₀)), ← Category.assoc, IsClosedImmersion.lift_fac,
-      y.2]
+      y.property]
 
 variable {U Z : Scheme.{u}} [U.Over (Spec (CommRingCat.of k₀))]
   [Z.Over (Spec (CommRingCat.of k₀))]
@@ -230,8 +230,8 @@ noncomputable def fiberMapFieldPointsEquiv (φ : Y ⟶ X) [φ.IsOver (Spec (Comm
     (y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ (n + 1))) :
     {u // φ.mapFieldPoints _ u = y} ≃
       {x : frobeniusFixedPoints (Iso.refl (overSpec (k₀ := k₀) Y)) (n + 1) //
-        x.1 ≫ (overSpecHom φ).left =
-          (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).1} :=
+        x.val ≫ (overSpecHom φ).left =
+          (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).val} :=
   (fieldPointsEquivFrobeniusFixedPointsRefl (X := overSpec (k₀ := k₀) Y) n).subtypeEquiv fun u ↦
     ⟨fun h ↦ by
       subst h
@@ -256,10 +256,10 @@ theorem weilStalkTraceAlternatingSum_weilLowerShriek_overSpecHom (φ : Y ⟶ X)
     (K' : WeilBoundedConstructible l (Iso.refl (overSpec (k₀ := k₀) Y)).hom) (n : ℕ)
     (y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ (n + 1))) :
     weilStalkTraceAlternatingSum l (n + 1) _
-        (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).2.2
+        (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).property.2
         ((weilLowerShriek l (Iso.refl _) (Iso.refl _) (refl_hom_comp_overSpecHom φ)).obj K') =
       ∑ᶠ u : {u // φ.mapFieldPoints _ u = y}, weilStalkTraceAlternatingSum l (n + 1) _
-        (frobeniusFixedPointsReflOfFieldPoint (X := overSpec Y) n u.1).2.2 K' := by
+        (frobeniusFixedPointsReflOfFieldPoint (X := overSpec Y) n u.val).property.2 K' := by
   classical
   rw [weilShriekTraceFunction l (Iso.refl _) (Iso.refl _) (refl_hom_comp_overSpecHom φ)
     ⟨1, Nat.one_pos, Iso.pow_refl 1⟩ K' (n + 1), ← finsum_eq_sum_of_fintype]
@@ -276,15 +276,15 @@ theorem map_weilStalkTraceAlternatingSum_weilLowerShriek_mapFieldPoints (φ : Y 
     (hK' : ∀ (n : ℕ)
       (u : (Y ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ (n + 1))),
       ι (weilStalkTraceAlternatingSum l (n + 1) _
-        (frobeniusFixedPointsReflOfFieldPoint (X := overSpec Y) n u).2.2 K') =
+        (frobeniusFixedPointsReflOfFieldPoint (X := overSpec Y) n u).property.2 K') =
         ((WeilComplex.upperStar φ).obj K).traceFunction (n + 1) u) (n : ℕ)
     (u : (Y ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ (n + 1))) :
     ι (weilStalkTraceAlternatingSum l (n + 1) _
-        (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n (φ.mapFieldPoints _ u)).2.2
+        (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n (φ.mapFieldPoints _ u)).property.2
         ((weilLowerShriek l (Iso.refl _) (Iso.refl _) (refl_hom_comp_overSpecHom φ)).obj K')) =
       K.traceFunction (n + 1) (φ.mapFieldPoints _ u) := by
   have : Unique {u' // φ.mapFieldPoints _ u' = φ.mapFieldPoints _ u} :=
-    ⟨⟨u, rfl⟩, fun v ↦ Subtype.ext (Scheme.Hom.mapFieldPoints_injective φ v.2)⟩
+    ⟨⟨u, rfl⟩, fun v ↦ Subtype.ext (Scheme.Hom.mapFieldPoints_injective φ v.property)⟩
   rw [weilStalkTraceAlternatingSum_weilLowerShriek_overSpecHom, finsum_unique,
     Unique.default_eq (⟨u, rfl⟩ : {u' // φ.mapFieldPoints _ u' = φ.mapFieldPoints _ u}), hK',
     traceFunction_upperStar]
@@ -296,10 +296,10 @@ theorem weilStalkTraceAlternatingSum_weilLowerShriek_of_notMem_range (φ : Y ⟶
     (y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ (n + 1)))
     (hy : y ∉ Set.range (φ.mapFieldPoints _)) :
     weilStalkTraceAlternatingSum l (n + 1) _
-        (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).2.2
+        (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).property.2
         ((weilLowerShriek l (Iso.refl _) (Iso.refl _) (refl_hom_comp_overSpecHom φ)).obj K') =
       0 := by
-  have : IsEmpty {u // φ.mapFieldPoints _ u = y} := ⟨fun u ↦ hy ⟨u.1, u.2⟩⟩
+  have : IsEmpty {u // φ.mapFieldPoints _ u = y} := ⟨fun u ↦ hy ⟨u.val, u.property⟩⟩
   rw [weilStalkTraceAlternatingSum_weilLowerShriek_overSpecHom, finsum_of_isEmpty]
 
 end LowerShriek

@@ -46,7 +46,7 @@ def etaleOpenFreeSheafSection {X : Scheme.{u}} (U : X.Opens) :
   let s : A.obj.obj (op a) :=
     (toSheafify X.smallEtaleTopology
       (uliftYoneda.{u + 1}.obj (Scheme.Etale.mk U.ι) ⋙ AddCommGrpCat.free)).app
-        (op a) (FreeAbelianGroup.of ⟨t⟩)
+        (op a) (FreeAddCommGroup.of ⟨t⟩)
   exact ((Etale.upperStarIsoLocalizationRestriction AddCommGrpCat.{u + 1} U.ι
     inferInstance).inv.app A).hom.app (op b) s
 

@@ -752,7 +752,7 @@ private theorem integralComparisonLimitToRoos_generic
             (add_zero i) +
           (CochainComplex.mappingCocone.snd (scalarRoosBoundary C.asFunctor)).v i (i - 1)
             (by omega) ≫
-          (CochainComplex.mappingCocone.inr (scalarRoosBoundary C.asFunctor)).1.v
+          (CochainComplex.mappingCocone.inr (scalarRoosBoundary C.asFunctor)).val.v
             (i - 1) i (by omega)) := by
         rw [CochainComplex.mappingCocone.id_X]
       _ = α.f i ≫ 𝟙 _ := by

@@ -76,12 +76,12 @@ private def partitionTransition {S : Profinite.{u}} (E : Over S)
         (FintypeCat.toProfinite.map (partitionMap E i)) ≫
       FintypeCat.toProfinite.map (FintypeCat.homMk (DiscreteQuotient.ofLE h.1))) (by
         ext x
-        change j.base.proj x.1.1 =
+        change j.base.proj x.val.1 =
           DiscreteQuotient.map E.hom.hom.hom j.compatible
-            (DiscreteQuotient.ofLE h.1 x.1.2)
+            (DiscreteQuotient.ofLE h.1 x.val.2)
         rw [DiscreteQuotient.map_ofLE]
-        have hx : i.base.proj x.1.1 =
-            DiscreteQuotient.map E.hom.hom.hom i.compatible x.1.2 := x.2
+        have hx : i.base.proj x.val.1 =
+            DiscreteQuotient.map E.hom.hom.hom i.compatible x.val.2 := x.property
         simpa only [DiscreteQuotient.ofLE_proj, DiscreteQuotient.ofLE_map] using
           congrArg (DiscreteQuotient.ofLE h.2) hx)) (by rfl)
 
@@ -97,7 +97,7 @@ private def partitionDiagram {S : Profinite.{u}} (E : Over S) :
   map_comp f g := by
     ext x
     apply Subtype.ext
-    exact Prod.ext rfl (congrFun (DiscreteQuotient.ofLE_comp_ofLE f.le.1 g.le.1) x.1.2).symm
+    exact Prod.ext rfl (congrFun (DiscreteQuotient.ofLE_comp_ofLE f.le.1 g.le.1) x.val.2).symm
 
 set_option backward.isDefEq.respectTransparency false in
 private def partitionCone {S : Profinite.{u}} (E : Over S) :
@@ -126,27 +126,27 @@ private noncomputable def partitionConeIsLimit {S : Profinite.{u}} (E : Over S) 
             have he := congrArg (fun k ↦ k.left) (c.w
               (show coarsePartition E Q ⟶ coarsePartition E R from homOfLE ⟨h.le, le_rfl⟩))
             ext x
-            exact (congrArg (fun k ↦ (k x).1.2) he).symm } }
+            exact (congrArg (fun k ↦ (k x).val.2) he).symm } }
   let e (c : Cone (partitionDiagram E)) := E.left.asLimit.lift (d c)
   have he (c : Cone (partitionDiagram E)) (Q : DiscreteQuotient E.left) (x : c.pt.left) :
-      Q.proj (e c x) = ((c.π.app (coarsePartition E Q)).left x).1.2 :=
+      Q.proj (e c x) = ((c.π.app (coarsePartition E Q)).left x).val.2 :=
     ConcreteCategory.congr_hom (E.left.asLimit.fac (d c) Q) x
   have hw (c : Cone (partitionDiagram E)) : e c ≫ E.hom = c.pt.hom := by
     ext x
     apply DiscreteQuotient.eq_of_forall_proj_eq
     intro Q
     let i : RelativePartition E := ⟨Q.comap E.hom.hom.hom, Q, le_rfl⟩
-    have hi : ((c.π.app i).left x).1.2 =
-        ((c.π.app (coarsePartition E i.source)).left x).1.2 := by
-      have h := congrArg (fun k ↦ ((k.left x).1.2))
+    have hi : ((c.π.app i).left x).val.2 =
+        ((c.π.app (coarsePartition E i.source)).left x).val.2 := by
+      have h := congrArg (fun k ↦ ((k.left x).val.2))
         (c.w (show i ⟶ coarsePartition E i.source from homOfLE ⟨le_rfl, le_top⟩))
-      change DiscreteQuotient.ofLE (le_refl i.source) ((c.π.app i).left x).1.2 = _ at h
+      change DiscreteQuotient.ofLE (le_refl i.source) ((c.π.app i).left x).val.2 = _ at h
       rw [DiscreteQuotient.ofLE_refl_apply] at h
       exact h
     have hiw := ConcreteCategory.congr_hom (c.π.app i).w x
     change Q.proj (E.hom (e c x)) = Q.proj (c.pt.hom x)
     erw [← DiscreteQuotient.map_proj i.compatible, he, ← hi]
-    exact (((c.π.app i).left x).2.symm).trans (congrArg Q.proj hiw)
+    exact (((c.π.app i).left x).property.symm).trans (congrArg Q.proj hiw)
   refine { lift := fun c ↦ Over.homMk (e c) (hw c), fac := ?_, uniq := ?_ }
   · intro c i
     apply Over.OverMorphism.ext
@@ -155,12 +155,12 @@ private noncomputable def partitionConeIsLimit {S : Profinite.{u}} (E : Over S) 
     apply Prod.ext
     · exact (ConcreteCategory.congr_hom (hw c) x).trans
         (ConcreteCategory.congr_hom (c.π.app i).w x).symm
-    · have hi : ((c.π.app i).left x).1.2 =
-          ((c.π.app (coarsePartition E i.source)).left x).1.2 :=
+    · have hi : ((c.π.app i).left x).val.2 =
+          ((c.π.app (coarsePartition E i.source)).left x).val.2 :=
         by
-          have h := congrArg (fun k ↦ (k.left x).1.2)
+          have h := congrArg (fun k ↦ (k.left x).val.2)
             (c.w (show i ⟶ coarsePartition E i.source from homOfLE ⟨le_rfl, le_top⟩))
-          change DiscreteQuotient.ofLE (le_refl i.source) ((c.π.app i).left x).1.2 = _ at h
+          change DiscreteQuotient.ofLE (le_refl i.source) ((c.π.app i).left x).val.2 = _ at h
           rw [DiscreteQuotient.ofLE_refl_apply] at h
           exact h
       exact (he c i.source x).trans hi.symm
@@ -171,7 +171,7 @@ private noncomputable def partitionConeIsLimit {S : Profinite.{u}} (E : Over S) 
     ext x
     change Q.proj (m.left x) = Q.proj (e c x)
     rw [he]
-    exact congrArg (fun k ↦ (k.left x).1.2) (hm (coarsePartition E Q))
+    exact congrArg (fun k ↦ (k.left x).val.2) (hm (coarsePartition E Q))
 
 /-- Every profinite space over a profinite base has a small cofiltered presentation by
 pullbacks of maps of finite sets along surjective finite quotients of the base.

@@ -53,15 +53,15 @@ theorem exists_selfTor_ambient_localized_comparisons
         (SheafOfModules.{u} (moduleRings Y.toRingedSpace)) (-(n : ℤ))).obj
           (S.obj B ⊗ S.obj B))
     ∃ c : ∀ U : Y.affineOpens,
-        ((((tensorRight (ModuleCat.of (Γ(Y, U.1) : Type u)
-          ((Γ(Y, U.1) : Type u) ⧸ i.ker.ideal U))).mapHomologicalComplex (.down ℕ)).obj
-            (projectiveResolution (ModuleCat.of (Γ(Y, U.1) : Type u)
-              ((Γ(Y, U.1) : Type u) ⧸ i.ker.ideal U))).complex).homology n) ≃ₗ[Γ(Y, U.1)]
-              Q.val.obj (op U.1),
-      ∀ (V U : Y.affineOpens) (h : V.1 ≤ U.1)
-        (_hbasic : ∃ f : Γ(Y, U.1), Y.basicOpen f = V.1),
-          let A := (Γ(Y, U.1) : Type u)
-          let C := (Γ(Y, V.1) : Type u)
+        ((((tensorRight (ModuleCat.of (Γ(Y, U.val) : Type u)
+          ((Γ(Y, U.val) : Type u) ⧸ i.ker.ideal U))).mapHomologicalComplex (.down ℕ)).obj
+            (projectiveResolution (ModuleCat.of (Γ(Y, U.val) : Type u)
+              ((Γ(Y, U.val) : Type u) ⧸ i.ker.ideal U))).complex).homology n) ≃ₗ[Γ(Y, U.val)]
+              Q.val.obj (op U.val),
+      ∀ (V U : Y.affineOpens) (h : V.val ≤ U.val)
+        (_hbasic : ∃ f : Γ(Y, U.val), Y.basicOpen f = V.val),
+          let A := (Γ(Y, U.val) : Type u)
+          let C := (Γ(Y, V.val) : Type u)
           let I := i.ker.ideal U
           let J := i.ker.ideal V
           let φ := (Y.presheaf.map (homOfLE h).op).hom
@@ -111,8 +111,8 @@ theorem exists_selfTor_ambient_localized_comparisons
       (CochainComplex.mapBifunctor K N (curriedTensor C))).symm
   obtain ⟨d, hd⟩ := exists_selfTor_ordinary_resolution_sections i K q hK hq n
   let eu := fun U : Y.affineOpens ↦
-    (show _ ≃ₗ[Γ(Y, U.1)] _ from
-      ((SheafOfModules.evaluation Y.ringCatSheaf (op U.1)).mapIso e).toLinearEquiv)
+    (show _ ≃ₗ[Γ(Y, U.val)] _ from
+      ((SheafOfModules.evaluation Y.ringCatSheaf (op U.val)).mapIso e).toLinearEquiv)
   let c := fun U : Y.affineOpens ↦ (d U).trans (eu U)
   refine ⟨c, ?_⟩
   intro V U h hbasic A D I J φ P R TA TC
@@ -121,9 +121,9 @@ theorem exists_selfTor_ambient_localized_comparisons
   refine ⟨ψ, a, k, hψ, ha, hk, ?_⟩
   intro es x
   have hn := hd V U h hbasic ψ a k hψ ha hk x
-  change _ = e.hom.val.app (op V.1) _
+  change _ = e.hom.val.app (op V.val) _
   have he := (PresheafOfModules.naturality_apply e.hom.val
     (homOfLE h).op (d U x)).symm
-  exact he.trans (congrArg (fun y ↦ e.hom.val.app (op V.1) y) hn)
+  exact he.trans (congrArg (fun y ↦ e.hom.val.app (op V.val) y) hn)
 
 end AlgebraicGeometry

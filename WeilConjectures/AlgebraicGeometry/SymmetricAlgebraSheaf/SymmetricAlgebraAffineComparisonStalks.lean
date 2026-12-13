@@ -43,7 +43,7 @@ theorem affineComparison_stalk_bijective {X : Scheme.{u}}
       (ModuleCat.of Γ(X, W) (sections F (op W)))).isSheaf⟩
   let γ : P ⟶ T := TopCat.Sheaf.restrictHomEquivHom P TS hB δ
   have hγapp (V : (Spec Γ(X, W)).affineOpens) :
-      γ.app (op V.1) = δ.app (op V) :=
+      γ.app (op V.val) = δ.app (op V) :=
     TopCat.Sheaf.extend_hom_app P TS hB δ V
   have hγ (V : (Spec Γ(X, W)).Opens) (hV : IsAffineOpen V) :
       Function.Bijective (γ.app (op V)) := by
@@ -59,7 +59,7 @@ theorem affineComparison_stalk_bijective {X : Scheme.{u}}
     apply TopCat.Sheaf.hom_ext P
       ⟨_, (Scheme.Modules.restrict (algebra F).toModule hW.fromSpec).isSheaf⟩ hB
     intro V
-    change γ.app (op V.1) ≫ _ = _
+    change γ.app (op V.val) ≫ _ = _
     rw [hγapp]
     exact hδcomp V
   have hγx : Function.Bijective (K.map γ) := by

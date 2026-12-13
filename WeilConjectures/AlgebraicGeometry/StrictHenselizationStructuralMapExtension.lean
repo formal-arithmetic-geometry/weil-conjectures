@@ -42,22 +42,22 @@ theorem exists_strictHenselizationAffineStructuralMap
         (strictHenselizationAffineCone s).π.app (Opposite.op (Opposite.op j)) ≫
             Spec.map (ΓSpecIso
               (((equivSmallModel.{u}
-                (strictHenselizationNeighbourhoods s)).inverse.obj j).1.left.unop)).inv ≫
+                (strictHenselizationNeighbourhoods s)).inverse.obj j).obj.left.unop)).inv ≫
             ((AffineEtale.Spec S).obj
               (((equivSmallModel.{u}
-                (strictHenselizationNeighbourhoods s)).inverse.obj j).1)).hom =
+                (strictHenselizationNeighbourhoods s)).inverse.obj j).obj)).hom =
           ρ := by
   refine ⟨strictLocalizationToBase s, ?_⟩
   intro j
   let n := (equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j
   let x := (strictHenselizationAffineInclusion s).obj n
-  have hi : Spec.map (ΓSpecIso n.1.left.unop).inv = inv x.obj.1.left.toSpecΓ := by
-    apply (cancel_mono x.obj.1.left.toSpecΓ).mp
-    change Spec.map (ΓSpecIso n.1.left.unop).inv ≫
-      (Spec n.1.left.unop).toSpecΓ = _
+  have hi : Spec.map (ΓSpecIso n.obj.left.unop).inv = inv x.obj.obj.left.toSpecΓ := by
+    apply (cancel_mono x.obj.obj.left.toSpecΓ).mp
+    change Spec.map (ΓSpecIso n.obj.left.unop).inv ≫
+      (Spec n.obj.left.unop).toSpecΓ = _
     simp only [SpecMap_ΓSpecIso_inv_toSpecΓ, IsIso.inv_hom_id]
   change Spec.map (colimit.ι (strictHenselizationDiagram s) (Opposite.op x)) ≫
-    Spec.map (ΓSpecIso n.1.left.unop).inv ≫ x.obj.1.hom = _
+    Spec.map (ΓSpecIso n.obj.left.unop).inv ≫ x.obj.obj.hom = _
   rw [hi]
   exact strictLocalizationCone_π_app_hom s x
 
@@ -70,20 +70,20 @@ theorem strictHenselizationStructuralMap_eq
     (strictHenselizationAffineCone s).π.app (Opposite.op (Opposite.op j)) ≫
         Spec.map (ΓSpecIso
           (((equivSmallModel.{u}
-            (strictHenselizationNeighbourhoods s)).inverse.obj j).1.left.unop)).inv ≫
+            (strictHenselizationNeighbourhoods s)).inverse.obj j).obj.left.unop)).inv ≫
         ((AffineEtale.Spec S).obj
           (((equivSmallModel.{u}
-            (strictHenselizationNeighbourhoods s)).inverse.obj j).1)).hom =
+            (strictHenselizationNeighbourhoods s)).inverse.obj j).obj)).hom =
       strictLocalizationToBase s := by
   let n := (equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j
   let x := (strictHenselizationAffineInclusion s).obj n
-  have hi : Spec.map (ΓSpecIso n.1.left.unop).inv = inv x.obj.1.left.toSpecΓ := by
-    apply (cancel_mono x.obj.1.left.toSpecΓ).mp
-    change Spec.map (ΓSpecIso n.1.left.unop).inv ≫
-      (Spec n.1.left.unop).toSpecΓ = _
+  have hi : Spec.map (ΓSpecIso n.obj.left.unop).inv = inv x.obj.obj.left.toSpecΓ := by
+    apply (cancel_mono x.obj.obj.left.toSpecΓ).mp
+    change Spec.map (ΓSpecIso n.obj.left.unop).inv ≫
+      (Spec n.obj.left.unop).toSpecΓ = _
     simp only [SpecMap_ΓSpecIso_inv_toSpecΓ, IsIso.inv_hom_id]
   change Spec.map (colimit.ι (strictHenselizationDiagram s) (Opposite.op x)) ≫
-    Spec.map (ΓSpecIso n.1.left.unop).inv ≫ x.obj.1.hom = _
+    Spec.map (ΓSpecIso n.obj.left.unop).inv ≫ x.obj.obj.hom = _
   rw [hi]
   exact strictLocalizationCone_π_app_hom s x
 

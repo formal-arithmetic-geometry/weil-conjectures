@@ -223,7 +223,7 @@ theorem finite_adjoin_pair {l₀ l₁ : S} (h₀ : l₀ ∈ 𝒜 1) (h₁ : l₁
       · exact hbase (n + 1) (by omega)
   refine ⟨⟨t, eq_top_iff.mpr fun x _ => ?_⟩⟩
   rw [← DirectSum.sum_support_decompose 𝒜 x]
-  exact Submodule.sum_mem _ fun i _ => key i (DirectSum.decompose 𝒜 x i).2
+  exact Submodule.sum_mem _ fun i _ => key i (DirectSum.decompose 𝒜 x i).property
 
 open HomogeneousLocalization
 
@@ -238,9 +238,9 @@ theorem finite_away {l₀ l₁ : S} (h₀ : l₀ ∈ 𝒜 1) (h₁ : l₁ ∈ �
   obtain ⟨N, hN⟩ := exists_grade_succ_eq_span_mul h₀ h₁ h
   set R := Algebra.adjoin k {Away.mk 𝒜 h₀ 1 l₁ h₁}
   let φ : 𝒜 (N • 1) →ₗ[k] Away 𝒜 l₀ :=
-    { toFun y := Away.mk 𝒜 h₀ N y y.2
-      map_add' y z := Away.mk_add 𝒜 h₀ N y z y.2 z.2
-      map_smul' c y := Away.mk_smul 𝒜 h₀ N c y y.2 }
+    { toFun y := Away.mk 𝒜 h₀ N y y.property
+      map_add' y z := Away.mk_add 𝒜 h₀ N y z y.property z.property
+      map_smul' c y := Away.mk_smul 𝒜 h₀ N c y y.property }
   obtain ⟨g, hg⟩ : (LinearMap.range φ).FG := Module.Finite.iff_fg.mp inferInstance
   set M : Submodule R (Away 𝒜 l₀) := Submodule.span R (g : Set (Away 𝒜 l₀))
   have hrange : LinearMap.range φ ≤ M.restrictScalars k :=

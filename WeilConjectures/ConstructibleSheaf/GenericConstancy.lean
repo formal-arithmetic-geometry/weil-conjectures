@@ -131,8 +131,8 @@ def Stratification.interiorUnionCover (S : Stratification X) :
   f i := X.homOfLE (le_iSup S.interiorOpens i.down)
   mem₀ := by
     refine (presieve₀_mem_precoverage_iff _).mpr ⟨fun x ↦ ?_, fun i ↦ inferInstance⟩
-    obtain ⟨i, hi⟩ := (TopologicalSpace.Opens.mem_iSup (s := S.interiorOpens)).mp x.2
-    exact ⟨⟨i⟩, ⟨x.1, hi⟩, Subtype.ext (Scheme.homOfLE_apply (le_iSup S.interiorOpens i) _)⟩
+    obtain ⟨i, hi⟩ := (TopologicalSpace.Opens.mem_iSup (s := S.interiorOpens)).mp x.property
+    exact ⟨⟨i⟩, ⟨x.val, hi⟩, Subtype.ext (Scheme.homOfLE_apply (le_iSup S.interiorOpens i) _)⟩
 
 /-- **Generic constancy**: a constructible sheaf is finite locally constant on a dense open
 subscheme. -/

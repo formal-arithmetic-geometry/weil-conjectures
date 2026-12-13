@@ -81,10 +81,10 @@ theorem isPureOfWeight_stalk_of_curvePullback [LocallyOfFiniteType (Y ↘ Spec (
     {s' : Spec (.of (AlgebraicClosure L)) ⟶ (Y ↘ Spec (CommRingCat.of L)).geometricFiber}
     (hs' : s' ≫ j = (specAlgHomAlgebraicClosureIso θ).hom ≫
       (X ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint x) :
-    (F.stalk x).IsPureOfWeight ι ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.1) w := by
+    (F.stalk x).IsPureOfWeight ι ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.val) w := by
   have : Module.Finite k₀ L := Module.Finite.of_finite
-  have he : 0 < (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 :=
-    Nat.pos_of_ne_zero (Scheme.Hom.degreeOver_ne_zero _ x.2)
+  have he : 0 < (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val :=
+    Nat.pos_of_ne_zero (Scheme.Hom.degreeOver_ne_zero _ x.property)
   have ht := comp_geometricGaloisFrobenius_pow_mul _
     (Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow (k := k₀) _ x)
     (Module.finrank k₀ L)
@@ -162,8 +162,8 @@ theorem exists_isPunctuallyPureOfWeight_curvePullback
   choose w hw using hpure
   -- the weights at the geometric point `t₀` over `x₀`
   let t₀ := (X ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint x₀
-  let e₀ := (X ↘ Spec (CommRingCat.of k₀)).degreeOver x₀.1
-  have he₀ : 0 < e₀ := Nat.pos_of_ne_zero (Scheme.Hom.degreeOver_ne_zero _ x₀.2)
+  let e₀ := (X ↘ Spec (CommRingCat.of k₀)).degreeOver x₀.val
+  have he₀ : 0 < e₀ := Nat.pos_of_ne_zero (Scheme.Hom.degreeOver_ne_zero _ x₀.property)
   have ht₀ : t₀ ≫ (Fr ^ e₀).asIso.hom = (σ ^ e₀).asIso.hom ≫ t₀ :=
     Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow (k := k₀) _ x₀
   have hsa (a : ℕ) : ((σ ^ a).asIso.inv ≫ t₀ ≫ (Fr ^ a).asIso.hom) ≫ (Fr ^ e₀).asIso.hom =
@@ -284,8 +284,8 @@ theorem IsReal.exists_isPunctuallyPureOfWeight_cokernel_of_smooth {X₀ : Scheme
     simp [t₀, Scheme.Hom.geometricFiberPointOfFinitePoint]
   -- for every closed point `x`, a curve through `x₀` and `x`
   have key (x : X₀.finitePoints) : ∃ w : ℝ,
-      (V.stalk x₀).IsPureOfWeight ι (f.residueCard x₀.1) w ∧
-        (V.stalk x).IsPureOfWeight ι (f.residueCard x.1) w := by
+      (V.stalk x₀).IsPureOfWeight ι (f.residueCard x₀.val) w ∧
+        (V.stalk x).IsPureOfWeight ι (f.residueCard x.val) w := by
     let sa (a : Fin M) := (σ ^ (a : ℕ)).asIso.inv ≫ t₀ ≫ (Fr ^ (a : ℕ)).asIso.hom
     let S := insert (f.geometricFiberPointOfFinitePoint x) (Finset.univ.image sa)
     have hS' : ∀ s ∈ S, s ≫ f.geometricFiberToAlgebraicClosure = 𝟙 _ := by
@@ -338,8 +338,8 @@ theorem IsReal.exists_isPunctuallyPureOfWeight_cokernel_of_smooth {X₀ : Scheme
       isPureOfWeight_stalk_of_curvePullback jY hjY θ hw x hsx⟩
   choose w hw using key
   refine ⟨w x₀, fun x ↦ ?_⟩
-  have hq : 1 < f.residueCard x₀.1 :=
-    Nat.one_lt_pow (Scheme.Hom.degreeOver_ne_zero _ x₀.2) Finite.one_lt_card
+  have hq : 1 < f.residueCard x₀.val :=
+    Nat.one_lt_pow (Scheme.Hom.degreeOver_ne_zero _ x₀.property) Finite.one_lt_card
   have := hx₀
   rw [← (hw x).1.weight_eq (hw x₀).1 hq]
   exact (hw x).2

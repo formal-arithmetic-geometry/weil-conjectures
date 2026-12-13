@@ -164,7 +164,9 @@ theorem nativeComparison_bidual
       SD.tensor.map (Prod.mkHom (η.app (op K, W)).inv (𝟙 (U.obj K))) at hn
   rw [← Category.assoc, hn]
   simp only [Category.assoc, ← SD.tensor.map_comp_assoc]
-  simp
+  simp only [prod_comp, Iso.inv_hom_id, Category.id_comp]
+  change _ ≫ SD.tensor.map (𝟙 (HD.obj (op (U.obj K), U.obj W), U.obj K)) ≫ _ = _
+  rw [SD.tensor.map_id, Category.id_comp]
 
 end Comparison
 end AlgebraicGeometry.ProEtaleWeilSheaf

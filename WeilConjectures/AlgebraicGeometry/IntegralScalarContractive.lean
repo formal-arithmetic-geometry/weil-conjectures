@@ -467,7 +467,7 @@ private theorem integral_continuous_unit {S : Type*} [TopologicalSpace S]
   let b : C(S, continuousIntegers ℓ E) := {
     toFun x := ⟨(d x).val⁻¹, hb x⟩
     continuous_toFun := Continuous.subtype_mk
-      ((continuous_subtype_val.comp d.continuous).inv₀ hz) hb }
+      ((continuous_subtypeVal.comp d.continuous).inv₀ hz) hb }
   have hdb : d * b = 1 := by
     ext x
     exact mul_inv_cancel₀ (hz x)

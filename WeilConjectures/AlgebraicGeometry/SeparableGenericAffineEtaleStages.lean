@@ -74,9 +74,9 @@ theorem exists_separableGeneric_affineEtale_stages
       (∀ i : A,
         u i =
           Spec.map (Scheme.ΓSpecIso
-            (Opposite.unop ((N.obj (Opposite.unop (R.obj i))).1.left))).inv ≫
+            (Opposite.unop ((N.obj (Opposite.unop (R.obj i))).obj.left))).inv ≫
             ((Scheme.AffineEtale.Spec S).obj
-              (N.obj (Opposite.unop (R.obj i))).1).hom) := by
+              (N.obj (Opposite.unop (R.obj i))).obj).hom) := by
   intro F η J N D₀
   have : IsAlgClosed Ω := IsAlgClosure.isAlgClosed S.functionField
   have : IsCofiltered J := (Scheme.strictHenselization_properties η).2.1
@@ -85,14 +85,14 @@ theorem exists_separableGeneric_affineEtale_stages
   refine ⟨A, inferInstance, hdir, hne, R, inferInstance,
     fun i ↦ (Scheme.strictHenselizationCone η).π.app (R.op.obj i),
     fun i ↦ Spec.map (Scheme.ΓSpecIso _).inv ≫
-      ((Scheme.AffineEtale.Spec S).obj (N.obj (unop (R.obj i))).1).hom,
+      ((Scheme.AffineEtale.Spec S).obj (N.obj (unop (R.obj i))).obj).hom,
     fun f ↦ ((Scheme.strictHenselizationCone η).w (R.op.map f)).symm,
     fun _ ↦ haff _, fun i ↦ ?_, fun h ↦ ?_, fun _ ↦ inferInstance,
     fun _ ↦ rfl, fun _ ↦ rfl⟩
-  · have := ((Scheme.AffineEtale.Spec S).obj (N.obj (unop (R.obj i))).1).prop
+  · have := ((Scheme.AffineEtale.Spec S).obj (N.obj (unop (R.obj i))).obj).prop
     infer_instance
   · have hw := MorphismProperty.Over.w
-      ((Scheme.AffineEtale.Spec S).map (N.map (R.map (homOfLE h)).unop).1)
+      ((Scheme.AffineEtale.Spec S).map (N.map (R.map (homOfLE h)).unop).hom)
     dsimp [D₀, Scheme.strictHenselizationAffineDiagram,
       Scheme.strictHenselizationCoordinateRings]
     rw [← Scheme.isoSpec_Spec_inv, ← Scheme.isoSpec_Spec_inv]

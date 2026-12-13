@@ -52,10 +52,10 @@ noncomputable def homologyRightDerivedFunctorPlusObjIso [EnoughInjectives C]
     (DerivedCategory.Plus.homologyFunctor D p).obj
         (v.rightDerivedFunctorPlus.obj (DerivedCategory.Plus.Q.obj K)) ≅
       R.rightDerivedHomology v p :=
-  have := K.2.choose_spec
-  let R₀ := (exists_of_isStrictlyGE K.obj K.2.choose).choose
-  have h₀ := (exists_of_isStrictlyGE K.obj K.2.choose).choose_spec
-  let L : CochainComplex.Plus C := ⟨R₀.I, K.2.choose, h₀.1⟩
+  have := K.property.choose_spec
+  let R₀ := (exists_of_isStrictlyGE K.obj K.property.choose).choose
+  have h₀ := (exists_of_isStrictlyGE K.obj K.property.choose).choose_spec
+  let L : CochainComplex.Plus C := ⟨R₀.I, K.property.choose, h₀.1⟩
   have : ∀ i, Injective (L.obj.X i) := h₀.2
   let φ : K ⟶ L := ObjectProperty.homMk R₀.ι
   have : IsIso (DerivedCategory.Plus.Q.map φ) :=

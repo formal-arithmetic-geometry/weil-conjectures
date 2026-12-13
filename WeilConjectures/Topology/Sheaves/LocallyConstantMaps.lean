@@ -44,9 +44,9 @@ def isLocallyConstantLocal : LocalPredicate fun _ : X ↦ R where
     intro x
     obtain ⟨V, hxV, i, hV⟩ := w x
     have he := Opens.isOpenEmbedding_of_le i.le
-    have h := (IsLocallyConstant.iff_eventually_eq _).1 hV ⟨x.1, hxV⟩
-    have hm := he.map_nhds_eq ⟨x.1, hxV⟩
-    have hi : Set.inclusion i.le ⟨x.1, hxV⟩ = x := rfl
+    have h := (IsLocallyConstant.iff_eventually_eq _).1 hV ⟨x.val, hxV⟩
+    have hm := he.map_nhds_eq ⟨x.val, hxV⟩
+    have hi : Set.inclusion i.le ⟨x.val, hxV⟩ = x := rfl
     rw [hi] at hm
     rw [← hm]
     exact Filter.eventually_map.2 h

@@ -56,23 +56,23 @@ theorem picard_h1_restriction_compatibility {Z X : Scheme.{v}} (i : Z ⟶ X)
   refine Sheaf.Torsor.classH1_eq_map_of_equivariant
     CategoryTheory.Limits.isTerminalTop (unitsSheafToPushforward i) L.generatorsTorsor
     (unitsTorsorClosedPushforward i ((Modules.tensorPullback i).obj L).generatorsTorsor)
-    (fun U s ↦ ⟨e.hom.app (i ⁻¹ᵁ U.unop) (Modules.pullbackSection i s.1),
-      (Modules.IsFreeGenerator.pullback_unit_app i s.2).app_hom e⟩) ?_ ?_
+    (fun U s ↦ ⟨e.hom.app (i ⁻¹ᵁ U.unop) (Modules.pullbackSection i s.val),
+      (Modules.IsFreeGenerator.pullback_unit_app i s.property).app_hom e⟩) ?_ ?_
   · intro U V f s
     exact Subtype.ext
       ((Modules.Hom.app_presheaf_map e.hom
         ((TopologicalSpace.Opens.map i.base).map f.unop)
-        (Modules.pullbackSection i (show Γ(L, U.unop) from s.1))).symm.trans
+        (Modules.pullbackSection i (show Γ(L, U.unop) from s.val))).symm.trans
           (congrArg (e.hom.app (i ⁻¹ᵁ V.unop))
             (Modules.pullbackSection_map i (leOfHom f.unop)
-              (show Γ(L, U.unop) from s.1)).symm))
+              (show Γ(L, U.unop) from s.val)).symm))
   · intro U a s
     exact Subtype.ext
       ((congrArg (e.hom.app (i ⁻¹ᵁ U.unop))
         (Modules.pullbackSection_smul i (unitsSheaf.toUnits a : Γ(X, U.unop))
-          (show Γ(L, U.unop) from s.1))).trans
+          (show Γ(L, U.unop) from s.val))).trans
             (Modules.Hom.app_smul e.hom
               (i.app U.unop (unitsSheaf.toUnits a : Γ(X, U.unop)))
-              (Modules.pullbackSection i (show Γ(L, U.unop) from s.1))))
+              (Modules.pullbackSection i (show Γ(L, U.unop) from s.val))))
 
 end AlgebraicGeometry.Scheme

@@ -44,7 +44,7 @@ private theorem localized_low_coefficients
   have hu (s : q.asIdeal.primeCompl) : IsUnit (f s) := by
     apply MvPowerSeries.isUnit_iff_constantCoeff.mpr
     exact IsLocalization.map_units (M := p.asIdeal.primeCompl) T
-      ⟨MvPowerSeries.constantCoeff s.1, s.2⟩
+      ⟨MvPowerSeries.constantCoeff s.val, s.property⟩
   let l : Localization.AtPrime q.asIdeal →+* MvPowerSeries (Fin d) T :=
     IsLocalization.lift hu
   let c := Localization.localRingHom q.asIdeal p.asIdeal

@@ -47,8 +47,8 @@ theorem finiteLocallyConstant_exists_local_models
         (constantSheaf (T.smallEtaleTopology.over (𝒱.etalePrecoverageToEtale i))
           (Type (u + 1))).obj S) := by
   refine ⟨𝒰.nonemptyMembers, fun i ↦ ?_⟩
-  let U := 𝒰.etalePrecoverageToEtale i.1
-  have := h𝒰 i.1
+  let U := 𝒰.etalePrecoverageToEtale i.val
+  have := h𝒰 i.val
   obtain ⟨S, ⟨e⟩⟩ := (E.over U).mem_essImage_of_isConstant
   let _ : TopologicalSpace S := ⊥
   have : DiscreteTopology S := ⟨rfl⟩
@@ -57,7 +57,7 @@ theorem finiteLocallyConstant_exists_local_models
       ((T.smallEtaleTopology.overPullbackConstantSheafIso (Type (u + 1)) U).app S).symm ≪≫
       (T.smallEtaleTopology.overPullback (Type (u + 1)) U).mapIso
         (Etale.constantSheafIsoContinuousMapSheafOfTypes T S)
-  obtain ⟨t⟩ := i.2
+  obtain ⟨t⟩ := i.property
   exact ⟨S, Etale.finite_of_iso_continuousMapSheafOfTypes E hE U t
     ((sheafToPresheaf _ _).mapIso j), ⟨e.symm⟩⟩
 

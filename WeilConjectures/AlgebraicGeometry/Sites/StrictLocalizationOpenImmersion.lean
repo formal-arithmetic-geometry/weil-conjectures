@@ -65,7 +65,7 @@ theorem isIso_strictLocalizationMap_of_isOpenImmersion :
     IsIso (strictLocalizationMap j s') := by
   have h₀ := isStrictlyHenselianLocalRing_strictHenselization (s' ≫ j)
   have : IsStrictlyHenselianLocalRing
-      ↑(Limits.colimit.cocone (strictHenselizationDiagram (s' ≫ j))).1 := h₀
+      ↑(Limits.colimit.cocone (strictHenselizationDiagram (s' ≫ j))).pt := h₀
   let a₀ := strictLocalizationToBase (s' ≫ j)
   let a : strictLocalization (s' ≫ j) ⟶ U :=
     IsOpenImmersion.lift j a₀ (range_strictLocalizationToBase_subset_range_of_isOpenImmersion j s')

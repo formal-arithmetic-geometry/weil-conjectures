@@ -161,6 +161,46 @@ private def strictTowerLimitIso [HasLimitsOfShape ℕᵒᵖ A] :
         rw [limMap_π, ← Category.assoc, hπ X]
         rfl)
 
+private theorem strictTower_limMap_quasiIso [HasLimitsOfShape ℕᵒᵖ A]
+    {I K : CochainComplex (ℕᵒᵖ ⥤ A) ℤ} [I.IsKInjective] [K.IsKInjective]
+    (v : I ⟶ K) [QuasiIso v] :
+    QuasiIso (limMap (HomologicalComplex.complexOfFunctorsToFunctorToComplex.map v)) := by
+  obtain ⟨hvEquiv, hve⟩ := (CochainComplex.IsKInjective.quasiIso_iff v).1 inferInstance
+  let : (lim : (ℕᵒᵖ ⥤ A) ⥤ A).Additive :=
+    Functor.additive_of_preserves_binary_products _
+  let eL := (lim : (ℕᵒᵖ ⥤ A) ⥤ A).mapHomotopyEquiv hvEquiv
+  have heL : QuasiIso ((lim : (ℕᵒᵖ ⥤ A) ⥤ A).mapHomologicalComplex
+      (.up ℤ) |>.map v) := by
+    rw [← hve]
+    exact eL.quasiIso_hom
+  have hn := (strictTowerLimitIso (A := A)).hom.naturality v
+  have heq : limMap (HomologicalComplex.complexOfFunctorsToFunctorToComplex.map v) =
+      (strictTowerLimitIso (A := A)).hom.app I ≫
+        ((lim : (ℕᵒᵖ ⥤ A) ⥤ A).mapHomologicalComplex (.up ℤ)).map v ≫
+          (strictTowerLimitIso (A := A)).inv.app K := by
+    simpa only [Functor.comp_map, lim, Category.assoc,
+      Iso.hom_inv_id_app, Category.comp_id] using
+      (congrArg (fun f ↦ f ≫ (strictTowerLimitIso (A := A)).inv.app K) hn)
+  rw [heq]
+  infer_instance
+
+/-- The coordinates of `φ.inv ≫ a'` on a strict Roos complex, from those of `a'`. -/
+private theorem strictRoos_inv_comp_f_eq (T : CochainComplex (ℕᵒᵖ ⥤ A) ℤ)
+    {Y : CochainComplex A ℤ} (φ : Y ≅ strictRoosComplex T) (n : ℕ)
+    (a' : Y ⟶ T.asFunctor.obj (op n)) (p : ℤ)
+    (χ : Y.X (p + 1) ≅ (∏ᶜ (fun n : ℕ ↦ T.asFunctor.obj (op n))).X p ⊞
+      (∏ᶜ (fun n : ℕ ↦ T.asFunctor.obj (op n))).X (p + 1))
+    (ha : a'.f (p + 1) =
+      χ.hom ≫ biprod.snd ≫ (Pi.π (fun k : ℕ ↦ T.asFunctor.obj (op k)) n).f (p + 1))
+    (hφ : φ.hom.f (p + 1) ≫ (strictRoosCoordinates T p).hom = χ.hom) :
+    (φ.inv ≫ a').f (p + 1) = (strictRoosCoordinates T p).hom ≫ biprod.snd ≫
+      (Pi.π (fun k : ℕ ↦ T.asFunctor.obj (op k)) n).f (p + 1) := by
+  rw [HomologicalComplex.comp_f, ha, ← hφ]
+  have hcancel : φ.inv.f (p + 1) ≫ φ.hom.f (p + 1) = 𝟙 _ := by
+    exact congrArg (fun f ↦ HomologicalComplex.Hom.f f (p + 1)) φ.inv_hom_id
+  dsimp only [strictRoosProduct]
+  simp only [← Category.assoc, hcancel, Category.id_comp]
+
 set_option backward.isDefEq.respectTransparency false in
 /-- Both arrows of the prescribed strict Roos zigzag are quasi-isomorphisms, for an
 arbitrary K-injective tower resolution, and its resulting isomorphism respects every
@@ -248,25 +288,8 @@ theorem strictRoosDerivedLimitComparison
     exact (hlam n.unop).trans
       (limMap_π (HomologicalComplex.complexOfFunctorsToFunctorToComplex.map v) n).symm
   have hlimqi : QuasiIso lam := by
-    obtain ⟨hvEquiv, hve⟩ := (CochainComplex.IsKInjective.quasiIso_iff v).1 hv
-    let : (lim : (ℕᵒᵖ ⥤ A) ⥤ A).Additive :=
-      Functor.additive_of_preserves_binary_products _
-    let eL := (lim : (ℕᵒᵖ ⥤ A) ⥤ A).mapHomotopyEquiv hvEquiv
-    have heL : QuasiIso ((lim : (ℕᵒᵖ ⥤ A) ⥤ A).mapHomologicalComplex
-        (.up ℤ) |>.map v) := by
-      rw [← hve]
-      exact eL.quasiIso_hom
     rw [hlam']
-    have hn := (strictTowerLimitIso (A := A)).hom.naturality v
-    have heq : limMap (HomologicalComplex.complexOfFunctorsToFunctorToComplex.map v) =
-        (strictTowerLimitIso (A := A)).hom.app I ≫
-          ((lim : (ℕᵒᵖ ⥤ A) ⥤ A).mapHomologicalComplex (.up ℤ)).map v ≫
-            (strictTowerLimitIso (A := A)).inv.app K := by
-      simpa only [Functor.comp_map, lim, Category.assoc,
-        Iso.hom_inv_id_app, Category.comp_id] using
-        (congrArg (fun f ↦ f ≫ (strictTowerLimitIso (A := A)).inv.app K) hn)
-    rw [heq]
-    infer_instance
+    exact strictTower_limMap_quasiIso v
   have hbqi : QuasiIso b := by
     apply (DerivedCategory.isIso_Q_map_iff_quasiIso A b).1
     have hi : IsIso (DerivedCategory.Q.map b ≫ κ.hom.app I ≫
@@ -309,26 +332,16 @@ theorem strictRoosDerivedLimitComparison
       strictRoosProduct] using hb p
   have haX (n : ℕ) (p : ℤ) : (aX n).f (p + 1) =
       (strictRoosCoordinates X p).hom ≫ biprod.snd ≫
-        (Pi.π (fun k : ℕ ↦ X.asFunctor.obj (op k)) n).f (p + 1) := by
-    change (φ X).inv.f (p + 1) ≫ (a X n).f (p + 1) = _
-    rw [ha X n p, ← hφ X p]
-    have hcancel : (φ X).inv.f (p + 1) ≫ (φ X).hom.f (p + 1) = 𝟙 _ := by
-      exact congrArg (fun f ↦ HomologicalComplex.Hom.f f (p + 1)) (φ X).inv_hom_id
-    dsimp only [strictRoosProduct]
-    simp only [← Category.assoc, hcancel, Category.id_comp]
+      (Pi.π (fun k : ℕ ↦ X.asFunctor.obj (op k)) n).f (p + 1) :=
+    strictRoos_inv_comp_f_eq X (φ X) n (a X n) p (χ X p) (ha X n p) (hφ X p)
   have hρqi : QuasiIso ρ := by dsimp [ρ]; infer_instance
   have hηqi : QuasiIso η := by dsimp [η]; infer_instance
   let aI (n : ℕ) : strictRoosComplex I ⟶ I.asFunctor.obj (op n) :=
     (φ I).inv ≫ a I n
   have haI (n : ℕ) (p : ℤ) : (aI n).f (p + 1) =
       (strictRoosCoordinates I p).hom ≫ biprod.snd ≫
-        (Pi.π (fun k : ℕ ↦ I.asFunctor.obj (op k)) n).f (p + 1) := by
-    change (φ I).inv.f (p + 1) ≫ (a I n).f (p + 1) = _
-    rw [ha I n p, ← hφ I p]
-    have hcancel : (φ I).inv.f (p + 1) ≫ (φ I).hom.f (p + 1) = 𝟙 _ := by
-      exact congrArg (fun f ↦ HomologicalComplex.Hom.f f (p + 1)) (φ I).inv_hom_id
-    dsimp only [strictRoosProduct]
-    simp only [← Category.assoc, hcancel, Category.id_comp]
+      (Pi.π (fun k : ℕ ↦ I.asFunctor.obj (op k)) n).f (p + 1) :=
+    strictRoos_inv_comp_f_eq I (φ I) n (a I n) p (χ I p) (ha I n p) (hφ I p)
   have hηa (n : ℕ) : η ≫ aI n = limit.π I.asFunctor (op n) := by
     apply HomologicalComplex.Hom.ext
     funext k

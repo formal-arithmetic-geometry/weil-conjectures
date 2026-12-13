@@ -56,7 +56,7 @@ private theorem extend_parameters_of_cotangent_independence
         (IsLocalRing.maximalIdeal R).toCotangent s →
       LinearIndepOn (IsLocalRing.ResidueField S)
         (fun x : IsLocalRing.maximalIdeal R ↦ (IsLocalRing.maximalIdeal S).toCotangent
-          ⟨ψ x, map_nonunit ψ x x.2⟩) s) :
+          ⟨ψ x, map_nonunit ψ x x.property⟩) s) :
     ∃ (x : List R) (y : List S),
       IsLocalRing.IsRegularSystemOfParameters x ∧
       IsLocalRing.IsRegularSystemOfParameters (x.map ψ ++ y) := by
@@ -81,7 +81,7 @@ private theorem extend_parameters_of_cotangent_independence
       IsLocalRing.CotangentSpace.span_image_eq_top_iff.mp hspanR
     change Submodule.span R (mR.subtype '' s) = mR
     rw [Submodule.span_image, ht, Submodule.map_top, Submodule.range_subtype]
-  let f : mR → mS := fun z ↦ ⟨ψ z, map_nonunit ψ z z.2⟩
+  let f : mR → mS := fun z ↦ ⟨ψ z, map_nonunit ψ z z.property⟩
   have hsS : LinearIndepOn (IsLocalRing.ResidueField S) (mS.toCotangent ∘ f) s :=
     hpres s hs
   have hf : Set.InjOn f s := by
@@ -169,7 +169,7 @@ theorem exists_flat_polynomialLocalization_of_isGeometricallyRegular
   let R₀ := Localization.AtPrime p
   have hu : ∀ s : p.primeCompl, IsUnit (φ.toRingHom s) := by
     intro s
-    exact not_not.mp s.2
+    exact not_not.mp s.property
   let ψ : R₀ →+* A := IsLocalization.lift (S := R₀) hu
   have hψ : ψ.comp (algebraMap (MvPolynomial (Fin m) k) R₀) = φ.toRingHom :=
     IsLocalization.lift_comp hu

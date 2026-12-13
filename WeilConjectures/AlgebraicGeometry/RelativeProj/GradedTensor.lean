@@ -65,7 +65,7 @@ theorem IsGradedBaseChange.isBaseChange_linearMap {φ : 𝒜 →+*ᵍ ℬ} (h : 
   refine (IsBaseChange.iff_of_equiv_comm (DirectSum.decomposeLinearEquiv 𝒜).symm
     (DirectSum.decomposeLinearEquiv ℬ).symm ?_).mp h1
   refine DirectSum.linearMap_ext R fun i ↦ LinearMap.ext fun a ↦ ?_
-  simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+  simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
     DirectSum.decomposeLinearEquiv_symm_lof, toLinearMap'_apply, LinearEquiv.restrictScalars_apply,
     DirectSum.lmap_lof]
   rw [DirectSum.lof_eq_of, DirectSum.decomposeLinearEquiv_symm_apply, DirectSum.decompose_symm_of]
@@ -81,7 +81,7 @@ variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A] (𝒜 : ℕ → S
 
 /-- The degree-wise inclusion `𝒜 n → T ⊗[R] 𝒜 n`, `a ↦ 1 ⊗ a`. -/
 def baseChangeIncl (n : ℕ) : 𝒜 n →ₗ[R] (𝒜 n).baseChange T where
-  toFun a := ⟨1 ⊗ₜ (a : A), Submodule.tmul_mem_baseChange_of_mem _ a.2⟩
+  toFun a := ⟨1 ⊗ₜ (a : A), Submodule.tmul_mem_baseChange_of_mem _ a.property⟩
   map_add' a b := Subtype.ext (tmul_add _ _ _)
   map_smul' r a := Subtype.ext (by simp)
 
@@ -107,7 +107,7 @@ noncomputable def baseChangeMap (ψ : T →ₐ[R] T') :
     clear hx
     induction y using TensorProduct.inductionOn with
     | tmul t a =>
-      simpa using Submodule.tmul_mem_baseChange_of_mem (ψ t) a.2
+      simpa using Submodule.tmul_mem_baseChange_of_mem (ψ t) a.property
     | add y₁ y₂ h₁ h₂ =>
       simp only [map_add] at h₁ h₂ ⊢
       rw [Submodule.coe_add, map_add]
@@ -151,7 +151,7 @@ lemma ringHom_ext {Q : Type*} [Semiring Q] {u v : B →+* Q} (h₁ : ∀ a, u (�
   rw [← DirectSum.sum_support_decompose ℬ b, map_sum, map_sum]
   refine Finset.sum_congr rfl fun n _ ↦ ?_
   suffices ∀ c ∈ Submodule.span S (φ '' (𝒜 n : Set A)), u c = v c from
-    this _ (h.mem_span n (DirectSum.decompose ℬ b n).2)
+    this _ (h.mem_span n (DirectSum.decompose ℬ b n).property)
   intro c hc
   induction hc using Submodule.span_induction with
   | mem x hx =>

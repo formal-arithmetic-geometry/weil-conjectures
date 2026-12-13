@@ -156,7 +156,7 @@ theorem IsLocallyFree.hasFiniteConstantLocalModel
   have : (upperStarFromPoint (𝒰.X k)).Additive := Functor.additive_of_preservesBinaryBiproducts _
   let α := condensedPullbackHom Λ (𝒰.f k)
   refine ⟨Mod.finiteFree Λ n,
-    ⟨n, 0, 0, ⟨(cokernelZeroIsoTarget (X := Mod.finiteFree Λ 0)).symm⟩⟩, ⟨?_⟩⟩
+    ⟨n, 0, 0, ⟨(cokernelZeroIsoTarget (Y := Mod.finiteFree Λ 0)).symm⟩⟩, ⟨?_⟩⟩
   exact (Mod.extendScalarsIsoComapInv α).app _ ≪≫ (Mod.comap (inv α)).mapIso e ≪≫
     finiteFree_comap (inv α) n ≪≫ (finiteFree_mapMod (upperStarFromPoint (𝒰.X k)) n).symm
 

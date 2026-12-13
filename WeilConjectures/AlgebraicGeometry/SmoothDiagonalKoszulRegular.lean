@@ -124,9 +124,9 @@ theorem smooth_diagonal_koszul_regular_perfect_proper {X S : Scheme.{u}}
           (I = ⊤ ∨ r = d) := by
     intro y
     obtain ⟨U, hy, hgen⟩ := exists_isRegular_smooth_diagonal_generators d f y
-    let I := RingHom.ker ((pullback.diagonal f).app U.1).hom
-    have hquot := affine_closedImmersion_quotient (pullback.diagonal f) U.1 U.2
-    refine ⟨U.1, hy, U.2, I, ?_⟩
+    let I := RingHom.ker ((pullback.diagonal f).app U.val).hom
+    have hquot := affine_closedImmersion_quotient (pullback.diagonal f) U.val U.property
+    refine ⟨U.val, hy, U.property, I, ?_⟩
     rcases hgen with htop | ⟨l, hlen, hreg, hspan⟩
     · refine ⟨1, fun _ ↦ 1, ?_, ?_, hquot, Or.inl htop⟩
       · rw [show I = ⊤ from htop]
@@ -136,7 +136,7 @@ theorem smooth_diagonal_koszul_regular_perfect_proper {X S : Scheme.{u}}
         exact (RingTheory.Sequence.isWeaklyRegular_singleton_iff _ _).mpr
           (isUnit_one.isSMulRegular _)
     · refine ⟨l.length, l.get, ?_, ?_, hquot, Or.inr hlen⟩
-      · change RingHom.ker ((pullback.diagonal f).app U.1).hom = _
+      · change RingHom.ker ((pullback.diagonal f).app U.val).hom = _
         rw [← hspan]
         ext x
         simp

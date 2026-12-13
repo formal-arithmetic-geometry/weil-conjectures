@@ -206,7 +206,7 @@ lemma sum_map_δ_comp_sum_map_δ (U : SemiSimplicialObject C) (G : C ⥤ A) (n :
       (∑ i : Fin (n + 2), ((-1 : ℤ) ^ (i : ℕ)) • G.map (U.δ n i)) = 0 := by
   have := U.cochainDifferential_comp G.op n
   apply Quiver.Hom.op_inj
-  simpa [cochainDifferential, op_sum] using this
+  simpa [cochainDifferential, op_sum, op_zsmul] using this
 
 /-- The cochain complex `C^•(U, F)` of a presheaf `F` on a semi-simplicial object `U`: in degree
 `n` it is `F(U.obj n)`, and the differential is the alternating sum of the face maps. -/
@@ -245,7 +245,7 @@ noncomputable def cochainComplexMap (U : SemiSimplicialObject C) {F G : Cᵒᵖ 
     U.cochainComplex F ⟶ U.cochainComplex G :=
   CochainComplex.ofHom (fun n ↦ φ.app (op (U.obj n))) (fun n ↦ by
     rw [cochainComplex_d, cochainComplex_d]
-    exact U.cochainDifferential_naturality φ n)
+    exact (U.cochainDifferential_naturality φ n).symm)
 
 @[simp]
 lemma cochainComplexMap_f (U : SemiSimplicialObject C) {F G : Cᵒᵖ ⥤ A} (φ : F ⟶ G) (n : ℕ) :
@@ -258,7 +258,7 @@ noncomputable def cochainComplexPullback {U V : SemiSimplicialObject C} (f : U �
     (F : Cᵒᵖ ⥤ A) : V.cochainComplex F ⟶ U.cochainComplex F :=
   CochainComplex.ofHom (fun n ↦ F.map (f.app n).op) (fun n ↦ by
     rw [cochainComplex_d, cochainComplex_d]
-    exact cochainDifferential_pullback f F n)
+    exact (cochainDifferential_pullback f F n).symm)
 
 @[simp]
 lemma cochainComplexPullback_f {U V : SemiSimplicialObject C} (f : U ⟶ V) (F : Cᵒᵖ ⥤ A)
@@ -278,12 +278,12 @@ abbrev MatchingIndex (m : ℕ) : Type := {p : Fin (m + 2) × Fin (m + 2) // p.1 
 /-- The two maps `∏ᵢ U_{m + 1} ⟶ ∏_{i ≤ j} U_m` whose equalizer is `M_{m + 2}(U)`. -/
 noncomputable def matchingLeft (m : ℕ) :
     ∏ᶜ (fun _ : Fin (m + 3) ↦ U.obj (m + 1)) ⟶ ∏ᶜ (fun _ : MatchingIndex m ↦ U.obj m) :=
-  Pi.lift fun p ↦ Pi.π _ p.1.2.succ ≫ U.δ m p.1.1
+  Pi.lift fun p ↦ Pi.π _ p.val.2.succ ≫ U.δ m p.val.1
 
 /-- The two maps `∏ᵢ U_{m + 1} ⟶ ∏_{i ≤ j} U_m` whose equalizer is `M_{m + 2}(U)`. -/
 noncomputable def matchingRight (m : ℕ) :
     ∏ᶜ (fun _ : Fin (m + 3) ↦ U.obj (m + 1)) ⟶ ∏ᶜ (fun _ : MatchingIndex m ↦ U.obj m) :=
-  Pi.lift fun p ↦ Pi.π _ p.1.1.castSucc ≫ U.δ m p.1.2
+  Pi.lift fun p ↦ Pi.π _ p.val.1.castSucc ≫ U.δ m p.val.2
 
 /-- The `(n + 1)`-st matching object `M_{n + 1}(U)` of a semi-simplicial object `U` in a category
 with finite limits: it corepresents the compatible families `Fin (n + 2) → (W ⟶ U.obj n)`
@@ -315,7 +315,7 @@ noncomputable def matchingLift : ∀ {n : ℕ} {W : C} (x : Fin (n + 2) → (W �
     (_ : U.Compatible x), W ⟶ U.matching n
   | 0, _, x, _ => Pi.lift x
   | m + 1, _, x, hx => equalizer.lift (Pi.lift x)
-    (Pi.hom_ext _ _ fun p ↦ by simpa [matchingLeft, matchingRight] using hx _ _ p.2)
+    (Pi.hom_ext _ _ fun p ↦ by simpa [matchingLeft, matchingRight] using hx _ _ p.property)
 
 @[reassoc (attr := simp)]
 lemma matchingLift_π {n : ℕ} {W : C} (x : Fin (n + 2) → (W ⟶ U.obj n)) (hx : U.Compatible x)

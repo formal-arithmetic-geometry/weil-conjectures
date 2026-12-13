@@ -177,31 +177,31 @@ theorem exists_fiber_charpolyRev_higherLowerShriek (hfib : ∀ y, IsAffine (h.fi
       (_ : LocallyOfFiniteType (X' ↘ Spec (CommRingCat.of k₀)))
       (_ : QuasiCompact (X' ↘ Spec (CommRingCat.of k₀))),
       ringKrullDim Γ(X', ⊤) ≤ 1 ∧ ∀ (F : WeilSheaf k₀ l U) (i : ℕ),
-        Polynomial.expand _ ((Y ↘ Spec (CommRingCat.of k₀)).degreeOver y.1)
+        Polynomial.expand _ ((Y ↘ Spec (CommRingCat.of k₀)).degreeOver y.val)
           (((WeilSheaf.higherLowerShriek k₀ l h i).obj F).stalk y).frobeniusEnd.charpolyRev =
         (((WeilSheaf.upperStar g).obj F).compactlySupportedCohomology
           i).frobeniusEnd.charpolyRev := by
   have := SmoothOfRelativeDimension.smooth 1 h
   -- the closed point `y`, as the spectrum of its residue field, a finite extension of `k₀`
-  let Z : Scheme.{u} := Spec (Y.residueField y.1)
-  let t : Z ⟶ Y := Y.fromSpecResidueField y.1
+  let Z : Scheme.{u} := Spec (Y.residueField y.val)
+  let t : Z ⟶ Y := Y.fromSpecResidueField y.val
   let : Z.Over (Spec (CommRingCat.of k₀)) := ⟨t ≫ Y ↘ Spec (CommRingCat.of k₀)⟩
   have : t.IsOver (Spec (CommRingCat.of k₀)) := ⟨rfl⟩
-  have : Finite (Y.residueField y.1) := y.2
+  have : Finite (Y.residueField y.val) := y.property
   have hfin : IsFinite (t ≫ Y ↘ Spec (CommRingCat.of k₀)) := by
     rw [← Scheme.Hom.specMap_residueFieldAlgebraMap, IsFinite.SpecMap_iff]
-    let := ((Y ↘ Spec (CommRingCat.of k₀)).residueFieldAlgebraMap y.1).toAlgebra
+    let := ((Y ↘ Spec (CommRingCat.of k₀)).residueFieldAlgebraMap y.val).toAlgebra
     exact Module.Finite.of_finite
   have : IsFinite (Z ↘ Spec (CommRingCat.of k₀)) := hfin
   have : Etale (Z ↘ Spec (CommRingCat.of k₀)) :=
-    Scheme.etale_fromSpecResidueField_comp (Y ↘ Spec (CommRingCat.of k₀)) y.1 y.2
+    Scheme.etale_fromSpecResidueField_comp (Y ↘ Spec (CommRingCat.of k₀)) y.val y.property
   have : LocallyOfFiniteType (U ↘ Spec (CommRingCat.of k₀)) := by
     rw [← comp_over h (Spec (CommRingCat.of k₀))]
     infer_instance
   -- the fibre `X' = U ×_Y Spec κ(y)`, a smooth affine curve over `k₀`
   obtain ⟨X', g, f', hH, hX'⟩ : ∃ (X' : Scheme.{u}) (g : X' ⟶ U) (f' : X' ⟶ Z),
       IsPullback g f' h t ∧ IsAffine X' :=
-    ⟨_, _, _, IsPullback.of_hasPullback h t, hfib y.1⟩
+    ⟨_, _, _, IsPullback.of_hasPullback h t, hfib y.val⟩
   -- the instance must be named and passed explicitly below: an `inferInstance` in the
   -- witness makes the kernel unfold the cohomology instead of `inferInstance`
   let instX : X'.Over (Spec (CommRingCat.of k₀)) := ⟨g ≫ U ↘ Spec (CommRingCat.of k₀)⟩
@@ -234,13 +234,13 @@ theorem exists_fiber_charpolyRev_higherLowerShriek (hfib : ∀ y, IsAffine (h.fi
   -- compact support base change
   obtain ⟨E⟩ := WeilSheaf.nonempty_equiv_compactlySupportedCohomology_fiber hH F i
   -- the degree `d` of `y` and the unique point `z₀` of `Z`
-  set d := (Y ↘ Spec (CommRingCat.of k₀)).degreeOver y.1 with hd_def
-  have hd : d ≠ 0 := Scheme.Hom.degreeOver_ne_zero _ y.2
-  let z₀ : Z := IsLocalRing.closedPoint (Y.residueField y.1)
-  have hiz (z : Z) : t.base z = y.1 := Scheme.fromSpecResidueField_apply _ _
+  set d := (Y ↘ Spec (CommRingCat.of k₀)).degreeOver y.val with hd_def
+  have hd : d ≠ 0 := Scheme.Hom.degreeOver_ne_zero _ y.property
+  let z₀ : Z := IsLocalRing.closedPoint (Y.residueField y.val)
+  have hiz (z : Z) : t.base z = y.val := Scheme.fromSpecResidueField_apply _ _
   have (z : Z) : IsIso (t.residueFieldMap z) := Scheme.Hom.isIso_residueFieldMap t z
   have hz₀ : z₀ ∈ Z.finitePoints :=
-    (Scheme.Hom.mem_finitePoints_iff_of_isIso t z₀).1 ((hiz z₀).symm ▸ y.2)
+    (Scheme.Hom.mem_finitePoints_iff_of_isIso t z₀).1 ((hiz z₀).symm ▸ y.property)
   have hdegZ (z : Z) : (Z ↘ Spec (CommRingCat.of k₀)).degreeOver z = d :=
     (Scheme.Hom.degreeOver_comp_of_isIso t (Y ↘ Spec (CommRingCat.of k₀)) z).trans
       (congrArg _ (hiz z))
@@ -278,7 +278,7 @@ theorem hasWeightsAtMost_higherLowerShriek_of_isAffine_fiber
   have hw' := hasWeightsAtMostOver_compactlySupportedCohomology_of_isAffine ι hdim
     ((WeilSheaf.upperStar g).obj F) (hw.upperStar g) i
   -- every eigenvalue at `y` is the `d`-th power of one on `H_c^i` of the fibre
-  have hd := Scheme.Hom.degreeOver_ne_zero (Y ↘ Spec (CommRingCat.of k₀)) y.2
+  have hd := Scheme.Hom.degreeOver_ne_zero (Y ↘ Spec (CommRingCat.of k₀)) y.property
   obtain ⟨β, hβ, rfl⟩ := LinearMap.exists_hasEigenvalue_pow_eq_of_charpolyRev_eq_expand _ _ hd
     (hcp F i).symm hγ (FrobeniusModule.ne_zero_of_hasEigenvalue hγ)
   rw [Scheme.Hom.residueCard, map_pow, norm_pow, Nat.cast_pow,
@@ -370,7 +370,7 @@ theorem isReal_higherLowerShriek_of_isAffine_fiber (hfib : ∀ y, IsAffine (h.fi
         (r := ((n + 3 : ℕ) : ℤ)) (by omega)
       exact FrobeniusModule.isReal_of_subsingleton ι _
   -- back to the stalk at `y`
-  have hd := Scheme.Hom.degreeOver_ne_zero (Y ↘ Spec (CommRingCat.of k₀)) y.2
+  have hd := Scheme.Hom.degreeOver_ne_zero (Y ↘ Spec (CommRingCat.of k₀)) y.property
   refine (Polynomial.forall_coeff_expand_fixed_iff ι (starRingEnd ℂ) hd _).1 ?_
   rw [FrobeniusModule.localPolynomial, hcp E i]
   exact hHi

@@ -104,7 +104,7 @@ theorem strictPerfect_relativeTensor_terms_flat
     (ComplexShape.π (.up ℤ) (.up ℤ) (.up ℤ)) n
   have hM : ∀ j, SheafOfModules.IsFlat (F.obj (M j)) := by
     intro j
-    exact hPQ j.1.1 j.1.2
+    exact hPQ j.val.1 j.val.2
   let I := (ComplexShape.π (.up ℤ) (.up ℤ) (.up ℤ)) ⁻¹' {n}
   let M' := fun j : ULift.{u} I ↦ M j.down
   have hf := SheafOfModules.isFlat_coproduct R

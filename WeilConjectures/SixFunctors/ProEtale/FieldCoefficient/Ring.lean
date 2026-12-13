@@ -61,7 +61,7 @@ variable (Λ : Type) [NormedCommRing Λ] [IsUltrametricDist Λ] {T T' : Type*} [
 continuous functions. -/
 noncomputable def fieldFunctionsCompAlgHom (g : C(T', T)) :
     fieldFunctions Λ T →ₐ[Λ] fieldFunctions Λ T' where
-  toFun f := ⟨f.1.comp g, comp_mem_fieldFunctions f.2 g⟩
+  toFun f := ⟨f.val.comp g, comp_mem_fieldFunctions f.property g⟩
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl

@@ -160,20 +160,20 @@ theorem exists_isLE_rightDerivedFunctor_lowerStar (hK : ringChar K ≠ l) [Local
       ((DerivedCategory.singleFunctor _ 0).obj F)).IsLE b := by
   have : CompactSpace Y := QuasiCompact.compactSpace_of_compactSpace s
   obtain ⟨S, hSa, hS⟩ := Scheme.exists_finset_isAffineOpen_sup_eq_top Y
-  have hb (O : S) : ∃ b : ℤ, ((O.1.ι)^*ᵃ[l].mapDerivedCategory.obj
+  have hb (O : S) : ∃ b : ℤ, ((O.val.ι)^*ᵃ[l].mapDerivedCategory.obj
       ((f)_*ᵃ[l].rightDerivedFunctor.obj ((DerivedCategory.singleFunctor _ 0).obj F))).IsLE b := by
-    have : IsAffine O.1.toScheme := hSa O.1 O.2
-    have h := finiteFor_of_isAffine (O.1.ι ≫ s) (pullback.snd f O.1.ι) hK _
-      (bounded_homologyProperty_singleFunctor (hF.upperStar (pullback.fst f O.1.ι))).1
-      (bounded_homologyProperty_singleFunctor (hF.upperStar (pullback.fst f O.1.ι))).2
+    have : IsAffine O.val.toScheme := hSa O.val O.property
+    have h := finiteFor_of_isAffine (O.val.ι ≫ s) (pullback.snd f O.val.ι) hK _
+      (bounded_homologyProperty_singleFunctor (hF.upperStar (pullback.fst f O.val.ι))).1
+      (bounded_homologyProperty_singleFunctor (hF.upperStar (pullback.fst f O.val.ι))).2
     obtain ⟨b, hb⟩ := h.1.2
     exact ⟨b, DerivedCategory.TStructure.t.isLE_of_iso
-      (mapDerivedCategoryUpperStarRightDerivedFunctorLowerStarIso f O.1.ι F).symm b⟩
+      (mapDerivedCategoryUpperStarRightDerivedFunctorLowerStarIso f O.val.ι F).symm b⟩
   choose b hb using hb
   refine ⟨∑ O, |b O|, ?_⟩
   rw [DerivedCategory.isLE_iff]
   intro n hn
-  refine isZero_of_isZero_adicUpperStar l (W := fun O : S ↦ O.1.toScheme) (fun O ↦ O.1.ι)
+  refine isZero_of_isZero_adicUpperStar l (W := fun O : S ↦ O.val.toScheme) (fun O ↦ O.val.ι)
     (Scheme.zariskiPrecoverage_le_proetalePrecoverage _
       ((Scheme.ofArrows_mem_precoverage_iff _).mpr ⟨fun y ↦ ?_, fun _ ↦ inferInstance⟩))
     fun O ↦ ?_
@@ -186,7 +186,7 @@ theorem exists_isLE_rightDerivedFunctor_lowerStar (hK : ringChar K ≠ l) [Local
       (Finset.single_le_sum (f := fun O ↦ |b O|) (fun _ _ ↦ abs_nonneg _)
         (Finset.mem_univ O))) hn
     exact (((DerivedCategory.isLE_iff _ (b O)).1 (hb O) n hO)).of_iso
-      (((O.1.ι)^*ᵃ[l].mapDerivedCategoryHomologyFunctorIso n).app _)
+      (((O.val.ι)^*ᵃ[l].mapDerivedCategoryHomologyFunctorIso n).app _)
 
 /-- **Boundedness of the derived pushforward of a constructible `ℓ`-adic sheaf**: over an
 algebraically closed field of characteristic `≠ ℓ`, the derived pushforward of a constructible

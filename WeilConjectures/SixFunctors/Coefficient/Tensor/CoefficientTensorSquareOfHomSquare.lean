@@ -107,10 +107,14 @@ private theorem baseChange_composite
       G.map (coefficientBaseChangeHom SA SB F μ M N) ≫
         coefficientBaseChangeHom SB SC G ν (F.obj M) (F.obj N) := by
   let τ := Functor.isoWhiskerRight μ G ≪≫ Functor.isoWhiskerLeft (F.prod F) ν
+  have hC : ∀ P Q : C, SC.tensor.map (Prod.mkHom (𝟙 P) (𝟙 Q)) = 𝟙 _ := fun P Q =>
+    SC.tensor.map_id (P, Q)
+  have hHC : ∀ (P : Cᵒᵖ) (Q : C), HC.map (Prod.mkHom (𝟙 P) (𝟙 Q)) = 𝟙 _ := fun P Q =>
+    HC.map_id (P, Q)
   have hh := baseChange_evaluation SA SB SC F G (F ⋙ G) μ ν τ (Iso.refl _) (by
     intro X Y
-    simp [τ]) M N
-  simpa [τ] using hh.symm
+    simp [τ, hC]) M N
+  simpa [τ, hHC] using hh.symm
 
 /-- The closed square detects a square between two composite tensor comparisons. -/
 theorem coefficientTensorSquareOfCompositeHomSquare

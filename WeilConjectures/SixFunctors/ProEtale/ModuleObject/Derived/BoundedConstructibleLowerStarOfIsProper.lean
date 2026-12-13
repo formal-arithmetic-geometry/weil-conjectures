@@ -170,11 +170,11 @@ lemma boundedConstructible_rightDerivedLowerStar_obj_of_isProper
     (K : Dᵇc(X.left)⟦Profinite.continuousMapRingObj E⟧) :
     boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E) Y.left)
       ((R((p.left)_*⟦Profinite.continuousMapRingObj E⟧)).obj K.obj) := by
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
-  let : NormedAlgebra ℚ_[ℓ] E.1 :=
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
+  let : NormedAlgebra ℚ_[ℓ] E.val :=
     { norm_smul_le c x := by
-        change ‖algebraMap E.1 (PadicAlgCl ℓ) (c • x)‖ ≤
-          ‖c‖ * ‖algebraMap E.1 (PadicAlgCl ℓ) x‖
+        change ‖algebraMap E.val (PadicAlgCl ℓ) (c • x)‖ ≤
+          ‖c‖ * ‖algebraMap E.val (PadicAlgCl ℓ) x‖
         rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply, norm_mul,
           PadicAlgCl.norm_extends] }
   exact boundedConstructible_rightDerivedLowerStar_of_isProper_continuousMapRingObj_of_finiteType ℓ

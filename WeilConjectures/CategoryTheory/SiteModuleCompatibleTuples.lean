@@ -163,15 +163,15 @@ def tuples (V : D) : Submodule (A.obj.obj (op V)) (G.Ambient V) where
 
 /-- Restriction precomposes the arrow to the object where the family is taken. -/
 def restrict {V W : D} (g : W ⟶ V) (x : G.tuples V) : G.tuples W :=
-  ⟨fun q ↦ x.1 ⟨q.1, q.2.1, q.2.2.1 ≫ g, q.2.2.2⟩, by
+  ⟨fun q ↦ x.val ⟨q.1, q.2.1, q.2.2.1 ≫ g, q.2.2.2⟩, by
     constructor
     · intro i T S k f a
       change G.res i (Over.homMk (U := Over.mk (k ≫ a)) (V := Over.mk a) k rfl)
-        (x.1 ⟨i, T, f ≫ g, a⟩) = x.1 ⟨i, S, (k ≫ f) ≫ g, k ≫ a⟩
+        (x.val ⟨i, T, f ≫ g, a⟩) = x.val ⟨i, S, (k ≫ f) ≫ g, k ≫ a⟩
       rw [Category.assoc]
-      exact x.2.1 i T S k (f ≫ g) a
+      exact x.property.1 i T S k (f ≫ g) a
     · intro i j T f a b
-      exact x.2.2 i j T (f ≫ g) a b⟩
+      exact x.property.2 i j T (f ≫ g) a b⟩
 
 /-- The presheaf of compatible local module sections. -/
 noncomputable def presheaf : PresheafOfModules.{max uD vD w v} A.obj where
@@ -186,25 +186,25 @@ noncomputable def presheaf : PresheafOfModules.{max uD vD w v} A.obj where
         apply Subtype.ext
         funext q
         change A.obj.map (q.2.2.1 ≫ g.unop).op r •
-            x.1 ⟨q.1, q.2.1, q.2.2.1 ≫ g.unop, q.2.2.2⟩ =
+            x.val ⟨q.1, q.2.1, q.2.2.1 ≫ g.unop, q.2.2.2⟩ =
           A.obj.map q.2.2.1.op (A.obj.map g r) •
-            x.1 ⟨q.1, q.2.1, q.2.2.1 ≫ g.unop, q.2.2.2⟩
+            x.val ⟨q.1, q.2.1, q.2.2.1 ≫ g.unop, q.2.2.2⟩
         simp [Functor.map_comp] }
   map_id V := by
     ext x
     apply Subtype.ext
     funext q
-    change x.1 ⟨q.1, q.2.1, q.2.2.1 ≫ 𝟙 _, q.2.2.2⟩ = x.1 q
+    change x.val ⟨q.1, q.2.1, q.2.2.1 ≫ 𝟙 _, q.2.2.2⟩ = x.val q
     rcases q with ⟨i, T, f, a⟩
-    change (x.1 ⟨i, T, f ≫ 𝟙 _, a⟩ : moduleLocalSections G.localSheaf i (Over.mk a)) =
-      x.1 ⟨i, T, f, a⟩
+    change (x.val ⟨i, T, f ≫ 𝟙 _, a⟩ : moduleLocalSections G.localSheaf i (Over.mk a)) =
+      x.val ⟨i, T, f, a⟩
     rw [Category.comp_id]
   map_comp f g := by
     ext x
     apply Subtype.ext
     funext q
-    change x.1 ⟨q.1, q.2.1, q.2.2.1 ≫ (g.unop ≫ f.unop), q.2.2.2⟩ =
-      x.1 ⟨q.1, q.2.1, (q.2.2.1 ≫ g.unop) ≫ f.unop, q.2.2.2⟩
+    change x.val ⟨q.1, q.2.1, q.2.2.1 ≫ (g.unop ≫ f.unop), q.2.2.2⟩ =
+      x.val ⟨q.1, q.2.1, (q.2.2.1 ≫ g.unop) ≫ f.unop, q.2.2.2⟩
     rw [Category.assoc]
 
 /-- Restrict a local section to a test object. -/
@@ -215,7 +215,7 @@ noncomputable abbrev localRestrict (i : I) {W T : D} (a : W ⟶ U i) (k : T ⟶ 
 /-- Evaluation along the graph of a local object. -/
 def evaluate (i : I) (V : Over (U i)) (x : G.tuples V.left) :
     moduleLocalSections G.localSheaf i V :=
-  x.1 ⟨i, V.left, 𝟙 _, V.hom⟩
+  x.val ⟨i, V.left, 𝟙 _, V.hom⟩
 
 /-- A local section extends to its family of transition images on all test objects. -/
 noncomputable def extend (i : I) (V : Over (U i)) (s : moduleLocalSections G.localSheaf i V) :
@@ -263,28 +263,28 @@ lemma extend_evaluate (i : I) (V : Over (U i)) (x : G.tuples V.left) :
   rcases q with ⟨j, W, f, a⟩
   change G.transition i j W (f ≫ V.hom) a
     (G.res i (Over.homMk (U := Over.mk (f ≫ V.hom)) (V := V) f rfl)
-      (x.1 ⟨i, V.left, 𝟙 _, V.hom⟩)) = x.1 ⟨j, W, f, a⟩
-  erw [x.2.1 i V.left W f (𝟙 _) V.hom]
+      (x.val ⟨i, V.left, 𝟙 _, V.hom⟩)) = x.val ⟨j, W, f, a⟩
+  erw [x.property.1 i V.left W f (𝟙 _) V.hom]
   erw [Category.comp_id]
-  exact x.2.2 i j W f (f ≫ V.hom) a
+  exact x.property.2 i j W f (f ≫ V.hom) a
 
 lemma tuple_res (V : D) (x : G.tuples V) (i : I) (W T : D)
     (k : T ⟶ W) (f : W ⟶ V) (a : W ⟶ U i) (b : T ⟶ U i) (hb : k ≫ a = b) :
     G.res i (Over.homMk (U := Over.mk b) (V := Over.mk a) k hb)
-      (x.1 ⟨i, W, f, a⟩) = x.1 ⟨i, T, k ≫ f, b⟩ := by
+      (x.val ⟨i, W, f, a⟩) = x.val ⟨i, T, k ≫ f, b⟩ := by
   cases hb
-  exact x.2.1 i W T k f a
+  exact x.property.1 i W T k f a
 
 lemma evaluate_naturality (i : I) {V W : Over (U i)} (f : W ⟶ V)
     (x : G.tuples V.left) :
     G.evaluate i W (G.restrict f.left x) = G.res i f (G.evaluate i V x) := by
-  change (x.1 ⟨i, W.left, 𝟙 _ ≫ f.left, W.hom⟩ :
+  change (x.val ⟨i, W.left, 𝟙 _ ≫ f.left, W.hom⟩ :
     moduleLocalSections G.localSheaf i W) = _
   have h := G.tuple_res V.left x i V.left W.left f.left (𝟙 _) V.hom W.hom (Over.w f)
-  change G.res i f (G.evaluate i V x) = x.1 ⟨i, W.left, f.left ≫ 𝟙 _, W.hom⟩ at h
+  change G.res i f (G.evaluate i V x) = x.val ⟨i, W.left, f.left ≫ 𝟙 _, W.hom⟩ at h
   apply Eq.trans _ h.symm
   exact congrArg (β := moduleLocalSections G.localSheaf i W) (fun g : W.left ⟶ V.left ↦
-    (x.1 ⟨i, W.left, g, W.hom⟩ : moduleLocalSections G.localSheaf i W))
+    (x.val ⟨i, W.left, g, W.hom⟩ : moduleLocalSections G.localSheaf i W))
       ((Category.id_comp _).trans (Category.comp_id _).symm)
 
 /-- Evaluation and extension give a linear equivalence on every local object. -/
@@ -423,7 +423,7 @@ lemma gluedCoordinate_transition {V : D} (S : Sieve V) (hS : S ∈ K V)
   rw [G.gluedCoordinate_restrict S hS x hx f i a
     (Over.homMk (U := Over.mk (l.left ≫ a)) (V := Over.mk a) l.left rfl) hl]
   rw [G.gluedCoordinate_restrict S hS x hx f j b l hl]
-  exact (x (l.left ≫ f) hl).2.2 i j P.left (𝟙 _) (l.left ≫ a) P.hom
+  exact (x (l.left ≫ f) hl).property.2 i j P.left (𝟙 _) (l.left ≫ a) P.hom
 
 lemma gluedCoordinate_naturality {V : D} (S : Sieve V) (hS : S ∈ K V)
     (x : S.arrows.FamilyOfElements G.types) (hx : x.Compatible) {W T : D}
@@ -472,11 +472,11 @@ noncomputable def gluedTuple {V : D} (S : Sieve V) (hS : S ∈ K V)
 
 lemma evaluate_restrict (i : I) (P : Over (U i)) {V : D} (f : P.left ⟶ V)
     (x : G.tuples V) : G.evaluate i P (G.restrict f x) =
-      x.1 ⟨i, P.left, f, P.hom⟩ := by
-  change (x.1 ⟨i, P.left, 𝟙 _ ≫ f, P.hom⟩ :
+      x.val ⟨i, P.left, f, P.hom⟩ := by
+  change (x.val ⟨i, P.left, 𝟙 _ ≫ f, P.hom⟩ :
     moduleLocalSections G.localSheaf i P) = _
   exact congrArg (β := moduleLocalSections G.localSheaf i P)
-    (fun g : P.left ⟶ V ↦ (x.1 ⟨i, P.left, g, P.hom⟩ :
+    (fun g : P.left ⟶ V ↦ (x.val ⟨i, P.left, g, P.hom⟩ :
       moduleLocalSections G.localSheaf i P)) (Category.id_comp f)
 
 lemma gluedTuple_amalgamation {V : D} (S : Sieve V) (hS : S ∈ K V)
@@ -486,7 +486,7 @@ lemma gluedTuple_amalgamation {V : D} (S : Sieve V) (hS : S ∈ K V)
   apply Subtype.ext
   funext q
   rcases q with ⟨i, T, k, a⟩
-  change G.gluedCoordinate S hS x hx (k ≫ f) i a = (x f hf).1 ⟨i, T, k, a⟩
+  change G.gluedCoordinate S hS x hx (k ≫ f) i a = (x f hf).val ⟨i, T, k, a⟩
   rw [G.gluedCoordinate_of_mem S hS x hx (k ≫ f) (S.downward_closed hf k) i a]
   have h := hx.to_sieveCompatible f k hf
   change x (k ≫ f) _ = G.restrict k (x f hf) at h
@@ -502,11 +502,11 @@ lemma types_separated {V : D} (S : Sieve V) (hS : S ∈ K V) :
   apply ((G.localTypes_isSheaf i) _ (localSieve_mem S hS f a)).isSeparatedFor.ext
   intro P k hk
   change S (k.left ≫ f) at hk
-  change G.res i k (t₁.1 ⟨i, W, f, a⟩) = G.res i k (t₂.1 ⟨i, W, f, a⟩)
+  change G.res i k (t₁.val ⟨i, W, f, a⟩) = G.res i k (t₂.val ⟨i, W, f, a⟩)
   have h₁ := G.tuple_res V t₁ i W P.left k.left f a P.hom (Over.w k)
   have h₂ := G.tuple_res V t₂ i W P.left k.left f a P.hom (Over.w k)
-  change G.res i k (t₁.1 ⟨i, W, f, a⟩) = t₁.1 ⟨i, P.left, k.left ≫ f, P.hom⟩ at h₁
-  change G.res i k (t₂.1 ⟨i, W, f, a⟩) = t₂.1 ⟨i, P.left, k.left ≫ f, P.hom⟩ at h₂
+  change G.res i k (t₁.val ⟨i, W, f, a⟩) = t₁.val ⟨i, P.left, k.left ≫ f, P.hom⟩ at h₁
+  change G.res i k (t₂.val ⟨i, W, f, a⟩) = t₂.val ⟨i, P.left, k.left ≫ f, P.hom⟩ at h₂
   rw [h₁, h₂]
   have h : G.restrict (k.left ≫ f) t₁ = G.restrict (k.left ≫ f) t₂ :=
     (ht₁ (k.left ≫ f) hk).trans (ht₂ (k.left ≫ f) hk).symm

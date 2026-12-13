@@ -191,12 +191,12 @@ theorem exists_isAdmissible_extend_of_isQuasiAffine [IsAffine X]
       · rintro ⟨w', hw'⟩
         have hFw : ((hh ∣_ W₀) ≫ F₀) w' = i (pullback.snd B.I.blowupMap p z) := by
           rw [← hsnd₁, hw', hsndΘ']
-        have hwW : w'.1 ∈ W := by
+        have hwW : w'.val ∈ W := by
           rw [hWmem w', hFw]
           exact subset_coborder (Set.mem_range_self _)
-        refine ⟨⟨w'.1, hwW⟩, hinj ?_⟩
+        refine ⟨⟨w'.val, hwW⟩, hinj ?_⟩
         rw [← Scheme.Hom.comp_apply, hΓ'Θ', Scheme.Hom.comp_apply,
-          show B.I.blowup.homOfLE hWW₁ ⟨w'.1, hwW⟩ = w' from Subtype.ext (by simp)]
+          show B.I.blowup.homOfLE hWW₁ ⟨w'.val, hwW⟩ = w' from Subtype.ext (by simp)]
         exact hw'
     have hclosedΓ' : IsClosed (Set.range Γ'.base) := by
       rw [hrange]; exact hclosed₁.preimage Θ'.continuous

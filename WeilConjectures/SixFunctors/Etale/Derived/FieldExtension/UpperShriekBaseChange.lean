@@ -172,15 +172,15 @@ theorem isIso_rightDerivedUpperShriekBaseChangeMap_app_unit_of_fieldExtension
   have : IsSeparated f' := MorphismProperty.of_isPullback sq inferInstance
   have : LocallyOfFiniteType f' := MorphismProperty.of_isPullback sq inferInstance
   have : QuasiSeparatedSpace X := quasiSeparatedSpace_of_quasiSeparated f
-  let v : ∀ V : X.affineOpens, (V : X.Opens).toScheme ⟶ X := fun V ↦ V.1.ι
+  let v : ∀ V : X.affineOpens, (V : X.Opens).toScheme ⟶ X := fun V ↦ V.val.ι
   let v' : ∀ V : X.affineOpens, (g' ⁻¹ᵁ (V : X.Opens)).toScheme ⟶ X' := fun V ↦
     (g' ⁻¹ᵁ (V : X.Opens)).ι
   let a : ∀ V : X.affineOpens, (g' ⁻¹ᵁ (V : X.Opens)).toScheme ⟶ (V : X.Opens).toScheme :=
     fun V ↦ g' ∣_ (V : X.Opens)
   have sqv : ∀ V : X.affineOpens, IsPullback (a V) (v' V) (v V) g' := fun V ↦
-    isPullback_morphismRestrict g' V.1
+    isPullback_morphismRestrict g' V.val
   have : ∀ V : X.affineOpens, QuasiCompact (v V) := fun V ↦ by
-    have : IsAffine (V : X.Opens).toScheme := V.2
+    have : IsAffine (V : X.Opens).toScheme := V.property
     infer_instance
   have : ∀ V : X.affineOpens, QuasiCompact (v' V) := fun V ↦
     MorphismProperty.of_isPullback (sqv V) inferInstance
@@ -195,7 +195,7 @@ theorem isIso_rightDerivedUpperShriekBaseChangeMap_app_unit_of_fieldExtension
   · obtain ⟨_, ⟨V, hV, rfl⟩, hx, -⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (g'.base x)) isOpen_univ
     exact ⟨⟨V, hV⟩, ⟨x, hx⟩, rfl⟩
-  · have : IsAffine (V : X.Opens).toScheme := V.2
+  · have : IsAffine (V : X.Opens).toScheme := V.property
     have : QuasiCompact (v' V ≫ f') := inferInstance
     exact isIso_rightDerivedUpperShriekBaseChangeMap_app_unit_of_isAffine_of_fieldExtension Λ
       (v V ≫ f) (hS V)

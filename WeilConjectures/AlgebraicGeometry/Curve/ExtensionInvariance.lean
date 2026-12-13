@@ -94,9 +94,9 @@ lemma IsCurve.isIso_of_connectedSpace [IsAlgClosed k] [IsCurve f] [Smooth f] [Co
     rw [show ({x} : Set C) = Set.univ from Set.eq_univ_of_forall fun y ↦ Subsingleton.elim y x]
     exact isClosed_univ
   obtain ⟨σ, -⟩ := f.exists_fieldPoints_base_eq_of_isClosed hx
-  let s : Spec (.of k) ⟶ C := σ.1
+  let s : Spec (.of k) ⟶ C := σ.val
   have hs : s ≫ f = 𝟙 _ := by
-    rw [σ.2, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
+    rw [σ.property, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
   have : IsClosedImmersion (s ≫ f) := by rw [hs]; infer_instance
   have : IsClosedImmersion s := IsClosedImmersion.of_comp s f
   have : Surjective s := ⟨fun y ↦ ⟨default, Subsingleton.elim _ _⟩⟩

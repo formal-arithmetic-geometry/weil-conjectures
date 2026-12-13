@@ -93,11 +93,11 @@ theorem integralConstructible_boundedBelow_compactness
       (adicScalar T (pbcIntegralDatum ℓ E) (Opposite.op (⊤_ T.ProEt)))
       I (fun i ↦ H.obj (M i)) (N - b) hbound
   have hsH : IsColimit (Cofan.mk (H.obj s.pt) (fun i ↦ H.map (s.inj i))) :=
-    (isColimitMapCoconeCofanMkEquiv H M s.inj).1 (isColimitOfPreserves H _hs)
+    (isColimitMapCoconeCofanMkEquiv H M s.inj).toFun (isColimitOfPreserves H _hs)
   have hc : IsColimit (Cofan.mk (G.obj (H.obj s.pt))
       (fun i ↦ G.map (H.map (s.inj i)))) :=
     (isColimitMapCoconeCofanMkEquiv G (fun i ↦ H.obj (M i))
-      (fun i ↦ H.map (s.inj i))).1 (isColimitOfPreserves G hsH)
+      (fun i ↦ H.map (s.inj i))).toFun (isColimitOfPreserves G hsH)
   exact (ht.nonempty_isColimit_iff_isIso_desc).mp ⟨hc⟩
 
 end AlgebraicGeometry.Scheme

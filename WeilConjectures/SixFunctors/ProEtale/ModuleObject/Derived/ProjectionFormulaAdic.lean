@@ -87,12 +87,12 @@ theorem isIso_baseChangeMap_of_localizingBoundedConstructible_padicIntegersRingO
     (F : PadicAlgCl.FiniteIntermediateField ℓ)
     {p : X ⟶ Y} {g : Y' ⟶ Y} {p' : X' ⟶ Y'} {g' : X' ⟶ X} [IsProper p.left]
     (sq : IsPullback g' p' p g)
-    {K : 𝔻[Profinite.padicIntegersRingObj.{u} ℓ F.1](X.left)}
+    {K : 𝔻[Profinite.padicIntegersRingObj.{u} ℓ F.val](X.left)}
     (hK : localizingBoundedConstructible
-      (Profinite.padicIntegersRingObj ℓ F.1) X.left K) :
-    IsIso ((baseChangeMap (Profinite.padicIntegersRingObj ℓ F.1)
+      (Profinite.padicIntegersRingObj ℓ F.val) X.left K) :
+    IsIso ((baseChangeMap (Profinite.padicIntegersRingObj ℓ F.val)
       ((Over.forget _).map_commSq sq.toCommSq)).app K) :=
-  isIso_baseChangeMap_of_localizing_padicIntegersRingObj ℓ F.1 sq
+  isIso_baseChangeMap_of_localizing_padicIntegersRingObj ℓ F.val sq
     (fun K hK' ↦
       isIso_baseChangeMap_app_padicIntegers_of_isProper_of_finiteType ℓ F sq K hK') hK
 

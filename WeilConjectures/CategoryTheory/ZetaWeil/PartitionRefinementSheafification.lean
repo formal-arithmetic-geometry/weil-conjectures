@@ -49,13 +49,13 @@ private theorem covering_refinement {C : Type u} [Category.{v} C]
     obtain ⟨R, hR, hle⟩ := ih
     let I := Σ Z : C, {a : Z ⟶ X // R a}
     let V : I → C := fun i ↦ i.1
-    let a : ∀ i : I, V i ⟶ X := fun i ↦ i.2.1
+    let a : ∀ i : I, V i ⟶ X := fun i ↦ i.2.val
     have heq : Presieve.ofArrows V a = R := by
       funext Z b
       apply propext
       constructor
       · rintro ⟨i⟩
-        exact i.2.2
+        exact i.2.property
       · intro hb
         exact Presieve.ofArrows.mk (Y := V) (f := a) ⟨Z, b, hb⟩
     obtain ⟨P, p, q, hpq, hp⟩ := hJ.2.2 I X V a (heq ▸ hR) Y f
@@ -63,7 +63,7 @@ private theorem covering_refinement {C : Type u} [Category.{v} C]
     rintro Z b ⟨i⟩
     change S (p i ≫ f)
     rw [(hpq i).w]
-    exact S.downward_closed (hle _ _ i.2.2) (q i)
+    exact S.downward_closed (hle _ _ i.2.property) (q i)
   | transitive X S T hS hT ihS ihT =>
     obtain ⟨R, hR, hle⟩ := ihS
     have hh : ∀ (Y : C) (f : Y ⟶ X) (_ : R f),

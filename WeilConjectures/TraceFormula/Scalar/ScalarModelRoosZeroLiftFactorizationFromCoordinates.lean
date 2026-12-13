@@ -58,9 +58,8 @@ private theorem scalarCounit_natural
         completedScalarCounit l L F j X B =
       completedScalarCounit l L F j X A ≫
         DerivedCategory.Q.map ((completedOrdinaryScalarComplex l L F j X).map g) := by
-  dsimp only [completedScalarCounit, completedOrdinaryScalarComplex]
-  with_unfolding_all
-    exact homotopyCounit_naturality
+  simpa only [completedScalarCounit, completedOrdinaryScalarComplex, cast_eq] using
+    homotopyCounit_naturality
       (completedOrdinaryScalarExtension.{u, u} l L F j X)
       (completedDerivedScalarExtension.{u, u} l L F j X)
       ((completedScalarChangeData.{u, u} l L F j X).choose_spec.choose_spec.choose_spec

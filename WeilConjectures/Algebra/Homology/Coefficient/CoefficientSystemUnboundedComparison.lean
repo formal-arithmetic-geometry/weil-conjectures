@@ -919,66 +919,43 @@ private theorem comparison_assembly :
       (fun {_ _} h ↦ PY.scalar h) (fun {_ _} h ↦ TB h) (fun {_ _} h ↦ RB h)
       (fun {_ _} h ↦ atB h) KFB (fun {_ _} h ↦ PX.scalar h)
       (fun {_ _} h ↦ PY.transition h) (fun {_ _} h ↦ PX.transition h) β E) := by
-  have he (n : ℕ) := derivedSquare_exists F
-    (eA n)
-    (eB n) (Fl n)
+  have he (n : ℕ) := derivedSquare_exists F (eA n) (eB n) (Fl n)
     ds.inverse (PY.evaluation n) (PX.evaluation n) (dl n).inverse
     ds.inverseFactors (PY.evaluationFactors n) (PX.evaluationFactors n)
     (dl n).inverseFactors (α n)
-  have hb {m n : ℕ} (h : n ≤ m) := derivedSquare_exists
-    (RA h)
-    (Fl n) (Fl m) (RB h)
+  have hb {m n : ℕ} (h : n ≤ m) := derivedSquare_exists (RA h) (Fl n) (Fl m) (RB h)
     (PY.scalar h).restriction (dl n).inverse (dl m).inverse (PX.scalar h).restriction
     (PY.scalar h).restrictionFactors (dl n).inverseFactors
     (dl m).inverseFactors (PX.scalar h).restrictionFactors (β h)
-  have ht {m n : ℕ} (h : n ≤ m) : ∃ θ :
-      TA h ⋙ (Fl n) ≅
-        (Fl m) ⋙ TB h,
+  have ht {m n : ℕ} (h : n ≤ m) : ∃ θ : TA h ⋙ (Fl n) ≅ (Fl m) ⋙ TB h,
       ∀ M, (Fl m).map ((atA h).unit.app M) ≫
         (β h).hom.app ((TA h).obj M) ≫
         (RB h).map (θ.hom.app M) =
           (atB h).unit.app ((Fl m).obj M) := by
     have := hRestr h
-    exact tensorSquare_exists (Fl m) (Gl m) (al m)
-      (TA h) (RA h)
-      (TB h) (RB h)
-      (Fl n) (Gl n) (atA h)
-      (atB h) (al n) (β h)
+    exact tensorSquare_exists (Fl m) (Gl m) (al m) (TA h) (RA h) (TB h) (RB h)
+      (Fl n) (Gl n) (atA h) (atB h) (al n) (β h)
   choose δ hδ using @hb
   choose θ hθ using @ht
-  have heo (n : ℕ) : ∃ χ : PY.extension n ⋙ F ≅
-      (Fl n) ⋙ PX.extension n,
+  have heo (n : ℕ) : ∃ χ : PY.extension n ⋙ F ≅ (Fl n) ⋙ PX.extension n,
       ∀ M, (Fl n).map ((PY.adj n).unit.app M) ≫
         (α n).inv.app ((PY.extension n).obj M) ≫
         (eB n).map (χ.hom.app M) =
           (PX.adj n).unit.app ((Fl n).obj M) := by
     have : IsIso (mateEquiv a (al n)
         (TwoSquare.mk _ _ _ _ (α n).symm.hom)) := hEval n
-    exact tensorSquare_exists (Fl n) (Gl n) (al n)
-      (PY.extension n) (eA n)
-      (PX.extension n) (eB n)
-      F G (PY.adj n) (PX.adj n) a
-      (α n).symm
+    exact tensorSquare_exists (Fl n) (Gl n) (al n) (PY.extension n) (eA n)
+      (PX.extension n) (eB n) F G (PY.adj n) (PX.adj n) a (α n).symm
   have hdT {m n : ℕ} (h : n ≤ m) : IsIso
-      (derivedLeftSquare
-        (TA h) (RA h)
-        (TB h) (RB h)
-        (atA h) (atB h)
+      (derivedLeftSquare (TA h) (RA h) (TB h) (RB h) (atA h) (atB h)
         _ _ (PY.scalar h) (PX.scalar h) (dl m).inverse (dl n).inverse (δ h)) := by
-    apply derivedLeftSquare_isIso (Fl m)
-      (TA h) (RA h)
-      (TB h) (RB h)
-      (atA h) (atB h)
+    apply derivedLeftSquare_isIso (Fl m) (TA h) (RA h) (TB h) (RB h) (atA h) (atB h)
       _ _ (PY.scalar h) (PX.scalar h) (Fl n)
       (dl m).inverse (dl n).inverse (dl m).inverseFactors (dl n).inverseFactors
       (β h) (δ h) (hδ h) (θ h).symm
-      (tensorSquare_transpose (Fl m)
-        (TA h) (RA h)
-        (TB h) (RB h)
-        (Fl n) (atA h)
+      (tensorSquare_transpose (Fl m) (TA h) (RA h) (TB h) (RB h) (Fl n) (atA h)
         (atB h) (β h) (θ h) (hθ h))
-      (fun P ↦ KFA _ P ∧
-        KFB m (((Fl m).mapHomologicalComplex (.up ℤ)).obj P))
+      (fun P ↦ KFA _ P ∧ KFB m (((Fl m).mapHomologicalComplex (.up ℤ)).obj P))
     · intro K
       obtain ⟨P, q, hq, hp, hf, hfp, _⟩ := hr m K
       exact ⟨P, q, hq, hp, hfp⟩
@@ -999,18 +976,13 @@ private theorem comparison_assembly :
       _ _ (extensionPairAbstract PY n) (extensionPairAbstract PX n)
       F (dl n).inverse ds.inverse (dl n).inverseFactors ds.inverseFactors
       (α n).symm (ev n).symm
-      (derivedSquare_symm_rep F
-        (eA n) (eB n)
-        (Fl n) ds.inverse (PY.evaluation n) (PX.evaluation n) (dl n).inverse
-        ds.inverseFactors (PY.evaluationFactors n) (PX.evaluationFactors n)
+      (derivedSquare_symm_rep F (eA n) (eB n) (Fl n) ds.inverse (PY.evaluation n) (PX.evaluation n)
+        (dl n).inverse ds.inverseFactors (PY.evaluationFactors n) (PX.evaluationFactors n)
         (dl n).inverseFactors (α n) (ev n) (hev n))
       (χ n).symm
-      (tensorSquare_transpose (Fl n) (PY.extension n)
-        (eA n) (PX.extension n)
-        (eB n) F (PY.adj n) (PX.adj n)
-        (α n).symm (χ n) (hχ n))
-      (fun P ↦ (KFA _ P ∧
-        ∀ i : ℤ, FlatA n (P.X i)) ∧
+      (tensorSquare_transpose (Fl n) (PY.extension n) (eA n) (PX.extension n)
+        (eB n) F (PY.adj n) (PX.adj n) (α n).symm (χ n) (hχ n))
+      (fun P ↦ (KFA _ P ∧ ∀ i : ℤ, FlatA n (P.X i)) ∧
         (KFB n (((Fl n).mapHomologicalComplex (.up ℤ)).obj P) ∧
         ∀ i : ℤ, FlatB n ((Fl n).obj (P.X i))))
     · intro K
@@ -1066,10 +1038,7 @@ private theorem comparison_assembly :
       (dl n).inverse (dl n).direct (PY.scalar h).derivedAdj (PX.scalar h).derivedAdj
       (dl n).adjunction (δ h) (hdT h)
   let dt := fun {m n : ℕ} (h : n ≤ m) ↦ (asIso
-    (derivedLeftSquare
-      (TA h) (RA h)
-      (TB h) (RB h)
-      (atA h) (atB h)
+    (derivedLeftSquare (TA h) (RA h) (TB h) (RB h) (atA h) (atB h)
       _ _ (PY.scalar h) (PX.scalar h) (dl m).inverse (dl n).inverse (δ h))).symm
   let rd := fun {m n : ℕ} (h : n ≤ m) ↦ (asIso
     (mateEquiv (dl n).adjunction (dl m).adjunction
@@ -1088,17 +1057,11 @@ private theorem comparison_assembly :
   · intro m n h P _ _
     apply (cancel_epi ((dt h).inv.app (DerivedCategory.Q.obj P))).1
     simp only [Iso.inv_hom_id_app_assoc]
-    have hh := derivedLeftSquare_rep (Fl m)
-      (TA h) (RA h)
-      (TB h) (RB h)
-      (atA h) (atB h)
+    have hh := derivedLeftSquare_rep (Fl m) (TA h) (RA h) (TB h) (RB h) (atA h) (atB h)
       _ _ (PY.scalar h) (PX.scalar h) (Fl n)
       (dl m).inverse (dl n).inverse (dl m).inverseFactors (dl n).inverseFactors
       (β h) (δ h) (hδ h) (θ h).symm
-      (tensorSquare_transpose (Fl m)
-        (TA h) (RA h)
-        (TB h) (RB h)
-        (Fl n) (atA h)
+      (tensorSquare_transpose (Fl m) (TA h) (RA h) (TB h) (RB h) (Fl n) (atA h)
         (atB h) (β h) (θ h) (hθ h)) P
     change _ = _ ≫ (_ ≫ _ ≫ _)
     slice_rhs 1 3 => exact hh

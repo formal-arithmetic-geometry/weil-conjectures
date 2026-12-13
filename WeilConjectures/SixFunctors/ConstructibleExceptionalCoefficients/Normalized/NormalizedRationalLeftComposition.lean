@@ -120,6 +120,93 @@ private def normalizedAssociator {s t r : RingStage.{max u v} l}
       (normalizedScalar l Ω d T D) :=
   ⟨α.iso, α.normalized⟩
 
+section RationalCompositionHelpers
+
+variable (D : FiniteFieldDatum.{max u v}) (hl : l ≠ D.p)
+  {X Y : Scheme.{max u v}} {f : X ⟶ Y}
+  [X.Over (Spec (.of D.k))] [Y.Over (Spec (.of D.k))]
+  [LocallyOfFiniteType (X ↘ Spec (.of D.k))] [QuasiCompact (X ↘ Spec (.of D.k))]
+  [LocallyOfFiniteType (Y ↘ Spec (.of D.k))] [QuasiCompact (Y ↘ Spec (.of D.k))]
+  [f.IsOver (Spec (.of D.k))] [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
+  (R : CoefficientConstructionRing.{u, v} l Ω D hl (f := f))
+
+private abbrev rationalLeftIntegralComposition (c : Compactification f)
+    (E L M : FieldStage.{max u v} l)
+    (i : E.carrier →ₐ[Padic l] L.carrier) (j : L.carrier →ₐ[Padic l] M.carrier)
+    (K : C.{u, v} l Ω X (.integral E)) :=
+  let a := PurCompactSupport.completedChange l E.carrier L.carrier i
+  let b := PurCompactSupport.completedChange l L.carrier M.carrier j
+  let d := PurCompactSupport.completedChange l E.carrier M.carrier (j.comp i)
+  let ha := Allowed.integral E L i
+  let hb := Allowed.integral L M j
+  let hd := Allowed.integral E M (j.comp i)
+  let h := PurCompactSupport.completedMap_composition l E.carrier L.carrier i M.carrier j
+  let AX := R.scalar (s := .integral E) (t := .integral L) a ha true
+  let AY := R.scalar (s := .integral E) (t := .integral L) a ha false
+  let BX := R.scalar (s := .integral L) (t := .integral M) b hb true
+  let BY := R.scalar (s := .integral L) (t := .integral M) b hb false
+  let DX := R.scalar (s := .integral E) (t := .integral M) d hd true
+  let DY := R.scalar (s := .integral E) (t := .integral M) d hd false
+  let αX := R.scalarComposition (s := .integral E) (t := .integral L) (r := .integral M)
+    a b d h ha hb hd true
+  let αY := R.scalarComposition (s := .integral E) (t := .integral L) (r := .integral M)
+    a b d h ha hb hd false
+  let qa := Scalar.counitQ l Ω AX AY
+    (R.comparison c (s := .integral E) (t := .integral L) a ha)
+  let qb := Scalar.counitQ l Ω BX BY
+    (R.comparison c (s := .integral L) (t := .integral M) b hb)
+  let qd := Scalar.counitQ l Ω DX DY
+    (R.comparison c (s := .integral E) (t := .integral M) d hd)
+  let sup (s : RingStage.{max u v} l) : NormalizedRingCompactScalar.Support l Ω c s :=
+    ⟨(R.operation c (s.stage l)).F, R.left c s⟩
+  (NormalizedRingCompactScalar.normalizedRingCompactScalarCocycle l Ω c D hl).composition
+    (s := .integral E) (t := .integral L) (r := .integral M) a b d h
+    (sup (.integral E)) (sup (.integral L)) (sup (.integral M))
+    (normalizedScalar l Ω (s := .integral E) (t := .integral L) a X AX)
+    (normalizedScalar l Ω (s := .integral E) (t := .integral L) a Y AY)
+    (normalizedScalar l Ω (s := .integral L) (t := .integral M) b X BX)
+    (normalizedScalar l Ω (s := .integral L) (t := .integral M) b Y BY)
+    (normalizedScalar l Ω (s := .integral E) (t := .integral M) d X DX)
+    (normalizedScalar l Ω (s := .integral E) (t := .integral M) d Y DY)
+    qa qb qd
+    (R.comparison_normalized c (s := .integral E) (t := .integral L) a ha)
+    (R.comparison_normalized c (s := .integral L) (t := .integral M) b hb)
+    (R.comparison_normalized c (s := .integral E) (t := .integral M) d hd)
+    (normalizedAssociator l Ω (s := .integral E) (t := .integral L)
+      (r := .integral M) h X AX BX DX αX)
+    (normalizedAssociator l Ω (s := .integral E) (t := .integral L)
+      (r := .integral M) h Y AY BY DY αY) K
+
+private abbrev rationalLeftScalarLocalization
+    (A B : FieldStage.{max u v} l) (i : A.carrier →ₐ[Padic l] B.carrier)
+    (side : Bool) :=
+  scalar_localization_eq l Ω A B i (endpoint X Y side) _
+    (R.integralScalar_eq A B i side)
+
+private abbrev rationalLeftAssociatorLocalization (E L M : FieldStage.{max u v} l)
+    (i : E.carrier →ₐ[Padic l] L.carrier) (j : L.carrier →ₐ[Padic l] M.carrier)
+    (side : Bool) (N : C.{u, v} l Ω (endpoint X Y side) (.integral E)) :=
+  let a := PurCompactSupport.completedChange l E.carrier L.carrier i
+  let b := PurCompactSupport.completedChange l L.carrier M.carrier j
+  let d := PurCompactSupport.completedChange l E.carrier M.carrier (j.comp i)
+  let ha := Allowed.integral E L i
+  let hb := Allowed.integral L M j
+  let hd := Allowed.integral E M (j.comp i)
+  let h := PurCompactSupport.completedMap_composition l E.carrier L.carrier i M.carrier j
+  normalized_scalar_associator_localization l Ω E L M i j (endpoint X Y side)
+    (R.scalar (s := .integral E) (t := .integral L) a ha side)
+    (R.scalar (s := .integral L) (t := .integral M) b hb side)
+    (R.scalar (s := .integral E) (t := .integral M) d hd side)
+    (R.integralScalar_eq E L i side) (R.integralScalar_eq L M j side)
+    (R.integralScalar_eq E M (j.comp i) side)
+    (R.integralScalar_normalized E L i side)
+    (R.integralScalar_normalized L M j side)
+    (R.integralScalar_normalized E M (j.comp i) side)
+    (R.scalarComposition (s := .integral E) (t := .integral L) (r := .integral M)
+      a b d h ha hb hd side) N
+
+end RationalCompositionHelpers
+
 /--
 The normalized rational left comparison satisfies scalar composition.
 -/
@@ -171,38 +258,8 @@ theorem normalized_rational_left_composition (D : FiniteFieldDatum.{max u v}) (h
     (R.comparison c (s := .integral L) (t := .integral M) b hb)
   let qd := Scalar.counitQ l Ω DX DY
     (R.comparison c (s := .integral E) (t := .integral M) d hd)
-  let sup (s : RingStage.{max u v} l) : NormalizedRingCompactScalar.Support l Ω c s :=
-    ⟨(R.operation c (s.stage l)).F, R.left c s⟩
-  have hi : BY.functor.map (qa.hom.app K) ≫ qb.hom.app (AX.functor.obj K) ≫
-      (R.operation c (.integral M)).F.map (αX.iso.hom.app K) =
-        αY.iso.hom.app ((R.operation c (.integral E)).F.obj K) ≫ qd.hom.app K :=
-    (NormalizedRingCompactScalar.normalizedRingCompactScalarCocycle l Ω c D hl).composition
-      (s := .integral E) (t := .integral L) (r := .integral M) a b d h
-      (sup (.integral E)) (sup (.integral L)) (sup (.integral M))
-      (normalizedScalar l Ω (s := .integral E) (t := .integral L) a X AX)
-      (normalizedScalar l Ω (s := .integral E) (t := .integral L) a Y AY)
-      (normalizedScalar l Ω (s := .integral L) (t := .integral M) b X BX)
-      (normalizedScalar l Ω (s := .integral L) (t := .integral M) b Y BY)
-      (normalizedScalar l Ω (s := .integral E) (t := .integral M) d X DX)
-      (normalizedScalar l Ω (s := .integral E) (t := .integral M) d Y DY)
-      qa qb qd
-      (R.comparison_normalized c (s := .integral E) (t := .integral L) a ha)
-      (R.comparison_normalized c (s := .integral L) (t := .integral M) b hb)
-      (R.comparison_normalized c (s := .integral E) (t := .integral M) d hd)
-      (normalizedAssociator l Ω (s := .integral E) (t := .integral L)
-        (r := .integral M) h X AX BX DX αX)
-      (normalizedAssociator l Ω (s := .integral E) (t := .integral L)
-        (r := .integral M) h Y AY BY DY αY) K
-  have sc (A B : FieldStage.{max u v} l) (i : A.carrier →ₐ[Padic l] B.carrier)
-      (side : Bool) :
-      rationalization.{u, v} l Ω A (endpoint X Y side) ⋙
-          rationalScalar.{u, v} l Ω A B i (endpoint X Y side) =
-        (R.scalar (s := .integral A) (t := .integral B)
-          (PurCompactSupport.completedChange l A.carrier B.carrier i)
-          (Allowed.integral A B i) side).functor ⋙
-            rationalization.{u, v} l Ω B (endpoint X Y side) :=
-    scalar_localization_eq l Ω A B i (endpoint X Y side) _
-      (R.integralScalar_eq A B i side)
+  have hi := rationalLeftIntegralComposition l Ω D hl R c E L M i j K
+  let sc := rationalLeftScalarLocalization l Ω D hl R
   have sx (A B : FieldStage.{max u v} l) (i : A.carrier →ₐ[Padic l] B.carrier)
       (N : C.{u, v} l Ω X (.integral A)) :
       (rationalScalar.{u, v} l Ω A B i X).obj
@@ -221,18 +278,7 @@ theorem normalized_rational_left_composition (D : FiniteFieldDatum.{max u v}) (h
             (PurCompactSupport.completedChange l A.carrier B.carrier i)
             (Allowed.integral A B i) false).functor.obj N) :=
     Functor.congr_obj (sc A B i false) N
-  have co (side : Bool) (N : C.{u, v} l Ω (endpoint X Y side) (.integral E)) :=
-    normalized_scalar_associator_localization l Ω E L M i j (endpoint X Y side)
-      (R.scalar (s := .integral E) (t := .integral L) a ha side)
-      (R.scalar (s := .integral L) (t := .integral M) b hb side)
-      (R.scalar (s := .integral E) (t := .integral M) d hd side)
-      (R.integralScalar_eq E L i side) (R.integralScalar_eq L M j side)
-      (R.integralScalar_eq E M (j.comp i) side)
-      (R.integralScalar_normalized E L i side)
-      (R.integralScalar_normalized L M j side)
-      (R.integralScalar_normalized E M (j.comp i) side)
-      (R.scalarComposition (s := .integral E) (t := .integral L) (r := .integral M)
-        a b d h ha hb hd side) N
+  let co := rationalLeftAssociatorLocalization l Ω D hl R E L M i j
   let Q := rationalization.{u, v} l Ω M Y
   have hoa := (F.rationalAction c E).1 K
   have srcA :

@@ -83,8 +83,8 @@ section Proof
 set_option backward.defeqAttrib.useBackward false
 set_option backward.isDefEq.respectTransparency true
 
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 attribute [local irreducible] DerivedCategory instCategoryDerivedCategory
   HasDerivedCategory.ofIsGrothendieckAbelian
   HasDerivedCategory.ofHasKInjectiveResolutions

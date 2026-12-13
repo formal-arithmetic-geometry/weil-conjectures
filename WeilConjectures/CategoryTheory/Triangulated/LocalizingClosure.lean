@@ -106,7 +106,7 @@ instance isLocalizing_localizingClosure : P.localizingClosure.IsLocalizing where
 /-- A localizing property of a category with coproducts has coproducts, computed in `C`. -/
 instance hasCoproducts_fullSubcategory [HasCoproducts.{v} C] (Q : ObjectProperty C)
     [Q.IsLocalizing] : HasCoproducts.{v} Q.FullSubcategory :=
-  fun _ ↦ inferInstance
+  {}
 
 /-- The inclusion of a localizing property preserves coproducts. -/
 instance preservesColimitsOfShape_ι [HasCoproducts.{v} C] (Q : ObjectProperty C)

@@ -47,11 +47,11 @@ lemma topologicalKrullDim_fiber_comp_le {X X' S : Scheme.{u}} (g : X' ⟶ X) [Is
     topologicalKrullDim ((g ≫ f).fiber s) ≤ topologicalKrullDim (f.fiber s) := by
   rw [IsHomeomorph.topologicalKrullDim_eq _ ((g ≫ f).fiberHomeo s).isHomeomorph,
     IsHomeomorph.topologicalKrullDim_eq _ (f.fiberHomeo s).isHomeomorph]
-  refine IsInducing.topologicalKrullDim_le (f := Set.codRestrict (fun x ↦ g x.1) (f ⁻¹' {s})
+  refine IsInducing.topologicalKrullDim_le (f := Set.codRestrict (fun x ↦ g x.val) (f ⁻¹' {s})
     fun x ↦ by
-      change f (g x.1) = s
+      change f (g x.val) = s
       rw [← Scheme.Hom.comp_apply]
-      exact x.2) ?_
+      exact x.property) ?_
   exact ((IsPreimmersion.isEmbedding g).isInducing.comp IsInducing.subtypeVal).codRestrict _
 
 /-- Let `S` be an integral locally noetherian scheme with generic point `η`, let `p : Y ⟶ S` be

@@ -85,7 +85,7 @@ theorem apply_eq_self_of_mem_weilLocalKernel
     {ρ : Representation (PadicAlgCl l) (weilGroup pU sU GU) V}
     (hρ : (ofFundamentalGroup pU sU GU).IsLisse l ρ) (z : ↥((Set.range j.base)ᶜ))
     (hI : ∀ g ∈ boundaryInertia (p := p) (pU := pU) j sU GU z, ∀ v, ρ g v = v)
-    {w : weilGroup pU sU GU} (hw : w ∈ weilLocalKernel (p := p) (pU := pU) j sU GU z.1)
+    {w : weilGroup pU sU GU} (hw : w ∈ weilLocalKernel (p := p) (pU := pU) j sU GU z.val)
     (v : V) : ρ w v = v := by
   have hcU : ∀ P, ContinuousSMul GU ((fiber sU).obj P) := fun P ↦
     IsFundamentalGroup.continuous_smul P
@@ -98,7 +98,7 @@ theorem apply_eq_self_of_mem_weilLocalKernel
   have hNmem (g : weilGroup pU sU GU) :
       g ∈ N ↔ (∀ v, ρ g v = v) ∧ g ∈ (weilGroupDeg pU sU GU).ker := by
     refine and_congr_left' ⟨fun h v ↦ ?_, fun h ↦ MonoidHom.mem_ker.2 (Units.ext ?_)⟩
-    · have h' := congrArg (fun u : (Module.End (PadicAlgCl l) V)ˣ ↦ u.1 v)
+    · have h' := congrArg (fun u : (Module.End (PadicAlgCl l) V)ˣ ↦ u.val v)
         (MonoidHom.mem_ker.1 h)
       simpa [Representation.asGroupHom_apply] using h'
     · rw [Representation.asGroupHom_apply]
@@ -121,15 +121,15 @@ theorem apply_eq_self_of_mem_weilLocalKernel
       change LinearMap.toMatrix b b (ρ g) i i' = _
       rw [h1]
     · rintro ⟨g, hg, rfl⟩
-      refine (hNmem g).2 ⟨fun v ↦ ?_, g.2⟩
+      refine (hNmem g).2 ⟨fun v ↦ ?_, g.property⟩
       have h : ρ g = 1 := (LinearMap.toMatrix b b).injective (Matrix.ext hg)
       rw [h, one_apply_eq_self]
   -- its image `H` in `π₁(U₀)` is closed
   let H : Subgroup GU := N.map φ
   have hHc : IsClosed (H : Set GU) := by
     rw [Subgroup.coe_map, hNT, Set.image_image]
-    exact (hT.isCompact.image ((continuous_fst.comp continuous_subtype_val).comp
-      continuous_subtype_val)).isClosed
+    exact (hT.isCompact.image ((continuous_fst.comp continuous_subtypeVal).comp
+      continuous_subtypeVal)).isClosed
   -- it is normal, being normalised by the dense Weil group
   have hHn : H.Normal := by
     let S : Subgroup GU :=
@@ -156,19 +156,19 @@ theorem apply_eq_self_of_mem_weilLocalKernel
     have hS := eq_top_of_forall_mem_weilGroup pU GU S hSc hSW
     exact ⟨fun h hh g ↦ ((hS ▸ Subgroup.mem_top g : g ∈ S) h hh).1⟩
   -- it contains the inertia group, hence the local kernel
-  have : Finite (C.residueField z.1) := boundary_subset_finitePoints (p := p) j z.2
+  have : Finite (C.residueField z.val) := boundary_subset_finitePoints (p := p) j z.property
   have hIH : (inertiaGroup sU GU (boundaryChart (p := p) j z)
       (boundaryChart (p := p) j z).point : Set GU) ⊆ H := by
     intro k hk
     have hkL := inertiaGroup_le_localKernel (p := p) sU GU _ _ hk
     have hkW : (k, (1 : Multiplicative ℤ)) ∈ weilGroup pU sU GU := by
       rw [mem_weilGroup_fundamentalGroupMap_iff j hj sU τ GU GC,
-        MonoidHom.mem_ker.1 (localKernel_le_ker_restrictionMap j τ GU GC z.1 hkL)]
+        MonoidHom.mem_ker.1 (localKernel_le_ker_restrictionMap j τ GU GC z.val hkL)]
       exact (weilGroup p sC GC).one_mem
     refine ⟨⟨_, hkW⟩, (hNmem _).2 ⟨hI _ ⟨hk, rfl⟩, rfl⟩, rfl⟩
-  have hle : localKernel (p := p) j sU GU z.1 ≤ H :=
+  have hle : localKernel (p := p) j sU GU z.val ≤ H :=
     (localKernel_le_topologicalClosure_normalClosure (p := p) sU GU
-      (boundaryChart (p := p) j z) z.2 _).trans
+      (boundaryChart (p := p) j z) z.property _).trans
       (Subgroup.topologicalClosure_minimal _ (Subgroup.normalClosure_le_normal hIH) hHc)
   obtain ⟨hg, hdeg⟩ := hw
   obtain ⟨w', hw'N, hw'⟩ := hle hg
@@ -284,21 +284,21 @@ theorem isPureOfWeight_stalk_directImage_of_rep_eq_self (z : ↥((Set.range j.ba
     [IsRegular (U ↘ Spec (.of K)).geometricFiber]
     [ConnectedSpace (U ↘ Spec (.of K)).geometricFiber]
     (hFt : ∀ σ : Aut (fiber t), pullbackPathIso (Scheme.Hom.geometricFiberMap
-        (toBoundaryOpen (p := C ↘ Spec (.of K)) j z.1)
-        (g := (boundaryOpen (p := C ↘ Spec (.of K)) j z.1).ι ≫ C ↘ Spec (.of K))
-        (toBoundaryOpen_comp_over j z.1)) σ.asIso = Iso.refl _ →
+        (toBoundaryOpen (p := C ↘ Spec (.of K)) j z.val)
+        (g := (boundaryOpen (p := C ↘ Spec (.of K)) j z.val).ι ≫ C ↘ Spec (.of K))
+        (toBoundaryOpen_comp_over j z.val)) σ.asIso = Iso.refl _ →
       ∀ v, (universalLisseMonodromy l (U ↘ Spec (.of K)).geometricFiber K).rep t
         ⟨F.obj.carrier, hF⟩ σ v = v)
     {ι : PadicAlgCl l →+* ℂ} {w : ℝ} (hw : F.IsPunctuallyPureOfWeight ι w)
-    (x : C.finitePoints) (hx : x.1 = z.1) :
+    (x : C.finitePoints) (hx : x.val = z.val) :
     (((directImage j).obj F).stalk x).IsPureOfWeight ι
-      ((C ↘ Spec (.of K)).residueCard x.1) w := by
+      ((C ↘ Spec (.of K)).residueCard x.val) w := by
   classical
   set p := C ↘ Spec (.of K)
-  set V := boundaryOpen (p := p) j z.1
+  set V := boundaryOpen (p := p) j z.val
   let : V.toScheme.Over (Spec (.of K)) := ⟨V.ι ≫ p⟩
-  set k := toBoundaryOpen (p := p) j z.1
-  have hkV : k ≫ V.toScheme ↘ Spec (.of K) = U ↘ Spec (.of K) := toBoundaryOpen_comp_over j z.1
+  set k := toBoundaryOpen (p := p) j z.val
+  have hkV : k ≫ V.toScheme ↘ Spec (.of K) = U ↘ Spec (.of K) := toBoundaryOpen_comp_over j z.val
   have hkι : k ≫ V.ι = j := by
     simp only [k, toBoundaryOpen_eq]
     exact IsOpenImmersion.lift_fac _ _ _
@@ -331,7 +331,8 @@ theorem isPureOfWeight_stalk_directImage_of_rep_eq_self (z : ↥((Set.range j.ba
   have : IrreducibleSpace V.toScheme := by
     obtain ⟨c⟩ := (inferInstance : Nonempty V.toScheme)
     have hirr : IsIrreducible (V : Set C) :=
-      ⟨⟨_, c.2⟩, (IrreducibleSpace.isIrreducible_univ C).isPreirreducible.open_subset V.isOpen
+      ⟨⟨_, c.property⟩, (IrreducibleSpace.isIrreducible_univ C).isPreirreducible.open_subset
+          V.isOpen
         (Set.subset_univ _)⟩
     exact Subtype.irreducibleSpace hirr
   have hkd : Dense (Set.range k.base) :=
@@ -347,22 +348,22 @@ theorem isPureOfWeight_stalk_directImage_of_rep_eq_self (z : ↥((Set.range j.ba
     (hw y).of_equiv (nonempty_equiv_stalk_of_iso e y).some
   have hGw := hG.isPunctuallyPureOfWeight_of_upperStar k hres
   -- the stalk of `j_* F` at `z` is that of `G`
-  have hzV : z.1 ∈ V := (mem_boundaryOpen_iff j).2 (Or.inr rfl)
-  have hy : (⟨z.1, hzV⟩ : V.toScheme) ∈ V.toScheme.finitePoints := by
+  have hzV : z.val ∈ V := (mem_boundaryOpen_iff j).2 (Or.inr rfl)
+  have hy : (⟨z.val, hzV⟩ : V.toScheme) ∈ V.toScheme.finitePoints := by
     rw [← Scheme.Hom.mem_finitePoints_iff_of_isIso V.ι]
-    have hzf : z.1 ∈ C.finitePoints := hx ▸ x.2
+    have hzf : z.val ∈ C.finitePoints := hx ▸ x.property
     exact hzf
   let y : V.toScheme.finitePoints := ⟨_, hy⟩
-  have hyx : V.ι.base y.1 = x.1 := hx.symm
+  have hyx : V.ι.base y.val = x.val := hx.symm
   have hsq : IsPullback k (𝟙 U) V.ι j := IsPullback.of_vert_isIso_mono ⟨by rw [hkι]; simp⟩
   obtain ⟨E₁⟩ := nonempty_equiv_stalk_directImage_of_isPullback hsq F y x hyx
   obtain ⟨i₁⟩ := nonempty_upperStar_id_iso F
   obtain ⟨i₂⟩ := hG.nonempty_iso_directImage_upperStar k hkd
   obtain ⟨E₂⟩ := nonempty_equiv_stalk_of_iso
     ((directImage k).mapIso (i₁ ≪≫ e.symm) ≪≫ i₂.symm) y
-  have hdeg : (V.toScheme ↘ Spec (.of K)).residueCard y.1 = p.residueCard x.1 := by
+  have hdeg : (V.toScheme ↘ Spec (.of K)).residueCard y.val = p.residueCard x.val := by
     rw [Scheme.Hom.residueCard, Scheme.Hom.residueCard, ← hyx,
-      ← Scheme.Hom.degreeOver_comp_of_isIso V.ι p y.1]
+      ← Scheme.Hom.degreeOver_comp_of_isIso V.ι p y.val]
     rfl
   have h := hGw y
   rw [hdeg] at h
@@ -396,9 +397,9 @@ theorem exists_equivalence_isLisse_isPureOfWeight_stalk_directImage :
         (boundaryDatum (p := C ↘ Spec (.of K)) j sU GU (comp_over j _) τ GC).boundaryStalk l
             (e.functor.obj F).obj.ρ z = ⊤ →
         ∀ {ι : PadicAlgCl l →+* ℂ} {w : ℝ}, F.obj.IsPunctuallyPureOfWeight ι w →
-          ∀ x : C.finitePoints, x.1 = z.1 →
+          ∀ x : C.finitePoints, x.val = z.val →
             (((directImage j).obj F.obj).stalk x).IsPureOfWeight ι
-              ((C ↘ Spec (.of K)).residueCard x.1) w := by
+              ((C ↘ Spec (.of K)).residueCard x.val) w := by
   have hjU : j ≫ C ↘ Spec (.of K) = U ↘ Spec (.of K) := comp_over j _
   have : SmoothOfRelativeDimension 1 (U ↘ Spec (.of K)) :=
     hjU ▸ (zero_add 1) ▸ (inferInstance : SmoothOfRelativeDimension (0 + 1) (j ≫ C ↘ Spec (.of K)))
@@ -427,10 +428,10 @@ theorem exists_equivalence_isLisse_isPureOfWeight_stalk_directImage :
     (fun σ hσ v ↦ ?_) hw x hx
   -- the loop `σ` lies in the local kernel at `z`
   have hmem : (B.geomEquiv σ : W.carrier) ∈
-      weilLocalKernel (p := C ↘ Spec (.of K)) (pU := U ↘ Spec (.of K)) j sU GU z.1 := by
-    refine ⟨?_, (B.geomEquiv σ).2⟩
-    have h : B.geomAut σ ∈ fixingSubgroup sU (toBoundaryOpen (p := C ↘ Spec (.of K)) j z.1) GU :=
-      BasePointData.geomAut_mem_fixingSubgroup sU GU B _ (toBoundaryOpen_comp_over j z.1) hσ
+      weilLocalKernel (p := C ↘ Spec (.of K)) (pU := U ↘ Spec (.of K)) j sU GU z.val := by
+    refine ⟨?_, (B.geomEquiv σ).property⟩
+    have h : B.geomAut σ ∈ fixingSubgroup sU (toBoundaryOpen (p := C ↘ Spec (.of K)) j z.val) GU :=
+      BasePointData.geomAut_mem_fixingSubgroup sU GU B _ (toBoundaryOpen_comp_over j z.val) hσ
     have hg := B.weilGroupEquiv_geomHom σ
     refine Subgroup.mem_comap.2 ?_
     have h' : ((MonoidHom.fst _ _).comp (weilGroup (U ↘ Spec (.of K)) sU GU).subtype)

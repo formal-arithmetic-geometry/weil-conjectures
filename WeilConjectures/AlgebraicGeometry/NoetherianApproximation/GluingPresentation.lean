@@ -108,7 +108,7 @@ noncomputable def openCover : S.OpenCover :=
   S.openCoverOfIsOpenCover (fun a ↦ (G.U a : S.Opens)) G.iSup_U
 
 instance (a : G.ι) : IsAffine (G.openCover.X a) :=
-  (G.U a).2
+  (G.U a).property
 
 /-- A *valid finite coefficient refinement* of the presentation `G`: a family of finitely
 generated subrings `Aₐ ⊆ Γ(S, Uₐ)` containing all basic-open elements, such that the finitely
@@ -309,12 +309,12 @@ lemma basicOpen_g_le_inf (a b : G.ι) (r : G.κ a b) :
   (G.basicOpen_f a b r).ge.trans (G.basicOpen_f_le_inf a b r)
 
 lemma isCompact_U (a : G.ι) : IsCompact (G.U a : Set S) :=
-  (G.U a).2.isCompact
+  (G.U a).property.isCompact
 
 /-- The overlaps of the charts are quasi-compact. -/
 lemma isCompact_inf (a b : G.ι) : IsCompact (((G.U a : S.Opens) ⊓ G.U b : S.Opens) : Set S) := by
   rw [← G.iSup_basicOpen_f, TopologicalSpace.Opens.coe_iSup]
-  exact isCompact_iUnion fun r ↦ ((G.U a).2.basicOpen _).isCompact
+  exact isCompact_iUnion fun r ↦ ((G.U a).property.basicOpen _).isCompact
 
 include G in
 /-- A scheme with a finite affine gluing presentation is quasi-compact. -/
@@ -329,17 +329,17 @@ include G in
 /-- A scheme with a finite affine gluing presentation is quasi-separated. -/
 theorem quasiSeparatedSpace : QuasiSeparatedSpace S :=
   Scheme.quasiSeparatedSpace_of_isOpenCover (fun a ↦ (G.U a : S.Opens)) G.iSup_U
-    (fun a ↦ (G.U a).2) fun a b ↦ G.isCompact_inf a b
+    (fun a ↦ (G.U a).property) fun a b ↦ G.isCompact_inf a b
 
 /-! ### Witnesses of the unit conditions -/
 
 /-- Coefficients exhibiting that the `f a a r` generate the unit ideal of `Γ(S, Uₐ)`. -/
 noncomputable def unitSelfCoeff (a : G.ι) : G.κ a a → Γ(S, G.U a) :=
-  (exists_sum_mul_resLE_eq_one (G.U a).2 le_rfl (G.f a a)
+  (exists_sum_mul_resLE_eq_one (G.U a).property le_rfl (G.f a a)
     ((G.iSup_basicOpen_f a a).trans (inf_idem _)).ge).choose
 
 lemma sum_unitSelfCoeff_mul (a : G.ι) : ∑ r, G.unitSelfCoeff a r * G.f a a r = 1 := by
-  have := (exists_sum_mul_resLE_eq_one (G.U a).2 le_rfl (G.f a a)
+  have := (exists_sum_mul_resLE_eq_one (G.U a).property le_rfl (G.f a a)
     ((G.iSup_basicOpen_f a a).trans (inf_idem _)).ge).choose_spec
   simp only [resLE_refl] at this
   exact this
@@ -348,12 +348,12 @@ lemma sum_unitSelfCoeff_mul (a : G.ι) : ∑ r, G.unitSelfCoeff a r * G.f a a r 
 `Γ(S, D(g a b r))`. -/
 noncomputable def unitSymmCoeff (a b : G.ι) (r : G.κ a b) :
     G.κ b a → Γ(S, S.basicOpen (G.g a b r)) :=
-  (exists_sum_mul_resLE_eq_one ((G.U b).2.basicOpen _) (S.basicOpen_le (G.g a b r)) (G.f b a)
+  (exists_sum_mul_resLE_eq_one ((G.U b).property.basicOpen _) (S.basicOpen_le (G.g a b r)) (G.f b a)
     (by rw [G.iSup_basicOpen_f, inf_comm]; exact G.basicOpen_g_le_inf a b r)).choose
 
 lemma sum_unitSymmCoeff_mul (a b : G.ι) (r : G.κ a b) :
     ∑ q, G.unitSymmCoeff a b r q * S.resLE (S.basicOpen_le (G.g a b r)) (G.f b a q) = 1 :=
-  (exists_sum_mul_resLE_eq_one ((G.U b).2.basicOpen _) (S.basicOpen_le (G.g a b r)) (G.f b a)
+  (exists_sum_mul_resLE_eq_one ((G.U b).property.basicOpen _) (S.basicOpen_le (G.g a b r)) (G.f b a)
     (by rw [G.iSup_basicOpen_f, inf_comm]; exact G.basicOpen_g_le_inf a b r)).choose_spec
 
 lemma basicOpen_mul_le (a b c : G.ι) (r : G.κ a b) (s : G.κ a c) :
@@ -366,14 +366,14 @@ lemma basicOpen_mul_le (a b c : G.ι) (r : G.κ a b) (s : G.κ a c) :
 `Γ(S, D(f a b r * f a c s))`. -/
 noncomputable def unitTripleCoeff (a b c : G.ι) (r : G.κ a b) (s : G.κ a c) :
     G.κ b c → Γ(S, S.basicOpen (G.f a b r * G.f a c s)) :=
-  (exists_sum_mul_resLE_eq_one ((G.U a).2.basicOpen _)
+  (exists_sum_mul_resLE_eq_one ((G.U a).property.basicOpen _)
     ((G.basicOpen_mul_le a b c r s).trans inf_le_left) (G.f b c)
     (by rw [G.iSup_basicOpen_f]; exact G.basicOpen_mul_le a b c r s)).choose
 
 lemma sum_unitTripleCoeff_mul (a b c : G.ι) (r : G.κ a b) (s : G.κ a c) :
     ∑ q, G.unitTripleCoeff a b c r s q *
       S.resLE ((G.basicOpen_mul_le a b c r s).trans inf_le_left) (G.f b c q) = 1 :=
-  (exists_sum_mul_resLE_eq_one ((G.U a).2.basicOpen _)
+  (exists_sum_mul_resLE_eq_one ((G.U a).property.basicOpen _)
     ((G.basicOpen_mul_le a b c r s).trans inf_le_left) (G.f b c)
     (by rw [G.iSup_basicOpen_f]; exact G.basicOpen_mul_le a b c r s)).choose_spec
 
@@ -397,9 +397,9 @@ noncomputable def witnesses (a : G.ι) : Set Γ(S, G.U a) :=
   Set.range (fun p : Σ b, G.κ b a ↦ G.g p.1 a p.2) ∪
   Set.range (G.unitSelfCoeff a) ∪
   Set.range (fun p : Σ b, G.κ b a × G.κ a b ↦
-    numerator (G.U a).2 (G.g p.1 a p.2.1) (G.unitSymmCoeff p.1 a p.2.1 p.2.2)) ∪
+    numerator (G.U a).property (G.g p.1 a p.2.1) (G.unitSymmCoeff p.1 a p.2.1 p.2.2)) ∪
   Set.range (fun p : Σ b c, G.κ a b × G.κ a c × G.κ b c ↦
-    numerator (G.U a).2 (G.f a p.1 p.2.2.1 * G.f a p.2.1 p.2.2.2.1)
+    numerator (G.U a).property (G.f a p.1 p.2.2.1 * G.f a p.2.1 p.2.2.2.1)
       (G.unitTripleCoeff a p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2))
 
 lemma witnesses_finite (a : G.ι) : (G.witnesses a).Finite :=
@@ -518,7 +518,7 @@ theorem exists_stage_superset (T : ∀ a, Set Γ(S, G.U a)) (hT : ∀ a, (T a).F
   obtain ⟨N⟩ := S.nonempty_noetherianApproximation
   -- The charts are preimages of affine opens `V a` of a stage `k₀`.
   obtain ⟨k₀, V, hV, hVU⟩ := N.exists_isAffineOpen_preimage_eq (fun a ↦ (G.U a : S.Opens))
-    fun a ↦ (G.U a).2
+    fun a ↦ (G.U a).property
   -- The sections of `T a` and the witnesses come from the preimages of the `V a` at `k₁`.
   obtain ⟨k₁, g₁, hk₁⟩ := N.exists_hom_forall_exists_appLE_eq V hV _ hVU
     (fun a ↦ T a ∪ G.witnesses a) fun a ↦ (hT a).union (G.witnesses_finite a)

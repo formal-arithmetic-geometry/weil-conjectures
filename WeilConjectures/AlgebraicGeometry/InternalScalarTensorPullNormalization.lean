@@ -60,20 +60,28 @@ theorem scalar_tensor_pull_normalization (a : Λ ⟶ Λ') [IsMonHom a]
     CondensedRing.derivedComapUpperStarIso a f ≪≫
     Functor.isoWhiskerLeft (V a Y)
       (CondensedRing.leftDerivedUpperStarIsoMapDerivedCategory Λ f).symm
+  let eY : DerivedCategory.Q.obj (((HomologicalComplex.single (Modules Λ' Y) (.up ℤ) 0 ⋙
+        (V₀ a Y).mapHomologicalComplex (.up ℤ)).obj (Mod.regular (condensedRingObj Λ' Y)))) ≅
+      DerivedCategory.Q.obj ((V₀ a Y ⋙ HomologicalComplex.single (Modules Λ Y) (.up ℤ) 0).obj
+        (Mod.regular (condensedRingObj Λ' Y))) :=
+    (DerivedCategory.Q (C := Modules Λ Y)).mapIso
+      ((HomologicalComplex.singleMapHomologicalComplex (V₀ a Y) (.up ℤ) 0).app
+        (Mod.regular (condensedRingObj Λ' Y)))
   let vY : (V a Y).obj (𝟙_ (DerivedCategory (Modules Λ' Y))) ≅ B a Y :=
     cast (by rfl) <| (V₀ a Y).mapDerivedCategoryFactors.app
       ((CochainComplex.singleFunctor (Modules Λ' Y) 0).obj
-        (Mod.regular (condensedRingObj Λ' Y))) ≪≫
-    DerivedCategory.Q.mapIso
-      ((HomologicalComplex.singleMapHomologicalComplex (V₀ a Y) (.up ℤ) 0).app
-        (Mod.regular (condensedRingObj Λ' Y)))
+        (Mod.regular (condensedRingObj Λ' Y))) ≪≫ eY
+  let eX : DerivedCategory.Q.obj (((HomologicalComplex.single (Modules Λ' X) (.up ℤ) 0 ⋙
+        (V₀ a X).mapHomologicalComplex (.up ℤ)).obj (Mod.regular (condensedRingObj Λ' X)))) ≅
+      DerivedCategory.Q.obj ((V₀ a X ⋙ HomologicalComplex.single (Modules Λ X) (.up ℤ) 0).obj
+        (Mod.regular (condensedRingObj Λ' X))) :=
+    (DerivedCategory.Q (C := Modules Λ X)).mapIso
+      ((HomologicalComplex.singleMapHomologicalComplex (V₀ a X) (.up ℤ) 0).app
+        (Mod.regular (condensedRingObj Λ' X)))
   let vX : (V a X).obj (𝟙_ (DerivedCategory (Modules Λ' X))) ≅ B a X :=
     cast (by rfl) <| (V₀ a X).mapDerivedCategoryFactors.app
       ((CochainComplex.singleFunctor (Modules Λ' X) 0).obj
-        (Mod.regular (condensedRingObj Λ' X))) ≪≫
-    DerivedCategory.Q.mapIso
-      ((HomologicalComplex.singleMapHomologicalComplex (V₀ a X) (.up ℤ) 0).app
-        (Mod.regular (condensedRingObj Λ' X)))
+        (Mod.regular (condensedRingObj Λ' X))) ≪≫ eX
   let c := (L Λ f).mapIso vY.symm ≪≫
     b.symm.app (𝟙_ (DerivedCategory (Modules Λ' Y))) ≪≫
     (V a X).mapIso (CondensedRing.leftDerivedUpperStarUnitIso Λ' f) ≪≫ vX

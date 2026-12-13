@@ -81,7 +81,7 @@ theorem hasEigenvalue_of_hasEigenvector_mem_range {α : K} {y : N.carrier}
   have hzx : (z : M.carrier) = x := hTinj (congrArg Subtype.val hz)
   apply hy.2
   rw [← hzx]
-  exact z.2
+  exact z.property
 
 end Range
 

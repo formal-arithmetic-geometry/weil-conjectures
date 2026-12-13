@@ -49,7 +49,7 @@ theorem Scheme.rational_point_base_change_maximalIdeal
     (X : Scheme.{u}) (s : X ⟶ Spec (.of k)) (x : s.fieldPoints k)
     (y : (pullback s (Spec.map (CommRingCat.ofHom (algebraMap k K))) : Scheme.{u}))
     (hy : pullback.fst s (Spec.map (CommRingCat.ofHom (algebraMap k K))) y =
-      x.1.base default) :
+      x.val.base default) :
     Ideal.map
       ((pullback.fst s (Spec.map (CommRingCat.ofHom (algebraMap k K)))).stalkMap y).hom
       (IsLocalRing.maximalIdeal (X.presheaf.stalk
@@ -60,39 +60,39 @@ theorem Scheme.rational_point_base_change_maximalIdeal
   let X' := pullback s g
   let q : X' ⟶ X := pullback.fst s g
   let x' := s.baseChangeFieldPoint K x
-  have heq : x'.1.base default = y := s.baseChangeFieldPoint_eq_of_fst_eq K x hy
+  have heq : x'.val.base default = y := s.baseChangeFieldPoint_eq_of_fst_eq K x hy
   rw [← heq]
-  have hx : x.1 ≫ s = 𝟙 _ := by
-    rw [x.2, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
-  have hx' : x'.1 ≫ pullback.snd s g = 𝟙 _ := pullback.lift_snd _ _ _
-  have hsq : IsPullback g x'.1 x.1 q := by
+  have hx : x.val ≫ s = 𝟙 _ := by
+    rw [x.property, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
+  have hx' : x'.val ≫ pullback.snd s g = 𝟙 _ := pullback.lift_snd _ _ _
+  have hsq : IsPullback g x'.val x.val q := by
     refine IsPullback.of_bot ?_ ?_ (IsPullback.of_hasPullback s g)
     · simpa only [hx, hx'] using
         (IsPullback.of_vert_isIso (show CommSq g (𝟙 _) (𝟙 _) g from ⟨by simp⟩))
-    · exact (pullback.lift_fst (g ≫ x.1) (𝟙 _) (by simp [hx, g])).symm
-  have hker : x.1.ker.comap q = x'.1.ker := by
+    · exact (pullback.lift_fst (g ≫ x.val) (𝟙 _) (by simp [hx, g])).symm
+  have hker : x.val.ker.comap q = x'.val.ker := by
     rw [← Scheme.IdealSheafData.ker_fst_of_isClosedImmersion,
       ← hsq.flip.isoPullback_inv_fst, Scheme.Hom.ker_comp_of_isIso]
   obtain ⟨U, hU, hxU, -⟩ := exists_isAffineOpen_mem_and_subset
-    (U := ⊤) (x := q (x'.1.base default)) trivial
+    (U := ⊤) (x := q (x'.val.base default)) trivial
   let Ua : X.affineOpens := ⟨U, hU⟩
   obtain ⟨V, hV, hxV, hVU⟩ := exists_isAffineOpen_mem_and_subset
-    (U := q ⁻¹ᵁ U) (x := x'.1.base default) hxU
+    (U := q ⁻¹ᵁ U) (x := x'.val.base default) hxU
   let Va : X'.affineOpens := ⟨V, hV⟩
-  have hpoint : q (x'.1.base default) = x.1.base default := by
-    change (pullback.fst s g) (x'.1.base default) = x.1.base default
+  have hpoint : q (x'.val.base default) = x.val.base default := by
+    change (pullback.fst s g) (x'.val.base default) = x.val.base default
     rw [heq]
     exact hy
-  have hsource := x.1.ker_stalkMap Ua default (hpoint ▸ hxU)
-  have htarget := x'.1.ker_stalkMap Va default hxV
+  have hsource := x.val.ker_stalkMap Ua default (hpoint ▸ hxU)
+  have htarget := x'.val.ker_stalkMap Va default hxV
   rw [ker_stalkMap_field k] at hsource
   rw [ker_stalkMap_field K] at htarget
-  have hsource' : IsLocalRing.maximalIdeal (X.presheaf.stalk (q (x'.1.base default))) =
-      (x.1.ker.ideal Ua).map
-        (X.presheaf.germ U (q (x'.1.base default)) hxU).hom := by
-    have H (z : X) (hz : z ∈ U) (he : z = x.1.base default) :
+  have hsource' : IsLocalRing.maximalIdeal (X.presheaf.stalk (q (x'.val.base default))) =
+      (x.val.ker.ideal Ua).map
+        (X.presheaf.germ U (q (x'.val.base default)) hxU).hom := by
+    have H (z : X) (hz : z ∈ U) (he : z = x.val.base default) :
         IsLocalRing.maximalIdeal (X.presheaf.stalk z) =
-          (x.1.ker.ideal Ua).map (X.presheaf.germ U z hz).hom := by
+          (x.val.ker.ideal Ua).map (X.presheaf.germ U z hz).hom := by
       subst z
       exact hsource
     exact H _ hxU hpoint
@@ -102,8 +102,8 @@ theorem Scheme.rational_point_base_change_maximalIdeal
   congr 1
   rw [← CommRingCat.hom_comp, ← CommRingCat.hom_comp]
   apply congrArg CommRingCat.Hom.hom
-  change X.presheaf.germ U (q (x'.1.base default)) hxU ≫ q.stalkMap _ =
-    q.appLE U V hVU ≫ X'.presheaf.germ V (x'.1.base default) hxV
+  change X.presheaf.germ U (q (x'.val.base default)) hxU ≫ q.stalkMap _ =
+    q.appLE U V hVU ≫ X'.presheaf.germ V (x'.val.base default) hxV
   rw [Scheme.Hom.appLE, Category.assoc, TopCat.Presheaf.germ_res,
     Scheme.Hom.germ_stalkMap]
 

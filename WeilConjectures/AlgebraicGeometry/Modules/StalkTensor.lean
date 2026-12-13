@@ -129,10 +129,10 @@ noncomputable def presheafTensorStalkToTensor :
   ConcreteCategory.hom (colimit.desc ((OpenNhds.inclusion x).op ⋙ presheafTensor M N)
     { pt := AddCommGrpCat.of (M.presheaf.stalk x ⊗[X.presheaf.stalk x] N.presheaf.stalk x)
       ι :=
-        { app U := AddCommGrpCat.ofHom (tmulGerm M N x U.unop.2)
+        { app U := AddCommGrpCat.ofHom (tmulGerm M N x U.unop.property)
           naturality U V i := by
             ext z
-            exact tmulGerm_map (leOfHom i.unop) V.unop.2 z } })
+            exact tmulGerm_map (leOfHom i.unop) V.unop.property z } })
 
 variable {M N x} in
 @[simp]
@@ -174,10 +174,10 @@ noncomputable def germTmulStalk {U : X.Opens} (hx : x ∈ U) (m : Γ(M, U)) :
   ConcreteCategory.hom (colimit.desc ((OpenNhds.inclusion x).op ⋙ N.presheaf)
     { pt := (presheafTensor M N).stalk x
       ι :=
-        { app V := AddCommGrpCat.ofHom (germTmulRes hx m V.unop.2)
+        { app V := AddCommGrpCat.ofHom (germTmulRes hx m V.unop.property)
           naturality V V' i := by
             ext n
-            exact germTmulRes_map hx m (leOfHom i.unop) V'.unop.2 n } })
+            exact germTmulRes_map hx m (leOfHom i.unop) V'.unop.property n } })
 
 variable {M N x} in
 @[simp]
@@ -205,7 +205,7 @@ noncomputable def germTmulStalk₂ :
   ConcreteCategory.hom (colimit.desc ((OpenNhds.inclusion x).op ⋙ M.presheaf)
     { pt := AddCommGrpCat.of (N.presheaf.stalk x →+ (presheafTensor M N).stalk x)
       ι :=
-        { app U := AddCommGrpCat.ofHom (AddMonoidHom.mk' (fun m ↦ germTmulStalk U.unop.2 m)
+        { app U := AddCommGrpCat.ofHom (AddMonoidHom.mk' (fun m ↦ germTmulStalk U.unop.property m)
             fun m m' ↦ by
               refine AddMonoidHom.ext fun b ↦ ?_
               obtain ⟨V, hxV, n, rfl⟩ := N.presheaf.exists_germ_eq b
@@ -213,7 +213,7 @@ noncomputable def germTmulStalk₂ :
                 germTmulStalk_germ, map_add, map_add, AddMonoidHom.add_apply])
           naturality U U' i := by
             refine AddCommGrpCat.ext fun m ↦ ?_
-            exact germTmulStalk_map (leOfHom i.unop) U'.unop.2 m } })
+            exact germTmulStalk_map (leOfHom i.unop) U'.unop.property m } })
 
 variable {M N x} in
 lemma germTmulStalk₂_germ {U : X.Opens} (hx : x ∈ U) (m : Γ(M, U)) :

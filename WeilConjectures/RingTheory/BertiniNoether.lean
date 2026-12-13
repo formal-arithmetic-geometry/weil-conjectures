@@ -335,7 +335,7 @@ theorem bertini_noether [IsDomain A] (P : MvPolynomial (Fin n) A)
     rw [hd, ← totalDegree_map_of_injective hinj P]
     exact totalDegree_pos_of_irreducible hP
   have hP0 : P.support.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty, Ne, support_eq_empty]
+    rw [← Finset.ne_empty_iff_nonempty, Ne, support_eq_empty]
     rintro rfl
     exact hP.ne_zero (map_zero _)
   obtain ⟨m₀, hm₀, hm₀d⟩ := Finset.exists_mem_eq_sup P.support hP0 fun s ↦ s.sum fun _ e ↦ e

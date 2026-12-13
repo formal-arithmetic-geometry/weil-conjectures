@@ -73,17 +73,17 @@ with `M_x = 0`. -/
 theorem exists_integralModel_isZero_upperStar (K : Dᵇc(X.left)⟦Profinite.padicAlgClRingObj ℓ⟧)
     (x : RationalPoint X)
     (hK : IsZero ((boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ x).obj K)) :
-    ∃ (E : FiniteIntermediateField ℓ) (M : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧),
+    ∃ (E : FiniteIntermediateField ℓ) (M : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧),
       Nonempty ((boundedConstructibleIntegersToPadicAlgCl ℓ E X).obj M ≅ K) ∧
-        IsZero ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ x).obj
+        IsZero ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ x).obj
           M) := by
   have := noetherianSpace_left_of_over X
   obtain ⟨E, K₀, ⟨e⟩⟩ := exists_padicAlgCl_iso_integralModel X.left ℓ K
   have := isIso_counit_openImmersionLowerShriekUpperStarAdjunction_pointComplι
     (ℓ := ℓ) (Profinite.padicAlgClRingObj ℓ) x K hK
-  refine ⟨E, (boundedConstructibleOpenImmersionLowerShriek (Profinite.padicIntegersRingObj ℓ E.1)
+  refine ⟨E, (boundedConstructibleOpenImmersionLowerShriek (Profinite.padicIntegersRingObj ℓ E.val)
     ℓ (pointComplι x)).obj
-      ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+      ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
         (pointComplι x)).obj K₀), ⟨?_⟩,
     isZero_boundedConstructibleUpperStar_obj_openImmersionLowerShriek _ ℓ (pointComplι x) x
       (isCompl_range_pointComplι x).disjoint _⟩

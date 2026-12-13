@@ -146,7 +146,7 @@ private theorem total_map_f
   rw [GradedObject.Monoidal.ι_tensorHom]
   change CochainComplex.ιMapBifunctor P Q (tensor R) p q i hpq ≫ _ = _
   simp only [total, Functor.uncurry_obj_map,
-    Functor.map₂CochainComplex, Functor.map₂HomologicalComplex,
+    Functor.map₂HomologicalComplex,
     HomologicalComplex.comp_f,
     HomologicalComplex.ι_mapBifunctorMap_assoc, HomologicalComplex.ι_mapBifunctorMap,
     HomologicalComplex.id_f]

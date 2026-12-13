@@ -40,8 +40,8 @@ attribute [local instance 100000]
 
 -- Reuse the proposition instances already stored in the ordinary derived category.
 -- Elaborate every helper interface with these same canonical localization arguments.
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 private theorem rootMap_pullback (A : Type (u + 1)) [CommRing A]
     (N : ℕ) (hA : (N : A) = 0) (t : OrdinaryFiniteTwistTransport A N hA)

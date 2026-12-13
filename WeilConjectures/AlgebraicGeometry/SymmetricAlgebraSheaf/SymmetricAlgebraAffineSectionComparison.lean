@@ -103,25 +103,25 @@ theorem exists_sectionTensorEquiv {X : Scheme.{u}}
 
 private theorem exists_tildeTensorEquiv {R : CommRingCat.{u}} (M : ModuleCat R)
     (V : (Spec R).affineOpens) :
-    ∃ e : Γ(Spec R, V.1) ⊗[R] M ≃ₗ[Γ(Spec R, V.1)] Γ(tilde M, V.1),
-      ∀ (r : Γ(Spec R, V.1)) (m : M),
-        e (r ⊗ₜ[R] m) = r • (show Γ(tilde M, V.1) from tilde.toOpen M V.1 m) := by
+    ∃ e : Γ(Spec R, V.val) ⊗[R] M ≃ₗ[Γ(Spec R, V.val)] Γ(tilde M, V.val),
+      ∀ (r : Γ(Spec R, V.val)) (m : M),
+        e (r ⊗ₜ[R] m) = r • (show Γ(tilde M, V.val) from tilde.toOpen M V.val m) := by
   classical
-  let S := Γ(Spec R, V.1)
+  let S := Γ(Spec R, V.val)
   let A := Γ(Spec R, ⊤)
   let T := tilde M
-  let : Algebra A S := ((Spec R).presheaf.map V.1.leTop.op).hom.toAlgebra
-  let : Module A Γ(T, V.1) :=
-    Module.compHom _ ((Spec R).presheaf.map V.1.leTop.op).hom
+  let : Algebra A S := ((Spec R).presheaf.map V.val.leTop.op).hom.toAlgebra
+  let : Module A Γ(T, V.val) :=
+    Module.compHom _ ((Spec R).presheaf.map V.val.leTop.op).hom
   obtain ⟨c, hc, hs, ht⟩ := Scheme.Modules.quasiCoherent_affine_section_baseChange
     (Spec R) T V ⟨⊤, isAffineOpen_top (Spec R)⟩ le_top
-  let d : S ⊗[A] Γ(T, ⊤) →ₗ[S] Γ(T, V.1) :=
+  let d : S ⊗[A] Γ(T, ⊤) →ₗ[S] Γ(T, V.val) :=
     { toFun := fun t ↦ c (TensorProduct.comm A S Γ(T, ⊤) t)
       map_add' := by intro x y; simp
       map_smul' := by
         intro r t
         simpa only [A, S, TensorProduct.comm_symm, TensorProduct.comm_comm, RingHom.id_apply]
-          using hs r (TensorProduct.comm Γ(Spec R, ⊤) Γ(Spec R, V.1) Γ(T, ⊤) t) }
+          using hs r (TensorProduct.comm Γ(Spec R, ⊤) Γ(Spec R, V.val) Γ(T, ⊤) t) }
   let e₁ := LinearEquiv.ofBijective d (hc.comp (TensorProduct.comm A S Γ(T, ⊤)).bijective)
   have : IsScalarTower R A S := IsScalarTower.of_algebraMap_eq' rfl
   have : IsScalarTower R A Γ(T, ⊤) := inferInstance
@@ -139,33 +139,33 @@ private theorem exists_tildeTensorEquiv {R : CommRingCat.{u}} (M : ModuleCat R)
 private theorem exists_sectionEquiv {X : Scheme.{u}} (F : X.Modules)
     [F.IsQuasicoherent] {W : X.Opens} (hW : IsAffineOpen W)
     (V : (Spec Γ(X, W)).affineOpens) :
-    ∃ g : sections F (op (hW.fromSpec ''ᵁ V.1)) ≃+
-        Γ(tilde (R := Γ(X, W)) (ModuleCat.of Γ(X, W) (sections F (op W))), V.1),
-      ∀ (r : Γ(X, hW.fromSpec ''ᵁ V.1)) (a : sections F (op W)),
-        g (r • restriction F (homOfLE (hW.fromSpec_image_le V.1)).op a) =
-          (hW.fromSpec.appIso V.1).hom r •
+    ∃ g : sections F (op (hW.fromSpec ''ᵁ V.val)) ≃+
+        Γ(tilde (R := Γ(X, W)) (ModuleCat.of Γ(X, W) (sections F (op W))), V.val),
+      ∀ (r : Γ(X, hW.fromSpec ''ᵁ V.val)) (a : sections F (op W)),
+        g (r • restriction F (homOfLE (hW.fromSpec_image_le V.val)).op a) =
+          (hW.fromSpec.appIso V.val).hom r •
             (show Γ(tilde (R := Γ(X, W))
-              (ModuleCat.of Γ(X, W) (sections F (op W))), V.1) from
-              tilde.toOpen (ModuleCat.of Γ(X, W) (sections F (op W))) V.1 a) := by
+              (ModuleCat.of Γ(X, W) (sections F (op W))), V.val) from
+              tilde.toOpen (ModuleCat.of Γ(X, W) (sections F (op W))) V.val a) := by
   classical
   let R := Γ(X, W)
-  let U := hW.fromSpec ''ᵁ V.1
+  let U := hW.fromSpec ''ᵁ V.val
   let S := Γ(X, U)
-  let S' := Γ(Spec R, V.1)
+  let S' := Γ(Spec R, V.val)
   let A := ModuleCat.of R (sections F (op W))
-  let : Algebra R S := (X.presheaf.map (homOfLE (hW.fromSpec_image_le V.1)).op).hom.toAlgebra
-  obtain ⟨ell, hell⟩ := exists_sectionTensorEquiv F (V.2.image_of_isOpenImmersion hW.fromSpec)
-    hW (hW.fromSpec_image_le V.1)
+  let : Algebra R S := (X.presheaf.map (homOfLE (hW.fromSpec_image_le V.val)).op).hom.toAlgebra
+  obtain ⟨ell, hell⟩ := exists_sectionTensorEquiv F (V.property.image_of_isOpenImmersion
+      hW.fromSpec)
+    hW (hW.fromSpec_image_le V.val)
   obtain ⟨β, hβ⟩ := exists_tildeTensorEquiv A V
   have hscalar (r : R) :
-      (hW.fromSpec.appIso V.1).hom
-        (X.presheaf.map (homOfLE (hW.fromSpec_image_le V.1)).op r) = algebraMap R S' r := by
-    have h := congrArg (fun f ↦ f r) (hW.ΓSpecIso_inv_map_appIso_inv V.1)
-    change (hW.fromSpec.appIso V.1).inv (algebraMap R S' r) = _ at h
+      (hW.fromSpec.appIso V.val).hom
+        (X.presheaf.map (homOfLE (hW.fromSpec_image_le V.val)).op r) = algebraMap R S' r := by
+    have h := congrArg (fun f ↦ f r) (hW.ΓSpecIso_inv_map_appIso_inv V.val)
+    change (hW.fromSpec.appIso V.val).inv (algebraMap R S' r) = _ at h
     rw [← h, Iso.inv_hom_id_apply]
   let f : S ≃ₐ[R] S' :=
-    { (hW.fromSpec.appIso V.1).commRingCatIsoToRingEquiv with
-      commutes' := hscalar }
+    .ofCommutes (hW.fromSpec.appIso V.val).commRingCatIsoToRingEquiv hscalar
   let t := TensorProduct.congr f.toLinearEquiv (LinearEquiv.refl R A)
   refine ⟨ell.toAddEquiv.symm.trans (t.toAddEquiv.trans β.toAddEquiv), ?_⟩
   intro r a
@@ -219,11 +219,11 @@ theorem exists_affineSectionComparison {X : Scheme.{u}}
       (∀ V : (Spec Γ(X, W)).affineOpens,
         γ.app (op V) ≫
           ((Scheme.Modules.toPresheaf (Spec Γ(X, W))).map
-            (affineComparison F hW)).app (op V.1) =
+            (affineComparison F hW)).app (op V.val) =
           (whiskerLeft hW.fromSpec.opensFunctor.op
             (whiskerRight (toSheafify (Opens.grothendieckTopology X) (presheaf F))
               (forget₂ CommRingCat RingCat ⋙ forget₂ RingCat AddCommGrpCat.{u}))).app
-            (op V.1)) := by
+            (op V.val)) := by
   classical
   let B : (Spec Γ(X, W)).affineOpens → (Spec Γ(X, W)).Opens := Subtype.val
   let A := ModuleCat.of Γ(X, W) (sections F (op W))
@@ -239,8 +239,8 @@ theorem exists_affineSectionComparison {X : Scheme.{u}}
         change g V'.unop
             (restriction F (hW.fromSpec.opensFunctor.op.map ((inducedFunctor B).op.map j)) x) =
           T.presheaf.map ((inducedFunctor B).op.map j) (g V.unop x)
-        refine section_induction F (V.unop.2.image_of_isOpenImmersion hW.fromSpec)
-          hW (hW.fromSpec_image_le V.unop.1)
+        refine section_induction F (V.unop.property.image_of_isOpenImmersion hW.fromSpec)
+          hW (hW.fromSpec_image_le V.unop.val)
           (fun y ↦ g V'.unop
             (restriction F (hW.fromSpec.opensFunctor.op.map ((inducedFunctor B).op.map j)) y) =
             T.presheaf.map ((inducedFunctor B).op.map j) (g V.unop y)) ?_ ?_ ?_ x
@@ -252,84 +252,84 @@ theorem exists_affineSectionComparison {X : Scheme.{u}}
           let i := (inducedFunctor B).op.map j
           let k := hW.fromSpec.opensFunctor.op.map i
           have hi :
-              (homOfLE (hW.fromSpec_image_le V.unop.1)).op ≫
+              (homOfLE (hW.fromSpec_image_le V.unop.val)).op ≫
                   k =
-                (homOfLE (hW.fromSpec_image_le V'.unop.1)).op := Subsingleton.elim _ _
+                (homOfLE (hW.fromSpec_image_le V'.unop.val)).op := Subsingleton.elim _ _
           have hr := (restriction_comp F
-            (homOfLE (hW.fromSpec_image_le V.unop.1)).op k a).trans
+            (homOfLE (hW.fromSpec_image_le V.unop.val)).op k a).trans
               (congrArg (fun l ↦ restriction F l a) hi)
           have ht := congrArg (fun f ↦ f a)
-            (tilde.toOpen_res A V.unop.1 V'.unop.1 ((inducedFunctor B).map j.unop))
+            (tilde.toOpen_res A V.unop.val V'.unop.val ((inducedFunctor B).map j.unop))
           change T.presheaf.map i
-            (tilde.toOpen A V.unop.1 a) = tilde.toOpen A V'.unop.1 a at ht
+            (tilde.toOpen A V.unop.val a) = tilde.toOpen A V'.unop.val a at ht
           have hs := CategoryTheory.congr_fun (hW.fromSpec.appIso_hom_naturality i) r
           calc
             g V'.unop (restriction F k
-                (r • restriction F (homOfLE (hW.fromSpec_image_le V.unop.1)).op a)) =
-                g V'.unop ((show Γ(X, hW.fromSpec ''ᵁ V'.unop.1) from X.presheaf.map k r) •
-                  restriction F (homOfLE (hW.fromSpec_image_le V'.unop.1)).op a) :=
+                (r • restriction F (homOfLE (hW.fromSpec_image_le V.unop.val)).op a)) =
+                g V'.unop ((show Γ(X, hW.fromSpec ''ᵁ V'.unop.val) from X.presheaf.map k r) •
+                  restriction F (homOfLE (hW.fromSpec_image_le V'.unop.val)).op a) :=
               congrArg (g V'.unop) ((restriction_smul F k r _).trans
-                (congrArg (fun (z : sections F (op (hW.fromSpec ''ᵁ V'.unop.1))) ↦
-                  (show Γ(X, hW.fromSpec ''ᵁ V'.unop.1) from X.presheaf.map k r) • z) hr))
-            _ = (hW.fromSpec.appIso V'.unop.1).hom (X.presheaf.map k r) •
-                (show Γ(T, V'.unop.1) from tilde.toOpen A V'.unop.1 a) := hg V'.unop _ a
-            _ = (show Γ(Spec Γ(X, W), V'.unop.1) from
-                  (Spec Γ(X, W)).presheaf.map i ((hW.fromSpec.appIso V.unop.1).hom r)) •
-                (show Γ(T, V'.unop.1) from
-                  T.presheaf.map i (tilde.toOpen A V.unop.1 a)) :=
-              congrArg₂ (fun (s : Γ(Spec Γ(X, W), V'.unop.1)) (z : Γ(T, V'.unop.1)) ↦
+                (congrArg (fun (z : sections F (op (hW.fromSpec ''ᵁ V'.unop.val))) ↦
+                  (show Γ(X, hW.fromSpec ''ᵁ V'.unop.val) from X.presheaf.map k r) • z) hr))
+            _ = (hW.fromSpec.appIso V'.unop.val).hom (X.presheaf.map k r) •
+                (show Γ(T, V'.unop.val) from tilde.toOpen A V'.unop.val a) := hg V'.unop _ a
+            _ = (show Γ(Spec Γ(X, W), V'.unop.val) from
+                  (Spec Γ(X, W)).presheaf.map i ((hW.fromSpec.appIso V.unop.val).hom r)) •
+                (show Γ(T, V'.unop.val) from
+                  T.presheaf.map i (tilde.toOpen A V.unop.val a)) :=
+              congrArg₂ (fun (s : Γ(Spec Γ(X, W), V'.unop.val)) (z : Γ(T, V'.unop.val)) ↦
                 s • z) hs ht.symm
-            _ = T.presheaf.map i ((hW.fromSpec.appIso V.unop.1).hom r •
-                (show Γ(T, V.unop.1) from tilde.toOpen A V.unop.1 a)) :=
+            _ = T.presheaf.map i ((hW.fromSpec.appIso V.unop.val).hom r •
+                (show Γ(T, V.unop.val) from tilde.toOpen A V.unop.val a)) :=
               (T.val.map_smul i _ _).symm
             _ = T.presheaf.map i
-                (g V.unop (r • restriction F (homOfLE (hW.fromSpec_image_le V.unop.1)).op a)) :=
+                (g V.unop (r • restriction F (homOfLE (hW.fromSpec_image_le V.unop.val)).op a)) :=
               congrArg (T.presheaf.map i) (hg V.unop r a).symm }
   refine ⟨γ, ?_, ?_⟩
   · intro V
     exact (g V).bijective
   · intro V
     ext x
-    change (affineComparison F hW).app V.1 (g V x) =
-      sectionMap F (op (hW.fromSpec ''ᵁ V.1)) x
-    refine section_induction F (V.2.image_of_isOpenImmersion hW.fromSpec)
-      hW (hW.fromSpec_image_le V.1)
-      (fun y ↦ (affineComparison F hW).app V.1 (g V y) =
-        sectionMap F (op (hW.fromSpec ''ᵁ V.1)) y) ?_ ?_ ?_ x
+    change (affineComparison F hW).app V.val (g V x) =
+      sectionMap F (op (hW.fromSpec ''ᵁ V.val)) x
+    refine section_induction F (V.property.image_of_isOpenImmersion hW.fromSpec)
+      hW (hW.fromSpec_image_le V.val)
+      (fun y ↦ (affineComparison F hW).app V.val (g V y) =
+        sectionMap F (op (hW.fromSpec ''ᵁ V.val)) y) ?_ ?_ ?_ x
     · simp only [_root_.map_zero]
     · intro x y hx hy
       simp only [_root_.map_add, hx, hy]
     · intro r a
       rw [hg]
       have hs := Scheme.Modules.Hom.app_smul (affineComparison F hW)
-        ((hW.fromSpec.appIso V.1).hom r) (tilde.toOpen A V.1 a)
-      change (affineComparison F hW).app V.1
-          ((hW.fromSpec.appIso V.1).hom r • (show Γ(T, V.1) from tilde.toOpen A V.1 a)) =
-        (hW.fromSpec.appIso V.1).inv ((hW.fromSpec.appIso V.1).hom r) •
-          (show Γ((algebra F).toModule, hW.fromSpec ''ᵁ V.1) from
-            (affineComparison F hW).app V.1 (tilde.toOpen A V.1 a)) at hs
+        ((hW.fromSpec.appIso V.val).hom r) (tilde.toOpen A V.val a)
+      change (affineComparison F hW).app V.val
+          ((hW.fromSpec.appIso V.val).hom r • (show Γ(T, V.val) from tilde.toOpen A V.val a)) =
+        (hW.fromSpec.appIso V.val).inv ((hW.fromSpec.appIso V.val).hom r) •
+          (show Γ((algebra F).toModule, hW.fromSpec ''ᵁ V.val) from
+            (affineComparison F hW).app V.val (tilde.toOpen A V.val a)) at hs
       rw [Iso.hom_inv_id_apply] at hs
       rw [hs]
-      change r • (show Γ((algebra F).toModule, hW.fromSpec ''ᵁ V.1) from
-        (affineComparison F hW).app V.1 (tilde.toOpen A V.1 a)) =
-        sectionLinearMap F (op (hW.fromSpec ''ᵁ V.1))
-          (r • restriction F (homOfLE (hW.fromSpec_image_le V.1)).op a)
+      change r • (show Γ((algebra F).toModule, hW.fromSpec ''ᵁ V.val) from
+        (affineComparison F hW).app V.val (tilde.toOpen A V.val a)) =
+        sectionLinearMap F (op (hW.fromSpec ''ᵁ V.val))
+          (r • restriction F (homOfLE (hW.fromSpec_image_le V.val)).op a)
       rw [LinearMap.map_smul]
       congr 1
       rw [affineComparison_toOpen]
       change (Scheme.Modules.presheaf ((algebra F).toModule : X.Modules)).map
-          (hW.fromSpec.opensFunctor.map V.1.leTop).op
+          (hW.fromSpec.opensFunctor.map V.val.leTop).op
           ((Scheme.Modules.presheaf ((algebra F).toModule : X.Modules)).map
             (homOfLE (hW.fromSpec_image_le ⊤)).op (sectionMap F (op W) a)) =
-        sectionMap F (op (hW.fromSpec ''ᵁ V.1))
-          (restriction F (homOfLE (hW.fromSpec_image_le V.1)).op a)
+        sectionMap F (op (hW.fromSpec ''ᵁ V.val))
+          (restriction F (homOfLE (hW.fromSpec_image_le V.val)).op a)
       rw [← Functor.map_comp_apply]
       have hi : (homOfLE (hW.fromSpec_image_le ⊤)).op ≫
-          (hW.fromSpec.opensFunctor.map V.1.leTop).op =
-          (homOfLE (hW.fromSpec_image_le V.1)).op := Subsingleton.elim _ _
+          (hW.fromSpec.opensFunctor.map V.val.leTop).op =
+          (homOfLE (hW.fromSpec_image_le V.val)).op := Subsingleton.elim _ _
       rw [hi]
       exact (CategoryTheory.congr_fun
         ((toSheafify (Opens.grothendieckTopology X) (presheaf F)).naturality
-          (homOfLE (hW.fromSpec_image_le V.1)).op) a).symm
+          (homOfLE (hW.fromSpec_image_le V.val)).op) a).symm
 
 end AlgebraicGeometry.SymmetricAlgebraSheaf

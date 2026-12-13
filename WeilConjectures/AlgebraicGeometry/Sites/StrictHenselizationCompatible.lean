@@ -54,14 +54,14 @@ variable {S T : Scheme.{u}} (g : T ⟶ S) {Ω Ω' : Type u} [Field Ω] [IsSepClo
 
 include h in
 lemma strictLocalizationLiftOf_aux (x : AffinePointedEtaleNeighborhood s) :
-    ∃! φ : strictLocalization t ⟶ x.obj.1.left,
-      φ ≫ x.obj.1.hom = strictLocalizationToBase t ≫ g ∧
-        Spec.map (strictHenselizationEval t) ≫ φ = ι ≫ x.obj.2.left := by
-  have : Etale x.obj.1.hom := x.obj.1.prop
+    ∃! φ : strictLocalization t ⟶ x.obj.obj.left,
+      φ ≫ x.obj.obj.hom = strictLocalizationToBase t ≫ g ∧
+        Spec.map (strictHenselizationEval t) ≫ φ = ι ≫ x.obj.val.left := by
+  have : Etale x.obj.obj.hom := x.obj.obj.prop
   refine existsUnique_lift_of_etale (strictHenselizationEval t)
     (maximalIdeal_strictHenselization (s := t)).symm _ _ _ ?_
   rw [Category.assoc]
-  refine (congrArg (ι ≫ ·) (CategoryTheory.Over.w x.obj.2)).trans ?_
+  refine (congrArg (ι ≫ ·) (CategoryTheory.Over.w x.obj.val)).trans ?_
   rw [← Category.assoc, spec_map_strictHenselizationEval_comp_strictLocalizationToBase]
   exact h
 
@@ -69,26 +69,26 @@ lemma strictLocalizationLiftOf_aux (x : AffinePointedEtaleNeighborhood s) :
 `T_(t) ⟶ V` over `S` (via `T_(t) ⟶ T ⟶ S`) through which `ι ≫ v` factors as
 `Spec Ω' ⟶ T_(t) ⟶ V`. -/
 noncomputable def strictLocalizationLiftOf (x : AffinePointedEtaleNeighborhood s) :
-    strictLocalization t ⟶ x.obj.1.left :=
+    strictLocalization t ⟶ x.obj.obj.left :=
   (strictLocalizationLiftOf_aux g s t ι h x).exists.choose
 
 @[reassoc]
 lemma strictLocalizationLiftOf_comp_hom (x : AffinePointedEtaleNeighborhood s) :
-    strictLocalizationLiftOf g s t ι h x ≫ x.obj.1.hom = strictLocalizationToBase t ≫ g :=
+    strictLocalizationLiftOf g s t ι h x ≫ x.obj.obj.hom = strictLocalizationToBase t ≫ g :=
   (strictLocalizationLiftOf_aux g s t ι h x).exists.choose_spec.1
 
 @[reassoc]
 lemma spec_map_strictHenselizationEval_comp_strictLocalizationLiftOf
     (x : AffinePointedEtaleNeighborhood s) :
     Spec.map (strictHenselizationEval t) ≫ strictLocalizationLiftOf g s t ι h x =
-      ι ≫ x.obj.2.left :=
+      ι ≫ x.obj.val.left :=
   (strictLocalizationLiftOf_aux g s t ι h x).exists.choose_spec.2
 
 /-- Uniqueness of `strictLocalizationLiftOf`. -/
 lemma eq_strictLocalizationLiftOf (x : AffinePointedEtaleNeighborhood s)
-    (φ : strictLocalization t ⟶ x.obj.1.left)
-    (h₁ : φ ≫ x.obj.1.hom = strictLocalizationToBase t ≫ g)
-    (h₂ : Spec.map (strictHenselizationEval t) ≫ φ = ι ≫ x.obj.2.left) :
+    (φ : strictLocalization t ⟶ x.obj.obj.left)
+    (h₁ : φ ≫ x.obj.obj.hom = strictLocalizationToBase t ≫ g)
+    (h₂ : Spec.map (strictHenselizationEval t) ≫ φ = ι ≫ x.obj.val.left) :
     φ = strictLocalizationLiftOf g s t ι h x :=
   (strictLocalizationLiftOf_aux g s t ι h x).unique ⟨h₁, h₂⟩
     ⟨strictLocalizationLiftOf_comp_hom g s t ι h x,
@@ -105,15 +105,15 @@ noncomputable def strictHenselizationHom :
         { app x := Scheme.Γ.map (strictLocalizationLiftOf g s t ι h x.unop).op ≫
             (Scheme.ΓSpecIso (strictHenselization t)).hom
           naturality x y f := by
-            have h' : strictLocalizationLiftOf g s t ι h y.unop ≫ f.unop.hom.1.left =
+            have h' : strictLocalizationLiftOf g s t ι h y.unop ≫ f.unop.hom.hom.left =
                 strictLocalizationLiftOf g s t ι h x.unop := by
               refine eq_strictLocalizationLiftOf g s t ι h _ _ ?_ ?_
               · rw [Category.assoc, ← strictLocalizationLiftOf_comp_hom g s t ι h y.unop]
                 congr 1
-                exact f.unop.hom.1.w.trans (Category.comp_id _)
+                exact f.unop.hom.hom.w.trans (Category.comp_id _)
               · rw [spec_map_strictHenselizationEval_comp_strictLocalizationLiftOf_assoc]
-                exact congrArg (ι ≫ ·) (congrArg CommaMorphism.left f.unop.hom.2)
-            change Scheme.Γ.map f.unop.hom.1.left.op ≫ Scheme.Γ.map _ ≫ _ =
+                exact congrArg (ι ≫ ·) (congrArg CommaMorphism.left f.unop.hom.map_val)
+            change Scheme.Γ.map f.unop.hom.hom.left.op ≫ Scheme.Γ.map _ ≫ _ =
               (Scheme.Γ.map _ ≫ _) ≫ 𝟙 _
             rw [Category.comp_id, ← h', op_comp, Scheme.Γ.map_comp, Category.assoc] } }
 
@@ -126,12 +126,12 @@ lemma spec_map_strictHenselizationHom_comp_strictLocalizationCone_π_app
       strictLocalizationLiftOf g s t ι h x := by
   have hy : Spec.map (Scheme.Γ.map (strictLocalizationLiftOf g s t ι h x).op ≫
       (Scheme.ΓSpecIso (strictHenselization t)).hom) =
-      strictLocalizationLiftOf g s t ι h x ≫ x.obj.1.left.toSpecΓ := by
+      strictLocalizationLiftOf g s t ι h x ≫ x.obj.obj.left.toSpecΓ := by
     rw [Spec.map_comp, SpecMap_ΓSpecIso_hom, Scheme.Γ_map_op, Scheme.toSpecΓ_naturality]
   rw [strictLocalizationCone_π_app, ← Spec.map_comp_assoc, strictHenselizationHom,
     colimit.ι_desc]
   change Spec.map (Scheme.Γ.map (strictLocalizationLiftOf g s t ι h x).op ≫
-      (Scheme.ΓSpecIso (strictHenselization t)).hom) ≫ inv x.obj.1.left.toSpecΓ = _
+      (Scheme.ΓSpecIso (strictHenselization t)).hom) ≫ inv x.obj.obj.left.toSpecΓ = _
   rw [hy, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
 
 /-- `Spec` of `strictHenselizationHom` is compatible with the structure morphisms:

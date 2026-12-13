@@ -113,7 +113,7 @@ noncomputable def preimageChosenPullback₃ (a b c : ι) :
           TopologicalSpace.Opens.coe_inf, Set.preimage_inter, Set.mem_inter_iff,
           Set.mem_preimage, Opens.ι_apply, homOfLE_apply, SetLike.mem_coe, iff_self_and,
           and_imp]
-        exact fun _ _ ↦ x.2.2
+        exact fun _ _ ↦ x.property.2
       p := Z.homOfLE (g.preimage_mono (inf_le_left.trans inf_le_right))
       hp₁ := by simp }
   p := (g ⁻¹ᵁ (U a ⊓ U b ⊓ U c)).ι

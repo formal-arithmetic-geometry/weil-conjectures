@@ -162,7 +162,10 @@ private theorem tor_of_scalar_field
   obtain ⟨n, ⟨en⟩⟩ := scalar_field_free Λ K φ P hP
   let e := eP ≪≫ (finiteConstantScalarExtension Λ (U.X i)).mapIso en ≪≫
     scalarFreeIso Λ (U.X i) n
-  let d := ((CondensedRing.upperStar Λ (U.f i)).mapDerivedCategorySingleFunctor 0).app N
+  let d : (CondensedRing.upperStar Λ (U.f i)).mapDerivedCategory.obj
+        ((_root_.DerivedCategory.singleFunctor _ 0).obj N) ≅
+      (_root_.DerivedCategory.singleFunctor _ 0).obj ((CondensedRing.upperStar Λ (U.f i)).obj N) :=
+    ((CondensedRing.upperStar Λ (U.f i)).mapDerivedCategorySingleFunctor 0).app N
   apply (_root_.DerivedCategory.torAmplitudeIn _ 0 0).prop_of_iso
     (d ≪≫ (_root_.DerivedCategory.singleFunctor _ 0).mapIso e).symm
   exact _root_.DerivedCategory.torAmplitudeIn_singleFunctor_obj_of_flat
@@ -227,7 +230,7 @@ private theorem tor_of_continuous_field
 private noncomputable def qbarPointEval (ℓ : ℕ) [Fact ℓ.Prime] :
     PadicAlgCl.finiteIntermediateFieldValued ℓ (Profinite.of PUnit.{u + 1}) →+*
       PadicAlgCl ℓ where
-  toFun f := f.1 PUnit.unit
+  toFun f := f.val PUnit.unit
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
@@ -239,8 +242,8 @@ private theorem qbarPointEval_bijective (ℓ : ℕ) [Fact ℓ.Prime] :
   · intro a b h
     apply Subtype.ext
     ext x
-    exact (congrArg a.1 (Subsingleton.elim x PUnit.unit)).trans
-      (h.trans (congrArg b.1 (Subsingleton.elim PUnit.unit x)))
+    exact (congrArg a.val (Subsingleton.elim x PUnit.unit)).trans
+      (h.trans (congrArg b.val (Subsingleton.elim PUnit.unit x)))
   · intro a
     have ha : _root_.IsIntegral ℚ_[ℓ] a := Algebra.IsIntegral.isIntegral a
     refine ⟨⟨ContinuousMap.const _ a,
@@ -743,7 +746,10 @@ private theorem tor_of_continuous_pid
   have : IsPrincipalIdealRing (ULift.{u + 1} A) :=
     IsPrincipalIdealRing.of_surjective (ULift.ringEquiv (R := A)).symm.toRingHom
       (ULift.ringEquiv (R := A)).symm.surjective
-  let d := ((CondensedRing.upperStar Λ (U.f i)).mapDerivedCategorySingleFunctor 0).app N
+  let d : (CondensedRing.upperStar Λ (U.f i)).mapDerivedCategory.obj
+        ((_root_.DerivedCategory.singleFunctor _ 0).obj N) ≅
+      (_root_.DerivedCategory.singleFunctor _ 0).obj ((CondensedRing.upperStar Λ (U.f i)).obj N) :=
+    ((CondensedRing.upperStar Λ (U.f i)).mapDerivedCategorySingleFunctor 0).app N
   exact (_root_.DerivedCategory.torAmplitudeIn _ (-1) 0).prop_of_iso
     (d ≪≫ (_root_.DerivedCategory.singleFunctor _ 0).mapIso eP).symm
     (scalar_pid_model_tor Λ (ULift.{u + 1} A)

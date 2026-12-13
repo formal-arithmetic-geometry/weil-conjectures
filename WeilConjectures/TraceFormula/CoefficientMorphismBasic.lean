@@ -61,7 +61,8 @@ def TraceFormulaHolds (Φ : X ⟶ X) [IsProper Φ.left] : Prop :=
     [Fintype {x : RationalPoint X // x ≫ Φ = x}],
     trace ((compactPullback ℓ Φ).app K ≫
         (boundedConstructibleLowerShriek ℓ (toPoint X)).map ψ) =
-      ∑ x : {x : RationalPoint X // x ≫ Φ = x}, trace (Correspondence.graphStalkMap K Φ ψ x.1 x.2)
+      ∑ x : {x : RationalPoint X // x ≫ Φ = x}, trace (Correspondence.graphStalkMap K Φ ψ x.val
+          x.property)
 
 variable {ℓ}
 
@@ -79,7 +80,7 @@ theorem TraceFormulaHolds.trace_frobeniusCompactOperator {Φ : X ⟶ X} [IsPrope
       HasRightDual ((boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ x).obj K)] :
     trace (frobeniusCompactOperator ℓ ψ m) =
       ∑ x : FixedPoint Φ m, trace (Correspondence.graphStalkMap K (frobeniusIterate Φ m)
-        (frobeniusCoefficientIterate ψ m) x.1 x.2) :=
+        (frobeniusCoefficientIterate ψ m) x.val x.property) :=
   h K (frobeniusCoefficientIterate ψ m)
 
 /-- Coherence of the stalk maps of a restriction, for abstract families of functors with

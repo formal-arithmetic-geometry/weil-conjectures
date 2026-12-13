@@ -50,7 +50,7 @@ theorem properPerfect_transport_compact
     (R : schemeDerivedQCohCategory X ⥤ schemeDerivedQCohCategory Y)
     (eR : R ⋙ (schemeDerivedQCohProperty Y).ι ≅
       (schemeDerivedQCohProperty X).ι ⋙ schemeDerivedDirectImage f)
-    (P : schemeDerivedQCohCategory X) (hP : Scheme.IsPerfect X P.1) :
+    (P : schemeDerivedQCohCategory X) (hP : Scheme.IsPerfect X P.obj) :
     let _ : HasCoproducts.{u} (schemeDerivedQCohCategory X) := derivedQCohDirectSums X
     let _ : HasCoproducts.{u} (schemeDerivedQCohCategory Y) := derivedQCohDirectSums Y
     IsCompactObject (R.obj P) := by
@@ -76,13 +76,13 @@ theorem properPerfect_transport_compact
           NatTrans.leftDerived_id] }
     exact IsZero.of_iso (hn N i hi) (((e.app M).app N) ≪≫ (d.app N).symm)
   -- Check the three hypotheses of the mixed-universe perfect direct-image criterion.
-  obtain ⟨hbounded, hcoherent⟩ := Scheme.perfect_bounded_coherent_cohomology X P.1 hP
+  obtain ⟨hbounded, hcoherent⟩ := Scheme.perfect_bounded_coherent_cohomology X P.obj hP
   have hsupport : ∀ i : ℤ, Scheme.Modules.HasSupportProperOver f
       ((DerivedCategory.homologyFunctor
-        (SheafOfModules.{u} (moduleRings X.toRingedSpace)) i).obj P.1) := by
+        (SheafOfModules.{u} (moduleRings X.toRingedSpace)) i).obj P.obj) := by
     intro i
     let F : X.Modules := (DerivedCategory.homologyFunctor
-      (SheafOfModules.{u} (moduleRings X.toRingedSpace)) i).obj P.1
+      (SheafOfModules.{u} (moduleRings X.toRingedSpace)) i).obj P.obj
     obtain ⟨hq, ht⟩ :=
       (Scheme.Modules.isCoherent_iff_isQuasicoherent_and_isFiniteType X F).mp (hcoherent i)
     have : F.IsQuasicoherent := hq
@@ -94,8 +94,8 @@ theorem properPerfect_transport_compact
     change IsProper ((Scheme.IdealSheafData.vanishingIdeal Z).subschemeι ≫ f)
     infer_instance
   have hpush := Scheme.isPerfect_schemeDerivedDirectImage_of_bounded_coherent_finiteTor
-    f P.1 hbounded hcoherent hsupport
-      (Scheme.perfect_hasFiniteTorDimensionOver f hperfect P.1 hP)
+    f P.obj hbounded hcoherent hsupport
+      (Scheme.perfect_hasFiniteTorDimensionOver f hperfect P.obj hP)
   -- Restriction carries the comparison isomorphism to each strictly perfect local model.
   apply perfectObjectCompact Y (R.obj P)
   intro y

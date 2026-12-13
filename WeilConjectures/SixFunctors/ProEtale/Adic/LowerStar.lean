@@ -319,7 +319,7 @@ lemma FiniteFor.finsetSup [IsLocallyNoetherian Y] {T : Scheme.{u}} (g : T ⟶ Y)
   induction hn : S.card using Nat.strong_induction_on generalizing S with
   | _ n ih =>
   rcases S.eq_empty_or_nonempty with rfl | ⟨U, hU⟩
-  · have : IsEmpty ((Finset.sup ∅ id : T.Opens) : Scheme.{u}) := ⟨fun x ↦ x.2⟩
+  · have : IsEmpty ((Finset.sup ∅ id : T.Opens) : Scheme.{u}) := ⟨fun x ↦ x.property⟩
     exact FiniteFor.of_isEmpty _
   have hS' : S.sup id = U ⊔ (S.erase U).sup id :=
     (congrArg (fun S' ↦ Finset.sup S' id) (Finset.insert_erase hU)).symm.trans Finset.sup_insert

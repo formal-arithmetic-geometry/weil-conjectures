@@ -261,8 +261,8 @@ section
 
 -- Elaborate with the proposition instances stored in the ordinary derived category, so that
 -- both sides of the transport below carry the same instance proofs.
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 /-- The final step of `finiteEtaleDiagonalClass_postcomp_injective`, stated without local
 definitions: the normalized diagonal integral is the integral hypothesis of
