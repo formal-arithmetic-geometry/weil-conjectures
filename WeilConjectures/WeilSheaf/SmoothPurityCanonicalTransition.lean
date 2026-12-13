@@ -34,6 +34,12 @@ compatibility of the `γ_m` with the change of level
   identity follows from the shift-free identity
   `Ψ(O_{m+1}) ≫ β_W = (Ψ(ρ T)⟦2d⟧ ≅ Ψ(ρ T⟦2d⟧)) ≫ β_T⟦2d⟧ ≫ O_m` for the étale orientations
   `O_m` (`ProEtale.CondensedRing.etaleReductionSmoothOrientationIso`), `T = 𝒪_{E,X}(d)`.
+
+## Implementation details
+
+`ProEtale.CondensedRing.EtaleDualizingComplexTwistShiftCompatible` follows from
+`Etale.map_dualizingComplexTwistShiftIso_reduction` once its hypotheses on the frame classes, the
+composition isomorphisms and the section invariants are established.
 -/
 
 @[expose] public section
@@ -272,9 +278,7 @@ def EtaleReductionTateTwistCompatible (X : Over (Spec (.of k))) [LocallyOfFinite
 `θ : ω_f ≅ Λ_X(d)[2d]` (`Etale.dualizingComplexTwistShiftIso`) with `𝒪_E ⧸ ℓⁿ⁺¹`- and
 `𝒪_E ⧸ ℓⁿ`-coefficients correspond under `Ψ`, for the identification `Ψ ω_f ≅ ω'_f` induced by the
 change of level `β` (`etaleReductionRelativeDualizingComplexExtendScalarsIso`) and the Tate
-shift datum of the reduction. It follows from `Etale.map_dualizingComplexTwistShiftIso_reduction`
-once its hypotheses on the frame classes, the composition isomorphisms and the section invariants
-are established. -/
+shift datum of the reduction. -/
 def EtaleDualizingComplexTwistShiftCompatible (n : ℕ) : Prop :=
   haveI := HasCompactification.of_over f
   haveI : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1)) X.left :=

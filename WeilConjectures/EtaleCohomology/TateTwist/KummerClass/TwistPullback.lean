@@ -13,12 +13,15 @@ public import WeilConjectures.EtaleCohomology.TateTwist.KummerClass.Basic
 For `f : X ⟶ Y` over `Spec ℤ[1/n]`, the identifications `Λ(1) ≅ (μₙ ⊗ Λ)[0]`
 (`AlgebraicGeometry.Etale.tateTwistObjectOneIso`) and `Λ ≅ (Λ ⊗ ℤ)[0]`
 (`AlgebraicGeometry.Etale.constantComplexIsoSingleFunctorExtendScalarsInt`) used to define the
-Kummer class are compatible with the derived pullback `Lf^*`.
+Kummer class are compatible with the derived pullback `Lf^*`, and so are the identifications
+`Λ(m) ≅ (μₙ ⊗ Λ)^{⊗ m}[0]` (`AlgebraicGeometry.Etale.tateTwistObjectIsoSingleFunctor`) for all
+`m ∈ ℤ`.
 
 ## Main results
 
 - `AlgebraicGeometry.Etale.leftDerivedUpperStar_map_tateTwistObjectOneIso`
 - `AlgebraicGeometry.Etale.leftDerivedUpperStar_map_constantComplexIsoSingleFunctorExtendScalarsInt`
+- `AlgebraicGeometry.Etale.leftDerivedUpperStar_map_tateTwistObjectIsoSingleFunctor`
 -/
 
 @[expose] public section
@@ -177,6 +180,33 @@ lemma leftDerivedUpperStar_map_constantComplexIsoSingleFunctorExtendScalarsInt :
   simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Iso.app_hom, Functor.map_comp,
     Category.assoc, Functor.comp_map] at hG n ⊢
   rw [reassoc_of% hη, ← reassoc_of% n, ← hG]
+
+/-- The identifications `Λ(m) ≅ (μₙ ⊗ Λ)^{⊗ m}[0]` are compatible with the derived pullbacks. -/
+lemma leftDerivedUpperStar_map_tateTwistObjectIsoSingleFunctor (m : ℤ) :
+    (L((f)^*[ModuleCat.{u + 1} Λ])).map (tateTwistObjectIsoSingleFunctor Λ Y m).hom ≫
+        (singleFunctorCompLeftDerivedUpperStarIso _ f).hom.app _ ≫
+          (DerivedCategory.singleFunctor _ 0).map
+            ((upperStarComp _ f _ _ (comp_toInvertibleExponentBase (Λ := Λ) f).symm).inv.app
+              ((tateSheafTensorInverse Λ).zpow m)) =
+      (leftDerivedUpperStarTateTwistObjectIso Λ f m).hom ≫
+        (tateTwistObjectIsoSingleFunctor Λ X m).hom := by
+  have hπ := (comp_toInvertibleExponentBase (Λ := Λ) f).symm
+  have hσ : (upperStarComp _ f _ _ hπ).hom.app ((tateSheafTensorInverse Λ).zpow m) ≫
+      (f)^*[ModuleCat.{u + 1} Λ].map (𝟙 _) ≫
+        (upperStarComp _ f _ _ hπ).inv.app ((tateSheafTensorInverse Λ).zpow m) = 𝟙 _ := by
+    simp
+  have hG := leftDerivedUpperStar_map_singleFunctor_comp (ModuleCat.{u + 1} Λ) f _ _ hπ _
+    (𝟙 _) (𝟙 _) _ hσ
+  have n := (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) f _ _ hπ).inv.naturality
+    ((tateSheafTensorInverse Λ).zpowSingleFunctorIso m).hom
+  simp only [tateTwistObjectIsoSingleFunctor, leftDerivedUpperStarTateTwistObjectIso,
+    pullbackIntTensorFamilyCopyIso, pullbackIntTensorFamilyIso, Iso.trans_hom, Functor.mapIso_hom,
+    eqToIso.hom, Iso.symm_hom, Iso.app_hom, Iso.app_inv, Functor.map_comp, Category.assoc,
+    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, Functor.comp_map,
+    CategoryTheory.Functor.map_id] at hG n ⊢
+  erw [CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id] at hG
+  erw [hG, reassoc_of% n]
+  rfl
 
 end Etale
 
