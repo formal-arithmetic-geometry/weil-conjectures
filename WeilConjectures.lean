@@ -17665,6 +17665,7 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionPurityTranspo
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionThomFrames
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionTwistShiftTransport
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ShiftTateObjectAssoc
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.StandardPurityIso
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SupportReflection
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SupportedClassMapBaseChange
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SupportedClassMapRestriction
