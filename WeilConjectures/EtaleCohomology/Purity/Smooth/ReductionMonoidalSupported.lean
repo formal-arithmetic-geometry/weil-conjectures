@@ -48,11 +48,6 @@ open Scheme
 
 namespace Etale
 
-set_option hygiene false in
-/-- The derived category `D(X_ét, Λ)` of étale sheaves of `Λ`-modules on `X`. -/
-local notation "𝐃(" X ", " Λ ")" =>
-  _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ))
-
 variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] {ρ : Λ →+* Λ'} {a : Λ}
   (hρ : Function.Surjective ρ) (ha : RingHom.ker ρ = Ideal.span {a})
 
@@ -67,7 +62,8 @@ lemma derivedExtendScalarsMonoidal_eq (X : Scheme.{u}) :
 
 /-- `Ψ(M ⊗ᴸ N) ≅ Ψ M ⊗ᴸ Ψ N` is compatible with the symmetries `σ` of `⊗ᴸ`:
 `Ψ σ_{M,N} ≫ (Ψ(N ⊗ᴸ M) ≅ Ψ N ⊗ᴸ Ψ M) = (Ψ(M ⊗ᴸ N) ≅ Ψ M ⊗ᴸ Ψ N) ≫ σ_{Ψ M, Ψ N}`. -/
-lemma derivedExtendScalars_map_derivedTensorBraidingIso_hom (X : Scheme.{u}) (M N : 𝐃(X, Λ)) :
+lemma derivedExtendScalars_map_derivedTensorBraidingIso_hom (X : Scheme.{u})
+    (M N : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ))) :
     (derivedExtendScalars hρ ha X).map
         (derivedTensorBraidingIso (ModuleCat.{u + 1} Λ) X M N).hom ≫
       (derivedExtendScalarsDerivedTensorIso hρ ha X N M).hom =
@@ -112,7 +108,7 @@ lemma derivedExtendScalarsConstantComplexIso_eq (X : Scheme.{u}) :
 `Ψ Λ_X ≅ Λ'_X` of the reduction of coefficients
 (`AlgebraicGeometry.Etale.derivedExtendScalarsConstantComplexIso`). -/
 lemma map_derivedTensorLeftUnitor_hom_derivedExtendScalarsConstantComplexIso (X : Scheme.{u})
-    (M : 𝐃(X, Λ)) :
+    (M : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ))) :
     (derivedExtendScalars hρ ha X).map (derivedTensorLeftUnitor (ModuleCat.{u + 1} Λ) X M).hom =
       (derivedExtendScalarsDerivedTensorIso hρ ha X (constantComplex Λ X) M).hom ≫
         ((derivedTensor (ModuleCat.{u + 1} Λ') X).map
@@ -170,7 +166,8 @@ section LowerStar
 
 /-- The comparison `Ψ(M ⊗ᴸ N) ≅ Ψ M ⊗ᴸ Ψ N` is the tensor comparison of the left derived functor
 of the extension of scalars of étale sheaves `AlgebraicGeometry.Etale.sheafExtendScalars`. -/
-lemma derivedExtendScalarsDerivedTensorIso_hom_eq (X : Scheme.{u}) (M N : 𝐃(X, Λ)) :
+lemma derivedExtendScalarsDerivedTensorIso_hom_eq (X : Scheme.{u})
+    (M N : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ))) :
     (derivedExtendScalarsDerivedTensorIso hρ ha X M N).hom =
       ((sheafExtendScalars ρ X).leftDerivedTensorComparison.app M).app N := by
   -- in two steps, each of which the kernel checks quickly
@@ -209,7 +206,8 @@ maps**: through `Ψ Rg_* ⟶ Rg_* Ψ`, `Ψ(M ⊗ᴸ N) ≅ Ψ M ⊗ᴸ Ψ N` and
 under `Ψ` of the projection map `Rg_* M ⊗ᴸ L ⟶ Rg_*(M ⊗ᴸ Lg^* L)` is the projection map at
 `(Ψ M, Ψ L)`. -/
 lemma derivedExtendScalars_map_rightDerivedLowerStarProjectionMap
-    (M : 𝐃(Z, Λ)) (L : 𝐃(Y, Λ)) :
+    (M : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology Z) (ModuleCat.{u + 1} Λ)))
+    (L : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology Y) (ModuleCat.{u + 1} Λ))) :
     (derivedExtendScalars hρ ha Y).map
         (((rightDerivedLowerStarProjectionMap (ModuleCat.{u + 1} Λ) g).app M).app L) ≫
       (derivedExtendScalarsLowerStarMap hρ ha g).app

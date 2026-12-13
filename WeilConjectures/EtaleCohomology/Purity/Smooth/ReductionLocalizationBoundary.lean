@@ -39,11 +39,6 @@ open Scheme
 
 namespace Etale
 
-set_option hygiene false in
-/-- The derived category `D(X_ét, Λ)` of étale sheaves of `Λ`-modules on `X`. -/
-local notation "𝐃(" X ", " Λ ")" =>
-  _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ))
-
 variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] {ρ : Λ →+* Λ'} {a : Λ}
   (hρ : Function.Surjective ρ) (ha : RingHom.ker ρ = Ideal.span {a})
 
@@ -97,7 +92,9 @@ variable [Finite Λ] [Finite Λ'] {X Z V : Scheme.{u}} (i : Z ⟶ X) [IsClosedIm
 /-- The comparison of supports `Ψ(Ri_! Ri^! L) ⟶ Ri_! Ri^! L'` of the derived extension of scalars,
 for `σ : Ψ L ≅ L'`: the commutation of `Ψ` with `Ri_!`, followed by `Ri_!` of the comparison
 `Ψ Ri^! L ⟶ Ri^! Ψ L` and of `Ri^! σ`. -/
-noncomputable def derivedExtendScalarsSupportsMap {L : 𝐃(X, Λ)} {L' : 𝐃(X, Λ')}
+noncomputable def derivedExtendScalarsSupportsMap
+    {L : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ))}
+    {L' : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ'))}
     (σ : (derivedExtendScalars hρ ha X).obj L ≅ L') :
     (derivedExtendScalars hρ ha X).obj ((R(i)_![ModuleCat.{u + 1} Λ]).obj ((R(i)^![Λ]).obj L)) ⟶
       (R(i)_![ModuleCat.{u + 1} Λ']).obj ((R(i)^![Λ']).obj L') :=
@@ -107,7 +104,9 @@ noncomputable def derivedExtendScalarsSupportsMap {L : 𝐃(X, Λ)} {L' : 𝐃(X
 
 /-- The comparison of supports is compatible with the counits of `Ri_! ⊣ Ri^!`. -/
 @[reassoc]
-lemma derivedExtendScalarsSupportsMap_comp_counit {L : 𝐃(X, Λ)} {L' : 𝐃(X, Λ')}
+lemma derivedExtendScalarsSupportsMap_comp_counit
+    {L : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ))}
+    {L' : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ'))}
     (σ : (derivedExtendScalars hρ ha X).obj L ≅ L') :
     derivedExtendScalarsSupportsMap hρ ha i σ ≫
         (rightDerivedUpperShriekAdjunction Λ' i).counit.app L' =
@@ -134,7 +133,9 @@ The image under `Ψ` of the triangle of `L` is distinguished and its first term 
 `Z`, so `σ` extends uniquely to a morphism of triangles towards the triangle of `L'`
 [BBD, 1.1.9]; its outer components are the comparisons, characterized by the adjacent squares. -/
 theorem map_supportedLocalizationBoundary_comp (j : V ⟶ X) [IsOpenImmersion j]
-    (hij : Set.range i.base = (Set.range j.base)ᶜ) (L : 𝐃(X, Λ)) (L' : 𝐃(X, Λ'))
+    (hij : Set.range i.base = (Set.range j.base)ᶜ)
+    (L : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ)))
+    (L' : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ')))
     (σ : (derivedExtendScalars hρ ha X).obj L ≅ L') :
     (derivedExtendScalars hρ ha X).map (supportedLocalizationBoundary Λ i j hij L) ≫
         ((derivedExtendScalars hρ ha X).commShiftIso (1 : ℤ)).hom.app _ ≫
@@ -197,7 +198,9 @@ theorem map_supportedLocalizationBoundary_comp (j : V ⟶ X) [IsOpenImmersion j]
 (along `Ψ(L[n]) ≅ (Ψ L)[n] ≅ L'[n]`) is the shift of the comparison of supports at `L`. Both
 sides are maps out of an object supported on `Z`, so they are determined by their composites
 with the counit. -/
-lemma map_shiftSupports_comp_derivedExtendScalarsSupportsMap {L : 𝐃(X, Λ)} {L' : 𝐃(X, Λ')}
+lemma map_shiftSupports_comp_derivedExtendScalarsSupportsMap
+    {L : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ))}
+    {L' : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ'))}
     (σ : (derivedExtendScalars hρ ha X).obj L ≅ L') (n : ℤ) :
     (derivedExtendScalars hρ ha X).map (((R(i)_![ModuleCat.{u + 1} Λ]).commShiftIso n).inv.app _ ≫
         (R(i)_![ModuleCat.{u + 1} Λ]).map (((R(i)^![Λ]).commShiftIso n).inv.app L)) ≫
@@ -240,8 +243,11 @@ omit [Finite Λ] [Finite Λ'] in
 `y : Lj^* K ⟶ M[1]`, followed by the comparison `Ψ Rj_* ⟶ Rj_* Ψ` and `w : Ψ M ⟶ N`, is the
 adjoint of `Lj^* Ψ K ≅ Ψ Lj^* K ⟶ Ψ(M[1]) ≅ (Ψ M)[1] ⟶ N[1]`: this combines the compatibility of
 the comparison with the units, its naturality and its compatibility with the shifts. -/
-lemma map_adjoint_comp_derivedExtendScalarsLowerStarMap (j : V ⟶ X) (K : 𝐃(X, Λ)) (M : 𝐃(V, Λ))
-    (N : 𝐃(V, Λ')) (y : (L((j)^*[ModuleCat.{u + 1} Λ])).obj K ⟶ M⟦(1 : ℤ)⟧)
+lemma map_adjoint_comp_derivedExtendScalarsLowerStarMap (j : V ⟶ X)
+    (K : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ)))
+    (M : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology V) (ModuleCat.{u + 1} Λ)))
+    (N : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology V) (ModuleCat.{u + 1} Λ')))
+    (y : (L((j)^*[ModuleCat.{u + 1} Λ])).obj K ⟶ M⟦(1 : ℤ)⟧)
     (w : (derivedExtendScalars hρ ha V).obj M ⟶ N) :
     (derivedExtendScalars hρ ha X).map
         ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) j).unit.app K ≫
@@ -379,7 +385,9 @@ is `AlgebraicGeometry.Etale.derivedExtendScalarsSupportsMap`: both are character
 composites with the counit. -/
 lemma reductionSupportedCoefficientChange_supportsMap
     (τ : DerivedExtendScalarsTateShiftData Λ Λ' hρ ha) {X Z : Scheme.{u}} (i : Z ⟶ X)
-    [IsClosedImmersion i] {L : 𝐃(X, Λ)} {L' : 𝐃(X, Λ')}
+    [IsClosedImmersion i]
+    {L : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ))}
+    {L' : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ'))}
     (σ : (derivedExtendScalars hρ ha X).obj L ≅ L') :
     (reductionSupportedCoefficientChange hρ ha τ).supportsMap i σ =
       derivedExtendScalarsSupportsMap hρ ha i σ := by
