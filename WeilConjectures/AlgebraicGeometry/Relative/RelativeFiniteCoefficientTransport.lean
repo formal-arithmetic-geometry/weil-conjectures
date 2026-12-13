@@ -383,8 +383,8 @@ private theorem toModel_isEquivalence (Y : Scheme.{u})
     infer_instance
   let e := SheafOfModules.pushforwardPushforwardEquivalence
     (AsSmall.equiv.{u, u + 1, u + 1} (C := Y.ProEt)) (𝟙 R) (𝟙 S)
-    (by ext V; dsimp [AsSmall.equiv]; erw [S.obj.map_id]; rfl)
-    (by ext V; dsimp [AsSmall.equiv]; erw [R.obj.map_id]; rfl)
+    (by ext V x; exact ConcreteCategory.congr_hom (S.obj.map_id _) x)
+    (by ext V x; exact ConcreteCategory.congr_hom (R.obj.map_id _) x)
   exact inferInstanceAs e.inverse.IsEquivalence
 
 set_option backward.defeqAttrib.useBackward true in
