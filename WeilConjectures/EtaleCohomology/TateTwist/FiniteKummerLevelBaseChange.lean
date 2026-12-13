@@ -38,7 +38,7 @@ private lemma ofNatIsoRight_unit_app' {C D : Type*} [Category* C] [Category* D] 
   rw [← Adjunction.homEquiv_id, Adjunction.homEquiv_ofNatIsoRight_apply, Adjunction.homEquiv_id]
 
 /-- The identification `g^*(Λ ⊗ F) ≅ Λ ⊗ g^* F` through the units of the adjunctions. -/
-private lemma unit_app_upperStarExtendScalarsIso'
+lemma unit_app_upperStarExtendScalarsIso
     (x : Sheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1}) :
     (extendScalarsAdjunction Λ Y).unit.app x ≫
       (sheafCompose _ (forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1})).map
@@ -66,7 +66,7 @@ private lemma unit_app_upperStarExtendScalarsIso''
       (g)_*[AddCommGrpCat.{u + 1}].map
         ((extendScalarsAdjunction Λ X).unit.app ((g)^*[AddCommGrpCat.{u + 1}].obj x)) := by
   rw [← Functor.map_comp]
-  exact unit_app_upperStarExtendScalarsIso' Λ g x
+  exact unit_app_upperStarExtendScalarsIso Λ g x
 
 /-- The base change map `g^*(μₙ ⊗_{ℤ/n} Λ) ⟶ μₙ ⊗_{ℤ/n} Λ` induced by `g^* μₙ ⟶ μₙ`: the
 transpose of `μₙ ⟶ g_* μₙ ⟶ g_*(μₙ ⊗_{ℤ/n} Λ)`. -/
