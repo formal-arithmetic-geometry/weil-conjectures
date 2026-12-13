@@ -43,5 +43,5 @@ theorem TensorProduct.eq_zero_of_forall_rTensor_eq_zero {R M N : Type*} [CommRin
     | add x y hx hy => simp [hx, hy]
   apply e.injective
   ext j
-  simp only [map_zero, Finsupp.coe_zero, Pi.zero_apply]
+  simp only [map_zero, FunLike.coe_zero, Pi.zero_apply]
   exact hf _ fun i ↦ by rw [← key, ht]; simp
