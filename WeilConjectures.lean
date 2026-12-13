@@ -11074,6 +11074,7 @@ public import WeilConjectures.AlgebraicGeometry.ProjectiveSpace.LineInfinityMap
 public import WeilConjectures.AlgebraicGeometry.ProjectiveSpace.LineIrreducible
 public import WeilConjectures.AlgebraicGeometry.ProjectiveSpace.LineOver
 public import WeilConjectures.AlgebraicGeometry.ProjectiveSpace.LineSmooth
+public import WeilConjectures.AlgebraicGeometry.ProjectiveSpace.LineSwap
 public import WeilConjectures.AlgebraicGeometry.ProjectiveSpace.LineTower
 public import WeilConjectures.AlgebraicGeometry.ProjectiveSpace.LineTwist
 public import WeilConjectures.AlgebraicGeometry.ProjectiveSpace.LinearCombination
