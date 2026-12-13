@@ -17660,6 +17660,7 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.RegularImmersionProd
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.RegularImmersionReduction
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionInvariant
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionInvariantBaseChange
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionCompIsoCoherence
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionInvariantComp
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionInvariantCtf
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionInvariantEtale

@@ -30,6 +30,8 @@ composition isomorphism `Rs^! Rp^! ≅ Re^!`, with the transpose of the canonica
 
 - `AlgebraicGeometry.Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_inv_transpose`:
   the transpose of `Λ_V ≅ Rs^! ω_g` is the composition isomorphism `Rg_! Rs_! ≅ R(𝟙)_! ≅ 𝟭`.
+- `AlgebraicGeometry.Etale.unit_comp_counit_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_inv`:
+  the composite `Λ_V ≅ Rs^! ω_g ≅ Rs^! ω_p ≅ Re^! Λ_Y` is the transpose of `Λ_Y ≅ Re_! Λ_V`.
 -/
 
 @[expose] public section

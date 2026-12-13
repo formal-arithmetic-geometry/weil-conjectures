@@ -26,10 +26,12 @@ the base change identification `ω_p ≅ ω_g`
 
 ## Main statements
 
+- `AlgebraicGeometry.Etale.smoothPurityTrace_standardSmoothPurityIso_affineLine`: the normalization
+  `ε_p ∘ Rp_!(γ^std_p) = Tr_p` of the standard purity isomorphism on the affine line.
 - `AlgebraicGeometry.Etale.smoothPurityTrace_standardSmoothPurityIso_affineLine_of_sectionComp`:
-  the normalization `ε_p ∘ Rp_!(γ^std_p) = Tr_p` of the standard purity isomorphism on the
-  affine line, given a coherence of the composition isomorphisms of `R^!` along `s ≫ g = 𝟙`
-  and `s ≫ p = e`.
+  the same, for any retraction `g` of the zero section, given the coherence of the composition
+  isomorphisms proved in
+  `AlgebraicGeometry.Etale.unit_comp_counit_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_inv`.
 -/
 
 @[expose] public section
@@ -72,13 +74,6 @@ lemma affineLineTwistShiftIso_inv_comp_canonicalSmoothPurityIso :
   rw [← Functor.map_comp_assoc, ← leftDerivedUpperStarConstantComplexIso_hom, Iso.inv_hom_id,
     CategoryTheory.Functor.map_id, Category.id_comp]
 
-
-/-- The zero section of the affine line, composed with the projection, is an isomorphism. -/
-instance isIso_zeroLocusSubschemeι_coord_comp_affineLine :
-    IsIso (𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι {AffineSpace.coord Y (ULift.up 0)} ≫
-      (𝔸(ULift.{u} (Fin 1); Y) ↘ Y)) :=
-  inferInstanceAs (IsIso (AffineSpace.zeroSectionIsoZeroLocusSubscheme (ULift.{u} (Fin 1)) Y
-    (s := {AffineSpace.coord Y (ULift.up 0)}) Set.range_unique).inv)
 
 variable (g : 𝔸(ULift.{u} (Fin 1); Y) ⟶
     𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubscheme {AffineSpace.coord Y (ULift.up 0)})
@@ -205,6 +200,44 @@ theorem smoothPurityTrace_standardSmoothPurityIso_affineLine_of_sectionComp
   simp only [smoothPurityTrace, Iso.app_hom, Functor.map_comp, Category.assoc] at h ⊢
   exact h
 
+
+/-- **Normalization of the standard purity isomorphism on the affine line.** For the affine line
+`p : 𝔸¹_Y ⟶ Y`, the smooth trace of the standard purity isomorphism
+(`AlgebraicGeometry.Etale.standardSmoothPurityIso`) is the trace map
+(`AlgebraicGeometry.Etale.affineLineTrace`): `ε_p ∘ Rp_!(γ^std_p) = Tr_p`. -/
+theorem smoothPurityTrace_standardSmoothPurityIso_affineLine
+    [HasCompactification (𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι
+      {AffineSpace.coord Y (ULift.up 0)} ≫ (𝔸(ULift.{u} (Fin 1); Y) ↘ Y))] :
+    (R(𝔸(ULift.{u} (Fin 1); Y) ↘ Y)_![ModuleCat.{u + 1} Λ]).map
+        (affineLineTwistShiftIso Λ Y).inv ≫
+      smoothPurityTrace Λ ((1 : ℕ) : ℤ) _
+        ((standardSmoothPurityIso Λ (𝔸(ULift.{u} (Fin 1); Y) ↘ Y) 1 aY).app
+          (constantComplex Λ Y)) = affineLineTrace Λ Y := by
+  have : QuasiSeparatedSpace Y := quasiSeparatedSpace_of_quasiSeparated aY
+  have : QuasiCompact (𝔸(ULift.{u} (Fin 1); Y) ↘ Y) :=
+    HasCompactification.quasiCompact_of_locallyOfFiniteType _ aY
+  have hs : 𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι {AffineSpace.coord Y (ULift.up 0)} ≫
+      (𝔸(ULift.{u} (Fin 1); Y) ↘ Y) ≫ inv (𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι
+        {AffineSpace.coord Y (ULift.up 0)} ≫ (𝔸(ULift.{u} (Fin 1); Y) ↘ Y)) = 𝟙 _ := by
+    rw [← Category.assoc, IsIso.hom_inv_id]
+  have hg : ((𝔸(ULift.{u} (Fin 1); Y) ↘ Y) ≫ inv (𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι
+        {AffineSpace.coord Y (ULift.up 0)} ≫ (𝔸(ULift.{u} (Fin 1); Y) ↘ Y))) ≫
+      𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι {AffineSpace.coord Y (ULift.up 0)} ≫
+        (𝔸(ULift.{u} (Fin 1); Y) ↘ Y) = 𝔸(ULift.{u} (Fin 1); Y) ↘ Y := by
+    rw [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
+  have : SmoothOfRelativeDimension 1 ((𝔸(ULift.{u} (Fin 1); Y) ↘ Y) ≫
+      inv (𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι {AffineSpace.coord Y (ULift.up 0)} ≫
+        (𝔸(ULift.{u} (Fin 1); Y) ↘ Y))) :=
+    inferInstanceAs (SmoothOfRelativeDimension (1 + 0) _)
+  have : HasCompactification ((𝔸(ULift.{u} (Fin 1); Y) ↘ Y) ≫
+      inv (𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι {AffineSpace.coord Y (ULift.up 0)} ≫
+        (𝔸(ULift.{u} (Fin 1); Y) ↘ Y))) :=
+    HasCompactification.of_isPullback (isPullback_id_sectionComp _ hg)
+  have := isIso_dualizingComplexSectionCompMap Λ _ hg 1
+  have hA3 :=
+    unit_comp_counit_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_inv Λ _ _ _ hs hg
+  refine smoothPurityTrace_standardSmoothPurityIso_affineLine_of_sectionComp Λ Y aY _ hs hg ?_
+  convert hA3 using 2
 end AffineLine
 
 end Etale
