@@ -152,8 +152,7 @@ theorem exists_baseDerivedTensor_ring_transport
     intro a b
     have hA := RingHom.congr_fun hCA a
     have hB := RingHom.congr_fun hCB b
-    simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
-      RingEquiv.coe_toRingHom] at hA hB
+    simp only [RingHom.comp_apply, RingEquiv.coe_toRingHom] at hA hB
     change eC (algebraMap (A₀ ⊗[R₀] B₀) C₀ (Algebra.TensorProduct.includeRight b)) =
       algebraMap (A ⊗[R] B) C (Algebra.TensorProduct.includeRight (eB b)) at hB
     have hprod : ∀ (a : A₀) (b : B₀),
@@ -171,8 +170,7 @@ theorem exists_baseDerivedTensor_ring_transport
     apply RingHom.ext
     intro z
     induction z using TensorProduct.inductionOn with
-    | tmul a b => simpa only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
-        RingEquiv.coe_toRingHom, heE] using hD a b
+    | tmul a b => simpa only [RingHom.comp_apply, RingEquiv.coe_toRingHom, heE] using hD a b
     | add x y hx hy => simp only [map_add] at hx hy ⊢; rw [hx, hy]
   have hδ :
       ((forget₂ (ModuleCat.{u} (A₀ ⊗[R₀] B₀)) AddCommGrpCat.{u}).mapHomologicalComplex
