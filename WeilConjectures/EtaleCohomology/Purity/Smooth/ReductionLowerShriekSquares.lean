@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalOrientationReductionSupports
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.RelativeMap
+public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekCompIsoUnit
 
 /-!
 # The reduction of coefficients and `Rf_!` along open immersions and composites
@@ -47,6 +48,8 @@ open scoped CategoryTheory.Functor
 namespace CategoryTheory
 
 open Category
+
+section Mates
 
 variable {S X W S' X' W' : Type*} [Category S] [Category X] [Category W] [Category S']
   [Category X'] [Category W'] {Ff : S ⥤ X} {Gf : X ⥤ S} {Fp : X ⥤ W} {Gp : W ⥤ X}
@@ -98,6 +101,56 @@ lemma mateEquiv_app_eq_of_conjugateIsoEquiv (πf : TwoSquare ΨS Ff Ff' ΨX)
   rw [← Fp'.map_comp_assoc, ← Fp'.map_comp_assoc, ← hf]
   simp only [Functor.map_comp, assoc]
   rw [← Fp'.map_comp_assoc (Ff'.map (Gf'.map _)), hn, Fp'.map_comp_assoc]
+
+end Mates
+
+section Paste
+
+variable {W X S W' X' S' : Type*} [Category W] [Category X] [Category S] [Category W']
+  [Category X'] [Category S'] {Lp Pp : W ⥤ X} {Lf Pf : X ⥤ S} {Lh Ph : W ⥤ S}
+  {Lp' Pp' : W' ⥤ X'} {Lf' Pf' : X' ⥤ S'} {Lh' Ph' : W' ⥤ S'}
+  {ΨW : W ⥤ W'} {ΨX : X ⥤ X'} {ΨS : S ⥤ S'}
+
+/-- **Comparisons transported along isomorphisms paste.** Let `σ_p, σ_f, σ_h` be squares
+`P ⋙ Ψ ⟶ Ψ ⋙ P'` whose `σ_h` is the paste of `σ_f` and `σ_p` through `κ : P_p ⋙ P_f ≅ P_h`,
+and let `e : L ≅ P` be isomorphisms compatible with `α : L_h ≅ L_p ⋙ L_f` and `κ`. Then the
+transport of `σ_h` along `e` is the paste of the transports of `σ_p` and `σ_f`. -/
+lemma TwoSquare.whiskerBottom_whiskerTop_hComp_eq (ep : Lp ≅ Pp) (ef : Lf ≅ Pf) (eh : Lh ≅ Ph)
+    (ep' : Lp' ≅ Pp') (ef' : Lf' ≅ Pf') (eh' : Lh' ≅ Ph') (α : Lh ≅ Lp ⋙ Lf)
+    (α' : Lh' ≅ Lp' ⋙ Lf') (κ : Pp ⋙ Pf ≅ Ph) (κ' : Pp' ⋙ Pf' ≅ Ph')
+    (σp : TwoSquare Pp ΨW ΨX Pp') (σf : TwoSquare Pf ΨX ΨS Pf') (σh : TwoSquare Ph ΨW ΨS Ph')
+    (hα : ∀ P, α.hom.app P ≫ ef.hom.app (Lp.obj P) ≫ Pf.map (ep.hom.app P) =
+      eh.hom.app P ≫ κ.inv.app P)
+    (hα' : ∀ P, α'.hom.app P ≫ ef'.hom.app (Lp'.obj P) ≫ Pf'.map (ep'.hom.app P) =
+      eh'.hom.app P ≫ κ'.inv.app P)
+    (hσ : ∀ K, σh.app K = ΨS.map (κ.inv.app K) ≫ σf.app (Pp.obj K) ≫ Pf'.map (σp.app K) ≫
+      κ'.hom.app (ΨW.obj K)) :
+    ((TwoSquare.hComp (TwoSquare.mk _ _ _ _
+        (Functor.whiskerRight ep.hom ΨX ≫ σp ≫ Functor.whiskerLeft ΨW ep'.inv))
+        (TwoSquare.mk _ _ _ _
+        (Functor.whiskerRight ef.hom ΨS ≫ σf ≫ Functor.whiskerLeft ΨX ef'.inv))).whiskerTop
+          α.hom).whiskerBottom α'.inv =
+      Functor.whiskerRight eh.hom ΨS ≫ σh ≫ Functor.whiskerLeft ΨW eh'.inv := by
+  ext K
+  simp only [TwoSquare.whiskerBottom_app, TwoSquare.whiskerTop_app, TwoSquare.hComp_app,
+    NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app, Functor.comp_obj,
+    Functor.map_comp, assoc, hσ]
+  have h₁ : eh'.hom.app (ΨW.obj K) = α'.hom.app _ ≫ ef'.hom.app (Lp'.obj (ΨW.obj K)) ≫
+      Pf'.map (ep'.hom.app _) ≫ κ'.hom.app _ := by
+    rw [reassoc_of% (hα' (ΨW.obj K)), Iso.inv_hom_id_app, comp_id]
+  have h₂ : ΨS.map (eh.hom.app K) ≫ ΨS.map (κ.inv.app K) = ΨS.map (α.hom.app K) ≫
+      ΨS.map (ef.hom.app (Lp.obj K)) ≫ ΨS.map (Pf.map (ep.hom.app K)) := by
+    simp only [← ΨS.map_comp, hα]
+  have h₃ := σf.naturality (ep.hom.app K)
+  simp only [Functor.comp_obj, Functor.comp_map] at h₃
+  rw [← cancel_mono (eh'.hom.app _)]
+  simp only [assoc, Iso.inv_hom_id_app, comp_id]
+  rw [reassoc_of% h₂, reassoc_of% h₃, h₁, Iso.inv_hom_id_app_assoc, ← Lf'.map_comp_assoc,
+    ← Lf'.map_comp_assoc, NatIso.naturality_1_assoc]
+  simp only [Functor.map_comp, assoc]
+  rw [← Pf'.map_comp_assoc (ep'.inv.app _), Iso.inv_hom_id_app, Functor.map_id, id_comp]
+
+end Paste
 
 end CategoryTheory
 
@@ -302,5 +355,43 @@ lemma derivedExtendScalarsLowerShriekMapOfIsProper_eq [IsClosedImmersion p] :
   rfl
 
 end Proper
+
+section ProperComp
+
+variable {W X S : Scheme.{u}} (p : W ⟶ X) (f : X ⟶ S) (h : W ⟶ S) (w : p ≫ f = h)
+  [hp : HasCompactification p] [hf : HasCompactification f] [hh : HasCompactification h]
+  [QuasiCompact h]
+  [IsProper p] [IsProper f] [IsProper h]
+
+/-- **The comparisons of `Ψ` with `R_!` of proper morphisms compose**: for `p ≫ f = h`, the
+paste (`derivedExtendScalarsLowerShriekMapOfComp`) of the comparisons of `p` and `f` is the one
+of `h`. Through `R_! ≅ R_*`, this is the composition of the comparisons with `R_*`
+(`derivedExtendScalarsLowerStarMap_app_eq_comp`), as forgetting supports is compatible with
+composition (`rightDerivedLowerShriekCompIso_hom_app_comp_isoRightDerivedLowerStar`). -/
+theorem derivedExtendScalarsLowerShriekMapOfComp_eq :
+    derivedExtendScalarsLowerShriekMapOfComp hρ ha p f h w
+        (derivedExtendScalarsLowerShriekMapOfIsProper hρ ha p)
+        (derivedExtendScalarsLowerShriekMapOfIsProper hρ ha f) =
+      derivedExtendScalarsLowerShriekMapOfIsProper hρ ha h := by
+  subst w
+  obtain rfl : hp = HasCompactification.of_isProper p := Subsingleton.elim _ _
+  obtain rfl : hf = HasCompactification.of_isProper f := Subsingleton.elim _ _
+  obtain rfl : hh = HasCompactification.of_isProper (p ≫ f) := Subsingleton.elim _ _
+  refine TwoSquare.whiskerBottom_whiskerTop_hComp_eq _ _ _ _ _ _ _ _
+    (rightDerivedLowerStarCompIsoOfComp _ p f _ rfl)
+    (rightDerivedLowerStarCompIsoOfComp _ p f _ rfl) _ _ _ (fun P ↦ ?_) (fun P ↦ ?_)
+    (derivedExtendScalarsLowerStarMap_app_eq_comp hρ ha p f _ rfl)
+  · rw [show (rightDerivedLowerShriekCompIsoOfEq Λ p f (p ≫ f) rfl).hom.app P =
+        (rightDerivedLowerShriekCompIso Λ p f).hom.app P by
+      simp only [rightDerivedLowerShriekCompIsoOfEq, Iso.trans_hom, eqToIso_refl, Iso.refl_hom,
+        Category.id_comp]]
+    exact rightDerivedLowerShriekCompIso_hom_app_comp_isoRightDerivedLowerStar Λ p f P
+  · rw [show (rightDerivedLowerShriekCompIsoOfEq Λ' p f (p ≫ f) rfl).hom.app P =
+        (rightDerivedLowerShriekCompIso Λ' p f).hom.app P by
+      simp only [rightDerivedLowerShriekCompIsoOfEq, Iso.trans_hom, eqToIso_refl, Iso.refl_hom,
+        Category.id_comp]]
+    exact rightDerivedLowerShriekCompIso_hom_app_comp_isoRightDerivedLowerStar Λ' p f P
+
+end ProperComp
 
 end AlgebraicGeometry.Etale
