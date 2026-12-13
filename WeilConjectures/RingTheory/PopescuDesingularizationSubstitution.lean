@@ -129,6 +129,7 @@ theorem exists_desingularization_substitution
       ∑ i, r (Fin.castLE hcm j) i * s i k =
         if j = k then (1 - π ^ 3 * t) * π else 0 := by
     have h := congrArg (fun N : Matrix (Fin c) (Fin c) R ↦ N k j) hS
+    simp only [Matrix.mul_apply] at h
     simpa [Matrix.mul_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul,
       M, s, mul_comm, eq_comm] using h
   let T := MvPolynomial (ULift.{w} (Fin c ⊕ Fin n)) R
@@ -153,9 +154,9 @@ theorem exists_desingularization_substitution
       F j = C π ^ 4 * b + ∑ i, C (r j i) * ξ i := by
     obtain ⟨q, hq, hqmem⟩ := first_order_expansion (P.relation j)
     have hqmap : φ q ∈ K ^ 2 := by
-      apply (pow_le_pow_left' hmap 2)
-      rw [← Ideal.map_pow]
-      exact Ideal.mem_map_of_mem φ hqmem
+      have hq' := Ideal.mem_map_of_mem (φ : _ →+* T) hqmem
+      rw [Ideal.map_pow] at hq'
+      exact Ideal.pow_right_mono hmap 2 hq'
     rw [Ideal.span_singleton_pow, ← pow_mul] at hqmap
     obtain ⟨b, hb⟩ := Ideal.mem_span_singleton.mp hqmap
     refine ⟨C (a j) + b, ?_⟩
@@ -242,7 +243,7 @@ theorem exists_desingularization_substitution
     rw [← hcast, hlead]
     exact Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨j, rfl⟩)
   intro j
-  have h := Ideal.mem_map_of_mem φ (hcorrect j)
+  have h := Ideal.mem_map_of_mem (φ : _ →+* T) (hcorrect j)
   rw [Ideal.add_eq_sup, Ideal.map_sup, Ideal.map_pow, hI] at h
   have hle : Ideal.map φ I₀ ⊔ H ^ 2 ≤ G + H ^ 2 := by
     rw [Ideal.add_eq_sup]
