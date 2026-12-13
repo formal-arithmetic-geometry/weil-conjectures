@@ -73,7 +73,7 @@ private theorem exists_reduction_equiv_pi_of_finite_dimensional
 private theorem reductionEquivOfSurjective
     (R A B : Type*) [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra R B] (f : A →ₐ[R] B)
-    (hs : Function.Surjective f) (hk : RingHom.ker f ≤ nilradical A) :
+    (hs : Function.Surjective f) (hk : RingHom.ker (f : A →+* B) ≤ nilradical A) :
     Nonempty ((A ⧸ nilradical A) ≃ₐ[R] (B ⧸ nilradical B)) := by
   have hmap : nilradical A ≤ (nilradical B).comap f := by
     intro x hx
@@ -81,7 +81,7 @@ private theorem reductionEquivOfSurjective
   have hback : (nilradical B).comap f ≤ nilradical A := by
     intro x hx
     obtain ⟨n, hn⟩ := mem_nilradical.mp hx
-    have hxpow : x ^ n ∈ RingHom.ker f := by
+    have hxpow : x ^ n ∈ RingHom.ker (f : A →+* B) := by
       change f (x ^ n) = 0
       rwa [map_pow]
     exact mem_nilradical.mpr (IsNilpotent.of_pow (mem_nilradical.mp (hk hxpow)))
@@ -105,7 +105,7 @@ private theorem tensorReductionEquiv
     Nonempty (((F ⊗[K] C) ⧸ nilradical (F ⊗[K] C)) ≃ₐ[F]
       ((F ⊗[K] (C ⧸ nilradical C)) ⧸ nilradical (F ⊗[K] (C ⧸ nilradical C)))) := by
   let I : Ideal (F ⊗[K] C) :=
-    (nilradical C).map (Algebra.TensorProduct.includeRight (R := K) (A := F))
+    (nilradical C).map (Algebra.TensorProduct.includeRight (R := K) (A := F) (B := C)).toRingHom
   have hI : I ≤ nilradical (F ⊗[K] C) := by
     apply Ideal.map_le_iff_le_comap.mpr
     intro x hx
@@ -134,7 +134,8 @@ private theorem piReductionEquiv
     intro x
     choose y hy using (fun i ↦ Ideal.Quotient.mk_surjective (x i))
     exact ⟨y, funext hy⟩
-  have hk : RingHom.ker f = nilradical (∀ i, B i) := by
+  have hk : RingHom.ker (f : (∀ i, B i) →+* ∀ i, B i ⧸ nilradical (B i)) =
+      nilradical (∀ i, B i) := by
     apply le_antisymm
     · intro x hx
       have hxnil : ∀ i, IsNilpotent (x i) := by
