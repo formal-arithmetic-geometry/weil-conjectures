@@ -223,9 +223,9 @@ private noncomputable def objectAdjunction (n : ℕ) :
   exact SheafOfModules.pushforwardPushforwardAdj
     (MorphismProperty.Over.mapPullbackAdj @WeaklyEtale ⊤ W.hom W.prop trivial)
     (objectRingMap l E X W n) ψ
-    (congrArg (fun t ↦ Functor.whiskerRight t
+    (by ext1; exact congrArg (fun t ↦ Functor.whiskerRight t
       (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})) H₁)
-    (congrArg (fun t ↦ Functor.whiskerRight t
+    (by ext1; exact congrArg (fun t ↦ Functor.whiskerRight t
       (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})) H₂)
 
 private noncomputable def objectPullbackIso (n : ℕ) :
