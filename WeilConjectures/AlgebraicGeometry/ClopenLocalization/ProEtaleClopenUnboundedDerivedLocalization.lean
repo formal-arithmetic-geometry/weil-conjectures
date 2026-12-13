@@ -98,7 +98,7 @@ theorem restriction_exact {X Y : Scheme.{t}} (j : Y ⟶ X) [IsOpenImmersion j]
     let a : restriction.{t, u, v} j R ⊣
         SheafOfModules.pushforward.{max v (t + 1)} ψ :=
       SheafOfModules.pushforwardPushforwardAdj adj (𝟙 _) ψ (by rfl) (by
-      ext U : 2
+      ext U : 3
       change R.obj.map _ ≫ R.obj.map _ = 𝟙 _
       change R.obj.map (adj.counit.app (((MorphismProperty.Over.map ⊤
           (inferInstance : WeaklyEtale j)).obj U.unop))).op ≫
