@@ -321,13 +321,6 @@ private theorem moduleRingUnit_slice {X Y : Scheme.{t}} (f : X ⟶ Y)
     (moduleRingUnit ell E f none).hom.app (op (n, U.unop)) =
       (moduleRingUnit ell E f (some n)).hom.app U := rfl
 
-private theorem ringPush_map_app.{w} {C D : Type*} [Category* C] [Category* D]
-    (F : C ⥤ D) (J : GrothendieckTopology C) (K : GrothendieckTopology D)
-    [F.IsContinuous J K] {R S : Sheaf K RingCat.{w}} (a : R ⟶ S)
-    (U : Cᵒᵖ) :
-    ((F.sheafPushforwardContinuous RingCat.{w} J K).map a).hom.app U =
-      a.hom.app (F.op.obj U) := rfl
-
 set_option maxHeartbeats 35000 in
 -- Bound elaboration while checking the ring transports.
 private def sequencePushEvaluation {X Y : Scheme.{t}} (f : X ⟶ Y) (n : ℕ) :
@@ -355,11 +348,11 @@ private def sequencePushEvaluation {X Y : Scheme.{t}} (f : X ⟶ Y) (n : ℕ) :
     Functor.isContinuous_comp _ _ _ (topology Y none) _
   letI : (Prod.sectR n X.ProEt).IsContinuous (topology X (some n))
       (coefficientSequenceTopology (Scheme.ProEt.topology X)) := sliceSomeContinuous X n
-  have h : a ≫ ((Prod.sectR n Y.ProEt).sheafPushforwardContinuous RingCat
-      (Scheme.ProEt.topology Y) (topology Y none)).map (moduleRingUnit ell E f none) =
-      moduleRingUnit ell E f (some n) ≫
-        ((Scheme.proEtaleBaseChange f).sheafPushforwardContinuous RingCat
-          (Scheme.ProEt.topology Y) (Scheme.ProEt.topology X)).map b := by
+  letI : (base f (some n) ⋙ Prod.sectR n X.ProEt).IsContinuous (topology Y (some n))
+      (coefficientSequenceTopology (Scheme.ProEt.topology X)) :=
+    Functor.isContinuous_comp _ _ _ (topology X (some n)) _
+  have h : SheafOfModules.pushforwardCompHom a (moduleRingUnit ell E f none) =
+      SheafOfModules.pushforwardCompHom (moduleRingUnit ell E f (some n)) b := by
     apply Sheaf.hom_ext
     apply NatTrans.ext
     funext U
@@ -367,12 +360,12 @@ private def sequencePushEvaluation {X Y : Scheme.{t}} (f : X ⟶ Y) (n : ℕ) :
       dsimp only [a]
       rw [ObjectProperty.eqToHom_hom, eqToHom_app]
       rfl
-    have hb : b.hom.app ((Scheme.proEtaleBaseChange f).op.obj U) = 𝟙 _ := by
+    have hb : b.hom.app ((base f (some n)).op.obj U) = 𝟙 _ := by
       dsimp only [b]
       rw [ObjectProperty.eqToHom_hom, eqToHom_app]
       rfl
-    simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
-      ringPush_map_app, ha, Category.id_comp]
+    simp only [SheafOfModules.pushforwardCompHom_hom, PresheafOfModules.pushforwardCompHom_app,
+      ha, Category.id_comp]
     rw [hb]
     exact (moduleRingUnit_slice ell E f n U).trans
       (CategoryTheory.Category.comp_id _).symm
