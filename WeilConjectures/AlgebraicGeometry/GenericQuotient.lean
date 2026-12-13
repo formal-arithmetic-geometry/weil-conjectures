@@ -187,10 +187,11 @@ theorem exists_isFinite_etale_specAlgOver (B : Type u) [CommRing B] [Algebra k B
   let π : Rc →ₐ[k] Ac := IsLocalization.Away.mapₐ Rc Ac R.val c'
   have hψ : Function.Surjective ψ :=
     IsLocalization.Away.mapₐ_surjective_of_surjective b Ideal.Quotient.mk_surjective
-  have hψker : RingHom.ker ψ ≤ nilradical Bb := by
+  have hψker : RingHom.ker (ψ : Bb →+* Ac) ≤ nilradical Bb := by
     refine IsLocalization.Away.ker_mapₐ_le_nilradical _ ?_ b
     intro x hx
-    rwa [RingHom.mem_ker, Ideal.Quotient.mkₐ_eq_mk, Ideal.Quotient.eq_zero_iff_mem] at hx
+    rwa [RingHom.mem_ker, RingHom.coe_coe, Ideal.Quotient.mkₐ_eq_mk,
+      Ideal.Quotient.eq_zero_iff_mem] at hx
   -- `ψ ∘ σ_b = σ_A ∘ ψ` and `σ_A ∘ π = π`
   have hψσ : ψ.comp σb.toAlgHom = σAc.toAlgHom.comp ψ := by
     refine AlgHom.toRingHom_injective (IsLocalization.ringHom_ext (Submonoid.powers b) ?_)

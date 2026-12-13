@@ -72,8 +72,8 @@ private theorem finiteType_of_top (X : Scheme.{u}) (M : X.Modules)
       generators i := by
         let e := pushforwardPushforwardEquivalence (Over.iteratedSliceEquiv (D.X i.2))
           (S := (X.ringCatSheaf.over _).over _) (R := X.ringCatSheaf.over _) (𝟙 _) (𝟙 _)
-          (by ext : 2; exact X.ringCatSheaf.obj.map_id _)
-          (by ext : 2; exact X.ringCatSheaf.obj.map_id _)
+          (by ext : 3; exact X.ringCatSheaf.obj.map_id _)
+          (by ext : 3; exact X.ringCatSheaf.obj.map_id _)
         exact ((D.generators i.2).map e.inverse (.refl _)).ofEpi
           (e.unitIso.app (M.over (D.X i.2).left)).inv }
   have hq : q.IsFiniteType :=
