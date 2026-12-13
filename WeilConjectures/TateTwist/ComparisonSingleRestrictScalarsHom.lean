@@ -7,14 +7,21 @@ module
 
 public import WeilConjectures.TateTwist.ComparisonSingleInv
 public import WeilConjectures.TateTwist.ComparisonSingleRestrictScalars
+public import WeilConjectures.SixFunctors.Etale.ScalarExtension.Basic
 
 /-!
 # `Rν_* ν^* S ≅ S` commutes with the restriction of scalars
 
 `ProEtale.derivedRestrictScalars_map_rightDerivedComparisonLowerStarSingleFunctorIso_hom`:
 the instance of `CategoryTheory.map_iso_hom_eq_mateEquiv_app_comp`, through
-`rightDerivedComparisonLowerStarSingleFunctorIso_inv`. It has a file of its own because of its
-kernel cost.
+`rightDerivedComparisonLowerStarSingleFunctorIso_inv`.
+
+## Implementation details
+
+The lemma has a file of its own because of its kernel cost. The file imports
+`WeilConjectures.SixFunctors.Etale.ScalarExtension.Basic`, so that the additivity instance of the
+étale restriction of scalars in the statement is the one of the étale lemmas it is combined with
+(`AlgebraicGeometry.Etale.unit_app_comp_map_derivedExtendScalarsTateObjectIso_hom`).
 -/
 
 @[expose] public section

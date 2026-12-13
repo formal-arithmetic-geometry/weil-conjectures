@@ -16,6 +16,14 @@ pro-étale complexes `Φ(red 𝒪_{E,Y}(d)) ≅ ν^*(Λ_Y(1)^{⊗ d})[0]`
 (`ProEtale.CondensedRing.finiteCoefficientDerivedEquivalenceIntegralTateTwistIso`), followed by
 `Rν_* ν^* S ≅ S` and `Λ_Y(d) ≅ Λ_Y(1)^{⊗ d}[0]`
 (`ProEtale.CondensedRing.etaleReductionIntegralTateTwistIso_hom_eq`).
+
+## Implementation details
+
+The target of `finiteCoefficientDerivedEquivalenceIntegralTateTwistIso` is written over
+`ULift (𝒪_E ⧸ ℓⁿ)` with the ring structure `CommRing.toRing`, the spelling produced by the lemmas
+about restriction of scalars and `Rν_* ν^*`, which take commutative rings. With one spelling of
+`ν^*(Λ_X(1)^{⊗ d})` throughout, the kernel does not have to unfold `ν^*` to compare two spellings
+when these lemmas are combined.
 -/
 
 @[expose] public section
@@ -39,12 +47,15 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [NeZero (ℓ : k)] 
 complex, is `ν^*` of the Tate sheaf `Λ_X(1)^{⊗ d}` placed in degree zero: the first factor of
 `etaleReductionIntegralTateTwistIso`. -/
 noncomputable def finiteCoefficientDerivedEquivalenceIntegralTateTwistIso (d : ℕ) :
-    (finiteCoefficientDerivedEquivalence X.left (PadicAlgCl.integersModPow ℓ E n)).functor.obj
+    @Iso (DerivedCategory (Sheaf (Scheme.ProEt.topology X.left)
+        (@ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E n)) CommRing.toRing))) _
+      ((finiteCoefficientDerivedEquivalence X.left (PadicAlgCl.integersModPow ℓ E n)).functor.obj
         ((boundedConstructible _).ι.obj ((boundedConstructibleIntegersModPowReduction X.left ℓ E
-          n).obj (integralTateTwistBoundedConstructible ℓ E X.hom d))) ≅
-      (DerivedCategory.singleFunctor _ 0).obj
-        (ν^*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)].obj
-          (Etale.tateSheafPow (integersModPowCoeff.{u} ℓ E n) X.left d)) :=
+          n).obj (integralTateTwistBoundedConstructible ℓ E X.hom d))))
+      ((DerivedCategory.singleFunctor _ 0).obj
+        (ν^*(X.left)[@ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E n))
+          CommRing.toRing].obj (Etale.tateSheafPow (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E n))
+            X.left d))) :=
   (finiteCoefficientDerivedEquivalence X.left (PadicAlgCl.integersModPow ℓ E n)).functor.mapIso
       ((boundedConstructibleIntegersModPowReductionCompatibility X.left ℓ E n).app
           (integralTateTwistBoundedConstructible ℓ E X.hom d) ≪≫
@@ -63,10 +74,14 @@ lemma etaleReductionIntegralTateTwistIso_hom_eq (d : ℕ) :
     haveI : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E n) X.left :=
       HasInvertibleExponent.of_hom X.hom
     (etaleReductionIntegralTateTwistIso ℓ E n X d).hom =
-      (R(ν_*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)])).map
+      (R(ν_*(X.left)[@ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E n))
+          CommRing.toRing])).map
           (finiteCoefficientDerivedEquivalenceIntegralTateTwistIso ℓ E n X d).hom ≫
-        (rightDerivedComparisonLowerStarSingleFunctorIso _ _ _).hom ≫
-        (Etale.tateObjectNatIsoSingleFunctor _ _ d).inv :=
+        (rightDerivedComparisonLowerStarSingleFunctorIso
+          (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E n)) X.left
+          (Etale.tateSheafPow (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E n)) X.left d)).hom ≫
+        (Etale.tateObjectNatIsoSingleFunctor (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E n))
+          X.left d).inv :=
   rfl
 
 end AlgebraicGeometry.ProEtale.CondensedRing
