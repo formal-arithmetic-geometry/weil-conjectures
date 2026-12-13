@@ -72,10 +72,11 @@ theorem ProjectiveSpace.exists_isClosedImmersion_finite_coordinates (N : Type u)
     have hp' := hp.rename_isHomogeneous (f := fun i ↦ e (some i))
     have hm := HomogeneousIdeal.mem_irrelevant_of_mem
       (homogeneousSubmodule M (ULift.{u} ℤ)) hd hp'
-    have hx := Ideal.mem_map_of_mem φ hm
-    change p ∈ Ideal.map φ
-      (HomogeneousIdeal.irrelevant (homogeneousSubmodule M (ULift.{u} ℤ))).toIdeal
-    simpa only [hφ] using hx
+    have hx : φ (rename (fun i ↦ e (some i)) p) ∈ Ideal.map φ.toRingHom
+        (HomogeneousIdeal.irrelevant (homogeneousSubmodule M (ULift.{u} ℤ))).toIdeal :=
+      Ideal.mem_map_of_mem φ.toRingHom hm
+    rw [hφ] at hx
+    exact hx
   let q := Proj.map φ hirr
   have hq : IsClosedImmersion q := Proj.isClosedImmersion_map φ hirr hsurj
   let k : ℙ(N; S) ⟶ ℙ(M; S) := pullback.map _ _ _ _ (𝟙 S) q (𝟙 _)
