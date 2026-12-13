@@ -70,17 +70,17 @@ spelled so that both sides of each transported equation have syntactically equal
 
 ## TODO
 
-Prove `exists_towerDiagonalKernel_etaleClass_projectiveLine`. The intended kernel is the action
-of the tower diagonal class (`AlgebraicGeometry.ProEtale.SpTowerClasses.Diagonal`, which exists by
-`AlgebraicGeometry.ProEtale.SpTowerClasses.nonempty_diagonal`) followed by the projection formula
-along `a`. At level `n` its class is the comparison of the Kummer class of the diagonal, whose
-two integrals are `1` (`AlgebraicGeometry.Etale.finiteP1DiagonalClass_integral`). Missing inputs:
-the tower diagonal class lives on the model `ProjectiveLine S ×_S ProjectiveLine S` with its own
-geometry of the diagonal, not on `W` with `o.geometry (selfGraph)`; there is no tower projection
-formula along `Δ` and `a` identifying `Δ_* Δ^* N` with `Δ_* O_E ⊗ N` and the twist with the tensor
-product by the line; and no level `n` identification of a tower class with the comparison of an
-étale Kummer class (`AlgebraicGeometry.ProEtale.SpTowerClasses.FiniteDiagonalNormalization` is
-not proved).
+Prove `exists_towerDiagonalKernel_etaleClass_projectiveLine` with
+`κ := towerClassKernel tW v δ` and the data of `exists_towerClassData_projectiveLine`. Missing:
+* `AlgebraicGeometry.Etale.cartierKummerCycleClass` is the Chern class of `O(D)`
+  (`AlgebraicGeometry.Etale.chernClass`); by
+  `singleFunctorObjUnitIso_hom_comp_cartierKummerCycleClass_comp_tateObjectOneIso` this identifies
+  the cycle class with `AlgebraicGeometry.Etale.ordinaryFiniteFirstChern`. It needs the local
+  principal case: the supported localization boundary, the pole class of a principal divisor and
+  the sign of the Kummer boundary.
+* level `n` formulas for `twistShiftIsoTensor` and for the unitor of `tensorUnitIso` (the level
+  closed structure has no fixed unit), and the comparison through `C` of the level twist-push mate
+  (`levelTwistPushMate`) with the projection formula along `a`, which fixes `ζ`.
 -/
 
 @[expose] public noncomputable section
