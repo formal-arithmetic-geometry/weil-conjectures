@@ -259,8 +259,14 @@ jobs:
           set -euo pipefail
           cd stage
           [ -n "$LAKE_CACHE_KEY" ] || { echo "::warning::LAKE_CACHE_KEY is not set; not uploading"; exit 0; }
+          # Lake names the revision scope after the toolchain. Lake v4.36 asks for
+          # "leanprover--lean4---v4.36.0" (with the "v", also in the elan-less fetch above), older
+          # Lakes and the original uploaders used "leanprover--lean4---4.36.0". Filing the map only
+          # under the latter made every lookup miss (hosted runners and agent pods rebuilt
+          # everything; 2026-12-13). File it under both.
           tc=$(sed -E 's|^leanprover/lean4:v|leanprover--lean4---|' lean-toolchain)
-          scope="$LAKE_CACHE_REPO/pt/x86_64-unknown-linux-gnu/tc/$tc"
+          tcv=$(sed -E 's|^leanprover/lean4:|leanprover--lean4---|' lean-toolchain)
+          scopes="$LAKE_CACHE_REPO/pt/x86_64-unknown-linux-gnu/tc/$tc $LAKE_CACHE_REPO/pt/x86_64-unknown-linux-gnu/tc/$tcv"
           # Exactly as Lake uploads (Lake/Config/Cache.lean): SigV4 for region "auto", and the
           # content types Lake checks again when it downloads.
           put() { curl -sS --fail --retry 3 --aws-sigv4 "aws:amz:auto:s3" --user "$LAKE_CACHE_KEY" \
@@ -277,14 +283,18 @@ jobs:
           find artifacts -name '*.ltar' -print0 | xargs -0 -r -P 16 -I{} bash -c \
             'put "$1" "$LAKE_CACHE_ENDPOINT/a/$LAKE_CACHE_REPO/$(basename "$1" .ltar).art" application/vnd.reservoir.artifact' _ {}
           echo "uploaded $n archives"
-          put map.jsonl "$LAKE_CACHE_ENDPOINT/r/$scope/$REV.jsonl" application/vnd.reservoir.outputs+json-lines
-          echo "filed $(( $(wc -l < map.jsonl) - 1 )) mappings under $REV"
+          for scope in $scopes; do
+            put map.jsonl "$LAKE_CACHE_ENDPOINT/r/$scope/$REV.jsonl" application/vnd.reservoir.outputs+json-lines
+          done
+          echo "filed $(( $(wc -l < map.jsonl) - 1 )) mappings under $REV (scopes: $scopes)"
 
       - name: Check the map is publicly readable
         env:
           REV: ${{ github.sha }}
         run: |
           set -euo pipefail
-          tc=$(sed -E 's|^leanprover/lean4:v|leanprover--lean4---|' stage/lean-toolchain)
-          curl -sS --fail -o /tmp/map "$LAKE_CACHE_ENDPOINT/r/$LAKE_CACHE_REPO/pt/x86_64-unknown-linux-gnu/tc/$tc/$REV.jsonl"
-          cmp /tmp/map stage/map.jsonl && echo "map readable and identical"
+          for tc in "$(sed -E 's|^leanprover/lean4:v|leanprover--lean4---|' stage/lean-toolchain)" \
+                    "$(sed -E 's|^leanprover/lean4:|leanprover--lean4---|' stage/lean-toolchain)"; do
+            curl -sS --fail -o /tmp/map "$LAKE_CACHE_ENDPOINT/r/$LAKE_CACHE_REPO/pt/x86_64-unknown-linux-gnu/tc/$tc/$REV.jsonl"
+            cmp /tmp/map stage/map.jsonl && echo "map readable and identical under $tc"
+          done
