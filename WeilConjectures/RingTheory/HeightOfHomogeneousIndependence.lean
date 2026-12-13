@@ -120,18 +120,18 @@ modulo `(ker ε)^(r+1)`, then the height of `ker ε` is the number of the `xᵢ`
 theorem height_ker_eq_card_of_homogeneous_independence
     {k A ι : Type*} [Field k] [CommRing A] [Algebra k A] [IsNoetherianRing A]
     [Fintype ι] (ε : A →ₐ[k] k) (x : ι → A)
-    (hx : ∀ i, x i ∈ RingHom.ker ε)
-    (hspan : ∀ a ∈ RingHom.ker ε, ∃ c : ι → k,
-      a - ∑ i, algebraMap k A (c i) * x i ∈ RingHom.ker ε ^ 2)
+    (hx : ∀ i, x i ∈ RingHom.ker (ε : A →+* k))
+    (hspan : ∀ a ∈ RingHom.ker (ε : A →+* k), ∃ c : ι → k,
+      a - ∑ i, algebraMap k A (c i) * x i ∈ RingHom.ker (ε : A →+* k) ^ 2)
     (hind : ∀ (r : ℕ) (f : MvPolynomial ι k), f.IsHomogeneous r →
-      aeval x f ∈ RingHom.ker ε ^ (r + 1) → f = 0) :
-    (RingHom.ker ε).height = Fintype.card ι := by
+      aeval x f ∈ RingHom.ker (ε : A →+* k) ^ (r + 1) → f = 0) :
+    (RingHom.ker (ε : A →+* k)).height = Fintype.card ι := by
   classical
-  have : (RingHom.ker ε).IsPrime := RingHom.ker_isPrime ε.toRingHom
-  let R := Localization.AtPrime (RingHom.ker ε)
+  have : (RingHom.ker (ε : A →+* k)).IsPrime := RingHom.ker_isPrime (ε : A →+* k)
+  let R := Localization.AtPrime (RingHom.ker (ε : A →+* k))
   let z : ι → R := fun i ↦ algebraMap A R (x i)
   obtain ⟨hres, hgen, hind'⟩ := ε.homogeneous_independence_localization (R := R) x hx hspan hind
-  have hm : Ideal.map (algebraMap A R) (RingHom.ker ε) =
+  have hm : Ideal.map (algebraMap A R) (RingHom.ker (ε : A →+* k)) =
       IsLocalRing.maximalIdeal R := Localization.AtPrime.map_eq_maximalIdeal
   rw [hm] at hres hgen hind'
   let e := Fintype.equivFin ι
@@ -150,7 +150,7 @@ theorem height_ker_eq_card_of_homogeneous_independence
     have hzero := hind' r _ hf' hzmem
     exact (MvPolynomial.rename_injective e.symm e.symm.injective) (hzero.trans (map_zero _).symm)
   have hd := local_dimension_of_homogeneous_independence (Fintype.card ι) y hres hygen hyind
-  have hheight := IsLocalization.AtPrime.ringKrullDim_eq_height (RingHom.ker ε) R
+  have hheight := IsLocalization.AtPrime.ringKrullDim_eq_height (RingHom.ker (ε : A →+* k)) R
   exact WithBot.coe_injective (hheight.symm.trans hd)
 
 end AlgHom

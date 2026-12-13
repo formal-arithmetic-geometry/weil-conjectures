@@ -80,11 +80,11 @@ theorem coinducedContinuousCochains_isZero
     intro x
     change eD (eK (n + 1) (K.d n (n + 1) f) g) x = d n (t n f) g x
     rw [hd, map_add, map_sum, hdf]
-    simp only [map_zsmul, LocallyConstant.add_apply]
+    simp only [map_zsmul, add_apply]
     have hsum : ∀ a : Fin (n + 1) → LocallyConstant G M.obj.V,
         (∑ k, a k) x = ∑ k, a k x := by
       intro a
-      exact map_sum (LocallyConstant.evalAddMonoidHom x) a Finset.univ
+      exact map_sum (FunLike.evalAddMonoidHom (LocallyConstant G M.obj.V) x) a Finset.univ
     rw [hsum, hD]
     rfl
   -- In positive degree, the contraction of a cocycle is an explicit preimage.

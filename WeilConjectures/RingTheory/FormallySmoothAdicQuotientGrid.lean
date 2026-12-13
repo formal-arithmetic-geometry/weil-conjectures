@@ -68,16 +68,14 @@ private theorem first_row_kills_power
     Ideal.map_le_iff_le_comap.mpr hg
   have hp : (n ^ (r * b)).map g ≤ (I ^ b).map (Ideal.Quotient.mk J) := by
     simpa only [pow_mul, Ideal.map_pow] using pow_le_pow_left' hmap b
-  have hzero : ((I ^ b).map (Ideal.Quotient.mk J)).map q = ⊥ := by
-    change ((I ^ b).map (Ideal.Quotient.mkₐ R J)).map q = ⊥
-    rw [Ideal.map_mapₐ]
-    change (I ^ b).map (Ideal.Quotient.mkₐ R (J ⊔ I ^ b)) = ⊥
-    apply (Ideal.map_eq_bot_iff_le_ker _).mpr
+  have hzero : ((I ^ b).map (Ideal.Quotient.mk J)).map (q : A ⧸ J →+* A ⧸ (J ⊔ I ^ b)) = ⊥ := by
+    rw [Ideal.map_map, Ideal.map_eq_bot_iff_le_ker]
     intro x hx
+    rw [RingHom.mem_ker]
     exact Ideal.Quotient.eq_zero_iff_mem.mpr
       ((show I ^ b ≤ J ⊔ I ^ b from le_sup_right) hx)
   intro x hx
-  have hm := Ideal.mem_map_of_mem q (hp (Ideal.mem_map_of_mem g hx))
+  have hm := Ideal.mem_map_of_mem (q : A ⧸ J →+* A ⧸ (J ⊔ I ^ b)) (hp (Ideal.mem_map_of_mem g hx))
   rw [hzero] at hm
   exact hm
 
