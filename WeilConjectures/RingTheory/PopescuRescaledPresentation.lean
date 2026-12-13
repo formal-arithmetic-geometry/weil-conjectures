@@ -107,7 +107,8 @@ theorem exists_rescaled_integral_presentation
       (∀ i : Fin n, z (Fin.castAdd m i) = Q.val (Fin.castAdd m i)) ∧
       (∀ i, γ (z i) = algebraMap Λ (Localization (algebraMapSubmonoid Λ S)) (l i)) ∧
       Function.Surjective (aeval z : MvPolynomial (Fin (n + m)) (Localization S) →ₐ[_] D) ∧
-      RingHom.ker (aeval z : MvPolynomial (Fin (n + m)) (Localization S) →ₐ[_] D) =
+      RingHom.ker (RingHomClass.toRingHom
+          (aeval z : MvPolynomial (Fin (n + m)) (Localization S) →ₐ[_] D)) =
         Ideal.span (Set.range (fun j ↦ MvPolynomial.map (algebraMap R (Localization S))
           (f j))) ∧
       IsUnit (aeval z (MvPolynomial.map (algebraMap R (Localization S))
@@ -161,20 +162,22 @@ theorem exists_rescaled_integral_presentation
     intro x
     obtain ⟨p, hp⟩ := Q.aeval_val_surjective x
     exact ⟨τ p, (DFunLike.congr_fun het p).trans hp⟩
-  have hker : RingHom.ker
-      (aeval z : MvPolynomial (Fin (n + m)) K →ₐ[K] D) = Ideal.span (Set.range q) := by
-    have hkQ : RingHom.ker (aeval Q.val) = Ideal.comap
+  have hker : RingHom.ker (RingHomClass.toRingHom
+      (aeval z : MvPolynomial (Fin (n + m)) K →ₐ[K] D)) = Ideal.span (Set.range q) := by
+    have hkQ : RingHom.ker (RingHomClass.toRingHom (aeval Q.val)) = Ideal.comap
         (τ : MvPolynomial (Fin (n + m)) K →+* MvPolynomial (Fin (n + m)) K)
-        (RingHom.ker (aeval z : MvPolynomial (Fin (n + m)) K →ₐ[K] D)) := by
+        (RingHom.ker (RingHomClass.toRingHom
+          (aeval z : MvPolynomial (Fin (n + m)) K →ₐ[K] D))) := by
       ext p
       rw [Ideal.mem_comap, RingHom.mem_ker, RingHom.mem_ker]
       have hp := DFunLike.congr_fun het p
       change aeval z (τ p) = aeval Q.val p at hp
       change aeval Q.val p = 0 ↔ aeval z (τ p) = 0
       rw [hp]
-    rw [show Set.range q = τ '' Set.range Q.relation from Set.range_comp' _ _,
-      ← Ideal.map_span, Q.span_range_relation_eq_ker, Q.ker_eq_ker_aeval_val,
-      hkQ]
+    rw [show Set.range q =
+        (τ : MvPolynomial (Fin (n + m)) K →+* MvPolynomial (Fin (n + m)) K) '' Set.range Q.relation
+        from Set.range_comp' _ _, ← Ideal.map_span, Q.span_range_relation_eq_ker,
+      Q.ker_eq_ker_aeval_val, hkQ]
     exact (Ideal.map_comap_of_surjective
       (τ : MvPolynomial (Fin (n + m)) K →+* MvPolynomial (Fin (n + m)) K)
       τ.surjective _).symm
