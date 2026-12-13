@@ -45,18 +45,13 @@ private noncomputable def coefficientEquivalence (X : Scheme.{u})
   exact SheafOfModules.pushforwardPushforwardEquivalence
     (J := ProEt.topology X) (K := ProEt.topology X) (S := R) (R := S)
     (CategoryTheory.Equivalence.refl (C := X.ProEt)) c.hom c.inv
-    (by
-      apply NatTrans.ext
-      funext U
-      dsimp [CategoryTheory.Equivalence.refl]
-      erw [S.obj.map_id]
-      exact congrArg (fun q ↦ q.hom.app U) c.inv_hom_id.symm)
-    (by
-      apply NatTrans.ext
-      funext U
-      dsimp [CategoryTheory.Equivalence.refl]
-      erw [R.obj.map_id, Category.comp_id]
-      exact congrArg (fun q ↦ q.hom.app U) c.hom_inv_id)
+    (by ext U : 3
+        exact (S.obj.map_id U).trans
+          (congr_app (congrArg (fun f : S ⟶ S ↦ f.hom) c.inv_hom_id) U).symm)
+    (by ext U : 3
+        exact (congrArg (fun f ↦ c.hom.hom.app U ≫ c.inv.hom.app U ≫ f)
+          (R.obj.map_id U)).trans ((Category.comp_id _).trans
+            (congr_app (congrArg (fun f : R ⟶ R ↦ f.hom) c.hom_inv_id) U)))
 
 private noncomputable def coefficientTransport {X Y : Scheme.{u}} (f : X ⟶ Y)
     (R : Sheaf (ProEt.topology Y) CommRingCat.{u + 1})
