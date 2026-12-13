@@ -74,7 +74,7 @@ private theorem head_tail_decomposition (v : Fin (r + 1) →₀ R) :
       v (0 : Fin (r + 1)) • Finsupp.single (0 : Fin (r + 1)) 1 = v := by
   ext i
   refine Fin.cases ?_ (fun j ↦ ?_) i
-  · simp only [Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_eq_same,
+  · simp only [add_apply, smul_apply, Finsupp.single_eq_same,
       smul_eq_mul, mul_one, koszulTailInclusion, Finsupp.lmapDomain_apply]
     rw [Finsupp.mapDomain_of_notMem_range]
     · exact zero_add _
@@ -132,9 +132,9 @@ private theorem head_form_apply (v : Fin (r + 1) →₀ R) :
       v (0 : Fin (r + 1)) := by
   have h : Finsupp.linearCombination R
       (fun i : Fin (r + 1) ↦ if i = (0 : Fin (r + 1)) then (1 : R) else 0) =
-      Finsupp.lapply (0 : Fin (r + 1)) := by
+      FunLike.evalLinearMap R (Fin (r + 1) →₀ R) (0 : Fin (r + 1)) := by
     ext i
-    simp [Finsupp.lapply, Finsupp.single_apply]
+    simp [Finsupp.single_apply, eq_comm]
   exact LinearMap.congr_fun h v
 
 private theorem exterior_split (x : ExteriorAlgebra R (Fin (r + 1) →₀ R)) :

@@ -117,6 +117,42 @@ private theorem pushforwardObjHEq
   subst S
   rfl
 
+private theorem pushforwardPushforwardAdj_counit_cond
+    {D₀ : Type u₁} {D₁ : Type u₂} [Category.{v₁} D₀] [Category.{v₂} D₁]
+    {J₀ : GrothendieckTopology D₀} {J₁ : GrothendieckTopology D₁}
+    {F : D₀ ⥤ D₁} {G : D₁ ⥤ D₀} [F.IsContinuous J₀ J₁] [G.IsContinuous J₁ J₀]
+    {S : Sheaf J₀ RingCat.{r}} {R : Sheaf J₁ RingCat.{r}} (adj : F ⊣ G)
+    (φ : S ⟶ (F.sheafPushforwardContinuous RingCat.{r} J₀ J₁).obj R)
+    (ψ : R ⟶ (G.sheafPushforwardContinuous RingCat.{r} J₁ J₀).obj S)
+    (h₁ : Functor.whiskerRight (NatTrans.op adj.counit) R.obj =
+      ψ.hom ≫ G.op.whiskerLeft φ.hom) :
+    haveI := Functor.isContinuous_comp G F J₁ J₀ J₁
+    SheafOfModules.pushforwardIdHom R ≫
+      (Functor.sheafPushforwardContinuousNatTrans adj.counit _ _ _).app R =
+        SheafOfModules.pushforwardCompHom ψ φ := by
+  ext1
+  apply NatTrans.ext
+  funext U
+  exact (Category.id_comp _).trans (NatTrans.congr_app h₁ U)
+
+private theorem pushforwardPushforwardAdj_unit_cond
+    {D₀ : Type u₁} {D₁ : Type u₂} [Category.{v₁} D₀] [Category.{v₂} D₁]
+    {J₀ : GrothendieckTopology D₀} {J₁ : GrothendieckTopology D₁}
+    {F : D₀ ⥤ D₁} {G : D₁ ⥤ D₀} [F.IsContinuous J₀ J₁] [G.IsContinuous J₁ J₀]
+    {S : Sheaf J₀ RingCat.{r}} {R : Sheaf J₁ RingCat.{r}} (adj : F ⊣ G)
+    (φ : S ⟶ (F.sheafPushforwardContinuous RingCat.{r} J₀ J₁).obj R)
+    (ψ : R ⟶ (G.sheafPushforwardContinuous RingCat.{r} J₁ J₀).obj S)
+    (h₂ : φ.hom ≫ F.op.whiskerLeft ψ.hom ≫
+      Functor.whiskerRight (NatTrans.op adj.unit) S.obj = 𝟙 S.obj) :
+    haveI := Functor.isContinuous_comp F G J₀ J₁ J₀
+    SheafOfModules.pushforwardCompHom φ ψ ≫
+      (Functor.sheafPushforwardContinuousNatTrans adj.unit _ _ _).app S =
+        SheafOfModules.pushforwardIdHom S := by
+  ext1
+  apply NatTrans.ext
+  funext U
+  exact (Category.assoc _ _ _).trans (NatTrans.congr_app h₂ U)
+
 private theorem pushforwardAdjunct
     {D₀ : Type u₁} {D₁ : Type u₂} [Category.{v₁} D₀] [Category.{v₂} D₁]
     {J₀ : GrothendieckTopology D₀} {J₁ : GrothendieckTopology D₁}
@@ -131,7 +167,9 @@ private theorem pushforwardAdjunct
     (P : SheafOfModules.{r} R) (M : SheafOfModules.{r} S)
     (f : (SheafOfModules.pushforward φ).obj P ⟶ M) (U : D₁ᵒᵖ)
     (x : P.val.obj U) :
-    ((((SheafOfModules.pushforwardPushforwardAdj adj φ ψ h₁ h₂).homEquiv P M) f).val.app U)
+    ((((SheafOfModules.pushforwardPushforwardAdj adj φ ψ
+        (pushforwardPushforwardAdj_counit_cond adj φ ψ h₁)
+        (pushforwardPushforwardAdj_unit_cond adj φ ψ h₂)).homEquiv P M) f).val.app U)
       x = (f.val.app (G.op.obj U)) (P.val.map (adj.counit.app U.unop).op x) := rfl
 
 private theorem transportedPushforwardAdjunction
@@ -176,7 +214,9 @@ private theorem transportedPushforwardAdjunction
     rw [hh, eqToHom_op, eqToHom_map]
     simp only [φ, ψ, ObjectProperty.eqToHom_hom, eqToHom_app,
       eqToHom_trans, eqToHom_refl]
-  exact ⟨SheafOfModules.pushforwardPushforwardAdj adj φ ψ h₁ h₂,
+  exact ⟨SheafOfModules.pushforwardPushforwardAdj adj φ ψ
+      (pushforwardPushforwardAdj_counit_cond adj φ ψ h₁)
+      (pushforwardPushforwardAdj_unit_cond adj φ ψ h₂),
     pushforwardAdjunct adj φ ψ h₁ h₂⟩
 
 private theorem pushforwardEvaluationComparison
