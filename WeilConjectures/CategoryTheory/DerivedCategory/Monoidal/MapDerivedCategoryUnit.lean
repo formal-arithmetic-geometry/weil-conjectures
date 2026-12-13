@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import WeilConjectures.CategoryTheory.DerivedCategory.FlatModel
+public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.SingleFlat
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.MonoidalIso
 
 /-!
@@ -170,6 +171,50 @@ noncomputable def leftDerivedFunctorObjUnitIso : F.leftDerivedFunctor.obj (𝟙_
 lemma leftDerivedFunctorObjUnitIso_hom :
     letI := F.leftDerivedFunctorOplaxMonoidal
     F.leftDerivedFunctorObjUnitIso.hom = η F.leftDerivedFunctor :=
+  rfl
+
+/-- **The unit comparison of `LF` is computed in degree zero**: through the identifications
+`𝟙[0] ≅ 𝟙` of the units, `LF(𝟙) ≅ 𝟙` is `LF(𝟙[0]) ≅ (F 𝟙)[0]` followed by the unit comparison
+`F 𝟙 ≅ 𝟙` of `F` placed in degree zero. -/
+lemma leftDerivedFunctorObjUnitIso_hom_eq :
+    F.leftDerivedFunctorObjUnitIso.hom =
+      F.leftDerivedFunctor.map (singleFunctorObjUnitIso C).inv ≫
+        (F.leftDerivedFunctorSingleFunctorIsoOfFlat
+          (ObjectProperty.flat_of_tensorIso (λ_ (𝟙_ C)))).hom ≫
+        (singleFunctor D 0).map (η F) ≫ (singleFunctorObjUnitIso D).hom := by
+  have := isIso_ε_Qh C
+  have := isIso_ε_Qh D
+  rw [leftDerivedFunctorObjUnitIso_hom, leftDerivedFunctorOplaxMonoidal_η_eq]
+  simp only [singleFunctorObjUnitIso, leftDerivedFunctorSingleFunctorIsoOfFlat, Iso.trans_inv,
+    Iso.trans_hom, Iso.symm_inv, Iso.symm_hom, Iso.app_inv, Iso.app_hom, mapIso_inv, mapIso_hom,
+    asIso_hom, asIso_inv, Monoidal.εIso_hom, Monoidal.εIso_inv, Category.assoc, map_comp]
+  have hε : ε (HomotopyCategory.quotient C (.up ℤ)) = 𝟙 _ := rfl
+  have hη : η (HomotopyCategory.quotient D (.up ℤ)) = 𝟙 _ := rfl
+  have hs : ∀ {P P' : D} (t : P ⟶ P'), (singleFunctorIsoCompQ D 0).inv.app P ≫
+      (singleFunctor D 0).map t ≫ (singleFunctorIsoCompQ D 0).hom.app P' ≫
+        (quotientCompQhIso D).inv.app ((CochainComplex.singleFunctor D 0).obj P') =
+      (quotientCompQhIso D).inv.app ((CochainComplex.singleFunctor D 0).obj P) ≫
+        Qh.map ((HomotopyCategory.quotient D (.up ℤ)).map
+          ((CochainComplex.singleFunctor D 0).map t)) := by
+    intro P P' t
+    simp
+  have hq : ∀ {X : HomotopyCategory D (.up ℤ)} {K K' : CochainComplex D ℤ}
+      (g : X ⟶ (HomotopyCategory.quotient D (.up ℤ)).obj K) (f : K ⟶ K'),
+      Qh.map g ≫ (quotientCompQhIso D).hom.app K ≫ Q.map f ≫ (quotientCompQhIso D).inv.app K' =
+        Qh.map (g ≫ (HomotopyCategory.quotient D (.up ℤ)).map f) := by
+    intro X K K' g f
+    simp
+  rw [hε, hη]
+  simp only [map_id, Category.id_comp, ← map_comp_assoc, Iso.inv_hom_id_app_assoc,
+    Iso.hom_inv_id_app, mapHomotopyCategory_η]
+  rw [reassoc_of% hs]
+  erw [reassoc_of% hq]
+  simp only [← Functor.map_comp_assoc, Functor.mapCochainComplex_η, mapCochainComplexεIso,
+    Iso.trans_inv, Iso.symm_inv, mapIso_inv, Monoidal.εIso_inv]
+  rw [mapHomotopyCategoryFactors_hom_app]
+  erw [Category.id_comp]
+  erw [Category.comp_id]
+  simp only [← Functor.map_comp]
   rfl
 
 end LeftDerived
