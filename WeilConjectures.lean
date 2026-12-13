@@ -17661,10 +17661,10 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateShiftDa
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwist
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwistDerivedPullback
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwistIntegersModPow
-public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwistZero
-public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionUnitComparison
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwistPullback
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwistTranspose
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwistZero
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionUnitComparison
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.RegularImmersion
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.RegularImmersionBaseChange
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.RegularImmersionFrame
