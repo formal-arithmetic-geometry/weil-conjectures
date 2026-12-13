@@ -65,14 +65,13 @@ private theorem ringRestriction_equivalence : (ringRestriction J A).IsEquivalenc
     (J := J) (K := J) eC c.hom c.inv
     (by
       ext U x
-      dsimp [eC, Equivalence.refl]
-      simp only [Functor.map_id]
+      refine (ConcreteCategory.congr_hom (CategoryTheory.Functor.map_id _ _) x).trans ?_
       exact congrArg (fun f ↦ f.hom.app U x) c.inv_hom_id.symm)
     (by
       ext U x
-      dsimp [eC, Equivalence.refl]
-      simp only [Functor.map_id]
-      exact congrArg (fun f ↦ f.hom.app U x) c.hom_inv_id)
+      exact (ConcreteCategory.congr_hom (CategoryTheory.Functor.map_id
+        ((constantSheaf J RingCat.{u}).obj (RingCat.of A)).obj U) _).trans
+        (congrArg (fun f ↦ f.hom.app U x) c.hom_inv_id))
   exact e.isEquivalence_functor
 
 private theorem coefficientRingIso_unit :

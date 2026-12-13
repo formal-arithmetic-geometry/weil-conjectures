@@ -145,8 +145,8 @@ theorem ringModuleResolution_isKInjective_quasiIso {X : Scheme.{u}}
   let e : SheafOfModules.{u + 1} S ≌ SheafOfModules.{u + 1} R :=
     SheafOfModules.pushforwardPushforwardEquivalence
       (AsSmall.equiv.{u, u + 1, u + 1} (C := X.ProEt)) (𝟙 R) (𝟙 S)
-      (by ext U; dsimp [AsSmall.equiv]; erw [S.obj.map_id]; rfl)
-      (by ext U; dsimp [AsSmall.equiv]; erw [R.obj.map_id]; rfl)
+      (by ext U x; exact ConcreteCategory.congr_hom (S.obj.map_id _) x)
+      (by ext U x; exact ConcreteCategory.congr_hom (R.obj.map_id _) x)
   let : (proEtaleModuleFromModel R).IsEquivalence :=
     inferInstanceAs e.functor.IsEquivalence
   constructor

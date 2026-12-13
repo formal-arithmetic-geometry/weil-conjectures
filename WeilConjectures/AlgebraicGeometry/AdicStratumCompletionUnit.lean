@@ -135,10 +135,14 @@ private theorem moduleSiteEquivalence
   let ψ : R ⟶ (e.functor.sheafPushforwardContinuous RingCat.{v} J K).obj S :=
     { hom := Functor.whiskerRight e.op.unitIso.hom R.obj ≫
         Functor.whiskerLeft e.functor.op c.inv.hom }
-  have H₁ : Functor.whiskerRight (NatTrans.op e.symm.counit) R.obj =
-      ψ.hom ≫ e.functor.op.whiskerLeft c.hom.hom := by
-    apply NatTrans.ext
-    funext U
+  have : e.symm.functor.IsContinuous K J := inferInstanceAs (e.inverse.IsContinuous K J)
+  have : e.symm.inverse.IsContinuous J K := inferInstanceAs (e.functor.IsContinuous J K)
+  have H₁ : haveI := Functor.isContinuous_comp e.symm.inverse e.symm.functor J K J
+      haveI := Functor.isContinuous_comp e.functor e.inverse J K J
+      SheafOfModules.pushforwardIdHom R ≫
+        (Functor.sheafPushforwardContinuousNatTrans e.symm.counit _ _ _).app R =
+          SheafOfModules.pushforwardCompHom ψ c.hom := by
+    ext U : 3
     change R.obj.map _ =
       (R.obj.map _ ≫ c.inv.hom.app _) ≫ c.hom.hom.app _
     rw [Category.assoc]
@@ -150,10 +154,12 @@ private theorem moduleSiteEquivalence
         (c.inv.hom.app (e.functor.op.obj U) ≫ c.hom.hom.app (e.functor.op.obj U))
     exact (Category.comp_id _).symm.trans
       (congrArg (fun f ↦ R.obj.map (e.unitInv.app U.unop).op ≫ f) hc'.symm)
-  have H₂ : c.hom.hom ≫ e.inverse.op.whiskerLeft ψ.hom ≫
-      Functor.whiskerRight (NatTrans.op e.symm.unit) S.obj = 𝟙 S.obj := by
-    apply NatTrans.ext
-    funext U
+  have H₂ : haveI := Functor.isContinuous_comp e.symm.functor e.symm.inverse K J K
+      haveI := Functor.isContinuous_comp e.inverse e.functor K J K
+      SheafOfModules.pushforwardCompHom c.hom ψ ≫
+        (Functor.sheafPushforwardContinuousNatTrans e.symm.unit _ _ _).app S =
+          SheafOfModules.pushforwardIdHom S := by
+    ext U : 3
     change c.hom.hom.app U ≫
       (R.obj.map (e.unitInv.app (e.inverse.obj U.unop)).op ≫
         c.inv.hom.app (e.functor.op.obj (e.inverse.op.obj U))) ≫
@@ -175,8 +181,6 @@ private theorem moduleSiteEquivalence
       congrArg (fun f ↦ f.hom.app U) c.hom_inv_id
     exact (congrArg (fun f ↦ c.hom.hom.app U ≫ f)
       (Category.id_comp (c.inv.hom.app U))).trans hc
-  have : e.symm.functor.IsContinuous K J := inferInstanceAs (e.inverse.IsContinuous K J)
-  have : e.symm.inverse.IsContinuous J K := inferInstanceAs (e.functor.IsContinuous J K)
   refine ⟨SheafOfModules.pushforwardPushforwardEquivalence e.symm c.hom ψ H₁ H₂, rfl⟩
 
 private theorem smallProducts_exact (X : Scheme.{u})
