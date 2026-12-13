@@ -95,6 +95,26 @@ lemma rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_inv_transpose {V B : 
     (rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) B) (𝟙_ _)
 
 
+
+section Identity
+
+variable {X : Scheme.{u}}
+
+omit [Finite Λ] in
+/-- The unit of `L(𝟙)^* ⊣ R(𝟙)_*`, followed by `R(𝟙)_* ≅ 𝟭`, is the inverse of `L(𝟙)^* ≅ 𝟭`. -/
+lemma derivedUpperStarLowerStarAdjunction_id_unit_app_comp
+    (K : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝟙 X)).unit.app K ≫
+        (rightDerivedLowerStarIdNatIso Λ X).hom.app ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K) =
+      (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).inv.app K := by
+  have hn := (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).hom.naturality
+    ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝟙 X)).unit.app K)
+  simp only [Functor.id_map] at hn
+  rw [← cancel_epi ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).hom.app K),
+    Iso.hom_inv_id_app, ← reassoc_of% hn, ← derivedUpperStarLowerStarAdjunction_id_counit_app]
+  exact (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝟙 X)).left_triangle_components K
+
+end Identity
 section Retraction
 
 variable {V X Y : Scheme.{u}} (s : V ⟶ X) (g : X ⟶ V) (p : X ⟶ Y) (hs : s ≫ g = 𝟙 V)
@@ -115,12 +135,61 @@ lemma rightDerivedLowerShriekCompIso_hom_app_comp_compIsoOfEq_retraction
         ((rightDerivedLowerShriekCompIsoOfEq Λ s g (𝟙 V) hs).inv.app P ≫
           (rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) V).hom.app P) = 𝟙 _ := by
   have h := rightDerivedLowerShriekCompIsoOfEq_assoc_hom_app (Λ := Λ) s g (s ≫ p) p (s ≫ p) (𝟙 V)
-    rfl
-    hg hs (Category.id_comp _) P
+    rfl hg hs (Category.id_comp _) P
   have hα := rightDerivedLowerShriekCompIsoOfEq_hom_app_eq (Λ := Λ) s p (s ≫ p) rfl P
   rw [rightDerivedLowerShriekCongrIso_hom_app_self, Category.id_comp] at hα
   rw [← hα, reassoc_of% h.symm, ← Functor.map_comp, Iso.hom_inv_id_app_assoc]
   exact rightDerivedLowerShriekCompIsoOfEq_id_left_hom_app (Λ := Λ) (s ≫ p) P
+
+
+omit [HasCompactification s] [QuasiCompact s] [QuasiCompact g] [QuasiCompact (s ≫ p)] in
+/-- The pullback part of the compact-support base change along `𝟙 ≫ p = g ≫ e`: through
+`c₂ : Rp_! ≅ Rg_! ⋙ Re_!`, the composite `Rp_! ⟶ Rp_! R(𝟙)_* L(𝟙)^* ≅ Rp_! R(𝟙)_! L(𝟙)^* ≅
+R(𝟙 ≫ p)_! L(𝟙)^* = R(g ≫ e)_! L(𝟙)^* ≅ Re_! Rg_! L(𝟙)^*` is `Re_! Rg_!` of `𝟭 ≅ L(𝟙)^*`. -/
+lemma rightDerivedLowerShriekCompIsoOfEq_hom_app_comp_map_map_leftDerivedUpperStarId_inv
+    [HasCompactification (𝟙 X ≫ p)] [QuasiCompact (𝟙 X ≫ p)] [HasCompactification (g ≫ s ≫ p)]
+    [QuasiCompact (g ≫ s ≫ p)] (w : 𝟙 X ≫ p = g ≫ s ≫ p)
+    (K : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (rightDerivedLowerShriekCompIsoOfEq Λ g (s ≫ p) p hg).hom.app K ≫
+        (R(s ≫ p)_![ModuleCat.{u + 1} Λ]).map ((R(g)_![ModuleCat.{u + 1} Λ]).map
+          ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).inv.app K)) =
+      (R(p)_![ModuleCat.{u + 1} Λ]).map
+          ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝟙 X)).unit.app K) ≫
+        (R(p)_![ModuleCat.{u + 1} Λ]).map
+          ((rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) (𝟙 X)).inv.app
+            ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K)) ≫
+        (rightDerivedLowerShriekCompIso Λ (𝟙 X) p).inv.app
+          ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K) ≫
+        (rightDerivedLowerShriekCongrIso Λ w).hom.app ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K) ≫
+        (rightDerivedLowerShriekCompIso Λ g (s ≫ p)).hom.app
+          ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K) := by
+  have hid := rightDerivedLowerShriekCompIso_id_left_hom_app Λ p
+    ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K)
+  have hinv : (rightDerivedLowerShriekCompIso Λ (𝟙 X) p).inv.app
+        ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K) =
+      (R(p)_![ModuleCat.{u + 1} Λ]).map
+          ((rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) X).hom.app
+            ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K)) ≫
+      (rightDerivedLowerShriekCongrIso Λ (Category.id_comp p)).inv.app
+        ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K) := by
+    rw [← cancel_epi ((rightDerivedLowerShriekCompIso Λ (𝟙 X) p).hom.app _), Iso.hom_inv_id_app,
+      reassoc_of% hid]
+    exact (Iso.hom_inv_id_app _ _).symm
+  have hu := derivedUpperStarLowerStarAdjunction_id_unit_app_comp Λ K
+  have hc₁ := (rightDerivedLowerShriekCongrIso Λ hg.symm).hom.naturality
+    ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).inv.app K)
+  have hc₂ := (rightDerivedLowerShriekCompIso Λ g (s ≫ p)).hom.naturality
+    ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).inv.app K)
+  simp only [Functor.comp_map, Functor.id_obj] at hc₁ hc₂
+  rw [rightDerivedLowerShriekCompIsoOfEq_hom_app_eq (Λ := Λ), Category.assoc, ← hc₂,
+    ← reassoc_of% hc₁, hinv, Category.assoc, rightDerivedLowerShriekCongrIso_inv]
+  rw [rightDerivedLowerShriekCongrIso_hom_app_trans_assoc]
+  have hI : rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) X =
+      rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) (𝟙 X) ≪≫
+        rightDerivedLowerStarIdNatIso Λ X := rfl
+  rw [hI, Iso.trans_hom, NatTrans.comp_app, ← Functor.map_comp_assoc, ← Functor.map_comp_assoc]
+  simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
+  rw [hu]
 
 end Retraction
 end AlgebraicGeometry.Etale
