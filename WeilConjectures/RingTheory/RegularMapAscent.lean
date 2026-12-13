@@ -44,12 +44,13 @@ theorem isRegularRing_of_flat_of_regular_fibers
   rw [isRegularRing_iff]
   intro q hq
   let p := q.comap (algebraMap R S)
-  have hp : p.IsPrime := Ideal.comap_isPrime _ q
+  have hp : p.IsPrime := Ideal.comap_isPrime _ _
   have : Module.Flat R S := flat_algebraMap_iff.mp hflat
   have : q.LiesOver p := ⟨rfl⟩
   have : IsRegularRing (p.Fiber S) := hfibres p
   obtain ⟨Q, hQ⟩ : ∃ Q : PrimeSpectrum (p.Fiber S),
-      Q.asIdeal.comap Algebra.TensorProduct.includeRight = q := by
+      Q.asIdeal.comap (RingHomClass.toRingHom (Algebra.TensorProduct.includeRight
+        (R := R) (A := p.ResidueField) (B := S))) = q := by
     let x : PrimeSpectrum.comap (algebraMap R S) ⁻¹' {⟨p, hp⟩} :=
       ⟨⟨q, hq⟩, rfl⟩
     refine ⟨PrimeSpectrum.preimageEquivFiber R S ⟨p, hp⟩ x, ?_⟩
