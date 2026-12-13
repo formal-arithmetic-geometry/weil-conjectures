@@ -200,7 +200,6 @@ private noncomputable def proEtaleModuleModelEquivalence (X : Scheme.{u})
       erw [A.obj.map_id]
       rfl)
 
-
 set_option backward.isDefEq.respectTransparency false in
 private noncomputable def ringedInverseImageAdjunction {X Y : Scheme.{u}} (f : X ⟶ Y)
     (R : Sheaf (ProEt.topology Y) CommRingCat.{u + 1}) :
