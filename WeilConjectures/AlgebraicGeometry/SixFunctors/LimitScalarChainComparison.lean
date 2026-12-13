@@ -186,7 +186,9 @@ private theorem scalarTransport_isEquivalence {X Y : Scheme.{t}} (g : X ⟶ Y)
           simp only [Category.id_comp]
           exact c.inv_hom_id
     exact congrArg (fun f ↦ f.hom) hh
-  let EM := SheafOfModules.pushforwardPushforwardEquivalence E φ ψ H₁ H₂
+  let EM := SheafOfModules.pushforwardPushforwardEquivalence E φ ψ
+    (by ext U : 3; exact (Category.id_comp _).trans (NatTrans.congr_app H₁ U))
+    (by ext U : 3; exact NatTrans.congr_app H₂ U)
   have : (SheafOfModules.pushforward.{max r (t + 1)} (F := F) c.inv).IsEquivalence :=
     EM.isEquivalence_functor
   infer_instance
