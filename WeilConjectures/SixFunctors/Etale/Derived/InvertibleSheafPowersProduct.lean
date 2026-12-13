@@ -7,8 +7,10 @@ module
 
 public import WeilConjectures.AlgebraicGeometry.EtaleSingleTensoratorAssociativity
 public import WeilConjectures.AlgebraicGeometry.EtaleSingleTensoratorNaturality
+public import WeilConjectures.AlgebraicGeometry.EtaleSingleTensoratorPullback
 public import WeilConjectures.CategoryTheory.IntTensorFamilyIso
 public import WeilConjectures.SixFunctors.Etale.Derived.InvertibleSheafPowers
+public import WeilConjectures.SixFunctors.Etale.Derived.PullbackIntTensorFamily
 
 /-!
 # Products of the tensor powers of an invertible sheaf in the derived category
@@ -255,3 +257,50 @@ theorem addIso_hom_comp_zpowSingleFunctorIso_hom (a b c : ℤ) (hc : a + b = c) 
   simpa [IntTensorFamily.mulIso, P, Q, intTensorFamily, singleIntTensorFamily] using this
 
 end CategoryTheory.MonoidalCategory.TensorInverse
+
+namespace AlgebraicGeometry.Etale
+
+open scoped CategoryTheory.Functor
+open Functor.LaxMonoidal Functor.OplaxMonoidal
+
+variable {A : Type u'} [Category.{u + 1} A] [Abelian A] [IsGrothendieckAbelian.{u + 1} A]
+  [MonoidalCategory A] [MonoidalPreadditive A] [SymmetricCategory A] [MonoidalClosed A]
+  [Abelian.HasFunctorialFlatResolution A] [Etale.UpperStarPreservesFlat A]
+  {S X : Scheme.{u}} {L : Sheaf S.smallEtaleTopology A} (e : TensorInverse L) (π : X ⟶ S)
+
+/-- **The pulled back powers of an invertible sheaf placed in degree zero**: on the pullback
+`Lπ^*(L[0]^{⊗ m})` of the tensor powers of `L[0]`, the identifications
+`Lπ^*(L[0]^{⊗ m}) ≅ Lπ^*((L^{⊗ m})[0]) ≅ (π^*(L^{⊗ m}))[0]` carry the products of the pulled back
+family to `(π^* L^{⊗ a})[0] ⊗ᴸ (π^* L^{⊗ b})[0] ≅ (π^* L^{⊗ a} ⊗ π^* L^{⊗ b})[0] ≅
+(π^*(L^{⊗ a} ⊗ L^{⊗ b}))[0] ≅ (π^* L^{⊗ (a + b)})[0]`. -/
+@[reassoc]
+theorem pullbackIntTensorFamily_addIso_hom_comp (a b : ℤ) :
+    ((pullbackIntTensorFamily A e.singleFunctor.intTensorFamily π).addIso a b).hom ≫
+        L((π)^*[A]).map (e.zpowSingleFunctorIso (a + b)).hom ≫
+          (singleFunctorCompLeftDerivedUpperStarIso A π).hom.app (e.zpow (a + b)) =
+      ((L((π)^*[A]).map (e.zpowSingleFunctorIso a).hom ≫
+            (singleFunctorCompLeftDerivedUpperStarIso A π).hom.app (e.zpow a)) ⊗ₘ
+          (L((π)^*[A]).map (e.zpowSingleFunctorIso b).hom ≫
+            (singleFunctorCompLeftDerivedUpperStarIso A π).hom.app (e.zpow b))) ≫
+        (singleFunctorObjTensorIso _ _ (Functor.PreservesFlat.flat_obj (e.flat_zpow a))).hom ≫
+          (DerivedCategory.singleFunctor _ 0).map
+            (μ (π)^*[A] _ _ ≫ (π)^*[A].map (e.addIso a b (a + b) rfl).hom) := by
+  let := leftDerivedUpperStarOplaxMonoidal A π
+  have := isIso_leftDerivedUpperStarOplaxMonoidal_δ A π
+  have hδ : ∀ K M, δ L((π)^*[A]) K M = ((leftDerivedUpperStarTensorComparison A π).app K).app M :=
+    fun _ _ ↦ rfl
+  have hP := singleFunctorObjTensorIso_pullback π (e.zpow a) (e.zpow b) (e.flat_zpow a)
+  have hc := (singleFunctorCompLeftDerivedUpperStarIso A π).hom.naturality
+    (e.addIso a b (a + b) rfl).hom
+  simp only [Functor.comp_map] at hc
+  simp only [pullbackIntTensorFamily, IntTensorFamily.map, TensorInverse.intTensorFamily,
+    Iso.trans_hom, Iso.symm_hom, asIso_inv, Functor.mapIso_hom, Category.assoc]
+  rw [← Functor.map_comp_assoc, TensorInverse.addIso_hom_comp_zpowSingleFunctorIso_hom,
+    Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc, hc]
+  have hP' := hP =≫ (DerivedCategory.singleFunctor _ 0).map (μ (π)^*[A] (e.zpow a) (e.zpow b))
+  simp only [Category.assoc, ← Functor.map_comp, Functor.Monoidal.δ_μ,
+    CategoryTheory.Functor.map_id] at hP'
+  rw [reassoc_of% hP', ← hδ, ← δ_natural_assoc, IsIso.inv_hom_id_assoc]
+  simp only [tensorHom_comp_tensorHom_assoc, Functor.map_comp]
+
+end AlgebraicGeometry.Etale
