@@ -12,6 +12,19 @@ public import WeilConjectures.SixFunctors.Etale.Derived.InvertibleSheafPowers
 
 /-!
 # Products of the tensor powers of an invertible sheaf in the derived category
+
+Let `L` be an `A`-valued étale sheaf with a tensor inverse `e`. The integer tensor powers of `L`,
+placed in degree zero, form a coherent family in `D(X_ét)`
+(`CategoryTheory.MonoidalCategory.TensorInverse.singleIntTensorFamily`), the products being
+`L^{⊗ a}[0] ⊗ᴸ L^{⊗ b}[0] ≅ (L^{⊗ a} ⊗ L^{⊗ b})[0] ≅ L^{⊗ (a + b)}[0]`; its unit and
+associativity laws are those of the degree-zero tensor comparisons
+(`AlgebraicGeometry.Etale.singleFunctorObjTensorIso`).
+
+The identifications `L[0]^{⊗ m} ≅ (L^{⊗ m})[0]`
+(`CategoryTheory.MonoidalCategory.TensorInverse.zpowSingleFunctorIso`) are compatible with the
+products (`CategoryTheory.MonoidalCategory.TensorInverse.addIso_hom_comp_zpowSingleFunctorIso_hom`):
+they satisfy the successor equations, so they are the comparison of coherent families extending
+the one in degree one (`CategoryTheory.MonoidalCategory.IntTensorFamily.iso_unique_of_step`).
 -/
 
 @[expose] public section
@@ -45,12 +58,14 @@ private lemma singleFunctorObjTensorIso_whiskerLeft {M M' : Sheaf X.smallEtaleTo
   simpa using singleFunctorObjTensorIso_hom_naturality (𝟙 L) g hL hL
 
 omit [MonoidalPreadditive A] [Abelian.HasFunctorialFlatResolution A] in
+/-- The tensor powers of a flat sheaf are flat. -/
 lemma flat_tensorPowNat {F : Sheaf X.smallEtaleTopology A} (hF : ObjectProperty.flat F) :
     ∀ n : ℕ, ObjectProperty.flat (tensorPowNat F n)
   | 0 => ObjectProperty.prop_unit _
   | n + 1 => ObjectProperty.prop_tensor hF (flat_tensorPowNat hF n)
 
 omit [MonoidalPreadditive A] [Abelian.HasFunctorialFlatResolution A] in
+/-- The integer tensor powers of a sheaf with a tensor inverse are flat. -/
 lemma flat_zpow : ∀ m : ℤ, ObjectProperty.flat (e.zpow m)
   | .ofNat n => flat_tensorPowNat e.flat n
   | .negSucc n => flat_tensorPowNat e.flat_obj (n + 1)
@@ -89,16 +104,18 @@ noncomputable def singleIntTensorFamily :
       eqToHom_map]
 
 
+/-- `L[0]^{⊗ (a + 1)} ≅ (L^{⊗ (a + 1)})[0]` is `L[0]^{⊗ (a + 1)} ≅ L[0] ⊗ L[0]^{⊗ a} ≅
+L[0] ⊗ᴸ (L^{⊗ a})[0] ≅ (L ⊗ L^{⊗ a})[0] ≅ (L^{⊗ (a + 1)})[0]`. -/
 lemma zpowSingleFunctorIso_succ (a : ℤ) :
     (e.zpowSingleFunctorIso (a + 1)).hom = (e.singleFunctor.succIso' a).hom ≫
       (DerivedCategory.singleFunctor _ 0).obj L ◁ (e.zpowSingleFunctorIso a).hom ≫
         (singleFunctorObjTensorIso L _ e.flat).hom ≫
           (DerivedCategory.singleFunctor _ 0).map (e.succIso' a).inv := by
   rcases a with n | _ | k
-  · change (tensorPowNatSingleFunctorIso L e.flat (n + 1)).hom = _
-    simp [tensorPowNatSingleFunctorIso, succIso']
-    erw [CategoryTheory.Functor.map_id, Category.comp_id]
-    rfl
+  · change (tensorPowNatSingleFunctorIso L e.flat (n + 1)).hom =
+      𝟙 _ ≫ _ ◁ (tensorPowNatSingleFunctorIso L e.flat n).hom ≫
+        (singleFunctorObjTensorIso L _ e.flat).hom ≫ (DerivedCategory.singleFunctor _ 0).map (𝟙 _)
+    simp [tensorPowNatSingleFunctorIso]
   · have h₁ : (e.singleFunctor.succIso' (Int.negSucc 0)).hom = (singleFunctorObjUnitIso A X).inv ≫
         (DerivedCategory.singleFunctor _ 0).map e.rightIso.inv ≫
           (singleFunctorObjTensorIso L e.obj e.flat).inv ≫
@@ -116,7 +133,8 @@ lemma zpowSingleFunctorIso_succ (a : ℤ) :
     rw [h₁, h₂, h₃]
     simp only [Category.assoc, Functor.map_comp, MonoidalCategory.whiskerLeft_comp]
     rw [← singleFunctorObjTensorIso_whiskerLeft_assoc _ _ e.flat,
-      ← MonoidalCategory.whiskerLeft_comp_assoc _ (singleFunctorObjTensorIso e.obj (𝟙_ _) e.flat_obj).hom,
+      ← MonoidalCategory.whiskerLeft_comp_assoc _
+        (singleFunctorObjTensorIso e.obj (𝟙_ _) e.flat_obj).hom,
       singleFunctorObjTensorIso_rightUnitor, ← MonoidalCategory.whiskerLeft_comp_assoc,
       ← MonoidalCategory.whiskerLeft_comp_assoc]
     simp
@@ -124,7 +142,8 @@ lemma zpowSingleFunctorIso_succ (a : ℤ) :
     change T.hom = _
     have h₁ : (e.singleFunctor.succIso' (Int.negSucc (k + 1))).hom =
         (λ_ (tensorPowNat ((DerivedCategory.singleFunctor _ 0).obj e.obj) (k + 1))).inv ≫
-          ((singleFunctorObjUnitIso A X).inv ≫ (DerivedCategory.singleFunctor _ 0).map e.rightIso.inv ≫
+          ((singleFunctorObjUnitIso A X).inv ≫
+            (DerivedCategory.singleFunctor _ 0).map e.rightIso.inv ≫
             (singleFunctorObjTensorIso L e.obj e.flat).inv) ▷ _ ≫ (α_ _ _ _).hom := by
       simp [succIso', singleFunctor]
       rfl
@@ -132,7 +151,8 @@ lemma zpowSingleFunctorIso_succ (a : ℤ) :
         (DerivedCategory.singleFunctor _ 0).obj e.obj ◁ T.hom ≫
           (singleFunctorObjTensorIso e.obj (tensorPowNat e.obj (k + 1)) e.flat_obj).hom := by
       simp [zpowSingleFunctorIso, tensorPowNatSingleFunctorIso, T]
-    have h₃ : (e.succIso' (Int.negSucc (k + 1))).inv = (α_ L e.obj (tensorPowNat e.obj (k + 1))).inv ≫
+    have h₃ : (e.succIso' (Int.negSucc (k + 1))).inv =
+        (α_ L e.obj (tensorPowNat e.obj (k + 1))).inv ≫
         e.rightIso.hom ▷ _ ≫ (λ_ _).hom := by
       simp [succIso']
       rfl
@@ -144,7 +164,8 @@ lemma zpowSingleFunctorIso_succ (a : ℤ) :
         (singleFunctorObjTensorIso L _ e.flat).hom ≫
           (DerivedCategory.singleFunctor _ 0).map (α_ L e.obj (tensorPowNat e.obj (k + 1))).inv =
         (α_ _ _ _).inv ≫ (singleFunctorObjTensorIso L e.obj e.flat).hom ▷ _ ≫
-          (singleFunctorObjTensorIso (L ⊗ e.obj) _ (ObjectProperty.prop_tensor e.flat e.flat_obj)).hom := by
+          (singleFunctorObjTensorIso (L ⊗ e.obj) _
+            (ObjectProperty.prop_tensor e.flat e.flat_obj)).hom := by
       rw [← cancel_epi (α_ _ _ _).hom, ← reassoc_of% hα]
       simp
     rw [h₁, h₂, h₃]
@@ -153,10 +174,84 @@ lemma zpowSingleFunctorIso_succ (a : ℤ) :
     rw [← singleFunctorObjTensorIso_whiskerRight_assoc _ _ _ (ObjectProperty.prop_unit _),
       singleFunctorObjTensorIso_leftUnitor, ← associator_naturality_right_assoc,
       Iso.hom_inv_id_assoc, ← whisker_exchange_assoc]
-    simp only [← comp_whiskerRight_assoc, Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id,
-      Category.comp_id]
+    simp only [← comp_whiskerRight_assoc, Category.assoc, Iso.inv_hom_id_assoc]
     rw [← Functor.map_comp_assoc, Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp,
       Iso.inv_hom_id, id_whiskerRight, Category.id_comp]
     erw [leftUnitor_naturality, Iso.inv_hom_id_assoc]
+
+
+/-- `zpowSingleFunctorIso_succ` for a successor `a'` of `a`. -/
+lemma zpowSingleFunctorIso_hom_of_succIso (a a' : ℤ) (ha : a + 1 = a') :
+    (e.zpowSingleFunctorIso a').hom = (e.singleFunctor.succIso a a' ha).hom ≫
+      (DerivedCategory.singleFunctor _ 0).obj L ◁ (e.zpowSingleFunctorIso a).hom ≫
+        (singleFunctorObjTensorIso L _ e.flat).hom ≫
+          (DerivedCategory.singleFunctor _ 0).map (e.succIso a a' ha).inv := by
+  subst ha
+  simpa [succIso] using e.zpowSingleFunctorIso_succ a
+
+/-- `zpowSingleFunctorIso` is compatible with the products `L ⊗ L^{⊗ a} ≅ L^{⊗ (1 + a)}`. -/
+lemma addIso_one_hom_comp_zpowSingleFunctorIso_hom (a c : ℤ) (hc : 1 + a = c) :
+    (e.singleFunctor.addIso 1 a c hc).hom ≫ (e.zpowSingleFunctorIso c).hom =
+      ((e.zpowSingleFunctorIso 1).hom ⊗ₘ (e.zpowSingleFunctorIso a).hom) ≫
+        (singleFunctorObjTensorIso _ _ (e.flat_zpow 1)).hom ≫
+          (DerivedCategory.singleFunctor _ 0).map (e.addIso 1 a c hc).hom := by
+  have hc' : a + 1 = c := by omega
+  rw [e.addIso_succ 0 1 a a c rfl (zero_add a) hc hc',
+    e.singleFunctor.addIso_succ 0 1 a a c rfl (zero_add a) hc hc', e.addIso_zero_left,
+    e.singleFunctor.addIso_zero_left, e.zpowSingleFunctorIso_hom_of_succIso a c hc',
+    e.zpowSingleFunctorIso_hom_of_succIso 0 1 rfl]
+  simp only [eqToHom_refl, Category.comp_id, Category.assoc, Functor.map_comp]
+  simp only [← Category.assoc]
+  congr 1
+  simp only [Category.assoc, tensorHom_def, comp_whiskerRight, Iso.inv_hom_id_assoc]
+  rw [← whisker_exchange_assoc, singleFunctorObjTensorIso_whiskerRight_assoc _ _
+    (ObjectProperty.prop_tensor e.flat (e.flat_zpow 0)) (e.flat_zpow 1), ← Functor.map_comp_assoc,
+    ← comp_whiskerRight, Iso.inv_hom_id, id_whiskerRight, CategoryTheory.Functor.map_id,
+    Category.id_comp, ← whisker_exchange_assoc]
+  have hα := singleFunctorObjTensorIso_associativity L (e.zpow 0) (e.zpow a) e.flat (e.flat_zpow 0)
+  rw [derivedTensorAssociator_eq] at hα
+  rw [reassoc_of% hα, ← singleFunctorObjTensorIso_whiskerLeft _ _ e.flat,
+    ← MonoidalCategory.whiskerLeft_comp_assoc, ← MonoidalCategory.whiskerLeft_comp_assoc]
+  have hl : (singleFunctorObjTensorIso (e.zpow 0) (e.zpow a) (e.flat_zpow 0)).hom ≫
+      (DerivedCategory.singleFunctor _ 0).map (λ_ (e.zpow a)).hom =
+        (singleFunctorObjUnitIso A X).hom ▷ _ ≫ (λ_ _).hom :=
+    singleFunctorObjTensorIso_leftUnitor (e.zpow a)
+  rw [hl]
+  have hz : (e.zpowSingleFunctorIso 0).hom = (singleFunctorObjUnitIso A X).inv := rfl
+  rw [hz, associator_naturality_right_assoc, associator_naturality_middle_assoc,
+    ← MonoidalCategory.whiskerLeft_comp_assoc, ← MonoidalCategory.whiskerLeft_comp_assoc,
+    Category.assoc, whisker_exchange_assoc, inv_hom_whiskerRight_assoc, leftUnitor_naturality]
+
+
+/-- **The products of the tensor powers of `L[0]` are those of `L`, placed in degree zero**:
+`L[0]^{⊗ a} ⊗ L[0]^{⊗ b} ≅ L[0]^{⊗ c}` is, through `L[0]^{⊗ m} ≅ (L^{⊗ m})[0]`
+(`CategoryTheory.MonoidalCategory.TensorInverse.zpowSingleFunctorIso`), the comparison
+`(L^{⊗ a})[0] ⊗ᴸ (L^{⊗ b})[0] ≅ (L^{⊗ a} ⊗ L^{⊗ b})[0]` followed by the product
+`L^{⊗ a} ⊗ L^{⊗ b} ≅ L^{⊗ c}` placed in degree zero. -/
+theorem addIso_hom_comp_zpowSingleFunctorIso_hom (a b c : ℤ) (hc : a + b = c) :
+    (e.singleFunctor.addIso a b c hc).hom ≫ (e.zpowSingleFunctorIso c).hom =
+      ((e.zpowSingleFunctorIso a).hom ⊗ₘ (e.zpowSingleFunctorIso b).hom) ≫
+        (singleFunctorObjTensorIso _ _ (e.flat_zpow a)).hom ≫
+          (DerivedCategory.singleFunctor _ 0).map (e.addIso a b c hc).hom := by
+  subst hc
+  let P := e.singleFunctor.intTensorFamily
+  let Q := e.singleIntTensorFamily
+  have hs : ∀ m, e.zpowSingleFunctorIso m =
+      IntTensorFamily.iso P Q (e.zpowSingleFunctorIso 1) m := by
+    refine IntTensorFamily.iso_unique_of_step P Q _ _ ?_ ?_
+    · ext
+      simp [P, Q, intTensorFamily, singleIntTensorFamily]
+      rfl
+    · intro m
+      simp only [IntTensorFamily.step, IntTensorFamily.mulIso, P, Q, intTensorFamily,
+        singleIntTensorFamily, Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom]
+      have k := e.addIso_one_hom_comp_zpowSingleFunctorIso_hom m (m + 1) (add_comm 1 m)
+      rw [← e.addIso_hom_eqToHom rfl (add_comm 1 m),
+        ← e.singleFunctor.addIso_hom_eqToHom rfl (add_comm 1 m), Functor.map_comp,
+        eqToHom_map] at k
+      simpa using k
+  have := IntTensorFamily.iso_mul P Q (e.zpowSingleFunctorIso 1) a b (a + b) rfl
+  simp only [← hs] at this
+  simpa [IntTensorFamily.mulIso, P, Q, intTensorFamily, singleIntTensorFamily] using this
 
 end CategoryTheory.MonoidalCategory.TensorInverse
