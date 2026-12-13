@@ -152,8 +152,9 @@ lemma sheafExtendScalarsTateTwistSheafIso_one_hom :
         (toInvertibleExponentBase (Λ := Γ) X)^*[ModuleCat.{u + 1} Γ].mapIso (ρ_ _) ≪≫
           upperStarTateSheafIso Γ X :=
     Iso.ext rfl
-  rw [sheafExtendScalarsTateTwistSheafIso, TensorInverse.zpowMapIso_one,
-    TensorInverse.zpowMapIso_one]
+  rw [sheafExtendScalarsTateTwistSheafIso]
+  dsimp only
+  rw [TensorInverse.zpowMapIso_one, TensorInverse.zpowMapIso_one]
   simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Category.assoc]
   rw [sheafExtendScalarsUpperStarTateSheafIso, sheafExtendScalarsTateSheafIso,
     extendScalarsRootsOfUnityIsoTateTwistSheaf]
