@@ -28,7 +28,7 @@ Gysin map `Rs_! Λ ⟶ Λ(1)[2]` of the zero section, the orientation `pur_s`
 - `AlgebraicGeometry.Etale.affineLineZeroSection_forgetSupports`: the composition isomorphism and
   the compactification `𝔸¹_S ⊆ ℙ¹_S` after forgetting supports.
 
-## Implementation notes
+## Implementation details
 
 The identification `Λ_S ≅ Rp_! Rs_! Λ` is compared with the compactification of `p` through
 the forget-supports maps (`AlgebraicGeometry.Etale.compactificationForgetSupports`), which are
@@ -36,6 +36,11 @@ compatible with the composition isomorphism and with changing the compactificati
 with supports on `ℙ¹_S` is then the unique lift through the counit of `Ri_! ⊣ Ri^!`, and it is
 determined by its restriction to the chart, where it is the Kummer boundary of the coordinate.
 The proofs are split into many small lemmas: unification in these derived categories is costly.
+
+The value `-1` in `affineLineTrace_zeroSection` comes about as follows: the class of the zero
+section of `𝔸¹_S ⊆ ℙ¹_S` is `σ^* h`, whose trace is `1`
+(`homEquiv_projectiveLineHyperplaneClass_lineSwap_comp_projectiveLineTrace`),
+and its Kummer orientation carries the sign `-1`.
 -/
 
 @[expose] public section
@@ -772,10 +777,7 @@ the counit of `Rs_! ⊣ Rs^!`. Through the canonical identification
 
 (the unit of `e`, the forget-supports isomorphism of the proper `e` and the composition
 isomorphism), the trace map `Tr_p` (`AlgebraicGeometry.Etale.affineLineTrace`) sends `Rp_!(g)` to
-`-1`. Indeed the class of the zero section of `𝔸¹_S ⊆ ℙ¹_S` is `σ^* h`, whose trace is `1`
-(the trace of `σ^* h`,
-`AlgebraicGeometry.Etale.homEquiv_projectiveLineHyperplaneClass_lineSwap_comp_projectiveLineTrace`),
-and its Kummer orientation carries the sign `-1`. -/
+`-1`. -/
 theorem affineLineTrace_zeroSection :
     (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
           (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)} ≫

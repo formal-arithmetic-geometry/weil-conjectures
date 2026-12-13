@@ -41,7 +41,7 @@ of the variables (`AlgebraicGeometry.Proj.exists_awayι_comp_renameMap`).
   `AlgebraicGeometry.ProjectiveSpace.toRelativeProjectiveSpace_eq`: the two charts of `ℙ¹_S`
   differ by `σ`.
 
-## Implementation notes
+## Implementation details
 
 `AlgebraicGeometry.AffineSpace.reindex_toSpecMvPoly` belongs in
 `WeilConjectures.Mathlib.AlgebraicGeometry.AffineSpace`, and

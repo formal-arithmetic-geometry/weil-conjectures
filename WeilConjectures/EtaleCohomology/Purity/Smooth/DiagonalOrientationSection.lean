@@ -109,7 +109,7 @@ lemma isPullback_sectionGraphMap_fst [IsIso (s ≫ p)] :
     (sectionGraphMap_fst p hg) (IsPullback.of_hasPullback p p).flip
 
 /-- The diagonal of `p` restricts to `s` along `(g ≫ s, 𝟙) : X ⟶ X ×_Y X`. -/
-lemma isPullback_section_diagonal [IsIso (s ≫ p)] (hs : s ≫ g = 𝟙 B) :
+lemma isPullback_diagonal_sectionGraphMap [IsIso (s ≫ p)] (hs : s ≫ g = 𝟙 B) :
     IsPullback s s (pullback.diagonal p) (sectionGraphMap p hg) :=
   IsPullback.of_bot
     (by simpa only [hs, pullback.diagonal_fst] using IsPullback.of_id_snd (f := s))
@@ -277,7 +277,7 @@ theorem dualizingComplexTwistShiftIso_section :
   have : QuasiCompact p := HasCompactification.quasiCompact_of_locallyOfFiniteType p aY
   have := SmoothOfRelativeDimension.smooth d p
   have : HasInvertibleExponent Λ (pullback p p) := .of_hom (pullback.fst p p)
-  have hsq := isPullback_section_diagonal p hg hs
+  have hsq := isPullback_diagonal_sectionGraphMap p hg hs
   have sqV := isPullback_sectionGraphMap_fst p hg
   have hS := sectionInvariantTwistShiftIsoOfSection_baseChange Λ d (pullback.fst p p)
     (pullback.diagonal p) (pullback.diagonal_fst p) g s hs (sectionGraphMap p hg) hsq (p ≫ aY)

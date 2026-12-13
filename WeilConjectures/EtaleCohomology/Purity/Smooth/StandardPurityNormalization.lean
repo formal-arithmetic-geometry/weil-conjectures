@@ -45,6 +45,13 @@ is one (`AlgebraicGeometry.Etale.isIso_affineLineTrace`), so it can be cancelled
 - `AlgebraicGeometry.Etale.smoothPurityTrace_standardSmoothPurityIso_affineLine_of_canonicalTrace`:
   the same, given only that the canonical smooth trace sends the Gysin map of the zero section to
   `1`; the value `-1` of `Tr_p` is `AlgebraicGeometry.Etale.affineLineTrace_zeroSection`.
+
+## Implementation details
+
+In `..._of_fundamentalClass`, the identification `ψ : Λ_Y ≅ R(s ≫ p)_! Λ` only serves to show
+that `cl` is an epimorphism. In `..._of_gysin` no composition isomorphism
+`R(s ≫ p)_! ≅ Rs_! ⋙ Rp_!` enters: the fundamental class is `Rp_!(g)` preceded by such an
+isomorphism, which cancels from both sides.
 -/
 
 @[expose] public section
@@ -77,9 +84,7 @@ class.** Let `cl` be the fundamental class of the zero section of `p : 𝔸¹_Y 
 (`AlgebraicGeometry.Etale.canonicalSmoothPurityIso`) is the negative of the trace map `Tr_p`
 (`AlgebraicGeometry.Etale.affineLineTrace`). Then the smooth trace of the standard purity
 isomorphism (`AlgebraicGeometry.Etale.standardSmoothPurityIso`) is the trace map:
-`ε_p ∘ Rp_!(γ^std_p) = Tr_p`.
-
-The identification `ψ : Λ_Y ≅ R(s ≫ p)_! Λ` only serves to show that `cl` is an epimorphism. -/
+`ε_p ∘ Rp_!(γ^std_p) = Tr_p`. -/
 theorem smoothPurityTrace_standardSmoothPurityIso_affineLine_of_fundamentalClass
     (α : R(𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι
         {AffineSpace.coord Y (ULift.up 0)} ≫ (𝔸(ULift.{u} (Fin 1); Y) ↘ Y))_![ModuleCat.{u + 1} Λ] ≅
@@ -155,10 +160,7 @@ Let `g : Rs_! Λ_{V(t)} ⟶ Λ_{𝔸¹}(1)[2]` be the Gysin map of the zero sect
 `pur_s` (`AlgebraicGeometry.Etale.affineLineOrientation`) followed by the counit of
 `Rs_! ⊣ Rs^!`. If on `Rp_!(g)` the smooth trace of the canonical purity isomorphism is the
 negative of the trace map `Tr_p` (`AlgebraicGeometry.Etale.affineLineTrace`), then
-`ε_p ∘ Rp_!(γ^std_p) = Tr_p`.
-
-No composition isomorphism `R(s ≫ p)_! ≅ Rs_! ⋙ Rp_!` enters: the fundamental class is `Rp_!(g)`
-preceded by such an isomorphism, which cancels from both sides. -/
+`ε_p ∘ Rp_!(γ^std_p) = Tr_p`. -/
 theorem smoothPurityTrace_standardSmoothPurityIso_affineLine_of_gysin
     (h : (R(𝔸(ULift.{u} (Fin 1); Y) ↘ Y)_![ModuleCat.{u + 1} Λ]).map
         ((R(𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι

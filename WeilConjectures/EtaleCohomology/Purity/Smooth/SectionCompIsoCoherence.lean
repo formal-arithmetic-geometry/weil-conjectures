@@ -10,6 +10,7 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.IdentitySquareBaseCh
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.NestedSectionForgetSupports
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.Trace
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangeIsoMate
+public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekIsoOfIsoBaseChange
 public import WeilConjectures.SixFunctors.Etale.Derived.WeilOperations
 
 /-!
@@ -97,27 +98,6 @@ lemma rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_inv_transpose {V B : 
     (rightDerivedLowerShriekCompIsoOfEq Λ s g (𝟙 B) hs)
     (rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) B) (constantComplex Λ B)
 
-
-
-section Identity
-
-variable {X : Scheme.{u}}
-
-omit [Finite Λ] in
-/-- The unit of `L(𝟙)^* ⊣ R(𝟙)_*`, followed by `R(𝟙)_* ≅ 𝟭`, is the inverse of `L(𝟙)^* ≅ 𝟭`. -/
-lemma derivedUpperStarLowerStarAdjunction_id_unit_app_comp
-    (K : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
-    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝟙 X)).unit.app K ≫
-        (rightDerivedLowerStarIdNatIso Λ X).hom.app ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K) =
-      (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).inv.app K := by
-  have hn := (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).hom.naturality
-    ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝟙 X)).unit.app K)
-  simp only [Functor.id_map] at hn
-  rw [← cancel_epi ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).hom.app K),
-    Iso.hom_inv_id_app, ← reassoc_of% hn, ← derivedUpperStarLowerStarAdjunction_id_counit_app]
-  exact (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝟙 X)).left_triangle_components K
-
-end Identity
 section Retraction
 
 variable {V X Y : Scheme.{u}} (s : V ⟶ X) (g : X ⟶ V) (p : X ⟶ Y) (hs : s ≫ g = 𝟙 V)
@@ -209,7 +189,7 @@ lemma rightDerivedLowerShriekCompIsoOfEq_hom_app_comp_map_map_leftDerivedUpperSt
     rw [← cancel_epi ((rightDerivedLowerShriekCompIso Λ (𝟙 X) p).hom.app _), Iso.hom_inv_id_app,
       reassoc_of% hid]
     exact (Iso.hom_inv_id_app _ _).symm
-  have hu := derivedUpperStarLowerStarAdjunction_id_unit_app_comp Λ K
+  have hu := derivedUpperStarLowerStarAdjunction_id_unit_app_comp Λ X K
   have hc₁ := (rightDerivedLowerShriekCongrIso Λ hg.symm).hom.naturality
     ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).inv.app K)
   have hc₂ := (rightDerivedLowerShriekCompIso Λ g (s ≫ p)).hom.naturality

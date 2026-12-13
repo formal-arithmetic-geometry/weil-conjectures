@@ -44,9 +44,13 @@ to `σ^* h`, whose trace is therefore `1`.
   the point `0` to `σ^*(-h)`.
 - `comp_counit_eq_lineSwap_projectiveLineHyperplaneClassAux`: a class with supports on the zero
   section of the standard chart `j : 𝔸¹_S ⟶ ℙ¹_S` which restricts along `j` to the Kummer boundary
-  `∂κ(t)` of the coordinate forgets supports to `σ^*(-h)`. Indeed `j` is the chart at infinity
-  followed by `σ` (`AlgebraicGeometry.ProjectiveSpace.toRelativeProjectiveSpace_eq`), and classes
-  supported on the zero section are determined by their restriction to `j`.
+  `∂κ(t)` of the coordinate forgets supports to `σ^*(-h)`.
+
+## Implementation details
+
+For `comp_counit_eq_lineSwap_projectiveLineHyperplaneClassAux`: `j` is the chart at infinity
+followed by `σ` (`AlgebraicGeometry.ProjectiveSpace.toRelativeProjectiveSpace_eq`), and classes
+supported on the zero section are determined by their restriction to `j`.
 -/
 
 @[expose] public section

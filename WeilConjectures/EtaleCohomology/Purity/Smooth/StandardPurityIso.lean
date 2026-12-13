@@ -32,8 +32,7 @@ projective line (`AlgebraicGeometry.Etale.affineLineTrace`), whereas the canonic
 `-Tr_p`.
 
 The standard purity isomorphism inherits the compatibilities of the canonical one: with base
-change, with composition (the signs `(-1)^d` and `(-1)^e` multiply to `(-1)^(d + e)`) and with
-change of coefficients.
+change, with composition and with change of coefficients.
 
 ## Main definitions
 
@@ -194,8 +193,7 @@ For `K ∈ D(Z_ét, Λ)`,
 
 after the identification `L(f ≫ g)^* K(d + e)[2d + 2e] ≅ Lf^*(Lg^* K(e)[2e])(d)[2d]`
 (`AlgebraicGeometry.Etale.twistShiftCompIso`), where `c_{g,f}⁻¹ : Rf^! Rg^! ≅ R(f ≫ g)^!` is the
-composition isomorphism conjugate to `R(f ≫ g)_! ≅ Rf_! ⋙ Rg_!`. The sign `(-1)^(d + e)` of
-`γ^std_{f ≫ g}` is the product of the signs `(-1)^d` and `(-1)^e`. -/
+composition isomorphism conjugate to `R(f ≫ g)_! ≅ Rf_! ⋙ Rg_!`. -/
 theorem standardSmoothPurityIso_hom_app_comp
     (K : _root_.DerivedCategory (Sheaf Z.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
     (standardSmoothPurityIso Λ (f ≫ g) (d + e) aZ).hom.app K =
