@@ -73,7 +73,7 @@ lemma ModuleCat.ExtendScalars.equivFinsuppOfBasisLeft_smul (s : S)
       ∑ k, b.repr (s * ModuleCat.restrictScalarsSelfVal φ (b k)) m •
         TensorProduct.equivFinsuppOfBasisLeft b y k := by
   conv_lhs => rw [← sum_basis_tmul_equivFinsuppOfBasisLeft φ b y, Finset.smul_sum]
-  simp only [map_sum, Finsupp.coe_finsetSum, Finset.sum_apply]
+  simp only [map_sum, FunLike.coe_sum, Finset.sum_apply]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   exact TensorProduct.equivFinsuppOfBasisLeft_apply_tmul_apply b _ _ m
 
@@ -106,8 +106,8 @@ lemma ModuleCat.ExtendScalars.isIso_biproductDesc_unit_comp_map_smul (M : Module
               r • Finsupp.single k 1 := by
             change b.repr (r • b k) = _
             rw [map_smul, Module.Basis.repr_self]
-          simp only [e, Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one,
-            mul_zero, ite_smul, zero_smul, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
+          simp only [e, smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one,
+            mul_zero, ite_smul, zero_smul, Finset.sum_ite_eq, Finset.mem_univ, ite_true,
             RingHom.id_apply] }
   refine ⟨biproduct.lift coord, ?_, ?_⟩
   · apply biproduct.hom_ext'
@@ -124,7 +124,7 @@ lemma ModuleCat.ExtendScalars.isIso_biproductDesc_unit_comp_map_smul (M : Module
     by_cases h : j = k
     · subst h
       simp
-    · simp [h]
+    · simp [h, Ne.symm h]
   · rw [biproduct.lift_desc]
     ext y
     conv_rhs => rw [← ModuleCat.ExtendScalars.sum_basis_tmul_equivFinsuppOfBasisLeft φ b y]
@@ -160,8 +160,8 @@ theorem HasLocallyTrivialRelations.comp_extendScalars {P : Cᵒᵖ ⥤ ModuleCat
   have hE : ∀ lm, ∑ jk, E lm jk • c jk = 0 := by
     intro ⟨l, m⟩
     have h := congrArg (fun x ↦ TensorProduct.equivFinsuppOfBasisLeft b x m) (he l)
-    simp only [map_sum, map_zero, Finsupp.coe_finsetSum, Finset.sum_apply,
-      Finsupp.coe_zero, Pi.zero_apply] at h
+    simp only [map_sum, map_zero, FunLike.coe_sum, Finset.sum_apply,
+      FunLike.coe_zero, Pi.zero_apply] at h
     rw [← h, Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     exact (ModuleCat.ExtendScalars.equivFinsuppOfBasisLeft_smul φ b (e l j) (y j) m).symm
@@ -175,9 +175,9 @@ theorem HasLocallyTrivialRelations.comp_extendScalars {P : Cᵒᵖ ⥤ ModuleCat
     ext m
     have h := congr_fun (congr_fun hEB (l, m)) p
     simp only [Matrix.mul_apply, Matrix.zero_apply, Fintype.sum_prod_type] at h ⊢
-    rw [map_zero, Finsupp.zero_apply, ← h, map_sum, Finsupp.finsetSum_apply]
+    rw [map_zero, zero_apply, ← h, map_sum, sum_apply]
     refine Finset.sum_congr rfl fun x _ ↦ ?_
-    rw [Finset.mul_sum, map_sum, Finsupp.finsetSum_apply]
+    rw [Finset.mul_sum, map_sum, sum_apply]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     have e₁ : e l x * (φ (B (x, k) p) * ModuleCat.restrictScalarsSelfVal φ (b k)) =
         ModuleCat.restrictScalarsSelfVal φ
@@ -185,19 +185,19 @@ theorem HasLocallyTrivialRelations.comp_extendScalars {P : Cᵒᵖ ⥤ ModuleCat
             (e l x * ModuleCat.restrictScalarsSelfVal φ (b k))) := by
       change _ = φ (B (x, k) p) * (e l x * _)
       ring
-    rw [e₁, map_smul, Finsupp.smul_apply, smul_eq_mul, mul_comm]
+    rw [e₁, map_smul, smul_apply, smul_eq_mul, mul_comm]
   · apply (TensorProduct.equivFinsuppOfBasisLeft b).injective
     ext k'
     have hy := ModuleCat.ExtendScalars.sum_basis_tmul_equivFinsuppOfBasisLeft φ b (y j)
     conv_lhs => rw [← hy]
     simp only [Functor.comp_map, map_sum,
-      Finsupp.coe_finsetSum, Finset.sum_apply]
+      FunLike.coe_sum, Finset.sum_apply]
     trans ∑ c, b.repr (b c) k' • P.map f.op (TensorProduct.equivFinsuppOfBasisLeft b (y j) c)
     · exact Finset.sum_congr rfl fun c _ ↦
         TensorProduct.equivFinsuppOfBasisLeft_apply_tmul_apply b _ _ k'
     trans ∑ p, B (j, k') p • z p
     · simp only [Module.Basis.repr_self, Finsupp.single_apply, ite_smul, one_smul, zero_smul,
-        Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+        Finset.sum_ite_eq, Finset.mem_univ, ite_true]
       exact hz (j, k')
     · refine Finset.sum_congr rfl fun p _ ↦ ?_
       have h₁ := TensorProduct.equivFinsuppOfBasisLeft_apply_tmul_apply b

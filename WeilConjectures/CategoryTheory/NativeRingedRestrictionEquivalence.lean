@@ -37,11 +37,11 @@ def standardModulesEquivalence :
     ⟨Functor.whiskerRight (NatTrans.op e.unitInv) S.obj⟩
   let ψ : S' ⟶ (e.inverse.sheafPushforwardContinuous RingCat K J).obj S := 𝟙 _
   exact (SheafOfModules.pushforwardPushforwardEquivalence.{max c d vc vd r} e φ ψ
-    (NatTrans.ext (funext fun U ↦ by
+    (Sheaf.hom_ext <| NatTrans.ext (funext fun U ↦ by
       change S.obj.map (e.inverse.map (e.counit.app U.unop)).op =
         S.obj.map (e.unitInv.app (e.inverse.obj U.unop)).op
       rw [e.unitInv_app_inverse]))
-    (NatTrans.ext (funext fun U ↦ by
+    (Sheaf.hom_ext <| NatTrans.ext (funext fun U ↦ by
       change S.obj.map (e.unitInv.app U.unop).op ≫
         (𝟙 _ ≫ S.obj.map (e.unit.app U.unop).op) = 𝟙 _
       rw [Category.id_comp, ← S.obj.map_comp, ← op_comp, e.unitIso.hom_inv_id_app]

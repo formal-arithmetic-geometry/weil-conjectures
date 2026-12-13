@@ -181,7 +181,8 @@ lemma irrelevant_le :
     HomogeneousIdeal.irrelevant ℬ ≤ (HomogeneousIdeal.irrelevant 𝒜).map φ := by
   rw [HomogeneousIdeal.irrelevant_le]
   intro i hi b hb
-  change b ∈ (HomogeneousIdeal.irrelevant 𝒜).toIdeal.map φ
+  change b ∈ ((HomogeneousIdeal.irrelevant 𝒜).map φ).toIdeal
+  rw [HomogeneousIdeal.toIdeal_map]
   have key : Submodule.span S (φ '' (𝒜 i : Set A)) ≤
       ((HomogeneousIdeal.irrelevant 𝒜).toIdeal.map φ).restrictScalars S := by
     rw [Submodule.span_le]

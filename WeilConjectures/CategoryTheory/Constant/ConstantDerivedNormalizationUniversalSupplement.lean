@@ -51,14 +51,28 @@ private theorem ringRestriction_equivalence : (ringRestriction J R).IsEquivalenc
     (J := J) (K := J) eC c.hom c.inv
     (by
       ext U x
-      dsimp [eC, Equivalence.refl]
-      simp only [CategoryTheory.Functor.map_id]
-      exact congrArg (fun f ↦ f.hom.app U x) c.inv_hom_id.symm)
+      simp only [eC, Equivalence.refl_inverse, Equivalence.refl_functor,
+        ObjectProperty.FullSubcategory.comp_hom, SheafOfModules.pushforwardIdHom_hom,
+        Functor.sheafPushforwardContinuousNatTrans_app_hom, ObjectProperty.ι_obj,
+        NatTrans.comp_app, PresheafOfModules.pushforwardIdHom_app, Functor.whiskerRight_app,
+        Functor.op_obj, Functor.id_obj, Opposite.op_unop, Functor.comp_obj, NatTrans.op_app,
+        Category.id_comp, SheafOfModules.pushforwardCompHom_hom,
+        PresheafOfModules.pushforwardCompHom_app, RingCat.hom_comp, RingHom.coe_comp,
+        Function.comp_apply]
+      exact (ConcreteCategory.congr_hom (CategoryTheory.Functor.map_id _ _) x).trans
+        (congrArg (fun f ↦ f.hom.app U x) c.inv_hom_id).symm)
     (by
       ext U x
-      dsimp [eC, Equivalence.refl]
-      simp only [CategoryTheory.Functor.map_id]
-      exact congrArg (fun f ↦ f.hom.app U x) c.hom_inv_id)
+      simp only [eC, Equivalence.refl_functor, Equivalence.refl_inverse,
+        ObjectProperty.FullSubcategory.comp_hom, SheafOfModules.pushforwardCompHom_hom,
+        ObjectProperty.ι_obj, Functor.sheafPushforwardContinuousNatTrans_app_hom,
+        NatTrans.comp_app, PresheafOfModules.pushforwardCompHom_app, Functor.comp_obj,
+        Functor.op_obj, Functor.id_obj, Opposite.op_unop, Functor.whiskerRight_app,
+        NatTrans.op_app, Category.assoc, RingCat.hom_comp, RingHom.coe_comp, Function.comp_apply,
+        SheafOfModules.pushforwardIdHom_hom, PresheafOfModules.pushforwardIdHom_app,
+        RingCat.hom_id]
+      exact (ConcreteCategory.congr_hom (CategoryTheory.Functor.map_id _ _) _).trans
+        (congrArg (fun f ↦ f.hom.app U x) c.hom_inv_id))
   exact e.isEquivalence_functor
 
 private instance : (ringRestriction J R).IsEquivalence := ringRestriction_equivalence J R

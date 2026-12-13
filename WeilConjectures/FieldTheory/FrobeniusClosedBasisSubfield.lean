@@ -119,6 +119,7 @@ theorem exists_eq_sum_pow_mul_pow_of_subfield {ℓ : Type u} [Field ℓ] (p : �
     exact hmemP.2 ⟨d, hkE d.property, congrArg Subtype.val hd⟩
   have hle {c : ℓ} (hc : c ∈ k⟮x⟯) : c ∈ P⟮x⟯ := by
     rw [← mem_toSubfield, adjoin_toSubfield] at hc
+    rw [← mem_toSubfield]
     refine Subfield.closure_le.2 ?_ hc
     rintro _ (⟨c, rfl⟩ | hy)
     · exact (P⟮x⟯).algebraMap_mem ⟨c, hkP c.property⟩
