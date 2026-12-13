@@ -7,7 +7,8 @@ module
 
 public import WeilConjectures.CategoryTheory.Adjunction.ConjugateCube
 public import WeilConjectures.CategoryTheory.Adjunction.MateCube
-public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryCube
+public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategorySquareCube
+public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategorySquareIsoSymm
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalOrientationReduction
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ComparisonUpperStar
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalarsQuotientMate
@@ -170,11 +171,13 @@ theorem derivedComparisonUpperStarUpperStarIso_inv_app_comp_restrictScalars_of_c
       (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology Z) φ).map
         ((derivedComparisonUpperStarUpperStarIso (ModuleCat.{u + 1} Λ') g).inv.app K) := by
   have key := Functor.mapDerivedCategorySquareIso_cube
-    (comparisonUpperStarUpperStarIso (ModuleCat.{u + 1} Λ) g)
-    (comparisonUpperStarUpperStarIso (ModuleCat.{u + 1} Λ') g)
+    (comparisonUpperStarUpperStarIso (ModuleCat.{u + 1} Λ) g).symm
     (asIso (restrictScalarsCompComparisonUpperStar φ Y))
     (asIso (restrictScalarsCompComparisonUpperStar φ Z))
-    (Etale.upperStarRestrictScalarsIso φ g) (upperStarRestrictScalarsIso φ g) h K
+    (comparisonUpperStarUpperStarIso (ModuleCat.{u + 1} Λ') g).symm
+    (Etale.upperStarRestrictScalarsIso φ g) (upperStarRestrictScalarsIso φ g)
+    (Iso.ext (NatTrans.ext (funext fun X ↦ by simpa using h X))) K
+  simp only [Functor.mapDerivedCategorySquareIso_symm, Iso.symm_hom] at key
   have hι := (leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} Λ) g).inv.naturality
     ((derivedRestrictScalarsCompComparisonUpperStarIso φ Y).hom.app K)
   have hε := (derivedRestrictScalarsCompComparisonUpperStarIso φ Z).hom.naturality

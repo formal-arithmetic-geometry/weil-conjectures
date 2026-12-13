@@ -7,7 +7,7 @@ module
 
 public import WeilConjectures.CategoryTheory.Adjunction.MateCube
 public import WeilConjectures.CategoryTheory.Adjunction.MateConjugateEquivalence
-public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryCube
+public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategorySquareCube
 public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategorySquareIsoSymm
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalarsQuotientPullback
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.ChangeOfRings
@@ -166,12 +166,13 @@ theorem leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso_hom_app_comp_
       (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology X) ρ.ulift).map
         ((leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso f T').hom.app K) := by
   have key := Functor.mapDerivedCategorySquareIso_cube
-    (upperStarFiniteCoefficientModEquivalenceIso f T).symm
-    (upperStarFiniteCoefficientModEquivalenceIso f T').symm
+    (upperStarFiniteCoefficientModEquivalenceIso f T)
     (finiteCoefficientModEquivalenceComapIso Y ρ) (finiteCoefficientModEquivalenceComapIso X ρ)
+    (upperStarFiniteCoefficientModEquivalenceIso f T')
     (CondensedRing.comapUpperStarIso (Profinite.continuousMapRingObjMap.{u}
       ρ continuous_of_discreteTopology) f).symm
-    (upperStarRestrictScalarsIso ρ.ulift f) h K
+    (upperStarRestrictScalarsIso ρ.ulift f)
+    (Iso.ext (NatTrans.ext (funext fun M ↦ by simpa using h M))) K
   simp only [Functor.mapDerivedCategorySquareIso_symm, Iso.symm_inv, Iso.symm_hom] at key
   rw [show Functor.mapDerivedCategorySquareIso (finiteCoefficientModEquivalenceComapIso Y ρ) =
       finiteCoefficientDerivedEquivalenceComapIso Y ρ from rfl,
