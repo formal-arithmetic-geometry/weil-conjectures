@@ -134,45 +134,51 @@ section Diagonal
 attribute [local instance] diagonalLine_invertible
 
 variable {S : Scheme.{u}} [IsNoetherian (diagonalSurface S)]
-  (Φ : W ≅ diagonalSurface S) (ψ : P ≅ ProjectiveLine S) (Δ : P ⟶ W)
-  (h : Δ ≫ Φ.hom = ψ.hom ≫ diagonalImmersion S)
+  (Φ : W ≅ diagonalSurface S) (Δ : P ⟶ W)
 
 /-- **A tower class of the diagonal, transported from `P ×_S P`.** Let `Φ : W ≅ P ×_S P` and
 `ψ : X ≅ P` be isomorphisms carrying `Δ : X ⟶ W` to the diagonal of `P = ProjectiveLine S`, and
-let `cW` be normalized Chern data on `W`. For identifications `θΦ` and `θψ` of the inverse images
-of the coefficient units along `Φ` and `ψ`, there are an identification `θ` of the inverse image
-along the diagonal and a class `δ : Δ_* O ⟶ L_W[2]` whose composite with the unit
-`O_W ⟶ Δ_* O` is the first Chern class of the pullback of `𝒪(Δ)` along `Φ`. -/
-theorem exists_transportClass_firstChern (hW : IsUnit (l : Γ(W, ⊤)))
+let `cW` be normalized Chern data on `W`. For every coefficient pullback `θ` along `Δ` there is a
+class `δ : Δ_* O ⟶ L_W[2]` whose composite with the unit `O_W ⟶ Δ_* O` of `θ` is the first Chern
+class of the pullback of `𝒪(Δ)` along `Φ`. -/
+theorem exists_transportClass_firstChern (ψ : P ≅ ProjectiveLine S)
+    (h : Δ ≫ Φ.hom = ψ.hom ≫ diagonalImmersion S) (hW : IsUnit (l : Γ(W, ⊤)))
     (hS : IsUnit (l : Γ(diagonalSurface S, ⊤))) (cW : Chern l E W) (hcW : cW.Normalized l E)
-    (θΦ : CoefficientPullback l E b Φ.hom (o.geometry Φ.hom))
-    (θψ : CoefficientPullback l E b ψ.hom (o.geometry ψ.hom)) :
-    ∃ (θ : CoefficientPullback l E b (diagonalImmersion S) (o.geometry (diagonalImmersion S)))
-      (δ : (SpTowerShriek.push l E b (o.geometry Δ)).obj (unit P (Arings l E P)) ⟶
-        (line l E cW)⟦(2 : ℤ)⟧),
-      (SpTowerShriek.adjunction l E b (o.geometry Δ)).homEquiv _ _
-          (transportUnitIso l E b o Φ ψ Δ (diagonalImmersion S) h (θΦ.derivedIso l E)
-            (θψ.derivedIso l E) (θ.derivedIso l E)).hom ≫ δ =
-        firstChern l E cW (Scheme.Pic.ofIsInvertible
-          ((Scheme.Modules.pullback Φ.hom).obj (diagonalLine S))) := by
+    (θ : CoefficientPullback l E b Δ (o.geometry Δ)) :
+    ∃ δ : (SpTowerShriek.push l E b (o.geometry Δ)).obj (unit P (Arings l E P)) ⟶
+        (line l E cW)⟦(2 : ℤ)⟧,
+      unitArrow l E θ ≫ δ = firstChern l E cW (Scheme.Pic.ofIsInvertible
+        ((Scheme.Modules.pullback Φ.hom).obj (diagonalLine S))) := by
   obtain ⟨c, hc, -, -⟩ := exists_chern_twisting l E (diagonalSurface S) hS
-  obtain ⟨θ⟩ := nonempty_coefficientPullback l E (o.geometry (diagonalImmersion S))
-  let D := Diagonal.ofCoefficientPullback c hc θ
+  obtain ⟨θ'⟩ := nonempty_coefficientPullback l E (o.geometry (diagonalImmersion S))
+  obtain ⟨θΦ⟩ := nonempty_coefficientPullback l E (o.geometry Φ.hom)
+  obtain ⟨θψ⟩ := nonempty_coefficientPullback l E (o.geometry ψ.hom)
+  let D := Diagonal.ofCoefficientPullback c hc θ'
   obtain ⟨k⟩ := nonempty_tensorPullback l E (o.geometry Φ.hom)
   obtain ⟨p⟩ := linePullback_nonempty l E Φ.hom (o.geometry Φ.hom) θΦ k hS c cW hc hcW
-  have hD : unitArrow l E θ ≫ diagonalArrow l E c D.sourceIso = firstChern l E c (diagonalPic S) :=
+  have hD : unitArrow l E θ' ≫ diagonalArrow l E c D.sourceIso =
+      firstChern l E c (diagonalPic S) :=
     D.chern_normalization
   have hP := tower_firstChern_pullback l E Φ.hom hW hS b (o.geometry Φ.hom) c cW hc hcW θΦ p
     (diagonalLine S)
-  refine ⟨θ, transportClass l E b o Φ ψ Δ (diagonalImmersion S) h (θψ.derivedIso l E)
+  let e := transportUnitIso l E b o Φ ψ Δ (diagonalImmersion S) h (θΦ.derivedIso l E)
+    (θψ.derivedIso l E) (θ'.derivedIso l E)
+  let δ₀ := transportClass l E b o Φ ψ Δ (diagonalImmersion S) h (θψ.derivedIso l E)
       (diagonalArrow l E c D.sourceIso) ≫
     ((SpTowerShriek.pull l E b (o.geometry Φ.hom)).commShiftIso (2 : ℤ)).hom.app (line l E c) ≫
-    ((p.derivedIso l E).hom)⟦(2 : ℤ)⟧', ?_⟩
-  rw [← Category.assoc, homEquiv_comp_transportClass,
-    show (SpTowerShriek.adjunction l E b (o.geometry (diagonalImmersion S))).homEquiv _ _
-      (θ.derivedIso l E).hom = unitArrow l E θ from Adjunction.homEquiv_unit _ _ _ _, hD,
-    Category.assoc]
-  exact (Iso.inv_comp_eq _).2 hP
+    ((p.derivedIso l E).hom)⟦(2 : ℤ)⟧'
+  have h₀ : (SpTowerShriek.adjunction l E b (o.geometry Δ)).homEquiv _ _ e.hom ≫ δ₀ =
+      firstChern l E cW (Scheme.Pic.ofIsInvertible
+        ((Scheme.Modules.pullback Φ.hom).obj (diagonalLine S))) := by
+    rw [← Category.assoc, homEquiv_comp_transportClass,
+      show (SpTowerShriek.adjunction l E b (o.geometry (diagonalImmersion S))).homEquiv _ _
+        (θ'.derivedIso l E).hom = unitArrow l E θ' from Adjunction.homEquiv_unit _ _ _ _, hD,
+      Category.assoc]
+    exact (Iso.inv_comp_eq _).2 hP
+  refine ⟨(SpTowerShriek.push l E b (o.geometry Δ)).map ((θ.derivedIso l E).inv ≫ e.hom) ≫ δ₀,
+    ?_⟩
+  rw [← h₀, Adjunction.homEquiv_unit, unitArrow, Category.assoc, ← Functor.map_comp_assoc,
+    Iso.hom_inv_id_assoc, Category.assoc]
 
 end Diagonal
 

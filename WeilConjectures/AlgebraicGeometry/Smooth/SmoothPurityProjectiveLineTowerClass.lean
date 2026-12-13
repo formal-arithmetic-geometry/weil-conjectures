@@ -80,9 +80,9 @@ attribute [local instance] diagonalLine_invertible in
 /-- **The tower data of the diagonal of the projective line.** Let `c` be normalized Chern data
 with a twisting `t` on `P = ℙ¹_S`. There are normalized Chern data `cW` with a twisting `tW` on
 `W = P ×_S P`, pullbacks `p` and `v` of the Tate lines and of the twistings along `a : W ⟶ P`, a
-presentation `ψ : P ≅ ProjectiveLine S`, identifications of the inverse images of the coefficient
-units, and a class `δ : Δ_* O ⟶ L_W[2]` whose composite with the unit `O_W ⟶ Δ_* O` is the first
-Chern class of the pullback of `𝒪(Δ)`. -/
+presentation `ψ : P ≅ ProjectiveLine S`, and for every coefficient pullback `θ` along `Δ` a class
+`δ : Δ_* O ⟶ L_W[2]` whose composite with the unit `O_W ⟶ Δ_* O` of `θ` is the first Chern class
+of the pullback of `𝒪(Δ)`. -/
 theorem exists_towerClassData_projectiveLine (k : Type u) [Field k] [NeZero (l : k)]
     (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
     [S.Over (Spec (.of k))] [LocallyOfFiniteType (S ↘ Spec (.of k))]
@@ -95,17 +95,11 @@ theorem exists_towerClassData_projectiveLine (k : Type u) [Field k] [NeZero (l :
         (o.geometry (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))) c cW)
       (_ : PositivePullback l E (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
         (o.geometry (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))) t tW p)
-      (ψ : 𝐏 ≅ ProjectiveLine S) (hψ : ψ.hom ≫ (ProjectiveLine S ↘ S) = 𝐏 ↘ S)
-      (θΦ : CoefficientPullback l E b (projectiveLineFibreSquareIso S ψ hψ).hom
-        (o.geometry (projectiveLineFibreSquareIso S ψ hψ).hom))
-      (θψ : CoefficientPullback l E b ψ.hom (o.geometry ψ.hom))
-      (θ : CoefficientPullback l E b (diagonalImmersion S) (o.geometry (diagonalImmersion S)))
-      (δ : (SpTowerShriek.push l E b (o.geometry (𝐜).selfGraph)).obj (unit 𝐏 (Arings l E 𝐏)) ⟶
-        (line l E cW)⟦(2 : ℤ)⟧),
-      (SpTowerShriek.adjunction l E b (o.geometry (𝐜).selfGraph)).homEquiv _ _
-          (transportUnitIso l E b o (projectiveLineFibreSquareIso S ψ hψ) ψ (𝐜).selfGraph
-            (diagonalImmersion S) (selfGraph_comp_projectiveLineFibreSquareIso_hom S ψ hψ)
-            (θΦ.derivedIso l E) (θψ.derivedIso l E) (θ.derivedIso l E)).hom ≫ δ =
+      (ψ : 𝐏 ≅ ProjectiveLine S) (hψ : ψ.hom ≫ (ProjectiveLine S ↘ S) = 𝐏 ↘ S),
+      ∀ θ : CoefficientPullback l E b (𝐜).selfGraph (o.geometry (𝐜).selfGraph),
+      ∃ δ : (SpTowerShriek.push l E b (o.geometry (𝐜).selfGraph)).obj (unit 𝐏 (Arings l E 𝐏)) ⟶
+        (line l E cW)⟦(2 : ℤ)⟧,
+      unitArrow l E θ ≫ δ =
         firstChern l E cW (Scheme.Pic.ofIsInvertible
           ((Scheme.Modules.pullback (projectiveLineFibreSquareIso S ψ hψ).hom).obj
             (diagonalLine S))) := by
@@ -131,12 +125,8 @@ theorem exists_towerClassData_projectiveLine (k : Type u) [Field k] [NeZero (l :
   obtain ⟨ka⟩ := nonempty_tensorPullback l E (o.geometry (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))
   obtain ⟨p⟩ := linePullback_nonempty l E _ _ qa ka hP c cW hc hcW
   obtain ⟨v⟩ := DiagonalTrace.positivePullback_nonempty l E _ ka t tW p
-  obtain ⟨θΦ⟩ := nonempty_coefficientPullback l E
-    (o.geometry (projectiveLineFibreSquareIso S ψ hψ).hom)
-  obtain ⟨θψ⟩ := nonempty_coefficientPullback l E (o.geometry ψ.hom)
-  obtain ⟨θ, δ, hδ⟩ := exists_transportClass_firstChern l E b o
-    (projectiveLineFibreSquareIso S ψ hψ) ψ (𝐜).selfGraph
-    (selfGraph_comp_projectiveLineFibreSquareIso_hom S ψ hψ) hW hD cW hcW θΦ θψ
-  exact ⟨cW, hcW, hfW, tW, p, v, ψ, hψ, θΦ, θψ, θ, δ, hδ⟩
+  exact ⟨cW, hcW, hfW, tW, p, v, ψ, hψ, fun θ ↦ exists_transportClass_firstChern l E b o
+    (projectiveLineFibreSquareIso S ψ hψ) (𝐜).selfGraph ψ
+    (selfGraph_comp_projectiveLineFibreSquareIso_hom S ψ hψ) hW hD cW hcW θ⟩
 
 end AlgebraicGeometry.ProEtale.SpTowerCalculus
