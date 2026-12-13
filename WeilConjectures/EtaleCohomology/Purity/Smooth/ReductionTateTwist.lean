@@ -6,8 +6,8 @@ Authors: Claude
 module
 
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateShiftData
-public import WeilConjectures.EtaleCohomology.Purity.Smooth.TensorInverseZPowMap
 public import WeilConjectures.EtaleCohomology.TateTwist.KummerLevelIndependence
+public import WeilConjectures.EtaleCohomology.TateTwist.SheafProduct
 public import WeilConjectures.TateTwist.EtaleTateSheafPow
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.SingleFlat
 
@@ -120,6 +120,50 @@ noncomputable def sheafExtendScalarsTateTwistSheafIso (m : ℤ) :
     (toInvertibleExponentBase (Λ := Λ') X)^*[ModuleCat.{u + 1} Λ']
   (tateSheafTensorInverse Λ).zpowMapIso e' _ (sheafExtendScalarsUpperStarTateSheafIso ρ X) m ≪≫
     ((tateSheafTensorInverse Λ').zpowMapIso e' _ (Iso.refl _) m).symm
+
+open Functor.LaxMonoidal Functor.OplaxMonoidal in
+/-- **The extension of scalars of the Tate sheaves is compatible with their products**:
+`Λ' ⊗_Λ Λ_X(m) ≅ Λ'_X(m)` (`AlgebraicGeometry.Etale.sheafExtendScalarsTateTwistSheafIso`) carries
+`Λ_X(a) ⊗ Λ_X(b) ≅ Λ_X(a + b)` to `Λ'_X(a) ⊗ Λ'_X(b) ≅ Λ'_X(a + b)`. Both identifications
+defining it are compatible with the products of the integer tensor powers, the tensor inverses
+of the Tate sheaves being coherent. -/
+theorem map_tateTwistSheafAddIso_hom_comp_sheafExtendScalarsTateTwistSheafIso_hom (a b : ℤ) :
+    (Sheaf.extendScalars X.smallEtaleTopology ρ).map (tateTwistSheafAddIso Λ X a b).hom ≫
+        (sheafExtendScalarsTateTwistSheafIso ρ X (a + b)).hom =
+      δ _ _ _ ≫ ((sheafExtendScalarsTateTwistSheafIso ρ X a).hom ⊗ₘ
+        (sheafExtendScalarsTateTwistSheafIso ρ X b).hom) ≫ (tateTwistSheafAddIso Λ' X a b).hom := by
+  have h₁ := TensorInverse.map_addIso_hom_comp_zpowMapIso_hom (coherent_tateSheafTensorInverse Λ)
+    ((tateSheafTensorInverse Λ').map (toInvertibleExponentBase (Λ := Λ') X)^*[ModuleCat.{u + 1} Λ'])
+    _ (sheafExtendScalarsUpperStarTateSheafIso ρ X) a b (a + b) rfl
+  have h₂ := TensorInverse.map_addIso_hom_comp_zpowMapIso_hom (coherent_tateSheafTensorInverse Λ')
+    ((tateSheafTensorInverse Λ').map (toInvertibleExponentBase (Λ := Λ') X)^*[ModuleCat.{u + 1} Λ'])
+    _ (Iso.refl _) a b (a + b) rfl
+  rw [Functor.OplaxMonoidal.comp_δ (toInvertibleExponentBase (Λ := Λ) X)^*[ModuleCat.{u + 1} Λ]
+    (Sheaf.extendScalars X.smallEtaleTopology ρ)] at h₁
+  have h₂' : (((tateSheafTensorInverse Λ').map
+      (toInvertibleExponentBase (Λ := Λ') X)^*[ModuleCat.{u + 1} Λ']).addIso a b (a + b) rfl).hom ≫
+      ((tateSheafTensorInverse Λ').zpowMapIso ((tateSheafTensorInverse Λ').map
+        (toInvertibleExponentBase (Λ := Λ') X)^*[ModuleCat.{u + 1} Λ']) _ (Iso.refl _)
+          (a + b)).inv =
+      (((tateSheafTensorInverse Λ').zpowMapIso ((tateSheafTensorInverse Λ').map
+        (toInvertibleExponentBase (Λ := Λ') X)^*[ModuleCat.{u + 1} Λ']) _ (Iso.refl _) a).inv ⊗ₘ
+        ((tateSheafTensorInverse Λ').zpowMapIso ((tateSheafTensorInverse Λ').map
+        (toInvertibleExponentBase (Λ := Λ') X)^*[ModuleCat.{u + 1} Λ']) _ (Iso.refl _) b).inv) ≫
+        μ _ _ _ ≫ (toInvertibleExponentBase (Λ := Λ') X)^*[ModuleCat.{u + 1} Λ'].map
+          ((tateSheafTensorInverse Λ').addIso a b (a + b) rfl).hom := by
+    rw [Iso.comp_inv_eq, Category.assoc, Category.assoc, h₂]
+    simp
+  simp only [sheafExtendScalarsTateTwistSheafIso, tateTwistSheafAddIso, Iso.trans_hom,
+    Iso.symm_hom, Functor.mapIso_hom, Functor.Monoidal.μIso_hom, Functor.map_comp, Category.assoc]
+  dsimp only [tateTwistSheaf]
+  rw [← Functor.comp_map (toInvertibleExponentBase (Λ := Λ) X)^*[ModuleCat.{u + 1} Λ]
+    (Sheaf.extendScalars X.smallEtaleTopology ρ)]
+  have h₁' := h₁ =≫ ((tateSheafTensorInverse Λ').zpowMapIso ((tateSheafTensorInverse Λ').map
+    (toInvertibleExponentBase (Λ := Λ') X)^*[ModuleCat.{u + 1} Λ']) _ (Iso.refl _) (a + b)).inv
+  simp only [Category.assoc] at h₁'
+  rw [h₁', h₂', ← Functor.map_comp_assoc, Functor.Monoidal.μ_δ,
+    CategoryTheory.Functor.map_id, Category.id_comp, tensorHom_comp_tensorHom_assoc]
+
 
 end Sheaf
 

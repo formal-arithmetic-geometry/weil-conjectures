@@ -307,4 +307,83 @@ theorem map_addIso_hom_comp_zpowMapIso_hom (a b c : ℤ) (hc : a + b = c) :
 
 end ZPowMap
 
+/-! ### Coherence from a faithful braided functor trivialising `L` -/
+
+section Detect
+
+open Functor.LaxMonoidal Functor.OplaxMonoidal
+
+/-- A tensor inverse of `L` is coherent if it is coherent as a tensor inverse of an object
+isomorphic to `L`. -/
+lemma Coherent.of_ofIso {L L' : C} {e : TensorInverse L} (h : L ≅ L') (he : (e.ofIso h).Coherent) :
+    e.Coherent := by
+  have : (α_ L e.obj L).hom ≫ L ◁ (e.obj ◁ h.symm.inv ≫ e.obj ◁ h.inv ≫ e.leftIso.hom) ≫
+      (ρ_ L).hom = (h.symm.inv ▷ e.obj ≫ h.inv ▷ e.obj ≫ e.rightIso.hom) ▷ L ≫ (λ_ L).hom :=
+    he.ofIso h.symm
+  simpa [Coherent] using this
+
+/-- The image of a tensor inverse under a strong monoidal functor `F` is coherent if and only if
+`F` identifies the two sides of the triangle identity. -/
+lemma coherent_map_iff {L : C} (e : TensorInverse L) (F : C ⥤ D) [F.Monoidal] :
+    (e.map F).Coherent ↔ F.map ((α_ L e.obj L).hom ≫ L ◁ e.leftIso.hom ≫ (ρ_ L).hom) =
+      F.map (e.rightIso.hom ▷ L ≫ (λ_ L).hom) := by
+  simp only [F.map_comp, Functor.Monoidal.map_associator, Functor.Monoidal.map_whiskerLeft,
+    Functor.Monoidal.map_whiskerRight, Functor.Monoidal.map_leftUnitor,
+    Functor.Monoidal.map_rightUnitor, Category.assoc, Functor.Monoidal.μ_δ_assoc]
+  simp only [Coherent, TensorInverse.map, Iso.trans_hom, Functor.Monoidal.μIso_hom,
+    Functor.mapIso_hom, Iso.symm_hom, Functor.Monoidal.εIso_inv, MonoidalCategory.whiskerLeft_comp,
+    comp_whiskerRight, Category.assoc]
+  rw [← cancel_epi (δ F (L ⊗ e.obj) L ≫ δ F L e.obj ▷ F.obj L)]
+  simp only [Category.assoc, ← comp_whiskerRight_assoc, Functor.Monoidal.δ_μ_assoc]
+
+/-- A faithful strong monoidal functor reflects coherence. -/
+lemma Coherent.of_map {L : C} {e : TensorInverse L} (F : C ⥤ D) [F.Monoidal] [F.Faithful]
+    (he : (e.map F).Coherent) : e.Coherent :=
+  F.map_injective ((coherent_map_iff e F).1 he)
+
+section Braided
+
+variable [BraidedCategory C] [BraidedCategory D]
+
+/-- A tensor inverse of the unit whose left identification is the braiding followed by the right
+identification is coherent. -/
+lemma coherent_of_leftIso_hom_eq_of_unit {e : TensorInverse (𝟙_ C)}
+    (hl : e.leftIso.hom = (β_ e.obj (𝟙_ C)).hom ≫ e.rightIso.hom) : e.Coherent := by
+  unfold Coherent
+  rw [hl, braiding_tensorUnit_right, ← unitors_equal]
+  simp only [MonoidalCategory.whiskerLeft_comp, Category.assoc, leftUnitor_naturality]
+  rw [unitors_equal, rightUnitor_naturality]
+  have : (α_ (𝟙_ C) e.obj (𝟙_ C)).hom ≫ 𝟙_ C ◁ (ρ_ e.obj).hom ≫ 𝟙_ C ◁ (λ_ e.obj).inv ≫
+      (λ_ (𝟙_ C ⊗ e.obj)).hom = (ρ_ (𝟙_ C ⊗ e.obj)).hom := by monoidal
+  rw [reassoc_of% this]
+
+/-- Transporting a tensor inverse along `L ≅ L'` preserves the property that its left
+identification is the braiding followed by the right identification. -/
+lemma leftIso_ofIso_hom_eq {L L' : C} {e : TensorInverse L} (h : L ≅ L')
+    (hl : e.leftIso.hom = (β_ e.obj L).hom ≫ e.rightIso.hom) :
+    (e.ofIso h).leftIso.hom = (β_ e.obj L').hom ≫ (e.ofIso h).rightIso.hom := by
+  dsimp only [ofIso]
+  simp [hl, BraidedCategory.braiding_naturality_right_assoc]
+
+/-- A braided monoidal functor preserves the property that the left identification of a tensor
+inverse is the braiding followed by the right identification. -/
+lemma leftIso_map_hom_eq {L : C} {e : TensorInverse L} (F : C ⥤ D) [F.Braided]
+    (hl : e.leftIso.hom = (β_ e.obj L).hom ≫ e.rightIso.hom) :
+    (e.map F).leftIso.hom = (β_ (F.obj e.obj) (F.obj L)).hom ≫ (e.map F).rightIso.hom := by
+  dsimp only [TensorInverse.map]
+  simp [hl]
+
+/-- **Coherence of a tensor inverse detected by a trivialisation**: a tensor inverse `M` of `L`
+whose identification `M ⊗ L ≅ 𝟙` is the braiding followed by `L ⊗ M ≅ 𝟙` is coherent as soon as
+a faithful braided monoidal functor sends `L` to the unit. -/
+theorem Coherent.of_braided {L : C} {e : TensorInverse L}
+    (hl : e.leftIso.hom = (β_ e.obj L).hom ≫ e.rightIso.hom) (F : C ⥤ D) [F.Braided] [F.Faithful]
+    (u : F.obj L ≅ 𝟙_ D) : e.Coherent :=
+  Coherent.of_map F (Coherent.of_ofIso u
+    (coherent_of_leftIso_hom_eq_of_unit (leftIso_ofIso_hom_eq u (leftIso_map_hom_eq F hl))))
+
+end Braided
+
+end Detect
+
 end CategoryTheory.MonoidalCategory.TensorInverse
