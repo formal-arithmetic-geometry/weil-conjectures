@@ -219,10 +219,16 @@ private theorem restrictionModulePullback {X : Scheme.{u}} (W : X.ProEt)
     coefficient_restriction_counit W A e he
   have H₂ := coefficient_restriction_unit W A e he
   let a := SheafOfModules.pushforwardPushforwardAdj.{u + 1} adj φ ψ
-    (congrArg (fun t ↦ Functor.whiskerRight t
-      (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})) H₁)
-    (congrArg (fun t ↦ Functor.whiskerRight t
-      (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})) H₂)
+    (by
+      ext V x
+      have h := congr(CommRingCat.Hom.hom $(NatTrans.congr_app H₁ V) x)
+      simp only [Functor.comp_obj] at h ⊢
+      exact h)
+    (by
+      ext V x
+      have h := congr(CommRingCat.Hom.hom $(NatTrans.congr_app H₂ V) x)
+      simp only [Functor.comp_obj] at h ⊢
+      exact h)
   let b := proEtaleRingModuleAdjunction W.hom R S c
   have hD : proEtaleRingModuleDirectImage W.hom R S c =
       SheafOfModules.pushforward.{u + 1} ψ := by
