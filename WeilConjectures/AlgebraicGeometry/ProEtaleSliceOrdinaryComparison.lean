@@ -172,10 +172,17 @@ theorem proEtaleSlice_ordinary_comparison {X : Scheme.{u}} (U : X.ProEt)
   have h := comparison_coefficients U O B c delta
   let a := SheafOfModules.pushforwardPushforwardAdj.{u + 1}
     (MorphismProperty.Over.mapPullbackAdj @WeaklyEtale ⊤ U.hom U.prop trivial)
-    phi psi (congrArg (fun t ↦ Functor.whiskerRight t
-      (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})) h.1)
-    (congrArg (fun t ↦ Functor.whiskerRight t
-      (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})) h.2)
+    phi psi
+    (by
+      ext V x
+      have h := congr(CommRingCat.Hom.hom $(NatTrans.congr_app h.1 V) x)
+      simp only [Functor.comp_obj] at h ⊢
+      exact h)
+    (by
+      ext V x
+      have h := congr(CommRingCat.Hom.hom $(NatTrans.congr_app h.2 V) x)
+      simp only [Functor.comp_obj] at h ⊢
+      exact h)
   let i := (proEtaleRingModuleAdjunction U.hom O B c).leftAdjointUniq a
   refine ⟨i, ?_⟩
   intro N V m

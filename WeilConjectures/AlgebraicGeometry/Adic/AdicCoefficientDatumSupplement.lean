@@ -228,8 +228,16 @@ theorem reductionTower_isGrothendieckAbelian (T : Scheme.{t})
   let e : SheafOfModules.{t + 1} B' ≌ SheafOfModules.{t + 1} B :=
     SheafOfModules.pushforwardPushforwardEquivalence
       (AsSmall.equiv.{t, t + 1, t + 1} (C := T.ProEt)) (𝟙 B) (𝟙 B')
-      (by ext U; dsimp [AsSmall.equiv]; erw [B'.obj.map_id]; rfl)
-      (by ext U; dsimp [AsSmall.equiv]; erw [B.obj.map_id]; rfl)
+      (by
+        ext U x
+        dsimp [AsSmall.equiv, Functor.sheafPushforwardContinuousNatTrans,
+          PresheafOfModules.pushforwardIdHom, PresheafOfModules.pushforwardCompHom]
+        erw [B'.obj.map_id]; rfl)
+      (by
+        ext U x
+        dsimp [AsSmall.equiv, Functor.sheafPushforwardContinuousNatTrans,
+          PresheafOfModules.pushforwardIdHom, PresheafOfModules.pushforwardCompHom]
+        erw [B.obj.map_id]; rfl)
   have : IsGrothendieckAbelian.{t + 1}
       (AsSmall.{t + 1} ℕᵒᵖ ⥤ ringedSiteModules.{t + 1} B') :=
     smallModuleDiagrams_isGrothendieckAbelian (proEtaleModelTopology T) B'

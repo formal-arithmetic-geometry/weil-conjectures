@@ -132,7 +132,17 @@ theorem proEtale_ringed_open_comparison {X : Scheme.{u}} (U : X.ProEt)
     change c.hom.hom.app V ≫ R.obj.map (𝟙 (G.op.obj V)) = c.hom.hom.app V
     rw [R.obj.map_id]
     exact Category.comp_id (c.hom.hom.app V)
-  let d := SheafOfModules.pushforwardPushforwardAdj a c.hom ψ H₁ H₂
+  let d := SheafOfModules.pushforwardPushforwardAdj a c.hom ψ
+    (by
+      ext V x
+      have h := congr(RingCat.Hom.hom $(NatTrans.congr_app H₁ V) x)
+      simp only [Functor.comp_obj] at h ⊢
+      exact h)
+    (by
+      ext V x
+      have h := congr(RingCat.Hom.hom $(NatTrans.congr_app H₂ V) x)
+      simp only [Functor.comp_obj] at h ⊢
+      exact h)
   have z := proEtaleModuleInverseImageAdjunction U.hom A
   let z' : proEtaleModuleInverseImage U.hom A ⊣ SheafOfModules.pushforward.{u + 1} ψ :=
     z.ofNatIsoRight (SheafOfModules.pushforwardCongr (by

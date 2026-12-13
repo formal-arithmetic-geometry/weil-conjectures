@@ -520,7 +520,7 @@ lemma exists_mul_pow_eq_of_mem_subMod (J : (dualGlueData H).glued.IdealSheafData
   have h2 : dualInr m' ∈ ((J.ideal (dualAffineOpen H U)).map eU.toRingHom).map ρ := by
     rw [Ideal.map_map, ← hcomm, ← Ideal.map_map]
     have := Ideal.mem_map_of_mem eV.toRingHom h1
-    rwa [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply] at this
+    rwa [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, RingEquiv.apply_symm_apply] at this
   let := ρ.toAlgebra
   have hloc := coequifibered_iff_forall_isLocalizationAway.mp (coequifibered_dualAlgMap H) U r
   obtain ⟨⟨⟨x, hx⟩, ⟨_, n, rfl⟩⟩, hxn⟩ :=
@@ -528,7 +528,7 @@ lemma exists_mul_pow_eq_of_mem_subMod (J : (dualGlueData H).glued.IdealSheafData
       ((dualAlgMap α).app (.op U) r)) ((dualAlg α).obj (.op (U.basicOpen r)))).mp h2
   rw [RingEquiv.toRingHom_eq_coe, Ideal.map_comap_of_equiv, Ideal.mem_comap] at hx
   obtain ⟨w, rfl⟩ : ∃ w, eU w = x := ⟨eU.symm x, eU.apply_symm_apply x⟩
-  rw [RingEquiv.symm_apply_apply] at hx
+  rw [RingHom.coe_coe, RingEquiv.symm_apply_apply] at hx
   have hw := hx
   have hw0 : (eU w).val.fst = 0 := (mem_ker_dualGluedι_iff H U w).mp (hJ _ hw)
   refine ⟨(eU w).val.snd, ?_, n, ?_⟩
