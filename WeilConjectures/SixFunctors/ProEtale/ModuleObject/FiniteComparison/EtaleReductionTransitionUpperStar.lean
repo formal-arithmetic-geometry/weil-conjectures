@@ -19,7 +19,7 @@ comparisons `υ_m : (f^* K)_m ≅ f^*(K_m)` of the étale readings of the reduct
 (`ProEtale.CondensedRing.etaleReductionUpperStarIso`) are compatible with the change of level
 `β : Ψ(K_{n+1}) ≅ K_n` (`ProEtale.CondensedRing.etaleReductionExtendScalarsIso`) and with the
 commutation `Ψ Lf^* ≅ Lf^* Ψ` of `Ψ = - ⊗ᴸ_{𝒪_E ⧸ ℓⁿ⁺¹} 𝒪_E ⧸ ℓⁿ` with the étale pullback
-(`ProEtale.CondensedRing.map_etaleReductionUpperStarIso_hom_app_comp_derivedExtendScalarsPullbackIso`).
+(`map_etaleReductionUpperStarIso_hom_app_comp_derivedExtendScalarsPullbackIso`).
 
 * `ProEtale.CondensedRing.derivedUpperStarExtendScalarsIso_hom_app_comp_transition`: the
   condensed step, from the composition of the commutations of the changes of coefficients with
