@@ -521,6 +521,80 @@ theorem restrict_eq_supportedRestrictionMap
   refine comp_map_comp_counit_comp_eq _ _ r _ _ (key.trans ?_)
   exact (comp_comp_inv_comp _ _ _).symm
 
+omit [Finite Λ] [HasKummerClass Λ] [HasKummerClass.IsNormalized Λ] in
+private lemma homEquiv_comp_map_comp_eq {C D : Type*} [Category* C] [Category* D] {F : C ⥤ D}
+    {G : D ⥤ C} (adj : F ⊣ G) {X : C} {P Q Q' R : D} (Ω : X ⟶ G.obj Q) (c : F.obj X ⟶ P)
+    (r : P ⟶ Q) (g : Q ⟶ Q') (g' : Q' ⟶ R) {T : C} (t : G.obj R ⟶ T) (h : adj.homEquiv _ _ (c ≫ r) = Ω) :
+    Ω ≫ G.map g ≫ G.map g' ≫ t = adj.homEquiv _ _ (c ≫ r ≫ g ≫ g') ≫ t := by
+  rw [← h]
+  simp [Adjunction.homEquiv_unit]
+
+/-- **The trace map of the affine line on the zero section, from a bridge.** -/
+private lemma affineLineTrace_zeroSection_of_bridge
+    (Ω : constantComplex Λ S ⟶ (R((ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)_*[ModuleCat.{u + 1} Λ])).obj
+      ((D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)_!open[
+          ModuleCat.{u + 1} Λ])).obj
+        ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+          {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).obj (constantComplex Λ _))))
+    (r : constantComplex Λ ℙ(Option (ULift.{u} (Fin 1)); S) ⟶
+      (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)_!open[
+          ModuleCat.{u + 1} Λ])).obj
+        ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+          {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).obj (constantComplex Λ _)))
+    (hr : (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
+          (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)).homEquiv _ _
+          ((leftDerivedUpperStarConstantComplexIso Λ (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)).hom ≫
+            r) = Ω)
+    (hcl : r ≫ (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)_!open[
+          ModuleCat.{u + 1} Λ])).map
+        ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+            {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).map
+            (affineLineOrientation Λ S) ≫
+          (rightDerivedUpperShriekAdjunction Λ
+            (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+              {AffineSpace.coord S (ULift.up 0)})).counit.app
+            ((tateObject Λ 𝔸(ULift.{u} (Fin 1); S) 1)⟦(2 : ℤ)⟧) ≫
+          (leftDerivedUpperStarTateTwoIso Λ
+            (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)).inv) ≫
+      (derivedOpenImmersionLowerShriekLeftDerivedUpperStarAdjunction Λ
+        (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)).counit.app
+          ((tateObject Λ ℙ(Option (ULift.{u} (Fin 1)); S) 1)⟦(2 : ℤ)⟧) =
+      (leftDerivedUpperStarConstantComplexIso Λ (ProjectiveSpace.lineSwap S)).inv ≫
+        (L((ProjectiveSpace.lineSwap S)^*[ModuleCat.{u + 1} Λ])).map
+          (projectiveLineHyperplaneClassAux Λ S) ≫
+        (leftDerivedUpperStarTateTwoIso Λ (ProjectiveSpace.lineSwap S)).hom) :
+    Ω ≫ (Rf_!(sfAffineLineCompactification S)[ModuleCat.{u + 1} Λ]).map
+        ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+            {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).map
+            (affineLineOrientation Λ S) ≫
+          (rightDerivedUpperShriekAdjunction Λ
+            (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+              {AffineSpace.coord S (ULift.up 0)})).counit.app
+            ((tateObject Λ 𝔸(ULift.{u} (Fin 1); S) 1)⟦(2 : ℤ)⟧)) ≫
+      affineLineTraceOfCompactification Λ S = -𝟙 _ := by
+  have h₁ := homEquiv_comp_map_comp_eq
+    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))
+    Ω _ r ((D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)_!open[
+          ModuleCat.{u + 1} Λ])).map
+        ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+            {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).map
+            (affineLineOrientation Λ S) ≫
+          (rightDerivedUpperShriekAdjunction Λ
+            (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+              {AffineSpace.coord S (ULift.up 0)})).counit.app
+            ((tateObject Λ 𝔸(ULift.{u} (Fin 1); S) 1)⟦(2 : ℤ)⟧)))
+    ((D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)_!open[
+          ModuleCat.{u + 1} Λ])).map
+        (leftDerivedUpperStarTateTwoIso Λ
+          (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)).inv ≫
+        (derivedOpenImmersionLowerShriekLeftDerivedUpperStarAdjunction Λ
+          (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)).counit.app _)
+    (projectiveLineTrace Λ S) hr
+  refine (h₁.trans ?_)
+  rw [← Functor.map_comp_assoc, Category.assoc, hcl, projectiveLineTrace_eq_neg,
+    Preadditive.comp_neg]
+  erw [homEquiv_projectiveLineHyperplaneClassAux_lineSwap_comp_projectiveLineTraceAux]
+
 end Etale
 
 end AlgebraicGeometry
