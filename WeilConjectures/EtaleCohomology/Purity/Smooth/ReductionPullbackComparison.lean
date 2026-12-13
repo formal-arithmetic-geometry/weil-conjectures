@@ -5,6 +5,7 @@ Authors: Claude
 -/
 module
 
+public import WeilConjectures.CategoryTheory.Adjunction.ConjugateCube
 public import WeilConjectures.CategoryTheory.Adjunction.MateCube
 public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryCube
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalOrientationReduction
@@ -206,5 +207,85 @@ theorem derivedComparisonUpperStarUpperStarIso_inv_app_comp_restrictScalars_of_c
   simpa only [Category.assoc] using key =≫ (Sheaf.derivedRestrictScalars _ φ).map
     ((leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} Λ') g).inv.app
       (D(ν^*(Y)[ModuleCat.{u + 1} Λ']).obj K))
+
+/-- The conjugate of the commutation `Res ν^* ⟶ ν^* Res` of the restriction of scalars with `ν^*`,
+under the composite adjunctions of `ν^* ⊣ ν_*` and `Res ⊣ Coext`, is the identity of
+`Coext ν_* = ν_* Coext`. -/
+lemma conjugateEquiv_restrictScalarsCompComparisonUpperStar (X : Scheme.{u}) :
+    conjugateEquiv ((comparisonAdjunction (ModuleCat.{u + 1} Λ') X).comp
+        (Sheaf.restrictCoextendScalarsAdj (Scheme.ProEt.topology X) φ))
+      ((Sheaf.restrictCoextendScalarsAdj X.smallEtaleTopology φ).comp
+        (comparisonAdjunction (ModuleCat.{u + 1} Λ) X))
+      (restrictScalarsCompComparisonUpperStar φ X) = 𝟙 _ := by
+  rw [← iterated_mateEquiv_conjugateEquiv,
+    mateEquiv_comparisonAdjunction_restrictScalarsCompComparisonUpperStar]
+  exact mateEquiv_restrictCoextendScalarsAdj_id φ X
+
+/-- **The cube of the commutations of `Res`, `g^*` and `ν^*`** of étale and pro-étale sheaves:
+the two composites `ν^* g^* Res X ⟶ Res g^* ν^* X` agree. All six commutations are conjugate to
+identities, the right adjoints `Coext`, `g_*` and `ν_*` commuting strictly
+(`CategoryTheory.conjugateEquiv_cube`). -/
+theorem comparisonUpperStarUpperStarIso_inv_app_comp_restrictScalars
+    (X : Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ')) :
+    (comparisonUpperStarUpperStarIso (ModuleCat.{u + 1} Λ) g).inv.app
+        ((Sheaf.restrictScalars Y.smallEtaleTopology φ).obj X) ≫
+      (upperStar (ModuleCat.{u + 1} Λ) g).map
+        ((restrictScalarsCompComparisonUpperStar φ Y).app X) ≫
+      (upperStarRestrictScalarsIso φ g).hom.app ((ν^*(Y)[ModuleCat.{u + 1} Λ']).obj X) =
+    (ν^*(Z)[ModuleCat.{u + 1} Λ]).map ((Etale.upperStarRestrictScalarsIso φ g).hom.app X) ≫
+      (restrictScalarsCompComparisonUpperStar φ Z).app
+        ((Etale.upperStar (ModuleCat.{u + 1} Λ') g).obj X) ≫
+      (Sheaf.restrictScalars (Scheme.ProEt.topology Z) φ).map
+        ((comparisonUpperStarUpperStarIso (ModuleCat.{u + 1} Λ') g).inv.app X) := by
+  refine conjugateEquiv_cube (Sheaf.restrictCoextendScalarsAdj Y.smallEtaleTopology φ)
+    (Sheaf.restrictCoextendScalarsAdj (Scheme.ProEt.topology Y) φ)
+    (Sheaf.restrictCoextendScalarsAdj Z.smallEtaleTopology φ)
+    (Sheaf.restrictCoextendScalarsAdj (Scheme.ProEt.topology Z) φ)
+    (comparisonAdjunction (ModuleCat.{u + 1} Λ') Y) (comparisonAdjunction (ModuleCat.{u + 1} Λ) Y)
+    (comparisonAdjunction (ModuleCat.{u + 1} Λ') Z) (comparisonAdjunction (ModuleCat.{u + 1} Λ) Z)
+    (Etale.upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ') g)
+    (Etale.upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) g)
+    (upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ') g)
+    (upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) g)
+    (comparisonUpperStarUpperStarIso (ModuleCat.{u + 1} Λ) g).inv
+    (comparisonUpperStarUpperStarIso (ModuleCat.{u + 1} Λ') g).inv
+    (restrictScalarsCompComparisonUpperStar φ Y) (restrictScalarsCompComparisonUpperStar φ Z)
+    (Etale.upperStarRestrictScalarsIso φ g).hom (upperStarRestrictScalarsIso φ g).hom
+    (fun W ↦ ?_) X
+  have hcB : conjugateEquiv _ _ (comparisonUpperStarUpperStarIso (ModuleCat.{u + 1} Λ) g).inv =
+      𝟙 _ :=
+    congrArg Iso.inv ((conjugateIsoEquiv _ _).apply_symm_apply _)
+  have hcA : conjugateEquiv _ _ (comparisonUpperStarUpperStarIso (ModuleCat.{u + 1} Λ') g).inv =
+      𝟙 _ :=
+    congrArg Iso.inv ((conjugateIsoEquiv _ _).apply_symm_apply _)
+  erw [hcB, hcA]
+  rw [conjugateEquiv_restrictScalarsCompComparisonUpperStar,
+    conjugateEquiv_restrictScalarsCompComparisonUpperStar,
+    conjugateEquiv_upperStarRestrictScalarsIso_hom,
+    Etale.conjugateEquiv_upperStarRestrictScalarsIso_hom]
+  simp only [Functor.comp_obj, NatTrans.id_app, CategoryTheory.Functor.map_id, Category.id_comp,
+    Category.comp_id]
+  exact (sheafCompose Y.smallEtaleTopology (ModuleCat.coextendScalars φ)).map_id _
+
+/-- **`Rν_*` carries the pro-étale commutation of `Ψ` with pullback to the étale one**: the two
+composites `Ψ Lg^* Rν_* K ⟶ Rν_* Lg^* Ψ K`, built from the commutations `θ` of `Ψ` with `Lg^*`
+(`Etale.derivedExtendScalarsPullbackMap`, `ProEtale.derivedExtendScalarsPullbackMap`) and the
+base change maps of `Rν_*` for `Ψ` and for `Lg^*`, agree. -/
+theorem derivedExtendScalarsPullbackMap_app_comp_rightDerivedComparisonBaseChange_app
+    (K : DerivedCategory (Sheaf (Scheme.ProEt.topology Y) (ModuleCat.{u + 1} Λ))) :
+    (Etale.derivedExtendScalarsPullbackMap hφ ha g).app (R(ν_*(Y)[ModuleCat.{u + 1} Λ]).obj K) ≫
+        (L(Etale.upperStar (ModuleCat.{u + 1} Λ') g)).map
+          ((derivedExtendScalarsComparisonLowerStarMap hφ ha Y).app K) ≫
+        (rightDerivedComparisonBaseChange (ModuleCat.{u + 1} Λ') g).app
+          ((derivedExtendScalars hφ ha Y).obj K) =
+      (Etale.derivedExtendScalars hφ ha Z).map
+          ((rightDerivedComparisonBaseChange (ModuleCat.{u + 1} Λ) g).app K) ≫
+        (derivedExtendScalarsComparisonLowerStarMap hφ ha Z).app
+          ((L(upperStar (ModuleCat.{u + 1} Λ) g)).obj K) ≫
+        R(ν_*(Z)[ModuleCat.{u + 1} Λ']).map ((derivedExtendScalarsPullbackMap hφ ha g).app K) :=
+  derivedExtendScalarsPullbackMap_app_comp_rightDerivedComparisonBaseChange_app_of_cube hφ ha g
+    (map_derivedExtendScalarsPullbackMap_app_comp_derivedComparisonUpperStarUpperStarIso_of_cube
+      hφ ha g (derivedComparisonUpperStarUpperStarIso_inv_app_comp_restrictScalars_of_cube g
+        (comparisonUpperStarUpperStarIso_inv_app_comp_restrictScalars g))) K
 
 end AlgebraicGeometry.ProEtale

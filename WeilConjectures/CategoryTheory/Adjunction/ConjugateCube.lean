@@ -29,25 +29,6 @@ namespace CategoryTheory
 
 open CategoryTheory.Functor
 
-section Associator
-
-variable {A B C D : Type*} [Category* A] [Category* B] [Category* C] [Category* D]
-  {L₀₁ : A ⥤ B} {R₁₀ : B ⥤ A} {L₁₂ : B ⥤ C} {R₂₁ : C ⥤ B} {L₂₃ : C ⥤ D} {R₃₂ : D ⥤ C}
-
-/-- The conjugate of the inverse associator of three left adjoints is the inverse associator of
-the right adjoints. -/
-lemma conjugateEquiv_associator_inv (adj₀₁ : L₀₁ ⊣ R₁₀) (adj₁₂ : L₁₂ ⊣ R₂₁)
-    (adj₂₃ : L₂₃ ⊣ R₃₂) :
-    conjugateEquiv ((adj₀₁.comp adj₁₂).comp adj₂₃) (adj₀₁.comp (adj₁₂.comp adj₂₃))
-      (associator _ _ _).inv = (associator _ _ _).inv := by
-  ext X
-  simp only [comp_obj, conjugateEquiv_apply_app, Adjunction.comp_unit_app,
-    Functor.comp_map, Category.assoc, ← Functor.map_comp, associator_inv_app, Functor.map_id,
-    Adjunction.comp_counit_app, Category.id_comp]
-  simp
-
-end Associator
-
 variable {A B C D A' B' C' D' : Type*} [Category* A] [Category* B] [Category* C] [Category* D]
   [Category* A'] [Category* B'] [Category* C'] [Category* D']
   {rA : A ⥤ B} {rC : C ⥤ D} {rA' : A' ⥤ B'} {rC' : C' ⥤ D'}
@@ -82,6 +63,21 @@ theorem conjugateEquiv_cube (cB : gB ⋙ nB' ⟶ nB ⋙ gD) (cA : gA ⋙ nA' ⟶
         (Functor.associator gA rA' nB').hom ≫ Functor.whiskerLeft gA eZ ≫
         (Functor.associator gA nA' rC').inv ≫ Functor.whiskerRight cA rC' ≫
         (Functor.associator nA gC rC').hom := by
+    have hi1 : conjugateEquiv ((arA.comp anB).comp agD) (arA.comp (anB.comp agD))
+        (Functor.associator _ _ _).inv = (Functor.associator _ _ _).inv := by
+      rw [← cancel_mono (Functor.associator RgD RnB RrA).hom, Iso.inv_hom_id,
+        ← conjugateEquiv_associator_hom arA anB agD, conjugateEquiv_comp, Iso.hom_inv_id,
+        conjugateEquiv_id]
+    have hi2 : conjugateEquiv ((arA.comp agB).comp anB') (arA.comp (agB.comp anB'))
+        (Functor.associator _ _ _).inv = (Functor.associator _ _ _).inv := by
+      rw [← cancel_mono (Functor.associator RnB' RgB RrA).hom, Iso.inv_hom_id,
+        ← conjugateEquiv_associator_hom arA agB anB', conjugateEquiv_comp, Iso.hom_inv_id,
+        conjugateEquiv_id]
+    have hi3 : conjugateEquiv ((agA.comp anA').comp arC') (agA.comp (anA'.comp arC'))
+        (Functor.associator _ _ _).inv = (Functor.associator _ _ _).inv := by
+      rw [← cancel_mono (Functor.associator RrC' RnA' RgA).hom, Iso.inv_hom_id,
+        ← conjugateEquiv_associator_hom agA anA' arC', conjugateEquiv_comp, Iso.hom_inv_id,
+        conjugateEquiv_id]
     apply (conjugateEquiv (anA.comp (agC.comp arC')) (arA.comp (agB.comp anB'))).injective
     rw [← conjugateEquiv_comp _ (arA.comp (anB.comp agD)),
       ← conjugateEquiv_comp _ ((arA.comp anB).comp agD),
@@ -96,8 +92,7 @@ theorem conjugateEquiv_cube (cB : gB ⋙ nB' ⟶ nB ⋙ gD) (cA : gA ⋙ nA' ⟶
       conjugateEquiv_whiskerLeft, conjugateEquiv_whiskerLeft, conjugateEquiv_whiskerLeft,
       conjugateEquiv_whiskerRight, conjugateEquiv_whiskerRight, conjugateEquiv_whiskerRight,
       conjugateEquiv_associator_hom, conjugateEquiv_associator_hom, conjugateEquiv_associator_hom,
-      conjugateEquiv_associator_inv, conjugateEquiv_associator_inv,
-      conjugateEquiv_associator_inv]
+      hi1, hi2, hi3]
     ext Y
     simpa using hτ Y
   simpa using NatTrans.congr_app key X
