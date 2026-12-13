@@ -139,42 +139,4 @@ lemma inverseCompIso_hom_app (d : R₁ ⋙ G.functor ≅ H.functor ⋙ R₂) (b 
 
 end InverseComp
 
-
-section HomEquiv
-
-variable {C D E F : Type*} [Category C] [Category D] [Category E] [Category F]
-  {G : C ⥤ E} {H : D ⥤ F} {L₁ : C ⥤ D} {R₁ : D ⥤ C} {L₂ : E ⥤ F} {R₂ : F ⥤ E}
-  (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂)
-
-/-- The adjoint along `L₂ ⊣ R₂` of `α_c ≫ H x : L₂ (G c) ⟶ H X` is `G` of the adjoint of
-`x : L₁ c ⟶ X` along `L₁ ⊣ R₁`, followed by the mate of `α` at `X`. -/
-theorem homEquiv_app_comp_map_eq_map_homEquiv_comp_mateEquiv_app
-    (α : TwoSquare G L₁ L₂ H) (c : C) {X : D} (x : L₁.obj c ⟶ X) :
-    adj₂.homEquiv _ _ (α.app c ≫ H.map x) =
-      G.map (adj₁.homEquiv _ _ x) ≫ (mateEquiv adj₁ adj₂ α).app X := by
-  have h := (mateEquiv adj₁ adj₂ α).naturality x
-  simp only [Functor.comp_map] at h
-  rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit, G.map_comp, Category.assoc, h,
-    ← Category.assoc, unit_mateEquiv, Category.assoc, R₂.map_comp]
-  rfl
-
-/-- The adjoint along `L₂ ⊣ R₂` of `L₂ c ≅ L₂ (G c') ⟶ H (L₁ c') ≅ H x' ≅ x`, followed by `R₂` of
-`x ≅ H x'`, the inverse of the mate of `α` at `x'` and `G δ'`, is `G` of the adjoint of
-`L₁ c' ≅ x'` followed by `δ'`, read through `G c' ≅ c`. -/
-theorem homEquiv_comp_inv_mateEquiv_app_comp_map (α : TwoSquare G L₁ L₂ H) {c' : C} {x' : D}
-    {c : E} {x : F} {K' : C} [IsIso ((mateEquiv adj₁ adj₂ α).app x')] (eG : G.obj c' ≅ c)
-    (eH : H.obj x' ≅ x) (e' : L₁.obj c' ≅ x') (δ' : R₁.obj x' ⟶ K') :
-    adj₂.homEquiv _ _ (L₂.map eG.inv ≫ α.app c' ≫ H.map e'.hom ≫ eH.hom) ≫ R₂.map eH.inv ≫
-        inv ((mateEquiv adj₁ adj₂ α).app x') ≫ G.map δ' =
-      eG.inv ≫ G.map (adj₁.homEquiv _ _ e'.hom ≫ δ') := by
-  have h1 : adj₂.homEquiv _ _ (L₂.map eG.inv ≫ α.app c' ≫ H.map e'.hom ≫ eH.hom) =
-      eG.inv ≫ adj₂.homEquiv _ _ (α.app c' ≫ H.map e'.hom) ≫ R₂.map eH.hom := by
-    rw [Adjunction.homEquiv_naturality_left, ← Adjunction.homEquiv_naturality_right,
-      Category.assoc]
-  rw [h1, homEquiv_app_comp_map_eq_map_homEquiv_comp_mateEquiv_app adj₁ adj₂ α c' e'.hom]
-  simp only [Category.assoc, ← R₂.map_comp_assoc, Iso.hom_inv_id, R₂.map_id, Category.id_comp,
-    IsIso.hom_inv_id_assoc, G.map_comp]
-
-end HomEquiv
-
 end CategoryTheory

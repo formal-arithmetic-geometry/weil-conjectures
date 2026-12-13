@@ -14475,6 +14475,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.FullSubcategoryAdjunctio
 public import WeilConjectures.CategoryTheory.Adjunction.FullyFaithfulCounitLocal
 public import WeilConjectures.CategoryTheory.Adjunction.HomEquivCompAppOfIsIso
 public import WeilConjectures.CategoryTheory.Adjunction.HomEquivCompIso
+public import WeilConjectures.CategoryTheory.Adjunction.HomEquivComparison
 public import WeilConjectures.CategoryTheory.Adjunction.InvertibleCoprojectionTensorMate
 public import WeilConjectures.CategoryTheory.Adjunction.IsIsoOfMap
 public import WeilConjectures.CategoryTheory.Adjunction.KunnethAdjointFirstFactor

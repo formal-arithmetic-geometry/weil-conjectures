@@ -116,9 +116,6 @@ theorem exists_towerClassData_projectiveLine (k : Type u) [Field k] [NeZero (l :
     simpa only [map_natCast] using
       hP.map (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)).appTop.hom
   obtain ⟨ψ, hψ⟩ := Etale.exists_projectiveLinePresentation S
-  have hD : IsUnit (l : Γ(diagonalSurface S, ⊤)) := by
-    simpa only [map_natCast] using
-      hW.map (projectiveLineFibreSquareIso S ψ hψ).inv.appTop.hom
   obtain ⟨cW, hcW, hfW, ⟨tW⟩⟩ := exists_chern_twisting l E 𝐖 hW
   obtain ⟨qa⟩ := nonempty_coefficientPullback l E
     (o.geometry (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))
@@ -127,6 +124,6 @@ theorem exists_towerClassData_projectiveLine (k : Type u) [Field k] [NeZero (l :
   obtain ⟨v⟩ := DiagonalTrace.positivePullback_nonempty l E _ ka t tW p
   exact ⟨cW, hcW, hfW, tW, p, v, ψ, hψ, fun θ ↦ exists_transportClass_firstChern l E b o
     (projectiveLineFibreSquareIso S ψ hψ) (𝐜).selfGraph ψ
-    (selfGraph_comp_projectiveLineFibreSquareIso_hom S ψ hψ) hW hD cW hcW θ⟩
+    (selfGraph_comp_projectiveLineFibreSquareIso_hom S ψ hψ) hW cW hcW θ⟩
 
 end AlgebraicGeometry.ProEtale.SpTowerCalculus

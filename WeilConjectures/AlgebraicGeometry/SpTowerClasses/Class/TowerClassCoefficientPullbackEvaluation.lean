@@ -11,6 +11,7 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassD
 public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategorySquareSingle
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerOpenLevels
 public import WeilConjectures.AlgebraicGeometry.SpTowerShriek.TowerGeometryAdjunctionEvaluation
+public import WeilConjectures.CategoryTheory.Adjunction.HomEquivComparison
 
 /-!
 # Level `n` evaluation of coefficient pullbacks
@@ -129,22 +130,6 @@ theorem CoefficientPullback.pullEvaluation_inv_app_comp_map_derivedIso_hom
     (g.ordinaryPullEvaluation n) θ.iso (finiteUnitPullIso l E f n) hd
   rw [← SpTowerCalculus.pullEvaluation_eq_mapDerivedCategorySquareIso] at hs
   exact hs
-
-/-- Let `L ⊣ R` and `L' ⊣ R'` be adjunctions with comparisons `e : L ⋙ q ≅ p ⋙ L'` and
-`d : R ⋙ p ≅ q ⋙ R'` carrying the unit at `M` to the unit at `p M`. If `θ : L M ≅ N` is carried
-by `e` to `κ : L' (p M) ≅ q N`, then `p` carries the adjoint of `θ` to the adjoint of `κ`. -/
-theorem _root_.CategoryTheory.Adjunction.map_homEquiv_comp_app_eq_unit_comp_map
-    {C D C' D' : Type*} [Category C] [Category D] [Category C'] [Category D']
-    {L : C ⥤ D} {R : D ⥤ C} {L' : C' ⥤ D'} {R' : D' ⥤ C'} (a : L ⊣ R) (a' : L' ⊣ R')
-    {p : C ⥤ C'} {q : D ⥤ D'} (e : L ⋙ q ≅ p ⋙ L') (d : R ⋙ p ≅ q ⋙ R') {M : C}
-    (hu : p.map (a.unit.app M) ≫ d.hom.app (L.obj M) ≫ R'.map (e.hom.app M) =
-      a'.unit.app (p.obj M)) {N : D} (θ : L.obj M ≅ N) (κ : L'.obj (p.obj M) ≅ q.obj N)
-    (hθ : e.inv.app M ≫ q.map θ.hom = κ.hom) :
-    p.map (a.unit.app M ≫ R.map θ.hom) ≫ d.hom.app N = a'.unit.app (p.obj M) ≫ R'.map κ.hom := by
-  have hn := d.hom.naturality θ.hom
-  simp only [Functor.comp_map] at hn
-  rw [← hθ, ← hu, Functor.map_comp, Category.assoc, hn, Category.assoc, Category.assoc,
-    ← R'.map_comp, Iso.hom_inv_id_app_assoc]
 
 /-- **Level `n` of the unit arrow.** At level `n`, the unit `O_Y ⟶ f_* O_X` of a coefficient
 pullback is the unit of the level `n` adjunction `Lf^* ⊣ Rf_*` followed by the canonical

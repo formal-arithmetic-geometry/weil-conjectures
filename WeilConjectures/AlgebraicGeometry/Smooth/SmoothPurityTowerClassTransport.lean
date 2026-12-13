@@ -8,7 +8,7 @@ module
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerIdentity
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassDiagonalSourceIso
 public import WeilConjectures.AlgebraicGeometry.SmoothPurity.TowerChernPullback
-public import WeilConjectures.Mathlib.CategoryTheory.Adjunction.MatesUnit
+public import WeilConjectures.CategoryTheory.Adjunction.HomEquivComparison
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassTwistingExistence
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassLinePullbackExistence
 
@@ -143,12 +143,14 @@ class `δ : Δ_* O ⟶ L_W[2]` whose composite with the unit `O_W ⟶ Δ_* O` of
 class of the pullback of `𝒪(Δ)` along `Φ`. -/
 theorem exists_transportClass_firstChern (ψ : P ≅ ProjectiveLine S)
     (h : Δ ≫ Φ.hom = ψ.hom ≫ diagonalImmersion S) (hW : IsUnit (l : Γ(W, ⊤)))
-    (hS : IsUnit (l : Γ(diagonalSurface S, ⊤))) (cW : Chern l E W) (hcW : cW.Normalized l E)
+    (cW : Chern l E W) (hcW : cW.Normalized l E)
     (θ : CoefficientPullback l E b Δ (o.geometry Δ)) :
     ∃ δ : (SpTowerShriek.push l E b (o.geometry Δ)).obj (unit P (Arings l E P)) ⟶
         (line l E cW)⟦(2 : ℤ)⟧,
       unitArrow l E θ ≫ δ = firstChern l E cW (Scheme.Pic.ofIsInvertible
         ((Scheme.Modules.pullback Φ.hom).obj (diagonalLine S))) := by
+  have hS : IsUnit (l : Γ(diagonalSurface S, ⊤)) := by
+    simpa only [map_natCast] using hW.map Φ.inv.appTop.hom
   obtain ⟨c, hc, -, -⟩ := exists_chern_twisting l E (diagonalSurface S) hS
   obtain ⟨θ'⟩ := nonempty_coefficientPullback l E (o.geometry (diagonalImmersion S))
   obtain ⟨θΦ⟩ := nonempty_coefficientPullback l E (o.geometry Φ.hom)
