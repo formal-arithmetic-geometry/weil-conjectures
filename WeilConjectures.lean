@@ -21592,6 +21592,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.InvertibleLocal
 public import WeilConjectures.SixFunctors.Etale.Derived.InvertiblePullback
 public import WeilConjectures.SixFunctors.Etale.Derived.InvertibleRestriction
 public import WeilConjectures.SixFunctors.Etale.Derived.InvertibleSheafPowers
+public import WeilConjectures.SixFunctors.Etale.Derived.InvertibleSheafPowersProduct
 public import WeilConjectures.SixFunctors.Etale.Derived.KernelTransform
 public import WeilConjectures.SixFunctors.Etale.Derived.KernelTransform.Composition
 public import WeilConjectures.SixFunctors.Etale.Derived.KernelTransform.Defs

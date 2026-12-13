@@ -111,6 +111,7 @@ private lemma ε_singleFunctor_transport
   simp [e, singleIsoQh, singleFunctorObjUnitIso, singleFunctorObjIsoQh]
 
 /-- The left unit law of the canonical flat single tensorators. -/
+@[reassoc]
 theorem singleFunctorObjTensorIso_leftUnitor (M : Sheaf X.smallEtaleTopology B) :
     (singleFunctorObjTensorIso (𝟙_ _) M (ObjectProperty.prop_unit _)).hom ≫
       (DerivedCategory.singleFunctor _ 0).map (λ_ M).hom =
@@ -126,6 +127,7 @@ theorem singleFunctorObjTensorIso_leftUnitor (M : Sheaf X.smallEtaleTopology B) 
   rw [fac, hu, hε', ← comp_whiskerRight_assoc, Iso.hom_inv_id, id_whiskerRight, Category.id_comp]
 
 /-- The right unit law of the canonical flat single tensorators. -/
+@[reassoc]
 theorem singleFunctorObjTensorIso_rightUnitor (L : Sheaf X.smallEtaleTopology B)
     (hL : ObjectProperty.flat L) :
     (singleFunctorObjTensorIso L (𝟙_ _) hL).hom ≫
