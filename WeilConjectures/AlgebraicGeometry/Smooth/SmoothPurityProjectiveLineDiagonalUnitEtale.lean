@@ -134,32 +134,6 @@ set_option hygiene false in
 /-- The étale coefficient category of finite `O_E/ℓ^{n+1}`-modules. -/
 local notation "𝐌ₙ" => ModuleCat.{u + 1} 𝚲
 
-/-- The comparison `C` from étale to pro-étale constant coefficients is bijective on maps between
-constructible complexes of finite Tor dimension. -/
-theorem bijective_map_finiteCoefficientIntrinsicDerivedComparison (X : Scheme.{u}) (A : Type u)
-    [CommRing A] [Finite A]
-    {K M : FiniteCoefficientEtaleDerivedCategory X (ULift.{u + 1, u} A)}
-    (hK : Etale.DerivedCategory.constructibleFiniteTor (ModuleCat.{u + 1} (ULift.{u + 1, u} A))
-      X K)
-    (hM : Etale.DerivedCategory.constructibleFiniteTor (ModuleCat.{u + 1} (ULift.{u + 1, u} A))
-      X M) :
-    Function.Bijective ((finiteCoefficientIntrinsicDerivedComparison X A).map :
-      (K ⟶ M) → _) := by
-  have h := (Functor.FullyFaithful.ofFullyFaithful (finiteTorComparison X A)).map_bijective
-    ⟨K, hK⟩ ⟨M, hM⟩
-  have key : ((finiteCoefficientIntrinsicDerivedComparison X A).map : (K ⟶ M) → _) =
-      (fun g : (finiteTorComparison X A).obj ⟨K, hK⟩ ⟶ (finiteTorComparison X A).obj ⟨M, hM⟩ ↦
-        g.hom) ∘ (finiteTorComparison X A).map ∘
-        (fun f : K ⟶ M ↦ (ObjectProperty.homMk f :
-          (⟨K, hK⟩ : (Etale.DerivedCategory.constructibleFiniteTor
-            (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) X).FullSubcategory) ⟶ ⟨M, hM⟩)) := by
-    funext f
-    rfl
-  rw [key]
-  refine Function.Bijective.comp ?_ (h.comp ?_)
-  · exact ⟨fun g g' hg ↦ InducedCategory.hom_ext hg, fun g ↦ ⟨ObjectProperty.homMk g, rfl⟩⟩
-  · exact ⟨fun f f' hf ↦ congrArg InducedCategory.Hom.hom hf, fun g ↦ ⟨g.hom, rfl⟩⟩
-
 /-- The fibre product `W = P ×_S P` of the projective line is a fibre square of `q` with
 itself. -/
 theorem isPullback_projectiveLine :
@@ -343,13 +317,11 @@ def IsEtaleClassLevelKernel (κn : levelKernelSource l E 𝐜 n ⟶ levelKernelT
               (Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ (𝐜).selfGraph) c).app N)) ≫
         (levelKernelTargetComparison l E S n hP ch ζ).app N
 
-/-- **The level `n` kernel unit of a level kernel given by an étale diagonal class.** Let `κn` be
-a level `n` diagonal kernel which is the comparison of the kernel of an étale diagonal class `c`
-(through `levelKernelTargetComparison ζ`), and let `adj : Rq_! ⊣ Lq^*(1)[2]` be an adjunction
-whose unit is the kernel unit of `c`. Then for every étale complex `M` on `P`, the level `n`
-kernel pre-unit of `κn` at `C M` followed by the inverse of base change is, up to the open unit
-and the commutations of `C` with `𝟙^*`, `q^*`, `Rq_*`, the Tate twist and `Rq_! ≅ Rq_*`, the
-comparison of the unit of `adj` at `M`. -/
+/-- **The level `n` kernel unit of a level kernel given by an étale diagonal class.** If `κn` is
+the comparison of the kernel of an étale diagonal class `c`, and the unit of
+`adj : Rq_! ⊣ Lq^*(1)[2]` is the kernel unit of `c`, then the level `n` kernel pre-unit of `κn` at
+`C M`, followed by the inverse of base change, is `C` of the unit of `adj` at `M`, up to canonical
+identifications. -/
 theorem levelKernelPreUnit_comp_inv_eq_of_isDiagonalClass (b : SpTowerShriek.Base l E)
     (κn : levelKernelSource l E 𝐜 n ⟶ levelKernelTarget l E 𝐜 hP ch n)
     (c : (Etale.lowerStar 𝐌ₙ (𝐜).selfGraph).rightDerivedFunctor.obj (𝟙_ _) ⟶
