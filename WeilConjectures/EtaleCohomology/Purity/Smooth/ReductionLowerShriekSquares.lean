@@ -37,7 +37,7 @@ compactification `f = p ∘ j`:
 
 universe u
 
-open CategoryTheory
+open CategoryTheory Limits
 
 open scoped CategoryTheory.Functor
 
@@ -87,6 +87,67 @@ lemma mateEquiv_derivedExtendScalarsLowerShriekSquareOfIsOpenImmersion :
         (derivedExtendScalarsLowerShriekSquareOfIsOpenImmersion hρ ha j) =
       (derivedExtendScalarsUpperShriekIsoOfIsOpenImmersion hρ ha j).hom :=
   Equiv.apply_symm_apply _ _
+
+/-- The comparison `Ψ ⋙ Rj_! ⟶ Rj_! ⋙ Ψ` of an open immersion `j` is an isomorphism: the
+derived extension of scalars commutes with extension by zero. This is checked after `j^*`, where
+it is identified, through the invertible units of the adjunctions `Rj_! ⊣ Rj^!`, with
+`derivedExtendScalarsUpperShriekIsoOfIsOpenImmersion`, and after the pullback to the closed
+complement of `j`, where its source and target vanish. -/
+instance isIso_derivedExtendScalarsLowerShriekSquareOfIsOpenImmersion :
+    IsIso (derivedExtendScalarsLowerShriekSquareOfIsOpenImmersion hρ ha j) := by
+  have hu (Γ : Type (u + 1)) [CommRing Γ] [Finite Γ] :
+      IsIso (rightDerivedUpperShriekAdjunction Γ j).unit := by
+    have ff := (derivedOpenImmersionLowerShriekUpperStarAdjunction (ModuleCat.{u + 1} Γ)
+      j).fullyFaithfulLOfIsIsoUnit.ofIso (rightDerivedLowerShriekIsoOfIsOpenImmersion Γ j).symm
+    have := ff.full
+    have := ff.faithful
+    infer_instance
+  have (N : _root_.DerivedCategory (Sheaf U.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+      IsIso ((derivedExtendScalarsLowerShriekSquareOfIsOpenImmersion hρ ha j).app N) := by
+    have hd : Disjoint (Set.range j.closedComplement.base) (Set.range j.base) := by
+      rw [j.range_closedComplement]
+      exact disjoint_compl_left
+    refine (jointlyReflectIsomorphisms_mapDerivedCategoryUpperStar' (ModuleCat.{u + 1} Λ') j
+      j.closedComplement j.range_closedComplement).isIso_of_pairFunctor _ ?_ ?_
+    · -- after `j^*`, the comparison is the transpose `Rj^! ⋙ Ψ ≅ Ψ ⋙ Rj^!`
+      rw [← NatIso.isIso_map_iff (rightDerivedUpperShriekIsoOfIsOpenImmersion Λ' j)]
+      have := hu Λ
+      have := hu Λ'
+      have h := unit_mateEquiv (rightDerivedUpperShriekAdjunction Λ j)
+        (rightDerivedUpperShriekAdjunction Λ' j)
+        (derivedExtendScalarsLowerShriekSquareOfIsOpenImmersion hρ ha j) N
+      rw [mateEquiv_derivedExtendScalarsLowerShriekSquareOfIsOpenImmersion] at h
+      dsimp only [Functor.id_obj, Functor.comp_obj] at h
+      have hc : IsIso ((derivedExtendScalars hρ ha U).map
+          ((rightDerivedUpperShriekAdjunction Λ j).unit.app N) ≫
+          (derivedExtendScalarsUpperShriekIsoOfIsOpenImmersion hρ ha j).hom.app
+            ((R(j)_![ModuleCat.{u + 1} Λ]).obj N)) :=
+        inferInstance
+      rw [h] at hc
+      exact IsIso.of_isIso_comp_left ((rightDerivedUpperShriekAdjunction Λ' j).unit.app _) _
+    · -- after the pullback to the closed complement, both sides vanish
+      have h₁ : IsZero (D((j.closedComplement)^*[ModuleCat.{u + 1} Λ']).obj
+          ((R(j)_![ModuleCat.{u + 1} Λ']).obj ((derivedExtendScalars hρ ha U).obj N))) :=
+        (isZero_mapDerivedCategoryUpperStar_obj_openImmersionLowerShriek_of_disjoint_range _ j
+          j.closedComplement hd _).of_iso (D((j.closedComplement)^*[ModuleCat.{u + 1} Λ']).mapIso
+            ((rightDerivedLowerShriekIsoOfIsOpenImmersion Λ' j).app _))
+      have h₂ : IsZero (D((j.closedComplement)^*[ModuleCat.{u + 1} Λ']).obj
+          ((derivedExtendScalars hρ ha X).obj ((R(j)_![ModuleCat.{u + 1} Λ]).obj N))) := by
+        have (S : Scheme.{u}) : (derivedExtendScalars hρ ha S).PreservesZeroMorphisms :=
+          have := (derivedExtendScalarsAdjunction hρ ha S).isLeftAdjoint
+          inferInstance
+        have h₃ : IsZero (D((j.closedComplement)^*[ModuleCat.{u + 1} Λ]).obj
+            ((R(j)_![ModuleCat.{u + 1} Λ]).obj N)) :=
+          (isZero_mapDerivedCategoryUpperStar_obj_openImmersionLowerShriek_of_disjoint_range _ j
+            j.closedComplement hd N).of_iso (D((j.closedComplement)^*[ModuleCat.{u + 1} Λ]).mapIso
+              ((rightDerivedLowerShriekIsoOfIsOpenImmersion Λ j).app N))
+        exact (Functor.map_isZero (derivedExtendScalars hρ ha _) h₃).of_iso
+          (((leftDerivedUpperStarIsoMapDerivedCategory _ _).app _).symm ≪≫
+            ((derivedExtendScalarsPullbackIso hρ ha j.closedComplement).app _).symm ≪≫
+            (derivedExtendScalars hρ ha _).mapIso
+              ((leftDerivedUpperStarIsoMapDerivedCategory _ _).app _))
+      exact ⟨0, h₁.eq_of_src _ _, h₂.eq_of_src _ _⟩
+  exact NatIso.isIso_of_isIso_app _
 
 end OpenImmersion
 
