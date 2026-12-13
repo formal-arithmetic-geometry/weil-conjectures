@@ -99,7 +99,7 @@ private theorem baseChange_relationCondition
   have hm := Ideal.mem_map_of_mem κ (h j hj)
   rw [map_mul, Ideal.add_eq_sup, Ideal.map_sup, Ideal.map_pow, hfirst, hall] at hm
   have hd : Q.σ (1 ⊗ₜ[R] a) - κ (P.σ a) ∈ Ideal.span (Set.range Q.relation) := by
-    rw [Q.span_range_relation_eq_ker, Q.ker_eq_ker_aeval_val, RingHom.mem_ker]
+    rw [Q.span_range_relation_eq_ker, Q.ker_eq_ker_aeval_val, RingHom.mem_ker, RingHom.coe_coe]
     rw [map_sub, Q.aeval_val_σ, baseChange_aeval, P.aeval_val_σ]
     simp only [TensorProduct.includeRight_apply, sub_self]
   have hr : Q.relation j ∈ Ideal.span (Set.range Q.relation) :=
