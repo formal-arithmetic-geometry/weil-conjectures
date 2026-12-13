@@ -103,7 +103,7 @@ instance isAdicComplete_span_natCast_shrink [Small.{u + 1} E] :
       (Shrink.{u + 1} (integers l E)) := by
   have h : (Ideal.span {(l : integers l E)}).map (shrinkRingEquiv.{0, u} l E) =
       Ideal.span {(l : Shrink.{u + 1} (integers l E))} := by
-    rw [Ideal.map_span, Set.image_singleton, shrinkRingEquiv_natCast]
+    rw [Ideal.map_span, Set.image_singleton, RingHom.coe_coe, shrinkRingEquiv_natCast]
   rw [← h]
   exact (IsAdicComplete.congr_ringEquiv _ _).2 inferInstance
 
@@ -133,7 +133,7 @@ instance finite_quotient_span_natCast_shrink [Small.{u + 1} E] :
     Finite (Shrink.{u + 1} (integers l E) ⧸ Ideal.span {(l : Shrink.{u + 1} (integers l E))}) :=
   have h : (Ideal.span {(l : integers l E)}).map (shrinkRingEquiv.{0, u} l E) =
       Ideal.span {(l : Shrink.{u + 1} (integers l E))} := by
-    rw [Ideal.map_span, Set.image_singleton, shrinkRingEquiv_natCast]
+    rw [Ideal.map_span, Set.image_singleton, RingHom.coe_coe, shrinkRingEquiv_natCast]
   Finite.of_equiv _ (Ideal.quotientEquiv _ _ (shrinkRingEquiv.{0, u} l E) h.symm).toEquiv
 
 /-- `𝒪_E ⧸ ℓⁿ` is finite. -/
@@ -155,7 +155,8 @@ instance finite_quotient_span_natCast_pow_shrink [Small.{u + 1} E] (n : ℕ) :
       Ideal.span {(l : Shrink.{u + 1} (integers l E))} ^ n) :=
   have h : (Ideal.span {(l : integers l E)} ^ n).map (shrinkRingEquiv.{0, u} l E) =
       Ideal.span {(l : Shrink.{u + 1} (integers l E))} ^ n := by
-    rw [Ideal.map_pow, Ideal.map_span, Set.image_singleton, shrinkRingEquiv_natCast]
+    rw [Ideal.map_pow, Ideal.map_span, Set.image_singleton, RingHom.coe_coe,
+      shrinkRingEquiv_natCast]
   Finite.of_equiv _ (Ideal.quotientEquiv _ _ (shrinkRingEquiv.{0, u} l E) h.symm).toEquiv
 
 end Complete
@@ -165,7 +166,7 @@ variable [Small.{u + 1} E]
 lemma map_span_natCast_pow_shrinkRingEquiv (n : ℕ) :
     (Ideal.span {(l : integers l E) ^ n}).map (shrinkRingEquiv.{0, u} l E) =
       Ideal.span {(l : Shrink.{u + 1} (integers l E))} ^ n := by
-  rw [Ideal.map_span, Set.image_singleton, map_pow, shrinkRingEquiv_natCast,
+  rw [Ideal.map_span, Set.image_singleton, RingHom.coe_coe, map_pow, shrinkRingEquiv_natCast,
     Ideal.span_singleton_pow]
 
 /-- **The two conventions for the torsion coefficients agree**: `𝒪_E ⧸ ℓⁿ ≃ Λ ⧸ (ℓ)ⁿ` for

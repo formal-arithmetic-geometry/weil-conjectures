@@ -54,7 +54,7 @@ theorem exists_finiteDimensional_mapOfCompatibleSMul_eq_zero [Algebra.IsAlgebrai
     ∃ L : IntermediateField F E, FiniteDimensional F L ∧
       mapOfCompatibleSMul L F E E E x = 0 := by
   have hmem : x ∈ (KaehlerDifferential.ideal F E).restrictScalars E := by
-    change x ∈ RingHom.ker (Algebra.TensorProduct.lmul' F (S := E))
+    change x ∈ RingHom.ker (Algebra.TensorProduct.lmul' F (S := E)).toRingHom
     exact hx
   rw [← KaehlerDifferential.submodule_span_range_eq_ideal,
     Finsupp.mem_span_range_iff_exists_finsupp] at hmem
