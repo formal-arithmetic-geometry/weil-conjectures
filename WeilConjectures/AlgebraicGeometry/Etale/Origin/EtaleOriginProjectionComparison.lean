@@ -40,7 +40,7 @@ All names below are in the namespace `AlgebraicGeometry.ProEtale`.
   `SpTowerProjection.realizationPullbackSquare`.
 * `comparisonCompatible_finiteCoefficientIntrinsicDerivedComparisonPullbackIso`:
   hence `C` is compatible with the tensor comparisons of the pullbacks, for the tensor
-  isomorphisms `finiteCoefficientIntrinsicDerivedComparisonTensorIso`.
+  isomorphisms `finiteCoefficientIntrinsicDerivedComparisonCurriedTensorIso`.
 * `map_rightDerivedLowerStarProjectionMap_finiteCoefficientIntrinsicDerivedComparison`:
   the comparison of the projection maps.
 * `exists_map_rightDerivedLowerStarProjectionMap_finiteCoefficientIntrinsicDerivedComparison`:
@@ -215,7 +215,7 @@ structure `T` on the derived category of modules over the pro-étale constant ri
 together with an identification `a` of the realization of the pro-étale derived tensor product
 with `T`: the tensor isomorphism of `Lν^*` followed by `a`, transported along `C ≅ Lν^* ⋙ D(F)`
 (`AlgebraicGeometry.ProEtale.leftDerivedComparisonUpperStarCompRealizationIso`). -/
-def finiteCoefficientIntrinsicDerivedComparisonTensorIso (T : Scheme.{u})
+def finiteCoefficientIntrinsicDerivedComparisonCurriedTensorIso (T : Scheme.{u})
     {T_T : proEtaleDerivedCategory T A ⥤ proEtaleDerivedCategory T A ⥤
       proEtaleDerivedCategory T A}
     (a : (postcompose₂.obj (sfIntrinsicModuleEquivalence T A).functor.mapDerivedCategory).obj
@@ -265,8 +265,8 @@ theorem comparisonCompatible_finiteCoefficientIntrinsicDerivedComparisonPullback
     Adjunction.ComparisonCompatible
       (finiteCoefficientIntrinsicDerivedComparisonPullbackIso A f).symm
       (Etale.leftDerivedUpperStarTensorComparison (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) f) φ
-      (finiteCoefficientIntrinsicDerivedComparisonTensorIso A X aX)
-      (finiteCoefficientIntrinsicDerivedComparisonTensorIso A Y aY) := by
+      (finiteCoefficientIntrinsicDerivedComparisonCurriedTensorIso A X aX)
+      (finiteCoefficientIntrinsicDerivedComparisonCurriedTensorIso A Y aY) := by
   rw [finiteCoefficientIntrinsicDerivedComparisonPullbackIso_symm_eq]
   exact ((comparisonCompatible_leftDerivedComparisonUpperStarCompUpperStarIso _ f).hComp
     H).transport _ _
@@ -291,11 +291,11 @@ theorem map_rightDerivedLowerStarProjectionMap_finiteCoefficientIntrinsicDerived
         (((Etale.derivedTensor (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) X).obj M).obj
           ((L(Etale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) f)).obj L)) ≫
       (proEtaleConstantRingPushforward A f).rightDerivedFunctor.map
-        ((((finiteCoefficientIntrinsicDerivedComparisonTensorIso A X aX).hom.app M).app
+        ((((finiteCoefficientIntrinsicDerivedComparisonCurriedTensorIso A X aX).hom.app M).app
             ((L(Etale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) f)).obj L)) ≫
           (T_X.obj ((finiteCoefficientIntrinsicDerivedComparison X A).obj M)).map
             ((finiteCoefficientIntrinsicDerivedComparisonPullbackIso A f).hom.app L)) =
-      ((finiteCoefficientIntrinsicDerivedComparisonTensorIso A Y aY).hom.app
+      ((finiteCoefficientIntrinsicDerivedComparisonCurriedTensorIso A Y aY).hom.app
           ((Etale.lowerStar (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) f).rightDerivedFunctor.obj
             M)).app L ≫
         (T_Y.map ((finiteCoefficientIntrinsicDerivedComparisonPushforward A f).app M)).app
@@ -366,8 +366,8 @@ theorem exists_map_rightDerivedLowerStarProjectionMap_finiteCoefficientIntrinsic
             ((finiteCoefficientIntrinsicDerivedComparison X A).obj M)).app
             ((finiteCoefficientIntrinsicDerivedComparison Y A).obj L) := by
   obtain ⟨aX, aY, H⟩ := h
-  refine ⟨finiteCoefficientIntrinsicDerivedComparisonTensorIso A X aX,
-    finiteCoefficientIntrinsicDerivedComparisonTensorIso A Y aY,
+  refine ⟨finiteCoefficientIntrinsicDerivedComparisonCurriedTensorIso A X aX,
+    finiteCoefficientIntrinsicDerivedComparisonCurriedTensorIso A Y aY,
     comparisonCompatible_finiteCoefficientIntrinsicDerivedComparisonPullbackIso A f H, fun M L ↦ ?_⟩
   exact map_rightDerivedLowerStarProjectionMap_finiteCoefficientIntrinsicDerivedComparison A f H M L
 
