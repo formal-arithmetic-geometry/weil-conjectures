@@ -10,6 +10,7 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.IdentitySquareBaseCh
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.NestedSectionForgetSupports
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.Trace
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangeIsoMate
+public import WeilConjectures.SixFunctors.Etale.Derived.WeilOperations
 
 /-!
 # Composition isomorphisms along a section through an isomorphism
@@ -190,6 +191,55 @@ lemma rightDerivedLowerShriekCompIsoOfEq_hom_app_comp_map_map_leftDerivedUpperSt
   rw [hI, Iso.trans_hom, NatTrans.comp_app, ← Functor.map_comp_assoc, ← Functor.map_comp_assoc]
   simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
   rw [hu]
+
+
+omit [HasCompactification s] [QuasiCompact s] [QuasiCompact (s ≫ p)] in
+/-- **The compact-support base change along `𝟙 ≫ p = g ≫ e`**, for `e = s ≫ p` an isomorphism:
+through `c₂ : Rp_! ≅ Rg_! ⋙ Re_!` and `L(𝟙)^* ≅ 𝟭`, the inverse of
+`Ex_! : Le^* Rp_! ≅ Rg_! L(𝟙)^*` is the unit of `Le^* ⊣ Re_*` read through `Re_! ≅ Re_*`. -/
+lemma rightDerivedLowerShriekCompIsoOfEq_hom_app_comp_map_baseChangeNatIso_inv [IsIso (s ≫ p)]
+    (K : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (rightDerivedLowerShriekCompIsoOfEq Λ g (s ≫ p) p hg).hom.app K ≫
+        (R(s ≫ p)_![ModuleCat.{u + 1} Λ]).map ((R(g)_![ModuleCat.{u + 1} Λ]).map
+          ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).inv.app K) ≫
+          (rightDerivedLowerShriekBaseChangeNatIso Λ (isPullback_id_sectionComp p hg)).inv.app K) =
+      (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (s ≫ p)).unit.app
+          ((R(p)_![ModuleCat.{u + 1} Λ]).obj K) ≫
+        inv ((compactificationForgetSupports (ModuleCat.{u + 1} Λ)
+          (HasCompactification.compactification (s ≫ p))).app _) := by
+  have : HasCompactification (𝟙 X ≫ p) := .of_eq (Category.id_comp p).symm
+  have : QuasiCompact (𝟙 X ≫ p) := by rw [Category.id_comp]; infer_instance
+  have : HasCompactification (g ≫ s ≫ p) := .of_eq hg.symm
+  have : QuasiCompact (g ≫ s ≫ p) := by rw [hg]; infer_instance
+  have U := unit_app_comp_map_rightDerivedLowerShriekBaseChangeMap_app Λ
+    (isPullback_id_sectionComp p hg) K
+  have h := rightDerivedLowerShriekCompIsoOfEq_hom_app_comp_map_map_leftDerivedUpperStarId_inv Λ
+    s g p hg (isPullback_id_sectionComp p hg).w K
+  rw [rightDerivedLowerShriekIsoRightDerivedLowerStar_hom_eq_compactificationForgetSupports] at U
+  have hFS : (R(s ≫ p)_![ModuleCat.{u + 1} Λ]).map
+        ((rightDerivedLowerShriekBaseChangeNatIso Λ (isPullback_id_sectionComp p hg)).inv.app K) ≫
+      (compactificationForgetSupports (ModuleCat.{u + 1} Λ)
+        (HasCompactification.compactification (s ≫ p))).app
+          ((L((s ≫ p)^*[ModuleCat.{u + 1} Λ])).obj ((R(p)_![ModuleCat.{u + 1} Λ]).obj K)) =
+      (compactificationForgetSupports (ModuleCat.{u + 1} Λ)
+        (HasCompactification.compactification (s ≫ p))).app
+          ((R(g)_![ModuleCat.{u + 1} Λ]).obj ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K)) ≫
+      (R((s ≫ p)_*[ModuleCat.{u + 1} Λ])).map
+        ((rightDerivedLowerShriekBaseChangeNatIso Λ (isPullback_id_sectionComp p hg)).inv.app K) :=
+    (compactificationForgetSupports (ModuleCat.{u + 1} Λ)
+      (HasCompactification.compactification (s ≫ p))).naturality _
+  have U' : (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (s ≫ p)).unit.app
+        ((R(p)_![ModuleCat.{u + 1} Λ]).obj K) ≫ (R((s ≫ p)_*[ModuleCat.{u + 1} Λ])).map
+          ((rightDerivedLowerShriekBaseChangeNatIso Λ (isPullback_id_sectionComp p hg)).hom.app K) =
+      _ := U
+  rw [IsIso.eq_comp_inv, ← cancel_mono ((R((s ≫ p)_*[ModuleCat.{u + 1} Λ])).map
+    ((rightDerivedLowerShriekBaseChangeNatIso Λ (isPullback_id_sectionComp p hg)).hom.app K)), U',
+    Functor.map_comp]
+  simp only [Category.assoc]
+  rw [reassoc_of% hFS]
+  rw [← Functor.map_comp, Iso.inv_hom_id_app]
+  erw [CategoryTheory.Functor.map_id, Category.comp_id]
+  erw [reassoc_of% h]
 
 end Retraction
 end AlgebraicGeometry.Etale
