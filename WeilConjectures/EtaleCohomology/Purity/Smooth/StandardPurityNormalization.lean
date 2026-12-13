@@ -26,14 +26,19 @@ of `ℙ¹` is the class of the section at infinity, and the standard trace of `�
 hyperplane class `c₁(𝒪(1))` to `1` (`AlgebraicGeometry.Etale.projectiveLineTrace_eq_neg`). The
 sign `(-1)^1` of `γ^std_p` exactly compensates.
 
-This file proves the formal part of the argument: the normalization follows from the two
-values of the traces of the fundamental class, since `Tr_p` is an isomorphism
-(`AlgebraicGeometry.Etale.isIso_affineLineTrace`) and hence so is the fundamental class.
+This file proves the formal part of the argument: the normalization follows as soon as, on the
+fundamental class, the canonical smooth trace is the negative of `Tr_p`. The fundamental class
+is an isomorphism, because its canonical trace is one
+(`AlgebraicGeometry.Etale.isIso_affineLineFundamentalClass_comp_smoothPurityTrace`) and `Tr_p`
+is one (`AlgebraicGeometry.Etale.isIso_affineLineTrace`), so it can be cancelled.
 
 ## Main statements
 
-- `AlgebraicGeometry.Etale.smoothPurityTrace_standardSmoothPurityIso_affineLine_of_traces`:
-  `ε_p ∘ Rp_!(γ^std_p) = Tr_p`, given the traces of the fundamental class.
+- `AlgebraicGeometry.Etale.smoothPurityTrace_standardSmoothPurityIso_affineLine_of_fundamentalClass`:
+  `ε_p ∘ Rp_!(γ^std_p) = Tr_p`, given that the canonical trace is `-Tr_p` on the fundamental
+  class.
+- `AlgebraicGeometry.Etale.smoothPurityTrace_standardSmoothPurityIso_affineLine_of_traces`: the
+  same, given the two traces `1` and `-1` of the fundamental class.
 -/
 
 @[expose] public section
@@ -50,6 +55,7 @@ open Scheme
 
 namespace Etale
 
+
 variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ] [HasKummerClass Λ]
   [HasKummerClass.IsNormalized Λ] (Y : Scheme.{u}) [HasInvertibleExponent Λ Y]
   [HasCompactification (𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι
@@ -58,16 +64,60 @@ variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ] [HasKummerClass Λ]
   [HasInvertibleExponent Λ 𝔸(ULift.{u} (Fin 1); Y)]
   {k : Type u} [Field k] (aY : Y ⟶ Spec (.of k)) [IsSeparated aY] [LocallyOfFiniteType aY]
 
-/-- **Normalization of the standard purity isomorphism on the affine line, from the traces of
-the fundamental class.** Let `cl` be the fundamental class of the zero section of
-`p : 𝔸¹_Y ⟶ Y` (`AlgebraicGeometry.Etale.affineLineFundamentalClass`), read through a
-composition isomorphism `α` and an identification `ψ : Λ_Y ≅ R(s ≫ p)_! Λ`. Assume
-* `hcan`: the smooth trace of the canonical purity isomorphism sends `cl` to `1`;
-* `htr`: the trace map `Tr_p` (`AlgebraicGeometry.Etale.affineLineTrace`) sends `cl` to `-1`.
+/-- **Normalization of the standard purity isomorphism on the affine line, from the fundamental
+class.** Let `cl` be the fundamental class of the zero section of `p : 𝔸¹_Y ⟶ Y`
+(`AlgebraicGeometry.Etale.affineLineFundamentalClass`), read through a composition isomorphism
+`α`, and assume that on `cl` the smooth trace of the canonical purity isomorphism
+(`AlgebraicGeometry.Etale.canonicalSmoothPurityIso`) is the negative of the trace map `Tr_p`
+(`AlgebraicGeometry.Etale.affineLineTrace`). Then the smooth trace of the standard purity
+isomorphism (`AlgebraicGeometry.Etale.standardSmoothPurityIso`) is the trace map:
+`ε_p ∘ Rp_!(γ^std_p) = Tr_p`.
 
-Then the smooth trace of the standard purity isomorphism
-(`AlgebraicGeometry.Etale.standardSmoothPurityIso`) is the trace map:
-`ε_p ∘ Rp_!(γ^std_p) = Tr_p`. -/
+The identification `ψ : Λ_Y ≅ R(s ≫ p)_! Λ` only serves to show that `cl` is an epimorphism. -/
+theorem smoothPurityTrace_standardSmoothPurityIso_affineLine_of_fundamentalClass
+    (α : R(𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι
+        {AffineSpace.coord Y (ULift.up 0)} ≫ (𝔸(ULift.{u} (Fin 1); Y) ↘ Y))_![ModuleCat.{u + 1} Λ] ≅
+      R(𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι
+        {AffineSpace.coord Y (ULift.up 0)})_![ModuleCat.{u + 1} Λ] ⋙
+        R(𝔸(ULift.{u} (Fin 1); Y) ↘ Y)_![ModuleCat.{u + 1} Λ])
+    (ψ : constantComplex Λ Y ≅
+      (R(𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι
+        {AffineSpace.coord Y (ULift.up 0)} ≫
+          (𝔸(ULift.{u} (Fin 1); Y) ↘ Y))_![ModuleCat.{u + 1} Λ]).obj
+        (constantComplex Λ _))
+    (h : affineLineFundamentalClass Λ Y α ≫
+      (R(𝔸(ULift.{u} (Fin 1); Y) ↘ Y)_![ModuleCat.{u + 1} Λ]).map
+        (affineLineTwistShiftIso Λ Y).inv ≫
+      smoothPurityTrace Λ ((1 : ℕ) : ℤ) _
+        ((canonicalSmoothPurityIso Λ (𝔸(ULift.{u} (Fin 1); Y) ↘ Y) 1 aY).app
+          (constantComplex Λ Y)) = -(affineLineFundamentalClass Λ Y α ≫ affineLineTrace Λ Y)) :
+    (R(𝔸(ULift.{u} (Fin 1); Y) ↘ Y)_![ModuleCat.{u + 1} Λ]).map
+        (affineLineTwistShiftIso Λ Y).inv ≫
+      smoothPurityTrace Λ ((1 : ℕ) : ℤ) _
+        ((standardSmoothPurityIso Λ (𝔸(ULift.{u} (Fin 1); Y) ↘ Y) 1 aY).app
+          (constantComplex Λ Y)) = affineLineTrace Λ Y := by
+  -- `ψ ≫ cl` is an isomorphism: its composite with `Tr_p` is, up to sign, its canonical trace
+  have hcan := isIso_affineLineFundamentalClass_comp_smoothPurityTrace Λ Y aY α ψ
+    ((canonicalSmoothPurityIso Λ (𝔸(ULift.{u} (Fin 1); Y) ↘ Y) 1 aY).app (constantComplex Λ Y))
+  rw [h, Preadditive.comp_neg] at hcan
+  have : IsIso (ψ.hom ≫ affineLineFundamentalClass Λ Y α ≫ affineLineTrace Λ Y) :=
+    ⟨-inv (-(ψ.hom ≫ affineLineFundamentalClass Λ Y α ≫ affineLineTrace Λ Y)), by
+      rw [Preadditive.comp_neg, ← Preadditive.neg_comp, IsIso.hom_inv_id], by
+      rw [Preadditive.neg_comp, ← Preadditive.comp_neg, IsIso.inv_hom_id]⟩
+  have : IsIso (ψ.hom ≫ affineLineFundamentalClass Λ Y α) := by
+    rw [← Category.assoc] at this
+    exact IsIso.of_isIso_comp_right _ (affineLineTrace Λ Y)
+  rw [← cancel_epi (ψ.hom ≫ affineLineFundamentalClass Λ Y α), Category.assoc, Category.assoc,
+    smoothPurityTrace_standardSmoothPurityIso, pow_one, Units.smul_def, Units.val_neg,
+    Units.val_one, neg_one_zsmul]
+  simp only [Preadditive.comp_neg]
+  rw [h, Preadditive.comp_neg, neg_neg]
+
+/-- **Normalization of the standard purity isomorphism on the affine line, from the traces of
+the fundamental class.** With `cl` and `ψ` as in
+`AlgebraicGeometry.Etale.smoothPurityTrace_standardSmoothPurityIso_affineLine_of_fundamentalClass`,
+assume that the smooth trace of the canonical purity isomorphism sends `ψ ≫ cl` to `1` and that
+the trace map `Tr_p` sends it to `-1`. Then `ε_p ∘ Rp_!(γ^std_p) = Tr_p`. -/
 theorem smoothPurityTrace_standardSmoothPurityIso_affineLine_of_traces
     (α : R(𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι
         {AffineSpace.coord Y (ULift.up 0)} ≫ (𝔸(ULift.{u} (Fin 1); Y) ↘ Y))_![ModuleCat.{u + 1} Λ] ≅
@@ -91,19 +141,8 @@ theorem smoothPurityTrace_standardSmoothPurityIso_affineLine_of_traces
       smoothPurityTrace Λ ((1 : ℕ) : ℤ) _
         ((standardSmoothPurityIso Λ (𝔸(ULift.{u} (Fin 1); Y) ↘ Y) 1 aY).app
           (constantComplex Λ Y)) = affineLineTrace Λ Y := by
-  -- the fundamental class is an isomorphism, since `Tr_p ∘ cl = -1`
-  have hcl : ψ.hom ≫ affineLineFundamentalClass Λ Y α =
-      -inv (affineLineTrace Λ Y) := by
-    rw [← cancel_mono (affineLineTrace Λ Y), Category.assoc, htr, Preadditive.neg_comp,
-      IsIso.inv_hom_id]
-  have : Epi (ψ.hom ≫ affineLineFundamentalClass Λ Y α) := by
-    rw [hcl]
-    infer_instance
-  rw [← cancel_epi (ψ.hom ≫ affineLineFundamentalClass Λ Y α), Category.assoc, Category.assoc,
-    smoothPurityTrace_standardSmoothPurityIso, pow_one, Units.smul_def, Units.val_neg,
-    Units.val_one, neg_one_zsmul]
-  simp only [Preadditive.comp_neg]
-  rw [hcan, htr]
+  refine smoothPurityTrace_standardSmoothPurityIso_affineLine_of_fundamentalClass Λ Y aY α ψ ?_
+  rw [← cancel_epi ψ.hom, Preadditive.comp_neg, hcan, htr, neg_neg]
 
 end Etale
 
