@@ -98,6 +98,146 @@ theorem affineLineZeroSection_forgetSupports :
   simp only [Category.assoc, Iso.hom_inv_id_app_assoc, ← Functor.map_comp, IsIso.hom_inv_id,
     CategoryTheory.Functor.map_id, Category.comp_id]
 
+omit [HasKummerClass Λ] [HasKummerClass.IsNormalized Λ] in
+/-- Transposing a factorization through the counit of an adjunction. -/
+private lemma comp_map_comp_counit_eq {C D : Type*} [Category* C] [Category* D] {F : C ⥤ D}
+    {G : D ⥤ C} (adj : F ⊣ G) {A : D} {X : C} {N L : D} (r : A ⟶ F.obj X) (ψ : X ⟶ G.obj N)
+    (ε : N ⟶ L) (φ : X ⟶ G.obj L) (h : ψ ≫ G.map ε = φ) :
+    r ≫ F.map φ ≫ adj.counit.app L = (r ≫ F.map ψ ≫ adj.counit.app N) ≫ ε := by
+  subst h
+  simp
+
+omit [HasKummerClass Λ] [HasKummerClass.IsNormalized Λ] in
+/-- Restricting a transposed factorization along a right adjoint with invertible unit. -/
+private lemma comp_map_comp_map_comp_counit_comp {C D : Type*} [Category* C] [Category* D]
+    {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) {B : C} {A : D} {M T : C} {N : D}
+    [IsIso (adj.unit.app M)] (c : B ⟶ G.obj A) (r : A ⟶ F.obj M) (a : M ⟶ T) (t : G.obj N ⟶ T)
+    [IsIso t] :
+    c ≫ G.map (r ≫ F.map (a ≫ inv t) ≫ adj.counit.app N) ≫ t =
+      (c ≫ G.map r ≫ inv (adj.unit.app M)) ≫ a := by
+  have h : G.map (F.map (a ≫ inv t) ≫ adj.counit.app N) = inv (adj.unit.app M) ≫ a ≫ inv t := by
+    have e := (adj.homEquiv M N).apply_symm_apply (a ≫ inv t)
+    rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_counit] at e
+    rw [IsIso.eq_inv_comp, e]
+  rw [Functor.map_comp, h]
+  simp
+
+/-- **The class of the zero section, from the trace map.** Let `j : 𝔸¹_S ⟶ ℙ¹_S` be the standard
+chart and `s` the zero section of `𝔸¹_S`. For a morphism `r : Λ_{ℙ¹} ⟶ Dj_! Rs_! Λ` restricting
+along `j` to the restriction map `Λ_{𝔸¹} ⟶ Rs_! Λ`, the class
+
+`Λ_{ℙ¹} ⟶ Dj_! Rs_! Λ ⟶ Dj_!(Λ(1)[2]) ⟶ Λ_{ℙ¹}(1)[2]`
+
+obtained from the Gysin map of `s` (the orientation `pur_s` followed by the counit of
+`Rs_! ⊣ Rs^!`) and the counit of `Dj_! ⊣ Lj^*` is `σ^*(-h)`. -/
+theorem comp_gysin_eq_lineSwap_projectiveLineHyperplaneClassAux
+    (r : constantComplex Λ ℙ(Option (ULift.{u} (Fin 1)); S) ⟶
+      (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)_!open[
+          ModuleCat.{u + 1} Λ])).obj
+        ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+          {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).obj (constantComplex Λ _)))
+    (hr : (leftDerivedUpperStarConstantComplexIso Λ
+        (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)).inv ≫
+      (L((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)^*[
+          ModuleCat.{u + 1} Λ])).map r ≫
+      inv ((derivedOpenImmersionLowerShriekLeftDerivedUpperStarAdjunction Λ
+        (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)).unit.app _) =
+      supportedRestrictionMap Λ
+        (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)})) :
+    r ≫ (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)_!open[
+          ModuleCat.{u + 1} Λ])).map
+        ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+            {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).map
+            (affineLineOrientation Λ S) ≫
+          (rightDerivedUpperShriekAdjunction Λ
+            (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+              {AffineSpace.coord S (ULift.up 0)})).counit.app
+            ((tateObject Λ 𝔸(ULift.{u} (Fin 1); S) 1)⟦(2 : ℤ)⟧) ≫
+          (leftDerivedUpperStarTateTwoIso Λ
+            (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)).inv) ≫
+      (derivedOpenImmersionLowerShriekLeftDerivedUpperStarAdjunction Λ
+        (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)).counit.app
+          ((tateObject Λ ℙ(Option (ULift.{u} (Fin 1)); S) 1)⟦(2 : ℤ)⟧) =
+      (leftDerivedUpperStarConstantComplexIso Λ (ProjectiveSpace.lineSwap S)).inv ≫
+        (L((ProjectiveSpace.lineSwap S)^*[ModuleCat.{u + 1} Λ])).map
+          (projectiveLineHyperplaneClassAux Λ S) ≫
+        (leftDerivedUpperStarTateTwoIso Λ (ProjectiveSpace.lineSwap S)).hom := by
+  have hsq := isPullback_id_comp_of_mono
+    (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)})
+    (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)
+  have hSR := (existsUnique_supportedRestriction Λ
+    (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S) _ _ _ hsq
+    ((tateObject Λ ℙ(Option (ULift.{u} (Fin 1)); S) 1)⟦(2 : ℤ)⟧)
+    ((tateObject Λ 𝔸(ULift.{u} (Fin 1); S) 1)⟦(2 : ℤ)⟧)
+    (leftDerivedUpperStarTateTwoIso Λ _)).exists.choose_spec
+  have := isIso_supportedRestriction_of_isOpenImmersion Λ
+    (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S) _ _ _ hsq
+    ((tateObject Λ ℙ(Option (ULift.{u} (Fin 1)); S) 1)⟦(2 : ℤ)⟧)
+    ((tateObject Λ 𝔸(ULift.{u} (Fin 1); S) 1)⟦(2 : ℤ)⟧)
+    (leftDerivedUpperStarTateTwoIso Λ _)
+  obtain ⟨SR, hSRdef⟩ : ∃ x, x = supportedRestriction Λ
+      (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S) _ _
+    _ hsq ((tateObject Λ ℙ(Option (ULift.{u} (Fin 1)); S) 1)⟦(2 : ℤ)⟧)
+    ((tateObject Λ 𝔸(ULift.{u} (Fin 1); S) 1)⟦(2 : ℤ)⟧) (leftDerivedUpperStarTateTwoIso Λ _) :=
+    ⟨_, rfl⟩
+  rw [← hSRdef] at this
+  have hSR' : SR ≫ (rightDerivedUpperShriekAdjunction Λ
+      (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)})).counit.app
+        ((tateObject Λ 𝔸(ULift.{u} (Fin 1); S) 1)⟦(2 : ℤ)⟧) =
+      (L((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)^*[
+          ModuleCat.{u + 1} Λ])).map ((rightDerivedUpperShriekAdjunction Λ
+        (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)} ≫
+          AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)).counit.app
+            ((tateObject Λ ℙ(Option (ULift.{u} (Fin 1)); S) 1)⟦(2 : ℤ)⟧)) ≫
+        (leftDerivedUpperStarTateTwoIso Λ _).hom := by
+    rw [hSRdef]
+    exact hSR
+  have hψ : ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+        {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).map
+        (affineLineOrientation Λ S) ≫ inv SR) ≫
+      (L((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)^*[
+          ModuleCat.{u + 1} Λ])).map ((rightDerivedUpperShriekAdjunction Λ
+        (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)} ≫
+          AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)).counit.app
+            ((tateObject Λ ℙ(Option (ULift.{u} (Fin 1)); S) 1)⟦(2 : ℤ)⟧)) =
+      (R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+            {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).map
+            (affineLineOrientation Λ S) ≫
+          (rightDerivedUpperShriekAdjunction Λ
+            (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+              {AffineSpace.coord S (ULift.up 0)})).counit.app
+            ((tateObject Λ 𝔸(ULift.{u} (Fin 1); S) 1)⟦(2 : ℤ)⟧) ≫
+          (leftDerivedUpperStarTateTwoIso Λ
+            (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)).inv := by
+    rw [Category.assoc]
+    congr 1
+    rw [IsIso.inv_comp_eq, reassoc_of% hSR', Iso.hom_inv_id, Category.comp_id]
+  refine Eq.trans ?_ (comp_counit_eq_lineSwap_projectiveLineHyperplaneClassAux Λ S
+    (r ≫ (D((AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)_!open[
+          ModuleCat.{u + 1} Λ])).map ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+        {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).map
+        (affineLineOrientation Λ S) ≫ inv SR) ≫
+      (derivedOpenImmersionLowerShriekLeftDerivedUpperStarAdjunction Λ
+        (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)).counit.app _) ?_)
+  · have hnat := (derivedOpenImmersionLowerShriekLeftDerivedUpperStarAdjunction Λ
+      (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)).counit_naturality
+      ((rightDerivedUpperShriekAdjunction Λ
+        (𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι {AffineSpace.coord S (ULift.up 0)} ≫
+          AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)).counit.app
+            ((tateObject Λ ℙ(Option (ULift.{u} (Fin 1)); S) 1)⟦(2 : ℤ)⟧))
+    exact comp_map_comp_counit_eq _ r _ _ _ hψ
+  · subst hSRdef
+    refine (comp_map_comp_map_comp_counit_comp
+      (derivedOpenImmersionLowerShriekLeftDerivedUpperStarAdjunction Λ
+        (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S))
+      (leftDerivedUpperStarConstantComplexIso Λ
+        (AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S)).inv r
+      ((R(𝔸(ULift.{u} (Fin 1); S).zeroLocusSubschemeι
+        {AffineSpace.coord S (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).map
+        (affineLineOrientation Λ S)) _).trans ?_
+    rw [hr]
+    exact supportedRestrictionMap_comp_map_supportedTranspose Λ _ _
+
 end Etale
 
 end AlgebraicGeometry
