@@ -115,13 +115,12 @@ lemma isDomain_tensor_quotient {A k σ : Type*} [CommRing A] [Field k] [Algebra 
   set φ : MvPolynomial σ A →+* MvPolynomial σ k := map (algebraMap A k)
   set ψ := (algebraTensorAlgEquiv A k (σ := σ)).toRingEquiv
   have hJφ : Ideal.span {φ P} =
-      (J.map (Algebra.TensorProduct.includeRight (R := A) (A := k))).map (ψ : _ →+* _) := by
-    have h1 : J.map (Algebra.TensorProduct.includeRight (R := A) (A := k)) =
-        J.map (Algebra.TensorProduct.includeRight (R := A) (A := k)).toRingHom := rfl
-    have h2 : (ψ : _ →+* _).comp
-        (Algebra.TensorProduct.includeRight (R := A) (A := k)).toRingHom = φ := by
+      (J.map (Algebra.TensorProduct.includeRightRingHom (R := A) (A := k))).map
+        (ψ : k ⊗[A] MvPolynomial σ A →+* MvPolynomial σ k) := by
+    have h2 : (ψ : k ⊗[A] MvPolynomial σ A →+* MvPolynomial σ k).comp
+        (Algebra.TensorProduct.includeRightRingHom (R := A) (A := k)) = φ := by
       ext <;> simp [φ, ψ]
-    rw [h1, Ideal.map_map, h2]
+    rw [Ideal.map_map, h2]
     symm
     refine le_antisymm ?_ ((Ideal.span_singleton_le_iff_mem _).mpr (Ideal.mem_map_of_mem _ hPJ))
     rw [Ideal.map_le_iff_le_comap]
@@ -348,7 +347,7 @@ theorem exists_ne_zero_forall_irreducibleSpace_of_birational {A C F : Type*} [Co
       IrreducibleSpace (PrimeSpectrum (p.asIdeal.ResidueField ⊗[A] C)) := by
   classical
   set ι := IsScalarTower.toAlgHom A C F
-  set J := RingHom.ker (aeval (R := A) v)
+  set J := RingHom.ker (aeval (R := A) v : MvPolynomial (Fin n) A →+* F)
   set κD := Ideal.kerLiftAlg (aeval (R := A) v)
   have hκD (Q : MvPolynomial (Fin n) A) : κD (Ideal.Quotient.mk J Q) = aeval v Q :=
     Ideal.kerLiftAlg_mk _ _
@@ -562,17 +561,19 @@ power killed by `b`, then for every `R`-algebra `k` in which `b` is a unit, the 
 lemma comap_surjective_map_tensor_of_ker {R M M' k : Type*} [CommRing R] [CommRing M]
     [CommRing M'] [CommRing k] [Algebra R M] [Algebra R M'] [Algebra R k] (f : M →ₐ[R] M')
     (hf : Function.Surjective f) (b : R) (hb : IsUnit (algebraMap R k b))
-    (T : Set M) (hT : RingHom.ker f = Ideal.span T) (hTb : ∀ x ∈ T, ∃ m : ℕ, b • x ^ m = 0) :
+    (T : Set M) (hT : RingHom.ker (f : M →+* M') = Ideal.span T)
+    (hTb : ∀ x ∈ T, ∃ m : ℕ, b • x ^ m = 0) :
     Function.Surjective
       (PrimeSpectrum.comap (Algebra.TensorProduct.map (AlgHom.id R k) f).toRingHom) := by
   rw [← Set.range_eq_univ, range_comap_of_surjective _ _
     (Algebra.TensorProduct.map_surjective (AlgHom.id R k) f Function.surjective_id hf),
     PrimeSpectrum.zeroLocus_eq_univ_iff]
   have : RingHom.ker (Algebra.TensorProduct.map (AlgHom.id R k) f).toRingHom =
-      RingHom.ker (Algebra.TensorProduct.map (AlgHom.id R k) f) := rfl
+      RingHom.ker (Algebra.TensorProduct.map (AlgHom.id R k) f : k ⊗[R] M →+* k ⊗[R] M') := rfl
   rw [this, Algebra.TensorProduct.lTensor_ker f hf]
   intro y hy
-  have hle : (RingHom.ker f).map (Algebra.TensorProduct.includeRight (R := R) (A := k)) ≤
+  have hle : (RingHom.ker (f : M →+* M')).map
+      (Algebra.TensorProduct.includeRightRingHom (R := R) (A := k)) ≤
       nilradical (k ⊗[R] M) := by
     rw [hT, Ideal.map_span, Ideal.span_le]
     rintro _ ⟨x, hx, rfl⟩
@@ -584,7 +585,7 @@ lemma comap_surjective_map_tensor_of_ker {R M M' k : Type*} [CommRing R] [CommRi
     have h2 : (1 : k) ⊗ₜ[R] (x ^ m) =
         ((↑u⁻¹ : k) ⊗ₜ[R] (1 : M)) * ((algebraMap R k b) ⊗ₜ[R] (x ^ m)) := by
       rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul, ← hu, Units.inv_mul]
-    rw [← map_pow, Algebra.TensorProduct.includeRight_apply, h2, h1, mul_zero]
+    rw [← map_pow, Algebra.TensorProduct.includeRightRingHom_apply, h2, h1, mul_zero]
     rfl
   exact hle hy
 
@@ -697,7 +698,7 @@ private lemma exists_ne_zero_forall_irreducibleSpace_of_torsion_nilpotent_ker
     [CommRing C] [Algebra A C] [Algebra.FiniteType A C] [CommRing D] [Algebra A' D]
     (hA'inj : Function.Injective (algebraMap A A')) (f : A' ⊗[A] C →ₐ[A'] D)
     (hf : Function.Surjective f)
-    (hnil : ∀ x ∈ RingHom.ker f, ∃ b : A', b ≠ 0 ∧ ∃ m : ℕ, b • x ^ m = 0)
+    (hnil : ∀ x ∈ RingHom.ker (f : A' ⊗[A] C →+* D), ∃ b : A', b ≠ 0 ∧ ∃ m : ℕ, b • x ^ m = 0)
     (a' : A') (ha' : a' ≠ 0)
     (hB : ∀ p : PrimeSpectrum A', a' ∉ p.asIdeal →
       IrreducibleSpace (PrimeSpectrum (p.asIdeal.ResidueField ⊗[A'] D))) :
@@ -706,10 +707,10 @@ private lemma exists_ne_zero_forall_irreducibleSpace_of_torsion_nilpotent_ker
   classical
   have : IsNoetherianRing A' := Algebra.FiniteType.isNoetherianRing A A'
   have : IsNoetherianRing (A' ⊗[A] C) := Algebra.FiniteType.isNoetherianRing A' _
-  obtain ⟨T', hT'⟩ := (IsNoetherian.noetherian (RingHom.ker f) :
-    (RingHom.ker f).FG)
+  obtain ⟨T', hT'⟩ := (IsNoetherian.noetherian (RingHom.ker (f : A' ⊗[A] C →+* D)) :
+    (RingHom.ker (f : A' ⊗[A] C →+* D)).FG)
   choose! b hb0 m hbm using hnil
-  have hTk (x : A' ⊗[A] C) (hx : x ∈ T') : x ∈ RingHom.ker f :=
+  have hTk (x : A' ⊗[A] C) (hx : x ∈ T') : x ∈ RingHom.ker (f : A' ⊗[A] C →+* D) :=
     hT' ▸ Submodule.subset_span hx
   obtain ⟨bb, hbb⟩ : ∃ bb, bb = ∏ x ∈ T', b x := ⟨_, rfl⟩
   have hbb0 : bb ≠ 0 := hbb ▸ Finset.prod_ne_zero_iff.mpr fun x hx ↦ hb0 x (hTk x hx)
@@ -930,7 +931,7 @@ theorem exists_ne_zero_forall_irreducibleSpace_of_hypersurface {A C : Type*} [Co
       obtain ⟨_, ⟨Q, rfl⟩, m, hm⟩ := hC''le c.property
       exact ⟨Q, m, hm⟩)
   -- the kernel of `A' ⊗ C → C''` is nil generically
-  have hnil (x : A' ⊗[A] C) (hx : x ∈ RingHom.ker Φ.rangeRestrict) :
+  have hnil (x : A' ⊗[A] C) (hx : x ∈ RingHom.ker (Φ.rangeRestrict : A' ⊗[A] C →+* Φ.range)) :
       ∃ b : A', b ≠ 0 ∧ ∃ m : ℕ, b • x ^ m = 0 := by
     have hx0 : φ (ι' x) = 0 := congrArg Subtype.val (RingHom.mem_ker.mp hx)
     obtain ⟨m, hm⟩ := hφ _ hx0

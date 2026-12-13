@@ -143,8 +143,8 @@ theorem artinian_coefficient_subalgebra_structure
       have ha : σ a ∈ C := Algebra.subset_adjoin (Or.inr ⟨a, a.property, rfl⟩)
       refine ⟨⟨σ a, ha⟩, Subtype.ext ?_⟩
       exact RingHom.congr_fun hσ a
-    have hker : RingHom.ker f.toRingHom = IsLocalRing.maximalIdeal C :=
-      IsLocalRing.ker_eq_maximalIdeal f.toRingHom hsurj
+    have hker : RingHom.ker (f : C →+* F) = IsLocalRing.maximalIdeal C :=
+      IsLocalRing.ker_eq_maximalIdeal (f : C →+* F) hsurj
     exact ⟨(Ideal.quotientEquivAlgOfEq k hker.symm).trans
       (Ideal.quotientKerAlgEquivOfSurjective hsurj)⟩
 

@@ -60,10 +60,8 @@ private theorem tensor_quotient_equiv
   let e₃ := Algebra.TensorProduct.tensorQuotientEquiv (R := A) A C B
     (I.map (algebraMap A C))
   have hI : (I.map (algebraMap A C)).map
-      (Algebra.TensorProduct.includeRight (R := A) (A := B)) =
+      (Algebra.TensorProduct.includeRightRingHom (R := A) (A := B)) =
       I.map (algebraMap A (TensorProduct A B C)) := by
-    change (I.map (algebraMap A C)).map
-      (Algebra.TensorProduct.includeRight (R := A) (A := B)).toRingHom = _
     rw [Ideal.map_map]
     congr 1
     exact (Algebra.TensorProduct.includeLeftRingHom_comp_algebraMap).symm
