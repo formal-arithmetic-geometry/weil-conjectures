@@ -62,7 +62,7 @@ noncomputable def finiteCoefficientDerivedEquivalenceIntegralTateTwistIso (d : �
         Functor.leftDerivedFunctorSingleFunctorIsoOfFlat _
           (isLocallyFree_integralTateTwistNat ℓ E X.hom d).flat) ≪≫
     ((finiteCoefficientModEquivalence X.left _).functor.mapDerivedCategorySingleFunctor 0).app _ ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso
+    (DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso
       (finiteCoefficientModEquivalenceExtendScalarsIntegralTateTwistNatIso ℓ E n X.hom d)
 
 variable [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]

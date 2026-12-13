@@ -87,82 +87,84 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
 `EtaleReductionTateTwistObjectCompatible ℓ E d X n` holds. -/
 theorem etaleReductionTateTwistObjectCompatible_of_finiteCoefficient (X : Over (Spec (.of k)))
     [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom] (n : ℕ)
-    (h : haveI : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 (n + 1)) X.left :=
+    (h : haveI : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1)) X.left :=
         HasInvertibleExponent.of_hom X.hom
-      haveI : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 n) X.left :=
+      haveI : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) X.left :=
         HasInvertibleExponent.of_hom X.hom
       (finiteCoefficientDerivedEquivalence X.left
-          (PadicAlgCl.integersModPow ℓ E.1 (n + 1))).functor.map
+          (PadicAlgCl.integersModPow ℓ E.val (n + 1))).functor.map
           ((Mod.derivedExtendMapDerivedCategoryAdjunction
-              (integersModPowTransition X.left ℓ E.1 n)).unit.app
+              (integersModPowTransition X.left ℓ E.val n)).unit.app
               ((boundedConstructible _).ι.obj
-                ((boundedConstructibleIntegersModPowReduction X.left ℓ E.1 (n + 1)).obj
-                  (integralTateTwistBoundedConstructible ℓ E.1 X.hom d))) ≫
-            (Mod.comap (integersModPowTransition X.left ℓ E.1 n)).mapDerivedCategory.map
-              ((boundedConstructibleIntegersModPowReductionTransitionIso ℓ E.1 n X.left).hom.app
-                (integralTateTwistBoundedConstructible ℓ E.1 X.hom d))) ≫
+                ((boundedConstructibleIntegersModPowReduction X.left ℓ E.val (n + 1)).obj
+                  (integralTateTwistBoundedConstructible ℓ E.val X.hom d))) ≫
+            (Mod.comap (integersModPowTransition X.left ℓ E.val n)).mapDerivedCategory.map
+              ((boundedConstructibleIntegersModPowReductionTransitionIso ℓ E.val n X.left).hom.app
+                (integralTateTwistBoundedConstructible ℓ E.val X.hom d))) ≫
         (finiteCoefficientDerivedEquivalenceComapIso X.left
-          (PadicAlgCl.integersModPowTransition ℓ E.1 n)).hom.app ((boundedConstructible _).ι.obj
-            ((boundedConstructibleIntegersModPowReduction X.left ℓ E.1 n).obj
-              (integralTateTwistBoundedConstructible ℓ E.1 X.hom d))) ≫
+          (PadicAlgCl.integersModPowTransition ℓ E.val n)).hom.app ((boundedConstructible _).ι.obj
+            ((boundedConstructibleIntegersModPowReduction X.left ℓ E.val n).obj
+              (integralTateTwistBoundedConstructible ℓ E.val X.hom d))) ≫
         (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology X.left)
-          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.1 n)).map
-          (finiteCoefficientDerivedEquivalenceIntegralTateTwistIso ℓ E.1 n X d).hom ≫
+          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)).map
+          (finiteCoefficientDerivedEquivalenceIntegralTateTwistIso ℓ E.val n X d).hom ≫
         (Functor.mapDerivedCategorySingleFunctor
           (Sheaf.restrictScalars (Scheme.ProEt.topology X.left)
-            (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.1 n)) 0).hom.app
-              (ν^*(X.left)[@ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E.1 n))
+            (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)) 0).hom.app
+              (ν^*(X.left)[@ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E.val n))
                 CommRing.toRing].obj
-              (Etale.tateSheafPow (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E.1 n)) X.left d)) ≫
+              (Etale.tateSheafPow (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E.val n)) X.left d)) ≫
         (DerivedCategory.singleFunctor _ 0).map
           ((asIso (restrictScalarsCompComparisonUpperStar
-            (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.1 n) X.left)).inv.app
-              (Etale.tateSheafPow (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E.1 n)) X.left d)) =
-      (finiteCoefficientDerivedEquivalenceIntegralTateTwistIso ℓ E.1 (n + 1) X d).hom ≫
+            (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left)).inv.app
+              (Etale.tateSheafPow (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E.val n)) X.left d)) =
+      (finiteCoefficientDerivedEquivalenceIntegralTateTwistIso ℓ E.val (n + 1) X d).hom ≫
         (DerivedCategory.singleFunctor _ 0).map
-          (ν^*(X.left)[@ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E.1 (n + 1)))
+          (ν^*(X.left)[@ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E.val (n +
+              1)))
             CommRing.toRing].map
-            (Etale.tateSheafPowChangeMap (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.1 n)
+            (Etale.tateSheafPowChangeMap (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val
+                n)
               X.left d))) :
     EtaleReductionTateTwistObjectCompatible ℓ E d X n := by
-  have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 (n + 1)) X.left :=
+  have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1)) X.left :=
     HasInvertibleExponent.of_hom X.hom
-  have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 n) X.left :=
+  have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) X.left :=
     HasInvertibleExponent.of_hom X.hom
   apply map_comp_eq_of_transpose
     (Etale.derivedExtendScalarsAdjunction
-      (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
-      (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) X.left)
-    (R(ν_*(X.left)[@ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E.1 n))
+      (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.val n)
+      (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left)
+    (R(ν_*(X.left)[@ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E.val n))
       CommRing.toRing]))
-    (R(ν_*(X.left)[@ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E.1 (n + 1)))
+    (R(ν_*(X.left)[@ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E.val (n + 1)))
       CommRing.toRing]))
     (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology X.left)
-      (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.1 n))
+      (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n))
     (derivedRestrictScalarsCompComparisonLowerStarMap _ X.left)
   case hC => exact h
-  case hι₁ => exact etaleReductionIntegralTateTwistIso_hom_eq ℓ E.1 (n + 1) X d
+  case hι₁ => exact etaleReductionIntegralTateTwistIso_hom_eq ℓ E.val (n + 1) X d
   case hι₀ =>
-    have h2 := (etaleReductionIntegralTateTwistIso_hom_eq ℓ E.1 n X d)
+    have h2 := (etaleReductionIntegralTateTwistIso_hom_eq ℓ E.val n X d)
     exact h2
   case hD =>
     have h3 := (Etale.unit_app_comp_map_derivedExtendScalarsTateObjectIso_hom X.left
-      (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
-      (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) d)
+      (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.val n)
+      (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.val n) d)
     exact h3
   case hr₁ =>
     have h4 := (rightDerivedComparisonLowerStarSingleFunctorIso_hom_comp_map X.left
-      (Etale.tateSheafPowChangeMap (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.1 n)
+      (Etale.tateSheafPowChangeMap (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)
         X.left d))
     exact h4
   case hr₀ =>
     have h5 := (derivedRestrictScalars_map_rightDerivedComparisonLowerStarSingleFunctorIso_hom
-      (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.1 n) X.left
-      (Etale.tateSheafPow (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E.1 n)) X.left d))
+      (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left
+      (Etale.tateSheafPow (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E.val n)) X.left d))
     exact h5
   case htr =>
-    have h6 := (unit_app_comp_map_etaleReductionExtendScalarsIsoApp_hom ℓ E.1 n X
-      (integralTateTwistBoundedConstructible ℓ E.1 X.hom d))
+    have h6 := (unit_app_comp_map_etaleReductionExtendScalarsIsoApp_hom ℓ E.val n X
+      (integralTateTwistBoundedConstructible ℓ E.val X.hom d))
     exact h6
 
 end AlgebraicGeometry.ProEtale.CondensedRing

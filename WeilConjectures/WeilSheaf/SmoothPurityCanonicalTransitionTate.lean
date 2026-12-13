@@ -44,9 +44,9 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
 `Ψ(Λ_X(d)[2d]) ≅ Λ'_X(d)[2d]` (`Etale.derivedExtendScalarsTateShiftIso`). -/
 theorem _root_.AlgebraicGeometry.Etale.integersModPowReductionTateShiftData_iso (n : ℕ)
     (X : Scheme.{u})
-    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 (n + 1)) X]
-    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 n) X] :
-    (Etale.integersModPowReductionTateShiftData ℓ E.1 n).iso X d =
+    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1)) X]
+    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) X] :
+    (Etale.integersModPowReductionTateShiftData ℓ E.val n).iso X d =
       Etale.derivedExtendScalarsTateShiftIso _ _ X d :=
   Etale.reductionTateShiftData_iso _ _ X d
 
@@ -66,18 +66,18 @@ shifting**: through the reductions `ι_m : ρ_m(red_m 𝒪_{E,X}(d)) ≅ Λ_{m,X
 `μ_{ℓⁿ⁺¹} ⟶ μ_{ℓⁿ}`. -/
 def EtaleReductionTateTwistObjectCompatible (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom]
     [QuasiCompact X.hom] [IsSeparated X.hom] (n : ℕ) : Prop :=
-  haveI : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 (n + 1)) X.left :=
+  haveI : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1)) X.left :=
     HasInvertibleExponent.of_hom X.hom
-  haveI : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 n) X.left :=
+  haveI : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) X.left :=
     HasInvertibleExponent.of_hom X.hom
-  (integersModPowDerivedExtendScalars ℓ E.1 n X.left).map
-      (etaleReductionIntegralTateTwistIso ℓ E.1 (n + 1) X d).hom ≫
+  (integersModPowDerivedExtendScalars ℓ E.val n X.left).map
+      (etaleReductionIntegralTateTwistIso ℓ E.val (n + 1) X d).hom ≫
     (Etale.derivedExtendScalarsTateObjectIso
-      (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
-      (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) X.left d).hom =
-  (etaleReductionExtendScalarsIsoApp ℓ E.1 n X
-      (integralTateTwistBoundedConstructible ℓ E.1 X.hom d)).hom ≫
-    (etaleReductionIntegralTateTwistIso ℓ E.1 n X d).hom
+      (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.val n)
+      (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left d).hom =
+  (etaleReductionExtendScalarsIsoApp ℓ E.val n X
+      (integralTateTwistBoundedConstructible ℓ E.val X.hom d)).hom ≫
+    (etaleReductionIntegralTateTwistIso ℓ E.val n X d).hom
 
 /-- The compatibility of the reductions of the integral Tate twist with the change of level
 (`EtaleReductionTateTwistCompatible`) follows from its unshifted form
@@ -87,12 +87,12 @@ theorem etaleReductionTateTwistCompatible_of_objectCompatible (X : Over (Spec (.
     [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom] (n : ℕ)
     (h : EtaleReductionTateTwistObjectCompatible ℓ E d X n) :
     EtaleReductionTateTwistCompatible ℓ E d X n := by
-  have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 (n + 1)) X.left :=
+  have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1)) X.left :=
     HasInvertibleExponent.of_hom X.hom
-  have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 n) X.left :=
+  have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) X.left :=
     HasInvertibleExponent.of_hom X.hom
-  have hn := ((integersModPowDerivedExtendScalars ℓ E.1 n X.left).commShiftIso
-    (2 * d : ℤ)).hom.naturality (etaleReductionIntegralTateTwistIso ℓ E.1 (n + 1) X d).hom
+  have hn := ((integersModPowDerivedExtendScalars ℓ E.val n X.left).commShiftIso
+    (2 * d : ℤ)).hom.naturality (etaleReductionIntegralTateTwistIso ℓ E.val (n + 1) X d).hom
   simp only [Functor.comp_obj, Functor.comp_map] at hn
   have hτ := congrArg Iso.hom (Etale.integersModPowReductionTateShiftData_iso ℓ E d n X.left)
   simp only [Etale.derivedExtendScalarsTateShiftIso, Iso.trans_hom, Iso.app_hom,
