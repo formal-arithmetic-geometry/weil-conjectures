@@ -57,7 +57,7 @@ theorem overMap_preservesKInjectiveComplexes_ofUniverses
       SheafOfModules.{max u v r} ((R.over U).over X) :=
     pushforwardPushforwardEquivalence X.iteratedSliceEquiv
       (S := (R.over U).over X) (R := R.over X.left) (𝟙 _) (𝟙 _)
-      (by ext : 2; exact R.obj.map_id _) (by ext : 2; exact R.obj.map_id _)
+      (by ext : 3; exact R.obj.map_id _) (by ext : 3; exact R.obj.map_id _)
   let E := E₀.symm
   let F := overFunctor.{max u v r} (R.over U) X
   have : F.PreservesKInjectiveComplexes :=

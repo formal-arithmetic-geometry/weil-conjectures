@@ -67,8 +67,9 @@ def sectionGlobalEval (U : C) :
 /-- Terminal evaluation is bijective on tensor-unit global sections. -/
 theorem sectionGlobalEval_bijective (U : C) (hU : IsTerminal U) :
     Function.Bijective (sectionGlobalEval J R U) := by
-  let e := ((constantSheafAdj J Ab.{u} hU).homEquiv (𝟙_ Ab.{u}) R).trans
-    (AddCommGrpCat.uliftZMultiplesAddEquiv (R.obj.obj (Opposite.op U))).toEquiv
+  let e := (Equiv.mk (Γ.hom (R := R)) Γ.ofHom (fun _ ↦ rfl) (fun _ ↦ rfl)).trans
+    (((constantSheafAdj J Ab.{u} hU).homEquiv (𝟙_ Ab.{u}) R).trans
+      (AddCommGrpCat.uliftZMultiplesAddEquiv (R.obj.obj (Opposite.op U))).toEquiv)
   have h : (sectionGlobalEval J R U : MonObj.Γ R → _) = e := by
     funext s
     simp only [sectionGlobalEval, abelianGlobalEval]

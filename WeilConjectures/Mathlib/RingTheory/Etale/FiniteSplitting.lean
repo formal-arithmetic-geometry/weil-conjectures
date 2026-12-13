@@ -170,7 +170,7 @@ theorem exists_etale_isIdempotentElem_forall_eq [Module.Finite A B] (φ : A →+
   let φ₂ : A₂ →+* Ω := ρ₁.comp (E.symm.toRingHom.comp (algebraMap A₂ P₂.ResidueField))
   have hφ₂ : φ₂.comp (algebraMap A₁ A₂) = φ₁ := by
     ext a
-    simp only [φ₂, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+    simp only [φ₂, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
     rw [← Ideal.ResidueField.map_algebraMap P₁ P₂ (algebraMap A₁ A₂) (P₂.over_def P₁)]
     have hE : E (algebraMap A₁ P₁.ResidueField a) = Ideal.ResidueField.map P₁ P₂ (algebraMap A₁ A₂)
         (P₂.over_def P₁) (algebraMap A₁ P₁.ResidueField a) := RingEquiv.ofBijective_apply _ _ _
@@ -179,7 +179,7 @@ theorem exists_etale_isIdempotentElem_forall_eq [Module.Finite A B] (φ : A →+
   have hker₂ : RingHom.ker φ₂ = P₂ := by
     ext x
     simp only [φ₂, RingHom.mem_ker, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
-      RingEquiv.coe_toRingHom]
+      RingHom.coe_coe]
     rw [map_eq_zero_iff ρ₁ ρ₁.injective, map_eq_zero_iff E.symm E.symm.injective,
       Ideal.algebraMap_residueField_eq_zero]
   -- Step 5: assemble. `A' := A₂` as an `A`-algebra, and the idempotent transported to
