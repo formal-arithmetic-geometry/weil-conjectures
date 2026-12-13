@@ -12,6 +12,7 @@ public import WeilConjectures.PoincareDuality.Biduality.Integral
 public import WeilConjectures.TraceFormula.CoefficientMorphism
 public import WeilConjectures.TraceFormula.IntegralCoefficientComparison
 public import WeilConjectures.TraceFormula.PointFiberFunctorIntegral
+public import WeilConjectures.TraceFormula.Specialization.NormalizePrecoherent
 
 /-!
 
@@ -239,8 +240,14 @@ theorem integersToPadicAlgCl_map_compactPullback_app_comp {h : X ⟶ X} [IsPrope
   refine map_compactPullback_comp_aux (PadicIntegersRingObj.compactPullback ℓ E.val h)
     (compactPullback ℓ h) (boundedConstructibleUpperStarIntegersToPadicAlgClIso ℓ E h)
     (lowerShriekIntegersToPadicAlgClIso ℓ E (toPoint X)) K ?_ v
-  set_option maxRecDepth 20000 in
-  exact integersToPadicAlgCl_map_compactPullback_app ℓ E h K
+  -- The goal carries `ProEtale.pointLowerStar._proof_1` where the statement of
+  -- `integersToPadicAlgCl_map_compactPullback_app` has the synthesized `Precoherent Profinite`
+  -- proof; identify the two before closing the goal, instead of letting the unifier unfold.
+  have H := integersToPadicAlgCl_map_compactPullback_app ℓ E h K
+  revert H
+  normalize_precoherent
+  intro H
+  exact H
 
 /-- **The integral trace formula in degree one, from the `ℚ̄_ℓ`-formula**: if the trace formula
 in degree one holds for a proper endomorphism `Φ` with `ℚ̄_ℓ`-coefficients
