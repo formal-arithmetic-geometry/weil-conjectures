@@ -137,7 +137,7 @@ theorem supportEstimate_upperStar_homology_rightDerivedLowerStar {X Y : Scheme.{
     refine le_trans ?_ hN
     let ρ : _ → (sheafSupport G : Set X) := fun z ↦ ⟨i.base z, hi ▸ Set.mem_range_self _⟩
     exact Topology.IsInducing.topologicalKrullDim_le (f := ρ)
-      (.of_comp (g := Subtype.val) (by fun_prop) continuous_subtype_val
+      (.of_comp (g := Subtype.val) (by fun_prop) continuous_subtypeVal
         i.isClosedEmbedding.isInducing)
   -- the dimension of the closure of `y`
   obtain ⟨d, hd⟩ := exists_topologicalKrullDim_le_of_locallyOfFiniteType aY

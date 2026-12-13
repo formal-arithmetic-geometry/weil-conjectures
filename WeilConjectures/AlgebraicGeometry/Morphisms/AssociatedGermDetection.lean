@@ -35,17 +35,17 @@ private theorem eq_zero_of_Spec_associated_germs
   have hr : r = 0 := by
     apply (Module.injective_pi_localization_associatedPrimes R R).2
     intro p
-    let q : Spec (.of R) := ⟨p.1, p.2.isPrime⟩
+    let q : Spec (.of R) := ⟨p.val, p.property.isPrime⟩
     let : Algebra R ((Spec (.of R)).presheaf.stalk q) :=
       StructureSheaf.stalkAlgebra R q
-    let : IsLocalization.AtPrime ((Spec (.of R)).presheaf.stalk q) p.1 :=
+    let : IsLocalization.AtPrime ((Spec (.of R)).presheaf.stalk q) p.val :=
       StructureSheaf.IsLocalization.to_stalk R q
     have hz : algebraMap R ((Spec (.of R)).presheaf.stalk q) r = 0 := by
       change ((Spec (.of R)).presheaf.Γgerm q).hom ((ΓSpecIso (.of R)).inv r) = 0
       rw [heq]
-      exact hs q p.2
-    obtain ⟨t, ht⟩ := (IsLocalization.map_eq_zero_iff p.1.primeCompl _ r).mp hz
-    exact ⟨t, t.2, by simpa only [smul_eq_mul] using ht⟩
+      exact hs q p.property
+    obtain ⟨t, ht⟩ := (IsLocalization.map_eq_zero_iff p.val.primeCompl _ r).mp hz
+    exact ⟨t, t.property, by simpa only [smul_eq_mul] using ht⟩
   rw [← heq, hr]
   exact map_zero _
 
@@ -60,7 +60,7 @@ theorem eq_zero_of_associated_germs
   apply TopCat.Presheaf.section_ext V.toScheme.sheaf ⊤ s 0
   intro x hx
   obtain ⟨_, ⟨_, ⟨g, rfl⟩, rfl⟩, hxg, hgV⟩ :=
-    PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open x.2 V.isOpen
+    PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open x.property V.isOpen
   let e := basicOpenIsoSpecAway (R := .of R) g
   let f : Spec (.of (Localization.Away g)) ⟶ V.toScheme :=
     e.inv ≫ (Spec (.of R)).homOfLE hgV

@@ -133,8 +133,8 @@ theorem constant_strict_fibre_stalk_comparison
   let j := Classical.choice (IsCofiltered.nonempty
     (C := SmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)))
   let n := (equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j
-  let V := (Scheme.AffineEtale.Spec Y).obj n.1
-  let v := n.2
+  let V := (Scheme.AffineEtale.Spec Y).obj n.obj
+  let v := n.val
   let g : V ⟶ TY := hTY.from V
   have ht : Φ.fiber.map g v = t := Subsingleton.elim _ _
   let eY := toSheafify Y.smallEtaleTopology ((Functor.const Y.Etaleᵒᵖ).obj M)

@@ -171,7 +171,7 @@ lemma pullbackPathHom_hom_app_constantCover
 on the `Spec A`-component, `Fr` acts by the geometric Frobenius `σ` of `K̄`, which the arithmetic
 Frobenius `x ↦ x ^ q` of `A` undoes. -/
 lemma geometricGaloisFrobenius_sectionOfPoint_arithmeticFrobenius (A : FiniteEtaleAlgebra K)
-    (u : Spec (.of (AlgebraicClosure K)) ⟶ Spec (.of A.1))
+    (u : Spec (.of (AlgebraicClosure K)) ⟶ Spec (.of A.val))
     (hu : u ≫ A.specHom = (Scheme.specAlgebraicClosure K).hom) :
     (X ↘ Spec (.of K)).geometricGaloisFrobenius.asIso.hom ≫
         sectionOfPoint (X ↘ Spec (.of K)) A u hu ≫
@@ -356,7 +356,7 @@ lemma _root_.AlgebraicGeometry.Scheme.FiniteEtale.exists_geometricFrobenius_zpow
     (Nat.pos_of_ne_zero (NeZero.ne M))
   have hL : FiniteDimensional K L :=
     Module.finite_of_finrank_pos (hLM ▸ Nat.pos_of_ne_zero (NeZero.ne M))
-  have : Algebra.Etale K L := (FiniteSubfield.toFiniteEtaleAlgebra ⟨L, hL⟩).2.2
+  have : Algebra.Etale K L := (FiniteSubfield.toFiniteEtaleAlgebra ⟨L, hL⟩).property.2
   let : Algebra K Ω := (baseRingHom p s).toAlgebra
   let ψ : L →ₐ[K] Ω := IsSepClosed.lift
   refine ⟨FiniteEtaleAlgebra.of L, (fiberConstantCoverEquiv p s (FiniteEtaleAlgebra.of L)).symm

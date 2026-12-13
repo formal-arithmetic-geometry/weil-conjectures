@@ -57,7 +57,7 @@ noncomputable def bifunctorHomConeX {K L : CochainComplex A ℤ} (f : K ⟶ L) (
       (bifunctorHomObj H L I).X n :=
   ((mappingCone (bifunctorHomMapLeft (H := H) (Y := I) f)).shiftFunctorObjXIso
     (-1) n (n - 1) rfl).hom ≫
-    (mappingCone.fst (bifunctorHomMapLeft (H := H) (Y := I) f)).1.v
+    (mappingCone.fst (bifunctorHomMapLeft (H := H) (Y := I) f)).val.v
       (n - 1) n (sub_add_cancel n 1)
 
 open HomComplex
@@ -121,7 +121,7 @@ private noncomputable def signedConeInv {K L : CochainComplex A ℤ} (f : K ⟶ 
   bifunctorHomLift H (mappingCone f) I n fun p q hpq ↦
     p.negOnePow • (bifunctorHomConeY H I f n ≫
       bifunctorHomπ H K I (n - 1) (p + 1) q (by omega) ≫
-      (H.map ((mappingCone.fst f).1.v p (p + 1) rfl).op).app (I.X q)) +
+      (H.map ((mappingCone.fst f).val.v p (p + 1) rfl).op).app (I.X q)) +
     bifunctorHomConeX H I f n ≫ bifunctorHomπ H L I n p q hpq ≫
       (H.map ((mappingCone.snd f).v p p (add_zero p)).op).app (I.X q)
 
@@ -235,9 +235,9 @@ private lemma signedConeMap_x {K L K' L' : CochainComplex A ℤ}
       bifunctorHomConeX H I f' n ≫ a.f n := by
   let c := mappingCone.map _ _ a b h
   have hc : c.f (n - 1) ≫
-      (mappingCone.fst (bifunctorHomMapLeft (H := H) (Y := I) f)).1.v
+      (mappingCone.fst (bifunctorHomMapLeft (H := H) (Y := I) f)).val.v
         (n - 1) n (by omega) =
-      (mappingCone.fst (bifunctorHomMapLeft (H := H) (Y := I) f')).1.v
+      (mappingCone.fst (bifunctorHomMapLeft (H := H) (Y := I) f')).val.v
         (n - 1) n (by omega) ≫ a.f n := by
     dsimp only [c]
     rw [mappingCone.map, mappingCone.desc_f _ _ _ _ (n - 1) n (by omega)]

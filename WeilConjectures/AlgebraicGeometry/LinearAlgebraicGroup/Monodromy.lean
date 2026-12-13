@@ -247,7 +247,7 @@ theorem lift_apply_of_mem_ker {u : W} (hu : u ∈ D.deg.ker) : D.lift f T hT u =
 
 @[simp]
 theorem lift_comp_subtype : (D.lift f T hT).comp D.deg.ker.subtype = f :=
-  MonoidHom.ext fun u ↦ D.lift_apply_of_mem_ker f T hT u.2
+  MonoidHom.ext fun u ↦ D.lift_apply_of_mem_ker f T hT u.property
 
 /-- The extension `lift` sends the degree-one element `γ` to `T`. -/
 @[simp]
@@ -276,7 +276,7 @@ theorem continuous_lift [TopologicalSpace W] [IsTopologicalGroup W] [Topological
   have hon : ContinuousOn (D.lift f T hT) (D.deg.ker : Set W) := by
     rw [continuousOn_iff_continuous_domRestrict]
     have : (D.deg.ker : Set W).domRestrict (D.lift f T hT) = fun u ↦ f u :=
-      funext fun u ↦ D.lift_apply_of_mem_ker f T hT u.2
+      funext fun u ↦ D.lift_apply_of_mem_ker f T hT u.property
     rw [this]
     exact hf
   exact hon.continuousAt (hP.mem_nhds (one_mem _))
@@ -492,10 +492,10 @@ theorem frobenius_mem_zeroLocus_arithmeticMonodromy :
 noncomputable def frobeniusConj : MulAut (zeroLocus D.geometricMonodromy k) where
   toFun h := ⟨D.frobenius * h * D.frobenius⁻¹,
     D.mul_mul_inv_mem_zeroLocus_geometricMonodromy D.frobenius_mem_zeroLocus_arithmeticMonodromy
-      h.2⟩
+      h.property⟩
   invFun h := ⟨D.frobenius⁻¹ * h * D.frobenius⁻¹⁻¹,
     D.mul_mul_inv_mem_zeroLocus_geometricMonodromy
-      (inv_mem D.frobenius_mem_zeroLocus_arithmeticMonodromy) h.2⟩
+      (inv_mem D.frobenius_mem_zeroLocus_arithmeticMonodromy) h.property⟩
   left_inv h := Subtype.ext <| by group
   right_inv h := Subtype.ext <| by group
   map_mul' h h' := Subtype.ext <| by
@@ -599,7 +599,7 @@ theorem image_degreeComponent (m : ℤ) :
   ext g
   constructor
   · rintro ⟨x, hx, rfl⟩
-    refine ⟨x.left, x.left.2, _, rfl, ?_⟩
+    refine ⟨x.left, x.left.property, _, rfl, ?_⟩
     rw [arithmeticMonodromyExtensionHom_apply, (mem_degreeComponent D).1 hx, toAdd_ofAdd]
   · rintro ⟨h, hh, _, rfl, rfl⟩
     exact ⟨⟨⟨h, hh⟩, Multiplicative.ofAdd m⟩, rfl, by
@@ -795,18 +795,18 @@ theorem isSemisimpleRepresentation_standardRepresentation_identityComponent
       standardRepresentation (identityComponent A) g v =
         (((zeroLocusMulEquiv (identityComponent A) k).symm g : GL n k) : Matrix n n k) *ᵥ v := by
     rw [standardRepresentation, RationalHom.representation_apply, RationalHom.points_apply,
-      Matrix.toLin'_apply]
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     congr 3
     conv_lhs => rw [← (zeroLocusMulEquiv (identityComponent A) k).apply_symm_apply g]
     exact homMulEquiv_zeroLocusMulEquiv_comp _
   refine (Subrepresentation.orderIsoOfForallIff fun U ↦ ⟨fun h g v hv ↦ ?_,
     fun h g v hv ↦ ?_⟩).complementedLattice_iff.1 hC
   · set g' := (zeroLocusMulEquiv (identityComponent A) k).symm g
-    have hg' : (g' : GL n k) ∈ zeroLocus A k := zeroLocus_anti (le_identityComponent A) g'.2
+    have hg' : (g' : GL n k) ∈ zeroLocus A k := zeroLocus_anti (le_identityComponent A) g'.property
     rw [hpt]
-    exact h ⟨⟨g', hg'⟩, Subgroup.mem_subgroupOf.2 g'.2⟩ v hv
+    exact h ⟨⟨g', hg'⟩, Subgroup.mem_subgroupOf.2 g'.property⟩ v hv
   · have hg := h (zeroLocusMulEquiv (identityComponent A) k
-      ⟨g.1.1, Subgroup.mem_subgroupOf.1 g.2⟩) v hv
+      ⟨g.val.val, Subgroup.mem_subgroupOf.1 g.property⟩) v hv
     rw [hpt, MulEquiv.symm_apply_apply] at hg
     exact hg
 /-- For a semisimple represented degree datum the identity component of the arithmetic monodromy
@@ -866,7 +866,7 @@ private theorem exists_pos_mem_center_mul_inv_mem {Γ : Type*} [Group Γ] (H G�
     ((Commute.pow_left (hc y (G₀.normalCore_le hy)) e)).symm
   let C : Subgroup Γ := Subgroup.centralizer (K : Set Γ) ⊓ K
   have : IsMulCommutative C := ⟨⟨fun a b ↦ Subtype.ext
-    (Subgroup.mem_centralizer_iff.1 a.2.1 b b.2.2).symm⟩⟩
+    (Subgroup.mem_centralizer_iff.1 a.property.1 b b.property.2).symm⟩⟩
   have hconj (g : Γ) {x : Γ} (hx : x ∈ C) : g * x * g⁻¹ ∈ C := by
     refine ⟨Subgroup.mem_centralizer_iff.2 fun y hy ↦ ?_,
       Subgroup.Normal.conj_mem x hx.2 g⟩
@@ -886,7 +886,7 @@ private theorem exists_pos_mem_center_mul_inv_mem {Γ : Type*} [Group Γ] (H G�
   let z : C := ∏ q, f q
   refine ⟨e * e * e, by positivity, z, Subgroup.mem_center_iff.2 fun g ↦ ?_, ?_⟩
   · let φ : C →* C := ((MulAut.conj g).toMonoidHom.comp C.subtype).codRestrict C
-      fun x ↦ hconj g x.2
+      fun x ↦ hconj g x.property
     have hφ : φ z = z := by
       rw [map_prod]
       refine Fintype.prod_equiv (MulAction.toPerm g) _ _ fun q ↦ Subtype.ext ?_
@@ -930,7 +930,7 @@ theorem exists_isPositiveCentralPair (hD : D.IsSemisimple) :
       intro x _ y _
       rw [Subgroup.mem_subgroupOf]
       exact D.commutator_zeroLocus_le_zeroLocus_geometricMonodromy k
-        (Subgroup.commutator_mem_commutator x.2 y.2))
+        (Subgroup.commutator_mem_commutator x.property y.property))
     ⟨D.frobenius, D.rep_mem_zeroLocus_arithmeticMonodromy _⟩
     (by
       intro x hx
@@ -940,7 +940,7 @@ theorem exists_isPositiveCentralPair (hD : D.IsSemisimple) :
       refine ⟨⟨c, hG₀ hc₀⟩, hc₀, fun y hy ↦ Subtype.ext (hcc _ hy),
         ⟨h, hH (zeroLocus_anti (le_identityComponent _) hh)⟩,
         zeroLocus_anti (le_identityComponent _) hh, Subtype.ext hch⟩)
-  refine ⟨N, z, hN, (mem_centerPoints_iff _).2 ⟨z.2, fun g hg ↦ ?_⟩,
+  refine ⟨N, z, hN, (mem_centerPoints_iff _).2 ⟨z.property, fun g hg ↦ ?_⟩,
     Set.mem_mul.2 ⟨_, hzF, _, rfl, ?_⟩⟩
   · exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨g, hg⟩).symm
   · simp
@@ -972,7 +972,7 @@ theorem exists_pos_mem_center_mem_degreeComponent (hD : D.IsSemisimple) :
       simp only [SemidirectProduct.mul_left, Subgroup.coe_mul, coe_frobeniusAction_apply,
         toAdd_ofAdd, zpow_natCast]
       have hx : h * D.frobenius ^ N * w.left = w.left * (h * D.frobenius ^ N) :=
-        hc _ (hG w.left.2)
+        hc _ (hG w.left.property)
       calc (w.left : GL n k) * (D.frobenius ^ w.right.toAdd * h * (D.frobenius ^ w.right.toAdd)⁻¹)
           = w.left * h := by rw [hhFz, mul_inv_cancel_right]
         _ = h * D.frobenius ^ N * w.left * (D.frobenius ^ N)⁻¹ := by

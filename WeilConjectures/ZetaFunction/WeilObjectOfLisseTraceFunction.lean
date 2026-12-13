@@ -59,9 +59,9 @@ omit [IsSeparated (X ↘ Spec (CommRingCat.of k₀))]
 lemma frobeniusFixedPointsReflOfFieldPoint_fixed (n : ℕ)
     (y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ (n + 1))) :
     ((geometricFrobeniusField k₀).pow (n + 1)).hom ≫
-        (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).1 =
-      (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).1 :=
-  comp_eq_of_comp_pow_refl (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).2.2
+        (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).val =
+      (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).val :=
+  comp_eq_of_comp_pow_refl (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).property.2
 
 /-- The unfolding of `AlgebraicGeometry.ProEtale.galoisUpperStarEnd`. -/
 lemma galoisUpperStarEnd_eq_comp {Ω : Type u} [Field Ω] [IsSepClosed Ω] {Y : Scheme.{u}}
@@ -89,7 +89,7 @@ theorem _root_.AlgebraicGeometry.WeilSheaf.traceFunction_geometricFiberPullback_
       LinearMap.trace (PadicAlgCl l) _
         ((WeilCoefficients.toModuleCat l).map (galoisGlobalSections
           ((geometricFrobeniusField k₀).pow (n + 1)).hom
-          (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).1
+          (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).val
           (frobeniusFixedPointsReflOfFieldPoint_fixed n y) H)).hom :=
   WeilSheaf.traceFunction_geometricFiberPullback_eq_trace_galoisGlobalSections hH n y rfl _
 

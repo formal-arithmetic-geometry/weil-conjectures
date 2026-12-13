@@ -7,6 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Triangulated.Pretriangulated
 public import WeilConjectures.Mathlib.NumberTheory.Basic
+public import Mathlib.CategoryTheory.Linear.Basic
 
 /-!
 
@@ -75,7 +76,7 @@ theorem End.eq_one_of_comp_eq_of_forall_exists_pow {Y Z : C} (π : Y ⟶ Z) {ℓ
   obtain ⟨y, hy⟩ := End.exists_map_pow_sub_one_eq_pow_smul π hπ ρ hρ m τ
   rw [← sub_eq_zero, hy]
   apply End.ext
-  rw [End.nsmul_asHom, End.zero_asHom, pow_succ', mul_smul, ← Category.id_comp y.asHom,
+  rw [End.smul_asHom, End.zero_asHom, pow_succ', mul_smul, ← Category.id_comp y.asHom,
     ← Preadditive.nsmul_comp, hℓ, zero_comp, smul_zero]
 
 /-- **Actions trivial modulo `ℓ` on `ℓ`-adically separated objects are trivial**: let `Y` be an

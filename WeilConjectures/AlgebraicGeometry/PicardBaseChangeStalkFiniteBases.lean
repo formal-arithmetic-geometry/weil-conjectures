@@ -42,32 +42,32 @@ private noncomputable def coordinateCocone {X : Scheme.{u}} (M : X.Modules) (x :
   pt := AddCommGrpCat.of (X.presheaf.stalk x)
   ι :=
     { app := fun V ↦ AddCommGrpCat.ofHom
-        (((X.presheaf.germ (V.unop.1 ⊓ U) x ⟨V.unop.2, hx⟩).hom.toAddMonoidHom).comp
+        (((X.presheaf.germ (V.unop.val ⊓ U) x ⟨V.unop.property, hx⟩).hom.toAddMonoidHom).comp
           (((π.val.app (Opposite.op (Over.mk
-            (homOfLE inf_le_right : V.unop.1 ⊓ U ⟶ U)))).hom.toAddMonoidHom).comp
-            (M.presheaf.map (homOfLE inf_le_left : V.unop.1 ⊓ U ⟶ V.unop.1).op).hom))
+            (homOfLE inf_le_right : V.unop.val ⊓ U ⟶ U)))).hom.toAddMonoidHom).comp
+            (M.presheaf.map (homOfLE inf_le_left : V.unop.val ⊓ U ⟶ V.unop.val).op).hom))
       naturality := by
         intro V W f
         ext m
-        let a : W.unop.1 ⊓ U ⟶ V.unop.1 ⊓ U := homOfLE (inf_le_inf f.unop.le le_rfl)
-        let a' : Over.mk (homOfLE inf_le_right : W.unop.1 ⊓ U ⟶ U) ⟶
-            Over.mk (homOfLE inf_le_right : V.unop.1 ⊓ U ⟶ U) := Over.homMk a
+        let a : W.unop.val ⊓ U ⟶ V.unop.val ⊓ U := homOfLE (inf_le_inf f.unop.le le_rfl)
+        let a' : Over.mk (homOfLE inf_le_right : W.unop.val ⊓ U ⟶ U) ⟶
+            Over.mk (homOfLE inf_le_right : V.unop.val ⊓ U ⟶ U) := Over.homMk a
         have hπ := ConcreteCategory.congr_hom (π.val.naturality a'.op)
-          (M.presheaf.map (homOfLE inf_le_left : V.unop.1 ⊓ U ⟶ V.unop.1).op m)
-        change X.presheaf.germ (W.unop.1 ⊓ U) x ⟨W.unop.2, hx⟩
-          ((π.val.app (Opposite.op (Over.mk (homOfLE inf_le_right : W.unop.1 ⊓ U ⟶ U)))).hom
-            (M.presheaf.map (homOfLE inf_le_left : W.unop.1 ⊓ U ⟶ W.unop.1).op
-              (M.presheaf.map (homOfLE f.unop.le : W.unop.1 ⟶ V.unop.1).op m))) =
-          X.presheaf.germ (V.unop.1 ⊓ U) x ⟨V.unop.2, hx⟩
-            ((π.val.app (Opposite.op (Over.mk (homOfLE inf_le_right : V.unop.1 ⊓ U ⟶ U)))).hom
-              (M.presheaf.map (homOfLE inf_le_left : V.unop.1 ⊓ U ⟶ V.unop.1).op m))
+          (M.presheaf.map (homOfLE inf_le_left : V.unop.val ⊓ U ⟶ V.unop.val).op m)
+        change X.presheaf.germ (W.unop.val ⊓ U) x ⟨W.unop.property, hx⟩
+          ((π.val.app (Opposite.op (Over.mk (homOfLE inf_le_right : W.unop.val ⊓ U ⟶ U)))).hom
+            (M.presheaf.map (homOfLE inf_le_left : W.unop.val ⊓ U ⟶ W.unop.val).op
+              (M.presheaf.map (homOfLE f.unop.le : W.unop.val ⟶ V.unop.val).op m))) =
+          X.presheaf.germ (V.unop.val ⊓ U) x ⟨V.unop.property, hx⟩
+            ((π.val.app (Opposite.op (Over.mk (homOfLE inf_le_right : V.unop.val ⊓ U ⟶ U)))).hom
+              (M.presheaf.map (homOfLE inf_le_left : V.unop.val ⊓ U ⟶ V.unop.val).op m))
         rw [← M.presheaf.map_comp_apply]
-        have hw : (homOfLE f.unop.le : W.unop.1 ⟶ V.unop.1).op ≫
-            (homOfLE inf_le_left : W.unop.1 ⊓ U ⟶ W.unop.1).op =
-            (homOfLE inf_le_left : V.unop.1 ⊓ U ⟶ V.unop.1).op ≫ a.op :=
+        have hw : (homOfLE f.unop.le : W.unop.val ⟶ V.unop.val).op ≫
+            (homOfLE inf_le_left : W.unop.val ⊓ U ⟶ W.unop.val).op =
+            (homOfLE inf_le_left : V.unop.val ⊓ U ⟶ V.unop.val).op ≫ a.op :=
           Subsingleton.elim _ _
         rw [hw, M.presheaf.map_comp_apply]
-        rw [← X.presheaf.germ_res_apply a x ⟨W.unop.2, hx⟩]
+        rw [← X.presheaf.germ_res_apply a x ⟨W.unop.property, hx⟩]
         congr 1 }
 
 /-- The additive map on stalks determined by local coordinate germs. -/

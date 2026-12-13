@@ -105,7 +105,7 @@ theorem exists_formalGlueingData_affine_datum
     simp only [FormalGlueing.h0, Submodule.mem_inf, Submodule.mem_iInf,
       LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, LinearMap.comp_apply,
       LinearMap.proj_apply,
-      LocalizedModule.mkLinearMap_apply, LinearEquiv.coe_coe]
+      LocalizedModule.mkLinearMap_apply, LinearEquiv.coe_toLinearMap]
     rfl
   rw [hh]
   constructor

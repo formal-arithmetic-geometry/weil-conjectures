@@ -32,15 +32,19 @@ noncomputable def freeDesc (Y : FormalCoproduct.{v} (Over X))
     (P : Cᵒᵖ ⥤ AddCommGrpCat.{v}) (b : ∀ i, P.obj (op (Y.obj i).left)) :
     (freePresheaf X).obj Y ⟶ P where
   app Z := AddCommGrpCat.ofHom
-    (FreeAbelianGroup.lift fun a ↦ P.map a.2.op (b a.1))
+    (FreeAddCommGroup.lift fun a ↦ P.map a.2.op (b a.1))
   naturality Z W g := by
     apply AddCommGrpCat.homAddEquiv.injective
-    apply FreeAbelianGroup.lift_ext
+    apply FreeAddCommGroup.lift_ext
     intro a
-    change FreeAbelianGroup.lift _ (FreeAbelianGroup.map _ (FreeAbelianGroup.of a)) =
-      P.map g (FreeAbelianGroup.lift _ (FreeAbelianGroup.of a))
-    rw [FreeAbelianGroup.map_of_apply, FreeAbelianGroup.lift_apply_of,
-      FreeAbelianGroup.lift_apply_of]
+    change FreeAddCommGroup.lift
+        (fun a : (tupleRepresentables X Y).obj W ↦ P.map a.snd.op (b a.fst))
+        (FreeAddCommGroup.map ((tupleRepresentables X Y).map g) (FreeAddCommGroup.of a)) =
+      P.map g (FreeAddCommGroup.lift
+        (fun a : (tupleRepresentables X Y).obj Z ↦ P.map a.snd.op (b a.fst))
+        (FreeAddCommGroup.of a))
+    rw [FreeAddCommGroup.map_of_apply, FreeAddCommGroup.lift_apply_of,
+      FreeAddCommGroup.lift_apply_of]
     change P.map (g.unop ≫ a.2).op (b a.1) = P.map g (P.map a.2.op (b a.1))
     rw [op_comp, P.map_comp]
     rfl
@@ -52,31 +56,33 @@ Source: Stacks 03AS.
 noncomputable def freeHomEquiv (Y : FormalCoproduct.{v} (Over X))
     (P : Cᵒᵖ ⥤ AddCommGrpCat.{v}) :
     ((freePresheaf X).obj Y ⟶ P) ≃+ (∀ i, P.obj (op (Y.obj i).left)) where
-  toFun a i := a.app (op (Y.obj i).left) (FreeAbelianGroup.of ⟨i, 𝟙 _⟩)
+  toFun a i := a.app (op (Y.obj i).left) (FreeAddCommGroup.of ⟨i, 𝟙 _⟩)
   invFun := freeDesc X Y P
   left_inv a := by
     apply NatTrans.ext
     funext Z
     apply AddCommGrpCat.homAddEquiv.injective
-    apply FreeAbelianGroup.lift_ext
+    apply FreeAddCommGroup.lift_ext
     intro x
     obtain ⟨i, g⟩ := x
-    change FreeAbelianGroup.lift _
-      (FreeAbelianGroup.of (⟨i, g⟩ : (tupleRepresentables X Y).obj Z)) =
-      a.app Z (FreeAbelianGroup.of ⟨i, g⟩)
-    rw [FreeAbelianGroup.lift_apply_of]
-    have h := NatTrans.naturality_apply a g.op (FreeAbelianGroup.of ⟨i, 𝟙 _⟩)
-    change a.app Z (FreeAbelianGroup.map
+    change FreeAddCommGroup.lift (fun x : (tupleRepresentables X Y).obj Z ↦
+        P.map x.snd.op (a.app (op (Y.obj x.fst).left) (FreeAddCommGroup.of ⟨x.fst, 𝟙 _⟩)))
+      (FreeAddCommGroup.of (⟨i, g⟩ : (tupleRepresentables X Y).obj Z)) =
+      a.app Z (FreeAddCommGroup.of ⟨i, g⟩)
+    rw [FreeAddCommGroup.lift_apply_of]
+    have h := NatTrans.naturality_apply a g.op (FreeAddCommGroup.of ⟨i, 𝟙 _⟩)
+    change a.app Z (FreeAddCommGroup.map
       (fun x : (tupleRepresentables X Y).obj (op (Y.obj i).left) ↦
         (⟨x.1, g ≫ x.2⟩ : (tupleRepresentables X Y).obj Z))
-      (FreeAbelianGroup.of ⟨i, 𝟙 _⟩)) = _ at h
-    rw [FreeAbelianGroup.map_of_apply, Category.comp_id] at h
+      (FreeAddCommGroup.of ⟨i, 𝟙 _⟩)) = _ at h
+    rw [FreeAddCommGroup.map_of_apply, Category.comp_id] at h
     exact h.symm
   right_inv b := by
     funext i
-    change FreeAbelianGroup.lift _ (FreeAbelianGroup.of
-      (⟨i, 𝟙 _⟩ : (tupleRepresentables X Y).obj (op (Y.obj i).left))) = b i
-    rw [FreeAbelianGroup.lift_apply_of]
+    change FreeAddCommGroup.lift
+      (fun x : (tupleRepresentables X Y).obj (op (Y.obj i).left) ↦ P.map x.snd.op (b x.fst))
+      (FreeAddCommGroup.of (⟨i, 𝟙 _⟩ : (tupleRepresentables X Y).obj (op (Y.obj i).left))) = b i
+    rw [FreeAddCommGroup.lift_apply_of]
     simp
   map_add' a b := by
     funext i
@@ -144,20 +150,20 @@ private theorem freeHomEquiv_map {Y Y' : FormalCoproduct.{v} (Over X)}
     (f : Y ⟶ Y') (a : (freePresheaf X).obj Y' ⟶ P) (i : Y.I) :
     freeHomEquiv X Y P ((freePresheaf X).map f ≫ a) i =
       P.map (f.φ i).left.op (freeHomEquiv X Y' P a (f.f i)) := by
-  change a.app _ (FreeAbelianGroup.map
+  change a.app _ (FreeAddCommGroup.map
     (fun x : (tupleRepresentables X Y).obj (op (Y.obj i).left) ↦
       (⟨f.f x.1, x.2 ≫ (f.φ x.1).left⟩ :
         (tupleRepresentables X Y').obj (op (Y.obj i).left)))
-    (FreeAbelianGroup.of ⟨i, 𝟙 _⟩)) = _
-  rw [FreeAbelianGroup.map_of_apply, Category.id_comp]
+    (FreeAddCommGroup.of ⟨i, 𝟙 _⟩)) = _
+  rw [FreeAddCommGroup.map_of_apply, Category.id_comp]
   have h := NatTrans.naturality_apply a (f.φ i).left.op
-    (FreeAbelianGroup.of ⟨f.f i, 𝟙 _⟩)
-  change a.app _ (FreeAbelianGroup.map
+    (FreeAddCommGroup.of ⟨f.f i, 𝟙 _⟩)
+  change a.app _ (FreeAddCommGroup.map
     (fun x : (tupleRepresentables X Y').obj (op (Y'.obj (f.f i)).left) ↦
       (⟨x.1, (f.φ i).left ≫ x.2⟩ :
         (tupleRepresentables X Y').obj (op (Y.obj i).left)))
-    (FreeAbelianGroup.of ⟨f.f i, 𝟙 _⟩)) = _ at h
-  rw [FreeAbelianGroup.map_of_apply, Category.comp_id] at h
+    (FreeAddCommGroup.of ⟨f.f i, 𝟙 _⟩)) = _ at h
+  rw [FreeAddCommGroup.map_of_apply, Category.comp_id] at h
   exact h
 
 set_option backward.isDefEq.respectTransparency false in

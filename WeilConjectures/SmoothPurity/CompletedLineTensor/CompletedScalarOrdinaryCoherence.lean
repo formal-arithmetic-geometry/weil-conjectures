@@ -221,12 +221,8 @@ private theorem counit_naturality {P P' : CochainComplex (integralTowerModules l
         completedScalarCounit l E F ι X P' =
       completedScalarCounit l E F ι X P ≫
         DerivedCategory.Q.map ((completedOrdinaryScalarComplex l E F ι X).map f) := by
-  dsimp only [completedScalarCounit, completedOrdinaryScalarComplex]
-  with_unfolding_all
-    exact homotopyCounit_naturality (completedOrdinaryScalarExtension l E F ι X)
-      (completedDerivedScalarExtension l E F ι X)
-      ((completedScalarChangeData l E F ι X).choose_spec.choose_spec.choose_spec
-        |>.choose_spec.2.2.choose_spec.choose) f
+  rw [← completedScalarCochainModel_counit, ← completedScalarCochainModel_counit]
+  exact (completedScalarCochainModel l E F ι X).ε.naturality f
 
 end CounitNaturality
 

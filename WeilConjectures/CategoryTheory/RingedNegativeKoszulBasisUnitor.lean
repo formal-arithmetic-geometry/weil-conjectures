@@ -71,11 +71,11 @@ theorem ringedNegativeKoszulBasis_leftUnitor
     let N := ringedNegativeKoszul O r
       (fun i ↦ ⟨(ρ (a i)).val, (ρ (a i)).property⟩) n
     ringedNegativeKoszulBasis O r
-        (fun i ↦ ⟨(ρ (a i)).val, (ρ (a i)).property⟩) n I.1 q ≫
+        (fun i ↦ ⟨(ρ (a i)).val, (ρ (a i)).property⟩) n I.val q ≫
         (HomologicalComplex.leftUnitor N).inv.f q =
-      (HomologicalComplex.singleObjXIsoOfEq (.up ℤ) 0 M (q + I.1.card)
-        (by have _hI := I.2; omega)).inv ≫
-          ringedNegativeKoszulSummand O ρ a n (ringedSiteRingComplex O) q I.1 := by
+      (HomologicalComplex.singleObjXIsoOfEq (.up ℤ) 0 M (q + I.val.card)
+        (by have _hI := I.property; omega)).inv ≫
+          ringedNegativeKoszulSummand O ρ a n (ringedSiteRingComplex O) q I.val := by
   let := SheafOfModules.isGrothendieckAbelian
     ((sheafCompose T (forget₂ CommRingCat RingCat)).obj O)
   let := SheafOfModules.monoidalCategory O

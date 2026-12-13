@@ -49,7 +49,7 @@ theorem brownCohomologicalRepresentabilityUniverseTransfer_aux
   have : E.functor.IsTriangulated := hE
   have : E.inverse.IsTriangulated := hEi
   have : HasCoproducts.{max w v vH} A :=
-    fun _ ↦ Adjunction.hasColimitsOfShape_of_equivalence E.inverse
+    ⟨fun _ ↦ Adjunction.hasColimitsOfShape_of_equivalence E.inverse⟩
   have hGen := compactGenerationEquivalence E hC
   let L : Aᵒᵖ ⥤ AddCommGrpCat.{vH} := E.inverse.op ⋙ H
   have : L.IsHomological := by

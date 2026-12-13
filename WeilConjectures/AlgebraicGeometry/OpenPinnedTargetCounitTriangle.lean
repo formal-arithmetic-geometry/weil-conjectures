@@ -98,7 +98,7 @@ attribute [local irreducible] Scheme.Modules.tensorPullbackCompositionIso
   Scheme.Modules.tensorPullback Scheme.Modules.tensorPullbackObj
 attribute [local instance_reducible] Scheme.Modules
 attribute [local implicit_reducible] DerivedCategory
-  HomotopyCategory DerivedCategory.Q DerivedCategory.Qh
+  DerivedCategory.Q DerivedCategory.Qh
 attribute [local irreducible] singleComplexOpenPullbackIso openPinnedTensorOpenIso
 
 -- The four factorization equations compare several selected localization functors.

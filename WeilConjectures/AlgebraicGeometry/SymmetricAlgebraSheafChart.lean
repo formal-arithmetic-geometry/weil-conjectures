@@ -40,20 +40,20 @@ noncomputable def affineSpaceMapIso (n : Type u) {S T : Scheme.{u}} (e : S ≅ T
 /-- The ring map `Γ(X, U)[T₁, …, T_c] ⟶ Sym_{Γ(X, U)} Γ(ℰ, U)` sending `Tₖ` to the `k`-th basis
 vector. -/
 noncomputable def symChartRingHom {c : ℕ} (U : X.AffineZariskiSite)
-    (b : Module.Basis (Fin c) Γ(X, U.1) Γ(F, U.1)) :
-    CommRingCat.of (MvPolynomial (ULift.{u} (Fin c)) Γ(X, U.1)) ⟶
-      CommRingCat.of (SymmetricAlgebra Γ(X, U.1) Γ(F, U.1)) :=
+    (b : Module.Basis (Fin c) Γ(X, U.val) Γ(F, U.val)) :
+    CommRingCat.of (MvPolynomial (ULift.{u} (Fin c)) Γ(X, U.val)) ⟶
+      CommRingCat.of (SymmetricAlgebra Γ(X, U.val) Γ(F, U.val)) :=
   CommRingCat.ofHom ((SymmetricAlgebra.equivMvPolynomial
     (b.reindex Equiv.ulift.symm)).symm.toAlgHom.toRingHom)
 
 lemma C_comp_symChartRingHom {c : ℕ} (U : X.AffineZariskiSite)
-    (b : Module.Basis (Fin c) Γ(X, U.1) Γ(F, U.1)) :
+    (b : Module.Basis (Fin c) Γ(X, U.val) Γ(F, U.val)) :
     CommRingCat.ofHom MvPolynomial.C ≫ F.symChartRingHom U b =
-      CommRingCat.ofHom (algebraMap Γ(X, U.1) (SymmetricAlgebra Γ(X, U.1) Γ(F, U.1))) := by
+      CommRingCat.ofHom (algebraMap Γ(X, U.val) (SymmetricAlgebra Γ(X, U.val) Γ(F, U.val))) := by
   ext r
   exact (SymmetricAlgebra.equivMvPolynomial (b.reindex Equiv.ulift.symm)).symm.commutes r
 
-instance {c : ℕ} (U : X.AffineZariskiSite) (b : Module.Basis (Fin c) Γ(X, U.1) Γ(F, U.1)) :
+instance {c : ℕ} (U : X.AffineZariskiSite) (b : Module.Basis (Fin c) Γ(X, U.val) Γ(F, U.val)) :
     IsIso (F.symChartRingHom U b) := by
   unfold symChartRingHom
   exact (ConcreteCategory.isIso_iff_bijective _).mpr (AlgEquiv.bijective _)
@@ -61,20 +61,20 @@ instance {c : ℕ} (U : X.AffineZariskiSite) (b : Module.Basis (Fin c) Γ(X, U.1
 /-- The chart `Spec_X (Sym^• ℰ) ×_X U ≅ 𝔸^c_U` over an affine open `U` on which `Γ(ℰ, U)` is free of
 rank `c`, induced by `Sym_{Γ(X, U)} Γ(ℰ, U) ≅ Γ(X, U)[T₁, …, T_c]`. -/
 noncomputable def symSpecChart [F.IsQuasicoherent] {c : ℕ} (U : X.AffineZariskiSite)
-    (b : Module.Basis (Fin c) Γ(X, U.1) Γ(F, U.1)) :
-    Limits.pullback F.symSpecProj U.1.ι ≅ 𝔸(ULift.{u} (Fin c); U.1) :=
+    (b : Module.Basis (Fin c) Γ(X, U.val) Γ(F, U.val)) :
+    Limits.pullback F.symSpecProj U.val.ι ≅ 𝔸(ULift.{u} (Fin c); U.val) :=
   ((AffineZariskiSite.relativeGluingData
       F.coequifibered_toSymPresheaf).isPullback_natTrans_ι_toBase U).flip.isoPullback.symm ≪≫
     asIso (Spec.map (F.symChartRingHom U b)) ≪≫
-    (AffineSpace.SpecIso (ULift.{u} (Fin c)) Γ(X, U.1)).symm ≪≫
-    (affineSpaceMapIso (ULift.{u} (Fin c)) U.2.isoSpec).symm
+    (AffineSpace.SpecIso (ULift.{u} (Fin c)) Γ(X, U.val)).symm ≪≫
+    (affineSpaceMapIso (ULift.{u} (Fin c)) U.property.isoSpec).symm
 
 lemma symSpecChart_hom_over [F.IsQuasicoherent] {c : ℕ} (U : X.AffineZariskiSite)
-    (b : Module.Basis (Fin c) Γ(X, U.1) Γ(F, U.1)) :
-    (F.symSpecChart U b).hom ≫ 𝔸(ULift.{u} (Fin c); U.1) ↘ U.1 =
-      Limits.pullback.snd F.symSpecProj U.1.ι := by
+    (b : Module.Basis (Fin c) Γ(X, U.val) Γ(F, U.val)) :
+    (F.symSpecChart U b).hom ≫ 𝔸(ULift.{u} (Fin c); U.val) ↘ U.val =
+      Limits.pullback.snd F.symSpecProj U.val.ι := by
   simp only [symSpecChart, Iso.trans_hom, Iso.symm_hom, asIso_hom, Category.assoc]
-  change _ ≫ _ ≫ _ ≫ AffineSpace.map _ U.2.isoSpec.inv ≫ _ = _
+  change _ ≫ _ ≫ _ ≫ AffineSpace.map _ U.property.isoSpec.inv ≫ _ = _
   rw [AffineSpace.map_over, AffineSpace.SpecIso_inv_over_assoc, ← Spec.map_comp_assoc,
     C_comp_symChartRingHom, Iso.inv_comp_eq]
   refine Eq.trans ?_ (IsPullback.isoPullback_hom_snd _).symm
@@ -97,10 +97,10 @@ lemma zeroSection_Spec_eq (n : Type u) (R : CommRingCat.{u}) :
     simp
 
 lemma symChartRingHom_comp_algebraMapInv {c : ℕ} (U : X.AffineZariskiSite)
-    (b : Module.Basis (Fin c) Γ(X, U.1) Γ(F, U.1)) :
-    F.symChartRingHom U b ≫ CommRingCat.ofHom (SymmetricAlgebra.algebraMapInv (R := Γ(X, U.1))
-      (M := Γ(F, U.1))).toRingHom =
-      CommRingCat.ofHom (MvPolynomial.constantCoeff (R := Γ(X, U.1))) := by
+    (b : Module.Basis (Fin c) Γ(X, U.val) Γ(F, U.val)) :
+    F.symChartRingHom U b ≫ CommRingCat.ofHom (SymmetricAlgebra.algebraMapInv (R := Γ(X, U.val))
+      (M := Γ(F, U.val))).toRingHom =
+      CommRingCat.ofHom (MvPolynomial.constantCoeff (R := Γ(X, U.val))) := by
   ext1
   refine MvPolynomial.ringHom_ext (fun r ↦ ?_) (fun i ↦ ?_)
   · change SymmetricAlgebra.algebraMapInv
@@ -115,9 +115,9 @@ lemma symChartRingHom_comp_algebraMapInv {c : ℕ} (U : X.AffineZariskiSite)
     simp
 
 lemma ι_inv_toBase_id (U : X.AffineZariskiSite) :
-    U.1.ι ≫ inv (AffineZariskiSite.relativeGluingData
+    U.val.ι ≫ inv (AffineZariskiSite.relativeGluingData
       (coequifibered_id_restrict (X := X))).toBase =
-      U.2.isoSpec.hom ≫ colimit.ι (AffineZariskiSite.relativeGluingData
+      U.property.isoSpec.hom ≫ colimit.ι (AffineZariskiSite.relativeGluingData
         (coequifibered_id_restrict (X := X))).functor U := by
   rw [IsIso.comp_inv_eq, Category.assoc, Scheme.Cover.RelativeGluingData.ι_toBase]
   simp [AffineZariskiSite.relativeGluingData, AffineZariskiSite.restrictIsoSpec]
@@ -125,18 +125,18 @@ lemma ι_inv_toBase_id (U : X.AffineZariskiSite) :
 /-- In the chart `symSpecChart`, the zero section of `Spec_X (Sym^• ℰ)` is the zero section of
 `𝔸^c_U`. -/
 lemma exists_symSpecChart_zeroSection [F.IsQuasicoherent] {c : ℕ} (U : X.AffineZariskiSite)
-    (b : Module.Basis (Fin c) Γ(X, U.1) Γ(F, U.1)) :
-    ∃ σ : U.1.toScheme ⟶ Limits.pullback F.symSpecProj U.1.ι,
-      σ ≫ Limits.pullback.fst F.symSpecProj U.1.ι = U.1.ι ≫ F.symSpecZeroSection ∧
-      σ ≫ Limits.pullback.snd F.symSpecProj U.1.ι = 𝟙 _ ∧
-      σ ≫ (F.symSpecChart U b).hom = AffineSpace.zeroSection (ULift.{u} (Fin c)) U.1 := by
+    (b : Module.Basis (Fin c) Γ(X, U.val) Γ(F, U.val)) :
+    ∃ σ : U.val.toScheme ⟶ Limits.pullback F.symSpecProj U.val.ι,
+      σ ≫ Limits.pullback.fst F.symSpecProj U.val.ι = U.val.ι ≫ F.symSpecZeroSection ∧
+      σ ≫ Limits.pullback.snd F.symSpecProj U.val.ι = 𝟙 _ ∧
+      σ ≫ (F.symSpecChart U b).hom = AffineSpace.zeroSection (ULift.{u} (Fin c)) U.val := by
   refine ⟨AffineSpace.zeroSection _ _ ≫ (F.symSpecChart U b).inv, ?_, ?_, by simp⟩
   · simp only [symSpecChart, Iso.trans_inv, Iso.symm_inv, asIso_inv, Category.assoc]
     erw [IsPullback.isoPullback_hom_fst]
-    change AffineSpace.zeroSection _ _ ≫ AffineSpace.map _ U.2.isoSpec.hom ≫ _ = _
+    change AffineSpace.zeroSection _ _ ≫ AffineSpace.map _ U.property.isoSpec.hom ≫ _ = _
     rw [← Category.assoc (AffineSpace.zeroSection _ _), AffineSpace.zeroSection_comp_map,
       Category.assoc, zeroSection_Spec_eq, Category.assoc, Iso.inv_hom_id_assoc,
-      symSpecZeroSection, ← Category.assoc U.1.ι, ι_inv_toBase_id, Category.assoc,
+      symSpecZeroSection, ← Category.assoc U.val.ι, ι_inv_toBase_id, Category.assoc,
       AffineZariskiSite.ι_relativeGluingMap]
     congr 1
     rw [← symChartRingHom_comp_algebraMapInv F U b, Spec.map_comp_assoc, IsIso.hom_inv_id_assoc]

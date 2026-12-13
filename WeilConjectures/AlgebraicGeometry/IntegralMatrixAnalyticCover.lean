@@ -91,7 +91,7 @@ theorem integralMatrix_analytic_cover (ℓ : ℕ) [Fact ℓ.Prime]
       obtain ⟨i, j, hij⟩ := hz
       let b : Fin t₀ × Fin n → C(V.X k, E) := fun p ↦
         ⟨fun y ↦ (integralMatrixPullbackFunctions ℓ E (V.f k) a p.1 p.2 y).val,
-          continuous_subtype_val.comp
+          continuous_subtypeVal.comp
             (integralMatrixPullbackFunctions ℓ E (V.f k) a p.1 p.2).continuous⟩
       have hb : ∃ p, b p x ≠ 0 :=
         ⟨(i, j), fun h ↦ hij (Subtype.ext h)⟩

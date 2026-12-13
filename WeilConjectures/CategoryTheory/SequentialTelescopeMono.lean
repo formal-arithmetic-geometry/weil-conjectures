@@ -6,6 +6,7 @@ Authors: Bin Wu
 module
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Basic
 import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
+public import Mathlib.CategoryTheory.Filtered.Connected
 
 /-!
 # Monicity of the sequential telescope map

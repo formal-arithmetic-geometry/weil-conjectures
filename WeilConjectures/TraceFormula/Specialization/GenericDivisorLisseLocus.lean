@@ -228,7 +228,7 @@ theorem exists_opens_lisse_reduction (hX : IsNormalScheme X.left) {h : Γ(X.left
     (ζ : (centre X I).left) (hζ : closure {ζ} ∈ irreducibleComponents (centre X I).left)
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
     (F : DerivedCategory (Mod (Sheaf (ProEt.topology (overRestrict X I.support.compl).left)
-      Ab.{u + 1}) (condensedRingObj (Profinite.continuousMapRingObj (integersResidueField ℓ E.1))
+      Ab.{u + 1}) (condensedRingObj (Profinite.continuousMapRingObj (integersResidueField ℓ E.val))
         (overRestrict X I.support.compl).left)))
     (hF : boundedConstructible _ F) :
     ∃ (V : X.left.Opens)
@@ -242,26 +242,27 @@ theorem exists_opens_lisse_reduction (hX : IsNormalScheme X.left) {h : Γ(X.left
         irreducibleComponents (centre (overRestrict X V) (I.comap (overRestrictι X V).left)).left ∧
       ∃ (K : DerivedCategory (Mod (Sheaf (ProEt.topology (overRestrict (overRestrict X V)
           (I.comap (overRestrictι X V).left).support.compl).left) Ab.{u + 1})
-          (condensedRingObj (Profinite.continuousMapRingObj (integersResidueField ℓ E.1))
+          (condensedRingObj (Profinite.continuousMapRingObj (integersResidueField ℓ E.val))
             (overRestrict (overRestrict X V)
               (I.comap (overRestrictι X V).left).support.compl).left)))
         (F' : DerivedCategory (Sheaf (overRestrict (overRestrict X V)
           (I.comap (overRestrictι X V).left).support.compl).left.smallEtaleTopology
-          (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.1))))),
+          (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.val))))),
         boundedConstructible _ K ∧
         (∃ a b : ℤ, F'.IsGE a ∧ F'.IsLE b) ∧
         (∀ n : ℤ, IsFiniteLocallyConstantSheaf ((DerivedCategory.homologyFunctor _ n).obj F')) ∧
-        Nonempty ((finiteCoefficientDerivedEquivalence _ (integersResidueField ℓ E.1)).functor.obj
-            K ≅ D(ν^*(_)[ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.1))]).obj F') ∧
+        Nonempty ((finiteCoefficientDerivedEquivalence _ (integersResidueField ℓ E.val)).functor.obj
+            K ≅ D(ν^*(_)[ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.val))]).obj F')
+                ∧
         (nearbyCyclesVanishNear (overRestrict X V) (I.comap (overRestrictι X V).left) k'
-            (Profinite.continuousMapRingObj (integersResidueField ℓ E.1)) ζV
+            (Profinite.continuousMapRingObj (integersResidueField ℓ E.val)) ζV
             (D(((overRestrictι (overRestrict X V)
               (I.comap (overRestrictι X V).left).support.compl).left)_!open⟦
-                Profinite.continuousMapRingObj (integersResidueField ℓ E.1)⟧).obj K) →
+                Profinite.continuousMapRingObj (integersResidueField ℓ E.val)⟧).obj K) →
           nearbyCyclesVanishNear X I k'
-            (Profinite.continuousMapRingObj (integersResidueField ℓ E.1)) ζ
+            (Profinite.continuousMapRingObj (integersResidueField ℓ E.val)) ζ
             (D(((overRestrictι X I.support.compl).left)_!open⟦
-              Profinite.continuousMapRingObj (integersResidueField ℓ E.1)⟧).obj F)) := by
+              Profinite.continuousMapRingObj (integersResidueField ℓ E.val)⟧).obj F)) := by
   have := hX.1
   -- the étale model of `F` and a stratification on which its homology is lisse
   refine ((DerivedCategory.boundedConstructible_iff _ _ _).1
@@ -269,7 +270,7 @@ theorem exists_opens_lisse_reduction (hX : IsNormalScheme X.left) {h : Γ(X.left
   have hF₀ := hmodel.1
   refine hmodel.2.elim fun e₀ ↦ ?_
   have key := exists_stratification_isFiniteLocallyConstantSheaf_upperStar_homology
-    (A := ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.1))) F₀
+    (A := ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.val))) F₀
     (by exact_mod_proofs hF₀)
   refine key.elim fun R hR ↦ ?_
   refine (exists_opens_pullback_range_subset hX hh hI ζ hζ
@@ -282,18 +283,18 @@ theorem exists_opens_lisse_reduction (hX : IsNormalScheme X.left) {h : Γ(X.left
   have : Nonempty (overRestrict X V).left :=
     ⟨(centreι (overRestrict X V) (I.comap (overRestrictι X V).left)).left ζV⟩
   let K := (boundedConstructibleUpperStar
-    (Profinite.continuousMapRingObj (integersResidueField ℓ E.1)) ℓ w).obj ⟨F, hF⟩
+    (Profinite.continuousMapRingObj (integersResidueField ℓ E.val)) ℓ w).obj ⟨F, hF⟩
   refine ⟨V, ζV, hζeq, hX.of_isOpenImmersion (overRestrictι X V).left,
     (overRestrictι X V).left.appTop_ne_zero_of_isOpenImmersion hh, ?_,
     closure_singleton_mem_irreducibleComponents_of_centreMap (overRestrictι X V) I hζeq hζ,
     K.obj,
-    D(Etale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.1)))
+    D(Etale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.val)))
       w.left).obj F₀,
     K.property, ?_, fun n ↦ ?_,
     ⟨finiteCoefficientDerivedEquivalenceLeftDerivedUpperStarIso _ w.left e₀.symm⟩, fun hK ↦ ?_⟩
   · rw [hI, IdealSheafData.comap_ofIdealTop, Ideal.map_span, Set.image_singleton]
   · obtain ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ :=
-      (Etale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.1)))
+      (Etale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.val)))
         w.left).bounded_mapDerivedCategory_obj hF₀.1
     exact ⟨a, b, ha, hb⟩
   · exact R.isFiniteLocallyConstantSheaf_homology_mapDerivedCategory_upperStar

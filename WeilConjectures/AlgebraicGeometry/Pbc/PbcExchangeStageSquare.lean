@@ -559,24 +559,19 @@ theorem pbcExchangeStageSquare_integral
     dX'.out dX.out iX'.out iX.out (presLg' E) (presLg' F)).exists.choose_spec ⟨K⟩
   -- Compose the heterogeneous specifications before transporting their endpoints.
   have eRf := hom_eq_of_heq_objects ?x₁ ?y₁ (bRf₀.trans rRf)
-  rotate_left
-  · simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]
-  · simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]; rfl
+  case x₁ => simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]
+  case y₁ => simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]; rfl
   have eRf' := hom_eq_of_heq_objects ?x₂ ?y₂ (bRf'₀.trans rRf')
-  rotate_left
-  · simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]
-  · simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]; rfl
+  case x₂ => simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]
+  case y₂ => simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]; rfl
   have eLg := hom_eq_of_heq_objects ?x₃ ?y₃ (bLg₀.trans rLg)
-  rotate_left
-  · simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]; rfl
-  · simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]
+  case y₃ => simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]
+  case x₃ => simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]; rfl
   have eLg' := hom_eq_of_heq_objects ?x₄ ?y₄ (bLg'₀.trans rLg')
-  rotate_left
-  · simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]; rfl
-  · simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]
+  case y₄ => simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]
+  case x₄ => simp only [Functor.comp_obj]; rw [pbcIntegralScalarExtension_eq_tensor]; rfl
   have hτE₁ := eq_of_heq (hτ E K)
-  have βLg_inv := eq_inv_comp_comp_inv
-    ((pbcDescentPullback l Ω g presLg F).mapIso
+  have βLg_inv := eq_inv_comp_comp_inv ((pbcDescentPullback l Ω g presLg F).mapIso
       ((pbcScalarIntegralComparison l Ω Y dY.out iY.out h).app
       ((pbcConditionalIntegral (pbcStageDatum.{u} l Ω E)
         (pbcActualDerivedPush f (pbcStageDatum.{u} l Ω E)) (presRf E)).obj K)).symm) _
@@ -585,8 +580,7 @@ theorem pbcExchangeStageSquare_integral
         (pbcActualCompletedPull g (pbcStageDatum.{u} l Ω E)) (presLg E)).obj
         ((pbcConditionalIntegral (pbcStageDatum.{u} l Ω E)
           (pbcActualDerivedPush f (pbcStageDatum.{u} l Ω E)) (presRf E)).obj K))) _ eLg
-  have βLg'_inv := eq_inv_comp_comp_inv
-    ((pbcDescentPullback l Ω g' presLg' F).mapIso
+  have βLg'_inv := eq_inv_comp_comp_inv ((pbcDescentPullback l Ω g' presLg' F).mapIso
       ((pbcScalarIntegralComparison l Ω X dX.out iX.out h).app K).symm) _
     ((pbcScalarIntegralComparison l Ω X' dX'.out iX'.out h).app
       ((pbcConditionalIntegral (pbcStageDatum.{u} l Ω E)
@@ -597,14 +591,12 @@ theorem pbcExchangeStageSquare_integral
     ((βLg h).app ((pbcDescentDirectImage l Ω f presRf E).obj ⟨K⟩))
     ((pbcDescentDirectImage l Ω f' presRf' F).mapIso ((βLg' h).app ⟨K⟩)) _ _ _ _ ?_
   simp only [Iso.app_inv, Functor.mapIso_inv]
-  have βRf_hom := eq_inv_comp_comp_inv
-    ((pbcScalarIntegralComparison l Ω Y dY.out iY.out h).app
+  have βRf_hom := eq_inv_comp_comp_inv ((pbcScalarIntegralComparison l Ω Y dY.out iY.out h).app
       ((pbcConditionalIntegral (pbcStageDatum.{u} l Ω E)
         (pbcActualDerivedPush f (pbcStageDatum.{u} l Ω E)) (presRf E)).obj K)).symm _
     ((pbcDescentDirectImage l Ω f presRf F).mapIso
       ((pbcScalarIntegralComparison l Ω X dX.out iX.out h).app K)) _ eRf
-  have βRf'_hom := eq_inv_comp_comp_inv
-    ((pbcScalarIntegralComparison l Ω Y' dY'.out iY'.out h).app
+  have βRf'_hom := eq_inv_comp_comp_inv ((pbcScalarIntegralComparison l Ω Y' dY'.out iY'.out h).app
       ((pbcConditionalIntegral (pbcStageDatum.{u} l Ω E)
         (pbcActualDerivedPush f' (pbcStageDatum.{u} l Ω E)) (presRf' E)).obj
         ((pbcConditionalIntegral (pbcStageDatum.{u} l Ω E)
@@ -614,13 +606,8 @@ theorem pbcExchangeStageSquare_integral
         ((pbcConditionalIntegral (pbcStageDatum.{u} l Ω E)
           (pbcActualCompletedPull g' (pbcStageDatum.{u} l Ω E)) (presLg' E)).obj K))) _ eRf'
   -- Focus the rewrites on their components to avoid unfolding the whole square.
-  conv_lhs =>
-    arg 1
-    erw [βLg_inv]
-  conv_lhs =>
-    arg 2
-    arg 2
-    erw [βRf'_hom]
+  conv_lhs => arg 1; erw [βLg_inv]
+  conv_lhs => arg 2; arg 2; erw [βRf'_hom]
   simp only [βLg'_inv, βRf_hom]
   simp only [Iso.app_hom, Iso.app_inv, Functor.mapIso_inv, Iso.symm_inv]
   have h₁ := (pbcScalarIntegralComparison_hom_app_ne l Ω Y dY.out iY.out h hEF
@@ -629,9 +616,7 @@ theorem pbcExchangeStageSquare_integral
   have h₄ := (pbcScalarIntegralComparison_inv_app_ne l Ω X' dX'.out iX'.out h hEF
     ((pbcConditionalIntegral (pbcStageDatum.{u} l Ω E)
       (pbcActualCompletedPull g' (pbcStageDatum.{u} l Ω E)) (presLg' E)).obj K)).choose_spec
-  have h₅ := pbcScalarIntegralComparison_hom_app_ne l Ω X dX.out iX.out h hEF K
-  let e₅ := h₅.choose
-  have h₅ := h₅.choose_spec
+  obtain ⟨e₅, h₅⟩ := pbcScalarIntegralComparison_hom_app_ne l Ω X dX.out iX.out h hEF K
   have h₆ := (pbcScalarIntegralComparison_inv_app_ne l Ω X dX.out iX.out h hEF K).choose_spec
   have h₇ := (pbcScalarIntegralComparison_inv_app_ne l Ω Y' dY'.out iY'.out h hEF
     ((pbcConditionalIntegral (pbcStageDatum.{u} l Ω E)
@@ -645,26 +630,16 @@ theorem pbcExchangeStageSquare_integral
         (pbcActualCompletedPull g' (pbcStageDatum.{u} l Ω E)) (presLg' E)).obj K))).choose_spec
   simp only [h₁, h₄, h₅, h₆, h₇, h₈]
   -- τ-naturality: move `τ F` to the localized integral scalar extension and use `hτ F`.
-  have hτF₁ := eq_of_heq
-    (hτ F ((pbcIntegralScalarExtension l Ω X dX.out iX.out h).obj K))
-  conv_rhs =>
-    arg 2
-    arg 1
-    erw [natTrans_app_eq_eqToHom (τ F) e₅, hτF₁]
+  have hτF₁ := eq_of_heq (hτ F ((pbcIntegralScalarExtension l Ω X dX.out iX.out h).obj K))
+  conv_rhs => arg 2; arg 1; erw [natTrans_app_eq_eqToHom (τ F) e₅, hτF₁]
   simp only [hτE₁]
-  conv_lhs =>
-    arg 2
-    arg 1
-    erw [map_map_eq_of_comp_eq (pbcScalarExtension_eq_rational l Ω Y' dY'.out iY'.out h hEF)
-      (pbcStageLocalization_comp_rationalScalarExtension l Ω Y' dY'.out iY'.out h)]
+  conv_lhs => arg 2; arg 1; erw [map_map_eq_of_comp_eq
+    (pbcScalarExtension_eq_rational l Ω Y' dY'.out iY'.out h hEF)
+    (pbcStageLocalization_comp_rationalScalarExtension l Ω Y' dY'.out iY'.out h)]
   set_option backward.isDefEq.respectTransparency false in
-  simp only [Functor.map_comp, eqToHom_map,
-    Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
-  set_option backward.isDefEq.respectTransparency false in
+  simp only [Functor.map_comp, eqToHom_map, Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
   simp only [pbcDescentPullback_map_homMk, pbcDescentDirectImage_map_homMk]
-  set_option backward.isDefEq.respectTransparency false in
   simp only [localization_map_eqToHom_map_assoc]
-  set_option backward.isDefEq.respectTransparency false in
   simp only [eqToHom_localization_map, localization_map_comp_eqToHom]
   congr 1
   ext

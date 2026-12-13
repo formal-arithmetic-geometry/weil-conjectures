@@ -115,8 +115,8 @@ private noncomputable def torsionComparisonPointElements
     Scheme.ProEtaleGeometricNeighbourhood t ≌ (torsionComparisonPoint t).fiber.Elements where
   functor.obj n := Functor.elementsMk _ n.right (ULift.up n.hom)
   functor.map f := ⟨f.right, congrArg ULift.up f.w⟩
-  inverse.obj n := StructuredArrow.mk n.2.down
-  inverse.map f := StructuredArrow.homMk f.1 (congrArg ULift.down f.2)
+  inverse.obj n := StructuredArrow.mk n.val.down
+  inverse.map f := StructuredArrow.homMk f.hom (congrArg ULift.down f.map_val)
   unitIso := Iso.refl _
   counitIso := Iso.refl _
 

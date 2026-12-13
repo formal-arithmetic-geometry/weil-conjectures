@@ -12,6 +12,7 @@ public import Mathlib.CategoryTheory.Sites.Adjunction
 import WeilConjectures.AlgebraicGeometry.ModuleLocalConstancyOfFiniteUnderlying
 import WeilConjectures.ConstructibleSheaf.Pullback
 import WeilConjectures.Mathlib.CategoryTheory.Sites.Point.ConstantSheaf
+public import Mathlib.Algebra.Group.Ext
 
 /-!
 # Lisse sheaves of finite modules and module objects

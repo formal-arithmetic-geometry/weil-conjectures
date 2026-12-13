@@ -221,7 +221,7 @@ theorem Scheme.exists_smooth_pullback_snd_of_isLimit {I : Type u} [Category.{u} 
     (fun y : s ↦ (pullback.fst p (D.map S.hom)) ⁻¹ᵁ U y)
     ((pullback.fst p (D.map S.hom)).iSup_preimage_eq_top hsup) fun y ↦ ?_
   rw [smooth_preimage_ι_comp_pullback_snd_iff]
-  obtain ⟨g⟩ := hS (Finset.mem_image_of_mem _ y.2)
+  obtain ⟨g⟩ := hS (Finset.mem_image_of_mem _ y.property)
   have hg : g.left ≫ f y = S.hom := Over.w g
   have := hf y
   rw [← hg, D.map_comp]

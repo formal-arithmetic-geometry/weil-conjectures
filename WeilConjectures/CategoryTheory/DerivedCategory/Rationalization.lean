@@ -201,7 +201,7 @@ variable (M C) (A : Type w') [CommRing A] [Algebra R A] [IsLocalization M A]
 morphism to its center. -/
 noncomputable def toCatCenter : A →+* CatCenter (Rationalization M C) :=
   IsLocalization.lift (M := M) (g := Linear.toCatCenter R (Rationalization M C))
-    fun m ↦ isUnit_toCatCenter m.2
+    fun m ↦ isUnit_toCatCenter m.property
 
 /-- The rationalization of `C` at `M` is linear over any localization `A` of `R` at `M`,
 for instance over the fraction field of `R` when `M` is the set of nonzero divisors. -/

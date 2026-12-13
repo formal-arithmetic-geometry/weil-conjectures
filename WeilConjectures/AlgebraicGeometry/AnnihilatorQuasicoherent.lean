@@ -33,8 +33,8 @@ set_option backward.isDefEq.respectTransparency false in
 theorem annihilator_subsheaf_quasicoherent (X : Scheme.{u}) (J : X.IdealSheafData)
     [J.toModules.IsFiniteType] (F : X.Modules) [F.IsQuasicoherent]
     (G : X.Modules) (ι : G ⟶ F) [Mono ι]
-    (himage : ∀ (U : X.affineOpens) (s : Γ(F, U.1)),
-      s ∈ Set.range (ι.app U.1) ↔ ∀ a ∈ J.ideal U, a • s = 0) :
+    (himage : ∀ (U : X.affineOpens) (s : Γ(F, U.val)),
+      s ∈ Set.range (ι.app U.val) ↔ ∀ a ∈ J.ideal U, a • s = 0) :
     G.IsQuasicoherent := by
   classical
   have hinj (U : X.Opens) : Function.Injective (ι.app U) := by

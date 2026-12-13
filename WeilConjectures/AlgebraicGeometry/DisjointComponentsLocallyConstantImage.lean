@@ -133,7 +133,7 @@ private theorem component_source_product {X : Scheme.{u}}
 
 open CategoryTheory.Limits Opposite in
 /-- Finite products of constant set sheaves are constant, by left exact sheafification. -/
-private theorem constant_product {C : Type*} [Category* C]
+private theorem constant_product {C : Type (u + 1)} [Category.{u} C]
     (J : GrothendieckTopology C) [HasSheafify J (Type (u + 1))]
     (n : ℕ) (F : Fin n → Sheaf J (Type (u + 1)))
     (hF : ∀ i, (F i).IsConstant J) : (∏ᶜ F).IsConstant J := by

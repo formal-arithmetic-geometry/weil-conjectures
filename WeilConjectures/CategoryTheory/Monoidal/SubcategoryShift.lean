@@ -32,7 +32,7 @@ variable {C : Type*} [Category* C] [MonoidalCategory C] (P : ObjectProperty C) [
 
 /-- The functor `K ⊗ -` on `P` is the functor induced by `K ⊗ -` on `C`. -/
 def tensorLeftIsoLift (K : P.FullSubcategory) :
-    P.liftFullSubcategory P ((curriedTensor C).obj K.obj) (fun _ hX ↦ P.prop_tensor K.2 hX) ≅
+    P.liftFullSubcategory P ((curriedTensor C).obj K.obj) (fun _ hX ↦ P.prop_tensor K.property hX) ≅
       (curriedTensor P.FullSubcategory).obj K :=
   NatIso.ofComponents (fun _ ↦ Iso.refl _) (fun _ ↦ by
     ext
@@ -40,7 +40,8 @@ def tensorLeftIsoLift (K : P.FullSubcategory) :
 
 /-- The functor `- ⊗ K` on `P` is the functor induced by `- ⊗ K` on `C`. -/
 def tensorRightIsoLift (K : P.FullSubcategory) :
-    P.liftFullSubcategory P ((curriedTensor C).flip.obj K.obj) (fun _ hX ↦ P.prop_tensor hX K.2) ≅
+    P.liftFullSubcategory P ((curriedTensor C).flip.obj K.obj) (fun _ hX ↦ P.prop_tensor hX
+        K.property) ≅
       (curriedTensor P.FullSubcategory).flip.obj K :=
   NatIso.ofComponents (fun _ ↦ Iso.refl _) (fun _ ↦ by
     ext
@@ -62,13 +63,13 @@ noncomputable instance commShiftTensorRight (K : P.FullSubcategory)
 def tensorLeftCompιIso (K : P.FullSubcategory) :
     (curriedTensor P.FullSubcategory).obj K ⋙ P.ι ≅ P.ι ⋙ (curriedTensor C).obj K.obj :=
   Functor.isoWhiskerRight (P.tensorLeftIsoLift K).symm P.ι ≪≫
-    P.liftFullSubcategoryCompιIso P _ (fun _ hX ↦ P.prop_tensor K.2 hX)
+    P.liftFullSubcategoryCompιIso P _ (fun _ hX ↦ P.prop_tensor K.property hX)
 
 /-- The functor `- ⊗ K` on `P` is compatible with `- ⊗ K` on `C` through the inclusion. -/
 def tensorRightCompιIso (K : P.FullSubcategory) :
     (curriedTensor P.FullSubcategory).flip.obj K ⋙ P.ι ≅ P.ι ⋙ (curriedTensor C).flip.obj K.obj :=
   Functor.isoWhiskerRight (P.tensorRightIsoLift K).symm P.ι ≪≫
-    P.liftFullSubcategoryCompιIso P _ (fun _ hX ↦ P.prop_tensor hX K.2)
+    P.liftFullSubcategoryCompιIso P _ (fun _ hX ↦ P.prop_tensor hX K.property)
 
 /-- The commutation of `K ⊗ -` on `P` with the shifts is that of `K ⊗ -` on `C`. -/
 instance commShift_tensorLeftCompιIso_hom (K : P.FullSubcategory)

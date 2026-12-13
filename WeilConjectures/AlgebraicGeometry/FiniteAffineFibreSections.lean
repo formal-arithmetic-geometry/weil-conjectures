@@ -32,7 +32,7 @@ theorem Spec.exists_ringEquiv_stalk_tensorProduct_fiber (A B : Type u) [CommRing
     letI φ := CommRingCat.ofHom (algebraMap A B)
     letI f := Spec.map φ
     letI R := (Spec (CommRingCat.of A)).presheaf.stalk p
-    letI P := (Spec.topMap φ _* (Spec.structureSheaf (CommRingCat.of B)).1).stalk p
+    letI P := (Spec.topMap φ _* (Spec.structureSheaf (CommRingCat.of B)).obj).stalk p
     letI K := (Spec (CommRingCat.of A)).residueField p
     letI : Algebra R P :=
       ((TopCat.Presheaf.stalkFunctor CommRingCat p).map

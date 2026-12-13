@@ -45,10 +45,9 @@ theorem isGeometricallyRegular_of_fieldIso
   let : Algebra k B := ((algebraMap k' B).comp σ.toRingHom).toAlgebra
   have : IsScalarTower k k' B := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
   let eA : A ≃ₐ[k] B :=
-    { e with
-      commutes' := fun x ↦ by
-        change e (algebraMap k A x) = algebraMap k' B (σ x)
-        simpa only [Algebra.smul_def, mul_one, map_one] using hcompat x 1 }
+    .ofCommutes e fun x ↦ by
+      change e (algebraMap k A x) = algebraMap k' B (σ x)
+      simpa only [Algebra.smul_def, mul_one, map_one] using hcompat x 1
   have : IsNoetherianRing A := hA.1
   refine ⟨isNoetherianRing_of_ringEquiv A e, ?_⟩
   intro L _ _ _ _

@@ -370,7 +370,7 @@ theorem ringedFiniteFreeHomBaseChange_hom
     G.map (biproduct.π (fun _ : Fin d ↦ Q) j) = _
   rw [← G.map_comp]
   split_ifs with hij
-  · simp [hij, G, H]
+  · simp [hij, G, H, ← prod_id]
   · rw [biproduct.ι_π_ne _ hij]
     simpa [G, H] using G.map_zero Q Q
 

@@ -47,8 +47,8 @@ theorem smallStrictLocalization_toBase
   change colimit.ι (strictHenselizationDiagram s) (op (incl.obj (rep.obj j))) ≫
     (smallStrictHenselizationColimitIso s).inv =
       colimit.ι (strictHenselizationAffineDiagram s) (op j) at hleg
-  let B := (rep.obj j).1.left.unop
-  let f : Spec B ⟶ S := ((AffineEtale.Spec S).obj (rep.obj j).1).hom
+  let B := (rep.obj j).obj.left.unop
+  let f : Spec B ⟶ S := ((AffineEtale.Spec S).obj (rep.obj j).obj).hom
   change (Spec.map (colimit.ι (strictHenselizationDiagram s)
       (op (incl.obj (rep.obj j)))) ≫ inv (Spec B).toSpecΓ) ≫ f =
     strictLocalizationToBase s at hbig
@@ -72,7 +72,7 @@ noncomputable def smallStrictHenselizationBaseChangeMap
     (j : SmallModel.{u} (strictHenselizationNeighbourhoods y)) :
     pullback (strictHenselizationStructuralMap y) f ⟶
       pullback ((AffineEtale.Spec Y).obj
-        ((equivSmallModel.{u} (strictHenselizationNeighbourhoods y)).inverse.obj j).1).hom f :=
+        ((equivSmallModel.{u} (strictHenselizationNeighbourhoods y)).inverse.obj j).obj).hom f :=
   pullback.map (strictHenselizationStructuralMap y) f (strictLocalizationToBase y) f
     (Spec.map (smallStrictHenselizationColimitIso y).inv) (𝟙 X) (𝟙 Y)
     (by simpa using (smallStrictLocalization_toBase y).symm) (by simp) ≫
@@ -102,7 +102,7 @@ theorem smallStrictHenselizationBaseChangeMap_fst
         (strictHenselizationCone y).π.app (op (op j)) ≫
           Spec.map (ΓSpecIso
             ((equivSmallModel.{u} (strictHenselizationNeighbourhoods y)).inverse.obj
-              j).1.left.unop).inv := by
+              j).obj.left.unop).inv := by
   let : HasColimit (strictHenselizationDiagram y) := inferInstance
   let rep := (equivSmallModel.{u} (strictHenselizationNeighbourhoods y)).inverse
   let incl := strictHenselizationAffineInclusion y
@@ -118,7 +118,7 @@ theorem smallStrictHenselizationBaseChangeMap_fst
     Spec.map (colimit.ι (strictHenselizationDiagram y) (op (incl.obj (rep.obj j)))) ≫ _ =
       _ ≫ Spec.map (colimit.ι (strictHenselizationAffineDiagram y) (op j)) ≫ _
   have hh := congrArg (fun z ↦ Spec.map z ≫ Spec.map (ΓSpecIso
-    ((rep.obj j).1.left.unop)).inv) hleg
+    ((rep.obj j).obj.left.unop)).inv) hleg
   simp only [Spec.map_comp, Category.assoc] at hh
   exact congrArg (fun z ↦ pullback.fst (strictHenselizationStructuralMap y) f ≫ z) hh
 

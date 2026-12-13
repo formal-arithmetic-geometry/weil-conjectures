@@ -239,7 +239,7 @@ theorem comparison_exists
     p.hom.app (op L, CochainComplex.KInjectives.mk I) at hp
   rw [hp]
   simp [p, α, β, q, B, Tc, ι, CochainComplex.KInjectives.ι,
-    Category.assoc, ← Functor.map_comp]
+    Category.assoc, ← Functor.map_comp, ← prod_id]
 
 /-- The representative equation determines a derived comparison uniquely. -/
 theorem comparison_unique

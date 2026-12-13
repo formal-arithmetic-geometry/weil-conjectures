@@ -49,15 +49,15 @@ theorem IsAmple.exists_finite_common_power_cover (X : Scheme.{u}) (L : X.Modules
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x ↦ (U x : Set X))
     (fun x ↦ (U x).isOpen) (fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hx x⟩)
   let β := Option t
-  let d : β → ℕ := fun i ↦ i.elim 1 (fun x ↦ n x.1)
+  let d : β → ℕ := fun i ↦ i.elim 1 (fun x ↦ n x.val)
   let b : (i : β) → (𝟙_ X.Modules ⟶ L.tensorPow (d i)) :=
     fun i ↦ match i with
     | none => 0
-    | some x => σ x.1
+    | some x => σ x.val
   have hd (i : β) : 0 < d i := by
     cases i with
     | none => exact Nat.zero_lt_one
-    | some x => exact hn x.1
+    | some x => exact hn x.val
   have hb (i : β) : IsAffineOpen (Hom.zeroLocus (b i)).support.compl := by
     cases i with
     | none =>
@@ -71,7 +71,7 @@ theorem IsAmple.exists_finite_common_power_cover (X : Scheme.{u}) (L : X.Modules
         simp
       rw [hempty]
       exact isAffineOpen_bot X
-    | some x => simpa only [b, hσ] using hU x.1
+    | some x => simpa only [b, hσ] using hU x.val
   have hcov : (⨆ i, (Hom.zeroLocus (b i)).support.compl) = ⊤ := by
     apply eq_top_iff.mpr
     intro x _

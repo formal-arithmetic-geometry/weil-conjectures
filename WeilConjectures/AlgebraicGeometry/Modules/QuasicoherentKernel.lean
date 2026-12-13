@@ -134,7 +134,7 @@ theorem isQuasicoherent_of_iSup_opensRange_eq_top (M : X.Modules)
 
 /-- The open immersions `Spec Γ(X, U) ⟶ X` for the affine opens `U` of `X` cover `X`. -/
 theorem iSup_opensRange_fromSpec_eq_top :
-    ⨆ U : {U : X.Opens // IsAffineOpen U}, U.2.fromSpec.opensRange = ⊤ := by
+    ⨆ U : {U : X.Opens // IsAffineOpen U}, U.property.fromSpec.opensRange = ⊤ := by
   refine eq_top_iff.mpr fun x _ ↦ ?_
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
@@ -152,11 +152,12 @@ theorem isQuasicoherent_of_forall_isAffineOpen (M : X.Modules)
       M.presheaf.map (homOfLE (X.basicOpen_le f)).op t = 0 → ∃ n : ℕ, f ^ n • t = 0) :
     M.IsQuasicoherent :=
   isQuasicoherent_of_iSup_opensRange_eq_top M
-    (fun U : {U : X.Opens // IsAffineOpen U} ↦ U.2.fromSpec) iSup_opensRange_fromSpec_eq_top
+    (fun U : {U : X.Opens // IsAffineOpen U} ↦ U.property.fromSpec) iSup_opensRange_fromSpec_eq_top
     fun U ↦
-      have : IsIso (M.restrict U.2.fromSpec).fromTildeΓ :=
+      have : IsIso (M.restrict U.property.fromSpec).fromTildeΓ :=
         (isIso_fromTildeΓ_iff_isLocalizing _).2
-          (isLocalizing_restrict_fromSpec_of_forall M U.2 (h₁ U.1 U.2) (h₂ U.1 U.2))
+          (isLocalizing_restrict_fromSpec_of_forall M U.property (h₁ U.val U.property) (h₂ U.val
+              U.property))
       presentationOfIsIsoFromTildeΓ _
 
 /-- **The kernel of a morphism of quasi-coherent modules is quasi-coherent.** On an affine open
@@ -167,14 +168,14 @@ theorem isQuasicoherent_kernel {M N : X.Modules}
     [SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) N] (φ : M ⟶ N) :
     SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) (kernel φ) := by
   refine isQuasicoherent_of_iSup_opensRange_eq_top (kernel φ)
-    (fun U : {U : X.Opens // IsAffineOpen U} ↦ U.2.fromSpec) iSup_opensRange_fromSpec_eq_top
+    (fun U : {U : X.Opens // IsAffineOpen U} ↦ U.property.fromSpec) iSup_opensRange_fromSpec_eq_top
     fun U ↦ ?_
-  have : IsIso (kernel ((restrictFunctor U.2.fromSpec).map φ)).fromTildeΓ :=
+  have : IsIso (kernel ((restrictFunctor U.property.fromSpec).map φ)).fromTildeΓ :=
     (isIso_fromTildeΓ_iff_isLocalizing _).mpr (isLocalizing_kernel
       ((isIso_fromTildeΓ_iff_isLocalizing _).mp inferInstance)
       ((isIso_fromTildeΓ_iff_isLocalizing _).mp inferInstance) _)
-  let e := PreservesKernel.iso (restrictFunctor U.2.fromSpec) φ
-  haveI : IsIso (C := SheafOfModules.{u} (Spec Γ(X, U.1)).ringCatSheaf) e.inv :=
+  let e := PreservesKernel.iso (restrictFunctor U.property.fromSpec) φ
+  haveI : IsIso (C := SheafOfModules.{u} (Spec Γ(X, U.val)).ringCatSheaf) e.inv :=
     (inferInstance : IsIso e.inv)
   exact (presentationOfIsIsoFromTildeΓ _).ofIsIso e.inv
 
@@ -267,17 +268,17 @@ theorem finite_sections_of_isFinitePresentation (F : X.Modules)
     have : Module.Finite Γ(X, X.basicOpen g) Γ(F.restrict hV.fromSpec, ⊤) :=
       finite_sections_top_of_isIso_fromTildeΓ _ P.generators
     exact Opens.mem_iSup.mpr ⟨⟨g, finite_sections_of_finite_sections_restrict_fromSpec F hV⟩, hxg⟩
-  let _ (r : s) : Module Γ(X, U) Γ(F, X.basicOpen r.1) :=
-    Module.compHom _ (algebraMap Γ(X, U) Γ(X, X.basicOpen r.1))
-  have _ (r : s) := isLocalizedModule_basicOpen F hU r.1
-  have _ (r : s) := hU.isLocalization_basicOpen r.1
-  have _ (r : s) : IsScalarTower Γ(X, U) Γ(X, X.basicOpen r.1) Γ(F, X.basicOpen r.1) :=
+  let _ (r : s) : Module Γ(X, U) Γ(F, X.basicOpen r.val) :=
+    Module.compHom _ (algebraMap Γ(X, U) Γ(X, X.basicOpen r.val))
+  have _ (r : s) := isLocalizedModule_basicOpen F hU r.val
+  have _ (r : s) := hU.isLocalization_basicOpen r.val
+  have _ (r : s) : IsScalarTower Γ(X, U) Γ(X, X.basicOpen r.val) Γ(F, X.basicOpen r.val) :=
     ⟨fun a b m ↦ mul_smul _ _ _⟩
   exact Module.Finite.of_localizationSpan' s hs
-    (Rₚ := fun r : s ↦ Γ(X, X.basicOpen r.1)) (fun r ↦
-      { toFun := F.presheaf.map (homOfLE (X.basicOpen_le r.1)).op
+    (Rₚ := fun r : s ↦ Γ(X, X.basicOpen r.val)) (fun r ↦
+      { toFun := F.presheaf.map (homOfLE (X.basicOpen_le r.val)).op
         map_add' := map_add _
-        map_smul' := map_smul F _ }) fun r ↦ r.2
+        map_smul' := map_smul F _ }) fun r ↦ r.property
 
 /-- **Kernels of modules of finite presentation on a locally Noetherian scheme.** Let `X` be
 locally Noetherian and `φ : M ⟶ N` a morphism from a module of finite presentation to a
@@ -290,22 +291,22 @@ theorem isFinitePresentation_kernel [IsLocallyNoetherian X] {M N : X.Modules}
     SheafOfModules.IsFinitePresentation (R := X.ringCatSheaf) (kernel φ) := by
   have := isQuasicoherent_kernel φ
   have hfin (U : {U : X.Opens // IsAffineOpen U}) :
-      Module.Finite Γ(X, U.1) Γ((kernel φ).restrict U.2.fromSpec, ⊤) := by
-    have := IsLocallyNoetherian.component_noetherian ⟨U.1, U.2⟩
-    have := finite_sections_of_isFinitePresentation (M.restrict U.2.fromSpec)
-      (isAffineOpen_top (Spec Γ(X, U.1)))
-    have := finite_sections_top_of_finite (M.restrict U.2.fromSpec)
-    have : _root_.IsNoetherian Γ(X, U.1) Γ(M.restrict U.2.fromSpec, ⊤) :=
+      Module.Finite Γ(X, U.val) Γ((kernel φ).restrict U.property.fromSpec, ⊤) := by
+    have := IsLocallyNoetherian.component_noetherian ⟨U.val, U.property⟩
+    have := finite_sections_of_isFinitePresentation (M.restrict U.property.fromSpec)
+      (isAffineOpen_top (Spec Γ(X, U.val)))
+    have := finite_sections_top_of_finite (M.restrict U.property.fromSpec)
+    have : _root_.IsNoetherian Γ(X, U.val) Γ(M.restrict U.property.fromSpec, ⊤) :=
       isNoetherian_of_isNoetherianRing_of_finite _ _
-    have : _root_.IsNoetherian Γ(X, U.1)
-        ((modulesSpecToSheaf.obj (M.restrict U.2.fromSpec)).obj.obj (op ⊤)) :=
-      inferInstanceAs (_root_.IsNoetherian Γ(X, U.1) Γ(M.restrict U.2.fromSpec, ⊤))
+    have : _root_.IsNoetherian Γ(X, U.val)
+        ((modulesSpecToSheaf.obj (M.restrict U.property.fromSpec)).obj.obj (op ⊤)) :=
+      inferInstanceAs (_root_.IsNoetherian Γ(X, U.val) Γ(M.restrict U.property.fromSpec, ⊤))
     exact Module.Finite.of_injective ((modulesSpecToSheaf.map
-      ((restrictFunctor U.2.fromSpec).map (kernel.ι φ))).hom.app (op ⊤)).hom
+      ((restrictFunctor U.property.fromSpec).map (kernel.ι φ))).hom.app (op ⊤)).hom
       (injective_map_kernelι _ φ)
   choose P hP using fun U : {U : X.Opens // IsAffineOpen U} ↦
-    have := IsLocallyNoetherian.component_noetherian ⟨U.1, U.2⟩
-    exists_presentation_isFinite (R := Γ(X, U.1)) ((kernel φ).restrict U.2.fromSpec)
+    have := IsLocallyNoetherian.component_noetherian ⟨U.val, U.property⟩
+    exists_presentation_isFinite (R := Γ(X, U.val)) ((kernel φ).restrict U.property.fromSpec)
   exact isFinitePresentation_of_iSup_opensRange_eq_top (kernel φ) _
     iSup_opensRange_fromSpec_eq_top P
 
@@ -314,10 +315,10 @@ theorem isQuasicoherent_sigma {ι : Type u} (M : ι → X.Modules)
     [∀ i, SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) (M i)] :
     SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) (∐ M) :=
   isQuasicoherent_of_iSup_opensRange_eq_top (∐ M) (fun U : {U : X.Opens // IsAffineOpen U} ↦
-    U.2.fromSpec) iSup_opensRange_fromSpec_eq_top fun U ↦
+    U.property.fromSpec) iSup_opensRange_fromSpec_eq_top fun U ↦
       (SheafOfModules.Presentation.sigma _ fun i ↦ presentationOfIsIsoFromTildeΓ
-        ((M i).restrict U.2.fromSpec)).ofIsIso
-        (PreservesCoproduct.iso (restrictFunctor U.2.fromSpec) M).inv
+        ((M i).restrict U.property.fromSpec)).ofIsIso
+        (PreservesCoproduct.iso (restrictFunctor U.property.fromSpec) M).inv
 
 /-- **A finite coproduct of modules of finite presentation is of finite presentation.** Every point
 has an affine neighbourhood over which all the summands have finite presentations. -/
@@ -330,7 +331,8 @@ theorem isFinitePresentation_sigma {ι : Type u} [Finite ι] (M : ι → X.Modul
     ((Opens.coversTop_iff _ (q i).X).mp (q i).coversTop).exists_mem x
   have hV (x : X) : ∃ V : X.Opens, IsAffineOpen V ∧ x ∈ V ∧ ∀ i, V ≤ (q i).X (j x i) := by
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVle⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
-      (Set.mem_iInter.mpr fun i ↦ hj x i) (isOpen_iInter_of_finite fun i ↦ ((q i).X (j x i)).2)
+      (Set.mem_iInter.mpr fun i ↦ hj x i) (isOpen_iInter_of_finite fun i ↦ ((q i).X (j x
+          i)).is_open')
     exact ⟨V, hV, hxV, fun i ↦ (hVle.trans (Set.iInter_subset _ i) :)⟩
   choose V hV hxV hVle using hV
   let P (x : X) : ((∐ M).restrict (hV x).fromSpec).Presentation :=
@@ -378,7 +380,7 @@ lemma epi_of_surjective_app {M N : X.Modules}
   obtain ⟨z, rfl⟩ := h i t
   have hu : IsUnit ((X.presheaf.map (homOfLE (X.basicOpen_le g)).op g) ^ k) :=
     (X.toRingedSpace.isUnit_res_basicOpen g).pow k
-  refine ⟨_, hgU, hxg, hu.unit⁻¹.1 • M.presheaf.map (homOfLE (X.basicOpen_le g)).op z, ?_⟩
+  refine ⟨_, hgU, hxg, hu.unit⁻¹.val • M.presheaf.map (homOfLE (X.basicOpen_le g)).op z, ?_⟩
   rw [Hom.app_smul, Hom.app_presheaf_map, ht, smul_smul, IsUnit.val_inv_mul, one_smul]
 
 end Epi

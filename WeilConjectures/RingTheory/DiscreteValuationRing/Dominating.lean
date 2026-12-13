@@ -83,7 +83,7 @@ lemma ValuationSubring.coe_le_ord_of_strictMono {O K : Type*} [CommRing O] [IsDo
   have hφ : Function.Injective φ := fun x y h ↦
     IsFractionRing.injective O K (congrArg Subtype.val h)
   have hx (i : ℕ) : ∃ x : V, x ∈ f (i + 1) ∧ x ∉ f i :=
-    IsConcreteLE.exists_of_lt (hf i.lt_succ_self)
+    exists_mem_notMem_of_lt (hf i.lt_succ_self)
   choose x hx₁ hx₂ using hx
   obtain ⟨⟨c, hc⟩, hcx⟩ := IsLocalization.exist_integer_multiples (nonZeroDivisors O)
     (Finset.range m) (fun i ↦ (x i : K))
@@ -145,7 +145,7 @@ theorem ValuationSubring.isDiscreteValuationRing_of_ringKrullDim_eq_one {O K : T
     have hr : φ r = b * φ s := Subtype.ext (by simp [φ, ← hrs])
     have hr0 : r ≠ 0 := by
       rintro rfl
-      simp [hb0, map_eq_zero_iff φ hφ, nonZeroDivisors.ne_zero s.2] at hr
+      simp [hb0, map_eq_zero_iff φ hφ, nonZeroDivisors.ne_zero s.property] at hr
     obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.1
       (Ring.ord_ne_top (R := O) (mem_nonZeroDivisors_of_ne_zero hr0))
     have := ValuationSubring.coe_le_ord_of_strictMono V hV (f := fun n ↦ f (n + 1))
@@ -192,7 +192,7 @@ lemma IsLocalRing.exists_ringKrullDim_eq_one {O : Type u} [CommRing O] [IsDomain
   obtain ⟨s, hs⟩ := (IsNoetherian.noetherian (maximalIdeal O) : (maximalIdeal O).FG)
   have hm : maximalIdeal O ≠ ⊥ := (isField_iff_maximalIdeal_eq).not.1 hO
   have hsne : s.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro rfl
     simp only [Finset.coe_empty, Submodule.span_empty] at hs
     exact hm hs.symm
@@ -216,7 +216,7 @@ lemma IsLocalRing.exists_ringKrullDim_eq_one {O : Type u} [CommRing O] [IsDomain
     | mul x y _ _ hx hy => exact mul_mem hx hy
   have hO'N : IsNoetherianRing O' := Algebra.FiniteType.isNoetherianRing O O'
     (h := (Subalgebra.fg_iff_finiteType _).1 (Subalgebra.fg_adjoin_finset _))
-  let ι : O' →+* W := O'.val.toRingHom.codRestrict W fun y ↦ hO'W y y.2
+  let ι : O' →+* W := O'.val.toRingHom.codRestrict W fun y ↦ hO'W y y.property
   let a' : O' := algebraMap O O' a
   have ha'0 : a' ≠ 0 := fun h ↦ hai (congrArg Subtype.val h)
   have ha'P' : a' ∈ (maximalIdeal W).comap ι := Ideal.mem_comap.2 ((mem_maximalIdeal _).2
@@ -273,7 +273,7 @@ theorem Ideal.exists_isDiscreteValuationRing_of_lt {B : Type u} [CommRing B] [Is
   have hO : ¬IsField O := by
     rw [isField_iff_maximalIdeal_eq]
     intro h
-    obtain ⟨b, hbq, hbp⟩ := IsConcreteLE.exists_of_lt hpq
+    obtain ⟨b, hbq, hbp⟩ := exists_mem_notMem_of_lt hpq
     have hb : algebraMap _ O (Ideal.Quotient.mk p b) ∈ maximalIdeal O :=
       (IsLocalization.AtPrime.to_map_mem_maximal_iff O q' _).2 (Ideal.mem_map_of_mem _ hbq)
     rw [h, Ideal.mem_bot, map_eq_zero_iff _ (IsLocalization.injective O

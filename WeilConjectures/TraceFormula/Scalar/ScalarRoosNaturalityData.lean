@@ -25,7 +25,7 @@ set_option synthInstance.maxSize 4096
 attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall
 attribute [-instance] WeilConjectures.sfAbSheafify WeilConjectures.sfAbBijective
 
-universe u
+universe t u
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 namespace WeilConjectures
 
@@ -138,6 +138,19 @@ private def roosScalarNat
     ((integralComparisonSequenceScalarModel l L F j X).E.mapHomologicalComplex (.up ℤ))
     (completedOrdinaryScalarExtension l L F j X) α
 
+private theorem completedScalarCounit_naturality
+    (l : ℕ) [Fact l.Prime]
+    (E : Type u) [Field E] [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
+    (L : Type u) [Field L] [Algebra ℚ_[l] L] [FiniteDimensional ℚ_[l] L]
+    (ι : E →ₐ[ℚ_[l]] L) (Y : Scheme.{t})
+    {P Q : CochainComplex (integralTowerModules l E Y) ℤ} (f : P ⟶ Q) :
+    (completedDerivedScalarExtension l E L ι Y).map (DerivedCategory.Q.map f) ≫
+        completedScalarCounit l E L ι Y Q =
+      completedScalarCounit l E L ι Y P ≫
+        DerivedCategory.Q.map ((completedOrdinaryScalarComplex l E L ι Y).map f) := by
+  rw [← completedScalarCochainModel_counit, ← completedScalarCochainModel_counit]
+  exact (completedScalarCochainModel l E L ι Y).ε.naturality f
+
 private def completedCounitNat
     (l : ℕ) [Fact l.Prime]
     (L : Type u) [Field L] [Algebra ℚ_[l] L] [FiniteDimensional ℚ_[l] L]
@@ -146,18 +159,7 @@ private def completedCounitNat
     DerivedCategory.Q ⋙ completedDerivedScalarExtension l L F j X ⟶
       completedOrdinaryScalarComplex l L F j X ⋙ DerivedCategory.Q where
   app C := completedScalarCounit l L F j X C
-  naturality C D f := by
-    change (completedDerivedScalarExtension l L F j X).map (DerivedCategory.Q.map f) ≫
-        completedScalarCounit l L F j X D =
-      completedScalarCounit l L F j X C ≫
-        DerivedCategory.Q.map ((completedOrdinaryScalarComplex l L F j X).map f)
-    dsimp only [completedScalarCounit, completedOrdinaryScalarComplex]
-    with_unfolding_all
-      exact homotopyCounit_naturality
-        (completedOrdinaryScalarExtension.{u, u} l L F j X)
-        (completedDerivedScalarExtension.{u, u} l L F j X)
-        ((completedScalarChangeData.{u, u} l L F j X).choose_spec.choose_spec.choose_spec
-          |>.choose_spec.2.2.choose_spec.choose) f
+  naturality _ _ f := completedScalarCounit_naturality.{u, u} l L F j X f
 
 attribute [local irreducible] completedDerivedScalarExtension
   completedOrdinaryScalarExtension completedScalarCounit

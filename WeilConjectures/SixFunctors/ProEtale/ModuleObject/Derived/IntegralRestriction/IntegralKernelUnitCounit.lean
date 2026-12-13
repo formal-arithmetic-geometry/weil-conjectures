@@ -194,7 +194,19 @@ private theorem unit_inversions_of_native (Y : Scheme.{u})
       (RationalP1.secondProjection Y) _ _ hp
   refine ⟨hb, ?_⟩
   unfold RationalP1.twistProjectionMap
-  infer_instance
+  let A := (moduleObjectDerivedPullback Λ (RationalP1.firstProjection Y)).obj M
+  have hmap : IsIso ((moduleObjectDerivedPushforward Λ (RationalP1.secondProjection Y)).map
+      ((@whiskerLeft _ _
+          (@toMonoidalCategoryStruct _ _ (RationalP1.internalMonoidal Λ (diagonalSurface Y)))
+          A _ _ e.hom) ≫
+        (RationalP1.tensorShiftIso Λ (diagonalSurface Y) (L (diagonalSurface Y)) A).hom)) := by
+    simpa only [Functor.mapIso_hom, Iso.trans_hom, Functor.map_comp,
+      whiskerLeftIso_hom] using
+      ((moduleObjectDerivedPushforward Λ (RationalP1.secondProjection Y)).mapIso
+        ((@whiskerLeftIso _ _ (RationalP1.internalMonoidal Λ (diagonalSurface Y))
+            A _ _ e) ≪≫
+          RationalP1.tensorShiftIso Λ (diagonalSurface Y) (L (diagonalSurface Y)) A)).isIso_hom
+  exact IsIso.comp_isIso' inferInstance (IsIso.comp_isIso' this hmap)
 
 private theorem counit_inversion_of_native (Y : Scheme.{u})
     (L : ∀ X : Scheme.{u}, Modules Λ X) (K : IntegralCompactSupport.Ambient Λ Y)

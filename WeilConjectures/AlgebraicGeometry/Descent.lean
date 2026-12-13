@@ -237,8 +237,9 @@ theorem isFiniteLocallyFreeOfRank_of_toDescentData_iso_of_isQuasicoherent
     (hD : ∀ i, (D.obj i : (T' i).Modules).IsFiniteLocallyFreeOfRank r) :
     (M : T.Modules).IsFiniteLocallyFreeOfRank r := by
   refine Scheme.Modules.isFiniteLocallyFreeOfRank_of_isOpenImmersion (M : T.Modules)
-    (fun U : T.affineOpens ↦ U.2.fromSpec) ?_ fun U ↦
-      isFiniteLocallyFreeOfRank_pullback_fromSpec_of_toDescentData_iso g hg D M hMq hM r hD U.2
+    (fun U : T.affineOpens ↦ U.property.fromSpec) ?_ fun U ↦
+      isFiniteLocallyFreeOfRank_pullback_fromSpec_of_toDescentData_iso g hg D M hMq hM r hD
+          U.property
   simpa only [IsAffineOpen.opensRange_fromSpec] using iSup_affineOpens_eq_top T
 
 set_option backward.isDefEq.respectTransparency.types false in
@@ -360,12 +361,12 @@ theorem exists_comap_eq_of_mem_fpqcTopology {X : Scheme.{u}} {X' : ι → Scheme
     rw [← comap_comp, hd, comap_comp, hKf, ← comap_comp, ← comap_comp]
     apply hcompat
     rw [Category.assoc, ← ha, ← Category.assoc, ← hd, Category.assoc, hh, Category.assoc]
-  have hex' (U : X.affineOpens) : ∃ K, Good U.1.toScheme U.1.ι K :=
-    haveI : IsAffine U.1.toScheme := U.2
+  have hex' (U : X.affineOpens) : ∃ K, Good U.val.toScheme U.val.ι K :=
+    haveI : IsAffine U.val.toScheme := U.property
     hex _ _
   choose K hK using hex'
   -- gluing
-  obtain ⟨J, hJ⟩ := exists_comap_ι_eq K fun U f ↦ huniq (X.affineBasicOpen f).1.ι
+  obtain ⟨J, hJ⟩ := exists_comap_ι_eq K fun U f ↦ huniq (X.affineBasicOpen f).val.ι
     (by
       have := hcomap _ (hK U) (X.homOfLE (X.basicOpen_le f))
       rw [Scheme.homOfLE_ι] at this

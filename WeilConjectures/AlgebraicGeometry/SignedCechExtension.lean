@@ -41,7 +41,7 @@ variable (X : Scheme.{u}) {I : Type v} [LinearOrder I]
 /-- Extend by the sorting sign and restriction from the sorted chosen intersection.
 Repeated tuples are sent to zero. -/
 noncomputable def signedCechExtensionValue (p : ℕ)
-    (s : ∀ t : {t : Fin (p + 1) → I // StrictMono t}, F.obj (op (S.W p t.1))) :
+    (s : ∀ t : {t : Fin (p + 1) → I // StrictMono t}, F.obj (op (S.W p t.val))) :
     S.cochains F p := by
   classical
   exact fun t ↦ if ht : Function.Injective t then
@@ -54,7 +54,7 @@ noncomputable def signedCechExtensionValue (p : ℕ)
 /-- The signed extension is additive. -/
 noncomputable def signedCechExtension (p : ℕ) :
     AddCommGrpCat.of
-      (∀ t : {t : Fin (p + 1) → I // StrictMono t}, F.obj (op (S.W p t.1))) ⟶
+      (∀ t : {t : Fin (p + 1) → I // StrictMono t}, F.obj (op (S.W p t.val))) ⟶
         S.cochains F p :=
   AddCommGrpCat.ofHom
     { toFun := signedCechExtensionValue X U F S p
@@ -71,28 +71,28 @@ noncomputable def signedCechExtension (p : ℕ) :
 
 /-- On increasing tuples signed extension is the identity. -/
 theorem signedCechExtension_increasing (p : ℕ)
-    (s : ∀ t : {t : Fin (p + 1) → I // StrictMono t}, F.obj (op (S.W p t.1)))
+    (s : ∀ t : {t : Fin (p + 1) → I // StrictMono t}, F.obj (op (S.W p t.val)))
     (t : {t : Fin (p + 1) → I // StrictMono t}) :
-    signedCechExtension X U F S p s t.1 = s t := by
+    signedCechExtension X U F S p s t.val = s t := by
   classical
-  change signedCechExtensionValue X U F S p s t.1 = s t
-  simp only [signedCechExtensionValue, dite_eq_left t.2.injective]
-  have hs : Tuple.sort t.1 = Equiv.refl _ :=
-    Tuple.sort_eq_refl_iff_monotone.mpr t.2.monotone
+  change signedCechExtensionValue X U F S p s t.val = s t
+  simp only [signedCechExtensionValue, dite_eq_left t.property.injective]
+  have hs : Tuple.sort t.val = Equiv.refl _ :=
+    Tuple.sort_eq_refl_iff_monotone.mpr t.property.monotone
   have h (σ : Equiv.Perm (Fin (p + 1)))
-      (hm : StrictMono (t.1 ∘ σ)) (hσ : σ = Equiv.refl _) :
-      (Equiv.Perm.sign σ : ℤ) • F.map (S.indexMap t.1 σ).op
-        (s ⟨t.1 ∘ σ, hm⟩) = s t := by
+      (hm : StrictMono (t.val ∘ σ)) (hσ : σ = Equiv.refl _) :
+      (Equiv.Perm.sign σ : ℤ) • F.map (S.indexMap t.val σ).op
+        (s ⟨t.val ∘ σ, hm⟩) = s t := by
     subst σ
     simp only [Equiv.Perm.sign_refl, Units.val_one, one_smul]
-    have hi : S.indexMap t.1 (Equiv.refl (Fin (p + 1))) = 𝟙 (S.W p t.1) :=
+    have hi : S.indexMap t.val (Equiv.refl (Fin (p + 1))) = 𝟙 (S.W p t.val) :=
       Subsingleton.elim _ _
     rw [hi]
     simp
   exact h _ _ hs
 
 private theorem signedCechExtension_permutation (p : ℕ)
-    (s : ∀ t : {t : Fin (p + 1) → I // StrictMono t}, F.obj (op (S.W p t.1)))
+    (s : ∀ t : {t : Fin (p + 1) → I // StrictMono t}, F.obj (op (S.W p t.val)))
     (t : Fin (p + 1) → I) (σ : Equiv.Perm (Fin (p + 1))) :
     signedCechExtension X U F S p s t =
       (Equiv.Perm.sign σ : ℤ) • F.map (S.indexMap t σ).op
@@ -136,16 +136,16 @@ private theorem signedCechExtension_permutation (p : ℕ)
 /-- The differential of a signed extension is again a signed extension of its ordered
 coordinates. -/
 theorem signedCechExtension_differential (p : ℕ)
-    (s : ∀ t : {t : Fin (p + 1) → I // StrictMono t}, F.obj (op (S.W p t.1))) :
+    (s : ∀ t : {t : Fin (p + 1) → I // StrictMono t}, F.obj (op (S.W p t.val))) :
     S.differentialValue F p (signedCechExtension X U F S p s) =
       signedCechExtension X U F S (p + 1)
-        (fun t ↦ S.differentialValue F p (signedCechExtension X U F S p s) t.1) := by
+        (fun t ↦ S.differentialValue F p (signedCechExtension X U F S p s) t.val) := by
   classical
   have hc := signedCechExtension_permutation X U F S p s
   funext t
   change S.differentialValue F p (signedCechExtension X U F S p s) t =
     signedCechExtensionValue X U F S (p + 1)
-      (fun a ↦ S.differentialValue F p (signedCechExtension X U F S p s) a.1) t
+      (fun a ↦ S.differentialValue F p (signedCechExtension X U F S p s) a.val) t
   by_cases ht : Function.Injective t
   · simp only [signedCechExtensionValue, dite_eq_left ht]
     exact cechDifferential_permutation X U F S p _ hc t (Tuple.sort t)

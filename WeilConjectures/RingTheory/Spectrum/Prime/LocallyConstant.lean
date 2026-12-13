@@ -125,7 +125,7 @@ lemma continuous_toPrimeSpectrum :
     change f t' ∉ p'.asIdeal
     rw [ht']
     exact hp'
-  · exact ((f.isLocallyConstant.isClopen_fiber _).isOpen).prod (basicOpen (f t)).2
+  · exact ((f.isLocallyConstant.isClopen_fiber _).isOpen).prod (basicOpen (f t)).is_open'
   · exact ⟨rfl, htp⟩
 
 section Profinite
@@ -172,12 +172,12 @@ lemma toPrimeSpectrum_surjective :
     exact hU.isClosed
   have : Nonempty C := ⟨⟨Set.univ, hUniv⟩⟩
   obtain ⟨t₀, ht₀⟩ := IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed
-    (fun U : C ↦ (U.1 : Set T))
-    (fun U V ↦ ⟨⟨U.1 ∩ V.1, hinter _ U.2 _ V.2⟩, Set.inter_subset_left,
+    (fun U : C ↦ (U.val : Set T))
+    (fun U V ↦ ⟨⟨U.val ∩ V.val, hinter _ U.property _ V.property⟩, Set.inter_subset_left,
       Set.inter_subset_right⟩)
-    (fun U ↦ hne _ U.2)
-    (fun U ↦ (hclosed _ U.2).isCompact)
-    (fun U ↦ hclosed _ U.2)
+    (fun U ↦ hne _ U.property)
+    (fun U ↦ (hclosed _ U.property).isCompact)
+    (fun U ↦ hclosed _ U.property)
   have ht₀' : ∀ U ∈ C, t₀ ∈ U := fun U hU ↦ Set.mem_iInter.mp ht₀ ⟨U, hU⟩
   -- Key: the characteristic function of any clopen containing `t₀` is not in `P`.
   have hkey : ∀ (U : Set T) (hU : IsClopen U), t₀ ∈ U → charFn R hU ∉ P.asIdeal := by
@@ -251,7 +251,7 @@ lemma isOpenMap_toPrimeSpectrum :
   obtain ⟨r, rfl⟩ := hs
   have hUclopen : IsClopen U := hU
   refine ⟨(basicOpen (charFn R hUclopen * algebraMap R (LocallyConstant T R) r) :
-      Set (PrimeSpectrum (LocallyConstant T R))), ?_, (basicOpen _).2, ?_⟩
+      Set (PrimeSpectrum (LocallyConstant T R))), ?_, (basicOpen _).is_open', ?_⟩
   · intro Q' hQ'
     obtain ⟨⟨t', p'⟩, rfl⟩ := toPrimeSpectrum_surjective Q'
     rw [SetLike.mem_coe, toPrimeSpectrum_mem_basicOpen] at hQ'
@@ -447,7 +447,7 @@ lemma exists_finite_partition [CompactSpace T] {ι : Type*} [Finite ι]
   classical
   let c := unflip x
   let e := c.range_finite.toFinset.equivFin.symm
-  have hv (j) : (e j : ι → R) ∈ Set.range c := c.range_finite.mem_toFinset.1 (e j).2
+  have hv (j) : (e j : ι → R) ∈ Set.range c := c.range_finite.mem_toFinset.1 (e j).property
   choose t ht using hv
   let χ (j) := charFn R (c.isLocallyConstant.isClopen_fiber (e j : ι → R))
   have hmem (t' : T) : c t' ∈ c.range_finite.toFinset :=
@@ -504,20 +504,20 @@ lemma exists_lmul'_eq_one_and_mul_eq_zero {z : LocallyConstant T R ⊗[R] Locall
   obtain ⟨F, rfl⟩ := exists_finset z
   rw [← Finset.sum_coe_sort F] at hz ⊢
   obtain ⟨k, χ, t, hx, hχχ, hχ1⟩ :=
-    exists_finite_partition (Sum.elim (fun i : F ↦ i.1.1) (fun i : F ↦ i.1.2))
-  have hχx (j) (a) : χ j * Sum.elim (fun i : F ↦ i.1.1) (fun i : F ↦ i.1.2) a =
-      Sum.elim (fun i : F ↦ i.1.1) (fun i : F ↦ i.1.2) a (t j) • χ j := by
+    exists_finite_partition (Sum.elim (fun i : F ↦ i.val.1) (fun i : F ↦ i.val.2))
+  have hχx (j) (a) : χ j * Sum.elim (fun i : F ↦ i.val.1) (fun i : F ↦ i.val.2) a =
+      Sum.elim (fun i : F ↦ i.val.1) (fun i : F ↦ i.val.2) a (t j) • χ j := by
     conv_lhs => rw [hx a]
     simp [Finset.mul_sum, hχχ]
-  have hev (j) : ∑ i : F, i.1.1 (t j) * i.1.2 (t j) = 0 := by
+  have hev (j) : ∑ i : F, i.val.1 (t j) * i.val.2 (t j) = 0 := by
     simpa using congrArg (· (t j)) hz
   refine ⟨∑ j, χ j ⊗ₜ χ j, ?_, ?_⟩
   · simp [hχχ, hχ1]
   · simp_rw [Finset.sum_mul, Finset.mul_sum, Algebra.TensorProduct.tmul_mul_tmul]
-    have hχx₁ (j) (i : F) : χ j * i.1.1 = i.1.1 (t j) • χ j := hχx j (Sum.inl i)
-    have hχx₂ (j) (i : F) : χ j * i.1.2 = i.1.2 (t j) • χ j := hχx j (Sum.inr i)
+    have hχx₁ (j) (i : F) : χ j * i.val.1 = i.val.1 (t j) • χ j := hχx j (Sum.inl i)
+    have hχx₂ (j) (i : F) : χ j * i.val.2 = i.val.2 (t j) • χ j := hχx j (Sum.inr i)
     simp_rw [hχx₁, hχx₂, smul_tmul_smul]
-    calc _ = ∑ j, (∑ i : F, i.1.1 (t j) * i.1.2 (t j)) • (χ j ⊗ₜ[R] χ j) := by
+    calc _ = ∑ j, (∑ i : F, i.val.1 (t j) * i.val.2 (t j)) • (χ j ⊗ₜ[R] χ j) := by
           simp_rw [Finset.sum_smul]
       _ = 0 := by simp only [hev, zero_smul, Finset.sum_const_zero]
 
@@ -531,7 +531,7 @@ lemma isLocalization_lmul' :
   rw [isLocalization_iff]
   refine ⟨fun y ↦ ?_, fun z ↦ ⟨(z ⊗ₜ 1, 1), ?_⟩, fun {x y} hxy ↦ ?_⟩
   · rw [RingHom.algebraMap_toAlgebra, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
-      Submonoid.mem_bot.1 y.2]
+      Submonoid.mem_bot.1 y.property]
     exact isUnit_one
   · simp [RingHom.algebraMap_toAlgebra]
   · rw [RingHom.algebraMap_toAlgebra, ← sub_eq_zero, ← map_sub] at hxy

@@ -45,10 +45,10 @@ omit [Fact (ringChar k).Prime] [IsSeparated X.hom] [IsSeparated Y.hom]
 theorem isIso_baseChangeMap_app_padicIntegers_of_isProper_of_finiteType
     [IsProper p.left] (sq : IsPullback g' p' p g)
     (K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X.left) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X.left)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X.left)))
     (hK : boundedConstructible
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X.left) K) :
-    IsIso ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.1)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X.left) K) :
+    IsIso ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.val)
       ((Over.forget _).map_commSq sq.toCommSq)).app K) := by
   have : IsNoetherian X.left := isNoetherian_of_locallyOfFiniteType X.hom
   have : IsNoetherian Y.left := isNoetherian_of_locallyOfFiniteType Y.hom
@@ -56,7 +56,7 @@ theorem isIso_baseChangeMap_app_padicIntegers_of_isProper_of_finiteType
   have : IsNoetherian Y'.left := isNoetherian_of_locallyOfFiniteType Y'.hom
   have hpush :=
     boundedConstructible_rightDerivedLowerStar_of_isProper_padicIntegersRingObj_of_finiteType
-      ℓ p.left Y.hom E.1 K hK
+      ℓ p.left Y.hom E.val K hK
   have hpull := boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ g.left _ hpush
   have hpull' := boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ g'.left K hK
   have hcomplete := ProEtale.isDerivedAdicComplete_of_boundedConstructible
@@ -67,7 +67,7 @@ theorem isIso_baseChangeMap_app_padicIntegers_of_isProper_of_finiteType
   have : IsProper ((Over.forget (Spec (.of k))).map p) := ‹IsProper p.left›
   exact_mod_proofs isIso_baseChangeMap_app_of_isProper_of_isDerivedAdicComplete_upperStar ℓ E
     (sq.map (Over.forget _)) K hK.1.1.choose
-    (boundedConstructible_derivedReduction_obj X.left ℓ E.1 K hK).plusEtaleOrigin
+    (boundedConstructible_derivedReduction_obj X.left ℓ E.val K hK).plusEtaleOrigin
     hcomplete hcomplete'
 
 end AlgebraicGeometry.ProEtale.CondensedRing

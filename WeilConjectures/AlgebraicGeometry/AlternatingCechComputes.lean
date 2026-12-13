@@ -39,14 +39,14 @@ private def orderedCochains (X : Scheme.{u}) {I : Type v} [LinearOrder I]
     (U : I → X.Opens) (F : X.Opensᵒᵖ ⥤ AddCommGrpCat.{w})
     (S : SiteCechComplex U (fun i ↦ homOfLE (le_top : U i ≤ ⊤))) (p : ℕ) :=
   AddCommGrpCat.of
-    (∀ t : {t : Fin (p + 1) → I // StrictMono t}, F.obj (op (S.W p t.1)))
+    (∀ t : {t : Fin (p + 1) → I // StrictMono t}, F.obj (op (S.W p t.val)))
 
 private def orderedRestriction (X : Scheme.{u}) {I : Type v} [LinearOrder I]
     (U : I → X.Opens) (F : X.Opensᵒᵖ ⥤ AddCommGrpCat.{w})
     (S : SiteCechComplex U (fun i ↦ homOfLE (le_top : U i ≤ ⊤))) (p : ℕ) :
     S.cochains F p ⟶ orderedCochains X U F S p :=
   AddCommGrpCat.ofHom
-    { toFun := fun s t ↦ s t.1
+    { toFun := fun s t ↦ s t.val
       map_zero' := rfl
       map_add' := fun _ _ ↦ rfl }
 
@@ -56,8 +56,8 @@ private noncomputable def orderedDifferential (X : Scheme.{u}) {I : Type v}
     orderedCochains X U F S p ⟶ orderedCochains X U F S (p + 1) :=
   AddCommGrpCat.ofHom
     { toFun := fun s t ↦ ∑ j : Fin (p + 2), (-1 : ℤ) ^ j.val •
-        F.map (S.indexMap t.1 j.succAbove).op
-          (s ⟨t.1 ∘ j.succAbove, t.2.comp (Fin.strictMono_succAbove j)⟩)
+        F.map (S.indexMap t.val j.succAbove).op
+          (s ⟨t.val ∘ j.succAbove, t.property.comp (Fin.strictMono_succAbove j)⟩)
       map_zero' := by ext t; simp
       map_add' := by intro a b; ext t; simp [map_add, smul_add, Finset.sum_add_distrib] }
 
@@ -76,8 +76,8 @@ private theorem orderedRestriction_surjective (X : Scheme.{u}) {I : Type v}
   intro s
   refine ⟨fun t ↦ if h : StrictMono t then s ⟨t, h⟩ else 0, ?_⟩
   funext t
-  change (if h : StrictMono t.1 then s ⟨t.1, h⟩ else 0) = s t
-  simp [t.2]
+  change (if h : StrictMono t.val then s ⟨t.val, h⟩ else 0) = s t
+  simp [t.property]
 
 private theorem orderedDifferential_squared (X : Scheme.{u}) {I : Type v}
     [LinearOrder I] (U : I → X.Opens) (F : X.Opensᵒᵖ ⥤ AddCommGrpCat.{w})
@@ -101,18 +101,18 @@ theorem alternatingCechComputes
     (S : SiteCechComplex U (fun i ↦ homOfLE (le_top : U i ≤ ⊤))) :
     ∃ A : CochainComplex AddCommGrpCat.{max v w} ℕ,
       ∃ e : ∀ p : ℕ, A.X p ≅ AddCommGrpCat.of
-        (∀ t : {t : Fin (p + 1) → I // StrictMono t}, F.obj (op (S.W p t.1))),
+        (∀ t : {t : Fin (p + 1) → I // StrictMono t}, F.obj (op (S.W p t.val))),
         ∃ r : S.complex F ⟶ A,
           (∀ (p : ℕ) (s : A.X p)
             (t : {t : Fin (p + 2) → I // StrictMono t}),
             (e (p + 1)).hom ((A.d p (p + 1)) s) t =
               ∑ j : Fin (p + 2), (-1 : ℤ) ^ j.val •
-                F.map (S.indexMap t.1 j.succAbove).op
-                  ((e p).hom s ⟨t.1 ∘ j.succAbove,
-                    t.2.comp (Fin.strictMono_succAbove j)⟩)) ∧
+                F.map (S.indexMap t.val j.succAbove).op
+                  ((e p).hom s ⟨t.val ∘ j.succAbove,
+                    t.property.comp (Fin.strictMono_succAbove j)⟩)) ∧
           (∀ (p : ℕ) (s : S.cochains F p)
             (t : {t : Fin (p + 1) → I // StrictMono t}),
-            (e p).hom ((r.f p) s) t = s t.1) ∧
+            (e p).hom ((r.f p) s) t = s t.val) ∧
           ∀ p : ℕ, IsIso (HomologicalComplex.homologyMap r p) := by
   have _hCover := hU
   let A := CochainComplex.of (orderedCochains X U F S)
@@ -122,20 +122,20 @@ theorem alternatingCechComputes
     (orderedRestriction X U F S) (by
       intro p
       simpa only [A, SiteCechComplex.complex, CochainComplex.of_d] using
-        orderedRestriction_comm X U F S p)
+        (orderedRestriction_comm X U F S p).symm)
   have hd : ∀ (p : ℕ) (s : A.X p)
       (t : {t : Fin (p + 2) → I // StrictMono t}),
       (e (p + 1)).hom ((A.d p (p + 1)) s) t =
         ∑ j : Fin (p + 2), (-1 : ℤ) ^ j.val •
-          F.map (S.indexMap t.1 j.succAbove).op
-            ((e p).hom s ⟨t.1 ∘ j.succAbove,
-              t.2.comp (Fin.strictMono_succAbove j)⟩) := by
+          F.map (S.indexMap t.val j.succAbove).op
+            ((e p).hom s ⟨t.val ∘ j.succAbove,
+              t.property.comp (Fin.strictMono_succAbove j)⟩) := by
     intro p s t
     simp only [A, CochainComplex.of_d]
     rfl
   have hr : ∀ (p : ℕ) (s : S.cochains F p)
       (t : {t : Fin (p + 1) → I // StrictMono t}),
-      (e p).hom ((r.f p) s) t = s t.1 := by
+      (e p).hom ((r.f p) s) t = s t.val := by
     intro p s t
     rfl
   refine ⟨A, e, r, hd, hr, ?_⟩

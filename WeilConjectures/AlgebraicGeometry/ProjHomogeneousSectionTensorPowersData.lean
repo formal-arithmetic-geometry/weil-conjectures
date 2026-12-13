@@ -21,7 +21,7 @@ private lemma twist_cast_val (k : Type u) [Field k] {m r : ℤ} (h : m = r)
     (U : (Proj (MvPolynomial.homogeneousSubmodule (Fin 2) k)).Opens)
     (t : Γ(Proj.twist (MvPolynomial.homogeneousSubmodule (Fin 2) k) m, U)) (x : U) :
     (((eqToHom (congrArg (Proj.twist (MvPolynomial.homogeneousSubmodule (Fin 2) k)) h)).app
-      U t).1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) = (t.1 x) := by
+      U t).val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) = (t.val x) := by
   subst r
   rfl
 
@@ -65,8 +65,8 @@ theorem proj_homogeneous_section_tensor_powers_data (k : Type u) [Field k]
   let (m r : ℤ) : IsIso (μ m r) := hμ m r
   have ha (n : ℕ) : ∃ a : L.tensorPow n ≅ Proj.twist 𝒜 (0 + ((n • d : ℕ) : ℤ)),
       ∀ (U : (Proj 𝒜).Opens) (x : U),
-        ((a.hom.app U (tensorPowSectionOne s n U)).1 x :
-          Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) = Localization.mk (f ^ n) 1 := by
+        ((a.hom.app U (tensorPowSectionOne s n U)).val x :
+          Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) = Localization.mk (f ^ n) 1 := by
     induction n with
     | zero =>
       have h0 : (0 + ((0 • d : ℕ) : ℤ)) = 0 := by simp
@@ -79,8 +79,8 @@ theorem proj_homogeneous_section_tensor_powers_data (k : Type u) [Field k]
       refine ⟨e, ?_⟩
       intro U x
       simp only [tensorPowSectionOne_zero]
-      change ((HomogeneousLocalization.degreePart.zeroEquiv ((1 : Γ(Proj 𝒜, U)).1 x)) :
-        Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) = Localization.mk (f ^ 0) 1
+      change ((HomogeneousLocalization.degreePart.zeroEquiv ((1 : Γ(Proj 𝒜, U)).val x)) :
+        Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) = Localization.mk (f ^ 0) 1
       simp [Localization.mk_one_eq_algebraMap]
     | succ n ih =>
       obtain ⟨a, ha⟩ := ih
@@ -100,14 +100,14 @@ theorem proj_homogeneous_section_tensor_powers_data (k : Type u) [Field k]
       rw [hval (0 + (d : ℤ)) (0 + ((n • d : ℕ) : ℤ)) U
         (s.app U (unitSectionsEquiv U 1)) (a.hom.app U (tensorPowSectionOne s n U)) x,
         ha U x]
-      change (((s.app U (unitSectionsEquiv U 1)).1 x :
-        Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal)) * Localization.mk (f ^ n) 1 = _
+      change (((s.app U (unitSectionsEquiv U 1)).val x :
+        Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal)) * Localization.mk (f ^ n) 1 = _
       rw [Proj.val_unitToTwist_app_apply]
-      have h1 : ((unitSectionsEquiv U 1).1 x).val = 1 := by
-        change ((1 : Γ(Proj 𝒜, U)).1 x).val = 1
+      have h1 : ((unitSectionsEquiv U 1).val x).val = 1 := by
+        change ((1 : Γ(Proj 𝒜, U)).val x).val = 1
         exact HomogeneousLocalization.val_one
       rw [h1]
-      change (1 : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) *
+      change (1 : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) *
         Localization.mk f 1 * Localization.mk (f ^ n) 1 = Localization.mk (f ^ (n + 1)) 1
       simp only [one_mul, Localization.mk_one_eq_algebraMap, ← map_mul, pow_succ']
   choose a ha using ha
@@ -137,6 +137,6 @@ theorem proj_homogeneous_section_tensor_powers_data (k : Type u) [Field k]
       m + (0 + ((n • d : ℕ) : ℤ)) = m + ((n • d : ℕ) : ℤ))]
     exact (hval m (0 + ((n • d : ℕ) : ℤ)) U t
       ((a n).hom.app U (tensorPowSectionOne s n U)) x).trans
-      (congrArg (fun z : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal ↦
-        (t.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) * z) (ha n U x))
+      (congrArg (fun z : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal ↦
+        (t.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) * z) (ha n U x))
 end AlgebraicGeometry

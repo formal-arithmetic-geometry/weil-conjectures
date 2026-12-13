@@ -40,16 +40,16 @@ theorem zigzagBoundary_reduction
     (hboundary : ∃ y : (A.opcycles 0).X (n + 1),
       (A.opcycles 0).d (n + 1) n y = (A.pOpcycles 0).f n
         (DirectSum.component R (ZigzagIndex n)
-          (fun i : ZigzagIndex n => (A.X i.1.1).X i.1.2) ⟨(0, n), by simp⟩ a)) :
+          (fun i : ZigzagIndex n => (A.X i.val.1).X i.val.2) ⟨(0, n), by simp⟩ a)) :
     ∃ b : zigzagTotal A (n + 1),
       a - zigzagBoundary A n b ∈ zigzagCycles A n ∧
       DirectSum.component R (ZigzagIndex n)
-        (fun i : ZigzagIndex n => (A.X i.1.1).X i.1.2)
+        (fun i : ZigzagIndex n => (A.X i.val.1).X i.val.2)
         ⟨(0, n), by simp⟩ (a - zigzagBoundary A n b) = 0 := by
   classical
   have _ := hrow
   let endpoint := DirectSum.component R (ZigzagIndex n)
-    (fun i : ZigzagIndex n => (A.X i.1.1).X i.1.2) ⟨(0, n), by simp⟩
+    (fun i : ZigzagIndex n => (A.X i.val.1).X i.val.2) ⟨(0, n), by simp⟩
   obtain ⟨_, hprojection, _⟩ := exists_zigzagToRowCokernel (R := R) n
   obtain ⟨y, hy⟩ := hboundary
   obtain ⟨c, hc⟩ := (hprojection A (n + 1)).1 y
@@ -65,10 +65,10 @@ theorem zigzagBoundary_reduction
   obtain ⟨e, he⟩ := hker
   let b : zigzagTotal A (n + 1) :=
     DirectSum.lof R (ZigzagIndex (n + 1))
-      (fun i : ZigzagIndex (n + 1) => (A.X i.1.1).X i.1.2)
+      (fun i : ZigzagIndex (n + 1) => (A.X i.val.1).X i.val.2)
       ⟨(0, n + 1), by simp⟩ c +
     DirectSum.lof R (ZigzagIndex (n + 1))
-      (fun i : ZigzagIndex (n + 1) => (A.X i.1.1).X i.1.2)
+      (fun i : ZigzagIndex (n + 1) => (A.X i.val.1).X i.val.2)
       ⟨(1, n), by omega⟩ e
   have hbc : endpoint (zigzagBoundary A n b) =
       ((A.X 0).d (n + 1) n) c + ((A.d 1 0).f n) e := by

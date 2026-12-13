@@ -104,9 +104,13 @@ noncomputable def upperStarConstantRingIso :
     ((g)^*[ModuleCat.{u + 1} Λ]).obj (Sheaf.constantRing X.smallEtaleTopology Λ) ≅
       Sheaf.constantRing Z.smallEtaleTopology Λ :=
   (DerivedCategory.singleFunctor _ 0).preimageIso
-    (((((g)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategorySingleFunctor 0).app
-      (Sheaf.constantRing X.smallEtaleTopology Λ)).symm ≪≫
-      (leftDerivedUpperStarIsoMapDerivedCategory _ g).symm.app _ ≪≫
+    (let e₀ : (DerivedCategory.singleFunctor _ 0).obj
+          (((g)^*[ModuleCat.{u + 1} Λ]).obj (Sheaf.constantRing X.smallEtaleTopology Λ)) ≅
+        ((g)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategory.obj
+          ((DerivedCategory.singleFunctor _ 0).obj (Sheaf.constantRing X.smallEtaleTopology Λ)) :=
+      ((((g)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategorySingleFunctor 0).app
+        (Sheaf.constantRing X.smallEtaleTopology Λ)).symm
+    e₀ ≪≫ (leftDerivedUpperStarIsoMapDerivedCategory _ g).symm.app _ ≪≫
         leftDerivedUpperStarSingleConstantRingIso Λ g)
 
 lemma leftDerivedUpperStarSingleConstantRingIso_hom :
@@ -119,9 +123,13 @@ lemma leftDerivedUpperStarSingleConstantRingIso_hom :
   have hU : upperStarConstantRingIso Λ g = (DerivedCategory.singleFunctor _ 0).preimageIso
       (X := ((g)^*[ModuleCat.{u + 1} Λ]).obj (Sheaf.constantRing X.smallEtaleTopology Λ))
       (Y := Sheaf.constantRing Z.smallEtaleTopology Λ)
-      (((((g)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategorySingleFunctor 0).app
-        (Sheaf.constantRing X.smallEtaleTopology Λ)).symm ≪≫
-        (leftDerivedUpperStarIsoMapDerivedCategory _ g).symm.app _ ≪≫
+      (let e₀ : (DerivedCategory.singleFunctor _ 0).obj
+            (((g)^*[ModuleCat.{u + 1} Λ]).obj (Sheaf.constantRing X.smallEtaleTopology Λ)) ≅
+          ((g)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategory.obj
+            ((DerivedCategory.singleFunctor _ 0).obj (Sheaf.constantRing X.smallEtaleTopology Λ)) :=
+        ((((g)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategorySingleFunctor 0).app
+          (Sheaf.constantRing X.smallEtaleTopology Λ)).symm
+      e₀ ≪≫ (leftDerivedUpperStarIsoMapDerivedCategory _ g).symm.app _ ≪≫
           leftDerivedUpperStarSingleConstantRingIso Λ g) := rfl
   rw [hU, Functor.preimageIso_hom, Functor.map_preimage]
   simp

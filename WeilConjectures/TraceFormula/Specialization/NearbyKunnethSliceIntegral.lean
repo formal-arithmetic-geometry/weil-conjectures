@@ -90,12 +90,12 @@ theorem isIso_map_exchangeRight_app_of_isPullback_trait_padicIntegers [IsLocalHo
     (hgen : φ.generic ≫ g₁ = g₂ ≫ Spec.map (CommRingCat.ofHom c))
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
     {K₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology N.generic) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) N.generic))}
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) N.generic))}
     (hK₀ : boundedConstructible _ K₀) :
-    IsIso ((L((M.i)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).map ((Adjunction.exchangeRight
-      (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1) N.j)
-      (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1) M.j)
-      (pullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E.1) φ.commSq_j)).app
+    IsIso ((L((M.i)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).map ((Adjunction.exchangeRight
+      (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val) N.j)
+      (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val) M.j)
+      (pullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E.val) φ.commSq_j)).app
         K₀)) := by
   -- finiteness and separation properties of the fibres, by base change
   have hq₂ : QuasiCompact q₂ := MorphismProperty.of_isPullback hφ ‹_›
@@ -149,14 +149,15 @@ theorem isIso_pullbackExchange_app_of_isPullback_trait_padicIntegers [IsLocalHom
     (hgen : φ.generic ≫ g₁ = g₂ ≫ Spec.map (CommRingCat.ofHom c))
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
     {B₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y))}
-    (hB₀ : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) N.generic)
-      (L((N.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj B₀)) :
-    IsIso ((φ.pullbackExchange (Profinite.padicIntegersRingObj ℓ E.1)).app B₀) := by
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y))}
+    (hB₀ : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val)
+        N.generic)
+      (L((N.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj B₀)) :
+    IsIso ((φ.pullbackExchange (Profinite.padicIntegersRingObj ℓ E.val)).app B₀) := by
   have h := isIso_map_exchangeRight_app_of_isPullback_trait_padicIntegers hι hun ha₁ ha₂ halg₁
     halg₂ hc hb₁ hb₂ φ q₁ g₁ hNj p₁ hNi q₂ g₂ hMj p₂ hMi hφ hgen E hB₀
   have h' := isIso_pullbackExchange_app_of_isIso_map_exchangeRight_app
-    (Profinite.padicIntegersRingObj ℓ E.1) φ B₀ (by exact_mod_proofs h)
+    (Profinite.padicIntegersRingObj ℓ E.val) φ B₀ (by exact_mod_proofs h)
   exact_mod_proofs h'
 
 -- the special fibre of `N` over `κ₁` (`hNi`) does not enter the base change morphism; it is kept
@@ -188,19 +189,19 @@ theorem isIso_map_exchangeRight_app_of_isPullback_trait_residueField_of_plusEtal
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
     {K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology N.generic) Ab.{u + 1})
       (condensedRingObj (Profinite.continuousMapRingObj.{u}
-        (PadicAlgCl.integersResidueField ℓ E.1)) N.generic))}
+        (PadicAlgCl.integersResidueField ℓ E.val)) N.generic))}
     (hK : DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.1))) N.generic
+      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.val))) N.generic
       ((finiteCoefficientDerivedEquivalence N.generic
-        (PadicAlgCl.integersResidueField ℓ E.1)).functor.obj K)) :
+        (PadicAlgCl.integersResidueField ℓ E.val)).functor.obj K)) :
     IsIso ((L((M.i)^*⟦Profinite.continuousMapRingObj.{u}
-        (PadicAlgCl.integersResidueField ℓ E.1)⟧)).map
+        (PadicAlgCl.integersResidueField ℓ E.val)⟧)).map
       ((Adjunction.exchangeRight (derivedUpperStarLowerStarAdjunction
-          (Profinite.continuousMapRingObj.{u} (PadicAlgCl.integersResidueField ℓ E.1)) N.j)
+          (Profinite.continuousMapRingObj.{u} (PadicAlgCl.integersResidueField ℓ E.val)) N.j)
         (derivedUpperStarLowerStarAdjunction
-          (Profinite.continuousMapRingObj.{u} (PadicAlgCl.integersResidueField ℓ E.1)) M.j)
+          (Profinite.continuousMapRingObj.{u} (PadicAlgCl.integersResidueField ℓ E.val)) M.j)
         (pullbackSquareComparison
-          (Profinite.continuousMapRingObj.{u} (PadicAlgCl.integersResidueField ℓ E.1))
+          (Profinite.continuousMapRingObj.{u} (PadicAlgCl.integersResidueField ℓ E.val))
             φ.commSq_j)).app K)) := by
   -- the prime `p`, which is the residual characteristic if it is positive
   refine (exists_prime_ne_dvd_of_natCast_eq_zero κ₁ ‹Fact (ringChar κ₁ ≠ ℓ)›.out).elim
@@ -215,8 +216,8 @@ theorem isIso_map_exchangeRight_app_of_isPullback_trait_residueField_of_plusEtal
   -- the model `N` with special fibre over `κ₂`
   have hw : (M.i ≫ φ.total) ≫ q₁ = p₂ ≫ Spec.map (CommRingCat.ofHom (b₂.comp ι)) := by
     rw [Category.assoc, hφ.w, reassoc_of% hMi.w, CommRingCat.ofHom_comp, Spec.map_comp]
-  have h := (traitChangeInvariance (PadicAlgCl.integersResidueField ℓ E.1) m).isIso ι hι hun p
-    hp₁ (isUnit_natCast_integersResidueField E.1 hp.1 hp.2.1) a₁ a₂ c ha₁ ha₂ halg₁ halg₂ hc b₂
+  have h := (traitChangeInvariance (PadicAlgCl.integersResidueField ℓ E.val) m).isIso ι hι hun p
+    hp₁ (isUnit_natCast_integersResidueField E.val hp.1 hp.2.1) a₁ a₂ c ha₁ ha₂ halg₁ halg₂ hc b₂
     hb₂ (φ.toGenericWithSpecial (pullback.fst _ _) (pullback.lift (M.i ≫ φ.total) p₂ hw)
       (pullback.lift_fst _ _ _)) q₁ inferInstance inferInstance inferInstance hm g₁ hNj
     (pullback.snd _ _) (IsPullback.of_hasPullback _ _) q₂ g₂ hMj p₂ hMi hφ hgen
@@ -252,19 +253,19 @@ theorem isIso_pullbackExchange_app_of_isPullback_trait_residueField [IsLocalHom 
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
     {B : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
       (condensedRingObj (Profinite.continuousMapRingObj.{u}
-        (PadicAlgCl.integersResidueField ℓ E.1)) Y))}
+        (PadicAlgCl.integersResidueField ℓ E.val)) Y))}
     (hB : DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.1))) N.generic
+      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.val))) N.generic
       ((finiteCoefficientDerivedEquivalence N.generic
-        (PadicAlgCl.integersResidueField ℓ E.1)).functor.obj
+        (PadicAlgCl.integersResidueField ℓ E.val)).functor.obj
           (L((N.ε)^*⟦Profinite.continuousMapRingObj.{u}
-            (PadicAlgCl.integersResidueField ℓ E.1)⟧).obj B))) :
+            (PadicAlgCl.integersResidueField ℓ E.val)⟧).obj B))) :
     IsIso ((φ.pullbackExchange (Profinite.continuousMapRingObj.{u}
-      (PadicAlgCl.integersResidueField ℓ E.1))).app B) := by
+      (PadicAlgCl.integersResidueField ℓ E.val))).app B) := by
   have h := isIso_map_exchangeRight_app_of_isPullback_trait_residueField_of_plusEtaleOrigin hι
     hun ha₁ ha₂ halg₁ halg₂ hc hb₁ hb₂ φ q₁ g₁ hNj p₁ hNi q₂ g₂ hMj p₂ hMi hφ hgen E hB
   have h' := isIso_pullbackExchange_app_of_isIso_map_exchangeRight_app
-    (Profinite.continuousMapRingObj.{u} (PadicAlgCl.integersResidueField ℓ E.1)) φ B
+    (Profinite.continuousMapRingObj.{u} (PadicAlgCl.integersResidueField ℓ E.val)) φ B
     (by exact_mod_proofs h)
   exact_mod_proofs h'
 
@@ -286,11 +287,12 @@ generic fibre is bounded constructible. -/
 theorem isIso_pullbackExchange_baseChangeHom_traitMap_padicIntegers
     (hN : N.IsTraitModelOver qN gN) (E : PadicAlgCl.FiniteIntermediateField ℓ)
     {B₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y))}
-    (hB₀ : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) N.generic)
-      (L((N.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj B₀)) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y))}
+    (hB₀ : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val)
+        N.generic)
+      (L((N.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj B₀)) :
     IsIso (((baseChangeHom hN qN (Category.comp_id qN) (traitMap k' K)
-      (Category.comp_id _)).pullbackExchange (Profinite.padicIntegersRingObj ℓ E.1)).app B₀) := by
+      (Category.comp_id _)).pullbackExchange (Profinite.padicIntegersRingObj ℓ E.val)).app B₀) := by
   have := hN.locallyOfFiniteType
   have := hN.quasiCompact
   have := hN.isSeparated
@@ -316,16 +318,16 @@ theorem isIso_pullbackExchange_baseChangeHom_traitMap_residueField
     (hN : N.IsTraitModelOver qN gN) (E : PadicAlgCl.FiniteIntermediateField ℓ)
     {B : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
       (condensedRingObj (Profinite.continuousMapRingObj.{u}
-        (PadicAlgCl.integersResidueField ℓ E.1)) Y))}
+        (PadicAlgCl.integersResidueField ℓ E.val)) Y))}
     (hB : DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.1))) N.generic
+      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.val))) N.generic
       ((finiteCoefficientDerivedEquivalence N.generic
-        (PadicAlgCl.integersResidueField ℓ E.1)).functor.obj
+        (PadicAlgCl.integersResidueField ℓ E.val)).functor.obj
           (L((N.ε)^*⟦Profinite.continuousMapRingObj.{u}
-            (PadicAlgCl.integersResidueField ℓ E.1)⟧).obj B))) :
+            (PadicAlgCl.integersResidueField ℓ E.val)⟧).obj B))) :
     IsIso (((baseChangeHom hN qN (Category.comp_id qN) (traitMap k' K)
       (Category.comp_id _)).pullbackExchange (Profinite.continuousMapRingObj.{u}
-        (PadicAlgCl.integersResidueField ℓ E.1))).app B) := by
+        (PadicAlgCl.integersResidueField ℓ E.val))).app B) := by
   have := hN.locallyOfFiniteType
   have := hN.quasiCompact
   have := hN.isSeparated

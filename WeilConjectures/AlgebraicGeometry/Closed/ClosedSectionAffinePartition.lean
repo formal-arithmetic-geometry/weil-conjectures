@@ -173,13 +173,13 @@ private theorem select_disjoint_closed_sections
   classical
   let := hs
   let K := {k : Fin n // Set.range r ⊆ Set.range (pullback.snd j (s k))}
-  have hg (k : K) : ∃ g : R ⟶ Y, g ≫ j = r ≫ s k.1 := by
+  have hg (k : K) : ∃ g : R ⟶ Y, g ≫ j = r ≫ s k.val := by
     apply ExistsUnique.exists
     apply IsClosedImmersion.existsUnique_fac_of_range_subset_range
     rintro _ ⟨x, rfl⟩
-    obtain ⟨y, hy⟩ := k.2 ⟨x, rfl⟩
-    refine ⟨pullback.fst j (s k.1) y, ?_⟩
-    have hh := congrArg (fun f ↦ f y) (pullback.condition (f := j) (g := s k.1))
+    obtain ⟨y, hy⟩ := k.property ⟨x, rfl⟩
+    refine ⟨pullback.fst j (s k.val) y, ?_⟩
+    have hh := congrArg (fun f ↦ f y) (pullback.condition (f := j) (g := s k.val))
     simpa only [Scheme.Hom.comp_apply, hy] using hh
   choose g hgj using hg
   have hgh (k : K) : g k ≫ h = r := by
@@ -188,30 +188,30 @@ private theorem select_disjoint_closed_sections
     pullback.lift (g k) (𝟙 R) (by simpa using hgh k)
   have hts (k : K) : t k ≫ pullback.snd h r = 𝟙 R := pullback.lift_snd _ _ _
   have htf (k : K) : t k ≫ pullback.fst h r = g k := pullback.lift_fst _ _ _
-  have hsq (k : K) : IsPullback r (t k) (s k.1) (pullback.fst h r ≫ j) :=
-    isPullback_section_lift p j h hjp (s k.1) (hsp k.1) r (g k) (hgj k) (hgh k)
+  have hsq (k : K) : IsPullback r (t k) (s k.val) (pullback.fst h r ≫ j) :=
+    isPullback_section_lift p j h hjp (s k.val) (hsp k.val) r (g k) (hgj k) (hgh k)
   have htc (k : K) : IsClosedImmersion (t k) :=
-    MorphismProperty.of_isPullback (hsq k) (hs k.1)
+    MorphismProperty.of_isPullback (hsq k) (hs k.val)
   have htd (k l : K) : t k = t l ∨ Disjoint (Set.range (t k)) (Set.range (t l)) := by
-    rcases heq k.1 l.1 with hfull | hempty
+    rcases heq k.val l.val with hfull | hempty
     · left
       obtain ⟨e, he, _⟩ :=
         IsClosedImmersion.existsUnique_fac_of_range_subset_range
-          (pullback.fst (s k.1) (s l.1)) r hfull
-      have he' : e ≫ pullback.snd (s k.1) (s l.1) = r := by
+          (pullback.fst (s k.val) (s l.val)) r hfull
+      have he' : e ≫ pullback.snd (s k.val) (s l.val) = r := by
         calc
-          e ≫ pullback.snd (s k.1) (s l.1) =
-              e ≫ pullback.snd (s k.1) (s l.1) ≫ s l.1 ≫ p := by rw [hsp]; simp
-          _ = e ≫ pullback.fst (s k.1) (s l.1) ≫ s k.1 ≫ p := by
+          e ≫ pullback.snd (s k.val) (s l.val) =
+              e ≫ pullback.snd (s k.val) (s l.val) ≫ s l.val ≫ p := by rw [hsp]; simp
+          _ = e ≫ pullback.fst (s k.val) (s l.val) ≫ s k.val ≫ p := by
             rw [← pullback.condition_assoc]
           _ = r := by rw [hsp, Category.comp_id, he]
-      have hrs : r ≫ s k.1 = r ≫ s l.1 := by
+      have hrs : r ≫ s k.val = r ≫ s l.val := by
         calc
-          r ≫ s k.1 = (e ≫ pullback.fst (s k.1) (s l.1)) ≫ s k.1 :=
-            congrArg (fun f ↦ f ≫ s k.1) he.symm
-          _ = (e ≫ pullback.snd (s k.1) (s l.1)) ≫ s l.1 := by
+          r ≫ s k.val = (e ≫ pullback.fst (s k.val) (s l.val)) ≫ s k.val :=
+            congrArg (fun f ↦ f ≫ s k.val) he.symm
+          _ = (e ≫ pullback.snd (s k.val) (s l.val)) ≫ s l.val := by
             rw [Category.assoc, pullback.condition, ← Category.assoc]
-          _ = r ≫ s l.1 := congrArg (fun f ↦ f ≫ s l.1) he'
+          _ = r ≫ s l.val := congrArg (fun f ↦ f ≫ s l.val) he'
       apply pullback.hom_ext
       · rw [htf, htf]
         apply (cancel_mono j).mp
@@ -226,7 +226,7 @@ private theorem select_disjoint_closed_sections
         simp only [hts] at hh
         exact hh
       subst y
-      have hsx : s k.1 (r x) = s l.1 (r x) := by
+      have hsx : s k.val (r x) = s l.val (r x) := by
         have hh := congrArg (fun z ↦ (pullback.fst h r ≫ j) z) hy
         have hk := (hsq k).w
         have hl := (hsq l).w
@@ -235,7 +235,7 @@ private theorem select_disjoint_closed_sections
         rw [← hl, ← hk] at hh
         exact hh.symm
       obtain ⟨z, hz, _⟩ := Scheme.exists_preimage_of_isPullback
-        (IsPullback.of_hasPullback (s k.1) (s l.1)) (r x) (r x) hsx
+        (IsPullback.of_hasPullback (s k.val) (s l.val)) (r x) (r x) hsx
       exact Set.disjoint_left.mp hempty ⟨x, rfl⟩ ⟨z, hz⟩
   have hcov : ∀ y : ↥(pullback h r), ∃ (k : K) (z : R), t k z = y := by
     intro y
@@ -258,16 +258,16 @@ private theorem select_disjoint_closed_sections
   let H := Set.range t
   let : Fintype H := (Set.finite_range t).fintype
   let e := Fintype.equivFin H
-  let t' (a : Fin (Fintype.card H)) : R ⟶ pullback h r := (e.symm a).1
+  let t' (a : Fin (Fintype.card H)) : R ⟶ pullback h r := (e.symm a).val
   refine ⟨Fintype.card H, t', ?_, ?_, ?_⟩
   · intro a
-    obtain ⟨k, hk⟩ := (e.symm a).2
-    change IsClosedImmersion (e.symm a).1 ∧ IsIso ((e.symm a).1 ≫ _)
+    obtain ⟨k, hk⟩ := (e.symm a).property
+    change IsClosedImmersion (e.symm a).val ∧ IsIso ((e.symm a).val ≫ _)
     rw [← hk, hts]
     exact ⟨htc k, inferInstance⟩
   · intro a b hab
-    obtain ⟨k, hk⟩ := (e.symm a).2
-    obtain ⟨l, hl⟩ := (e.symm b).2
+    obtain ⟨k, hk⟩ := (e.symm a).property
+    obtain ⟨l, hl⟩ := (e.symm b).property
     rcases htd k l with hkl | hd
     · exact False.elim (hab (e.symm.injective (Subtype.ext (hk.symm.trans (hkl.trans hl)))))
     · simpa only [t', hk, hl] using hd

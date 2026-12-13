@@ -64,7 +64,7 @@ isomorphism from the stalk of `f_* G` at `y` to the direct sum of the stalks of 
 finitely many geometric points of `X` over `y`. -/
 def Etale.stalkIsoBiproduct (G : Sheaf X.smallEtaleTopology A) :
     (pointSmallEtale y).sheafFiber.obj ((f)_*[A].obj G) ≅
-      ⨁ fun t : GeometricFiber f y ↦ (pointSmallEtale t.1).sheafFiber.obj G :=
+      ⨁ fun t : GeometricFiber f y ↦ (pointSmallEtale t.val).sheafFiber.obj G :=
   Etale.stalkIsoPi A f y G ≪≫ (biproduct.isoProduct _).symm
 
 omit [HasSmallSiteSheafify A] in

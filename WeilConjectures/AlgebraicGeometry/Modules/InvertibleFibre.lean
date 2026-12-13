@@ -56,7 +56,7 @@ theorem Hom.isIso_of_forall_pullback_ne_zero (β : P ⟶ Q)
   refine Hom.isIso_of_forall_bijective_app β fun x ↦ ?_
   obtain ⟨U, hxU, -, ⟨eP, hP⟩, eQ, hQ⟩ :=
     exists_isFreeGenerator₂ P Q (TopologicalSpace.Opens.mem_top x)
-  obtain ⟨b, hb⟩ := hQ.exists_smul_eq (β.app U.1 eP)
+  obtain ⟨b, hb⟩ := hQ.exists_smul_eq (β.app U.val eP)
   have hxb : x ∈ X.basicOpen b := by
     by_contra hxb
     apply h x
@@ -65,9 +65,9 @@ theorem Hom.isIso_of_forall_pullback_ne_zero (β : P ⟶ Q)
     have : SheafOfModules.IsInvertible.{u, u, u}
         ((pullback (X.fromSpecResidueField x)).obj Q) := .pullback inferInstance
     rw [← Hom.zeroLocus_eq_bot_iff, ← Hom.comap_zeroLocus]
-    have hU : ⊤ ≤ X.fromSpecResidueField x ⁻¹ᵁ U.1 := by
+    have hU : ⊤ ≤ X.fromSpecResidueField x ⁻¹ᵁ U.val := by
       rintro y -
-      change X.fromSpecResidueField x y ∈ U.1
+      change X.fromSpecResidueField x y ∈ U.val
       rw [Scheme.fromSpecResidueField_apply]
       exact hxU
     refine le_bot_iff.mp (Scheme.IdealSheafData.le_of_iSup_eq_top
@@ -78,7 +78,7 @@ theorem Hom.isIso_of_forall_pullback_ne_zero (β : P ⟶ Q)
       appLE_fromSpecResidueField_eq_zero b hxb hU]
     simp
   refine ⟨X.basicOpen b, hxb, fun W hW ↦ ?_⟩
-  have hWU : W ≤ U.1 := hW.trans (X.basicOpen_le b)
+  have hWU : W ≤ U.val := hW.trans (X.basicOpen_le b)
   have hunit : IsUnit (X.presheaf.map (homOfLE hWU).op b) := by
     have h' := (RingedSpace.isUnit_res_basicOpen X.toRingedSpace b).map
       (X.presheaf.map (homOfLE hW).op).hom

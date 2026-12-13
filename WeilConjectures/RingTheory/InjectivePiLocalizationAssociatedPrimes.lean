@@ -40,13 +40,13 @@ theorem injective_pi_localization_associatedPrimes
     (M : Type v) [AddCommGroup M] [Module R M] :
     Function.Injective
       (LinearMap.pi (fun p : associatedPrimes R M =>
-        (LocalizedModule.mkLinearMap p.1.primeCompl M :
-          M →ₗ[R] LocalizedModule.AtPrime p.1 M))) ∧
+        (LocalizedModule.mkLinearMap p.val.primeCompl M :
+          M →ₗ[R] LocalizedModule.AtPrime p.val M))) ∧
     (∀ m : M, (∀ p : associatedPrimes R M,
-      ∃ s : R, s ∉ p.1 ∧ s • m = 0) → m = 0) := by
+      ∃ s : R, s ∉ p.val ∧ s • m = 0) → m = 0) := by
   have hzero : ∀ m : M,
       (∀ p : associatedPrimes R M,
-        ∃ s : R, s ∉ p.1 ∧ s • m = 0) → m = 0 := by
+        ∃ s : R, s ∉ p.val ∧ s • m = 0) → m = 0 := by
     intro m hm
     by_contra hmn
     obtain ⟨p, hp, hle⟩ := exists_le_isAssociatedPrime_of_isNoetherianRing R m hmn
@@ -60,8 +60,8 @@ theorem injective_pi_localization_associatedPrimes
   apply sub_eq_zero.mp
   apply hzero (x - y)
   intro p
-  have hmap : (LocalizedModule.mkLinearMap p.1.primeCompl M :
-      M →ₗ[R] LocalizedModule.AtPrime p.1 M) (x - y) = 0 := by
+  have hmap : (LocalizedModule.mkLinearMap p.val.primeCompl M :
+      M →ₗ[R] LocalizedModule.AtPrime p.val M) (x - y) = 0 := by
     have h := congr_fun hxy p
     rw [map_sub]
     exact sub_eq_zero.mpr h

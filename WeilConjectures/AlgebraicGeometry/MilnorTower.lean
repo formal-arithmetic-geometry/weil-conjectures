@@ -43,7 +43,7 @@ def milnorTowerCokernelMap {M N : ℕᵒᵖ ⥤ A} (f : M ⟶ N) :
     (Limits.Pi.map (fun n : ℕ ↦ f.app (op n)))
     (Limits.Pi.map (fun n : ℕ ↦ f.app (op n)))
     (towerTransitionEndomorphism_natural_backward _ _ _
-      (fun n ↦ (f.naturality (homOfLE (Nat.le_succ n)).op).symm)).symm
+      (fun n ↦ (f.naturality (homOfLE (Nat.le_succ n)).op).symm))
 
 /-- The tower of q-th cohomology sheaves, with induced transition maps. -/
 abbrev milnorCohomologyTower (K : ℕᵒᵖ ⥤ CochainComplex A ℤ) (q : ℤ) : ℕᵒᵖ ⥤ A :=

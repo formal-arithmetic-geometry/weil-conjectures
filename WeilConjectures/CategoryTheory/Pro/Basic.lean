@@ -449,7 +449,7 @@ def PreOneHypercover.RelativeLimitPresentation.isLimit (P : Dᵒᵖ ⥤ A)
       (pres.isColimit P h₀ h₁)
       (P.mapCocone pres.pres.cone.op) hX _ (.refl _) ?_
   · refine evaluationJointlyReflectsLimits _ fun j ↦ ?_
-    refine IsLimit.ofIsoLimit (h j.1) (Cone.ext (Iso.refl _) ?_)
+    refine IsLimit.ofIsoLimit (h j.unop) (Cone.ext (Iso.refl _) ?_)
     intro l
     simp only [Iso.refl_hom,
       Functor.mapCone_π_app, multifork_π_app, NatTrans.op_comp, Functor.whiskerRight_comp,

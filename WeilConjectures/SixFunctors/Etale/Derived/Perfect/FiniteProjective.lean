@@ -63,9 +63,11 @@ theorem isSitePerfect (hP : IsFiniteProjectiveSheaf P) :
   refine ⟨𝒰, fun i ↦ ?_⟩
   obtain ⟨m, ⟨r⟩⟩ := h i
   let F := (𝒰.f i)^*[ModuleCat.{u + 1} Λ].obj P
+  let e₂ : (DerivedCategory.singleFunctor _ 0).obj F ≅
+      DerivedCategory.Q.obj ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj F) :=
+    (DerivedCategory.singleFunctorIsoCompQ _ 0).app F
   refine ⟨(HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj F, 0, 0, inferInstance,
-    inferInstance, fun n ↦ ?_, ⟨(singleFunctorCompLeftDerivedUpperStarIso _ (𝒰.f i)).app P ≪≫
-      (DerivedCategory.singleFunctorIsoCompQ _ 0).app F⟩⟩
+    inferInstance, fun n ↦ ?_, ⟨(singleFunctorCompLeftDerivedUpperStarIso _ (𝒰.f i)).app P ≪≫ e₂⟩⟩
   by_cases hn : n = 0
   · subst hn
     exact ⟨m, ⟨(Retract.ofIso (HomologicalComplex.singleObjXSelf _ 0 F)).trans r⟩⟩

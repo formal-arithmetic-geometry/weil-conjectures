@@ -89,7 +89,7 @@ lemma imageSieve_zmodToGmPresheaf_mem_of_isUnit_sub [NeZero n] (ζ : Γ(X, ⊤)�
       (Polynomial.X_pow_sub_one_eq_prod_of_isUnit_sub hn hz hζ')
     simp only [Polynomial.eval₂_sub, Polynomial.eval₂_X_pow, Polynomial.eval₂_one, hu, sub_self,
       Polynomial.eval₂_finsetProd, Polynomial.eval₂_X, Polynomial.eval₂_C] at hprod
-    rw [← Finset.prod_erase_mul _ _ r.2] at hprod
+    rw [← Finset.prod_erase_mul _ _ r.property] at hprod
     have h0 := congrArg (D r).ι.appTop hprod.symm
     rw [map_mul, map_zero, (U.left.isUnit_ι_appTop_basicOpen (y r)).mul_right_eq_zero, map_sub,
       sub_eq_zero] at h0

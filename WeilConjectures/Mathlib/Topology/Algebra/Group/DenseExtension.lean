@@ -58,7 +58,7 @@ theorem exists_continuous_comp_eq_of_denseRange (α : W →* P) (A : W →* Γ) 
   have : CompactSpace H := isCompact_iff_compactSpace.1 hHc.isCompact
   have hfH (w : W) : f w ∈ H := f.range.le_topologicalClosure ⟨w, rfl⟩
   let q : H →* P := (MonoidHom.fst P Γ).comp H.subtype
-  have hqc : Continuous q := continuous_fst.comp continuous_subtype_val
+  have hqc : Continuous q := continuous_fst.comp continuous_subtypeVal
   have hqα (w : W) : q ⟨f w, hfH w⟩ = α w := rfl
   have hsurj : Function.Surjective q := by
     have hcl : IsClosed (Set.range q) := (isCompact_range hqc).isClosed
@@ -88,7 +88,7 @@ theorem exists_continuous_comp_eq_of_denseRange (α : W →* P) (A : W →* Γ) 
   let e : H ≃* P := MulEquiv.ofBijective q ⟨hinj, hsurj⟩
   let h : H ≃ₜ P := hqc.homeoOfEquivCompactToT2 (f := e.toEquiv)
   refine ⟨(MonoidHom.snd P Γ).comp (H.subtype.comp e.symm.toMonoidHom), ?_, ?_⟩
-  · exact continuous_snd.comp (continuous_subtype_val.comp h.symm.continuous)
+  · exact continuous_snd.comp (continuous_subtypeVal.comp h.symm.continuous)
   · ext w
     have he : e.symm (α w) = ⟨f w, hfH w⟩ := e.symm_apply_eq.2 (hqα w).symm
     simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, he, Subgroup.coe_subtype,

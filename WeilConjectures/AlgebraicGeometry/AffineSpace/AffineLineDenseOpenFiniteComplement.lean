@@ -41,16 +41,16 @@ private theorem genericPoint_mem_dense_open
   let I := ↥(irreducibleComponents T)
   have : Finite I := TopologicalSpace.NoetherianSpace.finite_irreducibleComponents.to_subtype
   let Z : I := ⟨C, hC⟩
-  let O : TopologicalSpace.Opens T := ⟨⋂ Z' ∈ ({Z}ᶜ : Set I), Z'.1ᶜ,
+  let O : TopologicalSpace.Opens T := ⟨⋂ Z' ∈ ({Z}ᶜ : Set I), Z'.valᶜ,
     (Set.toFinite _).isOpen_biInter fun Z' _ ↦
-      (isClosed_of_mem_irreducibleComponents _ Z'.2).isOpen_compl⟩
+      (isClosed_of_mem_irreducibleComponents _ Z'.property).isOpen_compl⟩
   have hηO : η ∈ O := by
     refine Set.mem_iInter₂.2 fun Z' hZ' hηZ' ↦ hZ' ?_
-    have hsub : C ⊆ Z'.1 := by
+    have hsub : C ⊆ Z'.val := by
       rw [← hη.def]
       exact closure_minimal (Set.singleton_subset_iff.2 hηZ')
-        (isClosed_of_mem_irreducibleComponents _ Z'.2)
-    exact (Subtype.ext (hC.eq_of_le Z'.2.1 hsub)).symm
+        (isClosed_of_mem_irreducibleComponents _ Z'.property)
+    exact (Subtype.ext (hC.eq_of_le Z'.property.1 hsub)).symm
   obtain ⟨x, hxO, hxU⟩ := hU.inter_open_nonempty O O.isOpen ⟨η, hηO⟩
   obtain ⟨C', hC', hxC'⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible {x}
     isIrreducible_singleton

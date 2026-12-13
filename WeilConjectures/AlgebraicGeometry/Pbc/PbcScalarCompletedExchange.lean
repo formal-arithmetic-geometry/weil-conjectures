@@ -631,10 +631,12 @@ theorem pbcScalarCompletedExchange (K : PbcCompletedDerived X (pbcIntegralDatum 
   refine (congrArg (fun y ↦ (pbcEmbeddingAmbientTensor l E F i Y').map y ≫ _) hE).trans ?_
   refine (Functor.map_comp_assoc _ _ _ _).trans ?_
   refine (congrArg (_ ≫ ·) ((reassoc_of% hσ) _)).trans ?_
-  refine (congrArg (fun y ↦ _ ≫ _ ≫ y) (Functor.map_comp _ _ _).symm).trans ?_
+  refine (congrArg (fun y ↦ _ ≫ _ ≫ y)
+    (Functor.map_comp (pbcActualDerivedPush f' (pbcIntegralDatum l F)) _ _).symm).trans ?_
   refine (congrArg (fun y ↦ _ ≫ _ ≫ (pbcActualDerivedPush f' (pbcIntegralDatum l F)).map y)
     hu₁).trans ?_
-  refine (congrArg (fun y ↦ _ ≫ _ ≫ y) (Functor.map_comp _ _ _)).trans ?_
+  refine (congrArg (fun y ↦ _ ≫ _ ≫ y)
+    (Functor.map_comp (pbcActualDerivedPush f' (pbcIntegralDatum l F)) _ _)).trans ?_
   refine ((reassoc_of% hA) _).trans ?_
   refine (congrArg (fun y ↦ _ ≫ _ ≫ y) hF.symm).trans ?_
   refine (congrArg (_ ≫ ·) ((reassoc_of% hn) _)).trans ?_

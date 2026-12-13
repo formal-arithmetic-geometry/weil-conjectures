@@ -534,7 +534,7 @@ omit [Invertible (Fintype.card k : Λ)] in
 /-- On the stalk at `y`, `σ_a` followed by the restriction to a point `t` of the geometric fibre
 factors through the restriction to `t ≫ σ_a`. -/
 lemma exists_sheafFiber_map_artinSchreierTranslationAction_comp_stalkRestrict (a : k)
-    (t t' : Scheme.Hom.GeometricFiber AS[k] y) (h : t'.1 = t.1 ≫ artinSchreierTranslation k a) :
+    (t t' : Scheme.Hom.GeometricFiber AS[k] y) (h : t'.val = t.val ≫ artinSchreierTranslation k a) :
     ∃ θ, (Scheme.pointSmallEtale y).sheafFiber.map (artinSchreierTranslationAction Λ k a) ≫
         Etale.stalkRestrict (ModuleCat.{u + 1} Λ) AS[k] y t (𝟙_ _) =
       Etale.stalkRestrict (ModuleCat.{u + 1} Λ) AS[k] y t' (𝟙_ _) ≫ θ := by
@@ -574,7 +574,8 @@ theorem isIso_sheafFiber_map_image_ι_comp_stalkRestrict (Ψ : AddChar k Λ)
       rw [← cancel_mono (Pi.lift ρ), zero_comp]
       refine Pi.hom_ext _ _ fun t ↦ ?_
       rw [Category.assoc, Pi.lift_comp_π, zero_comp]
-      obtain ⟨a, ha⟩ := exists_eq_comp_artinSchreierTranslation s.1 t.1 (by rw [s.2, t.2])
+      obtain ⟨a, ha⟩ := exists_eq_comp_artinSchreierTranslation s.val t.val (by rw [s.property,
+          t.property])
       obtain ⟨θ, hθ⟩ := exists_sheafFiber_map_artinSchreierTranslationAction_comp_stalkRestrict
         (Λ := Λ) y (-a) t s (by rw [ha, Category.assoc, ← artinSchreierTranslation_add,
           add_neg_cancel, artinSchreierTranslation_zero, Category.comp_id])
@@ -592,7 +593,7 @@ theorem isIso_sheafFiber_map_image_ι_comp_stalkRestrict (Ψ : AddChar k Λ)
       _ = 0 := by rw [← Category.assoc, h1, zero_comp]
   -- `q • e_Ψ` applied to the germ supported at `s` with value `λ` has value `λ` at `s`
   have hepi : IsSplitEpi ((Scheme.pointSmallEtale y).sheafFiber.map ι ≫ ρ s) := by
-    let j : (Scheme.pointSmallEtale s.1).sheafFiber.obj (𝟙_ (Sheaf 𝔸¹[k].smallEtaleTopology
+    let j : (Scheme.pointSmallEtale s.val).sheafFiber.obj (𝟙_ (Sheaf 𝔸¹[k].smallEtaleTopology
         (ModuleCat.{u + 1} Λ))) ⟶ (Scheme.pointSmallEtale y).sheafFiber.obj 𝒫[Λ, k] :=
       Pi.lift (fun t ↦ if h : t = s then eqToHom (by rw [h]) else 0) ≫ inv (Pi.lift ρ)
     have hj (t) : j ≫ ρ t = if h : t = s then eqToHom (by rw [h]) else 0 := by
@@ -612,12 +613,12 @@ theorem isIso_sheafFiber_map_image_ι_comp_stalkRestrict (Ψ : AddChar k Λ)
         mul_invOf_self, one_smul]
     · intro a _ ha
       obtain ⟨θ, hθ⟩ := exists_sheafFiber_map_artinSchreierTranslationAction_comp_stalkRestrict
-        (Λ := Λ) y a s ⟨s.1 ≫ artinSchreierTranslation k a, by
-          rw [Category.assoc, artinSchreierTranslation_comp_artinSchreierMap, s.2]⟩ rfl
-      have hne : (⟨s.1 ≫ artinSchreierTranslation k a, by
-          rw [Category.assoc, artinSchreierTranslation_comp_artinSchreierMap, s.2]⟩ :
+        (Λ := Λ) y a s ⟨s.val ≫ artinSchreierTranslation k a, by
+          rw [Category.assoc, artinSchreierTranslation_comp_artinSchreierMap, s.property]⟩ rfl
+      have hne : (⟨s.val ≫ artinSchreierTranslation k a, by
+          rw [Category.assoc, artinSchreierTranslation_comp_artinSchreierMap, s.property]⟩ :
             Scheme.Hom.GeometricFiber AS[k] y) ≠ s := fun h ↦
-        ha (eq_zero_of_comp_artinSchreierTranslation_eq s.1 a (congrArg Subtype.val h))
+        ha (eq_zero_of_comp_artinSchreierTranslation_eq s.val a (congrArg Subtype.val h))
       erw [hθ, ← Category.assoc, hj, dite_eq_right hne]
       rw [zero_comp, smul_zero]
     · intro h

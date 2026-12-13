@@ -37,8 +37,8 @@ variable {A σ : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
 variable {𝒜 : ℕ → σ} [GradedRing 𝒜]
 private lemma val_eqToHom_twist {i j : ℤ} (h : i = j) {U : (Proj 𝒜).Opens}
     (s : Γ(twist 𝒜 i, U)) (x : U) :
-    (((Scheme.Modules.Hom.app (eqToHom (congrArg (twist 𝒜) h)) U s).1 x) :
-      Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) = s.1 x := by
+    (((Scheme.Modules.Hom.app (eqToHom (congrArg (twist 𝒜) h)) U s).val x) :
+      Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) = s.val x := by
   subst h
   rfl
 private lemma unitToTwist_comp_mul {i j : ℕ} {f g : A}
@@ -49,8 +49,8 @@ private lemma unitToTwist_comp_mul {i j : ℕ} {f g : A}
   refine Subtype.ext (funext fun x ↦ Subtype.ext ?_)
   simp only [Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply]
   rw [val_eqToHom_twist (by simp only [Nat.cast_add, zero_add])]
-  change ((s.1 x).val * Localization.mk f 1) * Localization.mk g 1 =
-    (s.1 x).val * Localization.mk (f * g) 1
+  change ((s.val x).val * Localization.mk f 1) * Localization.mk g 1 =
+    (s.val x).val * Localization.mk (f * g) 1
   simp only [mul_assoc, Localization.mk_mul, one_mul]
 
 private lemma unitToTwist_comp_mul' {i j l : ℕ} {f g h : A}

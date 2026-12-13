@@ -104,11 +104,11 @@ theorem glue_component_reduced_cover_sections
   have hiso (a : ι) : IsIso ((i a).app (U a)) := by
     have : Surjective (i a ∣_ U a) := ⟨by
       intro x
-      obtain ⟨y, hy⟩ := x.2.2.2
+      obtain ⟨y, hy⟩ := x.property.2.2
       refine ⟨⟨y, ?_⟩, ?_⟩
       · change i a y ∈ U a
         rw [hy]
-        exact x.2
+        exact x.property
       · apply Subtype.ext
         exact (morphismRestrict_base_coe _ _ _).trans hy⟩
     have : IsIso (i a ∣_ U a) := isIso_of_isClosedImmersion_of_surjective _

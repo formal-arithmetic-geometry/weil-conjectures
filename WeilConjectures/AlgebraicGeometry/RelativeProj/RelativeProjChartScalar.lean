@@ -40,11 +40,11 @@ private theorem localization_map_constant (B : Type u) [CommRing B]
 /-- The structural map reads a base coefficient as its constant homogeneous fraction.
 This is a ring-section identity; it asserts no existence or descent of module sheaves. -/
 theorem chart_scalar_value {S : Scheme.{u}} (A : S.GradedAlgebraData)
-    (U : S.affineOpens) (r : Γ(S, U.1))
-    (x : A.relProjι U ⁻¹ᵁ (A.relProjHom ⁻¹ᵁ U.1)) :
-    (((A.relProjι U).app (A.relProjHom ⁻¹ᵁ U.1)
-      (A.relProjHom.app U.1 r)).1 x).val =
-        Localization.mk (algebraMap Γ(S, U.1) (A.obj U) r) 1 := by
+    (U : S.affineOpens) (r : Γ(S, U.val))
+    (x : A.relProjι U ⁻¹ᵁ (A.relProjHom ⁻¹ᵁ U.val)) :
+    (((A.relProjι U).app (A.relProjHom ⁻¹ᵁ U.val)
+      (A.relProjHom.app U.val r)).val x).val =
+        Localization.mk (algebraMap Γ(S, U.val) (A.obj U) r) 1 := by
   have topInv_app (X : Scheme.{u}) :
       X.topIso.inv.appTop = (⊤ : X.Opens).topIso.hom := by
     apply (cancel_epi (⊤ : X.Opens).topIso.inv).mp
@@ -52,30 +52,30 @@ theorem chart_scalar_value {S : Scheme.{u}} (A : S.GradedAlgebraData)
     rw [← Scheme.Hom.comp_appTop, X.topIso.inv_hom_id]
     simp only [Scheme.Hom.id_appTop, Iso.inv_hom_id]
   let P := Proj (A.grading U)
-  let W : P.Opens := A.relProjι U ⁻¹ᵁ (A.relProjHom ⁻¹ᵁ U.1)
+  let W : P.Opens := A.relProjι U ⁻¹ᵁ (A.relProjHom ⁻¹ᵁ U.val)
   let g := Proj.toSpecOfAlgebra (A.grading U)
-  have he : A.relProjι U ≫ A.relProjHom = g ≫ U.2.fromSpec := by
+  have he : A.relProjι U ≫ A.relProjHom = g ≫ U.property.fromSpec := by
     rw [A.relProjι_relProjHom, A.toOpen_eq, Category.assoc]
     rfl
-  have hr : (A.relProjι U).app (A.relProjHom ⁻¹ᵁ U.1)
-      (A.relProjHom.app U.1 r) =
-      ((Scheme.ΓSpecIso Γ(S, U.1)).inv ≫ g.appLE ⊤ W (by simp)) r := by
-    change (A.relProjι U ≫ A.relProjHom).appLE U.1 W le_rfl r = _
+  have hr : (A.relProjι U).app (A.relProjHom ⁻¹ᵁ U.val)
+      (A.relProjHom.app U.val r) =
+      ((Scheme.ΓSpecIso Γ(S, U.val)).inv ≫ g.appLE ⊤ W (by simp)) r := by
+    change (A.relProjι U ≫ A.relProjHom).appLE U.val W le_rfl r = _
     have hcongr (f f' : P ⟶ S) (e : f = f')
-        (hf : W ≤ f ⁻¹ᵁ U.1) (hf' : W ≤ f' ⁻¹ᵁ U.1) :
-        f.appLE U.1 W hf = f'.appLE U.1 W hf' := by
+        (hf : W ≤ f ⁻¹ᵁ U.val) (hf' : W ≤ f' ⁻¹ᵁ U.val) :
+        f.appLE U.val W hf = f'.appLE U.val W hf' := by
       subst e
       rfl
     rw [hcongr _ _ he le_rfl (by rw [← he]; exact le_rfl),
-      Scheme.Hom.comp_appLE, U.2.fromSpec_app_of_le U.1 le_rfl]
+      Scheme.Hom.comp_appLE, U.property.fromSpec_app_of_le U.val le_rfl]
     simp only [homOfLE_refl, op_id]
     rw [S.presheaf.map_id]
     simp only [Category.id_comp, Category.assoc]
-    exact congrArg (fun k ↦ ((Scheme.ΓSpecIso Γ(S, U.1)).inv ≫ k) r)
+    exact congrArg (fun k ↦ ((Scheme.ΓSpecIso Γ(S, U.val)).inv ≫ k) r)
       (g.map_appLE _ _)
   rw [hr]
-  change ((((Scheme.ΓSpecIso Γ(S, U.1)).inv ≫ g.appTop ≫
-    P.presheaf.map (homOfLE le_top).op) r).1 x).val = _
+  change ((((Scheme.ΓSpecIso Γ(S, U.val)).inv ≫ g.appTop ≫
+    P.presheaf.map (homOfLE le_top).op) r).val x).val = _
   simp only [g, Proj.toSpecOfAlgebra, Scheme.Hom.comp_appTop, Category.assoc]
   rw [← Scheme.ΓSpecIso_inv_naturality_assoc]
   simp only [Proj.toSpecZero, Scheme.Hom.comp_appTop, Category.assoc]
@@ -91,14 +91,14 @@ theorem chart_scalar_value {S : Scheme.{u}} (A : S.GradedAlgebraData)
     Scheme.Opens.topIso_hom, Scheme.Opens.topIso_inv]
   change (((Proj.awayToSection (A.grading U) 1)
     (HomogeneousLocalization.fromZeroRingHom (A.grading U) (Submonoid.powers 1)
-      (algebraMap Γ(S, U.1) (A.grading U 0) r))).1 ⟨x.1, by simp⟩).val = _
+      (algebraMap Γ(S, U.val) (A.grading U 0) r))).val ⟨x.val, by simp⟩).val = _
   exact (ProjectiveSpectrum.Proj.awayToSection_apply (A.grading U) 1
     (HomogeneousLocalization.fromZeroRingHom (A.grading U) (Submonoid.powers 1)
-      (algebraMap Γ(S, U.1) (A.grading U 0) r)) ⟨x.1, by simp⟩).trans (by
-    change IsLocalization.map (Localization x.1.asHomogeneousIdeal.toIdeal.primeCompl)
+      (algebraMap Γ(S, U.val) (A.grading U 0) r)) ⟨x.val, by simp⟩).trans (by
+    change IsLocalization.map (Localization x.val.asHomogeneousIdeal.toIdeal.primeCompl)
       (RingHom.id (A.obj U)) _
-        (Localization.mk (algebraMap Γ(S, U.1) (A.obj U) r) 1) =
-          Localization.mk (algebraMap Γ(S, U.1) (A.obj U) r) 1
+        (Localization.mk (algebraMap Γ(S, U.val) (A.obj U) r) 1) =
+          Localization.mk (algebraMap Γ(S, U.val) (A.obj U) r) 1
     exact localization_map_constant _ _ _ _ _)
 
 end AlgebraicGeometry.Scheme.GradedAlgebraData

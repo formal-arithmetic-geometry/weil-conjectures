@@ -121,12 +121,12 @@ theorem Hom.isIso_baseChangeMap_commSq_i_app_lowerStar {X' Y Y' : Scheme.{u}}
   obtain ⟨E, L₀, ⟨e⟩⟩ := exists_padicAlgCl_iso_integralModel_obj ℓ M.generic L hL
   obtain ⟨a, ha⟩ := L₀.property.1.1
   have : L₀.obj.IsGE a := ha
-  have : ((R((M.j)_*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj L₀.obj).IsGE a :=
-    ((M.j)_*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).isGE_rightDerivedFunctor_obj L₀.obj _
+  have : ((R((M.j)_*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj L₀.obj).IsGE a :=
+    ((M.j)_*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).isGE_rightDerivedFunctor_obj L₀.obj _
   -- the generic direct image of `L₀` is derived complete
   have hc : IsDerivedAdicComplete (ℓ : ℤ)
-      ((R((M.j)_*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj L₀.obj) := by
-    have := (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1)
+      ((R((M.j)_*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj L₀.obj) := by
+    have := (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val)
       M.j).rightAdjoint_preservesLimits.{0, 0}
     exact (isDerivedAdicComplete_of_boundedConstructible M.generic ℓ E L₀.obj
       L₀.property).map' _
@@ -134,9 +134,9 @@ theorem Hom.isIso_baseChangeMap_commSq_i_app_lowerStar {X' Y Y' : Scheme.{u}}
   have he := plusEtaleOrigin_derivedReduction_rightDerivedLowerStar_obj ℓ E M.j L₀.obj a
     (boundedConstructible_derivedReduction_obj M.generic ℓ E _ L₀.property).plusEtaleOrigin
   have := preservesLimitsOfShape_leftDerivedUpperStar_of_isClosedImmersion
-    (Profinite.padicIntegersRingObj ℓ E.1) N.i
+    (Profinite.padicIntegersRingObj ℓ E.val) N.i
   have := preservesLimitsOfShape_leftDerivedUpperStar_of_isClosedImmersion
-    (Profinite.padicIntegersRingObj ℓ E.1) M.i
+    (Profinite.padicIntegersRingObj ℓ E.val) M.i
   have h₀ := isIso_baseChangeMap_app_of_isProper_of_isDerivedAdicComplete ℓ E hi _ a hc he
   have := isGE_leftDerivedFunctor_extendScalars_obj
     (padicIntegersRingObjToContinuousMapRingObj ℓ E) L₀.obj a

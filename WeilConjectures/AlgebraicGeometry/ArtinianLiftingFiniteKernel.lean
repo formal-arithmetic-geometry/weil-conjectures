@@ -34,16 +34,16 @@ private theorem factor_kernel_length
   let f : J →ₗ[B] RingHom.ker φ :=
     { toFun := fun x => ⟨Ideal.Quotient.mk I x, by
         change Ideal.Quotient.mk J x = 0
-        exact Ideal.Quotient.eq_zero_iff_mem.mpr x.2⟩
+        exact Ideal.Quotient.eq_zero_iff_mem.mpr x.property⟩
       map_add' := by intro x y; apply Subtype.ext; exact map_add _ _ _
       map_smul' := by intro r x; apply Subtype.ext; rfl }
   have hf : Function.Surjective f := by
     intro y
-    obtain ⟨x, hx⟩ := Ideal.Quotient.mk_surjective y.1
+    obtain ⟨x, hx⟩ := Ideal.Quotient.mk_surjective y.val
     have hxJ : x ∈ J := by
       apply Ideal.Quotient.eq_zero_iff_mem.mp
-      have hy := y.2
-      change φ y.1 = 0 at hy
+      have hy := y.property
+      change φ y.val = 0 at hy
       rw [← hx] at hy
       exact hy
     exact ⟨⟨x, hxJ⟩, Subtype.ext hx⟩
@@ -99,8 +99,8 @@ theorem artinian_lifting_finite_kernel
       exact ⟨⟨x⟩, congrArg ULift.up hx⟩
     have : RingHomSurjective e.toRingHom := ⟨e.surjective⟩
     let k : RingHom.ker ψ₁ →ₛₗ[e.toRingHom] RingHom.ker ψ :=
-      { toFun := fun x => ⟨x.1.down, by
-          have h := congrArg ULift.down x.2
+      { toFun := fun x => ⟨x.val.down, by
+          have h := congrArg ULift.down x.property
           exact h⟩
         map_add' := by intro x y; rfl
         map_smul' := by intro r x; rfl }
@@ -111,8 +111,8 @@ theorem artinian_lifting_finite_kernel
         apply ULift.ext
         exact congrArg Subtype.val h
       · intro y
-        refine ⟨⟨⟨y.1⟩, ?_⟩, rfl⟩
-        exact congrArg ULift.up y.2
+        refine ⟨⟨⟨y.val⟩, ?_⟩, rfl⟩
+        exact congrArg ULift.up y.property
     have hlen₁ : Module.length E₁ (RingHom.ker ψ₁) = 1 :=
       Module.length_eq_one_iff.mpr
         ((k.isSimpleModule_iff_of_bijective hk).mpr (Module.length_eq_one_iff.mp hlen))

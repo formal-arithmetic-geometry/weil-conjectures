@@ -110,7 +110,7 @@ theorem exists_distinguished_regularEndSMul_derivedExtendScalars (w : r.hom ≫ 
   let e₃ : DerivedCategory.Q.obj
       (((extendScalars φ ⋙ comap φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ≅
       (comap φ).mapDerivedCategory.obj ((extendScalars φ).leftDerivedFunctor.obj K) :=
-    ((comap φ).mapDerivedCategoryFactors.app
+    ((Functor.mapDerivedCategoryFactors.{v, v} (comap φ)).app
         (((extendScalars φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)).symm ≪≫
       (comap φ).mapDerivedCategory.mapIso
         ((DerivedCategory.quotientCompQhIso (Mod C S)).app

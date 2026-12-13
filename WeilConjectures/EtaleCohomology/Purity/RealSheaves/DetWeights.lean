@@ -119,7 +119,7 @@ theorem localEigenvalues_detLine (x : C.finitePoints) :
 theorem isPunctuallyPure_detLine_iff {a : ℝ} :
     W.IsPunctuallyPure l (W.detLine l ρ) ι a ↔
       ∀ x : C.finitePoints,
-        frobeniusWeight ι (C.pointNorm x.1) (LinearMap.det (ρ (W.frobenius x))) = a := by
+        frobeniusWeight ι (C.pointNorm x.val) (LinearMap.det (ρ (W.frobenius x))) = a := by
   simp only [IsPunctuallyPure, localEigenvalues_detLine, Multiset.mem_singleton, forall_eq]
 
 /-- `ρ` has determinant weight `γ` in the sense of `AlgebraicGeometry.WeilGroup.HasDetWeight`
@@ -144,9 +144,9 @@ it is so after base change to `E'`. -/
 theorem isPunctuallyPure_det_baseChange_iff {E E' : Type*} [Field E] [Field E'] [Algebra E E']
     (ι' : E' →+* ℂ) {U : Type*} [AddCommGroup U] [Module E U] [FiniteDimensional E U]
     (σ : Representation E W.carrier U) (a : ℝ) :
-    (∀ x : C.finitePoints, frobeniusWeight (ι'.comp (algebraMap E E')) (C.pointNorm x.1)
+    (∀ x : C.finitePoints, frobeniusWeight (ι'.comp (algebraMap E E')) (C.pointNorm x.val)
         (LinearMap.det (σ (W.frobenius x))) = a) ↔
-      ∀ x : C.finitePoints, frobeniusWeight ι' (C.pointNorm x.1)
+      ∀ x : C.finitePoints, frobeniusWeight ι' (C.pointNorm x.val)
         (LinearMap.det ((σ (W.frobenius x)).baseChange E')) = a := by
   simp only [LinearMap.det_baseChange, frobeniusWeight, RingHom.comp_apply]
 
@@ -263,7 +263,7 @@ theorem mem_detWeightMultiset_iff {a : ℝ} :
   constructor
   · rintro ⟨i, -, rfl⟩
     exact ⟨F i, F (i + 1),
-      (Subrepresentation.isIrreducible_subquotient_iff (hF i i.2).le).2 (hF i i.2), rfl⟩
+      (Subrepresentation.isIrreducible_subquotient_iff (hF i i.isLt).le).2 (hF i i.isLt), rfl⟩
   · rintro ⟨U, S, hirr, rfl⟩
     obtain ⟨i, ⟨e⟩⟩ :=
       Subrepresentation.exists_equiv_of_isIrreducible_subquotient hF0 hFn hF hirr
@@ -315,10 +315,10 @@ theorem rankDetWeightMultiset_eq_add (A : Subrepresentation ρ) :
     rankDetWeightMultiset_eq ι h₂0 h₂n h₂, Fin.sum_univ_add]
   congr 1
   · refine Finset.sum_congr rfl fun i _ ↦ ?_
-    obtain ⟨e⟩ := he₁ i i.2
+    obtain ⟨e⟩ := he₁ i i.isLt
     rw [Fin.val_castAdd, e.symm.finrank_eq, detWeight_of_equiv ι e.symm]
   · refine Finset.sum_congr rfl fun i _ ↦ ?_
-    obtain ⟨e⟩ := he₂ i i.2
+    obtain ⟨e⟩ := he₂ i i.isLt
     rw [Fin.val_natAdd, e.symm.finrank_eq, detWeight_of_equiv ι e.symm]
 
 variable (W l ρ) in

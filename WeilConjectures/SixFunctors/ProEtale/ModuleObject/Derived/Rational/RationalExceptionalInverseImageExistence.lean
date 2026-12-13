@@ -108,12 +108,12 @@ theorem rationalExceptionalInverseImage_exists
   · obtain ⟨E, hE⟩ : ∃ E : PadicAlgCl.FiniteIntermediateField ℓ,
         Nonempty (Mon.mk Λ ≅ Mon.mk ((sheafCompose (coherentTopology Profinite.{u})
           (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj
-            (Profinite.padicSubfieldCondensedRing ℓ E.1))) ∨
+            (Profinite.padicSubfieldCondensedRing ℓ E.val))) ∨
         Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.padicAlgClRingObj ℓ)) := by
       rcases hΛ with ⟨E, hE⟩ | hQ
       · exact ⟨E, Or.inl hE⟩
       · exact ⟨⟨⊥, inferInstance⟩, Or.inr hQ⟩
-    obtain ⟨_, _, _, hG, _⟩ := (rationalRestrictionGlue.{u, u} (hcd := hcd) Λ ℓ E.1 hE k
+    obtain ⟨_, _, _, hG, _⟩ := (rationalRestrictionGlue.{u, u} (hcd := hcd) Λ ℓ E.val hE k
       (ringChar k)
       (Fact.out : ringChar k ≠ ℓ) f.left c h G adj).2
     have htor (T : Scheme.{u}) [CompactSpace T] [QuasiSeparatedSpace T] :

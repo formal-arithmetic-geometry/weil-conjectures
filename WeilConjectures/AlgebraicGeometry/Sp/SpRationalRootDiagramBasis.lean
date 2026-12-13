@@ -76,12 +76,12 @@ private theorem normalizedTower
         a • (Scheme.purTwistRootsModule X ℓ n).val.map V.unop.hom.op (ζ n))
     (E : PadicAlgCl.FiniteIntermediateField ℓ) :
     ∃ t : spEllCoefficientSystem X ℓ E ⋙ spRootBasisSliceSections X
-        (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X) W ≅
+        (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X) W ≅
       spIntegralTwistSystem X ℓ E ⋙ spRootBasisSliceSections X
-        (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X) W,
+        (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X) W,
       ∀ (n : ℕ) (V : (Over W)ᵒᵖ)
         (b : ((spRootBasisSliceSections X
-          (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X) W).obj
+          (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X) W).obj
             (spEllCoefficientLevel X ℓ E n)).val.obj V),
         (t.hom.app (op n)).val.app V b =
           (Functor.LaxMonoidal.μ
@@ -90,7 +90,7 @@ private theorem normalizedTower
             (Scheme.proEtaleRootsOfUnitySheaf X (ℓ ^ (n + 1)))).app (op V.unop.left)
               (b ⊗ₜ[ℤ] (Scheme.purTwistRootsModule X ℓ n).val.map V.unop.hom.op (ζ n)) := by
   classical
-  let R := condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X
+  let R := condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X
   let S := spRootBasisSliceSections X R W
   let C := spEllCoefficientSystem X ℓ E ⋙ S
   let T := spIntegralTwistSystem X ℓ E ⋙ S
@@ -168,7 +168,7 @@ private theorem normalizedIntegral
         a • (Scheme.purTwistRootsModule X ℓ n).val.map V.unop.hom.op (ζ n))
     (E : PadicAlgCl.FiniteIntermediateField ℓ) :
     let O := (Scheme.ProEt.topology X).overPullback AddCommGrpCat.{u + 1} W
-    let R := condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X
+    let R := condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X
     ∃ i : Mod.regular (O.obj R) ≅
         (O.mapMod R).obj (spIntegralTwist X ℓ E),
       ∀ (n : ℕ) (V : (Over W)ᵒᵖ) (r : (O.obj R).obj.obj V),
@@ -182,7 +182,7 @@ private theorem normalizedIntegral
               (Scheme.purTwistRootsModule X ℓ n).val.map V.unop.hom.op (ζ n)) := by
   classical
   let O := (Scheme.ProEt.topology X).overPullback AddCommGrpCat.{u + 1} W
-  let R := condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X
+  let R := condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X
   let S := spRootBasisSliceSections X R W
   obtain ⟨t, ht⟩ := normalizedTower X ℓ W ζ e hζ he E
   obtain ⟨hc⟩ := spEllCoefficientCone_isLimit X ℓ E
@@ -319,15 +319,15 @@ theorem spRationalRootDiagramBasis
       ∀ E : PadicAlgCl.FiniteIntermediateField ℓ,
         Functor.LaxMonoidal.μ O (A.obj E) (A.obj E) ≫
             O.map (MonObj.mul (X := condensedRingObj.{u}
-              (Profinite.continuousMapRingObj.{u} E.1) X)) ≫ b.hom.app E =
+              (Profinite.continuousMapRingObj.{u} E.val) X)) ≫ b.hom.app E =
           O.obj (A.obj E) ◁ b.hom.app E ≫
             Functor.LaxMonoidal.μ O (A.obj E) (spRationalTwist X ℓ E).X ≫
               O.map (Mod.act (A := condensedRingObj.{u}
-                (Profinite.continuousMapRingObj.{u} E.1) X) (spRationalTwist X ℓ E).X) := by
+                (Profinite.continuousMapRingObj.{u} E.val) X) (spRationalTwist X ℓ E).X) := by
   classical
   let O := (Scheme.ProEt.topology X).overPullback AddCommGrpCat.{u + 1} W
   let R (E : PadicAlgCl.FiniteIntermediateField ℓ) :=
-    condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X
+    condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X
   choose i hi using fun E ↦ normalizedIntegral X ℓ W ζ e hζ he E
   choose b hb using fun E ↦ spSliceNormalizedScalarExtensionBasis X
     (padicIntegersToPadicSubfield X ℓ E) (spIntegralTwist X ℓ E) W (i E)
@@ -374,7 +374,7 @@ theorem spRationalRootDiagramBasis
       ((spEllReduction X ℓ E n.unop).hom.app (op V.unop.left) r ⊗ₜ[ℤ]
         (Scheme.purTwistRootsModule X ℓ n.unop).val.map V.unop.hom.op (ζ n.unop))
   let K (E : PadicAlgCl.FiniteIntermediateField ℓ) :=
-    condensedRingObj.{u} (Profinite.continuousMapRingObj.{u} E.1) X
+    condensedRingObj.{u} (Profinite.continuousMapRingObj.{u} E.val) X
   have hnat {E F : PadicAlgCl.FiniteIntermediateField ℓ} (h : E ≤ F) :
       O.map (coefficientMap.{u} (Profinite.padicSubfieldRingObjMap ℓ h) X) ≫
           (b F).hom.hom =

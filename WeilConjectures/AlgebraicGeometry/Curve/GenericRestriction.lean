@@ -43,14 +43,14 @@ variable {X : Scheme.{u}} [IsIntegral X]
 
 /-- The germ `Γ(X, U) ⟶ k(X)` of a nonempty affine open. -/
 noncomputable abbrev NonemptyAffineOpens.germ (U : X.NonemptyAffineOpens) :
-    Γ(X, U.1) ⟶ X.functionField :=
+    Γ(X, U.val) ⟶ X.functionField :=
   X.affineOpensRingCocone.ι.app (op U)
 
 lemma NonemptyAffineOpens.germ_injective (U : X.NonemptyAffineOpens) :
     Function.Injective U.germ.hom :=
   germ_injective_of_isIntegral X _ U.genericPoint_mem
 
-lemma NonemptyAffineOpens.germ_map {U V : X.NonemptyAffineOpens} (h : U ≤ V) (y : Γ(X, V.1)) :
+lemma NonemptyAffineOpens.germ_map {U V : X.NonemptyAffineOpens} (h : U ≤ V) (y : Γ(X, V.val)) :
     U.germ.hom (X.presheaf.map (homOfLE h).op y) = V.germ.hom y :=
   ConcreteCategory.congr_hom (X.affineOpensRingCocone.w (homOfLE h).op) y
 
@@ -89,7 +89,7 @@ relation with its derivative are defined over some nonempty affine open `U`, whe
 standard étale pair. -/
 lemma exists_standardEtalePair (L : Type u) [Field L] [Algebra X.functionField L]
     [FiniteDimensional X.functionField L] [Algebra.IsSeparable X.functionField L] :
-    ∃ (U : X.NonemptyAffineOpens) (P : StandardEtalePair Γ(X, U.1)), P.g = 1 ∧
+    ∃ (U : X.NonemptyAffineOpens) (P : StandardEtalePair Γ(X, U.val)), P.g = 1 ∧
       P.f.map U.germ.hom =
         minpoly X.functionField (Field.powerBasisOfFiniteOfSeparable X.functionField L).gen := by
   classical
@@ -130,11 +130,11 @@ lemma exists_hom_etaleSpec (L : Type u) [Field L] [Algebra X.functionField L]
   obtain ⟨U, P, hg1, hP⟩ := exists_standardEtalePair (X := X) L
   set η := X.fromSpecFunctionField
   let j := X.affineOpensDiagramι.app U
-  let a : Spec (.of P.Ring) ⟶ Spec Γ(X, U.1) :=
-    Spec.map (CommRingCat.ofHom (algebraMap Γ(X, U.1) P.Ring))
+  let a : Spec (.of P.Ring) ⟶ Spec Γ(X, U.val) :=
+    Spec.map (CommRingCat.ofHom (algebraMap Γ(X, U.val) P.Ring))
   have ha : AlgebraicGeometry.Etale a :=
     HasRingHomProperty.Spec_iff.mpr
-      (RingHom.etale_algebraMap.mpr (inferInstanceAs (Algebra.Etale Γ(X, U.1) P.Ring)))
+      (RingHom.etale_algebraMap.mpr (inferInstanceAs (Algebra.Etale Γ(X, U.val) P.Ring)))
   let W : X.Etale := MorphismProperty.Over.mk ⊤ (a ≫ j) inferInstance
   let Z := (η.Etale.obj W).left
   let p₁ : Z ⟶ Spec (.of P.Ring) := pullback.fst (a ≫ j) η
@@ -143,7 +143,7 @@ lemma exists_hom_etaleSpec (L : Type u) [Field L] [Algebra X.functionField L]
     rw [← cancel_mono j, Category.assoc, Category.assoc]
     exact pullback.condition.trans
       (congrArg (p₂ ≫ ·) (fromSpecFunctionField_eq_functionFieldCone_comp X U))
-  have key : (toRing p₂).comp U.germ.hom = (toRing p₁).comp (algebraMap Γ(X, U.1) P.Ring) := by
+  have key : (toRing p₂).comp U.germ.hom = (toRing p₁).comp (algebraMap Γ(X, U.val) P.Ring) := by
     rw [← toRing_comp_specMap, ← hcomp, toRing_comp_specMap]
     rfl
   let : Algebra X.functionField Γ(Z, ⊤) := (toRing p₂).toAlgebra
@@ -164,10 +164,10 @@ lemma exists_hom_etaleSpec (L : Type u) [Field L] [Algebra X.functionField L]
     ext x
     exact φ.commutes x
   -- the generic fibre is nonempty
-  let : Algebra Γ(X, U.1) L := ((algebraMap X.functionField L).comp U.germ.hom).toAlgebra
+  let : Algebra Γ(X, U.val) L := ((algebraMap X.functionField L).comp U.germ.hom).toAlgebra
   have hL : P.HasMap pb.gen := by
     refine ⟨?_, by simp [hg1]⟩
-    rw [aeval_def, show algebraMap Γ(X, U.1) L =
+    rw [aeval_def, show algebraMap Γ(X, U.val) L =
       (algebraMap X.functionField L).comp U.germ.hom from rfl, ← eval₂_map, hP, ← aeval_def,
       minpoly.aeval]
   have : Nontrivial P.Ring := (P.lift pb.gen hL).toRingHom.domain_nontrivial

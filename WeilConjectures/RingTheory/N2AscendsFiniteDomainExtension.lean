@@ -85,11 +85,11 @@ theorem isN2_of_finite_domain_extension (A : Type uA) (B : Type uB)
   have : Module.Finite A (integralClosure A M) :=
     Module.Finite.equiv (Shrink.algEquiv A M).mapIntegralClosure.toLinearEquiv
   let f : integralClosure A M →ₗ[A] integralClosure B M :=
-    { toFun := fun x ↦ ⟨x.1, x.2.tower_top⟩
+    { toFun := fun x ↦ ⟨x.val, x.property.tower_top⟩
       map_add' := fun _ _ ↦ rfl
       map_smul' := fun _ _ ↦ rfl }
   have hf : Function.Surjective f := by
     intro x
-    exact ⟨⟨x.1, isIntegral_trans x.1 x.2⟩, rfl⟩
+    exact ⟨⟨x.val, isIntegral_trans x.val x.property⟩, rfl⟩
   have : Module.Finite A (integralClosure B M) := Module.Finite.of_surjective f hf
   exact Module.Finite.of_restrictScalars_finite A B (integralClosure B M)

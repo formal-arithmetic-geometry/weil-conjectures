@@ -134,13 +134,13 @@ private lemma exists_generic_factor {S T : Scheme.{u}} [IsIntegral S]
     ∃ l : T ⟶ Spec S.functionField, l ≫ S.fromSpecStalk (genericPoint S) = g := by
   classical
   let N := {W : S.Opens // IsAffineOpen W ∧ genericPoint S ∈ W}
-  have range (W : N) : Set.range g ⊆ Set.range W.1.ι := by
+  have range (W : N) : Set.range g ⊆ Set.range W.val.ι := by
     rintro _ ⟨x, rfl⟩
-    exact ⟨⟨g x, by rw [hg x]; exact W.2.2⟩, rfl⟩
-  let tW (W : N) : T ⟶ W.1.toScheme := IsOpenImmersion.lift W.1.ι g (range W)
-  have compat (W V : N) (hVW : V.1 ≤ W.1) :
+    exact ⟨⟨g x, by rw [hg x]; exact W.property.2⟩, rfl⟩
+  let tW (W : N) : T ⟶ W.val.toScheme := IsOpenImmersion.lift W.val.ι g (range W)
+  have compat (W V : N) (hVW : V.val ≤ W.val) :
       tW V ≫ S.homOfLE hVW = tW W := by
-    apply (cancel_mono W.1.ι).mp
+    apply (cancel_mono W.val.ι).mp
     simp [tW, Category.assoc]
   obtain ⟨l, hl, _⟩ :=
     (fromSpecStalk_limit_affine_neighbourhoods S (genericPoint S)).2.2.2.2.2.2.2.2.2
@@ -149,8 +149,8 @@ private lemma exists_generic_factor {S T : Scheme.{u}} [IsIntegral S]
     (show genericPoint S ∈ (⊤ : S.Opens) from trivial)
   let w : N := ⟨W, hW, hηW⟩
   refine ⟨l, ?_⟩
-  rw [← w.1.fromSpecStalkOfMem_ι (genericPoint S) w.2.2, ← Category.assoc, hl w]
-  exact IsOpenImmersion.lift_fac w.1.ι g (range w)
+  rw [← w.val.fromSpecStalkOfMem_ι (genericPoint S) w.property.2, ← Category.assoc, hl w]
+  exact IsOpenImmersion.lift_fac w.val.ι g (range w)
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem dominantGenericSpecCone_isLimit {I : Type u} [SmallCategory I]

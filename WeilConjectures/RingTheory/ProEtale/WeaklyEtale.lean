@@ -85,10 +85,11 @@ def Algebra.TensorProduct.congrRing
     [Algebra R A] [Algebra R B] [Algebra S A] [Algebra S B]
     [Algebra R S] [IsScalarTower R S A] [IsScalarTower R S B] [Algebra T A]
     (h : Function.Surjective (algebraMap R S)) :
-    A ⊗[R] B ≃ₐ[T] A ⊗[S] B where
-  __ := _root_.TensorProduct.congrRing A B h
-  map_mul' := LinearMap.map_mul_of_map_mul_tmul (by simp)
-  commutes' _ := rfl
+    A ⊗[R] B ≃ₐ[T] A ⊗[S] B :=
+  .ofCommutes
+    { __ := _root_.TensorProduct.congrRing A B h
+      map_mul' := LinearMap.map_mul_of_map_mul_tmul (by simp) }
+    fun _ ↦ rfl
 
 @[simp]
 lemma Algebra.TensorProduct.congrRing_tmul
@@ -176,8 +177,8 @@ lemma TensorProduct.flat_lTensor {R S : Type*} (A : Type*) {B D : Type*} [CommRi
     (TensorProduct.lTensor (S := S) A f).Flat := by
   algebraize [f.toRingHom, (lTensor (S := A) A f).toRingHom]
   let e : A ⊗[R] D ≃ₐ[A ⊗[R] B] (A ⊗[R] B) ⊗[B] D :=
-    { __ := (Algebra.IsPushout.cancelBaseChangeAlg _ _ _ _ _).symm,
-      commutes' x := congr($(IsPushout.cancelBaseChange_symm_comp_lTensor R _ _ _) x) }
+    .ofCommutes (Algebra.IsPushout.cancelBaseChangeAlg _ _ _ _ _).symm.toRingEquiv
+      fun x ↦ congr($(IsPushout.cancelBaseChange_symm_comp_lTensor R _ _ _) x)
   exact .of_linearEquiv e.toLinearEquiv
 
 lemma TensorProduct.flat_map {R S A B C D : Type*} [CommRing R] [CommRing S]

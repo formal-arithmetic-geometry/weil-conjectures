@@ -42,14 +42,14 @@ theorem firstOrderThickening_isIso_of_conormal_isZero {X X' : Scheme.{u}}
   funext U
   let I := i.ker.ideal U
   obtain ⟨e, _⟩ := (Scheme.Modules.affine_conormal_sections i).2 U
-    Γ(X', U.1) (RingEquiv.refl _) I (by simp [I, Scheme.Hom.ker_apply])
+    Γ(X', U.val) (RingEquiv.refl _) I (by simp [I, Scheme.Hom.ker_apply])
   have hsec : ∀ z : Γ((Scheme.Modules.tensorPullback i).obj i.ker.toModules,
-      i ⁻¹ᵁ U.1), z = 0 := by
+      i ⁻¹ᵁ U.val), z = 0 := by
     intro z
-    have heq := congrArg (fun φ ↦ φ.app (i ⁻¹ᵁ U.1) z) (hC.eq_of_src (𝟙 _) 0)
+    have heq := congrArg (fun φ ↦ φ.app (i ⁻¹ᵁ U.val) z) (hC.eq_of_src (𝟙 _) 0)
     simpa using heq
   have : Subsingleton Γ((Scheme.Modules.pushforward i).obj
-      ((Scheme.Modules.tensorPullback i).obj i.ker.toModules), U.1) :=
+      ((Scheme.Modules.tensorPullback i).obj i.ker.toModules), U.val) :=
     ⟨fun x y ↦ (hsec x).trans (hsec y).symm⟩
   have hI : Subsingleton I.Cotangent := e.toEquiv.subsingleton
   have hsq : I ^ 2 = ⊥ := congrArg (fun J : X'.IdealSheafData ↦ J.ideal U) hi.2

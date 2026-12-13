@@ -194,6 +194,81 @@ section Compactification
 
 variable {k' : Type u} [Field k']
 
+private noncomputable def coordinateGenericMap {Z : Scheme.{u}}
+    (cg : Z ⟶ ProjectiveLine (trait k')) :
+    pullback (cg ≫ ProjectiveLine (trait k') ↘ trait k') (traitGenericSpec k') ⟶
+      ProjectiveLine (Spec (.of (FractionRing (PowerSeries k')))) := by
+  let hPη := isPullback_map (ULift.{u} (Fin 2)) (traitGenericSpec k')
+  exact hPη.lift (pullback.fst _ _ ≫ cg) (pullback.snd _ _) (by
+    rw [Category.assoc]
+    exact pullback.condition)
+
+private noncomputable def coordinateSpecialMap {Z : Scheme.{u}}
+    (cg : Z ⟶ ProjectiveLine (trait k')) :
+    pullback (cg ≫ ProjectiveLine (trait k') ↘ trait k') (traitClosedPoint k') ⟶
+      ProjectiveLine (Spec (.of k')) := by
+  let hPs := isPullback_map (ULift.{u} (Fin 2)) (traitClosedPoint k')
+  exact hPs.lift (pullback.fst _ _ ≫ cg) (pullback.snd _ _) (by
+    rw [Category.assoc]
+    exact pullback.condition)
+
+private noncomputable def coordinateGeometricMap {Z : Scheme.{u}}
+    (cg : Z ⟶ ProjectiveLine (trait k')) :
+    pullback (cg ≫ ProjectiveLine (trait k') ↘ trait k') (traitGenericPoint k') ⟶
+      ProjectiveLine (Spec (.of (traitGenericField k'))) := by
+  let hPΩ := isPullback_map (ULift.{u} (Fin 2)) (traitGenericPoint k')
+  exact hPΩ.lift (pullback.fst _ _ ≫ cg) (pullback.snd _ _) (by
+    rw [Category.assoc]
+    exact pullback.condition)
+
+private noncomputable def coordinateGenericOverMap {Z : Scheme.{u}}
+    (cg : Z ⟶ ProjectiveLine (trait k')) :
+    traitGenericBase (cg ≫ ProjectiveLine (trait k') ↘ trait k') ⟶
+      overProjectiveLine (point (FractionRing (PowerSeries k'))) := by
+  let hPη := isPullback_map (ULift.{u} (Fin 2)) (traitGenericSpec k')
+  exact Over.homMk (coordinateGenericMap cg) (by
+    change coordinateGenericMap cg ≫ (_ ↘ _ ≫ 𝟙 _) = _
+    rw [Category.comp_id]
+    exact hPη.lift_snd _ _ _)
+
+private noncomputable def coordinateSpecialOverMap {Z : Scheme.{u}}
+    (cg : Z ⟶ ProjectiveLine (trait k')) :
+    traitStdSpecialFibre (cg ≫ ProjectiveLine (trait k') ↘ trait k') ⟶
+      overProjectiveLine (point k') := by
+  let hPs := isPullback_map (ULift.{u} (Fin 2)) (traitClosedPoint k')
+  exact Over.homMk (coordinateSpecialMap cg) (by
+    change coordinateSpecialMap cg ≫ (_ ↘ _ ≫ 𝟙 _) = _
+    rw [Category.comp_id]
+    exact hPs.lift_snd _ _ _)
+
+private noncomputable def coordinateModelHom {Z : Scheme.{u}} (cg : Z ⟶ ProjectiveLine (trait k')) :
+    (traitFibreModel (cg ≫ ProjectiveLine (trait k') ↘ trait k')).Hom
+      (projectiveLineModel k') (coordinateGenericOverMap cg).left
+      (coordinateSpecialOverMap cg).left := by
+  let qc := cg ≫ ProjectiveLine (trait k') ↘ trait k'
+  let Mc := traitFibreModel qc
+  let b₁l := coordinateGenericMap cg
+  let bgen := coordinateGeometricMap cg
+  let hPη := isPullback_map (ULift.{u} (Fin 2)) (traitGenericSpec k')
+  let hPΩ := isPullback_map (ULift.{u} (Fin 2)) (traitGenericPoint k')
+  let hPs := isPullback_map (ULift.{u} (Fin 2)) (traitClosedPoint k')
+  let γ := traitGenericPointToSpec k'
+  have hγ : γ ≫ traitGenericSpec k' = traitGenericPoint k' :=
+    traitGenericPointToSpec_traitGenericSpec k'
+  exact { total := cg
+          generic := bgen
+          comm_j := hPΩ.lift_fst _ _ _
+          comm_i := hPs.lift_fst _ _ _
+          comm_ε := by
+            change bgen ≫ ProjectiveSpace.map _ γ = Mc.ε ≫ b₁l
+            dsimp only [b₁l, bgen, coordinateGenericMap, coordinateGeometricMap]
+            apply hPη.hom_ext
+            · rw [Category.assoc, Category.assoc, hPη.lift_fst, ← ProjectiveSpace.map_comp,
+                hγ, traitFibreModel_ε, pullback.lift_fst_assoc]
+              exact hPΩ.lift_fst _ _ _
+            · rw [Category.assoc, Category.assoc, hPη.lift_snd, traitFibreModel_ε,
+                pullback.lift_snd, ProjectiveSpace.map_over, ← Category.assoc, hPΩ.lift_snd] }
+
 /-- **Compactifying a trait model along a coordinate**: let `M` be a trait model of `X₁` over the
 generic base `(η, X₁, 𝟙)` whose generic fibre is all of `X₁` (`hfull`), and let
 `b : 𝒳 ⟶ 𝔸¹_S` be a coordinate over `S`. Then there are
@@ -283,56 +358,30 @@ theorem IsTraitModelOfGenericBase.exists_coordinateCompactification
   have hPη := isPullback_map (ULift.{u} (Fin 2)) ιS
   have hPΩ := isPullback_map (ULift.{u} (Fin 2)) (traitGenericPoint k')
   have hPs := isPullback_map (ULift.{u} (Fin 2)) (traitClosedPoint k')
-  let b₁l : pullback qc ιS ⟶ ProjectiveLine (Spec (.of (FractionRing (PowerSeries k')))) :=
-    hPη.lift (pullback.fst _ _ ≫ c.g) (pullback.snd _ _) (by
-      rw [Category.assoc]
-      exact pullback.condition)
-  let b₂l : pullback qc (traitClosedPoint k') ⟶ ProjectiveLine (Spec (.of k')) :=
-    hPs.lift (pullback.fst _ _ ≫ c.g) (pullback.snd _ _) (by
-      rw [Category.assoc]
-      exact pullback.condition)
-  let bgen : pullback qc (traitGenericPoint k') ⟶
-      ProjectiveLine (Spec (.of (traitGenericField k'))) :=
-    hPΩ.lift (pullback.fst _ _ ≫ c.g) (pullback.snd _ _) (by
-      rw [Category.assoc]
-      exact pullback.condition)
-  let b₁ : traitGenericBase qc ⟶ overProjectiveLine (point (FractionRing (PowerSeries k'))) :=
-    Over.homMk b₁l (by
-      change b₁l ≫ (_ ↘ _ ≫ 𝟙 _) = _
-      rw [Category.comp_id]
-      exact hPη.lift_snd _ _ _)
-  let b₂ : traitStdSpecialFibre qc ⟶ overProjectiveLine (point k') :=
-    Over.homMk b₂l (by
-      change b₂l ≫ (_ ↘ _ ≫ 𝟙 _) = _
-      rw [Category.comp_id]
-      exact hPs.lift_snd _ _ _)
+  let b₁l := coordinateGenericMap c.g
+  let b₂l := coordinateSpecialMap c.g
+  let bgen := coordinateGeometricMap c.g
+  let b₁ := coordinateGenericOverMap c.g
+  let b₂ := coordinateSpecialOverMap c.g
   have hb₁ : IsPullback (pullback.fst qc ιS) b₁l c.g (ProjectiveSpace.map _ ιS) := by
+    dsimp only [b₁l, coordinateGenericMap]
     refine IsPullback.of_bot ?_ (hPη.lift_fst _ _ _).symm hPη
     rw [hPη.lift_snd]
     exact IsPullback.of_hasPullback qc ιS
   have hb₂ : IsPullback (pullback.fst qc (traitClosedPoint k')) b₂l c.g
       (ProjectiveSpace.map _ (traitClosedPoint k')) := by
+    dsimp only [b₂l, coordinateSpecialMap]
     refine IsPullback.of_bot ?_ (hPs.lift_fst _ _ _).symm hPs
     rw [hPs.lift_snd]
     exact IsPullback.of_hasPullback qc (traitClosedPoint k')
   have hb₁p : IsProper b₁.left := MorphismProperty.of_isPullback hb₁ inferInstance
   have hb₂p : IsProper b₂.left := MorphismProperty.of_isPullback hb₂ inferInstance
-  let bc : Mc.Hom (projectiveLineModel k') b₁.left b₂.left :=
-    { total := c.g
-      generic := bgen
-      comm_j := hPΩ.lift_fst _ _ _
-      comm_i := hPs.lift_fst _ _ _
-      comm_ε := by
-        change bgen ≫ ProjectiveSpace.map _ γ = Mc.ε ≫ b₁l
-        apply hPη.hom_ext
-        · rw [Category.assoc, Category.assoc, hPη.lift_fst, ← ProjectiveSpace.map_comp, hγ,
-            traitFibreModel_ε, pullback.lift_fst_assoc]
-          exact hPΩ.lift_fst _ _ _
-        · rw [Category.assoc, Category.assoc, hPη.lift_snd, traitFibreModel_ε, pullback.lift_snd,
-            ProjectiveSpace.map_over, ← Category.assoc, hPΩ.lift_snd] }
+  let bc : Mc.Hom (projectiveLineModel k') b₁.left b₂.left := coordinateModelHom c.g
   have hbcg : pullback.snd qc (traitGenericPoint k') = bc.generic ≫
       (ProjectiveLine (Spec (.of (traitGenericField k'))) ↘
-        Spec (.of (traitGenericField k'))) := (hPΩ.lift_snd _ _ _).symm
+        Spec (.of (traitGenericField k'))) := by
+    simpa only [bc, coordinateModelHom, coordinateGeometricMap] using
+      (hPΩ.lift_snd _ _ _).symm
   -- the open `U = b̄⁻¹(𝔸¹_S)` and its coordinate
   let O := χ.opensRange
   let U : Mc.total.Opens := c.g ⁻¹ᵁ O

@@ -57,7 +57,7 @@ lemma sectionsLinearMap_injective_of_isAffine {r : ℕ}
     (s : Fin r → F.X.obj.obj (op (proEtTop X)))
     (h : ∀ (U : X.ProEt) [IsAffine U.left]
       (a : Fin r → (adicConstantSheaf l X).obj.obj (op U)),
-      (∀ i, (a i).down.1 ∈ finiteIntermediateFieldValued l U.left) →
+      (∀ i, (a i).down.val ∈ finiteIntermediateFieldValued l U.left) →
         sectionsLinearMap F s (op U) a = 0 → a = 0) (U : X.ProEtᵒᵖ) :
     Function.Injective (sectionsLinearMap F s U) := by
   rw [injective_iff_map_eq_zero]
@@ -72,12 +72,12 @@ lemma sectionsLinearMap_injective_of_isAffine {r : ℕ}
     isCompact_iff_compactSpace.1 hW.isCompact
   have h0 := h _ (fun i ↦ (adicConstantSheaf l X).obj.map ιW.op (a i))
     (fun i ↦ mem_finiteIntermediateFieldValued_of_mem_locallyFiniteFunctions
-      ((adicConstantSheaf l X).obj.map ιW.op (a i)).down.2)
+      ((adicConstantSheaf l X).obj.map ιW.op (a i)).down.property)
     (by
       rw [← map_sectionsLinearMap]
       change F.X.obj.map ιW.op (sectionsLinearMap F s U a) = 0
       rw [ha, map_zero])
-  exact congrArg (fun b ↦ (b i).down.1 ⟨x, hxW⟩) h0
+  exact congrArg (fun b ↦ (b i).down.val ⟨x, hxW⟩) h0
 
 /-- **Linear independence of global sections by pointwise evaluation**: suppose that for every
 affine `U` and every point `x` of `U` there is an additive map `Φ_{U,x} : F(U) → V_{U,x}` to a
@@ -90,8 +90,8 @@ theorem sectionsLinearMap_injective_of_eval {r : ℕ} (s : Fin r → F.X.obj.obj
     (Φ : ∀ (U : X.ProEt) [IsAffine U.left] (x : U.left), F.X.obj.obj (op U) →+ V U x)
     (hΦact : ∀ (U : X.ProEt) [IsAffine U.left] (x : U.left)
       (a : (adicConstantSheaf l X).obj.obj (op U)) (t : F.X.obj.obj (op U)),
-      a.down.1 ∈ finiteIntermediateFieldValued l U.left →
-        Φ U x (sectionAct F a t) = a.down.1 x • Φ U x t)
+      a.down.val ∈ finiteIntermediateFieldValued l U.left →
+        Φ U x (sectionAct F a t) = a.down.val x • Φ U x t)
     (hΦ : ∀ (U : X.ProEt) [IsAffine U.left] (x : U.left),
       LinearIndependent (PadicAlgCl l) fun i ↦ Φ U x (restrictTop F (s i) (op U)))
     (U : X.ProEtᵒᵖ) : Function.Injective (sectionsLinearMap F s U) := by
@@ -101,7 +101,7 @@ theorem sectionsLinearMap_injective_of_eval {r : ℕ} (s : Fin r → F.X.obj.obj
   have h0 := congrArg (Φ U x) ha
   simp only [sectionsLinearMap_apply, map_sum, map_zero] at h0
   rw [Finset.sum_congr rfl fun k _ ↦ hΦact U x (a k) _ (ha0 k)] at h0
-  exact Fintype.linearIndependent_iff.1 (hΦ U x) (fun k ↦ (a k).down.1 x) h0 i
+  exact Fintype.linearIndependent_iff.1 (hΦ U x) (fun k ↦ (a k).down.val x) h0 i
 
 variable {M : Type} [AddCommGroup M] [TopologicalSpace M] [IsTopologicalAddGroup M]
   (ψ : ∀ U : X.ProEt, C(U.left, M) →+ F.X.obj.obj (op U))
@@ -120,8 +120,8 @@ theorem sectionsLinearMap_injective_of_eval_const {V : Type*} [AddCommGroup V]
       Φ U x (ψ U m) = j (m x))
     (hΦact : ∀ (U : X.ProEt) [IsAffine U.left] (x : U.left)
       (a : (adicConstantSheaf l X).obj.obj (op U)) (t : F.X.obj.obj (op U)),
-      a.down.1 ∈ finiteIntermediateFieldValued l U.left →
-        Φ U x (sectionAct F a t) = a.down.1 x • Φ U x t)
+      a.down.val ∈ finiteIntermediateFieldValued l U.left →
+        Φ U x (sectionAct F a t) = a.down.val x • Φ U x t)
     {r : ℕ} (b : Fin r → M) (hb : LinearIndependent (PadicAlgCl l) (j ∘ b)) (U : X.ProEtᵒᵖ) :
     Function.Injective (sectionsLinearMap F
       (fun i ↦ ψ (proEtTop X) (ContinuousMap.const _ (b i))) U) := by

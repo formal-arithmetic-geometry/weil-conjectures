@@ -118,7 +118,7 @@ theorem Algebra.Smooth.natCast_le_ringKrullDim {k A : Type u} [Field k] [CommRin
     (h : Module.rank A Ω[A⁄k] = n) : (n : WithBot ℕ∞) ≤ ringKrullDim A := by
   let q : PrimeSpectrum A := ⟨⊥, Ideal.isPrime_bot⟩
   have : Algebra.Smooth A (Localization.Away (1 : A)) := .of_isLocalization_Away 1
-  have hq : IsSmoothAtPrime k q := ⟨1, q.asIdeal.ne_top_iff_one.mp q.2.ne_top,
+  have hq : IsSmoothAtPrime k q := ⟨1, q.asIdeal.ne_top_iff_one.mp q.isPrime.ne_top,
     Algebra.Smooth.comp k A (Localization.Away (1 : A))⟩
   obtain ⟨-, hdim⟩ := finiteDimensional_and_finrank_kaehlerDifferential_eq_of_isSmoothAtPrime q hq
   have hrank : Module.rank (⊥ : Ideal A).ResidueField

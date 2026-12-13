@@ -44,16 +44,14 @@ attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted cons
   completedIntegralCommRingSheafUnrestricted
 attribute [local implicit_reducible] MorphismProperty Scheme.ProEt Scheme.instCategoryProEt
   CategoryTheory.Category.opposite Quiver.opposite CategoryTheory.CategoryStruct.opposite
-  proEtaleRingModuleDirectImage
-  PurCompactSupport.completed pullbackTensorOrdinaryLimit
-  integralCoefficientSheaf integralCoefficientCommRingSheaf
-  Functor.sheafPushforwardContinuous Prod.sectR SheafOfModules.pushforward
-  PresheafOfModules.pushforward PresheafOfModules.pushforward₀
+  proEtaleRingModuleDirectImage PurCompactSupport.completed pullbackTensorOrdinaryLimit
+  integralCoefficientSheaf integralCoefficientCommRingSheaf Functor.sheafPushforwardContinuous
+  SheafOfModules.pushforward PresheafOfModules.pushforward PresheafOfModules.pushforward₀
   PresheafOfModules.pushforward₀Obj PresheafOfModules.restrictScalars
-  PresheafOfModules.restrictScalarsObj ModuleCat.restrictScalars
-  coefficientSequenceEvaluation coefficientProEtaleModuleDirectImage
-  proEtaleConstantModuleDirectImage proEtaleConstantDirectImageMap coefficientProEtaleDirectRingMap
-  pullbackTensorSequenceBase pullbackTensorSequenceDirect SheafOfModules.restrictScalars
+  PresheafOfModules.restrictScalarsObj ModuleCat.restrictScalars coefficientSequenceEvaluation
+  coefficientProEtaleModuleDirectImage proEtaleConstantModuleDirectImage
+  proEtaleConstantDirectImageMap coefficientProEtaleDirectRingMap pullbackTensorSequenceBase
+  pullbackTensorSequenceDirect SheafOfModules.restrictScalars
 
 private theorem projection_formula (a : OrdinaryLimitModel l E)
     {X Y : Scheme.{u}} (f : X ⟶ Y)

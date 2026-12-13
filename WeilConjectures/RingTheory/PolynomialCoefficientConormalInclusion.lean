@@ -48,7 +48,7 @@ theorem polynomial_coefficient_conormal_inclusion
     ∃ (i : C ⊗[P ⧸ I] I.Cotangent →ₗ[C]
         (Extension.ofSurjective φ.toIntAlgHom hφ).Cotangent),
       (∀ (c : C) (x : I) (y : (Extension.ofSurjective φ.toIntAlgHom hφ).ker),
-        y.1 = MvPolynomial.C x.1 →
+        y.val = MvPolynomial.C x.val →
           i (c ⊗ₜ I.toCotangent x) = c • Extension.Cotangent.mk y) ∧
       i.range.restrictScalars (Extension.ofSurjective φ.toIntAlgHom hφ).Ring =
         (Submodule.comap (Extension.ofSurjective φ.toIntAlgHom hφ).ker.subtype
@@ -74,9 +74,9 @@ theorem polynomial_coefficient_conormal_inclusion
   have hN : N ≤ f.ker := by
     intro x hx
     apply (Extension.Cotangent.mk_eq_zero_iff _).mpr
-    have hx' : x.1 ∈ E.ker * H :=
+    have hx' : x.val ∈ E.ker * H :=
       (Submodule.mem_smul_top_iff E.ker H x).mp hx
-    change x.1 ∈ E.ker ^ 2
+    change x.val ∈ E.ker ^ 2
     simpa only [pow_two] using (Ideal.mul_mono_right hHJ) hx'
   let g : H ⧸ N →ₗ[E.Ring] E.Cotangent := N.liftQ f hN
   obtain ⟨e, he⟩ := polynomial_coefficient_tensor_quotient P I m C α φ hφeq hφ
@@ -89,10 +89,10 @@ theorem polynomial_coefficient_conormal_inclusion
         simpa only [RingHom.id_apply, algebraMap_smul] using t.map_smul q z }
   refine ⟨i, ?_, ?_, ?_⟩
   · intro c x y hy
-    have hx : MvPolynomial.C x.1 ∈ H := by
-      change MvPolynomial.map (Ideal.Quotient.mk I) (MvPolynomial.C x.1) = 0
-      rw [MvPolynomial.map_C, Ideal.Quotient.eq_zero_iff_mem.mpr x.2, map_zero]
-    let z : H := ⟨MvPolynomial.C x.1, hx⟩
+    have hx : MvPolynomial.C x.val ∈ H := by
+      change MvPolynomial.map (Ideal.Quotient.mk I) (MvPolynomial.C x.val) = 0
+      rw [MvPolynomial.map_C, Ideal.Quotient.eq_zero_iff_mem.mpr x.property, map_zero]
+    let z : H := ⟨MvPolynomial.C x.val, hx⟩
     change g (e (c ⊗ₜ I.toCotangent x)) = c • Extension.Cotangent.mk y
     rw [he c x z rfl]
     change f (E.σ c • z) = c • Extension.Cotangent.mk y
@@ -109,9 +109,9 @@ theorem polynomial_coefficient_conormal_inclusion
     simp only [LinearMap.mem_range, Submodule.mem_comap]
     constructor
     · rintro ⟨y, rfl⟩
-      exact y.2
+      exact y.property
     · intro hx
-      exact ⟨⟨x.1, hx⟩, Subtype.ext rfl⟩
+      exact ⟨⟨x.val, hx⟩, Subtype.ext rfl⟩
   · have hg : Function.Injective i ↔ Function.Injective g := by
       change Function.Injective (g ∘ e) ↔ Function.Injective g
       constructor
@@ -139,11 +139,11 @@ theorem polynomial_coefficient_conormal_inclusion
       apply (injective_iff_map_eq_zero g).mpr
       intro z hz
       obtain ⟨x, rfl⟩ := Submodule.mkQ_surjective N z
-      have hx : x.1 ∈ E.ker ^ 2 := by
+      have hx : x.val ∈ E.ker ^ 2 := by
         exact (Extension.Cotangent.mk_eq_zero_iff (P := E) (j x)).mp hz
       apply (Submodule.Quotient.mk_eq_zero N).mpr
       apply (Submodule.mem_smul_top_iff E.ker H x).mpr
-      have : x.1 ∈ H * E.ker := hprod ▸ (show x.1 ∈ H ⊓ E.ker ^ 2 from ⟨x.2, hx⟩)
+      have : x.val ∈ H * E.ker := hprod ▸ (show x.val ∈ H ⊓ E.ker ^ 2 from ⟨x.property, hx⟩)
       simpa [Ideal.mul_comm] using this
 
 end Algebra

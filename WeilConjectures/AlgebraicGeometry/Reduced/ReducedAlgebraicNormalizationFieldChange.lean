@@ -59,9 +59,9 @@ theorem finite_normalization {k : Type u} [Field k]
   have (Z : irreducibleComponents X) :
       IsFinite ((X.reducedNormalizationComponent Z).fromNormalization ≫
         (Scheme.IdealSheafData.vanishingIdeal
-          ⟨Z.1, isClosed_of_mem_irreducibleComponents _ Z.2⟩).subschemeι) := by
+          ⟨Z.val, isClosed_of_mem_irreducibleComponents _ Z.property⟩).subschemeι) := by
     let i := (Scheme.IdealSheafData.vanishingIdeal
-      ⟨Z.1, isClosed_of_mem_irreducibleComponents _ Z.2⟩).subschemeι
+      ⟨Z.val, isClosed_of_mem_irreducibleComponents _ Z.property⟩).subschemeι
     have : LocallyOfFiniteType (i ≫ q) := inferInstance
     have := (X.reducedNormalizationComponent Z).isFinite_fromNormalization_of_locallyOfFiniteType
       (i ≫ q)
@@ -74,10 +74,10 @@ private theorem surjective_normalization (X : Scheme.{u}) :
   let Z : irreducibleComponents X :=
     ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩
   let I := Scheme.IdealSheafData.vanishingIdeal
-    ⟨Z.1, isClosed_of_mem_irreducibleComponents _ Z.2⟩
+    ⟨Z.val, isClosed_of_mem_irreducibleComponents _ Z.property⟩
   have hx : x ∈ Set.range I.subschemeι := by
     rw [I.range_subschemeι]
-    change x ∈ Z.1
+    change x ∈ Z.val
     exact mem_irreducibleComponent
   obtain ⟨y, hy⟩ := hx
   obtain ⟨z, hz⟩ := (X.reducedNormalizationComponent Z).fromNormalization.surjective y
@@ -252,16 +252,16 @@ private theorem reduced_baseChange {k : Type u} [Field k]
 /-- A dense open meets every irreducible component when there are finitely many. -/
 theorem component_meets_dense_open (X : Scheme.{u})
     (hfinite : (irreducibleComponents X).Finite) (U : X.Opens) (hU : Dense (U : Set X))
-    (Z : irreducibleComponents X) : (Z.1 ∩ (U : Set X)).Nonempty := by
-  let V : X.Opens := ⟨(⋃₀ (irreducibleComponents X \ {Z.1}))ᶜ, by
+    (Z : irreducibleComponents X) : (Z.val ∩ (U : Set X)).Nonempty := by
+  let V : X.Opens := ⟨(⋃₀ (irreducibleComponents X \ {Z.val}))ᶜ, by
     rw [Set.sUnion_eq_biUnion, isOpen_compl_iff]
     exact hfinite.sdiff.isClosed_biUnion
       (fun W hW ↦ isClosed_of_mem_irreducibleComponents W hW.1)⟩
-  have hcl : closure (V : Set X) = Z.1 :=
-    closure_sUnion_irreducibleComponents_sdiff_singleton hfinite Z.1 Z.2
+  have hcl : closure (V : Set X) = Z.val :=
+    closure_sUnion_irreducibleComponents_sdiff_singleton hfinite Z.val Z.property
   have hV : (V : Set X).Nonempty := by
     by_contra hv
-    have hz := Z.2.1.1
+    have hz := Z.property.1.1
     rw [Set.not_nonempty_iff_eq_empty] at hv
     rw [hv, closure_empty] at hcl
     exact Set.not_nonempty_empty (hcl.symm ▸ hz)
@@ -286,7 +286,7 @@ theorem dense_preimage_normalization {k : Type u} [Field k]
   change C Z at y
   change (Sigma.ι C Z) y ∈ _
   let i := (Scheme.IdealSheafData.vanishingIdeal
-    ⟨Z.1, isClosed_of_mem_irreducibleComponents _ Z.2⟩).subschemeι
+    ⟨Z.val, isClosed_of_mem_irreducibleComponents _ Z.property⟩).subschemeι
   let n := (X.reducedNormalizationComponent Z).fromNormalization
   have hne : ((n ≫ i) ⁻¹ᵁ U : Set (C Z)).Nonempty := by
     obtain ⟨x, hxZ, hxU⟩ := component_meets_dense_open X
@@ -494,9 +494,9 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem unique_component_of_integral_open (X : Scheme.{u})
     (V : X.Opens) [IsIntegral V.toScheme] :
     ∃ Z : irreducibleComponents X,
-      (V : Set X) ⊆ Z.1 ∧
+      (V : Set X) ⊆ Z.val ∧
       ∀ T : irreducibleComponents X,
-        (T.1 ∩ (V : Set X)).Nonempty → T = Z := by
+        (T.val ∩ (V : Set X)).Nonempty → T = Z := by
   have hirr : IsIrreducible (V : Set X) := by
     have h := (IrreducibleSpace.isIrreducible_univ V.toScheme).image V.ι
       V.ι.continuous.continuousOn
@@ -505,17 +505,17 @@ private theorem unique_component_of_integral_open (X : Scheme.{u})
   refine ⟨⟨Z, hZ⟩, hVZ, ?_⟩
   intro T hT
   apply Subtype.ext
-  have hpre := preimage_mem_irreducibleComponents T.2 V.ι.isOpenEmbedding
+  have hpre := preimage_mem_irreducibleComponents T.property V.ι.isOpenEmbedding
     (by simpa only [Scheme.Opens.range_ι] using hT)
-  have he : V.ι ⁻¹' T.1 = Set.univ := by
+  have he : V.ι ⁻¹' T.val = Set.univ := by
     simpa only [irreducibleComponents_eq_singleton, Set.mem_singleton_iff] using hpre
-  have hc := closure_image_preimage_of_isPreirreducible V.ι V.ι.isOpenMap T.1
-    (he.symm ▸ Set.univ_nonempty) T.2.1.2
-    (isClosed_of_mem_irreducibleComponents _ T.2)
-  have hTZ : T.1 ⊆ Z := by
+  have hc := closure_image_preimage_of_isPreirreducible V.ι V.ι.isOpenMap T.val
+    (he.symm ▸ Set.univ_nonempty) T.property.1.2
+    (isClosed_of_mem_irreducibleComponents _ T.property)
+  have hTZ : T.val ⊆ Z := by
     rw [← hc, he, Set.image_univ, Scheme.Opens.range_ι]
     exact closure_minimal hVZ (isClosed_of_mem_irreducibleComponents _ hZ)
-  exact (T.2.eq_of_ge hZ.1 hTZ).symm
+  exact (T.property.eq_of_ge hZ.1 hTZ).symm
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem dominant_fromSpecStalk (Y : Scheme.{u}) [IsIntegral Y] (y : Y) :
@@ -532,7 +532,7 @@ private theorem local_lift_normalization (X : Scheme.{u}) [IsNoetherian X]
     ∃ (V : X.Opens) (_hxV : x ∈ V) (Z : irreducibleComponents X)
       (a : Spec (X.presheaf.stalk x) ⟶ (X.reducedNormalizationComponent Z).normalization),
       IsDominant a ∧
-      (∀ T : irreducibleComponents X, (T.1 ∩ (V : Set X)).Nonempty → T = Z) ∧
+      (∀ T : irreducibleComponents X, (T.val ∩ (V : Set X)).Nonempty → T = Z) ∧
       (a ≫ Sigma.ι (fun T : irreducibleComponents X ↦
         (X.reducedNormalizationComponent T).normalization) Z) ≫
           X.fromReducedNormalization = X.fromSpecStalk x := by
@@ -540,19 +540,19 @@ private theorem local_lift_normalization (X : Scheme.{u}) [IsNoetherian X]
   have : IsIntegral V.toScheme := hV
   obtain ⟨Z, hVZ, hunique⟩ := unique_component_of_integral_open X V
   let I := Scheme.IdealSheafData.vanishingIdeal
-    ⟨Z.1, isClosed_of_mem_irreducibleComponents _ Z.2⟩
+    ⟨Z.val, isClosed_of_mem_irreducibleComponents _ Z.property⟩
   let i : X.reducedNormalizationComponent Z ⟶ X := I.subschemeι
   have hi : Surjective (i ∣_ V) := by
     refine ⟨fun y ↦ ?_⟩
     change V at y
-    have hr : y.1 ∈ Set.range i := by
-      change y.1 ∈ Set.range I.subschemeι
+    have hr : y.val ∈ Set.range i := by
+      change y.val ∈ Set.range I.subschemeι
       rw [I.range_subschemeι]
-      exact hVZ y.2
+      exact hVZ y.property
     obtain ⟨z, hz⟩ := hr
     have hzV : z ∈ i ⁻¹ᵁ V := by
       change i z ∈ V
-      exact hz.symm ▸ y.2
+      exact hz.symm ▸ y.property
     refine ⟨⟨z, hzV⟩, ?_⟩
     apply V.ι.isOpenEmbedding.injective
     calc
@@ -618,11 +618,11 @@ private theorem local_iso_of_lift (X : Scheme.{u}) [IsNoetherian X]
     change irreducibleComponents X at T
     change C T at y
     change (ι T) y = (ν ⁻¹ᵁ U).ι z at hy
-    have hmem : ν ((ι T) y) ∈ T.1 := by
-      change (Sigma.desc _ : X.reducedNormalization ⟶ X) ((Sigma.ι C T) y) ∈ T.1
+    have hmem : ν ((ι T) y) ∈ T.val := by
+      change (Sigma.desc _ : X.reducedNormalization ⟶ X) ((Sigma.ι C T) y) ∈ T.val
       rw [← Scheme.Hom.comp_apply, Sigma.ι_comp_desc, Scheme.Hom.comp_apply]
-      exact ((X.reducedNormalizationComponent T).fromNormalization y).2
-    have hz : ν ((ν ⁻¹ᵁ U).ι z) ∈ U := z.2
+      exact ((X.reducedNormalizationComponent T).fromNormalization y).property
+    have hz : ν ((ν ⁻¹ᵁ U).ι z) ∈ U := z.property
     have hT : T = Z := hunique T ⟨ν ((ν ⁻¹ᵁ U).ι z), hy ▸ hmem, hz.2⟩
     subst T
     exact ⟨y, hy⟩

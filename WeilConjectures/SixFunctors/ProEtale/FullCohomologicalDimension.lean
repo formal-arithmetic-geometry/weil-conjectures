@@ -179,12 +179,16 @@ theorem etaleOrigin_of_shortExact {X : Scheme.{u}}
   obtain ⟨G₁, ⟨e₁⟩⟩ := h₁
   obtain ⟨G₃, ⟨e₃⟩⟩ := h₃
   let F := comparisonUpperStar (ModuleCat.{u + 1} Λ) X
+  let β₁ : (DerivedCategory.singleFunctor _ 0).obj (F.obj G₁) ≅
+      (DerivedCategory.singleFunctor _ 0).obj S.X₁ := (DerivedCategory.singleFunctor _ 0).mapIso e₁
+  let β₃ : (DerivedCategory.singleFunctor _ 0).obj (F.obj G₃) ≅
+      (DerivedCategory.singleFunctor _ 0).obj S.X₃ := (DerivedCategory.singleFunctor _ 0).mapIso e₃
   let α₁ : F.mapDerivedCategory.obj ((DerivedCategory.singleFunctor _ 0).obj G₁) ≅
       (DerivedCategory.singleFunctor _ 0).obj S.X₁ :=
-    (F.mapDerivedCategorySingleFunctor 0).app G₁ ≪≫ (DerivedCategory.singleFunctor _ 0).mapIso e₁
+    (F.mapDerivedCategorySingleFunctor 0).app G₁ ≪≫ β₁
   let α₃ : F.mapDerivedCategory.obj ((DerivedCategory.singleFunctor _ 0).obj G₃) ≅
       (DerivedCategory.singleFunctor _ 0).obj S.X₃ :=
-    (F.mapDerivedCategorySingleFunctor 0).app G₃ ≪≫ (DerivedCategory.singleFunctor _ 0).mapIso e₃
+    (F.mapDerivedCategorySingleFunctor 0).app G₃ ≪≫ β₃
   have hplus : DerivedCategory.TStructure.t.plus
       (((DerivedCategory.singleFunctor _ 0).obj G₁)⟦(1 : ℤ)⟧) :=
     ⟨-1, DerivedCategory.TStructure.t.isGE_shift _ 0 1 (-1)⟩
@@ -210,9 +214,11 @@ theorem etaleOrigin_of_shortExact {X : Scheme.{u}}
   have : C.IsLE 0 := (DerivedCategory.isLE_iff C 0).2 fun i hi ↦
     hC i (DerivedCategory.isZero_of_isLE _ 0 i hi)
   obtain ⟨E, ⟨eE⟩⟩ := DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE C 0
+  let γ : (DerivedCategory.singleFunctor _ 0).obj (F.obj E) ≅
+      F.mapDerivedCategory.obj ((DerivedCategory.singleFunctor _ 0).obj E) :=
+    ((F.mapDerivedCategorySingleFunctor 0).app E).symm
   exact ⟨E, ⟨(DerivedCategory.singleFunctor _ 0).preimageIso
-    (((F.mapDerivedCategorySingleFunctor 0).app E).symm ≪≫
-      F.mapDerivedCategory.mapIso eE.symm ≪≫ e₂)⟩⟩
+    (γ ≪≫ F.mapDerivedCategory.mapIso eE.symm ≪≫ e₂)⟩⟩
 
 variable [Finite Λ] {k : Type u} [Field k] [IsSepClosed k] {X Y : Scheme.{u}} (p : X ⟶ Y)
   [IsProper p] (aX : X ⟶ Spec (.of k)) (aY : Y ⟶ Spec (.of k)) [LocallyOfFiniteType aX]

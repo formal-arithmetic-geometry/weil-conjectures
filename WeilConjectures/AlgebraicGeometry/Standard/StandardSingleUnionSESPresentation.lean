@@ -56,7 +56,7 @@ private lemma cyl_exact (t : A ⟶ B) : (cylRow t).ShortExact := by
       (mappingCone.snd (𝟙 A)).v n n (by omega)
   let s : (mappingCone t).X n ⟶ (cyl t).X n :=
     (mappingCone.snd t).v n n (by omega) ≫ (biprod.inl : B ⟶ cyl t).f n -
-      (mappingCone.fst t).1.v n (n + 1) rfl ≫
+      (mappingCone.fst t).val.v n (n + 1) rfl ≫
         (mappingCone.inl (𝟙 A)).v (n + 1) n (by omega) ≫
           (biprod.inr : mappingCone (𝟙 A) ⟶ cyl t).f n
   apply ShortComplex.Splitting.shortExact

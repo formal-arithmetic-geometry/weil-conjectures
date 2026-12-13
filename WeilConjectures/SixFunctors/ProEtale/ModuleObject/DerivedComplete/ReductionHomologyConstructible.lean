@@ -118,9 +118,9 @@ unit is projective, so that finitely presented `𝔽_E`-modules are finitely pre
 lemma isLocallyFinitelyPresented_comap_padicIntegersToResidueField {X : Scheme.{u}}
     {N : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) (residueFieldRingObj X ℓ E)}
     (hN : IsLocallyFinitelyPresented (residueFieldRingObj X ℓ E) N) :
-    IsLocallyFinitelyPresented (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)
+    IsLocallyFinitelyPresented (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)
       ((Mod.comap (padicIntegersToResidueField X ℓ E)).obj N) := by
-  obtain ⟨ϖ, hϖ⟩ := PadicAlgCl.isPrincipal_maximalIdeal_integers ℓ E.1
+  obtain ⟨ϖ, hϖ⟩ := PadicAlgCl.isPrincipal_maximalIdeal_integers ℓ E.val
   rw [Ideal.submodule_span_eq] at hϖ
   obtain ⟨𝒰, h𝒰⟩ := hN
   choose 𝒱 h𝒱 using fun i ↦ exists_cover_projective_tensorUnit (𝒰.X i)
@@ -132,7 +132,7 @@ lemma isLocallyFinitelyPresented_comap_padicIntegersToResidueField {X : Scheme.{
   have h₂ := h₁.of_iso ((CondensedRing.upperStarComp _ ((𝒱 i.1).f i.2) (𝒰.f i.1)).app N).symm
   have h₃ := Mod.IsFinitelyPresented.comap_of_regularEnd _
     (shortExact_padicIntegersRegularEnd ((𝒱 i.1).X i.2) ℓ E ϖ hϖ) h₂
-  exact h₃.of_iso ((comapUpperStarIso (Profinite.padicIntegersRingObjToResidueField ℓ E.1)
+  exact h₃.of_iso ((comapUpperStarIso (Profinite.padicIntegersRingObjToResidueField ℓ E.val)
     ((𝒱 i.1).f i.2 ≫ 𝒰.f i.1)).app N)
 
 /-- **Restriction of scalars along `𝒪_{E,X} ⟶ 𝔽_{E,X}` preserves constructible module
@@ -140,12 +140,12 @@ objects**: it commutes with the pullbacks to the strata of a stratification. -/
 lemma isConstructibleModuleObject_comap_padicIntegersToResidueField {X : Scheme.{u}}
     {M : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) (residueFieldRingObj X ℓ E)}
     (hM : IsConstructibleModuleObject (residueFieldRingObj X ℓ E) M) :
-    IsConstructibleModuleObject (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)
+    IsConstructibleModuleObject (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)
       ((Mod.comap (padicIntegersToResidueField X ℓ E)).obj M) := by
   obtain ⟨S, hS⟩ := hM
   refine ⟨S, fun a ↦ (isLocallyFinitelyPresented_mapMod_iff _ _ _).2 ?_⟩
   exact IsLocallyFinitelyPresented.of_iso
-    ((comapUpperStarIso (Profinite.padicIntegersRingObjToResidueField ℓ E.1)
+    ((comapUpperStarIso (Profinite.padicIntegersRingObjToResidueField ℓ E.val)
       (S.immersion a)).app M)
     (isLocallyFinitelyPresented_comap_padicIntegersToResidueField
       ((isLocallyFinitelyPresented_mapMod_iff _ _ _).1 (hS a)))
@@ -159,7 +159,7 @@ constructible, so is `K₁`, the same complex regarded as a complex of `𝒪_{E,
 theorem boundedConstructible_comap_padicIntegersToResidueField {X : Scheme.{u}}
     {L : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1}) (residueFieldRingObj X ℓ E))}
     (hL : boundedConstructible (residueFieldRingObj X ℓ E) L) :
-    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)
+    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)
       ((Mod.comap (padicIntegersToResidueField X ℓ E)).mapDerivedCategory.obj L) := by
   exact ⟨Functor.bounded_mapDerivedCategory_obj _ hL.1, fun i ↦
     IsConstructibleModuleObject.of_iso
@@ -173,7 +173,7 @@ is the condensed reading of a bounded constructible étale complex
 (`ProEtale.CondensedRing.boundedConstructible_inverse_obj_of_etale`). -/
 theorem boundedConstructible_derivedExtendScalars_of_derivedReduction {X : Scheme.{u}}
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
     (h₁ : ProEtale.DerivedCategory.boundedConstructible
       (ModuleCat.{u + 1} (ResidueFieldCoeff.{u} ℓ E)) X ((derivedReduction X ℓ E).obj K)) :
     boundedConstructible (residueFieldRingObj X ℓ E)
@@ -194,10 +194,10 @@ lies in the étale-origin `Dᵇc(X, 𝔽_E)`, then `K₁ = 𝔽_{E,X} ⊗ᴸ K`,
 `𝒪_{E,X}`-modules, vanishing outside a bounded range of degrees. -/
 theorem boundedConstructible_comap_derivedExtendScalars_of_derivedReduction {X : Scheme.{u}}
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
     (h₁ : ProEtale.DerivedCategory.boundedConstructible
       (ModuleCat.{u + 1} (ResidueFieldCoeff.{u} ℓ E)) X ((derivedReduction X ℓ E).obj K)) :
-    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)
+    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)
       ((Mod.comap (padicIntegersToResidueField X ℓ E)).mapDerivedCategory.obj
         ((Mod.extendScalars (padicIntegersToResidueField X ℓ E)).leftDerivedFunctor.obj K)) :=
   boundedConstructible_comap_padicIntegersToResidueField

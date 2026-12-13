@@ -138,22 +138,22 @@ theorem Divisor.sub_one_mul_card_idealSheaf_iso [Finite k] [IsProper (C ↘ Spec
     rw [Modules.smul_H_eq_globalSectionsRingHom_smul]
     exact Modules.homObjHZeroAddEquiv_smul _ _
   let T := {E : closedPoints C →₀ ℕ // Nonempty ((Divisor.idealSheaf E).toModules ≅ M)}
-  have hne (v : {v : V // v ≠ 0}) : Φ v.1 ≠ 0 := fun h ↦ v.2 (Φ.map_eq_zero_iff.1 h)
+  have hne (v : {v : V // v ≠ 0}) : Φ v.val ≠ 0 := fun h ↦ v.property (Φ.map_eq_zero_iff.1 h)
   have hinv (v : {v : V // v ≠ 0}) := Modules.Hom.isInvertible_zeroLocus (hne v)
   have hex (v : {v : V // v ≠ 0}) :=
     (Modules.Hom.existsUnique_zeroLocus_eq_idealSheaf (k := k) (hne v)).exists
   choose E hE using hex
   have hET (v : {v : V // v ≠ 0}) : Nonempty ((Divisor.idealSheaf (E v)).toModules ≅ M) := by
-    obtain ⟨κ, -⟩ := (Φ v.1).exists_iso_toModules_zeroLocus (hinv v)
+    obtain ⟨κ, -⟩ := (Φ v.val).exists_iso_toModules_zeroLocus (hinv v)
     exact ⟨eqToIso (by rw [hE v]) ≪≫ κ.symm⟩
   let ε : {v : V // v ≠ 0} → T := fun v ↦ ⟨E v, hET v⟩
   have hεE (v w : {v : V // v ≠ 0}) :
-      ε v = ε w ↔ (Φ v.1).zeroLocus = (Φ w.1).zeroLocus := by
+      ε v = ε w ↔ (Φ v.val).zeroLocus = (Φ w.val).zeroLocus := by
     rw [hE, hE]
     refine ⟨fun h ↦ by rw [show E v = E w from congrArg Subtype.val h], fun h ↦ ?_⟩
     exact Subtype.ext (Divisor.idealSheaf_injective (k := k) h)
   -- two nonzero vectors with the same divisor differ by a nonzero scalar
-  have hfib (v w : {v : V // v ≠ 0}) (h : ε v = ε w) : ∃ a : kˣ, w.1 = (a : k) • v.1 := by
+  have hfib (v w : {v : V // v ≠ 0}) (h : ε v = ε w) : ∃ a : kˣ, w.val = (a : k) • v.val := by
     obtain ⟨c, hc⟩ :=
       Modules.Hom.exists_eq_comp_smulHom_of_zeroLocus_eq (hinv v) ((hεE v w).1 h)
     obtain ⟨a, rfl⟩ :=
@@ -164,9 +164,9 @@ theorem Divisor.sub_one_mul_card_idealSheaf_iso [Finite k] [IsProper (C ↘ Spec
       rw [hc, map_zero, Modules.smulHom_zero, Limits.comp_zero]
     exact ⟨Units.mk0 a ha, Φ.injective (by rw [Units.val_mk0, hΦsmul, ← hc])⟩
   have hsmul (v : {v : V // v ≠ 0}) (a : kˣ) :
-      ε ⟨(a : k) • v.1, smul_ne_zero a.ne_zero v.2⟩ = ε v := by
+      ε ⟨(a : k) • v.val, smul_ne_zero a.ne_zero v.property⟩ = ε v := by
     rw [hεE]
-    change (Φ ((a : k) • v.1)).zeroLocus = _
+    change (Φ ((a : k) • v.val)).zeroLocus = _
     rw [hΦsmul]
     exact Modules.Hom.zeroLocus_comp_smulHom _ (a.isUnit.map _)
   have hsurj : Function.Surjective ε := by
@@ -196,20 +196,21 @@ theorem Divisor.sub_one_mul_card_idealSheaf_iso [Finite k] [IsProper (C ↘ Spec
   have hs (t : T) : ε (s t) = t := Function.surjInv_eq hsurj t
   have hex' (v : {v : V // v ≠ 0}) := hfib (s (ε v)) v (hs (ε v))
   choose a ha using hex'
-  have huniq {x : {v : V // v ≠ 0}} {b b' : kˣ} (h : (b : k) • x.1 = (b' : k) • x.1) :
+  have huniq {x : {v : V // v ≠ 0}} {b b' : kˣ} (h : (b : k) • x.val = (b' : k) • x.val) :
       b = b' :=
-    Units.ext (smul_left_injective k x.2 h)
+    Units.ext (smul_left_injective k x.property h)
   let e : {v : V // v ≠ 0} ≃ T × kˣ :=
     { toFun v := (ε v, a v)
-      invFun p := ⟨(p.2 : k) • (s p.1).1, smul_ne_zero p.2.ne_zero (s p.1).2⟩
+      invFun p := ⟨(p.2 : k) • (s p.1).val, smul_ne_zero p.2.ne_zero (s p.1).property⟩
       left_inv v := Subtype.ext (ha v).symm
       right_inv p := by
         obtain ⟨t, b⟩ := p
-        set w : {v : V // v ≠ 0} := ⟨(b : k) • (s t).1, smul_ne_zero b.ne_zero (s t).2⟩ with hw
+        set w : {v : V // v ≠ 0} := ⟨(b : k) • (s t).val, smul_ne_zero b.ne_zero (s t).property⟩
+            with hw
         have hεw : ε w = t := (hsmul (s t) b).trans (hs t)
         refine Prod.ext hεw ?_
         have h1 := ha w
-        change (b : k) • (s t).1 = (a w : k) • (s (ε w)).1 at h1
+        change (b : k) • (s t).val = (a w : k) • (s (ε w)).val at h1
         rw [hεw] at h1
         exact (huniq h1).symm }
   have hcard := Nat.card_congr e
@@ -260,7 +261,7 @@ variable [SmoothOfRelativeDimension 1 (X ↘ Spec (.of k))] [IsProper (X ↘ Spe
 smooth proper curve over `k`, `dim_k Γ(E, 𝒪_E) = ∑_P n_P [κ(P) : k]`. -/
 theorem Divisor.finrankΓ_subschemeι_idealSheaf (E : closedPoints X →₀ ℕ) :
     ((Divisor.idealSheaf E).subschemeι ≫ X ↘ Spec (.of k)).finrankΓ =
-      E.sum fun P n ↦ n * (X ↘ Spec (.of k)).degreeOver P.1 := by
+      E.sum fun P n ↦ n * (X ↘ Spec (.of k)).degreeOver P.val := by
   induction E using Finsupp.induction_linear with
   | zero =>
     rw [Divisor.idealSheaf_zero, Finsupp.sum_zero_index]
@@ -276,7 +277,7 @@ theorem Divisor.finrankΓ_subschemeι_idealSheaf (E : closedPoints X →₀ ℕ)
       Finsupp.sum_add_index' (fun _ ↦ zero_mul _) fun _ _ _ ↦ add_mul _ _ _]
   | single P n =>
     have hP := isInvertible_vanishingIdeal_of_smoothOfRelativeDimension_one
-      (X ↘ Spec (.of k)) P.2
+      (X ↘ Spec (.of k)) P.property
     rw [Divisor.idealSheaf_single, hP.finrankΓ_subschemeι_pow_comp,
       finrankΓ_subschemeι_vanishingIdeal_singleton, Finsupp.sum_single_index (zero_mul _)]
 

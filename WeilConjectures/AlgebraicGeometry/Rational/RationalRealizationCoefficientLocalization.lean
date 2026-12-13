@@ -54,6 +54,93 @@ namespace AlgebraicGeometry.Scheme
 
 attribute [local irreducible] pbcIntegralDatum pbcRationalCoefficientEquiv
 
+attribute [-instance] WeilConjectures.integralOperationsAbSheafify
+  WeilConjectures.integralOperationsAbLocallyBijective
+  WeilConjectures.integralOperationsSiteSmall
+  WeilConjectures.integralOperationsCommHasDerivedCategory in
+private theorem rationalLocalization_projection
+    (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
+    [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
+    (X : Scheme.{u}) [IsNoetherian X]
+    [Fact (∃ n : ℕ, topologicalKrullDim X ≤ n)]
+    [Fact (∀ x : X, IsUnit (l : X.presheaf.stalk x))] (n : ℕ) :
+    pbcCompletedScalar X (pbcIntegralDatum l E) ≫
+        pbcAdicProjection X (pbcIntegralDatum l E) n =
+      (constantSheaf (ProEt.topology X) CommRingCat.{u + 1}).map
+        (CommRingCat.ofHom (Ideal.Quotient.mk _)) ≫
+          (pbcLevelConstantComparison X (pbcIntegralDatum l E) n).hom := by
+  classical
+  let := coefficientExtensionNormedField l E
+  dsimp only [pbcCompletedScalar, pbcAdicProjection, pbcCompletedComparison]
+  rw [Category.assoc, HasLimit.isoOfNatIso_hom_π]
+  rw [← Category.assoc]
+  exact congrArg (fun f ↦ f ≫ (pbcLevelConstantComparison X (pbcIntegralDatum l E) n).hom)
+    ((adicDatumScalar_exists X
+      { toCompleteCoefficientDatum := (pbcIntegralDatum l E).toCompleteCoefficientDatum
+        quotientFinite := (pbcIntegralDatum l E).quotientFinite }).exists.choose_spec n)
+
+attribute [-instance] WeilConjectures.integralOperationsAbSheafify
+  WeilConjectures.integralOperationsAbLocallyBijective
+  WeilConjectures.integralOperationsSiteSmall
+  WeilConjectures.integralOperationsCommHasDerivedCategory in
+private theorem rationalLocalization_scalar
+    (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
+    [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
+    (X : Scheme.{u}) [IsNoetherian X]
+    [Fact (∃ n : ℕ, topologicalKrullDim X ≤ n)]
+    [Fact (∀ x : X, IsUnit (l : X.presheaf.stalk x))]
+    (R : RationalModuleRealization l E X)
+    (b : PbcIntegralRing l E) (U : X.ProEtᵒᵖ) :
+    let _ := coefficientExtensionNormedField l E
+    R.integralIso.hom.hom.app U ((pbcCompletedScalarSections X (pbcIntegralDatum l E) b).val U) =
+      (show (integralCoefficientSheaf l X E).obj.obj U from
+        ContinuousMap.const U.unop.left b) := by
+  classical
+  let := coefficientExtensionNormedField l E
+  let a := pbcCompletedScalarSections X (pbcIntegralDatum l E)
+  apply ContinuousMap.ext
+  intro x
+  apply ULift.ext
+  obtain ⟨⟨e, he, _⟩, _⟩ := Padic.coefficientExtension_integers_profinite_tower.{u, u} l E
+  apply e.injective
+  apply Subtype.ext
+  funext n
+  rw [he, he]
+  have hp : (pbcAdicProjection X (pbcIntegralDatum l E) n).hom.app U ((a b).val U) =
+      (pbcFunctionScalars X (pbcIntegralDatum l E) n).app U (Ideal.Quotient.mk _ b) := by
+    have hh := congrArg (fun f ↦ f.hom.app U
+      ((toSheafify (ProEt.topology X)
+        ((Functor.const X.ProEtᵒᵖ).obj (CommRingCat.of (PbcIntegralRing l E)))).app U b))
+      (rationalLocalization_projection l E X n)
+    change _ = _ at hh
+    rw [rationalFiniteScalars_constantUnit]
+    have hη := congrArg (fun f ↦ f.app U b)
+      (toSheafify_naturality (ProEt.topology X)
+        ((Functor.const X.ProEtᵒᵖ).map
+          (CommRingCat.ofHom (Ideal.Quotient.mk
+            ((pbcIntegralDatum l E).ideal ^ (n + 1))))))
+    exact hh.trans (congrArg
+      ((pbcLevelConstantComparison X (pbcIntegralDatum l E) n).hom.hom.app U) hη.symm)
+  have hn := R.integral_normalization n U
+    (R.integralIso.hom.hom.app U ((a b).val U)) x
+  have hi : R.integralIso.hom ≫
+      (R.integralIso.inv ≫ pbcAdicProjection X (pbcIntegralDatum l E) n ≫
+        (R.finiteIso n).hom) =
+      pbcAdicProjection X (pbcIntegralDatum l E) n ≫ (R.finiteIso n).hom := by
+    simp only [← Category.assoc, Iso.hom_inv_id, Category.id_comp]
+  have hni := congrArg (fun f ↦ f.hom.app U ((a b).val U)) hi
+  change (R.integralIso.inv ≫ pbcAdicProjection X (pbcIntegralDatum l E) n ≫
+    (R.finiteIso n).hom).hom.app U (R.integralIso.hom.hom.app U ((a b).val U)) =
+    (R.finiteIso n).hom.hom.app U
+      ((pbcAdicProjection X (pbcIntegralDatum l E) n).hom.app U ((a b).val U)) at hni
+  change (finiteContinuousCoefficientValue l E X n U
+    ((R.integralIso.inv ≫ pbcAdicProjection X (pbcIntegralDatum l E) n ≫
+      (R.finiteIso n).hom).hom.app U
+        (R.integralIso.hom.hom.app U ((a b).val U))) x).down = _ at hn
+  erw [hni, hp, R.finite_normalization] at hn
+  exact hn.symm.trans (congrArg ULift.down
+    ((integralCoefficientULift_exists l E n).exists.choose_spec b))
+
 /-- The completed ring localizes to the rational continuous coefficient ring,
 with its specified unit and constant sections. -/
 theorem rationalRealizationCoefficientLocalization
@@ -83,65 +170,11 @@ theorem rationalRealizationCoefficientLocalization
   let B := pbcAdicCompletion X (pbcIntegralDatum l E)
   let a := pbcCompletedScalarSections X (pbcIntegralDatum l E)
   let t := pbcUniformizer l E
-  have hproj (n : ℕ) :
-      pbcCompletedScalar X (pbcIntegralDatum l E) ≫
-          pbcAdicProjection X (pbcIntegralDatum l E) n =
-        (constantSheaf (ProEt.topology X) CommRingCat.{u + 1}).map
-          (CommRingCat.ofHom (Ideal.Quotient.mk _)) ≫
-            (pbcLevelConstantComparison X (pbcIntegralDatum l E) n).hom := by
-    dsimp only [pbcCompletedScalar, pbcAdicProjection, pbcCompletedComparison]
-    rw [Category.assoc, HasLimit.isoOfNatIso_hom_π]
-    rw [← Category.assoc]
-    exact congrArg (fun f ↦ f ≫ (pbcLevelConstantComparison X (pbcIntegralDatum l E) n).hom)
-      ((adicDatumScalar_exists X
-        { toCompleteCoefficientDatum := (pbcIntegralDatum l E).toCompleteCoefficientDatum
-          quotientFinite := (pbcIntegralDatum l E).quotientFinite }).exists.choose_spec n)
   have hscalar (b : PbcIntegralRing l E) (U : X.ProEtᵒᵖ) :
       R.integralIso.hom.hom.app U ((a b).val U) =
         (show (integralCoefficientSheaf l X E).obj.obj U from
-          ContinuousMap.const U.unop.left b) := by
-    apply ContinuousMap.ext
-    intro x
-    apply ULift.ext
-    obtain ⟨⟨e, he, _⟩, _⟩ := Padic.coefficientExtension_integers_profinite_tower.{u, u} l E
-    apply e.injective
-    apply Subtype.ext
-    funext n
-    rw [he, he]
-    have hp : (pbcAdicProjection X (pbcIntegralDatum l E) n).hom.app U ((a b).val U) =
-        (pbcFunctionScalars X (pbcIntegralDatum l E) n).app U (Ideal.Quotient.mk _ b) := by
-      have hh := congrArg (fun f ↦ f.hom.app U
-        ((toSheafify (ProEt.topology X)
-          ((Functor.const X.ProEtᵒᵖ).obj (CommRingCat.of (PbcIntegralRing l E)))).app U b))
-        (hproj n)
-      change _ = _ at hh
-      rw [rationalFiniteScalars_constantUnit]
-      have hη := congrArg (fun f ↦ f.app U b)
-        (toSheafify_naturality (ProEt.topology X)
-          ((Functor.const X.ProEtᵒᵖ).map
-            (CommRingCat.ofHom (Ideal.Quotient.mk
-              ((pbcIntegralDatum l E).ideal ^ (n + 1))))))
-      exact hh.trans (congrArg
-        ((pbcLevelConstantComparison X (pbcIntegralDatum l E) n).hom.hom.app U) hη.symm)
-    have hn := R.integral_normalization n U
-      (R.integralIso.hom.hom.app U ((a b).val U)) x
-    have hi : R.integralIso.hom ≫
-        (R.integralIso.inv ≫ pbcAdicProjection X (pbcIntegralDatum l E) n ≫
-          (R.finiteIso n).hom) =
-        pbcAdicProjection X (pbcIntegralDatum l E) n ≫ (R.finiteIso n).hom := by
-      simp only [← Category.assoc, Iso.hom_inv_id, Category.id_comp]
-    have hni := congrArg (fun f ↦ f.hom.app U ((a b).val U)) hi
-    change (R.integralIso.inv ≫ pbcAdicProjection X (pbcIntegralDatum l E) n ≫
-      (R.finiteIso n).hom).hom.app U (R.integralIso.hom.hom.app U ((a b).val U)) =
-      (R.finiteIso n).hom.hom.app U
-        ((pbcAdicProjection X (pbcIntegralDatum l E) n).hom.app U ((a b).val U)) at hni
-    change (finiteContinuousCoefficientValue l E X n U
-      ((R.integralIso.inv ≫ pbcAdicProjection X (pbcIntegralDatum l E) n ≫
-        (R.finiteIso n).hom).hom.app U
-          (R.integralIso.hom.hom.app U ((a b).val U))) x).down = _ at hn
-    erw [hni, hp, R.finite_normalization] at hn
-    exact hn.symm.trans (congrArg ULift.down
-      ((integralCoefficientULift_exists l E n).exists.choose_spec b))
+          ContinuousMap.const U.unop.left b) :=
+    rationalLocalization_scalar l E X R b U
   let P := ringedLocalizationRingPresheafOfUniverses.{u + 1, u + 1, u} B (a t)
   let Q := localizedContinuousMapPresheaf X (PbcIntegralRing l E) t
   let e (U : X.ProEtᵒᵖ) : B.obj.obj U ≃+* C(U.unop.left, PbcIntegralRing l E) :=

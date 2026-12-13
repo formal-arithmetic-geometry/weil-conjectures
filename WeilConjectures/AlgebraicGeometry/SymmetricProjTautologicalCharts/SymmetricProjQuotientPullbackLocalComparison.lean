@@ -102,7 +102,7 @@ private theorem exists_common_lifted_frame {T : Scheme.{u}} {M P Q : T.Modules}
       IsFreeGenerator (q.app U m) ∧ IsFreeGenerator (q'.app U m) := by
   obtain ⟨U, hxU, _, s, hs⟩ := exists_isFreeGenerator P (x := x) (W := ⊤) trivial
   obtain ⟨V, hxV, hVU, t, ht⟩ := exists_isFreeGenerator Q hxU
-  obtain ⟨W, hWV, hxW, m, hm⟩ := local_lift q V.1
+  obtain ⟨W, hWV, hxW, m, hm⟩ := local_lift q V.val
     (P.presheaf.map (homOfLE hVU).op s) x hxV
   obtain ⟨Z, hZW, hxZ, n, hn⟩ := local_lift q' W
     (Q.presheaf.map (homOfLE hWV).op t) x hxW
@@ -235,12 +235,12 @@ theorem exists_normalized_pullback_frame_atlas
       ((Scheme.Modules.tensorPullback g).obj E))
     (b : Scheme.GradedAlgebraData.PullbackData g (SymmetricAlgebraSheaf.gradedAlgebraData E)
       (SymmetricAlgebraSheaf.gradedAlgebraData ((Scheme.Modules.tensorPullback g).obj E)))
-    (hb : ∀ (U : S.affineOpens) (W : X.affineOpens) (h : W.1 ≤ g ⁻¹ᵁ U.1)
-      (m : E.val.obj (op U.1)),
-      b.map h (SymmetricAlgebra.ι Γ(S, U.1) _ m) =
-        SymmetricAlgebra.ι Γ(X, W.1) _
+    (hb : ∀ (U : S.affineOpens) (W : X.affineOpens) (h : W.val ≤ g ⁻¹ᵁ U.val)
+      (m : E.val.obj (op U.val)),
+      b.map h (SymmetricAlgebra.ι Γ(S, U.val) _ m) =
+        SymmetricAlgebra.ι Γ(X, W.val) _
           (((Scheme.Modules.tensorPullback g).obj E).presheaf.map (homOfLE h).op
-            (Scheme.Modules.tensorPullbackSection g E U.1 m)))
+            (Scheme.Modules.tensorPullbackSection g E U.val m)))
     (e : (Scheme.Modules.tensorPullback
         (b.relProjComparison ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom)).obj E =
       (Scheme.Modules.tensorPullback

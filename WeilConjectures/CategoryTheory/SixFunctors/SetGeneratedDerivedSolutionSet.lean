@@ -98,6 +98,7 @@ theorem setGeneratedDerived_cohomological_solutionSet
       ∀ (Z : Q.FullSubcategory) (z : H.obj (op Z)), ∃ (i : I) (f : Z ⟶ B i),
         H.map f.op (b i) = z := by
   have : HasCoproducts.{v} (DerivedCategory A) := derived_hasCoproducts
+  have : HasCoproducts.{v} Q.FullSubcategory := .mk fun _ ↦ inferInstance
   obtain ⟨J, S, hshift, hrep, hperfect⟩ :=
     setGeneratedDerived_exists_perfectFamily P Q hP hminimal
   have hzero := solutionSet_generators_detect_zero P Q hminimal S hshift hrep

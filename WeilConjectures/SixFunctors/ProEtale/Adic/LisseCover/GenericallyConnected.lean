@@ -147,7 +147,7 @@ lemma exists_isOpen_specializes_of_isDomain_stalk (X : Scheme.{u}) [IsLocallyNoe
   let O : X.Opens := ⟨connectedComponent x, isOpen_connectedComponent⟩
   have : ConnectedSpace O := Subtype.connectedSpace isConnected_connectedComponent
   have : IrreducibleSpace O.toScheme := irreducibleSpace_of_isDomain_stalk O fun y ↦
-    have := h y.1
+    have := h y.val
     MulEquiv.isDomain _ (O.stalkIso y).commRingCatIsoToRingEquiv.toMulEquiv
   refine ⟨O, O.ι.base (genericPoint O.toScheme), O.isOpen, mem_connectedComponent, ?_⟩
   intro y hy
@@ -326,12 +326,12 @@ theorem exists_isGenericallyConnected_cover_of_isIntegrallyClosed_stalk {Y V : S
     rw [IsAffineOpen.SpecMap_appLE_fromSpec f (hU x) (hVx x) (hle x)]
   have hflat (x : V) : Flat (Spec.map (g x)) ∧ Surjective (Spec.map (g x)) :=
     (flat_and_surjective_SpecMap_iff _).2 (hg₂ x)
-  let W := ∐ fun x : t ↦ Spec (T x.1)
-  let j : W ⟶ V := Sigma.desc fun x : t ↦ π x.1
-  have hιj (x : t) : Sigma.ι (fun x : t ↦ Spec (T x.1)) x ≫ j = π x.1 := Sigma.ι_comp_desc _ _
+  let W := ∐ fun x : t ↦ Spec (T x.val)
+  let j : W ⟶ V := Sigma.desc fun x : t ↦ π x.val
+  have hιj (x : t) : Sigma.ι (fun x : t ↦ Spec (T x.val)) x ≫ j = π x.val := Sigma.ι_comp_desc _ _
   refine ⟨W, j, inferInstance, ?_, fun v ↦ ?_, fun E hE ↦ ?_, fun w ↦ ?_⟩
-  · have (x : t) : Flat (π x.1) := by
-      have := (hflat x.1).1
+  · have (x : t) : Flat (π x.val) := by
+      have := (hflat x.val).1
       infer_instance
     infer_instance
   · obtain ⟨x, hxt, hx⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ v))
@@ -340,7 +340,7 @@ theorem exists_isGenericallyConnected_cover_of_isIntegrallyClosed_stalk {Y V : S
       exact hx
     have := (hflat x).2
     obtain ⟨q, rfl⟩ := (Spec.map (g x)).surjective p
-    refine ⟨(Sigma.ι (fun x : t ↦ Spec (T x.1)) ⟨x, hxt⟩).base q, ?_⟩
+    refine ⟨(Sigma.ι (fun x : t ↦ Spec (T x.val)) ⟨x, hxt⟩).base q, ?_⟩
     rw [← Scheme.Hom.comp_apply, hιj, ← hp, Scheme.Hom.comp_apply]
   · have hcov : E = ⋃ x ∈ t, (hVx x).fromSpec.base '' ((hVx x).fromSpec.base ⁻¹' E) := by
       ext v
@@ -355,15 +355,15 @@ theorem exists_isGenericallyConnected_cover_of_isIntegrallyClosed_stalk {Y V : S
     have := (hflat x).2
     refine (Flat.isQuotientMap_of_surjective (Spec.map (g x))).isOpen_preimage.mp ?_
     have h₁ : (π x).base ⁻¹' E =
-        (Sigma.ι (fun x : t ↦ Spec (T x.1)) ⟨x, hxt⟩).base ⁻¹' (j.base ⁻¹' E) := by
+        (Sigma.ι (fun x : t ↦ Spec (T x.val)) ⟨x, hxt⟩).base ⁻¹' (j.base ⁻¹' E) := by
       rw [← Set.preimage_comp, ← TopCat.coe_comp, ← Scheme.Hom.comp_base, hιj]
-    have h₂ := hE.preimage (Sigma.ι (fun x : t ↦ Spec (T x.1)) ⟨x, hxt⟩).base.hom.continuous
+    have h₂ := hE.preimage (Sigma.ι (fun x : t ↦ Spec (T x.val)) ⟨x, hxt⟩).base.hom.continuous
     rw [← h₁] at h₂
     rwa [Scheme.Hom.comp_base, TopCat.coe_comp, Set.preimage_comp] at h₂
-  · obtain ⟨⟨x, q⟩, rfl⟩ := (sigmaMk fun x : t ↦ Spec (T x.1)).surjective w
+  · obtain ⟨⟨x, q⟩, rfl⟩ := (sigmaMk fun x : t ↦ Spec (T x.val)).surjective w
     rw [sigmaMk_mk]
     refine IsGenericallyConnectedAt.of_openImmersion _ _ ?_
-    have : Sigma.ι (fun x : t ↦ Spec (T x.1)) x ≫ j ≫ f =
+    have : Sigma.ι (fun x : t ↦ Spec (T x.val)) x ≫ j ≫ f =
         Spec.map (f.appLE (U x) (Vx x) (hle x) ≫ g x) ≫ (hU x).fromSpec := by
       rw [reassoc_of% hιj, hπf]
     rw [this]

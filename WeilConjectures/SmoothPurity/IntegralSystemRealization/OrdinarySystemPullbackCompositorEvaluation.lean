@@ -196,14 +196,12 @@ attribute [local irreducible] constantSheaf presheafToSheaf Functor.leftAdjoint
 
 attribute [local irreducible] directEvaluation
 
-attribute [local implicit_reducible] coefficientSequenceEvaluation
-  pullbackTensorSequenceDirect pullbackTensorSequenceBase coefficientProEtaleModuleDirectImage
-  proEtaleConstantModuleDirectImage integralCoefficientSheaf integralCoefficientCommRingSheaf
-  Functor.sheafPushforwardContinuous Prod.sectR SheafOfModules.pushforward
-  PresheafOfModules.pushforward PresheafOfModules.pushforward₀
+attribute [local implicit_reducible] coefficientSequenceEvaluation pullbackTensorSequenceDirect
+  pullbackTensorSequenceBase coefficientProEtaleModuleDirectImage proEtaleConstantModuleDirectImage
+  integralCoefficientSheaf integralCoefficientCommRingSheaf Functor.sheafPushforwardContinuous
+  SheafOfModules.pushforward PresheafOfModules.pushforward PresheafOfModules.pushforward₀
   PresheafOfModules.pushforward₀Obj PresheafOfModules.restrictScalars
-  PresheafOfModules.restrictScalarsObj ModuleCat.restrictScalars
-  ModuleCat.RestrictScalars.obj'
+  PresheafOfModules.restrictScalarsObj ModuleCat.restrictScalars ModuleCat.RestrictScalars.obj'
 attribute [local irreducible] pullbackTensorSequenceRing coefficientProEtaleDirectRingMap
   proEtaleConstantDirectImageMap
 

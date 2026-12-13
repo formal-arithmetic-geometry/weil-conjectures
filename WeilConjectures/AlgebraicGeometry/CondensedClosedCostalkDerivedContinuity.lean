@@ -214,7 +214,7 @@ private noncomputable def canonicalContinuityIsColimit
     have := hD s
     exact inferInstanceAs (IsIso ((D.obj s).πTruncGE a))
   have : IsIso π := NatIso.isIso_of_isIso_app π
-  exact (IsColimit.precomposeHomEquiv (asIso π) (colimit.cocone _)).2
+  exact (IsColimit.precomposeHomEquiv (asIso π) (colimit.cocone _)).invFun
     (colimit.isColimit _)
 
 private theorem comparison_of_colimitCocone

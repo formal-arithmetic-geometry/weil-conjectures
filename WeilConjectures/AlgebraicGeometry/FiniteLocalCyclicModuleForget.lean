@@ -99,27 +99,27 @@ theorem finite_local_cyclic_module_forget_iff {Y : Scheme.{u}}
     obtain ⟨d₀⟩ := hlocal.nonempty_locallyConstantDatum
     let 𝒰 : Cover.{u} etalePrecoverage Y :=
       { I₀ := { i : d₀.cover.I₀ // Nonempty (d₀.cover.X i) }
-        X i := d₀.cover.X i.1
-        f i := d₀.cover.f i.1
+        X i := d₀.cover.X i.val
+        f i := d₀.cover.f i.val
         mem₀ := by
           refine (presieve₀_mem_precoverage_iff _).mpr
-            ⟨fun x ↦ ?_, fun i ↦ d₀.cover.map_prop i.1⟩
+            ⟨fun x ↦ ?_, fun i ↦ d₀.cover.map_prop i.val⟩
           obtain ⟨i, y, hy⟩ := d₀.cover.exists_eq x
           exact ⟨⟨i, ⟨y⟩⟩, y, hy⟩ }
     have hconstant (i : 𝒰.I₀) : (M.over (𝒰.etalePrecoverageToEtale i)).IsConstant
         (Y.smallEtaleTopology.over (𝒰.etalePrecoverageToEtale i)) := by
       apply cyclic_module_isConstant_of_forget n
-      exact d₀.isConstant i.1
+      exact d₀.isConstant i.val
     let d : LocallyConstantDatum M := ⟨𝒰, hconstant⟩
     refine ⟨d, fun i ↦ ?_⟩
     have := hconstant i
     obtain ⟨E, ⟨e⟩⟩ :=
       (M.over (𝒰.etalePrecoverageToEtale i)).mem_essImage_of_isConstant
     let U := 𝒰.etalePrecoverageToEtale i
-    have : Nonempty U.left := i.2
+    have : Nonempty U.left := i.property
     let x : U.left := Classical.arbitrary _
     let Ω := AlgebraicClosure (U.left.residueField x)
-    let s : Spec (.of Ω) ⟶ U.left := (SpecToEquivOfField Ω _).2
+    let s : Spec (.of Ω) ⟶ U.left := (SpecToEquivOfField Ω _).invFun
       ⟨x, CommRingCat.ofHom (algebraMap (U.left.residueField x) Ω)⟩
     let eStalk := abelianConstantValueStalkIso G U (V.obj E)
       (forgetConstantValueIso n M U E e.symm) s

@@ -42,7 +42,7 @@ attribute [local irreducible]
 
 set_option backward.defeqAttrib.useBackward true
 attribute [local implicit_reducible] CategoryTheory.uniformProd CategoryTheory.prod'
-  CategoryTheory.Prod.sectL CategoryTheory.Prod.sectR CoefficientClosedStructure.tensor
+  CoefficientClosedStructure.tensor
 
 private def parameterMap {C : Type v} [Category.{w} C]
     (T : C × C ⥤ C) {K K' : C} (f : K ⟶ K') :

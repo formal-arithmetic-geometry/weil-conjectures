@@ -133,7 +133,7 @@ noncomputable def abelianHigherDirectImageClass {S Y : Scheme.{v}} (h : Y ⟶ S)
       (abelianComparisonShift h p F).hom).hom.app (op U)).hom
     (((toSheafify S.smallEtaleTopology
       (uliftYoneda.{v + 1}.obj U ⋙ AddCommGrpCat.free)).app (op U)).hom
-        (FreeAbelianGroup.of (ULift.up (𝟙 U))))
+        (FreeAddCommGroup.of (ULift.up (𝟙 U))))
 
 /-- The explicit class map commutes with pullback of a raw class and the canonical
 higher-direct-image transition (Stacks, Tags 03Q8 and 09Z1). -/
@@ -234,7 +234,7 @@ theorem abelianHigherDirectImageClass_pullback {S Y Y' : Scheme.{v}}
       ((DerivedCategory.Plus.singleFunctor _ 0).map φ))
   let e := (((toSheafify S.smallEtaleTopology
     (uliftYoneda.{v + 1}.obj U ⋙ AddCommGrpCat.free)).app (op U)).hom
-      (FreeAbelianGroup.of (ULift.up (𝟙 U))))
+      (FreeAddCommGroup.of (ULift.up (𝟙 U))))
   rw [ht] at hm
   have he := eval_sheaf_composition _ _ _ hm (op U) e
   exact he

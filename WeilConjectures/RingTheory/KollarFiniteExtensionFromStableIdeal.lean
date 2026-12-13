@@ -96,8 +96,8 @@ theorem kollar_finite_extension_of_stable_ideal (R : Type u)
   have hN : N.FG := Submodule.FG.map _ ((maximalIdeal R).fg_of_isNoetherianRing)
   have : Module.Finite R N := Module.Finite.of_fg hN
   let f : S₀ →ₗ[R] N :=
-    { toFun := fun z ↦ ⟨i x * z.1, by
-        obtain ⟨b, hb, heq⟩ := z.2 x hx
+    { toFun := fun z ↦ ⟨i x * z.val, by
+        obtain ⟨b, hb, heq⟩ := z.property x hx
         exact ⟨b, hb, by simpa [mul_comm] using heq.symm⟩⟩
       map_add' := by intro z w; apply Subtype.ext; simp [mul_add]
       map_smul' := by
@@ -107,7 +107,7 @@ theorem kollar_finite_extension_of_stable_ideal (R : Type u)
   have hf : Function.Injective f := by
     intro z w h
     apply Subtype.ext
-    have h' : i x * z.1 = i x * w.1 := congrArg Subtype.val h
+    have h' : i x * z.val = i x * w.val := congrArg Subtype.val h
     have hu : IsUnit (i x) := IsLocalization.map_units L ⟨x, Submonoid.mem_powers x⟩
     exact hu.mul_left_cancel h'
   have : Module.Finite R S₀ := Module.Finite.of_injective f hf
@@ -131,9 +131,9 @@ theorem kollar_finite_extension_of_stable_ideal (R : Type u)
   let φ : R →+* S := eRing.symm.toRingHom.comp (algebraMap R S₀)
   let := φ.toAlgebra
   let : Module R S := φ.toAlgebra.toModule
+  let : SMul R S := φ.toAlgebra.toSMul
   let e : S ≃ₐ[R] S₀ :=
-    { __ := eRing
-      commutes' := by intro r; exact eRing.apply_symm_apply _ }
+    .ofCommutes eRing fun _ ↦ eRing.apply_symm_apply _
   have : Nontrivial S₀ := Function.Injective.nontrivial hinj₀
   have : Nontrivial S := e.toEquiv.nontrivial
   have : Module.Finite R S := Module.Finite.equiv e.symm.toLinearEquiv
@@ -149,7 +149,7 @@ theorem kollar_finite_extension_of_stable_ideal (R : Type u)
         exact ⟨a + b, Ideal.add_mem _ ha hb, map_add φ a b⟩
       smul_mem' := by
         rintro z w ⟨a, ha, rfl⟩
-        obtain ⟨b, hb, heq⟩ := (e z).2 a ha
+        obtain ⟨b, hb, heq⟩ := (e z).property a ha
         refine ⟨b, hb, ?_⟩
         apply e.injective
         apply Subtype.ext
@@ -172,8 +172,8 @@ theorem kollar_finite_extension_of_stable_ideal (R : Type u)
     exact ⟨a, ha⟩
   · rintro ⟨z, hz⟩
     have hzero := (hz x).mpr hx
-    have hzero' : i x * (e z).1 = 0 := by
-      simpa [φ, e, eRing] using congrArg (fun w ↦ (e w).1) hzero
+    have hzero' : i x * (e z).val = 0 := by
+      simpa [φ, e, eRing] using congrArg (fun w ↦ (e w).val) hzero
     have hz0 : z = 0 := by
       apply e.injective
       apply Subtype.ext

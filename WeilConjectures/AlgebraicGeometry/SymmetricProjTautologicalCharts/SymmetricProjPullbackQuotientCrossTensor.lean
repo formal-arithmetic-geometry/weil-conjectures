@@ -41,27 +41,27 @@ open Scheme.Modules CategoryTheory.MonoidalCategory
 private theorem cross_tensor_affine {S T : Scheme.{u}} (h : T ⟶ S)
     (E : S.Modules) [E.IsQuasicoherent] {P Q : T.Modules}
     (q : (tensorPullback h).obj E ⟶ P) (q' : (tensorPullback h).obj E ⟶ Q)
-    (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-    (hpure : ∀ m n : Γ(E, U.1),
+    (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+    (hpure : ∀ m n : Γ(E, U.val),
       let m' := ((tensorPullback h).obj E).presheaf.map (homOfLE hWU).op
-        (tensorPullbackSection h E U.1 m)
+        (tensorPullbackSection h E U.val m)
       let n' := ((tensorPullback h).obj E).presheaf.map (homOfLE hWU).op
-        (tensorPullbackSection h E U.1 n)
-      tmulSection (q.app W.1 m') (q'.app W.1 n') =
-        tmulSection (q.app W.1 n') (q'.app W.1 m')) :
-    ∀ m n : Γ((tensorPullback h).obj E, W.1),
-      tmulSection (q.app W.1 m) (q'.app W.1 n) =
-        tmulSection (q.app W.1 n) (q'.app W.1 m) := by
+        (tensorPullbackSection h E U.val n)
+      tmulSection (q.app W.val m') (q'.app W.val n') =
+        tmulSection (q.app W.val n') (q'.app W.val m')) :
+    ∀ m n : Γ((tensorPullback h).obj E, W.val),
+      tmulSection (q.app W.val m) (q'.app W.val n) =
+        tmulSection (q.app W.val n) (q'.app W.val m) := by
   classical
-  let : Algebra Γ(S, U.1) Γ(T, W.1) := (h.appLE U.1 W.1 hWU).hom.toAlgebra
-  let : ∀ G : S.Modules, Module Γ(S, U.1) Γ((tensorPullback h).obj G, W.1) :=
-    fun G ↦ Module.compHom _ (h.appLE U.1 W.1 hWU).hom
+  let : Algebra Γ(S, U.val) Γ(T, W.val) := (h.appLE U.val W.val hWU).hom.toAlgebra
+  let : ∀ G : S.Modules, Module Γ(S, U.val) Γ((tensorPullback h).obj G, W.val) :=
+    fun G ↦ Module.compHom _ (h.appLE U.val W.val hWU).hom
   obtain ⟨c, hc, _, hp, _⟩ := exists_tensorPullback_affine_sections h U W hWU
-  have hunit (m : Γ(E, U.1)) :
+  have hunit (m : Γ(E, U.val)) :
       (((Classical.choose (exists_tensorPullbackAdjunction h)).unit.app E).val.app
-        (op U.1) m) = tensorPullbackSection h E U.1 m := by
+        (op U.val) m) = tensorPullbackSection h E U.val m := by
     unfold tensorPullbackSection
-    exact Classical.choose_spec (exists_tensorPullbackAdjunction h) E (op U.1) m
+    exact Classical.choose_spec (exists_tensorPullbackAdjunction h) E (op U.val) m
   intro m n
   obtain ⟨a, rfl⟩ := (hc E inferInstance).surjective m
   obtain ⟨b, rfl⟩ := (hc E inferInstance).surjective n
@@ -80,14 +80,14 @@ private theorem cross_tensor_affine {S T : Scheme.{u}} (h : T ⟶ S)
 private theorem cross_tensor_of_pulled_generators {S T : Scheme.{u}} (h : T ⟶ S)
     (E : S.Modules) [E.IsQuasicoherent] {P Q : T.Modules}
     (q : (tensorPullback h).obj E ⟶ P) (q' : (tensorPullback h).obj E ⟶ Q)
-    (hpure : ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-      (m n : Γ(E, U.1)),
+    (hpure : ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+      (m n : Γ(E, U.val)),
       let m' := ((tensorPullback h).obj E).presheaf.map (homOfLE hWU).op
-        (tensorPullbackSection h E U.1 m)
+        (tensorPullbackSection h E U.val m)
       let n' := ((tensorPullback h).obj E).presheaf.map (homOfLE hWU).op
-        (tensorPullbackSection h E U.1 n)
-      tmulSection (q.app W.1 m') (q'.app W.1 n') =
-        tmulSection (q.app W.1 n') (q'.app W.1 m')) :
+        (tensorPullbackSection h E U.val n)
+      tmulSection (q.app W.val m') (q'.app W.val n') =
+        tmulSection (q.app W.val n') (q'.app W.val m')) :
     ∀ (V : T.Opens) (m n : Γ((tensorPullback h).obj E, V)),
       tmulSection (q.app V m) (q'.app V n) =
         tmulSection (q.app V n) (q'.app V m) := by
@@ -98,7 +98,7 @@ private theorem cross_tensor_of_pulled_generators {S T : Scheme.{u}} (h : T ⟶ 
     (x := h x) (U := ⊤) trivial
   let U : S.affineOpens := ⟨U₀, hU₀⟩
   obtain ⟨W, hW, hxW, hWV⟩ := exists_isAffineOpen_mem_and_subset
-    (x := x) (U := V ⊓ h ⁻¹ᵁ U.1) ⟨hx, hxU⟩
+    (x := x) (U := V ⊓ h ⁻¹ᵁ U.val) ⟨hx, hxU⟩
   refine ⟨W, hWV.trans inf_le_left, hxW, ?_⟩
   rw [tmulSection_map, tmulSection_map, ← Hom.app_presheaf_map,
     ← Hom.app_presheaf_map, ← Hom.app_presheaf_map, ← Hom.app_presheaf_map]
@@ -114,12 +114,12 @@ theorem normalized_pullback_cross_tensor
       ((Scheme.Modules.tensorPullback g).obj E))
     (b : Scheme.GradedAlgebraData.PullbackData g (SymmetricAlgebraSheaf.gradedAlgebraData E)
       (SymmetricAlgebraSheaf.gradedAlgebraData ((Scheme.Modules.tensorPullback g).obj E)))
-    (hb : ∀ (U : S.affineOpens) (W : X.affineOpens) (h : W.1 ≤ g ⁻¹ᵁ U.1)
-      (m : E.val.obj (op U.1)),
-      b.map h (SymmetricAlgebra.ι Γ(S, U.1) _ m) =
-        SymmetricAlgebra.ι Γ(X, W.1) _
+    (hb : ∀ (U : S.affineOpens) (W : X.affineOpens) (h : W.val ≤ g ⁻¹ᵁ U.val)
+      (m : E.val.obj (op U.val)),
+      b.map h (SymmetricAlgebra.ι Γ(S, U.val) _ m) =
+        SymmetricAlgebra.ι Γ(X, W.val) _
           (((Scheme.Modules.tensorPullback g).obj E).presheaf.map (homOfLE h).op
-            (Scheme.Modules.tensorPullbackSection g E U.1 m)))
+            (Scheme.Modules.tensorPullbackSection g E U.val m)))
     (e : (Scheme.Modules.tensorPullback
         (b.relProjComparison ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom)).obj E =
       (Scheme.Modules.tensorPullback

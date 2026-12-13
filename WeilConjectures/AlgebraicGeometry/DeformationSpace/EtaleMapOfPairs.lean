@@ -66,8 +66,8 @@ include he in
 /-- The compatibility `e^* I_s ⊆ I_{s'}` of the ideals of the sections, which induces the
 morphisms of deformation spaces and of normal cones along `e`. -/
 lemma map_siteIdeal_ker_le_of_isPullback [IsClosedImmersion s]
-    ⦃U' : V'.AffineZariskiSite⦄ ⦃U : V.AffineZariskiSite⦄ (hU : U'.1 ≤ e ⁻¹ᵁ U.1) :
-    (s.ker.siteIdeal U).map (e.appLE U.1 U'.1 hU).hom ≤ s'.ker.siteIdeal U' := by
+    ⦃U' : V'.AffineZariskiSite⦄ ⦃U : V.AffineZariskiSite⦄ (hU : U'.val ≤ e ⁻¹ᵁ U.val) :
+    (s.ker.siteIdeal U).map (e.appLE U.val U'.val hU).hom ≤ s'.ker.siteIdeal U' := by
   rw [ker_eq_comap_of_isPullback s e s' he]
   exact IdealSheafData.map_siteIdeal_le_comap e s.ker hU
 
@@ -108,8 +108,8 @@ lemma _root_.AlgebraicGeometry.AffineSpace.isPullback_zeroSection_map {X X' : Sc
 `N_I X ×_X X'`. -/
 theorem _root_.AlgebraicGeometry.Scheme.IdealSheafData.isPullback_normalConeMap_of_flat
     {X X' : Scheme.{u}} (h : X' ⟶ X) (I : X.IdealSheafData) (J : X'.IdealSheafData)
-    (hJ : ∀ ⦃U' : X'.AffineZariskiSite⦄ ⦃U : X.AffineZariskiSite⦄ (hU : U'.1 ≤ h ⁻¹ᵁ U.1),
-      (I.siteIdeal U).map (h.appLE U.1 U'.1 hU).hom ≤ J.siteIdeal U')
+    (hJ : ∀ ⦃U' : X'.AffineZariskiSite⦄ ⦃U : X.AffineZariskiSite⦄ (hU : U'.val ≤ h ⁻¹ᵁ U.val),
+      (I.siteIdeal U).map (h.appLE U.val U'.val hU).hom ≤ J.siteIdeal U')
     [Flat h] (hJI : J = I.comap h) :
     IsPullback (IdealSheafData.normalConeMap h I J hJ)
       (relativeGluingData J.coequifibered_toNormalConePresheaf).toBase

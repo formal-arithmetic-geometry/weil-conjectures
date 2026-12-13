@@ -106,9 +106,9 @@ theorem integral_frobenius_factors :
     ∀ P : Fin (2 * d + 1) → Polynomial ℤ,
       (∀ i : Fin (2 * d + 1), IsIntegralFrobeniusFactor k₀ X (i : ℕ) (P i)) →
       (X ↘ Spec (CommRingCat.of k₀)).zetaSeries *
-          ∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.1),
+          ∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.val),
             ((P i).map (Int.castRingHom ℚ) : PowerSeries ℚ) =
-        ∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.1),
+        ∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.val),
           ((P i).map (Int.castRingHom ℚ) : PowerSeries ℚ) :=
   ⟨fun _ hi ↦ existsUnique_isIntegralFrobeniusFactor k₀ X d hi,
     fun _ hP ↦ zetaSeries_mul_prod_even_eq_prod_odd_of_isIntegralFrobeniusFactor k₀ X d hP⟩

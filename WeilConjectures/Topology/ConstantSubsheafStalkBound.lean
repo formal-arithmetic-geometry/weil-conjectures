@@ -106,7 +106,7 @@ private theorem constantSubsheaf_section_locallyConstant (X : TopCat.{u}) (A : A
   obtain ⟨V, hVU, ⟨a, ha⟩, hxV⟩ :=
     (TopCat.Presheaf.isLocallySurjective_iff η).mp hsurj U t x.val x.property
   change η.app (op V) a = F.obj.map (homOfLE hVU).op t at ha
-  refine ⟨{y : U | y.val ∈ V}, V.isOpen.preimage continuous_subtype_val, hxV, ?_⟩
+  refine ⟨{y : U | y.val ∈ V}, V.isOpen.preimage continuous_subtypeVal, hxV, ?_⟩
   have hvalue (y : U) (hy : y.val ∈ V) :
       (e y.val).hom (TopCat.Presheaf.germ F.obj U y.val y.property t) = a := by
     have hger := TopCat.Presheaf.germ_res_apply F.obj (homOfLE hVU) y.val hy t
@@ -136,7 +136,7 @@ private theorem constantSubsheaf_range_integer_bound (M : AddCommGrpCat.{u})
       exact AddSubgroup.mem_zmultiples_iff.mpr ⟨n, by simpa using congrArg Subtype.val hn⟩
     · intro hx
       obtain ⟨n, rfl⟩ := AddSubgroup.mem_zmultiples_iff.mp hx
-      exact H.zsmul_mem k.2 n
+      exact H.zsmul_mem k.property n
   have hrange : Set.range (fun t : M ↦ h t) =
       Set.range (fun z : ULift.{u} ℤ ↦ ((k : ℤ).natAbs : ℤ) • z) := by
     ext z

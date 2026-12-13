@@ -154,8 +154,8 @@ private theorem mem_stalkIdeal_iff {X : Scheme.{u}} (J : X.IdealSheafData) (x : 
         U x hx r) = X.presheaf.germ U x hx r) (r : X.presheaf.stalk x) :
     r ∈ LinearMap.range
       ((RingedSpace.moduleStalkFunctor X.toRingedSpace x).map J.toModulesι ≫ e.hom).hom ↔
-      ∃ (U : X.affineOpens) (hx : x ∈ U.1) (a : Γ(X, U.1)),
-        a ∈ J.ideal U ∧ X.presheaf.germ U.1 x hx a = r := by
+      ∃ (U : X.affineOpens) (hx : x ∈ U.val) (a : Γ(X, U.val)),
+        a ∈ J.ideal U ∧ X.presheaf.germ U.val x hx a = r := by
   constructor
   · rintro ⟨m, rfl⟩
     obtain ⟨V, hxV, m, rfl⟩ := TopCat.Presheaf.exists_germ_eq J.toModules.val.presheaf m
@@ -170,11 +170,11 @@ private theorem mem_stalkIdeal_iff {X : Scheme.{u}} (J : X.IdealSheafData) (x : 
       congr 1
       exact TopCat.Presheaf.germ_res_apply J.toModules.val.presheaf _ x hxU m
   · rintro ⟨U, hx, a, ha, rfl⟩
-    change a ∈ (J.ideal U : Set Γ(X, U.1)) at ha
+    change a ∈ (J.ideal U : Set Γ(X, U.val)) at ha
     rw [← J.range_toModulesι_app U] at ha
     obtain ⟨m, rfl⟩ := ha
-    exact ⟨TopCat.Presheaf.germ J.toModules.val.presheaf U.1 x hx m,
-      inclusion_stalk_germ J x e he U.1 hx m⟩
+    exact ⟨TopCat.Presheaf.germ J.toModules.val.presheaf U.val x hx m,
+      inclusion_stalk_germ J x e he U.val hx m⟩
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The stalk image ideal of `J * K` is the product of the stalk image ideals. -/
@@ -194,8 +194,8 @@ private theorem stalkIdeal_mul {X : Scheme.{u}} (J K : X.IdealSheafData) (x : X)
   let S := RingedSpace.moduleStalkFunctor X.toRingedSpace x
   let I (L : X.IdealSheafData) : Ideal (X.presheaf.stalk x) :=
     LinearMap.range (S.map L.toModulesι ≫ e.hom).hom
-  have hmap (L : X.IdealSheafData) (U : X.affineOpens) (hx : x ∈ U.1) :
-      (L.ideal U).map (X.presheaf.germ U.1 x hx).hom ≤ I L := by
+  have hmap (L : X.IdealSheafData) (U : X.affineOpens) (hx : x ∈ U.val) :
+      (L.ideal U).map (X.presheaf.germ U.val x hx).hom ≤ I L := by
     rw [Ideal.map_le_iff_le_comap]
     intro a ha
     exact (mem_stalkIdeal_iff L x e he _).mpr ⟨U, hx, a, ha, rfl⟩
@@ -203,9 +203,9 @@ private theorem stalkIdeal_mul {X : Scheme.{u}} (J K : X.IdealSheafData) (x : X)
   apply le_antisymm
   · intro r hr
     obtain ⟨U, hx, a, ha, rfl⟩ := (mem_stalkIdeal_iff (J * K) x e he r).mp hr
-    have hm := Ideal.mem_map_of_mem (X.presheaf.germ U.1 x hx).hom ha
-    change X.presheaf.germ U.1 x hx a ∈
-      (J.ideal U * K.ideal U).map (X.presheaf.germ U.1 x hx).hom at hm
+    have hm := Ideal.mem_map_of_mem (X.presheaf.germ U.val x hx).hom ha
+    change X.presheaf.germ U.val x hx a ∈
+      (J.ideal U * K.ideal U).map (X.presheaf.germ U.val x hx).hom at hm
     rw [Ideal.map_mul] at hm
     exact (Ideal.mul_mono (hmap J U hx) (hmap K U hx)) hm
   · apply Ideal.mul_le.mpr
@@ -214,9 +214,9 @@ private theorem stalkIdeal_mul {X : Scheme.{u}} (J K : X.IdealSheafData) (x : X)
     obtain ⟨V, hxV, b, hb, rfl⟩ := (mem_stalkIdeal_iff K x e he s).mp hs
     obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWUV⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open
-        (show x ∈ (U.1 ⊓ V.1) from ⟨hxU, hxV⟩) (U.1 ⊓ V.1).isOpen
-    have hWU : W ≤ U.1 := fun y hy ↦ (hWUV hy).1
-    have hWV : W ≤ V.1 := fun y hy ↦ (hWUV hy).2
+        (show x ∈ (U.val ⊓ V.val) from ⟨hxU, hxV⟩) (U.val ⊓ V.val).isOpen
+    have hWU : W ≤ U.val := fun y hy ↦ (hWUV hy).1
+    have hWV : W ≤ V.val := fun y hy ↦ (hWUV hy).2
     let a' := X.presheaf.map (homOfLE hWU).op a
     let b' := X.presheaf.map (homOfLE hWV).op b
     have ha' : a' ∈ J.ideal ⟨W, hW⟩ := J.ideal_le_comap_ideal hWU ha

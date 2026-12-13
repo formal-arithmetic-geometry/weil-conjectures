@@ -61,7 +61,7 @@ private theorem normalization_same_universe
   have hj : Function.Injective j := by
     intro x z hxz
     have hp : x.toPrimeSpectrum = z.toPrimeSpectrum := by
-      exact congrArg (fun t => t.2.1) hxz
+      exact congrArg (fun t => t.2.val) hxz
     exact MaximalSpectrum.toPrimeSpectrum_injective hp
   exact ⟨Finite.of_injective j hj, hD, hdimC⟩
 

@@ -273,7 +273,7 @@ variable [Finite k]
 noncomputable def projectiveLineFibreι (eB : B ≅ B) {n : ℕ} (y : frobeniusFixedPoints eB (n + 1)) :
     projectiveLineFibre k (AlgebraicClosure k) ⟶
       (geometricBaseChange k (AlgebraicClosure k)).obj (overProjectiveLine B) :=
-  projectiveLineFibreMap y.1 y.2.1
+  projectiveLineFibreMap y.val y.property.1
 
 /-- The embedding `ℙ¹_{k̄} ⟶ ℙ¹_B ×_k k̄` of the fibre at a point `y` of degree `n + 1` intertwines
 the model Frobenius `F^{n+1} ×_k k̄` of `ℙ¹_{k̄}` with the model Frobenius
@@ -283,15 +283,15 @@ theorem projectiveLineFibreι_comp (eB : B ≅ B) {n : ℕ} (y : frobeniusFixedP
       projectiveLineFibreι eB y ≫ baseChangeModelFrobenius (AlgebraicClosure k)
         (overProjectiveLine B) (n + 1) ((overProjectiveLineIso eB).pow (n + 1)).hom := by
   rw [overProjectiveLineIso_pow, overProjectiveLineIso_hom]
-  exact projectiveLineFibreMap_comp (geometricFrobeniusField_pow_inv n) _ _ _ y.2.2
+  exact projectiveLineFibreMap_comp (geometricFrobeniusField_pow_inv n) _ _ _ y.property.2
 
 /-- `ℙ¹_{k̄}` is the fibre of `ℙ¹_B ×_k k̄ ⟶ B ×_k k̄` at the rational point attached to a point
 `y` of degree `n + 1`. -/
 theorem isPullback_projectiveLineFibreι (eB : B ≅ B) {n : ℕ} (y : frobeniusFixedPoints eB (n + 1)) :
     IsPullback (projectiveLineFibreι eB y) (toPoint (projectiveLineFibre k (AlgebraicClosure k)))
       ((geometricBaseChange k (AlgebraicClosure k)).map (overProjectiveLineProj B))
-      (geometricBaseChangePoint y.1 y.2.1) :=
-  isPullback_projectiveLineFibreMap y.1 y.2.1
+      (geometricBaseChangePoint y.val y.property.1) :=
+  isPullback_projectiveLineFibreMap y.val y.property.1
 
 end ProEtale.CondensedRing
 

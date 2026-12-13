@@ -58,7 +58,7 @@ noncomputable def Equiv.piTprodCongr (e : ∀ i, (ρs i).Equiv (σs i)) :
     (piTprod ρs).Equiv (piTprod σs) :=
   .mk (PiTensorProduct.congr fun i ↦ (e i).toLinearEquiv) fun g ↦ by
     refine PiTensorProduct.ext (MultilinearMap.ext fun f ↦ ?_)
-    simp only [LinearMap.compMultilinearMap_apply, LinearMap.coe_comp, LinearEquiv.coe_coe,
+    simp only [LinearMap.compMultilinearMap_apply, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
       Function.comp_apply, piTprod_apply_tprod, PiTensorProduct.congr_tprod]
     congr 1
     funext i
@@ -79,7 +79,7 @@ noncomputable def piTprodSuccEquiv (ρs : ∀ i, Representation k G (V i)) :
     (fun j ↦ V (finSumFinEquiv j))).symm.trans
       (TensorProduct.congr (LinearEquiv.refl k _) (subsingletonEquiv (0 : Fin 1))))) fun g ↦ by
     refine PiTensorProduct.ext (MultilinearMap.ext fun f ↦ ?_)
-    simp only [LinearMap.compMultilinearMap_apply, LinearMap.coe_comp, LinearEquiv.coe_coe,
+    simp only [LinearMap.compMultilinearMap_apply, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
       Function.comp_apply, piTprod_apply_tprod, LinearEquiv.trans_apply]
     rw [reindex_tprod, reindex_tprod]
     erw [tmulEquivDep_symm_apply, tmulEquivDep_symm_apply]

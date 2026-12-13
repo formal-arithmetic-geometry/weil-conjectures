@@ -61,23 +61,23 @@ variable {L : Type u} [Field L]
 étale `k₀`-algebra. -/
 noncomputable def restrictScalars (k₀ : Type u) [Field k₀] [Algebra k₀ L] [Module.Finite k₀ L]
     [Algebra.Etale k₀ L] (B : FiniteEtaleAlgebra L) : FiniteEtaleAlgebra k₀ :=
-  letI : Algebra k₀ B.1 := ((algebraMap L B.1).comp (algebraMap k₀ L)).toAlgebra
-  haveI : IsScalarTower k₀ L B.1 := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
-  ⟨CommAlgCat.of k₀ B.1, Module.Finite.trans L B.1, Algebra.Etale.comp k₀ L B.1⟩
+  letI : Algebra k₀ B.val := ((algebraMap L B.val).comp (algebraMap k₀ L)).toAlgebra
+  haveI : IsScalarTower k₀ L B.val := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  ⟨CommAlgCat.of k₀ B.val, Module.Finite.trans L B.val, Algebra.Etale.comp k₀ L B.val⟩
 
 lemma restrictScalars_algebraMap [Algebra k₀ L] [Module.Finite k₀ L] [Algebra.Etale k₀ L]
     (B : FiniteEtaleAlgebra L) :
-    algebraMap k₀ (restrictScalars k₀ B).1 = (algebraMap L B.1).comp (algebraMap k₀ L) :=
+    algebraMap k₀ (restrictScalars k₀ B).val = (algebraMap L B.val).comp (algebraMap k₀ L) :=
   rfl
 
 /-- The base change `L ⊗_{k₀} A` of a finite étale `k₀`-algebra `A`, a finite étale
 `L`-algebra. -/
 noncomputable def baseChange [Algebra k₀ L] (A : FiniteEtaleAlgebra k₀) : FiniteEtaleAlgebra L :=
-  of (TensorProduct k₀ L A.1)
+  of (TensorProduct k₀ L A.val)
 
 /-- The ring homomorphism `a ↦ 1 ⊗ a : A → L ⊗_{k₀} A`. -/
 noncomputable def includeRight [Algebra k₀ L] (A : FiniteEtaleAlgebra k₀) :
-    A.1 →+* (baseChange (L := L) A).1 :=
+    A.val →+* (baseChange (L := L) A).val :=
   Algebra.TensorProduct.includeRight.toRingHom
 
 end FiniteEtaleAlgebra
@@ -90,12 +90,12 @@ variable {k₀ : Type u} [Field k₀] [Finite k₀] {X₀ : Scheme.{u}} (p : X�
 /-- The arithmetic Frobenius acts on the embeddings `A → Ω` by precomposition with the
 `q`-power map. -/
 lemma fiberConstantCoverEquiv_geometricFrobenius_inv (z : (fiber s).obj (constantCover p A))
-    (x : A.1) :
-    (fiberConstantCoverEquiv p s A ((geometricFrobenius p s A)⁻¹ z)).1 x =
-      (fiberConstantCoverEquiv p s A z).1 (x ^ Nat.card k₀) := by
+    (x : A.val) :
+    (fiberConstantCoverEquiv p s A ((geometricFrobenius p s A)⁻¹ z)).val x =
+      (fiberConstantCoverEquiv p s A z).val (x ^ Nat.card k₀) := by
   rw [geometricFrobenius_inv_apply]
   change (fiberConstantCoverEquiv p s A
-    ((fiber s).map (constantCoverHom p A.frobenius.toAlgHom) z)).1 x = _
+    ((fiber s).map (constantCoverHom p A.frobenius.toAlgHom) z)).val x = _
   rw [fiberConstantCoverEquiv_fiber_map]
   simp [FiniteEtaleAlgebra.frobenius_apply]
 
@@ -138,10 +138,10 @@ lemma dvd_of_geometricFrobenius_zpow_apply (L : Type u) [Field L] [Algebra k₀ 
   refine AlgHom.ext fun x ↦ ?_
   simp only [AlgHom.coe_pow, FiniteField.coe_frobeniusAlgHom, pow_iterate, AlgHom.one_apply,
     ← Nat.card_eq_fintype_card]
-  have hx : (fiberConstantCoverEquiv p s _ ((Φ⁻¹ ^ n.natAbs) z)).1 x =
-      (fiberConstantCoverEquiv p s _ z).1 x := by rw [h']
+  have hx : (fiberConstantCoverEquiv p s _ ((Φ⁻¹ ^ n.natAbs) z)).val x =
+      (fiberConstantCoverEquiv p s _ z).val x := by rw [h']
   rw [fiberConstantCoverEquiv_geometricFrobenius_inv_pow] at hx
-  apply (fiberConstantCoverEquiv p s _ z).1.injective
+  apply (fiberConstantCoverEquiv p s _ z).val.injective
   rw [map_pow]
   exact hx
 
@@ -189,8 +189,8 @@ lemma baseRingHom_constantExtensionProj :
 
 section FiberMap
 
-variable {A : FiniteEtaleAlgebra K} {B : FiniteEtaleAlgebra L} (φ : A.1 →+* B.1)
-  (hφ : φ.comp (algebraMap K A.1) = (algebraMap L B.1).comp (algebraMap K L))
+variable {A : FiniteEtaleAlgebra K} {B : FiniteEtaleAlgebra L} (φ : A.val →+* B.val)
+  (hφ : φ.comp (algebraMap K A.val) = (algebraMap L B.val).comp (algebraMap K L))
 
 include hφ
 
@@ -232,8 +232,8 @@ noncomputable def constantExtensionFiberMap
 `AlgebraicGeometry.Scheme.FiniteEtale.constantExtensionFiberMap` is precomposition with `φ`. -/
 lemma fiberConstantCoverEquiv_constantExtensionFiberMap
     (y : (fiber s').obj (constantCover (constantExtensionHom p L) B)) :
-    (fiberConstantCoverEquiv p _ A (constantExtensionFiberMap p s' φ hφ y)).1 =
-      (fiberConstantCoverEquiv (constantExtensionHom p L) s' B y).1.comp φ := by
+    (fiberConstantCoverEquiv p _ A (constantExtensionFiberMap p s' φ hφ y)).val =
+      (fiberConstantCoverEquiv (constantExtensionHom p L) s' B y).val.comp φ := by
   rw [fiberConstantCoverEquiv_apply, fiberConstantCoverEquiv_apply]
   change (Spec.preimage ((y.left ≫ constantExtensionLeftMap p φ hφ) ≫
     pullback.snd p A.specHom)).hom = (CommRingCat.ofHom φ ≫
@@ -304,10 +304,10 @@ omit [Module.Finite K L] [Algebra.Etale K L] [Finite K] [Finite L] [Geometricall
   [ConnectedSpace X₀] in
 /-- `φ = 1 ⊗ id : A → L ⊗_K A` lies over `K → L`. -/
 lemma includeRight_comp_algebraMap (A : FiniteEtaleAlgebra K) :
-    (FiniteEtaleAlgebra.includeRight (L := L) A).comp (algebraMap K A.1) =
-      (algebraMap L (FiniteEtaleAlgebra.baseChange (L := L) A).1).comp (algebraMap K L) := by
+    (FiniteEtaleAlgebra.includeRight (L := L) A).comp (algebraMap K A.val) =
+      (algebraMap L (FiniteEtaleAlgebra.baseChange (L := L) A).val).comp (algebraMap K L) := by
   ext x
-  change (1 : L) ⊗ₜ[K] algebraMap K A.1 x = algebraMap K L x ⊗ₜ[K] (1 : A.1)
+  change (1 : L) ⊗ₜ[K] algebraMap K A.val x = algebraMap K L x ⊗ₜ[K] (1 : A.val)
   rw [← Algebra.TensorProduct.algebraMap_apply', Algebra.TensorProduct.algebraMap_apply]
 
 omit [Finite K] [Finite L] [GeometricallyConnected p] [ConnectedSpace X₀] in
@@ -322,13 +322,13 @@ lemma constantExtensionFiberMap_surjective (A : FiniteEtaleAlgebra K) :
   let κ := baseRingHom (constantExtensionHom p L) s'
   let : Algebra K Ω' := (κ.comp (algebraMap K L)).toAlgebra
   let f : L →ₐ[K] Ω' := { κ with commutes' := fun _ ↦ rfl }
-  have hg (k : K) : χ.1 (algebraMap K A.1 k) = algebraMap K Ω' k := by
-    exact (RingHom.congr_fun χ.2 k).trans
+  have hg (k : K) : χ.val (algebraMap K A.val k) = algebraMap K Ω' k := by
+    exact (RingHom.congr_fun χ.property k).trans
       (RingHom.congr_fun (baseRingHom_constantExtensionProj p s') k)
-  let g : A.1 →ₐ[K] Ω' := { χ.1 with commutes' := hg }
-  let ψ : (FiniteEtaleAlgebra.baseChange (L := L) A).1 →+* Ω' :=
+  let g : A.val →ₐ[K] Ω' := { χ.val with commutes' := hg }
+  let ψ : (FiniteEtaleAlgebra.baseChange (L := L) A).val →+* Ω' :=
     (Algebra.TensorProduct.productMap f g).toRingHom
-  have hψ : ψ.comp (algebraMap L (FiniteEtaleAlgebra.baseChange (L := L) A).1) = κ := by
+  have hψ : ψ.comp (algebraMap L (FiniteEtaleAlgebra.baseChange (L := L) A).val) = κ := by
     ext l
     change f l * g 1 = κ l
     simp [f]
@@ -337,7 +337,7 @@ lemma constantExtensionFiberMap_surjective (A : FiniteEtaleAlgebra K) :
   refine Subtype.ext ?_
   rw [fiberConstantCoverEquiv_constantExtensionFiberMap, Equiv.apply_symm_apply]
   ext a
-  change f 1 * g a = χ.1 a
+  change f 1 * g a = χ.val a
   simp [g]
 
 omit [Finite K] [Finite L] [GeometricallyConnected p] [ConnectedSpace X₀] in
@@ -345,11 +345,11 @@ omit [Finite K] [Finite L] [GeometricallyConnected p] [ConnectedSpace X₀] in
 geometric fibres is injective. -/
 lemma constantExtensionFiberMap_injective (B : FiniteEtaleAlgebra L) :
     Function.Injective (constantExtensionFiberMap p s'
-      (A := FiniteEtaleAlgebra.restrictScalars K B) (B := B) (RingHom.id B.1) rfl) := by
+      (A := FiniteEtaleAlgebra.restrictScalars K B) (B := B) (RingHom.id B.val) rfl) := by
   intro y₁ y₂ e
   apply (fiberConstantCoverEquiv (constantExtensionHom p L) s' B).injective
   refine Subtype.ext ?_
-  have := congrArg (fun w ↦ (fiberConstantCoverEquiv p _ _ w).1) e
+  have := congrArg (fun w ↦ (fiberConstantCoverEquiv p _ _ w).val) e
   simp only [fiberConstantCoverEquiv_constantExtensionFiberMap] at this
   ext b
   exact RingHom.congr_fun this b
@@ -359,8 +359,8 @@ variable (G' : Type u) [Group G'] [∀ P, MulAction G' ((fiber s').obj P)]
 
 omit [Finite K] [Finite L] [GeometricallyConnected p] in
 lemma fundamentalGroupMap_smul_constantExtensionFiberMap {A : FiniteEtaleAlgebra K}
-    {B : FiniteEtaleAlgebra L} (φ : A.1 →+* B.1)
-    (hφ : φ.comp (algebraMap K A.1) = (algebraMap L B.1).comp (algebraMap K L)) (g : G')
+    {B : FiniteEtaleAlgebra L} (φ : A.val →+* B.val)
+    (hφ : φ.comp (algebraMap K A.val) = (algebraMap L B.val).comp (algebraMap K L)) (g : G')
     (y : (fiber s').obj (constantCover (constantExtensionHom p L) B)) :
     fundamentalGroupMap τ G' G g •
         ((pullbackFiberIso _ s').symm ≪≫ τ).hom.app _ (constantExtensionFiberMap p s' φ hφ y) =
@@ -508,7 +508,7 @@ variable {K : Type u} [Field K] [Finite K] {X₀ : Scheme.{u}} (p : X₀ ⟶ Spe
 omit [Finite K] in
 /-- Every finite subset of `K̄` lies in a finite subextension of `K̄ / K`. -/
 lemma FiniteSubfield.exists_forall_mem (T : Finset (AlgebraicClosure K)) :
-    ∃ L : FiniteSubfield K, ∀ x ∈ T, x ∈ L.1 := by
+    ∃ L : FiniteSubfield K, ∀ x ∈ T, x ∈ L.val := by
   classical
   induction T using Finset.induction_on with
   | empty => exact ⟨⟨⊥, inferInstance⟩, by simp⟩
@@ -522,17 +522,17 @@ lemma FiniteSubfield.exists_forall_mem (T : Finset (AlgebraicClosure K)) :
 
 /-- There are finite subextensions of `K̄ / K` of arbitrarily large degree. -/
 lemma FiniteSubfield.exists_lt_finrank (N : ℕ) :
-    ∃ L : FiniteSubfield K, N < Module.finrank K L.1 := by
+    ∃ L : FiniteSubfield K, N < Module.finrank K L.val := by
   obtain ⟨S, hS⟩ := Infinite.exists_subset_card_eq (AlgebraicClosure K) (Nat.card K ^ N + 1)
   obtain ⟨L, hL⟩ := FiniteSubfield.exists_forall_mem S
   refine ⟨L, ?_⟩
-  have := L.2
-  have : Finite L.1 := Module.finite_of_finite K
-  have hcard : S.card ≤ Nat.card L.1 := by
-    change S.card ≤ Nat.card (L.1 : Set (AlgebraicClosure K))
+  have := L.property
+  have : Finite L.val := Module.finite_of_finite K
+  have hcard : S.card ≤ Nat.card L.val := by
+    change S.card ≤ Nat.card (L.val : Set (AlgebraicClosure K))
     rw [← Set.ncard_coe_finset, Nat.card_coe_set_eq]
     exact Set.ncard_le_ncard (fun x hx ↦ hL x hx) (Set.toFinite _)
-  rw [hS, Module.natCard_eq_pow_finrank (K := K) (V := L.1)] at hcard
+  rw [hS, Module.natCard_eq_pow_finrank (K := K) (V := L.val)] at hcard
   exact (Nat.pow_lt_pow_iff_right Finite.one_lt_card).1 (Nat.lt_of_succ_le hcard)
 
 /-- The geometric Frobenius has infinite order: on the geometric fibre of the constant cover
@@ -542,16 +542,16 @@ theorem not_isOfFinOrder_geometricFrobenius : ¬IsOfFinOrder (geometricFrobenius
   intro hfin
   obtain ⟨d, hd, hpow⟩ := isOfFinOrder_iff_pow_eq_one.1 hfin
   obtain ⟨L, hL⟩ := FiniteSubfield.exists_lt_finrank (K := K) d
-  have := L.2
-  have : Algebra.Etale K L.1 := L.toFiniteEtaleAlgebra.2.2
+  have := L.property
+  have : Algebra.Etale K L.val := L.toFiniteEtaleAlgebra.property.2
   let : Algebra K Ω := (baseRingHom p s).toAlgebra
-  let φ : L.1 →ₐ[K] Ω := IsSepClosed.lift
-  let z := (fiberConstantCoverEquiv p s (FiniteEtaleAlgebra.of L.1)).symm
+  let φ : L.val →ₐ[K] Ω := IsSepClosed.lift
+  let z := (fiberConstantCoverEquiv p s (FiniteEtaleAlgebra.of L.val)).symm
     ⟨φ.toRingHom, φ.comp_algebraMap⟩
-  have hz : (geometricFrobenius p s (FiniteEtaleAlgebra.of L.1) ^ (d : ℤ)) z = z := by
+  have hz : (geometricFrobenius p s (FiniteEtaleAlgebra.of L.val) ^ (d : ℤ)) z = z := by
     rw [zpow_natCast, ← Pi.pow_apply, hpow]
     rfl
-  have hdvd := dvd_of_geometricFrobenius_zpow_apply p s L.1 z d hz
+  have hdvd := dvd_of_geometricFrobenius_zpow_apply p s L.val z d hz
   have := Int.le_of_dvd (by exact_mod_cast hd) hdvd
   omega
 

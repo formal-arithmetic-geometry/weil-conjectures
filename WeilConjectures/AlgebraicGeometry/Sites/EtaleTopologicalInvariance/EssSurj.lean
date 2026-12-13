@@ -50,11 +50,11 @@ lemma exists_isQuasiAffine_iso_of_isEmpty {X Y : Scheme.{u}} (f : X ⟶ Y) (U : 
   have : IsEmpty (f.Etale.obj (Etale.mk (⊥ : Y.Opens).ι)).left := by
     constructor
     intro x
-    exact (pullback.fst (⊥ : Y.Opens).ι f x).2
+    exact (pullback.fst (⊥ : Y.Opens).ι f x).property
   have : IsEmpty (Etale.mk (⊥ : Y.Opens).ι).left := by
     constructor
     intro x
-    exact x.2
+    exact x.property
   exact ⟨Etale.mk (⊥ : Y.Opens).ι, inferInstance, ⟨MorphismProperty.Over.isoMk
     (asIso (isInitialOfIsEmpty.to _)) (isInitialOfIsEmpty.hom_ext _ _)⟩⟩
 
@@ -177,7 +177,7 @@ lemma step (hn : ∀ x, U.hom.fiberDegree x ≤ n + 1) :
   have : IsAffineHom g₁ := IsAffineHom.of_comp g₁ (f ⁻¹ᵁ Y₁).ι
   have hsurj : Function.Surjective g₁ := by
     intro x₁
-    obtain ⟨_, ⟨u, rfl⟩, hu⟩ := x₁.2
+    obtain ⟨_, ⟨u, rfl⟩, hu⟩ := x₁.property
     refine ⟨u, (f ⁻¹ᵁ Y₁).ι.isOpenEmbedding.injective ?_⟩
     rw [← Scheme.Hom.comp_apply, hg₁]
     exact f.injective hu

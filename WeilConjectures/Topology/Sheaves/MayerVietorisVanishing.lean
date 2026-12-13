@@ -146,7 +146,7 @@ noncomputable def freeSheafTopIso :
           yoneda.obj (⊤ : Opens X) ≅ (Functor.const _).obj PUnit.{u + 1})
       AddCommGrpCat.free ≪≫
       Functor.constComp _ _ _ ≪≫
-      (Functor.const _).mapIso ((FreeAbelianGroup.uniqueEquiv PUnit).trans
+      (Functor.const _).mapIso ((FreeAddCommGroup.uniqueEquiv PUnit).trans
         AddEquiv.ulift.symm).toAddCommGrpIso
 
 /-- The cohomology `H^n(X, F)` of the whole space is the cohomology `H^n(⊤, F)` of the open

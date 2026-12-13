@@ -292,6 +292,7 @@ private instance sliceCoordinates_equivalence [IsIso φ] (W : X.Etale) :
 
 private instance sliceCoordinates_additive [IsIso φ] (W : X.Etale) :
     (sliceCoordinates X B R φ W).Additive :=
+  have := (sliceCoordinates X B R φ W).preservesZeroMorphisms_of_full
   Functor.additive_of_preserves_binary_products _
 
 private instance over_additive (W : X.Etale) :
@@ -416,6 +417,7 @@ private theorem constantModelIso [IsIso φ]
     ((sheafCompose (ProEt.topology X) (forget₂ CommRingCat.{t + 1} RingCat.{t + 1})).map φ)
   let H := proEtaleModuleRestriction X B
   have := proEtaleModuleRestriction_isEquivalence X B
+  have := H.preservesZeroMorphisms_of_full
   have : H.Additive := Functor.additive_of_preserves_binary_products H
   let S := ProEtale.localizationRestriction
     (ModuleCat.{t + 1} (ULift.{t + 1} B)) W.hom inferInstance
@@ -432,11 +434,18 @@ private theorem constantModelIso [IsIso φ]
       constantSheaf (ProEt.topology W.left) (ModuleCat.{t + 1} (ULift.{t + 1} B)) :=
     Functor.isoWhiskerRight (koszulConstantScalarIso X B) S ≪≫
       constantLocalizationIso X B W
+  let e₁ : DerivedCategory.Q.obj (((H ⋙ S).mapHomologicalComplex (.up ℤ)).obj
+        (finiteModelConstantComplex X B P)) ≅
+      DerivedCategory.Q.obj (((constantSheaf (ProEt.topology W.left)
+        (ModuleCat.{t + 1} (ULift.{t + 1} B))).mapHomologicalComplex (.up ℤ)).obj Pu) :=
+    DerivedCategory.Q.mapIso (eqToIso (rfl : ((H ⋙ S).mapHomologicalComplex (.up ℤ)).obj
+        (finiteModelConstantComplex X B P) =
+      ((koszulConstantFunctor X B ⋙ H ⋙ S).mapHomologicalComplex (.up ℤ)).obj Pu) ≪≫
+      (NatIso.mapHomologicalComplex e (.up ℤ)).app Pu)
   exact ⟨((Functor.mapDerivedCategoryCompIso U (H ⋙ S)).app _).symm ≪≫
     (H ⋙ S).mapDerivedCategory.mapIso
       ((eUnit.app (DerivedCategory.Q.obj (finiteModelConstantComplex X B P))).symm) ≪≫
-    (H ⋙ S).mapDerivedCategoryFactors.app (finiteModelConstantComplex X B P) ≪≫
-      DerivedCategory.Q.mapIso ((NatIso.mapHomologicalComplex e (.up ℤ)).app Pu)⟩
+    (H ⋙ S).mapDerivedCategoryFactors.app (finiteModelConstantComplex X B P) ≪≫ e₁⟩
 
 end Coordinates
 

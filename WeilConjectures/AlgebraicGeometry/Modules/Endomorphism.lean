@@ -95,7 +95,7 @@ theorem exists_eq_smulHom (φ : M ⟶ M) : ∃ c : Γ(X, ⊤), φ = M.smulHom c 
     rw [h₁] at h₀
     rw [eq_smul_generatorOfOverIsoUnit (e x).some hW m, Hom.app_smul, Hom.app_presheaf_map, h₀,
       map_smul, smul_comm]
-  have hcompat : TopCat.Presheaf.IsCompatible X.sheaf.1 U c := by
+  have hcompat : TopCat.Presheaf.IsCompatible X.sheaf.obj U c := by
     intro x y
     refine smul_generatorOfOverIsoUnit_injective (e x).some (inf_le_left : U x ⊓ U y ≤ U x) ?_
     exact (hc x (W := U x ⊓ U y) inf_le_left _).symm.trans (hc y inf_le_right _)

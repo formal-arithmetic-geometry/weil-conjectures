@@ -66,12 +66,12 @@ theorem isIso_map_baseChangeMap_app_padicAlgCl_of_integral [TopologicalSpace.Noe
     (hK : boundedConstructible _ K)
     (h : ∀ (E : FiniteIntermediateField ℓ) (K₀ : DerivedCategory (Mod
       (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))),
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))),
       boundedConstructible _ K₀ →
-        IsIso ((L((i)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).map ((Adjunction.exchangeRight
-          (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1) p)
-          (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1) p')
-          (pullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E.1) sq)).app K₀))) :
+        IsIso ((L((i)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).map ((Adjunction.exchangeRight
+          (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val) p)
+          (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val) p')
+          (pullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E.val) sq)).app K₀))) :
     IsIso ((L((i)^*⟦Profinite.padicAlgClRingObj ℓ⟧)).map ((Adjunction.exchangeRight
       (derivedUpperStarLowerStarAdjunction (Profinite.padicAlgClRingObj ℓ) p)
       (derivedUpperStarLowerStarAdjunction (Profinite.padicAlgClRingObj ℓ) p')

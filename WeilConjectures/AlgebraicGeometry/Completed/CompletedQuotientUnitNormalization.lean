@@ -224,6 +224,7 @@ private theorem actualCompletionUnit_normalization (T : Scheme.{t})
     Functor.mapHomotopyCategoryFactors, NatIso.ofComponents, Iso.refl] at h
   erw [CategoryTheory.Functor.map_id, Category.id_comp,
     CategoryTheory.Functor.map_id, Category.comp_id] at h
+  erw [Category.comp_id] at h
   unfold completedQuotientOrdinaryUnit
   exact completionUnit_normalization (completedTowerConstant d T)
     (completedTowerLimit T (d.completedRing T)) constLimAdj

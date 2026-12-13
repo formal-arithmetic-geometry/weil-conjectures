@@ -156,14 +156,14 @@ private theorem exteriorPresheaf_stalk_comparison {X : Scheme.{v}} (M : X.Module
     { pt := AddCommGrpCat.of W
       ι :=
         { app := fun i ↦ AddCommGrpCat.ofHom
-            (exteriorGermMap M n x i.unop.1 i.unop.2).toAddMonoidHom
+            (exteriorGermMap M n x i.unop.val i.unop.property).toAddMonoidHom
           naturality := by
             intro i j f
             apply AddCommGrpCat.hom_ext
             apply AddMonoidHom.ext
             intro z
             exact exteriorGermMap_res M n x
-              ((TopologicalSpace.OpenNhds.inclusion x).map f.unop) j.unop.2 z } }
+              ((TopologicalSpace.OpenNhds.inclusion x).map f.unop) j.unop.property z } }
   let p : T →+ W := (CategoryTheory.Limits.colimit.desc _ c).hom
   have hp (U : X.Opens) (hx : x ∈ U) (z : P.obj (op U)) :
       p (TopCat.Presheaf.germ P.presheaf U x hx z) = exteriorGermMap M n x U hx z := by

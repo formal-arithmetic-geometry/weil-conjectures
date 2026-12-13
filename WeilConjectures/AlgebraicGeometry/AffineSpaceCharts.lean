@@ -77,7 +77,7 @@ lemma opensRange_chart {V : S.Opens} (hV : IsAffineOpen V) :
 
 /-- The charts over the affine opens of `S` cover `𝔸(n; S)`. -/
 lemma iSup_opensRange_chart :
-    ⨆ V : S.affineOpens, (chart n V.2).opensRange = ⊤ := by
+    ⨆ V : S.affineOpens, (chart n V.property).opensRange = ⊤ := by
   simp_rw [opensRange_chart]
   rw [← Scheme.Hom.preimage_iSup, iSup_affineOpens_eq_top S, Scheme.Hom.preimage_top]
 
