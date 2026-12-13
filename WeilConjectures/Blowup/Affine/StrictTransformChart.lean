@@ -209,10 +209,11 @@ theorem strictChartMap_surjective (ha : a ∈ I) :
 `σ_a` becomes an element `w ∈ B` after multiplication by a power of `a`, and `w/1 = 0` in `B_b`
 means that `w` is killed by a power of `b`. -/
 theorem ker_strictChartMap (ha : a ∈ I) :
-    RingHom.ker (strictChartMap B I a ha) = baseChangeChartTorsion B I a := by
+    RingHom.ker (RingHomClass.toRingHom (strictChartMap B I a ha)) =
+      baseChangeChartTorsion B I a := by
   ext z
-  rw [RingHom.mem_ker, Submodule.mem_powTorsion_iff, ← Subtype.coe_inj, coe_strictChartMap,
-    ZeroMemClass.coe_zero]
+  rw [RingHom.mem_ker, RingHom.coe_coe, Submodule.mem_powTorsion_iff, ← Subtype.coe_inj,
+    coe_strictChartMap, ZeroMemClass.coe_zero]
   have hσ : ∀ z : BaseChangeChart B I a, ∀ n : ℕ,
       baseChangeChartToAway B I a (algebraMap A _ a ^ n * z) =
         algebraMap B _ (algebraMap A B a) ^ n * baseChangeChartToAway B I a z := by
@@ -241,7 +242,7 @@ theorem ker_strictChartMap (ha : a ∈ I) :
 noncomputable def strictChartComparison (ha : a ∈ I) :
     StrictChart B I a →ₐ[B] chartRing (I.map (algebraMap A B)) (algebraMap A B a) :=
   Ideal.Quotient.liftₐ _ (strictChartMap B I a ha) fun z hz ↦ by
-    rw [← RingHom.mem_ker, ← ker_strictChartMap B I ha] at *
+    rw [← ker_strictChartMap B I ha, RingHom.mem_ker, RingHom.coe_coe] at hz
     exact hz
 
 @[simp]
@@ -258,8 +259,8 @@ theorem strictChartComparison_bijective (ha : a ∈ I) :
   · rw [injective_iff_map_eq_zero]
     intro z hz
     obtain ⟨z, rfl⟩ := Ideal.Quotient.mk_surjective z
-    rw [strictChartComparison_mk, ← RingHom.mem_ker, ker_strictChartMap] at hz
-    exact Ideal.Quotient.eq_zero_iff_mem.mpr hz
+    rw [strictChartComparison_mk] at hz
+    exact Ideal.Quotient.eq_zero_iff_mem.mpr (ker_strictChartMap B I ha ▸ RingHom.mem_ker.mpr hz)
   · intro w
     obtain ⟨z, rfl⟩ := strictChartMap_surjective B I ha w
     exact ⟨_, strictChartComparison_mk B I ha z⟩
@@ -343,7 +344,8 @@ lemma baseChangeChartTorsion_le_comap :
   obtain ⟨n, hn⟩ := Submodule.mem_powTorsion_iff.mp hz
   refine Submodule.mem_powTorsion_iff.mpr ⟨n, ?_⟩
   rw [smul_eq_mul] at hn ⊢
-  rw [← AlgHom.commutes (BaseChangeChart.map I a φ), ← map_pow, ← map_mul, hn, map_zero]
+  rw [RingHom.coe_coe, ← AlgHom.commutes (BaseChangeChart.map I a φ), ← map_pow,
+    ← map_mul, hn, map_zero]
 
 variable (a) in
 /-- The functoriality `C_a^st(A, B, I) → C_a^st(A, B', I)` of the strict-transform chart ring along
@@ -479,7 +481,7 @@ lemma exists_pow_mul_eq_zero_of_strictChartAwayMap_eq_zero (ha : a ∈ I) {z : S
     (hz : strictChartAwayMap I a s z = 0) : ∃ n : ℕ, algebraMap B _ s ^ n * z = 0 := by
   obtain ⟨z, rfl⟩ := Ideal.Quotient.mk_surjective z
   rw [StrictChart.map_mk, Ideal.Quotient.eq_zero_iff_mem, ← ker_strictChartMap _ I ha,
-    RingHom.mem_ker, ← Subtype.coe_inj, coe_strictChartMap, ZeroMemClass.coe_zero,
+    RingHom.mem_ker, RingHom.coe_coe, ← Subtype.coe_inj, coe_strictChartMap, ZeroMemClass.coe_zero,
     baseChangeChartToAway_map] at hz
   obtain ⟨n, hn⟩ := exists_pow_mul_eq_zero_of_awayMapOfAlgHom_eq_zero s hz
   refine ⟨n, ?_⟩
@@ -488,7 +490,7 @@ lemma exists_pow_mul_eq_zero_of_strictChartAwayMap_eq_zero (ha : a ∈ I) {z : S
     rw [map_mul, map_pow]
     rfl
   rw [h, Ideal.Quotient.eq_zero_iff_mem, ← ker_strictChartMap _ I ha, RingHom.mem_ker,
-    ← Subtype.coe_inj, coe_strictChartMap, ZeroMemClass.coe_zero, map_mul, map_pow,
+    RingHom.coe_coe, ← Subtype.coe_inj, coe_strictChartMap, ZeroMemClass.coe_zero, map_mul, map_pow,
     AlgHom.commutes, hn]
 
 /-- **Localization of the strict-transform chart** at `s ∈ B`: the chart map
