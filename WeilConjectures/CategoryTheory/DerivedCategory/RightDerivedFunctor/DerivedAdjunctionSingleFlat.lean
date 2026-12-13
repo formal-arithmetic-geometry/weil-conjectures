@@ -95,4 +95,62 @@ lemma derivedAdjunction_ofNatIsoRight_unit_app_singleFunctor (adj : f ⊣ g) {P 
     ← Functor.map_comp, ← Functor.map_comp, h₅]
   rfl
 
+/-- The transpose under the derived adjunction `Lf ⊣ D(g)` of a morphism
+`Lf(τ) ≅ Lf(P[0]) ≅ (f P)[0] ≅ G[0] ≅ τ'` induced by isomorphisms `τ ≅ P[0]` with `P` flat,
+`f P ≅ G` and `τ' ≅ G[0]` is `τ ≅ P[0]` followed by the transpose `P ⟶ g (f P) ≅ g G` of
+`f P ≅ G` placed in degree zero. -/
+lemma derivedAdjunction_ofNatIsoRight_unit_app_comp_map_singleFunctor (adj : f ⊣ g) {P : C}
+    (hP : ObjectProperty.flat P) {G : D} {τ : DerivedCategory C} {τ' : DerivedCategory D}
+    (t : τ ≅ (DerivedCategory.singleFunctor C 0).obj P) (s : f.obj P ≅ G)
+    (t' : τ' ≅ (DerivedCategory.singleFunctor D 0).obj G) :
+    (adj.derivedAdjunction.ofNatIsoRight g.rightDerivedFunctorIsoMapDerivedCategory).unit.app τ ≫
+      g.mapDerivedCategory.map (f.leftDerivedFunctor.map t.hom ≫
+        (f.leftDerivedFunctorSingleFunctorIsoOfFlat hP).hom ≫
+        (DerivedCategory.singleFunctor D 0).map s.hom ≫ t'.inv) =
+    t.hom ≫ (DerivedCategory.singleFunctor C 0).map (adj.unit.app P ≫ g.map s.hom) ≫
+      (g.mapDerivedCategorySingleFunctor 0).inv.app G ≫ g.mapDerivedCategory.map t'.inv := by
+  have hn :=
+    (adj.derivedAdjunction.ofNatIsoRight g.rightDerivedFunctorIsoMapDerivedCategory).unit.naturality
+      t.hom
+  have hu := adj.derivedAdjunction_ofNatIsoRight_unit_app_singleFunctor hP
+  have hs := (g.mapDerivedCategorySingleFunctor 0).inv.naturality s.hom
+  simp only [Functor.id_obj, Functor.comp_obj, Functor.id_map, Functor.comp_map] at hn hs
+  have hu' :
+      (adj.derivedAdjunction.ofNatIsoRight g.rightDerivedFunctorIsoMapDerivedCategory).unit.app
+        ((DerivedCategory.singleFunctor C 0).obj P) ≫
+      g.mapDerivedCategory.map (f.leftDerivedFunctorSingleFunctorIsoOfFlat hP).hom =
+      (DerivedCategory.singleFunctor C 0).map (adj.unit.app P) ≫
+        (g.mapDerivedCategorySingleFunctor 0).inv.app (f.obj P) :=
+    (Iso.eq_comp_inv ((g.mapDerivedCategorySingleFunctor 0).app _)).2 (by
+      rw [Category.assoc]; exact hu)
+  rw [Functor.map_comp, Functor.map_comp, Functor.map_comp, ← reassoc_of% hn, reassoc_of% hu',
+    Functor.map_comp, Category.assoc, reassoc_of% hs]
+
+/-- `derivedAdjunction_ofNatIsoRight_unit_app_comp_map_singleFunctor`, conjugated by isomorphisms
+`a : P ≅ Q` and `b : G ≅ G'` of the objects placed in degree zero. -/
+lemma derivedAdjunction_ofNatIsoRight_unit_app_comp_map_singleFunctor_trans (adj : f ⊣ g)
+    {P Q : C} (hP : ObjectProperty.flat P) {G G' : D} {τ : DerivedCategory C}
+    {τ' : DerivedCategory D} (t : τ ≅ (DerivedCategory.singleFunctor C 0).obj P) (a : P ≅ Q)
+    (s : f.obj P ≅ G) (t' : τ' ≅ (DerivedCategory.singleFunctor D 0).obj G) (b : G ≅ G') :
+    (t ≪≫ (DerivedCategory.singleFunctor C 0).mapIso a).inv ≫
+      (adj.derivedAdjunction.ofNatIsoRight g.rightDerivedFunctorIsoMapDerivedCategory).unit.app τ ≫
+      g.mapDerivedCategory.map (f.leftDerivedFunctor.map t.hom ≫
+        (f.leftDerivedFunctorSingleFunctorIsoOfFlat hP).hom ≫
+        (DerivedCategory.singleFunctor D 0).map s.hom ≫ t'.inv) =
+    (DerivedCategory.singleFunctor C 0).map (a.inv ≫ adj.unit.app P ≫ g.map (s.hom ≫ b.hom)) ≫
+      (g.mapDerivedCategorySingleFunctor 0).inv.app G' ≫
+      g.mapDerivedCategory.map (t' ≪≫ (DerivedCategory.singleFunctor D 0).mapIso b).inv := by
+  have hs := (g.mapDerivedCategorySingleFunctor 0).inv.naturality b.inv
+  simp only [Functor.comp_obj, Functor.comp_map] at hs
+  have e : a.inv ≫ adj.unit.app P ≫ g.map (s.hom ≫ b.hom) ≫ g.map b.inv =
+      a.inv ≫ adj.unit.app P ≫ g.map s.hom := by
+    rw [← g.map_comp, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  rw [Iso.trans_inv, Category.assoc,
+    adj.derivedAdjunction_ofNatIsoRight_unit_app_comp_map_singleFunctor hP t s t',
+    Iso.inv_hom_id_assoc]
+  symm
+  rw [Iso.trans_inv, Functor.mapIso_inv, g.mapDerivedCategory.map_comp, ← reassoc_of% hs,
+    ← (DerivedCategory.singleFunctor C 0).map_comp_assoc, Category.assoc, Category.assoc, e]
+  simp only [Functor.map_comp, Category.assoc, Functor.mapIso_inv]
+
 end CategoryTheory.Adjunction
