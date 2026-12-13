@@ -51,6 +51,7 @@ import all WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Integral.In
 import WeilConjectures.AlgebraicGeometry.QuotientChange.InternalScalarMateTransitivity
 import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.DualizableShortExact
 import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapDualizable
+import WeilConjectures.AlgebraicGeometry.QuotientChange.ScalarProjectionDualizable
 
 /-! # Integral quotient comparison for unbounded direct image
 
@@ -504,24 +505,8 @@ private theorem scalarProjection_eq {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ)
 
 private theorem scalarProjection_isIso {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ)
     (K : DerivedCategory (Modules (integral l E) X)) :
-    IsIso (scalarProjection (reduction l E n) f K) := by
-  obtain ⟨br⟩ := DerivedCategory.nonempty_braidedCategory (Modules (integral l E) Y)
-  let := br
-  have hp := Adjunction.isIso_rightAdjointProjectionMap_app_app_of_isDualizable
-    (CondensedRing.derivedUpperStarLowerStarAdjunction (integral l E) f)
-    (CondensedRing.leftDerivedUpperStarTensor (integral l E) f)
-    (fun _ _ ↦ rfl) K (quotient_dualizable l E Y n)
-  unfold scalarProjection CondensedRing.moduleObjectProjectionMap
-    CondensedRing.moduleObjectProjectionData
-  dsimp only
-  unfold F CondensedRing.moduleObjectDerivedPushforward
-  apply IsIso.comp_isIso'
-  · exact hp
-  · have hi : IsIso
-        ((((CondensedRing.derivedTensor (integral l E) X).obj K).map
-          (scalarCoefficientPull (reduction l E n) f).hom)) :=
-        Functor.map_isIso _ _
-    exact Functor.map_isIso _ _
+    IsIso (scalarProjection (reduction l E n) f K) :=
+  isIso_scalarProjection_of_isDualizable _ f K (quotient_dualizable l E Y n)
 
 attribute [-instance] cachedProofInstance1 cachedProofInstance2 cachedProofInstance3
   cachedProofInstance4 cachedProofInstance5 cachedProofInstance7 cachedProofInstance8

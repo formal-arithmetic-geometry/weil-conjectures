@@ -31,8 +31,7 @@ namespace DerivedCategory
 
 /-- Let `A` be an abelian category with countable coproducts and exact sequential colimits. If a
 localizing property `P` of `D(A)` contains every term of a sequence `G₀ ⟶ G₁ ⟶ ⋯` in `A`, placed in
-degree `0`, then it contains its colimit, placed in degree `0`: the latter is the cone of
-`1 - shift` on `∐ₙ Gₙ` (Stacks Project, Tag 0949). -/
+degree `0`, then it contains its colimit, placed in degree `0` (Stacks Project, Tag 0949). -/
 theorem prop_singleFunctor_of_isColimit {A : Type u'} [Category.{v} A] [Abelian A]
     [HasDerivedCategory.{w} A] [HasCountableCoproducts A]
     [HasFilteredColimitsOfSize.{0, 0} A] [AB5OfSize.{0, 0} A]
@@ -101,8 +100,7 @@ private noncomputable def isColimitCoeffLegCocone :
     simp [Mod.smulSequenceCompIso, F, coeffLeg]
 
 /-- The coefficient `E_Y`, viewed as an `𝒪_{E,Y}`-module in degree `0`, lies in the localizing
-closure `Loc(Dᵇc(Y, 𝒪_E))`: it is the telescope `colim(𝒪_{E,Y} --ℓ--> 𝒪_{E,Y} --ℓ--> ⋯)` of copies
-of the bounded constructible unit. -/
+closure `Loc(Dᵇc(Y, 𝒪_E))`. -/
 theorem localizingBoundedConstructible_padicSubfieldCoefficient :
     localizingBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) Y
       (QuotientChange.B (padicIntegersRingObjToContinuousMapRingObj ℓ E) Y) := by

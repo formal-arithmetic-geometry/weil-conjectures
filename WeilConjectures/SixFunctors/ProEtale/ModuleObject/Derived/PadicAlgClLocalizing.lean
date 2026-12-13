@@ -174,9 +174,7 @@ private noncomputable def isColimitIntegralStageCocone :
   isColimitOfPreserves _ (isColimitStageCocone ℓ E Y)
 
 /-- The coefficient `ℚ̄_{ℓ,Y}`, viewed as an `𝒪_{E,Y}`-module in degree `0`, lies in the localizing
-closure `Loc(Dᵇc(Y, 𝒪_E))`: it is the sequential colimit of the `𝒪_{E,Y}`-modules `F_{m,Y}`, each
-a finite direct sum of copies of `E_Y`, which lies in `Loc(Dᵇc(Y, 𝒪_E))` by
-`localizingBoundedConstructible_padicSubfieldCoefficient`. -/
+closure `Loc(Dᵇc(Y, 𝒪_E))`. -/
 theorem localizingBoundedConstructible_padicIntegersPadicAlgClCoefficient :
     localizingBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) Y
       (QuotientChange.B (Profinite.padicIntegersRingObjToPadicAlgCl ℓ E.1) Y) := by

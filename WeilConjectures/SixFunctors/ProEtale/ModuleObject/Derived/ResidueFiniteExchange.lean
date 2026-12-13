@@ -20,19 +20,6 @@ universe u
 open CategoryTheory Limits
 open scoped CategoryTheory.Obj
 
-namespace CategoryTheory
-
-/-- A functor reflecting isomorphisms detects an arrow isomorphic to an invertible arrow. -/
-theorem isIso_of_reflected_arrowIso {C D : Type*} [Category C] [Category D]
-    (F : C ⥤ D) [F.ReflectsIsomorphisms]
-    {A B : C} (f : A ⟶ B) {A' B' : D} {g : A' ⟶ B'}
-    (e : Nonempty (Arrow.mk (F.map f) ≅ Arrow.mk g)) (hg : IsIso g) : IsIso f := by
-  have hm : IsIso (F.map f) :=
-    ((MorphismProperty.isomorphisms D).arrow_mk_iso_iff e.some).mpr hg
-  exact isIso_of_reflects_iso f F
-
-end CategoryTheory
-
 namespace AlgebraicGeometry.ProEtale
 
 open Scheme CondensedRing PadicAlgCl
@@ -55,7 +42,8 @@ theorem isIso_exchangeRight_residueField_of_derivedBaseChangeMap (sq : CommSq g'
         (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E)) f')
       (pullbackSquareComparison
         (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E)) sq)).app M) :=
-  isIso_of_reflected_arrowIso (residueFieldModuleSheaf Y' ℓ E).mapDerivedCategory _
-    (nonempty_arrowIso_map_exchangeRight_residueField_derivedBaseChangeMap sq M) h
+  have := ((MorphismProperty.isomorphisms _).arrow_mk_iso_iff
+    (nonempty_arrowIso_map_exchangeRight_residueField_derivedBaseChangeMap sq M).some).2 h
+  isIso_of_reflects_iso _ (residueFieldModuleSheaf Y' ℓ E).mapDerivedCategory
 
 end AlgebraicGeometry.ProEtale

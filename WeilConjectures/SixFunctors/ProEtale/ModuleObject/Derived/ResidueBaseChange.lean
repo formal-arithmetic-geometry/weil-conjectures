@@ -22,8 +22,8 @@ derived reduction of `K`
 (`ProEtale.CondensedRing.isIso_derivedReduction_map_baseChangeMap_of_isIso_derivedBaseChangeMap`).
 
 The proof passes through the normalized scalar exchange rectangle for the residue map
-`𝒪_E ⟶ 𝔽_E` (`ProEtale.CondensedRing.ResidueProjection`), whose statements use local
-instances on `𝒪̲_E`; the module imports it privately, so that these do not reach the users.
+`𝒪_E ⟶ 𝔽_E`
+(`ProEtale.CondensedRing.isIso_derivedReduction_map_baseChangeMap_of_finiteExchange`).
 -/
 
 @[expose] public section
@@ -64,8 +64,7 @@ theorem isIso_derivedReduction_map_baseChangeMap_of_isIso_derivedBaseChangeMap
     ((QuotientChange.D (Profinite.padicIntegersRingObjToResidueField ℓ E) X).obj K) (by
       unfold QuotientChange.D
       exact h)
-  -- the statements of `ResidueProjection` use local instances on `𝒪̲_E`
-  have key := ResidueProjection.isIso_derivedReduction_map_baseChangeMap_of_finiteExchange ℓ E
+  have key := isIso_derivedReduction_map_baseChangeMap_of_finiteExchange ℓ E
     sq K (by transport_exact hfin)
   transport_exact key
 

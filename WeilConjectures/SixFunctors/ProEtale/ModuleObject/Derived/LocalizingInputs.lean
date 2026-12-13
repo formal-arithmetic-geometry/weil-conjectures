@@ -57,6 +57,18 @@ schemes. The coefficient rings are the condensed rings `𝒪̲_E = Profinite.pad
 (for a finite extension `E ⊆ ℚ̄_ℓ` of `ℚ_ℓ`), `E̲ = Profinite.continuousMapRingObj E` (for a finite
 subextension `E` of `ℚ̄_ℓ / ℚ_ℓ`, `E : PadicAlgCl.FiniteIntermediateField ℓ`) and
 `ℚ̲̄_ℓ = Profinite.padicAlgClRingObj ℓ`.
+
+## The projection formulas for `E` and `ℚ̄_ℓ` over `𝒪_E`
+
+The coefficients `E_Y` and `ℚ̄_{ℓ,Y}`, regarded as complexes of `𝒪_E`-modules, lie in
+`Loc(Dbc(Y, 𝒪_E))`: `E_Y` is the telescope of the multiplications by `ℓ` on `𝒪_{E,Y}`
+(`localizingBoundedConstructible_padicSubfieldCoefficient`), and `ℚ̄_ℓ` is a countable increasing
+union of finite extensions of `E`
+(`localizingBoundedConstructible_padicIntegersPadicAlgClCoefficient`). Since `Rp_*` preserves
+direct sums on `Loc(Dbc)`, the projection formula on `Dbc` extends formally to them
+(`isIso_projectionMap_of_localizingBoundedConstructible`), giving
+`isIso_projectionMap_padicIntegersRingObj_padicSubfieldCoefficient` and
+`isIso_projectionMap_padicIntegersRingObj_padicAlgClCoefficient`.
 -/
 
 @[expose] public section
@@ -277,11 +289,7 @@ theorem localizingBoundedConstructible_lowerStar_lowerShriek_continuousMapRingOb
 
 /-- **The projection formula for `E` over `𝒪_E`**: for `p : X ⟶ Y` proper and `K` in
 `Loc(Dbc(X, 𝒪_E))`, the projection map `Rp_*K ⊗ᴸ E_Y ⟶ Rp_*(K ⊗ᴸ Lp^*E_Y)` is an isomorphism,
-`E_Y` being regarded as a complex of `𝒪_E`-modules. Since `E_Y` is the telescope of the
-multiplications by `ℓ` on `𝒪_{E,Y}`, it lies in `Loc(Dbc(Y, 𝒪_E))`
-(`localizingBoundedConstructible_padicSubfieldCoefficient`), on which `Rp_*` preserves direct
-sums; so this is the formal extension of the projection formula on `Dbc`
-(`isIso_projectionMap_of_localizingBoundedConstructible`). -/
+`E_Y` being regarded as a complex of `𝒪_E`-modules. -/
 theorem isIso_projectionMap_padicIntegersRingObj_padicSubfieldCoefficient (p : X ⟶ Y)
     [IsProper p.left] (K : 𝔻[Profinite.padicIntegersRingObj.{u} ℓ E.1](X.left))
     (hK : localizingBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) X.left K) :
@@ -358,12 +366,7 @@ theorem boundedConstructible_rightDerivedLowerStar_openImmersion_continuousMapRi
 
 /-- **The projection formula for `ℚ̄_ℓ` over `𝒪_E`**: for `p : X ⟶ Y` proper and `K` in
 `Loc(Dbc(X, 𝒪_E))`, the projection map `Rp_*K ⊗ᴸ ℚ̄_{ℓ,Y} ⟶ Rp_*(K ⊗ᴸ Lp^*ℚ̄_{ℓ,Y})` is an
-isomorphism, `ℚ̄_{ℓ,Y}` being regarded as a complex of `𝒪_E`-modules. Since `ℚ̄_ℓ` is a countable
-increasing union of finite extensions of `E`, and `E` is the telescope of the multiplications by
-`ℓ` on `𝒪_E`, `ℚ̄_{ℓ,Y}` lies in `Loc(Dbc(Y, 𝒪_E))`
-(`localizingBoundedConstructible_padicIntegersPadicAlgClCoefficient`), on which `Rp_*` preserves
-direct sums; so this is the formal extension of the projection formula on `Dbc`
-(`isIso_projectionMap_of_localizingBoundedConstructible`). -/
+isomorphism, `ℚ̄_{ℓ,Y}` being regarded as a complex of `𝒪_E`-modules. -/
 theorem isIso_projectionMap_padicIntegersRingObj_padicAlgClCoefficient (p : X ⟶ Y)
     [IsProper p.left] (K : 𝔻[Profinite.padicIntegersRingObj.{u} ℓ E.1](X.left))
     (hK : localizingBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) X.left K) :

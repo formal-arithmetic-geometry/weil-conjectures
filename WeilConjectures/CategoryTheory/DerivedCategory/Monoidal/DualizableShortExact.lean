@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.Dualizable
+public import WeilConjectures.CategoryTheory.DerivedCategory.Bounded.BoundedDualizableIndependent
 public import WeilConjectures.CategoryTheory.Monoidal.Dualizable
 
 /-!
@@ -24,7 +25,7 @@ of the coefficient ring `Λ`: it is the cokernel of `ϖⁿ : Λ_X ⟶ Λ_X`.
 
 @[expose] public section
 
-universe v u
+universe v u w
 
 open CategoryTheory Limits MonoidalCategory
 
@@ -62,14 +63,14 @@ end
 
 variable {A : Type u} [Category.{v} A] [Abelian A] [IsGrothendieckAbelian.{v} A]
   [MonoidalCategory A] [MonoidalPreadditive A] [MonoidalClosed A] [BraidedCategory A]
-  [HasDerivedCategory.{v} A] [Abelian.HasFunctorialFlatResolution A]
+  [HasDerivedCategory.{w} A] [Abelian.HasFunctorialFlatResolution A]
 
 /-- **The cokernel of a monomorphism between dualizable objects is dualizable in `D(A)`.** For
 a short exact sequence `0 ⟶ X₁ ⟶ X₂ ⟶ X₃ ⟶ 0` in `A` with `X₁` and `X₂` dualizable, the complex
 `X₃[0]` is dualizable in `D(A)`: it is quasi-isomorphic to the mapping cone of
 `X₁[0] ⟶ X₂[0]` (`CochainComplex.mappingCone.quasiIso_descShortComplex`), a complex
 concentrated in degrees `-1` and `0` with dualizable terms
-(`DerivedCategory.isDualizable_Q_obj`). -/
+(`DerivedCategory.isDualizable_Q_obj_independent`). -/
 theorem isDualizable_singleFunctor_obj_of_shortExact {S : ShortComplex A} (hS : S.ShortExact)
     (h₁ : IsDualizable S.X₁) (h₂ : IsDualizable S.X₂) :
     IsDualizable ((singleFunctor A 0).obj S.X₃) := by
@@ -88,7 +89,8 @@ theorem isDualizable_singleFunctor_obj_of_shortExact {S : ShortComplex A} (hS : 
     rw [CochainComplex.mappingCone.isZero_X_iff]
     exact ⟨HomologicalComplex.isZero_single_obj_X _ _ _ _ (by lia),
       HomologicalComplex.isZero_single_obj_X _ _ _ _ (by lia)⟩
-  exact (isDualizable_Q_obj _ (-1) 0 (isDualizable_mappingCone_single_X h₁ h₂ S'.f)).of_iso
+  exact (isDualizable_Q_obj_independent _ (-1) 0
+      (isDualizable_mappingCone_single_X h₁ h₂ S'.f)).of_iso
     (asIso (Q.map (CochainComplex.mappingCone.descShortComplex S')) ≪≫
       ((singleFunctorIsoCompQ A 0).app S.X₃).symm)
 

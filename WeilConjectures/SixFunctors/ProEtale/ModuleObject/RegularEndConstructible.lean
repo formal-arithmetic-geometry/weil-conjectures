@@ -29,7 +29,8 @@ the multiplication by an integer to `r`:
   restriction of scalars is constructible is constructible.
 * `AlgebraicGeometry.ProEtale.boundedConstructible_derivedExtendScalars_of_regularLift`: in that
   situation `S ⊗ᴸ_R -` sends bounded constructible `R`-complexes to bounded constructible
-  `S`-complexes.
+  `S`-complexes: the restriction of scalars of `S ⊗ᴸ_R K` is the cone of the action of `σ` on
+  `K`, and constructibility descends along `φ`.
 -/
 
 @[expose] public section
@@ -205,8 +206,7 @@ lemma IsConstructibleModuleObject.of_comap_of_regularLift
 `0 ⟶ R --σ--> R --φ--> S ⟶ 0` is short exact for the multiplication by a global section `σ` and
 the bounded constructible `R`-complexes form a triangulated subcategory, then
 `S ⊗ᴸ_R K ∈ D(Mod_S)` is bounded constructible for every bounded constructible `R`-complex `K`.
-Its restriction of scalars is the cone of the action of `σ` on `K`, and constructibility descends
-along `φ`. -/
+-/
 theorem boundedConstructible_derivedExtendScalars_of_regularLift
     [(boundedConstructible R).IsTriangulatedClosed₃]
     (w : (Mod.regularLift (Mod.regular R) σ).hom ≫ φ = 0)

@@ -11565,6 +11565,7 @@ public import WeilConjectures.AlgebraicGeometry.QuotientChange.InternalScalarMat
 public import WeilConjectures.AlgebraicGeometry.QuotientChange.NormalizedScalarRestrictionPush
 public import WeilConjectures.AlgebraicGeometry.QuotientChange.NormalizedScalarSectionFamily
 public import WeilConjectures.AlgebraicGeometry.QuotientChange.ScalarGeometricExchangeRectangle
+public import WeilConjectures.AlgebraicGeometry.QuotientChange.ScalarProjectionDualizable
 public import WeilConjectures.AlgebraicGeometry.QuotientChange.ScalarPullbackSquareCoherence
 public import WeilConjectures.AlgebraicGeometry.QuotientFibreLimitTransfer
 public import WeilConjectures.AlgebraicGeometry.QuotientFirstFactorImageOpen
@@ -14506,6 +14507,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.MateOfIsoIdentity
 public import WeilConjectures.CategoryTheory.Adjunction.MateOfNatIsoLeft
 public import WeilConjectures.CategoryTheory.Adjunction.MatePasting
 public import WeilConjectures.CategoryTheory.Adjunction.MateRestrictionComparison
+public import WeilConjectures.CategoryTheory.Adjunction.MateRoute
 public import WeilConjectures.CategoryTheory.Adjunction.MateSymmCounit
 public import WeilConjectures.CategoryTheory.Adjunction.MateSymmRestrict
 public import WeilConjectures.CategoryTheory.Adjunction.MateTransport
@@ -15085,7 +15087,6 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.Dualizable
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.DualizableProjectiveUnit
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.DualizableProjectiveUnitPerfect
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.DualizableShortExact
-public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.DualizableShortExactIndependent
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.DualizableSingle
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.DualizableTransfer
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.Equivalence
@@ -23999,8 +24000,6 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Homology
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.IndConstructibleExact
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.IndConstructibleGrothendieck
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.IndConstructibleHeart
-public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.IntegersModPowDualizable
-public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.IntegersModPowProjection
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Integral.IntegralConstructibleNakayama
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Integral.IntegralDerivedCoefficientData
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Integral.IntegralExchangeReduction
@@ -24229,10 +24228,8 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Rational
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.RationalProperLowerStarAdjoint
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ResidueBaseChange
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ResidueDualizable
-public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ResidueExchange
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ResidueExchangeApplication
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ResidueFiniteExchange
-public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ResidueProjection
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Scalar.FiniteComparisonConstantRealization
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Scalar.ScalarProjectionShift
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Scalar.ScalarProjectionTensorUnit
