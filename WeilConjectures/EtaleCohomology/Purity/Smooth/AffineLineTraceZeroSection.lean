@@ -122,6 +122,41 @@ private lemma comp_map_comp_map_comp_counit_comp {C D : Type*} [Category* C] [Ca
   rw [Functor.map_comp, h]
   simp
 
+omit [Finite Λ] [HasKummerClass Λ] [HasKummerClass.IsNormalized Λ] in
+private lemma unit_comp_map_unit_comp_map_map_inv_comp_counit {C D : Type*} [Category* C]
+    [Category* D] {F : C ⥤ D} {G : D ⥤ C} {R : C ⥤ D} (a₁ : F ⊣ G) (a₂ : G ⊣ R)
+    [IsIso a₁.unit] (M : C) :
+    a₁.unit.app M ≫ G.map (a₂.unit.app (F.obj M)) ≫ G.map (R.map ((inv a₁.unit).app M)) ≫
+      a₂.counit.app M = 𝟙 M := by
+  have := a₂.counit.naturality ((inv a₁.unit).app M)
+  simp only [Functor.comp_map, Functor.id_map] at this
+  erw [this]
+  erw [← Category.assoc (G.map _), Adjunction.left_triangle_components, Category.id_comp]
+  simp
+
+omit [Finite Λ] [HasKummerClass Λ] [HasKummerClass.IsNormalized Λ] in
+/-- For an open immersion `j`, the comparison `Dj_! ⟶ Rj_*` is inverse to the unit of
+`Dj_! ⊣ Lj^*` after `Lj^*`, through the counit of `Lj^* ⊣ Rj_*`. -/
+lemma unit_app_comp_map_derivedOpenImmersionLowerShriekToLowerStar_comp_counit {V T : Scheme.{u}}
+    (j : V ⟶ T) [IsOpenImmersion j]
+    (M : _root_.DerivedCategory (Sheaf V.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (derivedOpenImmersionLowerShriekLeftDerivedUpperStarAdjunction Λ j).unit.app M ≫
+      (L((j)^*[ModuleCat.{u + 1} Λ])).map
+        ((derivedOpenImmersionLowerShriekToLowerStar (ModuleCat.{u + 1} Λ) j).app M) ≫
+      (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) j).counit.app M = 𝟙 M := by
+  rw [derivedUpperStarLowerStarAdjunction_eq]
+  simp only [derivedOpenImmersionLowerShriekLeftDerivedUpperStarAdjunction,
+    Adjunction.ofNatIsoRight_unit, Adjunction.ofNatIsoLeft_counit, NatTrans.comp_app,
+    Functor.whiskerLeft_app, Functor.whiskerRight_app, Iso.symm_hom, Iso.symm_inv,
+    Category.assoc]
+  rw [← (leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} Λ) j).inv.naturality_assoc,
+    Iso.inv_hom_id_app_assoc]
+  simp only [derivedOpenImmersionLowerShriekToLowerStar, NatTrans.comp_app,
+    Functor.whiskerLeft_app, Functor.whiskerRight_app, Functor.associator_inv_app,
+    Category.id_comp, Functor.map_comp, Category.assoc, Adjunction.counit_naturality,
+    Adjunction.left_triangle_components_assoc]
+  exact unit_comp_map_unit_comp_map_map_inv_comp_counit _ _ M
+
 /-- **The class of the zero section, from the trace map.** Let `j : 𝔸¹_S ⟶ ℙ¹_S` be the standard
 chart and `s` the zero section of `𝔸¹_S`. For a morphism `r : Λ_{ℙ¹} ⟶ Dj_! Rs_! Λ` restricting
 along `j` to the restriction map `Λ_{𝔸¹} ⟶ Rs_! Λ`, the class
