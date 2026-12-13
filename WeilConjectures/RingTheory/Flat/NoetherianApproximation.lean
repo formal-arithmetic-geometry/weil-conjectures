@@ -477,12 +477,15 @@ theorem flat_localizedModule_baseChange_map {R R' : Type u} [CommRing R] [CommRi
   let : Algebra R R' := f.toAlgebra
   have : IsScalarTower R₀ R R' := .of_algebraMap_eq fun r ↦ (f.commutes r).symm
   set φ := Algebra.TensorProduct.map f (AlgHom.id R₀ S₀)
-  rw [Flat.iff_lTensor_injective']
-  intro J
-  rw [lTensor_injective_iff_of_isLocalizedModule (S := R' ⊗[R₀] S₀) Q.primeCompl
+  refine (Flat.iff_lTensor_injective' (R := R')
+    (M := LocalizedModule Q.primeCompl ((R' ⊗[R₀] S₀) ⊗[S₀] M₀))).mpr fun J ↦ ?_
+  rw [lTensor_injective_iff_of_isLocalizedModule (S := R' ⊗[R₀] S₀)
+    (M := (R' ⊗[R₀] S₀) ⊗[S₀] M₀) Q.primeCompl
     (LocalizedModule.mkLinearMap Q.primeCompl _)]
   intro y hy
   have hR := (lTensor_injective_iff_of_isLocalizedModule (R := R) (S := R ⊗[R₀] S₀)
+    (M := (R ⊗[R₀] S₀) ⊗[S₀] M₀)
+    (L := LocalizedModule (Q.comap φ.toRingHom).primeCompl ((R ⊗[R₀] S₀) ⊗[S₀] M₀))
     (Q.comap φ.toRingHom).primeCompl
     (LocalizedModule.mkLinearMap (Q.comap φ.toRingHom).primeCompl ((R ⊗[R₀] S₀) ⊗[S₀] M₀))
     (J.subtype.restrictScalars R)).1
@@ -664,7 +667,7 @@ theorem exists_fg_forall_flat_baseChange {A : Type u} [CommRing A] [Algebra R₀
     intro P hP
     have : P ∈ PrimeSpectrum.zeroLocus (I : Set (R₁ ⊗[R₀] S₀)) := hP
     rwa [PrimeSpectrum.zeroLocus_vanishingIdeal_eq_closure, hU.isClosed_compl.closure_eq] at this
-  have hI : I.map φ₁ = ⊤ := by
+  have hI : I.map φ₁.toRingHom = ⊤ := by
     by_contra hne
     obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal _ hne
     have hmZ := hZ (PrimeSpectrum.comap φ₁.toRingHom ⟨m, hm.isPrime⟩)
@@ -678,7 +681,7 @@ theorem exists_fg_forall_flat_baseChange {A : Type u} [CommRing A] [Algebra R₀
   -- Every prime of `R ⊗[R₀] S₀` lies over the flat locus of `R₁`.
   have h₁ : R₁ ≤ R := hR₁₂.trans hR
   set ρ := Algebra.TensorProduct.map (Subalgebra.inclusion h₁) (AlgHom.id R₀ S₀)
-  have hIR : I.map ρ = ⊤ := by
+  have hIR : I.map ρ.toRingHom = ⊤ := by
     have hcomp : ρ.toRingHom =
         (Algebra.TensorProduct.map (Subalgebra.inclusion hR) (AlgHom.id R₀ S₀)).toRingHom.comp
           (Algebra.TensorProduct.map (Subalgebra.inclusion hR₁₂)
@@ -688,7 +691,8 @@ theorem exists_fg_forall_flat_baseChange {A : Type u} [CommRing A] [Algebra R₀
       (AlgHom.id R₀ S₀)).toRingHom = ⊤ at hI₂
     change I.map ρ.toRingHom = ⊤
     rw [hcomp, ← Ideal.map_map, hI₂, Ideal.map_top]
-  apply flat_of_forall_flat_localizedModule (S := R ⊗[R₀] S₀)
+  apply flat_of_forall_flat_localizedModule (R := R) (S := R ⊗[R₀] S₀)
+    (N := (R ⊗[R₀] S₀) ⊗[S₀] M₀)
   intro Q _
   apply flat_localizedModule_baseChange_map (M₀ := M₀) (Subalgebra.inclusion h₁) Q
     (Q.comap ρ.toRingHom) rfl
@@ -696,7 +700,7 @@ theorem exists_fg_forall_flat_baseChange {A : Type u} [CommRing A] [Algebra R₀
   have hPZ : (⟨Q.comap ρ.toRingHom, inferInstance⟩ : PrimeSpectrum (R₁ ⊗[R₀] S₀)) ∈ Z := hP
   have hIQ : I ≤ Q.comap ρ.toRingHom :=
     (PrimeSpectrum.subset_zeroLocus_iff_le_vanishingIdeal Z I).mpr le_rfl hPZ
-  have hQ : I.map ρ ≤ Q := Ideal.map_le_iff_le_comap.mpr hIQ
+  have hQ : I.map ρ.toRingHom ≤ Q := Ideal.map_le_iff_le_comap.mpr hIQ
   rw [hIR] at hQ
   exact (Ideal.IsPrime.ne_top ‹_›) (top_le_iff.mp hQ)
 
