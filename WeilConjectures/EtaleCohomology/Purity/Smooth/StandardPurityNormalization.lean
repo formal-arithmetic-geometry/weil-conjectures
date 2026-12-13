@@ -34,8 +34,8 @@ is one (`AlgebraicGeometry.Etale.isIso_affineLineTrace`), so it can be cancelled
 
 ## Main statements
 
-- `AlgebraicGeometry.Etale.smoothPurityTrace_standardSmoothPurityIso_affineLine_of_fundamentalClass`:
-  `ε_p ∘ Rp_!(γ^std_p) = Tr_p`, given that the canonical trace is `-Tr_p` on the fundamental
+- `AlgebraicGeometry.Etale.smoothPurityTrace_standardSmoothPurityIso_affineLine_of_fundamentalClass`
+  : `ε_p ∘ Rp_!(γ^std_p) = Tr_p`, given that the canonical trace is `-Tr_p` on the fundamental
   class.
 - `AlgebraicGeometry.Etale.smoothPurityTrace_standardSmoothPurityIso_affineLine_of_traces`: the
   same, given the two traces `1` and `-1` of the fundamental class.
