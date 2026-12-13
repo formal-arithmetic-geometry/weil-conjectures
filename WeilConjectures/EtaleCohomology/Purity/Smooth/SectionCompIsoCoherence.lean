@@ -30,7 +30,7 @@ composition isomorphism `Rs^! Rp^! ≅ Re^!`, with the transpose of the canonica
 
 - `AlgebraicGeometry.Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_inv_transpose`:
   the transpose of `Λ_V ≅ Rs^! ω_g` is the composition isomorphism `Rg_! Rs_! ≅ R(𝟙)_! ≅ 𝟭`.
-- `AlgebraicGeometry.Etale.unit_comp_counit_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_inv`:
+- `unit_comp_counit_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_inv`:
   the composite `Λ_V ≅ Rs^! ω_g ≅ Rs^! ω_p ≅ Re^! Λ_Y` is the transpose of `Λ_Y ≅ Re_! Λ_V`.
 -/
 
@@ -337,7 +337,7 @@ lemma counit_comp_unit_comp_eq_compIsoOfEq_retraction [IsIso (s ≫ p)] :
   rfl
 
 /-- The formal assembly of
-`AlgebraicGeometry.Etale.unit_comp_counit_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_inv`:
+`unit_comp_counit_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_inv`:
 a composite `W` is the inverse of an isomorphism `ρ = ρ₁ ≫ ρ₂ ≫ ρ₃` as soon as `W ≫ ρ = 𝟙`, which
 is computed through a natural isomorphism `c : Fp ≅ Fg ⋙ Fe`. -/
 private lemma comp_map_comp_map_comp_eq_id {CV CX CY : Type*} [Category* CV] [Category* CX]

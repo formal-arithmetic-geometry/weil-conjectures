@@ -31,7 +31,7 @@ the base change identification `ω_p ≅ ω_g`
 - `AlgebraicGeometry.Etale.smoothPurityTrace_standardSmoothPurityIso_affineLine_of_sectionComp`:
   the same, for any retraction `g` of the zero section, given the coherence of the composition
   isomorphisms proved in
-  `AlgebraicGeometry.Etale.unit_comp_counit_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_inv`.
+  `unit_comp_counit_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_inv`.
 -/
 
 @[expose] public section
