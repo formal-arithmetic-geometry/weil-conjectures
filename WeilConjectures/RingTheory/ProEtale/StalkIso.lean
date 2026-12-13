@@ -257,7 +257,7 @@ lemma RingHom.IsLocalIso.bijectiveOnStalks {f : R →+* S} (hf : f.IsLocalIso) :
 /-- A ring isomorphism is bijective on stalks. -/
 lemma RingEquiv.bijectiveOnStalks (e : R ≃+* S) :
     (e : R →+* S).BijectiveOnStalks := fun p _ ↦
-  (Localization.localRingEquiv (p.comap e) p e rfl).bijective
+  (Localization.localRingEquiv (p.comap (e : R →+* S)) p e rfl).bijective
 
 namespace RingHom.BijectiveOnStalks
 
