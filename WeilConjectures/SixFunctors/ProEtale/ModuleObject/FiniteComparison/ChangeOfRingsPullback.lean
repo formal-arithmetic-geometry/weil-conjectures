@@ -313,7 +313,8 @@ theorem upperStarFiniteCoefficientModEquivalenceIso_hom_app_comp_of_lowerStar
     (finiteCoefficientModEquivalenceComapIso X ρ).hom (fun K ↦ by
       rw [mateEquiv_upperStarFiniteCoefficientModEquivalenceIso_inv,
         mateEquiv_upperStarFiniteCoefficientModEquivalenceIso_inv,
-        CondensedRing.mateEquiv_comapUpperStarIso_inv, mateEquiv_upperStarRestrictScalarsIso_hom_app]
+        CondensedRing.mateEquiv_comapUpperStarIso_inv,
+        mateEquiv_upperStarRestrictScalarsIso_hom_app]
       simpa using h K) M
   rw [← cancel_mono ((Sheaf.restrictScalars (Scheme.ProEt.topology X) ρ.ulift).map
     ((upperStarFiniteCoefficientModEquivalenceIso f T').inv.app M))]
