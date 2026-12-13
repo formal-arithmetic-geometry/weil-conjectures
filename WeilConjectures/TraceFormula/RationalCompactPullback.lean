@@ -46,7 +46,87 @@ open Scheme PadicAlgCl
 
 variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime]
   [Fact (ringChar k ≠ ℓ)] (E : FiniteIntermediateField ℓ)
-  {X Y : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+
+/-! ### Comparison of the building blocks with those of the pushforward datum of `E` -/
+
+section PushforwardData
+
+variable (k)
+
+section Exchange
+
+variable {X Z X' Z' : Over (Spec (.of k))}
+  [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom] [LocallyOfFiniteType Z.hom]
+  [QuasiCompact Z.hom] [IsSeparated Z.hom] [LocallyOfFiniteType X'.hom] [QuasiCompact X'.hom]
+  [IsSeparated X'.hom] [LocallyOfFiniteType Z'.hom] [QuasiCompact Z'.hom] [IsSeparated Z'.hom]
+  {p : X' ⟶ X} {i' : X' ⟶ Z'} {j : X ⟶ Z} {p' : Z' ⟶ Z} [IsOpenImmersion j.left]
+  [IsOpenImmersion i'.left]
+
+private lemma lowerStarOpenImmersionLowerShriekExchange_eq (sq : IsPullback p i' j p') :
+    ContinuousMapRingObj.boundedConstructibleLowerStarOpenImmersionLowerShriekExchange ℓ E sq =
+      (continuousMapPushforwardData ℓ k E).lowerStarOpenImmersionLowerShriekExchange sq := by
+  unfold ContinuousMapRingObj.boundedConstructibleLowerStarOpenImmersionLowerShriekExchange
+    ContinuousMapRingObj.boundedConstructibleLowerStarOpenImmersionLowerShriekExchangeUnitStep
+    ContinuousMapRingObj.boundedConstructibleLowerStarOpenImmersionLowerShriekExchangeSquareStep
+    ContinuousMapRingObj.boundedConstructibleLowerStarOpenImmersionLowerShriekExchangeCounitStep
+    BoundedConstructiblePushforwardData.lowerStarOpenImmersionLowerShriekExchange
+    Adjunction.exchangeRight
+  rfl
+
+private lemma asIso_lowerStarOpenImmersionLowerShriekExchange_eq (sq : IsPullback p i' j p')
+    [IsIso (ContinuousMapRingObj.boundedConstructibleLowerStarOpenImmersionLowerShriekExchange ℓ E
+      sq)] :
+    haveI : IsIso
+        ((continuousMapPushforwardData ℓ k E).lowerStarOpenImmersionLowerShriekExchange sq) :=
+      lowerStarOpenImmersionLowerShriekExchange_eq ℓ k E sq ▸ ‹_›
+    asIso (ContinuousMapRingObj.boundedConstructibleLowerStarOpenImmersionLowerShriekExchange ℓ E
+        sq) =
+      asIso ((continuousMapPushforwardData ℓ k E).lowerStarOpenImmersionLowerShriekExchange sq) :=
+  Iso.ext (lowerStarOpenImmersionLowerShriekExchange_eq ℓ k E sq)
+
+private lemma lowerStarComp_eq (f : X ⟶ Z) (g : Z ⟶ Z') :
+    ContinuousMapRingObj.boundedConstructibleLowerStarComp ℓ E f g =
+      (continuousMapPushforwardData ℓ k E).lowerStarComp f g :=
+  rfl
+
+end Exchange
+
+section Refinement
+
+variable {X Z Z₁ Y : Over (Spec (.of k))}
+  [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom] [LocallyOfFiniteType Z.hom]
+  [QuasiCompact Z.hom] [IsSeparated Z.hom] [LocallyOfFiniteType Z₁.hom] [QuasiCompact Z₁.hom]
+  [IsSeparated Z₁.hom] [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
+  {i : X ⟶ Z} {i₁ : X ⟶ Z₁} {h : Z ⟶ Z₁} [IsOpenImmersion i.left] [IsOpenImmersion i₁.left]
+
+private lemma lowerShriekRefinementIso_eq (sq : IsPullback (𝟙 X) i i₁ h) {p₁ : Z₁ ⟶ Y}
+    {p : Z ⟶ Y} (wp : h ≫ p₁ = p)
+    [IsIso (ContinuousMapRingObj.boundedConstructibleOpenImmersionLowerShriekRefinementPushforward
+      ℓ E sq)] :
+    haveI : IsIso
+        ((continuousMapPushforwardData ℓ k E).openImmersionLowerShriekRefinementPushforward sq) :=
+      ‹_›
+    ContinuousMapRingObj.boundedConstructibleLowerShriekRefinementIso ℓ E sq wp =
+      (continuousMapPushforwardData ℓ k E).lowerShriekRefinementIso sq wp :=
+  rfl
+
+end Refinement
+
+variable {X Y : Over (Spec (.of k))}
+  [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom] [LocallyOfFiniteType Y.hom]
+  [QuasiCompact Y.hom] [IsSeparated Y.hom]
+
+private lemma lowerShriekOfCompactificationIso_eq {f : X ⟶ Y} (c₁ c₂ : Compactification f.left) :
+    boundedConstructibleLowerShriekOfCompactificationIso ℓ E c₁ c₂ =
+      BoundedConstructiblePushforwardData.lowerShriekOfCompactificationIso
+        (isIsoRefinementPushforward_continuousMapPushforwardData ℓ k E) c₁ c₂ := by
+  unfold boundedConstructibleLowerShriekOfCompactificationIso
+    BoundedConstructiblePushforwardData.lowerShriekOfCompactificationIso
+  simp only [lowerShriekRefinementIso_eq]
+
+end PushforwardData
+
+variable {X Y : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
   [IsSeparated X.hom] [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
 
 -- The coefficient ring `E`.
@@ -71,6 +151,8 @@ lemma boundedConstructibleLowerShriekComp_eq_pushforwardData {S : Over (Spec (.o
           (compactificationOverField g)).choose_spec := by
   unfold boundedConstructibleLowerShriekComp
     BoundedConstructiblePushforwardData.lowerShriekCompOfCompactifications
+  simp only [lowerShriekOfCompactificationIso_eq, lowerShriekRefinementIso_eq, lowerStarComp_eq,
+    asIso_lowerStarOpenImmersionLowerShriekExchange_eq]
   rfl
 
 namespace ContinuousMapRingObj
@@ -93,6 +175,8 @@ lemma boundedConstructibleLowerShriekIsoLowerStar_eq_pushforwardData (h : Y ⟶ 
       BoundedConstructiblePushforwardData.lowerShriekIsoLowerStar
         (isIsoRefinementPushforward_continuousMapPushforwardData ℓ k E) h := by
   unfold boundedConstructibleLowerShriekIsoLowerStar
+    BoundedConstructiblePushforwardData.lowerShriekIsoLowerStar
+  rw [lowerShriekOfCompactificationIso_eq ℓ k E]
   rfl
 
 /-- The *pullback on compactly supported cohomology* `h^♯ : RΓ_c(X, -) ⟶ RΓ_c(Y, Lh^* -)`
