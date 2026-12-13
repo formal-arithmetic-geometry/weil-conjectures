@@ -133,7 +133,7 @@ theorem adjoin_singleton_associated_contraction
       (fun y hy ↦ by
         obtain rfl := Set.mem_singleton_iff.mp hy
         exact Ideal.subset_span (Set.mem_singleton t))
-  have hker : RingHom.ker f = J := by
+  have hker : RingHom.ker (f : R →+* S ⧸ I) = J := by
     ext r
     change algebraMap R (S ⧸ I) r = 0 ↔ _
     rw [IsScalarTower.algebraMap_apply R S (S ⧸ I), Ideal.Quotient.algebraMap_eq,
