@@ -28,20 +28,20 @@ class on `ℙ¹_S` is compatible with base change in `S`
 (`AlgebraicGeometry.Etale.leftDerivedUpperStar_map_homEquiv_comp_projectiveLineTraceAux`). The
 first integral of the cycle class `δ` of the diagonal of `P = ℙ¹_S` is the identity of `Λ_P`
 (`AlgebraicGeometry.Etale.projectiveLineTraceAux_diagonal`); we restrict it along the point
-`x₀ = σ ∘ ι : Z ⟶ P`, `ι : Z ⟶ P` the section at infinity. The base change of `σ` along
-`ℙ¹_P ⟶ P` is the fibrewise swap followed by `σ × σ`
+`x₀ = σ ∘ ι : S ⟶ P` of `0`, `ι : S ⟶ P` the section at infinity. The base change of `σ`
+along `ℙ¹_P ⟶ P` is the fibrewise swap followed by `σ × σ`
 (`AlgebraicGeometry.ProjectiveSpace.map_lineSwap`), and `σ × σ` fixes the diagonal, hence
 fixes `δ` (`AlgebraicGeometry.Etale.cartierKummerCycleClassAux_diagonalLineSwap`). Since `δ`
-restricts along `ι` to the hyperplane class of `ℙ¹_Z`
-(`AlgebraicGeometry.Etale.cartierKummerCycleClass_diagonal_baseChange`), it restricts along
-`x₀` to `σ^* h` on `ℙ¹_Z`, whose trace is therefore `1`. This transfers to `S ≅ Z`.
+restricts along `ι` to the hyperplane class of `ℙ¹_S`
+(`AlgebraicGeometry.Etale.cartierKummerCycleClass_diagonal_baseChange` and
+`AlgebraicGeometry.Etale.projectiveLineHyperplaneClassAux_baseChange`), it restricts along `x₀`
+to `σ^* h`, whose trace is therefore `1`.
 
 ## Main statements
-- `homEquiv_projectiveLineHyperplaneClass_lineSwap_comp_projectiveLineTrace`:
-- `AlgebraicGeometry.Etale.homEquiv_projectiveLineHyperplaneClass_lineSwap_comp_projectiveLineTrace`:
-- `cartierKummerCycleClassAux_diagonal_lineSwap_baseChange`: the
-- `AlgebraicGeometry.Etale.cartierKummerCycleClassAux_diagonal_lineSwap_baseChange`: the
-  diagonal class restricts at the point `0` to `σ^*(-h)`.
+
+- `homEquiv_projectiveLineHyperplaneClass_lineSwap_comp_projectiveLineTrace`: `t_q(σ^* h) = 1`.
+- `cartierKummerCycleClassAux_diagonal_lineSwap_baseChange`: the diagonal class restricts at
+  the point `0` to `σ^*(-h)`.
 -/
 
 @[expose] public section
