@@ -149,7 +149,8 @@ private theorem complete_local_baseChange_closedFiber_equiv
     change e (Ideal.Quotient.mk K t) = y
     rw [ht, e.apply_symm_apply]
   let J := (IsLocalRing.maximalIdeal A).map (algebraMap A (T ⊗[R] A))
-  have hker : RingHom.ker F.toRingHom = J := by
+  have hker : RingHom.ker (F : T ⊗[R] A →+* E) = J := by
+    rw [← AlgHom.toRingHom_eq_coe]
     rw [← Ideal.map_comap_of_surjective (algebraMap T (T ⊗[R] A)) hsurjT
       (RingHom.ker F.toRingHom), RingHom.comap_ker, hcomp]
     have hk : RingHom.ker fT = K := by
