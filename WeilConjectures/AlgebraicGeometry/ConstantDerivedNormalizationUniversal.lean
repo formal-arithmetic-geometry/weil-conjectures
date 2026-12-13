@@ -47,13 +47,28 @@ private theorem ringRestriction_equivalence : (ringRestriction J R).IsEquivalenc
     (J := J) (K := J) eC c.hom c.inv
     (by
       ext U x
-      dsimp [eC, Equivalence.refl]
-      simp only [CategoryTheory.Functor.map_id]
+      simp only [sheafCompose_obj_obj, Functor.comp_obj, CommRingCat.forgetToRingCat_obj,
+        ObjectProperty.FullSubcategory.comp_hom, SheafOfModules.pushforwardIdHom_hom,
+        Functor.sheafPushforwardContinuousNatTrans_app_hom, ObjectProperty.ι_obj, NatTrans.comp_app,
+        PresheafOfModules.pushforwardIdHom_app, Functor.whiskerRight_app, Functor.op_obj,
+        Functor.id_obj, op_unop, NatTrans.op_app, Functor.comp_map, Category.id_comp,
+        SheafOfModules.pushforwardCompHom_hom,
+        PresheafOfModules.pushforwardCompHom_app, RingCat.hom_comp, RingHom.coe_comp,
+        Function.comp_apply, eC, Equivalence.refl, Equivalence.counit,
+        Iso.refl_hom, NatTrans.id_app, op_id, CategoryTheory.Functor.map_id]
       exact congrArg (fun f ↦ f.hom.app U x) c.inv_hom_id.symm)
     (by
       ext U x
-      dsimp [eC, Equivalence.refl]
-      simp only [CategoryTheory.Functor.map_id]
+      simp only [ObjectProperty.FullSubcategory.comp_hom, SheafOfModules.pushforwardCompHom_hom,
+        ObjectProperty.ι_obj, sheafCompose_obj_obj,
+        Functor.sheafPushforwardContinuousNatTrans_app_hom,
+        NatTrans.comp_app, PresheafOfModules.pushforwardCompHom_app, Functor.comp_obj,
+        Functor.op_obj, Functor.whiskerRight_app, Functor.id_obj, op_unop, NatTrans.op_app,
+        Category.assoc, RingCat.hom_comp, CommRingCat.forgetToRingCat_obj, RingHom.coe_comp,
+        Function.comp_apply, SheafOfModules.pushforwardIdHom_hom,
+        PresheafOfModules.pushforwardIdHom_app, RingCat.hom_id, eC, Equivalence.refl,
+        Equivalence.unit, Iso.refl_hom, NatTrans.id_app, op_id,
+        CategoryTheory.Functor.map_id]
       exact congrArg (fun f ↦ f.hom.app U x) c.hom_inv_id)
   exact e.isEquivalence_functor
 
