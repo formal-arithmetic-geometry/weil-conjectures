@@ -1,0 +1,97 @@
+/-
+Copyright (c) 2026 Claude. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Claude
+-/
+module
+
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalOrientationSection
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.IdentitySquareBaseChange
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.NestedSectionForgetSupports
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.Trace
+public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangeIsoMate
+
+/-!
+# Composition isomorphisms along a section through an isomorphism
+
+Let `s : V ⟶ X` be a closed immersion and `p : X ⟶ Y` such that `e = s ≫ p` is an isomorphism, and
+let `g : X ⟶ V` be a retraction of `s` with `g ≫ e = p`. This file identifies the composite
+
+`Λ_V ≅ Rs^! ω_g ≅ Rs^! ω_p ≅ Re^! Λ_Y`
+
+of the composition isomorphism `Rs^! ω_g ≅ Λ_V`
+(`AlgebraicGeometry.Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId`), the base change
+identification `ω_g ≅ ω_p` (`AlgebraicGeometry.Etale.dualizingComplexSectionCompMap`) and the
+composition isomorphism `Rs^! Rp^! ≅ Re^!`, with the transpose of the canonical identification
+`Λ_Y ≅ Re_* Λ_V ≅ Re_! Λ_V`.
+
+## Main statements
+
+- `AlgebraicGeometry.Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_inv_transpose`:
+  the transpose of `Λ_V ≅ Rs^! ω_g` is the composition isomorphism `Rg_! Rs_! ≅ R(𝟙)_! ≅ 𝟭`.
+-/
+
+@[expose] public section
+
+universe u
+
+open CategoryTheory Limits MonoidalCategory
+
+open scoped CategoryTheory.Functor
+
+namespace CategoryTheory
+
+variable {C D E : Type*} [Category* C] [Category* D] [Category* E]
+
+/-- The transpose of the inverse of the conjugate of a composition isomorphism `c : F ≅ Fs ⋙ Fg`
+with `F ≅ 𝟭`, read through the induced `G ≅ 𝟭` of the right adjoint of `F`: it is `c⁻¹`
+followed by `F ≅ 𝟭`. -/
+lemma Adjunction.map_comp_counit_conjugateIsoEquiv_inv_app {Fs : C ⥤ D} {Gs : D ⥤ C}
+    {Fg : D ⥤ C} {Gg : C ⥤ D} {F G : C ⥤ C} (adjS : Fs ⊣ Gs) (adjG : Fg ⊣ Gg) (adj : F ⊣ G)
+    (c : F ≅ Fs ⋙ Fg) (e : F ≅ 𝟭 C) (Z : C) :
+    Fg.map (Fs.map (((conjugateIsoEquiv (adjS.comp adjG) adj c).app Z ≪≫
+        (adj.rightAdjointUniq (Adjunction.id.ofNatIsoLeft e.symm)).app Z).inv) ≫
+          adjS.counit.app (Gg.obj Z)) ≫ adjG.counit.app Z =
+      c.inv.app Z ≫ e.hom.app Z := by
+  have h₁ : F.map ((conjugateIsoEquiv (adjS.comp adjG) adj c).hom.app Z) ≫ adj.counit.app Z =
+      c.hom.app _ ≫ Fg.map (adjS.counit.app (Gg.obj Z)) ≫ adjG.counit.app Z := by
+    rw [conjugateIsoEquiv_apply_hom, conjugateEquiv_counit, Adjunction.comp_counit_app]
+    rfl
+  have h₂ := Adjunction.rightAdjointUniq_ofNatIsoLeft_id_hom_app_counit adj e Z
+  have hn := c.hom.naturality (((conjugateIsoEquiv (adjS.comp adjG) adj c).app Z ≪≫
+        (adj.rightAdjointUniq (Adjunction.id.ofNatIsoLeft e.symm)).app Z).inv)
+  simp only [Functor.comp_map, Functor.id_obj, Functor.comp_obj] at hn
+  rw [← cancel_epi (c.hom.app Z), Iso.hom_inv_id_app_assoc, Functor.map_comp]
+  simp only [Category.assoc]
+  rw [← reassoc_of% hn, ← h₁, ← F.map_comp_assoc]
+  simp only [Iso.trans_inv, Iso.app_inv, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
+  rw [← h₂, ← F.map_comp_assoc, Iso.inv_hom_id_app]
+  simp
+end CategoryTheory
+
+namespace AlgebraicGeometry.Etale
+
+open Scheme
+
+variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ]
+
+/-- **The transpose of the composition isomorphism of a section.** For a section `s` of `g`,
+the transpose under `Rs_! ⋙ Rg_! ⊣ Rg^! ⋙ Rs^!` of `Λ_B ≅ Rs^! ω_g`
+(`AlgebraicGeometry.Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId`) is the inverse of
+the composition isomorphism `R(𝟙)_! ≅ Rs_! ⋙ Rg_!` followed by `R(𝟙)_! ≅ 𝟭`. -/
+lemma rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_inv_transpose {V B : Scheme.{u}}
+    (g : V ⟶ B) [HasCompactification g] (s : B ⟶ V) [HasCompactification s]
+    (hs : s ≫ g = 𝟙 B) :
+    (R(g)_![ModuleCat.{u + 1} Λ]).map ((R(s)_![ModuleCat.{u + 1} Λ]).map
+        (rightDerivedUpperShriekDualizingComplexIsoOfCompEqId Λ g s hs).inv ≫
+          (rightDerivedUpperShriekAdjunction Λ s).counit.app ((R(g)^![Λ]).obj (𝟙_ _))) ≫
+      (rightDerivedUpperShriekAdjunction Λ g).counit.app (𝟙_ _) =
+    (rightDerivedLowerShriekCompIsoOfEq Λ s g (𝟙 B) hs).inv.app (𝟙_ _) ≫
+      (rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) B).hom.app (𝟙_ _) := by
+  unfold rightDerivedUpperShriekDualizingComplexIsoOfCompEqId rightDerivedUpperShriekIdIso
+  exact Adjunction.map_comp_counit_conjugateIsoEquiv_inv_app (rightDerivedUpperShriekAdjunction Λ s)
+    (rightDerivedUpperShriekAdjunction Λ g) (rightDerivedUpperShriekAdjunction Λ (𝟙 B))
+    (rightDerivedLowerShriekCompIsoOfEq Λ s g (𝟙 B) hs)
+    (rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) B) (𝟙_ _)
+
+end AlgebraicGeometry.Etale
