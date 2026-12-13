@@ -121,10 +121,12 @@ lemma map_mapDerivedCategorySingleFunctor_hom_app_comp_restrictScalars
           0).hom.app (ν^*(X)[ModuleCat.{u + 1} Λ'].obj S) ≫
       (DerivedCategory.singleFunctor _ 0).map
         ((asIso (restrictScalarsCompComparisonUpperStar φ X)).inv.app S) := by
-  rw [derivedRestrictScalarsCompComparisonUpperStarIso,
-    reassoc_of% (Functor.mapDerivedCategorySquareIso_hom_app_singleFunctor
-      (asIso (restrictScalarsCompComparisonUpperStar φ X)) S),
-    ← Functor.map_comp]
-  simp
+  have sq := Functor.mapDerivedCategorySquareIso_hom_app_singleFunctor
+    (asIso (restrictScalarsCompComparisonUpperStar φ X)) S
+  have := (Iso.comp_inv_eq ((DerivedCategory.singleFunctor _ 0).mapIso
+    ((asIso (restrictScalarsCompComparisonUpperStar φ X)).app S))).2
+      (sq.trans (Category.assoc _ _ _).symm)
+  rw [derivedRestrictScalarsCompComparisonUpperStarIso]
+  simpa only [Category.assoc, Functor.mapIso_inv, Iso.app_inv, Functor.comp_obj] using this.symm
 
 end AlgebraicGeometry.ProEtale

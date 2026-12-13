@@ -34,7 +34,7 @@ attribute [local instance 20000] instIsGrothendieckAbelianModuleCat
 variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] (φ : Λ →+* Λ') (X : Scheme.{u})
 
 /-- The naturality of `Rν_* ν^* S ≅ S` (`rightDerivedComparisonLowerStarSingleFunctorIso`) in the
-sheaf `S` (stated as `rightDerivedComparisonLowerStarSingleFunctorIso_hom_naturality`). -/
+sheaf `S` (see also `rightDerivedComparisonLowerStarSingleFunctorIso_hom_naturality`). -/
 lemma rightDerivedComparisonLowerStarSingleFunctorIso_hom_comp_map
     {S T : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)} (g : S ⟶ T) :
     (rightDerivedComparisonLowerStarSingleFunctorIso Λ X S).hom ≫

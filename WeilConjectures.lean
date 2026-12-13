@@ -25725,13 +25725,15 @@ public import WeilConjectures.TateTwist.ComparisonSingle
 public import WeilConjectures.TateTwist.ComparisonSingleInv
 public import WeilConjectures.TateTwist.ComparisonSingleInvShortcut
 public import WeilConjectures.TateTwist.ComparisonSingleNaturality
+public import WeilConjectures.TateTwist.ComparisonSingleNaturalityShortcut
 public import WeilConjectures.TateTwist.ComparisonSingleRestrictScalars
-public import WeilConjectures.TateTwist.ComparisonSingleRestrictScalarsHom
 public import WeilConjectures.TateTwist.EtaleTateSheafPow
 public import WeilConjectures.TateTwist.FiniteRootsOfUnity
 public import WeilConjectures.TateTwist.Integral
 public import WeilConjectures.TateTwist.IntegralLocallyFree
 public import WeilConjectures.TateTwist.IntegralReduction
+public import WeilConjectures.TateTwist.IntegralReductionSingle
+public import WeilConjectures.TateTwist.IntegralReductionTransition
 public import WeilConjectures.TateTwist.LocallyFree
 public import WeilConjectures.TateTwist.LocallyFreeOfTrivial
 public import WeilConjectures.TateTwist.ProEtale
