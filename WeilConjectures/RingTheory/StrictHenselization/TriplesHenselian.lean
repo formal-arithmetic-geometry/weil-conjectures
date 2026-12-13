@@ -100,16 +100,18 @@ instance instIsLocalRingColim : IsLocalRing (colim R p K) :=
     rw [map_add, ha, hb, add_zero]
 
 /-- The maximal ideal of `C` is the kernel of `ψ : C → K`. -/
-lemma maximalIdeal_colim_eq_ker : maximalIdeal (colim R p K) = RingHom.ker (eval R p K) := by
+lemma maximalIdeal_colim_eq_ker :
+    maximalIdeal (colim R p K) = RingHom.ker (eval R p K : colim R p K →+* K) := by
   ext x
-  rw [mem_maximalIdeal, mem_nonunits_iff, isUnit_iff_eval_ne_zero, not_not, RingHom.mem_ker]
+  rw [mem_maximalIdeal, mem_nonunits_iff, isUnit_iff_eval_ne_zero, not_not, RingHom.mem_ker,
+    RingHom.coe_coe]
 
 /-- The preimage of the maximal ideal of `C` in `R` is `p`. -/
 lemma comap_maximalIdeal_colim :
     (maximalIdeal (colim R p K)).comap (algebraMap R (colim R p K)) = p := by
   ext r
-  rw [Ideal.mem_comap, maximalIdeal_colim_eq_ker, RingHom.mem_ker, AlgHom.commutes,
-    ← RingHom.mem_ker, ker_algebraMap R p K]
+  rw [Ideal.mem_comap, maximalIdeal_colim_eq_ker, RingHom.mem_ker, RingHom.coe_coe,
+    AlgHom.commutes, ← RingHom.mem_ker, ker_algebraMap R p K]
 
 omit [Algebra p.ResidueField K] [IsScalarTower R p.ResidueField K] in
 /-- For an étale algebra the prime below generates the maximal ideal at a prime: if `s ∈ q`,
@@ -139,7 +141,7 @@ lemma exists_mul_mem_map_of_mem (t : EtaleTriple R p K) {s : t.S} (hs : s ∈ t.
 lemma maximalIdeal_colim_eq_map :
     maximalIdeal (colim R p K) = p.map (algebraMap R (colim R p K)) := by
   refine le_antisymm (fun x hx ↦ ?_) (Ideal.map_le_iff_le_comap.mpr comap_maximalIdeal_colim.ge)
-  rw [maximalIdeal_colim_eq_ker, RingHom.mem_ker] at hx
+  rw [maximalIdeal_colim_eq_ker, RingHom.mem_ker, RingHom.coe_coe] at hx
   obtain ⟨t, s, rfl⟩ := exists_ι_eq R p K x
   rw [eval_ι] at hx
   have hs : s ∈ t.q := by rw [← ker_toAlgHom]; exact hx
