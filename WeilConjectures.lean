@@ -21377,6 +21377,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.BidualitySupport
 public import WeilConjectures.SixFunctors.Etale.Derived.BoundaryDuality
 public import WeilConjectures.SixFunctors.Etale.Derived.BoundedConstructibleUpperShriek
 public import WeilConjectures.SixFunctors.Etale.Derived.BoundedFlatReplacement
+public import WeilConjectures.SixFunctors.Etale.Derived.ClopenLowerShriek
 public import WeilConjectures.SixFunctors.Etale.Derived.ClopenTransfer
 public import WeilConjectures.SixFunctors.Etale.Derived.ClosedImmersionPositiveDegree
 public import WeilConjectures.SixFunctors.Etale.Derived.ClosedImmersionUpperShriek

@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalOrientationReductionSupports
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.RelativeMap
+public import WeilConjectures.SixFunctors.Etale.Derived.ClopenLowerShriek
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekCompIsoUnit
 
 /-!
@@ -151,6 +152,105 @@ lemma TwoSquare.whiskerBottom_whiskerTop_hComp_eq (ep : Lp ≅ Pp) (ef : Lf ≅ 
   rw [← Pf'.map_comp_assoc (ep'.inv.app _), Iso.inv_hom_id_app, Functor.map_id, id_comp]
 
 end Paste
+
+section Ambidextrous
+
+variable {P X P' X' : Type*} [Category P] [Category X] [Category P'] [Category X']
+  {Lo : X ⥤ P} {Ro : P ⥤ X} {Lo' : X' ⥤ P'} {Ro' : P' ⥤ X'} {F : P ⥤ X} {G : X ⥤ P}
+  {F' : P' ⥤ X'} {G' : X' ⥤ P'} {J : X ⥤ P} {J' : X' ⥤ P'}
+  (ao : Lo ⊣ Ro) (ao' : Lo' ⊣ Ro') (a : F ⊣ G) (a' : F' ⊣ G') (aJ : J ⊣ F) (aJ' : J' ⊣ F')
+  {ΨX : X ⥤ X'} {ΨP : P ⥤ P'}
+
+/-- **Transposes along two adjunctions of an ambidextrous functor are inverse.** Let
+`Lo ⊣ Ro`, `F ⊣ G` and `J ⊣ F` be adjunctions with `Lo ≅ J`, `Lo ≅ G` and `F ≅ Ro` (conjugate to
+`Lo ≅ J`), such that the unit of `J ⊣ F` is inverse to the counit of `F ⊣ G` through these
+isomorphisms, and similarly for primed functors. Let `π : F ⋙ Ψ ≅ Ψ ⋙ F'`. Then the transpose
+under `Lo ⊣ Ro` of `π` (read through `F ≅ Ro`) is inverse to the transpose under `F ⊣ G` of
+`π⁻¹` (read through `Lo ≅ G`). -/
+lemma mateEquiv_symm_comp_eq_id (ν : Lo ≅ J) (ν' : Lo' ≅ J') (e : Lo ≅ G) (e' : Lo' ≅ G')
+    (c : F ≅ Ro) (c' : F' ≅ Ro') (π : F ⋙ ΨX ≅ ΨP ⋙ F')
+    (hc : conjugateEquiv aJ ao ν.hom = c.hom) (hc' : conjugateEquiv aJ' ao' ν'.hom = c'.hom)
+    [IsIso aJ.unit] [IsIso aJ'.unit]
+    (hcl : ∀ M, aJ.unit.app M ≫ F.map (ν.inv.app M ≫ e.hom.app M) ≫ a.counit.app M = 𝟙 M)
+    (hcl' : ∀ M, aJ'.unit.app M ≫ F'.map (ν'.inv.app M ≫ e'.hom.app M) ≫ a'.counit.app M = 𝟙 M) :
+    (mateEquiv ao ao').symm
+        (Functor.isoWhiskerRight c.symm ΨX ≪≫ π ≪≫ Functor.isoWhiskerLeft ΨP c').hom ≫
+      (Functor.whiskerRight e.hom ΨP ≫ mateEquiv a a' (TwoSquare.mk _ _ _ _ π.inv) ≫
+        Functor.whiskerLeft ΨX e'.inv) = 𝟙 _ := by
+  -- the unit of `Lo ⊣ Ro`, read through `c` and `ν`, is the unit of `J ⊣ F`
+  have h₆ : ∀ M, ao.unit.app M ≫ c.inv.app (Lo.obj M) =
+      aJ.unit.app M ≫ F.map (ν.inv.app M) := by
+    intro M
+    have h := unit_conjugateEquiv aJ ao ν.hom M
+    rw [hc] at h
+    rw [← cancel_mono (F.map (ν.hom.app M)), assoc, assoc, ← F.map_comp, Iso.inv_hom_id_app,
+      F.map_id]
+    dsimp only [Functor.comp_obj, Functor.id_obj]
+    rw [comp_id, ← c.inv.naturality, ← reassoc_of% h, Iso.hom_inv_id_app]
+    exact comp_id _
+  have h₆' : ∀ M, ao'.unit.app M ≫ c'.inv.app (Lo'.obj M) =
+      aJ'.unit.app M ≫ F'.map (ν'.inv.app M) := by
+    intro M
+    have h := unit_conjugateEquiv aJ' ao' ν'.hom M
+    rw [hc'] at h
+    rw [← cancel_mono (F'.map (ν'.hom.app M)), assoc, assoc, ← F'.map_comp, Iso.inv_hom_id_app,
+      F'.map_id]
+    dsimp only [Functor.comp_obj, Functor.id_obj]
+    rw [comp_id, ← c'.inv.naturality, ← reassoc_of% h, Iso.hom_inv_id_app]
+    exact comp_id _
+  have h₁ : ∀ M, F.map (e.hom.app M) ≫ a.counit.app M =
+      F.map (ν.hom.app M) ≫ inv (aJ.unit.app M) := by
+    intro M
+    rw [← cancel_epi (aJ.unit.app M ≫ F.map (ν.inv.app M))]
+    simp only [assoc]
+    rw [← F.map_comp_assoc, hcl M, ← F.map_comp_assoc, Iso.inv_hom_id_app]
+    simp
+  have h₁' : ∀ M, F'.map (e'.hom.app M) ≫ a'.counit.app M =
+      F'.map (ν'.hom.app M) ≫ inv (aJ'.unit.app M) := by
+    intro M
+    rw [← cancel_epi (aJ'.unit.app M ≫ F'.map (ν'.inv.app M))]
+    simp only [assoc]
+    rw [← F'.map_comp_assoc, hcl' M, ← F'.map_comp_assoc, Iso.inv_hom_id_app]
+    simp
+  ext N
+  simp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app,
+    NatTrans.id_app]
+  rw [← cancel_mono (e'.hom.app (ΨX.obj N))]
+  simp only [assoc, Iso.inv_hom_id_app, id_comp]
+  apply (a'.homEquiv _ _).symm.injective
+  simp only [Adjunction.homEquiv_counit, Functor.map_comp, assoc]
+  rw [show F'.map (𝟙 (G'.obj (ΨX.obj N))) = 𝟙 _ from F'.map_id _]
+  erw [id_comp]
+  rw [mateEquiv_counit, h₁']
+  have hπ := π.inv.naturality (e.hom.app N)
+  simp only [Functor.comp_obj, Functor.comp_map] at hπ
+  simp only [TwoSquare.mk]
+  rw [reassoc_of% hπ, ← ΨX.map_comp, h₁, ΨX.map_comp]
+  have h₅ := unit_mateEquiv ao ao'
+    ((mateEquiv ao ao').symm
+      (Functor.isoWhiskerRight c.symm ΨX ≪≫ π ≪≫ Functor.isoWhiskerLeft ΨP c').hom) N
+  rw [Equiv.apply_symm_apply] at h₅
+  have hc'n := c'.hom.naturality
+    (((mateEquiv ao ao').symm
+      (Functor.isoWhiskerRight c.symm ΨX ≪≫ π ≪≫ Functor.isoWhiskerLeft ΨP c').hom).app N)
+  simp only [Functor.comp_obj, Functor.id_obj, Iso.trans_hom, NatTrans.comp_app,
+    Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom, Functor.whiskerRight_app,
+    Functor.whiskerLeft_app, Iso.symm_hom] at h₅ hc'n
+  have h₇ : ΨX.map (aJ.unit.app N) ≫ ΨX.map (F.map (ν.inv.app N)) ≫ π.hom.app (Lo.obj N) =
+      aJ'.unit.app (ΨX.obj N) ≫ F'.map (ν'.inv.app _) ≫
+        F'.map (((mateEquiv ao ao').symm
+          (Functor.isoWhiskerRight c.symm ΨX ≪≫ π ≪≫ Functor.isoWhiskerLeft ΨP c').hom).app N) := by
+    rw [← reassoc_of% (h₆' (ΨX.obj N)), ← ΨX.map_comp_assoc, ← h₆, ΨX.map_comp_assoc,
+      ← cancel_mono (c'.hom.app (ΨP.obj (Lo.obj N)))]
+    simp only [assoc]
+    erw [hc'n, Iso.inv_hom_id_app_assoc]
+    exact h₅
+  rw [← cancel_epi (aJ'.unit.app (ΨX.obj N) ≫ F'.map (ν'.inv.app _)), assoc, ← reassoc_of% h₇]
+  simp only [Iso.hom_inv_id_app_assoc, assoc]
+  simp only [← ΨX.map_comp, ← F.map_comp_assoc, ← F'.map_comp_assoc]
+  simp
+
+end Ambidextrous
 
 end CategoryTheory
 
@@ -393,5 +493,39 @@ theorem derivedExtendScalarsLowerShriekMapOfComp_eq :
     exact rightDerivedLowerShriekCompIso_hom_app_comp_isoRightDerivedLowerStar Λ' p f P
 
 end ProperComp
+
+section Clopen
+
+variable {X P : Scheme.{u}} (i : X ⟶ P) [IsOpenImmersion i] [IsClosedImmersion i]
+  [hi : HasCompactification i] [QuasiCompact i]
+
+/-- **For an open and closed immersion `i`, the two commutations of `Ψ` with `Ri_!` agree**: the
+one of the open immersion (`derivedExtendScalarsLowerShriekIsoOfIsOpenImmersion`, through
+`Ri^! ≅ Li^*`) is the one of the proper morphism (`derivedExtendScalarsLowerShriekMapOfIsProper`,
+through `Ri_! ≅ Ri_*`). -/
+theorem derivedExtendScalarsLowerShriekIsoOfIsOpenImmersion_hom_eq :
+    (derivedExtendScalarsLowerShriekIsoOfIsOpenImmersion hρ ha i).hom =
+      derivedExtendScalarsLowerShriekMapOfIsProper hρ ha i := by
+  obtain rfl : hi = HasCompactification.of_isProper i := Subsingleton.elim _ _
+  have h := mateEquiv_symm_comp_eq_id (rightDerivedUpperShriekAdjunction Λ i)
+    (rightDerivedUpperShriekAdjunction Λ' i) (derivedUpperStarLowerStarAdjunction _ i)
+    (derivedUpperStarLowerStarAdjunction _ i)
+    (openImmersionLowerShriekLeftDerivedUpperStarAdjunction _ i)
+    (openImmersionLowerShriekLeftDerivedUpperStarAdjunction _ i)
+    (rightDerivedLowerShriekIsoOfIsOpenImmersion Λ i)
+    (rightDerivedLowerShriekIsoOfIsOpenImmersion Λ' i)
+    (rightDerivedLowerShriekIsoRightDerivedLowerStar _ i)
+    (rightDerivedLowerShriekIsoRightDerivedLowerStar _ i)
+    (leftDerivedUpperStarIsoRightDerivedUpperShriek Λ i)
+    (leftDerivedUpperStarIsoRightDerivedUpperShriek Λ' i)
+    (derivedExtendScalarsPullbackIso hρ ha i)
+    (conjugateEquiv_rightDerivedLowerShriekIsoOfIsOpenImmersion i)
+    (conjugateEquiv_rightDerivedLowerShriekIsoOfIsOpenImmersion i)
+    (unit_app_comp_map_comp_counit_app_eq_id i) (unit_app_comp_map_comp_counit_app_eq_id i)
+  change derivedExtendScalarsLowerShriekSquareOfIsOpenImmersion hρ ha i ≫ _ = 𝟙 _ at h
+  rw [derivedExtendScalarsLowerShriekIsoOfIsOpenImmersion, Iso.symm_hom, asIso_inv]
+  exact (IsIso.eq_inv_of_hom_inv_id h).symm
+
+end Clopen
 
 end AlgebraicGeometry.Etale
