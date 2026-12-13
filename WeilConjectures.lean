@@ -13812,6 +13812,7 @@ public import WeilConjectures.AlgebraicGeometry.SupportedExteriorProductForgetSu
 public import WeilConjectures.AlgebraicGeometry.SupportedExteriorProductNaturality
 public import WeilConjectures.AlgebraicGeometry.SupportedExteriorProductNormalization
 public import WeilConjectures.AlgebraicGeometry.SupportedIntegralResidueSequence
+public import WeilConjectures.AlgebraicGeometry.SupportedIntegralStalks
 public import WeilConjectures.AlgebraicGeometry.SupportedKoszulRelativeDetector
 public import WeilConjectures.AlgebraicGeometry.SupportedKoszulUnitSummand
 public import WeilConjectures.AlgebraicGeometry.SupportedKummerChernRealization
@@ -17600,6 +17601,7 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.Basic
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.CanonicalPurityBaseChange
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.CanonicalPurityComposition
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.CanonicalPurityIso
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.CartierKummerChernClass
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.CartierKummerChernReduction
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.CartierKummerClass
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.CartierKummerClassSmooth
@@ -17664,6 +17666,9 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.Normalization
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.Orientation
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.OrientationComposition
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.OrientationGeometricPoint
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.PrincipalKummerExtClass
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.PrincipalKummerOpenClosed
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.PrincipalOpenClosedIntegral
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ProjectiveLineClass
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ProjectiveLineCohomology
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ProjectiveLineCohomologyChartBoundary
@@ -17711,6 +17716,7 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.SupportedCup
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SupportedExtClassFrameDerivedMap
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SupportedExtClassFrameRestriction
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SupportedExtClassPrincipal
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.SupportedExtClassPrincipalBoundary
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SupportedTatePureLocal
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SupportedTensor
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.TensorInverseZPowMap
@@ -17749,6 +17755,7 @@ public import WeilConjectures.EtaleCohomology.TateTwist.FrobeniusScalar
 public import WeilConjectures.EtaleCohomology.TateTwist.KummerClass
 public import WeilConjectures.EtaleCohomology.TateTwist.KummerClass.Basic
 public import WeilConjectures.EtaleCohomology.TateTwist.KummerClass.ConstantSheafExtendScalarsInt
+public import WeilConjectures.EtaleCohomology.TateTwist.KummerClass.KummerDeltaPullback
 public import WeilConjectures.EtaleCohomology.TateTwist.KummerClass.TwistPullback
 public import WeilConjectures.EtaleCohomology.TateTwist.KummerClassTorsor
 public import WeilConjectures.EtaleCohomology.TateTwist.KummerLevelIndependence
@@ -21796,6 +21803,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.LowerStarProjectionBaseC
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerStarProjectionComp
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerStarProjectionUnit
 public import WeilConjectures.SixFunctors.Etale.Derived.NormalizedTowerRealization
+public import WeilConjectures.SixFunctors.Etale.Derived.OpenClosedSingleTriangle
 public import WeilConjectures.SixFunctors.Etale.Derived.OpenImmersionLowerShriek
 public import WeilConjectures.SixFunctors.Etale.Derived.OpenImmersionLowerShriekBaseChange
 public import WeilConjectures.SixFunctors.Etale.Derived.OpenImmersionLowerShriekLowerStarExchange
