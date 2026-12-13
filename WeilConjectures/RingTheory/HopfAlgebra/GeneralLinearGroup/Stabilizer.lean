@@ -133,7 +133,8 @@ theorem evalAlgHom_eq_zero_sup_span_iff {I : Ideal (CoordinateRing n k)}
       (∀ a ∈ I, evalAlgHom g a = 0) ∧ ∀ e ∈ E, evalAlgHom g e = 0 := by
   refine ⟨fun h ↦ ⟨fun a ha ↦ h a (Ideal.mem_sup_left ha),
     fun e he ↦ h e (Ideal.mem_sup_right (Ideal.subset_span he))⟩, fun ⟨hI, hE⟩ a ha ↦ ?_⟩
-  have hle : I ⊔ Ideal.span E ≤ RingHom.ker (evalAlgHom (k := k) g) :=
+  have hle : I ⊔ Ideal.span E ≤
+      RingHom.ker (evalAlgHom (k := k) g : CoordinateRing n k →+* R) :=
     sup_le (fun a ha ↦ hI a ha) (Ideal.span_le.2 fun e he ↦ hE e he)
   exact hle ha
 
