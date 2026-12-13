@@ -255,3 +255,70 @@ lemma mateEquiv_comapUpperStarIso_inv :
   simp
 
 end AlgebraicGeometry.ProEtale.CondensedRing
+
+namespace AlgebraicGeometry.ProEtale
+
+variable {T T' : Type} [TopologicalSpace T] [CommRing T] [IsTopologicalRing T]
+  [DiscreteTopology T] [Finite T] [TopologicalSpace T'] [CommRing T'] [IsTopologicalRing T']
+  [DiscreteTopology T'] [Finite T'] (ρ : T →+* T') {X Y : Scheme.{u}} (f : X ⟶ Y)
+
+/-- **The cube of the underived commutations of `Φ`, `Res` and `f^*`**, given the cube of the
+commutations of `Φ`, `Res` and the pushforwards `f_*` (`h`): the commutations with the
+pullbacks are mates of those with the pushforwards
+(`mateEquiv_upperStarFiniteCoefficientModEquivalenceIso_inv`,
+`CondensedRing.mateEquiv_comapUpperStarIso_inv`, `mateEquiv_upperStarRestrictScalarsIso_hom_app`),
+so this is a cube of mates (`CategoryTheory.mateEquiv_app_cube_converse`). -/
+theorem upperStarFiniteCoefficientModEquivalenceIso_hom_app_comp_of_lowerStar
+    (h : ∀ K : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
+        (condensedRingObj (Profinite.continuousMapRingObj T') X),
+      (finiteCoefficientModEquivalenceComapIso Y ρ).hom.app
+          ((CondensedRing.lowerStar (Profinite.continuousMapRingObj T') f).obj K) ≫
+        (Sheaf.restrictScalars (Scheme.ProEt.topology Y) ρ.ulift).map
+          ((lowerStarFiniteCoefficientModEquivalenceIso f T').hom.app K) =
+      (finiteCoefficientModEquivalence Y T).functor.map
+          ((CondensedRing.comapLowerStarIso (Profinite.continuousMapRingObjMap.{u} ρ
+            continuous_of_discreteTopology) f).hom.app K) ≫
+        (lowerStarFiniteCoefficientModEquivalenceIso f T).hom.app
+          ((Mod.comap (coefficientMap (Profinite.continuousMapRingObjMap.{u} ρ
+            continuous_of_discreteTopology) X)).obj K) ≫
+        (ProEtale.lowerStar (ModuleCat.{u + 1} (ULift.{u + 1} T)) f).map
+          ((finiteCoefficientModEquivalenceComapIso X ρ).hom.app K))
+    (M : Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
+        (condensedRingObj (Profinite.continuousMapRingObj T') Y)) :
+    (upperStarFiniteCoefficientModEquivalenceIso f T).hom.app
+        ((Mod.comap (coefficientMap (Profinite.continuousMapRingObjMap.{u} ρ
+          continuous_of_discreteTopology) Y)).obj M) ≫
+      (ProEtale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1} T)) f).map
+        ((finiteCoefficientModEquivalenceComapIso Y ρ).hom.app M) ≫
+      (upperStarRestrictScalarsIso ρ.ulift f).hom.app
+        ((finiteCoefficientModEquivalence Y T').functor.obj M) =
+    (finiteCoefficientModEquivalence X T).functor.map
+        ((CondensedRing.comapUpperStarIso (Profinite.continuousMapRingObjMap.{u}
+          ρ continuous_of_discreteTopology) f).inv.app M) ≫
+      (finiteCoefficientModEquivalenceComapIso X ρ).hom.app
+        ((CondensedRing.upperStar (Profinite.continuousMapRingObj T') f).obj M) ≫
+      (Sheaf.restrictScalars (Scheme.ProEt.topology X) ρ.ulift).map
+        ((upperStarFiniteCoefficientModEquivalenceIso f T').hom.app M) := by
+  have hc := mateEquiv_app_cube_converse
+    (CondensedRing.upperStarLowerStarAdjunction (Profinite.continuousMapRingObj T') f)
+    (upperStarLowerStarAdjunction (ModuleCat.{u + 1} (ULift.{u + 1} T')) f)
+    (CondensedRing.upperStarLowerStarAdjunction (Profinite.continuousMapRingObj T) f)
+    (upperStarLowerStarAdjunction (ModuleCat.{u + 1} (ULift.{u + 1} T)) f)
+    (upperStarFiniteCoefficientModEquivalenceIso f T').inv
+    (upperStarFiniteCoefficientModEquivalenceIso f T).inv
+    (CondensedRing.comapUpperStarIso (Profinite.continuousMapRingObjMap.{u}
+      ρ continuous_of_discreteTopology) f).inv
+    (upperStarRestrictScalarsIso ρ.ulift f).hom
+    (finiteCoefficientModEquivalenceComapIso Y ρ).hom
+    (finiteCoefficientModEquivalenceComapIso X ρ).hom (fun K ↦ by
+      rw [mateEquiv_upperStarFiniteCoefficientModEquivalenceIso_inv,
+        mateEquiv_upperStarFiniteCoefficientModEquivalenceIso_inv,
+        CondensedRing.mateEquiv_comapUpperStarIso_inv, mateEquiv_upperStarRestrictScalarsIso_hom_app]
+      simpa using h K) M
+  rw [← cancel_mono ((Sheaf.restrictScalars (Scheme.ProEt.topology X) ρ.ulift).map
+    ((upperStarFiniteCoefficientModEquivalenceIso f T').inv.app M))]
+  simp only [Category.assoc, ← Functor.map_comp, Iso.hom_inv_id_app, Functor.comp_obj]
+  erw [CategoryTheory.Functor.map_id, Category.comp_id]
+  rw [hc, Iso.hom_inv_id_app_assoc]
+
+end AlgebraicGeometry.ProEtale
