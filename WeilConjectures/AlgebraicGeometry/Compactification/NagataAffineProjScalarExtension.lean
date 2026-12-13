@@ -70,7 +70,7 @@ theorem lem_nagata_affine_proj_scalar_extension
     induction hb using Submodule.span_induction with
     | mem x hx =>
         obtain ⟨a, ha, rfl⟩ := hx
-        exact Ideal.mem_map_of_mem ψ
+        exact Ideal.mem_map_of_mem _
           (HomogeneousIdeal.mem_irrelevant_of_mem 𝒜 hn ha)
     | zero => exact Ideal.zero_mem _
     | add x y hx hy hx' hy' => exact Ideal.add_mem _ hx' hy'

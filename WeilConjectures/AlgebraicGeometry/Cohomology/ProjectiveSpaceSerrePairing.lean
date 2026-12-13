@@ -827,8 +827,8 @@ theorem twistSerrePairing_basis {p : ℕ} (hn : Fintype.card n = p + 1 + 1) {m :
   simp only [Finsupp.linearEquivFunOnFinite_apply, Finsupp.domLCongr_apply,
     Finsupp.domCongr_apply, Finsupp.equivMapDomain_apply, Finsupp.single_apply]
   by_cases h : (e : n → ℤ) = fun i ↦ -(s.val i : ℤ) - 1
-  · rw [ite_eq_left h, ite_eq_left (Subtype.ext h)]
-  · rw [ite_eq_right h, ite_eq_right fun h' ↦ h (congrArg Subtype.val h')]
+  · rw [ite_eq_left h, ite_eq_left (Subtype.ext h.symm)]
+  · rw [ite_eq_right h, ite_eq_right fun h' ↦ h (congrArg Subtype.val h').symm]
 
 end Canonical
 
