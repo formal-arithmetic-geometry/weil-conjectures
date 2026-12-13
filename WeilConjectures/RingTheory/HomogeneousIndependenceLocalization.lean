@@ -43,22 +43,22 @@ of `IR`. -/
 theorem homogeneous_independence_localization
     {k A R ι : Type*} [Field k] [CommRing A] [Algebra k A] [IsNoetherianRing A]
     [CommRing R] [Algebra A R] [Algebra k R] [IsScalarTower k A R]
-    [Fintype ι] (ε : A →ₐ[k] k) [(RingHom.ker ε).IsPrime]
-    [IsLocalization.AtPrime R (RingHom.ker ε)]
-    (x : ι → A) (hx : ∀ i, x i ∈ RingHom.ker ε)
-    (hspan : ∀ a ∈ RingHom.ker ε, ∃ c : ι → k,
-      a - ∑ i, algebraMap k A (c i) * x i ∈ RingHom.ker ε ^ 2)
+    [Fintype ι] (ε : A →ₐ[k] k) [(RingHom.ker (ε : A →+* k)).IsPrime]
+    [IsLocalization.AtPrime R (RingHom.ker (ε : A →+* k))]
+    (x : ι → A) (hx : ∀ i, x i ∈ RingHom.ker (ε : A →+* k))
+    (hspan : ∀ a ∈ RingHom.ker (ε : A →+* k), ∃ c : ι → k,
+      a - ∑ i, algebraMap k A (c i) * x i ∈ RingHom.ker (ε : A →+* k) ^ 2)
     (hind : ∀ (r : ℕ) (f : MvPolynomial ι k), f.IsHomogeneous r →
-      aeval x f ∈ RingHom.ker ε ^ (r + 1) → f = 0) :
+      aeval x f ∈ RingHom.ker (ε : A →+* k) ^ (r + 1) → f = 0) :
     (∀ a : R, ∃ c : k,
-      a - algebraMap k R c ∈ Ideal.map (algebraMap A R) (RingHom.ker ε)) ∧
-    Ideal.map (algebraMap A R) (RingHom.ker ε) =
+      a - algebraMap k R c ∈ Ideal.map (algebraMap A R) (RingHom.ker (ε : A →+* k))) ∧
+    Ideal.map (algebraMap A R) (RingHom.ker (ε : A →+* k)) =
       Ideal.span (Set.range (fun i ↦ algebraMap A R (x i))) ∧
       ∀ (r : ℕ) (f : MvPolynomial ι k), f.IsHomogeneous r →
         aeval (fun i ↦ algebraMap A R (x i)) f ∈
-          (Ideal.map (algebraMap A R) (RingHom.ker ε)) ^ (r + 1) → f = 0 := by
+          (Ideal.map (algebraMap A R) (RingHom.ker (ε : A →+* k))) ^ (r + 1) → f = 0 := by
   classical
-  let I := RingHom.ker ε
+  let I := RingHom.ker (ε : A →+* k)
   let m := Ideal.map (algebraMap A R) I
   let z : ι → R := fun i ↦ algebraMap A R (x i)
   have hsurj : Function.Surjective ε := fun c ↦ ⟨algebraMap k A c, ε.commutes c⟩
