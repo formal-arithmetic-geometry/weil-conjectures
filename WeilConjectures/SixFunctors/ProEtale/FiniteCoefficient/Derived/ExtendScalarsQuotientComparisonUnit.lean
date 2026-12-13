@@ -48,6 +48,15 @@ open _root_.DerivedCategory
 
 open scoped CategoryTheory.Functor
 
+-- The instances used by `AlgebraicGeometry.ProEtale.derivedExtendScalars` and by the derived tensor
+-- products of sheaves (see `WeilConjectures.SixFunctors.Etale.Derived.ReductionHom`), and the
+-- preadditive structure of an abelian category underlying `DerivedCategory.Qh`: with other
+-- instance paths the kernel compares the resulting structures very slowly.
+attribute [local instance 2000] Abelian.toPreadditive
+attribute [local instance high] SymmetricCategory.toBraidedCategory
+attribute [local instance 20000] AlgebraicGeometry.Etale.sheafBraidedCategory
+attribute [local instance 20000] AlgebraicGeometry.ProEtale.sheafBraidedCategory
+
 namespace AlgebraicGeometry.ProEtale
 
 open Scheme
@@ -255,9 +264,11 @@ theorem map_mapDerivedCategoryComparisonUpperStarUnitIso_inv_comp :
   have := DerivedCategory.isIso_ε_Qh (Sheaf (ProEt.topology X) (ModuleCat.{u + 1} Λ))
   have := DerivedCategory.isIso_ε_Qh (Sheaf (ProEt.topology X) (ModuleCat.{u + 1} Λ'))
   have h := comparisonUpperStarDerivedExtendScalarsIso_inv_app_unit_comp_counit hφ ha X
-  rw [← mapDerivedCategoryComparisonUpperStarUnitIso_hom_eq,
-    ← mapDerivedCategoryComparisonUpperStarUnitIso_hom_eq] at h
-  rw [← derivedExtendScalarsUnitIso_hom_eq, ← Functor.leftDerivedFunctorOplaxMonoidal_η_eq] at h
+  rw [← mapDerivedCategoryComparisonUpperStarUnitIso_hom_eq Λ X,
+    ← mapDerivedCategoryComparisonUpperStarUnitIso_hom_eq Λ' X,
+    ← derivedExtendScalarsUnitIso_hom_eq hφ ha X,
+    ← Functor.leftDerivedFunctorOplaxMonoidal_η_eq
+      (Sheaf.extendScalars X.smallEtaleTopology φ)] at h
   rw [← h, Iso.hom_inv_id_app_assoc]
   erw [← Functor.map_comp_assoc, Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp]
 
