@@ -209,18 +209,19 @@ theorem isIso_affineLineUnit_app_tensorUnit_padicAlgCl (hℓ : IsUnit (ℓ : k))
   have : CompactSpace 𝔸(ULift.{u} (Fin 1); Y) := QuasiCompact.compactSpace_of_compactSpace p
   have : QuasiSeparatedSpace 𝔸(ULift.{u} (Fin 1); Y) :=
     quasiSeparatedSpace_of_quasiSeparated (p ≫ aY)
-  let Λ := ResidueFieldCoeff.{u} ℓ E.val
-  have : Finite Λ :=
+  have : Finite (ResidueFieldCoeff.{u} ℓ E.val) :=
     inferInstanceAs (Finite (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.val)))
-  have : HasInvertibleExponent Λ (Spec (.of k)) :=
+  have : HasInvertibleExponent (ResidueFieldCoeff.{u} ℓ E.val) (Spec (.of k)) :=
     ⟨ℓ, (Fact.out : ℓ.Prime).pos, natCast_eq_zero_residueFieldCoeff ℓ E.val,
       by simpa using hℓ.map (ΓSpecIso (.of k)).inv.hom⟩
-  have hfin := ProEtale.isIso_unit_affineLine_singleFunctor_tensorUnit Λ aY
-  have : IsIso ((ProEtale.derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) p).unit.app
+  have hfin :=
+    ProEtale.isIso_unit_affineLine_singleFunctor_tensorUnit (ResidueFieldCoeff.{u} ℓ E.val) aY
+  have : IsIso ((ProEtale.derivedUpperStarLowerStarAdjunction
+      (ModuleCat.{u + 1} (ResidueFieldCoeff.{u} ℓ E.val)) p).unit.app
       ((derivedReduction Y ℓ E.val).obj (𝟙_ _))) :=
     (NatTrans.isIso_app_iff_of_iso _ (derivedReductionTensorUnitIso ℓ E.val Y)).2 hfin
-  have hred := ProEtale.isIso_derivedBaseChangeMap_app_of_isIso_unit_app Λ p
-    ((derivedReduction Y ℓ E.val).obj (𝟙_ _))
+  have hred := ProEtale.isIso_derivedBaseChangeMap_app_of_isIso_unit_app
+    (ResidueFieldCoeff.{u} ℓ E.val) p ((derivedReduction Y ℓ E.val).obj (𝟙_ _))
   have hK := boundedConstructible_tensorUnit (Profinite.padicIntegersRingObj ℓ E.val) Y
   have hint := isIso_baseChangeMap_app_padicIntegers_of_isIso_derivedReduction sq (𝟙_ _) hK hred
   have hrat := isIso_baseChangeMap_app_padicAlgCl_of_padicIntegers ℓ E sq (𝟙_ _)
@@ -230,7 +231,12 @@ theorem isIso_affineLineUnit_app_tensorUnit_padicAlgCl (hℓ : IsUnit (ℓ : k))
       Y)).leftDerivedFunctor.mapIso (leftDerivedExtendScalarsTensorUnitIso
         (padicIntegersRingObjToContinuousMapRingObj ℓ E) Y) ≪≫
     leftDerivedExtendScalarsTensorUnitIso (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) Y
-  exact (NatTrans.isIso_app_iff_of_iso _ e).1 hrat
+  have h := (NatTrans.isIso_app_iff_of_iso (baseChangeMap (Profinite.padicAlgClRingObj ℓ) sq) e).1
+  -- `hrat` and the goal carry different proofs of `Precoherent Profinite`
+  revert hrat h
+  normalize_precoherent
+  intro hrat h
+  exact h hrat
 
 end Constant
 
