@@ -92,8 +92,28 @@ private theorem hom_congr {A B : AddCommGrpCat.{u + 1}} {f g : A ⟶ B}
     (h : f = g) (x : A) : f.hom x = g.hom x :=
   congrArg (fun k : A ⟶ B ↦ k.hom x) h
 
+/-- Exactness of `dL, δL` transports along the inverse of an isomorphism `Z ≅ TE`. -/
+private theorem exact_ofHom_comp_inv {TA TB TC TE Z : AddCommGrpCat.{u + 1}}
+    (eZ : Z ≅ TE) (δL : TC →+ TE) (dL : TA × TB →+ TC)
+    (hdLδL : Function.Exact dL δL) :
+    Function.Exact (AddCommGrpCat.ofHom dL : AddCommGrpCat.of (TA × TB) ⟶ TC)
+      (AddCommGrpCat.ofHom δL ≫ eZ.inv) := by
+  intro x
+  constructor
+  · intro hx
+    have hz : δL x = 0 := by
+      apply eZ.addCommGroupIsoToAddEquiv.symm.injective
+      change eZ.inv.hom (δL x) = eZ.inv.hom 0
+      simpa only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply,
+        AddCommGrpCat.hom_ofHom, map_zero] using hx
+    obtain ⟨y, hy⟩ := (hdLδL x).mp hz
+    exact ⟨y, hy⟩
+  · rintro ⟨y, hy⟩
+    have hz : δL x = 0 := (hdLδL x).mpr ⟨y, hy⟩
+    change eZ.inv.hom (δL x) = 0
+    rw [hz, map_zero]
 
-set_option backward.isDefEq.respectTransparency true in
+
 private theorem algebraic_boundary_transport
     {J : Type u} [Category.{u} J]
     (A B C E A₁ B₁ : J ⥤ AddCommGrpCat.{u + 1})
@@ -240,21 +260,7 @@ private theorem algebraic_boundary_transport
     apply Prod.ext
     · exact hom_congr (hrA j) x
     · exact hom_congr (hrB j) x
-  · intro x
-    constructor
-    · intro hx
-      have hz : δL x = 0 := by
-        apply eZ.addCommGroupIsoToAddEquiv.symm.injective
-        change eZ.inv.hom (δL x) = eZ.inv.hom 0
-        change b'.hom x = 0 at hx
-        simpa only [b', AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply,
-          AddCommGrpCat.hom_ofHom, map_zero] using hx
-      obtain ⟨y, hy⟩ := (hdLδL x).mp hz
-      exact ⟨y, (ha' y).trans hy⟩
-    · rintro ⟨y, hy⟩
-      have hz : δL x = 0 := (hdLδL x).mpr ⟨y, (ha' y).symm.trans hy⟩
-      change eZ.inv.hom (δL x) = 0
-      rw [hz, map_zero]
+  · exact exact_ofHom_comp_inv eZ δL dL hdLδL
   · intro j
     ext x
     have hU := hom_congr (h₁U j) x
@@ -297,7 +303,6 @@ private theorem algebraic_boundary_transport
     exact (hδleg j ((eC j).hom.hom x)).symm
 
 
-set_option backward.isDefEq.respectTransparency true in
 -- The large dependent cohomology signature and its transports require additional elaboration steps.
 /-- Construct the difference and boundary maps, leaving the restriction row supplied
 (Stacks, Tags 0A50 and 09YQ). -/
@@ -391,7 +396,6 @@ theorem etale_limit_open_boundary_transform
       (∀ j, Function.Exact (b.app j) (r.app j)) ∧ Function.Exact a' b' ∧
       (∀ j, a.app j ≫ (ιI q).app j = ι₁.app j ≫ a') ∧
       (∀ j, b.app j ≫ B.ι.app j.val = (ιI q).app j ≫ b') := by
-  set_option backward.isDefEq.respectTransparency true in
     classical
     let t : Set.Ici i₀ ⥤ I :=
       (show Monotone (fun j : Set.Ici i₀ ↦ j.val) from fun _ _ h ↦ h).functor
@@ -399,23 +403,10 @@ theorem etale_limit_open_boundary_transform
     let WV := (c.π.app (op i₀) ≫ g₀) ⁻¹ᵁ V
     let WI := (c.π.app (op i₀) ≫ g₀) ⁻¹ᵁ (U ⊓ V)
     have hDifference := tailOpenDifference_naturality X U V D c F φ G eG L q i₀ g₀
-    let d := hDifference.choose
-    let dL := hDifference.choose_spec.choose
-    have hDifferenceProperties := hDifference.choose_spec.choose_spec
-    have hd := hDifferenceProperties.1
-    have hdL := hDifferenceProperties.2.1
-    have hdmap := hDifferenceProperties.2.2.1
-    have hdleg := hDifferenceProperties.2.2.2
+    obtain ⟨d, dL, hd, hdL, hdmap, hdleg⟩ := hDifference
     have hBoundaries := tailOpenCompatibleBoundaries X U V D c F φ G eG L q i₀ g₀
       d dL hd hdL hstageCover hlimitCover
-    let δ := hBoundaries.choose
-    let δL := hBoundaries.choose_spec.choose
-    have hProperties := hBoundaries.choose_spec.choose_spec
-    have hdδ := hProperties.1
-    have hδr := hProperties.2.1
-    have hdLδL := hProperties.2.2.1
-    have hδmap := hProperties.2.2.2.1
-    have hδleg := hProperties.2.2.2.2
+    obtain ⟨δ, δL, hdδ, hδr, hdLδL, hδmap, hδleg⟩ := hBoundaries
     let η : t ⋙ H ⟶ (Functor.const (Set.Ici i₀)).obj B.pt :=
       { app := fun j ↦ B.ι.app j.val
         naturality := fun j k f ↦ B.ι.naturality (homOfLE (show j.val ≤ k.val from f.le)) }
@@ -450,10 +441,7 @@ theorem etale_limit_open_boundary_transform
         intro j k f x
         simpa only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply,
           AddCommGrpCat.hom_ofHom] using hδmap j k f x)
-      (by
-        intro j x
-        simpa only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply,
-          AddCommGrpCat.hom_ofHom] using hδleg j x)
+      (fun j x ↦ hδleg j x)
     exact hResult
 
 end AlgebraicGeometry.Etale

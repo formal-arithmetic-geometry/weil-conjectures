@@ -209,8 +209,8 @@ lemma affineLine.germ_artinSchreierSplitSection (ψ : AddChar k₀ (PadicAlgCl l
         (affineLine.artinSchreierSheaf k₀ l)).hom (affineLine.artinSchreierSplitSection l ψ) =
       ULift.up (ψ (-c)) • affineLine.artinSchreierSplitSection l ψ := by
   set g := (affineLine.geometricTranslationIso k₀ c).hom
-  have hg := affineLine.geometricTranslation_comp_artinSchreierMap k₀ c
-  have key (d : k₀) : ProEtale.factorGerm (WeilCoefficients.{u} l) hg
+  have key (d : k₀) : ProEtale.factorGerm (WeilCoefficients.{u} l)
+      (affineLine.geometricTranslation_comp_artinSchreierMap k₀ c)
       (affineLine.artinSchreierSheaf k₀ l) ≫
         (Sheaf.Γ _ _).map (affineLine.artinSchreierEval l (c + d)) =
       (Sheaf.Γ _ _).map (affineLine.artinSchreierEval l d) ≫

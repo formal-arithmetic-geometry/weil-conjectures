@@ -250,7 +250,7 @@ private theorem rootProjection_locallySurjective (T : Scheme.{u}) (l : ℕ) [Fac
     exact purTwistRootTransitions_epi T l n
   have hF (n : ℕ) : Epi ((D ⋙ F).map (homOfLE (Nat.le_succ n)).op) := by
     apply (Sheaf.isLocallySurjective_iff_epi _).mp
-    exact ⟨(ht n).1⟩
+    exact ⟨(ht n).imageSieve_mem⟩
   have := isReplete_proEtale.{u, 0} T (D ⋙ F) hF r
   have hs := (Sheaf.isLocallySurjective_iff_epi (limit.π (D ⋙ F) (op r))).mpr
     inferInstance
@@ -270,7 +270,7 @@ private theorem rootProjection_locallySurjective (T : Scheme.{u}) (l : ℕ) [Fac
     rw [h]
     have := hs
     infer_instance
-  exact ⟨hi.1⟩
+  exact ⟨hi.imageSieve_mem⟩
 
 private def rootDiscreteModule (T : Scheme.{u}) (l : ℕ) [Fact l.Prime] :=
   (SheafOfModules.restrictScalars

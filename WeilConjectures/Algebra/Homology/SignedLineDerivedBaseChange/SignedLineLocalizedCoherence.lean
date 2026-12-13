@@ -724,7 +724,7 @@ private theorem derived_family_of_ordinary
     (fun d ↦ siteSheafTensorRight (signedLinePower.{u, v, w} Q d)) dS
     (fun d ↦ siteSheafTensorRight_preservesZeroMorphisms _)
     (fun d ↦ siteSheafTensorRight_preservesZeroMorphisms _)
-    (fun d ↦ (b d).1) (fun d ↦ (b d).2.1) γ (fun d ↦ (b d).2.2)
+    (fun d ↦ (b d).fst) (fun d ↦ (b d).snd.1) γ (fun d ↦ (b d).snd.2)
     ouR ouS opR opS oeR oeS (by intro d E; exact hsquare d E) hou hop hoe
     (OrdinaryLineConstraints R P) (OrdinaryLineConstraints S Q) hoR hoS
 

@@ -378,7 +378,7 @@ theorem exists_boundedConstructible_and_torAmplitudeIn_verdierDual {k : Type u} 
       (D((p)^*[ModuleCat.{u + 1} Λ]).commShiftIso (2 * n : ℤ)).app _ ≪≫
       (shiftFunctor _ (2 * n : ℤ)).mapIso
         ((((p)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategorySingleFunctor 0).app _ ≪≫
-          (_root_.DerivedCategory.singleFunctor _ 0).mapIso
+          (_root_.DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso
             ((Etale.upperStarComp _ p O'.ι _ rfl).app L).symm)
   have hωt : torAmplitudeIn (ModuleCat.{u + 1} Λ) V (-(2 * n)) (-(2 * n))
       ((R(p)^![Λ]).obj (dualizingComplex _ (O'.ι ≫ aO))) := by

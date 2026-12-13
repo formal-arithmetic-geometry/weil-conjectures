@@ -40,8 +40,8 @@ attribute [local instance] Abelian.hasFiniteBiproducts
 section Bounded
 variable {ℓ : ℕ} [Fact ℓ.Prime] {T : Type u} [TopologicalSpace T]
 private lemma bounded_isUnit (f : PadicAlgCl.finiteIntermediateFieldValued ℓ T)
-    (hf : ∀ t, f.1 t ≠ 0) : IsUnit f := by
-  let g : C(T, PadicAlgCl ℓ) := ⟨fun t ↦ (f.1 t)⁻¹, f.1.continuous.inv₀ hf⟩
+    (hf : ∀ t, f.val t ≠ 0) : IsUnit f := by
+  let g : C(T, PadicAlgCl ℓ) := ⟨fun t ↦ (f.val t)⁻¹, f.val.continuous.inv₀ hf⟩
   have hg : g ∈ PadicAlgCl.finiteIntermediateFieldValued ℓ T := by
     obtain ⟨E, hE, ha⟩ := f.property
     exact ⟨E, hE, fun t ↦ E.inv_mem (ha t)⟩
@@ -85,8 +85,8 @@ private lemma bounded_exists_isOpen_eq_mul
     by_contra hne
     exact h (by rw [Matrix.det_zero_of_column_eq hne (by intro; simp [hab]), map_zero])
   let δ := (M.submatrix ρ γ).det
-  refine ⟨V ∩ {t | δ.1 t ≠ 0}, ρ, γ, hρ, hγ,
-    hV.inter (isOpen_compl_singleton.preimage δ.1.continuous), ⟨ht₀, h⟩,
+  refine ⟨V ∩ {t | δ.val t ≠ 0}, ρ, γ, hρ, hγ,
+    hV.inter (isOpen_compl_singleton.preimage δ.val.continuous), ⟨ht₀, h⟩,
     fun {T'} _ g hg ↦ ?_⟩
   let M' := M.map (condensedQbarFunctionComp g)
   let N := M'.reindex (sumComplEquiv ρ hρ) (sumComplEquiv γ hγ)
@@ -287,7 +287,7 @@ private lemma finitelyPresented_extendIso (M : Mod C R) (hM : Mod.IsFinitelyPres
   let ψ' := em.inv ≫ F.map ψ ≫ en.hom
   refine ⟨n, m, ψ', ⟨?_⟩⟩
   exact F.mapIso e ≪≫ PreservesCokernel.iso F ψ ≪≫
-    (cokernelEpiComp em.inv (F.map ψ ≫ en.hom) ≪≫ cokernelCompIsIso (F.map ψ) en.hom).symm
+    (cokernelEpiComp (F.map ψ ≫ en.hom) em.inv ≪≫ cokernelCompIsIso en.hom (F.map ψ)).symm
 end ChangeOfScalars
 
 section FibreDimensions
@@ -315,7 +315,7 @@ omit [NoetherianSpace X] in
 private lemma quasiSober_of_stableGeneralization (S : Set X)
     (hS : StableUnderGeneralization S) : QuasiSober S where
   sober hZ hZclosed := by
-    have hZ' := hZ.image Subtype.val continuous_subtype_val.continuousOn
+    have hZ' := hZ.image Subtype.val continuous_subtypeVal.continuousOn
     obtain ⟨η, hη⟩ := QuasiSober.sober hZ'.closure isClosed_closure
     obtain ⟨z, hz⟩ := hZ.nonempty
     have hηz : η ⤳ (z : X) := hη.specializes (subset_closure ⟨z, hz, rfl⟩)
@@ -374,7 +374,7 @@ private lemma locallyConstant_family_of_fibres
   have hrsp {x y : S} (hxy : x ⤳ y) : r x = r y := by
     have hxy' : (x : X) ⤳ (g (k y)) (t y) := by
       rw [ht y]
-      exact hxy.map continuous_subtype_val
+      exact hxy.map continuous_subtypeVal
     obtain ⟨z, hz, he⟩ := hg (k y) hxy'
     have hqz := hq (k y) hz
     have hh : r x = q (k y) z := hd _ _ _ _ ((ht x).trans he.symm)
@@ -459,7 +459,7 @@ theorem exists_condensedQbar_finiteFree_refinement
       have he : (B i).map (condensedQbarFunctionEval x) =
           (B i).map (condensedQbarFunctionEval y) := by
         ext a b
-        exact (hxy.map (B i a b).1.continuous).eq
+        exact (hxy.map (B i a b).val.continuous).eq
       rw [he]
     · exact hBfib
   have localFree (i : C.I₀) (t : C.X i) :

@@ -43,6 +43,10 @@ private theorem finiteRing_brown
       CategoryTheory.Limits.PreservesColimitsOfShape (Discrete I)
         (lowerStar (ModuleCat.{u + 1} Λ) g).rightDerivedFunctor) :
     (lowerStar (ModuleCat.{u + 1} Λ) g).rightDerivedFunctor.IsLeftAdjoint := by
+  have : Limits.HasCoproducts.{u + 1} (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
+    .mk fun _ ↦ Sheaf.instHasColimitsOfShape
+  have : Limits.HasCoproducts.{u + 1} (Sheaf Z.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
+    .mk fun _ ↦ Sheaf.instHasColimitsOfShape
   let : Limits.HasCoproducts.{u + 1}
       (DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :=
     derived_hasCoproducts

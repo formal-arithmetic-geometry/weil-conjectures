@@ -83,7 +83,7 @@ theorem exists_isFreeGenerator_top_of_comp_eq_id {P B : Scheme.{u}} (π : P ⟶ 
     (hγ.map (le_top : σ ⁻¹ᵁ π ⁻¹ᵁ V i ≤ ⊤))
   let c (i : ι) : Γ(B, V i)ˣ :=
     Units.map (B.presheaf.map (homOfLE (hle (V i))).op).hom.toMonoidHom (u i)
-  let e' (i : ι) : Γ(L, π ⁻¹ᵁ V i) := π.app (V i) (c i).1 • e i
+  let e' (i : ι) : Γ(L, π ⁻¹ᵁ V i) := π.app (V i) (c i).val • e i
   have he' (i : ι) : IsFreeGenerator (e' i) :=
     (he i).units_smul (Units.map (π.app (V i)).hom.toMonoidHom (c i))
   have hσe' (i : ι) : pullbackSection σ (e' i) =
@@ -91,7 +91,7 @@ theorem exists_isFreeGenerator_top_of_comp_eq_id {P B : Scheme.{u}} (π : P ⟶ 
         (homOfLE (le_top : σ ⁻¹ᵁ π ⁻¹ᵁ V i ≤ ⊤)).op γ := by
     rw [pullbackSection_smul, hu i]
     congr 1
-    have h1 := key (V i) _ le_rfl (hge _) (c i).1
+    have h1 := key (V i) _ le_rfl (hge _) (c i).val
     rw [Scheme.presheaf_map_id_apply] at h1
     rw [h1]
     change B.presheaf.map _ (B.presheaf.map _ _) = _
@@ -106,19 +106,19 @@ theorem exists_isFreeGenerator_top_of_comp_eq_id {P B : Scheme.{u}} (π : P ⟶ 
     rw [pullbackSection_smul, pullbackSection_map, pullbackSection_map, hσe' i, hσe' j,
       presheaf_map_map_apply, presheaf_map_map_apply] at h2
     have hγO := hγ.map (le_top : σ ⁻¹ᵁ (π ⁻¹ᵁ V i ⊓ π ⁻¹ᵁ V j) ≤ ⊤)
-    have h3 : σ.app _ w.1 = 1 := by
+    have h3 : σ.app _ w.val = 1 := by
       refine hγO.smul_left_injective ?_
       dsimp only
       rw [one_smul]
       convert h2.symm using 3
-    obtain ⟨a, ha⟩ := hπ (V i ⊓ V j) w.1
+    obtain ⟨a, ha⟩ := hπ (V i ⊓ V j) w.val
     have ha1 : a = 1 := by
       have h4 := key (V i ⊓ V j) (V i ⊓ V j) (hle _) le_rfl a
       rw [Scheme.presheaf_map_id_apply] at h4
       rw [← h4]
       erw [ha, h3]
       exact map_one _
-    have hw1 : w.1 = 1 := by
+    have hw1 : w.val = 1 := by
       rw [← ha, ha1]
       exact map_one _
     rw [hw1, one_smul] at hw

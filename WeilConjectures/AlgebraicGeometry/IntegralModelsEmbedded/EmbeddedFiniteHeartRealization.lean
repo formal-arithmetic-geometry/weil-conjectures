@@ -50,7 +50,7 @@ private instance finiteConstants_surjective (A : Type) [CommRing A] [Topological
     let (a : A) : CompactSpace {x : S // f x = a} :=
       isCompact_iff_compactSpace.mp (hclosed a).isCompact
     let U (a : A) : Profinite.{u} := Profinite.of {x : S // f x = a}
-    let incl (a : A) : U a ⟶ S := CompHausLike.ofHom _ ⟨Subtype.val, continuous_subtype_val⟩
+    let incl (a : A) : U a ⟶ S := CompHausLike.ofHom _ ⟨Subtype.val, continuous_subtypeVal⟩
     have hι : EffectiveEpiFamily U incl :=
       Profinite.effectiveEpiFamily_of_jointly_surjective U incl
         (fun x ↦ ⟨f x, ⟨x, rfl⟩, rfl⟩)

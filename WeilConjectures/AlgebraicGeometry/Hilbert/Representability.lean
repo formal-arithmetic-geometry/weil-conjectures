@@ -234,12 +234,12 @@ injective with image the `Z ⊆ X_W` lying in `U_W`. -/
 noncomputable def hilbertPresheafResLEι [IsSeparated f] (d : ℕ) :
     hilbertPresheaf (f.resLE V U h) d ⟶ (Over.map V.ι).op ⋙ hilbertPresheaf f d where
   app W := TypeCat.ofHom fun J ↦
-    ⟨J.1.map (pullbackResLEMap f h W.unop), J.2.map_pullbackResLEMap f h⟩
+    ⟨J.val.map (pullbackResLEMap f h W.unop), J.property.map_pullbackResLEMap f h⟩
   naturality W W' b := by
     ext J : 3
     apply Subtype.ext
-    change (J.1.comap (baseChangeMap _ b.unop)).map (pullbackResLEMap f h W'.unop) =
-      (J.1.map (pullbackResLEMap f h W.unop)).comap
+    change (J.val.comap (baseChangeMap _ b.unop)).map (pullbackResLEMap f h W'.unop) =
+      (J.val.map (pullbackResLEMap f h W.unop)).comap
         (baseChangeMap f ((Over.map V.ι).map b.unop))
     obtain ⟨J, hJ⟩ := J
     have := hJ.1
@@ -258,38 +258,38 @@ noncomputable def hilbertPresheafResLEι [IsSeparated f] (d : ℕ) :
 
 lemma hilbertPresheafResLEι_app_coe [IsSeparated f] (d : ℕ) {W : Over V.toScheme}
     (J : (hilbertPresheaf (f.resLE V U h) d).obj (op W)) :
-    ((hilbertPresheafResLEι f h d).app (op W) J).1 = J.1.map (pullbackResLEMap f h W) :=
+    ((hilbertPresheafResLEι f h d).app (op W) J).val = J.val.map (pullbackResLEMap f h W) :=
   rfl
 
 /-- The comparison `Hilb^d_{U/V} ⟶ Hilb^d_{X/S}` is injective. -/
 lemma hilbertPresheafResLEι_app_injective [IsSeparated f] (d : ℕ) (W : Over V.toScheme) :
     Function.Injective ((hilbertPresheafResLEι f h d).app (op W)) := by
   intro J₁ J₂ hJ
-  have := J₁.2.1
-  have := J₂.2.1
-  have := isClosedImmersion_subschemeι_comp_pullbackResLEMap f h J₁.1
-  have := isClosedImmersion_subschemeι_comp_pullbackResLEMap f h J₂.1
+  have := J₁.property.1
+  have := J₂.property.1
+  have := isClosedImmersion_subschemeι_comp_pullbackResLEMap f h J₁.val
+  have := isClosedImmersion_subschemeι_comp_pullbackResLEMap f h J₂.val
   apply Subtype.ext
-  rw [← Scheme.IdealSheafData.comap_map_of_isClosedImmersion (pullbackResLEMap f h W) J₁.1,
-    ← Scheme.IdealSheafData.comap_map_of_isClosedImmersion (pullbackResLEMap f h W) J₂.1]
+  rw [← Scheme.IdealSheafData.comap_map_of_isClosedImmersion (pullbackResLEMap f h W) J₁.val,
+    ← Scheme.IdealSheafData.comap_map_of_isClosedImmersion (pullbackResLEMap f h W) J₂.val]
   exact congrArg (fun I ↦ Scheme.IdealSheafData.comap I _) (congrArg Subtype.val hJ)
 
 /-- The image of `Hilb^d_{U/V} ⟶ Hilb^d_{X/S}` consists of subschemes lying in `U_W`. -/
 lemma support_hilbertPresheafResLEι_app_subset [IsSeparated f] (d : ℕ) {W : Over V.toScheme}
     (J : (hilbertPresheaf (f.resLE V U h) d).obj (op W)) :
-    ((J.1.map (pullbackResLEMap f h W)).support : Set _) ⊆
+    ((J.val.map (pullbackResLEMap f h W)).support : Set _) ⊆
       pullback.fst f ((Over.map V.ι).obj W).hom ⁻¹' U := by
-  have := J.2.1
-  have := isClosedImmersion_subschemeι_comp_pullbackResLEMap f h J.1
+  have := J.property.1
+  have := isClosedImmersion_subschemeι_comp_pullbackResLEMap f h J.val
   rw [← range_pullbackResLEMap f h W]
   exact Scheme.IdealSheafData.support_map_subset_range _ _
 
 /-- Every point of `Hilb^d_{X/S}(W)` lying in `U_W` comes from `Hilb^d_{U/V}(W)`. -/
 lemma exists_hilbertPresheafResLEι_app_eq [IsSeparated f] (d : ℕ) {W : Over V.toScheme}
     (I : (hilbertPresheaf f d).obj (op ((Over.map V.ι).obj W)))
-    (hIU : (I.1.support : Set _) ⊆ pullback.fst f ((Over.map V.ι).obj W).hom ⁻¹' U) :
+    (hIU : (I.val.support : Set _) ⊆ pullback.fst f ((Over.map V.ι).obj W).hom ⁻¹' U) :
     ∃ J, (hilbertPresheafResLEι f h d).app (op W) J = I := by
-  refine ⟨⟨I.1.comap (pullbackResLEMap f h W), I.2.comap_pullbackResLEMap f h hIU⟩,
+  refine ⟨⟨I.val.comap (pullbackResLEMap f h W), I.property.comap_pullbackResLEMap f h hIU⟩,
     Subtype.ext ?_⟩
   rw [hilbertPresheafResLEι_app_coe]
   exact Scheme.IdealSheafData.map_comap_of_subset_range _ _
@@ -319,39 +319,39 @@ every finite set of at most one point lies in an affine open, but `Hilb^1_{X/S}`
 representable. -/
 theorem isRepresentable_hilbertPresheaf (f : X ⟶ S) [IsSeparated f] (d : ℕ)
     (hf : ∀ (s : S) (t : Finset (f.fiber s)), t.card ≤ d →
-      ∃ U : X.affineOpens, ∀ x ∈ t, (f.fiberι s).base x ∈ U.1) :
+      ∃ U : X.affineOpens, ∀ x ∈ t, (f.fiberι s).base x ∈ U.val) :
     (hilbertPresheaf f d).IsRepresentable := by
   let P := hilbertPresheaf f d
   -- the index set: affine opens `V ⊆ S` and `U ⊆ f⁻¹ V`
-  let ι := {p : S.affineOpens × X.affineOpens // p.2.1 ≤ f ⁻¹ᵁ p.1.1}
+  let ι := {p : S.affineOpens × X.affineOpens // p.2.val ≤ f ⁻¹ᵁ p.1.val}
   have hrep (i : ι) := (isRepresentable_hilbertPresheaf_of_isAffine
-    (f.resLE i.1.1.1 i.1.2.1 i.2) d).has_representation
+    (f.resLE i.val.1.val i.val.2.val i.property) d).has_representation
   choose Y hY using hrep
   let e (i : ι) := (hY i).some
-  let Φ (i : ι) := hilbertPresheafResLEι f i.2 d
-  let X' (i : ι) : Over S := (Over.map i.1.1.1.ι).obj (Y i)
+  let Φ (i : ι) := hilbertPresheafResLEι f i.property d
+  let X' (i : ι) : Over S := (Over.map i.val.1.val.ι).obj (Y i)
   let ξ (i : ι) : P.obj (op (X' i)) := (Φ i).app (op (Y i)) ((e i).homEquiv (𝟙 _))
-  have hξ (i : ι) {W' : Over i.1.1.1.toScheme} (b' : W' ⟶ Y i) :
-      P.map ((Over.map i.1.1.1.ι).map b').op (ξ i) = (Φ i).app (op W') ((e i).homEquiv b') := by
+  have hξ (i : ι) {W' : Over i.val.1.val.toScheme} (b' : W' ⟶ Y i) :
+      P.map ((Over.map i.val.1.val.ι).map b').op (ξ i) = (Φ i).app (op W') ((e i).homEquiv b') := by
     rw [← Category.comp_id b', (e i).homEquiv_comp]
     exact (NatTrans.naturality_apply (Φ i) b'.op _).symm
   -- an `S`-scheme lying over `V` comes from a `V`-scheme
-  have hlift (i : ι) (W : Over S) (hW : Set.range W.hom ⊆ i.1.1.1) :
-      ∃ (W' : Over i.1.1.1.toScheme) (ε : (Over.map i.1.1.1.ι).obj W' ≅ W),
-        ∀ c : W ⟶ X' i, ∃ c' : W' ⟶ Y i, (Over.map i.1.1.1.ι).map c' = ε.hom ≫ c := by
-    have hW' : Set.range W.hom ⊆ Set.range i.1.1.1.ι := by rwa [Scheme.Opens.range_ι]
+  have hlift (i : ι) (W : Over S) (hW : Set.range W.hom ⊆ i.val.1.val) :
+      ∃ (W' : Over i.val.1.val.toScheme) (ε : (Over.map i.val.1.val.ι).obj W' ≅ W),
+        ∀ c : W ⟶ X' i, ∃ c' : W' ⟶ Y i, (Over.map i.val.1.val.ι).map c' = ε.hom ≫ c := by
+    have hW' : Set.range W.hom ⊆ Set.range i.val.1.val.ι := by rwa [Scheme.Opens.range_ι]
     refine ⟨Over.mk (IsOpenImmersion.lift _ _ hW'),
       Over.isoMk (Iso.refl _) (by simp [IsOpenImmersion.lift_fac]), fun c ↦ ?_⟩
     have hc : c.left ≫ (Y i).hom = IsOpenImmersion.lift _ _ hW' := by
-      rw [← cancel_mono i.1.1.1.ι]
+      rw [← cancel_mono i.val.1.val.ι]
       simpa [IsOpenImmersion.lift_fac, X'] using Over.w c
     exact ⟨Over.homMk c.left hc, by ext; simp⟩
-  have hrange (i : ι) {W : Over S} (c : W ⟶ X' i) : Set.range W.hom ⊆ i.1.1.1 := by
+  have hrange (i : ι) {W : Over S} (c : W ⟶ X' i) : Set.range W.hom ⊆ i.val.1.val := by
     rw [← Over.w c]
     rintro _ ⟨w, rfl⟩
     simp [X']
   have hP {T W : Over S} (a : W ⟶ T) (x : P.obj (op T)) :
-      (P.map a.op x).1 = x.1.comap (baseChangeMap f a) := rfl
+      (P.map a.op x).val = x.val.comap (baseChangeMap f a) := rfl
   have hPiso {W W' : Over S} (ε : W' ≅ W) (x : P.obj (op W)) :
       P.map ε.inv.op (P.map ε.hom.op x) = x := by
     rw [← Functor.map_comp_apply, ← op_comp, ε.inv_hom_id, op_id, Functor.map_id_apply]
@@ -363,26 +363,26 @@ theorem isRepresentable_hilbertPresheaf (f : X ⟶ S) [IsSeparated f] (d : ℕ)
     obtain ⟨W', ε, hc⟩ := hlift i T (hrange i a)
     obtain ⟨a', ha'⟩ := hc a
     obtain ⟨b', hb'⟩ := hc b
-    have ha : a = ε.inv ≫ (Over.map i.1.1.1.ι).map a' := by simp [ha']
-    have hb : b = ε.inv ≫ (Over.map i.1.1.1.ι).map b' := by simp [hb']
+    have ha : a = ε.inv ≫ (Over.map i.val.1.val.ι).map a' := by simp [ha']
+    have hb : b = ε.inv ≫ (Over.map i.val.1.val.ι).map b' := by simp [hb']
     rw [ha, hb, op_comp, op_comp, Functor.map_comp_apply, Functor.map_comp_apply,
       hξ, hξ] at hab
     have hab' := congrArg (P.map ε.hom.op) hab
     rw [hPiso', hPiso'] at hab'
-    have := hilbertPresheafResLEι_app_injective f i.2 d W' hab'
+    have := hilbertPresheafResLEι_app_injective f i.property d W' hab'
     rw [ha, hb, (e i).homEquiv.injective this]
   -- the open subscheme of `T` over which `x` comes from `X' i`
   have hopen' (i : ι) (T : Over S) (x : P.obj (op T)) : ∃ O : T.left.Opens,
-      (∀ t, t ∈ O ↔ T.hom t ∈ i.1.1.1 ∧ ∀ z ∈ x.1.support, pullback.snd f T.hom z = t →
-        pullback.fst f T.hom z ∈ i.1.2.1) ∧
+      (∀ t, t ∈ O ↔ T.hom t ∈ i.val.1.val ∧ ∀ z ∈ x.val.support, pullback.snd f T.hom z = t →
+        pullback.fst f T.hom z ∈ i.val.2.val) ∧
       ∀ (W : Over S) (a : W ⟶ T),
         (∃ b : W ⟶ X' i, P.map a.op x = P.map b.op (ξ i)) ↔ Set.range a.left ⊆ O := by
-    have := x.2.1
-    obtain ⟨O, hOmem, hO⟩ := x.1.exists_opens_support_comap_subset f i.1.2.1
-    refine ⟨T.hom ⁻¹ᵁ i.1.1.1 ⊓ O, fun t ↦ ?_, fun W a ↦ ?_⟩
+    have := x.property.1
+    obtain ⟨O, hOmem, hO⟩ := x.val.exists_opens_support_comap_subset f i.val.2.val
+    refine ⟨T.hom ⁻¹ᵁ i.val.1.val ⊓ O, fun t ↦ ?_, fun W a ↦ ?_⟩
     · rw [← hOmem]
       rfl
-    change _ ↔ Set.range a.left ⊆ T.hom ⁻¹' i.1.1.1 ∩ O
+    change _ ↔ Set.range a.left ⊆ T.hom ⁻¹' i.val.1.val ∩ O
     rw [Set.subset_inter_iff, ← hO]
     constructor
     · rintro ⟨b, hb⟩
@@ -394,22 +394,22 @@ theorem isRepresentable_hilbertPresheaf (f : X ⟶ S) [IsSeparated f] (d : ℕ)
         rfl
       · obtain ⟨W', ε, hc⟩ := hlift i W hW
         obtain ⟨b', hb'⟩ := hc b
-        rw [← hP, hb, show b = ε.inv ≫ (Over.map i.1.1.1.ι).map b' by simp [hb'], op_comp,
+        rw [← hP, hb, show b = ε.inv ≫ (Over.map i.val.1.val.ι).map b' by simp [hb'], op_comp,
           Functor.map_comp_apply, hξ, hP]
         exact Scheme.IdealSheafData.support_comap_baseChangeMap_subset f _
-          (support_hilbertPresheafResLEι_app_subset f i.2 d _)
+          (support_hilbertPresheafResLEι_app_subset f i.property d _)
     · rintro ⟨hV, hU⟩
-      have hW : Set.range W.hom ⊆ i.1.1.1 := by
+      have hW : Set.range W.hom ⊆ i.val.1.val := by
         rintro _ ⟨w, rfl⟩
         rw [← Over.w a]
         exact hV ⟨w, rfl⟩
       obtain ⟨W', ε, hc⟩ := hlift i W hW
       let y := P.map ε.hom.op (P.map a.op x)
-      have hy : (y.1.support : Set _) ⊆ pullback.fst f ((Over.map i.1.1.1.ι).obj W').hom ⁻¹'
-          i.1.2.1 :=
+      have hy : (y.val.support : Set _) ⊆ pullback.fst f ((Over.map i.val.1.val.ι).obj W').hom ⁻¹'
+          i.val.2.val :=
         Scheme.IdealSheafData.support_comap_baseChangeMap_subset f _ hU
-      obtain ⟨J, hJ⟩ := exists_hilbertPresheafResLEι_app_eq f i.2 d y hy
-      refine ⟨ε.inv ≫ (Over.map i.1.1.1.ι).map ((e i).homEquiv.symm J), ?_⟩
+      obtain ⟨J, hJ⟩ := exists_hilbertPresheafResLEι_app_eq f i.property d y hy
+      refine ⟨ε.inv ≫ (Over.map i.val.1.val.ι).map ((e i).homEquiv.symm J), ?_⟩
       rw [op_comp, Functor.map_comp_apply, hξ, Equiv.apply_symm_apply, hJ, hPiso]
   have hopen (i : ι) (T : Over S) (x : P.obj (op T)) : ∃ O : T.left.Opens,
       ∀ (W : Over S) (a : W ⟶ T),
@@ -419,18 +419,18 @@ theorem isRepresentable_hilbertPresheaf (f : X ⟶ S) [IsSeparated f] (d : ℕ)
   have hcov (T : Over S) (x : P.obj (op T)) (t : T.left) :
       ∃ (i : ι) (W : Over S) (a : W ⟶ T) (b : W ⟶ X' i),
         t ∈ Set.range a.left ∧ P.map a.op x = P.map b.op (ξ i) := by
-    obtain ⟨-, -, -, hdeg⟩ := x.2
-    have := x.2.1
-    have := x.2.2.1
-    have := x.2.2.2.1
-    let p := x.1.subschemeι ≫ pullback.snd f T.hom
+    obtain ⟨-, -, -, hdeg⟩ := x.property
+    have := x.property.1
+    have := x.property.2.1
+    have := x.property.2.2.1
+    let p := x.val.subschemeι ≫ pullback.snd f T.hom
     let s := T.hom t
     -- an affine open neighbourhood `V` of `s`
     obtain ⟨_, ⟨V, hV, rfl⟩, hsV, -⟩ :=
       S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ s) isOpen_univ
     let V : S.affineOpens := ⟨V, hV⟩
     -- the points of `X` under the fibre of `Z ⟶ T` over `t`
-    let F : Set X := (fun y ↦ pullback.fst f T.hom (x.1.subschemeι y)) '' (p ⁻¹' {t})
+    let F : Set X := (fun y ↦ pullback.fst f T.hom (x.val.subschemeι y)) '' (p ⁻¹' {t})
     have hFfin : F.Finite := (p.finite_preimage_singleton t).image _
     have hFcard : F.ncard ≤ d :=
       (Set.ncard_image_le (p.finite_preimage_singleton t)).trans
@@ -438,7 +438,7 @@ theorem isRepresentable_hilbertPresheaf (f : X ⟶ S) [IsSeparated f] (d : ℕ)
     have hFs : F ⊆ f ⁻¹' {s} := by
       rintro _ ⟨y, hy, rfl⟩
       simp only [Set.mem_preimage, Set.mem_singleton_iff] at hy ⊢
-      have : f (pullback.fst f T.hom (x.1.subschemeι y)) = T.hom (p y) := by
+      have : f (pullback.fst f T.hom (x.val.subschemeι y)) = T.hom (p y) := by
         simp only [p, ← Scheme.Hom.comp_apply, Category.assoc, pullback.condition]
       rw [this, hy]
     have hinjι : Function.Injective (f.fiberι s) := fun a b hab ↦
@@ -448,21 +448,21 @@ theorem isRepresentable_hilbertPresheaf (f : X ⟶ S) [IsSeparated f] (d : ℕ)
       rw [← Set.ncard_eq_toFinset_card _ hGfin]
       exact (Set.ncard_preimage_of_injective_subset_range hinjι
         (hFs.trans (f.range_fiberι s).symm.subset)).le.trans hFcard)
-    have hFU' : F ⊆ U'.1 := by
+    have hFU' : F ⊆ U'.val := by
       intro x' hx'
       obtain ⟨y, rfl⟩ := (f.range_fiberι s).symm.subset (hFs hx')
       exact hU' y (by simpa using hx')
     -- shrink `U'` to an affine open `U ⊆ f⁻¹ V` still containing `F`
-    obtain ⟨r, hFr, hr⟩ := U'.2.exists_basicOpen_le_of_finite (O := U'.1 ⊓ f ⁻¹ᵁ V.1)
+    obtain ⟨r, hFr, hr⟩ := U'.property.exists_basicOpen_le_of_finite (O := U'.val ⊓ f ⁻¹ᵁ V.val)
       inf_le_left hFfin (fun x' hx' ↦ ⟨hFU' hx', by
-        change f x' ∈ (V.1 : Set S)
+        change f x' ∈ (V.val : Set S)
         rw [(hFs hx' : f x' = s)]
         exact hsV⟩)
-    let i : ι := ⟨(V, ⟨X.basicOpen r, U'.2.basicOpen r⟩), hr.trans inf_le_right⟩
+    let i : ι := ⟨(V, ⟨X.basicOpen r, U'.property.basicOpen r⟩), hr.trans inf_le_right⟩
     obtain ⟨O, hOmem, hO⟩ := hopen' i T x
     have htO : t ∈ O := by
       refine (hOmem t).2 ⟨hsV, fun z hz hzt ↦ hFr ?_⟩
-      have hz' : z ∈ Set.range x.1.subschemeι := by
+      have hz' : z ∈ Set.range x.val.subschemeι := by
         rw [Scheme.IdealSheafData.range_subschemeι]
         exact hz
       obtain ⟨y, rfl⟩ := hz'

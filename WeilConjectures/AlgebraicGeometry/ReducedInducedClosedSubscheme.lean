@@ -42,9 +42,9 @@ theorem reduced_induced_closed_subscheme (X : Scheme.{u}) (T : TopologicalSpace.
         ∀ (t : X) (ht : t ∈ U), t ∈ T → X.evaluation U t ht f = 0) ∧
     (∀ U : X.affineOpens,
       (∃! I : Ideal Γ(X, U), I.IsRadical ∧
-        PrimeSpectrum.zeroLocus (I : Set Γ(X, U)) = U.2.fromSpec ⁻¹' (T : Set X)) ∧
+        PrimeSpectrum.zeroLocus (I : Set Γ(X, U)) = U.property.fromSpec ⁻¹' (T : Set X)) ∧
       (vanishingIdeal T).ideal U = PrimeSpectrum.vanishingIdeal
-        (U.2.fromSpec ⁻¹' (T : Set X)) ∧
+        (U.property.fromSpec ⁻¹' (T : Set X)) ∧
       (∀ g : Γ(X, U),
         ((vanishingIdeal T).ideal U).map
           (X.presheaf.map (homOfLE (X.basicOpen_le g)).op).hom =
@@ -56,7 +56,7 @@ theorem reduced_induced_closed_subscheme (X : Scheme.{u}) (T : TopologicalSpace.
     (∀ U : X.affineOpens,
       IsPullback ((vanishingIdeal T).subschemeCover.f U)
         (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk ((vanishingIdeal T).ideal U))))
-        (vanishingIdeal T).subschemeι U.2.fromSpec) ∧
+        (vanishingIdeal T).subschemeι U.property.fromSpec) ∧
     (∀ (Z' : Scheme.{u}) (i' : Z' ⟶ X) [IsClosedImmersion i'] [IsReduced Z'],
       Set.range i' = (T : Set X) →
         i'.ker = vanishingIdeal T ∧
@@ -91,8 +91,8 @@ theorem reduced_induced_closed_subscheme (X : Scheme.{u}) (T : TopologicalSpace.
             exact Set.mem_range_self z)) hz
   · intro U
     refine ⟨?_, rfl, fun g ↦ (vanishingIdeal T).map_ideal_basicOpen U g⟩
-    let S := U.2.fromSpec ⁻¹' (T : Set X)
-    have hc : IsClosed S := T.isClosed.preimage U.2.fromSpec.continuous
+    let S := U.property.fromSpec ⁻¹' (T : Set X)
+    have hc : IsClosed S := T.isClosed.preimage U.property.fromSpec.continuous
     have hv : PrimeSpectrum.zeroLocus (PrimeSpectrum.vanishingIdeal S :
         Set Γ(X, U)) = S := by
       rw [PrimeSpectrum.zeroLocus_vanishingIdeal_eq_closure, hc.closure_eq]

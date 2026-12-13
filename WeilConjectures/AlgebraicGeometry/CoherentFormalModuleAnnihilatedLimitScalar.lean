@@ -62,7 +62,7 @@ affine open `U` (Stacks, Tag 0888). -/
 abbrev affineLimitModule (X : Scheme.{u}) [IsNoetherian X] (I : X.IdealSheafData)
     (F : CoherentFormalModule X I)
     (U : X.affineOpens) := ↥(limit (F.obj ⋙
-      SheafOfModules.evaluation X.ringCatSheaf (op U.1)) : ModuleCat Γ(X, U.1))
+      SheafOfModules.evaluation X.ringCatSheaf (op U.val)) : ModuleCat Γ(X, U.val))
 
 -- Projectionwise verification avoids unfolding the concrete inverse limit.
 private theorem limit_scalar_composites {A : Type u} [CommRing A]
@@ -95,12 +95,12 @@ private theorem affine_section_annihilation {X : Scheme.{u}} (K : X.IdealSheafDa
       (kernel a)))
     (hc : IsZero (Scheme.idealModuleProduct (Scheme.idealSheafPower K.toModulesι t).2
       (cokernel a))) (U : X.affineOpens) :
-    K.ideal U ^ t ≤ Module.annihilator Γ(X, U.1) (LinearMap.ker (a.val.app (op U.1)).hom) ∧
-    K.ideal U ^ t ≤ Module.annihilator Γ(X, U.1)
-      (Γ(N, U.1) ⧸ LinearMap.range (a.val.app (op U.1)).hom) := by
+    K.ideal U ^ t ≤ Module.annihilator Γ(X, U.val) (LinearMap.ker (a.val.app (op U.val)).hom) ∧
+    K.ideal U ^ t ≤ Module.annihilator Γ(X, U.val)
+      (Γ(N, U.val) ⧸ LinearMap.range (a.val.app (op U.val)).hom) := by
   have := Scheme.Modules.isQuasicoherent_kernel a
   have := Scheme.Modules.isQuasicoherent_cokernel a
-  have cover : ∀ x : X, ∃ V ∈ (Set.univ : Set X.affineOpens), x ∈ V.1 := by
+  have cover : ∀ x : X, ∃ V ∈ (Set.univ : Set X.affineOpens), x ∈ V.val := by
     intro x
     obtain ⟨V, hV, hx, _⟩ :=
       exists_isAffineOpen_mem_and_subset (U := ⊤) (x := x) (by simp)
@@ -113,12 +113,12 @@ private theorem affine_section_annihilation {X : Scheme.{u}} (K : X.IdealSheafDa
   · intro f hf
     apply Module.mem_annihilator.mpr
     intro x
-    obtain ⟨y, hy⟩ := (Set.ext_iff.mp (Scheme.Modules.range_map_kernelι U.1 a) x.val).mpr
+    obtain ⟨y, hy⟩ := (Set.ext_iff.mp (Scheme.Modules.range_map_kernelι U.val a) x.val).mpr
       (LinearMap.mem_ker.mp x.property)
     apply Subtype.ext
     change f • x.val = 0
     rw [← hy]
-    change f • ((kernel.ι a).val.app (op U.1)).hom y = 0
+    change f • ((kernel.ι a).val.app (op U.val)).hom y = 0
     rw [← map_smul, Module.mem_annihilator.mp (hks hf) y, map_zero]
   · obtain ⟨e, he⟩ := (Scheme.Modules.quasiCoherent_cokernel_image a).2.2.2.2.2.2.2.2 U
       |>.2.2.2
@@ -139,25 +139,25 @@ theorem coherentFormalModule_affine_limit_scalar_composites
         (kernel (α.hom.app (op n)))) ∧
       IsZero (Scheme.idealModuleProduct (Scheme.idealSheafPower K.toModulesι t).2
         (cokernel (α.hom.app (op n))))) (U : X.affineOpens) :
-    ∀ (f g : Γ(X, U.1)), f ∈ K.ideal U ^ t → g ∈ K.ideal U ^ t →
-      ∃ k : affineLimitModule X I G U →ₗ[Γ(X, U.1)] affineLimitModule X I F U,
+    ∀ (f g : Γ(X, U.val)), f ∈ K.ideal U ^ t → g ∈ K.ideal U ^ t →
+      ∃ k : affineLimitModule X I G U →ₗ[Γ(X, U.val)] affineLimitModule X I F U,
         k.comp (lim.map (Functor.whiskerRight α.hom
-          (SheafOfModules.evaluation X.ringCatSheaf (op U.1)))).hom =
-          (f * g) • (LinearMap.id : affineLimitModule X I F U →ₗ[Γ(X, U.1)]
+          (SheafOfModules.evaluation X.ringCatSheaf (op U.val)))).hom =
+          (f * g) • (LinearMap.id : affineLimitModule X I F U →ₗ[Γ(X, U.val)]
             affineLimitModule X I F U) ∧
         (lim.map (Functor.whiskerRight α.hom
-          (SheafOfModules.evaluation X.ringCatSheaf (op U.1)))).hom.comp k =
-          (f * g) • (LinearMap.id : affineLimitModule X I G U →ₗ[Γ(X, U.1)]
+          (SheafOfModules.evaluation X.ringCatSheaf (op U.val)))).hom.comp k =
+          (f * g) • (LinearMap.id : affineLimitModule X I G U →ₗ[Γ(X, U.val)]
             affineLimitModule X I G U) := by
   classical
-  let E := SheafOfModules.evaluation X.ringCatSheaf (op U.1)
-  let P : ℕᵒᵖ ⥤ ModuleCat.{u} Γ(X, U.1) := F.obj ⋙ E
-  let Q : ℕᵒᵖ ⥤ ModuleCat.{u} Γ(X, U.1) := G.obj ⋙ E
+  let E := SheafOfModules.evaluation X.ringCatSheaf (op U.val)
+  let P : ℕᵒᵖ ⥤ ModuleCat.{u} Γ(X, U.val) := F.obj ⋙ E
+  let Q : ℕᵒᵖ ⥤ ModuleCat.{u} Γ(X, U.val) := G.obj ⋙ E
   let δ : P ⟶ Q := Functor.whiskerRight α.hom E
   have hann (n : ℕ) :
-      K.ideal U ^ t ≤ Module.annihilator Γ(X, U.1)
+      K.ideal U ^ t ≤ Module.annihilator Γ(X, U.val)
         (LinearMap.ker (δ.app (op n)).hom) ∧
-      K.ideal U ^ t ≤ Module.annihilator Γ(X, U.1)
+      K.ideal U ^ t ≤ Module.annihilator Γ(X, U.val)
         (Q.obj (op n) ⧸ LinearMap.range (δ.app (op n)).hom) := by
     let : (F.obj.obj (op n)).IsQuasicoherent :=
       ((Scheme.Modules.isCoherent_iff_isQuasicoherent_and_isFiniteType X _).mp

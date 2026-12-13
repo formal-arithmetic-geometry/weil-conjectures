@@ -163,7 +163,7 @@ lemma upperStarComp_hom_app_comp_upperStarIsoIdOfEq_of_eq' {Y : Scheme.{u}} {f g
 lemma upperStarComp_left_eq' {k : Type u} [Field k] {X : Over (Spec (.of k))} (f g : X ⟶ X) :
     (upperStarComp (Profinite.padicAlgClRingObj ℓ) f.left g.left :
       ((f ≫ g).left)^*⟦Profinite.padicAlgClRingObj ℓ⟧ ≅ _) =
-    eqToIso (congrArg (upperStar (Profinite.padicAlgClRingObj ℓ)) (Over.comp_left _ _ _ f g))
+    eqToIso (congrArg (upperStar (Profinite.padicAlgClRingObj ℓ)) (Over.comp_left f g))
     ≪≫
       upperStarComp (Profinite.padicAlgClRingObj ℓ) f.left g.left := by
   rw [eqToIso_refl, Iso.refl_trans]
@@ -189,7 +189,7 @@ lemma powSuccStr_upperStarIsoIdOfEq_trans_hom {e : X ≅ X} (he : e.hom.left = �
   e.powSuccStr_trans_hom_eq_of_pred _ _ (fun g ↦ g.left = 𝟙 X.left)
     (fun g hg ↦ (upperStarIsoIdOfEq ℓ hg).app M)
     (fun f g hf hg hfg ↦ upperStarComp_hom_app_comp_upperStarIsoIdOfEq_of_eq' ℓ
-      (Over.comp_left _ _ _ f g).symm _ (upperStarComp_left_eq' ℓ f g) hf hg hfg M)
+      (Over.comp_left f g).symm _ (upperStarComp_left_eq' ℓ f g) hf hg hfg M)
     (fun g g' h hg hg' ↦ by
       subst h
       rw [eqToHom_refl, Category.id_comp])

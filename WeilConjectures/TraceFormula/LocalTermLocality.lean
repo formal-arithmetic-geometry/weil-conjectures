@@ -181,7 +181,7 @@ lemma IsContractingAt.withCoeff {y : RationalPoint c.C} (hc : c.IsContractingAt 
     (u' : (boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ c.c₂).obj K' ⟶
       (boundedConstructibleUpperShriek ℓ c.c₁).obj K') :
     (c.withCoeff K' u').IsContractingAt y :=
-  ⟨hc.1, hc.2, hc.3⟩
+  ⟨hc.comp_c₁_eq_comp_c₂, hc.isPullback, hc.exists_le_pow⟩
 
 lemma comp_eq_of_isContractingAt_ofGraph {h : X ⟶ X}
     {v : (boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ h).obj K ⟶ K}

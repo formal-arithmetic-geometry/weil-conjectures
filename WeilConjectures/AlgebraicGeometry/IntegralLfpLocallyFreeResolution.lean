@@ -255,7 +255,7 @@ private lemma resolutionKernelLF (ℓ : ℕ) [Fact ℓ.Prime]
   let eP : cokernel (kernel.ι g) ≅ P :=
     colimit.isoColimitCocone ⟨_, Abelian.epiIsCokernelOfKernel _ (kernelIsKernel g)⟩
   let eδ : cokernel δ ≅ T.obj P :=
-    cokernelEpiComp π (T.map (kernel.ι g)) ≪≫
+    cokernelEpiComp (T.map (kernel.ι g)) π ≪≫
       (PreservesCokernel.iso T (kernel.ι g)).symm ≪≫ T.mapIso eP
   let L := Mod.extendScalars (coefficientMap (integralScalarMap ℓ E) (U.X i))
   have hTR : ResolutionLF _ (L.obj (T.obj P)) := by

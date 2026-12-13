@@ -192,7 +192,7 @@ private theorem pullbackLinear_exists (f : X ⟶ Spec (CommRingCat.of k))
   refine ⟨l, fun x ↦ ?_⟩
   rw [hl]
   simp only [LinearMap.flip_apply, Abelian.Ext.bilinearCompOfLinear_apply_apply,
-    LinearEquiv.coe_coe, L, Functor.mapExtLinearMap_apply]
+    LinearEquiv.coe_toLinearMap, L, Functor.mapExtLinearMap_apply]
   rw [he', he]
   unfold scalarCohomologyPullback
   rfl
@@ -237,7 +237,7 @@ private theorem cupLinear_exists (f : X ⟶ Spec (CommRingCat.of k))
   refine ⟨l, fun x y ↦ ?_⟩
   rw [hl]
   simp only [LinearMap.id_apply, LinearMap.flip_apply,
-    Abelian.Ext.bilinearCompOfLinear_apply_apply, LinearEquiv.coe_coe, hB]
+    Abelian.Ext.bilinearCompOfLinear_apply_apply, LinearEquiv.coe_toLinearMap, hB]
   rw [heH, heF, heG]
   unfold scalarCohomologyCup scalarExtCup
   rfl

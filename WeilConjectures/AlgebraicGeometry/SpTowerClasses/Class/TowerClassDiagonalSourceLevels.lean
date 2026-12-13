@@ -72,7 +72,6 @@ attribute [local implicit_reducible] SheafOfModules.toSheaf SheafOfModules.forge
   PresheafOfModules.restrictScalarsObj PresheafOfModules.presheaf ModuleCat.restrictScalars
 attribute [local implicit_reducible] Scheme.ProEt spCoefficientCommRings SpTowerShriek.tau
   SemilinearSections.evaluation CategoryTheory.Functor.ofOpSequence
-  CategoryTheory.Functor.ofSequence
   SheafOfModules.pushforward PresheafOfModules.pushforward PresheafOfModules.pushforward₀
 
 /-- The level `n` of the tower `Δ_* O_E` is the level `n` evaluation of `Δ_* O_E`. -/
@@ -226,7 +225,6 @@ attribute [local implicit_reducible] SheafOfModules.toSheaf SheafOfModules.forge
   PresheafOfModules.restrictScalarsObj PresheafOfModules.presheaf ModuleCat.restrictScalars
 attribute [local implicit_reducible] Scheme.ProEt spCoefficientCommRings SpTowerShriek.tau
   SemilinearSections.evaluation CategoryTheory.Functor.ofOpSequence
-  CategoryTheory.Functor.ofSequence
   SheafOfModules.pushforward PresheafOfModules.pushforward PresheafOfModules.pushforward₀
 
 /-- The supported quotient `Δ_* ℤ ⟶ Δ_* (O_E/ℓ^{n+1})` at level `n` of the tower `Δ_* O_E`. -/

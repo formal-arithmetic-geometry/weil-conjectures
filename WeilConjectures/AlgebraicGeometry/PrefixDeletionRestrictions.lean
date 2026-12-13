@@ -69,49 +69,50 @@ theorem prefixDeletionRestrictions {I : Type v} [LinearOrder I] (p : ℕ)
       (t y.1 = t (y.1.succAbove (y.2.1 y.2.2.1)) ∧
         y.1 < y.1.succAbove (y.2.1 y.2.2.1)))}))
     (h : ∀ x, let y := e x
-      x.1.2.1.val = y.1.2.2.1.val + 1 ∧
-      ∃ hr : x.1.2.2.2.val < p + 2,
-        x.1.2.2.1 ⟨x.1.2.2.2.val, hr⟩ = y.1.1) :
+      x.val.2.1.val = y.val.2.2.1.val + 1 ∧
+      ∃ hr : x.val.2.2.2.val < p + 2,
+        x.val.2.2.1 ⟨x.val.2.2.2.val, hr⟩ = y.val.1) :
     ∀ x,
       let y := e x
-      ∃ hr : x.1.2.2.2.val < p + 2,
+      ∃ hr : x.val.2.2.2.val < p + 2,
         (∀ k : Fin (p + 1),
-          x.1.1 ((⟨x.1.2.2.2.val, hr⟩ : Fin (p + 2)).succAbove k) =
-            y.1.1.succAbove (y.1.2.1 k)) ∧
+          x.val.1 ((⟨x.val.2.2.2.val, hr⟩ : Fin (p + 2)).succAbove k) =
+            y.val.1.succAbove (y.val.2.1 k)) ∧
         (∀ k : Fin (p + 1),
-          x.1.2.2.1 ((⟨x.1.2.2.2.val, hr⟩ : Fin (p + 2)).succAbove k) =
-            y.1.1.succAbove (y.1.2.2.2 k)) := by
+          x.val.2.2.1 ((⟨x.val.2.2.2.val, hr⟩ : Fin (p + 2)).succAbove k) =
+            y.val.1.succAbove (y.val.2.2.2 k)) := by
   intro x
   obtain ⟨ha, hr, hj⟩ := h x
-  let r : Fin (p + 2) := ⟨x.1.2.2.2.val, hr⟩
-  have hσr : x.1.1 r = (e x).1.1 := by
+  let r : Fin (p + 2) := ⟨x.val.2.2.2.val, hr⟩
+  have hσr : x.val.1 r = (e x).val.1 := by
     rw [← hj]
-    exact (x.2.1.2.1 r x.2.2).symm
-  obtain ⟨ρ, hρ⟩ := restrict_perm x.1.1 r (e x).1.1 hσr
-  have hsρ := stable_restrict t x.1.1 ρ r (e x).1.1 x.2.1.1 hρ
-  have heρ : ρ = (e x).1.2.1 :=
-    (cechStableSort_iff_eq_sort.mp hsρ).trans (cechStableSort_iff_eq_sort.mp (e x).2.1.1).symm
+    exact (x.property.1.2.1 r x.property.2).symm
+  obtain ⟨ρ, hρ⟩ := restrict_perm x.val.1 r (e x).val.1 hσr
+  have hsρ := stable_restrict t x.val.1 ρ r (e x).val.1 x.property.1.1 hρ
+  have heρ : ρ = (e x).val.2.1 :=
+    (cechStableSort_iff_eq_sort.mp hsρ).trans (cechStableSort_iff_eq_sort.mp (e
+        x).property.1.1).symm
   subst ρ
-  obtain ⟨η, hη⟩ := restrict_perm x.1.2.2.1 r (e x).1.1 hj
-  have hsη : cechPartialSort (e x).1.2.1 η (e x).1.2.2.1 := by
+  obtain ⟨η, hη⟩ := restrict_perm x.val.2.2.1 r (e x).val.1 hj
+  have hsη : cechPartialSort (e x).val.2.1 η (e x).val.2.2.1 := by
     constructor
     · intro k hk
-      apply (Fin.strictMono_succAbove (e x).1.1).injective
+      apply (Fin.strictMono_succAbove (e x).val.1).injective
       rw [← hη k, ← hρ k]
-      apply x.2.1.2.1
+      apply x.property.1.2.1
       dsimp only [r]
       simp only [Fin.succAbove]
       split_ifs <;> simp only [Fin.val_castSucc, Fin.val_succ, Fin.lt_def] at * <;> omega
     · intro k l hk hkl
-      apply (Fin.strictMono_succAbove (e x).1.1).lt_iff_lt.mp
+      apply (Fin.strictMono_succAbove (e x).val.1).lt_iff_lt.mp
       rw [← hη k, ← hη l]
-      apply x.2.1.2.2 _ _ ?_ ((Fin.strictMono_succAbove r) hkl)
+      apply x.property.1.2.2 _ _ ?_ ((Fin.strictMono_succAbove r) hkl)
       dsimp only [r]
       simp only [Fin.succAbove]
       split_ifs <;> simp only [Fin.val_castSucc, Fin.val_succ, Fin.lt_def] at * <;> omega
-  obtain ⟨η₀, _, hu⟩ := cechPartialSort_existsUnique (p + 1) (e x).1.2.1
-    (e x).1.2.2.1.val (Nat.le_of_lt (e x).1.2.2.1.isLt)
-  have heη : η = (e x).1.2.2.2 := (hu η hsη).trans (hu _ (e x).2.1.2).symm
+  obtain ⟨η₀, _, hu⟩ := cechPartialSort_existsUnique (p + 1) (e x).val.2.1
+    (e x).val.2.2.1.val (Nat.le_of_lt (e x).val.2.2.1.isLt)
+  have heη : η = (e x).val.2.2.2 := (hu η hsη).trans (hu _ (e x).property.1.2).symm
   subst η
   exact ⟨hr, hρ, hη⟩
 

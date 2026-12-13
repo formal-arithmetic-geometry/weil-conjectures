@@ -123,37 +123,37 @@ theorem exists_isAdmissible_disjoint_closure_range_of_le
   have hSsup : sSup S = H := Scheme.IdealSheafData.sSup_ofFiniteType_le_eq H
   have : Nonempty S := ⟨⟨⊥, bot_le, Scheme.IdealSheafData.ofFiniteType_bot⟩⟩
   -- the square of `H` is the supremum of the squares of the members of the family
-  have hsq : H * H ≤ ⨆ J : S, (J.1 * J.1) := by
+  have hsq : H * H ≤ ⨆ J : S, (J.val * J.val) := by
     conv_lhs => rw [← hSsup, sSup_eq_iSup']
     rw [Scheme.IdealSheafData.iSup_mul]
     refine iSup_le fun i ↦ ?_
     rw [mul_comm, Scheme.IdealSheafData.iSup_mul]
     refine iSup_le fun j ↦ ?_
-    obtain ⟨k, hk, hik, hjk⟩ := hSdir i.1 i.2 j.1 j.2
+    obtain ⟨k, hk, hik, hjk⟩ := hSdir i.val i.property j.val j.property
     exact (Scheme.IdealSheafData.mul_mono hjk hik).trans
-      (le_iSup (fun l : S ↦ l.1 * l.1) ⟨k, hk⟩)
+      (le_iSup (fun l : S ↦ l.val * l.val) ⟨k, hk⟩)
   -- the family is directed after pulling back to `Y` and adding the ideal of the graph
-  have hBdir : Directed (· ≤ ·) (fun J : S ↦ (J.1 * J.1).comap p ⊔ f.ker) := by
+  have hBdir : Directed (· ≤ ·) (fun J : S ↦ (J.val * J.val).comap p ⊔ f.ker) := by
     intro i j
-    obtain ⟨k, hk, hik, hjk⟩ := hSdir i.1 i.2 j.1 j.2
+    obtain ⟨k, hk, hik, hjk⟩ := hSdir i.val i.property j.val j.property
     exact ⟨⟨k, hk⟩, sup_le_sup_right (Scheme.IdealSheafData.comap_mono p
         (Scheme.IdealSheafData.mul_mono hik hik)) _,
       sup_le_sup_right (Scheme.IdealSheafData.comap_mono p
         (Scheme.IdealSheafData.mul_mono hjk hjk)) _⟩
   -- `K ^ n` pulls back into the supremum, hence into one member: this is the large `α`
-  have hAle : (K.comap p) ^ n ≤ ⨆ J : S, ((J.1 * J.1).comap p ⊔ f.ker) := by
+  have hAle : (K.comap p) ^ n ≤ ⨆ J : S, ((J.val * J.val).comap p ⊔ f.ker) := by
     refine hn.trans (sup_le ?_ (le_trans le_sup_right
-      (le_iSup (fun J : S ↦ (J.1 * J.1).comap p ⊔ f.ker) (Classical.arbitrary S))))
+      (le_iSup (fun J : S ↦ (J.val * J.val).comap p ⊔ f.ker) (Classical.arbitrary S))))
     refine le_trans ?_ (iSup_mono fun J : S ↦ (le_sup_left :
-      (J.1 * J.1).comap p ≤ (J.1 * J.1).comap p ⊔ f.ker))
+      (J.val * J.val).comap p ≤ (J.val * J.val).comap p ⊔ f.ker))
     rw [← Scheme.IdealSheafData.le_map_iff_comap_le]
     refine hsq.trans (iSup_le fun J ↦ ?_)
     rw [Scheme.IdealSheafData.le_map_iff_comap_le]
-    exact le_iSup (fun J : S ↦ (J.1 * J.1).comap p) J
+    exact le_iSup (fun J : S ↦ (J.val * J.val).comap p) J
   obtain ⟨i, hi⟩ := Scheme.IdealSheafData.exists_le_of_ofFiniteType_le_iSup
     ((hKft.comap p).pow n) hBdir hAle
-  obtain ⟨hJle, hJft⟩ : i.1 ≤ H ∧ i.1.ofFiniteType := i.2
-  set J : X.IdealSheafData := i.1
+  obtain ⟨hJle, hJft⟩ : i.val ≤ H ∧ i.val.ofFiniteType := i.property
+  set J : X.IdealSheafData := i.val
   -- the second centre `I₂ = I₁ ^ 2 ⊓ (X ∖ V)`
   have hI₂V : ((J * J ⊔ K ^ n : X.IdealSheafData).support : Set X) ⊆ (V : Set X)ᶜ := by
     rw [Scheme.IdealSheafData.coe_support_sup]

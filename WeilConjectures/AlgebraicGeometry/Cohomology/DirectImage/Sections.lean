@@ -53,16 +53,16 @@ quasi-coherent `𝒪_T`-module for every `q`. -/
 theorem isQuasicoherent_higherDirectImage (q : ℕ) :
     ((higherDirectImage f q).obj ℱ).IsQuasicoherent := by
   refine isQuasicoherent_of_iSup_opensRange_eq_top _
-    (fun U : {U : T.Opens // IsAffineOpen U} ↦ U.2.fromSpec) iSup_opensRange_fromSpec_eq_top
+    (fun U : {U : T.Opens // IsAffineOpen U} ↦ U.property.fromSpec) iSup_opensRange_fromSpec_eq_top
     fun U ↦ ?_
-  let g := U.2.fromSpec
+  let g := U.property.fromSpec
   have : IsIso (((higherDirectImage f q).obj ℱ).restrict g).fromTildeΓ := by
     have := isGrothendieckAbelian (Limits.pullback f g)
     obtain ⟨n, hn⟩ := exists_higherDirectImageBound_top (pullback.snd f g)
       ((Modules.pullback (pullback.fst f g)).obj ℱ)
-    have : SheafOfModules.IsQuasicoherent (R := (Spec Γ(T, U.1)).ringCatSheaf)
+    have : SheafOfModules.IsQuasicoherent (R := (Spec Γ(T, U.val)).ringCatSheaf)
         (((higherDirectImage f q).obj ℱ).restrict g) :=
-      (SheafOfModules.isQuasicoherent (Spec Γ(T, U.1)).ringCatSheaf).prop_of_iso
+      (SheafOfModules.isQuasicoherent (Spec Γ(T, U.val)).ringCatSheaf).prop_of_iso
         (higherDirectImagePullbackIsoRestrict (IsPullback.of_hasPullback f g) ℱ q)
         (hn.higherDirectImage.1 q)
     exact isIso_fromTildeΓ_of_isQuasicoherent _
@@ -656,13 +656,13 @@ quasi-separated and `ℱ` a quasi-coherent `𝒪_X`-module, the higher direct im
 quasi-coherent `𝒪_T`-module for every `q` [Stacks, Tag 01XJ]. -/
 theorem higherDirectImage_isQuasicoherent_on_affines (q : ℕ) :
     ∀ U : T.affineOpens,
-      (((higherDirectImage f q).obj ℱ).over U.1).IsQuasicoherent := by
+      (((higherDirectImage f q).obj ℱ).over U.val).IsQuasicoherent := by
   have hqc : ((higherDirectImage f q).obj ℱ).IsQuasicoherent :=
     isQuasicoherent_of_forall_isAffineOpen _
       (fun W hW a s ↦ higherDirectImage_section_clearDenominators f ℱ q W hW a s)
       (fun W hW a t ht ↦ higherDirectImage_section_pow_annihilates f ℱ q W hW a t ht)
   intro U
-  exact SheafOfModules.isQuasicoherent_over _ U.1
+  exact SheafOfModules.isQuasicoherent_over _ U.val
 
 
 

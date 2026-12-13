@@ -142,8 +142,7 @@ private theorem qcOpen_component {R T : CommRingCat.{u}} (r : R ⟶ T)
     rfl
   let := Algebra.TensorProduct.rightAlgebra (R := R) (A := A) (B := T)
   let ea : (A ⊗[R] T) ≃ₐ[T] B :=
-    { toRingEquiv := er.commRingCatIsoToRingEquiv
-      commutes' := hr }
+    .ofCommutes er.commRingCatIsoToRingEquiv hr
   refine ⟨CommAlgCat.isoMk ea, ?_⟩
   intro a t
   change er.hom (a ⊗ₜ[R] t) = _

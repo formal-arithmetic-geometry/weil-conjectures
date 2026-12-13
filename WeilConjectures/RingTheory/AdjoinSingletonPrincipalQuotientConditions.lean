@@ -88,7 +88,7 @@ theorem adjoin_singleton_atPrime_principal_quotient_conditions
       ⟨x, Algebra.subset_adjoin (Set.mem_singleton x)⟩
     (∀ p ∈ associatedPrimes A (A ⧸ Ideal.span {t}), (Ideal.span {t}).IsMinimalPrime p) ∧
     (∀ p : associatedPrimes A (A ⧸ Ideal.span {t}),
-      IsRegularLocalRing (Localization.AtPrime p.1)) ∧
+      IsRegularLocalRing (Localization.AtPrime p.val)) ∧
     (∀ p ∈ associatedPrimes A (A ⧸ Ideal.span {t}), p.IsAnalyticallyUnramified) := by
   dsimp only
   let S := Algebra.adjoin R ({x} : Set K)
@@ -100,16 +100,16 @@ theorem adjoin_singleton_atPrime_principal_quotient_conditions
     ((IsLocalization.injective A m.primeCompl_le_nonZeroDivisors)
       (by simpa only [map_zero] using h))
   have hlocal (p : associatedPrimes A (A ⧸ Ideal.span {t})) :
-      p.1.height = 1 ∧ IsRegularLocalRing (Localization.AtPrime p.1) := by
+      p.val.height = 1 ∧ IsRegularLocalRing (Localization.AtPrime p.val) := by
     obtain ⟨q, hq, hheight, ⟨e⟩⟩ := adjoin_singleton_associated_localization R K x hx0 m hx p
     let : q.IsPrime := hq
     have hdimq : ringKrullDim (Localization.AtPrime q) = 1 := by
       rw [IsLocalization.AtPrime.ringKrullDim_eq_height q, hheight]
       rfl
-    have hdim : ringKrullDim (Localization.AtPrime p.1) = 1 :=
+    have hdim : ringKrullDim (Localization.AtPrime p.val) = 1 :=
       e.ringKrullDim.trans hdimq
-    have hpheight : p.1.height = 1 := by
-      rw [IsLocalization.AtPrime.ringKrullDim_eq_height p.1] at hdim
+    have hpheight : p.val.height = 1 := by
+      rw [IsLocalization.AtPrime.ringKrullDim_eq_height p.val] at hdim
       exact_mod_cast hdim
     let : IsIntegrallyClosed (Localization.AtPrime q) :=
       isIntegrallyClosed_of_isLocalization _ q.primeCompl q.primeCompl_le_nonZeroDivisors

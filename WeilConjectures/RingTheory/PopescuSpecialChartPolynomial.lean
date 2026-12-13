@@ -26,6 +26,7 @@ universe a c b
 
 namespace Algebra
 
+attribute [-instance] OreLocalization.instAdd in
 /-- The prepared special chart is a polynomial algebra over the localized coefficient
 quotient. -/
 theorem popescu_special_chart_polynomial (R : Type a) (Cbar : Type c)

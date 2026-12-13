@@ -49,13 +49,13 @@ namespace CommRingCat.DirectedColimitBaseChange
 variable {I : Type u} [Preorder I] (F : I ⥤ CommRingCat.{u}) (c : Cocone F) (i₀ : I)
 
 /-- The ring `A_i` of a stage `i ≥ i₀`, regarded as an `A_{i₀}`-algebra. -/
-def Stage (i : {i // i₀ ≤ i}) : Type u := F.obj i.1
+def Stage (i : {i // i₀ ≤ i}) : Type u := F.obj i.val
 
 instance (i : {i // i₀ ≤ i}) : CommRing (Stage F i₀ i) :=
-  inferInstanceAs (CommRing (F.obj i.1))
+  inferInstanceAs (CommRing (F.obj i.val))
 
 instance (i : {i // i₀ ≤ i}) : Algebra (F.obj i₀) (Stage F i₀ i) :=
-  (F.map (homOfLE i.2)).hom.toAlgebra
+  (F.map (homOfLE i.property)).hom.toAlgebra
 
 /-- The colimit `A` of the `A_i`, regarded as an `A_{i₀}`-algebra. -/
 def Point : Type u := c.pt
@@ -70,11 +70,11 @@ lemma ι_app_map_apply {i j : I} (f : i ⟶ j) (x : F.obj i) :
 
 /-- The coprojection `A_i → A`, as an `A_{i₀}`-algebra map. -/
 noncomputable def toPoint (i : {i // i₀ ≤ i}) : Stage F i₀ i →ₐ[F.obj i₀] Point F c where
-  toRingHom := (c.ι.app i.1).hom
-  commutes' r := ι_app_map_apply F c (homOfLE i.2) r
+  toRingHom := (c.ι.app i.val).hom
+  commutes' r := ι_app_map_apply F c (homOfLE i.property) r
 
 lemma toPoint_apply (i : {i // i₀ ≤ i}) (x : Stage F i₀ i) :
-    toPoint F c i₀ i x = c.ι.app i.1 (show F.obj i.1 from x) :=
+    toPoint F c i₀ i x = c.ι.app i.val (show F.obj i.val from x) :=
   rfl
 
 /-- The transition map `A_i → A_j`, as an `A_{i₀}`-algebra map. -/
@@ -82,12 +82,12 @@ noncomputable def transition {i j : {i // i₀ ≤ i}} (h : i ≤ j) :
     Stage F i₀ i →ₐ[F.obj i₀] Stage F i₀ j where
   toRingHom := (F.map (homOfLE h)).hom
   commutes' r := by
-    change (F.map (homOfLE i.2) ≫ F.map (homOfLE h)) r = F.map (homOfLE j.2) r
+    change (F.map (homOfLE i.property) ≫ F.map (homOfLE h)) r = F.map (homOfLE j.property) r
     rw [← F.map_comp]
     rfl
 
 lemma transition_apply {i j : {i // i₀ ≤ i}} (h : i ≤ j) (x : Stage F i₀ i) :
-    transition F i₀ h x = F.map (homOfLE h) (show F.obj i.1 from x) :=
+    transition F i₀ h x = F.map (homOfLE h) (show F.obj i.val from x) :=
   rfl
 
 instance : DirectedSystem (Stage F i₀) fun _ _ h ↦ (transition F i₀ h).toLinearMap where
@@ -111,8 +111,8 @@ variable [IsDirectedOrder I]
 
 instance : IsDirectedOrder {i // i₀ ≤ i} where
   directed a b := by
-    obtain ⟨m, ha, hb⟩ := directed_of (· ≤ ·) a.1 b.1
-    exact ⟨⟨m, a.2.trans ha⟩, ha, hb⟩
+    obtain ⟨m, ha, hb⟩ := directed_of (· ≤ ·) a.val b.val
+    exact ⟨⟨m, a.property.trans ha⟩, ha, hb⟩
 
 /-- The comparison map from the module direct limit of the `A_i`, `i ≥ i₀`, to the colimit. -/
 noncomputable def fromDirectLimit [DecidableEq {i // i₀ ≤ i}] :
@@ -133,8 +133,8 @@ lemma bijective_fromDirectLimit [DecidableEq {i // i₀ ≤ i}] (hc : IsColimit 
     obtain ⟨i, x, rfl⟩ := Module.DirectLimit.exists_of z
     rw [fromDirectLimit, Module.DirectLimit.lift_of] at hz
     obtain ⟨k, f, g, hf⟩ := Concrete.isColimit_exists_of_rep_eq F hc
-      (show F.obj i.1 from x) 0 (by rw [map_zero]; exact hz)
-    obtain ⟨j, hj⟩ : ∃ j : {i // i₀ ≤ i}, j.1 = k := ⟨⟨k, i.2.trans (leOfHom f)⟩, rfl⟩
+      (show F.obj i.val from x) 0 (by rw [map_zero]; exact hz)
+    obtain ⟨j, hj⟩ : ∃ j : {i // i₀ ≤ i}, j.val = k := ⟨⟨k, i.property.trans (leOfHom f)⟩, rfl⟩
     subst hj
     rw [← Module.DirectLimit.of_f (hij := show i ≤ j from leOfHom f)]
     have h0 : transition F i₀ (show i ≤ j from leOfHom f) x = 0 := by

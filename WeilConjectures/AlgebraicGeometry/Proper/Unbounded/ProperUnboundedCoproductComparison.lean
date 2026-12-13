@@ -108,7 +108,7 @@ theorem properUnbounded_coproductComparison
       (DerivedCategory (pulledBackModuleObjects Λ Z)) := by
     have : HasColimitsOfSize.{u + 1, u + 1} (pulledBackModuleObjects Λ Z) :=
       IsGrothendieckAbelian.hasColimits _
-    have : HasCoproducts.{u + 1} (pulledBackModuleObjects Λ Z) := fun J ↦
+    have : HasCoproducts.{u + 1} (pulledBackModuleObjects Λ Z) := .mk fun J ↦
       HasColimitsOfShape.of_small.{u + 1, u + 1} _ (Discrete J)
     exact derived_hasCoproducts
   have : HasCoproducts.{u + 1} (DerivedCategory A) := cop X
@@ -178,8 +178,8 @@ theorem properUnbounded_coproductComparison
   have hFH' : IsColimit ((F ⋙ H).mapCocone c) :=
     transportColimit _ _ α K c hiα hpα hLH
   have hsource := (hH I _ c' hc' q).some
-  have hs := (Cofan.isColimitMapCoconeEquiv H _ c').1 hsource
-  have ht := (Cofan.isColimitMapCoconeEquiv (F ⋙ H) K c).1 hFH'
+  have hs := (Cofan.isColimitMapCoconeEquiv H _ c').toFun hsource
+  have ht := (Cofan.isColimitMapCoconeEquiv (F ⋙ H) K c).toFun hFH'
   let target := Cofan.mk (H.obj (F.obj c.pt)) (fun i ↦ H.map (F.map (c.inj i)))
   have heq : H.map cmp = hs.desc target := by
     apply hs.hom_ext

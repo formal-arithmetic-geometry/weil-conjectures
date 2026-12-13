@@ -58,7 +58,7 @@ private noncomputable def restrictFrame (S : Scheme.{u}) (d : ℕ) (F : S.Module
 
 private theorem exists_affine_frame (S : Scheme.{u}) (d : ℕ) (F : S.Modules)
     [F.IsFiniteLocallyFreeOfRank d] (x : S) :
-    ∃ U : S.affineOpens, x ∈ U.1 ∧ Nonempty (Trivialization S d F U.1) := by
+    ∃ U : S.affineOpens, x ∈ U.val ∧ Nonempty (Trivialization S d F U.val) := by
   classical
   obtain ⟨I, W, hW, e⟩ :=
     Scheme.Modules.IsFiniteLocallyFreeOfRank.exists_restrict_iso_free F (r := d)
@@ -70,8 +70,8 @@ private theorem exists_affine_frame (S : Scheme.{u}) (d : ℕ) (F : S.Modules)
 private theorem finite_affine_frames (S : Scheme.{u}) [CompactSpace S] (d : ℕ)
     (F : S.Modules) [F.IsFiniteLocallyFreeOfRank d] :
     ∃ (n : ℕ) (U : Fin n → S.affineOpens)
-      (_e : ∀ i, Trivialization S d F (U i).1),
-      (⨆ i, (U i).1) = ⊤ ∧ (IsEmpty S → n = 0) := by
+      (_e : ∀ i, Trivialization S d F (U i).val),
+      (⨆ i, (U i).val) = ⊤ ∧ (IsEmpty S → n = 0) := by
   classical
   by_cases h : IsEmpty S
   · let U : Fin 0 → S.affineOpens := Fin.elim0
@@ -80,10 +80,10 @@ private theorem finite_affine_frames (S : Scheme.{u}) [CompactSpace S] (d : ℕ)
     exact Subsingleton.elim _ _
   · choose U hx e using exists_affine_frame S d F
     obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-      (fun x : S ↦ ((U x).1 : Set S)) (fun x ↦ (U x).1.isOpen)
+      (fun x : S ↦ ((U x).val : Set S)) (fun x ↦ (U x).val.isOpen)
       (fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hx x⟩)
     let a : Fin (Fintype.card t) ≃ t := (Fintype.equivFin t).symm
-    refine ⟨Fintype.card t, fun i ↦ U (a i).1, fun i ↦ (e (a i).1).some, ?_, ?_⟩
+    refine ⟨Fintype.card t, fun i ↦ U (a i).val, fun i ↦ (e (a i).val).some, ?_, ?_⟩
     · apply top_unique
       intro x _
       obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
@@ -202,42 +202,42 @@ theorem finite_type_frames (k : Type u) [Field k] (S : Scheme.{u})
       LocallyOfFiniteType (π S d F) ∧ SmoothOfRelativeDimension d (π S d F) ∧
       (d = 0 → ∃ e : scheme S d F ≅ S, e.hom = π S d F ∧ e.inv = zero S d F) ∧
       ∃ (n : ℕ) (U : Fin n → S.affineOpens)
-        (e : ∀ i : Fin n, Trivialization S d F (U i).1),
-        (⨆ i : Fin n, (U i).1) = ⊤ ∧
+        (e : ∀ i : Fin n, Trivialization S d F (U i).val),
+        (⨆ i : Fin n, (U i).val) = ⊤ ∧
         (IsEmpty S → n = 0) ∧
-        (⨆ i : Fin n, (π S d F) ⁻¹ᵁ (U i).1) = ⊤ ∧
+        (⨆ i : Fin n, (π S d F) ⁻¹ᵁ (U i).val) = ⊤ ∧
         (∀ i : Fin n,
-          ((Scheme.ΓSpecIso (.of k)).inv ≫ ((U i).1.ι ≫ f).appTop).hom.FiniteType ∧
-          IsAffine (((π S d F) ⁻¹ᵁ (U i).1).toScheme) ∧
-          IsSeparated (((π S d F) ⁻¹ᵁ (U i).1).ι ≫ π S d F ≫ f) ∧
-          LocallyOfFiniteType (((π S d F) ⁻¹ᵁ (U i).1).ι ≫ π S d F ≫ f) ∧
-          QuasiCompact (((π S d F) ⁻¹ᵁ (U i).1).ι ≫ π S d F ≫ f) ∧
-          IsIso (trivializationMap S d F (U i).1 (e i)) ∧
-          (trivializationMap S d F (U i).1 (e i) ≫
-            AffineSpace (ULift.{u} (Fin d)) (U i).1.toScheme ↘ (U i).1.toScheme =
-              (π S d F) ∣_ (U i).1) ∧
-          (zeroRestricted S d F (U i).1 ≫ trivializationMap S d F (U i).1 (e i) =
-            AffineSpace.zeroSection (ULift.{u} (Fin d)) (U i).1.toScheme) ∧
-          ∃ φ : ((π S d F) ⁻¹ᵁ (U i).1).toScheme ≅
-              Spec (.of (MvPolynomial (ULift.{u} (Fin d)) Γ((U i).1.toScheme, ⊤))),
-            φ.hom = trivializationMap S d F (U i).1 (e i) ≫
-              (AffineSpace.isoOfIsAffine (ULift.{u} (Fin d)) (U i).1.toScheme).hom) ∧
-        (∀ (i j : Fin n) (x : S), x ∈ (U i).1 ⊓ (U j).1 →
-          ∃ (T : S.affineOpens) (hi : T.1 ≤ (U i).1) (hj : T.1 ≤ (U j).1),
-            x ∈ T.1 ∧
-            ((Scheme.ΓSpecIso (.of k)).inv ≫ (T.1.ι ≫ f).appTop).hom.FiniteType ∧
-            ∃ ei ej : Trivialization S d F T.1,
-              (∀ a : Fin d, frameSection S d F T.1 ei a =
-                F.presheaf.map (homOfLE hi).op (frameSection S d F (U i).1 (e i) a)) ∧
-              (∀ a : Fin d, frameSection S d F T.1 ej a =
-                F.presheaf.map (homOfLE hj).op (frameSection S d F (U j).1 (e j) a)) ∧
-              ∃ G H : Matrix (Fin d) (Fin d) (S.presheaf.obj (op T.1)),
+          ((Scheme.ΓSpecIso (.of k)).inv ≫ ((U i).val.ι ≫ f).appTop).hom.FiniteType ∧
+          IsAffine (((π S d F) ⁻¹ᵁ (U i).val).toScheme) ∧
+          IsSeparated (((π S d F) ⁻¹ᵁ (U i).val).ι ≫ π S d F ≫ f) ∧
+          LocallyOfFiniteType (((π S d F) ⁻¹ᵁ (U i).val).ι ≫ π S d F ≫ f) ∧
+          QuasiCompact (((π S d F) ⁻¹ᵁ (U i).val).ι ≫ π S d F ≫ f) ∧
+          IsIso (trivializationMap S d F (U i).val (e i)) ∧
+          (trivializationMap S d F (U i).val (e i) ≫
+            AffineSpace (ULift.{u} (Fin d)) (U i).val.toScheme ↘ (U i).val.toScheme =
+              (π S d F) ∣_ (U i).val) ∧
+          (zeroRestricted S d F (U i).val ≫ trivializationMap S d F (U i).val (e i) =
+            AffineSpace.zeroSection (ULift.{u} (Fin d)) (U i).val.toScheme) ∧
+          ∃ φ : ((π S d F) ⁻¹ᵁ (U i).val).toScheme ≅
+              Spec (.of (MvPolynomial (ULift.{u} (Fin d)) Γ((U i).val.toScheme, ⊤))),
+            φ.hom = trivializationMap S d F (U i).val (e i) ≫
+              (AffineSpace.isoOfIsAffine (ULift.{u} (Fin d)) (U i).val.toScheme).hom) ∧
+        (∀ (i j : Fin n) (x : S), x ∈ (U i).val ⊓ (U j).val →
+          ∃ (T : S.affineOpens) (hi : T.val ≤ (U i).val) (hj : T.val ≤ (U j).val),
+            x ∈ T.val ∧
+            ((Scheme.ΓSpecIso (.of k)).inv ≫ (T.val.ι ≫ f).appTop).hom.FiniteType ∧
+            ∃ ei ej : Trivialization S d F T.val,
+              (∀ a : Fin d, frameSection S d F T.val ei a =
+                F.presheaf.map (homOfLE hi).op (frameSection S d F (U i).val (e i) a)) ∧
+              (∀ a : Fin d, frameSection S d F T.val ej a =
+                F.presheaf.map (homOfLE hj).op (frameSection S d F (U j).val (e j) a)) ∧
+              ∃ G H : Matrix (Fin d) (Fin d) (S.presheaf.obj (op T.val)),
                 G * H = 1 ∧ H * G = 1 ∧
-                (∀ b : Fin d, frameSection S d F T.1 ej b =
-                  ∑ a : Fin d, G a b • frameSection S d F T.1 ei a) ∧
-                (∀ b : Fin d, coordinate S d F T.1 ej b = ∑ a : Fin d,
-                  ((π S d F) ∣_ T.1).appTop (T.1.topIso.inv (G a b)) *
-                    coordinate S d F T.1 ei a)) := by
+                (∀ b : Fin d, frameSection S d F T.val ej b =
+                  ∑ a : Fin d, G a b • frameSection S d F T.val ei a) ∧
+                (∀ b : Fin d, coordinate S d F T.val ej b = ∑ a : Fin d,
+                  ((π S d F) ∣_ T.val).appTop (T.val.topIso.inv (G a b)) *
+                    coordinate S d F T.val ei a)) := by
   classical
   have := LocallyOfFiniteType.isLocallyNoetherian f
   have := QuasiCompact.compactSpace_of_compactSpace f
@@ -259,19 +259,19 @@ theorem finite_type_frames (k : Type u) [Field k] (S : Scheme.{u})
   · obtain ⟨n, U, e, hU, he⟩ := finite_affine_frames S d F
     refine ⟨n, U, e, hU, he, (π S d F).iSup_preimage_eq_top hU, ?_, ?_⟩
     · intro i
-      have := (U i).2
-      obtain ⟨ht, hp, hz⟩ := trivializationMap_spec S d F (U i).1 (e i)
-      have : IsAffine (((π S d F) ⁻¹ᵁ (U i).1).toScheme) :=
-        IsAffine.of_isIso (trivializationMap S d F (U i).1 (e i))
+      have := (U i).property
+      obtain ⟨ht, hp, hz⟩ := trivializationMap_spec S d F (U i).val (e i)
+      have : IsAffine (((π S d F) ⁻¹ᵁ (U i).val).toScheme) :=
+        IsAffine.of_isIso (trivializationMap S d F (U i).val (e i))
       refine ⟨affine_finiteType k _, inferInstance, inferInstance, inferInstance,
         inferInstance, ht, hp, hz, ?_⟩
-      exact ⟨(asIso (trivializationMap S d F (U i).1 (e i))).trans
-        (AffineSpace.isoOfIsAffine (ULift.{u} (Fin d)) (U i).1.toScheme), rfl⟩
+      exact ⟨(asIso (trivializationMap S d F (U i).val (e i))).trans
+        (AffineSpace.isoOfIsAffine (ULift.{u} (Fin d)) (U i).val.toScheme), rfl⟩
     · intro i j x hx
       obtain ⟨T, hT, hxT, hTU⟩ :=
         Opens.isBasis_iff_nbhd.mp S.isBasis_affineOpens hx
-      let hi : T ≤ (U i).1 := hTU.trans inf_le_left
-      let hj : T ≤ (U j).1 := hTU.trans inf_le_right
+      let hi : T ≤ (U i).val := hTU.trans inf_le_left
+      let hj : T ≤ (U j).val := hTU.trans inf_le_right
       have : IsAffine (Scheme.Opens.toScheme T) := hT
       refine ⟨⟨T, hT⟩, hi, hj, hxT, affine_finiteType k _,
         restrictFrame S d F hi (e i), restrictFrame S d F hj (e j),

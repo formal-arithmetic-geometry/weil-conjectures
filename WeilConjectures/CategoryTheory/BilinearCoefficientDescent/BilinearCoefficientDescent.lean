@@ -34,8 +34,7 @@ set_option Elab.async false
 set_option backward.isDefEq.respectTransparency true
 set_option backward.isDefEq.respectTransparency.types true
 
-attribute [local implicit_reducible] CategoryTheory.Prod.sectL CategoryTheory.Prod.sectR
-  CategoryTheory.ScalarLocalization.extension
+attribute [local implicit_reducible] CategoryTheory.ScalarLocalization.extension
 attribute [local instance 2000] DivisionSemiring.to_moduleIsTorsionFree
 
 universe r u v u' v' u₂ v₂ u₃ v₃ w
@@ -126,10 +125,10 @@ private theorem hom_add_heq {E : Type u₃} [Category.{v₃} E] [Preadditive E]
 @[no_expose] private def integralHom (U : C × C ⥤ D) (hU : IsSeparatelyLinear R U)
     (X X' Y Y' : C) : (X ⟶ X') →ₗ[R] (Y ⟶ Y') →ₗ[R]
       (U.obj (X, Y) ⟶ U.obj (X', Y')) := by
-  letI := (hU.1 X').1
-  letI := (hU.1 X').2
-  letI := (hU.2 Y).1
-  letI := (hU.2 Y).2
+  letI := (hU.right X').1
+  letI := (hU.right X').2
+  letI := (hU.left Y).1
+  letI := (hU.left Y).2
   exact LinearMap.mk₂ R
     (fun f g ↦ ((Prod.sectL C Y ⋙ U).map f) ≫ ((Prod.sectR X' C ⋙ U).map g))
     (by intros; rw [(Prod.sectL C Y ⋙ U).map_add, Preadditive.add_comp])
@@ -174,7 +173,8 @@ private theorem rawHom_tmul (p : R) (U : C × C ⥤ D)
     rawHom p U hU X X' Y Y' (a ⊗ₜ[R] f) (b ⊗ₜ[R] g) =
       (a * b) ⊗ₜ[R] U.map (f, g) := by
   change rawHomLinear p U hU X X' Y Y' (a ⊗ₜ[R] f) (b ⊗ₜ[R] g) = _
-  simp only [rawHomLinear, TensorProduct.curry_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [rawHomLinear, TensorProduct.curry_apply, LinearMap.comp_apply,
+    LinearEquiv.coe_toLinearMap,
     AlgebraTensorModule.distribBaseChange_symm_tmul, LinearMap.baseChange_tmul,
     TensorProduct.lift.tmul, integralHom_apply]
 
@@ -301,26 +301,26 @@ theorem raw_extension_existsUnique (p : R) (U : C × C ⥤ D)
   · intro X X' Y Y' f g a b
     exact heq_of_eq (rawHom_tmul p U hU a b f g)
   · intro F hF
-    apply Functor.hext hF.2.1
+    apply Functor.hext hF.formula.1
     rintro ⟨X₁, X₂⟩ ⟨Y₁, Y₂⟩ f
     let X := (X₁, X₂)
     let Y := (Y₁, Y₂)
     have hh (f₁ : X.1 ⟶ Y.1) (f₂ : X.2 ⟶ Y.2) :
-        HEq (integralHom F hF.1 X.1 Y.1 X.2 Y.2 f₁ f₂)
+        HEq (integralHom F hF.linear X.1 Y.1 X.2 Y.2 f₁ f₂)
           (rawHom p U hU _ _ _ _ f₁ f₂) := by
       induction f₁ using TensorProduct.inductionOn with
       | tmul a f₁ =>
         induction f₂ using TensorProduct.inductionOn with
         | tmul b f₂ =>
           rw [integralHom_apply, rawHom_tmul]
-          exact hF.2.2 _ _ _ _ f₁ f₂ a b
+          exact hF.formula.2 _ _ _ _ f₁ f₂ a b
         | add g h hg hh =>
           rw [LinearMap.map_add, rawHom_add_right]
-          exact hom_add_heq (hF.2.1 X) (hF.2.1 Y) hg hh
+          exact hom_add_heq (hF.formula.1 X) (hF.formula.1 Y) hg hh
       | add g h hg hh =>
         simp only [rawHom_add_left, LinearMap.map_add,
           LinearMap.add_apply]
-        exact hom_add_heq (hF.2.1 X) (hF.2.1 Y) hg hh
+        exact hom_add_heq (hF.formula.1 X) (hF.formula.1 Y) hg hh
     rcases f with ⟨f, g⟩
     simpa only [integralHom_apply, X, Y, rawFunctor] using hh f g
 
@@ -350,7 +350,7 @@ theorem withObjects_eq
 @[no_expose] def raw (p : R) (U : C × C ⥤ D) (hU : IsSeparatelyLinear R U) :=
   withObjects (raw_extension_existsUnique p U hU).exists.choose
     (fun X ↦ ⟨U.obj (X.1.obj, X.2.obj)⟩)
-    (raw_extension_existsUnique p U hU).exists.choose_spec.2.1
+    (raw_extension_existsUnique p U hU).exists.choose_spec.formula.1
 
 /-- The raw extension retains the stipulated object. -/
 theorem raw_obj (p : R) (U : C × C ⥤ D)
@@ -610,7 +610,7 @@ theorem isDescent_iff (U : Family S S₂ T) (join : I → I → I)
           (endpoint U join left right Y hY).inv)) := by
   constructor
   · intro h
-    exact ⟨h.1, h.2⟩
+    exact ⟨h.objects, h.arrows⟩
   · rintro ⟨h₁, h₂⟩
     exact ⟨h₁, h₂⟩
 
@@ -848,19 +848,19 @@ theorem descent_existsUnique (U : Family S S₂ T) (join : I → I → I)
       IsDescent U join left right F := by
   refine ⟨explicitDescent U join left right, explicitDescent_spec U join left right, ?_⟩
   intro F hF
-  apply Functor.hext hF.1
+  apply Functor.hext hF.objects
   rintro X Y ⟨f, g⟩
   obtain ⟨L, hX, hY, u, v, rfl, rfl⟩ :=
     exists_joint_representative join left right X Y f g
-  exact (hF.2 X Y L hX hY u v).trans
-    ((explicitDescent_spec U join left right).2 X Y L hX hY u v).symm
+  exact (hF.arrows X Y L hX hY u v).trans
+    ((explicitDescent_spec U join left right).arrows X Y L hX hY u v).symm
 
 /-- The unique representative-normalized descended bifunctor. -/
 @[no_expose] def descend (U : Family S S₂ T) (join : I → I → I)
     (left : ∀ i j, i ≤ join i j) (right : ∀ i j, j ≤ join i j) :=
   withObjects (descent_existsUnique U join left right).exists.choose
     (output U join left right)
-    (descent_existsUnique U join left right).exists.choose_spec.1
+    (descent_existsUnique U join left right).exists.choose_spec.objects
 
 /-- The chosen common-stage functor satisfies the complete representative prescription. -/
 theorem descend_spec (U : Family S S₂ T) (join : I → I → I)

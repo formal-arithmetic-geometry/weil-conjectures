@@ -220,10 +220,10 @@ def DerivedActionSquare
     (γ : siteSheafTensorRight L ⋙ F ≅ F ⋙ siteSheafTensorRight M)
     (b : DerivedActionData.{u, v, w, z} F L M) : Prop :=
   ∀ E : CochainComplex (KFlatFixedTensor.Modules R) ℤ,
-    HEq (b.2.2.hom.app (DerivedCategory.Q.obj E) ≫
+    HEq (b.snd.2.hom.app (DerivedCategory.Q.obj E) ≫
       (derivedLine.{u, v, w, z} S M).map (F.mapDerivedCategoryFactors.hom.app E) ≫
-      b.2.1.hom.app ((F.mapHomologicalComplex (.up ℤ)).obj E))
-      (F.mapDerivedCategory.map (b.1.hom.app E) ≫
+      b.snd.1.hom.app ((F.mapHomologicalComplex (.up ℤ)).obj E))
+      (F.mapDerivedCategory.map (b.fst.hom.app E) ≫
         F.mapDerivedCategoryFactors.hom.app
           (((siteSheafTensorRight L).mapHomologicalComplex (.up ℤ)).obj E) ≫
         DerivedCategory.Q.map ((NatIso.mapHomologicalComplex γ (.up ℤ)).hom.app E))
@@ -242,12 +242,12 @@ def DerivedActionUnique
     (∀ E : CochainComplex (KFlatFixedTensor.Modules R) ℤ,
       HEq (η.hom.app (DerivedCategory.Q.obj E) ≫
           (derivedLine.{u, v, w, z} S M).map (F.mapDerivedCategoryFactors.hom.app E) ≫
-          b.2.1.hom.app ((F.mapHomologicalComplex (.up ℤ)).obj E))
-        (F.mapDerivedCategory.map (b.1.hom.app E) ≫
+          b.snd.1.hom.app ((F.mapHomologicalComplex (.up ℤ)).obj E))
+        (F.mapDerivedCategory.map (b.fst.hom.app E) ≫
           F.mapDerivedCategoryFactors.hom.app
             (((siteSheafTensorRight L).mapHomologicalComplex (.up ℤ)).obj E) ≫
           DerivedCategory.Q.map ((NatIso.mapHomologicalComplex γ (.up ℤ)).hom.app E))) →
-        η = b.2.2
+        η = b.snd.2
 
 /-- A derived action pinned on every complex by the ordinary tensor comparison.
 The resolving comparisons are the published ones, including their collapse to one-term
@@ -268,8 +268,8 @@ def DerivedAction
     (((CochainComplex.singleFunctor (KFlatFixedTensor.Modules R) 0).obj L).X i),
   ∃ hMf : ∀ i : ℤ, IsFlatOnSite (J := K) (R := S)
     (((CochainComplex.singleFunctor (KFlatFixedTensor.Modules S) 0).obj M).X i),
-    ResolvingNormalization R L hL hLf b.1 ∧
-    ResolvingNormalization S M hM hMf b.2.1 ∧
+    ResolvingNormalization R L hL hLf b.fst ∧
+    ResolvingNormalization S M hM hMf b.snd.1 ∧
     DerivedActionSquare F L M γ b ∧
     DerivedActionUnique F L M γ b
 
@@ -411,9 +411,9 @@ def DerivedFamilyCoherence
   LocalizedLineFamily
     (fun i ↦ derivedLine.{u, v, w, z} R (signedLinePower.{u, v, w} P i))
     (fun i ↦ derivedLine.{u, v, w, z} S (signedLinePower.{u, v, w} Q i))
-    F.mapDerivedCategory (fun i ↦ (b i).2.2)
-    (DerivedLineConstraints R P (fun i ↦ (b i).1))
-    (DerivedLineConstraints S Q (fun i ↦ (b i).2.1))
+    F.mapDerivedCategory (fun i ↦ (b i).snd.2)
+    (DerivedLineConstraints R P (fun i ↦ (b i).fst))
+    (DerivedLineConstraints S Q (fun i ↦ (b i).snd.1))
 
 variable
   (a : (sheafCompose J (forget₂ CommRingCat RingCat)).obj R ⟶

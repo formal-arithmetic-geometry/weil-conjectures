@@ -13,6 +13,7 @@ public import Mathlib.RingTheory.Ideal.Quotient.Basic
 public import Mathlib.RingTheory.Spectrum.Prime.Basic
 public import Mathlib.Algebra.Field.IsField
 import Mathlib.RingTheory.Artinian.Module
+import Mathlib.RingTheory.TensorProduct.Finite
 import WeilConjectures.FieldTheory.FiniteGaloisReceivingSeparableExtensions
 
 /-!

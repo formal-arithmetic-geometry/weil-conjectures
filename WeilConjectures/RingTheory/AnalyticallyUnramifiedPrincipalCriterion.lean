@@ -50,20 +50,20 @@ private theorem reduced_of_principal_associated_localizations
     (x : C) (hxm : x ∈ IsLocalRing.maximalIdeal C)
     (hx : Function.Injective (fun y : C => x * y))
     (hdom : ∀ q : associatedPrimes C (C ⧸ Ideal.span {x}),
-      IsDomain (Localization.AtPrime q.1)) : IsReduced C := by
+      IsDomain (Localization.AtPrime q.val)) : IsReduced C := by
   have divide (y : C) (hy : y ^ 2 = 0) :
       ∃ z : C, y = x * z ∧ z ^ 2 = 0 := by
     have hyq : Ideal.Quotient.mk (Ideal.span {x}) y = 0 := by
       apply (Module.injective_pi_localization_associatedPrimes
         C (C ⧸ Ideal.span {x})).2
       intro q
-      have : IsDomain (Localization.AtPrime q.1) := hdom q
-      have hloc : algebraMap C (Localization.AtPrime q.1) y = 0 := by
+      have : IsDomain (Localization.AtPrime q.val) := hdom q
+      have hloc : algebraMap C (Localization.AtPrime q.val) y = 0 := by
         apply IsNilpotent.eq_zero
         exact ⟨2, by rw [← map_pow, hy, map_zero]⟩
       obtain ⟨s, hs⟩ :=
-        (IsLocalization.map_eq_zero_iff q.1.primeCompl (Localization.AtPrime q.1) y).mp hloc
-      refine ⟨s, s.2, ?_⟩
+        (IsLocalization.map_eq_zero_iff q.val.primeCompl (Localization.AtPrime q.val) y).mp hloc
+      refine ⟨s, s.property, ?_⟩
       change Ideal.Quotient.mk (Ideal.span {x}) ((s : C) * y) = 0
       rw [hs, map_zero]
     obtain ⟨z, hz⟩ := Ideal.mem_span_singleton.mp
@@ -104,7 +104,7 @@ theorem isAnalyticallyUnramified_of_principal_quotient
     (hnoEmbedded : ∀ p ∈ associatedPrimes A (A ⧸ Ideal.span {t}),
       (Ideal.span {t}).IsMinimalPrime p)
     (hregular : ∀ p : associatedPrimes A (A ⧸ Ideal.span {t}),
-      IsRegularLocalRing (Localization.AtPrime p.1))
+      IsRegularLocalRing (Localization.AtPrime p.val))
     (hunramified : ∀ p ∈ associatedPrimes A (A ⧸ Ideal.span {t}),
       p.IsAnalyticallyUnramified) :
     IsAnalyticallyUnramified A := by
@@ -120,12 +120,12 @@ theorem isAnalyticallyUnramified_of_principal_quotient
         (M := B) (mem_nonZeroDivisors_of_ne_zero ht))
   apply reduced_of_principal_associated_localizations B x hxm hx
   intro q
-  have hq : q.1 ∈ associatedPrimes B
+  have hq : q.val ∈ associatedPrimes B
       (B ⧸ (Ideal.span {t}).map (algebraMap A B)) := by
     rw [Ideal.map_span, Set.image_singleton]
-    exact q.2
+    exact q.property
   obtain ⟨p, hp, hqp⟩ :=
-    associatedPrimes_quotient_map_of_flat A B (Ideal.span {t}) q.1 hq
+    associatedPrimes_quotient_map_of_flat A B (Ideal.span {t}) q.val hq
   have : p.IsPrime := hp.isPrime
   have hmin := hnoEmbedded p hp
   have hheight : p.height = 1 := by
@@ -142,5 +142,5 @@ theorem isAnalyticallyUnramified_of_principal_quotient
     IsRegularLocalRing.isDiscreteValuationRing _ hdim
   obtain ⟨hdom, _⟩ :=
     AdicCompletion.isDiscreteValuationRing_atPrime_of_isAnalyticallyUnramified
-      A p (hunramified p hp) q.1 ((isAssociatedPrime_iff.mp hqp).2)
+      A p (hunramified p hp) q.val ((isAssociatedPrime_iff.mp hqp).2)
   exact hdom

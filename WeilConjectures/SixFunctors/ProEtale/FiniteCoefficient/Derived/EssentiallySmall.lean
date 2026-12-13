@@ -46,7 +46,7 @@ maps `wᵢ : Uᵢ ⟶ X`. -/
 noncomputable def sigmaEtaleLowerShriekConstant
     (k : Σ (n : ℕ) (U : Fin n → Scheme.{u}), {w : ∀ i, U i ⟶ X // ∀ i, Etale (w i)}) :
     Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ) :=
-  ∐ fun i ↦ (Etale.etaleLowerShriek (ModuleCat.{u + 1} Λ) (k.2.2.1 i) (k.2.2.2 i)).obj
+  ∐ fun i ↦ (Etale.etaleLowerShriek (ModuleCat.{u + 1} Λ) (k.2.2.val i) (k.2.2.property i)).obj
     ((constantSheaf (k.2.1 i).smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj (ModuleCat.of Λ Λ))
 
 /-- The constructible étale sheaves of
@@ -102,8 +102,8 @@ theorem DerivedCategory.exists_skeleton_constructibleFiniteTor :
         ∃ i, Nonempty (S i ≅ K) := by
   obtain ⟨Q, _, hQ, hP⟩ := ObjectProperty.EssentiallySmall.exists_small_le.{u + 1}
     (DerivedCategory.constructibleFiniteTor (ModuleCat.{u + 1} Λ) X)
-  refine ⟨Shrink.{u + 1} (Subtype Q), fun i ↦ ((equivShrink _).symm i).1,
-    fun i ↦ hQ _ ((equivShrink _).symm i).2, fun K hK ↦ ?_⟩
+  refine ⟨Shrink.{u + 1} (Subtype Q), fun i ↦ ((equivShrink _).symm i).val,
+    fun i ↦ hQ _ ((equivShrink _).symm i).property, fun K hK ↦ ?_⟩
   obtain ⟨Y, hY, ⟨e⟩⟩ := hP K hK
   exact ⟨equivShrink _ ⟨Y, hY⟩, ⟨by simpa using e.symm⟩⟩
 

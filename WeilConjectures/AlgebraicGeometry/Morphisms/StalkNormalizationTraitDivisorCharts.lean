@@ -84,7 +84,7 @@ private theorem smooth_trait_regular_quotient
       IsRegularRing (R ⧸ Ideal.span {algebraMap A R π}) := by
   have hR : IsRegularRing R := Algebra.isRegularRing_of_smooth A R
   have hπreg : IsSMulRegular A π :=
-    isLeftRegular_iff.mp (IsRegular.of_ne_zero' hπ.ne_zero).1
+    isLeftRegular_iff.mp (IsRegular.of_ne_zero' hπ.ne_zero).left
   have hf : IsSMulRegular R (algebraMap A R π) := hπreg.of_flat
   refine ⟨hR, hf, ?_⟩
   let I : Ideal A := IsLocalRing.maximalIdeal A

@@ -44,9 +44,9 @@ theorem coherent_support_power_ideal_kills (X : Scheme.{u}) [IsNoetherian X]
   obtain ⟨S, hfin, hcover⟩ :=
     isCompact_and_isOpen_iff_finite_and_eq_biUnion_affineOpens.mp
       ⟨isCompact_univ (X := X), isOpen_univ⟩
-  have hS : ∀ x : X, ∃ U ∈ S, x ∈ U.1 := by
+  have hS : ∀ x : X, ∃ U ∈ S, x ∈ U.val := by
     intro x
-    have hx : x ∈ ⋃ U ∈ S, (U.1 : Set X) := by rw [← hcover]; trivial
+    have hx : x ∈ ⋃ U ∈ S, (U.val : Set X) := by rw [← hcover]; trivial
     obtain ⟨U, hx⟩ := Set.mem_iUnion.mp hx
     obtain ⟨hU, hx⟩ := Set.mem_iUnion.mp hx
     exact ⟨U, hU, hx⟩
@@ -56,35 +56,35 @@ theorem coherent_support_power_ideal_kills (X : Scheme.{u}) [IsNoetherian X]
       ({x : X | ¬ Subsingleton (F.presheaf.stalk x)} ⊆
         {x : X | ¬ Function.Surjective
           ((RingedSpace.moduleStalkFunctor X.toRingedSpace x).map K.toModulesι).hom}) ↔
-      ∀ U ∈ S, K.ideal U ≤ (Module.annihilator Γ(X, U.1) Γ(F, U.1)).radical := by
+      ∀ U ∈ S, K.ideal U ≤ (Module.annihilator Γ(X, U.val) Γ(F, U.val)).radical := by
     constructor
     · intro h U _
       apply (PrimeSpectrum.zeroLocus_subset_zeroLocus_iff _ _).mp
       intro p hp
-      have hx : U.2.fromSpec p ∈
-          {x : X | ¬ Subsingleton (F.presheaf.stalk x)} ∩ (U.1 : Set X) := by
+      have hx : U.property.fromSpec p ∈
+          {x : X | ¬ Subsingleton (F.presheaf.stalk x)} ∩ (U.val : Set X) := by
         rw [hsupp U]
         exact ⟨p, hp, rfl⟩
-      have hy : U.2.fromSpec p ∈
+      have hy : U.property.fromSpec p ∈
           {x : X | ¬ Function.Surjective
             ((RingedSpace.moduleStalkFunctor X.toRingedSpace x).map K.toModulesι).hom} ∩
-              (U.1 : Set X) := ⟨h hx.1, hx.2⟩
+              (U.val : Set X) := ⟨h hx.1, hx.2⟩
       rw [hzero U] at hy
       obtain ⟨q, hq, heq⟩ := hy
-      have he : q = p := U.2.fromSpec.isOpenEmbedding.injective heq
+      have he : q = p := U.property.fromSpec.isOpenEmbedding.injective heq
       exact he ▸ hq
     · intro h x hx
       obtain ⟨U, hU, hxU⟩ := hS x
-      have hx' : x ∈ U.2.fromSpec '' PrimeSpectrum.zeroLocus
-          (Module.annihilator Γ(X, U.1) Γ(F, U.1) : Set Γ(X, U.1)) := by
+      have hx' : x ∈ U.property.fromSpec '' PrimeSpectrum.zeroLocus
+          (Module.annihilator Γ(X, U.val) Γ(F, U.val) : Set Γ(X, U.val)) := by
         rw [← hsupp U]
         exact ⟨hx, hxU⟩
       obtain ⟨p, hp, rfl⟩ := hx'
       have hp' := (PrimeSpectrum.zeroLocus_subset_zeroLocus_iff _ _).mpr (h U hU) hp
-      have hy : U.2.fromSpec p ∈
+      have hy : U.property.fromSpec p ∈
           {x : X | ¬ Function.Surjective
             ((RingedSpace.moduleStalkFunctor X.toRingedSpace x).map K.toModulesι).hom} ∩
-              (U.1 : Set X) := by
+              (U.val : Set X) := by
         rw [hzero U]
         exact ⟨p, hp', rfl⟩
       exact hy.1
@@ -95,11 +95,11 @@ theorem coherent_support_power_ideal_kills (X : Scheme.{u}) [IsNoetherian X]
     exact ⟨t, hkill (Ideal.pow_mem_pow ha t)⟩
   · intro h
     have hex : ∀ U : S, ∃ n : ℕ,
-        K.ideal U.1 ^ n ≤ Module.annihilator Γ(X, U.1.1) Γ(F, U.1.1) := by
+        K.ideal U.val ^ n ≤ Module.annihilator Γ(X, U.val.val) Γ(F, U.val.val) := by
       intro U
-      have : IsNoetherianRing Γ(X, U.1.1) :=
-        IsLocallyNoetherian.component_noetherian U.1
-      exact Ideal.exists_pow_le_of_le_radical_of_fg (h U.1 U.2)
+      have : IsNoetherianRing Γ(X, U.val.val) :=
+        IsLocallyNoetherian.component_noetherian U.val
+      exact Ideal.exists_pow_le_of_le_radical_of_fg (h U.val U.property)
         (Ideal.fg_of_isNoetherianRing _)
     choose n hn using hex
     let T := hfin.toFinset

@@ -31,6 +31,67 @@ open CategoryTheory
 
 namespace AlgebraicGeometry.Scheme
 
+open CategoryTheory.Limits in
+/-- Inverse image along an étale-site morphism preserves constant sheaves of sets. -/
+private theorem isConstant_etaleSetPullback {X Y : Scheme.{u}} (g : Y ⟶ X)
+    (F : Sheaf X.smallEtaleTopology (Type (u + 1)))
+    [F.IsConstant X.smallEtaleTopology] :
+    ((etaleSetPullback g).obj F).IsConstant Y.smallEtaleTopology := by
+  have h := Sheaf.isConstant_sheafPullback g.Etale (K := Y.smallEtaleTopology) terminalIsTerminal
+    (terminalIsTerminal.isTerminalObj g.Etale) F
+  exact Sheaf.isConstant_congr _
+    ((Functor.sheafPullbackConstruction.sheafPullbackIso g.Etale (Type (u + 1))
+      X.smallEtaleTopology Y.smallEtaleTopology).app F)
+
+open CategoryTheory.Limits in
+/-- Constancy of a localized restriction agrees with constancy of the set inverse image. -/
+private theorem isConstant_over_iff_etaleSetPullback {X : Scheme.{u}} (U : X.Etale)
+    (F : Sheaf X.smallEtaleTopology (Type (u + 1))) :
+    (F.over U).IsConstant (X.smallEtaleTopology.over U) ↔
+      ((etaleSetPullback U.hom).obj F).IsConstant U.left.smallEtaleTopology := by
+  let e : (Etale.overSheafEquiv U (Type (u + 1))).functor.obj (F.over U) ≅
+      (etaleSetPullback U.hom).obj F :=
+    (fullyFaithfulSheafToPresheaf _ _).preimageIso
+      (X := (Etale.overSheafEquiv U (Type (u + 1))).functor.obj (F.over U))
+      (Y := (Etale.localizationRestriction (Type (u + 1)) U.hom U.prop).obj F)
+      (Functor.isoWhiskerRight (NatIso.op (Etale.etaleToOverCompForgetIso U).symm) F.obj) ≪≫
+        ((Classical.choose (etaleSetInverseImageRestriction U.hom)).app F).symm
+  rw [← Sheaf.isConstant_sheafCongr_functor_iff
+    (J := X.smallEtaleTopology.over U) (K := U.left.smallEtaleTopology)
+    (Etale.overEquiv U) Over.mkIdTerminal (F.over U)]
+  constructor
+  · intro h
+    have : ((Etale.overSheafEquiv U (Type (u + 1))).functor.obj
+        (F.over U)).IsConstant U.left.smallEtaleTopology := h
+    exact Sheaf.isConstant_congr _ e
+  · intro h
+    have := h
+    exact Sheaf.isConstant_congr _ e.symm
+
+open CategoryTheory.Limits in
+/-- Constancy descends along a universal homeomorphism. -/
+private theorem isConstant_of_etaleSetPullback {X Y : Scheme.{u}} (p : Y ⟶ X)
+    [IsUniversalHomeomorphism p] (F : Sheaf X.smallEtaleTopology (Type (u + 1)))
+    (hF : ((etaleSetPullback p).obj F).IsConstant Y.smallEtaleTopology) :
+    F.IsConstant X.smallEtaleTopology := by
+  let adj := Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
+    p.Etale (Type (u + 1)) X.smallEtaleTopology Y.smallEtaleTopology
+  let e : etaleSetPullback p ≅ (Etale.sheafEquivalence (Type (u + 1)) p).inverse :=
+    adj.leftAdjointUniq (Etale.sheafEquivalence (Type (u + 1)) p).symm.toAdjunction
+  have : (etaleSetPullback p).IsEquivalence := Functor.isEquivalence_of_iso e.symm
+  let ci : constantSheaf X.smallEtaleTopology (Type (u + 1)) ⋙ etaleSetPullback p ≅
+      constantSheaf Y.smallEtaleTopology (Type (u + 1)) :=
+    (Functor.isoWhiskerLeft _
+      (Functor.sheafPullbackConstruction.sheafPullbackIso p.Etale (Type (u + 1))
+        X.smallEtaleTopology Y.smallEtaleTopology)).symm ≪≫
+      p.Etale.constantSheafsheafPullbackIso (Type (u + 1))
+        X.smallEtaleTopology Y.smallEtaleTopology terminalIsTerminal
+        (terminalIsTerminal.isTerminalObj p.Etale)
+  let := hF
+  obtain ⟨a, ⟨i⟩⟩ := ((etaleSetPullback p).obj F).mem_essImage_of_isConstant
+  exact Sheaf.isConstant_of_iso _
+    ((etaleSetPullback p).preimageIso (i.symm ≪≫ (ci.app a).symm))
+
 /-- Direct image is locally constant when the source is a finite disjoint union of
 open components each universally homeomorphic to the base. -/
 theorem isLocallyConstant_finite_disjoint_universalHomeomorphism_directImage
@@ -48,62 +109,6 @@ theorem isLocallyConstant_finite_disjoint_universalHomeomorphism_directImage
         (CategoryTheory.forget AddCommGrpCat.{u + 1})).obj
           ((Etale.lowerStar AddCommGrpCat.{u + 1} f).obj E)) :=
     open CategoryTheory.Limits Opposite in by
-  -- The available transport lemmas in RefinementPreservesFiniteLisse and
-  -- PullbackFiniteLocallyConstant are private. Build the needed comparisons locally.
-  have constant_pullback {X Y : Scheme.{u}} (g : Y ⟶ X)
-      (F : Sheaf X.smallEtaleTopology (Type (u + 1)))
-      [F.IsConstant X.smallEtaleTopology] :
-      ((etaleSetPullback g).obj F).IsConstant Y.smallEtaleTopology := by
-    have h := Sheaf.isConstant_sheafPullback g.Etale (K := Y.smallEtaleTopology) terminalIsTerminal
-      (terminalIsTerminal.isTerminalObj g.Etale) F
-    exact Sheaf.isConstant_congr _
-      ((Functor.sheafPullbackConstruction.sheafPullbackIso g.Etale (Type (u + 1))
-        X.smallEtaleTopology Y.smallEtaleTopology).app F)
-  -- Compare localized restriction with set inverse image.
-  have constant_over_iff {X : Scheme.{u}} (U : X.Etale)
-      (F : Sheaf X.smallEtaleTopology (Type (u + 1))) :
-      (F.over U).IsConstant (X.smallEtaleTopology.over U) ↔
-        ((etaleSetPullback U.hom).obj F).IsConstant U.left.smallEtaleTopology := by
-    let e : (Etale.overSheafEquiv U (Type (u + 1))).functor.obj (F.over U) ≅
-        (etaleSetPullback U.hom).obj F :=
-      (fullyFaithfulSheafToPresheaf _ _).preimageIso
-        (X := (Etale.overSheafEquiv U (Type (u + 1))).functor.obj (F.over U))
-        (Y := (Etale.localizationRestriction (Type (u + 1)) U.hom U.prop).obj F)
-        (Functor.isoWhiskerRight (NatIso.op (Etale.etaleToOverCompForgetIso U).symm) F.obj) ≪≫
-          ((Classical.choose (etaleSetInverseImageRestriction U.hom)).app F).symm
-    rw [← Sheaf.isConstant_sheafCongr_functor_iff
-      (J := X.smallEtaleTopology.over U) (K := U.left.smallEtaleTopology)
-      (Etale.overEquiv U) Over.mkIdTerminal (F.over U)]
-    constructor
-    · intro h
-      have : ((Etale.overSheafEquiv U (Type (u + 1))).functor.obj
-          (F.over U)).IsConstant U.left.smallEtaleTopology := h
-      exact Sheaf.isConstant_congr _ e
-    · intro h
-      have := h
-      exact Sheaf.isConstant_congr _ e.symm
-  -- Reflect constancy through fully faithful inverse image.
-  have constant_descend {X Y : Scheme.{u}} (p : Y ⟶ X)
-      [IsUniversalHomeomorphism p] (F : Sheaf X.smallEtaleTopology (Type (u + 1)))
-      (hF : ((etaleSetPullback p).obj F).IsConstant Y.smallEtaleTopology) :
-      F.IsConstant X.smallEtaleTopology := by
-    let adj := Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
-      p.Etale (Type (u + 1)) X.smallEtaleTopology Y.smallEtaleTopology
-    let e : etaleSetPullback p ≅ (Etale.sheafEquivalence (Type (u + 1)) p).inverse :=
-      adj.leftAdjointUniq (Etale.sheafEquivalence (Type (u + 1)) p).symm.toAdjunction
-    have : (etaleSetPullback p).IsEquivalence := Functor.isEquivalence_of_iso e.symm
-    let ci : constantSheaf X.smallEtaleTopology (Type (u + 1)) ⋙ etaleSetPullback p ≅
-        constantSheaf Y.smallEtaleTopology (Type (u + 1)) :=
-      (Functor.isoWhiskerLeft _
-        (Functor.sheafPullbackConstruction.sheafPullbackIso p.Etale (Type (u + 1))
-          X.smallEtaleTopology Y.smallEtaleTopology)).symm ≪≫
-        p.Etale.constantSheafsheafPullbackIso (Type (u + 1))
-          X.smallEtaleTopology Y.smallEtaleTopology terminalIsTerminal
-          (terminalIsTerminal.isTerminalObj p.Etale)
-    let := hF
-    obtain ⟨a, ⟨i⟩⟩ := ((etaleSetPullback p).obj F).mem_essImage_of_isConstant
-    exact Sheaf.isConstant_of_iso _
-      ((etaleSetPullback p).preimageIso (i.symm ≪≫ (ci.app a).symm))
   -- Descend a cover and its constant restrictions through the site equivalence.
   have etaleSetLocallyConstant_descend {X Y : Scheme.{u}} (p : Y ⟶ X)
       [IsUniversalHomeomorphism p] (F : Sheaf X.smallEtaleTopology (Type (u + 1)))
@@ -134,17 +139,17 @@ theorem isLocallyConstant_finite_disjoint_universalHomeomorphism_directImage
           rw [pullback.condition, ← Category.assoc, hinv]
           rfl }
     refine ⟨𝒱, fun i => ?_⟩
-    apply (constant_over_iff (𝒱.etalePrecoverageToEtale i) F).mpr
+    apply (isConstant_over_iff_etaleSetPullback (𝒱.etalePrecoverageToEtale i) F).mpr
     change ((etaleSetPullback (V i).hom).obj F).IsConstant (V i).left.smallEtaleTopology
     have h₁ : ((etaleSetPullback (𝒰.f i)).obj ((etaleSetPullback p).obj F)).IsConstant
         (𝒰.X i).smallEtaleTopology :=
-      (constant_over_iff (𝒰.etalePrecoverageToEtale i) _).mp (h𝒰 i)
+      (isConstant_over_iff_etaleSetPullback (𝒰.etalePrecoverageToEtale i) _).mp (h𝒰 i)
     change ((etaleSetPullback (𝒰.f i)).obj ((etaleSetPullback p).obj F)).IsConstant
       (𝒰.etalePrecoverageToEtale i).left.smallEtaleTopology at h₁
     let := h₁
     have h₂ : ((etaleSetPullback (e i).hom.left).obj
         ((etaleSetPullback (𝒰.f i)).obj ((etaleSetPullback p).obj F))).IsConstant
-        (pullback (V i).hom p).smallEtaleTopology := constant_pullback (e i).hom.left _
+        (pullback (V i).hom p).smallEtaleTopology := isConstant_etaleSetPullback (e i).hom.left _
     change ((etaleSetPullback (e i).hom.left).obj
       ((etaleSetPullback (𝒰.f i)).obj ((etaleSetPullback p).obj F))).IsConstant
       (p.Etale.obj (V i)).left.smallEtaleTopology at h₂
@@ -168,7 +173,7 @@ theorem isLocallyConstant_finite_disjoint_universalHomeomorphism_directImage
         (pullback (V i).hom p).smallEtaleTopology := by
       change _ at h₂
       exact h₂
-    exact constant_descend (pullback.fst (V i).hom p)
+    exact isConstant_of_etaleSetPullback (pullback.fst (V i).hom p)
       ((etaleSetPullback (V i).hom).obj F) (Sheaf.isConstant_congr _ e'.symm)
   -- Transport the chosen trivializing cover through a sheaf isomorphism.
   have locallyConstant_of_iso {Z : Scheme.{u}}

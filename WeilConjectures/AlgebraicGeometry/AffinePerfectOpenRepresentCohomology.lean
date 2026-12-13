@@ -92,7 +92,7 @@ theorem affine_perfect_open_represent_cohomology
                     (moduleRings (koszulOpen A r f).toScheme.toRingedSpace))
                   (Scheme.Modules.overEquiv (koszulOpen A r f))).mapDerivedCategory.map
           (koszulOpenUnit A r f e) = 𝟙 _) ∧
-      ∃ ι : koszulOpenHomDiagram A r f E.1 ⟶
+      ∃ ι : koszulOpenHomDiagram A r f E.obj ⟶
         (Functor.const ℕ).obj
           (((SheafOfModules.overFunctor.{uMain} (moduleRings (Spec (.of A)).toRingedSpace)
                      (koszulOpen A r f)) ⋙
@@ -110,8 +110,8 @@ theorem affine_perfect_open_represent_cohomology
                        ((moduleRings (Spec (.of A)).toRingedSpace).over (koszulOpen A r f)))
                      (D := SheafOfModules.{uMain}
                        (moduleRings (koszulOpen A r f).toScheme.toRingedSpace))
-                     (Scheme.Modules.overEquiv (koszulOpen A r f))).mapDerivedCategory.obj E.1),
-        (∀ (e : ℕ) (φ : koszulOpenObject A r f e ⟶ E.1),
+                     (Scheme.Modules.overEquiv (koszulOpen A r f))).mapDerivedCategory.obj E.obj),
+        (∀ (e : ℕ) (φ : koszulOpenObject A r f e ⟶ E.obj),
           ι.app e φ = v e ≫
             ((SheafOfModules.overFunctor.{uMain} (moduleRings (Spec (.of A)).toRingedSpace)
                       (koszulOpen A r f)) ⋙

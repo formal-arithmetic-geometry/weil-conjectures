@@ -55,7 +55,7 @@ prime element of `Γ(X, ⊤)`. Then `W = X`. -/
 theorem Scheme.eq_top_of_isAffineOpen_of_not_le_basicOpen {X : Scheme.{u}} [IsAffine X]
     [IsIntegral X] [UniqueFactorizationMonoid Γ(X, ⊤)] {W : X.Opens} (hW : IsAffineOpen W)
     [Nonempty W] (h : ∀ π : Γ(X, ⊤), Prime π → ¬W ≤ X.basicOpen π) : W = ⊤ := by
-  have : Nonempty (⊤ : X.Opens) := ⟨⟨(Nonempty.some ‹Nonempty W›).1, trivial⟩⟩
+  have : Nonempty (⊤ : X.Opens) := ⟨⟨(Nonempty.some ‹Nonempty W›).val, trivial⟩⟩
   have := functionField_isFractionRing_of_isAffineOpen X ⊤ (isAffineOpen_top X)
   let ρ := X.presheaf.map (homOfLE le_top : W ⟶ ⊤).op
   have hρ : Function.Bijective ρ := by
@@ -71,7 +71,7 @@ theorem Scheme.eq_top_of_isAffineOpen_of_not_le_basicOpen {X : Scheme.{u}} [IsAf
         _ = _ := map_mul _ _ _
     · exfalso
       obtain ⟨π, hπirr, hπb⟩ :=
-        WfDvdMonoid.exists_irreducible_factor hb (nonZeroDivisors.ne_zero b.2)
+        WfDvdMonoid.exists_irreducible_factor hb (nonZeroDivisors.ne_zero b.property)
       have hπ := hπirr.prime
       obtain ⟨y, hyW, hyπ⟩ := Set.not_subset.mp (h π hπ)
       let := TopCat.Presheaf.algebra_section_stalk X.presheaf (⟨y, trivial⟩ : (⊤ : X.Opens))
@@ -165,7 +165,7 @@ theorem exists_prime_eq_span_of_mem_minimalPrimes (B : CommRingCat.{u}) [IsDomai
   have hP' : P' ∉ Spec.map φ ⁻¹ᵁ W := fun h ↦ hle h (Ideal.mem_span_singleton_self π')
   have hqP' : q ≤ P'.asIdeal.under B := by
     refine hq.2 ⟨(Spec.map φ P').isPrime, (hmem (Spec.map φ P')).mpr hP'⟩ ?_
-    exact (Ideal.comap_mono (IsLocalRing.le_maximalIdeal P'.2.ne_top)).trans hmax.le
+    exact (Ideal.comap_mono (IsLocalRing.le_maximalIdeal P'.isPrime.ne_top)).trans hmax.le
   have hdisj : Disjoint (q.primeCompl : Set B) (Ideal.span {π}) := by
     refine Set.disjoint_left.mpr fun x hx hx' ↦ hx ?_
     exact (Ideal.span_singleton_le_iff_mem q).mpr hπq hx'

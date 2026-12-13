@@ -77,14 +77,14 @@ noncomputable def finiteCoefficientRingTower (l : ℕ) [Fact l.Prime] (E : Type 
     apply RingHom.ext
     intro x
     rcases x with ⟨x⟩
-    induction x using Quotient.inductionOn' with
+    induction x using Quotient.inductionOn with
     | h x => rfl
   map_comp f g := by
     apply CommRingCat.hom_ext
     apply RingHom.ext
     intro x
     rcases x with ⟨x⟩
-    induction x using Quotient.inductionOn' with
+    induction x using Quotient.inductionOn with
     | h x => rfl
 
 private theorem commRingForgetReflectsLimit {J : Type v} [Category J]

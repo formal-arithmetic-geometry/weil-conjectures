@@ -56,7 +56,7 @@ private theorem exact_of_conservative_balancing
     [PreservesFiniteLimits U] [PreservesFiniteColimits U] [U.ReflectsIsomorphisms]
     (b : H ⋙ T ≅ E ⋙ U) : PreservesFiniteLimits E ∧ PreservesFiniteColimits E := by
   have : ReflectsFiniteLimits U := reflectsFiniteLimits_of_reflectsIsomorphisms U
-  have : ReflectsFiniteColimits U := reflectsFiniteColimitsOfReflectsIsomorphisms U
+  have : ReflectsFiniteColimits U := reflectsFiniteColimits_of_reflectsIsomorphisms U
   have : PreservesFiniteLimits (H ⋙ T) := comp_preservesFiniteLimits H T
   have : PreservesFiniteColimits (H ⋙ T) := comp_preservesFiniteColimits H T
   have : PreservesFiniteLimits (E ⋙ U) := preservesFiniteLimits_of_natIso b

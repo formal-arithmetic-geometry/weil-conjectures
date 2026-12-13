@@ -96,7 +96,6 @@ public import WeilConjectures.AlgebraicGeometry.CoefficientTensorChain.ProEtaleC
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option synthInstance.maxSize 4096
-attribute [local implicit_reducible] CategoryTheory.Functor.map₂HomologicalComplex
 attribute [local irreducible] SheafOfModules.monoidalCategory
 universe u
 open CategoryTheory CategoryTheory.Functor CategoryTheory.Limits

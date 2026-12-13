@@ -16,6 +16,10 @@ import WeilConjectures.CategoryTheory.SiteCechVanishingCriterion
 import WeilConjectures.CategoryTheory.SiteInjectiveCechAcyclic
 import WeilConjectures.CategoryTheory.Sites.CohomologyRightDerivedSections
 import WeilConjectures.Topology.CompactCechDirectedColimit
+public import Mathlib.Algebra.Category.Grp.Abelian
+public import Mathlib.Algebra.Category.Grp.Colimits
+public import Mathlib.Algebra.Category.Grp.Limits
+public import Mathlib.Algebra.Category.Grp.AB
 
 /-!
 # Derived sections of directed colimits of injective sheaves

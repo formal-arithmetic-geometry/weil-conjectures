@@ -7,6 +7,7 @@ module
 public import Mathlib.CategoryTheory.Functor.OfSequence
 public import WeilConjectures.AlgebraicGeometry.ProEtaleInverseImage
 public import WeilConjectures.CategoryTheory.SiteConstantModuleFunctor
+public import Mathlib.RingTheory.Ideal.Quotient.PowTransition
 
 /-!
 # Adic-lisse modules over completed constant coefficients

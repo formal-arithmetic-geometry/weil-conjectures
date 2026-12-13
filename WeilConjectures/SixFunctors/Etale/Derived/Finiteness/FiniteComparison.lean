@@ -101,7 +101,7 @@ noncomputable abbrev uniqueGeometricFiberOfIsIsoPullbackSnd {X Y U : Scheme.{u}}
     rw [Category.assoc, Category.assoc, pullback.condition, IsIso.inv_hom_id_assoc]⟩
   uniq t := by
     ext1
-    have h : pullback.lift t.1 s t.2 = s ≫ inv (pullback.snd ν j) := by
+    have h : pullback.lift t.val s t.property = s ≫ inv (pullback.snd ν j) := by
       rw [IsIso.eq_comp_inv, pullback.lift_snd]
     simp only
     rw [← reassoc_of% h, pullback.lift_fst]
@@ -211,7 +211,7 @@ theorem constructible_and_isIso_rightDerivedLowerStarUnitComparison {k : Type u}
   have hT : T ∈ distTriang _ :=
     (R((f)_*[ModuleCat.{u + 1} Λ])).map_distinguished _ hSc.singleTriangle_distinguished
   let e₃ : T.obj₃ ≅ (R((i ≫ f)_*[ModuleCat.{u + 1} Λ])).obj ((singleFunctor _ 0).obj G) :=
-    (R((f)_*[ModuleCat.{u + 1} Λ])).mapIso ((singleFunctor _ 0).mapIso e.symm) ≪≫
+    (R((f)_*[ModuleCat.{u + 1} Λ])).mapIso ((singleFunctor.{u + 1} _ 0).mapIso e.symm) ≪≫
       rightDerivedLowerStarSingleLowerStarIso i f G
   have h₃ : Etale.DerivedCategory.constructibleHomology (ModuleCat.{u + 1} Λ) S T.obj₃ :=
     (Etale.DerivedCategory.constructibleHomology (ModuleCat.{u + 1} Λ) S).prop_of_iso e₃.symm

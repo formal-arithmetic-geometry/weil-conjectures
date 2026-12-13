@@ -135,7 +135,7 @@ theorem exists_frobeniusLift_package {p : ℕ} [Fact p.Prime] [CharP (ResidueFie
     rw [IntermediateField.adjoin_toSubfield]
     refine Subfield.closure_le.2 (Set.union_subset ?_ ?_)
     · rintro _ ⟨a, rfl⟩
-      exact hK₀K a.2
+      exact hK₀K a.property
     · rintro _ ⟨l, rfl⟩
       exact hcα l
   have hK₀F : K₀ ≤ F.toSubfield := fun a ha ↦ F.algebraMap_mem ⟨a, ha⟩
@@ -147,7 +147,7 @@ theorem exists_frobeniusLift_package {p : ℕ} [Fact p.Prime] [CharP (ResidueFie
   have hBL : B ≤ L :=
     Subfield.closure_le.2 (Set.union_subset (fun _ hz ↦ hKL (hFK hz)) fun _ hz ↦ hDL hz)
   refine ⟨fun i ↦ (W i : Ω), B.toSubring ⊓ 𝒪.toSubring, F.toSubfield, hFK,
-    fun i ↦ ⟨Subfield.subset_closure (Or.inr (hWD i)), (W i).2⟩,
+    fun i ↦ ⟨Subfield.subset_closure (Or.inr (hWD i)), (W i).property⟩,
     fun y hy ↦ ⟨hBL hy.1, (valuation_le_one_iff _ _).2 hy.2⟩, hW1,
     fun c hc j ↦ valuation_le_valuation_frobeniusComb hli hW hc j, ?_, ?_, ?_, ?_, ?_,
     fun y hy hy1 ↦ ⟨B.inv_mem hy.1, (valuation_le_one_iff _ _).1 (by rw [map_inv₀, hy1, inv_one])⟩,

@@ -110,10 +110,10 @@ theorem isIso_rightDerivedLowerStarProjectionMap_app_app_derivedSingle_of_cohomo
     K₀ L₀ hM₀ hML
   exact NatTrans.isIso_app_app_of_iso _ eM.symm
     (eL.symm ≪≫ ((ν^*(Y)[ModuleCat.{u + 1} R]).mapDerivedCategorySingleFunctor 0).app c₀ ≪≫
-      (_root_.DerivedCategory.singleFunctor _ 0).mapIso
+      (_root_.DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso
         (comparisonUpperStarConstantSheafIsoSheafRestrictScalarsUnit R S Y) ≪≫
-      (_root_.DerivedCategory.singleFunctorIsoCompQ _ 0).app _ ≪≫
-      (_root_.DerivedCategory.quotientCompQhIso _).symm.app
+      (_root_.DerivedCategory.singleFunctorIsoCompQ.{u + 1} _ 0).app _ ≪≫
+      (_root_.DerivedCategory.quotientCompQhIso.{u + 1} _).symm.app
         ((HomologicalComplex.single _ (.up ℤ) 0).obj (sheafRestrictScalarsUnit R S Y)))
 
 omit [Finite R] in

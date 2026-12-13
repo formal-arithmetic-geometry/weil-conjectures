@@ -44,8 +44,8 @@ with kernel `ℐ · f^*𝒢`, and the induced isomorphisms `σ_𝒢 : f^*𝒢/�
 characterised by `p_𝒢 ≫ σ_𝒢 = f^*q_𝒢`, are natural in `𝒢` (Stacks, Tag 0887). -/
 theorem modulePullbackIdealQuotient {X Y : Scheme.{v}} (f : X ⟶ Y)
     (J : Y.IdealSheafData) :
-    (∀ (V : Y.affineOpens) (U : X.affineOpens) (hUV : U.1 ≤ f ⁻¹ᵁ V.1),
-      (J.comap f).ideal U = Ideal.map (f.appLE V.1 U.1 hUV).hom (J.ideal V)) ∧
+    (∀ (V : Y.affineOpens) (U : X.affineOpens) (hUV : U.val ≤ f ⁻¹ᵁ V.val),
+      (J.comap f).ideal U = Ideal.map (f.appLE V.val U.val hUV).hom (J.ideal V)) ∧
     (∀ n : ℕ, 1 ≤ n → (J ^ n).comap f = (J.comap f) ^ n) ∧
     (∀ (G : Y.Modules), G.IsQuasicoherent →
       Epi ((Scheme.Modules.tensorPullback f).map (formalModuleQuotientπ J 1 G)) ∧
@@ -95,7 +95,7 @@ theorem modulePullbackIdealQuotient {X Y : Scheme.{v}} (f : X ⟶ Y)
   · intro V U hUV
     exact Scheme.IdealSheafData.ideal_comap_appLE J f V U hUV
   · intro n _
-    let ι := Σ' (V : Y.affineOpens) (U : X.affineOpens), U.1 ≤ f ⁻¹ᵁ V.1
+    let ι := Σ' (V : Y.affineOpens) (U : X.affineOpens), U.val ≤ f ⁻¹ᵁ V.val
     refine Scheme.IdealSheafData.ext_of_iSup_eq_top (ι := ι) (fun a ↦ a.2.1) ?_
       fun ⟨V, U, hUV⟩ ↦ ?_
     · rw [eq_top_iff]
@@ -103,7 +103,7 @@ theorem modulePullbackIdealQuotient {X Y : Scheme.{v}} (f : X ⟶ Y)
       obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ :=
         Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
       obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUV⟩ :=
-        X.isBasis_affineOpens.exists_subset_of_mem_open (a := x) (ou := (f ⁻¹ᵁ V).2) hxV
+        X.isBasis_affineOpens.exists_subset_of_mem_open (a := x) (ou := (f ⁻¹ᵁ V).is_open') hxV
       exact Opens.mem_iSup.mpr ⟨⟨⟨V, hV⟩, ⟨U, hU⟩, hUV⟩, hxU⟩
     · rw [Scheme.IdealSheafData.ideal_comap_appLE, Scheme.IdealSheafData.ideal_pow,
         Pi.pow_apply, Ideal.map_pow, Scheme.IdealSheafData.ideal_pow, Pi.pow_apply,

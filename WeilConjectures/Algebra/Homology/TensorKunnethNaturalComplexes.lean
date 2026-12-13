@@ -109,7 +109,7 @@ theorem tensor_kunneth_natural_complexes {k : Type w} [Field k]
     change t.hom (d.hom (e (s (DirectSum.lof k _ _ i
       ((A.homologyπ _ a) ⊗ₜ[k] (B.homologyπ _ b)))))) = _
     simp only [s, DirectSum.coe_congrLinearEquiv, DirectSum.lmap_lof,
-      LinearEquiv.coe_coe, TensorProduct.congr_tmul]
+      LinearEquiv.coe_toLinearMap, TensorProduct.congr_tmul]
     change t.hom (d.hom (e (DirectSum.lof k _ _ i
       (((alpha i.val.1).inv (A.homologyπ _ a)) ⊗ₜ[k]
         ((beta i.val.2).inv (B.homologyπ _ b)))))) = _

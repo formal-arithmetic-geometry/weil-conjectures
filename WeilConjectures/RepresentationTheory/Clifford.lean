@@ -134,7 +134,7 @@ theorem Submodule.exists_isSimpleModule_apply_mem [IsAlgClosed k] [FiniteDimensi
     (h : ∀ a : R, ∃ b : R, ∀ m : M, Ψ (b • m) = a • Ψ m) (S : Submodule R M)
     [IsSimpleModule R S] (e : S ≃ₗ[R] S.twistedMap Ψ h) :
     ∃ C : Submodule R M, IsSimpleModule R C ∧ ∀ x ∈ C, Ψ x ∈ C := by
-  have hex (s : S) : ∃ y ∈ S, Ψ y = e s := (e s).2
+  have hex (s : S) : ∃ y ∈ S, Ψ y = e s := (e s).property
   choose ψ hψS hψ using hex
   have hadd (s t : S) : (⟨ψ (s + t), hψS _⟩ : S) = ⟨ψ s, hψS s⟩ + ⟨ψ t, hψS t⟩ :=
     Subtype.ext (hΨ (by simp [hψ]))
@@ -173,7 +173,7 @@ theorem Submodule.exists_isSimpleModule_apply_mem [IsAlgClosed k] [FiniteDimensi
   have hinj : Function.Injective f := f.injective_or_eq_zero.resolve_right hf.2
   refine ⟨LinearMap.range f, IsSimpleModule.congr (LinearEquiv.ofInjective f hinj).symm, ?_⟩
   rintro _ ⟨s', rfl⟩
-  obtain ⟨s, hs⟩ := e.surjective ⟨Ψ s', s', s'.2, rfl⟩
+  obtain ⟨s, hs⟩ := e.surjective ⟨Ψ s', s', s'.property, rfl⟩
   have hs' : (⟨ψ s, hψS s⟩ : S) = s' := Subtype.ext (hΨ (by rw [hψ, hs]))
   have h1 : Ψ (f ⟨ψ s, hψS s⟩) = c • f s := LinearMap.congr_fun hf.apply_eq_smul s
   rw [hs'] at h1
@@ -373,7 +373,7 @@ theorem le_comap_of_mem_adjoin_image (ρ : Representation k W V) (P : Subgroup W
 theorem exists_smul_eq_adjoin_image (ρ : Representation k W V) (P : Subgroup W) [P.Normal]
     (w : W) (a : Algebra.adjoin k (ρ '' P)) :
     ∃ b : Algebra.adjoin k (ρ '' P), ∀ v : V, ρ w (a • v) = b • ρ w v :=
-  ⟨⟨ρ w * a * ρ w⁻¹, ρ.conj_mem_adjoin_image P w a.2⟩, fun v ↦ by
+  ⟨⟨ρ w * a * ρ w⁻¹, ρ.conj_mem_adjoin_image P w a.property⟩, fun v ↦ by
     simp [Subalgebra.smul_def]⟩
 
 
@@ -381,7 +381,7 @@ theorem exists_smul_eq_adjoin_image (ρ : Representation k W V) (P : Subgroup W)
 theorem exists_smul_eq_adjoin_image' (ρ : Representation k W V) (P : Subgroup W) [P.Normal]
     (w : W) (a : Algebra.adjoin k (ρ '' P)) :
     ∃ b : Algebra.adjoin k (ρ '' P), ∀ v : V, ρ w (b • v) = a • ρ w v :=
-  ⟨⟨ρ w⁻¹ * a * ρ w⁻¹⁻¹, ρ.conj_mem_adjoin_image P w⁻¹ a.2⟩, fun v ↦ by
+  ⟨⟨ρ w⁻¹ * a * ρ w⁻¹⁻¹, ρ.conj_mem_adjoin_image P w⁻¹ a.property⟩, fun v ↦ by
     simp [Subalgebra.smul_def]⟩
 
 end Adjoin
@@ -415,7 +415,7 @@ theorem exists_filtration_isIrreducible_restrict (ρ : Representation k W V) (P 
     exact hUF i x hx
   · let Q' : Submodule (Algebra.adjoin k (ρ '' P)) V :=
       { Q.toAddSubmonoid with
-        smul_mem' a _ hx := ρ.le_comap_of_mem_adjoin_image P hQ a.2 hx }
+        smul_mem' a _ hx := ρ.le_comap_of_mem_adjoin_image P hQ a.property hx }
     have hQQ' : Q = ι Q' := rfl
     rw [hQQ'] at hQ₁ hQ₂ ⊢
     rcases (hUstep i).2 Q' (ι.le_iff_le.mp hQ₁) (ι.le_iff_le.mp hQ₂) with h | h

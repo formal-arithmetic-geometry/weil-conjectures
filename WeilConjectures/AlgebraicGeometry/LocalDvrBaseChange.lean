@@ -120,20 +120,20 @@ theorem Scheme.local_dvr_base_change
       ext c
       exact e.symm_apply_apply c⟩
   let p' := s.baseChangeFieldPoint k' p
-  let P' : X' := p'.1.base default
+  let P' : X' := p'.val.base default
   have hP' : (pullback.fst s g) P' = P := by
-    change (pullback.fst s g) ((s.baseChangeFieldPoint k' p).1.base default) = P
+    change (pullback.fst s g) ((s.baseChangeFieldPoint k' p).val.base default) = P
     rw [← Scheme.Hom.comp_apply, Scheme.Hom.baseChangeFieldPoint, pullback.lift_fst,
       Scheme.Hom.comp_apply]
     have hg : g default = (default : Spec (.of k)) := Subsingleton.elim _ _
-    change p.1 (g default) = P
+    change p.val (g default) = P
     rw [hg]
     exact hp
   have huniq (Q : X') (hQ : (pullback.fst s g) Q = P) : Q = P' := by
     exact (s.baseChangeFieldPoint_eq_of_fst_eq k' p (hQ.trans hp.symm)).symm
   have hc : P' ∈ closedPoints X' := by
-    have h := p'.1.isClosedEmbedding.isClosedMap {default} isClosed_singleton
-    change IsClosed {p'.1.base default}
+    have h := p'.val.isClosedEmbedding.isClosedMap {default} isClosed_singleton
+    change IsClosed {p'.val.base default}
     simpa only [Set.image_singleton] using h
   have hπ := Scheme.rational_point_base_change_stalk k k' X s P hP P' hP'
   have : SmoothOfRelativeDimension 1 s :=

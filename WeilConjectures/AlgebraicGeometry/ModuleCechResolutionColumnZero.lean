@@ -69,8 +69,7 @@ theorem moduleCech_resolution_column_zero {X : Scheme.{u}} {ι : Type u}
   rw [CochainComplex.quasiIsoAt₀_iff]
   rw [ShortComplex.quasiIso_iff_of_zeros _ (by simp) (by simp) (by simp)]
   rw [ShortComplex.exact_and_mono_f_iff_f_is_kernel]
-  simp only [HomologicalComplex.shortComplexFunctor'_map_τ₂,
-    CochainComplex.fromSingle₀Equiv_symm_apply_f_zero]
+  simp only [HomologicalComplex.shortComplexFunctor'_map_τ₂]
   let G (y : Fin (n + 1) → ι) :=
     SheafOfModules.evaluation X.ringCatSheaf (op (∏ᶜ fun l ↦ U (y l))) ⋙
       ModuleCat.restrictScalars

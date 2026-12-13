@@ -55,7 +55,7 @@ private theorem h0_equations {R : Type u} {S : Type v}
   simp only [Submodule.mem_inf, Submodule.mem_iInf, LinearMap.mem_ker,
     LinearMap.sub_apply, sub_eq_zero, LinearMap.comp_apply,
     LinearMap.fst_apply, LinearMap.snd_apply, LinearMap.proj_apply,
-    LocalizedModule.mkLinearMap_apply, LinearEquiv.coe_coe] at hh
+    LocalizedModule.mkLinearMap_apply, LinearEquiv.coe_toLinearMap] at hh
   exact hh
 
 private theorem localMap_mk {R : Type u} [CommRing R] (g : R)
@@ -260,7 +260,7 @@ private theorem torsion_of_localizations_zero {R : Type u} [CommRing R]
     rintro _ ⟨i, rfl⟩
     obtain ⟨a, ha⟩ := (IsLocalizedModule.eq_zero_iff (Submonoid.powers (f i))
       (LocalizedModule.mkLinearMap (Submonoid.powers (f i)) P)).mp (hx i)
-    obtain ⟨n, hn⟩ := a.2
+    obtain ⟨n, hn⟩ := a.property
     change ∃ n : ℕ, (f i) ^ n ∈ J
     refine ⟨n, (Submodule.mem_annihilator_span_singleton x _).mpr ?_⟩
     simpa only [← hn, Submonoid.smul_def] using ha
@@ -269,7 +269,7 @@ private theorem torsion_of_localizations_zero {R : Type u} [CommRing R]
   apply (Ideal.primaryComponent_mem P I x).mpr
   refine ⟨n, (Submodule.mem_torsionBySet_iff (↑(I ^ n) : Set R) x).mpr ?_⟩
   intro a
-  exact (Submodule.mem_annihilator_span_singleton x (a : R)).mp (hn a.2)
+  exact (Submodule.mem_annihilator_span_singleton x (a : R)).mp (hn a.property)
 
 private theorem prime_kernel_torsion {R : Type u} {S : Type v}
     [CommRing R] [CommRing S] {φ : R →+* S} {t : ℕ} {f : Fin t → R}

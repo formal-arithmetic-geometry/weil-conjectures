@@ -247,7 +247,7 @@ theorem bijective_homologyBaseChange_of_finrank_eq [IsReduced A] [Module.Finite 
   have : t.IsPrime := RingHom.ker_isPrime _
   let R := Localization.AtPrime t
   have hunit (y : t.primeCompl) : IsUnit (algebraMap A K y) :=
-    isUnit_iff_ne_zero.2 fun h0 ↦ y.2 h0
+    isUnit_iff_ne_zero.2 fun h0 ↦ y.property h0
   let : Algebra R K := (IsLocalization.lift hunit).toAlgebra
   have : IsScalarTower A R K :=
     IsScalarTower.of_algebraMap_eq fun a ↦ (IsLocalization.lift_eq hunit a).symm
@@ -301,7 +301,7 @@ theorem bijective_homologyBaseChange_of_finrank_eq [IsReduced A] [Module.Finite 
   set gR := S.g.hom.baseChange R
   have hZg : S.g.hom ∘ₗ Z.subtype = 0 := by
     ext x
-    exact x.2
+    exact x.property
   have hgZ (x : R ⊗[A] Z) : gR (Z.subtype.baseChange R x) = 0 := by
     rw [← LinearMap.comp_apply, ← LinearMap.baseChange_comp, hZg, LinearMap.baseChange_zero,
       LinearMap.zero_apply]

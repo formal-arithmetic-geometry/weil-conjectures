@@ -234,7 +234,7 @@ theorem flat_freeYoneda (W : X.Etale) :
     (ObjectProperty.flat_colimit _ fun j ↦ ?_)
   have hunit : ObjectProperty.flat (ModuleCat.of Λ Λ) :=
     ObjectProperty.flat_of_tensorIso (λ_ (𝟙_ (ModuleCat.{u + 1} Λ)))
-  let f (_ : ULift.{u + 1} ((yoneda.obj W).obj (op j.unop.1))) := ModuleCat.of Λ Λ
+  let f (_ : ULift.{u + 1} ((yoneda.obj W).obj (op j.unop.obj))) := ModuleCat.of Λ Λ
   exact ObjectProperty.prop_of_iso _ (Sigma.whiskerEquiv Equiv.ulift (fun _ ↦ Iso.refl _))
     (ObjectProperty.flat_coproduct f fun _ ↦ hunit)
 
@@ -684,7 +684,7 @@ lemma exists_etale_isConstant_cover {Z : Scheme.{u}} (U : Z.Opens)
       (F := (Etale.upperStar (ModuleCat.{u + 1} Λ) ((A u).ι ≫ 𝒰.f (i u))).obj L)
       ((Etale.upperStarComp _ ((A u).ι ≫ 𝒰.f (i u)) U.ι).app G).symm
   have hopen (u : U.toScheme) : IsOpen (Set.range (e u)) := (e u).isOpenMap.isOpen_range
-  have hmem (u : U.toScheme) : u.1 ∈ Set.range (e u) :=
+  have hmem (u : U.toScheme) : u.val ∈ Set.range (e u) :=
     ⟨⟨y u, hyA u⟩, by simp [e, hy u]⟩
   obtain ⟨t, ht⟩ := hU.elim_finite_subcover (fun u : U.toScheme ↦ Set.range (e u)) hopen
     (fun z hz ↦ Set.mem_iUnion.2 ⟨⟨z, hz⟩, hmem ⟨z, hz⟩⟩)

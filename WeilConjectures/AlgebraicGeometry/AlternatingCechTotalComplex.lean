@@ -216,7 +216,7 @@ theorem alternatingCechTermsMap_comm (g : G ⟶ H) (p : ℕ) :
 def alternatingCechComplexMap (g : G ⟶ H) :
     alternatingCechComplex U G ⟶ alternatingCechComplex U H :=
   CochainComplex.ofHom (fun p ↦ alternatingCechTermsMap U g p)
-    (alternatingCechTermsMap_comm U g)
+    fun p ↦ (alternatingCechTermsMap_comm U g p).symm
 
 /-- Identity morphisms act as identity cochain maps. -/
 theorem alternatingCechComplexMap_id :

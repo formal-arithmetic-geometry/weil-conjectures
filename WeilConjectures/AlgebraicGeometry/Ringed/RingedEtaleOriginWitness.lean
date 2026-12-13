@@ -101,8 +101,9 @@ theorem etaleOriginRealization_properties :
       ((sheafCompose (ProEt.topology T)
         (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj (etaleOriginRing T Λ))
       (etaleOriginScalars T Λ)
+  have := (etaleOriginRealization T Λ).preservesZeroMorphisms_of_full
   exact ⟨Functor.additive_of_preserves_binary_products _, inferInstance, inferInstance,
-    this⟩
+    inferInstance⟩
 
 /-- Additivity of the constant-coefficient realization. -/
 noncomputable instance etaleOriginRealization_additive :

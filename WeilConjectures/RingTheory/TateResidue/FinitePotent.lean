@@ -118,7 +118,7 @@ lemma trace_restrict_eq_of_le {φ : Module.End k V} {R U : Submodule k V} (hRU :
   have hex : Function.Exact (inclusion hRU) R'.mkQ := by
     intro y
     rw [mkQ_apply, Submodule.Quotient.mk_eq_zero]
-    exact ⟨fun hy ↦ ⟨⟨y, hy⟩, rfl⟩, by rintro ⟨z, rfl⟩; exact z.2⟩
+    exact ⟨fun hy ↦ ⟨⟨y, hy⟩, rfl⟩, by rintro ⟨z, rfl⟩; exact z.property⟩
   have hinj : Function.Injective (inclusion hRU) := inclusion_injective hRU
   rw [trace_eq_add_of_exact (inclusion hRU) R'.mkQ hinj R'.mkQ_surjective hex
     (φ.restrict hφR) g (R'.mapQ R' g hR') (by ext; rfl) (by ext; rfl)]
@@ -137,7 +137,7 @@ lemma trace_restrict_eq_of_le {φ : Module.End k V} {R U : Submodule k V} (hRU :
       Submodule.Quotient.mk_eq_zero]
     change ((g ^ m) y : V) ∈ R
     rw [coe_restrict_pow]
-    exact hm _ y.2
+    exact hm _ y.property
   rw [(isNilpotent_trace_of_isNilpotent hnil).eq_zero, add_zero]
 
 /-- **Tate's trace via any stable subspace**: if `U` is a finite-dimensional `φ`-stable subspace
@@ -233,7 +233,7 @@ theorem tateTrace_sum {ι : Type*} (s : Finset ι) (φ : ι → Module.End k V)
       ψ.restrict hψ = ρ ∘ₗ ψ ∘ₗ W.subtype := by
     intro ψ hψ
     ext x
-    have := congr($hρ ⟨ψ x, hψ x x.2⟩)
+    have := congr($hρ ⟨ψ x, hψ x x.property⟩)
     simp only [comp_apply, subtype_apply, id_apply] at this
     simp [this]
   have hsq : range ((∑ i ∈ s, φ i) ^ 2) ≤ W := by
@@ -347,7 +347,7 @@ theorem tateTrace_eq_add_of_exact {V₁ V₃ : Type*} [AddCommGroup V₁] [Modul
     constructor
     · intro hx
       obtain ⟨y, hy⟩ := (hex x).1 congr(($hx : V₃))
-      exact ⟨⟨y, show i y ∈ W from hy ▸ x.2⟩, Subtype.ext hy⟩
+      exact ⟨⟨y, show i y ∈ W from hy ▸ x.property⟩, Subtype.ext hy⟩
     · rintro ⟨y, rfl⟩
       exact Subtype.ext (hex.apply_apply_eq_zero (y : V₁))
   · ext x

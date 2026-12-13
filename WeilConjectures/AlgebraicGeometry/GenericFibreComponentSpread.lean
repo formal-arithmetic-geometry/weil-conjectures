@@ -90,9 +90,9 @@ theorem exists_open_generic_fibre_component_spread {P T : Scheme.{u}} (g : P ⟶
         exact (hcov hq₁).resolve_left hn
       · intro hd hc
         exact Set.disjoint_left.mp hdisj hq₂ ⟨hc, hd⟩
-    refine ⟨isClosed_closure.preimage continuous_subtype_val, ?_⟩
+    refine ⟨isClosed_closure.preimage continuous_subtypeVal, ?_⟩
     rw [← isClosed_compl_iff, heq]
-    exact isClosed_closure.preimage continuous_subtype_val
+    exact isClosed_closure.preimage continuous_subtypeVal
   · rw [connectedComponentIn_eq_image (show x ∈ g ⁻¹' {y} from hx)]
     change F ∩ C = Subtype.val '' S
     ext q

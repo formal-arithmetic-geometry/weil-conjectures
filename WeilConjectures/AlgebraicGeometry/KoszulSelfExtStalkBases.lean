@@ -54,32 +54,32 @@ private noncomputable def coordinateCocone {X : Scheme.{u}} (M : X.Modules)
   pt := AddCommGrpCat.of (X.presheaf.stalk x)
   ι :=
     { app := fun V ↦ AddCommGrpCat.ofHom
-        (((X.presheaf.germ (V.unop.1 ⊓ U) x ⟨V.unop.2, hx⟩).hom.toAddMonoidHom).comp
+        (((X.presheaf.germ (V.unop.val ⊓ U) x ⟨V.unop.property, hx⟩).hom.toAddMonoidHom).comp
           (((π.val.app (op (Over.mk
-            (homOfLE inf_le_right : V.unop.1 ⊓ U ⟶ U)))).hom.toAddMonoidHom).comp
-            (M.presheaf.map (homOfLE inf_le_left : V.unop.1 ⊓ U ⟶ V.unop.1).op).hom))
+            (homOfLE inf_le_right : V.unop.val ⊓ U ⟶ U)))).hom.toAddMonoidHom).comp
+            (M.presheaf.map (homOfLE inf_le_left : V.unop.val ⊓ U ⟶ V.unop.val).op).hom))
       naturality := by
         intro V W f
         ext m
-        let a : W.unop.1 ⊓ U ⟶ V.unop.1 ⊓ U := homOfLE (inf_le_inf f.unop.le le_rfl)
-        let a' : Over.mk (homOfLE inf_le_right : W.unop.1 ⊓ U ⟶ U) ⟶
-            Over.mk (homOfLE inf_le_right : V.unop.1 ⊓ U ⟶ U) := Over.homMk a
+        let a : W.unop.val ⊓ U ⟶ V.unop.val ⊓ U := homOfLE (inf_le_inf f.unop.le le_rfl)
+        let a' : Over.mk (homOfLE inf_le_right : W.unop.val ⊓ U ⟶ U) ⟶
+            Over.mk (homOfLE inf_le_right : V.unop.val ⊓ U ⟶ U) := Over.homMk a
         have hπ := ConcreteCategory.congr_hom (π.val.naturality a'.op)
-          (M.presheaf.map (homOfLE inf_le_left : V.unop.1 ⊓ U ⟶ V.unop.1).op m)
-        change X.presheaf.germ (W.unop.1 ⊓ U) x ⟨W.unop.2, hx⟩
-          ((π.val.app (op (Over.mk (homOfLE inf_le_right : W.unop.1 ⊓ U ⟶ U)))).hom
-            (M.presheaf.map (homOfLE inf_le_left : W.unop.1 ⊓ U ⟶ W.unop.1).op
-              (M.presheaf.map (homOfLE f.unop.le : W.unop.1 ⟶ V.unop.1).op m))) =
-          X.presheaf.germ (V.unop.1 ⊓ U) x ⟨V.unop.2, hx⟩
-            ((π.val.app (op (Over.mk (homOfLE inf_le_right : V.unop.1 ⊓ U ⟶ U)))).hom
-              (M.presheaf.map (homOfLE inf_le_left : V.unop.1 ⊓ U ⟶ V.unop.1).op m))
+          (M.presheaf.map (homOfLE inf_le_left : V.unop.val ⊓ U ⟶ V.unop.val).op m)
+        change X.presheaf.germ (W.unop.val ⊓ U) x ⟨W.unop.property, hx⟩
+          ((π.val.app (op (Over.mk (homOfLE inf_le_right : W.unop.val ⊓ U ⟶ U)))).hom
+            (M.presheaf.map (homOfLE inf_le_left : W.unop.val ⊓ U ⟶ W.unop.val).op
+              (M.presheaf.map (homOfLE f.unop.le : W.unop.val ⟶ V.unop.val).op m))) =
+          X.presheaf.germ (V.unop.val ⊓ U) x ⟨V.unop.property, hx⟩
+            ((π.val.app (op (Over.mk (homOfLE inf_le_right : V.unop.val ⊓ U ⟶ U)))).hom
+              (M.presheaf.map (homOfLE inf_le_left : V.unop.val ⊓ U ⟶ V.unop.val).op m))
         rw [← M.presheaf.map_comp_apply]
-        have hw : (homOfLE f.unop.le : W.unop.1 ⟶ V.unop.1).op ≫
-            (homOfLE inf_le_left : W.unop.1 ⊓ U ⟶ W.unop.1).op =
-            (homOfLE inf_le_left : V.unop.1 ⊓ U ⟶ V.unop.1).op ≫ a.op :=
+        have hw : (homOfLE f.unop.le : W.unop.val ⟶ V.unop.val).op ≫
+            (homOfLE inf_le_left : W.unop.val ⊓ U ⟶ W.unop.val).op =
+            (homOfLE inf_le_left : V.unop.val ⊓ U ⟶ V.unop.val).op ≫ a.op :=
           Subsingleton.elim _ _
         rw [hw, M.presheaf.map_comp_apply]
-        rw [← X.presheaf.germ_res_apply a x ⟨W.unop.2, hx⟩]
+        rw [← X.presheaf.germ_res_apply a x ⟨W.unop.property, hx⟩]
         congr 1 }
 
 /-- The additive map on stalks determined by local coordinate germs. -/
@@ -283,7 +283,7 @@ private noncomputable def restrictLocalFrame
 /-- Taking coordinate germs of a finite frame gives a basis after open restriction. -/
 private theorem restricted_stalk_basis
     {X : Scheme.{u}} (M : X.Modules) (U V : X.Opens) (x : V.toScheme)
-    (hx : x.1 ∈ U) {I : Type u} [Finite I]
+    (hx : x.val ∈ U) {I : Type u} [Finite I]
     (e : M.over U ≅ SheafOfModules.free I) :
     Nonempty (Module.Basis I (V.toScheme.presheaf.stalk x)
       ((M.restrict V.ι).presheaf.stalk x)) := by
@@ -303,8 +303,8 @@ theorem koszulRegularImmersion_self_ext_stalk_bases
     {Z Y : Scheme.{u}} (i : Z ⟶ Y)
     [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]
     [IsClosedImmersion i] (V : Z.Opens) (n : ℕ)
-    (z : V.toScheme) (U : Y.affineOpens) (hzU : i z.1 ∈ U.1)
-    (m : ℕ) (f : Fin m → Γ(Y, U.1))
+    (z : V.toScheme) (U : Y.affineOpens) (hzU : i z.val ∈ U.val)
+    (m : ℕ) (f : Fin m → Γ(Y, U.val))
     (hf : Ideal.span (Set.range f) = i.ker.ideal U)
     (hreg : RingTheory.Sequence.IsKoszulRegular f) :
     let B := (Scheme.Modules.pushforward i).obj (SheafOfModules.unit Z.ringCatSheaf)
@@ -329,20 +329,20 @@ theorem koszulRegularImmersion_self_ext_stalk_bases
   intro B S H G T E
   constructor
   · have hT : Nonempty
-        ((((Scheme.Modules.tensorPullback i).obj G).over (i ⁻¹ᵁ U.1)) ≅
+        ((((Scheme.Modules.tensorPullback i).obj G).over (i ⁻¹ᵁ U.val)) ≅
           SheafOfModules.free (ULift.{u} (Set.powersetCard (Fin m) n))) :=
       koszulRegularImmersion_self_ext_pullback_local_frame.{u, w} i U n m f hf hreg
     obtain ⟨eT⟩ := hT
     obtain ⟨bT⟩ := Scheme.Modules.restricted_stalk_basis (X := Z)
       (I := ULift.{u} (Set.powersetCard (Fin m) n))
-      ((Scheme.Modules.tensorPullback i).obj G) (i ⁻¹ᵁ U.1) V z hzU eT
+      ((Scheme.Modules.tensorPullback i).obj G) (i ⁻¹ᵁ U.val) V z hzU eT
     exact ⟨bT.reindex Equiv.ulift⟩
   · let C := (Scheme.Modules.tensorPullback i).obj i.ker.toModules
     let D : Z.Modules := SheafOfModules.homObj (R := Z.sheaf) C
       (SheafOfModules.unit Z.ringCatSheaf)
-    let W := i ⁻¹ᵁ U.1
+    let W := i ⁻¹ᵁ U.val
     obtain ⟨b, _⟩ := ExteriorAlgebra.exists_koszul_conormal_basis
-      Γ(Y, U.1) (i.ker.ideal U) m f hreg hf
+      Γ(Y, U.val) (i.ker.ideal U) m f hreg hf
     obtain ⟨eC⟩ := (affine_conormal_frame i U m b).1
     let eD : D.over W ≅ SheafOfModules.free (ULift.{u} (Fin m)) :=
       SheafOfModules.overHomObjIso C (SheafOfModules.unit Z.ringCatSheaf) W ≪≫

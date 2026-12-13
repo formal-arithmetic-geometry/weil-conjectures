@@ -35,7 +35,7 @@ namespace AlgebraicGeometry.ProperOpenCalculus
 
 private def refinementOpenIso {A : Scheme.{u} → Prop}
     (F : ProperOpenCalculus.{u, v, w} A) (X Y : {X : Scheme.{u} // A X})
-    {f : X.1 ⟶ Y.1} [QuasiCompact f] {c d : Compactification f}
+    {f : X.val ⟶ Y.val} [QuasiCompact f] {c d : Compactification f}
     (hc : A c.Z) (hd : A d.Z) (r : d.Refinement c) :
     letI : QuasiCompact c.i := c.quasiCompact_openImmersion inferInstance
     letI : QuasiCompact d.i := d.quasiCompact_openImmersion inferInstance
@@ -44,12 +44,12 @@ private def refinementOpenIso {A : Scheme.{u} → Prop}
   letI : QuasiCompact d.i := d.quasiCompact_openImmersion inferInstance
   (Functor.leftUnitor _).symm ≪≫
     Functor.isoWhiskerRight (F.pId X).symm (F.J X ⟨c.Z, hc⟩ c.i) ≪≫
-    F.gamma X ⟨d.Z, hd⟩ X ⟨c.Z, hc⟩ d.i (𝟙 X.1) r.hom c.i
+    F.gamma X ⟨d.Z, hd⟩ X ⟨c.Z, hc⟩ d.i (𝟙 X.val) r.hom c.i
       (r.i_hom.trans (Category.id_comp c.i).symm)
 
 private theorem refinementOpenIso_comp {A : Scheme.{u} → Prop}
     (F : ProperOpenCalculus.{u, v, w} A) (X Y : {X : Scheme.{u} // A X})
-    {f : X.1 ⟶ Y.1} [QuasiCompact f] {c d e : Compactification f}
+    {f : X.val ⟶ Y.val} [QuasiCompact f] {c d e : Compactification f}
     (hc : A c.Z) (hd : A d.Z) (he : A e.Z) (r : d.Refinement c) (s : e.Refinement d)
     (M : F.obj X) :
     letI : QuasiCompact e.i := e.quasiCompact_openImmersion inferInstance
@@ -65,20 +65,20 @@ private theorem refinementOpenIso_comp {A : Scheme.{u} → Prop}
   let C : {X : Scheme.{u} // A X} := ⟨c.Z, hc⟩
   let D : {X : Scheme.{u} // A X} := ⟨d.Z, hd⟩
   let E : {X : Scheme.{u} // A X} := ⟨e.Z, he⟩
-  let gr := F.gamma X D X C d.i (𝟙 X.1) r.hom c.i
+  let gr := F.gamma X D X C d.i (𝟙 X.val) r.hom c.i
     (r.i_hom.trans (Category.id_comp c.i).symm)
-  let gs := F.gamma X E X D e.i (𝟙 X.1) s.hom d.i
+  let gs := F.gamma X E X D e.i (𝟙 X.val) s.hom d.i
     (s.i_hom.trans (Category.id_comp d.i).symm)
-  let gsr := F.gamma X E X C e.i (𝟙 X.1) (s.hom ≫ r.hom) c.i
+  let gsr := F.gamma X E X C e.i (𝟙 X.val) (s.hom ≫ r.hom) c.i
     ((s.comp r).i_hom.trans (Category.id_comp c.i).symm)
   let k := F.pComp E D C s.hom r.hom (s.hom ≫ r.hom) rfl
   have hv :
-      (F.J X C c.i).map ((F.pComp X X X (𝟙 X.1) (𝟙 X.1)
-        (𝟙 X.1) (Category.id_comp _)).hom.app M) ≫ gsr.hom.app M ≫
+      (F.J X C c.i).map ((F.pComp X X X (𝟙 X.val) (𝟙 X.val)
+        (𝟙 X.val) (Category.id_comp _)).hom.app M) ≫ gsr.hom.app M ≫
         k.inv.app ((F.J X E e.i).obj M) =
-      gr.hom.app ((F.P X X (𝟙 X.1)).obj M) ≫
+      gr.hom.app ((F.P X X (𝟙 X.val)).obj M) ≫
         (F.P D C r.hom).map (gs.hom.app M) := by
-    have hv0 := F.vertical X E X D X C e.i d.i c.i (𝟙 X.1) (𝟙 X.1) s.hom r.hom
+    have hv0 := F.vertical X E X D X C e.i d.i c.i (𝟙 X.val) (𝟙 X.val) s.hom r.hom
         (s.i_hom.trans (Category.id_comp _).symm)
         (r.i_hom.trans (Category.id_comp _).symm)
         (by simp only [Category.id_comp, ← Category.assoc, s.i_hom, r.i_hom]) M
@@ -93,17 +93,17 @@ private theorem refinementOpenIso_comp {A : Scheme.{u} → Prop}
   dsimp only [Functor.comp_map, Functor.id_obj] at hn
   rw [← Category.assoc (gr.hom.app M), ← hn]
   simp only [Category.assoc]
-  rw [← Category.assoc (gr.hom.app ((F.P X X (𝟙 X.1)).obj M)), ← hv]
+  rw [← Category.assoc (gr.hom.app ((F.P X X (𝟙 X.val)).obj M)), ← hv]
   rw [F.pLeft]
   simp only [Category.assoc, Iso.inv_hom_id_app]
   rw [← Category.assoc ((F.J X C c.i).map
-    ((F.P X X (𝟙 X.1)).map ((F.pId X).inv.app M)))]
+    ((F.P X X (𝟙 X.val)).map ((F.pId X).inv.app M)))]
   rw [← Functor.map_comp, ← Functor.map_comp]
   simp
 
 private theorem rho_comp {A : Scheme.{u} → Prop}
     (F : ProperOpenCalculus.{u, v, w} A) (X Y : {X : Scheme.{u} // A X})
-    {f : X.1 ⟶ Y.1} [QuasiCompact f] {c d e : Compactification f}
+    {f : X.val ⟶ Y.val} [QuasiCompact f] {c d e : Compactification f}
     (hc : A c.Z) (hd : A d.Z) (he : A e.Z) (r : d.Refinement c) (s : e.Refinement d) :
     F.rho X Y hc he (s.comp r) = F.rho X Y hc hd r ≪≫ F.rho X Y hd he s := by
   have : QuasiCompact c.i := c.quasiCompact_openImmersion inferInstance
@@ -137,7 +137,7 @@ private theorem rho_comp {A : Scheme.{u} → Prop}
 
 private theorem rho_parallel {A : Scheme.{u} → Prop}
     (F : ProperOpenCalculus.{u, v, w} A) (G : Geometry A)
-    (X Y : {X : Scheme.{u} // A X}) (f : X.1 ⟶ Y.1)
+    (X Y : {X : Scheme.{u} // A X}) (f : X.val ⟶ Y.val)
     [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
     (c d : Compactification f) (hc : A c.Z) (hd : A d.Z)
     (r s : d.Refinement c) : F.rho X Y hc hd r = F.rho X Y hc hd s := by
@@ -149,7 +149,7 @@ private theorem rho_parallel {A : Scheme.{u} → Prop}
 
 private theorem compare_refine {A : Scheme.{u} → Prop}
     (F : ProperOpenCalculus.{u, v, w} A)
-    (X Y : {X : Scheme.{u} // A X}) {f : X.1 ⟶ Y.1} [QuasiCompact f]
+    (X Y : {X : Scheme.{u} // A X}) {f : X.val ⟶ Y.val} [QuasiCompact f]
     {c₁ c₂ d e : Compactification f}
     (h₁ : A c₁.Z) (h₂ : A c₂.Z) (hd : A d.Z) (he : A e.Z)
     (r₁ : d.Refinement c₁) (r₂ : d.Refinement c₂) (t : e.Refinement d) :
@@ -160,7 +160,7 @@ private theorem compare_refine {A : Scheme.{u} → Prop}
 
 private theorem compare_independent {A : Scheme.{u} → Prop}
     (F : ProperOpenCalculus.{u, v, w} A) (G : Geometry A)
-    (X Y : {X : Scheme.{u} // A X}) (f : X.1 ⟶ Y.1)
+    (X Y : {X : Scheme.{u} // A X}) (f : X.val ⟶ Y.val)
     [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
     (c₁ c₂ d e : Compactification f)
     (h₁ : A c₁.Z) (h₂ : A c₂.Z) (hd : A d.Z) (he : A e.Z)
@@ -182,18 +182,18 @@ choices of towers using the same comparisons; no chosen comparison is added as d
 theorem compactification_refinement_coherence {A : Scheme.{u} → Prop}
     (F : ProperOpenCalculus.{u, v, w} A) : Geometry A →
     (∀
-      (X Y : {X : Scheme.{u} // A X}) (f : X.1 ⟶ Y.1)
+      (X Y : {X : Scheme.{u} // A X}) (f : X.val ⟶ Y.val)
       [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
       (c : Compactification f) (hc : A c.Z),
       F.rho X Y hc hc (Compactification.Refinement.id c) = Iso.refl (F.H X Y c hc)) ∧
     (∀
-      (X Y : {X : Scheme.{u} // A X}) (f : X.1 ⟶ Y.1)
+      (X Y : {X : Scheme.{u} // A X}) (f : X.val ⟶ Y.val)
       [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
       (c d e : Compactification f) (hc : A c.Z) (hd : A d.Z) (he : A e.Z)
       (r : d.Refinement c) (s : e.Refinement d),
       F.rho X Y hc he (s.comp r) = F.rho X Y hc hd r ≪≫ F.rho X Y hd he s) ∧
     (∀
-      (X Y : {X : Scheme.{u} // A X}) (f : X.1 ⟶ Y.1)
+      (X Y : {X : Scheme.{u} // A X}) (f : X.val ⟶ Y.val)
       [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
       (c₁ c₂ d e : Compactification f)
       (h₁ : A c₁.Z) (h₂ : A c₂.Z) (hd : A d.Z) (he : A e.Z)
@@ -201,7 +201,7 @@ theorem compactification_refinement_coherence {A : Scheme.{u} → Prop}
       (s₁ : e.Refinement c₁) (s₂ : e.Refinement c₂),
       F.compare X Y h₁ h₂ hd r₁ r₂ = F.compare X Y h₁ h₂ he s₁ s₂) ∧
     (∀
-      (X Y : {X : Scheme.{u} // A X}) (f : X.1 ⟶ Y.1)
+      (X Y : {X : Scheme.{u} // A X}) (f : X.val ⟶ Y.val)
       [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
       (c₁ c₂ c₃ d₁₂ d₂₃ d₁₃ : Compactification f)
       (h₁ : A c₁.Z) (h₂ : A c₂.Z) (h₃ : A c₃.Z)
@@ -211,7 +211,7 @@ theorem compactification_refinement_coherence {A : Scheme.{u} → Prop}
       (t₁ : d₁₃.Refinement c₁) (t₃ : d₁₃.Refinement c₃),
       F.compare X Y h₂ h₃ h₂₃ s₂ s₃ ≪≫ F.compare X Y h₁ h₂ h₁₂ r₁ r₂ =
         F.compare X Y h₁ h₃ h₁₃ t₁ t₃) ∧
-    (∀ (X Y Z : {X : Scheme.{u} // A X}) (f : X.1 ⟶ Y.1) (g : Y.1 ⟶ Z.1)
+    (∀ (X Y Z : {X : Scheme.{u} // A X}) (f : X.val ⟶ Y.val) (g : Y.val ⟶ Z.val)
       [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
       [IsSeparated g] [LocallyOfFiniteType g] [QuasiCompact g]
       (T S R : Compactification.Triangle f g)
@@ -223,7 +223,7 @@ theorem compactification_refinement_coherence {A : Scheme.{u} → Prop}
             (F.compare Y Z hS.2.1 hT.2.1 hR.2.1 s.rg r.rg).hom ≫
           (F.towerIso X Y Z S hS).hom) ∧
     (∀ (X Y Z W : {X : Scheme.{u} // A X})
-      (f : X.1 ⟶ Y.1) (g : Y.1 ⟶ Z.1) (h : Z.1 ⟶ W.1)
+      (f : X.val ⟶ Y.val) (g : Y.val ⟶ Z.val) (h : Z.val ⟶ W.val)
       [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
       [IsSeparated g] [LocallyOfFiniteType g] [QuasiCompact g]
       [IsSeparated h] [LocallyOfFiniteType h] [QuasiCompact h]
@@ -237,17 +237,17 @@ theorem compactification_refinement_coherence {A : Scheme.{u} → Prop}
             (F.towerIso Y Z W T.gh ⟨hT.2.1, hT.2.2.1, hT.2.2.2.2.1⟩).hom ≫
           (F.towerIso X Y W T.f_gh ⟨hT.1, hT.2.2.2.2.1, hT.2.2.2.2.2⟩).hom) ∧
     (∀
-      (X Y : {X : Scheme.{u} // A X}) (f : X.1 ⟶ Y.1)
+      (X Y : {X : Scheme.{u} // A X}) (f : X.val ⟶ Y.val)
       [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
       (c : Compactification f) (hc : A c.Z),
-      (F.towerIso X X Y (Compactification.Triangle.unitLeft c) ⟨X.2, hc, hc⟩).hom =
+      (F.towerIso X X Y (Compactification.Triangle.unitLeft c) ⟨X.property, hc, hc⟩).hom =
         Functor.whiskerRight (F.identityIso X).hom (F.H X Y c hc) ≫
           (Functor.leftUnitor (F.H X Y c hc)).hom) ∧
     (∀
-      (X Y : {X : Scheme.{u} // A X}) (f : X.1 ⟶ Y.1)
+      (X Y : {X : Scheme.{u} // A X}) (f : X.val ⟶ Y.val)
       [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
       (c : Compactification f) (hc : A c.Z),
-      (F.towerIso X Y Y (Compactification.Triangle.unitRight c) ⟨hc, Y.2, hc⟩).hom =
+      (F.towerIso X Y Y (Compactification.Triangle.unitRight c) ⟨hc, Y.property, hc⟩).hom =
         Functor.whiskerLeft (F.H X Y c hc) (F.identityIso Y).hom ≫
           (Functor.rightUnitor (F.H X Y c hc)).hom) := by
   intro G
@@ -258,7 +258,7 @@ theorem compactification_refinement_coherence {A : Scheme.{u} → Prop}
     have : QuasiCompact c.i := c.quasiCompact_openImmersion inferInstance
     change (F.P ⟨c.Z, hc⟩ Y c.g).map
         (𝟙 _ ≫ (F.J X ⟨c.Z, hc⟩ c.i).map ((F.pId X).inv.app M) ≫
-          (F.gamma X ⟨c.Z, hc⟩ X ⟨c.Z, hc⟩ c.i (𝟙 X.1) (𝟙 c.Z) c.i _).hom.app M) ≫
+          (F.gamma X ⟨c.Z, hc⟩ X ⟨c.Z, hc⟩ c.i (𝟙 X.val) (𝟙 c.Z) c.i _).hom.app M) ≫
         𝟙 _ ≫ (F.pComp ⟨c.Z, hc⟩ ⟨c.Z, hc⟩ Y (𝟙 c.Z) c.g c.g _).hom.app
           ((F.J X ⟨c.Z, hc⟩ c.i).obj M) = 𝟙 _
     rw [F.pLeft]
@@ -301,15 +301,15 @@ theorem compactification_refinement_coherence {A : Scheme.{u} → Prop}
     simp only [Category.id_comp, Category.comp_id, F.jLeft, F.pLeft,
       Functor.map_comp, Category.assoc]
     change (F.P ⟨c.Z, hc⟩ Y c.g).map
-        ((F.gamma X ⟨c.Z, hc⟩ X ⟨c.Z, hc⟩ c.i (𝟙 X.1) (𝟙 c.Z) c.i _).hom.app
-          ((F.J X X (𝟙 X.1)).obj M)) ≫
+        ((F.gamma X ⟨c.Z, hc⟩ X ⟨c.Z, hc⟩ c.i (𝟙 X.val) (𝟙 c.Z) c.i _).hom.app
+          ((F.J X X (𝟙 X.val)).obj M)) ≫
       (F.P ⟨c.Z, hc⟩ Y c.g).map
         ((F.P ⟨c.Z, hc⟩ ⟨c.Z, hc⟩ (𝟙 c.Z)).map
           ((F.J X ⟨c.Z, hc⟩ c.i).map ((F.jId X).hom.app M))) ≫
       (F.P ⟨c.Z, hc⟩ Y c.g).map
         ((F.pId ⟨c.Z, hc⟩).hom.app ((F.J X ⟨c.Z, hc⟩ c.i).obj M)) =
       (F.P ⟨c.Z, hc⟩ Y c.g).map
-        ((F.J X ⟨c.Z, hc⟩ c.i).map ((F.P X X (𝟙 X.1)).map ((F.jId X).hom.app M))) ≫
+        ((F.J X ⟨c.Z, hc⟩ c.i).map ((F.P X X (𝟙 X.val)).map ((F.jId X).hom.app M))) ≫
       (F.P ⟨c.Z, hc⟩ Y c.g).map
         ((F.J X ⟨c.Z, hc⟩ c.i).map (𝟙 _)) ≫
       (F.P ⟨c.Z, hc⟩ Y c.g).map
@@ -321,14 +321,14 @@ theorem compactification_refinement_coherence {A : Scheme.{u} → Prop}
     have hi := (F.pId X).hom.naturality ((F.jId X).hom.app M)
     dsimp only [Functor.id_obj, Functor.id_map] at hn hi
     change (F.P ⟨c.Z, hc⟩ Y c.g).map
-        (((F.gamma X ⟨c.Z, hc⟩ X ⟨c.Z, hc⟩ c.i (𝟙 X.1) (𝟙 c.Z) c.i _).hom.app
-          ((F.J X X (𝟙 X.1)).obj M) ≫
+        (((F.gamma X ⟨c.Z, hc⟩ X ⟨c.Z, hc⟩ c.i (𝟙 X.val) (𝟙 c.Z) c.i _).hom.app
+          ((F.J X X (𝟙 X.val)).obj M) ≫
           (F.P ⟨c.Z, hc⟩ ⟨c.Z, hc⟩ (𝟙 c.Z)).map
             ((F.J X ⟨c.Z, hc⟩ c.i).map ((F.jId X).hom.app M))) ≫
           (F.pId ⟨c.Z, hc⟩).hom.app ((F.J X ⟨c.Z, hc⟩ c.i).obj M)) =
       (F.P ⟨c.Z, hc⟩ Y c.g).map
         ((F.J X ⟨c.Z, hc⟩ c.i).map
-          (((F.P X X (𝟙 X.1)).map ((F.jId X).hom.app M) ≫ 𝟙 _) ≫
+          (((F.P X X (𝟙 X.val)).map ((F.jId X).hom.app M) ≫ 𝟙 _) ≫
             (F.pId X).hom.app M))
     simp only [Category.comp_id]
     congr 1
@@ -345,10 +345,10 @@ theorem compactification_refinement_coherence {A : Scheme.{u} → Prop}
       Functor.comp_map, Functor.comp_obj]
     simp only [Category.id_comp, Category.comp_id, F.jRight, F.pRight]
     rw [← Category.assoc, ← Functor.map_comp, F.horizontalIdentity]
-    change (F.P Y Y (𝟙 Y.1)).map
+    change (F.P Y Y (𝟙 Y.val)).map
         ((F.jId Y).hom.app ((F.H X Y c hc).obj M)) ≫
         (F.pId Y).hom.app ((F.H X Y c hc).obj M) =
-      ((F.P Y Y (𝟙 Y.1)).map ((F.jId Y).hom.app ((F.H X Y c hc).obj M)) ≫
+      ((F.P Y Y (𝟙 Y.val)).map ((F.jId Y).hom.app ((F.H X Y c hc).obj M)) ≫
         𝟙 _ ≫ (F.pId Y).hom.app ((F.H X Y c hc).obj M)) ≫ 𝟙 _
     simp only [Category.comp_id, Category.id_comp]
 

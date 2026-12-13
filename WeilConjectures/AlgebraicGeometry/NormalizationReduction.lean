@@ -61,7 +61,7 @@ theorem Scheme.exists_isNormalScheme_isFinite_of_irreducibleSpace {k : Type u} [
   have : IsLocallyNoetherian X.nilradical.subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian (X.nilradical.subschemeι ≫ q)
   have hV' : ∀ v : V.toScheme, IsIntegrallyClosed (V.toScheme.presheaf.stalk v) := fun v ↦
-    have := hVst v.1 v.2
+    have := hVst v.val v.property
     IsIntegrallyClosed.of_equiv (V.stalkIso v).commRingCatIsoToRingEquiv.symm
   have : Nonempty ((TopologicalSpace.Opens.toTopCat X.nilradical.subscheme.toPresheafedSpace).obj
       V) := hV.to_subtype

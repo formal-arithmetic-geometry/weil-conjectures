@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.AlgebraicGeometry.InvertibleExponent
 public import WeilConjectures.CategoryTheory.DerivedCategory.Coproducts
+import WeilConjectures.CategoryTheory.GrothendieckDerivedCoproducts
 public import WeilConjectures.CategoryTheory.Triangulated.BrownRepresentability.RightAdjoint
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.LowerShriekTriangulated
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.CompactLocalizing
@@ -76,6 +77,14 @@ open Scheme
 
 variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ]
 
+omit [Finite Λ] in
+private theorem localizingDerivedHasCoproducts (X : Scheme.{u}) :
+    HasCoproducts.{u + 1} (DerivedCategory
+      (Sheaf (ProEt.topology X) (ModuleCat.{u + 1} Λ))) := by
+  have : HasCoproducts.{u + 1} (Sheaf (ProEt.topology X) (ModuleCat.{u + 1} Λ)) :=
+    .mk fun _ ↦ Sheaf.instHasColimitsOfShape
+  exact CategoryTheory.derived_hasCoproducts
+
 /-- The localizing closure `Loc(Dctf(X, Λ))`, the
 smallest triangulated subcategory of `D(X_proét, Λ)` closed under isomorphisms and direct sums which
 contains `Dctf(X, Λ)`, for a finite coefficient ring `Λ`. -/
@@ -103,6 +112,9 @@ theorem DerivedCategory.compactlyGeneratesLocalizingClosure_constructibleFiniteT
       IsIdempotentComplete (DerivedCategoryLocalizingFiniteTor Λ X) := by
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace aX
   have : QuasiSeparatedSpace X := quasiSeparatedSpace_of_quasiSeparated aX
+  have : HasCoproducts.{u + 1} (DerivedCategory
+      (Sheaf (ProEt.topology X) (ModuleCat.{u + 1} Λ))) :=
+    localizingDerivedHasCoproducts Λ X
   have : (DerivedCategory.constructibleFiniteTor (ModuleCat.{u + 1} Λ) X).IsStableUnderShift ℤ :=
     ⟨fun n ↦ ⟨fun K hK ↦ hK.shift n⟩⟩
   exact ⟨ObjectProperty.CompactlyGeneratesLocalizingClosure.of_isStableUnderShift
@@ -195,6 +207,9 @@ include hk aX in
 /-- `Rf_! : Loc(Dctf(X, Λ)) ⥤ Loc(Dctf(Y, Λ))` is a left adjoint, by Brown representability. -/
 theorem isLeftAdjoint_rightDerivedLowerShriekLocalizing :
     (rightDerivedLowerShriekLocalizing Λ aY c).IsLeftAdjoint :=
+  have : HasCoproducts.{u + 1} (DerivedCategory
+      (Sheaf (ProEt.topology X) (ModuleCat.{u + 1} Λ))) :=
+    localizingDerivedHasCoproducts Λ X
   have := (DerivedCategory.localizingConstructibleFiniteTor_lowerShriek_of_finiteType
     Λ aY c).2.2
   ObjectProperty.isLeftAdjoint_localizingClosureLift _ _ _ _
@@ -238,6 +253,12 @@ include hk aX in
 `Loc(Dctf(Y, Λ))`. -/
 instance (J : Type (u + 1)) :
     PreservesColimitsOfShape (Discrete J) (rightDerivedUpperShriekLocalizing Λ hk aX aY c) :=
+  have : HasCoproducts.{u + 1} (DerivedCategory
+      (Sheaf (ProEt.topology X) (ModuleCat.{u + 1} Λ))) :=
+    localizingDerivedHasCoproducts Λ X
+  have : HasCoproducts.{u + 1} (DerivedCategory
+      (Sheaf (ProEt.topology Y) (ModuleCat.{u + 1} Λ))) :=
+    localizingDerivedHasCoproducts Λ Y
   have h := DerivedCategory.localizingConstructibleFiniteTor_lowerShriek_of_finiteType
     Λ aY c
   have := h.2.2

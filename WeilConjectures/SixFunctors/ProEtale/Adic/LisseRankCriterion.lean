@@ -145,7 +145,7 @@ lemma Γ_map_upperStarAdicConstantSheafHom_fibreUnitSection (s : Spec (.of Ω) �
     ((Sheaf.Γ _ _).map (upperStarAdicConstantSheafHom l s)).hom
         (((globalSectionsToUpperStar _ s).app (adicConstantSheaf l T)).hom
           (adicConstantGlobalSection c)) =
-      (ULift.up (c.1 (s.base (IsLocalRing.closedPoint Ω))) : ULift.{u + 1} (PadicAlgCl l)) •
+      (ULift.up (c.val (s.base (IsLocalRing.closedPoint Ω))) : ULift.{u + 1} (PadicAlgCl l)) •
         adicConstantGlobalSection (l := l) (V := Spec (.of Ω)) 1 := by
   rw [globalSectionsToUpperStar_adicConstantGlobalSection,
     PadicAlgCl.locallyFiniteFunctions_eq_algebraMap (T := Spec (.of Ω))
@@ -158,7 +158,7 @@ multiplication by the value of its function at the image of `s`. -/
 theorem fibre_map_unit_apply (s : Spec (.of Ω) ⟶ T) (φ : unit l T ⟶ unit l T)
     (z : (fibre l s).obj (unit l T)) :
     ((fibre l s).map φ).hom z =
-      (ULift.up ((unitEndFun φ).1 (s.base (IsLocalRing.closedPoint Ω))) :
+      (ULift.up ((unitEndFun φ).val (s.base (IsLocalRing.closedPoint Ω))) :
         ULift.{u + 1} (PadicAlgCl l)) • z := by
   let h := (Sheaf.Γ _ _).map (upperStarAdicConstantSheafHom l s)
   have hinj : Function.Injective h.hom :=
@@ -168,7 +168,7 @@ theorem fibre_map_unit_apply (s : Spec (.of Ω) ⟶ T) (φ : unit l T ⟶ unit l
     have := Γ_map_upperStarAdicConstantSheafHom_fibreUnitSection (l := l) s 1
     rw [← oneGlobalSection_eq (l := l)] at this
     refine this.trans ?_
-    rw [show (1 : PadicAlgCl.locallyFiniteFunctions l T).1 (s.base (IsLocalRing.closedPoint Ω))
+    rw [show (1 : PadicAlgCl.locallyFiniteFunctions l T).val (s.base (IsLocalRing.closedPoint Ω))
       = 1 from rfl]
     exact one_smul _ _
   have hx0 : x ≠ 0 := by
@@ -178,11 +178,11 @@ theorem fibre_map_unit_apply (s : Spec (.of Ω) ⟶ T) (φ : unit l T ⟶ unit l
       unfold adicConstantGlobalSection
       exact map_zero _
     have := congrArg (fun c : PadicAlgCl.locallyFiniteFunctions l (Spec (.of Ω)) ↦
-      c.1 (IsLocalRing.closedPoint Ω))
+      c.val (IsLocalRing.closedPoint Ω))
       (adicConstantGlobalSection_injective (hx.symm.trans h00.symm))
     exact one_ne_zero this
   have hφx : ((fibre l s).map φ).hom x =
-      (ULift.up ((unitEndFun φ).1 (s.base (IsLocalRing.closedPoint Ω))) :
+      (ULift.up ((unitEndFun φ).val (s.base (IsLocalRing.closedPoint Ω))) :
         ULift.{u + 1} (PadicAlgCl l)) • x := by
     apply hinj
     have n := congrArg (fun k ↦ k.hom (oneGlobalSection (l := l) T))
@@ -207,7 +207,7 @@ noncomputable def evalClosedPoint :
     (WeilCoefficients.toModuleCat l).obj (ModuleCat.of _
       (ULift.{u + 1} (PadicAlgCl.locallyFiniteFunctions l (Spec (.of Ω))))) →ₗ[PadicAlgCl l]
       PadicAlgCl l where
-  toFun x := (ULift.down x).1 (IsLocalRing.closedPoint Ω)
+  toFun x := (ULift.down x).val (IsLocalRing.closedPoint Ω)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -244,7 +244,7 @@ of the function of `φ` at the image of `s`. -/
 lemma fibreUnitCoord_map (s : Spec (.of Ω) ⟶ T) (φ : unit l T ⟶ unit l T)
     (z : (fibre l s).obj (unit l T)) :
     fibreUnitCoord l s (((fibre l s).map φ).hom z) =
-      (unitEndFun φ).1 (s.base (IsLocalRing.closedPoint Ω)) * fibreUnitCoord l s z := by
+      (unitEndFun φ).val (s.base (IsLocalRing.closedPoint Ω)) * fibreUnitCoord l s z := by
   rw [fibre_map_unit_apply]
   exact (fibreUnitCoord l s).map_smul _ z
 
@@ -325,7 +325,8 @@ theorem finrank_range_fibre_map (s : Spec (.of Ω) ⟶ T) {a b : ℕ}
       ((unitMatrix ψ).map (PadicAlgCl.locallyFiniteFunctionsEval
         (s.base (IsLocalRing.closedPoint Ω)))).mulVecLin.comp (fibreFreeCoord l s a) :=
     LinearMap.ext fun y ↦ fibreFreeCoord_map s ψ y
-  rw [Matrix.rank, ← (LinearEquiv.finrank_map_eq eb _), ← LinearMap.range_comp]
+  rw [← Matrix.finrank_range_mulVecLin, ← (LinearEquiv.finrank_map_eq eb _),
+    ← LinearMap.range_comp]
   erw [hcomp]
   rw [LinearMap.range_comp_of_range_eq_top _
     (LinearMap.range_eq_top.2 (fibreFreeCoord_bijective (l := l) s a).2)]
@@ -566,7 +567,8 @@ theorem isAdicLisseSheaf_of_isIso_homology_free {Y : Scheme.{u}} [IsLocallyNoeth
         (unitMatrix ((eC i p).inv ≫ (C i).d p q ≫ (eC i q).hom)).map
           (PadicAlgCl.locallyFiniteFunctionsEval u) := by
       ext x y
-      exact (hu.map ((unitMatrix ((eC i p).inv ≫ (C i).d p q ≫ (eC i q).hom)) x y).1.continuous).eq
+      exact (hu.map
+        ((unitMatrix ((eC i p).inv ≫ (C i).d p q ≫ (eC i q).hom)) x y).val.continuous).eq
     simp only [rk, this]
   -- the dimension of the fibres of the homology, computed on the charts
   let hdim (i : ι) (m : ℤ) (u : U i) : ℕ := a i m - rk i (m - 1) m u - rk i m (m + 1) u

@@ -92,7 +92,7 @@ theorem popescu_special_chart_map_surjective (R : Type a) (Cbar : Type c)
         c (d.ε (d.reduced p)) := DFunLike.congr_fun hcmod _
     rw [← he]
     exact coeff (Ideal.Quotient.mk _ (d.ε (d.reduced p)))
-  have free (j : d.E k) : F (MvPolynomial.X (.inr j.1)) ∈ f.range := by
+  have free (j : d.E k) : F (MvPolynomial.X (.inr j.val)) ∈ f.range := by
     refine f.mem_range.mpr ⟨MvPolynomial.X j, ?_⟩
     simp only [f, popescu_special_chart_map, MvPolynomial.aevalTower_X]
     rfl

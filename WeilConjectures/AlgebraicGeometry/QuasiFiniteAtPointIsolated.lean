@@ -65,7 +65,7 @@ theorem quasiFiniteAtPoint_isolated_in_fiber
       (g := algebraMap Γ(S, V)
         (Localization.AtPrime (hV.primeIdealOf ⟨f x, e hx⟩).asIdeal))
     have heq : (Localization.localRingHom _ _ (f.appLE V U e).hom
-        congr($(IsAffineOpen.comap_primeIdealOf_appLE V hV U hU e hx).1).symm).comp
+        congr($(IsAffineOpen.comap_primeIdealOf_appLE V hV U hU e hx).asIdeal).symm).comp
         (algebraMap Γ(S, V)
           (Localization.AtPrime (hV.primeIdealOf ⟨f x, e hx⟩).asIdeal)) =
         algebraMap Γ(S, V) (Localization.AtPrime q.asIdeal) := by

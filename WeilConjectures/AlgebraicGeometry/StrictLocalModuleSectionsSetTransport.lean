@@ -265,12 +265,13 @@ theorem strictLocalModuleSections_set_transport
     let H := (sheafCompose X.smallEtaleTopology (forget (ModuleCat.{u + 1} Λ))).obj F
     ∀ (j : SmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s))
         (z : F.obj.obj (op (f.Etale.obj ((Scheme.AffineEtale.Spec Y).obj
-          ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1)))),
+          ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj
+              j).obj)))),
         strictLocalModuleSectionsSetEquiv Λ f s F (ConcreteCategory.hom (
   ((upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
     (pullback.fst f (Scheme.strictLocalizationToBase s))).unit.app F).hom.app
       (op (f.Etale.obj ((Scheme.AffineEtale.Spec Y).obj
-        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1))) ≫
+        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).obj))) ≫
     ((upperStar (ModuleCat.{u + 1} Λ)
       (pullback.fst f (Scheme.strictLocalizationToBase s))).obj F).obj.map
         (MorphismProperty.Over.homMk
@@ -300,7 +301,7 @@ theorem strictLocalModuleSections_set_transport
                     @AlgebraicGeometry.Etale)).unit.app H).hom.app
                       (op (f.Etale.obj ((Scheme.AffineEtale.Spec Y).obj
                         ((equivSmallModel.{u}
-                          (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1))) z)
+                          (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).obj))) z)
     := by
   classical
   dsimp only
@@ -346,7 +347,7 @@ theorem strictLocalModuleSections_set_transport
   let e0 := (forget (ModuleCat.{u + 1} Λ)).mapIso eΓ
   let e1 := e0 ≪≫ eq.symm ≪≫ ec.symm ≪≫ er ≪≫ ed.symm
   let U := f.Etale.obj ((Scheme.AffineEtale.Spec Y).obj
-    ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1)
+    ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).obj)
   let v := Scheme.strictHenselizationBaseChangeMap f s j
   have hv : v ≫ U.hom = h := by
     exact pullback.lift_snd _ _ _

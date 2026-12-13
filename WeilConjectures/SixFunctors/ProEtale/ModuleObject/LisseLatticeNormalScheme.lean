@@ -67,9 +67,9 @@ uniformiser of `𝒪_E`. The reduction `M/ϖⁿM` is, as a sheaf of abelian grou
 theorem exists_isFiniteLocallyConstantSheaf_iso_of_isLocallyFree {X : Scheme.{u}}
     [IsNoetherian X]
     (M : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))
-    (hM : IsLocallyFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) M)
-    (ϖ : integers ℓ E.1) (hϖ : IsLocalRing.maximalIdeal (integers ℓ E.1) = Ideal.span {ϖ})
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))
+    (hM : IsLocallyFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) M)
+    (ϖ : integers ℓ E.val) (hϖ : IsLocalRing.maximalIdeal (integers ℓ E.val) = Ideal.span {ϖ})
     (n : ℕ) :
     ∃ G : Sheaf X.smallEtaleTopology Ab.{u + 1}, IsFiniteLocallyConstantSheaf G ∧
       Nonempty ((ν^*(X)[Ab.{u + 1}]).obj G ≅
@@ -108,15 +108,15 @@ theorem exists_isFiniteLocallyConstantSheaf_iso_of_isLocallyFree {X : Scheme.{u}
 /-- For `f` weakly étale, the regular module over `f^* 𝒪_{E,X}` is the limit of its reductions
 modulo the powers of the pulled back constant section `ϖ`. -/
 noncomputable def isLimitCokernelEndPowTowerConeSmulRegularUpperStar {X U : Scheme.{u}}
-    (f : U ⟶ X) [WeaklyEtale f] (ϖ : integers ℓ E.1)
-    (hϖ : IsLocalRing.maximalIdeal (integers ℓ E.1) = Ideal.span {ϖ}) :
+    (f : U ⟶ X) [WeaklyEtale f] (ϖ : integers ℓ E.val)
+    (hϖ : IsLocalRing.maximalIdeal (integers ℓ E.val) = Ideal.span {ϖ}) :
     IsLimit (cokernelEndPowTowerCone (End.of ((Mod.smulNatTrans
       (Functor.LaxMonoidal.ε (ProEtale.upperStar Ab.{u + 1} f) ≫
         (ProEtale.upperStar Ab.{u + 1} f).map (padicIntegersConstSectionRingHom ℓ E X ϖ).hom)).app
       (Mod.regular ((ProEtale.upperStar Ab.{u + 1} f).obj
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))))) := by
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))))) := by
   set F := ProEtale.upperStar Ab.{u + 1} f
-  set R := condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X
+  set R := condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X
   set t := (padicIntegersConstSectionRingHom ℓ E X ϖ).hom
   refine isLimitOfReflects (Mod.forget (F.obj R))
     ((isLimitCokernelEndPowTowerConeMapEquiv (Mod.forget (F.obj R)) _).symm ?_)
@@ -130,11 +130,11 @@ noncomputable def isLimitCokernelEndPowTowerConeSmulRegularUpperStar {X U : Sche
 `𝒪_E`, the cone of the projections `M ⟶ M/ϖⁿM` is a limit cone. -/
 theorem isLimit_cokernelEndPowTowerCone_of_isLocallyFree {X : Scheme.{u}}
     (M : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))
-    (hM : IsLocallyFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) M)
-    (ϖ : integers ℓ E.1) (hϖ : IsLocalRing.maximalIdeal (integers ℓ E.1) = Ideal.span {ϖ}) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))
+    (hM : IsLocallyFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) M)
+    (ϖ : integers ℓ E.val) (hϖ : IsLocalRing.maximalIdeal (integers ℓ E.val) = Ideal.span {ϖ}) :
     Nonempty (IsLimit (cokernelEndPowTowerCone (padicIntegersSmul ϖ M))) := by
-  set R := condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X
+  set R := condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X
   set t := (padicIntegersConstSectionRingHom ℓ E X ϖ).hom
   obtain ⟨𝒰, h𝒰⟩ := hM
   suffices h : Nonempty (IsLimit (cokernelEndPowTowerCone (A := M.X)
@@ -178,15 +178,15 @@ theorem exists_lisse_integral_lattice_of_isIntegrallyClosed_stalk {X : Scheme.{u
     [IsNoetherian X] [ConnectedSpace X]
     (hX : ∀ x : X, IsDomain (X.presheaf.stalk x) ∧ IsIntegrallyClosed (X.presheaf.stalk x))
     (L : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj E.1) X))
-    (hL : IsLocallyFree (condensedRingObj (Profinite.continuousMapRingObj E.1) X) L) :
+      (condensedRingObj (Profinite.continuousMapRingObj E.val) X))
+    (hL : IsLocallyFree (condensedRingObj (Profinite.continuousMapRingObj E.val) X) L) :
     ∃ (M : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))
       (ι : M ⟶ (Mod.comap (padicIntegersToPadicSubfield X ℓ E)).obj L),
-      IsLocallyFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) M ∧ Mono ι ∧
+      IsLocallyFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) M ∧ Mono ι ∧
         IsIso (((Mod.extendRestrictAdjunction (padicIntegersToPadicSubfield X ℓ E)).homEquiv
           M L).symm ι) ∧
-        ∀ ϖ : integers ℓ E.1, IsLocalRing.maximalIdeal (integers ℓ E.1) = Ideal.span {ϖ} →
+        ∀ ϖ : integers ℓ E.val, IsLocalRing.maximalIdeal (integers ℓ E.val) = Ideal.span {ϖ} →
           (∀ n : ℕ, ∃ G : Sheaf X.smallEtaleTopology Ab.{u + 1}, IsFiniteLocallyConstantSheaf G ∧
             Nonempty ((ν^*(X)[Ab.{u + 1}]).obj G ≅
               ((cokernelEndPowTower (padicIntegersSmul ϖ M)).obj (op n)).X)) ∧

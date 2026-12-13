@@ -161,10 +161,8 @@ private theorem tensorDiagram_inverts
   apply (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).mpr
   exact h
 
-attribute [local implicit_reducible] homComplex totalTensor coefficientTotalTensor
-  evaluate projection
-  homComplexπ moduleMonoidal coefficientUnit SheafOfModules.unit PresheafOfModules.unit
-  CategoryTheory.Functor.map₂HomologicalComplex
+attribute [local implicit_reducible] homComplex totalTensor coefficientTotalTensor evaluate
+  projection homComplexπ moduleMonoidal coefficientUnit SheafOfModules.unit PresheafOfModules.unit
 
 attribute [local irreducible] tensorUnitIso homComplexFunctor
   completedIntegralCoefficientSheafUnrestricted HasDerivedCategory.standard
@@ -209,9 +207,8 @@ private noncomputable def coefficientCone
       simp)
 
 attribute [local implicit_reducible] coefficientCone NatTrans.ofOpSequence
-  CategoryTheory.Functor.ofOpSequence CategoryTheory.Functor.ofSequence
-  principalAugmentation principalReduction principalQuotient principalKoszul
-  principalKoszulScalarComplex principalKoszulTower
+  CategoryTheory.Functor.ofOpSequence principalAugmentation principalReduction principalQuotient
+  principalKoszul principalKoszulScalarComplex principalKoszulTower
 
 attribute [local implicit_reducible] completedIntegralCommRingSheafUnrestricted
   completedIntegralCommRingSheaf

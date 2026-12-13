@@ -44,7 +44,8 @@ private theorem heartPush_comp (e : Mon.mk R ≅ Mon.mk (coefficient A))
         ((heartPush A R e f EX EY).hom.app M) ≫
       (lowerStarComp (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) f g).hom.app
         ((heart A R e X EX).obj M) := by
-  unfold heartPush heart encodingHeartPush
+  unfold heartPush encodingHeartPush
+  delta heart
   ext V m
   dsimp [sectionHeartPushIso, sectionEncoding, fixedRestriction]
   simp only [CondensedRing.comapLowerStarIso, lowerStarComp_hom_app_hom_app]

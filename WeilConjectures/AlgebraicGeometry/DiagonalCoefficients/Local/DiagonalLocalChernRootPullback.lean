@@ -31,8 +31,8 @@ attribute [local irreducible] Functor.mapDerivedCategory
 open WeilConjectures
 
 attribute [local irreducible] SemilinearSections.scalarExtensionSection
-attribute [local implicit_reducible] spCoefficientCommRings SpTowerShriek.tau
-  Functor.ofOpSequence Functor.ofSequence SemilinearSections.evaluation
+attribute [local implicit_reducible] spCoefficientCommRings SpTowerShriek.tau Functor.ofOpSequence
+  SemilinearSections.evaluation
 
 -- Prove the carrier transports before specializing to the scalar-extended line.
 private theorem restrictionUnderlying_hom_section

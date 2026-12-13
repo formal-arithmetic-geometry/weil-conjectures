@@ -213,7 +213,6 @@ private theorem chainComparison_inv (o : Data R S)
   erw [HomologicalComplex.ι_mapBifunctorDesc]
   change _ = (mu.iso (P.X p) (Q.X q)).hom ≫ (mu.iso (P.X p) (Q.X q)).inv ≫ _
   erw [Iso.hom_inv_id_assoc]
-  rfl
 
 private theorem cancel_representative
     {A B : Type*} [Category A] [Category B] (q : A ⥤ B)

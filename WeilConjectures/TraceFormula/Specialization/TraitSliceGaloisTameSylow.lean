@@ -73,7 +73,7 @@ theorem IntermediateField.isPGroup_of_forall_mem {F Ω : Type*} [Field F] [Field
   set c : Ω := b ^ q ^ m
   have hc : IsSeparable F c := by
     rw [← hs]
-    exact mem_separableClosure_iff.1 s.2
+    exact mem_separableClosure_iff.1 s.property
   -- the Galois closure `N` of `F(c)` (the splitting field of its minimal polynomial)
   set f := minpoly F c
   set N := adjoin F (f.rootSet Ω)
@@ -218,7 +218,7 @@ theorem exists_pow_eq_X_and_mem_adjoin {Ω : Type u} [Field Ω] [Algebra (Fracti
     rfl
   refine ⟨ρ, hρ', ?_⟩
   have hd0 : 0 < d := minpoly.natDegree_pos hγ.isIntegral
-  have hle : F⟮(ρ : Ω)⟯ ≤ F⟮γ⟯ := adjoin_simple_le_iff.2 ρ.2
+  have hle : F⟮(ρ : Ω)⟯ ≤ F⟮γ⟯ := adjoin_simple_le_iff.2 ρ.property
   have hroot : Polynomial.aeval (ρ : Ω)
       ((Polynomial.X : F[X]) ^ d - Polynomial.C (algebraMap K⟦X⟧ F X)) = 0 := by
     rw [map_sub, map_pow, Polynomial.aeval_X, Polynomial.aeval_C,

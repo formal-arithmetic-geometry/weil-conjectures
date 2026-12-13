@@ -38,7 +38,7 @@ attribute [local irreducible] compactificationRefinementComponent
   condensedAmbientExchange detSfOpenBaseChangeMap localizingRefinementMap refinementTheta
   compactSupportPushforwardTriangle compactSupportTrianglePullbackSquare
   compactSupportTrianglePullback detSfProperBaseChangeSquare
-  instCategoryDerivedCategory MorphismProperty.instCategoryLocalization
+  instCategoryDerivedCategory
 
 -- Keep the mate abstract so component conversions do not unfold its adjunction data.
 end AlgebraicGeometry.ProEtale.CondensedRing

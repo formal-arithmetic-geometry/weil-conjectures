@@ -48,7 +48,7 @@ private theorem exists_ker_pow_eq_bot {Z X : Scheme.{u}} (i : Z ⟶ X)
     infer_instance
   let U : C.I₀ → X.affineOpens := fun a ↦
     ⟨(C.f a).opensRange, isAffineOpen_opensRange (C.f a)⟩
-  have hU : ⨆ a, (U a).1 = ⊤ := C.iSup_opensRange
+  have hU : ⨆ a, (U a).val = ⊤ := C.iSup_opensRange
   have hs : i.ker.support = ⊤ := by
     apply top_unique
     intro x hx
@@ -61,7 +61,7 @@ private theorem exists_ker_pow_eq_bot {Z X : Scheme.{u}} (i : Z ⟶ X)
     exact h
   have hn : ∀ a : C.I₀, ∃ n : ℕ, (i.ker.ideal (U a)) ^ n = ⊥ := by
     intro a
-    have : IsNoetherianRing Γ(X, (U a).1) :=
+    have : IsNoetherianRing Γ(X, (U a).val) :=
       IsLocallyNoetherian.component_noetherian (U a)
     apply (Ideal.FG.isNilpotent_iff_le_nilradical
       (IsNoetherian.noetherian (i.ker.ideal (U a)))).mpr
@@ -81,18 +81,18 @@ the kernel of `k`. -/
 private theorem ker_square_eq_bot_of_comp {Z Y X : Scheme.{u}}
     (j : Z ⟶ Y) (k : Y ⟶ X) [IsClosedImmersion j] [IsClosedImmersion k]
     (h : (j ≫ k).ker ^ 2 ≤ k.ker) : j.ker ^ 2 = ⊥ := by
-  let U : X.affineOpens → Y.affineOpens := fun V ↦ ⟨k ⁻¹ᵁ V.1, V.2.preimage k⟩
+  let U : X.affineOpens → Y.affineOpens := fun V ↦ ⟨k ⁻¹ᵁ V.val, V.property.preimage k⟩
   apply Scheme.IdealSheafData.ext_of_iSup_eq_top U
     (k.iSup_preimage_eq_top (iSup_affineOpens_eq_top X))
   intro V
   have hc : (j ≫ k).ker.ideal V =
-      (j.ker.ideal (U V)).comap (k.app V.1).hom := by
+      (j.ker.ideal (U V)).comap (k.app V.val).hom := by
     simp only [Scheme.Hom.ker_apply, Scheme.Hom.comp_app, CommRingCat.hom_comp,
       ← RingHom.comap_ker]
     rfl
-  have hm : ((j ≫ k).ker.ideal V).map (k.app V.1).hom = j.ker.ideal (U V) := by
+  have hm : ((j ≫ k).ker.ideal V).map (k.app V.val).hom = j.ker.ideal (U V) := by
     rw [hc]
-    exact Ideal.map_comap_of_surjective _ (k.app_surjective V.1 V.2) _
+    exact Ideal.map_comap_of_surjective _ (k.app_surjective V.val V.property) _
   simp only [Scheme.IdealSheafData.ideal_pow, Pi.pow_apply,
     Scheme.IdealSheafData.ideal_bot]
   rw [← hm, ← Ideal.map_pow]

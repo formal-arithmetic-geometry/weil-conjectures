@@ -38,11 +38,11 @@ private theorem positiveBasis
     rw [hcover]
     trivial
   obtain ⟨j, hj⟩ := TopologicalSpace.Opens.mem_iSup.mp hxcover
-  change x ∈ (awayι 𝒜 j.2.1 j.2.2 j.1.2).opensRange at hj
+  change x ∈ (awayι 𝒜 j.2.val j.2.property j.1.property).opensRange at hj
   rw [opensRange_awayι] at hj
-  refine ⟨basicOpen 𝒜 (GradedRing.proj 𝒜 i r * j.2.1),
-    ⟨_, i + j.1, Nat.add_pos_right i j.1.2,
-      SetLike.mul_mem_graded (Subtype.prop _) j.2.2, rfl⟩, ?_, ?_⟩
+  refine ⟨basicOpen 𝒜 (GradedRing.proj 𝒜 i r * j.2.val),
+    ⟨_, i + j.1, Nat.add_pos_right i j.1.property,
+      SetLike.mul_mem_graded (Subtype.prop _) j.2.property, rfl⟩, ?_, ?_⟩
   · rw [basicOpen_mul]
     exact ⟨hi, hj⟩
   · rw [basicOpen_mul]
@@ -142,8 +142,8 @@ private theorem finiteRefinement
   classical
   have hpoint (x : basicOpen 𝒜 f) :
       ∃ (g : S) (k : ℕ) (j : I), 0 < k ∧ g ∈ 𝒜 k ∧
-        x.1 ∈ basicOpen 𝒜 g ∧ basicOpen 𝒜 g ≤ U j := by
-    have hx : x.1 ∈ ⨆ i, U i := hU.symm ▸ x.2
+        x.val ∈ basicOpen 𝒜 g ∧ basicOpen 𝒜 g ≤ U j := by
+    have hx : x.val ∈ ⨆ i, U i := hU.symm ▸ x.property
     obtain ⟨j, hj⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
     obtain ⟨V, ⟨g, k, hk, hg, rfl⟩, hxg, hgj⟩ :=
       TopologicalSpace.Opens.isBasis_iff_nbhd.mp (positiveBasis 𝒜) hj
@@ -153,14 +153,14 @@ private theorem finiteRefinement
     (fun x ↦ (basicOpen 𝒜 (g x) : Set (Proj 𝒜))) (fun x ↦ (basicOpen 𝒜 (g x)).isOpen)
     (fun x hx ↦ Set.mem_iUnion.mpr ⟨⟨x, hx⟩, hxg ⟨x, hx⟩⟩)
   let e := (Fintype.equivFin t).symm
-  refine ⟨Fintype.card t, (fun i ↦ g (e i).1), (fun i ↦ k (e i).1),
+  refine ⟨Fintype.card t, (fun i ↦ g (e i).val), (fun i ↦ k (e i).val),
     (fun i ↦ ⟨hk _, hg _⟩), le_antisymm ?_ ?_, (fun i ↦ ⟨j _, hgj _⟩)⟩
   · intro x hx
     obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.mp (ht hx)
     exact TopologicalSpace.Opens.mem_iSup.mpr
       ⟨(Fintype.equivFin t) ⟨y, hy⟩, by simpa [e] using hxy⟩
   · refine iSup_le fun i ↦ (hgj _).trans ?_
-    exact (le_iSup U (j (e i).1)).trans_eq hU
+    exact (le_iSup U (j (e i).val)).trans_eq hU
 
 /-- Standard opens of positive homogeneous degree form a basis, intersect by multiplication,
 and satisfy the power-divisibility inclusion and degree-zero unit-ideal covering criteria

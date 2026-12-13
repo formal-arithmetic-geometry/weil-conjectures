@@ -27,7 +27,7 @@ import all WeilConjectures.Algebra.Category.ModuleCat.Sheaf.TensorProductOfUnive
 import all WeilConjectures.Algebra.Category.ModuleCat.Sheaf.TensorProduct
 import all Mathlib.CategoryTheory.Limits.ExactFunctor
 import all WeilConjectures.FromJoel.CategoryTheory.Abelian.Flat.Basic
-import all Mathlib.CategoryTheory.Localization.Construction
+import Mathlib.CategoryTheory.Localization.Construction
 import all Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 import all Mathlib.CategoryTheory.Functor.Currying
 import all Mathlib.CategoryTheory.Whiskering
@@ -842,15 +842,23 @@ def transpose (W : Scheme.{t}) : (ℕᵒᵖ ⥤ CochainComplex (Modules l E W) �
     CochainComplex (Towers l E W) ℤ :=
   PrincipalQuotientCompletion.transpose (completedIntegralCommRingSheafUnrestricted l E W)
 
+/-- A left-derived pair of `F` along localizations `L₁`, `L₂`, with its computation morphism on
+the objects satisfying `good`. It is generic in the localizations: stated directly on derived
+categories, the structure fails to compile (its compilation type would unfold
+`MorphismProperty.Localization`). -/
+structure LeftDerivedPair {C₁ C₂ D₁ D₂ : Type*} [Category* C₁] [Category* C₂] [Category* D₁]
+    [Category* D₂] (L₁ : C₁ ⥤ D₁) (L₂ : C₂ ⥤ D₂) (W₁ : MorphismProperty C₁)
+    [L₁.IsLocalization W₁] (good : C₁ → Prop) (F : C₁ ⥤ C₂) where
+  functor : D₁ ⥤ D₂
+  counit : L₁ ⋙ functor ⟶ F ⋙ L₂
+  universal : functor.IsLeftDerivedFunctor counit W₁
+  computes : ∀ P : C₁, good P → IsIso (counit.app P)
+
 /-- The canonical resolving-class pair, including its computation morphism. -/
-structure DerivedPair (W Z : Scheme.{t})
-    (F : CochainComplex (Modules l E W) ℤ ⥤ CochainComplex (Towers l E Z) ℤ) where
-  functor : DerivedCategory (Modules l E W) ⥤ DerivedCategory (Towers l E Z)
-  counit : DerivedCategory.Q ⋙ functor ⟶ F ⋙ DerivedCategory.Q
-  universal : functor.IsLeftDerivedFunctor counit
-    (HomologicalComplex.quasiIso (Modules l E W) (.up ℤ))
-  computes : ∀ P : CochainComplex (Modules l E W) ℤ,
-    integralOperationsGoodComplex l E W P → IsIso (counit.app P)
+abbrev DerivedPair (W Z : Scheme.{t})
+    (F : CochainComplex (Modules l E W) ℤ ⥤ CochainComplex (Towers l E Z) ℤ) :=
+  LeftDerivedPair (DerivedCategory.Q (C := Modules l E W)) (DerivedCategory.Q (C := Towers l E Z))
+    (HomologicalComplex.quasiIso (Modules l E W) (.up ℤ)) (integralOperationsGoodComplex l E W) F
 
 /-- The existing actual quotient tower, transposed into a complex of strict towers. -/
 def reductionComplex (W : Scheme.{t}) : CochainComplex (Modules l E W) ℤ ⥤

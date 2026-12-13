@@ -440,7 +440,7 @@ lemma exists_iso_sigmaPoint_fixedScheme [IsAlgClosed Ω] {k₀ : Type u} [Field 
     ∃ e : (sigmaPoint Ω (FixedPoint Φ m)).left ≅
         (graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ).fixedScheme,
       ∀ x : FixedPoint Φ m, (sigmaPointι Ω (FixedPoint Φ m) x).left ≫ e.hom =
-        graphFixedPoint (frobeniusIterate Φ m) ψ x.1 x.2 := by
+        graphFixedPoint (frobeniusIterate Φ m) ψ x.val x.property := by
   have := quasiCompact_of_isModelFrobenius hΦ
   have := hΦ.finite_fixedPoint (m := m) (by omega)
   let c := graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ

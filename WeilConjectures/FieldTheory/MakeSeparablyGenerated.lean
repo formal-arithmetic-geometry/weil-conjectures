@@ -125,7 +125,7 @@ theorem exists_finitePurelyInseparable_separablyGenerated
   have : Algebra.EssFiniteType k K := IntermediateField.fg_top_iff.mp hfg
   have : Algebra.EssFiniteType k K₀ :=
     Algebra.EssFiniteType.of_surjective (ULift.algEquiv (R := k)).symm.toAlgHom
-      (ULift.algEquiv (R := k)).symm.surjective
+      (by exact (ULift.algEquiv (R := k)).symm.surjective)
   have : Algebra.EssFiniteType k₀ k :=
     Algebra.EssFiniteType.of_surjective (IsScalarTower.toAlgHom k₀ k₀ k)
       ULift.down_surjective
@@ -154,9 +154,11 @@ theorem exists_finitePurelyInseparable_separablyGenerated
   have : IsScalarTower K K₀ K' :=
     IsScalarTower.of_algebraMap_eq' (R := K) (S := K₀) (A := K') rfl
   have : Module.Finite k k₀ := Module.Finite.of_surjective
-    (ULift.algEquiv (R := k)).symm.toLinearMap (ULift.algEquiv (R := k)).symm.surjective
+    (ULift.algEquiv (R := k)).symm.toLinearMap
+    (by exact (ULift.algEquiv (R := k)).symm.surjective)
   have : Module.Finite K K₀ := Module.Finite.of_surjective
-    (ULift.algEquiv (R := K)).symm.toLinearMap (ULift.algEquiv (R := K)).symm.surjective
+    (ULift.algEquiv (R := K)).symm.toLinearMap
+    (by exact (ULift.algEquiv (R := K)).symm.surjective)
   have : IsPurelyInseparable k k₀ := (ULift.algEquiv (R := k)).symm.isPurelyInseparable
   have : IsPurelyInseparable K K₀ := (ULift.algEquiv (R := K)).symm.isPurelyInseparable
   have : Module.Finite k₀ k' := hfin

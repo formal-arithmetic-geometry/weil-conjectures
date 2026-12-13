@@ -35,14 +35,14 @@ namespace AlgebraicGeometry.ProEtale
 open Scheme PadicAlgCl CondensedRing
 
 variable {ℓ : ℕ} [Fact ℓ.Prime] {E : FiniteIntermediateField ℓ}
-variable {X : Scheme.{u}} {ϖ : PadicAlgCl.integers ℓ E.1}
+variable {X : Scheme.{u}} {ϖ : PadicAlgCl.integers ℓ E.val}
 
 /-- If `Hᵠ¹ K = 0`, the cokernel of `ϖ` on `Hᵠ⁰ K` is `Hᵠ⁰ K₁` as an `𝒪_{E,X}`-module, where
 `q₀ + 1 = q₁` and `K₁ = 𝔽_{E,X} ⊗ᴸ K`. -/
 theorem nonempty_cokernel_padicIntegersCenter_homology_iso
-    (hϖ : IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1) = Ideal.span {ϖ})
+    (hϖ : IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val) = Ideal.span {ϖ})
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) (q₀ q₁ : ℤ)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) (q₀ q₁ : ℤ)
     (hq : q₀ + 1 = q₁) (h₁ : IsZero ((DerivedCategory.homologyFunctor _ q₁).obj K)) :
     Nonempty (cokernel ((padicIntegersCenter X ℓ E ϖ).app
         ((DerivedCategory.homologyFunctor _ q₀).obj K)) ≅
@@ -56,9 +56,9 @@ theorem nonempty_cokernel_padicIntegersCenter_homology_iso
 /-- The kernel of `ϖ` on `Hᵠ¹ K` is a quotient of `Hᵠ⁰ K₁`, where `q₀ + 1 = q₁` and
 `K₁ = 𝔽_{E,X} ⊗ᴸ K`. -/
 theorem exists_epi_kernel_padicIntegersCenter_homology
-    (hϖ : IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1) = Ideal.span {ϖ})
+    (hϖ : IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val) = Ideal.span {ϖ})
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) (q₀ q₁ : ℤ)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) (q₀ q₁ : ℤ)
     (hq : q₀ + 1 = q₁) :
     ∃ f : (DerivedCategory.homologyFunctor _ q₀).obj
         ((Mod.comap (padicIntegersToResidueField X ℓ E)).mapDerivedCategory.obj
@@ -71,9 +71,9 @@ theorem exists_epi_kernel_padicIntegersCenter_homology
 
 /-- If `Hᵠ K₁ = 0`, then `ϖ` acts surjectively on `Hᵠ K`, where `K₁ = 𝔽_{E,X} ⊗ᴸ K`. -/
 theorem epi_padicIntegersCenter_homology_of_isZero
-    (hϖ : IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1) = Ideal.span {ϖ})
+    (hϖ : IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val) = Ideal.span {ϖ})
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) (q : ℤ)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) (q : ℤ)
     (hq : IsZero ((DerivedCategory.homologyFunctor _ q).obj
       ((Mod.comap (padicIntegersToResidueField X ℓ E)).mapDerivedCategory.obj
         ((Mod.extendScalars (padicIntegersToResidueField X ℓ E)).leftDerivedFunctor.obj K)))) :
@@ -84,9 +84,9 @@ theorem epi_padicIntegersCenter_homology_of_isZero
 
 /-- If `Hᵠ⁻¹ K₁ = 0`, then `ϖ` acts injectively on `Hᵠ K`, where `K₁ = 𝔽_{E,X} ⊗ᴸ K`. -/
 theorem mono_padicIntegersCenter_homology_of_isZero
-    (hϖ : IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1) = Ideal.span {ϖ})
+    (hϖ : IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val) = Ideal.span {ϖ})
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) (q : ℤ)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) (q : ℤ)
     (hq : IsZero ((DerivedCategory.homologyFunctor _ (q - 1)).obj
       ((Mod.comap (padicIntegersToResidueField X ℓ E)).mapDerivedCategory.obj
         ((Mod.extendScalars (padicIntegersToResidueField X ℓ E)).leftDerivedFunctor.obj K)))) :

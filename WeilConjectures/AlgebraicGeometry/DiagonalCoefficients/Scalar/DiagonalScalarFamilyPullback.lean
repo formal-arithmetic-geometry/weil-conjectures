@@ -613,20 +613,20 @@ theorem nonempty_pullbackCompatibility_integral (family : Family l Y) (family' :
       (spIntegralComparison (baseP g) l (bottomField l))
       (spIntegralComparison (baseW g) l (bottomField l)))
     (E : PadicAlgCl.FiniteIntermediateField l) :
-    Nonempty (PullbackCompatibility (Profinite.padicIntegersRingObj.{u} l E.1) g
+    Nonempty (PullbackCompatibility (Profinite.padicIntegersRingObj.{u} l E.val) g
       (fun X ↦ spIntegralTwist X l E) (family.integral E) (family'.integral E)
       (spIntegralComparison (baseP g) l E) (spIntegralComparison (baseW g) l E)) := by
   let : ∀ S : Scheme.{u}, PreservesFiniteLimits
       (Mod.extendScalars (coefficientMap (integralMap l E) S)) :=
     (integralScalarComparison_isIso l E g).choose
-  have hE : (⊥ : IntermediateField ℚ_[l] (PadicAlgCl l)) ≤ E.1 := bot_le
+  have hE : (⊥ : IntermediateField ℚ_[l] (PadicAlgCl l)) ≤ E.val := bot_le
   exact ⟨scalarPullbackCompatibility (integralMap l E) g zl
     (family.toIntegral E) (family'.toIntegral E)
-    (RationalP1.cartesianPullEndpoint (Profinite.padicIntegersRingObj.{u} l E.1) (baseP g)
+    (RationalP1.cartesianPullEndpoint (Profinite.padicIntegersRingObj.{u} l E.val) (baseP g)
       (spIntegralTwist (ProjectiveLine Y) l E)
       (spIntegralTwist (ProjectiveLine Y') l E) (spIntegralComparison (baseP g) l E)
       ((RationalP1.adicComparison l (baseP g)).integral_rational_cartesian E).1)
-    (RationalP1.cartesianPullEndpoint (Profinite.padicIntegersRingObj.{u} l E.1) (baseW g)
+    (RationalP1.cartesianPullEndpoint (Profinite.padicIntegersRingObj.{u} l E.val) (baseW g)
       (spIntegralTwist (diagonalSurface Y) l E)
       (spIntegralTwist (diagonalSurface Y') l E) (spIntegralComparison (baseW g) l E)
       ((RationalP1.adicComparison l (baseW g)).integral_rational_cartesian E).1)
@@ -637,10 +637,10 @@ theorem nonempty_pullbackCompatibility_integral (family : Family l Y) (family' :
 Tate twists compared by `RationalP1.adicComparison`. -/
 theorem nonempty_pullbackCompatibility_rational (family : Family l Y) (family' : Family l Y')
     (E : PadicAlgCl.FiniteIntermediateField l)
-    (hi : PullbackCompatibility (Profinite.padicIntegersRingObj.{u} l E.1) g
+    (hi : PullbackCompatibility (Profinite.padicIntegersRingObj.{u} l E.val) g
       (fun X ↦ spIntegralTwist X l E) (family.integral E) (family'.integral E)
       (spIntegralComparison (baseP g) l E) (spIntegralComparison (baseW g) l E)) :
-    Nonempty (PullbackCompatibility (Profinite.continuousMapRingObj.{u} E.1) g
+    Nonempty (PullbackCompatibility (Profinite.continuousMapRingObj.{u} E.val) g
       (fun X ↦ spRationalTwist X l E) (family.rational E) (family'.rational E)
       ((RationalP1.adicComparison l (baseP g)).rational E)
       ((RationalP1.adicComparison l (baseW g)).rational E)) := by
@@ -649,12 +649,12 @@ theorem nonempty_pullbackCompatibility_rational (family : Family l Y) (family' :
     fun S ↦ preservesFiniteLimits_extendScalars_padicIntegersToPadicSubfield l E S
   exact ⟨scalarPullbackCompatibility (padicIntegersRingObjToContinuousMapRingObj l E) g hi
     (family.toRational E) (family'.toRational E)
-    (RationalP1.cartesianPullEndpoint (Profinite.continuousMapRingObj.{u} E.1) (baseP g)
+    (RationalP1.cartesianPullEndpoint (Profinite.continuousMapRingObj.{u} E.val) (baseP g)
       (spRationalTwist (ProjectiveLine Y) l E)
       (spRationalTwist (ProjectiveLine Y') l E)
       ((RationalP1.adicComparison l (baseP g)).rational E)
       ((RationalP1.adicComparison l (baseP g)).integral_rational_cartesian E).2)
-    (RationalP1.cartesianPullEndpoint (Profinite.continuousMapRingObj.{u} E.1) (baseW g)
+    (RationalP1.cartesianPullEndpoint (Profinite.continuousMapRingObj.{u} E.val) (baseW g)
       (spRationalTwist (diagonalSurface Y) l E)
       (spRationalTwist (diagonalSurface Y') l E)
       ((RationalP1.adicComparison l (baseW g)).rational E)
@@ -665,7 +665,7 @@ theorem nonempty_pullbackCompatibility_rational (family : Family l Y) (family' :
 /-- A base-change compatibility of the `ℚ_ℓ`-members gives one of the `ℚ̄_ℓ`-members, with the
 Tate twists compared by `RationalP1.adicComparison`. -/
 theorem nonempty_pullbackCompatibility_closure (family : Family l Y) (family' : Family l Y')
-    (hr : PullbackCompatibility (Profinite.continuousMapRingObj.{u} (bottomField l).1) g
+    (hr : PullbackCompatibility (Profinite.continuousMapRingObj.{u} (bottomField l).val) g
       (fun X ↦ spRationalTwist X l (bottomField l)) (family.rational (bottomField l))
       (family'.rational (bottomField l))
       ((RationalP1.adicComparison l (baseP g)).rational (bottomField l))
@@ -714,11 +714,11 @@ theorem pullbackCompatibility_of_isDiagonalLimit
     {family : Family l Y} {family' : Family l Y'}
     (reference : Reference l Y δ family) (reference' : Reference l Y' δ' family') :
     (∀ E : PadicAlgCl.FiniteIntermediateField l,
-      Nonempty (PullbackCompatibility (Profinite.padicIntegersRingObj.{u} l E.1) g
+      Nonempty (PullbackCompatibility (Profinite.padicIntegersRingObj.{u} l E.val) g
         (fun X ↦ spIntegralTwist X l E) (family.integral E) (family'.integral E)
         (spIntegralComparison (baseP g) l E) (spIntegralComparison (baseW g) l E))) ∧
     (∀ E : PadicAlgCl.FiniteIntermediateField l,
-      Nonempty (PullbackCompatibility (Profinite.continuousMapRingObj.{u} E.1) g
+      Nonempty (PullbackCompatibility (Profinite.continuousMapRingObj.{u} E.val) g
         (fun X ↦ spRationalTwist X l E) (family.rational E) (family'.rational E)
         ((RationalP1.adicComparison l (baseP g)).rational E)
         ((RationalP1.adicComparison l (baseW g)).rational E))) ∧

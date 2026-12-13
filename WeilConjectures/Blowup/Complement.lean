@@ -37,15 +37,15 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 /-- The blow-up map is an isomorphism over any affine open on which the ideal is the unit
 ideal. -/
 lemma isIso_blowupMap_restrict_of_ideal_eq_top {U : X.affineOpens}
-    (h : I.ideal U = ⊤) : IsIso (I.blowupMap ∣_ U.1) := by
+    (h : I.ideal U = ⊤) : IsIso (I.blowupMap ∣_ U.val) := by
   have hiso : IsIso (I.blowupNatTrans.app U) := by
     rw [I.blowupNatTrans_app U]
     have := AffineBlowup.isIso_toSpec_of_eq_top h
     infer_instance
-  have e : Arrow.mk (I.blowupMap ∣_ U.1.ι.opensRange) ≅ Arrow.mk (I.blowupNatTrans.app U) :=
+  have e : Arrow.mk (I.blowupMap ∣_ U.val.ι.opensRange) ≅ Arrow.mk (I.blowupNatTrans.app U) :=
     morphismRestrictArrowIso I.blowupMap (I.blowupNatTrans.app U) (I.blowupι_blowupMap U)
       (by rw [Scheme.Opens.opensRange_ι]; exact I.blowupMap_preimage U)
-  have H : IsIso (I.blowupMap ∣_ U.1.ι.opensRange) := by
+  have H : IsIso (I.blowupMap ∣_ U.val.ι.opensRange) := by
     rw [← MorphismProperty.isomorphisms.iff,
       (MorphismProperty.isomorphisms Scheme).arrow_mk_iso_iff e,
       MorphismProperty.isomorphisms.iff]
@@ -59,22 +59,22 @@ theorem isIso_blowupMap_restrict {U : X.Opens}
     IsIso (I.blowupMap ∣_ U) := by
   rw [← MorphismProperty.isomorphisms.iff]
   refine IsZariskiLocalAtTarget.of_iSup_eq_top
-    (fun W : {W : X.affineOpens // W.1 ≤ U} ↦ U.ι ⁻¹ᵁ W.1.1) ?_ fun W ↦ ?_
-  · have hsup : (⨆ W : {W : X.affineOpens // W.1 ≤ U}, W.1.1) = U := by
-      refine le_antisymm (iSup_le fun W ↦ W.2) fun x hx ↦ ?_
+    (fun W : {W : X.affineOpens // W.val ≤ U} ↦ U.ι ⁻¹ᵁ W.val.val) ?_ fun W ↦ ?_
+  · have hsup : (⨆ W : {W : X.affineOpens // W.val ≤ U}, W.val.val) = U := by
+      refine le_antisymm (iSup_le fun W ↦ W.property) fun x hx ↦ ?_
       obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWU⟩ :=
-        X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+        X.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
       exact Opens.mem_iSup.mpr ⟨⟨⟨W, hW⟩, hWU⟩, hxW⟩
     rw [← Scheme.Hom.preimage_iSup, hsup, Scheme.Opens.ι_preimage_self]
-  · have him : U.ι ''ᵁ (U.ι ⁻¹ᵁ W.1.1) = W.1.1 := by
+  · have him : U.ι ''ᵁ (U.ι ⁻¹ᵁ W.val.val) = W.val.val := by
       rw [Scheme.Hom.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι]
-      exact inf_eq_right.mpr W.2
+      exact inf_eq_right.mpr W.property
     rw [(MorphismProperty.isomorphisms Scheme).arrow_mk_iso_iff
-        (morphismRestrictRestrict I.blowupMap U (U.ι ⁻¹ᵁ W.1.1) ≪≫
+        (morphismRestrictRestrict I.blowupMap U (U.ι ⁻¹ᵁ W.val.val) ≪≫
           morphismRestrictEq I.blowupMap him),
       MorphismProperty.isomorphisms.iff]
     exact I.isIso_blowupMap_restrict_of_ideal_eq_top
-      (I.ideal_eq_top_of_disjoint_support (hU.mono_left W.2))
+      (I.ideal_eq_top_of_disjoint_support (hU.mono_left W.property))
 
 /-- **The blow-up is an isomorphism away from the center**: the blow-up map is an
 isomorphism over the complement of the support of the ideal. -/

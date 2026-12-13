@@ -33,10 +33,10 @@ theorem exists_dimension_one_generalization_in_locallyPrincipal_support
     ∃ y' : Y, Specializes y' y ∧ y' ∈ J.support ∧
       ringKrullDim (Y.presheaf.stalk y') = 1 := by
   obtain ⟨U, hyU, ⟨d, hd⟩⟩ := hJ y
-  have hU : IsAffineOpen U.1 := U.2
+  have hU : IsAffineOpen U.val := U.property
   let p := hU.primeIdealOf ⟨y, hyU⟩
-  let : IsNoetherianRing Γ(Y, U.1) := IsLocallyNoetherian.component_noetherian U
-  let := TopCat.Presheaf.algebra_section_stalk Y.presheaf (⟨y, hyU⟩ : U.1)
+  let : IsNoetherianRing Γ(Y, U.val) := IsLocallyNoetherian.component_noetherian U
+  let := TopCat.Presheaf.algebra_section_stalk Y.presheaf (⟨y, hyU⟩ : U.val)
   let := hU.isLocalization_stalk ⟨y, hyU⟩
   have hdim : ringKrullDim (Y.presheaf.stalk y) = (p.asIdeal.height : WithBot ℕ∞) :=
     IsLocalization.AtPrime.ringKrullDim_eq_height p.asIdeal (Y.presheaf.stalk y)
@@ -47,7 +47,7 @@ theorem exists_dimension_one_generalization_in_locallyPrincipal_support
     have hz := (IdealSheafData.mem_support_iff_of_mem hyU).mp hy
     have heq : hU.fromSpec p = y := hU.fromSpec_primeIdealOf ⟨y, hyU⟩
     rw [← heq] at hz
-    change p ∈ hU.fromSpec ⁻¹' Y.zeroLocus (U := U.1) (J.ideal U : Set Γ(Y, U.1)) at hz
+    change p ∈ hU.fromSpec ⁻¹' Y.zeroLocus (U := U.val) (J.ideal U : Set Γ(Y, U.val)) at hz
     rw [hU.fromSpec_preimage_zeroLocus] at hz
     exact hz (by rw [hd]; exact Submodule.mem_span_singleton_self d)
   -- Reorder a longest chain so that its height-one prime contains the generator.
@@ -68,19 +68,19 @@ theorem exists_dimension_one_generalization_in_locallyPrincipal_support
   have hqp : q 1 ≤ p := by
     rw [← hlast, hqend]
     exact q.monotone (Fin.le_last _)
-  have hqU : hU.fromSpec (q 1) ∈ U.1 :=
+  have hqU : hU.fromSpec (q 1) ∈ U.val :=
     hU.range_fromSpec.subset (Set.mem_range_self (q 1))
   refine ⟨hU.fromSpec (q 1), ?_, ?_, ?_⟩
   · have heq : hU.fromSpec p = y := hU.fromSpec_primeIdealOf ⟨y, hyU⟩
     rw [← heq]
     exact ((PrimeSpectrum.le_iff_specializes _ _).mp hqp).map hU.fromSpec.continuous
   · apply (IdealSheafData.mem_support_iff_of_mem hqU).mpr
-    change q 1 ∈ hU.fromSpec ⁻¹' Y.zeroLocus (U := U.1) (J.ideal U : Set Γ(Y, U.1))
+    change q 1 ∈ hU.fromSpec ⁻¹' Y.zeroLocus (U := U.val) (J.ideal U : Set Γ(Y, U.val))
     rw [hU.fromSpec_preimage_zeroLocus]
     rw [hd, Ideal.submodule_span_eq]
     exact Ideal.span_le.mpr (Set.singleton_subset_iff.mpr hdq)
   · let := TopCat.Presheaf.algebra_section_stalk Y.presheaf
-      (⟨hU.fromSpec (q 1), hqU⟩ : U.1)
+      (⟨hU.fromSpec (q 1), hqU⟩ : U.val)
     let := hU.isLocalization_stalk' (q 1) hqU
     rw [IsLocalization.AtPrime.ringKrullDim_eq_height (q 1).asIdeal, hqone]
     rfl

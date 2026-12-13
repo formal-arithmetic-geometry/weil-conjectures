@@ -149,17 +149,17 @@ private abbrev AffineNhds (S : Scheme.{u}) (s : S) :=
   {V : S.Opens // IsAffineOpen V ∧ s ∈ V}
 
 private abbrev AffineNhdsWithin (S : Scheme.{u}) (s : S) (W : S.Opens) :=
-  {V : AffineNhds S s // V.1 ≤ W}
+  {V : AffineNhds S s // V.val ≤ W}
 
 private noncomputable def nhdsDiagram (S : Scheme.{u}) (s : S) : AffineNhds S s ⥤ Scheme.{u} :=
-  (show Monotone (fun V : AffineNhds S s ↦ V.1) from fun _ _ h ↦ h).functor ⋙
+  (show Monotone (fun V : AffineNhds S s ↦ V.val) from fun _ _ h ↦ h).functor ⋙
     S.restrictFunctor ⋙ Over.forget S
 
 private noncomputable def nhdsCone (S : Scheme.{u}) (s : S) : Cone (nhdsDiagram S s) where
   pt := Spec (S.presheaf.stalk s)
-  π.app V := V.1.fromSpecStalkOfMem s V.2.2
+  π.app V := V.val.fromSpecStalkOfMem s V.property.2
   π.naturality V T f := by
-    apply (cancel_mono T.1.ι).mp
+    apply (cancel_mono T.val.ι).mp
     simp [nhdsDiagram]
 
 private theorem nhdsCone_limit (S : Scheme.{u}) (s : S) :
@@ -167,7 +167,7 @@ private theorem nhdsCone_limit (S : Scheme.{u}) (s : S) :
   classical
   obtain ⟨_, _, _, _, _, _, _, _, _, h⟩ := S.fromSpecStalk_limit_affine_neighbourhoods s
   have hx (t : Cone (nhdsDiagram S s)) : ∃! g : t.pt ⟶ Spec (S.presheaf.stalk s),
-      ∀ V : AffineNhds S s, g ≫ V.1.fromSpecStalkOfMem s V.2.2 = t.π.app V := by
+      ∀ V : AffineNhds S s, g ≫ V.val.fromSpecStalkOfMem s V.property.2 = t.π.app V := by
     apply h t.pt (fun V ↦ t.π.app V)
     intro V T hTV
     exact t.w (homOfLE hTV)
@@ -178,7 +178,7 @@ private theorem nhdsCone_limit (S : Scheme.{u}) (s : S) :
 
 private def withinInclusion (S : Scheme.{u}) (s : S) (W : S.Opens) :
     AffineNhdsWithin S s W ⥤ AffineNhds S s :=
-  (show Monotone (fun V : AffineNhdsWithin S s W ↦ V.1) from fun _ _ h ↦ h).functor
+  (show Monotone (fun V : AffineNhdsWithin S s W ↦ V.val) from fun _ _ h ↦ h).functor
 
 private theorem within_cofiltered (S : Scheme.{u}) (s : S) (W : S.Opens) (hsW : s ∈ W) :
     IsCofiltered (AffineNhdsWithin S s W) := by
@@ -187,8 +187,9 @@ private theorem within_cofiltered (S : Scheme.{u}) (s : S) (W : S.Opens) (hsW : 
     exact ⟨⟨⟨V, hV, hsV⟩, hVW⟩⟩
   have : IsDirected (AffineNhdsWithin S s W) (· ≥ ·) := ⟨fun V T ↦ by
     obtain ⟨Z, hZ, hsZ, hZVT⟩ :=
-      exists_isAffineOpen_mem_and_subset (show s ∈ V.1.1 ⊓ T.1.1 from ⟨V.1.2.2, T.1.2.2⟩)
-    exact ⟨⟨⟨Z, hZ, hsZ⟩, (hZVT.trans inf_le_left).trans V.2⟩,
+      exists_isAffineOpen_mem_and_subset (show s ∈ V.val.val ⊓ T.val.val from ⟨V.val.property.2,
+          T.val.property.2⟩)
+    exact ⟨⟨⟨Z, hZ, hsZ⟩, (hZVT.trans inf_le_left).trans V.property⟩,
       hZVT.trans inf_le_left, hZVT.trans inf_le_right⟩⟩
   infer_instance
 
@@ -198,14 +199,14 @@ private theorem within_initial (S : Scheme.{u}) (s : S) (W : S.Opens) (hsW : s �
   exact Functor.initial_of_exists_of_isCofiltered _
     (fun V ↦ by
       obtain ⟨T, hT, hsT, hTVW⟩ :=
-        exists_isAffineOpen_mem_and_subset (show s ∈ V.1 ⊓ W from ⟨V.2.2, hsW⟩)
+        exists_isAffineOpen_mem_and_subset (show s ∈ V.val ⊓ W from ⟨V.property.2, hsW⟩)
       exact ⟨⟨⟨T, hT, hsT⟩, hTVW.trans inf_le_right⟩,
         ⟨homOfLE (hTVW.trans inf_le_left)⟩⟩)
     (fun {V T} f g ↦ ⟨T, 𝟙 T, Subsingleton.elim _ _⟩)
 
 private noncomputable def overlapDiagram {S C : Scheme.{u}} (c : C ⟶ S)
     (U W : S.Opens) (s : S) : AffineNhdsWithin S s W ⥤ Scheme.{u} :=
-  (show Monotone (fun V : AffineNhdsWithin S s W ↦ (c ⁻¹ᵁ U) ⊓ (c ⁻¹ᵁ V.1.1)) from
+  (show Monotone (fun V : AffineNhdsWithin S s W ↦ (c ⁻¹ᵁ U) ⊓ (c ⁻¹ᵁ V.val.val)) from
     fun _ _ h ↦ inf_le_inf_left _ (c.preimage_mono h)).functor ⋙
     C.restrictFunctor ⋙ Over.forget C
 
@@ -218,7 +219,7 @@ private noncomputable def overlapLeft {S C : Scheme.{u}} (c : C ⟶ S)
 private noncomputable def overlapRight {S C : Scheme.{u}} (c : C ⟶ S)
     (U W : S.Opens) (s : S) :
     overlapDiagram c U W s ⟶ (Functor.const _).obj (c ⁻¹ᵁ W).toScheme where
-  app V := C.homOfLE inf_le_right ≫ C.homOfLE (c.preimage_mono V.2)
+  app V := C.homOfLE inf_le_right ≫ C.homOfLE (c.preimage_mono V.property)
   naturality V T f := by simp [overlapDiagram]
 
 private noncomputable def localToOpen {S C : Scheme.{u}} (c : C ⟶ S)
@@ -236,9 +237,9 @@ private theorem localToOpen_ι {S C : Scheme.{u}} (c : C ⟶ S)
 private noncomputable def overlapProjection {S C : Scheme.{u}} (c : C ⟶ S)
     (U : S.Opens) (s : S) (V : AffineNhds S s) :
     Limits.pullback (c ⁻¹ᵁ U).ι (pullback.fst c (S.fromSpecStalk s)) ⟶
-      ((c ⁻¹ᵁ U) ⊓ (c ⁻¹ᵁ V.1)).toScheme :=
-  (isPullback_opens_inf (c ⁻¹ᵁ U) (c ⁻¹ᵁ V.1)).lift (pullback.fst _ _)
-    (pullback.snd _ _ ≫ localToOpen c s V.1 V.2.2)
+      ((c ⁻¹ᵁ U) ⊓ (c ⁻¹ᵁ V.val)).toScheme :=
+  (isPullback_opens_inf (c ⁻¹ᵁ U) (c ⁻¹ᵁ V.val)).lift (pullback.fst _ _)
+    (pullback.snd _ _ ≫ localToOpen c s V.val V.property.2)
     (by rw [Category.assoc, localToOpen_ι]; exact pullback.condition)
 
 private theorem overlapProjection_left {S C : Scheme.{u}} (c : C ⟶ S)
@@ -251,16 +252,16 @@ private theorem overlapProjection_right {S C : Scheme.{u}} (c : C ⟶ S)
     (U : S.Opens) (s : S) (V : AffineNhds S s) :
     overlapProjection c U s V ≫ C.homOfLE inf_le_right =
       pullback.snd (c ⁻¹ᵁ U).ι (pullback.fst c (S.fromSpecStalk s)) ≫
-        localToOpen c s V.1 V.2.2 :=
+        localToOpen c s V.val V.property.2 :=
   IsPullback.lift_snd ..
 
 private noncomputable def overlapCone {S C : Scheme.{u}} (c : C ⟶ S)
     (U W : S.Opens) (s : S) : Cone (overlapDiagram c U W s) where
   pt := Limits.pullback (c ⁻¹ᵁ U).ι (pullback.fst c (S.fromSpecStalk s))
-  π.app V := overlapProjection c U s V.1
+  π.app V := overlapProjection c U s V.val
   π.naturality V T f := by
     apply (cancel_mono (C.homOfLE (inf_le_left :
-      (c ⁻¹ᵁ U) ⊓ (c ⁻¹ᵁ T.1.1) ≤ c ⁻¹ᵁ U))).mp
+      (c ⁻¹ᵁ U) ⊓ (c ⁻¹ᵁ T.val.val) ≤ c ⁻¹ᵁ U))).mp
     simp [overlapDiagram, overlapProjection_left]
 
 private theorem overlapCone_left {S C : Scheme.{u}} (c : C ⟶ S)
@@ -278,32 +279,32 @@ private theorem overlapCone_right {S C : Scheme.{u}} (c : C ⟶ S)
       pullback.snd (c ⁻¹ᵁ U).ι (pullback.fst c (S.fromSpecStalk s)) ≫ l := by
   apply (cancel_mono (c ⁻¹ᵁ W).ι).mp
   simp only [overlapCone, overlapRight, Category.assoc, homOfLE_ι, hl]
-  change overlapProjection c U s V.1 ≫ ((c ⁻¹ᵁ U) ⊓ (c ⁻¹ᵁ V.1.1)).ι = _
-  rw [← homOfLE_ι C (inf_le_left : (c ⁻¹ᵁ U) ⊓ (c ⁻¹ᵁ V.1.1) ≤ c ⁻¹ᵁ U),
+  change overlapProjection c U s V.val ≫ ((c ⁻¹ᵁ U) ⊓ (c ⁻¹ᵁ V.val.val)).ι = _
+  rw [← homOfLE_ι C (inf_le_left : (c ⁻¹ᵁ U) ⊓ (c ⁻¹ᵁ V.val.val) ≤ c ⁻¹ᵁ U),
     ← Category.assoc, overlapProjection_left]
   exact pullback.condition
 
 private noncomputable def overlapToNhds {S C : Scheme.{u}} (c : C ⟶ S)
     (U W : S.Opens) (s : S) :
     overlapDiagram c U W s ⟶ withinInclusion S s W ⋙ nhdsDiagram S s where
-  app V := C.homOfLE inf_le_right ≫ c ∣_ V.1.1
+  app V := C.homOfLE inf_le_right ≫ c ∣_ V.val.val
   naturality V T f := by
-    apply (cancel_mono T.1.1.ι).mp
+    apply (cancel_mono T.val.val.ι).mp
     simp [overlapDiagram, withinInclusion, nhdsDiagram, Category.assoc]
 
 private theorem overlap_stage_square {S C : Scheme.{u}} (c : C ⟶ S)
     (U W : S.Opens) (s : S) (V : AffineNhdsWithin S s W) :
     IsPullback ((overlapLeft c U W s).app V) ((overlapToNhds c U W s).app V)
-      ((c ⁻¹ᵁ U).ι ≫ c) V.1.1.ι :=
-  (isPullback_opens_inf (c ⁻¹ᵁ U) (c ⁻¹ᵁ V.1.1)).paste_vert
-    (isPullback_morphismRestrict c V.1.1).flip
+      ((c ⁻¹ᵁ U).ι ≫ c) V.val.val.ι :=
+  (isPullback_opens_inf (c ⁻¹ᵁ U) (c ⁻¹ᵁ V.val.val)).paste_vert
+    (isPullback_morphismRestrict c V.val.val).flip
 
 private theorem overlapProjection_toNhds {S C : Scheme.{u}} (c : C ⟶ S)
     (U W : S.Opens) (s : S) (V : AffineNhdsWithin S s W) :
     (overlapCone c U W s).π.app V ≫ (overlapToNhds c U W s).app V =
       (pullback.snd (c ⁻¹ᵁ U).ι (pullback.fst c (S.fromSpecStalk s)) ≫
-        pullback.snd c (S.fromSpecStalk s)) ≫ V.1.1.fromSpecStalkOfMem s V.1.2.2 := by
-  change overlapProjection c U s V.1 ≫ (C.homOfLE inf_le_right ≫ c ∣_ V.1.1) = _
+        pullback.snd c (S.fromSpecStalk s)) ≫ V.val.val.fromSpecStalkOfMem s V.val.property.2 := by
+  change overlapProjection c U s V.val ≫ (C.homOfLE inf_le_right ≫ c ∣_ V.val.val) = _
   rw [← Category.assoc, overlapProjection_right, Category.assoc]
   simp only [localToOpen, IsPullback.lift_snd, Category.assoc]
 
@@ -328,14 +329,14 @@ private theorem overlapCone_limit {S C : Scheme.{u}} (c : C ⟶ S)
   rw [← overlapCone_left c U W s V] at H
   conv at H =>
     enter [4]
-    rw [← V.1.1.fromSpecStalkOfMem_ι s V.1.2.2]
+    rw [← V.val.val.fromSpecStalkOfMem_ι s V.val.property.2]
   exact H.of_right (overlapProjection_toNhds c U W s V) (overlap_stage_square c U W s V)
 
 private theorem overlap_transition_affine {S C : Scheme.{u}} (c : C ⟶ S)
     (U W : S.Opens) (s : S) {V T : AffineNhdsWithin S s W} (f : V ⟶ T) :
     IsAffineHom ((overlapDiagram c U W s).map f) := by
-  have : IsAffine V.1.1.toScheme := V.1.2.1
-  have : IsAffine T.1.1.toScheme := T.1.2.1
+  have : IsAffine V.val.val.toScheme := V.val.property.1
+  have : IsAffine T.val.val.toScheme := T.val.property.1
   have H := overlap_stage_square c U W s V
   have hleft : (overlapDiagram c U W s).map f ≫ (overlapLeft c U W s).app T =
       (overlapLeft c U W s).app V := by simp [overlapDiagram, overlapLeft]
@@ -343,7 +344,7 @@ private theorem overlap_transition_affine {S C : Scheme.{u}} (c : C ⟶ S)
   have H' := H.of_right ((overlapToNhds c U W s).naturality f)
     (overlap_stage_square c U W s T)
   exact MorphismProperty.of_isPullback (P := @IsAffineHom) H'.flip
-    (@isAffineHom_of_isAffine _ _ _ V.1.2.1 T.1.2.1)
+    (@isAffineHom_of_isAffine _ _ _ V.val.property.1 T.val.property.1)
 
 /-- Two existing models with a comparison on the local overlap become isomorphic
 on an open overlap after shrinking the second neighbourhood. -/
@@ -376,11 +377,11 @@ theorem FiniteEtale.exists_neighbourhood_comparison_of_stalk {S C : Scheme.{u}}
     fun f ↦ overlap_transition_affine c U W s f
   have : ∀ V : AffineNhdsWithin S s W, CompactSpace (D.obj V) := by
     intro V
-    change CompactSpace ((c ⁻¹ᵁ U) ⊓ (c ⁻¹ᵁ V.1.1)).toScheme
+    change CompactSpace ((c ⁻¹ᵁ U) ⊓ (c ⁻¹ᵁ V.val.val)).toScheme
     exact (isCompact_iff_compactSpace).mp (TopologicalSpace.NoetherianSpace.isCompact _)
   have : ∀ V : AffineNhdsWithin S s W, QuasiSeparatedSpace (D.obj V) := by
     intro V
-    change QuasiSeparatedSpace ((c ⁻¹ᵁ U) ⊓ (c ⁻¹ᵁ V.1.1)).toScheme
+    change QuasiSeparatedSpace ((c ⁻¹ᵁ U) ⊓ (c ⁻¹ᵁ V.val.val)).toScheme
     infer_instance
   obtain ⟨hd⟩ := overlapCone_limit c U W s hsW
   obtain ⟨e⟩ := e
@@ -389,8 +390,8 @@ theorem FiniteEtale.exists_neighbourhood_comparison_of_stalk {S C : Scheme.{u}}
   obtain ⟨V, ⟨t⟩⟩ := finiteEtale_stageIso D d hd (overlapLeft c U W s)
     (overlapRight c U W s) (pullback.fst _ _) (r ≫ l)
     (overlapCone_left c U W s) (overlapCone_right c U W s l hl) PA R E
-  exact ⟨V.1.1, V.2, V.1.2.2,
+  exact ⟨V.val.val, V.property, V.val.property.2,
     ⟨t ≪≫ finiteEtaleCompIso (C.homOfLE inf_le_right)
-      (C.homOfLE (c.preimage_mono V.2)) R⟩⟩
+      (C.homOfLE (c.preimage_mono V.property)) R⟩⟩
 
 end AlgebraicGeometry.Scheme

@@ -219,6 +219,32 @@ attribute [local irreducible] ObjectProperty.FullSubcategory.category
 set_option allowUnsafeReducibility true in
 attribute [local irreducible] GeneralAlgebraicallyClosedCoefficients.stageSystem
 
+private theorem commonAssociator_choice_eq (W : Scheme.{u})
+    [∀ w : W, Invertible (l : W.residueField w)]
+    (A B C : generalAlgebraicallyClosedConstructibleCategory l Ω W) :
+    (pullbackTensorCommonAssociator_existsUnique l Ω W A B C).exists.choose =
+      pullbackTensorCommonAssociator l Ω W A B C := by
+  unfold pullbackTensorCommonAssociator
+  rfl
+
+private theorem commonComparison_congr_right {X Y : Scheme.{u}} (f : X ⟶ Y)
+    [∀ x : X, Invertible (l : X.residueField x)]
+    [∀ y : Y, Invertible (l : Y.residueField y)]
+    (A B B' : generalAlgebraicallyClosedConstructibleCategory l Ω Y) (h : B = B') :
+    HEq (canonicalCommonStagePullbackTensor l Ω f A B).hom
+      (canonicalCommonStagePullbackTensor l Ω f A B').hom := by
+  subst B'
+  rfl
+
+private theorem commonComparison_congr_left {X Y : Scheme.{u}} (f : X ⟶ Y)
+    [∀ x : X, Invertible (l : X.residueField x)]
+    [∀ y : Y, Invertible (l : Y.residueField y)]
+    (A A' B : generalAlgebraicallyClosedConstructibleCategory l Ω Y) (h : A = A') :
+    HEq (canonicalCommonStagePullbackTensor l Ω f A B).hom
+      (canonicalCommonStagePullbackTensor l Ω f A' B).hom := by
+  subst A'
+  rfl
+
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- The normalized common-stage comparison is compatible with the associators. -/
@@ -333,15 +359,9 @@ theorem canonicalCommonStagePullbackTensor_associative_spec {X Y : Scheme.{u}}
     exact (cached_id_heq (hoF M)).trans (hid (PB M) hM)
   have hidP : HEq (𝟙 (F.obj P)) (ofHom (PB P) (PB P) L hP hP (𝟙 _)) := by
     exact (cached_id_heq (hoF P)).trans (hid (PB P) hP)
-  have haeq (W : Scheme.{u}) [∀ w : W, Invertible (l : W.residueField w)]
-      (A B C : generalAlgebraicallyClosedConstructibleCategory l Ω W) :
-      (pullbackTensorCommonAssociator_existsUnique l Ω W A B C).exists.choose =
-        pullbackTensorCommonAssociator l Ω W A B C := by
-    unfold pullbackTensorCommonAssociator
-    rfl
   have hα := (pullbackTensorCommonAssociator_existsUnique l Ω Y M N P).exists.choose_spec
     L hCL hCR
-  rw [haeq] at hα
+  rw [commonAssociator_choice_eq l Ω Y] at hα
   have hαmap := hmap hTYL hTYR hCL hCR _ _ hα
   have hμR := (canonicalCommonStagePullbackTensor_existsUnique l Ω f M (OY N P)).exists.choose_spec
     L hCR
@@ -349,18 +369,8 @@ theorem canonicalCommonStagePullbackTensor_associative_spec {X Y : Scheme.{u}}
     L hCL
   change HEq (canonicalCommonStagePullbackTensor l Ω f M (OY N P)).hom _ at hμR
   change HEq (canonicalCommonStagePullbackTensor l Ω f (OY M N) P).hom _ at hμL
-  have hcompR (A B B' : generalAlgebraicallyClosedConstructibleCategory l Ω Y)
-      (h : B = B') : HEq (canonicalCommonStagePullbackTensor l Ω f A B).hom
-        (canonicalCommonStagePullbackTensor l Ω f A B').hom := by
-    subst B'
-    rfl
-  have hcompL (A A' B : generalAlgebraicallyClosedConstructibleCategory l Ω Y)
-      (h : A = A') : HEq (canonicalCommonStagePullbackTensor l Ω f A B).hom
-        (canonicalCommonStagePullbackTensor l Ω f A' B).hom := by
-    subst A'
-    rfl
-  have hμR' := hcompR M _ _ (hoY N P)
-  have hμL' := hcompL _ _ P (hoY M N)
+  have hμR' := commonComparison_congr_right l Ω f M _ _ (hoY N P)
+  have hμL' := commonComparison_congr_left l Ω f _ _ P (hoY M N)
   have hμNP := (canonicalCommonStagePullbackTensor_existsUnique l Ω f N P).exists.choose_spec L hB
   have hμMN := (canonicalCommonStagePullbackTensor_existsUnique l Ω f M N).exists.choose_spec L hA
   change HEq (canonicalCommonStagePullbackTensor l Ω f N P).hom _ at hμNP
@@ -371,7 +381,7 @@ theorem canonicalCommonStagePullbackTensor_associative_spec {X Y : Scheme.{u}}
     hW hWL _ (𝟙 (F.obj P)) _ _ hμMN hidP
   have hαX := (pullbackTensorCommonAssociator_existsUnique l Ω X
     (PB M) (PB N) (PB P)).exists.choose_spec L hWL hZR
-  rw [haeq] at hαX
+  rw [commonAssociator_choice_eq l Ω X] at hαX
   have hacongr {A B C A' B' C' : generalAlgebraicallyClosedConstructibleCategory l Ω X}
       (ha : A = A') (hb : B = B') (hc : C = C') :
       HEq (pullbackTensorCommonAssociator l Ω X A B C).hom

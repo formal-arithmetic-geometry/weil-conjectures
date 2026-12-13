@@ -69,7 +69,7 @@ theorem brownRepresentabilityRightAdjoint
   let := hTD.1
   let := hTD.2
   let : HasCoproducts.{max w v₁ v₂} (ULiftHom.{max w v₁ v₂} C) :=
-    fun _ ↦ Adjunction.hasColimitsOfShape_of_equivalence eC.inverse
+    ⟨fun _ ↦ Adjunction.hasColimitsOfShape_of_equivalence eC.inverse⟩
   obtain ⟨ι, S, hS⟩ := (compactGenerationEquivalence eC hC).exists_compactGenerators
   let Fs := eC.inverse ⋙ F ⋙ eD.functor
   have : ∀ I : Type (max w v₁ v₂), PreservesColimitsOfShape (Discrete I) Fs := by

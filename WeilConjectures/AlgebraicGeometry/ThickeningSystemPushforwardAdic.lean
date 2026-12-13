@@ -71,8 +71,8 @@ private theorem power_inclusion_iso {X : Scheme.{v}} (J : X.IdealSheafData)
   have := power_inclusion_mono J n
   have := SheafOfModules.isQuasicoherent_unit (R := X.ringCatSheaf)
   have hr (U : X.affineOpens) :
-      Set.range ((Scheme.idealSheafPower J.toModulesι n).2.app U.1) =
-        Set.range ((J ^ n).toModulesι.app U.1) := by
+      Set.range ((Scheme.idealSheafPower J.toModulesι n).2.app U.val) =
+        Set.range ((J ^ n).toModulesι.app U.val) := by
     rw [(J ^ n).range_toModulesι_app]
     simp only [Scheme.IdealSheafData.ideal_pow, Pi.pow_apply]
     ext a

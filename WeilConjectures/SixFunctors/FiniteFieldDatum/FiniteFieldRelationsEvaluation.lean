@@ -205,9 +205,7 @@ theorem finite_field_relations_evaluation (D : WeilConjectures.FiniteFieldDatum.
     D.exponent_pos D.cardinality_eq D.k₀ D.card_base D.k m hm).choose_spec
   have hcard : Nat.card E = D.q ^ m := hspec.2.1
   have hι : E.subtype.comp ι = algebraMap D.k₀ D.k := hspec.2.2.2.2.2.2.choose_spec
-  have hqpos : 0 < D.q := by
-    rw [D.cardinality_eq]
-    exact pow_pos D.prime.pos _
+  have hqpos : 0 < D.q := by rw [D.cardinality_eq]; exact pow_pos D.prime.pos _
   have : Finite E := (Nat.card_pos_iff.mp (by rw [hcard]; exact pow_pos hqpos m)).2
   let _ : Fintype E := Fintype.ofFinite E
   have hc : Fintype.card E = D.q ^ m := by rwa [← Nat.card_eq_fintype_card]
@@ -340,22 +338,15 @@ theorem finite_field_relations_evaluation (D : WeilConjectures.FiniteFieldDatum.
         change MvPolynomial.eval₂Hom ι (tuple φ) (MvPolynomial.X i) = _
         exact htuple φ (MvPolynomial.X i) }
   refine ⟨e₁, e₂, points, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro f x
-    exact congrFun (he₁ f) x
-  · intro f x
-    exact congrFun (he₂ f) x
+  · exact fun f x ↦ congrFun (he₁ f) x
+  · exact fun f x ↦ congrFun (he₂ f) x
   · have heq : e₁.toRingHom.comp (Ideal.Quotient.mk J) = v.toRingHom :=
       RingHom.ext he₁
     have hmap' : Ideal.map (e₁.toRingHom.comp (Ideal.Quotient.mk J)) A = Ideal.pi L := by
       rw [heq]
       exact hmap
     simpa [A, J, Ideal.map_map] using hmap'
-  · intro x
-    constructor
-    · intro hx
-      exact hbot x hx
-    · intro hx
-      exact htop x hx
+  · exact fun x ↦ ⟨hbot x, htop x⟩
   · exact Set.toFinite S
   · intro x f
     have ht : tuple (points x) = x.val := by

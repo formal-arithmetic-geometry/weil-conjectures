@@ -80,7 +80,7 @@ theorem coherent_local_free_ideal_lattice
   have : F.IsQuasicoherent :=
     ((isCoherent_iff_isQuasicoherent_and_isFiniteType X F).mp hF).1
   let K : X.IdealSheafData := IdealSheafData.vanishingIdeal
-    ⟨(U : Set X)ᶜ, U.2.isClosed_compl⟩
+    ⟨(U : Set X)ᶜ, U.is_open'.isClosed_compl⟩
   have hK : (K.support : Set X) = (U : Set X)ᶜ := by simp [K]
   let : MonoidalCategory X.Modules := SheafOfModules.monoidalCategory X.sheaf
   obtain ⟨n, β, hβ⟩ := coherent_open_map_tensor_extension K H F hH U hK φ

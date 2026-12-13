@@ -258,6 +258,20 @@ private theorem finiteModels_zero
   exact finiteModels_of_lisse_stalks X A F (locallyConstant_of_isZero X A F hF)
     (fun Ω _ _ x ↦ finite_stalk_of_isZero X A F hF x)
 
+private lemma isConstructible_range_stratification_immersion {W : Scheme.{u}} (Z : Stratification W)
+    (k : Fin Z.n) : Topology.IsConstructible (Set.range (Z.immersion k).base) := by
+  rw [Z.range_immersion k]
+  exact Z.isConstructible_stratum k
+
+private lemma iUnion_range_stratification_immersion {W : Scheme.{u}} (Z : Stratification W) :
+    (⋃ k : Fin Z.n, Set.range (Z.immersion k).base) = Set.univ := by
+  simpa only [Z.range_immersion] using Z.iUnion_stratum_eq_univ
+
+private lemma pairwise_disjoint_range_stratification_immersion {W : Scheme.{u}}
+    (Z : Stratification W) : Pairwise (fun k t : Fin Z.n ↦
+      Disjoint (Set.range (Z.immersion k).base) (Set.range (Z.immersion t).base)) := by
+  simpa only [Z.range_immersion] using Z.pairwise_disjoint_stratum
+
 /-- A finite open--closed tree simultaneously makes the residue cohomology of two
 integral constructible complexes finite lisse. The assertion is stable on qcqs
 weakly etale objects of each leaf, with ordinary uncompleted pullback throughout. -/
@@ -342,16 +356,12 @@ theorem constructible_residue_tree
     · exact (hN 0).1.2 q
     · exact (hM 0).1.2 q
   have hzero (c : Bool) (q : ℤ) (hq : q < a ∨ b < q) : IsZero (H c q) := by
+    have : a ≤ aM ∧ a ≤ aN ∧ bM ≤ b ∧ bN ≤ b :=
+      ⟨min_le_left _ _, min_le_right _ _, le_max_left _ _, le_max_right _ _⟩
     by_contra hn
     cases c
-    · have hq' := (hN 0).2 hn
-      dsimp only [a, b] at hq
-      rcases hq with hq | hq <;> have := min_le_right aM aN <;>
-        have := le_max_right bM bN <;> obtain ⟨_, _⟩ := hq' <;> omega
-    · have hq' := (hM 0).2 hn
-      dsimp only [a, b] at hq
-      rcases hq with hq | hq <;> have := min_le_left aM aN <;>
-        have := le_max_left bM bN <;> obtain ⟨_, _⟩ := hq' <;> omega
+    · obtain ⟨_, _⟩ := (hN 0).2 hn; omega
+    · obtain ⟨_, _⟩ := (hM 0).2 hn; omega
   let J := Bool × ↥(Finset.Icc a b)
   have hstrat (j : J) : ∃ Z : Stratification W, 0 < Z.n ∧
       ∀ k : Fin Z.n,
@@ -386,25 +396,16 @@ theorem constructible_residue_tree
       Topology.IsConstructible (Set.range (s' p k).base) := by
     cases p with
     | inl c => exact _hc c k
-    | inr j =>
-      change Topology.IsConstructible (Set.range ((Z j).immersion k).base)
-      rw [(Z j).range_immersion k]
-      exact (Z j).isConstructible_stratum k
+    | inr j => exact isConstructible_range_stratification_immersion (Z j) k
   have hcover' (p : P) : (⋃ k, Set.range (s' p k).base) = Set.univ := by
     cases p with
     | inl c => exact _hcover c
-    | inr j =>
-      change (⋃ k : Fin (Z j).n, Set.range ((Z j).immersion k).base) = Set.univ
-      simpa only [(Z j).range_immersion] using (Z j).iUnion_stratum_eq_univ
+    | inr j => exact iUnion_range_stratification_immersion (Z j)
   have hdisjoint' (p : P) : Pairwise (fun k t : Fin (n' p) ↦
       Disjoint (Set.range (s' p k).base) (Set.range (s' p t).base)) := by
     cases p with
     | inl c => exact _hdisjoint c
-    | inr j =>
-      change Pairwise (fun k t : Fin (Z j).n ↦
-        Disjoint (Set.range ((Z j).immersion k).base)
-          (Set.range ((Z j).immersion t).base))
-      simpa only [(Z j).range_immersion] using (Z j).pairwise_disjoint_stratum
+    | inr j => exact pairwise_disjoint_range_stratification_immersion (Z j)
   let e : Fin (Fintype.card P) ≃ P := (Fintype.equivFin P).symm
   obtain ⟨O, Q, C, o, c, q, z, _, _, _, _, _, _, _, _, _,
       d, T, toW, root, parent, left, right, leftEdge, rightEdge, leaf,
@@ -436,15 +437,15 @@ theorem constructible_residue_tree
       rcases hL with rfl | rfl
       · exact hMc
       · exact hNc
+    have hzL (t : ℤ) (ht : t < a ∨ b < t) : IsZero ((DerivedCategory.homologyFunctor _ t).obj
+        ((scalarReductionDerivedExtension l E W 0).obj L)) := by
+      rcases hL with rfl | rfl
+      · exact hzero true t ht
+      · exact hzero false t ht
     refine ⟨complete, a, b, hab, ?_, ?_⟩
     · intro t ht
       obtain ⟨β⟩ := ordinaryIntegralReductionHomology l E (r ≫ toW v) L 0 t
-      have hz : IsZero ((DerivedCategory.homologyFunctor _ t).obj
-          ((scalarReductionDerivedExtension l E W 0).obj L)) := by
-        rcases hL with rfl | rfl
-        · exact hzero true t ht
-        · exact hzero false t ht
-      exact ((proEtaleConstantModulePullbackFunctor (r ≫ toW v) A).map_isZero hz).of_iso β
+      exact ((proEtaleConstantModulePullbackFunctor (r ≫ toW v) A).map_isZero (hzL t ht)).of_iso β
     · intro t
       obtain ⟨β⟩ := ordinaryIntegralReductionHomology l E (r ≫ toW v) L 0 t
       apply finiteModels_iso Y A β.symm
@@ -461,8 +462,7 @@ theorem constructible_residue_tree
         have hfin := finiteModels_pull (r ≫ f) A _ (hmodels j k)
         obtain ⟨α, _⟩ := proEtaleConstantRingModulePullbackComposition
           (r ≫ f) ((Z j).immersion k) A
-        have heq : (r ≫ f) ≫ (Z j).immersion k = r ≫ toW v := by
-          rw [Category.assoc, hf]
+        have heq : (r ≫ f) ≫ (Z j).immersion k = r ≫ toW v := by rw [Category.assoc, hf]
         let γ : proEtaleConstantModulePullback (r ≫ toW v) A (H c t) ≅
             proEtaleConstantModulePullback (r ≫ f) A
               (proEtaleConstantModulePullback ((Z j).immersion k) A (H c t)) :=
@@ -470,15 +470,8 @@ theorem constructible_residue_tree
             ≪≫ α.app (H c t)
         rw [hLc]
         exact finiteModels_iso Y A γ.symm hfin
-      · have hout : t < a ∨ b < t := by
-          simp only [Finset.mem_Icc, not_and_or, not_le] at ht
-          exact ht
-        have hz : IsZero ((DerivedCategory.homologyFunctor _ t).obj
-            ((scalarReductionDerivedExtension l E W 0).obj L)) := by
-          rcases hL with rfl | rfl
-          · exact hzero true t hout
-          · exact hzero false t hout
+      · have hout : t < a ∨ b < t := by simpa only [Finset.mem_Icc, not_and_or, not_le] using ht
         exact finiteModels_zero Y A _
-          ((proEtaleConstantModulePullbackFunctor (r ≫ toW v) A).map_isZero hz)
+          ((proEtaleConstantModulePullbackFunctor (r ≫ toW v) A).map_isZero (hzL t hout))
 
 end WeilConjectures

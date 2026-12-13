@@ -224,17 +224,17 @@ theorem PadicIntegersRingObj.graphStalkMap_unit_eq_id {m : ℕ} (hm : 1 ≤ m) (
     (hx : x ≫ frobeniusIterate Φ m = x) :
     PadicIntegersRingObj.graphStalkMap (𝟙_ _) (frobeniusIterate Φ m)
       (frobeniusCoefficientIterate (ℓ := ℓ) (Functor.Monoidal.εIso
-        (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ Φ)).inv m)
+        (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ Φ)).inv m)
       x hx = 𝟙 _ := by
   rw [PadicIntegersRingObj.graphStalkMap, frobeniusCoefficientIterate_eq_of_comp ℓ
     (fun a ↦ (Functor.Monoidal.εIso
-      (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ a)).inv)
+      (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ a)).inv)
     (fun a b ↦ by
       convert PadicIntegersRingObj.boundedConstructibleUpperStarComp_hom_app_unit ℓ E a b using 2)
     hm]
   exact eqToHom_comp_upperStarComp_hom_app_comp_map_eq_id ℓ hx
     (fun y ↦ (Functor.Monoidal.εIso
-      (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ y)).inv) _
+      (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ y)).inv) _
     (by convert PadicIntegersRingObj.boundedConstructibleUpperStarComp_hom_app_unit ℓ E x _ using 2)
 
 /-- **Point counting with coefficients in `𝒪_E`**: for the constant sheaf `𝒪_{E,X}` with its
@@ -245,25 +245,26 @@ tr_{𝒪_E}(Frob_{X,𝒪_E}^m | RΓ_c(X, 𝒪_E)) = #X₀(𝔽_{q^m}) · 1.
 theorem PadicIntegersRingObj.trace_pow_compactFrobenius_unit_eq_natCard [IsAlgClosed k]
     (hΦ : IsModelFrobenius Φ f₀ p) [IsProper Φ.left] {m : ℕ} (hm : 1 ≤ m)
     [Finite (FixedPoint Φ m)]
-    [HasRightDual ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 (toPoint X)).obj
+    [HasRightDual ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val (toPoint X)).obj
       (𝟙_ _))]
     [∀ x : RationalPoint X, HasRightDual
-      ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ x).obj (𝟙_ _))] :
-    trace (End.of ((PadicIntegersRingObj.compactPullback ℓ E.1 Φ).app (𝟙_ _) ≫
-        (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 (toPoint X)).map
+      ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ x).obj (𝟙_ _))] :
+    trace (End.of ((PadicIntegersRingObj.compactPullback ℓ E.val Φ).app (𝟙_ _) ≫
+        (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val (toPoint X)).map
           (Functor.Monoidal.εIso
-            (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ Φ)).inv) ^
+            (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ Φ)).inv) ^
           m).asHom =
       Nat.card (FixedPoint Φ m) • 𝟙 _ := by
   let := Fintype.ofFinite (FixedPoint Φ m)
   calc _ = _ := PadicIntegersRingObj.trace_pow_compactFrobenius_eq_sum ℓ E hΦ (𝟙_ _)
         (Functor.Monoidal.εIso
-          (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ Φ)).symm hm
-    _ = ∑ _x : FixedPoint Φ m, 𝟙 (𝟙_ (Dᵇc((point k).left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)) :=
+          (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ Φ)).symm hm
+    _ = ∑ _x : FixedPoint Φ m, 𝟙 (𝟙_ (Dᵇc((point k).left)⟦Profinite.padicIntegersRingObj ℓ
+        E.val⟧)) :=
       Finset.sum_congr rfl fun x _ ↦ by
         convert trace_eq_id_of_eq_id (Functor.Monoidal.εIso
-          (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ x.1)).symm
-          (PadicIntegersRingObj.graphStalkMap_unit_eq_id ℓ E hm x.1 x.2) using 3
+          (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ x.val)).symm
+          (PadicIntegersRingObj.graphStalkMap_unit_eq_id ℓ E hm x.val x.property) using 3
         simp only [Iso.symm_hom]
     _ = Nat.card (FixedPoint Φ m) • 𝟙 _ := by
       simp only [Finset.sum_const, Finset.card_univ, Nat.card_eq_fintype_card]
@@ -273,18 +274,18 @@ theorem ContinuousMapRingObj.graphStalkMap_unit_eq_id {m : ℕ} (hm : 1 ≤ m) (
     (hx : x ≫ frobeniusIterate Φ m = x) :
     ContinuousMapRingObj.graphStalkMap ℓ E (𝟙_ _) (frobeniusIterate Φ m)
       (frobeniusCoefficientIterate (ℓ := ℓ) (Functor.Monoidal.εIso
-        (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ Φ)).inv m)
+        (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.val) ℓ Φ)).inv m)
       x hx = 𝟙 _ := by
   have hi := frobeniusCoefficientIterate_eq_of_comp ℓ (Φ := Φ)
     (fun a ↦ (Functor.Monoidal.εIso
-      (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ a)).inv)
+      (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.val) ℓ a)).inv)
     (fun a b ↦ by
       convert ContinuousMapRingObj.boundedConstructibleUpperStarComp_hom_app_unit ℓ E a b using 2)
     hm
   have h₀ := eqToHom_comp_upperStarComp_hom_app_comp_map_eq_id ℓ hx
     (fun y ↦ (Functor.Monoidal.εIso
-      (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ y)).inv)
-    ((Functor.Monoidal.εIso (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ
+      (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.val) ℓ y)).inv)
+    ((Functor.Monoidal.εIso (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.val) ℓ
       (frobeniusIterate Φ m))).inv)
     (by convert ContinuousMapRingObj.boundedConstructibleUpperStarComp_hom_app_unit ℓ E x _ using 2)
   rw [ContinuousMapRingObj.graphStalkMap]
@@ -302,22 +303,22 @@ theorem ContinuousMapRingObj.trace_pow_compactFrobenius_unit_eq_natCard [IsAlgCl
     [HasRightDual ((ContinuousMapRingObj.boundedConstructibleLowerShriek ℓ E (toPoint X)).obj
       (𝟙_ _))]
     [∀ x : RationalPoint X, HasRightDual
-      ((boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ x).obj (𝟙_ _))] :
+      ((boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.val) ℓ x).obj (𝟙_ _))] :
     trace (End.of ((ContinuousMapRingObj.compactPullback ℓ E Φ).app (𝟙_ _) ≫
         (ContinuousMapRingObj.boundedConstructibleLowerShriek ℓ E (toPoint X)).map
           (Functor.Monoidal.εIso
-            (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ Φ)).inv) ^
+            (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.val) ℓ Φ)).inv) ^
           m).asHom =
       Nat.card (FixedPoint Φ m) • 𝟙 _ := by
   let := Fintype.ofFinite (FixedPoint Φ m)
   calc _ = _ := ContinuousMapRingObj.trace_pow_compactFrobenius_eq_sum ℓ E hΦ (𝟙_ _)
         (Functor.Monoidal.εIso
-          (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ Φ)).symm hm
-    _ = ∑ _x : FixedPoint Φ m, 𝟙 (𝟙_ (Dᵇc((point k).left)⟦Profinite.continuousMapRingObj E.1⟧)) :=
+          (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.val) ℓ Φ)).symm hm
+    _ = ∑ _x : FixedPoint Φ m, 𝟙 (𝟙_ (Dᵇc((point k).left)⟦Profinite.continuousMapRingObj E.val⟧)) :=
       Finset.sum_congr rfl fun x _ ↦ by
         convert trace_eq_id_of_eq_id (Functor.Monoidal.εIso
-          (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ x.1)).symm
-          (ContinuousMapRingObj.graphStalkMap_unit_eq_id ℓ E hm x.1 x.2) using 3
+          (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.val) ℓ x.val)).symm
+          (ContinuousMapRingObj.graphStalkMap_unit_eq_id ℓ E hm x.val x.property) using 3
         simp only [Iso.symm_hom]
     _ = Nat.card (FixedPoint Φ m) • 𝟙 _ := by
       simp only [Finset.sum_const, Finset.card_univ, Nat.card_eq_fintype_card]
@@ -363,8 +364,8 @@ theorem trace_pow_compactFrobenius_unit_eq_natCard [IsAlgClosed k]
     _ = _ := trace_frobeniusCompactOperator_eq_sum ℓ hΦ (𝟙_ _) _ hm
     _ = ∑ _x : FixedPoint Φ m, 𝟙 (𝟙_ (Dᵇc((point k).left)⟦Profinite.padicAlgClRingObj ℓ⟧)) :=
       Finset.sum_congr rfl fun x _ ↦ trace_eq_id_of_eq_id (Functor.Monoidal.εIso
-        (boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ x.1)).symm
-        (Correspondence.graphStalkMap_unit_eq_id ℓ hm x.1 x.2)
+        (boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ x.val)).symm
+        (Correspondence.graphStalkMap_unit_eq_id ℓ hm x.val x.property)
     _ = Nat.card (FixedPoint Φ m) • 𝟙 _ := by
       simp only [Finset.sum_const, Finset.card_univ, Nat.card_eq_fintype_card]
 

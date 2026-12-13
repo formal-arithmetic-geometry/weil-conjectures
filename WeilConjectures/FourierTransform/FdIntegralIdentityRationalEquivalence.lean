@@ -684,6 +684,19 @@ attribute [local irreducible] integralEquivalence integralEquivalenceAux
 
 set_option backward.isDefEq.respectTransparency true
 set_option backward.isDefEq.respectTransparency.types true
+
+private theorem pbcStageLocalization_isTriangulated (l : ℕ) [Fact l.Prime]
+    (Ω : Type w) [Field Ω] [Algebra ℚ_[l] Ω] [IsAlgClosure ℚ_[l] Ω]
+    (T : Scheme.{u}) [IsNoetherian T]
+    [Fact (∃ n : ℕ, topologicalKrullDim T ≤ n)]
+    [Fact (∀ t : T, IsUnit (l : T.presheaf.stalk t))]
+    (E : Padic.FiniteCoefficientFields l Ω) :
+    (pbcStageLocalization l Ω T E).IsTriangulated := by
+  constructor
+  intro Δ hΔ
+  exact (qbarStagePretriangulated_exists l Ω T E).exists.choose_spec _ |>.mpr
+    ⟨Δ, hΔ, ⟨Iso.refl _⟩⟩
+
 /-- The common integral identity induces inverse exact linear equivalences on the
 integral categories and their raw rationalizations, with the prescribed finite reductions.
 -/
@@ -807,11 +820,7 @@ theorem fdIntegralIdentityRationalEquivalence
     IsLocalization.Away.algebraMap_isUnit t
   let J : sfRationalConstructibleCategory l F T ≌ pbcStageCategory l Ω T E :=
     localizedEquivalence t b φ I hu hv hF hG
-  have hpbc : (pbcStageLocalization l Ω T E).IsTriangulated := by
-    constructor
-    intro Δ hΔ
-    exact (qbarStagePretriangulated_exists l Ω T E).exists.choose_spec _ |>.mpr
-      ⟨Δ, hΔ, ⟨Iso.refl _⟩⟩
+  have hpbc := pbcStageLocalization_isTriangulated l Ω T E
   have hdist := (sfRationalTriangulationDatum l F T).choose_spec.choose_spec.2
     |>.choose_spec.choose_spec.2.choose_spec.2.2
   obtain ⟨sj, hj, hjshift⟩ := localizedExact

@@ -46,7 +46,7 @@ private theorem rightKanExtension_precomp
   let : ReflectsLimit (Functor.empty.{0} _) G :=
     (CategoryTheory.Functor.reflectsLimits_of_isEquivalence G).reflectsLimitsOfShape.reflectsLimit
   have h := (IsTerminal.isTerminalIffObj G
-    (CategoryTheory.Functor.RightExtension.mk K ε)).1
+    (CategoryTheory.Functor.RightExtension.mk K ε)).toFun
       (K.isUniversalOfIsRightKanExtension ε)
   refine ⟨⟨IsTerminal.ofIso h (CostructuredArrow.isoMk (Iso.refl _) ?_)⟩⟩
   ext X
@@ -81,7 +81,7 @@ private theorem rightKanExtension_postcomp
   let : ReflectsLimit (Functor.empty.{0} _) G :=
     (CategoryTheory.Functor.reflectsLimits_of_isEquivalence G).reflectsLimitsOfShape.reflectsLimit
   have h := (IsTerminal.isTerminalIffObj G
-    (CategoryTheory.Functor.RightExtension.mk K ε)).1
+    (CategoryTheory.Functor.RightExtension.mk K ε)).toFun
       (K.isUniversalOfIsRightKanExtension ε)
   exact ⟨⟨IsTerminal.ofIso h
     (CategoryTheory.Functor.RightExtension.postcompose₂ObjMkIso e.functor ε)⟩⟩
@@ -98,7 +98,7 @@ private theorem rightKanExtension_iso1
   let : ReflectsLimit (Functor.empty.{0} _) G :=
     (CategoryTheory.Functor.reflectsLimits_of_isEquivalence G).reflectsLimitsOfShape.reflectsLimit
   have h := (IsTerminal.isTerminalIffObj G
-    (CategoryTheory.Functor.RightExtension.mk K ε)).1
+    (CategoryTheory.Functor.RightExtension.mk K ε)).toFun
       (K.isUniversalOfIsRightKanExtension ε)
   refine ⟨⟨IsTerminal.ofIso h (CostructuredArrow.isoMk (Iso.refl _) ?_)⟩⟩
   ext X
@@ -125,7 +125,7 @@ private theorem leftKanExtension_precomp
     (CategoryTheory.Functor.reflectsColimits_of_isEquivalence G).reflectsColimitsOfShape
       |>.reflectsColimit
   have h := (IsInitial.isInitialIffObj G
-    (CategoryTheory.Functor.LeftExtension.mk K ε)).1
+    (CategoryTheory.Functor.LeftExtension.mk K ε)).toFun
       (K.isUniversalOfIsLeftKanExtension ε)
   refine ⟨⟨IsInitial.ofIso h (StructuredArrow.isoMk (Iso.refl _) ?_)⟩⟩
   ext X
@@ -161,7 +161,7 @@ private theorem leftKanExtension_postcomp
     (CategoryTheory.Functor.reflectsColimits_of_isEquivalence G).reflectsColimitsOfShape
       |>.reflectsColimit
   have h := (IsInitial.isInitialIffObj G
-    (CategoryTheory.Functor.LeftExtension.mk K ε)).1
+    (CategoryTheory.Functor.LeftExtension.mk K ε)).toFun
       (K.isUniversalOfIsLeftKanExtension ε)
   exact ⟨⟨IsInitial.ofIso h
     (CategoryTheory.Functor.LeftExtension.postcompose₂ObjMkIso e.functor ε)⟩⟩
@@ -179,7 +179,7 @@ private theorem leftKanExtension_iso1
     (CategoryTheory.Functor.reflectsColimits_of_isEquivalence G).reflectsColimitsOfShape
       |>.reflectsColimit
   have h := (IsInitial.isInitialIffObj G
-    (CategoryTheory.Functor.LeftExtension.mk K ε)).1
+    (CategoryTheory.Functor.LeftExtension.mk K ε)).toFun
       (K.isUniversalOfIsLeftKanExtension ε)
   refine ⟨⟨IsInitial.ofIso h (StructuredArrow.isoMk (Iso.refl _) ?_)⟩⟩
   ext X

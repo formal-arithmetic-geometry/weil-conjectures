@@ -226,7 +226,7 @@ theorem artinSchreier_centralizer :
     have hpre (s : Set (ZMod p)) : b₀ ⁻¹' s = π '' ((fun y ↦ (c y).down) ⁻¹' s) := by
       ext x
       obtain ⟨y, rfl⟩ := hsurj x
-      refine ⟨fun hx ↦ ⟨y, by simpa [← hb₀] using hx, rfl⟩, ?_⟩
+      refine ⟨fun hx ↦ ⟨y, show (c y).down ∈ s by rw [← hb₀]; exact hx, rfl⟩, ?_⟩
       rintro ⟨y', hy', hyy'⟩
       simp only [Set.mem_preimage] at hy' ⊢
       rwa [← hyy', hb₀]

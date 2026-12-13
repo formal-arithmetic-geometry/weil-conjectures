@@ -55,7 +55,7 @@ private theorem cocone_hom_ext {A : Type*} [Category* A] [Abelian A]
   apply HomologicalComplex.hom_ext
   intro i
   let inc := (CochainComplex.mappingCocone.inl phi).v i i (by omega)
-  let inc' := (CochainComplex.mappingCocone.inr phi).1.v (i - 1) i (by omega)
+  let inc' := (CochainComplex.mappingCocone.inr phi).val.v (i - 1) i (by omega)
   let fst := (CochainComplex.mappingCocone.fst phi).f i
   let snd := (CochainComplex.mappingCocone.snd phi).v i (i - 1) (by omega)
   have hi : fst ≫ inc + snd ≫ inc' = 𝟙 _ :=

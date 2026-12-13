@@ -151,8 +151,8 @@ noncomputable def mulIdeal (U : X.Opens) (V : Y.Opens) :
 
 lemma mulIdeal_tmul (U : X.Opens) (V : Y.Opens) (a : idealSub (K := K) I U)
     (b : idealSub (K := K) I' V) :
-    mulIdeal I I' U V (a ⊗ₜ b) = (prodFst K X Y).appLE U (prodOpen K X Y U V) inf_le_left a.1 *
-      (prodSnd K X Y).appLE V (prodOpen K X Y U V) inf_le_right b.1 :=
+    mulIdeal I I' U V (a ⊗ₜ b) = (prodFst K X Y).appLE U (prodOpen K X Y U V) inf_le_left a.val *
+      (prodSnd K X Y).appLE V (prodOpen K X Y U V) inf_le_right b.val :=
   rfl
 
 lemma injective_mulIdeal {U : X.Opens} {V : Y.Opens} (hU : IsAffineOpen U)
@@ -184,8 +184,8 @@ lemma range_mulIdeal {U : X.Opens} {V : Y.Opens} (hU : IsAffineOpen U) (hV : IsA
     | add x y hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
     | tmul a b =>
       rw [mulIdeal_tmul]
-      exact ⟨Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ a.2),
-        Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ b.2)⟩
+      exact ⟨Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ a.property),
+        Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ b.property)⟩
   · intro hc
     exact Algebra.TensorProduct.exists_map_subtype_eq_of_mem_map_inf_map (fstAlgHom U V)
       (sndAlgHom U V) (bijective_mulAlgHom hU hV) _ _ hc
@@ -194,22 +194,22 @@ lemma range_mulIdeal {U : X.Opens} {V : Y.Opens} (hU : IsAffineOpen U) (hV : IsA
 noncomputable def resIdeal {Z : Scheme.{u}} [Z.Over (Spec (.of K))] (I : Z.IdealSheafData)
     {U U' : Z.Opens} (h : U' ≤ U) :
     idealSub (K := K) I U →ₗ[Γ(Spec (.of K), ⊤)] idealSub (K := K) I U' where
-  toFun a := ⟨Z.presheaf.map (homOfLE h).op a.1, by
-    have := a.2
-    change a.1 ∈ I.idealOfOpens U at this
+  toFun a := ⟨Z.presheaf.map (homOfLE h).op a.val, by
+    have := a.property
+    change a.val ∈ I.idealOfOpens U at this
     change _ ∈ I.idealOfOpens U'
     rw [mem_idealOfOpens_iff] at this ⊢
     rw [← CommRingCat.comp_apply, I.subschemeι.naturality, CommRingCat.comp_apply, this, map_zero]⟩
   map_add' a b := Subtype.ext (map_add _ _ _)
   map_smul' r a := Subtype.ext <| by
-    change Z.presheaf.map _ ((Z ↘ Spec (.of K)).appLE ⊤ U le_top r * a.1) =
-      (Z ↘ Spec (.of K)).appLE ⊤ U' le_top r * Z.presheaf.map _ a.1
+    change Z.presheaf.map _ ((Z ↘ Spec (.of K)).appLE ⊤ U le_top r * a.val) =
+      (Z ↘ Spec (.of K)).appLE ⊤ U' le_top r * Z.presheaf.map _ a.val
     rw [map_mul, ← CommRingCat.comp_apply, Scheme.Hom.appLE_map]
 
 @[simp]
 lemma resIdeal_apply_coe {Z : Scheme.{u}} [Z.Over (Spec (.of K))] (I : Z.IdealSheafData)
     {U U' : Z.Opens} (h : U' ≤ U) (a : idealSub (K := K) I U) :
-    (resIdeal I h a).1 = Z.presheaf.map (homOfLE h).op a.1 :=
+    (resIdeal I h a).val = Z.presheaf.map (homOfLE h).op a.val :=
   rfl
 
 /-- The multiplication maps commute with restriction. -/
@@ -235,7 +235,7 @@ lemma eq_zero_of_compatible {Z : Scheme.{u}} [Z.Over (Spec (.of K))] (I : Z.Idea
     (hf : ∀ a a', resIdeal (K := K) I (inf_le_right : U a ⊓ U a' ≤ U a') (f a') =
       resIdeal (K := K) I (inf_le_left : U a ⊓ U a' ≤ U a) (f a)) : f = 0 := by
   obtain ⟨g, hg, -⟩ := Z.sheaf.existsUnique_gluing' U ⊤ (fun a ↦ homOfLE le_top) hU.ge
-    (fun a ↦ (f a).1) fun a a' ↦ (congrArg Subtype.val (hf a a')).symm
+    (fun a ↦ (f a).val) fun a a' ↦ (congrArg Subtype.val (hf a a')).symm
   have hg0 : g = 0 := by
     refine hI g ?_
     rw [mem_idealOfOpens_iff]
@@ -250,8 +250,8 @@ lemma eq_zero_of_compatible {Z : Scheme.{u}} [Z.Over (Spec (.of K))] (I : Z.Idea
             (homOfLE (le_top : U a ≤ ⊤)).op ≫ I.subschemeι.app (U a) from
           (I.subschemeι.naturality _).symm, CommRingCat.comp_apply]
       have h1 := hg a
-      have h2 := (f a).2
-      change (f a).1 ∈ I.idealOfOpens (U a) at h2
+      have h2 := (f a).property
+      change (f a).val ∈ I.idealOfOpens (U a) at h2
       rw [mem_idealOfOpens_iff] at h2
       convert h2
       exact h1
@@ -264,7 +264,7 @@ lemma eq_zero_of_compatible {Z : Scheme.{u}} [Z.Over (Spec (.of K))] (I : Z.Idea
 lemma resIdeal_self {Z : Scheme.{u}} [Z.Over (Spec (.of K))] (I : Z.IdealSheafData)
     (U : Z.Opens) : resIdeal (K := K) I (le_refl U) = LinearMap.id := by
   ext a
-  change Z.presheaf.map (homOfLE (le_refl U)).op a.1 = a.1
+  change Z.presheaf.map (homOfLE (le_refl U)).op a.val = a.val
   rw [show homOfLE (le_refl U) = 𝟙 U from rfl, op_id, CategoryTheory.Functor.map_id]
   rfl
 
@@ -542,7 +542,7 @@ lemma exactAt_one_cechComplex_prodIdeal {α β : Type u} [Finite α] [Finite β]
 
 /-- A quasi-compact scheme has a finite cover by affine opens. -/
 lemma exists_finite_affine_cover (Z : Scheme.{u}) [CompactSpace Z] :
-    ∃ s : Set Z.affineOpens, s.Finite ∧ ⨆ a : s, (a.1 : Z.Opens) = ⊤ := by
+    ∃ s : Set Z.affineOpens, s.Finite ∧ ⨆ a : s, (a.val : Z.Opens) = ⊤ := by
   obtain ⟨s, hs, hsU⟩ := (isCompact_iff_finite_and_eq_biUnion_affineOpens
     (U := (⊤ : Z.Opens))).mp (by simpa using isCompact_univ)
   exact ⟨s, hs, by rw [hsU, iSup_subtype']⟩
@@ -562,10 +562,10 @@ theorem subsingleton_H_one_toModules_prodIdeal [CompactSpace X] [CompactSpace Y]
   obtain ⟨sY, hsY, hsYU⟩ := exists_finite_affine_cover Y
   have := hsX.to_subtype
   have := hsY.to_subtype
-  let Ux : sX → X.Opens := fun a ↦ a.1.1
-  let Vy : sY → Y.Opens := fun b ↦ b.1.1
-  have hUx (a : sX) : IsAffineOpen (Ux a) := a.1.2
-  have hVy (b : sY) : IsAffineOpen (Vy b) := b.1.2
+  let Ux : sX → X.Opens := fun a ↦ a.val.val
+  let Vy : sY → Y.Opens := fun b ↦ b.val.val
+  have hUx (a : sX) : IsAffineOpen (Ux a) := a.val.property
+  have hVy (b : sY) : IsAffineOpen (Vy b) := b.val.property
   let Wc : sX × sY → (prod K X Y).Opens := fun p ↦ prodOpen K X Y (Ux p.1) (Vy p.2)
   have hWc (p : sX × sY) : IsAffineOpen (Wc p) :=
     isAffineOpen_preimage_inf_preimage_pullback _ _ (hUx p.1) (hVy p.2)

@@ -116,8 +116,8 @@ lemma finiteLowerStar_singleFunctor_of_isAffine_step_of_isRegular {K : Type u} [
   let R := h ⁻¹ᵁ W
   let r : R.toScheme ⟶ W := h ∣_ W
   have hr : Function.Surjective r.base := fun w ↦ by
-    obtain ⟨v, -, hv⟩ := hWV w.2
-    exact ⟨⟨v, show h v ∈ W from hv ▸ w.2⟩, Subtype.ext (by
+    obtain ⟨v, -, hv⟩ := hWV w.property
+    exact ⟨⟨v, show h v ∈ W from hv ▸ w.property⟩, Subtype.ext (by
       rw [morphismRestrict_base_coe]
       exact hv)⟩
   have : IsClosedImmersion r := .of_isPreimmersion _ (Set.range_eq_univ.2 hr ▸ isClosed_univ)
@@ -129,7 +129,7 @@ lemma finiteLowerStar_singleFunctor_of_isAffine_step_of_isRegular {K : Type u} [
     rwa [hinj hvv'] at hv'
   have : Smooth (R.ι ≫ t) := by
     rw [← Scheme.Hom.smoothLocus_eq_top_iff, ← Scheme.Hom.preimage_smoothLocus_eq]
-    exact top_le_iff.1 fun v _ ↦ hRV v.2
+    exact top_le_iff.1 fun v _ ↦ hRV v.property
   have : IsRegular R := IsRegular.of_smooth (R.ι ≫ t)
   -- `r^* j^* F` is the pullback of the lisse sheaf `a_k^* F`
   let c := R.ι ≫ r₀ ≫ pullback.fst (a k) O.ι

@@ -876,7 +876,7 @@ private theorem tensor_zero_on_union
         (q ⁻¹ᵁ j.openComplement : Set T) := by
       change V.ι.base x ∈ ((p ⁻¹ᵁ i.openComplement ⊔ q ⁻¹ᵁ j.openComplement) : T.Opens)
       rw [← hV]
-      exact x.2
+      exact x.property
     rcases hx with hx | hx
     · apply Set.mem_iUnion.2
       refine ⟨true, ?_⟩
@@ -893,7 +893,7 @@ private theorem tensor_zero_on_union
     cases b
     · have hq : Set.range (a ≫ q).base ⊆ (j.openComplement : Set Y) := by
         rintro _ ⟨x, rfl⟩
-        exact x.2
+        exact x.property
       have h₀ := coefficient_zero_on_complement A j (a ≫ q) hq N
       have hG : IsZero ((upperStar C a).obj G) :=
         h₀.of_iso ((upperStarComp C a q).app _).symm
@@ -901,7 +901,7 @@ private theorem tensor_zero_on_union
         (Functor.Monoidal.μIso (upperStar C a) F G).symm
     · have hp : Set.range (a ≫ p).base ⊆ (i.openComplement : Set X) := by
         rintro _ ⟨x, rfl⟩
-        exact x.2
+        exact x.property
       have h₀ := coefficient_zero_on_complement A i (a ≫ p) hp M
       have hF : IsZero ((upperStar C a).obj F) :=
         h₀.of_iso ((upperStarComp C a p).app _).symm

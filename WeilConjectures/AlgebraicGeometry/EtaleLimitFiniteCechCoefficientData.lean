@@ -137,24 +137,7 @@ theorem exists_etale_limit_finite_cech_coefficient_data
               (op ((MorphismProperty.Over.pullback @Etale ⊤
                 (c.π.app (op j.val))).obj (Wj j n t))) ≫
             L.pt.obj.map (δ j n t).inv.op) := by
-  dsimp only
-  intro eNj eNlim γ δ hNj hNlim hγ hδ
-  let J := {j : I // i₀ ≤ j}
-  let B := fun j : J ↦
-    MorphismProperty.Over.pullback @Etale ⊤ (D.map (homOfLE j.property).op)
-  let Uj := fun j : J ↦ (B j).obj U₀
-  let fj := fun (j : J) (k : K) ↦ (B j).map (f₀ k)
-  let W₀ := fun (n : ℕ) (t : Fin (n + 1) → K) ↦
-    (∏ᶜ fun a ↦ Over.mk (f₀ (t a))).left
-  let Wj := fun (j : J) (n : ℕ) (t : Fin (n + 1) → K) ↦ (B j).obj (W₀ n t)
-  let Nj := fun (j : J) (n : ℕ) (t : Fin (n + 1) → K) ↦
-    (∏ᶜ fun a ↦ Over.mk (fj j (t a))).left
-  let Nlim := fun (n : ℕ) (t : Fin (n + 1) → K) ↦
-    (∏ᶜ fun a ↦ Over.mk (f (t a))).left
-  let Pj := fun (j : J) (n : ℕ) ↦
-    fun t : Fin (n + 1) → K ↦ (F j.val).obj.obj (op (Nj j n t))
-  let Plim := fun (n : ℕ) ↦
-    fun t : Fin (n + 1) → K ↦ L.pt.obj.obj (op (Nlim n t))
+  intro J B _ Uj _ fj W₀ _ Wj _ Nj Nlim Pj Plim eNj eNlim γ δ hNj hNlim hγ hδ
   let Cj := fun j : J ↦
     (cechComplexFunctor (fun k : K ↦ Over.mk (fj j k))).obj
       ((Over.forget (Uj j)).op ⋙ (F j.val).obj)
@@ -194,10 +177,8 @@ theorem exists_etale_limit_finite_cech_coefficient_data
         (op ((MorphismProperty.Over.pullback @Etale ⊤
           (D.map (show j.val ⟶ k.val from a).op)).obj (Wj j n t))) ≫
       (F k.val).obj.map (γ j k a n t).inv.op := by
-    dsimp only [m]
-    erw [Pi.lift_comp_π_assoc]
-    simp only [Category.assoc, ← Functor.map_comp, ← op_comp,
-      Iso.hom_inv_id_assoc]
+    dsimp only [m]; erw [Pi.lift_comp_π_assoc]
+    simp only [Category.assoc, ← Functor.map_comp, ← op_comp, Iso.hom_inv_id_assoc]
   have hl (j : J) (n : ℕ) (t : Fin (n + 1) → K) :
       l j n ≫ Pi.π (Plim n) t ≫ L.pt.obj.map (eNlim n t).hom.op =
     Pi.π (Pj j n) t ≫ (F j.val).obj.map (eNj j n t).hom.op ≫
@@ -210,10 +191,8 @@ theorem exists_etale_limit_finite_cech_coefficient_data
         (op ((MorphismProperty.Over.pullback @Etale ⊤
           (c.π.app (op j.val))).obj (Wj j n t))) ≫
       L.pt.obj.map (δ j n t).inv.op := by
-    dsimp only [l]
-    erw [Pi.lift_comp_π_assoc]
-    simp only [Category.assoc, ← Functor.map_comp, ← op_comp,
-      Iso.hom_inv_id_assoc]
+    dsimp only [l]; erw [Pi.lift_comp_π_assoc]
+    simp only [Category.assoc, ← Functor.map_comp, ← op_comp, Iso.hom_inv_id_assoc]
   obtain ⟨hdm, hdl⟩ := etale_limit_finite_cech_coefficient_differential
     D c F φ G eG L U K V f i₀ U₀ V₀ f₀ eU eV he
     eNj eNlim γ δ hNj hNlim hγ hδ m l ⟨hm, hl⟩
@@ -238,13 +217,11 @@ theorem exists_etale_limit_finite_cech_coefficient_data
                intro j k a
                simpa only [Functor.const_obj_obj, Functor.const_obj_map,
                  Category.comp_id] using hleg j k a } }
-  refine ⟨A, fun _ ↦ Iso.refl _, cA, Iso.refl _, ?_, ?_⟩
-  · intro j k a n t
-    dsimp only [A, M, Iso.refl_inv, Iso.refl_hom, HomologicalComplex.id_f]
+  refine ⟨A, fun _ ↦ Iso.refl _, cA, Iso.refl _, fun j k a n t ↦ ?_, fun j n t ↦ ?_⟩
+  · dsimp only [A, M, Iso.refl_inv, Iso.refl_hom, HomologicalComplex.id_f]
     erw [Category.id_comp, Category.id_comp]
     exact hm j k a n t
-  · intro j n t
-    dsimp only [A, M, cA, R, Iso.refl_inv, Iso.refl_hom, HomologicalComplex.id_f]
+  · dsimp only [A, M, cA, R, Iso.refl_inv, Iso.refl_hom, HomologicalComplex.id_f]
     erw [Category.id_comp, Category.id_comp]
     exact hl j n t
 

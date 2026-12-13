@@ -690,7 +690,7 @@ variable (M) (P : ∀ V : (Spec (.of F)).Etale, AddSubgroup (M.obj.obj (op V)))
 noncomputable def subgroupPresheaf : (Spec (.of F)).Etaleᵒᵖ ⥤ AddCommGrpCat.{u + 1} where
   obj V := AddCommGrpCat.of (P V.unop)
   map {V V'} h := AddCommGrpCat.ofHom (AddMonoidHom.codRestrict
-    ((M.obj.map h).hom.comp (P V.unop).subtype) _ fun x ↦ hP h.unop x.2)
+    ((M.obj.map h).hom.comp (P V.unop).subtype) _ fun x ↦ hP h.unop x.property)
   map_id V := by
     ext x
     simp [AddMonoidHom.codRestrict]
@@ -714,15 +714,15 @@ lemma isSheaf_subgroupPresheaf
     S hS
   intro x hx
   let x' : Presieve.FamilyOfElements (M.obj ⋙ CategoryTheory.forget _) S.arrows :=
-    fun W g hg ↦ (x g hg).1
+    fun W g hg ↦ (x g hg).val
   have hx' : x'.Compatible := fun Y₁ Y₂ Z g₁ g₂ f₁ f₂ h₁ h₂ w ↦
     congrArg Subtype.val (hx g₁ g₂ h₁ h₂ w)
   obtain ⟨s, hs, huniq⟩ := hM x' hx'
   have hmem : s ∈ P V := hloc hS s fun W g hg ↦ by
-    rw [show M.obj.map g.op s = (x g hg).1 from hs g hg]
-    exact (x g hg).2
+    rw [show M.obj.map g.op s = (x g hg).val from hs g hg]
+    exact (x g hg).property
   exact ⟨⟨s, hmem⟩, fun W g hg ↦ Subtype.ext (hs g hg),
-    fun t ht ↦ Subtype.ext (huniq t.1 fun W g hg ↦ congrArg Subtype.val (ht g hg))⟩
+    fun t ht ↦ Subtype.ext (huniq t.val fun W g hg ↦ congrArg Subtype.val (ht g hg))⟩
 
 end SubgroupPresheaf
 
@@ -772,12 +772,12 @@ lemma isSplitBy_splitSheaf [IsGalois F L]
   intro Z _ _ t
   refine ⟨fun x y h ↦ Subtype.ext (injective_map_of_subsingleton M t
     (congrArg Subtype.val h)), fun y ↦ ?_⟩
-  obtain ⟨a, ha, hay⟩ := AddSubgroup.mem_map.1 (y.2 Z (𝟙 _) t)
+  obtain ⟨a, ha, hay⟩ := AddSubgroup.mem_map.1 (y.property Z (𝟙 _) t)
   rw [op_id, CategoryTheory.Functor.map_id] at hay
   exact ⟨⟨a, mem_splitSubgroup_etaleSpec hA ha⟩, Subtype.ext hay⟩
 
 instance [Finite A] : Finite ((splitSheaf M L A).obj.obj (op (etaleSpec F L))) :=
-  Finite.of_injective (β := A) (fun x ↦ ⟨x.1, mem_of_mem_splitSubgroup_etaleSpec x.2⟩)
+  Finite.of_injective (β := A) (fun x ↦ ⟨x.val, mem_of_mem_splitSubgroup_etaleSpec x.property⟩)
     (by intro x y h; simp only [Subtype.mk.injEq] at h; exact Subtype.ext h)
 
 end SplitSubsheaf
@@ -822,7 +822,7 @@ lemma AddSubgroup.finite_closure_of_isOfFinAddOrder {G : Type*} [AddCommGroup G]
   have : Module.Finite ℤ (AddSubgroup.closure s) := Module.Finite.iff_addGroup_fg.2 this
   refine Module.finite_of_fg_torsion _ fun x ↦ ?_
   have hx : (x : G) ∈ AddCommGroup.torsion G :=
-    (AddSubgroup.closure_le _).2 (fun y hy ↦ ht y hy) x.2
+    (AddSubgroup.closure_le _).2 (fun y hy ↦ ht y hy) x.property
   have hx' : IsOfFinAddOrder x := AddSubmonoid.isOfFinAddOrder_coe.1 hx
   refine ⟨⟨addOrderOf x, mem_nonZeroDivisors_of_ne_zero
     (by exact_mod_cast hx'.addOrderOf_pos.ne')⟩, ?_⟩
@@ -967,14 +967,14 @@ instance : IsDirected (SplitFamily M) (· ≤ ·) where
 
 variable {M} in
 lemma SplitFamily.map_mem (j : SplitFamily M) {V V' : (Spec (.of F)).Etale} (h : V' ⟶ V)
-    {s : M.obj.obj (op V)} : s ∈ j.1 V → M.obj.map h.op s ∈ j.1 V' := by
+    {s : M.obj.obj (op V)} : s ∈ j.val V → M.obj.map h.op s ∈ j.val V' := by
   obtain ⟨_, L, _, _, _, _, B, -, -, rfl⟩ := j
   exact fun hs ↦ map_mem_splitSubgroup h hs
 
 variable {M} in
 lemma SplitFamily.isSheaf (j : SplitFamily M) :
     Presheaf.IsSheaf (Spec (.of F)).smallEtaleTopology
-      (subgroupPresheaf M j.1 (SplitFamily.map_mem j)) := by
+      (subgroupPresheaf M j.val (SplitFamily.map_mem j)) := by
   obtain ⟨_, L, _, _, _, _, B, -, -, rfl⟩ := j
   exact isSheaf_splitPresheaf
 
@@ -996,7 +996,7 @@ noncomputable def SplitFamily.diagram :
 /-- The cocone of the subsheaves of a split family, with point `M`. -/
 noncomputable def SplitFamily.cocone : Cocone (SplitFamily.diagram M) where
   pt := M
-  ι := NatTrans.mk (fun j ↦ ⟨NatTrans.mk (fun V ↦ AddCommGrpCat.ofHom (j.1 V.unop).subtype)
+  ι := NatTrans.mk (fun j ↦ ⟨NatTrans.mk (fun V ↦ AddCommGrpCat.ofHom (j.val V.unop).subtype)
     (fun _ _ _ ↦ rfl)⟩) (fun _ _ _ ↦ rfl)
 
 instance SplitFamily.mono_cocone_ι (j : SplitFamily M) : Mono ((SplitFamily.cocone M).ι.app j) := by
