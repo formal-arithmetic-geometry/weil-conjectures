@@ -79,7 +79,7 @@ private theorem pairingDual_injective_of_basis
     simp only [Module.Basis.coord_apply, Module.Basis.repr_self,
       Finsupp.single_apply, LinearMap.flip_apply]
     simp only [bd, exteriorPower.basis_apply]
-    change (if t = s then 1 else 0) =
+    change (if s = t then 1 else 0) =
       exteriorPower.pairingDual R M n
         (exteriorPower.ιMulti_family R n b.dualBasis t)
         (exteriorPower.ιMulti_family R n b s)
@@ -87,7 +87,7 @@ private theorem pairingDual_injective_of_basis
     · subst t
       simpa [exteriorPower.ιMultiDual, Module.Basis.dualBasis_apply] using
         (exteriorPower.ιMultiDual_apply_diag R n b s).symm
-    · simpa [h, exteriorPower.ιMultiDual, Module.Basis.dualBasis_apply] using
+    · simpa [Ne.symm h, exteriorPower.ιMultiDual, Module.Basis.dualBasis_apply] using
         (exteriorPower.ιMultiDual_apply_nondiag R n b t s h).symm
   intro w w' h
   apply bd.repr.injective
@@ -227,7 +227,7 @@ theorem koszul_conormal_comparison_cohomology
     let : QuasiIso (η ≫ e.hom) := inferInstance
     exact (HomologicalComplex.isZero_single_obj_homology (ComplexShape.up ℤ) (r : ℤ)
       (koszulNormalDeterminant A I r) i hi).of_iso
-        (asIso (HomologicalComplex.homologyMap (η ≫ e.hom) i))
+        (isoOfQuasiIsoAt (η ≫ e.hom) i)
   · let e := asIso (HomologicalComplex.homologyMap φ r) ≪≫
       HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℕ) r
         (koszulNormalDeterminant A I r)
@@ -259,7 +259,9 @@ private theorem koszulBoundary_zero_formula
         (exteriorPower.zeroEquiv A (Fin r →₀ A)).symm
           (Finsupp.linearCombination A f (v 0)) := by
       apply Subtype.ext
-      simp [koszulBoundary, exteriorPower.zeroEquiv_symm_apply,
+      change CliffordAlgebra.contractLeft (Q := (0 : QuadraticForm A (Fin r →₀ A)))
+        (Finsupp.linearCombination A f) (ExteriorAlgebra.ιMulti A 1 v) = _
+      simp [exteriorPower.zeroEquiv_symm_apply,
         ExteriorAlgebra.ιMulti_succ_apply, CliffordAlgebra.contractLeft_ι,
         Algebra.algebraMap_eq_smul_one]
     simp [hg]
@@ -430,7 +432,8 @@ theorem intrinsic_ext_determinant_roof
         HomologicalComplex.singleObjCyclesSelfIso_hom,
         HomologicalComplex.cyclesMap_i_assoc]
     have hh' := congrArg (fun k ↦ k y) hh
-    simpa only [ModuleCat.comp_apply, hz, koszulComparisonValue] using hh'
+    simp only [ModuleCat.comp_apply, hz] at hh'
+    exact hh'
   have htransport := koszul_roof_comparison_independent A I r f₀ f hreg₀ hf₀ hf
     φ₀ φ hφ₀.1 hφ.1 ε₀ ε haug₀ haug z₀ z
     (by simpa only [x, LinearEquiv.apply_symm_apply] using
