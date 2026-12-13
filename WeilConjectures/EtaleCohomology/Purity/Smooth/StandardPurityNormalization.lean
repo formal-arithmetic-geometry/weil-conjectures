@@ -144,6 +144,63 @@ theorem smoothPurityTrace_standardSmoothPurityIso_affineLine_of_traces
   refine smoothPurityTrace_standardSmoothPurityIso_affineLine_of_fundamentalClass Λ Y aY α ψ ?_
   rw [← cancel_epi ψ.hom, Preadditive.comp_neg, hcan, htr, neg_neg]
 
+/-- **Normalization of the standard purity isomorphism on the affine line, from the Gysin map.**
+Let `g : Rs_! Λ_{V(t)} ⟶ Λ_{𝔸¹}(1)[2]` be the Gysin map of the zero section `s`, the orientation
+`pur_s` (`AlgebraicGeometry.Etale.affineLineOrientation`) followed by the counit of
+`Rs_! ⊣ Rs^!`. If on `Rp_!(g)` the smooth trace of the canonical purity isomorphism is the
+negative of the trace map `Tr_p` (`AlgebraicGeometry.Etale.affineLineTrace`), then
+`ε_p ∘ Rp_!(γ^std_p) = Tr_p`.
+
+No composition isomorphism `R(s ≫ p)_! ≅ Rs_! ⋙ Rp_!` enters: the fundamental class is `Rp_!(g)`
+preceded by such an isomorphism, which cancels from both sides. -/
+theorem smoothPurityTrace_standardSmoothPurityIso_affineLine_of_gysin
+    (h : (R(𝔸(ULift.{u} (Fin 1); Y) ↘ Y)_![ModuleCat.{u + 1} Λ]).map
+        ((R(𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι
+            {AffineSpace.coord Y (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).map
+            (affineLineOrientation Λ Y) ≫
+          (rightDerivedUpperShriekAdjunction Λ
+            (𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι
+              {AffineSpace.coord Y (ULift.up 0)})).counit.app
+            ((tateObject Λ 𝔸(ULift.{u} (Fin 1); Y) 1)⟦(2 : ℤ)⟧)) ≫
+      (R(𝔸(ULift.{u} (Fin 1); Y) ↘ Y)_![ModuleCat.{u + 1} Λ]).map
+        (affineLineTwistShiftIso Λ Y).inv ≫
+      smoothPurityTrace Λ ((1 : ℕ) : ℤ) _
+        ((canonicalSmoothPurityIso Λ (𝔸(ULift.{u} (Fin 1); Y) ↘ Y) 1 aY).app
+          (constantComplex Λ Y)) =
+      -((R(𝔸(ULift.{u} (Fin 1); Y) ↘ Y)_![ModuleCat.{u + 1} Λ]).map
+        ((R(𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι
+            {AffineSpace.coord Y (ULift.up 0)})_![ModuleCat.{u + 1} Λ]).map
+            (affineLineOrientation Λ Y) ≫
+          (rightDerivedUpperShriekAdjunction Λ
+            (𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι
+              {AffineSpace.coord Y (ULift.up 0)})).counit.app
+            ((tateObject Λ 𝔸(ULift.{u} (Fin 1); Y) 1)⟦(2 : ℤ)⟧)) ≫
+        affineLineTrace Λ Y)) :
+    (R(𝔸(ULift.{u} (Fin 1); Y) ↘ Y)_![ModuleCat.{u + 1} Λ]).map
+        (affineLineTwistShiftIso Λ Y).inv ≫
+      smoothPurityTrace Λ ((1 : ℕ) : ℤ) _
+        ((standardSmoothPurityIso Λ (𝔸(ULift.{u} (Fin 1); Y) ↘ Y) 1 aY).app
+          (constantComplex Λ Y)) = affineLineTrace Λ Y := by
+  have : IsIso (𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι
+      {AffineSpace.coord Y (ULift.up 0)} ≫ (𝔸(ULift.{u} (Fin 1); Y) ↘ Y)) :=
+    inferInstanceAs (IsIso (AffineSpace.zeroSectionIsoZeroLocusSubscheme (ULift.{u} (Fin 1)) Y
+      (s := {AffineSpace.coord Y (ULift.up 0)}) Set.range_unique).inv)
+  let α := (nonempty_iso_rightDerivedLowerShriek_comp Λ
+    (𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι {AffineSpace.coord Y (ULift.up 0)})
+    (𝔸(ULift.{u} (Fin 1); Y) ↘ Y)).some
+  have : (L((𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι {AffineSpace.coord Y (ULift.up 0)} ≫
+      (𝔸(ULift.{u} (Fin 1); Y) ↘ Y))^*[ModuleCat.{u + 1} Λ])).IsEquivalence := inferInstance
+  let ψ : constantComplex Λ Y ≅
+      (R(𝔸(ULift.{u} (Fin 1); Y).zeroLocusSubschemeι
+        {AffineSpace.coord Y (ULift.up 0)} ≫
+          (𝔸(ULift.{u} (Fin 1); Y) ↘ Y))_![ModuleCat.{u + 1} Λ]).obj
+        (constantComplex Λ _) :=
+    asIso ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) _).unit.app _) ≪≫
+      (R((_)_*[ModuleCat.{u + 1} Λ])).mapIso (leftDerivedUpperStarConstantComplexIso Λ _) ≪≫
+      ((rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) _).app _).symm
+  refine smoothPurityTrace_standardSmoothPurityIso_affineLine_of_fundamentalClass Λ Y aY α ψ ?_
+  simp only [affineLineFundamentalClass, Category.assoc, h, Preadditive.comp_neg]
+
 end Etale
 
 end AlgebraicGeometry
