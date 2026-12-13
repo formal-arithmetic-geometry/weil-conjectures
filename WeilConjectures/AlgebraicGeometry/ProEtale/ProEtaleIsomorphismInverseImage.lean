@@ -331,6 +331,14 @@ private noncomputable def isoModulePushforwardEquivalence {X Y : Scheme.{u}}
         _ = ρ ≫ 𝟙 _ ≫ inv ρ := congrArg (fun h ↦ ρ ≫ h ≫ inv ρ) ht
         _ = _ := by simp
     exact congrArg (fun h ↦ h.hom) hh
-  exact SheafOfModules.pushforwardPushforwardEquivalence E ρ ψ H₁ H₂
+  refine SheafOfModules.pushforwardPushforwardEquivalence E ρ ψ ?_ ?_
+  · ext U x
+    have h := congr(RingCat.Hom.hom $(NatTrans.congr_app H₁ U) x)
+    simp only [Functor.comp_obj] at h ⊢
+    exact h
+  · ext U x
+    have h := congr(RingCat.Hom.hom $(NatTrans.congr_app H₂ U) x)
+    simp only [Functor.comp_obj] at h ⊢
+    exact h
 
 end AlgebraicGeometry.Scheme
