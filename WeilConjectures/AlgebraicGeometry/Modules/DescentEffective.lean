@@ -135,14 +135,15 @@ lemma descentData_hom_app_pullSec {Y Y' : Scheme.{u}} (q : Y ⟶ S) {i₁ i₂ :
   have h₂ := modulesPseudofunctor_pullHom_eq (M₁ := (D.obj i₁ : (X i₁).Modules))
     (M₂ := (D.obj i₂ : (X i₂).Modules)) (f₁ := f₁) (f₂ := f₂) (D.hom q f₁ f₂ hf₁ hf₂) g
   have key := h₁.symm.trans h₂
-  rw [key,  Hom.comp_app, Hom.comp_app, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply]
   have e : ((pullbackComp g f₁).inv.app (D.obj i₁ : (X i₁).Modules)).app O'
       (((pullbackComp g f₁).hom.app (D.obj i₁ : (X i₁).Modules)).app O' (pullSec g x hO')) =
       pullSec g x hO' := by
     rw [← ConcreteCategory.comp_apply, ← Hom.comp_app, Iso.hom_inv_id_app, Hom.id_app]
     rfl
-  erw [e, app_pullSec]
-  rfl
+  rw [key]
+  exact congrArg (((pullbackComp g f₂).hom.app (D.obj i₂ : (X i₂).Modules)).app O')
+    ((congrArg (((pullback g).map (D.hom q f₁ f₂ hf₁ hf₂)).app O') e).trans
+      (app_pullSec g _ x hO'))
 
 /-- `D.hom q f₂ f₁` inverts `D.hom q f₁ f₂` on sections. -/
 lemma descentData_hom_app_hom_app {Y : Scheme.{u}} (q : Y ⟶ S) {i₁ i₂ : ι}
