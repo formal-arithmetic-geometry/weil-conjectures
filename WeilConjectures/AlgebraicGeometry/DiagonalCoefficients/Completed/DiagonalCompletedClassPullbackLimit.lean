@@ -12,6 +12,7 @@ public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.D
 import all WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Local.DiagonalLocalChernPullbackData
 import all WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Local.DiagonalLocalChernRootPullback
 import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalCompletedSourceConePullback
+import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategorySquareIsoCommShift
 
 /-! # The derived limit of the diagonal characterization under inverse image
 
@@ -176,7 +177,7 @@ theorem shiftedLimitCone_pullback_transport
             (DerivedCategory.singleFunctor A₂ 0).mapIso cs).hom⟦(2 : ℤ)⟧') ≫
         diagonalShiftedSingleLimitCone V L₂ X₂ K₂ s₂ := by
   have : NatTrans.CommShift (Functor.mapDerivedCategorySquareIso v).hom ℤ :=
-    exactSquare_commShift _ _ _ _ _
+    Functor.commShift_mapDerivedCategorySquareIso_hom _ _ _ _ _
   exact shift_endpoint Hf.mapDerivedCategory U.mapDerivedCategory V.mapDerivedCategory
     P.mapDerivedCategory L₁.R ((Functor.whiskeringRight ℕᵒᵖ B₁ B₂).obj P).mapDerivedCategory L₂.R
     (Functor.mapDerivedCategorySquareIso v) M _ _ _ _

@@ -10,7 +10,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.MateConjugateComp
 /-!
 # Adjoints under comparisons of adjunctions
 
-Two computations of adjoints (`Adjunction.homEquiv`) through comparisons of adjunctions.
+Three computations of adjoints (`Adjunction.homEquiv`) through comparisons of adjunctions.
 
 * `CategoryTheory.homEquiv_comp_inv_mateEquiv_app_comp_map`: for a 2-square `α` between
   `L₁ ⊣ R₁` and `L₂ ⊣ R₂`, the adjoint along `L₂ ⊣ R₂` of an arrow coming from `L₁`, followed
@@ -19,6 +19,8 @@ Two computations of adjoints (`Adjunction.homEquiv`) through comparisons of adju
   `L ⋙ q ≅ p ⋙ L'` and `R ⋙ p ≅ q ⋙ R'` carrying the unit at `M` to the unit at `p M` carry
   the adjoint of an isomorphism `L M ≅ N` to the adjoint of the corresponding isomorphism
   `L' (p M) ≅ q N`.
+* `CategoryTheory.Adjunction.map_homEquiv_comp_eq_homEquiv`: functors compared with two
+  adjunctions compatibly with the counits carry adjuncts to adjuncts.
 -/
 
 @[expose] public section
@@ -66,6 +68,32 @@ theorem map_homEquiv_comp_app_eq_unit_comp_map
   simp only [Functor.comp_map] at hn
   rw [← hθ, ← hu, Functor.map_comp, Category.assoc, hn, Category.assoc, Category.assoc,
     ← R'.map_comp, Iso.hom_inv_id_app_assoc]
+
+section Counit
+
+variable {A B A' B' : Type*} [Category* A] [Category* B] [Category* A'] [Category* B']
+
+/-- Let `E₀ : A ⥤ A'` and `E₁ : B ⥤ B'` be compared with adjunctions `L ⊣ R` and `L' ⊣ R'` by
+isomorphisms `a : L ⋙ E₁ ≅ E₀ ⋙ L'` and `b : R ⋙ E₀ ≅ E₁ ⋙ R'` compatible with the counits.
+Then `E₀` carries the adjunct of `h : L P ⟶ N` to the adjunct of `a⁻¹ ≫ E₁ h`. -/
+lemma map_homEquiv_comp_eq_homEquiv (E₀ : A ⥤ A') (E₁ : B ⥤ B')
+    {L : A ⥤ B} {R : B ⥤ A} {L' : A' ⥤ B'} {R' : B' ⥤ A'}
+    (adj : L ⊣ R) (adj' : L' ⊣ R') (a : L ⋙ E₁ ≅ E₀ ⋙ L') (b : R ⋙ E₀ ≅ E₁ ⋙ R')
+    (hc : ∀ N, L'.map (b.hom.app N) ≫ adj'.counit.app (E₁.obj N) =
+      a.inv.app (R.obj N) ≫ E₁.map (adj.counit.app N))
+    {P : A} {N : B} (h : L.obj P ⟶ N) :
+    E₀.map (adj.homEquiv _ _ h) ≫ b.hom.app N = adj'.homEquiv _ _ (a.inv.app P ≫ E₁.map h) := by
+  have hb : b.hom = mateEquiv adj adj' a.inv := by
+    ext N
+    apply (adj'.homEquiv _ _).symm.injective
+    simp only [homEquiv_counit]
+    rw [hc]
+    exact (mateEquiv_counit adj adj' a.inv N).symm
+  rw [hb]
+  exact map_homEquiv_comp_mateEquiv_app adj adj' a.inv P N h
+
+end Counit
+
 end Adjunction
 
 end CategoryTheory
