@@ -149,6 +149,7 @@ theorem _root_.CategoryTheory.Adjunction.map_homEquiv_comp_app_eq_unit_comp_map
 /-- **Level `n` of the unit arrow.** At level `n`, the unit `O_Y ⟶ f_* O_X` of a coefficient
 pullback is the unit of the level `n` adjunction `Lf^* ⊣ Rf_*` followed by the canonical
 identification `Lf^* Λ_Y ≅ Λ_X`. -/
+@[reassoc]
 theorem map_unitArrow_comp_pushEvaluation_hom_app {b : SpTowerShriek.Base l E}
     {X Y : Scheme.{u}} {f : X ⟶ Y} {g : SpTowerShriek.Geometry l E b f}
     (θ : CoefficientPullback l E b f g) (n : ℕ) :
