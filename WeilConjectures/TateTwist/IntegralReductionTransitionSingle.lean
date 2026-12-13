@@ -86,7 +86,7 @@ the identifications `Φ_m(red_m 𝒪_{E,X}(d)) ≅ Φ_m(Λ_m ⊗ 𝒪_{E,X}(d))[
 twist, where `Φ_m` is the derived functor of `finiteCoefficientModEquivalence`, the condensed
 transition `red_{n+1} 𝒪_{E,X}(d) ⟶ Res(red_n 𝒪_{E,X}(d))`, followed by the commutation of `Φ` with
 the restriction of scalars, is the transition of sheaves
-`Λ_{n+1} ⊗ 𝒪_{E,X}(d) ⟶ Res(Λ_n ⊗ 𝒪_{E,X}(d))` (`Mod.extendScalarsTransitionMap`) read through
+`Λ_{n+1} ⊗ 𝒪_{E,X}(d) ⟶ Res(Λ_n ⊗ 𝒪_{E,X}(d))` (`Mod.extendScalarsTransition`) read through
 `Φ` and placed in degree zero. -/
 theorem finiteCoefficientDerivedEquivalence_map_transition_integralTateTwist :
     (finiteCoefficientModEquivalence X.left
@@ -151,8 +151,8 @@ theorem finiteCoefficientDerivedEquivalence_map_transition_integralTateTwist :
           (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersModPow ℓ E (n + 1))))) 0).map
         ((finiteCoefficientModEquivalence X.left
             (PadicAlgCl.integersModPow ℓ E (n + 1))).functor.map
-          (Mod.extendScalarsTransitionMap
-            (integersModPowReduction_comp_integersModPowTransition X.left ℓ E n)
+          ((Mod.extendScalarsTransition _ _ _
+            (integersModPowReduction_comp_integersModPowTransition X.left ℓ E n)).app
             (integralTateTwistNat X.left ℓ E d)) ≫
           (finiteCoefficientModEquivalenceComapIso X.left
             (PadicAlgCl.integersModPowTransition ℓ E n)).hom.app

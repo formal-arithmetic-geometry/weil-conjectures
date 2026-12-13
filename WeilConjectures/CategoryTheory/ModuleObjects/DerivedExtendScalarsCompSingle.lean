@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.DerivedAdjunctionSingleFlat
 public import WeilConjectures.CategoryTheory.ModuleObjects.DerivedExtendScalarsComp
+public import WeilConjectures.CategoryTheory.ModuleObjects.DerivedExtendScalarsTransitionComplex
 
 /-!
 # The transition of the derived extensions of scalars on a flat module placed in degree zero
@@ -15,8 +16,8 @@ Let `φ : R ⟶ S`, `ψ : S ⟶ T` and `χ : R ⟶ T` be morphisms of commutativ
 `φ ≫ ψ = χ`, and `M` a flat `R`-module. The transition
 `S ⊗ᴸ_R M ⟶ Res_ψ(T ⊗ᴸ_S (S ⊗ᴸ_R M)) ≅ Res_ψ(T ⊗ᴸ_R M)`, the unit of the derived extension of
 scalars along `ψ` followed by the transitivity isomorphism (`Mod.derivedExtendScalarsCompIso`),
-is, on `M` placed in degree zero, the transition of modules `S ⊗_R M ⟶ Res_ψ(T ⊗_R M)`
-(`Mod.extendScalarsTransitionMap`) placed in degree zero
+is, on `M` placed in degree zero, the levelwise transition of modules `S ⊗_R M ⟶ Res_ψ(T ⊗_R M)`
+(`Mod.extendScalarsTransition`) placed in degree zero
 (`Mod.derivedExtendMapDerivedCategoryAdjunction_unit_app_comp_derivedExtendScalarsCompIso`).
 -/
 
@@ -33,26 +34,6 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [MonoidalCategory C] [Monoida
   [Abelian.HasFunctorialFlatResolution C]
   {R S T : C} [MonObj R] [MonObj S] [MonObj T] [IsCommMonObj R] [IsCommMonObj S]
   [IsCommMonObj T] {φ : R ⟶ S} [IsMonHom φ] {ψ : S ⟶ T} [IsMonHom ψ] {χ : R ⟶ T} [IsMonHom χ]
-
-/-- The transition `S ⊗_R M ⟶ Res_ψ(T ⊗_R M)` of the extensions of scalars along `φ` and
-`χ = φ ≫ ψ`: the transpose under `S ⊗_R - ⊣ Res_φ` of the unit `M ⟶ Res_χ(T ⊗_R M)`. -/
-noncomputable def extendScalarsTransitionMap (h : φ ≫ ψ = χ) (M : Mod C R) :
-    (extendScalars φ).obj M ⟶ (comap ψ).obj ((extendScalars χ).obj M) :=
-  ((extendRestrictAdjunction φ).homEquiv _ _).symm
-    ((extendRestrictAdjunction χ).unit.app M ≫
-      ((comapCongr h.symm ≪≫ comapComp φ ψ).hom.app ((extendScalars χ).obj M)))
-
-omit [MonoidalPreadditive C] [Abelian.HasFunctorialFlatResolution C] [IsCommMonObj S]
-  [IsCommMonObj T] in
-/-- The unit of `S ⊗_R - ⊣ Res_φ` followed by `Res_φ` of `extendScalarsTransitionMap` is the unit
-of `T ⊗_R - ⊣ Res_χ`. -/
-lemma extendRestrictAdjunction_unit_app_comp_map_extendScalarsTransitionMap (h : φ ≫ ψ = χ)
-    (M : Mod C R) :
-    (extendRestrictAdjunction φ).unit.app M ≫ (comap φ).map (extendScalarsTransitionMap h M) =
-      (extendRestrictAdjunction χ).unit.app M ≫
-        ((comapCongr h.symm ≪≫ comapComp φ ψ).hom.app ((extendScalars χ).obj M)) := by
-  rw [extendScalarsTransitionMap]
-  exact (Adjunction.homEquiv_unit _ _ _ _).symm.trans (Equiv.apply_symm_apply _ _)
 
 omit [SymmetricCategory C] [Abelian.HasFunctorialFlatResolution C] [IsCommMonObj R] [IsCommMonObj S]
   [IsCommMonObj T] in
@@ -89,7 +70,7 @@ lemma derivedExtendMapDerivedCategoryAdjunction_unit_app_comp_derivedExtendScala
         ((derivedExtendScalarsCompIso φ ψ χ h).inv.app ((DerivedCategory.singleFunctor _ 0).obj M) ≫
           ((extendScalars χ).leftDerivedFunctorSingleFunctorIsoOfFlat hM).hom) =
     ((extendScalars φ).leftDerivedFunctorSingleFunctorIsoOfFlat hM).hom ≫
-      (DerivedCategory.singleFunctor _ 0).map (extendScalarsTransitionMap h M) ≫
+      (DerivedCategory.singleFunctor _ 0).map ((extendScalarsTransition φ ψ χ h).app M) ≫
       ((comap ψ).mapDerivedCategorySingleFunctor 0).inv.app ((extendScalars χ).obj M) := by
   apply ((derivedExtendMapDerivedCategoryAdjunction φ).homEquiv _ _).injective
   set A := (DerivedCategory.singleFunctor (Mod C R) 0).obj M
@@ -121,9 +102,20 @@ lemma derivedExtendMapDerivedCategoryAdjunction_unit_app_comp_derivedExtendScala
   have gφ := Adjunction.derivedAdjunction_ofNatIsoRight_unit_app_singleFunctor
     (extendRestrictAdjunction φ) hM
   have hsφ := ((comap φ).mapDerivedCategorySingleFunctor 0).inv.naturality
-    (extendScalarsTransitionMap h M)
+    ((extendScalarsTransition φ ψ χ h).app M)
   have hK := mapDerivedCategoryComapCompIso_hom_app_singleFunctor h ((extendScalars χ).obj M)
-  have ht := extendRestrictAdjunction_unit_app_comp_map_extendScalarsTransitionMap h M
+  have ht : (extendRestrictAdjunction φ).unit.app M ≫
+      (comap φ).map ((extendScalarsTransition φ ψ χ h).app M) =
+      (extendRestrictAdjunction χ).unit.app M ≫
+        (comapCongr h.symm ≪≫ comapComp φ ψ).hom.app ((extendScalars χ).obj M) := by
+    have hu := extendRestrictAdjunction_unit_app_comp_extendComapTransition_app φ ψ χ h M
+    have he : (comapCongr h.symm ≪≫ comapComp φ ψ).hom.app ((extendScalars χ).obj M) =
+        ((comapComp φ ψ).symm ≪≫ comapCongr h).inv.app ((extendScalars χ).obj M) := by
+      ext
+      rfl
+    rw [he, ← hu, extendComapTransition, NatTrans.comp_app, Functor.whiskerRight_app,
+      Functor.whiskerLeft_app, Category.assoc, Category.assoc, Iso.hom_inv_id_app]
+    erw [Category.comp_id]
   simp only [Functor.comp_obj, Functor.comp_map] at hcc' hsφ
   have gχ' : (derivedExtendMapDerivedCategoryAdjunction χ).unit.app A ≫
       (comap χ).mapDerivedCategory.map ((extendScalars χ).leftDerivedFunctorSingleFunctorIsoOfFlat

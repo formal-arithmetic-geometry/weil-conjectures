@@ -11,8 +11,11 @@ public import WeilConjectures.TateTwist.ComparisonSingleRestrictScalars
 # `Rν_* ν^* S ≅ S` is natural in the sheaf `S`
 
 `AlgebraicGeometry.ProEtale.rightDerivedComparisonLowerStarSingleFunctorIso_hom_comp_map`: the
-instance of `CategoryTheory.Adjunction.iso_hom_comp_eq_map_comp_iso_hom`. It has a file of its own
-because of its kernel cost.
+instance of `CategoryTheory.Adjunction.iso_hom_comp_eq_map_comp_iso_hom`.
+
+## Implementation details
+
+The lemma has a file of its own because of its kernel cost.
 -/
 
 @[expose] public section
@@ -34,7 +37,7 @@ attribute [local instance 20000] instIsGrothendieckAbelianModuleCat
 variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] (φ : Λ →+* Λ') (X : Scheme.{u})
 
 /-- The naturality of `Rν_* ν^* S ≅ S` (`rightDerivedComparisonLowerStarSingleFunctorIso`) in the
-sheaf `S` (see also `rightDerivedComparisonLowerStarSingleFunctorIso_hom_naturality`). -/
+sheaf `S`. -/
 lemma rightDerivedComparisonLowerStarSingleFunctorIso_hom_comp_map
     {S T : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)} (g : S ⟶ T) :
     (rightDerivedComparisonLowerStarSingleFunctorIso Λ X S).hom ≫

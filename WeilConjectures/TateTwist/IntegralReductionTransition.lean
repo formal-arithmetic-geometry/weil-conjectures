@@ -16,7 +16,7 @@ public import WeilConjectures.TateTwist.IntegralReductionSingle
 Let `T = 𝒪_{E,X}(d)` and `Φ_m(red_m T) ≅ ν^*(Λ_{m,X}(1)^{⊗ d})[0]`
 (`ProEtale.CondensedRing.finiteCoefficientDerivedEquivalenceIntegralTateTwistIso`). The condensed
 transition `red_{n+1} T ⟶ Res(red_n T)`, read through `Φ`, is computed by the transition of
-sheaves `Λ_{n+1} ⊗ T ⟶ Res(Λ_n ⊗ T)` (`Mod.extendScalarsTransitionMap`) placed in degree zero:
+sheaves `Λ_{n+1} ⊗ T ⟶ Res(Λ_n ⊗ T)` (`Mod.extendScalarsTransition`) placed in degree zero:
 `ProEtale.CondensedRing.derivedExtendMapDerivedCategoryAdjunction_unit_app_comp_map_transitionIso`.
 -/
 
@@ -32,7 +32,7 @@ open scoped CategoryTheory.Obj CategoryTheory.Functor
 `ProEtale.CondensedRing.derivedExtendMapDerivedCategoryAdjunction_unit_app_comp_map_transitionIso`:
 if `u ≫ Dc Lc₁ = c₁ ≫ u'` and `u' ≫ Dc (ci ≫ f₀) = f₁ ≫ t ≫ cSi` with `f₀ ≫ f₀' = 𝟙`, then
 `u ≫ Dc (Lc₁ ≫ ci ≫ c₀') = c₁ ≫ f₁ ≫ t ≫ cSi ≫ Dc (f₀' ≫ c₀')`. -/
-lemma CategoryTheory.Functor.comp_map_comp_eq_of_comp_map_eq {M₁ M₀ : Type*} [Category* M₁]
+private lemma CategoryTheory.Functor.comp_map_comp_eq_of_comp_map_eq {M₁ M₀ : Type*} [Category* M₁]
     [Category* M₀] (Dc : M₀ ⥤ M₁) {R₁ L₁ A₁ B₁ : M₁} {R₀' L₀' L₀ R₀ A₀ : M₀}
     {u : R₁ ⟶ Dc.obj R₀'} {u' : L₁ ⟶ Dc.obj L₀'} {c₁ : R₁ ⟶ L₁} {Lc₁ : R₀' ⟶ L₀'}
     {ci : L₀' ⟶ L₀} {c₀' : L₀ ⟶ R₀} {f₀ : L₀ ⟶ A₀} {f₀' : A₀ ⟶ L₀} {f₁ : L₁ ⟶ A₁}
@@ -93,8 +93,8 @@ lemma derivedExtendMapDerivedCategoryAdjunction_unit_app_comp_map_transitionIso 
       (Functor.leftDerivedFunctorSingleFunctorIsoOfFlat _
         (isLocallyFree_integralTateTwistNat ℓ E X.hom d).flat).hom ≫
       (DerivedCategory.singleFunctor _ 0).map
-        (Mod.extendScalarsTransitionMap
-          (integersModPowReduction_comp_integersModPowTransition X.left ℓ E n)
+        ((Mod.extendScalarsTransition _ _ _
+          (integersModPowReduction_comp_integersModPowTransition X.left ℓ E n)).app
           (integralTateTwistNat X.left ℓ E d)) ≫
       ((Mod.comap (integersModPowTransition X.left ℓ E n)).mapDerivedCategorySingleFunctor
         0).inv.app ((Mod.extendScalars (integersModPowReduction X.left ℓ E n)).obj
