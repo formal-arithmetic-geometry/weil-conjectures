@@ -139,4 +139,25 @@ lemma inverseCompIso_hom_app (d : R₁ ⋙ G.functor ≅ H.functor ⋙ R₂) (b 
 
 end InverseComp
 
+
+section HomEquiv
+
+variable {C D E F : Type*} [Category C] [Category D] [Category E] [Category F]
+  {G : C ⥤ E} {H : D ⥤ F} {L₁ : C ⥤ D} {R₁ : D ⥤ C} {L₂ : E ⥤ F} {R₂ : F ⥤ E}
+  (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂)
+
+/-- The adjoint along `L₂ ⊣ R₂` of `α_c ≫ H x : L₂ (G c) ⟶ H X` is `G` of the adjoint of
+`x : L₁ c ⟶ X` along `L₁ ⊣ R₁`, followed by the mate of `α` at `X`. -/
+theorem homEquiv_app_comp_map_eq_map_homEquiv_comp_mateEquiv_app
+    (α : TwoSquare G L₁ L₂ H) (c : C) {X : D} (x : L₁.obj c ⟶ X) :
+    adj₂.homEquiv _ _ (α.app c ≫ H.map x) =
+      G.map (adj₁.homEquiv _ _ x) ≫ (mateEquiv adj₁ adj₂ α).app X := by
+  have h := (mateEquiv adj₁ adj₂ α).naturality x
+  simp only [Functor.comp_map] at h
+  rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit, G.map_comp, Category.assoc, h,
+    ← Category.assoc, unit_mateEquiv, Category.assoc, R₂.map_comp]
+  rfl
+
+end HomEquiv
+
 end CategoryTheory
