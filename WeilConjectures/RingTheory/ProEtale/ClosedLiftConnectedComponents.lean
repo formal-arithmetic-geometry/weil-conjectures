@@ -190,17 +190,14 @@ theorem LocallyConstant.mem_closure_isIdempotentElem {S : Type*} [TopologicalSpa
       exact (LocallyConstant.charFn_eq_zero (Y := ℤ) x _).2 hx
   have hf : f = ∑ v ∈ f.range_finite.toFinset, v • χ v := by
     ext x
-    have h := congrFun (map_sum (LocallyConstant.coeFnAddMonoidHom : LocallyConstant S ℤ →+ (S → ℤ))
-      (fun v ↦ v • χ v) f.range_finite.toFinset) x
-    rw [LocallyConstant.coeFnAddMonoidHom_apply] at h
-    rw [h, Finset.sum_apply]
-    simp only [LocallyConstant.coeFnAddMonoidHom_apply, LocallyConstant.coe_smul, Pi.smul_apply,
+    rw [FunLike.coe_sum, Finset.sum_apply]
+    simp only [FunLike.coe_smul, Pi.smul_apply,
       smul_eq_mul, hχ, mul_ite, mul_one, mul_zero]
     rw [Finset.sum_ite_eq, ite_eq_left (by simp)]
   rw [hf]
   refine AddSubgroup.sum_mem _ fun v _ ↦ AddSubgroup.zsmul_mem _ (AddSubgroup.subset_closure ?_) v
   ext x
-  rw [LocallyConstant.coe_mul, Pi.mul_apply, hχ]
+  rw [FunLike.coe_mul, Pi.mul_apply, hχ]
   split_ifs <;> simp
 
 namespace Algebra.ClosedLift

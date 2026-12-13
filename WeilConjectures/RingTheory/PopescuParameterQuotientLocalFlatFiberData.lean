@@ -81,7 +81,7 @@ private theorem parameter_local_map_flat
       (Localization.AtPrime q.asIdeal) q.asIdeal _).mp
     rw [← hgen]
     exact Ideal.subset_span (Set.mem_range_self i)
-  have hpo : p = o := (ho.eq_of_le (Ideal.comap_isPrime φ.toRingHom q.asIdeal).ne_top hop).symm
+  have hpo : p = o := (ho.eq_of_le (Ideal.comap_isPrime q.asIdeal φ.toRingHom).ne_top hop).symm
   obtain ⟨hregP, hdP, hgP⟩ := origin_local_data d p hpo
   let f := Localization.localRingHom p q.asIdeal φ.toRingHom rfl
   let xs : List (Localization.AtPrime p) := List.ofFn (fun i : Fin d ↦

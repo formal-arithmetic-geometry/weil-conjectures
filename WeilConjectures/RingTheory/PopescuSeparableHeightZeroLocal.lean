@@ -108,8 +108,8 @@ theorem popescu_separable_height_zero_local
   let res : L →ₐ[k] q.asIdeal.ResidueField := IsScalarTower.toAlgHom k L _
   have hres : Function.Bijective res := by
     refine ⟨?_, IsLocalRing.residue_surjective⟩
-    rw [RingHom.injective_iff_ker_eq_bot]
-    exact (IsLocalRing.ker_residue (R := L)).trans hmax
+    exact (RingHom.injective_iff_ker_eq_bot (IsLocalRing.residue L)).mpr
+      ((IsLocalRing.ker_residue (R := L)).trans hmax)
   let E : L ≃ₐ[k] q.asIdeal.ResidueField := AlgEquiv.ofBijective res hres
   obtain ⟨S, hS, hfg, hmem⟩ := exists_smooth_subalgebra_factor
     (E.toAlgHom.comp (f.restrictScalars k)) hsep
