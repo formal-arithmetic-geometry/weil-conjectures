@@ -17680,6 +17680,7 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.SupportedTatePureLoc
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SupportedTensor
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.TensorInverseZPowMap
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ThomClass
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.ThomClassKummerBoundary
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ThomClassAffineSpace
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ThomClassCup
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ThomClassCupAdjoint
