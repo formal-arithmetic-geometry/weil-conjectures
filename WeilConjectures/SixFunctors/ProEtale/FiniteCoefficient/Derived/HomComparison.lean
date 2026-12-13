@@ -487,11 +487,11 @@ theorem nonempty_iso_mapDerivedCategory_derivedHom {k : Type u} [Field k] {p : �
   -- a finite cover by affine opens
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace aX
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun V : X.affineOpens ↦ (V : Set X))
-    (fun V ↦ V.1.isOpen) (fun x _ ↦ by
+    (fun V ↦ V.val.isOpen) (fun x _ ↦ by
       obtain ⟨V, hV, hxV, -⟩ := (TopologicalSpace.Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens)
         (show x ∈ (⊤ : X.Opens) from trivial)
       exact Set.mem_iUnion.2 ⟨⟨V, hV⟩, hxV⟩)
-  let U : t → X.Opens := fun V ↦ V.1.1
+  let U : t → X.Opens := fun V ↦ V.val.val
   have hU : ∀ x, ∃ i, x ∈ U i := fun x ↦ by
     obtain ⟨V, hV, hx⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
     exact ⟨⟨V, hV⟩, hx⟩
@@ -500,7 +500,7 @@ theorem nonempty_iso_mapDerivedCategory_derivedHom {k : Type u} [Field k] {p : �
       (Sheaf (U i : Scheme.{u}).smallEtaleTopology (ModuleCat.{u + 1} Λ)),
       Nonempty (D(((U i).ι)^*[ModuleCat.{u + 1} Λ]).obj R ≅
         D(ν^*(U i)[ModuleCat.{u + 1} Λ]).obj N) := by
-    have : IsAffine (U i) := i.1.2
+    have : IsAffine (U i) := i.val.property
     let j := (U i).ι
     have : LocallyOfFiniteType (j ≫ aX) := inferInstance
     have : QuasiCompact (j ≫ aX) := inferInstance
