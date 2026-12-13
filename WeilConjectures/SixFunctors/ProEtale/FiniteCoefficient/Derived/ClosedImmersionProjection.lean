@@ -20,7 +20,7 @@ is an isomorphism for all `M` in `D(Z_proét)` and `L` in `D(X_proét)`, with no
 constructibility or Tor-finiteness assumption.
 
 Since `Ri_*` is fully faithful, the counit of `Li^* ⊣ Ri_*` is invertible
-(`AlgebraicGeometry.ProEtale.isIso_derivedUpperStarLowerStarAdjunction_counit_of_isClosedImmersion`),
+(`ProEtale.isIso_derivedUpperStarLowerStarAdjunction_counit_of_isClosedImmersion`),
 and it suffices that
 the unit is invertible at `Ri_* M ⊗ᴸ L`. The restriction of `Ri_* M ⊗ᴸ L` to the open complement
 `j : U ⟶ X` of `i` is `Lj^* Ri_* M ⊗ᴸ Lj^* L = 0`, so `Ri_* M ⊗ᴸ L` lies in the essential image of
