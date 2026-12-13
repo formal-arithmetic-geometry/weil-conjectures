@@ -6,6 +6,7 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.AlgebraicGeometry.Diagonal.DiagonalTowerTraceModels
+public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassTensorPullback
 import WeilConjectures.CategoryTheory.SixFunctors.MateIsoAlongEquivalences
 import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassTensorGeometryExistence
 import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassLinePullbackExistence
@@ -165,7 +166,9 @@ private theorem transportedLineComparison_normalization
   subst v
   exact lineTensorComparison_normalization l E g k p M n U x y
 
-private theorem positivePullback_nonempty
+/-- A line pullback `p` along `f` lifts to a pullback of any twistings on the source and target
+which is compatible with `p`. -/
+theorem positivePullback_nonempty
     (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
     [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
     {b : SpTowerShriek.Base l E} {X Y : Scheme.{u}} {f : X ⟶ Y}
