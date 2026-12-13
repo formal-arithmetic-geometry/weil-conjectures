@@ -123,7 +123,7 @@ theorem integralIndConstructibleStability
   let := hcoker
   let := hext
   have : HasColimitsOfSize.{u + 1, u + 1} A := IsGrothendieckAbelian.hasColimits A
-  have : HasCoproducts.{u + 1} A := fun I ↦
+  have : HasCoproducts.{u + 1} A := .mk fun I ↦
     HasColimitsOfSize.has_colimits_of_shape (Discrete I)
   have : HasCoproducts.{u + 1} (DerivedCategory A) := derived_hasCoproducts
   have hSsum (I : Type (u + 1)) (K : I → DerivedCategory A)
@@ -132,7 +132,7 @@ theorem integralIndConstructibleStability
     have ht := isColimitOfPreserves (DerivedCategory.homologyFunctor A n) hc
     exact hsum I (fun i ↦ (DerivedCategory.homologyFunctor A n).obj (K i))
       (Cofan.mk _ (fun i ↦ (DerivedCategory.homologyFunctor A n).map (c.inj i)))
-      ((isColimitMapCoconeCofanMkEquiv _ _ _).1 ht) (fun i ↦ hK i n)
+      ((isColimitMapCoconeCofanMkEquiv _ _ _).toFun ht) (fun i ↦ hK i n)
   refine ⟨fun K hK a ↦ DerivedCategory.homologyProperty_truncLE hK a,
     fun I K hK c hc ↦ hSsum I K c hc hK, ?_⟩
   have hSlocal : IsLocalizingSubcategory S := by

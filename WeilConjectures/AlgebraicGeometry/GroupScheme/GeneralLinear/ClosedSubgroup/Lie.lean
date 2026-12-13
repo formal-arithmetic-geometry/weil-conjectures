@@ -160,12 +160,12 @@ theorem dualUnit_mem_zeroLocus_identityComponent [IsAlgClosed k] [CharZero k] {X
 `V(J)`. -/
 theorem exists_kerPost_eq_of_mem_zeroLocus {J : Ideal (CoordinateRing n k)} [J.IsHopfIdeal k]
     (h : I ≤ J) (p : GrpObj.pointsKer (subgroupScheme I) GrpObj.aug₁)
-    (hp : GeneralLinearGroup.homMulEquiv n k (DualNumber k) (p.1 ≫ subgroupSchemeι I) ∈
+    (hp : GeneralLinearGroup.homMulEquiv n k (DualNumber k) (p.val ≫ subgroupSchemeι I) ∈
       zeroLocus J (DualNumber k)) :
     ∃ q : GrpObj.pointsKer (subgroupScheme J) GrpObj.aug₁,
       GrpObj.kerPost (subgroupSchemeHom h) q = p := by
   set q₀ := zeroLocusMulEquiv J (DualNumber k) ⟨_, hp⟩
-  have hq₀ : q₀ ≫ subgroupSchemeHom h = p.1 := by
+  have hq₀ : q₀ ≫ subgroupSchemeHom h = p.val := by
     rw [zeroLocusMulEquiv_comp_subgroupSchemeHom]
     apply injective_homMulEquiv_comp I (DualNumber k)
     dsimp only
@@ -174,7 +174,7 @@ theorem exists_kerPost_eq_of_mem_zeroLocus {J : Ideal (CoordinateRing n k)} [J.I
     rw [GrpObj.mem_pointsKer]
     apply (cancel_mono (subgroupSchemeHom h)).1
     rw [MonObj.one_comp, points.map, Category.assoc, hq₀]
-    exact GrpObj.mem_pointsKer.1 p.2
+    exact GrpObj.mem_pointsKer.1 p.property
   exact ⟨⟨q₀, hmem⟩, Subtype.ext hq₀⟩
 
 -- the group structure on points of the quotient scheme makes instance search slow
@@ -186,14 +186,14 @@ theorem lieAlgebraMap_identityComponent_bijective [IsAlgClosed k] [CharZero k] :
   obtain ⟨p, hpx⟩ : ∃ p, GrpObj.lieEquivTangent _ x = p := ⟨_, rfl⟩
   obtain ⟨X, hXp⟩ : ∃ X, tangentMatrix n k (GrpObj.kerPost (subgroupSchemeι I) p) = X :=
     ⟨_, rfl⟩
-  have hX : GeneralLinearGroup.homMulEquiv n k (DualNumber k) (p.1 ≫ subgroupSchemeι I) =
+  have hX : GeneralLinearGroup.homMulEquiv n k (DualNumber k) (p.val ≫ subgroupSchemeι I) =
       dualUnit X :=
     Units.ext (by
-      rw [show p.1 ≫ subgroupSchemeι I = (GrpObj.kerPost (subgroupSchemeι I) p).1 from rfl,
+      rw [show p.val ≫ subgroupSchemeι I = (GrpObj.kerPost (subgroupSchemeι I) p).val from rfl,
         coe_homMulEquiv_tangent, hXp, coe_dualUnit])
   have hI : dualUnit X ∈ zeroLocus I (DualNumber k) := by
     rw [← hX, ← SetLike.mem_coe, ← range_homMulEquiv_comp I (DualNumber k)]
-    exact Set.mem_range_self p.1
+    exact Set.mem_range_self p.val
   have hI' := dualUnit_mem_zeroLocus_identityComponent I hI
   rw [← hX] at hI'
   obtain ⟨q, hq⟩ := exists_kerPost_eq_of_mem_zeroLocus I (le_identityComponent I) p hI'
@@ -312,14 +312,14 @@ theorem range_lieToMatrix :
   constructor
   · rintro ⟨x, rfl⟩
     obtain ⟨p, hp⟩ : ∃ p, GrpObj.lieEquivTangent _ x = p := ⟨_, rfl⟩
-    have hX : GeneralLinearGroup.homMulEquiv n k (DualNumber k) (p.1 ≫ subgroupSchemeι I) =
+    have hX : GeneralLinearGroup.homMulEquiv n k (DualNumber k) (p.val ≫ subgroupSchemeι I) =
         dualUnit (lieToMatrix I x) :=
       Units.ext (by
         rw [lieToMatrix_apply, hp, coe_dualUnit,
-          show p.1 ≫ subgroupSchemeι I = (GrpObj.kerPost (subgroupSchemeι I) p).1 from rfl,
+          show p.val ≫ subgroupSchemeι I = (GrpObj.kerPost (subgroupSchemeι I) p).val from rfl,
           coe_homMulEquiv_tangent])
     rw [← hX, ← SetLike.mem_coe, ← range_homMulEquiv_comp I (DualNumber k)]
-    exact Set.mem_range_self p.1
+    exact Set.mem_range_self p.val
   · intro hX
     set q₀ := zeroLocusMulEquiv I (DualNumber k) ⟨_, hX⟩
     have hq₀ : GeneralLinearGroup.homMulEquiv n k (DualNumber k) (q₀ ≫ subgroupSchemeι I) =

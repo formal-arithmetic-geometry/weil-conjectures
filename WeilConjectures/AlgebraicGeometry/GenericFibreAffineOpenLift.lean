@@ -29,14 +29,14 @@ private abbrev AffineNhds (S : Scheme.{u}) (η : S) :=
 
 private noncomputable def nhdsDiagram (S : Scheme.{u}) (η : S) :
     AffineNhds S η ⥤ Scheme.{u} :=
-  (show Monotone (fun V : AffineNhds S η ↦ V.1) from fun _ _ h ↦ h).functor ⋙
+  (show Monotone (fun V : AffineNhds S η ↦ V.val) from fun _ _ h ↦ h).functor ⋙
     S.restrictFunctor ⋙ Over.forget S
 
 private noncomputable def nhdsCone (S : Scheme.{u}) (η : S) : Cone (nhdsDiagram S η) where
   pt := Spec (S.residueField η)
-  π.app V := Spec.map (S.residue η) ≫ V.1.fromSpecStalkOfMem η V.2.2
+  π.app V := Spec.map (S.residue η) ≫ V.val.fromSpecStalkOfMem η V.property.2
   π.naturality V T f := by
-    apply (cancel_mono T.1.ι).mp
+    apply (cancel_mono T.val.ι).mp
     simp [nhdsDiagram]
 
 private theorem nhds_cofiltered (S : Scheme.{u}) (η : S) : IsCofiltered (AffineNhds S η) := by
@@ -46,7 +46,7 @@ private theorem nhds_cofiltered (S : Scheme.{u}) (η : S) : IsCofiltered (Affine
     exact ⟨⟨V, hV, hηV⟩⟩
   have : IsDirected (AffineNhds S η) (· ≥ ·) := ⟨fun V T ↦ by
     obtain ⟨Z, hZ, hηZ, hZVT⟩ :=
-      exists_isAffineOpen_mem_and_subset (show η ∈ V.1 ⊓ T.1 from ⟨V.2.2, T.2.2⟩)
+      exists_isAffineOpen_mem_and_subset (show η ∈ V.val ⊓ T.val from ⟨V.property.2, T.property.2⟩)
     exact ⟨⟨Z, hZ, hηZ⟩, hZVT.trans inf_le_left, hZVT.trans inf_le_right⟩⟩
   infer_instance
 
@@ -64,12 +64,12 @@ private theorem nhdsCone_limit (S : Scheme.{u}) [IsIntegral S] (η : S)
   obtain ⟨_, _, _, _, _, _, _, _, _, h⟩ := S.fromSpecStalk_limit_affine_neighbourhoods η
   let s : Cone (nhdsDiagram S η) :=
     { pt := Spec (S.presheaf.stalk η)
-      π.app V := V.1.fromSpecStalkOfMem η V.2.2
+      π.app V := V.val.fromSpecStalkOfMem η V.property.2
       π.naturality V T f := by
-        apply (cancel_mono T.1.ι).mp
+        apply (cancel_mono T.val.ι).mp
         simp [nhdsDiagram] }
   have hx (t : Cone (nhdsDiagram S η)) : ∃! g : t.pt ⟶ Spec (S.presheaf.stalk η),
-      ∀ V : AffineNhds S η, g ≫ V.1.fromSpecStalkOfMem η V.2.2 = t.π.app V := by
+      ∀ V : AffineNhds S η, g ≫ V.val.fromSpecStalkOfMem η V.property.2 = t.π.app V := by
     apply h t.pt (fun V ↦ t.π.app V)
     intro V T hTV
     exact t.w (homOfLE hTV)
@@ -78,7 +78,7 @@ private theorem nhdsCone_limit (S : Scheme.{u}) [IsIntegral S] (η : S)
       fac := fun t V ↦ (hx t).choose_spec.1 V
       uniq := fun t g hg ↦ (hx t).choose_spec.2 g hg }
   exact ⟨hs.ofIsoLimit (Cone.ext (asIso (Spec.map (S.residue η))).symm (fun V ↦ by
-    change V.1.fromSpecStalkOfMem η V.2.2 =
+    change V.val.fromSpecStalkOfMem η V.property.2 =
       inv (Spec.map (S.residue η)) ≫ Spec.map (S.residue η) ≫ _
     simp))⟩
 
@@ -101,10 +101,10 @@ theorem exists_affine_open_lift_of_generic_fibre
   let D := nhdsDiagram S η
   let c := nhdsCone S η
   obtain ⟨hc⟩ := nhdsCone_limit S η hη
-  have (V : AffineNhds S η) : IsAffine (D.obj V) := V.2.1
+  have (V : AffineNhds S η) : IsAffine (D.obj V) := V.property.1
   have {V W : AffineNhds S η} (a : V ⟶ W) : IsAffineHom (D.map a) := by
-    have : IsAffine V.1.toScheme := V.2.1
-    have : IsAffine W.1.toScheme := W.2.1
+    have : IsAffine V.val.toScheme := V.property.1
+    have : IsAffine W.val.toScheme := W.property.1
     exact inferInstanceAs (IsAffineHom (S.homOfLE (leOfHom a)))
   let k : AffineNhds S η := ⟨⊤, isAffineOpen_top S, by trivial⟩
   let f₀ : X ⟶ D.obj k := f ≫ S.topIso.inv

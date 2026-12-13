@@ -341,9 +341,10 @@ noncomputable def MatrixModel.liftSeq (m : T.MatrixModel c) {f : ∀ n, T.obj n 
     ∀ n, {E : (m.level n).M.complex ⟶ (m.level n).M.complex //
       DerivedCategory.Q.map E = (m.level n).iso.hom ≫ f n ≫ (m.level n).iso.inv}
   | 0 => ⟨E₀, hE₀⟩
-  | n + 1 => ⟨(m.exists_lift_succ hπ hf n (m.liftSeq hf E₀ hE₀ n).1
-      (m.liftSeq hf E₀ hE₀ n).2).choose, (m.exists_lift_succ hπ hf n (m.liftSeq hf E₀ hE₀ n).1
-      (m.liftSeq hf E₀ hE₀ n).2).choose_spec.1⟩
+  | n + 1 => ⟨(m.exists_lift_succ hπ hf n (m.liftSeq hf E₀ hE₀ n).val
+      (m.liftSeq hf E₀ hE₀ n).property).choose, (m.exists_lift_succ hπ hf n (m.liftSeq hf E₀ hE₀
+          n).val
+      (m.liftSeq hf E₀ hE₀ n).property).choose_spec.1⟩
 
 variable {T} in
 /-- The sequence `MatrixModel.liftSeq` is compatible with the reductions. -/
@@ -351,13 +352,13 @@ lemma MatrixModel.liftSeq_succ_comp (m : T.MatrixModel c) {f : ∀ n, T.obj n �
     (hf : T.IsCompatible f) (E₀ : (m.level 0).M.complex ⟶ (m.level 0).M.complex)
     (hE₀ : DerivedCategory.Q.map E₀ = (m.level 0).iso.hom ≫ f 0 ≫ (m.level 0).iso.inv)
     (n : ℕ) :
-    (m.liftSeq hπ hf E₀ hE₀ (n + 1)).1 ≫
+    (m.liftSeq hπ hf E₀ hE₀ (n + 1)).val ≫
         (m.level (n + 1)).M.reduction (ρ n) (m.level n).M (m.isSucc n).1 =
       (m.level (n + 1)).M.reduction (ρ n) (m.level n).M (m.isSucc n).1 ≫
         ((ModuleCat.restrictScalars.{u} (ρ n)).mapHomologicalComplex _).map
-          (m.liftSeq hπ hf E₀ hE₀ n).1 :=
-  (m.exists_lift_succ hπ hf n (m.liftSeq hπ hf E₀ hE₀ n).1
-    (m.liftSeq hπ hf E₀ hE₀ n).2).choose_spec.2
+          (m.liftSeq hπ hf E₀ hE₀ n).val :=
+  (m.exists_lift_succ hπ hf n (m.liftSeq hπ hf E₀ hE₀ n).val
+    (m.liftSeq hπ hf E₀ hE₀ n).property).choose_spec.2
 
 variable {T} in
 include hπ hker in
@@ -420,19 +421,19 @@ theorem exists_isLift {f : ∀ n, T.obj n ⟶ T.obj n} (hf : T.IsCompatible f) :
   obtain ⟨E₀, hE₀⟩ := DerivedCategory.Q_map_surjective_of_projective (m.level 0).M.complex
     (m.level 0).M.complex m.hi ((m.level 0).iso.hom ≫ f 0 ≫ (m.level 0).iso.inv)
   let E := m.liftSeq hπ hf E₀ hE₀
-  have hE (n : ℕ) (i : ℤ) : (MatrixComplex.toMatrix (E (n + 1)).1 i).map (ρ n) =
-      MatrixComplex.toMatrix (E n).1 i :=
+  have hE (n : ℕ) (i : ℤ) : (MatrixComplex.toMatrix (E (n + 1)).val i).map (ρ n) =
+      MatrixComplex.toMatrix (E n).val i :=
     MatrixComplex.map_toMatrix_of_comp_reduction (ρ n) (m.isSucc n).1 (m.isSucc n).1 _ _
       (m.liftSeq_succ_comp hπ hf E₀ hE₀ n) i
-  let E' := MatrixComplex.towerLimHom hcomplete hsep m.L m.L_map (fun n ↦ (E n).1) hE
+  let E' := MatrixComplex.towerLimHom hcomplete hsep m.L m.L_map (fun n ↦ (E n).val) hE
   refine ⟨m.iso.inv ≫ DerivedCategory.Q.map E' ≫ m.iso.hom, fun n ↦ ?_⟩
   rw [← Iso.inv_hom_id_assoc m.iso (c.π.app (op n)), m.iso_hom_π n]
   simp only [Category.assoc, Iso.hom_inv_id_assoc]
-  have h1 := MatrixComplex.map_toMatrix_towerLimHom hcomplete hsep m.L m.L_map (fun n ↦ (E n).1)
+  have h1 := MatrixComplex.map_toMatrix_towerLimHom hcomplete hsep m.L m.L_map (fun n ↦ (E n).val)
     hE n
   rw [← Functor.map_comp_assoc, MatrixComplex.reduction_naturality (π n) (m.L_map n) (m.L_map n)
-    E' (E n).1 h1, Functor.map_comp_assoc, Functor.mapDerivedCategoryFactors_inv_naturality_assoc,
-    ← Functor.map_comp, (E n).2, ← Functor.map_comp]
+    E' (E n).val h1, Functor.map_comp_assoc, Functor.mapDerivedCategoryFactors_inv_naturality_assoc,
+    ← Functor.map_comp, (E n).property, ← Functor.map_comp]
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, Functor.map_comp]
 
 section Trace

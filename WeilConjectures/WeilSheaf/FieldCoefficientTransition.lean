@@ -181,8 +181,8 @@ variable {l : ℕ} [Fact l.Prime] (k₀ : Type u) [Field k₀] [Finite k₀] [Fa
 /-- The inclusion `E ⊆ F` of finite extensions of `ℚ_ℓ` inside `ℚ̄_ℓ` is continuous. -/
 lemma _root_.PadicAlgCl.continuous_inclusion_finiteIntermediateField
     {E F : FiniteIntermediateField l}
-    (h : E ≤ F) : Continuous (IntermediateField.inclusion (show E.1 ≤ F.1 from h)) :=
-  continuous_subtype_val.subtype_mk _
+    (h : E ≤ F) : Continuous (IntermediateField.inclusion (show E.val ≤ F.val from h)) :=
+  continuous_subtypeVal.subtype_mk _
 
 /-- The structure map `ℚ_ℓ → E` of a subextension `E ⊆ ℚ̄_ℓ` is continuous. -/
 lemma _root_.PadicAlgCl.continuous_algebraMap_intermediateField
@@ -193,9 +193,9 @@ lemma _root_.PadicAlgCl.continuous_algebraMap_intermediateField
 `E`-stages, for finite extensions `E ⊆ F` of `ℚ_ℓ` inside `ℚ̄_ℓ`: the extension of scalars `F ⊗_E -`
 (`AlgebraicGeometry.FieldWeilComplex.extendScalars` along the inclusion `E → F`). -/
 noncomputable def FieldWeilComplex.transition {E F : FiniteIntermediateField l} (h : E ≤ F) :
-    FieldWeilComplex k₀ E.1 X ⥤ FieldWeilComplex k₀ F.1 X :=
+    FieldWeilComplex k₀ E.val X ⥤ FieldWeilComplex k₀ F.val X :=
   FieldWeilComplex.extendScalars (continuous_inclusion_finiteIntermediateField h)
-    (continuous_algebraMap_intermediateField E.1) k₀ X
+    (continuous_algebraMap_intermediateField E.val) k₀ X
 
 /-- The cocone realising the `2`-colimit `D^b_{c,W}(X, ℚ̄_ℓ) = 2-colim_E D^b_{c,W}(X, E)`.
 
@@ -208,14 +208,14 @@ extensions of scalars `ℚ̄_ℓ ⊗_E -` (`AlgebraicGeometry.FieldWeilComplex.t
 `ℚ̄_ℓ ⊗_F (F ⊗_E -) ≅ ℚ̄_ℓ ⊗_E -`
 (`AlgebraicGeometry.FieldWeilComplex.extendScalarsCompExtendScalarsToAdicIso`). -/
 noncomputable def FieldWeilComplex.cocone :
-    CategoryCocone (fun E : FiniteIntermediateField l ↦ FieldWeilComplex k₀ E.1 X)
+    CategoryCocone (fun E : FiniteIntermediateField l ↦ FieldWeilComplex k₀ E.val X)
       (WeilComplex k₀ l X) where
   T h := FieldWeilComplex.transition k₀ X h
-  Φ E := FieldWeilComplex.toWeilComplex k₀ X E.1
+  Φ E := FieldWeilComplex.toWeilComplex k₀ X E.val
   iso {E F} h := FieldWeilComplex.extendScalarsCompExtendScalarsToAdicIso
     (continuous_inclusion_finiteIntermediateField h)
-    (continuous_algebraMap_intermediateField E.1) continuous_subtype_val
-    (continuous_algebraMap_intermediateField F.1) k₀ X
+    (continuous_algebraMap_intermediateField E.val) continuous_subtypeVal
+    (continuous_algebraMap_intermediateField F.val) k₀ X
 
 end FiniteSubextension
 

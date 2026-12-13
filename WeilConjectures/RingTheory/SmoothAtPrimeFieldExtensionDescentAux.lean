@@ -56,7 +56,7 @@ private theorem h1_baseChange
     | add x y hx hy => simp_all only [map_add]
     | tmul a x =>
       simp only [LinearMap.comp_apply, LinearMap.restrictScalars_apply,
-        LinearEquiv.coe_coe, g, e, IsPushout.cancelBaseChange_symm_tmul,
+        LinearEquiv.coe_toLinearMap, g, e, IsPushout.cancelBaseChange_symm_tmul,
         LinearMap.liftBaseChange_tmul, f, tensorH1CotangentOfFlat_tmul]
       exact algebraMap_smul (K ⊗[k] S) a _
   have hg : Function.Bijective g := by
@@ -109,7 +109,7 @@ theorem fieldExtension_cotangent_conditions
   let := Localization.AtPrime.algebraOfLiesOver q.asIdeal qK.asIdeal
   have : Module.Flat S B := by
     let e : S ⊗[k] K ≃ₐ[S] B :=
-      .ofRingEquiv (f := TensorProduct.comm k S K) (by intro x; rfl)
+      .ofCommutes (e := TensorProduct.comm k S K) (by intro x; rfl)
     exact Module.Flat.of_linearEquiv e.toLinearEquiv.symm
   have : IsLocalHom (algebraMap A L) := by
     exact Localization.isLocalHom_localRingHom q.asIdeal qK.asIdeal (algebraMap S B) rfl

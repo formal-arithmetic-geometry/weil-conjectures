@@ -42,22 +42,22 @@ private theorem finiteValueCover {S : Scheme.{u}} (k : Type (u + 1)) [CommRing k
   obtain ⟨d₀⟩ := IsLocallyConstantSheaf.nonempty_locallyConstantDatum (F := F)
   let 𝒰 : Cover.{u} etalePrecoverage S :=
     { I₀ := { j : d₀.cover.I₀ // Nonempty (d₀.cover.X j) }
-      X j := d₀.cover.X j.1
-      f j := d₀.cover.f j.1
+      X j := d₀.cover.X j.val
+      f j := d₀.cover.f j.val
       mem₀ := by
         refine (presieve₀_mem_precoverage_iff _).mpr
-          ⟨fun y ↦ ?_, fun j ↦ d₀.cover.map_prop j.1⟩
+          ⟨fun y ↦ ?_, fun j ↦ d₀.cover.map_prop j.val⟩
         obtain ⟨j, x, hx⟩ := d₀.cover.exists_eq y
         exact ⟨⟨j, ⟨x⟩⟩, x, hx⟩ }
-  let d : LocallyConstantDatum F := ⟨𝒰, fun j ↦ d₀.isConstant j.1⟩
+  let d : LocallyConstantDatum F := ⟨𝒰, fun j ↦ d₀.isConstant j.val⟩
   refine ⟨d, fun j ↦ ?_⟩
   have := d.isConstant j
   obtain ⟨M, ⟨e⟩⟩ := (F.over (d.cover.etalePrecoverageToEtale j)).mem_essImage_of_isConstant
   let U := d.cover.etalePrecoverageToEtale j
-  have : Nonempty U.left := j.2
+  have : Nonempty U.left := j.property
   let x : U.left := Classical.arbitrary _
   let Ω := SeparableClosure (U.left.residueField x)
-  let t : Spec (.of Ω) ⟶ U.left := (SpecToEquivOfField Ω _).2
+  let t : Spec (.of Ω) ⟶ U.left := (SpecToEquivOfField Ω _).invFun
     ⟨x, CommRingCat.ofHom (algebraMap (U.left.residueField x) Ω)⟩
   have hgen := (IsFiniteSheaf.isFinitelyGenerated_sheafFiber
     (F := F) Ω (t ≫ U.hom)).of_iso (constantValueStalkIso F U M e.symm t)

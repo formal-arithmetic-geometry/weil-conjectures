@@ -47,11 +47,11 @@ private lemma cocone_ext {A : CochainComplex C ℤ} (s : P ⟶ P)
     a.f p = a.f p ≫ 𝟙 _ := (Category.comp_id _).symm
     _ = a.f p ≫ ((mappingCocone.fst s).f p ≫ (mappingCocone.inl s).v p p
           (add_zero p) + (mappingCocone.snd s).v p (p + -1) rfl ≫
-            (mappingCocone.inr s).1.v (p + -1) p (by omega)) := by
+            (mappingCocone.inr s).val.v (p + -1) p (by omega)) := by
       rw [mappingCocone.id_X]
     _ = b.f p ≫ ((mappingCocone.fst s).f p ≫ (mappingCocone.inl s).v p p
           (add_zero p) + (mappingCocone.snd s).v p (p + -1) rfl ≫
-            (mappingCocone.inr s).1.v (p + -1) p (by omega)) := by
+            (mappingCocone.inr s).val.v (p + -1) p (by omega)) := by
       simp only [Preadditive.comp_add, ← Category.assoc, h₁', h₂]
     _ = b.f p := by rw [mappingCocone.id_X, Category.comp_id]
 

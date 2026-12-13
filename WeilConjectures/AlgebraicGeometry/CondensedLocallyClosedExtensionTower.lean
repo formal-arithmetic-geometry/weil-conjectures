@@ -35,12 +35,12 @@ private theorem pushforward_piece
   let := hk
   let := hj
   refine ⟨V, U, k ≫ i, j, inferInstance, hj, hqc, P, hP, ⟨?_⟩⟩
-  exact ((CondensedRing.lowerStar
+  refine ((CondensedRing.lowerStar
         Λ i).mapDerivedCategory.mapIso e) ≪≫
     ((CondensedRing.lowerStar
-        Λ i).mapDerivedCategorySingleFunctor 0).app _ ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso
-      ((CondensedRing.lowerStarComp Λ k i).app _)
+        Λ i).mapDerivedCategorySingleFunctor 0).app _ ≪≫ ?_
+  exact (DerivedCategory.singleFunctor _ 0).mapIso
+    ((CondensedRing.lowerStarComp Λ k i).app _)
 
 private theorem pushforward_tower
     {Z T : Scheme.{u}} (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})

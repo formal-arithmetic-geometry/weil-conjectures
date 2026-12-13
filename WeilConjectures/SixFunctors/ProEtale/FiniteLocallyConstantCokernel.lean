@@ -110,7 +110,7 @@ theorem isFiniteLocallyConstant_cokernel {X : Scheme.{u}}
   have : Epi (ModuleCat.ofHom π) := (ModuleCat.epi_iff_surjective _).2 hπ
   have := (constantSheafAdj (ProEt.topology X) (ModuleCat.{u + 1} Λ)
     (ProEt.isTerminalMkId X)).isLeftAdjoint
-  exact isFiniteLocallyConstant_of_iso (cokernelEpiComp _ φ)
+  exact isFiniteLocallyConstant_of_iso (cokernelEpiComp φ _)
     (isFiniteLocallyConstant_cokernel_of_free
       ((constantSheaf (ProEt.topology X) (ModuleCat.{u + 1} Λ)).map (ModuleCat.ofHom π) ≫ φ))
 

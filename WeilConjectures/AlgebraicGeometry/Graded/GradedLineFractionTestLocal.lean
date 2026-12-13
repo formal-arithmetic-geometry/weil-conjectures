@@ -95,13 +95,13 @@ private theorem localTest_coefficient
     (hPs : ∀ (B : T.Opens) (l : Γ(L, B)) (n : ℕ),
       P l (n + 1) = tmulSection l (P l n))
     (j : W ⟶ T) (V : S.affineOpens)
-    (q : (⊤ : W.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.1))
+    (q : (⊤ : W.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.val))
     (e : (tensorPullback j).obj L ≅ SheafOfModules.unit W.ringCatSheaf)
     (α : A.obj V →+* Γ(W, ⊤))
     (hα : ∀ (n : ℕ) (a : A.grading V n), α a =
       (unitSectionsEquiv ⊤).symm
         ((AlgebraicSpace.trivializedPower e n).hom.app ⊤ (ψ.evaluate j V q n a)))
-    (B : T.Opens) (hBV : B ≤ h ⁻¹ᵁ V.1) (l : Γ(L, B))
+    (B : T.Opens) (hBV : B ≤ h ⁻¹ᵁ V.val) (l : Γ(L, B))
     (hl : e.hom.app (j ⁻¹ᵁ B) (tensorPullbackSection j L B l) =
       unitSectionsEquiv (j ⁻¹ᵁ B) 1)
     (n : ℕ) (a : A.grading V n) (r : Γ(T, B))
@@ -123,7 +123,7 @@ private theorem localTest_coefficient
     change (boundaryPullbackPowIso j L n).hom.app (j ⁻¹ᵁ B)
       (((tensorPullback j).obj (L.tensorPow n)).presheaf.map (homOfLE le_top).op
         (((tensorPullback j).obj (L.tensorPow n)).presheaf.map (homOfLE q).op
-          (tensorPullbackSection j (L.tensorPow n) (h ⁻¹ᵁ V.1) (ψ.component V n a)))) = _
+          (tensorPullbackSection j (L.tensorPow n) (h ⁻¹ᵁ V.val) (ψ.component V n a)))) = _
     rw [presheaf_map_map_apply, tensor_section_map]
     rfl
   have hp (k : ℕ) : P l k = lineProjFramePower L B l k := by
@@ -157,22 +157,22 @@ private theorem localTest_ringHom_ext {R Q : Type u} [CommRing R] [CommRing Q]
 private theorem localTest_source_app
     {S T : Scheme.{u}} {h : T ⟶ S} {A : S.GradedAlgebraData} {L : T.Modules}
     (c : GradedLineFractionCoefficients h A L) (i : GradedLineFractionChart h A L)
-    (q : (⊤ : (i.domain c).Opens) ≤ i.source c ⁻¹ᵁ i.W.1) :
-    (i.source c).appLE i.W.1 ⊤ q =
-      CommRingCat.ofHom (algebraMap Γ(T, i.W.1) (Localization.Away (i.coefficient c))) ≫
+    (q : (⊤ : (i.domain c).Opens) ≤ i.source c ⁻¹ᵁ i.W.val) :
+    (i.source c).appLE i.W.val ⊤ q =
+      CommRingCat.ofHom (algebraMap Γ(T, i.W.val) (Localization.Away (i.coefficient c))) ≫
         (Scheme.ΓSpecIso _).inv := by
-  have hfrom : i.W.2.fromSpec.appLE i.W.1 ⊤ (by simp) =
-      (Scheme.ΓSpecIso Γ(T, i.W.1)).inv := by
+  have hfrom : i.W.property.fromSpec.appLE i.W.val ⊤ (by simp) =
+      (Scheme.ΓSpecIso Γ(T, i.W.val)).inv := by
     simp only [Scheme.Hom.appLE, IsAffineOpen.fromSpec_app_self, Category.assoc,
       ← Functor.map_comp, ← op_comp]
     simp
   dsimp only [GradedLineFractionChart.source]
   change (Spec.map (CommRingCat.ofHom
-      (algebraMap Γ(T, i.W.1) (Localization.Away (i.coefficient c)))) ≫
-        i.W.2.fromSpec).appLE i.W.1 ⊤ q = _
-  rw [← Scheme.Hom.appLE_comp_appLE _ _ i.W.1 ⊤ ⊤
+      (algebraMap Γ(T, i.W.val) (Localization.Away (i.coefficient c)))) ≫
+        i.W.property.fromSpec).appLE i.W.val ⊤ q = _
+  rw [← Scheme.Hom.appLE_comp_appLE _ _ i.W.val ⊤ ⊤
     (by simp) (by simp), hfrom]
-  change (Scheme.ΓSpecIso Γ(T, i.W.1)).inv ≫ (Spec.map _).appTop = _
+  change (Scheme.ΓSpecIso Γ(T, i.W.val)).inv ≫ (Spec.map _).appTop = _
   exact (Scheme.ΓSpecIso_inv_naturality _).symm
 
 private theorem localTest_source_range
@@ -180,10 +180,10 @@ private theorem localTest_source_range
     (c : GradedLineFractionCoefficients h A L) (i : GradedLineFractionChart h A L) :
     (i.source c).opensRange = T.basicOpen (i.coefficient c) := by
   change (Spec.map (CommRingCat.ofHom
-    (algebraMap Γ(T, i.W.1) (Localization.Away (i.coefficient c)))) ≫
-      i.W.2.fromSpec).opensRange = _
+    (algebraMap Γ(T, i.W.val) (Localization.Away (i.coefficient c)))) ≫
+      i.W.property.fromSpec).opensRange = _
   rw [Scheme.Hom.opensRange_comp, Scheme.Hom.opensRange_localizationAway,
-    i.W.2.fromSpec_image_basicOpen]
+    i.W.property.fromSpec_image_basicOpen]
 
 private theorem localTest_app_congr {X Y : Scheme.{u}} {f g : X ⟶ Y} (h : f = g)
     (B : Y.Opens) (qf : (⊤ : X.Opens) ≤ f ⁻¹ᵁ B) (qg : (⊤ : X.Opens) ≤ g ⁻¹ᵁ B) :
@@ -203,8 +203,8 @@ private theorem localTest_chart
     (hPs : ∀ (B : T.Opens) (l : Γ(L, B)) (n : ℕ),
       P l (n + 1) = tmulSection l (P l n))
     (c : GradedLineFractionCoefficients h A L)
-    (hc : ∀ (U : S.affineOpens) (B : T.affineOpens) (hBU : B.1 ≤ h ⁻¹ᵁ U.1)
-      (l : Γ(L, B.1)), IsFreeGenerator l → ∀ (n : ℕ) (a : A.grading U n),
+    (hc : ∀ (U : S.affineOpens) (B : T.affineOpens) (hBU : B.val ≤ h ⁻¹ᵁ U.val)
+      (l : Γ(L, B.val)), IsFreeGenerator l → ∀ (n : ℕ) (a : A.grading U n),
       c U B hBU l n a • P l n =
         (L.tensorPow n).val.map (homOfLE hBU).op (ψ.component U n a))
     (ρ : ∀ i : GradedLineFractionChart h A L,
@@ -217,13 +217,13 @@ private theorem localTest_chart
         ((Scheme.ΓSpecIso _).inv.hom.comp φ)
         (by rw [← Ideal.map_map, hf, Ideal.map_top]) ≫ A.relProjι i.U ∧
       ∀ (n : ℕ) (a : A.grading i.U n),
-        φ a.val = algebraMap Γ(T, i.W.1) (Localization.Away (i.coefficient c))
+        φ a.val = algebraMap Γ(T, i.W.val) (Localization.Away (i.coefficient c))
           (c i.U i.W i.hWU i.l n a) := by
   let φ₀ := fractionBaseCoefficientRingHom ψ P hP0 hPs i.U i.W i.hWU
     i.l i.hl (c i.U i.W i.hWU i.l) (hc i.U i.W i.hWU i.l i.hl)
-  let φ := (algebraMap Γ(T, i.W.1) (Localization.Away (i.coefficient c))).comp φ₀
+  let φ := (algebraMap Γ(T, i.W.val) (Localization.Away (i.coefficient c))).comp φ₀
   have hφ (n : ℕ) (a : A.grading i.U n) : φ a.val =
-      algebraMap Γ(T, i.W.1) (Localization.Away (i.coefficient c))
+      algebraMap Γ(T, i.W.val) (Localization.Away (i.coefficient c))
         (c i.U i.W i.hWU i.l n a) := by
     dsimp only [φ, RingHom.comp_apply, φ₀]
     rw [fractionBaseCoefficientRingHom_apply]
@@ -269,8 +269,8 @@ theorem gradedLineFraction_test_local
     (hPs : ∀ (W : T.Opens) (l : Γ(L, W)) (n : ℕ),
       P l (n + 1) = tmulSection l (P l n))
     (c : GradedLineFractionCoefficients h A L)
-    (hc : ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-      (l : Γ(L, W.1)), IsFreeGenerator l → ∀ (n : ℕ) (a : A.grading U n),
+    (hc : ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+      (l : Γ(L, W.val)), IsFreeGenerator l → ∀ (n : ℕ) (a : A.grading U n),
       c U W hWU l n a • P l n =
         (L.tensorPow n).val.map (homOfLE hWU).op (ψ.component U n a))
     (ρ : ∀ i : GradedLineFractionChart h A L,
@@ -280,7 +280,7 @@ theorem gradedLineFraction_test_local
     (F : T ⟶ A.relProj)
     (hF : ∀ i : GradedLineFractionChart h A L, i.source c ≫ F = i.target c ρ)
     (W : Scheme.{u}) (j : W ⟶ T) (hj : IsOpenImmersion j)
-    (V : S.affineOpens) (q : (⊤ : W.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.1))
+    (V : S.affineOpens) (q : (⊤ : W.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.val))
     (e : (tensorPullback j).obj L ≅ SheafOfModules.unit W.ringCatSheaf)
     (α : A.obj V →+* Γ(W, ⊤))
     (hα : ∀ (n : ℕ) (a : A.grading V n), α a =
@@ -296,26 +296,26 @@ theorem gradedLineFraction_test_local
   intro x
   obtain ⟨d, a, hd, ha, hxa⟩ := localTest_denominator (A.grading V) α hαgen x
   obtain ⟨B₀, hB₀, hxB, hB⟩ := exists_isAffineOpen_mem_and_subset
-    (show j x ∈ (j ''ᵁ (⊤ : W.Opens)) ⊓ h ⁻¹ᵁ V.1 from
+    (show j x ∈ (j ''ᵁ (⊤ : W.Opens)) ⊓ h ⁻¹ᵁ V.val from
       ⟨⟨x, trivial, rfl⟩, q trivial⟩)
   let B : T.affineOpens := ⟨B₀, hB₀⟩
-  have hBj : B.1 ≤ j ''ᵁ (⊤ : W.Opens) := hB.trans inf_le_left
-  have hBV : B.1 ≤ h ⁻¹ᵁ V.1 := hB.trans inf_le_right
-  obtain ⟨l, hl, he⟩ := localTest_frame j L e B.1 hBj
+  have hBj : B.val ≤ j ''ᵁ (⊤ : W.Opens) := hB.trans inf_le_left
+  have hBV : B.val ≤ h ⁻¹ᵁ V.val := hB.trans inf_le_right
+  obtain ⟨l, hl, he⟩ := localTest_frame j L e B.val hBj
   have hcoef (n : ℕ) (b : A.grading V n) :
-      W.presheaf.map (homOfLE (le_top : j ⁻¹ᵁ B.1 ≤ ⊤)).op (α b) =
-        j.app B.1 (c V B hBV l n b) :=
-    localTest_coefficient ψ P hP0 hPs j V q e α hα B.1 hBV l he n b _
+      W.presheaf.map (homOfLE (le_top : j ⁻¹ᵁ B.val ≤ ⊤)).op (α b) =
+        j.app B.val (c V B hBV l n b) :=
+    localTest_coefficient ψ P hP0 hPs j V q e α hα B.val hBV l he n b _
       (hc V B hBV l hl n b)
   let i : GradedLineFractionChart h A L := ⟨V, B, hBV, l, hl, d, hd, ⟨a, ha⟩⟩
   have hxi : j x ∈ T.basicOpen (i.coefficient c) := by
-    have hh : x ∈ W.basicOpen (j.app B.1 (i.coefficient c)) := by
+    have hh : x ∈ W.basicOpen (j.app B.val (i.coefficient c)) := by
       rw [← hcoef d ⟨a, ha⟩, Scheme.basicOpen_res]
       exact ⟨hxB, hxa⟩
     rw [← Scheme.preimage_basicOpen j] at hh
     exact hh
   have hrange := localTest_source_range c i
-  have hsourceB : (⊤ : (i.domain c).Opens) ≤ i.source c ⁻¹ᵁ B.1 := by
+  have hsourceB : (⊤ : (i.domain c).Opens) ≤ i.source c ⁻¹ᵁ B.val := by
     intro t _
     apply T.basicOpen_le (i.coefficient c)
     rw [← hrange]
@@ -326,28 +326,28 @@ theorem gradedLineFraction_test_local
     exact ⟨w, hw⟩
   let β : i.domain c ⟶ W := IsOpenImmersion.lift j (i.source c) hle
   have hβj : β ≫ j = i.source c := IsOpenImmersion.lift_fac j (i.source c) hle
-  have hβB : (⊤ : (i.domain c).Opens) ≤ β ⁻¹ᵁ (j ⁻¹ᵁ B.1) := by
+  have hβB : (⊤ : (i.domain c).Opens) ≤ β ⁻¹ᵁ (j ⁻¹ᵁ B.val) := by
     rw [← Scheme.Hom.comp_preimage, hβj]
     exact hsourceB
   obtain ⟨φ, hf, htarget, hφ⟩ := localTest_chart ψ P hP0 hPs c hc ρ hρ i
   have hring : β.appTop.hom.comp α = (Scheme.ΓSpecIso _).inv.hom.comp φ := by
     apply localTest_ringHom_ext (A.grading V)
     intro n b
-    have hres : W.presheaf.map (homOfLE (le_top : j ⁻¹ᵁ B.1 ≤ ⊤)).op ≫
-        β.appLE (j ⁻¹ᵁ B.1) ⊤ hβB = β.appTop := by
+    have hres : W.presheaf.map (homOfLE (le_top : j ⁻¹ᵁ B.val ≤ ⊤)).op ≫
+        β.appLE (j ⁻¹ᵁ B.val) ⊤ hβB = β.appTop := by
       rw [Scheme.Hom.map_appLE]
       rfl
-    have hcomp : j.app B.1 ≫ β.appLE (j ⁻¹ᵁ B.1) ⊤ hβB =
-        CommRingCat.ofHom (algebraMap Γ(T, B.1) (Localization.Away (i.coefficient c))) ≫
+    have hcomp : j.app B.val ≫ β.appLE (j ⁻¹ᵁ B.val) ⊤ hβB =
+        CommRingCat.ofHom (algebraMap Γ(T, B.val) (Localization.Away (i.coefficient c))) ≫
           (Scheme.ΓSpecIso _).inv := by
       rw [Scheme.Hom.app_eq_appLE, Scheme.Hom.appLE_comp_appLE]
-      exact (localTest_app_congr hβj B.1 _ hsourceB).trans
+      exact (localTest_app_congr hβj B.val _ hsourceB).trans
         (localTest_source_app c i hsourceB)
-    have hh := congrArg (β.appLE (j ⁻¹ᵁ B.1) ⊤ hβB) (hcoef n b)
+    have hh := congrArg (β.appLE (j ⁻¹ᵁ B.val) ⊤ hβB) (hcoef n b)
     change β.appTop (α b) = (Scheme.ΓSpecIso _).inv (φ b)
     rw [hφ n b]
     calc
-      _ = (j.app B.1 ≫ β.appLE (j ⁻¹ᵁ B.1) ⊤ hβB) (c V B hBV l n b) := by
+      _ = (j.app B.val ≫ β.appLE (j ⁻¹ᵁ B.val) ⊤ hβB) (c V B hBV l n b) := by
         simpa only [← CommRingCat.comp_apply, hres] using hh
       _ = _ := by rw [hcomp]; rfl
   have hgen : (HomogeneousIdeal.irrelevant (A.grading V)).toIdeal.map

@@ -75,8 +75,8 @@ private theorem twist_cast_val {i j : ℤ} (h : i = j)
     (U : (Proj (MvPolynomial.homogeneousSubmodule (Fin 2) k)).Opens)
     (s : Γ(Proj.twist (MvPolynomial.homogeneousSubmodule (Fin 2) k) i, U)) (x : U) :
     ((Scheme.Modules.Hom.app (eqToHom
-      (congrArg (Proj.twist (MvPolynomial.homogeneousSubmodule (Fin 2) k)) h)) U s).1 x :
-      Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) = s.1 x := by
+      (congrArg (Proj.twist (MvPolynomial.homogeneousSubmodule (Fin 2) k)) h)) U s).val x :
+      Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) = s.val x := by
   subst j
   rfl
 
@@ -102,12 +102,12 @@ private theorem serreTwistedSectionsUnit (z : ℤ)
     refine Subtype.ext (funext fun x ↦ Subtype.ext ?_)
     change ((Scheme.Modules.Hom.app c U
       (Scheme.Modules.Hom.app (Proj.twistMul z
-        (SetLike.one_mem_graded (MvPolynomial.homogeneousSubmodule (Fin 2) k))) U t)).1 x :
-        Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) = t.1 x
+        (SetLike.one_mem_graded (MvPolynomial.homogeneousSubmodule (Fin 2) k))) U t)).val x :
+        Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) = t.val x
     rw [twist_cast_val k h]
-    change (t.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) *
+    change (t.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) *
       Localization.mk 1 1 =
-        (t.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal)
+        (t.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal)
     rw [Localization.mk_one_eq_algebraMap, map_one, mul_one]
   have hc : G ◁ c = eqToHom (congrArg
       (fun n ↦ G ⊗ Proj.twist (MvPolynomial.homogeneousSubmodule (Fin 2) k) n) h) := by
@@ -141,12 +141,12 @@ private theorem serreTwistedSectionsMul (e f : ℕ) (z : ℤ)
     ext U t : 3
     refine Subtype.ext (funext fun x ↦ Subtype.ext ?_)
     change ((Scheme.Modules.Hom.app c U
-      (Scheme.Modules.Hom.app (Proj.twistMul z (SetLike.GradedMul.mul_mem ha hb)) U t)).1 x :
-        Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) = _
+      (Scheme.Modules.Hom.app (Proj.twistMul z (SetLike.GradedMul.mul_mem ha hb)) U t)).val x :
+        Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) = _
     rw [twist_cast_val k h]
-    change (t.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) *
+    change (t.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) *
       Localization.mk (a * b) 1 =
-        ((t.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) *
+        ((t.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) *
           Localization.mk b 1) * Localization.mk a 1
     simp only [Localization.mk_one_eq_algebraMap, map_mul]
     ring
@@ -173,7 +173,7 @@ private theorem twistMul_zero (e : ℕ) (z : ℤ) :
         MvPolynomial.homogeneousSubmodule (Fin 2) k e from zero_mem _) = 0 := by
   ext U s : 3
   refine Subtype.ext (funext fun x ↦ Subtype.ext ?_)
-  change (s.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) *
+  change (s.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) *
     Localization.mk 0 1 = 0
   rw [Localization.mk_zero, mul_zero]
 
@@ -211,10 +211,10 @@ private theorem twistMul_add (e : ℕ) (z : ℤ)
       Proj.twistMul z b.property := by
   ext U s : 3
   refine Subtype.ext (funext fun x ↦ Subtype.ext ?_)
-  change (s.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) *
+  change (s.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) *
       Localization.mk ((a + b).val) 1 =
-    (s.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) * Localization.mk a.val 1 +
-      (s.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) * Localization.mk b.val 1
+    (s.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) * Localization.mk a.val 1 +
+      (s.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) * Localization.mk b.val 1
   simp only [AddMemClass.coe_add]
   rw [← Localization.add_mk_self, mul_add]
 

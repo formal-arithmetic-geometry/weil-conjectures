@@ -212,9 +212,9 @@ theorem indConstructible_of_shortExact
   let P : ObjectProperty _ := IsConstantModelConstructible (Profinite.continuousMapRingObj E) X
   have hP : P.IsClosedUnderExtensions := by
     let := (coefficientHeart_closure ℓ
-      (Profinite.padicSubfieldCondensedRing ℓ E.1) (by
+      (Profinite.padicSubfieldCondensedRing ℓ E.val) (by
         left
-        exact ⟨E.1, E.2, rfl⟩)).2 X |>.2.2.1
+        exact ⟨E.val, E.property, rfl⟩)).2 X |>.2.2.1
     infer_instance
   have := hP
   have hfp : P ≤ ObjectProperty.isFinitelyPresentable.{u + 1} _ := by
@@ -225,7 +225,7 @@ theorem indConstructible_of_shortExact
   intro C hC J _ _ N pres hp ξ
   apply ext_stage_of_comparison C pres _ ξ
   exact constructible_sheaf_ext_continuity ℓ E
-    (Profinite.padicSubfieldCondensedRing ℓ E.1) (Or.inl rfl)
+    (Profinite.padicSubfieldCondensedRing ℓ E.val) (Or.inl rfl)
     X C hC pres.diag (Cocone.mk N pres.ι) pres.isColimit 1
 
 /-- Extensions of ind-constructible sheaves with condensed algebraic-closure coefficients

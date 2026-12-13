@@ -185,9 +185,8 @@ set_option synthInstance.maxSize 4096
 universe u
 open CategoryTheory CategoryTheory.Limits
 namespace AlgebraicGeometry.ProEtale.DiagonalTrace
-set_option linter.auxLemma false in
-attribute [local instance 100000] Etale.DerivedCategoryModule._proof_1
-  Etale.DerivedCategoryModule._proof_2
+attribute [local instance 100000] Etale.DerivedCategoryModule.hasSheafify
+  Etale.DerivedCategoryModule.isGrothendieckAbelian
 attribute [local instance 100000] Etale.ordinaryFiniteDerivedCategoryInstance
 attribute [local implicit_reducible] Etale.ordinaryFiniteDerivedCategoryInstance
   Etale.ordinaryFiniteSingleFunctor Etale.ordinaryFiniteDegreeZero

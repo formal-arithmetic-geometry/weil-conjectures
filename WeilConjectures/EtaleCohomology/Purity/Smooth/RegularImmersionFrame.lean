@@ -85,16 +85,16 @@ attribute [instance] EtaleFrame.etale
 affine open `U` of `X` generating the ideal of `Z ∩ U`: the étale map is the inclusion of `U`,
 and `V(f₁, …, f_c) ⊆ U` is identified with `Z ∩ U`. -/
 noncomputable def EtaleFrame.ofSpanEq {c : ℕ} (i : Z ⟶ X) [IsClosedImmersion i]
-    (U : X.affineOpens) (f : Fin c → Γ(X, U.1))
+    (U : X.affineOpens) (f : Fin c → Γ(X, U.val))
     (hf : Ideal.span (Set.range f) = (Scheme.Hom.ker i).ideal U) : i.EtaleFrame c :=
-  have hker : (i ∣_ U.1).ker = (U.1.toScheme.zeroLocusSubschemeι
-      (Set.range fun a ↦ U.1.topIso.inv (f a))).ker := by
-    have : IsAffine U.1.toScheme := U.2
+  have hker : (i ∣_ U.val).ker = (U.val.toScheme.zeroLocusSubschemeι
+      (Set.range fun a ↦ U.val.topIso.inv (f a))).ker := by
+    have : IsAffine U.val.toScheme := U.property
     rw [IdealSheafData.ker_subschemeι]
     refine IdealSheafData.ext_of_isAffine ?_
     rw [IdealSheafData.ideal_top_ofIdealTop, ker_morphismRestrict_ideal,
       ← IdealSheafData.map_ideal' i.ker (U := ⟨_, _⟩) (V := U)
-        (eqToHom U.1.ι_image_top).op, ← hf, Ideal.map_span]
+        (eqToHom U.val.ι_image_top).op, ← hf, Ideal.map_span]
     congr 1
     ext x
     simp only [Set.mem_image, Set.mem_range]
@@ -103,39 +103,39 @@ noncomputable def EtaleFrame.ofSpanEq {c : ℕ} (i : Z ⟶ X) [IsClosedImmersion
       exact ⟨a, by simp [Scheme.Opens.topIso]; rfl⟩
     · rintro ⟨a, rfl⟩
       exact ⟨f a, ⟨a, rfl⟩, by simp [Scheme.Opens.topIso]; rfl⟩
-  let φ := IsClosedImmersion.lift (U.1.toScheme.zeroLocusSubschemeι
-    (Set.range fun a ↦ U.1.topIso.inv (f a))) (i ∣_ U.1) hker.ge
-  have hφ : φ ≫ U.1.toScheme.zeroLocusSubschemeι (Set.range fun a ↦ U.1.topIso.inv (f a)) =
-      i ∣_ U.1 :=
+  let φ := IsClosedImmersion.lift (U.val.toScheme.zeroLocusSubschemeι
+    (Set.range fun a ↦ U.val.topIso.inv (f a))) (i ∣_ U.val) hker.ge
+  have hφ : φ ≫ U.val.toScheme.zeroLocusSubschemeι (Set.range fun a ↦ U.val.topIso.inv (f a)) =
+      i ∣_ U.val :=
     IsClosedImmersion.lift_fac _ _ _
   have : IsIso φ := IsClosedImmersion.isIso_of_ker_eq _ _ φ hφ hker
-  { U := U.1.toScheme
-    e := U.1.ι
+  { U := U.val.toScheme
+    e := U.val.ι
     etale := inferInstance
-    f a := U.1.topIso.inv (f a)
-    toZ := inv φ ≫ (i ⁻¹ᵁ U.1).ι
+    f a := U.val.topIso.inv (f a)
+    toZ := inv φ ≫ (i ⁻¹ᵁ U.val).ι
     isPullback := by
-      refine IsPullback.of_iso (isPullback_morphismRestrict i U.1).flip (asIso φ) (Iso.refl _)
+      refine IsPullback.of_iso (isPullback_morphismRestrict i U.val).flip (asIso φ) (Iso.refl _)
         (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_ <;> simp [hφ] }
 
 instance EtaleFrame.isOpenImmersion_ofSpanEq {c : ℕ} (i : Z ⟶ X) [IsClosedImmersion i]
-    (U : X.affineOpens) (f : Fin c → Γ(X, U.1))
+    (U : X.affineOpens) (f : Fin c → Γ(X, U.val))
     (hf : Ideal.span (Set.range f) = (Scheme.Hom.ker i).ideal U) :
     IsOpenImmersion (EtaleFrame.ofSpanEq i U f hf).e :=
-  inferInstanceAs (IsOpenImmersion U.1.ι)
+  inferInstanceAs (IsOpenImmersion U.val.ι)
 
 instance EtaleFrame.isAffine_ofSpanEq {c : ℕ} (i : Z ⟶ X) [IsClosedImmersion i]
-    (U : X.affineOpens) (f : Fin c → Γ(X, U.1))
+    (U : X.affineOpens) (f : Fin c → Γ(X, U.val))
     (hf : Ideal.span (Set.range f) = (Scheme.Hom.ker i).ideal U) :
     IsAffine (EtaleFrame.ofSpanEq i U f hf).U :=
-  U.2
+  U.property
 
 /-- The points of `Z ∩ U` lie in the zero locus of the frame `EtaleFrame.ofSpanEq`. -/
 lemma EtaleFrame.mem_range_ofSpanEq_toZ {c : ℕ} (i : Z ⟶ X) [IsClosedImmersion i]
-    (U : X.affineOpens) (f : Fin c → Γ(X, U.1))
-    (hf : Ideal.span (Set.range f) = (Scheme.Hom.ker i).ideal U) {z : Z} (hz : i.base z ∈ U.1) :
+    (U : X.affineOpens) (f : Fin c → Γ(X, U.val))
+    (hf : Ideal.span (Set.range f) = (Scheme.Hom.ker i).ideal U) {z : Z} (hz : i.base z ∈ U.val) :
     z ∈ Set.range (EtaleFrame.ofSpanEq i U f hf).toZ := by
-  obtain ⟨p, hp⟩ : i.base z ∈ Set.range U.1.ι.base := by rw [Scheme.Opens.range_ι]; exact hz
+  obtain ⟨p, hp⟩ : i.base z ∈ Set.range U.val.ι.base := by rw [Scheme.Opens.range_ι]; exact hz
   obtain ⟨q, hq, -⟩ := (EtaleFrame.ofSpanEq i U f hf).isPullback.exists_scheme_point z p hp.symm
   exact ⟨q, hq⟩
 
@@ -148,7 +148,7 @@ theorem exists_etaleFrame_isOpenImmersion (c : ℕ) (i : Z ⟶ X)
       RingTheory.Sequence.IsWeaklyRegular Γ(F.U, ⊤) (List.ofFn F.f) := by
   obtain ⟨U, hzU, r, hr, hreg, hI⟩ :=
     IsRegularImmersion.exists_isWeaklyRegular_generators (c := c) (i := i) (i z)
-  let f : Fin c → Γ(X, U.1) := fun a ↦ r.get (a.cast hr.symm)
+  let f : Fin c → Γ(X, U.val) := fun a ↦ r.get (a.cast hr.symm)
   have hf : Ideal.span (Set.range f) = (Scheme.Hom.ker i).ideal U := by
     rw [← hI, Ideal.ofList]
     congr 1
@@ -162,12 +162,12 @@ theorem exists_etaleFrame_isOpenImmersion (c : ℕ) (i : Z ⟶ X)
       exact ⟨a.cast hr, rfl⟩
   refine ⟨EtaleFrame.ofSpanEq i U f hf, inferInstance,
     EtaleFrame.mem_range_ofSpanEq_toZ i U f hf hzU, inferInstance, ?_⟩
-  have hf' : List.ofFn (EtaleFrame.ofSpanEq i U f hf).f = r.map U.1.topIso.inv.hom := by
+  have hf' : List.ofFn (EtaleFrame.ofSpanEq i U f hf).f = r.map U.val.topIso.inv.hom := by
     refine List.ext_get (by simp [hr]) fun n h₁ h₂ ↦ ?_
     simp [EtaleFrame.ofSpanEq, f]
   rw [hf']
   exact hreg.map_of_flat (RingHom.Flat.of_bijective
-    (ConcreteCategory.bijective_of_isIso U.1.topIso.inv))
+    (ConcreteCategory.bijective_of_isIso U.val.topIso.inv))
 
 /-- A frame of the base change `i'` of `i` along an étale `e` is a frame of `i`, through the
 composite étale map. -/

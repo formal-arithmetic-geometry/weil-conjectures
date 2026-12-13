@@ -45,13 +45,13 @@ schemes of finite type over a field, `Y` quasi-compact and `ℓ` invertible on `
 stratification of `Y` on whose strata all the `Rⁱg_* ℚ̄_ℓ,T` are lisse, provided the integral
 identifications are semilinear. -/
 theorem exists_stratification_isAdicLisseSheaf_adicRightDerivedLowerStarUnit
-    [HasInvertibleExponent (integersShrink.{u} l (finiteIntermediateFieldBot l).1 ⧸
-      integersShrinkIdeal.{u} l (finiteIntermediateFieldBot l).1) T]
+    [HasInvertibleExponent (integersShrink.{u} l (finiteIntermediateFieldBot l).val ⧸
+      integersShrinkIdeal.{u} l (finiteIntermediateFieldBot l).val) T]
     (hψι : ∀ i, IntegralLatticeSemilinear l g i (finiteIntermediateFieldBot l)) :
     ∃ R : Scheme.Stratification Y, ∀ (i : ℕ) m, IsAdicLisseSheaf
       ((R.immersion m)^*ᵃ[l].obj (adicRightDerivedLowerStarUnit l g i)) := by
   obtain ⟨R, hR⟩ := exists_stratification_flcProperty_integers l
-    (finiteIntermediateFieldBot l).1 g aT aY hg
+    (finiteIntermediateFieldBot l).val g aT aY hg
   refine ⟨R, fun i m ↦ ?_⟩
   have : IsNoetherian Y := isNoetherian_of_locallyOfFiniteType aY
   have : NoetherianSpace (R.immersion m).coborderRange :=
@@ -68,8 +68,8 @@ quasi-compact and quasi-separated between schemes of finite type over a field, w
 and `ℓ` invertible on `T`. If the integral identifications are semilinear, then `Rg_* ℚ̄_ℓ,T` is
 bounded with constructible cohomology sheaves. -/
 theorem finiteLowerStar_singleFunctor_unit_of_integralLatticeSemilinear
-    [HasInvertibleExponent (integersShrink.{u} l (finiteIntermediateFieldBot l).1 ⧸
-      integersShrinkIdeal.{u} l (finiteIntermediateFieldBot l).1) T]
+    [HasInvertibleExponent (integersShrink.{u} l (finiteIntermediateFieldBot l).val ⧸
+      integersShrinkIdeal.{u} l (finiteIntermediateFieldBot l).val) T]
     (hψι : ∀ i, IntegralLatticeSemilinear l g i (finiteIntermediateFieldBot l)) :
     finiteLowerStar l g ((DerivedCategory.singleFunctor _ 0).obj (AdicSheaf.unit l T)) :=
   have ⟨R, hR⟩ := exists_stratification_isAdicLisseSheaf_adicRightDerivedLowerStarUnit l g aT aY

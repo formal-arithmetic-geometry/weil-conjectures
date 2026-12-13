@@ -197,7 +197,7 @@ theorem isIso_derivedBaseChangeMapPlus_app_mapDerivedCategoryPlus_iff
       Nonempty (DerivedCategory.Plus.Qh.obj K₀ ≅ K) :=
     ⟨_, ⟨DerivedCategory.Plus.Qh.objObjPreimageIso K⟩⟩
   obtain ⟨M, rfl⟩ := HomotopyCategory.Plus.quotient_obj_surjective K₀
-  obtain ⟨a, _⟩ := M.2
+  obtain ⟨a, _⟩ := M.property
   obtain ⟨T, _, i, hi⟩ := CochainComplex.Plus.exists_quasiIso_injective M a
   let T' := (InjectiveObject.ι C).mapCochainComplexPlus.obj T
   have : IsIso (DerivedCategory.Plus.Qh.map ((HomotopyCategory.Plus.quotient C).map i)) :=
@@ -216,14 +216,14 @@ theorem isIso_derivedBaseChangeMapPlus_app_mapDerivedCategoryPlus_iff
   set K' := (HomotopyCategory.Plus.quotient C).obj T'
   have : IsIso (((f)_*[A₁]).rightDerivedFunctorPlusUnith.app K') :=
     ((f)_*[A₁]).isIso_rightDerivedFunctorPlusUnit_app_of_rightAcyclic T'
-      fun n ↦ have : Injective (T'.obj.X n) := (T.obj.X n).2
+      fun n ↦ have : Injective (T'.obj.X n) := (T.obj.X n).property
         Functor.rightAcyclic_of_injective _
   let LT : CochainComplex.Plus (Sheaf X.smallEtaleTopology A₂) :=
     ⟨(R.mapHomotopyCategoryPlus.obj K').obj.as,
       (HomotopyCategory.plus_quotient_obj_iff _).1 (R.mapHomotopyCategoryPlus.obj K').property⟩
   have : IsIso (((f)_*[A₂]).rightDerivedFunctorPlusUnith.app (R.mapHomotopyCategoryPlus.obj K')) :=
     ((f)_*[A₂]).isIso_rightDerivedFunctorPlusUnit_app_of_rightAcyclic LT
-      fun n ↦ have : Injective (T'.obj.X n) := (T.obj.X n).2
+      fun n ↦ have : Injective (T'.obj.X n) := (T.obj.X n).property
         hR (T'.obj.X n)
   rw [isIso_derivedBaseChangeMapPlus_app_Qh_obj_iff, isIso_derivedBaseChangeMapPlus_app_Qh_obj_iff]
   exact h K'

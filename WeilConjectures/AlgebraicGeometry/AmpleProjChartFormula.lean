@@ -50,8 +50,8 @@ theorem exists_sectionRing_proj_chart_formula (X : Scheme.{v}) (L : X.Modules)
   classical
   let I := Σ d : ℕ, {s : sectionRingGrade L d // 0 < d}
   let d : I → ℕ := fun i ↦ i.1
-  let s : ∀ i : I, sectionRingGrade L (d i) := fun i ↦ i.2.1
-  have hd (i : I) : 0 < d i := i.2.2
+  let s : ∀ i : I, sectionRingGrade L (d i) := fun i ↦ i.2.val
+  have hd (i : I) : 0 < d i := i.2.property
   have hopen (i : I) : ∃ U : X.Opens, (U : Set X) =
       nonvanishingLocus (L.tensorPow (d i)) ((s i).val (d i)) := by
     obtain ⟨U, hU, _⟩ := nonvanishing_section_trivializes X (L.tensorPow (d i))

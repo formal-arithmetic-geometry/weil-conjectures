@@ -80,8 +80,8 @@ private theorem lisse_unit_stalk_component
     (Scheme.pointSmallEtale s).sheafFiber.map
         ((upperStarLowerStarAdjunction (ModuleCat.{u + 1} R) f).unit.app G) ≫
       stalkRestrict (ModuleCat.{u + 1} R) f s t ((f)^*[ModuleCat.{u + 1} R].obj G) =
-    eqToHom (by rw [t.2]; rfl) ≫
-      ((upperStarCompSheafFiberIso (ModuleCat.{u + 1} R) f t.1).app G).inv := by
+    eqToHom (by rw [t.property]; rfl) ≫
+      ((upperStarCompSheafFiberIso (ModuleCat.{u + 1} R) f t.val).app G).inv := by
   obtain ⟨t, rfl⟩ := t
   simp only [eqToHom_refl, Category.id_comp]
   erw [stalkRestrict_eq_counit]
@@ -101,8 +101,8 @@ private theorem lisse_trace_stalk_component
     sheafFiberToLowerStar (ModuleCat.{u + 1} R) f t ((f)^*[ModuleCat.{u + 1} R].obj G) ≫
       (Scheme.pointSmallEtale s).sheafFiber.map
         ((lowerStarUpperStarAdjunctionOfIsFinite (ModuleCat.{u + 1} R) f).counit.app G) =
-    ((upperStarCompSheafFiberIso (ModuleCat.{u + 1} R) f t.1).app G).hom ≫
-      eqToHom (by rw [t.2]; rfl) := by
+    ((upperStarCompSheafFiberIso (ModuleCat.{u + 1} R) f t.val).app G).hom ≫
+      eqToHom (by rw [t.property]; rfl) := by
   obtain ⟨t, rfl⟩ := t
   erw [← finiteEtaleUnit_stalk_inclusion R f
     ((f)^*[ModuleCat.{u + 1} R].obj G) (t ≫ f) ⟨t, rfl⟩]
@@ -952,18 +952,18 @@ theorem isConstructibleEtaleModuleSheaf_lisse_openRelativeLine_shriek
   have : IsNoetherian X :=
     { toIsLocallyNoetherian := inferInstance, toCompactSpace := inferInstance }
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
-    (fun W : X.affineOpens ↦ (W : Set X)) (fun W ↦ W.1.isOpen) (by
+    (fun W : X.affineOpens ↦ (W : Set X)) (fun W ↦ W.val.isOpen) (by
       intro x _
       have hx : x ∈ (⨆ W : X.affineOpens, (W : X.Opens)) := by
         rw [iSup_affineOpens_eq_top X]
         trivial
       obtain ⟨W, hW⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
       exact Set.mem_iUnion.mpr ⟨W, hW⟩)
-  let V : Fin (s.card + 1) → X.Opens := Fin.cons ⊥ fun i ↦ (s.equivFin.symm i).1.1
+  let V : Fin (s.card + 1) → X.Opens := Fin.cons ⊥ fun i ↦ (s.equivFin.symm i).val.val
   have hV (i : Fin (s.card + 1)) : IsAffineOpen (V i) := by
     induction i using Fin.cases with
     | zero => exact isAffineOpen_bot X
-    | succ i => exact (s.equivFin.symm i).1.2
+    | succ i => exact (s.equivFin.symm i).val.property
   have hcov : (⨆ i, V i) = ⊤ := by
     refine eq_top_iff.mpr fun x _ ↦ ?_
     obtain ⟨W, hW, hx⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ x))

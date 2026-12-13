@@ -98,7 +98,7 @@ lemma etale_iff {R S : CommRingCat.{u}} (f : R ⟶ S) :
 
 lemma etale_le_isFinitelyPresentable :
     etale.{u} ≤ MorphismProperty.isFinitelyPresentable.{u} CommRingCat.{u} :=
-  fun _ _ _ hf ↦ CommRingCat.isFinitelyPresentable_under _ _ hf.2
+  fun _ _ _ hf ↦ CommRingCat.isFinitelyPresentable_under _ _ hf.finitePresentation
 
 instance : etale.IsStableUnderCobaseChange := by
   rw [etale, RingHom.isStableUnderCobaseChange_toMorphismProperty_iff]
@@ -148,11 +148,11 @@ instance : MorphismProperty.PreIndSpreads.{u} etale.{u} := by
     exact Algebra.IsPushout.of_equiv (S' := ↑R ⊗[↥R₀] S₀) e.symm rfl
 
 instance (R : CommRingCat.{u}) : EssentiallySmall.{u} (MorphismProperty.Under etale ⊤ R) :=
-  essentiallySmall_of_le (fun _ _ _ hf ↦ .of_finitePresentation hf.2) _
+  essentiallySmall_of_le (fun _ _ _ hf ↦ .of_finitePresentation hf.finitePresentation) _
 
 instance (R : CommRingCat.{u}) :
     EssentiallySmall.{u} (MorphismProperty.Under (etale ⊓ faithfullyFlat) ⊤ R) :=
-  essentiallySmall_of_le (fun _ _ _ hf ↦ .of_finitePresentation hf.1.2) _
+  essentiallySmall_of_le (fun _ _ _ hf ↦ .of_finitePresentation hf.1.finitePresentation) _
 
 instance (R : CommRingCat.{u}ᵒᵖ) :
     EssentiallySmall.{u} ((etale.op ⊓ faithfullyFlat.op).Over ⊤ R) := by

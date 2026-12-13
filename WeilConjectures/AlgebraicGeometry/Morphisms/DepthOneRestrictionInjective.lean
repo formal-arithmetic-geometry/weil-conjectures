@@ -101,7 +101,7 @@ theorem injective_restrictAdjunction_unit_app_of_depth_one
   apply TopCat.Presheaf.section_ext ⟨N.val.presheaf, N.isSheaf⟩ V s t
   intro x hxV
   obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWV⟩ :=
-    L.isBasis_affineOpens.exists_subset_of_mem_open hxV V.2
+    L.isBasis_affineOpens.exists_subset_of_mem_open hxV V.is_open'
   have hWV' : W ≤ V := hWV
   have heq : N.val.presheaf.map (homOfLE hWV' : W ⟶ V).op s =
       N.val.presheaf.map (homOfLE hWV' : W ⟶ V).op t := by

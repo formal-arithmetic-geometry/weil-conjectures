@@ -475,7 +475,7 @@ private theorem exists_covering_uniformizer_pow_smul_eq_zero (T : Scheme.{u})
     let ip (p : N) : (latticeCoefficientSheaf T (latticeCoefficientIntegers l E)).obj.obj (op V) :=
       ULift.up ⟨fun x ↦ ⟨_, hint p.val p.property x⟩,
         Continuous.subtype_mk (continuous_const.mul
-          (p.val.down.continuous.comp continuous_subtype_val)) _⟩
+          (p.val.down.continuous.comp continuous_subtypeVal)) _⟩
     let _ : Module ((latticeCoefficientSheaf T (latticeCoefficientIntegers l E)).obj.obj (op W))
         (H.val.obj (op V)) :=
       Module.compHom _ ((latticeCoefficientSheaf T (latticeCoefficientIntegers l E)).obj.map
@@ -565,7 +565,7 @@ private theorem imageSieve_tmul_mem (T : Scheme.{u})
       ULift.up ⟨fun x ↦ ⟨uniformizer l E ^ k.down * b.down x.val,
         (mem_latticeCoefficientIntegers_iff l E _).mpr x.property.le⟩,
         Continuous.subtype_mk (continuous_const.mul
-          (b.down.continuous.comp continuous_subtype_val)) _⟩
+          (b.down.continuous.comp continuous_subtypeVal)) _⟩
     refine ⟨colimit.ι (sequenceDiagram l E T H ⋙ PresheafOfModules.evaluation _ (op V)) k.down
       (c • H.val.restrictₛₗ (Scheme.ProEt.ofOpenImmersionHom W (O k).ι).op h), ?_⟩
     refine (fractionComparison_ι l E T H (op V) k.down _).trans ?_

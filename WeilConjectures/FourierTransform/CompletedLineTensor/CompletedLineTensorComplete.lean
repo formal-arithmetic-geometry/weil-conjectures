@@ -66,7 +66,7 @@ theorem siteSheafTensorRight_map_sectionsSMul
     apply ModuleCat.hom_ext
     apply TensorProduct.ext'
     intro x y
-    exact (TensorProduct.smul_tmul' (R := A.obj.obj U) (R' := A.obj.obj U) (s.1 U) x y).symm
+    exact (TensorProduct.smul_tmul' (R := A.obj.obj U) (R' := A.obj.obj U) (s.val U) x y).symm
   have hn := adj.unit.naturality
     (siteTensorHom (PresheafOfModules.sectionsSMul (S := A.obj) M.val s) N.val)
   dsimp only [Functor.id_map, Functor.comp_map] at hn

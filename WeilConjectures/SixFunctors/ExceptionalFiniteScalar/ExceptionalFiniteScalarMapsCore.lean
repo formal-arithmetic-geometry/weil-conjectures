@@ -676,6 +676,7 @@ private theorem leftOriginIso_map
   simp only [← Category.assoc, ← Functor.map_comp, Iso.inv_hom_id_app,
     CategoryTheory.Functor.map_id, Category.comp_id]
   erw [CategoryTheory.Functor.map_id, Category.id_comp]
+  erw [Category.id_comp]
 
 attribute [-instance] WeilConjectures.SemilinearSections.moduleAbelian
   WeilConjectures.SemilinearSections.hasDerived in
@@ -915,31 +916,28 @@ structure FiniteScalarMapsCore
   qShift : q.hom.CommShift ℤ
   bShift : b.hom.CommShift ℤ
 
--- The scalar comparison cube expands several derived naturality squares.
+-- The comparison `q` of the scalar-mate core, with its normalization and shift.
 attribute [local irreducible] originIso leftScalarMap leftOriginIso scalarOriginIso in
 attribute [-instance] WeilConjectures.SemilinearSections.moduleAbelian
   WeilConjectures.SemilinearSections.hasDerived in
-/-- The finite-subcategory scalar-mate core exists. -/
-theorem finiteScalarMapsCore_exists
-    (D : FiniteFieldDatum.{u}) (l : ℕ) [Fact l.Prime] (_hl : l ≠ D.p)
+private theorem finiteScalarMapsCore_exists_q
+    (l : ℕ) [Fact l.Prime]
     (E L : Type u) [Field E] [Field L] [Algebra (Padic l) E] [Algebra (Padic l) L]
     [FiniteDimensional (Padic l) E] [FiniteDimensional (Padic l) L]
     (n m : ℕ)
     (a : Padic.coefficientExtensionRing l E (n + 1) →+*
       Padic.coefficientExtensionRing l L (m + 1))
-    {X Y : Scheme.{u}}
-    [X.Over (Spec (.of D.k))] [Y.Over (Spec (.of D.k))]
-    [LocallyOfFiniteType (X ↘ Spec (.of D.k))] [QuasiCompact (X ↘ Spec (.of D.k))]
-    [LocallyOfFiniteType (Y ↘ Spec (.of D.k))] [QuasiCompact (Y ↘ Spec (.of D.k))]
-    (f : X ⟶ Y) [f.IsOver (Spec (.of D.k))]
-    [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
-    (c : Compactification f)
+    {X Y : Scheme.{u}} {f : X ⟶ Y} [QuasiCompact f] (c : Compactification f)
+    [IsNoetherian Y] [IsNoetherian c.Z]
     (scalarX : Scalar l E L n m a X) (scalarY : Scalar l E L n m a Y)
     (source : Operation l E n c) (target : Operation l L m c) :
-    Nonempty (FiniteScalarMapsCore l E L n m a c scalarX scalarY source target) := by
+    ∃ q : source.F ⋙ scalarY.functor ≅ scalarX.functor ⋙ target.F,
+      (∀ K : finiteTorConstructibleCategory l E (n + 1) (Nat.succ_pos n) X,
+        ((finiteTorConstructible l L (m + 1) (Nat.succ_pos m) Y).ι).map (q.hom.app K) ≫
+            target.left.hom.app ((scalarX.functor).obj K) =
+          (pbcDerivedExtend (proEtaleConstantRingMap (T := Y) a)).map (source.left.hom.app K) ≫
+            (leftScalarMap a c).app K.obj) ∧ q.hom.CommShift ℤ := by
   classical
-  have : IsNoetherian Y := noetherianOfField D.k Y
-  have : IsNoetherian c.Z := noetherianCompactification c
   let IX := (finiteTorConstructible l E (n + 1) (Nat.succ_pos n) X).ι
   let IY := (finiteTorConstructible l L (m + 1) (Nat.succ_pos m) Y).ι
   let SX := pbcDerivedExtend (proEtaleConstantRingMap (T := X) a)
@@ -1004,6 +1002,49 @@ theorem finiteScalarMapsCore_exists
       exact hqapp K
     have : (whiskerRight q.hom IY).CommShift ℤ := by rw [hq]; exact heShift
     exact commShift_of_whiskerRight (I := IY) q.hom
+  exact ⟨q, hnorm, hqShift⟩
+
+-- The scalar comparison cube expands several derived naturality squares.
+attribute [local irreducible] originIso leftScalarMap leftOriginIso scalarOriginIso in
+attribute [-instance] WeilConjectures.SemilinearSections.moduleAbelian
+  WeilConjectures.SemilinearSections.hasDerived in
+/-- The finite-subcategory scalar-mate core exists. -/
+theorem finiteScalarMapsCore_exists
+    (D : FiniteFieldDatum.{u}) (l : ℕ) [Fact l.Prime] (_hl : l ≠ D.p)
+    (E L : Type u) [Field E] [Field L] [Algebra (Padic l) E] [Algebra (Padic l) L]
+    [FiniteDimensional (Padic l) E] [FiniteDimensional (Padic l) L]
+    (n m : ℕ)
+    (a : Padic.coefficientExtensionRing l E (n + 1) →+*
+      Padic.coefficientExtensionRing l L (m + 1))
+    {X Y : Scheme.{u}}
+    [X.Over (Spec (.of D.k))] [Y.Over (Spec (.of D.k))]
+    [LocallyOfFiniteType (X ↘ Spec (.of D.k))] [QuasiCompact (X ↘ Spec (.of D.k))]
+    [LocallyOfFiniteType (Y ↘ Spec (.of D.k))] [QuasiCompact (Y ↘ Spec (.of D.k))]
+    (f : X ⟶ Y) [f.IsOver (Spec (.of D.k))]
+    [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
+    (c : Compactification f)
+    (scalarX : Scalar l E L n m a X) (scalarY : Scalar l E L n m a Y)
+    (source : Operation l E n c) (target : Operation l L m c) :
+    Nonempty (FiniteScalarMapsCore l E L n m a c scalarX scalarY source target) := by
+  classical
+  have : IsNoetherian Y := noetherianOfField D.k Y
+  have : IsNoetherian c.Z := noetherianCompactification c
+  let IY := (finiteTorConstructible l L (m + 1) (Nat.succ_pos m) Y).ι
+  let SY := pbcDerivedExtend (proEtaleConstantRingMap (T := Y) a)
+  obtain ⟨q, hnorm', hqShift⟩ :=
+    finiteScalarMapsCore_exists_q l E L n m a c scalarX scalarY source target
+  have hnorm (K : finiteTorConstructibleCategory l E (n + 1) (Nat.succ_pos n) X) :
+      IY.map (q.hom.app K) ≫ target.left.hom.app (scalarX.functor.obj K) =
+        SY.map (source.left.hom.app K) ≫ (leftScalarMap a c).app K.obj := hnorm' K
+  let : (restrictScalar l E L n m X a scalarX.preserves).CommShift ℤ :=
+    scalarX.commShift
+  let : (restrictScalar l E L n m Y a scalarY.preserves).CommShift ℤ :=
+    scalarY.commShift
+  let := source.leftShiftRealization
+  let := target.leftShiftRealization
+  let := scalarX.realizationShift
+  let := scalarY.realizationShift
+  let := leftScalarShift l E L n m a c
   let beta := (mateEquiv source.adjunction target.adjunction
     (TwoSquare.mk _ _ _ _ q.inv))
   have hbeta : IsIso beta := by

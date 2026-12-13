@@ -61,7 +61,7 @@ theorem perfect_tensor_bounded_coherent
     (fun x ↦ (U x : Set X)) (fun x ↦ (U x).isOpen) (by
       intro x _
       exact Set.mem_iUnion.mpr ⟨x, hx x⟩)
-  let V : s → X.Opens := fun x ↦ U x.1
+  let V : s → X.Opens := fun x ↦ U x.val
   have hcover : ⨆ x : s, V x = ⊤ := by
     apply eq_top_iff.mpr
     intro x _
@@ -80,16 +80,16 @@ theorem perfect_tensor_bounded_coherent
     intro i hout
     apply Modules.isZero_of_iSup_eq_top _ V hcover
     intro x
-    have hla : lo ≤ a x.1 + c := lower.min'_le _
-      (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ x.2))
-    have hbu : b x.1 + d ≤ hi := upper.le_max' _
-      (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ x.2))
-    apply (hlocal x.1 i).1
+    have hla : lo ≤ a x.val + c := lower.min'_le _
+      (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ x.property))
+    have hbu : b x.val + d ≤ hi := upper.le_max' _
+      (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ x.property))
+    apply (hlocal x.val i).1
     rcases hout with hout | hout
     · exact Or.inl (hout.trans_le hla)
     · exact Or.inr (hbu.trans_lt hout)
   · intro i
     exact (coherent_module_local_on_open_cover X _ s V hcover).2
-      (fun x ↦ (hlocal x.1 i).2)
+      (fun x ↦ (hlocal x.val i).2)
 
 end AlgebraicGeometry.Scheme

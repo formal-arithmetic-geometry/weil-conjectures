@@ -45,7 +45,7 @@ lemma exists_eq_mul_of_surjective_flat {R S : Type*} [CommRing R] [CommRing S]
     (x : R) (hx : f x = 0) : ∃ y : R, f y = 1 ∧ y * x = 0 := by
   algebraize [f]
   have e : (R ⧸ RingHom.ker f) ≃ₐ[R] S :=
-    AlgEquiv.ofRingEquiv (f := f.quotientKerEquivOfSurjective hsurj) fun _ ↦ rfl
+    AlgEquiv.ofCommutes (e := f.quotientKerEquivOfSurjective hsurj) fun _ ↦ rfl
   have : (RingHom.ker f).Pure := Module.Flat.of_linearEquiv e.toLinearEquiv
   obtain ⟨z, hzker, hxz⟩ := Ideal.exists_eq_mul_of_pure (show x ∈ RingHom.ker f from hx)
   refine ⟨1 - z, ?_, ?_⟩
@@ -324,7 +324,7 @@ theorem _root_.Module.Flat.of_flat_lmul'_of_flat [Module.Flat R M] : Module.Flat
   simp only [Finset.sum_mul, mul_sub, Algebra.TensorProduct.tmul_mul_tmul, sub_eq_zero] at ht'
   let φ (i : Fin l) : S ⊗[R] S →ₗ[R] S ⊗[R] M :=
     LinearMap.lTensor S (LinearMap.toSpanSingleton S M (x i))
-  have hg : ∑ y : s ×ˢ Finset.univ, (y.1.1.1 * f y.1.2) ⊗ₜ[R] (y.1.1.2 • x y.1.2) = 0 := by
+  have hg : ∑ y : s ×ˢ Finset.univ, (y.val.1.1 * f y.val.2) ⊗ₜ[R] (y.val.1.2 • x y.val.2) = 0 := by
     simp only [Finset.sum_coe_sort _
         (fun y : (S × S) × Fin l ↦ (y.1.1 * f y.2) ⊗ₜ[R] (y.1.2 • x y.2)),
       Finset.sum_product, Finset.sum_comm (s := s)]
@@ -333,13 +333,14 @@ theorem _root_.Module.Flat.of_flat_lmul'_of_flat [Module.Flat R M] : Module.Flat
       smul_zero, tmul_zero, Finset.sum_const_zero]
   obtain ⟨l', g, y, ha, ha'⟩ := vanishesTrivially_of_sum_tmul_eq_zero_of_rTensor_injective R
     (Module.Flat.rTensor_preserves_injective_linearMap _ (Submodule.subtype_injective _)) hg
-  refine ⟨l', fun i j ↦ s.attach.sum fun x ↦ x.1.1 * (algebraMap R S) (g ⟨⟨x.1, i⟩, by simp⟩ j),
+  refine ⟨l', fun i j ↦ s.attach.sum fun x ↦ x.val.1 * (algebraMap R S) (g ⟨⟨x.val, i⟩, by simp⟩ j),
     y, fun i ↦ ?_, fun j ↦ ?_⟩
   · simp only [Finset.sum_smul, mul_smul, Finset.sum_comm, ← Finset.smul_sum, algebraMap_smul]
     simp only [← ha, ← mul_smul, ← Finset.sum_smul, ← Finset.sum_coe_sort_eq_attach,
       Finset.sum_coe_sort _ fun (i : S × S) ↦ i.1 * i.2, ht, one_smul]
   · simp only [Finset.mul_sum, ← ha' j, ← Finset.sum_product_right']
-    exact Finset.sum_bij' (fun a _ ↦ ⟨⟨a.1, a.2⟩, by simp⟩) (fun a _ ↦ ⟨⟨a.1.1, by grind⟩, a.1.2⟩)
+    exact Finset.sum_bij' (fun a _ ↦ ⟨⟨a.1, a.2⟩, by simp⟩) (fun a _ ↦ ⟨⟨a.val.1, by grind⟩,
+        a.val.2⟩)
       (by simp) (by simp) (by simp) (by simp)
       (by simp_rw [← mul_assoc, mul_comm (f _), mul_comm (_ * _), Algebra.smul_def,
         forall_true_iff])
@@ -406,7 +407,7 @@ theorem IsIntegrallyClosedIn.exists_weakDimensionLEOne_isEpi_exact
   -- For every element of `L` not in `A`, choose a valuation subring avoiding it.
   let ι := {x : L // x ∉ (algebraMap A L).range}
   choose V hVle hVx using fun x : ι ↦
-    Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn x.2
+    Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn x.property
   -- The algebra structures on `S = Π Vₓ` and `T = Π L`.
   let : ∀ x : ι, Algebra A (V x) := fun x ↦
     ((algebraMap A L).codRestrict (V x).toSubring fun a ↦ hVle x ⟨a, rfl⟩).toAlgebra
@@ -451,7 +452,7 @@ theorem IsIntegrallyClosedIn.exists_weakDimensionLEOne_isEpi_exact
       exact fun h ↦ hregcomp s hs x (Subtype.ext h)
     · choose p hp using fun x : ι ↦ IsLocalization.surj (nonZeroDivisors (V x)) (z x)
       refine ⟨⟨fun x ↦ (p x).1, ⟨fun x ↦ (p x).2,
-        hreg _ fun x ↦ nonZeroDivisors.ne_zero (p x).2.2⟩⟩, funext fun x ↦ ?_⟩
+        hreg _ fun x ↦ nonZeroDivisors.ne_zero (p x).2.property⟩⟩, funext fun x ↦ ?_⟩
       exact hp x
     · have : a = b := funext fun x ↦ Subtype.ext (congrFun h x)
       rw [this]
@@ -474,7 +475,7 @@ theorem IsIntegrallyClosedIn.exists_weakDimensionLEOne_isEpi_exact
       exact h1
     have hl : l ∈ (algebraMap A L).range := by
       by_contra h
-      have hmem := (s ⟨l, h⟩).2
+      have hmem := (s ⟨l, h⟩).property
       rw [← hls ⟨l, h⟩] at hmem
       exact hVx ⟨l, h⟩ hmem
     obtain ⟨a, ha⟩ := hl

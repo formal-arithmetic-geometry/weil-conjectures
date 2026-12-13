@@ -102,7 +102,7 @@ private theorem constToLocallyConstant_surjective (X : Scheme.{u})
     · rw [Sieve.ofArrows, Sieve.generate_le_iff]
       rintro _ _ ⟨m⟩
       refine ⟨m, LocallyConstant.ext fun x ↦ ?_⟩
-      exact x.2.symm
+      exact x.property.symm
     · refine Set.eq_univ_of_forall fun x ↦ Set.mem_iUnion.2 ⟨s x, ⟨x, rfl⟩, ?_⟩
       exact Scheme.Opens.ι_apply _ _
 

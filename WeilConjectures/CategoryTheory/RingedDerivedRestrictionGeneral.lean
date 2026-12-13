@@ -8,6 +8,7 @@ public import WeilConjectures.CategoryTheory.RingedDerivedRestriction
 import Mathlib.CategoryTheory.Sites.EpiMono
 import Mathlib.Algebra.Category.Grp.EpiMono
 import WeilConjectures.Mathlib.CategoryTheory.Sites.Continuous
+public import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
 
 /-!
 # Derived slice restriction with independent universes

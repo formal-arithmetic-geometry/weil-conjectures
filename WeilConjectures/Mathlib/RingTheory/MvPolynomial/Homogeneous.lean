@@ -90,7 +90,7 @@ noncomputable def homogeneousSubmoduleZeroEquiv : R ≃+* homogeneousSubmodule �
   invFun p := AddMonoidAlgebra.coeff (p : MvPolynomial σ R) 0
   left_inv r := by simp
   right_inv p := Subtype.ext
-    (totalDegree_eq_zero_iff_eq_C.mp ((totalDegree_zero_iff_isHomogeneous _).mpr p.2)).symm
+    (totalDegree_eq_zero_iff_eq_C.mp ((totalDegree_zero_iff_isHomogeneous _).mpr p.property)).symm
   map_mul' r s := Subtype.ext (by simp)
   map_add' r s := Subtype.ext (by simp)
 
@@ -215,7 +215,7 @@ lemma dehomogenizeX_X_of_ne {j : σ} (h : j ≠ i) : dehomogenizeX R i (X j) = X
 private noncomputable def toAwayX : MvPolynomial {j : σ // j ≠ i} R →ₐ[R]
     HomogeneousLocalization.Away (homogeneousSubmodule σ R) (X i) :=
   aeval fun j ↦ HomogeneousLocalization.Away.mk _ (X_mem_homogeneousSubmodule_one R i) 1
-    (X j.1) (by simpa using X_mem_homogeneousSubmodule_one R j.1)
+    (X j.val) (by simpa using X_mem_homogeneousSubmodule_one R j.val)
 
 /-- `toAwayX` followed by the inclusion of `(R[Xⱼ]_{Xᵢ})₀` into the full localization
 `R[Xⱼ]_{Xᵢ}`, where the computations below take place. -/
@@ -328,7 +328,7 @@ noncomputable def homogeneousLocalizationAwayXEquiv :
     (by
       refine algHom_ext fun j ↦ ?_
       change ofAwayXRingHom R i (toAwayX R i (X j)) = _
-      rw [toAwayX, aeval_X, ofAwayXRingHom_awayMk, dehomogenizeX_X_of_ne R i j.2]
+      rw [toAwayX, aeval_X, ofAwayXRingHom_awayMk, dehomogenizeX_X_of_ne R i j.property]
       simp)
     (by
       refine AlgHom.ext fun z ↦ ?_
@@ -352,10 +352,10 @@ lemma homogeneousLocalizationAwayXEquiv_awayMk (n : ℕ) (a : MvPolynomial σ R)
 @[simp]
 lemma homogeneousLocalizationAwayXEquiv_symm_X (j : {j : σ // j ≠ i}) :
     (homogeneousLocalizationAwayXEquiv R i).symm (X j) =
-      HomogeneousLocalization.Away.mk _ (X_mem_homogeneousSubmodule_one R i) 1 (X j.1)
-        (by simpa using X_mem_homogeneousSubmodule_one R j.1) := by
+      HomogeneousLocalization.Away.mk _ (X_mem_homogeneousSubmodule_one R i) 1 (X j.val)
+        (by simpa using X_mem_homogeneousSubmodule_one R j.val) := by
   rw [AlgEquiv.symm_apply_eq, homogeneousLocalizationAwayXEquiv_awayMk,
-    dehomogenizeX_X_of_ne R i j.2]
+    dehomogenizeX_X_of_ne R i j.property]
 
 /-- The class of `Xᵢ / Xᵢ` is sent to `1`. -/
 lemma homogeneousLocalizationAwayXEquiv_awayMk_X_self (h) :
@@ -398,8 +398,8 @@ theorem closure_range_awayXRatio_eq_top (R : Type*) [CommRing R] {σ : Type*}
     rw [RingHom.map_closure, ← top_le_iff, ← closure_range_X_eq_top {j : σ // j ≠ i} hR]
     refine Subring.closure_le.mpr ?_
     rintro _ ⟨j, rfl⟩
-    exact Subring.subset_closure ⟨awayXRatio R i j.1, ⟨j.1, rfl⟩, by
-      rw [hE, dehomogenizeX_X_of_ne R i j.2]⟩
+    exact Subring.subset_closure ⟨awayXRatio R i j.val, ⟨j.val, rfl⟩, by
+      rw [hE, dehomogenizeX_X_of_ne R i j.property]⟩
   have hinj : Function.Injective E := (homogeneousLocalizationAwayXEquiv R i).injective
   have h := congrArg (Subring.comap E) himg
   rwa [Subring.comap_map_eq_self_of_injective hinj, Subring.comap_top] at h
@@ -629,20 +629,20 @@ variable (R s) in
 `eᵢ ≥ 0` for `i ∉ s`: the fraction `x^{e + N 1_s} / (∏_{i ∈ s} Xᵢ)^N` for `N` large. -/
 noncomputable def awayMonomial (e : laurentExponents s 0) :
     Away (homogeneousSubmodule n R) (monomialToNat R (s.indicator 1)) :=
-  Away.mk _ (monomialToNat_indicator_mem R s) (negExponentSum e.1)
-    (monomialToNat R (e.1 + negExponentSum e.1 • s.indicator 1))
-    (monomialToNat_add_nsmul_indicator_mem e.2 (neg_le_negExponentSum e.1))
+  Away.mk _ (monomialToNat_indicator_mem R s) (negExponentSum e.val)
+    (monomialToNat R (e.val + negExponentSum e.val • s.indicator 1))
+    (monomialToNat_add_nsmul_indicator_mem e.property (neg_le_negExponentSum e.val))
 
 /-- `awayMonomial` may be computed with any large enough power of the denominator. -/
-lemma awayMonomial_eq (e : laurentExponents s 0) {N : ℕ} (hN : ∀ i, -e.1 i ≤ N) :
-    Away.mk _ (monomialToNat_indicator_mem R s) N (monomialToNat R (e.1 + N • s.indicator 1))
-      (monomialToNat_add_nsmul_indicator_mem e.2 hN) = awayMonomial R s e := by
+lemma awayMonomial_eq (e : laurentExponents s 0) {N : ℕ} (hN : ∀ i, -e.val i ≤ N) :
+    Away.mk _ (monomialToNat_indicator_mem R s) N (monomialToNat R (e.val + N • s.indicator 1))
+      (monomialToNat_add_nsmul_indicator_mem e.property hN) = awayMonomial R s e := by
   have h0 := indicator_one_nonneg s
   refine Away.mk_eq_mk_of_mul_pow_eq (𝒜 := homogeneousSubmodule n R)
     (monomialToNat_indicator_mem R s) _ _ ?_
   rw [monomialToNat_pow h0, monomialToNat_pow h0,
-    monomialToNat_mul (add_nsmul_indicator_nonneg e.2.2 hN) (nsmul_nonneg h0 _),
-    monomialToNat_mul (add_nsmul_indicator_nonneg e.2.2 (neg_le_negExponentSum e.1))
+    monomialToNat_mul (add_nsmul_indicator_nonneg e.property.2 hN) (nsmul_nonneg h0 _),
+    monomialToNat_mul (add_nsmul_indicator_nonneg e.property.2 (neg_le_negExponentSum e.val))
       (nsmul_nonneg h0 _)]
   congr 1
   rw [add_assoc, add_assoc, ← add_nsmul, ← add_nsmul, add_comm N]
@@ -650,9 +650,9 @@ lemma awayMonomial_eq (e : laurentExponents s 0) {N : ℕ} (hN : ∀ i, -e.1 i �
 /-- The value of `∑ⱼ gⱼ • x^{eⱼ}` in the localization, all Laurent monomials being written with
 the same denominator. -/
 lemma val_sum_smul_awayMonomial (t : Finset (laurentExponents s 0))
-    (g : laurentExponents s 0 → R) {N : ℕ} (hN : ∀ e ∈ t, ∀ i, -e.1 i ≤ N) :
+    (g : laurentExponents s 0 → R) {N : ℕ} (hN : ∀ e ∈ t, ∀ i, -e.val i ≤ N) :
     (∑ e ∈ t, g e • awayMonomial R s e).val =
-      Localization.mk (∑ e ∈ t, C (g e) * monomialToNat R (e.1 + N • s.indicator 1))
+      Localization.mk (∑ e ∈ t, C (g e) * monomialToNat R (e.val + N • s.indicator 1))
         ⟨monomialToNat R (s.indicator 1) ^ N, by use N⟩ := by
   rw [Localization.mk_sum, val_sum]
   refine Finset.sum_congr rfl fun e he ↦ ?_
@@ -666,35 +666,36 @@ theorem linearIndependent_awayMonomial : LinearIndependent R (awayMonomial R s) 
   rw [linearIndependent_iff']
   intro t g hg e₀ he₀
   have h0 := indicator_one_nonneg s
-  set N := ∑ e ∈ t, negExponentSum e.1
-  have hN : ∀ e ∈ t, ∀ i, -e.1 i ≤ N := fun e he i ↦ (neg_le_negExponentSum e.1 i).trans
-    (Nat.cast_le.2 (Finset.single_le_sum (f := fun e : laurentExponents s 0 ↦ negExponentSum e.1)
+  set N := ∑ e ∈ t, negExponentSum e.val
+  have hN : ∀ e ∈ t, ∀ i, -e.val i ≤ N := fun e he i ↦ (neg_le_negExponentSum e.val i).trans
+    (Nat.cast_le.2 (Finset.single_le_sum (f := fun e : laurentExponents s 0 ↦ negExponentSum e.val)
       (fun _ _ ↦ Nat.zero_le _) he))
   have hv := congrArg HomogeneousLocalization.val hg
   rw [val_sum_smul_awayMonomial t g hN, HomogeneousLocalization.val_zero,
     Localization.mk_eq_mk', IsLocalization.mk'_eq_zero_iff] at hv
   obtain ⟨⟨c, k, rfl⟩, hk⟩ := hv
   dsimp only at hk
-  have hnn : ∀ e ∈ t, 0 ≤ e.1 + (N + k) • s.indicator (1 : n → ℤ) := fun e he ↦
-    add_nsmul_indicator_nonneg e.2.2 fun i ↦ (hN e he i).trans (by push_cast; omega)
+  have hnn : ∀ e ∈ t, 0 ≤ e.val + (N + k) • s.indicator (1 : n → ℤ) := fun e he ↦
+    add_nsmul_indicator_nonneg e.property.2 fun i ↦ (hN e he i).trans (by push_cast; omega)
   let u : laurentExponents s 0 → n →₀ ℕ := fun e ↦
-    Finsupp.equivFunOnFinite.symm fun i ↦ ((e.1 + (N + k) • s.indicator (1 : n → ℤ)) i).toNat
+    Finsupp.equivFunOnFinite.symm fun i ↦ ((e.val + (N + k) • s.indicator (1 : n → ℤ)) i).toNat
   have hk' : ∑ e ∈ t, monomial (u e) (g e) = 0 := by
     rw [← hk, Finset.mul_sum]
     refine Finset.sum_congr rfl fun e he ↦ ?_
-    have hexp : k • s.indicator (1 : n → ℤ) + (e.1 + N • s.indicator 1) =
-        e.1 + (N + k) • s.indicator 1 := by
+    have hexp : k • s.indicator (1 : n → ℤ) + (e.val + N • s.indicator 1) =
+        e.val + (N + k) • s.indicator 1 := by
       rw [add_nsmul]
       abel
     rw [monomialToNat_pow h0, mul_left_comm, monomialToNat_mul (nsmul_nonneg h0 k)
-      (add_nsmul_indicator_nonneg e.2.2 (hN e he)), hexp, monomialToNat, C_mul_monomial, mul_one]
+      (add_nsmul_indicator_nonneg e.property.2 (hN e he)), hexp,
+      monomialToNat, C_mul_monomial, mul_one]
   have hu : ∀ e ∈ t, u e = u e₀ → e = e₀ := fun e he h ↦ Subtype.ext (funext fun i ↦ by
     have hi := congr($(h) i)
     simp only [u, Finsupp.coe_equivFunOnFinite_symm] at hi
     have h1 := Int.toNat_of_nonneg (hnn e he i)
     have h2 := Int.toNat_of_nonneg (hnn e₀ he₀ i)
-    have h3 : (e.1 + (N + k) • s.indicator (1 : n → ℤ)) i =
-        (e₀.1 + (N + k) • s.indicator (1 : n → ℤ)) i := by
+    have h3 : (e.val + (N + k) • s.indicator (1 : n → ℤ)) i =
+        (e₀.val + (N + k) • s.indicator (1 : n → ℤ)) i := by
       omega
     simpa using h3)
   have := congrArg (fun p : MvPolynomial n R ↦ AddMonoidAlgebra.coeff p (u e₀)) hk'
@@ -720,28 +721,29 @@ theorem span_awayMonomial : Submodule.span R (Set.range (awayMonomial R s)) = �
     push_cast
     rfl
   let e : a.support → laurentExponents s 0 := fun u ↦
-    ⟨fun i ↦ (u.1 i : ℤ) - N * s.indicator 1 i, by
-      simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, hdeg u.1 u.2, sub_self], fun i hi ↦ by
+    ⟨fun i ↦ (u.val i : ℤ) - N * s.indicator 1 i, by
+      simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, hdeg u.val u.property, sub_self],
+      fun i hi ↦ by
       simp [Set.indicator_of_notMem hi]⟩
   have key : ∀ u : a.support, ∃ h, Away.mk _ (monomialToNat_indicator_mem R s) N
-      (monomial u.1 (1 : R)) h = awayMonomial R s (e u) := by
+      (monomial u.val (1 : R)) h = awayMonomial R s (e u) := by
     intro u
-    have hN : ∀ i, -(e u).1 i ≤ N := fun i ↦ by
+    have hN : ∀ i, -(e u).val i ≤ N := fun i ↦ by
       have : s.indicator (1 : n → ℤ) i ≤ 1 := by by_cases h : i ∈ s <;> simp [h]
       have : (0 : ℤ) ≤ N := Nat.cast_nonneg N
       simp only [e]
-      nlinarith [Int.natCast_nonneg (u.1 i)]
-    have hmono : monomialToNat R ((e u).1 + N • s.indicator 1) = monomial u.1 1 := by
+      nlinarith [Int.natCast_nonneg (u.val i)]
+    have hmono : monomialToNat R ((e u).val + N • s.indicator 1) = monomial u.val 1 := by
       rw [monomialToNat]
       congr 1
       ext i
       simp [e]
-    refine ⟨hmono ▸ monomialToNat_add_nsmul_indicator_mem (e u).2 hN, ?_⟩
+    refine ⟨hmono ▸ monomialToNat_add_nsmul_indicator_mem (e u).property hN, ?_⟩
     rw [← awayMonomial_eq (e u) hN]
     congr 1
     exact hmono.symm
   have hz : Away.mk _ (monomialToNat_indicator_mem R s) N a ha =
-      ∑ u ∈ a.support.attach, AddMonoidAlgebra.coeff a u.1 • awayMonomial R s (e u) := by
+      ∑ u ∈ a.support.attach, AddMonoidAlgebra.coeff a u.val • awayMonomial R s (e u) := by
     apply HomogeneousLocalization.val_injective
     rw [val_sum, Away.val_mk]
     conv_lhs => rw [a.as_sum]

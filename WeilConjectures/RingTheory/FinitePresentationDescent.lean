@@ -78,7 +78,7 @@ theorem exists_finitePresentation_tensorProduct_algEquiv (hc : IsColimit c) (B :
   let := φ.toAlgebra
   have hlift (p : gens) : ∃ q : MvPolynomial (Fin n) (F.obj i), MvPolynomial.map φ q = p := by
     refine MvPolynomial.mem_range_map_iff_coeffs_subset.2 fun a ha ↦ hi a ?_
-    exact Finset.mem_biUnion.2 ⟨p, p.2, ha⟩
+    exact Finset.mem_biUnion.2 ⟨p, p.property, ha⟩
   choose q hq using hlift
   let Ii : Ideal (MvPolynomial (Fin n) (F.obj i)) := Ideal.span (Set.range q)
   have hIi : Ii.FG := ⟨(Finset.univ : Finset gens).image q, by simp [Ii]⟩
@@ -96,7 +96,7 @@ theorem exists_finitePresentation_tensorProduct_algEquiv (hc : IsColimit c) (B :
     refine ⟨fun hp ↦ ⟨⟨p, hp⟩, heP ⟨p, hp⟩⟩, ?_⟩
     rintro ⟨p, rfl⟩
     rw [Function.comp_apply, Finset.mem_coe]
-    convert p.2 using 1
+    convert p.property using 1
     exact heP p
   exact (Algebra.TensorProduct.tensorQuotientEquiv c.pt _ c.pt Ii).trans
     ((Ideal.quotientEquivAlg _ _ eP hmap).trans e)

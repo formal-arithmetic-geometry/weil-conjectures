@@ -92,44 +92,44 @@ namespace AlgebraicGeometry
 set_option backward.isDefEq.respectTransparency false in
 private theorem quotient_presentation {Z Y : Scheme.{u}} (i : Z ⟶ Y)
     [IsClosedImmersion i] (U : Y.affineOpens) :
-    ∃ e : (i ⁻¹ᵁ U.1).toScheme ≅
-      Spec (CommRingCat.of ((Γ(Y, U.1) : Type u) ⧸ i.ker.ideal U)),
-    i ∣_ U.1 ≫ U.1.toSpecΓ =
+    ∃ e : (i ⁻¹ᵁ U.val).toScheme ≅
+      Spec (CommRingCat.of ((Γ(Y, U.val) : Type u) ⧸ i.ker.ideal U)),
+    i ∣_ U.val ≫ U.val.toSpecΓ =
         e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (i.ker.ideal U))) := by
-  let g := i ∣_ U.1 ≫ U.2.isoSpec.hom
-  let φ := (Scheme.ΓSpecIso Γ(Y, U.1)).inv ≫ g.appTop
-  have hφ : φ = i.app U.1 ≫ (i ⁻¹ᵁ U.1).topIso.inv := by
-    change (Scheme.ΓSpecIso Γ(Y, U.1)).inv ≫
-      (i ∣_ U.1 ≫ U.2.isoSpec.hom).appTop = _
-    rw [Scheme.Hom.comp_appTop, U.2.isoSpec_hom_appTop]
+  let g := i ∣_ U.val ≫ U.property.isoSpec.hom
+  let φ := (Scheme.ΓSpecIso Γ(Y, U.val)).inv ≫ g.appTop
+  have hφ : φ = i.app U.val ≫ (i ⁻¹ᵁ U.val).topIso.inv := by
+    change (Scheme.ΓSpecIso Γ(Y, U.val)).inv ≫
+      (i ∣_ U.val ≫ U.property.isoSpec.hom).appTop = _
+    rw [Scheme.Hom.comp_appTop, U.property.isoSpec_hom_appTop]
     rw [← Scheme.Hom.resLE_eq_morphismRestrict, Scheme.Hom.appTop,
       Scheme.Hom.resLE_app_top]
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
     rw [Scheme.Hom.appLE_eq_app]
   have hker : RingHom.ker φ.hom = i.ker.ideal U := by
     rw [hφ, CommRingCat.hom_comp, RingHom.ker_comp_of_injective _
-      (ConcreteCategory.bijective_of_isIso (i ⁻¹ᵁ U.1).topIso.inv).1,
+      (ConcreteCategory.bijective_of_isIso (i ⁻¹ᵁ U.val).topIso.inv).1,
       Scheme.Hom.ker_apply]
   have hsurj : Function.Surjective φ := by
     rw [hφ]
-    exact (ConcreteCategory.bijective_of_isIso (i ⁻¹ᵁ U.1).topIso.inv).2.comp
-      (i.app_surjective U.1 U.2)
-  have : IsAffine (i ⁻¹ᵁ U.1).toScheme := U.2.preimage i
+    exact (ConcreteCategory.bijective_of_isIso (i ⁻¹ᵁ U.val).topIso.inv).2.comp
+      (i.app_surjective U.val U.property)
+  have : IsAffine (i ⁻¹ᵁ U.val).toScheme := U.property.preimage i
   let er := RingEquiv.ofBijective φ.hom.kerLift
     ⟨φ.hom.kerLift_injective, Ideal.Quotient.lift_surjective_of_surjective _ _ hsurj⟩
-  let e := Scheme.isoSpec (i ⁻¹ᵁ U.1).toScheme ≪≫ Scheme.Spec.mapIso
+  let e := Scheme.isoSpec (i ⁻¹ᵁ U.val).toScheme ≪≫ Scheme.Spec.mapIso
     er.toCommRingCatIso.op
   have he : g = e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk
       (RingHom.ker φ.hom))) := by
     dsimp [e, er]
     simp only [Iso.op_hom,
       Quiver.Hom.unop_op, Category.assoc, ← Spec.map_comp]
-    change g = (i ⁻¹ᵁ U.1).toScheme.isoSpec.hom ≫ Spec.map φ
+    change g = (i ⁻¹ᵁ U.val).toScheme.isoSpec.hom ≫ Spec.map φ
     simp only [Scheme.isoSpec, asIso_hom, Spec.map_comp,
       ← Scheme.toSpecΓ_naturality_assoc, ← SpecMap_ΓSpecIso_hom, φ]
     simp
-  have hex : ∃ e : (i ⁻¹ᵁ U.1).toScheme ≅
-      Spec (CommRingCat.of ((Γ(Y, U.1) : Type u) ⧸ RingHom.ker φ.hom)),
+  have hex : ∃ e : (i ⁻¹ᵁ U.val).toScheme ≅
+      Spec (CommRingCat.of ((Γ(Y, U.val) : Type u) ⧸ RingHom.ker φ.hom)),
       g = e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (RingHom.ker φ.hom))) :=
     ⟨e, he⟩
   rw [hker] at hex
@@ -139,16 +139,16 @@ private theorem quotient_presentation {Z Y : Scheme.{u}} (i : Z ⟶ Y)
 (Stacks, Tag 0BQY). -/
 theorem koszul_quotient_homology_frame
     {Z Y : Scheme.{u}} (i : Z ⟶ Y) [IsClosedImmersion i]
-    (U : Y.affineOpens) (n m : ℕ) (f : Fin m → Γ(Y, U.1))
+    (U : Y.affineOpens) (n m : ℕ) (f : Fin m → Γ(Y, U.val))
     (hf : Ideal.span (Set.range f) = i.ker.ideal U) :
     let B := (Scheme.Modules.pushforward i).obj (SheafOfModules.unit Z.ringCatSheaf)
-    let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+    let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
     let Q := (ExteriorAlgebra.koszulQuotientDualComplex
-      (Γ(Y, U.1) : Type u) (i.ker.ideal U) m f).homology n
-    Nonempty (T.obj Q ≅ (Scheme.Modules.restrictFunctor U.1.ι).obj
+      (Γ(Y, U.val) : Type u) (i.ker.ideal U) m f).homology n
+    Nonempty (T.obj Q ≅ (Scheme.Modules.restrictFunctor U.val.ι).obj
       (∐ fun _ : ULift.{u} (Set.powersetCard (Fin m) n) ↦ B)) := by
   classical
-  let A := (Γ(Y, U.1) : Type u)
+  let A := (Γ(Y, U.val) : Type u)
   let I := i.ker.ideal U
   let K := ExteriorAlgebra.koszulQuotientDualComplex A I m f
   let J := ULift.{u} (Set.powersetCard (Fin m) n)
@@ -164,10 +164,10 @@ theorem koszul_quotient_homology_frame
   let eSum : ModuleCat.of A (J →₀ (A ⧸ I)) ≅ ∐ fun _ : J ↦ ModuleCat.of A (A ⧸ I) :=
     (ModuleCat.finsuppCoconeIsColimit A (A ⧸ I) J).coconePointUniqueUpToIso
       (coproductIsCoproduct _)
-  let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
-  let R := Scheme.Modules.restrictFunctor U.1.ι
+  let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
+  let R := Scheme.Modules.restrictFunctor U.val.ι
   obtain ⟨e, he⟩ := quotient_presentation i U
-  obtain ⟨eB⟩ := affine_quotient_restricted_iso i U.1 U.2 I e he
+  obtain ⟨eB⟩ := affine_quotient_restricted_iso i U.val U.property I e he
   exact ⟨T.mapIso (eH ≪≫ eX ≪≫ eSum) ≪≫ PreservesCoproduct.iso T _ ≪≫
     Sigma.mapIso (fun _ ↦ eB) ≪≫ (PreservesCoproduct.iso R _).symm⟩
 

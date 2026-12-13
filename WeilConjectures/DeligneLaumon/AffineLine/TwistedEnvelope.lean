@@ -90,10 +90,10 @@ variable {U : Scheme.{u}} [U.Over (Spec (CommRingCat.of k₀))]
 theorem IsReal.extensionByZero {ι : PadicAlgCl l →+* ℂ} {G : WeilSheaf k₀ l U}
     (hG : G.IsReal ι) : ((WeilSheaf.extensionByZero j).obj G).IsReal ι := by
   intro x
-  by_cases hx : x.1 ∈ Set.range j.base
+  by_cases hx : x.val ∈ Set.range j.base
   · obtain ⟨z, hz⟩ := hx
     have hz' : z ∈ U.finitePoints :=
-      (Scheme.Hom.mem_finitePoints_iff_of_isIso j z).1 (hz ▸ x.2)
+      (Scheme.Hom.mem_finitePoints_iff_of_isIso j z).1 (hz ▸ x.property)
     obtain rfl : x = ⟨j.base z, (Scheme.Hom.mem_finitePoints_iff_of_isIso j z).2 hz'⟩ :=
       Subtype.ext hz.symm
     obtain ⟨e⟩ := nonempty_equiv_stalk_extensionByZero j G ⟨z, hz'⟩

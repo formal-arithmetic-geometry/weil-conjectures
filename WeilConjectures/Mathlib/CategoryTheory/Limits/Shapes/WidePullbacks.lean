@@ -113,7 +113,7 @@ theorem isPullback_of_isCompl {α β γ : Type*} {X : C}
       forall_const] at hlr
     obtain ⟨x, rfl⟩ | ⟨x, rfl⟩ := hlr.2 x <;> simp
   let e : α ⊕ β ≃ γ :=
-    .ofBijective (Sum.elim il ir) ⟨hil.sumElim hir (Set.disjoint_range_iff.mp hlr.1), this⟩
+    .ofBijective (Sum.elim il ir) ⟨hil.sumElim hir (Set.disjoint_range_iff.mp hlr.disjoint), this⟩
   let c' : WidePullbackCone (fun i ↦ f (e i)) := c.reindex e
   have hc' : IsLimit c' :=
     (WidePullbackCone.reindexIsLimitEquiv _ _).symm hc

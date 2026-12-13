@@ -124,7 +124,7 @@ fibres of those of `Y`. The restriction map itself need not be bijective.
 theorem Scheme.bijective_appTop_idempotent_of_henselianRing
     (h : IsPullback i f₀ f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I)))) :
     Function.Bijective (fun e : {e : Γ(Y, ⊤) // IsIdempotentElem e} ↦
-      (⟨i.appTop.hom e.1, e.2.map i.appTop.hom⟩ : {e : Γ(Y₀, ⊤) // IsIdempotentElem e})) :=
+      (⟨i.appTop.hom e.val, e.property.map i.appTop.hom⟩ : {e : Γ(Y₀, ⊤) // IsIdempotentElem e})) :=
   by
     obtain ⟨hinj, hsurj⟩ := Scheme.henselian_clopen_restriction I f i f₀ h
     have hY := scheme_clopen_idempotent Y
@@ -133,16 +133,16 @@ theorem Scheme.bijective_appTop_idempotent_of_henselianRing
     · intro e e' he
       apply hY.2.1.1
       apply hinj _ _
-      · exact ⟨(hY.1 e.1 e.2).2.1, (hY.1 e.1 e.2).2.2.1⟩
-      · exact ⟨(hY.1 e'.1 e'.2).2.1, (hY.1 e'.1 e'.2).2.2.1⟩
-      · rw [← (hY.2.2.2 i e.1 e.2).2, ← (hY.2.2.2 i e'.1 e'.2).2]
-        exact congrArg (fun x ↦ idempotentOpen x.1) he
+      · exact ⟨(hY.1 e.val e.property).2.1, (hY.1 e.val e.property).2.2.1⟩
+      · exact ⟨(hY.1 e'.val e'.property).2.1, (hY.1 e'.val e'.property).2.2.1⟩
+      · rw [← (hY.2.2.2 i e.val e.property).2, ← (hY.2.2.2 i e'.val e'.property).2]
+        exact congrArg (fun x ↦ idempotentOpen x.val) he
     · intro e₀
-      obtain ⟨U, hU, hres⟩ := hsurj (idempotentOpen e₀.1)
-        ⟨(hY₀.1 e₀.1 e₀.2).2.1, (hY₀.1 e₀.1 e₀.2).2.2.1⟩
+      obtain ⟨U, hU, hres⟩ := hsurj (idempotentOpen e₀.val)
+        ⟨(hY₀.1 e₀.val e₀.property).2.1, (hY₀.1 e₀.val e₀.property).2.2.1⟩
       obtain ⟨e, he, hloc⟩ := hY.2.1.2 U hU
       refine ⟨⟨e, he⟩, hY₀.2.1.1 ?_⟩
-      change idempotentOpen (i.appTop e) = idempotentOpen e₀.1
+      change idempotentOpen (i.appTop e) = idempotentOpen e₀.val
       rw [(hY.2.2.2 i e he).2, hloc, hres]
 
 /-- **Finite étale lifting over a proper scheme over a henselian pair.** Let `(A, I)` be a

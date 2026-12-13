@@ -211,7 +211,7 @@ and a bounded below `K ∈ D(𝒪_{E,X})`, the comparison `E_Y ⊗ᴸ Rf_* K ⟶
 isomorphism. -/
 theorem isIso_derivedPushHom_app_padicIntegers_of_isGE
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) (n : ℤ) [K.IsGE n] :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) (n : ℤ) [K.IsGE n] :
     IsIso ((derivedPushHom (padicIntegersRingObjToContinuousMapRingObj ℓ E) f).app K) := by
   -- Bind the existence proofs before eliminating them, to avoid abstracting over the large goal.
   have hK := K.exists_iso_Q_obj_of_isGE n
@@ -242,7 +242,7 @@ theorem isIso_derivedPushHom_app_padicIntegers_of_isGE
     (CochainComplex.isStrictlyGE_iff _ n).2 fun i hi ↦
       show IsZero ((Mod.extendScalars _).obj (I.X i)) from
         Functor.map_isZero _ (I.isZero_of_isStrictlyGE n i hi)
-  have : IsIso (((f)_*⟦Profinite.continuousMapRingObj E.1⟧).rightDerivedFunctorUnit.app
+  have : IsIso (((f)_*⟦Profinite.continuousMapRingObj E.val⟧).rightDerivedFunctorUnit.app
       (((Mod.extendScalars (coefficientMap (padicIntegersRingObjToContinuousMapRingObj ℓ E)
         X)).mapHomotopyCategory _).obj ((HomotopyCategory.quotient _ _).obj I))) :=
     Functor.isIso_rightDerivedFunctorUnit_app_of_isStrictlyGE _ ((Mod.extendScalars

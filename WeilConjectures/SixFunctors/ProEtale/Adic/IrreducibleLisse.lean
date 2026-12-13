@@ -77,7 +77,7 @@ theorem IsAdicLisseSheaf.kernel_cokernel_of_irreducibleSpace [IrreducibleSpace Y
     have : (M k).map (PadicAlgCl.locallyFiniteFunctionsEval v₀) =
         (M k).map (PadicAlgCl.locallyFiniteFunctionsEval v) := by
       ext a b
-      exact (hv.map ((M k) a b).1.continuous).eq
+      exact (hv.map ((M k) a b).val.continuous).eq
     simp only [rk, this]
   -- every point of a member generizes to a point over the generic point of `Y`
   have hgen (k k' : Σ _ : ι, ι') (v : W k) (v' : W k') : rk k v = rk k' v' := by

@@ -141,7 +141,6 @@ def tensorMap {A A' B B' : DerivedCategory (Modules R)} (a : A ⟶ A') (b : B �
 attribute [local irreducible] tensorMap
 
 set_option backward.defeqAttrib.useBackward true
-attribute [local implicit_reducible] CategoryTheory.Functor.map₂HomologicalComplex
 attribute [local instance 2000] SheafOfModules.KFlatFixedTensor.tensorAdditive
   SheafOfModules.KFlatFixedTensor.tensorObjAdditive
   SheafOfModules.KFlatFixedTensor.tensorHasMapBifunctor

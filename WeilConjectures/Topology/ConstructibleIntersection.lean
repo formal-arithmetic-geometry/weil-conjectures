@@ -38,12 +38,12 @@ theorem isConstructible_inter_subtype
     (hE : IsConstructible E) (hE' : IsConstructible E') :
     IsConstructible ((Subtype.val : E → X) ⁻¹' E') := by
   let : PrespectralSpace X := ⟨hBasis⟩
-  apply hE'.preimage continuous_subtype_val
+  apply hE'.preimage continuous_subtypeVal
   intro V hVo hVr W hWc hWo
   obtain ⟨O, hOo, hOW⟩ := IsEmbedding.subtypeVal.isInducing.isOpen_iff.mp hWo
   obtain ⟨U, hUc, hUo, hWU, hUO⟩ :=
     PrespectralSpace.exists_isCompact_and_isOpen_between
-      (hWc.image continuous_subtype_val) hOo (by
+      (hWc.image continuous_subtypeVal) hOo (by
         rintro _ ⟨x, hx, rfl⟩
         change x ∈ Subtype.val ⁻¹' O
         rwa [hOW])

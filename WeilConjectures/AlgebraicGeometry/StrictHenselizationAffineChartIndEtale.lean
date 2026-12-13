@@ -70,7 +70,7 @@ theorem strictHenselization_indEtale_of_affine_chart
       etaleResidueTriples_filtered_colimit R p K
     -- Compare the small neighbourhood colimit with the filtered triple colimit.
     let Nall := (pointSmallEtale s).fiber.Elements
-    let P : ObjectProperty Nall := fun n ↦ IsAffine n.1.left
+    let P : ObjectProperty Nall := fun n ↦ IsAffine n.obj.left
     let D := (P.ι ⋙ Functor.Elements.π (pointSmallEtale s).fiber ⋙
       Etale.forget S ⋙ Over.forget S).op ⋙ Scheme.Γ
     let : HasColimit D := ⟨⟨cn, hcn⟩⟩
@@ -92,12 +92,12 @@ theorem strictHenselization_indEtale_of_affine_chart
       let n := (AffineEtale.Spec S ⋙ (pointSmallEtale s).fiber).elementsMk a y
       let j := rep.objPreimage n
       let η := rep.objObjPreimageIso n
-      let g : ((incl.obj (rep.obj j)).obj.1.left) ⟶ Spec R :=
-        (AffineEtale.Spec S).map η.hom.1 |>.1.left
-      have hg : g ≫ i = (incl.obj (rep.obj j)).obj.1.hom := η.hom.1.w
+      let g : ((incl.obj (rep.obj j)).obj.obj.left) ⟶ Spec R :=
+        (AffineEtale.Spec S).map η.hom.hom |>.toCommaMorphism.left
+      have hg : g ≫ i = (incl.obj (rep.obj j)).obj.obj.hom := η.hom.hom.w
       let b := incl.obj (rep.obj j)
       let Q : ObjectProperty P.FullSubcategory := fun z ↦
-        ∃ g : z.obj.1.left ⟶ Spec R, g ≫ i = z.obj.1.hom
+        ∃ g : z.obj.obj.left ⟶ Spec R, g ≫ i = z.obj.obj.hom
       let d : Q.FullSubcategory := ⟨b, ⟨g, hg⟩⟩
       have hcmp : (smallStrictHenselizationCocone s).ι.app (op j) ≫ cmp.hom =
           cn.ι.app (op b) := by
@@ -122,16 +122,16 @@ theorem strictHenselization_indEtale_of_affine_chart
           (smallStrictHenselizationCocone s).ι.app (op j) ≫ cmp.hom ≫ t.hom ≫ k.hom = ρ
         rw [← Category.assoc _ cmp.hom, hcmp, hleg]
         exact hbase
-      let : IsAffine b.obj.1.left := b.property
+      let : IsAffine b.obj.obj.left := b.property
       have hgSpec : Spec.map g.appTop ≫ Spec.map (ΓSpecIso R).inv =
-          Spec.map (ΓSpecIso (rep.obj j).1.left.unop).inv ≫ g := by
+          Spec.map (ΓSpecIso (rep.obj j).obj.left.unop).inv ≫ g := by
         have hh := isoSpec_inv_naturality g
         change Spec.map g.appTop ≫ (Spec R).isoSpec.inv =
-          (Spec (rep.obj j).1.left.unop).isoSpec.inv ≫ g at hh
+          (Spec (rep.obj j).obj.left.unop).isoSpec.inv ≫ g at hh
         simpa only [isoSpec_Spec_inv] using hh
       have hstr := strictHenselizationStructuralMap_eq s j
       change Spec.map ((smallStrictHenselizationCocone s).ι.app (op j)) ≫
-        Spec.map (ΓSpecIso (rep.obj j).1.left.unop).inv ≫ b.obj.1.hom =
+        Spec.map (ΓSpecIso (rep.obj j).obj.left.unop).inv ≫ b.obj.obj.hom =
         strictLocalizationToBase s at hstr
       calc
         Spec.map (ρ ≫ ringIso.inv) ≫ i =
@@ -140,7 +140,7 @@ theorem strictHenselization_indEtale_of_affine_chart
           simpa only [Spec.map_comp, Category.assoc] using
             congrArg (fun f ↦ Spec.map f ≫ i) hring.symm
         _ = Spec.map ((smallStrictHenselizationCocone s).ι.app (op j)) ≫
-            Spec.map (ΓSpecIso (rep.obj j).1.left.unop).inv ≫ b.obj.1.hom := by
+            Spec.map (ΓSpecIso (rep.obj j).obj.left.unop).inv ≫ b.obj.obj.hom := by
           rw [← Category.assoc (Spec.map g.appTop), hgSpec, Category.assoc, hg]
         _ = _ := hstr
     -- Shrink the chart category using its equivalence with affine neighbourhoods.
@@ -148,7 +148,7 @@ theorem strictHenselization_indEtale_of_affine_chart
         (CommRingCat.ofHom (algebraMap F K))) :=
       hf
     let Q : ObjectProperty P.FullSubcategory := fun z ↦
-      ∃ g : z.obj.1.left ⟶ Spec R, g ≫ i = z.obj.1.hom
+      ∃ g : z.obj.obj.left ⟶ Spec R, g ≫ i = z.obj.obj.hom
     have : EssentiallySmall.{u} P.FullSubcategory :=
       essentiallySmall_of_fully_faithful
         (incl.asEquivalence.inverse ⋙

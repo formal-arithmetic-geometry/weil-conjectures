@@ -10,6 +10,7 @@ public import WeilConjectures.AlgebraicGeometry.Modules.ExteriorPower
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Free
 
 import Mathlib.LinearAlgebra.ExteriorPower.Basis
+public import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
 
 /-! # Exterior sheafification on a finite-free open
 

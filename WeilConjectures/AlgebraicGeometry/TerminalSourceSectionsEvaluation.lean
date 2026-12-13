@@ -43,27 +43,27 @@ theorem terminal_source_sections_evaluation (X : Scheme.{u})
   rw [Adjunction.homEquiv_unit]
   change (a.hom.app (op ⊤))
       (((toSheafify _ _).app (op ⊤) ≫ (terminalSourceIso X).hom.hom.app (op ⊤))
-        (FreeAbelianGroup.of (𝟙 (⊤ : X.Opens)))) = _
+        (FreeAddCommGroup.of (𝟙 (⊤ : X.Opens)))) = _
   let e : yoneda.obj (⊤ : X.Opens) ⋙ AddCommGrpCat.free ≅
       (Functor.const X.Opensᵒᵖ).obj (AddCommGrpCat.of (ULift.{u} ℤ)) :=
     NatIso.ofComponents (fun U ↦ by
       letI : Unique (U.unop ⟶ (⊤ : X.Opens)) :=
         ⟨⟨homOfLE le_top⟩, fun _ ↦ Subsingleton.elim _ _⟩
-      exact ((FreeAbelianGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso)
+      exact ((FreeAddCommGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso)
       (by
         intro U V f
         apply AddCommGrpCat.hom_ext
-        apply FreeAbelianGroup.lift_ext
+        apply FreeAddCommGroup.lift_ext
         intro z
-        simp [FreeAbelianGroup.uniqueEquiv])
+        simp [FreeAddCommGroup.uniqueEquiv])
   have hn := congr_app (toSheafify_naturality (Opens.grothendieckTopology X) e.hom)
     (op (⊤ : X.Opens))
   change e.hom.app (op ⊤) ≫ (toSheafify _ _).app (op ⊤) =
     (toSheafify _ _).app (op ⊤) ≫ (terminalSourceIso X).hom.hom.app (op ⊤) at hn
   rw [← hn]
-  have he : e.hom.app (op ⊤) (FreeAbelianGroup.of (𝟙 (⊤ : X.Opens))) =
+  have he : e.hom.app (op ⊤) (FreeAddCommGroup.of (𝟙 (⊤ : X.Opens))) =
       (ULift.up (1 : ℤ)) := by
-    simp [e, FreeAbelianGroup.uniqueEquiv]
+    simp [e, FreeAddCommGroup.uniqueEquiv]
     rfl
   simp only [ConcreteCategory.comp_apply, he]
   change _ = ((constantSheafAdj _ _ isTerminalTop).homEquiv _ N a) (ULift.up 1)

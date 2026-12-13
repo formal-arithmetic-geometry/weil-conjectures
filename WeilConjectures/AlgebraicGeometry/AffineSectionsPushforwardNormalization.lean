@@ -94,7 +94,13 @@ private theorem composite_isRightDerived_of_acyclic
     ((HomotopyCategory.quotient _ (.up ℤ)).obj I)) := inferInstance
   have h₂ := h I
   dsimp [Functor.rightDerivedFunctorCompUnit]
-  infer_instance
+  have : IsIso (DerivedCategory.Qh.map
+      ((Functor.mapHomotopyCategoryCompIso (Iso.refl (F ⋙ G)) (.up ℤ)).inv.app
+        ((HomotopyCategory.quotient C (.up ℤ)).obj I))) :=
+    Functor.map_isIso _ _
+  simp only [Category.id_comp, Category.comp_id]
+  exact @IsIso.comp_isIso _ _ _ _ _ _ _ this (@IsIso.comp_isIso _ _ _ _ _ _ _ h₂
+    (Functor.map_isIso _ _))
 
 /-- Transport a composite derived unit through chosen identifications of its two targets. -/
 private theorem derivedComparison_of_acyclic

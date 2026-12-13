@@ -53,20 +53,20 @@ namespace PadicAlgCl
 variable {l : ℕ} [Fact l.Prime] {T : Type*} [TopologicalSpace T] {κ ι : Type*} [Fintype κ]
   [Fintype ι]
 
-omit [Fintype κ] in
-variable [Finite κ] in
+omit [Fintype κ] [Fintype ι] in
+variable [Finite κ] [Finite ι] in
 /-- The rank of a matrix of locally finite functions is lower semicontinuous. -/
 lemma isOpen_setOf_le_rank (M : Matrix κ ι (locallyFiniteFunctions l T)) (j : ℕ) :
     IsOpen {t | j ≤ (M.map (locallyFiniteFunctionsEval t)).rank} := by
   have := Fintype.ofFinite κ
   have : {t | j ≤ (M.map (locallyFiniteFunctionsEval t)).rank} =
-      ⋃ (e₁ : Fin j → κ) (e₂ : Fin j → ι), {t | (M.submatrix e₁ e₂).det.1 t ≠ 0} := by
+      ⋃ (e₁ : Fin j → κ) (e₂ : Fin j → ι), {t | (M.submatrix e₁ e₂).det.val t ≠ 0} := by
     ext t
     simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
     exact M.le_rank_map_iff _ j
   rw [this]
   exact isOpen_iUnion fun e₁ ↦ isOpen_iUnion fun e₂ ↦
-    isOpen_compl_singleton.preimage (M.submatrix e₁ e₂).det.1.continuous
+    isOpen_compl_singleton.preimage (M.submatrix e₁ e₂).det.val.continuous
 
 end PadicAlgCl
 
@@ -123,8 +123,8 @@ theorem isAdicLisseSheaf_kernel_cokernel_of_rank_eq
       kernelIsIsoComp _ _ ≪≫ kernelCompMono _ _ ≪≫ kernelBlockMapIso _ _ _ _ ≪≫
       freeFinIso _ _⟩⟩
   · exact ⟨_, ⟨PreservesCokernel.iso ((O t).ι)^*ᵃ[l] ψ ≪≫
-      (cokernelEpiComp (freeUpperStarIso l ι (O t).ι).inv _ ≪≫ cokernelCompIsIso _
-        (freeUpperStarIso l κ (O t).ι).hom).symm ≪≫ cokernelIsoOfEq hconj ≪≫
+      (cokernelEpiComp _ (freeUpperStarIso l ι (O t).ι).inv ≪≫
+        cokernelCompIsIso (freeUpperStarIso l κ (O t).ι).hom _).symm ≪≫ cokernelIsoOfEq hconj ≪≫
       cokernelEpiComp _ _ ≪≫ cokernelCompIsIso _ _ ≪≫ cokernelBlockMapIso _ _ _ _ ≪≫
       freeFinIso _ _⟩⟩
 
@@ -321,7 +321,7 @@ theorem exists_nonempty_isAdicLisseSheaf_kernel_cokernel {Y : Scheme.{u}} [Compa
     rw [unitMatrix_adicUpperStar, e1]
     change rk k _ = jmax
     rw [← hRk, ← Scheme.Hom.comp_apply, ← pullback.condition, Scheme.Hom.comp_apply]
-    exact le_antisymm (hmax _) (pullback.fst U.ι (g k) w).2
+    exact le_antisymm (hmax _) (pullback.fst U.ι (g k) w).property
   exact ⟨IsAdicLisseSheaf.of_presieve _ hP fun _ _ ⟨k⟩ ↦
       (hmem k).1.of_iso (PreservesKernel.iso _ _).symm,
     IsAdicLisseSheaf.of_presieve _ hP fun _ _ ⟨k⟩ ↦
@@ -355,7 +355,7 @@ theorem IsAdicLisseSheaf.exists_stratification_kernel_cokernel {Y : Scheme.{u}}
     rw [Scheme.IdealSheafData.range_subschemeι]
     simp [I]
   have : CompactSpace I.subscheme := iZ.isClosedEmbedding.compactSpace
-  obtain ⟨y₀, hy₀⟩ := Set.nonempty_iff_ne_empty.2 hZ
+  obtain ⟨y₀, hy₀⟩ := Set.ne_empty_iff_nonempty.1 hZ
   have : Nonempty I.subscheme := by
     obtain ⟨z, -⟩ := hrange.symm ▸ hy₀
     exact ⟨z⟩

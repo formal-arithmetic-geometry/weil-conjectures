@@ -46,7 +46,7 @@ private theorem isIso_isoSquare (B : Type (u + 2)) [Category.{u + 1} B]
   have hInst1 := isEquivalence_upperStar B g'
   have hK : ∀ K, IsIso ((derivedBaseChangeMapPlus B sq).app K) := by
     intro K
-    obtain ⟨n, hn⟩ := K.2
+    obtain ⟨n, hn⟩ := K.property
     have hInst2 : K.IsGE n := (K.isGE_ι_obj_iff n).1 hn
     obtain ⟨L, _, ⟨e⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso K n
     let M := (InjectiveObject.ι _).mapCochainComplexPlus.obj L
@@ -58,7 +58,7 @@ private theorem isIso_isoSquare (B : Type (u + 2)) [Category.{u + 1} B]
       exact this
     have hM : ∀ m, (f')_*[B].rightAcyclic
         ((((g')^*[B]).mapCochainComplexPlus.obj M).obj.X m) := fun m ↦ by
-      have hInst3 : Injective (M.obj.X m) := (L.obj.X m).2
+      have hInst3 : Injective (M.obj.X m) := (L.obj.X m).property
       have hInst4 : Injective ((((g')^*[B]).mapCochainComplexPlus.obj M).obj.X m) :=
         Functor.injective_obj (g')^*[B] (M.obj.X m)
       exact (f')_*[B].rightAcyclic_of_injective _

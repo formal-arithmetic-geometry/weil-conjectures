@@ -60,10 +60,10 @@ private theorem tensor_clear_away
   induction u using TensorProduct.inductionOn with
   | tmul x y =>
     obtain ⟨z, n, hz⟩ := hs y
-    change z.1 = g.1 ^ n * y at hz
+    change z.val = g.val ^ n * y at hz
     refine ⟨TensorProduct.tmul R x z, n, ?_⟩
-    change TensorProduct.tmul R x z.1 =
-      (TensorProduct.tmul R (1 : A) g.1) ^ n * TensorProduct.tmul R x y
+    change TensorProduct.tmul R x z.val =
+      (TensorProduct.tmul R (1 : A) g.val) ^ n * TensorProduct.tmul R x y
     rw [TensorProduct.tmul_pow, TensorProduct.tmul_mul_tmul]
     simpa only [one_pow, one_mul] using congrArg (fun z : S ↦ TensorProduct.tmul R x z) hz
   | add x y hx hy =>
@@ -126,7 +126,7 @@ private theorem split_factor_of_clear_denominators
     constructor
     · intro x y hxy
       have hδxy := (H x y).mp (congrArg Prod.fst hxy)
-      have hβxy := congrArg (fun z : C × hδ.one_sub.Corner ↦ z.2.1) hxy
+      have hβxy := congrArg (fun z : C × hδ.one_sub.Corner ↦ z.2.val) hxy
       change (1 - δ) * x = (1 - δ) * y at hβxy
       calc
         x = δ * x + (1 - δ) * x := by ring
@@ -134,16 +134,16 @@ private theorem split_factor_of_clear_denominators
         _ = y := by ring
     · rintro ⟨c, y⟩
       obtain ⟨t, ht⟩ := hs c
-      have hfy : (1 - δ) * y.1 = y.1 :=
-        ((Subsemigroup.mem_corner_iff hδ.one_sub).mp y.2).1
-      have hφy : φ y.1 = 0 := by
+      have hfy : (1 - δ) * y.val = y.val :=
+        ((Subsemigroup.mem_corner_iff hδ.one_sub).mp y.property).1
+      have hφy : φ y.val = 0 := by
         rw [← hfy, map_mul, map_sub, map_one, hφδ, sub_self, zero_mul]
-      refine ⟨δ * j t + y.1, ?_⟩
+      refine ⟨δ * j t + y.val, ?_⟩
       apply Prod.ext
-      · change φ (δ * j t + y.1) = c
+      · change φ (δ * j t + y.val) = c
         simpa [hφδ, hφy] using ht
       · apply Subtype.ext
-        change (1 - δ) * (δ * j t + y.1) = y.1
+        change (1 - δ) * (δ * j t + y.val) = y.val
         rw [mul_add, ← mul_assoc, sub_mul, one_mul, hδ.eq, sub_self, zero_mul,
           zero_add, hfy]
   exact ⟨hδ.one_sub.Corner, inferInstance, β,
@@ -157,7 +157,7 @@ theorem completion_split_of_finite_subalgebra_away
     (R : Type u) (S : Type v) [CommRing R] [CommRing S] [Algebra R S]
     [IsNoetherianRing R] (q : PrimeSpectrum S)
     (S' : Subalgebra R S) [Module.Finite R S']
-    (g : S') (hg : g.1 ∉ q.asIdeal)
+    (g : S') (hg : g.val ∉ q.asIdeal)
     (haway : Function.Bijective (Localization.awayMap S'.val.toRingHom g)) :
     let p : Ideal R := q.comap (algebraMap R S)
     let Rp := Localization.AtPrime p

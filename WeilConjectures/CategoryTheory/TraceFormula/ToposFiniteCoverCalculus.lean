@@ -40,7 +40,15 @@ Source: Stacks Project, Sites, Tag 00WB, the sheafification universal property. 
 instance (priority := 2000) toposFiniteCoverCoproducts
     {C : Type u} [Category.{v} C] (J : GrothendieckTopology C) :
     HasCoproducts.{max u v w} (Sheaf J (Type (max u v w))) :=
-  fun I ↦ Sheaf.instHasColimitsOfShape (K := Discrete I) (D := Type (max u v w))
+  .mk fun I ↦ Sheaf.instHasColimitsOfShape (K := Discrete I) (D := Type (max u v w))
+
+/-- Coproducts of type-valued sheaves, provided directly since instance synthesis
+otherwise times out. -/
+@[local instance high]
+lemma toposFiniteCoverHasCoproduct {C : Type u} [Category.{v} C]
+    (J : GrothendieckTopology C) {I : Type (max u v w)}
+    (f : I → Sheaf J (Type (max u v w))) : HasCoproduct f :=
+  (Sheaf.instHasColimitsOfShape (K := Discrete I)).has_colimit _
 
 private theorem epi_desc_iff {E : Type*} [Category E] {I : Type*}
     (X : I → E) [HasCoproduct X] {Y : E} (f : ∀ i, X i ⟶ Y) :
@@ -215,10 +223,10 @@ private theorem quasiCompact_of_epi
   apply (epi_desc_iff _ _).mp hs T (e ≫ a) (e ≫ b)
   intro i
   calc
-    pullback.snd (f i.1) e ≫ e ≫ a = pullback.fst (f i.1) e ≫ f i.1 ≫ a := by
+    pullback.snd (f i.val) e ≫ e ≫ a = pullback.fst (f i.val) e ≫ f i.val ≫ a := by
       rw [← Category.assoc, ← pullback.condition, Category.assoc]
-    _ = pullback.fst (f i.1) e ≫ f i.1 ≫ b := by rw [hab i]
-    _ = pullback.snd (f i.1) e ≫ e ≫ b := by
+    _ = pullback.fst (f i.val) e ≫ f i.val ≫ b := by rw [hab i]
+    _ = pullback.snd (f i.val) e ≫ e ≫ b := by
       rw [← Category.assoc, pullback.condition, Category.assoc]
 
 private theorem quasiCompact_coproduct
@@ -230,7 +238,7 @@ private theorem quasiCompact_coproduct
   let := Fintype.ofFinite I
   intro K B f hf
   have hh (i : I) : ∃ s : Finset K,
-      Epi (Sigma.desc (fun k : s ↦ pullback.snd (f k.1) (Sigma.ι X i))) :=
+      Epi (Sigma.desc (fun k : s ↦ pullback.snd (f k.val) (Sigma.ι X i))) :=
     hX i K (fun k ↦ pullback (f k) (Sigma.ι X i)) _
       (family_pullback_epi J K B (∐ X) (X i) f (Sigma.ι X i) hf)
   choose s hs using hh
@@ -241,13 +249,13 @@ private theorem quasiCompact_coproduct
   intro i
   apply (epi_desc_iff _ _).mp (hs i) T (Sigma.ι X i ≫ a) (Sigma.ι X i ≫ b)
   intro k
-  have hk : k.1 ∈ s₀ := Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ i, k.2⟩
+  have hk : k.val ∈ s₀ := Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ i, k.property⟩
   calc
-    pullback.snd (f k.1) (Sigma.ι X i) ≫ Sigma.ι X i ≫ a =
-        pullback.fst (f k.1) (Sigma.ι X i) ≫ f k.1 ≫ a := by
+    pullback.snd (f k.val) (Sigma.ι X i) ≫ Sigma.ι X i ≫ a =
+        pullback.fst (f k.val) (Sigma.ι X i) ≫ f k.val ≫ a := by
       rw [← Category.assoc, ← pullback.condition, Category.assoc]
-    _ = pullback.fst (f k.1) (Sigma.ι X i) ≫ f k.1 ≫ b := by rw [hab ⟨k.1, hk⟩]
-    _ = pullback.snd (f k.1) (Sigma.ι X i) ≫ Sigma.ι X i ≫ b := by
+    _ = pullback.fst (f k.val) (Sigma.ι X i) ≫ f k.val ≫ b := by rw [hab ⟨k.val, hk⟩]
+    _ = pullback.snd (f k.val) (Sigma.ι X i) ≫ Sigma.ι X i ≫ b := by
       rw [← Category.assoc, pullback.condition, Category.assoc]
 
 /-- Joint epimorphy is equivalent to local lifting through individual family members,

@@ -43,24 +43,24 @@ theorem tensorPullback_map_over_isIso
   have hp : IsIso (RX.map ((tensorPullback f).map h)) := by
     apply isIso_of_bijective_stalkLinearMap
     intro x
-    let y : U.toScheme := ⟨f x.1, x.2⟩
-    have hy : IsIso ((toPresheaf Y ⋙ TopCat.Presheaf.stalkFunctor Ab.{u} (f x.1)).map h) := by
+    let y : U.toScheme := ⟨f x.val, x.property⟩
+    have hy : IsIso ((toPresheaf Y ⋙ TopCat.Presheaf.stalkFunctor Ab.{u} (f x.val)).map h) := by
       have : IsIso ((RY ⋙ toPresheaf U.toScheme ⋙
           TopCat.Presheaf.stalkFunctor Ab.{u} y).map h) :=
         (toPresheaf U.toScheme ⋙ TopCat.Presheaf.stalkFunctor Ab.{u} y).map_isIso (RY.map h)
       exact (NatIso.isIso_map_iff (restrictStalkNatIso U.ι y) h).1 inferInstance
-    have hs : Function.Bijective (h.stalkLinearMap (f x.1)) :=
+    have hs : Function.Bijective (h.stalkLinearMap (f x.val)) :=
       ConcreteCategory.bijective_of_isIso
-        ((toPresheaf Y ⋙ TopCat.Presheaf.stalkFunctor Ab.{u} (f x.1)).map h)
-    let A := (Y.presheaf.stalk (f x.1) : Type u)
+        ((toPresheaf Y ⋙ TopCat.Presheaf.stalkFunctor Ab.{u} (f x.val)).map h)
+    let A := (Y.presheaf.stalk (f x.val) : Type u)
     let B := (W.toScheme.presheaf.stalk x : Type u)
-    let φ : A →+* B := (f.stalkMap x.1 ≫ W.ι.stalkMap x).hom
+    let φ : A →+* B := (f.stalkMap x.val ≫ W.ι.stalkMap x).hom
     let : Algebra A B := φ.toAlgebra
     obtain ⟨β, hβ⟩ := exists_restricted_tensorPullback_stalk f W x
-    have hb : Function.Bijective ((h.stalkLinearMap (f x.1)).baseChange B) :=
-      ((LinearEquiv.ofBijective (h.stalkLinearMap (f x.1)) hs).baseChange A B).bijective
+    have hb : Function.Bijective ((h.stalkLinearMap (f x.val)).baseChange B) :=
+      ((LinearEquiv.ofBijective (h.stalkLinearMap (f x.val)) hs).baseChange A B).bijective
     have he : ⇑((RX.map ((tensorPullback f).map h)).stalkLinearMap x) =
-        (β N).symm ∘ (h.stalkLinearMap (f x.1)).baseChange B ∘ β M := by
+        (β N).symm ∘ (h.stalkLinearMap (f x.val)).baseChange B ∘ β M := by
       funext z
       apply (β N).injective
       simp only [Function.comp_apply, AddEquiv.apply_symm_apply]

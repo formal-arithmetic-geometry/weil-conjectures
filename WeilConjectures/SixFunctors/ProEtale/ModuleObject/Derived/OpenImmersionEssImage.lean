@@ -140,7 +140,7 @@ lemma tensorObj_X_mem_essImage_mapHomologicalComplex_openImmersionLowerShriek
   have : Limits.PreservesColimitsOfSize.{0, 0} (j)_!open⟦Λ⟧ :=
     (openImmersionLowerShriekUpperStarAdjunction Λ j).leftAdjoint_preservesColimits
   ObjectProperty.prop_of_isColimit _ (GradedObject.isColimitCofanMapObj _ _ n)
-    (fun i ↦ tensorObj_mem_essImage_openImmersionLowerShriek Λ j (K.X i.as.1.1) (N.X i.as.1.2))
+    (fun i ↦ tensorObj_mem_essImage_openImmersionLowerShriek Λ j (K.X i.as.val.1) (N.X i.as.val.2))
 
 /-- If every term of a complex `C` of module objects over `Λ_X` lies in the essential image of
 the extension by zero `j_!`, then `C` lies in the essential image of `D(j_!)` in the derived
@@ -156,8 +156,11 @@ lemma Q_obj_mem_essImage_mapDerivedCategory_openImmersionLowerShriek
     { f n := (openImmersionLowerShriekUpperStarAdjunction Λ j).counit.app (C.X n)
       comm' _ _ _ := ((openImmersionLowerShriekUpperStarAdjunction Λ j).counit.naturality _).symm }
   have : IsIso φ := HomologicalComplex.Hom.isIso_of_components φ
+  let e : DerivedCategory.Q.obj (((j)_!open⟦Λ⟧.mapHomologicalComplex _).obj
+      (((j)^*⟦Λ⟧.mapHomologicalComplex _).obj C)) ≅ DerivedCategory.Q.obj C :=
+    DerivedCategory.Q.mapIso (asIso φ)
   exact ⟨DerivedCategory.Q.obj (((j)^*⟦Λ⟧.mapHomologicalComplex _).obj C),
-    ⟨((j)_!open⟦Λ⟧.mapDerivedCategoryFactors.app _) ≪≫ DerivedCategory.Q.mapIso (asIso φ)⟩⟩
+    ⟨((j)_!open⟦Λ⟧.mapDerivedCategoryFactors.app _) ≪≫ e⟩⟩
 
 open DerivedCategory in
 /-- For `K` in `D(Mod_{Λ_U})` and `N` in `D(Mod_{Λ_X})`, the derived tensor product
@@ -177,6 +180,8 @@ lemma tensorObj_mem_essImage_mapDerivedCategory_openImmersionLowerShriek
   let K₁ := (((j)_!open⟦Λ⟧).mapHomologicalComplex (.up ℤ)).obj K₀
   have := Functor.isIso_μNatTrans_Qh_app_app_of_kFlat ((HomotopyCategory.quotient _ _).obj K₁)
     P hP
+  let e₁ : Q.obj K₁ ≅ Qh.obj ((HomotopyCategory.quotient _ _).obj K₁) :=
+    ((quotientCompQhIso _).app K₁).symm
   refine Functor.essImage.ofIso ?_
     (Q_obj_mem_essImage_mapDerivedCategory_openImmersionLowerShriek Λ j (K₁ ⊗ P.as)
       (tensorObj_X_mem_essImage_mapHomologicalComplex_openImmersionLowerShriek Λ j K₀ P.as))
@@ -185,7 +190,6 @@ lemma tensorObj_mem_essImage_mapDerivedCategory_openImmersionLowerShriek
     (asIso (((Functor.LaxMonoidal.μNatTrans Qh).app
       ((HomotopyCategory.quotient _ _).obj K₁)).app P)).symm ≪≫
     tensorIso ((D((j)_!open⟦Λ⟧).mapIso (Q.objObjPreimageIso K).symm ≪≫
-      (((j)_!open⟦Λ⟧).mapDerivedCategoryFactors.app K₀) ≪≫
-      ((quotientCompQhIso _).app K₁).symm).symm) eN
+      (((j)_!open⟦Λ⟧).mapDerivedCategoryFactors.app K₀) ≪≫ e₁).symm) eN
 
 end AlgebraicGeometry.ProEtale.CondensedRing

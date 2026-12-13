@@ -38,7 +38,7 @@ noncomputable def isColimitMapCoconeOfNatTrans {C D J : Type*} [Category* C] [Ca
     IsColimit (H.mapCocone c) := by
   let e : K ⋙ G ≅ K ⋙ H := NatIso.ofComponents (fun j ↦ asIso (α.app (K.obj j)))
     (fun f ↦ α.naturality (K.map f))
-  refine (IsColimit.precomposeHomEquiv e _).1 (hc.ofIsoColimit (Cocone.ext (asIso (α.app c.pt))
+  refine (IsColimit.precomposeHomEquiv e _).toFun (hc.ofIsoColimit (Cocone.ext (asIso (α.app c.pt))
     fun j ↦ ?_))
   simp [e]
 
@@ -170,7 +170,7 @@ noncomputable def oneHypercoverOfIsOpenImmersion
     · have hle : Set.range ((U m).ι ≫ (p₁ ≫ E.f a).left) ⊆
           Set.range ((E.p₁ m).left ≫ (E.f a).left) := by
         rintro _ ⟨x, rfl⟩
-        exact x.2
+        exact x.property
       have := hp m
       have hfa := hf a
       have hfb := hf b
@@ -267,7 +267,7 @@ lemma exists_finite_affineOpens_iSup_eq {X : Scheme.{u}} (U : X.Opens)
     (hU : IsCompact (U : Set X)) :
     ∃ (ι : Type u) (_ : Finite ι) (V : ι → X.Opens), (∀ i, IsAffineOpen (V i)) ∧ ⨆ i, V i = U := by
   obtain ⟨Us, hB, hfin, rfl⟩ := X.isBasis_affineOpens.exists_finite_of_isCompact hU
-  exact ⟨Us, hfin.to_subtype, Subtype.val, fun i ↦ hB i.2, (sSup_eq_iSup' Us).symm⟩
+  exact ⟨Us, hfin.to_subtype, Subtype.val, fun i ↦ hB i.property, (sSup_eq_iSup' Us).symm⟩
 
 /-- A quasi-compact quasi-separated scheme admits an `AffineOpenCoverData`. -/
 lemma nonempty_affineOpenCoverData (X : Scheme.{u}) [CompactSpace X] [QuasiSeparatedSpace X] :
@@ -275,7 +275,8 @@ lemma nonempty_affineOpenCoverData (X : Scheme.{u}) [CompactSpace X] [QuasiSepar
   obtain ⟨ι₀, _, O, hO, hOsup⟩ := exists_finite_affineOpens_iSup_eq (⊤ : X.Opens)
     isCompact_univ
   choose ι₁ _ W hW hWsup using fun k l ↦ exists_finite_affineOpens_iSup_eq (O k ⊓ O l)
-    (QuasiSeparatedSpace.inter_isCompact _ _ (O k).2 (hO k).isCompact (O l).2 (hO l).isCompact)
+    (QuasiSeparatedSpace.inter_isCompact _ _ (O k).is_open' (hO k).isCompact (O l).is_open' (hO
+        l).isCompact)
   exact ⟨⟨ι₀, O, hO, hOsup, ι₁, W, hW, hWsup⟩⟩
 
 /-- Restrictions of a morphism of schemes to opens commute with inclusions of opens. -/

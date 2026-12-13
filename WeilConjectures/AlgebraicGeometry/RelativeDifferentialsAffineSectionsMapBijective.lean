@@ -31,11 +31,11 @@ variable {X S : Scheme.{u}}
 /-- A linear map compatible with the universal derivation is the affine comparison
 isomorphism. -/
 theorem relativeDifferentials_affine_sections_map_bijective (f : X ⟶ S)
-    (U : X.affineOpens) (V : S.affineOpens) (hUV : U.1 ≤ f ⁻¹ᵁ V.1)
-    (e : CommRingCat.KaehlerDifferential (f.appLE V.1 U.1 hUV) →ₗ[Γ(X, U.1)]
-      Γ(f.relativeDifferentials, U.1))
-    (he : ∀ a : Γ(X, U.1), e (CommRingCat.KaehlerDifferential.d a) =
-      f.relativeDifferentialsDerivation.d (X := op U.1) a) :
+    (U : X.affineOpens) (V : S.affineOpens) (hUV : U.val ≤ f ⁻¹ᵁ V.val)
+    (e : CommRingCat.KaehlerDifferential (f.appLE V.val U.val hUV) →ₗ[Γ(X, U.val)]
+      Γ(f.relativeDifferentials, U.val))
+    (he : ∀ a : Γ(X, U.val), e (CommRingCat.KaehlerDifferential.d a) =
+      f.relativeDifferentialsDerivation.d (X := op U.val) a) :
     Function.Bijective e := by
   exact ⟨relativeDifferentials_affine_sections_map_injective f U V hUV e he,
     relativeDifferentials_affine_sections_map_surjective f U V hUV e he⟩

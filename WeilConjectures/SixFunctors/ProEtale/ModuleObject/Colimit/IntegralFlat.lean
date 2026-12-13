@@ -50,10 +50,10 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField �
 `ProEtale.CondensedRing.derivedPullIso` (which applies since `E_X` is flat over `𝒪_{E,X}`) along
 the fully faithful inclusions. -/
 noncomputable def boundedConstructibleUpperStarExtendScalarsIso :
-    boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ f ⋙
+    boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ f ⋙
         boundedConstructibleExtendScalars Y.left ℓ E ≅
       boundedConstructibleExtendScalars X.left ℓ E ⋙
-        boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ f :=
+        boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.val) ℓ f :=
   ((ObjectProperty.fullyFaithfulι _).whiskeringRight _).preimageIso
     (Functor.associator _ _ _ ≪≫
       Functor.isoWhiskerLeft _ (boundedConstructibleExtendScalarsCompatibility Y.left ℓ E) ≪≫

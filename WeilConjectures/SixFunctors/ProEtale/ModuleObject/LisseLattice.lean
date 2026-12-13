@@ -70,11 +70,11 @@ theorem exists_isLocallyFree_padicIntegers_extendScalars_iso_of_isIntegrallyClos
     {S : Scheme.{u}} [IsNoetherian S] [ConnectedSpace S]
     (hS : ∀ s : S, IsDomain (S.presheaf.stalk s) ∧ IsIntegrallyClosed (S.presheaf.stalk s))
     (L : Mod (Sheaf (Scheme.ProEt.topology S) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj E.1) S))
-    (hL : IsLocallyFree (condensedRingObj (Profinite.continuousMapRingObj E.1) S) L) :
+      (condensedRingObj (Profinite.continuousMapRingObj E.val) S))
+    (hL : IsLocallyFree (condensedRingObj (Profinite.continuousMapRingObj E.val) S) L) :
     ∃ L₀ : Mod (Sheaf (Scheme.ProEt.topology S) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) S),
-      IsLocallyFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) S) L₀ ∧
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) S),
+      IsLocallyFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) S) L₀ ∧
         Nonempty ((Mod.extendScalars (padicIntegersToPadicSubfield S ℓ E)).obj L₀ ≅ L) := by
   classical
   obtain ⟨𝒰, h𝒰, haff, hfree⟩ := CondensedRing.exists_finite_affine_cover_isFree_upperStar hL
@@ -124,8 +124,8 @@ theorem exists_isLocallyFree_padicIntegers_extendScalars_iso_of_isIntegrallyClos
     exact (hn k i' v v' hv'.symm).trans h'
   -- trivialisations of a single rank
   have he (k : 𝒰.I₀) : Nonempty (Mod.finiteFree
-      (condensedRingObj (Profinite.continuousMapRingObj E.1) (𝒰.X k)) (n k₀) ≅
-        (𝒰.f k)^*⟦Profinite.continuousMapRingObj E.1⟧.obj L) := by
+      (condensedRingObj (Profinite.continuousMapRingObj E.val) (𝒰.X k)) (n k₀) ≅
+        (𝒰.f k)^*⟦Profinite.continuousMapRingObj E.val⟧.obj L) := by
     by_cases hk : Nonempty (𝒰.X k)
     · obtain ⟨v⟩ := hk
       rw [← hrank k v]
@@ -146,11 +146,11 @@ docstring. -/
 theorem exists_isLocallyFree_padicIntegers_extendScalars_iso {S : Scheme.{u}} [IsNoetherian S]
     [IsRegular S] [ConnectedSpace S]
     (L : Mod (Sheaf (Scheme.ProEt.topology S) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj E.1) S))
-    (hL : IsLocallyFree (condensedRingObj (Profinite.continuousMapRingObj E.1) S) L) :
+      (condensedRingObj (Profinite.continuousMapRingObj E.val) S))
+    (hL : IsLocallyFree (condensedRingObj (Profinite.continuousMapRingObj E.val) S) L) :
     ∃ L₀ : Mod (Sheaf (Scheme.ProEt.topology S) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) S),
-      IsLocallyFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) S) L₀ ∧
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) S),
+      IsLocallyFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) S) L₀ ∧
         Nonempty ((Mod.extendScalars (padicIntegersToPadicSubfield S ℓ E)).obj L₀ ≅ L) :=
   exists_isLocallyFree_padicIntegers_extendScalars_iso_of_isIntegrallyClosed_stalk
     (fun s ↦ ⟨inferInstance, IsRegular.isIntegrallyClosed_stalk s⟩) L hL

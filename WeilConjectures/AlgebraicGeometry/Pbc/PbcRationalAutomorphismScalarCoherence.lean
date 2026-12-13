@@ -317,6 +317,7 @@ private theorem tensorComplexCounit_eq {X : Scheme.{u}}
     Quotient.lift.isLift_inv, Functor.mapHomotopyCategoryFactors]
   erw [(pbcDerivedExtend φ).map_id, DerivedCategory.Qh.map_id,
     Category.id_comp, Category.comp_id]
+  exact Category.comp_id _
 
 private def tensorComplexCounit {X : Scheme.{u}}
     {R S : Sheaf (ProEt.topology X) CommRingCat.{u + 1}} (φ : R ⟶ S) :

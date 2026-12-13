@@ -58,7 +58,7 @@ theorem isAffineHom_tfae {X Y : Scheme.{u}} (f : X ⟶ Y) :
     rintro x -
     obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
       Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
-    exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨U, hU⟩, hxU⟩, fun U ↦ H U U.2⟩
+    exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨U, hU⟩, hxU⟩, fun U ↦ H U U.property⟩
   tfae_have 3 → 1 := fun ⟨ι, U, hU, H⟩ ↦
     (HasAffineProperty.iff_of_iSup_eq_top (P := @IsAffineHom) U hU).mpr H
   tfae_finish

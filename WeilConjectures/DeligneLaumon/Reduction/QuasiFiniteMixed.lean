@@ -94,7 +94,7 @@ theorem nontrivial_compactlySupportedCohomology_zero_of_not_isZero {F : WeilShea
   let : Fintype X.finitePoints := Fintype.ofFinite _
   obtain ⟨x, hx⟩ := exists_nontrivial_stalk_of_not_isZero F hF
   obtain ⟨γ, hγ⟩ := Module.End.exists_eigenvalue (F.stalk x).frobeniusEnd
-  have hd := Scheme.Hom.degreeOver_ne_zero (X ↘ Spec (CommRingCat.of k₀)) x.2
+  have hd := Scheme.Hom.degreeOver_ne_zero (X ↘ Spec (CommRingCat.of k₀)) x.property
   obtain ⟨β, hβ⟩ := IsAlgClosed.exists_pow_nat_eq γ (Nat.pos_of_ne_zero hd)
   have h0 := LinearMap.eval_inv_charpolyRev_eq_zero_of_hasEigenvalue _ hγ
     (FrobeniusModule.ne_zero_of_hasEigenvalue hγ)

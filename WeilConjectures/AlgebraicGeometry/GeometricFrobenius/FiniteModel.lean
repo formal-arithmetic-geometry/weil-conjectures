@@ -309,7 +309,7 @@ theorem exists_finiteModel_of_isClosedImmersion {k₀ : Type u} [Field k₀] [Fi
           (Algebra.TensorProduct.includeRight : R →ₐ[k₀] K ⊗[k₀] R) r := by
         simp [ι]
       rw [hl, map_mul, AlgHom.commutes]
-      exact mul_mem l.2 (hχL r)
+      exact mul_mem l.property (hχL r)
     | add x y hx hy =>
       rw [map_add, map_add]
       exact add_mem hx hy

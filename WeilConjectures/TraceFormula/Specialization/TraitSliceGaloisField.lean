@@ -290,7 +290,7 @@ theorem exists_pow_mem_range_map_of_isRoot (htr : Algebra.trdeg k' K ≤ 1)
   split_ifs
   · have : coeff (n / p ^ M) α ∈ k'' := by
       rw [hαγ, coeff_map]
-      exact (coeff (n / p ^ M) γ'').2
+      exact (coeff (n / p ^ M) γ'').property
     exact this
   · rw [map_zero]
     exact zero_mem _

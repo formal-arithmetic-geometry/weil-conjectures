@@ -37,18 +37,19 @@ theorem scalarExtension_twist_canonical_identity
   intro j i k a b ha hb hik U hU s hs c x
   have hsec := scalarExtension_twist_canonical_section
     (𝒜 := 𝒜) j U s x
-  have hden := hs ⟨x.1, x.2⟩
+  have hden := hs ⟨x.val, x.property⟩
   change ((c • scalarExtensionTwistSection (𝟙 (Proj 𝒜))
-      (fun j ↦ (tensorPullbackSectionId (Proj 𝒜)).app (twist 𝒜 j)) j U s).1 x :
-      Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) * Localization.mk b 1 =
-    (c.1 x).val * Localization.mk a 1
+      (fun j ↦ (tensorPullbackSectionId (Proj 𝒜)).app (twist 𝒜 j)) j U s).val x :
+      Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) * Localization.mk b 1 =
+    (c.val x).val * Localization.mk a 1
   rw [show ((c • scalarExtensionTwistSection (𝟙 (Proj 𝒜))
-      (fun j ↦ (tensorPullbackSectionId (Proj 𝒜)).app (twist 𝒜 j)) j U s).1 x :
-      Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) =
-      (c.1 x).val * (s.1 ⟨x.1, x.2⟩ : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) by
-        change (c.1 x).val *
+      (fun j ↦ (tensorPullbackSectionId (Proj 𝒜)).app (twist 𝒜 j)) j U s).val x :
+      Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
+      (c.val x).val * (s.val ⟨x.val, x.property⟩ : Localization.AtPrime
+          x.val.asHomogeneousIdeal.toIdeal) by
+        change (c.val x).val *
           (scalarExtensionTwistSection (𝟙 (Proj 𝒜))
-            (fun j ↦ (tensorPullbackSectionId (Proj 𝒜)).app (twist 𝒜 j)) j U s).1 x = _
+            (fun j ↦ (tensorPullbackSectionId (Proj 𝒜)).app (twist 𝒜 j)) j U s).val x = _
         rw [hsec]]
   rw [mul_assoc, hden]
 

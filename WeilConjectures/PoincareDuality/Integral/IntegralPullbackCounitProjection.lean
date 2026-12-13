@@ -43,15 +43,12 @@ attribute [local irreducible] HasDerivedCategory.standard
   WeilConjectures.integralDerivedPullback
   CategoryTheory.Functor.leftAdjoint CategoryTheory.Functor.mapDerivedCategory
 attribute [local implicit_reducible] WeilConjectures.integralCoefficientSheaf
-  WeilConjectures.integralCoefficientCommRingSheaf
-  WeilConjectures.coefficientFiniteDerivedExtension
+  WeilConjectures.integralCoefficientCommRingSheaf WeilConjectures.coefficientFiniteDerivedExtension
   WeilConjectures.coefficientFiniteDerivedRestriction
   WeilConjectures.integralComparisonDerivedSequencePullback
-  WeilConjectures.coefficientConstantTowerLimit
-  WeilConjectures.coefficientConstantTowerEvaluation
-  WeilConjectures.coefficientSequenceLimit
-  WeilConjectures.integralOperationsRoos WeilConjectures.integralOperationsRoosFunctor
-  WeilConjectures.integralOperationsGoodComplex
+  WeilConjectures.coefficientConstantTowerLimit WeilConjectures.coefficientConstantTowerEvaluation
+  WeilConjectures.coefficientSequenceLimit WeilConjectures.integralOperationsRoos
+  WeilConjectures.integralOperationsRoosFunctor WeilConjectures.integralOperationsGoodComplex
   WeilConjectures.integralOperationsGoodLocalization
   WeilConjectures.integralOperationsPullbackOnGood
   WeilConjectures.integralOperationsPullbackComplexFunctor
@@ -60,8 +57,7 @@ attribute [local implicit_reducible] WeilConjectures.integralCoefficientSheaf
   WeilConjectures.integralOperationsPullbackLevel WeilConjectures.integralOperationsRestrict
   WeilConjectures.scalarReductionDerivedRestriction
   HomologicalComplex.complexOfFunctorsToFunctorToComplex HomologicalComplex.asFunctor
-  CategoryTheory.Functor.ofOpSequence CategoryTheory.Functor.ofSequence
-  WeilConjectures.unrestrictedIntegralReductionFunctor
+  CategoryTheory.Functor.ofOpSequence WeilConjectures.unrestrictedIntegralReductionFunctor
 universe u
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry AlgebraicGeometry.Scheme
 namespace WeilConjectures

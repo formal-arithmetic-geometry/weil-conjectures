@@ -38,10 +38,10 @@ namespace RingTheory
 theorem isRegularRing_of_localization
     (R : Type u) (R' : Type v) [CommRing R] [CommRing R'] [IsRegularRing R]
     (M : Submonoid R) (φ : R →+* R')
-    (hunit : ∀ s : M, IsUnit (φ s.1))
+    (hunit : ∀ s : M, IsUnit (φ s.val))
     (hsurj : ∀ y : R', ∃ r : R, ∃ s : M, ∃ u : R',
-      IsUnit u ∧ φ s.1 * u = 1 ∧ y = φ r * u)
-    (hzero : ∀ r : R, φ r = 0 → ∃ s : M, s.1 * r = 0) :
+      IsUnit u ∧ φ s.val * u = 1 ∧ y = φ r * u)
+    (hzero : ∀ r : R, φ r = 0 → ∃ s : M, s.val * r = 0) :
     IsRegularRing R' := by
   let : Algebra R R' := φ.toAlgebra
   have : IsLocalization M R' := by
@@ -49,7 +49,7 @@ theorem isRegularRing_of_localization
     · intro y
       obtain ⟨r, s, u, _, hu, hy⟩ := hsurj y
       refine ⟨(r, s), ?_⟩
-      change y * φ s.1 = φ r
+      change y * φ s.val = φ r
       rw [hy, mul_assoc, mul_comm u, hu, mul_one]
     · intro x y hxy
       change φ x = φ y at hxy

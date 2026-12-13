@@ -309,7 +309,7 @@ private theorem smooth_prime_property
       ⟨r, (_root_.DerivedCategory.isLE_iff _ r).2
         (fun i hi ↦ hz i (Or.inr hi))⟩⟩, fun i ↦ ?_⟩
     exact (hl i).isConstructibleSheaf
-  refine ⟨U, ⟨hU.some.1, hU.some.2⟩, ?_⟩
+  refine ⟨U, ⟨hU.some.val, hU.some.property⟩, ?_⟩
   apply property_of_open A a K U
   · exact ObjectProperty.prop_of_iso _
       (((R((a ∣_ U)_*[ModuleCat.{u + 1} A])).mapIso e) ≪≫

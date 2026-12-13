@@ -137,12 +137,12 @@ theorem isStalkColimit_varyingBaseSystem [IsCofiltered I] (hS : IsLimit cS) (hT 
       varyingBaseSystem_pt_w, 𝒜, ℰ]
     exact Category.id_comp _⟩
   let ξ (j : I) : LimitStage.Hom (𝒟 j).pt (ℰ.obj j) :=
-    ⟨𝟙 _, 𝟙 _, by simp [ℰ, 𝒟, hg₀]; rfl, by simp [ℰ, 𝒟], by
+    ⟨𝟙 _, 𝟙 _, by simp [ℰ, 𝒟, hg₀], by simp [ℰ, 𝒟], by
       simp only [LimitStageSystem.mapW_obj_w, pushforwardStageSystem_obj_w, Category.id_comp,
         LimitStageSystem.mapW_pt_w, Functor.const_obj_obj, fixedBaseSystem_pt_w, 𝒟, ℰ]
       exact (Category.id_comp _).trans (hw₀ j).symm⟩
   let ξ' (j : I) : LimitStage.Hom (ℰ.obj j) (𝒟 j).pt :=
-    ⟨𝟙 _, 𝟙 _, by simp [ℰ, 𝒟, hg₀]; rfl, by simp [ℰ, 𝒟], by
+    ⟨𝟙 _, 𝟙 _, by simp [ℰ, 𝒟, hg₀], by simp [ℰ, 𝒟], by
       simp only [LimitStageSystem.mapW_pt_w, Functor.const_obj_obj, fixedBaseSystem_pt_w,
         Category.id_comp, LimitStageSystem.mapW_obj_w, pushforwardStageSystem_obj_w, ℰ, 𝒟]
       exact (hw₀ j).trans (Category.id_comp _).symm⟩

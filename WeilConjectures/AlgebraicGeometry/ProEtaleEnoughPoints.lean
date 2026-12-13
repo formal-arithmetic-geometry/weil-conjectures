@@ -90,13 +90,13 @@ private theorem affine_slice_finite (X : Scheme.{u})
   have hfin : R.uncurry.Finite := hR.1
   let K := R.uncurry
   have : Finite K := hfin.to_subtype
-  let r : K → A := fun k ↦ k.2.idx
+  let r : K → A := fun k ↦ k.property.idx
   let W : K → Over T := fun k ↦ V (r k)
   let g : ∀ k, W k ⟶ Y := fun k ↦ f (r k)
   refine ⟨K, inferInstance, W, g, r, ?_, fun k ↦ ⟨𝟙 _, by simp [g]⟩⟩
   simp only [Precoverage.mem_comap_iff, Presieve.map_ofArrows,
     Over.forget_obj, Over.forget_map]
-  change Presieve.ofArrows _ (fun k : R.uncurry ↦ (f k.2.idx).left) ∈ _
+  change Presieve.ofArrows _ (fun k : R.uncurry ↦ (f k.property.idx).left) ∈ _
   rwa [← Presieve.ofArrows_eq_ofArrows_uncurry]
 
 set_option backward.isDefEq.respectTransparency false in

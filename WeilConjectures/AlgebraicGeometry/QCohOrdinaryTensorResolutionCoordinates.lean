@@ -42,9 +42,9 @@ This statement concerns only complexes and ordinary homology
 theorem exists_qcoh_ordinary_tensor_resolution_coordinates
     (Y : Scheme.{u}) (M N : SheafOfModules.{u} (moduleRings Y.toRingedSpace))
     [M.IsQuasicoherent] [N.IsQuasicoherent]
-    (MA NA : ∀ U : Y.affineOpens, ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (sM : ∀ U : Y.affineOpens, MA U ≃ₗ[Γ(Y, U.1)] M.val.obj (op U.1))
-    (sN : ∀ U : Y.affineOpens, NA U ≃ₗ[Γ(Y, U.1)] N.val.obj (op U.1))
+    (MA NA : ∀ U : Y.affineOpens, ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (sM : ∀ U : Y.affineOpens, MA U ≃ₗ[Γ(Y, U.val)] M.val.obj (op U.val))
+    (sN : ∀ U : Y.affineOpens, NA U ≃ₗ[Γ(Y, U.val)] N.val.obj (op U.val))
     (P : ∀ U : Y.affineOpens, ProjectiveResolution (MA U))
     (K : CochainComplex (SheafOfModules.{u} (moduleRings Y.toRingedSpace)) ℤ)
     (q : K ⟶ (CochainComplex.singleFunctor
@@ -58,9 +58,9 @@ theorem exists_qcoh_ordinary_tensor_resolution_coordinates
         (-(n : ℤ))
     ∃ c : ∀ U : Y.affineOpens,
         ((((tensorRight (NA U)).mapHomologicalComplex (.down ℕ)).obj
-          (P U).complex).homology n) ≃ₗ[Γ(Y, U.1)] Q.val.obj (op U.1),
-      ∀ (V U : Y.affineOpens) (h : V.1 ≤ U.1)
-        (_hbasic : ∃ f : Γ(Y, U.1), Y.basicOpen f = V.1),
+          (P U).complex).homology n) ≃ₗ[Γ(Y, U.val)] Q.val.obj (op U.val),
+      ∀ (V U : Y.affineOpens) (h : V.val ≤ U.val)
+        (_hbasic : ∃ f : Γ(Y, U.val), Y.basicOpen f = V.val),
         let φ := (Y.presheaf.map (homOfLE h).op).hom
         let TA := (tensorRight (NA U)).mapHomologicalComplex (.down ℕ)
         let TC := (tensorRight (NA V)).mapHomologicalComplex (.down ℕ)
@@ -75,8 +75,8 @@ theorem exists_qcoh_ordinary_tensor_resolution_coordinates
               M.val.map (homOfLE h).op (sM U ((P U).π.f 0 x))) →
           (∀ y : NA U, sN V (b y) = N.val.map (homOfLE h).op (sN U y)) →
           (∀ (j : ℕ) (x : (P U).complex.X j) (y : NA U),
-            k.f j (x ⊗ₜ[Γ(Y, U.1)] y) =
-              (show (P V).complex.X j from a.f j x) ⊗ₜ[Γ(Y, V.1)] (b y)) →
+            k.f j (x ⊗ₜ[Γ(Y, U.val)] y) =
+              (show (P V).complex.X j from a.f j x) ⊗ₜ[Γ(Y, V.val)] (b y)) →
           let e := ((TC.obj (P V).complex).sc n).mapHomologyIso
             (ModuleCat.restrictScalars φ)
           ∀ x, Q.val.map (homOfLE h).op (c U x) =

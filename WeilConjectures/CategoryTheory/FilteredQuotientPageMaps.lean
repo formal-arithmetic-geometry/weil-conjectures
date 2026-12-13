@@ -180,7 +180,7 @@ private noncomputable def quotientPageSquares
     simp only [Category.assoc, Subobject.ofLE_arrow, hs]
     rw [← Category.assoc, Subobject.ofLE_arrow]
   let g (p : ℤ) : U.filtration.gradedPiece p ⟶ V.filtration.gradedPiece p :=
-    cokernel.map _ _ (s (p + 1)) (s p) (hc p)
+    cokernel.map _ _ (s (p + 1)) (s p) (hc p).symm
   have hg (p : ℤ) : U.filtration.complexQuotientπ p (p + 1) (by omega) ≫ g p =
       s p ≫ V.filtration.complexQuotientπ p (p + 1) (by omega) := by
     exact cokernel.π_desc _ _ _
@@ -216,7 +216,7 @@ private noncomputable def quotientPageSquares
     exact (Subobject.factorThru_arrow _ _ _).symm
   let k (pq : ℤ × ℤ) : filteredComplexPageObject U.obj U.filtration r pq ⟶
       filteredComplexPageObject V.obj V.filtration r pq :=
-    cokernel.map _ _ (kb pq) (kz pq) (hbk pq)
+    cokernel.map _ _ (kb pq) (kz pq) (hbk pq).symm
   exact ⟨s, hs, g, hg, kz, hkz, k, fun _ ↦ cokernel.π_desc _ _ _⟩
 
 private theorem quotientPageSquares_unique

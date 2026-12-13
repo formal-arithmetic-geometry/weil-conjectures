@@ -33,24 +33,24 @@ set_option backward.isDefEq.respectTransparency false in
 theorem affine_intersection_quotients_stalk
     {X : Scheme.{u}} (I : X.IdealSheafData) (S : ℕᵒᵖ ⥤ X.Modules)
     (U : X.affineOpens)
-    (R : Type u) [CommRing R] [Algebra Γ(X, U.1) R]
+    (R : Type u) [CommRing R] [Algebra Γ(X, U.val) R]
     (L : ModuleCat.{u} R) (D : ℕ → Submodule R L)
     (q : ∀ m : ℕ,
-      ((ModuleCat.restrictScalars (algebraMap Γ(X, U.1) R)).obj L)
-        →ₗ[Γ(X, U.1)] Γ(S.obj (op m), U.1))
+      ((ModuleCat.restrictScalars (algebraMap Γ(X, U.val) R)).obj L)
+        →ₗ[Γ(X, U.val)] Γ(S.obj (op m), U.val))
     (hqc : ∀ m : ℕ, (S.obj (op m)).IsQuasicoherent)
     (hq : ∀ m : ℕ, Function.Surjective (q m))
     (ht : ∀ (a b : ℕ) (h : a ≤ b) (z : L),
-      (S.map (homOfLE h).op).app U.1 (q b z) = q a z)
+      (S.map (homOfLE h).op).app U.val (q b z) = q a z)
     (hk : ∀ (m : ℕ) (z : L), q m z = 0 ↔ z ∈ D m)
-    (x : X) (hx : x ∈ U.1)
+    (x : X) (hx : x ∈ U.val)
     (e : (RingedSpace.moduleStalkFunctor X.toRingedSpace x).obj
         (SheafOfModules.unit X.ringCatSheaf) ≅
         ModuleCat.of (X.presheaf.stalk x) (X.presheaf.stalk x))
     (he : ∀ (V : X.Opens) (hx : x ∈ V) (r : Γ(X, V)),
       e.hom (TopCat.Presheaf.germ (SheafOfModules.unit X.ringCatSheaf).val.presheaf
         V x hx r) = X.presheaf.germ V x hx r) :
-    let K := (I.ideal U).map (algebraMap Γ(X, U.1) R)
+    let K := (I.ideal U).map (algebraMap Γ(X, U.val) R)
     let T := RingedSpace.moduleStalkFunctor X.toRingedSpace x
     let J : Ideal (X.presheaf.stalk x) := LinearMap.range (T.map I.toModulesι ≫ e.hom).hom
     ∃ M : ModuleCat.{u} (X.presheaf.stalk x),
@@ -64,12 +64,12 @@ theorem affine_intersection_quotients_stalk
           (∀ m : ℕ, LinearMap.ker (p m) =
             φ (D m)) := by
   classical
-  let A := Γ(X, U.1)
+  let A := Γ(X, U.val)
   let B := X.presheaf.stalk x
-  let W := (U.2.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl
+  let W := (U.property.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl
   let T := RingedSpace.moduleStalkFunctor X.toRingedSpace x
   let : Algebra A B := X.presheaf.algebra_section_stalk ⟨x, hx⟩
-  let : IsLocalization W B := U.2.isLocalization_stalk ⟨x, hx⟩
+  let : IsLocalization W B := U.property.isLocalization_stalk ⟨x, hx⟩
   let : Module A L := Module.compHom _ (algebraMap A R)
   let : IsScalarTower A R L := IsScalarTower.of_algebraMap_smul fun r z ↦ rfl
   let L₀ := (ModuleCat.restrictScalars (algebraMap A R)).obj L
@@ -79,21 +79,21 @@ theorem affine_intersection_quotients_stalk
   let f : L₀ →ₗ[A] M₀ := LocalizedModule.mkLinearMap W L₀
   let (m : ℕ) : Module A
       (TopCat.Presheaf.stalk (C := Ab.{u}) (X := X) (S.obj (op m)).val.presheaf x) :=
-    Module.compHom _ (X.presheaf.germ U.1 x hx).hom
+    Module.compHom _ (X.presheaf.germ U.val x hx).hom
   let (m : ℕ) : Module A (T.obj (S.obj (op m))) :=
-    Module.compHom _ (X.presheaf.germ U.1 x hx).hom
+    Module.compHom _ (X.presheaf.germ U.val x hx).hom
   let (m : ℕ) : IsScalarTower A B (T.obj (S.obj (op m))) :=
     IsScalarTower.of_algebraMap_smul fun r z ↦ rfl
-  let g (m : ℕ) : Γ(S.obj (op m), U.1) →ₗ[A] T.obj (S.obj (op m)) :=
-    { toFun := (S.obj (op m)).presheaf.germ U.1 x hx
+  let g (m : ℕ) : Γ(S.obj (op m), U.val) →ₗ[A] T.obj (S.obj (op m)) :=
+    { toFun := (S.obj (op m)).presheaf.germ U.val x hx
       map_add' := map_add _
       map_smul' := fun r z ↦ PresheafOfModules.germ_smul (R := X.presheaf)
-        (S.obj (op m)).val x U.1 hx r z }
-  have hg (m : ℕ) (z : Γ(S.obj (op m), U.1)) :
-      g m z = (S.obj (op m)).presheaf.germ U.1 x hx z := rfl
+        (S.obj (op m)).val x U.val hx r z }
+  have hg (m : ℕ) (z : Γ(S.obj (op m), U.val)) :
+      g m z = (S.obj (op m)).presheaf.germ U.val x hx z := rfl
   let (m : ℕ) : IsLocalizedModule W (g m) := by
     obtain ⟨g', hg', hloc⟩ := Scheme.isLocalizedModule_affine_germ
-      (S.obj (op m)) (hqc m) U.1 U.2 ⟨x, hx⟩
+      (S.obj (op m)) (hqc m) U.val U.property ⟨x, hx⟩
     convert hloc using 1 <;> try rfl
     apply LinearMap.ext
     intro z
@@ -117,10 +117,10 @@ theorem affine_intersection_quotients_stalk
         LinearMap.extendScalarsOfIsLocalization_apply', IsLocalizedModule.map_apply]
       rw [hg b, hg a]
       change RingedSpace.stalkAddMap X.toRingedSpace x
-        (S.map (homOfLE h).op) ((S.obj (op b)).presheaf.germ U.1 x hx (q b t)) = _
+        (S.map (homOfLE h).op) ((S.obj (op b)).presheaf.germ U.val x hx (q b t)) = _
       dsimp only [RingedSpace.stalkAddMap]
       erw [TopCat.Presheaf.stalkFunctor_map_germ_apply]
-      exact congrArg ((S.obj (op a)).presheaf.germ U.1 x hx) (ht a b h t)
+      exact congrArg ((S.obj (op a)).presheaf.germ U.val x hx) (ht a b h t)
     exact LinearMap.congr_fun hp z
   · have hIqc : I.toModules.IsQuasicoherent := by
       have := SheafOfModules.isQuasicoherent_unit (R := I.subscheme.ringCatSheaf)
@@ -133,18 +133,18 @@ theorem affine_intersection_quotients_stalk
       exact Scheme.Modules.isQuasicoherent_kernel I.toPushforwardSubscheme
     let : Module A
         (TopCat.Presheaf.stalk (C := Ab.{u}) (X := X) I.toModules.val.presheaf x) :=
-      Module.compHom _ (X.presheaf.germ U.1 x hx).hom
+      Module.compHom _ (X.presheaf.germ U.val x hx).hom
     let : Module A (T.obj I.toModules) :=
-      Module.compHom _ (X.presheaf.germ U.1 x hx).hom
+      Module.compHom _ (X.presheaf.germ U.val x hx).hom
     let : IsScalarTower A B (T.obj I.toModules) :=
       IsScalarTower.of_algebraMap_smul fun r z ↦ rfl
     let : IsScalarTower A B
         (TopCat.Presheaf.stalk (C := Ab.{u}) (X := X) I.toModules.val.presheaf x) :=
       IsScalarTower.of_algebraMap_smul fun r z ↦ rfl
     obtain ⟨gI, hgI, hlocI⟩ := Scheme.isLocalizedModule_affine_germ
-      I.toModules hIqc U.1 U.2 ⟨x, hx⟩
+      I.toModules hIqc U.val U.property ⟨x, hx⟩
     let : IsLocalizedModule W gI := hlocI
-    let i : Γ(I.toModules, U.1) →ₗ[A] A := (I.toModulesι.val.app (op U.1)).hom
+    let i : Γ(I.toModules, U.val) →ₗ[A] A := (I.toModulesι.val.app (op U.val)).hom
     have hi : LinearMap.range i = I.ideal U := by
       apply SetLike.ext'
       exact I.range_toModulesι_app U
@@ -153,12 +153,12 @@ theorem affine_intersection_quotients_stalk
       apply IsLocalizedModule.linearMap_ext W gI (Algebra.linearMap A B)
       ext z
       rw [LinearMap.comp_apply, IsLocalizedModule.map_apply, LinearMap.comp_apply, hgI]
-      change X.presheaf.germ U.1 x hx (i z) =
+      change X.presheaf.germ U.val x hx (i z) =
         e.hom (RingedSpace.stalkAddMap X.toRingedSpace x I.toModulesι
-          (I.toModules.presheaf.germ U.1 x hx z))
+          (I.toModules.presheaf.germ U.val x hx z))
       dsimp only [RingedSpace.stalkAddMap]
       erw [TopCat.Presheaf.stalkFunctor_map_germ_apply]
-      exact (he U.1 hx (i z)).symm
+      exact (he U.val hx (i z)).symm
     have hJ : LinearMap.range (T.map I.toModulesι ≫ e.hom).hom =
         (I.ideal U).map (algebraMap A B) := by
       have hh := LinearMap.localized'_range_eq_range_localizedMap B W gI

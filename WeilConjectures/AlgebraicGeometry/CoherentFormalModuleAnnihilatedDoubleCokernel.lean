@@ -62,8 +62,8 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem formal_projection_surjective {X : Scheme.{u}} [IsNoetherian X]
     (I : X.IdealSheafData) (M : CoherentFormalModule X I) (V : X.affineOpens) (n : ℕ) :
     Function.Surjective
-      (limit.π (M.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op V.1)) (op n)) := by
-  apply projection_surjective (A := Γ(X, V.1))
+      (limit.π (M.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op V.val)) (op n)) := by
+  apply projection_surjective (A := Γ(X, V.val))
   intro m
   have hqc := (Scheme.Modules.isCoherent_iff_isQuasicoherent_and_isFiniteType
     X (M.obj.obj (op (m + 1)))).mp (M.property.1 (m + 1))
@@ -78,29 +78,29 @@ private theorem formal_projection_surjective {X : Scheme.{u}} [IsNoetherian X]
     (Scheme.idealModuleProductι (Scheme.idealSheafPower I.toModulesι (m + 1)).2
       (M.obj.obj (op (m + 1))))).2.2.2.2.2.2.2.2 V
   have hs := hp.2.1
-  change Function.Surjective ((M.obj.map (homOfLE (Nat.le_succ m)).op).app V.1)
+  change Function.Surjective ((M.obj.map (homOfLE (Nat.le_succ m)).op).app V.val)
   rw [← he]
-  exact ((Scheme.Modules.appLinearEquivOfIso e V.1).surjective).comp hs
+  exact ((Scheme.Modules.appLinearEquivOfIso e V.val).surjective).comp hs
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem product_zero_on_affine_cover {X : Scheme.{u}} {J : X.Modules}
     (ι : J ⟶ SheafOfModules.unit X.ringCatSheaf) (M : X.Modules)
     [J.IsQuasicoherent] [M.IsQuasicoherent]
-    {r : ℕ} (V : Fin r → X.affineOpens) (hV : (⨆ i, (V i).1) = ⊤)
-    (h : ∀ i (a : Γ(J, (V i).1)) (s : Γ(M, (V i).1)),
-      (Scheme.Modules.unitSectionsEquiv (V i).1).symm (ι.app (V i).1 a) • s = 0) :
+    {r : ℕ} (V : Fin r → X.affineOpens) (hV : (⨆ i, (V i).val) = ⊤)
+    (h : ∀ i (a : Γ(J, (V i).val)) (s : Γ(M, (V i).val)),
+      (Scheme.Modules.unitSectionsEquiv (V i).val).symm (ι.app (V i).val a) • s = 0) :
     IsZero (Scheme.idealModuleProduct ι M) := by
   let : MonoidalCategory X.Modules := SheafOfModules.monoidalCategory X.sheaf
   let a := MonoidalCategoryStruct.whiskerRight ι M ≫
     (MonoidalCategoryStruct.leftUnitor M).hom
   have ht := Scheme.Modules.quasiCoherent_tensor_product_affine_sections J M
   have : (MonoidalCategoryStruct.tensorObj J M).IsQuasicoherent := ht.1
-  have ha (i : Fin r) : a.app (V i).1 = 0 := by
+  have ha (i : Fin r) : a.app (V i).val = 0 := by
     ext x
-    obtain ⟨y, rfl⟩ := (ht.2 (V i).1 (V i).2).2 x
+    obtain ⟨y, rfl⟩ := (ht.2 (V i).val (V i).property).2 x
     induction y using TensorProduct.inductionOn with
     | tmul j s =>
-      change a.app (V i).1 (Scheme.Modules.tmulSection j s) = 0
+      change a.app (V i).val (Scheme.Modules.tmulSection j s) = 0
       dsimp only [a]
       rw [Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply,
         Scheme.Modules.whiskerRight_app_tmulSection]
@@ -108,16 +108,16 @@ private theorem product_zero_on_affine_cover {X : Scheme.{u}} {J : X.Modules}
       exact h i j s
     | add x y hx hy => simp only [map_add, hx, hy]
   have haz : a = 0 := by
-    apply Scheme.Modules.hom_eq_zero_of_restrict a (fun i ↦ (V i).1) hV
+    apply Scheme.Modules.hom_eq_zero_of_restrict a (fun i ↦ (V i).val) hV
     intro i
-    have : IsAffine (V i).1.toScheme := (V i).2
-    have := Scheme.Modules.isQuasicoherent_restrictFunctor (V i).1.ι
+    have : IsAffine (V i).val.toScheme := (V i).property
+    have := Scheme.Modules.isQuasicoherent_restrictFunctor (V i).val.ι
       (MonoidalCategoryStruct.tensorObj J M)
     apply Scheme.Modules.hom_ext_of_isAffine
     intro x
-    change a.app ((V i).1.ι ''ᵁ ⊤) x = 0
-    have heq : (V i).1.ι ''ᵁ ⊤ = (V i).1 := by simp
-    have hz : a.app ((V i).1.ι ''ᵁ ⊤) = 0 := by
+    change a.app ((V i).val.ι ''ᵁ ⊤) x = 0
+    have heq : (V i).val.ι ''ᵁ ⊤ = (V i).val := by simp
+    have hz : a.app ((V i).val.ι ''ᵁ ⊤) = 0 := by
       rw [heq]
       exact ha i
     exact ConcreteCategory.congr_hom hz x
@@ -132,17 +132,17 @@ set_option backward.isDefEq.respectTransparency false in
 theorem coherentFormalModule_annihilated_double_cokernel (X : Scheme.{u}) [IsNoetherian X]
     (I K : X.IdealSheafData) (F G : CoherentFormalModule X I) (α : F ⟶ G)
     (r : ℕ) (U : Fin r → X.affineOpens) (t : ℕ)
-    (hcover : (⨆ i, (U i).1) = ⊤) (ht : 1 ≤ t)
+    (hcover : (⨆ i, (U i).val) = ⊤) (ht : 1 ≤ t)
     (h : ∀ i : Fin r,
-      K.ideal (U i) ^ t ≤ Module.annihilator Γ(X, (U i).1) (LinearMap.ker
+      K.ideal (U i) ^ t ≤ Module.annihilator Γ(X, (U i).val) (LinearMap.ker
         (lim.map (Functor.whiskerRight α.hom
-          (SheafOfModules.evaluation X.ringCatSheaf (op (U i).1)))).hom) ∧
-      K.ideal (U i) ^ t ≤ Module.annihilator Γ(X, (U i).1)
+          (SheafOfModules.evaluation X.ringCatSheaf (op (U i).val)))).hom) ∧
+      K.ideal (U i) ^ t ≤ Module.annihilator Γ(X, (U i).val)
         (↥(limit (G.obj ⋙
-          SheafOfModules.evaluation X.ringCatSheaf (op (U i).1)) :
-          ModuleCat Γ(X, (U i).1)) ⧸ LinearMap.range
+          SheafOfModules.evaluation X.ringCatSheaf (op (U i).val)) :
+          ModuleCat Γ(X, (U i).val)) ⧸ LinearMap.range
           (lim.map (Functor.whiskerRight α.hom
-          (SheafOfModules.evaluation X.ringCatSheaf (op (U i).1)))).hom)) :
+          (SheafOfModules.evaluation X.ringCatSheaf (op (U i).val)))).hom)) :
     ∀ n : ℕ,
       IsZero (Scheme.idealModuleProduct (Scheme.idealSheafPower K.toModulesι (2 * t)).2
         (cokernel (α.hom.app (op n)))) := by
@@ -161,8 +161,8 @@ theorem coherentFormalModule_annihilated_double_cokernel (X : Scheme.{u}) [IsNoe
       (cokernel (α.hom.app (op n)))).2.2.1 (2 * t) (by omega)
   apply product_zero_on_affine_cover _ _ U hcover
   intro i a s
-  let b : Γ(X, (U i).1) := (Scheme.Modules.unitSectionsEquiv (U i).1).symm
-    ((Scheme.idealSheafPower K.toModulesι (2 * t)).2.app (U i).1 a)
+  let b : Γ(X, (U i).val) := (Scheme.Modules.unitSectionsEquiv (U i).val).symm
+    ((Scheme.idealSheafPower K.toModulesι (2 * t)).2.app (U i).val a)
   have hb₂ : b ∈ K.ideal (U i) ^ (2 * t) := by
     have hr := (Scheme.Modules.ideal_times_quasiCoherent_affine_sections K
       (cokernel (α.hom.app (op n)))).2.2.2.1 (U i) |>.2.2.2 (2 * t) (by omega)
@@ -173,10 +173,10 @@ theorem coherentFormalModule_annihilated_double_cokernel (X : Scheme.{u}) [IsNoe
   have hc := hc₀.2.2.2.2.2.2.2.2 (U i)
   obtain ⟨y, rfl⟩ := hc.2.1 s
   obtain ⟨z, hz⟩ := formal_projection_surjective I G (U i) n y
-  let D := G.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op (U i).1)
-  let C := F.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op (U i).1)
+  let D := G.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op (U i).val)
+  let C := F.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op (U i).val)
   let f := lim.map (Functor.whiskerRight α.hom
-    (SheafOfModules.evaluation X.ringCatSheaf (op (U i).1)))
+    (SheafOfModules.evaluation X.ringCatSheaf (op (U i).val)))
   have hann := Module.mem_annihilator.mp ((h i).2 hb)
     ((LinearMap.range f.hom).mkQ z)
   have hmem : b • z ∈ LinearMap.range f.hom := by
@@ -185,18 +185,18 @@ theorem coherentFormalModule_annihilated_double_cokernel (X : Scheme.{u}) [IsNoe
     rw [map_smul]
     exact hann
   obtain ⟨x, hx⟩ := hmem
-  have hn : (α.hom.app (op n)).app (U i).1 (limit.π C (op n) x) = b • y := by
+  have hn : (α.hom.app (op n)).app (U i).val (limit.π C (op n) x) = b • y := by
     have hn := ConcreteCategory.congr_hom
       (limMap_π (Functor.whiskerRight α.hom
-        (SheafOfModules.evaluation X.ringCatSheaf (op (U i).1))) (op n)) x
+        (SheafOfModules.evaluation X.ringCatSheaf (op (U i).val))) (op n)) x
     change limit.π D (op n) (f x) =
-      (α.hom.app (op n)).app (U i).1 (limit.π C (op n) x) at hn
+      (α.hom.app (op n)).app (U i).val (limit.π C (op n) x) at hn
     rw [hx, map_smul, hz] at hn
     exact hn.symm
-  change b • (cokernel.π (α.hom.app (op n))).app (U i).1 y = 0
+  change b • (cokernel.π (α.hom.app (op n))).app (U i).val y = 0
   rw [← Scheme.Modules.Hom.app_smul, ← hn]
   have hz := ConcreteCategory.congr_hom
-    (congrArg (fun q ↦ q.app (U i).1) (cokernel.condition (α.hom.app (op n))))
+    (congrArg (fun q ↦ q.app (U i).val) (cokernel.condition (α.hom.app (op n))))
     (limit.π C (op n) x)
   exact hz
 

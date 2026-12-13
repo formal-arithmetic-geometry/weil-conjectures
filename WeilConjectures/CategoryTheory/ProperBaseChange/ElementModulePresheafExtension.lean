@@ -172,9 +172,9 @@ private noncomputable abbrev sumToRestriction
     (f : rawElementDirectSumPresheaf R A L ⟶ M) :
     L ⟶ (PresheafOfModules.pushforward (F := elementProjection A)
       (𝟙 (elementRing R A).obj)).obj M where
-  app e := ModuleCat.ofHom ((f.app e.unop.unop.1).hom.comp
-    (DirectSum.lof (R.obj.obj e.unop.unop.1) (A.obj.obj e.unop.unop.1)
-      (fun s ↦ (L.obj (elementObj A e.unop.unop.1 s) : Type u)) e.unop.unop.2))
+  app e := ModuleCat.ofHom ((f.app e.unop.unop.obj).hom.comp
+    (DirectSum.lof (R.obj.obj e.unop.unop.obj) (A.obj.obj e.unop.unop.obj)
+      (fun s ↦ (L.obj (elementObj A e.unop.unop.obj s) : Type u)) e.unop.unop.val))
   naturality := by
     rintro ⟨⟨@⟨U, s⟩⟩⟩ ⟨⟨@⟨V, t⟩⟩⟩ ⟨g, hg⟩
     change U ⟶ V at g
@@ -239,11 +239,11 @@ private noncomputable abbrev sumHomEquiv
     simp only [ModuleCat.hom_ofHom, LinearMap.comp_apply, DirectSum.toModule_lof]
   right_inv f := by
     ext e x
-    change DirectSum.toModule (R.obj.obj e.unop.unop.1) (A.obj.obj e.unop.unop.1)
-      (M.obj e.unop.unop.1) (fun s ↦ (f.app (elementObj A e.unop.unop.1 s)).hom)
-        (DirectSum.lof (R.obj.obj e.unop.unop.1) (A.obj.obj e.unop.unop.1)
-          (fun s ↦ (L.obj (elementObj A e.unop.unop.1 s) : Type u))
-          e.unop.unop.2 x) = f.app e x
+    change DirectSum.toModule (R.obj.obj e.unop.unop.obj) (A.obj.obj e.unop.unop.obj)
+      (M.obj e.unop.unop.obj) (fun s ↦ (f.app (elementObj A e.unop.unop.obj s)).hom)
+        (DirectSum.lof (R.obj.obj e.unop.unop.obj) (A.obj.obj e.unop.unop.obj)
+          (fun s ↦ (L.obj (elementObj A e.unop.unop.obj s) : Type u))
+          e.unop.unop.val x) = f.app e x
     rw [DirectSum.toModule_lof]
     rfl
 

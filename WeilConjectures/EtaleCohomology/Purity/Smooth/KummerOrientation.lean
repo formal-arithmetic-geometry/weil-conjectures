@@ -244,6 +244,57 @@ lemma unit_comp_rightDerivedLowerStar_map_unit {X Y G : Scheme.{u}} (p : X ⟶ Y
     (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) j) M]
   exact unit_conjugateEquiv _ _ _ M
 
+omit [Finite Λ] [HasKummerClass Λ] [IsAlgClosed k] [HasInvertibleExponent Λ (Spec (.of k))]
+  [IsSeparated aY] [LocallyOfFiniteType aY] [QuasiCompact aY] in
+/-- `H⁰` of `Rp_*` of the unit of an open `jU` is invertible when the units of `p` and of
+`jU ≫ p` are (the latter after `H⁰`). -/
+lemma isIso_homology_zero_map_rightDerivedLowerStar_unit {X Y U : Scheme.{u}} (p : X ⟶ Y)
+    (jU : U ⟶ X) (M : _root_.DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
+    (L : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
+    (tX : (L((p)^*[ModuleCat.{u + 1} Λ])).obj M ≅ L)
+    (hp : IsIso ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) p).unit.app M))
+    (hjp : IsIso ((_root_.DerivedCategory.homologyFunctor _ 0).map
+      ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (jU ≫ p)).unit.app M))) :
+    IsIso ((_root_.DerivedCategory.homologyFunctor _ 0).map ((R((p)_*[ModuleCat.{u + 1} Λ])).map
+      ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) jU).unit.app L))) := by
+  let H := _root_.DerivedCategory.homologyFunctor (Sheaf Y.smallEtaleTopology
+    (ModuleCat.{u + 1} Λ)) 0
+  have hc : IsIso ((rightDerivedLowerStarCompHom (ModuleCat.{u + 1} Λ) jU p (jU ≫ p) rfl).app
+      ((L((jU)^*[ModuleCat.{u + 1} Λ])).obj ((L((p)^*[ModuleCat.{u + 1} Λ])).obj M))) := by
+    rw [← rightDerivedLowerStarComp_hom_comp_congr_hom]
+    infer_instance
+  have hu := congrArg H.map (unit_comp_rightDerivedLowerStar_map_unit Λ p jU M)
+  simp only [Functor.map_comp] at hu
+  have hb : IsIso (H.map ((R((p)_*[ModuleCat.{u + 1} Λ])).map
+      ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) jU).unit.app
+        ((L((p)^*[ModuleCat.{u + 1} Λ])).obj M)))) := by
+    let a := H.map ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) p).unit.app M)
+    let b := H.map ((R((p)_*[ModuleCat.{u + 1} Λ])).map
+      ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) jU).unit.app
+        ((L((p)^*[ModuleCat.{u + 1} Λ])).obj M)))
+    let c := H.map ((rightDerivedLowerStarCompHom (ModuleCat.{u + 1} Λ) jU p (jU ≫ p) rfl).app
+      ((L((jU)^*[ModuleCat.{u + 1} Λ])).obj ((L((p)^*[ModuleCat.{u + 1} Λ])).obj M)))
+    have h3 : IsIso (a ≫ b ≫ c) := by
+      simp only [a, b, c]
+      rw [hu]
+      infer_instance
+    have : IsIso (b ≫ c) := IsIso.of_isIso_comp_left a (b ≫ c)
+    exact IsIso.of_isIso_comp_right b c
+  have hnat := (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) jU).unit.naturality
+    tX.hom
+  have hm : (R((p)_*[ModuleCat.{u + 1} Λ])).map
+      ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) jU).unit.app L) =
+        (R((p)_*[ModuleCat.{u + 1} Λ])).map tX.inv ≫
+        (R((p)_*[ModuleCat.{u + 1} Λ])).map
+          ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) jU).unit.app
+            ((L((p)^*[ModuleCat.{u + 1} Λ])).obj M)) ≫
+        (R((p)_*[ModuleCat.{u + 1} Λ])).map ((L((jU)^*[ModuleCat.{u + 1} Λ]) ⋙
+          R((jU)_*[ModuleCat.{u + 1} Λ])).map tX.hom) := by
+    rw [← Functor.map_comp, ← Functor.map_comp, ← hnat]
+    simp
+  rw [hm, Functor.map_comp, Functor.map_comp]
+  infer_instance
+
 set_option maxRecDepth 20000 in
 -- the composites of derived functors between the derived categories of the two bases are large
 include aY in
@@ -318,48 +369,11 @@ theorem isIso_supportedClassMap_kummerBoundary_coord_of_cohomology
           (R((jU ≫ p)_*[ModuleCat.{u + 1} Λ])).mapIso
             ((L((jU)^*[ModuleCat.{u + 1} Λ])).mapIso tX.symm ≪≫
               ((leftDerivedUpperStarComp _ jU p).app _).symm) ≪≫ e))
-  have hmor : IsIso ((_root_.DerivedCategory.homologyFunctor _ 0).map T.mor₂) := by
-    let H := _root_.DerivedCategory.homologyFunctor (Sheaf Y.smallEtaleTopology
-      (ModuleCat.{u + 1} Λ)) 0
-    let M := tateObject Λ Y 1
-    have hp := isIso_unit_affineLine_of_cohomology Λ aY hA eA hQ eTY hLT
-    have hjp := isIso_homology_zero_unit_multiplicativeGroup_of_cohomology Λ aY j₀ hj₀ hG eG₀
-      eG₁ jU hjU hQ eTY hLT
-    have hc : IsIso ((rightDerivedLowerStarCompHom (ModuleCat.{u + 1} Λ) jU p (jU ≫ p) rfl).app
-        ((L((jU)^*[ModuleCat.{u + 1} Λ])).obj ((L((p)^*[ModuleCat.{u + 1} Λ])).obj M))) := by
-      rw [← rightDerivedLowerStarComp_hom_comp_congr_hom]
-      infer_instance
-    have hu := congrArg H.map (unit_comp_rightDerivedLowerStar_map_unit Λ p jU M)
-    simp only [Functor.map_comp] at hu
-    have hb : IsIso (H.map ((R((p)_*[ModuleCat.{u + 1} Λ])).map
-        ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) jU).unit.app
-          ((L((p)^*[ModuleCat.{u + 1} Λ])).obj M)))) := by
-      let a := H.map ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) p).unit.app M)
-      let b := H.map ((R((p)_*[ModuleCat.{u + 1} Λ])).map
-        ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) jU).unit.app
-          ((L((p)^*[ModuleCat.{u + 1} Λ])).obj M)))
-      let c := H.map ((rightDerivedLowerStarCompHom (ModuleCat.{u + 1} Λ) jU p (jU ≫ p) rfl).app
-        ((L((jU)^*[ModuleCat.{u + 1} Λ])).obj ((L((p)^*[ModuleCat.{u + 1} Λ])).obj M)))
-      have h3 : IsIso (a ≫ b ≫ c) := by
-        simp only [a, b, c]
-        rw [hu]
-        infer_instance
-      have : IsIso (b ≫ c) := IsIso.of_isIso_comp_left a (b ≫ c)
-      exact IsIso.of_isIso_comp_right b c
-    have hnat := (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) jU).unit.naturality
-      tX.hom
-    have hm : T.mor₂ = (R((p)_*[ModuleCat.{u + 1} Λ])).map tX.inv ≫
-        (R((p)_*[ModuleCat.{u + 1} Λ])).map
-          ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) jU).unit.app
-            ((L((p)^*[ModuleCat.{u + 1} Λ])).obj M)) ≫
-        (R((p)_*[ModuleCat.{u + 1} Λ])).map ((L((jU)^*[ModuleCat.{u + 1} Λ]) ⋙
-          R((jU)_*[ModuleCat.{u + 1} Λ])).map tX.hom) := by
-      change (R((p)_*[ModuleCat.{u + 1} Λ])).map
-        ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) jU).unit.app L) = _
-      rw [← Functor.map_comp, ← Functor.map_comp, ← hnat]
-      simp
-    rw [hm, Functor.map_comp, Functor.map_comp]
-    infer_instance
+  have hmor : IsIso ((_root_.DerivedCategory.homologyFunctor _ 0).map T.mor₂) :=
+    isIso_homology_zero_map_rightDerivedLowerStar_unit Λ p jU (tateObject Λ Y 1) L tX
+      (isIso_unit_affineLine_of_cohomology Λ aY hA eA hQ eTY hLT)
+      (isIso_homology_zero_unit_multiplicativeGroup_of_cohomology Λ aY j₀ hj₀ hG eG₀
+        eG₁ jU hjU hQ eTY hLT)
   have h₁ := isZero_homology_obj₁_of_ne_two T hT h₂ h₃ hmor
   have hδ := isIso_homologySequenceδ_one_two T hT h₂
   -- the pieces of the Kummer boundary

@@ -38,7 +38,7 @@ theorem isIso_tensorPullback_of_range_subset_moduleMapIsoLocus {W T : Scheme.{u}
     IsIso ((tensorPullback h).map φ) := by
   rw [isIso_tensorPullback_iff_pullback]
   let I := {U : W.Opens // IsIso ((tensorPullback U.ι).map φ)}
-  let V : I → T.Opens := fun i ↦ h ⁻¹ᵁ i.1
+  let V : I → T.Opens := fun i ↦ h ⁻¹ᵁ i.val
   have hcover : ⨆ i, V i = ⊤ := by
     ext x
     change x ∈ (⨆ i, V i) ↔ x ∈ (⊤ : T.Opens)
@@ -46,15 +46,15 @@ theorem isIso_tensorPullback_of_range_subset_moduleMapIsoLocus {W T : Scheme.{u}
     obtain ⟨U, hU, hx⟩ := (mem_moduleMapIsoLocus φ (h x)).1 (hh ⟨x, rfl⟩)
     exact ⟨⟨U, hU⟩, hx⟩
   have hlocal (i : I) : IsIso (((pullback h).map φ).over (V i)) := by
-    have : IsIso ((pullback i.1.ι).map φ) :=
-      (isIso_tensorPullback_iff_pullback i.1.ι φ).1 i.2
+    have : IsIso ((pullback i.val.ι).map φ) :=
+      (isIso_tensorPullback_iff_pullback i.val.ι φ).1 i.property
     have e : pullback h ⋙ pullback (V i).ι ≅
-        pullback i.1.ι ⋙ pullback (h ∣_ i.1) :=
-      pullbackComp _ _ ≪≫ pullbackCongr (morphismRestrict_ι h i.1).symm ≪≫
+        pullback i.val.ι ⋙ pullback (h ∣_ i.val) :=
+      pullbackComp _ _ ≪≫ pullbackCongr (morphismRestrict_ι h i.val).symm ≪≫
         (pullbackComp _ _).symm
     have : IsIso ((pullback (V i).ι).map ((pullback h).map φ)) :=
       (NatIso.isIso_map_iff e φ).2
-        (inferInstanceAs (IsIso ((pullback (h ∣_ i.1)).map ((pullback i.1.ι).map φ))))
+        (inferInstanceAs (IsIso ((pullback (h ∣_ i.val)).map ((pullback i.val.ι).map φ))))
     have : IsIso ((restrictFunctor (V i).ι).map ((pullback h).map φ)) :=
       (NatIso.isIso_map_iff (restrictFunctorIsoPullback (V i).ι) _).2 this
     have : IsIso ((overEquiv (V i)).functor.map (((pullback h).map φ).over (V i))) :=

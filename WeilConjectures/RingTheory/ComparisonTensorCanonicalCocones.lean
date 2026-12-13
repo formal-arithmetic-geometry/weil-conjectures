@@ -226,13 +226,7 @@ theorem exists_comparison_tensor_canonical_cocones
             intro z
             exact congrArg cLim.symm (DFunLike.congr_fun (hE r) z) } }
   refine ⟨cD, cE, dLim, cLim, ?_, ?_⟩
-  · intro j
-    apply RingHom.ext
-    intro z
-    exact dLim.apply_symm_apply (gD j z)
-  · intro j
-    apply RingHom.ext
-    intro z
-    exact cLim.apply_symm_apply (gE j z)
+  · exact fun j ↦ RingHom.ext fun z ↦ dLim.apply_symm_apply (gD j z)
+  · exact fun j ↦ RingHom.ext fun z ↦ cLim.apply_symm_apply (gE j z)
 
 end RingHom

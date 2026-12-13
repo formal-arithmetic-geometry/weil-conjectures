@@ -89,7 +89,7 @@ theorem _root_.ZMod.castHom_eq_of_forall_castHom_succ (a : ∀ n : ℕ, ZMod (�
 `ψ n : A[ℓ ^ n] → ℤ / ℓ ^ n`. -/
 theorem map_pow_zsmul_eq_castHom (ψ : ∀ n : ℕ, torsionBy A ((ℓ : ℤ) ^ n) →+ ZMod (ℓ ^ n))
     (hψ : ∀ n (y : torsionBy A ((ℓ : ℤ) ^ (n + 1))),
-      ψ n ⟨(ℓ : ℤ) • (y : A), zsmul_mem_torsionBy_pow y.2⟩ =
+      ψ n ⟨(ℓ : ℤ) • (y : A), zsmul_mem_torsionBy_pow y.property⟩ =
         ZMod.castHom (pow_dvd_pow ℓ (Nat.le_succ n)) _ (ψ (n + 1) y))
     (n k : ℕ) (z : A) (hz : z ∈ torsionBy A ((ℓ : ℤ) ^ (n + k)))
     (hz' : (ℓ : ℤ) ^ k • z ∈ torsionBy A ((ℓ : ℤ) ^ n)) :
@@ -122,21 +122,21 @@ theorem eq_zero_of_forall_map_eq_of_finite_fixedPoints (hℓ : ℓ.Prime) (σ : 
     (hdiv : ∀ x : A, ∃ y, (ℓ : ℤ) • y = x)
     (ψ : ∀ n : ℕ, torsionBy A ((ℓ : ℤ) ^ n) →+ ZMod (ℓ ^ n))
     (hσ : ∀ n (y : torsionBy A ((ℓ : ℤ) ^ n)),
-      ψ n ⟨σ y, apply_mem_torsionBy σ y.2⟩ = ψ n y)
+      ψ n ⟨σ y, apply_mem_torsionBy σ y.property⟩ = ψ n y)
     (hψ : ∀ n (y : torsionBy A ((ℓ : ℤ) ^ (n + 1))),
-      ψ n ⟨(ℓ : ℤ) • (y : A), zsmul_mem_torsionBy_pow y.2⟩ =
+      ψ n ⟨(ℓ : ℤ) • (y : A), zsmul_mem_torsionBy_pow y.property⟩ =
         ZMod.castHom (pow_dvd_pow ℓ (Nat.le_succ n)) _ (ψ (n + 1) y))
     (n : ℕ) : ψ n = 0 := by
   set N := Nat.card hfix.toFinset
   -- `σ - 1` on `A[ℓ ^ m]`, whose kernel consists of fixed points
   let f (m : ℕ) : torsionBy A ((ℓ : ℤ) ^ m) →+ torsionBy A ((ℓ : ℤ) ^ m) :=
-    { toFun y := ⟨σ y - y, sub_mem (apply_mem_torsionBy σ y.2) y.2⟩
+    { toFun y := ⟨σ y - y, sub_mem (apply_mem_torsionBy σ y.property) y.property⟩
       map_zero' := Subtype.ext (by simp)
       map_add' y z := Subtype.ext (by simp only [AddMemClass.coe_add, map_add]; abel) }
   have hker (m : ℕ) : Nat.card (f m).ker ≤ N := by
     have hinj : Function.Injective fun y : (f m).ker ↦
         (⟨((y : torsionBy A ((ℓ : ℤ) ^ m)) : A), by
-          have h := congrArg Subtype.val ((AddMonoidHom.mem_ker).1 y.2)
+          have h := congrArg Subtype.val ((AddMonoidHom.mem_ker).1 y.property)
           simp only [f, AddMonoidHom.coe_mk, ZeroHom.coe_mk, ZeroMemClass.coe_zero] at h
           simpa [sub_eq_zero] using h⟩ : hfix.toFinset) := fun y z h ↦
       Subtype.ext (Subtype.ext (by simpa using congrArg Subtype.val h))
@@ -146,9 +146,9 @@ theorem eq_zero_of_forall_map_eq_of_finite_fixedPoints (hℓ : ℓ.Prime) (σ : 
   have hkill (m : ℕ) (w : torsionBy A ((ℓ : ℤ) ^ m)) : ψ m ((ℓ : ℤ) ^ N • w) = 0 := by
     have := hfin m
     obtain ⟨v, hv⟩ := pow_zsmul_mem_range_of_natCard_ker_le hℓ
-      (fun x : torsionBy A ((ℓ : ℤ) ^ m) ↦ Subtype.ext x.2) (f m) (hker m) w
+      (fun x : torsionBy A ((ℓ : ℤ) ^ m) ↦ Subtype.ext x.property) (f m) (hker m) w
     rw [← hv]
-    change ψ m (⟨σ v, apply_mem_torsionBy σ v.2⟩ - v) = 0
+    change ψ m (⟨σ v, apply_mem_torsionBy σ v.property⟩ - v) = 0
     rw [map_sub, hσ, sub_self]
   ext ⟨y, hy⟩
   -- write `y = ℓ ^ N • z` with `z ∈ A[ℓ ^ (n + N)]`

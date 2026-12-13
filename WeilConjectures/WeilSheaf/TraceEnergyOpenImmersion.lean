@@ -68,7 +68,7 @@ theorem traceFunction_extensionByZero_mapFieldPoints (G : WeilSheaf k₀ l U) (n
 `U₀`: the stalk there is zero. -/
 theorem traceFunction_extensionByZero_of_notMem (G : WeilSheaf k₀ l U) (n : ℕ)
     (y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ n))
-    (hy : y.1.base (IsLocalRing.closedPoint _) ∉ Set.range j.base) :
+    (hy : y.val.base (IsLocalRing.closedPoint _) ∉ Set.range j.base) :
     ((extensionByZero j).obj G).traceFunction n y = 0 := by
   have := subsingleton_stalk_extensionByZero j G (finitePointOfFieldPoint y) hy
   rw [traceFunction_eq_trace, Subsingleton.elim (_ ^ _) 0, map_zero]
@@ -94,7 +94,7 @@ sum over the points outside `U₀`. -/
 private lemma finsum_fieldPoints_eq_add (n : ℕ)
     (f : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ n) → ℝ) :
     ∑ᶠ y, f y = ∑ᶠ y, f (j.mapFieldPoints _ y) +
-      ∑ᶠ (y) (_ : y.1.base (IsLocalRing.closedPoint _) ∉ Set.range j.base), f y := by
+      ∑ᶠ (y) (_ : y.val.base (IsLocalRing.closedPoint _) ∉ Set.range j.base), f y := by
   have : Finite (FiniteField.galoisExtension k₀ n) := Module.finite_of_finite k₀
   have := (X ↘ Spec (CommRingCat.of k₀)).finite_fieldPoints (FiniteField.galoisExtension k₀ n)
   set s := Set.range (j.mapFieldPoints (k₀ := k₀) (FiniteField.galoisExtension k₀ n))
@@ -129,7 +129,7 @@ rational points outside `U₀`: `j^* j_* G ≅ G`. -/
 theorem traceEnergy_directImage_eq_add (G : WeilSheaf k₀ l U) (n : ℕ) :
     ((directImage j).obj G).traceEnergy ι n = G.traceEnergy ι n +
       ∑ᶠ (y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ n))
-        (_ : y.1.base (IsLocalRing.closedPoint _) ∉ Set.range j.base),
+        (_ : y.val.base (IsLocalRing.closedPoint _) ∉ Set.range j.base),
         ‖ι (((directImage j).obj G).traceFunction n y)‖ ^ 2 := by
   rw [traceEnergy, finsum_fieldPoints_eq_add j n, traceEnergy]
   congr 1
@@ -196,17 +196,17 @@ theorem exists_traceEnergy_directImage_le_add {G : WeilSheaf k₀ l U} (hG : G.I
       (topologicalKrullDim_le_of_smoothOfRelativeDimension (X ↘ Spec (CommRingCat.of k₀)) 1)
       (Set.range_nonempty _)
   let B : Finset X.finitePoints := (hfin.preimage Subtype.val_injective.injOn).toFinset
-  have hB (x : X.finitePoints) : x ∈ B ↔ x.1 ∉ Set.range j.base := by
+  have hB (x : X.finitePoints) : x ∈ B ↔ x.val ∉ Set.range j.base := by
     simp [B]
   let N : ℕ := B.sup fun x ↦ Module.finrank (PadicAlgCl l) (((directImage j).obj G).stalk x).carrier
-  let d : ℕ := ∑ x ∈ B, (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1
+  let d : ℕ := ∑ x ∈ B, (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val
   refine ⟨d * N ^ 2, fun m ↦ ?_⟩
   rw [traceEnergy_directImage_eq_add]
   gcongr
   have : Finite (FiniteField.galoisExtension k₀ m) := Module.finite_of_finite k₀
   have := (X ↘ Spec (CommRingCat.of k₀)).finite_fieldPoints (FiniteField.galoisExtension k₀ m)
   set s := {y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints
-    (FiniteField.galoisExtension k₀ m) | y.1.base (IsLocalRing.closedPoint _) ∉ Set.range j.base}
+    (FiniteField.galoisExtension k₀ m) | y.val.base (IsLocalRing.closedPoint _) ∉ Set.range j.base}
   have hs : s.Finite := Set.toFinite s
   have hq : (0 : ℝ) ≤ Nat.card k₀ := Nat.cast_nonneg _
   -- each boundary term is at most `N² q^{mw}`
@@ -234,12 +234,13 @@ theorem exists_traceEnergy_directImage_le_add {G : WeilSheaf k₀ l U} (hG : G.I
       (fun y hy ↦ (hB _).2 (hs.mem_toFinset.1 hy))]
     refine Finset.sum_le_sum fun x hx ↦ ?_
     calc _ ≤ Nat.card {p : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints
-          (FiniteField.galoisExtension k₀ m) // p.1.base (IsLocalRing.closedPoint _) = x.1} := by
+          (FiniteField.galoisExtension k₀ m) // p.val.base (IsLocalRing.closedPoint _) = x.val} :=
+              by
           rw [← Nat.card_eq_finsetCard]
-          refine Nat.card_le_card_of_injective (fun p ↦ ⟨p.1, congrArg Subtype.val
-            (Finset.mem_filter.1 p.2).2⟩) fun p p' h ↦
+          refine Nat.card_le_card_of_injective (fun p ↦ ⟨p.val, congrArg Subtype.val
+            (Finset.mem_filter.1 p.property).2⟩) fun p p' h ↦
               Subtype.ext (by simpa using congrArg Subtype.val h)
-      _ ≤ _ := (X ↘ Spec (CommRingCat.of k₀)).card_fieldPoints_base_eq_le _ x.2
+      _ ≤ _ := (X ↘ Spec (CommRingCat.of k₀)).card_fieldPoints_base_eq_le _ x.property
   change ∑ᶠ y ∈ s, _ ≤ _
   rw [finsum_mem_eq_finite_toFinset_sum _ hs]
   calc ∑ y ∈ hs.toFinset, ‖ι (((directImage j).obj G).traceFunction m y)‖ ^ 2

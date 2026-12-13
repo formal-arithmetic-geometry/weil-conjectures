@@ -90,7 +90,7 @@ lemma boundedConstructibleLowerStarCompOfEq_hom_app_hom (ℓ : ℕ) [Fact ℓ.Pr
       (conjugateIsoEquiv (derivedUpperStarLowerStarAdjunction _ (p ≫ a₁).left)
         ((derivedUpperStarLowerStarAdjunction _ a₁.left).comp
           (derivedUpperStarLowerStarAdjunction _ p.left))
-        (leftDerivedUpperStarCompOfEq _ (Over.comp_left _ _ _ p a₁).symm).symm).hom.app M.obj =
+        (leftDerivedUpperStarCompOfEq _ (Over.comp_left p a₁).symm).symm).hom.app M.obj =
         𝟙 ((R((p.left)_*⟦Profinite.padicAlgClRingObj ℓ⟧) ⋙
           R((a₁.left)_*⟦Profinite.padicAlgClRingObj ℓ⟧)).obj M.obj) := by
     rw [← h, ← ObjectProperty.FullSubcategory.comp_hom, Iso.hom_inv_id_app]
@@ -99,7 +99,7 @@ lemma boundedConstructibleLowerStarCompOfEq_hom_app_hom (ℓ : ℕ) [Fact ℓ.Pr
     (conjugateIsoEquiv (derivedUpperStarLowerStarAdjunction _ (p ≫ a₁).left)
       ((derivedUpperStarLowerStarAdjunction _ a₁.left).comp
         (derivedUpperStarLowerStarAdjunction _ p.left))
-      (leftDerivedUpperStarCompOfEq _ (Over.comp_left _ _ _ p a₁).symm).symm) M.obj h2
+      (leftDerivedUpperStarCompOfEq _ (Over.comp_left p a₁).symm).symm) M.obj h2
 
 section Refinement
 

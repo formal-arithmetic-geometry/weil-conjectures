@@ -73,7 +73,7 @@ private theorem projective_cohomology_bound {T : Scheme.{u}} [IsAffine T]
       (opensSiteCech _ U)
   have hempty : IsEmpty {t : Fin (q + 1) → n // StrictMono t} := by
     refine ⟨fun t ↦ ?_⟩
-    have hc := Fintype.card_le_of_injective t.1 t.2.injective
+    have hc := Fintype.card_le_of_injective t.val t.property.injective
     rw [Fintype.card_fin, ← Nat.card_eq_fintype_card] at hc
     omega
   have hz : Limits.IsZero (K.X q) := by

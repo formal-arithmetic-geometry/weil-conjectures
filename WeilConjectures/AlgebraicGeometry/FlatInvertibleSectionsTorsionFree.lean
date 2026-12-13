@@ -40,23 +40,23 @@ theorem injective_smul_sections_of_flat
   have := IsInvertible.sheafOfModules_isInvertible L
   choose U hxU hU e he using fun x : X ↦
     exists_isFreeGenerator L (TopologicalSpace.Opens.mem_top x)
-  refine TopCat.Sheaf.eq_of_locally_eq' ⟨L.presheaf, L.isSheaf⟩ (fun x ↦ (U x).1) ⊤
+  refine TopCat.Sheaf.eq_of_locally_eq' ⟨L.presheaf, L.isSheaf⟩ (fun x ↦ (U x).val) ⊤
     (fun x ↦ homOfLE le_top)
     (fun x _ ↦ TopologicalSpace.Opens.mem_iSup.mpr ⟨x, hxU x⟩) s t fun x ↦ ?_
-  let ρ := (Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ (U x).1 le_top
-  let : Algebra A Γ(X, (U x).1) := ρ.hom.toAlgebra
+  let ρ := (Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ (U x).val le_top
+  let : Algebra A Γ(X, (U x).val) := ρ.hom.toAlgebra
   have hflat : ρ.hom.Flat :=
     (RingHom.Flat.of_bijective
       (Scheme.ΓSpecIso (CommRingCat.of A)).symm.commRingCatIsoToRingEquiv.bijective).comp
-        (f.flat_appLE (isAffineOpen_top _) (U x).2 le_top)
-  have : Module.Flat A Γ(X, (U x).1) := RingHom.flat_algebraMap_iff.mp hflat
+        (f.flat_appLE (isAffineOpen_top _) (U x).property le_top)
+  have : Module.Flat A Γ(X, (U x).val) := RingHom.flat_algebraMap_iff.mp hflat
   have hreg := Module.Flat.isSMulRegular_of_nonZeroDivisors
-    (M := Γ(X, (U x).1)) (mem_nonZeroDivisors_iff_ne_zero.mpr ha)
+    (M := Γ(X, (U x).val)) (mem_nonZeroDivisors_iff_ne_zero.mpr ha)
   obtain ⟨b, hb⟩ := (he x).exists_smul_eq
-    (L.presheaf.map (homOfLE (le_top : (U x).1 ≤ ⊤)).op s)
+    (L.presheaf.map (homOfLE (le_top : (U x).val ≤ ⊤)).op s)
   obtain ⟨c, hc⟩ := (he x).exists_smul_eq
-    (L.presheaf.map (homOfLE (le_top : (U x).1 ≤ ⊤)).op t)
-  have hres := congrArg (L.presheaf.map (homOfLE (le_top : (U x).1 ≤ ⊤)).op) h
+    (L.presheaf.map (homOfLE (le_top : (U x).val ≤ ⊤)).op t)
+  have hres := congrArg (L.presheaf.map (homOfLE (le_top : (U x).val ≤ ⊤)).op) h
   simp only [map_smul] at hres
   change ρ.hom a • L.presheaf.map (homOfLE le_top).op s =
     ρ.hom a • L.presheaf.map (homOfLE le_top).op t at hres

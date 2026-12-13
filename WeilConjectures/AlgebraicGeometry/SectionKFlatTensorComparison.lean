@@ -185,7 +185,7 @@ private theorem representative_fixed (T : Scheme.{u}) :
   rw [h.1 P.obj Q.obj, internalLocalizationTensorMap_app]
   simp only [← Functor.map_comp, ← Category.assoc]
   simp only [Category.assoc]
-  simp
+  simp [← prod_id]
 
 section
 

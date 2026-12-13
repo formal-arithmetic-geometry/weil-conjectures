@@ -153,7 +153,7 @@ def trivialCoverSelfHomEquiv [TopologicalSpace S] [DiscreteTopology S] (W : P.Et
     ((show (W ⟶ Etale.trivialCoverSelf S) ≃
         {a : W.left ⟶ ∐ fun _ : S ↦ P // a ≫ Sigma.desc (fun _ ↦ 𝟙 P) = W.hom} from
       { toFun f := ⟨f.left, MorphismProperty.Over.w f⟩
-        invFun a := MorphismProperty.Over.homMk a.1 a.2
+        invFun a := MorphismProperty.Over.homMk a.val a.property
         left_inv _ := rfl
         right_inv _ := rfl }).trans (sigmaHomEquiv Equiv.ulift W.hom).symm)
 
@@ -164,9 +164,9 @@ lemma trivialCoverSelfHomEquiv_naturality [TopologicalSpace S] [DiscreteTopology
   apply (sigmaHomEquiv Equiv.ulift W₂.hom).injective
   apply Subtype.ext
   change ((sigmaHomEquiv Equiv.ulift W₂.hom) ((sigmaHomEquiv Equiv.ulift W₂.hom).symm
-      ⟨(g ≫ f).left, MorphismProperty.Over.w (g ≫ f)⟩)).1 =
+      ⟨(g ≫ f).left, MorphismProperty.Over.w (g ≫ f)⟩)).val =
     (sigmaHomEquiv Equiv.ulift W₂.hom (((sigmaHomEquiv Equiv.ulift W₁.hom).symm
-      ⟨f.left, MorphismProperty.Over.w f⟩).comp g.left.base.hom)).1
+      ⟨f.left, MorphismProperty.Over.w f⟩).comp g.left.base.hom)).val
   have h := sigmaHomEquiv_comp' Equiv.ulift g.left W₁.hom (MorphismProperty.Over.w g)
     ((sigmaHomEquiv Equiv.ulift W₁.hom).symm ⟨f.left, MorphismProperty.Over.w f⟩)
   have h₁ := congrArg Subtype.val ((sigmaHomEquiv Equiv.ulift W₁.hom).apply_symm_apply

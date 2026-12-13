@@ -81,31 +81,31 @@ theorem finitePresentation_projective_sections (M : X.Modules) [M.IsFiniteLocall
     obtain ⟨Y, I, _, hxY, ⟨e⟩⟩ := exists_mem_over_iso_free M x
     obtain ⟨g, hgY, hxg⟩ := hU.exists_basicOpen_le ⟨x, hxY⟩ hx
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨g, Y, I, inferInstance, hgY, ⟨e⟩⟩, hxg⟩
-  let _ (r : s) : Module Γ(X, U) Γ(M, X.basicOpen r.1) :=
-    Module.compHom _ (algebraMap Γ(X, U) Γ(X, X.basicOpen r.1))
-  have _ (r : s) := isLocalizedModule_basicOpen M hU r.1
-  have _ (r : s) := hU.isLocalization_basicOpen r.1
-  have _ (r : s) : IsScalarTower Γ(X, U) Γ(X, X.basicOpen r.1) Γ(M, X.basicOpen r.1) :=
+  let _ (r : s) : Module Γ(X, U) Γ(M, X.basicOpen r.val) :=
+    Module.compHom _ (algebraMap Γ(X, U) Γ(X, X.basicOpen r.val))
+  have _ (r : s) := isLocalizedModule_basicOpen M hU r.val
+  have _ (r : s) := hU.isLocalization_basicOpen r.val
+  have _ (r : s) : IsScalarTower Γ(X, U) Γ(X, X.basicOpen r.val) Γ(M, X.basicOpen r.val) :=
     ⟨fun a b m ↦ mul_smul _ _ _⟩
-  have hfree (r : s) : Module.Free Γ(X, X.basicOpen r.1) Γ(M, X.basicOpen r.1) ∧
-      Module.FinitePresentation Γ(X, X.basicOpen r.1) Γ(M, X.basicOpen r.1) := by
-    obtain ⟨Y, I, _, hY, ⟨e⟩⟩ := r.2
+  have hfree (r : s) : Module.Free Γ(X, X.basicOpen r.val) Γ(M, X.basicOpen r.val) ∧
+      Module.FinitePresentation Γ(X, X.basicOpen r.val) Γ(M, X.basicOpen r.val) := by
+    obtain ⟨Y, I, _, hY, ⟨e⟩⟩ := r.property
     classical
     let e' := sectionsLinearEquivOfOverIsoFree e hY
     exact ⟨Module.Free.of_equiv e'.symm, Module.FinitePresentation.of_equiv e'.symm⟩
-  let ϕ (r : s) : Γ(M, U) →ₗ[Γ(X, U)] Γ(M, X.basicOpen r.1) :=
-    { toFun := M.presheaf.map (homOfLE (X.basicOpen_le r.1)).op
+  let ϕ (r : s) : Γ(M, U) →ₗ[Γ(X, U)] Γ(M, X.basicOpen r.val) :=
+    { toFun := M.presheaf.map (homOfLE (X.basicOpen_le r.val)).op
       map_add' := map_add _
       map_smul' := map_smul M _ }
   have hfp : Module.FinitePresentation Γ(X, U) Γ(M, U) :=
     Module.FinitePresentation.of_localizationSpan' s hs
-      (Rₚ := fun r ↦ Γ(X, X.basicOpen r.1)) ϕ fun r ↦ (hfree r).2
+      (Rₚ := fun r ↦ Γ(X, X.basicOpen r.val)) ϕ fun r ↦ (hfree r).2
   have : Module.Flat Γ(X, U) Γ(M, U) :=
     Module.flat_of_isLocalized_span Γ(X, U) Γ(M, U) s hs
-      (fun r ↦ Γ(M, X.basicOpen r.1)) ϕ fun r ↦ by
+      (fun r ↦ Γ(M, X.basicOpen r.val)) ϕ fun r ↦ by
         have := (hfree r).1
-        have := IsLocalization.flat Γ(X, X.basicOpen r.1) (.powers r.1)
-        exact Module.Flat.trans Γ(X, U) Γ(X, X.basicOpen r.1) Γ(M, X.basicOpen r.1)
+        have := IsLocalization.flat Γ(X, X.basicOpen r.val) (.powers r.val)
+        exact Module.Flat.trans Γ(X, U) Γ(X, X.basicOpen r.val) Γ(M, X.basicOpen r.val)
   exact ⟨hfp, Module.Flat.projective_of_finitePresentation⟩
 
 set_option backward.isDefEq.respectTransparency false in
@@ -186,7 +186,7 @@ lemma isIso_of_bijective_app_of_isAffineOpen {A B : X.Modules} (φ : A ⟶ B)
     rw [Subtype.range_coe]
     exact X.isBasis_affineOpens
   have hψ : IsIso ψ := TopCat.Sheaf.isIso_iff_isIso_basis hB fun V ↦
-    (ConcreteCategory.isIso_iff_bijective _).2 (h V V.2)
+    (ConcreteCategory.isIso_iff_bijective _).2 (h V V.property)
   have : IsIso ((Modules.toPresheaf X).map φ) := by
     obtain ⟨g, hg₁, hg₂⟩ := hψ.out
     exact ⟨g.hom, congrArg (fun a ↦ a.hom) hg₁, congrArg (fun a ↦ a.hom) hg₂⟩

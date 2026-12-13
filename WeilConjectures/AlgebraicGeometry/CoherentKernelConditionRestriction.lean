@@ -34,7 +34,7 @@ private theorem finiteType_of_data
     {M : SheafOfModules.{u} R}
     (q : M.LocalGeneratorsData) [hq : q.IsFiniteType] : M.IsFiniteType := by
   have : q.shrink.IsFiniteType :=
-    ⟨fun i ↦ hq.isFiniteType i.2.choose⟩
+    ⟨fun i ↦ hq.isFiniteType i.property.choose⟩
   exact ⟨q.shrink, this⟩
 
 open SheafOfModules in

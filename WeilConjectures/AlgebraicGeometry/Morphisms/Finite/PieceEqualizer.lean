@@ -56,23 +56,23 @@ variable [IsFinite f] [IsAlgClosed Ω]
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Two morphisms out of a piece agreeing at the marked point agree after shrinking.** -/
 theorem exists_pieceFunctor_map_comp_eq (t : GeometricFiber f y) (s : SplitNbhd f y)
-    {d : (pointSmallEtale t.1).fiber.Elements} (g g' : (pieceFunctor t).obj s ⟶ d) :
+    {d : (pointSmallEtale t.val).fiber.Elements} (g g' : (pieceFunctor t).obj s ⟶ d) :
     ∃ (s' : SplitNbhd f y) (k : s' ⟶ s),
       (pieceFunctor t).map k ≫ g = (pieceFunctor t).map k ≫ g' := by
-  set V : X.Etale := d.1 with hV
+  set V : X.Etale := d.obj with hV
   set a : (s.piece t).toScheme ⟶ V.left := g.val.left with ha
   set b : (s.piece t).toScheme ⟶ V.left := g'.val.left with hb
   have hab : a ≫ V.hom = b ≫ V.hom := by
     rw [ha, hb, MorphismProperty.Over.w, MorphismProperty.Over.w]
   -- the two morphisms agree at the point `(u, t)`
   have hv : (s.piecePt t).left ≫ a = (s.piecePt t).left ≫ b := by
-    have h₁ : (s.piecePt t) ≫ (Etale.forget X).map g.val = d.2 := g.map_val
-    have h₂ : (s.piecePt t) ≫ (Etale.forget X).map g'.val = d.2 := g'.map_val
+    have h₁ : (s.piecePt t) ≫ (Etale.forget X).map g.val = d.val := g.map_val
+    have h₂ : (s.piecePt t) ≫ (Etale.forget X).map g'.val = d.val := g'.map_val
     exact congrArg CategoryTheory.Over.Hom.left (h₁.trans h₂.symm)
   -- the open locus of the piece where they agree
   set E := FormallyUnramified.eqLocus V.hom a b hab with hE
   -- its complement in the piece, as a closed subset of `U ×_Y X` without any of the `(u, t')`
-  set C : Set (pullback s.obj.1.hom f : Scheme.{u}) :=
+  set C : Set (pullback s.obj.obj.hom f : Scheme.{u}) :=
     SetLike.coe (s.piece t) ∩ (Set.range (E.ι ≫ (s.piece t).ι).base)ᶜ with hC
   have hCc : IsClosed C := (s.isClopen t).isClosed.inter
     (E.ι ≫ (s.piece t).ι).isOpenEmbedding.isOpen_range.isClosed_compl

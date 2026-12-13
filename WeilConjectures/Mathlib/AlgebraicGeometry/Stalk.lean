@@ -60,7 +60,7 @@ theorem IsLocalization.AtPrime.isLocalization_comap_maximalIdeal {R S T : Type*}
       exact hn ((mem_maximalIdeal _).2 h)
     have hs : IsUnit (algebraMap S T (algebraMap R S s)) := by
       rw [← IsScalarTower.algebraMap_apply]
-      exact IsLocalization.map_units T (⟨s, fun h ↦ s.2 (hqp h)⟩ : q.primeCompl)
+      exact IsLocalization.map_units T (⟨s, fun h ↦ s.property (hqp h)⟩ : q.primeCompl)
     have : IsUnit (algebraMap R T a) := by
       rw [IsScalarTower.algebraMap_apply R S T, ← e, map_mul]
       exact hn'.mul hs
@@ -80,7 +80,7 @@ theorem isLocalization_stalkSpecializes {x y : X} (h : x ⤳ y) :
       ((maximalIdeal (X.presheaf.stalk x)).comap (X.presheaf.stalkSpecializes h).hom) := by
   obtain ⟨_, ⟨U, hU, rfl⟩, hyU, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ y) isOpen_univ
-  have hxU : x ∈ U := h.mem_open U.2 hyU
+  have hxU : x ∈ U := h.mem_open U.is_open' hyU
   let : Algebra Γ(X, U) (X.presheaf.stalk y) := (X.presheaf.germ U y hyU).hom.toAlgebra
   let : Algebra Γ(X, U) (X.presheaf.stalk x) := (X.presheaf.germ U x hxU).hom.toAlgebra
   let : Algebra (X.presheaf.stalk y) (X.presheaf.stalk x) :=

@@ -139,19 +139,19 @@ private theorem line_constant_models (S : Scheme.{u}) (A : Type u) [CommRing A]
     (SheafOfModules.isFiniteLocallyFreeOfRank_iff_exists_over_iso_free
       (M := L) (r := 1)).mp inferInstance
   obtain ⟨Q, hQ, hle⟩ := ProEt.mem_topology_iff.mp (hc (ProEt.mk (𝟙 S)))
-  let V : Q.uncurry → S.ProEt := fun i ↦ i.1.1
-  let f : ∀ i : Q.uncurry, V i ⟶ ProEt.mk (𝟙 S) := fun i ↦ i.1.2
+  let V : Q.uncurry → S.ProEt := fun i ↦ i.val.1
+  let f : ∀ i : Q.uncurry, V i ⟶ ProEt.mk (𝟙 S) := fun i ↦ i.val.2
   have hQeq : Presieve.ofArrows V f = Q := by
     funext W g
     apply propext
     constructor
     · rintro ⟨i⟩
-      exact i.2
+      exact i.property
     · intro hg
       exact @Presieve.ofArrows.mk _ _ _ _ V f ⟨⟨W, g⟩, hg⟩
   refine ⟨Q.uncurry, V, f, hQeq.symm ▸ hQ, ?_⟩
   intro i
-  obtain ⟨j, ⟨g⟩⟩ := hle _ _ i.2
+  obtain ⟨j, ⟨g⟩⟩ := hle _ _ i.property
   let R := (sheafCompose (ProEt.topology S)
     (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj (proEtaleConstantRing S A)
   let e := (he j).some ≪≫ SheafOfModules.freeUniqueIso _

@@ -57,7 +57,7 @@ variable (E : IntermediateField ℚ_[l] (PadicAlgCl l)) [FiniteDimensional ℚ_[
 /-- The extension of scalars `ℚ̄_ℓ ⊗_E -` from constructible `E`-Weil sheaves to constructible
 `ℚ̄_ℓ`-Weil sheaves, for a finite extension `E ⊆ ℚ̄_ℓ` of `ℚ_ℓ`. -/
 noncomputable def FieldWeilSheaf.toWeilSheaf : FieldWeilSheaf k₀ E X ⥤ WeilSheaf k₀ l X :=
-  FieldWeilSheaf.extendScalarsToAdic (e := E.val) continuous_subtype_val
+  FieldWeilSheaf.extendScalarsToAdic (e := E.val) continuous_subtypeVal
     (PadicAlgCl.continuous_algebraMap_intermediateField E) k₀ X
 
 end ToAdic
@@ -81,9 +81,9 @@ noncomputable def FieldWeilSheaf.extendScalars :
 /-- The extension of scalars `F ⊗_E -` of constructible Weil sheaves, for finite extensions
 `E ⊆ F` of `ℚ_ℓ` inside `ℚ̄_ℓ`. -/
 noncomputable def FieldWeilSheaf.transition {E F : PadicAlgCl.FiniteIntermediateField l}
-    (h : E ≤ F) : FieldWeilSheaf k₀ E.1 X ⥤ FieldWeilSheaf k₀ F.1 X :=
+    (h : E ≤ F) : FieldWeilSheaf k₀ E.val X ⥤ FieldWeilSheaf k₀ F.val X :=
   FieldWeilSheaf.extendScalars (PadicAlgCl.continuous_inclusion_finiteIntermediateField h)
-    (PadicAlgCl.continuous_algebraMap_intermediateField E.1) k₀ X
+    (PadicAlgCl.continuous_algebraMap_intermediateField E.val) k₀ X
 
 end Transition
 

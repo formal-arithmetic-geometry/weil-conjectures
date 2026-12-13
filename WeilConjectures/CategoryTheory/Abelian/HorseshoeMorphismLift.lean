@@ -79,7 +79,7 @@ theorem horseshoe_preliminary_data
     S T hS hT F IA IB IC JA JB JC α β α' β' hαβ hαβ' hα hβ hα' hβ'
     hexact hexact' φA φC hφA hφC t htα htβ
   let ψ : IB.cocomplex ⟶ JB.cocomplex :=
-    CochainComplex.ofHom (fun n ↦ t n - β.f n ≫ k n ≫ α'.f n) hk
+    CochainComplex.ofHom (fun n ↦ t n - β.f n ≫ k n ≫ α'.f n) (fun n ↦ (hk n).symm)
   have hψα : α ≫ ψ = φA ≫ α' := by
     ext n
     have hz := HomologicalComplex.congr_hom hαβ n

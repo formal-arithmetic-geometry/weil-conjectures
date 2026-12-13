@@ -138,15 +138,15 @@ theorem constructible_of_closed_nonempty_generic
         rw [← SetLike.mem_coe, ← hi]
         exact Set.mem_range_self _
       · obtain ⟨z⟩ := hU
-        have hz : i z.1 ∈ (C' : Set S) := by
+        have hz : i z.val ∈ (C' : Set S) := by
           rw [heq, ← hi]
           exact Set.mem_range_self _
         obtain ⟨w, hw⟩ := hz
-        have hw' : U.closedComplement w = z.1 := i.isEmbedding.injective hw
+        have hw' : U.closedComplement w = z.val := i.isEmbedding.injective hw
         have hwc : U.closedComplement w ∉ (U : Set Z) := by
           have := Set.mem_range_self (f := U.closedComplement) w
           simpa only [Scheme.Opens.range_closedComplement, Set.mem_compl_iff] using this
-        exact hwc (hw'.symm ▸ z.2)
+        exact hwc (hw'.symm ▸ z.property)
     have : Scheme.IsConstructibleSheaf
         ((upperStar (ModuleCat.{u + 1} Λ) (U.closedComplement ≫ i)).obj F) :=
       ih C' hlt _ (U.closedComplement ≫ i) rfl
@@ -310,7 +310,7 @@ private theorem constantShriek_closedCover
   let P := _root_.DerivedCategory.homologyProperty
     (constructibleSheaf (ModuleCat.{u + 1} Λ) S)
   have h₁ : P T.obj₁ := by
-    have : IsEmpty O.toScheme := ⟨fun x ↦ x.2⟩
+    have : IsEmpty O.toScheme := ⟨fun x ↦ x.property⟩
     have hzero : Limits.IsZero
         (((upperStar (ModuleCat.{u + 1} Λ) O.ι).mapDerivedCategoryPlus).obj K) := by
       apply Limits.IsZero.of_iso _ (constantSinglePullbackIso O.ι M)

@@ -153,7 +153,7 @@ noncomputable def supportedAwayιAdjunction [IsOpenImmersion j] :
     (supportedAway A j).ι ⊣ sectionsWithSupportLift A j :=
   Adjunction.mkOfHomEquiv
     { homEquiv F N :=
-        { toFun f := ObjectProperty.homMk (kernel.lift _ f (comp_unit_app_eq_zero A j F.2 f))
+        { toFun f := ObjectProperty.homMk (kernel.lift _ f (comp_unit_app_eq_zero A j F.property f))
           invFun g := g.hom ≫ kernel.ι _
           left_inv f := by simp
           right_inv g := by
@@ -224,7 +224,7 @@ noncomputable def lowerStarLiftEquivalence
       Sheaf (ProEt.topology Z) (ModuleCat.{u + 1} R) :=
   have : ∀ F, IsIso ((upperStarLowerStarLiftAdjunction (R := R) i j hij.disjoint).unit.app F) :=
     fun F ↦
-    have := isIso_upperStarLowerStarAdjunction_unit_app_of_isCompl i j hij F.obj F.2
+    have := isIso_upperStarLowerStarAdjunction_unit_app_of_isCompl i j hij F.obj F.property
     have : IsIso ((ObjectProperty.ι _).map
         ((upperStarLowerStarLiftAdjunction (R := R) i j hij.disjoint).unit.app F)) := by
       change IsIso ((upperStarLowerStarLiftAdjunction (R := R) i j hij.disjoint).unit.app F).hom

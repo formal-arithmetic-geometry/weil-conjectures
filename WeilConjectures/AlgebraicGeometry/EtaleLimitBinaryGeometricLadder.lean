@@ -171,7 +171,7 @@ theorem etale_limit_binary_geometric_ladder
     let := directed
     let := nonempty
     let := ht
-    let : IsFiltered J := isFiltered_of_directed_le_nonempty J
+    let : IsFiltered J := inferInstance
     let : IsConnected J := IsFiltered.isConnected J
     let Z : J ⥤ AddCommGrpCat.{u + 1} :=
       (Functor.const J).obj (AddCommGrpCat.of PUnit.{u + 2})

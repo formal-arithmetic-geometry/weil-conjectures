@@ -139,6 +139,14 @@ private theorem quotient_mk_heq
   subst J
   rfl
 
+private theorem natCast_pow_eq_zero_of_mem_span {R : Type*} [CommRing R] (l : ℕ) (t : R)
+    (h : (l : R) ∈ Ideal.span {t}) (n : ℕ) : (l : R ⧸ Ideal.span {t ^ n}) ^ n = 0 := by
+  have hmem : (l : R) ^ n ∈ Ideal.span ({t ^ n} : Set R) := by
+    rw [← Ideal.span_singleton_pow]
+    exact Ideal.pow_mem_pow h n
+  have hz := Ideal.Quotient.eq_zero_iff_mem.mpr hmem
+  simpa only [map_pow, map_natCast] using hz
+
 /-- Let `F / E` be a finite extension of finite extensions of `ℚ_l` with compatible absolute
 values, and let `t`, `v` be uniformizers of their integer rings. Then `E → F` restricts to a
 finite free map `f` of integer rings with `f t = w * v ^ e` for a unit `w` and some `e ≥ 1`.
@@ -316,19 +324,10 @@ theorem local_field_coefficient_stages
       simpa only [map_natCast] using map_dvd f hlR
     obtain ⟨g, hg, hgfree, hgfinite⟩ :=
       quotient_free_finite (R := R) (S := S) (t ^ n) (f t ^ n) (map_pow f t n)
-    refine ⟨hpow n, hfinR, quotient_local t htI.not_isUnit n hn,
-      hfinS, quotient_local (f t) hftunit n hn, ⟨n, hn, ?_, ?_⟩,
-      g, hg, hgfree, hgfinite⟩
-    · have hmem : (l : R) ^ n ∈ Ideal.span ({t ^ n} : Set R) := by
-        rw [← Ideal.span_singleton_pow]
-        exact Ideal.pow_mem_pow hlR n
-      have hz := Ideal.Quotient.eq_zero_iff_mem.mpr hmem
-      simpa only [map_pow, map_natCast] using hz
-    · have hmem : (l : S) ^ n ∈ Ideal.span ({f t ^ n} : Set S) := by
-        rw [← Ideal.span_singleton_pow]
-        exact Ideal.pow_mem_pow hlS n
-      have hz := Ideal.Quotient.eq_zero_iff_mem.mpr hmem
-      simpa only [map_pow, map_natCast] using hz
+    exact ⟨hpow n, hfinR, quotient_local t htI.not_isUnit n hn,
+      hfinS, quotient_local (f t) hftunit n hn,
+      ⟨n, hn, natCast_pow_eq_zero_of_mem_span l t hlR n,
+        natCast_pow_eq_zero_of_mem_span l (f t) hlS n⟩, g, hg, hgfree, hgfinite⟩
   · intro k hk
     exact ⟨k, hk, by simpa using Nat.mul_le_mul_right k he⟩
   · intro m n _ hmn

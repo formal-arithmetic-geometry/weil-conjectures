@@ -135,8 +135,8 @@ theorem stalkAtIhomPairing_frobenius (D : WeilSheaf k₀ l X) (hD : D.IsLisse)
     stalkAtIhomPairing s m hs D hD F (((D.ihom hD F).stalkAt s m hs).frobeniusEnd v)
         ((D.stalkAt s m hs).frobenius x) =
       (F.stalkAt s m hs).frobeniusEnd (stalkAtIhomPairing s m hs D hD F v x) := by
-  rw [FrobeniusModule.frobeniusEnd, FrobeniusModule.frobeniusEnd, LinearEquiv.coe_coe,
-    LinearEquiv.coe_coe, stalkAtIhomPairing_apply, stalkAtIhomPairing_apply]
+  rw [FrobeniusModule.frobeniusEnd, FrobeniusModule.frobeniusEnd, LinearEquiv.coe_toLinearMap,
+    LinearEquiv.coe_toLinearMap, stalkAtIhomPairing_apply, stalkAtIhomPairing_apply]
   exact ihomEvaluationPairing_stalkAt_frobenius s m hs D hD F v x
 
 /-- The perfect stalk pairing identifies the stalk of the internal hom with linear maps. -/
@@ -163,7 +163,7 @@ private lemma stalkAtIhomLinearEquiv_frobenius (D : WeilSheaf k₀ l X) (hD : D.
   refine LinearMap.ext fun x ↦ ?_
   obtain ⟨y, rfl⟩ := (D.stalkAt s m hs).frobenius.surjective x
   rw [FrobeniusModule.frobeniusEnd, LinearMap.comp_apply, LinearMap.comp_apply,
-    LinearEquiv.coe_coe, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
+    LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
     stalkAtIhomLinearEquiv_apply, stalkAtIhomLinearEquiv_apply]
   exact ihomEvaluationPairing_stalkAt_frobenius s m hs D hD F v y
 

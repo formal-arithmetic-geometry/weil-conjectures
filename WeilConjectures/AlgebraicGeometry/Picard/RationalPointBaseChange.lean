@@ -31,15 +31,15 @@ variable {X : Scheme.{u}} {k : Type u} [Field k]
 
 /-- A `k`-rational point of `X` is a section of the structure morphism. -/
 lemma Hom.fieldPoints_comp_eq_id (f : X.Hom (Spec (.of k))) (p : f.fieldPoints k) :
-    p.1 ≫ f = 𝟙 _ := by
-  rw [p.2, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
+    p.val ≫ f = 𝟙 _ := by
+  rw [p.property, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
 
 /-- **The section `σ_T` induced by a rational point.** For a `k`-rational point
 `σ: Spec k ⟶ X` of a `k`-scheme `X` and a `k`-scheme `T`, the induced section
 `σ_T: T ⟶ X_T = X ×_k T` of the projection `X_T ⟶ T`, i.e. `σ_T = (σ ∘ (T ⟶ Spec k), id_T)`. -/
 noncomputable def Hom.fieldPointBaseChange (f : X.Hom (Spec (.of k))) (p : f.fieldPoints k)
     (T : Over (Spec (.of k))) : T.left ⟶ pullback f T.hom :=
-  sectionBaseChange f p.1 (f.fieldPoints_comp_eq_id p) T
+  sectionBaseChange f p.val (f.fieldPoints_comp_eq_id p) T
 
 /-- **`σ_T` is a section of the projection `X_T ⟶ T`.** -/
 @[reassoc (attr := simp)]
@@ -50,7 +50,7 @@ lemma Hom.fieldPointBaseChange_snd (f : X.Hom (Spec (.of k))) (p : f.fieldPoints
 /-- The composite of `σ_T` with the projection `X_T ⟶ X` is `T ⟶ Spec k ⟶ X`. -/
 @[reassoc (attr := simp)]
 lemma Hom.fieldPointBaseChange_fst (f : X.Hom (Spec (.of k))) (p : f.fieldPoints k)
-    (T : Over (Spec (.of k))) : f.fieldPointBaseChange p T ≫ pullback.fst f T.hom = T.hom ≫ p.1 :=
+    (T : Over (Spec (.of k))) : f.fieldPointBaseChange p T ≫ pullback.fst f T.hom = T.hom ≫ p.val :=
   pullback.lift_fst _ _ _
 
 /-- The sections `σ_T` are compatible with base change: for `i : V ⟶ U` over `k`,
@@ -65,7 +65,7 @@ lemma Hom.fieldPointBaseChange_comp_baseChangeMap (f : X.Hom (Spec (.of k)))
 lemma Hom.fieldPointBaseChange_spec (f : X.Hom (Spec (.of k))) (p : f.fieldPoints k)
     (K : Type u) [Field K] [Algebra k K] :
     f.fieldPointBaseChange p (Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k K)))) =
-      (f.baseChangeFieldPoint K p).1 :=
+      (f.baseChangeFieldPoint K p).val :=
   rfl
 
 end AlgebraicGeometry.Scheme

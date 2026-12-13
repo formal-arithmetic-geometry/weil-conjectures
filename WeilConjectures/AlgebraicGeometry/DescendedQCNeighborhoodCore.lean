@@ -38,20 +38,20 @@ theorem exists_descended_qc_neighborhood_core (k : Type u) [Field k] (X : Scheme
     (hx : x ∈ V) :
     ∃ (B : Subalgebra k A), B.FG ∧
       ∃ (W : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k B)))).Opens),
-        IsCompact W.1 ∧ x ∈ (canonicalProjection k X f A B) ⁻¹ᵁ W ∧
+        IsCompact W.carrier ∧ x ∈ (canonicalProjection k X f A B) ⁻¹ᵁ W ∧
           (canonicalProjection k X f A B) ⁻¹ᵁ W ≤ V := by
   classical
   let I := {B : Subalgebra k A // B.FG}
   have : Nonempty I := ⟨⟨⊥, Subalgebra.fg_bot⟩⟩
-  let : IsDirectedOrder I := ⟨fun B C ↦ ⟨⟨B.1 ⊔ C.1, B.2.sup C.2⟩,
-    show B.1 ≤ B.1 ⊔ C.1 from le_sup_left,
-    show C.1 ≤ B.1 ⊔ C.1 from le_sup_right⟩⟩
+  let : IsDirectedOrder I := ⟨fun B C ↦ ⟨⟨B.val ⊔ C.val, B.property.sup C.property⟩,
+    show B.val ≤ B.val ⊔ C.val from le_sup_left,
+    show C.val ≤ B.val ⊔ C.val from le_sup_right⟩⟩
   let D : Iᵒᵖ ⥤ Scheme.{u} := (CommRingCat.fgSubalgebraDiagramOf k A).op ⋙ Scheme.Spec
   let c : Cone D := Scheme.Spec.mapCone (CommRingCat.fgSubalgebraCoconeOf k A).op
   have hc : IsLimit c := isLimitOfPreserves Scheme.Spec
     (CommRingCat.isColimitFGSubalgebraCocone k A).op
   let T : Iᵒᵖ ⥤ Over (Spec (CommRingCat.of k)) :=
-    { obj := fun i ↦ Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k i.unop.1)))
+    { obj := fun i ↦ Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k i.unop.val)))
       map := fun {i j} g ↦ Over.homMk (D.map g) (by
         change Spec.map _ ≫ Spec.map _ = Spec.map _
         rw [← Spec.map_comp]
@@ -69,7 +69,7 @@ theorem exists_descended_qc_neighborhood_core (k : Type u) [Field k] (X : Scheme
   let e : Cone E :=
     { pt := pullback f (Spec.map (CommRingCat.ofHom (algebraMap k A)))
       π :=
-        { app := fun i ↦ canonicalProjection k X f A i.unop.1
+        { app := fun i ↦ canonicalProjection k X f A i.unop.val
           naturality := fun i j g ↦ by
             apply pullback.hom_ext
             · simp [canonicalProjection, E, baseChangeMap, T]
@@ -92,7 +92,7 @@ theorem exists_descended_qc_neighborhood_core (k : Type u) [Field k] (X : Scheme
     infer_instance
   obtain ⟨U, hU, hxU, hUV⟩ := exists_isAffineOpen_mem_and_subset hx
   obtain ⟨i, W, hW, hWU⟩ := exists_preimage_eq E e he U hU.isCompact
-  refine ⟨i.unop.1, i.unop.2, W, hW, ?_, ?_⟩
+  refine ⟨i.unop.val, i.unop.property, W, hW, ?_, ?_⟩
   · change x ∈ e.π.app i ⁻¹ᵁ W
     rw [hWU]
     exact hxU

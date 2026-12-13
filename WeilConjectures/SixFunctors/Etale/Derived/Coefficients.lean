@@ -48,6 +48,25 @@ namespace Etale
 
 variable (Λ : Type (u + 1)) [CommRing Λ] (X : Scheme.{u})
 
+section
+
+/-- Sheafification of étale presheaves of `Λ`-modules, as used to build
+`AlgebraicGeometry.Etale.DerivedCategoryModule`. Making it a local instance lets other files
+build exactly the instance terms that appear in `DerivedCategoryModule`. -/
+theorem DerivedCategoryModule.hasSheafify :
+    HasSheafify X.smallEtaleTopology (ModuleCat.{u + 1} Λ) :=
+  inferInstance
+
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+
+/-- Étale sheaves of `Λ`-modules form a Grothendieck abelian category, as used to build
+`AlgebraicGeometry.Etale.DerivedCategoryModule`. -/
+theorem DerivedCategoryModule.isGrothendieckAbelian :
+    IsGrothendieckAbelian.{u + 1} (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
+  inferInstance
+
+attribute [local instance 100000] DerivedCategoryModule.isGrothendieckAbelian
+
 /-- The derived category `D(X_ét, Λ)` of étale sheaves of `Λ`-modules on `X`: the localization of
 the cochain complexes of sheaves of `Λ`-modules on the small étale site at the quasi-isomorphisms
 (`DerivedCategory`). Its subcategories `D⁺(X_ét, Λ)` and `Dᵇ(X_ét, Λ)` are
@@ -56,6 +75,8 @@ the cochain complexes of sheaves of `Λ`-modules on the small étale site at the
 (`DerivedCategory.isGE_iff`, `DerivedCategory.isLE_iff`). -/
 abbrev DerivedCategoryModule : Type (u + 2) :=
   DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))
+
+end
 
 /-- The constant complex `Λ_X ∈ D(X_ét, Λ)`: the constant sheaf with value `Λ` placed in degree
 zero, which is the unit of the derived tensor product `AlgebraicGeometry.Etale.derivedTensor`. -/

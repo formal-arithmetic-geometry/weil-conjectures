@@ -100,23 +100,23 @@ private theorem flatOver_restrict
     (b : Q ⟶ T) (M : Q.Modules) (hflat : M.IsFlatOver b) :
     ((Scheme.Modules.restrictFunctor e).obj M).IsFlatOver (e ≫ b) := by
   intro V U hU
-  let U' : Q.affineOpens := ⟨e ''ᵁ U.1, U.2.image_of_isOpenImmersion e⟩
-  have hU' : U'.1 ≤ b ⁻¹ᵁ V.1 :=
-    (e.image_mono (show U.1 ≤ e ⁻¹ᵁ (b ⁻¹ᵁ V.1) from hU)).trans
+  let U' : Q.affineOpens := ⟨e ''ᵁ U.val, U.property.image_of_isOpenImmersion e⟩
+  have hU' : U'.val ≤ b ⁻¹ᵁ V.val :=
+    (e.image_mono (show U.val ≤ e ⁻¹ᵁ (b ⁻¹ᵁ V.val) from hU)).trans
       (e.image_preimage_le _)
   have hh := hflat V U' hU'
   convert hh using 1 <;> try rfl
   ext r m
-  change (M.smul ((e.appIso U.1).inv.hom
-    (((e ≫ b).appLE V.1 U.1 hU).hom r))).asHom.hom m =
-      (M.smul ((b.appLE V.1 U'.1 hU').hom r)).asHom.hom m
-  have he : U.1 ≤ e ⁻¹ᵁ U'.1 := (e.preimage_image_eq U.1).ge
-  have hcomp := e.appLE_comp_appLE b V.1 U'.1 U.1 hU' he
-  have hring : (e ≫ b).appLE V.1 U.1 hU ≫ (e.appIso U.1).inv =
-      b.appLE V.1 U'.1 hU' := by
+  change (M.smul ((e.appIso U.val).inv.hom
+    (((e ≫ b).appLE V.val U.val hU).hom r))).asHom.hom m =
+      (M.smul ((b.appLE V.val U'.val hU').hom r)).asHom.hom m
+  have he : U.val ≤ e ⁻¹ᵁ U'.val := (e.preimage_image_eq U.val).ge
+  have hcomp := e.appLE_comp_appLE b V.val U'.val U.val hU' he
+  have hring : (e ≫ b).appLE V.val U.val hU ≫ (e.appIso U.val).inv =
+      b.appLE V.val U'.val hU' := by
     rw [← hcomp, Category.assoc, ← Scheme.Hom.appIso_hom', Iso.hom_inv_id,
       Category.comp_id]
-  exact congrArg (fun t : Γ(T, V.1) ⟶ Γ(Q, U'.1) ↦ (M.smul (t.hom r)).asHom.hom m) hring
+  exact congrArg (fun t : Γ(T, V.val) ⟶ Γ(Q, U'.val) ↦ (M.smul (t.hom r)).asHom.hom m) hring
 
 private theorem flatOver_tensorPullback_iso
     {P Q T : Scheme.{u}} (e : P ≅ Q) (b : Q ⟶ T) (M : Q.Modules)
@@ -160,8 +160,8 @@ theorem properFlat_single_noetherian_descent
   let R := CommRingCat.fgSubalgebraDiagram A
   let cr := CommRingCat.fgSubalgebraCocone A
   have hnoeth (i : I) : IsNoetherianRing (R.obj i) := by
-    let : Algebra.FiniteType ℤ i.1 := (Subalgebra.fg_iff_finiteType _).mp i.2
-    exact Algebra.FiniteType.isNoetherianRing ℤ i.1
+    let : Algebra.FiniteType ℤ i.val := (Subalgebra.fg_iff_finiteType _).mp i.property
+    exact Algebra.FiniteType.isNoetherianRing ℤ i.val
   let : ∀ i : I, IsNoetherianRing (R.obj i) := hnoeth
   let cs := Scheme.Spec.mapCone cr.op
   have hcs : IsLimit cs :=

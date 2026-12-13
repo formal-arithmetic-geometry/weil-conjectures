@@ -509,7 +509,7 @@ private instance integralSystem_forget_preservesLimit
     PreservesLimit (spIntegralTwistSystem T ℓ E)
       (Mod.forget (C := AbSheaf T)
         (D := AbSheaf T)
-        (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.1) T)) :=
+        (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.val) T)) :=
   inferInstance
 
 private instance rationalDiagram_hasColimit (T : Scheme.{u}) (ℓ : ℕ) [Fact ℓ.Prime] :
@@ -876,10 +876,10 @@ theorem spIntegralComparison_existsUnique (ℓ : ℕ) [Fact ℓ.Prime]
   let F := upperStar AddCommGrpCat.{u + 1} f
   let UY := Mod.forget (C := AbSheaf Y)
     (D := AbSheaf Y)
-    (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.1) Y)
+    (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.val) Y)
   let UX := Mod.forget (C := AbSheaf X)
     (D := AbSheaf X)
-    (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.1) X)
+    (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.val) X)
   obtain ⟨c, hc, hu⟩ :=
     comparisonIntoPreservedLimit UY UX F (spIntegralTwistSystem Y ℓ E)
       (spIntegralTwistSystem X ℓ E) (integralComparisonSystem f ℓ E)
@@ -945,13 +945,13 @@ private theorem ordinaryLift_iso
 private theorem integralModuleComparison_exists (ℓ : ℕ) [Fact ℓ.Prime]
     (E : PadicAlgCl.FiniteIntermediateField ℓ) :
     ∃ c : ((upperStar AddCommGrpCat.{u + 1} f).mapMod
-        (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.1) Y)).obj
+        (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.val) Y)).obj
         (spIntegralTwist Y ℓ E) ⟶
-      (Mod.comap (condensedPullbackHom (Profinite.padicIntegersRingObj.{u} ℓ E.1) f)).obj
+      (Mod.comap (condensedPullbackHom (Profinite.padicIntegersRingObj.{u} ℓ E.val) f)).obj
         (spIntegralTwist X ℓ E), c.hom = spIntegralComparison f ℓ E := by
   let F := upperStar AddCommGrpCat.{u + 1} f
-  let RY := condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.1) Y
-  let a := condensedPullbackHom (Profinite.padicIntegersRingObj.{u} ℓ E.1) f
+  let RY := condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.val) Y
+  let a := condensedPullbackHom (Profinite.padicIntegersRingObj.{u} ℓ E.val) f
   have hlevel (n : ℕ) :
       ∃ c : (F.mapMod RY).obj (spIntegralTwistLevel Y ℓ E n) ⟶
           (Mod.comap a).obj (spIntegralTwistLevel X ℓ E n),
@@ -978,13 +978,13 @@ private theorem integralModuleComparison_exists (ℓ : ℕ) [Fact ℓ.Prime]
 
 private theorem ordinaryIntegralComparison_iso_exists (ℓ : ℕ) [Fact ℓ.Prime]
     (E : PadicAlgCl.FiniteIntermediateField ℓ) [IsIso (spIntegralComparison f ℓ E)] :
-    ∃ g : (CondensedRing.upperStar (Profinite.padicIntegersRingObj.{u} ℓ E.1) f).obj
+    ∃ g : (CondensedRing.upperStar (Profinite.padicIntegersRingObj.{u} ℓ E.val) f).obj
         (spIntegralTwist Y ℓ E) ≅ spIntegralTwist X ℓ E,
-      (profinitePointModuleForgetPullbackIso (Profinite.padicIntegersRingObj.{u} ℓ E.1) f).inv.app
+      (profinitePointModuleForgetPullbackIso (Profinite.padicIntegersRingObj.{u} ℓ E.val) f).inv.app
         (spIntegralTwist Y ℓ E) ≫ g.hom.hom = spIntegralComparison f ℓ E := by
   obtain ⟨c, hc⟩ := integralModuleComparison_exists f ℓ E
   have : IsIso c.hom := by rw [hc]; infer_instance
-  obtain ⟨g, hg⟩ := ordinaryLift_iso f (Profinite.padicIntegersRingObj.{u} ℓ E.1)
+  obtain ⟨g, hg⟩ := ordinaryLift_iso f (Profinite.padicIntegersRingObj.{u} ℓ E.val)
     (spIntegralTwist Y ℓ E) (spIntegralTwist X ℓ E) c
   exact ⟨g, hg.trans hc⟩
 
@@ -1316,7 +1316,7 @@ private theorem signedComparison_exists
       (φ.app (op (Over.mk (𝟙 V))) x))
   · intro d
     let ed := Functor.mapDerivedCategoryNatIso e
-    have hb := (b d).2.2
+    have hb := (b d).snd.2
     dsimp only [SheafOfModules.SignedLineDerivedBaseChange.derivedLine] at hb
     unfold spTwistFunctor
     change SheafOfModules.SignedLineDerivedBaseChange.derivedLine.{u + 1, u, u + 1, u + 2} R _ ⋙
@@ -2007,10 +2007,10 @@ private theorem nativeIntegralComparison_isIso (ℓ : ℕ) [Fact ℓ.Prime]
   let F := upperStar AddCommGrpCat.{u + 1} f
   let UY := Mod.forget (C := AbSheaf Y)
     (D := AbSheaf Y)
-    (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.1) Y)
+    (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.val) Y)
   let UX := Mod.forget (C := AbSheaf X)
     (D := AbSheaf X)
-    (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.1) X)
+    (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.val) X)
   let a := spIntegralTwistSystem Y ℓ E
   let b := spIntegralTwistSystem X ℓ E
   let α := integralComparisonSystem f ℓ E
@@ -2073,8 +2073,8 @@ private theorem rationalTwistMap_spec (T : Scheme.{u}) (ℓ : ℕ) [Fact ℓ.Pri
 
 private theorem integersMap_unique (T : Scheme.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
     {E F : PadicAlgCl.FiniteIntermediateField ℓ} (h : E ≤ F)
-    (z : condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.1) T ⟶
-      condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ F.1) T)
+    (z : condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.val) T ⟶
+      condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ F.val) T)
     (hz : IsMonHom z)
     (hcomm : z ≫ padicIntegersToPadicSubfield T ℓ F =
       padicIntegersToPadicSubfield T ℓ E ≫
@@ -2106,12 +2106,13 @@ private theorem coefficientExtension_natural
 private theorem integralCoefficient_natural (ℓ : ℕ) [Fact ℓ.Prime]
     {E F : PadicAlgCl.FiniteIntermediateField ℓ} (h : E ≤ F) :
     (upperStar AddCommGrpCat.{u + 1} f).map (spIntegersMap Y ℓ h) ≫
-        condensedPullbackHom (Profinite.padicIntegersRingObj.{u} ℓ F.1) f =
-      condensedPullbackHom (Profinite.padicIntegersRingObj.{u} ℓ E.1) f ≫ spIntegersMap X ℓ h := by
+        condensedPullbackHom (Profinite.padicIntegersRingObj.{u} ℓ F.val) f =
+      condensedPullbackHom (Profinite.padicIntegersRingObj.{u} ℓ E.val) f ≫ spIntegersMap X ℓ h :=
+          by
   have : IsMonHom (spIntegersMap Y ℓ h) := (integersMap_spec Y ℓ h).1
   exact coefficientExtension_natural f
-    (Profinite.padicIntegersRingObj.{u} ℓ E.1) (Profinite.padicIntegersRingObj.{u} ℓ F.1)
-    (Profinite.continuousMapRingObj.{u} E.1) (Profinite.continuousMapRingObj.{u} F.1)
+    (Profinite.padicIntegersRingObj.{u} ℓ E.val) (Profinite.padicIntegersRingObj.{u} ℓ F.val)
+    (Profinite.continuousMapRingObj.{u} E.val) (Profinite.continuousMapRingObj.{u} F.val)
     (padicIntegersRingObjToContinuousMapRingObj ℓ E)
     (padicIntegersRingObjToContinuousMapRingObj ℓ F)
     (Profinite.padicSubfieldRingObjMap.{u} ℓ h)
@@ -2126,8 +2127,8 @@ private theorem finiteCoefficient_natural (ℓ : ℕ) [Fact ℓ.Prime]
   let U := upperStar AddCommGrpCat.{u + 1} f
   let a := condensedPullbackHom (spEllPointRingObj.{u} ℓ E n) f
   let b := condensedPullbackHom (spEllPointRingObj.{u} ℓ F n) f
-  let aI := condensedPullbackHom (Profinite.padicIntegersRingObj.{u} ℓ E.1) f
-  let bI := condensedPullbackHom (Profinite.padicIntegersRingObj.{u} ℓ F.1) f
+  let aI := condensedPullbackHom (Profinite.padicIntegersRingObj.{u} ℓ E.val) f
+  let bI := condensedPullbackHom (Profinite.padicIntegersRingObj.{u} ℓ F.val) f
   let ψ := inv a ≫ U.map (spEllMap Y ℓ h n) ≫ b
   have hE : U.map (spEllReduction Y ℓ E n) ≫ a = aI ≫ spEllReduction X ℓ E n :=
     map_coefficientMap_comp_condensedPullbackHom _ _
@@ -2194,7 +2195,7 @@ private theorem rationalComparison_natural (ℓ : ℕ) [Fact ℓ.Prime]
       (upperStar AddCommGrpCat.{u + 1} f).map
         (Mod.extendπ (padicIntegersToPadicSubfield Y ℓ E) (spIntegralTwist Y ℓ E)) ≫ ρ E =
       Functor.OplaxMonoidal.δ (upperStar AddCommGrpCat.{u + 1} f) _ _ ≫
-        (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.1) f ⊗ₘ
+        (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.val) f ⊗ₘ
           spIntegralComparison f ℓ E) ≫
         Mod.extendπ (padicIntegersToPadicSubfield X ℓ E) (spIntegralTwist X ℓ E))
     {E F : PadicAlgCl.FiniteIntermediateField ℓ} (h : E ≤ F) :
@@ -2214,8 +2215,8 @@ private theorem rationalComparison_natural (ℓ : ℕ) [Fact ℓ.Prime]
     (Mod.extendπ (padicIntegersToPadicSubfield X ℓ E) (spIntegralTwist X ℓ E))
     (Mod.extendπ (padicIntegersToPadicSubfield X ℓ F) (spIntegralTwist X ℓ F))
     (spIntegralComparison f ℓ E) (spIntegralComparison f ℓ F)
-    (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.1) f)
-    (condensedPullbackHom (Profinite.continuousMapRingObj.{u} F.1) f)
+    (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.val) f)
+    (condensedPullbackHom (Profinite.continuousMapRingObj.{u} F.val) f)
     (ρ E) (ρ F) (hρ E) (hρ F)
     (rationalTwistMap_spec Y ℓ h) (rationalTwistMap_spec X ℓ h)
     (map_coefficientMap_comp_condensedPullbackHom
@@ -2420,7 +2421,7 @@ private theorem qbarAction_natural (ℓ : ℕ) [Fact ℓ.Prime]
     (hlin : ∀ E : PadicAlgCl.FiniteIntermediateField ℓ,
       Functor.LaxMonoidal.μ (upperStar AddCommGrpCat.{u + 1} f) _ _ ≫
         (upperStar AddCommGrpCat.{u + 1} f).map (Mod.act (spRationalTwist Y ℓ E).X) ≫ ρ E =
-      (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.1) f ⊗ₘ ρ E) ≫
+      (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.val) f ⊗ₘ ρ E) ≫
         Mod.act (spRationalTwist X ℓ E).X) :
     Functor.LaxMonoidal.μ (upperStar AddCommGrpCat.{u + 1} f) _ _ ≫
       (upperStar AddCommGrpCat.{u + 1} f).map (Mod.act (spQbarTwist Y ℓ).X) ≫ κ =
@@ -2462,8 +2463,8 @@ private theorem qbarAction_natural (ℓ : ℕ) [Fact ℓ.Prime]
     bX cX (spRationalTwistMap X ℓ hG) (iX G) (iX H)
     (Mod.act (spRationalTwist Y ℓ H).X) (Mod.act (spRationalTwist X ℓ H).X)
     (Mod.act (spQbarTwist Y ℓ).X) (Mod.act (spQbarTwist X ℓ).X)
-    (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.1) f)
-    (condensedPullbackHom (Profinite.continuousMapRingObj.{u} H.1) f)
+    (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.val) f)
+    (condensedPullbackHom (Profinite.continuousMapRingObj.{u} H.val) f)
     a (ρ G) (ρ H) κ hY hX
     (map_coefficientMap_comp_condensedPullbackHom
       (Profinite.padicSubfieldRingObjToPadicAlgCl.{u} ℓ E) f)
@@ -2487,7 +2488,7 @@ private theorem qbarComparisonSemilinear_exists (ℓ : ℕ) [Fact ℓ.Prime]
     (hlin : ∀ E : PadicAlgCl.FiniteIntermediateField ℓ,
       Functor.LaxMonoidal.μ (upperStar AddCommGrpCat.{u + 1} f) _ _ ≫
         (upperStar AddCommGrpCat.{u + 1} f).map (Mod.act (spRationalTwist Y ℓ E).X) ≫ ρ E =
-      (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.1) f ⊗ₘ ρ E) ≫
+      (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.val) f ⊗ₘ ρ E) ≫
         Mod.act (spRationalTwist X ℓ E).X) :
     ∃ c : ((upperStar AddCommGrpCat.{u + 1} f).mapMod
       (condensedRingObj (Profinite.padicAlgClRingObj.{u} ℓ) Y)).obj (spQbarTwist Y ℓ) ⟶
@@ -2714,11 +2715,11 @@ private theorem integralLine_commonCover (T : Scheme.{u}) (ℓ : ℕ) [Fact ℓ.
     ∃ (I : Type (u + 1)) (V : I → T.ProEt),
       (Scheme.ProEt.topology T).CoversTop V ∧
       ∀ i, Nonempty (((InternalModuleOperations.equivalence
-        (Profinite.padicIntegersRingObj.{u} ℓ E.1) T).functor.obj
+        (Profinite.padicIntegersRingObj.{u} ℓ E.val) T).functor.obj
           (spIntegralTwist T ℓ E)).over (V i) ≅
           SheafOfModules.unit ((Scheme.purTwistRing T
-            (sectionRing' (Profinite.padicIntegersRingObj.{u} ℓ E.1) T)).over (V i))) := by
-  apply signedCover_to_lineCover T (Profinite.padicIntegersRingObj.{u} ℓ E.1)
+            (sectionRing' (Profinite.padicIntegersRingObj.{u} ℓ E.val) T)).over (V i))) := by
+  apply signedCover_to_lineCover T (Profinite.padicIntegersRingObj.{u} ℓ E.val)
     (spIntegralTwist T ℓ E)
   obtain ⟨I, V, v, ζ, e, hc, _, _, _, hi, _⟩ := spTwists_commonCover T ℓ
   exact ⟨I, V, commonCover_coversTop T V v hc, fun i ↦ (hi E i).1⟩
@@ -2729,11 +2730,12 @@ private theorem rationalLine_commonCover (T : Scheme.{u}) (ℓ : ℕ) [Fact ℓ.
     ∃ (I : Type (u + 1)) (V : I → T.ProEt),
       (Scheme.ProEt.topology T).CoversTop V ∧
       ∀ i, Nonempty (((InternalModuleOperations.equivalence
-        (Profinite.continuousMapRingObj.{u} E.1) T).functor.obj
+        (Profinite.continuousMapRingObj.{u} E.val) T).functor.obj
           (spRationalTwist T ℓ E)).over (V i) ≅
           SheafOfModules.unit ((Scheme.purTwistRing T
-            (sectionRing' (Profinite.continuousMapRingObj.{u} E.1) T)).over (V i))) := by
-  apply signedCover_to_lineCover T (Profinite.continuousMapRingObj.{u} E.1) (spRationalTwist T ℓ E)
+            (sectionRing' (Profinite.continuousMapRingObj.{u} E.val) T)).over (V i))) := by
+  apply signedCover_to_lineCover T (Profinite.continuousMapRingObj.{u} E.val) (spRationalTwist T ℓ
+      E)
   obtain ⟨I, V, v, ζ, e, hc, _, _, _, hi, _⟩ := spTwists_commonCover T ℓ
   exact ⟨I, V, commonCover_coversTop T V v hc, fun i ↦ (hi E i).2⟩
 
@@ -2755,27 +2757,27 @@ set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in
 private theorem nativeRationalComparison_iso_exists
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (gI : (CondensedRing.upperStar (Profinite.padicIntegersRingObj.{u} ℓ E.1) f).obj
+    (gI : (CondensedRing.upperStar (Profinite.padicIntegersRingObj.{u} ℓ E.val) f).obj
       (spIntegralTwist Y ℓ E) ≅ spIntegralTwist X ℓ E)
     (hgI : (profinitePointModuleForgetPullbackIso
-      (Profinite.padicIntegersRingObj.{u} ℓ E.1) f).inv.app (spIntegralTwist Y ℓ E) ≫
+      (Profinite.padicIntegersRingObj.{u} ℓ E.val) f).inv.app (spIntegralTwist Y ℓ E) ≫
         gI.hom.hom = spIntegralComparison f ℓ E) :
-      ∃ g : (CondensedRing.upperStar (Profinite.continuousMapRingObj.{u} E.1) f).obj
+      ∃ g : (CondensedRing.upperStar (Profinite.continuousMapRingObj.{u} E.val) f).obj
           (spRationalTwist Y ℓ E) ≅ spRationalTwist X ℓ E,
         (upperStar AddCommGrpCat.{u + 1} f).map
           (Mod.extendπ (padicIntegersToPadicSubfield Y ℓ E) (spIntegralTwist Y ℓ E)) ≫
           ((profinitePointModuleForgetPullbackIso
-            (Profinite.continuousMapRingObj.{u} E.1) f).inv.app
+            (Profinite.continuousMapRingObj.{u} E.val) f).inv.app
               (spRationalTwist Y ℓ E) ≫ g.hom.hom) =
           Functor.OplaxMonoidal.δ (upperStar AddCommGrpCat.{u + 1} f)
-            (condensedRingObj (Profinite.continuousMapRingObj.{u} E.1) Y)
+            (condensedRingObj (Profinite.continuousMapRingObj.{u} E.val) Y)
             (spIntegralTwist Y ℓ E).X ≫
-            (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.1) f ⊗ₘ
+            (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.val) f ⊗ₘ
               spIntegralComparison f ℓ E) ≫
             Mod.extendπ (padicIntegersToPadicSubfield X ℓ E) (spIntegralTwist X ℓ E) := by
   exact extendedComparison_iso_exists_normalized f
-      (Profinite.padicIntegersRingObj.{u} ℓ E.1)
-      (Profinite.continuousMapRingObj.{u} E.1)
+      (Profinite.padicIntegersRingObj.{u} ℓ E.val)
+      (Profinite.continuousMapRingObj.{u} E.val)
       (padicIntegersRingObjToContinuousMapRingObj ℓ E)
       (spIntegralTwist Y ℓ E) (spIntegralTwist X ℓ E)
       gI.hom (spIntegralComparison f ℓ E) hgI
@@ -2807,9 +2809,9 @@ theorem spTwists_cartesian (ℓ : ℕ) [Fact ℓ.Prime]
           (Mod.extendπ (padicIntegersToPadicSubfield Y ℓ E) (spIntegralTwist.{u} Y ℓ E)) ≫
         ρ E =
       Functor.OplaxMonoidal.δ (upperStar AddCommGrpCat.{u + 1} f)
-        (condensedRingObj (Profinite.continuousMapRingObj.{u} E.1) Y)
+        (condensedRingObj (Profinite.continuousMapRingObj.{u} E.val) Y)
         (spIntegralTwist.{u} Y ℓ E).X ≫
-      (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.1) f ⊗ₘ
+      (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.val) f ⊗ₘ
         spIntegralComparison f ℓ E) ≫
       Mod.extendπ (padicIntegersToPadicSubfield X ℓ E) (spIntegralTwist.{u} X ℓ E)) ∧
     (∀ E : PadicAlgCl.FiniteIntermediateField ℓ,
@@ -2817,9 +2819,9 @@ theorem spTwists_cartesian (ℓ : ℕ) [Fact ℓ.Prime]
           (colimit.ι (spRationalTwistDiagram Y ℓ) E) ≫ κ =
         ρ E ≫ colimit.ι (spRationalTwistDiagram X ℓ) E) ∧
     (∀ E : PadicAlgCl.FiniteIntermediateField ℓ,
-      SpInternalCartesian f (Profinite.padicIntegersRingObj.{u} ℓ E.1)
+      SpInternalCartesian f (Profinite.padicIntegersRingObj.{u} ℓ E.val)
         (spIntegralTwist.{u} Y ℓ E) (spIntegralTwist.{u} X ℓ E) (spIntegralComparison f ℓ E) ∧
-      SpInternalCartesian f (Profinite.continuousMapRingObj.{u} E.1)
+      SpInternalCartesian f (Profinite.continuousMapRingObj.{u} E.val)
         (spRationalTwist.{u} Y ℓ E) (spRationalTwist.{u} X ℓ E) (ρ E)) ∧
     SpInternalCartesian f (Profinite.padicAlgClRingObj.{u} ℓ)
       (spQbarTwist.{u} Y ℓ) (spQbarTwist.{u} X ℓ) κ ∧
@@ -2853,11 +2855,11 @@ theorem spTwists_cartesian (ℓ : ℕ) [Fact ℓ.Prime]
   choose gR hgR using hrE
   let ρ (E : PadicAlgCl.FiniteIntermediateField ℓ) :=
     (profinitePointModuleForgetPullbackIso
-      (Profinite.continuousMapRingObj.{u} E.1) f).inv.app (spRationalTwist Y ℓ E) ≫
+      (Profinite.continuousMapRingObj.{u} E.val) f).inv.app (spRationalTwist Y ℓ E) ≫
         (gR E).hom.hom
   have hρdef (E : PadicAlgCl.FiniteIntermediateField ℓ) :
       (profinitePointModuleForgetPullbackIso
-        (Profinite.continuousMapRingObj.{u} E.1) f).inv.app (spRationalTwist Y ℓ E) ≫
+        (Profinite.continuousMapRingObj.{u} E.val) f).inv.app (spRationalTwist Y ℓ E) ≫
           (gR E).hom.hom = ρ E := rfl
   -- Retain the equation without repeatedly unfolding the scalar-extension object.
   clear_value ρ
@@ -2866,9 +2868,9 @@ theorem spTwists_cartesian (ℓ : ℕ) [Fact ℓ.Prime]
           (Mod.extendπ (padicIntegersToPadicSubfield Y ℓ E) (spIntegralTwist Y ℓ E)) ≫
         ρ E =
       Functor.OplaxMonoidal.δ (upperStar Ab.{u + 1} f)
-        (condensedRingObj (Profinite.continuousMapRingObj.{u} E.1) Y)
+        (condensedRingObj (Profinite.continuousMapRingObj.{u} E.val) Y)
         (spIntegralTwist Y ℓ E).X ≫
-        (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.1) f ⊗ₘ
+        (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.val) f ⊗ₘ
           spIntegralComparison f ℓ E) ≫
         Mod.extendπ (padicIntegersToPadicSubfield X ℓ E) (spIntegralTwist X ℓ E) := by
     exact (congrArg (fun k ↦ (upperStar Ab.{u + 1} f).map
@@ -2879,7 +2881,7 @@ theorem spTwists_cartesian (ℓ : ℕ) [Fact ℓ.Prime]
         ρ E ≫ spRationalTwistMap X ℓ h :=
     rationalComparison_natural f ℓ ρ hρ h
   have hρiso (E : PadicAlgCl.FiniteIntermediateField ℓ) : IsIso (ρ E) :=
-    ordinaryComparison_isIso f (Profinite.continuousMapRingObj.{u} E.1)
+    ordinaryComparison_isIso f (Profinite.continuousMapRingObj.{u} E.val)
       (spRationalTwist Y ℓ E) (spRationalTwist X ℓ E) (gR E) (ρ E) (hρdef E)
   let aρ : spRationalTwistDiagram Y ℓ ⋙ upperStar AddCommGrpCat.{u + 1} f ≅
       spRationalTwistDiagram X ℓ :=
@@ -2898,9 +2900,9 @@ theorem spTwists_cartesian (ℓ : ℕ) [Fact ℓ.Prime]
   have hlin (E : PadicAlgCl.FiniteIntermediateField ℓ) :
       Functor.LaxMonoidal.μ (upperStar Ab.{u + 1} f) _ _ ≫
         (upperStar Ab.{u + 1} f).map (Mod.act (spRationalTwist Y ℓ E).X) ≫ ρ E =
-      (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.1) f ⊗ₘ ρ E) ≫
+      (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.val) f ⊗ₘ ρ E) ≫
         Mod.act (spRationalTwist X ℓ E).X := by
-    exact internalComparison_smul_normalized f (Profinite.continuousMapRingObj.{u} E.1)
+    exact internalComparison_smul_normalized f (Profinite.continuousMapRingObj.{u} E.val)
       (spRationalTwist Y ℓ E) (spRationalTwist X ℓ E) (gR E).hom (ρ E) (hρdef E)
   obtain ⟨cκ, hcκ⟩ := qbarComparisonSemilinear_exists f ℓ ρ κ.hom hκ hnρ hlin
   have : IsIso cκ.hom := by
@@ -2916,12 +2918,12 @@ theorem spTwists_cartesian (ℓ : ℕ) [Fact ℓ.Prime]
     have := hI E
     constructor
     · exact internalCartesian_of_iso_normalized f
-        (Profinite.padicIntegersRingObj.{u} ℓ E.1)
+        (Profinite.padicIntegersRingObj.{u} ℓ E.val)
         (spIntegralTwist Y ℓ E) (spIntegralTwist X ℓ E) (gI E).hom
         (spIntegralComparison f ℓ E) (hgI E)
         (integralLine_commonCover Y ℓ E) (integralLine_commonCover X ℓ E)
     · exact internalCartesian_of_iso_normalized f
-        (Profinite.continuousMapRingObj.{u} E.1)
+        (Profinite.continuousMapRingObj.{u} E.val)
         (spRationalTwist Y ℓ E) (spRationalTwist X ℓ E) (gR E).hom (ρ E) (hρdef E)
         (rationalLine_commonCover Y ℓ E) (rationalLine_commonCover X ℓ E)
   · exact internalCartesian_of_iso_normalized f (Profinite.padicAlgClRingObj.{u} ℓ)

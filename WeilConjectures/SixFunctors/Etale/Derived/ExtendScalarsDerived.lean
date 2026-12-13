@@ -127,9 +127,9 @@ lemma isDerivedBaseChange_leftDerivedEtaleSheafExtendScalarsAdjunction_unit
     (K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} R))) :
     Sheaf.IsDerivedBaseChange ((leftDerivedEtaleSheafExtendScalarsAdjunction φ X).unit.app K) :=
   fun N ↦ by
-    convert ((leftDerivedEtaleSheafExtendScalarsAdjunction φ X).homEquiv K N).bijective using 1
-    ext g
-    exact ((leftDerivedEtaleSheafExtendScalarsAdjunction φ X).homEquiv_unit K N g).symm
+    have h := ((leftDerivedEtaleSheafExtendScalarsAdjunction φ X).homEquiv K N).bijective
+    rwa [show ⇑((leftDerivedEtaleSheafExtendScalarsAdjunction φ X).homEquiv K N) = _ from
+      funext ((leftDerivedEtaleSheafExtendScalarsAdjunction φ X).homEquiv_unit K N)] at h
 
 end
 

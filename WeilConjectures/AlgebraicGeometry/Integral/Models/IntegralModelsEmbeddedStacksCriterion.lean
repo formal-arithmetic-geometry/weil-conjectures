@@ -200,12 +200,12 @@ coefficient presentation.
 -/
 theorem integralModelsEmbeddedStacksCriterion
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1))
+    (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val))
     (X : Scheme.{u}) [IsNoetherian X] :
     ∀ K : DerivedCategory.{u + 1} (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
         (integralCoefficientObject X ℓ E)),
-      constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) X K ↔
+      constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.val) X K ↔
         IntegralModelsEmbedded.stacksConstructible ℓ E π X
           ((IntegralModelsEmbedded.restriction ℓ E X).obj K) := by
   let : FiniteDimensional ℚ_[ℓ] (ULift.{u} E.val) :=
@@ -223,7 +223,7 @@ theorem integralModelsEmbeddedStacksCriterion
   let F := Mod.comap (D := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
     ((upperStarFromPoint X).map φ)
   intro K
-  have hc : constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) X K ↔
+  have hc : constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.val) X K ↔
       constantModelBoundedConstructible (IntegralModelsStacks.integersObj ℓ (ULift.{u} E.val))
         X (F.mapDerivedCategory.obj K) := by
     apply and_congr

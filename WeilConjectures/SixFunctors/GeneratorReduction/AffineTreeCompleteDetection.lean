@@ -272,7 +272,7 @@ private theorem finiteChartCover
   let V : PreZeroHypercover S := ⟨Fin c, fun a ↦ (A a).left, fun a ↦ (A a).hom⟩
   have hV : QuasiCompactCover V :=
     ⟨fun {O} hO ↦ IsCompactOpenCovered.of_finite_of_isSpectralMap
-      (fun a ↦ (V.f a).isSpectralMap) (fun x _ ↦ hs x) O.2 hO.isCompact⟩
+      (fun a ↦ (V.f a).isSpectralMap) (fun x _ ↦ hs x) O.is_open' hO.isCompact⟩
   exact ⟨presieve₀_mem_qcPrecoverage_iff.mpr hV,
     (Scheme.ofArrows_mem_precoverage_iff (P := @WeaklyEtale)).mpr
       ⟨hs, fun a ↦ by

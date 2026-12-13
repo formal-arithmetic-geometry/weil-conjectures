@@ -116,7 +116,7 @@ lemma isZero_of_forall_exists_isZero_upperStar_opens {X : Scheme.{u}}
     (H : ∀ x : X, ∃ U : X.Opens, x ∈ U ∧ IsZero ((U.ι)^*⟦Λ⟧.obj M)) : IsZero M :=
   isZero_of_forall_isZero_upperStar_opens Λ
     (Subtype.val : {U : X.Opens // IsZero ((U.ι)^*⟦Λ⟧.obj M)} → X.Opens)
-    (fun x ↦ let ⟨U, hx, hU⟩ := H x; ⟨⟨U, hU⟩, hx⟩) fun U ↦ U.2
+    (fun x ↦ let ⟨U, hx, hU⟩ := H x; ⟨⟨U, hU⟩, hx⟩) fun U ↦ U.property
 
 /-- If the pullback of `N` along an open immersion `j` vanishes, so does its restriction to the
 open image of `j`. -/
@@ -276,7 +276,7 @@ lemma isZero_upperStar_of_forall_fiberRankFun_eq_zero
       (Over.mk (((S.immersion i ⁻¹ᵁ U).ι ≫ S.immersion i) ≫ Y.hom))
       (IsLocallyFinitelyPresented.upperStar (Profinite.padicAlgClRingObj ℓ)
         (S.immersion i ⁻¹ᵁ U).ι (hS i)) fun v ↦
-        fiberRankFun_upperStar_eq_zero (S.immersion i ⁻¹ᵁ U).ι (hU i _ v.2)
+        fiberRankFun_upperStar_eq_zero (S.immersion i ⁻¹ᵁ U).ι (hU i _ v.property)
   have hg : ∀ x, ∃ i, x ∈ Set.range (S.immersion i ∣_ U) := by
     intro x
     obtain ⟨i, hi⟩ := Set.mem_iUnion.1 (S.iUnion_stratum_eq_univ ▸ Set.mem_univ (U.ι x))
@@ -285,7 +285,7 @@ lemma isZero_upperStar_of_forall_fiberRankFun_eq_zero
     have hdU : d ∈ S.immersion i ⁻¹ᵁ U := by
       change S.immersion i d ∈ U
       rw [hd]
-      exact x.2
+      exact x.property
     refine ⟨i, ⟨d, hdU⟩, Subtype.ext ?_⟩
     rw [morphismRestrict_base_coe]
     exact hd

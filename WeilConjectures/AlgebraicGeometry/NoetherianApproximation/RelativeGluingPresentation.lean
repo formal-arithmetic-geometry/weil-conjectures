@@ -83,8 +83,8 @@ lemma isCompact_overlap [QuasiSeparatedSpace X] (a b : R.J) :
   rw [e, (R.chart a).ι.isOpenEmbedding.isInducing.isCompact_preimage_iff (by
     rw [Scheme.Opens.range_ι]
     exact Set.inter_subset_left)]
-  exact QuasiSeparatedSpace.inter_isCompact _ _ (R.chart a).2
-    (R.isAffineOpen_chart a).isCompact (R.chart b).2 (R.isAffineOpen_chart b).isCompact
+  exact QuasiSeparatedSpace.inter_isCompact _ _ (R.chart a).is_open'
+    (R.isAffineOpen_chart a).isCompact (R.chart b).is_open' (R.isAffineOpen_chart b).isCompact
 
 /-- The overlap isomorphism `Wₐ ∩ W_b ⟶ W_b ∩ Wₐ`, from the overlap in `Wₐ` to the overlap in
 `W_b`. -/
@@ -102,7 +102,7 @@ lemma overlapMap_ι_ι (a b : R.J) :
   IsOpenImmersion.lift_fac _ _ _
 
 lemma overlapMap_apply_val_val (a b : R.J) (x : R.overlap a b) :
-    ((R.overlapMap a b x).1).1 = x.1.1 := by
+    ((R.overlapMap a b x).val).val = x.val.val := by
   have := congrArg (fun f ↦ f x) (R.overlapMap_ι_ι a b)
   simp only [Scheme.Hom.comp_apply, Scheme.Opens.ι_apply] at this
   exact this
@@ -118,8 +118,8 @@ noncomputable def glueData : Scheme.OpensGlueData.{u} where
   t_self a := by
     rw [← cancel_mono ((R.overlap a a).ι ≫ (R.chart a).ι), overlapMap_ι_ι, Category.id_comp]
   t_mem a b c x hx := by
-    have hx' : x.1.1 ∈ R.chart c := hx
-    have h : ((R.overlapMap a b x).1).1 ∈ R.chart c := by rwa [overlapMap_apply_val_val]
+    have hx' : x.val.val ∈ R.chart c := hx
+    have h : ((R.overlapMap a b x).val).val ∈ R.chart c := by rwa [overlapMap_apply_val_val]
     exact h
   cocycle a b c := by
     rw [← cancel_mono (R.chart c).ι]
@@ -143,15 +143,15 @@ theorem nonempty_relativeAffinePresentation [Nonempty I] {X : Scheme.{u}} (g : X
   obtain ⟨Us, hUsB, hUsfin, hUs⟩ :=
     (isBasis_affineOpens_le_preimage (g ≫ c.π.app i₀)).exists_finite_of_isCompact
       (U := ⊤) (by simpa using isCompact_univ)
-  choose V hV hle using fun W : Us ↦ (hUsB W.2).2
+  choose V hV hle using fun W : Us ↦ (hUsB W.property).2
   exact ⟨{
     stage := i₀
     J := Us
     finite := hUsfin.to_subtype
     base := V
     isAffineOpen_base := hV
-    chart W := W.1
-    isAffineOpen_chart W := (hUsB W.2).1
+    chart W := W.val
+    isAffineOpen_chart W := (hUsB W.property).1
     chart_le := hle
     iSup_chart := by rw [hUs, sSup_eq_iSup'] }⟩
 

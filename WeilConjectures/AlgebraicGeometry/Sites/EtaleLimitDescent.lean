@@ -800,7 +800,7 @@ theorem exists_etale_isPullback_of_isLimit {V : Scheme.{u}} (g : V ⟶ c.pt) [Et
     (fun x ↦ (isPullbackLift D c (j x).hom H ⁻¹ᵁ W x).isOpen)
     (fun x _ ↦ Set.mem_iUnion.2 ⟨x, hx x⟩)
   obtain ⟨j₀, hj₀⟩ := IsCofiltered.inf_objs_exists (T.image j)
-  have φ (x : T) : j₀ ⟶ j x := (hj₀ (Finset.mem_image_of_mem _ x.2)).some
+  have φ (x : T) : j₀ ⟶ j x := (hj₀ (Finset.mem_image_of_mem _ x.property)).some
   -- the étale opens, transported to the common stage `j₀`
   let W' (x : T) : ((baseChangeDiagram D p).obj j₀).Opens :=
     (baseChangeDiagram D p).map (φ x) ⁻¹ᵁ W x

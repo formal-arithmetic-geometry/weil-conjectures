@@ -100,20 +100,20 @@ theorem Scheme.Hom.coheight_le_coheight_add_topologicalKrullDim (g : X ⟶ Y)
       PrimeSpectrum.height_eq_orderHeight, height_eq_krullDim_Iic, topologicalKrullDim]
     -- the point of the fibre attached to a prime below `pb`
     have hmem (q : Set.Iic pb) : g (U.ι ((U : Scheme).isoSpec.inv
-        (PrimeSpectrum.comap (Ideal.Quotient.mk I) q.1))) = g x := by
-      set Q := PrimeSpectrum.comap (Ideal.Quotient.mk I) q.1
+        (PrimeSpectrum.comap (Ideal.Quotient.mk I) q.val))) = g x := by
+      set Q := PrimeSpectrum.comap (Ideal.Quotient.mk I) q.val
       have hQ : Spec.map φ Q = t := by
         refine PrimeSpectrum.ext ?_
         refine le_antisymm ?_ ?_
         · rw [hts]
           refine Ideal.comap_mono ?_
-          have : q.1.asIdeal ≤ pb.asIdeal := q.2
+          have : q.val.asIdeal ≤ pb.asIdeal := q.property
           refine (Ideal.comap_mono this).trans ?_
           rw [Ideal.comap_map_of_surjective' _ hmk, sup_le_iff]
           exact ⟨le_rfl, hker⟩
         · change t.asIdeal ≤ (Q.asIdeal).comap (algebraMap Γ(V, ⊤) Γ(U, ⊤))
           rw [← Ideal.map_le_iff_le_comap]
-          change I ≤ Ideal.comap (Ideal.Quotient.mk I) q.1.asIdeal
+          change I ≤ Ideal.comap (Ideal.Quotient.mk I) q.val.asIdeal
           exact fun a ha ↦ Ideal.mem_comap.mpr (by
             rw [Ideal.Quotient.eq_zero_iff_mem.mpr ha]; exact zero_mem _)
       have hinv : (U : Scheme).isoSpec.inv ≫ gUV = Spec.map φ ≫ (V : Scheme).isoSpec.inv := by
@@ -139,7 +139,8 @@ theorem Scheme.Hom.coheight_le_coheight_add_topologicalKrullDim (g : X ⟶ Y)
       refine Specializes.map (Specializes.map ?_ (Scheme.Hom.continuous _))
         (Scheme.Hom.continuous _)
       rw [← PrimeSpectrum.le_iff_specializes]
-      exact Ideal.comap_mono (f := Ideal.Quotient.mk I) (show a.1.asIdeal ≤ b.1.asIdeal from hab.le)
+      exact Ideal.comap_mono (f := Ideal.Quotient.mk I) (show a.val.asIdeal ≤ b.val.asIdeal from
+          hab.le)
     refine OrderDual.toDual_lt_toDual.mpr ?_
     refine lt_of_le_of_ne (SetLike.coe_subset_coe.mp (show closure {pt b} ⊆ closure {pt a} from
       specializes_iff_closure_subset.mp hspec)) fun heq ↦ hab.ne ?_
@@ -189,11 +190,11 @@ theorem Scheme.Hom.topologicalKrullDim_preimage_le (f : X ⟶ Y) [LocallyOfFinit
   refine (Limits.pullback.snd f J.subschemeι).topologicalKrullDim_le_add d fun z ↦ ?_
   refine le_trans ?_ (h (J.subschemeι z) (hJ ▸ Set.mem_range_self z))
   let r : (Limits.pullback.snd f J.subschemeι) ⁻¹' {z} → f ⁻¹' {J.subschemeι z} :=
-    fun p ↦ ⟨Limits.pullback.fst f J.subschemeι p.1, by
+    fun p ↦ ⟨Limits.pullback.fst f J.subschemeι p.val, by
       rw [Set.mem_preimage, ← Scheme.Hom.comp_apply, Limits.pullback.condition,
-        Scheme.Hom.comp_apply, show _ = z from p.2]; rfl⟩
+        Scheme.Hom.comp_apply, show _ = z from p.property]; rfl⟩
   refine IsInducing.topologicalKrullDim_le (f := r)
-    (.of_comp (g := Subtype.val) (by fun_prop) continuous_subtype_val ?_)
+    (.of_comp (g := Subtype.val) (by fun_prop) continuous_subtypeVal ?_)
   exact hfst.isInducing.comp IsInducing.subtypeVal
 
 /-- The fibres of a morphism smooth of relative dimension `d` have dimension at most `d`. -/

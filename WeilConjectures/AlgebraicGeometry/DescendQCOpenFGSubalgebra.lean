@@ -91,10 +91,10 @@ subalgebra (Stacks, Tag 0388). -/
 theorem descend_qc_open_fg_subalgebra (k : Type u) [Field k] (X : Scheme.{u})
     (f : X ⟶ Spec (CommRingCat.of k)) (A : Type u) [CommRing A] [Algebra k A] :
     ∀ (V : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k A)))).Opens),
-      IsCompact V.1 →
+      IsCompact V.carrier →
       ∃ (A' : Subalgebra k A), A'.FG ∧
         ∃ (V' : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k A')))).Opens),
-          IsCompact V'.1 ∧
+          IsCompact V'.carrier ∧
           ∃ (π : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k A)))) ⟶
               (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k A')))) ),
             π = baseChangeMap f
@@ -115,7 +115,7 @@ theorem descend_qc_open_fg_subalgebra (k : Type u) [Field k] (X : Scheme.{u})
   let P : Y.Opens → Prop := fun U ↦
     ∃ (B : Subalgebra k A), B.FG ∧
       ∃ (W : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k B)))).Opens),
-        IsCompact W.1 ∧ U = subalgebraProjection f B ⁻¹ᵁ W
+        IsCompact W.carrier ∧ U = subalgebraProjection f B ⁻¹ᵁ W
   have hbot : P ⊥ := by
     exact ⟨⊥, Subalgebra.fg_bot, ⊥, isCompact_empty, rfl⟩
   -- Enlarge both coefficient algebras to their finitely generated supremum.
@@ -134,14 +134,14 @@ theorem descend_qc_open_fg_subalgebra (k : Type u) [Field k] (X : Scheme.{u})
       ← Scheme.Hom.comp_preimage, subalgebraProjection_transition,
       subalgebraProjection_transition]
   -- The local lemma uses no compactness or quasi-separatedness hypothesis.
-  have hlocal : ∀ x : V, ∃ U : Y.Opens, P U ∧ x.1 ∈ U ∧ U ≤ V := by
+  have hlocal : ∀ x : V, ∃ U : Y.Opens, P U ∧ x.val ∈ U ∧ U ≤ V := by
     intro x
     obtain ⟨B, hB, W, hW, hx, hle⟩ :=
-      exists_descended_qc_neighborhood k X f A V x.1 x.2
+      exists_descended_qc_neighborhood k X f A V x.val x.property
     exact ⟨_, ⟨B, hB, W, hW, rfl⟩, hx, hle⟩
   choose U hU hxU hUV using hlocal
   -- Only here do we use compactness of V to select finitely many neighborhoods.
-  obtain ⟨s, hs⟩ := hV.elim_finite_subcover (fun x : V ↦ (U x).1)
+  obtain ⟨s, hs⟩ := hV.elim_finite_subcover (fun x : V ↦ (U x).carrier)
     (fun x ↦ (U x).isOpen) (by
       intro x hx
       exact Set.mem_iUnion.mpr ⟨⟨x, hx⟩, hxU ⟨x, hx⟩⟩)

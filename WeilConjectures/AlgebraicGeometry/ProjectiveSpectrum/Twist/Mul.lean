@@ -53,7 +53,7 @@ def unitToPresheafInAbZero :
 @[simp]
 theorem unitToPresheafInAbZero_app_apply {U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒᵖ}
     (s : (Proj 𝒜).ringCatSheaf.obj.obj U) (x : U.unop) :
-    (unitToPresheafInAbZero.app U s).1 x = degreePart.zeroEquiv (s.1 x) :=
+    (unitToPresheafInAbZero.app U s).val x = degreePart.zeroEquiv (s.val x) :=
   rfl
 
 /-- The inverse of the canonical map from the sections of the structure sheaf to those
@@ -61,9 +61,9 @@ of `𝒪(0)`, given by the inverse of `HomogeneousLocalization.degreePart.zeroEq
 point. -/
 def sectionsZeroInv {U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒᵖ} (t : sections 𝒜 0 U) :
     (Proj 𝒜).ringCatSheaf.obj.obj U :=
-  ⟨fun x ↦ degreePart.zeroEquiv.symm (t.1 x), by
+  ⟨fun x ↦ degreePart.zeroEquiv.symm (t.val x), by
     intro x
-    obtain ⟨V, hxV, e, i, j, hij, ⟨a, ha⟩, ⟨b, hb⟩, hw, w⟩ := t.2 x
+    obtain ⟨V, hxV, e, i, j, hij, ⟨a, ha⟩, ⟨b, hb⟩, hw, w⟩ := t.property x
     obtain rfl : i = j := by omega
     refine ⟨V, hxV, e, i, ⟨a, ha⟩, ⟨b, hb⟩, hw, fun y ↦ ?_⟩
     refine (LinearEquiv.symm_apply_eq _).mpr ((w y).trans ?_)
@@ -75,7 +75,7 @@ at every point. -/
 @[simp]
 theorem zeroEquiv_sectionsZeroInv {U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒᵖ}
     (t : sections 𝒜 0 U) (x : U.unop) :
-    degreePart.zeroEquiv ((sectionsZeroInv t).1 x) = t.1 x :=
+    degreePart.zeroEquiv ((sectionsZeroInv t).val x) = t.val x :=
   LinearEquiv.apply_symm_apply _ _
 
 end Zero
@@ -90,9 +90,9 @@ include hf
 abelian groups from `𝒪(m)` to `𝒪(m + d)`. -/
 def mulPresheafHom : presheafInAb 𝒜 m ⟶ presheafInAb 𝒜 (m + d) where
   app U := AddCommGrpCat.ofHom
-    { toFun s := ⟨_, isLocallyFraction_mul rfl s.2
+    { toFun s := ⟨_, isLocallyFraction_mul rfl s.property
         (isLocallyFraction_mk (by simp) ⟨f, hf⟩ ⟨1, SetLike.one_mem_graded 𝒜⟩
-          fun x ↦ (Ideal.ne_top_iff_one _).mp x.1.isPrime.ne_top)⟩
+          fun x ↦ (Ideal.ne_top_iff_one _).mp x.val.isPrime.ne_top)⟩
       map_zero' := Subtype.ext (funext fun _ ↦ Subtype.ext (zero_mul _))
       map_add' _ _ := Subtype.ext (funext fun _ ↦ Subtype.ext (add_mul _ _ _)) }
   naturality _ _ _ := rfl
@@ -101,8 +101,9 @@ def mulPresheafHom : presheafInAb 𝒜 m ⟶ presheafInAb 𝒜 (m + d) where
 @[simp]
 theorem val_mulPresheafHom_app_apply {U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒᵖ}
     (s : (presheafInAb 𝒜 m).obj U) (x : U.unop) :
-    (((mulPresheafHom m hf).app U s).1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) =
-      (s.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) * Localization.mk f 1 :=
+    (((mulPresheafHom m hf).app U s).val x :
+        Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
+      (s.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) * Localization.mk f 1 :=
   rfl
 
 /-- On an open set `U` contained in `D₊(f)`, division by the homogeneous element `f` of
@@ -111,9 +112,9 @@ def divPresheafHomApp {U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒᵖ}
     (hU : U.unop ≤ ProjectiveSpectrum.basicOpen 𝒜 f) :
     (presheafInAb 𝒜 (m + d)).obj U ⟶ (presheafInAb 𝒜 m).obj U :=
   AddCommGrpCat.ofHom
-    { toFun s := ⟨_, isLocallyFraction_mul (add_neg_cancel_right m d) s.2
+    { toFun s := ⟨_, isLocallyFraction_mul (add_neg_cancel_right m d) s.property
         (isLocallyFraction_mk (by simp) ⟨1, SetLike.one_mem_graded 𝒜⟩ ⟨f, hf⟩
-          fun x ↦ hU x.2)⟩
+          fun x ↦ hU x.property)⟩
       map_zero' := Subtype.ext (funext fun _ ↦ Subtype.ext (zero_mul _))
       map_add' _ _ := Subtype.ext (funext fun _ ↦ Subtype.ext (add_mul _ _ _)) }
 
@@ -122,9 +123,9 @@ def divPresheafHomApp {U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒᵖ}
 theorem val_divPresheafHomApp_apply {U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒᵖ}
     (hU : U.unop ≤ ProjectiveSpectrum.basicOpen 𝒜 f) (s : (presheafInAb 𝒜 (m + d)).obj U)
     (x : U.unop) :
-    ((divPresheafHomApp m hf hU s).1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) =
-      (s.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) *
-        Localization.mk 1 (⟨f, hU x.2⟩ : x.1.asHomogeneousIdeal.toIdeal.primeCompl) :=
+    ((divPresheafHomApp m hf hU s).val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
+      (s.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) *
+        Localization.mk 1 (⟨f, hU x.property⟩ : x.val.asHomogeneousIdeal.toIdeal.primeCompl) :=
   rfl
 
 /-- On an open set `U` contained in `D₊(f)`, multiplication by `f` is a bijection from the
@@ -133,10 +134,10 @@ theorem isIso_mulPresheafHom_app {U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒ�
     (hU : U.unop ≤ ProjectiveSpectrum.basicOpen 𝒜 f) : IsIso ((mulPresheafHom m hf).app U) := by
   have key (x : U.unop) :
       Localization.mk f 1 *
-          Localization.mk 1 (⟨f, hU x.2⟩ : x.1.asHomogeneousIdeal.toIdeal.primeCompl) =
-        (1 : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) := by
+          Localization.mk 1 (⟨f, hU x.property⟩ : x.val.asHomogeneousIdeal.toIdeal.primeCompl) =
+        (1 : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) := by
     rw [Localization.mk_mul, one_mul, mul_one]
-    exact Localization.mk_self (⟨f, hU x.2⟩ : x.1.asHomogeneousIdeal.toIdeal.primeCompl)
+    exact Localization.mk_self (⟨f, hU x.property⟩ : x.val.asHomogeneousIdeal.toIdeal.primeCompl)
   have key' (x : U.unop) := (mul_comm _ _).trans (key x)
   refine ⟨divPresheafHomApp m hf hU, ?_, ?_⟩ <;>
   · ext s : 2

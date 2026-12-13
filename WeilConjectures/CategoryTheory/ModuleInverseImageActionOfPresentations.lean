@@ -25,6 +25,106 @@ variable {C D : Type u} [SmallCategory C] [SmallCategory D]
   {A : Sheaf J RingCat.{u}} {B : Sheaf K RingCat.{u}}
   (φ : A ⟶ (F.sheafPushforwardContinuous RingCat.{u} J K).obj B)
   (M : SheafOfModules.{u} A)
+private theorem inverseImageAction_of_presentations_scalar_add_mul
+    (pr : SheafPullbackUnitPresentation (F := F)
+      ((sheafCompose J (CategoryTheory.forget RingCat.{u})).obj A)
+      ((sheafCompose K (CategoryTheory.forget RingCat.{u})).obj B))
+    (hr : pr.unit = (sheafCompose J (CategoryTheory.forget RingCat.{u})).map φ)
+    (pa : SheafPullbackUnitPresentation (F := F)
+      ((sheafCompose J (CategoryTheory.forget AddCommGrpCat.{u})).obj ((toSheaf A).obj M))
+      ((sheafCompose K (CategoryTheory.forget AddCommGrpCat.{u})).obj
+        ((sheafPullback F AddCommGrpCat.{u} J K).obj ((toSheaf A).obj M))))
+    (ha : pa.unit = (sheafCompose J (CategoryTheory.forget AddCommGrpCat.{u})).map
+      ((sheafAdjunctionContinuous F AddCommGrpCat.{u} J K).unit.app ((toSheaf A).obj M)))
+    (act : ∀ U : Dᵒᵖ, B.obj.obj U →
+      ((sheafPullback F AddCommGrpCat.{u} J K).obj ((toSheaf A).obj M)).obj.obj U →
+      ((sheafPullback F AddCommGrpCat.{u} J K).obj ((toSheaf A).obj M)).obj.obj U)
+    (hn : ∀ {U V : Dᵒᵖ} (i : U ⟶ V) (r : B.obj.obj U)
+      (m : ((sheafPullback F AddCommGrpCat.{u} J K).obj ((toSheaf A).obj M)).obj.obj U),
+      ((sheafPullback F AddCommGrpCat.{u} J K).obj ((toSheaf A).obj M)).obj.map i (act U r m) =
+        act V (B.obj.map i r)
+          (((sheafPullback F AddCommGrpCat.{u} J K).obj ((toSheaf A).obj M)).obj.map i m))
+    (hu : ∀ (U : Cᵒᵖ) (r : A.obj.obj U) (m : M.val.obj U),
+      act (F.op.obj U) (φ.hom.app U r)
+          (((sheafAdjunctionContinuous F AddCommGrpCat.{u} J K).unit.app
+            ((toSheaf A).obj M)).hom.app U m) =
+        ((sheafAdjunctionContinuous F AddCommGrpCat.{u} J K).unit.app
+          ((toSheaf A).obj M)).hom.app U (r • m)) :
+    (∀ U r s m, act U (r + s) m = act U r m + act U s m) ∧
+      ∀ U r s m, act U (r * s) m = act U r (act U s m) := by
+  let N := (sheafPullback F AddCommGrpCat.{u} J K).obj ((toSheaf A).obj M)
+  let R := (sheafCompose K (CategoryTheory.forget RingCat.{u})).obj B
+  let T := (sheafCompose K (CategoryTheory.forget AddCommGrpCat.{u})).obj N
+  let η := (sheafAdjunctionContinuous F AddCommGrpCat.{u} J K).unit.app ((toSheaf A).obj M)
+  constructor
+  · let a : R ⊗ (R ⊗ T) ⟶ T :=
+      ⟨{ app := fun U ↦ ↾fun x ↦
+           act U ((show B.obj.obj U from x.1) + (show B.obj.obj U from x.2.1)) x.2.2
+         naturality := by
+           intro U V i
+           ext x
+           change act V (B.obj.map i x.1 + B.obj.map i x.2.1) (N.obj.map i x.2.2) =
+             N.obj.map i (act U ((show B.obj.obj U from x.1) + (show B.obj.obj U from x.2.1)) x.2.2)
+           rw [hn, (B.obj.map i).hom.map_add] }⟩
+    let b : R ⊗ (R ⊗ T) ⟶ T :=
+      ⟨{ app := fun U ↦ ↾fun x ↦ act U x.1 x.2.2 + act U x.2.1 x.2.2
+         naturality := by
+           intro U V i
+           ext x
+           change act V (B.obj.map i x.1) (N.obj.map i x.2.2) +
+             act V (B.obj.map i x.2.1) (N.obj.map i x.2.2) =
+               N.obj.map i (act U x.1 x.2.2 + act U x.2.1 x.2.2)
+           rw [(N.obj.map i).hom.map_add, hn, hn] }⟩
+    have h := (pr.tensor (pr.tensor pa)).hom_ext a b (by
+      intro U x
+      change act (F.op.obj U) ((show B.obj.obj (F.op.obj U) from pr.unit.hom.app U x.1) +
+        (show B.obj.obj (F.op.obj U) from pr.unit.hom.app U x.2.1))
+        ((show N.obj.obj (F.op.obj U) from pa.unit.hom.app U x.2.2)) =
+          act (F.op.obj U) (pr.unit.hom.app U x.1) (pa.unit.hom.app U x.2.2) +
+          act (F.op.obj U) (pr.unit.hom.app U x.2.1) (pa.unit.hom.app U x.2.2)
+      rw [hr, ha]
+      change act (F.op.obj U) (φ.hom.app U x.1 + φ.hom.app U x.2.1)
+        (η.hom.app U x.2.2) =
+          act (F.op.obj U) (φ.hom.app U x.1) (η.hom.app U x.2.2) +
+          act (F.op.obj U) (φ.hom.app U x.2.1) (η.hom.app U x.2.2)
+      rw [← (φ.hom.app U).hom.map_add, hu, add_smul,
+        (η.hom.app U).hom.map_add, hu, hu])
+    intro U r s m
+    exact congrArg (fun z ↦ z.hom.app U (r, s, m)) h
+  · let a : R ⊗ (R ⊗ T) ⟶ T :=
+      ⟨{ app := fun U ↦ ↾fun x ↦
+           act U ((show B.obj.obj U from x.1) * (show B.obj.obj U from x.2.1)) x.2.2
+         naturality := by
+           intro U V i
+           ext x
+           change act V (B.obj.map i x.1 * B.obj.map i x.2.1) (N.obj.map i x.2.2) =
+             N.obj.map i (act U ((show B.obj.obj U from x.1) * (show B.obj.obj U from x.2.1)) x.2.2)
+           rw [hn, (B.obj.map i).hom.map_mul] }⟩
+    let b : R ⊗ (R ⊗ T) ⟶ T :=
+      ⟨{ app := fun U ↦ ↾fun x ↦ act U x.1 (act U x.2.1 x.2.2)
+         naturality := by
+           intro U V i
+           ext x
+           change act V (B.obj.map i x.1)
+             (act V (B.obj.map i x.2.1) (N.obj.map i x.2.2)) =
+               N.obj.map i (act U x.1 (act U x.2.1 x.2.2))
+           rw [hn, hn] }⟩
+    have h := (pr.tensor (pr.tensor pa)).hom_ext a b (by
+      intro U x
+      change act (F.op.obj U) ((show B.obj.obj (F.op.obj U) from pr.unit.hom.app U x.1) *
+        (show B.obj.obj (F.op.obj U) from pr.unit.hom.app U x.2.1))
+        ((show N.obj.obj (F.op.obj U) from pa.unit.hom.app U x.2.2)) =
+          act (F.op.obj U) (pr.unit.hom.app U x.1)
+            (act (F.op.obj U) (pr.unit.hom.app U x.2.1) (pa.unit.hom.app U x.2.2))
+      rw [hr, ha]
+      change act (F.op.obj U) (φ.hom.app U x.1 * φ.hom.app U x.2.1)
+        (η.hom.app U x.2.2) =
+          act (F.op.obj U) (φ.hom.app U x.1)
+            (act (F.op.obj U) (φ.hom.app U x.2.1) (η.hom.app U x.2.2))
+      rw [← (φ.hom.app U).hom.map_mul, hu, hu, hu, mul_smul])
+    intro U r s m
+    exact congrArg (fun z ↦ z.hom.app U (r, s, m)) h
+
 /-- Transport the scalar operation, and test each module law on products of unit sections.
 Source: Stacks Project, Tag 03D2. -/
 theorem inverseImageAction_of_presentations
@@ -163,75 +263,8 @@ theorem inverseImageAction_of_presentations
         (η.hom.app U).hom.map_add, hu, hu])
     intro U r m n
     exact congrArg (fun z ↦ z.hom.app U (r, m, n)) h
-  have hscalaradd : ∀ U r s m, act U (r + s) m = act U r m + act U s m := by
-    let a : R ⊗ (R ⊗ T) ⟶ T :=
-      ⟨{ app := fun U ↦ ↾fun x ↦
-           act U ((show B.obj.obj U from x.1) + (show B.obj.obj U from x.2.1)) x.2.2
-         naturality := by
-           intro U V i
-           ext x
-           change act V (B.obj.map i x.1 + B.obj.map i x.2.1) (N.obj.map i x.2.2) =
-             N.obj.map i (act U ((show B.obj.obj U from x.1) + (show B.obj.obj U from x.2.1)) x.2.2)
-           rw [hn, (B.obj.map i).hom.map_add] }⟩
-    let b : R ⊗ (R ⊗ T) ⟶ T :=
-      ⟨{ app := fun U ↦ ↾fun x ↦ act U x.1 x.2.2 + act U x.2.1 x.2.2
-         naturality := by
-           intro U V i
-           ext x
-           change act V (B.obj.map i x.1) (N.obj.map i x.2.2) +
-             act V (B.obj.map i x.2.1) (N.obj.map i x.2.2) =
-               N.obj.map i (act U x.1 x.2.2 + act U x.2.1 x.2.2)
-           rw [(N.obj.map i).hom.map_add, hn, hn] }⟩
-    have h := (pr.tensor (pr.tensor pa)).hom_ext a b (by
-      intro U x
-      change act (F.op.obj U) ((show B.obj.obj (F.op.obj U) from pr.unit.hom.app U x.1) +
-        (show B.obj.obj (F.op.obj U) from pr.unit.hom.app U x.2.1))
-        ((show N.obj.obj (F.op.obj U) from pa.unit.hom.app U x.2.2)) =
-          act (F.op.obj U) (pr.unit.hom.app U x.1) (pa.unit.hom.app U x.2.2) +
-          act (F.op.obj U) (pr.unit.hom.app U x.2.1) (pa.unit.hom.app U x.2.2)
-      rw [hr, ha]
-      change act (F.op.obj U) (φ.hom.app U x.1 + φ.hom.app U x.2.1)
-        (η.hom.app U x.2.2) =
-          act (F.op.obj U) (φ.hom.app U x.1) (η.hom.app U x.2.2) +
-          act (F.op.obj U) (φ.hom.app U x.2.1) (η.hom.app U x.2.2)
-      rw [← (φ.hom.app U).hom.map_add, hu, add_smul,
-        (η.hom.app U).hom.map_add, hu, hu])
-    intro U r s m
-    exact congrArg (fun z ↦ z.hom.app U (r, s, m)) h
-  have hmul : ∀ U r s m, act U (r * s) m = act U r (act U s m) := by
-    let a : R ⊗ (R ⊗ T) ⟶ T :=
-      ⟨{ app := fun U ↦ ↾fun x ↦
-           act U ((show B.obj.obj U from x.1) * (show B.obj.obj U from x.2.1)) x.2.2
-         naturality := by
-           intro U V i
-           ext x
-           change act V (B.obj.map i x.1 * B.obj.map i x.2.1) (N.obj.map i x.2.2) =
-             N.obj.map i (act U ((show B.obj.obj U from x.1) * (show B.obj.obj U from x.2.1)) x.2.2)
-           rw [hn, (B.obj.map i).hom.map_mul] }⟩
-    let b : R ⊗ (R ⊗ T) ⟶ T :=
-      ⟨{ app := fun U ↦ ↾fun x ↦ act U x.1 (act U x.2.1 x.2.2)
-         naturality := by
-           intro U V i
-           ext x
-           change act V (B.obj.map i x.1)
-             (act V (B.obj.map i x.2.1) (N.obj.map i x.2.2)) =
-               N.obj.map i (act U x.1 (act U x.2.1 x.2.2))
-           rw [hn, hn] }⟩
-    have h := (pr.tensor (pr.tensor pa)).hom_ext a b (by
-      intro U x
-      change act (F.op.obj U) ((show B.obj.obj (F.op.obj U) from pr.unit.hom.app U x.1) *
-        (show B.obj.obj (F.op.obj U) from pr.unit.hom.app U x.2.1))
-        ((show N.obj.obj (F.op.obj U) from pa.unit.hom.app U x.2.2)) =
-          act (F.op.obj U) (pr.unit.hom.app U x.1)
-            (act (F.op.obj U) (pr.unit.hom.app U x.2.1) (pa.unit.hom.app U x.2.2))
-      rw [hr, ha]
-      change act (F.op.obj U) (φ.hom.app U x.1 * φ.hom.app U x.2.1)
-        (η.hom.app U x.2.2) =
-          act (F.op.obj U) (φ.hom.app U x.1)
-            (act (F.op.obj U) (φ.hom.app U x.2.1) (η.hom.app U x.2.2))
-      rw [← (φ.hom.app U).hom.map_mul, hu, hu, hu, mul_smul])
-    intro U r s m
-    exact congrArg (fun z ↦ z.hom.app U (r, s, m)) h
+  obtain ⟨hscalaradd, hmul⟩ :=
+    inverseImageAction_of_presentations_scalar_add_mul φ M pr hr pa ha act hn hu
   let modules (U : Dᵒᵖ) : Module (B.obj.obj U) (N.obj.obj U) :=
     { smul := act U
       one_smul := hone U
