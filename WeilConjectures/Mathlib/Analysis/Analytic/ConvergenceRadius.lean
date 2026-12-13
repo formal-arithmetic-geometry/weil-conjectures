@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Analytic.ConvergenceRadius
 public import Mathlib.Analysis.Analytic.OfScalars
+public import Mathlib.Analysis.Analytic.Uniqueness
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.RingTheory.EuclideanDomain
@@ -217,7 +218,7 @@ theorem hasNonnegCoeffs_iff {f : ℂ⟦X⟧} : f.HasNonnegCoeffs ↔ ∀ n, 0 �
   refine forall_congr' fun n ↦ ⟨?_, fun h ↦ ?_⟩
   · rintro ⟨a, ha⟩
     rw [← ha]
-    exact Complex.zero_le_real.2 a.property
+    exact Complex.zero_le_real.2 a.coe_nonneg
   · obtain ⟨a, ha, h⟩ := RCLike.nonneg_iff_exists_ofReal.1 h
     exact ⟨⟨a, ha⟩, h⟩
 
