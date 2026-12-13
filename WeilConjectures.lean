@@ -25718,6 +25718,11 @@ public import WeilConjectures.Tactic.RflByKernel
 public import WeilConjectures.Tactic.TransportExact
 public import WeilConjectures.Tactic.TransportModProofs
 public import WeilConjectures.TateTwist.ComparisonSingle
+public import WeilConjectures.TateTwist.ComparisonSingleInv
+public import WeilConjectures.TateTwist.ComparisonSingleInvShortcut
+public import WeilConjectures.TateTwist.ComparisonSingleNaturality
+public import WeilConjectures.TateTwist.ComparisonSingleRestrictScalars
+public import WeilConjectures.TateTwist.ComparisonSingleRestrictScalarsHom
 public import WeilConjectures.TateTwist.EtaleTateSheafPow
 public import WeilConjectures.TateTwist.FiniteRootsOfUnity
 public import WeilConjectures.TateTwist.Integral
