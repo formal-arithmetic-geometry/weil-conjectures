@@ -277,4 +277,30 @@ noncomputable def derivedExtendScalarsLowerShriekMapOfComp
 
 end Comp
 
+section Proper
+
+variable {X Y : Scheme.{u}} (p : X ⟶ Y) [HasCompactification p] [IsProper p]
+
+/-- The comparison `Rp_! ⋙ Ψ ⟶ Ψ ⋙ Rp_!` for a proper `p`: the comparison
+`Ψ Rp_* ⟶ Rp_* Ψ` (`AlgebraicGeometry.Etale.derivedExtendScalarsLowerStarMap`) through
+`Rp_! ≅ Rp_*` (`AlgebraicGeometry.Etale.rightDerivedLowerShriekIsoRightDerivedLowerStar`). -/
+noncomputable def derivedExtendScalarsLowerShriekMapOfIsProper :
+    TwoSquare R(p)_![ModuleCat.{u + 1} Λ] (derivedExtendScalars hρ ha X)
+      (derivedExtendScalars hρ ha Y) R(p)_![ModuleCat.{u + 1} Λ'] :=
+  Functor.whiskerRight
+      (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) p).hom
+      (derivedExtendScalars hρ ha Y) ≫ derivedExtendScalarsLowerStarMap hρ ha p ≫
+    Functor.whiskerLeft (derivedExtendScalars hρ ha X)
+      (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ') p).inv
+
+omit [Finite Λ] [Finite Λ'] in
+/-- For a closed immersion, `derivedExtendScalarsLowerShriekMapOfIsProper` is the commutation
+`Ψ ⋙ Ri_! ≅ Ri_! ⋙ Ψ` of `AlgebraicGeometry.Etale.derivedExtendScalarsLowerShriekIso`. -/
+lemma derivedExtendScalarsLowerShriekMapOfIsProper_eq [IsClosedImmersion p] :
+    derivedExtendScalarsLowerShriekMapOfIsProper hρ ha p =
+      (derivedExtendScalarsLowerShriekIso hρ ha p).hom :=
+  rfl
+
+end Proper
+
 end AlgebraicGeometry.Etale
