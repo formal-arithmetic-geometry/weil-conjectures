@@ -97,6 +97,7 @@ public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.OpenTensorNormali
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.OpenTensorNormalization.FiniteBaseChangeRestrictionRightSquare
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.Reduction
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.ReductionExtendScalars
+public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.ReductionExtendScalarsUnit
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.RestrictCoextendScalars
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.RestrictScalars
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.RestrictScalarsSquare
@@ -15830,6 +15831,7 @@ public import WeilConjectures.CategoryTheory.ModuleObjects.ExtendScalarsComapUni
 public import WeilConjectures.CategoryTheory.ModuleObjects.ExtendScalarsFlat
 public import WeilConjectures.CategoryTheory.ModuleObjects.ExtendScalarsMonoidal
 public import WeilConjectures.CategoryTheory.ModuleObjects.ExtendScalarsMonoidalComp
+public import WeilConjectures.CategoryTheory.ModuleObjects.ExtendScalarsMonoidalUnit
 public import WeilConjectures.CategoryTheory.ModuleObjects.ExtendScalarsOfIsIso
 public import WeilConjectures.CategoryTheory.ModuleObjects.ExtendScalarsRegularEnd
 public import WeilConjectures.CategoryTheory.ModuleObjects.ExtendScalarsRetraction
@@ -24468,6 +24470,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.Scalars
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.SectionCoherence
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.StrictlyHenselianBaseChange
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.UnitChangeOfRings
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.UpperStar
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.UpperStarCompCoherence
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.UpperStarDerived
