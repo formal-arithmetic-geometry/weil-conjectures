@@ -55,7 +55,7 @@ theorem Fiber.localRingHom_surjective_ker_quotientEquiv
   let pB := p.map (algebraMap A B)
   let E := B ⧸ pB
   let e₁ : p.Fiber B ≃ₐ[B] D ⧸ pB.map (algebraMap B D) := Fiber.algEquivAux₁ p
-  let Q' : Ideal (D ⧸ pB.map (algebraMap B D)) := Q.comap e₁.symm
+  let Q' : Ideal (D ⧸ pB.map (algebraMap B D)) := Q.comap (e₁.symm.toAlgHom : _ →+* p.Fiber B)
   have : (Q'.under E).LiesOver q := under_liesOver_of_liesOver E Q' (Q.under B)
   have : Algebra.algebraMapSubmonoid E q.primeCompl = (Q'.under E).primeCompl :=
     algebraMapSubmonoid_primeCompl_of_liesOver_surjective
