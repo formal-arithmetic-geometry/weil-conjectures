@@ -13,6 +13,33 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison
 
 /-!
 # The reduction comparison of a proper pushforward and the change of level
+
+Write `red_m` for the reduction modulo `ℓᵐ` of bounded constructible `𝒪_E`-complexes read on the
+étale site (`ProEtale.CondensedRing.etaleReduction`), `υ_m : red_m ∘ Lp^* ≅ Lp^* ∘ red_m` for its
+pullback comparison (`ProEtale.CondensedRing.etaleReductionUpperStarIso`),
+`β : Ψ(red_{n+1} K) ≅ red_n K` (`ProEtale.CondensedRing.etaleReductionExtendScalarsIso`) for the
+change of level `Ψ = - ⊗ᴸ_{𝒪_E ⧸ ℓⁿ⁺¹} 𝒪_E ⧸ ℓⁿ` and, for a proper `p`,
+`γ_m : Rp_! ⋙ red_m ≅ red_m ⋙ Rp_!` for the reduction comparison of `Rp_!`
+(`ProEtale.CondensedRing.etaleReductionLowerShriekIso`).
+
+* `ProEtale.CondensedRing.mateEquiv_etaleReductionUpperStarIso_inv_app`: the mate `μ_m` of `υ_m⁻¹`
+  under the adjunctions `Lp^* ⊣ Rp_*` is the paste of the condensed comparison
+  `boundedConstructibleLowerStarIntegersModPowReduction` and of the comparison
+  `finiteEtaleReadingLowerStarIso` of the étale reading with `Rp_*`;
+* `ProEtale.CondensedRing.map_mateEquiv_etaleReductionUpperStarIso_inv_app_comp`: the `μ_m` are
+  compatible with `β` and with the commutation `Ψ Rp_* ⟶ Rp_* Ψ`
+  (`Etale.derivedExtendScalarsLowerStarMap`), by the cube law of mates from the corresponding
+  statement for `υ_m`
+  (`map_etaleReductionUpperStarIso_hom_app_comp_derivedExtendScalarsPullbackIso`);
+* `ProEtale.CondensedRing.etaleReductionLowerShriekIso_inv_app_comp`: through `Rp_! ≅ Rp_*` on
+  both sides, `γ_m⁻¹` is `μ_m⁻¹`;
+* `ProEtale.CondensedRing.map_etaleReductionLowerShriekIso_inv_app_comp`: hence `γ_m` is
+  compatible with `β` and with the commutation `Rp_! ⋙ Ψ ⟶ Ψ ⋙ Rp_!`
+  (`Etale.derivedExtendScalarsLowerShriekMapOfIsProper`).
+
+The kernel compares components of the isomorphism `Rp_! ≅ Rp_*` at the two spellings `red M` and
+`ρ(red^{cond} M)` of the same object only slowly; the private lemmas `app_etaleReduction_obj` and
+`app_comp_obj` make this comparison for a variable natural transformation.
 -/
 
 @[expose] public section
@@ -37,6 +64,11 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (E : Type) [Field E] [Algebra E (PadicAlgC
 
 attribute [local instance] HasCompactification.of_over
 
+/-- **The mate of the pullback comparison of the étale reduction**: under the adjunctions
+`Lp^* ⊣ Rp_*` on bounded constructible `𝒪_E`-complexes and on étale complexes, the mate
+`Rp_* ⋙ red ⟶ red ⋙ Rp_*` of `υ⁻¹` (`etaleReductionUpperStarIso`) is the étale reading of the
+condensed comparison `boundedConstructibleLowerStarIntegersModPowReduction` followed by the
+comparison `finiteEtaleReadingLowerStarIso` of the étale reading with `Rp_*`. -/
 theorem mateEquiv_etaleReductionUpperStarIso_inv_app (p : X ⟶ Y)
     (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
     (mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E p)
@@ -66,6 +98,12 @@ theorem mateEquiv_etaleReductionUpperStarIso_inv_app (p : X ⟶ Y)
   refine (NatTrans.congr_app h₂ K).trans ?_
   simp [TwoSquare.vComp, boundedConstructibleLowerStarIntegersModPowReduction]
 
+/-- **The mates of the pullback comparisons of the étale reduction are compatible with the change
+of level**: for the mates `μ_m : Rp_* ⋙ red_m ⟶ red_m ⋙ Rp_*` of `υ_m⁻¹`
+(`etaleReductionUpperStarIso`), `Ψ(μ_{n+1}) ≫ θ_* ≫ Rp_*(β) = β ≫ μ_n`, where
+`θ_* : Ψ Rp_* ⟶ Rp_* Ψ` is `Etale.derivedExtendScalarsLowerStarMap`. This is the cube law of mates
+(`CategoryTheory.mateEquiv_app_cube`) applied to the compatibility of the `υ_m` with `β`
+(`map_etaleReductionUpperStarIso_hom_app_comp_derivedExtendScalarsPullbackIso`). -/
 theorem map_mateEquiv_etaleReductionUpperStarIso_inv_app_comp (p : X ⟶ Y)
     (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
     (integersModPowDerivedExtendScalars ℓ E n Y.left).map
@@ -161,6 +199,10 @@ private lemma app_comp_obj {C : Type*} [Category C]
         M) :=
   rfl
 
+/-- **The reduction comparison of `Rp_!` through `Rp_! ≅ Rp_*`**: for a proper `p`, `γ⁻¹`
+(`etaleReductionLowerShriekIso`), followed by `red(Rp_! ≅ Rp_*)` and by the mate `μ` of the
+inverse of the pullback comparison `etaleReductionUpperStarIso`, is the isomorphism
+`Rp_! ≅ Rp_*` of étale complexes. -/
 theorem etaleReductionLowerShriekIso_inv_app_comp (p : X ⟶ Y) [IsProper p.left]
     (M : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
     (etaleReductionLowerShriekIso ℓ E n p).inv.app M ≫
@@ -232,6 +274,13 @@ theorem etaleReductionLowerShriekIso_inv_app_comp (p : X ⟶ Y) [IsProper p.left
   simp only [Category.assoc]
   exact (congrArg (_ ≫ ·) ht).trans (Category.comp_id _)
 
+/-- **The reduction comparison of a proper pushforward is compatible with the change of level**:
+for a proper `p` and a bounded constructible `𝒪_E`-complex `M`, the reduction comparisons
+`γ_m : Rp_! ⋙ red_m ≅ red_m ⋙ Rp_!` (`etaleReductionLowerShriekIso`) satisfy
+`Ψ(γ_{n+1}⁻¹) ≫ β = θ_p ≫ Rp_!(β) ≫ γ_n⁻¹`, where `θ_p : Rp_! ⋙ Ψ ⟶ Ψ ⋙ Rp_!` is
+`Etale.derivedExtendScalarsLowerShriekMapOfIsProper`. Through `Rp_! ≅ Rp_*`
+(`etaleReductionLowerShriekIso_inv_app_comp`), this is
+`map_mateEquiv_etaleReductionUpperStarIso_inv_app_comp`. -/
 theorem map_etaleReductionLowerShriekIso_inv_app_comp (p : X ⟶ Y) [IsProper p.left]
     (M : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
     (integersModPowDerivedExtendScalars ℓ E n Y.left).map

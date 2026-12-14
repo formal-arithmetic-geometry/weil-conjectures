@@ -11,6 +11,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTransitionUpperShriek
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTransitionUpperStar
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTransitionLowerShriek
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTransitionProper
 public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalTransition
 
 /-!
@@ -299,14 +300,13 @@ theorem map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_pro
 /-- **The composition isomorphisms `RΔ^! ω_{p₁} ≅ Λ_X` of the diagonal are compatible with the
 change of level** (the hypothesis `hε` of
 `etaleDualizingComplexTwistShiftCompatible_of_preservesKummerBoundaries`), given `hC` and `hA` of
-`map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_etaleReduction` and a
-statement `hp` on the chosen compactification `Δ = p ∘ i` of the diagonal
-(`compactificationOverField`): the reduction comparison `γ_p` of the proper `p`
-(`etaleReductionLowerShriekIso`) is compatible with `β` and with the commutation of `Ψ` with
-`Rp_! ≅ Rp_*`. The corresponding statement for the pullback `i^*`, that the reduction comparisons
-`etaleReductionUpperStarIso` are compatible with `β` and with `Ψ Li^* ≅ Li^* Ψ`, holds for every
-morphism (`map_etaleReductionUpperStarIso_hom_app_comp_derivedExtendScalarsPullbackIso`).
-Together they give the statement `hB` of
+`map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_etaleReduction`. For the
+chosen compactification `Δ = p ∘ i` of the diagonal (`compactificationOverField`), the reduction
+comparisons of the pullback `i^*` are compatible with `β` and with `Ψ Li^* ≅ Li^* Ψ`
+(`map_etaleReductionUpperStarIso_hom_app_comp_derivedExtendScalarsPullbackIso`), and the reduction
+comparison `γ_p` of the proper `p` (`etaleReductionLowerShriekIso`) is compatible with `β` and
+with the commutation of `Ψ` with `Rp_! ≅ Rp_*`
+(`map_etaleReductionLowerShriekIso_inv_app_comp`). Together they give the statement `hB` of
 `map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_proEtale`
 by `derivedExtendScalarsLowerShriekIso_inv_app_comp_of_compactification`. -/
 theorem map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_compactification
@@ -326,26 +326,6 @@ theorem map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_com
         (Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId
           (integersModPowCoeff.{u} ℓ E.val m) (pullback.fst f.left f.left)
           (pullback.diagonal f.left) (pullback.diagonal_fst f.left)).hom)
-    (hp : ∀ M : Dᵇc((compactificationOverField (fibreSquareDiagonal f)).overObj.left)⟦
-        Profinite.padicIntegersRingObj ℓ E.val⟧,
-      (integersModPowDerivedExtendScalars ℓ E.val n (fibreSquare f).left).map
-          ((etaleReductionLowerShriekIso ℓ E.val (n + 1)
-            (compactificationOverField (fibreSquareDiagonal f)).overG).inv.app M) ≫
-        (etaleReductionExtendScalarsIso ℓ E.val n (fibreSquare f)).hom.app
-          ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val
-            (compactificationOverField (fibreSquareDiagonal f)).overG).obj M) =
-      (Etale.derivedExtendScalarsLowerShriekMapOfIsProper
-          (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.val n)
-          (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.val n)
-          (compactificationOverField (fibreSquareDiagonal f)).overG.left).app
-          ((etaleReduction ℓ E.val (n + 1)
-            (compactificationOverField (fibreSquareDiagonal f)).overObj).obj M) ≫
-        (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))
-          (compactificationOverField (fibreSquareDiagonal f)).overG.left).map
-          ((etaleReductionExtendScalarsIso ℓ E.val n
-            (compactificationOverField (fibreSquareDiagonal f)).overObj).hom.app M) ≫
-        (etaleReductionLowerShriekIso ℓ E.val n
-          (compactificationOverField (fibreSquareDiagonal f)).overG).inv.app M)
     (hA : Etale.derivedExtendScalarsDualizingComplexPullbackFstIso
         (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.val n)
         (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.val n) f.left d
@@ -382,6 +362,6 @@ theorem map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_com
     hC (derivedExtendScalarsLowerShriekIso_inv_app_comp_of_compactification ℓ E.val n
       (fibreSquareDiagonal f)
       (map_etaleReductionUpperStarIso_hom_app_comp_derivedExtendScalarsPullbackIso ℓ E.val n _)
-      hp) hA
+      (map_etaleReductionLowerShriekIso_inv_app_comp ℓ E.val n _)) hA
 
 end AlgebraicGeometry.ProEtale.CondensedRing
