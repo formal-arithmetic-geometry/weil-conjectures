@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.TensorInverseZPowMap
+public import WeilConjectures.Mathlib.CategoryTheory.Monoidal.Category
 
 /-!
 # Integer tensor powers under monoidal functors: naturality in all degrees
@@ -33,16 +34,6 @@ open Category Functor.LaxMonoidal Functor.OplaxMonoidal
 
 variable {C : Type u₁} [Category.{v₁} C] [MonoidalCategory C]
 
-/-- Tensoring on the right with an object `X` with `X ⊗ Y ≅ 𝟙` is faithful. -/
-lemma whiskerRight_injective_of_tensorIsoUnit {X Y : C} (i : X ⊗ Y ≅ 𝟙_ C) {A B : C}
-    {f g : A ⟶ B} (h : f ▷ X = g ▷ X) : f = g := by
-  have key : ∀ k : A ⟶ B, k = (ρ_ A).inv ≫ A ◁ i.inv ≫ (α_ A X Y).inv ≫ (k ▷ X) ▷ Y ≫
-      (α_ B X Y).hom ≫ B ◁ i.hom ≫ (ρ_ B).hom := by
-    intro k
-    rw [← whiskerRight_tensor_assoc, ← whisker_exchange_assoc, whiskerLeft_inv_hom_assoc,
-      rightUnitor_naturality, Iso.inv_hom_id_assoc]
-  rw [key f, key g, h]
-
 namespace TensorInverse
 
 /-- The map `N ⟶ M'` attached to `x : N ⊗ L ⟶ 𝟙`, for a tensor inverse `M'` of `L`:
@@ -62,7 +53,7 @@ lemma ofLeft_whiskerRight_comp {L : C} (c : TensorInverse L) {N N' : C} (f : N �
 
 lemma ofLeft_injective {L : C} (c : TensorInverse L) {N : C} {x y : N ⊗ L ⟶ 𝟙_ C}
     (h : c.ofLeft x = c.ofLeft y) : x = y := by
-  refine whiskerRight_injective_of_tensorIsoUnit c.leftIso ?_
+  refine whiskerRight_injective_of_tensorIso c.leftIso ?_
   have h' : (whiskerLeftIso N c.rightIso).inv ≫ (α_ N L c.obj).inv ≫ x ▷ c.obj ≫ (λ_ c.obj).hom =
       (whiskerLeftIso N c.rightIso).inv ≫ (α_ N L c.obj).inv ≫ y ▷ c.obj ≫ (λ_ c.obj).hom := by
     simpa [ofLeft] using h
@@ -142,7 +133,7 @@ lemma app_comp_objIso_hom_comp_objIso_inv {L : C} {L₀ : C₀} (e : TensorInver
         (((e₀.map G').ofIso (Iso.refl _)).objIso (e₀.map G')).inv =
       H.map ((((e.map F).ofIso h).objIso (e₀.map G)).hom ≫
         (((e₀.map G).ofIso (Iso.refl _)).objIso (e₀.map G)).inv) ≫ γ.hom.app e₀.obj := by
-  apply whiskerRight_injective_of_tensorIsoUnit (e₀.map G').rightIso
+  apply whiskerRight_injective_of_tensorIso (e₀.map G').rightIso
   rw [← cancel_mono ((e₀.map G').ofIso (Iso.refl _)).leftIso.hom]
   have lβ := whiskerRight_app_comp_leftIso_hom F H F' β e h h' (γ.app L₀) hh
   have lγ := whiskerRight_app_comp_leftIso_hom G H G' γ.hom e₀ (Iso.refl _) (Iso.refl _)
