@@ -149,7 +149,7 @@ theorem invertible_pullback_tensor {X Y : Scheme.{v}} (f : X ⟶ Y) :
       obtain ⟨U, hy, _, e, he⟩ := exists_isFreeGenerator L (show y ∈ (⊤ : Y.Opens) from trivial)
       let q := LinearEquiv.ofBijective
         (LinearMap.toSpanSingleton (Y.presheaf.stalk y) (L.presheaf.stalk y)
-          (L.presheaf.germ U.1 y hy e)) (stalk_generator_bijective he y hy)
+          (L.presheaf.germ U.val y hy e)) (stalk_generator_bijective he y hy)
       let F := ModuleCat.extendScalars (Y.residue y).hom
       let i := (F.mapIso q.symm.toModuleIso) ≪≫ (Functor.Monoidal.εIso F).symm
       exact i.toLinearEquiv.rank_eq.trans (Module.rank_self _)

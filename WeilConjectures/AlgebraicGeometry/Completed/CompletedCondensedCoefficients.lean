@@ -348,14 +348,14 @@ private noncomputable abbrev integralPresheafMap :
     coefficientPresheaf.{u} (continuousIntegers ℓ E) ⟶ coefficientPresheaf E :=
   Functor.whiskerRight
     (Profinite.continuousMapRingPresheafMap (continuousIntegers ℓ E).subtype
-      continuous_subtype_val) (forget₂ RingCat Ab)
+      continuous_subtypeVal) (forget₂ RingCat Ab)
 
 private noncomputable def localizationLegHom (n : ℕ) :
     coefficientPresheaf.{u} (continuousIntegers ℓ E) ⟶ coefficientPresheaf E where
   app S := AddCommGrpCat.ofHom
     { toFun x := ULift.up
         (⟨fun s ↦ (x.down s : E) / (ℓ : E) ^ n,
-          (continuous_subtype_val.comp x.down.continuous).div_const _⟩ : C(S.unop, E))
+          (continuous_subtypeVal.comp x.down.continuous).div_const _⟩ : C(S.unop, E))
       map_zero' := by apply ULift.ext; ext; simp
       map_add' x y := by
         apply ULift.ext
@@ -417,7 +417,7 @@ private noncomputable def localizationCoconeIsColimit :
     isColimitOfReflects (forget Ab.{u + 1}) ?_
   refine Types.FilteredColimit.isColimitOf' _ _ ?_ ?_
   · intro x
-    let φ := (continuousIntegers ℓ E).subtype.compLeftContinuous S.unop continuous_subtype_val
+    let φ := (continuousIntegers ℓ E).subtype.compLeftContinuous S.unop continuous_subtypeVal
     let := φ.toAlgebra
     have hloc := continuousIntegralFunctions_isLocalization ℓ E S.unop
     obtain ⟨n, a, ha⟩ := IsLocalization.Away.surj
@@ -524,7 +524,7 @@ private theorem completedTransportRegularTelescope
   have hi : (asIso α).inv.app 0 = er.inv := by
     apply (cancel_mono er.hom).1
     change (asIso α).inv.app 0 ≫ (asIso α).hom.app 0 = er.inv ≫ er.hom
-    simp; rfl
+    simp
   change V.map (((asIso α).inv.app 0 ≫ F.map (c.ι.app 0)) ≫ es.hom) = φ
   rw [hi, Category.assoc, V.map_comp, hz, ← Category.assoc,
     ← V.map_comp, er.inv_hom_id]
@@ -630,12 +630,12 @@ private theorem completedIntegralRegularTelescopeFor
       ∃ e : c.pt ≅ (Mod.comap (D := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
           (coefficientMap (((sheafCompose (coherentTopology Profinite.{u})
             (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
-              (Profinite.continuousMapRingSheafMap O.subtype continuous_subtype_val))) X)).obj
+              (Profinite.continuousMapRingSheafMap O.subtype continuous_subtypeVal))) X)).obj
           (Mod.regular (condensedRingObj (Profinite.continuousMapRingObj E) X)),
         (c.ι.app 0 ≫ e.hom).hom = coefficientMap
           (((sheafCompose (coherentTopology Profinite.{u})
             (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
-              (Profinite.continuousMapRingSheafMap O.subtype continuous_subtype_val))) X := by
+              (Profinite.continuousMapRingSheafMap O.subtype continuous_subtypeVal))) X := by
   subst O
   exact completedIntegralRegularTelescope ℓ E X
 
@@ -1212,22 +1212,22 @@ theorem completedCondensedIntegral (X : Scheme.{u}) (l : ℕ) [Fact l.Prime]
         (k (n + 1)).hom ≫ completedConstantMap X
           (Ideal.Quotient.factorPow (Ideal.span {π}) (Nat.le_succ (n + 1)))) := by
   classical
-  let := PadicAlgCl.normedFieldOfAlgebra l E.1
-  let : NormedAlgebra ℚ_[l] E.1 :=
+  let := PadicAlgCl.normedFieldOfAlgebra l E.val
+  let : NormedAlgebra ℚ_[l] E.val :=
     { norm_smul_le c x := by
-        change ‖algebraMap E.1 (PadicAlgCl l) (c • x)‖ ≤
-          ‖c‖ * ‖algebraMap E.1 (PadicAlgCl l) x‖
+        change ‖algebraMap E.val (PadicAlgCl l) (c • x)‖ ≤
+          ‖c‖ * ‖algebraMap E.val (PadicAlgCl l) x‖
         erw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply, norm_mul,
           PadicAlgCl.norm_extends] }
-  let : ProperSpace E.1 := FiniteDimensional.proper ℚ_[l] E.1
+  let : ProperSpace E.val := FiniteDimensional.proper ℚ_[l] E.val
   let R := PadicAlgCl.integers l E
-  have hball : (R : Set E.1) = Metric.closedBall 0 1 := by
+  have hball : (R : Set E.val) = Metric.closedBall 0 1 := by
     ext x
     change ‖x‖₊ ≤ 1 ↔ dist x 0 ≤ 1
     simp only [dist_zero_right, ← NNReal.coe_le_coe, NNReal.coe_one]
     rfl
   let : CompactSpace R := isCompact_iff_compactSpace.mp
-    (hball ▸ isCompact_closedBall (0 : E.1) 1)
+    (hball ▸ isCompact_closedBall (0 : E.val) 1)
   let Q := completedResidue l E π
   let : ∀ n, Finite (Q n) := fun n ↦ by
     change Finite (R ⧸ (Ideal.span {π}) ^ (n + 1))
@@ -1374,19 +1374,19 @@ theorem completedCondensedRational (l : ℕ) [Fact l.Prime]
           ((coefficientPullbackIso f
               (Mon.mk (Profinite.padicIntegersRingObj l E))).hom).hom ≫ (j X n).hom) := by
   classical
-  let := PadicAlgCl.normedFieldOfAlgebra l E.1
-  let : NormedAlgebra ℚ_[l] E.1 :=
+  let := PadicAlgCl.normedFieldOfAlgebra l E.val
+  let : NormedAlgebra ℚ_[l] E.val :=
     { norm_smul_le c x := by
-        change ‖algebraMap E.1 (PadicAlgCl l) (c • x)‖ ≤
-          ‖c‖ * ‖algebraMap E.1 (PadicAlgCl l) x‖
+        change ‖algebraMap E.val (PadicAlgCl l) (c • x)‖ ≤
+          ‖c‖ * ‖algebraMap E.val (PadicAlgCl l) x‖
         rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply, norm_mul,
           PadicAlgCl.norm_extends] }
   exact completedRationalOfTelescope l
     (Profinite.padicIntegersCondensedRing l E)
     (Profinite.padicSubfieldCondensedRing l E)
     (Profinite.padicIntegersCondensedRingToPadicSubfieldCondensedRing l E)
-    (fun X ↦ CondensedRing.completedIntegralRegularTelescope l E.1 X)
-    (fun X ↦ CondensedRing.completedScalarIso l E.1 X)
+    (fun X ↦ CondensedRing.completedIntegralRegularTelescope l E.val X)
+    (fun X ↦ CondensedRing.completedScalarIso l E.val X)
 
 /-- The canonical finite-subextension cocone is a colimit in ring objects.
 -/

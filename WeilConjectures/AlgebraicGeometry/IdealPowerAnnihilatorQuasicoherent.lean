@@ -71,7 +71,7 @@ theorem idealAnnihilatorPresheaf_isSheaf {X : Scheme.{u}} {P : X.Modules}
     intro i k
     exact congrArg Subtype.val (hsf i k)
   obtain ⟨s, hs, huniq⟩ := A.existsUnique_gluing W (fun i ↦ (sf i).val) hcompat
-  change ∀ i, F.presheaf.map (Opens.leSupr W i).op s = (sf i).val at hs
+  change ∀ i, F.presheaf.map (Opens.leISup W i).op s = (sf i).val at hs
   have hmem : s ∈ idealAnnihilatorSections j F (iSup W) := by
     intro V hV b
     apply A.eq_of_locally_eq' (fun i ↦ V ⊓ W i) V
@@ -130,9 +130,9 @@ set_option backward.isDefEq.respectTransparency false in
 /-- The section range of a quasi-coherent module map to the unit localizes on basic opens. -/
 private theorem range_ideal_basicOpen {X : Scheme.{u}} {P : X.Modules}
     (j : P ⟶ SheafOfModules.unit X.ringCatSheaf) [P.IsQuasicoherent]
-    (U : X.affineOpens) (f : Γ(X, U.1)) :
+    (U : X.affineOpens) (f : Γ(X, U.val)) :
     Ideal.map (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom
-        (LinearMap.range (j.val.app (op U.1)).hom) =
+        (LinearMap.range (j.val.app (op U.val)).hom) =
       LinearMap.range (j.val.app (op (X.basicOpen f))).hom := by
   apply le_antisymm
   · apply Ideal.map_le_iff_le_comap.mpr
@@ -141,16 +141,16 @@ private theorem range_ideal_basicOpen {X : Scheme.{u}} {P : X.Modules}
     exact ConcreteCategory.congr_hom
       (j.mapPresheaf.naturality (homOfLE (X.basicOpen_le f)).op) b
   · rintro _ ⟨b, rfl⟩
-    obtain ⟨k, t, ht⟩ := Modules.exists_map_eq_pow_smul_of_isAffineOpen P U.2 f b
+    obtain ⟨k, t, ht⟩ := Modules.exists_map_eq_pow_smul_of_isAffineOpen P U.property f b
     let K := Ideal.map (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom
-      (LinearMap.range (j.val.app (op U.1)).hom)
+      (LinearMap.range (j.val.app (op U.val)).hom)
     have hmem : (X.presheaf.map (homOfLE (X.basicOpen_le f)).op f) ^ k *
         (show Γ(X, X.basicOpen f) from j.app (X.basicOpen f) b) ∈ K := by
       have h := Ideal.mem_map_of_mem
         (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom
-        (show j.app U.1 t ∈ LinearMap.range (j.val.app (op U.1)).hom from ⟨t, rfl⟩)
+        (show j.app U.val t ∈ LinearMap.range (j.val.app (op U.val)).hom from ⟨t, rfl⟩)
       have hn : X.presheaf.map (homOfLE (X.basicOpen_le f)).op
-          (j.app U.1 t) = j.app (X.basicOpen f)
+          (j.app U.val t) = j.app (X.basicOpen f)
             (P.presheaf.map (homOfLE (X.basicOpen_le f)).op t) :=
         (ConcreteCategory.congr_hom
           (j.mapPresheaf.naturality (homOfLE (X.basicOpen_le f)).op) t).symm
@@ -162,42 +162,42 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Convert finite affine ranges into ideal data and apply the affine annihilator theorem. -/
 private theorem annihilator_quasicoherent_of_affine_fg {X : Scheme.{u}} {P : X.Modules}
     (j : P ⟶ SheafOfModules.unit X.ringCatSheaf) [P.IsQuasicoherent]
-    (hfg : ∀ U : X.affineOpens, (LinearMap.range (j.val.app (op U.1)).hom).FG)
+    (hfg : ∀ U : X.affineOpens, (LinearMap.range (j.val.app (op U.val)).hom).FG)
     (F : X.Modules) [F.IsQuasicoherent] : (idealAnnihilator j F).IsQuasicoherent := by
   let J : X.IdealSheafData :=
-    { ideal := fun U ↦ LinearMap.range (j.val.app (op U.1)).hom
+    { ideal := fun U ↦ LinearMap.range (j.val.app (op U.val)).hom
       map_ideal_basicOpen := range_ideal_basicOpen j }
   have hJqc : J.toModules.IsQuasicoherent := Modules.ideal_qc J _ (Iso.refl _)
-  have hfinite (U : X.affineOpens) : Module.Finite Γ(X, U.1) Γ(J.toModules, U.1) := by
-    let q := (J.toModulesι.val.app (op U.1)).hom
+  have hfinite (U : X.affineOpens) : Module.Finite Γ(X, U.val) Γ(J.toModules, U.val) := by
+    let q := (J.toModulesι.val.app (op U.val)).hom
     have hR : q.range = J.ideal U := SetLike.coe_injective (J.range_toModulesι_app U)
-    have : Module.Finite Γ(X, U.1) q.range := by
+    have : Module.Finite Γ(X, U.val) q.range := by
       rw [hR]
       exact Module.Finite.of_fg (hfg U)
     exact (q.rangeRestrict.finite_iff_of_bijective
-      ⟨fun a b h ↦ J.injective_toModulesι_app U.1 (congrArg Subtype.val h),
+      ⟨fun a b h ↦ J.injective_toModulesι_app U.val (congrArg Subtype.val h),
         fun ⟨a, b, hb⟩ ↦ ⟨b, Subtype.ext hb⟩⟩).mpr
-      (show Module.Finite Γ(X, U.1) q.range from inferInstance)
+      (show Module.Finite Γ(X, U.val) q.range from inferInstance)
   have : J.toModules.IsFiniteType :=
     (((Modules.quasicoherent_finite_type_affine.{u, u} X).2 J.toModules hJqc).2.1
-      X.affineOpens (fun U ↦ U.1) (iSup_affineOpens_eq_top X) (fun U ↦ U.2) hfinite).1
+      X.affineOpens (fun U ↦ U.val) (iSup_affineOpens_eq_top X) (fun U ↦ U.property) hfinite).1
   apply AlgebraicGeometry.annihilator_subsheaf_quasicoherent X J F
     (idealAnnihilator j F) (idealAnnihilatorι j F)
   intro U s
-  change (∃ t : idealAnnihilatorSections j F U.1, t.val = s) ↔
+  change (∃ t : idealAnnihilatorSections j F U.val, t.val = s) ↔
     ∀ a ∈ J.ideal U, a • s = 0
   constructor
   · rintro ⟨t, rfl⟩ a ⟨b, rfl⟩
-    have ht := t.property U.1 le_rfl b
-    change (show Γ(X, U.1) from j.app U.1 b) • t.val = 0
-    change (show Γ(X, U.1) from j.app U.1 b) •
-      F.presheaf.map (𝟙 (op U.1)) t.val = 0 at ht
+    have ht := t.property U.val le_rfl b
+    change (show Γ(X, U.val) from j.app U.val b) • t.val = 0
+    change (show Γ(X, U.val) from j.app U.val b) •
+      F.presheaf.map (𝟙 (op U.val)) t.val = 0 at ht
     rwa [F.presheaf.map_id, ConcreteCategory.id_apply] at ht
   · intro hs
     refine ⟨⟨s, ?_⟩, rfl⟩
     intro V hV b
     let A : TopCat.Sheaf Ab X := ⟨F.presheaf, F.isSheaf⟩
-    let K := {W : X.affineOpens // W.1 ≤ V}
+    let K := {W : X.affineOpens // W.val ≤ V}
     refine A.eq_of_locally_eq' (fun W : K ↦ W.val.val) V
       (fun W ↦ homOfLE W.property) ?_ _ 0 ?_
     · intro x hx
@@ -236,9 +236,9 @@ theorem ideal_power_annihilator_quasicoherent {X : Scheme.{u}} {I : X.Modules}
   apply annihilator_quasicoherent_of_affine_fg (idealSheafPower ι n).2 _ F
   intro U
   rw [hp.2 U]
-  have : Module.Finite Γ(X, U.1) Γ(I, U.1) :=
-    Modules.finite_sections_of_finiteType I U.2
-  let q : Γ(I, U.1) →ₗ[Γ(X, U.1)] Γ(X, U.1) := (ι.val.app (op U.1)).hom
+  have : Module.Finite Γ(X, U.val) Γ(I, U.val) :=
+    Modules.finite_sections_of_finiteType I U.property
+  let q : Γ(I, U.val) →ₗ[Γ(X, U.val)] Γ(X, U.val) := (ι.val.app (op U.val)).hom
   exact (Submodule.fg_range q).pow n
 
 end AlgebraicGeometry.Scheme

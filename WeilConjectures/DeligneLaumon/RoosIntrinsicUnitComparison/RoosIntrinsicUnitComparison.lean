@@ -165,8 +165,7 @@ attribute [local implicit_reducible] SheafOfModules.instAbelian
 private abbrev ComparisonModules := Modules l E W
 
 section
-attribute [local implicit_reducible] ComplexShape.up ComplexShape.up'
-  CochainComplex.mappingCone
+attribute [local implicit_reducible] CochainComplex.mappingCone
 end
 
 private theorem transport_unit
@@ -200,8 +199,7 @@ section UnitCompatibility
 set_option backward.isDefEq.respectTransparency true
 attribute [local irreducible] tensorUnit tensorWith
 attribute [local implicit_reducible] sourceTower targetTower comparison levelUnit quotientUnit
-  koszulTowerComplex koszulTowerComplexMap principalKoszulTower principalKoszul
-  Functor.ofOpSequence Functor.ofSequence
+  koszulTowerComplex koszulTowerComplexMap principalKoszulTower principalKoszul Functor.ofOpSequence
 
 omit [EssentiallySmall.{max u (t + 1)} W.ProEt]
   [HasSheafify (AlgebraicGeometry.Scheme.ProEt.topology W) AddCommGrpCat.{max u (t + 1)}]
@@ -306,7 +304,7 @@ attribute [local irreducible] targetTower IntegralOnSlice.tower IntegralOnSlice.
 
 section OrdinaryWrapperAPI
 attribute [local semireducible] targetTower
-attribute [local implicit_reducible] targetTower Functor.ofOpSequence Functor.ofSequence
+attribute [local implicit_reducible] targetTower Functor.ofOpSequence
 attribute [local irreducible] tensorWith tensorUnit
 
 -- These wrappers keep the module category in their types while using the slice constructions.

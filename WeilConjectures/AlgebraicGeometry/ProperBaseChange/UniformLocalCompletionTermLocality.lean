@@ -21,6 +21,7 @@ import WeilConjectures.AlgebraicGeometry.ProEtaleSliceLinearIso
 import WeilConjectures.RingTheory.AdicCompletionFinite
 import WeilConjectures.RingTheory.FiniteFreeProjectiveResolution
 import Mathlib.CategoryTheory.Abelian.Projective.Extend
+import Mathlib.Algebra.Category.ModuleCat.Products
 
 /-!
 # Locality of the derived completion map of a uniform local tower

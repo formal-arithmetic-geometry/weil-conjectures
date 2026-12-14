@@ -112,7 +112,7 @@ theorem Algebra.BijectiveOnStalks.nonempty_algEquiv_of_isPullback [Algebra R S] 
   -- `g` is bijective on connected components.
   have hb : (PrimeSpectrum.continuous_comap g.toRingHom).connectedComponentsMap.Bijective := by
     have hL := ConnectedComponents.lift_bijective_of_isPullback pb
-    set L := Continuous.connectedComponentsLift p.2 with hLdef
+    set L := Continuous.connectedComponentsLift p.continuous_toFun with hLdef
     have hkey (c : ConnectedComponents (PrimeSpectrum S)) :
         L ((PrimeSpectrum.continuous_comap g.toRingHom).connectedComponentsMap c) = c := by
       obtain ⟨y, rfl⟩ := ConnectedComponents.surjective_coe c

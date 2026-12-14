@@ -114,8 +114,8 @@ private theorem roots_sections_equiv (S : Scheme.{u}) (n : ℕ) (U : S.Etaleᵒ�
   let φ := ev.map (n • 𝟙 S.gmSheaf)
   let e := PreservesKernel.iso ev (n • 𝟙 S.gmSheaf) ≪≫ AddCommGrpCat.kernelIsoKer φ
   let g : φ.hom.ker ≃ {z : Γ(U.unop.left, ⊤)ˣ // z ^ n = 1} :=
-    { toFun := fun y ↦ ⟨y.1.down.toMul, by
-        have hy : n • y.1 = 0 := y.2
+    { toFun := fun y ↦ ⟨y.val.down.toMul, by
+        have hy : n • y.val = 0 := y.property
         exact congrArg (fun z ↦ z.down.toMul) hy⟩
       invFun := fun z ↦ ⟨ULift.up (Additive.ofMul z.val), by
         change n • (ULift.up (Additive.ofMul z.val)) = 0

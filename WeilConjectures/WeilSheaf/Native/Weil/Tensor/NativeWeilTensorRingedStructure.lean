@@ -71,6 +71,7 @@ def nativeWeilRingedUnit
       (b.native.unitIso.app (adicConstant k₀ l X)).symm
   exact b.native.inverse.mapDerivedCategory.mapIso cB.unitIso ≪≫
     (Functor.mapDerivedCategorySingleFunctor b.native.inverse 0).app _ ≪≫
+      eqToIso (by rfl) ≪≫
       (DerivedCategory.singleFunctor _ 0).mapIso η
 
 end AlgebraicGeometry.ProEtaleWeilSheaf

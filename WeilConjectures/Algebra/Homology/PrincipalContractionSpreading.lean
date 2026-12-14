@@ -50,32 +50,32 @@ private theorem spread_mid
   obtain ⟨ψt, ct, hψt⟩ := Module.FinitePresentation.exists_lift_of_isLocalizedModule
     p.primeCompl lY (t.restrictScalars R ∘ₗ lZ)
   let c : p.primeCompl := cs * ct
-  let s₀ := ct.1 • ψs
-  let t₀ := cs.1 • ψt
-  have hs (y : Y) : lX (s₀ y) = c.1 • s (lY y) := by
+  let s₀ := ct.val • ψs
+  let t₀ := cs.val • ψt
+  have hs (y : Y) : lX (s₀ y) = c.val • s (lY y) := by
     have hh := LinearMap.congr_fun hψs y
-    change lX (ψs y) = cs.1 • s (lY y) at hh
+    change lX (ψs y) = cs.val • s (lY y) at hh
     simp only [s₀, LinearMap.smul_apply, map_smul, hh, c, Submonoid.coe_mul,
-      ← mul_smul, mul_comm ct.1 cs.1]
-  have ht (z : Z) : lY (t₀ z) = c.1 • t (lZ z) := by
+      ← mul_smul, mul_comm ct.val cs.val]
+  have ht (z : Z) : lY (t₀ z) = c.val • t (lZ z) := by
     have hh := LinearMap.congr_fun hψt z
-    change lY (ψt z) = ct.1 • t (lZ z) at hh
+    change lY (ψt z) = ct.val • t (lZ z) at hh
     simp only [t₀, LinearMap.smul_apply, map_smul, hh, c, Submonoid.coe_mul, ← mul_smul]
-  have heq : lY.comp (a.comp s₀ + t₀.comp b) = lY.comp (c.1 • LinearMap.id) := by
+  have heq : lY.comp (a.comp s₀ + t₀.comp b) = lY.comp (c.val • LinearMap.id) := by
     ext y
-    change lY (a (s₀ y) + t₀ (b y)) = lY (c.1 • y)
+    change lY (a (s₀ y) + t₀ (b y)) = lY (c.val • y)
     rw [map_smul]
     calc
       _ = a.baseChange L (lX (s₀ y)) + lY (t₀ (b y)) := by simp [lX, lY, TensorProduct.tmul_add]
-      _ = a.baseChange L (c.1 • s (lY y)) + c.1 • t (lZ (b y)) := by rw [hs, ht]
-      _ = c.1 • (a.baseChange L (s (lY y)) + t (b.baseChange L (lY y))) := by
+      _ = a.baseChange L (c.val • s (lY y)) + c.val • t (lZ (b y)) := by rw [hs, ht]
+      _ = c.val • (a.baseChange L (s (lY y)) + t (b.baseChange L (lY y))) := by
         simp [lY, lZ, smul_add]
-      _ = c.1 • lY y := by
-        exact congrArg (c.1 • ·) (LinearMap.congr_fun hmid (lY y))
+      _ = c.val • lY y := by
+        exact congrArg (c.val • ·) (LinearMap.congr_fun hmid (lY y))
   obtain ⟨d, hd⟩ := Module.Finite.exists_smul_of_comp_eq_of_isLocalizedModule
-    p.primeCompl lY (a.comp s₀ + t₀.comp b) (c.1 • LinearMap.id) heq
-  change d.1 • (a.comp s₀ + t₀.comp b) = d.1 • (c.1 • LinearMap.id) at hd
-  refine ⟨d.1 * c.1, p.primeCompl.mul_mem d.2 c.2, d.1 • s₀, d.1 • t₀, ?_⟩
+    p.primeCompl lY (a.comp s₀ + t₀.comp b) (c.val • LinearMap.id) heq
+  change d.val • (a.comp s₀ + t₀.comp b) = d.val • (c.val • LinearMap.id) at hd
+  refine ⟨d.val * c.val, p.primeCompl.mul_mem d.property c.property, d.val • s₀, d.val • t₀, ?_⟩
   simpa only [LinearMap.comp_smul, LinearMap.smul_comp, smul_add, mul_smul] using hd
 
 set_option backward.isDefEq.respectTransparency false in
@@ -498,10 +498,10 @@ theorem exists_principal_contraction_of_atPrime
   let sL := eX.symm.toLinearMap.comp (s.hom.comp eY.toLinearMap)
   let tL := eY.symm.toLinearMap.comp (t.hom.comp eZ.toLinearMap)
   have hsL (y : TensorProduct R L Y) : eX (sL y) = s.hom (eY y) := by
-    simp only [sL, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+    simp only [sL, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
     rfl
   have htL (z : TensorProduct R L Z) : eY (tL z) = t.hom (eZ z) := by
-    simp only [tL, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+    simp only [tL, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
     rfl
   have hmL : (a.hom.baseChange L).comp sL + tL.comp (b.hom.baseChange L) =
       LinearMap.id := by

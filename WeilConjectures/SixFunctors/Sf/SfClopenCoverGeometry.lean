@@ -94,7 +94,7 @@ private theorem refinement_of_split (T : Scheme.{t}) (W : T.ProEt) [IsAffine W.l
     exact ⟨i, y, hy⟩
   have hclosed (i) : IsClosed (O i : Set W.left) := by
     rw [← isOpen_compl_iff]
-    have heq : (O i : Set W.left)ᶜ = ⋃ j : {j // j ≠ i}, (O j.1 : Set _) := by
+    have heq : (O i : Set W.left)ᶜ = ⋃ j : {j // j ≠ i}, (O j.val : Set _) := by
       ext x
       simp only [Set.mem_compl_iff, Set.mem_iUnion]
       constructor
@@ -102,9 +102,9 @@ private theorem refinement_of_split (T : Scheme.{t}) (W : T.ProEt) [IsAffine W.l
         obtain ⟨j, hj⟩ := hO x
         exact ⟨⟨j, fun hji ↦ hx (hji ▸ hj)⟩, hj⟩
       · rintro ⟨j, hj⟩ hi
-        exact (hdis j.2).le_bot ⟨hj, hi⟩
+        exact (hdis j.property).le_bot ⟨hj, hi⟩
     rw [heq]
-    exact isOpen_iUnion fun j ↦ (O j.1).isOpen
+    exact isOpen_iUnion fun j ↦ (O j.val).isOpen
   refine ⟨Nat.card 𝒱.I₀, O, hclosed, hdis, ?_, ?_⟩
   · apply top_unique
     intro x _
@@ -246,10 +246,10 @@ private theorem split_clopen_cover (T : Scheme.{t}) [IsAffine T]
           ((congrArg (fun z ↦ (Sigma.desc q) z) hy).trans
             (congrArg (fun f ↦ f (U.ι x)) hs'))
       apply False.elim
-      apply y.2
+      apply y.property
       change (Z.ι y) ∈ (U : Set T)
       rw [heq]
-      exact x.2
+      exact x.property
   let r : U.toScheme ⟶ V := IsOpenImmersion.lift (Sigma.ι Y false) (U.ι ≫ s.left) hf
   refine ⟨r, (cancel_mono U.ι).mp ?_⟩
   change r ≫ q false = 𝟙 _ ≫ U.ι

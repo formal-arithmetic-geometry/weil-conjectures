@@ -70,6 +70,7 @@ theorem finiteCoefficient_etaleLocal_weakSerre
   let H := finiteCoefficientSliceRestriction X B R φ V
   let e := proEtaleModuleEncoding V.left B
   let E := H ⋙ e.inverse
+  have := e.inverse.preservesZeroMorphisms_of_full
   have : e.inverse.Additive := Functor.additive_of_preserves_binary_products _
   have hCompare' (F : SheafOfModules.{t + 1} R₀) :
       P F ↔ IsFinitelyPresentedLocallyConstantProEtaleModule (E.obj F) := by

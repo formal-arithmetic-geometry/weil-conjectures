@@ -104,7 +104,7 @@ lemma exists_map_eq_zero_openImmersionLowerShriek_of_notMem_range {U X : Scheme.
     rw [← hw, ← e]
     rfl
   have hQ : IsZero (Q.obj (op W)) :=
-    ((isColimitEquivIsInitialOfIsEmpty _ _).1
+    ((isColimitEquivIsInitialOfIsEmpty _ _).toFun
       ((openImmersionLocalization j).op.isPointwiseLeftKanExtensionLeftKanExtensionUnit
         G.obj (op W))).isZero
   have := ModuleCat.subsingleton_of_isZero hQ
@@ -223,15 +223,15 @@ lemma eq_zero_of_upperStar_map_eq_zero_of_forall_specializes {Y : Scheme.{u}}
     congrArg (fun φ ↦ φ.hom.app (op b)) hres
   have h2 := congrArg (fun φ ↦ φ x) (ψ.hom.naturality ε.op)
   simp only [h1] at h2
-  have hz : ∀ p, c.down.1 ((pullback.fst U.hom k).base p) = 0 := by
+  have hz : ∀ p, c.down.val ((pullback.fst U.hom k).base p) = 0 := by
     intro p
-    have := congrArg (fun y ↦ y.down.1 p) h2
+    have := congrArg (fun y ↦ y.down.val p) h2
     simp only [comp_zero] at this
     exact this.symm
   -- `y` specializes from a point of `U ×_Y W`
   obtain ⟨y', hy', hy'w⟩ := Flat.generalizingMap U.hom hw
   obtain ⟨p, hp1, -⟩ := Scheme.Pullback.exists_preimage_pullback (f := U.hom) (g := k) y' w hy'w
-  rw [← (hy'.map c.down.1.continuous).eq, ← hp1, hz p]
+  rw [← (hy'.map c.down.val.continuous).eq, ← hp1, hz p]
   rfl
 
 open scoped ProEtale in

@@ -61,7 +61,7 @@ theorem interior_image_eq_empty_of_locallyQuasiFinite [LocallyQuasiFinite f]
     [TopologicalSpace.NoetherianSpace X] {B : Set X} (hB : IsClosed B)
     (hB' : interior B = ∅) : interior (f '' B) = ∅ := by
   by_contra h
-  obtain ⟨y, hy⟩ := Set.nonempty_iff_ne_empty.mpr h
+  obtain ⟨y, hy⟩ := Set.ne_empty_iff_nonempty.mp h
   obtain ⟨η, hη⟩ := QuasiSober.sober (isIrreducible_irreducibleComponent (x := y))
     isClosed_irreducibleComponent
   obtain ⟨b, hb, hbη⟩ := interior_subset

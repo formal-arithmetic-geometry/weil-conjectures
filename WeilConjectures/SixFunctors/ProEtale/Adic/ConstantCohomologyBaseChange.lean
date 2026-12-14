@@ -157,7 +157,7 @@ variable {l S}
 
 /-- The inclusion of `C(-, ℤ_ℓ)` into `C(-, Λ)` along `c ↦ c • e`, followed by the inclusion of
 `C(-, Λ)` into `ℚ̄_ℓ,S`, is the inclusion of `C(-, ℤ_ℓ)` followed by multiplication by `e`. -/
-lemma continuousSheafMap_mulHom_comp (Λ : CompactLattice l) (e : PadicAlgCl l) (he : e ∈ Λ.1) :
+lemma continuousSheafMap_mulHom_comp (Λ : CompactLattice l) (e : PadicAlgCl l) (he : e ∈ Λ.val) :
     continuousSheafMap S (Λ.mulHom e he) ≫ compactLatticeToAdicConstantSheaf l S Λ =
       continuousSheafToAdicConstantSheaf l S ≫ adicScalar l S e := by
   ext V f
@@ -210,7 +210,7 @@ theorem isBaseChange_integralToAdicConstantH [CompactSpace S] [QuasiSeparatedSpa
   have hcomb (Λ : CompactLattice l) (b : Λ.BasisIndex → IntegralAdicH S l n) :
       Sheaf.H.map (compactLatticeToAdicConstantSheaf l S Λ) n
           (∑ i, Ext.comp (b i) (Ext.mk₀ (continuousSheafMap S
-            (Λ.mulHom (Λ.basis i) (Λ.basis i).2))) (add_zero n)) =
+            (Λ.mulHom (Λ.basis i) (Λ.basis i).property))) (add_zero n)) =
         L (∑ i, (Λ.basis i : PadicAlgCl l) ⊗ₜ b i) := by
     rw [map_sum, map_sum]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -219,9 +219,10 @@ theorem isBaseChange_integralToAdicConstantH [CompactSpace S] [QuasiSeparatedSpa
       ← Ext.comp_assoc_of_third_deg_zero]
     rfl
   -- every class on a lattice is such a combination
-  have hdec (Λ : CompactLattice l) (y : Sheaf.H (continuousSheaf S Λ.1) n) :
+  have hdec (Λ : CompactLattice l) (y : Sheaf.H (continuousSheaf S Λ.val) n) :
       y = ∑ i, Ext.comp (Ext.comp y (Ext.mk₀ (continuousSheafMap S (Λ.coordHom i))) (add_zero n))
-        (Ext.mk₀ (continuousSheafMap S (Λ.mulHom (Λ.basis i) (Λ.basis i).2))) (add_zero n) := by
+        (Ext.mk₀ (continuousSheafMap S (Λ.mulHom (Λ.basis i) (Λ.basis i).property))) (add_zero n) :=
+            by
     refine ext_eq_sum_comp _ _ _ ?_ y
     rw [← continuousSheafMap_id, ← Λ.sum_mulHom_comp_coordHom, continuousSheafMap_sum]
     exact Finset.sum_congr rfl fun i _ ↦ (continuousSheafMap_comp S _ _).symm
@@ -238,60 +239,61 @@ theorem isBaseChange_integralToAdicConstantH [CompactSpace S] [QuasiSeparatedSpa
     obtain ⟨Λ, hΛ⟩ := exists_compactLattice_of_isCompact
       (s.image Prod.fst).finite_toSet.isCompact
       (FiniteDimensional.span_of_finite ℚ_[l] (s.image Prod.fst).finite_toSet)
-    have hmem (p : PadicAlgCl l × IntegralAdicH S l n) (hp : p ∈ s) : p.1 ∈ Λ.1 :=
+    have hmem (p : PadicAlgCl l × IntegralAdicH S l n) (hp : p ∈ s) : p.1 ∈ Λ.val :=
       hΛ (Finset.mem_coe.2 (Finset.mem_image_of_mem _ hp))
     let b (i : Λ.BasisIndex) : IntegralAdicH S l n :=
-      ∑ p ∈ s.attach, Λ.coord i ⟨p.1.1, hmem p.1 p.2⟩ • p.1.2
+      ∑ p ∈ s.attach, Λ.coord i ⟨p.val.1, hmem p.val p.property⟩ • p.val.2
     have ht' : ∑ p ∈ s, p.1 ⊗ₜ[ℤ_[l]] p.2 = ∑ i, (Λ.basis i : PadicAlgCl l) ⊗ₜ b i := by
       rw [← Finset.sum_attach]
       simp only [b, TensorProduct.tmul_sum, TensorProduct.tmul_smul]
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun p _ ↦ ?_
-      have hp := Λ.sum_coord_smul ⟨p.1.1, hmem p.1 p.2⟩
-      calc p.1.1 ⊗ₜ[ℤ_[l]] p.1.2 =
-          (∑ i, Λ.coord i ⟨p.1.1, hmem p.1 p.2⟩ • (Λ.basis i : PadicAlgCl l)) ⊗ₜ[ℤ_[l]] p.1.2 := by
+      have hp := Λ.sum_coord_smul ⟨p.val.1, hmem p.val p.property⟩
+      calc p.val.1 ⊗ₜ[ℤ_[l]] p.val.2 =
+          (∑ i, Λ.coord i ⟨p.val.1, hmem p.val p.property⟩ • (Λ.basis i : PadicAlgCl l)) ⊗ₜ[ℤ_[l]]
+              p.val.2 := by
             rw [hp]
         _ = _ := by
           rw [TensorProduct.sum_tmul]
           simp_rw [TensorProduct.smul_tmul']
     rw [ht'] at ht ⊢
     set y := ∑ i, Ext.comp (b i) (Ext.mk₀ (continuousSheafMap S
-      (Λ.mulHom (Λ.basis i) (Λ.basis i).2))) (add_zero n)
+      (Λ.mulHom (Λ.basis i) (Λ.basis i).property))) (add_zero n)
     have hy : Sheaf.H.map (compactLatticeToAdicConstantSheaf l S Λ) n y = 0 := by
       rw [hcomb Λ b]
       exact ht
     obtain ⟨⟨Λ'⟩, a, ha⟩ := hcol.2 ⟨Λ⟩ y hy
-    have hΛΛ' : Λ.1 ≤ Λ'.1 :=
+    have hΛΛ' : Λ.val ≤ Λ'.val :=
       (leOfHom a : (⟨Λ⟩ : ULift.{u + 1} (CompactLattice l)) ≤ ⟨Λ'⟩)
     -- the coordinates of the images of the `bᵢ` in the bigger lattice vanish
     have hcoef (k : Λ'.BasisIndex) :
-        ∑ i, Λ'.coord k ⟨Λ.basis i, hΛΛ' (Λ.basis i).2⟩ • b i = 0 := by
+        ∑ i, Λ'.coord k ⟨Λ.basis i, hΛΛ' (Λ.basis i).property⟩ • b i = 0 := by
       have h := congrArg (fun z ↦ Ext.comp z
         (Ext.mk₀ (continuousSheafMap S (Λ'.coordHom k))) (add_zero n)) ha
       simp only [Sheaf.H.map_apply, Ext.zero_comp] at h
       rw [← h]
       rw [ext_sum_comp, ext_sum_comp]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
-      have e : continuousSheafMap S (Λ.mulHom (Λ.basis i) (Λ.basis i).2) ≫
+      have e : continuousSheafMap S (Λ.mulHom (Λ.basis i) (Λ.basis i).property) ≫
           (compactLatticeDiagram l S).map a ≫ continuousSheafMap S (Λ'.coordHom k) =
-          (integralSmulRingHom S l (Λ'.coord k ⟨Λ.basis i, hΛΛ' (Λ.basis i).2⟩)).asHom := by
+          (integralSmulRingHom S l (Λ'.coord k ⟨Λ.basis i, hΛΛ' (Λ.basis i).property⟩)).asHom := by
         have e1 : (compactLatticeDiagram l S).map a ≫ continuousSheafMap S (Λ'.coordHom k) =
             continuousSheafMap S ((Λ'.coordHom k).comp
-              ⟨AddSubgroup.inclusion hΛΛ', continuous_subtype_val.subtype_mk _⟩) :=
+              ⟨AddSubgroup.inclusion hΛΛ', continuous_subtypeVal.subtype_mk _⟩) :=
           (continuousSheafMap_comp S _ _).symm
         rw [e1, ← continuousSheafMap_comp]
         refine continuousSheafMap_congr S fun c ↦ ?_
-        exact (Λ'.coord_smul k c ⟨_, hΛΛ' (Λ.basis i).2⟩).trans (mul_comm _ _)
+        exact (Λ'.coord_smul k c ⟨_, hΛΛ' (Λ.basis i).property⟩).trans (mul_comm _ _)
       rw [Ext.comp_assoc_of_third_deg_zero, Ext.comp_assoc_of_third_deg_zero, Ext.mk₀_comp_mk₀,
         Ext.mk₀_comp_mk₀, e]
       rfl
     calc ∑ i, (Λ.basis i : PadicAlgCl l) ⊗ₜ[ℤ_[l]] b i =
-        ∑ i, (∑ k, Λ'.coord k ⟨Λ.basis i, hΛΛ' (Λ.basis i).2⟩ • (Λ'.basis k : PadicAlgCl l))
+        ∑ i, (∑ k, Λ'.coord k ⟨Λ.basis i, hΛΛ' (Λ.basis i).property⟩ • (Λ'.basis k : PadicAlgCl l))
           ⊗ₜ[ℤ_[l]] b i := by
           refine Finset.sum_congr rfl fun i _ ↦ ?_
           rw [Λ'.sum_coord_smul]
       _ = ∑ k, (Λ'.basis k : PadicAlgCl l) ⊗ₜ[ℤ_[l]]
-          ∑ i, Λ'.coord k ⟨Λ.basis i, hΛΛ' (Λ.basis i).2⟩ • b i := by
+          ∑ i, Λ'.coord k ⟨Λ.basis i, hΛΛ' (Λ.basis i).property⟩ • b i := by
           simp_rw [TensorProduct.sum_tmul, TensorProduct.tmul_sum, TensorProduct.smul_tmul]
           exact Finset.sum_comm
       _ = 0 := by simp [hcoef]

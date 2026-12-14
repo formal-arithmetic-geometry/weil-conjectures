@@ -155,7 +155,6 @@ private theorem ordinary_computation_transport (a : Λ ⟶ Λ') [IsMonHom a]
       (hscalar.symm.trans hr.symm)))
 
 attribute [local implicit_reducible] ModuleRingedComparison.sectionLocalizationComparison
-  CategoryTheory.Functor.map₂HomologicalComplex
 
 attribute [local irreducible] sectionTensorRightComparison
 

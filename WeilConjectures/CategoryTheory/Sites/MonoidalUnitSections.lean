@@ -414,7 +414,7 @@ theorem unitFactorsThroughFiniteCoproducts (hfd : J.HasFiniteDisjointRefinements
     exact h Submodule.mem_top
   obtain ⟨S, hS⟩ := Submodule.exists_finset_of_mem_iSup _ hp'
   obtain ⟨μ, hμ⟩ := (Submodule.mem_iSup_finset_iff_exists_sum _ _).1 hS
-  choose b hb using fun d ↦ (μ d).2
+  choose b hb using fun d ↦ (μ d).property
   choose y hy using fun k ↦ exists_unitHom_eq hW (X k) (b ⟨k⟩)
   refine ⟨S.image Discrete.as, y, hom_ext_of_unitSection hW ?_⟩
   rw [sum_hom_app_unitSection, ← hp, ← hμ, map_sum,

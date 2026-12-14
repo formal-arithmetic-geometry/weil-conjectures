@@ -118,7 +118,7 @@ theorem partialAffineOpenUnions_succ (r : ℕ) :
 theorem partialAffineOpenUnions_self : partialAffineOpenUnions U n = iSup U :=
   SetLike.ext fun x => by
     simp only [partialAffineOpenUnions, Opens.mem_iSup]
-    exact ⟨fun ⟨i, _, hx⟩ => ⟨i, hx⟩, fun ⟨i, hx⟩ => ⟨i, i.2, hx⟩⟩
+    exact ⟨fun ⟨i, _, hx⟩ => ⟨i, hx⟩, fun ⟨i, hx⟩ => ⟨i, i.isLt, hx⟩⟩
 
 theorem le_partialAffineOpenUnions {i : Fin n} {r : ℕ} (h : (i : ℕ) < r) :
     U i ≤ partialAffineOpenUnions U r :=
@@ -152,7 +152,7 @@ theorem HasCompactification.of_sup_of_dense_subset [IsNoetherian S] (f : X ⟶ S
       (Scheme.Opens.isoOfLE (le_sup_right : W ≤ V ⊔ W)).hom
     rwa [← Category.assoc, Scheme.Opens.isoOfLE_hom_ι, Category.assoc] at this
   have hcov : ((V ⊔ W).ι ⁻¹ᵁ V) ⊔ ((V ⊔ W).ι ⁻¹ᵁ W) = ⊤ :=
-    Opens.ext (Set.eq_univ_of_forall fun x => x.2)
+    Opens.ext (Set.eq_univ_of_forall fun x => x.property)
   have hdense : Dense ((((V ⊔ W).ι ⁻¹ᵁ V) ⊓ ((V ⊔ W).ι ⁻¹ᵁ W) : (V ⊔ W).toScheme.Opens) :
       Set (V ⊔ W).toScheme) :=
     hD.preimage_val_inter (V ⊔ W).isOpen hDV hDW

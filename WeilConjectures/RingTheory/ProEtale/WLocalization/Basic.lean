@@ -55,7 +55,7 @@ instance : IsLocalization (Generalization.submonoid f I) (Generalization f I) :=
 noncomputable
 def toLocQuotient (f : A) (I : Ideal A) :
     Generalization f I →ₐ[A] Localization.Away (Ideal.Quotient.mk I f) :=
-  IsLocalization.liftAlgHom (f := Algebra.ofId _ _) (M := submonoid f I) fun y ↦ y.2
+  IsLocalization.liftAlgHom (f := Algebra.ofId _ _) (M := submonoid f I) fun y ↦ y.property
 
 /--
 The kernel of the canonical map from the generalization at `(f, I)` to `(A ⧸ I)_f`.
@@ -280,7 +280,7 @@ lemma map_ideal_le {f f' : A} {I I' : Ideal A}
   have hmk' := congr_arg (toLocQuotient f' I' ∘ map h_sub)
     (IsLocalization.mk'_spec (Generalization f I) a s)
   simp only [Function.comp_apply, map_mul, AlgHom.commutes, h_alg_zero'] at hmk'
-  exact (submonoid_le h_sub s.2).mul_left_eq_zero.mp hmk'
+  exact (submonoid_le h_sub s.property).mul_left_eq_zero.mp hmk'
 
 end Generalization
 

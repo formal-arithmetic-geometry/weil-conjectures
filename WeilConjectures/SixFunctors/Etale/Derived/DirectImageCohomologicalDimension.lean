@@ -101,7 +101,7 @@ theorem isIso_rightDerivedLowerStarProjectionMap_app_app_constantFunctor_obj
       isIso_rightDerivedLowerStarProjectionMap_app_app_tensorUnit _ f E
     refine (NatTrans.isIso_app_iff_of_iso τ ?_).2 hunit
     exact (Functor.mapDerivedCategorySingleFunctor _ 0).app _ ≪≫
-      (_root_.DerivedCategory.singleFunctor _ 0).mapIso (Functor.Monoidal.εIso
+      (_root_.DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso (Functor.Monoidal.εIso
         (constantSheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))).symm ≪≫
       singleFunctorObjUnitIso _ _
   exact (NatTrans.isIso_iff_isIso_app _).1 hτ C

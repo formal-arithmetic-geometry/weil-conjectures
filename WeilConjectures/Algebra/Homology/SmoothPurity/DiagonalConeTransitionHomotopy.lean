@@ -71,7 +71,7 @@ theorem diagonalConeTransitionHomotopy
     simp only [NatTrans.comp_app, NatTrans.app_add, NatTrans.app_sub,
       NatTrans.id_app] at hd hi hid
     have hdiag : ((mappingCone α).X i).map t =
-        ((mappingCone.fst α).1.v i (i + 1) rfl).app m ≫
+        ((mappingCone.fst α).val.v i (i + 1) rfl).app m ≫
           (C.X (i + 1)).map t ≫ ((mappingCone.inl α).v (i + 1) i (by omega)).app n +
         ((mappingCone.snd α).v i i (add_zero i)).app m ≫
           (D.X i).map t ≫ ((mappingCone.inr α).f i).app n := by

@@ -91,7 +91,7 @@ theorem eq_zero_of_galoisRepresentation_frobenius_eq_self {t : tateModule ℓ A}
       (FiniteField.frobeniusAlgEquivOfAlgebraic K (AlgebraicClosure K)) t = t) :
     t = 0 :=
   Subtype.ext <| AddCommGroup.eq_zero_of_mem_tateModule_of_forall_fixed _
-    (finite_setOf_frobenius_fixed A) t.2 fun n ↦ congrFun (congrArg Subtype.val ht) n
+    (finite_setOf_frobenius_fixed A) t.property fun n ↦ congrFun (congrArg Subtype.val ht) n
 
 /-- For a prime `ℓ` invertible in `K`, the endomorphism `σ - 1` of `V_ℓ A` is bijective, where
 `σ` is the arithmetic Frobenius acting on geometric points by coordinates. -/

@@ -683,7 +683,7 @@ private theorem openPrefix_filtration
     apply Subobject.mk_eq_bot_iff_zero.mpr
     have hz : IsZero ((CondensedRing.upperStar Λ (V 0).ι).obj F) := by
       have : IsEmpty (V 0).toScheme := ⟨fun x ↦ by
-        have hx : x.val ∈ (V 0 : Set X) := x.2
+        have hx : x.val ∈ (V 0 : Set X) := x.property
         have hempty : (V 0 : Set X) = ∅ := congrArg SetLike.coe h0
         exact Set.notMem_empty x.val (hempty ▸ hx)⟩
       exact CondensedRing.module_zero_of_empty _ _

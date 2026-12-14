@@ -129,8 +129,7 @@ theorem coefficient_adjunct_transport
   let R₃ := x.d.Rq.R
   let R₄ := geoP1Pushforward
     (A) (ProjectiveLine Y ↘ Y)
-  let i₀ := (x.completedP.F.mapDerivedCategorySingleFunctor 0).app _ ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso x.completedP.unitIso
+  let i₀ := x.completedP.singleUnitIso l (ProjectiveLine Y)
   let i₁ := (x.toIntegral.units (ProjectiveLine Y)).iso
   let i₂ := (x.scalar.units (ProjectiveLine Y)).iso
   let i₃ := x.eP.unitIsoDerived
@@ -147,7 +146,8 @@ theorem coefficient_adjunct_transport
   let t₂ := x.scalar.q.square.mate (x.q)
   let t₃ := x.presentation.q_square.derived.iso.hom ≫
     Functor.whiskerLeft G₃ (eqToIso x.presentation.q_canonical).hom
-  have hp := scalar_adjunct_transport l Y x z c first
+  have hp := scalar_adjunct_transport l Y x z c
+    (by simpa only [CompletedRealization.singleUnitIso, id_eq] using first)
   unfold ChernCoefficientDiagram.ScalarTransportTo at hp
   have hp' :
       F₂.map (F₁.map (F₀.map c)) ≫
@@ -157,7 +157,7 @@ theorem coefficient_adjunct_transport
         (F₂.map (F₁.map (x.completedY.singleUnit l Y) ≫
           (x.toIntegral.units Y).iso.hom) ≫ (x.scalar.units Y).iso.hom) ≫
             (a₃ ≫ R₃.map z₂) := by
-    unfold ChernCoefficientDiagram.scalarLocalArrow at hp
+    simp only [ChernCoefficientDiagram.scalarLocalArrow] at hp
     dsimp only [F₀, F₁, F₂, G₀, G₁, G₂,
       R₁, R₂, R₃, i₀, i₁, i₂, j₀, j₁, j₂, z₀, z₁, z₂, a₃, t₁, t₂,
       Functor.comp_map] at hp ⊢
@@ -183,6 +183,7 @@ theorem coefficient_adjunct_transport
       G₀, G₁, G₂, G₃, j₀, j₁, j₂, j₃] at h ⊢
     unfold ChernCoefficientDiagram.localAdjunctArrow ChernCoefficientDiagram.localUnitIso
     unfold FiniteRealization.unitIsoDerived at h ⊢
+    unfold CompletedRealization.singleUnitIso at h ⊢
     exact h
   have hc := congrArg (finiteAdjunct A Y) hz₃
   unfold ChernCoefficientDiagram.TransportTo

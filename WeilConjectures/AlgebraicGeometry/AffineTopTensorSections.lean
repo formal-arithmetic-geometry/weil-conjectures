@@ -46,8 +46,8 @@ theorem exists_affineTopTensorSections {A B : Scheme.{u}} (f : B ⟶ A)
   let : IsAffine B := hB
   let A' : A.affineOpens := ⟨⊤, isAffineOpen_top _⟩
   let B' : B.affineOpens := ⟨⊤, isAffineOpen_top _⟩
-  have hle : B'.1 ≤ f ⁻¹ᵁ A'.1 := by simp [A', B']
-  have happ : f.appLE A'.1 B'.1 hle = f.appTop := by
+  have hle : B'.val ≤ f ⁻¹ᵁ A'.val := by simp [A', B']
+  have happ : f.appLE A'.val B'.val hle = f.appTop := by
     have hi : (homOfLE hle).op = 𝟙 (op (⊤ : B.Opens)) := rfl
     unfold Scheme.Hom.appLE
     erw [hi, B.presheaf.map_id, Category.comp_id]
@@ -55,11 +55,11 @@ theorem exists_affineTopTensorSections {A B : Scheme.{u}} (f : B ⟶ A)
   dsimp only at H
   obtain ⟨c, hc, _, hp, _⟩ := H
   have H' :
-      letI : Algebra Γ(A, A'.1) Γ(B, B'.1) := (f.appLE A'.1 B'.1 hle).hom.toAlgebra
-      ∃ d : (Γ(G, A'.1) ⊗[Γ(A, A'.1)] Γ(B, B'.1)) →+
-        Γ((Modules.tensorPullback f).obj G, B'.1),
-        Function.Bijective d ∧ ∀ (m : Γ(G, A'.1)) (b : Γ(B, B'.1)),
-          d (m ⊗ₜ[Γ(A, A'.1)] b) = b • Modules.tensorSectionsUnit f G m :=
+      letI : Algebra Γ(A, A'.val) Γ(B, B'.val) := (f.appLE A'.val B'.val hle).hom.toAlgebra
+      ∃ d : (Γ(G, A'.val) ⊗[Γ(A, A'.val)] Γ(B, B'.val)) →+
+        Γ((Modules.tensorPullback f).obj G, B'.val),
+        Function.Bijective d ∧ ∀ (m : Γ(G, A'.val)) (b : Γ(B, B'.val)),
+          d (m ⊗ₜ[Γ(A, A'.val)] b) = b • Modules.tensorSectionsUnit f G m :=
     ⟨(c G hG).toAddMonoidHom, hc G hG, hp G hG⟩
   rw [happ] at H'
   exact H'

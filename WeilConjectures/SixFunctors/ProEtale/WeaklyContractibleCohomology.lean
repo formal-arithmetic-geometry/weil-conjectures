@@ -138,6 +138,9 @@ theorem subsingleton_ext_freeSheaf_pullback_iff {X' V' : Scheme.{u}} (p' : X' �
           ((DerivedCategory.singleFunctor _ 0).obj F))).obj.obj (op W)) := by
   have := projective_freeSheaf Λ W hW
   let P := (freeSheaf Λ V').obj W
+  let e₁ : (DerivedCategory.singleFunctor _ 0).obj ((p')^*[ModuleCat.{u + 1} Λ].obj P) ≅
+      L((p')^*[ModuleCat.{u + 1} Λ]).obj ((DerivedCategory.singleFunctor _ 0).obj P) :=
+    ((singleFunctorCompLeftDerivedUpperStarIso _ p').app P).symm
   let e : Abelian.Ext.{u + 1} ((freeSheaf Λ X').obj
       ((MorphismProperty.Over.pullback @WeaklyEtale ⊤ p').obj W)) F r ≃
       ((DerivedCategory.singleFunctor _ 0).obj P ⟶
@@ -146,7 +149,7 @@ theorem subsingleton_ext_freeSheaf_pullback_iff {X' V' : Scheme.{u}} (p' : X' �
     Abelian.Ext.homEquiv.trans <|
       (Iso.homCongr ((DerivedCategory.singleFunctor _ 0).mapIso
           (upperStarFreeSheafIso Λ p' W).symm ≪≫
-        ((singleFunctorCompLeftDerivedUpperStarIso _ p').app P).symm) (Iso.refl _)).trans <|
+        e₁) (Iso.refl _)).trans <|
       ((derivedUpperStarLowerStarAdjunction _ p').homEquiv _ _).trans <|
       Iso.homCongr (Iso.refl _)
         (((lowerStar (ModuleCat.{u + 1} Λ) p').rightDerivedFunctor.commShiftIso (r : ℤ)).app _)

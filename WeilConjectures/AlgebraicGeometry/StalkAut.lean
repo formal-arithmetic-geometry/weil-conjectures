@@ -43,7 +43,7 @@ theorem exists_ringEquiv_algebraMap {F Ω : Type*} [Field F] [Field Ω] [inst : 
       (RingHom.ext fun f ↦ congrArg (@algebraMap F Ω _ _ inst) (e.apply_symm_apply f)) hsep
   have hcl : @IsSepClosure F _ Ω _ i' := @IsSepClosure.mk F _ Ω _ i' hsc hsep'
   let φ := @IsSepClosure.equiv F _ Ω Ω _ _ i' hcl inst hΩ
-  refine ⟨@AlgEquiv.toRingEquiv F Ω Ω _ _ _ inst i' φ, fun f ↦ ?_⟩
+  refine ⟨@AlgEquiv.toRingEquiv F Ω Ω _ _ _ _ inst.toSMul i'.toSMul φ, fun f ↦ ?_⟩
   exact @AlgEquiv.commutes F Ω Ω _ _ _ inst i' φ f
 
 end IsSepClosure

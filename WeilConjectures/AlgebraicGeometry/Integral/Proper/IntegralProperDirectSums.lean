@@ -445,9 +445,9 @@ theorem integralProperDirectSums
       ((DerivedCategory.homologyFunctor A n).obj K)
   have : HasColimitsOfSize.{u + 1, u + 1} A := IsGrothendieckAbelian.hasColimits A
   have : HasColimitsOfSize.{u + 1, u + 1} B := IsGrothendieckAbelian.hasColimits B
-  have : HasCoproducts.{u + 1} A := fun I ↦
+  have : HasCoproducts.{u + 1} A := .mk fun I ↦
     HasColimitsOfSize.has_colimits_of_shape (Discrete I)
-  have : HasCoproducts.{u + 1} B := fun I ↦
+  have : HasCoproducts.{u + 1} B := .mk fun I ↦
     HasColimitsOfSize.has_colimits_of_shape (Discrete I)
   have : HasCoproducts.{u + 1} (DerivedCategory A) := derived_hasCoproducts
   have : HasCoproducts.{u + 1} (DerivedCategory B) := derived_hasCoproducts

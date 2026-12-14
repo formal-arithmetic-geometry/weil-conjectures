@@ -382,7 +382,7 @@ noncomputable def finiteTorRightDerivedLowerStar
   (DerivedCategory.constructibleFiniteTor _ X).lift
     ((DerivedCategory.constructibleFiniteTor _ Z).ι ⋙ R((i)_*[ModuleCat.{u + 1} Λ]))
     (fun P ↦ constructibleFiniteTor_rightDerivedFunctor_lowerStar_of_isClosedImmersion N hN hΛ s
-      i j hij P.2)
+      i j hij P.property)
 
 /-- The exceptional inverse image `Ri^! : Dᵇc_ctf(X, Λ) ⥤ Dᵇc_ctf(Z, Λ)` along a closed
 immersion, for `dim U ≤ d`: the restriction of the right adjoint of `Ri_*` on the ambient
@@ -397,7 +397,7 @@ noncomputable def finiteTorClosedUpperShriek
     ((DerivedCategory.constructibleFiniteTor _ X).ι ⋙
       (closedUpperShriek (ModuleCat.{u + 1} Λ) i j).rightDerivedFunctor)
     (fun K ↦ constructibleFiniteTor_closedUpperShriek_rightDerivedFunctor_obj N hN hΛ s i j hij d
-      hd K.2)
+      hd K.property)
 
 /-- The direct image `i_* : Dᵇc_ctf(Z, Λ) ⥤ Dᵇc_ctf(X, Λ)` has the right adjoint `Ri^!`, the
 restriction of the ambient adjunction

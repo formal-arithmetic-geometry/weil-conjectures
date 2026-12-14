@@ -62,9 +62,9 @@ lemma isFinite_deformationSpaceToPolynomialSpec [IsLocallyNoetherian X.left]
   refine relativeGluingMap_of_forall (P := @IsFinite) _ _ _
     I.toPolynomialPresheaf_comp_polynomialToRees fun U ↦ ?_
   rw [IsFinite.SpecMap_iff]
-  have := IsLocallyNoetherian.component_noetherian (X := X.left) ⟨U.1, U.2⟩
+  have := IsLocallyNoetherian.component_noetherian (X := X.left) ⟨U.val, U.property⟩
   refine Ideal.finite_toExtendedReesAlgebra (IsNoetherian.noetherian _) ?_
-  obtain ⟨n, hn⟩ := IsNoetherianRing.isNilpotent_nilradical Γ(X.left, U.1)
+  obtain ⟨n, hn⟩ := IsNoetherianRing.isNilpotent_nilradical Γ(X.left, U.val)
   exact ⟨n, le_bot_iff.mp
     ((Ideal.pow_right_mono (IdealSheafData.le_def.mp hI _) n).trans hn.le)⟩
 

@@ -54,16 +54,16 @@ lemma exists_comp_map_matchingπ_eq (U : SemiSimplicialObject C) {n : ℕ} {T : 
         rw [IsIso.inv_comp_eq, piComparison_comp_π]
       exact (Category.assoc _ _ _).trans ((congrArg _ h0).trans (Pi.lift_comp_π x i))
     have hL (p : MatchingIndex m) : F.map L ≫ F.map (Pi.π _ p) =
-        F.map (Pi.π _ p.1.2.succ) ≫ F.map (U.δ m p.1.1) := by
+        F.map (Pi.π _ p.val.2.succ) ≫ F.map (U.δ m p.val.1) := by
       simp only [← F.map_comp, L, matchingLeft, Pi.lift_comp_π]
     have hR (p : MatchingIndex m) : F.map R ≫ F.map (Pi.π _ p) =
-        F.map (Pi.π _ p.1.1.castSucc) ≫ F.map (U.δ m p.1.2) := by
+        F.map (Pi.π _ p.val.1.castSucc) ≫ F.map (U.δ m p.val.2) := by
       simp only [← F.map_comp, R, matchingRight, Pi.lift_comp_π]
     have hw : a ≫ F.map L = a ≫ F.map R := by
       rw [← cancel_mono (piComparison F fun _ : MatchingIndex m ↦ U.obj m)]
       refine Pi.hom_ext _ _ fun p ↦ ?_
       simp only [Category.assoc, piComparison_comp_π, hL, hR, reassoc_of% ha]
-      exact hx p.1.1 p.1.2 p.2
+      exact hx p.val.1 p.val.2 p.property
     refine ⟨equalizer.lift a hw ≫ (PreservesEqualizer.iso F L R).inv, fun i ↦ ?_⟩
     change _ ≫ F.map (equalizer.ι L R ≫ Pi.π _ i) = _
     rw [F.map_comp, Category.assoc, reassoc_of% (PreservesEqualizer.iso_inv_ι F L R),

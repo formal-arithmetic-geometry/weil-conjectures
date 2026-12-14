@@ -76,6 +76,11 @@ attribute [local implicit_reducible] tensor integralComparisonDerivedSequenceSca
   integralOperationsGoodLocalization integralOperationsRoosFunctor
   integralOperationsTensorComplexFunctor integralOperationsTensorOnGood
 
+private theorem scalarEpsilon_isIso (W : Scheme.{u})
+    (C : Complex l E W) (hC : Good l E W C) :
+    IsIso ((integralComparisonSequenceScalarModel l E L ι W).ε.app C) :=
+  (integralComparisonSequenceScalarModel l E L ι W).computes C hC.1
+
 /-- The normalized scalar/tensor square on good representatives, before inverting
 scalar completion. The bridge is the specified ordinary tensor comparison followed
 by the two completion maps. -/
@@ -164,10 +169,8 @@ theorem scalarTowerTensorLimitSquare_on_good_representatives (W : Scheme.{u})
   let rL := (integralComparisonRoosBridge l L W ρL HL).hom
   let zL := DerivedCategory.Q.map (integralOperationsRoosFunctor.map qL.hom)
   let post := T.map y ≫ rL ≫ zL
-  have hεC : IsIso εC :=
-    (integralComparisonSequenceScalarModel l E L ι W).computes C hC.1
-  have hεD : IsIso εD :=
-    (integralComparisonSequenceScalarModel l E L ι W).computes D hD.1
+  have hεC : IsIso εC := scalarEpsilon_isIso l E L ι W C hC
+  have hεD : IsIso εD := scalarEpsilon_isIso l E L ι W D hD
   have hy : IsIso y := by
     have : IsIso (Prod.mkHom (A.map eC.hom ≫ εC) (A.map eD.hom ≫ εD)) :=
       (CategoryTheory.isIso_prod_iff _ _).2 ⟨inferInstance, inferInstance⟩

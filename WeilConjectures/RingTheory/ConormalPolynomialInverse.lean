@@ -45,7 +45,7 @@ theorem conormal_bijective_iff_polynomialCertificate
     letI : Module S J.Cotangent := Module.compHom J.Cotangent e.symm.toRingHom
     ∀ (d : J.Cotangent →ₗ[S] (Fin n → S)),
       (∀ (g : J) (i : Fin n),
-        d (Ideal.toCotangent J g) i = α (MvPolynomial.pderiv i g.1)) →
+        d (Ideal.toCotangent J g) i = α (MvPolynomial.pderiv i g.val)) →
       (Function.Bijective d ↔ EtalePolynomialCertificate f) := by
   classical
   dsimp only

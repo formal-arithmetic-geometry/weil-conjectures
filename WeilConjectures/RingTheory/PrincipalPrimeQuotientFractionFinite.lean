@@ -181,17 +181,15 @@ theorem principal_prime_quotient_fraction_finite
       congr 1
       exact Localization.localRingHom_to_map p Q (algebraMap R S) rfl a
     let eR : p.ResidueField ≃ₐ[A] E :=
-      { RingEquiv.ofBijective ιR
+      .ofCommutes (RingEquiv.ofBijective ιR
           (RingHom.SurjectiveOnStalks.residueFieldMap_bijective
             (RingHom.surjectiveOnStalks_of_isLocalization p.primeCompl Rp) p qR
-              (IsLocalization.AtPrime.under_maximalIdeal Rp p).symm) with
-        commutes' := fun _ ↦ rfl }
+              (IsLocalization.AtPrime.under_maximalIdeal Rp p).symm)) fun _ ↦ rfl
     let eS : Q.ResidueField ≃ₐ[B] F :=
-      { RingEquiv.ofBijective ιS
+      .ofCommutes (RingEquiv.ofBijective ιS
           (RingHom.SurjectiveOnStalks.residueFieldMap_bijective
             (RingHom.surjectiveOnStalks_of_isLocalization Q.primeCompl Sp) Q qS
-              (IsLocalization.AtPrime.under_maximalIdeal Sp Q).symm) with
-        commutes' := fun _ ↦ rfl }
+              (IsLocalization.AtPrime.under_maximalIdeal Sp Q).symm)) fun _ ↦ rfl
     let : IsFractionRing A E := IsFractionRing.of_algEquiv eR
     let : IsFractionRing B F := IsFractionRing.of_algEquiv eS
     exact finite_fraction_transport

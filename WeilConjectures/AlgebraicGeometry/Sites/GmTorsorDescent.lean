@@ -246,8 +246,8 @@ set_option backward.isDefEq.respectTransparency.types false in
 /-- The étale `X`-schemes over which a `𝔾ₘ`-torsor has a section cover `X` for the fpqc
 topology. -/
 lemma ofArrows_mem_fpqcTopology :
-    Sieve.ofArrows (fun i : {V : X.Etale // Nonempty (T.sheaf.obj.obj (op V))} ↦ i.1.left)
-      (fun i ↦ i.1.hom) ∈ Scheme.fpqcTopology X := by
+    Sieve.ofArrows (fun i : {V : X.Etale // Nonempty (T.sheaf.obj.obj (op V))} ↦ i.val.left)
+      (fun i ↦ i.val.hom) ∈ Scheme.fpqcTopology X := by
   have hR := T.nonemptySieve_mem (Etale.mk (𝟙 X))
   obtain ⟨𝒰, _, h, hle⟩ := (mem_smallGrothendieckTopology _ _).1 hR
   apply proetaleTopology_le_fpqcTopology
@@ -409,8 +409,8 @@ theorem exists_etaleIsoTorsor_equiv :
       (_ : SheafOfModules.IsInvertible.{u, u, u} (L : X.Modules)),
       Modules.etaleIsoTorsor L ≈ T := by
   let ι := {V : X.Etale // Nonempty (T.sheaf.obj.obj (op V))}
-  let V : ι → X.Etale := fun i ↦ i.1
-  let t : ∀ i, T.sheaf.obj.obj (op (V i)) := fun i ↦ i.2.some
+  let V : ι → X.Etale := fun i ↦ i.val
+  let t : ∀ i, T.sheaf.obj.obj (op (V i)) := fun i ↦ i.property.some
   have hcov := ofArrows_mem_fpqcTopology T
   have hD (i : ι) : ((descentData T V t).obj i : (V i).left.Modules).IsQuasicoherent :=
     Modules.isQuasicoherent_pullback (V i).hom (Modules.unit X)

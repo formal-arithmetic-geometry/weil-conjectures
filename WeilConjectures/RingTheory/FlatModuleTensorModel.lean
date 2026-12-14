@@ -105,8 +105,7 @@ theorem exists_flat_module_tensor_model
       rw [Algebra.TensorProduct.map_tmul]
       rfl
   let eX : X ⊗[A] B ≃ₐ[X] Y :=
-    { e₀.toRingEquiv with
-      commutes' := heLeft }
+    .ofCommutes e₀.toRingEquiv heLeft
   have : Algebra.FinitePresentation A B :=
     Algebra.FinitePresentation.of_restrict_scalars_finitePresentation R A B
   have : Algebra.FinitePresentation X Y := Algebra.FinitePresentation.equiv eX

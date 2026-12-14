@@ -456,7 +456,7 @@ theorem isIso_verdierDualDoubleDual_app_of_forall_isProper (d : ℕ)
     obtain ⟨U, hU, hxU, -⟩ := (TopologicalSpace.Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens)
       (show x ∈ (⊤ : X.Opens) from trivial)
     exact ⟨⟨U, hU⟩, ⟨x, hxU⟩, rfl⟩
-  have : IsAffine (U : X.Opens) := U.2
+  have : IsAffine (U : X.Opens) := U.property
   let ι := Scheme.Opens.ι (U : X.Opens)
   have : QuasiCompact ι := inferInstance
   have : HasCompactification ι := inferInstance

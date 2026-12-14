@@ -50,40 +50,40 @@ variable {ℓ : ℕ} [Fact ℓ.Prime] {E F : FiniteIntermediateField ℓ}
 
 /-- For finite subextensions `E ≤ F`, the field `F` as an `E`-algebra through the inclusion
 `E ⊆ F`. -/
-noncomputable abbrev FiniteIntermediateField.algebraOfLE (h : E ≤ F) : Algebra E.1 F.1 :=
+noncomputable abbrev FiniteIntermediateField.algebraOfLE (h : E ≤ F) : Algebra E.val F.val :=
   (IntermediateField.inclusion h).toRingHom.toAlgebra
 
 /-- The scalar towers `ℚ_ℓ ⊆ E ⊆ F`. -/
 lemma FiniteIntermediateField.isScalarTower_algebraOfLE (h : E ≤ F) :
     letI := FiniteIntermediateField.algebraOfLE h
-    IsScalarTower ℚ_[ℓ] E.1 F.1 :=
+    IsScalarTower ℚ_[ℓ] E.val F.val :=
   letI := FiniteIntermediateField.algebraOfLE h
   IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
 
 /-- For finite subextensions `E ≤ F`, the field `F` is finite dimensional over `E`. -/
 lemma FiniteIntermediateField.finiteDimensional_algebraOfLE (h : E ≤ F) :
     letI := FiniteIntermediateField.algebraOfLE h
-    FiniteDimensional E.1 F.1 :=
+    FiniteDimensional E.val F.val :=
   letI := FiniteIntermediateField.algebraOfLE h
   haveI := FiniteIntermediateField.isScalarTower_algebraOfLE h
-  FiniteDimensional.right ℚ_[ℓ] E.1 F.1
+  FiniteDimensional.right ℚ_[ℓ] E.val F.val
 
 /-- The degree `[F : E]` of finite subextensions `E ≤ F`. -/
 noncomputable abbrev FiniteIntermediateField.finrankOfLE (h : E ≤ F) : ℕ :=
   letI := FiniteIntermediateField.algebraOfLE h
-  Module.finrank E.1 F.1
+  Module.finrank E.val F.val
 
 /-- An `E`-basis of `F`, for finite subextensions `E ≤ F`, indexed by `Fin [F : E]`. -/
 noncomputable def FiniteIntermediateField.basisOfLE (h : E ≤ F) :
     letI := FiniteIntermediateField.algebraOfLE h
-    Module.Basis (Fin (FiniteIntermediateField.finrankOfLE h)) E.1 F.1 :=
+    Module.Basis (Fin (FiniteIntermediateField.finrankOfLE h)) E.val F.val :=
   letI := FiniteIntermediateField.algebraOfLE h
   haveI := FiniteIntermediateField.finiteDimensional_algebraOfLE h
-  Module.finBasis E.1 F.1
+  Module.finBasis E.val F.val
 
 /-- The `i`-th coordinate function `F → E` of the basis `basisOfLE h`, as an additive map. -/
 noncomputable def FiniteIntermediateField.basisOfLECoord (h : E ≤ F)
-    (i : Fin (FiniteIntermediateField.finrankOfLE h)) : F.1 →+ E.1 :=
+    (i : Fin (FiniteIntermediateField.finrankOfLE h)) : F.val →+ E.val :=
   letI := FiniteIntermediateField.algebraOfLE h
   ((LinearMap.proj i).comp
     (FiniteIntermediateField.basisOfLE h).equivFun.toLinearMap).toAddMonoidHom
@@ -101,7 +101,7 @@ lemma FiniteIntermediateField.continuous_basisOfLECoord (h : E ≤ F)
 
 /-- The `j`-th coordinate of `eᵢ x`, for the basis `eᵢ` of `F` over `E` and `x ∈ E`, is `δᵢⱼ x`. -/
 lemma FiniteIntermediateField.basisOfLECoord_basisOfLE_mul (h : E ≤ F)
-    (i j : Fin (FiniteIntermediateField.finrankOfLE h)) (x : E.1) :
+    (i j : Fin (FiniteIntermediateField.finrankOfLE h)) (x : E.val) :
     FiniteIntermediateField.basisOfLECoord h j
         ((letI := FiniteIntermediateField.algebraOfLE h
           FiniteIntermediateField.basisOfLE h i) * IntermediateField.inclusion h x) =
@@ -116,7 +116,7 @@ lemma FiniteIntermediateField.basisOfLECoord_basisOfLE_mul (h : E ≤ F)
 
 /-- Every `y ∈ F` is `∑ⱼ eⱼ yⱼ`, for the basis `eⱼ` of `F` over `E` and the coordinates `yⱼ ∈ E`
 of `y`. -/
-lemma FiniteIntermediateField.sum_basisOfLE_mul_basisOfLECoord (h : E ≤ F) (y : F.1) :
+lemma FiniteIntermediateField.sum_basisOfLE_mul_basisOfLECoord (h : E ≤ F) (y : F.val) :
     ∑ j, (letI := FiniteIntermediateField.algebraOfLE h
         FiniteIntermediateField.basisOfLE h j) *
       IntermediateField.inclusion h (FiniteIntermediateField.basisOfLECoord h j y) = y := by
@@ -203,7 +203,7 @@ lemma sum_hom_app_apply_down {J : Type*} [Fintype J]
       (AddMonoidHom.finsetSum_apply _ _ _)
   rw [h₁, h₂]
   exact (congrArg (fun g : C(S.unop, T') ↦ g s) (map_sum ULift.ringEquiv _ Finset.univ)).trans
-    (ContinuousMap.sum_apply _ _ _)
+    (sum_apply _ _ _)
 
 end MulLeft
 
@@ -220,7 +220,7 @@ the map `⊞ᵢ E̲ ⟶ F̲`, `(fᵢ) ↦ ∑ eᵢ fᵢ`, of condensed abelian g
 inverse is given by the (continuous) coordinate functions of the basis. -/
 lemma isIso_biproductDesc_padicSubfieldRingObjMap_comp_mulLeft (h : E ≤ F) :
     IsIso (biproduct.desc fun i ↦ padicSubfieldRingObjMap.{u} ℓ h ≫
-      continuousMapRingObjMulLeft F.1 (FiniteIntermediateField.basisOfLE h i)) := by
+      continuousMapRingObjMulLeft F.val (FiniteIntermediateField.basisOfLE h i)) := by
   let := FiniteIntermediateField.algebraOfLE h
   refine ⟨biproduct.lift fun i ↦ continuousMapRingObjMapOfAddMonoidHom
     (FiniteIntermediateField.basisOfLECoord h i)
@@ -276,14 +276,14 @@ noncomputable def padicSubfieldBasisSection (h : E ≤ F)
     (i : Fin (FiniteIntermediateField.finrankOfLE h)) :
     𝟙_ (Sheaf (ProEt.topology X) Ab.{u + 1}) ⟶ padicSubfieldRingObj X ℓ F :=
   η[padicSubfieldRingObj X ℓ F] ≫ (upperStarFromPoint X).map
-    (Profinite.continuousMapRingObjMulLeft F.1 (FiniteIntermediateField.basisOfLE h i))
+    (Profinite.continuousMapRingObjMulLeft F.val (FiniteIntermediateField.basisOfLE h i))
 
 /-- The global section `eᵢ` of `F_X` is `ε ≫ p_X^* (η ≫ eᵢ)`. -/
 lemma padicSubfieldBasisSection_eq (h : E ≤ F)
     (i : Fin (FiniteIntermediateField.finrankOfLE h)) :
     padicSubfieldBasisSection X h i = ε (upperStarFromPoint X) ≫ (upperStarFromPoint X).map
-      (η[Profinite.continuousMapRingObj F.1] ≫
-        Profinite.continuousMapRingObjMulLeft F.1 (FiniteIntermediateField.basisOfLE h i)) := by
+      (η[Profinite.continuousMapRingObj F.val] ≫
+        Profinite.continuousMapRingObjMulLeft F.val (FiniteIntermediateField.basisOfLE h i)) := by
   rw [padicSubfieldBasisSection, Functor.map_comp, ← Category.assoc]
   rfl
 
@@ -307,7 +307,7 @@ theorem isIso_biproductDesc_padicSubfieldBasisSection (h : E ≤ F) :
       (λ_ (padicSubfieldRingObj X ℓ F)).inv ≫ padicSubfieldBasisSection X h i ▷ _ ≫
       μ[padicSubfieldRingObj X ℓ F]) = fun i ↦ (upperStarFromPoint X).map
         (Profinite.padicSubfieldRingObjMap ℓ h ≫
-          Profinite.continuousMapRingObjMulLeft F.1 (FiniteIntermediateField.basisOfLE h i)) := by
+          Profinite.continuousMapRingObjMulLeft F.val (FiniteIntermediateField.basisOfLE h i)) := by
     refine funext fun i ↦ ?_
     rw [padicSubfieldBasisSection_eq, leftUnitor_inv_comp_whiskerRight_comp_mul_obj,
       Profinite.leftUnitor_inv_comp_whiskerRight_comp_mul_eq_continuousMapRingObjMulLeft,

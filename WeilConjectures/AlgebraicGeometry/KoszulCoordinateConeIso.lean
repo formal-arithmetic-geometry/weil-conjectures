@@ -132,7 +132,8 @@ private theorem koszul_cone_coordinates (A : Type u) [CommRing A] (r : ℕ)
     simp only [Nat.reduceAdd, ConcreteCategory.hom_ofHom, TensorProduct.rid_symm_apply,
       LinearMap.rTensor_tmul, map_add, rid_naturality, map_smul, LinearEquiv.trans_apply,
       LinearEquiv.prodCongr, AddEquiv.prodCongr, Equiv.prodCongr, AddHom.toFun_eq_coe,
-      LinearMap.coe_toAddHom, LinearEquiv.coe_coe, LinearEquiv.invFun_eq_symm, Equiv.coe_fn_mk,
+      LinearMap.coe_toAddHom, LinearEquiv.coe_toLinearMap, LinearEquiv.invFun_eq_symm,
+      Equiv.coe_fn_mk,
       Equiv.symm_mk, AddEquiv.toEquiv_eq_coe, Equiv.toFun_as_coe, EquivLike.coe_coe,
       AddEquiv.coe_mk, Equiv.invFun_as_coe, AddEquiv.coe_toEquiv_symm, AddEquiv.symm_mk,
       LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk, Prod.map_fst, Prod.map_snd,
@@ -148,7 +149,7 @@ private theorem koszul_cone_coordinates (A : Type u) [CommRing A] (r : ℕ)
     erw [ChainComplex.of_d _ _ (n + 1), ChainComplex.of_d _ _ (n + 1),
       ChainComplex.of_d _ _ n]
     simp only [LinearEquiv.prodCongr, AddEquiv.prodCongr, Equiv.prodCongr,
-      AddHom.toFun_eq_coe, LinearMap.coe_toAddHom, LinearEquiv.coe_coe,
+      AddHom.toFun_eq_coe, LinearMap.coe_toAddHom, LinearEquiv.coe_toLinearMap,
       LinearEquiv.invFun_eq_symm, Equiv.coe_fn_mk, Equiv.symm_mk, AddEquiv.toEquiv_eq_coe,
       Equiv.toFun_as_coe, EquivLike.coe_coe, AddEquiv.coe_mk, Equiv.invFun_as_coe,
       AddEquiv.coe_toEquiv_symm, AddEquiv.symm_mk, ConcreteCategory.hom_ofHom,

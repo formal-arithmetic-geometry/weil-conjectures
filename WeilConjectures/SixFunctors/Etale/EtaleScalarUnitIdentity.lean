@@ -28,9 +28,8 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory Algebr
 open scoped CategoryTheory.Functor
 namespace WeilConjectures
 attribute [local instance 10000] SheafExactDegreeZero.scalarWeakSheafify
-set_option linter.auxLemma false in
-attribute [local instance 100000] Etale.DerivedCategoryModule._proof_1
-  Etale.DerivedCategoryModule._proof_2
+attribute [local instance 100000] Etale.DerivedCategoryModule.hasSheafify
+  Etale.DerivedCategoryModule.isGrothendieckAbelian
 
 private theorem restriction_unit_id
     {A : Type (u + 1)} [CommRing A] (T : Scheme.{u})

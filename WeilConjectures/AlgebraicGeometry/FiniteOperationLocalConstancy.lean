@@ -371,11 +371,11 @@ theorem module_operationCompatibleCover
     inferInstanceAs (precoverage @Etale).IsStableUnderComposition
   let 𝒰' : Cover.{u} etalePrecoverage Y :=
     { I₀ := { i : 𝒰.I₀ // Nonempty (𝒰.X i) }
-      X i := 𝒰.X i.1
-      f i := 𝒰.f i.1
+      X i := 𝒰.X i.val
+      f i := 𝒰.f i.val
       mem₀ := by
         refine (presieve₀_mem_precoverage_iff _).mpr
-          ⟨fun y ↦ ?_, fun i ↦ 𝒰.map_prop i.1⟩
+          ⟨fun y ↦ ?_, fun i ↦ 𝒰.map_prop i.val⟩
         obtain ⟨i, x, hx⟩ := 𝒰.exists_eq y
         exact ⟨⟨i, ⟨x⟩⟩, x, hx⟩ }
   have hrefine (i : 𝒰'.I₀) : ∃ 𝒱 : Cover.{u} etalePrecoverage (𝒰'.X i),
@@ -385,8 +385,8 @@ theorem module_operationCompatibleCover
             (Y.smallEtaleTopology.over ((MorphismProperty.Over.map ⊤ (𝒰'.map_prop i)).obj
               (𝒱.etalePrecoverageToEtale j))) := by
     let U := 𝒰'.etalePrecoverageToEtale i
-    have : Nonempty U.left := i.2
-    have := h𝒰 i.1
+    have : Nonempty U.left := i.property
+    have := h𝒰 i.val
     obtain ⟨S, ⟨e⟩⟩ :=
       (((sheafCompose Y.smallEtaleTopology
         (CategoryTheory.forget (ModuleCat.{u + 1} Λ))).obj F).over U).mem_essImage_of_isConstant

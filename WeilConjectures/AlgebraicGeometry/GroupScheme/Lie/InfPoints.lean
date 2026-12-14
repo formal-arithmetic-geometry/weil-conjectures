@@ -106,8 +106,8 @@ noncomputable def infDerivation (v : Scheme.dualNumbersOver S ⟶ G) :
       simp only [Scheme.Hom.pullbackPresheafHom, ← Adjunction.homEquiv_naturality_right_symm]
       congr 1
       ext U b
-      have hb : ((v.left ≫ G.hom).app U b).snd = 0 := by
-        rw [Scheme.Hom.congr_app (Over.w v) U]
+      have hb : ((v.left ≫ G.hom).app U.unop b).snd = 0 := by
+        rw [Scheme.Hom.congr_app (Over.w v) U.unop]
         exact (DualNumber.snd_mapRingHom _ _).trans (map_zero _)
       exact TrivSqZeroExt.ext rfl hb.symm
     have h := ConcreteCategory.congr_hom (congr_app key X) a
@@ -127,8 +127,8 @@ noncomputable def omegaHom (v : Scheme.dualNumbersOver S ⟶ G) :
 the identity goes to the `ε`-coefficient of `v^♯`, a derivation `𝒪_G → e_*𝒪_S`, that is a morphism
 `ω_{G/S} = e^*Ω¹_{G/S} ⟶ 𝒪_S`. -/
 noncomputable def toLie (v : infPoints G) : Lie G :=
-  (Scheme.Modules.pullbackCongr (ι_comp_left_eq G v.2)).inv.app G.hom.cotangentSheaf ≫
-    omegaHom G v.1
+  (Scheme.Modules.pullbackCongr (ι_comp_left_eq G v.property)).inv.app G.hom.cotangentSheaf ≫
+    omegaHom G v.val
 
 end GrpObj
 

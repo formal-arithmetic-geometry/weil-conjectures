@@ -709,7 +709,7 @@ attribute [local irreducible] ringedHomUnitEvaluationIso
 private theorem unitProducts
     {C : Type u} [SmallCategory C] {J : GrothendieckTopology C}
     (S : Sheaf J RingCat.{u}) : HasProducts.{0} (SheafOfModules.{u} S) := by
-  intro K
+  refine ⟨fun K ↦ ?_⟩
   apply SheafOfModules.hasLimitsOfShape
 
 -- The complex unit depends only on the degree-zero normalization of the ring map.

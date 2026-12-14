@@ -47,9 +47,9 @@ theorem scalarExtensionTwistSection_restrict
     (j : ℤ) (U V : (Proj 𝒜).Opens) (e : V ≤ U)
     (s : Γ(twist 𝒜 j, U)) (x : r ⁻¹ᵁ V) :
     (scalarExtensionTwistSection r θ j V
-      ((twist 𝒜 j).presheaf.map (homOfLE e).op s)).1 x =
-      (scalarExtensionTwistSection r θ j U s).1
-        ⟨x.1, Scheme.Hom.preimage_mono r e x.2⟩ := by
+      ((twist 𝒜 j).presheaf.map (homOfLE e).op s)).val x =
+      (scalarExtensionTwistSection r θ j U s).val
+        ⟨x.val, Scheme.Hom.preimage_mono r e x.property⟩ := by
   unfold scalarExtensionTwistSection
   have hsec := tensorPullbackSection_map r (twist 𝒜 j) e s
   have hnat := Hom.app_presheaf_map (θ j).hom (homOfLE (r.preimage_mono e))

@@ -96,14 +96,14 @@ theorem Modules.subsingleton_H_of_topologicalKrullDim_lt {X : Scheme.{u}} [IsNoe
         NatIso.ofComponents (fun U ↦ by
           letI : Unique (U.unop ⟶ (⊤ : X.Opens)) :=
             ⟨⟨homOfLE le_top⟩, fun f ↦ Subsingleton.elim f _⟩
-          exact ((FreeAbelianGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso)
+          exact ((FreeAddCommGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso)
           (by
             intro U V f
             ext g
-            change ULift.up ((FreeAbelianGroup.lift fun _ ↦ (1 : ℤ))
-                (FreeAbelianGroup.map (fun g ↦ f.unop ≫ g) g)) =
-              ULift.up ((FreeAbelianGroup.lift fun _ ↦ (1 : ℤ)) g)
-            rw [← FreeAbelianGroup.lift_comp]
+            change ULift.up ((FreeAddCommGroup.lift fun _ ↦ (1 : ℤ))
+                (FreeAddCommGroup.map (fun g ↦ f.unop ≫ g) g)) =
+              ULift.up ((FreeAddCommGroup.lift fun _ ↦ (1 : ℤ)) g)
+            rw [← FreeAddCommGroup.lift_comp]
             rfl)
       let e' := (presheafToSheaf (Opens.grothendieckTopology X) AddCommGrpCat).mapIso e
       have : Subsingleton (F.H' (n + 1) ⊤) := AddCommGrpCat.subsingleton_of_isZero hz
@@ -167,11 +167,11 @@ theorem Modules.nonempty_H_pullback_linearEquiv [QuasiCompact (X ↘ Spec (.of k
       exact Modules.H.baseChange_bijective_of_isSeparated _ N n
     · intro U hU V ih Y j hj hjrange N hN n
       let A : Y.Opens := j ⁻¹ᵁ U
-      let B : Y.Opens := j ⁻¹ᵁ V.1
+      let B : Y.Opens := j ⁻¹ᵁ V.val
       have hAimage : j ''ᵁ A = U := by
         rw [Hom.image_preimage_eq_opensRange_inf, hjrange, inf_eq_right.mpr le_sup_left]
       have hB : IsAffineOpen B :=
-        V.2.preimage_of_isOpenImmersion j (hjrange.symm ▸ le_sup_right)
+        V.property.preimage_of_isOpenImmersion j (hjrange.symm ▸ le_sup_right)
       have hAc : IsCompact (A : Set Y) :=
         j.isOpenEmbedding.isEmbedding.isCompact_iff.mpr (by
           change IsCompact (j ''ᵁ A : Set X)
@@ -187,7 +187,7 @@ theorem Modules.nonempty_H_pullback_linearEquiv [QuasiCompact (X ↘ Spec (.of k
         rw [← Limits.terminal.comp_from (Y.homOfLE (inf_le_right : A ⊓ B ≤ B))]
         infer_instance⟩
       apply Modules.H.baseChange_bijective_of_openCover _ N A B ?_ ?_ ?_ ?_ n
-      · change j ⁻¹ᵁ U ⊔ j ⁻¹ᵁ V.1 = ⊤
+      · change j ⁻¹ᵁ U ⊔ j ⁻¹ᵁ V.val = ⊤
         rw [← j.preimage_sup, ← hjrange, j.preimage_opensRange]
       · intro r
         apply ih A.toScheme (A.ι ≫ j) inferInstance ?_ _ inferInstance r
@@ -331,7 +331,8 @@ private theorem finrankH_eq_sum_of_pairwise_disjoint_aux {ι : Type} [Fintype ι
     have : (U i : Set X)ᶜ = (⨆ j : {j // j ≠ i}, U j : X.Opens) := by
       ext x
       simp only [Opens.coe_iSup, Set.mem_iUnion, Set.mem_compl_iff, SetLike.mem_coe]
-      refine ⟨fun hi ↦ ?_, fun ⟨j, hj⟩ hi ↦ (Opens.coe_disjoint.mpr (hU j.2)).le_bot ⟨hj, hi⟩⟩
+      refine ⟨fun hi ↦ ?_, fun ⟨j, hj⟩ hi ↦ (Opens.coe_disjoint.mpr (hU j.property)).le_bot ⟨hj,
+          hi⟩⟩
       have hx : x ∈ ⨆ i, U i := by rw [hcover]; trivial
       obtain ⟨j, hj⟩ := Opens.mem_iSup.mp hx
       exact ⟨⟨j, fun h ↦ hi (h ▸ hj)⟩, hj⟩
@@ -442,7 +443,8 @@ theorem eulerChar_eq_sum_of_pairwise_disjoint_of_isQuasicoherent [CompactSpace X
     have : (U i : Set X)ᶜ = (⨆ j : {j // j ≠ i}, U j : X.Opens) := by
       ext x
       simp only [Opens.coe_iSup, Set.mem_iUnion, Set.mem_compl_iff, SetLike.mem_coe]
-      refine ⟨fun hi ↦ ?_, fun ⟨j, hj⟩ hi ↦ (Opens.coe_disjoint.mpr (hU j.2)).le_bot ⟨hj, hi⟩⟩
+      refine ⟨fun hi ↦ ?_, fun ⟨j, hj⟩ hi ↦ (Opens.coe_disjoint.mpr (hU j.property)).le_bot ⟨hj,
+          hi⟩⟩
       have hx : x ∈ ⨆ i, U i := by rw [hcover]; trivial
       obtain ⟨j, hj⟩ := Opens.mem_iSup.mp hx
       exact ⟨⟨j, fun h ↦ hi (h ▸ hj)⟩, hj⟩

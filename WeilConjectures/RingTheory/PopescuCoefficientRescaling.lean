@@ -229,7 +229,6 @@ theorem exists_popescu_coefficient_rescaling
     rw [map_mul, MvPolynomial.eval₂Hom_C, MvPolynomial.eval₂Hom_X']
     rfl
   have hsl (i : Fin d) : algebraMap S Λ (MvPolynomial.X i) = φ₀ (uP i) * tΛ i := by
-    change rl (sr (MvPolynomial.X i)) = _
     change rl (MvPolynomial.aeval rho (MvPolynomial.X i)) = _
     rw [MvPolynomial.aeval_X]
     exact hrl i
@@ -253,8 +252,6 @@ theorem exists_popescu_coefficient_rescaling
         y = E (rho j) ^ (c * 8)} =
         Ideal.span {y | ∃ j : Fin d, j.val < i.val ∧
           y = (MvPolynomial.C (uP j) * MvPolynomial.X j) ^ (c * 8)} := by
-      congr 1
-      ext y
       simp only [hrho]
     rw [hI]
     intro x
@@ -264,8 +261,6 @@ theorem exists_popescu_coefficient_rescaling
         y = algebraMap R Λ (rho j) ^ (c * 8)} =
         Ideal.span {y | ∃ j : Fin d, j.val < i.val ∧
           y = (φ₀ (uP j) * tΛ j) ^ (c * 8)} := by
-      congr 1
-      ext y
       simp only [hrl]
     rw [hI]
     intro x

@@ -57,7 +57,7 @@ variable {c} (K₁ : HomologicalComplex C₁ c₁) (K₂ : HomologicalComplex C�
 noncomputable def isColimitMapCofan :
     IsColimit (Cofan.mk (G.obj ((mapBifunctor K₁ K₂ F c).X j))
       (fun (x : ComplexShape.π c₁ c₂ c ⁻¹' {j}) ↦
-        G.map (ιMapBifunctor K₁ K₂ F c x.1.1 x.1.2 j x.2))) :=
+        G.map (ιMapBifunctor K₁ K₂ F c x.val.1 x.val.2 j x.property))) :=
   isColimitCofanMkObjOfIsColimit G _ _
     (GradedObject.isColimitCofanMapObj
       ((((F.mapBifunctorHomologicalComplex c₁ c₂).obj K₁).obj K₂).toGradedObject) _ j)
@@ -72,7 +72,8 @@ lemma hom_ext_of_map {A : D'} {f g : G.obj ((mapBifunctor K₁ K₂ F c).X j) �
       G.map (ιMapBifunctor K₁ K₂ F c i₁ i₂ j h) ≫ f =
         G.map (ιMapBifunctor K₁ K₂ F c i₁ i₂ j h) ≫ g) :
     f = g :=
-  Cofan.IsColimit.hom_ext (isColimitMapCofan (G := G) (F := F) K₁ K₂ j) _ _ (fun x ↦ h _ _ x.2)
+  Cofan.IsColimit.hom_ext (isColimitMapCofan (G := G) (F := F) K₁ K₂ j)
+    _ _ (fun x ↦ h _ _ x.property)
 
 end mapBifunctor
 
@@ -158,9 +159,9 @@ noncomputable def mapBifunctorComparisonX (j : J) :
       (mapBifunctor ((G₁.mapHomologicalComplex c₁).obj K₁)
         ((G₂.mapHomologicalComplex c₂).obj K₂) F' c).X j :=
   Cofan.IsColimit.desc (mapBifunctor.isColimitMapCofan (G := G) (F := F) K₁ K₂ j)
-    (fun x ↦ mapBifunctorComparisonApp τ K₁ K₂ x.1.1 x.1.2 ≫
+    (fun x ↦ mapBifunctorComparisonApp τ K₁ K₂ x.val.1 x.val.2 ≫
       ιMapBifunctor ((G₁.mapHomologicalComplex c₁).obj K₁)
-        ((G₂.mapHomologicalComplex c₂).obj K₂) F' c x.1.1 x.1.2 j x.2)
+        ((G₂.mapHomologicalComplex c₂).obj K₂) F' c x.val.1 x.val.2 j x.property)
 
 omit [G.Additive] in
 /-- The comparison `mapBifunctorComparisonX` on the summand indexed by `(i₁, i₂)`:

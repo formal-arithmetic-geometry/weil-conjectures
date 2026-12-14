@@ -110,7 +110,7 @@ private theorem finiteType_of_cover.{v}
           (Over.iteratedSliceEquiv ((D ij.1).X ij.2))
           (S := (R.over (V ij.1)).over ((D ij.1).X ij.2))
           (R := R.over ((D ij.1).X ij.2).left) (𝟙 _) (𝟙 _)
-          (by ext : 2; exact R.1.map_id _) (by ext : 2; exact R.1.map_id _)
+          (by ext : 2; exact R.obj.map_id _) (by ext : 2; exact R.obj.map_id _)
         exact (((D ij.1).generators ij.2).map e.inverse (Iso.refl _)).ofEpi
           (e.fullyFaithfulFunctor.preimageIso
             (by exact e.counitIso.app ((M.over (V ij.1)).over ((D ij.1).X ij.2)))).hom }
@@ -119,7 +119,7 @@ private theorem finiteType_of_cover.{v}
     dsimp only [q]
     infer_instance⟩
   -- Shrinking the covering index allows covers in any universe.
-  exact ⟨q.shrink, ⟨fun i ↦ hq.isFiniteType i.2.choose⟩⟩
+  exact ⟨q.shrink, ⟨fun i ↦ hq.isFiniteType i.property.choose⟩⟩
 
 private theorem finiteType_kernel_of_local_generators
     {C : Type u} [SmallCategory C] [HasBinaryProducts C] [HasPullbacks C]

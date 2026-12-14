@@ -110,7 +110,7 @@ private theorem finite_constant_flat
     ((Scheme.pointSmallEtale s).uliftSheafFiberIso.{u + 1}
       (ModuleCat.{u + 1} R)).app _ ≪≫
       stalkIsoPi (ModuleCat.{u + 1} R) i s (ordinaryFiniteConstant R D) ≪≫
-      Pi.mapIso (fun t : E ↦ (Scheme.pointSmallEtale t.1).sheafFiberConstantSheafIso
+      Pi.mapIso (fun t : E ↦ (Scheme.pointSmallEtale t.val).sheafFiberConstantSheafIso
         (ModuleCat.of R R)) ≪≫
       ModuleCat.piIsoPi.{u + 1, u, u + 1} (fun _ : E ↦ ModuleCat.of R R)
   have : Fintype E := Fintype.ofFinite E

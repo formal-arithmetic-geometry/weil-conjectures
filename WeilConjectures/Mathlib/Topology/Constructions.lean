@@ -30,7 +30,7 @@ theorem _root_.isClosed_of_isClosed_preimage_subtypeVal {α : Type*} [Topologica
   intro x hx
   have hxΩ : x ∈ Ω := hNΩ (hN.closure_subset (closure_mono hTN hx))
   have h1 : (⟨x, hxΩ⟩ : Ω) ∈ closure (((↑) : Ω → α) ⁻¹' T) :=
-    hΩ.isOpenMap_subtype_val.preimage_closure_subset_closure_preimage
+    hΩ.isOpenMap_subtypeVal.preimage_closure_subset_closure_preimage
       (f := ((↑) : Ω → α)) hx
   rwa [hT.closure_eq] at h1
 

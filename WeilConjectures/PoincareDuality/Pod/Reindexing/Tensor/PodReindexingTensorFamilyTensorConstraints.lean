@@ -96,9 +96,9 @@ private theorem transportAssociativity
   apply reduced_associativity (𝟭 C) (𝟭 D) F G U V U V
     (Iso.refl U) (Iso.refl V) e ν μ α β α β hn
   · intro A B C₀
-    simp
+    simp [← prod_id]
   · intro A B C₀
-    simp
+    simp [← prod_id]
   · intro A B
     simpa using hμ A B
   · exact hc

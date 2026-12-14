@@ -380,17 +380,17 @@ lemma compactFor_singleFunctor_of_homFactorsThroughFilteredColimits {s : Derived
   let φ := sigmaComparison G B
   obtain ⟨S, g, hg⟩ := hcont (Finset (Discrete J)) _ _
     (CoproductsFromFiniteFiltered.isColimitFiniteSubproductsCocone B) n (f ≫ φ)
-  let B' (x : S) : C := B x.1.as
-  let h (x : S) : s ⟶ G.obj (B x.1.as) := g ≫ G.map ((biproduct.isoCoproduct B').inv ≫
+  let B' (x : S) : C := B x.val.as
+  let h (x : S) : s ⟶ G.obj (B x.val.as) := g ≫ G.map ((biproduct.isoCoproduct B').inv ≫
     biproduct.π B' x)
   have hψ : (CoproductsFromFiniteFiltered.finiteSubcoproductsCocone B).ι.app S =
-      ∑ x, (biproduct.isoCoproduct B').inv ≫ biproduct.π B' x ≫ Sigma.ι B x.1.as := by
+      ∑ x, (biproduct.isoCoproduct B').inv ≫ biproduct.π B' x ≫ Sigma.ι B x.val.as := by
     refine (id_comp _).symm.trans
       ((congrArg (· ≫ _) (sum_isoCoproduct_inv_π_ι B').symm).trans ?_)
     rw [sum_comp]
     refine Finset.sum_congr rfl fun x _ ↦ ?_
     simp [B']
-  have hf : f ≫ φ = ∑ x, h x ≫ G.map (Sigma.ι B x.1.as) := by
+  have hf : f ≫ φ = ∑ x, h x ≫ G.map (Sigma.ι B x.val.as) := by
     rw [hg, hψ, G.map_sum, comp_sum]
     refine Finset.sum_congr rfl fun x _ ↦ ?_
     simp [h]
@@ -399,7 +399,7 @@ lemma compactFor_singleFunctor_of_homFactorsThroughFilteredColimits {s : Derived
   rw [← cancel_mono φ, hf, Finset.sum_image fun x _ y _ hxy ↦ Discrete.ext hxy, sum_comp,
     ← Finset.sum_coe_sort S]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
-  have hx : (⟨(x : Discrete J).as⟩ : Discrete J) ∈ S := x.2
+  have hx : (⟨(x : Discrete J).as⟩ : Discrete J) ∈ S := x.property
   simp only [dite_eq_left hx, assoc, φ]
   exact congrArg (h x ≫ ·) (ι_comp_sigmaComparison G B _).symm
 

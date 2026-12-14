@@ -152,7 +152,7 @@ private theorem reesGradedMap_of (n : ℕ) (a : (I ^ n : Ideal R)) :
 set_option backward.isDefEq.respectTransparency false in
 private theorem reesGradedMap_surjective : Function.Surjective (reesGradedMap I) := by
   intro z
-  induction z using Quotient.inductionOn' with
+  induction z using Quotient.inductionOn with
   | _ f =>
     obtain ⟨f, hf⟩ := f
     induction hf using Algebra.adjoin_induction with

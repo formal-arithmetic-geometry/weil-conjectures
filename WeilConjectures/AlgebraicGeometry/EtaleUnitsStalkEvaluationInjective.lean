@@ -59,7 +59,7 @@ theorem etale_units_stalk_evaluation_injective (K : Type u) [Field K] :
   obtain ⟨y, hy⟩ := exists_pointSmallEtale_fiber_ofOpens s x U hU
   let Y := Etale.ofOpens X U
   let g : Y ⟶ X := Etale.ofOpensι X U
-  have : Subsingleton Y.left := ⟨fun c d ↦ Subtype.ext (c.2.trans d.2.symm)⟩
+  have : Subsingleton Y.left := ⟨fun c d ↦ Subtype.ext (c.property.trans d.property.symm)⟩
   have : Nonempty Y.left := ⟨⟨t, rfl⟩⟩
   let := (isField_of_etale_of_subsingleton Y).toField
   apply (p.toPresheafFiber_eq_iff' X x z₁ z₂).2

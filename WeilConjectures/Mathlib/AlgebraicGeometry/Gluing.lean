@@ -427,7 +427,7 @@ variable {U' X' Y' : Scheme.{u}} (f' : U' ⟶ X') (g' : U' ⟶ Y')
 
 include hf hg in
 lemma preimage_opensRange_pushout_inl_of_isPullback (H : IsPullback γ g' g β) :
-    pushout.map f' g' f g α β γ hf.symm hg.symm ⁻¹ᵁ (pushout.inl f g).opensRange =
+    pushout.map f' g' f g α β γ hf hg ⁻¹ᵁ (pushout.inl f g).opensRange =
       (pushout.inl f' g').opensRange := by
   apply le_antisymm
   · rintro p hp
@@ -435,7 +435,7 @@ lemma preimage_opensRange_pushout_inl_of_isPullback (H : IsPullback γ g' g β) 
       rw [opensRange_pushout_inl_sup_opensRange_pushout_inr]; trivial
     obtain (hmem | ⟨z', rfl⟩) := this
     · exact hmem
-    · replace hp : (pushout.inr f' g' ≫ pushout.map f' g' f g α β γ hf.symm hg.symm) z' ∈
+    · replace hp : (pushout.inr f' g' ≫ pushout.map f' g' f g α β γ hf hg) z' ∈
           (pushout.inl f g).opensRange := by rwa [Scheme.Hom.comp_apply]
       rw [pushout.inr_desc] at hp
       obtain ⟨y, hy⟩ := hp
@@ -445,7 +445,7 @@ lemma preimage_opensRange_pushout_inl_of_isPullback (H : IsPullback γ g' g β) 
       change pushout.inr f' g' (g' u') ∈ (pushout.inl f' g').opensRange
       exact ⟨f' u', (pushout_inl_eq_inr_iff f' g' _ _).mpr ⟨u', rfl, rfl⟩⟩
   · rintro p ⟨y', rfl⟩
-    change (pushout.inl f' g' ≫ pushout.map f' g' f g α β γ hf.symm hg.symm) y' ∈
+    change (pushout.inl f' g' ≫ pushout.map f' g' f g α β γ hf hg) y' ∈
       (pushout.inl f g).opensRange
     rw [pushout.inl_desc, Scheme.Hom.comp_apply]
     exact ⟨α y', rfl⟩
@@ -455,20 +455,20 @@ include hf hg in
 the `X`-component square of the induced morphism of pushouts is cartesian. -/
 lemma isPullback_pushout_map_inl_of_isPullback (H : IsPullback γ g' g β) :
     IsPullback α (pushout.inl f' g') (pushout.inl f g)
-      (pushout.map f' g' f g α β γ hf.symm hg.symm) :=
+      (pushout.map f' g' f g α β γ hf hg) :=
   IsOpenImmersion.isPullback _ _ _ _ (pushout.inl_desc _ _ _)
     (preimage_opensRange_pushout_inl_of_isPullback f g f' g' α β γ hf hg H)
 
 include hf hg in
 lemma preimage_opensRange_pushout_inr_of_isPullback (H : IsPullback γ f' f α) :
-    pushout.map f' g' f g α β γ hf.symm hg.symm ⁻¹ᵁ (pushout.inr f g).opensRange =
+    pushout.map f' g' f g α β γ hf hg ⁻¹ᵁ (pushout.inr f g).opensRange =
       (pushout.inr f' g').opensRange := by
   apply le_antisymm
   · rintro p hp
     have : p ∈ (pushout.inl f' g').opensRange ⊔ (pushout.inr f' g').opensRange := by
       rw [opensRange_pushout_inl_sup_opensRange_pushout_inr]; trivial
     obtain (⟨y', rfl⟩ | hmem) := this
-    · replace hp : (pushout.inl f' g' ≫ pushout.map f' g' f g α β γ hf.symm hg.symm) y' ∈
+    · replace hp : (pushout.inl f' g' ≫ pushout.map f' g' f g α β γ hf hg) y' ∈
           (pushout.inr f g).opensRange := by rwa [Scheme.Hom.comp_apply]
       rw [pushout.inl_desc] at hp
       obtain ⟨z, hz⟩ := hp
@@ -479,7 +479,7 @@ lemma preimage_opensRange_pushout_inr_of_isPullback (H : IsPullback γ f' f α) 
       exact ⟨g' u', ((pushout_inl_eq_inr_iff f' g' _ _).mpr ⟨u', rfl, rfl⟩).symm⟩
     · exact hmem
   · rintro p ⟨z', rfl⟩
-    change (pushout.inr f' g' ≫ pushout.map f' g' f g α β γ hf.symm hg.symm) z' ∈
+    change (pushout.inr f' g' ≫ pushout.map f' g' f g α β γ hf hg) z' ∈
       (pushout.inr f g).opensRange
     rw [pushout.inr_desc, Scheme.Hom.comp_apply]
     exact ⟨β z', rfl⟩
@@ -489,7 +489,7 @@ include hf hg in
 the `Y`-component square of the induced morphism of pushouts is cartesian. -/
 lemma isPullback_pushout_map_inr_of_isPullback (H : IsPullback γ f' f α) :
     IsPullback β (pushout.inr f' g') (pushout.inr f g)
-      (pushout.map f' g' f g α β γ hf.symm hg.symm) :=
+      (pushout.map f' g' f g α β γ hf hg) :=
   IsOpenImmersion.isPullback _ _ _ _ (pushout.inr_desc _ _ _)
     (preimage_opensRange_pushout_inr_of_isPullback f g f' g' α β γ hf hg H)
 
@@ -528,13 +528,13 @@ lemma quasiSeparatedSpace_pushout [QuasiSeparatedSpace X] [QuasiSeparatedSpace Y
   refine QuasiSeparatedSpace.of_isTopologicalBasis
     (b := fun i : {A : X.Opens // IsCompact (A : Set X)} ⊕ {B : Y.Opens // IsCompact (B : Set Y)} ↦
       match i with
-      | Sum.inl A => pushout.inl f g '' (A.1 : Set X)
-      | Sum.inr B => pushout.inr f g '' (B.1 : Set Y))
+      | Sum.inl A => pushout.inl f g '' (A.val : Set X)
+      | Sum.inr B => pushout.inr f g '' (B.val : Set Y))
     ?_ ?_
   · refine TopologicalSpace.isTopologicalBasis_of_isOpen_of_nhds ?_ ?_
     · rintro - ⟨(⟨A, hA⟩ | ⟨B, hB⟩), rfl⟩
-      · exact (pushout.inl f g).isOpenEmbedding.isOpenMap _ A.2
-      · exact (pushout.inr f g).isOpenEmbedding.isOpenMap _ B.2
+      · exact (pushout.inl f g).isOpenEmbedding.isOpenMap _ A.is_open'
+      · exact (pushout.inr f g).isOpenEmbedding.isOpenMap _ B.is_open'
     · intro p O hp hO
       have hcov : p ∈ Set.range (pushout.inl f g) ∪ Set.range (pushout.inr f g) := by
         rw [range_pushout_inl_union_range_pushout_inr f g]; trivial
@@ -551,12 +551,12 @@ lemma quasiSeparatedSpace_pushout [QuasiSeparatedSpace X] [QuasiSeparatedSpace Y
           Set.image_subset_iff.mpr hBO⟩
   · rintro (⟨A, hA⟩ | ⟨B, hB⟩) (⟨A', hA'⟩ | ⟨B', hB'⟩)
     · rw [← Set.image_inter (pushout.inl f g).isOpenEmbedding.injective]
-      exact (hA.inter_of_isOpen hA' A.2 A'.2).image (pushout.inl f g).continuous
-    · exact key _ _ A.2 hA B'.2 hB'
+      exact (hA.inter_of_isOpen hA' A.is_open' A'.is_open').image (pushout.inl f g).continuous
+    · exact key _ _ A.is_open' hA B'.is_open' hB'
     · rw [Set.inter_comm]
-      exact key _ _ A'.2 hA' B.2 hB
+      exact key _ _ A'.is_open' hA' B.is_open' hB
     · rw [← Set.image_inter (pushout.inr f g).isOpenEmbedding.injective]
-      exact (hB.inter_of_isOpen hB' B.2 B'.2).image (pushout.inr f g).continuous
+      exact (hB.inter_of_isOpen hB' B.is_open' B'.is_open').image (pushout.inr f g).continuous
 
 end QuasiSeparated
 
@@ -607,7 +607,7 @@ lemma preimage_opensRange_inl_pushoutOpensDesc :
       change v ∈ pushout.inr (Scheme.Opens.infHomLeft U V) (Scheme.Opens.infHomRight U V) ⁻¹ᵁ
         (pushout.inl (Scheme.Opens.infHomLeft U V) (Scheme.Opens.infHomRight U V)).opensRange
       rw [preimage_opensRange_pushout_inl, Scheme.opensRange_homOfLE]
-      exact ⟨show V.ι v ∈ U from hu ▸ u.2, v.2⟩
+      exact ⟨show V.ι v ∈ U from hu ▸ u.property, v.property⟩
   · rintro x ⟨u, rfl⟩
     change (pushout.inl (Scheme.Opens.infHomLeft U V) (Scheme.Opens.infHomRight U V) ≫
       pushoutOpensDesc U V) u ∈ U.ι.opensRange
@@ -631,7 +631,7 @@ lemma preimage_opensRange_inr_pushoutOpensDesc :
       change u ∈ pushout.inl (Scheme.Opens.infHomLeft U V) (Scheme.Opens.infHomRight U V) ⁻¹ᵁ
         (pushout.inr (Scheme.Opens.infHomLeft U V) (Scheme.Opens.infHomRight U V)).opensRange
       rw [preimage_opensRange_pushout_inr, Scheme.opensRange_homOfLE]
-      exact ⟨u.2, show U.ι u ∈ V from hv ▸ v.2⟩
+      exact ⟨u.property, show U.ι u ∈ V from hv ▸ v.property⟩
     · exact hmem
   · rintro x ⟨v, rfl⟩
     change (pushout.inr (Scheme.Opens.infHomLeft U V) (Scheme.Opens.infHomRight U V) ≫
@@ -716,7 +716,7 @@ lemma Scheme.homOfLE_fiberOpens_comp (f : C(X, M)) (g : M → (X ⟶ Y)) (m n : 
   · subst hmn
     rfl
   · have : IsEmpty (X.fiberOpens f m ⊓ X.fiberOpens f n).toScheme :=
-      ⟨fun x ↦ hmn ((x.2.1 : f x.1 = m).symm.trans x.2.2)⟩
+      ⟨fun x ↦ hmn ((x.property.1 : f x.val = m).symm.trans x.property.2)⟩
     exact isInitialOfIsEmpty.hom_ext _ _
 
 /-- **Gluing along the fibres of a locally constant function.** For a continuous map

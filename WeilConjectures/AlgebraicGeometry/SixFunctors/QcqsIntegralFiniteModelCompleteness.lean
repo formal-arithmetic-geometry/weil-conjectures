@@ -196,6 +196,7 @@ private theorem complete_cover_single
   apply ObjectProperty.prop_of_iso (IsDerivedComplete l E T)
     (G.mapDerivedCategory.mapIso ((F.mapDerivedCategorySingleFunctor 0).app M) ≪≫
       (G.mapDerivedCategorySingleFunctor 0).app (F.obj M) ≪≫
+      eqToIso (by rfl) ≪≫
       (DerivedCategory.singleFunctor _ 0).mapIso eP).symm
   exact complete_scalar_single l E T P hP
 

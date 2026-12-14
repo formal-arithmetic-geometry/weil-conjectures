@@ -48,7 +48,7 @@ theorem exists_idempotent_splitting_of_algHom
     ∃ (e : S) (he : IsIdempotentElem e),
       s e = 1 ∧ RingHom.ker s.toRingHom = Ideal.span {1 - e} ∧
       (∃ (_ : Algebra R he.one_sub.Corner),
-        (∀ r : R, (algebraMap R he.one_sub.Corner r).1 =
+        (∀ r : R, (algebraMap R he.one_sub.Corner r).val =
           (1 - e) * algebraMap R S r) ∧
         ∃ Φ : S ≃ₐ[R] R × he.one_sub.Corner, ∀ x : S, (Φ x).1 = s x) ∧
       (∃ ψ : Localization.Away e ≃ₐ[R] R,

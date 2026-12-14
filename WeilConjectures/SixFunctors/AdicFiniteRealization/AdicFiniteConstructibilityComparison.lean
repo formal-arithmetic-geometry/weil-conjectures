@@ -180,7 +180,7 @@ private theorem finite_chart_coefficient (C : Core l T) (B : ScalarData l T C)
   rw [AlgEquiv.apply_symm_apply]
   erw [finite_chart_normalization, finite_chart_normalization]
   have hn := AlgebraicGeometry.ProEtale.chartComparison_naturality T E.val F.val
-    (IntermediateField.inclusion h).toRingHom (continuous_subtype_val.subtype_mk _)
+    (IntermediateField.inclusion h).toRingHom (continuous_subtypeVal.subtype_mk _)
   have h₁ := congrArg (fun f ↦ f.hom.app U) hn
   have hv := ConcreteCategory.congr_hom h₁ s
   exact (congrArg (fun a ↦ a.down x) hv).symm

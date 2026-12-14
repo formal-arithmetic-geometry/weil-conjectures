@@ -11,6 +11,7 @@ public import WeilConjectures.AlgebraicGeometry.ProEtaleOperations
 public import WeilConjectures.CategoryTheory.ConstantRingModuleSheaves
 public import WeilConjectures.CategoryTheory.FiniteTypeLocallyConstantModuleSheaf
 import WeilConjectures.Mathlib.CategoryTheory.Sites.ConstantSheafEquivalence
+public import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
 
 /-! # Finitely presented local constant models on the pro-etale site
 

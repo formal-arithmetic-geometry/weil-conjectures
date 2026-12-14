@@ -111,7 +111,7 @@ theorem exists_notMem_sq_independent [IsDomain A] [FormallySmooth k A] (m : Idea
     m.finrank_fiber_eq_finrank
   let bκ := Module.finBasisOfFinrankEq m.ResidueField (m.ResidueField ⊗[A] Ω[A⁄k]) hrank
   choose g' hg' using fun l ↦ Ideal.toCotangent_surjective _ (Φ.symm (bκ l))
-  have hg'm (l) : (g' l : A) ∈ m := Ideal.algebraMap_residueField_eq_zero.mp (g' l).2
+  have hg'm (l) : (g' l : A) ∈ m := Ideal.algebraMap_residueField_eq_zero.mp (g' l).property
   refine ⟨fun l ↦ (g' l : A), hg'm, fun μ hμ ↦ ?_⟩
   have h0 : ∑ l, algebraMap k A (μ l) • Φ.symm (bκ l) = 0 := by
     simp_rw [← hg', ← map_smul, ← map_sum, Ideal.toCotangent_eq_zero, hker]
@@ -145,7 +145,7 @@ theorem trdeg_le_finrank_kaehlerDifferential [IsDomain A] [FormallySmooth k A] :
   have hrange : Set.range x = (s : Set K) := by
     ext y
     simp only [Set.mem_range, Finset.mem_coe, x]
-    exact ⟨fun ⟨i, hi⟩ ↦ hi ▸ (s.equivFin.symm i).2,
+    exact ⟨fun ⟨i, hi⟩ ↦ hi ▸ (s.equivFin.symm i).property,
       fun hy ↦ ⟨s.equivFin ⟨y, hy⟩, by simp⟩⟩
   obtain ⟨-, -, h3⟩ :=
     KaehlerDifferential.exists_basis_differentials_of_separating_transcendenceBasis

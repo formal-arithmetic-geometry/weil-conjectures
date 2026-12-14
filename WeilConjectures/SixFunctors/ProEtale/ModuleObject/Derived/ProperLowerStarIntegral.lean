@@ -71,18 +71,18 @@ morphism of schemes `f : X ⟶ Y` and every bounded below `K ∈ D(𝒪_{E,X})`,
 `(Rf_* K) ⊗ᴸ 𝔽_E ≅ Rf_*(K ⊗ᴸ 𝔽_E)`. -/
 theorem nonempty_derivedReduction_rightDerivedLowerStar_iso {X Y : Scheme.{u}} (f : X ⟶ Y)
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
     (n : ℤ) [K.IsGE n] :
     Nonempty ((derivedReduction Y ℓ E).obj
-        ((R((f)_*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj K) ≅
+        ((R((f)_*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj K) ≅
       (R((f)_*[ModuleCat.{u + 1} (ResidueFieldCoeff.{u} ℓ E)])).obj
         ((derivedReduction X ℓ E).obj K)) := by
   have h₁ : IsIso ((derivedUpperStarExtendScalarsPushHom
-      (Profinite.padicIntegersRingObjToResidueField ℓ E.1) f).app K) :=
+      (Profinite.padicIntegersRingObjToResidueField ℓ E.val) f).app K) :=
     isIso_derivedUpperStarExtendScalarsPushHom_residueField_app ℓ E f K n
   exact ⟨(residueFieldModuleSheaf Y ℓ E).mapDerivedCategory.mapIso (asIso
       ((derivedUpperStarExtendScalarsPushHom
-        (Profinite.padicIntegersRingObjToResidueField ℓ E.1) f).app K)) ≪≫
+        (Profinite.padicIntegersRingObjToResidueField ℓ E.val) f).app K)) ≪≫
     asIso ((residueFieldDerivedPushHom ℓ E f).app
       ((Mod.extendScalars (padicIntegersToResidueField X ℓ E)).leftDerivedFunctor.obj K))⟩
 
@@ -97,10 +97,10 @@ theorem boundedConstructible_rightDerivedLowerStar_padicIntegers_of_residueField
         (ModuleCat.{u + 1} (ResidueFieldCoeff.{u} ℓ E)) Y
         ((R((p)_*[ModuleCat.{u + 1} (ResidueFieldCoeff.{u} ℓ E)])).obj L))
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology Z) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Z)))
-    (hK : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Z) K) :
-    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y)
-      ((R((p)_*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj K) := by
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Z)))
+    (hK : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Z) K) :
+    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y)
+      ((R((p)_*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj K) := by
   have : K.IsGE hK.1.1.choose := hK.1.1.choose_spec
   have e := (nonempty_derivedReduction_rightDerivedLowerStar_iso ℓ E p K hK.1.1.choose).some
   refine ProEtale.boundedConstructible_of_derivedCompleteIntegers
@@ -118,10 +118,10 @@ the constructible sheaf `Hᵠ(K)`, so that its reduction vanishes, and `Hᵠ(K) 
 lemma. -/
 theorem isLE_of_isLE_derivedReduction {X : Scheme.{u}} [IsNoetherian X]
     {K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))}
-    (hK : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) K)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))}
+    (hK : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) K)
     (c : ℤ) (h : ((derivedReduction X ℓ E).obj K).IsLE c) : K.IsLE c := by
-  obtain ⟨ϖ, hϖ⟩ := PadicAlgCl.isPrincipal_maximalIdeal_integers ℓ E.1
+  obtain ⟨ϖ, hϖ⟩ := PadicAlgCl.isPrincipal_maximalIdeal_integers ℓ E.val
   rw [Ideal.submodule_span_eq] at hϖ
   have hS := shortExact_padicIntegersRegularEnd X ℓ E ϖ hϖ
   obtain ⟨g, δ, hT⟩ := Mod.exists_distinguished_regularEndCenter_derivedExtendScalars _ hS K
@@ -147,7 +147,7 @@ theorem isLE_of_isLE_derivedReduction {X : Scheme.{u}} [IsNoetherian X]
     ((DerivedCategory.homologyFunctor _ q).obj K)
   have h₀ : Mod.extendUnit (padicIntegersToResidueField X ℓ E)
       ((DerivedCategory.homologyFunctor _ q).obj K) = 0 := by
-    rw [← cancel_epi (Mod.regularEndSMul (padicIntegersRegularEndOfAlgebra X ℓ E.1 ϖ)
+    rw [← cancel_epi (Mod.regularEndSMul (padicIntegersRegularEndOfAlgebra X ℓ E.val ϖ)
       ((DerivedCategory.homologyFunctor _ q).obj K)), comp_zero]
     exact Mod.regularEndSMul_comp_extendUnit (padicIntegersRegularEnd_hom_comp_residueField X ℓ E ϖ
       (hϖ ▸ Ideal.mem_span_singleton_self ϖ)) _

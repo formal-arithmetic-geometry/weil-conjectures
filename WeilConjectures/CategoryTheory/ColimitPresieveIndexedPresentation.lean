@@ -42,8 +42,8 @@ private theorem image_comparisons
     {U : C} (R : Presieve U) {S : D} (h : G.obj U = S)
     {τ : Type u} {X : τ → D} (f : ∀ t, X t ⟶ S)
     (hR : h ▸ R.map G = Presieve.ofArrows X f) :
-    (∀ t, ∃ q : R.uncurry, Arrow.mk (G.map q.1.2) = Arrow.mk (f t)) ∧
-    (∀ q : R.uncurry, ∃ t, Arrow.mk (G.map q.1.2) = Arrow.mk (f t)) := by
+    (∀ t, ∃ q : R.uncurry, Arrow.mk (G.map q.val.2) = Arrow.mk (f t)) ∧
+    (∀ q : R.uncurry, ∃ t, Arrow.mk (G.map q.val.2) = Arrow.mk (f t)) := by
   cases h
   dsimp only at hR
   constructor
@@ -54,9 +54,9 @@ private theorem image_comparisons
     rw [heq]
     exact Arrow.arrow_mk_eqToHom_comp _ hz
   · intro q
-    have hm : Presieve.ofArrows X f (G.map q.1.2) := by
+    have hm : Presieve.ofArrows X f (G.map q.val.2) := by
       rw [← hR]
-      exact Presieve.map_map q.2
+      exact Presieve.map_map q.property
     obtain ⟨t, ht, heq⟩ := Presieve.ofArrows_surj _ _ hm
     refine ⟨t, ?_⟩
     rw [heq]
@@ -74,9 +74,9 @@ private theorem presieve_eq_of_comparisons
     {C D : Type u} [SmallCategory C] [SmallCategory D] (G : C ⥤ D)
     {U : C} (R : Presieve U) {τ : Type u} (p : τ → R.uncurry)
     (h : ∀ q : R.uncurry, ∃ t,
-      Arrow.mk (G.map q.1.2) = Arrow.mk (G.map (p t).1.2)) :
-    R.map G = Presieve.ofArrows (fun t => G.obj (p t).1.1)
-      (fun t => G.map (p t).1.2) := by
+      Arrow.mk (G.map q.val.2) = Arrow.mk (G.map (p t).val.2)) :
+    R.map G = Presieve.ofArrows (fun t => G.obj (p t).val.1)
+      (fun t => G.map (p t).val.2) := by
   apply le_antisymm
   · intro Z g hg
     cases hg with
@@ -85,7 +85,7 @@ private theorem presieve_eq_of_comparisons
       exact presieve_mem_of_arrow_eq _ ht (Presieve.ofArrows.mk t)
   · intro Z g hg
     cases hg with
-    | mk t => exact Presieve.map_map (p t).2
+    | mk t => exact Presieve.map_map (p t).property
 
 private theorem ofArrows_transport
     {C : Type u} [SmallCategory C] {U W : C} (h : U = W)
@@ -116,13 +116,13 @@ theorem colimit_presieve_indexed_presentation
   choose p hp using hp
   choose t ht using hq
   have hc (q : R₀.uncurry) :
-      (Cat.arrows.mapCocone V).ι.app k₀ (Arrow.mk q.1.2) =
-        (Cat.arrows.mapCocone V).ι.app k₀ (Arrow.mk (p (t q)).1.2) :=
+      (Cat.arrows.mapCocone V).ι.app k₀ (Arrow.mk q.val.2) =
+        (Cat.arrows.mapCocone V).ι.app k₀ (Arrow.mk (p (t q)).val.2) :=
     (ht q).trans (hp (t q)).symm
   obtain ⟨k, d, hd⟩ := finite_equalities (F ⋙ Cat.arrows)
     (Cat.arrows.mapCocone V) harrows k₀
-    (fun q : R₀.uncurry => Arrow.mk q.1.2)
-    (fun q => Arrow.mk (p (t q)).1.2) hc
+    (fun q : R₀.uncurry => Arrow.mk q.val.2)
+    (fun q => Arrow.mk (p (t q)).val.2) hc
   have hUk : (V.ι.app k).toFunctor.obj ((F.map d).toFunctor.obj U₀) = S :=
     (congrArg (fun H : F.obj k₀ ⟶ V.pt => H.toFunctor.obj U₀) (V.w d)).trans hU
   obtain ⟨j, e, g, hg⟩ :=
@@ -137,16 +137,16 @@ theorem colimit_presieve_indexed_presentation
     rw [hcomp]
     exact hg.symm
   refine ⟨j, e, d ≫ g, h,
-    fun t => (F.map (d ≫ g)).toFunctor.obj (p t).1.1,
-    fun t => (F.map (d ≫ g)).toFunctor.map (p t).1.2 ≫ eqToHom h, ?_, ?_⟩
+    fun t => (F.map (d ≫ g)).toFunctor.obj (p t).val.1,
+    fun t => (F.map (d ≫ g)).toFunctor.map (p t).val.2 ≫ eqToHom h, ?_, ?_⟩
   · have heq' : R₀.map (F.map (d ≫ g)).toFunctor =
-        Presieve.ofArrows (fun t => (F.map (d ≫ g)).toFunctor.obj (p t).1.1)
-          (fun t => (F.map (d ≫ g)).toFunctor.map (p t).1.2) := by
+        Presieve.ofArrows (fun t => (F.map (d ≫ g)).toFunctor.obj (p t).val.1)
+          (fun t => (F.map (d ≫ g)).toFunctor.map (p t).val.2) := by
       apply presieve_eq_of_comparisons _ R₀ p
       intro q
       refine ⟨t q, ?_⟩
-      have hdq : Arrow.mk ((F.map d).toFunctor.map q.1.2) =
-          Arrow.mk ((F.map d).toFunctor.map (p (t q)).1.2) := hd q
+      have hdq : Arrow.mk ((F.map d).toFunctor.map q.val.2) =
+          Arrow.mk ((F.map d).toFunctor.map (p (t q)).val.2) := hd q
       have hh := congrArg (F.map g).toFunctor.mapArrow.obj hdq
       rw [hcomp]
       exact hh
@@ -155,12 +155,12 @@ theorem colimit_presieve_indexed_presentation
   · intro t
     calc
       Arrow.mk ((V.ι.app j).toFunctor.map
-          ((F.map (d ≫ g)).toFunctor.map (p t).1.2 ≫ eqToHom h)) =
+          ((F.map (d ≫ g)).toFunctor.map (p t).val.2 ≫ eqToHom h)) =
           Arrow.mk ((V.ι.app j).toFunctor.map
-            ((F.map (d ≫ g)).toFunctor.map (p t).1.2)) := by
+            ((F.map (d ≫ g)).toFunctor.map (p t).val.2)) := by
         simp only [Functor.map_comp, eqToHom_map, Arrow.arrow_mk_comp_eqToHom]
-      _ = Arrow.mk ((V.ι.app k₀).toFunctor.map (p t).1.2) :=
-        congrArg (fun H : F.obj k₀ ⟶ V.pt => Arrow.mk (H.toFunctor.map (p t).1.2))
+      _ = Arrow.mk ((V.ι.app k₀).toFunctor.map (p t).val.2) :=
+        congrArg (fun H : F.obj k₀ ⟶ V.pt => Arrow.mk (H.toFunctor.map (p t).val.2))
           (V.w (d ≫ g))
       _ = Arrow.mk (f t) := hp t
 

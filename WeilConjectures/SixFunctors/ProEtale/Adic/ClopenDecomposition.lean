@@ -47,7 +47,7 @@ include hs hcov in
 /-- A sheaf on `X` is the direct sum of the pushforwards of its restrictions to the `Z k`. -/
 lemma isIso_biproductLift_unit_of_cover (F : AdicSheaf l X) :
     IsIso (biproduct.lift fun k ↦ (adicUpperStarLowerStarAdjunction l (s k)).unit.app F) := by
-  have : IsEmpty (⊥ : X.Opens).toScheme := ⟨fun x ↦ x.2⟩
+  have : IsEmpty (⊥ : X.Opens).toScheme := ⟨fun x ↦ x.property⟩
   refine isIso_biproductLift_adicUpperStarLowerStarAdjunction_unit (⊥ : X.Opens).ι s hs
     (fun k ↦ ?_) (fun x ↦ Or.inr (hcov x)) F (isZero_adicSheaf_of_isEmpty l _)
   rw [Scheme.Opens.range_ι]

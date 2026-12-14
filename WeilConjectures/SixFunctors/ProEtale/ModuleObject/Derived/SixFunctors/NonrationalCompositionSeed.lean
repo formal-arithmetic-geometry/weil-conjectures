@@ -209,11 +209,11 @@ theorem exists_nonrationalLocalizingLowerShriekCompositionSeed
       Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.continuousMapRingObj ℤ_[ℓ])) ∨
       Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.continuousMapRingObj ℚ_[ℓ])) ∨
       (∃ E : PadicAlgCl.FiniteIntermediateField ℓ,
-        Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.padicIntegersRingObj ℓ E.1)) ∨
+        Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.padicIntegersRingObj ℓ E.val)) ∨
         Nonempty (Mon.mk Λ ≅ Mon.mk
           ((sheafCompose (coherentTopology Profinite.{u})
             (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj
-              (Profinite.padicSubfieldCondensedRing ℓ E.1)))) ∨
+              (Profinite.padicSubfieldCondensedRing ℓ E.val)))) ∨
       Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.padicAlgClRingObj ℓ)) := by
     rcases _hΛ with ⟨A, hA, htop, hdisc, hring, hfin, ⟨n, hn⟩, ⟨e⟩⟩ | h | ⟨E, h⟩
     · let := hA

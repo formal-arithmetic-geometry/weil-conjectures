@@ -99,7 +99,7 @@ lemma finiteDimensional_globalSections_adicConstantSheaf (K : Type u) [Field K] 
   let φ : (WeilCoefficients.toModuleCat l).obj (ModuleCat.of _
       (ULift.{u + 1} (PadicAlgCl.locallyFiniteFunctions l (Spec (.of K))))) →ₗ[PadicAlgCl l]
       PadicAlgCl l :=
-    { toFun x := (ULift.down x).1 (IsLocalRing.closedPoint K)
+    { toFun x := (ULift.down x).val (IsLocalRing.closedPoint K)
       map_add' _ _ := rfl
       map_smul' _ _ := rfl }
   have hφ : Function.Injective φ := fun x y h ↦ ULift.ext <| Subtype.ext <|

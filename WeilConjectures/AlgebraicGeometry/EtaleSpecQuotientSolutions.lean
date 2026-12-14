@@ -40,7 +40,7 @@ variable {S : Scheme.{u}} [IsAffine S] {ι κ : Type} (f : κ → MvPolynomial �
 noncomputable def etaleHomEquivSubtype (U V : S.Etale) :
     (U ⟶ V) ≃ {t : U.left ⟶ V.left // t ≫ V.hom = U.hom} where
   toFun g := ⟨g.left, MorphismProperty.Over.w g⟩
-  invFun t := MorphismProperty.Over.homMk t.1 t.2
+  invFun t := MorphismProperty.Over.homMk t.val t.property
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -85,14 +85,14 @@ noncomputable def mvPolynomialQuotientHomEquiv (T : CommRingCat.{u}) (c : Γ(S, 
     {φ : CommRingCat.of (MvPolynomial ι Γ(S, ⊤) ⧸ Ideal.span (Set.range f)) ⟶ T //
         CommRingCat.ofHom (algebraMap Γ(S, ⊤) _) ≫ φ = c} ≃
       {x : ι → T // ∀ k, MvPolynomial.eval₂ c.hom x (f k) = 0} where
-  toFun φ := ⟨fun i ↦ φ.1 (Ideal.Quotient.mk _ (MvPolynomial.X i)), fun k ↦ by
+  toFun φ := ⟨fun i ↦ φ.val (Ideal.Quotient.mk _ (MvPolynomial.X i)), fun k ↦ by
     obtain ⟨φ, rfl⟩ := φ
     rw [← MvPolynomial.coe_eval₂Hom, ← hom_comp_mk_eq_eval₂Hom, RingHom.comp_apply,
       Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.subset_span (Set.mem_range_self k)), map_zero]⟩
-  invFun x := ⟨CommRingCat.ofHom (Ideal.Quotient.lift _ (MvPolynomial.eval₂Hom c.hom x.1)
+  invFun x := ⟨CommRingCat.ofHom (Ideal.Quotient.lift _ (MvPolynomial.eval₂Hom c.hom x.val)
     fun a ha ↦ RingHom.mem_ker.1 ((Ideal.span_le.2 (by
       rintro _ ⟨k, rfl⟩
-      exact x.2 k)) ha)), by
+      exact x.property k)) ha)), by
     ext r
     exact MvPolynomial.eval₂_C _ _ _⟩
   left_inv φ := by
@@ -123,7 +123,7 @@ noncomputable def etaleHomSpecQuotientEquiv [Etale (specQuotientStructureMap f)]
 /-- The coordinates of the solution attached to `t` are the global sections `t^*(X_i)`. -/
 lemma etaleHomSpecQuotientEquiv_apply_coe [Etale (specQuotientStructureMap f)] (U : S.Etale)
     (t : U ⟶ Etale.mk (specQuotientStructureMap f)) (i : ι) :
-    (etaleHomSpecQuotientEquiv f U t).1 i = t.left.appTop ((Scheme.ΓSpecIso _).inv
+    (etaleHomSpecQuotientEquiv f U t).val i = t.left.appTop ((Scheme.ΓSpecIso _).inv
       (Ideal.Quotient.mk (Ideal.span (Set.range f)) (MvPolynomial.X i))) :=
   rfl
 
@@ -131,8 +131,8 @@ lemma etaleHomSpecQuotientEquiv_apply_coe [Etale (specQuotientStructureMap f)] (
 solution attached to `t`. -/
 theorem etaleHomSpecQuotientEquiv_comp [Etale (specQuotientStructureMap f)]
     {U W : S.Etale} (g : W ⟶ U) (t : U ⟶ Etale.mk (specQuotientStructureMap f)) (i : ι) :
-    (etaleHomSpecQuotientEquiv f W (g ≫ t)).1 i =
-      g.left.appTop ((etaleHomSpecQuotientEquiv f U t).1 i) := by
+    (etaleHomSpecQuotientEquiv f W (g ≫ t)).val i =
+      g.left.appTop ((etaleHomSpecQuotientEquiv f U t).val i) := by
   rw [etaleHomSpecQuotientEquiv_apply_coe, etaleHomSpecQuotientEquiv_apply_coe]
   rfl
 

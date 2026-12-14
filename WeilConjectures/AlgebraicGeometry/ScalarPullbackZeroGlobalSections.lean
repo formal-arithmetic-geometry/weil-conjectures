@@ -73,8 +73,12 @@ private theorem extMk_augmentation {C : Type*} [Category C] [Abelian C] [HasExt 
   rw [I.extMk_hom]
   simp only [Category.assoc]
   erw [h]
-  simp [ShiftedHom.map_mk₀, ShiftedHom.mk₀_comp_mk₀,
-    DerivedCategory.singleFunctorIsoCompQ]
+  simp only [Int.cast_ofNat_Int, Functor.comp_obj, ShiftedHom.map_mk₀, Functor.map_comp,
+    ShiftedHom.mk₀_comp_mk₀, Category.assoc, IsIso.hom_inv_id_assoc, Abelian.Ext.mk₀_hom]
+  rw [show (DerivedCategory.singleFunctorIsoCompQ C 0).hom.app A = 𝟙 _ from rfl,
+    Category.id_comp]
+  rw [show (DerivedCategory.singleFunctorIsoCompQ C 0).inv.app B = 𝟙 _ from rfl]
+  erw [Category.comp_id]
   rfl
 
 set_option backward.isDefEq.respectTransparency false in

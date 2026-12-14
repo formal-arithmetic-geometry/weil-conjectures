@@ -61,7 +61,7 @@ theorem flat_of_smooth_local_depth_two_finite_extension
   have hBempty : B = ∅ := by
     by_contra hne
     obtain ⟨x, hxB, hxclosed⟩ := nonempty_inter_closedPoints
-      (Set.nonempty_iff_ne_empty.mpr hne) hB.isLocallyClosed
+      (Set.ne_empty_iff_nonempty.mp hne) hB.isLocallyClosed
     have hxU : q.fiberι (IsLocalRing.closedPoint A) x ∉ U := by
       intro hxU
       exact hxB (hUF hxU)

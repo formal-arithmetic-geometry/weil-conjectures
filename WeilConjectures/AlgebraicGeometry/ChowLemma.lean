@@ -165,7 +165,7 @@ theorem exists_chowModification_of_finite_irreducibleComponents {X S : Scheme.{u
         (((ChowGraph M).homOfLE (ChowGraph.opensRange_toGraph_le_iSup M)).base y) ∈
           ⨅ i, R.U i := by
       rw [← Scheme.Hom.comp_apply, hju, Scheme.Hom.comp_apply]
-      exact ((ChowGraph.toGraph M).isoOpensRange.inv.base y).2
+      exact ((ChowGraph.toGraph M).isoOpensRange.inv.base y).property
     exact h
   -- so `U∞ ⟶ π⁻¹(⋂ i, R.U i) ⟶ ⋂ i, R.U i` is an isomorphism, in particular proper.
   have hcomp : ((ChowGraph.toGraph M).isoOpensRange ≪≫

@@ -153,7 +153,7 @@ theorem finite_frobeniusFixedPoints_of_pow_eq_refl {X : Over (Spec (.of k))}
     rfl
   have hfix : ∀ x : frobeniusFixedPoints e (n + 1),
       (End.of (geometricFrobeniusField k).hom ^ N).asHom ≫
-        x.1 = x.1 := by
+        x.val = x.val := by
     rintro ⟨y, -, hy⟩
     have h := End.comp_pow_eq_pow_comp y (End.of (e.pow (n + 1)).hom.left)
       (End.of ((geometricFrobeniusField k).pow (n + 1)).hom) hy (m + 1)
@@ -163,13 +163,13 @@ theorem finite_frobeniusFixedPoints_of_pow_eq_refl {X : Over (Spec (.of k))}
   set L := geometricFrobeniusPowFixedField k N
   have := X.hom.finite_fieldPoints L
   choose g hg using fun x : frobeniusFixedPoints e (n + 1) ↦
-    exists_comp_eq_of_geometricFrobenius_pow N x.1 (hfix x)
+    exists_comp_eq_of_geometricFrobenius_pow N x.val (hfix x)
   have hg' : ∀ x : frobeniusFixedPoints e (n + 1),
       g x ≫ X.hom = Spec.map (CommRingCat.ofHom (algebraMap k L)) := by
     intro x
     obtain ⟨φ, hφ⟩ := Spec.map_surjective (g x ≫ X.hom)
     rw [← hφ]
-    have h := x.2.1
+    have h := x.property.1
     rw [← hg x, Category.assoc, ← hφ, ← Spec.map_comp, specAlgebraicClosure] at h
     have h' := congrArg CommRingCat.Hom.hom (Spec.map_injective h)
     congr 1
@@ -208,7 +208,7 @@ theorem finite_frobeniusFixedPoints {X : Over (Spec (.of k))} [LocallyOfFiniteTy
     ext z
     exact σN.apply_symm_apply z
   refine Finite.of_injective (fun x : frobeniusFixedPoints e (n + 1) ↦
-    (⟨x.1, x.2.1, ?_⟩ : {x : Spec (.of (AlgebraicClosure k)) ⟶ X.left //
+    (⟨x.val, x.property.1, ?_⟩ : {x : Spec (.of (AlgebraicClosure k)) ⟶ X.left //
       x ≫ X.hom = specAlgebraicClosure k ∧
         x ≫ (e.pow (n + 1)).hom.left ≫ X.hom.absoluteFrobenius (n + 1) = x}))
     fun x y h ↦ by

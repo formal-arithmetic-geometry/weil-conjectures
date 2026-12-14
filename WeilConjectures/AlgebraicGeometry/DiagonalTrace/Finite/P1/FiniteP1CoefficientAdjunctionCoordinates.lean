@@ -35,6 +35,7 @@ private def finiteGeoUnitIso (A : Type (u + 1)) [CommRing A] [Finite A]
       (ModuleCat.{u + 1} A))) :=
   ((comparisonUpperStar (ModuleCat.{u + 1} A) T).mapDerivedCategorySingleFunctor 0).app
       (Etale.ordinaryFiniteConstant A T) ≪≫
+    eqToIso (by rfl) ≪≫
     (DerivedCategory.singleFunctor _ 0).mapIso
       (asIso (Functor.OplaxMonoidal.η (comparisonUpperStar (ModuleCat.{u + 1} A) T))) ≪≫
     DerivedCategory.singleFunctorObjUnitIso _

@@ -49,35 +49,35 @@ private theorem pointedStrictHenselizationLift
         t ≫ (strictHenselizationAffineCone s).π.app (op (op j)) ≫
           Spec.map (ΓSpecIso
             ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj
-              j).1.left.unop).inv =
+              j).obj.left.unop).inv =
           ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj
-            j).2.left := by
+            j).val.left := by
   classical
   let N := (equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse
   let c : Cocone (strictHenselizationAffineDiagram s) :=
     { pt := Γ(Spec (.of Ω), ⊤)
-      ι := { app := fun j ↦ (N.obj j.unop).2.left.appTop
+      ι := { app := fun j ↦ (N.obj j.unop).val.left.appTop
              naturality := by
                intro j k a
-               change (Spec.map (N.map a.unop).1.left.unop).appTop ≫
-                 (N.obj k.unop).2.left.appTop = (N.obj j.unop).2.left.appTop ≫ 𝟙 _
+               change (Spec.map (N.map a.unop).hom.left.unop).appTop ≫
+                 (N.obj k.unop).val.left.appTop = (N.obj j.unop).val.left.appTop ≫ 𝟙 _
                rw [Category.comp_id, ← Scheme.Hom.comp_appTop]
                congr 1
-               exact congrArg Over.Hom.left (N.map a.unop).2 } }
+               exact congrArg Over.Hom.left (N.map a.unop).map_val } }
   let r := (isColimitSmallStrictHenselizationCocone s).desc c
   let t := (Spec (.of Ω)).toSpecΓ ≫ Spec.map r
   have hleg (j : SmallModel.{u} (strictHenselizationNeighbourhoods s)) :
       t ≫ (strictHenselizationAffineCone s).π.app (op (op j)) ≫
-        Spec.map (ΓSpecIso (N.obj j).1.left.unop).inv = (N.obj j).2.left := by
+        Spec.map (ΓSpecIso (N.obj j).obj.left.unop).inv = (N.obj j).val.left := by
     change ((Spec (.of Ω)).toSpecΓ ≫ Spec.map r) ≫
       Spec.map ((smallStrictHenselizationCocone s).ι.app (op j)) ≫ _ = _
     simp only [Category.assoc]
     rw [← Spec.map_comp_assoc]
     dsimp only [r]
     rw [(isColimitSmallStrictHenselizationCocone s).fac]
-    change (Spec (.of Ω)).toSpecΓ ≫ Spec.map (N.obj j).2.left.appTop ≫ _ = _
+    change (Spec (.of Ω)).toSpecΓ ≫ Spec.map (N.obj j).val.left.appTop ≫ _ = _
     rw [← Scheme.toSpecΓ_naturality_assoc]
-    change (N.obj j).2.left ≫ (Spec _).toSpecΓ ≫ _ = _
+    change (N.obj j).val.left ≫ (Spec _).toSpecΓ ≫ _ = _
     rw [toSpecΓ_SpecMap_ΓSpecIso_inv]
     exact Category.comp_id _
   refine ⟨t, ?_, hleg⟩
@@ -88,7 +88,7 @@ private theorem pointedStrictHenselizationLift
   rw [← strictHenselizationStructuralMap_eq s j]
   rw [← Category.assoc t, ← Category.assoc]
   erw [hleg j]
-  exact (N.obj j).2.w
+  exact (N.obj j).val.w
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The canonical exchange map has the unit/pointed-lift formula on every germ. -/
@@ -289,8 +289,8 @@ theorem strictHenselizationModuleFibre_factorization
   have hpoint' : ∀ k : SmallModel.{u} (strictHenselizationNeighbourhoods s),
       t ≫ (strictHenselizationAffineCone s).π.app (op (op k)) ≫
         (Spec (unop ((equivSmallModel.{u}
-          (strictHenselizationNeighbourhoods s)).inverse.obj k).1.left)).isoSpec.inv =
-        ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj k).2.left := by
+          (strictHenselizationNeighbourhoods s)).inverse.obj k).obj.left)).isoSpec.inv =
+        ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj k).val.left := by
     intro k
     rw [isoSpec_Spec_inv]
     exact hpoint k

@@ -39,7 +39,7 @@ private theorem character_column_row
     rw [mul_left_comm, ← χ.map_add_eq_mul, add_neg_cancel,
       χ.map_zero_eq_one, mul_one]
   simp only [scalar_comp r, he, Finset.sum_const, Finset.card_univ]
-  rw [← End.nsmul_asHom, ← End.one_asHom]
+  rw [← End.addEquiv_apply, ← map_nsmul, End.addEquiv_apply, ← End.one_asHom]
   congr 1
   rw [← map_nsmul r, nsmul_eq_mul, Ring.mul_inverse_cancel _ hn, map_one]
 

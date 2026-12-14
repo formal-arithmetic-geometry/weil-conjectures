@@ -254,8 +254,8 @@ noncomputable def stupidTrianglePlus (s₀ s₁ : ℤ) (h : s₀ + 1 = s₁) :
   (HomotopyCategory.plus A).liftTriangle
     (CochainComplex.trianglehOfDegreewiseSplit (K.shortComplexStupidFiltrationGE s₀ s₁ h)
       (K.shortComplexStupidFiltrationGESplitting s₀ s₁ h))
-    (K.stupidFiltrationGEPlus s₁).2 (K.stupidFiltrationGEPlus s₀).2
-    ((HomotopyCategory.Plus.singleFunctor A s₀).obj (K.X s₀)).2
+    (K.stupidFiltrationGEPlus s₁).property (K.stupidFiltrationGEPlus s₀).property
+    ((HomotopyCategory.Plus.singleFunctor A s₀).obj (K.X s₀)).property
 
 lemma stupidTrianglePlus_distinguished (s₀ s₁ : ℤ) (h : s₀ + 1 = s₁) :
     K.stupidTrianglePlus s₀ s₁ h ∈ distTriang _ :=
@@ -620,7 +620,7 @@ choices), filtered by the images of the maps `Hⁿ(R⁺v(σ_{≥ p} K)) ⟶ Hⁿ
 theorem stupidFiltrationExactCouple_convergesTo (K : CochainComplex.Plus A) :
     (v.stupidFiltrationExactCouple K.obj).ConvergesTo (v.stupidFiltrationAbutmentι K)
       (v.stupidFiltrationAbutmentFiltration K) := by
-  obtain ⟨a, ha⟩ := K.2
+  obtain ⟨a, ha⟩ := K.property
   refine (v.stupidFiltrationExactCouple K.obj).convergesTo_abutmentFiltration _
     (v.stupidFiltrationAbutmentι_comp K)
     (fun n ↦ ⟨a, fun p hp ↦ ?_⟩) (fun n ↦ ⟨n + 1, fun p hp ↦ ?_⟩)

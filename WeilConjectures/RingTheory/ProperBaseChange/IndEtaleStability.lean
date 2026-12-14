@@ -10,6 +10,7 @@ public import WeilConjectures.RingTheory.ProEtale.WeaklyEtale
 public import Mathlib.CategoryTheory.Limits.Comma
 
 import Mathlib.RingTheory.Localization.Pi
+public import Mathlib.RingTheory.TensorProduct.Pi
 
 /-! # Stability of ind-etale and principal ind-Zariski maps
 
@@ -75,17 +76,16 @@ private noncomputable def bcEquiv (A S : Type u) [CommRing A] [CommRing S] [Alge
     (B : CommAlgCat.{u} A) :
     (bc A S).obj B ≃ₐ[S] S ⊗[A] B := by
   let e := (CommRingCat.isPushout_tensorProduct A B S).isoPushout.symm
-  exact
-    { __ := e.commRingCatIsoToRingEquiv.trans (Algebra.TensorProduct.comm A B S).toRingEquiv
-      commutes' := by
-        intro s
-        change (Algebra.TensorProduct.comm A B S)
-          (e.hom.hom ((pushout.inr (CommRingCat.ofHom (algebraMap A B))
-            (CommRingCat.ofHom (algebraMap A S))).hom s)) = _
-        have he := (CommRingCat.isPushout_tensorProduct A B S).inr_isoPushout_inv
-        have hes := congrArg (fun g ↦ g.hom s) he
-        change e.hom.hom _ = 1 ⊗ₜ[A] s at hes
-        exact (congrArg (Algebra.TensorProduct.comm A B S) hes).trans (by rfl) }
+  exact .ofCommutes
+    (e.commRingCatIsoToRingEquiv.trans (Algebra.TensorProduct.comm A B S).toRingEquiv) <| by
+      intro s
+      change (Algebra.TensorProduct.comm A B S)
+        (e.hom.hom ((pushout.inr (CommRingCat.ofHom (algebraMap A B))
+          (CommRingCat.ofHom (algebraMap A S))).hom s)) = _
+      have he := (CommRingCat.isPushout_tensorProduct A B S).inr_isoPushout_inv
+      have hes := congrArg (fun g ↦ g.hom s) he
+      change e.hom.hom _ = 1 ⊗ₜ[A] s at hes
+      exact (congrArg (Algebra.TensorProduct.comm A B S) hes).trans (by rfl)
 
 private theorem bc_preserves (A S : Type u) [CommRing A] [CommRing S] [Algebra A S]
     {I : Type u} [SmallCategory I] : PreservesColimitsOfShape I (bc A S) := by
@@ -146,7 +146,7 @@ private theorem blockMaps_fp :
   let := g.hom.toAlgebra
   have : Algebra.Etale A ((j : Fin n) → Localization.Away (f j)) := inferInstance
   have : Algebra.Etale A B := Algebra.Etale.of_equiv e.symm
-  exact (RingHom.etale_algebraMap.mpr (inferInstance : Algebra.Etale A B)).2
+  exact (RingHom.etale_algebraMap.mpr (inferInstance : Algebra.Etale A B)).finitePresentation
 private theorem principal_iff_ind_principal {A B : CommRingCat.{u}} (f : A ⟶ B) :
     @Algebra.IsIndPrincipalZariski A B _ _ f.hom.toAlgebra ↔
       (RingHom.toMorphismProperty
@@ -210,15 +210,16 @@ private theorem block_pi (A : Type u) [CommRing A] {m : ℕ}
   let fs : J → A := fun p ↦ f p.1 p.2
   let e₁ : ((j : Fin m) → B j) ≃ₐ[A]
       ((p : J) → Localization.Away (fs p)) :=
-    { toFun x p := (e p.1).some (x p.1) p.2
-      invFun x j := (e j).some.symm (fun k ↦ x ⟨j, k⟩)
-      left_inv x := by ext j; exact (e j).some.symm_apply_apply (x j)
-      right_inv x := by ext p; exact congrFun ((e p.1).some.apply_symm_apply _) p.2
-      map_mul' x y := by ext p; simp
-      map_add' x y := by ext p; simp
-      commutes' a := by
+    .ofCommutes
+      { toFun x p := (e p.1).some (x p.1) p.2
+        invFun x j := (e j).some.symm (fun k ↦ x ⟨j, k⟩)
+        left_inv x := by ext j; exact (e j).some.symm_apply_apply (x j)
+        right_inv x := by ext p; exact congrFun ((e p.1).some.apply_symm_apply _) p.2
+        map_mul' x y := by ext p; simp
+        map_add' x y := by ext p; simp }
+      fun a ↦ by
         ext p
-        simpa only [fs, Pi.algebraMap_apply] using congrFun ((e p.1).some.commutes a) p.2 }
+        exact congrFun ((e p.1).some.commutes a) p.2
   let k := Fintype.card J
   let eqv : Fin k ≃ J := (Fintype.equivFin J).symm
   refine ⟨k, fs ∘ eqv, ⟨e₁.trans ?_⟩⟩
@@ -266,6 +267,7 @@ private local instance blockMaps_spreads : MorphismProperty.PreIndSpreads.{u} bl
         (AlgEquiv.piCongrRight fun j ↦ ?_)
       have hh : algebraMap (D.obj i) c.pt (gi j) = g j := hgi j
       rw [hh]
+      exact AlgEquiv.refl
     let ebc : c.pt ⊗[D.obj i] Ti ≃ₐ[c.pt] T := e₀.trans e.symm
     let fi : D.obj i ⟶ CommRingCat.of Ti := CommRingCat.ofHom (algebraMap (D.obj i) Ti)
     let v : CommRingCat.of Ti ⟶ T := CommRingCat.ofHom

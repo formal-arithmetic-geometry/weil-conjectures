@@ -27,7 +27,7 @@ set_option backward.defeqAttrib.useBackward true
 private def liftElement {C : Type u} [SmallCategory C] {J : GrothendieckTopology C}
     (A : Sheaf J (Type u)) (e : A.obj.Elementsᵒᵖ) {V : C}
     (f : V ⟶ (elementProjection A).obj e) : A.obj.Elementsᵒᵖ :=
-  op (A.obj.elementsMk (op V) (A.obj.map f.op e.unop.2))
+  op (A.obj.elementsMk (op V) (A.obj.map f.op e.unop.val))
 
 private def liftElementHom {C : Type u} [SmallCategory C] {J : GrothendieckTopology C}
     (A : Sheaf J (Type u)) (e : A.obj.Elementsᵒᵖ) {V : C}
@@ -50,14 +50,14 @@ private theorem projection_compatible {C : Type u} [SmallCategory C]
   compatible F {Z T x} hx {Y₁ Y₂ W} f₁ f₂ {g₁ g₂} hg₁ hg₂ h := by
     let W' := liftElement A Y₁ f₁
     let a : W' ⟶ Y₁ := liftElementHom A Y₁ f₁
-    have hs : A.obj.map f₂.op Y₂.unop.2 = A.obj.map f₁.op Y₁.unop.2 := by
+    have hs : A.obj.map f₂.op Y₂.unop.val = A.obj.map f₁.op Y₁.unop.val := by
       calc
-        _ = A.obj.map (g₂.unop.1 ≫ f₂.op) Z.unop.2 := by
-          rw [Functor.map_comp_apply, g₂.unop.2]
+        _ = A.obj.map (g₂.unop.hom ≫ f₂.op) Z.unop.val := by
+          rw [Functor.map_comp_apply, g₂.unop.map_val]
           rfl
-        _ = A.obj.map (g₁.unop.1 ≫ f₁.op) Z.unop.2 := by
-          exact congrArg (fun k ↦ A.obj.map k.op Z.unop.2) h.symm
-        _ = _ := by rw [Functor.map_comp_apply, g₁.unop.2]; rfl
+        _ = A.obj.map (g₁.unop.hom ≫ f₁.op) Z.unop.val := by
+          exact congrArg (fun k ↦ A.obj.map k.op Z.unop.val) h.symm
+        _ = _ := by rw [Functor.map_comp_apply, g₁.unop.map_val]; rfl
     let b : W' ⟶ Y₂ :=
       (Functor.Elements.homMk (x := Y₂.unop) (y := W'.unop) f₂.op hs).op
     exact hx a b hg₁ hg₂ (by
@@ -74,12 +74,12 @@ private theorem projection_mem_push {C : Type u} [SmallCategory C]
   · rintro ⟨d, g, k, hg, hk⟩
     let a : liftElement A e f ⟶ d :=
       (Functor.Elements.homMk (x := d.unop) k.op (by
-        change A.obj.map k.op (d.unop.2) = A.obj.map f.op e.unop.2
-        rw [← g.unop.2]
+        change A.obj.map k.op (d.unop.val) = A.obj.map f.op e.unop.val
+        rw [← g.unop.map_val]
         have h := congrArg Quiver.Hom.op hk.symm
-        change g.unop.1 ≫ k.op = f.op at h
-        exact (A.obj.map_comp_apply g.unop.1 k.op e.unop.2).symm.trans
-          (congrArg (fun q ↦ A.obj.map q e.unop.2) h))).op
+        change g.unop.hom ≫ k.op = f.op at h
+        exact (A.obj.map_comp_apply g.unop.hom k.op e.unop.val).symm.trans
+          (congrArg (fun q ↦ A.obj.map q e.unop.val) h))).op
     have ha : a ≫ g = liftElementHom A e f := by
       apply Quiver.Hom.unop_inj
       apply Functor.Elements.hom_ext
@@ -98,12 +98,12 @@ private theorem projection_pull_push {C : Type u} [SmallCategory C]
   · intro d g hg
     obtain ⟨d', g', k, hg', hk⟩ := hg
     let a : d ⟶ d' := (Functor.Elements.homMk (x := d'.unop) (y := d.unop) k.op (by
-      change A.obj.map k.op d'.unop.2 = d.unop.2
-      rw [← g'.unop.2]
+      change A.obj.map k.op d'.unop.val = d.unop.val
+      rw [← g'.unop.map_val]
       have h := congrArg Quiver.Hom.op hk.symm
-      change g'.unop.1 ≫ k.op = g.unop.1 at h
-      exact ((A.obj.map_comp_apply g'.unop.1 k.op e.unop.2).symm.trans
-        (congrArg (fun q ↦ A.obj.map q e.unop.2) h)).trans g.unop.2)).op
+      change g'.unop.hom ≫ k.op = g.unop.hom at h
+      exact ((A.obj.map_comp_apply g'.unop.hom k.op e.unop.val).symm.trans
+        (congrArg (fun q ↦ A.obj.map q e.unop.val) h)).trans g.unop.map_val)).op
     have ha : a ≫ g' = g := by
       apply Quiver.Hom.unop_inj
       apply Functor.Elements.hom_ext
@@ -179,32 +179,33 @@ private theorem elementMap_compatible {C : Type u} [SmallCategory C]
     let k₂ := (elementProjection A).map f₂
     let W' := liftElement B Y₁ k₁
     let a : W' ⟶ Y₁ := liftElementHom B Y₁ k₁
-    have hs : B.obj.map k₂.op Y₂.unop.2 = B.obj.map k₁.op Y₁.unop.2 := by
+    have hs : B.obj.map k₂.op Y₂.unop.val = B.obj.map k₁.op Y₁.unop.val := by
       calc
-        _ = B.obj.map (g₂.unop.1 ≫ k₂.op) Z.unop.2 := by
-          rw [Functor.map_comp_apply, g₂.unop.2]
+        _ = B.obj.map (g₂.unop.hom ≫ k₂.op) Z.unop.val := by
+          rw [Functor.map_comp_apply, g₂.unop.map_val]
           rfl
-        _ = B.obj.map (g₁.unop.1 ≫ k₁.op) Z.unop.2 := by
-          exact congrArg (fun q ↦ B.obj.map q.op Z.unop.2)
+        _ = B.obj.map (g₁.unop.hom ≫ k₁.op) Z.unop.val := by
+          exact congrArg (fun q ↦ B.obj.map q.op Z.unop.val)
             ((elementProjection A).congr_map h).symm
-        _ = _ := by rw [Functor.map_comp_apply, g₁.unop.2]; rfl
+        _ = _ := by rw [Functor.map_comp_apply, g₁.unop.map_val]; rfl
     let c : W' ⟶ Y₂ :=
       (Functor.Elements.homMk (x := Y₂.unop) (y := W'.unop) k₂.op hs).op
     let e : (elementMap b).obj W' ≅ W :=
       (Functor.Elements.isoMk (x := unop W) (y := unop ((elementMap b).obj W'))
         (Iso.refl _) (by
-        change A.obj.map (𝟙 _) W.unop.2 = b.hom.app _ (B.obj.map k₁.op Y₁.unop.2)
+        change A.obj.map (𝟙 _) W.unop.val = b.hom.app _ (B.obj.map k₁.op Y₁.unop.val)
         rw [Functor.map_id_apply]
-        exact f₁.unop.2.symm.trans (NatTrans.naturality_apply b.hom k₁.op Y₁.unop.2).symm)).op
+        exact f₁.unop.map_val.symm.trans (NatTrans.naturality_apply b.hom k₁.op
+            Y₁.unop.val).symm)).op
     have h₁ : e.inv ≫ (elementMap b).map a = f₁ := by
       apply Quiver.Hom.unop_inj
       apply Functor.Elements.hom_ext
-      change f₁.unop.1 ≫ (𝟙 _) = f₁.unop.1
+      change f₁.unop.hom ≫ (𝟙 _) = f₁.unop.hom
       simp
     have h₂ : e.inv ≫ (elementMap b).map c = f₂ := by
       apply Quiver.Hom.unop_inj
       apply Functor.Elements.hom_ext
-      change f₂.unop.1 ≫ (𝟙 _) = f₂.unop.1
+      change f₂.unop.hom ≫ (𝟙 _) = f₂.unop.hom
       simp
     rw [← h₁, ← h₂]
     simp only [op_comp, Functor.map_comp, types_comp_apply]
@@ -230,11 +231,11 @@ private def fibreSubfunctor {C : Type u} [SmallCategory C]
     {J : GrothendieckTopology C} {A : Sheaf J (Type u)}
     (X : CostructuredArrow (𝟭 (Sheaf J (Type u))) A) :
     Subfunctor ((elementProjection A).op ⋙ X.left.obj) where
-  obj e := {x | X.hom.hom.app e.unop.unop.1 x = e.unop.unop.2}
+  obj e := {x | X.hom.hom.app e.unop.unop.obj x = e.unop.unop.val}
   map {e e'} g x hx := by
     change X.hom.hom.app _ x = _ at hx
-    exact ((NatTrans.naturality_apply X.hom.hom g.unop.unop.1 x).trans
-      (congrArg _ hx)).trans g.unop.unop.2
+    exact ((NatTrans.naturality_apply X.hom.hom g.unop.unop.hom x).trans
+      (congrArg _ hx)).trans g.unop.unop.map_val
 
 private theorem fibre_isSheaf {C : Type u} [SmallCategory C]
     {J : GrothendieckTopology C} {A : Sheaf J (Type u)}
@@ -249,8 +250,8 @@ private theorem fibre_isSheaf {C : Type u} [SmallCategory C]
   let G := (elementSheafPullback A).obj A
   apply (((isSheaf_iff_isSheaf_of_type _ _).mp G.property).isSeparated _ hx).ext
   intro d g hg
-  change A.obj.map g.unop.1 (X.hom.hom.app _ x) = A.obj.map g.unop.1 e.unop.unop.2
-  rw [← NatTrans.naturality_apply, g.unop.2]
+  change A.obj.map g.unop.hom (X.hom.hom.app _ x) = A.obj.map g.unop.hom e.unop.unop.val
+  rw [← NatTrans.naturality_apply, g.unop.map_val]
   exact hg
 
 private def fibreFunctor {C : Type u} [SmallCategory C]
@@ -290,7 +291,7 @@ private def pairPresheaf {C : Type u} [SmallCategory C]
       apply Quiver.Hom.unop_inj
       apply Quiver.Hom.unop_inj
       apply Functor.Elements.hom_ext
-      simp [elementObjMap, eqToHom_unop, element_eqToHom_val]
+      simp [elementObjMap, eqToHom_unop]
     rw [h, Functor.map_id_apply]
   map_comp {U V W} f g := by
     apply ConcreteCategory.hom_ext
@@ -303,7 +304,7 @@ private def pairPresheaf {C : Type u} [SmallCategory C]
     apply Quiver.Hom.unop_inj
     apply Quiver.Hom.unop_inj
     apply Functor.Elements.hom_ext
-    simp [elementObjMap, eqToHom_unop, element_eqToHom_val]
+    simp [elementObjMap, eqToHom_unop]
 
 private def fibrePreimageMap {C : Type u} [SmallCategory C]
     {J : GrothendieckTopology C} {A : Sheaf J (Type u)}
@@ -348,7 +349,7 @@ private def fibreFullyFaithful {C : Type u} [SmallCategory C]
   map_preimage α := by
     ext e x
     apply Subtype.ext
-    exact (fibrePreimageMap_eq α e.unop.unop.1 e.unop.unop.2 x.val x.property).symm
+    exact (fibrePreimageMap_eq α e.unop.unop.obj e.unop.unop.val x.val x.property).symm
   preimage_map f := by
     ext U x
     rfl
@@ -357,7 +358,7 @@ private def pairEmbedding {C : Type u} [SmallCategory C]
     {J : GrothendieckTopology C} (A : Sheaf J (Type u))
     (H : A.obj.Elementsᵒᵖᵒᵖ ⥤ Type u) (e : A.obj.Elementsᵒᵖ)
     (x : H.obj (op e)) : (pairPresheaf A H).obj (op ((elementProjection A).obj e)) :=
-  ⟨e.unop.2, x⟩
+  ⟨e.unop.val, x⟩
 
 private theorem pairEmbedding_injective {C : Type u} [SmallCategory C]
     {J : GrothendieckTopology C} (A : Sheaf J (Type u))
@@ -373,27 +374,27 @@ private theorem pairEmbedding_map {C : Type u} [SmallCategory C]
     pairEmbedding A H d (H.map g.op x) =
       (pairPresheaf A H).map ((elementProjection A).map g).op
         (pairEmbedding A H e x) := by
-  apply pair_ext H g.unop.2.symm
+  apply pair_ext H g.unop.map_val.symm
   change H.map (eqToHom _) (H.map g.op x) = H.map (elementObjMap A _ _) x
   rw [← Functor.map_comp_apply]
   apply congrArg (fun k ↦ H.map k x)
   apply Quiver.Hom.unop_inj
   apply Quiver.Hom.unop_inj
   apply Functor.Elements.hom_ext
-  simp [elementObjMap, eqToHom_unop, element_eqToHom_val]
+  simp [elementObjMap, eqToHom_unop]
 
 private def pairValue {C : Type u} [SmallCategory C]
     {J : GrothendieckTopology C} (A : Sheaf J (Type u))
     (H : A.obj.Elementsᵒᵖᵒᵖ ⥤ Type u) (e : A.obj.Elementsᵒᵖ)
     (z : (pairPresheaf A H).obj (op ((elementProjection A).obj e)))
-    (h : z.1 = e.unop.2) : H.obj (op e) :=
+    (h : z.1 = e.unop.val) : H.obj (op e) :=
   H.map (eqToHom (congrArg (elementObj A _) h)) z.2
 
 private theorem pairEmbedding_value {C : Type u} [SmallCategory C]
     {J : GrothendieckTopology C} (A : Sheaf J (Type u))
     (H : A.obj.Elementsᵒᵖᵒᵖ ⥤ Type u) (e : A.obj.Elementsᵒᵖ)
     (z : (pairPresheaf A H).obj (op ((elementProjection A).obj e)))
-    (h : z.1 = e.unop.2) :
+    (h : z.1 = e.unop.val) :
     pairEmbedding A H e (pairValue A H e z h) = z := by
   apply pair_ext H h.symm
   change H.map (eqToHom _) (H.map (eqToHom _) z.2) = z.2
@@ -418,7 +419,7 @@ private theorem pair_isSheaf {C : Type u} [SmallCategory C]
     @Functor.IsCocontinuous.cover_lift _ _ _ _ _ _ _ (projection_cocontinuous A) e S hS
   let y : Presieve.FamilyOfElements H.obj T.arrows := fun d g hg ↦
     pairValue A H.obj d (x ((elementProjection A).map g) hg)
-      ((hs ((elementProjection A).map g) hg).symm.trans g.unop.2)
+      ((hs ((elementProjection A).map g) hg).symm.trans g.unop.map_val)
   have hy : y.Compatible := by
     intro d d' W f g a b ha hb hab
     apply pairEmbedding_injective A H.obj W
@@ -482,7 +483,7 @@ private def pairFibreIso {C : Type u} [SmallCategory C]
     ext z
     change pairValue A H.obj d.unop
       ((pairPresheaf A H.obj).map ((elementProjection A).map g.unop).op z.val)
-        (by exact (congrArg (A.obj.map g.unop.unop.1) z.property).trans g.unop.unop.2) =
+        (by exact (congrArg (A.obj.map g.unop.unop.hom) z.property).trans g.unop.unop.map_val) =
       H.obj.map g (pairValue A H.obj e.unop z.val z.property)
     apply pairEmbedding_injective A H.obj d.unop
     rw [pairEmbedding_value]

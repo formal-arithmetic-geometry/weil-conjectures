@@ -33,52 +33,52 @@ theorem coherentFormalModule_limit_annihilators
     (F G : CoherentFormalModule X I) (α : F ⟶ G)
     (k : KernelFork α) (c : CokernelCofork α) (hk : IsLimit k) (hc : IsColimit c)
     (V : X.affineOpens) :
-    Module.annihilator Γ(X, V.1)
-      (limit (k.pt.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op V.1)) :
-        ModuleCat Γ(X, V.1)) =
-      Module.annihilator Γ(X, V.1) (LinearMap.ker
+    Module.annihilator Γ(X, V.val)
+      (limit (k.pt.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op V.val)) :
+        ModuleCat Γ(X, V.val)) =
+      Module.annihilator Γ(X, V.val) (LinearMap.ker
         (lim.map (Functor.whiskerRight α.hom
-          (SheafOfModules.evaluation X.ringCatSheaf (op V.1)))).hom) ∧
-    Module.annihilator Γ(X, V.1)
-      (limit (c.pt.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op V.1)) :
-        ModuleCat Γ(X, V.1)) =
-      Module.annihilator Γ(X, V.1)
-        (↥(limit (G.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op V.1)) :
-          ModuleCat Γ(X, V.1)) ⧸ LinearMap.range
+          (SheafOfModules.evaluation X.ringCatSheaf (op V.val)))).hom) ∧
+    Module.annihilator Γ(X, V.val)
+      (limit (c.pt.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op V.val)) :
+        ModuleCat Γ(X, V.val)) =
+      Module.annihilator Γ(X, V.val)
+        (↥(limit (G.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op V.val)) :
+          ModuleCat Γ(X, V.val)) ⧸ LinearMap.range
           (lim.map (Functor.whiskerRight α.hom
-            (SheafOfModules.evaluation X.ringCatSheaf (op V.1)))).hom) := by
-  let L : CoherentFormalModule X I ⥤ ModuleCat Γ(X, V.1) :=
+            (SheafOfModules.evaluation X.ringCatSheaf (op V.val)))).hom) := by
+  let L : CoherentFormalModule X I ⥤ ModuleCat Γ(X, V.val) :=
     (IsCoherentFormalModule I).ι ⋙
-      (Functor.whiskeringRight ℕᵒᵖ X.Modules (ModuleCat Γ(X, V.1))).obj
-        (SheafOfModules.evaluation X.ringCatSheaf (op V.1)) ⋙ lim
-  have : TopologicalSpace.NoetherianSpace V.1.toScheme :=
-    (Scheme.Hom.isOpenEmbedding V.1.ι).isInducing.noetherianSpace
-  have : IsNoetherian V.1.toScheme := {
+      (Functor.whiskeringRight ℕᵒᵖ X.Modules (ModuleCat Γ(X, V.val))).obj
+        (SheafOfModules.evaluation X.ringCatSheaf (op V.val)) ⋙ lim
+  have : TopologicalSpace.NoetherianSpace V.val.toScheme :=
+    (Scheme.Hom.isOpenEmbedding V.val.ι).isInducing.noetherianSpace
+  have : IsNoetherian V.val.toScheme := {
     toIsLocallyNoetherian := inferInstance
     isCompact_univ := TopologicalSpace.NoetherianSpace.isCompact _ }
-  have : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
-  have : IsNoetherianRing (AdicCompletion (I.ideal V) Γ(X, V.1)) :=
+  have : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
+  have : IsNoetherianRing (AdicCompletion (I.ideal V) Γ(X, V.val)) :=
     AdicCompletion.isNoetherianRing (I.ideal V)
-  let P : ObjectProperty (ModuleCat.{u} (AdicCompletion (I.ideal V) Γ(X, V.1))) :=
-    fun N ↦ Module.Finite (AdicCompletion (I.ideal V) Γ(X, V.1)) N
+  let P : ObjectProperty (ModuleCat.{u} (AdicCompletion (I.ideal V) Γ(X, V.val))) :=
+    fun N ↦ Module.Finite (AdicCompletion (I.ideal V) Γ(X, V.val)) N
   have : P.IsClosedUnderSubobjects := by
     constructor
     intro M N f hf hN
-    have : Module.Finite (AdicCompletion (I.ideal V) Γ(X, V.1)) N := hN
+    have : Module.Finite (AdicCompletion (I.ideal V) Γ(X, V.val)) N := hN
     have := isNoetherian_of_injective f.hom ((ModuleCat.mono_iff_injective f).mp hf)
-    exact inferInstanceAs (Module.Finite (AdicCompletion (I.ideal V) Γ(X, V.1)) M)
+    exact inferInstanceAs (Module.Finite (AdicCompletion (I.ideal V) Γ(X, V.val)) M)
   have : P.IsClosedUnderQuotients := by
     constructor
     intro M N f hf hM
-    have : Module.Finite (AdicCompletion (I.ideal V) Γ(X, V.1)) M := hM
+    have : Module.Finite (AdicCompletion (I.ideal V) Γ(X, V.val)) M := hM
     exact Module.Finite.of_surjective f.hom ((ModuleCat.epi_iff_surjective f).mp hf)
   obtain ⟨E, ⟨e⟩⟩ := coherentFormalModule_affine_limit_model X I V
-  let R := coherentFormalModulesRestriction I V.1
+  let R := coherentFormalModulesRestriction I V.val
   let S := ModuleCat.restrictScalars
-    (algebraMap Γ(X, V.1) (AdicCompletion (I.ideal V) Γ(X, V.1)))
+    (algebraMap Γ(X, V.val) (AdicCompletion (I.ideal V) Γ(X, V.val)))
   let T := R ⋙ E.functor ⋙ P.ι ⋙ S
-  have : PreservesFiniteLimits R := (coherentFormalModules_restriction_limits I V.1).1
-  have : PreservesFiniteColimits R := (coherentFormalModules_restriction_limits I V.1).2
+  have : PreservesFiniteLimits R := (coherentFormalModules_restriction_limits I V.val).1
+  have : PreservesFiniteColimits R := (coherentFormalModules_restriction_limits I V.val).2
   have : PreservesLimit (parallelPair α 0) T := by
     have hR := k.mapIsLimit hk R
     have hE := (k.map R).mapIsLimit hR E.functor

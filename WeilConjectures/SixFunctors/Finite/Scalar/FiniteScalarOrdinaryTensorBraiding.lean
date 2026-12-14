@@ -64,7 +64,6 @@ attribute [local irreducible] SheafOfModules.monoidalCategory
   AlgebraicGeometry.Scheme.proEtaleTensorPullbackTotal
   AlgebraicGeometry.Scheme.proEtaleOrdinaryTensorPullback
   AlgebraicGeometry.Scheme.proEtaleRingModulePullback
-attribute [local implicit_reducible] CategoryTheory.Functor.map₂HomologicalComplex
 
 attribute [local irreducible] AlgebraicGeometry.Scheme.sfIntrinsicModuleEquivalence
 

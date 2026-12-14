@@ -44,8 +44,8 @@ theorem isIso_baseChangeMap_app_padicAlgCl_of_isIso_integral {X Y X' Y' : Scheme
     {p : X ⟶ Y} {g : Y' ⟶ Y} {p' : X' ⟶ Y'} {g' : X' ⟶ X} [QuasiCompact p] [QuasiSeparated p]
     [QuasiCompact p'] [QuasiSeparated p'] (sq : CommSq g' p' p g) (E : FiniteIntermediateField ℓ)
     (R₀ : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) (n : ℤ) [R₀.IsGE n]
-    (h : IsIso ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.1) sq).app R₀))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) (n : ℤ) [R₀.IsGE n]
+    (h : IsIso ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.val) sq).app R₀))
     {A : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
       (condensedRingObj (Profinite.padicAlgClRingObj ℓ) X))}
     (e : (Mod.extendScalars (coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E)
@@ -66,7 +66,7 @@ theorem exists_padicAlgCl_iso_integralModel_obj (X : Scheme.{u})
       (condensedRingObj (Profinite.padicAlgClRingObj ℓ) X)))
     (hK : boundedConstructible (condensedRingObj (Profinite.padicAlgClRingObj ℓ) X) K) :
     ∃ (E : FiniteIntermediateField ℓ)
-      (K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)),
+      (K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)),
       Nonempty ((Mod.extendScalars (coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E)
         X)).leftDerivedFunctor.obj ((Mod.extendScalars (coefficientMap
           (padicIntegersRingObjToContinuousMapRingObj ℓ E) X)).leftDerivedFunctor.obj K₀.obj) ≅

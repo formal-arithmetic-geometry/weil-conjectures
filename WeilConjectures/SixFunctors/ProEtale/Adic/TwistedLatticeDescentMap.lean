@@ -44,7 +44,7 @@ noncomputable def lfOfLocallyConstant (c : T → PadicAlgCl l) (hc : IsLocallyCo
 
 @[simp]
 lemma lfOfLocallyConstant_apply (c : T → PadicAlgCl l) (hc : IsLocallyConstant c) (t : T) :
-    (lfOfLocallyConstant c hc).1 t = c t :=
+    (lfOfLocallyConstant c hc).val t = c t :=
   rfl
 
 /-- **Matrices of locally finite functions are determined by their values.** -/

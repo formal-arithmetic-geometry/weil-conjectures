@@ -561,7 +561,8 @@ private theorem scalarAssoc_square_of_eq {A B : Type*} [Category* A] [Category* 
     c.hom.app (TA.obj (X, Y), Z) ≫ TB.map (Prod.mkHom (c.hom.app (X, Y)) (𝟙 _)) ≫
       (αB (G'.obj X) (G'.obj Y) (G'.obj Z)).hom := by
   subst hG hc
-  simpa [Functor.isoWhiskerLeft, Functor.isoWhiskerRight, NatTrans.prod] using h X Y Z
+  simpa [Functor.isoWhiskerLeft, Functor.isoWhiskerRight, NatTrans.prod,
+    ← prod_id] using h X Y Z
 
 attribute [local semireducible] operationStageTransitionIso in
 private theorem commonScalarAssociator (W : Scheme.{u})

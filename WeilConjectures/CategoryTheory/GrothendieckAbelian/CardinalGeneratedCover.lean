@@ -88,7 +88,7 @@ private lemma exists_epi_comp_of_epi (hG : IsSeparator G)
   let R : Type max u v := { S : Subobject G // ∃ h : G ⟶ E, imageSubobject (h ≫ e) = S }
   have hR : HasCardinalLT R κ := hsubG.of_injective Subtype.val Subtype.val_injective
   have : Small.{w} R := hR.small
-  choose hh hhe using fun (r : R) ↦ r.2
+  choose hh hhe using fun (r : R) ↦ r.property
   refine ⟨Shrink.{w} R, (hasCardinalLT_iff_of_equiv (equivShrink.{w} R) κ).1 hR,
     Sigma.desc (fun s ↦ hh ((equivShrink.{w} R).symm s)), epi_of_imageSubobject_eq_top _ ?_⟩
   have hcomp : Sigma.desc (fun s ↦ hh ((equivShrink.{w} R).symm s)) ≫ e =

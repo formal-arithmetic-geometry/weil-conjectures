@@ -138,17 +138,17 @@ noncomputable def Scheme.Hom.fieldPointFiber.fieldPointsEquiv {L : Type u} [Fiel
         (fieldPointFiber.snd f y).mapFieldPoints L w = p} ≃
       {x : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints L //
         f.mapFieldPoints L x = (specOver.homOfFieldPoint y).mapFieldPoints L p} where
-  toFun w := ⟨(fieldPointFiber.fst f y).mapFieldPoints L w.1, Subtype.ext <| by
+  toFun w := ⟨(fieldPointFiber.fst f y).mapFieldPoints L w.val, Subtype.ext <| by
     rw [Scheme.Hom.mapFieldPoints_coe, Scheme.Hom.mapFieldPoints_coe,
       Scheme.Hom.mapFieldPoints_coe, Category.assoc, (fieldPointFiber.isPullback f y).w,
-      ← Category.assoc, ← Scheme.Hom.mapFieldPoints_coe, w.2]⟩
-  invFun x := ⟨⟨pullback.lift x.1.1 p.1 (by
-      rw [← Scheme.Hom.mapFieldPoints_coe, x.2, Scheme.Hom.mapFieldPoints_coe]), by
+      ← Category.assoc, ← Scheme.Hom.mapFieldPoints_coe, w.property]⟩
+  invFun x := ⟨⟨pullback.lift x.val.val p.val (by
+      rw [← Scheme.Hom.mapFieldPoints_coe, x.property, Scheme.Hom.mapFieldPoints_coe]), by
       change pullback.lift _ _ _ ≫ pullback.snd _ _ ≫ _ = _
       rw [pullback.lift_snd_assoc]
-      exact p.2⟩, Subtype.ext (pullback.lift_snd _ _ _)⟩
+      exact p.property⟩, Subtype.ext (pullback.lift_snd _ _ _)⟩
   left_inv w := Subtype.ext <| Subtype.ext <| pullback.hom_ext (pullback.lift_fst _ _ _)
-    ((pullback.lift_snd _ _ _).trans (congrArg Subtype.val w.2).symm)
+    ((pullback.lift_snd _ _ _).trans (congrArg Subtype.val w.property).symm)
   right_inv x := Subtype.ext <| Subtype.ext (pullback.lift_fst _ _ _)
 
 end Fibre
@@ -165,20 +165,20 @@ private lemma finsum_fiber_fieldPointsCongr (f : X ⟶ Y) [f.IsOver (Spec (CommR
     (σ : FiniteField.galoisExtension k₀ n ≃ₐ[k₀] FiniteField.galoisExtension k₀ n)
     (z : (Y ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ n)) :
     ∑ᶠ x : {x // f.mapFieldPoints _ x = (Y ↘ Spec (CommRingCat.of k₀)).fieldPointsCongr σ z},
-        K.traceFunction n x.1 =
-      ∑ᶠ x : {x // f.mapFieldPoints _ x = z}, K.traceFunction n x.1 := by
+        K.traceFunction n x.val =
+      ∑ᶠ x : {x // f.mapFieldPoints _ x = z}, K.traceFunction n x.val := by
   let e : {x // f.mapFieldPoints _ x = z} ≃
       {x // f.mapFieldPoints _ x = (Y ↘ Spec (CommRingCat.of k₀)).fieldPointsCongr σ z} :=
     ((X ↘ Spec (CommRingCat.of k₀)).fieldPointsCongr σ).subtypeEquiv fun x ↦ by
       rw [Scheme.Hom.mapFieldPoints_fieldPointsCongr]
       exact ((Y ↘ Spec (CommRingCat.of k₀)).fieldPointsCongr σ).injective.eq_iff.symm
   rw [← finsum_comp_equiv e]
-  exact finsum_congr fun x ↦ traceFunction_fieldPointsCongr K n σ x.1
+  exact finsum_congr fun x ↦ traceFunction_fieldPointsCongr K n σ x.val
 
 /-- A sum over a finite type is the sum over the fibres of a map to a finite type. -/
 private lemma finsum_eq_finsum_fiber {α β M : Type*} [AddCommMonoid M] [Finite α] [Finite β]
     (g : α → β) (φ : α → M) :
-    ∑ᶠ a, φ a = ∑ᶠ b, ∑ᶠ a : {a // g a = b}, φ a.1 := by
+    ∑ᶠ a, φ a = ∑ᶠ b, ∑ᶠ a : {a // g a = b}, φ a.val := by
   classical
   have := Fintype.ofFinite α
   have := Fintype.ofFinite β
@@ -199,7 +199,7 @@ theorem traceFunction_derivedLowerShriek (f : X ⟶ Y) [f.IsOver (Spec (CommRing
     (K : WeilComplex k₀ l X) {n : ℕ} (hn : n ≠ 0)
     (y : (Y ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ n)) :
     ((derivedLowerShriek k₀ l f).obj K).traceFunction n y =
-      ∑ᶠ x : {x // f.mapFieldPoints _ x = y}, K.traceFunction n x.1 := by
+      ∑ᶠ x : {x // f.mapFieldPoints _ x = y}, K.traceFunction n x.val := by
   set L := FiniteField.galoisExtension k₀ n
   have : Finite L := Module.finite_of_finite k₀
   set g := specOver.homOfFieldPoint y
@@ -219,7 +219,7 @@ theorem traceFunction_derivedLowerShriek (f : X ⟶ Y) [f.IsOver (Spec (CommRing
     Subtype.ext (Category.id_comp _)
   -- the sum of `t_K` over the fibre of `f` over a rational point
   let h : (Y ↘ Spec (CommRingCat.of k₀)).fieldPoints L → PadicAlgCl l :=
-    fun z ↦ ∑ᶠ x : {x // f.mapFieldPoints _ x = z}, K.traceFunction n x.1
+    fun z ↦ ∑ᶠ x : {x // f.mapFieldPoints _ x = z}, K.traceFunction n x.val
   have key : n • ((derivedLowerShriek k₀ l f).obj K).traceFunction n y = n • h y := by
     rw [← hτ, ← traceFunction_upperStar, traceFunction_congr he,
       ← specOver.finsum_fieldPoints_eq_nsmul k₀ hn _
@@ -228,10 +228,10 @@ theorem traceFunction_derivedLowerShriek (f : X ⟶ Y) [f.IsOver (Spec (CommRing
     simp_rw [traceFunction_upperStar]
     rw [finsum_eq_finsum_fiber (p.mapFieldPoints L)]
     have h₁ (t : (specOver L ↘ Spec (CommRingCat.of k₀)).fieldPoints L) :
-        ∑ᶠ w : {w // p.mapFieldPoints L w = t}, K.traceFunction n (q.mapFieldPoints L w.1) =
+        ∑ᶠ w : {w // p.mapFieldPoints L w = t}, K.traceFunction n (q.mapFieldPoints L w.val) =
           h (g.mapFieldPoints L t) :=
       finsum_comp_equiv (Scheme.Hom.fieldPointFiber.fieldPointsEquiv f y t)
-        (f := fun x ↦ K.traceFunction n x.1)
+        (f := fun x ↦ K.traceFunction n x.val)
     refine (finsum_congr h₁).trans ?_
     refine specOver.finsum_fieldPoints_eq_nsmul k₀ hn _ fun σ t ↦ ?_
     rw [Scheme.Hom.mapFieldPoints_fieldPointsCongr]
@@ -252,7 +252,7 @@ theorem traceFunction_derivedLowerShriek_mapFieldPoints (φ : X ⟶ Y) [Mono φ]
     ((derivedLowerShriek k₀ l φ).obj K).traceFunction n (φ.mapFieldPoints _ u) =
       K.traceFunction n u := by
   have : Unique {u' // φ.mapFieldPoints _ u' = φ.mapFieldPoints _ u} :=
-    ⟨⟨u, rfl⟩, fun v ↦ Subtype.ext (Scheme.Hom.mapFieldPoints_injective φ v.2)⟩
+    ⟨⟨u, rfl⟩, fun v ↦ Subtype.ext (Scheme.Hom.mapFieldPoints_injective φ v.property)⟩
   rw [traceFunction_derivedLowerShriek φ K hn, finsum_unique,
     Unique.default_eq (⟨u, rfl⟩ : {u' // φ.mapFieldPoints _ u' = φ.mapFieldPoints _ u})]
 
@@ -268,7 +268,7 @@ theorem traceFunction_derivedLowerShriek_of_notMem_range (φ : X ⟶ Y)
     (y : (Y ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ n))
     (hy : y ∉ Set.range (φ.mapFieldPoints _)) :
     ((derivedLowerShriek k₀ l φ).obj K).traceFunction n y = 0 := by
-  have : IsEmpty {u // φ.mapFieldPoints _ u = y} := ⟨fun u ↦ hy ⟨u.1, u.2⟩⟩
+  have : IsEmpty {u // φ.mapFieldPoints _ u = y} := ⟨fun u ↦ hy ⟨u.val, u.property⟩⟩
   rw [traceFunction_derivedLowerShriek φ K hn, finsum_of_isEmpty]
 
 section OpenClosed

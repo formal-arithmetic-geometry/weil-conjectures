@@ -41,9 +41,7 @@ attribute [local irreducible] CategoryTheory.Functor.leftDerivedFunctor
 
 attribute [local irreducible] sectionTensorRightComparison sectionTensorRightLocalization
 
-attribute [local implicit_reducible] sectionScalarTensor
-  ModuleRingedComparison.totalTensor
-  CategoryTheory.Functor.map₂HomologicalComplex
+attribute [local implicit_reducible] sectionScalarTensor ModuleRingedComparison.totalTensor
   ModuleRingedComparison.sectionLocalizationComparison
 
 private theorem mapEquation

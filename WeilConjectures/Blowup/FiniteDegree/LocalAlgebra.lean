@@ -145,11 +145,12 @@ private lemma exists_uniform_ge₂ {α : Type u} (T : Finset α)
     ∃ d₀ : ℕ, ∀ d ≥ d₀, ∀ a ha c hc, P a ha c hc d := by
   classical
   choose f hf using h
-  refine ⟨T.attach.sup fun a ↦ (Gf a.1 a.2).attach.sup fun c ↦ f a.1 a.2 c.1 c.2,
+  refine ⟨T.attach.sup fun a ↦ (Gf a.val a.property).attach.sup fun c ↦ f a.val a.property c.val
+      c.property,
     fun d hd a ha c hc ↦ hf a ha c hc d (le_trans (le_trans
-      (Finset.le_sup (f := fun c' ↦ f a ha c'.1 c'.2) (Finset.mem_attach _ ⟨c, hc⟩))
+      (Finset.le_sup (f := fun c' ↦ f a ha c'.val c'.property) (Finset.mem_attach _ ⟨c, hc⟩))
       (Finset.le_sup (f := fun a' : { x // x ∈ T } ↦
-        (Gf a'.1 a'.2).attach.sup fun c' ↦ f a'.1 a'.2 c'.1 c'.2)
+        (Gf a'.val a'.property).attach.sup fun c' ↦ f a'.val a'.property c'.val c'.property)
         (Finset.mem_attach _ ⟨a, ha⟩))) hd)⟩
 
 /-- **Collection of a doubly-indexed family into a finite set**, with both the
@@ -164,14 +165,15 @@ private lemma exists_finset_forall_mem {α β : Type u} (T : Finset α)
         x = mf a ha c hc) ∧
       ∀ (a : α) (ha : a ∈ T) (c : γ a ha) (hc : c ∈ Gf a ha), mf a ha c hc ∈ M := by
   classical
-  refine ⟨T.attach.biUnion fun a ↦ (Gf a.1 a.2).attach.image fun c ↦ mf a.1 a.2 c.1 c.2,
+  refine ⟨T.attach.biUnion fun a ↦ (Gf a.val a.property).attach.image fun c ↦ mf a.val a.property
+      c.val c.property,
     ?_, ?_⟩
   · intro x hx
     rw [Finset.mem_biUnion] at hx
     obtain ⟨a, -, hx⟩ := hx
     rw [Finset.mem_image] at hx
     obtain ⟨c, -, rfl⟩ := hx
-    exact ⟨a.1, a.2, c.1, c.2, rfl⟩
+    exact ⟨a.val, a.property, c.val, c.property, rfl⟩
   · intro a ha c hc
     rw [Finset.mem_biUnion]
     exact ⟨⟨a, ha⟩, Finset.mem_attach _ _, Finset.mem_image.mpr

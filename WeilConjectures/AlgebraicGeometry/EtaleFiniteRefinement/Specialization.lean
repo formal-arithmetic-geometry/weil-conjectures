@@ -81,12 +81,12 @@ theorem Scheme.Hom.not_injective_lifts_of_specializes {U Y T : Scheme.{u}} (u : 
     (Scheme.isIntegrallyClosed_stalk_Spec A) (pullback.snd u τ)
   let G := {a : ι // IsIso ((V a).ι ≫ pullback.snd u τ)}
   let sec (a : G) : Spec (.of A) ⟶ pullback u τ :=
-    have := a.2
-    inv ((V a.1).ι ≫ pullback.snd u τ) ≫ (V a.1).ι
+    have := a.property
+    inv ((V a.val).ι ≫ pullback.snd u τ) ≫ (V a.val).ι
   have sec_snd (a : G) : sec a ≫ pullback.snd u τ = 𝟙 _ := by
-    have := a.2
+    have := a.property
     simp [sec]
-  have range_sec (a : G) (w) : sec a w ∈ V a.1 := by
+  have range_sec (a : G) (w) : sec a w ∈ V a.val := by
     simp only [sec, Scheme.Hom.comp_apply]
     exact Subtype.prop _
   -- every lift of the closed point extends to a section
@@ -125,7 +125,7 @@ theorem Scheme.Hom.not_injective_lifts_of_specializes {U Y T : Scheme.{u}} (u : 
       · simp only [Category.assoc, sec_snd]
     have : a i₁ = a i₂ := by
       by_contra hne
-      have hne' : (a i₁).1 ≠ (a i₂).1 := fun e ↦ hne (Subtype.ext e)
+      have hne' : (a i₁).val ≠ (a i₂).val := fun e ↦ hne (Subtype.ext e)
       have w := closedPoint Ω
       have h₁ := range_sec (a i₁) (η w)
       have h₂ := range_sec (a i₂) (η w)

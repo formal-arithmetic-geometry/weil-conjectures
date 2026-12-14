@@ -43,19 +43,21 @@ lemma exists_epi_sigma_lowerShriekUnit (F : Sheaf X.smallEtaleTopology (ModuleCa
       Epi π := by
   classical
   let G : Etale.SectionIndex F → Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ) :=
-    fun i ↦ Etale.lowerShriekUnit (Λ := Λ) i.1.1.hom i.1.1.prop
+    fun i ↦ Etale.lowerShriekUnit (Λ := Λ) i.1.val.hom i.1.val.prop
   have hG (i : Etale.SectionIndex F) : IsConstructibleSheaf (G i) :=
-    have : IsAffine ((𝟭 Scheme).obj i.1.1.left) := i.1.2
-    have : Etale i.1.1.hom := i.1.1.prop
-    isConstructibleSheaf_lowerShriekUnit_of_isAffine_source (X := X) i.1.1.hom
+    have : IsAffine ((𝟭 Scheme).obj i.1.val.left) := i.1.property
+    have : Etale i.1.val.hom := i.1.val.prop
+    isConstructibleSheaf_lowerShriekUnit_of_isAffine_source (X := X) i.1.val.hom
   have := Etale.epi_sigmaDesc_sectionHom F
   obtain ⟨S, hS⟩ :=
-    exists_epi_finsetSigmaDesc G (fun i ↦ Etale.sectionHom F i.1.1.hom i.1.1.prop i.2)
+    exists_epi_finsetSigmaDesc G (fun i ↦ Etale.sectionHom F i.1.val.hom i.1.val.prop i.2)
   let e := S.equivFin.symm
-  refine ⟨S.card, fun k ↦ (e k).1.1.1.left, fun k ↦ (e k).1.1.1.hom, fun k ↦ (e k).1.1.1.prop,
-    fun k ↦ (e k).1.1.2, (Sigma.whiskerEquiv (f := fun k ↦ G (e k).1) (g := fun i : S ↦ G i.1) e
+  refine ⟨S.card, fun k ↦ (e k).val.1.val.left, fun k ↦ (e k).val.1.val.hom, fun k ↦ (e
+      k).val.1.val.prop,
+    fun k ↦ (e k).val.1.property, (Sigma.whiskerEquiv (f := fun k ↦ G (e k).val) (g := fun i : S ↦ G
+        i.val) e
       fun _ ↦ Iso.refl _).hom ≫
-      finsetSigmaDesc G (fun i ↦ Etale.sectionHom F i.1.1.hom i.1.1.prop i.2) S, ?_⟩
+      finsetSigmaDesc G (fun i ↦ Etale.sectionHom F i.1.val.hom i.1.val.prop i.2) S, ?_⟩
   exact epi_comp _ _
 
 attribute [local instance] Abelian.hasFiniteBiproducts in

@@ -53,38 +53,38 @@ set_option maxHeartbeats 1000000 in
 theorem nonempty_arrowIso_map_map_kunnethMap_residueField (φ₁ : P.Hom M f₁ f₁')
     (φ₂ : P.Hom N f₂ f₂') {W : Scheme.{u}} (h : W ⟶ Z')
     (A₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
     (B₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y))) (n m : ℤ) [A₀.IsGE n]
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y))) (n m : ℤ) [A₀.IsGE n]
     [B₀.IsGE n]
-    [(L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj A₀ ⊗
-      L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj B₀).IsGE m] :
+    [(L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj A₀ ⊗
+      L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj B₀).IsGE m] :
     Nonempty (Arrow.mk ((Mod.extendScalars (coefficientMap
-        (Profinite.padicIntegersRingObjToResidueField ℓ E.1) W)).leftDerivedFunctor.map
-        (L((h)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).map
-          (kunnethMap (Profinite.padicIntegersRingObj ℓ E.1) φ₁ φ₂ A₀ B₀))) ≅
-      Arrow.mk (L((h)^*⟦Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1)⟧).map
-        (kunnethMap (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1)) φ₁ φ₂
+        (Profinite.padicIntegersRingObjToResidueField ℓ E.val) W)).leftDerivedFunctor.map
+        (L((h)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).map
+          (kunnethMap (Profinite.padicIntegersRingObj ℓ E.val) φ₁ φ₂ A₀ B₀))) ≅
+      Arrow.mk (L((h)^*⟦Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val)⟧).map
+        (kunnethMap (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val)) φ₁ φ₂
           ((Mod.extendScalars (coefficientMap
-            (Profinite.padicIntegersRingObjToResidueField ℓ E.1) X)).leftDerivedFunctor.obj A₀)
+            (Profinite.padicIntegersRingObjToResidueField ℓ E.val) X)).leftDerivedFunctor.obj A₀)
           ((Mod.extendScalars (coefficientMap
-            (Profinite.padicIntegersRingObjToResidueField ℓ E.1) Y)).leftDerivedFunctor.obj
+            (Profinite.padicIntegersRingObjToResidueField ℓ E.val) Y)).leftDerivedFunctor.obj
               B₀)))) := by
   have := isGE_leftDerivedUpperStar_obj _ M.ε A₀ n
   have := isGE_leftDerivedUpperStar_obj _ N.ε B₀ n
   have := isGE_leftDerivedUpperStar_obj _ P.ε
-    (L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj A₀ ⊗
-      L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj B₀) m
+    (L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj A₀ ⊗
+      L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj B₀) m
   have hA := isIso_derivedUpperStarExtendScalarsPushHom_residueField_app ℓ E M.j
-    (L((M.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj A₀) n
+    (L((M.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj A₀) n
   have hB := isIso_derivedUpperStarExtendScalarsPushHom_residueField_app ℓ E N.j
-    (L((N.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj B₀) n
+    (L((N.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj B₀) n
   have hAB := isIso_derivedUpperStarExtendScalarsPushHom_residueField_app ℓ E P.j
-    (L((P.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj
-      (L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj A₀ ⊗
-        L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj B₀)) m
+    (L((P.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj
+      (L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj A₀ ⊗
+        L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj B₀)) m
   have k := nonempty_arrowIso_map_map_kunnethMap
-    (Profinite.padicIntegersRingObjToResidueField ℓ E.1)
+    (Profinite.padicIntegersRingObjToResidueField ℓ E.val)
     φ₁ φ₂ h A₀ B₀ (by exact_mod_proofs hA) (by exact_mod_proofs hB)
     (by exact_mod_proofs hAB)
   exact_mod_proofs k
@@ -96,36 +96,36 @@ set_option maxHeartbeats 1000000 in
 theorem nonempty_arrowIso_map_kunnethMap_residueField (φ₁ : P.Hom M f₁ f₁')
     (φ₂ : P.Hom N f₂ f₂')
     (A₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
     (B₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y))) (n m : ℤ) [A₀.IsGE n]
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y))) (n m : ℤ) [A₀.IsGE n]
     [B₀.IsGE n]
-    [(L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj A₀ ⊗
-      L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj B₀).IsGE m] :
+    [(L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj A₀ ⊗
+      L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj B₀).IsGE m] :
     Nonempty (Arrow.mk ((Mod.extendScalars (coefficientMap
-        (Profinite.padicIntegersRingObjToResidueField ℓ E.1) Z')).leftDerivedFunctor.map
-          (kunnethMap (Profinite.padicIntegersRingObj ℓ E.1) φ₁ φ₂ A₀ B₀)) ≅
-      Arrow.mk (kunnethMap (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1)) φ₁ φ₂
+        (Profinite.padicIntegersRingObjToResidueField ℓ E.val) Z')).leftDerivedFunctor.map
+          (kunnethMap (Profinite.padicIntegersRingObj ℓ E.val) φ₁ φ₂ A₀ B₀)) ≅
+      Arrow.mk (kunnethMap (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val)) φ₁ φ₂
           ((Mod.extendScalars (coefficientMap
-            (Profinite.padicIntegersRingObjToResidueField ℓ E.1) X)).leftDerivedFunctor.obj A₀)
+            (Profinite.padicIntegersRingObjToResidueField ℓ E.val) X)).leftDerivedFunctor.obj A₀)
           ((Mod.extendScalars (coefficientMap
-            (Profinite.padicIntegersRingObjToResidueField ℓ E.1) Y)).leftDerivedFunctor.obj
+            (Profinite.padicIntegersRingObjToResidueField ℓ E.val) Y)).leftDerivedFunctor.obj
               B₀))) := by
   have := isGE_leftDerivedUpperStar_obj _ M.ε A₀ n
   have := isGE_leftDerivedUpperStar_obj _ N.ε B₀ n
   have := isGE_leftDerivedUpperStar_obj _ P.ε
-    (L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj A₀ ⊗
-      L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj B₀) m
+    (L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj A₀ ⊗
+      L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj B₀) m
   have hA := isIso_derivedUpperStarExtendScalarsPushHom_residueField_app ℓ E M.j
-    (L((M.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj A₀) n
+    (L((M.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj A₀) n
   have hB := isIso_derivedUpperStarExtendScalarsPushHom_residueField_app ℓ E N.j
-    (L((N.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj B₀) n
+    (L((N.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj B₀) n
   have hAB := isIso_derivedUpperStarExtendScalarsPushHom_residueField_app ℓ E P.j
-    (L((P.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj
-      (L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj A₀ ⊗
-        L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj B₀)) m
+    (L((P.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj
+      (L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj A₀ ⊗
+        L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj B₀)) m
   have k := nonempty_arrowIso_map_kunnethMap
-    (Profinite.padicIntegersRingObjToResidueField ℓ E.1)
+    (Profinite.padicIntegersRingObjToResidueField ℓ E.val)
     φ₁ φ₂ A₀ B₀ (by exact_mod_proofs hA) (by exact_mod_proofs hB) (by exact_mod_proofs hAB)
   exact_mod_proofs k
 

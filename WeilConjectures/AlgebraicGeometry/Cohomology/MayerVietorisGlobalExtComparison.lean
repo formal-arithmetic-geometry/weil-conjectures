@@ -25,7 +25,7 @@ private noncomputable def topFreeComponent (X : Scheme.{u}) (U : X.Opensᵒᵖ) 
       AddCommGrpCat.of (ULift.{u} ℤ) := by
   letI : Unique (U.unop ⟶ (⊤ : X.Opens)) :=
     ⟨⟨homOfLE le_top⟩, fun _ ↦ Subsingleton.elim _ _⟩
-  exact ((FreeAbelianGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso
+  exact ((FreeAddCommGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso
 
 private noncomputable def topFreeIso (X : Scheme.{u}) :
     H.openFreeSheaf (⊤ : X.Opens) ≅
@@ -35,7 +35,7 @@ private noncomputable def topFreeIso (X : Scheme.{u}) :
     (NatIso.ofComponents (topFreeComponent X) (by
       intro U V f
       apply AddCommGrpCat.hom_ext
-      apply FreeAbelianGroup.lift_ext
+      apply FreeAddCommGroup.lift_ext
       intro a
       rfl))
 

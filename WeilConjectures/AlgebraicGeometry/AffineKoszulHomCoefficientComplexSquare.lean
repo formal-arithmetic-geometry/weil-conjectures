@@ -45,20 +45,20 @@ set_option backward.isDefEq.respectTransparency.types false in
 sheafification of the explicit coefficient reduction between dual complexes
 (Stacks, Tags 0BQZ and 01HV). -/
 theorem affine_koszul_hom_coefficient_complex_square
-    {Y : Scheme.{u}} (U : Y.affineOpens) (I : Ideal (Γ(Y, U.1)))
-    (n : ℕ) (f : Fin n → Γ(Y, U.1))
-    (H : CochainComplex (SheafOfModules.{u} U.1.toScheme.ringCatSheaf) ℤ ⥤
-      CochainComplex (SheafOfModules.{u} U.1.toScheme.ringCatSheaf) ℤ)
+    {Y : Scheme.{u}} (U : Y.affineOpens) (I : Ideal (Γ(Y, U.val)))
+    (n : ℕ) (f : Fin n → Γ(Y, U.val))
+    (H : CochainComplex (SheafOfModules.{u} U.val.toScheme.ringCatSheaf) ℤ ⥤
+      CochainComplex (SheafOfModules.{u} U.val.toScheme.ringCatSheaf) ℤ)
     (hH : H =
-      let A := (Γ(Y, U.1) : Type u)
-      let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+      let A := (Γ(Y, U.val) : Type u)
+      let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
       let E := (T.mapHomologicalComplex (ComplexShape.up ℤ)).obj
         ((ExteriorAlgebra.koszulComplex A n f).extend ComplexShape.embeddingDownNat)
-      (homComplexFunctor (R := U.1.toScheme.toRingedSpace.sheaf)).obj (op E)) :
-    let A := (Γ(Y, U.1) : Type u)
-    let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+      (homComplexFunctor (R := U.val.toScheme.toRingedSpace.sheaf)).obj (op E)) :
+    let A := (Γ(Y, U.val) : Type u)
+    let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
     let TC := T.mapHomologicalComplex (ComplexShape.up ℤ)
-    let S := CochainComplex.singleFunctor U.1.toScheme.Modules 0
+    let S := CochainComplex.singleFunctor U.val.toScheme.Modules 0
     ∃ (cO : H.obj (S.obj (T.obj (ModuleCat.of A A))) ≅
         TC.obj ((ExteriorAlgebra.koszulDualComplex A n f).extend
           ComplexShape.embeddingUpNat))
@@ -70,14 +70,14 @@ theorem affine_koszul_hom_coefficient_complex_square
           (ExteriorAlgebra.koszulCoefficientReduction A I n f)
           ComplexShape.embeddingUpNat) := by
   subst H
-  let A := (Γ(Y, U.1) : Type u)
-  let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+  let A := (Γ(Y, U.val) : Type u)
+  let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
   let TC := T.mapHomologicalComplex (ComplexShape.up ℤ)
   let E := TC.obj
     ((ExteriorAlgebra.koszulComplex A n f).extend ComplexShape.embeddingDownNat)
   exact exists_iso_square_trans
     (homComplex_to_single_coefficient_square
-      (R := U.1.toScheme.toRingedSpace.sheaf) E
+      (R := U.val.toScheme.toRingedSpace.sheaf) E
       (T.obj (ModuleCat.of A A)) (T.obj (ModuleCat.of A (A ⧸ I)))
       (T.map (ModuleCat.ofHom I.mkQ)))
     (affine_koszul_signed_dual_coefficient_square U I n f)

@@ -150,7 +150,7 @@ theorem isIso_localized_stalk_component_of_residue_homology (S : Scheme.{u})
   have hf : Function.Bijective f := by
     have heq : (f : _ → _) = τ.symm ∘ g ∘ σ := by
       funext m
-      simp only [Function.comp_apply, g, LinearMap.comp_apply, LinearEquiv.coe_coe,
+      simp only [Function.comp_apply, g, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
         LinearEquiv.symm_apply_apply]
       exact congrArg f (σ.symm_apply_apply m).symm
     rw [heq]

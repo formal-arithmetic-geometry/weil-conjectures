@@ -47,11 +47,11 @@ universally pure of weight `i`. -/
 theorem isUniversallyPureOfWeight_map_P [IsAlgClosed K] (hq : 1 < q)
     (hext : ∀ (β : K) (z : ℂ), IsIntegral ℚ β →
       Polynomial.aeval z (minpoly ℚ β) = 0 → ∃ ι : K →+* ℂ, ι β = z)
-    (hpure : ∀ (ι : K →+* ℂ) (i : Fin (2 * d + 1)), ((D.P i).map ι).IsPureOfWeight q i.1)
+    (hpure : ∀ (ι : K →+* ℂ) (i : Fin (2 * d + 1)), ((D.P i).map ι).IsPureOfWeight q i.val)
     {Z : PowerSeries ℚ} (hZ : PowerSeries.map (algebraMap ℚ K) Z = D.zeta)
     (hint : ∃ Z' : PowerSeries ℤ, PowerSeries.map (Int.castRingHom ℚ) Z' = Z)
     (ι : K →+* ℂ) (i : Fin (2 * d + 1)) :
-    ((D.P i).map ι).IsUniversallyPureOfWeight q i.1 := by
+    ((D.P i).map ι).IsUniversallyPureOfWeight q i.val := by
   obtain ⟨A₀, B₀, hA, hB, hAB, hfrac⟩ := D.exists_reduced_int_normalized_fraction hZ hint
   have hA' : (A₀.map (Int.castRingHom ℚ)).coeff 0 = 1 := by
     rw [Polynomial.coeff_map, hA, map_one]

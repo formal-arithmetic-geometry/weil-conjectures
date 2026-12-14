@@ -7,6 +7,7 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.SixFunctors.Etale.UpperLowerStar.TopologicalInvariance
+public import Mathlib.CategoryTheory.Functor.KanExtension.Preserves
 
 /-! # Module inverse image and underlying abelian sheaves
 

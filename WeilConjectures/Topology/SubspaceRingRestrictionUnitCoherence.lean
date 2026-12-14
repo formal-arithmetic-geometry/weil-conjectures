@@ -43,12 +43,12 @@ namespace TopCat.Sheaf
 
 /-- Inclusion of an arbitrary subspace. -/
 def subspaceInclusion {Z : TopCat.{u}} (E : Set Z) : TopCat.of E ⟶ Z :=
-  TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
 
 /-- Factor the subspace inclusion through an open neighbourhood. -/
 def subspaceToOpen {Z : TopCat.{u}} (E : Set Z) (V : Opens Z) (h : E ⊆ V) :
     TopCat.of E ⟶ TopCat.of V :=
-  TopCat.ofHom ⟨fun x ↦ ⟨x.1, h x.2⟩, continuous_subtype_val.subtype_mk _⟩
+  TopCat.ofHom ⟨fun x ↦ ⟨x.val, h x.property⟩, continuous_subtypeVal.subtype_mk _⟩
 
 section Coefficients
 
@@ -70,7 +70,7 @@ def subspaceSectionMap {Z : TopCat.{u}} (E : Set Z) (G : Z.Sheaf A)
     G.obj.obj (op V) ⟶ ((pullback A (subspaceInclusion E)).obj G).obj.obj (op ⊤) :=
   ((pullbackPushforwardAdjunction A (subspaceInclusion E)).unit.app G).hom.app (op V) ≫
     ((pullback A (subspaceInclusion E)).obj G).obj.map
-      (homOfLE (fun x _ ↦ h x.2)).op
+      (homOfLE (fun x _ ↦ h x.property)).op
 
 /-- The unit on an open of an open neighbourhood, evaluated on its preimage in the
 subspace. The last map only identifies the two descriptions of that open. -/
@@ -82,13 +82,13 @@ def subspaceOpenUnit {Z : TopCat.{u}} (E : Set Z) (G : Z.Sheaf A)
   ((pullbackPushforwardAdjunction A (subspaceInclusion E)).unit.app G).hom.app
       (op (V.isOpenEmbedding.functor.obj B)) ≫
     ((pullback A (subspaceInclusion E)).obj G).obj.map
-      (homOfLE (fun x hx ↦ ⟨⟨x.1, h x.2⟩, hx, rfl⟩)).op
+      (homOfLE (fun x hx ↦ ⟨⟨x.val, h x.property⟩, hx, rfl⟩)).op
 
 /-- Ordinary restriction on global sections to an open subspace, with the ambient
 image of its top open used by Mathlib's restriction functor. -/
 def openRestrictionGlobal {Z : TopCat.{u}} (G : Z.Sheaf A) (V : Opens Z) :
     G.obj.obj (op V) ⟶ ((V.isOpenEmbedding.sheafPullback A).obj G).obj.obj (op ⊤) :=
-  G.obj.map (homOfLE (fun _ ⟨y, _, heq⟩ ↦ heq ▸ y.2)).op
+  G.obj.map (homOfLE (fun _ ⟨y, _, heq⟩ ↦ heq ▸ y.property)).op
 
 private theorem sectionMap_naturality {Z : TopCat.{u}} (E : Set Z) (G : Z.Sheaf A)
     (W V : Opens Z) (hWV : W ≤ V) (hEW : E ⊆ W) :
@@ -121,7 +121,7 @@ private theorem open_unit {X Y : TopCat.{u}} (f : X ⟶ Y)
     (sheafifyMap (Opens.grothendieckTopology X)
       (hf.isOpenMap.pullbackIso.hom.app G.obj)).app _ ≫
     (isoSheafify (Opens.grothendieckTopology X)
-      (TopCat.Presheaf.isSheaf_of_isOpenEmbedding hf G.2)).inv.app _) = _
+      (TopCat.Presheaf.isSheaf_of_isOpenEmbedding hf G.property)).inv.app _) = _
   change ((pullbackPushforwardAdjunction A f).unit.app G).hom.app (op B) ≫
     ((pullbackIso A f).hom.app G).hom.app (op ((Opens.map f).obj B)) =
     ((Opens.map f).op.lanUnit.app G.obj).app (op B) ≫
@@ -264,7 +264,7 @@ private theorem restriction_coherence
     dsimp [openRestrictionGlobal, subspaceOpenUnit, subspaceSectionMap]
     have hn := ((pullbackPushforwardAdjunction A (subspaceInclusion E)).unit.app G).hom.naturality
       (show V.isOpenEmbedding.functor.obj ⊤ ⟶ V from
-        homOfLE (fun _ ⟨y, _, heq⟩ ↦ heq ▸ y.2)).op
+        homOfLE (fun _ ⟨y, _, heq⟩ ↦ heq ▸ y.property)).op
     dsimp at hn
     rw [← Category.assoc, hn, Category.assoc, ← Functor.map_comp]
     congr 1

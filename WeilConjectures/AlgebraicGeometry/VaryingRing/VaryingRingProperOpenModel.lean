@@ -164,22 +164,22 @@ universe v w
 structure ProperOpenInputs (A : Scheme.{u} → Prop) where
   obj : {X : Scheme.{u} // A X} → Type w
   [category (X : {X : Scheme.{u} // A X}) : Category.{v} (obj X)]
-  P (X Y : {X : Scheme.{u} // A X}) (p : X.1 ⟶ Y.1) [IsProper p] : obj X ⥤ obj Y
-  J (X Y : {X : Scheme.{u} // A X}) (j : X.1 ⟶ Y.1)
+  P (X Y : {X : Scheme.{u} // A X}) (p : X.val ⟶ Y.val) [IsProper p] : obj X ⥤ obj Y
+  J (X Y : {X : Scheme.{u} // A X}) (j : X.val ⟶ Y.val)
     [IsOpenImmersion j] [QuasiCompact j] : obj X ⥤ obj Y
-  pId (X : {X : Scheme.{u} // A X}) : P X X (𝟙 X.1) ≅ 𝟭 (obj X)
-  jId (X : {X : Scheme.{u} // A X}) : J X X (𝟙 X.1) ≅ 𝟭 (obj X)
+  pId (X : {X : Scheme.{u} // A X}) : P X X (𝟙 X.val) ≅ 𝟭 (obj X)
+  jId (X : {X : Scheme.{u} // A X}) : J X X (𝟙 X.val) ≅ 𝟭 (obj X)
   pComp (X Y Z : {X : Scheme.{u} // A X})
-    (f : X.1 ⟶ Y.1) (g : Y.1 ⟶ Z.1) (fg : X.1 ⟶ Z.1)
+    (f : X.val ⟶ Y.val) (g : Y.val ⟶ Z.val) (fg : X.val ⟶ Z.val)
     [IsProper f] [IsProper g] [IsProper fg] (_h : f ≫ g = fg) :
     P X Y f ⋙ P Y Z g ≅ P X Z fg
   jComp (X Y Z : {X : Scheme.{u} // A X})
-    (f : X.1 ⟶ Y.1) (g : Y.1 ⟶ Z.1) (fg : X.1 ⟶ Z.1)
+    (f : X.val ⟶ Y.val) (g : Y.val ⟶ Z.val) (fg : X.val ⟶ Z.val)
     [IsOpenImmersion f] [IsOpenImmersion g] [IsOpenImmersion fg]
     [QuasiCompact f] [QuasiCompact g] [QuasiCompact fg] (_h : f ≫ g = fg) :
     J X Y f ⋙ J Y Z g ≅ J X Z fg
   gamma (U V W Z : {X : Scheme.{u} // A X})
-    (k : U.1 ⟶ V.1) (r : U.1 ⟶ W.1) (p : V.1 ⟶ Z.1) (i : W.1 ⟶ Z.1)
+    (k : U.val ⟶ V.val) (r : U.val ⟶ W.val) (p : V.val ⟶ Z.val) (i : W.val ⟶ Z.val)
     [IsOpenImmersion k] [IsOpenImmersion i] [QuasiCompact k] [QuasiCompact i]
     [IsProper r] [IsProper p]
     (_h : k ≫ p = r ≫ i) : P U W r ⋙ J W Z i ≅ J U V k ⋙ P V Z p
@@ -190,8 +190,8 @@ attribute [instance] ProperOpenInputs.category
 structure ProperOpenEquations {A : Scheme.{u} → Prop}
     (D : ProperOpenInputs.{u, v, w} A) : Prop where
   pAssoc (X Y Z W : {X : Scheme.{u} // A X})
-    (f : X.1 ⟶ Y.1) (g : Y.1 ⟶ Z.1) (h : Z.1 ⟶ W.1)
-    (fg : X.1 ⟶ Z.1) (gh : Y.1 ⟶ W.1) (fgh : X.1 ⟶ W.1)
+    (f : X.val ⟶ Y.val) (g : Y.val ⟶ Z.val) (h : Z.val ⟶ W.val)
+    (fg : X.val ⟶ Z.val) (gh : Y.val ⟶ W.val) (fgh : X.val ⟶ W.val)
     [IsProper f] [IsProper g] [IsProper h]
     [IsProper fg] [IsProper gh] [IsProper fgh]
     (hfg : f ≫ g = fg) (hgh : g ≫ h = gh)
@@ -200,17 +200,17 @@ structure ProperOpenEquations {A : Scheme.{u} → Prop}
         (D.pComp X Z W fg h fgh hl).hom.app M =
       (D.pComp Y Z W g h gh hgh).hom.app ((D.P X Y f).obj M) ≫
         (D.pComp X Y W f gh fgh hr).hom.app M
-  pLeft (X Y : {X : Scheme.{u} // A X}) (f : X.1 ⟶ Y.1)
+  pLeft (X Y : {X : Scheme.{u} // A X}) (f : X.val ⟶ Y.val)
     [IsProper f] (M : D.obj X) :
-    (D.pComp X X Y (𝟙 X.1) f f (Category.id_comp f)).hom.app M =
+    (D.pComp X X Y (𝟙 X.val) f f (Category.id_comp f)).hom.app M =
       (D.P X Y f).map ((D.pId X).hom.app M)
-  pRight (X Y : {X : Scheme.{u} // A X}) (f : X.1 ⟶ Y.1)
+  pRight (X Y : {X : Scheme.{u} // A X}) (f : X.val ⟶ Y.val)
     [IsProper f] (M : D.obj X) :
-    (D.pComp X Y Y f (𝟙 Y.1) f (Category.comp_id f)).hom.app M =
+    (D.pComp X Y Y f (𝟙 Y.val) f (Category.comp_id f)).hom.app M =
       (D.pId Y).hom.app ((D.P X Y f).obj M)
   jAssoc (X Y Z W : {X : Scheme.{u} // A X})
-    (f : X.1 ⟶ Y.1) (g : Y.1 ⟶ Z.1) (h : Z.1 ⟶ W.1)
-    (fg : X.1 ⟶ Z.1) (gh : Y.1 ⟶ W.1) (fgh : X.1 ⟶ W.1)
+    (f : X.val ⟶ Y.val) (g : Y.val ⟶ Z.val) (h : Z.val ⟶ W.val)
+    (fg : X.val ⟶ Z.val) (gh : Y.val ⟶ W.val) (fgh : X.val ⟶ W.val)
     [IsOpenImmersion f] [IsOpenImmersion g] [IsOpenImmersion h]
     [QuasiCompact f] [QuasiCompact g] [QuasiCompact h]
     [IsOpenImmersion fg] [IsOpenImmersion gh] [IsOpenImmersion fgh]
@@ -221,17 +221,17 @@ structure ProperOpenEquations {A : Scheme.{u} → Prop}
         (D.jComp X Z W fg h fgh hl).hom.app M =
       (D.jComp Y Z W g h gh hgh).hom.app ((D.J X Y f).obj M) ≫
         (D.jComp X Y W f gh fgh hr).hom.app M
-  jLeft (X Y : {X : Scheme.{u} // A X}) (f : X.1 ⟶ Y.1)
+  jLeft (X Y : {X : Scheme.{u} // A X}) (f : X.val ⟶ Y.val)
     [IsOpenImmersion f] [QuasiCompact f] (M : D.obj X) :
-    (D.jComp X X Y (𝟙 X.1) f f (Category.id_comp f)).hom.app M =
+    (D.jComp X X Y (𝟙 X.val) f f (Category.id_comp f)).hom.app M =
       (D.J X Y f).map ((D.jId X).hom.app M)
-  jRight (X Y : {X : Scheme.{u} // A X}) (f : X.1 ⟶ Y.1)
+  jRight (X Y : {X : Scheme.{u} // A X}) (f : X.val ⟶ Y.val)
     [IsOpenImmersion f] [QuasiCompact f] (M : D.obj X) :
-    (D.jComp X Y Y f (𝟙 Y.1) f (Category.comp_id f)).hom.app M =
+    (D.jComp X Y Y f (𝟙 Y.val) f (Category.comp_id f)).hom.app M =
       (D.jId Y).hom.app ((D.J X Y f).obj M)
   vertical (U V W Z E F : {X : Scheme.{u} // A X})
-    (k : U.1 ⟶ V.1) (i : W.1 ⟶ Z.1) (j : E.1 ⟶ F.1)
-    (r₁ : U.1 ⟶ W.1) (r₂ : W.1 ⟶ E.1) (p₁ : V.1 ⟶ Z.1) (p₂ : Z.1 ⟶ F.1)
+    (k : U.val ⟶ V.val) (i : W.val ⟶ Z.val) (j : E.val ⟶ F.val)
+    (r₁ : U.val ⟶ W.val) (r₂ : W.val ⟶ E.val) (p₁ : V.val ⟶ Z.val) (p₂ : Z.val ⟶ F.val)
     [IsOpenImmersion k] [IsOpenImmersion i] [IsOpenImmersion j]
     [QuasiCompact k] [QuasiCompact i] [QuasiCompact j]
     [IsProper r₁] [IsProper r₂] [IsProper p₁] [IsProper p₂]
@@ -243,8 +243,8 @@ structure ProperOpenEquations {A : Scheme.{u} → Prop}
       (D.gamma W Z E F i r₂ p₂ j h₂).hom.app ((D.P U W r₁).obj M) ≫
         (D.P Z F p₂).map ((D.gamma U V W Z k r₁ p₁ i h₁).hom.app M)
   horizontal (U V E W Z F : {X : Scheme.{u} // A X})
-    (k : U.1 ⟶ V.1) (l : V.1 ⟶ E.1) (i : W.1 ⟶ Z.1) (j : Z.1 ⟶ F.1)
-    (r : U.1 ⟶ W.1) (p : V.1 ⟶ Z.1) (q : E.1 ⟶ F.1)
+    (k : U.val ⟶ V.val) (l : V.val ⟶ E.val) (i : W.val ⟶ Z.val) (j : Z.val ⟶ F.val)
+    (r : U.val ⟶ W.val) (p : V.val ⟶ Z.val) (q : E.val ⟶ F.val)
     [IsOpenImmersion k] [IsOpenImmersion l] [IsOpenImmersion i] [IsOpenImmersion j]
     [QuasiCompact k] [QuasiCompact l] [QuasiCompact i] [QuasiCompact j]
     [IsProper r] [IsProper p] [IsProper q]
@@ -255,14 +255,14 @@ structure ProperOpenEquations {A : Scheme.{u} → Prop}
         (D.P E F q).map ((D.jComp U V E k l (k ≫ l) rfl).inv.app M) =
       (D.J Z F j).map ((D.gamma U V W Z k r p i h₁).hom.app M) ≫
         (D.gamma V E Z F l p q j h₂).hom.app ((D.J U V k).obj M)
-  verticalIdentity (U V : {X : Scheme.{u} // A X}) (j : U.1 ⟶ V.1)
-    [IsOpenImmersion j] [QuasiCompact j] (h : j ≫ 𝟙 V.1 = 𝟙 U.1 ≫ j) (M : D.obj U) :
-    (D.gamma U V U V j (𝟙 U.1) (𝟙 V.1) j h).hom.app M ≫
+  verticalIdentity (U V : {X : Scheme.{u} // A X}) (j : U.val ⟶ V.val)
+    [IsOpenImmersion j] [QuasiCompact j] (h : j ≫ 𝟙 V.val = 𝟙 U.val ≫ j) (M : D.obj U) :
+    (D.gamma U V U V j (𝟙 U.val) (𝟙 V.val) j h).hom.app M ≫
         (D.pId V).hom.app ((D.J U V j).obj M) =
       (D.J U V j).map ((D.pId U).hom.app M)
-  horizontalIdentity (U V : {X : Scheme.{u} // A X}) (p : U.1 ⟶ V.1)
-    [IsProper p] (h : (𝟙 U.1) ≫ p = p ≫ 𝟙 V.1) (M : D.obj U) :
-    (D.gamma U U V V (𝟙 U.1) p p (𝟙 V.1) h).hom.app M ≫
+  horizontalIdentity (U V : {X : Scheme.{u} // A X}) (p : U.val ⟶ V.val)
+    [IsProper p] (h : (𝟙 U.val) ≫ p = p ≫ 𝟙 V.val) (M : D.obj U) :
+    (D.gamma U U V V (𝟙 U.val) p p (𝟙 V.val) h).hom.app M ≫
         (D.P U V p).map ((D.jId U).hom.app M) =
       (D.jId V).hom.app ((D.P U V p).obj M)
 

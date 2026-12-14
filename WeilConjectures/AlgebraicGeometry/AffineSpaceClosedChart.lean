@@ -40,7 +40,7 @@ theorem exists_isClosedImmersion_affineSpace_of_isAffine {U V : Scheme.{u}} [IsA
     ext x
     constructor
     · rintro ⟨i, rfl⟩
-      exact (s.equivFin.symm i.down).2
+      exact (s.equivFin.symm i.down).property
     · intro hx
       exact ⟨⟨s.equivFin ⟨x, hx⟩⟩, by simp [v]⟩
   rw [hrange]

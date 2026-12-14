@@ -154,6 +154,90 @@ private theorem homEquivCast
   subst Y'
   simp
 
+private theorem ringSheafOps_eq_of_sections
+    {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
+    (F : Sheaf J CommRingCat.{u} ⥤ CommRingObjCat (Sheaf J (Type u)))
+    (hF : F ⋙ CommRingObjCat.forget _ = sheafCompose J (forget CommRingCat.{u}))
+    (ops : ∀ (A : Sheaf J CommRingCat.{u}) (U : Cᵒᵖ),
+        (∀ a b : (F.obj A).X.obj.obj U,
+          ((eqToIso hF).hom.app A).hom.app U ((AddMonObj.add (X := (F.obj A).X)).hom.app U (a, b)) =
+            (show A.obj.obj U from ((eqToIso hF).hom.app A).hom.app U a) +
+              (show A.obj.obj U from ((eqToIso hF).hom.app A).hom.app U b)) ∧
+        (∀ t : (𝟙_ (Sheaf J (Type u))).obj.obj U,
+          ((eqToIso hF).hom.app A).hom.app U ((AddMonObj.zero (X := (F.obj A).X)).hom.app U t) =
+            (0 : A.obj.obj U)) ∧
+        (∀ a : (F.obj A).X.obj.obj U,
+          ((eqToIso hF).hom.app A).hom.app U ((AddGrpObj.neg (X := (F.obj A).X)).hom.app U a) =
+            -(show A.obj.obj U from ((eqToIso hF).hom.app A).hom.app U a)) ∧
+        (∀ a b : (F.obj A).X.obj.obj U,
+          ((eqToIso hF).hom.app A).hom.app U ((MonObj.mul (X := (F.obj A).X)).hom.app U (a, b)) =
+            (show A.obj.obj U from ((eqToIso hF).hom.app A).hom.app U a) *
+              (show A.obj.obj U from ((eqToIso hF).hom.app A).hom.app U b)) ∧
+        (∀ t : (𝟙_ (Sheaf J (Type u))).obj.obj U,
+          ((eqToIso hF).hom.app A).hom.app U ((MonObj.one (X := (F.obj A).X)).hom.app U t) =
+            (1 : A.obj.obj U)))
+    (R : Sheaf J CommRingCat.{u}) :
+    AddMonObj.add (X := (F.obj R).X) ≫ (eqToIso hF).hom.app R =
+        ((eqToIso hF).hom.app R ⊗ₘ (eqToIso hF).hom.app R) ≫ ringSheafAdd R ∧
+      MonObj.mul (X := (F.obj R).X) ≫ (eqToIso hF).hom.app R =
+        ((eqToIso hF).hom.app R ⊗ₘ (eqToIso hF).hom.app R) ≫ ringSheafMul R ∧
+      AddMonObj.zero (X := (F.obj R).X) ≫ (eqToIso hF).hom.app R = ringSheafZero R ∧
+      MonObj.one (X := (F.obj R).X) ≫ (eqToIso hF).hom.app R = ringSheafOne R := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · ext U x
+    exact (ops R U).1 x.1 x.2
+  · ext U x
+    exact (ops R U).2.2.2.1 x.1 x.2
+  · ext U x
+    exact (ops R U).2.1 x
+  · ext U x
+    exact (ops R U).2.2.2.2 x
+
+private theorem ringSheafOps_eq_of_inverse
+    {C : Type u} [Category.{u} C] {K : GrothendieckTopology C}
+    (FK : Sheaf K CommRingCat.{u} ⥤ CommRingObjCat (Sheaf K (Type u)))
+    (GK : CommRingObjCat (Sheaf K (Type u)) ⥤ Sheaf K CommRingCat.{u})
+    (hFK : FK ⋙ CommRingObjCat.forget _ = sheafCompose K (forget CommRingCat.{u}))
+    (hGK : GK ⋙ sheafCompose K (forget CommRingCat.{u}) = CommRingObjCat.forget _)
+    (hGKFK : GK ⋙ FK = 𝟭 (CommRingObjCat (Sheaf K (Type u))))
+    (opsK : ∀ R : Sheaf K CommRingCat.{u},
+      AddMonObj.add (X := (FK.obj R).X) ≫ (eqToIso hFK).hom.app R =
+          ((eqToIso hFK).hom.app R ⊗ₘ (eqToIso hFK).hom.app R) ≫ ringSheafAdd R ∧
+        MonObj.mul (X := (FK.obj R).X) ≫ (eqToIso hFK).hom.app R =
+          ((eqToIso hFK).hom.app R ⊗ₘ (eqToIso hFK).hom.app R) ≫ ringSheafMul R ∧
+        AddMonObj.zero (X := (FK.obj R).X) ≫ (eqToIso hFK).hom.app R = ringSheafZero R ∧
+        MonObj.one (X := (FK.obj R).X) ≫ (eqToIso hFK).hom.app R = ringSheafOne R)
+    (X : CommRingObjCat (Sheaf K (Type u))) :
+    ringSheafAdd (GK.obj X) ≫ (eqToIso hGK).hom.app X =
+        ((eqToIso hGK).hom.app X ⊗ₘ (eqToIso hGK).hom.app X) ≫
+          AddMonObj.add (X := X.X) ∧
+      ringSheafMul (GK.obj X) ≫ (eqToIso hGK).hom.app X =
+        ((eqToIso hGK).hom.app X ⊗ₘ (eqToIso hGK).hom.app X) ≫
+          MonObj.mul (X := X.X) ∧
+      ringSheafZero (GK.obj X) ≫ (eqToIso hGK).hom.app X = AddMonObj.zero (X := X.X) ∧
+      ringSheafOne (GK.obj X) ≫ (eqToIso hGK).hom.app X = MonObj.one (X := X.X) := by
+  have hc : (eqToIso hFK).hom.app (GK.obj X) ≫ (eqToIso hGK).hom.app X =
+      eqToHom (congrArg CommRingObjCat.X (Functor.congr_obj hGKFK X)) := by
+    simp only [eqToIso.hom, eqToHom_app, eqToHom_trans]
+  obtain ⟨addK, mulK, zeroK, oneK⟩ := opsK (GK.obj X)
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · apply (cancel_epi ((eqToIso hFK).hom.app (GK.obj X) ⊗ₘ
+      (eqToIso hFK).hom.app (GK.obj X))).1
+    rw [← Category.assoc, ← addK, Category.assoc, hc]
+    rw [← Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom, hc]
+    exact ringBinary_cast (fun Y ↦ AddMonObj.add (X := Y.X))
+      (Functor.congr_obj hGKFK X)
+  · apply (cancel_epi ((eqToIso hFK).hom.app (GK.obj X) ⊗ₘ
+      (eqToIso hFK).hom.app (GK.obj X))).1
+    rw [← Category.assoc, ← mulK, Category.assoc, hc]
+    rw [← Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom, hc]
+    exact ringBinary_cast (fun Y ↦ MonObj.mul (X := Y.X))
+      (Functor.congr_obj hGKFK X)
+  · rw [← zeroK, Category.assoc, hc]
+    exact ringConstant_cast (fun Y ↦ AddMonObj.zero (X := Y.X)) (Functor.congr_obj hGKFK X)
+  · rw [← oneK, Category.assoc, hc]
+    exact ringConstant_cast (fun Y ↦ MonObj.one (X := Y.X)) (Functor.congr_obj hGKFK X)
+
 /-- A finite-limit-preserving left adjoint on set sheaves lifts to commutative ring
 sheaves, naturally on underlying sheaves and compatibly with operations and adjunction.
 Source: Stacks Project, Sites, Tag 00YV, discussion before the proposition and proof
@@ -220,92 +304,9 @@ theorem inverseImage_ring_functor
     rw [Functor.assoc, hGJ, Functor.assoc, hRF, ← Functor.assoc, hFK]
   let e := (eqToIso he).symm
   let v := eqToIso hv
-  have addJ (R : Sheaf J CommRingCat.{u}) :
-      AddMonObj.add (X := (FJ.obj R).X) ≫ (eqToIso hFJ).hom.app R =
-        ((eqToIso hFJ).hom.app R ⊗ₘ (eqToIso hFJ).hom.app R) ≫ ringSheafAdd R := by
-    ext U x
-    exact (opsJ R U).1 x.1 x.2
-  have addK (R : Sheaf K CommRingCat.{u}) :
-      AddMonObj.add (X := (FK.obj R).X) ≫ (eqToIso hFK).hom.app R =
-        ((eqToIso hFK).hom.app R ⊗ₘ (eqToIso hFK).hom.app R) ≫ ringSheafAdd R := by
-    ext U x
-    exact (opsK R U).1 x.1 x.2
-  have mulJ (R : Sheaf J CommRingCat.{u}) :
-      MonObj.mul (X := (FJ.obj R).X) ≫ (eqToIso hFJ).hom.app R =
-        ((eqToIso hFJ).hom.app R ⊗ₘ (eqToIso hFJ).hom.app R) ≫
-          ringSheafMul R := by
-    ext U x
-    exact (opsJ R U).2.2.2.1 x.1 x.2
-  have mulK (R : Sheaf K CommRingCat.{u}) :
-      MonObj.mul (X := (FK.obj R).X) ≫ (eqToIso hFK).hom.app R =
-        ((eqToIso hFK).hom.app R ⊗ₘ (eqToIso hFK).hom.app R) ≫
-          ringSheafMul R := by
-    ext U x
-    exact (opsK R U).2.2.2.1 x.1 x.2
-  have zeroJ (R : Sheaf J CommRingCat.{u}) :
-      AddMonObj.zero (X := (FJ.obj R).X) ≫ (eqToIso hFJ).hom.app R =
-        ringSheafZero R := by
-    ext U x
-    exact (opsJ R U).2.1 x
-  have zeroK (R : Sheaf K CommRingCat.{u}) :
-      AddMonObj.zero (X := (FK.obj R).X) ≫ (eqToIso hFK).hom.app R =
-        ringSheafZero R := by
-    ext U x
-    exact (opsK R U).2.1 x
-  have oneJ (R : Sheaf J CommRingCat.{u}) :
-      MonObj.one (X := (FJ.obj R).X) ≫ (eqToIso hFJ).hom.app R =
-        ringSheafOne R := by
-    ext U x
-    exact (opsJ R U).2.2.2.2 x
-  have oneK (R : Sheaf K CommRingCat.{u}) :
-      MonObj.one (X := (FK.obj R).X) ≫ (eqToIso hFK).hom.app R =
-        ringSheafOne R := by
-    ext U x
-    exact (opsK R U).2.2.2.2 x
-  have addGK (X : CommRingObjCat (Sheaf K (Type u))) :
-      ringSheafAdd (GK.obj X) ≫ (eqToIso hGK).hom.app X =
-        ((eqToIso hGK).hom.app X ⊗ₘ (eqToIso hGK).hom.app X) ≫
-          AddMonObj.add (X := X.X) := by
-    apply (cancel_epi ((eqToIso hFK).hom.app (GK.obj X) ⊗ₘ
-      (eqToIso hFK).hom.app (GK.obj X))).1
-    rw [← Category.assoc, ← addK, Category.assoc]
-    have hc : (eqToIso hFK).hom.app (GK.obj X) ≫ (eqToIso hGK).hom.app X =
-        eqToHom (congrArg CommRingObjCat.X (Functor.congr_obj hGKFK X)) := by
-      simp only [eqToIso.hom, eqToHom_app, eqToHom_trans]
-    rw [hc]
-    rw [← Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom, hc]
-    exact ringBinary_cast (fun Y ↦ AddMonObj.add (X := Y.X))
-      (Functor.congr_obj hGKFK X)
-  have mulGK (X : CommRingObjCat (Sheaf K (Type u))) :
-      ringSheafMul (GK.obj X) ≫ (eqToIso hGK).hom.app X =
-        ((eqToIso hGK).hom.app X ⊗ₘ (eqToIso hGK).hom.app X) ≫
-          MonObj.mul (X := X.X) := by
-    apply (cancel_epi ((eqToIso hFK).hom.app (GK.obj X) ⊗ₘ
-      (eqToIso hFK).hom.app (GK.obj X))).1
-    rw [← Category.assoc, ← mulK, Category.assoc]
-    have hc : (eqToIso hFK).hom.app (GK.obj X) ≫ (eqToIso hGK).hom.app X =
-        eqToHom (congrArg CommRingObjCat.X (Functor.congr_obj hGKFK X)) := by
-      simp only [eqToIso.hom, eqToHom_app, eqToHom_trans]
-    rw [hc]
-    rw [← Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom, hc]
-    exact ringBinary_cast (fun Y ↦ MonObj.mul (X := Y.X))
-      (Functor.congr_obj hGKFK X)
-  have zeroGK (X : CommRingObjCat (Sheaf K (Type u))) :
-      ringSheafZero (GK.obj X) ≫ (eqToIso hGK).hom.app X =
-        AddMonObj.zero (X := X.X) := by
-    have hc : (eqToIso hFK).hom.app (GK.obj X) ≫ (eqToIso hGK).hom.app X =
-        eqToHom (congrArg CommRingObjCat.X (Functor.congr_obj hGKFK X)) := by
-      simp only [eqToIso.hom, eqToHom_app, eqToHom_trans]
-    rw [← zeroK, Category.assoc, hc]
-    exact ringConstant_cast (fun Y ↦ AddMonObj.zero (X := Y.X)) (Functor.congr_obj hGKFK X)
-  have oneGK (X : CommRingObjCat (Sheaf K (Type u))) :
-      ringSheafOne (GK.obj X) ≫ (eqToIso hGK).hom.app X =
-        MonObj.one (X := X.X) := by
-    have hc : (eqToIso hFK).hom.app (GK.obj X) ≫ (eqToIso hGK).hom.app X =
-        eqToHom (congrArg CommRingObjCat.X (Functor.congr_obj hGKFK X)) := by
-      simp only [eqToIso.hom, eqToHom_app, eqToHom_trans]
-    rw [← oneK, Category.assoc, hc]
-    exact ringConstant_cast (fun Y ↦ MonObj.one (X := Y.X)) (Functor.congr_obj hGKFK X)
+  have opsJ' := ringSheafOps_eq_of_sections FJ hFJ opsJ
+  have opsGK := ringSheafOps_eq_of_inverse FK GK hFK hGK hGKFK
+    (ringSheafOps_eq_of_sections FK hFK opsK)
   refine ⟨rings, Vrings, ar, e, v, ?_, ?_⟩
   · intro R
     have hc : (FJ.obj R).X = (sheafCompose J (forget CommRingCat.{u})).obj R :=
@@ -323,33 +324,33 @@ theorem inverseImage_ring_functor
         (AddMonObj.add (X := (FJ.obj R).X))
         (AddMonObj.add (X := (LF.obj (FJ.obj R)).X))
         (ringSheafAdd (rings.obj R))
-      · simpa only [eqToIso.hom, eqToHom_app] using addJ R
+      · simpa only [eqToIso.hom, eqToHom_app] using (opsJ' R).1
       · simpa only [rings, Functor.comp_obj, eqToIso.hom, eqToHom_app] using
-          addGK (LF.obj (FJ.obj R))
+          (opsGK (LF.obj (FJ.obj R))).1
       · simpa only [eqToIso.hom, eqToHom_app] using (hops (FJ.obj R)).1
     · apply binaryTransport L hc hd hr he' (ringSheafMul R)
         (MonObj.mul (X := (FJ.obj R).X))
         (MonObj.mul (X := (LF.obj (FJ.obj R)).X))
         (ringSheafMul (rings.obj R))
-      · simpa only [eqToIso.hom, eqToHom_app] using mulJ R
+      · simpa only [eqToIso.hom, eqToHom_app] using (opsJ' R).2.1
       · simpa only [rings, Functor.comp_obj, eqToIso.hom, eqToHom_app] using
-          mulGK (LF.obj (FJ.obj R))
+          (opsGK (LF.obj (FJ.obj R))).2.1
       · simpa only [eqToIso.hom, eqToHom_app] using (hops (FJ.obj R)).2.2.2.1
     · apply constantTransport L hc hd hr he' (ringSheafZero R)
         (AddMonObj.zero (X := (FJ.obj R).X))
         (AddMonObj.zero (X := (LF.obj (FJ.obj R)).X))
         (ringSheafZero (rings.obj R))
-      · simpa only [eqToIso.hom, eqToHom_app] using zeroJ R
+      · simpa only [eqToIso.hom, eqToHom_app] using (opsJ' R).2.2.1
       · simpa only [rings, Functor.comp_obj, eqToIso.hom, eqToHom_app] using
-          zeroGK (LF.obj (FJ.obj R))
+          (opsGK (LF.obj (FJ.obj R))).2.2.1
       · simpa only [eqToIso.hom, eqToHom_app] using (hops (FJ.obj R)).2.1
     · apply constantTransport L hc hd hr he' (ringSheafOne R)
         (MonObj.one (X := (FJ.obj R).X))
         (MonObj.one (X := (LF.obj (FJ.obj R)).X))
         (ringSheafOne (rings.obj R))
-      · simpa only [eqToIso.hom, eqToHom_app] using oneJ R
+      · simpa only [eqToIso.hom, eqToHom_app] using (opsJ' R).2.2.2
       · simpa only [rings, Functor.comp_obj, eqToIso.hom, eqToHom_app] using
-          oneGK (LF.obj (FJ.obj R))
+          (opsGK (LF.obj (FJ.obj R))).2.2.2
       · simpa only [eqToIso.hom, eqToHom_app] using (hops (FJ.obj R)).2.2.2.2
   · intro R S f
     let g : LF.obj (FJ.obj R) ⟶ FK.obj S :=

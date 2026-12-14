@@ -52,7 +52,7 @@ private theorem h0_equations {t : ℕ} (φ : R →+* S) (f : Fin t → R)
   simp only [Submodule.mem_inf, Submodule.mem_iInf, LinearMap.mem_ker,
     LinearMap.sub_apply, sub_eq_zero, LinearMap.comp_apply,
     LinearMap.fst_apply, LinearMap.snd_apply, LinearMap.proj_apply,
-    LocalizedModule.mkLinearMap_apply, LinearEquiv.coe_coe] at hh
+    LocalizedModule.mkLinearMap_apply, LinearEquiv.coe_toLinearMap] at hh
   exact hh
 
 /-- A compatible section with zero `i` coordinate is killed by a power of `f i`. -/

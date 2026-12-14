@@ -103,7 +103,7 @@ theorem exists_etaleHypercohomology_supported_ce_filtered_totals :
                     (((D X K).H n).antitone_step (Int.le_add_one (le_refl q))))
                   (Subobject.ofLE (((D Y L).H n).step (q + 1)) (((D Y L).H n).step q)
                     (((D Y L).H n).antitone_step (Int.le_add_one (le_refl q))))
-                  (t (q + 1)) (t q) (hc q)) := by
+                  (t (q + 1)) (t q) (hc q).symm) := by
   obtain ⟨D, M, e, hE, hLift, hSupport⟩ := exists_etaleCE_supported_first_page_lifts
   obtain ⟨eBounds, hStable⟩ := exists_etaleCE_stationary_comparisons_at_bounds D e
   have bounds (X : Scheme.{u})

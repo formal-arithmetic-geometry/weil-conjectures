@@ -48,16 +48,16 @@ private theorem koszulJoinTensor_isZero_of_pos
   apply Functor.isZero
   intro z
   dsimp [X, p]
-  by_cases hp : 0 < z.as.1.1
-  · exact (MonoidalCategory.tensorRight (L.X z.as.1.2)).map_isZero
-      (completedKoszulPower_isZero_of_pos 1 (fun _ ↦ a 0) m z.as.1.1 hp)
-  · have hq : 0 < z.as.1.2 := by
-      have hz := z.as.2
-      change p z.as.1 = i at hz
+  by_cases hp : 0 < z.as.val.1
+  · exact (MonoidalCategory.tensorRight (L.X z.as.val.2)).map_isZero
+      (completedKoszulPower_isZero_of_pos 1 (fun _ ↦ a 0) m z.as.val.1 hp)
+  · have hq : 0 < z.as.val.2 := by
+      have hz := z.as.property
+      change p z.as.val = i at hz
       dsimp [p] at hz
       omega
-    exact (MonoidalCategory.tensorLeft (K.X z.as.1.1)).map_isZero
-      (completedKoszulPower_isZero_of_pos r (fun j ↦ a j.succ) m z.as.1.2 hq)
+    exact (MonoidalCategory.tensorLeft (K.X z.as.val.1)).map_isZero
+      (completedKoszulPower_isZero_of_pos r (fun j ↦ a j.succ) m z.as.val.2 hq)
 
 /-- In positive cochain degree both the total tensor term and the target term
 are zero, hence the graded join map is bijective. -/

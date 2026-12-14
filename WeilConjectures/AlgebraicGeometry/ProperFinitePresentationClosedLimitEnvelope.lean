@@ -50,7 +50,7 @@ theorem exists_proper_finitePresentation_closedImmersion_envelope
   let D := I.fgSubDiagram
   let c := I.fgSubCone
   let q : D ⟶ (Functor.const (I.FGSub)ᵒᵖ).obj Y :=
-    { app := fun a ↦ a.unop.1.subschemeι
+    { app := fun a ↦ a.unop.val.subschemeι
       naturality := fun a b t ↦ by simp [D] }
   have hq (a : (I.FGSub)ᵒᵖ) : c.π.app a ≫ q.app a = I.subschemeι := by
     simp [c, q]

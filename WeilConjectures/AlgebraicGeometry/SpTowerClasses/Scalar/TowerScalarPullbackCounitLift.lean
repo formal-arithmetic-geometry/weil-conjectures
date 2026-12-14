@@ -63,7 +63,7 @@ private theorem scalar_counit_shift {T : Scheme.{u}} (c : Chern l E T) :
     simp only [Adjunction.homEquiv_unit]
     rw [← hm]
     simp only [β, Category.assoc, Iso.inv_hom_id_app]
-    exact hn.symm
+    exact (Category.comp_id _).trans hn.symm
   have heq : τ = m.ε := by
     ext P₀
     obtain ⟨P, f, hp, _, hq, _⟩ :=

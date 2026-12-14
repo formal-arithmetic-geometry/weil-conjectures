@@ -96,8 +96,8 @@ private theorem restriction_isIso {S : Scheme.{u}}
   let n := (equivSmallModel.{u}
     (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj i
   change y ≫ (strictLocalNeighbourhoodSection s i).left ≫
-    pullback.fst ((Scheme.AffineEtale.Spec S).obj n.1).hom
-      (Scheme.strictHenselizationStructuralMap s) = n.2.left
+    pullback.fst ((Scheme.AffineEtale.Spec S).obj n.obj).hom
+      (Scheme.strictHenselizationStructuralMap s) = n.val.left
   dsimp only [n]
   simp only [strictLocalNeighbourhoodSection,
     MorphismProperty.Over.homMk, Over.homMk, CostructuredArrow.homMk]
@@ -144,7 +144,7 @@ private theorem cone_restriction_naturality
   apply hd.hom_ext
   intro j
   change (Scheme.pointSmallEtale s).toPresheafFiber
-      (N.obj j.unop).1 (N.obj j.unop).2 F.obj ≫ _ = _
+      (N.obj j.unop).obj (N.obj j.unop).val F.obj ≫ _ = _
   erw [← Category.assoc,
     (Scheme.pointSmallEtale s).toPresheafFiber_naturality a.hom, Category.assoc]
   erw [hrG j.unop]
@@ -152,7 +152,7 @@ private theorem cone_restriction_naturality
   conv_rhs => erw [← Category.assoc, hrF']
   dsimp only [PointedEtaleSectionCone.restriction]
   have hu := (upperStarLowerStarAdjunction AddCommGrpCat.{u + 1} g).unit.naturality a
-  have he := congrArg (fun b ↦ b.hom.app (Opposite.op (N.obj j.unop).1)) hu
+  have he := congrArg (fun b ↦ b.hom.app (Opposite.op (N.obj j.unop).obj)) hu
   dsimp only [Functor.id_map, ObjectProperty.FullSubcategory.comp_hom,
     NatTrans.comp_app] at he
   have hn := ((upperStar AddCommGrpCat.{u + 1} g).map a).hom.naturality

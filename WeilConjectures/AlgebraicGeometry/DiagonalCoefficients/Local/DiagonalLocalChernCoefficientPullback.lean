@@ -24,8 +24,7 @@ namespace AlgebraicGeometry.ProEtale.DiagonalCoefficients
 open DiagonalTrace SpTowerClasses
 attribute [local instance] comp_preservesFiniteLimits comp_preservesFiniteColimits
 attribute [local irreducible] Functor.mapDerivedCategory
-attribute [local implicit_reducible] spCoefficientCommRings SpTowerShriek.tau
-  Functor.ofOpSequence Functor.ofSequence
+attribute [local implicit_reducible] spCoefficientCommRings SpTowerShriek.tau Functor.ofOpSequence
 
 private theorem single_tower_eq (l : ℕ) [Fact l.Prime] (X : Scheme.{u}) (n : ℤ) :
     DerivedCategory.singleFunctor (SpTowerShriek.S l (ULift.{u} (Padic l)) X) n =

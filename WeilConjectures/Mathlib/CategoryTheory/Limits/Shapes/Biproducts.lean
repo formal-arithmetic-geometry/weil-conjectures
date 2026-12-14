@@ -60,7 +60,7 @@ noncomputable def piIsoBiproductOfIsZero [HasProduct f] (hf : ∀ b ∉ s, IsZer
     · exact (hf b h).eq_of_tgt _ _
   inv_hom_id := by
     refine biproduct.hom_ext _ _ fun b ↦ ?_
-    simp [b.2]
+    simp [b.property]
 
 /-- A coproduct whose summands vanish outside a finite set `s` is the biproduct of the summands
 indexed by `s`. -/
@@ -77,7 +77,7 @@ noncomputable def sigmaIsoBiproductOfIsZero [HasCoproduct f] (hf : ∀ b ∉ s, 
     · exact (hf b h).eq_of_src _ _
   inv_hom_id := by
     refine biproduct.hom_ext' _ _ fun b ↦ ?_
-    simp [b.2]
+    simp [b.property]
 
 end FiniteSupport
 

@@ -71,7 +71,7 @@ private theorem finiteCech_isZero (X : Scheme.{u}) {I : Type u}
   obtain ⟨A, e, r, _, _, hr⟩ := alternatingCechComputes X U hU F (openCechProducts X U)
   have hempty : IsEmpty {t : Fin (p + 1) → I // StrictMono t} := ⟨by
     intro t
-    have hcard := Fintype.card_le_of_injective t.1 t.2.injective
+    have hcard := Fintype.card_le_of_injective t.val t.property.injective
     simp only [Fintype.card_fin] at hcard
     omega⟩
   have hterm : IsZero (A.X p) := by
@@ -98,10 +98,10 @@ theorem exists_quasicoherent_cohomology_bound (k : Type u) [Field k]
   let I := s
   let : Fintype I := hs.fintype
   let : LinearOrder I := LinearOrder.lift' (Fintype.equivFin I) (Fintype.equivFin I).injective
-  let U : I → X.Opens := fun i ↦ i.1.1
+  let U : I → X.Opens := fun i ↦ i.val.val
   have hU : iSup U = ⊤ := by
     simpa only [U, I, iSup_subtype] using hcover.symm
-  have hAff : ∀ i, IsAffineOpen (U i) := fun i ↦ i.1.2
+  have hAff : ∀ i, IsAffineOpen (U i) := fun i ↦ i.val.property
   have hinf : ∀ (V W : X.Opens), IsAffineOpen V → IsAffineOpen W →
       IsAffineOpen (V ⊓ W) := by
     intro V W hV hW

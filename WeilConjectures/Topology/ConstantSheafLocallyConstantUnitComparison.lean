@@ -37,13 +37,13 @@ theorem constantSheaf_locallyConstant_unit_comparison
     (A : Type v) [AddCommGroup A] :
     ∃ e : ∀ U : Opens X,
       AddEquiv (((constantSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{v}).obj
-        (AddCommGrpCat.of A)).1.obj (op U)) (LocallyConstant U A),
+        (AddCommGrpCat.of A)).obj.obj (op U)) (LocallyConstant U A),
       (∀ (U V : Opens X) (hVU : V ≤ U) (s :
         ((constantSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{v}).obj
-          (AddCommGrpCat.of A)).1.obj (op U)) (x : V),
+          (AddCommGrpCat.of A)).obj.obj (op U)) (x : V),
         e V (((constantSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{v}).obj
-          (AddCommGrpCat.of A)).1.map (homOfLE hVU).op s) x =
-            e U s ⟨x.1, hVU x.2⟩) ∧
+          (AddCommGrpCat.of A)).obj.map (homOfLE hVU).op s) x =
+            e U s ⟨x.val, hVU x.property⟩) ∧
       (∀ (U : Opens X) (a : A) (x : U),
         e U ((toSheafify (Opens.grothendieckTopology X)
           ((Functor.const (Opens X)ᵒᵖ).obj (AddCommGrpCat.of A))).app (op U) a) x = a) := by
@@ -55,7 +55,7 @@ theorem constantSheaf_locallyConstant_unit_comparison
   have hloc := constantSheaf_unit_localSurj X A
   have hinj := unit_inj X A
   change (∀ (U : Opens X) (s : F.obj.obj (op U)) (x : U),
-    ∃ (V : Opens X) (hVU : V ≤ U), x.1 ∈ V ∧
+    ∃ (V : Opens X) (hVU : V ≤ U), x.val ∈ V ∧
       ∃ a : A, η.app (op V) a = F.obj.map (homOfLE hVU).op s) at hloc
   change (∀ (U : Opens X) (_x : U), Function.Injective (η.app (op U))) at hinj
   have hη (U V : Opens X) (hVU : V ≤ U) (a : A) :
@@ -68,7 +68,7 @@ theorem constantSheaf_locallyConstant_unit_comparison
     rw [← ConcreteCategory.comp_apply, ← F.obj.map_comp]
     rfl
   have hex (U : Opens X) (s : F.obj.obj (op U)) (x : U) :
-      ∃ a : A, ∃ (V : Opens X) (hVU : V ≤ U), x.1 ∈ V ∧
+      ∃ a : A, ∃ (V : Opens X) (hVU : V ≤ U), x.val ∈ V ∧
         η.app (op V) a = F.obj.map (homOfLE hVU).op s := by
     obtain ⟨V, hVU, hxV, a, ha⟩ := hloc U s x
     exact ⟨a, V, hVU, hxV, ha⟩
@@ -76,11 +76,11 @@ theorem constantSheaf_locallyConstant_unit_comparison
   have hval (U : Opens X) (s : F.obj.obj (op U)) (x : U) := (hex U s x).choose_spec
   have hvalue (U V : Opens X) (hVU : V ≤ U) (s : F.obj.obj (op U))
       (x : V) (a : A) (ha : η.app (op V) a = F.obj.map (homOfLE hVU).op s) :
-      val U s ⟨x.1, hVU x.2⟩ = a := by
-    obtain ⟨W, hWU, hxW, hw⟩ := hval U s ⟨x.1, hVU x.2⟩
-    apply hinj (W ⊓ V) ⟨x.1, hxW, x.2⟩
+      val U s ⟨x.val, hVU x.property⟩ = a := by
+    obtain ⟨W, hWU, hxW, hw⟩ := hval U s ⟨x.val, hVU x.property⟩
+    apply hinj (W ⊓ V) ⟨x.val, hxW, x.property⟩
     calc
-      η.app (op (W ⊓ V)) (val U s ⟨x.1, hVU x.2⟩) =
+      η.app (op (W ⊓ V)) (val U s ⟨x.val, hVU x.property⟩) =
           F.obj.map (homOfLE inf_le_left).op (η.app (op W) _) :=
         (hη W (W ⊓ V) inf_le_left _).symm
       _ = F.obj.map (homOfLE ((inf_le_left : W ⊓ V ≤ W).trans hWU)).op s := by
@@ -95,18 +95,18 @@ theorem constantSheaf_locallyConstant_unit_comparison
     apply (IsLocallyConstant.iff_exists_open _).2
     intro x
     obtain ⟨V, hVU, hxV, ha⟩ := hval U s x
-    refine ⟨{y : U | y.1 ∈ V}, V.isOpen.preimage continuous_subtype_val, hxV, ?_⟩
+    refine ⟨{y : U | y.val ∈ V}, V.isOpen.preimage continuous_subtypeVal, hxV, ?_⟩
     intro y hy
-    exact hvalue U V hVU s ⟨y.1, hy⟩ (val U s x) ha
+    exact hvalue U V hVU s ⟨y.val, hy⟩ (val U s x) ha
   let ev (U : Opens X) (s : F.obj.obj (op U)) : LocallyConstant U A :=
     ⟨val U s, hlocal U s⟩
   have hev_res (U V : Opens X) (hVU : V ≤ U) (s : F.obj.obj (op U)) (x : V) :
-      ev V (F.obj.map (homOfLE hVU).op s) x = ev U s ⟨x.1, hVU x.2⟩ := by
+      ev V (F.obj.map (homOfLE hVU).op s) x = ev U s ⟨x.val, hVU x.property⟩ := by
     obtain ⟨W, hWV, hxW, a, ha⟩ := hloc V (F.obj.map (homOfLE hVU).op s) x
     have ha' : η.app (op W) a = F.obj.map (homOfLE (hWV.trans hVU)).op s := by
       rw [ha, hcomp]
-    exact (hvalue V W hWV _ ⟨x.1, hxW⟩ a ha).trans
-      (hvalue U W (hWV.trans hVU) s ⟨x.1, hxW⟩ a ha').symm
+    exact (hvalue V W hWV _ ⟨x.val, hxW⟩ a ha).trans
+      (hvalue U W (hWV.trans hVU) s ⟨x.val, hxW⟩ a ha').symm
   have hev_add (U : Opens X) (s t : F.obj.obj (op U)) :
       ev U (s + t) = ev U s + ev U t := by
     ext x
@@ -119,9 +119,9 @@ theorem constantSheaf_locallyConstant_unit_comparison
       · rw [← hη V (V ⊓ W) inf_le_left a, ha, hcomp]
       · rw [← hη W (V ⊓ W) inf_le_right b, hb, hcomp]
     exact (hvalue U (V ⊓ W) ((inf_le_left : V ⊓ W ≤ V).trans hVU) (s + t)
-      ⟨x.1, hxV, hxW⟩ (a + b) hab).trans
-        (congrArg₂ (· + ·) (hvalue U V hVU s ⟨x.1, hxV⟩ a ha)
-          (hvalue U W hWU t ⟨x.1, hxW⟩ b hb)).symm
+      ⟨x.val, hxV, hxW⟩ (a + b) hab).trans
+        (congrArg₂ (· + ·) (hvalue U V hVU s ⟨x.val, hxV⟩ a ha)
+          (hvalue U W hWU t ⟨x.val, hxW⟩ b hb)).symm
   have hev_zero (U : Opens X) : ev U 0 = 0 := by
     ext x
     change val U 0 x = 0
@@ -140,8 +140,8 @@ theorem constantSheaf_locallyConstant_unit_comparison
     have hab : a = b := by
       have hh := congrArg (fun f : LocallyConstant U A ↦ f x) hst
       change val U s x = val U t x at hh
-      rw [hvalue U V hVU s ⟨x.1, hxV⟩ a ha,
-        hvalue U W hWU t ⟨x.1, hxW⟩ b hb] at hh
+      rw [hvalue U V hVU s ⟨x.val, hxV⟩ a ha,
+        hvalue U W hWU t ⟨x.val, hxW⟩ b hb] at hh
       exact hh
     refine ⟨V ⊓ W, (inf_le_left : V ⊓ W ≤ V).trans hVU, ⟨hxV, hxW⟩, ?_⟩
     calc
@@ -155,13 +155,13 @@ theorem constantSheaf_locallyConstant_unit_comparison
     intro f
     let V (a : A) : Opens X :=
       ⟨Subtype.val '' {x : U | f x = a},
-        U.isOpen.isOpenMap_subtype_val _ (f.isLocallyConstant.isOpen_fiber a)⟩
+        U.isOpen.isOpenMap_subtypeVal _ (f.isLocallyConstant.isOpen_fiber a)⟩
     have hVU (a : A) : V a ≤ U := by
       rintro x ⟨y, _, rfl⟩
-      exact y.2
-    have hVa (a : A) (x : V a) : f ⟨x.1, hVU a x.2⟩ = a := by
-      obtain ⟨y, hy, hxy⟩ := x.2
-      have heq : (⟨x.1, hVU a x.2⟩ : U) = y := Subtype.ext hxy.symm
+      exact y.property
+    have hVa (a : A) (x : V a) : f ⟨x.val, hVU a x.property⟩ = a := by
+      obtain ⟨y, hy, hxy⟩ := x.property
+      have heq : (⟨x.val, hVU a x.property⟩ : U) = y := Subtype.ext hxy.symm
       rw [heq]
       exact hy
     have hcover : U ≤ iSup V := by
@@ -172,8 +172,8 @@ theorem constantSheaf_locallyConstant_unit_comparison
       apply abelian_section_ext X F (V a ⊓ V b)
       intro x
       have hab : a = b :=
-        (hVa a ⟨x.1, x.2.1⟩).symm.trans (hVa b ⟨x.1, x.2.2⟩)
-      refine ⟨V a ⊓ V b, le_rfl, x.2, ?_⟩
+        (hVa a ⟨x.val, x.property.1⟩).symm.trans (hVa b ⟨x.val, x.property.2⟩)
+      refine ⟨V a ⊓ V b, le_rfl, x.property, ?_⟩
       change F.obj.map (𝟙 (op (V a ⊓ V b))) _ =
         F.obj.map (𝟙 (op (V a ⊓ V b))) _
       rw [F.obj.map_id]
@@ -185,7 +185,7 @@ theorem constantSheaf_locallyConstant_unit_comparison
     refine ⟨s, ?_⟩
     apply LocallyConstant.ext
     intro x
-    let y : V (f x) := ⟨x.1, ⟨x, rfl, rfl⟩⟩
+    let y : V (f x) := ⟨x.val, ⟨x, rfl, rfl⟩⟩
     exact hvalue U (V (f x)) (hVU (f x)) s y (f x) (hs (f x)).symm
   refine ⟨fun U ↦ AddEquiv.ofBijective (e U) ⟨hev_inj U, hev_surj U⟩, ?_⟩
   constructor

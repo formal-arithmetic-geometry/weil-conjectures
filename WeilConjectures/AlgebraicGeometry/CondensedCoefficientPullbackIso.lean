@@ -37,14 +37,14 @@ theorem condensed_coefficient_pullback_iso
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
     {X Y : Scheme.{u}} (f : X ⟶ Y)
     (M : Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj E.1) Y))
+      (condensedRingObj (Profinite.continuousMapRingObj E.val) Y))
     (N : Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
       (condensedRingObj (Profinite.padicAlgClRingObj ℓ) Y))
     (e : (Mod.extendScalars (coefficientMap
       (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) Y)).obj M ≅ N) :
     Nonempty ((Mod.extendScalars (coefficientMap
       (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) X)).obj
-        ((CondensedRing.upperStar (Profinite.continuousMapRingObj E.1) f).obj M) ≅
+        ((CondensedRing.upperStar (Profinite.continuousMapRingObj E.val) f).obj M) ≅
       (CondensedRing.upperStar (Profinite.padicAlgClRingObj ℓ) f).obj N) :=
   coefficient_pullback_iso_of_isMonHom _ f M N e
 

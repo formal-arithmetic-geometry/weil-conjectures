@@ -382,11 +382,11 @@ theorem preservation_rightDerivedUpperShriek_of_charts {X Y : Scheme.{u}}
     exact ⟨Functor.isoWhiskerLeft _
       (rightDerivedUpperShriekIsoOfIsOpenImmersion Λ (U i : X.Opens).ι).symm ≪≫ e₁.symm ≪≫
         e₂.symm⟩
-  have : ∀ i, IsAffine ((V i : Y.Opens) : Scheme.{u}) := fun i ↦ (V i).2
+  have : ∀ i, IsAffine ((V i : Y.Opens) : Scheme.{u}) := fun i ↦ (V i).property
   have hchart (i : ι) := preservation_rightDerivedUpperShriek_chart Λ aY (V i : Y.Opens).ι
     (c i) (he i)
   obtain ⟨m, ⟨σ⟩⟩ := Finite.exists_equiv_fin ι
-  let Uc : Fin m → X.Opens := fun k ↦ (U (σ.symm k)).1
+  let Uc : Fin m → X.Opens := fun k ↦ (U (σ.symm k)).val
   have hUc (x : X) : ∃ k, x ∈ Uc k := by
     obtain ⟨i, hi⟩ := hU x
     exact ⟨σ i, by simpa [Uc] using hi⟩

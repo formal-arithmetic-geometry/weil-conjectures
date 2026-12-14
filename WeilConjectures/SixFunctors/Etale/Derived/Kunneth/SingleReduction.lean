@@ -129,7 +129,7 @@ lemma isGE_derivedTensor_leftDerivedUpperStar_singleFunctor_obj {X Z : Scheme.{u
     isGE_derivedTensor_leftDerivedUpperStar_obj_Q_obj A g _ 0 hR N d
   have e : _root_.DerivedCategory.Q.obj ((HomologicalComplex.single _ (.up ℤ) 0).obj 𝓔) ≅
       (_root_.DerivedCategory.singleFunctor _ 0).obj 𝓔 :=
-    ((_root_.DerivedCategory.singleFunctorIsoCompQ _ 0).app 𝓔).symm
+    ((_root_.DerivedCategory.singleFunctorIsoCompQ (Sheaf X.smallEtaleTopology A) 0).app 𝓔).symm
   have h := _root_.DerivedCategory.TStructure.t.isGE_of_iso
     (whiskerRightIso (L((g)^*[A]).mapIso e) N) (0 + d)
   rwa [zero_add] at h

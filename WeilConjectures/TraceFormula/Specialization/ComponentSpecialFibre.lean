@@ -46,8 +46,8 @@ open Scheme
 lemma map_siteIdeal_ker_le_of_comp_eq {k : Type u} [Field k] {X Y : Over (Spec (.of k))}
     (f : X ⟶ Y) {x : RationalPoint X} {y : RationalPoint Y} (h : x ≫ f = y) :
     ∀ ⦃U' : X.left.AffineZariskiSite⦄ ⦃U : Y.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ f.left ⁻¹ᵁ U.1),
-      (y.left.ker.siteIdeal U).map (f.left.appLE U.1 U'.1 hU).hom ≤ x.left.ker.siteIdeal U' :=
+      (hU : U'.val ≤ f.left ⁻¹ᵁ U.val),
+      (y.left.ker.siteIdeal U).map (f.left.appLE U.val U'.val hU).hom ≤ x.left.ker.siteIdeal U' :=
   IdealSheafData.map_siteIdeal_le_of_comap_le _ (by
     rw [IdealSheafData.comap_le_ker_iff, ← Over.comp_left, h])
 

@@ -116,9 +116,10 @@ include hcov in
 lemma IsGlueValue.unique {W : X.Opens} (hW : W ≤ U) {f : Γ(X, W)} {n n' : Γ(M, W)}
     (hn : IsGlueValue O d f n) (hn' : IsGlueValue O d f n') : n = n' :=
   TopCat.Sheaf.eq_of_locally_eq' ⟨M.presheaf, M.isSheaf⟩
-    (fun i : {i // O i ≤ W} ↦ O i) W (fun i ↦ homOfLE i.2) (fun x hx ↦ by
+    (fun i : {i // O i ≤ W} ↦ O i) W (fun i ↦ homOfLE i.property) (fun x hx ↦ by
       obtain ⟨i, hx, hi⟩ := hcov W hW x hx
-      exact Opens.mem_iSup.mpr ⟨⟨i, hi⟩, hx⟩) n n' fun i ↦ (hn i.1 i.2).trans (hn' i.1 i.2).symm
+      exact Opens.mem_iSup.mpr ⟨⟨i, hi⟩, hx⟩) n n' fun i ↦ (hn i.val i.property).trans (hn' i.val
+          i.property).symm
 
 variable (hcomp : ∀ i j (h : O j ≤ O i) (a : Γ(X, O i)),
     d j (X.presheaf.map (homOfLE h).op a) = M.presheaf.map (homOfLE h).op (d i a))
@@ -134,19 +135,19 @@ lemma map_d_restrict {i k : ι} (φ : O k ⟶ O i) {W : X.Opens} (hi : O i ≤ W
 include hcov hcomp in
 lemma exists_isGlueValue {W : X.Opens} (hW : W ≤ U) (f : Γ(X, W)) :
     ∃ n, IsGlueValue O d f n := by
-  let sf (i : {i // O i ≤ W}) : Γ(M, O i) := d i (X.presheaf.map (homOfLE i.2).op f)
+  let sf (i : {i // O i ≤ W}) : Γ(M, O i) := d i (X.presheaf.map (homOfLE i.property).op f)
   have hsf : TopCat.Presheaf.IsCompatible M.presheaf (fun i : {i // O i ≤ W} ↦ O i) sf := by
     intro i j
     refine TopCat.Sheaf.eq_of_locally_eq' ⟨M.presheaf, M.isSheaf⟩
-      (fun k : {k // O k ≤ O i ⊓ O j} ↦ O k) _ (fun k ↦ homOfLE k.2) (fun x hx ↦ by
-        obtain ⟨k, hx, hk⟩ := hcov _ ((inf_le_left.trans i.2).trans hW) x hx
+      (fun k : {k // O k ≤ O i ⊓ O j} ↦ O k) _ (fun k ↦ homOfLE k.property) (fun x hx ↦ by
+        obtain ⟨k, hx, hk⟩ := hcov _ ((inf_le_left.trans i.property).trans hW) x hx
         exact Opens.mem_iSup.mpr ⟨⟨k, hk⟩, hx⟩) _ _ fun k ↦ ?_
     change M.presheaf.map _ (M.presheaf.map _ (sf i)) = M.presheaf.map _ (M.presheaf.map _ (sf j))
     simp only [sf, presheaf_map_map_apply]
-    rw [map_d_restrict hcomp _ i.2 (k.2.trans (inf_le_left.trans i.2)),
-      map_d_restrict hcomp _ j.2 (k.2.trans (inf_le_left.trans i.2))]
+    rw [map_d_restrict hcomp _ i.property (k.property.trans (inf_le_left.trans i.property)),
+      map_d_restrict hcomp _ j.property (k.property.trans (inf_le_left.trans i.property))]
   obtain ⟨n, hn, -⟩ := TopCat.Sheaf.existsUnique_gluing' ⟨M.presheaf, M.isSheaf⟩
-    (fun i : {i // O i ≤ W} ↦ O i) W (fun i ↦ homOfLE i.2) (fun x hx ↦ by
+    (fun i : {i // O i ≤ W} ↦ O i) W (fun i ↦ homOfLE i.property) (fun x hx ↦ by
       obtain ⟨i, hx, hi⟩ := hcov W hW x hx
       exact Opens.mem_iSup.mpr ⟨⟨i, hi⟩, hx⟩) sf hsf
   exact ⟨n, fun i h ↦ hn ⟨i, h⟩⟩
@@ -226,7 +227,7 @@ variable {ι : Type*} (V : ι → X.Opens) (hV : ⨆ i, V i = ⊤) (D : ∀ i, L
 
 include hV in
 lemma cover_basis (W : X.Opens) (_ : W ≤ ⊤) (x : X) (hx : x ∈ W) :
-    ∃ p : Σ i, {W : X.Opens // W ≤ V i}, x ∈ p.2.1 ∧ p.2.1 ≤ W := by
+    ∃ p : Σ i, {W : X.Opens // W ≤ V i}, x ∈ p.2.val ∧ p.2.val ≤ W := by
   obtain ⟨i, hi⟩ := Opens.mem_iSup.mp (hV.ge (Set.mem_univ x))
   exact ⟨⟨i, W ⊓ V i, inf_le_right⟩, ⟨hx, hi⟩, inf_le_left⟩
 
@@ -234,16 +235,17 @@ lemma cover_basis (W : X.Opens) (_ : W ≤ ⊤) (x : X) (hx : x ∈ W) :
 an open cover, agreeing on the opens contained in two of them, glue to a local derivation over
 `⊤`. -/
 noncomputable def glueCover : LocalDerivation M ⊤ :=
-  glue (O := fun p : Σ i, {W : X.Opens // W ≤ V i} ↦ p.2.1)
-    (d := fun p ↦ (D p.1).app p.2.1 p.2.2) (cover_basis V hV)
+  glue (O := fun p : Σ i, {W : X.Opens // W ≤ V i} ↦ p.2.val)
+    (d := fun p ↦ (D p.1).app p.2.val p.2.property) (cover_basis V hV)
     (fun p q h a ↦ by
       dsimp only
-      rw [hD q.1 p.1 q.2.1 q.2.2 (h.trans p.2.2), (D p.1).naturality _ _ p.2.2 h])
+      rw [hD q.1 p.1 q.2.val q.2.property (h.trans p.2.property), (D p.1).naturality _ _
+          p.2.property h])
     (fun p a b ↦ (D p.1).map_mul _ _ a b)
 
 lemma glueCover_app (i : ι) (W : X.Opens) (hW : W ≤ V i) (a : Γ(X, W)) :
     (glueCover V hV D hD).app W le_top a = (D i).app W hW a :=
-  glue_app_basis (O := fun p : Σ i, {W : X.Opens // W ≤ V i} ↦ p.2.1) (fun _ ↦ le_top) _ _ _
+  glue_app_basis (O := fun p : Σ i, {W : X.Opens // W ≤ V i} ↦ p.2.val) (fun _ ↦ le_top) _ _ _
     ⟨i, W, hW⟩ a
 
 end Cover
@@ -389,8 +391,8 @@ lemma ext_of_cover {ι : Type*} (V : ι → X.Opens) (hV : ⨆ i, V i = ⊤)
     (D₁ D₂ : LocalDerivation M ⊤)
     (h : ∀ i (W : X.Opens) (_ : W ≤ V i) (a : Γ(X, W)), D₁.app W le_top a = D₂.app W le_top a)
     (W : X.Opens) (a : Γ(X, W)) : D₁.app W le_top a = D₂.app W le_top a :=
-  ext_of_basis (fun p : Σ i, {W : X.Opens // W ≤ V i} ↦ p.2.1) (fun _ ↦ le_top)
-    (cover_basis V hV) D₁ D₂ (fun p a ↦ h p.1 p.2.1 p.2.2 a) W le_top a
+  ext_of_basis (fun p : Σ i, {W : X.Opens // W ≤ V i} ↦ p.2.val) (fun _ ↦ le_top)
+    (cover_basis V hV) D₁ D₂ (fun p a ↦ h p.1 p.2.val p.2.property a) W le_top a
 
 section Relative
 

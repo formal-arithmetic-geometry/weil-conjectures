@@ -67,7 +67,7 @@ noncomputable def discreteInvariantsFunctor :
     (f.hom.hom.toLinearMap ∘ₗ Submodule.subtype _).codRestrict _ fun x ↦ by
       rw [mem_iInf_ker_sub_id]
       intro g
-      have hx := (mem_iInf_ker_sub_id A G M.obj.ρ x.1).1 x.2 g
+      have hx := (mem_iInf_ker_sub_id A G M.obj.ρ x.val).1 x.property g
       simp [← hom_comm_apply, hx]
 
 variable [Small.{w} A]
@@ -81,10 +81,10 @@ noncomputable abbrev discreteTrivialUnit : DiscreteContinuousRep.{v, u, w} A G :
 noncomputable def discreteInvariantsEquivHom (M : DiscreteContinuousRep.{v, u, w} A G) :
     (discreteInvariantsFunctor A G).obj M ≃ (discreteTrivialUnit A G ⟶ M) where
   toFun x := ⟨ConcreteCategory.ofHom (C := Rep.{w} A G)
-    { toLinearMap := LinearMap.toSpanSingleton A M.obj.V x.1 ∘ₗ
+    { toLinearMap := LinearMap.toSpanSingleton A M.obj.V x.val ∘ₗ
         (Shrink.linearEquiv A A).toLinearMap
       isIntertwining' g := LinearMap.ext fun a ↦ by
-        simp [(mem_iInf_ker_sub_id A G M.obj.ρ x.1).1 x.2 g] }⟩
+        simp [(mem_iInf_ker_sub_id A G M.obj.ρ x.val).1 x.property g] }⟩
   invFun f := ⟨f.hom.hom ((Shrink.linearEquiv A A).symm 1), by
     rw [mem_iInf_ker_sub_id]
     intro g
@@ -162,7 +162,7 @@ noncomputable def cyclesZeroEquivInvariants
         have h := cochain_d_zero_apply ρ K e₀ e₁ hd ((K.iCycles 0).hom z) fun _ ↦ g
         rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, K.iCycles_d] at h
         simp only [ModuleCat.hom_zero, LinearMap.zero_apply, map_zero,
-          ContinuousMap.zero_apply] at h
+          zero_apply] at h
         exact sub_eq_zero.1 h.symm⟩
       map_add' _ _ := by
         ext
@@ -176,8 +176,8 @@ noncomputable def cyclesZeroEquivInvariants
       have hS : (ShortComplex.mk (K.iCycles 0) (K.d 0 1) (K.iCycles_d 0 1)).Exact :=
         ShortComplex.exact_of_f_is_kernel _ (K.cyclesIsKernel 0 1 (by simp))
       obtain ⟨z, hz⟩ := (ShortComplex.moduleCat_exact_iff _).1 hS
-        (e₀.symm (ContinuousMap.const _ m.1)) (e₁.injective (ContinuousMap.ext fun g ↦ by
-          have hm := (mem_iInf_ker_sub_id A G ρ m.1).1 m.2 (g 0)
+        (e₀.symm (ContinuousMap.const _ m.val)) (e₁.injective (ContinuousMap.ext fun g ↦ by
+          have hm := (mem_iInf_ker_sub_id A G ρ m.val).1 m.property (g 0)
           simp [cochain_d_zero_apply ρ K e₀ e₁ hd, hm]))
       refine ⟨z, Subtype.ext ?_⟩
       dsimp at hz ⊢
@@ -189,7 +189,7 @@ lemma cyclesZeroEquivInvariants_apply_coe
       ρ (g 0) (e₀ x (fun k ↦ g k.succ)) +
         ∑ k : Fin 1, (-1 : ℤ) ^ (k.val + 1) • e₀ x (Fin.contractNth k (· * ·) g))
     (z : K.cycles 0) :
-    (cyclesZeroEquivInvariants ρ K e₀ e₁ hd z).1 = e₀ ((K.iCycles 0).hom z) default :=
+    (cyclesZeroEquivInvariants ρ K e₀ e₁ hd z).val = e₀ ((K.iCycles 0).hom z) default :=
   rfl
 
 end CyclesZero

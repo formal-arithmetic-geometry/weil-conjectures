@@ -363,7 +363,7 @@ theorem WeilSheaf.IsPunctuallyPureOfWeight.hasRelativeLineStratification {w : �
     rw [← comp_over c]; infer_instance
   have H := hasRelativeLineStratification_of_isClosedImmersion ⊤ _ c _
     (hF.upperStar (AffineSpace.map PUnit.{u + 1} c)) (Set.subset_univ _)
-  have : IsEmpty (⊥ : 𝔸(PUnit.{u + 1}; S).Opens).toScheme := ⟨fun x ↦ x.2⟩
+  have : IsEmpty (⊥ : 𝔸(PUnit.{u + 1}; S).Opens).toScheme := ⟨fun x ↦ x.property⟩
   have : QuasiCompact (⊥ : 𝔸(PUnit.{u + 1}; S).Opens).ι := inferInstance
   refine .openClosed (k₀ := k₀) (l := l) (j := (⊥ : 𝔸(PUnit.{u + 1}; S).Opens).ι)
     (i := AffineSpace.map PUnit.{u + 1} c) (h := 𝔸(PUnit.{u + 1}; S) ↘ S) ?_ F

@@ -53,6 +53,61 @@ private theorem flat_quotient_map {R S : Type*} [CommRing R] [CommRing S]
   exact Module.Flat.of_linearEquiv
     (Algebra.TensorProduct.quotIdealMapEquivQuotTensor S I).toLinearEquiv
 
+/-- A flat local map of local rings to an Artinian ring is étale when the residue differentials
+of elements in its image span. -/
+private theorem etale_of_span_residue_differentials {k Q A : Type*} [Field k] [CommRing Q]
+    [CommRing A] [IsLocalRing Q] [IsLocalRing A] [Algebra k Q] [Algebra k A] [Algebra Q A]
+    [IsScalarTower k Q A] [Module.Flat Q A] [IsLocalHom (algebraMap Q A)] [IsNoetherianRing Q]
+    [EssFiniteType k A] [IsArtinianRing A]
+    (hmax : (IsLocalRing.maximalIdeal Q).map (algebraMap Q A) = IsLocalRing.maximalIdeal A)
+    {m : ℕ} (a : Fin m → A)
+    (hspan : Submodule.span (IsLocalRing.ResidueField A)
+      (Set.range (fun j ↦ KaehlerDifferential.D k (IsLocalRing.ResidueField A)
+        (IsLocalRing.residue A (a j)))) = ⊤)
+    (hcoord : ∀ j, a j ∈ Set.range (algebraMap Q A)) : Etale Q A := by
+  let F := IsLocalRing.ResidueField A
+  have : EssFiniteType Q A := EssFiniteType.of_comp k Q A
+  have : EssFiniteType k F := EssFiniteType.comp k A F
+  have : EssFiniteType Q F := EssFiniteType.of_comp k Q F
+  have hker : Submodule.span F (Set.range (fun j ↦ KaehlerDifferential.D k F
+      (IsLocalRing.residue A (a j)))) ≤
+      LinearMap.ker (KaehlerDifferential.map k Q F F) := by
+    apply Submodule.span_le.mpr
+    rintro x ⟨j, rfl⟩
+    obtain ⟨b, hb⟩ := hcoord j
+    change KaehlerDifferential.map k Q F F (KaehlerDifferential.D k F
+      (IsLocalRing.residue A (a j))) = 0
+    rw [KaehlerDifferential.map_D, ← hb]
+    change KaehlerDifferential.D Q F (algebraMap A F (algebraMap Q A b)) = 0
+    rw [← IsScalarTower.algebraMap_apply]
+    exact Derivation.map_algebraMap _ _
+  have : FormallyUnramified Q F := by
+    constructor
+    apply subsingleton_of_forall_eq 0
+    intro x
+    obtain ⟨y, rfl⟩ := KaehlerDifferential.map_surjective k Q F x
+    exact hker (hspan.symm ▸ Submodule.mem_top)
+  have : FormallyUnramified (IsLocalRing.ResidueField Q) F :=
+    FormallyUnramified.of_restrictScalars Q (IsLocalRing.ResidueField Q) F
+  have : EssFiniteType (IsLocalRing.ResidueField Q) F :=
+    EssFiniteType.of_comp Q (IsLocalRing.ResidueField Q) F
+  have : Algebra.IsSeparable (IsLocalRing.ResidueField Q) F :=
+    FormallyUnramified.isSeparable _ _
+  have : FormallyUnramified Q A := FormallyUnramified.of_map_maximalIdeal hmax
+  have : Module.Finite (IsLocalRing.ResidueField Q) F :=
+    FormallyUnramified.finite_of_free _ _
+  have : Module.Finite Q F := Module.Finite.trans (IsLocalRing.ResidueField Q) F
+  have hjac : Ring.jacobson A = IsLocalRing.maximalIdeal A := by
+    rw [← Ideal.jacobson_bot]
+    exact IsLocalRing.jacobson_eq_maximalIdeal _ bot_ne_top
+  have : Module.Finite Q (A ⧸ Ring.jacobson A) := by
+    rw [hjac]
+    exact ‹Module.Finite Q F›
+  have : Module.Finite Q A := IsSemiprimaryRing.finite_of_isArtinian Q A A
+  have : FiniteType Q A := inferInstance
+  have : FinitePresentation Q A := FinitePresentation.of_finiteType.mp inferInstance
+  exact Etale.of_formallyUnramified_of_flat
+
 
 /-- A fixed flat polynomial localization with adapted residue differentials induces an
 étale map from its prime-power quotient into the admissible subalgebra. -/
@@ -245,54 +300,11 @@ theorem exists_etale_popescu_quotient_map
     change IsLocalization.lift hunit (algebraMap R P (MvPolynomial.X j)) = a j
     rw [IsLocalization.lift_eq]
     exact MvPolynomial.aeval_X a j
-  let F := IsLocalRing.ResidueField A
   have : EssFiniteType k A := hA.2.1
-  have : EssFiniteType Q A := EssFiniteType.of_comp k Q A
-  have : EssFiniteType k F := EssFiniteType.comp k A F
-  have : EssFiniteType Q F := EssFiniteType.of_comp k Q F
-  have hker : Submodule.span F (Set.range (fun j ↦ KaehlerDifferential.D k F
-      (IsLocalRing.residue A (a j)))) ≤
-      LinearMap.ker (KaehlerDifferential.map k Q F F) := by
-    apply Submodule.span_le.mpr
-    rintro x ⟨j, rfl⟩
-    change KaehlerDifferential.map k Q F F (KaehlerDifferential.D k F
-      (IsLocalRing.residue A (a j))) = 0
-    rw [KaehlerDifferential.map_D]
-    change KaehlerDifferential.D Q F (IsLocalRing.residue A (a j)) = 0
-    rw [← hcoord j]
-    change KaehlerDifferential.D Q F
-      (algebraMap A F (algebraMap Q A (algebraMap R Q (MvPolynomial.X j)))) = 0
-    rw [← IsScalarTower.algebraMap_apply]
-    exact Derivation.map_algebraMap _ _
-  have : FormallyUnramified Q F := by
-    constructor
-    apply subsingleton_of_forall_eq 0
-    intro x
-    obtain ⟨y, rfl⟩ := KaehlerDifferential.map_surjective k Q F x
-    exact hker (hspan.symm ▸ Submodule.mem_top)
-  have : FormallyUnramified (IsLocalRing.ResidueField Q) F :=
-    FormallyUnramified.of_restrictScalars Q (IsLocalRing.ResidueField Q) F
-  have : EssFiniteType (IsLocalRing.ResidueField Q) F :=
-    EssFiniteType.of_comp Q (IsLocalRing.ResidueField Q) F
-  have : Algebra.IsSeparable (IsLocalRing.ResidueField Q) F :=
-    FormallyUnramified.isSeparable _ _
-  have : FormallyUnramified Q A := FormallyUnramified.of_map_maximalIdeal hmax
-  have : Module.Finite (IsLocalRing.ResidueField Q) F :=
-    FormallyUnramified.finite_of_free _ _
-  have : Module.Finite Q F := Module.Finite.trans (IsLocalRing.ResidueField Q) F
-  have hjac : Ring.jacobson A = IsLocalRing.maximalIdeal A := by
-    rw [← Ideal.jacobson_bot]
-    exact IsLocalRing.jacobson_eq_maximalIdeal _ bot_ne_top
-  have : Module.Finite Q (A ⧸ Ring.jacobson A) := by
-    rw [hjac]
-    exact ‹Module.Finite Q F›
   have : IsArtinianRing A := hA.1
-  have : Module.Finite Q A := IsSemiprimaryRing.finite_of_isArtinian Q A A
-  have : FiniteType Q A := inferInstance
   have : IsNoetherianRing R := inferInstance
   have : IsNoetherianRing P := inferInstance
   have : IsNoetherianRing Q := inferInstance
-  have : FinitePresentation Q A := FinitePresentation.of_finiteType.mp inferInstance
-  exact Etale.of_formallyUnramified_of_flat
+  exact etale_of_span_residue_differentials hmax a hspan (fun j ↦ ⟨_, hcoord j⟩)
 
 end Algebra

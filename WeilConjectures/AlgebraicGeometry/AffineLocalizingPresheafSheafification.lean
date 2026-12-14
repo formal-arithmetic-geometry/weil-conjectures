@@ -33,13 +33,13 @@ private theorem isIso_unit_on_basis
     (X : TopCat.{u}) (B : Set (TopologicalSpace.Opens X))
     (hB : TopologicalSpace.Opens.IsBasis B) (P : X.Presheaf AddCommGrpCat.{u})
     (hP : CategoryTheory.Presheaf.IsSheaf
-      (((Subtype.mono_coe (· ∈ B)).functor).inducedTopology
+      (((Subtype.val_monotone (· ∈ B)).functor).inducedTopology
         (_root_.Opens.grothendieckTopology X))
-      (((Subtype.mono_coe (· ∈ B)).functor).op ⋙ P)) :
-    IsIso (Functor.whiskerLeft ((Subtype.mono_coe (· ∈ B)).functor).op
+      (((Subtype.val_monotone (· ∈ B)).functor).op ⋙ P)) :
+    IsIso (Functor.whiskerLeft ((Subtype.val_monotone (· ∈ B)).functor).op
       (CategoryTheory.toSheafify (_root_.Opens.grothendieckTopology X) P)) := by
   classical
-  let G := (Subtype.mono_coe (· ∈ B)).functor
+  let G := (Subtype.val_monotone (· ∈ B)).functor
   let K := _root_.Opens.grothendieckTopology X
   let J := G.inducedTopology K
   have hGB : TopologicalSpace.Opens.IsBasis (Set.range G.obj) := by
@@ -92,7 +92,7 @@ theorem isIso_sheafificationUnit_app_of_affine_localizing
       (𝟙 T.ringCatSheaf.obj)).unit.app P).app (op W)) := by
   have hB := isSheaf_affineBasis_of_localizing T P hP
   have hη := isIso_unit_on_basis T T.affineOpens T.isBasis_affineOpens P.presheaf hB
-  let G := (Subtype.mono_coe (· ∈ T.affineOpens)).functor
+  let G := (Subtype.val_monotone (· ∈ T.affineOpens)).functor
   have hηW : IsIso ((CategoryTheory.toSheafify (_root_.Opens.grothendieckTopology T)
       P.presheaf).app (op W)) :=
     inferInstanceAs (IsIso ((Functor.whiskerLeft G.op

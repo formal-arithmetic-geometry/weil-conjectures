@@ -147,6 +147,7 @@ theorem square {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ)
   convert ht using 1 <;>
     dsimp only [id, Iso.trans, Iso.app, Iso.symm, realization, derived, quotient, pull,
       ordinary] <;>
-    simp only [NatTrans.comp_app, isoWhiskerLeft_hom, whiskerLeft_app, Category.assoc]
+    (try simp only [NatTrans.comp_app, isoWhiskerLeft_hom, whiskerLeft_app,
+      Category.assoc]); rfl
 
 end WeilConjectures.FinitePullbackTensorRep

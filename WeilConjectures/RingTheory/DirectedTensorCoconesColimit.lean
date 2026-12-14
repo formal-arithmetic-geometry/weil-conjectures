@@ -195,6 +195,40 @@ private theorem tensor_rep_zero
       exact ht
     exact Module.DirectLimit.of.zero_exact hz
 
+/-- `colimit_of_rep_zero`, read through stage isomorphisms `e j` and a point isomorphism `L`. -/
+private theorem colimit_of_rep_zero_of_ringEquiv
+    {J : Type v} [Preorder J] [IsFiltered J]
+    (G : J ⥤ CommRingCat.{w}) [HasColimit G]
+    [PreservesColimit G (forget CommRingCat.{w})] (c : Cocone G)
+    {Y : Type*} [CommRing Y] {X : J → Type*} [∀ j, CommRing (X j)]
+    (L : c.pt ≃+* Y) (e : ∀ j, G.obj j ≃+* X j) (m : ∀ j, X j →+* Y)
+    (n : ∀ j k, j ≤ k → X j →+* X k)
+    (hc : ∀ j, L.toRingHom.comp (c.ι.app j).hom = (m j).comp (e j).toRingHom)
+    (hG : ∀ j k (h : j ≤ k),
+      (e k).toRingHom.comp (G.map (homOfLE h)).hom = (n j k h).comp (e j).toRingHom)
+    (hs : ∀ y, ∃ j t, m j t = y)
+    (hz : ∀ j t, m j t = 0 → ∃ (k : J) (h : j ≤ k), n j k h t = 0) :
+    Nonempty (IsColimit c) := by
+  apply colimit_of_rep_zero G c
+  · intro x
+    obtain ⟨j, t, ht⟩ := hs (L x)
+    refine ⟨j, (e j).symm t, L.injective ?_⟩
+    have h := DFunLike.congr_fun (hc j) ((e j).symm t)
+    simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
+      RingEquiv.apply_symm_apply] at h
+    exact h.trans ht
+  · intro j t ht
+    have h0 : m j (e j t) = 0 := by
+      have h := DFunLike.congr_fun (hc j) t
+      simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom] at h
+      rw [← h]
+      exact (congrArg L ht).trans (map_zero L)
+    obtain ⟨k, hjk, hk⟩ := hz j (e j t) h0
+    refine ⟨k, homOfLE hjk, (e k).injective ?_⟩
+    have h := DFunLike.congr_fun (hG j k hjk) t
+    simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom] at h
+    rw [h, hk, map_zero]
+
 /-- Canonical cocones of coherent tensor diagrams over a directed upper tail are colimits. -/
 theorem isColimit_directed_tensor_cocones
     {I : Type v} [Preorder I] [IsDirected I (· ≤ ·)]
@@ -378,61 +412,19 @@ theorem isColimit_directed_tensor_cocones
     μcompat Bs_rep Bs_zero Q
   have hE : Nonempty (IsColimit cE) := by
     obtain ⟨hCs, hCz⟩ := tail_rep_zero F i₀ C₀ i hi
-    apply colimit_of_rep_zero E cE
-    · intro x
-      obtain ⟨j, hj, t, ht⟩ := hCs (cLim x)
-      let j' : J := ⟨j, hj⟩
-      refine ⟨j', (c j').symm t, ?_⟩
-      apply cLim.injective
-      have hc := DFunLike.congr_fun (hcE j') ((c j').symm t)
-      change cLim ((cE.ι.app j').hom ((c j').symm t)) =
-        (α j').toLinearMap.rTensor C₀ (c j' ((c j').symm t)) at hc
-      rw [RingEquiv.apply_symm_apply] at hc
-      exact hc.trans ht
-    · intro j t ht
-      have hz : (Algebra.TensorProduct.map (α j) (AlgHom.id S C₀)) (c j t) = 0 := by
-        have hc := DFunLike.congr_fun (hcE j) t
-        change cLim ((cE.ι.app j).hom t) =
-          (Algebra.TensorProduct.map (α j) (AlgHom.id S C₀)) (c j t) at hc
-        rw [ht, map_zero] at hc
-        exact hc.symm
-      obtain ⟨k, hjk, hk⟩ := hCz j.val j.property (c j t) hz
-      let k' : J := ⟨k, j.property.trans hjk⟩
-      refine ⟨k', homOfLE hjk, ?_⟩
-      apply (c k').injective
-      have hc := DFunLike.congr_fun (hEt (homOfLE (show j ≤ k' from hjk))) t
-      change c k' ((E.map (homOfLE hjk)).hom t) =
-        (τ j k' hjk).toLinearMap.rTensor C₀ (c j t) at hc
-      change c k' ((E.map (homOfLE hjk)).hom t) = c k' 0
-      rw [map_zero]
-      exact hc.trans hk
-  have hD : Nonempty (IsColimit cD) := by
-    apply colimit_of_rep_zero D cD
-    · intro x
-      obtain ⟨j, t, ht⟩ := hDs (dLim x)
-      refine ⟨j, (d j).symm t, ?_⟩
-      apply dLim.injective
-      have hc := DFunLike.congr_fun (hcD j) ((d j).symm t)
-      change dLim ((cD.ι.app j).hom ((d j).symm t)) =
-        (μs j).toLinearMap.rTensor Q (d j ((d j).symm t)) at hc
-      rw [RingEquiv.apply_symm_apply] at hc
-      exact hc.trans ht
-    · intro j t ht
-      have hz : (μs j).toLinearMap.rTensor Q (d j t) = 0 := by
-        have hc := DFunLike.congr_fun (hcD j) t
-        change dLim ((cD.ι.app j).hom t) =
-          (μs j).toLinearMap.rTensor Q (d j t) at hc
-        rw [ht, map_zero] at hc
-        exact hc.symm
-      obtain ⟨k, hjk, hk⟩ := hDz j (d j t) hz
-      refine ⟨k, homOfLE hjk, ?_⟩
-      apply (d k).injective
-      have hc := DFunLike.congr_fun (hDt (homOfLE hjk)).choose_spec.2 t
-      change d k ((D.map (homOfLE hjk)).hom t) =
-        (f j k hjk).rTensor Q (d j t) at hc
-      change d k ((D.map (homOfLE hjk)).hom t) = d k 0
-      rw [map_zero]
-      exact hc.trans hk
+    refine colimit_of_rep_zero_of_ringEquiv E cE cLim c
+      (fun j ↦ (Algebra.TensorProduct.map (α j) (AlgHom.id S C₀)).toRingHom)
+      (fun j k h ↦ (Algebra.TensorProduct.map (τ j k h) (AlgHom.id S C₀)).toRingHom)
+      hcE (fun j k h ↦ hEt (homOfLE h)) (fun y ↦ ?_) (fun j t ht ↦ ?_)
+    · obtain ⟨j, hj, t, ht⟩ := hCs y
+      exact ⟨⟨j, hj⟩, t, ht⟩
+    · obtain ⟨k, hjk, hk⟩ := hCz j.val j.property t ht
+      exact ⟨⟨k, j.property.trans hjk⟩, hjk, hk⟩
+  have hD : Nonempty (IsColimit cD) :=
+    colimit_of_rep_zero_of_ringEquiv D cD dLim d
+      (fun j ↦ (Algebra.TensorProduct.map (μs j) (AlgHom.id P Q)).toRingHom)
+      (fun j k h ↦ (Algebra.TensorProduct.map (β j k h) (AlgHom.id P Q)).toRingHom)
+      hcD (fun j k h ↦ (hDt (homOfLE h)).choose_spec.2) hDs hDz
   exact ⟨hD, hE⟩
 
 end RingHom

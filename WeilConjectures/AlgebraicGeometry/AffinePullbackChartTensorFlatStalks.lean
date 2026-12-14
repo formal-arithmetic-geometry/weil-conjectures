@@ -42,12 +42,12 @@ theorem affine_pullback_chart_tensor_flat_iff_stalks
     (M : X.Modules) [M.IsQuasicoherent] (U : X.affineOpens)
     (q : A ⟶ T) (p : Y ⟶ Spec A) (e : Y ≅ Spec T)
     (he : e.hom ≫ Spec.map q = p) :
-    (letI : Module (A : Type u) Γ(M, U.1) :=
+    (letI : Module (A : Type u) Γ(M, U.val) :=
       Module.compHom _ (((Scheme.ΓSpecIso A).inv ≫
-        f.appLE ⊤ U.1 (by simp)).hom)
+        f.appLE ⊤ U.val (by simp)).hom)
      letI : Algebra (A : Type u) (T : Type u) := q.hom.toAlgebra
-     Module.Flat (T : Type u) ((T : Type u) ⊗[(A : Type u)] Γ(M, U.1))) ↔
-    (∀ z : ↥(pullback f p : Scheme.{u}), (pullback.fst f p) z ∈ U.1 →
+     Module.Flat (T : Type u) ((T : Type u) ⊗[(A : Type u)] Γ(M, U.val))) ↔
+    (∀ z : ↥(pullback f p : Scheme.{u}), (pullback.fst f p) z ∈ U.val →
       Module.Flat (Y.presheaf.stalk ((pullback.snd f p) z))
         ((ModuleCat.restrictScalars ((pullback.snd f p).stalkMap z).hom).obj
           ((RingedSpace.moduleStalkFunctor (pullback f p).toRingedSpace z).obj
@@ -65,10 +65,10 @@ theorem affine_pullback_chart_tensor_flat_iff_stalks
       (inferInstanceAs (((Scheme.Modules.pullback a).obj M).IsQuasicoherent))
   have : IsAffine Y := (IsAffine.iff_of_isIso e.hom).mpr inferInstance
   let R := Γ(Y, ⊤)
-  let N := Γ(G, W.1)
+  let N := Γ(G, W.val)
   let k : T ⟶ Γ(Y, ⊤) := (Scheme.ΓSpecIso T).inv ≫ e.hom.appTop
   let : Algebra (T : Type u) R := k.hom.toAlgebra
-  let : Module R N := Module.compHom _ (b.appLE ⊤ W.1 (by simp)).hom
+  let : Module R N := Module.compHom _ (b.appLE ⊤ W.val (by simp)).hom
   let : Module (T : Type u) N := Module.compHom _ k.hom
   have : IsScalarTower (T : Type u) R N := IsScalarTower.of_compHom _ _ _
   have : IsLocalization (⊥ : Submonoid (T : Type u)) R := by
@@ -78,8 +78,8 @@ theorem affine_pullback_chart_tensor_flat_iff_stalks
       have hr : r = 1 := by simpa using hr
       simp [hr]
     · exact ConcreteCategory.bijective_of_isIso k
-  let : Module (A : Type u) Γ(M, U.1) :=
-    Module.compHom _ (((Scheme.ΓSpecIso A).inv ≫ f.appLE ⊤ U.1 (by simp)).hom)
+  let : Module (A : Type u) Γ(M, U.val) :=
+    Module.compHom _ (((Scheme.ΓSpecIso A).inv ≫ f.appLE ⊤ U.val (by simp)).hom)
   let : Algebra (A : Type u) (T : Type u) := q.hom.toAlgebra
   have ht := Module.Flat.equiv_iff E
   have hr := Module.flat_iff_of_isLocalization R (⊥ : Submonoid (T : Type u)) N
@@ -87,7 +87,7 @@ theorem affine_pullback_chart_tensor_flat_iff_stalks
   refine ht.trans (hr.symm.trans (hs.trans ?_))
   apply forall_congr'
   intro z
-  have hz : z ∈ W.1 ↔ a z ∈ U.1 := by rw [hW]; rfl
+  have hz : z ∈ W.val ↔ a z ∈ U.val := by rw [hW]; rfl
   exact imp_congr_left hz
 
 end AlgebraicGeometry

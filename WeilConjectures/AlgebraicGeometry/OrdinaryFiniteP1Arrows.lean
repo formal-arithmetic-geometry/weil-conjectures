@@ -43,8 +43,8 @@ attribute [local implicit_reducible] ordinaryFiniteSingleFunctor
 
 -- Reuse the proposition instances already stored in the ordinary derived category.
 -- This keeps the canonical localization data identical before taking object maps.
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 /-- Reuse the existing colimits of module sheaves once when elaborating unbounded
 derived inverse images. This is the library's colimit structure, with no new assumption. -/

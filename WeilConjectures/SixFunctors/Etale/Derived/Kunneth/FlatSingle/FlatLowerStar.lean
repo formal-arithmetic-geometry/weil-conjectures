@@ -65,8 +65,8 @@ theorem flat_lowerStar_obj_of_isFinite {X Y : Scheme.{u}} (π : X ⟶ Y) [IsFini
     ((lowerStarSheafFiberIsoPi _ π (Y.algClosurePoint s)).app F).symm ?_
   refine ObjectProperty.prop_of_iso _ (piObjIso _ _).symm
     (ModuleCat.flat_piObj.{u, u + 1} _ fun t ↦ ?_)
-  exact ObjectProperty.prop_of_iso _ (((pointSmallEtale t.1).uliftSheafFiberIso.{u + 1} _).app F)
-    ((pointSmallEtale t.1).ulift.{u + 1}.flat_sheafFiber_obj hF)
+  exact ObjectProperty.prop_of_iso _ (((pointSmallEtale t.val).uliftSheafFiberIso.{u + 1} _).app F)
+    ((pointSmallEtale t.val).ulift.{u + 1}.flat_sheafFiber_obj hF)
 
 /-- The direct image of the unit along a finite morphism is flat. -/
 theorem flat_lowerStar_obj_tensorUnit_of_isFinite {X Y : Scheme.{u}} (π : X ⟶ Y) [IsFinite π] :

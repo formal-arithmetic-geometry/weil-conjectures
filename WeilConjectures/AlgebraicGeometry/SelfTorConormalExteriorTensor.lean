@@ -175,39 +175,38 @@ attribute [local instance] RingHomInvPair.of_ringEquiv RingHomInvPair.of_ringEqu
 theorem exists_selfTor_conormal_exterior_tensor
     {Z Y : Scheme.{u}} (i : Z ⟶ Y) [IsClosedImmersion i]
     (n : ℕ) (U : Y.affineOpens) :
-    letI : Algebra Γ(Y, U.1) Γ(Z, i ⁻¹ᵁ U.1) := (i.app U.1).hom.toAlgebra
+    letI : Algebra Γ(Y, U.val) Γ(Z, i ⁻¹ᵁ U.val) := (i.app U.val).hom.toAlgebra
     let N := (Scheme.Modules.tensorPullback i).obj i.ker.toModules
-    let M := conormalExteriorModule (Γ(Y, U.1) : Type u) (i.ker.ideal U) n
-    ∃ e : (⋀[Γ(Z, i ⁻¹ᵁ U.1)]^n (N.val.obj (op (i ⁻¹ᵁ U.1))))
-        ≃ₗ[Γ(Z, i ⁻¹ᵁ U.1)] (Γ(Z, i ⁻¹ᵁ U.1) ⊗[Γ(Y, U.1)] M),
-      ∀ b : Fin n → i.ker.toModules.val.obj (op U.1),
-        e (exteriorPower.ιMulti (Γ(Z, i ⁻¹ᵁ U.1)) n
+    let M := conormalExteriorModule (Γ(Y, U.val) : Type u) (i.ker.ideal U) n
+    ∃ e : (⋀[Γ(Z, i ⁻¹ᵁ U.val)]^n (N.val.obj (op (i ⁻¹ᵁ U.val))))
+        ≃ₗ[Γ(Z, i ⁻¹ᵁ U.val)] (Γ(Z, i ⁻¹ᵁ U.val) ⊗[Γ(Y, U.val)] M),
+      ∀ b : Fin n → i.ker.toModules.val.obj (op U.val),
+        e (exteriorPower.ιMulti (Γ(Z, i ⁻¹ᵁ U.val)) n
           (fun j ↦ ((Classical.choose
             (Scheme.Modules.exists_tensorPullbackAdjunction i)).unit.app
-              i.ker.toModules).val.app (op U.1) (b j))) =
-          1 ⊗ₜ[Γ(Y, U.1)] selfTorIdealWedge i U n b := by
+              i.ker.toModules).val.app (op U.val) (b j))) =
+          1 ⊗ₜ[Γ(Y, U.val)] selfTorIdealWedge i U n b := by
   classical
-  let A := Γ(Y, U.1)
-  let B := Γ(Z, i ⁻¹ᵁ U.1)
+  let A := Γ(Y, U.val)
+  let B := Γ(Z, i ⁻¹ᵁ U.val)
   let I := i.ker.ideal U
   let N := (Scheme.Modules.tensorPullback i).obj i.ker.toModules
-  let : Algebra A B := (i.app U.1).hom.toAlgebra
-  let : Module A Γ(N, i ⁻¹ᵁ U.1) := Module.compHom _ (i.app U.1).hom
-  let : IsScalarTower A B Γ(N, i ⁻¹ᵁ U.1) := IsScalarTower.of_compHom _ _ _
+  let : Algebra A B := (i.app U.val).hom.toAlgebra
+  let : Module A Γ(N, i ⁻¹ᵁ U.val) := Module.compHom _ (i.app U.val).hom
+  let : IsScalarTower A B Γ(N, i ⁻¹ᵁ U.val) := IsScalarTower.of_compHom _ _ _
   obtain ⟨E, hE⟩ := (Scheme.Modules.affine_conormal_sections.{u, u} i).2
     U A (RingEquiv.refl A) I (by simp [I])
-  let e : I.Cotangent ≃ₗ[A] Γ(N, i ⁻¹ᵁ U.1) := E
+  let e : I.Cotangent ≃ₗ[A] Γ(N, i ⁻¹ᵁ U.val) := E
   let qring := (Ideal.quotEquivOfEq (i.ker_apply U)).trans
-    ((i.app U.1).hom.quotientKerEquivOfSurjective (i.app_surjective U.1 U.2))
+    ((i.app U.val).hom.quotientKerEquivOfSurjective (i.app_surjective U.val U.property))
   let q : (A ⧸ I) ≃ₐ[A] B :=
-    { qring with
-      commutes' := by
-        intro a
-        change qring (Ideal.Quotient.mk I a) = (i.app U.1).hom a
-        dsimp only [qring, RingEquiv.trans_apply]
-        rw [Ideal.quotEquivOfEq_mk, RingHom.quotientKerEquivOfSurjective_apply_mk] }
+    .ofCommutes qring <| by
+      intro a
+      change qring (Ideal.Quotient.mk I a) = (i.app U.val).hom a
+      dsimp only [qring, RingEquiv.trans_apply]
+      rw [Ideal.quotEquivOfEq_mk, RingHom.quotientKerEquivOfSurjective_apply_mk]
   obtain ⟨F, hF⟩ := exterior_quotient_tensor A (A ⧸ I) B I.Cotangent
-    Γ(N, i ⁻¹ᵁ U.1) q Ideal.Quotient.mk_surjective e n
+    Γ(N, i ⁻¹ᵁ U.val) q Ideal.Quotient.mk_surjective e n
   refine ⟨F, ?_⟩
   intro b
   refine (hF _).trans ?_

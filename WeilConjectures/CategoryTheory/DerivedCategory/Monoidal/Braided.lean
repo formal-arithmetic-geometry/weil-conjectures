@@ -136,8 +136,8 @@ noncomputable def mapBifunctorHomologicalComplexObjObjIso :
   inv := HomologicalComplex₂.homMk (fun ⟨i₁, i₂⟩ ↦ (e.inv.app (K₁.X i₁)).app (K₂.X i₂))
     (fun _ _ _ _ ↦ (NatTrans.congr_app (e.inv.naturality _) _).symm)
     (fun _ _ _ _ ↦ ((e.inv.app _).naturality _).symm)
-  hom_inv_id := by ext; simp [← NatTrans.comp_app]; rfl
-  inv_hom_id := by ext; simp [← NatTrans.comp_app]; rfl
+  hom_inv_id := by ext; simp [← NatTrans.comp_app]
+  inv_hom_id := by ext; simp [← NatTrans.comp_app]
 
 variable (c : ComplexShape J) [TotalComplexShape c₁ c₂ c] [DecidableEq J]
   [HasMapBifunctor K₁ K₂ F c] [HasMapBifunctor K₁ K₂ G c]

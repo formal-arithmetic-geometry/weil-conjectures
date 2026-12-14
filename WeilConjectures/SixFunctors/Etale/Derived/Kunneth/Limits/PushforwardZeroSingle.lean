@@ -40,9 +40,17 @@ noncomputable def singleFunctorIsoQObj {X : Scheme.{u}}
     (G : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :
     (DerivedCategory.Plus.singleFunctor _ 0).obj G ≅
       DerivedCategory.Plus.Q.obj (singleComplex Λ G) :=
+  let e₁ : DerivedCategory.Plus.ι.obj ((DerivedCategory.Plus.singleFunctor _ 0).obj G) ≅
+      (DerivedCategory.singleFunctor _ 0).obj G :=
+    (DerivedCategory.Plus.singleFunctorιIso
+      (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) 0).app G
+  let e₂ : DerivedCategory.Plus.ι.obj (DerivedCategory.Plus.Q.obj (singleComplex Λ G)) ≅
+      DerivedCategory.Q.obj (singleComplex Λ G).obj :=
+    (DerivedCategory.Plus.QCompιIso
+      (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))).app (singleComplex Λ G)
   DerivedCategory.Plus.ι.preimageIso (X := (DerivedCategory.Plus.singleFunctor _ 0).obj G)
     (Y := DerivedCategory.Plus.Q.obj (singleComplex Λ G))
-    ((DerivedCategory.singleFunctorIsoCompQ _ 0).app G)
+    (e₁ ≪≫ (DerivedCategory.singleFunctorIsoCompQ _ 0).app G ≪≫ e₂.symm)
 
 namespace LimitStage
 

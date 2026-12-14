@@ -284,7 +284,8 @@ theorem etaleFiniteTwistPullback_rest (A : Type (u + 1)) [CommRing A] (m : ℕ)
                 ((Etale.upperStar (ModuleCat.{u + 1} A) v).leftDerivedFunctor.obj K)).mapIso
                 ((Etale.singleFunctorCompLeftDerivedUpperStarIso
                   (ModuleCat.{u + 1} A) v).app (finiteEtaleTateSheaf A m T hA a) ≪≫
-                (DerivedCategory.singleFunctor _ 0).mapIso (c v hT hT' a)))) ∧
+                (DerivedCategory.singleFunctor
+                  (Sheaf T'.smallEtaleTopology (ModuleCat.{u + 1} A)) 0).mapIso (c v hT hT' a)))) ∧
     (∀ (m' : ℕ), 0 < m' → ∀ (hdiv : m ∣ m')
         (T : Scheme.{u}),
       IsUnit (m' : Γ(T, ⊤)) →
@@ -325,7 +326,8 @@ theorem etaleFiniteTwistPullback_rest (A : Type (u + 1)) [CommRing A] (m : ℕ)
         (finiteEtaleTateSheaf A m T' hA a) :=
       (Etale.singleFunctorCompLeftDerivedUpperStarIso
       (ModuleCat.{u + 1} A) v).app (finiteEtaleTateSheaf A m T hA a) ≪≫
-      (DerivedCategory.singleFunctor _ 0).mapIso (c v hT hT' a)
+      (DerivedCategory.singleFunctor (Sheaf T'.smallEtaleTopology (ModuleCat.{u + 1} A)) 0).mapIso
+        (c v hT hT' a)
     let e₂ : Etale.derivedTensorRight (ModuleCat.{u + 1} A) T' (F.obj M) ≅
         Etale.derivedTensorRight (ModuleCat.{u + 1} A) T'
           ((DerivedCategory.singleFunctor _ 0).obj (finiteEtaleTateSheaf A m T' hA a)) :=

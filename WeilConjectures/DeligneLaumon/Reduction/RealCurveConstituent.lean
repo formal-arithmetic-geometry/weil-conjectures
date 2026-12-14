@@ -104,7 +104,7 @@ theorem IsPureOfWeightOn.weight_eq [IsAlgClosed K] {M : FrobeniusModule.{u} K}
   rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff] at hx
   have hx' : M.frobenius x = α • (x : M.carrier) := congrArg Subtype.val hx.1
   have hx0 : (x : M.carrier) ≠ 0 := fun h0 ↦ hx.2 (Subtype.ext h0)
-  have e := (h α x x.2 hx0 hx').symm.trans (h' α x x.2 hx0 hx')
+  have e := (h α x x.property hx0 hx').symm.trans (h' α x x.property hx0 hx')
   have hq' : (1 : ℝ) < q := by exact_mod_cast hq
   have := (Real.rpow_right_inj (by linarith) hq'.ne').1 e
   linarith [this]

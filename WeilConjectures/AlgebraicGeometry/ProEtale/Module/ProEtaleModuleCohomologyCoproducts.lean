@@ -75,10 +75,10 @@ private def total_coproduct_isColimit {C : Type u} [Category.{v} C] [Preadditive
   have heval (p q : ℤ) : IsColimit
       (Cofan.mk (((∐ E).X p).X q) (fun i ↦ ((Sigma.ι E i).f p).f q)) :=
     (isColimitMapCoconeCofanMkEquiv
-      (HomologicalComplex.eval _ c p ⋙ HomologicalComplex.eval C c q) E _).1
+      (HomologicalComplex.eval _ c p ⋙ HomologicalComplex.eval C c q) E _).toFun
       (isColimitOfPreserves _ (coproductIsCoproduct E))
   apply (isColimitMapCoconeCofanMkEquiv (HomologicalComplex.eval C c n)
-    (fun i ↦ (E i).total c) (fun i ↦ total.map (Sigma.ι E i) c)).2
+    (fun i ↦ (E i).total c) (fun i ↦ total.map (Sigma.ι E i) c)).invFun
   refine Cofan.IsColimit.mk _ (fun t ↦ (∐ E).totalDesc
     (fun p q h ↦ (heval p q).desc
       (Cofan.mk t.pt (fun i ↦ (E i).ιTotal c p q n h ≫ t.inj i)))) ?_ ?_
@@ -140,7 +140,7 @@ private theorem total_preservesCoproducts {C : Type u} [Category.{v} C] [Preaddi
   have : PreservesColimit (Discrete.functor E)
       (totalFunctor C (.up ℤ) (.up ℤ) (.up ℤ)) := by
     apply preservesColimit_of_preserves_colimit_cocone (coproductIsCoproduct E)
-    apply (isColimitMapCoconeCofanMkEquiv _ _ _).2
+    apply (isColimitMapCoconeCofanMkEquiv _ _ _).invFun
     exact total_coproduct_isColimit I E
   exact preservesColimit_of_iso_diagram _ he
 

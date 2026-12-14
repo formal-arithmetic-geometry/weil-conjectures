@@ -33,8 +33,8 @@ private theorem matrix_comp {X : Scheme.{u}} {I J K : Type u}
   rfl
 
 private theorem matrix_rank_conjugate {X : Scheme.{u}} {I J K L : Type u}
-    [Fintype I] [Finite J] [DecidableEq J]
-    [Fintype K] [Finite L] [DecidableEq L]
+    [Finite I] [Finite J] [DecidableEq J]
+    [Finite K] [Finite L] [DecidableEq L]
     {F : Type u} [Field F] (ρ : Γ(X, ⊤) →+* F)
     (p : free (R := X.ringCatSheaf) I ⟶ free J)
     (s : free (R := X.ringCatSheaf) I ≅ free K)
@@ -42,6 +42,8 @@ private theorem matrix_rank_conjugate {X : Scheme.{u}} {I J K L : Type u}
     ((freeMatrix (s.inv ≫ p ≫ t.hom)).map ρ).rank =
       ((freeMatrix p).map ρ).rank := by
   classical
+  let _ := Fintype.ofFinite I
+  let _ := Fintype.ofFinite K
   let _ := Fintype.ofFinite J
   let _ := Fintype.ofFinite L
   have hle {A B C D : Type u}
@@ -58,28 +60,30 @@ private theorem matrix_rank_conjugate {X : Scheme.{u}} {I J K L : Type u}
     Category.comp_id] using h
 
 private theorem block_rank {F : Type u} [Field F] {I J K L : Type u}
-    [Finite I] [Fintype J] [Finite K] [Fintype L]
+    [Finite I] [Finite J] [Finite K] [Finite L]
     (A : Matrix I J F) (B : Matrix K L F) :
     (Matrix.fromBlocks A 0 0 B).rank = A.rank + B.rank := by
+  let _ := Fintype.ofFinite J
+  let _ := Fintype.ofFinite L
   let e := LinearEquiv.sumArrowLequivProdArrow J L F F
   let d := LinearEquiv.sumArrowLequivProdArrow I K F F
   have h : (Matrix.fromBlocks A 0 0 B).mulVecLin =
       d.symm.toLinearMap ∘ₗ (A.mulVecLin.prodMap B.mulVecLin) ∘ₗ e.toLinearMap := by
     ext z i
     cases i <;> simp [Matrix.fromBlocks_mulVec, e, d] <;> rfl
-  rw [Matrix.rank, h, LinearMap.range_comp, LinearMap.range_comp,
+  rw [← Matrix.finrank_range_mulVecLin, h, LinearMap.range_comp, LinearMap.range_comp,
     LinearEquiv.range, Submodule.map_top, LinearEquiv.finrank_map_eq,
     LinearMap.range_prodMap]
   let E : (A.mulVecLin.range.prod B.mulVecLin.range) ≃ₗ[F]
       A.mulVecLin.range × B.mulVecLin.range :=
-    { toFun := fun v ↦ (⟨v.1.1, v.2.1⟩, ⟨v.1.2, v.2.2⟩)
-      invFun := fun v ↦ ⟨(v.1.1, v.2.1), v.1.2, v.2.2⟩
+    { toFun := fun v ↦ (⟨v.val.1, v.property.1⟩, ⟨v.val.2, v.property.2⟩)
+      invFun := fun v ↦ ⟨(v.1.val, v.2.val), v.1.property, v.2.property⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl
       map_add' := fun _ _ ↦ rfl
       map_smul' := fun _ _ ↦ rfl }
-  rw [E.finrank_eq, Module.finrank_prod]
-  rfl
+  rw [E.finrank_eq, Module.finrank_prod, Matrix.finrank_range_mulVecLin,
+    Matrix.finrank_range_mulVecLin]
 
 private noncomputable def sumFreeIso {X : Scheme.{u}} (I J : Type u) :
     free (R := X.ringCatSheaf) (I ⊕ J) ≅ free I ⊞ free J :=
@@ -180,7 +184,7 @@ theorem local_block_residue_rank
     (hform : (restrictFunctor U.ι).map ((Modules.pullback j).map φ) =
       eS.hom ≫ biprod.map f δ ≫ eT.inv)
     (x : U.toScheme) : ((freeMatrix (eM.inv ≫ φ ≫ eN.hom)).map
-        (Y.Γevaluation (j.base x.1))).rank =
+        (Y.Γevaluation (j.base x.val))).rank =
       a + ((freeMatrix δ).map (U.toScheme.Γevaluation x)).rank := by
   classical
   let A := freeMatrix (eM.inv ≫ φ ≫ eN.hom)
@@ -215,11 +219,11 @@ theorem local_block_residue_rank
       _ = _ := rfl
   let ρ := (U.toScheme.Γevaluation x).hom
   have heval : ((A.map (U.ι ≫ j).appTop).map ρ) =
-      (A.map (Y.Γevaluation (j.base x.1))).map ((U.ι ≫ j).residueFieldMap x) := by
+      (A.map (Y.Γevaluation (j.base x.val))).map ((U.ι ≫ j).residueFieldMap x) := by
     ext i k
     exact (Scheme.Γevaluation_naturality_apply (U.ι ≫ j) x (A i k)).symm
   have hrank : ((freeMatrix (eMU.inv ≫ ψ ≫ eNU.hom)).map ρ).rank =
-      (A.map (Y.Γevaluation (j.base x.1))).rank := by
+      (A.map (Y.Γevaluation (j.base x.val))).rank := by
     rw [hlocal, heval]
     exact rank_map_ulift ((U.ι ≫ j).residueFieldMap x).hom _
   let s := eMU.symm ≪≫ eS ≪≫
@@ -233,7 +237,7 @@ theorem local_block_residue_rank
     rw [show ψ = eS.hom ≫ biprod.map f δ ≫ eT.inv from hform]
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
   calc
-    (A.map (Y.Γevaluation (j.base x.1))).rank =
+    (A.map (Y.Γevaluation (j.base x.val))).rank =
         ((freeMatrix (eMU.inv ≫ ψ ≫ eNU.hom)).map ρ).rank := hrank.symm
     _ = ((freeMatrix (s.inv ≫ (eMU.inv ≫ ψ ≫ eNU.hom) ≫ t.hom)).map ρ).rank :=
       (matrix_rank_conjugate ρ _ s t).symm

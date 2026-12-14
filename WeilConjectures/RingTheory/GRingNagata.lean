@@ -49,10 +49,10 @@ theorem isN1_of_finite_maximal (B : Type u) (L : Type v) [CommRing B] [IsDomain 
     IsN1 B L := by
   classical
   have hC (m : {m : Ideal B | m.IsMaximal}) : ∃ C : Subalgebra B L, C ≤ integralClosure B L ∧
-      Module.Finite B C ∧ ∀ (q : Ideal C) [q.IsPrime], Ideal.comap (algebraMap B C) q = m.1 →
+      Module.Finite B C ∧ ∀ (q : Ideal C) [q.IsPrime], Ideal.comap (algebraMap B C) q = m.val →
         IsIntegrallyClosed (Localization.AtPrime q) :=
-    have : m.1.IsMaximal := m.2
-    exists_local_normal_intermediate_algebra B L m.1 (hMax m.1)
+    have : m.val.IsMaximal := m.property
+    exists_local_normal_intermediate_algebra B L m.val (hMax m.val)
   choose C hCi hCfin hCn using hC
   have : Finite {m : Ideal B | m.IsMaximal} := hfin.to_subtype
   let := Fintype.ofFinite {m : Ideal B | m.IsMaximal}
@@ -173,7 +173,7 @@ theorem isN2_of_isGRing (A : Type u) [CommRing A] [IsDomain A] [IsLocalRing A]
     IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
   have : Module.Finite A (integralClosure B L) := Module.Finite.trans B _
   let i : integralClosure A L →ₗ[A] integralClosure B L :=
-    { toFun := fun x ↦ ⟨x, x.2.tower_top⟩
+    { toFun := fun x ↦ ⟨x, x.property.tower_top⟩
       map_add' := fun _ _ ↦ rfl
       map_smul' := fun _ _ ↦ rfl }
   exact Module.Finite.of_injective i fun x y h ↦

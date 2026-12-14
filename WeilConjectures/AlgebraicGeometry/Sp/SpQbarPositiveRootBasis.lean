@@ -235,11 +235,11 @@ theorem spQbarPositiveRootBasis
   let : IsSifted (PadicAlgCl.FiniteIntermediateField ℓ) := IsFiltered.isSifted
   let : ∀ E, MonObj (A.obj E) := by
     change ∀ E : PadicAlgCl.FiniteIntermediateField ℓ,
-      MonObj (condensedRingObj.{u} (Profinite.continuousMapRingObj.{u} E.1) X)
+      MonObj (condensedRingObj.{u} (Profinite.continuousMapRingObj.{u} E.val) X)
     infer_instance
   let : ∀ E, ModObj (A.obj E) (M.obj E) := by
     change ∀ E : PadicAlgCl.FiniteIntermediateField ℓ,
-      ModObj (condensedRingObj.{u} (Profinite.continuousMapRingObj.{u} E.1) X)
+      ModObj (condensedRingObj.{u} (Profinite.continuousMapRingObj.{u} E.val) X)
         (spRationalTwist X ℓ E).X
     exact fun E ↦ (spRationalTwist X ℓ E).mod
   let cA := (upperStarFromPoint X).mapCocone (Profinite.padicAlgClRingObjCocone ℓ)

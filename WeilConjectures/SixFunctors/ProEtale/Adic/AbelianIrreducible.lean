@@ -76,7 +76,7 @@ theorem isAdicLisseSheaf_kernel_cokernel_of_irreducibleSpace {Y : Scheme.{u}}
     have : (M k).map (PadicAlgCl.locallyFiniteFunctionsEval v₀) =
         (M k).map (PadicAlgCl.locallyFiniteFunctionsEval v) := by
       ext a b
-      exact (hv.map ((M k) a b).1.continuous).eq
+      exact (hv.map ((M k) a b).val.continuous).eq
     simp only [rk, this]
   -- the rank at every point equals the rank at the generic point
   have hsurj : ∀ y, ∃ k, y ∈ Set.range (g k) :=

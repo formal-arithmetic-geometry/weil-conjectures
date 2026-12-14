@@ -101,7 +101,7 @@ private theorem finite_purelyInseparable_of_field_square
   let := g'.toAlgebra
   let := a.toAlgebra
   let := (e.toRingHom.comp g).toAlgebra
-  let E : K ≃ₐ[k] K' := { __ := e, commutes' := fun _ ↦ rfl }
+  let E : K ≃ₐ[k] K' := .ofCommutes e fun _ ↦ rfl
   have : Module.Finite k K := h.1
   have : IsPurelyInseparable k K := h.2
   have : Module.Finite k K' := Module.Finite.equiv E.toLinearEquiv

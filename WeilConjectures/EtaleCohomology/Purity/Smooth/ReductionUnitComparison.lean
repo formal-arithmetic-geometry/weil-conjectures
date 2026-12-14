@@ -25,7 +25,7 @@ functor `Ψ` (`AlgebraicGeometry.Etale.derivedExtendScalarsConstantComplexEtaIso
 
 @[expose] public section
 
-universe u
+universe u u₁ u₂
 
 open CategoryTheory Limits MonoidalCategory
 
@@ -58,14 +58,6 @@ lemma singleFunctorObjUnitIso_hom_comp_ε :
 
 end Unit
 
-variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] {ρ : Λ →+* Λ'} {a : Λ}
-  (hρ : Function.Surjective ρ) (ha : RingHom.ker ρ = Ideal.span {a}) (X : Scheme.{u})
-
-/-- The unit sheaf of `X_ét` is flat. -/
-lemma flat_unit_sheaf (Γ : Type (u + 1)) [CommRing Γ] :
-    ObjectProperty.flat (𝟙_ (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Γ))) :=
-  ObjectProperty.flat_of_tensorIso (λ_ _)
-
 /-- Two naturality squares, in an arbitrary situation `Q ≅ q ⋙ Qh` and `sing ≅ singCx ⋙ Q`. -/
 private lemma map_comp_hom_app_comp_map_comp_inv_app_aux {S Cx K D : Type*} [Category* S]
     [Category* Cx] [Category* K] [Category* D] (q : Cx ⥤ K) (Qh : K ⥤ D) (Q : Cx ⥤ D)
@@ -75,6 +67,73 @@ private lemma map_comp_hom_app_comp_map_comp_inv_app_aux {S Cx K D : Type*} [Cat
         e.inv.app (singCx.obj P') =
       Qh.map (g ≫ q.map (f ≫ singCx.map t)) := by
   simp
+
+section GenericUnit
+
+variable {A : Type u₁} [Category.{u + 1} A] [Abelian A] [IsGrothendieckAbelian.{u + 1} A]
+  [MonoidalCategory A] [MonoidalPreadditive A] [SymmetricCategory A] [MonoidalClosed A]
+  [Abelian.HasFunctorialFlatResolution A]
+  {A' : Type u₂} [Category.{u + 1} A'] [Abelian A'] [IsGrothendieckAbelian.{u + 1} A']
+  [MonoidalCategory A'] [MonoidalPreadditive A'] [SymmetricCategory A'] [MonoidalClosed A']
+  [Abelian.HasFunctorialFlatResolution A'] {X : Scheme.{u}}
+  (F : Sheaf X.smallEtaleTopology A ⥤ Sheaf X.smallEtaleTopology A') [F.Additive]
+  [hF : F.PreservesKFlatQuasiIso] [F.PreservesFlat] [F.IsLeftAdjoint] [F.Monoidal]
+
+/-- The unit comparison of the left derived functor `LF` of a monoidal functor `F` between
+categories of étale sheaves is computed in degree zero: through the identifications of the units
+with the unit sheaves placed in degree zero, it is `LF(𝟙[0]) ≅ (F 𝟙)[0]` followed by the unit
+comparison `F 𝟙 ⟶ 𝟙`. -/
+private lemma η_leftDerivedFunctor_eq
+    (hflat : ObjectProperty.flat (𝟙_ (Sheaf X.smallEtaleTopology A))) :
+    letI := F.leftDerivedFunctorOplaxMonoidal
+    η F.leftDerivedFunctor = F.leftDerivedFunctor.map (singleFunctorObjUnitIso A X).inv ≫
+      (F.leftDerivedFunctorSingleFunctorIsoOfFlat hflat).hom ≫
+      (DerivedCategory.singleFunctor _ 0).map (η F) ≫ (singleFunctorObjUnitIso A' X).hom := by
+  have := DerivedCategory.isIso_ε_Qh (Sheaf X.smallEtaleTopology A')
+  have hη := F.leftDerivedFunctorMonoidal_η
+  rw [← cancel_mono (ε DerivedCategory.Qh)]
+  set L := F.leftDerivedFunctor
+  have e3 : (F.leftDerivedFunctorSingleFunctorIsoOfFlat hflat).hom =
+      L.map (singleFunctorObjIsoQh _).hom ≫ F.leftDerivedFunctorCounit.app _ ≫
+        DerivedCategory.Qh.map ((F.mapHomotopyCategoryFactors (.up ℤ)).hom.app _) ≫
+        (DerivedCategory.quotientCompQhIso _).hom.app _ ≫
+        DerivedCategory.Q.map
+          ((HomologicalComplex.singleMapHomologicalComplex F (.up ℤ) 0).hom.app _) ≫
+        (DerivedCategory.singleFunctorIsoCompQ (Sheaf X.smallEtaleTopology A') 0).inv.app
+          (F.obj (𝟙_ _)) := by
+    simp [Functor.leftDerivedFunctorSingleFunctorIsoOfFlat, singleFunctorObjIsoQh, L]
+  erw [hη]
+  rw [Category.assoc, Category.assoc, Category.assoc, singleFunctorObjUnitIso_hom_comp_ε,
+    singleFunctorObjUnitIso_inv_eq, e3]
+  change _ = L.map _ ≫ _
+  simp only [Functor.map_comp, Category.assoc, Iso.inv_hom_id_map_assoc]
+  congr 1
+  have key : DerivedCategory.Qh.map (η (F.mapHomotopyCategory (.up ℤ))) =
+      DerivedCategory.Qh.map ((F.mapHomotopyCategoryFactors (.up ℤ)).hom.app _) ≫
+        (DerivedCategory.quotientCompQhIso _).hom.app _ ≫
+        DerivedCategory.Q.map
+          ((HomologicalComplex.singleMapHomologicalComplex F (.up ℤ) 0).hom.app _) ≫
+        (DerivedCategory.singleFunctorIsoCompQ (Sheaf X.smallEtaleTopology A') 0).inv.app
+          (F.obj (𝟙_ _)) ≫
+        (DerivedCategory.singleFunctor _ 0).map (η F) ≫
+        (singleFunctorObjIsoQh (𝟙_ (Sheaf X.smallEtaleTopology A'))).hom := by
+    simp only [singleFunctorObjIsoQh, Iso.trans_hom, Iso.app_hom, Iso.symm_hom]
+    rw [map_comp_hom_app_comp_map_comp_inv_app_aux
+      (e := DerivedCategory.quotientCompQhIso (Sheaf X.smallEtaleTopology A'))
+      (s := DerivedCategory.singleFunctorIsoCompQ (Sheaf X.smallEtaleTopology A') 0)]
+    rw [Functor.mapHomotopyCategoryFactors_hom_app, Category.id_comp]
+    congr 1
+  exact congrArg (_ ≫ ·) key
+
+end GenericUnit
+
+variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] {ρ : Λ →+* Λ'} {a : Λ}
+  (hρ : Function.Surjective ρ) (ha : RingHom.ker ρ = Ideal.span {a}) (X : Scheme.{u})
+
+/-- The unit sheaf of `X_ét` is flat. -/
+lemma flat_unit_sheaf (Γ : Type (u + 1)) [CommRing Γ] :
+    ObjectProperty.flat (𝟙_ (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Γ))) :=
+  ObjectProperty.flat_of_tensorIso (λ_ _)
 
 /-- **The unit comparison of `Ψ` is computed in degree zero**: through the identifications of the
 units with the unit sheaves placed in degree zero, the unit comparison `Ψ Λ_X ≅ Λ'_X` is
@@ -87,51 +146,9 @@ theorem derivedExtendScalarsConstantComplexEtaIso_hom_eq :
         ((Sheaf.extendScalars X.smallEtaleTopology ρ).leftDerivedFunctorSingleFunctorIsoOfFlat
           (flat_unit_sheaf X Λ)).hom ≫
         (DerivedCategory.singleFunctor _ 0).map (η (Sheaf.extendScalars X.smallEtaleTopology ρ)) ≫
-        (singleFunctorObjUnitIso (ModuleCat.{u + 1} Λ') X).hom := by
-  have := preservesKFlatQuasiIso_extendScalars hρ ha X
-  have := DerivedCategory.isIso_ε_Qh (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ'))
-  have hη := (Sheaf.extendScalars X.smallEtaleTopology ρ).leftDerivedFunctorMonoidal_η
-  rw [← cancel_mono (ε DerivedCategory.Qh)]
-  set L := (Sheaf.extendScalars X.smallEtaleTopology ρ).leftDerivedFunctor
-  have e3 : ((Sheaf.extendScalars X.smallEtaleTopology ρ).leftDerivedFunctorSingleFunctorIsoOfFlat
-      (flat_unit_sheaf X Λ)).hom =
-      L.map (singleFunctorObjIsoQh _).hom ≫
-        (Sheaf.extendScalars X.smallEtaleTopology ρ).leftDerivedFunctorCounit.app _ ≫
-        DerivedCategory.Qh.map
-          (((Sheaf.extendScalars X.smallEtaleTopology ρ).mapHomotopyCategoryFactors (.up ℤ)).hom.app
-            _) ≫
-        (DerivedCategory.quotientCompQhIso _).hom.app _ ≫
-        DerivedCategory.Q.map ((HomologicalComplex.singleMapHomologicalComplex
-          (Sheaf.extendScalars X.smallEtaleTopology ρ) (.up ℤ) 0).hom.app _) ≫
-        (DerivedCategory.singleFunctorIsoCompQ (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ'))
-          0).inv.app ((Sheaf.extendScalars X.smallEtaleTopology ρ).obj (𝟙_ _)) := by
-    simp [Functor.leftDerivedFunctorSingleFunctorIsoOfFlat, singleFunctorObjIsoQh, L]
-  erw [hη]
-  rw [Category.assoc, Category.assoc, Category.assoc, singleFunctorObjUnitIso_hom_comp_ε,
-    singleFunctorObjUnitIso_inv_eq, e3]
-  change _ = L.map _ ≫ _
-  simp only [Functor.map_comp, Category.assoc, Iso.inv_hom_id_map_assoc]
-  congr 1
-  have key : DerivedCategory.Qh.map
-      (η ((Sheaf.extendScalars X.smallEtaleTopology ρ).mapHomotopyCategory (.up ℤ))) =
-      DerivedCategory.Qh.map
-          (((Sheaf.extendScalars X.smallEtaleTopology ρ).mapHomotopyCategoryFactors
-            (.up ℤ)).hom.app _) ≫
-        (DerivedCategory.quotientCompQhIso _).hom.app _ ≫
-        DerivedCategory.Q.map ((HomologicalComplex.singleMapHomologicalComplex
-          (Sheaf.extendScalars X.smallEtaleTopology ρ) (.up ℤ) 0).hom.app _) ≫
-        (DerivedCategory.singleFunctorIsoCompQ (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ'))
-          0).inv.app ((Sheaf.extendScalars X.smallEtaleTopology ρ).obj (𝟙_ _)) ≫
-        (DerivedCategory.singleFunctor _ 0).map (η (Sheaf.extendScalars X.smallEtaleTopology ρ)) ≫
-        (singleFunctorObjIsoQh (𝟙_ (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ')))).hom := by
-    simp only [singleFunctorObjIsoQh, Iso.trans_hom, Iso.app_hom, Iso.symm_hom]
-    rw [map_comp_hom_app_comp_map_comp_inv_app_aux
-      (e := DerivedCategory.quotientCompQhIso (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ')))
-      (s := DerivedCategory.singleFunctorIsoCompQ
-        (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ')) 0)]
-    rw [Functor.mapHomotopyCategoryFactors_hom_app, Category.id_comp]
-    congr 1
-  exact congrArg (_ ≫ ·) key
+        (singleFunctorObjUnitIso (ModuleCat.{u + 1} Λ') X).hom :=
+  η_leftDerivedFunctor_eq (Sheaf.extendScalars X.smallEtaleTopology ρ)
+    (hF := preservesKFlatQuasiIso_extendScalars hρ ha X) (flat_unit_sheaf X Λ)
 
 end AlgebraicGeometry.Etale
 
@@ -435,6 +452,23 @@ lemma upperStar_map_extendScalarsConstantZModIso_inv_comp :
     Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp]
 
 
+omit [CommRing Λ] in
+/-- The identification `Lf^* M_Y ≅ M_X` of constant complexes is the composite of the commutation
+of `Lf^*` with the single functors and of `f^* M_Y ≅ M_X`. -/
+private lemma singleFunctorCompLeftDerivedUpperStarIso_hom_app_comp_upperStarConstantSheafIso
+    (A : Type*) [Category.{u + 1} A] [Abelian A] [IsGrothendieckAbelian.{u + 1} A]
+    [MonoidalCategory A] [MonoidalPreadditive A] [SymmetricCategory A] [MonoidalClosed A]
+    [Abelian.HasFunctorialFlatResolution A] (M : A) :
+    (singleFunctorCompLeftDerivedUpperStarIso A f).hom.app
+        ((constantSheaf Y.smallEtaleTopology A).obj M) ≫
+      (DerivedCategory.singleFunctor _ 0).map ((upperStarConstantSheafIso A f).hom.app M) =
+      (leftDerivedUpperStarSingleConstantSheafIso A f M).hom := by
+  simp only [singleFunctorCompLeftDerivedUpperStarIso,
+    Functor.singleFunctorCompLeftDerivedFunctorIso, leftDerivedUpperStarSingleConstantSheafIso,
+    Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, NatTrans.comp_app,
+    Functor.isoWhiskerLeft_hom, Functor.whiskerLeft_app, Category.assoc,
+    leftDerivedUpperStarIsoMapDerivedCategory]
+
 variable (Λ) in
 /-- The unit of `D(Y_ét)` placed in degree zero, pulled back along `f : X ⟶ Y`, stated at the
 unit `𝟙_` of the coefficients. -/
@@ -447,17 +481,7 @@ lemma leftDerivedUpperStar_map_singleFunctorObjUnitIso_inv_comp_upperStarConstan
         ((upperStarConstantSheafIso (ModuleCat.{u + 1} Λ) f).hom.app (𝟙_ _)) =
     (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) f).hom ≫
       (singleFunctorObjUnitIso (ModuleCat.{u + 1} Λ) X).inv := by
-  have hs : (singleFunctorCompLeftDerivedUpperStarIso (ModuleCat.{u + 1} Λ) f).hom.app
-        ((constantSheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj (𝟙_ _)) ≫
-      (DerivedCategory.singleFunctor _ 0).map
-        ((upperStarConstantSheafIso (ModuleCat.{u + 1} Λ) f).hom.app (𝟙_ _)) =
-      (leftDerivedUpperStarSingleConstantSheafIso (ModuleCat.{u + 1} Λ) f (𝟙_ _)).hom := by
-    simp only [singleFunctorCompLeftDerivedUpperStarIso,
-      Functor.singleFunctorCompLeftDerivedFunctorIso, leftDerivedUpperStarSingleConstantSheafIso,
-      Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, NatTrans.comp_app,
-      Functor.isoWhiskerLeft_hom, Functor.whiskerLeft_app, Category.assoc,
-      leftDerivedUpperStarIsoMapDerivedCategory]
-  rw [hs]
+  rw [singleFunctorCompLeftDerivedUpperStarIso_hom_app_comp_upperStarConstantSheafIso f _ (𝟙_ _)]
   exact leftDerivedUpperStar_map_singleFunctorObjUnitIso_inv_comp _ f
 
 variable (Λ) in
@@ -471,8 +495,48 @@ lemma leftDerivedUpperStar_map_singleFunctorObjUnitIso_inv_comp_upperStarConstan
       (DerivedCategory.singleFunctor _ 0).map
         ((upperStarConstantSheafIso (ModuleCat.{u + 1} Λ) f).hom.app (ModuleCat.of Λ Λ)) =
     (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) f).hom ≫
-      (singleFunctorObjUnitIso (ModuleCat.{u + 1} Λ) X).inv :=
-  leftDerivedUpperStar_map_singleFunctorObjUnitIso_inv_comp_upperStarConstantSheafIso_unit Λ f
+      (singleFunctorObjUnitIso (ModuleCat.{u + 1} Λ) X).inv := by
+  rw [singleFunctorCompLeftDerivedUpperStarIso_hom_app_comp_upperStarConstantSheafIso f _
+    (ModuleCat.of Λ Λ)]
+  exact leftDerivedUpperStar_map_singleFunctorObjUnitIso_inv_comp _ f
+
+/-- A diagram chase in arbitrary categories: for `σ : S ⋙ L ⟶ P ⋙ S'`, if
+`P e ≫ w = c ≫ e'` and `L u ≫ σ_C ≫ S' c = ε ≫ u'`, then
+`L(u ≫ S e) ≫ σ_Z ≫ S' w = ε ≫ u' ≫ S' e'`. -/
+private lemma map_comp_comp_map_eq_of_naturality {𝒟 𝒟' 𝒮 𝒮' : Type*} [Category* 𝒟]
+    [Category* 𝒟'] [Category* 𝒮] [Category* 𝒮'] {S : 𝒮 ⥤ 𝒟} {L : 𝒟 ⥤ 𝒟'} {S' : 𝒮' ⥤ 𝒟'}
+    {P : 𝒮 ⥤ 𝒮'} (σ : S ⋙ L ⟶ P ⋙ S') {O : 𝒟} {O' : 𝒟'} {C Z : 𝒮} {C' Z' : 𝒮'}
+    {u : O ⟶ S.obj C} {u' : O' ⟶ S'.obj C'} {e : C ⟶ Z} {e' : C' ⟶ Z'} {w : P.obj Z ⟶ Z'}
+    {c : P.obj C ⟶ C'} {ε : L.obj O ⟶ O'} (h₁ : P.map e ≫ w = c ≫ e')
+    (h₂ : L.map u ≫ σ.app C ≫ S'.map c = ε ≫ u') :
+    L.map (u ≫ S.map e) ≫ σ.app Z ≫ S'.map w = ε ≫ u' ≫ S'.map e' := by
+  have hσ := σ.naturality e
+  simp only [Functor.comp_map] at hσ
+  rw [L.map_comp, Category.assoc, reassoc_of% hσ, ← S'.map_comp, h₁, S'.map_comp,
+    reassoc_of% h₂]
+
+variable (Λ) in
+/-- The direct identification `Λ_T ≅ (Λ ⊗ ℤ)[0]`, unfolded. -/
+private lemma constantComplexIsoSingleFunctorExtendScalarsIntOfUnit_hom_eq (T : Scheme.{u}) :
+    (constantComplexIsoSingleFunctorExtendScalarsIntOfUnit T Λ).hom =
+      (singleFunctorObjUnitIso (ModuleCat.{u + 1} Λ) T).inv ≫
+        (DerivedCategory.singleFunctor _ 0).map
+          ((extendScalarsConstantZModIso (Λ := Λ) T (n := 0) (by simp)).inv :
+            𝟙_ (Sheaf T.smallEtaleTopology (ModuleCat.{u + 1} Λ)) ⟶
+              (extendScalars Λ T).obj T.constantSheafInt) :=
+  rfl
+
+variable (Λ) in
+/-- The inverse of the direct identification `Λ_T ≅ (Λ ⊗ ℤ)[0]`, unfolded. -/
+private lemma constantComplexIsoSingleFunctorExtendScalarsIntOfUnit_inv_eq (T : Scheme.{u}) :
+    (constantComplexIsoSingleFunctorExtendScalarsIntOfUnit T Λ).inv =
+      (DerivedCategory.singleFunctor _ 0).map
+          ((extendScalarsConstantZModIso (Λ := Λ) T (n := 0) (by simp)).hom :
+            (extendScalars Λ T).obj T.constantSheafInt ⟶
+              𝟙_ (Sheaf T.smallEtaleTopology (ModuleCat.{u + 1} Λ))) ≫
+        (singleFunctorObjUnitIso (ModuleCat.{u + 1} Λ) T).hom :=
+  rfl
+
 variable (Λ) in
 /-- The direct identification `Λ_Y ≅ (Λ ⊗ ℤ)[0]` is compatible with the derived pullback. -/
 lemma leftDerivedUpperStar_map_constantComplexIsoSingleFunctorExtendScalarsIntOfUnit_hom_comp :
@@ -483,14 +547,15 @@ lemma leftDerivedUpperStar_map_constantComplexIsoSingleFunctorExtendScalarsIntOf
       (DerivedCategory.singleFunctor _ 0).map (upperStarExtendScalarsConstantSheafIntIso Λ f).hom =
     (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) f).hom ≫
       (constantComplexIsoSingleFunctorExtendScalarsIntOfUnit X Λ).hom := by
-  have hσ := (singleFunctorCompLeftDerivedUpperStarIso (ModuleCat.{u + 1} Λ) f).hom.naturality
-    (extendScalarsConstantZModIso (Λ := Λ) Y (n := 0) (by simp)).inv
-  simp only [Functor.comp_map] at hσ
-  simp only [constantComplexIsoSingleFunctorExtendScalarsIntOfUnit, Iso.trans_hom, Iso.symm_hom,
-    Functor.mapIso_hom, Functor.map_comp, Category.assoc]
-  rw [reassoc_of% hσ, ← Functor.map_comp, upperStar_map_extendScalarsConstantZModIso_inv_comp,
-    Functor.map_comp]
-  rw [leftDerivedUpperStar_map_singleFunctorObjUnitIso_inv_comp_upperStarConstantSheafIso_assoc]
+  rw [constantComplexIsoSingleFunctorExtendScalarsIntOfUnit_hom_eq,
+    constantComplexIsoSingleFunctorExtendScalarsIntOfUnit_hom_eq]
+  exact map_comp_comp_map_eq_of_naturality
+    (C := (constantSheaf Y.smallEtaleTopology _).obj (ModuleCat.of Λ Λ))
+    (Z := (extendScalars Λ Y).obj Y.constantSheafInt)
+    (C' := (constantSheaf X.smallEtaleTopology _).obj (ModuleCat.of Λ Λ))
+    (Z' := (extendScalars Λ X).obj X.constantSheafInt) _
+    (upperStar_map_extendScalarsConstantZModIso_inv_comp f)
+    (leftDerivedUpperStar_map_singleFunctorObjUnitIso_inv_comp_upperStarConstantSheafIso Λ f)
 
 variable (Λ) in
 /-- The identification `Lf^* Λ_Y ≅ Λ_X` of the constant complexes is the unit comparison
@@ -520,6 +585,55 @@ variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] {ρ : Λ →+* Λ'
   [HasInvertibleExponent Λ X]
   [HasInvertibleExponent Λ' X]
 
+/-- A diagram chase in arbitrary categories: if `Ψ b ≫ i_P = i_Q ≫ S g` and `g ≫ c ≫ d = k`, then
+`Ψ(t ≫ b) ≫ (i_P ≫ S c) ≫ (S d ≫ t') = Ψ t ≫ i_Q ≫ S k ≫ t'`. -/
+private lemma map_comp_comp_comp_eq_of_naturality {𝒟 𝒟' 𝒮 : Type*} [Category* 𝒟]
+    [Category* 𝒟'] [Category* 𝒮] (Ψ : 𝒟 ⥤ 𝒟') (S : 𝒮 ⥤ 𝒟')
+    {A B C : 𝒟} {P Q R U : 𝒮} {V : 𝒟'} {t : A ⟶ B} {b : B ⟶ C}
+    {iP : Ψ.obj C ⟶ S.obj P} {iQ : Ψ.obj B ⟶ S.obj Q} {g : Q ⟶ P} {c : P ⟶ R} {d : R ⟶ U}
+    {k : Q ⟶ U} {t' : S.obj U ⟶ V} (hn : Ψ.map b ≫ iP = iQ ≫ S.map g)
+    (key : g ≫ c ≫ d = k) :
+    Ψ.map (t ≫ b) ≫ (iP ≫ S.map c) ≫ (S.map d ≫ t') = Ψ.map t ≫ iQ ≫ S.map k ≫ t' := by
+  subst key
+  simp only [Functor.map_comp, Category.assoc, reassoc_of% hn]
+
+omit [HasInvertibleExponent Λ X] in
+variable (Λ) in
+/-- The sheaf `Λ ⊗ ℤ` is flat. -/
+private lemma flat_extendScalars_constantSheafInt :
+    ObjectProperty.flat ((extendScalars Λ X).obj X.constantSheafInt) :=
+  ObjectProperty.prop_of_iso _ (extendScalarsConstantZModIso (Λ := Λ) X (n := 0) (by simp)).symm
+    (flat_unit_sheaf X Λ)
+
+private lemma derivedExtendScalarsConstantComplexKummerMap_eq_comp :
+    derivedExtendScalarsConstantComplexKummerMap hρ ha X =
+      (derivedExtendScalars hρ ha X).map (constantComplexIsoSingleFunctorExtendScalarsInt X Λ).hom ≫
+        ShortComplex.ShortExact.singleTranspose (Sheaf.restrictScalars X.smallEtaleTopology ρ)
+          (derivedExtendScalarsAdjunction hρ ha X)
+          ((extendScalarsToRestrictScalars ρ X).app X.constantSheafInt) ≫
+        (constantComplexIsoSingleFunctorExtendScalarsInt X Λ').inv :=
+  rfl
+
+omit [HasInvertibleExponent Λ X] [HasInvertibleExponent Λ' X] in
+/-- The identification `Ψ(Λ_X[0]) ≅ (Λ' ⊗_Λ Λ_X)[0]` is natural along `Λ_X ≅ Λ ⊗ ℤ`. -/
+private lemma derivedExtendScalars_map_singleFunctor_map_extendScalarsConstantZModIso_inv_comp :
+    haveI := preservesKFlatQuasiIso_extendScalars hρ ha X
+    (derivedExtendScalars hρ ha X).map ((DerivedCategory.singleFunctor _ 0).map
+        ((extendScalarsConstantZModIso (Λ := Λ) X (n := 0) (by simp)).inv :
+          𝟙_ (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) ⟶
+            (extendScalars Λ X).obj X.constantSheafInt)) ≫
+      ((Sheaf.extendScalars X.smallEtaleTopology ρ).leftDerivedFunctorSingleFunctorIsoOfFlat
+        (flat_extendScalars_constantSheafInt Λ X)).hom =
+      ((Sheaf.extendScalars X.smallEtaleTopology ρ).leftDerivedFunctorSingleFunctorIsoOfFlat
+        (flat_unit_sheaf X Λ)).hom ≫
+      (DerivedCategory.singleFunctor _ 0).map ((Sheaf.extendScalars X.smallEtaleTopology ρ).map
+        ((extendScalarsConstantZModIso (Λ := Λ) X (n := 0) (by simp)).inv :
+          𝟙_ (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) ⟶
+            (extendScalars Λ X).obj X.constantSheafInt)) :=
+  haveI := preservesKFlatQuasiIso_extendScalars hρ ha X
+  Functor.leftDerivedFunctorSingleFunctorIsoOfFlat_naturality _ (flat_unit_sheaf X Λ)
+    (flat_extendScalars_constantSheafInt Λ X) _
+
 /-- **The morphism `Ψ Λ_X ⟶ Λ'_X` of the Kummer classes is the unit comparison of `Ψ`**, as soon
 as the identifications `Λ_X ≅ (Λ ⊗ ℤ)[0]` and `Λ'_X ≅ (Λ' ⊗ ℤ)[0]` of the Kummer classes, pulled
 back from `Spec ℤ[1/n]`, are the direct ones
@@ -532,26 +646,19 @@ theorem derivedExtendScalarsConstantComplexKummerMap_eq_of_eq
     derivedExtendScalarsConstantComplexKummerMap hρ ha X =
       (derivedExtendScalarsConstantComplexEtaIso hρ ha X).hom := by
   have := preservesKFlatQuasiIso_extendScalars hρ ha X
-  have hP : ObjectProperty.flat ((extendScalars Λ X).obj X.constantSheafInt) :=
-    ObjectProperty.prop_of_iso _ (extendScalarsConstantZModIso (Λ := Λ) X (n := 0) (by simp)).symm
-      (flat_unit_sheaf X Λ)
   have hτ : ((Sheaf.extendScalarsAdjunction X.smallEtaleTopology ρ).homEquiv _ _).symm
       ((extendScalarsToRestrictScalars ρ X).app X.constantSheafInt) =
       (extendScalarsCompSheafExtendScalarsIso ρ X).hom.app X.constantSheafInt := by
     rw [Equiv.symm_apply_eq, Adjunction.homEquiv_unit]
     simp [extendScalarsToRestrictScalars]
-  have hn := Functor.leftDerivedFunctorSingleFunctorIsoOfFlat_naturality
-    (Sheaf.extendScalars X.smallEtaleTopology ρ) (flat_unit_sheaf X Λ) hP
-    (extendScalarsConstantZModIso (Λ := Λ) X (n := 0) (by simp)).inv
-  rw [derivedExtendScalarsConstantComplexKummerMap, h, h', derivedExtendScalarsAdjunction_eq,
-    Adjunction.singleTranspose_derivedAdjunctionMapDerivedCategory _ hP, hτ,
+  rw [derivedExtendScalarsConstantComplexKummerMap_eq_comp, h, h',
+    constantComplexIsoSingleFunctorExtendScalarsIntOfUnit_hom_eq,
+    constantComplexIsoSingleFunctorExtendScalarsIntOfUnit_inv_eq, derivedExtendScalarsAdjunction_eq,
+    Adjunction.singleTranspose_derivedAdjunctionMapDerivedCategory _
+      (flat_extendScalars_constantSheafInt Λ X), hτ,
     derivedExtendScalarsConstantComplexEtaIso_hom_eq]
-  simp only [constantComplexIsoSingleFunctorExtendScalarsIntOfUnit, Iso.trans_hom, Iso.trans_inv,
-    Iso.symm_hom, Iso.symm_inv, Functor.mapIso_hom, Functor.mapIso_inv, Category.assoc,
-    (derivedExtendScalars hρ ha X).map_comp]
-  erw [reassoc_of% hn]
-  rw [← Functor.map_comp_assoc, ← Functor.map_comp_assoc, Category.assoc]
-  exact congrArg (fun t ↦ _ ≫ _ ≫ (DerivedCategory.singleFunctor _ 0).map t ≫ _)
+  exact map_comp_comp_comp_eq_of_naturality _ _
+    (derivedExtendScalars_map_singleFunctor_map_extendScalarsConstantZModIso_inv_comp hρ ha X)
     (sheafExtendScalars_map_extendScalarsConstantZModIso_inv_comp ρ X)
 
 

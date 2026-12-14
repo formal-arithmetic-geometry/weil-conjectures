@@ -52,6 +52,5 @@ theorem coordinate_single_tensor_lax
   simp only [cupSingleTensorMap, Etale.singleCochainTensorIso, Iso.symm_inv,
     Iso.symm_hom, Iso.app_hom, Iso.app_inv, Iso.trans_hom,
     Category.assoc, tensorIso_hom, e]
-  rfl
 
 end AlgebraicGeometry.ProEtale.AffineZeroPurity

@@ -101,10 +101,10 @@ theorem strictHenselizationPointEvaluation_mem
     (strictHenselizationAffineDiagram barY)
     (isColimitSmallStrictHenselizationCocone barY) a
   let n := (equivSmallModel.{v} (strictHenselizationNeighbourhoods barY)).inverse.obj j.unop
-  let V := Spec (unop n.1.left)
-  let z : Spec (.of Ω) ⟶ V := n.2.left
-  let g : V ⟶ Y := n.1.hom
-  have hfac : z ≫ g = barY := Over.w n.2
+  let V := Spec (unop n.obj.left)
+  let z : Spec (.of Ω) ⟶ V := n.val.left
+  let g : V ⟶ Y := n.obj.hom
+  have hfac : z ≫ g = barY := Over.w n.val
   have heval : V.Γevaluation (z (IsLocalRing.closedPoint Ω)) ≫
       descResidueField (stalkClosedPointTo z) = z.appTop ≫ (ΓSpecIso (.of Ω)).hom := by
     dsimp [Γevaluation, evaluation]
@@ -123,7 +123,7 @@ theorem strictHenselizationPointEvaluation_mem
   let e := descResidueField (stalkClosedPointTo z)
   let : Algebra F L := f.hom.toAlgebra
   let : Algebra F Ω := (f ≫ e).hom.toAlgebra
-  have : Etale g := n.1.prop
+  have : Etale g := n.obj.prop
   have : Algebra.IsSeparable F L := inferInstance
   let emb : L →ₐ[F] Ω := { e.hom with commutes' := fun _ ↦ rfl }
   have hsep := (Algebra.IsSeparable.isSeparable F (V.Γevaluation _ b)).map emb emb.injective

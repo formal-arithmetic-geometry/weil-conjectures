@@ -44,7 +44,7 @@ variable {l : ℕ} [Fact l.Prime] {Z : Scheme.{u}}
 multiplication by a nonzero constant. -/
 lemma isIso_of_ne_zero [ConnectedSpace Z] {ψ : unit l Z ⟶ unit l Z} (hψ : ψ ≠ 0) : IsIso ψ := by
   have x : Z := Classical.arbitrary Z
-  set c := (unitEndFun ψ).1 x with hc
+  set c := (unitEndFun ψ).val x with hc
   have hψc : unitEndFun ψ = algebraMap _ _ c :=
     PadicAlgCl.locallyFiniteFunctions_eq_algebraMap _ x
   have hc0 : c ≠ 0 := by

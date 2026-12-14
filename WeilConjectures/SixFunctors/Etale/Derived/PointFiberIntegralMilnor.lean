@@ -92,8 +92,8 @@ lemma Module.finite_of_isHausdorff_of_ker_le {I : Ideal Λ} {ϖ : Λ} (hI : I = 
   classical
   -- choose representatives of the finitely many values of `f`
   obtain ⟨r, ⟨e⟩⟩ := Finite.exists_equiv_fin (Set.range f)
-  let x : Fin r → M := fun i ↦ (e.symm i).2.choose
-  have hx (i : Fin r) : f (x i) = e.symm i := (e.symm i).2.choose_spec
+  let x : Fin r → M := fun i ↦ (e.symm i).property.choose
+  have hx (i : Fin r) : f (x i) = e.symm i := (e.symm i).property.choose_spec
   refine ⟨⟨Finset.univ.image x, ?_⟩⟩
   rw [Finset.coe_image, Finset.coe_univ, Set.image_univ]
   refine Module.span_eq_top_of_isHausdorff hI x fun y ↦ ?_

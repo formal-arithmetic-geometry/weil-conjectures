@@ -402,7 +402,7 @@ component**: every point of `V ⊗_{k₀} k̄` lies in the range of exactly one 
 theorem existsUnique_mem_range_geometricFiberComponentMap_comp (x : f.geometricFiber) :
     ∃! n : Fin (Module.finrank k₀ k'), x ∈
       Set.range (geometricFiberComponentMap c f hc ≫
-        (f.geometricGaloisFrobenius ^ n.1).asIso.hom).base := by
+        (f.geometricGaloisFrobenius ^ n.val).asIso.hom).base := by
   simp only [mem_range_geometricFiberComponentMap_comp_iff]
   exact existsUnique_mem_range_constantFieldFiberSectionPow _
 

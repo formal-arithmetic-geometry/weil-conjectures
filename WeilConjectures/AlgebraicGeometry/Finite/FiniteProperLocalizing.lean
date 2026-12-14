@@ -265,6 +265,18 @@ private theorem ordinary_preserves_coproduct
       (lowerStar (ModuleCat.{u + 1} B) f).rightDerivedFunctor := by
   let := isIso_sigmaComparison_rightDerivedLowerStar_of_etaleOriginHomology
     B f aZ aT hf M hM
+  let : HasColimitsOfShape (Discrete I)
+      (_root_.DerivedCategory (Sheaf (Scheme.ProEt.topology Z) (ModuleCat.{u + 1} B))) := by
+    have : HasColimitsOfSize.{u + 1, u + 1}
+        (Sheaf (Scheme.ProEt.topology Z) (ModuleCat.{u + 1} B)) :=
+      IsGrothendieckAbelian.hasColimits _
+    exact DerivedCategory.hasColimitsOfShape_discrete I
+  let : HasColimitsOfShape (Discrete I)
+      (_root_.DerivedCategory (Sheaf (Scheme.ProEt.topology T) (ModuleCat.{u + 1} B))) := by
+    have : HasColimitsOfSize.{u + 1, u + 1}
+        (Sheaf (Scheme.ProEt.topology T) (ModuleCat.{u + 1} B)) :=
+      IsGrothendieckAbelian.hasColimits _
+    exact DerivedCategory.hasColimitsOfShape_discrete I
   exact PreservesCoproduct.of_iso_comparison _ M
 
 private theorem encoding_triangulated
@@ -476,6 +488,9 @@ theorem finiteProperLocalizing (f : X ⟶ Y) [f.IsOver (Spec (.of k))] [IsProper
     refine ⟨hPsmall, hPiso, ?_⟩
     intro I D hD hobj
     let := hD
+    let : PreservesColimit D (E X).fixedDerived.functor :=
+      (Adjunction.isEquivalence_preservesColimits
+        (E X).fixedDerived.functor).preservesColimitsOfShape.preservesColimit
     exact (DerivedCategory.etaleOriginHomology (ULift.{u + 1} A) X).prop_of_isColimit
       (isColimitOfPreserves (E X).fixedDerived.functor (colimit.isColimit D))
       (fun i ↦ hobj i.as)
@@ -491,6 +506,14 @@ theorem finiteProperLocalizing (f : X ⟶ Y) [f.IsOver (Spec (.of k))] [IsProper
     FiniteDiscreteOrdinary.encodingDerivedPushforwardIso A f (E Y) (E X)
   have hs : ∀ (I : Type (u + 1)), PreservesColimitsOfShape (Discrete I) (P.ι ⋙ F) := by
     intro I
+    let : HasColimitsOfShape (Discrete I)
+        (DerivedCategory (Sheaf (Scheme.ProEt.topology X)
+          (ModuleCat.{u + 1} (ULift.{u + 1} A)))) := by
+      have : HasColimitsOfSize.{u + 1, u + 1}
+          (Sheaf (Scheme.ProEt.topology X)
+            (ModuleCat.{u + 1} (ULift.{u + 1} A))) :=
+        IsGrothendieckAbelian.hasColimits _
+      exact DerivedCategory.hasColimitsOfShape_discrete I
     let : HasColimitsOfShape (Discrete I)
         (DerivedCategory (FiniteDiscreteOrdinary.Internal A X)) :=
       Adjunction.hasColimitsOfShape_of_equivalence (E X).fixedDerived.functor

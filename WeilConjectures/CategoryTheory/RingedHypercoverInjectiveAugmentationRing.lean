@@ -42,7 +42,7 @@ open scoped Simplicial
 namespace CategoryTheory.RingedHypercover
 
 set_option backward.isDefEq.respectTransparency false in
-private noncomputable irreducible_def freeObjMap.{u', v', r'}
+@[no_expose] private noncomputable def freeObjMap.{u', v', r'}
     {C : Type u'} [SmallCategory C] (R : Cᵒᵖ ⥤ RingCat.{r'})
     (A : C) {X Y : Cᵒᵖ} (f : X ⟶ Y) :
     ModuleCat.of (R.obj X) (ULift.{max u' v' r'} (unop X ⟶ A) →₀ R.obj X) ⟶
@@ -62,7 +62,7 @@ private lemma freeObjMap_single.{u', v', r'}
     (a : ULift.{max u' v' r'} (unop X ⟶ A)) (b : R.obj X) :
     (freeObjMap.{u', v', r'} R A f) (Finsupp.single a b) =
       Finsupp.single (ULift.up (f.unop ≫ a.down)) (R.map f b) := by
-  rw [freeObjMap_def.{u', v', r'}]
+  unfold freeObjMap
   change (Finsupp.linearCombination (R.obj X)
     (M := (ModuleCat.restrictScalars (R.map f).hom).obj
       (ModuleCat.of (R.obj Y) (ULift.{max u' v' r'} (unop Y ⟶ A) →₀ R.obj Y)))

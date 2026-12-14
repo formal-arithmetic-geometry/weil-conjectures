@@ -65,7 +65,7 @@ theorem proj_homogeneous_section_tensor_powers_locus (k : Type u) [Field k]
     exact h
   rw [generatesAt_iff_mem_basicOpen he hs hxgd,
     Proj.mem_basicOpen_iff_isUnit_val c hxgd]
-  change x ∈ Proj.basicOpen 𝒜 f ↔ IsUnit (c.1 ⟨x, hxgd⟩).val
+  change x ∈ Proj.basicOpen 𝒜 f ↔ IsUnit (c.val ⟨x, hxgd⟩).val
   dsimp only [c]
   erw [ProjectiveSpectrum.Proj.awayToSection_apply]
   rw [HomogeneousLocalization.Away.val_mk,

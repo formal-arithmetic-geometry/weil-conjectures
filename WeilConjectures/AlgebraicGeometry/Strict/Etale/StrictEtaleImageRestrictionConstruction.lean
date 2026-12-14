@@ -48,9 +48,6 @@ set_option genSizeOf false
 set_option genSizeOfSpec false
 set_option genInjectivity false
 set_option genCtorIdx false
-set_option synthInstance.maxSize 2048
-set_option backward.isDefEq.respectTransparency true
-set_option backward.isDefEq.respectTransparency.types true
 universe u d
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor SheafOfModules Opposite
 namespace SheafOfModules
@@ -108,8 +105,88 @@ variable (F : A ⥤ B) (G : B ⥤ A) [F.Additive] [G.Additive] (a : F ⊣ G)
     (α m).hom.app M ≫ (Fl m).map ((PY.strictTransition h).app M) ≫
       (β h).hom.app ((eA n).obj M))
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
+include hr in
+/-- The derived left square of a restriction step is invertible. -/
+private theorem open_comparison_hdT {m n : ℕ} (h : n ≤ m)
+    (δ : (PY.scalar h).restriction ⋙ (dl m).inverse ≅ (dl n).inverse ⋙ (PX.scalar h).restriction)
+    (hδ : ∀ P, δ.hom.app (DerivedCategory.Q.obj P) ≫
+        (PX.scalar h).restriction.map ((dl n).inverseFactors.hom.app P) ≫
+        (PX.scalar h).restrictionFactors.hom.app (((Fl n).mapHomologicalComplex (.up ℤ)).obj P) =
+      (dl m).inverse.map ((PY.scalar h).restrictionFactors.hom.app P) ≫
+        (dl m).inverseFactors.hom.app (((RA h).mapHomologicalComplex (.up ℤ)).obj P) ≫
+        DerivedCategory.Q.map ((NatIso.mapHomologicalComplex (β h) (.up ℤ)).hom.app P))
+    (θ : TA h ⋙ Fl n ≅ Fl m ⋙ TB h)
+    (hθ : ∀ M, (Fl m).map ((atA h).unit.app M) ≫ (β h).hom.app ((TA h).obj M) ≫
+      (RB h).map (θ.hom.app M) = (atB h).unit.app ((Fl m).obj M)) :
+    IsIso (derivedLeftSquare (TA h) (RA h) (TB h) (RB h) (atA h) (atB h)
+      _ _ (PY.scalar h) (PX.scalar h) (dl m).inverse (dl n).inverse δ) := by
+  apply derivedLeftSquare_isIso (Fl m)
+    (TA h) (RA h)
+    (TB h) (RB h)
+    (atA h) (atB h)
+    _ _ (PY.scalar h) (PX.scalar h) (Fl n)
+    (dl m).inverse (dl n).inverse (dl m).inverseFactors (dl n).inverseFactors
+    (β h) δ hδ θ.symm
+    (tensorSquare_transpose (Fl m)
+      (TA h) (RA h)
+      (TB h) (RB h)
+      (Fl n) (atA h)
+      (atB h) (β h) θ hθ)
+    (fun P ↦ KFA _ P ∧
+      KFB m (((Fl m).mapHomologicalComplex (.up ℤ)).obj P))
+  · intro K
+    obtain ⟨P, q, hq, hp, hf, hfp, _⟩ := hr m K
+    exact ⟨P, q, hq, hp, hfp⟩
+  · intro P hP
+    exact (PY.scalar h).computes P hP.1
+  · intro P hP
+    exact (PX.scalar h).computes _ hP.2
+
+include hr in
+omit [PreservesFiniteLimits F] [PreservesFiniteColimits F] in
+/-- The derived left square of an evaluation extension is invertible. -/
+private theorem open_comparison_hdE (n : ℕ)
+    (ev : ds.inverse ⋙ PX.evaluation n ≅ PY.evaluation n ⋙ (dl n).inverse)
+    (hev : ∀ P, ev.hom.app (DerivedCategory.Q.obj P) ≫
+        (dl n).inverse.map ((PY.evaluationFactors n).hom.app P) ≫
+        (dl n).inverseFactors.hom.app (((eA n).mapHomologicalComplex (.up ℤ)).obj P) =
+      (PX.evaluation n).map (ds.inverseFactors.hom.app P) ≫
+        (PX.evaluationFactors n).hom.app ((F.mapHomologicalComplex (.up ℤ)).obj P) ≫
+        DerivedCategory.Q.map ((NatIso.mapHomologicalComplex (α n) (.up ℤ)).hom.app P))
+    (χ : PY.extension n ⋙ F ≅ Fl n ⋙ PX.extension n)
+    (hχ : ∀ M, (Fl n).map ((PY.adj n).unit.app M) ≫ (α n).inv.app ((PY.extension n).obj M) ≫
+      (eB n).map (χ.hom.app M) = (PX.adj n).unit.app ((Fl n).obj M)) :
+    IsIso (derivedLeftSquare (PY.extension n) (eA n) (PX.extension n) (eB n) (PY.adj n)
+      (PX.adj n) _ _ (extensionPairAbstract PY n) (extensionPairAbstract PX n)
+      (dl n).inverse ds.inverse ev.symm) := by
+  apply derivedLeftSquare_isIso (Fl n)
+    (PY.extension n) (eA n)
+    (PX.extension n) (eB n) (PY.adj n) (PX.adj n)
+    _ _ (extensionPairAbstract PY n) (extensionPairAbstract PX n)
+    F (dl n).inverse ds.inverse (dl n).inverseFactors ds.inverseFactors
+    (α n).symm ev.symm
+    (derivedSquare_symm_rep F
+      (eA n) (eB n)
+      (Fl n) ds.inverse (PY.evaluation n) (PX.evaluation n) (dl n).inverse
+      ds.inverseFactors (PY.evaluationFactors n) (PX.evaluationFactors n)
+      (dl n).inverseFactors (α n) ev hev)
+    χ.symm
+    (tensorSquare_transpose (Fl n) (PY.extension n)
+      (eA n) (PX.extension n)
+      (eB n) F (PY.adj n) (PX.adj n)
+      (α n).symm χ hχ)
+    (fun P ↦ (KFA _ P ∧
+      ∀ i : ℤ, FlatA n (P.X i)) ∧
+      (KFB n (((Fl n).mapHomologicalComplex (.up ℤ)).obj P) ∧
+      ∀ i : ℤ, FlatB n ((Fl n).obj (P.X i))))
+  · intro K
+    obtain ⟨P, q, hq, hp, hf, hfp, hff⟩ := hr n K
+    exact ⟨P, q, hq, ⟨hp, hf⟩, hfp, hff⟩
+  · intro P hP
+    exact PY.computes n P hP.1.1 hP.1.2
+  · intro P hP
+    exact PX.computes n _ hP.2.1 hP.2.2
+
 include ds dl hr hRestr hEval hTrans in
 omit [PreservesFiniteLimits F] [PreservesFiniteColimits F] in
 private theorem open_comparison_assembly :
@@ -178,62 +255,16 @@ private theorem open_comparison_assembly :
         (TA h) (RA h)
         (TB h) (RB h)
         (atA h) (atB h)
-        _ _ (PY.scalar h) (PX.scalar h) (dl m).inverse (dl n).inverse (δ h)) := by
-    apply derivedLeftSquare_isIso (Fl m)
-      (TA h) (RA h)
-      (TB h) (RB h)
-      (atA h) (atB h)
-      _ _ (PY.scalar h) (PX.scalar h) (Fl n)
-      (dl m).inverse (dl n).inverse (dl m).inverseFactors (dl n).inverseFactors
-      (β h) (δ h) (hδ h) (θ h).symm
-      (tensorSquare_transpose (Fl m)
-        (TA h) (RA h)
-        (TB h) (RB h)
-        (Fl n) (atA h)
-        (atB h) (β h) (θ h) (hθ h))
-      (fun P ↦ KFA _ P ∧
-        KFB m (((Fl m).mapHomologicalComplex (.up ℤ)).obj P))
-    · intro K
-      obtain ⟨P, q, hq, hp, hf, hfp, _⟩ := hr m K
-      exact ⟨P, q, hq, hp, hfp⟩
-    · intro P hP
-      exact (PY.scalar h).computes P hP.1
-    · intro P hP
-      exact (PX.scalar h).computes _ hP.2
+        _ _ (PY.scalar h) (PX.scalar h) (dl m).inverse (dl n).inverse (δ h)) :=
+    open_comparison_hdT (hr := hr) (h := h) (δ := δ h) (hδ := hδ h) (θ := θ h) (hθ := hθ h)
   choose ev hev using he
   choose χ hχ using heo
   have hdE (n : ℕ) : IsIso
       (derivedLeftSquare (PY.extension n) (eA n)
         (PX.extension n) (eB n) (PY.adj n) (PX.adj n)
         _ _ (extensionPairAbstract PY n) (extensionPairAbstract PX n)
-        (dl n).inverse ds.inverse (ev n).symm) := by
-    apply derivedLeftSquare_isIso (Fl n)
-      (PY.extension n) (eA n)
-      (PX.extension n) (eB n) (PY.adj n) (PX.adj n)
-      _ _ (extensionPairAbstract PY n) (extensionPairAbstract PX n)
-      F (dl n).inverse ds.inverse (dl n).inverseFactors ds.inverseFactors
-      (α n).symm (ev n).symm
-      (derivedSquare_symm_rep F
-        (eA n) (eB n)
-        (Fl n) ds.inverse (PY.evaluation n) (PX.evaluation n) (dl n).inverse
-        ds.inverseFactors (PY.evaluationFactors n) (PX.evaluationFactors n)
-        (dl n).inverseFactors (α n) (ev n) (hev n))
-      (χ n).symm
-      (tensorSquare_transpose (Fl n) (PY.extension n)
-        (eA n) (PX.extension n)
-        (eB n) F (PY.adj n) (PX.adj n)
-        (α n).symm (χ n) (hχ n))
-      (fun P ↦ (KFA _ P ∧
-        ∀ i : ℤ, FlatA n (P.X i)) ∧
-        (KFB n (((Fl n).mapHomologicalComplex (.up ℤ)).obj P) ∧
-        ∀ i : ℤ, FlatB n ((Fl n).obj (P.X i))))
-    · intro K
-      obtain ⟨P, q, hq, hp, hf, hfp, hff⟩ := hr n K
-      exact ⟨P, q, hq, ⟨hp, hf⟩, hfp, hff⟩
-    · intro P hP
-      exact PY.computes n P hP.1.1 hP.1.2
-    · intro P hP
-      exact PX.computes n _ hP.2.1 hP.2.2
+        (dl n).inverse ds.inverse (ev n).symm) :=
+    open_comparison_hdE (hr := hr) (n := n) (ev := ev n) (hev := hev n) (χ := χ n) (hχ := hχ n)
   have hdEv (n : ℕ) : IsIso (mateEquiv ds.adjunction (dl n).adjunction
       (TwoSquare.mk _ _ _ _ (ev n).inv)) := by
     have := hdE n
@@ -352,8 +383,6 @@ end Assembly
 end SheafOfModules
 namespace AlgebraicGeometry
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- A derived geometric image exists whose restricted inverse isomorphism satisfies the
 ordinary restriction square formula on single representatives. -/
 public theorem strictEtaleImageWithRestriction_exists

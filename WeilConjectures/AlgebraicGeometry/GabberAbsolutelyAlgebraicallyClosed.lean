@@ -9,6 +9,7 @@ module
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriek
 public import Mathlib.CategoryTheory.Sites.ConstantSheaf
 public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 import WeilConjectures.AlgebraicGeometry.GabberQuotientLocalizations
 import WeilConjectures.AlgebraicGeometry.GabberQuotientPrincipalH1
 import WeilConjectures.AlgebraicGeometry.ConstantEtaleCohomologyIsoComparison

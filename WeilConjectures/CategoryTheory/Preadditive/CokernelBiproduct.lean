@@ -108,7 +108,7 @@ lemma comp_shear : g ≫ shear X g i = (g ≫ biproduct.π X i) ≫ biproduct.ι
 then the cokernel of `g` is the biproduct of the summands other than `i`. -/
 noncomputable def cokernelIsoOfIsIsoCompπ :
     cokernel g ≅ ⨁ Subtype.restrict (fun j ↦ j ≠ i) X :=
-  (cokernelCompIsIso g (shear X g i)).symm ≪≫ cokernelIsoOfEq (comp_shear X g i) ≪≫
+  (cokernelCompIsIso (shear X g i) g).symm ≪≫ cokernelIsoOfEq (comp_shear X g i) ≪≫
     cokernelEpiComp _ _ ≪≫ cokernelBiproductιIso X i
 
 end Shear
@@ -134,7 +134,7 @@ a finite biproduct of copies of `R` is a finite biproduct of copies of `R`. -/
 lemma IsFiniteBiproductOf.cokernel_of_isIso (hR : ∀ g : R ⟶ R, g ≠ 0 → IsIso g) {M : C}
     (hM : IsFiniteBiproductOf R M) (g : R ⟶ M) : IsFiniteBiproductOf R (cokernel g) := by
   obtain ⟨ι, _, ⟨e⟩⟩ := hM
-  refine IsFiniteBiproductOf.of_iso (cokernelCompIsIso g e.hom) ?_
+  refine IsFiniteBiproductOf.of_iso (cokernelCompIsIso e.hom g) ?_
   by_cases h : g ≫ e.hom = 0
   · exact ⟨ι, inferInstance, ⟨cokernelIsoOfEq h ≪≫ cokernelZeroIsoTarget⟩⟩
   · obtain ⟨i, hi⟩ : ∃ i, g ≫ e.hom ≫ biproduct.π _ i ≠ 0 := by

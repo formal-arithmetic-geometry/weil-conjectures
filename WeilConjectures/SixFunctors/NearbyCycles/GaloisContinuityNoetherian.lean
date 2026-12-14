@@ -172,7 +172,7 @@ theorem exists_forall_mem_finset_homology_galoisLayerAction_eq_id [QuasiCompact 
   choose L' hL' using fun (q : ℤ) (hq : q ∈ s) ↦
     have := hs q hq
     N.exists_forall_homology_galoisLayerAction_eq_id h Ω T₀ C hC q
-  refine ⟨s.attach.sup fun q ↦ L' q.1 q.2, fun q hq σ hσ ↦ hL' q hq σ fun x ↦
-    hσ ⟨x, Finset.le_sup (f := fun q : s ↦ L' q.1 q.2) (s.mem_attach ⟨q, hq⟩) x.2⟩⟩
+  refine ⟨s.attach.sup fun q ↦ L' q.val q.property, fun q hq σ hσ ↦ hL' q hq σ fun x ↦
+    hσ ⟨x, Finset.le_sup (f := fun q : s ↦ L' q.val q.property) (s.mem_attach ⟨q, hq⟩) x.property⟩⟩
 
 end AlgebraicGeometry.ProEtale.CondensedRing.NearbyCyclesModel

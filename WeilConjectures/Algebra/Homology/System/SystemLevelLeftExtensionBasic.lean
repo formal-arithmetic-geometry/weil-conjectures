@@ -59,6 +59,7 @@ public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.TensorProductOfUn
 public import WeilConjectures.Algebra.Homology.System.SystemScalarCoherence
 import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.AbelianImages
+import Mathlib.Algebra.Group.Ext
 
 /-! # Derived left extension of arbitrary semilinear systems
 

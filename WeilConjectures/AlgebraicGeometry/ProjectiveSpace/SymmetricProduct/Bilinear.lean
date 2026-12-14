@@ -449,7 +449,7 @@ theorem surjective_bilinear
     have hmem : φ κ ∈ Ideal.span (Set.range fun c' ↦ ProjectiveSpace.evalSections
         (fun kl : n × m ↦ (φ ∘ a) kl.1 * (φ ∘ b) kl.2) (ℓ c')) :=
       Ideal.subset_span ⟨c, (hst c).trans (by rw [hvc, mul_one])⟩
-    simpa using Ideal.mul_mem_left _ (hκu.unit⁻¹ : Γ(Spec (.of K), ⊤)ˣ).1 hmem
+    simpa using Ideal.mul_mem_left _ (hκu.unit⁻¹ : Γ(Spec (.of K), ⊤)ˣ).val hmem
   have hspan_a : Ideal.span (Set.range (φ ∘ a)) = ⊤ := by
     rw [Ideal.eq_top_iff_one, ← hsi]
     exact Ideal.subset_span ⟨i, rfl⟩

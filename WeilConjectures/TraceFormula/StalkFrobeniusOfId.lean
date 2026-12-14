@@ -185,7 +185,7 @@ lemma powStr_hom_of_id {a : CategoryTheory.Mod (Sheaf (Scheme.ProEt.topology X.l
       (fun f g ↦ ?_) n, upperStarIdIsoOfEq_inv]
   rw [upperStarIdIsoOfEq_inv, upperStarIdIsoOfEq_inv, upperStarIdIsoOfEq_inv]
   exact upperStarComp_hom_app_comp_map_eqToHom_comp_upperStarId_of_eq ℓ a f.left g.left
-    (Over.comp_left _ _ _ f g).symm _ (upperStarComp_left_eq ℓ f g) (hX f) (hX g) (hX (f ≫ g))
+    (Over.comp_left f g).symm _ (upperStarComp_left_eq ℓ f g) (hX f) (hX g) (hX (f ≫ g))
 
 
 /-- **The iterated identity structure of the base point is the identity structure**: the
@@ -216,7 +216,7 @@ lemma WeilSheaf.pow_ofId_str_hom
       (upperStarIdIsoOfEq ℓ point_hom_left_eq_id M) (fun f g ↦ ?_) n, upperStarIdIsoOfEq_inv]
   rw [upperStarIdIsoOfEq_inv, upperStarIdIsoOfEq_inv, upperStarIdIsoOfEq_inv]
   exact upperStarComp_hom_app_comp_map_eqToHom_comp_upperStarId_of_eq ℓ M f.left g.left
-    (Over.comp_left _ _ _ f g).symm _ (upperStarComp_left_eq ℓ f g) (point_hom_left_eq_id f)
+    (Over.comp_left f g).symm _ (upperStarComp_left_eq ℓ f g) (point_hom_left_eq_id f)
     (point_hom_left_eq_id g) (point_hom_left_eq_id (f ≫ g))
 
 

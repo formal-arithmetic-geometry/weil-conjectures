@@ -39,7 +39,7 @@ private lemma mem_of_comp {C : Type u} [Category.{v} C] (S : MorphismProperty C)
     (hS : S.IsSaturatedMultiplicativeSystem) {X Y Z : C}
     (f : X ⟶ Y) (s : Y ⟶ Z) (hs : S s) (hfs : S (f ≫ s)) : S f := by
   have : S.HasRightCalculusOfFractions := hS.1.2
-  let : S.IsStableUnderComposition := hS.1.1.1.toIsStableUnderComposition
+  let : S.IsStableUnderComposition := hS.1.1.toIsMultiplicative.toIsStableUnderComposition
   obtain ⟨ψ, hψ⟩ :=
     (MorphismProperty.LeftFraction.mk s (f ≫ s) hfs).exists_rightFraction
   obtain ⟨W, z, hz, he⟩ := MorphismProperty.HasRightCalculusOfFractions.ext

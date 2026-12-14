@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.ConstructibleSheaf.MittagLeffler
+import Mathlib.Data.Fintype.Order
 
 /-!
 # Uniform Mittag-Leffler property for towers of finite locally constant sheaves

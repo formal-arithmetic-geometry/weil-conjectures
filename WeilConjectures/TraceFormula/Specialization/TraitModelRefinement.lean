@@ -65,6 +65,32 @@ open CategoryTheory Limits
 
 namespace AlgebraicGeometry.ProEtale.CondensedRing.NearbyCyclesModel
 
+private theorem separated_comp_of_proper {A B C D : Scheme.{u}}
+    (p : A ⟶ B) (r : B ⟶ C) (q : C ⟶ D) (z : B ⟶ D)
+    (hr : r ≫ q = z) (hp : IsProper (p ≫ z)) : IsSeparated (p ≫ r) := by
+  have : IsSeparated ((p ≫ r) ≫ q) := by
+    rw [Category.assoc, hr]
+    exact hp.toIsSeparated
+  exact IsSeparated.of_comp _ q
+
+private theorem pullback_id_of_dense_union {A B C V : Scheme.{u}}
+    {c : A ⟶ B} {π : B ⟶ C} {h : A ⟶ C} {s : V ⟶ B}
+    [IsOpenImmersion c] [IsOpenImmersion h] [IsSeparated π]
+    (w : c ≫ π = h) (hdense : Dense (Set.range c ∪ Set.range s))
+    (hs : ∀ v : V, π (s v) ∈ Set.range h → s v ∈ Set.range c) :
+    IsPullback c (𝟙 A) π h := by
+  refine isPullback_id_of_dense w hdense ?_
+  rintro b (hb | ⟨v, rfl⟩) hπb
+  · exact hb
+  · exact hs v hπb
+
+private theorem closedImmersion_of_section_of_separated_comp {A B C : Scheme.{u}}
+    (f : A ⟶ B) (g : B ⟶ A) (q : A ⟶ C)
+    (hsep : IsSeparated (g ≫ q)) (h : f ≫ g = 𝟙 A) : IsClosedImmersion f := by
+  have : IsSeparated g := IsSeparated.of_comp g q
+  have : IsClosedImmersion (f ≫ g) := by rw [h]; infer_instance
+  exact IsClosedImmersion.of_comp f g
+
 variable {k : Type u} [Field k] {k' : Type u} [Field k'] [Algebra k k']
   {Y : Over (Spec (.of k))} {Y' : Over (Spec (.of k'))} {N : NearbyCyclesModel Y.left Y'.left}
   {q : N.total ⟶ trait k'} {g : N.generic ⟶ Spec (.of (traitGenericField k'))}
@@ -425,12 +451,8 @@ theorem Compactification.exists_refinement (C₁ C₂ : h.Compactification) :
   let pr₁ : pullback z₃ zT ⟶ C₁.model.total := pullback.snd z₃ zT ≫ pullback.fst _ _
   let pr₂ : pullback z₃ zT ⟶ C₂.model.total := pullback.snd z₃ zT ≫ pullback.snd _ _
   let pr₃ : pullback z₃ zT ⟶ X₃.left := pullback.fst z₃ zT ≫ pullback.fst _ _
-  have hpr₁ : pr₁ ≫ C₁.qc = zW := by
-    rw [Category.assoc]
-    exact pullback.condition.symm
-  have hpr₂ : pr₂ ≫ C₂.qc = zW := by
-    rw [Category.assoc, ← pullback.condition (f := C₁.qc) (g := C₂.qc)]
-    exact pullback.condition.symm
+  have hpr₁ : pr₁ ≫ C₁.qc = zW := by rw [Category.assoc]; exact pullback.condition.symm
+  have hpr₂ : pr₂ ≫ C₂.qc = zW := by simp [pr₂, zW, z₃, zT]
   have hpr₃ : pr₃ ≫ X₃.hom = zW ≫ traitToBase k k' := by
     rw [Category.assoc, pullback.condition, ← Category.assoc]
   have : IsProper zT := inferInstanceAs (IsProper (pullback.fst C₁.qc C₂.qc ≫ C₁.qc))
@@ -508,15 +530,10 @@ theorem Compactification.exists_refinement (C₁ C₂ : h.Compactification) :
     have : IsSeparated (ρ ≫ pullback.snd _ _) := by
       rw [pullback.lift_snd]
       infer_instance
-    have : IsSeparated ρ := IsSeparated.of_comp ρ (pullback.snd _ _)
-    have : IsClosedImmersion (κ ≫ ρ) := by
-      have : κ ≫ ρ = 𝟙 _ := by
-        apply pullback.hom_ext
-        · rw [Category.assoc, pullback.lift_fst, reassoc_of% hκfst, hκW₃, Category.id_comp]
-        · rw [Category.assoc, pullback.lift_snd, hκsnd, Category.id_comp]
-      rw [this]
-      infer_instance
-    exact IsClosedImmersion.of_comp κ ρ
+    apply closedImmersion_of_section_of_separated_comp κ ρ (pullback.snd _ _) ‹_›
+    apply pullback.hom_ext
+    · rw [Category.assoc, pullback.lift_fst, reassoc_of% hκfst, hκW₃, Category.id_comp]
+    · rw [Category.assoc, pullback.lift_snd, hκsnd, Category.id_comp]
   -- `N ×_S Spec K` is the inverse image of `V ⊆ W ×_S Spec K` in `N`
   have H : IsPullback (pullback.fst q (traitGenericSpec k')) (F' ≫ κ) F
       (pullback.fst zW (traitGenericSpec k')) := by
@@ -591,32 +608,22 @@ theorem Compactification.exists_refinement (C₁ C₂ : h.Compactification) :
     ((Category.assoc _ _ _).trans ((congrArg (p ≫ ·) hpr₃).trans (Category.assoc _ _ _).symm))
     hqc hcomm_j
   -- the refinements `C₃ ⟶ C₁` and `C₃ ⟶ C₂`
-  have hsep₁ : IsSeparated (p ≫ pr₁) := by
-    have : IsSeparated ((p ≫ pr₁) ≫ C₁.qc) := by
-      rw [Category.assoc, hpr₁]
-      exact hqcP.toIsSeparated
-    exact IsSeparated.of_comp _ C₁.qc
-  have hsep₂ : IsSeparated (p ≫ pr₂) := by
-    have : IsSeparated ((p ≫ pr₂) ≫ C₂.qc) := by
-      rw [Category.assoc, hpr₂]
-      exact hqcP.toIsSeparated
-    exact IsSeparated.of_comp _ C₂.qc
+  have hsep₁ : IsSeparated (p ≫ pr₁) := separated_comp_of_proper p pr₁ C₁.qc zW hpr₁ hqcP
+  have hsep₂ : IsSeparated (p ≫ pr₂) := separated_comp_of_proper p pr₂ C₂.qc zW hpr₂ hqcP
   have htot₁ : c ≫ p ≫ pr₁ = C₁.hom.total := by rw [← Category.assoc, hcp, hF₁]
   have htot₂ : c ≫ p ≫ pr₂ = C₂.hom.total := by rw [← Category.assoc, hcp, hF₂]
   have hpb₁ : IsPullback c (𝟙 N.total) (p ≫ pr₁) C₁.hom.total := by
-    refine isPullback_id_of_dense htot₁ hdense ?_
-    rintro b (hb | ⟨v, rfl⟩) hπb
-    · exact hb
-    · obtain ⟨n, hn⟩ := Scheme.Pullback.mem_range_fst_of_isPullback hQ₁ (x := v) (by
-        rwa [← hsp₁, Scheme.Hom.comp_apply])
-      exact ⟨_, by rw [← Scheme.Hom.comp_apply, has, Scheme.Hom.comp_apply, hn]⟩
+    refine pullback_id_of_dense_union htot₁ hdense ?_
+    intro v hπb
+    obtain ⟨n, hn⟩ := Scheme.Pullback.mem_range_fst_of_isPullback hQ₁ (x := v) (by
+      rwa [← hsp₁, Scheme.Hom.comp_apply])
+    exact ⟨_, by rw [← Scheme.Hom.comp_apply, has, Scheme.Hom.comp_apply, hn]⟩
   have hpb₂ : IsPullback c (𝟙 N.total) (p ≫ pr₂) C₂.hom.total := by
-    refine isPullback_id_of_dense htot₂ hdense ?_
-    rintro b (hb | ⟨v, rfl⟩) hπb
-    · exact hb
-    · obtain ⟨n, hn⟩ := Scheme.Pullback.mem_range_fst_of_isPullback hQ₂ (x := v) (by
-        rwa [← hsp₂, Scheme.Hom.comp_apply])
-      exact ⟨_, by rw [← Scheme.Hom.comp_apply, has, Scheme.Hom.comp_apply, hn]⟩
+    refine pullback_id_of_dense_union htot₂ hdense ?_
+    intro v hπb
+    obtain ⟨n, hn⟩ := Scheme.Pullback.mem_range_fst_of_isPullback hQ₂ (x := v) (by
+      rwa [← hsp₂, Scheme.Hom.comp_apply])
+    exact ⟨_, by rw [← Scheme.Hom.comp_apply, has, Scheme.Hom.comp_apply, hn]⟩
   have hε₁ : (traitGenericBaseChangeMap k' X₃ ≫ s) ≫ (p ≫ pr₁) ≫ e₁ =
       pullback.fst _ _ ≫ p₁.left := by
     rw [Category.assoc, Category.assoc, reassoc_of% hsp₁, hσ₁e, pullback.lift_fst,

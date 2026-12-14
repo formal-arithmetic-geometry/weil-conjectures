@@ -103,7 +103,7 @@ there is a set of subspaces stable under `G`, each simple, which are independent
 theorem isSemisimple_iff [LocallyOfFiniteType G.hom] [IsAlgClosed k] [CharZero k] :
     r.IsSemisimple ↔ ∃ s : Set (Subrepresentation r.representation),
       (∀ U ∈ s, U.toRepresentation.IsIrreducible) ∧
-        iSupIndep (fun U : s ↦ U.1.toSubmodule) ∧ ⨆ U : s, U.1.toSubmodule = ⊤ :=
+        iSupIndep (fun U : s ↦ U.val.toSubmodule) ∧ ⨆ U : s, U.val.toSubmodule = ⊤ :=
   Representation.isSemisimpleRepresentation_iff_exists_iSupIndep
 
 end AlgebraicGeometry.GeneralLinearGroup.RationalHom

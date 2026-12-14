@@ -42,7 +42,7 @@ variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C}
 private theorem finiteType_of_data {M : SheafOfModules.{u} R}
     (q : M.LocalGeneratorsData) [hq : q.IsFiniteType] : M.IsFiniteType := by
   have : q.shrink.IsFiniteType :=
-    ⟨fun i ↦ hq.isFiniteType i.2.choose⟩
+    ⟨fun i ↦ hq.isFiniteType i.property.choose⟩
   exact ⟨q.shrink, this⟩
 
 private theorem finiteType_of_generators {M : SheafOfModules.{u} R}
@@ -148,7 +148,7 @@ private theorem finiteType_of_cover (M : SheafOfModules.{u} R) {I : Type v}
       generators i := by
         let e := pushforwardPushforwardEquivalence (Over.iteratedSliceEquiv ((D i.1).X i.2))
           (S := (R.over _).over _) (R := R.over _) (𝟙 _) (𝟙 _)
-          (by ext : 2; exact R.1.map_id _) (by ext : 2; exact R.1.map_id _)
+          (by ext : 2; exact R.obj.map_id _) (by ext : 2; exact R.obj.map_id _)
         exact (((D i.1).generators i.2).map e.inverse (.refl _)).ofEpi
           (e.fullyFaithfulFunctor.preimageIso
             (by exact e.counitIso.app ((M.over (X i.1)).over ((D i.1).X i.2)))).hom }
@@ -291,17 +291,17 @@ theorem finite_sections_of_finiteType (F : X.Modules)
       finite_sections_top_of_isIso_fromTildeΓ _ σ
     exact Opens.mem_iSup.mpr
       ⟨⟨g, finite_sections_of_finite_sections_restrict_fromSpec F hV⟩, hxg⟩
-  let _ (r : s) : Module Γ(X, U) Γ(F, X.basicOpen r.1) :=
-    Module.compHom _ (algebraMap Γ(X, U) Γ(X, X.basicOpen r.1))
-  have _ (r : s) := isLocalizedModule_basicOpen F hU r.1
-  have _ (r : s) := hU.isLocalization_basicOpen r.1
-  have _ (r : s) : IsScalarTower Γ(X, U) Γ(X, X.basicOpen r.1) Γ(F, X.basicOpen r.1) :=
+  let _ (r : s) : Module Γ(X, U) Γ(F, X.basicOpen r.val) :=
+    Module.compHom _ (algebraMap Γ(X, U) Γ(X, X.basicOpen r.val))
+  have _ (r : s) := isLocalizedModule_basicOpen F hU r.val
+  have _ (r : s) := hU.isLocalization_basicOpen r.val
+  have _ (r : s) : IsScalarTower Γ(X, U) Γ(X, X.basicOpen r.val) Γ(F, X.basicOpen r.val) :=
     ⟨fun a b m ↦ mul_smul _ _ _⟩
   exact Module.Finite.of_localizationSpan' s hs
-    (Rₚ := fun r : s ↦ Γ(X, X.basicOpen r.1)) (fun r ↦
-      { toFun := F.presheaf.map (homOfLE (X.basicOpen_le r.1)).op
+    (Rₚ := fun r : s ↦ Γ(X, X.basicOpen r.val)) (fun r ↦
+      { toFun := F.presheaf.map (homOfLE (X.basicOpen_le r.val)).op
         map_add' := map_add _
-        map_smul' := map_smul F _ }) fun r ↦ r.2
+        map_smul' := map_smul F _ }) fun r ↦ r.property
 
 private theorem exists_finite_generators_spec {R : CommRingCat.{u}}
     (M : (Spec R).Modules) [M.IsQuasicoherent] [Module.Finite R Γ(M, ⊤)] :

@@ -60,21 +60,21 @@ variable {X : Scheme.{u}} [X.Over (Spec (CommRingCat.of k₀))]
 its residue field embeds into the field with `q^{md}` elements. -/
 theorem exists_fieldPoints_base_eq (x : X.finitePoints) (m : ℕ) (hm : m ≠ 0) :
     ∃ y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints
-        (FiniteField.galoisExtension k₀ (m * (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1)),
-      y.1.base (IsLocalRing.closedPoint _) = x.1 := by
+        (FiniteField.galoisExtension k₀ (m * (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val)),
+      y.val.base (IsLocalRing.closedPoint _) = x.val := by
   set f := X ↘ Spec (CommRingCat.of k₀)
-  let := (f.residueFieldAlgebraMap x.1).toAlgebra
-  have : Finite (X.residueField x.1) := x.2
-  have : FiniteDimensional k₀ (X.residueField x.1) := Module.Finite.of_finite
-  have : Finite (FiniteField.galoisExtension k₀ (m * f.degreeOver x.1)) :=
+  let := (f.residueFieldAlgebraMap x.val).toAlgebra
+  have : Finite (X.residueField x.val) := x.property
+  have : FiniteDimensional k₀ (X.residueField x.val) := Module.Finite.of_finite
+  have : Finite (FiniteField.galoisExtension k₀ (m * f.degreeOver x.val)) :=
     Module.finite_of_finite k₀
-  have hd : f.degreeOver x.1 ≠ 0 := Scheme.Hom.degreeOver_ne_zero _ x.2
-  obtain ⟨φ⟩ := FiniteField.nonempty_algHom_of_finrank_dvd (F := k₀) (K := X.residueField x.1)
-    (L := FiniteField.galoisExtension k₀ (m * f.degreeOver x.1))
+  have hd : f.degreeOver x.val ≠ 0 := Scheme.Hom.degreeOver_ne_zero _ x.property
+  obtain ⟨φ⟩ := FiniteField.nonempty_algHom_of_finrank_dvd (F := k₀) (K := X.residueField x.val)
+    (L := FiniteField.galoisExtension k₀ (m * f.degreeOver x.val))
     (by rw [FiniteField.finrank_galoisExtension _ _ (mul_ne_zero hm hd)]; exact dvd_mul_left _ _)
-  obtain ⟨y, hy⟩ := (f.exists_fieldPoints_base_eq_iff _ x.1).2
+  obtain ⟨y, hy⟩ := (f.exists_fieldPoints_base_eq_iff _ x.val).2
     ⟨CommRingCat.ofHom φ.toRingHom, RingHom.ext fun a ↦ φ.commutes a⟩
-  exact ⟨y, (congrArg y.1.base (Subsingleton.elim _ _)).trans hy⟩
+  exact ⟨y, (congrArg y.val.base (Subsingleton.elim _ _)).trans hy⟩
 
 /-- **Weights from trace bounds.** If the trace function of a Weil sheaf `F` satisfies
 `|ι t_{F,n}(y)| ≤ C q^{nw/2}` at all rational points, then `F` has weights at most `w`. -/
@@ -86,7 +86,7 @@ theorem hasWeightsAtMost_of_forall_norm_traceFunction_le (F : WeilSheaf k₀ l X
     WeilSheaf.HasWeightsAtMost ι F w := by
   intro x
   set f := X ↘ Spec (CommRingCat.of k₀)
-  have hd : f.degreeOver x.1 ≠ 0 := Scheme.Hom.degreeOver_ne_zero _ x.2
+  have hd : f.degreeOver x.val ≠ 0 := Scheme.Hom.degreeOver_ne_zero _ x.property
   have hq : (0 : ℝ) ≤ Nat.card k₀ := Nat.cast_nonneg _
   refine FrobeniusModule.hasWeightsAtMost_of_norm_map_trace_pow_le
     (Nat.one_le_pow _ _ Nat.card_pos) _ (C := C) fun m hm ↦ ?_
@@ -152,22 +152,22 @@ theorem isZero_upperStar_boundarySheaf :
 /-- A rational point of the affine line whose closed point lies in `U₀` comes from `U₀`. -/
 private lemma exists_mapFieldPoints_eq {K : Type u} [Field K] [Algebra k₀ K]
     (y : (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).fieldPoints K)
-    (hy : y.1.base (IsLocalRing.closedPoint _) ∈ Set.range D.j.base) :
+    (hy : y.val.base (IsLocalRing.closedPoint _) ∈ Set.range D.j.base) :
     ∃ y' : (D.U ↘ Spec (CommRingCat.of k₀)).fieldPoints K, D.j.mapFieldPoints _ y' = y := by
   obtain ⟨u, hu⟩ := hy
-  have hr : Set.range y.1.base ⊆ Set.range D.j.base := by
+  have hr : Set.range y.val.base ⊆ Set.range D.j.base := by
     rintro _ ⟨z, rfl⟩
     rw [Subsingleton.elim z (IsLocalRing.closedPoint _)]
     exact ⟨u, hu⟩
-  refine ⟨⟨IsOpenImmersion.lift D.j y.1 hr, ?_⟩, Subtype.ext (IsOpenImmersion.lift_fac _ _ _)⟩
+  refine ⟨⟨IsOpenImmersion.lift D.j y.val hr, ?_⟩, Subtype.ext (IsOpenImmersion.lift_fac _ _ _)⟩
   rw [← comp_over D.j (Spec (CommRingCat.of k₀)), ← Category.assoc, IsOpenImmersion.lift_fac]
-  exact y.2
+  exact y.property
 
 /-- The trace function of the boundary sheaf vanishes at the rational points of `U₀`. -/
 theorem traceFunction_boundarySheaf_eq_zero {n : ℕ}
     (y : (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).fieldPoints
       (FiniteField.galoisExtension k₀ n))
-    (hy : y.1.base (IsLocalRing.closedPoint _) ∈ Set.range D.j.base) :
+    (hy : y.val.base (IsLocalRing.closedPoint _) ∈ Set.range D.j.base) :
     D.boundarySheaf.traceFunction n y = 0 := by
   obtain ⟨y', rfl⟩ := D.exists_mapFieldPoints_eq y hy
   rw [← traceFunction_upperStar]
@@ -221,16 +221,17 @@ theorem exists_forall_norm_sum_traceFunction_boundarySheaf_le (ψ : AddChar k₀
         (affineLine k₀ ↘ Spec (CommRingCat.of k₀)) 1) hU
   let S : Finset (affineLine k₀).finitePoints :=
     (hfin.preimage Subtype.val_injective.injOn).toFinset
-  have hS (x : (affineLine k₀).finitePoints) : x ∈ S ↔ x.1 ∉ Set.range D.j.base := by
+  have hS (x : (affineLine k₀).finitePoints) : x ∈ S ↔ x.val ∉ Set.range D.j.base := by
     simp [S]
   let N : ℕ := S.sup fun x ↦ Module.finrank (PadicAlgCl l) (D.boundarySheaf.stalk x).carrier
-  let d : ℕ := ∑ x ∈ S, (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).degreeOver x.1
+  let d : ℕ := ∑ x ∈ S, (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).degreeOver x.val
   refine ⟨d * N, fun n y ↦ ?_⟩
   have : Finite (FiniteField.galoisExtension k₀ n) := Module.finite_of_finite k₀
   have := (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).finite_fieldPoints
     (FiniteField.galoisExtension k₀ n)
   set s := {x : (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).fieldPoints
-    (FiniteField.galoisExtension k₀ n) | x.1.base (IsLocalRing.closedPoint _) ∉ Set.range D.j.base}
+    (FiniteField.galoisExtension k₀ n) | x.val.base (IsLocalRing.closedPoint _) ∉ Set.range
+        D.j.base}
   have hs : s.Finite := Set.toFinite s
   have hq : (0 : ℝ) ≤ ((Nat.card k₀ : ℝ) ^ (w / 2)) ^ n := by positivity
   -- only the points over the boundary contribute
@@ -259,12 +260,13 @@ theorem exists_forall_norm_sum_traceFunction_boundarySheaf_le (ψ : AddChar k₀
       (fun x hx ↦ (hS _).2 (hs.mem_toFinset.1 hx))]
     refine Finset.sum_le_sum fun x hx ↦ ?_
     calc _ ≤ Nat.card {p : (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).fieldPoints
-          (FiniteField.galoisExtension k₀ n) // p.1.base (IsLocalRing.closedPoint _) = x.1} := by
+          (FiniteField.galoisExtension k₀ n) // p.val.base (IsLocalRing.closedPoint _) = x.val} :=
+              by
           rw [← Nat.card_eq_finsetCard]
-          refine Nat.card_le_card_of_injective (fun p ↦ ⟨p.1, congrArg Subtype.val
-            (Finset.mem_filter.1 p.2).2⟩) fun p p' h ↦ Subtype.ext (by
+          refine Nat.card_le_card_of_injective (fun p ↦ ⟨p.val, congrArg Subtype.val
+            (Finset.mem_filter.1 p.property).2⟩) fun p p' h ↦ Subtype.ext (by
               simpa using congrArg Subtype.val h)
-      _ ≤ _ := (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).card_fieldPoints_base_eq_le _ x.2
+      _ ≤ _ := (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).card_fieldPoints_base_eq_le _ x.property
   calc ‖∑ x ∈ hs.toFinset, ι (D.boundarySheaf.traceFunction n x *
         ψ (Algebra.trace k₀ (FiniteField.galoisExtension k₀ n)
           (AffineSpace.fieldPointsEquiv k₀ _ x * AffineSpace.fieldPointsEquiv k₀ _ y)))‖

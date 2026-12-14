@@ -54,7 +54,9 @@ theorem flat_of_finiteEtale_artinian_residue_lift_core
     [IsLocalHom (algebraMap D D')] [IsLocalHom g']
     [Etale D D'] [Module.Finite D D']
     (hcomp : g'.comp (algebraMap D D') = algebraMap D S) : g'.Flat := by
-  let g : D' →ₐ[D] S := ⟨g', fun r => congrArg (fun f : D →+* S => f r) hcomp⟩
+  let g : D' →ₐ[D] S :=
+    { toRingHom := g'
+      commutes' := fun r => congrArg (fun f : D →+* S => f r) hcomp }
   let σ : S ⊗[D] D' →ₐ[S] S :=
     TensorProduct.lift (AlgHom.id S S) g (fun _ _ => Commute.all _ _)
   have : Module.Flat D S := RingHom.flat_algebraMap_iff.mp hflat

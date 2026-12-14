@@ -208,16 +208,16 @@ theorem add_simplices
       (∀ (k : Fin r), W k.castSucc ≤ W k.succ) ∧
       (∀ (k : Fin r), ∃ (n : ℕ) (x : (W k.succ : SSet).obj
           (Opposite.op (SimplexCategory.mk n))),
-        x.1 ∉ Set.range ((W k.castSucc).ι.app
+        x.val ∉ Set.range ((W k.castSucc).ι.app
           (Opposite.op (SimplexCategory.mk n))) ∧
         (∀ (i : ℕ), i < n →
           Set.range ((W k.succ).ι.app (Opposite.op (SimplexCategory.mk i))) =
             Set.range ((W k.castSucc).ι.app (Opposite.op (SimplexCategory.mk i)))) ∧
         Set.range ((W k.succ).ι.app (Opposite.op (SimplexCategory.mk n))) =
-          Set.range ((W k.castSucc).ι.app (Opposite.op (SimplexCategory.mk n))) ∪ {x.1} ∧
+          Set.range ((W k.castSucc).ι.app (Opposite.op (SimplexCategory.mk n))) ∪ {x.val} ∧
         (∀ (j : ℕ) (z : (W k.succ : SSet).obj
             (Opposite.op (SimplexCategory.mk j))), n < j →
-          z.1 ∉ Set.range ((W k.castSucc).ι.app
+          z.val ∉ Set.range ((W k.castSucc).ι.app
             (Opposite.op (SimplexCategory.mk j))) →
           z ∈ SSet.degenerate (W k.succ : SSet) j)) := by
   obtain ⟨r, W, hfirst, hlast, hmono, hsteps⟩ := simplexChain_exists V U hUV

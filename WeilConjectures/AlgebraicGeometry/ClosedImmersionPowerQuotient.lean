@@ -35,8 +35,8 @@ private theorem power_iso {X : Scheme.{v}} (J : X.IdealSheafData) (n : ℕ) :
   | zero =>
     have : Mono (Scheme.idealSheafPower J.toModulesι 0).2 := power_inclusion_mono J 0
     have hr (U : X.affineOpens) :
-        Set.range ((Scheme.idealSheafPower J.toModulesι 0).2.app U.1) =
-          Set.range ((J ^ 0).toModulesι.app U.1) := by
+        Set.range ((Scheme.idealSheafPower J.toModulesι 0).2.app U.val) =
+          Set.range ((J ^ 0).toModulesι.app U.val) := by
       rw [(J ^ 0).range_toModulesι_app]
       simp [Scheme.idealSheafPower]
     have he : Subobject.mk (Scheme.idealSheafPower J.toModulesι 0).2 =

@@ -209,6 +209,25 @@ private noncomputable def singleComparison {A B : Type*} [Category* A] [Category
       ((HomologicalComplex.singleMapHomologicalComplex F
         (ComplexShape.up ℕ) 0).hom.naturality (K.d p q)).symm
 
+private lemma singleComparison_f_f_zero {A B : Type*} [Category* A] [Category* B]
+    [Abelian A] [Abelian B] (F : A ⥤ B) [F.Additive]
+    (K : CochainComplex A ℤ) (L : CochainComplex B ℤ)
+    (u : (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K ⟶ L) (n : ℤ) :
+    ((singleComparison F K L u).f n).f 0 = u.f n := by
+  simp only [singleComparison, HomologicalComplex.comp_f,
+    HomologicalComplex.singleMapHomologicalComplex_hom_app_self,
+    CochainComplex.single₀_map_f_zero, CochainComplex.single₀ObjXSelf,
+    Iso.refl_hom, Iso.refl_inv]
+  change (F.map (𝟙 (K.X n)) ≫ 𝟙 (F.obj (K.X n))) ≫ u.f n = u.f n
+  rw [F.map_id, Category.id_comp, Category.id_comp]
+
+private lemma supportedIso_hom_comp_comm {C : Type*} [Category* C] [Abelian C]
+    {X Y Z W : CochainComplex C ℕ}
+    (hX : ∀ n : ℕ, n ≠ 0 → IsZero (X.X n)) (hY : ∀ n : ℕ, n ≠ 0 → IsZero (Y.X n))
+    (φ : X ⟶ Y) (a : X ⟶ Z) (b : Y ⟶ W) (g : Z ⟶ W) (h : a ≫ g = φ ≫ b) :
+    ((supportedIso X hX).hom ≫ a) ≫ g =
+      (CochainComplex.single₀ C).map (φ.f 0) ≫ (supportedIso Y hY).hom ≫ b := by
+  rw [Category.assoc, h, ← Category.assoc, ← supportedIso_naturality hX hY, Category.assoc]
 
 private lemma rowMap_i {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
     (H : C ⥤ D) [H.Additive] [PreservesFiniteLimits H] [PreservesFiniteColimits H]
@@ -428,14 +447,8 @@ private theorem exists_cartanEilenberg_cycle_row_presentation
   let mA := supportedIso RT.X₁ htd
   let mB := supportedIso RT.X₂ htz
   let mC := supportedIso RT.X₃ hth
-  have : QuasiIso (HomologicalComplex.cyclesMap eI p) := hIres.1
-  have : QuasiIso (image.map (Arrow.homMk' (eI.f (p - 1)) (eI.f p)
-      (eI.comm (p - 1) p))) := hIres.2.1
-  have : QuasiIso (HomologicalComplex.homologyMap eI p) := hIres.2.2
-  have : QuasiIso (HomologicalComplex.cyclesMap eJ p) := hJres.1
-  have : QuasiIso (image.map (Arrow.homMk' (eJ.f (p - 1)) (eJ.f p)
-      (eJ.comm (p - 1) p))) := hJres.2.1
-  have : QuasiIso (HomologicalComplex.homologyMap eJ p) := hJres.2.2
+  obtain ⟨_, _, _⟩ := hIres
+  obtain ⟨_, _, _⟩ := hJres
   refine ⟨{
     S := S
     T := T
@@ -484,18 +497,8 @@ private theorem exists_cartanEilenberg_cycle_row_presentation
   · change QuasiIso (nC.hom ≫ (F.mapHomologicalComplex (ComplexShape.up ℕ)).map
       (HomologicalComplex.homologyMap eI p))
     infer_instance
-  · change (nA.hom ≫ a.τ₁) ≫ G.map (bi I p) =
-      (CochainComplex.single₀ B).map (RS.f.f 0) ≫ nB.hom ≫ a.τ₂
-    have ha := a.comm₁₂
-    change a.τ₁ ≫ G.map (bi I p) = RS.f ≫ a.τ₂ at ha
-    rw [Category.assoc, ha, ← Category.assoc]
-    rw [← supportedIso_naturality, Category.assoc]
-  · change (nB.hom ≫ a.τ₂) ≫ G.map (I.homologyπ p) =
-      (CochainComplex.single₀ B).map (RS.g.f 0) ≫ nC.hom ≫ a.τ₃
-    have ha := a.comm₂₃
-    change a.τ₂ ≫ G.map (I.homologyπ p) = RS.g ≫ a.τ₃ at ha
-    rw [Category.assoc, ha, ← Category.assoc]
-    rw [← supportedIso_naturality, Category.assoc]
+  · exact supportedIso_hom_comp_comm _ _ RS.f a.τ₁ a.τ₂ (G.map (bi I p)) a.comm₁₂
+  · exact supportedIso_hom_comp_comm _ _ RS.g a.τ₂ a.τ₃ (G.map (I.homologyπ p)) a.comm₂₃
   · change QuasiIso (mA.hom ≫ image.map
       (Arrow.homMk' (eJ.f (p - 1)) (eJ.f p) (eJ.comm (p - 1) p)))
     infer_instance
@@ -503,18 +506,8 @@ private theorem exists_cartanEilenberg_cycle_row_presentation
     infer_instance
   · change QuasiIso (mC.hom ≫ HomologicalComplex.homologyMap eJ p)
     infer_instance
-  · change (mA.hom ≫ t.τ₁) ≫ bi J p =
-      (CochainComplex.single₀ B).map (RT.f.f 0) ≫ mB.hom ≫ t.τ₂
-    have ht := t.comm₁₂
-    change t.τ₁ ≫ bi J p = RT.f ≫ t.τ₂ at ht
-    rw [Category.assoc, ht, ← Category.assoc]
-    rw [← supportedIso_naturality, Category.assoc]
-  · change (mB.hom ≫ t.τ₂) ≫ J.homologyπ p =
-      (CochainComplex.single₀ B).map (RT.g.f 0) ≫ mC.hom ≫ t.τ₃
-    have ht := t.comm₂₃
-    change t.τ₂ ≫ J.homologyπ p = RT.g ≫ t.τ₃ at ht
-    rw [Category.assoc, ht, ← Category.assoc]
-    rw [← supportedIso_naturality, Category.assoc]
+  · exact supportedIso_hom_comp_comm _ _ RT.f t.τ₁ t.τ₂ (bi J p) t.comm₁₂
+  · exact supportedIso_hom_comp_comm _ _ RT.g t.τ₂ t.τ₃ (J.homologyπ p) t.comm₂₃
   · change nB.hom.f 0 ≫ F.map ((HomologicalComplex.cyclesMap eI p).f 0) =
       𝟙 _ ≫ F.map ((HomologicalComplex.cyclesMap eI p).f 0)
     rw [show nB.hom.f 0 = 𝟙 _ from supportedIso_zero _ _]
@@ -536,13 +529,7 @@ private theorem exists_cartanEilenberg_cycle_row_presentation
     have hv := HomologicalComplex.congr_hom (rowMap_i G v p) 0
     change (rowMap G v p).τ₂.f 0 ≫ (SL.iCycles p).f 0 =
       F.map ((SK.iCycles p).f 0) ≫ (v.f p).f 0 at hv
-    have hv₀ : (v.f p).f 0 = u.f p := by
-      simp only [v, singleComparison, HomologicalComplex.comp_f,
-        HomologicalComplex.singleMapHomologicalComplex_hom_app_self,
-        CochainComplex.single₀_map_f_zero, CochainComplex.single₀ObjXSelf,
-        Iso.refl_hom, Iso.refl_inv]
-      change (F.map (𝟙 (K.X p)) ≫ 𝟙 (F.obj (K.X p))) ≫ u.f p = u.f p
-      rw [F.map_id, Category.id_comp, Category.id_comp]
+    have hv₀ : (v.f p).f 0 = u.f p := singleComparison_f_f_zero F K L u p
     erw [Category.assoc, hj, Category.id_comp]
     have h := congrArg (fun q ↦ q ≫ (eJ.f p).f 0) hv
     rw [hv₀] at h
@@ -563,14 +550,7 @@ private theorem exists_cartanEilenberg_cycle_row_presentation
     have hj₀ := HomologicalComplex.congr_hom (rowHom_factor eJ p) 0
     change (factorThruImage (SL.d (p - 1) p)).f 0 ≫ (rowHom eJ p).τ₁.f 0 =
       (eJ.f (p - 1)).f 0 ≫ (factorThruImage (J.d (p - 1) p)).f 0 at hj₀
-    have hv₀ : (v.f (p - 1)).f 0 = u.f (p - 1) := by
-      simp only [v, singleComparison, HomologicalComplex.comp_f,
-        HomologicalComplex.singleMapHomologicalComplex_hom_app_self,
-        CochainComplex.single₀_map_f_zero, CochainComplex.single₀ObjXSelf,
-        Iso.refl_hom, Iso.refl_inv]
-      change (F.map (𝟙 (K.X (p - 1))) ≫ 𝟙 (F.obj (K.X (p - 1)))) ≫
-        u.f (p - 1) = u.f (p - 1)
-      rw [F.map_id, Category.id_comp, Category.id_comp]
+    have hv₀ : (v.f (p - 1)).f 0 = u.f (p - 1) := singleComparison_f_f_zero F K L u (p - 1)
     have hv := HomologicalComplex.congr_hom (rowMap_factor G v p) 0
     change F.map ((factorThruImage (SK.d (p - 1) p)).f 0) ≫
         (rowMap G v p).τ₁.f 0 =

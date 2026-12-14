@@ -370,15 +370,45 @@ section SquareIso
 
 variable (ℓ : ℕ) [Fact ℓ.Prime]
 
-/-- The pullback comparison `Lj'^* Lp^* ≅ Lp'^* Lj^*` of a commutative square `p' ≫ j = j' ≫ p`
-of schemes (`ProEtale.CondensedRing.pullbackSquareComparison`), as an irreducible definition:
-otherwise the elaborator and the kernel unfold it when comparing its components with those of its
-restrictions to bounded constructible complexes. -/
-noncomputable irreducible_def pullbackSquareComparison' {X X' Y Y' : Scheme.{u}}
+noncomputable def pullbackSquareComparison'Impl {X X' Y Y' : Scheme.{u}}
     {p : X' ⟶ X} {p' : Y' ⟶ Y} {j : Y ⟶ X} {j' : Y' ⟶ X'} (hs : p' ≫ j = j' ≫ p) :
     L((p)^*⟦Profinite.padicAlgClRingObj ℓ⟧) ⋙ L((j')^*⟦Profinite.padicAlgClRingObj ℓ⟧) ≅
       L((j)^*⟦Profinite.padicAlgClRingObj ℓ⟧) ⋙ L((p')^*⟦Profinite.padicAlgClRingObj ℓ⟧) :=
   pullbackSquareComparison (Profinite.padicAlgClRingObj ℓ) (⟨hs⟩ : CommSq p' j' j p)
+
+noncomputable opaque pullbackSquareComparison'Wrapped {X X' Y Y' : Scheme.{u}}
+    {p : X' ⟶ X} {p' : Y' ⟶ Y} {j : Y ⟶ X} {j' : Y' ⟶ X'} (hs : p' ≫ j = j' ≫ p) :
+    { z : L((p)^*⟦Profinite.padicAlgClRingObj ℓ⟧) ⋙
+        L((j')^*⟦Profinite.padicAlgClRingObj ℓ⟧) ≅
+          L((j)^*⟦Profinite.padicAlgClRingObj ℓ⟧) ⋙
+            L((p')^*⟦Profinite.padicAlgClRingObj ℓ⟧) //
+      z = pullbackSquareComparison'Impl ℓ hs } :=
+  ⟨pullbackSquareComparison'Impl ℓ hs, rfl⟩
+
+/-- The pullback comparison `Lj'^* Lp^* ≅ Lp'^* Lj^*` of a commutative square `p' ≫ j = j' ≫ p`
+of schemes (`ProEtale.CondensedRing.pullbackSquareComparison`), as an irreducible definition:
+otherwise the elaborator and the kernel unfold it when comparing its components with those of its
+restrictions to bounded constructible complexes. -/
+noncomputable def pullbackSquareComparison' {X X' Y Y' : Scheme.{u}}
+    {p : X' ⟶ X} {p' : Y' ⟶ Y} {j : Y ⟶ X} {j' : Y' ⟶ X'} (hs : p' ≫ j = j' ≫ p) :
+    L((p)^*⟦Profinite.padicAlgClRingObj ℓ⟧) ⋙ L((j')^*⟦Profinite.padicAlgClRingObj ℓ⟧) ≅
+      L((j)^*⟦Profinite.padicAlgClRingObj ℓ⟧) ⋙ L((p')^*⟦Profinite.padicAlgClRingObj ℓ⟧) :=
+  (pullbackSquareComparison'Wrapped ℓ hs).val
+
+theorem pullbackSquareComparison'_def {X X' Y Y' : Scheme.{u}}
+    {p : X' ⟶ X} {p' : Y' ⟶ Y} {j : Y ⟶ X} {j' : Y' ⟶ X'} (hs : p' ≫ j = j' ≫ p) :
+    pullbackSquareComparison' ℓ hs =
+      pullbackSquareComparison'Impl ℓ hs :=
+  (pullbackSquareComparison'Wrapped ℓ hs).property
+
+attribute [irreducible] pullbackSquareComparison'
+attribute [eqns pullbackSquareComparison'_def] pullbackSquareComparison'
+
+theorem pullbackSquareComparison'_eq {X X' Y Y' : Scheme.{u}}
+    {p : X' ⟶ X} {p' : Y' ⟶ Y} {j : Y ⟶ X} {j' : Y' ⟶ X'} (hs : p' ≫ j = j' ≫ p) :
+    pullbackSquareComparison' ℓ hs =
+      pullbackSquareComparison (Profinite.padicAlgClRingObj ℓ) (⟨hs⟩ : CommSq p' j' j p) := by
+  rw [pullbackSquareComparison'_def, pullbackSquareComparison'Impl]
 
 variable {k₁ k₂ k₃ k₄ : Type u} [Field k₁] [Field k₂] [Field k₃] [Field k₄]
   [Fact (ringChar k₁).Prime] [Fact (ringChar k₁ ≠ ℓ)] [Fact (ringChar k₂).Prime]
@@ -489,7 +519,7 @@ lemma pullbackExchange_square' (φ₀ : P.Hom M f₀ f₀') (ψ : M.Hom M₁ g g
       (P.nearbyCycles (Profinite.padicAlgClRingObj ℓ)).map
         ((pullbackSquareComparison' ℓ hb).hom.app C) :=
   pullbackExchange_square_of_eq ℓ φ₀ ψ ψ' φ₁ htot hgen hb hs
-    (pullbackSquareComparison'_def ℓ hs) (pullbackSquareComparison'_def ℓ hb) C
+    (pullbackSquareComparison'_eq ℓ hs) (pullbackSquareComparison'_eq ℓ hb) C
 
 end AmbientSquare
 

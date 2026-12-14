@@ -151,7 +151,7 @@ private theorem integral_exact (l : ℕ) [Fact l.Prime] (X : Scheme.{u})
   have hf (U : X.ProEtᵒᵖ) : (C.integralInclusion.hom.app U).hom.Flat := by
     let eA := liftContinuousEquiv A U.unop.left
     let eE := liftContinuousEquiv E U.unop.left
-    let f := A.subtype.compLeftContinuous U.unop.left continuous_subtype_val
+    let f := A.subtype.compLeftContinuous U.unop.left continuous_subtypeVal
     have h : (C.integralInclusion.hom.app U).hom =
         eE.toRingHom.comp (f.comp eA.symm.toRingHom) := by
       apply RingHom.ext

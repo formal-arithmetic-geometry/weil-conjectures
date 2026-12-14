@@ -85,7 +85,8 @@ lemma _root_.AlgebraicGeometry.eq_specMap_appLE_fromSpec {R : CommRingCat.{u}} {
 preimage of `U` with `F(U)`, followed by the canonical morphism of that affine open. -/
 lemma ι_eq_specMap_sectionsIso_hom_fromSpec (U : X.AffineZariskiSite) :
     colimit.ι (relativeGluingData H).functor U =
-      Spec.map (sectionsIso H U).hom ≫ (U.2.preimage (relativeGluingData H).toBase).fromSpec := by
+      Spec.map (sectionsIso H U).hom ≫ (U.property.preimage (relativeGluingData
+          H).toBase).fromSpec := by
   rw [sectionsIso_hom]
   exact eq_specMap_appLE_fromSpec (R := F.obj (.op U)) _ _ _
 
@@ -104,7 +105,8 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 
 /-- The ring map `Γ(Spec Γ(U)[t]) ≅ Γ(U)[t] ⟶ Γ(U)[t, I(U) t⁻¹]` of the chart over `U`. -/
 noncomputable def chartRingHom (U : X.AffineZariskiSite) :
-    Γ(X.polynomialSpec, (polynomialSpecChartOpen X U).1) →+* (I.siteIdeal U).extendedReesAlgebra :=
+    Γ(X.polynomialSpec, (polynomialSpecChartOpen X U).val) →+* (I.siteIdeal
+        U).extendedReesAlgebra :=
   (I.siteIdeal U).toExtendedReesAlgebra.comp
     (sectionsIso X.coequifibered_toPolynomialPresheaf U).hom.hom
 
@@ -112,7 +114,7 @@ lemma ι_deformationSpaceToPolynomialSpec (U : X.AffineZariskiSite) :
     colimit.ι (relativeGluingData I.coequifibered_toReesPresheaf).functor U ≫
         I.deformationSpaceToPolynomialSpec =
       Spec.map (CommRingCat.ofHom (I.chartRingHom U)) ≫
-        (polynomialSpecChartOpen X U).2.fromSpec := by
+        (polynomialSpecChartOpen X U).property.fromSpec := by
   rw [deformationSpaceToPolynomialSpec, ι_relativeGluingMap,
     ι_eq_specMap_sectionsIso_hom_fromSpec X.coequifibered_toPolynomialPresheaf U,
     ← Spec.map_comp_assoc]
@@ -221,8 +223,8 @@ lemma ι_deformationSpaceToBlowup (U : X.AffineZariskiSite) :
     (I.deformationChartToBlowup_blowupMap U)
 
 lemma iSup_polynomialSpecChartOpen :
-    ⨆ U : X.AffineZariskiSite, (polynomialSpecChartOpen X U).1 = ⊤ := by
-  have h : ∀ U : X.AffineZariskiSite, (polynomialSpecChartOpen X U).1 =
+    ⨆ U : X.AffineZariskiSite, (polynomialSpecChartOpen X U).val = ⊤ := by
+  have h : ∀ U : X.AffineZariskiSite, (polynomialSpecChartOpen X U).val =
       (colimit.ι (relativeGluingData X.coequifibered_toPolynomialPresheaf).functor U).opensRange :=
     fun U ↦ toBase_preimage _ U
   simp only [h]
@@ -230,7 +232,7 @@ lemma iSup_polynomialSpecChartOpen :
 
 lemma preimage_deformationSpaceToBlowup_chart (U : X.AffineZariskiSite) :
     I.deformationSpaceToBlowup ⁻¹ᵁ
-        (I.deformationCenterSheaf.blowupMap ⁻¹ᵁ (polynomialSpecChartOpen X U).1) =
+        (I.deformationCenterSheaf.blowupMap ⁻¹ᵁ (polynomialSpecChartOpen X U).val) =
       (colimit.ι (relativeGluingData I.coequifibered_toReesPresheaf).functor U).opensRange := by
   rw [← Scheme.Hom.comp_preimage, deformationSpaceToBlowup_blowupMap, ← toBase_preimage,
     polynomialSpecChartOpen, ← Scheme.Hom.comp_preimage, deformationSpaceToPolynomialSpec,
@@ -241,25 +243,25 @@ blow-up model is an open immersion. -/
 instance isOpenImmersion_deformationSpaceToBlowup : IsOpenImmersion I.deformationSpaceToBlowup := by
   refine IsZariskiLocalAtTarget.of_iSup_eq_top (P := @IsOpenImmersion)
     (fun U : X.AffineZariskiSite ↦
-      I.deformationCenterSheaf.blowupMap ⁻¹ᵁ (polynomialSpecChartOpen X U).1) ?_ fun U ↦ ?_
+      I.deformationCenterSheaf.blowupMap ⁻¹ᵁ (polynomialSpecChartOpen X U).val) ?_ fun U ↦ ?_
   · rw [← Scheme.Hom.preimage_iSup, iSup_polynomialSpecChartOpen, Scheme.Hom.preimage_top]
   · have e := IsOpenImmersion.isoOfRangeEq_hom_fac
       (I.deformationSpaceToBlowup ⁻¹ᵁ
-        (I.deformationCenterSheaf.blowupMap ⁻¹ᵁ (polynomialSpecChartOpen X U).1)).ι
+        (I.deformationCenterSheaf.blowupMap ⁻¹ᵁ (polynomialSpecChartOpen X U).val)).ι
       (colimit.ι (relativeGluingData I.coequifibered_toReesPresheaf).functor U) (by
         rw [Scheme.Opens.range_ι, ← Scheme.Hom.coe_opensRange,
           preimage_deformationSpaceToBlowup_chart])
     have : IsOpenImmersion ((I.deformationSpaceToBlowup ⁻¹ᵁ
-        (I.deformationCenterSheaf.blowupMap ⁻¹ᵁ (polynomialSpecChartOpen X U).1)).ι ≫
+        (I.deformationCenterSheaf.blowupMap ⁻¹ᵁ (polynomialSpecChartOpen X U).val)).ι ≫
           I.deformationSpaceToBlowup) := by
       rw [← e, Category.assoc, ι_deformationSpaceToBlowup]
       infer_instance
     have : IsOpenImmersion ((I.deformationSpaceToBlowup ∣_
-        (I.deformationCenterSheaf.blowupMap ⁻¹ᵁ (polynomialSpecChartOpen X U).1)) ≫
-          (I.deformationCenterSheaf.blowupMap ⁻¹ᵁ (polynomialSpecChartOpen X U).1).ι) := by
+        (I.deformationCenterSheaf.blowupMap ⁻¹ᵁ (polynomialSpecChartOpen X U).val)) ≫
+          (I.deformationCenterSheaf.blowupMap ⁻¹ᵁ (polynomialSpecChartOpen X U).val).ι) := by
       rw [morphismRestrict_ι]; exact this
     exact IsOpenImmersion.of_comp _
-      (I.deformationCenterSheaf.blowupMap ⁻¹ᵁ (polynomialSpecChartOpen X U).1).ι
+      (I.deformationCenterSheaf.blowupMap ⁻¹ᵁ (polynomialSpecChartOpen X U).val).ι
 
 end Scheme.IdealSheafData
 

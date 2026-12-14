@@ -443,30 +443,30 @@ theorem bijective_toSheafify_connectedComponentsAlong_of_forall_exists_retractio
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun i ↦ (O i : Set U.left))
     (fun i ↦ (O i).isOpen) (fun x _ ↦ Set.mem_iUnion.2 (hcov x))
   let κ' := {i : κ // (O i : Set U.left).Nonempty}
-  have hmem (i : κ') : i.1 ∈ t := by
-    obtain ⟨x, hx⟩ := i.2
+  have hmem (i : κ') : i.val ∈ t := by
+    obtain ⟨x, hx⟩ := i.property
     obtain ⟨j, hj, hxj⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
-    by_cases hij : i.1 = j
+    by_cases hij : i.val = j
     · rwa [hij]
-    · exact absurd ((disjoint_iff.1 (hdisj i.1 j hij)).le ⟨hx, hxj⟩) (by simp)
-  have : Finite κ' := Finite.of_injective (fun i : κ' ↦ (⟨i.1, hmem i⟩ : t))
+    · exact absurd ((disjoint_iff.1 (hdisj i.val j hij)).le ⟨hx, hxj⟩) (by simp)
+  have : Finite κ' := Finite.of_injective (fun i : κ' ↦ (⟨i.val, hmem i⟩ : t))
     fun i j hij ↦ Subtype.ext (by simpa using congrArg Subtype.val hij)
   have : Fintype κ' := Fintype.ofFinite _
-  have hcov' (x : U.left) : ∃ i : κ', x ∈ O i.1 := by
+  have hcov' (x : U.left) : ∃ i : κ', x ∈ O i.val := by
     obtain ⟨i, hi⟩ := hcov x
     exact ⟨⟨i, x, hi⟩, hi⟩
-  refine ⟨κ', fun i ↦ ProEt.ofOpenImmersion U (O i.1).ι,
-    fun i ↦ ProEt.ofOpenImmersionHom U (O i.1).ι, ?_, fun i ↦ hSO i.1, ?_⟩
-  · refine ProEt.mem_topology_of_openImmersion _ (fun i : κ' ↦ (O i.1).ι) (fun x ↦ ?_)
+  refine ⟨κ', fun i ↦ ProEt.ofOpenImmersion U (O i.val).ι,
+    fun i ↦ ProEt.ofOpenImmersionHom U (O i.val).ι, ?_, fun i ↦ hSO i.val, ?_⟩
+  · refine ProEt.mem_topology_of_openImmersion _ (fun i : κ' ↦ (O i.val).ι) (fun x ↦ ?_)
       (fun i ↦ Sieve.ofArrows_mk _ _ i)
     obtain ⟨i, hi⟩ := hcov' x
     exact ⟨i, by simpa using hi⟩
-  · have hcol := isColimitCofanOfDisjointOpens U (fun i : κ' ↦ O i.1)
+  · have hcol := isColimitCofanOfDisjointOpens U (fun i : κ' ↦ O i.val)
       (fun i j hij ↦ hdisj _ _ fun h ↦ hij (Subtype.ext h)) hcov'
     have := (connectedComponentsAlongAdjunction k).leftAdjoint_preservesColimits
-    have hT := (isColimitMapCoconeCofanMkEquiv (connectedComponentsAlong k) _ _).1
+    have hT := (isColimitMapCoconeCofanMkEquiv (connectedComponentsAlong k) _ _).toFun
       (isColimitOfPreserves (connectedComponentsAlong k) hcol)
-    have hL := (isLimitMapConeFanMkEquiv Λ.obj _ _).1
+    have hL := (isLimitMapConeFanMkEquiv Λ.obj _ _).toFun
       (isLimitOfPreserves Λ.obj (Cofan.IsColimit.op hT))
     exact bijective_of_isLimit_fan _ hL
 

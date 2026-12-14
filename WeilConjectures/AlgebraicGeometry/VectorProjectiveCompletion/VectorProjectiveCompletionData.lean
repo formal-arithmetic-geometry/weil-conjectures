@@ -45,13 +45,13 @@ actual restriction maps. A finite direct sum has section module R × F(V). -/
 structure Presentation (S : Scheme.{u}) (F : S.Modules) where
   algebra : S.GradedAlgebraData
   equiv (V : S.affineOpens) :
-    SymmetricAlgebra Γ(S, V.1) (Γ(S, V.1) × F.val.obj (op V.1)) ≃ₐ[Γ(S, V.1)] algebra.obj V
+    SymmetricAlgebra Γ(S, V.val) (Γ(S, V.val) × F.val.obj (op V.val)) ≃ₐ[Γ(S, V.val)] algebra.obj V
   grade_eq (V : S.affineOpens) (n : ℕ) :
     algebra.grading V n =
-      ((LinearMap.range (SymmetricAlgebra.ι Γ(S, V.1)
-        (Γ(S, V.1) × F.val.obj (op V.1)))) ^ n).map (equiv V).toLinearMap
-  restriction (U V : S.affineOpens) (h : U.1 ≤ V.1)
-      (a : Γ(S, V.1)) (m : F.val.obj (op V.1)) :
+      ((LinearMap.range (SymmetricAlgebra.ι Γ(S, V.val)
+        (Γ(S, V.val) × F.val.obj (op V.val)))) ^ n).map (equiv V).toLinearMap
+  restriction (U V : S.affineOpens) (h : U.val ≤ V.val)
+      (a : Γ(S, V.val)) (m : F.val.obj (op V.val)) :
     algebra.res h (equiv V (SymmetricAlgebra.ι _ _ (a, m))) =
       equiv U (SymmetricAlgebra.ι _ _
         (S.presheaf.map (homOfLE h).op a, F.val.map (homOfLE h).op m))
@@ -63,7 +63,7 @@ def t {S : Scheme.{u}} {F : S.Modules} (P : Presentation S F) (V : S.affineOpens
 
 /-- The degree-one coordinate from a section of F, namely x(m) = j(0,m). -/
 def x {S : Scheme.{u}} {F : S.Modules} (P : Presentation S F) (V : S.affineOpens)
-    (m : F.val.obj (op V.1)) : P.algebra.obj V :=
+    (m : F.val.obj (op V.val)) : P.algebra.obj V :=
   P.equiv V (SymmetricAlgebra.ι _ _ (0, m))
 
 end AlgebraicGeometry.VectorProjectiveCompletion

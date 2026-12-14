@@ -254,9 +254,15 @@ lemma pullbackCompOfEq_hom_app_top (g : Z ⟶ Y) (f : Y ⟶ X) (fg : Z ⟶ X) (h
 
 /-- The unit of `pullback f ⊣ pushforward f` on global sections. (This is irreducible: unfolding
 it forces the kernel to identify `f ⁻¹ᵁ ⊤` with `⊤`, which is expensive for concrete `f`.) -/
-noncomputable irreducible_def pullbackΓ (f : Y ⟶ X) (M : X.Modules) :
+@[no_expose, irreducible]
+noncomputable def pullbackΓ (f : Y ⟶ X) (M : X.Modules) :
     Γ(M, ⊤) ⟶ Γ((pullback f).obj M, ⊤) :=
   (pullbackUnit f M).app ⊤
+
+theorem pullbackΓ_def (f : Y ⟶ X) (M : X.Modules) :
+    pullbackΓ f M = (pullbackUnit f M).app ⊤ := by
+  unfold pullbackΓ
+  rfl
 
 /-- `pullbackΓ` is the unit on sections over `⊤`. -/
 lemma pullbackΓ_apply (f : Y ⟶ X) (M : X.Modules) (m : Γ(M, ⊤)) :

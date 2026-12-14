@@ -120,12 +120,12 @@ structure BoundaryDatum (j : U ⟶ C) [IsOpenImmersion j] [Nonempty U] (WU : Wei
   residueFrobenius : ↥((Set.range j.base)ᶜ) → WU.carrier
   /-- The residue Frobenius lift at `s` has degree `e_s = [k(s) : 𝔽_q]`. -/
   deg_residueFrobenius (s : ↥((Set.range j.base)ᶜ)) :
-    WU.deg (residueFrobenius s) = Multiplicative.ofAdd (p.degreeOver s.1 : ℤ)
+    WU.deg (residueFrobenius s) = Multiplicative.ofAdd (p.degreeOver s.val : ℤ)
   /-- The residue Frobenius lift at `s` restricts into the Frobenius conjugacy class at `s`;
   this is what makes `V ^ (I_s)` with its residue-Frobenius action compute the stalk of
   `j_* ℱ`. -/
   restrict_residueFrobenius (s : ↥((Set.range j.base)ᶜ)) :
-    IsConj (WC.frobenius ⟨s.1, boundary_subset_finitePoints s.2⟩)
+    IsConj (WC.frobenius ⟨s.val, boundary_subset_finitePoints s.property⟩)
       (restrict (residueFrobenius s))
   /-- The residue Frobenius lift normalises inertia, so that it acts on the invariants. -/
   normalizes_inertia (s : ↥((Set.range j.base)ᶜ)) :
@@ -231,7 +231,7 @@ theorem apply_eq_boundaryFrobenius (ρ : Representation (PadicAlgCl l) WU.carrie
     (s : ↥((Set.range j.base)ᶜ)) {g : WU.carrier} (hg : (D.residueFrobenius s)⁻¹ * g ∈ D.inertia s)
     (v : D.boundaryStalk l ρ s) : ρ g v = D.boundaryFrobenius l ρ s v := by
   have hv : ρ ((D.residueFrobenius s)⁻¹ * g) v = v :=
-    (Representation.mem_invariants _ _).1 v.2 ⟨_, hg⟩
+    (Representation.mem_invariants _ _).1 v.property ⟨_, hg⟩
   calc ρ g v = ρ (D.residueFrobenius s) (ρ ((D.residueFrobenius s)⁻¹ * g) v) := by
         rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
     _ = D.boundaryFrobenius l ρ s v := by rw [hv]; rfl
@@ -295,11 +295,11 @@ theorem boundaryStalkConjEquiv_boundaryFrobenius
 theorem isLisse_comp_restrict {ρ : Representation (PadicAlgCl l) WC.carrier V}
     (hρ : WC.IsLisse l ρ) : WU.IsLisse l (ρ.comp D.restrict) := by
   refine WeilGroup.IsLisse.of_continuous_apply fun φ v ↦ ?_
-  have hmaps (g : WU.geometric) : D.restrict g.1 ∈ WC.geometric := by
+  have hmaps (g : WU.geometric) : D.restrict g.val ∈ WC.geometric := by
     rw [MonoidHom.mem_ker, ← MonoidHom.comp_apply, D.deg_restrict]
-    exact g.2
-  have hc : Continuous fun g : WU.geometric ↦ (⟨D.restrict g.1, hmaps g⟩ : WC.geometric) :=
-    (D.continuous_restrict.comp continuous_subtype_val).subtype_mk _
+    exact g.property
+  have hc : Continuous fun g : WU.geometric ↦ (⟨D.restrict g.val, hmaps g⟩ : WC.geometric) :=
+    (D.continuous_restrict.comp continuous_subtypeVal).subtype_mk _
   exact (hρ.continuous_apply φ v).comp hc
 
 end BoundaryDatum
@@ -395,7 +395,7 @@ private theorem isConstructibleSheaf_lowerStar_of_upperStar (p : C ⟶ Spec (.of
       (asIso ((Etale.upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) j).counit.app F)).symm
   | succ i =>
     have := hfin.to_subtype
-    have hx := ((Finite.equivFin ↥(Set.range j.base)ᶜ).symm i).2
+    have hx := ((Finite.equivFin ↥(Set.range j.base)ᶜ).symm i).property
     exact h _ (hcl _ hx) hx
 
 omit [Finite K] in

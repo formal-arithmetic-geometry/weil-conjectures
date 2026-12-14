@@ -85,7 +85,7 @@ theorem isInvariant_integralClosure [IsGalois K Ω] [IsIntegrallyClosedIn R K] :
   obtain ⟨k, hk⟩ := hfix
   have hint : IsIntegral R k := by
     rw [← isIntegral_algHom_iff (IsScalarTower.toAlgHom R K Ω) (algebraMap K Ω).injective]
-    have := b.2
+    have := b.property
     rw [mem_integralClosure_iff, ← hk] at this
     exact this
   obtain ⟨r, rfl⟩ := IsIntegrallyClosedIn.isIntegral_iff.mp hint
@@ -125,13 +125,13 @@ variable {R K Ω} [IsGalois K Ω]
 lemma mem_of_mem_fixingSubgroup_smul (M : IntermediateField K Ω) {x : Ω}
     (hx : ∀ σ ∈ M.fixingSubgroup, σ • x = x) : x ∈ M := by
   rw [← InfiniteGalois.fixedField_fixingSubgroup M]
-  exact fun σ ↦ hx σ σ.2
+  exact fun σ ↦ hx σ σ.property
 
 omit [IsGalois K Ω] in
 lemma smul_mem_of_normal (M : IntermediateField K Ω) [Normal K M] (σ : Gal(Ω/K)) {x : Ω}
     (hx : x ∈ M) : σ x ∈ M := by
   have h1 := AlgEquiv.restrictNormal_commutes σ M ⟨x, hx⟩
-  have h2 := (σ.restrictNormal M ⟨x, hx⟩).2
+  have h2 := (σ.restrictNormal M ⟨x, hx⟩).property
   change ((σ.restrictNormal M ⟨x, hx⟩ : M) : Ω) = σ x at h1
   rwa [h1] at h2
 
@@ -151,15 +151,15 @@ theorem exists_mem_inertia_eqOn (M : IntermediateField K Ω) [Normal K M]
   have : CompactSpace N :=
     isCompact_iff_compactSpace.1 (InfiniteGalois.fixingSubgroup_isClosed M).isCompact
   have : ContinuousSMul N B := ⟨(hcs.continuous_smul).comp
-    ((continuous_subtype_val.comp continuous_fst).prodMk continuous_snd)⟩
+    ((continuous_subtypeVal.comp continuous_fst).prodMk continuous_snd)⟩
   let A := FixedPoints.subalgebra R B N
   have : SMulCommClass N A B :=
     ⟨fun σ a b ↦ by
       change σ • ((a : B) * b) = (a : B) * (σ • b)
-      rw [smul_mul', a.2 σ]⟩
+      rw [smul_mul', a.property σ]⟩
   have hA (a : A) : ((a : B) : Ω) ∈ M :=
-    mem_of_mem_fixingSubgroup_smul M fun σ hσ ↦ congrArg Subtype.val (a.2 ⟨σ, hσ⟩)
-  have hNM (ρ : N) (x : Ω) (hx : x ∈ M) : (ρ : Gal(Ω/K)) x = x := ρ.2 ⟨x, hx⟩
+    mem_of_mem_fixingSubgroup_smul M fun σ hσ ↦ congrArg Subtype.val (a.property ⟨σ, hσ⟩)
+  have hNM (ρ : N) (x : Ω) (hx : x ∈ M) : (ρ : Gal(Ω/K)) x = x := ρ.property ⟨x, hx⟩
   -- `τ Q` and `Q` lie over the same prime of `A = B ^ N`
   have hτQ : (τ • Q).under A = Q.under A := by
     ext a
@@ -192,39 +192,38 @@ theorem exists_mem_inertia_eqOn (M : IntermediateField K Ω) [Normal K M]
   let g : MulAction.stabilizer Gal(Ω/K) Q := ⟨σ₁, hσ₁⟩
   let f₀ := Ideal.Quotient.stabilizerHom Q (Q.under R) Gal(Ω/K) g
   let f : (B ⧸ Q) ≃ₐ[A ⧸ Q.under A] (B ⧸ Q) :=
-    { f₀.toRingEquiv with
-      commutes' := by
-        intro x
-        obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
-        change f₀ (Ideal.Quotient.mk Q (a : B)) = Ideal.Quotient.mk Q (a : B)
-        rw [Ideal.Quotient.stabilizerHom_apply, Ideal.Quotient.eq]
-        change σ₁ • (a : B) - (a : B) ∈ Q
-        have h1 : σ₁ • (a : B) = τ • (a : B) := Subtype.ext (hσ₁M _ (hA a))
-        rw [h1]
-        exact hτ _ (hA a) }
+    .ofCommutes f₀.toRingEquiv <| by
+      intro x
+      obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
+      change f₀ (Ideal.Quotient.mk Q (a : B)) = Ideal.Quotient.mk Q (a : B)
+      rw [Ideal.Quotient.stabilizerHom_apply, Ideal.Quotient.eq]
+      change σ₁ • (a : B) - (a : B) ∈ Q
+      have h1 : σ₁ • (a : B) = τ • (a : B) := Subtype.ext (hσ₁M _ (hA a))
+      rw [h1]
+      exact hτ _ (hA a)
   obtain ⟨ρ', hρ'⟩ := Ideal.Quotient.stabilizerHom_surjective_of_profinite (G := N)
     (Q.under A) Q f
-  refine ⟨(ρ'.1 : Gal(Ω/K))⁻¹ * σ₁, ?_, fun x hx ↦ ?_⟩
+  refine ⟨(ρ'.val : Gal(Ω/K))⁻¹ * σ₁, ?_, fun x hx ↦ ?_⟩
   · intro b
     have hb := congrArg (fun e ↦ e (Ideal.Quotient.mk Q b)) hρ'
     simp only [Ideal.Quotient.stabilizerHom_apply] at hb
-    change Ideal.Quotient.mk Q (ρ'.1 • b) = Ideal.Quotient.mk Q (σ₁ • b) at hb
+    change Ideal.Quotient.mk Q (ρ'.val • b) = Ideal.Quotient.mk Q (σ₁ • b) at hb
     rw [Ideal.Quotient.eq] at hb
-    have hρ'Q : (ρ'.1 : Gal(Ω/K))⁻¹ • Q = Q := by
+    have hρ'Q : (ρ'.val : Gal(Ω/K))⁻¹ • Q = Q := by
       rw [inv_smul_eq_iff]
-      exact (ρ'.2).symm
-    have := Q.smul_mem_pointwise_smul ((ρ'.1 : Gal(Ω/K))⁻¹) _ (Q.neg_mem_iff.2 hb)
+      exact (ρ'.property).symm
+    have := Q.smul_mem_pointwise_smul ((ρ'.val : Gal(Ω/K))⁻¹) _ (Q.neg_mem_iff.2 hb)
     rw [hρ'Q] at this
-    have e : ((ρ'.1 : Gal(Ω/K))⁻¹ • (ρ'.1 • b) : B) = b := inv_smul_smul (ρ'.1 : Gal(Ω/K)) b
-    have key : ((ρ'.1 : Gal(Ω/K))⁻¹ * σ₁) • b - b =
-        (ρ'.1 : Gal(Ω/K))⁻¹ • -(ρ'.1 • b - σ₁ • b) := by
+    have e : ((ρ'.val : Gal(Ω/K))⁻¹ • (ρ'.val • b) : B) = b := inv_smul_smul (ρ'.val : Gal(Ω/K)) b
+    have key : ((ρ'.val : Gal(Ω/K))⁻¹ * σ₁) • b - b =
+        (ρ'.val : Gal(Ω/K))⁻¹ • -(ρ'.val • b - σ₁ • b) := by
       rw [smul_neg, smul_sub, e, mul_smul, neg_sub]
-    change ((ρ'.1 : Gal(Ω/K))⁻¹ * σ₁) • b - b ∈ Q
+    change ((ρ'.val : Gal(Ω/K))⁻¹ * σ₁) • b - b ∈ Q
     rw [key]
     exact this
-  · change ((ρ'.1 : Gal(Ω/K))⁻¹ : Gal(Ω/K)) (σ₁ x) = τ x
+  · change ((ρ'.val : Gal(Ω/K))⁻¹ : Gal(Ω/K)) (σ₁ x) = τ x
     rw [hσ₁M x hx]
-    have := hNM ρ'.1⁻¹ (τ x) (smul_mem_of_normal M τ hx)
+    have := hNM ρ'.val⁻¹ (τ x) (smul_mem_of_normal M τ hx)
     exact this
 
 end Ideal

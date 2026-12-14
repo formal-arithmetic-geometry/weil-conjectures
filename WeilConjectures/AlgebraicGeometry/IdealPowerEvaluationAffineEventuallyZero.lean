@@ -34,28 +34,28 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem powers_range {X : Scheme.{u}} {I : X.Modules}
     (ι : I ⟶ SheafOfModules.unit X.ringCatSheaf) [I.IsQuasicoherent]
     (V : X.affineOpens) (n : ℕ) :
-    (LinearMap.range ((idealSheafPower ι n).2.val.app (op V.1)).hom :
-      Ideal Γ(X, V.1)) =
-      (LinearMap.range (ι.val.app (op V.1)).hom : Ideal Γ(X, V.1)) ^ n := by
+    (LinearMap.range ((idealSheafPower ι n).2.val.app (op V.val)).hom :
+      Ideal Γ(X, V.val)) =
+      (LinearMap.range (ι.val.app (op V.val)).hom : Ideal Γ(X, V.val)) ^ n := by
   induction n using Nat.twoStepInduction with
   | zero => change LinearMap.range LinearMap.id = _; simp
   | one => simp [idealSheafPower]
   | more n _ ih =>
     have := Modules.powers_qc ι (n + 1)
     change LinearMap.range
-      (((idealSheafPower ι (n + 1)).2.val.app (op V.1)).hom.comp
-        ((idealModuleProductι ι (idealSheafPower ι (n + 1)).1).val.app (op V.1)).hom) = _
+      (((idealSheafPower ι (n + 1)).2.val.app (op V.val)).hom.comp
+        ((idealModuleProductι ι (idealSheafPower ι (n + 1)).1).val.app (op V.val)).hom) = _
     rw [LinearMap.range_comp]
     have hr : LinearMap.range ((idealModuleProductι ι
-        (idealSheafPower ι (n + 1)).1).val.app (op V.1)).hom =
-        (LinearMap.range (ι.val.app (op V.1)).hom : Ideal Γ(X, V.1)) •
-          (⊤ : Submodule Γ(X, V.1) Γ((idealSheafPower ι (n + 1)).1, V.1)) :=
+        (idealSheafPower ι (n + 1)).1).val.app (op V.val)).hom =
+        (LinearMap.range (ι.val.app (op V.val)).hom : Ideal Γ(X, V.val)) •
+          (⊤ : Submodule Γ(X, V.val) Γ((idealSheafPower ι (n + 1)).1, V.val)) :=
       SetLike.coe_injective (Modules.multiplication_range ι
         (idealSheafPower ι (n + 1)).1 V)
     rw [hr, Submodule.map_smul'', Submodule.map_top, ih, Ideal.smul_eq_mul]
-    change (LinearMap.range (ι.val.app (op V.1)).hom : Ideal Γ(X, V.1)) *
-      (LinearMap.range (ι.val.app (op V.1)).hom : Ideal Γ(X, V.1)) ^ (n + 1) =
-      (LinearMap.range (ι.val.app (op V.1)).hom : Ideal Γ(X, V.1)) ^ (n + 2)
+    change (LinearMap.range (ι.val.app (op V.val)).hom : Ideal Γ(X, V.val)) *
+      (LinearMap.range (ι.val.app (op V.val)).hom : Ideal Γ(X, V.val)) ^ (n + 1) =
+      (LinearMap.range (ι.val.app (op V.val)).hom : Ideal Γ(X, V.val)) ^ (n + 2)
     exact (pow_succ' _ _).symm
 
 private theorem app_res {X : Scheme.{u}} {M N : X.Modules}
@@ -142,47 +142,47 @@ private theorem ideal_power_evaluation_affine_radical
     (hone : (idealSheafPower ι n).2.app U one = (1 : Γ(X, U)))
     (V : X.affineOpens) (φ : (idealSheafPower ι n).1 ⟶ F)
     (hφ : φ.app U one = 0) :
-    let J : Ideal Γ(X, V.1) := LinearMap.range (ι.val.app (op V.1)).hom
-    J.FG ∧ J ≤ (LinearMap.range (φ.val.app (op V.1)).hom).annihilator.radical := by
-  let J : Ideal Γ(X, V.1) := LinearMap.range (ι.val.app (op V.1)).hom
-  have : Module.Finite Γ(X, V.1) Γ(I, V.1) := Modules.finite_sections_of_finiteType I V.2
-  let i : Γ(I, V.1) →ₗ[Γ(X, V.1)] Γ(X, V.1) := (ι.val.app (op V.1)).hom
+    let J : Ideal Γ(X, V.val) := LinearMap.range (ι.val.app (op V.val)).hom
+    J.FG ∧ J ≤ (LinearMap.range (φ.val.app (op V.val)).hom).annihilator.radical := by
+  let J : Ideal Γ(X, V.val) := LinearMap.range (ι.val.app (op V.val)).hom
+  have : Module.Finite Γ(X, V.val) Γ(I, V.val) := Modules.finite_sections_of_finiteType I V.property
+  let i : Γ(I, V.val) →ₗ[Γ(X, V.val)] Γ(X, V.val) := (ι.val.app (op V.val)).hom
   have hfg : J.FG := Submodule.fg_range i
-  let j : Γ((idealSheafPower ι n).1, V.1) →ₗ[Γ(X, V.1)] Γ(X, V.1) :=
-    ((idealSheafPower ι n).2.val.app (op V.1)).hom
-  have : Module.Finite Γ(X, V.1) Γ((idealSheafPower ι n).1, V.1) := by
+  let j : Γ((idealSheafPower ι n).1, V.val) →ₗ[Γ(X, V.val)] Γ(X, V.val) :=
+    ((idealSheafPower ι n).2.val.app (op V.val)).hom
+  have : Module.Finite Γ(X, V.val) Γ((idealSheafPower ι n).1, V.val) := by
     apply Module.Finite.of_fg_top
-    apply Submodule.fg_of_fg_map_injective j (formalPolynomial_power_injective ι n V.1)
+    apply Submodule.fg_of_fg_map_injective j (formalPolynomial_power_injective ι n V.val)
     rw [Submodule.map_top, powers_range ι V n]
     exact hfg.pow
-  let ψ : Γ((idealSheafPower ι n).1, V.1) →ₗ[Γ(X, V.1)] Γ(F, V.1) :=
-    (φ.val.app (op V.1)).hom
-  have : Module.Finite Γ(X, V.1) (LinearMap.range ψ) :=
+  let ψ : Γ((idealSheafPower ι n).1, V.val) →ₗ[Γ(X, V.val)] Γ(F, V.val) :=
+    (φ.val.app (op V.val)).hom
+  have : Module.Finite Γ(X, V.val) (LinearMap.range ψ) :=
     Module.Finite.of_fg (Submodule.fg_range ψ)
   refine ⟨hfg, ?_⟩
   intro f hf
   change f ∈ (LinearMap.range ψ).annihilator.radical
   apply AlgebraicGeometry.mem_radical_annihilator_of_pow_torsion f
   intro y
-  have hWU : X.basicOpen f ≤ U := basicOpen_le_surjective_stalk ι V.1 f hf U hU
+  have hWU : X.basicOpen f ≤ U := basicOpen_le_surjective_stalk ι V.val f hf U hU
   have hy : F.presheaf.map (homOfLE (X.basicOpen_le f)).op y.val = 0 := by
     obtain ⟨s, hs⟩ := y.property
     rw [← hs]
-    change F.presheaf.map (homOfLE (X.basicOpen_le f)).op (φ.app V.1 s) = 0
+    change F.presheaf.map (homOfLE (X.basicOpen_le f)).op (φ.app V.val s) = 0
     rw [← app_res]
     exact evaluation_zero_on_open ι n φ U (X.basicOpen f) hWU one hone hφ _
-  obtain ⟨k, hk⟩ := Modules.exists_pow_smul_eq_zero_of_isAffineOpen F V.2 f y.val hy
+  obtain ⟨k, hk⟩ := Modules.exists_pow_smul_eq_zero_of_isAffineOpen F V.property f y.val hy
   exact ⟨k, Subtype.ext hk⟩
 
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem affine_hom_zero {X : Scheme.{u}} {M N : X.Modules}
     [M.IsQuasicoherent] (V : X.affineOpens) (f : M ⟶ N)
-    (hf : ∀ s : Γ(M, V.1), f.app V.1 s = 0) : f.over V.1 = 0 := by
-  have hb (g : Γ(X, V.1)) (s : Γ(M, X.basicOpen g)) :
+    (hf : ∀ s : Γ(M, V.val), f.app V.val s = 0) : f.over V.val = 0 := by
+  have hb (g : Γ(X, V.val)) (s : Γ(M, X.basicOpen g)) :
       f.app (X.basicOpen g) s = 0 := by
     obtain ⟨k, t, ht⟩ :=
-      Modules.exists_map_eq_pow_smul_of_isAffineOpen M V.2 g s
+      Modules.exists_map_eq_pow_smul_of_isAffineOpen M V.property g s
     have h := congrArg (fun z ↦ f.app (X.basicOpen g) z) ht
     rw [Modules.Hom.app_smul, app_res, hf, map_zero] at h
     have hu : IsUnit ((X.presheaf.map (homOfLE (X.basicOpen_le g)).op).hom g) :=
@@ -191,17 +191,17 @@ private theorem affine_hom_zero {X : Scheme.{u}} {M N : X.Modules}
   apply SheafOfModules.hom_ext
   ext W s
   change f.app W.unop.left s = 0
-  let T := {g : Γ(X, V.1) // X.basicOpen g ≤ W.unop.left}
+  let T := {g : Γ(X, V.val) // X.basicOpen g ≤ W.unop.left}
   refine TopCat.Sheaf.eq_of_locally_eq' ⟨N.presheaf, N.isSheaf⟩
-    (fun i : T ↦ X.basicOpen i.1) W.unop.left
-    (fun i ↦ homOfLE i.2) ?_ _ _ ?_
+    (fun i : T ↦ X.basicOpen i.val) W.unop.left
+    (fun i ↦ homOfLE i.property) ?_ _ _ ?_
   · intro x hx
-    obtain ⟨g, hg, hxg⟩ := V.2.exists_basicOpen_le ⟨x, hx⟩
+    obtain ⟨g, hg, hxg⟩ := V.property.exists_basicOpen_le ⟨x, hx⟩
       ((leOfHom W.unop.hom) hx)
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨g, hg⟩, hxg⟩
   · intro i
     rw [← app_res, map_zero]
-    exact hb i.1 _
+    exact hb i.val _
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Evaluation zero forces eventual vanishing on a single affine open. No compactness
@@ -222,40 +222,40 @@ theorem ideal_power_evaluation_affine_eventually_zero
       r n m h ≫ (idealSheafPower ι n).2 = (idealSheafPower ι m).2) :
     ∀ (V : X.affineOpens) (n : ℕ) (φ : (idealSheafPower ι n).1 ⟶ F),
       φ.app U (one n) = 0 →
-      ∃ (m : ℕ) (h : n ≤ m), (r n m h ≫ φ).over V.1 = 0 := by
+      ∃ (m : ℕ) (h : n ≤ m), (r n m h ≫ φ).over V.val = 0 := by
   intro V n φ hφ
-  let J : Ideal Γ(X, V.1) := LinearMap.range (ι.val.app (op V.1)).hom
-  let ψ := (φ.val.app (op V.1)).hom
+  let J : Ideal Γ(X, V.val) := LinearMap.range (ι.val.app (op V.val)).hom
+  let ψ := (φ.val.app (op V.val)).hom
   obtain ⟨hfg, hrad⟩ :=
     ideal_power_evaluation_affine_radical ι F U n (one n) hU (hone n) V φ hφ
   obtain ⟨k, hk⟩ := Ideal.exists_pow_le_of_le_radical_of_fg hrad hfg
   have hnm : n ≤ n + k := Nat.le_add_right n k
-  have hrange : LinearMap.range ((r n (n + k) hnm).val.app (op V.1)).hom ≤
-      J ^ k • (⊤ : Submodule Γ(X, V.1) Γ((idealSheafPower ι n).1, V.1)) := by
+  have hrange : LinearMap.range ((r n (n + k) hnm).val.app (op V.val)).hom ≤
+      J ^ k • (⊤ : Submodule Γ(X, V.val) Γ((idealSheafPower ι n).1, V.val)) := by
     intro t ht
     obtain ⟨s, rfl⟩ := ht
-    let j := ((idealSheafPower ι n).2.val.app (op V.1)).hom
-    have hinj := formalPolynomial_power_injective ι n V.1
+    let j := ((idealSheafPower ι n).2.val.app (op V.val)).hom
+    have hinj := formalPolynomial_power_injective ι n V.val
     have hmap : Submodule.map j
-        (J ^ k • (⊤ : Submodule Γ(X, V.1) Γ((idealSheafPower ι n).1, V.1))) =
+        (J ^ k • (⊤ : Submodule Γ(X, V.val) Γ((idealSheafPower ι n).1, V.val))) =
         J ^ (n + k) := by
       rw [Submodule.map_smul'', Submodule.map_top, powers_range ι V n,
         Ideal.smul_eq_mul, ← pow_add, Nat.add_comm k n]
-    have hmem : j (((r n (n + k) hnm).val.app (op V.1)).hom s) ∈ J ^ (n + k) := by
-      have he := congrArg (fun f ↦ f.app V.1 s) (hr n (n + k) hnm)
-      change (r n (n + k) hnm ≫ (idealSheafPower ι n).2).app V.1 s ∈ _
+    have hmem : j (((r n (n + k) hnm).val.app (op V.val)).hom s) ∈ J ^ (n + k) := by
+      have he := congrArg (fun f ↦ f.app V.val s) (hr n (n + k) hnm)
+      change (r n (n + k) hnm ≫ (idealSheafPower ι n).2).app V.val s ∈ _
       rw [he]
       exact powers_range ι V (n + k) ▸ LinearMap.mem_range_self _ s
     rw [← hmap] at hmem
     obtain ⟨t, ht, he⟩ := hmem
     exact hinj he ▸ ht
-  have hzero : ∀ s : Γ((idealSheafPower ι (n + k)).1, V.1),
-      (r n (n + k) hnm ≫ φ).app V.1 s = 0 := by
+  have hzero : ∀ s : Γ((idealSheafPower ι (n + k)).1, V.val),
+      (r n (n + k) hnm ≫ φ).app V.val s = 0 := by
     intro s
     have hmem := hrange (LinearMap.mem_range_self
-      ((r n (n + k) hnm).val.app (op V.1)).hom s)
-    have hker : J ^ k • (⊤ : Submodule Γ(X, V.1)
-        Γ((idealSheafPower ι n).1, V.1)) ≤ LinearMap.ker ψ := by
+      ((r n (n + k) hnm).val.app (op V.val)).hom s)
+    have hker : J ^ k • (⊤ : Submodule Γ(X, V.val)
+        Γ((idealSheafPower ι n).1, V.val)) ≤ LinearMap.ker ψ := by
       apply Submodule.smul_le.mpr
       intro a ha t _
       change ψ (a • t) = 0

@@ -92,7 +92,7 @@ def generatingMonoQuasiIsosIndexEquiv :
       Σ (V : Subobject (diskCopower G κ)) (K : Subobject (V : CochainComplex C ℤ)),
         { T : Subobject (cokernel K.arrow) // QuasiIso T.arrow } where
   toFun p := ⟨p.V, p.K, p.T, p.quasiIso⟩
-  invFun x := ⟨x.1, x.2.1, x.2.2.1, x.2.2.2⟩
+  invFun x := ⟨x.1, x.2.1, x.2.2.val, x.2.2.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 

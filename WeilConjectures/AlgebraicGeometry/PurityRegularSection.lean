@@ -52,19 +52,19 @@ def regularSectionEvaluation {T : Scheme.{u}} (F : T.Modules) (s : F.sections) :
 components agree over every affine open (the charts being monomorphisms). -/
 theorem comp_eq_comp_iff_of_affineCharts {S E W : Scheme.{u}} (p : E ⟶ S)
     {Y : S.affineOpens → Scheme.{u}}
-    (chart : ∀ U : S.affineOpens, (p ⁻¹ᵁ U.1).toScheme ⟶ Y U)
-    [∀ U, Mono (chart U)] (a b : S ⟶ E) (c c' : ∀ U : S.affineOpens, U.1.toScheme ⟶ Y U)
-    (ha : ∀ U, ∃ aU : U.1.toScheme ⟶ (p ⁻¹ᵁ U.1).toScheme,
-      aU ≫ (p ⁻¹ᵁ U.1).ι = U.1.ι ≫ a ∧ aU ≫ chart U = c U)
-    (hb : ∀ U, ∃ bU : U.1.toScheme ⟶ (p ⁻¹ᵁ U.1).toScheme,
-      bU ≫ (p ⁻¹ᵁ U.1).ι = U.1.ι ≫ b ∧ bU ≫ chart U = c' U) (h : W ⟶ S) :
-    h ≫ a = h ≫ b ↔ ∀ U, h ∣_ U.1 ≫ c U = h ∣_ U.1 ≫ c' U := by
+    (chart : ∀ U : S.affineOpens, (p ⁻¹ᵁ U.val).toScheme ⟶ Y U)
+    [∀ U, Mono (chart U)] (a b : S ⟶ E) (c c' : ∀ U : S.affineOpens, U.val.toScheme ⟶ Y U)
+    (ha : ∀ U, ∃ aU : U.val.toScheme ⟶ (p ⁻¹ᵁ U.val).toScheme,
+      aU ≫ (p ⁻¹ᵁ U.val).ι = U.val.ι ≫ a ∧ aU ≫ chart U = c U)
+    (hb : ∀ U, ∃ bU : U.val.toScheme ⟶ (p ⁻¹ᵁ U.val).toScheme,
+      bU ≫ (p ⁻¹ᵁ U.val).ι = U.val.ι ≫ b ∧ bU ≫ chart U = c' U) (h : W ⟶ S) :
+    h ≫ a = h ≫ b ↔ ∀ U, h ∣_ U.val ≫ c U = h ∣_ U.val ≫ c' U := by
   constructor
   · intro e U
     obtain ⟨aU, ha₁, ha₂⟩ := ha U
     obtain ⟨bU, hb₁, hb₂⟩ := hb U
-    have : h ∣_ U.1 ≫ aU = h ∣_ U.1 ≫ bU := by
-      rw [← cancel_mono (p ⁻¹ᵁ U.1).ι, Category.assoc, Category.assoc, ha₁, hb₁,
+    have : h ∣_ U.val ≫ aU = h ∣_ U.val ≫ bU := by
+      rw [← cancel_mono (p ⁻¹ᵁ U.val).ι, Category.assoc, Category.assoc, ha₁, hb₁,
         morphismRestrict_ι_assoc, morphismRestrict_ι_assoc, e]
     rw [← ha₂, ← hb₂, reassoc_of% this]
   · intro e
@@ -150,22 +150,22 @@ theorem sectionOfForm_appLE (φ : M ⟶ SheafOfModules.unit S.ringCatSheaf) (U :
 
 theorem sectionOfForm_affineChart (φ : M ⟶ SheafOfModules.unit S.ringCatSheaf)
     (U : S.affineOpens) :
-    (sectionOfForm M d φ).resLE ((π S d M) ⁻¹ᵁ U.1) U.1
+    (sectionOfForm M d φ).resLE ((π S d M) ⁻¹ᵁ U.val) U.val
         (by rw [← Scheme.Hom.comp_preimage, sectionOfForm_π]; simp) ≫ affineChart S d M U =
-      U.2.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom
-        (SymmetricAlgebra.lift (φ.val.app (op U.1)).hom).toRingHom) := by
-  have hφ : CommRingCat.ofHom (SymmetricAlgebraSheaf.sectionMap M (op U.1)) ≫
-      (algebraIso S d M).hom.right.hom.app (op U.1) ≫
-      (sectionOfForm M d φ).appLE ((π S d M) ⁻¹ᵁ U.1) U.1
+      U.property.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom
+        (SymmetricAlgebra.lift (φ.val.app (op U.val)).hom).toRingHom) := by
+  have hφ : CommRingCat.ofHom (SymmetricAlgebraSheaf.sectionMap M (op U.val)) ≫
+      (algebraIso S d M).hom.right.hom.app (op U.val) ≫
+      (sectionOfForm M d φ).appLE ((π S d M) ⁻¹ᵁ U.val) U.val
         (by rw [← Scheme.Hom.comp_preimage, sectionOfForm_π]; simp) =
-      CommRingCat.ofHom (SymmetricAlgebra.lift (φ.val.app (op U.1)).hom).toRingHom := by
+      CommRingCat.ofHom (SymmetricAlgebra.lift (φ.val.app (op U.val)).hom).toRingHom := by
     rw [sectionOfForm_appLE]
     apply CommRingCat.hom_ext
-    exact RingHom.ext (liftToBase_sectionMap M φ U.1)
-  change (sectionOfForm M d φ).resLE ((π S d M) ⁻¹ᵁ U.1) U.1 _ ≫
-      ((π S d M) ⁻¹ᵁ U.1).toSpecΓ ≫
-        Spec.map (CommRingCat.ofHom (SymmetricAlgebraSheaf.sectionMap M (op U.1)) ≫
-          (algebraIso S d M).hom.right.hom.app (op U.1)) = _
+    exact RingHom.ext (liftToBase_sectionMap M φ U.val)
+  change (sectionOfForm M d φ).resLE ((π S d M) ⁻¹ᵁ U.val) U.val _ ≫
+      ((π S d M) ⁻¹ᵁ U.val).toSpecΓ ≫
+        Spec.map (CommRingCat.ofHom (SymmetricAlgebraSheaf.sectionMap M (op U.val)) ≫
+          (algebraIso S d M).hom.right.hom.app (op U.val)) = _
   rw [← Scheme.Opens.toSpecΓ_SpecMap_appLE_assoc]
   simp only [← Spec.map_comp, Category.assoc] at hφ ⊢
   rw [hφ]
@@ -177,22 +177,22 @@ on affine charts by `SymmetricAlgebra.lift φ`. -/
 theorem sectionOfForm_existsUnique (φ : M ⟶ SheafOfModules.unit S.ringCatSheaf) :
     ∃! f : {f : S ⟶ scheme S d M // f ≫ π S d M = 𝟙 S},
       ∀ U : S.affineOpens,
-        ∃ fU : U.1.toScheme ⟶ ((π S d M) ⁻¹ᵁ U.1).toScheme,
-          fU ≫ ((π S d M) ⁻¹ᵁ U.1).ι = U.1.ι ≫ f.val ∧
+        ∃ fU : U.val.toScheme ⟶ ((π S d M) ⁻¹ᵁ U.val).toScheme,
+          fU ≫ ((π S d M) ⁻¹ᵁ U.val).ι = U.val.ι ≫ f.val ∧
           fU ≫ affineChart S d M U =
-            U.2.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom
-              (SymmetricAlgebra.lift (φ.val.app (op U.1)).hom).toRingHom) := by
-  have hex (U : S.affineOpens) : ∃ fU : U.1.toScheme ⟶ ((π S d M) ⁻¹ᵁ U.1).toScheme,
-      fU ≫ ((π S d M) ⁻¹ᵁ U.1).ι = U.1.ι ≫ sectionOfForm M d φ ∧
+            U.property.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom
+              (SymmetricAlgebra.lift (φ.val.app (op U.val)).hom).toRingHom) := by
+  have hex (U : S.affineOpens) : ∃ fU : U.val.toScheme ⟶ ((π S d M) ⁻¹ᵁ U.val).toScheme,
+      fU ≫ ((π S d M) ⁻¹ᵁ U.val).ι = U.val.ι ≫ sectionOfForm M d φ ∧
       fU ≫ affineChart S d M U =
-        U.2.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom
-          (SymmetricAlgebra.lift (φ.val.app (op U.1)).hom).toRingHom) :=
+        U.property.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom
+          (SymmetricAlgebra.lift (φ.val.app (op U.val)).hom).toRingHom) :=
     ⟨_, Scheme.Hom.resLE_comp_ι _ _, sectionOfForm_affineChart M d φ U⟩
   refine ⟨⟨sectionOfForm M d φ, sectionOfForm_π M d φ⟩, hex, fun f hf ↦ Subtype.ext ?_⟩
   have hiso (U : S.affineOpens) : IsIso (affineChart S d M U) := (affineChart_spec S d M U).1
   have hmono (U : S.affineOpens) : Mono (affineChart S d M U) := inferInstance
   have key := comp_eq_comp_iff_of_affineCharts (π S d M)
-    (Y := fun U ↦ Spec (.of (SymmetricAlgebraSheaf.sections M (op U.1))))
+    (Y := fun U ↦ Spec (.of (SymmetricAlgebraSheaf.sections M (op U.val))))
     (fun U ↦ affineChart S d M U) f.val (sectionOfForm M d φ) _ _ hf hex (𝟙 S)
   simpa using key.2 fun U ↦ rfl
 
@@ -223,15 +223,15 @@ theorem regularSectionGeometric_existsUnique (F : T.Modules) (r : ℕ)
     ∃! f : {f : T ⟶ (regularSectionBundle P T hT F r).E //
         f ≫ (regularSectionBundle P T hT F r).p = 𝟙 T},
       ∀ U : T.affineOpens,
-        ∃ fU : U.1.toScheme ⟶
-            (((regularSectionBundle P T hT F r).p) ⁻¹ᵁ U.1).toScheme,
-          fU ≫ (((regularSectionBundle P T hT F r).p) ⁻¹ᵁ U.1).ι = U.1.ι ≫ f.val ∧
+        ∃ fU : U.val.toScheme ⟶
+            (((regularSectionBundle P T hT F r).p) ⁻¹ᵁ U.val).toScheme,
+          fU ≫ (((regularSectionBundle P T hT F r).p) ⁻¹ᵁ U.val).ι = U.val.ι ≫ f.val ∧
           fU ≫ @VectorBundleZeroSection.affineChart T
             (isNoetherian_of_locallyOfFiniteType hT) r (Scheme.Modules.dual F)
               (Scheme.Modules.isFiniteLocallyFreeOfRank_dual F r) U =
-            U.2.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom
+            U.property.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom
               ((SymmetricAlgebra.lift
-                (((regularSectionEvaluation F s).val.app (op U.1)).hom)).toRingHom)) := by
+                (((regularSectionEvaluation F s).val.app (op U.val)).hom)).toRingHom)) := by
   exact @VectorBundleZeroSection.sectionOfForm_existsUnique T
     (Scheme.Modules.dual F) (isNoetherian_of_locallyOfFiniteType hT) r
     (Scheme.Modules.isFiniteLocallyFreeOfRank_dual F r) (regularSectionEvaluation F s)
@@ -262,13 +262,13 @@ def IsRegularSection (F : T.Modules) (r : ℕ) [F.IsFiniteLocallyFreeOfRank r]
     (s : F.sections) : Prop :=
   ∀ x : regularSectionZeroScheme P T hT F r s,
     ∃ (U : T.affineOpens)
-      (hx : regularSectionZeroProjection P T hT F r s x ∈ U.1)
-      (b : Module.Basis (Fin r) (T.presheaf.obj (op U.1)) (F.val.obj (op U.1))),
+      (hx : regularSectionZeroProjection P T hT F r s x ∈ U.val)
+      (b : Module.Basis (Fin r) (T.presheaf.obj (op U.val)) (F.val.obj (op U.val))),
       RingTheory.Sequence.IsRegular
         (T.presheaf.stalk (regularSectionZeroProjection P T hT F r s x))
         (List.ofFn (fun i : Fin r ↦
-          T.presheaf.germ U.1 (regularSectionZeroProjection P T hT F r s x) hx
-            (b.repr (s.val (op U.1)) i)))
+          T.presheaf.germ U.val (regularSectionZeroProjection P T hT F r s x) hx
+            (b.repr (s.val (op U.val)) i)))
 
 /-- The scheme-theoretic intersection is the pullback of the zero-scheme inclusions. -/
 def regularSectionIntersectionScheme (F G : T.Modules) (r e : ℕ)
@@ -293,17 +293,17 @@ def IsTransverseDirectSum (F G : T.Modules) (r e : ℕ)
   IsRegularSection P T hT F r s ∧ IsRegularSection P T hT G e t ∧
   ∀ x : regularSectionIntersectionScheme P T hT F G r e s t,
     ∃ (U : T.affineOpens)
-      (hx : regularSectionIntersectionProjection P T hT F G r e s t x ∈ U.1)
-      (b : Module.Basis (Fin r) (T.presheaf.obj (op U.1)) (F.val.obj (op U.1)))
-      (c : Module.Basis (Fin e) (T.presheaf.obj (op U.1)) (G.val.obj (op U.1))),
+      (hx : regularSectionIntersectionProjection P T hT F G r e s t x ∈ U.val)
+      (b : Module.Basis (Fin r) (T.presheaf.obj (op U.val)) (F.val.obj (op U.val)))
+      (c : Module.Basis (Fin e) (T.presheaf.obj (op U.val)) (G.val.obj (op U.val))),
       RingTheory.Sequence.IsRegular
         (T.presheaf.stalk (regularSectionIntersectionProjection P T hT F G r e s t x))
         ((List.ofFn (fun i : Fin r ↦
-          T.presheaf.germ U.1 (regularSectionIntersectionProjection P T hT F G r e s t x)
-            hx (b.repr (s.val (op U.1)) i))) ++
+          T.presheaf.germ U.val (regularSectionIntersectionProjection P T hT F G r e s t x)
+            hx (b.repr (s.val (op U.val)) i))) ++
           List.ofFn (fun j : Fin e ↦
-            T.presheaf.germ U.1 (regularSectionIntersectionProjection P T hT F G r e s t x)
-              hx (c.repr (t.val (op U.1)) j)))
+            T.presheaf.germ U.val (regularSectionIntersectionProjection P T hT F G r e s t x)
+              hx (c.repr (t.val (op U.val)) j)))
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The finite direct sum is the product module sheaf, whose section is the pair `(s, t)`. -/
@@ -442,10 +442,10 @@ theorem regularSection_comp_eq_zeroSection_iff (F : T.Modules) (r : ℕ)
     [F.IsFiniteLocallyFreeOfRank r] (s : F.sections) {W : Scheme.{u}} (h : W ⟶ T) :
     h ≫ (regularSectionGeometric P T hT F r s).val =
         h ≫ (regularSectionBundle P T hT F r).zeroSection ↔
-      ∀ (U : T.affineOpens) (n : (Scheme.Modules.dual F).val.obj (op U.1)),
-        ((Scheme.ΓSpecIso (T.presheaf.obj (op U.1))).inv ≫
-          (h ∣_ U.1 ≫ U.2.isoSpec.hom).appTop).hom
-          ((regularSectionEvaluation F s).val.app (op U.1) n) = 0 := by
+      ∀ (U : T.affineOpens) (n : (Scheme.Modules.dual F).val.obj (op U.val)),
+        ((Scheme.ΓSpecIso (T.presheaf.obj (op U.val))).inv ≫
+          (h ∣_ U.val ≫ U.property.isoSpec.hom).appTop).hom
+          ((regularSectionEvaluation F s).val.app (op U.val) n) = 0 := by
   have hiso (U : T.affineOpens) : IsIso (@VectorBundleZeroSection.affineChart T
       (isNoetherian_of_locallyOfFiniteType hT) r (Scheme.Modules.dual F)
       (Scheme.Modules.isFiniteLocallyFreeOfRank_dual F r) U) :=
@@ -456,15 +456,15 @@ theorem regularSection_comp_eq_zeroSection_iff (F : T.Modules) (r : ℕ)
       (Scheme.Modules.isFiniteLocallyFreeOfRank_dual F r) U) := inferInstance
   have hz := (PurityVectorBundle.zeroSection_spec (regularSectionBundle P T hT F r)).2.2
   refine (comp_eq_comp_iff_of_affineCharts (regularSectionBundle P T hT F r).p
-    (Y := fun U ↦ Spec (.of (SymmetricAlgebraSheaf.sections (Scheme.Modules.dual F) (op U.1))))
+    (Y := fun U ↦ Spec (.of (SymmetricAlgebraSheaf.sections (Scheme.Modules.dual F) (op U.val))))
     (fun U ↦ @VectorBundleZeroSection.affineChart T (isNoetherian_of_locallyOfFiniteType hT) r
       (Scheme.Modules.dual F) (Scheme.Modules.isFiniteLocallyFreeOfRank_dual F r) U)
     (regularSectionGeometric P T hT F r s).val (regularSectionBundle P T hT F r).zeroSection
-    (fun U ↦ U.2.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom
-      (SymmetricAlgebra.lift (((regularSectionEvaluation F s).val.app (op U.1)).hom)).toRingHom))
-    (fun U ↦ U.2.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom
-      (SymmetricAlgebra.algebraMapInv (R := T.presheaf.obj (op U.1))
-        (M := (Scheme.Modules.dual F).val.obj (op U.1))).toRingHom))
+    (fun U ↦ U.property.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom
+      (SymmetricAlgebra.lift (((regularSectionEvaluation F s).val.app (op U.val)).hom)).toRingHom))
+    (fun U ↦ U.property.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom
+      (SymmetricAlgebra.algebraMapInv (R := T.presheaf.obj (op U.val))
+        (M := (Scheme.Modules.dual F).val.obj (op U.val))).toRingHom))
     ?_ ?_ h).trans ?_
   · exact (regularSectionGeometric_existsUnique P T hT F r s).exists.choose_spec
   · intro U
@@ -540,16 +540,16 @@ theorem regularSectionSum_comp_eq_zeroSection_iff (F G : T.Modules) (r e : ℕ)
     regularSection_comp_eq_zeroSection_iff, regularSection_comp_eq_zeroSection_iff,
     ← forall_and]
   refine forall_congr' fun U ↦ ?_
-  set ψ := ((Scheme.ΓSpecIso (T.presheaf.obj (op U.1))).inv ≫
-    (h ∣_ U.1 ≫ U.2.isoSpec.hom).appTop).hom
+  set ψ := ((Scheme.ΓSpecIso (T.presheaf.obj (op U.val))).inv ≫
+    (h ∣_ U.val ≫ U.property.isoSpec.hom).appTop).hom
   constructor
   · intro H
     refine ⟨fun n ↦ ?_, fun n ↦ ?_⟩
-    · have := H ((Scheme.Modules.dualMap prod.fst).val.app (op U.1) n)
+    · have := H ((Scheme.Modules.dualMap prod.fst).val.app (op U.val) n)
       rwa [regularSectionEvaluation_sum, dualMap_comp_apply, dualMap_comp_apply,
         prod.lift_fst, prod.lift_fst, dualMap_id_apply, dualMap_zero_apply, map_zero, add_zero]
         at this
-    · have := H ((Scheme.Modules.dualMap prod.snd).val.app (op U.1) n)
+    · have := H ((Scheme.Modules.dualMap prod.snd).val.app (op U.val) n)
       rwa [regularSectionEvaluation_sum, dualMap_comp_apply, dualMap_comp_apply,
         prod.lift_snd, prod.lift_snd, dualMap_id_apply, dualMap_zero_apply, map_zero, zero_add]
         at this

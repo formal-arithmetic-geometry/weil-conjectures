@@ -101,17 +101,17 @@ noncomputable def twistMonomialFraction {a b : n → ℤ} (h : ∑ i, a i = ∑ 
     (hU : ∀ x ∈ U, monomialToNat R b ∉ x.asHomogeneousIdeal) :
     Γ(twist (homogeneousSubmodule n R) m, U) :=
   ⟨fun x ↦ degreePart.mk ⟨monomialToNat R a, monomialToNat_mem a⟩
-    ⟨monomialToNat R b, monomialToNat_mem b⟩ (hU x.1 x.2) (by
+    ⟨monomialToNat R b, monomialToNat_mem b⟩ (hU x.val x.property) (by
       rw [cast_sum_toNat ha, cast_sum_toNat hb, h]),
     isLocallyFraction_mk (by rw [cast_sum_toNat ha, cast_sum_toNat hb, h]) _ _
-      fun x ↦ hU x.1 x.2⟩
+      fun x ↦ hU x.val x.property⟩
 
 lemma coe_twistMonomialFraction_apply {a b : n → ℤ} (h : ∑ i, a i = ∑ i, b i + m) (ha : 0 ≤ a)
     (hb : 0 ≤ b) (U : (Proj (homogeneousSubmodule n R)).Opens)
     (hU : ∀ x ∈ U, monomialToNat R b ∉ x.asHomogeneousIdeal) (x : U) :
-    ((twistMonomialFraction (R := R) (m := m) h ha hb U hU).1 x :
-      Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) =
-      Localization.mk (monomialToNat R a) ⟨monomialToNat R b, hU x.1 x.2⟩ :=
+    ((twistMonomialFraction (R := R) (m := m) h ha hb U hU).val x :
+      Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
+      Localization.mk (monomialToNat R a) ⟨monomialToNat R b, hU x.val x.property⟩ :=
   rfl
 
 
@@ -132,17 +132,18 @@ exponent vector `e` with `∑ eᵢ = m` and `eᵢ ≥ 0` for `i ∉ s`. -/
 noncomputable def twistMonomial (e : laurentExponents s m) :
     Γ(twist (homogeneousSubmodule n R) m,
       Proj.basicOpen _ (monomialToNat R (s.indicator 1))) :=
-  twistMonomialFraction (R := R) (m := m) (sum_add_nsmul_indicator_eq e.2.1 (negExponentSum e.1))
-    (add_nsmul_indicator_nonneg e.2.2 (neg_le_negExponentSum e.1))
+  twistMonomialFraction (R := R) (m := m) (sum_add_nsmul_indicator_eq e.property.1 (negExponentSum
+      e.val))
+    (add_nsmul_indicator_nonneg e.property.2 (neg_le_negExponentSum e.val))
     (nsmul_nonneg (indicator_one_nonneg s) _) _
     fun _ hx ↦ monomialToNat_nsmul_indicator_notMem hx _
 
 lemma coe_twistMonomial_apply (e : laurentExponents s m)
     (x : Proj.basicOpen (homogeneousSubmodule n R) (monomialToNat R (s.indicator 1))) :
-    ((twistMonomial R s e).1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) =
-      Localization.mk (monomialToNat R (e.1 + negExponentSum e.1 • s.indicator 1))
-        ⟨monomialToNat R (negExponentSum e.1 • s.indicator 1),
-          monomialToNat_nsmul_indicator_notMem x.2 _⟩ :=
+    ((twistMonomial R s e).val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
+      Localization.mk (monomialToNat R (e.val + negExponentSum e.val • s.indicator 1))
+        ⟨monomialToNat R (negExponentSum e.val • s.indicator 1),
+          monomialToNat_nsmul_indicator_notMem x.property _⟩ :=
   rfl
 
 /-- The Laurent monomial `xᵉ` on `D₊(∏_{i ∈ t} Xᵢ)` restricts to the Laurent monomial `xᵉ` on
@@ -151,14 +152,15 @@ lemma twist_presheaf_map_twistMonomial {t : Set n} (hts : t ⊆ s) (e : laurentE
     (twist (homogeneousSubmodule n R) m).presheaf.map
         (homOfLE (basicOpen_monomialToNat_indicator_mono (R := R) hts)).op
         (twistMonomial R t e) =
-      twistMonomial R s ⟨e.1, e.2.1, fun i hi ↦ e.2.2 i fun h ↦ hi (hts h)⟩ := by
+      twistMonomial R s ⟨e.val, e.property.1, fun i hi ↦ e.property.2 i fun h ↦ hi (hts h)⟩ := by
   refine Subtype.ext (funext fun x ↦ Subtype.ext ?_)
   rw [twist_presheaf_map_apply, coe_twistMonomial_apply, coe_twistMonomial_apply]
   have h0 := indicator_one_nonneg s
   have h0' := indicator_one_nonneg t
-  refine mk_monomialToNat_eq_mk (add_nsmul_indicator_nonneg e.2.2 (neg_le_negExponentSum e.1))
-    (nsmul_nonneg h0' _) (add_nsmul_indicator_nonneg (fun i hi ↦ e.2.2 i fun h ↦ hi (hts h))
-      (neg_le_negExponentSum e.1)) (nsmul_nonneg h0 _) ?_ _ _
+  refine mk_monomialToNat_eq_mk (add_nsmul_indicator_nonneg e.property.2 (neg_le_negExponentSum
+      e.val))
+    (nsmul_nonneg h0' _) (add_nsmul_indicator_nonneg (fun i hi ↦ e.property.2 i fun h ↦ hi (hts h))
+      (neg_le_negExponentSum e.val)) (nsmul_nonneg h0 _) ?_ _ _
   abel
 
 
@@ -179,12 +181,12 @@ lemma isFreeGenerator_twistMonomial_singleExponent {i : n} (hi : i ∈ s) :
   rw [coe_twistMonomial_apply, coe_twistMonomial_apply, Localization.mk_mul,
     ← Localization.mk_one]
   have h0 := indicator_one_nonneg s
-  have ha := add_nsmul_indicator_nonneg (singleExponent (s := s) (m := m) hi).2.2
-    (neg_le_negExponentSum (singleExponent (s := s) (m := m) hi).1)
-  have ha' := add_nsmul_indicator_nonneg (singleExponent (s := s) (m := -m) hi).2.2
-    (neg_le_negExponentSum (singleExponent (s := s) (m := -m) hi).1)
-  have hN := nsmul_nonneg h0 (negExponentSum (singleExponent (s := s) (m := m) hi).1)
-  have hN' := nsmul_nonneg h0 (negExponentSum (singleExponent (s := s) (m := -m) hi).1)
+  have ha := add_nsmul_indicator_nonneg (singleExponent (s := s) (m := m) hi).property.2
+    (neg_le_negExponentSum (singleExponent (s := s) (m := m) hi).val)
+  have ha' := add_nsmul_indicator_nonneg (singleExponent (s := s) (m := -m) hi).property.2
+    (neg_le_negExponentSum (singleExponent (s := s) (m := -m) hi).val)
+  have hN := nsmul_nonneg h0 (negExponentSum (singleExponent (s := s) (m := m) hi).val)
+  have hN' := nsmul_nonneg h0 (negExponentSum (singleExponent (s := s) (m := -m) hi).val)
   refine mk_eq_mk_of_monomialToNat (add_nonneg ha ha') (add_nonneg hN hN') le_rfl le_rfl
     (monomialToNat_mul ha ha') ?_ monomialToNat_zero.symm monomialToNat_zero.symm ?_
   · exact monomialToNat_mul hN hN'
@@ -195,17 +197,17 @@ lemma isFreeGenerator_twistMonomial_singleExponent {i : n} (hi : i ∈ s) :
 /-- The value at a point of the function `xᵉ` on `D₊(∏_{i ∈ s} Xᵢ)`. -/
 lemma val_awayToSection_awayMonomial_apply (e : laurentExponents s 0)
     (x : Proj.basicOpen (homogeneousSubmodule n R) (monomialToNat R (s.indicator 1))) :
-    ((Proj.awayToSection _ _ (awayMonomial R s e)).1 x).val =
-      Localization.mk (monomialToNat R (e.1 + negExponentSum e.1 • s.indicator 1))
-        ⟨monomialToNat R (negExponentSum e.1 • s.indicator 1),
-          monomialToNat_nsmul_indicator_notMem x.2 _⟩ := by
+    ((Proj.awayToSection _ _ (awayMonomial R s e)).val x).val =
+      Localization.mk (monomialToNat R (e.val + negExponentSum e.val • s.indicator 1))
+        ⟨monomialToNat R (negExponentSum e.val • s.indicator 1),
+          monomialToNat_nsmul_indicator_notMem x.property _⟩ := by
   have := ProjectiveSpectrum.Proj.awayToSection_apply (homogeneousSubmodule n R)
     (monomialToNat R (s.indicator 1)) (awayMonomial R s e) x
   erw [this]
   rw [awayMonomial, Away.val_mk, Localization.mk_eq_mk', IsLocalization.map_mk',
     RingHom.id_apply, ← Localization.mk_eq_mk']
   have h0 := indicator_one_nonneg s
-  have ha := add_nsmul_indicator_nonneg e.2.2 (neg_le_negExponentSum e.1)
+  have ha := add_nsmul_indicator_nonneg e.property.2 (neg_le_negExponentSum e.val)
   exact mk_eq_mk_of_monomialToNat ha (nsmul_nonneg h0 _) ha (nsmul_nonneg h0 _) rfl
     (monomialToNat_pow h0 _) rfl rfl rfl
 
@@ -214,26 +216,26 @@ variable (m) in
 /-- The exponent vector `e - m eᵢ` of `xᵉ / xᵢ ^ m`, for `i ∈ s`. -/
 noncomputable def shiftExponent {i : n} (hi : i ∈ s) (e : laurentExponents s m) :
     laurentExponents s 0 :=
-  ⟨e.1 - Pi.single i m, by simp [Finset.sum_sub_distrib, e.2.1], fun j hj ↦ by
+  ⟨e.val - Pi.single i m, by simp [Finset.sum_sub_distrib, e.property.1], fun j hj ↦ by
     rw [Pi.sub_apply, Pi.single_apply, ite_eq_right fun h : j = i ↦ hj (h ▸ hi), sub_zero]
-    exact e.2.2 j hj⟩
+    exact e.property.2 j hj⟩
 
 /-- **`xᵉ = (xᵉ / xᵢ ^ m) xᵢ ^ m`** in `𝒪(m)` over `D₊(∏_{j ∈ s} Xⱼ)`, for `i ∈ s`. -/
 lemma twistMonomial_eq_smul {i : n} (hi : i ∈ s) (e : laurentExponents s m) :
     twistMonomial R s e = Proj.awayToSection _ _ (awayMonomial R s (shiftExponent m hi e)) •
       twistMonomial R s (singleExponent (s := s) (m := m) hi) := by
   refine Subtype.ext (funext fun x ↦ Subtype.ext ?_)
-  change ((twistMonomial R s e).1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) = _
+  change ((twistMonomial R s e).val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) = _
   rw [coe_twist_smul_apply, coe_twistMonomial_apply, coe_twistMonomial_apply,
     val_awayToSection_awayMonomial_apply, Localization.mk_mul]
   have h0 := indicator_one_nonneg s
-  have ha := add_nsmul_indicator_nonneg e.2.2 (neg_le_negExponentSum e.1)
-  have hb := add_nsmul_indicator_nonneg (shiftExponent m hi e).2.2
-    (neg_le_negExponentSum (shiftExponent m hi e).1)
-  have hc := add_nsmul_indicator_nonneg (singleExponent (s := s) (m := m) hi).2.2
-    (neg_le_negExponentSum (singleExponent (s := s) (m := m) hi).1)
-  have hN := nsmul_nonneg h0 (negExponentSum (shiftExponent m hi e).1)
-  have hN' := nsmul_nonneg h0 (negExponentSum (singleExponent (s := s) (m := m) hi).1)
+  have ha := add_nsmul_indicator_nonneg e.property.2 (neg_le_negExponentSum e.val)
+  have hb := add_nsmul_indicator_nonneg (shiftExponent m hi e).property.2
+    (neg_le_negExponentSum (shiftExponent m hi e).val)
+  have hc := add_nsmul_indicator_nonneg (singleExponent (s := s) (m := m) hi).property.2
+    (neg_le_negExponentSum (singleExponent (s := s) (m := m) hi).val)
+  have hN := nsmul_nonneg h0 (negExponentSum (shiftExponent m hi e).val)
+  have hN' := nsmul_nonneg h0 (negExponentSum (singleExponent (s := s) (m := m) hi).val)
   refine mk_eq_mk_of_monomialToNat ha (nsmul_nonneg h0 _) (add_nonneg hb hc)
     (add_nonneg hN hN') rfl rfl (monomialToNat_mul hb hc) (monomialToNat_mul hN hN') ?_
   ext j
@@ -355,7 +357,8 @@ lemma twist_presheaf_map_twistMonomialSection {s t : Set n} (hts : t ⊆ s)
     (twist n S m).presheaf.map (homOfLE ((toProjInt n S).preimage_mono
         (Proj.basicOpen_monomialToNat_indicator_mono (R := ULift.{u} ℤ) hts))).op
         (twistMonomialSection S t e) =
-      twistMonomialSection S s ⟨e.1, e.2.1, fun i hi ↦ e.2.2 i fun h ↦ hi (hts h)⟩ := by
+      twistMonomialSection S s ⟨e.val, e.property.1, fun i hi ↦ e.property.2 i fun h ↦ hi (hts
+          h)⟩ := by
   have h := pullbackSection_map (toProjInt n S)
     (Proj.basicOpen_monomialToNat_indicator_mono (R := ULift.{u} ℤ) hts)
     (Proj.twistMonomial (ULift.{u} ℤ) t e)
@@ -383,9 +386,9 @@ degree `m` regular on `⋂_{j ∈ s} D₊(xⱼ)` with those of degree `0`. -/
 noncomputable def shiftExponentEquiv {s : Set n} {i : n} (hi : i ∈ s) :
     laurentExponents s m ≃ laurentExponents s 0 where
   toFun := Proj.shiftExponent m hi
-  invFun e := ⟨e.1 + Pi.single i m, by simp [Finset.sum_add_distrib, e.2.1], fun j hj ↦ by
+  invFun e := ⟨e.val + Pi.single i m, by simp [Finset.sum_add_distrib, e.property.1], fun j hj ↦ by
     rw [Pi.add_apply, Pi.single_apply, ite_eq_right fun h : j = i ↦ hj (h ▸ hi), add_zero]
-    exact e.2.2 j hj⟩
+    exact e.property.2 j hj⟩
   left_inv e := Subtype.ext (by simp [Proj.shiftExponent])
   right_inv e := Subtype.ext (by simp [Proj.shiftExponent])
 
@@ -555,15 +558,15 @@ lemma supportedEquivFinsupp_monomialCechComplex_d (p : ℕ)
           (Set.inclusion (laurentExponents_mono (Set.range_comp_subset_range _ _) m)) := by
   ext e
   rw [supportedEquivFinsupp_apply, Finsupp.finsetSum_apply]
-  have h := ProjectiveSpace.monomialCechComplex_d_apply p c τ e.1
+  have h := ProjectiveSpace.monomialCechComplex_d_apply p c τ e.val
   refine h.trans (Finset.sum_congr rfl fun i _ ↦ ?_)
   rw [Finsupp.smul_apply]
   congr 1
-  by_cases he : e.1 ∈ laurentExponents (Set.range (τ ∘ i.succAbove)) m
+  by_cases he : e.val ∈ laurentExponents (Set.range (τ ∘ i.succAbove)) m
   · rw [show e = Set.inclusion (laurentExponents_mono (Set.range_comp_subset_range _ _) m)
-        ⟨e.1, he⟩ from rfl, Finsupp.mapDomain_apply_of_injective (Set.inclusion_injective _),
+        ⟨e.val, he⟩ from rfl, Finsupp.mapDomain_apply_of_injective (Set.inclusion_injective _),
       supportedEquivFinsupp_apply]
-  · rw [Finsupp.mapDomain_of_notMem_range _ _ fun ⟨e', he'⟩ ↦ he (he' ▸ e'.2)]
+  · rw [Finsupp.mapDomain_of_notMem_range _ _ fun ⟨e', he'⟩ ↦ he (he' ▸ e'.property)]
     exact ProjectiveSpace.MonomialCechCochain.coeff_eq_zero_of_notMem c _ he
 
 /-- The comparison maps commute with the differentials. -/

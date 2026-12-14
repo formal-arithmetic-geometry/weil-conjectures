@@ -70,6 +70,48 @@ private theorem boundedConstructible_iff
     · exact (_root_.DerivedCategory.isGE_iff _ a).1 ha q (lt_of_lt_of_le hq (min_le_left _ _))
     · exact (_root_.DerivedCategory.isLE_iff _ b).1 hb q (lt_of_le_of_lt (le_max_right _ _) hq)
 
+/-- A prime different from the characteristic is invertible in the field. -/
+private theorem isUnit_natCast_of_prime_ne_char {k : Type u} [Field k] (p ℓ : ℕ) [CharP k p]
+    (hp : Nat.Prime p) (hℓ : Nat.Prime ℓ) (hℓp : ℓ ≠ p) : IsUnit (ℓ : k) := by
+  apply Ne.isUnit
+  rw [ne_eq, CharP.cast_eq_zero_iff k p]
+  intro hd
+  rcases hℓ.eq_one_or_self_of_dvd p hd with h | h
+  · exact hp.ne_one h
+  · exact hℓp h.symm
+
+/-- A quasi-compact scheme locally of finite type over a field is Noetherian. -/
+private theorem isNoetherian_of_over_field {k : Type u} [Field k] (X : Scheme.{u})
+    [X.Over (Spec (CommRingCat.of k))] [LocallyOfFiniteType (X ↘ Spec (CommRingCat.of k))]
+    [QuasiCompact (X ↘ Spec (CommRingCat.of k))] : IsNoetherian X := by
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian
+    (X ↘ Spec (.of k))
+  have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace
+    (X ↘ Spec (.of k))
+  exact {}
+
+/-- The derived constant-sheaf functor preserves coproducts. -/
+private theorem constantSheaf_mapDerivedCategory_preservesCoproducts
+    (C : Type (u + 1)) [CommRing C] [Finite C] (T : Scheme.{u}) (I : Type v) :
+    PreservesColimitsOfShape (Discrete I)
+      (constantSheaf T.smallEtaleTopology (ModuleCat.{u + 1} C)).mapDerivedCategory :=
+  (constantSheafΓAdj T.smallEtaleTopology (ModuleCat.{u + 1} C))
+    |>.mapDerivedCategoryRightDerivedAdjunction.leftAdjoint_preservesColimits
+    |>.preservesColimitsOfShape
+
+/-- Derived tensor product with a fixed object on the right preserves coproducts. -/
+private theorem derivedTensor_flip_preservesCoproducts
+    (C : Type (u + 1)) [CommRing C] [Finite C] (T : Scheme.{u})
+    (K : DerivedCategoryModule C T) (I : Type v) :
+    PreservesColimitsOfShape (Discrete I)
+      ((derivedTensor (ModuleCat.{u + 1} C) T).flip.obj K) := by
+  have : PreservesColimitsOfShape (Discrete I)
+      ((derivedTensor (ModuleCat.{u + 1} C) T).obj K) :=
+    (derivedTensorHomAdjunction (ModuleCat.{u + 1} C) K)
+      |>.leftAdjoint_preservesColimits.preservesColimitsOfShape
+  exact preservesColimitsOfShape_of_natIso
+    ((derivedTensorSymmetry (ModuleCat.{u + 1} C) T).app K)
+
 /-- Compact support sends bounded constructible finite-Tor complexes to compact objects;
 its fixed right adjoint preserves coproducts and is exact with adjunction-compatible shifts.
 The termwise constant and the two coefficient tensor functors are exact and preserve sums.
@@ -153,13 +195,7 @@ theorem support_compactImages_adjoint_sums
                 (derivedTensor (ModuleCat.{u + 1} C) Y).flip.obj M) ⋙ G) := by
   classical
   let F := rightDerivedLowerShriekOfCompactification (ModuleCat.{u + 1} C) c
-  have hunit : IsUnit (ℓ : k) := by
-    apply Ne.isUnit
-    rw [ne_eq, CharP.cast_eq_zero_iff k p]
-    intro hd
-    rcases hℓ.eq_one_or_self_of_dvd p hd with h | h
-    · exact hp.ne_one h
-    · exact hℓp h.symm
+  have hunit : IsUnit (ℓ : k) := isUnit_natCast_of_prime_ne_char p ℓ hp hℓ hℓp
   obtain ⟨m, hm⟩ := hC
   have hcoeff : IsSmoothBaseChangeCoefficients (ℓ ^ m) C (Spec (.of k)) := by
     refine ⟨pow_pos hℓ.pos _, inferInstance, ?_, ?_⟩
@@ -177,16 +213,8 @@ theorem support_compactImages_adjoint_sums
     have hfin := (finiteType_directImages_finiteConstructible k C (ℓ ^ m) hcoeff
       X Y f Q hQ').2.1
     let d := compactSupportAmplitudeCompactification k Y f
-    have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian
-      (X ↘ Spec (.of k))
-    have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace
-      (X ↘ Spec (.of k))
-    have : IsNoetherian X := {}
-    have : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian
-      (Y ↘ Spec (.of k))
-    have : CompactSpace Y := QuasiCompact.compactSpace_of_compactSpace
-      (Y ↘ Spec (.of k))
-    have : IsNoetherian Y := {}
+    have : IsNoetherian X := isNoetherian_of_over_field (k := k) X
+    have : IsNoetherian Y := isNoetherian_of_over_field (k := k) Y
     exact (DerivedCategory.boundedConstructible (ModuleCat.{u + 1} C) Y).prop_of_iso
       ((rightDerivedLowerShriekOfCompactificationIso C d c).app _)
       ((boundedConstructible_iff C Y _).1 hfin)
@@ -262,22 +290,10 @@ theorem support_compactImages_adjoint_sums
   let := adj.commShift_of_leftAdjoint ℤ
   have hGtri : G.IsTriangulated := adj.isTriangulated_rightAdjoint
   let := hGtri
-  have hconst (T : Scheme.{u}) : ∀ I : Type v, PreservesColimitsOfShape (Discrete I)
-      (constantSheaf T.smallEtaleTopology (ModuleCat.{u + 1} C)).mapDerivedCategory := by
-    intro I
-    exact (constantSheafΓAdj T.smallEtaleTopology (ModuleCat.{u + 1} C))
-      |>.mapDerivedCategoryRightDerivedAdjunction.leftAdjoint_preservesColimits
-      |>.preservesColimitsOfShape
-  have htensor (T : Scheme.{u}) (K : DerivedCategoryModule C T) :
-      ∀ I : Type v, PreservesColimitsOfShape (Discrete I)
-        ((derivedTensor (ModuleCat.{u + 1} C) T).flip.obj K) := by
-    intro I
-    have : PreservesColimitsOfShape (Discrete I)
-        ((derivedTensor (ModuleCat.{u + 1} C) T).obj K) :=
-      (derivedTensorHomAdjunction (ModuleCat.{u + 1} C) K)
-        |>.leftAdjoint_preservesColimits.preservesColimitsOfShape
-    exact preservesColimitsOfShape_of_natIso
-      ((derivedTensorSymmetry (ModuleCat.{u + 1} C) T).app K)
+  have hconst (T : Scheme.{u}) (I : Type v) :=
+    constantSheaf_mapDerivedCategory_preservesCoproducts C T I
+  have htensor (T : Scheme.{u}) (K : DerivedCategoryModule C T) (I : Type v) :=
+    derivedTensor_flip_preservesCoproducts C T K I
   refine ⟨hX, hY, ?_, ?_, hGsum, inferInstance, hGtri, ?_,
     inferInstance, inferInstance, fun I ↦ ⟨hconst X I, hconst Y I⟩, ?_⟩
   · intro a b K hK ht

@@ -42,7 +42,7 @@ theorem exists_abelianDerivedHomology_sections_comparison (S : Scheme.{u}) (q : 
               (add_zero q)).hom.app K).hom.app (op U))
             (((toSheafify S.smallEtaleTopology
               (uliftYoneda.{u + 1}.obj U ⋙ AddCommGrpCat.free)).app (op U))
-                (FreeAbelianGroup.of (ULift.up (𝟙 U)))) := by
+                (FreeAddCommGroup.of (ULift.up (𝟙 U)))) := by
   have : PreservesLimitsOfSize.{u, u + 1} (forget AddCommGrpCat.{u + 1}) :=
     preservesLimitsOfSize_shrink.{u + 1, u + 1, u, u + 1} _
   have := (AbelianComparison.isLocallyBijective_derivedHomToHomology

@@ -47,6 +47,7 @@ noncomputable def transition {i j : I} (a : i ⟶ j) :
     (fun k ↦ AddCommGrpCat.ofHom (AddMonoidHom.pi fun y ↦
       (J.obj.map (S.trans a k y).op).hom.comp (Pi.evalAddMonoidHom _ y))) (by
       intro k
+      symm
       apply AddCommGrpCat.ext
       intro c
       funext y
@@ -94,6 +95,7 @@ noncomputable def toOriginal (i : I) :
     (AddMonoidHom.pi fun y ↦ ((F.map (S.π k y i).op).hom.comp
       (η.app (op ((S.nerve k y).obj i))).hom).comp (Pi.evalAddMonoidHom _ y))) ?_
   intro k
+  symm
   apply AddCommGrpCat.ext
   intro c
   funext y

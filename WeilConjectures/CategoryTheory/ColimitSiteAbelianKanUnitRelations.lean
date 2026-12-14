@@ -99,49 +99,49 @@ theorem raw_abelian_section_kan_unit_relations
       exact ⟨⟨j, j', f, s⟩, rfl⟩
   obtain ⟨n, hn⟩ := AddSubgroup.exists_finsupp_of_mem_closure_range rel _ hm'
   let objs : Finset C := insert o (n.support.biUnion fun e ↦ {e.1, e.2.1})
-  let src (e : n.support) : objs := ⟨e.1.1, by
+  let src (e : n.support) : objs := ⟨e.val.1, by
     apply Finset.mem_insert_of_mem
-    exact Finset.mem_biUnion.mpr ⟨e.1, e.2, by simp⟩⟩
-  let dst (e : n.support) : objs := ⟨e.1.2.1, by
+    exact Finset.mem_biUnion.mpr ⟨e.val, e.property, by simp⟩⟩
+  let dst (e : n.support) : objs := ⟨e.val.2.1, by
     apply Finset.mem_insert_of_mem
-    exact Finset.mem_biUnion.mpr ⟨e.1, e.2, by simp⟩⟩
+    exact Finset.mem_biUnion.mpr ⟨e.val, e.property, by simp⟩⟩
   let base : objs := ⟨o, Finset.mem_insert_self _ _⟩
   obtain ⟨r, b, g, hg, hg₀⟩ := colimit_site_finite_restriction_family_lift
     J F V hobjects harrows i t U
-    (fun q : objs ↦ q.1.left.unop) (fun q ↦ q.1.hom.unop)
-    dst src (fun e : n.support ↦ e.1.2.2.1.left.unop)
+    (fun q : objs ↦ q.val.left.unop) (fun q ↦ q.val.hom.unop)
+    dst src (fun e : n.support ↦ e.val.2.2.1.left.unop)
     (fun e ↦ by
-      exact congrArg Quiver.Hom.unop (CostructuredArrow.w e.1.2.2.1))
+      exact congrArg Quiver.Hom.unop (CostructuredArrow.w e.val.2.2.1))
     base rfl (by simp [base, o])
   let m (q : C) : (L.obj q) →+ (A r).obj (op ((F.map b.right).toFunctor.obj U)) :=
     if hq : q ∈ objs then
       ((A r).map (g ⟨q, hq⟩).op).hom.comp ((θ r b).app q.left).hom
     else 0
   let φ := DFinsupp.sumAddHom m
-  have hφ (e : n.support) : φ (rel e.1) = 0 := by
-    have hs : e.1.1 ∈ objs := (src e).2
-    have ht : e.1.2.1 ∈ objs := (dst e).2
+  have hφ (e : n.support) : φ (rel e.val) = 0 := by
+    have hs : e.val.1 ∈ objs := (src e).property
+    have ht : e.val.2.1 ∈ objs := (dst e).property
     simp only [φ, rel, map_sub, DFinsupp.sumAddHom_single, m, dite_eq_left hs, dite_eq_left ht,
       sub_eq_zero]
-    have hθ := (θ r b).naturality e.1.2.2.1.left
+    have hθ := (θ r b).naturality e.val.2.2.1.left
     have htri := hg e
-    have hh := ConcreteCategory.congr_hom hθ e.1.2.2.2
+    have hh := ConcreteCategory.congr_hom hθ e.val.2.2.2
     change (A r).map (g (dst e)).op
-        ((θ r b).app e.1.2.1.left (L.map e.1.2.2.1 e.1.2.2.2)) =
-      (A r).map (g (src e)).op ((θ r b).app e.1.1.left e.1.2.2.2)
-    change (θ r b).app e.1.2.1.left ((A t).map e.1.2.2.1.left e.1.2.2.2) =
-      (A r).map ((F.map b.right).toFunctor.map e.1.2.2.1.left.unop).op
-        ((θ r b).app e.1.1.left e.1.2.2.2) at hh
+        ((θ r b).app e.val.2.1.left (L.map e.val.2.2.1 e.val.2.2.2)) =
+      (A r).map (g (src e)).op ((θ r b).app e.val.1.left e.val.2.2.2)
+    change (θ r b).app e.val.2.1.left ((A t).map e.val.2.2.1.left e.val.2.2.2) =
+      (A r).map ((F.map b.right).toFunctor.map e.val.2.2.1.left.unop).op
+        ((θ r b).app e.val.1.left e.val.2.2.2) at hh
     change (A r).map (g (dst e)).op
-        ((θ r b).app e.1.2.1.left ((A t).map e.1.2.2.1.left e.1.2.2.2)) =
-      (A r).map (g (src e)).op ((θ r b).app e.1.1.left e.1.2.2.2)
+        ((θ r b).app e.val.2.1.left ((A t).map e.val.2.2.1.left e.val.2.2.2)) =
+      (A r).map (g (src e)).op ((θ r b).app e.val.1.left e.val.2.2.2)
     rw [hh]
-    change ((A r).map ((F.map b.right).toFunctor.map e.1.2.2.1.left.unop).op ≫
+    change ((A r).map ((F.map b.right).toFunctor.map e.val.2.2.1.left.unop).op ≫
       (A r).map (g (dst e)).op) _ = _
     rw [← (A r).map_comp]
     have ht := congrArg Quiver.Hom.op htri
     simpa only [op_comp] using
-      ConcreteCategory.congr_hom (congrArg (A r).map ht) ((θ r b).app e.1.1.left e.1.2.2.2)
+      ConcreteCategory.congr_hom (congrArg (A r).map ht) ((θ r b).app e.val.1.left e.val.2.2.2)
   have hz : φ (DFinsupp.single o x - DFinsupp.single o x') = 0 := by
     rw [hn]
     simp only [Finsupp.sum, map_sum, map_zsmul]

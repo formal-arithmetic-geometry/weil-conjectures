@@ -32,10 +32,10 @@ set_option backward.isDefEq.respectTransparency false in
 on an affine open cover. The smaller subobject need not be quasi-coherent. -/
 theorem quasicoherent_subobject_eq_of_affine_cover (X : Scheme.{u}) (F : X.Modules)
     (G H : Subobject F) (hH : (H : X.Modules).IsQuasicoherent) (hGH : G ≤ H)
-    (I : Type v) (U : I → X.affineOpens) (hU : ⨆ i, (U i).1 = ⊤)
+    (I : Type v) (U : I → X.affineOpens) (hU : ⨆ i, (U i).val = ⊤)
     (hsections : ∀ i,
-      LinearMap.range (G.arrow.val.app (.op (U i).1)).hom =
-        LinearMap.range (H.arrow.val.app (.op (U i).1)).hom) : G = H  := by
+      LinearMap.range (G.arrow.val.app (.op (U i).val)).hom =
+        LinearMap.range (H.arrow.val.app (.op (U i).val)).hom) : G = H  := by
   classical
   let φ : (G : X.Modules) ⟶ (H : X.Modules) := Subobject.ofLE G H hGH
   have hfac : φ ≫ H.arrow = G.arrow := Subobject.ofLE_arrow hGH
@@ -46,33 +46,33 @@ theorem quasicoherent_subobject_eq_of_affine_cover (X : Scheme.{u}) (F : X.Modul
     have : Mono φ := inferInstanceAs (Mono (Subobject.ofLE G H hGH))
     have : Mono ((SheafOfModules.evaluation X.ringCatSheaf (.op V)).map φ) := inferInstance
     exact (ModuleCat.mono_iff_injective _).mp this
-  have hsurj (i : I) : Function.Surjective (φ.val.app (.op (U i).1)).hom := by
+  have hsurj (i : I) : Function.Surjective (φ.val.app (.op (U i).val)).hom := by
     intro t
-    have ht : (H.arrow.val.app (.op (U i).1)).hom t ∈
-        LinearMap.range (G.arrow.val.app (.op (U i).1)).hom := by
+    have ht : (H.arrow.val.app (.op (U i).val)).hom t ∈
+        LinearMap.range (G.arrow.val.app (.op (U i).val)).hom := by
       rw [hsections i]
       exact ⟨t, rfl⟩
     obtain ⟨s, hs⟩ := ht
     refine ⟨s, hHinj _ ?_⟩
-    have h := congrArg (fun f ↦ (f.val.app (.op (U i).1)).hom) hfac
+    have h := congrArg (fun f ↦ (f.val.app (.op (U i).val)).hom) hfac
     exact (congrArg (fun f ↦ f s) h).trans hs
-  let B := Σ i : I, Γ(X, (U i).1)
+  let B := Σ i : I, Γ(X, (U i).val)
   let V : B → X.Opens := fun b ↦ X.basicOpen b.2
   have hB : TopologicalSpace.Opens.IsBasis (Set.range V) := by
     rw [TopologicalSpace.Opens.isBasis_iff_nbhd]
     intro W x hx
-    have hxU : x ∈ ⨆ i, (U i).1 := hU.symm ▸ (Set.mem_univ x)
+    have hxU : x ∈ ⨆ i, (U i).val := hU.symm ▸ (Set.mem_univ x)
     obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp hxU
-    obtain ⟨g, hgW, hxg⟩ := (U i).2.exists_basicOpen_le ⟨x, hx⟩ hi
+    obtain ⟨g, hgW, hxg⟩ := (U i).property.exists_basicOpen_le ⟨x, hx⟩ hi
     exact ⟨X.basicOpen g, ⟨⟨i, g⟩, rfl⟩, hxg, hgW⟩
   have hbasic (b : B) : Function.Surjective (φ.val.app (.op (V b))).hom := by
     change Function.Surjective (φ.app (X.basicOpen b.2))
     intro t
     obtain ⟨n, s, hs⟩ := exists_map_eq_pow_smul_of_isAffineOpen
-      (H : X.Modules) (U b.1).2 b.2 t
+      (H : X.Modules) (U b.1).property b.2 t
     obtain ⟨s', hs'⟩ := hsurj b.1 s
     have hunit : IsUnit (X.presheaf.map (homOfLE (X.basicOpen_le b.2)).op b.2) := by
-      have := (U b.1).2.isLocalization_basicOpen b.2
+      have := (U b.1).property.isLocalization_basicOpen b.2
       exact IsLocalization.map_units Γ(X, X.basicOpen b.2)
         (⟨b.2, Submonoid.mem_powers _⟩ : Submonoid.powers b.2)
     obtain ⟨r, hr⟩ := hunit

@@ -72,14 +72,14 @@ theorem exists_openCover_split_shortExact {X : Scheme.{u}} (S : ShortComplex X.M
   -- Realize the local-section step on the affine cover instead of using the
   -- incorrectly oriented statement in LocalSectionQuotientFiniteFree.
   have := SheafOfModules.IsFiniteLocallyFreeOfRank.isLocallyFree S.X₁ r₁
-  refine ⟨{U : X.Opens // IsAffineOpen U}, fun U ↦ U.1, ?_, ?_⟩
+  refine ⟨{U : X.Opens // IsAffineOpen U}, fun U ↦ U.val, ?_, ?_⟩
   · exact iSup_affineOpens_eq_top X
   · intro U
-    let F := restrictFunctor U.1.ι
+    let F := restrictFunctor U.val.ι
     let T := S.map F
     have hT : T.ShortExact := hS.map_of_exact F
-    let H := restrictFunctor U.2.isoSpec.inv
-    let K := restrictFunctor U.2.isoSpec.hom
+    let H := restrictFunctor U.property.isoSpec.inv
+    let K := restrictFunctor U.property.isoSpec.hom
     have hTH : (T.map H).ShortExact := hT.map_of_exact H
     have h₃ : (T.map H).X₃.IsFiniteLocallyFreeOfRank r₃ := by
       dsimp [T, F, H, ShortComplex.map]
@@ -90,8 +90,8 @@ theorem exists_openCover_split_shortExact {X : Scheme.{u}} (S : ShortComplex X.M
     obtain ⟨s, hs⟩ := exists_section_spec (T.map H) hTH r₃
     let t := ShortComplex.Splitting.ofExactOfSection (T.map H) hTH.exact s hs hTH.mono_f
     let e : H ⋙ K ≅ 𝟭 _ :=
-      (restrictFunctorComp U.2.isoSpec.hom U.2.isoSpec.inv).symm ≪≫
-        restrictFunctorCongr U.2.isoSpec.hom_inv_id ≪≫ restrictFunctorId
+      (restrictFunctorComp U.property.isoSpec.hom U.property.isoSpec.inv).symm ≪≫
+        restrictFunctorCongr U.property.isoSpec.hom_inv_id ≪≫ restrictFunctorId
     let t' : T.Splitting := (t.map K).ofIso (T.mapNatIso e)
     refine ⟨t'.isoBinaryBiproduct, ?_, ?_⟩
     · change T.f ≫ t'.isoBinaryBiproduct.hom = biprod.inl

@@ -150,7 +150,7 @@ theorem isIso_supportedRestriction_of_isOpenImmersion (e : U ⟶ X) [IsOpenImmer
         ← i.range_eq_compl_range_openComplement_ι, Set.subset_compl_iff_disjoint_left,
         Set.disjoint_left]
       rintro _ ⟨z, rfl⟩ ⟨x, hx⟩
-      apply x.2
+      apply x.property
       rw [Scheme.range_snd_of_isPullback hg]
       exact ⟨z, hx.symm⟩
     exact (isZero_leftDerivedUpperStar_obj_rightDerivedLowerShriek_of_disjoint (ModuleCat.{u + 1} Λ)

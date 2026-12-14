@@ -62,8 +62,8 @@ theorem genericFormalFiber_bot_geometricallyRegular_of_finite_subring
       let q₀ : {I : Ideal A₀ // I.IsPrime} := ⟨⊥, inferInstance⟩
       have hq : q = q₀ := Subtype.ext hzero
       let F : {I : Ideal A₀ // I.IsPrime} → Prop := fun I ↦
-        letI := I.2
-        Algebra.IsGeometricallyRegular I.1.ResidueField (I.1.Fiber C₀)
+        letI := I.property
+        Algebra.IsGeometricallyRegular I.val.ResidueField (I.val.Fiber C₀)
       have hF : F q = F q₀ := congrArg F hq
       have hbaseF : F q₀ := by
         simpa [F, q₀, C₀] using hbase

@@ -158,7 +158,7 @@ private lemma total_map_mono {K L : HomologicalComplex₂ C (ComplexShape.up ℕ
   intro n
   let π := ComplexShape.π (ComplexShape.up ℕ) (ComplexShape.up ℕ) (ComplexShape.up ℕ)
   have : Finite {i : ℕ × ℕ // π i = n} := by
-    refine Finite.of_injective (β := Set.Iic (n, n)) (fun i ↦ ⟨i.1, ?_⟩)
+    refine Finite.of_injective (β := Set.Iic (n, n)) (fun i ↦ ⟨i.val, ?_⟩)
       (fun _ _ h ↦ Subtype.ext (Subtype.mk.inj h))
     obtain ⟨⟨p, q⟩, h⟩ := i
     change p + q = n at h

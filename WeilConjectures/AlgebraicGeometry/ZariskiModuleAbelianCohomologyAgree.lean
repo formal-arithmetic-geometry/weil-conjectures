@@ -41,11 +41,11 @@ private noncomputable def zeroEquiv {C : Type u} [Category.{u} C] {J : Grothendi
     yonedaEquiv
   map_add' x y := by
     change ((toSheafify J _ ≫ (Abelian.Ext.addEquiv₀ (x + y)).hom).app (op U))
-      (FreeAbelianGroup.of (𝟙 U)) =
+      (FreeAddCommGroup.of (𝟙 U)) =
       ((toSheafify J _ ≫ (Abelian.Ext.addEquiv₀ x).hom).app (op U))
-        (FreeAbelianGroup.of (𝟙 U)) +
+        (FreeAddCommGroup.of (𝟙 U)) +
       ((toSheafify J _ ≫ (Abelian.Ext.addEquiv₀ y).hom).app (op U))
-        (FreeAbelianGroup.of (𝟙 U))
+        (FreeAddCommGroup.of (𝟙 U))
     rw [map_add]
     rfl
 
@@ -54,7 +54,7 @@ private theorem zeroEquiv_apply {C : Type u} [Category.{u} C] {J : GrothendieckT
     (F : Sheaf J AddCommGrpCat.{u}) (U : C)
     (x : Sheaf.H' F 0 U) :
     zeroEquiv F U x = ((toSheafify J _ ≫ (Abelian.Ext.addEquiv₀ x).hom).app (op U))
-      (FreeAbelianGroup.of (𝟙 U)) := rfl
+      (FreeAddCommGroup.of (𝟙 U)) := rfl
 
 private theorem zeroEquiv_naturality {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
     [HasSheafify J AddCommGrpCat.{u}] [HasExt.{u} (Sheaf J AddCommGrpCat.{u})]
@@ -119,7 +119,7 @@ theorem zariskiModuleAbelianCohomologyAgree (X : Scheme.{u}) :
                     AddCommGrpCat.{u}).map
                   ((RingedSpace.globalSectionsFunctor X.toRingedSpace).toRightDerivedZero.app M)
                   s))).hom).app (op ⊤))
-          (FreeAbelianGroup.of (𝟙 (⊤ : Opens X.carrier))) = s := by
+          (FreeAddCommGroup.of (𝟙 (⊤ : Opens X.carrier))) = s := by
   classical
   let : EnoughInjectives
       (Sheaf (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u}) :=

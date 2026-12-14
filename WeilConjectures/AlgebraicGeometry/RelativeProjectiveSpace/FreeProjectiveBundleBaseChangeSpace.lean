@@ -53,7 +53,7 @@ def integralPolynomialMap (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens) :
     MvPolynomial (ULift.{u} (Fin (r + 1))) (ULift.{u} ℤ) →+* (algebra S r).sections V :=
   (affinePolynomialEquiv S r V).toRingHom.comp
     (MvPolynomial.eval₂Hom
-      (MvPolynomial.C.comp ((Int.castRingHom (S.presheaf.obj (op V.1))).comp
+      (MvPolynomial.C.comp ((Int.castRingHom (S.presheaf.obj (op V.val))).comp
         (ULift.ringEquiv (R := ℤ)).toRingHom))
       (fun i : ULift.{u} (Fin (r + 1)) ↦ MvPolynomial.X i.down))
 
@@ -82,15 +82,15 @@ def affineToIntegral (S : Scheme.{u}) (r : ℕ)
     (V : S.affineOpens) :
     (algebra S r).localProj V ⟶
       Proj.projectiveSpaceOverAffine (ULift.{u} (Fin (r + 1))) (ULift.{u} ℤ) :=
-  ((construction S r).restrictionIso V).inv ≫ (π S r ⁻¹ᵁ V.1).ι ≫ θ.hom ≫
+  ((construction S r).restrictionIso V).inv ≫ (π S r ⁻¹ᵁ V.val).ι ≫ θ.hom ≫
     ProjectiveSpace.toProjInt (ULift.{u} (Fin (r + 1))) S
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 private theorem polynomial_C (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens)
-    (a : Γ(S, V.1)) :
+    (a : Γ(S, V.val)) :
     affinePolynomialEquiv S r V (MvPolynomial.C a) =
-      (algebra S r).algebra.obj.hom.hom.app (op V.1) a :=
+      (algebra S r).algebra.obj.hom.hom.app (op V.val) a :=
   (existsUnique_affinePolynomialEquiv S r V).exists.choose_spec.1 a
 
 private theorem polynomial_X (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens)
@@ -99,13 +99,13 @@ private theorem polynomial_X (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens)
   (existsUnique_affinePolynomialEquiv S r V).exists.choose_spec.2 i
 
 private def polynomialAlgEquiv (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens) :
-    MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.1) ≃ₐ[Γ(S, V.1)]
+    MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.val) ≃ₐ[Γ(S, V.val)]
       (algebra S r).sections V :=
-  (MvPolynomial.renameEquiv Γ(S, V.1) Equiv.ulift).trans
-    { (affinePolynomialEquiv S r V) with commutes' := polynomial_C S r V }
+  (MvPolynomial.renameEquiv Γ(S, V.val) Equiv.ulift).trans
+    (.ofCommutes (affinePolynomialEquiv S r V) (polynomial_C S r V))
 
 private theorem polynomialAlgEquiv_mem (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens)
-    (n : ℕ) (p : MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.1)) :
+    (n : ℕ) (p : MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.val)) :
     polynomialAlgEquiv S r V p ∈ (algebra S r).grade V n ↔
       p ∈ MvPolynomial.homogeneousSubmodule _ _ n := by
   change affinePolynomialEquiv S r V (MvPolynomial.rename ULift.down p) ∈
@@ -122,10 +122,10 @@ private def integralGradedMap (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens) :
       apply (affinePolynomial_homogeneous S r V n _).mpr
       simpa only [one_mul, MvPolynomial.mem_homogeneousSubmodule,
         MvPolynomial.coe_eval₂Hom] using hp.eval₂
-        (MvPolynomial.C.comp ((Int.castRingHom Γ(S, V.1)).comp
+        (MvPolynomial.C.comp ((Int.castRingHom Γ(S, V.val)).comp
           (ULift.ringEquiv (R := ℤ)).toRingHom)) _
         (fun a ↦ MvPolynomial.isHomogeneous_C _ _) (fun i ↦
-          MvPolynomial.isHomogeneous_X Γ(S, V.1) i.down) }
+          MvPolynomial.isHomogeneous_X Γ(S, V.val) i.down) }
 
 private theorem homogeneous_coefficient_span
     {σ R T : Type u} [CommRing R] [CommRing T] (f : R →+* T) (n : ℕ) :
@@ -147,11 +147,11 @@ private theorem homogeneous_coefficient_span
 private theorem integral_apply (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens)
     (p : MvPolynomial (ULift.{u} (Fin (r + 1))) (ULift.{u} ℤ)) :
     polynomialAlgEquiv S r V
-      (MvPolynomial.map ((Int.castRingHom Γ(S, V.1)).comp
+      (MvPolynomial.map ((Int.castRingHom Γ(S, V.val)).comp
         (ULift.ringEquiv (R := ℤ)).toRingHom) p) = integralGradedMap S r V p := by
-  let f : ULift.{u} ℤ →+* Γ(S, V.1) :=
+  let f : ULift.{u} ℤ →+* Γ(S, V.val) :=
     (Int.castRingHom _).comp ULift.ringEquiv.toRingHom
-  have he : (MvPolynomial.rename (R := Γ(S, V.1))
+  have he : (MvPolynomial.rename (R := Γ(S, V.val))
       (ULift.down : ULift.{u} (Fin (r + 1)) → Fin (r + 1))).toRingHom.comp
       (MvPolynomial.map f) =
       MvPolynomial.eval₂Hom (MvPolynomial.C.comp f) (fun i ↦ MvPolynomial.X i.down) := by
@@ -161,14 +161,14 @@ private theorem integral_apply (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens)
 
 private theorem integral_span (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens)
     (n : ℕ) :
-    (algebra S r).grade V n = Submodule.span Γ(S, V.1)
+    (algebra S r).grade V n = Submodule.span Γ(S, V.val)
       (integralGradedMap S r V ''
         (MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) (ULift.{u} ℤ) n :
           Set (MvPolynomial (ULift.{u} (Fin (r + 1))) (ULift.{u} ℤ)))) := by
-  let f : ULift.{u} ℤ →+* Γ(S, V.1) :=
+  let f : ULift.{u} ℤ →+* Γ(S, V.val) :=
     (Int.castRingHom _).comp ULift.ringEquiv.toRingHom
   have he : (algebra S r).grade V n =
-      (MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.1) n).map
+      (MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.val) n).map
         (polynomialAlgEquiv S r V).toLinearMap := by
     ext x
     constructor
@@ -214,15 +214,15 @@ private def integralMap (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens) :
 private theorem integral_pullback (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens) :
     IsPullback (integralMap S r V) ((algebra S r).localBase V)
       (terminal.from _) (terminal.from _) := by
-  let : Algebra (ULift.{u} ℤ) Γ(S, V.1) := ULift.algebra' ℤ Γ(S, V.1)
+  let : Algebra (ULift.{u} ℤ) Γ(S, V.val) := ULift.algebra' ℤ Γ(S, V.val)
   -- Scalar extension is applied with the equivalent submodule grading.
   let β := (MvPolynomial.algebraTensorAlgEquiv (σ := ULift.{u} (Fin (r + 1)))
-    (ULift.{u} ℤ) Γ(S, V.1)).trans (polynomialAlgEquiv S r V)
+    (ULift.{u} ℤ) Γ(S, V.val)).trans (polynomialAlgEquiv S r V)
   let ψ : MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) (ULift.{u} ℤ)
       →+*ᵍ (algebra S r).grade V :=
     { integralGradedMap S r V with map_mem := fun hp ↦ (integralGradedMap S r V).map_mem hp }
   have hβ (a : MvPolynomial (ULift.{u} (Fin (r + 1))) (ULift.{u} ℤ)) :
-      β (TensorProduct.tmul (ULift.{u} ℤ) (1 : Γ(S, V.1)) a) = ψ a := by
+      β (TensorProduct.tmul (ULift.{u} ℤ) (1 : Γ(S, V.val)) a) = ψ a := by
     dsimp only [β, AlgEquiv.trans_apply]
     rw [MvPolynomial.algebraTensorAlgEquiv_tmul, one_smul]
     exact integral_apply S r V a
@@ -230,7 +230,7 @@ private theorem integral_pullback (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens)
     (MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) (ULift.{u} ℤ))
     ((algebra S r).grade V)
     (MvPolynomial.homogeneousSubmoduleZeroEquiv _ _).toRingHom
-    (algebraMap Γ(S, V.1) ((algebra S r).grade V 0))
+    (algebraMap Γ(S, V.val) ((algebra S r).grade V 0))
     (fun _ ↦ rfl) (fun _ ↦ rfl) β ψ hβ (integral_span S r V)
   have hψ : HomogeneousIdeal.irrelevant ((algebra S r).grade V) ≤
       (HomogeneousIdeal.irrelevant
@@ -260,9 +260,9 @@ private theorem integral_pullback (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens)
     exact GradedRingHom.ext fun _ ↦ rfl
   let e := specULiftZIsTerminal.uniqueUpToIso (terminalIsTerminal (C := Scheme.{u}))
   apply hf.of_iso ((algebra S r).gradeIso V).symm (Iso.refl _)
-    V.2.isoSpec.symm e
+    V.property.isoSpec.symm e
   · simpa only [Iso.refl_hom, Category.comp_id, Iso.symm_hom] using hc.symm
-  · change Proj.toSpecOfAlgebra ((algebra S r).grade V) ≫ V.2.isoSpec.inv = _
+  · change Proj.toSpecOfAlgebra ((algebra S r).grade V) ≫ V.property.isoSpec.inv = _
     exact ((cancel_epi ((algebra S r).gradeIso V).hom).mp (by
       simpa only [Iso.symm_hom, Category.assoc, Iso.hom_inv_id_assoc] using
         (algebra S r).gradeIso_hom_base V))
@@ -275,29 +275,29 @@ private theorem coordinate_restrict (S : Scheme.{u}) (r : ℕ)
   have hg := PresheafOfModules.naturality_apply
     ((SheafOfModules.ιFree (R := S.ringCatSheaf) (ULift.up i)) ≫
       SymmetricAlgebraSheaf.inclusion (freeModule S r)).val
-    (homOfLE (X := S.Opens) h).op (1 : S.ringCatSheaf.obj.obj (op V.1))
+    (homOfLE (X := S.Opens) h).op (1 : S.ringCatSheaf.obj.obj (op V.val))
   have hunit : (SheafOfModules.unit S.ringCatSheaf).val.map
-      (homOfLE (X := S.Opens) h).op (1 : S.ringCatSheaf.obj.obj (op V.1)) =
-      (1 : S.ringCatSheaf.obj.obj (op W.1)) :=
+      (homOfLE (X := S.Opens) h).op (1 : S.ringCatSheaf.obj.obj (op V.val)) =
+      (1 : S.ringCatSheaf.obj.obj (op W.val)) :=
     (S.ringCatSheaf.obj.map (homOfLE (X := S.Opens) h).op).hom.map_one
   simp only [SheafOfModules.comp_val, PresheafOfModules.comp_app,
     ModuleCat.comp_apply, hunit] at hg
-  change generator S r W.1 i =
+  change generator S r W.val i =
     (SymmetricAlgebraSheaf.algebra (freeModule S r)).right.obj.map
-      (homOfLE (X := S.Opens) h).op (generator S r V.1 i) at hg
+      (homOfLE (X := S.Opens) h).op (generator S r V.val i) at hg
   let t := (eqToHom (algebra_eq S r).symm).right.hom
   have ht := CategoryTheory.congr_fun (t.naturality (homOfLE (X := S.Opens) h).op)
-    (generator S r V.1 i)
-  change t.app (op W.1)
+    (generator S r V.val i)
+  change t.app (op W.val)
       ((SymmetricAlgebraSheaf.algebra (freeModule S r)).right.obj.map
-        (homOfLE (X := S.Opens) h).op (generator S r V.1 i)) =
+        (homOfLE (X := S.Opens) h).op (generator S r V.val i)) =
     (algebra S r).restriction h (coordinate S r V i) at ht
   rw [← hg] at ht
   exact ht.symm
 
 private theorem polynomial_restrict (S : Scheme.{u}) (r : ℕ)
     {V W : S.affineOpens} (h : W ≤ V)
-    (p : MvPolynomial (Fin (r + 1)) Γ(S, V.1)) :
+    (p : MvPolynomial (Fin (r + 1)) Γ(S, V.val)) :
     (algebra S r).restriction h (affinePolynomialEquiv S r V p) =
       affinePolynomialEquiv S r W
         (MvPolynomial.map (S.presheaf.map (homOfLE (X := S.Opens) h).op).hom p) := by
@@ -332,8 +332,8 @@ private theorem integralGradedMap_restrict (S : Scheme.{u}) (r : ℕ)
       rw [polynomial_restrict, MvPolynomial.map_C]
       congr 2
       rcases a with ⟨a⟩
-      change (S.presheaf.map (homOfLE (X := S.Opens) h).op).hom (a : Γ(S, V.1)) =
-        (a : Γ(S, W.1))
+      change (S.presheaf.map (homOfLE (X := S.Opens) h).op).hom (a : Γ(S, V.val)) =
+        (a : Γ(S, W.val))
       exact map_intCast _ a
     · intro i
       dsimp only [integralGradedMap, integralPolynomialMap]
@@ -355,12 +355,12 @@ private theorem integralMap_restrict (S : Scheme.{u}) (r : ℕ)
 private def comparisonChart (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens) :
     Proj ((algebra S r).affineData.grading V) ⟶
       ProjectiveSpace (ULift.{u} (Fin (r + 1))) S :=
-  pullback.lift ((algebra S r).affineData.toOpen V ≫ V.1.ι)
+  pullback.lift ((algebra S r).affineData.toOpen V ≫ V.val.ι)
     (((algebra S r).gradeIso V).inv ≫ integralMap S r V)
     (terminalIsTerminal.hom_ext _ _)
 
 private theorem comparisonChart_pullback (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens) :
-    IsPullback ((algebra S r).affineData.toOpen V) (comparisonChart S r V) V.1.ι
+    IsPullback ((algebra S r).affineData.toOpen V) (comparisonChart S r V) V.val.ι
       (ProjectiveSpace (ULift.{u} (Fin (r + 1))) S ↘ S) := by
   have hf : IsPullback
       (((algebra S r).gradeIso V).inv ≫ integralMap S r V)
@@ -370,13 +370,13 @@ private theorem comparisonChart_pullback (S : Scheme.{u}) (r : ℕ) (V : S.affin
     · simp only [Iso.refl_hom, Category.comp_id, Iso.hom_inv_id_assoc]
     · simp only [Iso.refl_hom, Category.comp_id]
       change (algebra S r).localBase V = ((algebra S r).gradeIso V).hom ≫
-        Proj.toSpecOfAlgebra ((algebra S r).grade V) ≫ V.2.isoSpec.inv
+        Proj.toSpecOfAlgebra ((algebra S r).grade V) ≫ V.property.isoSpec.inv
       exact ((algebra S r).gradeIso_hom_base V).symm
     · simp only [Iso.refl_hom, Category.comp_id, Category.id_comp]
     · simp only [Iso.refl_hom, Category.comp_id, Category.id_comp]
   have hf' : IsPullback ((algebra S r).affineData.toOpen V)
       (((algebra S r).gradeIso V).inv ≫ integralMap S r V)
-      (V.1.ι ≫ terminal.from S) (terminal.from _) := by
+      (V.val.ι ≫ terminal.from S) (terminal.from _) := by
     simpa only [terminal.comp_from] using hf.flip
   have hp := IsPullback.of_bot' hf'
     (ProjectiveSpace.isPullback_over_toProjInt (ULift.{u} (Fin (r + 1))) S)
@@ -398,7 +398,7 @@ private theorem comparisonChart_restrict (S : Scheme.{u}) (r : ℕ)
     rw [pullback.lift_fst, pullback.lift_fst]
     have hw := ((algebra S r).affineData.isPullback_relProjFunctor_map h).w
     exact (Category.assoc _ _ _).symm.trans
-      ((congrArg (fun f ↦ f ≫ V.1.ι) hw).trans (by
+      ((congrArg (fun f ↦ f ≫ V.val.ι) hw).trans (by
         rw [Category.assoc, Scheme.homOfLE_ι]))
   · simp only [comparisonChart, Category.assoc, ProjectiveSpace.toProjInt,
       pullback.lift_snd]
@@ -436,7 +436,7 @@ theorem existsUnique_freeProjectiveBundleBaseChangeSpace (S : Scheme.{u}) (r : �
         (algebra S r).localTransition h ≫ affineToIntegral S r θ V =
           affineToIntegral S r θ W) ∧
       (∀ (V W : S.affineOpens) (h : W ≤ V)
-          (p : MvPolynomial (Fin (r + 1)) (S.presheaf.obj (op V.1))),
+          (p : MvPolynomial (Fin (r + 1)) (S.presheaf.obj (op V.val))),
         (algebra S r).restriction h (affinePolynomialEquiv S r V p) =
           affinePolynomialEquiv S r W
             (MvPolynomial.map (S.presheaf.map (homOfLE (X := S.Opens) h).op).hom p)) := by

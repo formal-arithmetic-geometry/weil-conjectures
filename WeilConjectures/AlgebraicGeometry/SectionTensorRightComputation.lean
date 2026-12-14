@@ -97,9 +97,7 @@ attribute [local irreducible] sectionTensorRightComparison sectionTensorRightLoc
   ModuleRingedComparison.localizedTotalComparison
 
 attribute [local implicit_reducible] singleTensor
-  CategoryTheory.Functor.mapCochainComplexSingleFunctor
-  ModuleRingedComparison.totalTensor
-  CategoryTheory.Functor.map₂HomologicalComplex
+  CategoryTheory.Functor.mapCochainComplexSingleFunctor ModuleRingedComparison.totalTensor
   ModuleRingedComparison.sectionLocalizationComparison
 
 private theorem mapIsoCancel
@@ -308,8 +306,7 @@ theorem section_tensor_right_computation (a : Λ ⟶ Λ') [IsMonHom a] (T : Sche
   dsimp only [Functor.comp_map, Functor.prod_map, ModuleRingedComparison.totalTensor,
     ModuleRingedComparison.cochainTotalFunctor, Functor.uncurry_obj_map,
     Functor.map₂HomologicalComplex_obj_map] at hn
-  simp only [CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp,
-    Functor.map₂HomologicalComplex_obj_map] at hn
+  simp only [CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp] at hn
   have hord := sectionTensorRight_total a T P
   have hordQ := mapThree_eq DerivedCategory.Q _ _ _ _ _ hord
   have hl : ModuleRingedComparison.localizedTotalComparison Λ T P S =

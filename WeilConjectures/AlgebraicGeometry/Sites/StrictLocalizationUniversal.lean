@@ -135,7 +135,7 @@ lemma hom_strictLocalization_ext {R : CommRingCat.{u}} [IsLocalRing R]
     {T : Scheme.{u}} (p₀ : T ⟶ Spec R) (t : T) (ht : p₀ t = IsLocalRing.closedPoint R)
     (hp₀ : p₀ ≫ ℓ₁ = p₀ ≫ ℓ₂) : ℓ₁ = ℓ₂ := by
   refine (isLimitStrictLocalizationCone s).hom_ext fun x ↦ ?_
-  refine lift_ext_of_comp_eq (A := R) x.obj.1.hom ?_ p₀ t ht ?_
+  refine lift_ext_of_comp_eq (A := R) x.obj.obj.hom ?_ p₀ t ht ?_
   · rw [Category.assoc, Category.assoc, strictLocalizationCone_π_app_hom, h]
   · rw [reassoc_of% hp₀]
 
@@ -148,19 +148,19 @@ noncomputable def strictlyHenselianCone (a : Spec (.of B) ⟶ S) (p₀ : Spec (.
     Cone (affineNeighborhoodDiagram s) where
   pt := Spec (.of B)
   π :=
-    { app x := (exists_lift_comp_eq_of_isStrictlyHenselianLocalRing a x.obj.1.hom p₀ hp₀
-        x.obj.2.left ((CategoryTheory.Over.w x.obj.2).trans ha.symm)).choose
+    { app x := (exists_lift_comp_eq_of_isStrictlyHenselianLocalRing a x.obj.obj.hom p₀ hp₀
+        x.obj.val.left ((CategoryTheory.Over.w x.obj.val).trans ha.symm)).choose
       naturality x y f := by
-        have hx := (exists_lift_comp_eq_of_isStrictlyHenselianLocalRing a x.obj.1.hom p₀ hp₀
-          x.obj.2.left ((CategoryTheory.Over.w x.obj.2).trans ha.symm)).choose_spec
-        have hy := (exists_lift_comp_eq_of_isStrictlyHenselianLocalRing a y.obj.1.hom p₀ hp₀
-          y.obj.2.left ((CategoryTheory.Over.w y.obj.2).trans ha.symm)).choose_spec
+        have hx := (exists_lift_comp_eq_of_isStrictlyHenselianLocalRing a x.obj.obj.hom p₀ hp₀
+          x.obj.val.left ((CategoryTheory.Over.w x.obj.val).trans ha.symm)).choose_spec
+        have hy := (exists_lift_comp_eq_of_isStrictlyHenselianLocalRing a y.obj.obj.hom p₀ hp₀
+          y.obj.val.left ((CategoryTheory.Over.w y.obj.val).trans ha.symm)).choose_spec
         refine (Category.id_comp _).trans
-          (lift_ext_of_comp_eq y.obj.1.hom ?_ p₀ _ hp₀ ?_).symm
+          (lift_ext_of_comp_eq y.obj.obj.hom ?_ p₀ _ hp₀ ?_).symm
         · rw [hy.1, Category.assoc]
-          exact (congrArg (_ ≫ ·) f.hom.1.w).trans hx.1
+          exact (congrArg (_ ≫ ·) f.hom.hom.w).trans hx.1
         · rw [hy.2, reassoc_of% hx.2]
-          exact congrArg CommaMorphism.left f.hom.2 }
+          exact congrArg CommaMorphism.left f.hom.map_val }
 
 /-- **Existence of morphisms to the strict localization.** A strictly henselian local scheme
 `Spec B` over `S` with a geometric point `p₀` over `s` and over the closed point maps to the
@@ -173,8 +173,8 @@ theorem exists_hom_strictLocalization_of_isStrictlyHenselianLocalRing (a : Spec 
         p₀ ≫ k = Spec.map (strictHenselizationEval s) := by
   let c := strictlyHenselianCone s a p₀ hp₀ ha
   have hc (x : AffinePointedEtaleNeighborhood s) :=
-    (exists_lift_comp_eq_of_isStrictlyHenselianLocalRing a x.obj.1.hom p₀ hp₀ x.obj.2.left
-      ((CategoryTheory.Over.w x.obj.2).trans ha.symm)).choose_spec
+    (exists_lift_comp_eq_of_isStrictlyHenselianLocalRing a x.obj.obj.hom p₀ hp₀ x.obj.val.left
+      ((CategoryTheory.Over.w x.obj.val).trans ha.symm)).choose_spec
   obtain ⟨x⟩ := IsCofiltered.nonempty (C := AffinePointedEtaleNeighborhood s)
   refine ⟨(isLimitStrictLocalizationCone s).lift c, ?_, ?_⟩
   · rw [← strictLocalizationCone_π_app_hom s x, (isLimitStrictLocalizationCone s).fac_assoc]

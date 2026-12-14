@@ -352,6 +352,7 @@ theorem finiteCoefficientSliceRestriction_acyclicTensorTest
       ((r.mapHomologicalComplex (.up ℤ)).obj K₁) :=
     (SheafOfModules.ringedSite_restriction_exact_kflat.{t + 1, t, 0} J R₀ U).2.2 K₁ hK
   let H := proEtaleSliceRealization X B U
+  have := H.preservesZeroMorphisms_of_full
   have : H.Additive := Functor.additive_of_preserves_binary_products _
   have : rs.Additive := { map_add := rfl }
   have : r.Additive := { map_add := rfl }

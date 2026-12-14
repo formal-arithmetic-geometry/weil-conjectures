@@ -236,9 +236,9 @@ theorem IsFourierPartner.nonempty_directImage_iso (h' : D.IsFourierPartner ψ D'
 middle extension `j_*M` is pure of weight `v` if `M` is punctually pure of weight `v`. -/
 theorem isPureOfWeight_stalk_directImage {ι : PadicAlgCl l →+* ℂ} {v : ℝ}
     (hv : D.sheaf.IsPunctuallyPureOfWeight ι v) (x : (affineLine k₀).finitePoints)
-    (hx : x.1 ∈ Set.range D.j.base) :
+    (hx : x.val ∈ Set.range D.j.base) :
     (D.directImage.stalk x).IsPureOfWeight ι
-      ((affineLine k₀ ↘ Spec (CommRingCat.of k₀)).residueCard x.1) v := by
+      ((affineLine k₀ ↘ Spec (CommRingCat.of k₀)).residueCard x.val) v := by
   obtain ⟨x, hxf⟩ := x
   obtain ⟨y, rfl⟩ := hx
   have hy : y ∈ D.U.finitePoints := Scheme.Hom.mem_finitePoints_of_isOpenImmersion D.j hxf
@@ -264,22 +264,22 @@ theorem IsFourierPartner.isPunctuallyPureOfWeight (h' : D.IsFourierPartner ψ D'
     obtain ⟨y, rfl⟩ := D'.j.mem_opensRange.1 hx'
     exact ⟨y, hx''⟩
   have := D'.isDominant_opens_ι O hO
-  have key : ∀ y : D'.U.finitePoints, D'.j.base y.1 ∈ Set.range D''.j.base →
+  have key : ∀ y : D'.U.finitePoints, D'.j.base y.val ∈ Set.range D''.j.base →
       (D'.sheaf.stalk y).IsPureOfWeight ι
-        ((D'.U ↘ Spec (CommRingCat.of k₀)).residueCard y.1) v := by
+        ((D'.U ↘ Spec (CommRingCat.of k₀)).residueCard y.val) v := by
     intro y hy
     obtain ⟨E⟩ := nonempty_equiv_stalk_of_iso e'.symm y
     let x : (affineLine k₀).finitePoints :=
-      ⟨D'.j.base y.1, Scheme.Hom.map_mem_finitePoints D'.j y.2⟩
+      ⟨D'.j.base y.val, Scheme.Hom.map_mem_finitePoints D'.j y.property⟩
     obtain ⟨E'⟩ := nonempty_equiv_stalk_of_iso e x
     exact FrobeniusModule.IsPureOfWeight.of_equiv E
       ((isPureOfWeight_stalk_upperStar_iff D'.j D'.directImage y).2
         (FrobeniusModule.IsPureOfWeight.of_equiv E' (isPureOfWeight_stalk_directImage hv x hy)))
   have hmem (z : O.toScheme) : D'.j.base (O.ι.base z) ∈ Set.range D''.j.base :=
-    D''.j.mem_opensRange.1 z.2
+    D''.j.mem_opensRange.1 z.property
   have hO' : ((upperStar O.ι).obj D'.sheaf).IsPunctuallyPureOfWeight ι v := fun z ↦
     (isPureOfWeight_stalk_upperStar_iff O.ι D'.sheaf z).2
-      (key ⟨O.ι.base z.1, Scheme.Hom.map_mem_finitePoints O.ι z.2⟩ (hmem z.1))
+      (key ⟨O.ι.base z.val, Scheme.Hom.map_mem_finitePoints O.ι z.property⟩ (hmem z.val))
   exact D'.lisse.isPunctuallyPureOfWeight_of_upperStar O.ι hO'
 
 end AlgebraicGeometry.WeilSheaf.LisseOnDenseOpen

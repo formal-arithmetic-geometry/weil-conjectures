@@ -211,7 +211,7 @@ private theorem generatorNorm_transport {X Y : Scheme.{u}} (f : X ⟶ Y)
               ((Iso.refl ((sequenceDirect l E f r).leftAdjoint.mapHomologicalComplex
                 (.up ℤ))).app Q)) = a P Q := by
     apply Iso.ext
-    simp
+    simp [← prod_id]
   simp only [he]
   exact ha
 

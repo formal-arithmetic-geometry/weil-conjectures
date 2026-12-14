@@ -50,7 +50,7 @@ variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
 
 /-- The `R`-linear map `𝒜 (k • d) → Away 𝒜 s`, `a ↦ a / s ^ k`. -/
 noncomputable def mkLinearMap (k : ℕ) : 𝒜 (k • d) →ₗ[R] Away 𝒜 s where
-  toFun a := Away.mk 𝒜 hs k a a.2
+  toFun a := Away.mk 𝒜 hs k a a.property
   map_add' a b := by
     apply val_injective
     simp only [Away.val_mk, Submodule.coe_add, val_add, Localization.add_mk_self]
@@ -61,13 +61,13 @@ noncomputable def mkLinearMap (k : ℕ) : 𝒜 (k • d) →ₗ[R] Away 𝒜 s w
 
 @[simp]
 lemma mkLinearMap_apply (k : ℕ) (a : 𝒜 (k • d)) :
-    mkLinearMap 𝒜 hs k a = Away.mk 𝒜 hs k a a.2 :=
+    mkLinearMap 𝒜 hs k a = Away.mk 𝒜 hs k a a.property :=
   rfl
 
 /-- Multiplication by `s ^ m` as an `R`-linear map `𝒜 (k • d) → 𝒜 (n • d)` for `k + m = n`. -/
 def mulPowLinearMap (k m n : ℕ) (hn : k + m = n) : 𝒜 (k • d) →ₗ[R] 𝒜 (n • d) where
   toFun a := ⟨a * s ^ m, by
-    rw [← hn, add_smul]; exact SetLike.mul_mem_graded a.2 (SetLike.pow_mem_graded m hs)⟩
+    rw [← hn, add_smul]; exact SetLike.mul_mem_graded a.property (SetLike.pow_mem_graded m hs)⟩
   map_add' a b := Subtype.ext (add_mul _ _ _)
   map_smul' r a := Subtype.ext (by simp [Algebra.smul_mul_assoc])
 
@@ -80,7 +80,7 @@ lemma mkLinearMap_comp_mulPowLinearMap (k m n : ℕ) (hn : k + m = n) :
     mkLinearMap 𝒜 hs n ∘ₗ mulPowLinearMap 𝒜 hs k m n hn = mkLinearMap 𝒜 hs k := by
   subst hn
   refine LinearMap.ext fun a ↦ ?_
-  exact Away.mk_mul_pow_cancel 𝒜 hs k m a a.2 _
+  exact Away.mk_mul_pow_cancel 𝒜 hs k m a a.property _
 
 end HomogeneousLocalization.Away
 
@@ -93,7 +93,7 @@ variable {R S A B : Type*} [CommRing R] [CommRing S] [Algebra R S] [CommRing A] 
 /-- The `R`-linear map `𝒜 n → ℬ n` induced by an `R`-linear graded ring homomorphism. -/
 def degreeLinearMap (φ : 𝒜 →+*ᵍ ℬ) (hφ : ∀ r : R, φ (algebraMap R A r) = algebraMap R B r)
     (n : ℕ) : 𝒜 n →ₗ[R] ℬ n where
-  toFun a := ⟨φ a, φ.map_mem a.2⟩
+  toFun a := ⟨φ a, φ.map_mem a.property⟩
   map_add' a b := Subtype.ext (map_add φ _ _)
   map_smul' r a := Subtype.ext <| by
     change φ (r • (a : A)) = r • φ a
@@ -172,7 +172,7 @@ lemma mem_span (n : ℕ) {b : B} (hb : b ∈ ℬ n) :
   suffices ∀ x : ℬ n, (x : B) ∈ Submodule.span S (φ '' (𝒜 n : Set A)) from this ⟨b, hb⟩
   intro x
   induction x using (h.isBaseChange n).inductionOn with
-  | tmul a => exact Submodule.subset_span ⟨a, a.2, rfl⟩
+  | tmul a => exact Submodule.subset_span ⟨a, a.property, rfl⟩
   | smul c x hx => exact Submodule.smul_mem _ c hx
   | add x y hx hy => exact add_mem hx hy
 
@@ -217,7 +217,7 @@ private lemma degEquiv_comp_baseChange_mulPowLinearMap (k m n : ℕ) (hn : k + m
   refine TensorProduct.AlgebraTensorModule.ext fun c a ↦ ?_
   apply Subtype.ext
   simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.baseChange_tmul,
-    LinearEquiv.coe_coe, IsBaseChange.equiv_tmul, map_smul, Submodule.coe_smul,
+    LinearEquiv.coe_toLinearMap, IsBaseChange.equiv_tmul, map_smul, Submodule.coe_smul,
     Away.coe_mulPowLinearMap_apply, coe_degreeLinearMap_apply, map_mul, map_pow]
   rfl
 
@@ -252,7 +252,7 @@ private lemma chartMap_bijective : Function.Bijective (chartMap (s := s) h) := b
     have hz : (Away.mulPowLinearMap 𝒜 hs k j (k + j) rfl).baseChange S y = 0 := by
       apply (degEquiv h ((k + j) • d)).injective
       have := LinearMap.congr_fun (degEquiv_comp_baseChange_mulPowLinearMap h hs k j _ rfl) y
-      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe] at this
+      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap] at this
       rw [this, map_zero]
       apply Subtype.ext
       simp only [Away.coe_mulPowLinearMap_apply, Submodule.coe_zero]

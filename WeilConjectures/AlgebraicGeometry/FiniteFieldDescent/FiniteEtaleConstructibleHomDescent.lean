@@ -78,14 +78,14 @@ noncomputable def finiteStageHomTransition {L : Type u} [Field L] [Algebra K L]
     {E₀ : IntermediateField K L}
     {P₀ Q₀ : DerivedCategoryModule Λ (scheme f E₀)}
     {E E' : finiteStageIndex E₀} (h : E ≤ E')
-    (u : (pull f Λ (A := E₀) (B := E.1) (IntermediateField.inclusion E.property.1)).obj P₀ ⟶
-      (pull f Λ (A := E₀) (B := E.1) (IntermediateField.inclusion E.property.1)).obj Q₀) :
-    (pull f Λ (A := E₀) (B := E'.1) (IntermediateField.inclusion E'.property.1)).obj P₀ ⟶
-      (pull f Λ (A := E₀) (B := E'.1) (IntermediateField.inclusion E'.property.1)).obj Q₀ := by
-  let h₀E' : E₀ ≤ E'.1 := E'.property.1
-  let hEE' : E.1 ≤ E'.1 := h
+    (u : (pull f Λ (A := E₀) (B := E.val) (IntermediateField.inclusion E.property.1)).obj P₀ ⟶
+      (pull f Λ (A := E₀) (B := E.val) (IntermediateField.inclusion E.property.1)).obj Q₀) :
+    (pull f Λ (A := E₀) (B := E'.val) (IntermediateField.inclusion E'.property.1)).obj P₀ ⟶
+      (pull f Λ (A := E₀) (B := E'.val) (IntermediateField.inclusion E'.property.1)).obj Q₀ := by
+  let h₀E' : E₀ ≤ E'.val := E'.property.1
+  let hEE' : E.val ≤ E'.val := h
   let compIso :=
-    (eqToIso (congrArg (fun j : E₀ →ₐ[K] E'.1 => pull f Λ (A := E₀) (B := E'.1) j)
+    (eqToIso (congrArg (fun j : E₀ →ₐ[K] E'.val => pull f Λ (A := E₀) (B := E'.val) j)
       (show IntermediateField.inclusion h₀E' =
           (IntermediateField.inclusion hEE').comp
             (IntermediateField.inclusion E.property.1) by
@@ -94,7 +94,7 @@ noncomputable def finiteStageHomTransition {L : Type u} [Field L] [Algebra K L]
       (pullCompIso f Λ (IntermediateField.inclusion E.property.1)
         (IntermediateField.inclusion hEE'))
   exact compIso.hom.app P₀ ≫
-      (pull f Λ (A := E.1) (B := E'.1) (IntermediateField.inclusion hEE')).map u ≫
+      (pull f Λ (A := E.val) (B := E'.val) (IntermediateField.inclusion hEE')).map u ≫
     compIso.inv.app Q₀
 
 /-- The canonical leg from a finite-stage Hom set to the limiting Hom set. -/
@@ -108,7 +108,7 @@ noncomputable def finiteStageHomLeg {L : Type u} [Field L] [Algebra K L]
     (pull f Λ (IntermediateField.val E₀)).obj P₀ ⟶
       (pull f Λ (IntermediateField.val E₀)).obj Q₀ :=
   (pullValCompIso f E.property.1 Λ).hom.app P₀ ≫
-      (pull f Λ (IntermediateField.val E.1)).map u ≫
+      (pull f Λ (IntermediateField.val E.val)).map u ≫
     (pullValCompIso f E.property.1 Λ).inv.app Q₀
 
 /-- A concrete pullback Hom cocone over all finite stages above `E₀`. -/

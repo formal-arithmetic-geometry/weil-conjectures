@@ -37,11 +37,11 @@ private noncomputable def unitStalkCocone (Y : Scheme.{u}) (y : Y) :
   pt := AddCommGrpCat.of (Y.presheaf.stalk y)
   ι :=
     { app := fun U => AddCommGrpCat.ofHom
-        (Y.presheaf.germ U.unop.1 y U.unop.2).hom.toAddMonoidHom
+        (Y.presheaf.germ U.unop.val y U.unop.property).hom.toAddMonoidHom
       naturality := by
         intro U V f
         ext r
-        exact Y.presheaf.germ_res_apply f.unop y V.unop.2 r }
+        exact Y.presheaf.germ_res_apply f.unop y V.unop.property r }
 
 private noncomputable def unitStalkToRingAdd (Y : Scheme.{u}) (y : Y) :
     (𝟙_ Y.Modules).presheaf.stalk y →+ Y.presheaf.stalk y :=

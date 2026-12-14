@@ -96,7 +96,7 @@ lemma mem_opensRange_deformationChart_or_exists (y : AffineBlowup (deformationCe
         (reesX_mem _ _ (C_mem_deformationCenter hc))).opensRange := by
   let f : Option I → reesAlgebra (deformationCenter I) := fun o ↦
     o.elim (reesX _ X X_mem_deformationCenter)
-      (fun c ↦ reesX _ (Polynomial.C (c : R)) (C_mem_deformationCenter c.2))
+      (fun c ↦ reesX _ (Polynomial.C (c : R)) (C_mem_deformationCenter c.property))
   have hf : (HomogeneousIdeal.irrelevant (reesGrading (deformationCenter I))).toIdeal ≤
       Ideal.span (Set.range f) := by
     refine (irrelevant_le_span_range_reesX _).trans (Ideal.span_le.mpr ?_)
@@ -118,7 +118,7 @@ lemma mem_opensRange_deformationChart_or_exists (y : AffineBlowup (deformationCe
   obtain ⟨o, ho⟩ := TopologicalSpace.Opens.mem_iSup.mp hy
   cases o with
   | none => rw [opensRange_deformationChart]; exact Or.inl ho
-  | some c => exact Or.inr ⟨c, c.2, by rw [opensRange_chart]; exact ho⟩
+  | some c => exact Or.inr ⟨c, c.property, by rw [opensRange_chart]; exact ho⟩
 
 /-! ### The charts at `c·X`, `c ∈ I` -/
 
@@ -263,7 +263,7 @@ lemma ker_chartToAway_le (hc : c ∈ I) :
         (reesX_mem _ X X_mem_deformationCenter)} := by
   intro z hz
   obtain ⟨e, he, h⟩ := exists_eq_mul_of_evalAway_eq_zero
-    (homogeneousAwayToChart _ (C_mem_deformationCenter hc) z).2 (RingHom.mem_ker.mp hz)
+    (homogeneousAwayToChart _ (C_mem_deformationCenter hc) z).property (RingHom.mem_ker.mp hz)
   obtain ⟨e', he'⟩ := homogeneousAwayToChart_surjective _ (C_mem_deformationCenter hc) ⟨e, he⟩
   have : z = Away.isLocalizationElem (reesX_mem _ _ (C_mem_deformationCenter hc))
       (reesX_mem _ X X_mem_deformationCenter) * e' := by
@@ -317,7 +317,8 @@ lemma chart_mem_closure_zeroFibreOffCenter (hc : c ∈ I)
   have hC := hZ (C_mem_deformationCenter hc)
   have hC' : algebraMap R (Localization.Away c) c ∈ r.asIdeal := by
     simpa [zeroFibre, Spec.map_apply] using hC
-  exact r.2.ne_top (Ideal.eq_top_of_isUnit_mem _ hC' (IsLocalization.Away.algebraMap_isUnit c))
+  exact r.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ hC' (IsLocalization.Away.algebraMap_isUnit
+      c))
 
 end AwayChart
 

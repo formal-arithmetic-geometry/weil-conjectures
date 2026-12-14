@@ -79,45 +79,51 @@ private theorem tensorResolution_normalized_homology_naturality
 -- Tensor-resolution comparisons require substantial definitional reduction.
 /-- Nested chart restriction is compatible with normalized tensor homology. -/
 theorem tensorResolutionNormalizedRestrictHomologyIso_naturality
-    (Y : Scheme.{u}) (V U : Y.affineOpens) (h : V.1 ≤ U.1)
+    (Y : Scheme.{u}) (V U : Y.affineOpens) (h : V.val ≤ U.val)
     (E F : CochainComplex Y.Modules ℤ) (i : ℤ)
     (hc :
       ((Scheme.Modules.restrictFunctor (Spec.map (Y.presheaf.map (homOfLE
         h).op))).mapHomologicalComplex
-        (.up ℤ)).map (tensorResolutionRestrictionTotalIso U.2.fromSpec E F).hom ≫
+        (.up ℤ)).map (tensorResolutionRestrictionTotalIso U.property.fromSpec E F).hom ≫
         tensorResolutionRestrictionTensorMap (Spec.map (Y.presheaf.map (homOfLE h).op))
-          (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj E)
-          (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj F)
-          (((Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj E)
-          (((Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj F)
+          (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+              E)
+          (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+              F)
+          (((Scheme.Modules.restrictFunctor V.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+              E)
+          (((Scheme.Modules.restrictFunctor V.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+              F)
           (tensorResolutionChartRestrictionComplexIso Y V U h E).hom
           (tensorResolutionChartRestrictionComplexIso Y V U h F).hom =
       (tensorResolutionChartRestrictionComplexIso Y V U h
         (CochainComplex.mapBifunctor E F (curriedTensor Y.Modules))).hom ≫
-          (tensorResolutionRestrictionTotalIso V.2.fromSpec E F).hom) :
-    let RU := (Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)
+          (tensorResolutionRestrictionTotalIso V.property.fromSpec E F).hom) :
+    let RU := (Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)
     let R := Scheme.Modules.restrictFunctor (Spec.map (Y.presheaf.map (homOfLE h).op))
-    R.map (tensorResolutionNormalizedRestrictHomologyIso U.2.fromSpec E F i).hom ≫
+    R.map (tensorResolutionNormalizedRestrictHomologyIso U.property.fromSpec E F i).hom ≫
       (((CochainComplex.mapBifunctor (RU.obj E) (RU.obj F)
-        (curriedTensor (Spec Γ(Y, U.1)).Modules)).sc i).mapHomologyIso R).inv ≫
+        (curriedTensor (Spec Γ(Y, U.val)).Modules)).sc i).mapHomologyIso R).inv ≫
       HomologicalComplex.homologyMap
         (tensorResolutionRestrictionTensorMap (Spec.map (Y.presheaf.map (homOfLE h).op))
           (RU.obj E) (RU.obj F)
-          (((Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj E)
-          (((Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj F)
+          (((Scheme.Modules.restrictFunctor V.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+              E)
+          (((Scheme.Modules.restrictFunctor V.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+              F)
           (tensorResolutionChartRestrictionComplexIso Y V U h E).hom
           (tensorResolutionChartRestrictionComplexIso Y V U h F).hom) i =
       (tensorResolutionChartRestrictionIso Y V U h).hom.app
         ((CochainComplex.mapBifunctor E F (curriedTensor Y.Modules)).homology i) ≫
-          (tensorResolutionNormalizedRestrictHomologyIso V.2.fromSpec E F i).hom := by
+          (tensorResolutionNormalizedRestrictHomologyIso V.property.fromSpec E F i).hom := by
   have hn := tensorResolution_normalized_homology_naturality
-    (Scheme.Modules.restrictFunctor U.2.fromSpec)
+    (Scheme.Modules.restrictFunctor U.property.fromSpec)
     (Scheme.Modules.restrictFunctor (Spec.map (Y.presheaf.map (homOfLE h).op)))
-    (Scheme.Modules.restrictFunctor V.2.fromSpec)
+    (Scheme.Modules.restrictFunctor V.property.fromSpec)
     (tensorResolutionChartRestrictionIso Y V U h) (.up ℤ) i
     (CochainComplex.mapBifunctor E F (curriedTensor Y.Modules)) _ _
-    (tensorResolutionRestrictionTotalIso U.2.fromSpec E F)
-    (tensorResolutionRestrictionTotalIso V.2.fromSpec E F) _ hc
+    (tensorResolutionRestrictionTotalIso U.property.fromSpec E F)
+    (tensorResolutionRestrictionTotalIso V.property.fromSpec E F) _ hc
   exact hn
 
 end AlgebraicGeometry

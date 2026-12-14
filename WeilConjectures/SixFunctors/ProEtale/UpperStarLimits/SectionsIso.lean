@@ -48,22 +48,22 @@ lemma exists_finite_clopen_cover {X : Scheme.{u}} {V : X.ProEt} [IsAffine V.left
   let ι := {k : κ // (O k : Set V.left).Nonempty}
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun k ↦ (O k : Set V.left))
     (fun k ↦ (O k).isOpen) (fun x _ ↦ Set.mem_iUnion.2 (hcov x))
-  have hmem (i : ι) : i.1 ∈ t := by
-    obtain ⟨x, hx⟩ := i.2
+  have hmem (i : ι) : i.val ∈ t := by
+    obtain ⟨x, hx⟩ := i.property
     obtain ⟨k, hk, hxk⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
-    by_cases h : i.1 = k
+    by_cases h : i.val = k
     · rwa [h]
     · exact ((disjoint_iff.1 (hdisj _ _ h)).le ⟨hx, hxk⟩).elim
-  have : Finite ι := Finite.of_injective (β := t) (fun i ↦ ⟨i.1, hmem i⟩)
+  have : Finite ι := Finite.of_injective (β := t) (fun i ↦ ⟨i.val, hmem i⟩)
     (fun i j h ↦ Subtype.ext (by simpa using congrArg Subtype.val h))
-  refine ⟨ι, this, fun i ↦ O i.1, fun i ↦ hO i.1, fun x ↦ ?_, fun i j hij ↦
-    hdisj _ _ fun h ↦ hij (Subtype.ext h), fun i ↦ ⟨⟨?_⟩, (O i.1).isOpen⟩⟩
+  refine ⟨ι, this, fun i ↦ O i.val, fun i ↦ hO i.val, fun x ↦ ?_, fun i j hij ↦
+    hdisj _ _ fun h ↦ hij (Subtype.ext h), fun i ↦ ⟨⟨?_⟩, (O i.val).isOpen⟩⟩
   · obtain ⟨k, hk⟩ := hcov x
     exact ⟨⟨k, x, hk⟩, hk⟩
-  · have : (O i.1 : Set V.left)ᶜ = ⋃ l ∈ {l | l ≠ i.1}, (O l : Set V.left) := by
+  · have : (O i.val : Set V.left)ᶜ = ⋃ l ∈ {l | l ≠ i.val}, (O l : Set V.left) := by
       ext x
       simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, Set.mem_iUnion, exists_prop]
-      refine ⟨fun hx ↦ ?_, fun ⟨l, hl, hx⟩ hx' ↦ (disjoint_iff.1 (hdisj l i.1 hl)).le ⟨hx, hx'⟩⟩
+      refine ⟨fun hx ↦ ?_, fun ⟨l, hl, hx⟩ hx' ↦ (disjoint_iff.1 (hdisj l i.val hl)).le ⟨hx, hx'⟩⟩
       obtain ⟨l, hl⟩ := hcov x
       exact ⟨l, fun h ↦ hx (h ▸ hl), hl⟩
     rw [this]

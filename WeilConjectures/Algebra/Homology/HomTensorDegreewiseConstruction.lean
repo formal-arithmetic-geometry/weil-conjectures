@@ -74,9 +74,9 @@ theorem homTensorDegreewise_construct (K L M : CochainComplex Mod ℤ) (n : ℤ)
             (CochainComplex.ιMapBifunctor K L (curriedTensor Mod) p q t hpq)
             (𝟙 (M.X (t + n))) = b t p q hpq := by
     let I := {x : ℤ × ℤ // x.1 + x.2 = t}
-    let A : I → Mod := fun x ↦ K.X x.1.1 ⊗ L.X x.1.2
+    let A : I → Mod := fun x ↦ K.X x.val.1 ⊗ L.X x.val.2
     let c : Limits.Cofan A := Limits.Cofan.mk (T.X t) (fun x ↦
-      CochainComplex.ιMapBifunctor K L (curriedTensor Mod) x.1.1 x.1.2 t x.2)
+      CochainComplex.ιMapBifunctor K L (curriedTensor Mod) x.val.1 x.val.2 t x.property)
     have hc : Limits.IsColimit c := by
       refine Limits.Cofan.IsColimit.mk c
         (fun s ↦ HomologicalComplex.mapBifunctorDesc
@@ -85,7 +85,7 @@ theorem homTensorDegreewise_construct (K L M : CochainComplex Mod ℤ) (n : ℤ)
       · intro s x
         exact HomologicalComplex.ι_mapBifunctorDesc
           (K₁ := K) (K₂ := L) (F := curriedTensor Mod)
-          (fun p q hpq ↦ s.inj ⟨(p, q), hpq⟩) x.1.1 x.1.2 x.2
+          (fun p q hpq ↦ s.inj ⟨(p, q), hpq⟩) x.val.1 x.val.2 x.property
       · intro s m hm
         apply HomologicalComplex.mapBifunctor.hom_ext
         intro p q hpq
@@ -94,9 +94,9 @@ theorem homTensorDegreewise_construct (K L M : CochainComplex Mod ℤ) (n : ℤ)
             (K₁ := K) (K₂ := L) (F := curriedTensor Mod)
             (fun p q hpq ↦ s.inj ⟨(p, q), hpq⟩) p q hpq).symm
     obtain ⟨hcHom⟩ := SheafOfModules.internalHomCoproductFanIsLimit R A c hc (M.X (t + n))
-    refine ⟨Limits.Fan.IsLimit.lift hcHom (fun x ↦ b t x.1.1 x.1.2 x.2), ?_⟩
+    refine ⟨Limits.Fan.IsLimit.lift hcHom (fun x ↦ b t x.val.1 x.val.2 x.property), ?_⟩
     intro p q hpq
-    exact Limits.Fan.IsLimit.fac hcHom (fun x ↦ b t x.1.1 x.1.2 x.2) ⟨(p, q), hpq⟩
+    exact Limits.Fan.IsLimit.fac hcHom (fun x ↦ b t x.val.1 x.val.2 x.property) ⟨(p, q), hpq⟩
   let c := fun t ↦ Classical.choose (hcomponent t)
   have hc := fun t ↦ Classical.choose_spec (hcomponent t)
   have hprod : Nonempty (Limits.IsLimit (Limits.Fan.mk

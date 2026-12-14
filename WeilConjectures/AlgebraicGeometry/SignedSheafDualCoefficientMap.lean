@@ -49,6 +49,6 @@ noncomputable def signedSheafDualCoefficientMap
     (g : N ⟶ N') :
     signedSheafDualComplex (R := R) L N ⟶ signedSheafDualComplex (R := R) L N' :=
   CochainComplex.ofHom (fun k ↦ SheafOfModules.homObjMap (𝟙 (L.X (-k))) g)
-    (signedSheafDualCoefficientMap_comm L g)
+    fun k ↦ (signedSheafDualCoefficientMap_comm L g k).symm
 
 end CategoryTheory

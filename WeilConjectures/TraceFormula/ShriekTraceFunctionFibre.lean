@@ -191,14 +191,14 @@ variable {k : Type u} [Field k] [Finite k]
   {i : Z ⟶ (geometricBaseChange k (AlgebraicClosure k)).obj X}
   (hi : ΦZ ≫ i = i ≫ baseChangeModelFrobenius (AlgebraicClosure k) X (n + 1) (eX.pow (n + 1)).hom)
   (hZ : IsPullback i (toPoint Z) ((geometricBaseChange k (AlgebraicClosure k)).map f)
-    (geometricBaseChangePoint y.1 y.2.1))
+    (geometricBaseChangePoint y.val y.property.1))
 
 include hZ in
 /-- A rational point `z` of the fibre `Z` gives the point `(z ≫ i) ≫ π_X` of `X` over `ȳ`. -/
 lemma fibre_left_comp_proj_comp (z : RationalPoint Z) :
-    ((z ≫ i).left ≫ geometricBaseChangeProj X) ≫ f.left = y.1 := by
+    ((z ≫ i).left ≫ geometricBaseChangeProj X) ≫ f.left = y.val := by
   have h : (z ≫ i ≫ (geometricBaseChange k (AlgebraicClosure k)).map f).left =
-      (geometricBaseChangePoint y.1 y.2.1).left := by
+      (geometricBaseChangePoint y.val y.property.1).left := by
     rw [hZ.w, ← Category.assoc, toPoint_ext (z ≫ toPoint Z) (𝟙 _), Category.id_comp]
   rw [Category.assoc, ← geometricBaseChange_map_left_comp_proj, ← Category.assoc,
     ← Over.comp_left, Category.assoc, h, geometricBaseChangePoint_left_comp_proj]
@@ -207,23 +207,24 @@ include hi hZ in
 /-- **The fixed points of the fibre**: the rational points of the fibre `Z` of `f̄` at `ȳ'`
 fixed by `Φ_Z` are the points of `X` of degree `n + 1` over `ȳ`, through `z ↦ (z ≫ i) ≫ π_X`. -/
 noncomputable def fibreFixedPointEquiv :
-    FixedPoint ΦZ 1 ≃ {x : frobeniusFixedPoints eX (n + 1) // x.1 ≫ f.left = y.1} where
-  toFun z := ⟨(frobeniusFixedPointsEquiv eX n).symm ⟨z.1 ≫ i, by
-    have hz : z.1 ≫ ΦZ = z.1 := (congrArg (z.1 ≫ ·) (frobeniusIterate_one ΦZ)).symm.trans z.2
+    FixedPoint ΦZ 1 ≃ {x : frobeniusFixedPoints eX (n + 1) // x.val ≫ f.left = y.val} where
+  toFun z := ⟨(frobeniusFixedPointsEquiv eX n).symm ⟨z.val ≫ i, by
+    have hz : z.val ≫ ΦZ = z.val := (congrArg (z.val ≫ ·) (frobeniusIterate_one ΦZ)).symm.trans
+        z.property
     rw [Category.assoc, ← hi, ← Category.assoc, hz]⟩,
-    fibre_left_comp_proj_comp y hZ z.1⟩
-  invFun x := ⟨hZ.lift (geometricBaseChangePoint x.1.1 x.1.2.1) (𝟙 _) (by
+    fibre_left_comp_proj_comp y hZ z.val⟩
+  invFun x := ⟨hZ.lift (geometricBaseChangePoint x.val.val x.val.property.1) (𝟙 _) (by
       refine rationalPoint_ext ?_
       rw [Category.id_comp, Over.comp_left, Category.assoc,
         geometricBaseChange_map_left_comp_proj, geometricBaseChangePoint_left_comp_proj_assoc,
-        geometricBaseChangePoint_left_comp_proj, x.2]), by
+        geometricBaseChangePoint_left_comp_proj, x.property]), by
     rw [frobeniusIterate_one]
     refine hZ.hom_ext ?_ (toPoint_ext _ _)
     rw [Category.assoc, hi, IsPullback.lift_fst_assoc, IsPullback.lift_fst]
-    exact ((frobeniusFixedPointsEquiv eX n) x.1).2⟩
+    exact ((frobeniusFixedPointsEquiv eX n) x.val).property⟩
   left_inv z := Subtype.ext (hZ.hom_ext (by
     rw [IsPullback.lift_fst]
-    exact geometricBaseChangePoint_left_comp_proj_eq (z.1 ≫ i)) (toPoint_ext _ _))
+    exact geometricBaseChangePoint_left_comp_proj_eq (z.val ≫ i)) (toPoint_ext _ _))
   right_inv x := Subtype.ext (Subtype.ext
     ((congrArg (fun t ↦ t.left ≫ geometricBaseChangeProj X) (hZ.lift_fst _ _ _)).trans
       (geometricBaseChangePoint_left_comp_proj _ _)))
@@ -245,7 +246,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Finite k] [Fact (r
   {i : Z ⟶ (geometricBaseChange k (AlgebraicClosure k)).obj X}
   (hi : ΦZ ≫ i = i ≫ baseChangeModelFrobenius (AlgebraicClosure k) X (n + 1) (eX.pow (n + 1)).hom)
   (hZ : IsPullback i (toPoint Z) ((geometricBaseChange k (AlgebraicClosure k)).map f)
-    (geometricBaseChangePoint y.1 y.2.1))
+    (geometricBaseChangePoint y.val y.property.1))
 
 -- the carriers of the Weil objects are compared up to unfolding
 include hZ in
@@ -257,22 +258,25 @@ the iterate `(K, φ^{(n+1)})`, a Weil object for the model Frobenius
 theorem homologyUnitEndRingHom_weilStalkTraceAlternatingSum_weilLowerShriek [IsProper f.left]
     (K : WeilBoundedConstructible ℓ eX.hom) :
     (homologyUnitEndRingHom ℓ (point (AlgebraicClosure k))
-        (weilStalkTraceAlternatingSum ℓ (n + 1) y.1 y.2.2
+        (weilStalkTraceAlternatingSum ℓ (n + 1) y.val y.property.2
           ((weilLowerShriek ℓ eX eY hf).obj K))).asHom =
       trace ((weilUpperStar ℓ ΦZ _ i hi).obj
         ((weilGeometricBaseChange (AlgebraicClosure k) ℓ X (n + 1) (eX.pow (n + 1)).hom).obj
           (K.powSucc ℓ n))).compactFrobenius := by
-  refine (homologyUnitEndRingHom_weilStalkTraceAlternatingSum ℓ n y.1 y.2.1 y.2.2 _).trans ?_
+  refine (homologyUnitEndRingHom_weilStalkTraceAlternatingSum ℓ n y.val y.property.1 y.property.2
+      _).trans ?_
   refine (WeilBoundedConstructible.trace_frobenius_congr
-    ((weilStalk ℓ _ _ ((geometricBaseChangePoint_comp_modelFrobenius_eq_iff y.1 y.2.1 (n + 1)
+    ((weilStalk ℓ _ _ ((geometricBaseChangePoint_comp_modelFrobenius_eq_iff y.val y.property.1 (n +
+        1)
       (eY.pow (n + 1)).hom ((geometricFrobeniusField k).pow (n + 1))
-        (geometricFrobeniusField_pow_inv n)).2 y.2.2)).mapIso
+        (geometricFrobeniusField_pow_inv n)).2 y.property.2)).mapIso
       ((weilGeometricBaseChange (AlgebraicClosure k) ℓ Y (n + 1) (eY.pow (n + 1)).hom).mapIso
         (weilLowerShriekPowSuccIso ℓ hf K n)))).trans ?_
   refine (WeilBoundedConstructible.trace_frobenius_congr
-    ((weilStalk ℓ _ _ ((geometricBaseChangePoint_comp_modelFrobenius_eq_iff y.1 y.2.1 (n + 1)
+    ((weilStalk ℓ _ _ ((geometricBaseChangePoint_comp_modelFrobenius_eq_iff y.val y.property.1 (n +
+        1)
       (eY.pow (n + 1)).hom ((geometricFrobeniusField k).pow (n + 1))
-        (geometricFrobeniusField_pow_inv n)).2 y.2.2)).mapIso
+        (geometricFrobeniusField_pow_inv n)).2 y.property.2)).mapIso
       (nonempty_weilGeometricBaseChange_weilLowerShriek_iso ℓ (AlgebraicClosure k)
         (eX.pow (n + 1)) (eY.pow (n + 1)) (Iso.pow_hom_comp_eq_comp_pow_hom eX eY hf n)
         (n + 1) (K.powSucc ℓ n)).some)).trans ?_
@@ -284,9 +288,9 @@ theorem homologyUnitEndRingHom_weilStalkTraceAlternatingSum_weilLowerShriek [IsP
       (r := geometricBaseChangeRelativeFrobenius (n + 1)
         (Iso.pow_hom_comp_eq_comp_pow_hom eX eY hf n))
       (relativeFrobenius_snd _ _ _ _) (relativeFrobenius_fst _ _ _ _) hi
-      ((geometricBaseChangePoint_comp_modelFrobenius_eq_iff y.1 y.2.1 (n + 1)
+      ((geometricBaseChangePoint_comp_modelFrobenius_eq_iff y.val y.property.1 (n + 1)
         (eY.pow (n + 1)).hom ((geometricFrobeniusField k).pow (n + 1))
-          (geometricFrobeniusField_pow_inv n)).2 y.2.2) hZ
+          (geometricFrobeniusField_pow_inv n)).2 y.property.2) hZ
       ((weilGeometricBaseChange (AlgebraicClosure k) ℓ X (n + 1) (eX.pow (n + 1)).hom).obj
         (K.powSucc ℓ n))).some
 
@@ -317,13 +321,14 @@ theorem weilStalkTraceAlternatingSum_weilLowerShriek_eq_finsum_of_fibre [IsPrope
           (K.powSucc ℓ n))).globalOperator 1) =
       ∑ z : FixedPoint ΦZ 1, trace (((weilUpperStar ℓ ΦZ _ i hi).obj
         ((weilGeometricBaseChange (AlgebraicClosure k) ℓ X (n + 1) (eX.pow (n + 1)).hom).obj
-          (K.powSucc ℓ n))).stalkFrobenius 1 z.1 z.2)) :
-    weilStalkTraceAlternatingSum ℓ (n + 1) y.1 y.2.2 ((weilLowerShriek ℓ eX eY hf).obj K) =
-      ∑ᶠ x : {x : frobeniusFixedPoints eX (n + 1) // x.1 ≫ f.left = y.1},
-        weilStalkTraceAlternatingSum ℓ (n + 1) x.1.1 x.1.2.2 K := by
+          (K.powSucc ℓ n))).stalkFrobenius 1 z.val z.property)) :
+    weilStalkTraceAlternatingSum ℓ (n + 1) y.val y.property.2 ((weilLowerShriek ℓ eX eY hf).obj K) =
+      ∑ᶠ x : {x : frobeniusFixedPoints eX (n + 1) // x.val ≫ f.left = y.val},
+        weilStalkTraceAlternatingSum ℓ (n + 1) x.val.val x.val.property.2 K := by
   classical
   let e := fibreFixedPointEquiv y hi hZ
-  let _ : Fintype {x : frobeniusFixedPoints eX (n + 1) // x.1 ≫ f.left = y.1} := Fintype.ofEquiv _ e
+  let _ : Fintype {x : frobeniusFixedPoints eX (n + 1) // x.val ≫ f.left = y.val} := Fintype.ofEquiv
+      _ e
   refine homologyUnitEndRingHom_injective ℓ
     (point (AlgebraicClosure k)) ?_
   apply End.ext
@@ -335,9 +340,10 @@ theorem weilStalkTraceAlternatingSum_weilLowerShriek_eq_finsum_of_fibre [IsPrope
     WeilBoundedConstructible.trace_stalkFrobenius_one _ _ _ (by
       rw [← frobeniusIterate_one (baseChangeModelFrobenius (AlgebraicClosure k) X (n + 1)
         (eX.pow (n + 1)).hom)]
-      exact comp_comp_frobeniusIterate_of_comp hi z.2),
-    homologyUnitEndRingHom_weilStalkTraceAlternatingSum ℓ n _ (e z).1.2.1 (e z).1.2.2 K]
-  have h : z.1 ≫ i = geometricBaseChangePoint (e z).1.1 (e z).1.2.1 :=
+      exact comp_comp_frobeniusIterate_of_comp hi z.property),
+    homologyUnitEndRingHom_weilStalkTraceAlternatingSum ℓ n _ (e z).val.property.1 (e
+        z).val.property.2 K]
+  have h : z.val ≫ i = geometricBaseChangePoint (e z).val.val (e z).val.property.1 :=
     rationalPoint_ext (geometricBaseChangePoint_left_comp_proj _ _).symm
   exact trace_weilStalk_frobenius_congr ℓ h _ _ _
 

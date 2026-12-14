@@ -132,12 +132,13 @@ theorem exists_single_affine_wContractible_hypercover
   let Y := (topology X).uliftYoneda.{u + 1}
   have : PreservesFiniteLimits Y := ⟨fun J _ _ ↦ inferInstance⟩
   have : PreservesFiniteLimits (Over.post Y (X := U)) := inferInstance
-  let : HasPushouts (Sheaf (topology X) (Type (u + 1))) :=
+  let : HasPushouts (Sheaf (topology X) (Type (u + 1))) := Sheaf.instHasColimitsOfShape
+  let hS : HasCoproducts.{u + 1} (Sheaf (topology X) (Type (u + 1))) := .mk fun I ↦
     Sheaf.instHasColimitsOfShape
-  let : HasCoproducts.{u + 1} (Sheaf (topology X) (Type (u + 1))) := fun I ↦
-    Sheaf.instHasColimitsOfShape
-  let : HasCoproducts.{u + 1} (Over (Y.obj U)) :=
-    fun I ↦ CategoryTheory.Over.instHasColimitsOfShape
+  let hO : HasCoproducts.{u + 1} (Over (Y.obj U)) := .mk fun I ↦
+    have := hS.hasColimitsOfShape_discrete I; CategoryTheory.Over.instHasColimitsOfShape
+  have (I : Type (u + 1)) (f : I → Over (Y.obj U)) : HasCoproduct f :=
+    (hO.hasColimitsOfShape_discrete I).has_colimit _
   let R := GeometryRealization.sheafRealization (topology X) U
   have : PreservesFiniteLimits R :=
     GeometryRealization.sheafRealization_preservesFiniteLimits (topology X) U

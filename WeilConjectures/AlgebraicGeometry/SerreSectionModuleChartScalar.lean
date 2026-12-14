@@ -52,8 +52,8 @@ private theorem twist_section_heq
     (s : Γ(twist (homogeneousSubmodule (Fin 2) k) z, U))
     (t : Γ(twist (homogeneousSubmodule (Fin 2) k) w, U))
     (hst : ∀ x : U,
-      (s.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) =
-      (t.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal)) : HEq s t := by
+      (s.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
+      (t.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal)) : HEq s t := by
   subst w
   apply heq_of_eq
   exact Subtype.ext (funext fun x ↦ Subtype.ext (hst x))
@@ -134,12 +134,12 @@ theorem serreSectionModuleChartScalar
   apply twist_section_heq k _ _ _ hdeg.symm
   intro x
   change ((1 : HomogeneousLocalization.AtPrime (homogeneousSubmodule (Fin 2) k)
-    x.1.asHomogeneousIdeal.toIdeal).val * Localization.mk (f ^ m) 1) *
+    x.val.asHomogeneousIdeal.toIdeal).val * Localization.mk (f ^ m) 1) *
       Localization.mk a 1 =
     ((awayToSection (homogeneousSubmodule (Fin 2) k) f
-      (Away.mk (homogeneousSubmodule (Fin 2) k) hf l a ha)).1 x).val *
+      (Away.mk (homogeneousSubmodule (Fin 2) k) hf l a ha)).val x).val *
       ((1 : HomogeneousLocalization.AtPrime (homogeneousSubmodule (Fin 2) k)
-        x.1.asHomogeneousIdeal.toIdeal).val * Localization.mk (f ^ (l + m)) 1)
+        x.val.asHomogeneousIdeal.toIdeal).val * Localization.mk (f ^ (l + m)) 1)
   rw [HomogeneousLocalization.val_one, one_mul, one_mul]
   erw [ProjectiveSpectrum.Proj.awayToSection_apply]
   simp only [HomogeneousLocalization.Away.val_mk, Localization.mk_eq_mk',

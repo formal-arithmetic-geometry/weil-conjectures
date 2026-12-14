@@ -53,8 +53,8 @@ theorem koszulRegularImmersion_self_ext_conormal_local_iso
     {Z Y : Scheme.{u}} (i : Z ⟶ Y)
     [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]
     [IsClosedImmersion i] (V : Z.Opens) (n : ℕ)
-    (hregular : ∀ z : Z, z ∈ V → ∃ U : Y.affineOpens, i z ∈ U.1 ∧
-      ∃ (m : ℕ) (f : Fin m → Γ(Y, U.1)),
+    (hregular : ∀ z : Z, z ∈ V → ∃ U : Y.affineOpens, i z ∈ U.val ∧
+      ∃ (m : ℕ) (f : Fin m → Γ(Y, U.val)),
         Ideal.span (Set.range f) = i.ker.ideal U ∧
           RingTheory.Sequence.IsKoszulRegular f) :
     let B := (Scheme.Modules.pushforward i).obj (SheafOfModules.unit Z.ringCatSheaf)
@@ -73,11 +73,11 @@ theorem koszulRegularImmersion_self_ext_conormal_local_iso
       z ∈ W ∧ Nonempty (F.over W ≅ T.over W) := by
   classical
   intro B S H G T F z
-  obtain ⟨U, hzU, m, f, hf, hreg⟩ := hregular z.1 z.2
+  obtain ⟨U, hzU, m, f, hf, hreg⟩ := hregular z.val z.property
   let C := (Scheme.Modules.tensorPullback i).obj i.ker.toModules
-  let W := i ⁻¹ᵁ U.1
+  let W := i ⁻¹ᵁ U.val
   obtain ⟨b, _⟩ := ExteriorAlgebra.exists_koszul_conormal_basis
-    Γ(Y, U.1) (i.ker.ideal U) m f hreg hf
+    Γ(Y, U.val) (i.ker.ideal U) m f hreg hf
   obtain ⟨eC⟩ := (affine_conormal_frame i U m b).1
   obtain ⟨eE⟩ := (Scheme.Modules.exteriorSheaf_local_free_comparison Z C n W m eC).1
   let E := Scheme.Modules.exteriorPower C n

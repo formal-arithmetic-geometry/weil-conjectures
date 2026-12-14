@@ -213,8 +213,8 @@ theorem exists_strictLocalConstantComparison
     let n := (equivSmallModel.{u}
       (Scheme.strictHenselizationNeighbourhoods x)).inverse.obj i
     change y ≫ (strictLocalNeighbourhoodSection x i).left ≫
-      pullback.fst ((Scheme.AffineEtale.Spec X).obj n.1).hom
-        (Scheme.strictHenselizationStructuralMap x) = n.2.left
+      pullback.fst ((Scheme.AffineEtale.Spec X).obj n.obj).hom
+        (Scheme.strictHenselizationStructuralMap x) = n.val.left
     dsimp only [n]
     simp only [strictLocalNeighbourhoodSection,
       MorphismProperty.Over.homMk, Over.homMk, CostructuredArrow.homMk, pullback.lift_fst]

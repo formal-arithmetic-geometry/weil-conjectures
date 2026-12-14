@@ -66,10 +66,10 @@ theorem qcqsProjectionMate_of_affine
   apply (DerivedCategory.isIso_iff _ α).2
   intro n
   apply (sheaf_module_isIso_iff_isIso_over_open_cover Y.toRingedSpace Y.affineOpens
-    (fun V ↦ V.1) (iSup_affineOpens_eq_top Y) _ _ _).2
+    (fun V ↦ V.val) (iSup_affineOpens_eq_top Y) _ _ _).2
   intro V
   obtain ⟨A, hA, Z, hZ, hZqs, g, hg, hgqs, _eV, _eZ, _hchart, q, s, N, E, hc⟩ :=
-    exists_projectionMate_affineChart_certificate X Y f p t M L V.1 V.2
+    exists_projectionMate_affineChart_certificate X Y f p t M L V.val V.property
   let := hA
   let := hZ
   let := hZqs

@@ -39,47 +39,47 @@ attribute [local irreducible] Scheme.Modules.tensorPullback Scheme.Modules.tenso
   Scheme.Modules.tensorPullbackSectionAdjunction
 
 private noncomputable def unitSection {X S : Scheme.{u}} (g : X ⟶ S) (E : S.Modules)
-    {U : S.affineOpens} {W : X.affineOpens} (h : W.1 ≤ g ⁻¹ᵁ U.1)
-    (m : E.val.obj (op U.1)) : ((Scheme.Modules.tensorPullback g).obj E).val.obj (op W.1) :=
+    {U : S.affineOpens} {W : X.affineOpens} (h : W.val ≤ g ⁻¹ᵁ U.val)
+    (m : E.val.obj (op U.val)) : ((Scheme.Modules.tensorPullback g).obj E).val.obj (op W.val) :=
   ((Scheme.Modules.tensorPullback g).obj E).presheaf.map (homOfLE h).op
-    (((Scheme.Modules.tensorPullbackSectionAdjunction g).unit.app E).app U.1 m)
+    (((Scheme.Modules.tensorPullbackSectionAdjunction g).unit.app E).app U.val m)
 
 private theorem unitSection_eq {X S : Scheme.{u}} (g : X ⟶ S) (E : S.Modules)
-    {U : S.affineOpens} {W : X.affineOpens} (h : W.1 ≤ g ⁻¹ᵁ U.1)
-    (m : E.val.obj (op U.1)) : unitSection g E h m =
+    {U : S.affineOpens} {W : X.affineOpens} (h : W.val ≤ g ⁻¹ᵁ U.val)
+    (m : E.val.obj (op U.val)) : unitSection g E h m =
       ((Scheme.Modules.tensorPullback g).obj E).presheaf.map (homOfLE h).op
-        (Scheme.Modules.tensorPullbackSection g E U.1 m) := by
+        (Scheme.Modules.tensorPullbackSection g E U.val m) := by
   unfold unitSection
   congr 1
   simpa only [Scheme.Modules.tensorPullbackSectionAdjunction] using
     (Classical.choose_spec
-      (Scheme.Modules.existsUnique_tensorPullbackSectionAdjunction g)).1 E U.1 m
+      (Scheme.Modules.existsUnique_tensorPullbackSectionAdjunction g)).1 E U.val m
 
 private theorem unitSection_add {X S : Scheme.{u}} (g : X ⟶ S) (E : S.Modules)
-    {U : S.affineOpens} {W : X.affineOpens} (h : W.1 ≤ g ⁻¹ᵁ U.1)
-    (m n : E.val.obj (op U.1)) :
+    {U : S.affineOpens} {W : X.affineOpens} (h : W.val ≤ g ⁻¹ᵁ U.val)
+    (m n : E.val.obj (op U.val)) :
     unitSection g E h (m + n) = unitSection g E h m + unitSection g E h n := by
   simp only [unitSection, map_add]
 
 private theorem unitSection_smul {X S : Scheme.{u}} (g : X ⟶ S) (E : S.Modules)
-    {U : S.affineOpens} {W : X.affineOpens} (h : W.1 ≤ g ⁻¹ᵁ U.1)
-    (r : Γ(S, U.1)) (m : E.val.obj (op U.1)) :
-    unitSection g E h (r • m) = g.appLE U.1 W.1 h r • unitSection g E h m := by
+    {U : S.affineOpens} {W : X.affineOpens} (h : W.val ≤ g ⁻¹ᵁ U.val)
+    (r : Γ(S, U.val)) (m : E.val.obj (op U.val)) :
+    unitSection g E h (r • m) = g.appLE U.val W.val h r • unitSection g E h m := by
   unfold unitSection
   rw [Scheme.Modules.Hom.app_smul]
   change ((Scheme.Modules.tensorPullback g).obj E).val.map (homOfLE h).op
-      ((g.app U.1).hom r • _) = _
+      ((g.app U.val).hom r • _) = _
   rw [PresheafOfModules.map_smul]
   rfl
 
 private noncomputable def pullbackRingMap {X S : Scheme.{u}} (g : X ⟶ S) (E : S.Modules)
-    {U : S.affineOpens} {W : X.affineOpens} (h : W.1 ≤ g ⁻¹ᵁ U.1) :
-    sections E (op U.1) →+* sections ((Scheme.Modules.tensorPullback g).obj E) (op W.1) := by
-  let R := Γ(S, U.1)
-  let B := sections ((Scheme.Modules.tensorPullback g).obj E) (op W.1)
-  let : Algebra R B := ((algebraMap Γ(X, W.1) B).comp (g.appLE U.1 W.1 h).hom).toAlgebra
-  let f : E.val.obj (op U.1) →ₗ[R] B :=
-    { toFun := fun m ↦ SymmetricAlgebra.ι Γ(X, W.1) _ (unitSection g E h m)
+    {U : S.affineOpens} {W : X.affineOpens} (h : W.val ≤ g ⁻¹ᵁ U.val) :
+    sections E (op U.val) →+* sections ((Scheme.Modules.tensorPullback g).obj E) (op W.val) := by
+  let R := Γ(S, U.val)
+  let B := sections ((Scheme.Modules.tensorPullback g).obj E) (op W.val)
+  let : Algebra R B := ((algebraMap Γ(X, W.val) B).comp (g.appLE U.val W.val h).hom).toAlgebra
+  let f : E.val.obj (op U.val) →ₗ[R] B :=
+    { toFun := fun m ↦ SymmetricAlgebra.ι Γ(X, W.val) _ (unitSection g E h m)
       map_add' := by intro m n; rw [unitSection_add, map_add]
       map_smul' := by
         intro r m
@@ -88,34 +88,34 @@ private noncomputable def pullbackRingMap {X S : Scheme.{u}} (g : X ⟶ S) (E : 
   exact (SymmetricAlgebra.lift f).toRingHom
 
 private theorem pullbackRingMap_ι {X S : Scheme.{u}} (g : X ⟶ S) (E : S.Modules)
-    {U : S.affineOpens} {W : X.affineOpens} (h : W.1 ≤ g ⁻¹ᵁ U.1)
-    (m : E.val.obj (op U.1)) :
-    pullbackRingMap g E h (SymmetricAlgebra.ι Γ(S, U.1) _ m) =
-      SymmetricAlgebra.ι Γ(X, W.1) _ (unitSection g E h m) := by
-  let B := sections ((Scheme.Modules.tensorPullback g).obj E) (op W.1)
-  let : Algebra Γ(S, U.1) B :=
-    ((algebraMap Γ(X, W.1) B).comp (g.appLE U.1 W.1 h).hom).toAlgebra
+    {U : S.affineOpens} {W : X.affineOpens} (h : W.val ≤ g ⁻¹ᵁ U.val)
+    (m : E.val.obj (op U.val)) :
+    pullbackRingMap g E h (SymmetricAlgebra.ι Γ(S, U.val) _ m) =
+      SymmetricAlgebra.ι Γ(X, W.val) _ (unitSection g E h m) := by
+  let B := sections ((Scheme.Modules.tensorPullback g).obj E) (op W.val)
+  let : Algebra Γ(S, U.val) B :=
+    ((algebraMap Γ(X, W.val) B).comp (g.appLE U.val W.val h).hom).toAlgebra
   unfold pullbackRingMap
   exact SymmetricAlgebra.lift_ι_apply _ _
 
 private theorem pullbackRingMap_algebraMap {X S : Scheme.{u}} (g : X ⟶ S) (E : S.Modules)
-    {U : S.affineOpens} {W : X.affineOpens} (h : W.1 ≤ g ⁻¹ᵁ U.1)
-    (r : Γ(S, U.1)) :
-    pullbackRingMap g E h (algebraMap Γ(S, U.1) _ r) =
-      algebraMap Γ(X, W.1) _ (g.appLE U.1 W.1 h r) := by
-  let B := sections ((Scheme.Modules.tensorPullback g).obj E) (op W.1)
-  let : Algebra Γ(S, U.1) B :=
-    ((algebraMap Γ(X, W.1) B).comp (g.appLE U.1 W.1 h).hom).toAlgebra
+    {U : S.affineOpens} {W : X.affineOpens} (h : W.val ≤ g ⁻¹ᵁ U.val)
+    (r : Γ(S, U.val)) :
+    pullbackRingMap g E h (algebraMap Γ(S, U.val) _ r) =
+      algebraMap Γ(X, W.val) _ (g.appLE U.val W.val h r) := by
+  let B := sections ((Scheme.Modules.tensorPullback g).obj E) (op W.val)
+  let : Algebra Γ(S, U.val) B :=
+    ((algebraMap Γ(X, W.val) B).comp (g.appLE U.val W.val h).hom).toAlgebra
   unfold pullbackRingMap
   exact AlgHom.commutes _ _
 
 private theorem pullbackRingMap_mem {X S : Scheme.{u}} (g : X ⟶ S) (E : S.Modules)
-    {U : S.affineOpens} {W : X.affineOpens} (h : W.1 ≤ g ⁻¹ᵁ U.1) (n : ℕ)
-    (a : sections E (op U.1))
-    (ha : a ∈ (SymmetricAlgebra.ι Γ(S, U.1) (E.val.obj (op U.1))).range ^ n) :
+    {U : S.affineOpens} {W : X.affineOpens} (h : W.val ≤ g ⁻¹ᵁ U.val) (n : ℕ)
+    (a : sections E (op U.val))
+    (ha : a ∈ (SymmetricAlgebra.ι Γ(S, U.val) (E.val.obj (op U.val))).range ^ n) :
     pullbackRingMap g E h a ∈
-      (SymmetricAlgebra.ι Γ(X, W.1)
-        (((Scheme.Modules.tensorPullback g).obj E).val.obj (op W.1))).range ^ n := by
+      (SymmetricAlgebra.ι Γ(X, W.val)
+        (((Scheme.Modules.tensorPullback g).obj E).val.obj (op W.val))).range ^ n := by
   induction ha using Submodule.pow_induction_on_left' with
   | algebraMap r =>
     rw [pullbackRingMap_algebraMap]
@@ -131,7 +131,7 @@ private theorem pullbackRingMap_mem {X S : Scheme.{u}} (g : X ⟶ S) (E : S.Modu
 private noncomputable def pullbackGradedMap {X S : Scheme.{u}} (g : X ⟶ S)
     (E : S.Modules) [E.IsQuasicoherent]
     [((Scheme.Modules.tensorPullback g).obj E).IsQuasicoherent]
-    {U : S.affineOpens} {W : X.affineOpens} (h : W.1 ≤ g ⁻¹ᵁ U.1) :
+    {U : S.affineOpens} {W : X.affineOpens} (h : W.val ≤ g ⁻¹ᵁ U.val) :
     (gradedAlgebraData E).grading U →+*ᵍ
       (gradedAlgebraData ((Scheme.Modules.tensorPullback g).obj E)).grading W where
   toRingHom := pullbackRingMap g E h
@@ -139,35 +139,35 @@ private noncomputable def pullbackGradedMap {X S : Scheme.{u}} (g : X ⟶ S)
 
 private theorem exists_unitSectionEquiv {X S : Scheme.{u}} (g : X ⟶ S)
     (E : S.Modules) [E.IsQuasicoherent]
-    {U : S.affineOpens} {W : X.affineOpens} (h : W.1 ≤ g ⁻¹ᵁ U.1) :
-    letI : Algebra Γ(S, U.1) Γ(X, W.1) := (g.appLE U.1 W.1 h).hom.toAlgebra
-    ∃ e : Γ(X, W.1) ⊗[Γ(S, U.1)] Γ(E, U.1) ≃ₗ[Γ(X, W.1)]
-        ((Scheme.Modules.tensorPullback g).obj E).val.obj (op W.1),
-      ∀ (r : Γ(X, W.1)) (m : Γ(E, U.1)),
-        e (r ⊗ₜ[Γ(S, U.1)] m) = r • unitSection g E h m := by
+    {U : S.affineOpens} {W : X.affineOpens} (h : W.val ≤ g ⁻¹ᵁ U.val) :
+    letI : Algebra Γ(S, U.val) Γ(X, W.val) := (g.appLE U.val W.val h).hom.toAlgebra
+    ∃ e : Γ(X, W.val) ⊗[Γ(S, U.val)] Γ(E, U.val) ≃ₗ[Γ(X, W.val)]
+        ((Scheme.Modules.tensorPullback g).obj E).val.obj (op W.val),
+      ∀ (r : Γ(X, W.val)) (m : Γ(E, U.val)),
+        e (r ⊗ₜ[Γ(S, U.val)] m) = r • unitSection g E h m := by
   classical
-  let : Algebra Γ(S, U.1) Γ(X, W.1) := (g.appLE U.1 W.1 h).hom.toAlgebra
+  let : Algebra Γ(S, U.val) Γ(X, W.val) := (g.appLE U.val W.val h).hom.toAlgebra
   let : ∀ F : S.Modules,
-      Module Γ(S, U.1) Γ((Scheme.Modules.tensorPullback g).obj F, W.1) :=
-    fun F ↦ Module.compHom _ (g.appLE U.1 W.1 h).hom
+      Module Γ(S, U.val) Γ((Scheme.Modules.tensorPullback g).obj F, W.val) :=
+    fun F ↦ Module.compHom _ (g.appLE U.val W.val h).hom
   obtain ⟨c, hc, hs, ht, _⟩ := Scheme.Modules.exists_tensorPullback_affine_sections g U W h
-  let d : Γ(X, W.1) ⊗[Γ(S, U.1)] Γ(E, U.1) →ₗ[Γ(X, W.1)]
-      ((Scheme.Modules.tensorPullback g).obj E).val.obj (op W.1) :=
+  let d : Γ(X, W.val) ⊗[Γ(S, U.val)] Γ(E, U.val) →ₗ[Γ(X, W.val)]
+      ((Scheme.Modules.tensorPullback g).obj E).val.obj (op W.val) :=
     { toFun := fun t ↦ c E inferInstance
-        (TensorProduct.comm Γ(S, U.1) Γ(X, W.1) (Γ(E, U.1)) t)
+        (TensorProduct.comm Γ(S, U.val) Γ(X, W.val) (Γ(E, U.val)) t)
       map_add' := by intro x y; simp
       map_smul' := by
         intro r t
         simpa only [TensorProduct.comm_symm, TensorProduct.comm_comm, RingHom.id_apply]
           using hs E inferInstance r
-            (TensorProduct.comm Γ(S, U.1) Γ(X, W.1) (Γ(E, U.1)) t) }
+            (TensorProduct.comm Γ(S, U.val) Γ(X, W.val) (Γ(E, U.val)) t) }
   refine ⟨LinearEquiv.ofBijective d ((hc E inferInstance).comp
-    (TensorProduct.comm Γ(S, U.1) Γ(X, W.1) (Γ(E, U.1))).bijective), ?_⟩
+    (TensorProduct.comm Γ(S, U.val) Γ(X, W.val) (Γ(E, U.val))).bijective), ?_⟩
   intro r m
-  change c E inferInstance (m ⊗ₜ[Γ(S, U.1)] r) = _
+  change c E inferInstance (m ⊗ₜ[Γ(S, U.val)] r) = _
   rw [ht, unitSection_eq]
   congr 2
-  exact Classical.choose_spec (Scheme.Modules.exists_tensorPullbackAdjunction g) E (op U.1) m
+  exact Classical.choose_spec (Scheme.Modules.exists_tensorPullbackAdjunction g) E (op U.val) m
 
 private theorem graded_bijective_degree
     {R T A B : Type u} [CommRing R] [CommRing T] [CommRing A] [CommRing B]
@@ -190,20 +190,20 @@ private theorem graded_bijective_degree
 private theorem pullbackGradedMap_isBaseChange {X S : Scheme.{u}} (g : X ⟶ S)
     (E : S.Modules) [E.IsQuasicoherent]
     [((Scheme.Modules.tensorPullback g).obj E).IsQuasicoherent]
-    {U : S.affineOpens} {W : X.affineOpens} (h : W.1 ≤ g ⁻¹ᵁ U.1) :
-    (pullbackGradedMap g E h).IsGradedBaseChangeAlong (g.appLE U.1 W.1 h).hom := by
+    {U : S.affineOpens} {W : X.affineOpens} (h : W.val ≤ g ⁻¹ᵁ U.val) :
+    (pullbackGradedMap g E h).IsGradedBaseChangeAlong (g.appLE U.val W.val h).hom := by
   classical
-  let R := Γ(S, U.1)
-  let T := Γ(X, W.1)
-  let M := Γ(E, U.1)
-  let N := Γ((Scheme.Modules.tensorPullback g).obj E, W.1)
+  let R := Γ(S, U.val)
+  let T := Γ(X, W.val)
+  let M := Γ(E, U.val)
+  let N := Γ((Scheme.Modules.tensorPullback g).obj E, W.val)
   let A := (gradedAlgebraData E).obj U
   let B := (gradedAlgebraData ((Scheme.Modules.tensorPullback g).obj E)).obj W
   let D : ℕ → Submodule R A := (gradedAlgebraData E).grading U
   let D' : ℕ → Submodule T B :=
     (gradedAlgebraData ((Scheme.Modules.tensorPullback g).obj E)).grading W
-  let : Algebra R T := (g.appLE U.1 W.1 h).hom.toAlgebra
-  let : Algebra R B := ((algebraMap T B).comp (g.appLE U.1 W.1 h).hom).toAlgebra
+  let : Algebra R T := (g.appLE U.val W.val h).hom.toAlgebra
+  let : Algebra R B := ((algebraMap T B).comp (g.appLE U.val W.val h).hom).toAlgebra
   have : IsScalarTower R T B := .of_algebraMap_eq' rfl
   let f : D →ₐᵍ[R] (fun n ↦ (D' n).restrictScalars R) :=
     { toRingHom := pullbackRingMap g E h
@@ -225,7 +225,7 @@ private theorem pullbackGradedMap_isBaseChange {X S : Scheme.{u}} (g : X ⟶ S)
       calc
         q (β (algebraMap R A r)) = q (algebraMap R _ r) :=
           congrArg q (β.commutes r)
-        _ = algebraMap T B (g.appLE U.1 W.1 h r) := q.commutes _
+        _ = algebraMap T B (g.appLE U.val W.val h r) := q.commutes _
         _ = pullbackRingMap g E h (algebraMap R A r) :=
           (pullbackRingMap_algebraMap g E h r).symm
     | ι m =>
@@ -267,27 +267,27 @@ private theorem pullbackGradedMap_isBaseChange {X S : Scheme.{u}} (g : X ⟶ S)
 
 private theorem unitSection_res_map {X S : Scheme.{u}} (g : X ⟶ S) (E : S.Modules)
     {U : S.affineOpens} {W W' : X.affineOpens} (h' : W' ≤ W)
-    (h : W.1 ≤ g ⁻¹ᵁ U.1) (m : E.val.obj (op U.1)) :
+    (h : W.val ≤ g ⁻¹ᵁ U.val) (m : E.val.obj (op U.val)) :
     ((Scheme.Modules.tensorPullback g).obj E).val.map (homOfLE (X := X.Opens) h').op
       (unitSection g E h m) =
-        unitSection g E (W := W') ((show W'.1 ≤ W.1 from h').trans h) m := by
+        unitSection g E (W := W') ((show W'.val ≤ W.val from h').trans h) m := by
   exact (((Scheme.Modules.tensorPullback g).obj E).val.map_comp_apply
     (homOfLE h).op (homOfLE (X := X.Opens) h').op _).symm
 
 private theorem unitSection_map_res {X S : Scheme.{u}} (g : X ⟶ S) (E : S.Modules)
-    {U V : S.affineOpens} {W : X.affineOpens} (h : W.1 ≤ g ⁻¹ᵁ U.1)
-    (hUV : U ≤ V) (m : E.val.obj (op V.1)) :
+    {U V : S.affineOpens} {W : X.affineOpens} (h : W.val ≤ g ⁻¹ᵁ U.val)
+    (hUV : U ≤ V) (m : E.val.obj (op V.val)) :
     unitSection g E h (E.val.map (homOfLE (X := S.Opens) hUV).op m) =
       unitSection g E (U := V) (h.trans (g.preimage_mono hUV)) m := by
   unfold unitSection
   have hn := PresheafOfModules.naturality_apply
     ((Scheme.Modules.tensorPullbackSectionAdjunction g).unit.app E).val
     (homOfLE (X := S.Opens) hUV).op m
-  change ((Scheme.Modules.tensorPullbackSectionAdjunction g).unit.app E).app U.1
+  change ((Scheme.Modules.tensorPullbackSectionAdjunction g).unit.app E).app U.val
       (E.val.map (homOfLE (X := S.Opens) hUV).op m) =
     ((Scheme.Modules.tensorPullback g).obj E).val.map
       (homOfLE (g.preimage_mono hUV)).op
-        (((Scheme.Modules.tensorPullbackSectionAdjunction g).unit.app E).app V.1 m) at hn
+        (((Scheme.Modules.tensorPullbackSectionAdjunction g).unit.app E).app V.val m) at hn
   rw [hn]
   exact (((Scheme.Modules.tensorPullback g).obj E).val.map_comp_apply
     (homOfLE (g.preimage_mono hUV)).op (homOfLE h).op _).symm
@@ -299,12 +299,12 @@ theorem exists_normalized_pullbackData {X S : Scheme.{u}} (g : X ⟶ S)
     [((Scheme.Modules.tensorPullback g).obj E).IsQuasicoherent] :
     ∃ b : Scheme.GradedAlgebraData.PullbackData g (gradedAlgebraData E)
         (gradedAlgebraData ((Scheme.Modules.tensorPullback g).obj E)),
-      ∀ (U : S.affineOpens) (W : X.affineOpens) (h : W.1 ≤ g ⁻¹ᵁ U.1)
-        (m : E.val.obj (op U.1)),
-        b.map h (SymmetricAlgebra.ι Γ(S, U.1) _ m) =
-          SymmetricAlgebra.ι Γ(X, W.1) _
+      ∀ (U : S.affineOpens) (W : X.affineOpens) (h : W.val ≤ g ⁻¹ᵁ U.val)
+        (m : E.val.obj (op U.val)),
+        b.map h (SymmetricAlgebra.ι Γ(S, U.val) _ m) =
+          SymmetricAlgebra.ι Γ(X, W.val) _
             (((Scheme.Modules.tensorPullback g).obj E).presheaf.map (homOfLE h).op
-              (Scheme.Modules.tensorPullbackSection g E U.1 m)) := by
+              (Scheme.Modules.tensorPullbackSection g E U.val m)) := by
   let b : Scheme.GradedAlgebraData.PullbackData g (gradedAlgebraData E)
       (gradedAlgebraData ((Scheme.Modules.tensorPullback g).obj E)) :=
     { map := fun h ↦ pullbackGradedMap g E h

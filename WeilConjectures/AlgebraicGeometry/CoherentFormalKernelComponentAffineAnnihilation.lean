@@ -28,20 +28,20 @@ theorem coherentFormalModule_kernel_component_affine_annihilation
     (I K : X.IdealSheafData) (F G : CoherentFormalModule X I) (α : F ⟶ G)
     (V : X.affineOpens) (t : ℕ) (ht : 1 ≤ t)
     (h :
-      K.ideal V ^ t ≤ Module.annihilator Γ(X, V.1) (LinearMap.ker
+      K.ideal V ^ t ≤ Module.annihilator Γ(X, V.val) (LinearMap.ker
         (lim.map (Functor.whiskerRight α.hom
-          (SheafOfModules.evaluation X.ringCatSheaf (op V.1)))).hom) ∧
-      K.ideal V ^ t ≤ Module.annihilator Γ(X, V.1)
+          (SheafOfModules.evaluation X.ringCatSheaf (op V.val)))).hom) ∧
+      K.ideal V ^ t ≤ Module.annihilator Γ(X, V.val)
         (↥(limit (G.obj ⋙
-          SheafOfModules.evaluation X.ringCatSheaf (op V.1)) :
-          ModuleCat Γ(X, V.1)) ⧸ LinearMap.range
+          SheafOfModules.evaluation X.ringCatSheaf (op V.val)) :
+          ModuleCat Γ(X, V.val)) ⧸ LinearMap.range
           (lim.map (Functor.whiskerRight α.hom
-          (SheafOfModules.evaluation X.ringCatSheaf (op V.1)))).hom))
+          (SheafOfModules.evaluation X.ringCatSheaf (op V.val)))).hom))
     (n : ℕ) :
     K.ideal V ^ (2 * t) ≤
-      Module.annihilator Γ(X, V.1)
-        Γ(kernel (α.hom.app (op n)), V.1) := by
-  let E : X.Modules ⥤ ModuleCat Γ(X, V.1) := SheafOfModules.evaluation X.ringCatSheaf (op V.1)
+      Module.annihilator Γ(X, V.val)
+        Γ(kernel (α.hom.app (op n)), V.val) := by
+  let E : X.Modules ⥤ ModuleCat Γ(X, V.val) := SheafOfModules.evaluation X.ringCatSheaf (op V.val)
   let p := (limit.π (F.obj ⋙ E) (op n)).hom
   let q := (limit.π (G.obj ⋙ E) (op n)).hom
   let a := (lim.map (Functor.whiskerRight α.hom E)).hom
@@ -53,10 +53,10 @@ theorem coherentFormalModule_kernel_component_affine_annihilation
   change Function.Surjective p at hp
   change LinearMap.ker p = J • ⊤ at hkp
   change LinearMap.ker q = J • ⊤ at hkq
-  have square (z : (limit (F.obj ⋙ E) : ModuleCat Γ(X, V.1))) : q (a z) = b (p z) := by
+  have square (z : (limit (F.obj ⋙ E) : ModuleCat Γ(X, V.val))) : q (a z) = b (p z) := by
     exact ConcreteCategory.congr_hom (limMap_π (Functor.whiskerRight α.hom E) (op n)) z
-  have hj (x : Γ(kernel (α.hom.app (op n)), V.1)) : b (j x) = 0 := by
-    exact (Set.ext_iff.mp (Scheme.Modules.range_map_kernelι V.1
+  have hj (x : Γ(kernel (α.hom.app (op n)), V.val)) : b (j x) = 0 := by
+    exact (Set.ext_iff.mp (Scheme.Modules.range_map_kernelι V.val
       (α.hom.app (op n))) (j x)).mp ⟨x, rfl⟩
   rw [two_mul, pow_add]
   refine Ideal.mul_le.mpr fun f hf g hg ↦ Module.mem_annihilator.mpr fun x ↦ ?_
@@ -64,17 +64,19 @@ theorem coherentFormalModule_kernel_component_affine_annihilation
   obtain ⟨k, _, hka, _, _⟩ :=
     ((LinearMap.ker_coker_annihilated_mod_ideal.{u, u, u, u, u, u, u}
       (K.ideal V) t ht a h.1 h.2).1 f g hf hg).2.2
-  have haz : a z ∈ J • (⊤ : Submodule Γ(X, V.1) ((limit (G.obj ⋙ E) : ModuleCat Γ(X, V.1)))) := by
+  have haz : a z ∈ J • (⊤ : Submodule Γ(X, V.val) ((limit (G.obj ⋙ E) : ModuleCat Γ(X, V.val)))) :=
+      by
     rw [← hkq]
     exact LinearMap.mem_ker.mpr (by change q (a z) = 0; rw [square, hz, hj])
-  have hkz : k (a z) ∈ J • (⊤ : Submodule Γ(X, V.1) ((limit (F.obj ⋙ E) : ModuleCat Γ(X, V.1)))) :=
+  have hkz : k (a z) ∈ J • (⊤ : Submodule Γ(X, V.val) ((limit (F.obj ⋙ E) : ModuleCat Γ(X,
+      V.val)))) :=
     Submodule.smul_top_le_comap_smul_top J k haz
   have hfg : (f * g) • z ∈ LinearMap.ker p := by
     rw [hkp]
     have heq := LinearMap.congr_fun hka z
     change k (a z) = (f * g) • z at heq
     rwa [← heq]
-  apply Scheme.Modules.injective_map_kernelι V.1 (α.hom.app (op n))
+  apply Scheme.Modules.injective_map_kernelι V.val (α.hom.app (op n))
   change j ((f * g) • x) = j 0
   rw [j.map_smul, j.map_zero, ← hz, ← p.map_smul]
   exact LinearMap.mem_ker.mp hfg

@@ -199,7 +199,7 @@ theorem idealPowersLocalCoefficientSpan {A : Type v} [CommRing A]
               F.val.map (homOfLE (hWV.trans hVU)).op (u i)} := by
   classical
   obtain ⟨_, ⟨W, hW, rfl⟩, hyW, hWV⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open (a := y) hyV V.2
+    X.isBasis_affineOpens.exists_subset_of_mem_open (a := y) hyV V.is_open'
   let tW := (Scheme.idealModuleProduct (Scheme.idealSheafPower J.toModulesι m).2 F).val.map
     (homOfLE hWV).op t
   have hcore := idealPowersLocalCoefficientSpan_affine f I J hJ F U hU r u hu m W hW

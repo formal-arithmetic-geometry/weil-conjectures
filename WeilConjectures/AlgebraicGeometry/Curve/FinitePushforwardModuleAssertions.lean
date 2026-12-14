@@ -46,7 +46,7 @@ private theorem finite_module_torsion_reflection {k : Type u} [Field k]
     have hstalk (Ω : Type u) [Field Ω] [IsAlgClosed Ω] (s : Spec (.of Ω) ⟶ X) :
         Epi ((Scheme.pointSmallEtale s).sheafFiber.map beta) := by
       let D := fun t : Scheme.Hom.GeometricFiber f (s ≫ f) ↦
-        (Scheme.pointSmallEtale t.1).sheafFiber.obj F
+        (Scheme.pointSmallEtale t.val).sheafFiber.obj F
       have : CategoryTheory.Limits.HasLimit (Discrete.functor D) :=
         CategoryTheory.Limits.HasLimitsOfShape.has_limit _
       have hrestrict : Epi (Etale.stalkRestrict (ModuleCat.{u + 1} Λ) f

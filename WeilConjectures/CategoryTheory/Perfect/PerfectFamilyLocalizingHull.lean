@@ -126,7 +126,8 @@ private theorem factorization_localizing
   suffices hsum : R (∐ X') from
     R.prop_of_iso
       ((coproductIsCoproduct X').coconePointUniqueUpToIso
-        ((IsColimit.precomposeHomEquiv (Discrete.natIsoFunctor (F := pres.diag)).symm pres.cocone).2
+        ((IsColimit.precomposeHomEquiv (Discrete.natIsoFunctor (F := pres.diag)).symm
+            pres.cocone).invFun
           pres.isColimit)) hsum
   obtain ⟨B₀, _, hB₀, hB⟩ := ObjectProperty.EssentiallySmall.exists_small_le B
   let J := Shrink (Subtype B₀)

@@ -141,7 +141,7 @@ theorem isIso_boundedConstructibleBaseChange_of_isProper (E : PadicAlgCl.FiniteI
   rw [← NatTrans.isIso_app_iff_of_iso _ e]
   obtain ⟨α⟩ := nonempty_arrowIso_boundedConstructibleBaseChange_integralToRational ℓ E
     sq.toCommSq K₀
-  have := isIso_boundedConstructibleBaseChange_of_isProper_padicIntegers ℓ E.1 sq
+  have := isIso_boundedConstructibleBaseChange_of_isProper_padicIntegers ℓ E.val sq
   exact ((MorphismProperty.isomorphisms _).arrow_mk_iso_iff α).1 (by
     simp only [MorphismProperty.isomorphisms.iff]
     infer_instance)
@@ -157,7 +157,7 @@ theorem isIso_boundedConstructibleBaseChange_of_isProper_padicAlgCl [IsProper f.
   have hsq : IsPullback g'.left f'.left f.left g.left := sq.map (Over.forget _)
   have := isNoetherian_of_locallyOfFiniteType X.hom
   exact isIso_boundedConstructibleBaseChange_padicAlgCl_of_integral ℓ _ hsq fun E K₀ ↦
-    have := isIso_boundedConstructibleBaseChange_of_isProper_padicIntegers ℓ E.1 sq
+    have := isIso_boundedConstructibleBaseChange_of_isProper_padicIntegers ℓ E.val sq
     inferInstance
 
 end AlgebraicGeometry.ProEtale.CondensedRing

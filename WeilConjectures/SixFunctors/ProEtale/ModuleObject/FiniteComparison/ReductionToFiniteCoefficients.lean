@@ -126,16 +126,16 @@ variable {X Y : Scheme.{u}} (ℓ : ℕ) [Fact ℓ.Prime] [TopologicalSpace.Noeth
 transformation `θ₀ : F₀ ⟶ G₀` of functors `Dᵇc(X)⟦𝒪_E⟧ ⥤ Dᵇc(Y)⟦𝒪_E⟧`. If `θ₀` is an isomorphism, so
 is `θ`. -/
 theorem isIso_app_of_squareCompatible_extendScalars (E : FiniteIntermediateField ℓ)
-    {F₀ G₀ : Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.1⟧ ⥤
-      Dᵇc(Y)⟦Profinite.padicIntegersRingObj ℓ E.1⟧}
-    {F G : Dᵇc(X)⟦Profinite.continuousMapRingObj E.1⟧ ⥤
-      Dᵇc(Y)⟦Profinite.continuousMapRingObj E.1⟧} {θ₀ : F₀ ⟶ G₀} {θ : F ⟶ G}
+    {F₀ G₀ : Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.val⟧ ⥤
+      Dᵇc(Y)⟦Profinite.padicIntegersRingObj ℓ E.val⟧}
+    {F G : Dᵇc(X)⟦Profinite.continuousMapRingObj E.val⟧ ⥤
+      Dᵇc(Y)⟦Profinite.continuousMapRingObj E.val⟧} {θ₀ : F₀ ⟶ G₀} {θ : F ⟶ G}
     {ιF : F₀ ⋙ boundedConstructibleExtendScalars Y ℓ E ≅
       boundedConstructibleExtendScalars X ℓ E ⋙ F}
     {ιG : G₀ ⋙ boundedConstructibleExtendScalars Y ℓ E ≅
       boundedConstructibleExtendScalars X ℓ E ⋙ G}
     (h : NatTrans.SquareCompatible ιF ιG θ₀ θ) (hθ₀ : ∀ K₀, IsIso (θ₀.app K₀))
-    (K : Dᵇc(X)⟦Profinite.continuousMapRingObj E.1⟧) : IsIso (θ.app K) :=
+    (K : Dᵇc(X)⟦Profinite.continuousMapRingObj E.val⟧) : IsIso (θ.app K) :=
   h.isIso_app_of_exists_iso (exists_boundedConstructibleExtendScalars_obj_iso X ℓ E) hθ₀ K
 
 /-- Coefficients `ℚ̄_ℓ`: let `θ : F ⟶ G` be a transformation of functors

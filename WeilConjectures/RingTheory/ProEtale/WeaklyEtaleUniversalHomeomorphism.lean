@@ -181,7 +181,7 @@ theorem Algebra.WeaklyEtale.exists_indEtale_baseChange_of_isWStrictlyLocalRing
         hC.apply_symm_apply z
       have hPs (z : PrimeSpectrum Q) : comap (algebraMap Q P) (hP.symm z) = z :=
         hP.apply_symm_apply z
-      rw [hCs, ← comap_comp_apply, hCP, comap_comp_apply, hPs]
+      erw [hCs, ← comap_comp_apply, hCP, comap_comp_apply, hPs]
       rfl
     · refine TopCat.hom_ext (ContinuousMap.ext fun t ↦ ?_)
       obtain ⟨d, rfl⟩ := ConnectedComponents.surjective_coe t

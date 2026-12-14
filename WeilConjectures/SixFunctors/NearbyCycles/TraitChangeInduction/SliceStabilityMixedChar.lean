@@ -41,6 +41,28 @@ lemma frobeniusComb_mapRange {Ω Ω' : Type*} [Field Ω] [Field Ω'] {ι : Type*
   | none => simp [frobeniusMonomial]
   | some i => simp [frobeniusMonomial]
 
+private theorem finsupp_lift_mapRange {Ω Ω' : Type*} [Field Ω] [Field Ω'] {ιw : Type*}
+    (Γ : Ω →+* Ω') (hΓ : Function.Injective Γ) (S : Subfield Ω)
+    (c : Option (ιw × ℕ) →₀ Ω') (hc : ∀ j, c j ∈ S.map Γ) :
+    ∃ c₁ : Option (ιw × ℕ) →₀ Ω, (∀ j, c₁ j ∈ S) ∧
+      c = c₁.mapRange Γ (map_zero Γ) := by
+  classical
+  let lf : Ω' → Ω := fun y ↦ if h : ∃ x, Γ x = y then h.choose else 0
+  have hlf : ∀ x, lf (Γ x) = x := fun x ↦ by
+    have h : ∃ x', Γ x' = Γ x := ⟨x, rfl⟩
+    simp only [lf, dite_eq_left h]
+    exact hΓ h.choose_spec
+  have hlf0 : lf 0 = 0 := by
+    have := hlf 0
+    rwa [map_zero] at this
+  refine ⟨c.mapRange lf hlf0, fun j ↦ ?_, ?_⟩
+  · obtain ⟨s, hs, hsj⟩ := Subfield.mem_map.1 (hc j)
+    rw [Finsupp.mapRange_apply, ← hsj, hlf]
+    exact hs
+  · ext j
+    obtain ⟨s, hs, hsj⟩ := Subfield.mem_map.1 (hc j)
+    rw [Finsupp.mapRange_apply, Finsupp.mapRange_apply, ← hsj, hlf]
+
 namespace AlgebraicGeometry.SliceTrait.Hom
 
 attribute [local instance] algebraR algebraΩ algebraBaseΩ algebraRΩ
@@ -56,6 +78,144 @@ variable {R₁ R₂ : Type u} [CommRing R₁] [IsDomain R₁] [IsDiscreteValuati
 
 local notation "𝒟₁" => sliceTraitOfStrictLocalization (a₁ := a₁) (b₁ := b₁) ha₁ halg₁ hb₁
 local notation "𝒟₂" => sliceTraitOfStrictLocalization (a₁ := a₂) (b₁ := b₂) ha₂ halg₂ hb₂
+
+omit [IsAlgClosed Ω₂] [IsSepClosed κ] in
+private theorem valuation_pow_sub_lt_one (S T : (𝒟₂).Ω)
+    (hS : (𝒟₂).valuationSubring.valuation S ≤ 1)
+    (hT : (𝒟₂).valuationSubring.valuation T ≤ 1)
+    (hST : (𝒟₂).valuationSubring.valuation (S - T) < 1) (k : ℕ) :
+    (𝒟₂).valuationSubring.valuation (S ^ k - T ^ k) < 1 := by
+  let v₂ := (𝒟₂).valuationSubring.valuation
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have : S ^ (k + 1) - T ^ (k + 1) = S * (S ^ k - T ^ k) + T ^ k * (S - T) := by ring
+    rw [this]
+    refine lt_of_le_of_lt (v₂.map_add _ _) (max_lt ?_ ?_)
+    · rw [map_mul]; exact (mul_le_of_le_one_left zero_le hS).trans_lt ih
+    · rw [map_mul, map_pow]
+      exact (mul_le_of_le_one_left zero_le (pow_le_one' hT _)).trans_lt hST
+
+omit [IsAlgClosed Ω₁] [IsAlgClosed Ω₂] [IsSepClosed κ] in
+private theorem transported_discrete_valuation
+    (H : SliceTrait.Hom ι c 𝒟₁ 𝒟₂) (Kst : Subfield (𝒟₁).Ω) (ϖ : (𝒟₁).Ω)
+    (hϖ0 : 0 < (𝒟₁).valuationSubring.valuation ϖ)
+    (hdisc : ∀ y ∈ Kst, y ≠ 0 → ∃ n : ℤ,
+      (𝒟₁).valuationSubring.valuation y = (𝒟₁).valuationSubring.valuation ϖ ^ n) :
+    ∀ y ∈ Kst.map H.ΩMap, y ≠ 0 → ∃ n : ℤ,
+      (𝒟₂).valuationSubring.valuation y =
+        (𝒟₂).valuationSubring.valuation (H.ΩMap ϖ) ^ n := by
+  rintro _ ⟨y, hy, rfl⟩ hy0
+  have hy0' : y ≠ 0 := fun h ↦ hy0 (by rw [h, map_zero])
+  obtain ⟨n, hn⟩ := hdisc y hy hy0'
+  refine ⟨n, ?_⟩
+  have h1 : (𝒟₁).valuationSubring.valuation (y / ϖ ^ n) = 1 := by
+    rw [map_div₀, map_zpow₀, hn, div_self (zpow_ne_zero _ hϖ0.ne')]
+  have h2 := (H.valuation_ΩMap_eq_one_iff _).2 h1
+  have hϖne : ϖ ≠ 0 := fun h ↦ by rw [h, map_zero] at hϖ0; exact lt_irrefl _ hϖ0
+  have hγ0 : 0 < (𝒟₂).valuationSubring.valuation (H.ΩMap ϖ) :=
+    (Valuation.pos_iff _).2 ((map_ne_zero_iff _ H.ΩMap.injective).2 hϖne)
+  rw [map_div₀, map_zpow₀, map_div₀, map_zpow₀,
+    div_eq_one_iff_eq (zpow_ne_zero _ hγ0.ne')] at h2
+  exact h2
+
+omit [IsAlgClosed Ω₁] [IsAlgClosed Ω₂] [IsSepClosed κ] in
+private theorem transported_approximation
+    (H : SliceTrait.Hom ι c 𝒟₁ 𝒟₂) (p : ℕ) {ιw : Type*}
+    (w : ιw → (𝒟₁).Ω) (P : (𝒟₁).Ω → Prop) (S L : Subfield (𝒟₁).Ω)
+    (happrox : ∀ y, P y → ∀ t, t ≠ 0 →
+      ∃ e : Option (ιw × ℕ) →₀ (𝒟₁).Ω, (∀ k, e k ∈ S) ∧
+        (𝒟₁).valuationSubring.valuation (y - frobeniusComb p w e) <
+          (𝒟₁).valuationSubring.valuation t) :
+    ∀ y, (∃ y₁, P y₁ ∧ H.ΩMap y₁ = y) →
+      ∀ t ∈ L.map H.ΩMap, t ≠ 0 →
+      ∃ e : Option (ιw × ℕ) →₀ (𝒟₂).Ω, (∀ k, e k ∈ S.map H.ΩMap) ∧
+        (𝒟₂).valuationSubring.valuation
+            (y - frobeniusComb p (fun i ↦ H.ΩMap (w i)) e) <
+          (𝒟₂).valuationSubring.valuation t := by
+  rintro _ ⟨y, hy, rfl⟩ _ ⟨t, -, rfl⟩ ht0
+  obtain ⟨e, he, hlt⟩ := happrox y hy t (fun h ↦ ht0 (by rw [h, map_zero]))
+  refine ⟨e.mapRange H.ΩMap (map_zero H.ΩMap), ?_, ?_⟩
+  · exact fun k ↦ ⟨e k, he k, (Finsupp.mapRange_apply ..).symm⟩
+  · rw [frobeniusComb_mapRange, ← map_sub]
+    exact (H.valuation_ΩMap_lt_iff _ _).2 hlt
+
+omit [IsAlgClosed Ω₁] [IsAlgClosed Ω₂] [IsSepClosed κ] in
+private theorem transported_small_powers
+    (H : SliceTrait.Hom ι c 𝒟₁ 𝒟₂) (L : Subfield (𝒟₁).Ω) (ϖ : (𝒟₁).Ω)
+    (hN : ∀ t : (𝒟₁).Ω, t ≠ 0 → ∃ N : ℕ,
+      (𝒟₁).valuationSubring.valuation ϖ ^ N < (𝒟₁).valuationSubring.valuation t) :
+    ∀ t ∈ L.map H.ΩMap, t ≠ 0 → ∃ N : ℕ,
+      (𝒟₂).valuationSubring.valuation (H.ΩMap ϖ) ^ N <
+        (𝒟₂).valuationSubring.valuation t := by
+  rintro _ ⟨t, -, rfl⟩ ht
+  obtain ⟨N, hN⟩ := hN t fun h ↦ ht (by rw [h, map_zero])
+  refine ⟨N, ?_⟩
+  rw [← map_pow, ← map_pow]
+  exact (H.valuation_ΩMap_lt_iff _ _).2 (by rwa [map_pow])
+
+private theorem closure_map_union_le {Ω Ω' : Type*} [Field Ω] [Field Ω']
+    (Γ : Ω →+* Ω') (P : Subfield Ω) (A : Subring Ω) :
+    Subfield.closure (P.map Γ ∪ A.map Γ : Set Ω') ≤
+      (Subfield.closure (P ∪ A : Set Ω)).map Γ := by
+  refine Subfield.closure_le.2 ?_
+  rintro _ (⟨z, hz, rfl⟩ | ⟨z, hz, rfl⟩)
+  · exact ⟨z, Subfield.subset_closure (Or.inl hz), rfl⟩
+  · exact ⟨z, Subfield.subset_closure (Or.inr hz), rfl⟩
+
+omit [IsAlgClosed Ω₁] [IsAlgClosed Ω₂] [IsSepClosed κ] in
+private theorem transported_approximate_root
+    (H : SliceTrait.Hom ι c 𝒟₁ 𝒟₂) (p : ℕ) (Kst : Subfield (𝒟₁).Ω)
+    (hroot : ∀ y ∈ Kst, (𝒟₁).valuationSubring.valuation y ≤ 1 →
+      ∃ d ∈ Kst, (𝒟₁).valuationSubring.valuation (d ^ p - y) < 1) :
+    ∀ y ∈ Kst.map H.ΩMap, (𝒟₂).valuationSubring.valuation y ≤ 1 →
+      ∃ d ∈ Kst.map H.ΩMap,
+        (𝒟₂).valuationSubring.valuation (d ^ p - y) < 1 := by
+  rintro _ ⟨y, hy, rfl⟩ hy1
+  obtain ⟨d, hd, hdv⟩ := hroot y hy ((H.valuation_ΩMap_le_one_iff _).1 hy1)
+  exact ⟨H.ΩMap d, ⟨d, hd, rfl⟩, by
+    rw [← map_pow, ← map_sub]
+    exact (H.valuation_ΩMap_lt_one_iff _).2 hdv⟩
+
+omit [IsAlgClosed Ω₁] [IsAlgClosed Ω₂] [IsSepClosed κ] in
+private theorem transported_fixed_approximation
+    (H : SliceTrait.Hom ι c 𝒟₁ 𝒟₂) (p : ℕ) {ιw : Type*}
+    (w : ιw → (𝒟₁).Ω) (S L : Subfield (𝒟₁).Ω) (α : (𝒟₁).Ω)
+    (happrox : ∀ t : (𝒟₁).Ω, t ≠ 0 →
+      ∃ e : Option (ιw × ℕ) →₀ (𝒟₁).Ω, (∀ k, e k ∈ S) ∧
+        (𝒟₁).valuationSubring.valuation (α - frobeniusComb p w e) <
+          (𝒟₁).valuationSubring.valuation t) :
+    ∀ t ∈ L.map H.ΩMap, t ≠ 0 →
+      ∃ e : Option (ιw × ℕ) →₀ (𝒟₂).Ω,
+        (∀ k, e k ∈ S.map H.ΩMap) ∧
+        (𝒟₂).valuationSubring.valuation
+          (H.ΩMap α - frobeniusComb p (fun i ↦ H.ΩMap (w i)) e) <
+          (𝒟₂).valuationSubring.valuation t := by
+  rintro _ ⟨t, -, rfl⟩ ht
+  obtain ⟨e, he, hlt⟩ := happrox t fun h ↦ ht (by rw [h, map_zero])
+  refine ⟨e.mapRange H.ΩMap (map_zero H.ΩMap), ?_, ?_⟩
+  · exact fun k ↦ ⟨e k, he k, (Finsupp.mapRange_apply ..).symm⟩
+  · rw [frobeniusComb_mapRange, ← map_sub]
+    exact (H.valuation_ΩMap_lt_iff _ _).2 hlt
+
+omit [IsAlgClosed Ω₁] [IsAlgClosed Ω₂] [IsSepClosed κ] in
+private theorem transported_inverse_mem
+    (H : SliceTrait.Hom ι c 𝒟₁ 𝒟₂) (A : Subring (𝒟₁).Ω)
+    (hAinv : ∀ y ∈ A, (𝒟₁).valuationSubring.valuation y = 1 → y⁻¹ ∈ A) :
+    ∀ y ∈ A.map H.ΩMap, (𝒟₂).valuationSubring.valuation y = 1 →
+      y⁻¹ ∈ A.map H.ΩMap := by
+  rintro _ ⟨y, hy, rfl⟩ hy1
+  exact ⟨y⁻¹, hAinv y hy ((H.valuation_ΩMap_eq_one_iff _).1 hy1), map_inv₀ H.ΩMap y⟩
+
+omit [IsAlgClosed Ω₁] [IsAlgClosed Ω₂] [IsSepClosed κ] in
+private theorem transported_integral_mem
+    (H : SliceTrait.Hom ι c 𝒟₁ 𝒟₂) (Kst : Subfield (𝒟₁).Ω)
+    (A : Subring (𝒟₁).Ω)
+    (hKstA : ∀ y ∈ Kst, (𝒟₁).valuationSubring.valuation y ≤ 1 → y ∈ A) :
+    ∀ y ∈ Kst.map H.ΩMap, (𝒟₂).valuationSubring.valuation y ≤ 1 →
+      y ∈ A.map H.ΩMap := by
+  rintro _ ⟨y, hy, rfl⟩ hy1
+  exact ⟨y, hKstA y hy ((H.valuation_ΩMap_le_one_iff _).1 hy1), rfl⟩
 
 omit [IsAlgClosed Ω₂] in
 include ha₁ halg₁ ha₂ halg₂ hb₁ hb₂ in
@@ -98,27 +258,13 @@ theorem exists_pow_root_of_mixedChar (p : ℕ) [Fact p.Prime] [CharZero Ω₁]
   set L₂ : Subfield (𝒟₂).Ω := (𝒟₂).compositum.toSubfield with hL₂def
   set w₂ : ιw → (𝒟₂).Ω := fun i ↦ Γ (w i) with hw₂
   -- lifting along `Γ`
-  let lf : (𝒟₂).Ω → (𝒟₁).Ω := fun y ↦ if h : ∃ x, Γ x = y then h.choose else 0
-  have hlf : ∀ x, lf (Γ x) = x := fun x ↦ by
-    have h : ∃ x', Γ x' = Γ x := ⟨x, rfl⟩
-    simp only [lf, dite_eq_left h]
-    exact Γ.injective h.choose_spec
-  have hlf0 : lf 0 = 0 := by
-    have := hlf 0
-    rwa [map_zero] at this
   have hcomb : ∀ c₁ : Option (ιw × ℕ) →₀ (𝒟₁).Ω,
       frobeniusComb p w₂ (c₁.mapRange Γ (map_zero Γ)) = Γ (frobeniusComb p w c₁) :=
     frobeniusComb_mapRange p w Γ
   have hliftc : ∀ (S : Subfield (𝒟₁).Ω) (c : Option (ιw × ℕ) →₀ (𝒟₂).Ω), (∀ j, c j ∈ S.map Γ) →
-      ∃ c₁ : Option (ιw × ℕ) →₀ (𝒟₁).Ω, (∀ j, c₁ j ∈ S) ∧ c = c₁.mapRange Γ (map_zero Γ) := by
-    intro S c hc
-    refine ⟨c.mapRange lf hlf0, fun j ↦ ?_, ?_⟩
-    · obtain ⟨s, hs, hsj⟩ := Subfield.mem_map.1 (hc j)
-      rw [Finsupp.mapRange_apply, ← hsj, hlf]
-      exact hs
-    · ext j
-      obtain ⟨s, hs, hsj⟩ := Subfield.mem_map.1 (hc j)
-      rw [Finsupp.mapRange_apply, Finsupp.mapRange_apply, ← hsj, hlf]
+      ∃ c₁ : Option (ιw × ℕ) →₀ (𝒟₁).Ω, (∀ j, c₁ j ∈ S) ∧
+        c = c₁.mapRange Γ (map_zero Γ) :=
+    fun S c hc ↦ finsupp_lift_mapRange Γ Γ.injective S c hc
   have hmapc : ∀ (S : Subfield (𝒟₁).Ω) (c₁ : Option (ιw × ℕ) →₀ (𝒟₁).Ω), (∀ j, c₁ j ∈ S) →
       ∀ j, c₁.mapRange Γ (map_zero Γ) j ∈ S.map Γ := fun S c₁ hc₁ j ↦
     ⟨c₁ j, hc₁ j, (Finsupp.mapRange_apply ..).symm⟩
@@ -157,48 +303,24 @@ theorem exists_pow_root_of_mixedChar (p : ℕ) [Fact p.Prime] [CharZero Ω₁]
   have hγ0 : 0 < v₂ (Γ ϖ) :=
     (Valuation.pos_iff _).2 ((map_ne_zero_iff _ Γ.injective).2 hϖne)
   have hγ1 : v₂ (Γ ϖ) < 1 := (H.valuation_ΩMap_lt_one_iff _).2 hϖ1
-  have hdisc₂ : ∀ y ∈ Kst.map Γ, y ≠ 0 → ∃ n : ℤ, v₂ y = v₂ (Γ ϖ) ^ n := by
-    rintro _ ⟨y, hy, rfl⟩ hy0
-    have hy0' : y ≠ 0 := fun h ↦ hy0 (by rw [h, map_zero])
-    obtain ⟨n, hn⟩ := hdisc y hy hy0'
-    refine ⟨n, ?_⟩
-    have h1 : v₁ (y / ϖ ^ n) = 1 := by
-      rw [map_div₀, map_zpow₀, hn, div_self (zpow_ne_zero _ hϖ0.ne')]
-    have h2 := (H.valuation_ΩMap_eq_one_iff _).2 h1
-    rw [map_div₀, map_zpow₀, map_div₀, map_zpow₀,
-      div_eq_one_iff_eq (zpow_ne_zero _ hγ0.ne')] at h2
-    exact h2
-  have hγN : ∀ t ∈ L₁, t ≠ 0 → ∃ N : ℕ, v₂ (Γ ϖ) ^ N < v₂ t := by
-    rintro _ ⟨t, -, rfl⟩ ht
-    obtain ⟨N, hN⟩ := hϖN t fun h ↦ ht (by rw [h, map_zero])
-    refine ⟨N, ?_⟩
-    rw [← map_pow, ← map_pow]
-    exact (H.valuation_ΩMap_lt_iff _ _).2 (by rwa [map_pow])
+  have hdisc₂ : ∀ y ∈ Kst.map Γ, y ≠ 0 → ∃ n : ℤ, v₂ y = v₂ (Γ ϖ) ^ n :=
+    transported_discrete_valuation ha₁ halg₁ ha₂ halg₂ hb₁ hb₂ H Kst ϖ hϖ0 hdisc
+  have hγN : ∀ t ∈ L₁, t ≠ 0 → ∃ N : ℕ, v₂ (Γ ϖ) ^ N < v₂ t :=
+    transported_small_powers ha₁ halg₁ ha₂ halg₂ hb₁ hb₂ H
+      (𝒟₁).compositum.toSubfield ϖ hϖN
   have hAapp₂ : ∀ y ∈ A.map Γ, ∀ t ∈ L₁, t ≠ 0 → ∃ e : Option (ιw × ℕ) →₀ (𝒟₂).Ω,
       (∀ k, e k ∈ Kst.map Γ) ∧ v₂ (y - frobeniusComb p w₂ e) < v₂ t := by
-    rintro _ ⟨y, hy, rfl⟩ _ ⟨t, -, rfl⟩ ht
-    obtain ⟨e, he, hlt⟩ := hAapp y hy t fun h ↦ ht (by rw [h, map_zero])
-    refine ⟨e.mapRange Γ (map_zero Γ), hmapc _ e he, ?_⟩
-    rw [hcomb, ← map_sub]
-    exact (H.valuation_ΩMap_lt_iff _ _).2 hlt
-  have hAinv₂ : ∀ y ∈ A.map Γ, v₂ y = 1 → y⁻¹ ∈ A.map Γ := by
-    rintro _ ⟨y, hy, rfl⟩ hy1
-    exact ⟨y⁻¹, hAinv y hy ((H.valuation_ΩMap_eq_one_iff _).1 hy1), map_inv₀ Γ y⟩
-  have hKstA₂ : ∀ y ∈ Kst.map Γ, v₂ y ≤ 1 → y ∈ A.map Γ := by
-    rintro _ ⟨y, hy, rfl⟩ hy1
-    exact ⟨y, hKstA y hy ((H.valuation_ΩMap_le_one_iff _).1 hy1), rfl⟩
-  have hKstroot₂ : ∀ y ∈ Kst.map Γ, v₂ y ≤ 1 → ∃ d ∈ Kst.map Γ, v₂ (d ^ p - y) < 1 := by
-    rintro _ ⟨y, hy, rfl⟩ hy1
-    obtain ⟨d, hd, hdv⟩ := hKstroot y hy ((H.valuation_ΩMap_le_one_iff _).1 hy1)
-    exact ⟨Γ d, ⟨d, hd, rfl⟩, by
-      rw [← map_pow, ← map_sub]
-      exact (H.valuation_ΩMap_lt_one_iff _).2 hdv⟩
+    intro y hy
+    exact transported_approximation ha₁ halg₁ ha₂ halg₂ hb₁ hb₂ H p w
+      (fun z ↦ z ∈ A) Kst (𝒟₁).compositum.toSubfield hAapp y (Subring.mem_map.1 hy)
+  have hKstA₂ : ∀ y ∈ Kst.map Γ, v₂ y ≤ 1 → y ∈ A.map Γ :=
+    transported_integral_mem ha₁ halg₁ ha₂ halg₂ hb₁ hb₂ H Kst A hKstA
+  have hKstroot₂ : ∀ y ∈ Kst.map Γ, v₂ y ≤ 1 → ∃ d ∈ Kst.map Γ,
+      v₂ (d ^ p - y) < 1 :=
+    transported_approximate_root ha₁ halg₁ ha₂ halg₂ hb₁ hb₂ H p Kst hKstroot
   have hcl : Subfield.closure (K ∪ A.map Γ : Set (𝒟₂).Ω) ≤
-      (Subfield.closure ((𝒟₁).ωS.fieldRange ∪ A : Set (𝒟₁).Ω)).map Γ := by
-    refine Subfield.closure_le.2 ?_
-    rintro _ (⟨z, hz, rfl⟩ | ⟨z, hz, rfl⟩)
-    · exact ⟨z, Subfield.subset_closure (Or.inl hz), rfl⟩
-    · exact ⟨z, Subfield.subset_closure (Or.inr hz), rfl⟩
+      (Subfield.closure ((𝒟₁).ωS.fieldRange ∪ A : Set (𝒟₁).Ω)).map Γ :=
+    closure_map_union_le Γ (𝒟₁).ωS.fieldRange A
   have hexp₂ : ∀ y ∈ Subfield.closure (K ∪ A.map Γ : Set (𝒟₂).Ω), ∀ t ∈ L₁, t ≠ 0 →
       ∃ c : Option (ιw × ℕ) →₀ (𝒟₂).Ω, (∀ j, c j ∈ K) ∧
         v₂ (y - frobeniusComb p w₂ c) < v₂ t := by
@@ -209,13 +331,10 @@ theorem exists_pow_root_of_mixedChar (p : ℕ) [Fact p.Prime] [CharZero Ω₁]
     refine ⟨e.mapRange Γ (map_zero Γ), hmapc _ e he, ?_⟩
     rw [hcomb, ← map_sub]
     exact (H.valuation_ΩMap_lt_iff _ _).2 hlt
-  have hα₂ : ∀ t ∈ L₁, t ≠ 0 → ∃ e : Option (ιw × ℕ) →₀ (𝒟₂).Ω, (∀ k, e k ∈ Kst.map Γ) ∧
-      v₂ (Γ α - frobeniusComb p w₂ e) < v₂ t := by
-    rintro _ ⟨t, -, rfl⟩ ht
-    obtain ⟨e, he, hlt⟩ := hαapp t fun h ↦ ht (by rw [h, map_zero])
-    refine ⟨e.mapRange Γ (map_zero Γ), hmapc _ e he, ?_⟩
-    rw [hcomb, ← map_sub]
-    exact (H.valuation_ΩMap_lt_iff _ _).2 hlt
+  have hα₂ : ∀ t ∈ L₁, t ≠ 0 → ∃ e : Option (ιw × ℕ) →₀ (𝒟₂).Ω,
+      (∀ k, e k ∈ Kst.map Γ) ∧ v₂ (Γ α - frobeniusComb p w₂ e) < v₂ t :=
+    transported_fixed_approximation ha₁ halg₁ ha₂ halg₂ hb₁ hb₂ H p w Kst
+      (𝒟₁).compositum.toSubfield α hαapp
   -- Hensel's lemma for Kummer equations over `L₁`
   have : CharP (ResidueField (𝒟₁).R) p :=
     charP_of_injective_ringHom (ResidueField.map (𝒟₁).φ).injective p
@@ -238,18 +357,6 @@ theorem exists_pow_root_of_mixedChar (p : ℕ) [Fact p.Prime] [CharZero Ω₁]
     simp only [RingHom.comp_apply] at h
     rw [h, hx₁]
     exact (hκ _).symm
-  have hpowcong : ∀ (S T : (𝒟₂).Ω), v₂ S ≤ 1 → v₂ T ≤ 1 → v₂ (S - T) < 1 →
-      ∀ k : ℕ, v₂ (S ^ k - T ^ k) < 1 := by
-    intro S T hS hT hST k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      have : S ^ (k + 1) - T ^ (k + 1) = S * (S ^ k - T ^ k) + T ^ k * (S - T) := by ring
-      rw [this]
-      refine lt_of_le_of_lt (v₂.map_add _ _) (max_lt ?_ ?_)
-      · rw [map_mul]; exact (mul_le_of_le_one_left zero_le hS).trans_lt ih
-      · rw [map_mul, map_pow]
-        exact (mul_le_of_le_one_left zero_le (pow_le_one' hT _)).trans_lt hST
   have hres : ∀ z ∈ L₂, v₂ z ≤ 1 → ∀ c : Option (ιw × ℕ) →₀ (𝒟₂).Ω, (∀ j, c j ∈ K) →
       (∀ j, v₂ (c j) ≤ 1) → v₂ (z ^ p - frobeniusComb p w₂ c) < 1 →
         ∀ i : ιw, v₂ (c (some (i, 0))) < 1 := by
@@ -294,7 +401,8 @@ theorem exists_pow_root_of_mixedChar (p : ℕ) [Fact p.Prime] [CharZero Ω₁]
       refine v₂.map_sum_lt one_ne_zero fun k _ ↦ ?_
       rw [← mul_sub, map_mul, map_pow]
       refine (mul_le_of_le_one_left zero_le (pow_le_one' (hy1 k) _)).trans_lt ?_
-      refine hpowcong S (z ^ p) hS1 (by rw [map_pow]; exact pow_le_one' hz1 _) ?_ k
+      refine valuation_pow_sub_lt_one ha₂ halg₂ hb₂ S (z ^ p) hS1
+        (by rw [map_pow]; exact pow_le_one' hz1 _) ?_ k
       rw [← v₂.map_neg, neg_sub]
       exact hlt
     have h3 : v₂ ((𝒟₂).a x₂ - Z ^ p) < 1 := by
@@ -313,7 +421,8 @@ theorem exists_pow_root_of_mixedChar (p : ℕ) [Fact p.Prime] [CharZero Ω₁]
     exact lt_irrefl _ h3
   obtain ⟨θ, hθL, hθ⟩ := exists_pow_eq_of_kummer_of_approx p K L₁ L₂ (Kst.map Γ) (A.map Γ) hp hp1
     hp0 hKL₁ hL hKstK
-    hAL₁ hroot hw₂A hw₂1 hA1 hval₂ (v₂ (Γ ϖ)) hγ0 hγ1 hdisc₂ hγN hAapp₂ hAinv₂ hKstA₂
+    hAL₁ hroot hw₂A hw₂1 hA1 hval₂ (v₂ (Γ ϖ)) hγ0 hγ1 hdisc₂ hγN hAapp₂
+    (transported_inverse_mem ha₁ halg₁ ha₂ halg₂ hb₁ hb₂ H A hAinv) hKstA₂
     hKstroot₂ hexp₂ hres hhens ⟨α, hα, rfl⟩ hα₂ (by obtain ⟨θ, hθ, h⟩ := h₂; exact ⟨θ, hθ, h⟩)
   obtain ⟨θ', hθ'L, rfl⟩ := Subfield.mem_map.1 hθL
   exact ⟨θ', hθ'L, Γ.injective (by rw [map_pow, hθ])⟩

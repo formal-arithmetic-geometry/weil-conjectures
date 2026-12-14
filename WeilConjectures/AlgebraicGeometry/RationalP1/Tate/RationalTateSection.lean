@@ -219,7 +219,8 @@ private def nativeComparison
     (moduleObjectDerivedPullback Λ f).obj
       ((DerivedCategory.singleFunctor (Modules Λ S) 0).obj A) ≅
     (DerivedCategory.singleFunctor (Modules Λ X) 0).obj B :=
-  (nativeSingle Λ f).app A ≪≫ (DerivedCategory.singleFunctor _ 0).mapIso e
+  (nativeSingle Λ f).app A ≪≫
+    (by simpa only [Functor.comp_obj] using (DerivedCategory.singleFunctor _ 0).mapIso e)
 
 private theorem nativeComparison_comp
     (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
@@ -248,7 +249,7 @@ private theorem nativeComparison_comp
     (CondensedRing.upperStarComp Λ f g) (modulePullbackDerivedCompositor Λ f g)
     A B L eF eG eH (hc A) he
   simpa only [nativeComparison, Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom,
-    Category.assoc] using hp
+    Category.assoc, id_eq] using hp
 
 private def derivedLineComparison
     (l : ℕ) [Fact l.Prime] (c : Option (PadicAlgCl.FiniteIntermediateField l))
@@ -260,7 +261,8 @@ private def derivedLineComparison
           (line l c S)) ≅
       (DerivedCategory.singleFunctor (Modules (coefficient l c).X X) 0).obj (line l c X) :=
   (nativeSingle (coefficient l c).X f).app (line l c S) ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso (lineComparison l c f)
+    (by simpa only [Functor.comp_obj] using
+      (DerivedCategory.singleFunctor _ 0).mapIso (lineComparison l c f))
 
 -- Elaborate the canonical derived comparison with the module instance caches folded.
 private theorem derivedLineComparison_comp
@@ -296,7 +298,10 @@ private theorem derivedLineComparison_hom
       (line l c S)) ≪≫
       (DerivedCategory.singleFunctor (Modules (coefficient l c).X X) 0).mapIso
         (lineComparison l c f)).hom = (derivedLineComparison l c f).hom := by
-  rfl
+  simp only [derivedLineComparison, nativeSingle, Iso.trans_hom, Functor.comp_obj,
+    Functor.mapIso_hom, id_eq, Modules, DerivedCategory.singleFunctor,
+    DerivedCategory.singleFunctors]
+  congr 1
 
 attribute [local irreducible] derivedLineComparison
 

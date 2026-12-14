@@ -109,10 +109,10 @@ section Field
 
 variable {K : Type*} [Field K] {ι₀ ι₁ ι₂ : Type*} [Fintype ι₀] [Fintype ι₁] [Fintype ι₂]
 
-omit [Fintype ι₂] in
+omit [Fintype ι₀] [Fintype ι₂] in
 /-- Over a field, the ranks of two matrices with vanishing product `B * A = 0` add up to at most
 the size of the middle term. -/
-lemma rank_add_rank_le_of_mul_eq_zero (A : Matrix ι₁ ι₀ K) (B : Matrix ι₂ ι₁ K)
+lemma rank_add_rank_le_of_mul_eq_zero [Finite ι₀] (A : Matrix ι₁ ι₀ K) (B : Matrix ι₂ ι₁ K)
     (hBA : B * A = 0) : A.rank + B.rank ≤ Fintype.card ι₁ := by
   have := rank_add_rank_add_rank_le (0 : Matrix ι₁ ι₁ K) A B (by simp) (by simp) (by simp) hBA
   simpa using this
@@ -140,9 +140,9 @@ theorem rank_add_rank_add_card_eq {k : Type*} [Fintype k] [DecidableEq k] [Decid
   have h₂ := rank_mul_le_right τ B
   omega
 
-omit [Fintype ι₁] in
+omit [Fintype ι₀] [Fintype ι₁] in
 /-- The rank of a matrix with zero rows appended is its rank. -/
-lemma rank_fromRows_zero [Finite ι₁] {κ : Type*} [Finite κ] (A : Matrix ι₁ ι₀ K) :
+lemma rank_fromRows_zero [Finite ι₀] [Finite ι₁] {κ : Type*} [Finite κ] (A : Matrix ι₁ ι₀ K) :
     (fromRows A (0 : Matrix κ ι₀ K)).rank = A.rank := by
   classical
   have := Fintype.ofFinite ι₁
@@ -158,12 +158,14 @@ lemma rank_fromRows_zero [Finite ι₁] {κ : Type*} [Finite κ] (A : Matrix ι�
     conv_lhs => rw [this]
     exact rank_mul_le_right _ _
 
-omit [Fintype ι₁] in
+omit [Fintype ι₀] [Fintype ι₁] in
 /-- The rank of a matrix with columns appended is at most its rank plus the number of new
 columns. -/
-lemma rank_fromCols_le {κ : Type*} [Fintype κ] (A : Matrix ι₁ ι₀ K) (D : Matrix ι₁ κ K) :
+lemma rank_fromCols_le [Finite ι₀] {κ : Type*} [Fintype κ] (A : Matrix ι₁ ι₀ K)
+    (D : Matrix ι₁ κ K) :
     (fromCols A D).rank ≤ A.rank + Fintype.card κ := by
   classical
+  have := Fintype.ofFinite ι₀
   have : fromCols A D = A * fromCols (1 : Matrix ι₀ ι₀ K) 0 + D * fromCols 0 1 := by
     rw [mul_fromCols, mul_fromCols, Matrix.mul_one, Matrix.mul_zero, Matrix.mul_zero,
       Matrix.mul_one]

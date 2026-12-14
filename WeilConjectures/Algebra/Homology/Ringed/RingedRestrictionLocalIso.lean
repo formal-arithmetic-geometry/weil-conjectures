@@ -44,7 +44,7 @@ theorem ringedRestrictionLocalIso
   classical
   choose S hS hi using h
   let I := Σ V : C, {f : Over V // S V f.hom}
-  let W : I → C := fun i ↦ i.2.1.left
+  let W : I → C := fun i ↦ i.2.val.left
   have hW : J.CoversTop W := by
     intro V
     apply J.superset_covering _ (hS V)
@@ -59,7 +59,7 @@ theorem ringedRestrictionLocalIso
     have : F.Additive := (ringedOverFunctor_exactGeneral R (W i)).1
     have : PreservesFiniteLimits F := (ringedOverFunctor_exactGeneral R (W i)).2.1
     have : PreservesFiniteColimits F := (ringedOverFunctor_exactGeneral R (W i)).2.2
-    have : IsIso (F.mapDerivedCategory.map a) := hi i.1 i.2.1.left i.2.1.hom i.2.2
+    have : IsIso (F.mapDerivedCategory.map a) := hi i.1 i.2.val.left i.2.val.hom i.2.property
     have : IsIso (F.map ((DerivedCategory.homologyFunctor _ n).map a)) :=
       (NatIso.isIso_map_iff (F.mapDerivedCategoryHomologyFunctorIso n) a).2
         (inferInstanceAs (IsIso ((DerivedCategory.homologyFunctor _ n).map

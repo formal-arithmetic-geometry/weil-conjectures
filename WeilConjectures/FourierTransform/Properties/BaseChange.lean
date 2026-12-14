@@ -117,7 +117,7 @@ theorem nonempty_iso_fourierTransform_baseChange [Finite Λ]
       (DerivedCategory.singleFunctor _ 0).obj (fourierKernel Λ ρ ρ' Ψ (h.appTop b)) :=
     (leftDerivedUpperStarIsoMapDerivedCategory _ h).app _ ≪≫
       ((h)^*[ModuleCat.{u + 1} Λ].mapDerivedCategorySingleFunctor 0).app _ ≪≫
-      (DerivedCategory.singleFunctor _ 0).mapIso (artinSchreierSheafZModPullbackIso h Ψ b)
+      (DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso (artinSchreierSheafZModPullbackIso h Ψ b)
   refine ⟨?_⟩
   calc D((u)^*[ModuleCat.{u + 1} Λ]) ⋙ D((pullback.fst ρ ρ')^*[ModuleCat.{u + 1} Λ]) ⋙
         derivedTensorRight (ModuleCat.{u + 1} Λ) (pullback ρ ρ')

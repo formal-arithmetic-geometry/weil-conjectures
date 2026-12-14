@@ -152,7 +152,7 @@ theorem traceFunction_upperStar_affineSpaceFourierIntegrand (ψ : AddChar k₀ (
   have hμ : (Scheme.ΓSpecIso (.of _)).hom.hom
       ((Scheme.Hom.mapFieldPoints (affineSpacePair.pairing ι k₀) _
         (Scheme.Hom.mapFieldPoints (affineSpacePair.sndFiber.fst y) _
-          (affineSpacePair.sndFiber.fieldPointsEquiv y _ (φ, x)))).1.appTop
+          (affineSpacePair.sndFiber.fieldPointsEquiv y _ (φ, x)))).val.appTop
             (AffineSpace.coord _ PUnit.unit)) =
       ∑ i, x i * φ (AffineSpace.fieldPointsEquivPi ι k₀ _ y i) := by
     rw [← affineSpacePair.sndFiber.ΓSpecIso_hom_appTop_lift_pairing φ x, ← Category.assoc]
@@ -323,7 +323,7 @@ theorem traceFunction_upperStar_fourierIntegrand (ψ : AddChar k₀ (PadicAlgCl 
   have hμ : (Scheme.ΓSpecIso (.of _)).hom.hom
       ((Scheme.Hom.mapFieldPoints (affineSpacePair.pairing PUnit.{u + 1} k₀) _
         (Scheme.Hom.mapFieldPoints (affinePlane.sndFiber.fst y) _
-          (affinePlane.sndFiber.fieldPointsEquiv y _ (φ, x)))).1.appTop
+          (affinePlane.sndFiber.fieldPointsEquiv y _ (φ, x)))).val.appTop
             (AffineSpace.coord _ PUnit.unit)) =
       x * φ (AffineSpace.fieldPointsEquiv k₀ _ y) := by
     rw [← affinePlane.sndFiber.ΓSpecIso_hom_appTop_lift_mul φ x, ← Category.assoc,

@@ -26,7 +26,6 @@ specify the tensor maps before using the adjunction-unit equation to characteriz
 @[expose] public noncomputable section
 
 set_option autoImplicit false
-set_option synthInstance.maxSize 2048
 
 universe u
 
@@ -62,7 +61,6 @@ def proEtalePullbackTensorScalar {X Y : Scheme.{u}} (f : X ⟶ Y)
 attribute [local irreducible] proEtaleRingModulePullbackObj
   proEtaleRingModulePullbackMap proEtaleRingModuleAdjunction
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem unit_smul {X Y : Scheme.{u}} (f : X ⟶ Y)
     (R : Sheaf (ProEt.topology Y) CommRingCat.{u + 1})
     (S : Sheaf (ProEt.topology X) CommRingCat.{u + 1})
@@ -91,8 +89,6 @@ private theorem unit_restrict {X Y : Scheme.{u}} (f : X ⟶ Y)
   PresheafOfModules.naturality_apply
     ((proEtaleRingModuleAdjunction f R S c).unit.app M).val p.op m
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 private theorem coefficient_comp
     {V W Z : Scheme.{u}} (h : Z ⟶ W) (k : W ⟶ V)
     (R_V : Sheaf (ProEt.topology V) CommRingCat.{u + 1})
@@ -174,6 +170,56 @@ private theorem mate_iso {C D : Type*} [Category C] [Category D]
   exact (unit_conjugateEquiv_symm a b d.hom M).symm
 
 attribute [local irreducible] proEtaleRingModulePullback
+
+/-- The inverse of a pullback comparison satisfying the forward tensor formula is given by the
+inverse tensor formula. -/
+private lemma proEtale_tensor_composition_unit_inv
+    {V W Z : Scheme.{u}} (h : Z ⟶ W) (k : W ⟶ V)
+    (R_V : Sheaf (ProEt.topology V) CommRingCat.{u + 1})
+    (R_W : Sheaf (ProEt.topology W) CommRingCat.{u + 1})
+    (R_Z : Sheaf (ProEt.topology Z) CommRingCat.{u + 1})
+    (c_k : (proEtaleSheafInverseImage k CommRingCat.{u + 1}).obj R_V ≅ R_W)
+    (c_h : (proEtaleSheafInverseImage h CommRingCat.{u + 1}).obj R_W ≅ R_Z)
+    (c_hk : (proEtaleSheafInverseImage (h ≫ k) CommRingCat.{u + 1}).obj R_V ≅ R_Z)
+    (t : proEtaleRingModulePullback k R_V R_W c_k ⋙
+          proEtaleRingModulePullback h R_W R_Z c_h ≅
+            proEtaleRingModulePullback (h ≫ k) R_V R_Z c_hk)
+    (hforward : ∀ (M : proEtaleRingModules V R_V) (U : V.ProEt) (T : W.ProEt) (P : Z.ProEt)
+        (p : T ⟶ (proEtaleBaseChange k).obj U)
+        (q : P ⟶ (proEtaleBaseChange h).obj T)
+        (m : M.val.obj (op U)) (a : R_W.obj.obj (op T)) (b : R_Z.obj.obj (op P)),
+        (t.hom.app M).val.app (op P)
+          (proEtalePullbackTensorGenerator h R_W R_Z c_h
+            ((proEtaleRingModulePullback k R_V R_W c_k).obj M) T P q
+            (proEtalePullbackTensorGenerator k R_V R_W c_k M U T p m a) b) =
+          proEtalePullbackTensorGenerator (h ≫ k) R_V R_Z c_hk M U P
+            (q ≫ (proEtaleBaseChange h).map p ≫
+              (MorphismProperty.Over.pullbackComp h k).inv.app U) m
+            (proEtalePullbackTensorScalar h R_W R_Z c_h T P q a * b))
+    (M : proEtaleRingModules V R_V) (U : V.ProEt) (P : Z.ProEt)
+    (p : P ⟶ (proEtaleBaseChange (h ≫ k)).obj U)
+    (m : M.val.obj (op U)) (b : R_Z.obj.obj (op P)) :
+    (t.inv.app M).val.app (op P)
+        (proEtalePullbackTensorGenerator (h ≫ k) R_V R_Z c_hk M U P p m b) =
+      proEtalePullbackTensorGenerator h R_W R_Z c_h
+        ((proEtaleRingModulePullback k R_V R_W c_k).obj M)
+        ((proEtaleBaseChange k).obj U) P
+        (p ≫ (MorphismProperty.Over.pullbackComp h k).hom.app U)
+        (proEtalePullbackTensorGenerator k R_V R_W c_k M U
+          ((proEtaleBaseChange k).obj U) (𝟙 _) m 1) b := by
+  have hf := hforward M U ((proEtaleBaseChange k).obj U) P (𝟙 _)
+    (p ≫ (MorphismProperty.Over.pullbackComp h k).hom.app U) m 1 b
+  simp only [proEtalePullbackTensorScalar, map_one, one_mul] at hf
+  have hp : (p ≫ (MorphismProperty.Over.pullbackComp h k).hom.app U) ≫
+      (proEtaleBaseChange h).map (𝟙 ((proEtaleBaseChange k).obj U)) ≫
+        (MorphismProperty.Over.pullbackComp h k).inv.app U = p :=
+    comp_iso_map_id (proEtaleBaseChange h)
+      ((MorphismProperty.Over.pullbackComp h k).app U) p
+  rw [hp] at hf
+  let ti := (t.inv.app M).val.app (op P)
+  change ti _ = _
+  exact (congrArg ti hf).symm.trans
+    (iso_inv_hom_apply (t.app M) (op P) _)
 
 /-- The tensor formulas define inverse natural module maps, preserving the specified
 composite adjunction unit, and uniquely characterized by that unit equation
@@ -362,20 +408,7 @@ theorem proEtale_tensor_composition_unit
   refine ⟨d, t, ?_, hforward, ?_, ?_, ?_⟩
   · intro N U m
     rfl
-  · intro M U P p m b
-    have hf := hforward M U ((proEtaleBaseChange k).obj U) P (𝟙 _)
-      (p ≫ (MorphismProperty.Over.pullbackComp h k).hom.app U) m 1 b
-    simp only [proEtalePullbackTensorScalar, map_one, one_mul] at hf
-    have hp : (p ≫ (MorphismProperty.Over.pullbackComp h k).hom.app U) ≫
-        (proEtaleBaseChange h).map (𝟙 ((proEtaleBaseChange k).obj U)) ≫
-          (MorphismProperty.Over.pullbackComp h k).inv.app U = p :=
-      comp_iso_map_id (proEtaleBaseChange h)
-        ((MorphismProperty.Over.pullbackComp h k).app U) p
-    rw [hp] at hf
-    let ti := (t.inv.app M).val.app (op P)
-    change ti _ = _
-    exact (congrArg ti hf).symm.trans
-      (iso_inv_hom_apply (t.app M) (op P) _)
+  · exact proEtale_tensor_composition_unit_inv h k R_V R_W R_Z c_k c_h c_hk t hforward
   · intro M
     exact (composite_unit_map (proEtaleRingModuleAdjunction k R_V R_W c_k)
       (proEtaleRingModuleAdjunction h R_W R_Z c_h) M (t.hom.app M)).symm.trans (ht M)

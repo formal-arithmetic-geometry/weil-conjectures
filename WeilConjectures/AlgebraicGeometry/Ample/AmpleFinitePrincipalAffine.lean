@@ -88,20 +88,20 @@ theorem exists_affine_section_neighbourhood_of_finite
     obtain ⟨U, hyU, _, e, he⟩ := Scheme.Modules.exists_isFreeGenerator N (x := y)
       (W := ⊤) trivial
     obtain ⟨a, ha⟩ := (he.bijective_tmulSection_right (M := J.toModules) le_rfl).2
-      ((J.toModules.tensorObj N).presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op v)
+      ((J.toModules.tensorObj N).presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op v)
     have ha' : Scheme.Modules.tmulSection a e =
-        (J.toModules.tensorObj N).presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op v := by
+        (J.toModules.tensorObj N).presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op v := by
       simpa using ha
-    let c : Γ(Y, U.1) := J.toModulesι.app U.1 a
+    let c : Γ(Y, U.val) := J.toModulesι.app U.val a
     have hc : c ∈ J.ideal U := (J.range_toModulesι_app U).subset ⟨a, rfl⟩
     have hyc : y ∉ Y.basicOpen c :=
       (Y.mem_zeroLocus_iff _ y).1 ((J.mem_support_iff_of_mem hyU).1 hyJ) c hc
-    have hcgerm : Y.presheaf.germ U.1 y hyU c ∈
+    have hcgerm : Y.presheaf.germ U.val y hyU c ∈
         IsLocalRing.maximalIdeal (Y.presheaf.stalk y) := by
       rw [IsLocalRing.mem_maximalIdeal]
       exact fun hunit ↦ hyc ((Y.mem_basicOpen c y hyU).2 hunit)
     let φ := tensorHom J.toModulesι (𝟙 N) ≫ (leftUnitor N).hom
-    have hres : N.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op (φ.app ⊤ v) = c • e := by
+    have hres : N.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op (φ.app ⊤ v) = c • e := by
       rw [← Scheme.Modules.Hom.app_presheaf_map, ← ha', Scheme.Modules.Hom.comp_app,
         ConcreteCategory.comp_apply, Scheme.Modules.tensorHom_app_tmulSection]
       simp only [Scheme.Modules.Hom.id_app, ConcreteCategory.id_apply]
@@ -110,7 +110,7 @@ theorem exists_affine_section_neighbourhood_of_finite
     apply hy
     change (TopCat.Presheaf.germ N.val.presheaf ⊤ y trivial) (φ.app ⊤ v) ∈ _
     rw [← TopCat.Presheaf.germ_res_apply N.val.presheaf
-      (homOfLE (le_top : U.1 ≤ ⊤)) y hyU]
+      (homOfLE (le_top : U.val ≤ ⊤)) y hyU]
     erw [hres]
     rw [PresheafOfModules.germ_smul (R := Y.presheaf) N.val]
     exact Submodule.smul_mem_smul hcgerm (Submodule.mem_top)

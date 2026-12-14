@@ -225,7 +225,7 @@ theorem derivedDirectImage_truncated_cohomology_coproduct
     apply TopCat.Sheaf.isIso_iff_isIso_basis hB
     intro U
     have : IsIso ((SheafOfModules.evaluation (moduleRings Y.toRingedSpace)
-        (op (U : Y.Opens))).map c) := hlocal U U.2
+        (op (U : Y.Opens))).map c) := hlocal U U.property
     exact inferInstanceAs (IsIso ((forget₂ (ModuleCat _) AddCommGrpCat).map
       ((SheafOfModules.evaluation (moduleRings Y.toRingedSpace)
         (op (U : Y.Opens))).map c)))

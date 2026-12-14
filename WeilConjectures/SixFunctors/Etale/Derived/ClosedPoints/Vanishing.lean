@@ -68,19 +68,19 @@ theorem isZero_homology_rightDerivedGlobalSections_of_isZero_upperStar {X : Sche
   have := Fintype.ofFinite ι
   have : HasFiniteBiproducts (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
     HasFiniteBiproducts.of_hasFiniteProducts
-  have (x : ι) : IsClosedImmersion (X.fromSpecResidueField x.1) :=
-    isClosed_singleton_iff_isClosedImmersion.1 (hcl x.1 x.2)
+  have (x : ι) : IsClosedImmersion (X.fromSpecResidueField x.val) :=
+    isClosed_singleton_iff_isClosedImmersion.1 (hcl x.val x.property)
   let G' (x : ι) : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ) :=
-    (X.fromSpecResidueField x.1)_*[ModuleCat.{u + 1} Λ].obj
-      ((X.fromSpecResidueField x.1)^*[ModuleCat.{u + 1} Λ].obj G)
+    (X.fromSpecResidueField x.val)_*[ModuleCat.{u + 1} Λ].obj
+      ((X.fromSpecResidueField x.val)^*[ModuleCat.{u + 1} Λ].obj G)
   have hφ := isIso_biproductLift_unit_of_isZero_upperStar Λ U hcl G hG
   let Φ := _root_.DerivedCategory.singleFunctor (Sheaf X.smallEtaleTopology
     (ModuleCat.{u + 1} Λ)) 0 ⋙ rightDerivedGlobalSections (ModuleCat.{u + 1} Λ) X ⋙
       _root_.DerivedCategory.homologyFunctor (ModuleCat.{u + 1} Λ) q
   have hz (x : ι) : IsZero (Φ.obj (G' x)) := by
-    have := hsep x.1 x.2
-    exact isZero_homology_rightDerivedGlobalSections_lowerStar Λ (k := X.residueField x.1)
-      (X.fromSpecResidueField x.1) _ hq
+    have := hsep x.val x.property
+    exact isZero_homology_rightDerivedGlobalSections_lowerStar Λ (k := X.residueField x.val)
+      (X.fromSpecResidueField x.val) _ hq
   have : IsZero (Φ.obj (⨁ G')) := by
     rw [IsZero.iff_id_eq_zero, ← Φ.map_id, ← IsBilimit.total (biproduct.isBilimit G'),
       Φ.map_sum]

@@ -107,15 +107,20 @@ omit [NeZero (ringChar Λ)] in
 private lemma constantComplexIsoSingleFunctorExtendScalarsInt_eq (Z : Scheme.{u})
     [HasInvertibleExponent Λ Z] :
     constantComplexIsoSingleFunctorExtendScalarsInt Z Λ =
+      let e' : (DerivedCategory.singleFunctor (Sheaf Z.smallEtaleTopology (ModuleCat.{u + 1} Λ))
+          0).obj ((toInvertibleExponentBase (Λ := Λ) Z)^*[ModuleCat.{u + 1} Λ].obj
+            ((extendScalars Λ (invertibleExponentBase.{u} Λ)).obj
+              (invertibleExponentBase.{u} Λ).constantSheafInt)) ≅
+          (DerivedCategory.singleFunctor _ 0).obj ((extendScalars Λ Z).obj Z.constantSheafInt) :=
+        (DerivedCategory.singleFunctor _ 0).mapIso
+          (upperStarExtendScalarsConstantSheafIntIso Λ (toInvertibleExponentBase (Λ := Λ) Z))
       (leftDerivedUpperStarConstantComplexIso Λ (toInvertibleExponentBase (Λ := Λ) Z)).symm ≪≫
         L((toInvertibleExponentBase (Λ := Λ) Z)^*[ModuleCat.{u + 1} Λ]).mapIso
           (constantComplexIsoSingleFunctorExtendScalarsIntOfUnit
             (invertibleExponentBase.{u} Λ) Λ) ≪≫
         (singleFunctorCompLeftDerivedUpperStarIso _ (toInvertibleExponentBase (Λ := Λ) Z)).app
           ((extendScalars Λ (invertibleExponentBase.{u} Λ)).obj
-            (invertibleExponentBase.{u} Λ).constantSheafInt) ≪≫
-        (DerivedCategory.singleFunctor _ 0).mapIso
-          (upperStarExtendScalarsConstantSheafIntIso Λ (toInvertibleExponentBase (Λ := Λ) Z)) :=
+            (invertibleExponentBase.{u} Λ).constantSheafInt) ≪≫ e' :=
   rfl
 
 omit [NeZero (ringChar Λ)] in

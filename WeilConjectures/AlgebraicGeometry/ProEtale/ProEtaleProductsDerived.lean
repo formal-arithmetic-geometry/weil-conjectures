@@ -102,7 +102,7 @@ theorem products_derived
           QuasiIso (Limits.Pi.map f)) := by
   -- Exact products supply both homology preservation and the product quasi-isomorphism.
   let := products_exact X R I
-  let := SheafOfModules.isGrothendieckAbelianOfUniverses (topology X) R
+  let := SheafOfModules.isGrothendieckAbelianOfUniverses.{_, _, _, 0} (topology X) R
   -- The general preservation instance uses products of K-injective resolutions.
   refine ⟨⟨isLimitOfPreserves DerivedCategory.Q (limit.isLimit _)⟩, ?_, ?_⟩
   · intro p

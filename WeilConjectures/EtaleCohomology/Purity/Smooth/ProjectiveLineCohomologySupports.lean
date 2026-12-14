@@ -107,8 +107,7 @@ theorem exists_isIso_supportedClassMap_restrictSupportedClass :
     have h := (bijective_leftDerivedUpperStar_map_supportedRestrictionMap_comp Λ e i i' g hg
       N).comp (bijective_comp_left_of_isIso
         ((rightDerivedLowerShriekBaseChangeMap Λ hg).app (constantComplex Λ Z)))
-    convert h using 1
-    funext f
+    refine (congrArg Function.Bijective (funext fun f ↦ ?_)).mpr h
     simp [v]
   refine ⟨supportedTranspose Λ i' v, ?_, ?_⟩
   · have hΘ : u' ≫ (R(i')_![ModuleCat.{u + 1} Λ]).map (supportedTranspose Λ i' v) = v :=

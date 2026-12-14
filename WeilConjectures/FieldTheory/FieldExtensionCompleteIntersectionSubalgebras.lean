@@ -95,7 +95,7 @@ theorem exists_completeIntersection_subalgebra
   let A := MvPolynomial (Fin n) k ⧸ Ideal.ofList f
   let : IsDomain A := hdom
   let E' : Finset L := E.attach.image fun z ↦
-    ⟨z.1, IntermediateField.subset_adjoin k (E : Set K) z.2⟩
+    ⟨z.val, IntermediateField.subset_adjoin k (E : Set K) z.property⟩
   obtain ⟨g, hg, hE⟩ := exists_common_denominator ι.toRingHom hι E' hfrac
   obtain ⟨q, hq, hqreg, ⟨e⟩⟩ :=
     RingTheory.Sequence.exists_localizationAway_presentation k n f hf g hg

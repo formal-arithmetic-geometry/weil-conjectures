@@ -20,8 +20,8 @@ namespace AlgebraicGeometry.Etale
 
 variable (A : Type (u + 1)) [CommRing A] [Finite A]
 
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 omit [Finite A] in
 private theorem proper_forget_eq {Y Z : Scheme.{u}} (q : Y ⟶ Z) [IsProper q] :

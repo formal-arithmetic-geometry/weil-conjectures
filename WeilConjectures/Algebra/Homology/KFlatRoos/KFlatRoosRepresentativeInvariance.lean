@@ -340,7 +340,7 @@ theorem augmentation_comm (P : CochainComplex (Modules R) ℤ) (i : ℤ) :
 /-- The actual augmentation p to ((p tensor 1)_n,0). -/
 def augmentation (P : CochainComplex (Modules R) ℤ) : P ⟶ roos B ι P :=
   CochainComplex.ofHom (fun i => biprod.lift ((unitProduct B ι P).f i) 0)
-    (augmentation_comm B ι P)
+    (fun i => (augmentation_comm B ι P i).symm)
 
 /-- The product of a tensor B_n over all levels. -/
 def productMap {P P' : CochainComplex (Modules R) ℤ} (a : P ⟶ P') :
@@ -385,7 +385,7 @@ def roosMap {P P' : CochainComplex (Modules R) ℤ} (a : P ⟶ P') :
     roos B ι P ⟶ roos B ι P' :=
   CochainComplex.ofHom
     (fun i => biprod.map ((productMap B ι a).f i) ((productMap B ι a).f (i - 1)))
-    (roosMap_comm B ι a)
+    (fun i => (roosMap_comm B ι a i).symm)
 
 omit [EssentiallySmall.{r} C] [HasCountableProducts (Modules R)] in
 private theorem augmentation_naturality {P P' : CochainComplex (Modules R) ℤ}

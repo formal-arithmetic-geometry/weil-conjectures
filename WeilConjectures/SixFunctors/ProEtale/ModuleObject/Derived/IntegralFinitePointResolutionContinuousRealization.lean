@@ -63,7 +63,7 @@ private def resolutionModMap
 private def resolutionSectionsEquiv
     (ell : ℕ) [Fact ell.Prime] (E : PadicAlgCl.FiniteIntermediateField ell)
     (P : Profinite.{u}) (r : ℕ) :
-    ULift.{u + 1} C(P, Fin r → PadicAlgCl.integers ell E.1) ≃+
+    ULift.{u + 1} C(P, Fin r → PadicAlgCl.integers ell E.val) ≃+
       LiftedPointSections0 ell E P r where
   toFun b := ULift.up ⟨fun x i ↦ ULift.up (b.down x i),
     continuous_pi fun i ↦ continuous_uliftUp.comp
@@ -200,14 +200,15 @@ private def resolutionFreeIso (O : Type) [CommRing O]
 
 /-- Shortcut instance: on v4.35 the default search for this instance times out. -/
 local instance (ell : ℕ) [Fact ell.Prime] (E : PadicAlgCl.FiniteIntermediateField ell) :
-    ContinuousSMul (PadicAlgCl.integers ell E.1) (PadicAlgCl.integers ell E.1) :=
+    ContinuousSMul (PadicAlgCl.integers ell E.val) (PadicAlgCl.integers ell E.val) :=
   ContinuousMul.to_continuousSMul
 
 /-- Shortcut instance: on v4.35 the default search for this instance times out. -/
 local instance (ell : ℕ) [Fact ell.Prime] (E : PadicAlgCl.FiniteIntermediateField ell) :
-    ContinuousSMul (PadicAlgCl.integers ell E.1) (ULift.{u + 1} (PadicAlgCl.integers ell E.1)) :=
+    ContinuousSMul (PadicAlgCl.integers ell E.val) (ULift.{u + 1} (PadicAlgCl.integers ell
+        E.val)) :=
   ContinuousSMul.induced
-    (ULift.moduleEquiv : ULift.{u + 1} (PadicAlgCl.integers ell E.1) ≃ₗ[_] _)
+    (ULift.moduleEquiv : ULift.{u + 1} (PadicAlgCl.integers ell E.val) ≃ₗ[_] _)
 
 -- Exactness under a change of coordinates is independent of the concrete section types.
 private lemma resolution_conjugate_exact
@@ -242,29 +243,29 @@ private lemma resolution_conjugate_zero
 theorem integralFinitePointResolution_continuous_realization
     (ell : ℕ) [Fact ell.Prime] (E : PadicAlgCl.FiniteIntermediateField ell)
     (A : Type u) [CommRing A] [Finite A]
-    (a : (⟨Profinite.padicIntegersRingObj ell E.1⟩ : ScalarSixRing.{u}) ⟶
+    (a : (⟨Profinite.padicIntegersRingObj ell E.val⟩ : ScalarSixRing.{u}) ⟶
       ⟨cartesianFinitePointRing A⟩)
-    (φ : PadicAlgCl.integers ell E.1 →+* A)
+    (φ : PadicAlgCl.integers ell E.val →+* A)
     (_hφ : @Continuous _ _ inferInstance ⊥ φ)
     (hsection : ∀ (P : Profinite.{u})
-      (s : ULift.{u + 1} C(P, PadicAlgCl.integers ell E.1)) (x : P),
+      (s : ULift.{u + 1} C(P, PadicAlgCl.integers ell E.val)) (x : P),
       ((a.hom.hom.hom.app (op P)) s).down x = φ (s.down x)) :
     letI : TopologicalSpace A := ⊥
     letI : DiscreteTopology A := discreteTopology_bot A
     letI : IsTopologicalRing A := inferInstance
-    letI : Module (PadicAlgCl.integers ell E.1) A := Module.compHom A φ
-    let φ' : PadicAlgCl.integers ell E.1 →+* ULift.{u + 1} A :=
+    letI : Module (PadicAlgCl.integers ell E.val) A := Module.compHom A φ
+    let φ' : PadicAlgCl.integers ell E.val →+* ULift.{u + 1} A :=
       ULift.ringEquiv.symm.toRingHom.comp φ
-    letI : Module (PadicAlgCl.integers ell E.1) (ULift.{u + 1} A) :=
+    letI : Module (PadicAlgCl.integers ell E.val) (ULift.{u + 1} A) :=
       Module.compHom (ULift.{u + 1} A) φ'
     ∀ (r : ℕ)
-      (f : ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.1)
-        (Fin r → ULift.{u + 1} (PadicAlgCl.integers ell E.1)) ⟶
-        ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.1)
-          (Fin r → ULift.{u + 1} (PadicAlgCl.integers ell E.1)))
-      (g : ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.1)
-        (Fin r → ULift.{u + 1} (PadicAlgCl.integers ell E.1)) ⟶
-        ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.1) (ULift.{u + 1} A)),
+      (f : ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.val)
+        (Fin r → ULift.{u + 1} (PadicAlgCl.integers ell E.val)) ⟶
+        ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.val)
+          (Fin r → ULift.{u + 1} (PadicAlgCl.integers ell E.val)))
+      (g : ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.val)
+        (Fin r → ULift.{u + 1} (PadicAlgCl.integers ell E.val)) ⟶
+        ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.val) (ULift.{u + 1} A)),
       Function.Injective f.hom → Function.Exact f.hom g.hom →
         Function.Surjective g.hom →
       (∃ (F : ∀ P : Profinite.{u},
@@ -283,38 +284,38 @@ theorem integralFinitePointResolution_continuous_realization
         (∀ {P Q : Profinite.{u}} (q : C(Q, P))
           (b : LiftedPointSections0 ell E P r),
           (G Q (ULift.up (b.down.comp q))).down = (G P b).down.comp q) ∧
-        (∀ (P : Profinite.{u}) (c : C(P, PadicAlgCl.integers ell E.1))
+        (∀ (P : Profinite.{u}) (c : C(P, PadicAlgCl.integers ell E.val))
           (b : LiftedPointSections0 ell E P r) (s : P),
           (F P (ULift.up (c • b.down))).down s = c s • (F P b).down s) ∧
-        (∀ (P : Profinite.{u}) (c : C(P, PadicAlgCl.integers ell E.1))
+        (∀ (P : Profinite.{u}) (c : C(P, PadicAlgCl.integers ell E.val))
           (b : LiftedPointSections0 ell E P r) (s : P),
           (G P (ULift.up (c • b.down))).down s = c s • (G P b).down s) ∧
         (∀ P, Function.Injective (F P)) ∧
         (∀ P, Function.Exact (F P) (G P)) ∧
         (∀ P, Function.Surjective (G P))) →
       ∃ (P : ShortComplex (IntegralFiniteScalar.PointModules
-          (⟨Profinite.padicIntegersRingObj ell E.1⟩ : ScalarSixRing.{u}))),
+          (⟨Profinite.padicIntegersRingObj ell E.val⟩ : ScalarSixRing.{u}))),
         P.ShortExact ∧
         Nonempty (P.X₁ ≅ biproduct
-          (fun _ : Fin r ↦ Mod.regular (Profinite.padicIntegersRingObj ell E.1))) ∧
+          (fun _ : Fin r ↦ Mod.regular (Profinite.padicIntegersRingObj ell E.val))) ∧
         Nonempty (P.X₂ ≅ biproduct
-          (fun _ : Fin r ↦ Mod.regular (Profinite.padicIntegersRingObj ell E.1))) ∧
+          (fun _ : Fin r ↦ Mod.regular (Profinite.padicIntegersRingObj ell E.val))) ∧
         Nonempty (P.X₃ ≅ (Mod.comap a.hom.hom).obj
           (Mod.regular (cartesianFinitePointRing A))) := by
   classical
   let : TopologicalSpace A := ⊥
   let : DiscreteTopology A := discreteTopology_bot A
   let : IsTopologicalRing A := inferInstance
-  let : Module (PadicAlgCl.integers ell E.1) A := Module.compHom A φ
-  let φ' : PadicAlgCl.integers ell E.1 →+* ULift.{u + 1} A :=
+  let : Module (PadicAlgCl.integers ell E.val) A := Module.compHom A φ
+  let φ' : PadicAlgCl.integers ell E.val →+* ULift.{u + 1} A :=
     ULift.ringEquiv.symm.toRingHom.comp φ
-  let : Module (PadicAlgCl.integers ell E.1) (ULift.{u + 1} A) :=
+  let : Module (PadicAlgCl.integers ell E.val) (ULift.{u + 1} A) :=
     Module.compHom (ULift.{u + 1} A) φ'
   dsimp only
   intro r f g _hf _hex _hg hFG
   obtain ⟨F, G, hF, hG, _hFn, _hGn, hFs, hGs, hFi, hEx, hGu⟩ := hFG
-  let O := PadicAlgCl.integers ell E.1
-  let R := Profinite.padicIntegersCondensedRing.{u} ell E.1
+  let O := PadicAlgCl.integers ell E.val
+  let R := Profinite.padicIntegersCondensedRing.{u} ell E.val
   let S := Profinite.continuousMapRingSheaf.{u} (Fin r → O)
   let T := Profinite.continuousCoefficientRingSheaf A
   let M := resolutionFree.{u} O r
@@ -378,7 +379,7 @@ theorem integralFinitePointResolution_continuous_realization
   let C := ShortComplex.mk FM GM hzero
   have hC : C.ShortExact := by
     let U := Mod.forget (D := Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
-      (Profinite.padicIntegersRingObj ell E.1)
+      (Profinite.padicIntegersRingObj ell E.val)
     let V := sheafToPresheaf (coherentTopology Profinite.{u}) Ab.{u + 1}
     let B := (C.map U).map V
     have hB (P : Profinite.{u}ᵒᵖ) :
@@ -394,7 +395,7 @@ theorem integralFinitePointResolution_continuous_realization
         ((AddCommGrpCat.mono_iff_injective _).2 hi)
         ((AddCommGrpCat.epi_iff_surjective _).2 hu)
     exact (Mod.shortExact_of_sectionwise (coherentTopology Profinite.{u})
-      (Profinite.padicIntegersRingObj ell E.1) C (fun P ↦ hB (op P))).2.2
+      (Profinite.padicIntegersRingObj ell E.val) C (fun P ↦ hB (op P))).2.2
   exact ⟨C, hC, ⟨resolutionFreeIso O r⟩, ⟨resolutionFreeIso O r⟩, ⟨Iso.refl _⟩⟩
 
 end AlgebraicGeometry.ProEtale.CondensedRing

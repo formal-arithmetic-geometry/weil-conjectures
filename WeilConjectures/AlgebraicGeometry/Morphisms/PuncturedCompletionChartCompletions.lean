@@ -24,6 +24,98 @@ universe u
 open CategoryTheory CategoryTheory.Limits
 namespace AlgebraicGeometry.Scheme.CompletionGluingData
 
+/-- The localized completed sections on a basic open, with their completed scalar action. -/
+private theorem exists_completed_localization_equiv
+    {A : Type u} [CommRing A] [IsLocalRing A] {E : Scheme.{u}} [IsAffine E]
+    (s : E ⟶ Spec (.of (AdicCompletion (IsLocalRing.maximalIdeal A) A))) (f : A) :
+    let C := AdicCompletion (IsLocalRing.maximalIdeal A) A
+    let φ := algebraMap A C
+    let W := s ⁻¹ᵁ PrimeSpectrum.basicOpen (φ f)
+    let aE := ((ΓSpecIso (.of C)).inv ≫ s.appTop ≫
+      E.presheaf.map (homOfLE (le_top : W ≤ ⊤)).op).hom
+    let _ : Module C Γ(E, W) := Module.compHom _ aE
+    ∃ e : FormalGlueing.localize f (FormalGlueing.restrict φ (completedSectionModule s)) ≃ₗ[A]
+        FormalGlueing.restrict φ (ModuleCat.of C Γ(E, W)),
+      (∀ m, @Eq Γ(E, W) (e (LocalizedModule.mk m 1))
+        ((E.presheaf.map (homOfLE (le_top : W ≤ ⊤)).op).hom (show Γ(E, ⊤) from m))) ∧
+      ∀ (z : C) x,
+        @Eq Γ(E, W) (e ((FormalGlueing.localizedSModule φ f (completedSectionModule s)).smul z x))
+          (@HMul.hMul Γ(E, W) Γ(E, W) Γ(E, W) _ (aE z) (e x)) := by
+  intro C φ W aE _
+  let : Algebra A C := φ.toAlgebra
+  let χ : C →+* Γ(E, ⊤) := ((ΓSpecIso (.of C)).inv ≫ s.appTop).hom
+  let ρ : Γ(E, ⊤) →+* Γ(E, W) := (E.presheaf.map (homOfLE le_top).op).hom
+  let : Algebra A Γ(E, ⊤) := (χ.comp φ).toAlgebra
+  let : Algebra Γ(E, ⊤) Γ(E, W) := ρ.toAlgebra
+  let : Algebra A Γ(E, W) := (aE.comp φ).toAlgebra
+  have : IsScalarTower A Γ(E, ⊤) Γ(E, W) :=
+    IsScalarTower.of_algebraMap_eq' (show aE.comp φ = ρ.comp (χ.comp φ) from rfl)
+  have hopen : W = E.basicOpen (χ (φ f)) := by
+    change _ = E.basicOpen (s.appTop ((ΓSpecIso (.of C)).inv (φ f)))
+    rw [← Scheme.preimage_basicOpen_top, basicOpen_eq_of_affine]
+  let : IsLocalization.Away (χ (φ f)) Γ(E, W) :=
+    (isAffineOpen_top E).isLocalization_of_eq_basicOpen (χ (φ f)) (homOfLE le_top) hopen
+  have : IsLocalization (Algebra.algebraMapSubmonoid Γ(E, ⊤)
+      (Submonoid.powers f)) Γ(E, W) := by
+    rw [Algebra.algebraMapSubmonoid_powers]
+    exact inferInstanceAs (IsLocalization.Away (χ (φ f)) Γ(E, W))
+  let e₀ : FormalGlueing.restrict φ (completedSectionModule s) ≃ₗ[A] Γ(E, ⊤) :=
+    { toFun := fun m ↦ m
+      invFun := fun m ↦ m
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl }
+  let r := (IsScalarTower.toAlgHom A Γ(E, ⊤) Γ(E, W)).toLinearMap.comp e₀.toLinearMap
+  have : IsLocalizedModule (Submonoid.powers f) r :=
+    IsLocalizedModule.of_linearEquiv_right _ _ e₀
+  let e := IsLocalizedModule.linearEquiv (Submonoid.powers f)
+    (LocalizedModule.mkLinearMap (Submonoid.powers f)
+      (FormalGlueing.restrict φ (completedSectionModule s))) r
+  have he (z : C) x :
+      e ((FormalGlueing.localizedSModule φ f (completedSectionModule s)).smul z x) =
+        aE z * e x := by
+    let M := FormalGlueing.restrict φ (completedSectionModule s)
+    let a : M →ₗ[A] M :=
+      { toFun := fun m ↦ (show M from χ z * (show Γ(E, ⊤) from m))
+        map_add' := fun m n ↦ mul_add (χ z) (show Γ(E, ⊤) from m) (show Γ(E, ⊤) from n)
+        map_smul' := fun r m ↦ by
+          change χ z * (χ (φ r) * (show Γ(E, ⊤) from m)) =
+            χ (φ r) * (χ z * (show Γ(E, ⊤) from m))
+          exact mul_left_comm _ _ _ }
+    let b : Γ(E, W) →ₗ[A] Γ(E, W) :=
+      { toFun := fun n ↦ aE z * n
+        map_add' := mul_add (aE z)
+        map_smul' := fun r n ↦ by
+          change aE z * ((aE (φ r)) * n) = aE (φ r) * (aE z * n)
+          exact mul_left_comm _ _ _ }
+    have hh : e.toLinearMap.comp (FormalGlueing.localMap f a) = b.comp e.toLinearMap := by
+      apply IsLocalizedModule.ext (Submonoid.powers f)
+        (LocalizedModule.mkLinearMap _ M) (IsLocalizedModule.map_units r)
+      ext m
+      simp only [LinearMap.comp_apply, LocalizedModule.mkLinearMap_apply]
+      rw [show FormalGlueing.localMap f a (LocalizedModule.mk m 1) =
+        LocalizedModule.mk (a m) 1 from IsLocalizedModule.map_LocalizedModules _ a m 1]
+      change e (LocalizedModule.mk (a m) 1) = b (e (LocalizedModule.mk m 1))
+      rw [show e (LocalizedModule.mk (a m) 1) = r (a m) from
+        IsLocalizedModule.linearEquiv_apply (Submonoid.powers f) _ r (a m)]
+      rw [show e (LocalizedModule.mk m 1) = r m from
+        IsLocalizedModule.linearEquiv_apply (Submonoid.powers f) _ r m]
+      change ρ (χ z * (show Γ(E, ⊤) from m)) = aE z * ρ (show Γ(E, ⊤) from m)
+      rw [map_mul]
+      rfl
+    have haction : (FormalGlueing.localizedSModule φ f (completedSectionModule s)).smul z x =
+        FormalGlueing.localMap f a x := by
+      induction x using LocalizedModule.induction_on with
+      | _ m t =>
+        rw [(FormalGlueing.exists_localized_s_module φ f (completedSectionModule s)).choose_spec]
+        change LocalizedModule.mk (a m) t = FormalGlueing.localMap f a (LocalizedModule.mk m t)
+        exact (IsLocalizedModule.map_LocalizedModules _ a m t).symm
+    rw [haction]
+    exact LinearMap.congr_fun hh x
+  refine ⟨{ e.toAddEquiv with map_smul' := e.map_smul }, fun m ↦ ?_, he⟩
+  exact IsLocalizedModule.linearEquiv_apply (Submonoid.powers f) _ r m
+
 /- Construct both maps on a single chart before choosing the finite family. -/
 private theorem exists_chart_completed_localization
     {A : Type u} [CommRing A] [IsLocalRing A]
@@ -153,35 +245,7 @@ private theorem exists_chart_completed_localization
         intro c x
         change F (aE c * x) = aO c * F x
         rw [map_mul, hF] }
-  let χ : C →+* Γ(E, ⊤) := ((ΓSpecIso (.of C)).inv ≫ s.appTop).hom
-  let ρ : Γ(E, ⊤) →+* Γ(E, W) := (E.presheaf.map (homOfLE le_top).op).hom
-  let : Algebra A Γ(E, ⊤) := (χ.comp φ).toAlgebra
-  let : Algebra Γ(E, ⊤) Γ(E, W) := ρ.toAlgebra
-  let : Algebra A Γ(E, W) := (aE.comp φ).toAlgebra
-  have : IsScalarTower A Γ(E, ⊤) Γ(E, W) :=
-    IsScalarTower.of_algebraMap_eq' (show aE.comp φ = ρ.comp (χ.comp φ) from rfl)
-  have hopen : W = E.basicOpen (χ (φ f)) := by
-    change _ = E.basicOpen (s.appTop ((ΓSpecIso (.of C)).inv (φ f)))
-    rw [← Scheme.preimage_basicOpen_top, basicOpen_eq_of_affine]
-  let : IsLocalization.Away (χ (φ f)) Γ(E, W) :=
-    (isAffineOpen_top E).isLocalization_of_eq_basicOpen (χ (φ f)) (homOfLE le_top) hopen
-  have : IsLocalization (Algebra.algebraMapSubmonoid Γ(E, ⊤)
-      (Submonoid.powers f)) Γ(E, W) := by
-    rw [Algebra.algebraMapSubmonoid_powers]
-    exact inferInstanceAs (IsLocalization.Away (χ (φ f)) Γ(E, W))
-  let e₀ : FormalGlueing.restrict φ (completedSectionModule s) ≃ₗ[A] Γ(E, ⊤) :=
-    { toFun := fun m ↦ m
-      invFun := fun m ↦ m
-      left_inv := fun _ ↦ rfl
-      right_inv := fun _ ↦ rfl
-      map_add' := fun _ _ ↦ rfl
-      map_smul' := fun _ _ ↦ rfl }
-  let r := (IsScalarTower.toAlgHom A Γ(E, ⊤) Γ(E, W)).toLinearMap.comp e₀.toLinearMap
-  have : IsLocalizedModule (Submonoid.powers f) r :=
-    IsLocalizedModule.of_linearEquiv_right _ _ e₀
-  let e := IsLocalizedModule.linearEquiv (Submonoid.powers f)
-    (LocalizedModule.mkLinearMap (Submonoid.powers f)
-      (FormalGlueing.restrict φ (completedSectionModule s))) r
+  obtain ⟨e, he₁, he⟩ := exists_completed_localization_equiv s f
   let K := FL.trans d.symm
   let KA : FormalGlueing.restrict φ (ModuleCat.of C Γ(E, W)) ≃ₗ[A]
       FormalGlueing.restrict φ (FormalGlueing.extend φ
@@ -189,60 +253,15 @@ private theorem exists_chart_completed_localization
     { __ := K.toAddEquiv
       map_smul' := fun a x ↦ K.map_smul (φ a) x }
   let alpha := e.trans KA
-  -- Check the completed scalar action on localization generators by extensionality.
-  have he (z : C) x :
-      e ((FormalGlueing.localizedSModule φ f (completedSectionModule s)).smul z x) =
-        aE z * e x := by
-    let M := FormalGlueing.restrict φ (completedSectionModule s)
-    let a : M →ₗ[A] M :=
-      { toFun := fun m ↦ (show M from χ z * (show Γ(E, ⊤) from m))
-        map_add' := fun m n ↦ mul_add (χ z) (show Γ(E, ⊤) from m) (show Γ(E, ⊤) from n)
-        map_smul' := fun r m ↦ by
-          change χ z * (χ (φ r) * (show Γ(E, ⊤) from m)) =
-            χ (φ r) * (χ z * (show Γ(E, ⊤) from m))
-          exact mul_left_comm _ _ _ }
-    let b : Γ(E, W) →ₗ[A] Γ(E, W) :=
-      { toFun := fun n ↦ aE z * n
-        map_add' := mul_add (aE z)
-        map_smul' := fun r n ↦ by
-          change aE z * ((aE (φ r)) * n) = aE (φ r) * (aE z * n)
-          exact mul_left_comm _ _ _ }
-    have hh : e.toLinearMap.comp (FormalGlueing.localMap f a) = b.comp e.toLinearMap := by
-      apply IsLocalizedModule.ext (Submonoid.powers f)
-        (LocalizedModule.mkLinearMap _ M) (IsLocalizedModule.map_units r)
-      ext m
-      simp only [LinearMap.comp_apply, LocalizedModule.mkLinearMap_apply]
-      rw [show FormalGlueing.localMap f a (LocalizedModule.mk m 1) =
-        LocalizedModule.mk (a m) 1 from IsLocalizedModule.map_LocalizedModules _ a m 1]
-      change e (LocalizedModule.mk (a m) 1) = b (e (LocalizedModule.mk m 1))
-      rw [show e (LocalizedModule.mk (a m) 1) = r (a m) from
-        IsLocalizedModule.linearEquiv_apply (Submonoid.powers f) _ r (a m)]
-      rw [show e (LocalizedModule.mk m 1) = r m from
-        IsLocalizedModule.linearEquiv_apply (Submonoid.powers f) _ r m]
-      change ρ (χ z * (show Γ(E, ⊤) from m)) = aE z * ρ (show Γ(E, ⊤) from m)
-      rw [map_mul]
-      rfl
-    have haction : (FormalGlueing.localizedSModule φ f (completedSectionModule s)).smul z x =
-        FormalGlueing.localMap f a x := by
-      induction x using LocalizedModule.induction_on with
-      | _ m t =>
-        rw [(FormalGlueing.exists_localized_s_module φ f (completedSectionModule s)).choose_spec]
-        change LocalizedModule.mk (a m) t = FormalGlueing.localMap f a (LocalizedModule.mk m t)
-        exact (IsLocalizedModule.map_LocalizedModules _ a m t).symm
-    rw [haction]
-    exact LinearMap.congr_fun hh x
   refine ⟨alpha, d.toAddEquiv, ?_, ?_, ?_, ?_⟩
   · intro z x
     change K (e ((FormalGlueing.localizedSModule φ f (completedSectionModule s)).smul z x)) =
       z • K (e x)
-    rw [he]
-    exact K.map_smul z (e x)
+    exact (congrArg K (he z x)).trans (K.map_smul z (e x))
   · intro m
     change d (K (e (LocalizedModule.mk m 1))) = _
     simp only [K, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply]
-    rw [show e (LocalizedModule.mk m 1) = r m from
-      IsLocalizedModule.linearEquiv_apply (Submonoid.powers f) _ r m]
-    change F (ρ m) = _
+    rw [he₁]
     change ((E.presheaf.map (homOfLE (le_top : W ≤ ⊤)).op ≫
       D.toCompleted.app W ≫ O.presheaf.map (eqToHom hPV).op).hom
         (show Γ(E, ⊤) from m)) = _

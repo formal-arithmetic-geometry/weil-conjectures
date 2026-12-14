@@ -69,7 +69,7 @@ private theorem relative_extension_of_flat_biprod
       (∃ b : ℤ, ∀ i : ℤ, b < i → IsZero (F.X i)) ∧
       (∀ i : ℤ, P (F.X i)) ∧ QuasiIso g ∧ t ≫ g = f := by
   -- Realize the triangle directly: the cone coordinates of r determine the twisted sum.
-  let a (i : ℤ) := r.f i ≫ (mappingCone.fst f).1.v i (i + 1) rfl
+  let a (i : ℤ) := r.f i ≫ (mappingCone.fst f).val.v i (i + 1) rfl
   let b (i : ℤ) := r.f i ≫ (mappingCone.snd f).v i i (add_zero i)
   have ha (i : ℤ) :
       a i ≫ E.d (i + 1) (i + 1 + 1) + Q.d i (i + 1) ≫ a (i + 1) = 0 := by
@@ -114,17 +114,17 @@ private theorem relative_extension_of_flat_biprod
   -- Cone(g) and Cone(r) have the same three summands, in different orders.
   · let e (i : ℤ) : (mappingCone g).X i ≅ (mappingCone r).X i :=
       { hom :=
-          ((mappingCone.fst g).1.v i (i + 1) rfl ≫ biprod.snd) ≫
+          ((mappingCone.fst g).val.v i (i + 1) rfl ≫ biprod.snd) ≫
               (mappingCone.inl r).v (i + 1) i (by omega) +
-            (((mappingCone.fst g).1.v i (i + 1) rfl ≫ biprod.fst) ≫
+            (((mappingCone.fst g).val.v i (i + 1) rfl ≫ biprod.fst) ≫
                 (mappingCone.inl f).v (i + 1) i (by omega) +
               (mappingCone.snd g).v i i (add_zero i) ≫ (mappingCone.inr f).f i) ≫
                 (mappingCone.inr r).f i
         inv :=
           biprod.lift
               ((mappingCone.snd r).v i i (add_zero i) ≫
-                (mappingCone.fst f).1.v i (i + 1) rfl)
-              ((mappingCone.fst r).1.v i (i + 1) rfl) ≫
+                (mappingCone.fst f).val.v i (i + 1) rfl)
+              ((mappingCone.fst r).val.v i (i + 1) rfl) ≫
                 (mappingCone.inl g).v (i + 1) i (by omega) +
             ((mappingCone.snd r).v i i (add_zero i) ≫
               (mappingCone.snd f).v i i (add_zero i)) ≫ (mappingCone.inr g).f i
@@ -152,12 +152,12 @@ private theorem relative_extension_of_flat_biprod
               · simp [F, Category.assoc, Preadditive.add_comp, Preadditive.comp_add]
               · apply mappingCone.ext_to f i (i + 1) rfl
                 all_goals simp [F, Category.assoc, Preadditive.add_comp, Preadditive.comp_add] }
-    have he₁ (i : ℤ) : (e i).hom ≫ (mappingCone.fst r).1.v i (i + 1) rfl =
-        (mappingCone.fst g).1.v i (i + 1) rfl ≫ biprod.snd := by
+    have he₁ (i : ℤ) : (e i).hom ≫ (mappingCone.fst r).val.v i (i + 1) rfl =
+        (mappingCone.fst g).val.v i (i + 1) rfl ≫ biprod.snd := by
       simp [e, Category.assoc, Preadditive.add_comp]
     have he₂ (i : ℤ) : (e i).hom ≫ (mappingCone.snd r).v i i (add_zero i) ≫
-        (mappingCone.fst f).1.v i (i + 1) rfl =
-          (mappingCone.fst g).1.v i (i + 1) rfl ≫ biprod.fst := by
+        (mappingCone.fst f).val.v i (i + 1) rfl =
+          (mappingCone.fst g).val.v i (i + 1) rfl ≫ biprod.fst := by
       simp [e, Category.assoc, Preadditive.add_comp]
     have he₃ (i : ℤ) : (e i).hom ≫ (mappingCone.snd r).v i i (add_zero i) ≫
         (mappingCone.snd f).v i i (add_zero i) =
@@ -165,14 +165,14 @@ private theorem relative_extension_of_flat_biprod
       simp [e, Category.assoc, Preadditive.add_comp]
     have he₁' (i : ℤ) {Z : B}
         (k : Q.X (i + 1) ⟶ Z) :
-        (e i).hom ≫ (mappingCone.fst r).1.v i (i + 1) rfl ≫ k =
-          (mappingCone.fst g).1.v i (i + 1) rfl ≫ biprod.snd ≫ k := by
+        (e i).hom ≫ (mappingCone.fst r).val.v i (i + 1) rfl ≫ k =
+          (mappingCone.fst g).val.v i (i + 1) rfl ≫ biprod.snd ≫ k := by
       rw [← Category.assoc, he₁, Category.assoc]
     have he₂' (i : ℤ) {Z : B}
         (k : E.X (i + 1) ⟶ Z) :
         (e i).hom ≫ (mappingCone.snd r).v i i (add_zero i) ≫
-          (mappingCone.fst f).1.v i (i + 1) rfl ≫ k =
-            (mappingCone.fst g).1.v i (i + 1) rfl ≫ biprod.fst ≫ k := by
+          (mappingCone.fst f).val.v i (i + 1) rfl ≫ k =
+            (mappingCone.fst g).val.v i (i + 1) rfl ≫ biprod.fst ≫ k := by
       simp only [← Category.assoc, he₂]
     have he₃' (i : ℤ) {Z : B}
         (k : H.X i ⟶ Z) :

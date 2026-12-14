@@ -60,7 +60,7 @@ theorem module_extensionByZero_stalk_maps (X : RingedSpace.{u}) :
               ((Opens.isOpenEmbedding W).isOpenMap.functor.obj V) x ⟨⟨x, hx⟩, hV, rfl⟩
               (((Classical.choice (open_restriction_adjunction_exact X W).2.2.2.2).unit.app
                 G).val.app
-                (op (Over.mk (homOfLE (Set.image_subset_iff.2 (fun y _ => y.2))))) s)) ∧
+                (op (Over.mk (homOfLE (Set.image_subset_iff.2 (fun y _ => y.property))))) s)) ∧
     (∀ F : SheafOfModules.{u} (moduleRings X),
       IsIso ((Classical.choice (open_restriction_adjunction_exact X ⊤).2.2.2.2).counit.app F) ∧
       ∃ iota : (∀ (W W' : Opens X), W ≤ W' →

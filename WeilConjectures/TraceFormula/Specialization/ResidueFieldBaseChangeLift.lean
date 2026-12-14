@@ -86,17 +86,17 @@ theorem isIso_map_baseChangeMap_app_padicAlgCl_of_residueField [CompactSpace X]
     [QuasiSeparatedSpace Z] [QuasiCompact p] [QuasiSeparated p] [QuasiCompact p']
     [QuasiSeparated p'] (sq : CommSq g' p' p g) (i : Z ⟶ Y')
     (K₀ : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) (n : ℤ) [K₀.IsGE n]
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) (n : ℤ) [K₀.IsGE n]
     (hK₀ : derivedCompleteIntegers ℓ E X K₀)
-    (h : IsIso ((L((i)^*⟦Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1)⟧)).map
+    (h : IsIso ((L((i)^*⟦Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val)⟧)).map
       ((Adjunction.exchangeRight (derivedUpperStarLowerStarAdjunction
-          (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1)) p)
+          (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val)) p)
         (derivedUpperStarLowerStarAdjunction
-          (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1)) p')
+          (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val)) p')
         (pullbackSquareComparison
-          (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1)) sq)).app
+          (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val)) sq)).app
         ((Mod.extendScalars (coefficientMap
-          (Profinite.padicIntegersRingObjToResidueField ℓ E.1) X)).leftDerivedFunctor.obj K₀)))) :
+          (Profinite.padicIntegersRingObjToResidueField ℓ E.val) X)).leftDerivedFunctor.obj K₀)))) :
     IsIso ((L((i)^*⟦Profinite.padicAlgClRingObj ℓ⟧)).map ((Adjunction.exchangeRight
       (derivedUpperStarLowerStarAdjunction (Profinite.padicAlgClRingObj ℓ) p)
       (derivedUpperStarLowerStarAdjunction (Profinite.padicAlgClRingObj ℓ) p')

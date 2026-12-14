@@ -180,7 +180,7 @@ theorem WeilComplex.isIso_freeComparison_rightDerivedLowerShriek
   · -- `ī_!(For K[n])` is bounded below, so it has a bounded below injective resolution `I`
     obtain ⟨a, ha⟩ := ((ProEtale.adicOpenImmersionLowerShriek l iBar).bounded_mapDerivedCategory_obj
       (ObjectProperty.le_shift (P := DerivedCategory.TStructure.t.bounded) n _
-        ((IsoAlgebra.forget _).bounded_mapDerivedCategory_obj K.2.1))).1
+        ((IsoAlgebra.forget _).bounded_mapDerivedCategory_obj K.property.1))).1
     obtain ⟨T, _, ⟨e⟩⟩ := DerivedCategory.exists_iso_Q_obj_of_isGE (hX := ha) _ a
     obtain ⟨I, ι, _, _, _⟩ :=
       CochainComplex.Plus.modelCategoryQuillen.exists_quasiIso_injective T a

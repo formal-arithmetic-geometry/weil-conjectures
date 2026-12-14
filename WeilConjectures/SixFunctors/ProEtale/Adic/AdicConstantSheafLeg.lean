@@ -35,18 +35,18 @@ variable (X : Scheme.{u}) (l : ℕ) [Fact l.Prime]
 
 /-- The inclusion `E_X ⟶ ℚ̄_ℓ,X` on sections: `f ↦ (x ↦ f x)`. -/
 lemma padicSubfieldSheafToPadicAlgClSheaf_comp_iso_hom_app (E : FiniteIntermediateField l)
-    (U : X.ProEtᵒᵖ) (f : ((padicSubfieldSheaf X l E.1).obj.obj U)) :
-    letI := normedFieldOfAlgebra l E.1
-    ((padicSubfieldSheafToPadicAlgClSheaf X l E.1 ≫
-      (padicAlgClSheafIsoAdicConstantSheaf X l).hom).hom.app U f).down.1 =
-        (⟨algebraMap E.1 (PadicAlgCl l), continuous_algebraMap_padicAlgCl_of_algebra l E.1⟩ :
-          C(E.1, PadicAlgCl l)).comp f.down := by
-  let := normedFieldOfAlgebra l E.1
+    (U : X.ProEtᵒᵖ) (f : ((padicSubfieldSheaf X l E.val).obj.obj U)) :
+    letI := normedFieldOfAlgebra l E.val
+    ((padicSubfieldSheafToPadicAlgClSheaf X l E.val ≫
+      (padicAlgClSheafIsoAdicConstantSheaf X l).hom).hom.app U f).down.val =
+        (⟨algebraMap E.val (PadicAlgCl l), continuous_algebraMap_padicAlgCl_of_algebra l E.val⟩ :
+          C(E.val, PadicAlgCl l)).comp f.down := by
+  let := normedFieldOfAlgebra l E.val
   let P := Functor.whiskerRight (continuousMapRingPresheafToPadicAlgCl X l
-    (algebraMap E.1 (PadicAlgCl l)) (continuous_algebraMap_padicAlgCl_of_algebra l E.1)
-    ⟨_, finiteDimensional_fieldRange_toAlgHom l E.1, fun t ↦ ⟨t, rfl⟩⟩)
+    (algebraMap E.val (PadicAlgCl l)) (continuous_algebraMap_padicAlgCl_of_algebra l E.val)
+    ⟨_, finiteDimensional_fieldRange_toAlgHom l E.val, fun t ↦ ⟨t, rfl⟩⟩)
       (forget₂ RingCat.{u + 1} Ab.{u + 1}) ≫ padicAlgClPresheafToAdicConstantSheaf X l
-  have key : padicSubfieldSheafToPadicAlgClSheaf X l E.1 ≫
+  have key : padicSubfieldSheafToPadicAlgClSheaf X l E.val ≫
       (padicAlgClSheafIsoAdicConstantSheaf X l).hom = ⟨P⟩ := by
     simp only [padicSubfieldSheafToPadicAlgClSheaf, continuousMapRingSheafToPadicAlgClSheaf,
       Sheaf.sheafComposeToSheafify, padicAlgClSheafIsoAdicConstantSheaf, asIso_hom,
@@ -55,7 +55,7 @@ lemma padicSubfieldSheafToPadicAlgClSheaf_comp_iso_hom_app (E : FiniteIntermedia
     rw [Iso.inv_comp_eq]
     exact ((sheafificationAdjunction (Scheme.ProEt.topology X) Ab.{u + 1}).counit.naturality
       (⟨P⟩ : (sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj
-          (padicSubfieldSheaf X l E.1) ⟶
+          (padicSubfieldSheaf X l E.val) ⟶
         (sheafCompose (Scheme.ProEt.topology X) (forget₂ (WeilCoefficients.{u} l) Ab.{u + 1})).obj
           (adicConstantSheaf l X)))
   rw [key]
@@ -63,47 +63,47 @@ lemma padicSubfieldSheafToPadicAlgClSheaf_comp_iso_hom_app (E : FiniteIntermedia
 
 /-- The map `ℓ⁻ⁿ : 𝒪_{E,X} ⟶ ℚ̄_ℓ,X` on sections: `f ↦ ℓ⁻ⁿ f`. -/
 lemma adicConstantSheafLeg_hom_app (E : FiniteIntermediateField l) (n : ℕ) (U : X.ProEtᵒᵖ)
-    (f : (padicIntegersSheaf X l E.1).obj.obj U) (x : U.unop.left) :
-    ((adicConstantSheafLeg X l E n).hom.app U f).down.1 x =
-      ((l : PadicAlgCl l) ^ n)⁻¹ * algebraMap (integers l E.1) (PadicAlgCl l) (f.down x) := by
+    (f : (padicIntegersSheaf X l E.val).obj.obj U) (x : U.unop.left) :
+    ((adicConstantSheafLeg X l E n).hom.app U f).down.val x =
+      ((l : PadicAlgCl l) ^ n)⁻¹ * algebraMap (integers l E.val) (PadicAlgCl l) (f.down x) := by
   have := padicSubfieldSheafToPadicAlgClSheaf_comp_iso_hom_app X l E U
-    ((padicSubfieldSheafCocone X l E.1).ι.app n |>.hom.app U f)
+    ((padicSubfieldSheafCocone X l E.val).ι.app n |>.hom.app U f)
   have h2 := congrArg (fun g ↦ g x) this
   refine h2.trans ?_
-  change algebraMap E.1 (PadicAlgCl l) (((l : E.1) ^ n)⁻¹ * (f.down x : E.1)) = _
+  change algebraMap E.val (PadicAlgCl l) (((l : E.val) ^ n)⁻¹ * (f.down x : E.val)) = _
   rw [map_mul, map_inv₀, map_pow, map_natCast]
   rfl
 
-variable {X l} {E F : FiniteIntermediateField l} (h : E.1 ≤ F.1)
+variable {X l} {E F : FiniteIntermediateField l} (h : E.val ≤ F.val)
 
 variable (X) in
 /-- Multiplication by `o ∈ 𝒪_F`, `𝒪_{E,X} ⟶ 𝒪_{F,X}`, `f ↦ o f`, for `E ⊆ F`. -/
-noncomputable def padicIntegersSheafMulOfLE (o : integers l F.1) :
-    (sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf X l E.1) ⟶
-      (sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf X l F.1) :=
-  letI := normedFieldOfAlgebra l F.1
-  have := isTopologicalRing_integers l F.1
+noncomputable def padicIntegersSheafMulOfLE (o : integers l F.val) :
+    (sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf X l E.val) ⟶
+      (sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf X l F.val) :=
+  letI := normedFieldOfAlgebra l F.val
+  have := isTopologicalRing_integers l F.val
   (sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).map (padicIntegersSheafMapOfLE X l h) ≫
-    continuousMapAbSheafMul X (integers l F.1) o
+    continuousMapAbSheafMul X (integers l F.val) o
 
-lemma padicIntegersSheafMulOfLE_hom_app (o : integers l F.1) (U : X.ProEtᵒᵖ)
-    (f : (padicIntegersSheaf X l E.1).obj.obj U) (x : U.unop.left) :
+lemma padicIntegersSheafMulOfLE_hom_app (o : integers l F.val) (U : X.ProEtᵒᵖ)
+    (f : (padicIntegersSheaf X l E.val).obj.obj U) (x : U.unop.left) :
     ((padicIntegersSheafMulOfLE X h o).hom.app U f).down x =
       o * integersInclusion l h (f.down x) :=
   rfl
 
 /-- `ℓ⁻ⁿ (o f) = (ℓ⁻ⁿ o) f`: the map `ℓ⁻ⁿ : 𝒪_{F,X} ⟶ ℚ̄_ℓ,X` after multiplication by `o ∈ 𝒪_F`
 is the inclusion `𝒪_{E,X} ⟶ ℚ̄_ℓ,X` followed by the multiplication by the scalar `ℓ⁻ⁿ o`. -/
-lemma padicIntegersSheafMulOfLE_comp_adicConstantSheafLeg (o : integers l F.1) (n : ℕ) :
+lemma padicIntegersSheafMulOfLE_comp_adicConstantSheafLeg (o : integers l F.val) (n : ℕ) :
     padicIntegersSheafMulOfLE X h o ≫ adicConstantSheafLeg X l F n =
       adicConstantSheafLeg X l E 0 ≫ (weilCoefficientsForgetAb l X).map
         ((weilSmulNatTrans l X (ULift.up (((l : PadicAlgCl l) ^ n)⁻¹ *
-          algebraMap (integers l F.1) (PadicAlgCl l) o))).app (adicConstantSheaf l X)) := by
+          algebraMap (integers l F.val) (PadicAlgCl l) o))).app (adicConstantSheaf l X)) := by
   ext U f
   refine ULift.ext (Subtype.ext (ContinuousMap.ext fun x ↦ ?_))
-  change ((adicConstantSheafLeg X l F n).hom.app U _).down.1 x =
-    (((l : PadicAlgCl l) ^ n)⁻¹ * algebraMap (integers l F.1) (PadicAlgCl l) o) *
-      ((adicConstantSheafLeg X l E 0).hom.app U f).down.1 x
+  change ((adicConstantSheafLeg X l F n).hom.app U _).down.val x =
+    (((l : PadicAlgCl l) ^ n)⁻¹ * algebraMap (integers l F.val) (PadicAlgCl l) o) *
+      ((adicConstantSheafLeg X l E 0).hom.app U f).down.val x
   rw [adicConstantSheafLeg_hom_app, adicConstantSheafLeg_hom_app, pow_zero, inv_one, one_mul,
     mul_assoc]
   congr 1

@@ -119,7 +119,7 @@ lemma ker_algebraMap_localization_eq_of_isField {R : Type u} [CommRing R]
   refine le_antisymm (fun x hx ↦ ?_) (fun x hx ↦ ?_)
   · obtain ⟨s, hs⟩ := (IsLocalization.map_eq_zero_iff p.primeCompl _ x).mp hx
     have hmem : ↑s * x ∈ p := by rw [hs]; exact p.zero_mem
-    exact (‹p.IsPrime›.mem_or_mem hmem).resolve_left s.2
+    exact (‹p.IsPrime›.mem_or_mem hmem).resolve_left s.property
   · have h0 : Ideal.map (algebraMap R (Localization.AtPrime p)) p = ⊥ := by
       rw [Localization.AtPrime.map_eq_maximalIdeal]
       exact IsLocalRing.isField_iff_maximalIdeal_eq.mp hf

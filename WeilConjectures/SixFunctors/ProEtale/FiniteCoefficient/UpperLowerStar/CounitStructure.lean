@@ -53,7 +53,8 @@ lemma upperStarFactor_hom_app_eq {P Y Z : Scheme.{u}} {a : P ⟶ Y} {b : P ⟶ Z
     (e : b ≫ c = a) (M : Sheaf (Scheme.ProEt.topology Y) A) :
     (upperStarFactor A e).hom.app M =
       (upperStarCongr A e.symm).hom.app M ≫ (upperStarComp A b c).hom.app M := by
-  rw [upperStarFactor, Iso.trans_hom, NatTrans.comp_app]
+  rw [show upperStarFactor A e = upperStarCongr A e.symm ≪≫ upperStarComp A b c from rfl]
+  exact NatTrans.comp_app (upperStarCongr A e.symm).hom (upperStarComp A b c).hom M
 
 /-- The counit of `j^* ⊣ j_*` is compatible with structure maps `ψ : (e_U⁻¹)_* M ⟶ M` and the
 induced structure map on `j_* M`, in terms of composition and congruence isomorphisms. -/

@@ -147,8 +147,14 @@ theorem commShift_leftDerivedFunctorCounit_of_adjunction (adj : E ⊣ U) :
         Qh.map ((adj.mapHomotopyCategory (.up ℤ)).unit.app X) at h
     have h' : b.unit.app _ ≫ U.mapDerivedCategory.map
         (E.leftDerivedFunctorCounit.app X) = t.app X := by
-      apply (cancel_mono (U.mapDerivedCategoryFactorsh.hom.app (H.obj X))).1
-      simpa [t, H, V, Category.assoc] using h
+      have ht : t.app X = Qh.map ((adj.mapHomotopyCategory (.up ℤ)).unit.app X) ≫
+          U.mapDerivedCategoryFactorsh.inv.app (H.obj X) := by
+        simp only [t, NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app,
+          Functor.associator_hom_app, Functor.associator_inv_app, Functor.leftUnitor_inv_app,
+          Category.id_comp]
+        erw [Category.id_comp, Category.comp_id]
+      rw [ht, ← h, Category.assoc, Category.assoc, Iso.hom_inv_id_app]
+      erw [Category.comp_id]
     rw [h']
     have hcapp : c.app X = (b.homEquiv _ _).symm (t.app X) := by
       simp only [c, NatTrans.comp_app, Functor.whiskerRight_app,
@@ -208,7 +214,12 @@ theorem commShift_of_tensorLeft_fac_models (X : HomotopyCategory C (.up ℤ))
   have := isIso_tensorLeftCounit (G.obj X) hFX
   have fac : whiskerLeft Qh τ ≫ c₁ = c₂ ≫ δ₀ := by
     ext M
-    simpa [c₁, c₂, δ₀] using hτ M
+    have h := hτ M
+    simp only [c₁, c₂, δ₀, NatTrans.comp_app, Functor.whiskerLeft_app,
+      Functor.whiskerRight_app, Functor.associator_hom_app, Functor.associator_inv_app,
+      Category.id_comp, Category.comp_id] at h ⊢
+    rw [Category.assoc]
+    exact h
   have := commShift_tensorLeftCounit X hX
   have := commShift_tensorLeftCounit (G.obj X) hFX
   have : NatTrans.CommShift c₁ ℤ := by dsimp only [c₁]; infer_instance
@@ -261,7 +272,12 @@ theorem commShift_of_tensorRight_fac_models (X : HomotopyCategory C (.up ℤ))
   have := isIso_tensorRightCounit (G.obj X) hFX
   have fac : whiskerLeft Qh τ ≫ c₁ = c₂ ≫ δ₀ := by
     ext M
-    simpa [c₁, c₂, δ₀] using hτ M
+    have h := hτ M
+    simp only [c₁, c₂, δ₀, NatTrans.comp_app, Functor.whiskerLeft_app,
+      Functor.whiskerRight_app, Functor.associator_hom_app, Functor.associator_inv_app,
+      Category.id_comp, Category.comp_id] at h ⊢
+    rw [Category.assoc]
+    exact h
   have := commShift_tensorRightCounit X hX
   have := commShift_tensorRightCounit (G.obj X) hFX
   have : NatTrans.CommShift c₁ ℤ := by dsimp only [c₁]; infer_instance

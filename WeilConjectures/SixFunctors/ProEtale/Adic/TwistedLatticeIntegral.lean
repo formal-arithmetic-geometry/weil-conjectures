@@ -142,17 +142,17 @@ lemma mulVec_intCoe_single {N : ℕ} (B : Matrix (Fin N) (Fin N) ℚ_[l]) (i j :
 `L = g ℤ_ℓᴺ`, `L' = g' ℤ_ℓᴺ` in coordinates, then `g⁻¹ R(A) g'` maps `ℤ_ℓᴺ` into itself. -/
 lemma exists_mulVec_intCoe_eq (A : GL (Fin n) E) {L L' : CompactOpenLattice E n}
     (hA : L = A • L') {g g' : GL (Fin (latticeRank E n)) ℚ_[l]}
-    (hg : ∀ x, x ∈ L.1 ↔ ∃ y : Fin (latticeRank E n) → ℤ_[l], latticeCoords E n x =
+    (hg : ∀ x, x ∈ L.val ↔ ∃ y : Fin (latticeRank E n) → ℤ_[l], latticeCoords E n x =
       (g : 𝕄 ℚ_[l]) *ᵥ CompactOpenLattice.intCoe _ y)
-    (hg' : ∀ x, x ∈ L'.1 ↔ ∃ y : Fin (latticeRank E n) → ℤ_[l], latticeCoords E n x =
+    (hg' : ∀ x, x ∈ L'.val ↔ ∃ y : Fin (latticeRank E n) → ℤ_[l], latticeCoords E n x =
       (g' : 𝕄 ℚ_[l]) *ᵥ CompactOpenLattice.intCoe _ y)
     (y : Fin (latticeRank E n) → ℤ_[l]) :
     ∃ y' : Fin (latticeRank E n) → ℤ_[l], (((g⁻¹ : GL _ ℚ_[l]) : 𝕄 ℚ_[l]) *
       restrictScalarsMatrix (A : Matrix (Fin n) (Fin n) E) * (g' : 𝕄 ℚ_[l])) *ᵥ
         CompactOpenLattice.intCoe _ y = CompactOpenLattice.intCoe _ y' := by
   set x' := (latticeCoords E n).symm ((g' : 𝕄 ℚ_[l]) *ᵥ CompactOpenLattice.intCoe _ y)
-  have hx' : x' ∈ L'.1 := (hg' x').2 ⟨y, LinearEquiv.apply_symm_apply _ _⟩
-  have hAx : (A : Matrix (Fin n) (Fin n) E) *ᵥ x' ∈ L.1 := by
+  have hx' : x' ∈ L'.val := (hg' x').2 ⟨y, LinearEquiv.apply_symm_apply _ _⟩
+  have hAx : (A : Matrix (Fin n) (Fin n) E) *ᵥ x' ∈ L.val := by
     rw [hA, CompactOpenLattice.smul_def, CompactOpenLattice.coe_map]
     exact ⟨x', hx', rfl⟩
   obtain ⟨y', hy'⟩ := (hg _).1 hAx

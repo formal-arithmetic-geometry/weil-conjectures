@@ -68,7 +68,7 @@ theorem isFractionRing_evaluation_of_eq_genericPoint {X : Scheme.{u}} [IsIntegra
     RingEquiv.ofBijective (X.residue (genericPoint X)).hom
       ⟨RingHom.injective (R := X.functionField) _, X.residue_surjective (genericPoint X)⟩
   let ea : X.functionField ≃ₐ[Γ(X, U)] X.residueField (genericPoint X) :=
-    { er with commutes' _ := rfl }
+    .ofCommutes er fun _ ↦ rfl
   exact IsFractionRing.of_algEquiv ea
 
 namespace Scheme.Hom

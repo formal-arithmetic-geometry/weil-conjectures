@@ -47,13 +47,13 @@ noncomputable def puncturedSpectrumIsoOfIsLocalization [IsLocalRing R] {f : R}
   have h : puncturedSpectrum R = PrimeSpectrum.basicOpen (R := CommRingCat.of R) f := by
     ext x
     change x ≠ closedPoint R ↔ f ∉ x.asIdeal
-    rw [hf x.asIdeal x.2, ne_eq, ne_eq, not_iff_not]
+    rw [hf x.asIdeal x.isPrime, ne_eq, ne_eq, not_iff_not]
     exact ⟨fun h ↦ h ▸ rfl, fun h ↦ PrimeSpectrum.ext h⟩
   let ψ : Localization.Away f ≃ₐ[R] ∀ p, FractionRing (branch R p) :=
     (IsLocalization.algEquiv (Submonoid.powers f) (Localization.Away f)
       (branchFractionRing R)).trans
       (AlgEquiv.piCongrRight fun p ↦ ((IsLocalization.algEquiv (nonZeroDivisors (branch R p))
-        (FractionRing (R ⧸ p.1)) (FractionRing (branch R p))).restrictScalars R))
+        (FractionRing (R ⧸ p.val)) (FractionRing (branch R p))).restrictScalars R))
   (Spec (CommRingCat.of R)).isoOfEq h ≪≫ basicOpenIsoSpecAway (R := CommRingCat.of R) f ≪≫
     (Scheme.Spec.mapIso ψ.toRingEquiv.toCommRingCatIso.op).symm ≪≫
     (asIso (sigmaSpec (branchFractionField R))).symm
@@ -81,7 +81,7 @@ valuation ring with the residue field of `R`, and `Spec R ∖ {𝔪}` is isomorp
 `∐ₐ Spec Frac(B(R)ₐ)`, compatibly with the maps to `Spec R`. -/
 theorem puncturedSpectrum_branches (hR : IsExcellentRing R) [HenselianLocalRing R]
     [IsReduced R] [IsAlgClosed (ResidueField R)] (hdim : ringKrullDim R = 1) :
-    (∀ p : minimalPrimes R, Module.Finite (R ⧸ p.1) (branch R p) ∧
+    (∀ p : minimalPrimes R, Module.Finite (R ⧸ p.val) (branch R p) ∧
       IsExcellentRing (branch R p) ∧
       IsDiscreteValuationRing (branch R p) ∧ HenselianLocalRing (branch R p) ∧
       (letI := isLocalRing_branch p;

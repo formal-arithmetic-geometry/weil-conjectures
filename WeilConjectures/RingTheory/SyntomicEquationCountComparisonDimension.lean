@@ -103,7 +103,7 @@ private theorem comparison_fibre_dimension
       Topology.IsEmbedding.subtypeVal
   let W : Set X := {z | u ∉ z.val.asIdeal}
   have hW : IsOpen W :=
-    (PrimeSpectrum.basicOpen u).isOpen.preimage continuous_subtype_val
+    (PrimeSpectrum.basicOpen u).isOpen.preimage continuous_subtypeVal
   have hkill : ∀ a, π a = 0 → ∃ m, u ^ m * a = 0 :=
     (IsLocalization.Away.map_injective_iff (Localization.Away (π u)) π.toRingHom u).mp
       hbij.injective

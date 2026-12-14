@@ -30,24 +30,24 @@ namespace AlgebraicGeometry
 on every finite free source, with arbitrary coefficients (Stacks, Tags 01HV, 0BQZ). -/
 theorem affine_hom_comparison_isIso_of_finite_free
     {Y : Scheme.{u}} (U : Y.affineOpens)
-    (T : ModuleCat.{u} Γ(Y, U.1) ⥤ U.1.toScheme.Modules)
+    (T : ModuleCat.{u} Γ(Y, U.val) ⥤ U.val.toScheme.Modules)
     (hT : T.Additive)
-    (c : ∀ (M N : ModuleCat.{u} Γ(Y, U.1)),
-      T.obj (ModuleCat.of Γ(Y, U.1) (M ⟶ N)) ⟶
-        SheafOfModules.homObj (R := U.1.toScheme.toRingedSpace.sheaf)
+    (c : ∀ (M N : ModuleCat.{u} Γ(Y, U.val)),
+      T.obj (ModuleCat.of Γ(Y, U.val) (M ⟶ N)) ⟶
+        SheafOfModules.homObj (R := U.val.toScheme.toRingedSpace.sheaf)
           (T.obj M) (T.obj N))
-    (hpre : ∀ (M M' N : ModuleCat.{u} Γ(Y, U.1)) (f : M' ⟶ M),
-      c M N ≫ SheafOfModules.homObjMap (R := U.1.toScheme.toRingedSpace.sheaf)
+    (hpre : ∀ (M M' N : ModuleCat.{u} Γ(Y, U.val)) (f : M' ⟶ M),
+      c M N ≫ SheafOfModules.homObjMap (R := U.val.toScheme.toRingedSpace.sheaf)
         (T.map f) (𝟙 (T.obj N)) =
-      T.map (ModuleCat.ofHom (Linear.leftComp Γ(Y, U.1) N f)) ≫ c M' N)
-    (hunit : ∀ N : ModuleCat.{u} Γ(Y, U.1),
-      IsIso (c (ModuleCat.of Γ(Y, U.1) Γ(Y, U.1)) N))
-    (M N : ModuleCat.{u} Γ(Y, U.1))
-    [Module.Free Γ(Y, U.1) M] [Module.Finite Γ(Y, U.1) M] : IsIso (c M N) := by
+      T.map (ModuleCat.ofHom (Linear.leftComp Γ(Y, U.val) N f)) ≫ c M' N)
+    (hunit : ∀ N : ModuleCat.{u} Γ(Y, U.val),
+      IsIso (c (ModuleCat.of Γ(Y, U.val) Γ(Y, U.val)) N))
+    (M N : ModuleCat.{u} Γ(Y, U.val))
+    [Module.Free Γ(Y, U.val) M] [Module.Finite Γ(Y, U.val) M] : IsIso (c M N) := by
   classical
   have := hT
   have := hunit N
-  let A := Γ(Y, U.1)
+  let A := Γ(Y, U.val)
   let B := ModuleCat.of A A
   let b := Module.Free.chooseBasis A M
   have := Fintype.ofFinite (Module.Free.ChooseBasisIndex A M)
@@ -63,7 +63,7 @@ theorem affine_hom_comparison_isIso_of_finite_free
   let L {P Q : ModuleCat.{u} A} (f : P ⟶ Q) :=
     T.map (ModuleCat.ofHom (Linear.leftComp A N f))
   let H {P Q : ModuleCat.{u} A} (f : P ⟶ Q) :=
-    SheafOfModules.homObjMap (R := U.1.toScheme.toRingedSpace.sheaf)
+    SheafOfModules.homObjMap (R := U.val.toScheme.toRingedSpace.sheaf)
       (T.map f) (𝟙 (T.obj N))
   have hLcomp {P Q S : ModuleCat.{u} A} (f : P ⟶ Q) (g : Q ⟶ S) :
       L g ≫ L f = L (f ≫ g) := by
@@ -83,7 +83,7 @@ theorem affine_hom_comparison_isIso_of_finite_free
       simpa [ModuleCat.comp_apply, map_sum] using congrArg h hm
     rw [heq, T.map_id]
   have hHsplit : ∑ i, H (proj i ≫ inc i) = 𝟙 _ := by
-    let G := (SheafOfModules.homFunctor U.1.toScheme.toRingedSpace.sheaf).flip.obj (T.obj N)
+    let G := (SheafOfModules.homFunctor U.val.toScheme.toRingedSpace.sheaf).flip.obj (T.obj N)
     change ∑ i, G.map (T.map (proj i ≫ inc i)).op = 𝟙 _
     rw [← G.map_sum, ← op_sum, ← T.map_sum, hsplit, T.map_id, op_id, G.map_id]
   have hnat {P Q : ModuleCat.{u} A} (f : P ⟶ Q) :

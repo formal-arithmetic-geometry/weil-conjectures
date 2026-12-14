@@ -65,9 +65,9 @@ theorem toLie_bijective : Function.Bijective (toLie G) := by
   refine ⟨fun v w h ↦ ?_, fun φ ↦ ?_⟩
   · apply Subtype.ext
     apply Over.OverMorphism.ext
-    rw [← pointOfDerivation_infDerivation G v.1, ← pointOfDerivation_infDerivation G w.1]
+    rw [← pointOfDerivation_infDerivation G v.val, ← pointOfDerivation_infDerivation G w.val]
     exact pointOfDerivation_congr G
-      ((ι_comp_left_eq G v.2).trans (ι_comp_left_eq G w.2).symm)
+      ((ι_comp_left_eq G v.property).trans (ι_comp_left_eq G w.property).symm)
       (heq_of_pullbackCongr_inv_comp_homOfDerivation_eq G _ _ _ _ h)
   · obtain ⟨D, hD⟩ := (homOfDerivation_bijective G (unitSection G)).2
       ((Scheme.Modules.pullbackCongr (rfl : unitSection G = unitSection G)).hom.app
@@ -151,30 +151,32 @@ restricted along `e⁻¹V = v⁻¹V`. -/
 theorem derivationOfHom_toLie_d (v : infPoints G) {V : (TopologicalSpace.Opens G.left)ᵒᵖ}
     (a : Γ(G.left, V.unop)) :
     (derivationOfHom G (unitSection G) (toLie G v)).d a =
-      S.presheaf.map (eqToHom (by rw [← ι_comp_left_eq G v.2]; rfl)).op
-        (v.1.left.app V.unop a).snd := by
+      S.presheaf.map (eqToHom (by rw [← ι_comp_left_eq G v.property]; rfl)).op
+        (v.val.left.app V.unop a).snd := by
   rw [toLie, derivationOfHom_pullbackCongr_comp, omegaHom_eq_homOfDerivation,
     derivationOfHom_homOfDerivation]
   rfl
 
 theorem dualNumbersιεOver_comp_mul (v w : infPoints G) :
     Scheme.dualNumbersιεOver S ≫
-      ((Scheme.dualNumbersProjεOver S ≫ v.1) * (Scheme.dualNumbersProjδOver S ≫ w.1)) = v.1 := by
+      ((Scheme.dualNumbersProjεOver S ≫ v.val) * (Scheme.dualNumbersProjδOver S ≫ w.val)) = v.val :=
+          by
   rw [MonObj.comp_mul, Scheme.dualNumbersιεOver_comp_projεOver_assoc,
-    Scheme.dualNumbersιεOver_comp_projδOver_assoc, (mem_infPoints G).1 w.2, MonObj.comp_one,
+    Scheme.dualNumbersιεOver_comp_projδOver_assoc, (mem_infPoints G).1 w.property, MonObj.comp_one,
     mul_one]
 
 theorem dualNumbersιδOver_comp_mul (v w : infPoints G) :
     Scheme.dualNumbersιδOver S ≫
-      ((Scheme.dualNumbersProjεOver S ≫ v.1) * (Scheme.dualNumbersProjδOver S ≫ w.1)) = w.1 := by
+      ((Scheme.dualNumbersProjεOver S ≫ v.val) * (Scheme.dualNumbersProjδOver S ≫ w.val)) = w.val :=
+          by
   rw [MonObj.comp_mul, Scheme.dualNumbersιδOver_comp_projδOver_assoc,
-    Scheme.dualNumbersιδOver_comp_projεOver_assoc, (mem_infPoints G).1 v.2, MonObj.comp_one,
+    Scheme.dualNumbersιδOver_comp_projεOver_assoc, (mem_infPoints G).1 v.property, MonObj.comp_one,
     one_mul]
 
 theorem dualNumbersFoldOver_comp_mul (v w : infPoints G) :
     Scheme.dualNumbersFoldOver S ≫
-      ((Scheme.dualNumbersProjεOver S ≫ v.1) * (Scheme.dualNumbersProjδOver S ≫ w.1)) =
-        (v * w).1 := by
+      ((Scheme.dualNumbersProjεOver S ≫ v.val) * (Scheme.dualNumbersProjδOver S ≫ w.val)) =
+        (v * w).val := by
   rw [MonObj.comp_mul, Scheme.dualNumbersFoldOver_comp_projεOver_assoc,
     Scheme.dualNumbersFoldOver_comp_projδOver_assoc]
   rfl
@@ -240,21 +242,21 @@ theorem epsPart_ιδ_comp (g : S.dualNumbers.dualNumbers ⟶ G.left)
 /-- The `ε`-part of the product of two infinitesimal points is the sum of their `ε`-parts: write
 `v w` as `v_ε w_δ` with `δ` set equal to `ε`. -/
 theorem epsPart_mul (v w : infPoints G) (V : G.left.Opens) (a : Γ(G.left, V)) :
-    epsPart G (v * w).1.left (ι_comp_left_eq G (v * w).2) V a =
-      epsPart G v.1.left (ι_comp_left_eq G v.2) V a +
-        epsPart G w.1.left (ι_comp_left_eq G w.2) V a := by
-  set z := (Scheme.dualNumbersProjεOver S ≫ v.1) * (Scheme.dualNumbersProjδOver S ≫ w.1)
+    epsPart G (v * w).val.left (ι_comp_left_eq G (v * w).property) V a =
+      epsPart G v.val.left (ι_comp_left_eq G v.property) V a +
+        epsPart G w.val.left (ι_comp_left_eq G w.property) V a := by
+  set z := (Scheme.dualNumbersProjεOver S ≫ v.val) * (Scheme.dualNumbersProjδOver S ≫ w.val)
   have hvw := congrArg Over.Hom.left (dualNumbersFoldOver_comp_mul G v w)
   have hv := congrArg Over.Hom.left (dualNumbersιεOver_comp_mul G v w)
   have hw := congrArg Over.Hom.left (dualNumbersιδOver_comp_mul G v w)
   have hz : S.dualNumbersι ≫ S.dualNumbers.dualNumbersι ≫ z.left = unitSection G := by
-    have := ι_comp_left_eq G v.2
+    have := ι_comp_left_eq G v.property
     rwa [← hv] at this
   have h₁ : S.dualNumbersι ≫ S.dualNumbersFold ≫ z.left = unitSection G := by
-    have := ι_comp_left_eq G (v * w).2
+    have := ι_comp_left_eq G (v * w).property
     rwa [← hvw] at this
   have h₂ : S.dualNumbersι ≫ S.dualNumbersι.dualNumbers ≫ z.left = unitSection G := by
-    have := ι_comp_left_eq G w.2
+    have := ι_comp_left_eq G w.property
     rwa [← hw] at this
   rw [epsPart_congr G hvw.symm _ h₁, epsPart_congr G hv.symm _ hz, epsPart_congr G hw.symm _ h₂]
   have e₁ := epsPart_fold_comp G z.left h₁ hz V a

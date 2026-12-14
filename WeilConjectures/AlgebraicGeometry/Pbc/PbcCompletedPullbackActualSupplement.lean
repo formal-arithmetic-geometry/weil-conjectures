@@ -898,8 +898,7 @@ private theorem actualCompletion_quotient (S : Scheme.{u}) :
     have h := ((wfCompletionReflector S d r a ha).2 M N
       ((wfComplete_iff_presentation S d r a ha N).mpr hN)).comp
       (Iso.homCongr (e M).symm (Iso.refl N)).bijective
-    convert h using 1
-    ext f
+    refine (congrArg Function.Bijective (funext fun f ↦ ?_)).mpr h
     change ε.app M ≫ f = wfCompletionUnit S d r a ha M ≫
       ((e M).hom ≫ f ≫ 𝟙 N)
     rw [Category.comp_id, ← Category.assoc, he]
@@ -936,8 +935,8 @@ theorem pbcActualCompletionShift_exists :
     let := s
     have := hs
     have h := (NatTrans.shift_app_comm η n M).symm
-    change η.app (M⟦n⟧) ≫ _ = 𝟙 _ ≫ _ at h
-    simpa only [Category.id_comp] using h
+    rw [Functor.commShiftIso_id_hom_app] at h
+    exact h.trans (Category.id_comp _)
   apply commShift_ext
   intro n
   apply Iso.ext

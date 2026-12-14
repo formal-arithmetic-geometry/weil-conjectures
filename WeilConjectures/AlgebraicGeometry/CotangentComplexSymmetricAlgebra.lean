@@ -191,12 +191,12 @@ theorem cotangentComplex_symmetricAlgebra
       let G := Generators.ofSurjective a hα
       ∃ lam : SymmetricAlgebra A M ⊗[A] K →ₗ[SymmetricAlgebra A M] G.toExtension.Cotangent,
         (∀ (c : SymmetricAlgebra A M) (k : K) (x : G.toExtension.ker),
-          (x.1 : G.toExtension.Ring) = ℓ k →
+          (x.val : G.toExtension.Ring) = ℓ k →
             lam (c ⊗ₜ k) = c • Extension.Cotangent.mk x) ∧
         Function.Surjective lam ∧
         (∀ (c : SymmetricAlgebra A M) (k : K),
           G.toExtension.cotangentComplex (lam (c ⊗ₜ k)) =
-            ∑ j, (c * algebraMap A (SymmetricAlgebra A M) (k.1 j)) •
+            ∑ j, (c * algebraMap A (SymmetricAlgebra A M) (k.val j)) •
               ((1 : SymmetricAlgebra A M) ⊗ₜ[G.toExtension.Ring]
                 KaehlerDifferential.D A G.toExtension.Ring (MvPolynomial.X j) :
                 G.toExtension.CotangentSpace)) ∧
@@ -222,7 +222,7 @@ theorem cotangentComplex_symmetricAlgebra
       change ℓ k ∈ RingHom.ker (MvPolynomial.aeval (R := A)
         (fun j ↦ SymmetricAlgebra.ι A M (π (Pi.single j 1))))
       rw [hker, hℓ]
-      exact Ideal.subset_span ⟨k, k.2, rfl⟩
+      exact Ideal.subset_span ⟨k, k.property, rfl⟩
     let l : K →ₗ[A] G.toExtension.ker :=
       { toFun := fun k ↦ ⟨ℓ k, hmem k⟩
         map_add' := fun x y ↦ Subtype.ext (ℓ.map_add x y)
@@ -246,7 +246,7 @@ theorem cotangentComplex_symmetricAlgebra
         ext z
         constructor
         · rintro ⟨k, rfl⟩
-          exact ⟨k, k.2, (hℓ k).symm⟩
+          exact ⟨k, k.property, (hℓ k).symm⟩
         · rintro ⟨k, hk, rfl⟩
           exact ⟨⟨k, hk⟩, hℓ k⟩
       have ht := Extension.Cotangent.span_eq_top_of_span_eq_ker
@@ -269,7 +269,7 @@ theorem cotangentComplex_symmetricAlgebra
         KaehlerDifferential.D A G.toExtension.Ring (ℓ k)) = _
       change c • ((1 : SymmetricAlgebra A M) ⊗ₜ[MvPolynomial (Fin m) A]
         KaehlerDifferential.D A (MvPolynomial (Fin m) A) (ℓ k)) =
-          ∑ j, (c * algebraMap A (SymmetricAlgebra A M) (k.1 j)) •
+          ∑ j, (c * algebraMap A (SymmetricAlgebra A M) (k.val j)) •
             ((1 : SymmetricAlgebra A M) ⊗ₜ[MvPolynomial (Fin m) A]
               KaehlerDifferential.D A (MvPolynomial (Fin m) A) (MvPolynomial.X j))
       rw [hℓ, map_sum, TensorProduct.tmul_sum, Finset.smul_sum]
@@ -277,7 +277,7 @@ theorem cotangentComplex_symmetricAlgebra
       intro j _
       rw [← MvPolynomial.smul_eq_C_mul, Derivation.map_smul]
       rw [TensorProduct.tmul_smul]
-      rw [← IsScalarTower.algebraMap_smul (SymmetricAlgebra A M) (k.1 j), smul_smul]
+      rw [← IsScalarTower.algebraMap_smul (SymmetricAlgebra A M) (k.val j), smul_smul]
     · exact (LinearMap.range_comp_of_range_eq_top _ (LinearMap.range_eq_top.mpr hsurj)).symm
   · exact cotangentSymmetricDifferentials A M
 

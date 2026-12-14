@@ -63,7 +63,7 @@ theorem finitePresentation_linearLiftSieve_mem [Module.FinitePresentation Λ M]
   have hrel (r : t) : p r = 0 := by
     apply (LinearMap.mem_ker).1
     rw [← ht]
-    exact Submodule.subset_span r.2
+    exact Submodule.subset_span r.property
   have hzero (r : t) : η.app (op V) (q r) = η.app (op V) 0 := by
     have hh := LinearMap.congr_fun hq r
     simpa [hrel r] using hh

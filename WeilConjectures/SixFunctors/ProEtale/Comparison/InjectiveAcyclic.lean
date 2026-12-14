@@ -66,9 +66,7 @@ theorem isZero_rightDerived_globalSectionsFunctor_comparisonUpperStar {W : Schem
   let e : globalSectionsFunctor A W ≅
       Φ ⋙ sheafToPresheaf _ A ⋙ (evaluation _ A).obj (op (AffineProEt.top W)) :=
     Iso.refl _
-  have : Φ.PreservesInjectiveObjects :=
-    Functor.preservesInjectiveObjects_of_adjunction_of_preservesMonomorphisms
-      Φ.asEquivalence.symm.toAdjunction
+  have : Φ.PreservesInjectiveObjects := Functor.preservesInjectiveObjects_of_isEquivalence
   exact h₁.of_iso ((NatIso.rightDerived e (q + 1)).app G ≪≫
     (Functor.rightDerivedCompIsoOfExact Φ _ (q + 1)).app G)
 

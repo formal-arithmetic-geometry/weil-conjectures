@@ -77,8 +77,10 @@ noncomputable def boundedConstructibleOfLisse {H : AdicSheaf l X} (hH : IsAdicLi
 noncomputable def boundedConstructibleOfLisseSMulIso {H : AdicSheaf l X}
     (hH : IsAdicLisseSheaf H) (b : (PadicAlgCl l)ˣ) :
     boundedConstructibleOfLisse hH ≅ boundedConstructibleOfLisse hH :=
-  ObjectProperty.isoMk _ ((_root_.DerivedCategory.singleFunctor _ 0).mapIso
-    ((adicSheafEquivCondensedMod l X).functor.mapIso (WeilCoefficients.smulIso b H)))
+  ObjectProperty.isoMk _ (by
+    dsimp only [boundedConstructibleOfLisse]
+    exact (_root_.DerivedCategory.singleFunctor _ 0).mapIso
+      ((adicSheafEquivCondensedMod l X).functor.mapIso (WeilCoefficients.smulIso b H)))
 
 /-- **The Weil object of a lisse sheaf twisted by a scalar**: a lisse `ℓ`-adic sheaf `H` on `X₀`,
 placed in degree `0`, with the structure automorphism `b ∈ ℚ̄_ℓˣ`, as a Weil object of

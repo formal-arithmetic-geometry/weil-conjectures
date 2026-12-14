@@ -140,11 +140,14 @@ lemma isZero_upperStar_rightDerivedLowerStar {W : Scheme.{u}} (g : W ⟶ X) (j :
     Functor.isZero_rightDerivedFunctor_obj _
       (hM.of_iso ((D((pullback.fst g j)^*[A]).mapIso e ≪≫
         ((pullback.fst g j)^*[A]).mapDerivedCategoryFactors.app I).symm))
+  let e₀ : _root_.DerivedCategory.Q.obj
+        (((j)^*[A].mapHomologicalComplex _).obj (((g)_*[A].mapHomologicalComplex _).obj I)) ≅
+      _root_.DerivedCategory.Q.obj (((pullback.snd g j)_*[A].mapHomologicalComplex _).obj J) :=
+    _root_.DerivedCategory.Q.mapIso ((NatIso.mapHomologicalComplex
+      (asIso (Etale.baseChangeMap A hsq.toCommSq.flip)) _).app I)
   exact hJ.of_iso
     (D((j)^*[A]).mapIso (R((g)_*[A]).mapIso e ≪≫ ((g)_*[A]).rightDerivedFunctorObjQIso I) ≪≫
-      ((j)^*[A]).mapDerivedCategoryFactors.app _ ≪≫
-      _root_.DerivedCategory.Q.mapIso ((NatIso.mapHomologicalComplex
-        (asIso (Etale.baseChangeMap A hsq.toCommSq.flip)) _).app I) ≪≫
+      ((j)^*[A]).mapDerivedCategoryFactors.app _ ≪≫ e₀ ≪≫
       (((pullback.snd g j)_*[A]).rightDerivedFunctorObjQIso J).symm)
 
 /-- **`j^* Ri_!` vanishes** for an open immersion `j` whose range is disjoint from the range of

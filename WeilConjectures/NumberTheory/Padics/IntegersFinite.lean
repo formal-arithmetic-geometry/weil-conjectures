@@ -48,7 +48,7 @@ noncomputable def integersMap : integers l E →+* integers l E' where
   toFun x := ⟨algebraMap E E' x, by
     rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnNorm, norm_algebraMap_algebraMap,
       ← coe_nnNorm, NNReal.coe_le_coe]
-    exact x.2⟩
+    exact x.property⟩
   map_one' := Subtype.ext (map_one _)
   map_mul' x y := Subtype.ext (map_mul _ _ _)
   map_zero' := Subtype.ext (map_zero _)
@@ -119,7 +119,7 @@ theorem finite_integersMap :
     rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnNorm, ← hnorm, norm_mul, hc]
     have hx : ‖(x : E')‖ ≤ 1 := by
       rw [hnorm', ← coe_nnNorm, ← NNReal.coe_one, NNReal.coe_le_coe]
-      exact x.2
+      exact x.property
     calc ((l : ℝ)⁻¹) ^ N * ‖b.coord i x‖ ≤ C⁻¹ * (C * ‖(x : E')‖) :=
           mul_le_mul hN.le (hC i x) (norm_nonneg _) (inv_pos.2 hCpos).le
       _ = ‖(x : E')‖ := by field_simp

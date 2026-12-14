@@ -189,12 +189,12 @@ private def nativeDirectImageMap
        intro W Z a
        ext s
        refine ULift.ext (Subtype.ext (ContinuousMap.ext fun x ↦ ?_))
-       change s.down.1 (a.unop.left (pullback.fst _ g x)) =
-         s.down.1 (pullback.fst _ g (((proEtaleBaseChange g).map a.unop).left x))
+       change s.down.val (a.unop.left (pullback.fst _ g x)) =
+         s.down.val (pullback.fst _ g (((proEtaleBaseChange g).map a.unop).left x))
        have h : ((proEtaleBaseChange g).map a.unop).left ≫ pullback.fst _ g =
            pullback.fst _ g ≫ a.unop.left := pullback.lift_fst _ _ _
        have hx := congrArg (fun f ↦ f.base x) h
-       exact congrArg (fun y ↦ s.down.1 y) hx.symm }⟩
+       exact congrArg (fun y ↦ s.down.val y) hx.symm }⟩
 
 private theorem nativeInverseImageMap_isIso
     [∀ T : Scheme.{u}, IsCommMonObj (abRing l T)]
@@ -238,8 +238,8 @@ theorem native_coefficient_inverse_image
       ∀ (W : V.ProEtᵒᵖ) (s : (ringSheaf l V).obj.obj W)
         (x : ((proEtaleBaseChange g).obj W.unop).left),
         (((proEtaleSheafAdjunction g CommRingCat.{u + 1}).homEquiv _ _
-          c.hom).hom.app W s).down.1 x =
-            s.down.1 ((pullback.fst W.unop.hom g).base x) := by
+          c.hom).hom.app W s).down.val x =
+            s.down.val ((pullback.fst W.unop.hom g).base x) := by
   let f := ((proEtaleSheafAdjunction g CommRingCat.{u + 1}).homEquiv _ _).symm
     (nativeDirectImageMap l g)
   have : IsIso f := nativeInverseImageMap_isIso l g
@@ -247,7 +247,7 @@ theorem native_coefficient_inverse_image
   · intro W s x
     change ((((proEtaleSheafAdjunction g CommRingCat.{u + 1}).homEquiv _ _)
       (((proEtaleSheafAdjunction g CommRingCat.{u + 1}).homEquiv _ _).symm
-        (nativeDirectImageMap l g))).hom.app W s).down.1 x = _
+        (nativeDirectImageMap l g))).hom.app W s).down.val x = _
     rw [Equiv.apply_symm_apply]
     rfl
   · intro c hc

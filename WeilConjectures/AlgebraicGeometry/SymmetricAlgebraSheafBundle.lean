@@ -33,18 +33,18 @@ open Scheme.AffineZariskiSite
 variable {X : Scheme.{u}} (F : X.Modules) [F.IsQuasicoherent]
 
 /-- The section `ι m` of `Sym^• ℰ` over the preimage of an affine open `U`, for `m ∈ Γ(ℰ, U)`. -/
-noncomputable def symCoord (U : X.AffineZariskiSite) (m : Γ(F, U.1)) :
-    Γ(F.symSpec, F.symSpecProj ⁻¹ᵁ U.1) :=
-  (sectionsIso F.coequifibered_toSymPresheaf U).inv (SymmetricAlgebra.ι Γ(X, U.1) Γ(F, U.1) m)
+noncomputable def symCoord (U : X.AffineZariskiSite) (m : Γ(F, U.val)) :
+    Γ(F.symSpec, F.symSpecProj ⁻¹ᵁ U.val) :=
+  (sectionsIso F.coequifibered_toSymPresheaf U).inv (SymmetricAlgebra.ι Γ(X, U.val) Γ(F, U.val) m)
 
 lemma top_le_preimage_fst_symSpecProj (U : X.AffineZariskiSite) :
-    ⊤ ≤ CategoryTheory.Limits.pullback.fst F.symSpecProj U.1.ι ⁻¹ᵁ F.symSpecProj ⁻¹ᵁ U.1 := by
+    ⊤ ≤ CategoryTheory.Limits.pullback.fst F.symSpecProj U.val.ι ⁻¹ᵁ F.symSpecProj ⁻¹ᵁ U.val := by
   rw [← Scheme.Hom.comp_preimage, CategoryTheory.Limits.pullback.condition,
     Scheme.Hom.comp_preimage,
     Scheme.Opens.ι_preimage_self, Scheme.Hom.preimage_top]
 
 lemma fst_appLE_symSpecProj (U : X.AffineZariskiSite) :
-    (CategoryTheory.Limits.pullback.fst F.symSpecProj U.1.ι).appLE _ ⊤
+    (CategoryTheory.Limits.pullback.fst F.symSpecProj U.val.ι).appLE _ ⊤
         (F.top_le_preimage_fst_symSpecProj U) =
       (colimit.ι (relativeGluingData F.coequifibered_toSymPresheaf).functor U).appLE
         _ ⊤ (top_le_preimage_toBase _ U) ≫
@@ -60,9 +60,9 @@ lemma fst_appLE_symSpecProj (U : X.AffineZariskiSite) :
 
 /-- The coordinates of the chart `symSpecChart` over `U` are the sections `ι (b k)`. -/
 lemma symSpecChart_hom_appTop_coord {c : ℕ} (U : X.AffineZariskiSite)
-    (b : Module.Basis (Fin c) Γ(X, U.1) Γ(F, U.1)) (k : Fin c) :
+    (b : Module.Basis (Fin c) Γ(X, U.val) Γ(F, U.val)) (k : Fin c) :
     (F.symSpecChart U b).hom.appTop (AffineSpace.coord _ (ULift.up k)) =
-      (CategoryTheory.Limits.pullback.fst F.symSpecProj U.1.ι).appLE _ ⊤
+      (CategoryTheory.Limits.pullback.fst F.symSpecProj U.val.ι).appLE _ ⊤
         (F.top_le_preimage_fst_symSpecProj U) (F.symCoord U (b k)) := by
   have e1 : ∀ y, (colimit.ι (relativeGluingData F.coequifibered_toSymPresheaf).functor
       U).appLE _ ⊤ (top_le_preimage_toBase _ U)
@@ -77,7 +77,7 @@ lemma symSpecChart_hom_appTop_coord {c : ℕ} (U : X.AffineZariskiSite)
   have hc : (F.symSpecChart U b).hom =
       ((relativeGluingData F.coequifibered_toSymPresheaf).isPullback_natTrans_ι_toBase
           U).flip.isoPullback.inv ≫ Spec.map (F.symChartRingHom U b) ≫
-          (AffineSpace.SpecIso _ _).inv ≫ AffineSpace.map _ U.2.isoSpec.inv := rfl
+          (AffineSpace.SpecIso _ _).inv ≫ AffineSpace.map _ U.property.isoSpec.inv := rfl
   rw [fst_appLE_symSpecProj, CommRingCat.comp_apply, symCoord]
   erw [e1]
   rw [hc,
@@ -99,8 +99,8 @@ lemma symSpecChart_hom_appTop_coord {c : ℕ} (U : X.AffineZariskiSite)
 omit [F.IsQuasicoherent] in
 /-- On an affine open `W ⊆ U` the restrictions of a basis of `Γ(ℰ, U)` generate `Γ(ℰ, W)`. -/
 lemma span_range_restrict_basis [F.IsQuasicoherent] {c : ℕ} (W U : X.affineOpens)
-    (h : W.1 ≤ U.1) (b : Module.Basis (Fin c) Γ(X, U.1) Γ(F, U.1)) :
-    Submodule.span Γ(X, W.1) (Set.range fun l ↦ F.presheaf.map (homOfLE h).op (b l)) = ⊤ := by
+    (h : W.val ≤ U.val) (b : Module.Basis (Fin c) Γ(X, U.val) Γ(F, U.val)) :
+    Submodule.span Γ(X, W.val) (Set.range fun l ↦ F.presheaf.map (homOfLE h).op (b l)) = ⊤ := by
   obtain ⟨c', hc, -, ht⟩ := quasiCoherent_affine_section_baseChange X F W U h
   refine eq_top_iff.2 fun x hx ↦ ?_
   clear hx
@@ -109,7 +109,7 @@ lemma span_range_restrict_basis [F.IsQuasicoherent] {c : ℕ} (W U : X.affineOpe
   | tmul m r =>
     rw [ht m r]
     refine Submodule.smul_mem _ r ?_
-    have hm : m ∈ Submodule.span Γ(X, U.1) (Set.range b) := b.mem_span m
+    have hm : m ∈ Submodule.span Γ(X, U.val) (Set.range b) := b.mem_span m
     induction hm using Submodule.span_induction with
     | mem m hm =>
       obtain ⟨l, rfl⟩ := hm
@@ -119,13 +119,13 @@ lemma span_range_restrict_basis [F.IsQuasicoherent] {c : ℕ} (W U : X.affineOpe
     | smul r' m _ hm => rw [F.map_smul]; exact Submodule.smul_mem _ _ hm
   | add t t' ht ht' => rw [map_add]; exact add_mem ht ht'
 
-lemma symCoord_restrict {U W : X.AffineZariskiSite} (h : W ⟶ U) (hle : W.1 ≤ U.1)
-    (m : Γ(F, U.1)) :
+lemma symCoord_restrict {U W : X.AffineZariskiSite} (h : W ⟶ U) (hle : W.val ≤ U.val)
+    (m : Γ(F, U.val)) :
     F.symSpec.presheaf.map (homOfLE (F.symSpecProj.preimage_mono hle)).op (F.symCoord U m) =
       F.symCoord W (F.presheaf.map (homOfLE hle).op m) := by
   have h0 := congr($(sectionsIso_hom_naturality F.coequifibered_toSymPresheaf h)
     ((sectionsIso F.coequifibered_toSymPresheaf U).inv
-      (SymmetricAlgebra.ι Γ(X, U.1) Γ(F, U.1) m)))
+      (SymmetricAlgebra.ι Γ(X, U.val) Γ(F, U.val) m)))
   simp only [CommRingCat.comp_apply, Iso.inv_hom_id_apply] at h0
   calc _ = (sectionsIso F.coequifibered_toSymPresheaf W).inv
         ((sectionsIso F.coequifibered_toSymPresheaf W).hom
@@ -135,9 +135,9 @@ lemma symCoord_restrict {U W : X.AffineZariskiSite} (h : W ⟶ U) (hle : W.1 ≤
       erw [h0]
       exact congrArg _ (F.symMap_ι _ m)
 
-lemma symSpecProj_app_eq (W : X.AffineZariskiSite) (r : Γ(X, W.1)) :
-    F.symSpecProj.app W.1 r = (sectionsIso F.coequifibered_toSymPresheaf W).inv
-      (algebraMap Γ(X, W.1) (SymmetricAlgebra Γ(X, W.1) Γ(F, W.1)) r) := by
+lemma symSpecProj_app_eq (W : X.AffineZariskiSite) (r : Γ(X, W.val)) :
+    F.symSpecProj.app W.val r = (sectionsIso F.coequifibered_toSymPresheaf W).inv
+      (algebraMap Γ(X, W.val) (SymmetricAlgebra Γ(X, W.val) Γ(F, W.val)) r) := by
   have := toBase_appLE_sectionsIso_hom F.coequifibered_toSymPresheaf W
   rw [← Iso.eq_comp_inv] at this
   rw [Scheme.Hom.app_eq_appLE]
@@ -145,16 +145,16 @@ lemma symSpecProj_app_eq (W : X.AffineZariskiSite) (r : Γ(X, W.1)) :
 
 /-- Two chart coordinates are related linearly over an affine open `W ⊆ U₁ ∩ U₂`. -/
 lemma exists_symCoord_relation {c : ℕ} {U₁ U₂ W : X.AffineZariskiSite} (h₁ : W ⟶ U₁)
-    (h₂ : W ⟶ U₂) (hle₁ : W.1 ≤ U₁.1) (hle₂ : W.1 ≤ U₂.1)
-    (b₁ : Module.Basis (Fin c) Γ(X, U₁.1) Γ(F, U₁.1)) (m : Γ(F, U₂.1)) :
-    ∃ β : Fin c → Γ(X, W.1),
+    (h₂ : W ⟶ U₂) (hle₁ : W.val ≤ U₁.val) (hle₂ : W.val ≤ U₂.val)
+    (b₁ : Module.Basis (Fin c) Γ(X, U₁.val) Γ(F, U₁.val)) (m : Γ(F, U₂.val)) :
+    ∃ β : Fin c → Γ(X, W.val),
       F.symSpec.presheaf.map (homOfLE (F.symSpecProj.preimage_mono hle₂)).op
           (F.symCoord U₂ m) =
-        ∑ l, F.symSpecProj.app W.1 (β l) *
+        ∑ l, F.symSpecProj.app W.val (β l) *
           F.symSpec.presheaf.map (homOfLE (F.symSpecProj.preimage_mono hle₁)).op
             (F.symCoord U₁ (b₁ l)) := by
-  have hspan := F.span_range_restrict_basis ⟨W.1, W.2⟩ ⟨U₁.1, U₁.2⟩ hle₁ b₁
-  have hmem : F.presheaf.map (homOfLE hle₂).op m ∈ Submodule.span Γ(X, W.1)
+  have hspan := F.span_range_restrict_basis ⟨W.val, W.property⟩ ⟨U₁.val, U₁.property⟩ hle₁ b₁
+  have hmem : F.presheaf.map (homOfLE hle₂).op m ∈ Submodule.span Γ(X, W.val)
       (Set.range fun l ↦ F.presheaf.map (homOfLE hle₁).op (b₁ l)) := by
     rw [hspan]; trivial
   obtain ⟨β, hβ⟩ := (Submodule.mem_span_range_iff_exists_fun _).1 hmem
@@ -162,9 +162,9 @@ lemma exists_symCoord_relation {c : ℕ} {U₁ U₂ W : X.AffineZariskiSite} (h�
   rw [F.symCoord_restrict h₂ hle₂]
   refine Eq.trans ?_ (Finset.sum_congr rfl fun l _ ↦ by
     rw [F.symCoord_restrict h₁ hle₁, symSpecProj_app_eq]).symm
-  have key : SymmetricAlgebra.ι Γ(X, W.1) Γ(F, W.1) (F.presheaf.map (homOfLE hle₂).op m) =
-      ∑ l, algebraMap Γ(X, W.1) (SymmetricAlgebra Γ(X, W.1) Γ(F, W.1)) (β l) *
-        SymmetricAlgebra.ι Γ(X, W.1) Γ(F, W.1) (F.presheaf.map (homOfLE hle₁).op (b₁ l)) := by
+  have key : SymmetricAlgebra.ι Γ(X, W.val) Γ(F, W.val) (F.presheaf.map (homOfLE hle₂).op m) =
+      ∑ l, algebraMap Γ(X, W.val) (SymmetricAlgebra Γ(X, W.val) Γ(F, W.val)) (β l) *
+        SymmetricAlgebra.ι Γ(X, W.val) Γ(F, W.val) (F.presheaf.map (homOfLE hle₁).op (b₁ l)) := by
     rw [← hβ, map_sum]
     refine Finset.sum_congr rfl fun l _ ↦ ?_
     exact (LinearMap.map_smul _ _ _).trans (Algebra.smul_def _ _)
@@ -213,45 +213,46 @@ lemma appLE_relation' {c : ℕ} {T N P Y : Scheme.{u}} (F : T ⟶ N) (s : T ⟶ 
 /-- The coordinate changes between two charts `symSpecChart` are linear, locally on the
 overlap. -/
 theorem symSpecChart_linear {c : ℕ} (U₁ : X.AffineZariskiSite)
-    (b₁ : Module.Basis (Fin c) Γ(X, U₁.1) Γ(F, U₁.1)) (U₂ : X.AffineZariskiSite)
-    (b₂ : Module.Basis (Fin c) Γ(X, U₂.1) Γ(F, U₂.1)) (k : Fin c)
-    (y : ↥(CategoryTheory.Limits.pullback U₁.1.ι U₂.1.ι)) :
-    ∃ (U : (CategoryTheory.Limits.pullback U₁.1.ι U₂.1.ι).Opens) (_ : y ∈ U)
-      (a : Fin c → Γ(CategoryTheory.Limits.pullback U₁.1.ι U₂.1.ι, U)),
+    (b₁ : Module.Basis (Fin c) Γ(X, U₁.val) Γ(F, U₁.val)) (U₂ : X.AffineZariskiSite)
+    (b₂ : Module.Basis (Fin c) Γ(X, U₂.val) Γ(F, U₂.val)) (k : Fin c)
+    (y : ↥(CategoryTheory.Limits.pullback U₁.val.ι U₂.val.ι)) :
+    ∃ (U : (CategoryTheory.Limits.pullback U₁.val.ι U₂.val.ι).Opens) (_ : y ∈ U)
+      (a : Fin c → Γ(CategoryTheory.Limits.pullback U₁.val.ι U₂.val.ι, U)),
       (CategoryTheory.Limits.pullback F.symSpecProj
-        (CategoryTheory.Limits.pullback.fst U₁.1.ι U₂.1.ι ≫ U₁.1.ι)).presheaf.map
+        (CategoryTheory.Limits.pullback.fst U₁.val.ι U₂.val.ι ≫ U₁.val.ι)).presheaf.map
         (homOfLE le_top).op
         ((CategoryTheory.Limits.pullback.map F.symSpecProj
-          (CategoryTheory.Limits.pullback.fst U₁.1.ι U₂.1.ι ≫ U₁.1.ι) F.symSpecProj U₂.1.ι
-          (𝟙 _) (CategoryTheory.Limits.pullback.snd U₁.1.ι U₂.1.ι) (𝟙 X) (by simp)
+          (CategoryTheory.Limits.pullback.fst U₁.val.ι U₂.val.ι ≫ U₁.val.ι) F.symSpecProj U₂.val.ι
+          (𝟙 _) (CategoryTheory.Limits.pullback.snd U₁.val.ι U₂.val.ι) (𝟙 X) (by simp)
           (by simp [CategoryTheory.Limits.pullback.condition])).appTop
           ((F.symSpecChart U₂ b₂).hom.appTop (AffineSpace.coord _ (ULift.up k)))) =
       ∑ l, (CategoryTheory.Limits.pullback.snd F.symSpecProj
-          (CategoryTheory.Limits.pullback.fst U₁.1.ι U₂.1.ι ≫ U₁.1.ι)).app U (a l) *
+          (CategoryTheory.Limits.pullback.fst U₁.val.ι U₂.val.ι ≫ U₁.val.ι)).app U (a l) *
         (CategoryTheory.Limits.pullback F.symSpecProj
-          (CategoryTheory.Limits.pullback.fst U₁.1.ι U₂.1.ι ≫ U₁.1.ι)).presheaf.map
+          (CategoryTheory.Limits.pullback.fst U₁.val.ι U₂.val.ι ≫ U₁.val.ι)).presheaf.map
           (homOfLE le_top).op
           ((CategoryTheory.Limits.pullback.map F.symSpecProj
-            (CategoryTheory.Limits.pullback.fst U₁.1.ι U₂.1.ι ≫ U₁.1.ι) F.symSpecProj U₁.1.ι
-            (𝟙 _) (CategoryTheory.Limits.pullback.fst U₁.1.ι U₂.1.ι) (𝟙 X) (by simp)
+            (CategoryTheory.Limits.pullback.fst U₁.val.ι U₂.val.ι ≫ U₁.val.ι) F.symSpecProj U₁.val.ι
+            (𝟙 _) (CategoryTheory.Limits.pullback.fst U₁.val.ι U₂.val.ι) (𝟙 X) (by simp)
             (by simp)).appTop
             ((F.symSpecChart U₁ b₁).hom.appTop (AffineSpace.coord _ (ULift.up l)))) := by
-  set g := CategoryTheory.Limits.pullback.fst U₁.1.ι U₂.1.ι ≫ U₁.1.ι with hg
-  have hx₁ : g y ∈ U₁.1 := by
+  set g := CategoryTheory.Limits.pullback.fst U₁.val.ι U₂.val.ι ≫ U₁.val.ι with hg
+  have hx₁ : g y ∈ U₁.val := by
     rw [hg, Scheme.Hom.comp_apply, Scheme.Opens.ι_apply]; exact Subtype.prop _
-  have hx₂ : g y ∈ U₂.1 := by
+  have hx₂ : g y ∈ U₂.val := by
     rw [hg, CategoryTheory.Limits.pullback.condition, Scheme.Hom.comp_apply,
       Scheme.Opens.ι_apply]
     exact Subtype.prop _
-  obtain ⟨f, f', hff', hxf⟩ := exists_basicOpen_le_affine_inter (X := X) U₁.2 U₂.2 (g y)
+  obtain ⟨f, f', hff', hxf⟩ := exists_basicOpen_le_affine_inter (X := X) U₁.property U₂.property (g
+      y)
     ⟨hx₁, hx₂⟩
-  have hle₁ : (U₁.basicOpen f).1 ≤ U₁.1 := X.basicOpen_le f
-  have hle₂ : (U₁.basicOpen f).1 ≤ U₂.1 := by
-    change X.basicOpen f ≤ U₂.1
+  have hle₁ : (U₁.basicOpen f).val ≤ U₁.val := X.basicOpen_le f
+  have hle₂ : (U₁.basicOpen f).val ≤ U₂.val := by
+    change X.basicOpen f ≤ U₂.val
     rw [hff']; exact X.basicOpen_le f'
   obtain ⟨β, hβ⟩ := F.exists_symCoord_relation (homOfLE (U₁.basicOpen_le f))
     (homOfLE ⟨f', hff'.symm⟩) hle₁ hle₂ b₁ (b₂ k)
-  refine ⟨g ⁻¹ᵁ (U₁.basicOpen f).1, hxf, fun l ↦ g.app _ (β l), ?_⟩
+  refine ⟨g ⁻¹ᵁ (U₁.basicOpen f).val, hxf, fun l ↦ g.app _ (β l), ?_⟩
   have hF : CategoryTheory.Limits.pullback.fst F.symSpecProj g ≫ F.symSpecProj =
       CategoryTheory.Limits.pullback.snd _ _ ≫ g :=
     CategoryTheory.Limits.pullback.condition
@@ -265,15 +266,15 @@ theorem symSpecChart_linear {c : ℕ} (U₁ : X.AffineZariskiSite)
 `Fin c`), then `Spec_X (Sym^• ℰ) ⟶ X` is a vector bundle of rank `c` with zero section defined by
 the augmentation `Sym^• ℰ ⟶ 𝒪_X`. -/
 theorem isVectorBundle_symSpecProj (c : ℕ)
-    (hF : ∀ x : X, ∃ U : X.AffineZariskiSite, x ∈ U.1 ∧
-      Nonempty (Module.Basis (Fin c) Γ(X, U.1) Γ(F, U.1))) :
+    (hF : ∀ x : X, ∃ U : X.AffineZariskiSite, x ∈ U.val ∧
+      Nonempty (Module.Basis (Fin c) Γ(X, U.val) Γ(F, U.val))) :
     Scheme.Hom.IsVectorBundle c F.symSpecProj F.symSpecZeroSection where
   zeroSection_comp := F.symSpecZeroSection_symSpecProj
   isClosedImmersion_zeroSection := inferInstance
   nonempty_atlas := ⟨{
-    ι := Σ U : X.AffineZariskiSite, Module.Basis (Fin c) Γ(X, U.1) Γ(F, U.1)
-    V := fun j ↦ j.1.1
-    v := fun j ↦ j.1.1.ι
+    ι := Σ U : X.AffineZariskiSite, Module.Basis (Fin c) Γ(X, U.val) Γ(F, U.val)
+    V := fun j ↦ j.1.val
+    v := fun j ↦ j.1.val.ι
     isOpenImmersion := fun _ ↦ inferInstance
     exists_mem_range := fun x ↦ by
       obtain ⟨U, hx, ⟨b⟩⟩ := hF x

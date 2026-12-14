@@ -14,13 +14,41 @@ import WeilConjectures.EtaleCohomology.TateTwist.RootsOfUnityPullback
 import WeilConjectures.SixFunctors.Etale.Derived.ProjectionFormula.Unit
 @[expose] public section
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 universe u
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open scoped CategoryTheory.Functor
 namespace AlgebraicGeometry.Scheme
 /-! Intermediate base package for finite Tate pullback. -/
+/-- An isomorphism `(𝟙 T)^* X ≅ X` compatible with the composition comparison is the identity
+comparison. -/
+private theorem upperStar_id_iso_eq (A : Type (u + 1)) [CommRing A] (T : Scheme.{u})
+    (X : Sheaf T.smallEtaleTopology (ModuleCat.{u + 1} A))
+    (e : (Etale.upperStar (ModuleCat.{u + 1} A) (𝟙 T)).obj X ≅ X)
+    (hc : (Etale.upperStarComp (ModuleCat.{u + 1} A) (𝟙 T) (𝟙 T)
+        (𝟙 T) (Category.id_comp _).symm).hom.app X ≫
+        (Etale.upperStar (ModuleCat.{u + 1} A) (𝟙 T)).map e.hom ≫ e.hom = e.hom) :
+    e = (Etale.upperStarId (ModuleCat.{u + 1} A) T).app X := by
+  apply Iso.ext
+  let F := Etale.upperStar (ModuleCat.{u + 1} A) (𝟙 T)
+  let s := Etale.upperStarId (ModuleCat.{u + 1} A) T
+  let f := e.hom
+  have hmap : s.inv.app (F.obj X) ≫ F.map f ≫ f = f := by
+    have hi := Etale.upperStarComp_id_left (ModuleCat.{u + 1} A) (𝟙 T)
+    have hi' := congrArg (fun i ↦ i.hom.app X) hi
+    have h := congrArg (fun t ↦ t ≫ F.map f ≫ f) hi'
+    simpa only [Iso.trans_hom, NatTrans.comp_app, Iso.symm_hom,
+      Functor.isoWhiskerLeft_hom, Functor.rightUnitor_inv_app, Category.id_comp,
+      Functor.whiskerLeft_app] using h.symm.trans hc
+  have hn := s.inv.naturality f
+  change f ≫ s.inv.app X = s.inv.app (F.obj X) ≫ F.map f at hn
+  rw [← Category.assoc, ← hn, Category.assoc] at hmap
+  have he : s.inv.app X ≫ f = 𝟙 _ := by
+    apply (cancel_epi f).mp
+    exact hmap.trans (Category.comp_id _).symm
+  calc
+    f = s.hom.app X ≫ s.inv.app X ≫ f := by simp
+    _ = s.hom.app X := by rw [he, Category.comp_id]
+
 /-- Intermediate package for the finite Tate pullback theorem: normalized comparisons of
 the roots sheaf and of the finite Tate sheaves under inverse image (Stacks, Tags 03PK, 03Q1,
 03EK, 03EM). -/
@@ -173,32 +201,9 @@ theorem etaleFiniteTwistPullback_base (A : Type (u + 1)) [CommRing A] (m : ℕ)
     exact hccomp v w hT hT' hT'' a
   have hcid (T : Scheme.{u}) (hT : IsUnit (m : Γ(T, ⊤))) (a : ℤ) :
       c (𝟙 T) hT hT a = (Etale.upperStarId (ModuleCat.{u + 1} A) T).app
-        (finiteEtaleTateSheaf A m T hA a) := by
-    apply Iso.ext
-    let F := Etale.upperStar (ModuleCat.{u + 1} A) (𝟙 T)
-    let s := Etale.upperStarId (ModuleCat.{u + 1} A) T
-    let X := finiteEtaleTateSheaf A m T hA a
-    let f := (c (𝟙 T) hT hT a).hom
-    have hc : (Etale.upperStarComp (ModuleCat.{u + 1} A) (𝟙 T) (𝟙 T)
-        (𝟙 T) (Category.id_comp _).symm).hom.app X ≫ F.map f ≫ f = f := by
-      exact (congrArg Iso.hom (hccompEq (𝟙 T) (𝟙 T) (𝟙 T)
-        (Category.id_comp _).symm hT hT hT a)).symm
-    have hmap : s.inv.app (F.obj X) ≫ F.map f ≫ f = f := by
-      have hi := Etale.upperStarComp_id_left (ModuleCat.{u + 1} A) (𝟙 T)
-      have hi' := congrArg (fun i ↦ i.hom.app X) hi
-      have h := congrArg (fun t ↦ t ≫ F.map f ≫ f) hi'
-      simpa only [Iso.trans_hom, NatTrans.comp_app, Iso.symm_hom,
-        Functor.isoWhiskerLeft_hom, Functor.rightUnitor_inv_app, Category.id_comp,
-        Functor.whiskerLeft_app] using h.symm.trans hc
-    have hn := s.inv.naturality f
-    change f ≫ s.inv.app X = s.inv.app (F.obj X) ≫ F.map f at hn
-    rw [← Category.assoc, ← hn, Category.assoc] at hmap
-    have he : s.inv.app X ≫ f = 𝟙 _ := by
-      apply (cancel_epi f).mp
-      exact hmap.trans (Category.comp_id _).symm
-    calc
-      f = s.hom.app X ≫ s.inv.app X ≫ f := by simp
-      _ = s.hom.app X := by rw [he, Category.comp_id]
+        (finiteEtaleTateSheaf A m T hA a) :=
+    upperStar_id_iso_eq A T _ _ (congrArg Iso.hom (hccompEq (𝟙 T) (𝟙 T) (𝟙 T)
+      (Category.id_comp _).symm hT hT hT a)).symm
   let r {T T' : Scheme.{u}} (v : T' ⟶ T) (hT : IsUnit (m : Γ(T, ⊤))) :=
     letI := isIso_upperStarRootsOfUnitySheafToRootsOfUnitySheaf_of_isUnit m v hT
     asIso (upperStarRootsOfUnitySheafToRootsOfUnitySheaf m v)

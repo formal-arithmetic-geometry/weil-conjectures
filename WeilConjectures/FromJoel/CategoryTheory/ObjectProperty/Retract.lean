@@ -29,9 +29,9 @@ instance [IsIdempotentComplete C] [P.IsStableUnderRetracts] :
     IsIdempotentComplete P.FullSubcategory where
   idempotents_split := by
     rintro X p hp
-    obtain ⟨Y, e, he⟩ := retract_of_isIdempotentComplete X.1 p.hom
+    obtain ⟨Y, e, he⟩ := retract_of_isIdempotentComplete X.obj p.hom
       ((ObjectProperty.ι _).congr_map hp)
-    exact ⟨⟨Y, P.prop_of_retract e X.2⟩, homMk e.i, homMk e.r,
+    exact ⟨⟨Y, P.prop_of_retract e X.property⟩, homMk e.i, homMk e.r,
       by cat_disch, by cat_disch⟩
 
 end CategoryTheory.ObjectProperty

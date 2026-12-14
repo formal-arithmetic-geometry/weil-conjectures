@@ -170,7 +170,7 @@ private lemma hypersurface_of_separating_basis (L F : Type*) [Field L] [Field F]
     have := IntermediateField.finiteDimensional_adjoin (K := E) (S := (G : Set F))
       fun x _ ↦ (Algebra.IsAlgebraic.isAlgebraic x).isIntegral
     rw [h1] at this
-    exact IntermediateField.topEquiv.toLinearEquiv.finiteDimensional
+    exact Module.Finite.equiv (IntermediateField.topEquiv (F := E) (E := F)).toLinearEquiv
   obtain ⟨y, hy⟩ := Field.exists_primitive_element E F
   let v : Fin (r + 1) → F := Fin.cons y t
   have hvt : v ∘ Fin.succ = t := by

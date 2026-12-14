@@ -111,13 +111,23 @@ private theorem compositor_transport
     CategoryTheory.Functor.map_id, Category.id_comp, Iso.hom_inv_id_app, Category.comp_id]
 
 /-- A transported comparison whose implementation stays behind an opaque boundary. -/
-private irreducible_def commonStageTransportComparison
+@[no_expose, irreducible] private noncomputable def commonStageTransportComparison
     {A B C D : Type*} [Category* A] [Category* B] [Category* C] [Category* D]
     (p : A ⥤ B) (q : C ⥤ D)
     (SA TA : A ⥤ C) (SB TB : B ⥤ D) (eA : TA = SA) (eB : TB = SB)
     (ρ : p ⋙ SB ≅ SA ⋙ q) (Q : A) :
     TB.obj (p.obj Q) ≅ q.obj (TA.obj Q) :=
   (eqToIso eB).app (p.obj Q) ≪≫ ρ.app Q ≪≫ q.mapIso ((eqToIso eA).app Q).symm
+
+private theorem commonStageTransportComparison_def
+    {A B C D : Type*} [Category* A] [Category* B] [Category* C] [Category* D]
+    (p : A ⥤ B) (q : C ⥤ D)
+    (SA TA : A ⥤ C) (SB TB : B ⥤ D) (eA : TA = SA) (eB : TB = SB)
+    (ρ : p ⋙ SB ≅ SA ⋙ q) (Q : A) :
+    commonStageTransportComparison p q SA TA SB TB eA eB ρ Q =
+      (eqToIso eB).app (p.obj Q) ≪≫ ρ.app Q ≪≫ q.mapIso ((eqToIso eA).app Q).symm := by
+  unfold commonStageTransportComparison
+  rfl
 
 /-- Transport a compositor using the named comparisons, before specializing the categories. -/
 private theorem commonStageTransportCompositor

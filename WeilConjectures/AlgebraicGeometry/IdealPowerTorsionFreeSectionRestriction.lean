@@ -91,19 +91,19 @@ theorem ideal_power_torsionFree_section_restriction
     rw [map_sub, hxy, sub_self]
   suffices x - y = 0 from sub_eq_zero.mp this
   let z := x - y
-  have hlocal (A : X.affineOpens) (hAW : A.1 ≤ W) :
+  have hlocal (A : X.affineOpens) (hAW : A.val ≤ W) :
       F.presheaf.map (homOfLE hAW).op z = 0 := by
     let zA := F.presheaf.map (homOfLE hAW).op z
-    let J : Ideal Γ(X, A.1) := LinearMap.range (ι.val.app (op A.1)).hom
-    let L : Ideal Γ(X, A.1) :=
-      LinearMap.ker (LinearMap.toSpanSingleton Γ(X, A.1) Γ(F, A.1) zA)
-    have : Module.Finite Γ(X, A.1) Γ(I, A.1) :=
-      Modules.finite_sections_of_finiteType I A.2
-    let i : Γ(I, A.1) →ₗ[Γ(X, A.1)] Γ(X, A.1) := (ι.val.app (op A.1)).hom
+    let J : Ideal Γ(X, A.val) := LinearMap.range (ι.val.app (op A.val)).hom
+    let L : Ideal Γ(X, A.val) :=
+      LinearMap.ker (LinearMap.toSpanSingleton Γ(X, A.val) Γ(F, A.val) zA)
+    have : Module.Finite Γ(X, A.val) Γ(I, A.val) :=
+      Modules.finite_sections_of_finiteType I A.property
+    let i : Γ(I, A.val) →ₗ[Γ(X, A.val)] Γ(X, A.val) := (ι.val.app (op A.val)).hom
     have hfg : J.FG := Submodule.fg_range i
     have hrad : J ≤ L.radical := by
       intro f hf
-      have hBU : X.basicOpen f ≤ U := basicOpen_le_surjective_stalk ι A.1 f hf U hU
+      have hBU : X.basicOpen f ≤ U := basicOpen_le_surjective_stalk ι A.val f hf U hU
       have hBA := X.basicOpen_le f
       have hBW : X.basicOpen f ≤ W := hBA.trans hAW
       have hb : F.presheaf.map (homOfLE hBA).op zA = 0 := by
@@ -115,23 +115,23 @@ theorem ideal_power_torsionFree_section_restriction
         change F.presheaf.map (homOfLE (le_inf hBW hBU)).op
           (F.presheaf.map (homOfLE inf_le_left).op (x - y)) = 0
         rw [hz, map_zero]
-      obtain ⟨k, hk⟩ := Modules.exists_pow_smul_eq_zero_of_isAffineOpen F A.2 f zA hb
+      obtain ⟨k, hk⟩ := Modules.exists_pow_smul_eq_zero_of_isAffineOpen F A.property f zA hb
       exact ⟨k, hk⟩
     obtain ⟨d, hd⟩ := Ideal.exists_pow_le_of_le_radical_of_fg hrad hfg
     have hp := Modules.powers_affine_sections ι d
     have : (idealSheafPower ι d).1.IsQuasicoherent := hp.1
-    have hkill (b : Γ((idealSheafPower ι d).1, A.1)) :
-        (show Γ(X, A.1) from (idealSheafPower ι d).2.app A.1 b) • zA = 0 := by
-      let q : Γ((idealSheafPower ι d).1, A.1) →ₗ[Γ(X, A.1)] Γ(X, A.1) :=
-        ((idealSheafPower ι d).2.val.app (op A.1)).hom
+    have hkill (b : Γ((idealSheafPower ι d).1, A.val)) :
+        (show Γ(X, A.val) from (idealSheafPower ι d).2.app A.val b) • zA = 0 := by
+      let q : Γ((idealSheafPower ι d).1, A.val) →ₗ[Γ(X, A.val)] Γ(X, A.val) :=
+        ((idealSheafPower ι d).2.val.app (op A.val)).hom
       have hq : q.range = J ^ d := hp.2 A
       exact hd (hq ▸ LinearMap.mem_range_self q b)
-    have hbasic (g : Γ(X, A.1)) (b : Γ((idealSheafPower ι d).1, X.basicOpen g)) :
+    have hbasic (g : Γ(X, A.val)) (b : Γ((idealSheafPower ι d).1, X.basicOpen g)) :
         (show Γ(X, X.basicOpen g) from (idealSheafPower ι d).2.app (X.basicOpen g) b) •
           F.presheaf.map (homOfLE (X.basicOpen_le g)).op zA = 0 := by
       obtain ⟨k, t, ht⟩ := Modules.exists_map_eq_pow_smul_of_isAffineOpen
-        (idealSheafPower ι d).1 A.2 g b
-      let j : X.basicOpen g ⟶ A.1 := homOfLE (X.basicOpen_le g)
+        (idealSheafPower ι d).1 A.property g b
+      let j : X.basicOpen g ⟶ A.val := homOfLE (X.basicOpen_le g)
       let g' : Γ(X, X.basicOpen g) := X.presheaf.map j.op g
       have he := congrArg (fun c ↦
         ((show Γ(X, X.basicOpen g) from (idealSheafPower ι d).2.app (X.basicOpen g) c) •
@@ -142,7 +142,7 @@ theorem ideal_power_torsionFree_section_restriction
         have hnat := PresheafOfModules.naturality_apply
           (idealSheafPower ι d).2.val j.op t
         erw [hnat, Modules.Hom.app_smul] at he
-        change X.presheaf.map j.op ((idealSheafPower ι d).2.app A.1 t) •
+        change X.presheaf.map j.op ((idealSheafPower ι d).2.app A.val t) •
             F.presheaf.map j.op zA =
           (g' ^ k * (show Γ(X, X.basicOpen g) from
             (idealSheafPower ι d).2.app (X.basicOpen g) b)) • F.presheaf.map j.op zA at he
@@ -150,31 +150,31 @@ theorem ideal_power_torsionFree_section_restriction
         exact he.symm
       have hu : IsUnit g' := X.toRingedSpace.isUnit_res_basicOpen g
       exact (hu.pow k).smul_left_cancel.mp (he'.trans (smul_zero _).symm)
-    apply htf d A.1 zA
+    apply htf d A.val zA
     intro V hVA b
-    let T := {g : Γ(X, A.1) // X.basicOpen g ≤ V}
+    let T := {g : Γ(X, A.val) // X.basicOpen g ≤ V}
     apply TopCat.Sheaf.eq_of_locally_eq' ⟨F.presheaf, F.isSheaf⟩
-      (fun i : T ↦ X.basicOpen i.1) V (fun i ↦ homOfLE i.2)
+      (fun i : T ↦ X.basicOpen i.val) V (fun i ↦ homOfLE i.property)
     · intro q hq
-      obtain ⟨g, hg, hqg⟩ := A.2.exists_basicOpen_le ⟨q, hq⟩ (hVA hq)
+      obtain ⟨g, hg, hqg⟩ := A.property.exists_basicOpen_le ⟨q, hq⟩ (hVA hq)
       exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨g, hg⟩, hqg⟩
     · intro i
       rw [map_zero, F.map_smul]
       have hnat := PresheafOfModules.naturality_apply
-        (idealSheafPower ι d).2.val (homOfLE i.2).op b
+        (idealSheafPower ι d).2.val (homOfLE i.property).op b
       erw [← hnat]
-      have hi : (homOfLE hVA).op ≫ (homOfLE i.2).op =
-          (homOfLE (X.basicOpen_le i.1)).op := Subsingleton.elim _ _
+      have hi : (homOfLE hVA).op ≫ (homOfLE i.property).op =
+          (homOfLE (X.basicOpen_le i.val)).op := Subsingleton.elim _ _
       erw [← F.val.map_comp_apply, hi]
-      exact hbasic i.1 _
-  let A := {A : X.affineOpens // A.1 ≤ W}
+      exact hbasic i.val _
+  let A := {A : X.affineOpens // A.val ≤ W}
   apply TopCat.Sheaf.eq_of_locally_eq' ⟨F.presheaf, F.isSheaf⟩
-    (fun A : A ↦ A.1.1) W (fun A ↦ homOfLE A.2)
+    (fun A : A ↦ A.val.val) W (fun A ↦ homOfLE A.property)
   · intro q hq
     obtain ⟨V, hV, hqV, hVW⟩ := exists_isAffineOpen_mem_and_subset hq
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨V, hV⟩, hVW⟩, hqV⟩
   · intro A
     rw [map_zero]
-    exact hlocal A.1 A.2
+    exact hlocal A.val A.property
 
 end AlgebraicGeometry.Scheme

@@ -38,7 +38,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (E : FiniteIntermediateField ℓ)
 `𝒪_E`-complexes whose extension of scalars to `𝔽_E` is an isomorphism is an isomorphism. -/
 theorem isIso_of_derivedCompleteIntegers_of_isIso_extendScalars_map {X : Scheme.{u}}
     {K L : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))} (φ : K ⟶ L)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))} (φ : K ⟶ L)
     (hK : derivedCompleteIntegers ℓ E X K) (hL : derivedCompleteIntegers ℓ E X L)
     (h : IsIso ((Mod.extendScalars (padicIntegersToResidueField X ℓ E)).leftDerivedFunctor.map φ)) :
     IsIso φ := by
@@ -61,32 +61,32 @@ theorem isIso_map_baseChangeMap_app_padicIntegers_of_residueField [CompactSpace 
     [QuasiSeparatedSpace Y] [CompactSpace Y'] [QuasiSeparatedSpace Y'] [CompactSpace Z]
     [QuasiSeparatedSpace Z] (sq : CommSq g' p' p g) (i : Z ⟶ Y')
     (K₀ : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) (n : ℤ) [K₀.IsGE n]
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) (n : ℤ) [K₀.IsGE n]
     (hK₀ : derivedCompleteIntegers ℓ E X K₀)
-    (h : IsIso ((L((i)^*⟦Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1)⟧)).map
+    (h : IsIso ((L((i)^*⟦Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val)⟧)).map
       ((Adjunction.exchangeRight (derivedUpperStarLowerStarAdjunction
-          (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1)) p)
+          (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val)) p)
         (derivedUpperStarLowerStarAdjunction
-          (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1)) p')
+          (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val)) p')
         (pullbackSquareComparison
-          (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1)) sq)).app
+          (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val)) sq)).app
         ((Mod.extendScalars (coefficientMap
-          (Profinite.padicIntegersRingObjToResidueField ℓ E.1) X)).leftDerivedFunctor.obj K₀)))) :
-    IsIso ((L((i)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).map ((Adjunction.exchangeRight
-      (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1) p)
-      (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1) p')
-      (pullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E.1) sq)).app K₀)) := by
-  have : ((g')^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧.leftDerivedFunctor.obj K₀).IsGE n :=
+          (Profinite.padicIntegersRingObjToResidueField ℓ E.val) X)).leftDerivedFunctor.obj K₀)))) :
+    IsIso ((L((i)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).map ((Adjunction.exchangeRight
+      (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val) p)
+      (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val) p')
+      (pullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E.val) sq)).app K₀)) := by
+  have : ((g')^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧.leftDerivedFunctor.obj K₀).IsGE n :=
     isGE_leftDerivedUpperStar_obj _ g' K₀ n
   -- elaborating the comparisons against the expected types unfolds the coefficient rings, as
   -- the instances on them differ by proofs of `Precoherent Profinite`: compare them up to proofs
   have k := nonempty_arrowIso_map_leftDerivedUpperStar_map_baseChangeMap_app
-    (Profinite.padicIntegersRingObjToResidueField ℓ E.1) sq i K₀ ?h₁ ?h₂
+    (Profinite.padicIntegersRingObjToResidueField ℓ E.val) sq i K₀ ?h₁ ?h₂
   case h₁ =>
     exact_mod_proofs isIso_derivedUpperStarExtendScalarsPushHom_residueField_app ℓ E p K₀ n
   case h₂ =>
     exact_mod_proofs (isIso_derivedUpperStarExtendScalarsPushHom_residueField_app ℓ E p'
-      ((g')^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧.leftDerivedFunctor.obj K₀) n)
+      ((g')^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧.leftDerivedFunctor.obj K₀) n)
   have hext := isIso_of_nonempty_arrowIso_of_isIso k (by exact_mod_proofs h)
   have hsrc := derivedCompleteIntegers_leftDerivedUpperStar_obj i
     (derivedCompleteIntegers_leftDerivedUpperStar_obj g
