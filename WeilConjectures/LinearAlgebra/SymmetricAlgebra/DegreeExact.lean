@@ -56,7 +56,7 @@ theorem degree_map_exists (R : Type u) (M₁ M : Type v) [CommRing R]
   rw [hdegree]
   have hm : ((ι R M₁).range ^ n).map f.toLinearMap ≤ (ι R M).range ^ n := by
     rw [Submodule.map_pow]
-    exact pow_le_pow_left' hmap n
+    exact pow_le_pow_left hmap n
   exact hm ⟨x, hx, rfl⟩
 
 /-- Restriction of the symmetric-algebra map induced by `p` to degree `n`. -/

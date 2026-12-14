@@ -317,7 +317,7 @@ theorem free_of_hasProjectiveDimensionLE_of_annihilator [IsLocalRing R] [IsNoeth
       exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem_smul (hall i) Submodule.mem_top
     obtain ⟨i, hi⟩ := this
     have := congr($(congrArg b.repr hsv) i)
-    rw [map_smul, Finsupp.smul_apply, smul_eq_mul, map_zero, Finsupp.zero_apply] at this
+    rw [map_smul, smul_apply, smul_eq_mul, map_zero, zero_apply] at this
     exact hs ((IsUnit.mul_left_eq_zero ((mem_maximalIdeal _).not.1 hi |> not_not.1)).1 this)
 
 /-- **Change of rings for projective dimension.** Let `x` be a nonzerodivisor of `R` which is

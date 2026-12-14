@@ -391,7 +391,7 @@ lemma mumfordFreeHom_sections (W : T.Opens) [Algebra Γ(S, ⊤) Γ(T, W)] [Algeb
       mumfordSections,
       presheaf_map_mumfordSectionsMap_one_tmul H ℱ U W hgW le_top hg (fun r ↦ by rw [hR]; rfl),
       Algebra.TensorProduct.basis_repr_tmul]
-    simp only [Finsupp.smul_apply, Finsupp.mapRange_apply, smul_eq_mul]
+    simp only [_root_.smul_apply, Finsupp.mapRange_apply, smul_eq_mul]
 
 /-- **The comparison morphism is a quasi-isomorphism**, if `Φ` is a quasi-isomorphism after every
 base change: over an affine open `W` of `T` it is identified with `Γ(T, W) ⊗[R] Φ`. -/

@@ -259,7 +259,7 @@ theorem tensor_acyclic_of_nilpotent_coefficient
       exact ⟨j, rfl⟩
     have hm := Ideal.mem_map_of_mem ev ha
     rw [Ideal.map_pow] at hm
-    exact hN U _ ((pow_le_pow_left' he m) hm) x
+    exact hN U _ ((pow_le_pow_left he m) hm) x
   exact (DerivedCategory.isZero_Q_obj_iff _).1 ((key m N hglob).of_iso (c.app _))
 
 end CategoryTheory

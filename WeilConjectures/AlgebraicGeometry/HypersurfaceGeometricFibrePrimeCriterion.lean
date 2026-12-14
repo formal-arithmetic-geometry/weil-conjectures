@@ -36,7 +36,7 @@ private noncomputable def tensorPolynomialQuotientEquiv
   refine (Algebra.TensorProduct.tensorQuotientEquiv (R := A) A (MvPolynomial (Fin n) A) K
     (Ideal.span {P})).toRingEquiv.trans (Ideal.quotientEquiv _ _ e ?_)
   rw [Ideal.map_span, Set.image_singleton, Ideal.map_span, Set.image_singleton]
-  simp [e, Algebra.TensorProduct.includeRight_apply]
+  simp [e]
 
 private theorem residue_toSpecΓ (S : Scheme.{u}) (s : S) :
     S.fromSpecResidueField s ≫ S.toSpecΓ = Spec.map (S.Γevaluation s) := by

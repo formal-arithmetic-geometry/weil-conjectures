@@ -93,7 +93,7 @@ theorem smooth_on_open_artinian_lifting_forward
     apply le_antisymm _ bot_le
     change (RingHom.ker φ) ^ n ≤ 0
     rw [← hn]
-    apply pow_le_pow_left'
+    apply pow_le_pow_left
     rw [IsLocalRing.ringJacobson_eq_maximalIdeal]
     exact IsLocalRing.le_maximalIdeal (RingHom.ker_ne_top φ)
   let l := Algebra.FormallySmooth.liftOfSurjective agR φR hφ hker

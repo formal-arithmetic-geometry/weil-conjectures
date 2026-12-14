@@ -179,7 +179,7 @@ private theorem polynomialPresentation_homogeneous {X : Scheme.{u}} (E : X.Modul
     apply Submodule.span_le.mpr
     rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
     exact ⟨(s (ULift.up i)).val (op U), (polynomialPresentation_X E n s U i).symm⟩
-  have hd := pow_le_pow_left' h₁ d
+  have hd := pow_le_pow_left h₁ d
   rw [← Submodule.map_pow, MvPolynomial.homogeneousSubmodule_one_pow] at hd
   exact hd (Submodule.mem_map_of_mem hp)
 

@@ -105,8 +105,8 @@ theorem nonempty_addEquiv_torsionBy [IsAlgClosed K] (p : ℕ) [CharP K p]
     (hnp : ¬ p ∣ n) :
     Nonempty (AddSubgroup.torsionBy (Additive (𝟙_ (Over (Spec (.of K))) ⟶ A)) (n : ℤ) ≃+
       (Fin (2 * IsAbelianVariety.dim A) → ZMod n)) := by
-  let _ : DivisibleBy (Additive (𝟙_ (Over (Spec (.of K))) ⟶ A)) ℤ :=
-    divisibleByOfSMulRightSurj _ _ fun {m} hm x ↦ by
+  have : IsDivisibleBy (Additive (𝟙_ (Over (Spec (.of K))) ⟶ A)) ℤ :=
+    (isDivisibleBy_iff_smul_surjective _ _).2 fun {m} hm x ↦ by
       obtain ⟨a, ha⟩ := surjective_npow_points (A := A) m.natAbs (Int.natAbs_pos.2 hm) x.toMul
       refine ⟨m.sign • Additive.ofMul a, show m • _ = x from ?_⟩
       rw [smul_smul, Int.mul_sign_self, natCast_zsmul]

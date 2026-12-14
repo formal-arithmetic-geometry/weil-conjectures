@@ -264,7 +264,7 @@ lemma Divisor.mapRange_toNat_sub (D : C.Divisor) :
     (D.mapRange Int.toNat Int.toNat_zero).mapRange Nat.cast Nat.cast_zero -
       ((-D).mapRange Int.toNat Int.toNat_zero).mapRange Nat.cast Nat.cast_zero = D := by
   ext P
-  simp only [Finsupp.coe_sub, Pi.sub_apply, Finsupp.mapRange_apply, Finsupp.coe_neg,
+  simp only [FunLike.coe_sub, Pi.sub_apply, Finsupp.mapRange_apply, FunLike.coe_neg,
     Pi.neg_apply]
   exact Int.toNat_sub_toNat_neg (D P)
 
@@ -286,7 +286,7 @@ theorem exists_divisorClassGroup_addEquiv_pic [IsCurve (C ↘ Spec (.of k))] [Is
     have hD := Divisor.toMul_toPic_mapRange_sub (k := k) E₁ E₂
     rw [Divisor.mapRange_toNat_sub] at hD
     have hE (P : closedPoints C) : D P = E₁ P - E₂ P := by
-      simp only [E₁, E₂, Finsupp.mapRange_apply, Finsupp.coe_neg, Pi.neg_apply]
+      simp only [E₁, E₂, Finsupp.mapRange_apply, FunLike.coe_neg, Pi.neg_apply]
       exact (Int.toNat_sub_toNat_neg (D P)).symm
     rw [AddMonoidHom.mem_ker]
     constructor

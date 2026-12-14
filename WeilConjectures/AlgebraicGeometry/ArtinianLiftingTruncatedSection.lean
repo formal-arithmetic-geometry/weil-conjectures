@@ -155,7 +155,7 @@ theorem artinian_lifting_truncated_section
     apply (Ideal.map_eq_bot_iff_le_ker _).mp
     apply le_bot_iff.mp
     rw [Ideal.map_pow]
-    exact (pow_le_pow_left' hm N).trans hnil.le
+    exact (pow_le_pow_left hm N).trans hnil.le
   have hker : L ≤ RingHom.ker g.toRingHom := by
     apply sup_le _ hpow
     intro x hx

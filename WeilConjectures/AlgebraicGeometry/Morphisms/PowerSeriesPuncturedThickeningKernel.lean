@@ -184,7 +184,7 @@ theorem powerSeries_punctured_germs_mem_pow_of_thickening_zero
   have hmap : I.map g ≤ J := Ideal.map_le_iff_le_comap.mpr hIJ
   have hm' : (V.toScheme.presheaf.Γgerm ((z ∣_ V) x)).hom t ∈ (I ^ n).map g := hm
   rw [Ideal.map_pow] at hm'
-  exact (pow_le_pow_left' hmap n) hm'
+  exact (pow_le_pow_left hmap n) hm'
 
 
 end AlgebraicGeometry.Scheme

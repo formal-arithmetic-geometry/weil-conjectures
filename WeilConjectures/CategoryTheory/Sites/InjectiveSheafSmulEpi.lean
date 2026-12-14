@@ -79,7 +79,7 @@ lemma mono_smul_id_freeModuleYoneda (U : C) {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivis
     intro (x : _ →₀ Λ) (y : _ →₀ Λ) (hxy : ϖ • x = ϖ • y)
     refine Finsupp.ext fun a ↦ ?_
     have := congrArg (fun z ↦ z a) hxy
-    simp only [Finsupp.smul_apply, smul_eq_mul] at this
+    simp only [smul_apply, smul_eq_mul] at this
     rw [← sub_eq_zero, ← mul_sub] at this
     rw [← sub_eq_zero]
     exact (mem_nonZeroDivisors_iff.1 hϖ).2 _ (by rw [mul_comm]; exact this)
