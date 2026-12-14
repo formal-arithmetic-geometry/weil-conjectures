@@ -497,7 +497,6 @@ theorem etaleReduction_map_upperShriekBaseChange_app_comp_etaleReductionUpperShr
   rw [etaleReductionUpperShriekIso_hom, etaleReductionUpperShriekIso_hom]
   exact etaleReduction_map_upperShriekBaseChange_app_comp ℓ E n sq _ _ hσ P
 
-
 /-- **The reduction of the exceptional base change map with `𝒪_E`-coefficients**: for
 comparisons `γ_f`, `γ_{f'}` of the reduction modulo `ℓ` with `Rf_!` and `Rf'_!` whose transposes
 `(Rf^! K)_{𝒪_E ⧸ ℓ} ⟶ Rf^! (K_{𝒪_E ⧸ ℓ})` are invertible and which are compatible with

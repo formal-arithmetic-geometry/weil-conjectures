@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.AlgebraicGeometry.OverFibreSquare
+public import WeilConjectures.CategoryTheory.Adjunction.MateComp
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionMonoidalSupported
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTransitionUnit
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTransitionUpperShriek
@@ -59,6 +60,14 @@ For `φ` the exceptional base change map followed by the unit comparison of `Lf^
 when the reduction comparisons are compatible with compact-support base change and with the units
 (`derivedExtendScalarsDualizingComplexPullbackFstIso_eq_of_compatible`), which gives
 `map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_compatible`.
+
+## Implementation details
+
+Several statements are first proved in a more general form (private `_aux` lemmas and
+`etaleReductionExtendScalarsIso_hom_app_eq`): for variable complexes in place of `Rf^! 𝒪_E`,
+`Rp₁^! 𝒪_E` and `𝒪_E`, and for any finite extension `E'` of `ℚ_ℓ`. In this generality the
+kernel compares the spellings `(F ⋙ G).obj K` and `G.obj (F.obj K)`, the components of `β` and
+the instances on `E'` cheaply; at the concrete complexes the same comparisons are expensive.
 -/
 
 @[expose] public section
@@ -94,7 +103,6 @@ private lemma CategoryTheory.NatTrans.map_comp_eq_app_comp_map_comp {D₁ D₀ D
   rw [hε₁, hA]
   simp only [Functor.map_comp, assoc]
   rw [hu, reassoc_of% he, hC₀, reassoc_of% hB', Iso.inv_hom_id_map_assoc, reassoc_of% hξ]
-
 
 /-- The bookkeeping behind `hA`. Let `θ : P₁ ⋙ Ψ ⟶ Ψ' ⋙ P₀` be a natural transformation, and, at
 the levels `1` and `0`, morphisms `φ_i : a_i ⟶ r_i` and isomorphisms `R'_i : r_i ≅ w_i`,
@@ -132,13 +140,6 @@ private lemma CategoryTheory.NatTrans.map_hom_comp_app_comp_map_comp_inv_eq
         rw [reassoc_of% hυ, ← h₀, ← reassoc_of% hφ, Functor.map_comp, assoc,
           ← Ψ.map_comp_assoc R'₁.hom, Iso.hom_inv_id, Ψ.map_id, id_comp]
     _ = _ := by rw [h₁]
-
-/-- The naturality of `β : F ⋙ G ⟶ H`, with `(F ⋙ G).map φ` spelled `G.map (F.map φ)`. Proved for
-variable functors, where the two spellings are compared cheaply. -/
-private lemma CategoryTheory.NatTrans.map_map_comp_app {C D E : Type*} [Category C] [Category D]
-    [Category E] {F : C ⥤ D} {G : D ⥤ E} {H : C ⥤ E} (β : F ⋙ G ⟶ H) {c c' : C} (φ : c ⟶ c') :
-    G.map (F.map φ) ≫ β.app c' = β.app c ≫ H.map φ :=
-  β.naturality φ
 
 /-- The bookkeeping behind the reductions of `φ = b ≫ Q ε`. Let `ζ_f : F ⋙ r_X ⟶ r_Y ⋙ F'`,
 `ζ_q : Q ⋙ r_W ⟶ r_X ⋙ Q'`, `b : F ⋙ P ⟶ G ⋙ Q` and `c : F' ⋙ P' ⟶ G' ⋙ Q'` be natural
@@ -180,8 +181,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
 attribute [local instance] HasCompactification.of_over
 
 omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [SmoothOfRelativeDimension d f.left] in
-/-- The components of `β` are the isomorphisms `etaleReductionExtendScalarsIsoApp`. Stated for a
-variable complex `K`, where the comparison is cheap. -/
+/-- The components of `β` are the isomorphisms `etaleReductionExtendScalarsIsoApp`. -/
 private lemma etaleReductionExtendScalarsIso_hom_app_eq {Z : Over (Spec (.of k))}
     [LocallyOfFiniteType Z.hom] [QuasiCompact Z.hom] [IsSeparated Z.hom] (n : ℕ)
     (K : Dᵇc(Z.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
@@ -190,8 +190,7 @@ private lemma etaleReductionExtendScalarsIso_hom_app_eq {Z : Over (Spec (.of k))
   rfl
 
 /-- `derivedExtendScalarsDualizingComplexPullbackFstIso_eq_of_etaleReduction` for variable
-complexes `K` on `X` and `L` on `X ×_Y X` in place of `Rf^! 𝒪_E` and `Rp₁^! 𝒪_E`: at a variable
-complex, the spellings `(F ⋙ G).obj K` and `G.obj (F.obj K)` are compared cheaply. -/
+complexes `K` on `X` and `L` on `X ×_Y X` in place of `Rf^! 𝒪_E` and `Rp₁^! 𝒪_E`. -/
 private lemma derivedExtendScalarsDualizingComplexPullbackFstIso_eq_of_etaleReduction_aux (n : ℕ)
     [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1)) X.left]
     [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) X.left]
@@ -270,11 +269,9 @@ theorem derivedExtendScalarsDualizingComplexPullbackFstIso_eq_of_etaleReduction 
       etaleReductionRelativeDualizingComplexExtendScalarsIso ℓ E (fibreSquareFst f) n :=
   derivedExtendScalarsDualizingComplexPullbackFstIso_eq_of_etaleReduction_aux ℓ E f d n _ _ φ _ _ hφ
 
-
 /-- `etaleReduction_map_comp_etaleReductionRelativeDualizingComplexIso_hom` for variable complexes
 `P` on `Y` and `M` on `X` and a variable morphism `ε : Lf^* P ⟶ M` in place of `𝒪_E`, `𝒪_E` and
-the unit comparison, and for any finite extension `E'` of `ℚ_ℓ`: in this generality the spellings
-`(F ⋙ G).obj P` and `G.obj (F.obj P)` and the instances on `E'` are compared cheaply. -/
+the unit comparison, and for any finite extension `E'` of `ℚ_ℓ`. -/
 private lemma etaleReduction_map_comp_etaleReductionRelativeDualizingComplexIso_hom_aux
     (E' : Type) [Field E'] [Algebra E' (PadicAlgCl ℓ)] [Algebra ℚ_[ℓ] E']
     [IsScalarTower ℚ_[ℓ] E' (PadicAlgCl ℓ)] [FiniteDimensional ℚ_[ℓ] E'] (m : ℕ)
@@ -405,7 +402,6 @@ theorem derivedExtendScalarsDualizingComplexPullbackFstIso_eq_of_compatible (n :
   derivedExtendScalarsDualizingComplexPullbackFstIso_eq_of_etaleReduction ℓ E f d n _
     fun m ↦ etaleReduction_map_comp_etaleReductionRelativeDualizingComplexIso_hom ℓ E f m (hσ m)
       (hU m)
-
 
 /-- **The composition isomorphisms `RΔ^! ω_{p₁} ≅ Λ_X` of the diagonal are compatible with the
 change of level** (the hypothesis `hε` of
@@ -672,7 +668,6 @@ theorem map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_com
       (fibreSquareDiagonal f)
       (map_etaleReductionUpperStarIso_hom_app_comp_derivedExtendScalarsPullbackIso ℓ E.val n _)
       (map_etaleReductionLowerShriekIso_inv_app_comp ℓ E.val n _)) hA
-
 
 /-- **The composition isomorphisms `RΔ^! ω_{p₁} ≅ Λ_X` of the diagonal are compatible with the
 change of level** (the hypothesis `hε` of
