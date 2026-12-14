@@ -282,14 +282,14 @@ noncomputable def boundaryDivisor (c : ↥(Set.range j.base)ᶜ → ℤ) : C.Div
 lemma boundaryDivisor_apply_boundaryClosedPoint (c : ↥(Set.range j.base)ᶜ → ℤ)
     (z : ↥(Set.range j.base)ᶜ) : boundaryDivisor k j c (boundaryClosedPoint k j z) = c z := by
   classical
-  rw [boundaryDivisor, Finsupp.finsetSum_apply]
+  rw [boundaryDivisor, sum_apply]
   simp only [Finsupp.single_apply, (boundaryClosedPoint_injective j).eq_iff]
   simp
 
 lemma boundaryDivisor_apply_of_mem_range (c : ↥(Set.range j.base)ᶜ → ℤ) (P : closedPoints C)
     (hP : P.val ∈ Set.range j.base) : boundaryDivisor k j c P = 0 := by
   classical
-  rw [boundaryDivisor, Finsupp.finsetSum_apply]
+  rw [boundaryDivisor, sum_apply]
   refine Finset.sum_eq_zero fun z _ ↦ Finsupp.single_eq_of_ne ?_
   rintro rfl
   exact z.property hP
@@ -420,7 +420,7 @@ theorem range_residueH1_eq_ker_gysinH2 (N : ℕ) [NeZero N] [NeZero (N : k)] :
     set F : Additive C.functionFieldˣ := .ofMul (Units.mk0 f hf0)
     set E := boundaryDivisor k j fun z ↦ C.ord f z.val
     have hdvd (P : closedPoints C) : (N : ℤ) ∣ (C.div F - E) P := by
-      rw [Finsupp.sub_apply, div_apply]
+      rw [sub_apply, div_apply]
       by_cases hP : P.val ∈ Set.range j.base
       · rw [boundaryDivisor_apply_of_mem_range j _ P hP, sub_zero]
         have h := hres P.val
