@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.PoincareDuality.Biduality.EtaleReductionDualizingUnit
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.EtaleOriginUpperStar
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.DerivedShift
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.UpperStarDerived
 public import WeilConjectures.TraceFormula.TransverseBoundary.MonodromyDevissage
 public import WeilConjectures.TraceFormula.TransverseBoundary.MonodromyPullback
@@ -98,18 +99,6 @@ namespace AlgebraicGeometry.ProEtale
 
 variable (T : Type) [TopologicalSpace T] [Field T] [IsTopologicalRing T] [DiscreteTopology T]
   [Finite T]
-
-/-- The inverse of the derived finite-coefficient comparison commutes with the shifts, being
-`D(Φ⁻¹)` for the exact equivalence `Φ = finiteCoefficientModEquivalence`. -/
-noncomputable instance commShift_finiteCoefficientDerivedEquivalence_inverse (Y : Scheme.{u}) :
-    (finiteCoefficientDerivedEquivalence Y T).inverse.CommShift ℤ :=
-  inferInstanceAs (D((finiteCoefficientModEquivalence Y T).inverse).CommShift ℤ)
-
-/-- The inverse of the derived finite-coefficient comparison is triangulated, being `D(Φ⁻¹)` for
-the exact equivalence `Φ = finiteCoefficientModEquivalence`. -/
-instance isTriangulated_finiteCoefficientDerivedEquivalence_inverse (Y : Scheme.{u}) :
-    (finiteCoefficientDerivedEquivalence Y T).inverse.IsTriangulated :=
-  inferInstanceAs (D((finiteCoefficientModEquivalence Y T).inverse).IsTriangulated)
 
 /-- The inverse of the derived comparison `Φ` sends the unit to the unit
 (`finiteCoefficientDerivedEquivalenceUnitIso`). -/
