@@ -78,7 +78,8 @@ lemma liftPrimeSpectrum_specMap (φ : LocallyConstant T R →+* B) :
     ext t
     by_cases ht : t ∈ ⇑f ⁻¹' {c}
     · have : f t = c := ht
-      simp only [coe_mul, coe_sub, Pi.mul_apply, Pi.sub_apply, algebraMap_apply_apply, this,
+      simp only [FunLike.coe_mul, FunLike.coe_sub, Pi.mul_apply, Pi.sub_apply,
+        algebraMap_apply_apply, this,
         sub_self, zero_mul]
     · simp [e, charFn_apply_of_mem hU.compl ht]
   have he : IsIdempotentElem (φ e) := by

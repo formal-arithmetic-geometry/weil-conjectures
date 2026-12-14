@@ -48,7 +48,7 @@ private noncomputable def mapCompletion
   let f (n : ℕ) : AdicCompletion I T →+* U ⧸ J ^ n :=
     (Ideal.quotientMap (J ^ n) φ (by
       rw [← Ideal.map_le_iff_le_comap, Ideal.map_pow]
-      exact pow_le_pow_left' hφ n)).comp (evalₐ I n).toRingHom
+      exact pow_le_pow_left hφ n)).comp (evalₐ I n).toRingHom
   have hf {i j : ℕ} (hij : i ≤ j) :
       (Ideal.Quotient.factorPow J hij).comp (f j) = f i := by
     ext x

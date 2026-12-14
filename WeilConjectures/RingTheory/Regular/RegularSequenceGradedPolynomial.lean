@@ -386,7 +386,7 @@ private theorem relation_of_zero_relation {R : Type u} [CommRing R] {c : ℕ} (f
   have hh := hz n (p - q) (hp.sub hq) (by rw [map_sub, he, sub_self])
   intro d
   have hd : p.coeff d - q.coeff d ∈ J := by
-    simpa only [AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply] using hh d
+    simpa only [AddMonoidAlgebra.coeff_sub, sub_apply] using hh d
   simpa only [sub_add_cancel] using J.add_mem hd (hc d)
 
 /-- A regular sequence has polynomial associated graded algebra, including the formula

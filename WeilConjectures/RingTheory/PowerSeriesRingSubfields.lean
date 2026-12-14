@@ -126,7 +126,7 @@ theorem iInter_frobenius_subfields_mvPolynomial_mvPowerSeries
         exact (mul_one _).symm
       rw [ha] at hh
       change b.repr (c • f) i = b.repr (a • (1 : A)) i at hh
-      simpa only [map_smul, Finsupp.smul_apply, smul_eq_mul, hrepr_one, mul_one] using hh
+      simpa only [map_smul, smul_apply, smul_eq_mul, hrepr_one, mul_one] using hh
     have heq' : (c : A) * (b.repr f i : A) = (a : A) := by
       exact congrArg (fun x : AJ J => (x : A)) hrepr
     have : f = (b.repr f i : A) := mul_left_cancel₀ hc (hmul.trans heq'.symm)

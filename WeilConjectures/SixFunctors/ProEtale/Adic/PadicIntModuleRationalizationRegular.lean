@@ -478,7 +478,8 @@ lemma exists_finset_sum_padicAlgClBasisIndex {T : Type*} [TopologicalSpace T]
   let Bs := Module.Basis.ofVectorSpace ℚ_[l] (PadicAlgCl l)
   let e := Module.finBasis ℚ_[l] V
   let L (b : padicAlgClBasisIndex l) : V →ₗ[ℚ_[l]] ℚ_[l] :=
-    Finsupp.lapply b ∘ₗ Bs.repr.toLinearMap ∘ₗ V.subtype
+    FunLike.evalLinearMap ℚ_[l] (padicAlgClBasisIndex l →₀ ℚ_[l]) b ∘ₗ Bs.repr.toLinearMap ∘ₗ
+      V.subtype
   let g : C(T, V) := ⟨fun t ↦ ⟨f t, Submodule.subset_span ⟨t, rfl⟩⟩,
     f.continuous.subtype_mk _⟩
   let S : Finset (padicAlgClBasisIndex l) :=

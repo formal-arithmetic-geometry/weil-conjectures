@@ -489,14 +489,14 @@ private noncomputable def sectionCoordinatesHom {I : Type*}
     intro i
     apply ContinuousMap.ext
     intro t
-    simp only [sectionCoordinates_apply, Finsupp.zero_apply, zero_apply]
+    simp only [sectionCoordinates_apply, zero_apply, zero_apply]
     exact map_zero (b.coord i)
   map_add' f g := by
     apply Finsupp.ext
     intro i
     apply ContinuousMap.ext
     intro t
-    simp only [sectionCoordinates_apply, Finsupp.add_apply, add_apply]
+    simp only [sectionCoordinates_apply, add_apply, add_apply]
     exact map_add (b.coord i) _ _
 
 private lemma sectionCoordinates_injective {I : Type*}

@@ -79,8 +79,8 @@ lemma baseChangeReprAux_smul (r : k' ⊗[k] R) (y : k' ⊗[k] B) :
     | add y y' hy hy' => simp only [smul_add, map_add, hy, hy']
     | tmul x' c =>
       ext i
-      rw [baseChangeAlgebra_smul_tmul, baseChangeReprAux_tmul, Finsupp.smul_apply,
-        baseChangeReprAux_tmul, smul_eq_mul, tmul_mul_tmul, map_smul, Finsupp.smul_apply,
+      rw [baseChangeAlgebra_smul_tmul, baseChangeReprAux_tmul, smul_apply,
+        baseChangeReprAux_tmul, smul_eq_mul, tmul_mul_tmul, map_smul, smul_apply,
         smul_eq_mul]
 
 /-- The coordinates of `k' ⊗[k] B` over `k' ⊗[k] R` in the base change of a basis of `B`. -/

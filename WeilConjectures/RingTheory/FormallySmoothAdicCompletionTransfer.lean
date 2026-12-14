@@ -89,7 +89,7 @@ theorem formallySmoothAdic_completion_transfer
     exact Ideal.mem_map_of_mem _ (map_nonunit φ a ha)
   have hp (n : ℕ) : (NA ^ n).map ψ ≤ NB ^ n := by
     rw [Ideal.map_pow]
-    exact pow_le_pow_left' hmap n
+    exact pow_le_pow_left hmap n
   change FormallySmoothAdic CA CB NB
   intro D _ _ J hJ g hg
   let : Algebra A D := ((algebraMap CA D).comp (algebraMap A CA)).toAlgebra

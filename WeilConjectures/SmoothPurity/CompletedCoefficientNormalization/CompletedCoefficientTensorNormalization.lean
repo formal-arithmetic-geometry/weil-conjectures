@@ -487,7 +487,7 @@ private theorem integral_inclusion (iota : H →ₐ[Padic l] F) :
   rw [Ideal.map_pow]
   change Ideal.map f (Ideal.span {Padic.coefficientExtensionUniformizer l H}) ^ (n + 1) ≤
     Ideal.span {Padic.coefficientExtensionUniformizer l F} ^ (n + 1)
-  apply pow_le_pow_left'
+  apply pow_le_pow_left
   rw [Ideal.map_span, Set.image_singleton, Ideal.span_le, Set.singleton_subset_iff]
   rw [hgenS]
   apply (hS.2.1 _).mpr

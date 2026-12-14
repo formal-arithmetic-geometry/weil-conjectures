@@ -94,7 +94,7 @@ private theorem formallySmoothAdic_of_completion
     change α a ∈ J
     apply Ideal.Quotient.eq_zero_iff_mem.mp
     have hfa : f a ∈ (maximalIdeal B) ^ k := by
-      exact (pow_le_pow_left' (map_maximalIdeal_le f) k)
+      exact (pow_le_pow_left (map_maximalIdeal_le f) k)
         (by rw [← Ideal.map_pow]; exact Ideal.mem_map_of_mem f ha)
     exact (g.commutes a).symm.trans (hgk (f a) hfa)
   have hαkill : ∀ a ∈ (maximalIdeal A) ^ (k + k), α a = 0 := by
@@ -144,7 +144,7 @@ private theorem formallySmoothAdic_of_completion
               AdicCompletion.evalₐ_of _ _ a₀, ha₀, sub_self]
         have hψd : ψ (a - cA a₀) ∈ maximalIdeal Bhat ^ k := by
           apply Ideal.pow_le_pow_right (Nat.le_add_right k k)
-          exact (pow_le_pow_left' (map_maximalIdeal_le ψ) (k + k))
+          exact (pow_le_pow_left (map_maximalIdeal_le ψ) (k + k))
             (by rw [← Ideal.map_pow]; exact Ideal.mem_map_of_mem ψ hd)
         have hgd : ghat (ψ a) = ghat (ψ (cA a₀)) := by
           simpa only [map_sub, sub_eq_zero] using hghatkill _ hψd

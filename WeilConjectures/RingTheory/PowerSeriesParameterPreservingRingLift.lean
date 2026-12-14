@@ -179,7 +179,7 @@ theorem exists_parameterPreserving_ringLift
     let a : Ideal T := Ideal.span (Set.range (X : Fin m → T))
     obtain ⟨f₀, hf₀, _⟩ := (field_cohen_power_series_formally_smooth m a
       (Or.inl ⟨hfield, hchar, rfl⟩)).2 D J hJ g.toRingHom k hk
-      (fun x hx ↦ hgk x ((pow_le_pow_left' hvarle k) hx))
+      (fun x hx ↦ hgk x ((pow_le_pow_left hvarle k) hx))
     obtain ⟨_, _, e₀, _, he₀⟩ := exists_algEquiv_quotient_parameters_field ΛT m []
       (t.map i ++ y) (by simpa using hy)
     have hempty : Ideal.span {a : T | a ∈ ([] : List T)} = ⊥ := by simp
@@ -217,7 +217,7 @@ theorem exists_parameterPreserving_ringLift
         exact hXmax j
     obtain ⟨f₀, hf₀, _⟩ := (field_cohen_power_series_formally_smooth m a
       (Or.inr ⟨p, hcohen, rfl⟩)).2 D J hJ g.toRingHom k hk
-      (fun x hx ↦ hgk x ((pow_le_pow_left' hale k) hx))
+      (fun x hx ↦ hgk x ((pow_le_pow_left hale k) hx))
     have htcons : t = (p : R) :: t.tail := by
       cases t with
       | nil => simp at hhead

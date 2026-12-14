@@ -113,7 +113,7 @@ private theorem shiftedGrade_smul {k : Type u} [Field k] {r : ℕ}
     s • x ∈ shiftedGrade e ((n : ℤ) + j) := by
   apply (mem_shiftedGrade _ _ _).mpr
   intro a t ht
-  rw [Finsupp.smul_apply, smul_eq_mul] at ht
+  rw [smul_apply, smul_eq_mul] at ht
   rcases shiftedGrade_coefficient hx a with hz | ⟨m, hm, he⟩
   · simp [hz] at ht
   · have hmul := (hs : s.IsHomogeneous n).mul hm
