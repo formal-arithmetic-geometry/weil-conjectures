@@ -159,7 +159,19 @@ private theorem towerSequenceDirectImage_equivalence :
         _ = φ ≫ 𝟙 _ ≫ inv φ := congrArg (fun h ↦ φ ≫ h ≫ inv φ) ht
         _ = _ := by simp
     exact congrArg (fun f ↦ f.hom) hh
-  exact (SheafOfModules.pushforwardPushforwardEquivalence eqv φ ψ H₁ H₂).isEquivalence_functor
+  have := Functor.isContinuous_comp eqv.inverse eqv.functor K J K
+  have := Functor.isContinuous_comp eqv.functor eqv.inverse J K J
+  have H₁' : SheafOfModules.pushforwardIdHom R ≫
+      (Functor.sheafPushforwardContinuousNatTrans eqv.counit RingCat K K).app R =
+        SheafOfModules.pushforwardCompHom ψ φ := by
+    ext U : 3
+    simpa using NatTrans.congr_app H₁ U
+  have H₂' : SheafOfModules.pushforwardCompHom φ ψ ≫
+      (Functor.sheafPushforwardContinuousNatTrans eqv.unit RingCat J J).app S =
+        SheafOfModules.pushforwardIdHom S := by
+    ext U : 3
+    simpa using NatTrans.congr_app H₂ U
+  exact (SheafOfModules.pushforwardPushforwardEquivalence eqv φ ψ H₁' H₂').isEquivalence_functor
 
 private abbrev towerQuotientRing (W : Scheme.{t}) (n : ℕ) :=
   integralCoefficientSheaf l E W n

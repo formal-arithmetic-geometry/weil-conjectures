@@ -94,7 +94,19 @@ private theorem quotientModuleEquivalence {X Y : Scheme.{t}} (g : X ⟶ Y) [IsIs
         _ = φ ≫ 𝟙 _ ≫ c := congrArg (fun h ↦ φ ≫ h ≫ c) ht
         _ = _ := by simp [φ]
     exact congrArg (fun f ↦ f.hom) hh
-  let EM := SheafOfModules.pushforwardPushforwardEquivalence E φ ψ H₁ H₂
+  have := Functor.isContinuous_comp G F (ProEt.topology Y) (ProEt.topology X) (ProEt.topology Y)
+  have := Functor.isContinuous_comp F G (ProEt.topology X) (ProEt.topology Y) (ProEt.topology X)
+  have H₁' : SheafOfModules.pushforwardIdHom RY ≫
+      (Functor.sheafPushforwardContinuousNatTrans E.counit RingCat _ _).app RY =
+        SheafOfModules.pushforwardCompHom ψ φ := by
+    ext U : 3
+    simpa using NatTrans.congr_app H₁ U
+  have H₂' : SheafOfModules.pushforwardCompHom φ ψ ≫
+      (Functor.sheafPushforwardContinuousNatTrans E.unit RingCat _ _).app RX =
+        SheafOfModules.pushforwardIdHom RX := by
+    ext U : 3
+    simpa using NatTrans.congr_app H₂ U
+  let EM := SheafOfModules.pushforwardPushforwardEquivalence E φ ψ H₁' H₂'
   exact EM.isEquivalence_functor
 
 private theorem quotientDifferenceSquare
