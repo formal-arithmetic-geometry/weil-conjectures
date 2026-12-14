@@ -64,6 +64,12 @@ noncomputable def zpowMapIso {L : C} {L' : D} (e : TensorInverse L) (e' : Tensor
   | .ofNat n => tensorPowNatMapIso F h n
   | .negSucc n => tensorPowNatMapIso F (((e.map F).ofIso h).objIso e') (n + 1)
 
+@[simp]
+lemma zpowMapIso_natCast {L : C} {L' : D} (e : TensorInverse L) (e' : TensorInverse L')
+    (F : C ⥤ D) [F.Monoidal] (h : F.obj L ≅ L') (n : ℕ) :
+    e.zpowMapIso e' F h n = tensorPowNatMapIso F h n :=
+  rfl
+
 section Naturality
 
 open Functor.LaxMonoidal Functor.OplaxMonoidal
