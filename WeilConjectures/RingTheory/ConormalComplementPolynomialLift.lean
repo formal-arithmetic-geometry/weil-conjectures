@@ -76,7 +76,7 @@ private theorem polynomialLift_exists
       rw [hx0, map_zero])
   have hJsq (x : G.Ring) (hx : x ∈ G.toExtension.ker ^ 2) : β x = 0 := by
     have h : G.toExtension.ker ^ 2 ≤ (I ^ 2).comap β.toRingHom :=
-      (pow_le_pow_left' hJI 2).trans (Ideal.le_comap_pow β.toRingHom 2)
+      (pow_le_pow_left hJI 2).trans (Ideal.le_comap_pow β.toRingHom 2)
     have hm := h hx
     rw [hI] at hm
     exact hm

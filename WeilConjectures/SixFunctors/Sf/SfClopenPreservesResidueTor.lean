@@ -220,7 +220,9 @@ private theorem sliceModuleTransport
       (Category.id_comp (c.inv.hom.app U))).trans hc
   let : e.symm.functor.IsContinuous K J := hInv
   let : e.symm.inverse.IsContinuous J K := hFor
-  let q := SheafOfModules.pushforwardPushforwardEquivalence e.symm c.hom ψ H₁ H₂
+  let q := SheafOfModules.pushforwardPushforwardEquivalence e.symm c.hom ψ
+    (by ext U : 3; exact (Category.id_comp _).trans (NatTrans.congr_app H₁ U))
+    (by ext U : 3; exact (Category.assoc _ _ _).trans (NatTrans.congr_app H₂ U))
   exact q.isEquivalence_functor
 
 private def moduleRestrictionSliceIso

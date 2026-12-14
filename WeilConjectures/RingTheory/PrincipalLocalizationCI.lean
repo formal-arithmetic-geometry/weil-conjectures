@@ -44,7 +44,7 @@ private noncomputable def fibrePresentationEquiv
   rw [Ideal.map_span, Ideal.map_span]
   congr 1
   ext x
-  simp [e, Set.mem_image, Set.mem_range, Algebra.TensorProduct.includeRight_apply]
+  simp [e, Set.mem_image, Set.mem_range]
 
 /-- A nonempty open subspace of a spectrum with constant local dimension has that dimension. -/
 private theorem principalOpen_dim

@@ -49,7 +49,7 @@ lemma coeff_mem_pow_of_mem_extendedReesAlgebra {I : Ideal R} {x : R[T;T⁻¹]}
     · subst h; simp
     · exact zero_mem _
   | add x y _ _ hx hy =>
-    rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply]; exact add_mem (hx j) (hy j)
+    rw [AddMonoidAlgebra.coeff_add, add_apply]; exact add_mem (hx j) (hy j)
   | mul x y _ _ hx hy =>
     classical
     rw [AddMonoidAlgebra.coeff_mul]
@@ -162,7 +162,7 @@ lemma coeff_mvPolynomialToRees (P : MvPolynomial (Fin c) R) (d : ℕ) :
     (mvPolynomialToRees a P : R[T;T⁻¹]).coeff (-(d : ℤ)) =
       MvPolynomial.eval a (MvPolynomial.homogeneousComponent d P) := by
   conv_lhs => rw [← P.sum_homogeneousComponent]
-  rw [map_sum, AddSubmonoidClass.coe_finsetSum, AddMonoidAlgebra.coeff_sum, Finset.sum_apply']
+  rw [map_sum, AddSubmonoidClass.coe_finsetSum, AddMonoidAlgebra.coeff_sum, sum_apply]
   simp_rw [coe_mvPolynomialToRees_of_isHomogeneous a
     (MvPolynomial.homogeneousComponent_isHomogeneous _ _), T_pow, ← single_eq_C_mul_T,
     AddMonoidAlgebra.coeff_single, Finsupp.single_apply]

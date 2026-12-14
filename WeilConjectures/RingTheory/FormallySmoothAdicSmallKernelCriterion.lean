@@ -93,7 +93,7 @@ theorem formallySmoothAdic_of_smallKernel_lifts
       calc
         n ^ (k * 2) = (n ^ k) ^ 2 := pow_mul n k 2
         _ ≤ ((RingHom.ker p.toRingHom).comap f.toRingHom) ^ 2 :=
-          pow_le_pow_left' hle 2
+          pow_le_pow_left hle 2
         _ ≤ ((RingHom.ker p.toRingHom) ^ 2).comap f.toRingHom :=
           Ideal.le_comap_pow f.toRingHom 2
         _ = (⊥ : Ideal E).comap f.toRingHom := by rw [hp2]
@@ -152,7 +152,7 @@ theorem formallySmoothAdic_of_smallKernel_lifts
         rw [hker, ← Ideal.map_pow]
         have hIe : (I e) ^ 2 = ⊥ := by
           apply le_antisymm _ bot_le
-          exact (pow_le_pow_left' (hIJ e) 2).trans_eq hJ
+          exact (pow_le_pow_left (hIJ e) 2).trans_eq hJ
         rw [hIe, Ideal.map_bot]
       have hsmall : ∀ x ∈ n, ∀ d : D ⧸ I (e + 1), p d = f x →
           ∀ j ∈ RingHom.ker p.toRingHom, d * j = 0 := by

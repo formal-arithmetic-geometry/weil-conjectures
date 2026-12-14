@@ -88,7 +88,7 @@ theorem exists_artinSchreier_root_of_transcendental {p : ℕ} [Fact p.Prime] [Ch
       · rw [map_mul]
         exact (mul_le_of_le_one_left zero_le hS).trans_lt ih
       · rw [map_mul, map_pow]
-        exact (mul_le_of_le_one_left zero_le (pow_le_one' hT _)).trans_lt hST
+        exact (mul_le_of_le_one_left zero_le (pow_le_one hT _)).trans_lt hST
   have hres : ∀ z ∈ L₂, v z ≤ 1 → ∀ (s : Finset ι) (c : ι → Ω), (∀ i ∈ s, c i ∈ K) →
       (∀ i ∈ s, v (c i) ≤ 1) → v (z ^ p - ∑ i ∈ s, c i * w i) < 1 →
         ∀ i ∈ s, v (c i) < 1 := by
@@ -97,7 +97,7 @@ theorem exists_artinSchreier_root_of_transcendental {p : ℕ} [Fact p.Prime] [Ch
     rw [not_lt] at hge
     obtain ⟨N, y, hy, hyv⟩ := hpb (∑ j ∈ s, Finsupp.single (some (j, 0)) (c j))
       (sum_single_some_mem _ s hcK) (fun j ↦ by
-        rw [Finsupp.finsetSum_apply]
+        rw [sum_apply]
         refine v.map_sum_le fun j' hj' ↦ ?_
         rw [Finsupp.single_apply]
         split_ifs
@@ -109,13 +109,13 @@ theorem exists_artinSchreier_root_of_transcendental {p : ℕ} [Fact p.Prime] [Ch
     have hZL : Z ∈ L₂ := sum_mem fun k _ ↦ L₂.mul_mem (hL (hy k).1) (L₂.pow_mem hz _)
     have hZ1 : v Z ≤ 1 := v.map_sum_le fun k _ ↦ by
       rw [map_mul, map_pow]
-      exact mul_le_one' (hy k).2 (pow_le_one' hz1 _)
+      exact mul_le_one (hy k).2 (pow_le_one hz1 _)
     have hZp : Z ^ p = ∑ k ∈ Finset.range N, y k ^ p * (z ^ p) ^ k := by
       rw [hZdef, sum_pow_char]
       exact Finset.sum_congr rfl fun k _ ↦ by rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm k p]
     have hzp1 : v (z ^ p) ≤ 1 := by
       rw [map_pow]
-      exact pow_le_one' hz1 _
+      exact pow_le_one hz1 _
     have hS1 : v S ≤ 1 := by
       rw [← sub_sub_cancel (z ^ p) S]
       exact v.map_sub_le hzp1 hlt.le
@@ -123,7 +123,7 @@ theorem exists_artinSchreier_root_of_transcendental {p : ℕ} [Fact p.Prime] [Ch
       rw [hZp, ← Finset.sum_sub_distrib]
       refine v.map_sum_lt one_ne_zero fun k _ ↦ ?_
       rw [← mul_sub, map_mul, map_pow]
-      refine (mul_le_of_le_one_left zero_le (pow_le_one' (hy k).2 _)).trans_lt ?_
+      refine (mul_le_of_le_one_left zero_le (pow_le_one (hy k).2 _)).trans_lt ?_
       refine hpowcong S (z ^ p) hS1 hzp1 ?_ k
       rw [← v.map_neg, neg_sub]
       exact hlt

@@ -87,8 +87,8 @@ private lemma prefix_support_shift {R : Type u} [CommRing R]
   ext j
   simp only [Set.mem_ofPred_eq]
   constructor <;> rintro ⟨hj, he⟩ <;> refine ⟨hj, ?_⟩
-  · simpa [Finsupp.add_apply, Finsupp.single_eq_of_ne (Fin.ne_of_lt hj)] using he
-  · simpa [Finsupp.add_apply, Finsupp.single_eq_of_ne (Fin.ne_of_lt hj)] using he
+  · simpa [add_apply, Finsupp.single_eq_of_ne (Fin.ne_of_lt hj)] using he
+  · simpa [add_apply, Finsupp.single_eq_of_ne (Fin.ne_of_lt hj)] using he
 
 private lemma polynomial_step_iff {R : Type u} [CommRing R]
     (r : ℕ) (f : Fin r → R) (i : Fin r) :
@@ -237,7 +237,7 @@ private lemma subsequence_regular_of_coeff_condition {R : Type u} [CommRing R]
     let i : Fin r := s[k]
     let E : Fin r →₀ ℕ := ∑ j ∈ (s.take k).toFinset, Finsupp.single j 1
     have he (j : Fin r) : E j ≠ 0 ↔ j ∈ s.take k := by
-      simp [E, Finsupp.single_apply, Finset.sum_apply, eq_comm]
+      simp [E, Finsupp.single_apply, eq_comm]
     have hlt (j : Fin r) (hj : j ∈ s.take k) : j.val < i.val := by
       obtain ⟨n, hn, rfl⟩ := List.mem_take_iff_getElem.mp hj
       exact List.pairwise_iff_getElem.mp hp n k (lt_of_lt_of_le hn (Nat.min_le_right _ _))

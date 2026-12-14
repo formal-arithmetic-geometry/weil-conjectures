@@ -50,7 +50,7 @@ private noncomputable def completionMap
     AdicCompletion I T →+* AdicCompletion K U := by
   let hpow (n : ℕ) : I ^ n ≤ (K ^ n).comap φ := by
     rw [← Ideal.map_le_iff_le_comap, Ideal.map_pow]
-    exact pow_le_pow_left' hφ n
+    exact pow_le_pow_left hφ n
   let f (n : ℕ) : AdicCompletion I T →+* U ⧸ K ^ n :=
     (Ideal.quotientMap (K ^ n) φ (hpow n)).comp (evalₐ I n).toRingHom
   have hf {i j : ℕ} (hij : i ≤ j) :

@@ -98,8 +98,7 @@ theorem Scheme.Hom.exists_divisor_restriction_picard
               apply Subtype.ext
               exact hQ'.symm.trans ((congrArg (fun q : closedPoints C ↦ c.i.base q.val)
                 he).trans hQ)
-          simp only [Finsupp.single_apply]
-          simp only [heq]
+          simp only [Finsupp.single_apply, heq]
       · refine ⟨0, ?_, ?_⟩
         · simp only [map_zero, toMul_zero, Scheme.Divisor.toPic_single,
             toMul_zsmul, toMul_ofMul, map_zpow]

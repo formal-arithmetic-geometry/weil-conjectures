@@ -59,7 +59,7 @@ theorem exists_completion_map_atPrime
   have hmap : Ip.map f ≤ Iq := IsLocalRing.map_maximalIdeal_le f
   have hpow (n : ℕ) : (Ip ^ n).map f ≤ Iq ^ n := by
     rw [Ideal.map_pow]
-    exact pow_le_pow_left' hmap n
+    exact pow_le_pow_left hmap n
   let qmap (n : ℕ) : Rp ⧸ Ip ^ n →+* Sq ⧸ Iq ^ n :=
     Ideal.quotientMap (Iq ^ n) f (Ideal.map_le_iff_le_comap.mp (hpow n))
   let F (n : ℕ) := (qmap n).comp (AdicCompletion.evalₐ Ip n).toRingHom

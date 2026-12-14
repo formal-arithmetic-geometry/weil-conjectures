@@ -40,7 +40,7 @@ theorem IsAdicComplete.of_le_maximalIdeal
   intro f hf
   obtain ⟨L, hL⟩ := IsPrecomplete.prec'
     (I := IsLocalRing.maximalIdeal R) (M := R) f (fun {m n} hmn ↦
-      SModEq.mono (Submodule.smul_mono_left (pow_le_pow_left' hI m)) (hf hmn))
+      SModEq.mono (Submodule.smul_mono_left (pow_le_pow_left hI m)) (hf hmn))
   refine ⟨L, fun n ↦ SModEq.sub_mem.mpr ?_⟩
   simp only [Ideal.smul_eq_mul, Ideal.mul_top]
   let Q := R ⧸ (I ^ n : Submodule R R)
