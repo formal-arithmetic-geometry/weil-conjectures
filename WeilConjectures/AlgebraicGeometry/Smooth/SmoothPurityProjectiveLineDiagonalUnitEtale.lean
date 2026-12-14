@@ -71,15 +71,18 @@ spelled so that both sides of each transported equation have syntactically equal
 ## TODO
 
 Prove `exists_towerDiagonalKernel_etaleClass_projectiveLine` with
-`κ := towerClassKernel tW v δ` and the data of `exists_towerClassData_projectiveLine`. Missing:
-* the étale class `c`: the class whose comparison is level `n` of `δ`. Its cycle class is the
-  Chern class of `O(Δ)`, by `levelCycleClass_eq_finiteOrdinaryCoordinateArrow`,
-  `singleFunctorObjUnitIso_hom_comp_chernClass_comp_tateObjectOneIso` and
-  `AlgebraicGeometry.Etale.cartierKummerCycleClass_eq_chernClass`, so it is a diagonal class by
-  `AlgebraicGeometry.Etale.isProjectiveLineDiagonalClass_of_cycleClass`.
+`κ := towerClassKernel tW v δ` and the data of
+`exists_towerClassData_isProjectiveLineDiagonalClass`, which also gives at every level `n` an
+étale diagonal class `cl` whose comparison is level `n` of `δ` (`levelTowerClassImage`). Missing:
+* a level `n` kernel `κn` defined directly at level `n` (a level unitor, the inverse of the level
+  projection map along `Δ`, the level class of `δ` and the level form of `twistShiftIsoTensor`),
+  and the identity between it and level `n` of `κ` through the evaluation isomorphisms;
 * level `n` formulas for `twistShiftIsoTensor` and for the unitor of `tensorUnitIso` (the level
-  closed structure has no fixed unit), and the comparison through `C` of the level twist-push mate
-  (`levelTwistPushMate`) with the projection formula along `a`, which fixes `ζ`.
+  closed structure has no fixed unit), and the comparison `C` of the left unitor in coefficient
+  coordinates;
+* a choice `ζ := twistComparisonOfTensor ζP` and the compatibility `hα` of
+  `levelKernelTargetComparison_app_eq_of_positivePullback`, which reduces the étale condition to
+  an identity on `W` before the direct image along `a`.
 -/
 
 @[expose] public noncomputable section
