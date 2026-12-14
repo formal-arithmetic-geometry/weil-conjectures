@@ -14,8 +14,8 @@ public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.Hom
 The identification `D(ν^*) Λ ≅ Λ` of the comparison pullback is the comparison
 `D(ν^*) ∘ Qh ≅ Qh ∘ K(ν^*)` at the unit followed by the morphism `ν^*(Λ[0]) ⟶ Λ[0]` induced by
 `ν^* Λ ≅ Λ`
-(`AlgebraicGeometry.ProEtale.DerivedCategory.mapDerivedCategoryComparisonUpperStarUnitIso_hom_eq`), an instance of
-`CategoryTheory.Functor.mapDerivedCategoryObjUnitIso_hom_eq_singleHom`.
+(`AlgebraicGeometry.ProEtale.DerivedCategory.mapDerivedCategoryComparisonUpperStarUnitIso_hom_eq`),
+an instance of `CategoryTheory.Functor.mapDerivedCategoryObjUnitIso_hom_eq_singleHom`.
 -/
 
 @[expose] public section
