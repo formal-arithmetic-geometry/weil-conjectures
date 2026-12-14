@@ -22,7 +22,9 @@ restrictions of scalars and the tensor isomorphisms
 (`ProEtale.map_μ_comap_comp_finiteCoefficientModEquivalenceComapIso_hom_app`). Both sides are
 read on underlying abelian sheaves, where the identification is the identity and the tensor
 isomorphisms become the tensor maps of the underlying abelian sheaf functors
-(`ProEtale.tensorObjπ_comp_map_finiteCoefficientModEquivalenceTensorIso_hom`).
+(`ProEtale.tensorObjπ_comp_map_finiteCoefficientModEquivalenceTensorIso_hom`). We also record the
+naturality of these tensor isomorphisms in both variables
+(`ProEtale.finiteCoefficientModEquivalenceTensorIso_hom_naturality`).
 -/
 
 @[expose] public section
@@ -85,5 +87,24 @@ lemma map_μ_comap_comp_finiteCoefficientModEquivalenceComapIso_hom_app
   erw [Category.comp_id, MonoidalCategory.id_tensorHom_id, Category.id_comp,
     Sheaf.μ_sheafComposeForget₂_comp_map_μ_restrictScalars_assoc]
   exact (Mod.tensorObjπ_comapTensorHom_hom ψ M N).trans h'.symm
+
+
+/-- The tensor isomorphism `finiteCoefficientModEquivalenceTensorIso` is natural in both
+variables. -/
+@[reassoc]
+lemma finiteCoefficientModEquivalenceTensorIso_hom_naturality
+    {A A' B B' : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
+      (condensedRingObj (Profinite.continuousMapRingObj T) X)} (f : A ⟶ A') (g : B ⟶ B') :
+    (finiteCoefficientModEquivalence X T).functor.map (f ⊗ₘ g) ≫
+        (((finiteCoefficientModEquivalenceTensorIso X T).hom.app A').app B') =
+      (((finiteCoefficientModEquivalenceTensorIso X T).hom.app A).app B) ≫
+        ((finiteCoefficientModEquivalence X T).functor.map f ⊗ₘ
+          (finiteCoefficientModEquivalence X T).functor.map g) := by
+  have h₁ :=
+    NatTrans.congr_app ((finiteCoefficientModEquivalenceTensorIso X T).hom.naturality f) B
+  have h₂ := ((finiteCoefficientModEquivalenceTensorIso X T).hom.app A').naturality g
+  dsimp at h₁ h₂
+  rw [MonoidalCategory.tensorHom_def, Functor.map_comp, Category.assoc, h₂, reassoc_of% h₁,
+    MonoidalCategory.tensorHom_def]
 
 end AlgebraicGeometry.ProEtale

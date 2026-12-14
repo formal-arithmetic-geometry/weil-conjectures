@@ -36,6 +36,8 @@ universe u
 
 open CategoryTheory Category MonoidalCategory Functor.LaxMonoidal Functor.OplaxMonoidal
 
+open scoped CategoryTheory.Obj
+
 namespace CategoryTheory.Adjunction
 
 variable {𝓜 𝓜₁ 𝓜₀ 𝒮₁ 𝒮₀ : Type*} [Category* 𝓜] [MonoidalCategory 𝓜] [Category* 𝓜₁]
@@ -106,3 +108,81 @@ theorem map_comp_counit_app_unit_of_lax (uΦ₁ : Φ₁.obj (𝟙_ 𝓜₁) ≅ 
   erw [adj.counit_naturality, adj.counit_naturality_assoc, adj.map_ε_comp_counit_app_unit_assoc]
 
 end CategoryTheory.Adjunction
+
+namespace AlgebraicGeometry.ProEtale.CondensedRing
+
+open Scheme
+
+variable (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
+
+/-- **The transposed sheaf transition is compatible with the tensor products**: the hypothesis
+`hσ₂` of `etaleReductionTateTwistObjectCompatible_of_monoidal`, for the transposed sheaf
+transition `σ` (`hσ`) on any scheme `Y`. -/
+theorem sheafTransitionTranspose_tensor (Y : Scheme.{u}) (n : ℕ)
+    (σ : ∀ T : Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y),
+      (Sheaf.extendScalars (Scheme.ProEt.topology Y)
+          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)).obj
+          ((finiteCoefficientModEquivalence Y
+            (PadicAlgCl.integersModPow ℓ E.val (n + 1))).functor.obj
+            ((Mod.extendScalars (integersModPowReduction Y ℓ E.val (n + 1))).obj T)) ⟶
+        (finiteCoefficientModEquivalence Y (PadicAlgCl.integersModPow ℓ E.val n)).functor.obj
+          ((Mod.extendScalars (integersModPowReduction Y ℓ E.val n)).obj T))
+    (hσ : ∀ T, σ T =
+      (Sheaf.extendScalars (Scheme.ProEt.topology Y)
+          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)).map
+          ((finiteCoefficientModEquivalence Y
+            (PadicAlgCl.integersModPow ℓ E.val (n + 1))).functor.map
+            ((Mod.extendScalarsTransition _ _ _
+              (integersModPowReduction_comp_integersModPowTransition Y ℓ E.val n)).app T) ≫
+          (finiteCoefficientModEquivalenceComapIso Y
+            (PadicAlgCl.integersModPowTransition ℓ E.val n)).hom.app
+            ((Mod.extendScalars (integersModPowReduction Y ℓ E.val n)).obj T)) ≫
+        (Sheaf.extendScalarsAdjunction (Scheme.ProEt.topology Y)
+          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)).counit.app
+          ((finiteCoefficientModEquivalence Y
+            (PadicAlgCl.integersModPow ℓ E.val n)).functor.obj
+            ((Mod.extendScalars (integersModPowReduction Y ℓ E.val n)).obj T)))
+    (A B : Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y)) :
+    letI := Mod.extendScalarsMonoidal (integersModPowReduction Y ℓ E.val (n + 1))
+    letI := Mod.extendScalarsMonoidal (integersModPowReduction Y ℓ E.val n)
+    σ (A ⊗ B) = (Sheaf.extendScalars (Scheme.ProEt.topology Y)
+        (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)).map
+        ((finiteCoefficientModEquivalence Y
+          (PadicAlgCl.integersModPow ℓ E.val (n + 1))).functor.map
+          (Functor.OplaxMonoidal.δ _ A B) ≫
+          (((finiteCoefficientModEquivalenceTensorIso Y _).app _).app _).hom) ≫
+      Functor.OplaxMonoidal.δ _ _ _ ≫ (σ A ⊗ₘ σ B) ≫
+      (((finiteCoefficientModEquivalenceTensorIso Y _).app _).app _).inv ≫
+      (finiteCoefficientModEquivalence Y
+          (PadicAlgCl.integersModPow ℓ E.val n)).functor.map (Functor.LaxMonoidal.μ _ A B) := by
+  let := Mod.extendScalarsMonoidal (integersModPowReduction Y ℓ E.val (n + 1))
+  let := Mod.extendScalarsMonoidal (integersModPowReduction Y ℓ E.val n)
+  let ρ := PadicAlgCl.integersModPowTransition ℓ E.val n
+  let ψ := coefficientMap (Profinite.continuousMapRingObjMap.{u} ρ
+    continuous_of_discreteTopology) Y
+  let := Mod.comapLaxMonoidal ψ
+  have : (Sheaf.extendScalarsAdjunction (Scheme.ProEt.topology Y) ρ.ulift).IsMonoidal :=
+    isMonoidal_sheafAdjunction (Scheme.ProEt.topology Y)
+      (ModuleCat.extendRestrictScalarsAdj.{u + 1, u + 1, u + 1} ρ.ulift)
+  have h : integersModPowReduction Y ℓ E.val (n + 1) ≫ ψ = integersModPowReduction Y ℓ E.val n :=
+    integersModPowReduction_comp_integersModPowTransition Y ℓ E.val n
+  have htΦ : ∀ {A A' B B'} (f : A ⟶ A') (g : B ⟶ B'),
+      (finiteCoefficientModEquivalence Y (PadicAlgCl.integersModPow ℓ E.val (n + 1))).functor.map
+          (f ⊗ₘ g) ≫ (((finiteCoefficientModEquivalenceTensorIso Y _).hom.app A').app B') =
+        (((finiteCoefficientModEquivalenceTensorIso Y _).hom.app A).app B) ≫
+          ((finiteCoefficientModEquivalence Y _).functor.map f ⊗ₘ
+            (finiteCoefficientModEquivalence Y _).functor.map g) :=
+    fun f g ↦ finiteCoefficientModEquivalenceTensorIso_hom_naturality _ f g
+  have key := Adjunction.map_comp_counit_app_tensor_of_lax
+    (Sheaf.extendScalarsAdjunction (Scheme.ProEt.topology Y) ρ.ulift)
+    (Mod.extendScalarsTransition _ ψ _ h) (finiteCoefficientModEquivalenceComapIso Y ρ).hom
+    (fun A B ↦ ((finiteCoefficientModEquivalenceTensorIso Y _).app A).app B)
+    (fun A B ↦ ((finiteCoefficientModEquivalenceTensorIso Y _).app A).app B) htΦ A B
+    (Mod.extendScalarsTransition_app_tensor _ _ _ h A B)
+    (map_μ_comap_comp_finiteCoefficientModEquivalenceComapIso_hom_app Y ρ _ _)
+  rw [hσ, hσ A, hσ B]
+  exact_by_kernel key
+
+end AlgebraicGeometry.ProEtale.CondensedRing
