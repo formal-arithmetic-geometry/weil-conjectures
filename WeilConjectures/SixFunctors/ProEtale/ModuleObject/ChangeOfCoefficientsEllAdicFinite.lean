@@ -43,13 +43,14 @@ open Scheme
 
 variable {ℓ : ℕ} [Fact ℓ.Prime] {Λ : CommMon (Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})}
   {F : PadicAlgCl.FiniteIntermediateField ℓ}
-  (a : Λ ⟶ CommMon.mk (Profinite.padicIntegersRingObj.{u} ℓ F.1))
+  (a : Λ ⟶ CommMon.mk (Profinite.padicIntegersRingObj.{u} ℓ F.val))
   {A : Type} [TopologicalSpace A] [CommRing A] [IsTopologicalRing A] [DiscreteTopology A]
-  [Finite A] (n : ℕ) [NeZero n] (ψ : PadicAlgCl.integersModPow ℓ F.1 n →+* A)
-  (b : Profinite.padicIntegersRingObj.{u} ℓ F.1 ⟶ Profinite.continuousMapRingObj A) [IsMonHom b]
-  (hb : (Profinite.padicIntegersRingObjToIntegersModPow.{u} ℓ F.1 n :
-      Profinite.padicIntegersRingObj ℓ F.1 ⟶
-        Profinite.continuousMapRingObj (PadicAlgCl.integersModPow ℓ F.1 n)) ≫
+  [Finite A] (n : ℕ) [NeZero n] (ψ : PadicAlgCl.integersModPow ℓ F.val n →+* A)
+  (b : Profinite.padicIntegersRingObj.{u} ℓ F.val ⟶ Profinite.continuousMapRingObj A)
+  [IsMonHom b]
+  (hb : (Profinite.padicIntegersRingObjToIntegersModPow.{u} ℓ F.val n :
+      Profinite.padicIntegersRingObj ℓ F.val ⟶
+        Profinite.continuousMapRingObj (PadicAlgCl.integersModPow ℓ F.val n)) ≫
       Profinite.continuousMapRingObjMap ψ continuous_of_discreteTopology = b)
   (c : Λ.X ⟶ Profinite.continuousMapRingObj A) [IsMonHom c] (hc : ofCommMonHom a ≫ b = c)
 

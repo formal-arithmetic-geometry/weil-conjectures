@@ -58,7 +58,9 @@ theorem torAmplitudeIn_finiteCoefficientDerivedEquivalence_functor_obj_iff (a b 
       (e.functor.homologyConcentratedIn_mapDerivedCategory_obj (h (e.inverse.obj M)))
     exact finiteCoefficientDerivedEquivalenceTensorIso X T K _ ≪≫
       whiskerLeftIso _ ((e.functor.mapDerivedCategorySingleFunctor 0).app _ ≪≫
-        (_root_.DerivedCategory.singleFunctor _ 0).mapIso (e.counitIso.app M))
+        (_root_.DerivedCategory.singleFunctor
+          (Sheaf (Scheme.ProEt.topology X) (ModuleCat.{u + 1} (ULift.{u + 1} T))) 0).mapIso
+            (e.counitIso.app M))
 
 /-- A complex `K` of `T̲`-modules (`T` finite) has finite Tor amplitude if and only if `Φ K` has. -/
 theorem finiteTorAmplitude_finiteCoefficientDerivedEquivalence_functor_obj_iff
