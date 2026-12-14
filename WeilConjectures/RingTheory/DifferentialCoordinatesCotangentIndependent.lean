@@ -70,7 +70,7 @@ private theorem residueCotangentEquiv_mk
       IsLocalRing.residue_surjective
     ∀ x : P.ker, residueCotangentEquiv R (Extension.Cotangent.mk x) =
       (IsLocalRing.maximalIdeal R).toCotangent
-        ⟨x.val, (IsLocalRing.residue_eq_zero_iff _).mp x.2⟩ := by
+        ⟨x.val, (IsLocalRing.residue_eq_zero_iff _).mp x.property⟩ := by
   intro P x
   simp only [residueCotangentEquiv, LinearEquiv.extendScalarsOfSurjective_apply,
     LinearEquiv.trans_apply, Extension.cotangentEquivCotangentKer_apply,
@@ -101,7 +101,7 @@ theorem linearIndepOn_of_residue_differential_basis
         LinearIndepOn (IsLocalRing.ResidueField A)
           (fun x : IsLocalRing.maximalIdeal (Localization.AtPrime p) ↦
             (IsLocalRing.maximalIdeal A).toCotangent
-            ⟨ψ x, map_nonunit ψ x x.2⟩) s := by
+            ⟨ψ x, map_nonunit ψ x x.property⟩) s := by
   classical
   have _hF := hF
   intro p ψ _ hψ s hs
@@ -161,7 +161,7 @@ theorem linearIndepOn_of_residue_differential_basis
   symm
   let z : P₀.ker := ⟨x.val.val, by
     change IsLocalRing.residue B x.val.val = 0
-    exact (IsLocalRing.residue_eq_zero_iff _).mpr x.val.2⟩
+    exact (IsLocalRing.residue_eq_zero_iff _).mpr x.val.property⟩
   have hz : q₀ (Extension.Cotangent.mk z) =
       (IsLocalRing.maximalIdeal B).toCotangent x.val := residueCotangentEquiv_mk B z
   have hvz : v x = Extension.Cotangent.mk z := by

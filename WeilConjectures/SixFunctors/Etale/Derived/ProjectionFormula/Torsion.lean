@@ -278,12 +278,12 @@ lemma exists_shortExact_pi [IsPrincipalIdealRing Λ] [IsDomain Λ] (M : ModuleCa
   let S : ShortComplex (ModuleCat.{u + 1} Λ) :=
     ShortComplex.mk (ModuleCat.ofHom K.subtype) (ModuleCat.ofHom φ) (by
       ext x
-      exact x.2)
+      exact x.property)
   refine ⟨a, Module.finrank Λ K, S, ModuleCat.shortComplex_shortExact S ?_ ?_ ?_,
     ⟨(Module.finBasis Λ K).equivFun.toModuleIso⟩, ⟨Iso.refl _⟩, ⟨Iso.refl _⟩⟩
   · intro y
     change φ y = 0 ↔ ∃ x : K, (x : Fin a → Λ) = y
-    exact ⟨fun h ↦ ⟨⟨y, h⟩, rfl⟩, by rintro ⟨x, rfl⟩; exact x.2⟩
+    exact ⟨fun h ↦ ⟨⟨y, h⟩, rfl⟩, by rintro ⟨x, rfl⟩; exact x.property⟩
   · exact Subtype.val_injective
   · exact hφ
 

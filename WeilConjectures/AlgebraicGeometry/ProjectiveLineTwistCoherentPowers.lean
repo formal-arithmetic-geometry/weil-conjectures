@@ -158,7 +158,7 @@ private theorem unitToTwist_one {A σ : Type u} [CommRing A] [SetLike σ A]
   funext x
   apply Subtype.ext
   simp only [eqToHom_refl, Category.comp_id]
-  change (s.1 x).val = (s.1 x).val * Localization.mk 1 1
+  change (s.val x).val = (s.val x).val * Localization.mk 1 1
   rw [Localization.mk_one_eq_algebraMap, map_one, mul_one]
 
 private theorem twistOne_invertible (k : Type u) [Field k] :

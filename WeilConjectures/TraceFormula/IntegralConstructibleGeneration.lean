@@ -339,7 +339,8 @@ theorem exists_isOpenImmersion_triangEnvelope_isDualizable (Z : Over (Spec (.of 
         (X := ⟨_, boundedConstructible_singleFunctor_obj _ Z.left 0 M hM⟩)
         (Y := ⟨_, boundedConstructible_singleFunctor_obj _ Z.left 0 M'
           (IsConstructibleModuleObject.of_iso e hM)⟩)
-        ((DerivedCategory.singleFunctor _ 0).mapIso e))) h⟩⟩
+        (eqToIso (by rfl) ≪≫ (DerivedCategory.singleFunctor _ 0).mapIso e ≪≫
+          eqToIso (by rfl)))) h⟩⟩
   have hQiso : Q.IsClosedUnderIsomorphisms := ⟨fun {K K'} e ⟨hK, h⟩ ↦
     ⟨(boundedConstructible _).prop_of_iso e hK, G.prop_of_iso (F.mapIso
       ((boundedConstructible _).fullyFaithfulι.preimageIso (X := ⟨K, hK⟩)

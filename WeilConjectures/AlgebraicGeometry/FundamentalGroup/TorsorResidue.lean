@@ -292,7 +292,7 @@ noncomputable def residue [NeZero (N : k)] [HasEnoughRootsOfUnity k N] (z : C) :
     rw [show C.ord 1 z = 0 by omega, Int.cast_zero]
   map_add' ξ ξ' := by
     have hN (η : Additive (rootsOfUnity N k)) : ((η.toMul : kˣ) : k) ^ N = 1 := by
-      rw [← Units.val_pow_eq_pow_val, (mem_rootsOfUnity N _).1 η.toMul.2, Units.val_one]
+      rw [← Units.val_pow_eq_pow_val, (mem_rootsOfUnity N _).1 η.toMul.property, Units.val_one]
     obtain ⟨x, f, hx, hf, hχ⟩ := T.exists_kummerElement j p (hN ξ)
     obtain ⟨x', f', hx', hf', hχ'⟩ := T.exists_kummerElement j p (hN ξ')
     rw [toMul_add, Subgroup.coe_mul, Units.val_mul, map_mul, map_mul]

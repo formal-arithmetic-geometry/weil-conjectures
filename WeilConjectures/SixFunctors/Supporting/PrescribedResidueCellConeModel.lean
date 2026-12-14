@@ -412,7 +412,7 @@ private theorem sfIdentityTerms (T : Scheme.{u}) (k : Type v) [Field k]
   have hz₁ : IsZero (A.X (b + 1)) :=
     HomologicalComplex.isZero_single_obj_X _ _ _ _ (by omega)
   let e₀ : (CochainComplex.mappingCone f).X (b - 1) ≅ sfResidueFree T k n :=
-    { hom := (CochainComplex.mappingCone.fst f).1.v (b - 1) b (by omega) ≫ e.hom
+    { hom := (CochainComplex.mappingCone.fst f).val.v (b - 1) b (by omega) ≫ e.hom
       inv := e.inv ≫ (CochainComplex.mappingCone.inl f).v b (b - 1) (by omega)
       hom_inv_id := by
         apply CochainComplex.mappingCone.ext_to f (b - 1) b (by omega)
@@ -442,7 +442,7 @@ private theorem sfIdentityContraction (T : Scheme.{u}) (k : Type v) [Field k]
       (∀ p q : ℤ, p ≠ b → h.hom p q = 0) ∧
       (CochainComplex.mappingCone.inr (𝟙 (sfResidueCell T k b n))).f b ≫
         h.hom b (b - 1) ≫
-          (CochainComplex.mappingCone.fst (𝟙 (sfResidueCell T k b n))).1.v
+          (CochainComplex.mappingCone.fst (𝟙 (sfResidueCell T k b n))).val.v
             (b - 1) b (by omega) = 𝟙 _ := by
   let A := sfResidueCell T k b n
   let f := 𝟙 A
@@ -466,7 +466,7 @@ private theorem sfIdentityContraction (T : Scheme.{u}) (k : Type v) [Field k]
       rw [hz.eq_of_tgt ((CochainComplex.mappingCone.snd f).v p p (by omega)) 0, zero_comp]
     · exact h.zero p q (by change q + 1 ≠ p; omega)
   · change (CochainComplex.mappingCone.inr f).f b ≫ h.hom b (b - 1) ≫
-      (CochainComplex.mappingCone.fst f).1.v (b - 1) b (by omega) = _
+      (CochainComplex.mappingCone.fst f).val.v (b - 1) b (by omega) = _
     rw [hh b (b - 1) (by omega)]
     simp only [Category.assoc, CochainComplex.mappingCone.inl_v_fst_v,
       Category.comp_id, CochainComplex.mappingCone.inr_f_snd_v]
@@ -727,7 +727,7 @@ theorem sf_prescribed_residue_cell_cone_model
       (∀ p q : ℤ, p ≠ b → h.hom p q = 0) ∧
       (CochainComplex.mappingCone.inr (𝟙 (sfResidueCell T k b (rank b)))).f b ≫
         h.hom b (b - 1) ≫
-          (CochainComplex.mappingCone.fst (𝟙 (sfResidueCell T k b (rank b)))).1.v
+          (CochainComplex.mappingCone.fst (𝟙 (sfResidueCell T k b (rank b)))).val.v
             (b - 1) b (by omega) = 𝟙 _) ∧
     Nonempty (C ≅ DerivedCategory.Q.obj
       (CochainComplex.mappingCone (sfResidueInclusion T k a b hab rank))) ∧

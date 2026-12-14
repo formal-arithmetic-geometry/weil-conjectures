@@ -88,8 +88,8 @@ def CartesianUntwistedAssertions (ℓ : ℕ) [Fact ℓ.Prime] (f : X ⟶ Y) : Pr
   CartesianCoefficientProperty (Profinite.continuousMapRingObj (PadicInt ℓ)) f ∧
   CartesianCoefficientProperty (Profinite.continuousMapRingObj (Padic ℓ)) f ∧
   (∀ E : PadicAlgCl.FiniteIntermediateField ℓ,
-    CartesianCoefficientProperty (Profinite.padicIntegersRingObj ℓ E.1) f ∧
-    CartesianCoefficientProperty (Profinite.continuousMapRingObj E.1) f) ∧
+    CartesianCoefficientProperty (Profinite.padicIntegersRingObj ℓ E.val) f ∧
+    CartesianCoefficientProperty (Profinite.continuousMapRingObj E.val) f) ∧
   CartesianCoefficientProperty (Profinite.padicAlgClRingObj ℓ) f
 
 /-- The normalized finite signed comparisons over the recorded constant coefficient map.
@@ -141,9 +141,9 @@ structure CartesianAdicComparison (ℓ : ℕ) [Fact ℓ.Prime] (f : X ⟶ Y)
           (Mod.extendπ (padicIntegersToPadicSubfield Y ℓ E) (spIntegralTwist.{u} Y ℓ E)) ≫
         rational E =
       Functor.OplaxMonoidal.δ (upperStar AddCommGrpCat.{u + 1} f)
-        (condensedRingObj (Profinite.continuousMapRingObj.{u} E.1) Y)
+        (condensedRingObj (Profinite.continuousMapRingObj.{u} E.val) Y)
         (spIntegralTwist.{u} Y ℓ E).X ≫
-      (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.1) f ⊗ₘ
+      (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.val) f ⊗ₘ
         spIntegralComparison f ℓ E) ≫
       Mod.extendπ (padicIntegersToPadicSubfield X ℓ E) (spIntegralTwist.{u} X ℓ E))
   qbar_coprojection : (∀ E : PadicAlgCl.FiniteIntermediateField ℓ,
@@ -151,9 +151,9 @@ structure CartesianAdicComparison (ℓ : ℕ) [Fact ℓ.Prime] (f : X ⟶ Y)
           (colimit.ι (spRationalTwistDiagram Y ℓ) E) ≫ qbar =
         rational E ≫ colimit.ι (spRationalTwistDiagram X ℓ) E)
   integral_rational_cartesian : (∀ E : PadicAlgCl.FiniteIntermediateField ℓ,
-      SpInternalCartesian f (Profinite.padicIntegersRingObj.{u} ℓ E.1)
+      SpInternalCartesian f (Profinite.padicIntegersRingObj.{u} ℓ E.val)
         (spIntegralTwist.{u} Y ℓ E) (spIntegralTwist.{u} X ℓ E) (spIntegralComparison f ℓ E) ∧
-      SpInternalCartesian f (Profinite.continuousMapRingObj.{u} E.1)
+      SpInternalCartesian f (Profinite.continuousMapRingObj.{u} E.val)
         (spRationalTwist.{u} Y ℓ E) (spRationalTwist.{u} X ℓ E) (rational E))
   qbar_cartesian : SpInternalCartesian f (Profinite.padicAlgClRingObj.{u} ℓ)
       (spQbarTwist.{u} Y ℓ) (spQbarTwist.{u} X ℓ) qbar
@@ -198,9 +198,9 @@ Both scalar restrictions are the coefficient maps induced by the given inclusion
 def CartesianFiniteFreeAssertions (ℓ : ℕ) [Fact ℓ.Prime] (X : Scheme.{u}) : Prop :=
   ∀ (E F : PadicAlgCl.FiniteIntermediateField ℓ) (h : E ≤ F),
     (∃ n : ℕ, Nonempty
-      (Mod.finiteFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) n ≅
+      (Mod.finiteFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) n ≅
         (Mod.comap (coefficientMap (finiteCoefficientIntegersPointMap ℓ h) X)).obj
-          (Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ F.1) X)))) ∧
+          (Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ F.val) X)))) ∧
     ∃ n : ℕ, Nonempty
       (Mod.finiteFree (padicSubfieldRingObj X ℓ E) n ≅
         (Mod.comap (padicSubfieldRingObjMap X ℓ h)).obj

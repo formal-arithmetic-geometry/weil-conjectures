@@ -40,11 +40,11 @@ instance commShift_mapDerivedCategoryPlusNatIso_hom {F G : C ⥤ D} [F.Additive]
   have eq : whiskerRight (mapDerivedCategoryPlusNatIso e).hom DerivedCategory.Plus.ι =
       (DerivedCategory.TStructure.t.plus.liftCompιIso
         (DerivedCategory.Plus.ι ⋙ F.mapDerivedCategory)
-        (fun X ↦ (F.mapDerivedCategoryPlus.obj X).2)).hom ≫
+        (fun X ↦ (F.mapDerivedCategoryPlus.obj X).property)).hom ≫
       whiskerLeft DerivedCategory.Plus.ι (mapDerivedCategoryNatIso e).hom ≫
       (DerivedCategory.TStructure.t.plus.liftCompιIso
         (DerivedCategory.Plus.ι ⋙ G.mapDerivedCategory)
-        (fun X ↦ (G.mapDerivedCategoryPlus.obj X).2)).inv := by
+        (fun X ↦ (G.mapDerivedCategoryPlus.obj X).property)).inv := by
     ext X
     simp only [NatTrans.comp_app, whiskerRight_app, whiskerLeft_app,
       ι_map_mapDerivedCategoryPlusNatIso_hom_app, ObjectProperty.liftCompιIso, Iso.refl_hom,
@@ -63,16 +63,16 @@ instance commShift_mapDerivedCategoryPlusCompIso_hom (F : C ⥤ D) (G : D ⥤ E)
   have eq : whiskerRight (mapDerivedCategoryPlusCompIso F G).hom DerivedCategory.Plus.ι =
       (DerivedCategory.TStructure.t.plus.liftCompιIso
         (DerivedCategory.Plus.ι ⋙ (F ⋙ G).mapDerivedCategory)
-        (fun X ↦ ((F ⋙ G).mapDerivedCategoryPlus.obj X).2)).hom ≫
+        (fun X ↦ ((F ⋙ G).mapDerivedCategoryPlus.obj X).property)).hom ≫
       whiskerLeft DerivedCategory.Plus.ι (mapDerivedCategoryCompIso F G).inv ≫
       (Functor.associator _ _ _).inv ≫
       whiskerRight (DerivedCategory.TStructure.t.plus.liftCompιIso
         (DerivedCategory.Plus.ι ⋙ F.mapDerivedCategory)
-        (fun X ↦ (F.mapDerivedCategoryPlus.obj X).2)).inv G.mapDerivedCategory ≫
+        (fun X ↦ (F.mapDerivedCategoryPlus.obj X).property)).inv G.mapDerivedCategory ≫
       (Functor.associator _ _ _).hom ≫
       whiskerLeft F.mapDerivedCategoryPlus (DerivedCategory.TStructure.t.plus.liftCompιIso
         (DerivedCategory.Plus.ι ⋙ G.mapDerivedCategory)
-        (fun X ↦ (G.mapDerivedCategoryPlus.obj X).2)).inv ≫
+        (fun X ↦ (G.mapDerivedCategoryPlus.obj X).property)).inv ≫
       (Functor.associator _ _ _).inv := by
     ext X
     simp only [NatTrans.comp_app, whiskerRight_app, whiskerLeft_app,

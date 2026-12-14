@@ -68,7 +68,7 @@ private theorem step_quotient_zero_iff {A : AddCommGrpCat.{u + 1}}
 private theorem cokernel_map_apply
     {A B A' B' : AddCommGrpCat.{u + 1}} (f : A ⟶ B) (g : A' ⟶ B')
     (a : A ⟶ A') (b : B ⟶ B') (h : f ≫ b = a ≫ g) (x : B) :
-    (cokernel.map f g a b h) (cokernel.π f x) = cokernel.π g (b x) := by
+    (cokernel.map f g a b h.symm) (cokernel.π f x) = cokernel.π g (b x) := by
   exact ConcreteCategory.congr_hom (cokernel.π_desc f (b ≫ cokernel.π g) _) x
 
 set_option backward.isDefEq.respectTransparency false in
@@ -198,9 +198,8 @@ theorem exists_etaleComplexFiltrationPageData
   have mem : ∀ (i : I) (z : ℤ) (x : H.obj (op i)),
       InEtaleHypercohomologyFiltration (D.obj i) (F i) p z ((eH i).hom x) ↔
         ∃ y : (((T i).H p).step z : AddCommGrpCat.{u + 1}),
-          (((T i).H p).step z).arrow y = (eH i).hom x := by
-    intro i z x
-    exact etalePresentation_image_filtration (D.obj i) ⟨F i, hFK i⟩ (T i) p z _
+          (((T i).H p).step z).arrow y = (eH i).hom x := fun i z x ↦
+    etalePresentation_image_filtration (D.obj i) ⟨F i, hFK i⟩ (T i) p z _
   let y (i : I) (x : H.obj (op i))
       (hx : InEtaleHypercohomologyFiltration (D.obj i) (F i) p q ((eH i).hom x)) :
       (((T i).H p).step q : AddCommGrpCat.{u + 1}) :=
@@ -263,8 +262,7 @@ theorem exists_etaleComplexFiltrationPageData
       apply (AddCommGrpCat.mono_iff_injective ((T'.H p).step q).arrow).mp inferInstance
       have hh := ConcreteCategory.congr_hom (ht q) (y i x hx)
       simp only [ConcreteCategory.comp_apply] at hh
-      rw [hh, map_zero]
-      rw [hy i x hx]
+      rw [hh, map_zero, hy i x hx]
       simpa only [ConcreteCategory.comp_apply, Functor.const_obj_obj] using hzero
     apply (AddCommGrpCat.mono_iff_injective e'.hom).mp inferInstance
     have hh := ConcreteCategory.congr_hom hs (classMap i x hx)

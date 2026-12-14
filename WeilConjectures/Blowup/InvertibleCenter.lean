@@ -52,15 +52,15 @@ a single non-zerodivisor. This is the affine-local input to
 `isIso_blowupMap_of_isInvertible`, and the exact analogue of
 `isIso_blowupMap_restrict_of_ideal_eq_top`. -/
 lemma isIso_blowupMap_restrict_of_isRegularPrincipal {U : X.affineOpens}
-    (h : (I.ideal U).IsRegularPrincipal) : IsIso (I.blowupMap ∣_ U.1) := by
+    (h : (I.ideal U).IsRegularPrincipal) : IsIso (I.blowupMap ∣_ U.val) := by
   have hiso : IsIso (I.blowupNatTrans.app U) := by
     rw [I.blowupNatTrans_app U]
     have := AffineBlowup.isIso_toSpec_of_isRegularPrincipal h
     infer_instance
-  have e : Arrow.mk (I.blowupMap ∣_ U.1.ι.opensRange) ≅ Arrow.mk (I.blowupNatTrans.app U) :=
+  have e : Arrow.mk (I.blowupMap ∣_ U.val.ι.opensRange) ≅ Arrow.mk (I.blowupNatTrans.app U) :=
     morphismRestrictArrowIso I.blowupMap (I.blowupNatTrans.app U) (I.blowupι_blowupMap U)
       (by rw [Scheme.Opens.opensRange_ι]; exact I.blowupMap_preimage U)
-  have H : IsIso (I.blowupMap ∣_ U.1.ι.opensRange) := by
+  have H : IsIso (I.blowupMap ∣_ U.val.ι.opensRange) := by
     rw [← MorphismProperty.isomorphisms.iff,
       (MorphismProperty.isomorphisms Scheme).arrow_mk_iso_iff e,
       MorphismProperty.isomorphisms.iff]
@@ -74,7 +74,7 @@ theorem isIso_blowupMap_of_isInvertible (hI : I.IsInvertible) : IsIso I.blowupMa
   rw [← MorphismProperty.isomorphisms.iff]
   refine IsZariskiLocalAtTarget.of_forall_exists_morphismRestrict fun x ↦ ?_
   obtain ⟨U, hxU, hU⟩ := hI x
-  exact ⟨U.1, hxU, by
+  exact ⟨U.val, hxU, by
     rw [MorphismProperty.isomorphisms.iff]
     exact I.isIso_blowupMap_restrict_of_isRegularPrincipal hU⟩
 

@@ -146,11 +146,11 @@ theorem proper_flat_rightAdjoint_baseChange_hβ
       exact Scheme.Modules.isFlatOver_of_isInvertible f _
     · intro V U e
       let F := SheafOfModules.forget.{u} (moduleRings X.toRingedSpace) ⋙
-        PresheafOfModules.evaluation _ (Opposite.op U.1)
+        PresheafOfModules.evaluation _ (Opposite.op U.val)
       have hz := Functor.map_isZero F (isZero_zero C)
       have : Subsingleton (F.obj (0 : C)) := ModuleCat.subsingleton_of_isZero hz
-      let : Module Γ(Y, V.1) (F.obj (0 : C)) := Module.compHom _ (f.appLE V.1 U.1 e).hom
-      change Module.Flat Γ(Y, V.1) (F.obj (0 : C))
+      let : Module Γ(Y, V.val) (F.obj (0 : C)) := Module.compHom _ (f.appLE V.val U.val e).hom
+      change Module.Flat Γ(Y, V.val) (F.obj (0 : C))
       infer_instance
   -- Coordinates supply a K-flat representative and its invertible pullback counit.
   obtain ⟨c⟩ := SingleComplexBaseChange.nonempty_coordinates (pullback.fst f g)

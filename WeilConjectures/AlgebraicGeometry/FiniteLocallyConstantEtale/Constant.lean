@@ -78,8 +78,8 @@ instance : Presheaf.IsLocallySurjective X.smallEtaleTopology
     · rw [Sieve.ofArrows, Sieve.generate_le_iff]
       rintro _ _ ⟨m⟩
       refine ⟨m, ContinuousMap.ext fun x ↦ ?_⟩
-      change m = s x.1
-      exact x.2.symm
+      change m = s x.val
+      exact x.property.symm
     · refine Set.eq_univ_of_forall fun x ↦ Set.mem_iUnion.2 ⟨s x, ⟨x, rfl⟩, ?_⟩
       exact Scheme.Opens.ι_apply _ _
 
@@ -171,7 +171,7 @@ lemma comp_sigmaIdx_apply {W : Scheme.{u}} (a : W ⟶ ∐ fun _ : S' ↦ X) (w :
     rintro _ ⟨z, rfl⟩
     obtain ⟨τ, y, hy⟩ := (sigmaOpenCover fun _ : S' ↦ X).exists_eq ((O.ι ≫ a) z)
     have hτ : τ = σ := by
-      have h1 : sigmaIdx S' X ((O.ι ≫ a) z) = σ := z.2
+      have h1 : sigmaIdx S' X ((O.ι ≫ a) z) = σ := z.property
       rw [← hy] at h1
       exact (sigmaIdx_ι S' X τ y).symm.trans h1
     subst hτ
@@ -192,8 +192,8 @@ noncomputable def sigmaHomEquiv {W : Scheme.{u}} (w : W ⟶ X) :
   toFun f := ⟨W.glueOfContinuousMap f (fun m ↦ w ≫ Sigma.ι (fun _ : S' ↦ X) (e m)), by
     rw [Scheme.glueOfContinuousMap_comp]
     exact Scheme.glueOfContinuousMap_eq fun m ↦ by simp⟩
-  invFun a := ⟨fun z ↦ e.symm (sigmaIdx S' X (a.1 z)),
-    continuous_of_discreteTopology.comp ((sigmaIdx S' X).comp a.1.base.hom).continuous⟩
+  invFun a := ⟨fun z ↦ e.symm (sigmaIdx S' X (a.val z)),
+    continuous_of_discreteTopology.comp ((sigmaIdx S' X).comp a.val.base.hom).continuous⟩
   left_inv f := by
     ext z
     have h := Scheme.fiberOpens_ι_glueOfContinuousMap f
@@ -205,10 +205,10 @@ noncomputable def sigmaHomEquiv {W : Scheme.{u}} (w : W ⟶ X) :
     rw [this, sigmaIdx_ι, Equiv.symm_apply_apply]
   right_inv a := by
     refine Subtype.ext (Scheme.glueOfContinuousMap_eq fun m ↦ ?_)
-    have h := comp_sigmaIdx_apply a.1 w a.2 (e m)
-    have hO : W.fiberOpens ⟨fun z ↦ e.symm (sigmaIdx S' X (a.1 z)),
-        continuous_of_discreteTopology.comp ((sigmaIdx S' X).comp a.1.base.hom).continuous⟩ m =
-        W.fiberOpens ((sigmaIdx S' X).comp a.1.base.hom) (e m) := by
+    have h := comp_sigmaIdx_apply a.val w a.property (e m)
+    have hO : W.fiberOpens ⟨fun z ↦ e.symm (sigmaIdx S' X (a.val z)),
+        continuous_of_discreteTopology.comp ((sigmaIdx S' X).comp a.val.base.hom).continuous⟩ m =
+        W.fiberOpens ((sigmaIdx S' X).comp a.val.base.hom) (e m) := by
       ext z
       exact e.symm_apply_eq
     rw [hO]
@@ -217,25 +217,25 @@ noncomputable def sigmaHomEquiv {W : Scheme.{u}} (w : W ⟶ X) :
 /-- The morphism attached to a locally constant function `f` is glued from the inclusions of the
 summands on the fibres of `f`. -/
 lemma sigmaHomEquiv_apply_coe {W : Scheme.{u}} (w : W ⟶ X) (f : C(W, A)) :
-    (sigmaHomEquiv e w f).1 =
+    (sigmaHomEquiv e w f).val =
       W.glueOfContinuousMap f (fun m ↦ w ≫ Sigma.ι (fun _ : S' ↦ X) (e m)) := rfl
 
 /-- The locally constant function attached to `a : W ⟶ ∐_{S'} X` is the index of the summand. -/
 lemma sigmaHomEquiv_symm_apply {W : Scheme.{u}} (w : W ⟶ X)
     (a : {a : W ⟶ ∐ fun _ : S' ↦ X // a ≫ Sigma.desc (fun _ ↦ 𝟙 X) = w}) (z : W) :
-    (sigmaHomEquiv e w).symm a z = e.symm (sigmaIdx S' X (a.1 z)) := rfl
+    (sigmaHomEquiv e w).symm a z = e.symm (sigmaIdx S' X (a.val z)) := rfl
 
 
 /-- `sigmaHomEquiv` is natural in `W`. -/
 lemma sigmaHomEquiv_comp {W W' : Scheme.{u}} (φ : W' ⟶ W) (w : W ⟶ X) (f : C(W, A)) :
-    (sigmaHomEquiv e (φ ≫ w) (f.comp φ.base.hom)).1 = φ ≫ (sigmaHomEquiv e w f).1 := by
+    (sigmaHomEquiv e (φ ≫ w) (f.comp φ.base.hom)).val = φ ≫ (sigmaHomEquiv e w f).val := by
   rw [sigmaHomEquiv_apply_coe, sigmaHomEquiv_apply_coe, Scheme.comp_glueOfContinuousMap]
   simp only [Category.assoc]
 
 /-- `sigmaHomEquiv` is natural in `W`, in a form with the base morphisms only equal. -/
 lemma sigmaHomEquiv_comp' {W W' : Scheme.{u}} (φ : W' ⟶ W) (w : W ⟶ X) {w' : W' ⟶ X}
     (hw : φ ≫ w = w') (f : C(W, A)) :
-    (sigmaHomEquiv e w' (f.comp φ.base.hom)).1 = φ ≫ (sigmaHomEquiv e w f).1 := by
+    (sigmaHomEquiv e w' (f.comp φ.base.hom)).val = φ ≫ (sigmaHomEquiv e w f).val := by
   subst hw
   exact sigmaHomEquiv_comp e φ w f
 
@@ -275,19 +275,19 @@ noncomputable def Etale.isoOfIsUniversalSection {ξ : E.obj (op (Etale.trivialCo
     (h : IsUniversalSection E U.hom (Etale.trivialCover U S') (Sigma.desc fun _ ↦ 𝟙 U.left) ξ) :
     Etale.restrictPresheaf E U ≅ (Etale.continuousMapSheafType U.left A).obj := by
   let κ (W : U.left.Etale) (f : C(W.left, A)) : E.obj (op (Etale.mk (W.hom ≫ U.hom))) :=
-    E.map (MorphismProperty.Over.homMk (sigmaHomEquiv e W.hom f).1 (by
+    E.map (MorphismProperty.Over.homMk (sigmaHomEquiv e W.hom f).val (by
       exact (Category.assoc _ _ _).symm.trans
-        (congrArg (· ≫ U.hom) (sigmaHomEquiv e W.hom f).2)) :
+        (congrArg (· ≫ U.hom) (sigmaHomEquiv e W.hom f).property)) :
         Etale.mk (W.hom ≫ U.hom) ⟶ Etale.trivialCover U S').op ξ
   have hκ (W : U.left.Etale) : Function.Bijective (κ W) := by
     let ψ : {a : W.left ⟶ ∐ fun _ : S' ↦ U.left // a ≫ Sigma.desc (fun _ ↦ 𝟙 U.left) = W.hom} →
         {a : Etale.mk (W.hom ≫ U.hom) ⟶ Etale.trivialCover U S' //
           a.left ≫ Sigma.desc (fun _ ↦ 𝟙 U.left) = W.hom} := fun a ↦
-      ⟨MorphismProperty.Over.homMk a.1 (by
-        exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ U.hom) a.2)), a.2⟩
+      ⟨MorphismProperty.Over.homMk a.val (by
+        exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ U.hom) a.property)), a.property⟩
     have hψ : Function.Bijective ψ :=
-      ⟨fun a b hab ↦ Subtype.ext (congrArg (fun c ↦ c.1.left) hab),
-        fun b ↦ ⟨⟨b.1.left, b.2⟩, rfl⟩⟩
+      ⟨fun a b hab ↦ Subtype.ext (congrArg (fun c ↦ c.val.left) hab),
+        fun b ↦ ⟨⟨b.val.left, b.property⟩, rfl⟩⟩
     exact ((h (Etale.mk (W.hom ≫ U.hom)) W.hom rfl).comp hψ).comp (sigmaHomEquiv e W.hom).bijective
   refine (NatIso.ofComponents (fun W ↦ (Equiv.ofBijective (κ W.unop) (hκ W.unop)).toIso)
     (fun {W₁ W₂} φ ↦ ?_)).symm
@@ -300,8 +300,8 @@ noncomputable def Etale.isoOfIsUniversalSection {ξ : E.obj (op (Etale.trivialCo
   simp only [κ]
   rw [← Functor.map_comp_apply, ← op_comp]
   refine congrArg (fun g ↦ E.map (Opposite.op g) ξ) (EtaleTorsor.etaleHom_ext ?_)
-  change (sigmaHomEquiv e W₂.unop.hom (f.comp φ.unop.left.base.hom)).1 =
-    φ.unop.left ≫ (sigmaHomEquiv e W₁.unop.hom f).1
+  change (sigmaHomEquiv e W₂.unop.hom (f.comp φ.unop.left.base.hom)).val =
+    φ.unop.left ≫ (sigmaHomEquiv e W₁.unop.hom f).val
   exact sigmaHomEquiv_comp' e φ.unop.left _ (MorphismProperty.Over.w φ.unop) f
 /-- The restriction of `E` to `U` evaluated on a morphism of étale `U`-schemes is `E` evaluated
 on the corresponding morphism of étale `T`-schemes. -/
@@ -327,22 +327,22 @@ lemma Etale.isUniversalSection_of_iso
   let ψ : {a : Etale.mk (w ≫ U.hom) ⟶ Etale.trivialCover U S' //
       a.left ≫ Sigma.desc (fun _ ↦ 𝟙 U.left) = w} →
       {a : W ⟶ ∐ fun _ : S' ↦ U.left // a ≫ Sigma.desc (fun _ ↦ 𝟙 U.left) = w} :=
-    fun a ↦ ⟨a.1.left, a.2⟩
+    fun a ↦ ⟨a.val.left, a.property⟩
   have hψ : Function.Bijective ψ := by
     refine ⟨fun a b hab ↦ Subtype.ext (EtaleTorsor.etaleHom_ext (congrArg Subtype.val hab)),
       fun b ↦ ?_⟩
-    refine ⟨⟨MorphismProperty.Over.homMk b.1 ?_, b.2⟩, rfl⟩
-    exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ U.hom) b.2)
+    refine ⟨⟨MorphismProperty.Over.homMk b.val ?_, b.property⟩, rfl⟩
+    exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ U.hom) b.property)
   have key : α.hom.app (op W'') ∘ (fun a : {a : Etale.mk (w ≫ U.hom) ⟶ Etale.trivialCover U S' //
       a.left ≫ Sigma.desc (fun _ ↦ 𝟙 U.left) = w} ↦
-        E.map a.1.op (α.inv.app (op (Etale.trivialCover' U S')) idx)) =
+        E.map a.val.op (α.inv.app (op (Etale.trivialCover' U S')) idx)) =
       (sigmaHomEquiv e w).symm ∘ ψ := by
     ext1 a
-    let a'' : W'' ⟶ Etale.trivialCover' U S' := MorphismProperty.Over.homMk a.1.left a.2
-    have h1 : E.map a.1.op (α.inv.app (op (Etale.trivialCover' U S')) idx) =
+    let a'' : W'' ⟶ Etale.trivialCover' U S' := MorphismProperty.Over.homMk a.val.left a.property
+    have h1 : E.map a.val.op (α.inv.app (op (Etale.trivialCover' U S')) idx) =
         (Etale.restrictPresheaf E U).map a''.op
           (α.inv.app (op (Etale.trivialCover' U S')) idx) :=
-      (Etale.restrictPresheaf_map_eq a'' a.1 rfl _).symm
+      (Etale.restrictPresheaf_map_eq a'' a.val rfl _).symm
     have h2 : α.hom.app (op (Etale.trivialCover' U S'))
         (α.inv.app (op (Etale.trivialCover' U S')) idx) = idx := by
       rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app, α.inv_hom_id]

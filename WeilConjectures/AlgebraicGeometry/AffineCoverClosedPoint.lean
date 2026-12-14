@@ -35,25 +35,25 @@ lemma exists_finite_affine_cover_unique_mem (X : Scheme.{u}) [CompactSpace X] {x
   obtain ⟨_, ⟨V₀, hV₀, rfl⟩, hxV₀, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
   let T := {V : X.affineOpens // x ∉ (V : X.Opens)}
-  have hcov : (V₀ : Set X)ᶜ ⊆ ⋃ V : T, ((V.1 : X.Opens) : Set X) := by
+  have hcov : (V₀ : Set X)ᶜ ⊆ ⋃ V : T, ((V.val : X.Opens) : Set X) := by
     intro z hz
     have hzx : z ∈ ({x}ᶜ : Set X) := fun h ↦ hz (by rw [Set.mem_singleton_iff.1 h]; exact hxV₀)
     obtain ⟨_, ⟨V, hV, rfl⟩, hzV, hVx⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open hzx hx.isOpen_compl
     exact Set.mem_iUnion.2 ⟨⟨⟨V, hV⟩, fun h ↦ hVx h rfl⟩, hzV⟩
   obtain ⟨t, ht⟩ := (V₀.isOpen.isClosed_compl.isCompact).elim_finite_subcover
-    (fun V : T ↦ ((V.1 : X.Opens) : Set X)) (fun V ↦ (V.1 : X.Opens).isOpen) hcov
-  refine ⟨Option t, inferInstance, fun i ↦ i.elim V₀ fun V ↦ (V.1.1 : X.Opens), none,
+    (fun V : T ↦ ((V.val : X.Opens) : Set X)) (fun V ↦ (V.val : X.Opens).isOpen) hcov
+  refine ⟨Option t, inferInstance, fun i ↦ i.elim V₀ fun V ↦ (V.val.val : X.Opens), none,
     fun i ↦ ?_, eq_top_iff.2 fun z _ ↦ ?_, fun i ↦ ?_⟩
   · cases i with
     | none => exact hV₀
-    | some V => exact V.1.1.2
+    | some V => exact V.val.val.property
   · by_cases hz : z ∈ V₀
     · exact Opens.mem_iSup.2 ⟨none, hz⟩
     · obtain ⟨V, hV, hzV⟩ := Set.mem_iUnion₂.1 (ht hz)
       exact Opens.mem_iSup.2 ⟨some ⟨V, hV⟩, hzV⟩
   · cases i with
     | none => exact iff_of_true hxV₀ rfl
-    | some V => exact iff_of_false V.1.2 (Option.some_ne_none _)
+    | some V => exact iff_of_false V.val.property (Option.some_ne_none _)
 
 end AlgebraicGeometry.Scheme

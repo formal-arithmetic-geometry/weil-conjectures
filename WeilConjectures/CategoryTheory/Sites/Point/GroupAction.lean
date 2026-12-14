@@ -135,16 +135,16 @@ lemma mem_equivariantMaps {X : C} (f : Φ.fiber.obj X → M.V) :
 /-- Precomposition with `Φ.fiber.map g` on equivariant maps. -/
 def equivariantMapsComap {X Y : C} (g : Y ⟶ X) :
     Φ.equivariantMaps act M X →+ Φ.equivariantMaps act M Y where
-  toFun f := ⟨fun y ↦ f.1 (Φ.fiber.map g y), fun σ y ↦ by
+  toFun f := ⟨fun y ↦ f.val (Φ.fiber.map g y), fun σ y ↦ by
     dsimp only
-    rw [← f.2 σ, ← NatTrans.naturality_apply]⟩
+    rw [← f.property σ, ← NatTrans.naturality_apply]⟩
   map_zero' := rfl
   map_add' _ _ := rfl
 
 @[simp]
 lemma equivariantMapsComap_apply_coe {X Y : C} (g : Y ⟶ X) (f : Φ.equivariantMaps act M X)
     (y : Φ.fiber.obj Y) :
-    (Φ.equivariantMapsComap act M g f).1 y = f.1 (Φ.fiber.map g y) :=
+    (Φ.equivariantMapsComap act M g f).val y = f.val (Φ.fiber.map g y) :=
   rfl
 
 /-- The presheaf of `G`-equivariant maps from the fibres of `Φ` to `M`. -/
@@ -161,7 +161,7 @@ def equivariantPresheaf : Cᵒᵖ ⥤ AddCommGrpCat.{w} where
 
 lemma equivariantPresheaf_map_apply_coe {X Y : Cᵒᵖ} (g : X ⟶ Y)
     (f : (Φ.equivariantPresheaf act M).obj X) (y : Φ.fiber.obj Y.unop) :
-    ((Φ.equivariantPresheaf act M).map g f).1 y = f.1 (Φ.fiber.map g.unop y) :=
+    ((Φ.equivariantPresheaf act M).map g f).val y = f.val (Φ.fiber.map g.unop y) :=
   rfl
 
 
@@ -185,25 +185,25 @@ lemma isSheaf_equivariantPresheaf : Presheaf.IsSheaf J (Φ.equivariantPresheaf a
   have key {Y₁ Y₂ : C} {f₁ : Y₁ ⟶ X} {f₂ : Y₂ ⟶ X} (h₁ : R f₁) (h₂ : R f₂)
       (y₁ : Φ.fiber.obj Y₁) (y₂ : Φ.fiber.obj Y₂)
       (h : Φ.fiber.map f₁ y₁ = Φ.fiber.map f₂ y₂) :
-      (s f₁ h₁).1 y₁ = (s f₂ h₂).1 y₂ := by
+      (s f₁ h₁).val y₁ = (s f₂ h₂).val y₂ := by
     obtain ⟨Z, p₁, p₂, z, fac, rfl, rfl⟩ := Φ.exists_of_fiber_map_eq f₁ f₂ y₁ y₂ h
     exact congr_arg (fun g ↦ (Subtype.val g) z) (hs p₁ p₂ h₁ h₂ fac)
   choose Y f hf y hy using fun x ↦ Φ.jointly_surjective R hR x
   have hval {Y' : C} {f' : Y' ⟶ X} (h' : R f') (y' : Φ.fiber.obj Y') :
-      (s (f (Φ.fiber.map f' y')) (hf _)).1 (y _) = (s f' h').1 y' :=
+      (s (f (Φ.fiber.map f' y')) (hf _)).val (y _) = (s f' h').val y' :=
     key _ _ _ _ (hy _)
   let t : (Φ.equivariantPresheaf act M ⋙ forget AddCommGrpCat.{w}).obj (op X) :=
-    ⟨fun x ↦ (s (f x) (hf x)).1 (y x), fun σ x ↦ by
+    ⟨fun x ↦ (s (f x) (hf x)).val (y x), fun σ x ↦ by
       have := hval (hf x) ((act σ).asHom.app _ (y x))
       rw [← NatTrans.naturality_apply, hy] at this
       dsimp only
-      rw [this, (s (f x) (hf x)).2 σ (y x)]⟩
+      rw [this, (s (f x) (hf x)).property σ (y x)]⟩
   refine ⟨t, fun Y' f' h' ↦ Subtype.ext (funext fun y' ↦ hval h' y'), fun t' ht' ↦ ?_⟩
   refine Subtype.ext (funext fun x ↦ ?_)
   have := congr_arg (fun g ↦ (Subtype.val g) (y x)) (ht' (f x) (hf x))
   simp only at this
   rw [← this]
-  change t'.1 x = t'.1 (Φ.fiber.map (f x) (y x))
+  change t'.val x = t'.val (Φ.fiber.map (f x) (y x))
   rw [hy]
 
 /-- The sheaf of `G`-equivariant maps from the fibres of `Φ` to `M`. -/
@@ -216,17 +216,17 @@ end equivariant
 /-- Postcomposition with a morphism `φ : M ⟶ N` of `G`-modules on equivariant maps. -/
 def equivariantMapsMap {M N : Action AddCommGrpCat.{w} G} (φ : M ⟶ N) (X : C) :
     Φ.equivariantMaps act M X →+ Φ.equivariantMaps act N X where
-  toFun f := ⟨fun x ↦ φ.hom.hom (f.1 x), fun σ x ↦ by
+  toFun f := ⟨fun x ↦ φ.hom.hom (f.val x), fun σ x ↦ by
     dsimp only
-    rw [f.2 σ x]
-    exact congr($(φ.comm σ).hom (f.1 x))⟩
+    rw [f.property σ x]
+    exact congr($(φ.comm σ).hom (f.val x))⟩
   map_zero' := Subtype.ext (funext fun _ ↦ map_zero _)
   map_add' _ _ := Subtype.ext (funext fun _ ↦ map_add _ _ _)
 
 @[simp]
 lemma equivariantMapsMap_apply_coe {M N : Action AddCommGrpCat.{w} G} (φ : M ⟶ N) {X : C}
     (f : Φ.equivariantMaps act M X) (x : Φ.fiber.obj X) :
-    (Φ.equivariantMapsMap act φ X f).1 x = φ.hom.hom (f.1 x) :=
+    (Φ.equivariantMapsMap act φ X f).val x = φ.hom.hom (f.val x) :=
   rfl
 
 /-- The functor sending `M` to the sheaf of `G`-equivariant maps from the fibres of `Φ`
@@ -249,7 +249,7 @@ noncomputable def toEquivariantMaps (F : Sheaf J AddCommGrpCat.{w}) (X : C) :
 @[simp]
 lemma toEquivariantMaps_apply_coe (F : Sheaf J AddCommGrpCat.{w}) {X : C}
     (t : F.obj.obj (op X)) (x : Φ.fiber.obj X) :
-    (Φ.toEquivariantMaps act F X t).1 x = Φ.toPresheafFiber X x F.obj t :=
+    (Φ.toEquivariantMaps act F X t).val x = Φ.toPresheafFiber X x F.obj t :=
   rfl
 
 /-- The unit of the adjunction: a section `t` over `X` gives the equivariant map
@@ -264,21 +264,21 @@ noncomputable def toEquivariantSheaf (F : Sheaf J AddCommGrpCat.{w}) :
 @[simp]
 lemma toEquivariantSheaf_hom_app_apply_coe (F : Sheaf J AddCommGrpCat.{w}) (X : Cᵒᵖ)
     (t : F.obj.obj X) (x : Φ.fiber.obj X.unop) :
-    ((Φ.toEquivariantSheaf act F).hom.app X t).1 x = Φ.toPresheafFiber X.unop x F.obj t :=
+    ((Φ.toEquivariantSheaf act F).hom.app X t).val x = Φ.toPresheafFiber X.unop x F.obj t :=
   rfl
 
 /-- Evaluation at `x` of equivariant maps. -/
 def evalEquivariantMaps (M : Action AddCommGrpCat.{w} G) (X : C) (x : Φ.fiber.obj X) :
     (Φ.equivariantPresheaf act M).obj (op X) ⟶ M.V :=
   AddCommGrpCat.ofHom
-    { toFun f := f.1 x
+    { toFun f := f.val x
       map_zero' := rfl
       map_add' _ _ := rfl }
 
 @[simp]
 lemma evalEquivariantMaps_apply (M : Action AddCommGrpCat.{w} G) (X : C) (x : Φ.fiber.obj X)
     (f : (Φ.equivariantPresheaf act M).obj (op X)) :
-    Φ.evalEquivariantMaps act M X x f = f.1 x :=
+    Φ.evalEquivariantMaps act M X x f = f.val x :=
   rfl
 
 lemma evalEquivariantMaps_w (M : Action AddCommGrpCat.{w} G) ⦃X Y : C⦄ (g : X ⟶ Y)
@@ -301,7 +301,7 @@ noncomputable def fromEquivariantSheaf (M : Action AddCommGrpCat.{w} G) :
     rw [toPresheafFiber_presheafFiberAct_assoc,
       Φ.toPresheafFiber_presheafFiberDesc _ (Φ.evalEquivariantMaps_w act M),
       Φ.toPresheafFiber_presheafFiberDesc_assoc _ (Φ.evalEquivariantMaps_w act M)]
-    exact AddCommGrpCat.ext fun f ↦ f.2 σ x
+    exact AddCommGrpCat.ext fun f ↦ f.property σ x
 
 @[reassoc (attr := simp)]
 lemma toPresheafFiber_fromEquivariantSheaf_hom (M : Action AddCommGrpCat.{w} G) (X : C)
@@ -315,7 +315,7 @@ lemma toPresheafFiber_fromEquivariantSheaf_hom (M : Action AddCommGrpCat.{w} G) 
 lemma toPresheafFiber_fromEquivariantSheaf_hom_apply (M : Action AddCommGrpCat.{w} G) (X : C)
     (x : Φ.fiber.obj X) (f : (Φ.equivariantPresheaf act M).obj (op X)) :
     (Φ.fromEquivariantSheaf act M).hom.hom
-      (Φ.toPresheafFiber X x (Φ.equivariantPresheaf act M) f) = f.1 x :=
+      (Φ.toPresheafFiber X x (Φ.equivariantPresheaf act M) f) = f.val x :=
   congr($(Φ.toPresheafFiber_fromEquivariantSheaf_hom act M X x).hom f)
 
 /-- The fibre functor with its `G`-action is left adjoint to the sheaf of equivariant maps. -/

@@ -149,7 +149,7 @@ private theorem not_finite_tor (n : ℕ) (hsq)
               change ChainComplex.of.d (fun _ : ℕ ↦ 𝟙_ C)
                 (fun _ ↦ n • (𝟙 (𝟙_ C))) a b = 0
               exact ChainComplex.of_d_ne (fun _ : ℕ ↦ 𝟙_ C)
-                (fun _ ↦ n • (𝟙 (𝟙_ C))) h, Functor.map_zero]
+                (fun _ ↦ n • (𝟙 (𝟙_ C))) (Ne.symm h), Functor.map_zero]
         rw [hz, zero_comp, comp_zero]
       · exact ((tensorRight F).map_isZero
           (L.isZero_of_isStrictlyLE 0 j (by omega))).eq_of_tgt _ _

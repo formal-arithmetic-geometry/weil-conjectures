@@ -29,16 +29,16 @@ set_option autoImplicit false
 
 private theorem compact_sup_affines (X : Scheme.{u}) {U : X.Opens}
     (hU : IsCompact (U : Set X)) (t : Finset X.affineOpens) :
-    IsCompact ((U ⊔ t.sup fun V ↦ V.1 : X.Opens) : Set X) := by
+    IsCompact ((U ⊔ t.sup fun V ↦ V.val : X.Opens) : Set X) := by
   classical
   induction t using Finset.induction_on with
   | empty => simpa using hU
   | insert V t hV ih =>
-    have he : U ⊔ (insert V t).sup (fun V ↦ V.1) =
-        (U ⊔ t.sup fun V ↦ V.1) ⊔ V.1 := by
-      rw [Finset.sup_insert, sup_comm V.1 (t.sup fun V ↦ V.1), ← sup_assoc]
+    have he : U ⊔ (insert V t).sup (fun V ↦ V.val) =
+        (U ⊔ t.sup fun V ↦ V.val) ⊔ V.val := by
+      rw [Finset.sup_insert, sup_comm V.val (t.sup fun V ↦ V.val), ← sup_assoc]
     rw [he, TopologicalSpace.Opens.coe_sup]
-    exact ih.union V.2.isCompact
+    exact ih.union V.property.isCompact
 
 private theorem isIso_over_of_le (X : Scheme.{u}) {E H : X.Modules} (j : E ⟶ H)
     {U W : X.Opens} (h : U ≤ W) [IsIso (j.over W)] : IsIso (j.over U) := by
@@ -72,8 +72,8 @@ private theorem finiteType_of_top (X : Scheme.{u}) (M : X.Modules)
       generators i := by
         let e := pushforwardPushforwardEquivalence (Over.iteratedSliceEquiv (D.X i.2))
           (S := (X.ringCatSheaf.over _).over _) (R := X.ringCatSheaf.over _) (𝟙 _) (𝟙 _)
-          (by ext : 2; exact X.ringCatSheaf.1.map_id _)
-          (by ext : 2; exact X.ringCatSheaf.1.map_id _)
+          (by ext : 2; exact X.ringCatSheaf.obj.map_id _)
+          (by ext : 2; exact X.ringCatSheaf.obj.map_id _)
         exact ((D.generators i.2).map e.inverse (.refl _)).ofEpi
           (e.unitIso.app (M.over (D.X i.2).left)).inv }
   have hq : q.IsFiniteType :=
@@ -94,7 +94,7 @@ theorem exists_finiteType_global_approximation
   classical
   have key : ∀ t : Finset X.affineOpens,
       ∃ (E : X.Modules), E.IsQuasicoherent ∧
-        (E.over (U ⊔ t.sup fun V ↦ V.1)).IsFiniteType ∧
+        (E.over (U ⊔ t.sup fun V ↦ V.val)).IsFiniteType ∧
         ∃ (j : E ⟶ H), Mono j ∧ IsIso (j.over U) := by
     intro t
     induction t using Finset.induction_on with
@@ -108,36 +108,36 @@ theorem exists_finiteType_global_approximation
     | insert V t hV ih =>
       obtain ⟨E, hE, hEft, j, hj, hjU⟩ := ih
       have : E.IsQuasicoherent := hE
-      have : (E.over (U ⊔ t.sup fun V ↦ V.1)).IsFiniteType := hEft
+      have : (E.over (U ⊔ t.sup fun V ↦ V.val)).IsFiniteType := hEft
       obtain ⟨E', hE', hE'ft, j', hj', hj'W⟩ :=
         exists_finiteType_affine_enlargement X _ (compact_sup_affines X hU t) V E
-      have he : U ⊔ (insert V t).sup (fun V ↦ V.1) =
-          (U ⊔ t.sup fun V ↦ V.1) ⊔ V.1 := by
-        rw [Finset.sup_insert, sup_comm V.1 (t.sup fun V ↦ V.1), ← sup_assoc]
+      have he : U ⊔ (insert V t).sup (fun V ↦ V.val) =
+          (U ⊔ t.sup fun V ↦ V.val) ⊔ V.val := by
+        rw [Finset.sup_insert, sup_comm V.val (t.sup fun V ↦ V.val), ← sup_assoc]
       have : Mono j := hj
       have : Mono j' := hj'
       have : IsIso (j.over U) := hjU
-      have : IsIso (j'.over (U ⊔ t.sup fun V ↦ V.1)) := hj'W
+      have : IsIso (j'.over (U ⊔ t.sup fun V ↦ V.val)) := hj'W
       have : IsIso (j'.over U) := isIso_over_of_le X j'
-        (W := U ⊔ t.sup fun V ↦ V.1) le_sup_left
+        (W := U ⊔ t.sup fun V ↦ V.val) le_sup_left
       refine ⟨E', hE', by rwa [he], j' ≫ j, inferInstance, ?_⟩
       change IsIso ((SheafOfModules.overFunctor _ U).map (j' ≫ j))
       rw [Functor.map_comp]
       infer_instance
-  have hcov : (Set.univ : Set X) ⊆ ⋃ V : X.affineOpens, (V.1 : Set X) := by
+  have hcov : (Set.univ : Set X) ⊆ ⋃ V : X.affineOpens, (V.val : Set X) := by
     intro x _
     have hx : x ∈ (⊤ : X.Opens) := trivial
     rw [← iSup_affineOpens_eq_top X] at hx
     obtain ⟨V, hV⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
     exact Set.mem_iUnion.mpr ⟨V, hV⟩
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-    (fun V : X.affineOpens ↦ (V.1 : Set X)) (fun V ↦ V.1.isOpen) hcov
-  have he : U ⊔ t.sup (fun V ↦ V.1) = ⊤ := by
+    (fun V : X.affineOpens ↦ (V.val : Set X)) (fun V ↦ V.val.isOpen) hcov
+  have he : U ⊔ t.sup (fun V ↦ V.val) = ⊤ := by
     apply top_unique
     intro x _
     obtain ⟨V, hVt, hxV⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
-    exact (le_sup_right : t.sup (fun V ↦ V.1) ≤ U ⊔ t.sup (fun V ↦ V.1))
-      ((Finset.le_sup (f := fun V ↦ V.1) hVt) hxV)
+    exact (le_sup_right : t.sup (fun V ↦ V.val) ≤ U ⊔ t.sup (fun V ↦ V.val))
+      ((Finset.le_sup (f := fun V ↦ V.val) hVt) hxV)
   obtain ⟨E, hE, hEft, j, hj, hjU⟩ := key t
   have : (E.over (⊤ : X.Opens)).IsFiniteType := by rwa [he] at hEft
   exact ⟨E, hE, finiteType_of_top X E, j, hj, hjU⟩

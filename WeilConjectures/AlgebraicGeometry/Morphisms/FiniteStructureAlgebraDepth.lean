@@ -114,7 +114,7 @@ private theorem depth_le_localization {R B : Type*} [CommRing R] [IsLocalRing R]
     rintro n ⟨rs, hreg, hmem, rfl⟩
     let ss := rs.map (algebraMap R B)
     have hss : RingTheory.Sequence.IsWeaklyRegular B ss :=
-      (RingTheory.Sequence.isWeaklyRegular_map_algebraMap_iff B B rs).mpr hreg.1
+      (RingTheory.Sequence.isWeaklyRegular_map_algebraMap_iff B B rs).mpr hreg.toIsWeaklyRegular
     have hmemq : ∀ b ∈ ss, b ∈ q := by
       intro b hb
       obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hb
@@ -224,7 +224,7 @@ theorem depth_two_of_finite_structure_algebra
       (TopCat.Presheaf.stalkFunctor CommRingCat (p z)).map f) hw
     rw [Functor.map_comp] at hw'
     exact congrArg (fun f ↦ f r) hw'
-  let eA : C ≃ₐ[R] B := { e with commutes' := he }
+  let eA : C ≃ₐ[R] B := .ofCommutes e he
   have : Module.Finite R B := Module.Finite.equiv eA.toLinearEquiv
   have hdB : (2 : ℕ∞) ≤ IsLocalRing.depth (R := R) B :=
     hd.trans_eq (depth_equiv (IsLocalRing.maximalIdeal R) eA.toLinearEquiv)

@@ -34,7 +34,7 @@ theorem filtration_of_degreewise
   let L := fun p ↦ CochainComplex.of (fun n ↦ (S p n : C)) (d p) (hsq p)
   let i : ∀ p, L p ⟶ K := fun p ↦ CochainComplex.ofHom
     (fun n ↦ (S p n).arrow) (fun n ↦ by
-      simpa only [L, CochainComplex.of_d] using (hd' p n).symm)
+      simpa only [L, CochainComplex.of_d] using hd' p n)
   have hi (p : ℤ) : Mono (i p) :=
     HomologicalComplex.mono_of_mono_f _ (fun _ ↦ inferInstance)
   let F : DecreasingFiltration K := {
@@ -48,8 +48,7 @@ theorem filtration_of_degreewise
           intro n
           simp only [L, CochainComplex.of_d]
           apply (cancel_mono (S p (n + 1)).arrow).1
-          rw [Category.assoc, hd', ← Category.assoc, Subobject.ofLE_arrow,
-            Category.assoc, Subobject.ofLE_arrow, hd'])
+          simp only [Category.assoc, Subobject.ofLE_arrow, hd', Subobject.ofLE_arrow_assoc])
       apply Subobject.mk_le_mk_of_comm l
       ext n
       exact Subobject.ofLE_arrow _ }

@@ -35,7 +35,7 @@ def etaleScalarConstantCoefficientIso
       (constantSheaf W.smallEtaleTopology (ModuleCat.{u + 1} C)).mapDerivedCategory.obj
         ((DerivedCategory.singleFunctor (ModuleCat.{u + 1} C) 0).obj
           ((ModuleCat.restrictScalars a).obj (ModuleCat.of D D))) :=
-  (DerivedCategory.singleFunctor _ 0).mapIso
+  (DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso
       ((constantCommuteCompose W.smallEtaleTopology
         (ModuleCat.restrictScalars a)).app (ModuleCat.of D D)) ≪≫
     (Functor.mapDerivedCategorySingleFunctor
@@ -45,7 +45,7 @@ def etaleScalarConstantCoefficientIso
 private theorem coefficientIso_eq
     {C D : Type (u + 1)} [CommRing C] [CommRing D] (a : C →+* D)
     (W : Scheme.{u}) : etaleScalarConstantCoefficientIso a W =
-      (DerivedCategory.singleFunctor _ 0).mapIso
+      (DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso
         ((constantCommuteCompose W.smallEtaleTopology
           (ModuleCat.restrictScalars a)).app (ModuleCat.of D D)) ≪≫
       (Functor.mapDerivedCategorySingleFunctor

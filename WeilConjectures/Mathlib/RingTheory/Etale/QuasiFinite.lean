@@ -112,27 +112,27 @@ theorem exists_algHom_localizationAway_comap_eq (K : Type*) [Field K] [Algebra A
     rw [RingHom.mem_ker] at hs ⊢
     simpa [hs] using (hθ s).symm
   have hθsurj : Function.Surjective θ := fun x ↦ ⟨algebraMap A S' x, θ.commutes x⟩
-  let e : Localization.Away r ≃ₐ[A] Localization.Away r.1 :=
+  let e : Localization.Away r ≃ₐ[A] Localization.Away r.val :=
     AlgEquiv.ofBijective (Localization.awayMapₐ S'.val r) hr
-  have he (s : S') : e (algebraMap S' _ s) = algebraMap B (Localization.Away r.1) s := by
+  have he (s : S') : e (algebraMap S' _ s) = algebraMap B (Localization.Away r.val) s := by
     simp [e, Localization.awayMapₐ, IsLocalization.Away.map, Subalgebra.val]
   set ψ : B →ₐ[A] Localization.Away (θ r) := (Localization.awayMapₐ θ r).comp
-    (e.symm.toAlgHom.comp (IsScalarTower.toAlgHom A B (Localization.Away r.1)))
+    (e.symm.toAlgHom.comp (IsScalarTower.toAlgHom A B (Localization.Away r.val)))
   have hψ (s : S') : ψ s = algebraMap A _ (θ s) := by
     simp only [ψ, AlgHom.comp_apply, IsScalarTower.coe_toAlgHom', AlgEquiv.coe_toAlgHom]
     rw [← he, e.symm_apply_apply]
     simp [Localization.awayMapₐ, IsLocalization.Away.map]
-  have hmem (b : B) : ∃ m, r.1 ^ m * b ∈ S' := by
+  have hmem (b : B) : ∃ m, r.val ^ m * b ∈ S' := by
     obtain ⟨n, x, hx⟩ := IsLocalization.Away.surj r (e.symm (algebraMap B _ b))
     have := congrArg e hx
     rw [map_mul, map_pow, he, he, e.apply_symm_apply, ← map_pow, ← map_mul] at this
-    obtain ⟨k, hk⟩ := IsLocalization.Away.exists_of_eq r.1 this
+    obtain ⟨k, hk⟩ := IsLocalization.Away.exists_of_eq r.val this
     refine ⟨k + n, ?_⟩
     rw [pow_add, mul_assoc, mul_comm _ b, hk]
-    exact S'.mul_mem (S'.pow_mem r.2 _) x.2
+    exact S'.mul_mem (S'.pow_mem r.property _) x.property
   set P0 := (q.comap S'.val).map θ with hP0_def
   have hP0 : P0.IsPrime := Ideal.map_isPrime_of_surjective hθsurj hθker
-  have hθP0 (s : S') : θ s ∈ P0 ↔ s.1 ∈ q := by
+  have hθP0 (s : S') : θ s ∈ P0 ↔ s.val ∈ q := by
     rw [← Ideal.mem_comap, hP0_def, Ideal.comap_map_of_surjective _ hθsurj,
       sup_eq_left.mpr (by rwa [← RingHom.ker_eq_comap_bot]), Ideal.mem_comap]
     rfl
@@ -145,9 +145,9 @@ theorem exists_algHom_localizationAway_comap_eq (K : Type*) [Field K] [Algebra A
   have hPcomap := IsLocalization.under_map_of_isPrime_disjoint (.powers (θ r))
     (Localization.Away (θ r)) hP0 hdisj
   set P := P0.map (algebraMap A (Localization.Away (θ r)))
-  have hψP (s : S') : ψ s ∈ P ↔ s.1 ∈ q := by
+  have hψP (s : S') : ψ s ∈ P ↔ s.val ∈ q := by
     rw [hψ, ← Ideal.mem_comap, ← Ideal.under_def, hPcomap, hθP0]
-  have hrP : ψ r.1 ∉ P := (hψP r).not.mpr hrq
+  have hrP : ψ r.val ∉ P := (hψP r).not.mpr hrq
   refine ⟨θ r, ψ, P, hPprime, Ideal.ext fun b ↦ ?_⟩
   obtain ⟨m, hm⟩ := hmem b
   have := hψP ⟨_, hm⟩

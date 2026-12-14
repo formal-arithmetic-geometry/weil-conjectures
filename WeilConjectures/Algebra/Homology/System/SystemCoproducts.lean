@@ -63,7 +63,7 @@ theorem strictRingSystem_derivedCoproducts :
 theorem systemLevel_derivedCoproducts (n : ℕ) :
     HasCoproducts.{w} (DerivedCategory (systemLevel B n)) := by
   have : HasCoproducts.{w} (systemLevel B n) := by
-    intro I
+    refine .mk fun I => ?_
     have : HasColimitsOfShape (Discrete I) (PresheafOfModules.{w}
         (derivedChangeRingIndependentCoefficients J (B.obj (op n))).obj) :=
       PresheafOfModules.hasColimitsOfShape _ _
@@ -77,7 +77,7 @@ theorem systemLevel_derivedCoproducts (n : ℕ) :
 theorem derivedSystemEvaluation_coproducts (n : ℕ) (I : Type w) :
     PreservesColimitsOfShape (Discrete I) (derivedSystemEvaluation B n) := by
   have (n : ℕ) : HasCoproducts.{w} (systemLevel B n) := by
-    intro I
+    refine .mk fun I => ?_
     have : HasColimitsOfShape (Discrete I) (PresheafOfModules.{w}
         (derivedChangeRingIndependentCoefficients J (B.obj (op n))).obj) :=
       PresheafOfModules.hasColimitsOfShape _ _

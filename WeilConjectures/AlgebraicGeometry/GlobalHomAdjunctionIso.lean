@@ -240,7 +240,7 @@ private theorem lerayCore
     have h₁ : IsIso (F.rightDerivedFunctorUnit.app
       ((HomotopyCategory.quotient C (.up ℤ)).obj I)) := inferInstance
     have h₂ := h I
-    dsimp [α]
+    dsimp [α] at h₂ ⊢
     infer_instance
   have hβ : (H.rightDerivedFunctor ⋙ S.mapDerivedCategory).IsRightDerivedFunctor β
       (HomotopyCategory.quasiIso C (.up ℤ)) := by

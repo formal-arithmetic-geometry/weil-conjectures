@@ -24,8 +24,8 @@ open scoped CategoryTheory.Functor
 namespace AlgebraicGeometry.Etale
 
 -- Match the stored instances of the boundary and scalar interfaces.
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 /-- Forgetting support in the normalized relative boundary gives the positive Kummer
 Chern class of the dual Cartier ideal, with the canonical integral constant unit. -/

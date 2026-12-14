@@ -132,7 +132,7 @@ theorem exists_apply_eq_pow_card_pow_of_comp_eq {K E L : Type*} [Field K] [Finty
   let f : E →ₐ[K] L := { ι with commutes' := fun _ ↦ rfl }
   let f' : E →ₐ[K] L := { ι' with commutes' := fun c ↦ (RingHom.congr_fun h c).symm }
   have hinj : Function.Injective
-      fun n : Fin (Module.finrank K E) ↦ f.comp (frobeniusAlgHom K E ^ n.1) := by
+      fun n : Fin (Module.finrank K E) ↦ f.comp (frobeniusAlgHom K E ^ n.val) := by
     intro a b hab
     refine (bijective_frobeniusAlgHom_pow K E).1 (AlgHom.ext fun x ↦ f.toRingHom.injective ?_)
     exact DFunLike.congr_fun hab x

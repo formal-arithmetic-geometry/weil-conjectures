@@ -84,7 +84,7 @@ lemma finite_compl_of_dense_of_topologicalKrullDim_le_one {X : Type*} [Topologic
     intro z _
     obtain ⟨ζ, hζ, hζz⟩ := exists_mem_irreducibleComponents_specializes z
     have : z = ζ := by
-      have h1 := key ζ.1 z.1 ζ.2 (hζz.map continuous_subtype_val)
+      have h1 := key ζ.val z.val ζ.property (hζz.map continuous_subtypeVal)
       exact Subtype.ext h1
     rw [this]
     exact hζ
@@ -132,7 +132,7 @@ lemma IsPullback.exists_isPullback_morphismRestrict {Z Y ZL YL : Scheme.{u}} {a 
     rw [Scheme.Opens.range_ι]
     change γ (a ((γL ⁻¹ᵁ (b ⁻¹ᵁ W)).ι x)) ∈ W
     rw [← Scheme.Hom.comp_apply, H.w, Scheme.Hom.comp_apply]
-    exact x.2
+    exact x.property
   refine ⟨IsOpenImmersion.lift (γ ⁻¹ᵁ W).ι _ hr, IsOpenImmersion.lift_fac _ _ _, ?_⟩
   refine IsPullback.of_right ?_ ?_ (isPullback_morphismRestrict γ W).flip
   · rw [IsOpenImmersion.lift_fac, morphismRestrict_ι]
@@ -192,12 +192,12 @@ lemma exists_genericPoint_mem_forall_notMem {Z S : Scheme.{u}} (g : Z ⟶ S)
     refine closure_mono ?_ hx
     intro w hw
     exact ⟨⟨w, subset_closure hw⟩, hw, rfl⟩
-  have hyO : y.1 ∈ O :=
+  have hyO : y.val ∈ O :=
     mem_of_dense_of_closure_mem_irreducibleComponents hfin hdense
-      (hO.preimage continuous_subtype_val) hy
-  have hsp : g y.1 ⤳ genericPoint S := by
+      (hO.preimage continuous_subtypeVal) hy
+  have hsp : g y.val ⤳ genericPoint S := by
     rw [← hz]
-    exact (hyz.map continuous_subtype_val).map g.continuous
+    exact (hyz.map continuous_subtypeVal).map g.continuous
   exact h _ hyO (eq_genericPoint_of_specializes hsp)
 
 /-- **The relative dimension of a smooth morphism is read off on the generic fibre.** Let

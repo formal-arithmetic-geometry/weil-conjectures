@@ -41,9 +41,9 @@ theorem strictHenselizationClosedLift_over
   simpa only [Category.assoc] using!
     (congrArg (fun f ↦ f ≫ ((AffineEtale.Spec S).obj
       ((equivSmallModel.{u}
-        (strictHenselizationNeighbourhoods s)).inverse.obj j).1).hom)
+        (strictHenselizationNeighbourhoods s)).inverse.obj j).obj).hom)
       (strictHenselizationRingPointEvaluation_pointed s j)).trans
         (Over.w ((equivSmallModel.{u}
-          (strictHenselizationNeighbourhoods s)).inverse.obj j).2)
+          (strictHenselizationNeighbourhoods s)).inverse.obj j).val)
 
 end AlgebraicGeometry.Scheme

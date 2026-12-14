@@ -178,6 +178,7 @@ private theorem tensorScalarCounit_eq {W : Scheme.{u}}
     CategoryTheory.Functor.map_id, Category.comp_id,
     CategoryTheory.Functor.map_id, Category.comp_id]
   erw [Category.id_comp]
+  erw [Category.comp_id]
 
 private theorem scalarMate_counit {Z T : Scheme.{u}} (f : Z ⟶ T)
     {A B : Sheaf (ProEt.topology T) CommRingCat.{u + 1}} (a : A ⟶ B)

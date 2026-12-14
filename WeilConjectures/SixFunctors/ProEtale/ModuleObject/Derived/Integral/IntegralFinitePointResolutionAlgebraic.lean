@@ -79,25 +79,25 @@ theorem integralFinitePointResolution_algebraic
     (ell : ℕ) [Fact ell.Prime] (E : PadicAlgCl.FiniteIntermediateField ell)
     (A : Type u) [CommRing A] [Finite A]
     (hA : ∃ n : ℕ, ∀ x : A, (ell ^ n) • x = 0)
-    (φ : PadicAlgCl.integers ell E.1 →+* A) :
-    letI : Module (PadicAlgCl.integers ell E.1) A := Module.compHom A φ
-    let φ' : PadicAlgCl.integers ell E.1 →+* ULift.{u + 1} A :=
+    (φ : PadicAlgCl.integers ell E.val →+* A) :
+    letI : Module (PadicAlgCl.integers ell E.val) A := Module.compHom A φ
+    let φ' : PadicAlgCl.integers ell E.val →+* ULift.{u + 1} A :=
       ULift.ringEquiv.symm.toRingHom.comp φ
-    letI : Module (PadicAlgCl.integers ell E.1) (ULift.{u + 1} A) :=
+    letI : Module (PadicAlgCl.integers ell E.val) (ULift.{u + 1} A) :=
       Module.compHom (ULift.{u + 1} A) φ'
     ∃ (r : ℕ)
-      (f : ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.1) (Fin r →
-        ULift.{u + 1} (PadicAlgCl.integers ell E.1)) ⟶
-        ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.1) (Fin r →
-          ULift.{u + 1} (PadicAlgCl.integers ell E.1)))
-      (g : ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.1) (Fin r →
-        ULift.{u + 1} (PadicAlgCl.integers ell E.1)) ⟶
-        ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.1) (ULift.{u + 1} A)),
+      (f : ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.val) (Fin r →
+        ULift.{u + 1} (PadicAlgCl.integers ell E.val)) ⟶
+        ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.val) (Fin r →
+          ULift.{u + 1} (PadicAlgCl.integers ell E.val)))
+      (g : ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.val) (Fin r →
+        ULift.{u + 1} (PadicAlgCl.integers ell E.val)) ⟶
+        ModuleCat.of.{u + 1} (PadicAlgCl.integers ell E.val) (ULift.{u + 1} A)),
       Function.Injective f.hom ∧ Function.Exact f.hom g.hom ∧
         Function.Surjective g.hom := by
   classical
   dsimp only
-  let R := PadicAlgCl.integers ell E.1
+  let R := PadicAlgCl.integers ell E.val
   let : Module R A := Module.compHom A φ
   let φ' : R →+* ULift.{u + 1} A := ULift.ringEquiv.symm.toRingHom.comp φ
   let : Module R (ULift.{u + 1} A) := Module.compHom (ULift.{u + 1} A) φ'

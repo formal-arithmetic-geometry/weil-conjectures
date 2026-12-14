@@ -39,16 +39,16 @@ theorem twist_finiteLocal_representatives
       (t : ∀ i : Fin n, LocalizedModule.Away (g i) M),
       (∀ (i : Fin n) (p : basicOpen 𝒜 f),
       let F := IsLocalization.map (M := Submonoid.powers f)
-        (T := p.1.asHomogeneousIdeal.toIdeal.primeCompl)
-        (Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) (RingHom.id A)
-        (Submonoid.powers_le.mpr p.2)
+        (T := p.val.asHomogeneousIdeal.toIdeal.primeCompl)
+        (Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) (RingHom.id A)
+        (Submonoid.powers_le.mpr p.property)
       IsUnit (F (algebraMap B (Localization.Away f) (g i))) →
       ∃ e : LocalizedModule.Away (g i) M →+
-          Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal,
+          Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal,
         (∀ z : M, e (LocalizedModule.mkLinearMap (Submonoid.powers (g i)) M z) = F z) ∧
         (∀ (a : B) (x : LocalizedModule.Away (g i) M),
           e (a • x) = F (algebraMap B (Localization.Away f) a) * e x) ∧
-        e (t i) = (s.1 p).1) := by
+        e (t i) = (s.val p).val) := by
   dsimp
   obtain ⟨n, g, hspan, t, hv⟩ := twist_finiteLocal_values 𝒜 k f b hb hf s
   refine ⟨n, g, hspan, t, ?_⟩

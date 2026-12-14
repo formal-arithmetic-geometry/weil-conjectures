@@ -13,6 +13,7 @@ public import Mathlib.CategoryTheory.Abelian.RightDerived
 import WeilConjectures.Algebra.Homology.ExtInjectiveResolutionComparison
 import WeilConjectures.Algebra.Homology.FilteredColimitCochainHomology
 import WeilConjectures.Algebra.Homology.QuotientHomComplexColimit
+import Mathlib.CategoryTheory.Abelian.Injective.Ext
 
 /-! # Ext-colimit local cohomology and derived ideal-power torsion
 
@@ -24,7 +25,7 @@ import WeilConjectures.Algebra.Homology.QuotientHomComplexColimit
 @[expose] public section
 
 universe u
-open CategoryTheory
+open CategoryTheory Limits Opposite
 
 namespace ModuleCat
 
@@ -47,6 +48,8 @@ theorem nonempty_localCohomology_iso_derived_torsion
   refine ⟨c ≪≫ ?_ ≪≫ h ≪≫
     (HomologicalComplex.homologyFunctor (ModuleCat.{u} R) (ComplexShape.up ℕ) q).mapIso t ≪≫
       (E.isoRightDerivedObj (idealPowerTorsion J) q).symm⟩
-  exact CategoryTheory.Limits.HasColimit.isoOfNatIso (Functor.isoWhiskerLeft Q e)
+  exact CategoryTheory.Limits.HasColimit.isoOfNatIso
+    (NatIso.ofComponents (fun j ↦ e.app (Q.obj j))
+      (fun f ↦ e.hom.naturality (Q.map f)))
 
 end ModuleCat

@@ -63,29 +63,29 @@ theorem eq_tprod_mul_prod_of_forall_coeff_prod_eq {J : Type*} {f : J → R⟦X�
     (S : ℕ → Finset J) (hS : ∀ n, ∀ x ∉ S n, X ^ (n + 1) ∣ f x - 1) {G : R⟦X⟧}
     (hG : ∀ n (s : Finset J), S n ⊆ s → coeff n (∏ x ∈ s, f x) = coeff n G)
     {T : Set J} (hT : Tᶜ.Finite) :
-    G = (∏' x : T, f x.1) * ∏ x ∈ hT.toFinset, f x := by
+    G = (∏' x : T, f x.val) * ∏ x ∈ hT.toFinset, f x := by
   classical
   ext n
   -- the indices of `T` in `S n`
   set s' : Finset T := (S n).subtype (· ∈ T)
-  have hS' (m : ℕ) : ∀ x : T, x ∉ (S m).subtype (· ∈ T) → X ^ (m + 1) ∣ f x.1 - 1 :=
-    fun x hx ↦ hS m x.1 fun h ↦ hx (Finset.mem_subtype.2 h)
-  have hs' : ∀ x : T, x ∉ s' → X ^ (n + 1) ∣ f x.1 - 1 := hS' n
-  have hcoeff (k : ℕ) (hk : k ≤ n) : coeff k (∏' x : T, f x.1) = coeff k (∏ x ∈ s', f x.1) :=
+  have hS' (m : ℕ) : ∀ x : T, x ∉ (S m).subtype (· ∈ T) → X ^ (m + 1) ∣ f x.val - 1 :=
+    fun x hx ↦ hS m x.val fun h ↦ hx (Finset.mem_subtype.2 h)
+  have hs' : ∀ x : T, x ∉ s' → X ^ (n + 1) ∣ f x.val - 1 := hS' n
+  have hcoeff (k : ℕ) (hk : k ≤ n) : coeff k (∏' x : T, f x.val) = coeff k (∏ x ∈ s', f x.val) :=
     WithPiTopology.coeff_tprod_of_X_pow_dvd_sub_one (fun m ↦ (S m).subtype (· ∈ T)) hS' s'
       hs' hk
-  have hdvd : X ^ (n + 1) ∣ (∏' x : T, f x.1) - ∏ x ∈ s', f x.1 := by
+  have hdvd : X ^ (n + 1) ∣ (∏' x : T, f x.val) - ∏ x ∈ s', f x.val := by
     rw [X_pow_dvd_iff]
     intro k hk
     rw [map_sub, hcoeff k (Nat.lt_succ_iff.1 hk), sub_self]
   -- the finite set `S n ∪ Tᶜ`
   set s : Finset J := S n ∪ hT.toFinset
-  have hsplit : ∏ x ∈ s, f x = (∏ x ∈ s', f x.1) * ∏ x ∈ hT.toFinset, f x := by
+  have hsplit : ∏ x ∈ s, f x = (∏ x ∈ s', f x.val) * ∏ x ∈ hT.toFinset, f x := by
     have hdisj : Disjoint (s'.map (Function.Embedding.subtype _)) hT.toFinset := by
       rw [Finset.disjoint_left]
       intro x hx hx'
       obtain ⟨y, -, rfl⟩ := Finset.mem_map.1 hx
-      exact (hT.mem_toFinset.1 hx') y.2
+      exact (hT.mem_toFinset.1 hx') y.property
     have hunion : s = s'.map (Function.Embedding.subtype _) ∪ hT.toFinset := by
       ext x
       simp only [s, s', Finset.mem_union, Finset.mem_map, Finset.mem_subtype,
@@ -103,8 +103,9 @@ theorem eq_tprod_mul_prod_of_forall_coeff_prod_eq {J : Type*} {f : J → R⟦X�
     rfl
   rw [← hG n s Finset.subset_union_left, hsplit]
   obtain ⟨g, hg⟩ := hdvd
-  have : (∏' x : T, f x.1) * ∏ x ∈ hT.toFinset, f x =
-      (∏ x ∈ s', f x.1) * ∏ x ∈ hT.toFinset, f x + X ^ (n + 1) * (g * ∏ x ∈ hT.toFinset, f x) := by
+  have : (∏' x : T, f x.val) * ∏ x ∈ hT.toFinset, f x =
+      (∏ x ∈ s', f x.val) * ∏ x ∈ hT.toFinset, f x + X ^ (n + 1) * (g * ∏ x ∈ hT.toFinset, f x) :=
+          by
     rw [← mul_assoc, ← hg]
     ring
   rw [this, map_add, coeff_X_pow_mul', ite_eq_right (by omega), add_zero]
@@ -268,7 +269,7 @@ private theorem wnorm_eulerPoly_le {r c : ℝ} (hr : 0 ≤ r) (hc : 0 ≤ c) {M 
     _ ≤ Real.exp b ^ d := by
         gcongr
         linarith [Real.add_one_le_exp b]
-    _ = Real.exp (d * b) := by rw [← Real.exp_nat_mul]
+    _ = Real.exp (d * b) := by rw [← Real.exp_natCast_mul]
 
 variable {J : Type*} {e : J → ℕ}
 
@@ -442,7 +443,7 @@ theorem one_le_mul_norm_of_tprod_mul_eq_mul (he : ∀ x, e x ≠ 0)
         have h2 : q * c * (q * c)⁻¹ = 1 := mul_inv_cancel₀ hpos.ne'
         nlinarith
   have hr' : ∀ b ∈ S, ‖b‖ * r < 1 := fun b hb ↦
-    lt_of_le_of_lt (mul_le_mul_of_nonneg_right (hS b hb) r.2) hr
+    lt_of_le_of_lt (mul_le_mul_of_nonneg_right (hS b hb) r.property) hr
   have h1 : (r : ℝ≥0∞) ≤ ((P : ℂ⟦X⟧) * D⁻¹).radius := PowerSeries.le_radius_coe_mul_inv_prod P S hr'
   have h2 : (r : ℝ≥0∞) ≤ L⁻¹.radius :=
     le_radius_inv_tprod_inv_eulerPoly he hfin M hc hq hM hd hA hr

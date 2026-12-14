@@ -58,7 +58,7 @@ lemma finiteDimensional_smul_subquotient (t : K) {P Q : Submodule k K}
     [FiniteDimensional k (↥P ⧸ Q.comap P.subtype)] :
     FiniteDimensional k (↥(t • P) ⧸ (t • Q).comap (t • P).subtype) := by
   let ψ : ↥P →ₗ[k] ↥(t • P) :=
-    { toFun p := ⟨t • (p : K), Submodule.smul_mem_pointwise_smul _ t P p.2⟩
+    { toFun p := ⟨t • (p : K), Submodule.smul_mem_pointwise_smul _ t P p.property⟩
       map_add' p q := Subtype.ext (smul_add t (p : K) q)
       map_smul' c p := Subtype.ext (smul_comm t c (p : K)) }
   have hker : Q.comap P.subtype ≤ LinearMap.ker (((t • Q).comap (t • P).subtype).mkQ ∘ₗ ψ) := by
@@ -83,9 +83,9 @@ lemma smul_toSubmodule_le {c : K} (hc : c ∈ O) : c • toSubmodule O ≤ toSub
   exact O.mul_mem hc hy
 
 lemma units_smul_toSubmodule (u : Oˣ) : ((u : O) : K) • toSubmodule O = toSubmodule O := by
-  refine le_antisymm (smul_toSubmodule_le O (u : O).2) fun x hx ↦ ?_
+  refine le_antisymm (smul_toSubmodule_le O (u : O).property) fun x hx ↦ ?_
   refine (Submodule.mem_smul_pointwise_iff_exists _ _ _).2
-    ⟨((u⁻¹ : Oˣ) : O) * x, O.mul_mem (u⁻¹ : Oˣ).1.2 hx, ?_⟩
+    ⟨((u⁻¹ : Oˣ) : O) * x, O.mul_mem (u⁻¹ : Oˣ).val.property hx, ?_⟩
   change ((u : O) : K) * ((((u⁻¹ : Oˣ) : O) : K) * x) = x
   rw [← mul_assoc, ← Subalgebra.coe_mul, Units.mul_inv, Subalgebra.coe_one, one_mul]
 
@@ -97,7 +97,7 @@ lemma finiteDimensional_quotient_uniformizer {ϖ : O} (hϖ : Irreducible ϖ) :
       ((ϖ : K) • toSubmodule O).comap (toSubmodule O).subtype) := by
   let ρ : ↥(toSubmodule O) →ₗ[k] IsLocalRing.ResidueField O :=
     (IsScalarTower.toAlgHom k O (IsLocalRing.ResidueField O)).toLinearMap ∘ₗ
-      { toFun a := ⟨a.1, a.2⟩
+      { toFun a := ⟨a.val, a.property⟩
         map_add' _ _ := rfl
         map_smul' _ _ := rfl }
   have hker : LinearMap.ker ρ = ((ϖ : K) • toSubmodule O).comap (toSubmodule O).subtype := by
@@ -107,7 +107,7 @@ lemma finiteDimensional_quotient_uniformizer {ϖ : O} (hϖ : Irreducible ϖ) :
     rw [IsLocalRing.residue_eq_zero_iff, hϖ.maximalIdeal_eq, Ideal.mem_span_singleton]
     constructor
     · rintro ⟨b, hb⟩
-      refine (Submodule.mem_smul_pointwise_iff_exists _ _ _).2 ⟨b, b.2, ?_⟩
+      refine (Submodule.mem_smul_pointwise_iff_exists _ _ _).2 ⟨b, b.property, ?_⟩
       exact (congr_arg Subtype.val hb).symm
     · intro h
       obtain ⟨b, hb, rfl⟩ := (Submodule.mem_smul_pointwise_iff_exists _ _ _).1 h
@@ -129,7 +129,7 @@ lemma finiteDimensional_quotient_uniformizer_pow {ϖ : O} (hϖ : Irreducible ϖ)
   | succ n ih =>
     set A := toSubmodule O
     have hmem (m : ℕ) (a : K) (ha : a ∈ A) : (ϖ : K) ^ m * a ∈ A :=
-      O.mul_mem (O.pow_mem ϖ.2 m) ha
+      O.mul_mem (O.pow_mem ϖ.property m) ha
     have hle : ((ϖ : K) ^ (n + 1)) • A ≤ ((ϖ : K) ^ n) • A := by
       intro x hx
       obtain ⟨a, ha, rfl⟩ := (Submodule.mem_smul_pointwise_iff_exists _ _ _).1 hx
@@ -138,7 +138,7 @@ lemma finiteDimensional_quotient_uniformizer_pow {ϖ : O} (hϖ : Irreducible ϖ)
       simp only [smul_eq_mul]
       ring
     let mul : ↥A →ₗ[k] ↥A :=
-      { toFun a := ⟨(ϖ : K) ^ n * a, hmem n a a.2⟩
+      { toFun a := ⟨(ϖ : K) ^ n * a, hmem n a a.property⟩
         map_add' a b := Subtype.ext (mul_add _ _ _)
         map_smul' c a := Subtype.ext (mul_smul_comm c _ _) }
     have hf : (((ϖ : K) ^ 1) • A).comap A.subtype ≤
@@ -201,7 +201,7 @@ theorem finiteDimensional_sup_quotient (f : K) :
   obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (A := O) f
   have hb0 : (b : K) ≠ 0 := fun h ↦ nonZeroDivisors.ne_zero hb (Subtype.ext h)
   have : FiniteDimensional k (↥A ⧸ ((b : K) • A).comap A.subtype) :=
-    finiteDimensional_quotient_smul O b.2 hb0
+    finiteDimensional_quotient_smul O b.property hb0
   have h := Submodule.finiteDimensional_smul_subquotient (k := k) (b : K)⁻¹ (P := A)
     (Q := (b : K) • A)
   rw [inv_smul_smul₀ hb0] at h
@@ -209,11 +209,13 @@ theorem finiteDimensional_sup_quotient (f : K) :
     (sup_le ?_ ?_)
   · intro x hx
     obtain ⟨y, hy, rfl⟩ := (Submodule.mem_smul_pointwise_iff_exists _ _ _).1 hx
-    refine (Submodule.mem_smul_pointwise_iff_exists _ _ _).2 ⟨(a : K) * y, O.mul_mem a.2 hy, ?_⟩
+    refine (Submodule.mem_smul_pointwise_iff_exists _ _ _).2 ⟨(a : K) * y, O.mul_mem a.property hy,
+        ?_⟩
     change (b : K)⁻¹ * ((a : K) * y) = (a : K) / (b : K) * y
     ring
   · intro x hx
-    refine (Submodule.mem_smul_pointwise_iff_exists _ _ _).2 ⟨(b : K) * x, O.mul_mem b.2 hx, ?_⟩
+    refine (Submodule.mem_smul_pointwise_iff_exists _ _ _).2 ⟨(b : K) * x, O.mul_mem b.property hx,
+        ?_⟩
     rw [smul_eq_mul, ← mul_assoc, inv_mul_cancel₀ hb0, one_mul]
 
 /-- **Commensurability** of `f O` and `O` for `f ≠ 0`: `(f O + O) ⧸ (f O ∩ O)` is
@@ -228,7 +230,7 @@ theorem finiteDimensional_sup_quotient_inf {f : K} (hf : f ≠ 0) :
     change (a : K) / (b : K) = 0
     rw [h, zero_div])
   have : FiniteDimensional k (↥A ⧸ (((b : K) * a) • A).comap A.subtype) :=
-    finiteDimensional_quotient_smul O (O.mul_mem b.2 a.2) (mul_ne_zero hb0 ha0)
+    finiteDimensional_quotient_smul O (O.mul_mem b.property a.property) (mul_ne_zero hb0 ha0)
   have h := Submodule.finiteDimensional_smul_subquotient (k := k) (b : K)⁻¹ (P := A)
     (Q := ((b : K) * a) • A)
   rw [mul_smul, inv_smul_smul₀ hb0] at h
@@ -236,18 +238,21 @@ theorem finiteDimensional_sup_quotient_inf {f : K} (hf : f ≠ 0) :
     change (a : K) / (b : K) * y = (b : K)⁻¹ * ((a : K) * y)
     ring
   refine Submodule.finiteDimensional_subquotient_of_le (P₁ := (a : K) • A)
-    (P₄ := (b : K)⁻¹ • A) (le_inf ?_ (smul_toSubmodule_le O a.2)) (sup_le ?_ ?_)
+    (P₄ := (b : K)⁻¹ • A) (le_inf ?_ (smul_toSubmodule_le O a.property)) (sup_le ?_ ?_)
   · intro x hx
     obtain ⟨y, hy, rfl⟩ := (Submodule.mem_smul_pointwise_iff_exists _ _ _).1 hx
-    refine (Submodule.mem_smul_pointwise_iff_exists _ _ _).2 ⟨(b : K) * y, O.mul_mem b.2 hy, ?_⟩
+    refine (Submodule.mem_smul_pointwise_iff_exists _ _ _).2 ⟨(b : K) * y, O.mul_mem b.property hy,
+        ?_⟩
     change (a : K) / (b : K) * ((b : K) * y) = (a : K) * y
     field_simp
   · intro x hx
     obtain ⟨y, hy, rfl⟩ := (Submodule.mem_smul_pointwise_iff_exists _ _ _).1 hx
-    refine (Submodule.mem_smul_pointwise_iff_exists _ _ _).2 ⟨(a : K) * y, O.mul_mem a.2 hy, ?_⟩
+    refine (Submodule.mem_smul_pointwise_iff_exists _ _ _).2 ⟨(a : K) * y, O.mul_mem a.property hy,
+        ?_⟩
     exact (hdiv y).symm
   · intro x hx
-    refine (Submodule.mem_smul_pointwise_iff_exists _ _ _).2 ⟨(b : K) * x, O.mul_mem b.2 hx, ?_⟩
+    refine (Submodule.mem_smul_pointwise_iff_exists _ _ _).2 ⟨(b : K) * x, O.mul_mem b.property hx,
+        ?_⟩
     rw [smul_eq_mul, ← mul_assoc, inv_mul_cancel₀ hb0, one_mul]
 
 omit [IsFractionRing O K] in
@@ -257,7 +262,7 @@ noncomputable def quotientUniformizerEquiv {ϖ : O} (hϖ : Irreducible ϖ) :
       IsLocalRing.ResidueField O := by
   let ρ : ↥(toSubmodule O) →ₗ[k] IsLocalRing.ResidueField O :=
     (IsScalarTower.toAlgHom k O (IsLocalRing.ResidueField O)).toLinearMap ∘ₗ
-      { toFun a := ⟨a.1, a.2⟩
+      { toFun a := ⟨a.val, a.property⟩
         map_add' _ _ := rfl
         map_smul' _ _ := rfl }
   have hker : LinearMap.ker ρ = ((ϖ : K) • toSubmodule O).comap (toSubmodule O).subtype := by
@@ -267,25 +272,26 @@ noncomputable def quotientUniformizerEquiv {ϖ : O} (hϖ : Irreducible ϖ) :
     rw [IsLocalRing.residue_eq_zero_iff, hϖ.maximalIdeal_eq, Ideal.mem_span_singleton]
     constructor
     · rintro ⟨b, hb⟩
-      refine (Submodule.mem_smul_pointwise_iff_exists _ _ _).2 ⟨b, b.2, ?_⟩
+      refine (Submodule.mem_smul_pointwise_iff_exists _ _ _).2 ⟨b, b.property, ?_⟩
       exact (congr_arg Subtype.val hb).symm
     · intro h
       obtain ⟨b, hb, rfl⟩ := (Submodule.mem_smul_pointwise_iff_exists _ _ _).1 h
       exact ⟨⟨b, hb⟩, rfl⟩
   have hsurj : Function.Surjective ρ := fun r ↦ by
     obtain ⟨o, rfl⟩ := IsLocalRing.residue_surjective r
-    exact ⟨⟨o.1, o.2⟩, rfl⟩
+    exact ⟨⟨o.val, o.property⟩, rfl⟩
   exact (Submodule.quotEquivOfEq _ _ hker).symm.trans (ρ.quotKerEquivOfSurjective hsurj)
 
 omit [IsFractionRing O K] [Module.Finite k (IsLocalRing.ResidueField O)] in
 @[simp]
 lemma quotientUniformizerEquiv_mk {ϖ : O} (hϖ : Irreducible ϖ) (a : ↥(toSubmodule O)) :
-    quotientUniformizerEquiv O hϖ (Submodule.Quotient.mk a) = IsLocalRing.residue O ⟨a.1, a.2⟩ :=
+    quotientUniformizerEquiv O hϖ (Submodule.Quotient.mk a) = IsLocalRing.residue O ⟨a.val,
+        a.property⟩ :=
   rfl
 
 /-- Multiplication by `u ∈ O` on `O`, as a `k`-linear map. -/
 noncomputable def mulToSubmodule (u : O) : ↥(toSubmodule O) →ₗ[k] ↥(toSubmodule O) where
-  toFun a := ⟨(u : K) * a, O.mul_mem u.2 a.2⟩
+  toFun a := ⟨(u : K) * a, O.mul_mem u.property a.property⟩
   map_add' _ _ := Subtype.ext (mul_add _ _ _)
   map_smul' c _ := Subtype.ext (mul_smul_comm c _ _)
 
@@ -297,7 +303,8 @@ lemma mulToSubmodule_le_comap (u : O) (c : K) :
   rintro ⟨a, ha⟩ h
   rw [Submodule.mem_comap, Submodule.subtype_apply] at h
   obtain ⟨b, hb, rfl⟩ := (Submodule.mem_smul_pointwise_iff_exists _ _ _).1 h
-  refine (Submodule.mem_smul_pointwise_iff_exists _ _ _).2 ⟨(u : K) * b, O.mul_mem u.2 hb, ?_⟩
+  refine (Submodule.mem_smul_pointwise_iff_exists _ _ _).2 ⟨(u : K) * b, O.mul_mem u.property hb,
+      ?_⟩
   change c * ((u : K) * b) = (u : K) * (c * b)
   ring
 
@@ -316,7 +323,7 @@ theorem trace_mapQ_mulToSubmodule {ϖ : O} (hϖ : Irreducible ϖ) (u : O) :
   obtain ⟨a, rfl⟩ := Submodule.mkQ_surjective _ q
   rw [LinearEquiv.conj_apply_apply, LinearEquiv.symm_apply_apply, Submodule.mkQ_apply,
     Submodule.mapQ_apply, quotientUniformizerEquiv_mk, quotientUniformizerEquiv_mk]
-  change _ = IsLocalRing.residue O u * IsLocalRing.residue O ⟨a.1, a.2⟩
+  change _ = IsLocalRing.residue O u * IsLocalRing.residue O ⟨a.val, a.property⟩
   rw [← map_mul]
   rfl
 

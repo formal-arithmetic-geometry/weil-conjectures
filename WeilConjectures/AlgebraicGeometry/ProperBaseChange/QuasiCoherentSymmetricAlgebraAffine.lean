@@ -49,30 +49,31 @@ theorem quasiCoherentSymmetricAlgebra_affine_comparison
     (X : Scheme.{u}) (F : X.Modules) [F.IsQuasicoherent] :
     (SymmetricAlgebraSheaf.algebra F).toModule.IsQuasicoherent ∧
       ∀ U : X.affineOpens,
-        Function.Bijective (SymmetricAlgebraSheaf.sectionMap F (op U.1)) := by
+        Function.Bijective (SymmetricAlgebraSheaf.sectionMap F (op U.val)) := by
   have hIso (U : X.affineOpens) :
-      IsIso (SymmetricAlgebraSheaf.affineComparison F (show IsAffineOpen U.1 from U.2)) :=
+      IsIso (SymmetricAlgebraSheaf.affineComparison F (show IsAffineOpen U.val from U.property)) :=
     affineComparison_isIso X F _
   constructor
   · refine Scheme.Modules.isQuasicoherent_of_iSup_opensRange_eq_top
       (SymmetricAlgebraSheaf.algebra F).toModule
-      (fun U : X.affineOpens ↦ (show IsAffineOpen U.1 from U.2).fromSpec)
+      (fun U : X.affineOpens ↦ (show IsAffineOpen U.val from U.property).fromSpec)
       Scheme.Modules.iSup_opensRange_fromSpec_eq_top (fun U ↦ ?_)
-    exact (presentationTilde (ModuleCat.of Γ(X, U.1) (SymmetricAlgebraSheaf.sections F (op U.1)))
+    exact (presentationTilde (ModuleCat.of Γ(X, U.val) (SymmetricAlgebraSheaf.sections F (op
+        U.val)))
       .univ (by simp) _ (Submodule.span_eq _)).ofIsIso
-        (SymmetricAlgebraSheaf.affineComparison F (show IsAffineOpen U.1 from U.2))
+        (SymmetricAlgebraSheaf.affineComparison F (show IsAffineOpen U.val from U.property))
   · intro U
-    let hU : IsAffineOpen U.1 := U.2
+    let hU : IsAffineOpen U.val := U.property
     have : IsIso (SymmetricAlgebraSheaf.affineComparison F hU) := hIso U
     let α := SymmetricAlgebraSheaf.affineComparison F hU
     let e := Scheme.Modules.sectionsTopRestrictFromSpecEquiv
       (SymmetricAlgebraSheaf.algebra F).toModule hU
-    let A := ModuleCat.of Γ(X, U.1) (SymmetricAlgebraSheaf.sections F (op U.1))
+    let A := ModuleCat.of Γ(X, U.val) (SymmetricAlgebraSheaf.sections F (op U.val))
     have hb := e.bijective.comp
       ((ConcreteCategory.bijective_of_isIso (α.app ⊤)).comp
         (ConcreteCategory.bijective_of_isIso (tilde.toOpen A ⊤)))
     have he : (fun a ↦ e (α.app ⊤ (tilde.toOpen A ⊤ a))) =
-        SymmetricAlgebraSheaf.sectionMap F (op U.1) :=
+        SymmetricAlgebraSheaf.sectionMap F (op U.val) :=
       funext (SymmetricAlgebraSheaf.affineComparison_top F hU)
     exact he ▸ hb
 

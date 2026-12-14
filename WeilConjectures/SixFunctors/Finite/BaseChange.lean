@@ -90,9 +90,9 @@ lemma Etale.sheafFiber_map_lowerStarComp_hom_app_stalkRestrict (h₁₂ : T ⟶ 
     (G : Sheaf T.smallEtaleTopology A) :
     (pointSmallEtale y).sheafFiber.map ((Etale.lowerStarComp A h₁ h₂ h₁₂ hh).hom.app G) ≫
         Etale.stalkRestrict A h₁₂ y t G =
-      Etale.stalkRestrict A h₂ y ⟨t.1 ≫ h₁, by rw [Category.assoc, ← hh, t.2]⟩
+      Etale.stalkRestrict A h₂ y ⟨t.val ≫ h₁, by rw [Category.assoc, ← hh, t.property]⟩
           ((h₁)_*[A].obj G) ≫
-        Etale.stalkRestrict A h₁ (t.1 ≫ h₁) ⟨t.1, rfl⟩ G := by
+        Etale.stalkRestrict A h₁ (t.val ≫ h₁) ⟨t.val, rfl⟩ G := by
   subst hh
   apply (pointSmallEtale y).presheafFiber_hom_ext
   intro V v
@@ -100,8 +100,8 @@ lemma Etale.sheafFiber_map_lowerStarComp_hom_app_stalkRestrict (h₁₂ : T ⟶ 
       (pointSmallEtale y).presheafFiber.map ((Etale.lowerStarComp A h₁ h₂).hom.app G).hom ≫
         Etale.stalkRestrict A (h₁ ≫ h₂) y t G =
     (pointSmallEtale y).toPresheafFiber V v _ ≫
-      Etale.stalkRestrict A h₂ y ⟨t.1 ≫ h₁, _⟩ ((h₁)_*[A].obj G) ≫
-        Etale.stalkRestrict A h₁ (t.1 ≫ h₁) ⟨t.1, rfl⟩ G
+      Etale.stalkRestrict A h₂ y ⟨t.val ≫ h₁, _⟩ ((h₁)_*[A].obj G) ≫
+        Etale.stalkRestrict A h₁ (t.val ≫ h₁) ⟨t.val, rfl⟩ G
   erw [GrothendieckTopology.Point.toPresheafFiber_naturality_assoc,
     Etale.toPresheafFiber_stalkRestrict A (h₁ ≫ h₂) y t G (Functor.elementsMk _ V v),
     Etale.toPresheafFiber_stalkRestrict_assoc A h₂ y _ _ (Functor.elementsMk _ V v),
@@ -117,7 +117,7 @@ lemma Etale.sheafFiber_map_lowerStarComp_hom_app_stalkRestrict (h₁₂ : T ⟶ 
   congr 1
   -- the pasting isomorphism carries the point `(v, t)` to the point `((v, t ≫ h₁), t)`
   refine CategoryTheory.Over.OverMorphism.ext ?_
-  have hmap : (pointSmallEtale t.1).fiber.map ψ
+  have hmap : (pointSmallEtale t.val).fiber.map ψ
       ((Etale.baseChangeNbhd (h₁ ≫ h₂) y t).obj (Functor.elementsMk _ V v)).val =
       ((Etale.baseChangeNbhd (h₁ ≫ h₂) y t).obj (Functor.elementsMk _ V v)).val ≫
         (Etale.forget T).map ψ := rfl
@@ -135,18 +135,18 @@ lemma Etale.sheafFiber_map_lowerStarComp_hom_app_stalkRestrict (h₁₂ : T ⟶ 
     rw [hψ, MorphismProperty.Over.pullbackComp_hom_app_left]
     erw [Category.assoc, pullbackLeftPullbackSndIso_inv_snd_snd, pullback.lift_snd,
       Category.comp_id]
-  have ht : (t.1 ≫ h₁) ≫ h₂ = y := by rw [Category.assoc, t.2]
-  set c' : Nbhd (t.1 ≫ h₁) :=
+  have ht : (t.val ≫ h₁) ≫ h₂ = y := by rw [Category.assoc, t.property]
+  set c' : Nbhd (t.val ≫ h₁) :=
     Functor.elementsMk _ (h₂.Etale.obj V)
-      (CategoryTheory.Over.homMk (basePt h₂ (Functor.elementsMk _ V v) ⟨t.1 ≫ h₁, ht⟩)
-        (basePt_snd h₂ (Functor.elementsMk _ V v) ⟨t.1 ≫ h₁, ht⟩)) with hc'
-  have hb₁ : basePt h₁ c' ⟨t.1, rfl⟩ ≫ pullback.fst ((MorphismProperty.Over.pullback
+      (CategoryTheory.Over.homMk (basePt h₂ (Functor.elementsMk _ V v) ⟨t.val ≫ h₁, ht⟩)
+        (basePt_snd h₂ (Functor.elementsMk _ V v) ⟨t.val ≫ h₁, ht⟩)) with hc'
+  have hb₁ : basePt h₁ c' ⟨t.val, rfl⟩ ≫ pullback.fst ((MorphismProperty.Over.pullback
       (P := @Etale) (Q := ⊤) h₂).obj V).hom h₁ =
-      basePt h₂ (Functor.elementsMk _ V v) ⟨t.1 ≫ h₁, ht⟩ :=
-    basePt_fst h₁ c' ⟨t.1, rfl⟩
-  have hb₂ : basePt h₁ c' ⟨t.1, rfl⟩ ≫ pullback.snd ((MorphismProperty.Over.pullback
-      (P := @Etale) (Q := ⊤) h₂).obj V).hom h₁ = t.1 :=
-    basePt_snd h₁ c' ⟨t.1, rfl⟩
+      basePt h₂ (Functor.elementsMk _ V v) ⟨t.val ≫ h₁, ht⟩ :=
+    basePt_fst h₁ c' ⟨t.val, rfl⟩
+  have hb₂ : basePt h₁ c' ⟨t.val, rfl⟩ ≫ pullback.snd ((MorphismProperty.Over.pullback
+      (P := @Etale) (Q := ⊤) h₂).obj V).hom h₁ = t.val :=
+    basePt_snd h₁ c' ⟨t.val, rfl⟩
   rw [hmap, CategoryTheory.Over.comp_left, hl]
   simp only [Etale.baseChangeNbhd_obj_val_left]
   apply pullback.hom_ext
@@ -275,11 +275,11 @@ lemma Etale.isIso_sheafFiber_map_baseChangeMap_app {Ω : Type u} [Field Ω] [IsA
   have : IsFinite f' := isFinite_of_isPullback sq
   -- the two product decompositions of the stalks
   let P : (pointSmallEtale y').sheafFiber.obj ((f')_*[A].obj (((g')^*[A]).obj F)) ⟶
-      ∏ᶜ fun t' : GeometricFiber f' y' ↦ (pointSmallEtale (t'.1 ≫ g')).sheafFiber.obj F :=
+      ∏ᶜ fun t' : GeometricFiber f' y' ↦ (pointSmallEtale (t'.val ≫ g')).sheafFiber.obj F :=
     Pi.lift fun t' ↦ Etale.stalkRestrict A f' y' t' (((g')^*[A]).obj F) ≫
-      (Etale.upperStarCompSheafFiberIso A g' t'.1).hom.app F
+      (Etale.upperStarCompSheafFiberIso A g' t'.val).hom.app F
   let Q : (pointSmallEtale (y' ≫ g)).sheafFiber.obj ((f)_*[A].obj F) ⟶
-      ∏ᶜ fun t' : GeometricFiber f' y' ↦ (pointSmallEtale (t'.1 ≫ g')).sheafFiber.obj F :=
+      ∏ᶜ fun t' : GeometricFiber f' y' ↦ (pointSmallEtale (t'.val ≫ g')).sheafFiber.obj F :=
     Pi.lift fun t' ↦ Etale.stalkRestrict A f (y' ≫ g) (GeometricFiber.baseChangeEquiv sq y' t') F
   -- the base change map is the identity on the factors
   have key : (pointSmallEtale y').sheafFiber.map ((Etale.baseChangeMap A sq.toCommSq).app F) ≫
@@ -292,7 +292,7 @@ lemma Etale.isIso_sheafFiber_map_baseChangeMap_app {Ω : Type u} [Field Ω] [IsA
   have hP : IsIso P := by
     have : P = Pi.lift (fun t' ↦ Etale.stalkRestrict A f' y' t' (((g')^*[A]).obj F)) ≫
         Limits.Pi.map (fun t' : GeometricFiber f' y' ↦
-          (Etale.upperStarCompSheafFiberIso A g' t'.1).hom.app F) := by
+          (Etale.upperStarCompSheafFiberIso A g' t'.val).hom.app F) := by
       apply Pi.hom_ext
       intro t'
       simp [P]
@@ -301,7 +301,7 @@ lemma Etale.isIso_sheafFiber_map_baseChangeMap_app {Ω : Type u} [Field Ω] [IsA
   have hQ : IsIso Q := by
     have : Q = Pi.lift (fun t ↦ Etale.stalkRestrict A f (y' ≫ g) t F) ≫
         (Pi.reindex (GeometricFiber.baseChangeEquiv sq y')
-          (fun t : GeometricFiber f (y' ≫ g) ↦ (pointSmallEtale t.1).sheafFiber.obj F)).inv := by
+          (fun t : GeometricFiber f (y' ≫ g) ↦ (pointSmallEtale t.val).sheafFiber.obj F)).inv := by
       apply Pi.hom_ext
       intro t'
       simp only [Q, Pi.lift_comp_π, Category.assoc]

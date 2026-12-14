@@ -33,9 +33,6 @@ recorded module gluing. No arbitrary derived equivalence replaces their normaliz
 @[expose] public noncomputable section
 
 set_option autoImplicit false
-set_option synthInstance.maxSize 4096
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall
 
@@ -1127,6 +1124,96 @@ def LocalizationStatement : Prop :=
     Nonempty ((Derived.{t, u, max v w} X R) ≌ Discrete PUnit.{1}) ∧ Nonempty ((DerivedComponents.{t,
         u, v, w} X I Y j R) ≌ Discrete PUnit.{1}))
 
+include hd hc hcomm in
+/-- Acyclicity of an ambient complex is detected on its clopen components. -/
+private theorem acyclic_iff_components (K : CochainComplex (Modules.{t, u, max v w} R) ℤ) :
+    K.Acyclic ↔ ∀ i, ((complexFamily.{t, u, v, w} X I Y j R).obj K i).Acyclic := by
+  have h := Classical.choose_spec (Classical.choose_spec (Classical.choose_spec
+    (clopen_ringed_module_gluing.{t, u, v, w,
+      max v w (t + 1), max v w (t + 1), 0, 0} X I Y j hd hc R hcomm)))
+  have hsc (i : I) (n : ℤ) : (((complexFamily.{t, u, v, w} X I Y j R).obj K) i).sc n =
+      (K.sc n).map (clopenModuleRestriction (j i) R) := by
+    change (((restriction.{t, u, max v w} (j i) R).mapHomologicalComplex (.up ℤ)).obj K).sc n = _
+    unfold restriction
+    rfl
+  constructor
+  · intro hK i n
+    change ((((complexFamily.{t, u, v, w} X I Y j R).obj K) i).sc n).Exact
+    rw [hsc]
+    exact (h.2.2.2.2.2.2.2.2.2.2.2.2.2.1 (K.sc n)).mp (hK n) i
+  · intro hK n
+    apply (h.2.2.2.2.2.2.2.2.2.2.2.2.2.1 (K.sc n)).mpr
+    intro i
+    rw [← hsc]
+    exact hK i n
+
+omit [Finite I] [∀ i, IsClosedImmersion (j i)] in
+/-- Quasi-isomorphisms are detected on the clopen components, given that the module
+restrictions jointly reflect isomorphisms. -/
+private theorem quasiIso_iff_components
+    (hr : ∀ {M N : Modules.{t, u, max v w} R} (g : M ⟶ N),
+      (∀ i, IsIso ((restriction.{t, u, max v w} (j i) R).map g)) → IsIso g)
+    (K L : CochainComplex (Modules.{t, u, max v w} R) ℤ) (f : K ⟶ L) :
+    QuasiIso f ↔ ∀ i, QuasiIso (((complexFamily.{t, u, v, w} X I Y j R).map f) i) := by
+  constructor
+  · intro hf i
+    exact HomologicalComplex.quasiIso_map_of_preservesHomology f
+      (restriction.{t, u, max v w} (j i) R)
+  · intro hf
+    constructor
+    intro n
+    rw [quasiIsoAt_iff_isIso_homologyMap]
+    apply hr
+    intro i
+    have : QuasiIso ((complexRestriction.{t, u, max v w} (j i) R).map f) := hf i
+    exact (NatIso.isIso_map_iff
+      ((restriction.{t, u, max v w} (j i) R).mapHomologicalComplexHomologyIso (.up ℤ) n) f).mp
+        ((quasiIsoAt_iff_isIso_homologyMap _ n).mp inferInstance)
+
+/-- The derived zero insertion at `k` restricts to zero on every other component `i`. -/
+private theorem derivedInsertion_restriction_isZero (i k : I) (hik : i ≠ k)
+    (K : DerivedCategory (Modules.{t, u, max v w} ((clopenRingRestriction (j k)).obj R))) :
+    IsZero ((derivedInsertion.{t, u, v, w} X I Y j hd hc R hcomm k ⋙
+      derivedRestriction.{t, u, max v w} (j i) R).obj K) := by
+  let F := insertion.{t, u, v, w} X I Y j hd hc R hcomm k ⋙
+    restriction.{t, u, max v w} (j i) R
+  have hF (M) : IsZero (F.obj M) :=
+    insertionOffDiagonal.{t, u, v, w} X I Y j hd hc R hcomm k i hik M
+  have : IsZero (F.mapDerivedCategory.obj K) :=
+    F.isZero_mapDerivedCategory_obj K (fun n ↦ hF _)
+  exact this.of_iso ((Functor.mapDerivedCategoryCompIso _ _).app K)
+
+include hd hc hcomm in
+/-- An empty clopen component has trivial complex and derived categories. -/
+private theorem empty_component_trivial (i : I) (hi : IsEmpty (Y i)) :
+    (∀ K : CochainComplex (Modules.{t, u, max v w} ((clopenRingRestriction (j i)).obj R)) ℤ,
+      IsZero K) ∧ Nonempty ((DerivedCategory (Modules.{t, u, max v w}
+        ((clopenRingRestriction (j i)).obj R))) ≌ Discrete PUnit.{1}) := by
+  have h := Classical.choose_spec (Classical.choose_spec (Classical.choose_spec
+    (clopen_ringed_module_gluing.{t, u, v, w,
+      max v w (t + 1), max v w (t + 1), 0, 0} X I Y j hd hc R hcomm)))
+  let e := (h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 i hi).some
+  have hz := Degenerate.zeroOfEquiv e
+  exact ⟨Degenerate.zeroComplexes hz, Degenerate.punit (Degenerate.zeroDerived hz)⟩
+
+include hd hc hcomm in
+/-- An empty partition forces the scheme and all complex and derived categories to be trivial. -/
+private theorem empty_partition_trivial (hI : IsEmpty I) :
+    IsEmpty X ∧ (∀ K : (Complexes.{t, u, max v w} X R), IsZero K) ∧
+      Nonempty ((Derived.{t, u, max v w} X R) ≌ Discrete PUnit.{1}) ∧
+        Nonempty ((DerivedComponents.{t, u, v, w} X I Y j R) ≌ Discrete PUnit.{1}) := by
+  have h := Classical.choose_spec (Classical.choose_spec (Classical.choose_spec
+    (clopen_ringed_module_gluing.{t, u, v, w,
+      max v w (t + 1), max v w (t + 1), 0, 0} X I Y j hd hc R hcomm)))
+  obtain ⟨hX, ⟨e⟩⟩ := h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 hI
+  have hz := Degenerate.zeroOfEquiv e
+  refine ⟨hX, Degenerate.zeroComplexes hz,
+    Degenerate.punit (Degenerate.zeroDerived hz), ?_⟩
+  have := hI
+  exact Degenerate.punit (fun K ↦ (IsZero.iff_id_eq_zero K).mpr (by
+    funext i
+    exact isEmptyElim i))
+
 /-- Finite-clopen degreewise gluing and its normalized unbounded derived localization,
 with no boundedness or nonempty-index hypothesis. -/
 theorem clopen_unbounded_derived_localization :
@@ -1138,9 +1225,6 @@ theorem clopen_unbounded_derived_localization :
   let G : (∀ i, B i) ⥤ A := gluing.{t, u, v, w} X I Y j hd hc R hcomm
   let η : 𝟭 A ≅ r ⋙ G := moduleUnit.{t, u, v, w} X I Y j hd hc R hcomm
   let ε : G ⋙ r ≅ 𝟭 _ := moduleCounit.{t, u, v, w} X I Y j hd hc R hcomm
-  have h := Classical.choose_spec (Classical.choose_spec (Classical.choose_spec
-    (clopen_ringed_module_gluing.{t, u, v, w,
-      max v w (t + 1), max v w (t + 1), 0, 0} X I Y j hd hc R hcomm)))
   have hη : ∀ M, r.map (η.hom.app M) ≫ ε.hom.app (r.obj M) = 𝟙 _ :=
     moduleTriangle.{t, u, v, w} X I Y j hd hc R hcomm
   let E : A ≌ ∀ i, B i := ⟨r, G, η, ε, hη⟩
@@ -1169,43 +1253,10 @@ theorem clopen_unbounded_derived_localization :
     (restriction.{t, u, max v w} (j i) R).mapHomologicalComplexHomologyIso (.up ℤ) m
   have heH (i : I) (m : ℤ) :=
     (insertion.{t, u, v, w} X I Y j hd hc R hcomm i).mapHomologicalComplexHomologyIso (.up ℤ) m
-  have hac : ∀ K : CochainComplex A ℤ, K.Acyclic ↔ ∀ i, ((Fc.obj K) i).Acyclic := by
-    intro K
-    have hsc (i : I) (n : ℤ) : ((Fc.obj K) i).sc n =
-        (K.sc n).map (clopenModuleRestriction (j i) R) := by
-      change (((restriction.{t, u, max v w} (j i) R).mapHomologicalComplex (.up ℤ)).obj K).sc n = _
-      unfold restriction
-      rfl
-    constructor
-    · intro hK i n
-      change (((Fc.obj K) i).sc n).Exact
-      rw [hsc]
-      exact (h.2.2.2.2.2.2.2.2.2.2.2.2.2.1 (K.sc n)).mp (hK n) i
-    · intro hK n
-      apply (h.2.2.2.2.2.2.2.2.2.2.2.2.2.1 (K.sc n)).mpr
-      intro i
-      rw [← hsc]
-      exact hK i n
-  have hqi : ∀ (K L : CochainComplex A ℤ) (f : K ⟶ L),
-      QuasiIso f ↔ ∀ i, QuasiIso ((Fc.map f) i) := by
-    intro K L f
-    constructor
-    · intro hf i
-      have := hf
-      exact HomologicalComplex.quasiIso_map_of_preservesHomology f
-        (restriction.{t, u, max v w} (j i) R)
-    · intro hf
-      constructor
-      intro n
-      rw [quasiIsoAt_iff_isIso_homologyMap]
-      have : IsIso (r.map (HomologicalComplex.homologyMap f n)) := by
-        apply (isIso_pi_iff _).mpr
-        intro i
-        have : QuasiIso ((complexRestriction.{t, u, max v w} (j i) R).map f) := hf i
-        have hi := (NatIso.isIso_map_iff (hcH i n) f).mp
-          ((quasiIsoAt_iff_isIso_homologyMap _ n).mp inferInstance)
-        exact hi
-      exact isIso_of_reflects_iso (HomologicalComplex.homologyMap f n) r
+  have hac := acyclic_iff_components.{t, u, v, w} X I Y j hd hc R hcomm
+  have hqi := quasiIso_iff_components.{t, u, v, w} X I Y j R (fun g hg ↦ by
+    have : IsIso (r.map g) := (isIso_pi_iff _).mpr hg
+    exact isIso_of_reflects_iso g r)
   let Qh := HomotopyCategory.quotient A (.up ℤ)
   let Ph := componentQuotient.{t, u, v, w} X I Y j R
   let Fh := homotopyFamily.{t, u, v, w} X I Y j R
@@ -1306,18 +1357,7 @@ theorem clopen_unbounded_derived_localization :
   have heiD (i : I) : ei i ⋙ derivedRestriction.{t, u, max v w} (j i) R ≅ 𝟭 _ :=
     Functor.mapDerivedCategoryCompIso _ _ ≪≫
       Functor.mapDerivedCategoryNatIso (hei i) ≪≫ Functor.mapDerivedCategoryIdIso _
-  have hez (i k : I) (hik : i ≠ k) (K : D k) :
-      IsZero ((ei k ⋙ derivedRestriction.{t, u, max v w} (j i) R).obj K) := by
-    let F := insertion.{t, u, v, w} X I Y j hd hc R hcomm k ⋙
-      restriction.{t, u, max v w} (j i) R
-    have hF (M) : IsZero (F.obj M) := by
-      exact insertionOffDiagonal.{t, u, v, w} X I Y j hd hc R hcomm k i hik M
-    have : IsZero (F.mapDerivedCategory.obj K) :=
-      F.isZero_mapDerivedCategory_obj K (fun n ↦ hF _)
-    exact this.of_iso ((Functor.mapDerivedCategoryCompIso _ _).app K)
-  have hempty := h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have hindex := h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-  clear h
+  have hez := derivedInsertion_restriction_isZero.{t, u, v, w} X I Y j hd hc R hcomm
   let := Fintype.ofFinite I
   let eiso (i : I) := CoordinateSums.insertionIso D Ed ei heiD
     (fun i k hki K ↦ hez k i hki K) i
@@ -1357,24 +1397,12 @@ theorem clopen_unbounded_derived_localization :
   · intro i k hik
     exact ⟨(Functor.isZero _ (hez i k hik)).iso
       (Functor.isZero _ (fun K ↦ isZero_zero _))⟩
-  · intro i hi
-    let e := (hempty i hi).some
-    have hz := Degenerate.zeroOfEquiv e
-    exact ⟨Degenerate.zeroComplexes hz,
-      Degenerate.punit (Degenerate.zeroDerived hz)⟩
+  · exact empty_component_trivial.{t, u, v, w} X I Y j hd hc R hcomm
   · intro hR
     have hz := zeroRingModules R hR
     exact ⟨Degenerate.zeroComplexes hz,
       Degenerate.punit (Degenerate.zeroDerived hz)⟩
-  · intro hI
-    obtain ⟨hX, ⟨e⟩⟩ := hindex hI
-    have hz := Degenerate.zeroOfEquiv e
-    refine ⟨hX, Degenerate.zeroComplexes hz,
-      Degenerate.punit (Degenerate.zeroDerived hz), ?_⟩
-    have := hI
-    exact Degenerate.punit (fun K ↦ (IsZero.iff_id_eq_zero K).mpr (by
-      funext i
-      exact isEmptyElim i))
+  · exact empty_partition_trivial.{t, u, v, w} X I Y j hd hc R hcomm
 
 end Partition
 

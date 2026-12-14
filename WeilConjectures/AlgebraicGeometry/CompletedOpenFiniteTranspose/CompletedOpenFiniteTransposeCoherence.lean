@@ -299,10 +299,10 @@ private theorem proEtaleRingRestriction_square
       aY aX aX' r.cf r.cg' s.cf s.cg' hf hg'⟩⟩
   have h : left = right :=
     compatible_sigma_eq compatible sq.w.symm r.coherent.symm s.coherent.symm _ _
-  let P (z : E) := proEtaleRingModulePullback z.1 r.RY r.RX' z.2.1.1
-  let Q (z : E) := proEtaleRingModulePullback z.1 s.RY s.RX' z.2.1.2
+  let P (z : E) := proEtaleRingModulePullback z.1 r.RY r.RX' z.2.val.1
+  let Q (z : E) := proEtaleRingModulePullback z.1 s.RY s.RX' z.2.val.2
   let q (z : E) := proEtaleRingRestrictionPullbackInv z.1 r.RY s.RY r.RX' s.RX'
-    aY aX' z.2.1.1 z.2.1.2 z.2.2
+    aY aX' z.2.val.1 z.2.val.2 z.2.property
   have hz : r.exchangeModuleSquare.symm =
       (exchangeModuleComposition g' f r.RY r.RX r.RX' r.cf r.cg').symm ≪≫
         eqToIso (congrArg P h.symm) ≪≫

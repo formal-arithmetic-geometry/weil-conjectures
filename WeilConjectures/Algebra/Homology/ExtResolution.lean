@@ -279,7 +279,7 @@ noncomputable def compMap (hK : IsResolution K ε) (P : Splicing 𝒜) (τ : ∀
   | 0 => ⟨a₀, h₀⟩
   | n + 1 => ⟨hK.liftB n (P.f n ≫ τ n) (by
       rw [Category.assoc, ← π_j, ← Category.assoc (τ n),
-        ← (hK.compMap P τ a₀ h₀ hτ n).2, Category.assoc, P.w_assoc, zero_comp]), by
+        ← (hK.compMap P τ a₀ h₀ hτ n).property, Category.assoc, P.w_assoc, zero_comp]), by
       rw [← cancel_mono (hK.ι n), Category.assoc, Category.assoc, π_ι, hτ, liftB_ι]⟩
 
 variable [HasExt.{w} 𝒜]
@@ -300,13 +300,13 @@ lemma splicing_extClass_comp_mk₀ (P : Splicing 𝒜) (τ : ∀ n, P.Y n ⟶ K.
     (hφ' : P.g q ≫ φ' = τ q ≫ φ) :
     (P.extClass q).comp (Ext.mk₀ φ') (add_zero q) =
       (Ext.mk₀ a₀).comp (hK.cocycleClass q φ hφ) (zero_add q) := by
-  obtain rfl : φ' = (hK.compMap P τ a₀ h₀ hτ q).1 ≫ hK.desc q φ hφ := by
-    rw [← cancel_epi (P.g q), hφ', ← Category.assoc, (hK.compMap P τ a₀ h₀ hτ q).2,
+  obtain rfl : φ' = (hK.compMap P τ a₀ h₀ hτ q).val ≫ hK.desc q φ hφ := by
+    rw [← cancel_epi (P.g q), hφ', ← Category.assoc, (hK.compMap P τ a₀ h₀ hτ q).property,
       Category.assoc, π_desc]
   rw [← Ext.mk₀_comp_mk₀, ← Ext.comp_assoc_of_third_deg_zero,
-    P.extClass_comp_mk₀ hK.splicing (fun n ↦ (hK.compMap P τ a₀ h₀ hτ n).1) τ
+    P.extClass_comp_mk₀ hK.splicing (fun n ↦ (hK.compMap P τ a₀ h₀ hτ n).val) τ
       (fun n ↦ (hK.liftB_ι _ _ _).symm)
-      (fun n ↦ (hK.compMap P τ a₀ h₀ hτ n).2)]
+      (fun n ↦ (hK.compMap P τ a₀ h₀ hτ n).property)]
   exact Ext.comp_assoc _ _ _ _ _ (by lia)
 
 /-- Additivity of the class of cocycles. -/
@@ -377,14 +377,14 @@ lemma cocycleClass_extClass {S : ShortComplex 𝒜} (hS : S.ShortExact) (q : ℕ
 `Ext⁰(A, F) = Hom(A, F)`, each attained exactly once. -/
 lemma bijective_cocycleClass_zero (F : 𝒜) :
     Function.Bijective (fun φ : {φ : K.X 0 ⟶ F // K.d 1 0 ≫ φ = 0} ↦
-      hK.cocycleClass 0 φ.1 φ.2) := by
+      hK.cocycleClass 0 φ.val φ.property) := by
   have h (φ : {φ : K.X 0 ⟶ F // K.d 1 0 ≫ φ = 0}) :
-      hK.cocycleClass 0 φ.1 φ.2 = Ext.mk₀ (hK.desc 0 φ.1 φ.2) := by
+      hK.cocycleClass 0 φ.val φ.property = Ext.mk₀ (hK.desc 0 φ.val φ.property) := by
     simp [cocycleClass]
   have hε : Epi ε := hK.epi
   refine ⟨fun φ ψ hφψ ↦ ?_, fun x ↦ ?_⟩
   · simp only [h] at hφψ
-    have := hK.π_desc 0 φ.1 φ.2
+    have := hK.π_desc 0 φ.val φ.property
     rw [(Ext.mk₀_bijective _ _).1 hφψ, π_desc] at this
     exact Subtype.ext this.symm
   · obtain ⟨g, rfl⟩ := (Ext.mk₀_bijective A F).2 x

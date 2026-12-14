@@ -182,9 +182,8 @@ open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits
 namespace AlgebraicGeometry.ProEtale.DiagonalTrace
 attribute [local irreducible] CategoryTheory.Abelian.Ext Ext.comp Ext.mk₀
   Ext.mapExactFunctor Ext.homEquiv
-set_option linter.auxLemma false in
-attribute [local instance 100000] Etale.DerivedCategoryModule._proof_1
-  Etale.DerivedCategoryModule._proof_2
+attribute [local instance 100000] Etale.DerivedCategoryModule.hasSheafify
+  Etale.DerivedCategoryModule.isGrothendieckAbelian
 
 private theorem etale_chern_of_integral
     (A : Type (u + 1)) [CommRing A] (N : ℕ) (hA : (N : A) = 0)

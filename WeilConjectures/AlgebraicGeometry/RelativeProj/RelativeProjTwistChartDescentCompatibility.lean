@@ -33,7 +33,7 @@ variable {S : Scheme.{u}} (A : S.GradedAlgebraData)
 
 /-- The open on which a chart reads the sections above its base open. -/
 noncomputable def twistChartOpen (U : S.affineOpens) : (Proj (A.grading U)).Opens :=
-  A.relProjι U ⁻¹ᵁ (A.relProjHom ⁻¹ᵁ U.1)
+  A.relProjι U ⁻¹ᵁ (A.relProjHom ⁻¹ᵁ U.val)
 
 /-- A homogeneous element, viewed as a section of the affine degree-one twist. -/
 noncomputable def twistChartFraction (U : S.affineOpens) (a : A.grading U 1) :
@@ -46,13 +46,13 @@ noncomputable def twistChartRead (L : A.relProj.Modules)
     (chart : ∀ U : S.affineOpens,
       (Scheme.Modules.tensorPullback (A.relProjι U)).obj L ≅ Proj.twist (A.grading U) 1)
     (U : S.affineOpens) :
-    ((Scheme.Modules.pushforward A.relProjHom).obj L).val.obj (op U.1) ⟶
+    ((Scheme.Modules.pushforward A.relProjHom).obj L).val.obj (op U.val) ⟶
       ((Scheme.Modules.pushforward A.relProjHom).obj
         ((Scheme.Modules.pushforward (A.relProjι U)).obj
-          (Proj.twist (A.grading U) 1))).val.obj (op U.1) :=
+          (Proj.twist (A.grading U) 1))).val.obj (op U.val) :=
   (((Scheme.Modules.pushforward A.relProjHom).map
     ((Scheme.Modules.tensorPullbackSectionAdjunction (A.relProjι U)).unit.app L ≫
-      (Scheme.Modules.pushforward (A.relProjι U)).map (chart U).hom)).val.app (op U.1))
+      (Scheme.Modules.pushforward (A.relProjι U)).map (chart U).hom)).val.app (op U.val))
 
 /-- Compatibility of chart choices with normalized scalar-extension comparisons.
 

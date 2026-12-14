@@ -206,7 +206,9 @@ theorem pbcFunctionRealization_exact (n : ℕ) :
     coefficientRealization_isEquivalence (ProEt.topology T) (PbcQuotient d n)
       ((adicLisseForget T).obj ((pbcAdicRings T d).obj (op n)))
       (pbcFunctionScalars T d n)
-  exact ⟨this, Functor.additive_of_preserves_binary_products _, inferInstance, inferInstance⟩
+  have := (pbcFunctionRealization T d n).preservesZeroMorphisms_of_full
+  exact ⟨inferInstance, Functor.additive_of_preserves_binary_products _, inferInstance,
+    inferInstance⟩
 
 /-- The canonical realization equivalence. -/
 instance pbcFunctionRealization_equivalence (n : ℕ) :

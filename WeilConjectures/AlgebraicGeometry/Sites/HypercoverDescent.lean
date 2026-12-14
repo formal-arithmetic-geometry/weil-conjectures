@@ -146,7 +146,7 @@ instance [CompactSpace X] [QuasiSeparatedSpace X] :
     rintro Y ⟨p⟩
     have hY : IsTerminal Y :=
       (IsLimit.equivOfNatIsoOfIso p.diag.uniqueFromEmpty _ _
-        (by exact Cone.ext (Iso.refl _) (by rintro ⟨⟨⟩⟩))).1 p.isLimit
+        (by exact Cone.ext (Iso.refl _) (by rintro ⟨⟨⟩⟩))).toFun p.isLimit
     refine (qcqs X).prop_of_iso ((isTerminal X).uniqueUpToIso hY) ?_
     exact ⟨inferInstanceAs (CompactSpace X), inferInstanceAs (QuasiSeparatedSpace X)⟩
 
@@ -663,7 +663,7 @@ theorem exists_isHypercover (hc : IsLimit c) (hU : U.IsHypercover c.pt.smallEtal
   have key (n : Fin N) : ∃ (k' : I) (g : k' ⟶ k), ∀ (k'' : I) (g' : k'' ⟶ k'), Surjective
       ((Scheme.Etale.baseChangeFunctor (D.map (g' ≫ g))).map (V.toMatching n)).left := by
     obtain ⟨_, -⟩ := Scheme.Etale.qcqs_matching V n fun j hj ↦ hVq j (by omega)
-    exact exists_surjective_descent_stage hc (V.toMatching n) (hM n n.2)
+    exact exists_surjective_descent_stage hc (V.toMatching n) (hM n n.isLt)
   choose kM gM hgM using key
   -- the `0`-simplices cover after base change to the limit, hence at all late enough stages
   have key₀ : ∃ (k' : I) (g : k' ⟶ k), ∀ (k'' : I) (g' : k'' ⟶ k'), Surjective
@@ -779,20 +779,20 @@ theorem exists_truncatedDescent (hc : IsLimit c) (U : SemiSimplicialObject c.pt.
     hψ' ⟨⟨n, h⟩, i⟩
   -- the simplicial identities descend
   have hid (q : Σ n : Fin N, MatchingIndex n) : ∃ (k' : I) (g : k' ⟶ K₂),
-      ∀ (k'' : I) (g' : k'' ⟶ k') (hq : q.1.1 + 1 < N),
+      ∀ (k'' : I) (g' : k'' ⟶ k') (hq : q.1.val + 1 < N),
         (Scheme.Etale.baseChangeFunctor (D.map (g' ≫ g))).map
-            (ψ' (q.1 + 1) hq q.2.1.2.succ ≫ ψ' q.1 q.1.2 q.2.1.1) =
+            (ψ' (q.1 + 1) hq q.2.val.2.succ ≫ ψ' q.1 q.1.isLt q.2.val.1) =
           (Scheme.Etale.baseChangeFunctor (D.map (g' ≫ g))).map
-            (ψ' (q.1 + 1) hq q.2.1.1.castSucc ≫ ψ' q.1 q.1.2 q.2.1.2) := by
-    by_cases hq : q.1.1 + 1 < N
+            (ψ' (q.1 + 1) hq q.2.val.1.castSucc ≫ ψ' q.1 q.1.isLt q.2.val.2) := by
+    by_cases hq : q.1.val + 1 < N
     · obtain ⟨_, _⟩ := hB ⟨q.1 + 2, by omega⟩
       obtain ⟨k', g, H⟩ := exists_eq_descent_stage hc (hm₂ _)
-        (ψ' (q.1 + 1) hq q.2.1.2.succ ≫ ψ' q.1 q.1.2 q.2.1.1)
-        (ψ' (q.1 + 1) hq q.2.1.1.castSucc ≫ ψ' q.1 q.1.2 q.2.1.2) (by
+        (ψ' (q.1 + 1) hq q.2.val.2.succ ≫ ψ' q.1 q.1.isLt q.2.val.1)
+        (ψ' (q.1 + 1) hq q.2.val.1.castSucc ≫ ψ' q.1 q.1.isLt q.2.val.2) (by
           change m₂' (q.1 + 2) hq ≫ _ = m₂' (q.1 + 2) hq ≫ _
           rw [Etale.etale_comp_left, Etale.etale_comp_left, reassoc_of% (hψ'' _ hq _),
             reassoc_of% (hψ'' _ hq _), hψ'', hψ'', ← Etale.etale_comp_left_assoc,
-            ← Etale.etale_comp_left_assoc, U.δ_comp_δ _ q.2.2])
+            ← Etale.etale_comp_left_assoc, U.δ_comp_δ _ q.2.property])
       exact ⟨k', g, fun k'' g' _ ↦ H k'' g'⟩
     · exact ⟨K₂, 𝟙 _, fun _ _ hq' ↦ absurd hq' hq⟩
   choose kI gI hI using hid
@@ -906,8 +906,8 @@ theorem exists_hom (hc : IsLimit c) (W : SemiSimplicialObject (D.obj k).Etale)
       (Etale.baseChangeLift (c.π.app k) f (c.π.app k') (D.map g) (c.w g))) := by
   classical
   have key (n : Fin (N + 1)) := by
-    obtain ⟨_, _⟩ := d.qcqs n (Nat.lt_succ_iff.1 n.2)
-    exact exists_hom_descent_stage hc (d.isPullback n (Nat.lt_succ_iff.1 n.2))
+    obtain ⟨_, _⟩ := d.qcqs n (Nat.lt_succ_iff.1 n.isLt)
+    exact exists_hom_descent_stage hc (d.isPullback n (Nat.lt_succ_iff.1 n.isLt))
       (Etale.baseChangeProj (c.π.app k) f n) (Etale.baseChangeProj_w _ f n)
   choose kn gn hn using key
   obtain ⟨K, h, b, hb⟩ := IsCofiltered.exists_comp_eq_of_finite kn gn
@@ -929,9 +929,9 @@ theorem Hom.exists_isCompatible (hc : IsLimit c) (Ψ : d.Hom W f) :
     ∃ (k' : I) (g : k' ⟶ k), (Ψ.baseChange g).IsCompatible := by
   classical
   have key (p : Σ n : Fin N, Fin (n + 2)) := by
-    obtain ⟨_, _⟩ := d.qcqs (p.1 + 1) p.1.2
-    refine exists_eq_descent_stage hc (d.isPullback (p.1 + 1) p.1.2)
-      (Ψ.ψ (p.1 + 1) p.1.2 ≫ W.δ p.1 p.2) (d.T.δ p.1 p.1.2 p.2 ≫ Ψ.ψ p.1 p.1.2.le) ?_
+    obtain ⟨_, _⟩ := d.qcqs (p.1 + 1) p.1.isLt
+    refine exists_eq_descent_stage hc (d.isPullback (p.1 + 1) p.1.isLt)
+      (Ψ.ψ (p.1 + 1) p.1.isLt ≫ W.δ p.1 p.2) (d.T.δ p.1 p.1.isLt p.2 ≫ Ψ.ψ p.1 p.1.isLt.le) ?_
     rw [MorphismProperty.Comma.comp_left, MorphismProperty.Comma.comp_left, ← Category.assoc,
       Ψ.m_ψ, ← Category.assoc, d.m_δ, Category.assoc, Ψ.m_ψ, Etale.baseChangeProj_δ]
   choose kI gI hI using key

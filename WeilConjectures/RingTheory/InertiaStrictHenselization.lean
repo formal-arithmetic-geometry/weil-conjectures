@@ -62,7 +62,7 @@ search on `B_Q` fast. -/
 @[instance_reducible]
 noncomputable def inertiaAtPrimeAction :
     MulSemiringAction (Q.inertia G) (Localization.AtPrime Q) where
-  smul g x := atPrimeMap Q g (Ideal.inertia_le_stabilizer Q g.2) x
+  smul g x := atPrimeMap Q g (Ideal.inertia_le_stabilizer Q g.property) x
   one_smul := atPrimeMap_one Q G
   mul_smul _ _ := atPrimeMap_mul Q _ _
   smul_zero _ := map_zero _
@@ -72,10 +72,10 @@ noncomputable def inertiaAtPrimeAction :
 
 /-- The inertia group acts trivially on the residue field of `B_Q`. -/
 lemma atPrimeMap_sub_mem_maximalIdeal (g : Q.inertia G) (x : Localization.AtPrime Q) :
-    atPrimeMap Q g (Ideal.inertia_le_stabilizer Q g.2) x - x ∈
+    atPrimeMap Q g (Ideal.inertia_le_stabilizer Q g.property) x - x ∈
       maximalIdeal (Localization.AtPrime Q) := by
   rw [← residue_eq_zero_iff, map_sub, sub_eq_zero]
-  exact residue_atPrimeMap_of_mem_inertia Q g.2 x
+  exact residue_atPrimeMap_of_mem_inertia Q g.property x
 
 variable [IsSepClosed Ω] [Algebra.IsAlgebraic R Ω]
 

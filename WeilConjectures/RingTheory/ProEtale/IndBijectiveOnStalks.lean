@@ -102,7 +102,8 @@ lemma Algebra.BijectiveOnStalks.indZariski_of_isWLocal [Algebra R S] [IsWLocalRi
   -- `g` is bijective on connected components.
   have hb : (PrimeSpectrum.continuous_comap g.toRingHom).connectedComponentsMap.Bijective := by
     have hL := ConnectedComponents.lift_bijective_of_isPullback pb
-    set L := Continuous.connectedComponentsLift (PullbackProfinite.projT R T i).2 with hLdef
+    set L := Continuous.connectedComponentsLift (PullbackProfinite.projT R T i).continuous_toFun
+        with hLdef
     have hkey : ∀ c, L ((PrimeSpectrum.continuous_comap g.toRingHom).connectedComponentsMap c)
         = c := by
       intro c

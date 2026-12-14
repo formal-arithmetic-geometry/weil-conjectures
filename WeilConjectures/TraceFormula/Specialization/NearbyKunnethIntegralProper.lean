@@ -72,17 +72,17 @@ theorem isIso_kunnethMap_padicIntegers_of_isProper [IsNoetherian X] [IsNoetheria
     (hgen : φ₂.generic ≫ gN = φ₁.generic ≫ gM) [IsProper qM] [IsProper qN]
     {m m' : ℕ} (hm : qM.LocallyEmbedsInAffineSpace m) (hm' : qN.LocallyEmbedsInAffineSpace m')
     (hslice : 0 < m + m' → ∀ E : PadicAlgCl.FiniteIntermediateField ℓ,
-      SliceKunnethFormula (Profinite.padicIntegersRingObj ℓ E.1) k' (m + m' - 1))
+      SliceKunnethFormula (Profinite.padicIntegersRingObj ℓ E.val) k' (m + m' - 1))
     (hsliceQ : 0 < m + m' → SliceKunnethFormula (Profinite.padicAlgClRingObj ℓ) k' (m + m' - 1))
     {eM : M.total ⟶ X} (heM : M.j ≫ eM = M.ε) {eN : N.total ⟶ Y} (heN : N.j ≫ eN = N.ε)
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
     {A : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))}
-    (hA : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) A)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))}
+    (hA : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) A)
     {B : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y))}
-    (hB : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y) B) :
-    IsIso (kunnethMap (Profinite.padicIntegersRingObj ℓ E.1) φ₁ φ₂ A B) := by
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y))}
+    (hB : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y) B) :
+    IsIso (kunnethMap (Profinite.padicIntegersRingObj ℓ E.val) φ₁ φ₂ A B) := by
   have : TopologicalSpace.NoetherianSpace X := inferInstance
   have : TopologicalSpace.NoetherianSpace Y := inferInstance
   have hqc : QuasiCompact (traitGenericPoint k') := inferInstance
@@ -100,15 +100,15 @@ theorem isIso_kunnethMap_padicIntegers_of_isProper [IsNoetherian X] [IsNoetheria
     DerivedCategory.TStructure.t.isGE_of_ge A _ _ (min_le_left _ _)
   have : B.IsGE (min hA.1.1.choose hB.1.1.choose) :=
     DerivedCategory.TStructure.t.isGE_of_ge B _ _ (min_le_right _ _)
-  have hAB : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Z)
-      (L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj A ⊗
-        L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj B) :=
+  have hAB : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Z)
+      (L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj A ⊗
+        L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj B) :=
     boundedConstructible_tensorObj
-      (PadicIntegersRingObj.lisseHypotheses ℓ E.1).toLisseTensorHypotheses
+      (PadicIntegersRingObj.lisseHypotheses ℓ E.val).toLisseTensorHypotheses
       (boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ f₁ A hA)
       (boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ f₂ B hB)
-  have hc : (L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj A ⊗
-      L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj B).IsGE hAB.1.1.choose :=
+  have hc : (L((f₁)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj A ⊗
+      L((f₂)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj B).IsGE hAB.1.1.choose :=
     hAB.1.1.choose_spec
   refine isIso_of_isIso_extendScalars_residueField_padicAlgCl ℓ E (X := Z'.left) _ ?_ ?_
   · exact (isIso_map_kunnethMap_iff_residueField ℓ E φ₁ φ₂ A B

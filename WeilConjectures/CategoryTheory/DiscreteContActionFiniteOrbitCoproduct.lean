@@ -61,7 +61,7 @@ theorem discreteContAction_finite_orbit_coproduct
         DiscreteTopology.eq_bot
       have hcont : Continuous (fun p : G × i.orbit ↦ p.1 • p.2) :=
         Continuous.subtype_mk (continuous_fst.smul
-          (continuous_subtype_val.comp continuous_snd)) _
+          (continuous_subtypeVal.comp continuous_snd)) _
       convert hcont using 1
       all_goals first | rfl | exact ht.symm | congr 1; exact ht.symm⟩, by
       change DiscreteTopology (TopCat.discrete.obj i.orbit)

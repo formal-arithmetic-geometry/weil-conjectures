@@ -101,7 +101,7 @@ def IndHeartFullFaithfulnessAssertions
     (X : Scheme.{u}) : Prop :=
   (∀ C : ObjectProperty.FullSubcategory (IsConstantModelConstructible Λ X),
     IsFinitelyPresentable.{u + 1}
-      (C.1 : CategoryTheory.Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
+      (C.obj : CategoryTheory.Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
         (condensedRingObj Λ X))) ∧
   ∃ Φ : CategoryTheory.Ind (ObjectProperty.FullSubcategory
       (IsConstantModelConstructible Λ X)) ⥤
@@ -135,11 +135,11 @@ theorem indHeart_fullFaithfulness
     let C := ObjectProperty.FullSubcategory P
     let M := CategoryTheory.Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
       (condensedRingObj (coefficientHeartRingObj R) X)
-    have hfp : ∀ Y : C, IsFinitelyPresentable.{u + 1} (Y.1 : M) := by
+    have hfp : ∀ Y : C, IsFinitelyPresentable.{u + 1} (Y.obj : M) := by
       intro Y
-      exact constructible_finitelyPresentable ℓ E R (Or.inl rfl) X Y.1 Y.2
+      exact constructible_finitelyPresentable ℓ E R (Or.inl rfl) X Y.obj Y.property
     have : EssentiallySmall.{u + 1} C :=
-      coefficientHeart_essentiallySmall ℓ R (Or.inl ⟨E.1, E.2, rfl⟩) X
+      coefficientHeart_essentiallySmall ℓ R (Or.inl ⟨E.val, E.property, rfl⟩) X
     obtain ⟨Φ, hyon, hcol, hfull, hfaith, himage⟩ :=
       ind_realization_of_finitelyPresentable P hfp
     exact ⟨hfp, Φ, hyon, hcol, hfull, hfaith, himage⟩
@@ -148,9 +148,10 @@ theorem indHeart_fullFaithfulness
     let C := ObjectProperty.FullSubcategory P
     let M := CategoryTheory.Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
       (condensedRingObj (coefficientHeartRingObj R) X)
-    have hfp : ∀ Y : C, IsFinitelyPresentable.{u + 1} (Y.1 : M) := by
+    have hfp : ∀ Y : C, IsFinitelyPresentable.{u + 1} (Y.obj : M) := by
       intro Y
-      exact constructible_finitelyPresentable ℓ (Classical.arbitrary _) R (Or.inr rfl) X Y.1 Y.2
+      exact constructible_finitelyPresentable ℓ (Classical.arbitrary _) R (Or.inr rfl) X Y.obj
+          Y.property
     have : EssentiallySmall.{u + 1} C :=
       coefficientHeart_essentiallySmall ℓ R (Or.inr rfl) X
     obtain ⟨Φ, hyon, hcol, hfull, hfaith, himage⟩ :=

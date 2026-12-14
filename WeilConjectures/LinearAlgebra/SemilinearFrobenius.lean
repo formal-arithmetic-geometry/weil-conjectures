@@ -172,7 +172,7 @@ def fixedPointsSubmodule (F : V →ₚ[k, p] V) : Submodule (⊥ : Subfield k) V
   smul_mem' a v hv := by
     change F (a • v) = a • v
     rw [Subfield.smul_def, map_smulₛₗ, _root_.frobenius_def,
-      (Subfield.mem_bot_iff_pow_eq_self k p).mp a.2, mem_fixedPoints.mp hv]
+      (Subfield.mem_bot_iff_pow_eq_self k p).mp a.property, mem_fixedPoints.mp hv]
 
 @[simp]
 theorem mem_fixedPointsSubmodule {F : V →ₚ[k, p] V} {v : V} :
@@ -235,7 +235,7 @@ theorem rank_fixedPointsSubmodule_le [FiniteDimensional k V] (F : V →ₚ[k, p]
     Module.rank (⊥ : Subfield k) (fixedPointsSubmodule F) ≤ Module.finrank k V := by
   refine _root_.rank_le fun s hs ↦ ?_
   have := (linearIndependent_of_mem_fixedPoints F (v := fun i : s ↦ ((i : _) : V))
-    (fun i ↦ (i : fixedPointsSubmodule F).2) (hs.map' _ (Submodule.ker_subtype _)))
+    (fun i ↦ (i : fixedPointsSubmodule F).property) (hs.map' _ (Submodule.ker_subtype _)))
   simpa using this.fintype_card_le_finrank
 
 /-- The fixed points of `F` are finite-dimensional over the prime subfield. -/
@@ -409,7 +409,7 @@ theorem bijective_tmul_fixedPoints [IsAlgClosed k] [IsAlgClosed k'] [FiniteDimen
     (F : V →ₚ[k, p] V) (F' : (k' ⊗[k] V) →ₚ[k', p] (k' ⊗[k] V))
     (hF' : ∀ v : V, F' (1 ⊗ₜ[k] v) = 1 ⊗ₜ[k] F v) :
     Function.Bijective fun v : fixedPoints F ↦
-      (⟨1 ⊗ₜ[k] (v : V), by rw [mem_fixedPoints, hF', mem_fixedPoints.mp v.2]⟩ :
+      (⟨1 ⊗ₜ[k] (v : V), by rw [mem_fixedPoints, hF', mem_fixedPoints.mp v.property]⟩ :
         fixedPoints F') := by
   set b := Module.finBasis k V
   set B := Algebra.TensorProduct.basis k' b
@@ -421,7 +421,7 @@ theorem bijective_tmul_fixedPoints [IsAlgClosed k] [IsAlgClosed k'] [FiniteDimen
   obtain ⟨c, hc⟩ : ∃ c : _ → k', ⇑(B.repr w) = c := ⟨_, rfl⟩
   have key (j) : c j = ∑ i, b.repr (F (b i)) j • c i ^ p := by
     rw [← hc]
-    conv_lhs => rw [← mem_fixedPoints.mp w.2, ← B.sum_repr w]
+    conv_lhs => rw [← mem_fixedPoints.mp w.property, ← B.sum_repr w]
     simp [B, map_sum, hF', Algebra.smul_def, mul_comm]
     rfl
   have := FiniteDimensional.span_of_finite k (Set.finite_range c)
@@ -436,7 +436,7 @@ theorem bijective_tmul_fixedPoints [IsAlgClosed k] [IsAlgClosed k'] [FiniteDimen
     simp [v, B, map_sum, Finsupp.single_apply, hd, ← hc]
   refine ⟨⟨v, hinj ?_⟩, Subtype.ext hv⟩
   change (1 : k') ⊗ₜ[k] F v = 1 ⊗ₜ[k] v
-  rw [← hF', hv, mem_fixedPoints.mp w.2]
+  rw [← hF', hv, mem_fixedPoints.mp w.property]
 
 end Frobenius
 

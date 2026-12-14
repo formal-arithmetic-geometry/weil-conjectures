@@ -154,7 +154,8 @@ theorem exists_koszul_derived_dual_evaluation
         apply HomologicalComplex.to_single_hom_ext
         simp only [RingHom.id_apply, HomologicalComplex.smul_f_apply, C,
           Cocycle.homOf_f, Cocycle.toSingleMk_coe, Cochain.toSingleMk_v]
-        simp [S, koszulDualComplex, Category.assoc] }
+        rw [Submodule.coe_smul]
+        simp [S, koszulDualComplex] }
   have hsurj : Function.Surjective F := by
     intro v
     obtain ⟨z, rfl⟩ := kprojective_Q_map_surjective A E T v

@@ -68,8 +68,8 @@ open Scheme
 
 -- Match the instance proofs already stored in DerivedCategoryModule. Without this,
 -- converting single objects unfolds the large sheafification construction in the kernel.
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 private theorem derived_unit_class (A : Type (u + 1)) [CommRing A]
     {D T : Scheme.{u}} (i : D ⟶ T) [IsClosedImmersion i]

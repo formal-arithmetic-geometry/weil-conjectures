@@ -455,12 +455,12 @@ lemma coe_fiberHomeo (y : PrimeSpectrum (PullbackProfinite R T i)) :
   rfl
 
 lemma fst_fiberHomeo (y : PrimeSpectrum (PullbackProfinite R T i)) :
-    (fiberHomeo R T i y).1.1 = projT R T i y := by
+    (fiberHomeo R T i y).val.1 = projT R T i y := by
   rw [coe_fiberHomeo]
   rfl
 
 lemma snd_fiberHomeo (y : PrimeSpectrum (PullbackProfinite R T i)) :
-    (fiberHomeo R T i y).1.2 = projSpec R T i y := by
+    (fiberHomeo R T i y).val.2 = projSpec R T i y := by
   rw [coe_fiberHomeo, homeomorphPrimeSpectrum_symm_snd, comap_algebraMap_comap]
   rfl
 
@@ -481,7 +481,7 @@ theorem isPullback :
     ext y
     change i (projT R T i y) = ConnectedComponents.mk (projSpec R T i y)
     rw [← fst_fiberHomeo, ← snd_fiberHomeo]
-    exact (fiberHomeo R T i y).2
+    exact (fiberHomeo R T i y).property
   refine CategoryTheory.IsPullback.of_iso_pullback ⟨hcomm⟩
     (isoOfHomeo (fiberHomeo R T i) ≪≫ (pullbackIsoProdSubtype _ _).symm) ?_ ?_
   · rw [CategoryTheory.Iso.trans_hom, CategoryTheory.Category.assoc, CategoryTheory.Iso.symm_hom,

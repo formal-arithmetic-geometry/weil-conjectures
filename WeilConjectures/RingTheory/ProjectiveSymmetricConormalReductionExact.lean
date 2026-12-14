@@ -65,11 +65,11 @@ theorem projective_symmetric_conormal_reduction_exact
         →ₗ[SymmetricAlgebra (P ⧸ I) I.Cotangent] (Extension.ofSurjective α hα).Cotangent),
       (∀ (c : SymmetricAlgebra (P ⧸ I) I.Cotangent) (x : I)
         (y : (Extension.ofSurjective φ.toIntAlgHom hφ).ker),
-        y.1 = MvPolynomial.C x.1 →
+        y.val = MvPolynomial.C x.val →
           i (c ⊗ₜ I.toCotangent x) = c • Extension.Cotangent.mk y) ∧
       (∀ (x : (Extension.ofSurjective φ.toIntAlgHom hφ).ker)
         (y : (Extension.ofSurjective α hα).ker),
-        y.1 = MvPolynomial.map (Ideal.Quotient.mk I) x.1 →
+        y.val = MvPolynomial.map (Ideal.Quotient.mk I) x.val →
           r (Extension.Cotangent.mk x) = Extension.Cotangent.mk y) ∧
       Function.Injective i ∧ Function.Exact i r ∧ Function.Surjective r := by
   let E := Extension.ofSurjective φ.toIntAlgHom hφ
@@ -99,7 +99,7 @@ theorem projective_symmetric_conormal_reduction_exact
   let r := Extension.Cotangent.map f
   have hr : Function.Surjective r :=
     Extension.Cotangent.map_surjective_of_comap_eq hf heq
-  have hrformula : ∀ (x : E.ker) (y : F.ker), y.1 = π x.1 →
+  have hrformula : ∀ (x : E.ker) (y : F.ker), y.val = π x.val →
       r (Extension.Cotangent.mk x) = Extension.Cotangent.mk y := by
     intro x y hy
     rw [Extension.Cotangent.map_mk]

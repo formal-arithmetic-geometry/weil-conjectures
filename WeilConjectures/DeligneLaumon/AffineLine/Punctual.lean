@@ -55,16 +55,16 @@ theorem LisseOnDenseOpen.eq_zero_of_support_finite (D : LisseOnDenseOpen k₀ l)
     {G : WeilSheaf k₀ l (affineLine k₀)} (hG : G.support.Finite) (i : G ⟶ D.directImage) :
     i = 0 := by
   classical
-  set S : Set (affineLine k₀) := ⋃ x ∈ G.support, {x.1} with hS
+  set S : Set (affineLine k₀) := ⋃ x ∈ G.support, {x.val} with hS
   have hSc : IsClosed S :=
-    hG.isClosed_biUnion fun x _ ↦ (affineLine k₀).isClosed_singleton_of_mem_finitePoints x.2
+    hG.isClosed_biUnion fun x _ ↦ (affineLine k₀).isClosed_singleton_of_mem_finitePoints x.property
   let V₀ : (affineLine k₀).Opens := ⟨Sᶜ, hSc.isOpen_compl⟩
   -- `G` vanishes on `V₀`
   have hz : IsZero ((upperStar V₀.ι).obj G) := by
     refine isZero_upperStar_of_forall_notMem_support V₀.ι G fun y hy ↦ ?_
-    have hV : V₀.ι.base y.1 ∈ (V₀ : Set (affineLine k₀)) := by
+    have hV : V₀.ι.base y.val ∈ (V₀ : Set (affineLine k₀)) := by
       rw [Scheme.Opens.ι_apply]
-      exact y.1.2
+      exact y.val.property
     exact hV (Set.mem_biUnion hy rfl)
   set jb := Scheme.Hom.geometricFiberMap D.j (comp_over D.j (Spec (CommRingCat.of k₀)))
   set gb := Scheme.Hom.geometricFiberMap V₀.ι (comp_over V₀.ι (Spec (CommRingCat.of k₀)))
@@ -75,10 +75,10 @@ theorem LisseOnDenseOpen.eq_zero_of_support_finite (D : LisseOnDenseOpen k₀ l)
   have hξ : prA.base (genericPoint _) ∈ (V₀ : Set (affineLine k₀)) := by
     intro hS
     obtain ⟨x, -, hxe⟩ := Set.mem_iUnion₂.1 hS
-    have hcl := (affineLine k₀).isClosed_singleton_of_mem_finitePoints x.2
+    have hcl := (affineLine k₀).isClosed_singleton_of_mem_finitePoints x.property
     rw [Set.mem_singleton_iff] at hxe
     obtain ⟨a, b, hab⟩ := affineLine.nontrivial k₀
-    have key (z : affineLine k₀) : z = x.1 := by
+    have key (z : affineLine k₀) : z = x.val := by
       obtain ⟨z', hz'⟩ :=
         Scheme.Hom.geometricFiberProj_surjective (affineLine k₀ ↘ Spec (CommRingCat.of k₀)) z
       have h1 := ((genericPoint_spec _).specializes (Set.mem_univ z')).map prA.continuous

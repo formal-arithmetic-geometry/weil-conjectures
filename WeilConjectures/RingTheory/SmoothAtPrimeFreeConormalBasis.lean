@@ -62,8 +62,8 @@ theorem exists_smoothAtPrime_free_conormal_basis
                     (Ideal.Quotient.mk (Ideal.span (Set.range f)) a))
                   (Ideal.span (Set.range f)).Cotangent
                   ((Ideal.span (Set.range f)).toCotangent
-                    ⟨f (e j).1,
-                      Ideal.subset_span ⟨(e j).1, rfl⟩⟩)) ∧
+                    ⟨f (e j).val,
+                      Ideal.subset_span ⟨(e j).val, rfl⟩⟩)) ∧
         Nonempty (Module.Basis (Fin (n - c))
           (Localization.Away
             (Ideal.Quotient.mk (Ideal.span (Set.range f)) a))

@@ -44,7 +44,7 @@ private lemma rightUnitor_liftingIsoApp_hom (P : CochainComplex.KFlat C) :
   exact (congrArg (_ ≫ Qh.map ·) h'.symm).trans h.symm
 
 open DerivedCategory.TensorCommShift₂ in
-omit [Abelian.HasFunctorialFlatResolution C] [HasColimitsOfSize.{0, 0} C]
+omit [Abelian.HasFunctorialFlatResolution C]
   [Qh.HasDerivedMonoidalCategory (HomotopyCategory.quasiIso C (.up ℤ))] in
 private lemma rightUnitor_shift_tensor_hom (P : CochainComplex.KFlat C) (n : ℤ) :
     (((F C).flip.obj (𝟙_ _)).commShiftIso n).hom.app P =

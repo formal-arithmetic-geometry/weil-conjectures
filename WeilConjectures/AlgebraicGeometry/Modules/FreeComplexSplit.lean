@@ -39,7 +39,7 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {Y : Scheme.{u}}
 
 /-- The rank of a matrix of functions at a field-valued point only depends on the image point. -/
-lemma rank_map_appTop_eq_of_base_eq {m n : Type*} [Finite m] [Fintype n] {R R' : CommRingCat.{u}}
+lemma rank_map_appTop_eq_of_base_eq {m n : Type*} [Finite m] [Finite n] {R R' : CommRingCat.{u}}
     (hR : IsField Γ(Spec R, ⊤)) (hR' : IsField Γ(Spec R', ⊤)) (g : Spec R ⟶ Y)
     (g' : Spec R' ⟶ Y) (x : Spec R) (x' : Spec R') (h : g.base x = g'.base x')
     (A : Matrix m n Γ(Y, ⊤)) : (A.map g.appTop).rank = (A.map g'.appTop).rank := by
@@ -77,12 +77,12 @@ theorem exists_split_factorization [IsReduced Y] {m n : Type*} [Fintype m] [Fint
     refine Scheme.isUnit_of_le_basicOpen (le_of_eq ?_)
     rw [← Scheme.preimage_basicOpen_top, eq_comm, ← top_le_iff]
     intro z _
-    exact (inf_le_right : V ≤ _) z.2
+    exact (inf_le_right : V ≤ _) z.property
   · rw [Matrix.submatrix_map, ← RingHom.mapMatrix_apply, ← RingHom.map_det]
     refine eq_zero_of_basicOpen_eq_bot _ ?_
     rw [← Scheme.preimage_basicOpen_top, eq_bot_iff]
     intro z hz
-    have hzN : V.ι.base z ∈ N := (inf_le_left : V ≤ N) z.2
+    have hzN : V.ι.base z ∈ N := (inf_le_left : V ≤ N) z.property
     obtain ⟨x'⟩ : Nonempty (Spec (Y.residueField (V.ι.base z))) := inferInstance
     have := (le_rank_map_appTop_iff (isField_Γ_Spec_residueField (V.ι.base z))
       (Y.fromSpecResidueField (V.ι.base z)) x' A (ρ + 1)).2 ⟨f₁, f₂, by
@@ -152,7 +152,7 @@ lemma map_appTop_comp {m n : Type*} {X Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ 
 
 /-- The rank of a matrix restricted to an open subscheme, at a point, is its rank at the image
 point. -/
-lemma rank_map_appTop_restrict {m n : Type*} [Finite m] [Fintype n] (V : Y.Opens) (z : V.toScheme)
+lemma rank_map_appTop_restrict {m n : Type*} [Finite m] [Finite n] (V : Y.Opens) (z : V.toScheme)
     (A : Matrix m n Γ(Y, ⊤)) :
     ((A.map V.ι.appTop).map (V.toScheme.fromSpecResidueField z).appTop).rank =
       (A.map (Y.fromSpecResidueField (V.ι.base z)).appTop).rank := by

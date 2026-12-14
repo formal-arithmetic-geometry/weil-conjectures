@@ -9,6 +9,7 @@ module
 public import WeilConjectures.CategoryTheory.GrothendieckAbelian.ConcreteCoefficients
 public import WeilConjectures.SixFunctors.Etale.UpperLowerStar.Defs
 import Mathlib.CategoryTheory.Sites.PreservesSheafification
+public import Mathlib.CategoryTheory.Functor.KanExtension.Preserves
 
 /-! # The canonical comparison of module and set inverse images
 

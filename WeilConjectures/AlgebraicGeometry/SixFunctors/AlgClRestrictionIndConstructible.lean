@@ -414,9 +414,9 @@ theorem algClRestriction_indConstructible
     IsIndConstructibleModuleObject (padicSubfieldRingObj X ℓ E)
       ((Mod.comap (padicSubfieldRingObjToPadicAlgCl X ℓ E)).obj M) := by
   classical
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
   obtain ⟨F, B, hB, ⟨eB⟩⟩ := exists_constructible_finiteCoefficient_model X ℓ M hM
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ F.1
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ F.val
   let G := IsFiltered.max E F
   let I := AsSmall.{u + 1} (Under G)
   let H : I ⥤ PadicAlgCl.FiniteIntermediateField ℓ :=

@@ -32,7 +32,7 @@ namespace AlgebraicGeometry
 attribute [local irreducible] singleComplexOpenPullbackIso Functor.mapHomotopyCategory
   Functor.mapDerivedCategory openPinnedHomotopyTensorRestrictionIso
 attribute [local implicit_reducible] Scheme.Modules Scheme.Modules.Hom
-  DerivedCategory HomotopyCategory
+  DerivedCategory
 
 private theorem remove_mapped_identity
     {C D : Type*} [Category C] [Category D] (F : D ⥤ C) (M : D)

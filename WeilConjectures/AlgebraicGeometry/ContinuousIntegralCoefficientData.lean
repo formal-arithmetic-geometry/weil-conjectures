@@ -87,9 +87,9 @@ the entire function, including for an empty space (Bhatt–Scholze, Section 6.8)
 theorem continuousIntegralFunctions_isLocalization
     (S : Type u) [TopologicalSpace S] [CompactSpace S] :
     letI := ((continuousIntegers ℓ E).subtype.compLeftContinuous S
-      continuous_subtype_val).toAlgebra
+      continuous_subtypeVal).toAlgebra
     IsLocalization.Away (ContinuousMap.const S (ℓ : continuousIntegers ℓ E)) C(S, E) := by
-  let φ := (continuousIntegers ℓ E).subtype.compLeftContinuous S continuous_subtype_val
+  let φ := (continuousIntegers ℓ E).subtype.compLeftContinuous S continuous_subtypeVal
   let := φ.toAlgebra
   change IsLocalization.Away (ContinuousMap.const S (ℓ : continuousIntegers ℓ E)) C(S, E)
   have hp : (ℓ : E) ≠ 0 := by
@@ -142,7 +142,7 @@ instance integralResidue_discreteTopology : DiscreteTopology (integralResidue �
   have hopen : IsOpen (I : Set (continuousIntegers ℓ E)) := by
     apply I.toAddSubgroup.isOpen_of_mem_nhds (g := 0)
     have ho : IsOpen ((fun x : continuousIntegers ℓ E ↦ (x : E)) ⁻¹'
-        Metric.ball 0 ‖(ℓ : E)‖) := Metric.isOpen_ball.preimage continuous_subtype_val
+        Metric.ball 0 ‖(ℓ : E)‖) := Metric.isOpen_ball.preimage continuous_subtypeVal
     apply Filter.mem_of_superset (ho.mem_nhds (by
       change dist (0 : E) 0 < ‖(ℓ : E)‖
       simpa only [dist_self] using norm_pos_iff.mpr hp))
@@ -241,7 +241,7 @@ private theorem integralReductionSequence_exact_sections
     exact a.property
   let y : C(S.unop, continuousIntegers ℓ E) :=
     ⟨fun s ↦ ⟨(x.down s : E) / ℓ, hdiv s⟩,
-      ((continuous_subtype_val.comp x.down.continuous).div_const (ℓ : E)).subtype_mk _⟩
+      ((continuous_subtypeVal.comp x.down.continuous).div_const (ℓ : E)).subtype_mk _⟩
   refine ⟨ULift.up y, ?_⟩
   apply ULift.ext
   apply ContinuousMap.ext
@@ -343,7 +343,7 @@ noncomputable def integralReduction (X : Scheme.{u}) :=
 noncomputable def integralScalarMap :
     integralCoeff.{u} ℓ E ⟶ Profinite.continuousMapRingObj E :=
   (sheafCompose (coherentTopology Profinite.{u}) (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
-    (Profinite.continuousMapRingSheafMap (continuousIntegers ℓ E).subtype continuous_subtype_val)
+    (Profinite.continuousMapRingSheafMap (continuousIntegers ℓ E).subtype continuous_subtypeVal)
 instance : IsMonHom (integralScalarMap.{u} ℓ E) := by
   dsimp [integralScalarMap]
   infer_instance

@@ -99,7 +99,7 @@ theorem conormal_stalk (z : Z) :
       change eO.hom (S.map i.ker.toModulesι m) = _
       exact (congrArg eO.hom (stalk_map_germ (i z) i.ker.toModulesι U hz a)).trans
         (heO U hz (i.ker.toModulesι.val.app (op U) a))
-    refine ⟨heI ▸ (eI m).2, ?_⟩
+    refine ⟨heI ▸ (eI m).property, ?_⟩
     have hc : c (TopCat.Presheaf.germ
         ((Scheme.Modules.pushforward i).obj (piece i 1)).val.presheaf U (i z) hz
           (representative i 1 U a)) =

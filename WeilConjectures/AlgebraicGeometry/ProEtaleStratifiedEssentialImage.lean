@@ -46,8 +46,11 @@ private theorem comparison_essImage_of_openCover
     intro i
     obtain ⟨G, ⟨e⟩⟩ := h i
     refine ⟨(DerivedCategory.singleFunctor _ 0).obj G, ⟨?_⟩⟩
-    exact ((((U i).ι)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategorySingleFunctor 0).app F ≪≫
-      (DerivedCategory.singleFunctor _ 0).mapIso e.symm ≪≫
+    let e' : (DerivedCategory.singleFunctor _ 0).obj
+        ((((U i).ι)^*[ModuleCat.{u + 1} Λ]).obj F) ≅
+        (DerivedCategory.singleFunctor _ 0).obj ((ν^*(U i)[ModuleCat.{u + 1} Λ]).obj G) :=
+      (DerivedCategory.singleFunctor _ 0).mapIso e.symm
+    exact ((((U i).ι)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategorySingleFunctor 0).app F ≪≫ e' ≪≫
       (((ν^*(U i)[ModuleCat.{u + 1} Λ]).mapDerivedCategorySingleFunctor 0).app G).symm
   have := isIso_derivedComparisonAdjunction_counit_app_of_openCover
     (ModuleCat.{u + 1} Λ) U hU R hR hloc

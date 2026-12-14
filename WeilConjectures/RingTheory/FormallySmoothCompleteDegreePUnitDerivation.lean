@@ -14,6 +14,7 @@ public import Mathlib.RingTheory.Noetherian.Defs
 public import Mathlib.RingTheory.Localization.FractionRing
 public import Mathlib.RingTheory.LocalRing.RingHom.Basic
 public import Mathlib.RingTheory.AdicCompletion.Basic
+import Mathlib.Algebra.MvPolynomial.CommRing
 import Mathlib.FieldTheory.KummerPolynomial
 import Mathlib.FieldTheory.Minpoly.IsIntegrallyClosed
 import Mathlib.RingTheory.DedekindDomain.IntegralClosure

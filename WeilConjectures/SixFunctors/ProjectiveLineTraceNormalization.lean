@@ -111,8 +111,8 @@ private theorem constantUnit_eq (A : Type (u + 1)) [CommRing A] (Y : Scheme.{u})
 
 end ConstantUnitComparison
 
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 attribute [local irreducible] DerivedCategory HasDerivedCategory.ofIsGrothendieckAbelian
   HasDerivedCategory.ofHasKInjectiveResolutions Functor.rightDerivedFunctor
   Functor.leftDerivedFunctor Functor.mapDerivedCategory AlgebraicGeometry.ProjectiveSpace

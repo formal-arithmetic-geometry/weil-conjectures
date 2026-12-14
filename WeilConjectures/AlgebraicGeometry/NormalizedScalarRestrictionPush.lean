@@ -259,6 +259,6 @@ private theorem normalized_inverse (a : Λ ⟶ Λ') [IsMonHom a]
       convert h using 1 <;> first | rfl | exact Category.assoc _ _ _) hs
   simp only [Category.assoc] at hi
   convert hi using 1
-  rfl
+  all_goals rfl
 
 end AlgebraicGeometry.ProEtale.QuotientChange

@@ -69,11 +69,11 @@ theorem isLocalization_mapOfLocalization [IsLocalizedModule S g] :
     induction z using SymmetricAlgebra.induction with
     | algebraMap r =>
       obtain ⟨⟨a, s⟩, h⟩ := IsLocalization.surj S r
-      refine ⟨algebraMap R _ a, s, s.2, ?_⟩
+      refine ⟨algebraMap R _ a, s, s.property, ?_⟩
       rw [hφ, hR, hR, ← map_mul, h]
     | ι n =>
       obtain ⟨⟨m, s⟩, h⟩ := IsLocalizedModule.surj S g n
-      refine ⟨ι R M m, s, s.2, ?_⟩
+      refine ⟨ι R M m, s, s.property, ?_⟩
       rw [mapOfLocalization_ι, ← h, mul_comm, ← Algebra.smul_def, LinearMap.map_smul_of_tower]
       rfl
     | mul a b ha hb =>
@@ -95,7 +95,7 @@ theorem isLocalization_mapOfLocalization [IsLocalizedModule S g] :
     let L := Localization T
     have hu (s : S) : IsUnit (algebraMap R L s) := by
       rw [IsScalarTower.algebraMap_apply R (SymmetricAlgebra R M) L]
-      exact IsLocalization.map_units L (⟨_, s, s.2, rfl⟩ : T)
+      exact IsLocalization.map_units L (⟨_, s, s.property, rfl⟩ : T)
     let : Algebra R' L := (IsLocalization.lift (M := S) (S := R') hu).toAlgebra
     have : IsScalarTower R R' L := .of_algebraMap_eq fun r ↦
       (IsLocalization.lift_eq (M := S) (S := R') hu r).symm

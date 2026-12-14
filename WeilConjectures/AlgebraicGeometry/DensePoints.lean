@@ -193,7 +193,7 @@ theorem Hom.dense_setOf_isClosed_finite_isSeparable (f : X.Hom (Spec (.of k))) [
 field `k`, given by its structure morphism `f : X ⟶ Spec k`. Then the image in `X` of the set
 `X(k)` of `k`-rational points is Zariski dense. -/
 theorem Hom.denseRange_fieldPoints [IsSepClosed k] (f : X.Hom (Spec (.of k))) [Smooth f] :
-    DenseRange fun p : f.fieldPoints k ↦ (p.1.base default : X) := by
+    DenseRange fun p : f.fieldPoints k ↦ (p.val.base default : X) := by
   refine f.dense_setOf_isClosed_finite_isSeparable.mono fun x hx ↦ ?_
   let := (f.residueFieldAlgebraMap x).toAlgebra
   have : Algebra.IsSeparable k (X.residueField x) := hx.2.2
@@ -216,8 +216,8 @@ structure morphism, and `x_K` is the induced section `σ_T` for `T = Spec K`. -/
 noncomputable def Hom.baseChangeFieldPoint (f : X.Hom (Spec (.of k))) (K : Type u) [Field K]
     [Algebra k K] (p : f.fieldPoints k) :
     (pullback.snd f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).fieldPoints K :=
-  ⟨pullback.lift (Spec.map (CommRingCat.ofHom (algebraMap k K)) ≫ p.1) (𝟙 _) (by
-    rw [Category.assoc, p.2, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id,
+  ⟨pullback.lift (Spec.map (CommRingCat.ofHom (algebraMap k K)) ≫ p.val) (𝟙 _) (by
+    rw [Category.assoc, p.property, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id,
       Category.comp_id, Category.id_comp]), by
     rw [pullback.lift_snd, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]⟩
 
@@ -226,9 +226,9 @@ of the structure morphism. This specialises Mathlib's low-priority instance `IsC
 for `f : Y ⟶ X` with `[Subsingleton Y] [X.Over Y] [f.IsOver Y]`, which does not apply here because
 `fieldPoints` carry no `IsOver` instances. -/
 instance Hom.isClosedImmersion_fieldPoints (f : X.Hom (Spec (.of k))) (p : f.fieldPoints k) :
-    IsClosedImmersion p.1 :=
-  isClosedImmersion_of_comp_eq_id f p.1 (by
-    rw [p.2, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id])
+    IsClosedImmersion p.val :=
+  isClosedImmersion_of_comp_eq_id f p.val (by
+    rw [p.property, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id])
 
 open Limits in
 /-- The only point of `X_K` over a `k`-rational point `x` of `X` is `x_K`: the fibre of
@@ -236,21 +236,21 @@ open Limits in
 lemma Hom.baseChangeFieldPoint_eq_of_fst_eq (f : X.Hom (Spec (.of k))) (K : Type u) [Field K]
     [Algebra k K] (p : f.fieldPoints k)
     {y : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K))) : Scheme.{u})}
-    (hy : (pullback.fst _ _ : _ ⟶ X).base y = p.1.base default) :
-    (f.baseChangeFieldPoint K p).1.base default = y := by
-  have : IsIso (p.1 ≫ f) := by
-    rw [p.2, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
+    (hy : (pullback.fst _ _ : _ ⟶ X).base y = p.val.base default) :
+    (f.baseChangeFieldPoint K p).val.base default = y := by
+  have : IsIso (p.val ≫ f) := by
+    rw [p.property, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
     infer_instance
-  have : Subsingleton (pullback p.1 (pullback.fst f (Spec.map (CommRingCat.ofHom
+  have : Subsingleton (pullback p.val (pullback.fst f (Spec.map (CommRingCat.ofHom
       (algebraMap k K)))) : Scheme.{u}) :=
-    ((pullbackRightPullbackFstIso _ _ p.1).hom ≫ pullback.snd _ _).homeomorph.subsingleton
+    ((pullbackRightPullbackFstIso _ _ p.val).hom ≫ pullback.snd _ _).homeomorph.subsingleton
   have hmem (v : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K))) : Scheme.{u}))
-      (hv : (pullback.fst _ _ : _ ⟶ X).base v ∈ Set.range p.1.base) :
-      v ∈ Set.range (pullback.snd p.1 (pullback.fst _ _)).base := by
+      (hv : (pullback.fst _ _ : _ ⟶ X).base v ∈ Set.range p.val.base) :
+      v ∈ Set.range (pullback.snd p.val (pullback.fst _ _)).base := by
     rw [Scheme.Pullback.range_snd]
     exact hv
   obtain ⟨z₁, hz₁⟩ := hmem y ⟨default, hy.symm⟩
-  obtain ⟨z₂, hz₂⟩ := hmem ((f.baseChangeFieldPoint K p).1.base default)
+  obtain ⟨z₂, hz₂⟩ := hmem ((f.baseChangeFieldPoint K p).val.base default)
     ⟨(Spec.map (CommRingCat.ofHom (algebraMap k K))).base default, by
       rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, baseChangeFieldPoint,
         pullback.lift_fst]⟩
@@ -263,7 +263,7 @@ points `x_K` of `X_K = X ×_k Spec K` coming from the `k`-rational points `x` of
 Zariski dense in `X_K`. -/
 theorem Hom.denseRange_baseChangeFieldPoint [IsSepClosed k] (f : X.Hom (Spec (.of k)))
     [Smooth f] (K : Type u) [Field K] [Algebra k K] :
-    DenseRange fun p : f.fieldPoints k ↦ (f.baseChangeFieldPoint K p).1.base default := by
+    DenseRange fun p : f.fieldPoints k ↦ (f.baseChangeFieldPoint K p).val.base default := by
   refine dense_iff_inter_open.mpr fun U hU hne ↦ ?_
   obtain ⟨p, u, huU, hu⟩ := f.denseRange_fieldPoints.exists_mem_open
     ((pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).isOpenMap _ hU)
@@ -282,7 +282,7 @@ theorem Hom.exists_baseChangeFieldPoint_notMem_support_zeroLocus [IsSepClosed k]
     (f : X.Hom (Spec (.of k))) [Smooth f] (K : Type u) [Field K] [Algebra k K]
     {M N : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).Modules} (φ : M ⟶ N)
     (h : ∃ y, y ∉ φ.zeroLocus.support) :
-    ∃ p : f.fieldPoints k, (f.baseChangeFieldPoint K p).1.base default ∉ φ.zeroLocus.support :=
+    ∃ p : f.fieldPoints k, (f.baseChangeFieldPoint K p).val.base default ∉ φ.zeroLocus.support :=
   (f.denseRange_baseChangeFieldPoint K).exists_mem_open
     φ.zeroLocus.support.isClosed.isOpen_compl h
 
@@ -294,7 +294,7 @@ theorem Hom.exists_fieldPoints_notMem_support_zeroLocus [IsSepClosed k]
     (f : X.Hom (Spec (.of k))) [Smooth f] [IsReduced X] {M N : X.Modules}
     [SheafOfModules.IsInvertible.{u, u, u} M] [SheafOfModules.IsInvertible.{u, u, u} N]
     (φ : M ⟶ N) (hφ : φ ≠ 0) :
-    ∃ p : f.fieldPoints k, p.1.base default ∉ φ.zeroLocus.support := by
+    ∃ p : f.fieldPoints k, p.val.base default ∉ φ.zeroLocus.support := by
   have h : φ.zeroLocus.support ≠ ⊤ := by
     rwa [Ne, IdealSheafData.support_eq_top_iff, Modules.Hom.zeroLocus_eq_bot_iff]
   obtain ⟨y, hy⟩ : ∃ y, y ∉ φ.zeroLocus.support := by
@@ -313,17 +313,17 @@ theorem Hom.infinite_fieldPoints [IsSepClosed k] (f : X.Hom (Spec (.of k)))
   have hdim := (smoothOfRelativeDimension_iff_topologicalKrullDim_eq f 1).mp inferInstance
   by_contra hfin
   rw [not_infinite_iff_finite] at hfin
-  have hcl (p : f.fieldPoints k) : IsClosed {p.1.base default} := by
-    have hp : p.1 ≫ f = 𝟙 _ := by
-      rw [p.2, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
-    have := isClosedImmersion_of_comp_eq_id f p.1 hp
-    have hr : Set.range p.1.base = {p.1.base default} := by
+  have hcl (p : f.fieldPoints k) : IsClosed {p.val.base default} := by
+    have hp : p.val ≫ f = 𝟙 _ := by
+      rw [p.property, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
+    have := isClosedImmersion_of_comp_eq_id f p.val hp
+    have hr : Set.range p.val.base = {p.val.base default} := by
       ext y
       simp only [Set.mem_range, Set.mem_singleton_iff]
       exact ⟨fun ⟨z, hz⟩ ↦ hz ▸ congrArg _ (Subsingleton.elim _ _), fun h ↦ ⟨_, h.symm⟩⟩
     rw [← hr]
-    exact p.1.isClosedEmbedding.isClosed_range
-  have hrange : Set.range (fun p : f.fieldPoints k ↦ p.1.base default) = Set.univ := by
+    exact p.val.isClosedEmbedding.isClosed_range
+  have hrange : Set.range (fun p : f.fieldPoints k ↦ p.val.base default) = Set.univ := by
     rw [← (f.denseRange_fieldPoints).closure_range, Set.range_eq_iUnion,
       (isClosed_iUnion_of_finite hcl).closure_eq]
   have : T1Space X := ⟨fun x ↦ by

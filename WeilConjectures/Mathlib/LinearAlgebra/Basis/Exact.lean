@@ -93,11 +93,11 @@ theorem det_cons_of_exact (hfg : Function.Exact f g) (b₁ : Basis (Fin 1) R L)
       refine b.ext fun j ↦ ?_
       ext i
       refine Fin.cases ?_ (fun k ↦ ?_) j
-      · simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe, repr_self,
+      · simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap, repr_self,
           LinearMap.funLeft_apply, Finsupp.lcoeFun_apply]
         rw [hb, Fin.cons_zero, hfg.apply_apply_eq_zero]
         simp
-      · simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe, repr_self,
+      · simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap, repr_self,
           LinearMap.funLeft_apply, Finsupp.lcoeFun_apply]
         rw [hb, Fin.cons_succ, ht, repr_self]
         simp [Finsupp.single_apply, Fin.succ_inj]

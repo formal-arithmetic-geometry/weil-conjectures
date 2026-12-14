@@ -74,10 +74,10 @@ theorem diagonal_uniformizer_scalar_squares
     (π : PadicAlgCl.integers l E)
     (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers l E)) (n : ℕ)
     {X S : Scheme.{u}} (f : X ⟶ S)
-    (R : ScalarRightDerived (Profinite.padicIntegersRingObj.{u} l E.1) f) :
+    (R : ScalarRightDerived (Profinite.padicIntegersRingObj.{u} l E.val) f) :
     Nonempty (ScalarSquareIsomorphisms (quotientMap l E π n) f R) :=
   (rankOneScalarSquares
-    (Λ := Profinite.padicIntegersRingObj.{u} l E.1)
+    (Λ := Profinite.padicIntegersRingObj.{u} l E.val)
     (Λ' := Profinite.continuousMapRingObj.{u} (completedResidue l E π n))
     (quotientMap l E π n) (diagonalUniformizer_pointResolution.{u} l E π hπ n)
     (X := X) (S := S) f R).1

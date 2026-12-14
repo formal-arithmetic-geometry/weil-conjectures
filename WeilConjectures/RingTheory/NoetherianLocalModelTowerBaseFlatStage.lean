@@ -143,6 +143,63 @@ private noncomputable def group_limit_isColimit
     obtain ⟨j, hij, hxy⟩ := heq i x y h
     exact ⟨j, homOfLE hij, hxy⟩
 
+private theorem flat_compHom_of_equivs {R S' M CA CB DD : Type*} [CommRing R] [CommRing S']
+    [Algebra R S'] [AddCommGroup M] [Module S' M] [Module R M] [IsScalarTower R S' M]
+    [Module.Flat R M] [CommRing CA] [CommRing CB] [AddCommGroup DD]
+    (eR : CA ≃+* R) (eT : CB ≃+* S') (eN : DD ≃+ M) (ψ : CA →+* CB)
+    (hψ : ∀ r, eT (ψ r) = algebraMap R S' (eR r)) :
+    letI := Module.compHom M eT.toRingHom
+    letI := eN.module CB
+    letI := Module.compHom DD ψ
+    Module.Flat CA DD := by
+  let : Module CB M := Module.compHom M eT.toRingHom
+  let : Module CB DD := eN.module CB
+  let : Algebra CA R := eR.toRingHom.toAlgebra
+  let : Module CA M := Module.compHom M eR.toRingHom
+  have : IsScalarTower CA R M := IsScalarTower.of_compHom _ _ _
+  have : Module.Flat CA R :=
+    (RingHom.flat_algebraMap_iff).mp (RingHom.Flat.of_bijective eR.bijective)
+  have : Module.Flat CA M := Module.Flat.trans _ R M
+  let : Module CA DD := Module.compHom DD ψ
+  let en : DD ≃ₗ[CA] M :=
+    { toAddEquiv := eN
+      map_smul' := by
+        intro r x
+        change eN (eN.symm (eT (ψ r) • eN x)) = eR r • eN x
+        rw [eN.apply_symm_apply, hψ, algebraMap_smul] }
+  exact Module.Flat.of_linearEquiv en
+
+private theorem ulift_baseChange_equiv {T T' : Type*} {N N' : Type t} [CommRing T] [CommRing T']
+    [AddCommGroup N] [AddCommGroup N'] [Module T N] [Module T' N'] (τ : T →+* T') (n : N →+ N')
+    (h : letI := τ.toAlgebra
+      ∃ e : (T' ⊗[T] N) ≃ₗ[T'] N', ∀ (a : T') (x : N), e (a ⊗ₜ[T] x) = a • n x) :
+    letI := τ.toAlgebra
+    ∃ e : (T' ⊗[T] ULift.{u} N) ≃ₗ[T'] ULift.{u} N',
+      ∀ (b : T') (x : ULift.{u} N), e (b ⊗ₜ[T] x) = b • ULift.up (n x.down) := by
+  let : Algebra T T' := τ.toAlgebra
+  obtain ⟨e, he⟩ := h
+  let e' := TensorProduct.AlgebraTensorModule.congr
+    (LinearEquiv.refl T' T') (ULift.moduleEquiv (R := T) (M := N))
+  refine ⟨e'.trans (e.trans (ULift.moduleEquiv (R := T') (M := N')).symm), ?_⟩
+  intro b x
+  apply ULift.ext
+  exact he b x.down
+
+private theorem flat_of_flat_ulift_compHom {R₀ T₀ : Type*} {N₀ : Type t} [CommRing R₀]
+    [CommRing T₀] [Algebra R₀ T₀] [AddCommGroup N₀] [Module T₀ N₀] [Module R₀ N₀]
+    [IsScalarTower R₀ T₀ N₀]
+    (hi : letI := Module.compHom (ULift.{u} N₀) (algebraMap R₀ T₀)
+      Module.Flat R₀ (ULift.{u} N₀)) : Module.Flat R₀ N₀ := by
+  let : Module R₀ (ULift.{u} N₀) := Module.compHom (ULift.{u} N₀) (algebraMap R₀ T₀)
+  have : Module.Flat R₀ (ULift.{u} N₀) := hi
+  let ec : N₀ ≃ₗ[R₀] ULift.{u} N₀ :=
+    { toAddEquiv := AddEquiv.ulift.symm
+      map_smul' := by
+        intro r x
+        apply ULift.ext
+        exact (algebraMap_smul T₀ r x).symm }
+  exact Module.Flat.of_linearEquiv ec
+
 /-- If the limit module is flat over the base, some stage module is flat over its stage base
 ring. -/
 theorem NoetherianLocalModelTower.exists_baseFlat_stage
@@ -194,14 +251,10 @@ theorem NoetherianLocalModelTower.exists_baseFlat_stage
     fun i ↦ ULift.ringEquiv.symm.toRingHom.comp (algebraMap (X.R₀ i) R)
   let κ : ∀ i, X.T₀ i →+* ULift.{max u v w} S' :=
     fun i ↦ ULift.ringEquiv.symm.toRingHom.comp (algebraMap (X.T₀ i) S')
-  have hπ : ∀ i j h, (π j).comp (X.rmap i j h) = π i := by
-    intro i j h
-    exact congrArg (fun f ↦ ULift.ringEquiv.symm.toRingHom.comp f)
-      (X.rlimit_comm i j h)
-  have hκ : ∀ i j h, (κ j).comp (X.tmap i j h) = κ i := by
-    intro i j h
-    exact congrArg (fun f ↦ ULift.ringEquiv.symm.toRingHom.comp f)
-      (X.tlimit_comm i j h)
+  have hπ : ∀ i j h, (π j).comp (X.rmap i j h) = π i := fun i j h ↦
+    congrArg (fun f ↦ ULift.ringEquiv.symm.toRingHom.comp f) (X.rlimit_comm i j h)
+  have hκ : ∀ i j h, (κ j).comp (X.tmap i j h) = κ i := fun i j h ↦
+    congrArg (fun f ↦ ULift.ringEquiv.symm.toRingHom.comp f) (X.tlimit_comm i j h)
   let cA := ring_limit_cocone X.R₀ X.rmap (ULift.{max u v w} R) π hπ
   let cB := ring_limit_cocone X.T₀ X.tmap (ULift.{max u v w} S') κ hκ
   have hcA : IsColimit cA := ring_limit_isColimit X.R₀ X.rmap _ π hπ
@@ -304,24 +357,8 @@ theorem NoetherianLocalModelTower.exists_baseFlat_stage
     exact X.nlimit_smul i b x.down
   have : IsScalarTower R S' M := IsScalarTower.to₁₃₄ R S S' M
   have hflat : letI := Module.compHom (colimit D : AddCommGrpCat) ψ
-      Module.Flat (colimit A : CommRingCat) (colimit D : AddCommGrpCat) := by
-    let : Algebra (colimit A : CommRingCat) R := eR.toRingHom.toAlgebra
-    let : Module (colimit A : CommRingCat) M := Module.compHom M eR.toRingHom
-    have : IsScalarTower (colimit A : CommRingCat) R M := IsScalarTower.of_compHom _ _ _
-    have : Module.Flat (colimit A : CommRingCat) R :=
-      (RingHom.flat_algebraMap_iff).mp (RingHom.Flat.of_bijective eR.bijective)
-    have : Module.Flat (colimit A : CommRingCat) M := Module.Flat.trans _ R M
-    let : Module (colimit A : CommRingCat) (colimit D : AddCommGrpCat) :=
-      Module.compHom (colimit D : AddCommGrpCat) ψ
-    let en : (colimit D : AddCommGrpCat) ≃ₗ[(colimit A : CommRingCat)] M :=
-      { toAddEquiv := eN
-        map_smul' := by
-          intro r x
-          change eN (eN.symm (eT (ψ r) • eN x)) = eR r • eN x
-          rw [eN.apply_symm_apply]
-          change eT (eT.symm (algebraMap R S' (eR r))) • eN x = eR r • eN x
-          rw [eT.apply_symm_apply, algebraMap_smul] }
-    exact Module.Flat.of_linearEquiv en
+      Module.Flat (colimit A : CommRingCat) (colimit D : AddCommGrpCat) :=
+    flat_compHom_of_equivs eR eT eN ψ (fun r ↦ eT.apply_symm_apply _)
   have hφ : ∀ i, IsLocalHom (φ i) := by
     intro i
     dsimp only [φ, A, B, ring_diagram]
@@ -351,19 +388,9 @@ theorem NoetherianLocalModelTower.exists_baseFlat_stage
   have hbase : ∀ (i j : X.ι) (g : i ⟶ j),
       letI := (B.map g).hom.toAlgebra
       ∃ e : (B.obj j ⊗[B.obj i] D.obj i) ≃ₗ[B.obj j] D.obj j,
-        ∀ (b : B.obj j) (x : D.obj i), e (b ⊗ₜ[B.obj i] x) = b • (D.map g).hom x := by
-    intro i j g
-    change letI := (X.tmap i j (leOfHom g)).toAlgebra
-      ∃ e : (X.T₀ j ⊗[X.T₀ i] N i) ≃ₗ[X.T₀ j] N j,
-        ∀ (b : X.T₀ j) (x : N i), e (b ⊗ₜ[X.T₀ i] x) = b • nmap i j (leOfHom g) x
-    let : Algebra (X.T₀ i) (X.T₀ j) := (X.tmap i j (leOfHom g)).toAlgebra
-    obtain ⟨e, he⟩ := X.moduleTransition i j (leOfHom g)
-    let e' := TensorProduct.AlgebraTensorModule.congr
-      (LinearEquiv.refl (X.T₀ j) (X.T₀ j)) (ULift.moduleEquiv (R := X.T₀ i) (M := X.N₀ i))
-    refine ⟨e'.trans (e.trans (ULift.moduleEquiv (R := X.T₀ j) (M := X.N₀ j)).symm), ?_⟩
-    intro b x
-    apply ULift.ext
-    exact he b x.down
+        ∀ (b : B.obj j) (x : D.obj i), e (b ⊗ₜ[B.obj i] x) = b • (D.map g).hom x := fun i j g ↦
+    ulift_baseChange_equiv (X.tmap i j (leOfHom g)) (X.nmap i j (leOfHom g))
+      (X.moduleTransition i j (leOfHom g))
   obtain ⟨i, hi⟩ := RingTheory.exists_flat_stage A B D φ hφ
     (fun i j g ↦ X.rmap_local i j (leOfHom g))
     (fun i j g ↦ X.tmap_local i j (leOfHom g))
@@ -372,15 +399,6 @@ theorem NoetherianLocalModelTower.exists_baseFlat_stage
   dsimp only [φ, A, B, D, ring_diagram, group_diagram] at hi
   have : IsScalarTower (X.R₀ i) (X.T₀ i) (X.N₀ i) :=
     IsScalarTower.to₁₃₄ (X.R₀ i) (X.S₀ i) (X.T₀ i) (X.N₀ i)
-  let : Module (X.R₀ i) (N i) :=
-    Module.compHom (N i) (algebraMap (X.R₀ i) (X.T₀ i))
-  have : Module.Flat (X.R₀ i) (N i) := hi
-  let ec : X.N₀ i ≃ₗ[X.R₀ i] N i :=
-    { toAddEquiv := AddEquiv.ulift.symm
-      map_smul' := by
-        intro r x
-        apply ULift.ext
-        exact (algebraMap_smul (X.T₀ i) r x).symm }
-  exact Module.Flat.of_linearEquiv ec
+  exact flat_of_flat_ulift_compHom (T₀ := X.T₀ i) hi
 
 end Module

@@ -48,7 +48,7 @@ theorem proj_polynomial_twist_chart (A : Type u) [CommRing A] (m : ℕ) :
         HomogeneousLocalization.Away (MvPolynomial.homogeneousSubmodule (Fin (m + 1)) A)
           (MvPolynomial.X k),
         ∀ l : {l : Fin (m + 1) // l ≠ k},
-          e (MvPolynomial.X l) = MvPolynomial.awayXRatio A k l.1) ∧
+          e (MvPolynomial.X l) = MvPolynomial.awayXRatio A k l.val) ∧
     (∀ k : Fin (m + 1),
       Scheme.Modules.IsFreeGenerator
         (M := Proj.twist (MvPolynomial.homogeneousSubmodule (Fin (m + 1)) A) 1)
@@ -109,15 +109,15 @@ theorem proj_polynomial_twist_chart (A : Type u) [CommRing A] (m : ℕ) :
   · intro k l
     refine Subtype.ext (funext fun x ↦ Subtype.ext ?_)
     change
-      ((Proj.twistPowSection 1 (MvPolynomial.isHomogeneous_X A l)).1
-        ⟨x.1, x.2.2⟩ : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) =
-      ((Proj.awayToSection 𝒜 (MvPolynomial.X k) (MvPolynomial.awayXRatio A k l)).1
-        ⟨x.1, x.2.1⟩).val *
-      ((Proj.twistPowSection 1 (MvPolynomial.isHomogeneous_X A k)).1
-        ⟨x.1, x.2.1⟩ : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal)
+      ((Proj.twistPowSection 1 (MvPolynomial.isHomogeneous_X A l)).val
+        ⟨x.val, x.property.2⟩ : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
+      ((Proj.awayToSection 𝒜 (MvPolynomial.X k) (MvPolynomial.awayXRatio A k l)).val
+        ⟨x.val, x.property.1⟩).val *
+      ((Proj.twistPowSection 1 (MvPolynomial.isHomogeneous_X A k)).val
+        ⟨x.val, x.property.1⟩ : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal)
     rw [Proj.val_twistPowSection_apply, Proj.val_twistPowSection_apply]
     have hratio := ProjectiveSpectrum.Proj.awayToSection_apply 𝒜 (MvPolynomial.X k)
-      (MvPolynomial.awayXRatio A k l) ⟨x.1, x.2.1⟩
+      (MvPolynomial.awayXRatio A k l) ⟨x.val, x.property.1⟩
     erw [hratio]
     dsimp only [MvPolynomial.awayXRatio]
     erw [HomogeneousLocalization.Away.val_mk]

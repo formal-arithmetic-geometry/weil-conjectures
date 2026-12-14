@@ -47,7 +47,7 @@ private theorem tensorComparison_congr {C D : Type*} [Category C] [Category D]
         (Prod.mkHom ((eqToIso (congrArg F h)).hom.app A)
           ((eqToIso (congrArg F h)).hom.app B)) := by
   subst g
-  simp
+  simp [← prod_id]
 
 private theorem tensorComparison_square {D : Type*} [Category D]
     (S : D × D ⥤ D) {A₀ B₀ T₀ A₁ B₁ T₁ A₂ B₂ T₂ A₃ B₃ T₃ N : D}

@@ -41,11 +41,11 @@ variable {X Z : Scheme.{u}}
 `i : X ⟶ Z`, an affine open `W` of `Z` and `φ : Γ(Z, W) ⟶ S`, the base change of `i` along
 `Spec.map φ ≫ W.2.fromSpec` is `Spec (S ⧸ I(W) S) ⟶ Spec S`, where `I = ker i`. -/
 lemma IsClosedImmersion.isPullback_specMap_fromSpec (i : X ⟶ Z) [IsClosedImmersion i]
-    (W : Z.affineOpens) {S : CommRingCat.{u}} (φ : Γ(Z, W.1) ⟶ S) :
+    (W : Z.affineOpens) {S : CommRingCat.{u}} (φ : Γ(Z, W.val) ⟶ S) :
     IsPullback (Spec.map (CommRingCat.ofHom (Ideal.quotientMap ((i.ker.ideal W).map φ.hom) φ.hom
         Ideal.le_comap_map)) ≫ i.ker.subschemeCover.f W ≫ inv i.toImage)
       (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk ((i.ker.ideal W).map φ.hom))))
-      i (Spec.map φ ≫ W.2.fromSpec) := by
+      i (Spec.map φ ≫ W.property.fromSpec) := by
   have h := i.ker.isPullback_subschemeι_specMap_fromSpec W φ
   have e : inv i.toImage ≫ i = i.imageι := by
     rw [IsIso.inv_comp_eq, Scheme.Hom.toImage_imageι]
@@ -57,24 +57,24 @@ immersion whose image meets the affine open `W` in the basic open of `t ∈ Γ(Z
 `φ : Γ(Z, W) ⟶ S`, the base change of `j` along `Spec.map φ ≫ W.2.fromSpec` is
 `Spec S_{φ t} ⟶ Spec S`. -/
 lemma IsOpenImmersion.isPullback_specMap_away_fromSpec {U : Scheme.{u}} (j : U ⟶ Z)
-    [IsOpenImmersion j] (W : Z.affineOpens) (t : Γ(Z, W.1))
+    [IsOpenImmersion j] (W : Z.affineOpens) (t : Γ(Z, W.val))
     (hj : Set.range j ∩ (W : Set Z) = Z.basicOpen t) {S : CommRingCat.{u}}
-    (φ : Γ(Z, W.1) ⟶ S) :
+    (φ : Γ(Z, W.val) ⟶ S) :
     ∃ g : Spec (.of (Localization.Away (φ.hom t))) ⟶ U,
       IsPullback g (Spec.map (CommRingCat.ofHom (algebraMap S (Localization.Away (φ.hom t)))))
-        j (Spec.map φ ≫ W.2.fromSpec) := by
-  set f := Spec.map φ ≫ W.2.fromSpec
+        j (Spec.map φ ≫ W.property.fromSpec) := by
+  set f := Spec.map φ ≫ W.property.fromSpec
   set ι := Spec.map (CommRingCat.ofHom (algebraMap S (Localization.Away (φ.hom t))))
   have H' : f ⁻¹ᵁ j.opensRange = ι.opensRange := by
     ext x
     have hx : f x ∈ (W : Set Z) := by
-      rw [← W.2.range_fromSpec]
+      rw [← W.property.range_fromSpec]
       exact ⟨_, rfl⟩
     rw [SetLike.mem_coe, Scheme.Hom.mem_preimage]
     simp only [← SetLike.mem_coe, Scheme.Hom.coe_opensRange]
     rw [← and_iff_left (a := f x ∈ Set.range j) hx, ← Set.mem_inter_iff, hj,
       Scheme.Hom.comp_apply, SetLike.mem_coe, ← Scheme.Hom.mem_preimage,
-      W.2.fromSpec_preimage_basicOpen]
+      W.property.fromSpec_preimage_basicOpen]
     exact (Set.ext_iff.1 (PrimeSpectrum.localization_away_comap_range
       (Localization.Away (φ.hom t)) (φ.hom t)) _).symm
   have hrange : Set.range (ι ≫ f) ⊆ Set.range j := by
@@ -111,8 +111,8 @@ lemma Scheme.Hom.ker_pullback_fst_comp {X₁ X₂ : Scheme.{u}} (i₁ : X₁ ⟶
 /-- The image of a closed immersion meets an affine open `W` in the zero locus of its ideal
 on `W`. -/
 lemma IsClosedImmersion.mem_range_iff_mem_zeroLocus (i : X ⟶ Z) [IsClosedImmersion i]
-    (W : Z.affineOpens) {x : Z} (hx : x ∈ W.1) :
-    x ∈ Set.range i ↔ x ∈ Z.zeroLocus (U := W.1) (i.ker.ideal W) := by
+    (W : Z.affineOpens) {x : Z} (hx : x ∈ W.val) :
+    x ∈ Set.range i ↔ x ∈ Z.zeroLocus (U := W.val) (i.ker.ideal W) := by
   rw [← Scheme.IdealSheafData.mem_support_iff_of_mem hx]
   have h : Set.range i.base = Set.range i.imageι.base := by
     conv_lhs => rw [← i.toImage_imageι]
@@ -126,21 +126,22 @@ immersion, `W` an affine open of `Z` and `y` a prime of `Γ(Z, W)` whose point i
 local ring of `X` at `x` is the quotient of the localization `Γ(Z, W)_y` by the ideal of `i` on
 `W`. -/
 lemma IsClosedImmersion.nonempty_ringEquiv_stalk (i : X ⟶ Z) [IsClosedImmersion i]
-    (W : Z.affineOpens) (y : PrimeSpectrum Γ(Z, W.1)) (x : X) (hy : W.2.fromSpec y = i x) :
+    (W : Z.affineOpens) (y : PrimeSpectrum Γ(Z, W.val)) (x : X) (hy : W.property.fromSpec y = i x) :
     Nonempty (Localization.AtPrime y.asIdeal ⧸ (i.ker.ideal W).map
-      (algebraMap Γ(Z, W.1) (Localization.AtPrime y.asIdeal)) ≃+* X.presheaf.stalk x) := by
-  have hxW : i x ∈ W.1 := by
-    have h := Set.mem_range_self (f := W.2.fromSpec.base) y
-    rw [W.2.range_fromSpec, hy] at h
+      (algebraMap Γ(Z, W.val) (Localization.AtPrime y.asIdeal)) ≃+* X.presheaf.stalk x) := by
+  have hxW : i x ∈ W.val := by
+    have h := Set.mem_range_self (f := W.property.fromSpec.base) y
+    rw [W.property.range_fromSpec, hy] at h
     exact h
-  obtain rfl : y = W.2.primeIdealOf ⟨i x, hxW⟩ :=
-    W.2.fromSpec.isOpenEmbedding.injective (hy.trans (W.2.fromSpec_primeIdealOf ⟨i x, hxW⟩).symm)
+  obtain rfl : y = W.property.primeIdealOf ⟨i x, hxW⟩ :=
+    W.property.fromSpec.isOpenEmbedding.injective (hy.trans (W.property.fromSpec_primeIdealOf ⟨i x,
+        hxW⟩).symm)
   let := Z.presheaf.algebra_section_stalk ⟨i x, hxW⟩
-  have := W.2.isLocalization_stalk ⟨i x, hxW⟩
-  let e₁ := IsLocalization.algEquiv (W.2.primeIdealOf ⟨i x, hxW⟩).asIdeal.primeCompl
-    (Localization.AtPrime (W.2.primeIdealOf ⟨i x, hxW⟩).asIdeal) (Z.presheaf.stalk (i x))
-  have hI : ((i.ker.ideal W).map (algebraMap Γ(Z, W.1)
-      (Localization.AtPrime (W.2.primeIdealOf ⟨i x, hxW⟩).asIdeal))).map e₁.toRingEquiv =
+  have := W.property.isLocalization_stalk ⟨i x, hxW⟩
+  let e₁ := IsLocalization.algEquiv (W.property.primeIdealOf ⟨i x, hxW⟩).asIdeal.primeCompl
+    (Localization.AtPrime (W.property.primeIdealOf ⟨i x, hxW⟩).asIdeal) (Z.presheaf.stalk (i x))
+  have hI : ((i.ker.ideal W).map (algebraMap Γ(Z, W.val)
+      (Localization.AtPrime (W.property.primeIdealOf ⟨i x, hxW⟩).asIdeal))).map e₁.toRingEquiv =
       RingHom.ker (i.stalkMap x).hom := by
     rw [i.ker_stalkMap W x hxW, ← Ideal.map_coe, Ideal.map_map]
     congr 1

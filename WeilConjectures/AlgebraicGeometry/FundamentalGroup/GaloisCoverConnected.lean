@@ -193,7 +193,7 @@ theorem exists_connected_subcover {Y : Scheme.{u}} [ConnectedSpace Y] {G : Type 
         rintro g ⟨γ, hγ⟩
         refine ⟨γ⁻¹, eq_inv_smul_iff.mpr ?_⟩
         rw [← hnat, ← hγ, ← fiber_map_smulHom_mul, inv_mul_cancel, fiber_map_smulHom_one] }
-  have hmem (h : H) : ∃ γ : π, (fiber s).map (c.smulHom h) x₀ = γ • x₀ := h.2
+  have hmem (h : H) : ∃ γ : π, (fiber s).map (c.smulHom h) x₀ = γ • x₀ := h.property
   choose γ hγ using hmem
   -- each `h ∈ H` lifts to an endomorphism of `A`
   have hlift (h : H) : ∃ φ : A ⟶ A, (fiber s).map φ a = γ h • a := by

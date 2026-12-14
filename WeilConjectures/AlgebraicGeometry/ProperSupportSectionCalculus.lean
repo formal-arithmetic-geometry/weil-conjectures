@@ -207,8 +207,8 @@ noncomputable def properSupportPresheaf
     Y.Etaleᵒᵖ ⥤ ModuleCat.{u + 1} Λ where
   obj V := ModuleCat.of Λ (properSupportSections Λ f F V.unop)
   map {V W} h := ModuleCat.ofHom
-    { toFun := fun s => ⟨F.obj.map (f.Etale.map h.unop).op s.1,
-        (properSupportSectionCalculus Λ f).2.1 F V.unop W.unop h.unop s.1 s.2⟩
+    { toFun := fun s => ⟨F.obj.map (f.Etale.map h.unop).op s.val,
+        (properSupportSectionCalculus Λ f).2.1 F V.unop W.unop h.unop s.val s.property⟩
       map_add' := fun s t => Subtype.ext (map_add _ _ _)
       map_smul' := fun r s => Subtype.ext (map_smul _ _ _) }
   map_id V := by ext s; simp
@@ -257,14 +257,14 @@ noncomputable def properSupportMap
     {F G : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)} (φ : F ⟶ G) :
     properSupportSheaf Λ f F ⟶ properSupportSheaf Λ f G :=
   ⟨{ app V := ModuleCat.ofHom
-       { toFun := fun s => ⟨φ.hom.app (op (f.Etale.obj V.unop)) s.1,
-           (properSupportSectionCalculus Λ f).2.2.2.1 F G φ V.unop s.1 s.2⟩
+       { toFun := fun s => ⟨φ.hom.app (op (f.Etale.obj V.unop)) s.val,
+           (properSupportSectionCalculus Λ f).2.2.2.1 F G φ V.unop s.val s.property⟩
          map_add' := fun s t => Subtype.ext (map_add _ _ _)
          map_smul' := fun r s => Subtype.ext (map_smul _ _ _) }
      naturality V W h := by
        ext s
        apply Subtype.ext
-       exact ConcreteCategory.congr_hom (φ.hom.naturality (f.Etale.map h.unop).op) s.1 }⟩
+       exact ConcreteCategory.congr_hom (φ.hom.naturality (f.Etale.map h.unop).op) s.val }⟩
 
 /-- Direct image with proper support, constructed sectionwise. -/
 noncomputable def properSupportLowerStar :
@@ -289,7 +289,7 @@ theorem properSupportLowerStarInclusion_range
       SectionHasProperSupport Λ F (f.Etale.obj V) (pullback.fst V.hom f) s := by
   refine ⟨Subtype.val_injective, fun s => ⟨?_, ?_⟩⟩
   · rintro ⟨t, rfl⟩
-    exact t.2
+    exact t.property
   · intro hs
     exact ⟨⟨s, hs⟩, rfl⟩
 

@@ -61,14 +61,14 @@ lemma ι_ι₁ (p q n : ℤ) (hpq : p + q = n) (m : ℤ) (hnm : n + (-1) = m)
 noncomputable def p₁₀ : Cochain (mapBifunctor (mappingCone φ) K₂ F (.up ℤ))
     (mapBifunctor K₁ K₂ F (.up ℤ)) 1 :=
   Cochain.mk (fun n m hnm ↦ mapBifunctorDesc (fun p q hpq ↦
-    (F.map ((fst φ).1.v p _ rfl)).app _ ≫
+    (F.map ((fst φ).val.v p _ rfl)).app _ ≫
       ιMapBifunctor _ _ _ _ _ _ _ (by dsimp at hpq ⊢; omega)))
 
 @[reassoc]
 lemma ι_p₁₀_v (p q n : ℤ) (hpq : p + q = n) (m : ℤ) (hnm : n + 1 = m)
     (p' : ℤ) (hp' : p + 1 = p') :
    ιMapBifunctor (mappingCone φ) K₂ F (.up ℤ) p q n hpq ≫
-      (p₁₀ φ K₂ F).v n m hnm = (F.map ((fst φ).1.v p p' hp')).app _ ≫
+      (p₁₀ φ K₂ F).v n m hnm = (F.map ((fst φ).val.v p p' hp')).app _ ≫
         ιMapBifunctor _ _ _ _ _ _ _ (by dsimp; omega) := by
   subst hp'
   simp [p₁₀]
@@ -201,7 +201,7 @@ lemma inl_inv : (inl _).comp (Cochain.ofHom (inv φ K₂ F)) (add_zero _) = ι�
 
 @[simp]
 lemma hom_fst :
-    (Cochain.ofHom (hom φ K₂ F)).comp (fst _).1 (zero_add 1) =
+    (Cochain.ofHom (hom φ K₂ F)).comp (fst _).val (zero_add 1) =
       p₁₀ φ K₂ F := by
   simp [hom]
 
@@ -304,14 +304,14 @@ lemma ι_ι₁ (p q n : ℤ) (hpq : p + q = n) (m : ℤ) (hnm : n + (-1) = m)
 noncomputable def p₁₀ : Cochain (mapBifunctor K₁ (mappingCone φ) F (.up ℤ))
     (mapBifunctor K₁ K₂ F (.up ℤ)) 1 :=
   Cochain.mk (fun n m hnm ↦ mapBifunctorDesc (fun p q hpq ↦
-    p.negOnePow • (F.obj (K₁.X p)).map ((fst φ).1.v q _ rfl) ≫
+    p.negOnePow • (F.obj (K₁.X p)).map ((fst φ).val.v q _ rfl) ≫
       ιMapBifunctor _ _ _ _ _ _ _ (by dsimp at hpq ⊢; omega)))
 
 @[reassoc]
 lemma ι_p₁₀_v (p q n : ℤ) (hpq : p + q = n) (m : ℤ) (hnm : n + 1 = m)
     (q' : ℤ) (hq' : q + 1 = q') :
    ιMapBifunctor K₁ (mappingCone φ) F (.up ℤ) p q n hpq ≫
-      (p₁₀ K₁ φ F).v n m hnm = p.negOnePow • (F.obj (K₁.X p)).map ((fst φ).1.v q q' hq') ≫
+      (p₁₀ K₁ φ F).v n m hnm = p.negOnePow • (F.obj (K₁.X p)).map ((fst φ).val.v q q' hq') ≫
         ιMapBifunctor _ _ _ _ _ _ _ (by dsimp; omega) := by
   subst hq'
   simp [p₁₀]
@@ -445,7 +445,7 @@ lemma inl_inv : (inl _).comp (Cochain.ofHom (inv K₁ φ F)) (add_zero _) = ι�
 
 @[simp]
 lemma hom_fst :
-    (Cochain.ofHom (hom K₁ φ F)).comp (fst _).1 (zero_add 1) =
+    (Cochain.ofHom (hom K₁ φ F)).comp (fst _).val (zero_add 1) =
       p₁₀ K₁ φ F := by
   simp [hom]
 

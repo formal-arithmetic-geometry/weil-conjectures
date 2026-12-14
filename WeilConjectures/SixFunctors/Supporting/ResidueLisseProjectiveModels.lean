@@ -110,7 +110,7 @@ private theorem attachCell {A : Type v} [Category.{w} A] [Abelian A]
     · exact HomologicalComplex.isZero_single_obj_X (.up ℤ) (b - 1) P (q - 1) (by omega)
   · intro q hq
     exact ⟨shiftFunctorObjXIso (mappingCone g) (-1) q (q - 1) rfl ≪≫
-      { hom := (mappingCone.fst g).1.v (q - 1) q (by omega)
+      { hom := (mappingCone.fst g).val.v (q - 1) q (by omega)
         inv := (mappingCone.inl g).v q (q - 1) (by omega)
         hom_inv_id := by
           apply mappingCone.ext_to g (q - 1) q (by omega)

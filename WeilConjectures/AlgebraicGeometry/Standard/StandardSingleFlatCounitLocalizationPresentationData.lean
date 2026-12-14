@@ -38,19 +38,19 @@ private theorem localizationPresentation_flatOver_restrict
     {X Y B : Scheme.{u}} (i : X ⟶ Y) [IsOpenImmersion i] (p : Y ⟶ B)
     (M : Y.Modules) (hM : M.IsFlatOver p) : (M.restrict i).IsFlatOver (i ≫ p) := by
   intro V U e
-  let U' : Y.affineOpens := ⟨i ''ᵁ U.1, U.2.image_of_isOpenImmersion i⟩
-  have e' : U'.1 ≤ p ⁻¹ᵁ V.1 :=
-    (i.image_mono e).trans (i.image_preimage_le (p ⁻¹ᵁ V.1))
+  let U' : Y.affineOpens := ⟨i ''ᵁ U.val, U.property.image_of_isOpenImmersion i⟩
+  have e' : U'.val ≤ p ⁻¹ᵁ V.val :=
+    (i.image_mono e).trans (i.image_preimage_le (p ⁻¹ᵁ V.val))
   have hh := hM V U' e'
-  have heq : (i ≫ p).appLE V.1 U.1 e ≫ (i.appIso U.1).inv =
-      p.appLE V.1 U'.1 e' := by
+  have heq : (i ≫ p).appLE V.val U.val e ≫ (i.appIso U.val).inv =
+      p.appLE V.val U'.val e' := by
     rw [Scheme.Hom.comp_appLE, Category.assoc, Scheme.Hom.appLE_appIso_inv]
     rfl
   convert hh using 1 <;> try rfl
   ext r m
-  change (M.smul (((i.appIso U.1).inv.hom)
-    (((i ≫ p).appLE V.1 U.1 e).hom r))).asHom.hom m =
-      (M.smul ((p.appLE V.1 U'.1 e').hom r)).asHom.hom m
+  change (M.smul (((i.appIso U.val).inv.hom)
+    (((i ≫ p).appLE V.val U.val e).hom r))).asHom.hom m =
+      (M.smul ((p.appLE V.val U'.val e').hom r)).asHom.hom m
   exact congrArg (fun x ↦ (M.smul x).asHom.hom m) (congrArg (fun x ↦ x.hom r) heq)
 
 set_option backward.isDefEq.respectTransparency.instanceSearchTypes false in
@@ -84,18 +84,18 @@ theorem standardSingleFlatCounit_localization_presentation_data
   have hflat : (M.restrict (p ⁻¹ᵁ S).ι).IsFlatOver (p ∣_ S) := by
     intro V0 U0 e
     let V1 : B.affineOpens :=
-      ⟨Scheme.Opens.ι S ''ᵁ V0.1, V0.2.image_of_isOpenImmersion (Scheme.Opens.ι S)⟩
+      ⟨Scheme.Opens.ι S ''ᵁ V0.val, V0.property.image_of_isOpenImmersion (Scheme.Opens.ι S)⟩
     let U1 : Y.affineOpens :=
-      ⟨(p ⁻¹ᵁ S).ι ''ᵁ U0.1, U0.2.image_of_isOpenImmersion (p ⁻¹ᵁ S).ι⟩
-    have e1 : U1.1 ≤ p ⁻¹ᵁ V1.1 :=
-      ((p ⁻¹ᵁ S).ι.image_mono e).trans (image_morphismRestrict_preimage p S V0.1).le
+      ⟨(p ⁻¹ᵁ S).ι ''ᵁ U0.val, U0.property.image_of_isOpenImmersion (p ⁻¹ᵁ S).ι⟩
+    have e1 : U1.val ≤ p ⁻¹ᵁ V1.val :=
+      ((p ⁻¹ᵁ S).ι.image_mono e).trans (image_morphismRestrict_preimage p S V0.val).le
     have hh := hM V1 U1 e1
     rw [morphismRestrict_appLE]
     convert hh using 1 <;> try rfl
     ext r m
-    change (M.smul (((p ⁻¹ᵁ S).ι.appIso U0.1).inv.hom
-      ((p.appLE V1.1 U1.1 e1).hom r))).asHom.hom m =
-        (M.smul ((p.appLE V1.1 U1.1 e1).hom r)).asHom.hom m
+    change (M.smul (((p ⁻¹ᵁ S).ι.appIso U0.val).inv.hom
+      ((p.appLE V1.val U1.val e1).hom r))).asHom.hom m =
+        (M.smul ((p.appLE V1.val U1.val e1).hom r)).asHom.hom m
     rw [Scheme.Opens.ι_appIso]
     rfl
   let q := p ∣_ S

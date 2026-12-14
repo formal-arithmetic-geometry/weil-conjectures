@@ -48,26 +48,26 @@ theorem coherentFormalModule_annihilated_iff (X : Scheme.{u}) [IsNoetherian X]
       IsZero (Scheme.idealModuleProduct (Scheme.idealSheafPower K.toModulesι t).2
         (cokernel (α.hom.app (op n))))),
        (∀ U : X.affineOpens, ∃ t : ℕ, 1 ≤ t ∧
-      K.ideal U ^ t ≤ Module.annihilator Γ(X, U.1) (LinearMap.ker
+      K.ideal U ^ t ≤ Module.annihilator Γ(X, U.val) (LinearMap.ker
         (lim.map (Functor.whiskerRight α.hom
-          (SheafOfModules.evaluation X.ringCatSheaf (op U.1)))).hom) ∧
-      K.ideal U ^ t ≤ Module.annihilator Γ(X, U.1)
+          (SheafOfModules.evaluation X.ringCatSheaf (op U.val)))).hom) ∧
+      K.ideal U ^ t ≤ Module.annihilator Γ(X, U.val)
         (↥(limit (G.obj ⋙
-          SheafOfModules.evaluation X.ringCatSheaf (op U.1)) :
-          ModuleCat Γ(X, U.1)) ⧸ LinearMap.range
+          SheafOfModules.evaluation X.ringCatSheaf (op U.val)) :
+          ModuleCat Γ(X, U.val)) ⧸ LinearMap.range
           (lim.map (Functor.whiskerRight α.hom
-          (SheafOfModules.evaluation X.ringCatSheaf (op U.1)))).hom)),
+          (SheafOfModules.evaluation X.ringCatSheaf (op U.val)))).hom)),
        (∃ (r : ℕ) (U : Fin r → X.affineOpens) (t : ℕ),
-      (⨆ i, (U i).1) = ⊤ ∧ 1 ≤ t ∧ ∀ i : Fin r,
-      K.ideal (U i) ^ t ≤ Module.annihilator Γ(X, (U i).1) (LinearMap.ker
+      (⨆ i, (U i).val) = ⊤ ∧ 1 ≤ t ∧ ∀ i : Fin r,
+      K.ideal (U i) ^ t ≤ Module.annihilator Γ(X, (U i).val) (LinearMap.ker
         (lim.map (Functor.whiskerRight α.hom
-          (SheafOfModules.evaluation X.ringCatSheaf (op (U i).1)))).hom) ∧
-      K.ideal (U i) ^ t ≤ Module.annihilator Γ(X, (U i).1)
+          (SheafOfModules.evaluation X.ringCatSheaf (op (U i).val)))).hom) ∧
+      K.ideal (U i) ^ t ≤ Module.annihilator Γ(X, (U i).val)
         (↥(limit (G.obj ⋙
-          SheafOfModules.evaluation X.ringCatSheaf (op (U i).1)) :
-          ModuleCat Γ(X, (U i).1)) ⧸ LinearMap.range
+          SheafOfModules.evaluation X.ringCatSheaf (op (U i).val)) :
+          ModuleCat Γ(X, (U i).val)) ⧸ LinearMap.range
           (lim.map (Functor.whiskerRight α.hom
-          (SheafOfModules.evaluation X.ringCatSheaf (op (U i).1)))).hom)),
+          (SheafOfModules.evaluation X.ringCatSheaf (op (U i).val)))).hom)),
        (∃ (k : KernelFork α) (c : CokernelCofork α),
       Nonempty (IsLimit k) ∧ Nonempty (IsColimit c) ∧
       ∃ t : ℕ, 1 ≤ t ∧ ∀ n : ℕ,
@@ -87,7 +87,7 @@ theorem coherentFormalModule_annihilated_iff (X : Scheme.{u}) [IsNoetherian X]
         (by simpa using (isCompact_univ (X := X)))
     let S := hs.toFinset
     let e := S.equivFin
-    let U : Fin S.card → X.affineOpens := fun i ↦ (e.symm i).1
+    let U : Fin S.card → X.affineOpens := fun i ↦ (e.symm i).val
     choose t ht hkill using h
     let b := max 1 (S.sup t)
     refine ⟨S.card, U, b, ?_, le_max_left _ _, ?_⟩
@@ -98,7 +98,7 @@ theorem coherentFormalModule_annihilated_iff (X : Scheme.{u}) [IsNoetherian X]
       exact le_iSup_of_le (e ⟨V, hVS⟩) (by simp [U])
     · intro i
       have hle : t (U i) ≤ b :=
-        (Finset.le_sup (e.symm i).2).trans (le_max_right _ _)
+        (Finset.le_sup (e.symm i).property).trans (le_max_right _ _)
       exact ⟨(Ideal.pow_le_pow_right hle).trans (hkill (U i)).1,
         (Ideal.pow_le_pow_right hle).trans (hkill (U i)).2⟩
   tfae_have 3 → 1 := by
@@ -128,17 +128,17 @@ theorem coherentFormalModule_annihilated_iff (X : Scheme.{u}) [IsNoetherian X]
 theorem coherentFormalModule_annihilated_double (X : Scheme.{u}) [IsNoetherian X]
     (I K : X.IdealSheafData) (F G : CoherentFormalModule X I) (α : F ⟶ G)
     (r : ℕ) (U : Fin r → X.affineOpens) (t : ℕ)
-    (hcover : (⨆ i, (U i).1) = ⊤) (ht : 1 ≤ t)
+    (hcover : (⨆ i, (U i).val) = ⊤) (ht : 1 ≤ t)
     (h : ∀ i : Fin r,
-      K.ideal (U i) ^ t ≤ Module.annihilator Γ(X, (U i).1) (LinearMap.ker
+      K.ideal (U i) ^ t ≤ Module.annihilator Γ(X, (U i).val) (LinearMap.ker
         (lim.map (Functor.whiskerRight α.hom
-          (SheafOfModules.evaluation X.ringCatSheaf (op (U i).1)))).hom) ∧
-      K.ideal (U i) ^ t ≤ Module.annihilator Γ(X, (U i).1)
+          (SheafOfModules.evaluation X.ringCatSheaf (op (U i).val)))).hom) ∧
+      K.ideal (U i) ^ t ≤ Module.annihilator Γ(X, (U i).val)
         (↥(limit (G.obj ⋙
-          SheafOfModules.evaluation X.ringCatSheaf (op (U i).1)) :
-          ModuleCat Γ(X, (U i).1)) ⧸ LinearMap.range
+          SheafOfModules.evaluation X.ringCatSheaf (op (U i).val)) :
+          ModuleCat Γ(X, (U i).val)) ⧸ LinearMap.range
           (lim.map (Functor.whiskerRight α.hom
-          (SheafOfModules.evaluation X.ringCatSheaf (op (U i).1)))).hom)) :
+          (SheafOfModules.evaluation X.ringCatSheaf (op (U i).val)))).hom)) :
     ∀ n : ℕ,
       IsZero (Scheme.idealModuleProduct (Scheme.idealSheafPower K.toModulesι (2 * t)).2
         (kernel (α.hom.app (op n)))) ∧

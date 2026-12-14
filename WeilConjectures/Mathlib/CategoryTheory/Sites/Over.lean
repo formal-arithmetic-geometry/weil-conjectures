@@ -67,6 +67,7 @@ lemma GrothendieckTopology.hasWeakSheafify_of_over_isTerminal (hW : IsTerminal W
     Equivalence.isDenseSubsite_inverse_of_isCocontinuous J (J.over W) e
   exact ⟨_, ⟨((e.op.congrLeft.toAdjunction.comp (sheafificationAdjunction (J.over W) A)).comp
       (e.sheafCongr J (J.over W) A).symm.toAdjunction).ofNatIsoRight
-    (NatIso.ofComponents (fun F ↦ Functor.isoWhiskerRight e.op.unitIso.symm F.obj))⟩⟩
+    (NatIso.ofComponents (fun F ↦ Functor.isoWhiskerRight e.op.unitIso.symm F.obj)
+      (fun f ↦ by ext X; dsimp; simp; rfl))⟩⟩
 
 end CategoryTheory

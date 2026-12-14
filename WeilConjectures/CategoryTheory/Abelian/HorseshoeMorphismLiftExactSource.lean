@@ -315,7 +315,7 @@ theorem exists_horseshoe_morphism_lift_exact_source
     rw [← hd]
     abel
   let ψ : XB ⟶ JB.cocomplex :=
-    CochainComplex.ofHom (fun n ↦ t n - p.f n ≫ k n ≫ α'.f n) hcomm
+    CochainComplex.ofHom (fun n ↦ t n - p.f n ≫ k n ≫ α'.f n) fun n ↦ (hcomm n).symm
   refine ⟨ψ, ?_, ?_, ?_⟩
   · ext
     change sB.f 0 ≫ (t 0 - p.f 0 ≫ k 0 ≫ α'.f 0) = _

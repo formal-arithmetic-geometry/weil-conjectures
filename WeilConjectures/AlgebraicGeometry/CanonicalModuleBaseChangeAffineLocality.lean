@@ -65,16 +65,16 @@ theorem canonicalModuleBaseChange_isIso_on_affine_open_of_affine_cases
           (SheafOfModules.{u} (moduleRings X'.toRingedSpace)) 0).obj
             ((Scheme.Modules.tensorPullback g').obj G))
     (hc : IsDerivedModulePullbackComparison g' G c)
-    (V : S.affineOpens) (W : S'.affineOpens) (hWV : W.1 ≤ g ⁻¹ᵁ V.1) :
-    IsIso ((schemeOpenRestriction S' W.1).mapDerivedCategory.map
+    (V : S.affineOpens) (W : S'.affineOpens) (hWV : W.val ≤ g ⁻¹ᵁ V.val) :
+    IsIso ((schemeOpenRestriction S' W.val).mapDerivedCategory.map
       (schemeDerivedBaseChangeMap f f' g g' sq.w
         ((DerivedCategory.singleFunctor
           (SheafOfModules.{u} (moduleRings X.toRingedSpace)) 0).obj G) ≫
         (schemeDerivedDirectImage f').map c)) := by
   classical
-  let U := f ⁻¹ᵁ V.1
-  let fA := (f ∣_ V.1) ≫ V.2.isoSpec.hom
-  let gA := W.2.isoSpec.inv ≫ g.resLE V.1 W.1 hWV ≫ V.2.isoSpec.hom
+  let U := f ⁻¹ᵁ V.val
+  let fA := (f ∣_ V.val) ≫ V.property.isoSpec.hom
+  let gA := W.property.isoSpec.inv ≫ g.resLE V.val W.val hWV ≫ V.property.isoSpec.hom
   let H := (schemeOpenRestriction X U).obj G
   have : QuasiCompact fA := by dsimp [fA]; infer_instance
   have : IsSeparated fA := by dsimp [fA]; infer_instance

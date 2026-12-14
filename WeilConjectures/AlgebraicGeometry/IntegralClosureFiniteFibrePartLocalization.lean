@@ -34,10 +34,10 @@ private theorem exists_isIso_neighborhood_of_awayMap_bijective
     (h : ∀ p ∈ T, ∃ r : R, f r ∉ p.asIdeal ∧
       Function.Bijective (Localization.awayMap f r)) :
     ∃ U : (AlgebraicGeometry.Spec (.of R)).Opens,
-      T ⊆ (PrimeSpectrum.comap f) ⁻¹' U.1 ∧
+      T ⊆ (PrimeSpectrum.comap f) ⁻¹' U.carrier ∧
       CategoryTheory.IsIso (AlgebraicGeometry.Spec.map (CommRingCat.ofHom f) ∣_ U) := by
   classical
-  choose r hr hb using fun p : T ↦ h p.1 p.2
+  choose r hr hb using fun p : T ↦ h p.val p.property
   let V : T → (AlgebraicGeometry.Spec (.of R)).Opens := fun p ↦ PrimeSpectrum.basicOpen (r p)
   have hV : ∀ p,
       CategoryTheory.IsIso (AlgebraicGeometry.Spec.map (CommRingCat.ofHom f) ∣_ V p) := by
@@ -87,7 +87,7 @@ theorem integralClosure_finiteFibrePart_localization
           Ideal.map (algebraMap A (integralClosure A B)) I →+*
           (B ⧸ Ideal.map (algebraMap A B) I)),
       (∀ x : integralClosure A B,
-        q (Ideal.Quotient.mk _ x) = Ideal.Quotient.mk _ x.1) ∧
+        q (Ideal.Quotient.mk _ x) = Ideal.Quotient.mk _ x.val) ∧
       IsIdempotentElem ε' ∧ q ε' = ε ∧
       (∀ x, ε' * x = x → (e (q x)).2 = 0) ∧
       (∀ x, (1 - ε') * x = x → (e (q x)).1 = 0) ∧

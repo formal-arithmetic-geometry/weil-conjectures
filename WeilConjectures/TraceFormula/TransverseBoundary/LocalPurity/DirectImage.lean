@@ -97,13 +97,13 @@ theorem exists_hasDivisorComplementDirectImages_of_isEtaleLimitOfSmoothSurfaces 
   -- `f⁻¹(D)` is the inverse image of the zero locus of `t`
   have hmem (z : O') : f z ∈ Set.range iD ↔ X₀.ι (p z) ∉ (E.obj i).basicOpen t := by
     rw [hp]
-    exact hD (f z) (hX₀V ((hp z) ▸ (p z).2))
+    exact hD (f z) (hX₀V ((hp z) ▸ (p z).property))
   let U₀ : X₀.toScheme.Opens := X₀.ι ⁻¹ᵁ (E.obj i).basicOpen t
   have hU₀ : Set.range (U₀.ι ≫ X₀.ι) = (X₀ : Set (E.obj i)) ∩ (E.obj i).basicOpen t := by
     ext w
     constructor
     · rintro ⟨v, rfl⟩
-      exact ⟨(U₀.ι v).2, v.2⟩
+      exact ⟨(U₀.ι v).property, v.property⟩
     · rintro ⟨hw, hwt⟩
       exact ⟨⟨⟨w, hw⟩, hwt⟩, rfl⟩
   have hdi := hj₀ U₀ U₀.ι hU₀
@@ -157,7 +157,7 @@ theorem exists_hasDivisorComplementDirectImages_of_isEtaleLimitOfSmoothSurfaces 
   · rintro ⟨⟨z, rfl⟩, hz⟩
     have hz' : X₀.ι (p z) ∈ Set.range (i₀ ≫ X₀.ι) := by
       rw [hi₀]
-      exact ⟨(p z).2, (hmem z).1 hz⟩
+      exact ⟨(p z).property, (hmem z).1 hz⟩
     obtain ⟨d, hd⟩ := hz'
     have hd' : i₀ d = p z := X₀.ι.isOpenEmbedding.injective hd
     have : z ∈ Set.range (pullback.snd i₀ p) := by

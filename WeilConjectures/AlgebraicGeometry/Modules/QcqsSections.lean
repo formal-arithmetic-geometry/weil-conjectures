@@ -41,8 +41,8 @@ variable {X : Scheme.{u}}
 lemma exists_finite_isAffineOpen_iSup_eq {U : X.Opens} (hU : IsCompact (U : Set X)) :
     ∃ (ι : Type u) (_ : Finite ι) (V : ι → X.Opens), (∀ i, IsAffineOpen (V i)) ∧ iSup V = U := by
   obtain ⟨s, hs', hs⟩ := isCompact_and_isOpen_iff_finite_and_eq_biUnion_affineOpens.mp
-    ⟨hU, U.2⟩
-  refine ⟨s, hs'.to_subtype, fun i ↦ i.1.1, fun i ↦ i.1.2, ?_⟩
+    ⟨hU, U.is_open'⟩
+  refine ⟨s, hs'.to_subtype, fun i ↦ i.val.val, fun i ↦ i.val.property, ?_⟩
   ext1
   simpa using hs.symm
 
@@ -123,7 +123,7 @@ theorem exists_map_eq_pow_smul_of_isCompact_of_isQuasiSeparated {U : X.Opens}
         (M.presheaf.map (homOfLE inf_le_left).op (t' i) -
           M.presheaf.map (homOfLE inf_le_right).op (t' j)) = 0 := by
     have hc : IsCompact ((V i ⊓ V j : X.Opens) : Set X) :=
-      hU' _ _ (hle i) (V i).2 (hV i).isCompact (hle j) (V j).2 (hV j).isCompact
+      hU' _ _ (hle i) (V i).is_open' (hV i).isCompact (hle j) (V j).is_open' (hV j).isCompact
     refine exists_pow_smul_eq_zero_of_isCompact M hc _ _ ?_
     set g := X.presheaf.map (homOfLE (inf_le_left.trans (hle i) : V i ⊓ V j ≤ U)).op f
     have hg : X.basicOpen g = (V i ⊓ V j) ⊓ X.basicOpen f := X.basicOpen_res _ _
@@ -147,7 +147,7 @@ theorem exists_map_eq_pow_smul_of_isCompact_of_isQuasiSeparated {U : X.Opens}
     Finset.le_sup (f := fun p : ι × ι ↦ m p.1 p.2) (Finset.mem_univ (i, j))
   let u (i : ι) : Γ(M, V i) := fi i ^ m' • t' i
   let 𝓕 : TopCat.Sheaf Ab X := ⟨M.presheaf, M.isSheaf⟩
-  have hcompat : TopCat.Presheaf.IsCompatible 𝓕.1 V u := by
+  have hcompat : TopCat.Presheaf.IsCompatible 𝓕.obj V u := by
     intro i j
     rw [← sub_eq_zero]
     change M.presheaf.map (homOfLE inf_le_left).op (u i) -

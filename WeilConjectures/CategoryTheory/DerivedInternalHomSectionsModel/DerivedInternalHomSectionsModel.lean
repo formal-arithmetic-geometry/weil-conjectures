@@ -229,7 +229,7 @@ private noncomputable def precompHomologyData
       (CohomologyClass.homAddEquiv (K := A') (L := B) (n := n)).toAddCommGrpIso.inv
   commi := by
     ext z
-    change (z.precomp f).1 = (CategoryTheory.externalMap f (𝟙 B)).f n z.1
+    change (z.precomp f).val = (CategoryTheory.externalMap f (𝟙 B)).f n z.val
     simp [CategoryTheory.externalMap, Cocycle.precomp]
   commf' := by
     rw [← cancel_mono (HomComplex.leftHomologyData A' B n).i]
@@ -242,7 +242,7 @@ private noncomputable def precompHomologyData
       (HomComplex.leftHomologyData A B n).i ≫
         (CategoryTheory.externalMap f (𝟙 B)).f n := by
       ext z
-      change (z.precomp f).1 = (CategoryTheory.externalMap f (𝟙 B)).f n z.1
+      change (z.precomp f).val = (CategoryTheory.externalMap f (𝟙 B)).f n z.val
       simp [CategoryTheory.externalMap, Cocycle.precomp]
     rw [hi, ShortComplex.LeftHomologyData.f'_i_assoc]
     exact ((HomologicalComplex.shortComplexFunctor _ _ n).map

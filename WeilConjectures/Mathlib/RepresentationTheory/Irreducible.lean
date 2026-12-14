@@ -102,7 +102,7 @@ noncomputable def subquotientAsModuleLinearEquiv (M N : Subrepresentation ρ) :
   let Q := N.asSubmodule.comap M.asSubmodule.subtype
   let P := N.toSubmodule.comap M.toSubmodule.subtype
   let φ : M.toSubmodule →ₗ[k] (M.asSubmodule ⧸ Q) :=
-    { toFun x := Submodule.Quotient.mk ⟨ρ.asModuleEquiv.symm x, x.2⟩
+    { toFun x := Submodule.Quotient.mk ⟨ρ.asModuleEquiv.symm x, x.property⟩
       map_add' x y := Submodule.Quotient.mk_add _
       map_smul' c x := by
         rw [RingHom.id_apply, ← Submodule.Quotient.mk_smul]
@@ -112,7 +112,7 @@ noncomputable def subquotientAsModuleLinearEquiv (M N : Subrepresentation ρ) :
     P.liftQ φ fun x hx ↦ (Submodule.Quotient.mk_eq_zero _).2 hx
   let fwd₀ : M.asSubmodule →ₗ[k] (M.subquotient N).asModule :=
     { toFun y := (M.subquotient N).asModuleEquiv.symm
-        (Submodule.Quotient.mk ⟨ρ.asModuleEquiv y, y.2⟩)
+        (Submodule.Quotient.mk ⟨ρ.asModuleEquiv y, y.property⟩)
       map_add' x y := by
         rw [← map_add, ← Submodule.Quotient.mk_add]
         rfl

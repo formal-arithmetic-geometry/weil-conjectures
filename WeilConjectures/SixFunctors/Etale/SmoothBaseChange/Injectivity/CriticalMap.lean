@@ -151,14 +151,14 @@ theorem Etale.mono_cokernelMap (q : ℤ) (hq : 1 ≤ q)
     Mono (cokernel.map (Etale.baseChangeHomologyMap Λ sq q F)
       (Etale.baseChangeHomologyMap Λ sq q G) ((Etale.baseChangeSourceFunctor Λ p g q).map α)
       ((Etale.baseChangeTargetFunctor Λ e h q).map α)
-      (Etale.baseChangeHomologyMap_naturality Λ sq q α)) := by
+      (Etale.baseChangeHomologyMap_naturality Λ sq q α).symm) := by
   have hzero {K : Sheaf T.smallEtaleTopology (ModuleCat.{u + 1} Λ)}
       (β : K ⟶ Injective.under G) :=
     Etale.baseChangeHomologyMap_comp_map_eq_zero_of_injective Λ sq (q := q) (by lia) β
   have hfac : cokernel.map (Etale.baseChangeHomologyMap Λ sq q F)
       (Etale.baseChangeHomologyMap Λ sq q G) ((Etale.baseChangeSourceFunctor Λ p g q).map α)
       ((Etale.baseChangeTargetFunctor Λ e h q).map α)
-      (Etale.baseChangeHomologyMap_naturality Λ sq q α) ≫
+      (Etale.baseChangeHomologyMap_naturality Λ sq q α).symm ≫
       cokernel.desc _ _ (hzero (Injective.ι G)) =
         cokernel.desc _ _ (hzero (α ≫ Injective.ι G)) := by
     refine coequalizer.hom_ext ?_
@@ -197,7 +197,7 @@ theorem Etale.UniversalBaseChangeProperty.mono_baseChangeHomologyMap_and_cokerne
       Mono (cokernel.map (Etale.baseChangeHomologyMap Λ sq q F)
         (Etale.baseChangeHomologyMap Λ sq q G) ((Etale.baseChangeSourceFunctor Λ p' g q).map α)
         ((Etale.baseChangeTargetFunctor Λ e h q).map α)
-        (Etale.baseChangeHomologyMap_naturality Λ sq q α))) ∧
+        (Etale.baseChangeHomologyMap_naturality Λ sq q α).symm)) ∧
     (∀ {F G : Sheaf T.smallEtaleTopology (ModuleCat.{u + 1} Λ)} (α : F ⟶ G) [Mono α]
       [Injective G],
       Mono (cokernel.desc (Etale.baseChangeHomologyMap Λ sq q F)

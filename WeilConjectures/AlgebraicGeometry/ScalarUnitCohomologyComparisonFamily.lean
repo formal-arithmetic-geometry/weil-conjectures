@@ -139,16 +139,16 @@ private theorem forgottenInjective_H_one_subsingleton (X : Scheme.{u})
   let e : yoneda.obj (⊤ : Opens X) ⋙ AddCommGrpCat.free ≅
       (Functor.const (Opens X)ᵒᵖ).obj (AddCommGrpCat.of (ULift.{u} ℤ)) :=
     NatIso.ofComponents (fun U ↦
-      ((FreeAbelianGroup.uniqueEquiv (U.unop ⟶ (⊤ : Opens X))).trans
+      ((FreeAddCommGroup.uniqueEquiv (U.unop ⟶ (⊤ : Opens X))).trans
         AddEquiv.ulift.symm).toAddCommGrpIso) (by
       intro U V f
       apply AddCommGrpCat.hom_ext
-      apply FreeAbelianGroup.lift_ext
+      apply FreeAddCommGroup.lift_ext
       intro g
-      change ULift.up (FreeAbelianGroup.uniqueEquiv _
-        (FreeAbelianGroup.map (fun h ↦ f.unop ≫ h) (FreeAbelianGroup.of g))) =
-        ULift.up (FreeAbelianGroup.uniqueEquiv _ (FreeAbelianGroup.of g))
-      simp [FreeAbelianGroup.uniqueEquiv])
+      change ULift.up (FreeAddCommGroup.uniqueEquiv _
+        (FreeAddCommGroup.map (fun h ↦ f.unop ≫ h) (FreeAddCommGroup.of g))) =
+        ULift.up (FreeAddCommGroup.uniqueEquiv _ (FreeAddCommGroup.of g))
+      simp [FreeAddCommGroup.uniqueEquiv])
   let e' := (presheafToSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}).mapIso e
   let T := SheafOfModules.toSheaf.{u} X.ringCatSheaf
   let : Subsingleton (Sheaf.H' (T.obj I) 1 ⊤) :=

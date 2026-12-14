@@ -84,7 +84,7 @@ private theorem rawSectionsComparison_naturality
   exact congrArg (fun g ↦ (g.hom.app (Opposite.op U))
     (((toSheafify S.smallEtaleTopology
       (uliftYoneda.{u + 1}.obj U ⋙ AddCommGrpCat.free)).app (Opposite.op U))
-        (FreeAbelianGroup.of (ULift.up (𝟙 U))))) he
+        (FreeAddCommGroup.of (ULift.up (𝟙 U))))) he
 
 private theorem exists_rawSectionsComparison_local_zero_sieve
     (S : Scheme.{u}) (q : ℤ)

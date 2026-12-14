@@ -477,11 +477,11 @@ theorem IsPunctuallyPureOfWeight.baseChangeField {ι : PadicAlgCl l →+* ℂ}
   have hf := (isPullback_baseChangeField (k₀ := k₀) X K).w.symm
   have hx := Scheme.Hom.map_mem_finitePoints
     (pullback.fst (X ↘ Spec (CommRingCat.of k₀)) (Spec.map (CommRingCat.ofHom (algebraMap k₀ K))))
-    x'.2
+    x'.property
   have hdvd := Scheme.Hom.degreeOver_dvd_degreeOver_comp
     (pullback.fst (X ↘ Spec (CommRingCat.of k₀)) (Spec.map (CommRingCat.ofHom (algebraMap k₀ K))))
-    (X ↘ Spec (CommRingCat.of k₀)) x'.2
-  rw [Scheme.Hom.degreeOver_eq_finrank_mul_degreeOver _ _ hf x'.2] at hdvd
+    (X ↘ Spec (CommRingCat.of k₀)) x'.property
+  rw [Scheme.Hom.degreeOver_eq_finrank_mul_degreeOver _ _ hf x'.property] at hdvd
   -- the geometric points
   have hs' := Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow
     (X.baseChangeField k₀ K ↘ Spec (CommRingCat.of K)) x'
@@ -499,7 +499,7 @@ theorem IsPunctuallyPureOfWeight.baseChangeField {ι : PadicAlgCl l →+* ℂ}
     (algebraicClosureAlgEquiv k₀ K).symm.toAlgHom hsq.symm hs'
   have hΘ := specGeometricFrobenius_pow_hom_comp_spec_map_algHom
     (algebraicClosureAlgEquiv k₀ K).symm.toAlgHom
-    ((X.baseChangeField k₀ K ↘ Spec (CommRingCat.of K)).degreeOver x'.1)
+    ((X.baseChangeField k₀ K ↘ Spec (CommRingCat.of K)).degreeOver x'.val)
   obtain ⟨e⟩ := nonempty_equiv_stalkAt_transport hθ hr F _ hsq hΘ hs' hs
   have hproj : (Scheme.Hom.geometricFiberBaseChangeIso
       (isPullback_baseChangeField (k₀ := k₀) X K)).inv ≫
@@ -528,10 +528,10 @@ theorem IsPunctuallyPureOfWeight.baseChangeField {ι : PadicAlgCl l →+* ℂ}
   have hc := F.charpoly_frobeniusEnd_stalkAt_of_dvd _ _ hb (hb₀ ▸ hx) hdvd
     (Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow _ ⟨_, hx⟩) hs
   have hpos : 0 < Module.finrank k₀ K *
-      (X.baseChangeField k₀ K ↘ Spec (CommRingCat.of K)).degreeOver x'.1 /
-        (X ↘ Spec (CommRingCat.of k₀)).degreeOver (⟨_, hx⟩ : X.finitePoints).1 :=
+      (X.baseChangeField k₀ K ↘ Spec (CommRingCat.of K)).degreeOver x'.val /
+        (X ↘ Spec (CommRingCat.of k₀)).degreeOver (⟨_, hx⟩ : X.finitePoints).val :=
     Nat.div_pos (Nat.le_of_dvd (Nat.mul_pos hr (Nat.pos_of_ne_zero
-      (Scheme.Hom.degreeOver_ne_zero _ x'.2))) hdvd)
+      (Scheme.Hom.degreeOver_ne_zero _ x'.property))) hdvd)
       (Nat.pos_of_ne_zero (Scheme.Hom.degreeOver_ne_zero _ hx))
   have key := (h ⟨_, hx⟩).of_charpoly_eq_pow hpos (e.charpoly_frobeniusEnd.trans hc)
   rw [Scheme.Hom.residueCard, ← pow_mul, Nat.mul_div_cancel' hdvd, pow_mul,

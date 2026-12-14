@@ -34,40 +34,40 @@ namespace AlgebraicGeometry.Scheme
 
 private def algebraDiagram (A B : Type u) [CommRing A] [CommRing B] [Algebra A B] :
     {S : Subalgebra A B // S.FG} ⥤ CommRingCat.{u} where
-  obj S := .of S.1
+  obj S := .of S.val
   map {S T} h := CommRingCat.ofHom (Subalgebra.inclusion (leOfHom h)).toRingHom
 
 private def algebraCocone (A B : Type u) [CommRing A] [CommRing B] [Algebra A B] :
     Cocone (algebraDiagram A B) where
   pt := .of B
-  ι := { app S := CommRingCat.ofHom S.1.val.toRingHom }
+  ι := { app S := CommRingCat.ofHom S.val.val.toRingHom }
 
 private theorem algebraCocone_isColimit
     (A B : Type u) [CommRing A] [CommRing B] [Algebra A B] :
     Nonempty (IsColimit (algebraCocone A B)) := by
   classical
-  have hsup : ⨆ S : {S : Subalgebra A B // S.FG}, S.1.restrictScalars ℤ = ⊤ := by
+  have hsup : ⨆ S : {S : Subalgebra A B // S.FG}, S.val.restrictScalars ℤ = ⊤ := by
     apply top_unique
     intro x _
     exact Algebra.mem_iSup_of_mem
-      (S := fun S : {S : Subalgebra A B // S.FG} ↦ S.1.restrictScalars ℤ)
+      (S := fun S : {S : Subalgebra A B // S.FG} ↦ S.val.restrictScalars ℤ)
       (Subalgebra.fgAdjoinSingleton A B x) (Subalgebra.self_mem_fgAdjoinSingleton A B x)
   have hdir : Directed (· ≤ ·)
-      (fun S : {S : Subalgebra A B // S.FG} ↦ S.1.restrictScalars ℤ) :=
+      (fun S : {S : Subalgebra A B // S.FG} ↦ S.val.restrictScalars ℤ) :=
     Monotone.directed_le (fun _ _ h _ hx ↦ (show _ ≤ _ from (Subtype.coe_le_coe.mpr h)) hx)
   let desc (s : Cocone (algebraDiagram A B)) : B →+* s.pt :=
     ((Subalgebra.iSupLift
-      (fun S : {S : Subalgebra A B // S.FG} ↦ S.1.restrictScalars ℤ) hdir
+      (fun S : {S : Subalgebra A B // S.FG} ↦ S.val.restrictScalars ℤ) hdir
       (fun S ↦ by exact (s.ι.app S).hom.toIntAlgHom)
       (fun S T h ↦ AlgHom.ext fun x ↦
         (ConcreteCategory.congr_hom (s.w (homOfLE
           (Subtype.coe_le_coe.mp (fun _ hx ↦ h hx)))) x).symm)
       ⊤ hsup.ge).comp Subalgebra.topEquiv.symm.toAlgHom).toRingHom
   have hdesc (s : Cocone (algebraDiagram A B))
-      (S : {S : Subalgebra A B // S.FG}) (x : S.1) :
-      desc s (S.1.val x) = (s.ι.app S).hom x := by
-    have h : Subalgebra.topEquiv.symm.toAlgHom (S.1.val x) =
-        Subalgebra.inclusion (le_top : S.1.restrictScalars ℤ ≤ ⊤) x := Subtype.ext rfl
+      (S : {S : Subalgebra A B // S.FG}) (x : S.val) :
+      desc s (S.val.val x) = (s.ι.app S).hom x := by
+    have h : Subalgebra.topEquiv.symm.toAlgHom (S.val.val x) =
+        Subalgebra.inclusion (le_top : S.val.restrictScalars ℤ ≤ ⊤) x := Subtype.ext rfl
     simp only [desc, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, AlgHom.comp_apply, h,
       Subalgebra.iSupLift_inclusion]
     rfl
@@ -80,7 +80,7 @@ private theorem algebraCocone_isColimit
   · intro s m hm
     ext x
     let S := Subalgebra.fgAdjoinSingleton A B x
-    let y : S.1 := ⟨x, Subalgebra.self_mem_fgAdjoinSingleton A B x⟩
+    let y : S.val := ⟨x, Subalgebra.self_mem_fgAdjoinSingleton A B x⟩
     exact (ConcreteCategory.congr_hom (hm S) y).trans (hdesc s S y).symm
 
 private theorem property_pullback_snd_iff
@@ -195,7 +195,7 @@ theorem exists_finiteEtale_algebra_stage
   obtain ⟨hcR⟩ := algebraCocone_isColimit A B
   have hc : IsLimit c := isLimitOfPreserves Scheme.Spec hcR.op
   let p : D ⟶ (Functor.const Iᵒᵖ).obj (Spec (.of A)) :=
-    { app := fun i ↦ Spec.map (CommRingCat.ofHom (algebraMap A i.unop.1))
+    { app := fun i ↦ Spec.map (CommRingCat.ofHom (algebraMap A i.unop.val))
       naturality := by
         intro i j a
         dsimp [D, algebraDiagram]
@@ -232,7 +232,7 @@ theorem exists_finiteEtale_algebra_stage
       w := by intro i; simp [d, π] }
   have hd : IsLimit d := isLimitOfIsPullbackOfIsConnected π d c v
     (fun i ↦ isPullback_pullback_map f _ _ (c.π.app i) (hcp i)) hc
-  have (i : Iᵒᵖ) : IsAffine (D.obj i) := inferInstanceAs (IsAffine (Spec (.of i.unop.1)))
+  have (i : Iᵒᵖ) : IsAffine (D.obj i) := inferInstanceAs (IsAffine (Spec (.of i.unop.val)))
   have (i : Iᵒᵖ) : IsProper (pullback.snd f (p.app i)) := inferInstance
   have (i : Iᵒᵖ) : CompactSpace (E.obj i) :=
     QuasiCompact.compactSpace_of_compactSpace (pullback.snd f (p.app i))
@@ -245,13 +245,14 @@ theorem exists_finiteEtale_algebra_stage
   have : IsFinite U.hom := U.prop.1
   have : Etale U.hom := U.prop.2
   obtain ⟨i, Z, q, hfin, het, h, H⟩ := exists_finiteEtale_limit_stage E d hd U.hom
-  have : Algebra.FiniteType A i.1 := i.1.fg_iff_finiteType.mp i.2
-  have hfp : Algebra.FinitePresentation A i.1 :=
+  have : Algebra.FiniteType A i.val := i.val.fg_iff_finiteType.mp i.property
+  have hfp : Algebra.FinitePresentation A i.val :=
     Algebra.FinitePresentation.of_finiteType.mp inferInstance
   let W : (@IsFinite ⊓ @Etale : MorphismProperty Scheme.{u}).Over ⊤
-      (pullback f (Spec.map (CommRingCat.ofHom (algebraMap A i.1)))) :=
+      (pullback f (Spec.map (CommRingCat.ofHom (algebraMap A i.val)))) :=
     MorphismProperty.Over.mk _ q ⟨hfin, het⟩
-  refine ⟨i.1, inferInstance, inferInstance, hfp, i.1.val, W, d.π.app (Opposite.op i), ?_, ?_, ?_⟩
+  refine ⟨i.val, inferInstance, inferInstance, hfp, i.val.val, W, d.π.app (Opposite.op i), ?_, ?_,
+      ?_⟩
   · simp [d, p, pullback.map]
   · simp [d, p, c, algebraCocone, pullback.map]
   · refine ⟨Over.isoMk H.isoPullback.symm ?_⟩

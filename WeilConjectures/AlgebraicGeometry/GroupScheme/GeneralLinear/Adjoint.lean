@@ -424,21 +424,21 @@ theorem infPointsAtConj_tangentPoint (x y : Lie G) :
     infPointsAtConj (tangentPoint x) (lieAt _ y) =
       infPointsAtScale _ (epsΓ (k := k)) (lieAt _ ⁅x, y⁆) * lieAt _ y := by
   have hE : overDualNumbersProj _ ≫ tangentPoint x =
-      dualNumbersSpecDualNumbers k ≫ (tangentEps (lieEquivTangent G x)).1 := by
+      dualNumbersSpecDualNumbers k ≫ (tangentEps (lieEquivTangent G x)).val := by
     rw [← dualNumbersSpecDualNumbers_comp_eps, Category.assoc]
     rfl
-  have hD : (lieAt _ y).1 =
-      dualNumbersSpecDualNumbers k ≫ (tangentDel (lieEquivTangent G y)).1 := by
+  have hD : (lieAt _ y).val =
+      dualNumbersSpecDualNumbers k ≫ (tangentDel (lieEquivTangent G y)).val := by
     rw [coe_lieAt, ← dualNumbersSpecDualNumbers_comp_del, Category.assoc]
     rfl
-  have hM : (infPointsAtScale _ (epsΓ (k := k)) (lieAt _ ⁅x, y⁆)).1 =
-      dualNumbersSpecDualNumbers k ≫ (tangentMul (lieEquivTangent G ⁅x, y⁆)).1 := by
+  have hM : (infPointsAtScale _ (epsΓ (k := k)) (lieAt _ ⁅x, y⁆)).val =
+      dualNumbersSpecDualNumbers k ≫ (tangentMul (lieEquivTangent G ⁅x, y⁆)).val := by
     rw [coe_infPointsAtScale, coe_lieAt, ← Category.assoc, overDualNumbersScale_epsΓ_comp_toSpec,
       Category.assoc]
     rfl
-  have hc : (tangentMul (lieEquivTangent G ⁅x, y⁆)).1 =
-      (tangentEps (lieEquivTangent G x)).1 * (tangentDel (lieEquivTangent G y)).1 *
-        (tangentEps (lieEquivTangent G x)).1⁻¹ * (tangentDel (lieEquivTangent G y)).1⁻¹ := by
+  have hc : (tangentMul (lieEquivTangent G ⁅x, y⁆)).val =
+      (tangentEps (lieEquivTangent G x)).val * (tangentDel (lieEquivTangent G y)).val *
+        (tangentEps (lieEquivTangent G x)).val⁻¹ * (tangentDel (lieEquivTangent G y)).val⁻¹ := by
     rw [lieEquivTangent_lie, tangentMul_tangentBracket, commutatorElement_def]
     rfl
   apply Subtype.ext

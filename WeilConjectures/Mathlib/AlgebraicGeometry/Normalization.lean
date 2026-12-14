@@ -169,11 +169,11 @@ theorem isFinite_fromNormalization {K : Type u} [Field K] [IsOpenImmersion f] [Q
     { (X.germToFunctionField (f ⁻¹ᵁ U)).hom with commutes' _ := rfl }
   let ψ : integralClosure Γ(Y, U) Γ(X, f ⁻¹ᵁ U) →ₗ[Γ(Y, U)]
       integralClosure Γ(Y, U) X.functionField :=
-    { toFun x := ⟨e x, x.2.map e⟩
-      map_add' x y := Subtype.ext (map_add e x.1 y.1)
-      map_smul' a x := Subtype.ext (map_smul e a x.1) }
+    { toFun x := ⟨e x, x.property.map e⟩
+      map_add' x y := Subtype.ext (map_add e x.val y.val)
+      map_smul' a x := Subtype.ext (map_smul e a x.val) }
   refine Module.Finite.of_injective ψ fun x y h ↦ ?_
-  exact Subtype.ext (X.germToFunctionField_injective (f ⁻¹ᵁ U) congr($h.1))
+  exact Subtype.ext (X.germToFunctionField_injective (f ⁻¹ᵁ U) (congrArg Subtype.val h))
 
 end AlgebraicGeometry.Scheme.Hom
 
@@ -229,16 +229,16 @@ theorem isIso_fromNormalization_app {V : X.Opens} (hV : IsAffineOpen V) [Nonempt
   have := functionField_isFractionRing_of_isAffineOpen X V hV
   have : IsFractionRing Γ(X, V) Γ(Spec X.functionField, f ⁻¹ᵁ V) :=
     IsLocalization.isLocalization_of_algEquiv _
-      { e with commutes' := he }
+      (.ofCommutes e he)
   rw [Hom.fromNormalization_app f hV]
   have hbij : Function.Bijective
       (algebraMap Γ(X, V) (integralClosure Γ(X, V) Γ(Spec X.functionField, f ⁻¹ᵁ V))) := by
     refine ⟨fun a b h ↦ IsFractionRing.injective Γ(X, V) Γ(Spec X.functionField, f ⁻¹ᵁ V)
       (congrArg Subtype.val h), fun x ↦ ?_⟩
-    have hx : x.1 ∈ (⊥ : Subalgebra Γ(X, V) _) := by
+    have hx : x.val ∈ (⊥ : Subalgebra Γ(X, V) _) := by
       rw [← IsIntegrallyClosed.integralClosure_eq_bot_iff
         (K := Γ(Spec X.functionField, f ⁻¹ᵁ V)) |>.mpr inferInstance]
-      exact x.2
+      exact x.property
     obtain ⟨a, ha⟩ := Algebra.mem_bot.mp hx
     exact ⟨a, Subtype.ext ha⟩
   have : IsIso (CommRingCat.ofHom (algebraMap Γ(X, V)
@@ -255,34 +255,35 @@ theorem isIso_fromNormalization_restrict (U : X.Opens)
   -- the case of a nonempty affine open
   have key (V : X.affineOpens) (hVU : (V : X.Opens) ≤ U) (hne : (V : Set X).Nonempty) :
       IsIso (X.fromNormalization ∣_ V) := by
-    have : Nonempty V.1 := hne.to_subtype
-    have hV' : IsAffineOpen (V.1.ι ''ᵁ ⊤) := by rw [Scheme.Opens.ι_image_top]; exact V.2
-    have : Nonempty (V.1.ι ''ᵁ ⊤) := by rw [Scheme.Opens.ι_image_top]; infer_instance
-    have : IsIntegrallyClosed Γ(X, V.1.ι ''ᵁ ⊤) := by
+    have : Nonempty V.val := hne.to_subtype
+    have hV' : IsAffineOpen (V.val.ι ''ᵁ ⊤) := by rw [Scheme.Opens.ι_image_top]; exact V.property
+    have : Nonempty (V.val.ι ''ᵁ ⊤) := by rw [Scheme.Opens.ι_image_top]; infer_instance
+    have : IsIntegrallyClosed Γ(X, V.val.ι ''ᵁ ⊤) := by
       rw [Scheme.Opens.ι_image_top]
       exact isIntegrallyClosed_of_isIntegrallyClosed_stalk_of_mem V fun x hx ↦ hU x (hVU hx)
     have := X.isIso_fromNormalization_app hV'
-    have : IsAffine V.1 := V.2
+    have : IsAffine V.val := V.property
     rw [← MorphismProperty.isomorphisms.iff,
       HasAffineProperty.iff_of_isAffine (P := MorphismProperty.isomorphisms Scheme)]
-    refine ⟨V.2.preimage X.fromNormalization, ?_⟩
+    refine ⟨V.property.preimage X.fromNormalization, ?_⟩
     rw [morphismRestrict_appTop]
     infer_instance
   rw [← MorphismProperty.isomorphisms.iff, IsZariskiLocalAtTarget.iff_of_iSup_eq_top
     (P := MorphismProperty.isomorphisms Scheme)
-    (fun V : {V : X.affineOpens // (V : X.Opens) ≤ U ∧ (V : Set X).Nonempty} ↦ U.ι ⁻¹ᵁ V.1.1) ?_]
+    (fun V : {V : X.affineOpens // (V : X.Opens) ≤ U ∧ (V : Set X).Nonempty} ↦
+      U.ι ⁻¹ᵁ V.val.val) ?_]
   · rintro ⟨V, hVU, hne⟩
     refine (MorphismProperty.arrow_mk_iso_iff (MorphismProperty.isomorphisms Scheme)
       (morphismRestrictRestrict _ _ _)).mpr ?_
-    have : U.ι ''ᵁ U.ι ⁻¹ᵁ V.1 = V.1 := by
+    have : U.ι ''ᵁ U.ι ⁻¹ᵁ V.val = V.val := by
       rw [Scheme.Hom.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι,
         inf_eq_right.mpr hVU]
     rw [this]
     exact key V hVU hne
   · refine top_unique fun x _ ↦ ?_
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open x.2 U.isOpen
-    exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨V, hV⟩, hVU, ⟨x.1, hxV⟩⟩, by simpa using hxV⟩
+      X.isBasis_affineOpens.exists_subset_of_mem_open x.property U.isOpen
+    exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨V, hV⟩, hVU, ⟨x.val, hxV⟩⟩, by simpa using hxV⟩
 
 section FiniteExtension
 
@@ -347,12 +348,12 @@ theorem isFinite_fromNormalizationIn {k : Type u} [Field k] (q : X ⟶ Spec (.of
     { θ.hom.hom with commutes' _ := rfl }
   let ψ : integralClosure Γ(X, U) Γ(Spec (.of L), φ ⁻¹ᵁ U) →ₗ[Γ(X, U)]
       integralClosure Γ(X, U) L :=
-    { toFun x := ⟨e x, x.2.map e⟩
-      map_add' x y := Subtype.ext (map_add e x.1 y.1)
-      map_smul' a x := Subtype.ext (map_smul e a x.1) }
+    { toFun x := ⟨e x, x.property.map e⟩
+      map_add' x y := Subtype.ext (map_add e x.val y.val)
+      map_smul' a x := Subtype.ext (map_smul e a x.val) }
   have := Algebra.FiniteType.isNoetherianRing k Γ(X, U)
   refine Module.Finite.of_injective ψ fun x y h ↦ ?_
-  exact Subtype.ext ((ConcreteCategory.bijective_of_isIso θ.hom).1 congr($h.1))
+  exact Subtype.ext ((ConcreteCategory.bijective_of_isIso θ.hom).1 (congrArg Subtype.val h))
 
 /-- **The function field of the normalization in `L` is `L`.** For an integral scheme `X` and
 an algebraic extension `L` of its function field, the morphism `Spec L ⟶ X^L` is the generic
@@ -552,12 +553,11 @@ lemma isIso_normalizationPullback_of_isAffineHom [IsAffineHom f]
   let e₀ := (CommRingCat.isPushout_tensorProduct ..).flip.isoPushout ≪≫
     (pushout.congrHom f.app_eq_appLE rfl ≪≫ @asIso _ _ _ _ _ this :)
   let e : Γ(Y, V) ⊗[Γ(S, U)] Γ(X, f ⁻¹ᵁ U) ≃ₐ[Γ(Y, V)] Γ(pullback f g, pullback.snd f g ⁻¹ᵁ V) :=
-    { toRingEquiv := e₀.commRingCatIsoToRingEquiv,
-      commutes' r := by
-        change (CommRingCat.ofHom Algebra.TensorProduct.includeLeftRingHom ≫ e₀.hom) r =
-          (pullback.snd f g).app V r
-        congr 2
-        simp [e₀, pushout.inr_desc_assoc, Scheme.Hom.app_eq_appLE] }
+    .ofCommutes e₀.commRingCatIsoToRingEquiv fun r ↦ by
+      change (CommRingCat.ofHom Algebra.TensorProduct.includeLeftRingHom ≫ e₀.hom) r =
+        (pullback.snd f g).app V r
+      congr 2
+      simp [e₀, pushout.inr_desc_assoc, Scheme.Hom.app_eq_appLE]
   let ψ : Γ(Y, V) ⊗[Γ(S, U)] integralClosure Γ(S, U) Γ(X, f ⁻¹ᵁ U) →ₐ[Γ(Y, V)]
       integralClosure Γ(Y, V) Γ(pullback f g, pullback.snd f g ⁻¹ᵁ V) :=
     e.mapIntegralClosure.toAlgHom.comp (TensorProduct.toIntegralClosure _ _ _)

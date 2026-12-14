@@ -61,7 +61,7 @@ private theorem flat_at_prime_of_flat_localization
       Subtype.val_injective)
     rw [hcomm, hy, map_zero, map_zero]
   obtain ⟨t, ht⟩ := (IsLocalizedModule.eq_zero_iff T (f := g)).mp hzero
-  exact ⟨t, hT t.2, ht⟩
+  exact ⟨t, hT t.property, ht⟩
 
 /-- Flatness at the contracted prime persists under a scalar pushout and module base change.
 No finiteness or Noetherian assumption is needed, and `q` may be any prime. -/

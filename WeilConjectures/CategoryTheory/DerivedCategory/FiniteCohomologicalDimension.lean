@@ -286,11 +286,11 @@ theorem preservesColimitsOfShape_rightDerivedFunctor [IsGrothendieckAbelian.{w} 
     have hFc : IsColimit (Cofan.mk (DerivedCategory.Q.obj ((F.mapHomologicalComplex _).obj (∐ I)))
         fun j ↦ DerivedCategory.Q.map ((F.mapHomologicalComplex _).map (Sigma.ι I j))) :=
       DerivedCategory.isColimitCofanMkQObj
-        ((isColimitMapCoconeCofanMkEquiv (F.mapHomologicalComplex (.up ℤ)) I (Sigma.ι I)).1
+        ((isColimitMapCoconeCofanMkEquiv (F.mapHomologicalComplex (.up ℤ)) I (Sigma.ι I)).toFun
           (isColimitOfPreserves (F.mapHomologicalComplex (.up ℤ)) (coproductIsCoproduct I)))
     refine preservesColimit_of_preserves_colimit_cocone
       (DerivedCategory.isColimitCofanMkQObj (coproductIsCoproduct I))
-      ((isColimitMapCoconeCofanMkEquiv _ _ _).2 ?_)
+      ((isColimitMapCoconeCofanMkEquiv _ _ _).invFun ?_)
     refine (IsColimit.equivOfNatIsoOfIso (Discrete.natIso fun j ↦ asIso (v (I j.as))) _ _
       (Cocone.ext (asIso (v (∐ I))) fun j ↦ ?_)) hFc
     dsimp

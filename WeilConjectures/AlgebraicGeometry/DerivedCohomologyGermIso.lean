@@ -332,7 +332,7 @@ private theorem isLocallyBijective_derivedHomToHomology
       Presheaf.IsLocallySurjective J
         (strictLocalDerivedHomToHomology L ≫
           strictLocalFreeSheafSections ((DerivedCategory.Plus.homologyFunctor _ 0).obj L)) := by
-  obtain ⟨n, hn⟩ := L.2
+  obtain ⟨n, hn⟩ := L.property
   have : L.IsGE n := (L.isGE_ι_obj_iff n).1 hn
   obtain ⟨L', _, ⟨e⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso L n
   let M := (InjectiveObject.ι _).mapCochainComplexPlus.obj L'

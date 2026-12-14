@@ -77,11 +77,11 @@ theorem GaloisCover.exists_larger_open_finiteEtale_model {S C : Scheme.{u}} [IsN
   have H : IsPullback dA dB iA iB := isPullback_opens_inf_le hA hB
   have hcov : ∀ x, x ∈ Set.range iA ∨ x ∈ Set.range iB := by
     intro x
-    obtain hx | hx := x.2
+    obtain hx | hx := x.property
     · left
-      exact ⟨⟨x.1, hx⟩, Subtype.ext (by simp [iA])⟩
+      exact ⟨⟨x.val, hx⟩, Subtype.ext (by simp [iA])⟩
     · right
-      exact ⟨⟨x.1, hx⟩, Subtype.ext (by simp [iB])⟩
+      exact ⟨⟨x.val, hx⟩, Subtype.ext (by simp [iB])⟩
   obtain ⟨PV, ⟨eA⟩⟩ :=
     FiniteEtale.exists_pullback_iso_of_isPullback dA dB iA iB H hcov PA Q e
   let a := eA.inv.hom.left

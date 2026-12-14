@@ -37,16 +37,16 @@ theorem coherentFormalModule_annihilated_affine_limit
         (kernel (α.hom.app (op n)))) ∧
       IsZero (Scheme.idealModuleProduct (Scheme.idealSheafPower K.toModulesι t).2
         (cokernel (α.hom.app (op n))))) (U : X.affineOpens) :
-    K.ideal U ^ (2 * t) ≤ Module.annihilator Γ(X, U.1) (LinearMap.ker
+    K.ideal U ^ (2 * t) ≤ Module.annihilator Γ(X, U.val) (LinearMap.ker
       (lim.map (Functor.whiskerRight α.hom
-        (SheafOfModules.evaluation X.ringCatSheaf (op U.1)))).hom) ∧
-    K.ideal U ^ (2 * t) ≤ Module.annihilator Γ(X, U.1)
-      (↥(limit (G.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op U.1)) :
-        ModuleCat Γ(X, U.1)) ⧸ LinearMap.range
+        (SheafOfModules.evaluation X.ringCatSheaf (op U.val)))).hom) ∧
+    K.ideal U ^ (2 * t) ≤ Module.annihilator Γ(X, U.val)
+      (↥(limit (G.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op U.val)) :
+        ModuleCat Γ(X, U.val)) ⧸ LinearMap.range
         (lim.map (Functor.whiskerRight α.hom
-          (SheafOfModules.evaluation X.ringCatSheaf (op U.1)))).hom) := by
+          (SheafOfModules.evaluation X.ringCatSheaf (op U.val)))).hom) := by
   let v := (lim.map (Functor.whiskerRight α.hom
-    (SheafOfModules.evaluation X.ringCatSheaf (op U.1)))).hom
+    (SheafOfModules.evaluation X.ringCatSheaf (op U.val)))).hom
   have hv := coherentFormalModule_affine_limit_scalar_composites X I K F G α t ht h U
   simpa [v] using LinearMap.annihilated_of_scalar_composites (K.ideal U) t v hv
 

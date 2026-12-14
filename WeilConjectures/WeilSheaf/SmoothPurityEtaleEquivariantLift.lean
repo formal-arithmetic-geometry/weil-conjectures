@@ -43,16 +43,16 @@ local notation "𝐖" => (PadicIntegersRingObj.boundedConstructibleUpperShriek �
 for any geometric endomorphism, including semilinear Frobenius. -/
 theorem exists_equivariant_integralOrientation_iso_of_etale_reductions
     (g : X.left ⟶ X.left)
-    (φT : L((g)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj 𝐓.obj ≅ 𝐓.obj)
-    (φW : L((g)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj 𝐖.obj ⟶ 𝐖.obj)
-    (hne : ∀ n : ℕ, ∃ e : (etaleReduction ℓ E.1 (n + 1) X).obj 𝐓 ≅
-        (etaleReduction ℓ E.1 (n + 1) X).obj 𝐖,
-      PurityEtaleReducedWeilCondition ℓ E.1 (n + 1) X g φT.hom φW e.hom) :
+    (φT : L((g)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj 𝐓.obj ≅ 𝐓.obj)
+    (φW : L((g)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj 𝐖.obj ⟶ 𝐖.obj)
+    (hne : ∀ n : ℕ, ∃ e : (etaleReduction ℓ E.val (n + 1) X).obj 𝐓 ≅
+        (etaleReduction ℓ E.val (n + 1) X).obj 𝐖,
+      PurityEtaleReducedWeilCondition ℓ E.val (n + 1) X g φT.hom φW e.hom) :
     ∃ e : 𝐓 ≅ 𝐖,
-      IsWeilEquivariant L((g)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧) φT.hom φW e.hom.hom := by
+      IsWeilEquivariant L((g)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧) φT.hom φW e.hom.hom := by
   apply exists_geometric_equivariant_integralOrientation_iso ℓ E f d g φT φW
   intro n
-  exact exists_equivariant_derivedReduction_iso_of_etale ℓ E.1 (n + 1) X g
+  exact exists_equivariant_derivedReduction_iso_of_etale ℓ E.val (n + 1) X g
     𝐓 𝐖 φT.hom φW (hne n)
 
 end AlgebraicGeometry.ProEtale.CondensedRing

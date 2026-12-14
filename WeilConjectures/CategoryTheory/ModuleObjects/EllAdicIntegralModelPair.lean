@@ -41,8 +41,8 @@ lemma exists_padicAlgCl_iso_integralModel_pair (X X' : Scheme.{u}) (ℓ : ℕ) [
     [TopologicalSpace.NoetherianSpace X] [TopologicalSpace.NoetherianSpace X']
     (K : PadicAlgClConstructible X ℓ) (K' : PadicAlgClConstructible X' ℓ) :
     ∃ (E : FiniteIntermediateField ℓ)
-      (K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))
-      (K₀' : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X')),
+      (K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))
+      (K₀' : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X')),
       Nonempty ((constructibleToPadicAlgCl X ℓ E).obj
         ((boundedConstructibleExtendScalars X ℓ E).obj K₀) ≅ K) ∧
       Nonempty ((constructibleToPadicAlgCl X' ℓ E).obj
@@ -66,8 +66,8 @@ lemma exists_derivedExtendScalars_iso_integralModel_pair (X X' : Scheme.{u}) (�
     [Fact ℓ.Prime] [TopologicalSpace.NoetherianSpace X] [TopologicalSpace.NoetherianSpace X']
     (K : PadicAlgClConstructible X ℓ) (K' : PadicAlgClConstructible X' ℓ) :
     ∃ (E : FiniteIntermediateField ℓ)
-      (K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))
-      (K₀' : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X')),
+      (K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))
+      (K₀' : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X')),
       Nonempty ((Mod.extendScalars (coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E)
         X)).leftDerivedFunctor.obj
         ((Mod.extendScalars (coefficientMap (padicIntegersRingObjToContinuousMapRingObj ℓ E)

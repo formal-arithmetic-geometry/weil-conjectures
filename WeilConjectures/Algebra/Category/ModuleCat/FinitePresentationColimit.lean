@@ -114,7 +114,7 @@ theorem exists_lift_of_isColimit_of_finitePresentation (M : Type*) [AddCommGroup
   obtain ⟨y, rfl⟩ := hf x
   have := LinearMap.congr_fun hβ y
   simp only [LinearMap.coe_comp, Function.comp_apply] at this
-  simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+  simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
     LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.liftQ_apply, β']
   exact (ConcreteCategory.congr_hom (c.w h) (β y)).trans this
 

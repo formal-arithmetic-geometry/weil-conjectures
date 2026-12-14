@@ -36,17 +36,17 @@ open TopCat.Presheaf Opposite
 /-- Every open covering of an affine open `V` is refined by a standard covering
 `D(f₁), …, D(fₙ)` of `V` by finitely many basic opens. -/
 lemma exists_basicOpen_cover_of_isAffineOpen {V : X.Opens} (hV : IsAffineOpen V)
-    (W : V → X.Opens) (hW : ∀ x, x.1 ∈ W x) :
+    (W : V → X.Opens) (hW : ∀ x, x.val ∈ W x) :
     ∃ (n : ℕ) (f : Fin n → Γ(X, V)), ⨆ i, X.basicOpen (f i) = V ∧
       ∀ i, ∃ x, X.basicOpen (f i) ≤ W x := by
-  choose g hgW hxg using fun x : V ↦ hV.exists_basicOpen_le (V := W x) ⟨x.1, hW x⟩ x.2
+  choose g hgW hxg using fun x : V ↦ hV.exists_basicOpen_le (V := W x) ⟨x.val, hW x⟩ x.property
   obtain ⟨t, ht⟩ := hV.isCompact.elim_finite_subcover (fun x : V ↦ (X.basicOpen (g x) : Set X))
     (fun x ↦ (X.basicOpen (g x)).isOpen) (fun x hx ↦ Set.mem_iUnion.2 ⟨⟨x, hx⟩, hxg _⟩)
-  have hsup : ⨆ i, X.basicOpen (g (t.equivFin.symm i).1) = V := by
+  have hsup : ⨆ i, X.basicOpen (g (t.equivFin.symm i).val) = V := by
     refine le_antisymm (iSup_le fun i ↦ X.basicOpen_le _) fun x hx ↦ ?_
     obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.1 (ht hx)
     exact Opens.mem_iSup.2 ⟨t.equivFin ⟨y, hy⟩, by simpa using hxy⟩
-  exact ⟨t.card, fun i ↦ g (t.equivFin.symm i).1, hsup, fun i ↦ ⟨(t.equivFin.symm i).1, hgW _⟩⟩
+  exact ⟨t.card, fun i ↦ g (t.equivFin.symm i).val, hsup, fun i ↦ ⟨(t.equivFin.symm i).val, hgW _⟩⟩
 
 variable (X) in
 /-- The abelian sheaves on `X` whose Čech complexes on the standard coverings

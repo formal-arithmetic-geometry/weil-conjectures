@@ -478,9 +478,8 @@ private theorem leftUnshiftedTransition_square (W : Scheme.{u}) (r : ℤ) (n : �
 section LeftTransitionGenerators
 attribute [local implicit_reducible] integralOperationsTensorLevel integralOperationsRestrict
   SheafOfModules.restrictScalars PresheafOfModules.restrictScalars
-  PresheafOfModules.restrictScalarsObj Functor.map₂HomologicalComplex
-  integralCoefficientCommRingSheaf completedIntegralCommRingSheafUnrestricted
-  integralCoefficientSheaf ModuleCat.restrictScalars
+  PresheafOfModules.restrictScalarsObj integralCoefficientCommRingSheaf
+  completedIntegralCommRingSheafUnrestricted integralCoefficientSheaf ModuleCat.restrictScalars
 
 private theorem leftUnshiftedTransition_generator (W : Scheme.{u}) (r : ℤ) (n : ℕ)
     (P Q : CochainComplex (integralTowerModules l E W) ℤ) (p q : ℤ) (U : W.ProEtᵒᵖ)
@@ -573,9 +572,8 @@ attribute [local implicit_reducible] leftTowerIso
 section LeftTowerFormula
 attribute [local implicit_reducible] integralOperationsTensorLevel integralOperationsRestrict
   SheafOfModules.restrictScalars PresheafOfModules.restrictScalars
-  PresheafOfModules.restrictScalarsObj Functor.map₂HomologicalComplex
-  integralCoefficientCommRingSheaf completedIntegralCommRingSheafUnrestricted
-  integralCoefficientSheaf ModuleCat.restrictScalars
+  PresheafOfModules.restrictScalarsObj integralCoefficientCommRingSheaf
+  completedIntegralCommRingSheafUnrestricted integralCoefficientSheaf ModuleCat.restrictScalars
 
 private theorem leftTowerFormula (W : Scheme.{u}) (r : ℤ)
     (P Q : CochainComplex (integralTowerModules l E W) ℤ) :

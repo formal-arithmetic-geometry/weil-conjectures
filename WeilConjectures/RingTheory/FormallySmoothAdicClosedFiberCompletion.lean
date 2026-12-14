@@ -131,17 +131,16 @@ theorem formallySmoothAdic_closedFiber_completion
   let : Algebra (Ahat ⧸ maximalIdeal Ahat) Chat :=
     ((algebraMap (A ⧸ maximalIdeal A) Chat).comp eA.symm.toRingHom).toAlgebra
   let eF : (Bhat ⧸ Ihat) ≃ₐ[Ahat ⧸ maximalIdeal Ahat] Chat :=
-    { e with
-      commutes' := by
-        intro r
-        obtain ⟨r₀, rfl⟩ := eA.surjective r
-        obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective r₀
-        rw [heA]
-        change e (Ideal.Quotient.mk Ihat (ψ (cA a))) =
-          algebraMap (A ⧸ maximalIdeal A) Chat
-            (eA.symm (Ideal.Quotient.mk (maximalIdeal Ahat) (cA a)))
-        rw [← heA, RingEquiv.symm_apply_apply, hcomm', hec]
-        rfl }
+    .ofCommutes e <| by
+      intro r
+      obtain ⟨r₀, rfl⟩ := eA.surjective r
+      obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective r₀
+      rw [heA]
+      change e (Ideal.Quotient.mk Ihat (ψ (cA a))) =
+        algebraMap (A ⧸ maximalIdeal A) Chat
+          (eA.symm (Ideal.Quotient.mk (maximalIdeal Ahat) (cA a)))
+      rw [← heA, RingEquiv.symm_apply_apply, hcomm', hec]
+      rfl
   let m : Ideal (Bhat ⧸ Ihat) := (maximalIdeal Bhat).map (Ideal.Quotient.mk Ihat)
   have hmaps : m.map eF.toRingHom = n.map cC := by
     have hcompeq : (eF.toRingHom.comp (Ideal.Quotient.mk Ihat)).comp cB =

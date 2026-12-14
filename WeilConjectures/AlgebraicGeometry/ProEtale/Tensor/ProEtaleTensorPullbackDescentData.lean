@@ -103,7 +103,6 @@ import Mathlib.Algebra.Homology.DerivedCategory.Fractions
 set_option autoImplicit false
 set_option synthInstance.maxSize 2048
 set_option backward.defeqAttrib.useBackward true
-attribute [local implicit_reducible] CategoryTheory.Functor.map₂HomologicalComplex
 attribute [local irreducible] CategoryTheory.Functor.leftAdjoint
   CategoryTheory.presheafToSheaf
   CategoryTheory.tensorPullbackTotal CategoryTheory.tensorPullbackTotalComponent

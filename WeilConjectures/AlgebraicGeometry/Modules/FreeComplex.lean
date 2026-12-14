@@ -52,7 +52,7 @@ variable {Y : Scheme.{u}}
 /-- **The rank of a matrix of functions is lower semicontinuous.** At a point `g : Spec R ⟶ Y`
 with values in a field, the rank of a matrix `A` of global functions on `Y` is at least `ρ` if and
 only if the point lies in the non-vanishing locus `D(δ)` of some `ρ × ρ` minor `δ` of `A`. -/
-lemma le_rank_map_appTop_iff {m n : Type*} [Finite m] [Fintype n] {R : CommRingCat.{u}}
+lemma le_rank_map_appTop_iff {m n : Type*} [Finite m] [Finite n] {R : CommRingCat.{u}}
     (hR : IsField Γ(Spec R, ⊤)) (g : Spec R ⟶ Y) (x : Spec R) (A : Matrix m n Γ(Y, ⊤)) (ρ : ℕ) :
     ρ ≤ (A.map g.appTop).rank ↔
       ∃ (e₁ : Fin ρ → m) (e₂ : Fin ρ → n), g.base x ∈ Y.basicOpen (A.submatrix e₁ e₂).det := by
@@ -63,7 +63,7 @@ lemma le_rank_map_appTop_iff {m n : Type*} [Finite m] [Fintype n] {R : CommRingC
 /-- The rank of `Γ(g^* φ)` for a morphism `φ` of free modules of finite rank on `Y` and a point
 `g : Spec R ⟶ Y` is the rank of the matrix of `φ` at that point. -/
 lemma finrank_range_moduleSpecΓFunctor_map {R : CommRingCat.{u}} (g : Spec R ⟶ Y)
-    {M N : (Spec R).Modules} {I J : Type u} [Fintype I] [Finite J] [DecidableEq J]
+    {M N : (Spec R).Modules} {I J : Type u} [Finite I] [Finite J] [DecidableEq J]
     (eM : (Modules.pullback g).obj (free (R := Y.ringCatSheaf) I) ≅ M)
     (eN : (Modules.pullback g).obj (free (R := Y.ringCatSheaf) J) ≅ N) (ψ : M ⟶ N)
     (φ : free (R := Y.ringCatSheaf) I ⟶ free J)

@@ -324,19 +324,19 @@ private theorem rational_comp (l : ℕ) [Fact l.Prime]
     (BZ := (spRationalTwist Z l E).X) (BY := (spRationalTwist Y l E).X)
     (BX := (spRationalTwist X l E).X) (q Z) (q Y) (q X)
     (Functor.OplaxMonoidal.δ (upperStar Ab.{u + 1} g) _ _ ≫
-      (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.1) g ⊗ₘ
+      (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.val) g ⊗ₘ
         spIntegralComparison g l E))
     ((adicComparison l g).rational E)
     (Functor.OplaxMonoidal.δ (upperStar Ab.{u + 1} f) _ _ ≫
-      (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.1) f ⊗ₘ
+      (condensedPullbackHom (Profinite.continuousMapRingObj.{u} E.val) f ⊗ₘ
         spIntegralComparison f l E))
     ((adicComparison l f).rational E)
     ((adicComparison l g).rational_scalar E) ((adicComparison l f).rational_scalar E)
   simp only [Category.assoc] at h ⊢
   have ht := tensor_comp_eq f g
-    (condensedRingObj (Profinite.continuousMapRingObj.{u} E.1) Z) (spIntegralTwist Z l E).X
-    (condensedRingObj (Profinite.continuousMapRingObj.{u} E.1) Y) (spIntegralTwist Y l E).X
-    (condensedRingObj (Profinite.continuousMapRingObj.{u} E.1) X) (spIntegralTwist X l E).X
+    (condensedRingObj (Profinite.continuousMapRingObj.{u} E.val) Z) (spIntegralTwist Z l E).X
+    (condensedRingObj (Profinite.continuousMapRingObj.{u} E.val) Y) (spIntegralTwist Y l E).X
+    (condensedRingObj (Profinite.continuousMapRingObj.{u} E.val) X) (spIntegralTwist X l E).X
     (condensedPullbackHom _ g) (spIntegralComparison g l E)
     (condensedPullbackHom _ f) (spIntegralComparison f l E)
     (condensedPullbackHom _ (f ≫ g)) (spIntegralComparison (f ≫ g) l E)

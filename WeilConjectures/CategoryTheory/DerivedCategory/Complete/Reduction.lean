@@ -101,8 +101,10 @@ theorem isIso_smul_id_of_isZero_reductionModIdeal {ϖ : R} (hϖ : ϖ ∈ nonZero
   let e : (Ideal.quotPowFunctor (Ideal.span {ϖ})).obj (op 1) ≅
       ModuleCat.of R (R ⧸ Ideal.span {ϖ}) :=
     (Submodule.quotEquivOfEq _ _ (pow_one _)).toModuleIso
-  have h₃ : IsZero T.obj₃ :=
-    hK.of_iso (whiskerLeftIso K ((singleFunctor _ 0).mapIso
+  have h₃ : IsZero T.obj₃ := by
+    change IsZero (K ⊗ (singleFunctor _ 0).obj ((constantSheaf J (ModuleCat.{u + 1} R)).obj
+      ((Ideal.quotPowFunctor (Ideal.span {ϖ})).obj (op 1))))
+    exact hK.of_iso (whiskerLeftIso K ((singleFunctor _ 0).mapIso
       ((constantSheaf J (ModuleCat.{u + 1} R)).mapIso e)))
   have h₁ : IsIso T.mor₁ := (Triangle.isZero₃_iff_isIso₁ _ hT).1 h₃
   let S := (singleFunctor (Sheaf J (ModuleCat.{u + 1} R)) 0).obj

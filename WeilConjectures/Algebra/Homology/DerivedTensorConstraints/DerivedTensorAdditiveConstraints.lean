@@ -141,8 +141,7 @@ variable {C : Type u} [Category.{v} C] [EssentiallySmall.{r} C]
 local instance (I : Type) :
     HasColimitsOfShape (Discrete I) (PresheafOfModules.{r}
       ((sheafCompose J (forget₂ CommRingCat.{r} RingCat.{r})).obj R).obj) :=
-  PresheafOfModules.hasColimitsOfShape
-    ((sheafCompose J (forget₂ CommRingCat.{r} RingCat.{r})).obj R).obj (Discrete I)
+  inferInstance
 
 /-- The existing ordinary module-sheaf category. -/
 abbrev Modules := KFlatFixedTensor.Modules R
@@ -282,9 +281,6 @@ section
 end
 
 section
-
--- Expose the tensor aliases before comparing their total-complex object formulas.
-attribute [local implicit_reducible] CategoryTheory.Functor.map₂HomologicalComplex
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

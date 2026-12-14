@@ -41,7 +41,7 @@ noncomputable def sheafCocycleSection
       (yoneda.obj V ⋙ AddCommGrpCat.free) ⟶ K.X q) : (sheafSectionComplex J K V).X q :=
   (a.hom.app (op V)).hom
     (((toSheafify J (yoneda.obj V ⋙ AddCommGrpCat.free)).app (op V)).hom
-      (FreeAbelianGroup.of (𝟙 V)))
+      (FreeAddCommGroup.of (𝟙 V)))
 
 /-- A sheaf cocycle evaluates to a section cocycle. -/
 theorem sheafCocycleSection_closed
@@ -55,7 +55,7 @@ theorem sheafCocycleSection_closed
       (sheafCocycleSection J K q V a) = 0 := by
   have h := congrArg (fun f ↦ (f.hom.app (op V)).hom
     (((toSheafify J (yoneda.obj V ⋙ AddCommGrpCat.free)).app (op V)).hom
-      (FreeAbelianGroup.of (𝟙 V)))) ha
+      (FreeAddCommGroup.of (𝟙 V)))) ha
   exact h
 
 /-- A cycle in degree q belongs to the kernel used by the short-complex homology API. -/

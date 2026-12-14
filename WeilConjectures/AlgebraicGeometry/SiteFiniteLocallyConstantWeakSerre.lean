@@ -101,6 +101,7 @@ private theorem finiteModels_weakSerre {D : Type u} [SmallCategory D]
       | exact ⟨M, hM, (localCompare W M).mp hi⟩
       | exact ⟨M, hM, (localCompare W M).mpr hi⟩
   let E := G.asEquivalence.inverse
+  have : E.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint E
   have : E.Additive := Functor.additive_of_preserves_binary_products E
   have h (F : Sheaf T (ModuleCat.{u} B)) :
       finiteModels T B F ↔ SheafOfModules.IsFiniteTypeLocallyConstant T B (E.obj F) := by

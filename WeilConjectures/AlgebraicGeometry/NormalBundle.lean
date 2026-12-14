@@ -39,7 +39,7 @@ namespace Scheme.IdealSheafData
 
 variable {X : Scheme.{u}} (I : X.IdealSheafData)
 
-lemma algebraMap_mem_tIdeal (U : X.AffineZariskiSiteᵒᵖ) {a : Γ(X, U.unop.1)}
+lemma algebraMap_mem_tIdeal (U : X.AffineZariskiSiteᵒᵖ) {a : Γ(X, U.unop.val)}
     (ha : a ∈ I.siteIdeal U.unop) :
     algebraMap _ (I.siteIdeal U.unop).extendedReesAlgebra a ∈ I.tIdeal U := by
   refine Ideal.mem_span_singleton'.2

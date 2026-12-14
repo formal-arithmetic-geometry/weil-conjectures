@@ -90,10 +90,10 @@ variable (D) (l : I) {Y₀ : Scheme.{u}} (p : Y₀ ⟶ D.obj (op l))
 
 instance [IsDirectedOrder I] (l : I) : IsDirectedOrder (Set.Ici l) where
   directed i j := by
-    obtain ⟨k, hik, hjk⟩ := directed_of (· ≤ ·) i.1 j.1
-    exact ⟨⟨k, i.2.trans hik⟩, hik, hjk⟩
+    obtain ⟨k, hik, hjk⟩ := directed_of (· ≤ ·) i.val j.val
+    exact ⟨⟨k, i.property.trans hik⟩, hik, hjk⟩
 
-instance [IsDirectedOrder I] (l : I) : (Subtype.mono_coe (· ∈ Set.Ici l)).functor.Final := by
+instance [IsDirectedOrder I] (l : I) : (Subtype.val_monotone (· ∈ Set.Ici l)).functor.Final := by
   rw [Monotone.final_functor_iff]
   intro k
   obtain ⟨m, hlm, hkm⟩ := directed_of (· ≤ ·) l k
@@ -103,17 +103,18 @@ instance [IsDirectedOrder I] (l : I) : (Subtype.mono_coe (· ∈ Set.Ici l)).fun
 `p : Y₀ ⟶ Dₗ`, indexed by the stages above `l`. -/
 @[simps]
 noncomputable def baseChangeIciDiagram : (Set.Ici l)ᵒᵖ ⥤ Scheme.{u} where
-  obj i := pullback p (D.map (homOfLE i.unop.2).op)
+  obj i := pullback p (D.map (homOfLE i.unop.property).op)
   map {i j} f := pullback.map _ _ _ _ (𝟙 Y₀)
-    (D.map ((Subtype.mono_coe (· ∈ Set.Ici l)).functor.op.map f)) (𝟙 _)
+    (D.map ((Subtype.val_monotone (· ∈ Set.Ici l)).functor.op.map f)) (𝟙 _)
     (by simp) (by rw [Category.comp_id, ← D.map_comp]; rfl)
   map_id i := by apply pullback.hom_ext <;> simp
   map_comp f g := by apply pullback.hom_ext <;> simp
 
 lemma isPullback_baseChangeIciDiagram_map {i j : (Set.Ici l)ᵒᵖ} (f : i ⟶ j) :
-    IsPullback ((baseChangeIciDiagram D l p).map f) (pullback.snd p (D.map (homOfLE i.unop.2).op))
-      (pullback.snd p (D.map (homOfLE j.unop.2).op))
-      (D.map ((Subtype.mono_coe (· ∈ Set.Ici l)).functor.op.map f)) :=
+    IsPullback ((baseChangeIciDiagram D l p).map f) (pullback.snd p (D.map (homOfLE
+        i.unop.property).op))
+      (pullback.snd p (D.map (homOfLE j.unop.property).op))
+      (D.map ((Subtype.val_monotone (· ∈ Set.Ici l)).functor.op.map f)) :=
   isPullback_pullback_map _ _ _ _ (by rw [← D.map_comp]; rfl)
 
 instance [∀ {i j : Iᵒᵖ} (f : i ⟶ j), IsAffineHom (D.map f)] {i j : (Set.Ici l)ᵒᵖ}
@@ -123,20 +124,20 @@ instance [∀ {i j : Iᵒᵖ} (f : i ⟶ j), IsAffineHom (D.map f)] {i j : (Set.
 
 instance [∀ {i j : Iᵒᵖ} (f : i ⟶ j), IsAffineHom (D.map f)] [CompactSpace Y₀]
     (i : (Set.Ici l)ᵒᵖ) : CompactSpace ((baseChangeIciDiagram D l p).obj i) :=
-  have : IsAffineHom (pullback.fst p (D.map (homOfLE i.unop.2).op)) :=
+  have : IsAffineHom (pullback.fst p (D.map (homOfLE i.unop.property).op)) :=
     MorphismProperty.pullback_fst _ _ inferInstance
-  QuasiCompact.compactSpace_of_compactSpace (pullback.fst p (D.map (homOfLE i.unop.2).op))
+  QuasiCompact.compactSpace_of_compactSpace (pullback.fst p (D.map (homOfLE i.unop.property).op))
 
 instance [∀ {i j : Iᵒᵖ} (f : i ⟶ j), IsAffineHom (D.map f)] [QuasiSeparatedSpace Y₀]
     (i : (Set.Ici l)ᵒᵖ) : QuasiSeparatedSpace ((baseChangeIciDiagram D l p).obj i) :=
-  have : IsAffineHom (pullback.fst p (D.map (homOfLE i.unop.2).op)) :=
+  have : IsAffineHom (pullback.fst p (D.map (homOfLE i.unop.property).op)) :=
     MorphismProperty.pullback_fst _ _ inferInstance
-  quasiSeparatedSpace_of_quasiSeparated (pullback.fst p (D.map (homOfLE i.unop.2).op))
+  quasiSeparatedSpace_of_quasiSeparated (pullback.fst p (D.map (homOfLE i.unop.property).op))
 
 /-- (Implementation) The projection from the base changed system to the system `{Dᵢ}_{i ≥ l}`. -/
 @[simps]
 noncomputable def baseChangeIciDiagramπ :
-    baseChangeIciDiagram D l p ⟶ (Subtype.mono_coe (· ∈ Set.Ici l)).functor.op ⋙ D where
+    baseChangeIciDiagram D l p ⟶ (Subtype.val_monotone (· ∈ Set.Ici l)).functor.op ⋙ D where
   app i := pullback.snd _ _
   naturality i j f := by simp
 
@@ -148,7 +149,7 @@ cartesian square `h : Y ⟶ Y₀`, `b : Y ⟶ lim Dᵢ`, `p : Y₀ ⟶ Dₗ`. -/
 noncomputable def baseChangeIciCone (H : IsPullback h b p (c.π.app (op l))) :
     Cone (baseChangeIciDiagram D l p) where
   pt := Y
-  π.app i := pullback.lift h (b ≫ c.π.app (op i.unop.1)) (by
+  π.app i := pullback.lift h (b ≫ c.π.app (op i.unop.val)) (by
     rw [Category.assoc, c.w, H.w])
   π.naturality i j f := by
     apply pullback.hom_ext
@@ -159,8 +160,9 @@ noncomputable def baseChangeIciCone (H : IsPullback h b p (c.π.app (op l))) :
 
 lemma isPullback_baseChangeIciCone (H : IsPullback h b p (c.π.app (op l)))
     (i : (Set.Ici l)ᵒᵖ) :
-    IsPullback ((baseChangeIciCone H).π.app i) b (pullback.snd p (D.map (homOfLE i.unop.2).op))
-      (c.π.app (op i.unop.1)) := by
+    IsPullback ((baseChangeIciCone H).π.app i) b (pullback.snd p (D.map (homOfLE
+        i.unop.property).op))
+      (c.π.app (op i.unop.val)) := by
   refine IsPullback.of_right ?_ (pullback.lift_snd _ _ _) (IsPullback.of_hasPullback _ _)
   rw [baseChangeIciCone_π_app, pullback.lift_fst, c.w]
   exact H
@@ -172,7 +174,7 @@ noncomputable def isLimitBaseChangeIciCone [IsDirectedOrder I] (hc : IsLimit c)
     (H : IsPullback h b p (c.π.app (op l))) : IsLimit (baseChangeIciCone H) :=
   have : IsConnected (Set.Ici l)ᵒᵖ := IsCofiltered.isConnected _
   isLimitOfIsPullbackOfIsConnected (baseChangeIciDiagramπ D l p) _
-    (c.whisker (Subtype.mono_coe (· ∈ Set.Ici l)).functor.op)
+    (c.whisker (Subtype.val_monotone (· ∈ Set.Ici l)).functor.op)
     { hom := b
       w i := by simp [baseChangeIciCone] }
     (isPullback_baseChangeIciCone H)
@@ -218,21 +220,21 @@ instance {i j : {A : Subalgebra k Γ(S, ⊤) // A.FG}ᵒᵖ} (f : i ⟶ j) :
 
 instance (i : {A : Subalgebra k Γ(S, ⊤) // A.FG}ᵒᵖ) :
     CompactSpace ((fgSubalgebraSpecDiagram k S).obj i) :=
-  inferInstanceAs (CompactSpace (Spec (.of i.unop.1)))
+  inferInstanceAs (CompactSpace (Spec (.of i.unop.val)))
 
 instance (i : {A : Subalgebra k Γ(S, ⊤) // A.FG}ᵒᵖ) :
     QuasiSeparatedSpace ((fgSubalgebraSpecDiagram k S).obj i) :=
-  inferInstanceAs (QuasiSeparatedSpace (Spec (.of i.unop.1)))
+  inferInstanceAs (QuasiSeparatedSpace (Spec (.of i.unop.val)))
 
 /-- The structure morphism of the spectrum of a finitely generated `k`-subalgebra of `Γ(S, ⊤)`
 to `Spec k`. -/
 noncomputable def fgSubalgebraSpecToSpec (i : {A : Subalgebra k Γ(S, ⊤) // A.FG}ᵒᵖ) :
     (fgSubalgebraSpecDiagram k S).obj i ⟶ Spec (.of k) :=
-  Spec.map (CommRingCat.ofHom (algebraMap k i.unop.1))
+  Spec.map (CommRingCat.ofHom (algebraMap k i.unop.val))
 
 instance (i : {A : Subalgebra k Γ(S, ⊤) // A.FG}ᵒᵖ) :
     LocallyOfFiniteType (fgSubalgebraSpecToSpec k S i) := by
-  have : Algebra.FiniteType k i.unop.1 := (Subalgebra.fg_iff_finiteType _).mp i.unop.2
+  have : Algebra.FiniteType k i.unop.val := (Subalgebra.fg_iff_finiteType _).mp i.unop.property
   exact HasRingHomProperty.Spec_iff.mpr (RingHom.finiteType_algebraMap.mpr inferInstance)
 
 instance (i : {A : Subalgebra k Γ(S, ⊤) // A.FG}ᵒᵖ) :
@@ -273,22 +275,22 @@ lemma exists_topologicalKrullDim_pullback_le_of_isProper_of_isNoetherian {k : Ty
     ∃ d : ℕ, ∀ (Ω : Type u) [Field Ω] (s : Spec (.of Ω) ⟶ S),
       topologicalKrullDim (pullback b s : Scheme.{u}) ≤ (d : WithBot ℕ∞) := by
   have hU (U : S.affineOpens) : ∃ d : ℕ, ∀ (Ω : Type u) [Field Ω] (s : Spec (.of Ω) ⟶ U),
-      topologicalKrullDim (pullback (b ∣_ U.1) s : Scheme.{u}) ≤ (d : WithBot ℕ∞) := by
-    have : IsAffine U.1 := U.2
-    exact exists_topologicalKrullDim_pullback_le_of_isProper_of_isAffine (U.1.ι ≫ aS) (b ∣_ U.1)
+      topologicalKrullDim (pullback (b ∣_ U.val) s : Scheme.{u}) ≤ (d : WithBot ℕ∞) := by
+    have : IsAffine U.val := U.property
+    exact exists_topologicalKrullDim_pullback_le_of_isProper_of_isAffine (U.val.ι ≫ aS) (b ∣_ U.val)
   choose d hd using hU
-  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun U : S.affineOpens ↦ (U.1 : Set S))
-    (fun U ↦ U.1.isOpen) (by
+  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun U : S.affineOpens ↦ (U.val : Set S))
+    (fun U ↦ U.val.isOpen) (by
       rw [← TopologicalSpace.Opens.coe_iSup, iSup_affineOpens_eq_top,
         TopologicalSpace.Opens.coe_top])
   refine ⟨t.sup d, fun Ω _ s ↦ ?_⟩
   obtain ⟨U, hUt, hU⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ (s.base default)))
-  have hs : Set.range s.base ⊆ Set.range U.1.ι.base := by
+  have hs : Set.range s.base ⊆ Set.range U.val.ι.base := by
     rintro _ ⟨x, rfl⟩
     rw [Subsingleton.elim x default, Scheme.Opens.range_ι]
     exact hU
-  rw [← IsOpenImmersion.lift_fac U.1.ι s hs,
-    ← topologicalKrullDim_pullback_eq_of_isPullback (isPullback_morphismRestrict b U.1).flip]
+  rw [← IsOpenImmersion.lift_fac U.val.ι s hs,
+    ← topologicalKrullDim_pullback_eq_of_isPullback (isPullback_morphismRestrict b U.val).flip]
   exact (hd U Ω _).trans (by exact_mod_cast Finset.le_sup hUt)
 
 end AlgebraicGeometry

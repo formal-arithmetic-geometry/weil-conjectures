@@ -71,7 +71,7 @@ theorem exists_isRegular_isClosedImmersion_of_perfectField {k : Type u} [Field k
   have : IsImmersion (c ≫ V.ι) := hc ▸ inferInstance
   have : IsImmersion c := IsImmersion.of_comp c V.ι
   have : Surjective c := ⟨fun v ↦ by
-    obtain ⟨x, hx⟩ := v.2
+    obtain ⟨x, hx⟩ := v.property
     refine ⟨x, V.ι.isOpenEmbedding.injective ?_⟩
     rw [← Scheme.Hom.comp_apply, hc]
     exact hx⟩

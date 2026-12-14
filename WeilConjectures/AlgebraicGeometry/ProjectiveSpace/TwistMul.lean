@@ -72,7 +72,7 @@ lemma twist_presheaf_map_twistPowSection {s : Set n} {i : n} (hi : i ∈ s) (m :
   have h0 := indicator_one_nonneg s
   refine mk_eq_mk_of_monomialToNat (single_natCast_nonneg i m.toNat)
     (single_natCast_nonneg i (-m).toNat)
-    (add_nsmul_indicator_nonneg (singleExponent (s := s) (m := m) hi).2.2
+    (add_nsmul_indicator_nonneg (singleExponent (s := s) (m := m) hi).property.2
       (neg_le_negExponentSum _)) (nsmul_nonneg h0 _) (monomialToNat_single i _).symm
     (monomialToNat_single i _).symm rfl rfl ?_
   ext j
@@ -86,8 +86,8 @@ variable (a b) in
 `D₊(∏_{i ∈ s} Xᵢ)`. -/
 def addExponent (e : laurentExponents s a) (e' : laurentExponents s b) :
     laurentExponents s (a + b) :=
-  ⟨e.1 + e'.1, by simp [Finset.sum_add_distrib, e.2.1, e'.2.1],
-    fun i hi ↦ add_nonneg (e.2.2 i hi) (e'.2.2 i hi)⟩
+  ⟨e.val + e'.val, by simp [Finset.sum_add_distrib, e.property.1, e'.property.1],
+    fun i hi ↦ add_nonneg (e.property.2 i hi) (e'.property.2 i hi)⟩
 
 /-- `(xᵉ / xᵢᵃ) (xᵉ' / xᵢᵇ) = x^{e + e'} / xᵢ^{a + b}`. -/
 lemma awayMonomial_shiftExponent_mul {i : n} (hi : i ∈ s) (e : laurentExponents s a)

@@ -37,7 +37,7 @@ theorem coherent_iterated_slice_relations (X : RingedSpace.{u})
   let E := SheafOfModules.pushforwardPushforwardEquivalence.{u}
     (Over.iteratedSliceEquiv V) (S := (R.over U).over V) (R := R.over V.left)
     (𝟙 _) (𝟙 _)
-    (by ext : 2; exact R.1.map_id _) (by ext : 2; exact R.1.map_id _)
+    (by ext : 2; exact R.obj.map_id _) (by ext : 2; exact R.obj.map_id _)
   let T := E.functor
   have : T.IsEquivalence := E.isEquivalence_functor
   let eG : T.obj (G.over V.left) ≅ (G.over U).over V := Iso.refl _

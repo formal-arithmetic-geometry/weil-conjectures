@@ -599,7 +599,7 @@ theorem Scheme.Hom.degree_pos_of_isAmple [IsAlgClosed K] (f : X ⟶ Spec (.of K)
         (h _ (Finset.mem_univ _)).not_gt ((hdeg _).2 h1))
     have hd : DiscreteTopology (U (ConnectedComponents.mk x)) :=
       IsLocallyArtinian.discreteTopology (X := (U (ConnectedComponents.mk x)).toScheme)
-    have := (U (ConnectedComponents.mk x)).isOpen.isOpenMap_subtype_val _
+    have := (U (ConnectedComponents.mk x)).isOpen.isOpenMap_subtypeVal _
       (@isOpen_discrete _ _ hd {(⟨x, rfl⟩ : U (ConnectedComponents.mk x))})
     convert this using 1
     ext y

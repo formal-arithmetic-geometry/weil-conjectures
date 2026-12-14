@@ -105,7 +105,7 @@ omit [IsSeparated X.hom] in
 private lemma integral_qbar_biduality_braided
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
     (K M : BoundedConstructible
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X.left)) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X.left)) :
     let T := boundedConstructibleExtendScalars X.left ℓ E ⋙
       constructibleToPadicAlgCl X.left ℓ E
     Functor.LaxMonoidal.μ T K M ≫ T.map (β_ K M).hom =
@@ -122,7 +122,7 @@ private lemma integral_qbar_biduality_braided
 private lemma integral_qbar_biduality_comparison_bounded
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
     (L W : BoundedConstructible
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X.left))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X.left))
     (W' : BoundedConstructible (condensedRingObj (Profinite.padicAlgClRingObj ℓ) X.left))
     (w : (boundedConstructibleExtendScalars X.left ℓ E ⋙
       constructibleToPadicAlgCl X.left ℓ E).obj W ≅ W') :
@@ -138,7 +138,7 @@ private lemma integral_qbar_biduality_comparison_bounded
     intro K M
     exact integral_qbar_biduality_braided ℓ E K M
   have hβ (K : BoundedConstructible
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X.left)) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X.left)) :
       IsIso (dualComparison T w.hom K) := by
     have := isIso_ihomComparison_boundedConstructibleIntegersToPadicAlgCl ℓ E K
     unfold dualComparison
@@ -152,20 +152,20 @@ theorem integral_qbar_biduality_comparison
     [IsIso S.hom] (a : X ⟶ S)
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
     (L : BoundedConstructible
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X.left)) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X.left)) :
     let F := (Mod.extendScalars (padicIntegersToPadicSubfield X.left ℓ E)).leftDerivedFunctor ⋙
       derivedExtendScalarsToPadicAlgCl X.left ℓ E
-    let W := ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 a).obj (𝟙_ _)).obj
+    let W := ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val a).obj (𝟙_ _)).obj
     let W' := ((boundedConstructibleUpperShriek ℓ a).obj (𝟙_ _)).obj
     ∃ c : F.obj ((ihom ((ihom L.obj).obj W)).obj W) ≅
         (ihom ((ihom (F.obj L.obj)).obj W')).obj W',
       toIhomIhom W' (F.obj L.obj) = F.map (toIhomIhom W L.obj) ≫ c.hom := by
   let := ObjectProperty.fullBraidedSubcategory
-    (boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X.left))
+    (boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X.left))
   let := boundedConstructibleBraiding (ℓ := ℓ) X
   let T := boundedConstructibleExtendScalars X.left ℓ E ⋙
     constructibleToPadicAlgCl X.left ℓ E
-  let W := (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 a).obj (𝟙_ _)
+  let W := (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val a).obj (𝟙_ _)
   let W' := (boundedConstructibleUpperShriek ℓ a).obj (𝟙_ _)
   -- Identify the dualizing objects using the exceptional-pullback comparisons.
   let w : T.obj W ≅ W' := by

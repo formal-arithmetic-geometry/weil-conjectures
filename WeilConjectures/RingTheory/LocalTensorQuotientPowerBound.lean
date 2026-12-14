@@ -45,37 +45,37 @@ theorem local_tensor_quotient_power_bound
     let A := Localization.AtPrime p
     let m := IsLocalRing.maximalIdeal A
     ∃ c : ℕ, 1 ≤ c ∧ ∀ q : p.primesOver S,
-      (IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) ^ c ≤
-        m.map (Localization.localRingHom p q.1 (algebraMap R S)
-          (Ideal.LiesOver.over (P := q.1) (p := p))) := by
+      (IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) ^ c ≤
+        m.map (Localization.localRingHom p q.val (algebraMap R S)
+          (Ideal.LiesOver.over (P := q.val) (p := p))) := by
   classical
   dsimp
   let : Fintype (p.primesOver S) :=
     (Algebra.QuasiFinite.finite_primesOver p).fintype
   have hpoint : ∀ q : p.primesOver S, ∃ c : ℕ, 1 ≤ c ∧
-      (IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) ^ c ≤
+      (IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) ^ c ≤
         (IsLocalRing.maximalIdeal (Localization.AtPrime p)).map
-          (Localization.localRingHom p q.1 (algebraMap R S)
-            (Ideal.LiesOver.over (P := q.1) (p := p))) := by
+          (Localization.localRingHom p q.val (algebraMap R S)
+            (Ideal.LiesOver.over (P := q.val) (p := p))) := by
     intro q
-    let T := Localization.AtPrime q.1
-    let f := Localization.localRingHom p q.1 (algebraMap R S)
-      (Ideal.LiesOver.over (P := q.1) (p := p))
+    let T := Localization.AtPrime q.val
+    let f := Localization.localRingHom p q.val (algebraMap R S)
+      (Ideal.LiesOver.over (P := q.val) (p := p))
     have hcomp : f.comp (algebraMap R (Localization.AtPrime p)) =
         (algebraMap S T).comp (algebraMap R S) := by
       ext x
-      exact Localization.localRingHom_to_map p q.1 (algebraMap R S)
-        (Ideal.LiesOver.over (P := q.1) (p := p)) x
+      exact Localization.localRingHom_to_map p q.val (algebraMap R S)
+        (Ideal.LiesOver.over (P := q.val) (p := p)) x
     have hmap : (IsLocalRing.maximalIdeal (Localization.AtPrime p)).map f =
         (p.map (algebraMap R S)).map (algebraMap S T) := by
       rw [← Localization.AtPrime.map_eq_maximalIdeal, Ideal.map_map, hcomp, Ideal.map_map]
-    have hmin : q.1 ∈ (p.map (algebraMap R S)).minimalPrimes := by
-      simpa only [← Ideal.over_def q.1 p] using
-        (Ideal.IsIntegral.mem_minimalPrimes_map_under (R := R) q.1)
+    have hmin : q.val ∈ (p.map (algebraMap R S)).minimalPrimes := by
+      simpa only [← Ideal.over_def q.val p] using
+        (Ideal.IsIntegral.mem_minimalPrimes_map_under (R := R) q.val)
     have hrad : ((p.map (algebraMap R S)).map (algebraMap S T)).radical =
         IsLocalRing.maximalIdeal T := by
-      rw [IsLocalization.AtPrime.radical_map_of_mem_minimalPrimes (A := T) q.1 _ hmin,
-        IsLocalization.AtPrime.map_eq_maximalIdeal q.1 T]
+      rw [IsLocalization.AtPrime.radical_map_of_mem_minimalPrimes (A := T) q.val _ hmin,
+        IsLocalization.AtPrime.map_eq_maximalIdeal q.val T]
     let : IsNoetherianRing S := IsNoetherianRing.of_finite R S
     have hfg : (IsLocalRing.maximalIdeal T).FG := Ideal.fg_of_isNoetherianRing _
     obtain ⟨n, hn⟩ := Ideal.exists_pow_le_of_le_radical_of_fg

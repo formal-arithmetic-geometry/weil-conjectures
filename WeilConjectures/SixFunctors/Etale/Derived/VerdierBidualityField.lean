@@ -128,7 +128,7 @@ theorem isIso_verdierDualDoubleDual_app_of_forall_isAffine {k : Type u} [Field k
   · obtain ⟨U, hU, hxU, -⟩ := (TopologicalSpace.Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens)
       (show x ∈ (⊤ : X.Opens) from trivial)
     exact ⟨⟨U, hU⟩, ⟨x, hxU⟩, rfl⟩
-  have : IsAffine (U : X.Opens) := U.2
+  have : IsAffine (U : X.Opens) := U.property
   rw [← isIso_verdierDualDoubleDual_app_leftDerivedUpperStar_iff Λ aX]
   exact haff _ (constructibleFiniteTor_leftDerivedUpperStar _ _ hK)
 

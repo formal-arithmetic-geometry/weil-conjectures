@@ -41,11 +41,11 @@ theorem locallyConstantMapsPresheaf_isSheaf (X : TopCat.{w}) (R : Type z) :
   intro t ht
   apply LocallyConstant.ext
   intro x
-  obtain ⟨i, hxi⟩ := Opens.mem_iSup.mp x.2
+  obtain ⟨i, hxi⟩ := Opens.mem_iSup.mp x.property
   have hst := congrArg (fun q : LocallyConstant {x : X // x ∈ U i} R =>
-    q.toFun ⟨x.1, hxi⟩) (ht i)
+    q.toFun ⟨x.val, hxi⟩) (ht i)
   have hss := congrArg (fun q : LocallyConstant {x : X // x ∈ U i} R =>
-    q.toFun ⟨x.1, hxi⟩) (hs i)
+    q.toFun ⟨x.val, hxi⟩) (hs i)
   exact (hst.trans hss.symm)
 
 end TopCat

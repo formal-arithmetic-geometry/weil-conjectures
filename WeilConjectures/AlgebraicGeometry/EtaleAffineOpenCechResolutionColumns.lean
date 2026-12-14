@@ -30,12 +30,12 @@ namespace AlgebraicGeometry.Scheme
 
 private theorem cechEvaluation_preservesHomology (X : Scheme.{u})
     {ι : Type u} (U : ι → X.Opens) (n : ℕ) :
-    (cechComplexFunctor (A := AddCommGrpCat.{u + 1}) U ⋙
+    (cechComplexFunctor.{u} (A := AddCommGrpCat.{u + 1}) U ⋙
       HomologicalComplex.eval _ (.up ℕ) n).PreservesHomology := by
   let V := (Limits.FormalCoproduct.mk _ U).cech.obj (op (SimplexCategory.mk n))
   let T : Discrete V.I ⥤ X.Opensᵒᵖ :=
     Discrete.functor (fun t ↦ op (V.obj t))
-  let F := cechComplexFunctor (A := AddCommGrpCat.{u + 1}) U ⋙
+  let F := cechComplexFunctor.{u} (A := AddCommGrpCat.{u + 1}) U ⋙
     HomologicalComplex.eval _ (.up ℕ) n
   let L := (Functor.whiskeringLeft _ _ AddCommGrpCat.{u + 1}).obj T ⋙ lim
   let e : F ≅ L := NatIso.ofComponents (fun P ↦ Pi.isoLimit (T ⋙ P)) (by
@@ -63,11 +63,11 @@ private theorem cechResolution_columnIso (X : Scheme.{u})
         (HomologicalComplex₂.flip
           (((cechComplexFunctor U).mapHomologicalComplex (.up ℕ)).obj K)) ≅
         (cechComplexFunctor U).obj (K.homology q)) := by
-  have : ∀ n, (cechComplexFunctor (A := AddCommGrpCat.{u + 1}) U ⋙
+  have : ∀ n, (cechComplexFunctor.{u} (A := AddCommGrpCat.{u + 1}) U ⋙
       HomologicalComplex.eval _ (.up ℕ) n).PreservesHomology :=
     fun n ↦ cechEvaluation_preservesHomology X U n
   let S := K.sc q
-  let F (n : ℕ) := cechComplexFunctor (A := AddCommGrpCat.{u + 1}) U ⋙
+  let F (n : ℕ) := cechComplexFunctor.{u} (A := AddCommGrpCat.{u + 1}) U ⋙
     HomologicalComplex.eval _ (.up ℕ) n
   refine ⟨HomologicalComplex.Hom.isoOfComponents (fun n ↦ S.mapHomologyIso (F n)) ?_⟩
   intro a b hab

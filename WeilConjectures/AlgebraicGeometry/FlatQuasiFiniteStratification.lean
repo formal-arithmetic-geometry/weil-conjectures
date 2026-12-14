@@ -176,7 +176,7 @@ theorem exists_closed_stratification_of_flat_quasiFinite
           exact Set.subset_iUnion_of_subset U (Set.subset_iUnion_of_subset hU Set.Subset.rfl)
         have hcompact (U : S.affineOpens) (hU : U ∈ A) :
             IsCompact ({s : S | n + 1 ≤ δ s} ∩ (U : Set S)) :=
-          isCompact_successor_degree_locus_inter_affine f hf n U.1 U.2
+          isCompact_successor_degree_locus_inter_affine f hf n U.val U.property
             (hclosed n) (hfree · · n) (fun s hs ↦ (hsub U hU hs).1)
         have heq : {s : S | n + 1 ≤ δ s} ∩ (W : Set S) =
             ⋃ U ∈ A, {s : S | n + 1 ≤ δ s} ∩ (U : Set S) := by

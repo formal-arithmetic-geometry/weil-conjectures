@@ -44,7 +44,6 @@ universe u a b v w
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Scheme CategoryTheory.Limits
 open scoped MonoidalCategory
 namespace WeilConjectures
-attribute [local implicit_reducible] Functor.map₂HomologicalComplex
 attribute [local instance 4000] HomologicalComplex.monoidalCategoryStruct
   HomologicalComplex.monoidalCategory
 attribute [local instance] SheafOfModules.monoidalCategory SheafOfModules.symmetricCategory

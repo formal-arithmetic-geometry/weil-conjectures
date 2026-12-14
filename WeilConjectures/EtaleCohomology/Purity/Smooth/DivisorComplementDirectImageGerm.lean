@@ -119,7 +119,7 @@ theorem exists_isRegularImmersion_zeroLocusSubschemeι_of_germ {k : Type u} [Fie
         (W.mem_ι_image_iff (V := ⟨_, hB.isOpen_compl⟩)).mp (by simp)
       exact h' ⟨g z, h, hg⟩
     have hreg := Scheme.Hom.isRegularLocalRing_stalk_of_mem_smoothLocus _ hgS
-    have hp := hX₁ (i₁ z).2
+    have hp := hX₁ (i₁ z).property
     rw [W.isRegularLocalRing_stalk_zeroLocusSubscheme_iff hWV t (g z) hp
       (by rw [hg, Scheme.homOfLE_apply])] at hreg
     exact (X₁.isRegularLocalRing_stalk_zeroLocusSubscheme_iff hX₁ t z hp rfl).mpr hreg

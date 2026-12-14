@@ -71,13 +71,13 @@ theorem free_complex_maps_to_resolution {R : Type*} [CommRing R] {M N : Type*}
     rw [← LinearMap.comp_assoc, hα₀, LinearMap.comp_assoc, hπ, LinearMap.comp_zero])
   have step (i : ℕ) (p : {p : (F i →ₗ[R] N' i) × (F (i + 1) →ₗ[R] N' (i + 1)) //
       ϑ i ∘ₗ p.2 = p.1 ∘ₗ δ i}) :
-      ∃ c : F (i + 2) →ₗ[R] N' (i + 2), ϑ (i + 1) ∘ₗ c = p.1.2 ∘ₗ δ (i + 1) :=
+      ∃ c : F (i + 2) →ₗ[R] N' (i + 2), ϑ (i + 1) ∘ₗ c = p.val.2 ∘ₗ δ (i + 1) :=
     Projective.exists_comp_eq_of_range_eq_ker (hϑ i) _ (by
-      rw [← LinearMap.comp_assoc, p.2, LinearMap.comp_assoc, hδ, LinearMap.comp_zero])
+      rw [← LinearMap.comp_assoc, p.property, LinearMap.comp_assoc, hδ, LinearMap.comp_zero])
   choose c hc using step
   let stage : (i : ℕ) → {p : (F i →ₗ[R] N' i) × (F (i + 1) →ₗ[R] N' (i + 1)) //
       ϑ i ∘ₗ p.2 = p.1 ∘ₗ δ i} := fun i =>
-    Nat.rec ⟨(α₀, α₁), hα₁⟩ (fun i p => ⟨(p.1.2, c i p), hc i p⟩) i
-  exact ⟨fun i => (stage i).1.1, hα₀, fun i => (stage i).2⟩
+    Nat.rec ⟨(α₀, α₁), hα₁⟩ (fun i p => ⟨(p.val.2, c i p), hc i p⟩) i
+  exact ⟨fun i => (stage i).val.1, hα₀, fun i => (stage i).property⟩
 
 end Module

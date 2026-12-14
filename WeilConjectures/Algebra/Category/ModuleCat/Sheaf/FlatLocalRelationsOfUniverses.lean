@@ -63,7 +63,7 @@ theorem exists_relations_with_coefficients {n : ℕ} (m : Fin n → M) (g : Fin 
   -- a spanning family of `Q`: the `gₖ` followed by the generators of `Q`
   let p := S.card
   let gen : Fin p → Q := fun l ↦ ⟨(S.equivFin.symm l : N), by
-    rw [← hS]; exact subset_span (S.equivFin.symm l).2⟩
+    rw [← hS]; exact subset_span (S.equivFin.symm l).property⟩
   let gg : Fin n ⊕ Fin p → Q := Sum.elim (fun k ↦ inclusion hPQ ⟨g k, subset_span ⟨k, rfl⟩⟩) gen
   let mm : Fin n ⊕ Fin p → M := Sum.elim m 0
   have hspan : span R (Set.range gg) = ⊤ := by

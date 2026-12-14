@@ -61,7 +61,7 @@ lemma surjective_app_upperStar_map_of_surjective (w : W ⟶ X) [hw : Etale w]
       (op (Etale.mk (𝟙 W)))) := by
   let e := Etale.upperStarIsoLocalizationRestriction AddCommGrpCat.{u + 1} w hw
   let O := (MorphismProperty.Over.map ⊤ hw).obj (Etale.mk (𝟙 W))
-  let i : O ≅ Etale.mk w := MorphismProperty.Over.isoMk (Iso.refl W) (by simp [O])
+  let i : O ≅ Etale.mk w := MorphismProperty.Over.isoMk (Iso.refl W) (Category.id_comp _)
   -- `φ` is surjective on sections over `O`
   have hO : Function.Surjective (φ.hom.app (op O)) := by
     intro y

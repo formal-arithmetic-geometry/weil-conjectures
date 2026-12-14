@@ -86,7 +86,7 @@ theorem exists_stalk_directSum_linearEquiv
     rw [← Category.assoc]
     have hh : (PreservesCoproduct.iso T F).hom = inv (sigmaComparison T F) := by
       apply (cancel_mono (sigmaComparison T F)).1
-      simp only [← PreservesCoproduct.inv_hom, Iso.hom_inv_id, IsIso.inv_hom_id]
+      simp only [← PreservesCoproduct.iso_inv, Iso.hom_inv_id, IsIso.inv_hom_id]
     rw [hh, map_ι_comp_inv_sigmaComparison, ModuleCat.ι_coprodIsoDirectSum_hom]
   have hg : (T.map (Sigma.ι F i)).hom (germ (F i).val.presheaf U x hx s) =
       germ (∐ F).val.presheaf U x hx ((Sigma.ι F i).val.app (op U) s) := by

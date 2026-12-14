@@ -50,16 +50,16 @@ private theorem tensor_coherent {X : Scheme.{u}} [IsLocallyNoetherian X]
     (isCoherent_iff_isQuasicoherent_and_isFiniteType X N).mp hN |>.1
   have hq : (M ⊗ N).IsQuasicoherent :=
     (quasiCoherent_tensor_product_affine_sections M N).1
-  have hf (U : X.affineOpens) : Module.Finite Γ(X, U.1) Γ(M ⊗ N, U.1) := by
-    have : Module.Finite Γ(X, U.1) Γ(M, U.1) :=
-      coherent_affine_sections_finite X M hM U.1 U.2
-    have : Module.Finite Γ(X, U.1) Γ(N, U.1) :=
-      coherent_affine_sections_finite X N hN U.1 U.2
-    exact Module.Finite.of_surjective (tensorSectionsMap M N U.1)
-      ((quasiCoherent_tensor_product_affine_sections M N).2 U.1 U.2).2
+  have hf (U : X.affineOpens) : Module.Finite Γ(X, U.val) Γ(M ⊗ N, U.val) := by
+    have : Module.Finite Γ(X, U.val) Γ(M, U.val) :=
+      coherent_affine_sections_finite X M hM U.val U.property
+    have : Module.Finite Γ(X, U.val) Γ(N, U.val) :=
+      coherent_affine_sections_finite X N hN U.val U.property
+    exact Module.Finite.of_surjective (tensorSectionsMap M N U.val)
+      ((quasiCoherent_tensor_product_affine_sections M N).2 U.val U.property).2
   exact (isCoherent_iff_isQuasicoherent_and_isFiniteType X (M ⊗ N)).mpr
     ⟨hq, (((quasicoherent_finite_type_affine.{u, u} X).2 (M ⊗ N) hq).2.1
-      X.affineOpens (fun U ↦ U.1) (iSup_affineOpens_eq_top X) (fun U ↦ U.2) hf).1⟩
+      X.affineOpens (fun U ↦ U.val) (iSup_affineOpens_eq_top X) (fun U ↦ U.property) hf).1⟩
 
 private theorem tensor_annihilated {X : Scheme.{u}} (J : X.IdealSheafData)
     (M N : X.Modules) [M.IsQuasicoherent] [N.IsQuasicoherent]
@@ -69,25 +69,25 @@ private theorem tensor_annihilated {X : Scheme.{u}} (J : X.IdealSheafData)
       ∀ x : Γ(M ⊗ N, U), a • x = 0 := by
   intro U a ha x
   let F : TopCat.Sheaf AddCommGrpCat.{u} X := ⟨(M ⊗ N).presheaf, (M ⊗ N).isSheaf⟩
-  let V : {V : X.affineOpens // V.1 ≤ U} → X.Opens := fun V ↦ V.1.1
-  refine F.eq_of_locally_eq' V U (fun V ↦ homOfLE V.2) ?_ _ _ ?_
+  let V : {V : X.affineOpens // V.val ≤ U} → X.Opens := fun V ↦ V.val.val
+  refine F.eq_of_locally_eq' V U (fun V ↦ homOfLE V.property) ?_ _ _ ?_
   · intro p hp
     obtain ⟨W, hW, hpW, hWU⟩ := exists_isAffineOpen_mem_and_subset hp
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨W, hW⟩, hWU⟩, hpW⟩
   · intro W
     rw [Scheme.Modules.map_smul, map_zero]
-    have haW : X.presheaf.map (homOfLE W.2).op a ∈ J.idealOfOpens W.1.1 := by
+    have haW : X.presheaf.map (homOfLE W.property).op a ∈ J.idealOfOpens W.val.val := by
       change a ∈ (J.idealOfOpens U : Set Γ(X, U)) at ha
-      change X.presheaf.map (homOfLE W.2).op a ∈
-        (J.idealOfOpens W.1.1 : Set Γ(X, W.1.1))
+      change X.presheaf.map (homOfLE W.property).op a ∈
+        (J.idealOfOpens W.val.val : Set Γ(X, W.val.val))
       rw [← J.range_toModulesι_app_eq_idealOfOpens] at ha ⊢
       obtain ⟨b, rfl⟩ := ha
-      refine ⟨J.toModules.presheaf.map (homOfLE W.2).op b, ?_⟩
+      refine ⟨J.toModules.presheaf.map (homOfLE W.property).op b, ?_⟩
       exact ConcreteCategory.congr_hom
-        (J.toModulesι.mapPresheaf.naturality (homOfLE W.2).op) b
+        (J.toModulesι.mapPresheaf.naturality (homOfLE W.property).op) b
     obtain ⟨t, ht⟩ :=
-      ((quasiCoherent_tensor_product_affine_sections M N).2 W.1.1 W.1.2).2
-        ((M ⊗ N).presheaf.map (homOfLE W.2).op x)
+      ((quasiCoherent_tensor_product_affine_sections M N).2 W.val.val W.val.property).2
+        ((M ⊗ N).presheaf.map (homOfLE W.property).op x)
     rw [← ht]
     clear ht
     induction t using TensorProduct.inductionOn with

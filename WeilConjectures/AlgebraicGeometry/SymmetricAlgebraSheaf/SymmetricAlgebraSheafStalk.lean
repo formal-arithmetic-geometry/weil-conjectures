@@ -88,11 +88,12 @@ private def presheafStalkMap : TopCat.Presheaf.stalk (presheaf F) x ⟶
   colimit.desc ((OpenNhds.inclusion x).op ⋙ presheaf F)
     { pt := CommRingCat.of (SymmetricAlgebra (X.presheaf.stalk x) (fiber F x))
       ι :=
-        { app (U : (OpenNhds x)ᵒᵖ) := CommRingCat.ofHom (sectionToStalk F x U.unop.1 U.unop.2)
+        { app (U : (OpenNhds x)ᵒᵖ) := CommRingCat.ofHom (sectionToStalk F x U.unop.val
+            U.unop.property)
           naturality {U V} k := by
             apply CommRingCat.hom_ext
             ext a
-            exact sectionToStalk_res F x U.unop.1 V.unop.1 k.unop.le V.unop.2 a } }
+            exact sectionToStalk_res F x U.unop.val V.unop.val k.unop.le V.unop.property a } }
 
 private theorem presheafStalkMap_germ (U : X.Opens) (hx : x ∈ U)
     (a : sections F (op U)) :
@@ -119,25 +120,25 @@ private def stalkInclusion : fiber F x →+
     { pt := AddCommGrpCat.of (TopCat.Presheaf.stalk (C := CommRingCat) (algebra F).right.obj x)
       ι :=
         { app (U : (OpenNhds x)ᵒᵖ) := AddCommGrpCat.ofHom
-            ((TopCat.Presheaf.germ (algebra F).right.obj U.unop.1 x U.unop.2).hom
+            ((TopCat.Presheaf.germ (algebra F).right.obj U.unop.val x U.unop.property).hom
               |>.toAddMonoidHom.comp
-                ((inclusion F).val.app (op U.unop.1)).hom.toAddMonoidHom)
+                ((inclusion F).val.app (op U.unop.val)).hom.toAddMonoidHom)
           naturality {U V} k := by
             ext m
-            change TopCat.Presheaf.germ (algebra F).right.obj V.unop.1 x V.unop.2
-                ((inclusion F).val.app (op V.unop.1)
+            change TopCat.Presheaf.germ (algebra F).right.obj V.unop.val x V.unop.property
+                ((inclusion F).val.app (op V.unop.val)
                   (F.val.map ((OpenNhds.inclusion x).map k.unop).op m)) =
-              TopCat.Presheaf.germ (algebra F).right.obj U.unop.1 x U.unop.2
+              TopCat.Presheaf.germ (algebra F).right.obj U.unop.val x U.unop.property
                 ((inclusion F).val.app _ m)
             have hn := ConcreteCategory.congr_hom
               ((inclusion F).val.naturality ((OpenNhds.inclusion x).map k.unop).op) m
-            change (inclusion F).val.app (op V.unop.1)
+            change (inclusion F).val.app (op V.unop.val)
                 (F.val.map ((OpenNhds.inclusion x).map k.unop).op m) =
               (algebra F).right.obj.map ((OpenNhds.inclusion x).map k.unop).op
-                ((inclusion F).val.app (op U.unop.1) m) at hn
+                ((inclusion F).val.app (op U.unop.val) m) at hn
             rw [hn]
             exact TopCat.Presheaf.germ_res_apply (algebra F).right.obj
-              ((OpenNhds.inclusion x).map k.unop) x V.unop.2 _ } }).hom
+              ((OpenNhds.inclusion x).map k.unop) x V.unop.property _ } }).hom
 
 private theorem stalkInclusion_germ (U : X.Opens) (hx : x ∈ U)
     (m : F.val.obj (op U)) :

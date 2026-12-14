@@ -42,58 +42,85 @@ structure AffineChart {V S : Scheme.{u}} (d : ℕ) (g : V ⟶ S)
     (s : S ⟶ V) [IsClosedImmersion s] where
   T : S.affineOpens
   U : V.affineOpens
-  mapsInto : U.1 ≤ g ⁻¹ᵁ T.1
+  mapsInto : U.val ≤ g ⁻¹ᵁ T.val
   openInBaseChange : IsOpenImmersion
-    (pullback.lift U.1.ι (g.resLE T.1 U.1 mapsInto) (g.resLE_comp_ι mapsInto).symm)
-  sectionInto : T.1 ≤ s ⁻¹ᵁ U.1
-  sectionPreimage : s ⁻¹ᵁ U.1 = T.1
-  e : U.1.toScheme ⟶ AffineSpace (ULift.{u} (Fin d)) T.1.toScheme
-  over : e ≫ (AffineSpace (ULift.{u} (Fin d)) T.1.toScheme ↘ T.1.toScheme) =
-    g.resLE T.1 U.1 mapsInto
+    (pullback.lift U.val.ι (g.resLE T.val U.val mapsInto) (g.resLE_comp_ι mapsInto).symm)
+  sectionInto : T.val ≤ s ⁻¹ᵁ U.val
+  sectionPreimage : s ⁻¹ᵁ U.val = T.val
+  e : U.val.toScheme ⟶ AffineSpace (ULift.{u} (Fin d)) T.val.toScheme
+  over : e ≫ (AffineSpace (ULift.{u} (Fin d)) T.val.toScheme ↘ T.val.toScheme) =
+    g.resLE T.val U.val mapsInto
   etale : Etale e
   separated : IsSeparated e
-  zeroFiber : IsPullback (s.resLE U.1 T.1 sectionInto) (𝟙 T.1.toScheme) e
-    (AffineSpace.homOfVector (𝟙 T.1.toScheme) (fun _ ↦ 0))
-  x : Fin d → Γ(V, U.1)
+  zeroFiber : IsPullback (s.resLE U.val T.val sectionInto) (𝟙 T.val.toScheme) e
+    (AffineSpace.homOfVector (𝟙 T.val.toScheme) (fun _ ↦ 0))
+  x : Fin d → Γ(V, U.val)
   coordinates : ∀ j : Fin d,
-    x j = U.1.topIso.hom (e.appTop (AffineSpace.coord T.1.toScheme (ULift.up j)))
-  algebraEtale : (MvPolynomial.eval₂Hom (g.appLE T.1 U.1 mapsInto).hom x).Etale
-  algebraFlat : (MvPolynomial.eval₂Hom (g.appLE T.1 U.1 mapsInto).hom x).Flat
-  sectionIdeal : Ideal.map (MvPolynomial.eval₂Hom (g.appLE T.1 U.1 mapsInto).hom x)
-    (Ideal.span (Set.range (MvPolynomial.X : Fin d → MvPolynomial (Fin d) Γ(S, T.1)))) =
+    x j = U.val.topIso.hom (e.appTop (AffineSpace.coord T.val.toScheme (ULift.up j)))
+  algebraEtale : (MvPolynomial.eval₂Hom (g.appLE T.val U.val mapsInto).hom x).Etale
+  algebraFlat : (MvPolynomial.eval₂Hom (g.appLE T.val U.val mapsInto).hom x).Flat
+  sectionIdeal : Ideal.map (MvPolynomial.eval₂Hom (g.appLE T.val U.val mapsInto).hom x)
+    (Ideal.span (Set.range (MvPolynomial.X : Fin d → MvPolynomial (Fin d) Γ(S, T.val)))) =
       s.ker.ideal U
-  quotient : Γ(V, U.1) ⧸ s.ker.ideal U ≃+* Γ(S, T.1)
-  augmentation : ∀ b : Γ(V, U.1),
-    quotient (Ideal.Quotient.mk (s.ker.ideal U) b) = s.appLE U.1 T.1 sectionInto b
-  regular : RingTheory.Sequence.IsRegular Γ(V, U.1) (List.ofFn x)
+  quotient : Γ(V, U.val) ⧸ s.ker.ideal U ≃+* Γ(S, T.val)
+  augmentation : ∀ b : Γ(V, U.val),
+    quotient (Ideal.Quotient.mk (s.ker.ideal U) b) = s.appLE U.val T.val sectionInto b
+  regular : RingTheory.Sequence.IsRegular Γ(V, U.val) (List.ofFn x)
 
-set_option backward.isDefEq.respectTransparency false in
+/-- The zero section of affine space cuts out the image of the coordinate ideal. -/
+private theorem ker_homOfVector_zero_appTop {n : Type u} (T : Scheme.{u})
+    (hθ : Function.Surjective (MvPolynomial.eval₂Hom (AffineSpace n T ↘ T).appTop.hom
+      (AffineSpace.coord T))) :
+    RingHom.ker (AffineSpace.homOfVector (𝟙 T) (fun _ : n ↦ (0 : Γ(T, ⊤)))).appTop.hom =
+      (Ideal.span (Set.range (MvPolynomial.X : n → MvPolynomial n Γ(T, ⊤)))).map
+        (MvPolynomial.eval₂Hom (AffineSpace n T ↘ T).appTop.hom (AffineSpace.coord T)) := by
+  let π := AffineSpace n T ↘ T
+  let θ := MvPolynomial.eval₂Hom π.appTop.hom (AffineSpace.coord T)
+  let z := AffineSpace.homOfVector (𝟙 T) (fun _ : n ↦ (0 : Γ(T, ⊤)))
+  have hzero : z.appTop.hom.comp θ = MvPolynomial.eval (fun _ ↦ 0) := by
+    apply MvPolynomial.ringHom_ext
+    · intro a
+      simp only [RingHom.comp_apply, θ, MvPolynomial.eval₂Hom_C]
+      change (z ≫ π).appTop a = _
+      rw [MvPolynomial.eval_C]
+      change (AffineSpace.homOfVector (𝟙 T) _ ≫ π).appTop a = a
+      rw [AffineSpace.homOfVector_over]
+      rw [Scheme.Hom.id_appTop]
+      rfl
+    · intro j
+      simp [θ, z]
+  have hk : (RingHom.ker z.appTop.hom).comap θ =
+      Ideal.span (Set.range (MvPolynomial.X : n → MvPolynomial n Γ(T, ⊤))) := by
+    rw [RingHom.comap_ker, hzero, MvPolynomial.ker_eval]
+    simp
+  rw [← hk, Ideal.map_comap_of_surjective θ hθ]
+
 /-- Every point of the base has a centred affine étale chart whose coordinate ideal
 is the section kernel and whose coordinates form a regular sequence. -/
 theorem exists_affineChart {V S : Scheme.{u}} (d : ℕ) (g : V ⟶ S)
     [SmoothOfRelativeDimension d g] (s : S ⟶ V) [IsClosedImmersion s]
     (hs : s ≫ g = 𝟙 S) (t : S) :
-    ∃ c : AffineChart d g s, t ∈ c.T.1 := by
+    ∃ c : AffineChart d g s, t ∈ c.T.val := by
   obtain ⟨T, hT, U, hUT, ht, hsU, ψ, hψ, hψC, hψI⟩ :=
     g.exists_etale_coordinates_of_mem_range s d hs t
-  let UA : V.affineOpens := ⟨U.1, U.2⟩
+  let UA : V.affineOpens := ⟨U.val, U.property⟩
   let TA : S.affineOpens := ⟨T, hT⟩
-  have hst : T ≤ s ⁻¹ᵁ U.1 := hsU.ge
-  let f := g.resLE T U.1 hUT
-  let σ := s.appLE U.1 T hst
-  have hσ : σ = s.app U.1 ≫ S.presheaf.map (eqToHom hsU.symm).op := rfl
+  have hst : T ≤ s ⁻¹ᵁ U.val := hsU.ge
+  let f := g.resLE T U.val hUT
+  let σ := s.appLE U.val T hst
+  have hσ : σ = s.app U.val ≫ S.presheaf.map (eqToHom hsU.symm).op := rfl
   have hsurj : Function.Surjective σ.hom := by
     rw [hσ, CommRingCat.hom_comp]
     exact (ConcreteCategory.bijective_of_isIso
-      (S.presheaf.map (eqToHom hsU.symm).op)).2.comp (s.app_surjective U.1 U.2)
+      (S.presheaf.map (eqToHom hsU.symm).op)).2.comp (s.app_surjective U.val U.property)
   have hker : RingHom.ker σ.hom = s.ker.ideal UA := by
     rw [hσ, CommRingCat.hom_comp,
       RingHom.ker_comp_of_injective _ (ConcreteCategory.bijective_of_isIso _).1,
       Scheme.Hom.ker_apply]
   let q := (Ideal.quotEquivOfEq hker.symm).trans
     (RingHom.quotientKerEquivOfSurjective hsurj)
-  let x : Fin d → Γ(V, U.1) := fun j ↦ ψ (MvPolynomial.X j)
-  have heval : MvPolynomial.eval₂Hom (g.appLE T U.1 hUT).hom x = ψ := by
+  let x : Fin d → Γ(V, U.val) := fun j ↦ ψ (MvPolynomial.X j)
+  have heval : MvPolynomial.eval₂Hom (g.appLE T U.val hUT).hom x = ψ := by
     apply MvPolynomial.ringHom_ext
     · intro a
       simpa only [MvPolynomial.eval₂Hom_C, RingHom.comp_apply] using congrArg (fun k ↦ k a) hψC.symm
@@ -105,10 +132,10 @@ theorem exists_affineChart {V S : Scheme.{u}} (d : ℕ) (g : V ⟶ S)
     rw [Ideal.mvPolynomialOrigin, Ideal.map_span, ← Set.range_comp] at h
     exact h
   have hmem (j : Fin d) : x j ∈ s.ker.ideal UA := hI ▸ Ideal.subset_span ⟨j, rfl⟩
-  have hreg : RingTheory.Sequence.IsRegular Γ(V, U.1) (List.ofFn x) := by
+  have hreg : RingTheory.Sequence.IsRegular Γ(V, U.val) (List.ofFn x) := by
     have hw := (MvPolynomial.isWeaklyRegular_ofFn_X_sub_C
       (fun _ : Fin d ↦ (0 : Γ(S, T)))).map_of_flat hflat
-    have hw' : RingTheory.Sequence.IsWeaklyRegular Γ(V, U.1) (List.ofFn x) := by
+    have hw' : RingTheory.Sequence.IsWeaklyRegular Γ(V, U.val) (List.ofFn x) := by
       simpa [List.map_ofFn, x, Function.comp_def] using hw
     refine ⟨hw', ?_⟩
     rw [Ideal.smul_eq_mul, Ideal.mul_top]
@@ -123,14 +150,14 @@ theorem exists_affineChart {V S : Scheme.{u}} (d : ℕ) (g : V ⟶ S)
     have : Nontrivial Γ(S, T) := (S.presheaf.germ T t ht).hom.domain_nontrivial
     simp at hone
   let e := AffineSpace.homOfVector f
-    (fun j : ULift.{u} (Fin d) ↦ U.1.topIso.inv (x j.down))
+    (fun j : ULift.{u} (Fin d) ↦ U.val.topIso.inv (x j.down))
   have hcoords (j : Fin d) :
-      x j = U.1.topIso.hom (e.appTop (AffineSpace.coord T.toScheme (ULift.up j))) := by
-    change x j = U.1.topIso.hom
+      x j = U.val.topIso.hom (e.appTop (AffineSpace.coord T.toScheme (ULift.up j))) := by
+    change x j = U.val.topIso.hom
       ((AffineSpace.homOfVector f _).appTop (AffineSpace.coord T.toScheme (ULift.up j)))
     rw [AffineSpace.homOfVector_appTop_coord]
-    exact (Iso.inv_hom_id_apply U.1.topIso (x j)).symm
-  have : IsAffine U.1.toScheme := U.2
+    exact (Iso.inv_hom_id_apply U.val.topIso (x j)).symm
+  have : IsAffine U.val.toScheme := U.property
   have : IsAffine T.toScheme := hT
   let π := AffineSpace (ULift.{u} (Fin d)) T.toScheme ↘ T.toScheme
   let θ : MvPolynomial (ULift.{u} (Fin d)) Γ(T.toScheme, ⊤) →+*
@@ -147,7 +174,7 @@ theorem exists_affineChart {V S : Scheme.{u}} (d : ℕ) (g : V ⟶ S)
   let er := (MvPolynomial.renameEquiv Γ(T.toScheme, ⊤) Equiv.ulift).toRingEquiv.trans
     (MvPolynomial.mapEquiv (Fin d) T.topIso.commRingCatIsoToRingEquiv)
   have heθ : e.appTop.hom.comp θ =
-      U.1.topIso.inv.hom.comp (ψ.comp er.toRingHom) := by
+      U.val.topIso.inv.hom.comp (ψ.comp er.toRingHom) := by
     apply MvPolynomial.ringHom_ext
     · intro a
       simp only [RingHom.comp_apply, θ, MvPolynomial.eval₂Hom_C]
@@ -155,15 +182,15 @@ theorem exists_affineChart {V S : Scheme.{u}} (d : ℕ) (g : V ⟶ S)
       change (AffineSpace.homOfVector f _ ≫ π).appTop a = _
       rw [AffineSpace.homOfVector_over]
       have ha := congrArg (fun k ↦ k (T.topIso.hom a)) hψC
-      change (g.resLE T U.1 hUT).app ⊤ a = _
+      change (g.resLE T U.val hUT).app ⊤ a = _
       rw [g.resLE_app_top]
-      change U.1.topIso.inv (g.appLE T U.1 hUT (T.topIso.hom a)) = _
+      change U.val.topIso.inv (g.appLE T U.val hUT (T.topIso.hom a)) = _
       have har : er (MvPolynomial.C a) = MvPolynomial.C (T.topIso.hom a) := by
         simp [er, MvPolynomial.renameEquiv_apply]
-      change U.1.topIso.inv (g.appLE T U.1 hUT (T.topIso.hom a)) =
-        U.1.topIso.inv (ψ (er (MvPolynomial.C a)))
+      change U.val.topIso.inv (g.appLE T U.val hUT (T.topIso.hom a)) =
+        U.val.topIso.inv (ψ (er (MvPolynomial.C a)))
       rw [har]
-      exact congrArg U.1.topIso.inv ha.symm
+      exact congrArg U.val.topIso.inv ha.symm
     · intro j
       simp [θ, e, er, x, MvPolynomial.renameEquiv_apply]
   have het : Etale e := by
@@ -172,26 +199,26 @@ theorem exists_affineChart {V S : Scheme.{u}} (d : ℕ) (g : V ⟶ S)
       (CommRingCat.ofHom θ) e.appTop).mp
     change (e.appTop.hom.comp θ).Etale
     rw [heθ]
-    exact RingHom.Etale.respectsIso.1 _ U.1.topIso.symm.commRingCatIsoToRingEquiv
+    exact RingHom.Etale.respectsIso.1 _ U.val.topIso.symm.commRingCatIsoToRingEquiv
       (RingHom.Etale.respectsIso.2 ψ er hψ)
-  have hz : IsPullback (s.resLE U.1 T hst) (𝟙 T.toScheme) e
+  have hz : IsPullback (s.resLE U.val T hst) (𝟙 T.toScheme) e
       (AffineSpace.homOfVector (𝟙 T.toScheme) (fun _ ↦ 0)) := by
     let z := AffineSpace.homOfVector (𝟙 T.toScheme)
       (fun _ : ULift.{u} (Fin d) ↦ (0 : Γ(T.toScheme, ⊤)))
-    let h := s.resLE U.1 T hst
-    have hp : IsPullback h T.ι U.1.ι s :=
+    let h := s.resLE U.val T hst
+    have hp : IsPullback h T.ι U.val.ι s :=
       IsOpenImmersion.isPullback _ _ _ _ (s.resLE_comp_ι hst).symm (by simp [hsU])
     have : IsClosedImmersion h := MorphismProperty.of_isPullback hp.flip inferInstance
     have hsf : h ≫ f = 𝟙 T.toScheme := by
       apply (cancel_mono T.ι).mp
-      change (s.resLE U.1 T hst ≫ g.resLE T U.1 hUT) ≫ T.ι = (𝟙 T.toScheme) ≫ T.ι
+      change (s.resLE U.val T hst ≫ g.resLE T U.val hUT) ≫ T.ι = (𝟙 T.toScheme) ≫ T.ι
       rw [Category.assoc, g.resLE_comp_ι, ← Category.assoc, s.resLE_comp_ι,
         Category.assoc, hs, Category.comp_id, Category.id_comp]
     have hxzero (j : Fin d) : σ (x j) = 0 := by
       apply RingHom.mem_ker.mp
       rw [hker]
       exact hmem j
-    have hh : h.appTop = U.1.topIso.hom ≫ σ ≫ T.topIso.inv := by
+    have hh : h.appTop = U.val.topIso.hom ≫ σ ≫ T.topIso.inv := by
       exact s.resLE_app_top hst
     have : IsClosedImmersion z :=
       inferInstanceAs (IsClosedImmersion
@@ -205,50 +232,33 @@ theorem exists_affineChart {V S : Scheme.{u}} (d : ℕ) (g : V ⟶ S)
       · intro j
         simp only [Scheme.Hom.comp_appTop, CommRingCat.comp_apply,
           e, AffineSpace.homOfVector_appTop_coord, z, Category.id_comp]
-        change h.appTop (U.1.topIso.inv (x j.down)) = 0
+        change h.appTop (U.val.topIso.inv (x j.down)) = 0
         rw [hh]
         simpa only [CommRingCat.comp_apply, Iso.inv_hom_id_apply, map_zero]
           using congrArg T.topIso.inv (hxzero j.down)
-    have hzero : z.appTop.hom.comp θ = MvPolynomial.eval (fun _ ↦ 0) := by
-      apply MvPolynomial.ringHom_ext
-      · intro a
-        simp only [RingHom.comp_apply, θ, MvPolynomial.eval₂Hom_C]
-        change (z ≫ π).appTop a = _
-        rw [MvPolynomial.eval_C]
-        change (AffineSpace.homOfVector (𝟙 T.toScheme) _ ≫ π).appTop a = a
-        rw [AffineSpace.homOfVector_over]
-        rw [Scheme.Hom.id_appTop]
-        rfl
-      · intro j
-        simp [θ, z]
     have hzeroideal : RingHom.ker z.appTop.hom =
         (Ideal.span (Set.range
           (MvPolynomial.X : ULift.{u} (Fin d) →
             MvPolynomial (ULift.{u} (Fin d)) Γ(T.toScheme, ⊤)))).map θ := by
-      have hk : (RingHom.ker z.appTop.hom).comap θ =
-          Ideal.span (Set.range (MvPolynomial.X : ULift.{u} (Fin d) →
-            MvPolynomial (ULift.{u} (Fin d)) Γ(T.toScheme, ⊤))) := by
-        rw [RingHom.comap_ker, hzero, MvPolynomial.ker_eval]
-        simp
-      rw [← hk, Ideal.map_comap_of_surjective θ hθ.2]
+      exact ker_homOfVector_zero_appTop T.toScheme hθ.2
     apply isPullback_of_isClosedImmersion h z (𝟙 T.toScheme) e hcomm
     rw [Scheme.ker_of_isAffine, Scheme.IdealSheafData.comap_ofIdealTop, Scheme.ker_of_isAffine]
     congr 1
     rw [hzeroideal, Ideal.map_map, Ideal.map_span]
     have hrange : (e.appTop.hom.comp θ) '' Set.range MvPolynomial.X =
-        U.1.topIso.inv.hom '' Set.range x := by
+        U.val.topIso.inv.hom '' Set.range x := by
       ext a
       simp only [Set.mem_image, Set.mem_range, exists_exists_eq_and,
         RingHom.comp_apply, θ, MvPolynomial.eval₂Hom_X', e,
         AffineSpace.homOfVector_appTop_coord]
       exact ⟨fun ⟨j, hj⟩ ↦ ⟨j.down, hj⟩, fun ⟨j, hj⟩ ↦ ⟨ULift.up j, hj⟩⟩
     rw [hrange, ← Ideal.map_span, hI, ← hker]
-    have hmap : (RingHom.ker σ.hom).map U.1.topIso.inv.hom =
-        (RingHom.ker σ.hom).comap U.1.topIso.hom.hom := by
-      exact Ideal.map_symm U.1.topIso.commRingCatIsoToRingEquiv
+    have hmap : (RingHom.ker σ.hom).map U.val.topIso.inv.hom =
+        (RingHom.ker σ.hom).comap U.val.topIso.hom.hom := by
+      exact Ideal.map_symm U.val.topIso.commRingCatIsoToRingEquiv
     rw [hmap, RingHom.comap_ker]
     rw [hh, CommRingCat.hom_comp, CommRingCat.hom_comp]
-    exact (RingHom.ker_comp_of_injective (σ.hom.comp U.1.topIso.hom.hom)
+    exact (RingHom.ker_comp_of_injective (σ.hom.comp U.val.topIso.hom.hom)
       (ConcreteCategory.bijective_of_isIso T.topIso.inv).1).symm
   refine ⟨{
     T := TA
@@ -276,7 +286,7 @@ theorem exists_affineChart {V S : Scheme.{u}} (d : ℕ) (g : V ⟶ S)
       rw [Ideal.quotEquivOfEq_mk, RingHom.quotientKerEquivOfSurjective_apply_mk]
     regular := hreg
     openInBaseChange := by
-      let i := pullback.lift UA.1.ι (g.resLE TA.1 UA.1 hUT)
+      let i := pullback.lift UA.val.ι (g.resLE TA.val UA.val hUT)
         (g.resLE_comp_ι hUT).symm
       have : IsOpenImmersion (i ≫ pullback.fst g T.ι) := by
         dsimp only [i]

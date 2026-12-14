@@ -34,17 +34,17 @@ private lemma free_generator_naturality (X : Scheme.{u})
   unfold Torsor.FreeExtension.generator
   have h₁ := congr_arg (fun η ↦ η
     ((toSheafify (Opens.grothendieckTopology X)
-      (T.sheaf.obj ⋙ AddCommGrpCat.free)).app U (FreeAbelianGroup.of t)))
+      (T.sheaf.obj ⋙ AddCommGrpCat.free)).app U (FreeAddCommGroup.of t)))
     ((Torsor.FreeExtension.generators X T).hom.naturality f)
-  have h₂ := congr_arg (fun η ↦ η (FreeAbelianGroup.of t))
+  have h₂ := congr_arg (fun η ↦ η (FreeAddCommGroup.of t))
     ((toSheafify (Opens.grothendieckTopology X)
       (T.sheaf.obj ⋙ AddCommGrpCat.free)).naturality f)
   change (Torsor.FreeExtension.generators X T).hom.app V
     ((Torsor.FreeExtension.freeSheaf X T).obj.map f _) = _ at h₁
   change (toSheafify (Opens.grothendieckTopology X)
     (T.sheaf.obj ⋙ AddCommGrpCat.free)).app V
-    (FreeAbelianGroup.map (T.sheaf.obj.map f) (FreeAbelianGroup.of t)) = _ at h₂
-  rw [FreeAbelianGroup.map_of_apply] at h₂
+    (FreeAddCommGroup.map (T.sheaf.obj.map f) (FreeAddCommGroup.of t)) = _ at h₂
+  rw [FreeAddCommGroup.map_of_apply] at h₂
   exact h₁.symm.trans (congr_arg ((Torsor.FreeExtension.generators X T).hom.app V) h₂.symm)
 
 private lemma free_generator_degree (X : Scheme.{u})
@@ -59,7 +59,7 @@ private lemma free_generator_degree (X : Scheme.{u})
     Torsor.FreeExtension.projection X T).hom.app U) _ = _
   unfold Torsor.FreeExtension.projection
   rw [pushout.inl_desc]
-  have h := congr_arg (fun η ↦ η.app U (FreeAbelianGroup.of t))
+  have h := congr_arg (fun η ↦ η.app U (FreeAddCommGroup.of t))
     (toSheafify_naturality (Opens.grothendieckTopology X)
       (Torsor.FreeExtension.augmentation X T))
   exact h.symm
@@ -73,14 +73,14 @@ private lemma free_generator_vadd (X : Scheme.{u})
   have h := congr_arg (fun η ↦ η.hom.app U
     ((toSheafify (Opens.grothendieckTopology X)
       (T.pairs ⋙ AddCommGrpCat.free)).app U
-        (FreeAbelianGroup.of ((t, T.vadd U g t) : T.pairs.obj U))))
+        (FreeAddCommGroup.of ((t, T.vadd U g t) : T.pairs.obj U))))
     (pushout.condition (f := Torsor.FreeExtension.difference X T)
       (g := Torsor.FreeExtension.displacement X T))
   have hd := congr_arg (fun η ↦ η.app U
-    (FreeAbelianGroup.of ((t, T.vadd U g t) : T.pairs.obj U)))
+    (FreeAddCommGroup.of ((t, T.vadd U g t) : T.pairs.obj U)))
     (toSheafify_naturality (Opens.grothendieckTopology X) T.pairsDiff)
   have hs := congr_arg (fun η ↦ η.app U
-    (FreeAbelianGroup.of ((t, T.vadd U g t) : T.pairs.obj U)))
+    (FreeAddCommGroup.of ((t, T.vadd U g t) : T.pairs.obj U)))
     (toSheafify_sheafifyLift (Opens.grothendieckTopology X) T.pairsSub G.property)
   change (Torsor.FreeExtension.generators X T).hom.app U
     ((Torsor.FreeExtension.difference X T).hom.app U _) =
@@ -98,10 +98,10 @@ private lemma free_generator_vadd (X : Scheme.{u})
   change (Torsor.FreeExtension.generators X T).hom.app U
     ((toSheafify (Opens.grothendieckTopology X)
       (T.sheaf.obj ⋙ AddCommGrpCat.free)).app U
-      (FreeAbelianGroup.lift _ (FreeAbelianGroup.of _))) =
+      (FreeAddCommGroup.lift _ (FreeAddCommGroup.of _))) =
         (Torsor.FreeExtension.inclusion X T).hom.app U
-          (FreeAbelianGroup.lift _ (FreeAbelianGroup.of _)) at h
-  simp only [FreeAbelianGroup.lift_apply_of, Torsor.sub_vadd_eq, map_sub] at h
+          (FreeAddCommGroup.lift _ (FreeAddCommGroup.of _)) at h
+  simp only [FreeAddCommGroup.lift_apply_of, Torsor.sub_vadd_eq, map_sub] at h
   exact (sub_eq_iff_eq_add.mp h).trans (add_comm _ _)
 
 /-- A Zariski torsor is the fibre over one of an extension by the integer sheaf.

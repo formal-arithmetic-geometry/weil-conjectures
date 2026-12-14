@@ -67,15 +67,15 @@ theorem exists_selfTor_nonpositive_chosen_comparisons
       (curriedTensor (SheafOfModules.{u} (moduleRings Y.toRingedSpace)))).homology
         (-(n : ℤ))
     ∃ c : ∀ U : Y.affineOpens,
-        ((((tensorRight (ModuleCat.of (Γ(Y, U.1) : Type u)
-          ((Γ(Y, U.1) : Type u) ⧸ i.ker.ideal U))).mapHomologicalComplex (.down ℕ)).obj
-            (projectiveResolution (ModuleCat.of (Γ(Y, U.1) : Type u)
-              ((Γ(Y, U.1) : Type u) ⧸ i.ker.ideal U))).complex).homology n) ≃ₗ[Γ(Y, U.1)]
-              Q.val.obj (op U.1),
-      ∀ (V U : Y.affineOpens) (h : V.1 ≤ U.1)
-        (_hbasic : ∃ f : Γ(Y, U.1), Y.basicOpen f = V.1),
-          let A := (Γ(Y, U.1) : Type u)
-          let C := (Γ(Y, V.1) : Type u)
+        ((((tensorRight (ModuleCat.of (Γ(Y, U.val) : Type u)
+          ((Γ(Y, U.val) : Type u) ⧸ i.ker.ideal U))).mapHomologicalComplex (.down ℕ)).obj
+            (projectiveResolution (ModuleCat.of (Γ(Y, U.val) : Type u)
+              ((Γ(Y, U.val) : Type u) ⧸ i.ker.ideal U))).complex).homology n) ≃ₗ[Γ(Y, U.val)]
+              Q.val.obj (op U.val),
+      ∀ (V U : Y.affineOpens) (h : V.val ≤ U.val)
+        (_hbasic : ∃ f : Γ(Y, U.val), Y.basicOpen f = V.val),
+          let A := (Γ(Y, U.val) : Type u)
+          let C := (Γ(Y, V.val) : Type u)
           let I := i.ker.ideal U
           let J := i.ker.ideal V
           let φ := (Y.presheaf.map (homOfLE h).op).hom
@@ -117,7 +117,7 @@ theorem exists_selfTor_nonpositive_chosen_comparisons
   let eQ := H.mapIso ((MonoidalCategory.tensorIso d (Iso.refl _)).symm ≪≫ e) ≪≫
     (DerivedCategory.homologyFunctorFactors M (-(n : ℤ))).app _
   obtain ⟨c, hc⟩ := exists_derived_selfTor_affine_coordinates i n
-  refine ⟨fun U ↦ (c U).trans (Scheme.Modules.appLinearEquivOfIso eQ U.1), ?_⟩
+  refine ⟨fun U ↦ (c U).trans (Scheme.Modules.appLinearEquivOfIso eQ U.val), ?_⟩
   intro V U h hbasic A C I J φ P R TA TC
   have hI : ∀ x ∈ I, φ x ∈ J := by
     intro x hx
@@ -128,7 +128,7 @@ theorem exists_selfTor_nonpositive_chosen_comparisons
   intro e' x
   have hn := hc V U h hbasic ψ a k hk.1 hk.2.1 hk.2.2 x
   have hs := PresheafOfModules.naturality_apply eQ.hom.val (homOfLE h).op (c U x)
-  change _ = eQ.hom.val.app (op V.1) _
-  exact hs.symm.trans (congrArg (eQ.hom.val.app (op V.1)) hn)
+  change _ = eQ.hom.val.app (op V.val) _
+  exact hs.symm.trans (congrArg (eQ.hom.val.app (op V.val)) hn)
 
 end AlgebraicGeometry

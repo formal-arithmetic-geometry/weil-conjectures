@@ -41,29 +41,29 @@ private theorem algebra_eqToHom_app {S : Scheme.{u}}
 private theorem exists_over_map_of_algebra {S X Y : Scheme.{u}} (f : X ⟶ S)
     (g : Y ⟶ S) [IsAffineHom g] (α : structureAlgebraObj g ⟶ structureAlgebraObj f) :
     ∃ (h : X ⟶ Y) (w : h ≫ g = f), ∀ U : S.affineOpens,
-      h.appLE (g ⁻¹ᵁ U.1) (f ⁻¹ᵁ U.1)
-        (by rw [← w, Scheme.Hom.comp_preimage]) = α.right.hom.app (op U.1) := by
+      h.appLE (g ⁻¹ᵁ U.val) (f ⁻¹ᵁ U.val)
+        (by rw [← w, Scheme.Hom.comp_preimage]) = α.right.hom.app (op U.val) := by
   obtain ⟨k, hw, hc, ha⟩ := affine_algebra_local_maps f g α
-  let 𝒰 := X.openCoverOfIsOpenCover (fun U : S.affineOpens ↦ f ⁻¹ᵁ U.1)
+  let 𝒰 := X.openCoverOfIsOpenCover (fun U : S.affineOpens ↦ f ⁻¹ᵁ U.val)
     (f.iSup_preimage_eq_top (iSup_affineOpens_eq_top S))
   let h : X ⟶ Y := 𝒰.glueMorphisms k hc
-  have hi (U : S.affineOpens) : (f ⁻¹ᵁ U.1).ι ≫ h = k U :=
+  have hi (U : S.affineOpens) : (f ⁻¹ᵁ U.val).ι ≫ h = k U :=
     𝒰.ι_glueMorphisms k hc U
   have w : h ≫ g = f := by
     apply 𝒰.hom_ext
     intro U
-    change (f ⁻¹ᵁ U.1).ι ≫ h ≫ g = (f ⁻¹ᵁ U.1).ι ≫ f
+    change (f ⁻¹ᵁ U.val).ι ≫ h ≫ g = (f ⁻¹ᵁ U.val).ι ≫ f
     rw [← Category.assoc, hi, hw]
   refine ⟨h, w, ?_⟩
   intro U
-  have e : ⊤ ≤ k U ⁻¹ᵁ (g ⁻¹ᵁ U.1) := by
+  have e : ⊤ ≤ k U ⁻¹ᵁ (g ⁻¹ᵁ U.val) := by
     rw [← Scheme.Hom.comp_preimage, hw, Scheme.Hom.comp_preimage]
     simp
   have ea := ha U e
   simp only [← hi U] at ea
   rw [Scheme.Hom.comp_appLE] at ea
   simp only [Scheme.Opens.ι_appLE] at ea
-  apply (cancel_mono (f ⁻¹ᵁ U.1).topIso.inv).mp
+  apply (cancel_mono (f ⁻¹ᵁ U.val).topIso.inv).mp
   simp only [Scheme.Hom.appLE, Scheme.Opens.topIso_inv, Category.assoc,
     ← Functor.map_comp] at ea ⊢
   convert ea using 1
@@ -140,14 +140,14 @@ private theorem structureAlgebra_bijective (S : Scheme.{u}) (X Y : Over S)
     refine ⟨Over.homMk h w, ?_⟩
     apply Under.UnderMorphism.ext
     apply CategoryTheory.Sheaf.hom_ext
-    apply TopCat.Sheaf.hom_ext _ _ (B := fun U : S.affineOpens ↦ U.1)
+    apply TopCat.Sheaf.hom_ext _ _ (B := fun U : S.affineOpens ↦ U.val)
       (by
-        change TopologicalSpace.Opens.IsBasis (Set.range (fun U : S.affineOpens ↦ U.1))
-        rw [show Set.range (fun U : S.affineOpens ↦ U.1) = S.affineOpens by
+        change TopologicalSpace.Opens.IsBasis (Set.range (fun U : S.affineOpens ↦ U.val))
+        rw [show Set.range (fun U : S.affineOpens ↦ U.val) = S.affineOpens by
           ext V
           constructor
           · rintro ⟨U, rfl⟩
-            exact U.2
+            exact U.property
           · intro hV
             exact ⟨⟨V, hV⟩, rfl⟩]
         exact S.isBasis_affineOpens)

@@ -111,8 +111,6 @@ private def tensorBaseChangeEquiv (K S A B : Type*) [CommRing K] [CommRing S]
     [Ring A] [Ring B] [Algebra K S] [Algebra K A] [Algebra K B] :
     S ⊗[K] (A ⊗[K] B) ≃ₐ[S] (S ⊗[K] A) ⊗[S] (S ⊗[K] B) :=
   AlgEquiv.ofLinearEquiv (TensorProduct.AlgebraTensorModule.distribBaseChange K S A B)
-    (by simp [Algebra.TensorProduct.one_def,
-      TensorProduct.AlgebraTensorModule.distribBaseChange_tmul])
     (by
       intro x y
       induction x using TensorProduct.inductionOn with

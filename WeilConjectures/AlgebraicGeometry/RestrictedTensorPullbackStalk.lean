@@ -27,18 +27,18 @@ namespace AlgebraicGeometry
 /-- Natural stalk comparison after restricting the target to an open. -/
 theorem exists_restricted_tensorPullback_stalk
     {Z Y : Scheme.{u}} (i : Z ⟶ Y) (V : Z.Opens) (z : V.toScheme) :
-    let S := (Y.presheaf.stalk (i z.1) : Type u)
+    let S := (Y.presheaf.stalk (i z.val) : Type u)
     let R := (V.toScheme.presheaf.stalk z : Type u)
-    let φ : S →+* R := (i.stalkMap z.1 ≫ V.ι.stalkMap z).hom
+    let φ : S →+* R := (i.stalkMap z.val ≫ V.ι.stalkMap z).hom
     letI : Algebra S R := φ.toAlgebra
     ∃ β : ∀ (F : Y.Modules),
       ((Scheme.Modules.restrictFunctor V.ι).obj
         ((Scheme.Modules.tensorPullback i).obj F)).presheaf.stalk z ≃+
-          R ⊗[S] F.presheaf.stalk (i z.1),
+          R ⊗[S] F.presheaf.stalk (i z.val),
       ∀ (F G : Y.Modules) (c : F ⟶ G) (x),
         β G (((Scheme.Modules.restrictFunctor V.ι).map
           ((Scheme.Modules.tensorPullback i).map c)).stalkLinearMap z x) =
-        (c.stalkLinearMap (i z.1)).baseChange R (β F x)  := by
+        (c.stalkLinearMap (i z.val)).baseChange R (β F x)  := by
   classical
   dsimp only
   obtain ⟨e, _⟩ := Scheme.Modules.exists_tensorPullback_stalk_iso (V.ι ≫ i) z

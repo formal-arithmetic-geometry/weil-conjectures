@@ -54,6 +54,7 @@ theorem bijective_edgeMap_of_isFinite (f : X ⟶ Y) [IsFinite f]
   convert (Ext.precompAddEquiv ((upperStarConstantSheafIso AddCommGrpCat.{u + 1} f).symm.app
     (AddCommGrpCat.of (ULift ℤ))) G n).bijective.comp
       ((upperStarLowerStarAdjunction AddCommGrpCat.{u + 1} f).mapExtCounit_bijective _ G n) using 1
+  case e'_2 => rfl
   funext x
   exact map_counit_cohomologyMap f G n x
 

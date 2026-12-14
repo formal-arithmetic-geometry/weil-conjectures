@@ -242,10 +242,8 @@ theorem exists_integral_scalar_mate_localization
   let cY : QY ⋙ TY ≅ SY.functor ⋙ PY := eqToIso (scalar_factor.{u, v} l Ω E L i Y _ hSY)
   let : Localization.Lifting QX WX (SX.functor ⋙ PX) TX := ⟨cX⟩
   let : Localization.Lifting QY WY (SY.functor ⋙ PY) TY := ⟨cY⟩
-  let csX : TX.CommShift ℤ :=
-    Functor.commShiftOfLocalization QX WX ℤ (SX.functor ⋙ PX) TX
-  let csY : TY.CommShift ℤ :=
-    Functor.commShiftOfLocalization QY WY ℤ (SY.functor ⋙ PY) TY
+  let csX : TX.CommShift ℤ := Functor.commShiftOfLocalization QX WX ℤ (SX.functor ⋙ PX) TX
+  let csY : TY.CommShift ℤ := Functor.commShiftOfLocalization QY WY ℤ (SY.functor ⋙ PY) TY
   let : TX.CommShift ℤ := csX
   let : TY.CommShift ℤ := csY
   have : cX.hom.CommShift ℤ :=
@@ -293,80 +291,57 @@ theorem exists_integral_scalar_mate_localization
   have hqB' (K) : qB.q.hom.app K = 𝟙 _ := eq_of_heq (hqB K)
   have hbB' (K) : qB.b.hom.app K = 𝟙 _ := eq_of_heq (hbB K)
   have hqAi (K) : qA.q.inv.app K = 𝟙 _ := by
-    have h := qA.q.hom_inv_id_app K
-    erw [hqA', Category.id_comp] at h
-    exact h
+    have h := qA.q.hom_inv_id_app K; erw [hqA', Category.id_comp] at h; exact h
   have hbAi (K) : qA.b.inv.app K = 𝟙 _ := by
-    have h := qA.b.hom_inv_id_app K
-    erw [hbA', Category.id_comp] at h
-    exact h
+    have h := qA.b.hom_inv_id_app K; erw [hbA', Category.id_comp] at h; exact h
   have qval (K) : q.hom.app (QX.obj K) =
       cY.hom.app (A.F.obj K) ≫ PY.map (d.q.hom.app K) ≫ B'.F.map (X := PX.obj (SX.functor.obj K))
         (Y := TX.obj (QX.obj K)) (cX.inv.app K) := by
     have h := congr_app hq K
-    simp only [q₀, Iso.trans_hom, Iso.symm_hom, isoWhiskerRight_hom,
-      isoWhiskerLeft_hom, NatTrans.comp_app, Functor.whiskerLeft_app,
-      Functor.whiskerRight_app, Functor.associator_hom_app, Functor.associator_inv_app,
-      hqAi, hqB'] at h
-    erw [CategoryTheory.Functor.map_id] at h
-    repeat' erw [Category.id_comp] at h
-    repeat' erw [Category.comp_id] at h
-    exact h
+    simp only [q₀, Iso.trans_hom, Iso.symm_hom, isoWhiskerRight_hom, isoWhiskerLeft_hom,
+      NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app,
+      Functor.associator_hom_app, Functor.associator_inv_app, hqAi, hqB'] at h
+    erw [CategoryTheory.Functor.map_id] at h; repeat' erw [Category.id_comp] at h
+    repeat' erw [Category.comp_id] at h; exact h
   have bval (K) : b.hom.app (QY.obj K) =
       cX.hom.app (A.G.obj K) ≫ PX.map (d.b.hom.app K) ≫ B'.G.map (X := PY.obj (SY.functor.obj K))
         (Y := TY.obj (QY.obj K)) (cY.inv.app K) := by
     have h := congr_app hb K
-    simp only [b₀, Iso.trans_hom, Iso.symm_hom, isoWhiskerRight_hom,
-      isoWhiskerLeft_hom, NatTrans.comp_app, Functor.whiskerLeft_app,
-      Functor.whiskerRight_app, Functor.associator_hom_app, Functor.associator_inv_app,
-      hbAi, hbB'] at h
-    erw [CategoryTheory.Functor.map_id] at h
-    repeat' erw [Category.id_comp] at h
-    repeat' erw [Category.comp_id] at h
-    exact h
-  have counitA (M) : A'.adjunction.counit.app (QY.obj M) =
-      QY.map (A.adjunction.counit.app M) := by
+    simp only [b₀, Iso.trans_hom, Iso.symm_hom, isoWhiskerRight_hom, isoWhiskerLeft_hom,
+      NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app,
+      Functor.associator_hom_app, Functor.associator_inv_app, hbAi, hbB'] at h
+    erw [CategoryTheory.Functor.map_id] at h; repeat' erw [Category.id_comp] at h
+    repeat' erw [Category.comp_id] at h; exact h
+  have counitA (M) : A'.adjunction.counit.app (QY.obj M) = QY.map (A.adjunction.counit.app M) := by
     have h := qA.counit M
     erw [hqA', hbA', CategoryTheory.Functor.map_id, Category.id_comp, Category.id_comp] at h
     exact h
-  have counitB (M) : B'.adjunction.counit.app (PY.obj M) =
-      PY.map (B.adjunction.counit.app M) := by
+  have counitB (M) : B'.adjunction.counit.app (PY.obj M) = PY.map (B.adjunction.counit.app M) := by
     have h := qB.counit M
     erw [hqB', hbB', CategoryTheory.Functor.map_id, Category.id_comp, Category.id_comp] at h
     exact h
   have hc : ∀ M, q.hom.app (A'.G.obj M) ≫ B'.F.map (b.hom.app M) ≫
       B'.adjunction.counit.app (TY.obj M) = TY.map (A'.adjunction.counit.app M) := by
     intro M
-    obtain ⟨M, rfl⟩ : ∃ M₀, QY.obj M₀ = M :=
-      ⟨⟨M.obj.obj, hEY ▸ M.obj.property⟩, rfl⟩
+    obtain ⟨M, rfl⟩ : ∃ M₀, QY.obj M₀ = M := ⟨⟨M.obj.obj, hEY ▸ M.obj.property⟩, rfl⟩
     change q.hom.app (QX.obj (A.G.obj M)) ≫ _ = _
     erw [qval, bval]
     erw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp]
     repeat' erw [Category.assoc]
     erw [reassoc_of% ((B'.F.mapIso (cX.app (A.G.obj M))).inv_hom_id)]
     erw [B'.adjunction.counit_naturality (cY.inv.app M), counitB]
-    have hm : B'.F.map (PX.map (d.b.hom.app M)) =
-        PY.map (B.F.map (d.b.hom.app M)) := by
+    have hm : B'.F.map (PX.map (d.b.hom.app M)) = PY.map (B.F.map (d.b.hom.app M)) := by
       have h := qB.q.hom.naturality (d.b.hom.app M)
       simp only [Functor.comp_map] at h
-      erw [hqB', hqB', Category.comp_id, Category.id_comp] at h
-      exact h.symm
+      erw [hqB', hqB', Category.comp_id, Category.id_comp] at h; exact h.symm
     have hd := congrArg (fun f => PY.map f) (d.counit M)
     simp only [CategoryTheory.Functor.map_comp] at hd
     erw [hm, reassoc_of% hd]
-    calc
-      _ = TY.map (QY.map (A.adjunction.counit.app M)) :=
-        iso_map_conjugate cY (A.adjunction.counit.app M)
-      _ = _ := congrArg (fun f => TY.map f) (counitA M).symm
+    exact (iso_map_conjugate cY (A.adjunction.counit.app M)).trans
+      (congrArg (fun f => TY.map f) (counitA M).symm)
   let e : CounitFieldComparison.{u, v} l Ω A' B' TX TY :=
-    { shiftX := csX
-      shiftY := csY
-      comparison :=
-        { q := q
-          b := b
-          counit := hc
-          qShift := inferInstance
-          bShift := inferInstance } }
+    { shiftX := csX, shiftY := csY, comparison :=
+      { q := q, b := b, counit := hc, qShift := inferInstance, bShift := inferInstance } }
   refine ⟨e, ?_, ?_, ?_⟩
   · intro K
     change HEq (q.hom.app (QX.obj K)) (PY.map (d.q.hom.app K))
@@ -375,16 +350,10 @@ theorem exists_integral_scalar_mate_localization
     simp only [eqToIso.hom, eqToIso.inv, eqToHom_app, eqToHom_map]
     exact (eqToHom_comp_heq _ _).trans (comp_eqToHom_heq _ _)
   · unfold scalarShiftLocalization
-    refine ⟨cX, ?_, inferInstance⟩
-    intro K
-    dsimp only [cX]
-    rw [eqToIso.hom, eqToHom_app]
-    exact eqToHom_heq_id_dom _ _ _
+    refine ⟨cX, fun K ↦ ?_, inferInstance⟩
+    dsimp only [cX]; rw [eqToIso.hom, eqToHom_app]; exact eqToHom_heq_id_dom _ _ _
   · unfold scalarShiftLocalization
-    refine ⟨cY, ?_, inferInstance⟩
-    intro K
-    dsimp only [cY]
-    rw [eqToIso.hom, eqToHom_app]
-    exact eqToHom_heq_id_dom _ _ _
+    refine ⟨cY, fun K ↦ ?_, inferInstance⟩
+    dsimp only [cY]; rw [eqToIso.hom, eqToHom_app]; exact eqToHom_heq_id_dom _ _ _
 
 end WeilConjectures.ConstructibleExceptionalCoefficients

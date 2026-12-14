@@ -138,7 +138,7 @@ theorem Scheme.Opens.eq_of_universallyClosed_of_dense {V W : Z.Opens} (h : V ≤
   have hdr : DenseRange (Z.homOfLE h).base := by
     rw [DenseRange, dense_iff_closure_eq, ← Set.univ_subset_iff, hrange,
       ← W.ι.isOpenEmbedding.isOpenMap.preimage_closure_eq_closure_preimage W.ι.continuous]
-    exact fun x _ ↦ hd x.2
+    exact fun x _ ↦ hd x.property
   have : IsDominant (Z.homOfLE h) := ⟨hdr⟩
   refine le_antisymm h fun x hx ↦ ?_
   obtain ⟨y, hy⟩ := (Z.homOfLE h).surjective ⟨x, hx⟩

@@ -61,9 +61,9 @@ theorem etale_limit_affine_stage_tail_colimit
         AddCommGrpCat.ofHom (Sheaf.H.map ((eG i).inv ≫ L.ι.app i) p))
     (i₀ : I) [IsAffine (D.obj (op i₀))] :
     Nonempty (IsColimit (B.whisker
-      (Subtype.mono_coe (· ∈ Set.Ici i₀)).functor)) := by
+      (Subtype.val_monotone (· ∈ Set.Ici i₀)).functor)) := by
   let J := Set.Ici i₀
-  let t : J ⥤ I := (Subtype.mono_coe (· ∈ Set.Ici i₀)).functor
+  let t : J ⥤ I := (Subtype.val_monotone (· ∈ Set.Ici i₀)).functor
   let : Nonempty J := ⟨⟨i₀, le_rfl⟩⟩
   let : IsDirected J (· ≤ ·) := ⟨fun a b ↦ by
     obtain ⟨k, ha, hb⟩ := exists_ge_ge a.val b.val

@@ -44,11 +44,11 @@ This holds for `n = 0`, zero modules and the zero ring, and does not require the
 restriction map to be flat. -/
 theorem tensorResolutionChartHomologyIso_naturality
     (Y : Scheme.{u}) (N : Y.Modules) [N.IsQuasicoherent]
-    (MA NA : ∀ U : Y.affineOpens, ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (sN : ∀ U : Y.affineOpens, NA U ≃ₗ[Γ(Y, U.1)] N.val.obj (op U.1))
+    (MA NA : ∀ U : Y.affineOpens, ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (sN : ∀ U : Y.affineOpens, NA U ≃ₗ[Γ(Y, U.val)] N.val.obj (op U.val))
     (P : ∀ U, ProjectiveResolution (MA U))
     (n : ℕ)
-    (V U : Y.affineOpens) (h : V.1 ≤ U.1)
+    (V U : Y.affineOpens) (h : V.val ≤ U.val)
     (b : NA U →ₛₗ[(Y.presheaf.map (homOfLE h).op).hom] NA V)
     (a : (P U).complex ⟶ ((ModuleCat.restrictScalars
       (Y.presheaf.map (homOfLE h).op).hom).mapHomologicalComplex (.down ℕ)).obj
@@ -60,8 +60,8 @@ theorem tensorResolutionChartHomologyIso_naturality
     (hb : ∀ y : NA U,
       sN V (b y) = N.val.map (homOfLE h).op (sN U y))
     (hk : ∀ (j : ℕ) (x : (P U).complex.X j) (y : NA U),
-      k.f j (x ⊗ₜ[Γ(Y, U.1)] y) =
-        (show (P V).complex.X j from a.f j x) ⊗ₜ[Γ(Y, V.1)] (b y)) :
+      k.f j (x ⊗ₜ[Γ(Y, U.val)] y) =
+        (show (P V).complex.X j from a.f j x) ⊗ₜ[Γ(Y, V.val)] (b y)) :
     let φ := Y.presheaf.map (homOfLE h).op
     let LB := ((tensorRight (NA V)).mapHomologicalComplex (.down ℕ)).obj (P V).complex
     let t := HomologicalComplex.homologyMap k n ≫
@@ -69,17 +69,19 @@ theorem tensorResolutionChartHomologyIso_naturality
     (Scheme.Modules.restrictFunctor (Spec.map φ)).map
         (tensorResolutionChartHomologyIso N U (MA U) (NA U) (sN U) (P U) n).hom ≫
         (((CochainComplex.mapBifunctor (tensorResolutionChartComplex U (MA U) (P U))
-          (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+          (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj
             ((CochainComplex.singleFunctor Y.Modules 0).obj N))
-          (curriedTensor (Spec Γ(Y, U.1)).Modules)).sc (-(n : ℤ))).mapHomologyIso
+          (curriedTensor (Spec Γ(Y, U.val)).Modules)).sc (-(n : ℤ))).mapHomologyIso
             (Scheme.Modules.restrictFunctor (Spec.map φ))).inv ≫
         HomologicalComplex.homologyMap
           (tensorResolutionRestrictionTensorMap (Spec.map φ)
             (tensorResolutionChartComplex U (MA U) (P U))
-            (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+            (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up
+                ℤ)).obj
               ((CochainComplex.singleFunctor Y.Modules 0).obj N))
             (tensorResolutionChartComplex V (MA V) (P V))
-            (((Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+            (((Scheme.Modules.restrictFunctor V.property.fromSpec).mapHomologicalComplex (.up
+                ℤ)).obj
               ((CochainComplex.singleFunctor Y.Modules 0).obj N))
             (tensorResolutionSemilinearComplexMap φ (.up ℤ)
               ((P U).complex.extend ComplexShape.embeddingDownNat)
@@ -102,15 +104,15 @@ theorem tensorResolutionChartHomologyIso_naturality
     intro y
     exact hb y
   have hk' : ∀ (j : ℕ) (x : (P U).complex.X j) (y : NA U),
-      k.f j (x ⊗ₜ[Γ(Y, U.1)] y) =
-        (show (P V).complex.X j from a.f j x) ⊗ₜ[Γ(Y, V.1)] (show NA V from b' y) := by
+      k.f j (x ⊗ₜ[Γ(Y, U.val)] y) =
+        (show (P V).complex.X j from a.f j x) ⊗ₜ[Γ(Y, V.val)] (show NA V from b' y) := by
     intro j x y
     exact hk j x y
   let EA := tensorResolutionChartComplex U (MA U) (P U)
   let EB := tensorResolutionChartComplex V (MA V) (P V)
   let N0 := (CochainComplex.singleFunctor Y.Modules 0).obj N
-  let RU := (Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)
-  let RV := (Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex (.up ℤ)
+  let RU := (Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)
+  let RV := (Scheme.Modules.restrictFunctor V.property.fromSpec).mapHomologicalComplex (.up ℤ)
   let a' := tensorResolutionSemilinearComplexMap φ (.up ℤ)
     ((P U).complex.extend ComplexShape.embeddingDownNat)
     ((P V).complex.extend ComplexShape.embeddingDownNat)

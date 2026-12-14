@@ -33,7 +33,7 @@ theorem Ideal.exists_notMem_mul_pow_eq_zero_of_mem_minimalPrimes {p : Ideal R}
       ((IsLocalization.AtPrime.to_map_mem_maximal_iff _ p x).mpr hx)
   rw [← map_pow] at hn
   obtain ⟨y, hy⟩ := (IsLocalization.map_eq_zero_iff p.primeCompl _ _).mp hn
-  exact ⟨y, y.2, n, hy⟩
+  exact ⟨y, y.property, n, hy⟩
 
 namespace PrimeSpectrum
 
@@ -48,7 +48,7 @@ theorem exists_notMem_and_disjoint_basicOpen_of_mem_minimalPrimes {p : PrimeSpec
   obtain ⟨t, rfl⟩ := isCompact_isOpen_iff.mp ⟨hW', hW⟩
   rw [Set.notMem_compl_iff, mem_zeroLocus] at hpW
   choose s hs n hn using fun g : {x // x ∈ t} =>
-    Ideal.exists_notMem_mul_pow_eq_zero_of_mem_minimalPrimes hp (hpW g.2)
+    Ideal.exists_notMem_mul_pow_eq_zero_of_mem_minimalPrimes hp (hpW g.property)
   refine ⟨∏ g ∈ t.attach, s g, Submonoid.prod_mem p.asIdeal.primeCompl fun g _ ↦ hs g, ?_⟩
   rw [Set.disjoint_compl_right_iff_subset]
   intro q hq
@@ -56,7 +56,7 @@ theorem exists_notMem_and_disjoint_basicOpen_of_mem_minimalPrimes {p : PrimeSpec
   intro g hg
   have hsg : s ⟨g, hg⟩ ∉ q.asIdeal := fun h ↦
     hq (q.asIdeal.mem_of_dvd (Finset.dvd_prod_of_mem _ (Finset.mem_attach _ ⟨g, hg⟩)) h)
-  exact q.2.mem_of_pow_mem (n ⟨g, hg⟩)
-    ((q.2.mem_or_mem (hn ⟨g, hg⟩ ▸ q.asIdeal.zero_mem)).resolve_left hsg)
+  exact q.isPrime.mem_of_pow_mem (n ⟨g, hg⟩)
+    ((q.isPrime.mem_or_mem (hn ⟨g, hg⟩ ▸ q.asIdeal.zero_mem)).resolve_left hsg)
 
 end PrimeSpectrum

@@ -74,31 +74,31 @@ private theorem strictLocal_germ
   ∀ (j : SmallModel.{u} (strictHenselizationNeighbourhoods s))
     (v : (pointSmallEtale (t ≫ strictHenselizationStructuralMap s)).fiber.obj
       ((AffineEtale.Spec S).obj
-        ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).1)),
+        ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).obj)),
     v.left = t ≫ (strictHenselizationCone s).π.app (op (op j)) ≫
       Spec.map (ΓSpecIso
         ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj
-          j).1.left.unop).inv →
+          j).obj.left.unop).inv →
     (pointSmallEtale s).toPresheafFiber
         ((AffineEtale.Spec S).obj
-          ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).1)
-        ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).2
+          ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).obj)
+        ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).val
         G.obj ≫ Etale.etaleStalkSpecialization s t G =
       (pointSmallEtale (t ≫ strictHenselizationStructuralMap s)).toPresheafFiber
         ((AffineEtale.Spec S).obj
-          ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).1)
+          ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).obj)
         v G.obj := by
   intro j v hv
   let g := strictHenselizationStructuralMap s
   let U := (AffineEtale.Spec S).obj
-    ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).1
+    ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).obj
   let H := (Etale.upperStar AddCommGrpCat.{u + 1} g).obj G
   let T : (strictHenselizationScheme s).Etale := Scheme.Etale.mk (𝟙 _)
   let x : (pointSmallEtale t).fiber.obj T := Over.homMk t (by change t ≫ 𝟙 _ = t; simp)
   have hrestr := (Classical.choose_spec
     ((Etale.strictLocalSectionCone s).existsUnique_restriction G)).1 j
   change (pointSmallEtale s).toPresheafFiber U
-      ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).2
+      ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).val
       G.obj ≫ _ = _ at hrestr
   unfold Etale.etaleStalkSpecialization
   rw [← Category.assoc, ← Category.assoc, ← Category.assoc, hrestr]
@@ -151,7 +151,7 @@ theorem Etale.bijective_moduleSpecialization_of_abelianIso
       Iso.hom_inv_id_assoc]
     let N := (equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse ⋙
       strictHenselizationAffineInclusion s ⋙ ObjectProperty.ι
-        (fun n : (pointSmallEtale s).fiber.Elements ↦ IsAffine n.1.left)
+        (fun n : (pointSmallEtale s).fiber.Elements ↦ IsAffine n.obj.left)
     have : N.Initial := (strictHenselization_properties s).1
     let c := ((pointSmallEtale s).presheafFiberCocone H.obj).whisker N.op
     have hc : IsColimit c :=
@@ -160,14 +160,14 @@ theorem Etale.bijective_moduleSpecialization_of_abelianIso
     apply hc.hom_ext
     intro j
     let U := (AffineEtale.Spec S).obj
-      ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j.unop).1
+      ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j.unop).obj
     let x := ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj
-      j.unop).2
+      j.unop).val
     let v : (pointSmallEtale w).fiber.obj U :=
       Over.homMk (t ≫ (strictHenselizationCone s).π.app (op j) ≫
         Spec.map (ΓSpecIso
           (((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj
-            j.unop).1.left.unop)).inv) (by
+            j.unop).obj.left.unop)).inv) (by
         dsimp [U, w]
         rw [Category.assoc, Category.assoc,
           ((exists_strictHenselizationStructuralMap s).choose_spec j.unop)]

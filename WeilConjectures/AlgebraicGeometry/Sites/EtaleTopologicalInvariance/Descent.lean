@@ -478,11 +478,10 @@ theorem exists_affine_descent :
         (pullback.fst (pr₂ ι p V'' ≫ pS ι p) (pS ι p)).appTop y :=
     hP₂.tensorEquiv_tmul rfl rfl
   let ξₐ : A' ⊗[R] E ≃ₐ[R] Γ(P ι p V'', ⊤) :=
-    { ξ with
-      commutes' := fun r ↦ by
-        change ξ (algebraMap R (A' ⊗[R] E) r) = algebraMap R Γ(P ι p V'', ⊤) r
-        rw [Algebra.TensorProduct.algebraMap_apply, ξ_tmul, map_one, mul_one]
-        rfl }
+    .ofCommutes ξ fun r ↦ by
+      change ξ (algebraMap R (A' ⊗[R] E) r) = algebraMap R Γ(P ι p V'', ⊤) r
+      rw [Algebra.TensorProduct.algebraMap_apply, ξ_tmul, map_one, mul_one]
+      rfl
   have ξₐ_apply : ∀ t, ξₐ t = ξ t := fun _ ↦ rfl
   let Θ : A' ⊗[R] (A' ⊗[R] E) →+* Γ(P₂ ι p V'', ⊤) :=
     ξ₂.toRingHom.comp (Algebra.TensorProduct.map (AlgHom.id R A') ξₐ.toAlgHom).toRingHom
@@ -567,7 +566,7 @@ theorem exists_affine_descent :
     Scheme.toSpecΓ_naturality, Category.assoc, Category.assoc, ← Spec.map_comp, ← Spec.map_comp]
   congr 2
   ext x
-  have hx := D.δ_of_mem_descended x.2
+  have hx := D.δ_of_mem_descended x.property
   have := δ_apply x
   rw [hx, ξ_tmul, map_one, one_mul] at this
   exact this.symm
@@ -662,7 +661,7 @@ theorem exists_of_affine_descent [IsAffine N] (hQ : IsPullback w q (pS ι p) nS)
   -- the structure map `V₀ ⟶ Y`
   have hrange : Set.range (V₀.ι ≫ nS).base ⊆ Set.range ι.base := by
     rintro _ ⟨y₀, rfl⟩
-    obtain ⟨_, ⟨x, rfl⟩, hy₀⟩ := y₀.2
+    obtain ⟨_, ⟨x, rfl⟩, hy₀⟩ := y₀.property
     refine ⟨p (v V'' x), ?_⟩
     have h1 : (j ≫ q) x = V₀.ι y₀ := by rw [Scheme.Hom.comp_apply, hy₀]; rfl
     have h2 : (j ≫ q) ≫ nS = v V'' ≫ p ≫ ι := by

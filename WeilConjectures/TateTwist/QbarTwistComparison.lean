@@ -69,10 +69,10 @@ instance isIso_padicIntRingObjToPadicIntegers_bot :
 /-- The reduction `𝒪̲_E ⟶ (𝒪_E ⧸ ℓ^{n+1})̲` is the cokernel of the multiplication by `ℓ^{n+1}`. -/
 noncomputable def isColimitSpEllPointReduction (E : PadicAlgCl.FiniteIntermediateField ℓ)
     (n : ℕ) :
-    IsColimit (CokernelCofork.ofπ (f := ((ℓ : ℤ) ^ (n + 1) • 𝟙 (padicIntegersRingObj.{u} ℓ E.1)))
+    IsColimit (CokernelCofork.ofπ (f := ((ℓ : ℤ) ^ (n + 1) • 𝟙 (padicIntegersRingObj.{u} ℓ E.val)))
       (AlgebraicGeometry.ProEtale.spEllPointReduction.{u} ℓ E n)
-      (zsmul_id_comp_padicIntegersRingObjToIntegersModPow ℓ E.1 (n + 1))) :=
-  (shortExact_padicIntegersRingObjToIntegersModPow ℓ E.1 (n + 1)).gIsCokernel
+      (zsmul_id_comp_padicIntegersRingObjToIntegersModPow ℓ E.val (n + 1))) :=
+  (shortExact_padicIntegersRingObjToIntegersModPow ℓ E.val (n + 1)).gIsCokernel
 
 end Profinite
 
@@ -101,12 +101,12 @@ lemma isIso_spEllReduction_whiskerRight (E : PadicAlgCl.FiniteIntermediateField 
   have hc := (CokernelCofork.ofπ _ _).mapIsColimit
     (Profinite.isColimitSpEllPointReduction ℓ E n) G
   refine CokernelCofork.IsColimit.isIso_π _ hc ?_
-  let A := (upperStarFromPoint X).obj (Profinite.padicIntegersRingObj.{u} ℓ E.1)
+  let A := (upperStarFromPoint X).obj (Profinite.padicIntegersRingObj.{u} ℓ E.val)
   have h₁ : (((ℓ : ℤ) ^ (n + 1)) • 𝟙 A) ▷ M = ((ℓ : ℤ) ^ (n + 1)) • (𝟙 A ▷ M) :=
     (tensorRight M).map_zsmul (f := 𝟙 A) (r := (ℓ : ℤ) ^ (n + 1))
   have h₂ : A ◁ (((ℓ : ℤ) ^ (n + 1)) • 𝟙 M) = ((ℓ : ℤ) ^ (n + 1)) • (A ◁ 𝟙 M) :=
     (tensorLeft A).map_zsmul (f := 𝟙 M) (r := (ℓ : ℤ) ^ (n + 1))
-  have h₃ : G.map (((ℓ : ℤ) ^ (n + 1)) • 𝟙 (Profinite.padicIntegersRingObj.{u} ℓ E.1)) =
+  have h₃ : G.map (((ℓ : ℤ) ^ (n + 1)) • 𝟙 (Profinite.padicIntegersRingObj.{u} ℓ E.val)) =
       (upperStarFromPoint X).map (((ℓ : ℤ) ^ (n + 1)) • 𝟙 _) ▷ M := rfl
   rw [h₃, Functor.map_zsmul, CategoryTheory.Functor.map_id, h₁, id_whiskerRight,
     ← MonoidalCategory.whiskerLeft_id, ← h₂, hM, MonoidalPreadditive.whiskerLeft_zero]
@@ -273,7 +273,7 @@ noncomputable def tateTwistOneIsoExtendScalarsSpRationalTwist :
     tateTwistOne X ℓ ≅ (Mod.extendScalars
       (coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ 𝔼) X)).obj
         (spRationalTwist X ℓ 𝔼) :=
-  (extendScalarsIntegralTateTwistOneIso X ℓ (𝔼).1).symm ≪≫
+  (extendScalarsIntegralTateTwistOneIso X ℓ (𝔼).val).symm ≪≫
     ((Mod.extendScalarsCompIsoOfEq (CondensedRing.coefficientMap_comp_eq _ _ _
       (Profinite.padicIntegersRingObjToContinuousMapRingObj_comp_padicSubfieldRingObjToPadicAlgCl
         ℓ 𝔼) X)).app _).symm ≪≫

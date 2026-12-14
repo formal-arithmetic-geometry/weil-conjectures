@@ -146,11 +146,11 @@ lemma mem_smallEtaleTopology_iff {U : X.Etale} (S : Sieve U) :
     S ∈ X.smallEtaleTopology U ↔
       ∀ x : U.left, ∃ (V : X.Etale) (g : V ⟶ U), S g ∧ x ∈ Set.range g.left := by
   let ι := Σ V : X.Etale, { g : V ⟶ U // S g }
-  have hS : Sieve.ofArrows (fun i : ι ↦ i.1) (fun i ↦ i.2.1) = S := by
+  have hS : Sieve.ofArrows (fun i : ι ↦ i.1) (fun i ↦ i.2.val) = S := by
     apply le_antisymm
     · rw [Sieve.ofArrows, Sieve.generate_le_iff]
       rintro V g ⟨i⟩
-      exact i.2.2
+      exact i.2.property
     · intro V g hg
       exact ⟨V, 𝟙 V, g, Presieve.ofArrows.mk (⟨V, g, hg⟩ : ι), by simp⟩
   conv_lhs => rw [← hS, ofArrows_mem_smallEtaleTopology_iff]
@@ -158,7 +158,7 @@ lemma mem_smallEtaleTopology_iff {U : X.Etale} (S : Sieve U) :
   constructor
   · intro h x
     obtain ⟨i, hi⟩ := h x
-    exact ⟨i.1, i.2.1, i.2.2, hi⟩
+    exact ⟨i.1, i.2.val, i.2.property, hi⟩
   · intro h x
     obtain ⟨V, g, hg, hx⟩ := h x
     exact ⟨⟨V, g, hg⟩, hx⟩
@@ -298,11 +298,11 @@ theorem isSheaf_smallEtaleTopology_iff {X : Scheme.{u}} (P : X.Etaleᵒᵖ ⥤ T
       ((Presieve.isSheafFor_iff_generate _).2 (h _ hS)) x hx
   · intro h U S hS
     let ι := Σ V : X.Etale, { g : V ⟶ U // S g }
-    have hS' : Sieve.ofArrows (fun i : ι ↦ i.1) (fun i ↦ i.2.1) = S := by
+    have hS' : Sieve.ofArrows (fun i : ι ↦ i.1) (fun i ↦ i.2.val) = S := by
       apply le_antisymm
       · rw [Sieve.ofArrows, Sieve.generate_le_iff]
         rintro V g ⟨i⟩
-        exact i.2.2
+        exact i.2.property
       · intro V g hg
         exact ⟨V, 𝟙 V, g, Presieve.ofArrows.mk (⟨V, g, hg⟩ : ι), by simp⟩
     rw [← hS'] at hS ⊢

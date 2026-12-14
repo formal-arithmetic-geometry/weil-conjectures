@@ -132,7 +132,7 @@ theorem exists_coherent_submodule_of_support_union
       rwa [← restrict_stalk_subsingleton F V x]
     have hxZ : V.ι x ∈ Z := by
       have hm : V.ι x ∈ Z ∪ Z' := by rw [← hSupp]; exact hxF
-      exact hm.resolve_right x.2
+      exact hm.resolve_right x.property
     change x ∈ (K.comap V.ι).support
     rw [IdealSheafData.support_comap]
     change V.ι x ∈ (K.support : Set X)

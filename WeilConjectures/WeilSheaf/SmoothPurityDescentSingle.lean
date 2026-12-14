@@ -48,8 +48,10 @@ noncomputable def tateTwistConstantSingleIso (d : ℤ) :
     ((tateTwistCompιIso (k₀ := k₀) (l := l) (X := X) d).app _ ≪≫
       ((ProEtaleWeilSheaf.constantTwist k₀ l X
         (WeilSheaf.cyclotomicUnit k₀ l ^ d)).mapDerivedCategorySingleFunctor 0).app _ ≪≫
-      (DerivedCategory.singleFunctor _ 0).mapIso
-        (WeilSheaf.tateTwistSheafObjIso k₀ l X d).symm)
+      (by
+        simp only [Functor.comp_obj]
+        exact (DerivedCategory.singleFunctor _ 0).mapIso
+          (WeilSheaf.tateTwistSheafObjIso k₀ l X d).symm))
 
 /-- A sheaf-level descent comparison identifies native descent of any specified
 shift of that sheaf. -/

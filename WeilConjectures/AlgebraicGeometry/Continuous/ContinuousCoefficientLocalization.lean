@@ -137,7 +137,7 @@ theorem continuousCoefficientLocalization (l : ℕ) [Fact l.Prime] (E : Type u)
           (hO _).mpr x.property.le⟩,
           continuous_uliftUp.comp (Continuous.subtype_mk
             (continuous_const.mul ((continuous_uliftDown.comp s.continuous).comp
-              continuous_subtype_val)) _)⟩
+              continuous_subtypeVal)) _)⟩
       let z : Localization.Away (ContinuousMap.const V.unop.left t) :=
         IsLocalization.mk' _ a (⟨ContinuousMap.const V.unop.left t ^ n,
           n, rfl⟩ : Submonoid.powers (ContinuousMap.const V.unop.left t))

@@ -168,7 +168,7 @@ noncomputable def etaleReductionIntegralTateTwistIso (d : ℕ) :
             (isLocallyFree_integralTateTwistNat ℓ E Y.hom d).flat) ≪≫
         ((finiteCoefficientModEquivalence Y.left _).functor.mapDerivedCategorySingleFunctor
           0).app _ ≪≫
-        (DerivedCategory.singleFunctor _ 0).mapIso
+        (DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso
           (finiteCoefficientModEquivalenceExtendScalarsIntegralTateTwistNatIso ℓ E n Y.hom d)) ≪≫
     rightDerivedComparisonLowerStarSingleFunctorIso _ _ _ ≪≫
     (Etale.tateObjectNatIsoSingleFunctor _ _ d).symm

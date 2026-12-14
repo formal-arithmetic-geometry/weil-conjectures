@@ -66,9 +66,9 @@ private theorem tensor_domain_of_algClosed
     have hmem (z : R × S) (hz : z ∈ sx ∪ sy) : z.2 ∈ D :=
       Algebra.subset_adjoin (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hz))
     let x' : R ⊗[k] D :=
-      ∑ z ∈ sx.attach, z.1.1 ⊗ₜ ⟨z.1.2, hmem _ (Finset.mem_union_left sy z.2)⟩
+      ∑ z ∈ sx.attach, z.val.1 ⊗ₜ ⟨z.val.2, hmem _ (Finset.mem_union_left sy z.property)⟩
     let y' : R ⊗[k] D :=
-      ∑ z ∈ sy.attach, z.1.1 ⊗ₜ ⟨z.1.2, hmem _ (Finset.mem_union_right sx z.2)⟩
+      ∑ z ∈ sy.attach, z.val.1 ⊗ₜ ⟨z.val.2, hmem _ (Finset.mem_union_right sx z.property)⟩
     have hx' : ι x' = x := by
       rw [hx]
       simp only [x', map_sum, ι, Algebra.TensorProduct.map_tmul, AlgHom.id_apply,

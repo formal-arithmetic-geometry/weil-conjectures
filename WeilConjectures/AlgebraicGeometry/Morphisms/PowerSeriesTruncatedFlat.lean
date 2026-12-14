@@ -36,7 +36,7 @@ theorem truncated_constants_flat (A : Type u) [CommRing A] (d n : ℕ) :
   let Q := B ⧸ I
   let E := {e : Fin d →₀ ℕ // e.degree < n + 1}
   let : Fintype E := (Finsupp.finite_of_degree_lt (n + 1)).fintype
-  have hmem (F : B) : F ∈ I ↔ ∀ e : E, coeff e.1 F = 0 := by
+  have hmem (F : B) : F ∈ I ↔ ∀ e : E, coeff e.val F = 0 := by
     have hk := (quotient_first_variables_kernels A d 0 (Nat.zero_le d)).2
     dsimp [I]
     rw [hk]
@@ -45,23 +45,23 @@ theorem truncated_constants_flat (A : Type u) [CommRing A] (d n : ℕ) :
     rw [h]
     constructor
     · intro h e
-      have he := h e.1 e.2
-      simpa [Ideal.bot_pow (Nat.sub_ne_zero_of_lt e.2)] using he
+      have he := h e.val e.property
+      simpa [Ideal.bot_pow (Nat.sub_ne_zero_of_lt e.property)] using he
     · intro h e he
       simp [h ⟨e, he⟩]
   let low : (E → A) →ₗ[A] B :=
-    { toFun := fun v ↦ ∑ e : E, monomial e.1 (v e)
+    { toFun := fun v ↦ ∑ e : E, monomial e.val (v e)
       map_add' := by
         intro v w
         simp only [Pi.add_apply, map_add, Finset.sum_add_distrib]
       map_smul' := by
         intro a v
         simp only [Pi.smul_apply, map_smul, Finset.smul_sum, RingHom.id_apply] }
-  have hcoeff (v : E → A) (e : E) : coeff e.1 (low v) = v e := by
-    change coeff e.1 (∑ a : E, monomial a.1 (v a)) = v e
+  have hcoeff (v : E → A) (e : E) : coeff e.val (low v) = v e := by
+    change coeff e.val (∑ a : E, monomial a.val (v a)) = v e
     rw [map_sum]
     rw [Finset.sum_eq_single e]
-    · exact coeff_monomial_same e.1 (v e)
+    · exact coeff_monomial_same e.val (v e)
     · intro a _ hne
       apply coeff_monomial_ne
       intro h
@@ -80,7 +80,7 @@ theorem truncated_constants_flat (A : Type u) [CommRing A] (d n : ℕ) :
       exact he
     · intro q
       obtain ⟨F, rfl⟩ := Ideal.Quotient.mk_surjective q
-      refine ⟨(fun e ↦ coeff e.1 F), ?_⟩
+      refine ⟨(fun e ↦ coeff e.val F), ?_⟩
       apply (Ideal.Quotient.mk_eq_mk_iff_sub_mem _ _).mpr
       apply (hmem _).mpr
       intro e

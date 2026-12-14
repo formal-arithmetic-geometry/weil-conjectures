@@ -50,7 +50,7 @@ private def framePullbackMap {T T' : Scheme.{u}} (v : T' ⟶ T)
     (etaleIsoTorsor L).sheaf.obj ⟶
       (MorphismProperty.Over.pullback @Etale ⊤ v).op ⋙ (etaleIsoTorsor L').sheaf.obj where
   app U := TypeCat.ofHom fun x ↦
-    have : IsIso (etaleIsoTorsorVal L (U := U) x) := x.down.2
+    have : IsIso (etaleIsoTorsorVal L (U := U) x) := x.down.property
     have hx : IsIso (presheafHomPullback v L U.unop (etaleIsoTorsorVal L (U := U) x)) :=
       isIso_presheafHomPullback v L U.unop (etaleIsoTorsorVal L (U := U) x)
     have he : IsIso

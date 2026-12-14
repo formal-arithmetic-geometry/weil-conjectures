@@ -371,9 +371,10 @@ private theorem finite_native_coefficient
   apply Subtype.ext
   apply ContinuousMap.ext
   intro x
-  change (C.rationalInclusion.hom.app U ((finiteSectionIso X l A B R E).hom.hom.app U a)).down.1 x =
+  change (C.rationalInclusion.hom.app U ((finiteSectionIso X l A B R E).hom.hom.app U a)).down.val x
+      =
     (((ProEtale.padicSubfieldRingObjToPadicAlgCl X l E ≫
-      (ProEtale.NativeEncoding.coefficientIso l X).hom).hom.app U) a).down.1 x
+      (ProEtale.NativeEncoding.coefficientIso l X).hom).hom.app U) a).down.val x
   erw [C.rationalInclusion_normalized]
   change E.val.val ((Shrink.algEquiv (Padic l) E.val)
     (rationalCoefficientValue l (Coefficient.{u} l (PadicAlgCl l) E) X U

@@ -38,7 +38,7 @@ attribute [local instance] affineAlgebra in
 an algebraically closed field is the image of a geometric point over `y`.** -/
 lemma GeometricFiber.exists_apply_default_eq_of_isIntegralHom [IsIntegralHom f] [IsAlgClosed Ω]
     (x : X) (hx : f x = y default) :
-    ∃ t : GeometricFiber f y, t.1 default = x := by
+    ∃ t : GeometricFiber f y, t.val default = x := by
   obtain ⟨Y₀, hY₀, hy, -⟩ :=
     exists_isAffineOpen_mem_and_subset (X := Y) (x := y default) (U := ⊤) trivial
   have : Algebra.IsIntegral Γ(Y, Y₀) Γ(X, f ⁻¹ᵁ Y₀) :=
@@ -77,7 +77,7 @@ set_option backward.isDefEq.respectTransparency.types false in
 /-- **Shrinking away from a closed subset without geometric points**, for an integral
 morphism. -/
 theorem exists_hom_preimage_eq_bot_of_isIntegralHom (c : Nbhd y)
-    (C : Set (pullback c.1.hom f : Scheme.{u}))
+    (C : Set (pullback c.obj.hom f : Scheme.{u}))
     (hC : IsClosed C) (h : ∀ t : GeometricFiber f y, basePt f c t default ∉ C) :
     ∃ (c' : Nbhd y) (g : c' ⟶ c), (f.Etale.map g.val).left.base ⁻¹' C = ∅ := by
   obtain @⟨U, u⟩ := c
@@ -87,10 +87,10 @@ theorem exists_hom_preimage_eq_bot_of_isIntegralHom (c : Nbhd y)
     rintro ⟨z, hzC, hz⟩
     obtain ⟨z', hz'⟩ := GeometricFiber.exists_apply_default_eq_of_isIntegralHom
       (pullback.fst U.hom f) u.left z hz
-    refine h ⟨z'.1 ≫ pullback.snd U.hom f, ?_⟩ ?_
-    · rw [Category.assoc, ← pullback.condition, ← Category.assoc, z'.2]
+    refine h ⟨z'.val ≫ pullback.snd U.hom f, ?_⟩ ?_
+    · rw [Category.assoc, ← pullback.condition, ← Category.assoc, z'.property]
       exact CategoryTheory.Over.w u
-    · rw [basePt_eq_of_comp_fst_eq f (Functor.elementsMk _ U u) z'.1 z'.2, hz']
+    · rw [basePt_eq_of_comp_fst_eq f (Functor.elementsMk _ U u) z'.val z'.property, hz']
       exact hzC
   let U' : U.left.Opens := ⟨Zᶜ, hZc.isOpen_compl⟩
   have hrange : Set.range u.left.base ⊆ Set.range U'.ι.base := by

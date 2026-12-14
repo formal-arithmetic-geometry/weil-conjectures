@@ -130,11 +130,11 @@ noncomputable instance hasCoproducts_boundedConstructibleLocalizingClosure
     IsGrothendieckAbelian.hasColimits _
   let : HasCoproducts.{u + 1} (Mod
       (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) (condensedRingObj Λ X)) :=
-    fun I ↦ HasColimitsOfSize.has_colimits_of_shape (Discrete I)
+    .mk fun I ↦ HasColimitsOfSize.has_colimits_of_shape (Discrete I)
   let : HasCoproducts.{u + 1} (DerivedCategory (Mod
       (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) (condensedRingObj Λ X))) :=
     CategoryTheory.derived_hasCoproducts
-  intro I
+  refine .mk fun I ↦ ?_
   exact hasColimitsOfShape_of_closedUnderColimits (Discrete I)
     (boundedConstructibleLocalizingClosure Λ X)
 

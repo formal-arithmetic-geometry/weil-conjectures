@@ -49,14 +49,14 @@ private theorem coherent_pushforward {X Y : Scheme.{u}} [IsNoetherian Y]
     F.property
   have : F.obj.IsQuasicoherent := hq.1
   have : F.obj.IsFinitePresentation := by
-    have hfp (V : X.affineOpens) : (F.obj.over V.1).IsFinitePresentation := by
+    have hfp (V : X.affineOpens) : (F.obj.over V.val).IsFinitePresentation := by
       have := IsLocallyNoetherian.component_noetherian V
-      have := Scheme.Modules.coherent_affine_sections_finite X F.obj F.property V.1 V.2
-      have hp := Module.finitePresentation_of_finite Γ(X, V.1) Γ(F.obj, V.1)
+      have := Scheme.Modules.coherent_affine_sections_finite X F.obj F.property V.val V.property
+      have hp := Module.finitePresentation_of_finite Γ(X, V.val) Γ(F.obj, V.val)
       exact (((Scheme.Modules.quasicoherent_finite_type_affine.{u, u} X).2 F.obj hq.1).1
-        V.1 V.2).2.mpr hp
+        V.val V.property).2.mpr hp
     exact @SheafOfModules.IsFinitePresentation.of_coversTop _ _ _ _ _ _ _ _ F.obj
-      X.affineOpens (fun V ↦ V.1) (by
+      X.affineOpens (fun V ↦ V.val) (by
         rw [Opens.coversTop_iff]
         exact iSup_affineOpens_eq_top X) hfp
   have hfp := Scheme.Modules.isFinitePresentation_higherDirectImage f F.obj 0
@@ -74,15 +74,15 @@ theorem completedAffine_pullback_objects
     {X Y : Scheme.{u}} [IsNoetherian Y]
     (J : Y.IdealSheafData) (f : X ⟶ Y) [IsProper f]
     (G : CoherentFormalModule Y J) (F : CoherentModules X) (U : Y.affineOpens)
-    [IsNoetherianRing (AdicCompletion (J.ideal U) Γ(Y, U.1))] :
-    let B := Γ(Y, U.1)
+    [IsNoetherianRing (AdicCompletion (J.ideal U) Γ(Y, U.val))] :
+    let B := Γ(Y, U.val)
     let R := AdicCompletion (J.ideal U) B
     let S := Spec (CommRingCat.of R)
     let I := (J.ideal U).map (algebraMap B R)
     let J₀ := Scheme.IdealSheafData.ofIdealTop
       (I.map (Scheme.ΓSpecIso (CommRingCat.of R)).inv.hom)
     let g : S ⟶ Y := Spec.map (CommRingCat.ofHom (algebraMap B R)) ≫
-      U.2.isoSpec.inv ≫ U.1.ι
+      U.property.isoSpec.inv ≫ U.val.ι
     let Z := pullback f g
     let p : Z ⟶ S := pullback.snd f g
     ∃ (G₀ : CoherentFormalModule S J₀) (F₀ : CoherentModules Z)
@@ -92,14 +92,14 @@ theorem completedAffine_pullback_objects
       F₀.obj = (Scheme.Modules.tensorPullback (pullback.fst f g)).obj F.obj ∧
       Flat g ∧ J.comap g = J₀ := by
   classical
-  let B := Γ(Y, U.1)
+  let B := Γ(Y, U.val)
   let R := AdicCompletion (J.ideal U) B
   let S := Spec (CommRingCat.of R)
   let I := (J.ideal U).map (algebraMap B R)
   let J₀ := Scheme.IdealSheafData.ofIdealTop
     (I.map (Scheme.ΓSpecIso (CommRingCat.of R)).inv.hom)
   let g : S ⟶ Y := Spec.map (CommRingCat.ofHom (algebraMap B R)) ≫
-    U.2.isoSpec.inv ≫ U.1.ι
+    U.property.isoSpec.inv ≫ U.val.ι
   let Z := pullback f g
   let p : Z ⟶ S := pullback.snd f g
   change ∃ (G₀ : CoherentFormalModule S J₀) (F₀ : CoherentModules Z)
@@ -114,7 +114,7 @@ theorem completedAffine_pullback_objects
   have hg : Flat g := by dsimp only [g]; infer_instance
   have hI : J.comap g = J₀ := by
     apply Scheme.IdealSheafData.ext_of_isAffine
-    change (J.comap (Spec.map (CommRingCat.ofHom (algebraMap B R)) ≫ U.2.fromSpec)).ideal
+    change (J.comap (Spec.map (CommRingCat.ofHom (algebraMap B R)) ≫ U.property.fromSpec)).ideal
         ⟨⊤, isAffineOpen_top S⟩ = _
     rw [Scheme.IdealSheafData.ideal_top_comap_specMap_fromSpec,
       Scheme.IdealSheafData.ideal_top_ofIdealTop]

@@ -61,8 +61,8 @@ private theorem stalk_isZero_of_zero_over (X : Scheme.{u}) (U : X.Opens)
 theorem koszulRegularImmersion_ext_offRank_stalk
     {Z Y : Scheme.{u}} (i : Z ⟶ Y) [IsClosedImmersion i]
     [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]
-    (hregular : ∀ z : Z, ∃ U : Y.affineOpens, i z ∈ U.1 ∧
-      ∃ (n : ℕ) (f : Fin n → Γ(Y, U.1)),
+    (hregular : ∀ z : Z, ∃ U : Y.affineOpens, i z ∈ U.val ∧
+      ∃ (n : ℕ) (f : Fin n → Γ(Y, U.val)),
         Ideal.span (Set.range f) = i.ker.ideal U ∧
           RingTheory.Sequence.IsKoszulRegular f)
     (r : LocallyConstant Z ℕ)
@@ -83,14 +83,14 @@ theorem koszulRegularImmersion_ext_offRank_stalk
       ((Scheme.Modules.tensorPullback i).obj F)) := by
   obtain ⟨U, hzU, n, f, hf, hreg⟩ := hregular z
   obtain ⟨b, _⟩ := ExteriorAlgebra.exists_koszul_conormal_basis
-    (Γ(Y, U.1) : Type u) (i.ker.ideal U) n f hreg hf
+    (Γ(Y, U.val) : Type u) (i.ker.ideal U) n f hreg hf
   have hrn : r z = n := (hr z).trans ((affine_conormal_frame i U n b).2 z hzU)
   have hqn : q ≠ (n : ℤ) := by simpa only [hrn] using hq
-  let := HasDerivedCategory.standard (ModuleCat.{u} (Γ(Y, U.1) : Type u))
+  let := HasDerivedCategory.standard (ModuleCat.{u} (Γ(Y, U.val) : Type u))
   obtain ⟨φ, hφ, _⟩ := ExteriorAlgebra.exists_unique_koszul_conormal_comparison
-    (Γ(Y, U.1) : Type u) (i.ker.ideal U) n f hreg hf
+    (Γ(Y, U.val) : Type u) (i.ker.ideal U) n f hreg hf
   have hdual := (ExteriorAlgebra.koszul_conormal_comparison_cohomology
-    (Γ(Y, U.1) : Type u) (i.ker.ideal U) n f hreg hf φ hφ.1).2.1 q hqn
+    (Γ(Y, U.val) : Type u) (i.ker.ideal U) n f hreg hf φ hφ.1).2.1 q hqn
   obtain ⟨e⟩ := affine_koszul_scalar_ext_comparison i U n f hf hreg q
   let F : Y.Modules := (DerivedCategory.homologyFunctor
     (SheafOfModules.{u} (moduleRings Y.toRingedSpace)) q).obj
@@ -101,13 +101,13 @@ theorem koszulRegularImmersion_ext_offRank_stalk
           (DerivedCategory.singleFunctor
             (SheafOfModules.{u} (moduleRings Y.toRingedSpace)) 0).obj
               (SheafOfModules.unit Y.ringCatSheaf)))
-  have : (Scheme.Modules.overEquiv U.1).inverse.PreservesZeroMorphisms :=
+  have : (Scheme.Modules.overEquiv U.val).inverse.PreservesZeroMorphisms :=
     Functor.preservesZeroMorphisms_of_isLeftAdjoint _
-  have hF : IsZero (F.over U.1) :=
-    ((Scheme.Modules.overEquiv U.1).inverse.map_isZero
-      ((Scheme.Modules.restrictFunctor U.2.isoSpec.hom).map_isZero
-        ((tilde.functor Γ(Y, U.1)).map_isZero hdual))).of_iso e
-  have hs := stalk_isZero_of_zero_over Y U.1 F hF (i z) hzU
+  have hF : IsZero (F.over U.val) :=
+    ((Scheme.Modules.overEquiv U.val).inverse.map_isZero
+      ((Scheme.Modules.restrictFunctor U.property.isoSpec.hom).map_isZero
+        ((tilde.functor Γ(Y, U.val)).map_isZero hdual))).of_iso e
+  have hs := stalk_isZero_of_zero_over Y U.val F hF (i z) hzU
   obtain ⟨t, _⟩ := Scheme.Modules.exists_tensorPullback_stalk_iso i z
   exact ((ModuleCat.extendScalars (i.stalkMap z).hom).map_isZero hs).of_iso (t.app F)
 

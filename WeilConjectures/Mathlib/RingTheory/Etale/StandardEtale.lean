@@ -260,7 +260,7 @@ theorem mk_g_pow_natDegree_mul_eq_zero [IsReduced R] (P : StandardEtalePair R)
     have := congrArg ψ h
     rwa [map_mul, map_pow, map_pow, hψs, map_zero] at this
   -- In `(R_p[X]/f)[1/g]`, which is reduced, the image of `ψ a` is nilpotent, hence zero.
-  obtain ⟨⟨_, k, rfl⟩, hk⟩ : ∃ t : Submonoid.powers (AdjoinRoot.mk Q.f Q.g), t.1 * ψ a = 0 := by
+  obtain ⟨⟨_, k, rfl⟩, hk⟩ : ∃ t : Submonoid.powers (AdjoinRoot.mk Q.f Q.g), t.val * ψ a = 0 := by
     let L := Localization.Away (AdjoinRoot.mk Q.f Q.g)
     have hu : IsUnit (algebraMap _ L (AdjoinRoot.mk Q.f Q.g)) :=
       IsLocalization.Away.algebraMap_isUnit _
@@ -329,7 +329,7 @@ theorem existsUnique_algHom_and_hasMap {R : Type*} [CommRing R] (P : StandardEta
       ∀ χ : P.Ring →ₐ[R] L, P.HasMap (χ P.X) ∧
         ∀ χ' : P.Ring →ₐ[R] L, χ' P.X = χ P.X → χ' = χ :=
   ⟨fun b hb ↦ ⟨P.lift b hb, P.lift_X b hb, fun _ h ↦ P.hom_ext (by simpa using h)⟩,
-    fun χ ↦ ⟨(P.homEquiv χ).2, fun _ h ↦ P.hom_ext h⟩⟩
+    fun χ ↦ ⟨(P.homEquiv χ).property, fun _ h ↦ P.hom_ext h⟩⟩
 
 end StandardEtalePair
 

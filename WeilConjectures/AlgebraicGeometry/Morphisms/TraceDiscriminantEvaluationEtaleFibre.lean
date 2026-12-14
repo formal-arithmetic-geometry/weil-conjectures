@@ -31,21 +31,21 @@ namespace AlgebraicGeometry.Scheme
 when the scheme-theoretic fibre is etale. -/
 theorem trace_discriminant_evaluation_ne_zero_iff_etale_fibre
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IsAffineHom f]
-    (U : Y.affineOpens) (y : Y) (hy : y ∈ U.1) :
-    letI := (f.app U.1).hom.toAlgebra
-    ∀ (n : ℕ) (b : Module.Basis (Fin n) Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1)),
-      Y.evaluation U.1 y hy (Algebra.discr Γ(Y, U.1) b) ≠ 0 ↔
+    (U : Y.affineOpens) (y : Y) (hy : y ∈ U.val) :
+    letI := (f.app U.val).hom.toAlgebra
+    ∀ (n : ℕ) (b : Module.Basis (Fin n) Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val)),
+      Y.evaluation U.val y hy (Algebra.discr Γ(Y, U.val) b) ≠ 0 ↔
         Etale (f.fiberToSpecResidueField y) := by
-  let := (f.app U.1).hom.toAlgebra
-  let := (Y.evaluation U.1 y hy).hom.toAlgebra
+  let := (f.app U.val).hom.toAlgebra
+  let := (Y.evaluation U.val y hy).hom.toAlgebra
   dsimp only
   intro n b
   let := Module.Finite.of_basis b
   let := Module.Free.of_basis b
   let b' := b.baseChange (Y.residueField y)
-  have heq : Y.evaluation U.1 y hy (Algebra.discr Γ(Y, U.1) b) =
+  have heq : Y.evaluation U.val y hy (Algebra.discr Γ(Y, U.val) b) =
       Algebra.discr (Y.residueField y) b' := by
-    change algebraMap Γ(Y, U.1) (Y.residueField y) _ = _
+    change algebraMap Γ(Y, U.val) (Y.residueField y) _ = _
     rw [Algebra.discr_def, Algebra.discr_def, RingHom.map_det]
     congr 1
     ext i j

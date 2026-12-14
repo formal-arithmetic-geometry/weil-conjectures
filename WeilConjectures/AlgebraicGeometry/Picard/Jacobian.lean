@@ -292,7 +292,7 @@ lemma picardFunctorDegreeι_app_toSheafify {T : Over (Spec (.of k))}
     (picardFunctorDegreeι f d).hom.app _
         ((toSheafify (fppfTopology.over (Spec (.of k)))
           (picardSubfunctorDegree f d).toFunctor).app _ M) =
-      (toPicardFunctor f).app _ M.1 :=
+      (toPicardFunctor f).app _ M.val :=
   ConcreteCategory.congr_hom (NatTrans.congr_app (toSheafify_sheafifyLift (fppfTopology.over _)
     ((picardSubfunctorDegree f d).ι ≫ toPicardFunctor f) (picardFunctor f).property) (.op T)) M
 
@@ -320,7 +320,7 @@ lemma picardDegree_picardFunctorDegreeι {T : Over (Spec (.of k))}
     show (picardFunctorDegree f d).obj.map g.op s =
       (toSheafify J (picardSubfunctorDegree f d).toFunctor).app _ a from ha.symm,
     picardFunctorDegreeι_app_toSheafify, picardDegree_toPicardFunctor]
-  exact (mem_picardSubfunctorDegree_iff f d a.1).1 a.2 z
+  exact (mem_picardSubfunctorDegree_iff f d a.val).1 a.property z
 
 /-- **The sections of `Pic^d_{X/k}` are the sections of `Pic_{X/k}` of degree `d`.** A section
 of `Pic_{X/k}` of degree `d` at every point lies in the subsheaf `Pic^d_{X/k}`. -/
@@ -427,18 +427,18 @@ noncomputable def picardPresheafDegreeZeroGrp :
     (Over (Spec (.of k)))ᵒᵖ ⥤ GrpCat.{u + 1} where
   obj T := GrpCat.of (picardSubgroupDegreeZero f T.unop)
   map φ := GrpCat.ofHom
-    { toFun L := ⟨Pic.map (baseChangeMap f φ.unop) L.1,
-        (picardSubfunctorDegree f 0).map φ L.2⟩
+    { toFun L := ⟨Pic.map (baseChangeMap f φ.unop) L.val,
+        (picardSubfunctorDegree f 0).map φ L.property⟩
       map_one' := Subtype.ext (Pic.map_one _)
-      map_mul' L L' := Subtype.ext (Pic.map_mul _ L.1 L'.1) }
+      map_mul' L L' := Subtype.ext (Pic.map_mul _ L.val L'.val) }
   map_id T := by
     refine GrpCat.hom_ext (MonoidHom.ext fun L ↦ Subtype.ext ?_)
-    change Pic.map (baseChangeMap f (𝟙 T).unop) L.1 = L.1
+    change Pic.map (baseChangeMap f (𝟙 T).unop) L.val = L.val
     rw [unop_id, baseChangeMap_id, Pic.map_id]
   map_comp φ ψ := by
     refine GrpCat.hom_ext (MonoidHom.ext fun L ↦ Subtype.ext ?_)
-    change Pic.map (baseChangeMap f (φ ≫ ψ).unop) L.1 =
-      Pic.map (baseChangeMap f ψ.unop) (Pic.map (baseChangeMap f φ.unop) L.1)
+    change Pic.map (baseChangeMap f (φ ≫ ψ).unop) L.val =
+      Pic.map (baseChangeMap f ψ.unop) (Pic.map (baseChangeMap f φ.unop) L.val)
     rw [unop_comp, baseChangeMap_comp, Pic.map_comp]
 
 /-- The underlying presheaf of sets of `picardPresheafDegreeZeroGrp` is the degree-zero
@@ -478,7 +478,7 @@ theorem exists_commGrpObj_isPicardZeroMul {J : Over (Spec (.of k))}
     e
   let := GrpObj.ofRepresentableBySheafify _ G J e'
   have := isCommMonObj_ofRepresentableBySheafify _ G
-    (fun _ x y ↦ Subtype.ext (mul_comm x.1 y.1)) e'
+    (fun _ x y ↦ Subtype.ext (mul_comm x.val y.val)) e'
   exact ⟨{ }, fun {T} L M hL hM _ ↦
     homEquiv_symm_toSheafify_mul _ G e' (Y := T) ⟨L, hL⟩ ⟨M, hM⟩⟩
 
@@ -566,19 +566,19 @@ noncomputable def picardSubfunctorDegreeMulMapFst {d d' e : ℤ} (M : X.Pic)
     (picardSubfunctorDegree (X ↘ Spec (.of k)) d).toFunctor ⟶
       (picardSubfunctorDegree (X ↘ Spec (.of k)) d').toFunctor where
   app T := TypeCat.ofHom fun L ↦
-    ⟨(show (pullback (X ↘ Spec (.of k)) T.unop.hom).Pic from L.1) *
+    ⟨(show (pullback (X ↘ Spec (.of k)) T.unop.hom).Pic from L.val) *
         Pic.map (pullback.fst (X ↘ Spec (.of k)) T.unop.hom) M, by
       rw [h]
-      exact mul_map_fst_mem_picardSubfunctorDegree M hM L.2⟩
+      exact mul_map_fst_mem_picardSubfunctorDegree M hM L.property⟩
   naturality {T T'} φ := by
     ext L
-    exact Subtype.ext (pic_map_baseChangeMap_mul_map_fst φ.unop L.1 M).symm
+    exact Subtype.ext (pic_map_baseChangeMap_mul_map_fst φ.unop L.val M).symm
 
 lemma picardSubfunctorDegreeMulMapFst_app_val {d d' e : ℤ} (M : X.Pic)
     (hM : picDegreeHom k X M = .ofAdd e) (h : d' = d + e) (T : (Over (Spec (.of k)))ᵒᵖ)
     (L : (picardSubfunctorDegree (X ↘ Spec (.of k)) d).toFunctor.obj T) :
-    ((picardSubfunctorDegreeMulMapFst M hM h).app T L).1 =
-      (show (pullback (X ↘ Spec (.of k)) T.unop.hom).Pic from L.1) *
+    ((picardSubfunctorDegreeMulMapFst M hM h).app T L).val =
+      (show (pullback (X ↘ Spec (.of k)) T.unop.hom).Pic from L.val) *
         Pic.map (pullback.fst (X ↘ Spec (.of k)) T.unop.hom) M :=
   rfl
 
@@ -634,14 +634,14 @@ variable (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 1 f]
 and `𝒪(D)` is the dual of its ideal sheaf. -/
 noncomputable def abelClass {d : ℕ} {T : Over (Spec (.of k))}
     (D : (hilbertPresheaf f d).obj (.op T)) : (pullback f T.hom).Pic :=
-  have := D.2.isInvertible.isInvertible_dual_toModules
-  Pic.ofIsInvertible D.1.toModulesᵛ
+  have := D.property.isInvertible.isInvertible_dual_toModules
+  Pic.ofIsInvertible D.val.toModulesᵛ
 
 /-- The chosen representative of `𝒪(D)` is the dual of the ideal sheaf of `D`. -/
 noncomputable def abelClassIso {d : ℕ} {T : Over (Spec (.of k))}
     (D : (hilbertPresheaf f d).obj (.op T)) :
-    (fromSkeleton _).obj (abelClass f D).val ≅ D.1.toModulesᵛ :=
-  have := D.2.isInvertible.isInvertible_dual_toModules
+    (fromSkeleton _).obj (abelClass f D).val ≅ D.val.toModulesᵛ :=
+  have := D.property.isInvertible.isInvertible_dual_toModules
   Pic.ofIsInvertibleIso _
 
 /-- The class `𝒪(D)` is compatible with base change: `𝒪(D)_{T'} = 𝒪(D_{T'})`. -/
@@ -649,10 +649,10 @@ lemma pic_map_abelClass {d : ℕ} {T T' : Over (Spec (.of k))} (φ : T' ⟶ T)
     (D : (hilbertPresheaf f d).obj (.op T)) :
     Pic.map (baseChangeMap f φ) (abelClass f D) =
       abelClass f ((hilbertPresheaf f d).map φ.op D) := by
-  have := D.2.isInvertible.isInvertible_dual_toModules
-  have := ((hilbertPresheaf f d).map φ.op D).2.isInvertible.isInvertible_dual_toModules
-  obtain ⟨e⟩ := D.2.isInvertible.nonempty_pullback_dual_toModules_iso (baseChangeMap f φ)
-    ((hilbertPresheaf f d).map φ.op D).2.isInvertible
+  have := D.property.isInvertible.isInvertible_dual_toModules
+  have := ((hilbertPresheaf f d).map φ.op D).property.isInvertible.isInvertible_dual_toModules
+  obtain ⟨e⟩ := D.property.isInvertible.nonempty_pullback_dual_toModules_iso (baseChangeMap f φ)
+    ((hilbertPresheaf f d).map φ.op D).property.isInvertible
   exact Pic.eq_iff_nonempty_iso.2 ⟨fromSkeletonToSkeletonIso _ ≪≫
     (Modules.pullback _).mapIso (abelClassIso f D) ≪≫ e ≪≫
     (abelClassIso f ((hilbertPresheaf f d).map φ.op D)).symm⟩
@@ -675,18 +675,18 @@ lemma abelClass_mem {d : ℕ} {T : Over (Spec (.of k))} (D : (hilbertPresheaf f 
     MorphismProperty.pullback_snd (P := @SmoothOfRelativeDimension 1) _ _ ‹_›
   have : IsProper (π.fiber t ↘ Spec κ) :=
     MorphismProperty.pullback_snd (P := @IsProper) _ _ ‹_›
-  obtain ⟨hfin, hflat, -, hrank⟩ := D.2
-  have hI := D.2.isInvertible
+  obtain ⟨hfin, hflat, -, hrank⟩ := D.property
+  have hI := D.property.isInvertible
   have := hI.isInvertible_dual_toModules
   -- the fibre `D_t` is an effective Cartier divisor on `X_t`
-  have hDt : (D.1.comap (π.fiberι t)).IsInvertible :=
+  have hDt : (D.val.comap (π.fiberι t)).IsInvertible :=
     (IdealSheafData.IsRelativeEffectiveCartier.isRelativeEffectiveCartier_comap_of_isPullback
       ⟨hI, hflat⟩
       (IsPullback.of_hasPullback π (T.left.fromSpecResidueField t))).1
   obtain ⟨e⟩ := hI.nonempty_pullback_dual_toModules_iso (π.fiberι t) hDt
   rw [picardPresheafDegree_eq_degree, Modules.degree_congr κ
     ((Modules.pullback _).mapIso (abelClassIso f D) ≪≫ e), hDt.degree_dual_toModules]
-  exact_mod_cast ((Scheme.IdealSheafData.finrank_subschemeι_comp_eq_finrankΓ π D.1 t).symm.trans
+  exact_mod_cast ((Scheme.IdealSheafData.finrank_subschemeι_comp_eq_finrankΓ π D.val t).symm.trans
     (hrank t))
 
 /-- **The Abel map** `Hilb^d_{X/k} ⟶ Pic^d_{X/k}` at the level of presheaves: a relative effective
@@ -702,7 +702,7 @@ noncomputable def abelMapPresheaf (d : ℕ) :
 
 lemma abelMapPresheaf_app_val (d : ℕ) (T : (Over (Spec (.of k)))ᵒᵖ)
     (D : (hilbertPresheaf f d ⋙ uliftFunctor.{u + 1, u}).obj T) :
-    ((abelMapPresheaf f d).app T D).1 = abelClass f D.down :=
+    ((abelMapPresheaf f d).app T D).val = abelClass f D.down :=
   rfl
 
 end AbelMap
@@ -751,7 +751,7 @@ theorem exists_abelClass_eq (K : Type u) [Field K] [Algebra k K]
       (.op (Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k K)))))) :
     ∃ D : (hilbertPresheaf (X ↘ Spec (.of k)) (arithmeticGenus k X)).obj
       (.op (Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k K))))),
-      abelClass (X ↘ Spec (.of k)) D = L.1 := by
+      abelClass (X ↘ Spec (.of k)) D = L.val := by
   let T := Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k K)))
   let XK := pullback (X ↘ Spec (.of k)) (Spec.map (CommRingCat.ofHom (algebraMap k K)))
   let π : XK ⟶ Spec (.of K) :=
@@ -765,12 +765,12 @@ theorem exists_abelClass_eq (K : Type u) [Field K] [Algebra k K]
   have : GeometricallyIntegral (XK ↘ Spec (.of K)) := h₃
   have : IsIntegral XK := h₄
   have : GlobalSectionsBijective K XK := .of_geometricallyIntegral
-  let ℒ : XK.Modules := (fromSkeleton _).obj (Pic.val (Y := XK) L.1)
-  have : SheafOfModules.IsInvertible.{u, u, u} ℒ := Pic.isInvertible (Y := XK) L.1
+  let ℒ : XK.Modules := (fromSkeleton _).obj (Pic.val (Y := XK) L.val)
+  have : SheafOfModules.IsInvertible.{u, u, u} ℒ := Pic.isInvertible (Y := XK) L.val
   have : Modules.IsInvertible ℒ := Modules.IsInvertible.of_sheafOfModules _
   -- `deg ℒ = g`
   have hdeg : ℒ.degree K = arithmeticGenus k X := by
-    have h := L.2 K (𝟙 T)
+    have h := L.property K (𝟙 T)
     rwa [picardFibreDegree, baseChangeMap_id, Pic.map_id] at h
   -- `h⁰(ℒ) ≥ χ(ℒ) = 1`
   have hχ := Modules.eulerChar_eq_degree_add (k := K) ℒ
@@ -904,10 +904,10 @@ theorem exists_decomposition_picardFunctor_representableBy (P : Over (Spec (.of 
     rw [← hδh, Equiv.apply_symm_apply, picardDegree_toPicardFunctor]
     exact (mem_picardSubfunctorDegree_iff f d L).1 hL t
   let lift {T : Over (Spec (.of k))} (L : S.toFunctor.obj (.op T)) : T ⟶ Pd d :=
-    (hlift d _ (hmem L.1 L.2)).choose
+    (hlift d _ (hmem L.val L.property)).choose
   have lift_j {T : Over (Spec (.of k))} (L : S.toFunctor.obj (.op T)) :
-      lift L ≫ j d = hP.homEquiv.symm ((toPicardFunctor f).app (.op T) L.1) :=
-    (hlift d _ (hmem L.1 L.2)).choose_spec
+      lift L ≫ j d = hP.homEquiv.symm ((toPicardFunctor f).app (.op T) L.val) :=
+    (hlift d _ (hmem L.val L.property)).choose_spec
   let α : S.toFunctor ⟶ uliftYoneda.{u + 1}.obj (Pd d) :=
     { app T := TypeCat.ofHom fun L ↦ ULift.up (lift L)
       naturality T T' g := by
@@ -915,15 +915,15 @@ theorem exists_decomposition_picardFunctor_representableBy (P : Over (Spec (.of 
         refine ULift.ext (hjmono d _ _ ?_)
         change lift (S.toFunctor.map g L) ≫ j d = (g.unop ≫ lift L) ≫ j d
         rw [lift_j, Category.assoc, lift_j, hP.comp_homEquiv_symm]
-        exact congrArg hP.homEquiv.symm (NatTrans.naturality_apply (toPicardFunctor f) g L.1) }
+        exact congrArg hP.homEquiv.symm (NatTrans.naturality_apply (toPicardFunctor f) g L.val) }
   have hinj : Presheaf.IsLocallyInjective J α := by
     refine ⟨fun {T} L L' h ↦ ?_⟩
-    have h' : (toPicardFunctor f).app T L.1 = (toPicardFunctor f).app T L'.1 := by
+    have h' : (toPicardFunctor f).app T L.val = (toPicardFunctor f).app T L'.val := by
       apply hP.homEquiv.symm.injective
       rw [← lift_j, ← lift_j]
       exact congrArg (· ≫ j d) (congrArg ULift.down h)
     exact J.superset_covering (fun Z g hg ↦ Subtype.ext hg)
-      (Presheaf.equalizerSieve_mem J (toPicardFunctor f) L.1 L'.1 h')
+      (Presheaf.equalizerSieve_mem J (toPicardFunctor f) L.val L'.val h')
   have hsurj : Presheaf.IsLocallySurjective J α := by
     refine ⟨fun {T} l ↦ ?_⟩
     refine J.superset_covering ?_
@@ -989,7 +989,7 @@ theorem nonempty_iso_of_representableBy (d : ℤ) (P₀ Pd : Over (Spec (.of k))
   obtain ⟨x⟩ := Hom.nonempty_fieldPoints (k := k) (X ↘ Spec (.of k))
   have hJ := Hom.isInvertible_ker_fieldPoints x
   have := hJ.isInvertible_toModules
-  let M : X.Pic := Pic.ofIsInvertible x.1.ker.toModules ^ (-d)
+  let M : X.Pic := Pic.ofIsInvertible x.val.ker.toModules ^ (-d)
   have hM : picDegreeHom k X M = .ofAdd d := by
     rw [map_zpow, picDegreeHom_ofIsInvertible, degree_toModules_ker_fieldPoints, ← ofAdd_zsmul,
       smul_eq_mul, neg_mul_neg, _root_.mul_one]
@@ -1256,26 +1256,26 @@ noncomputable instance : AddCommGroup (tangentSpaceAt P η[P]) :=
   inferInstanceAs (AddCommGroup (Additive (tangentSubgroup P)))
 
 @[simp]
-lemma tangentSpaceAt.val_add (v w : tangentSpaceAt P η[P]) : (v + w).1 = v.1 * w.1 :=
+lemma tangentSpaceAt.val_add (v w : tangentSpaceAt P η[P]) : (v + w).val = v.val * w.val :=
   rfl
 
 @[simp]
-lemma tangentSpaceAt.val_zero : (0 : tangentSpaceAt P η[P]).1 = 1 :=
+lemma tangentSpaceAt.val_zero : (0 : tangentSpaceAt P η[P]).val = 1 :=
   rfl
 
 @[simp]
-lemma tangentSpaceAt.val_neg (v : tangentSpaceAt P η[P]) : (-v).1 = v.1⁻¹ :=
+lemma tangentSpaceAt.val_neg (v : tangentSpaceAt P η[P]) : (-v).val = v.val⁻¹ :=
   rfl
 
 /-- The scalar action on the tangent space of a group scheme at the unit: `c • v` is `v`
 precomposed with the endomorphism `ε ↦ c ε` of `Spec k[ε]`. -/
 noncomputable instance : SMul k (tangentSpaceAt P η[P]) where
-  smul c v := ⟨dualNumbersScale k c ≫ v.1, by
-    rw [dualNumbersιOver_comp_dualNumbersScale_assoc, v.2]⟩
+  smul c v := ⟨dualNumbersScale k c ≫ v.val, by
+    rw [dualNumbersιOver_comp_dualNumbersScale_assoc, v.property]⟩
 
 @[simp]
 lemma tangentSpaceAt.val_smul (c : k) (v : tangentSpaceAt P η[P]) :
-    (c • v).1 = dualNumbersScale k c ≫ v.1 :=
+    (c • v).val = dualNumbersScale k c ≫ v.val :=
   rfl
 
 /-- The scalar action is additive in the scalar: `(c + d) • v = c • v + d • v`. -/
@@ -1283,12 +1283,12 @@ theorem tangentSpaceAt.add_smul (c d : k) (v : tangentSpaceAt P η[P]) :
     (c + d) • v = c • v + d • v := by
   -- transport along the bijection `GrpObj.lieEquiv` with the Lie algebra, which turns the group
   -- law into the addition and rescaling into the scalar action of `Γ(Spec k, 𝒪)`
-  have hv : v.1 ∈ GrpObj.infPoints P := by
+  have hv : v.val ∈ GrpObj.infPoints P := by
     rw [← tangentSubgroup_eq_infPoints]
-    exact v.2
+    exact v.property
   let r : k →+* Γ(Spec (.of k), ⊤) := (Scheme.ΓSpecIso (.of k)).inv.hom
-  have key : GrpObj.infPointsScale P (r (c + d)) ⟨v.1, hv⟩ =
-      GrpObj.infPointsScale P (r c) ⟨v.1, hv⟩ * GrpObj.infPointsScale P (r d) ⟨v.1, hv⟩ := by
+  have key : GrpObj.infPointsScale P (r (c + d)) ⟨v.val, hv⟩ =
+      GrpObj.infPointsScale P (r c) ⟨v.val, hv⟩ * GrpObj.infPointsScale P (r d) ⟨v.val, hv⟩ := by
     refine (GrpObj.lieEquiv P).injective ?_
     rw [GrpObj.lieEquiv_mul]
     change GrpObj.toLie P _ = GrpObj.toLie P _ + GrpObj.toLie P _
@@ -1305,7 +1305,7 @@ noncomputable instance : Module k (tangentSpaceAt P η[P]) where
   smul_add c v w := Subtype.ext (MonObj.comp_mul _ _ _)
   add_smul := tangentSpaceAt.add_smul P
   zero_smul v := Subtype.ext (by
-    rw [tangentSpaceAt.val_smul, dualNumbersScale_zero, Category.assoc, v.2,
+    rw [tangentSpaceAt.val_smul, dualNumbersScale_zero, Category.assoc, v.property,
       tangentSpaceAt.val_zero, MonObj.one_eq_one, MonObj.comp_one])
 
 end GrpObj
@@ -1337,14 +1337,14 @@ lemma bijective_toSheafify_app_picardSubfunctorDegree_zero (T : Over (Spec (.of 
   have hβ : Function.Injective (β.hom.app (.op T)) :=
     (Sheaf.isLocallyInjective_iff_injective β).1 this _
   have hβS {T' : Over (Spec (.of k))} (M : S.toFunctor.obj (.op T')) :
-      β.hom.app _ ((toSheafify J S.toFunctor).app _ M) = (toPicardFunctor f).app _ M.1 :=
+      β.hom.app _ ((toSheafify J S.toFunctor).app _ M) = (toPicardFunctor f).app _ M.val :=
     ConcreteCategory.congr_hom (NatTrans.congr_app fac (.op T')) M
   have : Smooth f := SmoothOfRelativeDimension.smooth 1 f
   have : IsIntegral X := GeometricallyIntegral.isIntegral_of_subsingleton f
   obtain ⟨pt⟩ := Hom.nonempty_fieldPoints (k := k) f
-  have hσ : pt.1 ≫ f = 𝟙 _ := by
-    rw [pt.2, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
-  have hsplit := bijective_pic_split f pt.1 hσ
+  have hσ : pt.val ≫ f = 𝟙 _ := by
+    rw [pt.property, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
+  have hsplit := bijective_pic_split f pt.val hσ
     isIso_pushforwardUnitMap_pullback_snd_of_geometricallyIntegral T
   have hone (a : T.left.Pic) : a = 1 := by
     have := a.isInvertible
@@ -1360,7 +1360,7 @@ lemma bijective_toSheafify_app_picardSubfunctorDegree_zero (T : Over (Spec (.of 
       rw [← picardDegree_map, ← NatTrans.naturality_apply β.hom,
         show (picardFunctorDegree f 0).obj.map g.op s = (toSheafify J S.toFunctor).app _ a from
           ha.symm, hβS, picardDegree_toPicardFunctor]
-      exact (mem_picardSubfunctorDegree_iff f 0 a.1).1 a.2 z
+      exact (mem_picardSubfunctorDegree_iff f 0 a.val).1 a.property z
     obtain ⟨M, hM⟩ := hsplit.2 (1, β.hom.app _ s)
     have hM₂ : (toPicardFunctor f).app _ M = β.hom.app _ s := congrArg Prod.snd hM
     have hMS : M ∈ S.obj (.op T) := (mem_picardSubfunctorDegree_iff f 0 M).2 fun t ↦ by
@@ -1416,7 +1416,7 @@ theorem nonempty_tangentSpaceAt_linearEquiv_H_one [IsSepClosed k]
       (Equiv.ofBijective (fun L : picardSubgroupDegreeZero f T ↦
         (toSheafify Jt S.toFunctor).app (.op T) L)
         (bijective_toSheafify_app_picardSubfunctorDegree_zero T t))
-      (fun g ↦ ⟨g.2, rfl⟩)
+      (fun g ↦ ⟨g.property, rfl⟩)
     exact ⟨ψ, hψ⟩
   obtain ⟨ψε, hψε⟩ := hpts Tε p₀
   obtain ⟨ψ₀, hψ₀⟩ := hpts T₀ p₀
@@ -1424,14 +1424,14 @@ theorem nonempty_tangentSpaceAt_linearEquiv_H_one [IsSepClosed k]
   have hnat {T T' : Over (Spec (.of k))} (φ : T' ⟶ T) (L : picardSubgroupDegreeZero f T) :
       φ ≫ e.homEquiv.symm ((toSheafify Jt S.toFunctor).app (.op T) L) =
         e.homEquiv.symm ((toSheafify Jt S.toFunctor).app (.op T')
-          ⟨Pic.map (baseChangeMap f φ) L.1, S.map φ.op L.2⟩) := by
+          ⟨Pic.map (baseChangeMap f φ) L.val, S.map φ.op L.property⟩) := by
     rw [e.comp_homEquiv_symm]
     exact congrArg e.homEquiv.symm
       (NatTrans.naturality_apply (toSheafify Jt S.toFunctor) φ.op L).symm
   let res : picardSubgroupDegreeZero f Tε →* picardSubgroupDegreeZero f T₀ :=
-    { toFun L := ⟨Pic.map (baseChangeMap f iε) L.1, S.map iε.op L.2⟩
+    { toFun L := ⟨Pic.map (baseChangeMap f iε) L.val, S.map iε.op L.property⟩
       map_one' := Subtype.ext (Pic.map_one _)
-      map_mul' L L' := Subtype.ext (Pic.map_mul _ L.1 L'.1) }
+      map_mul' L L' := Subtype.ext (Pic.map_mul _ L.val L'.val) }
   have hres (L : picardSubgroupDegreeZero f Tε) : iε ≫ ψε L = ψ₀ (res L) := by
     rw [hψε, hψ₀]
     exact hnat iε L
@@ -1440,16 +1440,16 @@ theorem nonempty_tangentSpaceAt_linearEquiv_H_one [IsSepClosed k]
     exact MonObj.one_eq_one (M := J)
   -- the tangent space is the kernel of `res`
   let E₁ : tangentSubgroup J ≃* res.ker :=
-    { toFun v := ⟨ψε.symm v.1, by
+    { toFun v := ⟨ψε.symm v.val, by
         rw [MonoidHom.mem_ker, ← ψ₀.injective.eq_iff, ← hres, MulEquiv.apply_symm_apply,
           map_one, ← MonObj.one_eq_one]
-        exact v.2⟩
-      invFun K := ⟨ψε K.1, by
-        change iε ≫ ψε K.1 = η[J]
-        rw [hres, K.2, hη]⟩
-      left_inv v := Subtype.ext (ψε.apply_symm_apply v.1)
-      right_inv K := Subtype.ext (ψε.symm_apply_apply K.1)
-      map_mul' v w := Subtype.ext (map_mul ψε.symm v.1 w.1) }
+        exact v.property⟩
+      invFun K := ⟨ψε K.val, by
+        change iε ≫ ψε K.val = η[J]
+        rw [hres, K.property, hη]⟩
+      left_inv v := Subtype.ext (ψε.apply_symm_apply v.val)
+      right_inv K := Subtype.ext (ψε.symm_apply_apply K.val)
+      map_mul' v w := Subtype.ext (map_mul ψε.symm v.val w.val) }
   -- the base change `X_ε` is the thickening `X[ε]`, and `X_k` is `X`
   have hpb := Scheme.isPullback_dualNumbersProj f
   let eD : X.dualNumbers ≅ pullback f Tε.hom := hpb.isoPullback
@@ -1486,27 +1486,27 @@ theorem nonempty_tangentSpaceAt_linearEquiv_H_one [IsSepClosed k]
     refine ⟨fun h ↦ ?_, fun h ↦ h ▸ Pic.map_one _⟩
     rw [← Pic.map_id L, ← e₀.inv_hom_id, Pic.map_comp, h, Pic.map_one]
   let E₂ : res.ker ≃* (Pic.mapHom X.dualNumbersι).ker :=
-    { toFun K := ⟨Pic.map eD.hom K.1.1, by
+    { toFun K := ⟨Pic.map eD.hom K.val.val, by
         rw [MonoidHom.mem_ker, Pic.mapHom_apply, hmapiε, hmap₀]
-        exact congrArg Subtype.val K.2⟩
-      invFun M := ⟨⟨Pic.map eD.inv M.1, mem_picardSubfunctorDegree_zero_of_map_eq_one iε p₀ _ (by
+        exact congrArg Subtype.val K.property⟩
+      invFun M := ⟨⟨Pic.map eD.inv M.val, mem_picardSubfunctorDegree_zero_of_map_eq_one iε p₀ _ (by
           rw [← hmap₀, ← hmapiε]
           simp only [← Pic.map_comp, Iso.hom_inv_id, Pic.map_id]
-          exact M.2)⟩, by
+          exact M.property)⟩, by
           refine Subtype.ext ?_
-          change Pic.map (baseChangeMap f iε) (Pic.map eD.inv M.1) = 1
+          change Pic.map (baseChangeMap f iε) (Pic.map eD.inv M.val) = 1
           rw [← hmap₀, ← hmapiε]
           simp only [← Pic.map_comp, Iso.hom_inv_id, Pic.map_id]
-          exact M.2⟩
+          exact M.property⟩
       left_inv K := by
         refine Subtype.ext (Subtype.ext ?_)
-        change Pic.map eD.inv (Pic.map eD.hom K.1.1) = K.1.1
+        change Pic.map eD.inv (Pic.map eD.hom K.val.val) = K.val.val
         simp only [← Pic.map_comp, Iso.inv_hom_id, Pic.map_id]
       right_inv M := by
         refine Subtype.ext ?_
-        change Pic.map eD.hom (Pic.map eD.inv M.1) = M.1
+        change Pic.map eD.hom (Pic.map eD.inv M.val) = M.val
         simp only [← Pic.map_comp, Iso.hom_inv_id, Pic.map_id]
-      map_mul' K K' := Subtype.ext (Pic.map_mul _ K.1.1 K'.1.1) }
+      map_mul' K K' := Subtype.ext (Pic.map_mul _ K.val.val K'.val.val) }
   obtain ⟨Ψ, hΨ⟩ := Scheme.exists_addEquiv_ker_picMap_dualNumbersι X
   let A : tangentSpaceAt J η[J] ≃+ (Modules.unit X).H 1 :=
     ((E₁.trans E₂).toAdditive : Additive (tangentSubgroup J) ≃+ _).trans Ψ
@@ -1521,15 +1521,16 @@ theorem nonempty_tangentSpaceAt_linearEquiv_H_one [IsSepClosed k]
     · rw [Category.assoc, Category.assoc, hbsnd, hDsnd, ← Category.assoc,
         hDsnd]
       exact Scheme.dualNumbersScale_comp_dualNumbers f _
-  let L := ψε.symm v.1
-  have hscL : ψε.symm (c • v).1 =
-      ⟨Pic.map (baseChangeMap f sc) L.1, S.map sc.op L.2⟩ := by
+  let L := ψε.symm v.val
+  have hscL : ψε.symm (c • v).val =
+      ⟨Pic.map (baseChangeMap f sc) L.val, S.map sc.op L.property⟩ := by
     rw [MulEquiv.symm_apply_eq, hψε]
-    change sc ≫ v.1 = _
+    change sc ≫ v.val = _
     rw [← hnat, ← hψε, MulEquiv.apply_symm_apply]
   change Ψ (.ofMul (E₂ (E₁ (c • v)))) = c • Ψ (.ofMul (E₂ (E₁ v)))
   refine (hΨ c' _ _ ?_).trans rfl
-  change Pic.map eD.hom (ψε.symm (c • v).1).1 = Pic.map (X.dualNumbersScale c') (Pic.map eD.hom L.1)
+  change Pic.map eD.hom (ψε.symm (c • v).val).val = Pic.map (X.dualNumbersScale c') (Pic.map eD.hom
+      L.val)
   rw [hscL, ← Pic.map_comp, ← Pic.map_comp, hsc]
 
 end TangentSpace
@@ -1559,16 +1560,16 @@ theorem exists_picardZero_equiv_picardFunctorDegree_zero [IsSepClosed k]
       (picardFunctorDegree (X ↘ Spec (.of k)) 0).obj.obj (.op (𝟙_ (Over (Spec (.of k))))),
       ∀ L, ∃ h, Φ L = (toSheafify (fppfTopology.over (Spec (.of k)))
         (picardSubfunctorDegree (X ↘ Spec (.of k)) 0).toFunctor).app _
-          ⟨Pic.map (pullback.fst (X ↘ Spec (.of k)) (𝟙_ (Over (Spec (.of k)))).hom) L.1, h⟩ := by
+          ⟨Pic.map (pullback.fst (X ↘ Spec (.of k)) (𝟙_ (Over (Spec (.of k)))).hom) L.val, h⟩ := by
   set f := X ↘ Spec (.of k)
   let T₀ := 𝟙_ (Over (Spec (.of k)))
   let J := fppfTopology.over (Spec (.of k))
   let S := picardSubfunctorDegree f 0
   -- a class of degree zero on `X` pulls back to a class of fibrewise degree zero on `X_k`
-  have hmem (L : picardZero k X) : Pic.map (pullback.fst f T₀.hom) L.1 ∈ S.obj (.op T₀) := by
+  have hmem (L : picardZero k X) : Pic.map (pullback.fst f T₀.hom) L.val ∈ S.obj (.op T₀) := by
     intro K _ _ t
     rw [picardFibreDegree_map_fst]
-    have h := L.2
+    have h := L.property
     rwa [MonoidHom.mem_ker, picDegreeHom_apply, Hom.picDegree_eq, ofAdd_eq_one] at h
   -- the comparison `β: Pic^0_{X/k} ⟶ Pic_{X/k}` is injective on sections
   let α : S.toFunctor ⟶ (picardFunctor f).obj := S.ι ≫ toPicardFunctor f
@@ -1581,15 +1582,15 @@ theorem exists_picardZero_equiv_picardFunctorDegree_zero [IsSepClosed k]
   have hβ : Function.Injective (β.hom.app (.op T₀)) :=
     (Sheaf.isLocallyInjective_iff_injective β).1 this _
   have hβS {T : Over (Spec (.of k))} (M : S.toFunctor.obj (.op T)) :
-      β.hom.app _ ((toSheafify J S.toFunctor).app _ M) = (toPicardFunctor f).app _ M.1 :=
+      β.hom.app _ ((toSheafify J S.toFunctor).app _ M) = (toPicardFunctor f).app _ M.val :=
     ConcreteCategory.congr_hom (NatTrans.congr_app fac (.op T)) M
   -- the split exact sequence at `T₀ = Spec k`
   have : Smooth f := SmoothOfRelativeDimension.smooth 1 f
   have : IsIntegral X := GeometricallyIntegral.isIntegral_of_subsingleton f
   obtain ⟨pt⟩ := Hom.nonempty_fieldPoints (k := k) f
-  have hσ : pt.1 ≫ f = 𝟙 _ := by
-    rw [pt.2, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
-  have hsplit := bijective_pic_split f pt.1 hσ
+  have hσ : pt.val ≫ f = 𝟙 _ := by
+    rw [pt.property, Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]
+  have hsplit := bijective_pic_split f pt.val hσ
     isIso_pushforwardUnitMap_pullback_snd_of_geometricallyIntegral T₀
   have hone (a : (Spec (.of k)).Pic) : a = 1 := by
     obtain ⟨e⟩ := Modules.IsInvertible.nonempty_iso_unit (X := Spec (.of k)) default
@@ -1610,11 +1611,11 @@ theorem exists_picardZero_equiv_picardFunctorDegree_zero [IsSepClosed k]
   refine ⟨Equiv.ofBijective φ ⟨fun L₁ L₂ h ↦ ?_, fun s ↦ ?_⟩, fun L ↦ ⟨hmem L, rfl⟩⟩
   · have h' := congrArg (β.hom.app _) h
     simp only [φ, hβS] at h'
-    have hM := hsplit.1 (a₁ := Pic.map (pullback.fst f T₀.hom) L₁.1)
-      (a₂ := Pic.map (pullback.fst f T₀.hom) L₂.1) (Prod.ext (by
+    have hM := hsplit.1 (a₁ := Pic.map (pullback.fst f T₀.hom) L₁.val)
+      (a₂ := Pic.map (pullback.fst f T₀.hom) L₂.val) (Prod.ext (by
         change Pic.map _ _ = Pic.map _ _
         exact (hone _).trans (hone _).symm) h')
-    exact Subtype.ext (by rw [← hinv L₁.1, hM, hinv])
+    exact Subtype.ext (by rw [← hinv L₁.val, hM, hinv])
   · -- the degree of the image of `s` in `Pic_{X/k}(T₀)` vanishes everywhere
     have hdeg (t : T₀.left) : picardDegree f (β.hom.app _ s) t = 0 := by
       obtain ⟨Z, g, ⟨a, ha⟩, -, -, z, rfl⟩ := exists_flat_mem_of_mem_fppfTopology_over
@@ -1623,7 +1624,7 @@ theorem exists_picardZero_equiv_picardFunctorDegree_zero [IsSepClosed k]
         show (picardFunctorDegree f 0).obj.map g.op s = (toSheafify J S.toFunctor).app _ a from
           ha.symm, hβS,
         picardDegree_toPicardFunctor]
-      exact (mem_picardSubfunctorDegree_iff f 0 a.1).1 a.2 z
+      exact (mem_picardSubfunctorDegree_iff f 0 a.val).1 a.property z
     obtain ⟨M, hM⟩ := hsplit.2 (1, β.hom.app _ s)
     have hM₂ : (toPicardFunctor f).app _ M = β.hom.app _ s := congrArg Prod.snd hM
     have hMS : M ∈ S.obj (.op T₀) := (mem_picardSubfunctorDegree_iff f 0 M).2 fun t ↦ by
@@ -1657,7 +1658,7 @@ theorem exists_jacobian [IsSepClosed k]
         ∃ ψ : picardZero k X ≃* (𝟙_ (Over (Spec (.of k))) ⟶ J), ∀ L, ∃ h,
           ψ L = e.homEquiv.symm ((toSheafify (fppfTopology.over (Spec (.of k)))
             (picardSubfunctorDegree (X ↘ Spec (.of k)) 0).toFunctor).app _
-              ⟨Pic.map (pullback.fst (X ↘ Spec (.of k)) (𝟙_ (Over (Spec (.of k)))).hom) L.1,
+              ⟨Pic.map (pullback.fst (X ↘ Spec (.of k)) (𝟙_ (Over (Spec (.of k)))).hom) L.val,
                 h⟩) := by
   obtain ⟨A, -, hA, -⟩ := isRepresentable_picardFunctor (X ↘ Spec (.of k))
   obtain ⟨Pd, -, -, -, -, -, hPd⟩ := exists_decomposition_picardFunctor A hA
@@ -1665,14 +1666,14 @@ theorem exists_jacobian [IsSepClosed k]
   obtain ⟨_, he⟩ := exists_commGrpObj_isPicardZeroMul (X ↘ Spec (.of k)) h₀
   obtain ⟨Φ, hΦ⟩ := exists_picardZero_equiv_picardFunctorDegree_zero (k := k) (X := X)
   have hρ (a b : picardZero k X) :
-      Pic.map (pullback.fst (X ↘ Spec (.of k)) (𝟙_ (Over (Spec (.of k)))).hom) (a * b).1 =
-        Pic.map (pullback.fst (X ↘ Spec (.of k)) (𝟙_ (Over (Spec (.of k)))).hom) a.1 *
-          Pic.map (pullback.fst (X ↘ Spec (.of k)) (𝟙_ (Over (Spec (.of k)))).hom) b.1 :=
-    Pic.map_mul _ a.1 b.1
+      Pic.map (pullback.fst (X ↘ Spec (.of k)) (𝟙_ (Over (Spec (.of k)))).hom) (a * b).val =
+        Pic.map (pullback.fst (X ↘ Spec (.of k)) (𝟙_ (Over (Spec (.of k)))).hom) a.val *
+          Pic.map (pullback.fst (X ↘ Spec (.of k)) (𝟙_ (Over (Spec (.of k)))).hom) b.val :=
+    Pic.map_mul _ a.val b.val
   obtain ⟨ψ, hψ⟩ := exists_mulEquiv_of_isPicardZeroMul (X ↘ Spec (.of k)) h₀ he
     (T := 𝟙_ (Over (Spec (.of k))))
     (fun L : picardZero k X ↦
-      Pic.map (pullback.fst (X ↘ Spec (.of k)) (𝟙_ (Over (Spec (.of k)))).hom) L.1)
+      Pic.map (pullback.fst (X ↘ Spec (.of k)) (𝟙_ (Over (Spec (.of k)))).hom) L.val)
     hρ Φ hΦ
   refine ⟨Pd 0, inferInstance, h₀, isProper_of_representableBy_picardFunctorDegree 0 _ h₀,
     smoothOfRelativeDimension_of_representableBy_picardFunctorDegree 0 _ h₀,
@@ -1746,7 +1747,7 @@ theorem exists_jacobian_pullback (ks : Type u) [Field ks] [Algebra k ks] [IsSepC
               (Spec.map (CommRingCat.ofHom (algebraMap k ks))) ↘ Spec (.of ks)) 0).toFunctor).app _
               ⟨Pic.map (pullback.fst (pullback (C ↘ Spec (.of k))
                 (Spec.map (CommRingCat.ofHom (algebraMap k ks))) ↘ Spec (.of ks))
-                  (𝟙_ (Over (Spec (.of ks)))).hom) L.1, h⟩) := by
+                  (𝟙_ (Over (Spec (.of ks)))).hom) L.val, h⟩) := by
   -- The base change of `C` to `k_s` is a smooth projective geometrically integral curve of
   -- genus `g` over the separably closed field `k_s`
   -- (`AlgebraicGeometry.isSepClosed_and_pullback_sepClosure`).
@@ -1805,7 +1806,7 @@ noncomputable def picardSubfunctorDegreeIsoOfIsPullback (q : C' ⟶ C)
     fun {T T'} φ ↦ by
       ext L
       apply Subtype.ext
-      exact NatTrans.naturality_apply (picardPresheafIsoOfIsPullback h).hom φ L.1
+      exact NatTrans.naturality_apply (picardPresheafIsoOfIsPullback h).hom φ L.val
 
 /-- **The degree-`d` part is compatible with base change**, as a canonical isomorphism. Let `C`
 be a proper curve over `k`, let `K/k` be a field extension and let `C' = C ×_k K` be presented by
@@ -1941,7 +1942,7 @@ theorem exists_jacobian_baseChange [IsSepClosed k] (X : Scheme.{u}) [X.Over (Spe
         (∃ ψ : picardZero k X ≃* (𝟙_ (Over (Spec (.of k))) ⟶ J), ∀ L, ∃ h,
           ψ L = e.homEquiv.symm ((toSheafify (fppfTopology.over (Spec (.of k)))
             (picardSubfunctorDegree (X ↘ Spec (.of k)) 0).toFunctor).app _
-              ⟨Pic.map (pullback.fst (X ↘ Spec (.of k)) (𝟙_ (Over (Spec (.of k)))).hom) L.1,
+              ⟨Pic.map (pullback.fst (X ↘ Spec (.of k)) (𝟙_ (Over (Spec (.of k)))).hom) L.val,
                 h⟩)) ∧
         ∀ (k' : Type u) [Field k'] [Algebra k k'] (X' : Scheme.{u}) [X'.Over (Spec (.of k'))]
           (q : X' ⟶ X), IsPullback q (X' ↘ Spec (.of k')) (X ↘ Spec (.of k))
@@ -2127,13 +2128,13 @@ theorem exists_finiteSubext_isPullback_overTransport {ks : Type u} [Field ks] [A
     [GeometricallyIntegral (C ↘ Spec (.of k))] (Js : Over (Spec (.of ks)))
     (rs : ((Over.map (Spec.map (CommRingCat.ofHom (algebraMap k ks)))).op ⋙
       (picardFunctorDegree (C ↘ Spec (.of k)) 0).obj).RepresentableBy Js) :
-    ∃ (L : FiniteSubext k ks) (JL : Over (Spec (.of L.1))) (q : Js.left ⟶ JL.left)
-      (_ : IsPullback q Js.hom JL.hom (Spec.map (CommRingCat.ofHom (algebraMap L.1 ks)))),
+    ∃ (L : FiniteSubext k ks) (JL : Over (Spec (.of L.val))) (q : Js.left ⟶ JL.left)
+      (_ : IsPullback q Js.hom JL.hom (Spec.map (CommRingCat.ofHom (algebraMap L.val ks)))),
       ∀ {T : Scheme.{u}} (f₁ f₂ : T ⟶ Spec (.of ks))
         (h : f₁ ≫ Spec.map (CommRingCat.ofHom (algebraMap k ks)) =
           f₂ ≫ Spec.map (CommRingCat.ofHom (algebraMap k ks))),
-        f₁ ≫ Spec.map (CommRingCat.ofHom (algebraMap L.1 ks)) =
-          f₂ ≫ Spec.map (CommRingCat.ofHom (algebraMap L.1 ks)) →
+        f₁ ≫ Spec.map (CommRingCat.ofHom (algebraMap L.val ks)) =
+          f₂ ≫ Spec.map (CommRingCat.ofHom (algebraMap L.val ks)) →
         ∀ a : Over.mk f₁ ⟶ Js, (rs.overTransport f₁ f₂ h a).left ≫ q = a.left ≫ q := by
   have : IsSepClosed ks := IsSepClosure.sep_closed k
   have : Algebra.IsSeparable k ks := IsSepClosure.separable
@@ -2156,10 +2157,10 @@ theorem exists_finiteSubext_isPullback_overTransport {ks : Type u} [Field ks] [A
   -- `J_s` descends to a finite subextension `K'`
   obtain ⟨K', Y, p, _, _, _, q', hq'⟩ := exists_finiteSubext_isPullback (F := k) Js.hom
   let gs := Spec.map (CommRingCat.ofHom (algebraMap k ks))
-  let ι' := Spec.map (CommRingCat.ofHom (algebraMap K'.1 ks))
-  have hgs (L : FiniteSubext k ks) : Spec.map (CommRingCat.ofHom (algebraMap L.1 ks)) ≫
-      Spec.map (CommRingCat.ofHom (algebraMap k L.1)) = gs :=
-    specMap_algebraMap_comp_specMap_algebraMap k L.1 ks
+  let ι' := Spec.map (CommRingCat.ofHom (algebraMap K'.val ks))
+  have hgs (L : FiniteSubext k ks) : Spec.map (CommRingCat.ofHom (algebraMap L.val ks)) ≫
+      Spec.map (CommRingCat.ofHom (algebraMap k L.val)) = gs :=
+    specMap_algebraMap_comp_specMap_algebraMap k L.val ks
   -- the two projections of `Spec (k_s ⊗_{K'} k_s)`
   let pr₁ := tensorSpecPr₁ K'
   let pr₂ := tensorSpecPr₂ K'
@@ -2187,7 +2188,7 @@ theorem exists_finiteSubext_isPullback_overTransport {ks : Type u} [Field ks] [A
   let ψ := pullback.lift _ _ hψ
   let χ := pullback.lift _ _ hχ
   -- on the diagonal the two morphisms agree, the transport being trivial there
-  let δ : Spec (.of ks) ⟶ Spec (.of (TensorProduct K'.1 ks ks)) :=
+  let δ : Spec (.of ks) ⟶ Spec (.of (TensorProduct K'.val ks ks)) :=
     (diagonalSpecCone k ks).π.app (.op K')
   have hdiag : pullback.fst pV δ ≫ ψ = pullback.fst pV δ ≫ χ := by
     let z := pullback.fst pV δ
@@ -2232,13 +2233,13 @@ theorem exists_finiteSubext_isPullback_overTransport {ks : Type u} [Field ks] [A
     (isLimitDiagonalSpecCone k ks) (i := .op K') pV pW ψ χ (pullback.lift_snd _ _ _)
     (pullback.lift_snd _ _ _) hdiag
   have hKL : K' ≤ L := leOfHom f.unop
-  let incl : Spec (.of L.1) ⟶ Spec (.of K'.1) :=
+  let incl : Spec (.of L.val) ⟶ Spec (.of K'.val) :=
     Spec.map (CommRingCat.ofHom (IntermediateField.inclusion hKL).toRingHom)
-  let ιL := Spec.map (CommRingCat.ofHom (algebraMap L.1 ks))
+  let ιL := Spec.map (CommRingCat.ofHom (algebraMap L.val ks))
   have hincl : ιL ≫ incl = ι' := by
     rw [← Spec.map_comp]
     rfl
-  let JL : Over (Spec (.of L.1)) := Over.mk (pullback.snd p incl)
+  let JL : Over (Spec (.of L.val)) := Over.mk (pullback.snd p incl)
   let q : Js.left ⟶ JL.left := pullback.lift q' (Js.hom ≫ ιL) (by
     rw [hq'.w, Category.assoc, hincl])
   have hq : IsPullback q Js.hom JL.hom ιL := by
@@ -2249,7 +2250,7 @@ theorem exists_finiteSubext_isPullback_overTransport {ks : Type u} [Field ks] [A
   apply pullback.hom_ext
   · simp only [Category.assoc, q, pullback.lift_fst]
     -- factor the pair `(f₁, f₂)` through the universal pair
-    let t : T ⟶ Spec (.of (TensorProduct L.1 ks ks)) := (isPullback_tensorSpecPr L).lift f₁ f₂ hL'
+    let t : T ⟶ Spec (.of (TensorProduct L.val ks ks)) := (isPullback_tensorSpecPr L).lift f₁ f₂ hL'
     let tm := t ≫ ((diagonalDiagram k ks).op ⋙ Scheme.Spec).map f
     have htm₁ : tm ≫ pr₁ = f₁ := by
       simp only [tm, Category.assoc, pr₁]
@@ -2331,9 +2332,9 @@ theorem exists_intermediateField_representableBy {ks : Type u} [Field ks] [Algeb
   obtain ⟨L, JL, q, hq, hinv⟩ := exists_finiteSubext_isPullback_overTransport C Js rs
   let P := (picardFunctorDegree (C ↘ Spec (.of k)) 0).obj
   let gs := Spec.map (CommRingCat.ofHom (algebraMap k ks))
-  let gL := Spec.map (CommRingCat.ofHom (algebraMap k L.1))
-  let ιL := Spec.map (CommRingCat.ofHom (algebraMap L.1 ks))
-  have hgs : ιL ≫ gL = gs := specMap_algebraMap_comp_specMap_algebraMap k L.1 ks
+  let gL := Spec.map (CommRingCat.ofHom (algebraMap k L.val))
+  let ιL := Spec.map (CommRingCat.ofHom (algebraMap L.val ks))
+  have hgs : ιL ≫ gL = gs := specMap_algebraMap_comp_specMap_algebraMap k L.val ks
   -- the representation of `Pic^0_{C/k}` over `k_s`, viewed through `Spec k_s ⟶ Spec L`
   let α : Over.map gs ≅ Over.map ιL ⋙ Over.map gL :=
     Over.mapCongr gs (ιL ≫ gL) hgs.symm ≪≫ Over.mapComp ιL gL
@@ -2354,8 +2355,8 @@ theorem exists_intermediateField_representableBy {ks : Type u} [Field ks] [Algeb
     exact FunctorToTypes.map_map_eq_map_map_of_comp_eq P
       ((Over.map gL).map (Functor.RepresentableBy.overMapHomMkId f₁ f₂ h)) _ _ _
       (by ext; simp) _
-  have := flat_specMap_algebraMap L.1 ks
-  have := surjective_specMap_algebraMap L.1 ks
+  have := flat_specMap_algebraMap L.val ks
+  have := surjective_specMap_algebraMap L.val ks
   obtain ⟨rK, hrK⟩ := Functor.RepresentableBy.exists_representableBy_of_descent
     (F := (Over.map gL).op ⋙ P) rs' q hq
     (fun f₁ f₂ h a ↦ by rw [htr]; exact hinv f₁ f₂ _ h a)
@@ -2372,7 +2373,7 @@ theorem exists_intermediateField_representableBy {ks : Type u} [Field ks] [Algeb
         inferInstanceAs (QuasiCompact (pullback.fst _ _))
       Functor.RepresentableBy.isSheafFor_singleton_overMap gL _
         (isSheafFor_picardFunctorDegree_singleton C 0 _)
-  refine ⟨L.1, L.2, Algebra.isSeparable_tower_bot_of_isSeparable k L.1 ks, JL, q, hq, rK,
+  refine ⟨L.val, L.property, Algebra.isSeparable_tower_bot_of_isSeparable k L.val ks, JL, q, hq, rK,
     fun {T} f a ↦ ?_⟩
   -- restrict the compatibility of `rK` along the section `T ⟶ T ×_L k_s`
   let b : (Over.map ιL).obj (Over.mk f) ⟶ JL := Over.homMk (a.left ≫ q) (by
@@ -2589,12 +2590,12 @@ theorem exists_picardZero_equiv_picardFunctorDegree {k₀ K : Type u} [Field k�
         (.op (Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k₀ K))))),
       (∀ L, ∃ h, Φ L = (toSheafify (fppfTopology.over (Spec (.of k₀)))
         (picardSubfunctorDegree (C₀ ↘ Spec (.of k₀)) 0).toFunctor).app _
-          ⟨Pic.map hC.isoPullback.inv L.1, h⟩) ∧
+          ⟨Pic.map hC.isoPullback.inv L.val, h⟩) ∧
       ∀ σ : K ≃ₐ[k₀] K, ∃ γ : C ⟶ C, γ ≫ p = p ∧
         γ ≫ (C ↘ Spec (.of K)) = (C ↘ Spec (.of K)) ≫
           Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ∧
         ∃ act : picardZero K C → picardZero K C,
-          (∀ L, (act L).1 = Pic.map γ L.1) ∧
+          (∀ L, (act L).val = Pic.map γ L.val) ∧
             ∀ L, Φ (act L) =
               (picardFunctorDegree (C₀ ↘ Spec (.of k₀)) 0).obj.map (specAlgEquivOver σ).op
                 (Φ L) := by
@@ -2627,9 +2628,9 @@ theorem exists_picardZero_equiv_picardFunctorDegree {k₀ K : Type u} [Field k�
     rw [Category.comp_id] at sq
     exact (Modules.degree_congr K' (fromSkeletonToSkeletonIso _)).trans
       (Modules.degree_pullback_of_isPullback t.left _ sq ((fromSkeleton C.Modules).obj L.val))
-  have hmem (L : picardZero K C) : Pic.map e.inv L.1 ∈ S.obj (.op T) := fun K' _ _ t ↦ by
+  have hmem (L : picardZero K C) : Pic.map e.inv L.val ∈ S.obj (.op T) := fun K' _ _ t ↦ by
     rw [hdegρ]
-    exact (hker L.1).1 L.2
+    exact (hker L.val).1 L.property
   -- the comparison `β: Pic^0_{C₀/k₀} ⟶ Pic_{C₀/k₀}` is injective on sections
   let α : S.toFunctor ⟶ (picardFunctor f).obj := S.ι ≫ toPicardFunctor f
   let β : picardFunctorDegree f 0 ⟶ picardFunctor f :=
@@ -2641,7 +2642,7 @@ theorem exists_picardZero_equiv_picardFunctorDegree {k₀ K : Type u} [Field k�
   have hβ : Function.Injective (β.hom.app (.op T)) :=
     (Sheaf.isLocallyInjective_iff_injective β).1 this _
   have hβS {T' : Over (Spec (.of k₀))} (M : S.toFunctor.obj (.op T')) :
-      β.hom.app _ ((toSheafify J S.toFunctor).app _ M) = (toPicardFunctor f).app _ M.1 :=
+      β.hom.app _ ((toSheafify J S.toFunctor).app _ M) = (toPicardFunctor f).app _ M.val :=
     ConcreteCategory.congr_hom (NatTrans.congr_app fac (.op T')) M
   have hf := isIso_pushforwardUnitMap_pullback_snd_of_geometricallyIntegral (k := k₀) (X := C₀)
   have hinv (L : C.Pic) : Pic.map e.hom (Pic.map e.inv L) = L := by
@@ -2656,10 +2657,10 @@ theorem exists_picardZero_equiv_picardFunctorDegree {k₀ K : Type u} [Field k�
     obtain ⟨N, ⟨i⟩⟩ := exists_iso_tensorObj_of_toPicardFunctor_app_eq f hf _ _ h'
     obtain ⟨eN⟩ := Modules.IsInvertible.nonempty_iso_unit (X := Spec (.of K)) default
       ((fromSkeleton _).obj N.val)
-    have hρ : Pic.map e.inv L₁.1 = Pic.map e.inv L₂.1 :=
+    have hρ : Pic.map e.inv L₁.val = Pic.map e.inv L₂.val :=
       Pic.eq_iff_nonempty_iso.2 ⟨i ≪≫ (Iso.refl _ ⊗ᵢ ((Modules.pullback _).mapIso eN ≪≫
         Modules.pullbackObjUnitIso _)) ≪≫ ρ_ _⟩
-    exact Subtype.ext (by rw [← hinv L₁.1, hρ, hinv])
+    exact Subtype.ext (by rw [← hinv L₁.val, hρ, hinv])
   have hφsurj : Function.Surjective φ := fun s ↦ by
     -- the degree of the image of `s` in `Pic_{C₀/k₀}(T)` vanishes everywhere
     have hdeg (t : T.left) : picardDegree f (β.hom.app _ s) t = 0 := by
@@ -2669,7 +2670,7 @@ theorem exists_picardZero_equiv_picardFunctorDegree {k₀ K : Type u} [Field k�
       rw [← NatTrans.naturality_apply β.hom,
         show (picardFunctorDegree f 0).obj.map g.op s = (toSheafify J S.toFunctor).app _ a from
           ha.symm, hβS, picardDegree_toPicardFunctor]
-      exact (mem_picardSubfunctorDegree_iff f 0 a.1).1 a.2 z
+      exact (mem_picardSubfunctorDegree_iff f 0 a.val).1 a.property z
     -- the image of `s` comes from a class on an fppf covering of `Spec K`, which has a `K`-point
     obtain ⟨t₀⟩ : Nonempty T.left := inferInstanceAs (Nonempty (Spec (.of K)))
     obtain ⟨Z, g, ⟨MZ, hMZ⟩, -, hg, z, -⟩ := exists_flat_mem_of_mem_fppfTopology_over
@@ -2714,11 +2715,11 @@ theorem exists_picardZero_equiv_picardFunctorDegree {k₀ K : Type u} [Field k�
     have := (hsqE.paste_horiz (isPullback_baseChangeMap f ψ)).paste_horiz hsqE'
     simp only [Category.id_comp, Category.assoc] at this
     exact this
-  have hact (L : picardZero K C) : Pic.map γ L.1 ∈ picardZero K C := by
+  have hact (L : picardZero K C) : Pic.map γ L.val ∈ picardZero K C := by
     rw [hker]
     exact (Modules.degree_congr K (fromSkeletonToSkeletonIso _)).trans
       ((Modules.degree_pullback_of_isPullback _ _ hγ
-        ((fromSkeleton C.Modules).obj L.1.val)).trans ((hker L.1).1 L.2))
+        ((fromSkeleton C.Modules).obj L.val.val)).trans ((hker L.val).1 L.property))
   refine ⟨γ, ?_, ?_, fun L ↦ ⟨_, hact L⟩, fun L ↦ rfl, fun L ↦ ?_⟩
   · rw [← he₁]
     simp only [γ, Category.assoc, Iso.inv_hom_id_assoc, hb₁]
@@ -2729,7 +2730,7 @@ theorem exists_picardZero_equiv_picardFunctorDegree {k₀ K : Type u} [Field k�
     have hnat := NatTrans.naturality_apply (toSheafify J S.toFunctor) ψ.op
       (⟨_, hmem L⟩ : S.toFunctor.obj (.op T))
     refine (congrArg _ (Subtype.ext ?_)).trans hnat
-    change Pic.map e.inv (Pic.map γ L.1) = Pic.map b (Pic.map e.inv L.1)
+    change Pic.map e.inv (Pic.map γ L.val) = Pic.map b (Pic.map e.inv L.val)
     rw [← Pic.map_comp, ← Pic.map_comp]
     simp only [γ, Iso.inv_hom_id_assoc]
 
@@ -2842,12 +2843,12 @@ theorem exists_jacobian_descent (k₀ ks K : Type u) [Field k₀] [Field ks] [Fi
             (Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k₀ K))) ⟶ J₀),
           (∀ L, ∃ h, e L = r.homEquiv.symm ((toSheafify (fppfTopology.over (Spec (.of k₀)))
             (picardSubfunctorDegree (C₀ ↘ Spec (.of k₀)) 0).toFunctor).app _
-              ⟨Pic.map hC.isoPullback.inv L.1, h⟩)) ∧
+              ⟨Pic.map hC.isoPullback.inv L.val, h⟩)) ∧
           ∀ σ : K ≃ₐ[k₀] K, ∃ γ : C ⟶ C, γ ≫ p = p ∧
             γ ≫ (C ↘ Spec (.of K)) = (C ↘ Spec (.of K)) ≫
               Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ∧
             ∃ act : picardZero K C → picardZero K C,
-              (∀ L, (act L).1 = Pic.map γ L.1) ∧
+              (∀ L, (act L).val = Pic.map γ L.val) ∧
                 ∀ L, e (act L) = specAlgEquivOver σ ≫ e L := by
   -- A smooth geometrically connected curve is geometrically integral.
   have : Smooth (C₀ ↘ Spec (.of k₀)) := SmoothOfRelativeDimension.smooth 1 _
@@ -2862,8 +2863,8 @@ theorem exists_jacobian_descent (k₀ ks K : Type u) [Field k₀] [Field ks] [Fi
   obtain ⟨Φ, hΦ, hΦσ⟩ := exists_picardZero_equiv_picardFunctorDegree C₀ C p hC
   obtain ⟨ψ, hψ⟩ := exists_mulEquiv_of_isPicardZeroMul _ r hr
     (T := Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k₀ K))))
-    (fun L : picardZero K C ↦ Pic.map hC.isoPullback.inv L.1)
-    (fun a b ↦ Pic.map_mul _ a.1 b.1) Φ hΦ
+    (fun L : picardZero K C ↦ Pic.map hC.isoPullback.inv L.val)
+    (fun a b ↦ Pic.map_mul _ a.val b.val) Φ hΦ
   -- its base change to `K` represents `Pic^0_{C/K}`, through the canonical
   -- identification of `Pic^0_{C₀/k₀}` restricted to `K`-schemes with `Pic^0_{C/K}`.
   refine ⟨J₀, inferInstance, r, hP, hS, hG, hr,
@@ -2902,12 +2903,12 @@ theorem exists_jacobian_descent_torsion (k₀ ks K : Type u) [Field k₀] [Field
             (Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k₀ K))) ⟶ J₀),
           (∀ L, ∃ h, e L = r.homEquiv.symm ((toSheafify (fppfTopology.over (Spec (.of k₀)))
             (picardSubfunctorDegree (C₀ ↘ Spec (.of k₀)) 0).toFunctor).app _
-              ⟨Pic.map hC.isoPullback.inv L.1, h⟩)) ∧
+              ⟨Pic.map hC.isoPullback.inv L.val, h⟩)) ∧
           (∀ σ : K ≃ₐ[k₀] K, ∃ γ : C ⟶ C, γ ≫ p = p ∧
             γ ≫ (C ↘ Spec (.of K)) = (C ↘ Spec (.of K)) ≫
               Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ∧
             ∃ act : picardZero K C → picardZero K C,
-              (∀ L, (act L).1 = Pic.map γ L.1) ∧
+              (∀ L, (act L).val = Pic.map γ L.val) ∧
                 ∀ L, e (act L) = specAlgEquivOver σ ≫ e L) ∧
           ∀ ℓ n : ℕ, ∃ eₙ : (powMonoidHom (ℓ ^ n) : picardZero K C →* picardZero K C).ker ≃*
               (powMonoidHom (ℓ ^ n) : (Over.mk (Spec.map (CommRingCat.ofHom
@@ -3088,7 +3089,7 @@ theorem exists_jacobian_baseChange_isPicardZeroMul [IsSepClosed k] (X : Scheme.{
         (∃ ψ : picardZero k X ≃* (𝟙_ (Over (Spec (.of k))) ⟶ J), ∀ L, ∃ h,
           ψ L = e.homEquiv.symm ((toSheafify (fppfTopology.over (Spec (.of k)))
             (picardSubfunctorDegree (X ↘ Spec (.of k)) 0).toFunctor).app _
-              ⟨Pic.map (pullback.fst (X ↘ Spec (.of k)) (𝟙_ (Over (Spec (.of k)))).hom) L.1,
+              ⟨Pic.map (pullback.fst (X ↘ Spec (.of k)) (𝟙_ (Over (Spec (.of k)))).hom) L.val,
                 h⟩)) ∧
         ∀ (k' : Type u) [Field k'] [Algebra k k'] (X' : Scheme.{u}) [X'.Over (Spec (.of k'))]
           (q : X' ⟶ X) (h : IsPullback q (X' ↘ Spec (.of k')) (X ↘ Spec (.of k))

@@ -179,7 +179,7 @@ theorem exists_forall_mem_finset_homology_galoisLayerAction_eq_id_of_isGenerated
           (L((𝟙 X)^*⟦Profinite.continuousMapRingObj T₀⟧).obj C)) = 𝟙 _ := by
   choose L' hL' using fun (q : ℤ) (hq : q ∈ s) ↦
     N.exists_forall_homology_galoisLayerAction_eq_id_of_isGenerated h Ω T₀ C hC q (hs q hq)
-  refine ⟨s.attach.sup fun q ↦ L' q.1 q.2, fun q hq σ hσ ↦ hL' q hq σ fun x ↦
-    hσ ⟨x, Finset.le_sup (f := fun q : s ↦ L' q.1 q.2) (s.mem_attach ⟨q, hq⟩) x.2⟩⟩
+  refine ⟨s.attach.sup fun q ↦ L' q.val q.property, fun q hq σ hσ ↦ hL' q hq σ fun x ↦
+    hσ ⟨x, Finset.le_sup (f := fun q : s ↦ L' q.val q.property) (s.mem_attach ⟨q, hq⟩) x.property⟩⟩
 
 end AlgebraicGeometry.ProEtale.CondensedRing.NearbyCyclesModel

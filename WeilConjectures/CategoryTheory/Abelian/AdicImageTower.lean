@@ -206,10 +206,10 @@ variable [Φ.Additive]
 of `lim Φ Hₙ`. -/
 lemma mem_range_map_adicImageTowerι_iff [Φ.PreservesEpimorphisms]
     (hAR : ∀ (m : ℕ) (z : (H ⋙ Φ).obj (op (m + c))), ∃ x : ModuleCat.sectionsSubmodule (H ⋙ Φ),
-      x.1 (op m) = ModuleCat.towerMap (H ⋙ Φ) (Nat.le_add_right m c) z)
+      x.val (op m) = ModuleCat.towerMap (H ⋙ Φ) (Nat.le_add_right m c) z)
     (m : ℕ) (w : Φ.obj (H.obj (op (m + c)))) :
     w ∈ Set.range (Φ.map (H.adicImageTowerι ℓ c m)) ↔
-      ∃ x : ModuleCat.sectionsSubmodule (H ⋙ Φ), ℓ ^ c • x.1 (op (m + c)) = w := by
+      ∃ x : ModuleCat.sectionsSubmodule (H ⋙ Φ), ℓ ^ c • x.val (op (m + c)) = w := by
   have hsurj : Function.Surjective (Φ.map (H.adicImageTowerπ ℓ c m)) :=
     (ModuleCat.epi_iff_surjective _).1 (Φ.map_epi _)
   have hψ (z : Φ.obj (H.obj (op (m + c + c)))) :
@@ -224,22 +224,22 @@ lemma mem_range_map_adicImageTowerι_iff [Φ.PreservesEpimorphisms]
     obtain ⟨x, hx⟩ := hAR (m + c) z
     exact ⟨x, by rw [hψ, ← hx]⟩
   · rintro ⟨x, rfl⟩
-    refine ⟨Φ.map (H.adicImageTowerπ ℓ c m) (x.1 (op (m + c + c))), ?_⟩
+    refine ⟨Φ.map (H.adicImageTowerπ ℓ c m) (x.val (op (m + c + c))), ?_⟩
     rw [hψ]
-    exact congrArg _ ((ModuleCat.mem_sectionsSubmodule_iff _ _).1 x.2 _)
+    exact congrArg _ ((ModuleCat.mem_sectionsSubmodule_iff _ _).1 x.property _)
 
 variable [Φ.PreservesMonomorphisms] [Φ.PreservesEpimorphisms]
   (hAR : ∀ (m : ℕ) (z : (H ⋙ Φ).obj (op (m + c))), ∃ x : ModuleCat.sectionsSubmodule (H ⋙ Φ),
-    x.1 (op m) = ModuleCat.towerMap (H ⋙ Φ) (Nat.le_add_right m c) z)
+    x.val (op m) = ModuleCat.towerMap (H ⋙ Φ) (Nat.le_add_right m c) z)
   (hker : ∀ (m : ℕ) (x : ModuleCat.sectionsSubmodule (H ⋙ Φ)),
-    x.1 (op m) = 0 ↔ ∃ y : ModuleCat.sectionsSubmodule (H ⋙ Φ), ℓ ^ m • y = x)
+    x.val (op m) = 0 ↔ ∃ y : ModuleCat.sectionsSubmodule (H ⋙ Φ), ℓ ^ m • y = x)
 
 omit [Φ.PreservesMonomorphisms] in
 include hAR in
 /-- Every element of `Φ G'ₘ` is `ℓᶜ x_{m+c}` for an element `x` of `lim Φ Hₙ`. -/
 lemma exists_map_adicImageTowerι_eq (m : ℕ) (w : Φ.obj ((H.adicImageTower ℓ c).obj (op m))) :
     ∃ x : ModuleCat.sectionsSubmodule (H ⋙ Φ),
-      ℓ ^ c • x.1 (op (m + c)) = Φ.map (H.adicImageTowerι ℓ c m) w :=
+      ℓ ^ c • x.val (op (m + c)) = Φ.map (H.adicImageTowerι ℓ c m) w :=
   (H.mem_range_map_adicImageTowerι_iff ℓ c Φ hAR m _).1 ⟨w, rfl⟩
 
 include hAR in
@@ -248,10 +248,10 @@ lemma surjective_map_adicImageTower_map {n k : ℕ} (h : n ≤ k) :
     Function.Surjective (Φ.map ((H.adicImageTower ℓ c).map (homOfLE h).op)) := fun w ↦ by
   obtain ⟨x, hx⟩ := H.exists_map_adicImageTowerι_eq ℓ c Φ hAR n w
   obtain ⟨w', hw'⟩ := (H.mem_range_map_adicImageTowerι_iff ℓ c Φ hAR k
-    (ℓ ^ c • x.1 (op (k + c)))).2 ⟨x, rfl⟩
+    (ℓ ^ c • x.val (op (k + c)))).2 ⟨x, rfl⟩
   refine ⟨w', H.injective_map_adicImageTowerι ℓ c Φ n ?_⟩
   rw [map_adicImageTowerι_map, hw', _root_.map_nsmul, ← hx]
-  exact congrArg _ ((ModuleCat.mem_sectionsSubmodule_iff _ _).1 x.2 _)
+  exact congrArg _ ((ModuleCat.mem_sectionsSubmodule_iff _ _).1 x.property _)
 
 include hAR hker in
 /-- **The kernel of the transition map `Φ G'ₖ ⟶ Φ G'ₙ` is `ℓⁿ Φ G'ₖ`.** -/
@@ -260,17 +260,17 @@ lemma exists_pow_smul_eq_of_map_adicImageTower_map_eq_zero {n k : ℕ} (h : n �
     (hw : Φ.map ((H.adicImageTower ℓ c).map (homOfLE h).op) w = 0) :
     ∃ w', ℓ ^ n • w' = w := by
   obtain ⟨x, hx⟩ := H.exists_map_adicImageTowerι_eq ℓ c Φ hAR k w
-  have h₀ : (ℓ ^ c • x).1 (op (n + c)) = 0 := by
+  have h₀ : (ℓ ^ c • x).val (op (n + c)) = 0 := by
     have := congrArg (Φ.map (H.adicImageTowerι ℓ c n)) hw
     rw [map_adicImageTowerι_map, ← hx, _root_.map_zero, _root_.map_nsmul,
-      (ModuleCat.mem_sectionsSubmodule_iff _ _).1 x.2] at this
+      (ModuleCat.mem_sectionsSubmodule_iff _ _).1 x.property] at this
     exact this
   obtain ⟨y, hy⟩ := (hker (n + c) _).1 h₀
   obtain ⟨w', hw'⟩ := (H.mem_range_map_adicImageTowerι_iff ℓ c Φ hAR k
-    (ℓ ^ c • y.1 (op (k + c)))).2 ⟨y, rfl⟩
+    (ℓ ^ c • y.val (op (k + c)))).2 ⟨y, rfl⟩
   refine ⟨w', H.injective_map_adicImageTowerι ℓ c Φ k ?_⟩
   rw [_root_.map_nsmul, hw', ← hx, smul_smul, ← pow_add]
-  exact congrArg (fun z : ModuleCat.sectionsSubmodule (H ⋙ Φ) ↦ z.1 (op (k + c))) hy
+  exact congrArg (fun z : ModuleCat.sectionsSubmodule (H ⋙ Φ) ↦ z.val (op (k + c))) hy
 
 include hAR hker in
 /-- **The tower `Φ G'` is flat**: the `ℓᵐ`-torsion of `Φ G'ₙ₊ₘ` is `ℓⁿ Φ G'ₙ₊ₘ`, when `ℓᶜ` kills
@@ -280,7 +280,7 @@ lemma exists_pow_smul_eq_of_pow_smul_eq_zero_adicImageTower
     (n m : ℕ) (w : Φ.obj ((H.adicImageTower ℓ c).obj (op (n + m)))) (hw : ℓ ^ m • w = 0) :
     ∃ w', ℓ ^ n • w' = w := by
   obtain ⟨x, hx⟩ := H.exists_map_adicImageTowerι_eq ℓ c Φ hAR (n + m) w
-  have h₀ : (ℓ ^ (m + c) • x).1 (op (n + m + c)) = 0 := by
+  have h₀ : (ℓ ^ (m + c) • x).val (op (n + m + c)) = 0 := by
     have := congrArg (Φ.map (H.adicImageTowerι ℓ c (n + m))) hw
     rw [_root_.map_nsmul, ← hx, _root_.map_zero, smul_smul, ← pow_add] at this
     exact this
@@ -291,10 +291,10 @@ lemma exists_pow_smul_eq_of_pow_smul_eq_zero_adicImageTower
   have hxy := htors _ _ hv
   rw [smul_sub, sub_eq_zero, smul_smul, ← pow_add] at hxy
   obtain ⟨w', hw'⟩ := (H.mem_range_map_adicImageTowerι_iff ℓ c Φ hAR (n + m)
-    (ℓ ^ c • y.1 (op (n + m + c)))).2 ⟨y, rfl⟩
+    (ℓ ^ c • y.val (op (n + m + c)))).2 ⟨y, rfl⟩
   refine ⟨w', H.injective_map_adicImageTowerι ℓ c Φ (n + m) ?_⟩
   rw [_root_.map_nsmul, hw', ← hx, smul_smul, ← pow_add, add_comm n c]
-  exact (congrArg (fun z : ModuleCat.sectionsSubmodule (H ⋙ Φ) ↦ z.1 (op (n + m + c))) hxy).symm
+  exact (congrArg (fun z : ModuleCat.sectionsSubmodule (H ⋙ Φ) ↦ z.val (op (n + m + c))) hxy).symm
 
 include hAR hker in
 /-- **`Φ G'ₘ ≅ (R / ℓᵐ)ʳ`.** Over a discrete valuation ring `R` in which `ℓ` is a nonzero nonunit,

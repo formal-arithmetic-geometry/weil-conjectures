@@ -103,20 +103,20 @@ theorem torAmplitude_of_quasiCoherent_tests (X : Scheme.{uT}) [QuasiSeparatedSpa
   apply Scheme.Modules.isZero_of_iSup_eq_top _
     (fun U : X.affineOpens ↦ (U : X.Opens)) (iSup_affineOpens_eq_top X)
   intro U
-  let R := SheafOfModules.overFunctor.{uT} (moduleRings X.toRingedSpace) U.1 ⋙
+  let R := SheafOfModules.overFunctor.{uT} (moduleRings X.toRingedSpace) U.val ⋙
     Equivalence.functor
-      (C := SheafOfModules.{uT} ((moduleRings X.toRingedSpace).over U.1))
-      (D := SheafOfModules.{uT} (moduleRings U.1.toScheme.toRingedSpace))
-      (Scheme.Modules.overEquiv U.1)
-  have hz := (tensor_vanishes_iff U.1.toScheme
-    (R.mapDerivedCategory.obj E) (R.obj G) i).1 (local_tests U.1 U.2 (R.obj G) i hi)
-  obtain ⟨cmp⟩ := derivedTensor_openRestriction_iso_universes X U.1
+      (C := SheafOfModules.{uT} ((moduleRings X.toRingedSpace).over U.val))
+      (D := SheafOfModules.{uT} (moduleRings U.val.toScheme.toRingedSpace))
+      (Scheme.Modules.overEquiv U.val)
+  have hz := (tensor_vanishes_iff U.val.toScheme
+    (R.mapDerivedCategory.obj E) (R.obj G) i).1 (local_tests U.val U.property (R.obj G) i hi)
+  obtain ⟨cmp⟩ := derivedTensor_openRestriction_iso_universes X U.val
     E ((DerivedCategory.singleFunctor _ 0).obj G)
   have hzD := hz.of_iso ((DerivedCategory.homologyFunctor _ i).mapIso
     (cmp ≪≫ tensorIso (Iso.refl _) ((R.mapDerivedCategorySingleFunctor 0).app G)))
   have hzR := hzD.of_iso ((R.mapDerivedCategoryHomologyFunctorIso i).app
     (E ⊗ (DerivedCategory.singleFunctor _ 0).obj G))
-  exact hzR.of_iso ((Scheme.Modules.overFunctorEquiv U.1).app
+  exact hzR.of_iso ((Scheme.Modules.overFunctorEquiv U.val).app
     ((DerivedCategory.homologyFunctor _ i).obj
       (E ⊗ (DerivedCategory.singleFunctor _ 0).obj G))).symm
 

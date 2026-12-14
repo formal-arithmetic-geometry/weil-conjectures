@@ -32,11 +32,11 @@ theorem nonempty_finiteAffineGluingPresentation (S : Scheme.{u}) [CompactSpace S
   classical
   -- A finite affine open cover.
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-    (fun U : S.affineOpens ↦ ((U : S.Opens) : Set S)) (fun U ↦ (U : S.Opens).2)
+    (fun U : S.affineOpens ↦ ((U : S.Opens) : Set S)) (fun U ↦ (U : S.Opens).is_open')
     (fun x _ ↦ by
       obtain ⟨W, hW, hxW, -⟩ := exists_isAffineOpen_mem_and_subset (x := x) (U := ⊤) trivial
       exact Set.mem_iUnion.mpr ⟨⟨W, hW⟩, hxW⟩)
-  let U : t → S.affineOpens := fun a ↦ a.1
+  let U : t → S.affineOpens := fun a ↦ a.val
   have hU : ⨆ a, (U a : S.Opens) = ⊤ := by
     refine eq_top_iff.mpr fun x _ ↦ ?_
     obtain ⟨i, hi, hx⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
@@ -45,12 +45,14 @@ theorem nonempty_finiteAffineGluingPresentation (S : Scheme.{u}) [CompactSpace S
   let P : t → t → Type u := fun a b ↦
     {p : Γ(S, U a) × Γ(S, U b) // S.basicOpen p.1 = S.basicOpen p.2}
   have hcov : ∀ a b, ∃ s : Finset (P a b),
-      ((U a : S.Opens) ⊓ U b : Set S) ⊆ ⋃ p ∈ s, (S.basicOpen p.1.1 : Set S) := by
+      ((U a : S.Opens) ⊓ U b : Set S) ⊆ ⋃ p ∈ s, (S.basicOpen p.val.1 : Set S) := by
     intro a b
-    refine IsCompact.elim_finite_subcover ?_ _ (fun p ↦ (S.basicOpen p.1.1).2) fun x hx ↦ ?_
-    · exact QuasiSeparatedSpace.inter_isCompact _ _ (U a).1.2 (U a).2.isCompact (U b).1.2
-        (U b).2.isCompact
-    · obtain ⟨f, g, hfg, hx⟩ := exists_basicOpen_le_affine_inter (U a).2 (U b).2 x hx
+    refine IsCompact.elim_finite_subcover ?_ _ (fun p ↦ (S.basicOpen p.val.1).is_open') fun x hx ↦
+        ?_
+    · exact QuasiSeparatedSpace.inter_isCompact _ _ (U a).val.is_open' (U a).property.isCompact (U
+        b).val.is_open'
+        (U b).property.isCompact
+    · obtain ⟨f, g, hfg, hx⟩ := exists_basicOpen_le_affine_inter (U a).property (U b).property x hx
       exact Set.mem_iUnion.mpr ⟨⟨(f, g), hfg⟩, hx⟩
   choose s hs using hcov
   exact ⟨{
@@ -58,12 +60,12 @@ theorem nonempty_finiteAffineGluingPresentation (S : Scheme.{u}) [CompactSpace S
     U := U
     iSup_U := hU
     κ := fun a b ↦ s a b
-    f := fun a b r ↦ r.1.1.1
-    g := fun a b r ↦ r.1.1.2
-    basicOpen_f := fun a b r ↦ r.1.2
+    f := fun a b r ↦ r.val.val.1
+    g := fun a b r ↦ r.val.val.2
+    basicOpen_f := fun a b r ↦ r.val.property
     iSup_basicOpen_f := fun a b ↦ by
       refine le_antisymm (iSup_le fun r ↦ le_inf (S.basicOpen_le _) ?_) fun x hx ↦ ?_
-      · rw [r.1.2]
+      · rw [r.val.property]
         exact S.basicOpen_le _
       · obtain ⟨p, hp, hxp⟩ := Set.mem_iUnion₂.mp (hs a b hx)
         exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨p, hp⟩, hxp⟩ }⟩

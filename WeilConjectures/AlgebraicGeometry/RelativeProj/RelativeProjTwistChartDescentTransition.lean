@@ -35,7 +35,7 @@ theorem exists_twist_chart_descent_transition
     ∀ (U V : S.affineOpens) (h : U ≤ V),
       ∃ t : Γ(Proj.twist (A.grading V) 1, A.twistChartOpen V) →+
           Γ(Proj.twist (A.grading U) 1, A.twistChartOpen U),
-        (∀ s : Γ(L, A.relProjHom ⁻¹ᵁ V.1),
+        (∀ s : Γ(L, A.relProjHom ⁻¹ᵁ V.val),
           t (A.twistChartRead L chart V s) =
             A.twistChartRead L chart U
               (L.presheaf.map ((TopologicalSpace.Opens.map A.relProjHom.base).map

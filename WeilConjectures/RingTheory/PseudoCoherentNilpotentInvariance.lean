@@ -71,7 +71,7 @@ private theorem kan_postcompose_equivalence
   refine ⟨⟨?_⟩⟩
   exact CategoryTheory.Limits.IsTerminal.ofIso
     ((CategoryTheory.Limits.IsTerminal.isTerminalIffObj T
-      (Functor.RightExtension.mk L ε)).1 (L.isUniversalOfIsRightKanExtension ε))
+      (Functor.RightExtension.mk L ε)).toFun (L.isUniversalOfIsRightKanExtension ε))
     (Functor.RightExtension.postcompose₂ObjMkIso G ε)
 
 open CategoryTheory.Functor in

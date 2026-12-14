@@ -37,10 +37,10 @@ abbrev bottomField : PadicAlgCl.FiniteIntermediateField l := ⟨⊥, inferInstan
 
 /-- The actual condensed inclusion Z_l to O_E. -/
 def integralMap (E : PadicAlgCl.FiniteIntermediateField l) :
-    Profinite.continuousMapRingObj.{u} ℤ_[l] ⟶ Profinite.padicIntegersRingObj.{u} l E.1 :=
+    Profinite.continuousMapRingObj.{u} ℤ_[l] ⟶ Profinite.padicIntegersRingObj.{u} l E.val :=
   (sheafCompose (coherentTopology Profinite.{u})
     (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
-      (Profinite.padicIntCondensedRingToPadicIntegersCondensedRing l E.1)
+      (Profinite.padicIntCondensedRingToPadicIntegersCondensedRing l E.val)
 
 /-- The inclusion is a map of ring objects. -/
 instance integralMap_isMonHom (E : PadicAlgCl.FiniteIntermediateField l) :
@@ -60,7 +60,7 @@ def integralLineMap (E : PadicAlgCl.FiniteIntermediateField l) (X : Scheme.{u}) 
     (zlLine l X).X ⟶ (spIntegralTwist X l E).X := by
   change (spIntegralTwist X l (bottomField l)).X ⟶ (spIntegralTwist X l E).X
   exact spIntegralTwistMap X l (E := bottomField l) (F := E)
-    (bot_le : (⊥ : IntermediateField ℚ_[l] (PadicAlgCl l)) ≤ E.1)
+    (bot_le : (⊥ : IntermediateField ℚ_[l] (PadicAlgCl l)) ≤ E.val)
 
 /-- The localization map on the Tate line is the actual balanced-tensor unit. -/
 def rationalLineMap (E : PadicAlgCl.FiniteIntermediateField l) (X : Scheme.{u}) :

@@ -226,7 +226,7 @@ private lemma pow_mul_divPow {m : ℕ} (x : ℤ_[p]) (hx : x ∈ powOpenAddSubgr
 
 private lemma continuous_divPow {T : Type*} [TopologicalSpace T] {m : ℕ} (f : C(T, ℤ_[p]))
     (hf : ∀ t, f t ∈ powOpenAddSubgroup p m) : Continuous fun t ↦ divPow p (f t) (hf t) :=
-  ((continuous_subtype_val.comp f.continuous).div_const _).subtype_mk _
+  ((continuous_subtypeVal.comp f.continuous).div_const _).subtype_mk _
 
 lemma shortExact_bocksteinShortComplex (m : ℕ) : (bocksteinShortComplex S p m).ShortExact := by
   have hp : (p : ℤ_[p]) ^ m ≠ 0 :=

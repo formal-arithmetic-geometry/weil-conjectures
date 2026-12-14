@@ -8,6 +8,7 @@ module
 public import Mathlib.RingTheory.Flat.Localization
 public import Mathlib.RingTheory.Flat.Stability
 public import Mathlib.RingTheory.Localization.BaseChange
+public import Mathlib.RingTheory.Localization.Free
 public import Mathlib.RingTheory.Polynomial.Basic
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 public import Mathlib.RingTheory.TensorProduct.DirectLimitFG
@@ -48,11 +49,11 @@ theorem rankAtStalk_comap_ringEquiv {R R' M M' : Type*} [CommRing R] [CommRing R
     refine ⟨?_, fun hx ↦ ⟨i.symm x, show i (i.symm x) ∉ p.asIdeal by simpa using hx, by simp⟩⟩
     rintro ⟨y, hy, rfl⟩
     exact hy
-  have hmem (s : q.asIdeal.primeCompl) : i s ∈ p.asIdeal.primeCompl := s.2
+  have hmem (s : q.asIdeal.primeCompl) : i s ∈ p.asIdeal.primeCompl := s.property
   have hmem' (s : p.asIdeal.primeCompl) : i.symm s ∈ q.asIdeal.primeCompl := by
     change i (i.symm s) ∉ p.asIdeal
     rw [RingEquiv.apply_symm_apply]
-    exact s.2
+    exact s.property
   let e := IsLocalization.ringEquivOfRingEquiv (Localization.AtPrime q.asIdeal)
     (Localization.AtPrime p.asIdeal) i hS
   let F : LocalizedModule q.asIdeal.primeCompl M → LocalizedModule p.asIdeal.primeCompl M' :=
@@ -131,7 +132,7 @@ theorem Finite.exists_free_localizedModule_powers_of_isDomain [Module.Finite A M
     Module.Finite.of_isLocalizedModule (nonZeroDivisors A) (Rₚ := K) f
   obtain ⟨b, hb, hspan, hli⟩ := exists_linearIndependent K (Set.range f)
   have : Finite b := hli.finite
-  have hm (i : b) : ∃ x, f x = i := hb i.2
+  have hm (i : b) : ∃ x, f x = i := hb i.property
   choose m hm using hm
   let l := Finsupp.linearCombination A m
   have hl : Function.Injective l := by
@@ -149,7 +150,7 @@ theorem Finite.exists_free_localizedModule_powers_of_isDomain [Module.Finite A M
     obtain ⟨y, hy, s, hys⟩ := (Submodule.mem_localized' _ _ _ _ _).mp hx
     rw [IsLocalizedModule.mk'_eq_iff, Submonoid.smul_def, ← map_smul] at hys
     obtain ⟨u, hu⟩ := IsLocalizedModule.exists_of_eq (S := nonZeroDivisors A) hys
-    refine ⟨u * s, mul_mem u.2 s.2, ?_⟩
+    refine ⟨u * s, mul_mem u.property s.property, ?_⟩
     rw [Finsupp.range_linearCombination, mul_smul, ← Submonoid.smul_def, ← hu]
     exact Submodule.smul_of_tower_mem _ _ hy
   -- a single nonzero `r` with `r • M ⊆ range l`
@@ -232,7 +233,7 @@ lemma flatAway_iff (a : R) :
     obtain ⟨n, hn⟩ := h J _ hc'
     have h2 : (ℓ.rTensor J) x = 0 := by
       rw [IsLocalizedModule.eq_zero_iff (Submonoid.powers a)]
-      refine ⟨⟨a ^ n * c', mul_mem (pow_mem (Submonoid.mem_powers a) n) c'.2⟩, ?_⟩
+      refine ⟨⟨a ^ n * c', mul_mem (pow_mem (Submonoid.mem_powers a) n) c'.property⟩, ?_⟩
       rw [Submonoid.smul_def, mul_smul, hn]
     rw [h2, Submonoid.smul_def] at hc
     have hu := IsLocalizedModule.map_units (ℓ.rTensor J) c
@@ -328,6 +329,34 @@ lemma FlatAway.of_iSup {a : R} (N : ℕ → Submodule R M) (hN : Monotone N)
   obtain ⟨n, hn⟩ := h i J z h2
   exact ⟨n, by rw [← hz, ← map_smul, hn, map_zero]⟩
 
+universe uA in
+private lemma adjoin_range_castSucc_last
+    {A : Type uA} [CommRing A] [Algebra R A] (n : ℕ)
+    (e : MvPolynomial (Fin (n + 1)) R ≃ₐ[R] A) :
+    ∀ y : A, y ∈ Algebra.adjoin
+      ((e.toAlgHom.comp (MvPolynomial.rename Fin.castSucc)).range : Subalgebra R A)
+      {e (MvPolynomial.X (Fin.last n))} := by
+  let ι : MvPolynomial (Fin n) R →ₐ[R] A :=
+    e.toAlgHom.comp (MvPolynomial.rename Fin.castSucc)
+  let T : Subalgebra R A := ι.range
+  let x : A := e (MvPolynomial.X (Fin.last n))
+  have hT (i : Fin n) : e (MvPolynomial.X i.castSucc) ∈ T :=
+    ⟨MvPolynomial.X i, by simp [ι]⟩
+  change ∀ y : A, y ∈ Algebra.adjoin T {x}
+  intro y
+  obtain ⟨p, rfl⟩ := e.surjective y
+  induction p using MvPolynomial.induction_on with
+  | C r =>
+    rw [← MvPolynomial.algebraMap_eq, AlgEquiv.commutes, IsScalarTower.algebraMap_apply R T A]
+    exact Subalgebra.algebraMap_mem _ _
+  | add p q hp hq => rw [map_add]; exact Subalgebra.add_mem _ hp hq
+  | mul_X p i hp =>
+    rw [map_mul]
+    refine Subalgebra.mul_mem _ hp ?_
+    induction i using Fin.lastCases with
+    | last => exact Algebra.subset_adjoin rfl
+    | cast i => exact Subalgebra.algebraMap_mem (Algebra.adjoin T {x}) (⟨_, hT i⟩ : T)
+
 universe uA uM in
 /-- Generic flatness for finite modules over a polynomial ring in `n` variables, by induction on
 `n` (Stacks, Tag 051R). -/
@@ -357,22 +386,7 @@ private lemma exists_flatAway_of_mvPolynomial [IsNoetherianRing R] [IsDomain R] 
     have eT : MvPolynomial (Fin n) R ≃ₐ[R] T := AlgEquiv.ofInjective ι hι
     have : IsNoetherianRing T := isNoetherianRing_of_ringEquiv _ eT.toRingEquiv
     let x : A := e (MvPolynomial.X (Fin.last n))
-    have hT (i : Fin n) : e (MvPolynomial.X i.castSucc) ∈ T :=
-      ⟨MvPolynomial.X i, by simp [ι]⟩
-    have hgen : ∀ y : A, y ∈ Algebra.adjoin T {x} := by
-      intro y
-      obtain ⟨p, rfl⟩ := e.surjective y
-      induction p using MvPolynomial.induction_on with
-      | C r =>
-        rw [← MvPolynomial.algebraMap_eq, AlgEquiv.commutes, IsScalarTower.algebraMap_apply R T A]
-        exact Subalgebra.algebraMap_mem _ _
-      | add p q hp hq => rw [map_add]; exact Subalgebra.add_mem _ hp hq
-      | mul_X p i hp =>
-        rw [map_mul]
-        refine Subalgebra.mul_mem _ hp ?_
-        induction i using Fin.lastCases with
-        | last => exact Algebra.subset_adjoin rfl
-        | cast i => exact Subalgebra.algebraMap_mem (Algebra.adjoin T {x}) (⟨_, hT i⟩ : T)
+    have hgen : ∀ y : A, y ∈ Algebra.adjoin T {x} := adjoin_range_castSucc_last n e
     -- The filtration `M i = span_T {x^j m | j ≤ i, m ∈ σ}`.
     obtain ⟨σ, hσ⟩ := Module.Finite.fg_top (R := A) (M := M)
     classical
@@ -477,7 +491,7 @@ private lemma exists_flatAway_of_mvPolynomial [IsNoetherianRing R] [IsDomain R] 
             · simp [hjm.2]
             · simp
             · simp [μ, smul_smul, ← pow_succ']
-        obtain ⟨u, hu, _, ⟨y, hy, rfl⟩, hz⟩ := Submodule.mem_sup.mp (hle z.2)
+        obtain ⟨u, hu, _, ⟨y, hy, rfl⟩, hz⟩ := Submodule.mem_sup.mp (hle z.property)
         refine ⟨Submodule.Quotient.mk ⟨y, hy⟩, ?_⟩
         erw [Submodule.liftQ_apply, LinearMap.comp_apply, Submodule.mkQ_apply,
           Submodule.Quotient.eq, Submodule.mem_comap]

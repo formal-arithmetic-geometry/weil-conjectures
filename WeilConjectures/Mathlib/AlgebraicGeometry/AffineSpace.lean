@@ -269,12 +269,12 @@ theorem exists_immersion_affineSpace_of_quasiAffine' {X S : Scheme.{u}} (π : X 
     obtain ⟨V, hV, hπxV, -⟩ := exists_isAffineOpen_mem_and_subset (U := ⊤) (x := π x) trivial
     obtain ⟨-, ⟨-, ⟨r, hraff, rfl⟩, rfl⟩, hxr, hrV⟩ :=
       (Scheme.IsQuasiAffine.isBasis_basicOpen X).exists_subset_of_mem_open
-        (show x ∈ (π ⁻¹ᵁ V : Set X) from hπxV) (π ⁻¹ᵁ V).2
+        (show x ∈ (π ⁻¹ᵁ V : Set X) from hπxV) (π ⁻¹ᵁ V).is_open'
     exact ⟨r, hraff, hxr, V, hV, fun y hy ↦ hrV hy⟩
   choose r hraff hxr V hVaff hrV using hchart
   -- Step 2: extract a finite subcover by quasi-compactness
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-    (fun x : X ↦ (X.basicOpen (r x) : Set X)) (fun x ↦ (X.basicOpen (r x)).2)
+    (fun x : X ↦ (X.basicOpen (r x) : Set X)) (fun x ↦ (X.basicOpen (r x)).is_open')
     (fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hxr x⟩)
   -- Step 3: clear denominators, using the qcqs lemma
   have hnum : ∀ (x : X) (g : Γ(X.basicOpen (r x), ⊤)), ∃ (b : Γ(X, ⊤)) (m : ℕ),
@@ -282,7 +282,7 @@ theorem exists_immersion_affineSpace_of_quasiAffine' {X S : Scheme.{u}} (π : X 
     intro x g
     have := Γ_restrict_isLocalization_of_qcqs X (r x)
     obtain ⟨⟨b, q⟩, hq⟩ := IsLocalization.surj (M := Submonoid.powers (r x)) g
-    obtain ⟨m, hm⟩ := q.2
+    obtain ⟨m, hm⟩ := q.property
     refine ⟨b, m, ?_⟩
     have halg : ⇑(algebraMap Γ(X, ⊤) Γ(X.basicOpen (r x), ⊤)) =
         ⇑((X.basicOpen (r x)).ι.appTop) := rfl
@@ -315,8 +315,8 @@ theorem exists_immersion_affineSpace_of_quasiAffine' {X S : Scheme.{u}} (π : X 
   choose s hs using hgens
   -- Step 5: assemble the global tuple of sections
   let σ : Type u := {x : X // x ∈ t} ⊕
-    (Σ jj : {x : X // x ∈ t}, {g : Γ(X.basicOpen (r jj.1), ⊤) // g ∈ s jj.1})
-  let v : σ → Γ(X, ⊤) := Sum.elim (fun jj ↦ r jj.1) (fun p ↦ b p.1.1 p.2.1)
+    (Σ jj : {x : X // x ∈ t}, {g : Γ(X.basicOpen (r jj.val), ⊤) // g ∈ s jj.val})
+  let v : σ → Γ(X, ⊤) := Sum.elim (fun jj ↦ r jj.val) (fun p ↦ b p.1.val p.2.val)
   refine ⟨σ, inferInstance, homOfVector π v, homOfVector_over π v, ?_⟩
   -- Step 6: the morphism is an immersion, checked over each chart
   apply IsZariskiLocalAtTarget.of_forall_source_exists_preimage

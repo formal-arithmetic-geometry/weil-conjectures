@@ -40,7 +40,7 @@ theorem isSeparated_projectiveBundle {S : Scheme.{u}} (E : S.Modules)
   rw [← MorphismProperty.cancel_left_of_respectsIso @IsSeparated
     (A.isPullback_relProjι U).flip.isoPullback.hom]
   change IsSeparated ((A.isPullback_relProjι U).flip.isoPullback.hom ≫
-    CategoryTheory.Limits.pullback.snd A.relProjHom U.1.ι)
+    CategoryTheory.Limits.pullback.snd A.relProjHom U.val.ι)
   rw [(A.isPullback_relProjι U).flip.isoPullback_hom_snd]
   infer_instance
 

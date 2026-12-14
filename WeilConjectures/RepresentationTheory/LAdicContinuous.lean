@@ -195,7 +195,7 @@ private theorem continuous_action_of_matrix
   have h := congrArg (fun z ↦ ∑ i, z i • b i)
     (LinearMap.toMatrix_mulVec_repr b b (τ p.1).toLinearMap p.2)
   simpa only [LinearMap.toMatrix_apply, Matrix.mulVec, dotProduct,
-    Module.Basis.sum_repr, LinearEquiv.coe_coe] using h
+    Module.Basis.sum_repr, LinearEquiv.coe_toLinearMap] using h
 
 private theorem coefficient_inclusion_isometry
     (l : ℕ) [Fact l.Prime] (E : Type u) [Field E] [Algebra ℚ_[l] E]

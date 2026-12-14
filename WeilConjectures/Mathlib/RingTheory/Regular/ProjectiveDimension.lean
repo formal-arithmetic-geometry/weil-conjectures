@@ -137,7 +137,8 @@ theorem exists_hasProjectiveDimensionLE_of_le_annihilator [IsNoetherianRing R] (
     have := (ModuleCat.isZero_of_subsingleton (ModuleCat.of R N)).hasProjectiveDimensionLT_zero
     exact ⟨0, hasProjectiveDimensionLT_of_ge _ 0 1 zero_le_one⟩
   · intro N _ _ _ p e hI
-    exact h p.1 p.2 (hI.trans_eq (e.annihilator_eq.trans Ideal.annihilator_quotient)) N e
+    exact h p.asIdeal p.isPrime
+      (hI.trans_eq (e.annihilator_eq.trans Ideal.annihilator_quotient)) N e
   · intro N₁ _ _ _ N₂ _ _ _ N₃ _ _ _ f g hf hg hfg h₁ h₃ hI
     obtain ⟨n₁, hn₁⟩ := h₁ (hI.trans (f.annihilator_le_of_injective hf))
     obtain ⟨n₃, hn₃⟩ := h₃ (hI.trans (g.annihilator_le_of_surjective hg))
@@ -171,7 +172,7 @@ theorem exists_hasProjectiveDimensionLE_of_linearEquiv_quotient (p : Ideal R) [p
     let e' : N ≃ₗ[R] Shrink.{v} (R ⧸ maximalIdeal R) := e.trans (Shrink.linearEquiv R _).symm
     rw [projectiveDimension_eq_of_iso e'.toModuleIso, projectiveDimension_quotient_maximalIdeal]
     exact nofun
-  obtain ⟨y, hym, hyp⟩ := IsConcreteLE.not_le_iff_exists.1
+  obtain ⟨y, hym, hyp⟩ := not_le_iff_exists_mem_notMem.1
     (fun h ↦ hpm ((le_maximalIdeal hp.ne_top).antisymm h))
   have hreg : IsSMulRegular N y := by
     rw [e.isSMulRegular_congr]
@@ -458,7 +459,7 @@ theorem of_hasProjectiveDimensionLE_residueField_aux :
     rw [show maximalIdeal R = ⊥ from h, Submodule.spanFinrank_bot]
     exact_mod_cast ringKrullDim_nonneg_of_nontrivial
   by_cases hZ : Disjoint (m : Set R) (nonZeroDivisors R)
-  · obtain ⟨s, hs, hs0⟩ := IsConcreteLE.exists_of_lt
+  · obtain ⟨s, hs, hs0⟩ := exists_mem_notMem_of_lt
       (Ideal.bot_lt_annihilator_of_disjoint_nonZeroDivisors hZ)
     have hsm : ∀ y ∈ m, s * y = 0 := fun y hy ↦ by
       simpa using congrArg Subtype.val (Module.mem_annihilator.1 hs ⟨y, hy⟩)
@@ -516,7 +517,7 @@ theorem of_hasProjectiveDimensionLE_residueField_aux :
     change residue R y = 0 ↔ _
     refine ⟨fun hy ↦ ⟨⟨y, (residue_eq_zero_iff y).1 hy⟩, rfl⟩, ?_⟩
     rintro ⟨z, rfl⟩
-    exact (residue_eq_zero_iff _).2 z.2
+    exact (residue_eq_zero_iff _).2 z.property
   have hm2 := ModuleCat.hasProjectiveDimensionLE_quotient_tensor hx n m
     (IsSMulRegular.submodule m x (Module.Flat.isSMulRegular_of_nonZeroDivisors hx)) hm1
   obtain ⟨ρ⟩ := IsLocalRing.nonempty_retract_residueField hxm hx2

@@ -63,13 +63,14 @@ private theorem finitePresentation_of_quasicoherent_finiteType
     (hq : F.IsQuasicoherent) (ht : F.IsFiniteType) : F.IsFinitePresentation := by
   have hc := (Scheme.Modules.isCoherent_iff_isQuasicoherent_and_isFiniteType Y F).mpr
     ⟨hq, ht⟩
-  have hfp (U : Y.affineOpens) : (F.over U.1).IsFinitePresentation := by
+  have hfp (U : Y.affineOpens) : (F.over U.val).IsFinitePresentation := by
     have := IsLocallyNoetherian.component_noetherian U
-    have := Scheme.Modules.coherent_affine_sections_finite Y F hc U.1 U.2
-    have hp := Module.finitePresentation_of_finite Γ(Y, U.1) Γ(F, U.1)
-    exact (((Scheme.Modules.quasicoherent_finite_type_affine.{u, u} Y).2 F hq).1 U.1 U.2).2.mpr hp
+    have := Scheme.Modules.coherent_affine_sections_finite Y F hc U.val U.property
+    have hp := Module.finitePresentation_of_finite Γ(Y, U.val) Γ(F, U.val)
+    exact (((Scheme.Modules.quasicoherent_finite_type_affine.{u, u} Y).2 F hq).1 U.val
+        U.property).2.mpr hp
   exact @SheafOfModules.IsFinitePresentation.of_coversTop _ _ _ _ _ _ _ _ F
-    Y.affineOpens (fun U ↦ U.1) (by
+    Y.affineOpens (fun U ↦ U.val) (by
       rw [Opens.coversTop_iff]
       exact iSup_affineOpens_eq_top Y) hfp
 

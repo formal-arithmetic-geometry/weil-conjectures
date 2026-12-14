@@ -68,7 +68,7 @@ private theorem restrict_pullback {Z Y ZL YL : Scheme.{u}} {a : ZL ⟶ Z}
     rw [Scheme.Opens.range_ι]
     change γ (a ((γL ⁻¹ᵁ (b ⁻¹ᵁ W)).ι x)) ∈ W
     rw [← Scheme.Hom.comp_apply, H.w, Scheme.Hom.comp_apply]
-    exact x.2
+    exact x.property
   refine ⟨IsOpenImmersion.lift (γ ⁻¹ᵁ W).ι _ hr, IsOpenImmersion.lift_fac _ _ _, ?_⟩
   refine IsPullback.of_right ?_ ?_ (isPullback_morphismRestrict γ W).flip
   · rw [IsOpenImmersion.lift_fac, morphismRestrict_ι]
@@ -166,7 +166,7 @@ theorem exists_perfectClosure_finite_normal_model
   let U₀ : (Db.obj j').Opens := Db.map b ⁻¹ᵁ OW
   have hU₀ : cb.π.app j' ⁻¹ᵁ U₀ = W := by
     rw [← Scheme.Hom.comp_preimage, cb.w b, hOW]
-  let E := j'.left.unop.1
+  let E := j'.left.unop.val
   have hD : D.map j'.hom = Spec.map (CommRingCat.ofHom (algebraMap k E)) ≫ e.hom := by
     change Spec.map _ = Spec.map _ ≫ Spec.map _
     rw [← Spec.map_comp]
@@ -236,7 +236,7 @@ theorem exists_perfectClosure_finite_normal_model
     dsimp only [fB]
     simp only [Category.assoc, heB]
     exact H.paste_vert (isPullback_baseChangeCone_π D c p j')
-  refine ⟨E, j'.left.unop.2, Y, fB, U, inferInstance, inferInstance, ?_, ?_, ?_, ?_⟩
+  refine ⟨E, j'.left.unop.property, Y, fB, U, inferInstance, inferInstance, ?_, ?_, ?_, ?_⟩
   · simpa only [Scheme.Opens.range_ι, U, Scheme.Hom.coe_image] using
       eB.hom.surjective.denseRange.dense_image eB.hom.continuous hUd
   · change Dense ((f ≫ eB.hom) ⁻¹ᵁ U : Set Y)

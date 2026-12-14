@@ -89,13 +89,13 @@ omit [Fact ℓ.Prime] in
 /-- The `n`-th coordinate of an element of `T_ℓ M` is killed by `ℓ ^ n`. -/
 theorem pow_zsmul_coe (t : tateModule ℓ M) (n : ℕ) :
     (ℓ : ℤ) ^ n • (t : ∀ _ : ℕ, M) n = 0 :=
-  (mem_iff.mp t.2).1 n
+  (mem_iff.mp t.property).1 n
 
 omit [Fact ℓ.Prime] in
 /-- The transition maps of `T_ℓ M` are multiplication by `ℓ`. -/
 theorem zsmul_coe_succ (t : tateModule ℓ M) (n : ℕ) :
     (ℓ : ℤ) • (t : ∀ _ : ℕ, M) (n + 1) = (t : ∀ _ : ℕ, M) n :=
-  (mem_iff.mp t.2).2 n
+  (mem_iff.mp t.property).2 n
 
 omit [Fact ℓ.Prime] in
 /-- Two integers congruent modulo `ℓ ^ n` act in the same way on the `n`-th coordinate of an
@@ -307,7 +307,7 @@ theorem injective_one_tmul :
   refine (injective_iff_map_eq_zero (TensorProduct.mk ℤ_[ℓ] ℚ_[ℓ] (tateModule ℓ M) 1)).mpr
     fun t ht ↦ ?_
   obtain ⟨c, hc⟩ := (IsLocalizedModule.eq_zero_iff (nonZeroDivisors ℤ_[ℓ]) _).mp ht
-  exact (smul_eq_zero.mp hc).resolve_left (nonZeroDivisors.ne_zero c.2)
+  exact (smul_eq_zero.mp hc).resolve_left (nonZeroDivisors.ne_zero c.property)
 
 variable {ℓ M} in
 /-- Rescaling a fraction: the fraction `ℓ ^ (-b) t`

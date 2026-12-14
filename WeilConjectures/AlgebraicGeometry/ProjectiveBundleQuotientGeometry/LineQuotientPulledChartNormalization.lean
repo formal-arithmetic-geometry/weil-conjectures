@@ -180,47 +180,47 @@ private theorem unit_section_relation {X : Scheme.{u}} {M : X.Modules}
 
 private theorem tautologicalGenerator_eq {S : Scheme.{u}} {E : S.Modules}
     [E.IsQuasicoherent] (D : TautologicalQuotient E) (U : S.affineOpens)
-    (v : Γ(E, U.1)) :
+    (v : Γ(E, U.val)) :
     tautologicalGenerator D U v = D.quotient.app
-      ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1)
+      ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val)
       (tensorPullbackSection (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom
-        E U.1 v) := by
+        E U.val v) := by
   unfold tautologicalGenerator
   rw [Adjunction.homEquiv_unit, Hom.comp_app]
-  exact congrArg (D.quotient.app _) (tensor_unit_section _ E U.1 v)
+  exact congrArg (D.quotient.app _) (tensor_unit_section _ E U.val v)
 
 private theorem pulledQuotient_section {S T : Scheme.{u}} (h : T ⟶ S)
     (E : S.Modules) [E.IsQuasicoherent] (D : TautologicalQuotient E)
     (a : T ⟶ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProj)
     (ha : a ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom = h)
-    (U : S.affineOpens) (V : T.Opens) (hVU : V ≤ h ⁻¹ᵁ U.1)
+    (U : S.affineOpens) (V : T.Opens) (hVU : V ≤ h ⁻¹ᵁ U.val)
     (hVa : V ≤ a ⁻¹ᵁ
-      ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1))
-    (v : Γ(E, U.1)) :
+      ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val))
+    (v : Γ(E, U.val)) :
     (pulledQuotient D h a ha).app V
       (((tensorPullback h).obj E).val.map (homOfLE hVU).op
-        (tensorPullbackSection h E U.1 v)) =
+        (tensorPullbackSection h E U.val v)) =
       pulledTautologicalGenerator D a U V hVa v := by
   subst h
   erw [Hom.app_presheaf_map]
   unfold pulledTautologicalGenerator
   apply congrArg (((tensorPullback a).obj D.line).presheaf.map (homOfLE hVa).op)
   change ((tensorPullback a).map D.quotient).app
-    (a ⁻¹ᵁ ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1))
+    (a ⁻¹ᵁ ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val))
     (((tensorPullbackSectionComp a
       (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom).hom.app E).app _
         (tensorPullbackSection (a ≫
-          (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom) E U.1 v)) = _
+          (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom) E U.val v)) = _
   exact (congrArg (((tensorPullback a).map D.quotient).app _)
     (tensor_comp_section a (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom
-      E U.1 v)).trans ((tensor_section_map a D.quotient _ _).trans
+      E U.val v)).trans ((tensor_section_map a D.quotient _ _).trans
         (congrArg (tensorPullbackSection a D.line _) (tautologicalGenerator_eq D U v).symm))
 
 private theorem chart_section {S : Scheme.{u}} {E : S.Modules} [E.IsQuasicoherent]
     (D : TautologicalQuotient E) (U : S.affineOpens)
     (O : (SymmetricAlgebraSheaf.gradedAlgebraData E).relProj.Opens)
-    (hO : O ≤ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1)
-    (v : Γ(E, U.1)) :
+    (hO : O ≤ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val)
+    (v : Γ(E, U.val)) :
     (D.chart U).hom.app ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjι U ⁻¹ᵁ O)
       (tensorPullbackSection ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjι U)
         D.line O (D.line.presheaf.map (homOfLE hO).op (tautologicalGenerator D U v))) =
@@ -233,9 +233,9 @@ private theorem chart_section {S : Scheme.{u}} {E : S.Modules} [E.IsQuasicoheren
   exact unit_section_res (Proj.unitToTwist (quotientSymmetricGenerator E U v).property) _
 
 private theorem chart_section_free {S : Scheme.{u}} {E : S.Modules} [E.IsQuasicoherent]
-    (D : TautologicalQuotient E) (U : S.affineOpens) (m : Γ(E, U.1))
+    (D : TautologicalQuotient E) (U : S.affineOpens) (m : Γ(E, U.val))
     (O : (SymmetricAlgebraSheaf.gradedAlgebraData E).relProj.Opens)
-    (hO : O ≤ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1)
+    (hO : O ≤ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val)
     (hB : (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjι U ⁻¹ᵁ O ≤
       Proj.basicOpen ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading U)
         (quotientSymmetricGenerator E U m).val) :
@@ -252,9 +252,9 @@ private theorem chart_section_free {S : Scheme.{u}} {E : S.Modules} [E.IsQuasico
     ConcreteCategory.id_apply] using H'
 
 private theorem chart_section_relation {S : Scheme.{u}} {E : S.Modules} [E.IsQuasicoherent]
-    (D : TautologicalQuotient E) (U : S.affineOpens) (m v : Γ(E, U.1))
+    (D : TautologicalQuotient E) (U : S.affineOpens) (m v : Γ(E, U.val))
     (O : (SymmetricAlgebraSheaf.gradedAlgebraData E).relProj.Opens)
-    (hO : O ≤ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1)
+    (hO : O ≤ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val)
     (hB : (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjι U ⁻¹ᵁ O ≤
       Proj.basicOpen ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading U)
         (quotientSymmetricGenerator E U m).val)
@@ -286,11 +286,11 @@ private theorem pulled_generator_restrict {S T : Scheme.{u}} {E : S.Modules}
     [E.IsQuasicoherent] (D : TautologicalQuotient E)
     (a : T ⟶ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProj) (U : S.affineOpens)
     (O : (SymmetricAlgebraSheaf.gradedAlgebraData E).relProj.Opens)
-    (hO : O ≤ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1)
+    (hO : O ≤ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val)
     (V : T.Opens) (hVO : V ≤ a ⁻¹ᵁ O)
     (hVa : V ≤ a ⁻¹ᵁ
-      ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1))
-    (m : Γ(E, U.1)) :
+      ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val))
+    (m : Γ(E, U.val)) :
     pulledTautologicalGenerator D a U V hVa m =
       ((tensorPullback a).obj D.line).presheaf.map (homOfLE hVO).op
         (tensorPullbackSection a D.line O
@@ -301,14 +301,14 @@ private theorem pulled_generator_restrict {S T : Scheme.{u}} {E : S.Modules}
 private theorem pulled_generator_free {S T : Scheme.{u}} {E : S.Modules}
     [E.IsQuasicoherent] (D : TautologicalQuotient E)
     (a : T ⟶ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProj) (U : S.affineOpens)
-    (m : Γ(E, U.1)) (O : (SymmetricAlgebraSheaf.gradedAlgebraData E).relProj.Opens)
-    (hO : O ≤ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1)
+    (m : Γ(E, U.val)) (O : (SymmetricAlgebraSheaf.gradedAlgebraData E).relProj.Opens)
+    (hO : O ≤ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val)
     (hB : (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjι U ⁻¹ᵁ O ≤
       Proj.basicOpen ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading U)
         (quotientSymmetricGenerator E U m).val)
     (V : T.Opens) (hVO : V ≤ a ⁻¹ᵁ O)
     (hVa : V ≤ a ⁻¹ᵁ
-      ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1)) :
+      ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val)) :
     IsFreeGenerator (pulledTautologicalGenerator D a U V hVa m) := by
   rw [pulled_generator_restrict D a U O hO V hVO hVa m]
   exact (tensor_section_free a D.line O _ (chart_section_free D U m O hO hB)).map hVO
@@ -316,14 +316,14 @@ private theorem pulled_generator_free {S T : Scheme.{u}} {E : S.Modules}
 private theorem pulled_generator_smul {S T : Scheme.{u}} {E : S.Modules}
     [E.IsQuasicoherent] (D : TautologicalQuotient E)
     (a : T ⟶ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProj) (U : S.affineOpens)
-    (m v : Γ(E, U.1)) (O : (SymmetricAlgebraSheaf.gradedAlgebraData E).relProj.Opens)
-    (hO : O ≤ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1)
+    (m v : Γ(E, U.val)) (O : (SymmetricAlgebraSheaf.gradedAlgebraData E).relProj.Opens)
+    (hO : O ≤ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val)
     (r : Γ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProj, O))
     (hr : D.line.presheaf.map (homOfLE hO).op (tautologicalGenerator D U v) =
       r • D.line.presheaf.map (homOfLE hO).op (tautologicalGenerator D U m))
     (V : T.Opens) (hVO : V ≤ a ⁻¹ᵁ O)
     (hVa : V ≤ a ⁻¹ᵁ
-      ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1)) :
+      ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val)) :
     pulledTautologicalGenerator D a U V hVa v =
       a.appLE O V hVO r • pulledTautologicalGenerator D a U V hVa m := by
   rw [pulled_generator_restrict D a U O hO V hVO hVa v,
@@ -335,19 +335,19 @@ private theorem pulled_quotient_of_relation {S T : Scheme.{u}} (h : T ⟶ S)
     (E : S.Modules) [E.IsQuasicoherent] (D : TautologicalQuotient E)
     (a : T ⟶ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProj)
     (ha : a ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom = h)
-    (U : S.affineOpens) (m v : Γ(E, U.1))
+    (U : S.affineOpens) (m v : Γ(E, U.val))
     (O : (SymmetricAlgebraSheaf.gradedAlgebraData E).relProj.Opens)
-    (hO : O ≤ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1)
+    (hO : O ≤ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val)
     (r : Γ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProj, O))
     (hr : D.line.presheaf.map (homOfLE hO).op (tautologicalGenerator D U v) =
       r • D.line.presheaf.map (homOfLE hO).op (tautologicalGenerator D U m))
-    (V : T.Opens) (hVO : V ≤ a ⁻¹ᵁ O) (hVU : V ≤ h ⁻¹ᵁ U.1)
+    (V : T.Opens) (hVO : V ≤ a ⁻¹ᵁ O) (hVU : V ≤ h ⁻¹ᵁ U.val)
     (hVa : V ≤ a ⁻¹ᵁ
-      ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1))
+      ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val))
     (c : Γ(T, V)) (hc : a.appLE O V hVO r = c) :
     (pulledQuotient D h a ha).app V
       (((tensorPullback h).obj E).val.map (homOfLE hVU).op
-        (tensorPullbackSection h E U.1 v)) =
+        (tensorPullbackSection h E U.val v)) =
       c • pulledTautologicalGenerator D a U V hVa m := by
   exact (pulledQuotient_section h E D a ha U V hVU hVa v).trans
     ((pulled_generator_smul D a U m v O hO r hr V hVO hVa).trans
@@ -394,7 +394,7 @@ private theorem appIso_inv_apply {X Y : Scheme.{u}} (j : X ⟶ Y) [IsOpenImmersi
 
 private theorem chart_base_image_le {S : Scheme.{u}} (A : S.GradedAlgebraData)
     (U : S.affineOpens) (e : A.grading U 1) :
-    A.relProjι U ''ᵁ Proj.basicOpen (A.grading U) e.val ≤ A.relProjHom ⁻¹ᵁ U.1 := by
+    A.relProjι U ''ᵁ Proj.basicOpen (A.grading U) e.val ≤ A.relProjHom ⁻¹ᵁ U.val := by
   rw [A.relProjHom_preimage]
   exact (A.relProjι U).image_le_opensRange _
 
@@ -453,18 +453,18 @@ private theorem chart_coefficient {S T : Scheme.{u}} (A : S.GradedAlgebraData)
 
 private theorem chart_scalar {S T : Scheme.{u}} (h : T ⟶ S)
     (A : S.GradedAlgebraData) (a : T ⟶ A.relProj) (ha : a ≫ A.relProjHom = h)
-    (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
+    (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
     (e : A.grading U 1)
-    (k : W.1.toScheme ⟶ Spec (.of (HomogeneousLocalization.Away (A.grading U) e.val)))
-    (hk : W.1.ι ≫ a = k ≫ Proj.awayι (A.grading U) e.val e.property
-      (by decide : 0 < (1 : ℕ)) ≫ A.relProjι U) (r : Γ(S, U.1)) :
-    ((Scheme.ΓSpecIso _).inv ≫ k.appTop ≫ W.1.topIso.hom).hom
-      (quotientFractionScalar A U e.val r) = h.appLE U.1 W.1 hWU r := by
-  have Hπ : W.1.ι ≫ h = k ≫ Spec.map (CommRingCat.ofHom
-      (algebraMap Γ(S, U.1) (HomogeneousLocalization.Away (A.grading U) e.val))) ≫
-        U.2.isoSpec.inv ≫ U.1.ι := by
+    (k : W.val.toScheme ⟶ Spec (.of (HomogeneousLocalization.Away (A.grading U) e.val)))
+    (hk : W.val.ι ≫ a = k ≫ Proj.awayι (A.grading U) e.val e.property
+      (by decide : 0 < (1 : ℕ)) ≫ A.relProjι U) (r : Γ(S, U.val)) :
+    ((Scheme.ΓSpecIso _).inv ≫ k.appTop ≫ W.val.topIso.hom).hom
+      (quotientFractionScalar A U e.val r) = h.appLE U.val W.val hWU r := by
+  have Hπ : W.val.ι ≫ h = k ≫ Spec.map (CommRingCat.ofHom
+      (algebraMap Γ(S, U.val) (HomogeneousLocalization.Away (A.grading U) e.val))) ≫
+        U.property.isoSpec.inv ≫ U.val.ι := by
     calc
-      W.1.ι ≫ h = (W.1.ι ≫ a) ≫ A.relProjHom := by rw [Category.assoc, ha]
+      W.val.ι ≫ h = (W.val.ι ≫ a) ≫ A.relProjHom := by rw [Category.assoc, ha]
       _ = (k ≫ Proj.awayι (A.grading U) e.val e.property
           (by decide : 0 < (1 : ℕ)) ≫ A.relProjι U) ≫ A.relProjHom :=
         congrArg (fun f ↦ f ≫ A.relProjHom) hk
@@ -472,26 +472,26 @@ private theorem chart_scalar {S T : Scheme.{u}} (h : T ⟶ S)
         simp only [Category.assoc, Scheme.GradedAlgebraData.relProjι_relProjHom,
           Scheme.GradedAlgebraData.toOpen_eq, Proj.awayι_toSpecOfAlgebra_assoc]
   have H : k ≫ Spec.map (CommRingCat.ofHom
-      (algebraMap Γ(S, U.1) (HomogeneousLocalization.Away (A.grading U) e.val))) =
-      h.resLE U.1 W.1 hWU ≫ U.2.isoSpec.hom := by
-    apply (cancel_mono U.2.isoSpec.inv).mp
+      (algebraMap Γ(S, U.val) (HomogeneousLocalization.Away (A.grading U) e.val))) =
+      h.resLE U.val W.val hWU ≫ U.property.isoSpec.hom := by
+    apply (cancel_mono U.property.isoSpec.inv).mp
     simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
-    apply (cancel_mono U.1.ι).mp
+    apply (cancel_mono U.val.ι).mp
     rw [Scheme.Hom.resLE_comp_ι]
     simpa only [Category.assoc] using Hπ.symm
-  have hi := IsAffineOpen.isoSpec_hom_appTop U.2
-  have H' := congrArg (fun f ↦ (Scheme.ΓSpecIso Γ(S, U.1)).inv ≫ f.appTop ≫
-    W.1.topIso.hom) H
+  have hi := IsAffineOpen.isoSpec_hom_appTop U.property
+  have H' := congrArg (fun f ↦ (Scheme.ΓSpecIso Γ(S, U.val)).inv ≫ f.appTop ≫
+    W.val.topIso.hom) H
   simp only [Scheme.Hom.comp_appTop, Category.assoc, ← Scheme.ΓSpecIso_inv_naturality_assoc,
     hi, Scheme.Hom.resLE_app_top,
     Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id] at H'
   have H'' := congrArg (fun f ↦ f r) H'
-  change W.1.topIso.hom (k.appTop ((Scheme.ΓSpecIso _).inv
-    (algebraMap Γ(S, U.1) (HomogeneousLocalization.Away (A.grading U) e.val) r))) =
-      h.appLE U.1 W.1 hWU r at H''
+  change W.val.topIso.hom (k.appTop ((Scheme.ΓSpecIso _).inv
+    (algebraMap Γ(S, U.val) (HomogeneousLocalization.Away (A.grading U) e.val) r))) =
+      h.appLE U.val W.val hWU r at H''
   have hr : quotientFractionScalar A U e.val r =
-      algebraMap Γ(S, U.1) (HomogeneousLocalization.Away (A.grading U) e.val) r := rfl
-  change W.1.topIso.hom (k.appTop ((Scheme.ΓSpecIso _).inv
+      algebraMap Γ(S, U.val) (HomogeneousLocalization.Away (A.grading U) e.val) r := rfl
+  change W.val.topIso.hom (k.appTop ((Scheme.ΓSpecIso _).inv
     (quotientFractionScalar A U e.val r))) = _
   rw [hr]
   exact H''
@@ -502,40 +502,40 @@ theorem lineQuotient_pulled_chart_normalization {S T : Scheme.{u}} (h : T ⟶ S)
     (E : S.Modules) [E.IsQuasicoherent] (D : TautologicalQuotient E)
     (a : T ⟶ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProj)
     (ha : a ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom = h)
-    (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-    (hWa : W.1 ≤ a ⁻¹ᵁ
-      ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1))
-    (m : Γ(E, U.1))
-    (k : W.1.toScheme ⟶ Spec (.of (HomogeneousLocalization.Away
+    (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+    (hWa : W.val ≤ a ⁻¹ᵁ
+      ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val))
+    (m : Γ(E, U.val))
+    (k : W.val.toScheme ⟶ Spec (.of (HomogeneousLocalization.Away
       ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading U)
       (quotientSymmetricGenerator E U m).val)))
-    (hk : W.1.ι ≫ a = k ≫
+    (hk : W.val.ι ≫ a = k ≫
       Proj.awayι ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading U)
         (quotientSymmetricGenerator E U m).val (quotientSymmetricGenerator E U m).property
         (by decide : 0 < (1 : ℕ)) ≫
       (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjι U) :
-    let κ := ((Scheme.ΓSpecIso _).inv ≫ k.appTop ≫ W.1.topIso.hom).hom
-    IsFreeGenerator (pulledTautologicalGenerator D a U W.1 hWa m) ∧
-      (∀ r : Γ(S, U.1),
+    let κ := ((Scheme.ΓSpecIso _).inv ≫ k.appTop ≫ W.val.topIso.hom).hom
+    IsFreeGenerator (pulledTautologicalGenerator D a U W.val hWa m) ∧
+      (∀ r : Γ(S, U.val),
         κ (quotientFractionScalar (SymmetricAlgebraSheaf.gradedAlgebraData E) U
-          (quotientSymmetricGenerator E U m).val r) = h.appLE U.1 W.1 hWU r) ∧
-      ∀ v : Γ(E, U.1),
-        (pulledQuotient D h a ha).app W.1
+          (quotientSymmetricGenerator E U m).val r) = h.appLE U.val W.val hWU r) ∧
+      ∀ v : Γ(E, U.val),
+        (pulledQuotient D h a ha).app W.val
           (((tensorPullback h).obj E).val.map (homOfLE hWU).op
-            (tensorPullbackSection h E U.1 v)) =
+            (tensorPullbackSection h E U.val v)) =
           κ (degreeOneQuotientFraction (SymmetricAlgebraSheaf.gradedAlgebraData E) U
             (quotientSymmetricGenerator E U m) 1 (quotientSymmetricGenerator E U v)) •
-              pulledTautologicalGenerator D a U W.1 hWa m := by
+              pulledTautologicalGenerator D a U W.val hWa m := by
   let A := SymmetricAlgebraSheaf.gradedAlgebraData E
   let e := quotientSymmetricGenerator E U m
   let B := Proj.basicOpen (A.grading U) e.val
   let j := A.relProjι U
   let O := j ''ᵁ B
-  have hO : O ≤ A.relProjHom ⁻¹ᵁ U.1 := chart_base_image_le A U e
+  have hO : O ≤ A.relProjHom ⁻¹ᵁ U.val := chart_base_image_le A U e
   have hB : j ⁻¹ᵁ O ≤ B := (j.preimage_image_eq B).le
-  have hWO : W.1 ≤ a ⁻¹ᵁ O := chart_image_le A a U W.1 e k hk
+  have hWO : W.val ≤ a ⁻¹ᵁ O := chart_image_le A a U W.val e k hk
   refine ⟨?_, ?_, ?_⟩
-  · exact pulled_generator_free D a U m O hO hB W.1 hWO hWa
+  · exact pulled_generator_free D a U m O hO hB W.val hWO hWa
   · intro r
     exact chart_scalar h A a ha U W hWU e k hk r
   · intro v
@@ -546,7 +546,7 @@ theorem lineQuotient_pulled_chart_normalization {S T : Scheme.{u}} (h : T ⟶ S)
       ((j.appIso B).inv (Proj.awayToSection (A.grading U) e.val
         (degreeOneQuotientFraction A U e 1 (quotientSymmetricGenerator E U v))))
       (by exact hr)
-    exact pulled_quotient_of_relation h E D a ha U m v O hO _ hrel W.1 hWO hWU hWa _
-      (chart_coefficient A a U W.1 e k hk hWO _)
+    exact pulled_quotient_of_relation h E D a ha U m v O hO _ hrel W.val hWO hWU hWa _
+      (chart_coefficient A a U W.val e k hk hWO _)
 
 end AlgebraicGeometry.ProjectiveBundleQuotientGeometry

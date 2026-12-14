@@ -33,7 +33,7 @@ namespace AlgebraicGeometry
 /-- On an affine open the power inclusion has range equal to the ideal power. -/
 theorem power_affine_range {X : Scheme.{u}} (I : X.IdealSheafData)
     (V : X.affineOpens) (n : ℕ) :
-    Set.range ((Scheme.idealSheafPower I.toModulesι n).2.app V.1) =
+    Set.range ((Scheme.idealSheafPower I.toModulesι n).2.app V.val) =
       {a | a ∈ I.ideal V ^ n} := by
   cases n with
   | zero =>
@@ -49,34 +49,34 @@ theorem power_affine_range {X : Scheme.{u}} (I : X.IdealSheafData)
 /-- On an affine open the product of two power sections lifts to their sum power. -/
 theorem power_affine_product {X : Scheme.{u}} (I : X.IdealSheafData)
     (m n : ℕ) (V : X.affineOpens)
-    (a : Γ((Scheme.idealSheafPower I.toModulesι m).1, V.1))
-    (b : Γ((Scheme.idealSheafPower I.toModulesι n).1, V.1)) :
-    ∃ c : Γ((Scheme.idealSheafPower I.toModulesι (m + n)).1, V.1),
-      (Scheme.idealSheafPower I.toModulesι (m + n)).2.app V.1 c =
-        (@id Γ(X, V.1) ((Scheme.idealSheafPower I.toModulesι m).2.app V.1 a)) *
-          (@id Γ(X, V.1) ((Scheme.idealSheafPower I.toModulesι n).2.app V.1 b)) := by
-  have ha : (@id Γ(X, V.1)
-      ((Scheme.idealSheafPower I.toModulesι m).2.app V.1 a)) ∈ I.ideal V ^ m := by
+    (a : Γ((Scheme.idealSheafPower I.toModulesι m).1, V.val))
+    (b : Γ((Scheme.idealSheafPower I.toModulesι n).1, V.val)) :
+    ∃ c : Γ((Scheme.idealSheafPower I.toModulesι (m + n)).1, V.val),
+      (Scheme.idealSheafPower I.toModulesι (m + n)).2.app V.val c =
+        (@id Γ(X, V.val) ((Scheme.idealSheafPower I.toModulesι m).2.app V.val a)) *
+          (@id Γ(X, V.val) ((Scheme.idealSheafPower I.toModulesι n).2.app V.val b)) := by
+  have ha : (@id Γ(X, V.val)
+      ((Scheme.idealSheafPower I.toModulesι m).2.app V.val a)) ∈ I.ideal V ^ m := by
     change _ ∈ {a | a ∈ I.ideal V ^ m}
     rw [← power_affine_range I V m]
     exact ⟨a, rfl⟩
-  have hb : (@id Γ(X, V.1)
-      ((Scheme.idealSheafPower I.toModulesι n).2.app V.1 b)) ∈ I.ideal V ^ n := by
+  have hb : (@id Γ(X, V.val)
+      ((Scheme.idealSheafPower I.toModulesι n).2.app V.val b)) ∈ I.ideal V ^ n := by
     change _ ∈ {a | a ∈ I.ideal V ^ n}
     rw [← power_affine_range I V n]
     exact ⟨b, rfl⟩
   have hab := Ideal.mul_mem_mul ha hb
   rw [← pow_add] at hab
-  have hmem : (@id Γ(X, V.1) ((Scheme.idealSheafPower I.toModulesι m).2.app V.1 a)) *
-      (@id Γ(X, V.1) ((Scheme.idealSheafPower I.toModulesι n).2.app V.1 b)) ∈
-      Set.range ((Scheme.idealSheafPower I.toModulesι (m + n)).2.app V.1) := by
+  have hmem : (@id Γ(X, V.val) ((Scheme.idealSheafPower I.toModulesι m).2.app V.val a)) *
+      (@id Γ(X, V.val) ((Scheme.idealSheafPower I.toModulesι n).2.app V.val b)) ∈
+      Set.range ((Scheme.idealSheafPower I.toModulesι (m + n)).2.app V.val) := by
     rw [power_affine_range I V (m + n)]
     exact hab
   exact hmem
 
 private theorem projection_surjective {X : Scheme.{u}} (I : X.IdealSheafData)
     (n : ℕ) (V : X.affineOpens) :
-    Function.Surjective ((formalAssociatedGradedπ I n).app V.1) := by
+    Function.Surjective ((formalAssociatedGradedπ I n).app V.val) := by
   have := SheafOfModules.isQuasicoherent_unit (R := X.ringCatSheaf)
   have : (Scheme.idealSheafPower I.toModulesι n).1.IsQuasicoherent := by
     rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -88,9 +88,9 @@ private theorem projection_surjective {X : Scheme.{u}} (I : X.IdealSheafData)
 
 private theorem projection_kernel {X : Scheme.{u}} (I : X.IdealSheafData)
     (n : ℕ) (V : X.affineOpens)
-    (a : Γ((Scheme.idealSheafPower I.toModulesι n).1, V.1)) :
-    (formalAssociatedGradedπ I n).app V.1 a = 0 ↔
-      (@id Γ(X, V.1) ((Scheme.idealSheafPower I.toModulesι n).2.app V.1 a)) ∈
+    (a : Γ((Scheme.idealSheafPower I.toModulesι n).1, V.val)) :
+    (formalAssociatedGradedπ I n).app V.val a = 0 ↔
+      (@id Γ(X, V.val) ((Scheme.idealSheafPower I.toModulesι n).2.app V.val a)) ∈
         I.ideal V ^ (n + 1) := by
   have := SheafOfModules.isQuasicoherent_unit (R := X.ringCatSheaf)
   have : (Scheme.idealSheafPower I.toModulesι n).1.IsQuasicoherent := by
@@ -100,13 +100,13 @@ private theorem projection_kernel {X : Scheme.{u}} (I : X.IdealSheafData)
         (SheafOfModules.unit X.ringCatSheaf)).2.2.1 n hn
   have hker := ((Scheme.Modules.ideal_times_quasiCoherent_affine_sections I
     (Scheme.idealSheafPower I.toModulesι n).1).2.2.2.1 V).2.2.1 a
-  change (formalAssociatedGradedπ I n).app V.1 a = 0 ↔
-    a ∈ I.ideal V • (⊤ : Submodule Γ(X, V.1)
-      Γ((Scheme.idealSheafPower I.toModulesι n).1, V.1)) at hker
+  change (formalAssociatedGradedπ I n).app V.val a = 0 ↔
+    a ∈ I.ideal V • (⊤ : Submodule Γ(X, V.val)
+      Γ((Scheme.idealSheafPower I.toModulesι n).1, V.val)) at hker
   rw [hker]
-  let im : Γ((Scheme.idealSheafPower I.toModulesι n).1, V.1) →ₗ[Γ(X, V.1)] Γ(X, V.1) :=
-    ((Scheme.idealSheafPower I.toModulesι n).2.val.app (op V.1)).hom
-  have hr : (LinearMap.range im : Ideal Γ(X, V.1)) = I.ideal V ^ n := by
+  let im : Γ((Scheme.idealSheafPower I.toModulesι n).1, V.val) →ₗ[Γ(X, V.val)] Γ(X, V.val) :=
+    ((Scheme.idealSheafPower I.toModulesι n).2.val.app (op V.val)).hom
+  have hr : (LinearMap.range im : Ideal Γ(X, V.val)) = I.ideal V ^ n := by
     apply SetLike.coe_injective
     exact power_affine_range I V n
   have hmap : Submodule.map im (I.ideal V • ⊤) = I.ideal V ^ (n + 1) := by
@@ -118,67 +118,67 @@ private theorem projection_kernel {X : Scheme.{u}} (I : X.IdealSheafData)
   · intro ha
     rw [← hmap] at ha
     obtain ⟨b, hb, hba⟩ := ha
-    exact formalPolynomial_power_injective I.toModulesι n V.1 hba ▸ hb
+    exact formalPolynomial_power_injective I.toModulesι n V.val hba ▸ hb
 
 /-- Multiplication of representatives descends on the affine basis
 (Stacks, Tags 087Z, 01I8 and 01IC). -/
 theorem formalAssociatedGraded_affine_multiplication_exists {X : Scheme.{u}}
     (I : X.IdealSheafData) (m n : ℕ) :
     ∃ beta : ∀ V : X.affineOpens,
-      (formalAssociatedGradedPiece I m).val.obj (op V.1) →ₗ[Γ(X, V.1)]
-        (formalAssociatedGradedPiece I n).val.obj (op V.1) →ₗ[Γ(X, V.1)]
-          (formalAssociatedGradedPiece I (m + n)).val.obj (op V.1),
-      (∀ (V W : X.affineOpens) (h : W.1 ≤ V.1)
-        (a : (formalAssociatedGradedPiece I m).val.obj (op V.1))
-        (b : (formalAssociatedGradedPiece I n).val.obj (op V.1)),
+      (formalAssociatedGradedPiece I m).val.obj (op V.val) →ₗ[Γ(X, V.val)]
+        (formalAssociatedGradedPiece I n).val.obj (op V.val) →ₗ[Γ(X, V.val)]
+          (formalAssociatedGradedPiece I (m + n)).val.obj (op V.val),
+      (∀ (V W : X.affineOpens) (h : W.val ≤ V.val)
+        (a : (formalAssociatedGradedPiece I m).val.obj (op V.val))
+        (b : (formalAssociatedGradedPiece I n).val.obj (op V.val)),
         (formalAssociatedGradedPiece I (m + n)).val.map (homOfLE h).op (beta V a b) =
           beta W ((formalAssociatedGradedPiece I m).val.map (homOfLE h).op a)
             ((formalAssociatedGradedPiece I n).val.map (homOfLE h).op b)) ∧
       (∀ (V : X.affineOpens)
-        (a : (Scheme.idealSheafPower I.toModulesι m).1.val.obj (op V.1))
-        (b : (Scheme.idealSheafPower I.toModulesι n).1.val.obj (op V.1))
-        (c : (Scheme.idealSheafPower I.toModulesι (m + n)).1.val.obj (op V.1)),
-        (Scheme.idealSheafPower I.toModulesι (m + n)).2.val.app (op V.1) c =
-          (@id Γ(X, V.1) ((Scheme.idealSheafPower I.toModulesι m).2.val.app (op V.1) a)) *
-            (@id Γ(X, V.1) ((Scheme.idealSheafPower I.toModulesι n).2.val.app (op V.1) b)) →
-        beta V ((formalAssociatedGradedπ I m).val.app (op V.1) a)
-          ((formalAssociatedGradedπ I n).val.app (op V.1) b) =
-            (formalAssociatedGradedπ I (m + n)).val.app (op V.1) c) := by
+        (a : (Scheme.idealSheafPower I.toModulesι m).1.val.obj (op V.val))
+        (b : (Scheme.idealSheafPower I.toModulesι n).1.val.obj (op V.val))
+        (c : (Scheme.idealSheafPower I.toModulesι (m + n)).1.val.obj (op V.val)),
+        (Scheme.idealSheafPower I.toModulesι (m + n)).2.val.app (op V.val) c =
+          (@id Γ(X, V.val) ((Scheme.idealSheafPower I.toModulesι m).2.val.app (op V.val) a)) *
+            (@id Γ(X, V.val) ((Scheme.idealSheafPower I.toModulesι n).2.val.app (op V.val) b)) →
+        beta V ((formalAssociatedGradedπ I m).val.app (op V.val) a)
+          ((formalAssociatedGradedπ I n).val.app (op V.val) b) =
+            (formalAssociatedGradedπ I (m + n)).val.app (op V.val) c) := by
   classical
   have hV (V : X.affineOpens) :
-      ∃ beta : (formalAssociatedGradedPiece I m).val.obj (op V.1) →ₗ[Γ(X, V.1)]
-          (formalAssociatedGradedPiece I n).val.obj (op V.1) →ₗ[Γ(X, V.1)]
-            (formalAssociatedGradedPiece I (m + n)).val.obj (op V.1),
-        ∀ (a : Γ((Scheme.idealSheafPower I.toModulesι m).1, V.1))
-          (b : Γ((Scheme.idealSheafPower I.toModulesι n).1, V.1))
-          (c : Γ((Scheme.idealSheafPower I.toModulesι (m + n)).1, V.1)),
-          (Scheme.idealSheafPower I.toModulesι (m + n)).2.app V.1 c =
-            (@id Γ(X, V.1) ((Scheme.idealSheafPower I.toModulesι m).2.app V.1 a)) *
-              (@id Γ(X, V.1) ((Scheme.idealSheafPower I.toModulesι n).2.app V.1 b)) →
-          beta ((formalAssociatedGradedπ I m).app V.1 a)
-            ((formalAssociatedGradedπ I n).app V.1 b) =
-              (formalAssociatedGradedπ I (m + n)).app V.1 c := by
-    let R := Γ(X, V.1)
-    let A := Γ((Scheme.idealSheafPower I.toModulesι m).1, V.1)
-    let B := Γ((Scheme.idealSheafPower I.toModulesι n).1, V.1)
-    let C := Γ((Scheme.idealSheafPower I.toModulesι (m + n)).1, V.1)
-    let im : A →ₗ[R] R := ((Scheme.idealSheafPower I.toModulesι m).2.val.app (op V.1)).hom
-    let jn : B →ₗ[R] R := ((Scheme.idealSheafPower I.toModulesι n).2.val.app (op V.1)).hom
+      ∃ beta : (formalAssociatedGradedPiece I m).val.obj (op V.val) →ₗ[Γ(X, V.val)]
+          (formalAssociatedGradedPiece I n).val.obj (op V.val) →ₗ[Γ(X, V.val)]
+            (formalAssociatedGradedPiece I (m + n)).val.obj (op V.val),
+        ∀ (a : Γ((Scheme.idealSheafPower I.toModulesι m).1, V.val))
+          (b : Γ((Scheme.idealSheafPower I.toModulesι n).1, V.val))
+          (c : Γ((Scheme.idealSheafPower I.toModulesι (m + n)).1, V.val)),
+          (Scheme.idealSheafPower I.toModulesι (m + n)).2.app V.val c =
+            (@id Γ(X, V.val) ((Scheme.idealSheafPower I.toModulesι m).2.app V.val a)) *
+              (@id Γ(X, V.val) ((Scheme.idealSheafPower I.toModulesι n).2.app V.val b)) →
+          beta ((formalAssociatedGradedπ I m).app V.val a)
+            ((formalAssociatedGradedπ I n).app V.val b) =
+              (formalAssociatedGradedπ I (m + n)).app V.val c := by
+    let R := Γ(X, V.val)
+    let A := Γ((Scheme.idealSheafPower I.toModulesι m).1, V.val)
+    let B := Γ((Scheme.idealSheafPower I.toModulesι n).1, V.val)
+    let C := Γ((Scheme.idealSheafPower I.toModulesι (m + n)).1, V.val)
+    let im : A →ₗ[R] R := ((Scheme.idealSheafPower I.toModulesι m).2.val.app (op V.val)).hom
+    let jn : B →ₗ[R] R := ((Scheme.idealSheafPower I.toModulesι n).2.val.app (op V.val)).hom
     let k : C →ₗ[R] R :=
-      ((Scheme.idealSheafPower I.toModulesι (m + n)).2.val.app (op V.1)).hom
-    let pm : Γ((Scheme.idealSheafPower I.toModulesι m).1, V.1) →ₗ[R]
-        Γ(formalAssociatedGradedPiece I m, V.1) :=
-      ((formalAssociatedGradedπ I m).val.app (op V.1)).hom
-    let pn : Γ((Scheme.idealSheafPower I.toModulesι n).1, V.1) →ₗ[R]
-        Γ(formalAssociatedGradedPiece I n, V.1) :=
-      ((formalAssociatedGradedπ I n).val.app (op V.1)).hom
-    let pk : Γ((Scheme.idealSheafPower I.toModulesι (m + n)).1, V.1) →ₗ[R]
-        Γ(formalAssociatedGradedPiece I (m + n), V.1) :=
-      ((formalAssociatedGradedπ I (m + n)).val.app (op V.1)).hom
+      ((Scheme.idealSheafPower I.toModulesι (m + n)).2.val.app (op V.val)).hom
+    let pm : Γ((Scheme.idealSheafPower I.toModulesι m).1, V.val) →ₗ[R]
+        Γ(formalAssociatedGradedPiece I m, V.val) :=
+      ((formalAssociatedGradedπ I m).val.app (op V.val)).hom
+    let pn : Γ((Scheme.idealSheafPower I.toModulesι n).1, V.val) →ₗ[R]
+        Γ(formalAssociatedGradedPiece I n, V.val) :=
+      ((formalAssociatedGradedπ I n).val.app (op V.val)).hom
+    let pk : Γ((Scheme.idealSheafPower I.toModulesι (m + n)).1, V.val) →ₗ[R]
+        Γ(formalAssociatedGradedPiece I (m + n), V.val) :=
+      ((formalAssociatedGradedπ I (m + n)).val.app (op V.val)).hom
     have hp (a : A) (b : B) := power_affine_product I m n V a b
     choose prod hprod using hp
     change ∀ (a : A) (b : B), k (prod a b) = im a * jn b at hprod
-    have hk : Function.Injective k := formalPolynomial_power_injective I.toModulesι (m + n) V.1
+    have hk : Function.Injective k := formalPolynomial_power_injective I.toModulesι (m + n) V.val
     let mult : A →ₗ[R] B →ₗ[R] C := LinearMap.mk₂ R prod
       (by intro a a' b; apply hk; simp only [map_add, hprod, add_mul])
       (by intro r a b; apply hk; simp only [map_smul, hprod, smul_eq_mul, mul_assoc])
@@ -240,11 +240,11 @@ theorem formalAssociatedGraded_affine_multiplication_exists {X : Scheme.{u}}
   obtain ⟨c, hc⟩ := power_affine_product I m n V a' b'
   rw [hrep V a' b' c hc]
   change (formalAssociatedGradedPiece I (m + n)).presheaf.map (homOfLE h).op
-      ((formalAssociatedGradedπ I (m + n)).app V.1 c) =
+      ((formalAssociatedGradedπ I (m + n)).app V.val c) =
     beta W ((formalAssociatedGradedPiece I m).presheaf.map (homOfLE h).op
-      ((formalAssociatedGradedπ I m).app V.1 a'))
+      ((formalAssociatedGradedπ I m).app V.val a'))
       ((formalAssociatedGradedPiece I n).presheaf.map (homOfLE h).op
-        ((formalAssociatedGradedπ I n).app V.1 b'))
+        ((formalAssociatedGradedπ I n).app V.val b'))
   erw [← PresheafOfModules.naturality_apply,
     ← PresheafOfModules.naturality_apply,
     ← PresheafOfModules.naturality_apply]

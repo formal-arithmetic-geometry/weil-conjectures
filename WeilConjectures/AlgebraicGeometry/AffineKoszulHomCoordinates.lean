@@ -32,19 +32,19 @@ namespace AlgebraicGeometry
 sheaf is the associated sheaf of the recorded signed dual Koszul homology
 (Stacks, Tags 0BQZ and 01HV). -/
 theorem affine_koszul_hom_coordinates
-    {Y : Scheme.{u}} (U : Y.affineOpens) (n : ℕ) (f : Fin n → Γ(Y, U.1)) (q : ℤ) :
-    let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+    {Y : Scheme.{u}} (U : Y.affineOpens) (n : ℕ) (f : Fin n → Γ(Y, U.val)) (q : ℤ) :
+    let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
     let E := (T.mapHomologicalComplex (ComplexShape.up ℤ)).obj
-      ((ExteriorAlgebra.koszulComplex (Γ(Y, U.1) : Type u) n f).extend
+      ((ExteriorAlgebra.koszulComplex (Γ(Y, U.val) : Type u) n f).extend
         ComplexShape.embeddingDownNat)
-    Nonempty ((homComplex (R := U.1.toScheme.toRingedSpace.sheaf) E
-      ((CochainComplex.singleFunctor U.1.toScheme.Modules 0).obj
-        (SheafOfModules.unit U.1.toScheme.ringCatSheaf))).homology q ≅
+    Nonempty ((homComplex (R := U.val.toScheme.toRingedSpace.sheaf) E
+      ((CochainComplex.singleFunctor U.val.toScheme.Modules 0).obj
+        (SheafOfModules.unit U.val.toScheme.ringCatSheaf))).homology q ≅
       T.obj ((ExteriorAlgebra.koszulDualCochainComplex
-        (Γ(Y, U.1) : Type u) n f).homology q)) := by
-  let A := (Γ(Y, U.1) : Type u)
-  let T := tilde.functor Γ(Y, U.1)
-  let R := Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+        (Γ(Y, U.val) : Type u) n f).homology q)) := by
+  let A := (Γ(Y, U.val) : Type u)
+  let T := tilde.functor Γ(Y, U.val)
+  let R := Scheme.Modules.restrictFunctor U.property.isoSpec.hom
   let F := T ⋙ R
   let : PreservesFiniteLimits T := tilde_preserves_finite_limits A
   let : PreservesFiniteLimits R := by dsimp [R]; infer_instance

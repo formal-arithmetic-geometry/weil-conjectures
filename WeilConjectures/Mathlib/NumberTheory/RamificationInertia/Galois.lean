@@ -131,7 +131,7 @@ private lemma inertia_comap_integralClosureMap_le_fixingSubgroup
     exact (AlgEquiv.restrictNormal_commutes τ' M x).symm
   obtain ⟨σ, hσ, hσM⟩ := exists_mem_inertia_eqOn M Q τ' fun b hb ↦ by
     let t : TM := ⟨⟨b, hb⟩,
-      (isIntegral_algHom_iff (M.val.restrictScalars R) Subtype.val_injective).1 b.2⟩
+      (isIntegral_algHom_iff (M.val.restrictScalars R) Subtype.val_injective).1 b.property⟩
     have ht := hτ t
     have hiτ : iTB (τ • t) = τ' • b := Subtype.ext (hτ'M ⟨b, hb⟩).symm
     have : iTB (τ • t - t) ∈ Q := ht
@@ -150,7 +150,7 @@ private lemma inertia_comap_integralClosureMap_le_fixingSubgroup
   have h1 : σ (x : Ω) = x :=
     (IntermediateField.mem_fixedField_iff _ _).1 (hσL hxL) σ (Subgroup.mem_zpowers σ)
   change (τ x : Ω) = x
-  rw [← hτ'M, ← hσM _ x.2, h1]
+  rw [← hτ'M, ← hσM _ x.property, h1]
 
 private lemma ramificationIdx_comap_integralClosureMap_eq_one_of_normal
     {T : Type*} [CommRing T] [IsDedekindDomain T] [Algebra R T]
@@ -181,7 +181,7 @@ private lemma ramificationIdx_comap_integralClosureMap_eq_one_of_normal
     rfl
   let iST : S →+* TM := ((IsScalarTower.toAlgHom R LM M).domRestrict
     (integralClosure R LM) |>.codRestrict (integralClosure R M) fun x ↦
-      x.2.map (IsScalarTower.toAlgHom R LM M)).toRingHom
+      x.property.map (IsScalarTower.toAlgHom R LM M)).toRingHom
   let _ : Algebra S TM := iST.toAlgebra
   let _ : SMul S TM := Algebra.toSMul
   let _ : Module S TM := Algebra.toModule
@@ -511,7 +511,7 @@ theorem etale_integralClosure_of_forall_inertia (hπ : π ≠ 0)
   have : IsIntegrallyClosed A := inferInstance
   have hIC : IsIntegralClosure T R L' := by
     refine ⟨fun x y h ↦ Subtype.ext (hinj ψ₀ (congrArg Subtype.val h)), fun {x} ↦ ⟨fun hx ↦ ?_, ?_⟩⟩
-    · obtain ⟨a, b, hb, h⟩ := hfrac x x.2
+    · obtain ⟨a, b, hb, h⟩ := hfrac x x.property
       let _ : Algebra A Ω := ψ₀.toRingHom.toAlgebra
       have : IsScalarTower R A Ω := IsScalarTower.of_algebraMap_eq fun r ↦ (ψ₀.commutes r).symm
       have hxR : IsIntegral R (x : Ω) := by
@@ -546,12 +546,12 @@ theorem etale_integralClosure_of_forall_inertia (hπ : π ≠ 0)
   have hunr : Algebra.FormallyUnramified R T := by
     rw [Algebra.formallyUnramified_iff_forall]
     intro q
-    by_cases hq : algebraMap R T π ∈ q.1
-    · have hqm : q.1.under R = m := hπm _ (Ideal.IsPrime.under R q.1) hq
-      have : q.1.LiesOver m := ⟨hqm.symm⟩
+    by_cases hq : algebraMap R T π ∈ q.asIdeal
+    · have hqm : q.asIdeal.under R = m := hπm _ (Ideal.IsPrime.under R q.asIdeal) hq
+      have : q.asIdeal.LiesOver m := ⟨hqm.symm⟩
       have he := ramificationIdx_eq_one_of_forall_inertia (K := K)
-        (ψ₀.comp (IsScalarTower.toAlgHom R T A)) Q m (fun σ hσ ψ x ↦ ?_) q.1
-      · have : PerfectField (q.1.under R).ResidueField := hqm ▸ hperf
+        (ψ₀.comp (IsScalarTower.toAlgHom R T A)) Q m (fun σ hσ ψ x ↦ ?_) q.asIdeal
+      · have : PerfectField (q.asIdeal.under R).ResidueField := hqm ▸ hperf
         exact Ideal.ramificationIdx_eq_one_iff.1 he
       · have hψu (y : Submonoid.powers (algebraMap R T π)) : IsUnit (ψ y) := by
           refine IsUnit.mk0 _ fun h0 ↦ ?_

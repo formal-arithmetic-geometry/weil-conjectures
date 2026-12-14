@@ -109,7 +109,8 @@ variable {k K₀ : Type u} [Field k] [Field K₀] [Algebra k K₀] (k' K : Type 
   (hh : h ≫ Y.hom = Y₀.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap k K₀)))
   {J : Y.left.IdealSheafData} {J₀ : Y₀.left.IdealSheafData}
   (hJ : ∀ ⦃U' : Y₀.left.AffineZariskiSite⦄ ⦃U : Y.left.AffineZariskiSite⦄
-    (hU : U'.1 ≤ h ⁻¹ᵁ U.1), (J.siteIdeal U).map (h.appLE U.1 U'.1 hU).hom ≤ J₀.siteIdeal U')
+    (hU : U'.val ≤ h ⁻¹ᵁ U.val), (J.siteIdeal U).map (h.appLE U.val U'.val hU).hom ≤ J₀.siteIdeal
+        U')
   (T : Type) [TopologicalSpace T] [CommRing T] [IsTopologicalRing T] [DiscreteTopology T]
   [Finite T]
 
@@ -257,7 +258,7 @@ theorem nearbyCyclesVanishNear_of_isPullback [IsPurelyInseparable k K₀] [IsSep
   have hhom := Scheme.Hom.isHomeomorph πZ
   obtain ⟨U, hU⟩ : ∃ U : (centre Y J).left.Opens, (U : Set (centre Y J).left) =
       πZ '' SetLike.coe U₀ :=
-    ⟨⟨_, hhom.isOpenMap _ U₀.2⟩, rfl⟩
+    ⟨⟨_, hhom.isOpenMap _ U₀.is_open'⟩, rfl⟩
   have hle : πZ ⁻¹ᵁ U ≤ U₀ := by
     intro x hx
     have hx' : _ ∈ (U : Set (centre Y J).left) := hx
@@ -384,22 +385,22 @@ theorem nearbyCyclesVanishNear_of_overBaseChange_residueField [IsPurelyInseparab
     [Fact (ringChar k' ≠ ℓ)] (E : PadicAlgCl.FiniteIntermediateField ℓ)
     (L : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X.left) Ab.{u + 1})
       (condensedRingObj (Profinite.continuousMapRingObj
-        (PadicAlgCl.integersResidueField ℓ E.1)) X.left)))
+        (PadicAlgCl.integersResidueField ℓ E.val)) X.left)))
     (hL : DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.1))) X.left
+      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.val))) X.left
       ((finiteCoefficientDerivedEquivalence X.left
-        (PadicAlgCl.integersResidueField ℓ E.1)).functor.obj L))
+        (PadicAlgCl.integersResidueField ℓ E.val)).functor.obj L))
     (ζ₀ : (centre ((Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap k K₀)))).obj X)
       (I.comap (pullback.fst X.hom (Spec.map (CommRingCat.ofHom (algebraMap k K₀)))))).left)
     (h : nearbyCyclesVanishNear ((Over.pullback (Spec.map (CommRingCat.ofHom
       (algebraMap k K₀)))).obj X)
       (I.comap (pullback.fst X.hom (Spec.map (CommRingCat.ofHom (algebraMap k K₀))))) K
-      (Profinite.continuousMapRingObj (PadicAlgCl.integersResidueField ℓ E.1)) ζ₀
+      (Profinite.continuousMapRingObj (PadicAlgCl.integersResidueField ℓ E.val)) ζ₀
       (L(((pullback.fst X.hom
         (Spec.map (CommRingCat.ofHom (algebraMap k K₀)))))^*⟦Profinite.continuousMapRingObj
-          (PadicAlgCl.integersResidueField ℓ E.1)⟧).obj L)) :
+          (PadicAlgCl.integersResidueField ℓ E.val)⟧).obj L)) :
     nearbyCyclesVanishNear X I k'
-      (Profinite.continuousMapRingObj (PadicAlgCl.integersResidueField ℓ E.1))
+      (Profinite.continuousMapRingObj (PadicAlgCl.integersResidueField ℓ E.val))
       (IdealSheafData.subschemeMap _ _
         (pullback.fst X.hom (Spec.map (CommRingCat.ofHom (algebraMap k K₀))))
         (I.le_map_comap (pullback.fst X.hom
@@ -408,7 +409,7 @@ theorem nearbyCyclesVanishNear_of_overBaseChange_residueField [IsPurelyInseparab
     fun p hp ↦ ?_
   have : Fact p.Prime := ⟨hp.1⟩
   exact nearbyCyclesVanishNear_of_overBaseChange k' K X I _ p hp.2.2
-    (isUnit_natCast_integersResidueField E.1 hp.1 hp.2.1) L hL ζ₀ h
+    (isUnit_natCast_integersResidueField E.val hp.1 hp.2.1) L hL ζ₀ h
 
 end OverBaseChange
 

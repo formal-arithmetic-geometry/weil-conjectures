@@ -75,19 +75,19 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (E : FiniteIntermediateField ℓ)
 
 /-- The elements of the ring of integers `𝒪_E` have norm `≤ 1`. -/
 lemma norm_integers_le_one :
-    letI := normedFieldOfAlgebra ℓ E.1
-    ∀ x : integers ℓ E.1, ‖x‖ ≤ 1 := by
-  let := normedFieldOfAlgebra ℓ E.1
+    letI := normedFieldOfAlgebra ℓ E.val
+    ∀ x : integers ℓ E.val, ‖x‖ ≤ 1 := by
+  let := normedFieldOfAlgebra ℓ E.val
   intro x
-  have := (mem_integers_iff ℓ E.1 x).1 x.2
+  have := (mem_integers_iff ℓ E.val x).1 x.property
   rwa [← NNReal.coe_le_coe, coe_nnNorm] at this
 
 /-- The prime `ℓ` has norm `< 1` in the ring of integers `𝒪_E`. -/
 lemma norm_prime_integers_lt_one :
-    letI := normedFieldOfAlgebra ℓ E.1
-    ‖((ℓ : ℤ) : integers ℓ E.1)‖ < 1 := by
-  let := normedFieldOfAlgebra ℓ E.1
-  have h : ‖((ℓ : ℤ) : integers ℓ E.1)‖ = ‖algebraMap ℚ_[ℓ] (PadicAlgCl ℓ) (ℓ : ℚ_[ℓ])‖ := by
+    letI := normedFieldOfAlgebra ℓ E.val
+    ‖((ℓ : ℤ) : integers ℓ E.val)‖ < 1 := by
+  let := normedFieldOfAlgebra ℓ E.val
+  have h : ‖((ℓ : ℤ) : integers ℓ E.val)‖ = ‖algebraMap ℚ_[ℓ] (PadicAlgCl ℓ) (ℓ : ℚ_[ℓ])‖ := by
     rw [map_natCast]
     rfl
   rw [h, PadicAlgCl.norm_extends]
@@ -96,20 +96,20 @@ lemma norm_prime_integers_lt_one :
 /-- **The regular module `𝒪_{E,V}` is derived `ℓ`-adically complete.** -/
 lemma isDerivedAdicComplete_regular_padicIntegers (V : Scheme.{u}) :
     IsDerivedAdicComplete (ℓ : ℤ)
-      (Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) V)) := by
-  let := normedFieldOfAlgebra ℓ E.1
-  have := compactSpace_integers ℓ E.1
-  have : CompleteSpace (integers ℓ E.1) := complete_of_compact
+      (Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) V)) := by
+  let := normedFieldOfAlgebra ℓ E.val
+  have := compactSpace_integers ℓ E.val
+  have : CompleteSpace (integers ℓ E.val) := complete_of_compact
   refine isDerivedAdicComplete_of_isDerivedAdicComplete_X _ _ ?_
-  exact (isDerivedAdicComplete_continuousMapRingSheaf V (integers ℓ E.1) ℓ
+  exact (isDerivedAdicComplete_continuousMapRingSheaf V (integers ℓ E.val) ℓ
     (norm_prime_integers_lt_one ℓ E) (norm_integers_le_one ℓ E)).of_iso
-      (asIso (continuousMapComparison V (integers ℓ E.1))).symm
+      (asIso (continuousMapComparison V (integers ℓ E.val))).symm
 
 /-- **Finitely presented `𝒪_{E,V}`-modules are derived `ℓ`-adically complete**: they are
 cokernels of morphisms of finite free modules. -/
 theorem isDerivedAdicComplete_of_isFinitelyPresented {V : Scheme.{u}}
     (N : Mod (Sheaf (ProEt.topology V) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) V))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) V))
     (hN : Mod.IsFinitelyPresented _ N) : IsDerivedAdicComplete (ℓ : ℤ) N := by
   obtain ⟨n, m, f, ⟨i⟩⟩ := hN
   have hfree (k : ℕ) : IsDerivedAdicComplete (ℓ : ℤ) (Mod.finiteFree _ k) :=

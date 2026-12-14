@@ -164,7 +164,8 @@ lemma cohomologyCarrierIso_hom_frobenius (i : ℤ) :
   rw [Category.assoc, h₂, ← h₁]
   simp only [Category.assoc]
   erw [Iso.hom_inv_id_app_assoc]
-  rfl
+  simp [WeilSheaf.frobeniusPullback, ProEtaleWeilSheaf.adicConstant,
+    IsoAlgebra.strNatIso_hom_app]
 
 /-- The linear equivalence induced by an isomorphism of geometric fibers: the transport of
 `RΓ(Ȳ, ℚ̄_ℓ) ≅ RΓ(X̄, ℚ̄_ℓ)` along `e`, through the identifications

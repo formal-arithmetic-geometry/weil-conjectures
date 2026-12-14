@@ -47,7 +47,7 @@ theorem arrow_exact_colimits (M : Type u) [Category.{v} M] [Abelian M]
       ext j
       exact kernel.condition (F.obj j).hom)
     have hs : IsLimit s := evaluationJointlyReflectsLimits _ (fun j ↦
-      (KernelFork.isLimitMapConeEquiv ..).2
+      (KernelFork.isLimitMapConeEquiv ..).invFun
         ((kernelIsKernel (F.obj j).hom).ofIsoLimit (Fork.ext (Iso.refl _))))
     let eL := (colimit.isColimit (F ⋙ Arrow.leftFunc)).coconePointUniqueUpToIso
       (isColimitOfPreserves Arrow.leftFunc (colimit.isColimit F))
@@ -90,7 +90,7 @@ theorem arrow_exact_colimits (M : Type u) [Category.{v} M] [Abelian M]
       ext j
       exact cokernel.condition (F.obj j).hom)
     have hs : IsColimit s := evaluationJointlyReflectsColimits _ (fun j ↦
-      (CokernelCofork.isColimitMapCoconeEquiv ..).2
+      (CokernelCofork.isColimitMapCoconeEquiv ..).invFun
         ((cokernelIsCokernel (F.obj j).hom).ofIsoColimit (Cofork.ext (Iso.refl _))))
     let eL := (colimit.isColimit (F ⋙ Arrow.leftFunc)).coconePointUniqueUpToIso
       (isColimitOfPreserves Arrow.leftFunc (colimit.isColimit F))
@@ -108,15 +108,15 @@ theorem arrow_exact_colimits (M : Type u) [Category.{v} M] [Abelian M]
       exact (c.ι.app j).w
     let i : Arrow.mk (colim.map φ) ≅ Arrow.mk c.pt.hom := Arrow.isoMk eL eR hw
     let e := CokernelCofork.mapIsoOfIsColimit
-      (cc' := CokernelCofork.ofπ (cokernel.π c.pt.hom) (cokernel.condition c.pt.hom))
+      (kf' := CokernelCofork.ofπ (cokernel.π c.pt.hom) (cokernel.condition c.pt.hom))
       (s.mapIsColimit hs colim) (cokernelIsCokernel c.pt.hom) i
     apply (colimit.isColimit (F ⋙ coker M)).ofIsoColimit
       (Cocone.ext (c' := (coker M).mapCocone c) e (fun j ↦ ?_))
     apply (cancel_epi (cokernel.π (F.obj j).hom)).1
     have he : colim.map α ≫ e.hom = eR.hom ≫ cokernel.π c.pt.hom :=
-      CokernelCofork.π_mapOfIsColimit (s.mapIsColimit hs colim)
+      CokernelCofork.π_mapOfIsColimit
         (CokernelCofork.ofπ (cokernel.π c.pt.hom) (cokernel.condition c.pt.hom))
-        i.hom
+        (s.mapIsColimit hs colim) i.hom
     change cokernel.π (F.obj j).hom ≫ (colimit.ι (F ⋙ coker M) j ≫ e.hom) =
       cokernel.π (F.obj j).hom ≫ (coker M).map (c.ι.app j)
     rw [← Category.assoc]

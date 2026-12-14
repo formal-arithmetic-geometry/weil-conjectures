@@ -107,7 +107,7 @@ theorem GaloisCover.strict_hensel_root_finite_etale_model
   have ht : Set.range t ⊆ (↑(PrimeSpectrum.basicOpen f) : Set (PrimeSpectrum R)) := by
     rintro _ ⟨x, rfl⟩
     change algebraMap H A (b.hom f) ∉ (V.ι x).asIdeal
-    exact x.2
+    exact x.property
   have hpull := cover_pullback_properties i W R φ f β hβ t ht
   have hprops : IsFinite r ∧ Etale r ∧ Surjective r := by
     have hcomp : t ≫ φ = V.ι ≫ q ≫ Spec.map b ≫ φ := by

@@ -58,6 +58,33 @@ private theorem constantSection_apply
         (CategoryTheory.forget CommRingCat.{u + 1}))
   exact congrArg (fun f ↦ f.app U t) h
 
+private theorem etaleBrownImageRealization_ordinaryRight_underlying
+    (O : Type (u + 1)) [CommRing O] (t : O)
+    {V W : Scheme.{u}} (g : V ⟶ W) (n : ℕ)
+    (A : StrictEtaleOrdinaryImage O t g) (M : strictEtaleLevel V O t n) :
+    (A.rightUnderlying n).hom.app M =
+      (strictEtaleSetAdjunction g).homEquiv _ _
+        ((A.lift n).moduleUnderlying.inv.app ((A.right n).obj M) ≫
+          (coefficientUnderlying (J := V.smallEtaleTopology) O t n).map
+            ((A.levelAdj n).counit.app M)) := by
+  let adj := strictEtaleSetAdjunction g
+  let Q := coefficientUnderlying (J := W.smallEtaleTopology) O t n
+  let QV := coefficientUnderlying (J := V.smallEtaleTopology) O t n
+  let I := A.lift n
+  let R := A.right n
+  let β := A.rightUnderlying n
+  have hc : (A.levelAdj n).homEquiv (R.obj M) M
+      ((A.levelAdj n).counit.app M) = 𝟙 _ := by
+    rw [← Adjunction.homEquiv_symm_id]
+    exact ((A.levelAdj n).homEquiv (R.obj M) M).apply_symm_apply _
+  have h := A.levelTranspose n (R.obj M) M ((A.levelAdj n).counit.app M)
+  change (A.levelAdj n).homEquiv (R.obj M) M
+    ((A.levelAdj n).counit.app M) = 𝟙 _ at hc
+  change Q.map ((A.levelAdj n).homEquiv (R.obj M) M
+    ((A.levelAdj n).counit.app M)) ≫ β.hom.app M = _ at h
+  rw [hc, Q.map_id, Category.id_comp] at h
+  exact h
+
 /-- Construction of the section-normalized ordinary comparison, induced by the
 ordinary right-underlying comparison and its section formula.
 -/
@@ -89,19 +116,8 @@ theorem etaleBrownImageRealization_ordinaryRight_exists
   let β := A.rightUnderlying n
   have hβ (M) : β.hom.app M = adj.homEquiv _ _
       (I.moduleUnderlying.inv.app (R.obj M) ≫
-        QV.map ((A.levelAdj n).counit.app M)) := by
-    have hc : (A.levelAdj n).homEquiv (R.obj M) M
-        ((A.levelAdj n).counit.app M) = 𝟙 _ := by
-      rw [← Adjunction.homEquiv_symm_id]
-      exact ((A.levelAdj n).homEquiv (R.obj M) M).apply_symm_apply _
-    have h := A.levelTranspose n (R.obj M) M
-      ((A.levelAdj n).counit.app M)
-    change (A.levelAdj n).homEquiv (R.obj M) M
-      ((A.levelAdj n).counit.app M) = 𝟙 _ at hc
-    change Q.map ((A.levelAdj n).homEquiv (R.obj M) M
-      ((A.levelAdj n).counit.app M)) ≫ β.hom.app M = _ at h
-    rw [hc, Q.map_id, Category.id_comp] at h
-    exact h
+        QV.map ((A.levelAdj n).counit.app M)) :=
+    etaleBrownImageRealization_ordinaryRight_underlying O t g n A M
   have hunit (M) (T : Sheaf W.smallEtaleTopology (Type (u + 1)))
       (a : T ⟶ Q.obj (R.obj M)) (U : W.Etaleᵒᵖ) (z : T.obj.obj U) :
       (β.hom.app M).hom.app U (a.hom.app U z) =

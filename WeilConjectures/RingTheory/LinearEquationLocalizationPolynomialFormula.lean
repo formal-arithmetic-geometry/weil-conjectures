@@ -41,11 +41,11 @@ theorem linearEquationLocalizationPolynomialFormula (A : Type u) [CommRing A]
     let : Algebra Af Bf := (Localization.awayMap (algebraMap A B) (f i)).toAlgebra
     let x : Fin r → Bf := fun j ↦ algebraMap B Bf (q (X j))
     ∀ e : MvPolynomial {j : Fin r // j ≠ i} Af ≃ₐ[Af] Bf,
-      e.toAlgHom = aeval (fun j ↦ x j.1) →
-      (∀ j : {j : Fin r // j ≠ i}, e.symm (x j.1) = X j) →
+      e.toAlgHom = aeval (fun j ↦ x j.val) →
+      (∀ j : {j : Fin r // j ≠ i}, e.symm (x j.val) = X j) →
       e.symm (x i) = C (IsLocalization.Away.invSelf (S := Af) (f i)) *
           (1 - ∑ j : {j : Fin r // j ≠ i},
-            C (algebraMap A Af (f j.1)) * X j) := by
+            C (algebraMap A Af (f j.val)) * X j) := by
   classical
   dsimp only
   intro e he hf
@@ -75,13 +75,13 @@ theorem linearEquationLocalizationPolynomialFormula (A : Type u) [CommRing A]
   have hc (a : Af) : e.symm (algebraMap Af Bf a) = C a :=
     e.symm.commutes a
   simp only [map_add, map_mul, map_sum, map_one, hc] at hback
-  have hf' (j : {j : Fin r // j ≠ i}) : e.symm (x j.1) = X j := hf j
+  have hf' (j : {j : Fin r // j ≠ i}) : e.symm (x j.val) = X j := hf j
   simp_rw [hf'] at hback
   have hinv : C (IsLocalization.Away.invSelf (S := Af) (f i)) *
       C (algebraMap A Af (f i)) = (1 : MvPolynomial {j : Fin r // j ≠ i} Af) := by
     rw [← map_mul, mul_comm, IsLocalization.Away.mul_invSelf, map_one]
   have hiso : C (algebraMap A Af (f i)) * e.symm (x i) =
-      1 - ∑ j : {j : Fin r // j ≠ i}, C (algebraMap A Af (f j.1)) * X j :=
+      1 - ∑ j : {j : Fin r // j ≠ i}, C (algebraMap A Af (f j.val)) * X j :=
     eq_sub_of_add_eq hback
   rw [← hiso, ← mul_assoc, hinv, one_mul]
 end MvPolynomial

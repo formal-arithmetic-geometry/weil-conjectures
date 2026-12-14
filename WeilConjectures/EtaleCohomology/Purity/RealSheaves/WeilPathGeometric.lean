@@ -166,7 +166,7 @@ lemma geomHomGeometric_bijective : Function.Bijective B.geomHomGeometric := by
     have hmem : ((W.weilGroupEquiv w : W.fundamentalGroup × Multiplicative ℤ).1,
         (1 : Multiplicative ℤ)) ∈ weilGroup p W.basePoint W.fundamentalGroup := by
       rw [← h1]
-      exact (W.weilGroupEquiv w).2
+      exact (W.weilGroupEquiv w).property
     obtain ⟨g, hg⟩ := B.exists_geomAut_eq _ hmem
     refine ⟨g, Subtype.ext (W.weilGroupEquiv.injective (Subtype.ext ?_))⟩
     change (W.weilGroupEquiv (B.geomHom g) : W.fundamentalGroup × Multiplicative ℤ) = _

@@ -57,7 +57,7 @@ theorem inverseImage_surjective_sections_of_localSplit
   have : IsSplitEpi (W.sheafRestrict.map T.g) := sp.isSplitEpi_g
   let p : TopCat.of B ⟶ TopCat.of W := TopCat.ofHom
     ⟨fun b ↦ ⟨g b.val, hB b.property⟩,
-      (g.base.hom.continuous.comp continuous_subtype_val).subtype_mk _⟩
+      (g.base.hom.continuous.comp continuous_subtypeVal).subtype_mk _⟩
   have hp : p ≫ Opens.inclusion' W = Opens.inclusion' B ≫ g.base := rfl
   let eB : TopCat.Sheaf.pullback AddCommGrpCat.{u} (Opens.inclusion' B) ≅
       B.sheafRestrict := B.isOpenEmbedding.sheafPullbackIso AddCommGrpCat.{u}

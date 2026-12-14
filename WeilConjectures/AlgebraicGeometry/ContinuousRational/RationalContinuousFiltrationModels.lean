@@ -108,7 +108,7 @@ private def integralEncoding (X : Scheme.{u}) :
     app := fun _ ↦ CommRingCat.ofHom
       { toFun := fun f ↦ ⟨fun x ↦ ULift.up ⟨e (f.down x).val, (f.down x).property⟩,
           continuous_uliftUp.comp
-            ((he.continuous.comp (continuous_subtype_val.comp f.down.continuous)).subtype_mk _)⟩
+            ((he.continuous.comp (continuous_subtypeVal.comp f.down.continuous)).subtype_mk _)⟩
         map_one' := rfl
         map_mul' := fun _ _ ↦ rfl
         map_zero' := rfl

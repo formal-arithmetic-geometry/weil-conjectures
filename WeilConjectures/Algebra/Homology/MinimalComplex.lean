@@ -180,7 +180,7 @@ noncomputable def kerSubcomplex (P : M ⟶ M) : HomologicalComplex (ModuleCat.{v
     simp [M.shape k l h]
   d_comp_d' k l m _ _ := by
     ext x
-    exact LinearMap.congr_fun (congrArg ModuleCat.Hom.hom (M.d_comp_d k l m)) x.1
+    exact LinearMap.congr_fun (congrArg ModuleCat.Hom.hom (M.d_comp_d k l m)) x.val
 
 /-- The inclusion of `kerSubcomplex P` into `M`. -/
 noncomputable def kerSubcomplexι (P : M ⟶ M) : kerSubcomplex P ⟶ M where

@@ -145,9 +145,9 @@ theorem exists_depth_two_coherent_module_extension
     affine_depth_two_pushforward_hull U hboundary f V hV
   refine ⟨B.toModule, ?_, ?_, ?_, ⟨Iso.refl _⟩⟩
   · apply Modules.isQuasicoherent_of_iSup_opensRange_eq_top B.toModule
-      (fun V : L.affineOpens ↦ V.2.fromSpec) Modules.iSup_opensRange_fromSpec_eq_top
+      (fun V : L.affineOpens ↦ V.property.fromSpec) Modules.iSup_opensRange_fromSpec_eq_top
     intro V
-    have := (hlocal V.1 V.2).1
+    have := (hlocal V.val V.property).1
     exact Modules.presentationOfIsIsoFromTildeΓ _
   · intro V hV
     have := (hlocal V hV).2.1

@@ -87,7 +87,7 @@ theorem compact_derived_source_core
   have : E.functor.IsTriangulated := hE
   have : E.inverse.IsTriangulated := hEi
   have sumsB : HasCoproducts.{max w vH} B :=
-    fun _ ↦ Adjunction.hasColimitsOfShape_of_equivalence E.inverse
+    ⟨fun _ ↦ Adjunction.hasColimitsOfShape_of_equivalence E.inverse⟩
   have hgen := compactGenerationEquivalence E (derivedModuleCompactGeneration (S := S))
   exact ⟨B, inferInstance, zB, sB, pB, aB, tB, iB, sumsB, hgen,
     E.symm, E.commShiftInverse ℤ, hEi⟩

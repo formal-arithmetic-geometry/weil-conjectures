@@ -297,7 +297,7 @@ private theorem residue_discrete :
     rw [hi]
     exact h.2.1 x
   rw [hs]
-  exact isOpen_lt (continuous_norm.comp continuous_subtype_val) continuous_const
+  exact isOpen_lt (continuous_norm.comp continuous_subtypeVal) continuous_const
 
 private theorem residue_open_image
     (k : Type u) [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ l)]

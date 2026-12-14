@@ -10,6 +10,7 @@ public import WeilConjectures.AlgebraicGeometry.IsConstructibleEtaleModuleSheaf
 public import WeilConjectures.AlgebraicGeometry.EtaleSheaves
 import WeilConjectures.AlgebraicGeometry.FiniteLocallyConstantModuleValues
 import WeilConjectures.AlgebraicGeometry.FundamentalGroup.FiniteStalksComparison
+public import Mathlib.CategoryTheory.Functor.KanExtension.Preserves
 
 /-!
 # Constructibility after forgetting module structure

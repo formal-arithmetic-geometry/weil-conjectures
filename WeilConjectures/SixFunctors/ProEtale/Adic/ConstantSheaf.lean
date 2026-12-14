@@ -167,7 +167,7 @@ variable (l) in
 finite functions. -/
 noncomputable def locallyFiniteFunctionsComp (g : C(T', T)) :
     locallyFiniteFunctions l T →ₗ[PadicAlgCl l] locallyFiniteFunctions l T' where
-  toFun f := ⟨f.1.comp g, comp_mem_locallyFiniteFunctions f.2 g⟩
+  toFun f := ⟨f.val.comp g, comp_mem_locallyFiniteFunctions f.property g⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -267,12 +267,12 @@ lemma isSheafFor_singleton_adicFunctionsSubfunctor {R S : CommRingCat.{u}} (f : 
     exact ((isSheaf_type_propQCTopology_iff _).1 this).2 f hf hs
   rw [Presieve.isSheafFor_singleton] at hT ⊢
   intro x hx
-  obtain ⟨t, ht, ht'⟩ := hT x.1 (fun p₁ p₂ h ↦ congrArg Subtype.val (hx p₁ p₂ h))
+  obtain ⟨t, ht, ht'⟩ := hT x.val (fun p₁ p₂ h ↦ congrArg Subtype.val (hx p₁ p₂ h))
   refine ⟨⟨t, ?_⟩, Subtype.ext ht, fun t' h' ↦ Subtype.ext (ht' _ (congrArg Subtype.val h'))⟩
   apply mem_locallyFiniteFunctions_of_finiteDimensional
-  have hx' := finiteDimensional_span_range_of_mem_locallyFiniteFunctions x.2
+  have hx' := finiteDimensional_span_range_of_mem_locallyFiniteFunctions x.property
   refine Submodule.finiteDimensional_of_le (S₂ := Submodule.span ℚ_[l] (Set.range
-    ((ContinuousMap.mk ULift.down continuous_uliftDown).comp x.1))) (Submodule.span_mono ?_)
+    ((ContinuousMap.mk ULift.down continuous_uliftDown).comp x.val))) (Submodule.span_mono ?_)
   rintro _ ⟨y, rfl⟩
   obtain ⟨z, rfl⟩ := (Spec.map f).surjective y
   exact ⟨z, by rw [← ht]; rfl⟩
@@ -290,9 +290,10 @@ noncomputable def adicFunctionsPresheafForgetIso :
     adicFunctionsPresheaf.{u} l ⋙ forget (WeilCoefficients.{u} l) ≅
       (adicFunctionsSubfunctor.{u} l).toFunctor :=
   NatIso.ofComponents (fun U ↦ Equiv.toIso
-    { toFun x := ⟨⟨fun t ↦ ULift.up (x.down.1 t), continuous_uliftUp.comp x.down.1.continuous⟩,
-        x.down.2⟩
-      invFun s := ULift.up ⟨(ContinuousMap.mk ULift.down continuous_uliftDown).comp s.1, s.2⟩
+    { toFun x := ⟨⟨fun t ↦ ULift.up (x.down.val t), continuous_uliftUp.comp x.down.val.continuous⟩,
+        x.down.property⟩
+      invFun s := ULift.up ⟨(ContinuousMap.mk ULift.down continuous_uliftDown).comp s.val,
+          s.property⟩
       left_inv _ := rfl
       right_inv _ := rfl })
     fun _ ↦ by ext x; exact Subtype.ext (ContinuousMap.ext fun _ ↦ rfl)

@@ -68,7 +68,7 @@ theorem formalPolynomial_extendedIdeal_affine
     ((Scheme.IdealSheafData.ofIdealTop
       (I.map (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom)).comap f).ideal V =
       Ideal.span (Set.range (fun i =>
-        (X.presheaf.map (homOfLE (le_top (a := V.1))).op).hom
+        (X.presheaf.map (homOfLE (le_top (a := V.val))).op).hom
           (((Scheme.ΓSpecIso (.of A)).inv ≫ f.appTop).hom (generators i)))) := by
   rw [Scheme.IdealSheafData.ideal_comap_appLE _ f
     ⟨⊤, isAffineOpen_top _⟩ V (by simp),
@@ -124,48 +124,48 @@ theorem formalPolynomial_power_lifts
     rw [hg]
   have hlocal (k : ℕ) (V : X.affineOpens)
       (b : MvPolynomial.homogeneousSubmodule (Fin r) A k) :
-      ∃ c, (Scheme.idealSheafPower J.toModulesι k).2.val.app (op V.1) c = ev V.1 b.val := by
+      ∃ c, (Scheme.idealSheafPower J.toModulesι k).2.val.app (op V.val) c = ev V.val b.val := by
     by_cases hk : k = 0
     · subst k
-      exact ⟨ev V.1 b.val, rfl⟩
+      exact ⟨ev V.val b.val, rfl⟩
     · have hqc := SheafOfModules.isQuasicoherent_unit (R := X.ringCatSheaf)
       have hr := (Scheme.Modules.ideal_times_quasiCoherent_affine_sections
         J (SheafOfModules.unit X.ringCatSheaf)).2.2.2.1 V
-      have hm : ev V.1 b.val ∈ J.ideal V ^ k := by
+      have hm : ev V.val b.val ∈ J.ideal V ^ k := by
         rw [formalPolynomial_extendedIdeal_affine I f generators hgenerators]
         apply (Ideal.mem_span_pow_iff_exists_isHomogeneous _ _).mpr
-        refine ⟨MvPolynomial.map (ρ V.1) b.val, b.property.map _, ?_⟩
-        change MvPolynomial.eval₂Hom (RingHom.id _) (fun i => ρ V.1 (generators i))
-          (MvPolynomial.map (ρ V.1) b.val) = _
+        refine ⟨MvPolynomial.map (ρ V.val) b.val, b.property.map _, ?_⟩
+        change MvPolynomial.eval₂Hom (RingHom.id _) (fun i => ρ V.val (generators i))
+          (MvPolynomial.map (ρ V.val) b.val) = _
         rw [MvPolynomial.eval₂Hom_map_hom]
         rfl
-      have hmem : ev V.1 b.val ∈ Set.range
-          ((Scheme.idealSheafPower J.toModulesι k).2.app V.1) := by
+      have hmem : ev V.val b.val ∈ Set.range
+          ((Scheme.idealSheafPower J.toModulesι k).2.app V.val) := by
         rw [hr.2.2.2 k (Nat.pos_of_ne_zero hk)]
         exact hm
       exact hmem
   have hall (k : ℕ) (U : X.Opens)
       (b : MvPolynomial.homogeneousSubmodule (Fin r) A k) :
       ∃ c, (Scheme.idealSheafPower J.toModulesι k).2.val.app (op U) c = ev U b.val := by
-    let T := {V : X.affineOpens // V.1 ≤ U}
+    let T := {V : X.affineOpens // V.val ≤ U}
     let M := (Scheme.idealSheafPower J.toModulesι k).1
-    let c (i : T) : M.val.obj (op i.1.1) := (hlocal k i.1 b).choose
+    let c (i : T) : M.val.obj (op i.val.val) := (hlocal k i.val b).choose
     have hc (i : T) :
-        (Scheme.idealSheafPower J.toModulesι k).2.val.app (op i.1.1) (c i) =
-          ev i.1.1 b.val := (hlocal k i.1 b).choose_spec
-    have hcover : U ≤ ⨆ i : T, i.1.1 := by
+        (Scheme.idealSheafPower J.toModulesι k).2.val.app (op i.val.val) (c i) =
+          ev i.val.val b.val := (hlocal k i.val b).choose_spec
+    have hcover : U ≤ ⨆ i : T, i.val.val := by
       intro x hx
       obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-        X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+        X.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
       exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨V, hV⟩, hVU⟩, hxV⟩
     have hcompat : TopCat.Presheaf.IsCompatible M.presheaf
-        (fun i : T => i.1.1) c := by
+        (fun i : T => i.val.val) c := by
       intro i j
-      apply formalPolynomial_power_injective J.toModulesι k (i.1.1 ⊓ j.1.1)
-      change (Scheme.idealSheafPower J.toModulesι k).2.val.app (op (i.1.1 ⊓ j.1.1))
-        (M.val.map (homOfLE (inf_le_left : i.1.1 ⊓ j.1.1 ≤ i.1.1)).op (c i)) =
-        (Scheme.idealSheafPower J.toModulesι k).2.val.app (op (i.1.1 ⊓ j.1.1))
-          (M.val.map (homOfLE (inf_le_right : i.1.1 ⊓ j.1.1 ≤ j.1.1)).op (c j))
+      apply formalPolynomial_power_injective J.toModulesι k (i.val.val ⊓ j.val.val)
+      change (Scheme.idealSheafPower J.toModulesι k).2.val.app (op (i.val.val ⊓ j.val.val))
+        (M.val.map (homOfLE (inf_le_left : i.val.val ⊓ j.val.val ≤ i.val.val)).op (c i)) =
+        (Scheme.idealSheafPower J.toModulesι k).2.val.app (op (i.val.val ⊓ j.val.val))
+          (M.val.map (homOfLE (inf_le_right : i.val.val ⊓ j.val.val ≤ j.val.val)).op (c j))
       rw [PresheafOfModules.naturality_apply, PresheafOfModules.naturality_apply]
       change (X.presheaf.map (homOfLE inf_le_left).op).hom
         ((Scheme.idealSheafPower J.toModulesι k).2.val.app _ (c i)) =
@@ -174,20 +174,20 @@ theorem formalPolynomial_power_lifts
       rw [hc, hc, hev, hev]
     obtain ⟨t, ht, _⟩ := TopCat.Sheaf.existsUnique_gluing'
       (⟨M.presheaf, M.isSheaf⟩ : TopCat.Sheaf AddCommGrpCat X)
-      (fun i : T => i.1.1) U (fun i => homOfLE i.2) hcover c hcompat
+      (fun i : T => i.val.val) U (fun i => homOfLE i.property) hcover c hcompat
     refine ⟨t, ?_⟩
     apply TopCat.Sheaf.eq_of_locally_eq' X.sheaf
-      (fun i : T => i.1.1) U (fun i => homOfLE i.2) hcover
+      (fun i : T => i.val.val) U (fun i => homOfLE i.property) hcover
     intro i
-    change (X.presheaf.map (homOfLE i.2).op).hom
+    change (X.presheaf.map (homOfLE i.property).op).hom
       ((Scheme.idealSheafPower J.toModulesι k).2.val.app (op U) t) =
-      (X.presheaf.map (homOfLE i.2).op).hom (ev U b.val)
+      (X.presheaf.map (homOfLE i.property).op).hom (ev U b.val)
     rw [hev]
-    change (SheafOfModules.unit X.ringCatSheaf).val.map (homOfLE i.2).op
+    change (SheafOfModules.unit X.ringCatSheaf).val.map (homOfLE i.property).op
       ((Scheme.idealSheafPower J.toModulesι k).2.val.app (op U) t) = _
     rw [← PresheafOfModules.naturality_apply]
-    change (Scheme.idealSheafPower J.toModulesι k).2.val.app (op i.1.1)
-      (M.presheaf.map (homOfLE i.2).op t) = _
+    change (Scheme.idealSheafPower J.toModulesι k).2.val.app (op i.val.val)
+      (M.presheaf.map (homOfLE i.property).op t) = _
     rw [ht]
     exact hc i
   choose l hl using hall

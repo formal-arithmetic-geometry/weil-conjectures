@@ -286,22 +286,22 @@ isomorphism of `g^* F` is identified with the pullback of that of `F`
 (`CategoryTheory.Iso.powSuccStr_pullbackFamilyComparison`). -/
 theorem weilSheafStalkTrace_weilSheafUpperStar (F : WeilSheaf ℓ eX) (n : ℕ)
     (w : frobeniusFixedPoints eW (n + 1)) :
-    weilSheafStalkTrace ℓ (n + 1) w.1 w.2.2 ((weilSheafUpperStar ℓ eX eW hg).obj F) =
-      weilSheafStalkTrace ℓ (n + 1) (frobeniusFixedPointsMap eW eX hg n w).1
-        (frobeniusFixedPointsMap eW eX hg n w).2.2 F := by
+    weilSheafStalkTrace ℓ (n + 1) w.val w.property.2 ((weilSheafUpperStar ℓ eX eW hg).obj F) =
+      weilSheafStalkTrace ℓ (n + 1) (frobeniusFixedPointsMap eW eX hg n w).val
+        (frobeniusFixedPointsMap eW eX hg n w).property.2 F := by
   have I := Classical.choice
     (Endofunctor.IsoAlgebra.nonempty_obj_obj_iso_of_eq
       (c := fun {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) ↦
         upperStarComp (Profinite.padicAlgClRingObj ℓ) f g)
       (pullbackAssoc_upperStar ℓ) eX eW hg n
       (upperStarIsoIdOfIsSepClosed (Profinite.padicAlgClRingObj ℓ)
-        ((geometricFrobeniusField k).pow (n + 1)).hom) w.1 w.2.2
-      (x := (frobeniusFixedPointsMap eW eX hg n w).1) rfl
-      (frobeniusFixedPointsMap eW eX hg n w).2.2 (WeilSheaf ℓ eX) (WeilSheaf ℓ eW)
+        ((geometricFrobeniusField k).pow (n + 1)).hom) w.val w.property.2
+      (x := (frobeniusFixedPointsMap eW eX hg n w).val) rfl
+      (frobeniusFixedPointsMap eW eX hg n w).property.2 (WeilSheaf ℓ eX) (WeilSheaf ℓ eW)
       (IsoAlgebra (𝟭 (GeometricPointMod ℓ (AlgebraicClosure k)))) F
-      (weilSheafUpperStar ℓ eX eW hg) (WeilSheaf.powStalkFunctor ℓ (n + 1) w.1 w.2.2)
-      (WeilSheaf.powStalkFunctor ℓ (n + 1) (frobeniusFixedPointsMap eW eX hg n w).1
-        (frobeniusFixedPointsMap eW eX hg n w).2.2) rfl rfl rfl
+      (weilSheafUpperStar ℓ eX eW hg) (WeilSheaf.powStalkFunctor ℓ (n + 1) w.val w.property.2)
+      (WeilSheaf.powStalkFunctor ℓ (n + 1) (frobeniusFixedPointsMap eW eX hg n w).val
+        (frobeniusFixedPointsMap eW eX hg n w).property.2) rfl rfl rfl
       (heq_of_eq (weilSheafUpperStar_eq ℓ eX eW hg))
       (heq_of_eq (WeilSheaf.powStalkFunctor_eq ℓ eW n _ _))
       (heq_of_eq (WeilSheaf.powStalkFunctor_eq ℓ eX n _ _)))

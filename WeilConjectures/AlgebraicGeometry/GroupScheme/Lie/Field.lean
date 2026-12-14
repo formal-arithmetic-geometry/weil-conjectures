@@ -152,13 +152,13 @@ omit [Algebra k A] in
 then `ψ` is the composite of `A → 𝒪_{G,1}` with `p^♯ : 𝒪_{G,1} → R`. -/
 theorem kerHom_comp_chartStalkHom {x : Spec (.of A)} (hx : j x = onePoint G) {R : Type u}
     [CommRing R] [Algebra k R] [IsLocalRing R] {π : R →ₐ[k] k} [IsLocalHom π.toRingHom]
-    (p : pointsKer G π) (ψ : A →+* R) (hψ : p.1.left = Spec.map (CommRingCat.ofHom ψ) ≫ j) :
+    (p : pointsKer G π) (ψ : A →+* R) (hψ : p.val.left = Spec.map (CommRingCat.ofHom ψ) ≫ j) :
     (kerHom p).comp (chartStalkHom j x hx).hom = ψ := by
   rw [kerHom, pointStalkHom, ← CommRingCat.hom_comp, chartStalkHom]
   simp only [Category.assoc, TopCat.Presheaf.stalkCongr_hom,
     TopCat.Presheaf.stalkSpecializes_comp_assoc]
   exact congrArg CommRingCat.Hom.hom (Scheme.germ_inv_stalkMap_stalkClosedPointTo j x _ _ hψ
-    (hx.trans (closedPoint_eq_onePoint p.2).symm))
+    (hx.trans (closedPoint_eq_onePoint p.property).symm))
 
 /-- The residue map of `𝒪_{G,1}` composed with `A → 𝒪_{G,1}` is the `k`-point `e` of the chart
 lying over the identity. -/
@@ -172,9 +172,9 @@ omit [Algebra k A] in
 theorem left_eq_specMap_comp {x : Spec (.of A)} (hx : j x = onePoint G) {R : Type u}
     [CommRing R] [Algebra k R] [IsLocalRing R] {π : R →ₐ[k] k} [IsLocalHom π.toRingHom]
     (p : pointsKer G π) :
-    p.1.left = Spec.map (CommRingCat.ofHom ((kerHom p).comp (chartStalkHom j x hx).hom)) ≫ j := by
-  obtain ⟨ψ, hψ⟩ := IsOpenImmersion.exists_eq_specMap_comp j p.1.left
-    ⟨x, hx.trans (closedPoint_eq_onePoint p.2).symm⟩
+    p.val.left = Spec.map (CommRingCat.ofHom ((kerHom p).comp (chartStalkHom j x hx).hom)) ≫ j := by
+  obtain ⟨ψ, hψ⟩ := IsOpenImmersion.exists_eq_specMap_comp j p.val.left
+    ⟨x, hx.trans (closedPoint_eq_onePoint p.property).symm⟩
   rwa [kerHom_comp_chartStalkHom hx p ψ hψ]
 
 variable (hj : j ≫ G.hom = Spec.map (CommRingCat.ofHom (algebraMap k A))) {x : Spec (.of A)}
@@ -184,7 +184,7 @@ variable (hj : j ≫ G.hom = Spec.map (CommRingCat.ofHom (algebraMap k A))) {x :
 noncomputable def tangentChartHom (v : pointsKer G aug₁) : A →ₐ[k] DualNumber k :=
   { (kerHom v).comp (chartStalkHom j x hx).hom with
     commutes' c := RingHom.congr_fun
-      (comp_algebraMap_of_left_eq j hj v.1 _ (left_eq_specMap_comp hx v)) c }
+      (comp_algebraMap_of_left_eq j hj v.val _ (left_eq_specMap_comp hx v)) c }
 
 /-- `tangentChartHom` is the composite of `A → 𝒪_{G,1}` with `v^♯`. -/
 theorem tangentChartHom_apply (v : pointsKer G aug₁) (a : A) :
@@ -280,7 +280,7 @@ theorem lieToDualCotangent_surjective : Function.Surjective (lieToDualCotangent 
     have hψ := kerHom_comp_chartStalkHom hx ⟨p, hp⟩ ψ.toRingHom hpψ
     rw [lieToDualCotangent_toCotangent, Equiv.apply_symm_apply, tangentCoeff,
       ← RingHom.comp_apply, hψ, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
-      AlgHom.snd_toDualNumber, AlgHom.cotangentDerivation_of_mem φ a.2]
+      AlgHom.snd_toDualNumber, AlgHom.cotangentDerivation_of_mem φ a.property]
 
 end GrpObj
 

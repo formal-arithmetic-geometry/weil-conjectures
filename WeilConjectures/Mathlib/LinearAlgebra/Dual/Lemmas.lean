@@ -72,7 +72,7 @@ theorem isReflexive_quotient_of_colon (J : Ideal A)
   let ψ (c : K) : Dual A (A ⧸ J) := J.liftQ (LinearMap.mulRight A (c : A)) fun j hj ↦ by
     simp only [LinearMap.mem_ker, LinearMap.mulRight_apply]
     rw [mul_comm]
-    exact (hK c).1 c.2 j hj
+    exact (hK c).1 c.property j hj
   have hψ (c : K) (x : A) : ψ c (Submodule.Quotient.mk x) = x * c := rfl
   -- every functional is of this form, with `c = φ 1`
   have hφK (φ : Dual A (A ⧸ J)) : φ (Submodule.Quotient.mk 1) ∈ K := by

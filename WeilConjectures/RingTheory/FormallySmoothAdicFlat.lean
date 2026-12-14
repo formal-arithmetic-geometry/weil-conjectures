@@ -180,7 +180,7 @@ private theorem flat_of_formallySmoothAdic_complete
     exact RingHom.congr_fun hcomm y
   let : Algebra A B := φ.toAlgebra
   let : Algebra A C := a.toAlgebra
-  let pA : C →ₐ[A] B := ⟨p, fun x => RingHom.congr_fun hpa x⟩
+  let pA : C →ₐ[A] B := { toRingHom := p, commutes' := fun x => RingHom.congr_fun hpa x }
   have : Module.Flat A C := ha
   obtain ⟨s, hs⟩ := section_of_formallySmoothAdic h pA hp
   exact Module.Flat.of_retract s.toLinearMap pA.toLinearMap

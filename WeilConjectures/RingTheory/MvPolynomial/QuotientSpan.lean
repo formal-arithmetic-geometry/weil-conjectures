@@ -234,7 +234,7 @@ theorem exists_monomials_annihilator_not_le (I : Ideal (MvPolynomial n A))
   obtain ⟨m, hm, s, hms⟩ := (Submodule.mem_localized' _ _ _ _ _).mp hx
   rw [IsLocalizedModule.mk'_eq_iff, Submonoid.smul_def, ← map_smul] at hms
   obtain ⟨c, hc⟩ := IsLocalizedModule.exists_of_eq (S := p.asIdeal.primeCompl) hms
-  refine ⟨c * s, (c * s).2, ?_⟩
+  refine ⟨c * s, (c * s).property, ?_⟩
   rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero, mul_smul,
     ← Submonoid.smul_def, ← hc]
   exact Submodule.smul_of_tower_mem _ c hm

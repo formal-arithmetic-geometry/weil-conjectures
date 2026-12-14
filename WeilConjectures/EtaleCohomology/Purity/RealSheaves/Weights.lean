@@ -85,13 +85,13 @@ variable (ι : PadicAlgCl l →+* ℂ)
 point has `ι`-weight `w`. -/
 def IsPunctuallyPure (w : ℝ) : Prop :=
   ∀ (x : C.finitePoints), ∀ α ∈ W.localEigenvalues l ρ x,
-    frobeniusWeight ι (C.pointNorm x.1) α = w
+    frobeniusWeight ι (C.pointNorm x.val) α = w
 
 /-- `ρ` has weights at most `w` if every local Frobenius eigenvalue at every closed point has
 `ι`-weight at most `w`. -/
 def HasWeightsAtMost (w : ℝ) : Prop :=
   ∀ (x : C.finitePoints), ∀ α ∈ W.localEigenvalues l ρ x,
-    frobeniusWeight ι (C.pointNorm x.1) α ≤ w
+    frobeniusWeight ι (C.pointNorm x.val) α ≤ w
 
 /-- `ρ` is `ι`-real if `ι P_x(ρ, T)` has real coefficients for every closed point `x`;
 equivalently, every complex local eigenvalue multiset is stable under complex conjugation. -/
@@ -103,7 +103,7 @@ def IsReal : Prop :=
 punctually `ι`-pure of weight `rank ρ * γ`. -/
 def HasDetWeight (γ : ℝ) : Prop :=
   ∀ x : C.finitePoints,
-    frobeniusWeight ι (C.pointNorm x.1) (LinearMap.det (ρ (W.frobenius x)))
+    frobeniusWeight ι (C.pointNorm x.val) (LinearMap.det (ρ (W.frobenius x)))
       = Module.finrank (PadicAlgCl l) V * γ
 
 variable {W l ρ}

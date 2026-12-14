@@ -93,27 +93,27 @@ set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.isDefEq.respectTransparency false in
 /-- The composite chart and inclusion ring maps recover the germ of an affine section. -/
 private theorem chart_scalar_germ
-    {Y : Scheme.{u}} (x : Y) (U : Y.affineOpens) (hx : x ∈ U.1) (a : Γ(Y, U.1)) :
-    (inv (U.1.ι.stalkMap ⟨x, hx⟩))
-      (U.2.isoSpec.hom.stalkMap ⟨x, hx⟩
-        (StructureSheaf.toStalk Γ(Y, U.1) (U.2.primeIdealOf ⟨x, hx⟩) a)) =
-      Y.presheaf.germ U.1 x hx a := by
-  apply (ConcreteCategory.bijective_of_isIso (U.1.ι.stalkMap ⟨x, hx⟩)).1
+    {Y : Scheme.{u}} (x : Y) (U : Y.affineOpens) (hx : x ∈ U.val) (a : Γ(Y, U.val)) :
+    (inv (U.val.ι.stalkMap ⟨x, hx⟩))
+      (U.property.isoSpec.hom.stalkMap ⟨x, hx⟩
+        (StructureSheaf.toStalk Γ(Y, U.val) (U.property.primeIdealOf ⟨x, hx⟩) a)) =
+      Y.presheaf.germ U.val x hx a := by
+  apply (ConcreteCategory.bijective_of_isIso (U.val.ι.stalkMap ⟨x, hx⟩)).1
   simp only [IsIso.inv_hom_id_apply]
-  change U.2.isoSpec.hom.stalkMap ⟨x, hx⟩
-      ((Spec Γ(Y, U.1)).presheaf.germ ⊤ _ trivial ((Scheme.ΓSpecIso _).inv a)) = _
+  change U.property.isoSpec.hom.stalkMap ⟨x, hx⟩
+      ((Spec Γ(Y, U.val)).presheaf.germ ⊤ _ trivial ((Scheme.ΓSpecIso _).inv a)) = _
   rw [Scheme.Hom.germ_stalkMap_apply]
-  change U.1.toScheme.presheaf.germ ⊤ ⟨x, hx⟩ trivial
-    (U.2.isoSpec.hom.appTop ((Scheme.ΓSpecIso _).inv a)) = _
-  rw [U.2.isoSpec_hom_appTop, CommRingCat.comp_apply, Iso.inv_hom_id_apply]
-  erw [Scheme.Hom.germ_stalkMap_apply U.1.ι U.1 ⟨x, hx⟩ hx a]
-  have h := U.1.toScheme.presheaf.germ_res_apply
-    (eqToHom U.1.ι_preimage_self : U.1.ι ⁻¹ᵁ U.1 ⟶ ⊤)
-    (⟨x, hx⟩ : U.1.toScheme) hx (U.1.topIso.inv a)
+  change U.val.toScheme.presheaf.germ ⊤ ⟨x, hx⟩ trivial
+    (U.property.isoSpec.hom.appTop ((Scheme.ΓSpecIso _).inv a)) = _
+  rw [U.property.isoSpec_hom_appTop, CommRingCat.comp_apply, Iso.inv_hom_id_apply]
+  erw [Scheme.Hom.germ_stalkMap_apply U.val.ι U.val ⟨x, hx⟩ hx a]
+  have h := U.val.toScheme.presheaf.germ_res_apply
+    (eqToHom U.val.ι_preimage_self : U.val.ι ⁻¹ᵁ U.val ⟶ ⊤)
+    (⟨x, hx⟩ : U.val.toScheme) hx (U.val.topIso.inv a)
   rw [← h]
   congr 1
-  change (U.1.topIso.inv ≫ U.1.toScheme.presheaf.map (eqToHom U.1.ι_preimage_self).op) a =
-    U.1.ι.app U.1 a
+  change (U.val.topIso.inv ≫ U.val.toScheme.presheaf.map (eqToHom U.val.ι_preimage_self).op) a =
+    U.val.ι.app U.val a
   rw [Scheme.Opens.topIso_inv, Scheme.Opens.ι_app_self, Scheme.Opens.toScheme_presheaf_map,
     ← Y.presheaf.map_comp]
   rfl
@@ -122,36 +122,36 @@ set_option backward.isDefEq.respectTransparency false in
 /-- The additive stalk transport, constructed from the chart, model, and open restriction.
 -/
 noncomputable def affineModelStalkAddEquiv
-    {Y : Scheme.{u}} (x : Y) (U : Y.affineOpens) (hx : x ∈ U.1)
-    (F : Y.Modules) (M : ModuleCat.{u} Γ(Y, U.1))
-    (e : (Scheme.Modules.restrictFunctor U.1.ι).obj F ≅
-      (Scheme.Modules.restrictFunctor U.2.isoSpec.hom).obj (tilde M)) :
-    (tilde M).presheaf.stalk (U.2.primeIdealOf ⟨x, hx⟩) ≃+ F.presheaf.stalk x :=
-  (((Scheme.Modules.restrictStalkNatIso U.2.isoSpec.hom ⟨x, hx⟩).app
+    {Y : Scheme.{u}} (x : Y) (U : Y.affineOpens) (hx : x ∈ U.val)
+    (F : Y.Modules) (M : ModuleCat.{u} Γ(Y, U.val))
+    (e : (Scheme.Modules.restrictFunctor U.val.ι).obj F ≅
+      (Scheme.Modules.restrictFunctor U.property.isoSpec.hom).obj (tilde M)) :
+    (tilde M).presheaf.stalk (U.property.primeIdealOf ⟨x, hx⟩) ≃+ F.presheaf.stalk x :=
+  (((Scheme.Modules.restrictStalkNatIso U.property.isoSpec.hom ⟨x, hx⟩).app
       (tilde M)).symm ≪≫
-    (Scheme.Modules.toPresheaf U.1.toScheme ⋙
-      TopCat.Presheaf.stalkFunctor Ab.{u} (⟨x, hx⟩ : U.1.toScheme)).mapIso e.symm ≪≫
-    (Scheme.Modules.restrictStalkNatIso U.1.ι ⟨x, hx⟩).app F).addCommGroupIsoToAddEquiv
+    (Scheme.Modules.toPresheaf U.val.toScheme ⋙
+      TopCat.Presheaf.stalkFunctor Ab.{u} (⟨x, hx⟩ : U.val.toScheme)).mapIso e.symm ≪≫
+    (Scheme.Modules.restrictStalkNatIso U.val.ι ⟨x, hx⟩).app F).addCommGroupIsoToAddEquiv
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.isDefEq.respectTransparency false in
 /-- The explicitly constructed additive transport respects the coordinate-ring action
 (Stacks, Tags 01BH and 01HV). -/
 theorem affineModelStalkAddEquiv_smul
-    {Y : Scheme.{u}} (x : Y) (U : Y.affineOpens) (hx : x ∈ U.1)
-    (F : Y.Modules) (M : ModuleCat.{u} Γ(Y, U.1))
-    (e : (Scheme.Modules.restrictFunctor U.1.ι).obj F ≅
-      (Scheme.Modules.restrictFunctor U.2.isoSpec.hom).obj (tilde M))
-    (a : Γ(Y, U.1)) (m : (tilde M).presheaf.stalk (U.2.primeIdealOf ⟨x, hx⟩)) :
+    {Y : Scheme.{u}} (x : Y) (U : Y.affineOpens) (hx : x ∈ U.val)
+    (F : Y.Modules) (M : ModuleCat.{u} Γ(Y, U.val))
+    (e : (Scheme.Modules.restrictFunctor U.val.ι).obj F ≅
+      (Scheme.Modules.restrictFunctor U.property.isoSpec.hom).obj (tilde M))
+    (a : Γ(Y, U.val)) (m : (tilde M).presheaf.stalk (U.property.primeIdealOf ⟨x, hx⟩)) :
     affineModelStalkAddEquiv x U hx F M e (a • m) =
-      Y.presheaf.germ U.1 x hx a • affineModelStalkAddEquiv x U hx F M e m := by
-  let z : U.1.toScheme := ⟨x, hx⟩
-  let r : (Spec Γ(Y, U.1)).presheaf.stalk (U.2.primeIdealOf z) :=
-    StructureSheaf.toStalk Γ(Y, U.1) (U.2.primeIdealOf z) a
+      Y.presheaf.germ U.val x hx a • affineModelStalkAddEquiv x U hx F M e m := by
+  let z : U.val.toScheme := ⟨x, hx⟩
+  let r : (Spec Γ(Y, U.val)).presheaf.stalk (U.property.primeIdealOf z) :=
+    StructureSheaf.toStalk Γ(Y, U.val) (U.property.primeIdealOf z) a
   have ha : a • m = r • m := rfl
-  change (Scheme.Modules.restrictStalkNatIso U.1.ι z).hom.app F
+  change (Scheme.Modules.restrictStalkNatIso U.val.ι z).hom.app F
       ((e.inv.stalkLinearMap z)
-        ((Scheme.Modules.restrictStalkNatIso U.2.isoSpec.hom z).inv.app (tilde M)
+        ((Scheme.Modules.restrictStalkNatIso U.property.isoSpec.hom z).inv.app (tilde M)
           (a • m))) = _
   rw [ha, restriction_stalk_inv_smul, map_smul, restriction_stalk_smul]
   rw [chart_scalar_germ]

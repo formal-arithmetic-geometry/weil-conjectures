@@ -59,24 +59,24 @@ private theorem tensor_image_mem {X : Scheme.{u}} (J : X.IdealSheafData)
     (B : Under X.sheaf) (V : X.affineOpens) :
     let M : X.Modules := commAlgebraSheafModule X.sheaf B
     let μ : J.toModules ⊗ M ⟶ M := J.toModulesι ▷ M ≫ (λ_ M).hom
-    ∀ t : Γ(J.toModules, V.1) ⊗[Γ(X, V.1)] Γ(M, V.1),
-      (show B.right.obj.obj (op V.1) from μ.app V.1
-        (tensorSectionsMap J.toModules M V.1 t)) ∈
-        Ideal.map (B.hom.hom.app (op V.1)).hom (J.ideal V) := by
+    ∀ t : Γ(J.toModules, V.val) ⊗[Γ(X, V.val)] Γ(M, V.val),
+      (show B.right.obj.obj (op V.val) from μ.app V.val
+        (tensorSectionsMap J.toModules M V.val t)) ∈
+        Ideal.map (B.hom.hom.app (op V.val)).hom (J.ideal V) := by
   dsimp only
   intro t
   let M : X.Modules := commAlgebraSheafModule X.sheaf B
   let μ : J.toModules ⊗ M ⟶ M := J.toModulesι ▷ M ≫ (λ_ M).hom
-  change (show B.right.obj.obj (op V.1) from μ.app V.1
-    (tensorSectionsMap J.toModules M V.1 t)) ∈ _
+  change (show B.right.obj.obj (op V.val) from μ.app V.val
+    (tensorSectionsMap J.toModules M V.val t)) ∈ _
   induction t using TensorProduct.inductionOn with
   | tmul r s =>
     rw [tensorSectionsMap_tmul]
-    change (show B.right.obj.obj (op V.1) from (λ_ M).hom.app V.1
-      ((J.toModulesι ▷ M).app V.1 (tmulSection r s))) ∈ _
+    change (show B.right.obj.obj (op V.val) from (λ_ M).hom.app V.val
+      ((J.toModulesι ▷ M).app V.val (tmulSection r s))) ∈ _
     rw [whiskerRight_app_tmulSection, leftUnitor_hom_app_tmulSection']
-    change (B.hom.hom.app (op V.1)).hom (J.toModulesι.app V.1 r) *
-      (show B.right.obj.obj (op V.1) from s) ∈ _
+    change (B.hom.hom.app (op V.val)).hom (J.toModulesι.app V.val r) *
+      (show B.right.obj.obj (op V.val) from s) ∈ _
     exact Ideal.mul_mem_right _ _
       (Ideal.mem_map_of_mem _ ((J.range_toModulesι_app V).subset ⟨r, rfl⟩))
   | add t₁ t₂ h₁ h₂ =>
@@ -88,10 +88,10 @@ private theorem image_locally_ideal {X : Scheme.{u}} (J : X.IdealSheafData)
     let μ : J.toModules ⊗ M ⟶ M := J.toModulesι ▷ M ≫ (λ_ M).hom
     ∀ (U : X.Opens) (s : Γ(image μ, U)) (x : X), x ∈ U →
       ∃ (W : X.Opens) (hWU : W ≤ U), x ∈ W ∧
-        ∀ (V : X.affineOpens) (hVW : V.1 ≤ W),
-          (show B.right.obj.obj (op V.1) from (image.ι μ).app V.1
+        ∀ (V : X.affineOpens) (hVW : V.val ≤ W),
+          (show B.right.obj.obj (op V.val) from (image.ι μ).app V.val
             ((image μ).presheaf.map (homOfLE (hVW.trans hWU)).op s)) ∈
-            Ideal.map (B.hom.hom.app (op V.1)).hom (J.ideal V) := by
+            Ideal.map (B.hom.hom.app (op V.val)).hom (J.ideal V) := by
   dsimp only
   let M : X.Modules := commAlgebraSheafModule X.sheaf B
   let μ : J.toModules ⊗ M ⟶ M := J.toModulesι ▷ M ≫ (λ_ M).hom
@@ -102,7 +102,7 @@ private theorem image_locally_ideal {X : Scheme.{u}} (J : X.IdealSheafData)
   intro V hV
   let T := Functor.LaxMonoidal.μ (forgetToPresheafOfModules X) J.toModules M
   let rV := (J.toModules.val ⊗ M.val).map (homOfLE hV).op r
-  have hTV : tensorSectionsMap J.toModules M V.1 rV =
+  have hTV : tensorSectionsMap J.toModules M V.val rV =
       (J.toModules ⊗ M).presheaf.map (homOfLE hV).op
         (tensorSectionsMap J.toModules M W r) :=
     PresheafOfModules.naturality_apply T (homOfLE hV).op r
@@ -119,11 +119,11 @@ private theorem image_locally_ideal {X : Scheme.{u}} (J : X.IdealSheafData)
     rw [← ht]
     change μ.app W₀ t = (factorThruImage μ ≫ image.ι μ).app W₀ t
     rw [image.fac]
-  have he : μ.app V.1 (tensorSectionsMap J.toModules M V.1 rV) =
-      (image.ι μ).app V.1
+  have he : μ.app V.val (tensorSectionsMap J.toModules M V.val rV) =
+      (image.ι μ).app V.val
         ((image μ).presheaf.map (homOfLE (hV.trans (h₁.trans h₀))).op s) := by
     rw [hTV, hm, hr, hm, hfac, presheaf_map_map_apply, homOfLE_comp]
-    rw [← hi V.1 W₀ (hV.trans h₁), presheaf_map_map_apply]
+    rw [← hi V.val W₀ (hV.trans h₁), presheaf_map_map_apply]
     rfl
   rw [← he]
   exact tensor_image_mem J B V rV
@@ -201,11 +201,11 @@ theorem tensorGradedKernel_locally_ideal {X Z : Scheme.{u}} (j : Z ⟶ X)
     (U : X.Opens) (a b : A.B.right.obj.obj (op U))
     (ha : A.p.right.hom.app (op U) a = 0)
     (hb : A.p.right.hom.app (op U) b = 0) (x : X) (hx : x ∈ U) :
-    ∃ (V : X.affineOpens) (hVU : V.1 ≤ U), x ∈ V.1 ∧
+    ∃ (V : X.affineOpens) (hVU : V.val ≤ U), x ∈ V.val ∧
       A.B.right.obj.map (homOfLE hVU).op a ∈
-        Ideal.map (A.B.hom.hom.app (op V.1)).hom (j.ker.ideal V) ∧
+        Ideal.map (A.B.hom.hom.app (op V.val)).hom (j.ker.ideal V) ∧
       A.B.right.obj.map (homOfLE hVU).op b ∈
-        Ideal.map (A.B.hom.hom.app (op V.1)).hom (j.ker.ideal V) := by
+        Ideal.map (A.B.hom.hom.app (op V.val)).hom (j.ker.ideal V) := by
   let M : X.Modules := commAlgebraSheafModule X.sheaf A.B
   let N : X.Modules := commAlgebraSheafModule X.sheaf A.C
   let p : M ⟶ N := tensorGradedAlgebraMap A.p

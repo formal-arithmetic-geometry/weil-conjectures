@@ -150,7 +150,7 @@ theorem spectralSpace_directedLimit
     apply QuasiSeparatedSpace.of_isTopologicalBasis (b := fun S : B ↦ (S : Set X))
       (hrange.symm ▸ hbasis)
     intro S T
-    exact hbcompact _ (hinter _ S.2 _ T.2)
+    exact hbcompact _ (hinter _ S.property _ T.property)
   have ht0 : T0Space X :=
     ⟨fun {_ _} hxy ↦ hp_injective (funext fun i ↦ (hxy.map (hp i)).eq)⟩
   have hsober : QuasiSober X := by

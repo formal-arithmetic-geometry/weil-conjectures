@@ -115,15 +115,16 @@ lemma Etale.eq_zero_of_forall_stalkRestrict_eq_zero {Ω : Type u} [Field Ω] [Is
   obtain ⟨V, v, σ, rfl⟩ := (pointSmallEtale y).toPresheafFiber_jointly_surjective
     (P := ((f)_*[ModuleCat.{u + 1} Λ].obj G).obj) a
   let c : Nbhd y := Functor.elementsMk _ V v
-  let σ' : ToType (G.obj.obj (op (f.Etale.obj c.1))) := σ
+  let σ' : ToType (G.obj.obj (op (f.Etale.obj c.obj))) := σ
   -- the germs of `σ` at the points `(u, t)` vanish
   have hσ (t : f.GeometricFiber y) : basePt f c t default ∈ Etale.vanishingSet Λ G σ' := by
     have h : Etale.stalkRestrict (ModuleCat.{u + 1} Λ) f y t G
-        ((pointSmallEtale y).toPresheafFiber c.1 c.2 ((f)_*[ModuleCat.{u + 1} Λ].obj G).obj σ) =
-        (pointSmallEtale t.1).toPresheafFiber _ ((Etale.baseChangeNbhd f y t).obj c).2 G.obj σ' :=
+        ((pointSmallEtale y).toPresheafFiber c.obj c.val ((f)_*[ModuleCat.{u + 1} Λ].obj G).obj σ) =
+        (pointSmallEtale t.val).toPresheafFiber _ ((Etale.baseChangeNbhd f y t).obj c).val G.obj
+            σ' :=
       ConcreteCategory.congr_hom
         (Etale.toPresheafFiber_stalkRestrict (ModuleCat.{u + 1} Λ) f y t G c) σ
-    exact (Etale.toPresheafFiber_eq_zero_iff_mem_vanishingSet Λ G σ' t.1 _).1 (h ▸ ha t)
+    exact (Etale.toPresheafFiber_eq_zero_iff_mem_vanishingSet Λ G σ' t.val _).1 (h ▸ ha t)
   -- so `σ` vanishes over a smaller pointed étale neighbourhood of `y`
   obtain ⟨c', g, hg⟩ := exists_hom_preimage_eq_bot_of_isIntegralHom f c
     (Etale.vanishingSet Λ G σ')ᶜ (Etale.isOpen_vanishingSet Λ G σ').isClosed_compl
@@ -150,11 +151,11 @@ lemma Etale.eq_zero_of_forall_stalkRestrict_eq_zero {Ω : Type u} [Field Ω] [Is
     change G.obj.map p.op (G.obj.map (f.Etale.map g.val).op σ') = G.obj.map p.op 0
     rw [map_zero, ← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp]
     exact hp
-  have h₂ := (pointSmallEtale y).toPresheafFiber_w_apply g.val c'.2
+  have h₂ := (pointSmallEtale y).toPresheafFiber_w_apply g.val c'.val
     ((f)_*[ModuleCat.{u + 1} Λ].obj G).obj σ
   rw [Functor.Elements.Hom.val, g.map_val] at h₂
   rw [← h₂]
-  change (pointSmallEtale y).toPresheafFiber c'.1 c'.2 ((f)_*[ModuleCat.{u + 1} Λ].obj G).obj
+  change (pointSmallEtale y).toPresheafFiber c'.obj c'.val ((f)_*[ModuleCat.{u + 1} Λ].obj G).obj
     (G.obj.map (f.Etale.map g.val).op σ') = 0
   rw [hzero, map_zero]
 

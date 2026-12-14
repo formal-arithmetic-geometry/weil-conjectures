@@ -65,7 +65,7 @@ private theorem mem_primaryComponent_iff_localizations_zero
       rintro _ ⟨i, rfl⟩
       obtain ⟨a, ha⟩ := (IsLocalizedModule.eq_zero_iff (Submonoid.powers (f i))
         (LocalizedModule.mkLinearMap (Submonoid.powers (f i)) P)).mp (hx i)
-      obtain ⟨n, hn⟩ := a.2
+      obtain ⟨n, hn⟩ := a.property
       change ∃ n : ℕ, (f i) ^ n ∈ J
       refine ⟨n, (Submodule.mem_annihilator_span_singleton x _).mpr ?_⟩
       simpa only [← hn, Submonoid.smul_def] using ha
@@ -74,7 +74,7 @@ private theorem mem_primaryComponent_iff_localizations_zero
     apply (Ideal.primaryComponent_mem P I x).mpr
     refine ⟨n, (Submodule.mem_torsionBySet_iff (↑(I ^ n) : Set R) x).mpr ?_⟩
     intro a
-    exact (Submodule.mem_annihilator_span_singleton x (a : R)).mp (hn a.2)
+    exact (Submodule.mem_annihilator_span_singleton x (a : R)).mp (hn a.property)
 
 private theorem formalGlueing_normalize
     {R : Type u} [CommRing R] {M : Type w} [AddCommGroup M] [Module R M]
@@ -107,7 +107,7 @@ private theorem formalGlueing_normalize
       (localizationAway_map_units_of_dvd (M := M) a h ha)
   have hrep (i : Fin t) : ∃ e : ℕ, ∃ m : M, (f i) ^ e • s i = loc (f i) m := by
     obtain ⟨⟨m, a⟩, ha⟩ := IsLocalizedModule.surj (Submonoid.powers (f i)) (loc (f i)) (s i)
-    obtain ⟨e, he⟩ := a.2
+    obtain ⟨e, he⟩ := a.property
     exact ⟨e, m, by simpa only [← he, Submonoid.smul_def] using ha⟩
   choose e x hx using hrep
   let N := Finset.univ.sup e
@@ -134,7 +134,7 @@ private theorem formalGlueing_normalize
       rw [← hm, ← hm, map_smul, map_smul, hs, smul_comm]
     obtain ⟨a, ha⟩ := (IsLocalizedModule.eq_iff_exists (Submonoid.powers (f i * f j))
       (loc (f i * f j))).mp hloc
-    obtain ⟨k, hk⟩ := a.2
+    obtain ⟨k, hk⟩ := a.property
     exact ⟨k, by simpa only [← hk, Submonoid.smul_def] using ha⟩
   have heqP (i : Fin t) : ∃ c : ℕ,
       (f i) ^ c • ((f i) ^ N • y) = (f i) ^ c • η (m i) := by
@@ -144,7 +144,7 @@ private theorem formalGlueing_normalize
         (locP (f i)) η (m i), ← hm, map_smul]
     obtain ⟨a, ha⟩ := (IsLocalizedModule.eq_iff_exists (Submonoid.powers (f i))
       (locP (f i))).mp hloc
-    obtain ⟨c, hc⟩ := a.2
+    obtain ⟨c, hc⟩ := a.property
     exact ⟨c, by simpa only [← hc, Submonoid.smul_def] using ha⟩
   choose k hk using heq
   choose c hc using heqP
@@ -214,7 +214,7 @@ private theorem formalGlueing_powerFamily_descent
     apply (Ideal.primaryComponent_mem Q I ξ).mpr
     refine ⟨e, (Submodule.mem_torsionBySet_iff (↑(I ^ e) : Set R) ξ).mpr ?_⟩
     intro a
-    exact (Submodule.mem_annihilator_span_singleton ξ (a : R)).mp (he a.2)
+    exact (Submodule.mem_annihilator_span_singleton ξ (a : R)).mp (he a.property)
   let E := TensorProduct.piRight R R S (fun _ : Fin t ↦ M)
   have hδ (z : S ⊗[R] M) (i : Fin t) : E (δ.lTensor S z) i = (f i) ^ n • z := by
     induction z using TensorProduct.inductionOn with
@@ -334,7 +334,7 @@ theorem formalGlueingComplexExact {R : Type u} {S : Type v}
       obtain ⟨z, hz⟩ := htors.2 ⟨p.1 - η m, hrem⟩
       have hzη : η (z : M) = p.1 - η m := congrArg Subtype.val hz
       have hzloc : ∀ i, loc (f i) (z : M) = 0 :=
-        (mem_primaryComponent_iff_localizations_zero t f (z : M)).mp z.2
+        (mem_primaryComponent_iff_localizations_zero t f (z : M)).mp z.property
       refine ⟨m + (z : M), ?_⟩
       apply Prod.ext
       · change η (m + (z : M)) = p.1

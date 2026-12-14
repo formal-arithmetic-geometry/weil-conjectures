@@ -108,7 +108,7 @@ theorem exists_quotient_completion_fibre_iso
   let : IsScalarTower R r.ResidueField s.ResidueField :=
     .of_algebraMap_eq' (RingHom.ext (fun x ↦ (σR.commutes x).symm))
   let σA : r.ResidueField ≃ₐ[r.ResidueField] s.ResidueField :=
-    { σ with commutes' := fun _ ↦ rfl }
+    .ofCommutes σ fun _ ↦ rfl
   let e2 : TensorProduct R r.ResidueField Cp ≃ₐ[r.ResidueField]
       TensorProduct R s.ResidueField Cp :=
     Algebra.TensorProduct.congr σA (AlgEquiv.refl : Cp ≃ₐ[R] Cp)

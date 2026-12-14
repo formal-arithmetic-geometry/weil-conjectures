@@ -64,7 +64,7 @@ variable {ρ N}
 lemma apply_out_mk_of_forall_mem {v : E} (hv : ∀ h ∈ N, ρ h v = v) (g : G) :
     ρ (QuotientGroup.mk g : G ⧸ N).out v = ρ g v := by
   obtain ⟨h, hh⟩ := QuotientGroup.mk_out_eq_mul N g
-  rw [hh, map_mul, mul_apply_eq_comp, hv h h.2]
+  rw [hh, map_mul, mul_apply_eq_comp, hv h h.property]
 
 /-- The coset sum of a vector fixed by a normal subgroup is invariant. -/
 lemma cosetSum_mem_invariants [N.Normal] [Finite (G ⧸ N)] {v : E} (hv : ∀ h ∈ N, ρ h v = v) :
@@ -136,7 +136,7 @@ lemma rTensor_invariants_subtype_mem (ρ : Representation A G E) (x : ρ.invaria
     ρ.invariants.subtype.rTensor B x ∈ (ρ.tprod (trivial A G B)).invariants := by
   intro g
   induction x using TensorProduct.inductionOn with
-  | tmul v b => simp [v.2 g]
+  | tmul v b => simp [v.property g]
   | add x y hx hy => rw [map_add, map_add, hx, hy]
 
 /-- The natural map `ρ.invariants ⊗[A] B → (ρ ⊗ trivial)^G`. -/
@@ -268,7 +268,7 @@ lemma discreteAverage_apply_of_mem_invariants (hρ : ρ.IsDiscrete) {v : E}
 lemma discreteAverage_comp_subtype (hρ : ρ.IsDiscrete) :
     discreteAverage hA hρ ∘ₗ ρ.invariants.subtype = LinearMap.id := by
   ext v
-  exact discreteAverage_apply_of_mem_invariants hA hρ v.2
+  exact discreteAverage_apply_of_mem_invariants hA hρ v.property
 
 /-- **Invariants are exact on discrete representations.** Let `G` be a compact group such that
 the index of every open normal subgroup is invertible in `A` (e.g. a pro-`p` group with `p`
@@ -285,7 +285,7 @@ theorem IsDiscrete.map_invariants_eq
     rw [← LinearMap.comp_apply, ← hπ, LinearMap.comp_apply, hv g]
   · obtain ⟨v, rfl⟩ := hsurj w
     obtain ⟨U, hU⟩ := hρ.exists_openNormalSubgroup v
-    refine ⟨discreteAverage hA hρ v, (discreteAverage hA hρ v).2, ?_⟩
+    refine ⟨discreteAverage hA hρ v, (discreteAverage hA hρ v).property, ?_⟩
     rw [discreteAverage_eq hA hρ hU, map_smul, map_cosetSum π hπ, cosetSum_of_mem_invariants hw,
       ← Nat.cast_smul_eq_nsmul A, smul_smul, IsUnit.val_inv_mul, one_smul]
 
@@ -322,7 +322,7 @@ lemma invariantsTensorToInvariants_bijective
   · refine ⟨(discreteAverage hA hρ).rTensor B y, Subtype.ext ?_⟩
     obtain ⟨U, hU⟩ := exists_rTensor_discreteAverage_eq hA hρ (y : E ⊗[A] B)
     rw [invariantsTensorToInvariants, LinearMap.codRestrict_apply, ← LinearMap.rTensor_comp_apply,
-      hU U le_rfl, cosetSum_of_mem_invariants y.2, ← Nat.cast_smul_eq_nsmul A, smul_smul,
+      hU U le_rfl, cosetSum_of_mem_invariants y.property, ← Nat.cast_smul_eq_nsmul A, smul_smul,
       IsUnit.val_inv_mul, one_smul]
 
 /-- **Invariants commute with tensor products.** Let `G` be a compact group such that the index

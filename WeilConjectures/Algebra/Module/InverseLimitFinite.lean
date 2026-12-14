@@ -116,6 +116,6 @@ theorem module_finite_of_finite_quotient (ρ : ∀ m, A →ₗ[ℤ_[p]] E m)
     rw [map_sub, sub_eq_zero]
     exact Set.mem_iInter.1 hc m
   rw [heq]
-  exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span i.2)
+  exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span i.property)
 
 end PadicInt

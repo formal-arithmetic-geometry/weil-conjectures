@@ -186,14 +186,14 @@ lemma mulTensorPowSection_app_eq_zero {L : X.Modules} (s : 𝟙_ X.Modules ⟶ L
 /-- On an affine open `V` on which `ℒ` has a free generator `e`, with `s(1) = f • e`, the
 non-vanishing locus `X_s` of `s` meets `V` in `D(f)`. -/
 lemma basicOpen_coeff_eq {L : X.Modules} [SheafOfModules.IsInvertible.{u, u, u} L]
-    (s : 𝟙_ X.Modules ⟶ L) (V : X.affineOpens) {e : Γ(L, V.1)} (he : IsFreeGenerator e) :
-    X.basicOpen (he.coeff (s.app V.1 (unitSectionsEquiv _ 1))) =
-      V.1 ⊓ (Hom.zeroLocus s).support.compl := by
+    (s : 𝟙_ X.Modules ⟶ L) (V : X.affineOpens) {e : Γ(L, V.val)} (he : IsFreeGenerator e) :
+    X.basicOpen (he.coeff (s.app V.val (unitSectionsEquiv _ 1))) =
+      V.val ⊓ (Hom.zeroLocus s).support.compl := by
   have : SheafOfModules.IsInvertible.{u, u, u} (𝟙_ X.Modules) :=
     SheafOfModules.instIsInvertibleUnit.{u, u, u}
   ext x
-  have key (hx : x ∈ V.1) : x ∈ (Hom.zeroLocus s).support ↔
-      x ∉ X.basicOpen (he.coeff (s.app V.1 (unitSectionsEquiv _ 1))) := by
+  have key (hx : x ∈ V.val) : x ∈ (Hom.zeroLocus s).support ↔
+      x ∉ X.basicOpen (he.coeff (s.app V.val (unitSectionsEquiv _ 1))) := by
     rw [IdealSheafData.mem_support_iff_of_mem hx,
       Hom.ideal_zeroLocus s V (isFreeGenerator_one _) he
         (he.coeff_smul _).symm, zeroLocus_span, mem_zeroLocus_iff]
@@ -201,7 +201,7 @@ lemma basicOpen_coeff_eq {L : X.Modules} [SheafOfModules.IsInvertible.{u, u, u} 
     rfl
   constructor
   · intro hx
-    have hxV : x ∈ V.1 := X.basicOpen_le _ hx
+    have hxV : x ∈ V.val := X.basicOpen_le _ hx
     exact ⟨hxV, fun hs ↦ (key hxV).1 hs hx⟩
   · rintro ⟨hxV, hxs⟩
     by_contra h
@@ -213,12 +213,12 @@ lemma isFreeGenerator_app_one_of_le {L : X.Modules} [SheafOfModules.IsInvertible
     (s : 𝟙_ X.Modules ⟶ L) {U : X.Opens} (hU : U ≤ (Hom.zeroLocus s).support.compl) :
     IsFreeGenerator (s.app U (unitSectionsEquiv U 1)) := by
   let S : Sieve U := {
-    arrows V' _ := ∃ (V : X.affineOpens) (e : Γ(L, V.1)), IsFreeGenerator e ∧ V' ≤ V.1
+    arrows V' _ := ∃ (V : X.affineOpens) (e : Γ(L, V.val)), IsFreeGenerator e ∧ V' ≤ V.val
     downward_closed := fun ⟨V, e, he, h⟩ g ↦ ⟨V, e, he, (leOfHom g).trans h⟩ }
   refine isFreeGenerator_of_mem _ (S := S) (fun x hx ↦ ?_) fun V' i ⟨V, e, he, hV'V⟩ ↦ ?_
   · obtain ⟨V, hxV, hVU, e, he⟩ := exists_isFreeGenerator L hx
-    exact ⟨V.1, homOfLE hVU, ⟨V, e, he, le_rfl⟩, hxV⟩
-  · set c := he.coeff (s.app V.1 (unitSectionsEquiv _ 1))
+    exact ⟨V.val, homOfLE hVU, ⟨V, e, he, le_rfl⟩, hxV⟩
+  · set c := he.coeff (s.app V.val (unitSectionsEquiv _ 1))
     have hV'D : V' ≤ X.basicOpen c := by
       rw [basicOpen_coeff_eq s V he]
       exact le_inf hV'V ((leOfHom i).trans hU)
@@ -231,7 +231,7 @@ lemma isFreeGenerator_app_one_of_le {L : X.Modules} [SheafOfModules.IsInvertible
       exact (X.toRingedSpace.isUnit_res_basicOpen c).map (X.presheaf.map (homOfLE hV'D).op).hom
     rw [← Hom.app_presheaf_map, presheaf_map_unitSectionsEquiv, map_one,
       ← map_one (X.presheaf.map (homOfLE hV'V).op).hom, ← presheaf_map_unitSectionsEquiv,
-      Hom.app_presheaf_map, ← he.coeff_smul (s.app V.1 (unitSectionsEquiv _ 1)), map_smul]
+      Hom.app_presheaf_map, ← he.coeff_smul (s.app V.val (unitSectionsEquiv _ 1)), map_smul]
     obtain ⟨g, hg⟩ := hc
     rw [← hg]
     exact (he.map hV'V).units_smul g
@@ -258,25 +258,25 @@ theorem exists_tensorPowSection_eq_restrict {S : Scheme.{u}} (f : X ⟶ S) [IsSe
     rw [← terminal.comp_from f]
     infer_instance
   generalize hXs : (Hom.zeroLocus s).support.compl = Xs at t ⊢
-  have hcov (x : X) : ∃ V : X.affineOpens, x ∈ V.1 ∧ ∃ e : Γ(L, V.1), IsFreeGenerator e := by
+  have hcov (x : X) : ∃ V : X.affineOpens, x ∈ V.val ∧ ∃ e : Γ(L, V.val), IsFreeGenerator e := by
     obtain ⟨V, hx, -, he⟩ := exists_isFreeGenerator L (x := x) (W := ⊤) trivial
     exact ⟨V, hx, he⟩
   choose V hxV e he using hcov
-  obtain ⟨T, hT⟩ := isCompact_univ.elim_finite_subcover (fun x ↦ ((V x).1 : Set X))
-    (fun x ↦ (V x).1.isOpen) (fun x _ ↦ Set.mem_iUnion.2 ⟨x, hxV x⟩)
+  obtain ⟨T, hT⟩ := isCompact_univ.elim_finite_subcover (fun x ↦ ((V x).val : Set X))
+    (fun x ↦ (V x).val.isOpen) (fun x _ ↦ Set.mem_iUnion.2 ⟨x, hxV x⟩)
   let ι := {x // x ∈ T}
-  let W : ι → X.Opens := fun j ↦ (V j.1).1
-  have hW (j : ι) : IsAffineOpen (W j) := (V j.1).2
+  let W : ι → X.Opens := fun j ↦ (V j.val).val
+  have hW (j : ι) : IsAffineOpen (W j) := (V j.val).property
   have hcover : ⊤ ≤ iSup W := by
     intro x _
     obtain ⟨i, hi, hxi⟩ := Set.mem_iUnion₂.1 (hT (Set.mem_univ x))
     exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨i, hi⟩, hxi⟩
-  let fc : ∀ j : ι, Γ(X, W j) := fun j ↦ (he j.1).coeff (s.app (W j) (unitSectionsEquiv _ 1))
-  have hfc (j : ι) : s.app (W j) (unitSectionsEquiv _ 1) = fc j • e j.1 :=
-    ((he j.1).coeff_smul _).symm
+  let fc : ∀ j : ι, Γ(X, W j) := fun j ↦ (he j.val).coeff (s.app (W j) (unitSectionsEquiv _ 1))
+  have hfc (j : ι) : s.app (W j) (unitSectionsEquiv _ 1) = fc j • e j.val :=
+    ((he j.val).coeff_smul _).symm
   have hD (j : ι) : X.basicOpen (fc j) = W j ⊓ Xs := by
     rw [← hXs]
-    exact basicOpen_coeff_eq s (V j.1) (he j.1)
+    exact basicOpen_coeff_eq s (V j.val) (he j.val)
   have hDle (j : ι) : X.basicOpen (fc j) ≤ Xs := (hD j).le.trans inf_le_right
   -- Step 1: lift `t` on each `D(f_j)` to `W j` after multiplying by a power of `f_j`.
   have hlift (j : ι) := exists_map_eq_pow_smul_of_isAffineOpen F (hW j) (fc j)
@@ -290,7 +290,7 @@ theorem exists_tensorPowSection_eq_restrict {S : Scheme.{u}} (f : X ⟶ S) [IsSe
         F.presheaf.map (homOfLE (hDle j)).op t := by
     rw [map_smul, ht₀, smul_smul, map_pow, ← pow_add, Nat.sub_add_cancel (hna j)]
   choose E hE hE' using fun (j : ι) (m : ℕ) ↦
-    exists_tensorPowSectionOne_eq_pow_smul s (he j.1) (hfc j) m
+    exists_tensorPowSectionOne_eq_pow_smul s (he j.val) (hfc j) m
   let u₁ : ∀ j : ι, Γ(F ⊗ L.tensorPow a, W j) := fun j ↦ tmulSection (t₁ j) (E j a)
   have hu₁ (j : ι) {P : X.Opens} (hP : P ≤ X.basicOpen (fc j)) :
       (F ⊗ L.tensorPow a).presheaf.map (homOfLE (hP.trans (X.basicOpen_le _))).op (u₁ j) =
@@ -338,7 +338,7 @@ theorem exists_tensorPowSection_eq_restrict {S : Scheme.{u}} (f : X ⟶ S) [IsSe
   let v : ∀ j : ι, Γ(F ⊗ L.tensorPow (a + b'), W j) := fun j ↦ ν.app (W j) (u₁ j)
   let 𝓕 : TopCat.Sheaf Ab X :=
     ⟨(F ⊗ L.tensorPow (a + b')).presheaf, (F ⊗ L.tensorPow (a + b')).isSheaf⟩
-  have hcompat : TopCat.Presheaf.IsCompatible 𝓕.1 W v := by
+  have hcompat : TopCat.Presheaf.IsCompatible 𝓕.obj W v := by
     intro j k
     rw [← sub_eq_zero]
     have key : ν.app (W j ⊓ W k)

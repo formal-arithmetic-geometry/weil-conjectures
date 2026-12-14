@@ -83,7 +83,7 @@ set_option backward.defeqAttrib.useBackward true in
 @[simps!]
 def mapCochainComplexMinus : CochainComplex.Minus C ⥤ CochainComplex.Minus D :=
   ObjectProperty.lift _ (CochainComplex.Minus.ι C ⋙ F.mapHomologicalComplex _) (fun K => by
-    obtain ⟨i, hi⟩ := K.2
+    obtain ⟨i, hi⟩ := K.property
     refine ⟨i, ?_⟩
     dsimp [CochainComplex.Minus.ι]
     infer_instance)

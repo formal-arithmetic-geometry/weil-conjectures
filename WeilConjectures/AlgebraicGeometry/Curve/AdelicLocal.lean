@@ -75,8 +75,8 @@ noncomputable def residueFieldLocalSubalgebraEquiv (x : X) :
     letI := ((X ↘ Spec (.of k)).residueFieldAlgebraMap x).toAlgebra
     IsLocalRing.ResidueField (localSubalgebra k X x) ≃ₐ[k] X.residueField x :=
   letI := ((X ↘ Spec (.of k)).residueFieldAlgebraMap x).toAlgebra
-  AlgEquiv.ofRingEquiv
-    (f := (IsLocalRing.ResidueField.mapEquiv (stalkEquivLocalSubalgebra k X x).symm :
+  AlgEquiv.ofCommutes
+    (e := (IsLocalRing.ResidueField.mapEquiv (stalkEquivLocalSubalgebra k X x).symm :
       IsLocalRing.ResidueField (localSubalgebra k X x) ≃+* X.residueField x)) fun c ↦ by
     have h : (stalkEquivLocalSubalgebra k X x).symm (algebraMap k (localSubalgebra k X x) c) =
         X.presheaf.germ ⊤ x trivial (globalSectionsRingHom k (X := X) c) := by

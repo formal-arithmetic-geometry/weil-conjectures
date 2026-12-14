@@ -159,7 +159,7 @@ theorem mem_range_fractionRingMap_of_isSeparable [IsSepClosed k'] (hD : D.HasRes
   obtain ⟨x, rfl⟩ := IsDiscreteValuationRing.mem_range_fractionRingMap_of_isSeparable
     (residueι hD) (injective_residueι hD) hπ (by rw [hX, PowerSeries.order_X])
     (fun c ↦ by
-      obtain ⟨s, hs⟩ := (D.mem_residueSubfield_iff c).1 c.2
+      obtain ⟨s, hs⟩ := (D.mem_residueSubfield_iff c).1 c.property
       refine ⟨s, Subtype.ext ?_⟩
       rw [← hs, ← map_residueι hD s, constantCoeff_map_apply]
       rfl) β hβ

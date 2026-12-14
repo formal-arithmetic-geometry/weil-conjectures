@@ -269,7 +269,7 @@ lemma nonempty_algEquiv_tensorProduct_localGenericRing [IsIntegral X] (V : X.Eta
     rw [← he, Scheme.Hom.comp_appTop]
     rfl
   let : Algebra O (localGenericRing V y) := (stalkToLocalGenericRing V y).hom.toAlgebra
-  exact ⟨AlgEquiv.ofRingEquiv (f := G.commRingCatIsoToRingEquiv) fun o ↦
+  exact ⟨AlgEquiv.ofCommutes (e := G.commRingCatIsoToRingEquiv) fun o ↦
     (congrArg (fun g ↦ g.hom o) hG).symm⟩
 
 omit [IsRegular X] in

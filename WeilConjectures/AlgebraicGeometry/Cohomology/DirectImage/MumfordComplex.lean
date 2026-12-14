@@ -42,9 +42,9 @@ lemma exists_finite_nonempty_affine_cover (Z : Scheme.{u}) [CompactSpace Z] :
   obtain ⟨s, hs, hsU⟩ := (isCompact_iff_finite_and_eq_biUnion_affineOpens
     (U := (⊤ : Z.Opens))).mp (by simpa using isCompact_univ)
   have : Finite s := hs
-  refine ⟨Option s, inferInstance, inferInstance, fun i ↦ i.elim ⊥ fun a ↦ a.1.1, ?_, ?_⟩
+  refine ⟨Option s, inferInstance, inferInstance, fun i ↦ i.elim ⊥ fun a ↦ a.val.val, ?_, ?_⟩
   · rintro (_ | a)
-    exacts [isAffineOpen_bot Z, a.1.2]
+    exacts [isAffineOpen_bot Z, a.val.property]
   · refine le_antisymm le_top ?_
     rw [hsU]
     exact iSup₂_le fun a ha ↦ le_iSup_of_le (some ⟨a, ha⟩) le_rfl

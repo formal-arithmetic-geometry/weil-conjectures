@@ -125,8 +125,8 @@ include hc in
 on all pairs of affine opens `U' ⊆ c₁⁻¹ U` the ideal of `y` is the extension of the ideal
 of `x`. -/
 lemma ker_map_eq_c₁ ⦃U' : c.C.left.AffineZariskiSite⦄ ⦃U : X.left.AffineZariskiSite⦄
-    (hU : U'.1 ≤ c.c₁.left ⁻¹ᵁ U.1) :
-    ((y ≫ c.c₁).left.ker.siteIdeal U).map (c.c₁.left.appLE U.1 U'.1 hU).hom =
+    (hU : U'.val ≤ c.c₁.left ⁻¹ᵁ U.val) :
+    ((y ≫ c.c₁).left.ker.siteIdeal U).map (c.c₁.left.appLE U.val U'.val hU).hom =
       y.left.ker.siteIdeal U' := by
   have : IsClosedImmersion (y ≫ c.c₁).left :=
     isClosedImmersion_of_comp_eq_id X.hom _ (Over.w (y ≫ c.c₁))
@@ -135,7 +135,7 @@ lemma ker_map_eq_c₁ ⦃U' : c.C.left.AffineZariskiSite⦄ ⦃U : X.left.Affine
     rw [← sq.isoPullback_hom_fst, Scheme.Hom.ker_comp_of_isIso,
       IdealSheafData.ker_fst_of_isClosedImmersion]
   rw [hker]
-  exact (IdealSheafData.ideal_comap_appLE _ _ ⟨U.1, U.2⟩ ⟨U'.1, U'.2⟩ hU).symm
+  exact (IdealSheafData.ideal_comap_appLE _ _ ⟨U.val, U.property⟩ ⟨U'.val, U'.property⟩ hU).symm
 
 /-- **The first special leg reflects the zero section**: a point of the special fibre
 `N_y C ⊗ k'` which `γ₁` maps into the zero section of `N_x X ⊗ k'` lies on the zero section of

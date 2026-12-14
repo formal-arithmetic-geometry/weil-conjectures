@@ -64,8 +64,8 @@ noncomputable def snakeInput {S₁ S₂ : ShortComplex C} (h₁ : S₁.ShortExac
   L₁ := S₁
   L₂ := S₂
   L₃ :=
-    { f := cokernel.map v.τ₁ v.τ₂ S₁.f S₂.f v.comm₁₂
-      g := cokernel.map v.τ₂ v.τ₃ S₁.g S₂.g v.comm₂₃
+    { f := cokernel.map v.τ₁ v.τ₂ S₁.f S₂.f v.comm₁₂.symm
+      g := cokernel.map v.τ₂ v.τ₃ S₁.g S₂.g v.comm₂₃.symm
       zero := by ext; simp }
   v₀₁ :=
     { τ₁ := kernel.ι _
@@ -78,10 +78,10 @@ noncomputable def snakeInput {S₁ S₂ : ShortComplex C} (h₁ : S₁.ShortExac
       τ₃ := cokernel.π _ }
   h₀ := by
     apply ShortComplex.isLimitOfIsLimitπ <;>
-      exact (KernelFork.isLimitMapConeEquiv _ _).2 (kernelIsKernel _)
+      exact (KernelFork.isLimitMapConeEquiv _ _).invFun (kernelIsKernel _)
   h₃ := by
     apply ShortComplex.isColimitOfIsColimitπ <;>
-      exact (CokernelCofork.isColimitMapCoconeEquiv _ _).2 (cokernelIsCokernel _)
+      exact (CokernelCofork.isColimitMapCoconeEquiv _ _).invFun (cokernelIsCokernel _)
   epi_L₁_g := h₁.epi_g
   mono_L₂_f := h₂.mono_f
   L₁_exact := h₁.exact
@@ -261,8 +261,8 @@ theorem isLocallyFinitelyPresented_of_epi_of_derivedCompleteIntegers {X : Scheme
   -- the exact sequence `A[ϖ] ⟶ (ker φ)/ϖ ⟶ P/ϖ ⟶ A/ϖ ⟶ 0` of the snake lemma
   let δ : kernel (z.app A) ⟶ cokernel (z.app (kernel φ)) := T.δ
   let f₃ : cokernel (z.app (kernel φ)) ⟶ cokernel (z.app P) :=
-    cokernel.map _ _ (kernel.ι φ) (kernel.ι φ) (z.naturality _).symm
-  let g₃ : cokernel (z.app P) ⟶ cokernel (z.app A) := cokernel.map _ _ φ φ (z.naturality _).symm
+    cokernel.map _ _ (kernel.ι φ) (kernel.ι φ) (z.naturality _)
+  let g₃ : cokernel (z.app P) ⟶ cokernel (z.app A) := cokernel.map _ _ φ φ (z.naturality _)
   have hδ : δ ≫ f₃ = 0 := T.δ_L₃_f
   have h₂' : (ShortComplex.mk δ f₃ hδ).Exact := T.L₂'_exact
   have hfg : f₃ ≫ g₃ = 0 := T.L₃.zero
@@ -296,7 +296,7 @@ theorem isLocallyFinitelyPresented_of_epi_of_derivedCompleteIntegers {X : Scheme
   have hSF := hS.map_of_exact F
   let e : F.obj A ≅ cokernel (p ≫ F.map (kernel.ι φ)) :=
     hSF.gIsCokernel.coconePointUniqueUpToIso (cokernelIsCokernel _) ≪≫
-      (cokernelEpiComp p _).symm
+      (cokernelEpiComp _ p).symm
   exact (fp_cokernel_of_free _ ⟨n, ⟨Iso.refl _⟩⟩ (IsFree.upperStar _ _ hP)).of_iso e.symm
 
 /-- **Derived complete module objects with finitely presented reduction**: a derived complete

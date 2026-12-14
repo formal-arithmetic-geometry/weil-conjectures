@@ -103,8 +103,8 @@ omit [IsFinite f] [IsAlgClosed Ω] in
 /-- The pointed étale neighbourhood `(U ×_Y X, (u, t))` of the geometric point `t` of `X`
 obtained from a pointed étale neighbourhood `(U, u)` of `y`, functorially. -/
 @[simps!]
-def Etale.baseChangeNbhd : Nbhd y ⥤ (pointSmallEtale t.1).fiber.Elements where
-  obj c := Functor.elementsMk _ (f.Etale.obj c.1)
+def Etale.baseChangeNbhd : Nbhd y ⥤ (pointSmallEtale t.val).fiber.Elements where
+  obj c := Functor.elementsMk _ (f.Etale.obj c.obj)
     (CategoryTheory.Over.homMk (basePt f c t) (basePt_snd f c t))
   map g := Functor.Elements.homMk (f.Etale.map g.val)
     (CategoryTheory.Over.OverMorphism.ext (basePt_comp_etale_map_left f g t))
@@ -118,8 +118,8 @@ variable (G : Sheaf X.smallEtaleTopology A)
 `(U ×_Y X, (u, t))` of `t`. -/
 def Etale.stalkRestrict :
     (pointSmallEtale y).sheafFiber.obj ((f)_*[A].obj G) ⟶
-      (pointSmallEtale t.1).sheafFiber.obj G :=
-  colimit.pre ((Functor.Elements.π (pointSmallEtale t.1).fiber).op ⋙ G.obj)
+      (pointSmallEtale t.val).sheafFiber.obj G :=
+  colimit.pre ((Functor.Elements.π (pointSmallEtale t.val).fiber).op ⋙ G.obj)
     (Etale.baseChangeNbhd f y t).op
 
 omit [IsFinite f] [HasSmallSiteSheafify A] in
@@ -127,23 +127,23 @@ omit [IsFinite f] [HasSmallSiteSheafify A] in
 at the pointed étale neighbourhood `(U ×_Y X, (u, t))` of `t`. -/
 @[reassoc (attr := simp)]
 lemma Etale.toPresheafFiber_stalkRestrict (c : Nbhd y) :
-    (pointSmallEtale y).toPresheafFiber c.1 c.2 ((f)_*[A].obj G).obj ≫
+    (pointSmallEtale y).toPresheafFiber c.obj c.val ((f)_*[A].obj G).obj ≫
         Etale.stalkRestrict A f y t G =
-      (pointSmallEtale t.1).toPresheafFiber (f.Etale.obj c.1)
-        ((Etale.baseChangeNbhd f y t).obj c).2 G.obj :=
-  colimit.ι_pre ((Functor.Elements.π (pointSmallEtale t.1).fiber).op ⋙ G.obj)
+      (pointSmallEtale t.val).toPresheafFiber (f.Etale.obj c.obj)
+        ((Etale.baseChangeNbhd f y t).obj c).val G.obj :=
+  colimit.ι_pre ((Functor.Elements.π (pointSmallEtale t.val).fiber).op ⋙ G.obj)
     (Etale.baseChangeNbhd f y t).op (op c)
 
 omit [IsFinite f] [HasSmallSiteSheafify A] in
 /-- `stalkRestrict` is natural in the sheaf. -/
 @[reassoc]
 lemma Etale.stalkRestrict_naturality {G G' : Sheaf X.smallEtaleTopology A} (φ : G ⟶ G') :
-    Etale.stalkRestrict A f y t G ≫ (pointSmallEtale t.1).sheafFiber.map φ =
+    Etale.stalkRestrict A f y t G ≫ (pointSmallEtale t.val).sheafFiber.map φ =
       (pointSmallEtale y).sheafFiber.map ((f)_*[A].map φ) ≫ Etale.stalkRestrict A f y t G' := by
   apply (pointSmallEtale y).presheafFiber_hom_ext
   intro U u
   change (pointSmallEtale y).toPresheafFiber U u _ ≫ Etale.stalkRestrict A f y t G ≫
-      (pointSmallEtale t.1).presheafFiber.map φ.hom =
+      (pointSmallEtale t.val).presheafFiber.map φ.hom =
     (pointSmallEtale y).toPresheafFiber U u _ ≫
       (pointSmallEtale y).presheafFiber.map ((f)_*[A].map φ).hom ≫ Etale.stalkRestrict A f y t G'
   erw [Etale.toPresheafFiber_stalkRestrict_assoc A f y t G (Functor.elementsMk _ U u),
@@ -210,9 +210,9 @@ a geometric point `t` of `X` in the geometric fibre of `f` over `y`. This is
 stalks being identified along `t.2 : t.1 ≫ f = y`. -/
 lemma Etale.stalkRestrict_eq_counit' (G : Sheaf X.smallEtaleTopology A) :
     Etale.stalkRestrict A f y t G =
-      eqToHom (by rw [t.2]) ≫
-        (Etale.upperStarCompSheafFiberIso A f t.1).inv.app ((f)_*[A].obj G) ≫
-          (pointSmallEtale t.1).sheafFiber.map
+      eqToHom (by rw [t.property]) ≫
+        (Etale.upperStarCompSheafFiberIso A f t.val).inv.app ((f)_*[A].obj G) ≫
+          (pointSmallEtale t.val).sheafFiber.map
             ((Etale.upperStarLowerStarAdjunction A f).counit.app G) := by
   obtain ⟨t, rfl⟩ := t
   rw [eqToHom_refl, Category.id_comp]
@@ -234,9 +234,9 @@ def Etale.stalkIsoColimitSections :
 /-- The comparison of the colimit of the sections of `G` over the `t`-th pieces of the split
 neighbourhoods of `y` with the stalk of `G` at `t`. -/
 def Etale.pieceIsoStalk (t : GeometricFiber f y) :
-    colimit (pieceSectionsFunctor f y G t) ≅ (pointSmallEtale t.1).sheafFiber.obj G :=
+    colimit (pieceSectionsFunctor f y G t) ≅ (pointSmallEtale t.val).sheafFiber.obj G :=
   Functor.Final.colimitIso (pieceFunctor t).op
-    ((Functor.Elements.π (pointSmallEtale t.1).fiber).op ⋙ G.obj)
+    ((Functor.Elements.π (pointSmallEtale t.val).fiber).op ⋙ G.obj)
 
 omit [HasSmallSiteSheafify A] in
 set_option backward.isDefEq.respectTransparency.types false in
@@ -258,7 +258,7 @@ lemma Etale.stalkIsoColimitSections_hom_comp_piLift_stalkRestrict :
     Etale.toPresheafFiber_stalkRestrict, piComparison_comp_π_assoc, colim_map, ι_colimMap_assoc,
     ι_colimMap_assoc, sectionsIsoPi_hom, ← NatTrans.comp_app_assoc, Pi.lift_comp_π,
     Etale.pieceIsoStalk, Functor.Final.ι_colimitIso_hom]
-  exact (colimit.w ((Functor.Elements.π (pointSmallEtale t.1).fiber).op ⋙ G.obj)
+  exact (colimit.w ((Functor.Elements.π (pointSmallEtale t.val).fiber).op ⋙ G.obj)
     (Functor.Elements.homMk
       (x := Functor.elementsMk _ (s.unop.pieceObj t) (s.unop.piecePt t))
       (y := (Etale.baseChangeNbhd f y t).obj s.unop.obj) (s.unop.pieceIncl t)
@@ -277,7 +277,7 @@ instance Etale.isIso_piLift_stalkRestrict :
 over `y`, for a single sheaf `G`. -/
 def Etale.stalkIsoPi (G : Sheaf X.smallEtaleTopology A) :
     (pointSmallEtale y).sheafFiber.obj ((f)_*[A].obj G) ≅
-      ∏ᶜ fun t : GeometricFiber f y ↦ (pointSmallEtale t.1).sheafFiber.obj G :=
+      ∏ᶜ fun t : GeometricFiber f y ↦ (pointSmallEtale t.val).sheafFiber.obj G :=
   asIso (Pi.lift fun t ↦ Etale.stalkRestrict A f y t G)
 
 omit [HasSmallSiteSheafify A] in
@@ -291,13 +291,13 @@ stalk of `f_* G` at `y` is the finite product of the stalks of `G` at the geomet
 `X` over `y`, naturally in the sheaf `G`. -/
 def Etale.lowerStarSheafFiberIsoPi :
     (f)_*[A] ⋙ (pointSmallEtale y).sheafFiber ≅
-      ∏ᶜ fun t : GeometricFiber f y ↦ (pointSmallEtale t.1).sheafFiber :=
+      ∏ᶜ fun t : GeometricFiber f y ↦ (pointSmallEtale t.val).sheafFiber :=
   NatIso.ofComponents
     (fun G ↦ Etale.stalkIsoPi A f y G ≪≫
-      (piObjIso (fun t : GeometricFiber f y ↦ (pointSmallEtale t.1).sheafFiber) G).symm)
+      (piObjIso (fun t : GeometricFiber f y ↦ (pointSmallEtale t.val).sheafFiber) G).symm)
     (fun {G G'} φ ↦ by
       rw [← cancel_mono
-        (piObjIso (fun t : GeometricFiber f y ↦ (pointSmallEtale t.1).sheafFiber) G').hom]
+        (piObjIso (fun t : GeometricFiber f y ↦ (pointSmallEtale t.val).sheafFiber) G').hom]
       apply Pi.hom_ext
       intro t
       simp only [Functor.comp_map, Iso.trans_hom, Etale.stalkIsoPi_hom, Iso.symm_hom,

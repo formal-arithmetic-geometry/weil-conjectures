@@ -99,8 +99,8 @@ variable {ℓ : ℕ} [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
 
 /-- Any morphism `f : X ⟶ Y` pulls the zero ideal back into any ideal `J` of `X`. -/
 lemma siteIdeal_bot_map_appLE_le {X Y : Scheme.{u}} (f : X ⟶ Y) (J : X.IdealSheafData)
-    ⦃U' : X.AffineZariskiSite⦄ ⦃U : Y.AffineZariskiSite⦄ (hU : U'.1 ≤ f ⁻¹ᵁ U.1) :
-    ((⊥ : Y.IdealSheafData).siteIdeal U).map (f.appLE U.1 U'.1 hU).hom ≤ J.siteIdeal U' := by
+    ⦃U' : X.AffineZariskiSite⦄ ⦃U : Y.AffineZariskiSite⦄ (hU : U'.val ≤ f ⁻¹ᵁ U.val) :
+    ((⊥ : Y.IdealSheafData).siteIdeal U).map (f.appLE U.val U'.val hU).hom ≤ J.siteIdeal U' := by
   refine Ideal.map_le_iff_le_comap.2 fun x hx ↦ ?_
   obtain rfl : x = 0 := hx
   exact zero_mem _

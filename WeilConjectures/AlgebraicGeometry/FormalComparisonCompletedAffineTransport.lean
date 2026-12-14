@@ -83,15 +83,15 @@ theorem formalComparison_completed_affine_transport
       adj.unit.app (G.obj.obj (op n)) ≫
         (Scheme.Modules.pushforward f).map (β.hom.app (op n)))
     (U : Y.affineOpens)
-    [IsNoetherianRing (AdicCompletion (J.ideal U) Γ(Y, U.1))] :
-    let B := Γ(Y, U.1)
+    [IsNoetherianRing (AdicCompletion (J.ideal U) Γ(Y, U.val))] :
+    let B := Γ(Y, U.val)
     let R := AdicCompletion (J.ideal U) B
     let S := Spec (CommRingCat.of R)
     let I := (J.ideal U).map (algebraMap B R)
     let J₀ := Scheme.IdealSheafData.ofIdealTop
       (I.map (Scheme.ΓSpecIso (CommRingCat.of R)).inv.hom)
     let g : S ⟶ Y := Spec.map (CommRingCat.ofHom (algebraMap B R)) ≫
-      U.2.isoSpec.inv ≫ U.1.ι
+      U.property.isoSpec.inv ≫ U.val.ι
     let Z := pullback f g
     let p : Z ⟶ S := pullback.snd f g
     ∃ (adjR : Scheme.Modules.tensorPullback p ⊣ Scheme.Modules.pushforward p)
@@ -113,31 +113,31 @@ theorem formalComparison_completed_affine_transport
       (∀ n : ℕ, α₀.hom.app (op n) ≫ κ₀.app (op n) =
         adjR.unit.app (G₀.obj.obj (op n)) ≫
           (Scheme.Modules.pushforward p).map (β₀.hom.app (op n))) ∧
-      ∃ eG : limit (G.obj ⋙ SheafOfModules.evaluation Y.ringCatSheaf (op U.1)) ≅
+      ∃ eG : limit (G.obj ⋙ SheafOfModules.evaluation Y.ringCatSheaf (op U.val)) ≅
         (ModuleCat.restrictScalars (algebraMap B R)).obj
           (limit (G₀.obj ⋙ moduleSpecΓFunctor (R := CommRingCat.of R))),
       ∃ eD : limit (((completion Y J).obj
           ⟨(Scheme.Modules.pushforward f).obj F.obj, h⟩).obj ⋙
-            SheafOfModules.evaluation Y.ringCatSheaf (op U.1)) ≅
+            SheafOfModules.evaluation Y.ringCatSheaf (op U.val)) ≅
         (ModuleCat.restrictScalars (algebraMap B R)).obj
           (limit (((completion S J₀).obj
             ⟨(Scheme.Modules.pushforward p).obj F₀.obj, hD⟩).obj ⋙
               moduleSpecΓFunctor (R := CommRingCat.of R))),
         lim.map (Functor.whiskerRight α.hom
-          (SheafOfModules.evaluation Y.ringCatSheaf (op U.1))) ≫ eD.hom =
+          (SheafOfModules.evaluation Y.ringCatSheaf (op U.val))) ≫ eD.hom =
         eG.hom ≫ (ModuleCat.restrictScalars (algebraMap B R)).map
           (lim.map (Functor.whiskerRight α₀.hom
             (moduleSpecΓFunctor (R := CommRingCat.of R)))) := by
   classical
   dsimp only
-  let B := Γ(Y, U.1)
+  let B := Γ(Y, U.val)
   let R := AdicCompletion (J.ideal U) B
   let S := Spec (CommRingCat.of R)
   let I := (J.ideal U).map (algebraMap B R)
   let J₀ := Scheme.IdealSheafData.ofIdealTop
     (I.map (Scheme.ΓSpecIso (CommRingCat.of R)).inv.hom)
   let g : S ⟶ Y := Spec.map (CommRingCat.ofHom (algebraMap B R)) ≫
-    U.2.isoSpec.inv ≫ U.1.ι
+    U.property.isoSpec.inv ≫ U.val.ι
   let p := pullback.snd f g
   let T := Scheme.Modules.tensorPullback g
   let E := moduleSpecΓFunctor (R := CommRingCat.of R)
@@ -162,7 +162,7 @@ theorem formalComparison_completed_affine_transport
       eqToIso.hom] using
       congrArg (fun a ↦ Functor.whiskerRight (Functor.whiskerRight a E) L) hδ
   have hi : Functor.whiskerRight α.hom
-        (SheafOfModules.evaluation Y.ringCatSheaf (op U.1)) ≫ iD.hom =
+        (SheafOfModules.evaluation Y.ringCatSheaf (op U.val)) ≫ iD.hom =
       iG.hom ≫ Functor.whiskerRight (Functor.whiskerRight α₀.hom E) L := by
     apply (cancel_mono (Functor.isoWhiskerRight tD L).hom).1
     simp only [iD, iG, Iso.trans_hom, Iso.symm_hom, Category.assoc,
@@ -172,7 +172,7 @@ theorem formalComparison_completed_affine_transport
     exact he G D α
   have hl := limit_square_restrict (algebraMap B R)
     _ _ (G₀.obj ⋙ E) (D₀.obj ⋙ E)
-    (Functor.whiskerRight α.hom (SheafOfModules.evaluation Y.ringCatSheaf (op U.1)))
+    (Functor.whiskerRight α.hom (SheafOfModules.evaluation Y.ringCatSheaf (op U.val)))
     (Functor.whiskerRight α₀.hom E) iG iD hi
   dsimp only at hl
   obtain ⟨eG, eD, heGD⟩ := hl

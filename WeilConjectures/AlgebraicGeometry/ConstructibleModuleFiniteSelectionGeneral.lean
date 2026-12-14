@@ -36,8 +36,8 @@ private noncomputable def jointMap {Λ : Type (u + 1)} [CommRing Λ]
     {X : Scheme.{u}} (F : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))
     (L : Type w) (G : L → Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))
     (φ : ∀ l : L, F ⟶ G l) (S : Finset L) :
-    F ⟶ ⨁ fun l : S => G l.1 :=
-  biproduct.lift (fun l : S => φ l.1)
+    F ⟶ ⨁ fun l : S => G l.val :=
+  biproduct.lift (fun l : S => φ l.val)
 
 private theorem failure_locus_constructible
     (Λ : Type (u + 1)) [CommRing Λ] [IsNoetherianRing Λ]

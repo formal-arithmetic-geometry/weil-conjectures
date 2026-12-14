@@ -42,14 +42,14 @@ def exteriorKoszulBasis {A : Type w} [CommRing A] (r : ℕ) (f : Fin r → A)
     ModuleCat.of A A ⟶ (exteriorKoszulExtended r f).X q :=
   ModuleCat.ofHom ((LinearMap.id : A →ₗ[A] A).smulRight
     ((Finsupp.basisSingleOne : Module.Basis (Fin r) A (Fin r →₀ A)).exteriorPower
-      (-q).toNat ⟨I.1, by
-        change I.1.card = (-q).toNat
-        have hi : q = -(I.1.card : ℤ) := I.2
+      (-q).toNat ⟨I.val, by
+        change I.val.card = (-q).toNat
+        have hi : q = -(I.val.card : ℤ) := I.property
         omega⟩)) ≫
     ((ExteriorAlgebra.koszulComplex A r f).extendXIso
       ComplexShape.embeddingDownNat (by
         change -(((-q).toNat : ℕ) : ℤ) = q
-        have hi : q = -(I.1.card : ℤ) := I.2
+        have hi : q = -(I.val.card : ℤ) := I.property
         omega)).inv
 
 /-- The coordinate projection dual to an ordered exterior wedge.
@@ -61,13 +61,13 @@ def exteriorKoszulCoordinate {A : Type w} [CommRing A] (r : ℕ) (f : Fin r → 
   ((ExteriorAlgebra.koszulComplex A r f).extendXIso
     ComplexShape.embeddingDownNat (by
       change -(((-q).toNat : ℕ) : ℤ) = q
-      have hi : q = -(I.1.card : ℤ) := I.2
+      have hi : q = -(I.val.card : ℤ) := I.property
       omega)).hom ≫
     ModuleCat.ofHom (((Finsupp.basisSingleOne :
       Module.Basis (Fin r) A (Fin r →₀ A)).exteriorPower (-q).toNat).coord
-        ⟨I.1, by
-          change I.1.card = (-q).toNat
-          have hi : q = -(I.1.card : ℤ) := I.2
+        ⟨I.val, by
+          change I.val.card = (-q).toNat
+          have hi : q = -(I.val.card : ℤ) := I.property
           omega⟩)
 
 /-- The actual matrix coefficient of the exterior contraction differential.
@@ -81,10 +81,10 @@ def exteriorKoszulCoefficient {A : Type w} [CommRing A] (r : ℕ) (f : Fin r →
 
 private def indexEquiv (r k : ℕ) (q : ℤ) (h : -(k : ℤ) = q) :
     Set.powersetCard (Fin r) k ≃ exteriorKoszulIndex r q where
-  toFun I := ⟨I.1, by rw [I.2]; exact h.symm⟩
-  invFun I := ⟨I.1, by
-    change I.1.card = k
-    have hi : q = -(I.1.card : ℤ) := I.2
+  toFun I := ⟨I.val, by rw [I.property]; exact h.symm⟩
+  invFun I := ⟨I.val, by
+    change I.val.card = k
+    have hi : q = -(I.val.card : ℤ) := I.property
     omega⟩
   left_inv _ := rfl
   right_inv _ := rfl

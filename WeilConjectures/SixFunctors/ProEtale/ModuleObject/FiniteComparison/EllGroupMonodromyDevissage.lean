@@ -129,7 +129,7 @@ noncomputable def finiteCoefficientDerivedEquivalenceInverseConstantUnitIso (Y :
               (ModuleCat.of (ULift.{u + 1} T) (ULift.{u + 1} T))))) ≅ 𝟙_ _ :=
   (finiteCoefficientDerivedEquivalence Y T).inverse.mapIso
       (((ν^*(Y)[ModuleCat.{u + 1} (ULift.{u + 1} T)]).mapDerivedCategorySingleFunctor 0).app _ ≪≫
-        (DerivedCategory.singleFunctor _ 0).mapIso (comparisonUpperStarUnitIso _ Y) ≪≫
+        (DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso (comparisonUpperStarUnitIso _ Y) ≪≫
         DerivedCategory.singleFunctorObjUnitIso _) ≪≫
     finiteCoefficientDerivedEquivalenceInverseUnitIso T Y
 

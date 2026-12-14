@@ -49,13 +49,13 @@ theorem diagonal_isRegularImmersionOfPureCodimension
     obtain ⟨U, hxU, r, hr, hreg, hI⟩ :=
       IsRegularImmersion.exists_isWeaklyRegular_generators (c := d) (i := i) (i z)
     let := W.presheaf.algebra_section_stalk ⟨i z, hxU⟩
-    have := U.2.isLocalization_stalk ⟨i z, hxU⟩
-    have : Module.Flat Γ(W, U.1) (W.presheaf.stalk (i z)) :=
-      IsLocalization.flat _ (U.2.primeIdealOf ⟨i z, hxU⟩).asIdeal.primeCompl
-    have hsupp : i z ∈ W.zeroLocus (U := U.1) (i.ker.ideal U) :=
+    have := U.property.isLocalization_stalk ⟨i z, hxU⟩
+    have : Module.Flat Γ(W, U.val) (W.presheaf.stalk (i z)) :=
+      IsLocalization.flat _ (U.property.primeIdealOf ⟨i z, hxU⟩).asIdeal.primeCompl
+    have hsupp : i z ∈ W.zeroLocus (U := U.val) (i.ker.ideal U) :=
       (Scheme.IdealSheafData.mem_support_iff_of_mem hxU).mp
         (i.range_subset_ker_support ⟨z, rfl⟩)
-    refine ⟨r.map (algebraMap Γ(W, U.1) (W.presheaf.stalk (i z))),
+    refine ⟨r.map (algebraMap Γ(W, U.val) (W.presheaf.stalk (i z))),
       by simpa using hr, ?_, ?_⟩
     · refine (IsLocalRing.isRegular_iff_isWeaklyRegular_of_subset_maximalIdeal ?_).mpr
         hreg.of_flat
@@ -65,7 +65,7 @@ theorem diagonal_isRegularImmersionOfPureCodimension
       rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
       exact (W.mem_basicOpen _ _ hxU).not.mp ((W.mem_zeroLocus_iff _ _).mp hsupp s this)
     · rw [← Ideal.map_ofList, hI,
-        show algebraMap Γ(W, U.1) _ = (W.presheaf.germ U (i z) hxU).hom from rfl,
+        show algebraMap Γ(W, U.val) _ = (W.presheaf.germ U (i z) hxU).hom from rfl,
         ← i.ker_stalkMap U z hxU]
   refine ⟨hd, ?_, ?_⟩
   · intro z

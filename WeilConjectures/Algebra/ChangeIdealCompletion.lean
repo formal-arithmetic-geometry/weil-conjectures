@@ -129,6 +129,6 @@ theorem changeIdealCompletionRing
         intro k
         change (θ (x * y)).val k = (θ x * θ y).val k
         rw [hθ, AdicCompletion.val_mul, AdicCompletion.val_mul, hθ, hθ]
-        exact Quotient.inductionOn₂' (x.val (d * k)) (y.val (d * k))
+        exact Quotient.inductionOn₂ (x.val (d * k)) (y.val (d * k))
           (fun _ _ ↦ rfl) }
   exact ⟨e, hθ⟩

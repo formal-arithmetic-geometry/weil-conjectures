@@ -52,18 +52,18 @@ theorem completion_localizedAlgebra_product_surjective
     let J := p.map (algebraMap R B)
     let Q := p.primesOver S
     let D := fun q : Q ↦
-      AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime q.1))
-        (Localization.AtPrime q.1)
-    ∀ (ψ : ∀ q : Q, B →ₐ[S] Localization.AtPrime q.1),
+      AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime q.val))
+        (Localization.AtPrime q.val)
+    ∀ (ψ : ∀ q : Q, B →ₐ[S] Localization.AtPrime q.val),
       (∀ (q : Q) (r : A), ψ q (r ⊗ₜ[R] (1 : S)) =
-        Localization.localRingHom p q.1 (algebraMap R S)
-          (Ideal.LiesOver.over (P := q.1) (p := p)) r) →
+        Localization.localRingHom p q.val (algebraMap R S)
+          (Ideal.LiesOver.over (P := q.val) (p := p)) r) →
       ∀ (g : AdicCompletion J B →+* (∀ q : Q, D q)),
         (∀ (q : Q) (n : ℕ) (x : AdicCompletion J B) (b : B),
           evalₐ J n x = Ideal.Quotient.mk (J ^ n) b →
-          evalₐ (IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) n (g x q) =
+          evalₐ (IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) n (g x q) =
             Ideal.Quotient.mk
-              ((IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) ^ n) (ψ q b)) →
+              ((IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) ^ n) (ψ q b)) →
         Function.Surjective g := by
   classical
   dsimp
@@ -73,7 +73,7 @@ theorem completion_localizedAlgebra_product_surjective
   let := Algebra.TensorProduct.rightAlgebra (R := R) (A := A) (B := S)
   let J := p.map (algebraMap R B)
   let Q := p.primesOver S
-  let C := fun q : Q ↦ Localization.AtPrime q.1
+  let C := fun q : Q ↦ Localization.AtPrime q.val
   let M := fun q : Q ↦ IsLocalRing.maximalIdeal (C q)
   let K := fun q : Q ↦ J.map (ψ q).toRingHom
   obtain ⟨hcofinal, hbij⟩ := completion_localizedAlgebra_finite_quotients R S p ψ hψ

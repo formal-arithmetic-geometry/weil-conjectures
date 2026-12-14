@@ -69,13 +69,13 @@ lemma exists_comp_eq_of_finite_of_finite {C : Type*} [Category* C] [IsCofiltered
   have hK₁ : K₁ ∈ O := Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
   have hk₁ (j : κ) : k₁ j ∈ O := Finset.mem_insert_of_mem
     (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (Finset.mem_univ _)))
-  let H : Finset (Σ' (X Y : C) (_ : X ∈ O) (_ : Y ∈ O), X ⟶ Y) :=
-    Finset.univ.image (fun i ↦ ⟨K₁, k, hK₁, hk, g i⟩) ∪
-      Finset.univ.image (fun j ↦ ⟨k₁ j, k, hk₁ j, hk, f₁ j⟩)
+  let H : Finset (Σ' (X Y : C) (_ : X ∈ O) (_ : Y ∈ O), Y ⟶ X) :=
+    Finset.univ.image (fun i ↦ ⟨k, K₁, hk, hK₁, g i⟩) ∪
+      Finset.univ.image (fun j ↦ ⟨k, k₁ j, hk, hk₁ j, f₁ j⟩)
   obtain ⟨S, T, hT⟩ := IsCofiltered.inf_exists O H
   exact ⟨S, T hk, T hK₁, fun j ↦ T (hk₁ j),
-    fun i ↦ hT hK₁ hk (Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ _))),
-    fun j ↦ hT (hk₁ j) hk
+    fun i ↦ hT hk hK₁ (Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ _))),
+    fun j ↦ hT hk (hk₁ j)
       (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ _)))⟩
 
 end CategoryTheory.IsCofiltered

@@ -101,7 +101,7 @@ theorem localized_differentials_equiv
   have hwz : Function.Exact w z := KaehlerDifferential.exact_mapBaseChange_map R S T
   have hz : Function.Surjective z := KaehlerDifferential.map_surjective R S T
   obtain ⟨s, hs⟩ := z.exists_rightInverse_of_surjective (LinearMap.range_eq_top.mpr hz)
-  let q := (hwz.splitSurjectiveEquiv hw ⟨s, hs⟩).1
+  let q := (hwz.splitSurjectiveEquiv hw ⟨s, hs⟩).val
   let q' := q.trans ((LinearEquiv.refl T _).prodCongr eRel)
   exact ⟨q'.trans ((LinearEquiv.prodComm T _ _).trans
     (TensorProduct.prodRight S T T N (KaehlerDifferential R S)).symm)⟩

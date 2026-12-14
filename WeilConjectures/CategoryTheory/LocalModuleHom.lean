@@ -37,7 +37,7 @@ abbrev localHom : Cᵒᵖ ⥤ Type u := (localHomSubfunctor M N).toFunctor
 /-- The concrete local morphisms are exactly morphisms on the ringed slice. -/
 def localHomEquiv (U : Cᵒᵖ) :
     (localHom M N).obj U ≃ (M.over U.unop ⟶ N.over U.unop) where
-  toFun a := ⟨PresheafOfModules.homMk a.1 (fun V r x ↦ a.2 V.unop r x)⟩
+  toFun a := ⟨PresheafOfModules.homMk a.val (fun V r x ↦ a.property V.unop r x)⟩
   invFun a := ⟨(PresheafOfModules.toPresheaf _).map a.val,
     fun V r x ↦ (a.val.app (op V)).hom.map_smul r x⟩
   left_inv a := by apply Subtype.ext; apply NatTrans.ext; funext V; ext x; rfl

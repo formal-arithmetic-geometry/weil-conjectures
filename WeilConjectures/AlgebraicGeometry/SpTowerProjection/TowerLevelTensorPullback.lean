@@ -140,7 +140,7 @@ def levelTensorPullbackIso (b : Base l E) {X Y : Scheme.{u}} {f : X ⟶ Y}
     (g.generic.inverseImage n).modules (g.generic.levelPush n) (g.generic.levelAdjunction n)
     g.generic.tensorPullback (g.generic.levelTensorPullback n) (g.generic.pullEvaluation n)
     (g.generic.tensorPullback_evaluation n) g.coefficients g.transitions g.target g.pull_eq
-    (g.pullEvaluation_eq n) g.tensorPullback_eq (g.levelAdjunction_eq n)).1
+    (g.pullEvaluation_eq n) g.tensorPullback_eq (g.levelAdjunction_eq n)).val
 
 /-- The comparison `levelTensorPullbackIso` agrees with `levelPullTensor` on levels of towers. -/
 theorem levelTensorPullbackIso_hom_app (b : Base l E) {X Y : Scheme.{u}} {f : X ⟶ Y}
@@ -152,6 +152,6 @@ theorem levelTensorPullbackIso_hom_app (b : Base l E) {X Y : Scheme.{u}} {f : X 
     (g.generic.inverseImage n).modules (g.generic.levelPush n) (g.generic.levelAdjunction n)
     g.generic.tensorPullback (g.generic.levelTensorPullback n) (g.generic.pullEvaluation n)
     (g.generic.tensorPullback_evaluation n) g.coefficients g.transitions g.target g.pull_eq
-    (g.pullEvaluation_eq n) g.tensorPullback_eq (g.levelAdjunction_eq n)).2 N₀ B
+    (g.pullEvaluation_eq n) g.tensorPullback_eq (g.levelAdjunction_eq n)).property N₀ B
 
 end AlgebraicGeometry.ProEtale.SpTowerProjection

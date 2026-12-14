@@ -39,7 +39,7 @@ private theorem sheafification_unit_locally_injective
       GrothendieckTopology.Plus.eq_mk_iff_exists] at h
     obtain ⟨W, h₁, h₂, eq⟩ := h
     exact J.superset_covering
-      (fun Y f hf ↦ congr_fun (congr_arg Subtype.val eq) ⟨Y, f, hf⟩) W.2
+      (fun Y f hf ↦ congr_fun (congr_arg Subtype.val eq) ⟨Y, f, hf⟩) W.property
   let := hplus P
   let := hplus (J.plusObj P)
   have : Presheaf.IsLocallyInjective J (J.toSheafify P) := by

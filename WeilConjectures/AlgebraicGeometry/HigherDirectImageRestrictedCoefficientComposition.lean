@@ -56,7 +56,7 @@ theorem higherDirectImageRestrictedCoefficient_comp
   rw [reassoc_of% hn]
   have key := upperStarComp_hom_app_map_upperStarComp_inv_app
     (ModuleCat.{u + 1} Λ) f.left g.left C.hom (f ≫ g).left B.hom A.hom
-    (Over.comp_left _ _ _ f g) (Over.w g).symm (Over.w (f ≫ g)).symm G
+    (Over.comp_left f g) (Over.w g).symm (Over.w (f ≫ g)).symm G
   have hu :
       ((f.left)^*[ModuleCat.{u + 1} Λ]).map
           ((upperStarComp (ModuleCat.{u + 1} Λ) g.left C.hom B.hom
@@ -64,12 +64,12 @@ theorem higherDirectImageRestrictedCoefficient_comp
         (upperStarComp (ModuleCat.{u + 1} Λ) f.left B.hom A.hom
           (Over.w f).symm).inv.app G =
       (upperStarComp (ModuleCat.{u + 1} Λ) f.left g.left (f ≫ g).left
-          (Over.comp_left _ _ _ f g)).inv.app
+          (Over.comp_left f g)).inv.app
             (((C.hom)^*[ModuleCat.{u + 1} Λ]).obj G) ≫
         (upperStarComp (ModuleCat.{u + 1} Λ) (f ≫ g).left C.hom A.hom
           (Over.w (f ≫ g)).symm).inv.app G := by
     apply (cancel_epi ((upperStarComp (ModuleCat.{u + 1} Λ)
-      f.left g.left (f ≫ g).left (Over.comp_left _ _ _ f g)).hom.app
+      f.left g.left (f ≫ g).left (Over.comp_left f g)).hom.app
         (((C.hom)^*[ModuleCat.{u + 1} Λ]).obj G))).mp
     simp only [← Category.assoc, Iso.hom_inv_id_app, Category.id_comp]
     rw [key]

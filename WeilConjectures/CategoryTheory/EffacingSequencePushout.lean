@@ -52,9 +52,9 @@ theorem effacingSequence_pushout
   let p : S ⟶ ShortComplex.cokernelSequence w :=
     { τ₁ := 𝟙 S.X₁
       τ₂ := pushout.inl S.f u
-      τ₃ := d.1
+      τ₃ := d.val
       comm₁₂ := by dsimp [w]; simp
-      comm₂₃ := d.2.symm }
+      comm₂₃ := d.property.symm }
   exact ⟨_, w, hw, hzero, p, rfl⟩
 
 end CategoryTheory

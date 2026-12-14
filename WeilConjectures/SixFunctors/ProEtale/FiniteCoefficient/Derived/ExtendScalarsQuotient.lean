@@ -132,9 +132,11 @@ lemma nonempty_iso_derivedRestrictScalars_derivedExtendScalars
       ((HomotopyCategory.quotient _ _).obj P')).app
       ((HomotopyCategory.quotient _ _).obj S))).symm
   let i10 := tensorIso e ((_root_.DerivedCategory.quotientCompQhIso _).app S ≪≫
+      eqToIso (Functor.comp_obj (CochainComplex.singleFunctor _ 0)
+        _root_.DerivedCategory.Q c).symm ≪≫
       ((_root_.DerivedCategory.singleFunctorIsoCompQ _ 0).app c).symm)
-  exact ⟨i1 ≪≫ i2 ≪≫ i3 ≪≫ i4 ≪≫ _root_.DerivedCategory.Q.mapIso (i5 ≪≫ i6) ≪≫ i7 ≪≫ i8 ≪≫
-    i9 ≪≫ i10⟩
+  exact ⟨i1 ≪≫ i2 ≪≫ i3 ≪≫ i4 ≪≫ eqToIso (Functor.comp_obj _ _ _) ≪≫
+    _root_.DerivedCategory.Q.mapIso (i5 ≪≫ i6) ≪≫ i7 ≪≫ i8 ≪≫ i9 ≪≫ i10⟩
 
 end ProEtale
 

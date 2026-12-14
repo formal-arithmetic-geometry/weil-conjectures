@@ -59,15 +59,15 @@ theorem exists_selfTor_nonpositive_flat_sections
       (curriedTensor (SheafOfModules.{u} (moduleRings Y.toRingedSpace)))).homology
         (-(n : ℤ))
     ∃ c : ∀ U : Y.affineOpens,
-        ((((tensorRight (ModuleCat.of (Γ(Y, U.1) : Type u)
-          ((Γ(Y, U.1) : Type u) ⧸ i.ker.ideal U))).mapHomologicalComplex (.down ℕ)).obj
-            (projectiveResolution (ModuleCat.of (Γ(Y, U.1) : Type u)
-              ((Γ(Y, U.1) : Type u) ⧸ i.ker.ideal U))).complex).homology n) ≃ₗ[Γ(Y, U.1)]
-              Q.val.obj (op U.1),
-      ∀ (V U : Y.affineOpens) (h : V.1 ≤ U.1)
-        (_hbasic : ∃ f : Γ(Y, U.1), Y.basicOpen f = V.1),
-          let A := (Γ(Y, U.1) : Type u)
-          let C := (Γ(Y, V.1) : Type u)
+        ((((tensorRight (ModuleCat.of (Γ(Y, U.val) : Type u)
+          ((Γ(Y, U.val) : Type u) ⧸ i.ker.ideal U))).mapHomologicalComplex (.down ℕ)).obj
+            (projectiveResolution (ModuleCat.of (Γ(Y, U.val) : Type u)
+              ((Γ(Y, U.val) : Type u) ⧸ i.ker.ideal U))).complex).homology n) ≃ₗ[Γ(Y, U.val)]
+              Q.val.obj (op U.val),
+      ∀ (V U : Y.affineOpens) (h : V.val ≤ U.val)
+        (_hbasic : ∃ f : Γ(Y, U.val), Y.basicOpen f = V.val),
+          let A := (Γ(Y, U.val) : Type u)
+          let C := (Γ(Y, V.val) : Type u)
           let I := i.ker.ideal U
           let J := i.ker.ideal V
           let φ := (Y.presheaf.map (homOfLE h).op).hom

@@ -268,7 +268,7 @@ point: `ι(ι_x(ā)) ≡ a mod Q` for `a ∈ Γ(C, W)`, where `ι : k̄ ↪ Ω` 
 invariants `B_Q^{I_Q}` give a strictly henselian neighbourhood of the boundary point for the
 inertia group of `Q` and `σ_F`. -/
 theorem nonempty_boundaryNeighbourhood_of_compatible {z : C} (hz : z ∉ Set.range j.base)
-    (c : BoundaryChart (C ↘ Spec (.of K)) j z) (x : C.finitePoints) (hx : x.1 = z)
+    (c : BoundaryChart (C ↘ Spec (.of K)) j z) (x : C.finitePoints) (hx : x.val = z)
     (Q : Ideal (integralClosure Γ(C, c.W) Ω)) [Q.IsMaximal] [Q.LiesOver c.ideal]
     (hQ : ∀ a : Γ(C, c.W), ∃ b ∈ Q, (b : Ω) =
       genericEmb (U ↘ Spec (.of K)) j ((C ↘ Spec (.of K)).geometricFiberPointEmb x
@@ -278,12 +278,12 @@ theorem nonempty_boundaryNeighbourhood_of_compatible {z : C} (hz : z ∉ Set.ran
     (hσFk : ∀ y, σF (genericEmb (U ↘ Spec (.of K)) j y) = genericEmb (U ↘ Spec (.of K)) j
       (letI := Fintype.ofFinite K
        (FiniteField.geometricFrobeniusAlgEquivOfAlgebraic K (AlgebraicClosure K) ^
-        (C ↘ Spec (.of K)).degreeOver x.1) y)) :
+        (C ↘ Spec (.of K)).degreeOver x.val) y)) :
     Nonempty (BoundaryNeighbourhood (K := K) j (Q.inertia Gal(Ω/C.functionField)) σF x) := by
   subst hx
   let _ := Fintype.ofFinite K
   have hW := c.isAffineOpen
-  have hxW : x.1 ∈ c.W := c.mem
+  have hxW : x.val ∈ c.W := c.mem
   have : IsDedekindDomain Γ(C, c.W) := isDedekindDomain_of_isAffineOpen (C ↘ Spec (.of K)) hW
   have := isStrictlyHenselianLocalRing_inertiaInvariants_of_isAffineOpen hW Q
   -- the embedding of `k̄` and the residue map
@@ -347,7 +347,7 @@ theorem nonempty_boundaryNeighbourhood_of_compatible {z : C} (hz : z ∉ Set.ran
   have hmem (σ : Gal(Ω/C.functionField)) : σ ∈ Q.inertia Gal(Ω/C.functionField) ↔
       ∀ b : IntermediateField.fixedField (Q.inertia Gal(Ω/C.functionField)),
         σ (algebraMap _ Ω b) = algebraMap _ Ω b := by
-    refine ⟨fun hσ b ↦ (IntermediateField.mem_fixedField_iff _ _).1 b.2 σ hσ, fun hσ ↦ ?_⟩
+    refine ⟨fun hσ b ↦ (IntermediateField.mem_fixedField_iff _ _).1 b.property σ hσ, fun hσ ↦ ?_⟩
     rw [← Ideal.fixingSubgroup_fixedField_inertia Q (K := C.functionField)]
     exact (IntermediateField.mem_fixingSubgroup_iff _ σ).2 fun y hy ↦ hσ ⟨y, hy⟩
   -- the Frobenius lift
@@ -368,7 +368,7 @@ theorem nonempty_boundaryNeighbourhood_of_compatible {z : C} (hz : z ∉ Set.ran
     α := α
     hα := hα
     hcα := (congrArg ((specGeometricFrobenius K ^
-      (C ↘ Spec (.of K)).degreeOver x.1).asIso.hom ≫ ·) htl).trans
+      (C ↘ Spec (.of K)).degreeOver x.val).asIso.hom ≫ ·) htl).trans
         (hcα.trans (congrArg (· ≫ α) htl.symm))
     hεα := (congrArg (Spec.map (CommRingCat.ofHom (σF : Ω →+* Ω)) ≫ ·) hfst).trans
       (hεα.trans (congrArg (· ≫ α) hfst.symm)) }⟩

@@ -68,7 +68,7 @@ theorem hasGradedPieces_exteriorPower [FiniteDimensional k V] (P : Subrepresenta
     fun a b hab ↦ P.exteriorPowerFiltration_anti r (by have : (a : ℕ) ≤ b := hab; omega),
     by simp [P.exteriorPowerFiltration_eq_bot r (Nat.lt_succ_self r)],
     by simp [exteriorPowerFiltration_zero], fun i ↦ ⟨?_⟩⟩
-  have hi := i.2
+  have hi := i.isLt
   have h1 : P.exteriorPowerFiltration r (r + 1 - (i.succ : ℕ)) =
       P.exteriorPowerFiltration r (r - i) := by
     congr 1
@@ -121,16 +121,16 @@ sum `r - j`. -/
 def sigmaSnocEquiv (t r : ℕ) :
     (Σ j : Fin (r + 1), {n : Fin t → ℕ // ∑ i, n i = r - j}) ≃
       {n : Fin (t + 1) → ℕ // ∑ i, n i = r} where
-  toFun x := ⟨Fin.snoc (α := fun _ ↦ ℕ) x.2.1 (x.1 : ℕ), by
+  toFun x := ⟨Fin.snoc (α := fun _ ↦ ℕ) x.2.val (x.1 : ℕ), by
     rw [Fin.sum_univ_castSucc]
-    simp only [Fin.snoc_castSucc, Fin.snoc_last, x.2.2]
-    have := x.1.2
+    simp only [Fin.snoc_castSucc, Fin.snoc_last, x.2.property]
+    have := x.1.isLt
     omega⟩
-  invFun n := ⟨⟨n.1 (Fin.last t), by
-      have := n.2
+  invFun n := ⟨⟨n.val (Fin.last t), by
+      have := n.property
       rw [Fin.sum_univ_castSucc] at this
-      omega⟩, ⟨Fin.init n.1, by
-      have := n.2
+      omega⟩, ⟨Fin.init n.val, by
+      have := n.property
       rw [Fin.sum_univ_castSucc] at this
       simp only [Fin.init]
       omega⟩⟩
@@ -149,7 +149,7 @@ theorem hasGradedPieces_exteriorPower_of_monotone (t : ℕ) : ∀ {V : Type v} [
     (F : Fin (t + 1) → Subrepresentation ρ) (_ : Monotone F) (_ : F 0 = ⊥)
     (_ : F (Fin.last t) = ⊤) (r : ℕ),
     HasGradedPieces (ρ.exteriorPower r) fun n : {n : Fin t → ℕ // ∑ i, n i = r} ↦
-      EquivTo (piTprodExteriorPower (fun i ↦ (F i.succ).subquotient (F i.castSucc)) n.1)
+      EquivTo (piTprodExteriorPower (fun i ↦ (F i.succ).subquotient (F i.castSucc)) n.val)
 := by
   induction t with
   | zero =>
@@ -167,12 +167,12 @@ theorem hasGradedPieces_exteriorPower_of_monotone (t : ℕ) : ∀ {V : Type v} [
       exact ((HasGradedPieces.single (isInvariant_equivTo _) ⟨exteriorPowerZeroEquiv ρ⟩).reindex
         (Equiv.ofUnique Unit {n : Fin 0 → ℕ // ∑ i, n i = 0})).mono
           fun n {_} {_} {_} τ ⟨f⟩ ↦ ⟨f.trans (piTprodIsEmptyEquiv
-            (fun i : Fin 0 ↦ ((F i.succ).subquotient (F i.castSucc)).exteriorPower (n.1 i))).symm⟩
+            (fun i : Fin 0 ↦ ((F i.succ).subquotient (F i.castSucc)).exteriorPower (n.val i))).symm⟩
     · have : Subsingleton (⋀[k]^(r + 1) V) := by
         rw [← Module.finrank_zero_iff (R := k), exteriorPower.finrank_eq,
           Module.finrank_zero_of_subsingleton, Nat.choose_zero_succ]
       have : IsEmpty {n : Fin 0 → ℕ // ∑ i, n i = r + 1} :=
-        ⟨fun n ↦ by simpa using n.2⟩
+        ⟨fun n ↦ by simpa using n.property⟩
       exact (HasGradedPieces.of_subsingleton (ρ := ρ.exteriorPower (r + 1))
         (P := fun _ : PEmpty.{1} ↦ EquivTo (trivial k W k))).reindex
           (Equiv.equivOfIsEmpty _ _) |>.mono
@@ -211,14 +211,14 @@ theorem hasGradedPieces_exteriorPower_of_monotone (t : ℕ) : ∀ {V : Type v} [
       (R := fun (j : Fin (r + 1)) (n' : {n' : Fin t → ℕ // ∑ i, n' i = r - j}) ↦
         EquivTo (piTprodExteriorPower
           (fun i : Fin (t + 1) ↦ (F i.succ).subquotient (F i.castSucc))
-          (Fin.snoc (α := fun _ ↦ ℕ) n'.1 (j : ℕ))))
+          (Fin.snoc (α := fun _ ↦ ℕ) n'.val (j : ℕ))))
       (fun _ _ ↦ isInvariant_equivTo _) fun j {_} {_} {_} τ hτ ↦
         (((ih A.toRepresentation F' hF' h0' hl' (r - j)).tprod_right
           (A.quotient.exteriorPower j)).of_equiv (fun _ ↦ isInvariant_equivTo _) hτ.equiv.symm).mono
-          fun n' {_} {_} {_} τ' hg ↦ hg.trans (eP j n'.1).symm
+          fun n' {_} {_} {_} τ' hg ↦ hg.trans (eP j n'.val).symm
     exact (h2.reindex (sigmaSnocEquiv t r)).mono fun n {_} {_} {_} τ hτ ↦ hτ.trans
       (Equiv.piTprodExteriorPowerCongr (fun _ ↦ .refl _)
-        (congrFun (Fin.snoc_init_self (α := fun _ ↦ ℕ) n.1)))
+        (congrFun (Fin.snoc_init_self (α := fun _ ↦ ℕ) n.val)))
 
 /-- The piece `⨂ᵢ ⋀^{nᵢ} Xᵢ` is nonzero exactly when `nᵢ ≤ dim Xᵢ` for every `i`. -/
 theorem nontrivial_piTensorProduct_exteriorPower_iff {ι : Type*} [Finite ι] {X : ι → Type*}
@@ -245,7 +245,7 @@ graded pieces, in a suitable order, are the representations `⨂ᵢ ⋀^{nᵢ} A
 `nᵢ ≤ dim A_i`. -/
 theorem hasGradedPieces_exteriorPower (s : ρ.CompositionSeries) (r : ℕ) :
     HasGradedPieces (ρ.exteriorPower r) fun n : {n : Fin s.length → ℕ // ∑ i, n i = r} ↦
-      EquivTo (piTprodExteriorPower (fun i ↦ s.factor i) n.1) :=
+      EquivTo (piTprodExteriorPower (fun i ↦ s.factor i) n.val) :=
   hasGradedPieces_exteriorPower_of_monotone s.length ρ s.series
     (Fin.monotone_iff_le_succ.2 fun i ↦ (s.covBy i).le) s.head_eq s.last_eq r
 

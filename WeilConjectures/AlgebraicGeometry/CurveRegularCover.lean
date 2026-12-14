@@ -61,12 +61,12 @@ theorem exists_isFinite_isRegular_cover {k : Type u} [Field k] {C : Scheme.{u}}
   let ι := {Z : Set C // Z ∈ irreducibleComponents C}
   have : Finite ι := (finite_irreducibleComponents_of_isNoetherian (X := C)).to_subtype
   let I (i : ι) := Scheme.IdealSheafData.vanishingIdeal
-    (⟨i.1, isClosed_of_mem_irreducibleComponents _ i.2⟩ : TopologicalSpace.Closeds C)
-  have hr (i : ι) : Set.range (I i).subschemeι = i.1 := by
+    (⟨i.val, isClosed_of_mem_irreducibleComponents _ i.property⟩ : TopologicalSpace.Closeds C)
+  have hr (i : ι) : Set.range (I i).subschemeι = i.val := by
     simp [I]
   have hint (i : ι) : IsIntegral (I i).subscheme := by
     have : IrreducibleSpace (I i).subscheme := by
-      exact Subtype.irreducibleSpace i.2.1
+      exact Subtype.irreducibleSpace i.property.1
     exact isIntegral_of_irreducibleSpace_of_isReduced _
   have hdim' (i : ι) : topologicalKrullDim (I i).subscheme ≤ 1 :=
     ((I i).subschemeι.isClosedEmbedding.isInducing.topologicalKrullDim_le).trans hdim

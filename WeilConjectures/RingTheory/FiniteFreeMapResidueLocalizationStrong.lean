@@ -61,7 +61,7 @@ private theorem split_of_unit_minor
       Matrix.mul_nonsing_inv B h, Matrix.one_mulVec]
   -- The projection y ↦ y - u(v(y)) vanishes precisely on the image of u.
   let C := {j : Fin n // j ∉ Set.range r}
-  let q : N →ₗ[S] (C → S) := (LinearMap.funLeft S S (fun j : C ↦ j.1)).comp
+  let q : N →ₗ[S] (C → S) := (LinearMap.funLeft S S (fun j : C ↦ j.val)).comp
     (bn.equivFun.toLinearMap.comp (LinearMap.id - u.comp v))
   have hq (y : N) (j : C) : q y j = bn.equivFun y j - bn.equivFun (u (v y)) j := by
     simp [q]
@@ -100,7 +100,7 @@ private theorem split_of_unit_minor
     rw [hq, hvy, map_zero, map_zero]
     change bn.equivFun (bn.equivFun.symm a) j - 0 = z j
     rw [bn.equivFun.apply_symm_apply, sub_zero]
-    exact dite_eq_right j.2
+    exact dite_eq_right j.property
   let e := (Submodule.quotEquivOfEq _ _ hker).trans (q.quotKerEquivOfSurjective hsurj)
   have : Module.Finite S (C → S) := inferInstance
   have : Module.Free S (C → S) := inferInstance
@@ -120,7 +120,7 @@ private theorem exists_nonzero_minor
   have : Module.Finite K N := Module.Finite.of_basis bn
   have hspan : Submodule.span K (Set.range A.row) = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
-    rw [← A.rank_eq_finrank_span_row, A.rank_eq_finrank_range_toLin bn bm]
+    rw [A.finrank_span_range_row, A.rank_eq_finrank_range_toLin bn bm]
     rw [Matrix.toLin_toMatrix, LinearMap.finrank_range_of_inj hu]
     rw [Module.finrank_eq_card_basis bm, Module.finrank_pi, Fintype.card_fin]
   let b := Basis.ofSpan hspan.ge

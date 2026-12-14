@@ -51,11 +51,11 @@ theorem nonempty_homology_rightDerivedFunctorPlus_obj_Q_iso [PreservesFiniteLimi
     Nonempty ((DerivedCategory.Plus.homologyFunctor D n).obj
         (F.rightDerivedFunctorPlus.obj (DerivedCategory.Plus.Q.obj L)) ≅
       ((F.mapHomologicalComplex _).obj L.obj).homology n) := by
-  obtain ⟨a, ha⟩ := L.2
+  obtain ⟨a, ha⟩ := L.property
   obtain ⟨T, _, i, hi⟩ := CochainComplex.Plus.exists_quasiIso_injective L a
   let T' := (InjectiveObject.ι C).mapCochainComplexPlus.obj T
   have : QuasiIso i.hom := hi
-  have : ∀ n, Injective (T'.obj.X n) := fun n ↦ (T.obj.X n).2
+  have : ∀ n, Injective (T'.obj.X n) := fun n ↦ (T.obj.X n).property
   have : T'.obj.IsStrictlyGE a :=
     (CochainComplex.isStrictlyGE_mapHomologicalComplex_obj_iff _ _ _).2 ‹_›
   have := F.quasiIso_map_of_rightAcyclic i.hom a hL
@@ -90,11 +90,11 @@ isomorphism in `DerivedCategory.Plus D`. -/
 theorem isIso_rightDerivedFunctorPlusUnit_app_of_rightAcyclic [PreservesFiniteLimits F]
     (L : CochainComplex.Plus C) (hL : ∀ n, F.rightAcyclic (L.obj.X n)) :
     IsIso (F.rightDerivedFunctorPlusUnith.app ((HomotopyCategory.Plus.quotient C).obj L)) := by
-  obtain ⟨a, ha⟩ := L.2
+  obtain ⟨a, ha⟩ := L.property
   obtain ⟨T, _, i, hi⟩ := CochainComplex.Plus.exists_quasiIso_injective L a
   let T' := (InjectiveObject.ι C).mapCochainComplexPlus.obj T
   have : QuasiIso i.hom := hi
-  have : ∀ n, Injective (T'.obj.X n) := fun n ↦ (T.obj.X n).2
+  have : ∀ n, Injective (T'.obj.X n) := fun n ↦ (T.obj.X n).property
   have : T'.obj.IsStrictlyGE a :=
     (CochainComplex.isStrictlyGE_mapHomologicalComplex_obj_iff _ _ _).2 ‹_›
   have hFi := F.quasiIso_map_of_rightAcyclic i.hom a hL

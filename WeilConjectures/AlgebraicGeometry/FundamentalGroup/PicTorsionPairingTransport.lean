@@ -122,7 +122,7 @@ theorem picPairing_transport [SmoothOfRelativeDimension 1 (X ↘ Spec (.of k))]
     (hv : t.vadd 1 ≫ h = h ≫ t'.vadd 1)
     (y : AddSubgroup.torsionBy (Additive X.Pic) (m : ℤ)) :
     t'.picPairing hm y = t.picPairing hm ⟨(Pic.mapHom f).toAdditive y,
-      AddSubgroup.apply_mem_torsionBy _ y.2⟩ := by
+      AddSubgroup.apply_mem_torsionBy _ y.property⟩ := by
   rw [picPairing_apply, picPairing_apply, ← sheafHTwoTrace_restrictMuH f σ hf m hm,
     AddMonoidHom.comp_apply, t.restrictMu_cupMu f t' h hπ hv]
   congr 2

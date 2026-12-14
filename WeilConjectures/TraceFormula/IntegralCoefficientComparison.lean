@@ -194,17 +194,20 @@ lemma extendScalars_map_upperStarComp_hom_app (x : Z ⟶ Y) (h : Y ⟶ X)
         ((boundedConstructibleUpperStarComp 𝒪 ℓ x h).hom.app K) ≫
         (boundedConstructibleUpperStarExtendScalarsIso ℓ E x).hom.app
           ((boundedConstructibleUpperStar 𝒪 ℓ h).obj K) ≫
-        (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ x).map
+        (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.val) ℓ x).map
           ((boundedConstructibleUpperStarExtendScalarsIso ℓ E h).hom.app K) =
       (boundedConstructibleUpperStarExtendScalarsIso ℓ E (x ≫ h)).hom.app K ≫
-        (boundedConstructibleUpperStarComp (Profinite.continuousMapRingObj E.1) ℓ x h).hom.app
+        (boundedConstructibleUpperStarComp (Profinite.continuousMapRingObj E.val) ℓ x h).hom.app
           ((boundedConstructibleExtendScalars X.left ℓ E).obj K) := by
   apply ObjectProperty.hom_ext
   simp only [ObjectProperty.FullSubcategory.comp_hom, boundedConstructibleExtendScalars_map_hom,
     boundedConstructibleUpperStar_map_hom,
     boundedConstructibleUpperStarExtendScalarsIso_hom_app_hom,
     boundedConstructibleUpperStarComp_hom_app_hom]
-  exact (derivedPullIsoCompCoherence _ x.left h.left K.obj).symm
+  dsimp only [boundedConstructibleUpperStar_obj_obj, boundedConstructibleExtendScalars_obj_obj,
+    Functor.comp_obj, Over.comp_left]
+  with_reducible_and_instances exact (derivedPullIso_hom_app_comp _ x.left h.left
+    (padicIntegersRingObjToContinuousMapRingObj ℓ E) K.obj).symm
 
 /-- The comparison `Lf^*_E ⋙ T ≅ T ⋙ Lf^*_{ℚ̄_ℓ}` for the extension of scalars `E ⟶ ℚ̄_ℓ`
 commutes with the composition isomorphisms `L(x ≫ h)^* ≅ Lh^* ⋙ Lx^*`. -/
@@ -223,7 +226,10 @@ lemma toPadicAlgCl_map_upperStarComp_hom_app (x : Z ⟶ Y) (h : Y ⟶ X)
   simp only [ObjectProperty.FullSubcategory.comp_hom, boundedConstructibleToPadicAlgCl_map_hom,
     boundedConstructibleUpperStar_map_hom, boundedConstructibleUpperStarToPadicAlgClIso_hom_app_hom,
     boundedConstructibleUpperStarComp_hom_app_hom]
-  exact (derivedPullIsoCompCoherence _ x.left h.left K.obj).symm
+  dsimp only [boundedConstructibleUpperStar_obj_obj, boundedConstructibleToPadicAlgCl_obj_obj,
+    Functor.comp_obj, Over.comp_left]
+  with_reducible_and_instances exact (derivedPullIso_hom_app_comp _ x.left h.left
+    (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) K.obj).symm
 
 /-- The components of the comparison `Lf^*_{𝒪_E} ⋙ T ≅ T ⋙ Lf^*_{ℚ̄_ℓ}`: the comparison for
 `𝒪_E ⟶ E` followed by the one for `E ⟶ ℚ̄_ℓ`. -/
@@ -264,15 +270,19 @@ lemma toPadicAlgCl_extendScalars_map_upperStarComp_hom_app (x : Z ⟶ Y) (h : Y 
   have e₃ := (boundedConstructibleUpperStarToPadicAlgClIso ℓ E x).hom.naturality
     ((boundedConstructibleUpperStarExtendScalarsIso ℓ E h).hom.app K)
   simp only [Functor.comp_map, Functor.comp_obj] at e₃
-  refine Eq.trans ?_ ((boundedConstructibleToPadicAlgCl Z.left ℓ E).map
-    ((boundedConstructibleUpperStarExtendScalarsIso ℓ E (x ≫ h)).hom.app K) ≫=
-      toPadicAlgCl_map_upperStarComp_hom_app ℓ E x h
-        ((boundedConstructibleExtendScalars X.left ℓ E).obj K))
-  refine Eq.trans ?_ ((boundedConstructibleToPadicAlgCl Z.left ℓ E).map_comp_assoc _ _ _)
-  refine Eq.trans ?_ (congrArg (fun t ↦ (boundedConstructibleToPadicAlgCl Z.left ℓ E).map t ≫ _)
-    (extendScalars_map_upperStarComp_hom_app ℓ E x h K))
+  with_reducible_and_instances
+    refine Eq.trans ?_ ((boundedConstructibleToPadicAlgCl Z.left ℓ E).map
+      ((boundedConstructibleUpperStarExtendScalarsIso ℓ E (x ≫ h)).hom.app K) ≫=
+        toPadicAlgCl_map_upperStarComp_hom_app ℓ E x h
+          ((boundedConstructibleExtendScalars X.left ℓ E).obj K))
+  with_reducible_and_instances
+    refine Eq.trans ?_ ((boundedConstructibleToPadicAlgCl Z.left ℓ E).map_comp_assoc _ _ _)
+  with_reducible_and_instances
+    refine Eq.trans ?_ (congrArg
+      (fun t ↦ (boundedConstructibleToPadicAlgCl Z.left ℓ E).map t ≫ _)
+      (extendScalars_map_upperStarComp_hom_app ℓ E x h K))
   simp only [Functor.map_comp, Category.assoc]
-  exact _ ≫= _ ≫= ((Category.assoc _ _ _).symm.trans
+  with_reducible_and_instances exact _ ≫= _ ≫= ((Category.assoc _ _ _).symm.trans
     ((e₃ =≫ _).trans (Category.assoc _ _ _))).symm
 
 /-- **The pullback comparison commutes with composition** (on bounded constructible
@@ -294,7 +304,7 @@ theorem integersToPadicAlgCl_map_upperStarComp_hom_app (x : Z ⟶ Y) (h : Y ⟶ 
 /-- The unit compatibility for the coefficient change `𝒪_E ⟶ E`. -/
 lemma extendScalars_map_unit_app (h : Y ⟶ X) (K : Dᵇc(X.left)⟦𝒪⟧) :
     (boundedConstructibleExtendScalars X.left ℓ E).map
-        ((PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E.1
+        ((PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E.val
           h).unit.app K) ≫
         (boundedConstructibleLowerStarExtendScalarsIso ℓ E h).hom.app
           ((boundedConstructibleUpperStar 𝒪 ℓ h).obj K) ≫
@@ -303,7 +313,7 @@ lemma extendScalars_map_unit_app (h : Y ⟶ X) (K : Dᵇc(X.left)⟦𝒪⟧) :
       (ContinuousMapRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E h).unit.app
         ((boundedConstructibleExtendScalars X.left ℓ E).obj K) := by
   have h₂ : (boundedConstructibleLowerStarExtendScalarsIso ℓ E h).hom =
-      mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E.1 h)
+      mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E.val h)
         (ContinuousMapRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E h)
         (boundedConstructibleUpperStarExtendScalarsIso ℓ E h).inv := rfl
   simp only [h₂, ← Category.assoc, unit_mateEquiv]
@@ -317,9 +327,10 @@ lemma boundedConstructibleLowerStarToPadicAlgClIsoOfQcqs_hom_app_hom (h : Y ⟶ 
     (K : Dᵇc(Y.left)⟦Profinite.continuousMapRingObj E⟧) :
     ((boundedConstructibleLowerStarToPadicAlgClIsoOfQcqs ℓ E h).hom.app K).hom =
       (derivedPushHom (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) h.left).app K.obj := by
+  delta boundedConstructibleLowerStarToPadicAlgClIsoOfQcqs
   simp only [Functor.comp_obj, boundedConstructibleToPadicAlgCl_obj_obj,
     ContinuousMapRingObj.boundedConstructibleLowerStar_obj_obj,
-    boundedConstructibleLowerStar_obj_obj, boundedConstructibleLowerStarToPadicAlgClIsoOfQcqs,
+    boundedConstructibleLowerStar_obj_obj,
     Functor.FullyFaithful.preimageIso_hom, Iso.trans_hom, Iso.symm_hom, asIso_hom,
     Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom,
     Functor.whiskeringRight_obj_obj, boundedConstructibleToPadicAlgClCompatibility,
@@ -332,7 +343,7 @@ lemma boundedConstructibleLowerStarToPadicAlgClIsoOfQcqs_hom_app_hom (h : Y ⟶ 
 
 /-- The unit compatibility for the coefficient change `E ⟶ ℚ̄_ℓ`. -/
 lemma toPadicAlgCl_map_unit_app (h : Y ⟶ X)
-    (L : Dᵇc(X.left)⟦Profinite.continuousMapRingObj E.1⟧) :
+    (L : Dᵇc(X.left)⟦Profinite.continuousMapRingObj E.val⟧) :
     (boundedConstructibleToPadicAlgCl X.left ℓ E).map
         ((ContinuousMapRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E
           h).unit.app L) ≫
@@ -349,13 +360,21 @@ lemma toPadicAlgCl_map_unit_app (h : Y ⟶ X)
     boundedConstructibleLowerStar_map_hom, boundedConstructibleUpperStarToPadicAlgClIso_hom_app_hom,
     boundedConstructibleUpperStarLowerStarAdjunction_unit_app_hom',
     boundedConstructibleToPadicAlgCl_obj_obj, boundedConstructibleUpperStar_obj_obj]
-  exact Adjunction.map_unit_comp_pushHomOfComapIso_app _ _ _ _ _ L.obj
+  unfold derivedPushHom derivedPullIso
+  with_reducible_and_instances
+    exact Adjunction.map_unit_comp_pushHomOfComapIso_app
+      (Mod.derivedExtendMapDerivedCategoryAdjunction
+        (coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) Y.left))
+      (Mod.derivedExtendMapDerivedCategoryAdjunction
+        (coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) X.left))
+      (derivedUpperStarLowerStarAdjunction _ h.left) (derivedUpperStarLowerStarAdjunction _ h.left)
+      (derivedComapLowerStarIso (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) h.left) L.obj
 
 /-- **Transport of the unit of `Lh^* ⊣ Rh_*`** (for `𝒪_E ⟶ ℚ̄_ℓ`): under the comparisons
 `T Rh_* ≅ Rh_* T` and `T Lh^* ≅ Lh^* T`, the extension of scalars of the unit
 `K ⟶ Rh_* Lh^* K` is the unit at `T K`. -/
 theorem integersToPadicAlgCl_map_unit_app (h : Y ⟶ X) (K : Dᵇc(X.left)⟦𝒪⟧) :
-    (𝐓 X).map ((PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E.1
+    (𝐓 X).map ((PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E.val
           h).unit.app K) ≫
         (boundedConstructibleLowerStarIntegersToPadicAlgClIso ℓ E h).hom.app
           ((boundedConstructibleUpperStar 𝒪 ℓ h).obj K) ≫
@@ -378,13 +397,14 @@ theorem integersToPadicAlgCl_map_unit_app (h : Y ⟶ X) (K : Dᵇc(X.left)⟦�
       ((boundedConstructibleUpperStarExtendScalarsIso ℓ E h).hom.app K) g
   simp only [Functor.comp_obj, Functor.comp_map, boundedConstructibleToPadicAlgCl_eq] at hn
   simp only [← hn, reassoc_of% h₁]
-  exact h₂
+  simp only [boundedConstructibleToPadicAlgCl_eq] at h₂
+  with_reducible_and_instances exact h₂
 
 /-- The comparison `Rf_! ⋙ T_X ≅ T_Y ⋙ Rf_!` of the compactly supported direct images along
 `𝒪_E ⟶ ℚ̄_ℓ` (`boundedConstructibleLowerShriekIntegersToPadicAlgClIso`), with the extension of
 scalars written as `T = boundedConstructibleIntegersToPadicAlgCl`. -/
 noncomputable def lowerShriekIntegersToPadicAlgClIso (f : Y ⟶ X) :
-    PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 f ⋙ 𝐓 X ≅
+    PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val f ⋙ 𝐓 X ≅
       𝐓 Y ⋙ boundedConstructibleLowerShriek ℓ f :=
   (boundedConstructibleLowerShriekIntegersToPadicAlgClIso ℓ E f).symm
 
@@ -402,10 +422,10 @@ lemma lowerShriekIntegersToPadicAlgClIso_hom_app_congr {a b : Y ⟶ X} (e : a = 
 theorem integersToPadicAlgCl_map_lowerShriekCompToPoint_hom_app (h : Y ⟶ X)
     (M : Dᵇc(Y.left)⟦𝒪⟧) :
     (𝐓 (point k)).map
-          ((PadicIntegersRingObj.boundedConstructibleLowerShriekCompToPoint ℓ E.1 h).hom.app M) ≫
+          ((PadicIntegersRingObj.boundedConstructibleLowerShriekCompToPoint ℓ E.val h).hom.app M) ≫
         (lowerShriekIntegersToPadicAlgClIso ℓ E (toPoint Y)).hom.app M =
       (lowerShriekIntegersToPadicAlgClIso ℓ E (toPoint X)).hom.app
-          ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 h).obj M) ≫
+          ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val h).obj M) ≫
         (boundedConstructibleLowerShriek ℓ (toPoint X)).map
           ((lowerShriekIntegersToPadicAlgClIso ℓ E h).hom.app M) ≫
         (boundedConstructibleLowerShriekCompToPoint ℓ h).hom.app ((𝐓 Y).obj M) := by
@@ -425,21 +445,21 @@ from the compatibilities of the comparisons with the unit of `Lh^* ⊣ Rh_*`, wi
 with the composition of lower shrieks. -/
 theorem integersToPadicAlgCl_map_compactPullback_app (h : Y ⟶ X) [IsProper h.left]
     (K : Dᵇc(X.left)⟦𝒪⟧) :
-    (𝐓 (point k)).map ((PadicIntegersRingObj.compactPullback ℓ E.1 h).app K) ≫
+    (𝐓 (point k)).map ((PadicIntegersRingObj.compactPullback ℓ E.val h).app K) ≫
         (lowerShriekIntegersToPadicAlgClIso ℓ E (toPoint Y)).hom.app
           ((boundedConstructibleUpperStar 𝒪 ℓ h).obj K) ≫
         (boundedConstructibleLowerShriek ℓ (toPoint Y)).map
           ((boundedConstructibleUpperStarIntegersToPadicAlgClIso ℓ E h).hom.app K) =
       (lowerShriekIntegersToPadicAlgClIso ℓ E (toPoint X)).hom.app K ≫
         (compactPullback ℓ h).app ((𝐓 X).obj K) := by
-  simp only [PadicIntegersRingObj.compactPullback_app ℓ E.1 h K,
+  simp only [PadicIntegersRingObj.compactPullback_app ℓ E.val h K,
     compactPullback_app ℓ h ((𝐓 X).obj K)]
   refine map_compactPullback_aux
-    (PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E.1 h)
+    (PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E.val h)
     (boundedConstructibleUpperStarLowerStarAdjunction ℓ h)
-    (boundedConstructibleLowerShriekIsoLowerStar_padicIntegers ℓ E.1 h)
+    (boundedConstructibleLowerShriekIsoLowerStar_padicIntegers ℓ E.val h)
     (boundedConstructibleLowerShriekIsoLowerStar_padicAlgCl ℓ h)
-    (PadicIntegersRingObj.boundedConstructibleLowerShriekCompToPoint ℓ E.1 h)
+    (PadicIntegersRingObj.boundedConstructibleLowerShriekCompToPoint ℓ E.val h)
     (boundedConstructibleLowerShriekCompToPoint ℓ h)
     (boundedConstructibleUpperStarIntegersToPadicAlgClIso ℓ E h)
     (boundedConstructibleLowerStarIntegersToPadicAlgClIso ℓ E h)
@@ -451,8 +471,8 @@ theorem integersToPadicAlgCl_map_compactPullback_app (h : Y ⟶ X) [IsProper h.l
   · intro M
     exact integersToPadicAlgCl_map_lowerShriekIsoLowerStar_inv_app ℓ E h M
   · intro M
-    set_option maxRecDepth 20000 in
-    exact integersToPadicAlgCl_map_lowerShriekCompToPoint_hom_app ℓ E h M
+    with_reducible_and_instances
+      exact integersToPadicAlgCl_map_lowerShriekCompToPoint_hom_app ℓ E h M
 
 /-- The comparisons `T Lx^* ≅ Lx^* T` along equal morphisms agree up to the casts. -/
 lemma boundedConstructibleUpperStarIntegersToPadicAlgClIso_hom_app_congr {a b : Y ⟶ X}

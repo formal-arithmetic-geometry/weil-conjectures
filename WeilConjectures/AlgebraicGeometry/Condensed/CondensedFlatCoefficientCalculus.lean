@@ -1024,7 +1024,7 @@ private theorem point_finiteFree (ℓ : ℕ) [Fact ℓ.Prime]
   let b := Module.finBasis E F
   have hb (i : Fin (Module.finrank E F)) : Continuous (b.coord i) :=
     ((b.coord i).restrictScalars ℚ_[ℓ]).continuous_of_finiteDimensional
-  have ha : Continuous (algebraMap E F) := continuous_subtype_val.subtype_mk _
+  have ha : Continuous (algebraMap E F) := continuous_subtypeVal.subtype_mk _
   exact ⟨Profinite.continuousBasisSheafIso ha _ b hb⟩
 
 private theorem scheme_finiteFree (T : Scheme.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
