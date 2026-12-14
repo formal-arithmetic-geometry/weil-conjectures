@@ -21741,6 +21741,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.LocallyConstantInvertibl
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriek
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChange
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangeIdentity
+public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangeFormalism
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangeIsoMate
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangePaste
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangeProperMate
@@ -25158,6 +25159,7 @@ public import WeilConjectures.SmoothPurity.Derived.DerivedPullbackTensorIso
 public import WeilConjectures.SmoothPurity.Derived.DerivedScalarExtensionRestrictionAdjunctionSupplement
 public import WeilConjectures.SmoothPurity.DiagonalOrientationQbar
 public import WeilConjectures.SmoothPurity.DiagramPullbackShift.DiagramGeometricTensorPresentations
+public import WeilConjectures.SmoothPurity.EtaleReductionChosenBaseChange
 public import WeilConjectures.SmoothPurity.EtaleReductionProperBaseChange
 public import WeilConjectures.SmoothPurity.EtaleUpperShriek
 public import WeilConjectures.SmoothPurity.Exceptional.ExceptionalDerivedSiteRealization
