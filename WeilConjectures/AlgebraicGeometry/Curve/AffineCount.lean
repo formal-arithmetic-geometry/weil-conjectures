@@ -70,7 +70,7 @@ private theorem exists_divisor_extension_boundary {U X : Scheme.{u}} (i : U ⟶ 
   have hsplit (E : X.Divisor) :
       E = ext (Scheme.Divisor.comap i E) + divS fun P ↦ E P.val := by
     ext Q
-    rw [Finsupp.add_apply, hdivS]
+    rw [add_apply, hdivS]
     split_ifs with h
     · obtain ⟨y, hy⟩ := h
       have hy' : y ∈ i ⁻¹' closedPoints X := by rw [Set.mem_preimage, hy]; exact Q.property
@@ -157,7 +157,7 @@ theorem exists_units_pic_presentation (f : C ⟶ Spec (.of k)) [IsConnectedCurve
   have hρU (u : Additive Γ(C, ⊤)ˣ) : ((ρU u).toMul : c.Z.functionField) = ρ u.toMul := rfl
   -- the divisor map `D : Γ(C, 𝒪)ˣ ⟶ ℤ^S`
   let D : Additive Γ(C, ⊤)ˣ →+ (S → ℤ) :=
-    (AddMonoidHom.pi fun P : S ↦ Finsupp.applyAddHom P.val).comp (c.Z.div.comp ρU)
+    (AddMonoidHom.pi fun P : S ↦ FunLike.evalAddMonoidHom _ P.val).comp (c.Z.div.comp ρU)
   have hD (u : Additive Γ(C, ⊤)ˣ) (P : S) : D u P = c.Z.ord (ρ u.toMul) P.val.val := rfl
   -- the divisors supported on `S`
   have hSfin : Finite S := by
