@@ -128,10 +128,10 @@ theorem map_mateEquiv_etaleReductionUpperStarIso_inv_app_comp (p : X ⟶ Y)
   erw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, Category.id_comp,
     Category.comp_id]
 
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [LocallyOfFiniteType Y.hom] in
 /-- The components at `red M` and at `ρ(red^{cond} M)` of a natural transformation
 `Rp_! ⟶ Rp_*` agree. Stated for a variable natural transformation, the comparison of the two
 spellings is cheap for the kernel. -/
-omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [LocallyOfFiniteType Y.hom] in
 private lemma app_etaleReduction_obj (p : X ⟶ Y) [IsProper p.left]
     (M : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E⟧)
     (e : Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) p.left ⟶
