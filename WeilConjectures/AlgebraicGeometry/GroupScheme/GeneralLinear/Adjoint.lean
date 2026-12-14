@@ -223,10 +223,8 @@ theorem adjointMatrix_one (X : Over (Spec (.of k))) : adjointMatrix b (1 : X ⟶
   ext i j
   simp only [adjointMatrix_apply, infPointsAtConj_one, infPointsAtCoord_lieAt,
     Module.Basis.repr_self, Matrix.one_apply, Finsupp.single_apply]
-  split_ifs with h₁ h₂ h₂
+  split_ifs
   · exact map_one _
-  · exact absurd h₁.symm h₂
-  · exact absurd h₂.symm h₁
   · exact map_zero _
 
 /-- The adjoint action of the `X`-points of `G` on `Lie(G) ⊗ Γ(X, 𝒪_X)`, as a group homomorphism
