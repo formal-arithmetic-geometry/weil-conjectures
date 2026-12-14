@@ -37,19 +37,19 @@ variable {A : Type u} [CommRing A] (I : Ideal A)
 /-- The degree-`n` piece of the Rees algebra is isomorphic to `I ^ n`, via `x·Xⁿ ↦ x`. -/
 noncomputable def reesGradingEquivPow (n : ℕ) : reesGrading I n ≃ₗ[A] ↥(I ^ n) where
   toFun F := ⟨((F : reesAlgebra I) : Polynomial A).coeff n,
-    (mem_reesAlgebra_iff I _).mp (F : reesAlgebra I).2 n⟩
-  invFun x := ⟨reesMonomial I (x : A) x.2, reesMonomial_mem I _ _⟩
+    (mem_reesAlgebra_iff I _).mp (F : reesAlgebra I).property n⟩
+  invFun x := ⟨reesMonomial I (x : A) x.property, reesMonomial_mem I _ _⟩
   map_add' F G := by ext; simp
   map_smul' c F := by ext; simp
   left_inv F := by
-    obtain ⟨x, hx, hF⟩ := (mem_reesGrading_iff_exists I).mp F.2
+    obtain ⟨x, hx, hF⟩ := (mem_reesGrading_iff_exists I).mp F.property
     refine Subtype.ext ?_
     simp only [hF, coe_reesMonomial, Polynomial.coeff_monomial_same]
   right_inv x := by ext; simp
 
 @[simp]
 lemma coe_reesGradingEquivPow_symm_apply (n : ℕ) (x : ↥(I ^ n)) :
-    ((reesGradingEquivPow I n).symm x : reesAlgebra I) = reesMonomial I (x : A) x.2 :=
+    ((reesGradingEquivPow I n).symm x : reesAlgebra I) = reesMonomial I (x : A) x.property :=
   rfl
 
 variable {B : Type u} [CommRing B] [Algebra A B] (s : A) [IsLocalization.Away s B]

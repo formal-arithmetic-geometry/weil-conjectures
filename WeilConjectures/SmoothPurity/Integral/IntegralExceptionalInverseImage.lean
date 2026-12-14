@@ -1135,6 +1135,39 @@ def integralExceptionalCompactification : Compactification f :=
   letI := hasCompactification_of_finiteType_over_field D.k X Y f
   HasCompactification.compactification f
 
+omit [X.Over (Spec (.of D.k))] [LocallyOfFiniteType (X ↘ Spec (.of D.k))]
+  [QuasiCompact (X ↘ Spec (.of D.k))] [f.IsOver (Spec (.of D.k))]
+  [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f] in
+include D in
+private theorem exceptionalSupport_preservesColimits
+    (O : Type (u + 1)) [CommRing O] (t : O)
+    (hfinite : ∀ n : ℕ, Finite (strictEtaleBrownRing O t n))
+    (c : Compactification f) (S : StrictEtaleCompactSupport O t c)
+    [∀ n, (S.properImage.lift n).modules.Additive]
+    [∀ n, (S.properImage.right n).Additive]
+    (geom : StrictEtaleBrownGeometry O t c S) (n : ℕ) (I : Type (u + 1)) :
+    PreservesColimitsOfShape (Discrete I) (S.properDerived.level n).direct := by
+  have : IsLocallyNoetherian Y :=
+    LocallyOfFiniteType.isLocallyNoetherian (Y ↘ Spec (.of D.k))
+  have : CompactSpace Y :=
+    QuasiCompact.compactSpace_of_compactSpace (Y ↘ Spec (.of D.k))
+  have : IsLocallyNoetherian c.Z := LocallyOfFiniteType.isLocallyNoetherian c.g
+  have : CompactSpace c.Z := QuasiCompact.compactSpace_of_compactSpace c.g
+  have := hfinite n
+  have : (geom.realizationZ.derived n).IsEquivalence :=
+    geom.realizationZ.val.equivalence n
+  have : (geom.realizationY.derived n).IsEquivalence :=
+    geom.realizationY.val.equivalence n
+  have : PreservesColimitsOfShape (Discrete I)
+      ((Etale.lowerStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n))
+        c.g).rightDerivedFunctor) :=
+    (Etale.proper_rightDerivedLowerStar_preservesCoproducts
+      (strictEtaleBrownRing O t n) c.g).1 I
+  exact preserveViaEquivalences (S.properDerived.level n).direct
+    ((Etale.lowerStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n))
+      c.g).rightDerivedFunctor) (geom.realizationZ.derived n)
+    (geom.realizationY.derived n) (geom.properRealization n).right
+
 include D hl in
 /-- The Brown construction and normalized evaluation argument depend only on the
 complete regular ring and its finite prime-power-torsion quotients. -/
@@ -1164,21 +1197,8 @@ private theorem exceptionalSupportFromStages
     have : IsLocallyNoetherian c.Z := LocallyOfFiniteType.isLocallyNoetherian c.g
     have : CompactSpace c.Z := QuasiCompact.compactSpace_of_compactSpace c.g
     have hp (n : ℕ) (I : Type (u + 1)) :
-        PreservesColimitsOfShape (Discrete I) (S.properDerived.level n).direct := by
-      have := hfinite n
-      have : (geom.realizationZ.derived n).IsEquivalence :=
-        geom.realizationZ.val.equivalence n
-      have : (geom.realizationY.derived n).IsEquivalence :=
-        geom.realizationY.val.equivalence n
-      have : PreservesColimitsOfShape (Discrete I)
-          ((Etale.lowerStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n))
-            c.g).rightDerivedFunctor) :=
-        (Etale.proper_rightDerivedLowerStar_preservesCoproducts
-          (strictEtaleBrownRing O t n) c.g).1 I
-      exact preserveViaEquivalences (S.properDerived.level n).direct
-        ((Etale.lowerStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n))
-          c.g).rightDerivedFunctor) (geom.realizationZ.derived n)
-        (geom.realizationY.derived n) (geom.properRealization n).right
+        PreservesColimitsOfShape (Discrete I) (S.properDerived.level n).direct :=
+      exceptionalSupport_preservesColimits D f O t hfinite c S geom n I
     have hcoproducts := brownCoproducts S CX CY hp
     obtain ⟨hadd, hs, hexact⟩ := towerExact S
     let : S.functor.Additive := hadd

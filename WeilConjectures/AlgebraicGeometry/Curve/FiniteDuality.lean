@@ -73,8 +73,8 @@ lemma traceSections_restrict_of_le [IsAffineHom f] {V₁ V₂ : Y.Opens} (h₁ :
           (homOfLE (f.preimage_mono hle)).op ω) =
       (Y ↘ Spec (.of k)).relativeDifferentials.presheaf.map (homOfLE hle).op
         (f.traceSections V₁ h₁' hfree₁ hfin₁ ω) := by
-  choose r₁ r₂ hr hx using fun x : V₂ ↦ exists_basicOpen_le_affine_inter h₁ h₂ x.1
-    ⟨hle x.2, x.2⟩
+  choose r₁ r₂ hr hx using fun x : V₂ ↦ exists_basicOpen_le_affine_inter h₁ h₂ x.val
+    ⟨hle x.property, x.property⟩
   have hW₂ (x : V₂) : Y.basicOpen (r₁ x) ≤ V₂ := (hr x).symm ▸ Y.basicOpen_le (r₂ x)
   refine TopCat.Sheaf.eq_of_locally_eq' ⟨_, (Y ↘ Spec (.of k)).relativeDifferentials.isSheaf⟩
     (fun x : V₂ ↦ Y.basicOpen (r₁ x)) V₂ (fun x ↦ homOfLE (hW₂ x))
@@ -111,18 +111,18 @@ theorem exists_isIso_pushforwardHomObjComparison_unit (f : X ⟶ ProjectiveLine 
         (ProjectiveLine (Spec (.of k)) ↘ Spec (.of k)).relativeDifferentials,
       IsIso (Modules.pushforwardHomObjComparison f τ (SheafOfModules.unit X.ringCatSheaf)) := by
   let O : (Σ _ : ULift.{u} (Fin 2), {g : k[X] // g ≠ 0}) → (ProjectiveLine (Spec (.of k))).Opens :=
-    fun a ↦ chartBasicOpen k a.1 a.2.1
+    fun a ↦ chartBasicOpen k a.1 a.2.val
   have hO : Opens.IsBasis (Set.range O) := isBasis_chartBasicOpen k
   have hcov (W : (ProjectiveLine (Spec (.of k))).Opens) (x) (hx : x ∈ W) :
       ∃ a, x ∈ O a ∧ O a ≤ W := by
     obtain ⟨_, ⟨a, rfl⟩, hxa, haW⟩ := (Opens.isBasis_iff_nbhd.1 hO) hx
     exact ⟨a, hxa, haW⟩
   have hA (a : Σ _ : ULift.{u} (Fin 2), {g : k[X] // g ≠ 0}) : IsAffineOpen (O a) :=
-    isAffineOpen_chartBasicOpen k a.1 a.2.1
+    isAffineOpen_chartBasicOpen k a.1 a.2.val
   have hA' (a : Σ _ : ULift.{u} (Fin 2), {g : k[X] // g ≠ 0}) : IsAffineOpen (f ⁻¹ᵁ O a) :=
     (hA a).preimage f
   have hff (a : Σ _ : ULift.{u} (Fin 2), {g : k[X] // g ≠ 0}) :=
-    Hom.free_finite_chartBasicOpen (f := f) a.1 (g := a.2.1)
+    Hom.free_finite_chartBasicOpen (f := f) a.1 (g := a.2.val)
   let φ (a) : Γ((Modules.pushforward f).obj (X ↘ Spec (.of k)).relativeDifferentials, O a) →+
       Γ((ProjectiveLine (Spec (.of k)) ↘ Spec (.of k)).relativeDifferentials, O a) :=
     f.traceSections (O a) (hA' a) (hff a).1 (hff a).2
@@ -157,7 +157,7 @@ theorem exists_isIso_pushforwardHomObjComparison_unit (f : X ⟶ ProjectiveLine 
       (X ↘ Spec (.of k)).relativeDifferentials.val (op (f ⁻¹ᵁ O a))).hom ψ
     have hψω : ψ = PresheafOfModules.homObjUnitInvApp _ ω := e.symm
     have hω : ω = 0 := by
-      refine Hom.traceSections_smul_eq_zero hf a.1 a.2.2 ω fun b ↦ ?_
+      refine Hom.traceSections_smul_eq_zero hf a.1 a.2.property ω fun b ↦ ?_
       refine (key ω b).symm.trans ?_
       rw [← hψω, hψ]
       rfl
@@ -171,7 +171,7 @@ theorem exists_isIso_pushforwardHomObjComparison_unit (f : X ⟶ ProjectiveLine 
     have hφ₀ (r : Γ(ProjectiveLine (Spec (.of k)), O a)) (b : Γ(X, f ⁻¹ᵁ O a)) :
         φ₀ (f.app _ r * b) = r • φ₀ b :=
       (χ.app (op (Over.mk (𝟙 (O a))))).hom.map_smul r b
-    obtain ⟨ω, hω⟩ := Hom.exists_traceSections_smul_eq hf a.1 a.2.2 φ₀ hφ₀
+    obtain ⟨ω, hω⟩ := Hom.exists_traceSections_smul_eq hf a.1 a.2.property φ₀ hφ₀
     refine ⟨PresheafOfModules.homObjUnitInvApp _ ω, ?_⟩
     refine restrictOver_pushforward_unit_hom_ext f (hA a) (hA' a) ?_
     ext b

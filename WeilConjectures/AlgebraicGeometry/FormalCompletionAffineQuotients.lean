@@ -117,7 +117,7 @@ theorem formalCompletion_affine_quotients
     intro x
     obtain ⟨y, rfl⟩ := Submodule.mkQ_surjective
       (J ^ (m + 1) • (⊤ : Submodule Γ(X, U) Γ(G.obj, U))) x
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     change (M G).map (homOfLE h).op (θ G m (Submodule.Quotient.mk y)) =
       θ G n (Submodule.Quotient.mk y)
     rw [ht, ht]
@@ -139,7 +139,7 @@ theorem formalCompletion_affine_quotients
     intro x
     obtain ⟨y, rfl⟩ := Submodule.mkQ_surjective
       (J ^ (n + 1) • (⊤ : Submodule Γ(X, U) Γ(G.obj, U))) x
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     change ((T.map (ρ.map ((completion X I).map f))).app (op n))
       (θ G n (Submodule.Quotient.mk y)) =
         θ H n (Submodule.Quotient.mk ((f.hom.val.app (op U)).hom y))

@@ -34,21 +34,21 @@ namespace AlgebraicGeometry
 theorem flat_stalk_of_affine_sections_flat {Y : Scheme.{u}} (G : Y.Modules)
     [SheafOfModules.IsQuasicoherent.{u} G]
     (hflat : ∀ V : Y.affineOpens,
-      letI : Module Γ(Y, V.1) Γ(G, V.1) :=
-        Module.compHom _ ((𝟙 Y : Y ⟶ Y).appLE V.1 V.1 (le_rfl)).hom
-      Module.Flat (Γ(Y, V.1)) (Γ(G, V.1))) (x : Y) :
+      letI : Module Γ(Y, V.val) Γ(G, V.val) :=
+        Module.compHom _ ((𝟙 Y : Y ⟶ Y).appLE V.val V.val (le_rfl)).hom
+      Module.Flat (Γ(Y, V.val)) (Γ(G, V.val))) (x : Y) :
     Module.Flat (Y.presheaf.stalk x)
       ((RingedSpace.moduleStalkFunctor Y.toRingedSpace x).obj G) := by
   obtain ⟨U, hU, hx, _⟩ :=
     exists_isAffineOpen_mem_and_subset (X := Y) (x := x) (U := ⊤) (by trivial)
   let V : Y.affineOpens := ⟨U, hU⟩
-  let : Module Γ(Y, V.1) Γ(G, V.1) :=
-    Module.compHom _ ((𝟙 Y : Y ⟶ Y).appLE V.1 V.1 (le_rfl)).hom
-  let : Algebra Γ(Y, V.1) (Y.presheaf.stalk x) :=
+  let : Module Γ(Y, V.val) Γ(G, V.val) :=
+    Module.compHom _ ((𝟙 Y : Y ⟶ Y).appLE V.val V.val (le_rfl)).hom
+  let : Algebra Γ(Y, V.val) (Y.presheaf.stalk x) :=
     TopCat.Presheaf.algebra_section_stalk Y.presheaf ⟨x, hx⟩
-  have : Module.Flat Γ(Y, V.1) Γ(G, V.1) := hflat V
+  have : Module.Flat Γ(Y, V.val) Γ(G, V.val) := hflat V
   have : Module.Flat (Y.presheaf.stalk x)
-      (TensorProduct Γ(Y, V.1) (Y.presheaf.stalk x) Γ(G, V.1)) :=
+      (TensorProduct Γ(Y, V.val) (Y.presheaf.stalk x) Γ(G, V.val)) :=
     Module.Flat.baseChange _ _ _
   obtain ⟨e⟩ := affine_sections_stalk_tensor_presentation G V x hx
   exact Module.Flat.of_linearEquiv e.symm

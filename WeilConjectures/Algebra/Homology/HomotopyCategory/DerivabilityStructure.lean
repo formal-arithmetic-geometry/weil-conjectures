@@ -100,7 +100,7 @@ def quotientRestrictLocalizerMorphism : LocalizerMorphism
       (P.inverseImage (quotient A (.up ℤ))).ι)
     ((quasiIso A (.up ℤ)).inverseImage P.ι) where
   functor := ObjectProperty.lift _
-    ((P.inverseImage (quotient A (.up ℤ))).ι ⋙ quotient _ _) (fun K ↦ K.2)
+    ((P.inverseImage (quotient A (.up ℤ))).ι ⋙ quotient _ _) (fun K ↦ K.property)
   map := by
     rintro ⟨K, hK⟩ ⟨L, hL⟩ ⟨f : K ⟶ L⟩ hf
     simpa [quotient_map_mem_quasiIso_iff] using hf

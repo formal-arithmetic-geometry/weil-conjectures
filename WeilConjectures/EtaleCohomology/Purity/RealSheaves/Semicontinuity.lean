@@ -120,8 +120,8 @@ theorem norm_le_of_hasEigenvalue_compactTopFrobenius {β : ℝ} (hw : W.HasWeigh
           rw [smul_smul, inv_mul_cancel₀ hqK, one_smul]
       _ = c • v := by rw [h, smul_smul, inv_mul_eq_div]
   -- the local Frobenius at `x` acts on the coinvariants as `γ ^ e`
-  set e := p.degreeOver x.1
-  have he : e ≠ 0 := p.degreeOver_ne_zero x.2
+  set e := p.degreeOver x.val
+  have he : e ≠ 0 := p.degreeOver_ne_zero x.property
   have htriv (g : W.carrier) (hg : g ∈ G) : Q g = 1 :=
     (inferInstance : Representation.IsTrivial (Q.comp G.subtype)).out ⟨g, hg⟩
   have hn : W.frobenius x * (W.frobeniusLift ^ e)⁻¹ ∈ G := by
@@ -146,8 +146,9 @@ theorem norm_le_of_hasEigenvalue_compactTopFrobenius {β : ℝ} (hw : W.HasWeigh
     exact hρx
   have hc0 : c ≠ 0 := div_ne_zero hμ0 hqK
   have hwt := hw x _ hmem
-  rw [frobeniusWeight_le_iff ι (C.one_lt_pointNorm x.2) ((map_ne_zero ι).2 (pow_ne_zero _ hc0)),
-    Scheme.Hom.pointNorm_eq_pow_degreeOver p x.2] at hwt
+  rw [frobeniusWeight_le_iff ι (C.one_lt_pointNorm x.property) ((map_ne_zero ι).2 (pow_ne_zero _
+      hc0)),
+    Scheme.Hom.pointNorm_eq_pow_degreeOver p x.property] at hwt
   -- `|ι c| ≤ q ^ (β / 2)`
   have hcle : ‖ι c‖ ≤ q ^ (β / 2) := by
     have h1 : ‖ι c‖ ^ (2 * e) ≤ (q ^ (β / 2)) ^ (2 * e) := by
@@ -259,7 +260,7 @@ variable {W l ρ ι}
 /-- The local polynomial `ι P_x (ρ, T ^ e_x)` at a closed point `x`, the inverse of the Euler
 factor at `x`. -/
 private noncomputable abbrev localPoly (x : C.finitePoints) : Polynomial ℂ :=
-  ((W.localPolynomial l ρ x).map ι).comp (Polynomial.X ^ p.degreeOver x.1)
+  ((W.localPolynomial l ρ x).map ι).comp (Polynomial.X ^ p.degreeOver x.val)
 
 private theorem eulerFactor_eq (x : C.finitePoints) :
     W.eulerFactor l ρ ι x = ((localPoly (W := W) (l := l) (ρ := ρ) (ι := ι) x :
@@ -270,24 +271,24 @@ private theorem constantCoeff_localPoly (x : C.finitePoints) :
       PowerSeries ℂ) = 1 := by
   rw [← coeff_zero_eq_constantCoeff_apply, Polynomial.coeff_coe,
     Polynomial.coeff_zero_eq_eval_zero, Polynomial.eval_comp, Polynomial.eval_pow,
-    Polynomial.eval_X, zero_pow (p.degreeOver_ne_zero x.2), eval_zero_map_localPolynomial]
+    Polynomial.eval_X, zero_pow (p.degreeOver_ne_zero x.property), eval_zero_map_localPolynomial]
 
 /-- The local factor at `x` is `1` modulo `T ^ e_x`. -/
 private theorem X_pow_dvd_eulerFactor_sub_one (x : C.finitePoints) :
-    X ^ p.degreeOver x.1 ∣ W.eulerFactor l ρ ι x - 1 := by
+    X ^ p.degreeOver x.val ∣ W.eulerFactor l ρ ι x - 1 := by
   have hP : (Polynomial.X : Polynomial ℂ) ∣ (W.localPolynomial l ρ x).map ι - 1 := by
     rw [Polynomial.X_dvd_iff, Polynomial.coeff_sub, Polynomial.coeff_zero_eq_eval_zero,
       eval_zero_map_localPolynomial, AddMonoidAlgebra.coeff_one_zero, sub_self]
   obtain ⟨R, hR⟩ := hP
-  have hQ : (Polynomial.X : Polynomial ℂ) ^ p.degreeOver x.1 ∣
+  have hQ : (Polynomial.X : Polynomial ℂ) ^ p.degreeOver x.val ∣
       localPoly (W := W) (l := l) (ρ := ρ) (ι := ι) x - 1 :=
-    ⟨R.comp (Polynomial.X ^ p.degreeOver x.1), by
+    ⟨R.comp (Polynomial.X ^ p.degreeOver x.val), by
       rw [localPoly, ← Polynomial.one_comp (p := Polynomial.X ^ _), ← Polynomial.sub_comp, hR,
         Polynomial.mul_comp, Polynomial.X_comp]⟩
   have hQ' := map_dvd (Polynomial.coeToPowerSeries.ringHom (R := ℂ)) hQ
   simp only [map_pow, map_sub, map_one, Polynomial.coeToPowerSeries.ringHom_apply,
     Polynomial.coe_X] at hQ'
-  have h := X_pow_dvd_inv_sub_inv (n := p.degreeOver x.1)
+  have h := X_pow_dvd_inv_sub_inv (n := p.degreeOver x.val)
     (by rw [constantCoeff_localPoly]; exact one_ne_zero) (by simp) hQ'
   rwa [inv_one, ← eulerFactor_eq] at h
 
@@ -296,41 +297,41 @@ private noncomputable def lowDegree (T : Set C.finitePoints) (n : ℕ) : Finset 
   ((p.finite_setOf_degreeOver_le n).preimage Subtype.val_injective.injOn).toFinset
 
 private theorem mem_lowDegree {T : Set C.finitePoints} {n : ℕ} {x : T} :
-    x ∈ lowDegree (p := p) T n ↔ p.degreeOver x.1.1 ≤ n := by
+    x ∈ lowDegree (p := p) T n ↔ p.degreeOver x.val.val ≤ n := by
   simp [lowDegree]
 
 private theorem X_pow_dvd_eulerFactor_sub_one_of_notMem {T : Set C.finitePoints} {n : ℕ}
     {x : T} (hx : x ∉ lowDegree (p := p) T n) :
-    X ^ (n + 1) ∣ W.eulerFactor l ρ ι x.1 - 1 := by
+    X ^ (n + 1) ∣ W.eulerFactor l ρ ι x.val - 1 := by
   rw [mem_lowDegree, not_le] at hx
-  exact (pow_dvd_pow X hx).trans (X_pow_dvd_eulerFactor_sub_one x.1)
+  exact (pow_dvd_pow X hx).trans (X_pow_dvd_eulerFactor_sub_one x.val)
 
 variable (W l ρ ι) in
 /-- The Euler series over a set `T` of closed points has constant term `1`. -/
 theorem constantCoeff_tprod_eulerFactor (T : Set C.finitePoints) :
-    constantCoeff (∏' x : T, W.eulerFactor l ρ ι x.1) = 1 := by
-  have hS (m : ℕ) : ∀ x ∉ lowDegree (p := p) T m, X ^ (m + 1) ∣ W.eulerFactor l ρ ι x.1 - 1 :=
+    constantCoeff (∏' x : T, W.eulerFactor l ρ ι x.val) = 1 := by
+  have hS (m : ℕ) : ∀ x ∉ lowDegree (p := p) T m, X ^ (m + 1) ∣ W.eulerFactor l ρ ι x.val - 1 :=
     fun x hx ↦ X_pow_dvd_eulerFactor_sub_one_of_notMem hx
   rw [← coeff_zero_eq_constantCoeff_apply, WithPiTopology.coeff_tprod_of_X_pow_dvd_sub_one
     (lowDegree (p := p) T) hS _ (hS 0) le_rfl, coeff_zero_eq_constantCoeff_apply, map_prod]
-  exact Finset.prod_eq_one fun x _ ↦ constantCoeff_eulerFactor ι x.1
+  exact Finset.prod_eq_one fun x _ ↦ constantCoeff_eulerFactor ι x.val
 
 /-- The coefficients of degree at most `n` of the inverse of the Euler series over `T` are those
 of the finite product of the local polynomials at the points of degree at most `n`. -/
 private theorem coeff_inv_tprod_eulerFactor (T : Set C.finitePoints) (n : ℕ) :
-    coeff n (∏' x : T, W.eulerFactor l ρ ι x.1)⁻¹ =
+    coeff n (∏' x : T, W.eulerFactor l ρ ι x.val)⁻¹ =
       (∏ x ∈ lowDegree (p := p) T n,
-        localPoly (W := W) (l := l) (ρ := ρ) (ι := ι) x.1).coeff n := by
+        localPoly (W := W) (l := l) (ρ := ρ) (ι := ι) x.val).coeff n := by
   set S := lowDegree (p := p) T n
-  set L := ∏' x : T, W.eulerFactor l ρ ι x.1
-  set F : PowerSeries ℂ := ∏ x ∈ S, W.eulerFactor l ρ ι x.1
-  have hS (m : ℕ) : ∀ x ∉ lowDegree (p := p) T m, X ^ (m + 1) ∣ W.eulerFactor l ρ ι x.1 - 1 :=
+  set L := ∏' x : T, W.eulerFactor l ρ ι x.val
+  set F : PowerSeries ℂ := ∏ x ∈ S, W.eulerFactor l ρ ι x.val
+  have hS (m : ℕ) : ∀ x ∉ lowDegree (p := p) T m, X ^ (m + 1) ∣ W.eulerFactor l ρ ι x.val - 1 :=
     fun x hx ↦ X_pow_dvd_eulerFactor_sub_one_of_notMem hx
   have hcoeff (k : ℕ) (hk : k ≤ n) : coeff k L = coeff k F :=
     WithPiTopology.coeff_tprod_of_X_pow_dvd_sub_one (lowDegree (p := p) T) hS S (hS n) hk
   have hF0 : constantCoeff F = 1 := by
     rw [map_prod]
-    exact Finset.prod_eq_one fun x _ ↦ constantCoeff_eulerFactor ι x.1
+    exact Finset.prod_eq_one fun x _ ↦ constantCoeff_eulerFactor ι x.val
   have hL0 : constantCoeff L = 1 := by
     rw [← coeff_zero_eq_constantCoeff_apply, hcoeff 0 (Nat.zero_le _),
       coeff_zero_eq_constantCoeff_apply, hF0]
@@ -340,7 +341,7 @@ private theorem coeff_inv_tprod_eulerFactor (T : Set C.finitePoints) (n : ℕ) :
     rw [map_sub, hcoeff m (Nat.lt_succ_iff.1 hm), sub_self]
   have hinv := X_pow_dvd_inv_sub_inv (by rw [hL0]; exact one_ne_zero)
     (by rw [hF0]; exact one_ne_zero) hLF
-  have hFinv : F⁻¹ = ((∏ x ∈ S, localPoly (W := W) (l := l) (ρ := ρ) (ι := ι) x.1 :
+  have hFinv : F⁻¹ = ((∏ x ∈ S, localPoly (W := W) (l := l) (ρ := ρ) (ι := ι) x.val :
       Polynomial ℂ) : PowerSeries ℂ) := by
     rw [PowerSeries.inv_eq_iff_mul_eq_one (by rw [hF0]; exact one_ne_zero),
       ← Polynomial.coeToPowerSeries.ringHom_apply, map_prod, ← Finset.prod_mul_distrib]
@@ -355,32 +356,32 @@ private theorem coeff_inv_tprod_eulerFactor (T : Set C.finitePoints) (n : ℕ) :
 `q ^ (e_x β / 2)`. -/
 private theorem norm_le_of_frobeniusWeight_le {β : ℝ} {x : C.finitePoints}
     {α : PadicAlgCl l} (hα : α ∈ W.localEigenvalues l ρ x)
-    (hw : frobeniusWeight ι (C.pointNorm x.1) α ≤ β) :
-    ‖ι α‖ ≤ ((Nat.card K : ℝ) ^ (β / 2)) ^ p.degreeOver x.1 := by
+    (hw : frobeniusWeight ι (C.pointNorm x.val) α ≤ β) :
+    ‖ι α‖ ≤ ((Nat.card K : ℝ) ^ (β / 2)) ^ p.degreeOver x.val := by
   have hα0 : ι α ≠ 0 := (map_ne_zero ι).2 fun h ↦ zero_notMem_localEigenvalues x (h ▸ hα)
-  rw [frobeniusWeight_le_iff ι (C.one_lt_pointNorm x.2) hα0,
-    Scheme.Hom.pointNorm_eq_pow_degreeOver p x.2] at hw
+  rw [frobeniusWeight_le_iff ι (C.one_lt_pointNorm x.property) hα0,
+    Scheme.Hom.pointNorm_eq_pow_degreeOver p x.property] at hw
   have hq0 : (0 : ℝ) < Nat.card K := by exact_mod_cast Nat.card_pos (α := K)
-  have heq : (((Nat.card K : ℝ) ^ (β / 2)) ^ p.degreeOver x.1) ^ 2 =
-      ((Nat.card K ^ p.degreeOver x.1 : ℕ) : ℝ) ^ β := by
-    rw [Nat.cast_pow, ← Real.rpow_natCast (((Nat.card K : ℝ) ^ (β / 2)) ^ p.degreeOver x.1) 2,
-      ← Real.rpow_natCast ((Nat.card K : ℝ) ^ (β / 2)) (p.degreeOver x.1),
+  have heq : (((Nat.card K : ℝ) ^ (β / 2)) ^ p.degreeOver x.val) ^ 2 =
+      ((Nat.card K ^ p.degreeOver x.val : ℕ) : ℝ) ^ β := by
+    rw [Nat.cast_pow, ← Real.rpow_natCast (((Nat.card K : ℝ) ^ (β / 2)) ^ p.degreeOver x.val) 2,
+      ← Real.rpow_natCast ((Nat.card K : ℝ) ^ (β / 2)) (p.degreeOver x.val),
       ← Real.rpow_mul hq0.le, ← Real.rpow_mul hq0.le,
-      ← Real.rpow_natCast (Nat.card K : ℝ) (p.degreeOver x.1), ← Real.rpow_mul hq0.le]
+      ← Real.rpow_natCast (Nat.card K : ℝ) (p.degreeOver x.val), ← Real.rpow_mul hq0.le]
     congr 1
     push_cast
     ring
-  have h2 : ‖ι α‖ ^ 2 ≤ ((((Nat.card K : ℝ) ^ (β / 2)) ^ p.degreeOver x.1)) ^ 2 :=
+  have h2 : ‖ι α‖ ^ 2 ≤ ((((Nat.card K : ℝ) ^ (β / 2)) ^ p.degreeOver x.val)) ^ 2 :=
     heq ▸ hw
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 h2
 
 /-- The weighted norm of the local polynomial at a point of weights at most `β`. -/
 private theorem wnorm_localPoly_le {r : ℝ} (hr : 0 ≤ r) {β : ℝ} (x : C.finitePoints)
-    (hw : ∀ α ∈ W.localEigenvalues l ρ x, frobeniusWeight ι (C.pointNorm x.1) α ≤ β) :
+    (hw : ∀ α ∈ W.localEigenvalues l ρ x, frobeniusWeight ι (C.pointNorm x.val) α ≤ β) :
     wnorm r (localPoly (W := W) (l := l) (ρ := ρ) (ι := ι) x) ≤
       Real.exp (Module.finrank (PadicAlgCl l) V *
-        ((Nat.card K : ℝ) ^ (β / 2) * r) ^ p.degreeOver x.1) := by
-  set e := p.degreeOver x.1
+        ((Nat.card K : ℝ) ^ (β / 2) * r) ^ p.degreeOver x.val) := by
+  set e := p.degreeOver x.val
   set c : ℝ := ((Nat.card K : ℝ) ^ (β / 2) * r) ^ e
   have hc : 0 ≤ c := by positivity
   rw [localPoly, map_localPolynomial, Polynomial.multiset_prod_comp, Multiset.map_map]
@@ -409,7 +410,7 @@ private theorem wnorm_localPoly_le {r : ℝ} (hr : 0 ≤ r) {β : ℝ} (x : C.fi
         gcongr
         linarith [Real.add_one_le_exp c]
     _ = Real.exp (Module.finrank (PadicAlgCl l) V * c) := by
-        rw [← Real.exp_nat_mul]
+        rw [← Real.exp_natCast_mul]
 
 variable (W l ρ ι)
 
@@ -420,11 +421,11 @@ Let `T` be a set of closed points of `C₀` with at most `A q ^ e` points of deg
 `∏_{x ∈ T} ι P_x (ℱ, T ^ e_x)⁻¹` converges on the disc of radius `r` whenever
 `q ^ (β / 2 + 1) r < 1`. -/
 theorem le_radius_inv_tprod_eulerFactor (T : Set C.finitePoints) {β : ℝ}
-    (hw : ∀ x ∈ T, ∀ α ∈ W.localEigenvalues l ρ x, frobeniusWeight ι (C.pointNorm x.1) α ≤ β)
+    (hw : ∀ x ∈ T, ∀ α ∈ W.localEigenvalues l ρ x, frobeniusWeight ι (C.pointNorm x.val) α ≤ β)
     {A : ℝ} (hA : ∀ (s : Finset T) (e : ℕ),
-      ((s.filter fun x ↦ p.degreeOver x.1.1 = e).card : ℝ) ≤ A * (Nat.card K : ℝ) ^ e)
+      ((s.filter fun x ↦ p.degreeOver x.val.val = e).card : ℝ) ≤ A * (Nat.card K : ℝ) ^ e)
     {r : ℝ≥0} (hr : (Nat.card K : ℝ) ^ (β / 2 + 1) * r < 1) :
-    (r : ℝ≥0∞) ≤ (∏' x : T, W.eulerFactor l ρ ι x.1)⁻¹.radius := by
+    (r : ℝ≥0∞) ≤ (∏' x : T, W.eulerFactor l ρ ι x.val)⁻¹.radius := by
   classical
   set q : ℝ := (Nat.card K : ℝ) with hqdef
   have hq0 : 0 < q := by rw [hqdef]; exact_mod_cast Nat.card_pos (α := K)
@@ -443,21 +444,21 @@ theorem le_radius_inv_tprod_eulerFactor (T : Set C.finitePoints) {β : ℝ}
   have hgeom : Summable fun e : ℕ ↦ (q * c) ^ e :=
     summable_geometric_of_lt_one (by positivity) hqc
   -- the sum of `c ^ e_x` over a finite set of points of `T` is at most `B`
-  have hsum (s : Finset T) : ∑ x ∈ s, c ^ p.degreeOver x.1.1 ≤ B := by
-    rw [← Finset.sum_fiberwise_of_maps_to (g := fun x : T ↦ p.degreeOver x.1.1)
-      (t := s.image fun x : T ↦ p.degreeOver x.1.1) fun x hx ↦ Finset.mem_image_of_mem _ hx]
-    calc ∑ e ∈ s.image fun x : T ↦ p.degreeOver x.1.1,
-          ∑ x ∈ s with p.degreeOver x.1.1 = e, c ^ p.degreeOver x.1.1
-        = ∑ e ∈ s.image fun x : T ↦ p.degreeOver x.1.1,
-            ((s.filter fun x ↦ p.degreeOver x.1.1 = e).card : ℝ) * c ^ e := by
+  have hsum (s : Finset T) : ∑ x ∈ s, c ^ p.degreeOver x.val.val ≤ B := by
+    rw [← Finset.sum_fiberwise_of_maps_to (g := fun x : T ↦ p.degreeOver x.val.val)
+      (t := s.image fun x : T ↦ p.degreeOver x.val.val) fun x hx ↦ Finset.mem_image_of_mem _ hx]
+    calc ∑ e ∈ s.image fun x : T ↦ p.degreeOver x.val.val,
+          ∑ x ∈ s with p.degreeOver x.val.val = e, c ^ p.degreeOver x.val.val
+        = ∑ e ∈ s.image fun x : T ↦ p.degreeOver x.val.val,
+            ((s.filter fun x ↦ p.degreeOver x.val.val = e).card : ℝ) * c ^ e := by
           refine Finset.sum_congr rfl fun e _ ↦ ?_
           rw [Finset.sum_congr rfl fun x hx ↦ by rw [(Finset.mem_filter.1 hx).2],
             Finset.sum_const, nsmul_eq_mul]
-      _ ≤ ∑ e ∈ s.image fun x : T ↦ p.degreeOver x.1.1, A * (q * c) ^ e := by
+      _ ≤ ∑ e ∈ s.image fun x : T ↦ p.degreeOver x.val.val, A * (q * c) ^ e := by
           refine Finset.sum_le_sum fun e _ ↦ ?_
           have h := mul_le_mul_of_nonneg_right (hA s e) (pow_nonneg hc e)
           rwa [mul_assoc, ← mul_pow] at h
-      _ = A * ∑ e ∈ s.image fun x : T ↦ p.degreeOver x.1.1, (q * c) ^ e := by
+      _ = A * ∑ e ∈ s.image fun x : T ↦ p.degreeOver x.val.val, (q * c) ^ e := by
           rw [Finset.mul_sum]
       _ ≤ B := mul_le_mul_of_nonneg_left
           (hgeom.sum_le_tsum _ fun e _ ↦ by positivity) hA0
@@ -465,11 +466,11 @@ theorem le_radius_inv_tprod_eulerFactor (T : Set C.finitePoints) {β : ℝ}
   rw [coeff_inv_tprod_eulerFactor]
   refine (norm_coeff_mul_pow_le_wnorm (by positivity) _ n).trans ?_
   refine (wnorm_prod_le (by positivity) _ _).trans ?_
-  calc ∏ x ∈ lowDegree (p := p) T n, wnorm r (localPoly (W := W) (l := l) (ρ := ρ) (ι := ι) x.1)
-      ≤ ∏ x ∈ lowDegree (p := p) T n, Real.exp (d * c ^ p.degreeOver x.1.1) :=
+  calc ∏ x ∈ lowDegree (p := p) T n, wnorm r (localPoly (W := W) (l := l) (ρ := ρ) (ι := ι) x.val)
+      ≤ ∏ x ∈ lowDegree (p := p) T n, Real.exp (d * c ^ p.degreeOver x.val.val) :=
         Finset.prod_le_prod₀ (fun x _ ↦ wnorm_nonneg (by positivity) _)
-          fun x _ ↦ wnorm_localPoly_le (by positivity) x.1 (hw x.1 x.2)
-    _ = Real.exp (d * ∑ x ∈ lowDegree (p := p) T n, c ^ p.degreeOver x.1.1) := by
+          fun x _ ↦ wnorm_localPoly_le (by positivity) x.val (hw x.val x.property)
+    _ = Real.exp (d * ∑ x ∈ lowDegree (p := p) T n, c ^ p.degreeOver x.val.val) := by
         rw [← Real.exp_sum, Finset.mul_sum]
     _ ≤ Real.exp (d * B) := by
         gcongr
@@ -491,7 +492,7 @@ variable {C U : Scheme.{u}} {p : C ⟶ Spec (.of K)} [IsCurve p] {pU : U ⟶ Spe
 the local factor at `s` of the `L`-series of the middle extension `j_* ℱ`. -/
 noncomputable def boundaryPolynomial (ρ : Representation (PadicAlgCl l) WU.carrier V)
     (s : ↥((Set.range j.base)ᶜ)) : Polynomial ℂ :=
-  ((D.boundaryFrobenius l ρ s).charpolyRev.map ι).comp (Polynomial.X ^ p.degreeOver s.1)
+  ((D.boundaryFrobenius l ρ s).charpolyRev.map ι).comp (Polynomial.X ^ p.degreeOver s.val)
 
 /-- The Euler-product identity for middle extensions, on the representation side, as a
 hypothesis on a boundary datum.
@@ -505,10 +506,10 @@ def HasMiddleExtensionEulerProduct [SmoothOfRelativeDimension 1 p] [Geometricall
   ∀ {V : Type u} [AddCommGroup V] [Module (PadicAlgCl l) V] [FiniteDimensional (PadicAlgCl l) V]
     {X' : C.Opens}, IsAffineOpen X' → ∀ ρ : Representation (PadicAlgCl l) WU.carrier V,
     WU.IsLisse l ρ → ∃ P : Polynomial ℂ,
-      (∏' x : {x : U.finitePoints | j.base x.1 ∈ X'}, WU.eulerFactor l ρ ι x.1) *
+      (∏' x : {x : U.finitePoints | j.base x.val ∈ X'}, WU.eulerFactor l ρ ι x.val) *
         (((WU.compactTopFrobenius l ρ).charpolyRev.map ι : Polynomial ℂ) : PowerSeries ℂ) =
-      P * ((∏ᶠ s : {s : ↥((Set.range j.base)ᶜ) // s.1 ∈ X'},
-        D.boundaryPolynomial l ι ρ s.1 : Polynomial ℂ) : PowerSeries ℂ)
+      P * ((∏ᶠ s : {s : ↥((Set.range j.base)ᶜ) // s.val ∈ X'},
+        D.boundaryPolynomial l ι ρ s.val : Polynomial ℂ) : PowerSeries ℂ)
 
 omit [FiniteDimensional (PadicAlgCl l) V] in
 /-- The eigenvalues of the boundary Frobenius are nonzero, since `F_s` acts invertibly. -/
@@ -529,7 +530,7 @@ theorem ne_zero_of_hasEigenvalue_boundaryFrobenius
 theorem eval_zero_boundaryPolynomial (ρ : Representation (PadicAlgCl l) WU.carrier V)
     (s : ↥((Set.range j.base)ᶜ)) : (D.boundaryPolynomial l ι ρ s).eval 0 = 1 := by
   rw [boundaryPolynomial, Polynomial.eval_comp, Polynomial.eval_pow, Polynomial.eval_X,
-    zero_pow (p.degreeOver_ne_zero (D.boundary_subset_finitePoints s.2)),
+    zero_pow (p.degreeOver_ne_zero (D.boundary_subset_finitePoints s.property)),
     LinearMap.charpolyRev_eq_prod_roots, Polynomial.map_multiset_prod_one_sub_C_mul_X,
     Polynomial.eval_multiset_prod, Multiset.map_map]
   exact Multiset.prod_eq_one fun a ha ↦ by
@@ -541,7 +542,7 @@ polynomial at `s`, with `z ^ e_s = (ι α)⁻¹`. -/
 theorem eval_boundaryPolynomial_eq_zero (ρ : Representation (PadicAlgCl l) WU.carrier V)
     (s : ↥((Set.range j.base)ᶜ)) {α : PadicAlgCl l}
     (hα : (D.boundaryFrobenius l ρ s).HasEigenvalue α) {z : ℂ}
-    (hz : z ^ p.degreeOver s.1 = (ι α)⁻¹) : (D.boundaryPolynomial l ι ρ s).eval z = 0 := by
+    (hz : z ^ p.degreeOver s.val = (ι α)⁻¹) : (D.boundaryPolynomial l ι ρ s).eval z = 0 := by
   have hα0 : ι α ≠ 0 := (map_ne_zero ι).2 (D.ne_zero_of_hasEigenvalue_boundaryFrobenius l ρ s hα)
   have hroot : α ∈ (D.boundaryFrobenius l ρ s).charpoly.roots := by
     rw [Polynomial.mem_roots (LinearMap.charpoly_monic _).ne_zero,
@@ -559,8 +560,8 @@ include D in
 bound: there is `A` with at most `A q ^ e` points of degree `e`
 among them. -/
 theorem exists_card_filter_degreeOver_le {X' : C.Opens} (hX' : IsAffineOpen X') :
-    ∃ A : ℝ, ∀ (t : Finset {x : U.finitePoints | j.base x.1 ∈ X'}) (e : ℕ),
-      ((t.filter fun x ↦ pU.degreeOver x.1.1 = e).card : ℝ) ≤ A * (Nat.card K : ℝ) ^ e := by
+    ∃ A : ℝ, ∀ (t : Finset {x : U.finitePoints | j.base x.val ∈ X'}) (e : ℕ),
+      ((t.filter fun x ↦ pU.degreeOver x.val.val = e).card : ℝ) ≤ A * (Nat.card K : ℝ) ^ e := by
   classical
   have : IsAffine X'.toScheme := hX'
   have hdim : topologicalKrullDim X'.toScheme ≤ 1 :=
@@ -571,26 +572,26 @@ theorem exists_card_filter_degreeOver_le {X' : C.Opens} (hX' : IsAffineOpen X') 
   refine ⟨d, fun t e ↦ ?_⟩
   rcases eq_or_ne e 0 with rfl | he
   · rw [Finset.card_eq_zero.2 (Finset.filter_eq_empty_iff.2 fun x _ ↦
-      pU.degreeOver_ne_zero x.1.2)]
+      pU.degreeOver_ne_zero x.val.property)]
     simp
   -- the points of `t` of degree `e`, as points of `X'₀`
-  let φ : {x : U.finitePoints | j.base x.1 ∈ X'} → X'.toScheme.finitePoints := fun x ↦
-    ⟨⟨j.base x.1.1, x.2⟩, (Scheme.Hom.mem_finitePoints_iff_of_isIso X'.ι _).1
-      ((Scheme.Hom.mem_finitePoints_iff_of_isIso j x.1.1).2 x.1.2)⟩
+  let φ : {x : U.finitePoints | j.base x.val ∈ X'} → X'.toScheme.finitePoints := fun x ↦
+    ⟨⟨j.base x.val.val, x.property⟩, (Scheme.Hom.mem_finitePoints_iff_of_isIso X'.ι _).1
+      ((Scheme.Hom.mem_finitePoints_iff_of_isIso j x.val.val).2 x.val.property)⟩
   have hφ : Function.Injective φ := fun x y h ↦ by
-    have h' : j.base x.1.1 = j.base y.1.1 := congrArg (fun z ↦ z.1.1) h
+    have h' : j.base x.val.val = j.base y.val.val := congrArg (fun z ↦ z.val.val) h
     exact Subtype.ext (Subtype.ext (j.isOpenEmbedding.injective h'))
-  have hφdeg (x : {x : U.finitePoints | j.base x.1 ∈ X'}) :
-      (X'.ι ≫ p).degreeOver (φ x).1 = pU.degreeOver x.1.1 := by
+  have hφdeg (x : {x : U.finitePoints | j.base x.val ∈ X'}) :
+      (X'.ι ≫ p).degreeOver (φ x).val = pU.degreeOver x.val.val := by
     rw [Scheme.Hom.degreeOver_comp_of_isIso, hdeg]
     rfl
-  set S := (t.filter fun x ↦ pU.degreeOver x.1.1 = e).image φ
-  have hS : S.card = (t.filter fun x ↦ pU.degreeOver x.1.1 = e).card :=
+  set S := (t.filter fun x ↦ pU.degreeOver x.val.val = e).image φ
+  have hS : S.card = (t.filter fun x ↦ pU.degreeOver x.val.val = e).card :=
     Finset.card_image_of_injective _ hφ
   set T' := ((X'.ι ≫ p).finite_setOf_degreeOver_le e).toFinset
   have hcount := (X'.ι ≫ p).pointCount_eq_sum he (T := T') fun y hy ↦ by
     simpa [T'] using Nat.le_of_dvd (Nat.pos_of_ne_zero he) hy
-  have hST : S ⊆ T'.filter fun y ↦ (X'.ι ≫ p).degreeOver y.1 ∣ e := by
+  have hST : S ⊆ T'.filter fun y ↦ (X'.ι ≫ p).degreeOver y.val ∣ e := by
     intro y hy
     obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 hy
     have hxe := (Finset.mem_filter.1 hx).2
@@ -598,8 +599,8 @@ theorem exists_card_filter_degreeOver_le {X' : C.Opens} (hX' : IsAffineOpen X') 
   have hle : S.card ≤ (X'.ι ≫ p).pointCount e := by
     rw [hcount]
     calc S.card = ∑ y ∈ S, 1 := by simp
-      _ ≤ ∑ y ∈ S, (X'.ι ≫ p).degreeOver y.1 := Finset.sum_le_sum fun y _ ↦
-          Nat.one_le_iff_ne_zero.2 ((X'.ι ≫ p).degreeOver_ne_zero y.2)
+      _ ≤ ∑ y ∈ S, (X'.ι ≫ p).degreeOver y.val := Finset.sum_le_sum fun y _ ↦
+          Nat.one_le_iff_ne_zero.2 ((X'.ι ≫ p).degreeOver_ne_zero y.property)
       _ ≤ _ := Finset.sum_le_sum_of_subset hST
   rw [← hS]
   exact_mod_cast hle.trans (hd e he)
@@ -615,7 +616,7 @@ theorem frobeniusWeight_le_add_two [SmoothOfRelativeDimension 1 p] [Geometricall
     (hρ : WU.IsLisse l ρ) {β : ℝ} (hw : WU.HasWeightsAtMost l ρ ι β)
     (s : ↥((Set.range j.base)ᶜ)) {α : PadicAlgCl l}
     (hα : (D.boundaryFrobenius l ρ s).HasEigenvalue α) :
-    WeilGroup.frobeniusWeight ι (C.pointNorm s.1) α ≤ β + 2 := by
+    WeilGroup.frobeniusWeight ι (C.pointNorm s.val) α ≤ β + 2 := by
   classical
   open PowerSeries in
   set q : ℝ := (Nat.card K : ℝ) with hqdef
@@ -624,12 +625,12 @@ theorem frobeniusWeight_le_add_two [SmoothOfRelativeDimension 1 p] [Geometricall
     rw [hqdef]
     exact_mod_cast this
   have hq0 : 0 < q := zero_lt_one.trans hq
-  have hsfin : s.1 ∈ C.finitePoints := D.boundary_subset_finitePoints s.2
-  set e := p.degreeOver s.1
+  have hsfin : s.val ∈ C.finitePoints := D.boundary_subset_finitePoints s.property
+  set e := p.degreeOver s.val
   have he : e ≠ 0 := p.degreeOver_ne_zero hsfin
   -- an affine neighbourhood `X'₀` of `s` and the closed points of `U'₀ = U₀ ∩ X'₀`
-  obtain ⟨X', hX', hsX', -⟩ := exists_isAffineOpen_mem_and_subset (U := ⊤) (x := s.1) trivial
-  set T : Set U.finitePoints := {x | j.base x.1 ∈ X'}
+  obtain ⟨X', hX', hsX', -⟩ := exists_isAffineOpen_mem_and_subset (U := ⊤) (x := s.val) trivial
+  set T : Set U.finitePoints := {x | j.base x.val ∈ X'}
   obtain ⟨A, hA⟩ := D.exists_card_filter_degreeOver_le hX'
   -- the eigenvalues of the geometric Frobenius on `H_c²`
   obtain ⟨x₀, hx₀⟩ := pU.exists_mem_finitePoints
@@ -646,7 +647,7 @@ theorem frobeniusWeight_le_add_two [SmoothOfRelativeDimension 1 p] [Geometricall
     rw [← Real.rpow_add hq0, add_neg_cancel, Real.rpow_zero]
   -- the Euler product identity
   obtain ⟨P, hP⟩ := hD hX' ρ hρ
-  set L := ∏' x : T, WU.eulerFactor l ρ ι x.1
+  set L := ∏' x : T, WU.eulerFactor l ρ ι x.val
   set Dser : PowerSeries ℂ :=
     (((WU.compactTopFrobenius l ρ).charpolyRev.map ι : Polynomial ℂ) : PowerSeries ℂ)
     with hDdef
@@ -659,15 +660,16 @@ theorem frobeniusWeight_le_add_two [SmoothOfRelativeDimension 1 p] [Geometricall
       obtain ⟨c, -, rfl⟩ := Multiset.mem_map.1 ha
       simp]
   have hL0 : PowerSeries.constantCoeff L = 1 := WU.constantCoeff_tprod_eulerFactor l ρ ι T
-  have : Finite {s : ↥((Set.range j.base)ᶜ) // s.1 ∈ X'} :=
+  have : Finite {s : ↥((Set.range j.base)ᶜ) // s.val ∈ X'} :=
     have := D.finite_boundary.to_subtype
     Subtype.finite
-  set B : Polynomial ℂ := ∏ᶠ s : {s : ↥((Set.range j.base)ᶜ) // s.1 ∈ X'},
-    D.boundaryPolynomial l ι ρ s.1 with hBdef
+  set B : Polynomial ℂ := ∏ᶠ s : {s : ↥((Set.range j.base)ᶜ) // s.val ∈ X'},
+    D.boundaryPolynomial l ι ρ s.val with hBdef
   have hev (z : ℂ) : B.eval z =
-      ∏ᶠ s : {s : ↥((Set.range j.base)ᶜ) // s.1 ∈ X'}, (D.boundaryPolynomial l ι ρ s.1).eval z := by
+      ∏ᶠ s : {s : ↥((Set.range j.base)ᶜ) // s.val ∈ X'}, (D.boundaryPolynomial l ι ρ s.val).eval
+          z := by
     have := MonoidHom.map_finprod (Polynomial.evalRingHom z : Polynomial ℂ →* ℂ)
-      (f := fun s : {s : ↥((Set.range j.base)ᶜ) // s.1 ∈ X'} ↦ D.boundaryPolynomial l ι ρ s.1)
+      (f := fun s : {s : ↥((Set.range j.base)ᶜ) // s.val ∈ X'} ↦ D.boundaryPolynomial l ι ρ s.val)
       (Set.toFinite _)
     simpa [hBdef] using this
   have hB0 : B.coeff 0 ≠ 0 := by
@@ -777,7 +779,7 @@ theorem frobeniusWeight_le_add_div_two_pow [SmoothOfRelativeDimension 1 p]
       WU.IsLisse l ρ → ∀ {β : ℝ}, WU.HasWeightsAtMost l ρ ι β →
       ∀ (s : ↥((Set.range j.base)ᶜ)) {α : PadicAlgCl l},
         (D.boundaryFrobenius l ρ s).HasEigenvalue α →
-        WeilGroup.frobeniusWeight ι (C.pointNorm s.1) α ≤ β + 2 / 2 ^ k := by
+        WeilGroup.frobeniusWeight ι (C.pointNorm s.val) α ≤ β + 2 / 2 ^ k := by
   induction k with
   | zero =>
     intro V _ _ _ ρ hρ β hw s α hα
@@ -801,7 +803,7 @@ theorem frobeniusWeight_le_of_hasEigenvalue_boundaryFrobenius [SmoothOfRelativeD
     (ρ : Representation (PadicAlgCl l) WU.carrier V) (hρ : WU.IsLisse l ρ) {β : ℝ}
     (hw : WU.HasWeightsAtMost l ρ ι β) (s : ↥((Set.range j.base)ᶜ)) {α : PadicAlgCl l}
     (hα : (D.boundaryFrobenius l ρ s).HasEigenvalue α) :
-    WeilGroup.frobeniusWeight ι (C.pointNorm s.1) α ≤ β := by
+    WeilGroup.frobeniusWeight ι (C.pointNorm s.val) α ≤ β := by
   refine le_of_forall_pos_lt_add fun ε hε ↦ ?_
   obtain ⟨k, hk⟩ := exists_pow_lt_of_lt_one (half_pos hε) one_half_lt_one
   have h := D.frobeniusWeight_le_add_div_two_pow l ι hD k ρ hρ hw s hα
@@ -825,16 +827,16 @@ theorem sq_norm_le_rpow_of_hasEigenvalue_boundaryFrobenius [SmoothOfRelativeDime
     (hD : D.HasMiddleExtensionEulerProduct l ι)
     (ρ : Representation (PadicAlgCl l) WU.carrier V) (hρ : WU.IsLisse l ρ) {β : ℝ}
     (hβ : ∀ (x : U.finitePoints), ∀ α ∈ WU.localEigenvalues l ρ x,
-      ‖ι α‖ ^ 2 ≤ (U.pointNorm x.1 : ℝ) ^ β)
+      ‖ι α‖ ^ 2 ≤ (U.pointNorm x.val : ℝ) ^ β)
     (s : ↥((Set.range j.base)ᶜ)) {α : PadicAlgCl l}
     (hα : (D.boundaryFrobenius l ρ s).HasEigenvalue α) :
-    ‖ι α‖ ^ 2 ≤ (C.pointNorm s.1 : ℝ) ^ β := by
+    ‖ι α‖ ^ 2 ≤ (C.pointNorm s.val : ℝ) ^ β := by
   have hw : WU.HasWeightsAtMost l ρ ι β := fun x a ha ↦
-    (WeilGroup.frobeniusWeight_le_iff ι (U.one_lt_pointNorm x.2)
+    (WeilGroup.frobeniusWeight_le_iff ι (U.one_lt_pointNorm x.property)
       ((map_ne_zero ι).2 fun h ↦ WeilGroup.zero_notMem_localEigenvalues x (h ▸ ha))).2
       (hβ x a ha)
   exact (WeilGroup.frobeniusWeight_le_iff ι
-    (C.one_lt_pointNorm (D.boundary_subset_finitePoints s.2))
+    (C.one_lt_pointNorm (D.boundary_subset_finitePoints s.property))
     ((map_ne_zero ι).2 (D.ne_zero_of_hasEigenvalue_boundaryFrobenius l ρ s hα))).1
     (D.frobeniusWeight_le_of_hasEigenvalue_boundaryFrobenius l ι hD ρ hρ hw s hα)
 
@@ -850,7 +852,7 @@ theorem hasEigenvalue_boundaryFrobenius_of_forall_inertia
   have hvs : v ∈ D.boundaryStalk l ρ s := by
     rw [boundaryStalk, Representation.mem_invariants]
     intro g
-    simp [htriv g.1 g.2]
+    simp [htriv g.val g.property]
   refine Module.End.hasEigenvalue_of_hasEigenvector (x := ⟨v, hvs⟩) ⟨?_, ?_⟩
   · rw [Module.End.mem_eigenspace_iff]
     ext
@@ -869,7 +871,7 @@ theorem frobeniusWeight_eq_of_isPunctuallyPure [SmoothOfRelativeDimension 1 p]
     (hpure : WU.IsPunctuallyPure l ρ ι w) (s : ↥((Set.range j.base)ᶜ))
     (htriv : ∀ g ∈ D.inertia s, ρ g = 1) {α : PadicAlgCl l}
     (hα : Module.End.HasEigenvalue (ρ (D.residueFrobenius s)) α) :
-    WeilGroup.frobeniusWeight ι (C.pointNorm s.1) α = w := by
+    WeilGroup.frobeniusWeight ι (C.pointNorm s.val) α = w := by
   have hle := D.frobeniusWeight_le_of_hasEigenvalue_boundaryFrobenius l ι hD ρ hρ
     (fun x a ha ↦ (hpure x a ha).le) s (D.hasEigenvalue_boundaryFrobenius_of_forall_inertia l
       htriv hα)

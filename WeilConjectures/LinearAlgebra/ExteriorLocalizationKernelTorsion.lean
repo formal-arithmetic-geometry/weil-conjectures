@@ -77,7 +77,7 @@ private theorem extendMulti_apply (n : ℕ)
     exact congrArg b (Subsingleton.elim _ _)
   | succ n ih =>
     simp only [extendMulti, LinearMap.coe_comp, Function.comp_apply,
-      LinearEquiv.coe_coe, multilinearCurryLeftEquiv_symm_apply,
+      LinearEquiv.coe_toLinearMap, multilinearCurryLeftEquiv_symm_apply,
       LinearMap.uncurryLeft_apply, IsLocalizedModule.map_apply]
     change extendMulti (A := A) S f n (b.curryLeft (a 0))
       (fun i => f (a i.succ)) = b a

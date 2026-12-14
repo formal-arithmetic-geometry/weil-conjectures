@@ -43,12 +43,12 @@ namespace AlgebraicGeometry.Scheme.Modules
 is finitely presented. No Noetherian or coherence hypothesis is required. -/
 private theorem finitePresentation_of_affine_sections (X : Scheme.{u}) (F : X.Modules)
     [F.IsQuasicoherent]
-    (hF : ∀ U : X.affineOpens, Module.FinitePresentation Γ(X, U.1) Γ(F, U.1)) :
+    (hF : ∀ U : X.affineOpens, Module.FinitePresentation Γ(X, U.val) Γ(F, U.val)) :
     F.IsFinitePresentation := by
-  have (U : X.affineOpens) : (F.over U.1).IsFinitePresentation := by
+  have (U : X.affineOpens) : (F.over U.val).IsFinitePresentation := by
     exact (((quasicoherent_finite_type_affine.{u, u} X).2 F inferInstance).1
-      U.1 U.2).2.mpr (hF U)
-  exact SheafOfModules.IsFinitePresentation.of_coversTop F (fun U : X.affineOpens ↦ U.1)
+      U.val U.property).2.mpr (hF U)
+  exact SheafOfModules.IsFinitePresentation.of_coversTop F (fun U : X.affineOpens ↦ U.val)
     ((Opens.coversTop_iff X _).mpr
       (TopologicalSpace.IsOpenCover.mk (iSup_affineOpens_eq_top X)))
 
@@ -150,16 +150,16 @@ theorem exists_integral_ideal_common_submodule (X W : Scheme.{u})
     ((isCoherent_iff_isQuasicoherent_and_isFiniteType X _).mp hQd).1
   have hQafp : (cokernel a).IsFinitePresentation :=
     finitePresentation_of_affine_sections X _ fun U ↦ by
-      have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-      have : Module.Finite Γ(X, U.1) Γ(cokernel a, U.1) :=
-        coherent_affine_sections_finite X _ hQa U.1 U.2
-      exact Module.finitePresentation_of_finite Γ(X, U.1) Γ(cokernel a, U.1)
+      have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+      have : Module.Finite Γ(X, U.val) Γ(cokernel a, U.val) :=
+        coherent_affine_sections_finite X _ hQa U.val U.property
+      exact Module.finitePresentation_of_finite Γ(X, U.val) Γ(cokernel a, U.val)
   have hQdfp : (cokernel d).IsFinitePresentation :=
     finitePresentation_of_affine_sections X _ fun U ↦ by
-      have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-      have : Module.Finite Γ(X, U.1) Γ(cokernel d, U.1) :=
-        coherent_affine_sections_finite X _ hQd U.1 U.2
-      exact Module.finitePresentation_of_finite Γ(X, U.1) Γ(cokernel d, U.1)
+      have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+      have : Module.Finite Γ(X, U.val) Γ(cokernel d, U.val) :=
+        coherent_affine_sections_finite X _ hQd U.val U.property
+      exact Module.finitePresentation_of_finite Γ(X, U.val) Γ(cokernel d, U.val)
   refine ⟨K, a, d, ha, hd, hQa, hQd, hQafp, hQdfp, ?_, ?_⟩
   · exact cokernel_support_ssubset X a (Set.range i.base) (i.base (genericPoint W))
       ⟨genericPoint W, rfl⟩ (by rw [hGsupp]) haξ

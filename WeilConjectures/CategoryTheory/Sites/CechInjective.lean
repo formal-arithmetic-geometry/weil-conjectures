@@ -98,14 +98,14 @@ variable {U P}
 
 lemma cechFree_app_of {n : ℕ} (φ : cechFree U n ⟶ P) {T : Cᵒᵖ} (y : Fin (n + 1) → ι)
     (g : T.unop ⟶ (cechNerveObj U y).left) :
-    φ.app T (FreeAbelianGroup.of ⟨y, g⟩) =
-      P.map g.op (φ.app (op (cechNerveObj U y).left) (FreeAbelianGroup.of ⟨y, 𝟙 _⟩)) := by
-  have := ConcreteCategory.congr_hom (φ.naturality g.op) (FreeAbelianGroup.of ⟨y, 𝟙 _⟩)
+    φ.app T (FreeAddCommGroup.of ⟨y, g⟩) =
+      P.map g.op (φ.app (op (cechNerveObj U y).left) (FreeAddCommGroup.of ⟨y, 𝟙 _⟩)) := by
+  have := ConcreteCategory.congr_hom (φ.naturality g.op) (FreeAddCommGroup.of ⟨y, 𝟙 _⟩)
   rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at this
   refine Eq.trans ?_ this
   congr 1
-  change _ = FreeAbelianGroup.map _ (FreeAbelianGroup.of _)
-  rw [FreeAbelianGroup.map_of_apply]
+  change _ = FreeAddCommGroup.map _ (FreeAddCommGroup.of _)
+  rw [FreeAddCommGroup.map_of_apply]
   congr
   exact (Category.comp_id g).symm
 
@@ -116,31 +116,35 @@ cochains of degree `n` of `(Over.forget X).op ⋙ P`: a morphism `φ` correspond
 `y ↦ φ(y, 𝟙)`. -/
 noncomputable def cechFreeHomEquiv (n : ℕ) : (cechFree U n ⟶ P) ≃+ (cechOver U P).X n where
   toFun φ := cechCochainMk U P n fun y ↦
-    φ.app (op (cechNerveObj U y).left) (FreeAbelianGroup.of ⟨y, 𝟙 _⟩)
+    φ.app (op (cechNerveObj U y).left) (FreeAddCommGroup.of ⟨y, 𝟙 _⟩)
   invFun c :=
-    { app T := AddCommGrpCat.ofHom (FreeAbelianGroup.lift fun s ↦
+    { app T := AddCommGrpCat.ofHom (FreeAddCommGroup.lift fun s ↦
         P.map s.2.op (cechCochainπ U P n s.1 c))
       naturality T T' g := by
         apply AddCommGrpCat.hom_ext
-        refine FreeAbelianGroup.lift_ext _ _ fun s ↦ ?_
-        change FreeAbelianGroup.lift _ (FreeAbelianGroup.map _ (FreeAbelianGroup.of s)) =
-          P.map g (FreeAbelianGroup.lift _ (FreeAbelianGroup.of s))
-        rw [FreeAbelianGroup.map_of_apply, FreeAbelianGroup.lift_apply_of,
-          FreeAbelianGroup.lift_apply_of]
+        refine FreeAddCommGroup.lift_ext _ _ fun s ↦ ?_
+        change FreeAddCommGroup.lift
+            (fun s : (cechNerveSigma U n).obj T' ↦ P.map s.2.op (cechCochainπ U P n s.1 c))
+            (FreeAddCommGroup.map _ (FreeAddCommGroup.of s)) =
+          P.map g (FreeAddCommGroup.lift
+            (fun s : (cechNerveSigma U n).obj T ↦ P.map s.2.op (cechCochainπ U P n s.1 c))
+            (FreeAddCommGroup.of s))
+        rw [FreeAddCommGroup.map_of_apply, FreeAddCommGroup.lift_apply_of,
+          FreeAddCommGroup.lift_apply_of]
         change P.map (g.unop ≫ s.2).op _ = _
         rw [op_comp, P.map_comp]
         rfl }
   left_inv φ := by
     ext T : 2
     apply AddCommGrpCat.hom_ext
-    refine FreeAbelianGroup.lift_ext _ _ fun s ↦ ?_
-    change FreeAbelianGroup.lift _ (FreeAbelianGroup.of s) = _
-    rw [FreeAbelianGroup.lift_apply_of, cechCochainπ_mk]
+    refine FreeAddCommGroup.lift_ext _ _ fun s ↦ ?_
+    change FreeAddCommGroup.lift _ (FreeAddCommGroup.of s) = _
+    rw [FreeAddCommGroup.lift_apply_of, cechCochainπ_mk]
     exact (cechFree_app_of φ s.1 s.2).symm
   right_inv c := cechCochain_ext U P fun y ↦ by
     rw [cechCochainπ_mk]
-    change FreeAbelianGroup.lift _ (FreeAbelianGroup.of _) = _
-    rw [FreeAbelianGroup.lift_apply_of]
+    change FreeAddCommGroup.lift _ (FreeAddCommGroup.of _) = _
+    rw [FreeAddCommGroup.lift_apply_of]
     simp
   map_add' φ φ' := cechCochain_ext U P fun y ↦ by
     simp only [cechCochainπ_mk, map_add, NatTrans.app_add, AddCommGrpCat.hom_add,
@@ -148,8 +152,8 @@ noncomputable def cechFreeHomEquiv (n : ℕ) : (cechFree U n ⟶ P) ≃+ (cechOv
 
 lemma cechCochainπ_cechFreeHomEquiv (n : ℕ) (φ : cechFree U n ⟶ P) (y : Fin (n + 1) → ι) :
     cechCochainπ U P n y (cechFreeHomEquiv U P n φ) =
-      φ.app (op (cechNerveObj U y).left) (FreeAbelianGroup.of ⟨y, 𝟙 _⟩) :=
-  cechCochainπ_mk U P n (fun y ↦ φ.app _ (FreeAbelianGroup.of ⟨y, 𝟙 _⟩)) y
+      φ.app (op (cechNerveObj U y).left) (FreeAddCommGroup.of ⟨y, 𝟙 _⟩) :=
+  cechCochainπ_mk U P n (fun y ↦ φ.app _ (FreeAddCommGroup.of ⟨y, 𝟙 _⟩)) y
 
 /-- The identification `cechFreeHomEquiv` is compatible with the differentials. -/
 lemma cechFreeHomEquiv_cechFreeD_comp (n : ℕ) (φ : cechFree U n ⟶ P) :

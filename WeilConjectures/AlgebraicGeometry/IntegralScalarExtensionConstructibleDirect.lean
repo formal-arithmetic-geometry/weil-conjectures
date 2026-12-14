@@ -36,10 +36,10 @@ noncomputable abbrev integralScalarExtension
     (Y : Scheme.{u}) :
     DerivedCategory
       (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y)) ⥤
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y)) ⥤
       DerivedCategory
       (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ F.1) Y)) :=
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ F.val) Y)) :=
   (Mod.extendScalars
     (coefficientMap (finiteCoefficientIntegersPointMap ℓ h) Y)).leftDerivedFunctor
 
@@ -51,11 +51,11 @@ theorem integralScalarExtension_constructible
     (Y : Scheme.{u})
     (K : DerivedCategory
       (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y)))
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y)))
     (hK : boundedConstructible
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y) K) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y) K) :
     boundedConstructible
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ F.1) Y)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ F.val) Y)
       ((integralScalarExtension ℓ h Y).obj K) := by
   let hflat := (cartesianCoefficients_finiteFree ℓ h).2.2 Y |>.1
   let : PreservesFiniteLimits
@@ -72,12 +72,12 @@ noncomputable def integralScalarExtensionFunctor
     {E F : PadicAlgCl.FiniteIntermediateField ℓ} (h : E ≤ F)
     (Y : Scheme.{u}) :
     (boundedConstructible
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y)).FullSubcategory ⥤
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y)).FullSubcategory ⥤
     (boundedConstructible
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ F.1) Y)).FullSubcategory :=
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ F.val) Y)).FullSubcategory :=
   ObjectProperty.lift _
     ((boundedConstructible
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y)).ι ⋙
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y)).ι ⋙
       integralScalarExtension ℓ h Y)
     (fun K ↦ integralScalarExtension_constructible ℓ h Y K.obj K.property)
 

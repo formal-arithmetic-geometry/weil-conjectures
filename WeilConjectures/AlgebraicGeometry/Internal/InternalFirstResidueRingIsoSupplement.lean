@@ -605,7 +605,7 @@ private theorem residueConstants_locallySurjective (A : Type u) [CommRing A]
     let U (i : Fin (Fintype.card A)) : Profinite.{u} :=
       Profinite.of {x : S // f x = e i}
     let incl (i : Fin (Fintype.card A)) : U i ⟶ S :=
-      CompHausLike.ofHom _ ⟨Subtype.val, continuous_subtype_val⟩
+      CompHausLike.ofHom _ ⟨Subtype.val, continuous_subtypeVal⟩
     have hι : EffectiveEpiFamily U incl :=
       Profinite.effectiveEpiFamily_of_jointly_surjective U incl
         (fun x ↦ ⟨e.symm (f x), ⟨x, (e.apply_symm_apply (f x)).symm⟩, rfl⟩)

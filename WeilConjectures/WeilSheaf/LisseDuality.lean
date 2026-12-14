@@ -142,7 +142,7 @@ theorem IsAdicLisseSheaf.epi_transpose {B E : AdicSheaf l Y} (hB : IsAdicLisseSh
   have he (w) : WeilCoefficients.dualLinearMap (Mod.evaluationPairing (stalkFunctor l s) E
       (AdicSheaf.unit l Y)) θ.toLinearMap w e = ψ w := by
     have h := Module.apply_evalEquiv_symm_apply (f := DE w) (g := ψ ∘ₗ DE.symm.toLinearMap)
-    rwa [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
+    rwa [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
       LinearEquiv.ofBijective_apply] at h
   refine ⟨e, hDB.1 (LinearMap.ext fun u ↦ ?_)⟩
   rw [WeilCoefficients.dualLinearMap_apply, Mod.evaluationPairing_transpose,

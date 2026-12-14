@@ -46,6 +46,128 @@ universe v w x y
 
 namespace RingHom
 
+/-- Every element of `colimit F ⊗ C₀` comes from a stage above `j`. -/
+private theorem exists_tensor_rep_of_le
+    {I : Type v} [Preorder I] [IsDirected I (· ≤ ·)]
+    (F : I ⥤ CommRingCat.{v}) [HasColimit F]
+    (i₀ : I) (C₀ : Type x) [CommRing C₀] [Algebra (F.obj i₀) C₀] (j : I) (hj : i₀ ≤ j)
+    (z : letI := (colimit.ι F i₀).hom.toAlgebra
+      ↥(colimit F) ⊗[F.obj i₀] C₀) :
+    letI := (colimit.ι F i₀).hom.toAlgebra
+    ∃ (k : I) (hjk : j ≤ k),
+      letI := (F.map (homOfLE (hj.trans hjk))).hom.toAlgebra
+      ∃ x : ↥(F.obj k) ⊗[F.obj i₀] C₀,
+        Algebra.TensorProduct.map
+          ({ (colimit.ι F k).hom with
+            commutes' := fun s ↦ congrArg (fun f : F.obj i₀ ⟶ colimit F ↦ f s)
+              (colimit.w F (homOfLE (hj.trans hjk))) } : F.obj k →ₐ[F.obj i₀] ↥(colimit F))
+          (AlgHom.id (F.obj i₀) C₀) x = z := by
+  let := (colimit.ι F i₀).hom.toAlgebra
+  obtain ⟨i, hi, x, hx⟩ :=
+    (TensorProduct.directedColimitBaseChangeElementwise F i₀ C₀).1 z
+  obtain ⟨k, hjk, hik⟩ := exists_ge_ge j i
+  let := (F.map (homOfLE hi)).hom.toAlgebra
+  let := (F.map (homOfLE (hj.trans hjk))).hom.toAlgebra
+  let β : F.obj i →ₐ[F.obj i₀] F.obj k :=
+    { (F.map (homOfLE hik)).hom with
+      commutes' := fun s ↦ congrArg (fun f : F.obj i₀ ⟶ F.obj k ↦ f s)
+        (F.map_comp (homOfLE hi) (homOfLE hik)).symm }
+  refine ⟨k, hjk, Algebra.TensorProduct.map β (AlgHom.id (F.obj i₀) C₀) x, ?_⟩
+  rw [← hx]
+  clear hx
+  induction x using TensorProduct.inductionOn with
+  | tmul a b =>
+    dsimp [β]
+    exact congrArg (fun a ↦ a ⊗ₜ[F.obj i₀] b)
+      (ConcreteCategory.congr_hom (colimit.w F (homOfLE hik)) a)
+  | add a b ha hb => simpa only [map_add] using congrArg₂ (· + ·) ha hb
+
+/-- A `P`-algebra map from a finitely presented `P`-algebra to the colimit of a directed system
+of `P`-algebras factors through some stage. -/
+private theorem exists_stage_lift_of_finitePresentation
+    {J : Type*} [Preorder J] [IsDirectedOrder J] [Nonempty J]
+    {P Q T : Type*} [CommRing P] [CommRing Q] [CommRing T] [Algebra P Q]
+    [Algebra.FinitePresentation P Q] [Algebra P T]
+    (B : J → Type*) [∀ i, CommRing (B i)] [∀ i, Algebra P (B i)]
+    (t : ∀ i j : J, i ≤ j → B i →+* B j) (μ : ∀ i, B i →+* T)
+    (compat : ∀ i j h, (μ j).comp (t i j h) = μ i)
+    (trans : ∀ i j k hij hjk, (t j k hjk).comp (t i j hij) = t i k (hij.trans hjk))
+    (pCtrans : ∀ i k hik (r : P), t i k hik (algebraMap P (B i) r) = algebraMap P (B k) r)
+    (μalg : ∀ i (r : P), μ i (algebraMap P (B i) r) = algebraMap P T r)
+    (rep : ∀ z : T, ∃ i, ∃ x : B i, μ i x = z)
+    (vanish : ∀ i (z : B i), μ i z = 0 → ∃ (j : J) (h : i ≤ j), t i j h z = 0)
+    (fP : Q →ₐ[P] T) :
+    ∃ (k : J) (pP : Q →+* B k), (μ k).comp pP = fP.toRingHom ∧
+      pP.comp (algebraMap P Q) = algebraMap P (B k) := by
+  classical
+  let μP (i : J) : B i →ₐ[P] T := { μ i with commutes' := μalg i }
+  obtain ⟨n, π, hπ, s, hs⟩ := Algebra.FinitePresentation.out (R := P) (A := Q)
+  choose l x hx using fun k : Fin n ↦ rep (fP (π (MvPolynomial.X k)))
+  obtain ⟨i, hi⟩ := Finset.exists_le (Finset.univ.image l)
+  have hli (k : Fin n) : l k ≤ i := hi _ (Finset.mem_image.mpr ⟨k, Finset.mem_univ _, rfl⟩)
+  let p : MvPolynomial (Fin n) P →+* B i :=
+    MvPolynomial.eval₂Hom (algebraMap P (B i)) (fun k ↦ t (l k) i (hli k) (x k))
+  have hp : (μ i).comp p = fP.toRingHom.comp π.toRingHom := by
+    apply MvPolynomial.ringHom_ext
+    · intro z
+      simp only [RingHom.comp_apply, p, MvPolynomial.eval₂Hom_C]
+      change μP i (algebraMap P (B i) z) = fP (π (MvPolynomial.C z))
+      rw [(μP i).commutes]
+      simp
+    · intro k
+      simp only [RingHom.comp_apply, p, MvPolynomial.eval₂Hom_X', AlgHom.toRingHom_eq_coe,
+        AlgHom.coe_toRingHom]
+      change μ i (t (l k) i (hli k) (x k)) = fP (π (MvPolynomial.X k))
+      exact (RingHom.congr_fun (compat (l k) i (hli k)) (x k)).trans (hx k)
+  have relations (r : s) : ∃ (j : J) (h : i ≤ j), t i j h (p r) = 0 := by
+    apply vanish
+    have hr : π r = 0 := hs.le (Ideal.subset_span r.property)
+    exact (RingHom.congr_fun hp r).trans (by simp [hr])
+  choose j hij hj using relations
+  obtain ⟨k, hk⟩ := Finset.exists_le (insert i (Finset.univ.image j))
+  have hik : i ≤ k := hk i (Finset.mem_insert_self _ _)
+  have hjk (r : s) : j r ≤ k := hk _
+    (Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨r, Finset.mem_univ _, rfl⟩))
+  let pk := (t i k hik).comp p
+  have hker : RingHom.ker π.toRingHom ≤ RingHom.ker pk := by
+    rw [← hs, Ideal.span_le]
+    intro r hr
+    change t i k hik (p r) = 0
+    let r' : s := ⟨r, hr⟩
+    rw [← trans i (j r') k (hij r') (hjk r')]
+    change t (j r') k (hjk r') (t i (j r') (hij r') (p r')) = 0
+    rw [hj, map_zero]
+  let pP : Q →+* B k := RingHom.liftOfSurjective π.toRingHom hπ ⟨pk, hker⟩
+  have hfactor : (μ k).comp pP = fP.toRingHom := by
+    apply RingHom.ext
+    intro z
+    obtain ⟨z, rfl⟩ := hπ z
+    change μ k (pP (π z)) = fP (π z)
+    rw [show pP (π z) = pk z from
+      RingHom.liftOfRightInverse_comp_apply _ _ _ _ _]
+    change μ k (t i k hik (p z)) = fP (π z)
+    exact (RingHom.congr_fun (compat i k hik) (p z)).trans (RingHom.congr_fun hp z)
+  have hq : pP.comp (algebraMap P Q) = algebraMap P (B k) := by
+    apply RingHom.ext
+    intro r
+    obtain ⟨z, hz⟩ := hπ (algebraMap P Q r)
+    have hc : π (MvPolynomial.C r) = algebraMap P Q r := by simp
+    have hrel : z - MvPolynomial.C r ∈ RingHom.ker π.toRingHom := by
+      change π (z - MvPolynomial.C r) = 0
+      rw [map_sub, hz, hc, sub_self]
+    have hzero := hker hrel
+    have hpk : pk z = pk (MvPolynomial.C r) := by
+      have : pk (z - MvPolynomial.C r) = 0 := hzero
+      simpa only [map_sub, sub_eq_zero] using this
+    change pP (algebraMap P Q r) = algebraMap P (B k) r
+    rw [← hz]
+    rw [show pP (π z) = pk z from RingHom.liftOfRightInverse_comp_apply _ _ _ _ _]
+    rw [hpk]
+    change t i k hik (p (MvPolynomial.C r)) = algebraMap P (B k) r
+    rw [show p (MvPolynomial.C r) = algebraMap P (B i) r from MvPolynomial.eval₂Hom_C _ _ r]
+    exact pCtrans i k hik r
+  exact ⟨k, pP, hfactor, hq⟩
+
 /-- Once the `P`-structure on `colimit F ⊗ B₀` is descended to a stage `j`, a ring map
 `f : Q → colimit F ⊗ C₀` out of the finitely presented `P`-algebra `Q` that is `P`-linear via
 `φ₀` factors through `F(i) ⊗ C₀` for some `i ≥ i₀`, compatibly with a descended `P`-structure
@@ -223,100 +345,17 @@ theorem exists_tensor_right_factor_finite_stage
   have pCcompat (i : J) : (μ i).comp (pC i) = pClim := by
     dsimp only [pC, pClim]
     rw [← RingHom.comp_assoc, φsquare, RingHom.comp_assoc, pBcompat]
-  let μP (i : J) : B i →ₐ[P] (↥(colimit F) ⊗[F.obj i₀] C₀) :=
-    { μ i with commutes' := fun r ↦ RingHom.congr_fun (pCcompat i) r }
   let fP : Q →ₐ[P] (↥(colimit F) ⊗[F.obj i₀] C₀) :=
     { f with commutes' := fun r ↦ RingHom.congr_fun hf r }
   have rep (z : ↥(colimit F) ⊗[F.obj i₀] C₀) : ∃ i : J, ∃ x : B i, μ i x = z := by
-    obtain ⟨i, hi, x, hx⟩ :=
-      (TensorProduct.directedColimitBaseChangeElementwise F i₀ C₀).1 z
-    obtain ⟨k, hjk, hik⟩ := exists_ge_ge j i
-    let ik : J := ⟨k, hjk⟩
-    let := (F.map (homOfLE hi)).hom.toAlgebra
-    let := (F.map (homOfLE (h₀ ik))).hom.toAlgebra
-    let β : F.obj i →ₐ[F.obj i₀] F.obj k :=
-      { (F.map (homOfLE hik)).hom with
-        commutes' := fun s ↦ congrArg (fun f : F.obj i₀ ⟶ F.obj k ↦ f s)
-          (F.map_comp (homOfLE hi) (homOfLE hik)).symm }
-    refine ⟨ik, Algebra.TensorProduct.map β (AlgHom.id (F.obj i₀) C₀) x, ?_⟩
-    rw [← hx]
-    clear hx
-    induction x using TensorProduct.inductionOn with
-    | tmul a b =>
-      dsimp [μ, α, β]
-      exact congrArg (fun a ↦ a ⊗ₜ[F.obj i₀] b)
-        (ConcreteCategory.congr_hom (colimit.w F (homOfLE hik)) a)
-    | add a b ha hb => simpa only [map_add] using congrArg₂ (· + ·) ha hb
-  have vanish (i : J) (z : B i) (hz : μ i z = 0) :
-      ∃ (j : J) (h : i ≤ j), t i j h z = 0 := by
-    obtain ⟨j, hij, he⟩ :=
-      (TensorProduct.directedColimitBaseChangeElementwise F i₀ C₀).2 i.val (h₀ i) z hz
-    exact ⟨⟨j, i.property.trans hij⟩, hij, he⟩
-  obtain ⟨n, π, hπ, s, hs⟩ := Algebra.FinitePresentation.out (R := P) (A := Q)
-  choose l x hx using fun k : Fin n ↦ rep (fP (π (MvPolynomial.X k)))
-  obtain ⟨i, hi⟩ := Finset.exists_le (Finset.univ.image l)
-  have hli (k : Fin n) : l k ≤ i := hi _ (Finset.mem_image.mpr ⟨k, Finset.mem_univ _, rfl⟩)
-  let p : MvPolynomial (Fin n) P →+* B i :=
-    MvPolynomial.eval₂Hom (algebraMap P (B i)) (fun k ↦ t (l k) i (hli k) (x k))
-  have hp : (μ i).comp p = fP.toRingHom.comp π.toRingHom := by
-    apply MvPolynomial.ringHom_ext
-    · intro z
-      simp only [RingHom.comp_apply, p, MvPolynomial.eval₂Hom_C]
-      change μP i (algebraMap P (B i) z) = fP (π (MvPolynomial.C z))
-      rw [(μP i).commutes]
-      simp
-    · intro k
-      simp only [RingHom.comp_apply, p, MvPolynomial.eval₂Hom_X', AlgHom.toRingHom_eq_coe,
-        AlgHom.coe_toRingHom]
-      change μ i (t (l k) i (hli k) (x k)) = fP (π (MvPolynomial.X k))
-      exact (RingHom.congr_fun (compat (l k) i (hli k)) (x k)).trans (hx k)
-  have relations (r : s) : ∃ (j : J) (h : i ≤ j), t i j h (p r) = 0 := by
-    apply vanish
-    have hr : π r = 0 := hs.le (Ideal.subset_span r.property)
-    exact (RingHom.congr_fun hp r).trans (by simp [hr])
-  choose j hij hj using relations
-  obtain ⟨k, hk⟩ := Finset.exists_le (insert i (Finset.univ.image j))
-  have hik : i ≤ k := hk i (Finset.mem_insert_self _ _)
-  have hjk (r : s) : j r ≤ k := hk _
-    (Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨r, Finset.mem_univ _, rfl⟩))
-  let pk := (t i k hik).comp p
-  have hker : RingHom.ker π.toRingHom ≤ RingHom.ker pk := by
-    rw [← hs, Ideal.span_le]
-    intro r hr
-    change t i k hik (p r) = 0
-    let r' : s := ⟨r, hr⟩
-    rw [← trans i (j r') k (hij r') (hjk r')]
-    change t (j r') k (hjk r') (t i (j r') (hij r') (p r')) = 0
-    rw [hj, map_zero]
-  let pP : Q →+* B k := RingHom.liftOfSurjective π.toRingHom hπ ⟨pk, hker⟩
-  have hfactor : (μ k).comp pP = f := by
-    apply RingHom.ext
-    intro z
-    obtain ⟨z, rfl⟩ := hπ z
-    change μ k (pP (π z)) = f (π z)
-    rw [show pP (π z) = pk z from
-      RingHom.liftOfRightInverse_comp_apply _ _ _ _ _]
-    change μ k (t i k hik (p z)) = f (π z)
-    exact (RingHom.congr_fun (compat i k hik) (p z)).trans (RingHom.congr_fun hp z)
-  have hq : pP.comp (algebraMap P Q) = pC k := by
-    apply RingHom.ext
-    intro r
-    obtain ⟨z, hz⟩ := hπ (algebraMap P Q r)
-    have hc : π (MvPolynomial.C r) = algebraMap P Q r := by simp
-    have hrel : z - MvPolynomial.C r ∈ RingHom.ker π.toRingHom := by
-      change π (z - MvPolynomial.C r) = 0
-      rw [map_sub, hz, hc, sub_self]
-    have hzero := hker hrel
-    have hpk : pk z = pk (MvPolynomial.C r) := by
-      have : pk (z - MvPolynomial.C r) = 0 := hzero
-      simpa only [map_sub, sub_eq_zero] using this
-    change pP (algebraMap P Q r) = pC k r
-    rw [← hz]
-    rw [show pP (π z) = pk z from RingHom.liftOfRightInverse_comp_apply _ _ _ _ _]
-    rw [hpk]
-    change t i k hik (p (MvPolynomial.C r)) = pC k r
-    rw [show p (MvPolynomial.C r) = pC i r from MvPolynomial.eval₂Hom_C _ _ r]
-    exact pCtrans i k hik r
+    obtain ⟨k, hjk, x, hx⟩ := exists_tensor_rep_of_le F i₀ C₀ j hj z
+    exact ⟨⟨k, hjk⟩, x, hx⟩
+  obtain ⟨k, pP, hfactor, hq⟩ := exists_stage_lift_of_finitePresentation B t μ compat trans
+    pCtrans (fun i r ↦ RingHom.congr_fun (pCcompat i) r) rep
+    (fun i z hz ↦ by
+      obtain ⟨j, hij, he⟩ :=
+        (TensorProduct.directedColimitBaseChangeElementwise F i₀ C₀).2 i.val (h₀ i) z hz
+      exact ⟨⟨j, i.property.trans hij⟩, hij, he⟩) fP
   let := (pB k).toAlgebra
   let μBk : Bj k →ₐ[P] (↥(colimit F) ⊗[F.obj i₀] B₀) :=
     { μB k with commutes' := fun r ↦ RingHom.congr_fun (pBcompat k) r }

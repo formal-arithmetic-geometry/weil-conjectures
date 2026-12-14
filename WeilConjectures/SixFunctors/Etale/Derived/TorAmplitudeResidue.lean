@@ -55,7 +55,7 @@ a semisimple ring: the target is a semisimple module. -/
 lemma isSplitMono_of_smul_eq_zero_of_ideal (I : Ideal Λ) [IsSemisimpleRing (Λ ⧸ I)]
     {M N : ModuleCat Λ} (f : M ⟶ N) [Mono f] (hN : ∀ x ∈ I, x • 𝟙 N = 0) : IsSplitMono f := by
   have hN' : Module.IsTorsionBySet Λ N I := fun n x ↦ by
-    simpa using congr($(hN x.1 x.2) n)
+    simpa using congr($(hN x.val x.property) n)
   let := hN'.module
   have : IsSemisimpleModule Λ N := hN'.isSemisimpleModule_iff.1 inferInstance
   obtain ⟨g, hg⟩ := IsSemisimpleModule.extension_property f.hom
@@ -192,11 +192,11 @@ theorem torAmplitudeIn_iff_tensorSingleConcentratedIn [Finite Λ] {X : Scheme.{u
         ((constantSheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj
           (ModuleCat.of Λ (Λ ⧸ Ring.jacobson Λ))) := by
   obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin (Ring.jacobson Λ)
-  let r : Fin n → Λ := fun i ↦ (e.symm i).1
+  let r : Fin n → Λ := fun i ↦ (e.symm i).val
   have hr : Ideal.span (Set.range r) = Ring.jacobson Λ := by
     have : Set.range r = (Ring.jacobson Λ : Set Λ) := by
       ext x
-      exact ⟨fun ⟨i, hi⟩ ↦ hi ▸ (e.symm i).2, fun hx ↦ ⟨e ⟨x, hx⟩, by simp [r]⟩⟩
+      exact ⟨fun ⟨i, hi⟩ ↦ hi ▸ (e.symm i).property, fun hx ↦ ⟨e ⟨x, hx⟩, by simp [r]⟩⟩
     rw [this, Ideal.span_eq]
   obtain ⟨n, hn⟩ := (IsSemiprimaryRing.isNilpotent : IsNilpotent (Ring.jacobson Λ))
   rw [← hr] at hn ⊢

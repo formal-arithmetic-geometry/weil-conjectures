@@ -88,8 +88,8 @@ lemma lTensor_subtype_injective_of_smul_eq_zero
     have hy := congr($hcomm y)
     simp only [LinearMap.comp_apply] at hx hy
     rw [hx, hy, hxy]
-  have hNt : Module.IsTorsionBySet R N I := fun n i ↦ hN i i.2 n
-  have hN't : Module.IsTorsionBySet R N' I := fun n i ↦ hN' i i.2 n
+  have hNt : Module.IsTorsionBySet R N I := fun n i ↦ hN i i.property n
+  have hN't : Module.IsTorsionBySet R N' I := fun n i ↦ hN' i i.property n
   let := hNt.module
   let := hN't.module
   have hsurj : Function.Surjective (algebraMap R (R ⧸ I)) := Ideal.Quotient.mk_surjective
@@ -126,7 +126,7 @@ lemma lTensor_smul_top_subtype_injective {F : Type*} [AddCommGroup F] [Module R 
     · rintro _ ⟨x, rfl⟩
       induction x using TensorProduct.inductionOn with
       | add x y hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
-      | tmul i f => exact Submodule.smul_mem_smul i.2 trivial
+      | tmul i f => exact Submodule.smul_mem_smul i.property trivial
     · rw [Submodule.smul_le]
       intro i hi f _
       exact ⟨⟨i, hi⟩ ⊗ₜ f, by simp [u]⟩
@@ -175,7 +175,7 @@ lemma lTensor_subtype_injective_of_flat
       exact ⟨⟨x, this⟩, rfl⟩
     · rintro ⟨y, rfl⟩
       apply Subtype.ext
-      simp [q, (Submodule.Quotient.mk_eq_zero P).mpr y.2]
+      simp [q, (Submodule.Quotient.mk_eq_zero P).mpr y.property]
   have hkill : ∀ i ∈ I, ∀ n : F ⧸ P, i • n = 0 := by
     intro i hi n
     induction n using Submodule.Quotient.induction_on with
@@ -218,7 +218,7 @@ lemma lTensor_inclusion_injective_of_smul_le
     intro i hi f _
     change (φ (i • f) : N) ∈ L
     rw [map_smul, Submodule.coe_smul]
-    exact hI' (Submodule.smul_mem_smul hi (φ f).2)
+    exact hI' (Submodule.smul_mem_smul hi (φ f).property)
   have hKinj := lTensor_subtype_injective_of_flat I hQ hI K hK
   -- `L ≃ L₀`, and `K → L₀` is surjective with kernel `ker φ`.
   let eL : L₀ ≃ₗ[R] L := Submodule.comapSubtypeEquivOfLe hLL'
@@ -257,7 +257,7 @@ lemma lTensor_inclusion_injective_of_smul_le
     rfl
   have hzero : φK ∘ₗ Submodule.inclusion hle = 0 := by
     ext x
-    exact congr(($(LinearMap.mem_ker.mp x.2) : N))
+    exact congr(($(LinearMap.mem_ker.mp x.property) : N))
   rw [hk', ← LinearMap.comp_apply, ← LinearMap.lTensor_comp, hzero]
   simp
 
@@ -274,7 +274,7 @@ lemma map_eq_zero_of_lTensor_subtype_eq_zero_of_flat
     (ψ : M ⊗[R] K →ₗ[R] X)
     (hψ : ∀ k : M ⊗[R] I, TensorProduct.rid R M (I.subtype.lTensor M k) = 0 → ∀ f : F,
       ψ ((((toSpanSingleton R F f) ∘ₗ I.subtype).codRestrict K
-        fun i ↦ hK (Submodule.smul_mem_smul i.2 trivial)).lTensor M k) = 0)
+        fun i ↦ hK (Submodule.smul_mem_smul i.property trivial)).lTensor M k) = 0)
     (z : M ⊗[R] K) (hz : K.subtype.lTensor M z = 0) : ψ z = 0 := by
   set P := I • (⊤ : Submodule R F)
   let K' : Submodule R (F ⧸ P) := K.map P.mkQ
@@ -291,7 +291,7 @@ lemma map_eq_zero_of_lTensor_subtype_eq_zero_of_flat
       exact ⟨⟨x, this⟩, rfl⟩
     · rintro ⟨y, rfl⟩
       apply Subtype.ext
-      simp [q, (Submodule.Quotient.mk_eq_zero P).mpr y.2]
+      simp [q, (Submodule.Quotient.mk_eq_zero P).mpr y.property]
   have hkill : ∀ i ∈ I, ∀ n : F ⧸ P, i • n = 0 := by
     intro i hi n
     induction n using Submodule.Quotient.induction_on with
@@ -313,7 +313,7 @@ lemma map_eq_zero_of_lTensor_subtype_eq_zero_of_flat
     fun x ↦ by
       induction x using TensorProduct.inductionOn with
       | add x y hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
-      | tmul i f => exact Submodule.smul_mem_smul i.2 trivial
+      | tmul i f => exact Submodule.smul_mem_smul i.property trivial
   have hν : Function.Surjective ν := by
     rintro ⟨y, hy⟩
     induction hy using Submodule.smul_induction_on' with
@@ -329,7 +329,7 @@ lemma map_eq_zero_of_lTensor_subtype_eq_zero_of_flat
     ext m i f
     simp [ν, μ, smul_tmul]
   have hΨ : μ.rTensor F ((TensorProduct.assoc R M I F).symm v) = 0 := by
-    rw [← hΦ, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply,
+    rw [← hΦ, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply,
       LinearMap.lTensor_comp, LinearMap.comp_apply, h2]
   have hexμ : Function.Exact (LinearMap.ker μ).subtype μ := LinearMap.exact_subtype_ker_map μ
   obtain ⟨w, hw⟩ := ((rTensor_exact F hexμ) _).1 hΨ
@@ -337,7 +337,7 @@ lemma map_eq_zero_of_lTensor_subtype_eq_zero_of_flat
   have key (t : M ⊗[R] I) (f : F) :
       (Submodule.inclusion hK).lTensor M (ν.lTensor M (TensorProduct.assoc R M I F (t ⊗ₜ f))) =
         (((toSpanSingleton R F f) ∘ₗ I.subtype).codRestrict K
-          fun i ↦ hK (Submodule.smul_mem_smul i.2 trivial)).lTensor M t := by
+          fun i ↦ hK (Submodule.smul_mem_smul i.property trivial)).lTensor M t := by
     induction t using TensorProduct.inductionOn with
     | add x y hx hy => rw [add_tmul, map_add, map_add, map_add, hx, hy, map_add]
     | tmul m i => rfl
@@ -346,7 +346,7 @@ lemma map_eq_zero_of_lTensor_subtype_eq_zero_of_flat
   | add x y hx hy => simp only [map_add, hx, hy, add_zero]
   | tmul k f =>
     rw [LinearMap.rTensor_tmul, Submodule.subtype_apply, key]
-    exact hψ k k.2 f
+    exact hψ k k.property f
 
 /-- **Relative purity.** Assume `M ⊗ N' → M ⊗ N` is
 injective for `N' ≤ N` killed by `I`. Let `L ≤ N` contain `I N`, and suppose that for every `k` in
@@ -359,7 +359,7 @@ theorem lTensor_subtype_injective_of_forall_ker
     (hL : I • (⊤ : Submodule R N) ≤ L)
     (hK : ∀ k : M ⊗[R] I, TensorProduct.rid R M (I.subtype.lTensor M k) = 0 → ∀ n : N,
       (((toSpanSingleton R N n) ∘ₗ I.subtype).codRestrict L
-        fun i ↦ hL (Submodule.smul_mem_smul i.2 trivial)).lTensor M k = 0) :
+        fun i ↦ hL (Submodule.smul_mem_smul i.property trivial)).lTensor M k = 0) :
     Function.Injective (L.subtype.lTensor M) := by
   let F := N →₀ R
   let φ : F →ₗ[R] N := Finsupp.linearCombination R id
@@ -392,7 +392,7 @@ theorem lTensor_subtype_injective_of_forall_ker
     exact zero_mem _
   have hzero : φL ∘ₗ Submodule.inclusion hle = 0 := by
     ext x
-    exact congr(($(LinearMap.mem_ker.mp x.2) : N))
+    exact congr(($(LinearMap.mem_ker.mp x.property) : N))
   have hw' : φL.lTensor M ((Submodule.inclusion hle).lTensor M w) = 0 := by
     rw [← LinearMap.comp_apply, ← LinearMap.lTensor_comp, hzero]
     simp
@@ -574,7 +574,7 @@ private lemma rTensor_toLinearMap_injective_of_smul_eq_zero [Flat R M] [I.IsMaxi
     have := h.comp hβ.1
     rw [← LinearMap.coe_comp, ← hcomm, LinearMap.coe_comp] at this
     exact this.of_comp
-  have hNt : Module.IsTorsionBySet R N I := fun n i ↦ hN i i.2 n
+  have hNt : Module.IsTorsionBySet R N I := fun n i ↦ hN i i.property n
   let := hNt.module
   have hsurj : Function.Surjective (algebraMap R (R ⧸ I)) := Ideal.Quotient.mk_surjective
   have : CompatibleSMul R (R ⧸ I) (M ⧸ P) N :=

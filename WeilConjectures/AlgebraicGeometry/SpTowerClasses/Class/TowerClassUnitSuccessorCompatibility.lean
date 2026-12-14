@@ -187,8 +187,7 @@ namespace AlgebraicGeometry.ProEtale.SpTowerClasses
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
 
-attribute [local implicit_reducible] spCoefficientCommRings
-  CategoryTheory.Functor.ofOpSequence CategoryTheory.Functor.ofSequence
+attribute [local implicit_reducible] spCoefficientCommRings CategoryTheory.Functor.ofOpSequence
 
 -- Direct image is precomposition on underlying sections.
 private def pushUnderlying {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ)
@@ -356,7 +355,6 @@ private theorem coordinates
 
 section ConstantNaturality
 attribute [local semireducible] CategoryTheory.constantSheaf
-attribute [local implicit_reducible] CategoryTheory.constantSheaf
 
 private theorem constant_naturality {X Y : Scheme.{u}} (f : X ⟶ Y)
     {A B : CommRingCat.{u + 1}} (ρ : A ⟶ B) :

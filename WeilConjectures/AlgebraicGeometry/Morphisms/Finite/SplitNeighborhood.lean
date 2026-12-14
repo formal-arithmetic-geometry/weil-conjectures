@@ -59,17 +59,17 @@ variable {y}
 /-- The point `(u, t)` of `U ×_Y X`, for a pointed étale neighbourhood `(U, u)` of `y` and a
 geometric point `t` of `X` over `y`. -/
 noncomputable def basePt (c : Nbhd y) (t : GeometricFiber f y) :
-    Spec (.of Ω) ⟶ pullback c.1.hom f :=
-  pullback.lift c.2.left t.1 ((CategoryTheory.Over.w c.2).trans t.2.symm)
+    Spec (.of Ω) ⟶ pullback c.obj.hom f :=
+  pullback.lift c.val.left t.val ((CategoryTheory.Over.w c.val).trans t.property.symm)
 
 @[reassoc (attr := simp)]
 lemma basePt_fst (c : Nbhd y) (t : GeometricFiber f y) :
-    basePt f c t ≫ pullback.fst c.1.hom f = c.2.left :=
+    basePt f c t ≫ pullback.fst c.obj.hom f = c.val.left :=
   pullback.lift_fst _ _ _
 
 @[reassoc (attr := simp)]
 lemma basePt_snd (c : Nbhd y) (t : GeometricFiber f y) :
-    basePt f c t ≫ pullback.snd c.1.hom f = t.1 :=
+    basePt f c t ≫ pullback.snd c.obj.hom f = t.val :=
   pullback.lift_snd _ _ _
 
 /-- The points `(u, t)` are compatible with morphisms of pointed étale neighbourhoods. -/
@@ -91,7 +91,7 @@ structure SplitNbhd where
   /-- The underlying pointed étale neighbourhood of `y`. -/
   obj : Nbhd y
   /-- The pieces of the decomposition of `U ×_Y X`. -/
-  piece : GeometricFiber f y → (pullback obj.1.hom f).Opens
+  piece : GeometricFiber f y → (pullback obj.obj.hom f).Opens
   isClopen (t : GeometricFiber f y) : IsClopen (SetLike.coe (piece t))
   disjoint (t t' : GeometricFiber f y) (h : t ≠ t') : Disjoint (piece t) (piece t')
   iSup_eq : ⨆ t, piece t = ⊤
@@ -171,11 +171,11 @@ section Shrink
 
 /-- A geometric point `z` of `U ×_Y X` over the point `u` of a pointed étale neighbourhood
 `(U, u)` of `y` is of the form `(u, t)` for the geometric point `t = z ≫ snd` of `X` over `y`. -/
-lemma basePt_eq_of_comp_fst_eq (c : Nbhd y) (z : Spec (.of Ω) ⟶ pullback c.1.hom f)
-    (hz : z ≫ pullback.fst c.1.hom f = c.2.left) :
-    basePt f c ⟨z ≫ pullback.snd c.1.hom f, by
+lemma basePt_eq_of_comp_fst_eq (c : Nbhd y) (z : Spec (.of Ω) ⟶ pullback c.obj.hom f)
+    (hz : z ≫ pullback.fst c.obj.hom f = c.val.left) :
+    basePt f c ⟨z ≫ pullback.snd c.obj.hom f, by
       rw [Category.assoc, ← pullback.condition, ← Category.assoc, hz]
-      exact CategoryTheory.Over.w c.2⟩ = z := by
+      exact CategoryTheory.Over.w c.val⟩ = z := by
   apply pullback.hom_ext
   · rw [basePt_fst, hz]
   · rw [basePt_snd]
@@ -188,7 +188,7 @@ set_option backward.isDefEq.respectTransparency.types false in
 `(u, t)`. Then there is a pointed étale neighbourhood `(U', u') → (U, u)` such that the preimage
 of `C` in `U' ×_Y X` is empty: the image of `C` in `U` is closed, since `U ×_Y X ⟶ U` is finite,
 and does not contain `u`, since every point of `U ×_Y X` over `u` is hit by some `(u, t)`. -/
-theorem exists_hom_preimage_eq_bot (c : Nbhd y) (C : Set (pullback c.1.hom f : Scheme.{u}))
+theorem exists_hom_preimage_eq_bot (c : Nbhd y) (C : Set (pullback c.obj.hom f : Scheme.{u}))
     (hC : IsClosed C) (h : ∀ t : GeometricFiber f y, basePt f c t default ∉ C) :
     ∃ (c' : Nbhd y) (g : c' ⟶ c), (f.Etale.map g.val).left.base ⁻¹' C = ∅ := by
   obtain @⟨U, u⟩ := c
@@ -198,10 +198,10 @@ theorem exists_hom_preimage_eq_bot (c : Nbhd y) (C : Set (pullback c.1.hom f : S
   have hu : u.left (default : Spec (.of Ω)) ∉ Z := by
     rintro ⟨z, hzC, hz⟩
     obtain ⟨z', hz'⟩ := GeometricFiber.exists_apply_default_eq (pullback.fst U.hom f) u.left z hz
-    refine h ⟨z'.1 ≫ pullback.snd U.hom f, ?_⟩ ?_
-    · rw [Category.assoc, ← pullback.condition, ← Category.assoc, z'.2]
+    refine h ⟨z'.val ≫ pullback.snd U.hom f, ?_⟩ ?_
+    · rw [Category.assoc, ← pullback.condition, ← Category.assoc, z'.property]
       exact CategoryTheory.Over.w u
-    · rw [basePt_eq_of_comp_fst_eq f (Functor.elementsMk _ U u) z'.1 z'.2, hz']
+    · rw [basePt_eq_of_comp_fst_eq f (Functor.elementsMk _ U u) z'.val z'.property, hz']
       exact hzC
   -- the open neighbourhood `U' := U \ Z` of the marked point
   let U' : U.left.Opens := ⟨Zᶜ, hZc.isOpen_compl⟩
@@ -246,14 +246,14 @@ lemma range_basePt_subset (c : SplitNbhd f y) (t : GeometricFiber f y) :
 
 /-- The `t`-th piece of a split neighbourhood, as an étale `X`-scheme. -/
 def pieceObj (c : SplitNbhd f y) (t : GeometricFiber f y) : X.Etale :=
-  Scheme.Etale.mk ((c.piece t).ι ≫ pullback.snd c.obj.1.hom f)
+  Scheme.Etale.mk ((c.piece t).ι ≫ pullback.snd c.obj.obj.hom f)
 
 /-- The point `(u, t)` of the `t`-th piece. -/
 def piecePt (c : SplitNbhd f y) (t : GeometricFiber f y) :
-    (pointSmallEtale t.1).fiber.obj (c.pieceObj t) :=
+    (pointSmallEtale t.val).fiber.obj (c.pieceObj t) :=
   CategoryTheory.Over.homMk (IsOpenImmersion.lift (c.piece t).ι (basePt f c.obj t)
     (c.range_basePt_subset t)) (by
-      change IsOpenImmersion.lift _ _ _ ≫ (c.piece t).ι ≫ pullback.snd c.obj.1.hom f = t.1
+      change IsOpenImmersion.lift _ _ _ ≫ (c.piece t).ι ≫ pullback.snd c.obj.obj.hom f = t.val
       rw [← Category.assoc, IsOpenImmersion.lift_fac, basePt_snd])
 
 @[reassoc (attr := simp)]
@@ -266,8 +266,8 @@ def pieceMap {c c' : SplitNbhd f y} (g : c ⟶ c') (t : GeometricFiber f y) :
     c.pieceObj t ⟶ c'.pieceObj t :=
   MorphismProperty.Over.homMk ((f.Etale.map g.val.val).left.resLE (c'.piece t) (c.piece t)
     (Morphism.le g t)) (by
-      change _ ≫ (c'.piece t).ι ≫ pullback.snd c'.obj.1.hom f =
-        (c.piece t).ι ≫ pullback.snd c.obj.1.hom f
+      change _ ≫ (c'.piece t).ι ≫ pullback.snd c'.obj.obj.hom f =
+        (c.piece t).ι ≫ pullback.snd c.obj.obj.hom f
       rw [← Category.assoc, Scheme.Hom.resLE_comp_ι, Category.assoc]
       congr 1
       exact pullback.lift_snd _ _ _)
@@ -286,7 +286,7 @@ lemma pieceMap_left_ι {c c' : SplitNbhd f y} (g : c ⟶ c') (t : GeometricFiber
 /-- The `t`-th piece of a split neighbourhood, with its point `(u, t)`, as a functor to the
 pointed étale neighbourhoods of the geometric point `t` in `X`. -/
 @[simps]
-def pieceFunctor (t : GeometricFiber f y) : SplitNbhd f y ⥤ (pointSmallEtale t.1).fiber.Elements
+def pieceFunctor (t : GeometricFiber f y) : SplitNbhd f y ⥤ (pointSmallEtale t.val).fiber.Elements
     where
   obj c := Functor.elementsMk _ (c.pieceObj t) (c.piecePt t)
   map {c c'} g := Functor.Elements.homMk (pieceMap g t) (by

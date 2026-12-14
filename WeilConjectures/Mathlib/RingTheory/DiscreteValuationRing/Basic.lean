@@ -219,7 +219,7 @@ lemma irreducible_mk_iInf_span_pow (hm : maximalIdeal R = Ideal.span {t})
     notMem_iInf_span_pow hm ht (Ideal.Quotient.eq_zero_iff_mem.1 h)
   have hnu : ¬ IsUnit (Ideal.Quotient.mk I t) := by
     rintro ⟨u, hu⟩
-    obtain ⟨y, hy⟩ := Ideal.Quotient.mk_surjective (u⁻¹ : (R ⧸ I)ˣ).1
+    obtain ⟨y, hy⟩ := Ideal.Quotient.mk_surjective (u⁻¹ : (R ⧸ I)ˣ).val
     have h1 : Ideal.Quotient.mk I (t * y - 1) = 0 := by
       rw [map_sub, map_mul, map_one, hy, ← hu, Units.mul_inv, sub_self]
     have h2 : t * y - 1 ∈ maximalIdeal R := by

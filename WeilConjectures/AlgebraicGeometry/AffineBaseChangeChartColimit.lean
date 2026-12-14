@@ -124,7 +124,7 @@ theorem isColimit_cocone [IsDirected I (· ≤ ·)]
     obtain ⟨k, ha, hb⟩ := exists_ge_ge a.val b.val
     exact ⟨⟨k, a.property.trans ha⟩, ha, hb⟩⟩
   let : IsConnected Jᵒᵖ := IsCofiltered.isConnected _
-  let E : Jᵒᵖ ⥤ Iᵒᵖ := (Subtype.mono_coe (fun k : I ↦ j ≤ k)).functor.op
+  let E : Jᵒᵖ ⥤ Iᵒᵖ := (Subtype.val_monotone (fun k : I ↦ j ≤ k)).functor.op
   let : E.Initial := Functor.initial_of_exists_of_isCofiltered E
     (fun k ↦ by
       obtain ⟨l, hjl, hkl⟩ := exists_ge_ge j k.unop

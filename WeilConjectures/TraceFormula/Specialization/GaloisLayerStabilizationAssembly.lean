@@ -150,23 +150,23 @@ theorem exists_isIso_pullbackExchange_galoisLayerRestrict_padicAlgCl_of_isNoethe
       (L((N.ε)^*⟦Profinite.padicAlgClRingObj ℓ⟧).obj C))
     (htors : ∀ (E : PadicAlgCl.FiniteIntermediateField ℓ)
       (K₀ : DerivedCategory (Mod (Sheaf (ProEt.topology N.generic) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) N.generic))),
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) N.generic))),
       boundedConstructible _ K₀ → ∃ a b : ℤ,
         (∀ q, q < a ∨ b < q → IsZero ((DerivedCategory.homologyFunctor _ q).obj
           ((((N.toGenericWithSpecial N.i).galoisLayer h Ω).nearbyCycles
-            (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1))).obj
+            (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val))).obj
             (L((𝟙 N.generic)^*⟦Profinite.continuousMapRingObj.{u}
-              (integersResidueField ℓ E.1)⟧).obj
+              (integersResidueField ℓ E.val)⟧).obj
               ((Mod.extendScalars (coefficientMap
-                (Profinite.padicIntegersRingObjToResidueField ℓ E.1)
+                (Profinite.padicIntegersRingObjToResidueField ℓ E.val)
                   N.generic)).leftDerivedFunctor.obj K₀))))) ∧
         ∀ q, IsNoetherianObject ((DerivedCategory.homologyFunctor _ q).obj
           ((((N.toGenericWithSpecial N.i).galoisLayer h Ω).nearbyCycles
-            (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1))).obj
+            (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val))).obj
             (L((𝟙 N.generic)^*⟦Profinite.continuousMapRingObj.{u}
-              (integersResidueField ℓ E.1)⟧).obj
+              (integersResidueField ℓ E.val)⟧).obj
               ((Mod.extendScalars (coefficientMap
-                (Profinite.padicIntegersRingObjToResidueField ℓ E.1)
+                (Profinite.padicIntegersRingObjToResidueField ℓ E.val)
                   N.generic)).leftDerivedFunctor.obj K₀))))) :
     ∃ L' : FiniteGaloisIntermediateField L Ω,
       IsIso (((N.galoisLayerRestrict h Ω L'.toIntermediateField).pullbackExchange
@@ -175,22 +175,22 @@ theorem exists_isIso_pullbackExchange_galoisLayerRestrict_padicAlgCl_of_isNoethe
     fun E K₀ hK₀ ↦ ?_
   refine (htors E K₀ hK₀).elim fun a hb ↦ hb.elim fun b hab ↦ ?_
   have hC₀ := ObjectProperty.prop_of_iso _
-    ((finiteCoefficientDerivedEquivalence N.generic (integersResidueField ℓ E.1)).functor.mapIso
+    ((finiteCoefficientDerivedEquivalence N.generic (integersResidueField ℓ E.val)).functor.mapIso
       ((leftDerivedUpperStarId _ N.generic).app _).symm)
     (plusEtaleOrigin_extendScalars_residueField_of_boundedConstructible E hK₀)
   refine ((N.toGenericWithSpecial N.i)
     |>.exists_isIso_pullbackExchange_galoisLayerRestrict_of_isNoetherianObject h Ω
-      (integersResidueField ℓ E.1)
-      (fun M hM ↦ isUnit_natCast_integersResidueField_of_not_dvd E.1 (hdeg M hM)) _ hC₀ a b
+      (integersResidueField ℓ E.val)
+      (fun M hM ↦ isUnit_natCast_integersResidueField_of_not_dvd E.val (hdeg M hM)) _ hC₀ a b
       hab.1 hab.2).elim fun L' hL' ↦ ⟨L', ?_⟩
   have h₁ := isIsoRestrictedExchange_galoisLayerRestrict_of_toGenericWithSpecial _ N h Ω
     L'.toIntermediateField _ hL'
   refine isIso_map_app_of_iso _ _
-    ((L(upperStar (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1))
+    ((L(upperStar (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val))
       (N.galoisLayerHom h L'.toIntermediateField).generic)).mapIso
-      ((leftDerivedUpperStarId (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1))
+      ((leftDerivedUpperStarId (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val))
         N.generic).app _) ≪≫
-    ((derivedUpperStarExtendScalarsIso (Profinite.padicIntegersRingObjToResidueField ℓ E.1)
+    ((derivedUpperStarExtendScalarsIso (Profinite.padicIntegersRingObjToResidueField ℓ E.val)
       (N.galoisLayerHom h L'.toIntermediateField).generic).app K₀).symm) ?_
   transport_exact h₁
 
@@ -212,23 +212,23 @@ theorem exists_retraction_pullbackExchange_galoisLayerHom_padicAlgCl_of_isNoethe
       (L((N.ε)^*⟦Profinite.padicAlgClRingObj ℓ⟧).obj C))
     (htors : ∀ (E : PadicAlgCl.FiniteIntermediateField ℓ)
       (K₀ : DerivedCategory (Mod (Sheaf (ProEt.topology N.generic) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) N.generic))),
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) N.generic))),
       boundedConstructible _ K₀ → ∃ a b : ℤ,
         (∀ q, q < a ∨ b < q → IsZero ((DerivedCategory.homologyFunctor _ q).obj
           ((((N.toGenericWithSpecial N.i).galoisLayer h Ω).nearbyCycles
-            (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1))).obj
+            (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val))).obj
             (L((𝟙 N.generic)^*⟦Profinite.continuousMapRingObj.{u}
-              (integersResidueField ℓ E.1)⟧).obj
+              (integersResidueField ℓ E.val)⟧).obj
               ((Mod.extendScalars (coefficientMap
-                (Profinite.padicIntegersRingObjToResidueField ℓ E.1)
+                (Profinite.padicIntegersRingObjToResidueField ℓ E.val)
                   N.generic)).leftDerivedFunctor.obj K₀))))) ∧
         ∀ q, IsNoetherianObject ((DerivedCategory.homologyFunctor _ q).obj
           ((((N.toGenericWithSpecial N.i).galoisLayer h Ω).nearbyCycles
-            (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.1))).obj
+            (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E.val))).obj
             (L((𝟙 N.generic)^*⟦Profinite.continuousMapRingObj.{u}
-              (integersResidueField ℓ E.1)⟧).obj
+              (integersResidueField ℓ E.val)⟧).obj
               ((Mod.extendScalars (coefficientMap
-                (Profinite.padicIntegersRingObjToResidueField ℓ E.1)
+                (Profinite.padicIntegersRingObjToResidueField ℓ E.val)
                   N.generic)).leftDerivedFunctor.obj K₀))))) :
     ∃ L' : FiniteGaloisIntermediateField L Ω,
       (∀ σ ∈ L'.toIntermediateField.fixingSubgroup,

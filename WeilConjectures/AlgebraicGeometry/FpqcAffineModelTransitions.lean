@@ -38,45 +38,45 @@ theorem fpqc_affine_model_transition
     (hf : Presieve.singleton f ∈ Scheme.fpqcPrecoverage S)
     {V : Over X} (D : Over.DescentDatum f V)
     (E : ∀ U : S.affineOpens,
-      Over.DescentDatum (pullback.snd f U.1.ι)
-        (Over.mk (pullback.snd V.hom (pullback.fst f U.1.ι))))
+      Over.DescentDatum (pullback.snd f U.val.ι)
+        (Over.mk (pullback.snd V.hom (pullback.fst f U.val.ι))))
     (hcompat : ∀ U : S.affineOpens,
-        ∀ {T : Scheme.{u}} (a b : T ⟶ pullback f U.1.ι)
-          (hab : a ≫ pullback.snd f U.1.ι = b ≫ pullback.snd f U.1.ι)
-          (x : Over.mk a ⟶ Over.mk (pullback.snd V.hom (pullback.fst f U.1.ι))),
-          (D.transport (a ≫ pullback.fst f U.1.ι) (b ≫ pullback.fst f U.1.ι)
+        ∀ {T : Scheme.{u}} (a b : T ⟶ pullback f U.val.ι)
+          (hab : a ≫ pullback.snd f U.val.ι = b ≫ pullback.snd f U.val.ι)
+          (x : Over.mk a ⟶ Over.mk (pullback.snd V.hom (pullback.fst f U.val.ι))),
+          (D.transport (a ≫ pullback.fst f U.val.ι) (b ≫ pullback.fst f U.val.ι)
             (by simp only [Category.assoc, pullback.condition]; rw [← Category.assoc,
               ← Category.assoc, hab])
-            (Over.homMk (x.left ≫ pullback.fst V.hom (pullback.fst f U.1.ι))
+            (Over.homMk (x.left ≫ pullback.fst V.hom (pullback.fst f U.val.ι))
               (by simpa [Category.assoc, pullback.condition] using
-                  congrArg (fun z ↦ z ≫ pullback.fst f U.1.ι) (Over.w x)))).left =
-            ((E U).transport a b hab x).left ≫ pullback.fst V.hom (pullback.fst f U.1.ι))
-    (W : ∀ U : S.affineOpens, Over U.1.toScheme)
+                  congrArg (fun z ↦ z ≫ pullback.fst f U.val.ι) (Over.w x)))).left =
+            ((E U).transport a b hab x).left ≫ pullback.fst V.hom (pullback.fst f U.val.ι))
+    (W : ∀ U : S.affineOpens, Over U.val.toScheme)
     (r : ∀ U : S.affineOpens,
-      pullback V.hom (pullback.fst f U.1.ι) ⟶ (W U).left)
-    (hp : ∀ U, IsPullback (r U) (pullback.snd V.hom (pullback.fst f U.1.ι))
-      (W U).hom (pullback.snd f U.1.ι))
+      pullback V.hom (pullback.fst f U.val.ι) ⟶ (W U).left)
+    (hp : ∀ U, IsPullback (r U) (pullback.snd V.hom (pullback.fst f U.val.ι))
+      (W U).hom (pullback.snd f U.val.ι))
     (hinv : ∀ (U : S.affineOpens) {T : Scheme.{u}}
-      (a b : T ⟶ pullback f U.1.ι)
-      (hab : a ≫ pullback.snd f U.1.ι = b ≫ pullback.snd f U.1.ι)
-      (x : Over.mk a ⟶ Over.mk (pullback.snd V.hom (pullback.fst f U.1.ι))),
+      (a b : T ⟶ pullback f U.val.ι)
+      (hab : a ≫ pullback.snd f U.val.ι = b ≫ pullback.snd f U.val.ι)
+      (x : Over.mk a ⟶ Over.mk (pullback.snd V.hom (pullback.fst f U.val.ι))),
       ((E U).transport a b hab x).left ≫ r U = x.left ≫ r U)
     {U B : S.affineOpens} (i : U ⟶ B) :
     ∃ t : (W U).left ⟶ (W B).left,
       IsPullback t (W U).hom (W B).hom (S.directedAffineCover.trans i) ∧
       Scheme.Cover.trans ((S.directedAffineCover.pullback₁ f).pullback₁ V.hom) i ≫ r B =
         r U ≫ t := by
-  have hq : Presieve.singleton (pullback.snd f U.1.ι) ∈
-      Scheme.fpqcPrecoverage U.1.toScheme := by
+  have hq : Presieve.singleton (pullback.snd f U.val.ι) ∈
+      Scheme.fpqcPrecoverage U.val.toScheme := by
     rw [← Presieve.ofArrows_pUnit.{0}] at hf ⊢
-    exact Precoverage.mem_coverings_of_isPullback (fun _ : PUnit.{1} ↦ f) hf U.1.ι
-      (fun _ ↦ pullback.snd f U.1.ι) (fun _ ↦ pullback.fst f U.1.ι)
-      (fun _ ↦ (IsPullback.of_hasPullback f U.1.ι).flip)
+    exact Precoverage.mem_coverings_of_isPullback (fun _ : PUnit.{1} ↦ f) hf U.val.ι
+      (fun _ ↦ pullback.snd f U.val.ι) (fun _ ↦ pullback.fst f U.val.ι)
+      (fun _ ↦ (IsPullback.of_hasPullback f U.val.ι).flip)
   have hrU : Presieve.singleton (r U) ∈ Scheme.fpqcPrecoverage (W U).left := by
     rw [← Presieve.ofArrows_pUnit.{0}] at hq ⊢
     exact Precoverage.mem_coverings_of_isPullback
-      (fun _ : PUnit.{1} ↦ pullback.snd f U.1.ι) hq (W U).hom
-      (fun _ ↦ r U) (fun _ ↦ pullback.snd V.hom (pullback.fst f U.1.ι))
+      (fun _ : PUnit.{1} ↦ pullback.snd f U.val.ι) hq (W U).hom
+      (fun _ ↦ r U) (fun _ ↦ pullback.snd V.hom (pullback.fst f U.val.ι))
       (fun _ ↦ hp U)
   have : EffectiveEpi (r U) := by
     rw [← Sieve.effectiveEpimorphic_singleton,
@@ -84,11 +84,11 @@ theorem fpqc_affine_model_transition
     intro Z
     exact (GrothendieckTopology.Subcanonical.isSheaf_of_isRepresentable _).isSheafFor _
       (Precoverage.generate_mem_toGrothendieck hrU)
-  let c : pullback V.hom (pullback.fst f U.1.ι) ⟶
-      pullback V.hom (pullback.fst f B.1.ι) :=
+  let c : pullback V.hom (pullback.fst f U.val.ι) ⟶
+      pullback V.hom (pullback.fst f B.val.ι) :=
     Scheme.Cover.trans ((S.directedAffineCover.pullback₁ f).pullback₁ V.hom) i
   have he : ∀ {T : Scheme.{u}}
-      (g h : T ⟶ pullback V.hom (pullback.fst f U.1.ι)),
+      (g h : T ⟶ pullback V.hom (pullback.fst f U.val.ι)),
       g ≫ r U = h ≫ r U → g ≫ (c ≫ r B) = h ≫ (c ≫ r B) := by
     intro T g h hgh
     exact fpqc_affine_model_transition_reconstruction f D E hcompat W r hp hinv i g h hgh
@@ -97,9 +97,9 @@ theorem fpqc_affine_model_transition
   have ht : t ≫ (W B).hom = (W U).hom ≫ S.directedAffineCover.trans i := by
     apply (cancel_epi (r U)).mp
     rw [← Category.assoc, hrt, Category.assoc, (hp B).w]
-    have hc : c ≫ pullback.snd V.hom (pullback.fst f B.1.ι) ≫
-        pullback.snd f B.1.ι =
-        pullback.snd V.hom (pullback.fst f U.1.ι) ≫ pullback.snd f U.1.ι ≫
+    have hc : c ≫ pullback.snd V.hom (pullback.fst f B.val.ι) ≫
+        pullback.snd f B.val.ι =
+        pullback.snd V.hom (pullback.fst f U.val.ι) ≫ pullback.snd f U.val.ι ≫
           S.directedAffineCover.trans i := by
       dsimp [c, Scheme.Cover.trans, Scheme.Cover.LocallyDirected.trans]
       simp

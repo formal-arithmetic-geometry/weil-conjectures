@@ -127,8 +127,8 @@ parts of localizations, which are subrings of localizations of a domain. -/
 lemma isReduced_of_isDomain [IsDomain A] : IsReduced (Proj 𝒜) := by
   have (i : (affineOpenCover 𝒜).openCover.I₀) : IsReduced ((affineOpenCover 𝒜).openCover.X i) := by
     change IsReduced (Spec (.of (Away 𝒜 _)))
-    have : _root_.IsReduced (Away 𝒜 i.2.1) :=
-      isReduced_of_injective (algebraMap _ (Localization.Away (i.2.1 : A)))
+    have : _root_.IsReduced (Away 𝒜 i.2.val) :=
+      isReduced_of_injective (algebraMap _ (Localization.Away (i.2.val : A)))
         (val_injective _)
     infer_instance
   exact IsReduced.of_openCover (𝒰 := (affineOpenCover 𝒜).openCover)
@@ -161,7 +161,7 @@ lemma exists_iso_linearProjection_restrict_of_algHom {k A B : Type u} [CommRing 
     [GradedAlgebra 𝒜] {ι : Type u} (l : ι → A) (hl : ∀ i, l i ∈ 𝒜 1)
     (hcov : ⨆ i, basicOpen 𝒜 (l i) = ⊤) (i : ι) (φ : Away 𝒜 (l i) →ₐ[k] B)
     (hφ : Function.Bijective φ) (w : {j // j ≠ i} → B)
-    (hw : ∀ j, φ (Away.mk 𝒜 (hl i) 1 (l j.1) (by simpa using hl j.1)) = w j) :
+    (hw : ∀ j, φ (Away.mk 𝒜 (hl i) 1 (l j.val) (by simpa using hl j.val)) = w j) :
     ∃ ψ : Spec (.of B) ≅ (linearProjection 𝒜 l hl hcov ⁻¹ᵁ standardOpen ι (Spec (.of k)) i),
       ψ.hom ≫ (linearProjection 𝒜 l hl hcov ∣_ standardOpen ι (Spec (.of k)) i) ≫
           (standardOpenIso ι (Spec (.of k)) i).hom =
@@ -190,8 +190,8 @@ private lemma iSup_basicOpen_powersLinearForm (hstd : GradedAlgebra.IsStandard
 private lemma adjoin_away_powersLinearForm_eq_top (hstd : GradedAlgebra.IsStandard
       (Submodule.span k (Set.range a)).powersGrading) (j : n) :
     Algebra.adjoin k (Set.range fun j' : {j' // j' ≠ j} ↦
-      Away.mk _ (Submodule.powersLinearForm_mem k a j) 1 (Submodule.powersLinearForm k a j'.1)
-        (by simpa using Submodule.powersLinearForm_mem k a j'.1)) = ⊤ := by
+      Away.mk _ (Submodule.powersLinearForm_mem k a j) 1 (Submodule.powersLinearForm k a j'.val)
+        (by simpa using Submodule.powersLinearForm_mem k a j'.val)) = ⊤ := by
   have hl := Submodule.powersLinearForm_mem k a
   refine eq_top_iff.mpr ((GradedAlgebra.IsStandard.adjoin_away_eq_top hl
     (Submodule.powersGrading_one_le_span k a) j).symm.le.trans (Algebra.adjoin_le ?_))
@@ -254,10 +254,10 @@ theorem exists_isClosedImmersion_chart {k K : Type u} [Field k] [CommRing K] [Is
   -- the chart comparison
   set φ := Submodule.powersAwayEval k ha
   have hφ (j : {j : n // j ≠ j₀}) :
-      φ (Away.mk _ (hl j₀) 1 (Submodule.powersLinearForm k a j.1) (by simpa using hl j.1)) =
+      φ (Away.mk _ (hl j₀) 1 (Submodule.powersLinearForm k a j.val) (by simpa using hl j.val)) =
         v j := by
     rw [Submodule.powersAwayEval_powersLinearForm]
-    exact dite_eq_right j.2
+    exact dite_eq_right j.property
   have hsurj : Function.Surjective φ := by
     have : Algebra.adjoin k (Set.range v) ≤ φ.range := Algebra.adjoin_le (by
       rintro _ ⟨j, rfl⟩

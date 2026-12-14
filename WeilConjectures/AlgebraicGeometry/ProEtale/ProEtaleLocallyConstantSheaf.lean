@@ -14,6 +14,7 @@ public import WeilConjectures.CategoryTheory.RingedSiteModules
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
 public import WeilConjectures.AlgebraicGeometry.ProEtaleConstantModuleEncoding
+public import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
 
 /-!
 # Locally constant module sheaves on the small pro-etale site

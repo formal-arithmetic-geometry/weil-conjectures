@@ -60,8 +60,8 @@ variable {X : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.h
 `δ_{K₀} : K₀ ⟶ 𝔻_X 𝔻_X K₀` is an isomorphism for every bounded constructible `𝒪_E`-complex `K₀`,
 where `𝔻_X = RHom(-, Ra_X^! 𝒪_E)`. -/
 theorem PadicIntegersRingObj.isIso_verdierBiduality (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (K₀ : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
-    IsIso (PadicIntegersRingObj.verdierBiduality ℓ E.1 K₀) :=
+    (K₀ : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
+    IsIso (PadicIntegersRingObj.verdierBiduality ℓ E.val K₀) :=
   isIso_verdierBiduality_of_isIso_toIhomIhom_reduction ℓ E 1 X one_ne_zero K₀
     (isIso_toIhomIhom_integersModPowReductionAmbient_of_etale ℓ E 1
       (fun hM ↦ Etale.isIso_verdierDualDoubleDual_app_of_field _ X.hom hM) K₀)

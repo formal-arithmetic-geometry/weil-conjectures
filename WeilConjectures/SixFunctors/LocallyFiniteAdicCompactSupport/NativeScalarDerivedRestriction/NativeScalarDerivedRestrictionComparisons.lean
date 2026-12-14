@@ -44,7 +44,7 @@ abbrev compositeRestriction (l : ℕ) [Fact l.Prime]
     DerivedCategory (Mod (Sheaf (ProEt.topology T) Ab.{u + 1})
       (condensedRingObj (Profinite.padicAlgClRingObj l) T)) ⥤
       DerivedCategory (Mod (Sheaf (ProEt.topology T) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj l E.1) T)) :=
+        (condensedRingObj (Profinite.padicIntegersRingObj l E.val) T)) :=
   (Mod.comap (coefficientMap
     (Profinite.padicSubfieldRingObjToPadicAlgCl l E) T)).mapDerivedCategory ⋙
     (Mod.comap (padicIntegersToPadicSubfield T l E)).mapDerivedCategory
@@ -55,7 +55,7 @@ def positiveSquare (l : ℕ) [Fact l.Prime]
     CondensedRing.moduleObjectDerivedPushforward (Profinite.padicAlgClRingObj l) g ⋙
         compositeRestriction l E V ≅
       compositeRestriction l E U ⋙
-        CondensedRing.moduleObjectDerivedPushforward (Profinite.padicIntegersRingObj l E.1) g :=
+        CondensedRing.moduleObjectDerivedPushforward (Profinite.padicIntegersRingObj l E.val) g :=
   Functor.isoWhiskerRight
     (CondensedRing.derivedComapLowerStarIso (Profinite.padicSubfieldRingObjToPadicAlgCl l E) g)
     (Mod.comap (padicIntegersToPadicSubfield V l E)).mapDerivedCategory ≪≫
@@ -104,15 +104,15 @@ variable {U V : Scheme.{u}} (g : U ⟶ V)
 
 /-- The derived inverse integral direct-image comparison. -/
 def inverseIntegralPush
-    (x : CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.1) g ⋙
+    (x : CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.val) g ⋙
         (P.integralEquivalence V).inverse ≅
       (P.integralEquivalence U).inverse ⋙
         proEtaleRingModuleDirectImage g (R.ring V) (R.ring U) (R.pull g)) :
-    (CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.1) g).rightDerivedFunctor ⋙
+    (CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.val) g).rightDerivedFunctor ⋙
         (P.integralEquivalence V).inverse.mapDerivedCategory ≅
       (P.integralEquivalence U).inverse.mapDerivedCategory ⋙
         (proEtaleRingModuleDirectImage g (R.ring V) (R.ring U) (R.pull g)).rightDerivedFunctor :=
-  inverseDerivedPush (CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.1) g)
+  inverseDerivedPush (CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.val) g)
     (proEtaleRingModuleDirectImage g (R.ring V) (R.ring U) (R.pull g))
     (P.integralEquivalence U) (P.integralEquivalence V) x
 
@@ -132,18 +132,18 @@ def inverseClosurePush
 
 /-- The forward integral direct-image comparison. -/
 def forwardIntegralPush
-    (x : CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.1) g ⋙
+    (x : CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.val) g ⋙
         (P.integralEquivalence V).inverse ≅
       (P.integralEquivalence U).inverse ⋙
         proEtaleRingModuleDirectImage g (R.ring V) (R.ring U) (R.pull g)) :
     (proEtaleRingModuleDirectImage g (R.ring V) (R.ring U) (R.pull g)).rightDerivedFunctor ⋙
         (P.integralEquivalence V).functor.mapDerivedCategory ≅
       (P.integralEquivalence U).functor.mapDerivedCategory ⋙
-        (CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.1) g).rightDerivedFunctor :=
+        (CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.val) g).rightDerivedFunctor :=
   forwardOfInverse (liftEquivalence (P.integralEquivalence U))
     (liftEquivalence (P.integralEquivalence V))
     (proEtaleRingModuleDirectImage g (R.ring V) (R.ring U) (R.pull g)).rightDerivedFunctor
-    (CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.1) g).rightDerivedFunctor
+    (CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.val) g).rightDerivedFunctor
     (inverseIntegralPush l E a P g x)
 
 /-- The forward closure direct-image comparison. -/

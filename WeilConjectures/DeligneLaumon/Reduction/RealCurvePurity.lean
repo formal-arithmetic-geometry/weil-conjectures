@@ -51,7 +51,7 @@ theorem IsReal.purity_and_isMixed {𝒢 : WeilSheaf k₀ l C} (h𝒢 : 𝒢.IsLi
       𝒢₁.IsLisse → 𝒢₂.IsLisse → (cokernel i).IsIrreducibleLisse →
       ∃ w : ℝ, (cokernel i).IsPunctuallyPureOfWeight ι w ∧ ∀ x : C.finitePoints,
         Module.finrank (PadicAlgCl l) ((cokernel i).stalk x).carrier * w =
-          WeilGroup.frobeniusWeight ι ((C ↘ Spec (CommRingCat.of k₀)).residueCard x.1)
+          WeilGroup.frobeniusWeight ι ((C ↘ Spec (CommRingCat.of k₀)).residueCard x.val)
             (LinearMap.det ((cokernel i).stalk x).frobeniusEnd)) ∧
     𝒢.IsMixed ι :=
   ⟨fun i j _ _ h₁ h₂ hirr ↦

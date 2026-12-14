@@ -20,7 +20,41 @@ namespace AlgebraicGeometry
 
 open Etale
 
-set_option backward.isDefEq.respectTransparency false in
+/-- Naturality of the plus derived unit of an étale pushforward along a representative. -/
+private lemma pushforward_plusUnit_naturality {X Y : Scheme.{u}} (f : X ⟶ Y)
+    {H P : HomotopyCategory.Plus (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1})}
+    {L : DerivedCategory.Plus (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1})}
+    (h₁ : H ⟶ P) (c : DerivedCategory.Plus.Qh.obj P ⟶ L)
+    (a : DerivedCategory.Plus.Qh.obj H ⟶ L) (hr : DerivedCategory.Plus.Qh.map h₁ ≫ c = a) :
+    DerivedCategory.Qh.map
+        ((((f)_*[AddCommGrpCat.{u + 1}]).mapHomotopyCategory (.up ℤ)).map h₁.hom) ≫
+      DerivedCategory.Plus.ι.map
+        (((f)_*[AddCommGrpCat.{u + 1}]).rightDerivedFunctorPlusUnith.app P ≫
+          ((f)_*[AddCommGrpCat.{u + 1}]).rightDerivedFunctorPlus.map c) =
+    DerivedCategory.Plus.ι.map
+      (((f)_*[AddCommGrpCat.{u + 1}]).rightDerivedFunctorPlusUnith.app H ≫
+        ((f)_*[AddCommGrpCat.{u + 1}]).rightDerivedFunctorPlus.map a) := by
+  let F := (f)_*[AddCommGrpCat.{u + 1}]
+  have hc₁ := F.rightDerivedFunctorPlusUnith.naturality h₁
+  dsimp only [Functor.comp_map] at hc₁
+  rw [DerivedCategory.Plus.ι.map_comp, ← Category.assoc]
+  change (DerivedCategory.Plus.ι.map
+    (DerivedCategory.Plus.Qh.map (F.mapHomotopyCategoryPlus.map h₁)) ≫ _) ≫ _ = _
+  rw [← DerivedCategory.Plus.ι.map_comp, hc₁,
+    DerivedCategory.Plus.ι.map_comp, Category.assoc,
+    ← DerivedCategory.Plus.ι.map_comp, ← F.rightDerivedFunctorPlus.map_comp, hr]
+  simp only [Functor.map_comp]
+  rfl
+
+/-- `mapDerivedCategoryPlus` agrees with `mapDerivedCategory` on morphisms. -/
+private lemma ι_map_mapDerivedCategoryPlus_map {C D : Type*} [Category C] [Category D]
+    [Abelian C] [Abelian D] [HasDerivedCategory C] [HasDerivedCategory D] (G : C ⥤ D)
+    [G.Additive] [PreservesFiniteLimits G] [PreservesFiniteColimits G]
+    {A B : DerivedCategory.Plus C} (x : A ⟶ B) :
+    DerivedCategory.Plus.ι.map (G.mapDerivedCategoryPlus.map x) =
+      G.mapDerivedCategory.map (DerivedCategory.Plus.ι.map x) :=
+  rfl
+
 /-- The exchange comparison equation for a bounded below K-injective source complex.
 (Stacks, Tags 0736, 07A7, 070I, 070K, 0DVC). -/
 lemma derivedExchangeBoundedComparison
@@ -109,32 +143,22 @@ lemma derivedExchangeBoundedComparison
       s.hom ≫ DerivedCategory.Plus.ι.map a.inv
     rw [hai, ← Functor.map_comp]
     simp
-  have hc₁ := F.rightDerivedFunctorPlusUnith.naturality h₁
-  dsimp only [Functor.comp_map] at hc₁
   have hc₁' : DerivedCategory.Qh.map ((F.mapHomotopyCategory (.up ℤ)).map h.1) ≫
       DerivedCategory.Plus.ι.map (F.rightDerivedFunctorPlusUnith.app P ≫
         F.rightDerivedFunctorPlus.map (E.counitIso.hom.app K)) =
       DerivedCategory.Plus.ι.map (F.rightDerivedFunctorPlusUnith.app H ≫
-        F.rightDerivedFunctorPlus.map a.inv) := by
-    rw [DerivedCategory.Plus.ι.map_comp, ← Category.assoc]
-    change (DerivedCategory.Plus.ι.map
-      (DerivedCategory.Plus.Qh.map (F.mapHomotopyCategoryPlus.map h₁)) ≫ _) ≫ _ = _
-    rw [← DerivedCategory.Plus.ι.map_comp, hc₁,
-      DerivedCategory.Plus.ι.map_comp, Category.assoc,
-      ← DerivedCategory.Plus.ι.map_comp, ← F.rightDerivedFunctorPlus.map_comp, hr₁]
-    simp only [Functor.map_comp]
+        F.rightDerivedFunctorPlus.map a.inv) :=
+    pushforward_plusUnit_naturality f h₁ _ _ hr₁
   let h₂ : G'.mapHomotopyCategoryPlus.obj H ⟶ P' :=
     ObjectProperty.homMk ((HomotopyCategory.quotient _ _).map j ≫ h.2)
   have hr₂ : DerivedCategory.Plus.Qh.map h₂ ≫ E'.counitIso.hom.app K' =
       G'.mapDerivedCategoryPlusFactorsh.inv.app H ≫
         G'.mapDerivedCategoryPlus.map a.inv := by
-    have hG'map : DerivedCategory.Plus.ι.map (G'.mapDerivedCategoryPlus.map a.hom) =
-        G'.mapDerivedCategory.map (DerivedCategory.Plus.ι.map a.hom) := rfl
     have hr₂inv : (G'.mapDerivedCategoryPlus.map a.hom ≫
         G'.mapDerivedCategoryPlusFactorsh.hom.app H) ≫
         DerivedCategory.Plus.Qh.map h₂ = E'.counitIso.inv.app K' := by
       apply DerivedCategory.Plus.ι.map_injective
-      simp only [Functor.map_comp, hG'map,
+      simp only [Functor.map_comp, ι_map_mapDerivedCategoryPlus_map,
         G'.ι_map_mapDerivedCategoryPlusFactorsh_hom_app, ha]
       change (G'.mapDerivedCategory.map s.hom ≫
         G'.mapDerivedCategoryFactorsh.hom.app H.obj) ≫
@@ -149,8 +173,6 @@ lemma derivedExchangeBoundedComparison
       ← G'.mapDerivedCategoryPlus.map_comp, Iso.hom_inv_id]
     rw [G'.mapDerivedCategoryPlus.map_id]
     rfl
-  have hc₂ := F'.rightDerivedFunctorPlusUnith.naturality h₂
-  dsimp only [Functor.comp_map] at hc₂
   have hc₂' :
       DerivedCategory.Qh.map ((F'.mapHomotopyCategory (.up ℤ)).map
         ((HomotopyCategory.quotient _ _).map j)) ≫
@@ -162,13 +184,7 @@ lemma derivedExchangeBoundedComparison
         F'.rightDerivedFunctorPlus.map (G'.mapDerivedCategoryPlusFactorsh.inv.app H ≫
           G'.mapDerivedCategoryPlus.map a.inv)) := by
     rw [← Category.assoc, ← Functor.map_comp, ← Functor.map_comp]
-    rw [DerivedCategory.Plus.ι.map_comp, ← Category.assoc]
-    change (DerivedCategory.Plus.ι.map
-      (DerivedCategory.Plus.Qh.map (F'.mapHomotopyCategoryPlus.map h₂)) ≫ _) ≫ _ = _
-    rw [← DerivedCategory.Plus.ι.map_comp, hc₂,
-      DerivedCategory.Plus.ι.map_comp, Category.assoc,
-      ← DerivedCategory.Plus.ι.map_comp, ← F'.rightDerivedFunctorPlus.map_comp, hr₂]
-    simp only [Functor.map_comp]
+    exact pushforward_plusUnit_naturality f' h₂ _ _ hr₂
   have hn := (Etale.derivedBaseChangeMapPlus
     AddCommGrpCat.{u + 1} sq.toCommSq).naturality a.inv
   change G.mapDerivedCategoryPlus.map (F.rightDerivedFunctorPlus.map a.inv) ≫
@@ -230,15 +246,7 @@ lemma derivedExchangeBoundedComparison
   rw [hc₁', he]
   simp only [Category.assoc]
   erw [hc₂']
-  have hGmap₁ : DerivedCategory.Plus.ι.map
-      (G.mapDerivedCategoryPlus.map (F.rightDerivedFunctorPlusUnith.app H)) =
-      G.mapDerivedCategory.map
-        (DerivedCategory.Plus.ι.map (F.rightDerivedFunctorPlusUnith.app H)) := rfl
-  have hGmap₂ : DerivedCategory.Plus.ι.map
-      (G.mapDerivedCategoryPlus.map (F.rightDerivedFunctorPlus.map a.inv)) =
-      G.mapDerivedCategory.map
-        (DerivedCategory.Plus.ι.map (F.rightDerivedFunctorPlus.map a.inv)) := rfl
-  rw [hGmap₁, hGmap₂] at hmi
+  rw [ι_map_mapDerivedCategoryPlus_map G, ι_map_mapDerivedCategoryPlus_map G] at hmi
   simpa only [Functor.map_comp, Category.assoc] using hmi
 
 end AlgebraicGeometry

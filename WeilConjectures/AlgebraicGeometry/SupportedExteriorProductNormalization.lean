@@ -182,7 +182,7 @@ private lemma exists_etale_arrow_range_subset {P : Scheme.{u}} (V : P.Etale) (O 
       (∀ z : Y.left, Y.hom z ∈ O) ∧ f.left y = x ∧ Etale f.left := by
   have : Etale V.hom := V.prop
   refine ⟨Scheme.Etale.mk ((V.hom ⁻¹ᵁ O).ι ≫ V.hom),
-    MorphismProperty.Over.homMk (V.hom ⁻¹ᵁ O).ι rfl, ⟨x, hx⟩, fun z ↦ z.2, rfl,
+    MorphismProperty.Over.homMk (V.hom ⁻¹ᵁ O).ι rfl, ⟨x, hx⟩, fun z ↦ z.property, rfl,
     inferInstance⟩
 
 omit [Abelian.HasFunctorialFlatResolution C] [HasSmallSiteSheafify C] in

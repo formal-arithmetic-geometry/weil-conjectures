@@ -60,7 +60,7 @@ theorem coherent_cokernel_relations (X : RingedSpace.{u})
     let E := SheafOfModules.pushforwardPushforwardEquivalence.{u}
       (Over.iteratedSliceEquiv (W x))
       (S := (R.over U).over (W x)) (R := R.over (W x).left) (𝟙 _) (𝟙 _)
-      (by ext : 2; exact R.1.map_id _) (by ext : 2; exact R.1.map_id _)
+      (by ext : 2; exact R.obj.map_id _) (by ext : 2; exact R.obj.map_id _)
     have (Z : Over (W x)) : (Over.post (Over.iteratedSliceEquiv (W x)).functor).IsContinuous
         ((((Opens.grothendieckTopology X).over U).over (W x)).over Z)
         (((Opens.grothendieckTopology X).over (W x).left).over

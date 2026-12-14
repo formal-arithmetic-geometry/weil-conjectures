@@ -92,7 +92,7 @@ lemma exists_affineCharts {k : Type u} [Field k] {X Y : Scheme.{u}}
         (U x : X.Opens).ι ≫ f := by
     have hr : Set.range ((U x : X.Opens).ι ≫ f).base ⊆ Set.range (V x : Y.Opens).ι.base := by
       rintro - ⟨y, rfl⟩
-      simpa using hUV x y.2
+      simpa using hUV x y.property
     let g := IsOpenImmersion.lift (V x : Y.Opens).ι ((U x : X.Opens).ι ≫ f) hr
     have hg : g ≫ (V x : Y.Opens).ι = (U x : X.Opens).ι ≫ f := IsOpenImmersion.lift_fac _ _ _
     have : LocallyOfFiniteType (g ≫ (V x : Y.Opens).ι) := by rw [hg]; infer_instance
@@ -102,7 +102,7 @@ lemma exists_affineCharts {k : Type u} [Field k] {X Y : Scheme.{u}}
   choose n c hc hcf using hemb
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x ↦ ((U x : X.Opens) : Set X))
     (fun x ↦ (U x : X.Opens).isOpen) (fun x _ ↦ Set.mem_iUnion.2 ⟨x, hxU x⟩)
-  let pt : Fin t.card → X := fun i ↦ (t.equivFin.symm i).1
+  let pt : Fin t.card → X := fun i ↦ (t.equivFin.symm i).val
   refine ⟨t.card, fun i ↦ U (pt i), fun x ↦ ?_, fun i ↦ V (pt i), fun i ↦ n (pt i),
     fun i ↦ c (pt i), fun i ↦ hc (pt i), fun i ↦ hcf (pt i)⟩
   obtain ⟨y, hy, hx⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))

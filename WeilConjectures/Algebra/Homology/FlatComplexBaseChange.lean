@@ -78,7 +78,7 @@ lemma flat_mappingCone_X (hK : ∀ k, Module.Flat A (K.X k)) (hL : ∀ k, Module
   have := hK (k + 1)
   have := hL k
   let e : (mappingCone φ).X k ≃ₗ[A] K.X (k + 1) × L.X k :=
-    { toFun x := (((mappingCone.fst φ).1.v k (k + 1) rfl).hom x,
+    { toFun x := (((mappingCone.fst φ).val.v k (k + 1) rfl).hom x,
         ((mappingCone.snd φ).v k k (add_zero k)).hom x)
       map_add' x y := by simp
       map_smul' a x := by simp
@@ -108,7 +108,7 @@ lemma flat_ker_d_mappingCone (k : ℤ) (h₁ : IsZero (K.X (k + 1)))
   have hsec (j : ℤ) (hj : IsZero (K.X (j + 1))) (x : (mappingCone φ).X j) :
       ((mappingCone.inr φ).f j).hom (((mappingCone.snd φ).v j j (add_zero j)).hom x) = x := by
     have := congrArg (fun f ↦ f.hom x) (mappingCone.id_X φ j (j + 1) rfl)
-    simpa [hj.eq_of_tgt ((mappingCone.fst φ).1.v j (j + 1) rfl) 0] using this
+    simpa [hj.eq_of_tgt ((mappingCone.fst φ).val.v j (j + 1) rfl) 0] using this
   have hret (j : ℤ) (y : L.X j) :
       ((mappingCone.snd φ).v j j (add_zero j)).hom (((mappingCone.inr φ).f j).hom y) = y := by
     rw [← ModuleCat.comp_apply, mappingCone.inr_f_snd_v]

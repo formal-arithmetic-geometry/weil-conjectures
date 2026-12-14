@@ -421,7 +421,7 @@ theorem nativeHom_evaluation_shift_one
   have hneg (g : T ⟶ (ihom (K⟦(-1 : ℤ)⟧)).obj M) :
       MonoidalClosed.uncurry (-g) = -MonoidalClosed.uncurry g :=
     map_neg (MonoidalClosed.curryAddEquiv (K⟦(-1 : ℤ)⟧) T M).symm g
-  have hm := sourceShift_inv_shift_uncurry K M T (DerivedCategory.Q.obj U)
+  have hm := sourceShift_inv_shift_uncurry.{u + 1, max d (u + 1)} K M T (DerivedCategory.Q.obj U)
     ((DerivedCategory.Q.commShiftIso (1 : ℤ)).hom.app U) e
   simp only [Category.assoc] at hm
   rw [hneg, hm]

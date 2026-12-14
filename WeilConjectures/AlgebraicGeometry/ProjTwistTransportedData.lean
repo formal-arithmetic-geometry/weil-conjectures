@@ -172,25 +172,25 @@ private theorem polynomial_transition (R : Type v) [CommRing R] (n : Type) (i j 
           (MvPolynomial.X_mem_homogeneousSubmodule_one R i) 1 (MvPolynomial.X j)
           (by simpa only [A, one_smul] using
             MvPolynomial.X_mem_homogeneousSubmodule_one R j)))
-  have hr (x : U) : (r.1 x).val = Localization.mk (MvPolynomial.X i)
-      ⟨MvPolynomial.X j, x.2.2⟩ := by
+  have hr (x : U) : (r.val x).val = Localization.mk (MvPolynomial.X i)
+      ⟨MvPolynomial.X j, x.property.2⟩ := by
     change ((Proj.awayToSection A (MvPolynomial.X j)
       (HomogeneousLocalization.Away.mk A
           (MvPolynomial.X_mem_homogeneousSubmodule_one R j) 1 (MvPolynomial.X i)
           (by simpa only [A, one_smul] using
-            MvPolynomial.X_mem_homogeneousSubmodule_one R i))).1 ⟨x.1, x.2.2⟩).val = _
+            MvPolynomial.X_mem_homogeneousSubmodule_one R i))).val ⟨x.val, x.property.2⟩).val = _
     erw [ProjectiveSpectrum.Proj.awayToSection_apply]
     rw [HomogeneousLocalization.Away.val_mk,
       Localization.mk_eq_mk', IsLocalization.map_mk', RingHom.id_apply,
       ← Localization.mk_eq_mk']
     simp
-  have hs (x : U) : (s.1 x).val = Localization.mk (MvPolynomial.X j)
-      ⟨MvPolynomial.X i, x.2.1⟩ := by
+  have hs (x : U) : (s.val x).val = Localization.mk (MvPolynomial.X j)
+      ⟨MvPolynomial.X i, x.property.1⟩ := by
     change ((Proj.awayToSection A (MvPolynomial.X i)
       (HomogeneousLocalization.Away.mk A
           (MvPolynomial.X_mem_homogeneousSubmodule_one R i) 1 (MvPolynomial.X j)
           (by simpa only [A, one_smul] using
-            MvPolynomial.X_mem_homogeneousSubmodule_one R j))).1 ⟨x.1, x.2.1⟩).val = _
+            MvPolynomial.X_mem_homogeneousSubmodule_one R j))).val ⟨x.val, x.property.1⟩).val = _
     erw [ProjectiveSpectrum.Proj.awayToSection_apply]
     rw [HomogeneousLocalization.Away.val_mk,
       Localization.mk_eq_mk', IsLocalization.map_mk', RingHom.id_apply,
@@ -200,8 +200,8 @@ private theorem polynomial_transition (R : Type v) [CommRing R] (n : Type) (i j 
     apply Subtype.ext
     funext x
     apply HomogeneousLocalization.val_injective
-    change (r.1 x * s.1 x).val =
-      (1 : HomogeneousLocalization A x.1.asHomogeneousIdeal.toIdeal.primeCompl).val
+    change (r.val x * s.val x).val =
+      (1 : HomogeneousLocalization A x.val.asHomogeneousIdeal.toIdeal.primeCompl).val
     rw [HomogeneousLocalization.val_mul, HomogeneousLocalization.val_one]
     rw [hr, hs, Localization.mk_mul, ← Localization.mk_one,
       Localization.mk_eq_mk_iff, Localization.r_iff_exists]
@@ -217,7 +217,7 @@ private theorem polynomial_transition (R : Type v) [CommRing R] (n : Type) (i j 
   cases d with
   | ofNat m =>
     change Localization.mk (MvPolynomial.X i ^ (m : ℤ).toNat) _ =
-      (r.1 x ^ m).val * Localization.mk (MvPolynomial.X j ^ (m : ℤ).toNat) _
+      (r.val x ^ m).val * Localization.mk (MvPolynomial.X j ^ (m : ℤ).toNat) _
     rw [HomogeneousLocalization.val_pow, hr, Localization.mk_pow, Localization.mk_mul,
       Localization.mk_eq_mk_iff, Localization.r_iff_exists]
     refine ⟨1, ?_⟩
@@ -231,7 +231,7 @@ private theorem polynomial_transition (R : Type v) [CommRing R] (n : Type) (i j 
   | negSucc m =>
     simp only [Int.negSucc_eq, zpow_neg]
     change Localization.mk (MvPolynomial.X i ^ (-(m + 1 : ℕ) : ℤ).toNat) _ =
-      (s.1 x ^ (m + 1)).val *
+      (s.val x ^ (m + 1)).val *
         Localization.mk (MvPolynomial.X j ^ (-(m + 1 : ℕ) : ℤ).toNat) _
     rw [HomogeneousLocalization.val_pow, hs, Localization.mk_pow, Localization.mk_mul,
       Localization.mk_eq_mk_iff, Localization.r_iff_exists]
@@ -254,7 +254,7 @@ private theorem transported_map_g₀ (k : Type v) [Field k] (d : ℤ)
         (Scheme.Modules.pullbackSection C.iso.inv
           (twistPowSection d (MvPolynomial.X_mem_homogeneousSubmodule_one k i.down)))
     N.presheaf.map (homOfLE inf_le_left).op (g ⟨0⟩) =
-      (ProjectiveSpace.transitionUnit (ULift.{v} (Fin 2)) (Spec (.of k)) d ⟨0⟩ ⟨1⟩).1 •
+      (ProjectiveSpace.transitionUnit (ULift.{v} (Fin 2)) (Spec (.of k)) d ⟨0⟩ ⟨1⟩).val •
         N.presheaf.map (homOfLE inf_le_right).op (g ⟨1⟩) := by
   classical
   dsimp only

@@ -439,7 +439,7 @@ attribute [-instance] CategoryTheory.catToReflQuiver in
 private theorem jCongr_eq {X Y : Scheme.{u}} {f g : X ⟶ Y}
     [IsOpenImmersion f] [IsOpenImmersion g] (e : f = g) :
     jCongr R φ e = eqToIso (congrArg
-      (fun a : {a : X ⟶ Y // IsOpenImmersion a} ↦ @J R φ _ _ a.1 a.2)
+      (fun a : {a : X ⟶ Y // IsOpenImmersion a} ↦ @J R φ _ _ a.val a.property)
       (@Subtype.ext (X ⟶ Y) (fun a ↦ IsOpenImmersion a)
         ⟨f, inferInstance⟩ ⟨g, inferInstance⟩ e)) := by
   cases e
@@ -487,10 +487,10 @@ private theorem ordinary_j_coherence {X Y Z T : Scheme.{u}}
     ((moduleGComp R φ (f ≫ g) h).symm ≪≫
       eqToIso (congrArg (pull R φ) (Category.assoc f g h))) ho
   let L : {a : X ⟶ T // IsOpenImmersion a} → Modules R φ X ⥤ Modules R φ T :=
-    fun a ↦ @extension R φ _ _ a.1 a.2
+    fun a ↦ @extension R φ _ _ a.val a.property
   let Q : {a : X ⟶ T // IsOpenImmersion a} → Modules R φ T ⥤ Modules R φ X :=
-    fun a ↦ pull R φ a.1
-  let a : ∀ t, L t ⊣ Q t := fun t ↦ @moduleJAdj R φ _ _ t.1 t.2
+    fun a ↦ pull R φ a.val
+  let a : ∀ t, L t ⊣ Q t := fun t ↦ @moduleJAdj R φ _ _ t.val t.property
   have ht := StrictTower.mate_transport L Q a (moduleJAdj R φ (f ≫ g)) (moduleJAdj R φ h)
     (Subtype.ext (Category.assoc f g h) :
       (⟨(f ≫ g) ≫ h, inferInstance⟩ : {a : X ⟶ T // IsOpenImmersion a}) =
@@ -595,9 +595,9 @@ private theorem ordinary_j_left {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersio
         Functor.whiskerRight (moduleJId R φ X).hom (extension R φ f) =
       (moduleJCongr R φ (Category.id_comp f)).hom := by
   let K := {t : X ⟶ Y // IsOpenImmersion t}
-  let L : K → Modules R φ X ⥤ Modules R φ Y := fun t ↦ @extension R φ _ _ t.1 t.2
-  let Q : K → Modules R φ Y ⥤ Modules R φ X := fun t ↦ pull R φ t.1
-  let a : ∀ t : K, L t ⊣ Q t := fun t ↦ @moduleJAdj R φ _ _ t.1 t.2
+  let L : K → Modules R φ X ⥤ Modules R φ Y := fun t ↦ @extension R φ _ _ t.val t.property
+  let Q : K → Modules R φ Y ⥤ Modules R φ X := fun t ↦ pull R φ t.val
+  let a : ∀ t : K, L t ⊣ Q t := fun t ↦ @moduleJAdj R φ _ _ t.val t.property
   have hd : (moduleGComp R φ (𝟙 X) f).symm ≪≫
       eqToIso (congrArg (pull R φ) (Category.id_comp f)) =
       Functor.isoWhiskerLeft (pull R φ f) (moduleGId R φ X) ≪≫
@@ -622,9 +622,9 @@ private theorem ordinary_j_right {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersi
         Functor.whiskerLeft (extension R φ f) (moduleJId R φ Y).hom =
       (moduleJCongr R φ (Category.comp_id f)).hom := by
   let K := {t : X ⟶ Y // IsOpenImmersion t}
-  let L : K → Modules R φ X ⥤ Modules R φ Y := fun t ↦ @extension R φ _ _ t.1 t.2
-  let Q : K → Modules R φ Y ⥤ Modules R φ X := fun t ↦ pull R φ t.1
-  let a : ∀ t : K, L t ⊣ Q t := fun t ↦ @moduleJAdj R φ _ _ t.1 t.2
+  let L : K → Modules R φ X ⥤ Modules R φ Y := fun t ↦ @extension R φ _ _ t.val t.property
+  let Q : K → Modules R φ Y ⥤ Modules R φ X := fun t ↦ pull R φ t.val
+  let a : ∀ t : K, L t ⊣ Q t := fun t ↦ @moduleJAdj R φ _ _ t.val t.property
   have hd : (moduleGComp R φ f (𝟙 Y)).symm ≪≫
       eqToIso (congrArg (pull R φ) (Category.comp_id f)) =
       Functor.isoWhiskerRight (moduleGId R φ Y) (pull R φ f) ≪≫

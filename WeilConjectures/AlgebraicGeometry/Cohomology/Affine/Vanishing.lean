@@ -115,6 +115,6 @@ theorem exists_forall_subsingleton_H_of_isQuasicoherent [CompactSpace X]
       (q : ℕ), D < q → Subsingleton (M.H q) := by
   obtain ⟨s, hs, hcov⟩ := exists_finset_isAffineOpen_sup_eq_top (X := X)
   exact ⟨s.card, fun M _ q hq ↦ subsingleton_H_of_card_le s hs (fun U ↦ (U : X.Opens))
-    (fun U _ ↦ U.2) hcov _ (cechAcyclicOnAffines_of_isQuasicoherent M) hq.le⟩
+    (fun U _ ↦ U.property) hcov _ (cechAcyclicOnAffines_of_isQuasicoherent M) hq.le⟩
 
 end AlgebraicGeometry.Scheme.Modules

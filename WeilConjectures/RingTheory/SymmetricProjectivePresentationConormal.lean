@@ -60,7 +60,7 @@ the class of `f_j` are surjective, `lam` identifies `C ⊗[A] K` with the conorm
 theorem symmetric_projective_presentation_conormal
     (R : Type u) [CommRing R] (n m : ℕ)
     (I : Ideal (MvPolynomial (Fin n) R)) (f : Fin m → I)
-    (hf : Ideal.span (Set.range (fun j ↦ (f j).1)) = I)
+    (hf : Ideal.span (Set.range (fun j ↦ (f j).val)) = I)
     [Module.Projective (MvPolynomial (Fin n) R ⧸ I) I.Cotangent]
     (q : (Fin m → (MvPolynomial (Fin n) R ⧸ I)) →ₗ[(MvPolynomial (Fin n) R ⧸ I)] I.Cotangent)
     (hq : ∀ j : Fin m, q (Pi.single j 1) = I.toCotangent (f j))
@@ -87,15 +87,15 @@ theorem symmetric_projective_presentation_conormal
           ⊗[(MvPolynomial (Fin n) R ⧸ I)] LinearMap.ker q),
         (∀ (c : SymmetricAlgebra (MvPolynomial (Fin n) R ⧸ I) I.Cotangent) (k : LinearMap.ker q)
           (y : (Extension.ofSurjective α hα).ker),
-          y.1 = ∑ j : Fin m, MvPolynomial.C (k.1 j) * MvPolynomial.X j →
+          y.val = ∑ j : Fin m, MvPolynomial.C (k.val j) * MvPolynomial.X j →
             lam (c ⊗ₜ k) = c • Extension.Cotangent.mk y) ∧
         (∀ (c : SymmetricAlgebra (MvPolynomial (Fin n) R ⧸ I) I.Cotangent) (x : I) (y :
           (Extension.ofSurjective φ.toIntAlgHom hφ).ker),
-          y.1 = MvPolynomial.C x.1 →
+          y.val = MvPolynomial.C x.val →
             i (c ⊗ₜ I.toCotangent x) = c • Extension.Cotangent.mk y) ∧
         (∀ (x : (Extension.ofSurjective φ.toIntAlgHom hφ).ker) (y : (Extension.ofSurjective α
           hα).ker),
-          y.1 = MvPolynomial.map (Ideal.Quotient.mk I) x.1 →
+          y.val = MvPolynomial.map (Ideal.Quotient.mk I) x.val →
             lam (p (Extension.Cotangent.mk x)) = Extension.Cotangent.mk y) ∧
         Function.Injective i ∧ Function.Exact i p ∧ Function.Surjective p ∧
         (∃ s : (SymmetricAlgebra (MvPolynomial (Fin n) R ⧸ I) I.Cotangent)
@@ -119,10 +119,10 @@ theorem symmetric_projective_presentation_conormal
   have hqsurj : Function.Surjective q := by
     intro z
     obtain ⟨x, rfl⟩ := I.toCotangent_surjective z
-    have hx : x.1 ∈ Submodule.span P (Set.range (fun j ↦ (f j).1)) := by
-      change x.1 ∈ Ideal.span (Set.range (fun j ↦ (f j).1))
+    have hx : x.val ∈ Submodule.span P (Set.range (fun j ↦ (f j).val)) := by
+      change x.val ∈ Ideal.span (Set.range (fun j ↦ (f j).val))
       rw [hf]
-      exact x.2
+      exact x.property
     obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun _).mp hx
     have hax : (∑ j, a j • f j : I) = x := by
       apply Subtype.ext
@@ -174,7 +174,7 @@ theorem symmetric_projective_presentation_conormal
   have hp : Function.Surjective p := lam.symm.surjective.comp hr
   refine (Module.projective_lifting_property q LinearMap.id hqsurj).elim fun s hs ↦ ?_
   let e₀ := ((LinearMap.exact_subtype_ker_map q).splitSurjectiveEquiv
-    (Submodule.injective_subtype _) ⟨s, hs⟩).1
+    (Submodule.injective_subtype _) ⟨s, hs⟩).val
   let e : (M × LinearMap.ker q) ≃ₗ[A] (Fin m → A) :=
     (LinearEquiv.prodComm A M (LinearMap.ker q)).trans e₀.symm
   let inclusion := e.toLinearMap.comp (LinearMap.inr A M (LinearMap.ker q))
@@ -185,7 +185,7 @@ theorem symmetric_projective_presentation_conormal
   let : Module.Projective A (LinearMap.ker q) :=
     Module.Projective.of_split inclusion retraction hsplit
   refine (Module.projective_lifting_property p LinearMap.id hp).elim fun t ht ↦ ?_
-  let eJ := (hip.splitSurjectiveEquiv hi ⟨t, ht⟩).1
+  let eJ := (hip.splitSurjectiveEquiv hi ⟨t, ht⟩).val
   let eprod := TensorProduct.prodRight A C C M (LinearMap.ker q)
   let eFree := (LinearEquiv.baseChange A C _ _ e).trans
     ((Pi.basisFun A (Fin m)).baseChange C).equivFun

@@ -70,8 +70,8 @@ theorem exists_isTwistedSection_of_geometricFibre [WeaklyEtale f] [Surjective f]
     (Etale.isIso_globalSectionsUpperStarMap_geometricFibre Λ A pD _)
   obtain ⟨τ, hτ⟩ := hbij.2 ⟨fun x ↦ Finsupp.single (σ₀ x) 1, hσ₀.single_one hc Λ⟩
   have hτ' := congrArg Subtype.val hτ
-  have hτt : IsTwistedSection f (fun z ↦ ⇑(hc.freeCocycle Λ z)) π τ.1 := τ.2
-  let g : ↥(pullback f π) → Prop := fun x ↦ ∃ s, τ.1 x = Finsupp.single s 1
+  have hτt : IsTwistedSection f (fun z ↦ ⇑(hc.freeCocycle Λ z)) π τ.val := τ.property
+  let g : ↥(pullback f π) → Prop := fun x ↦ ∃ s, τ.val x = Finsupp.single s 1
   have hg : IsLocallyConstant g := hτt.1.comp fun m ↦ ∃ s, m = Finsupp.single s 1
   have hginv (w : ↥(pullback (pullback.snd f π) (pullback.snd f π))) :
       g ((pullback.fst (pullback.snd f π) (pullback.snd f π)).base w) =
@@ -134,18 +134,20 @@ theorem exists_etale_isTwistedSection_of_strictLocalization [QuasiCompact f] [Qu
     (Scheme.isLimitStrictLocalizationConePullback s p)
   have hcpt (j : J) : CompactSpace ((ι₀ ⋙ (Scheme.affineNeighborhoodDiagramOver s ⋙
       CategoryTheory.Over.pullback p) ⋙ CategoryTheory.Over.forget X).obj j) := by
-    have : CompactSpace ((𝟭 Scheme).obj (ι₀.obj j).obj.1.left) :=
-      inferInstanceAs (CompactSpace (ι₀.obj j).obj.1.left)
-    exact QuasiCompact.compactSpace_of_compactSpace (pullback.fst (ι₀.obj j).obj.1.hom p)
+    have : CompactSpace ((𝟭 Scheme).obj (ι₀.obj j).obj.obj.left) :=
+      inferInstanceAs (CompactSpace (ι₀.obj j).obj.obj.left)
+    exact QuasiCompact.compactSpace_of_compactSpace (pullback.fst (ι₀.obj j).obj.obj.hom p)
   have hqs (j : J) : QuasiSeparatedSpace ((ι₀ ⋙ (Scheme.affineNeighborhoodDiagramOver s ⋙
       CategoryTheory.Over.pullback p) ⋙ CategoryTheory.Over.forget X).obj j) := by
-    have : QuasiSeparatedSpace ((𝟭 Scheme).obj (ι₀.obj j).obj.1.left) :=
-      inferInstanceAs (QuasiSeparatedSpace (ι₀.obj j).obj.1.left)
-    exact quasiSeparatedSpace_of_quasiSeparated (pullback.fst (ι₀.obj j).obj.1.hom p)
+    have : QuasiSeparatedSpace ((𝟭 Scheme).obj (ι₀.obj j).obj.obj.left) :=
+      inferInstanceAs (QuasiSeparatedSpace (ι₀.obj j).obj.obj.left)
+    exact quasiSeparatedSpace_of_quasiSeparated (pullback.fst (ι₀.obj j).obj.obj.hom p)
   have haff {i j : J} (g : i ⟶ j) : IsAffineHom ((ι₀ ⋙ (Scheme.affineNeighborhoodDiagramOver s ⋙
       CategoryTheory.Over.pullback p) ⋙ CategoryTheory.Over.forget X).map g) := by
-    have : IsAffine ((Scheme.affineNeighborhoodDiagramOver s).obj (ι₀.obj i)).left := (ι₀.obj i).2
-    have : IsAffine ((Scheme.affineNeighborhoodDiagramOver s).obj (ι₀.obj j)).left := (ι₀.obj j).2
+    have : IsAffine ((Scheme.affineNeighborhoodDiagramOver s).obj (ι₀.obj i)).left := (ι₀.obj
+        i).property
+    have : IsAffine ((Scheme.affineNeighborhoodDiagramOver s).obj (ι₀.obj j)).left := (ι₀.obj
+        j).property
     have : IsAffineHom ((Scheme.affineNeighborhoodDiagramOver s).map (ι₀.map g)).left :=
       isAffineHom_of_isAffine _
     exact isAffineHom_overPullback_map_left p _
@@ -158,9 +160,9 @@ theorem exists_etale_isTwistedSection_of_strictLocalization [QuasiCompact f] [Qu
     (fun j ↦ CategoryTheory.Over.w ((CategoryTheory.Over.pullback p).map
       ((Scheme.strictLocalizationConeOver s).π.app (ι₀.obj j)))) hσ
   let N := ι₀.obj j
-  refine ⟨N.obj.1.left, N.obj.1.hom, N.obj.2.left, N.obj.1.prop, N.2,
-    CategoryTheory.Over.w N.obj.2, _, hσⱼ.comp (pullbackSymmetry p N.obj.1.hom).hom
-      (pullbackSymmetry_hom_comp_snd p N.obj.1.hom)⟩
+  refine ⟨N.obj.obj.left, N.obj.obj.hom, N.obj.val.left, N.obj.obj.prop, N.property,
+    CategoryTheory.Over.w N.obj.val, _, hσⱼ.comp (pullbackSymmetry p N.obj.obj.hom).hom
+      (pullbackSymmetry_hom_comp_snd p N.obj.obj.hom)⟩
 
 /-- **Proper base change in degree zero for twisted sheaves of sets, in étale-local form.** Let
 `p : X ⟶ Y` be proper and smooth, `f : V ⟶ X` weakly étale, surjective, quasi-compact and

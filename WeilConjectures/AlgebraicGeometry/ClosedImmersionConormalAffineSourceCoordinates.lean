@@ -47,34 +47,34 @@ theorem closedImmersion_conormal_affine_source_coordinates
     [IsClosedImmersion i] [IsClosedImmersion i']
     (g : X ⟶ X') (f : Z ⟶ Z') (h : i ≫ g = f ≫ i')
     (hc : IsLimit (PullbackCone.mk i f h))
-    (U : X.affineOpens) (U' : X'.affineOpens) (H : U.1 ≤ g ⁻¹ᵁ U'.1) :
-    letI : Algebra Γ(X', U'.1) Γ(X, U.1) := (g.appLE U'.1 U.1 H).hom.toAlgebra
+    (U : X.affineOpens) (U' : X'.affineOpens) (H : U.val ≤ g ⁻¹ᵁ U'.val) :
+    letI : Algebra Γ(X', U'.val) Γ(X, U.val) := (g.appLE U'.val U.val H).hom.toAlgebra
     let S := (tensorPullback f).obj ((tensorPullback i').obj i'.ker.toModules)
-    ∃ eS : Γ(S, i ⁻¹ᵁ U.1) ≃+ Γ(X, U.1) ⊗[Γ(X', U'.1)]
+    ∃ eS : Γ(S, i ⁻¹ᵁ U.val) ≃+ Γ(X, U.val) ⊗[Γ(X', U'.val)]
         (i'.ker.ideal U').Cotangent,
-      (∀ (b : Γ(X, U.1)) (a : i'.ker.ideal U') (s' : Γ(i'.ker.toModules, U'.1)),
-        i'.ker.toModulesι.app U'.1 s' = (a : Γ(X', U'.1)) →
-        eS.symm (b ⊗ₜ[Γ(X', U'.1)] (i'.ker.ideal U').toCotangent a) =
-          i.app U.1 b • S.val.map (homOfLE (i.preimage_mono H)).op
+      (∀ (b : Γ(X, U.val)) (a : i'.ker.ideal U') (s' : Γ(i'.ker.toModules, U'.val)),
+        i'.ker.toModulesι.app U'.val s' = (a : Γ(X', U'.val)) →
+        eS.symm (b ⊗ₜ[Γ(X', U'.val)] (i'.ker.ideal U').toCotangent a) =
+          i.app U.val b • S.val.map (homOfLE (i.preimage_mono H)).op
             ((((Classical.choose (exists_tensorPullbackAdjunction i')).unit.app
                 i'.ker.toModules) ≫
               (pushforward i').map
                 (((Classical.choose (exists_tensorPullbackAdjunction f)).unit.app
                   ((tensorPullback i').obj i'.ker.toModules))) ≫
               (pushforwardComp f i').hom.app S ≫
-              (pushforwardCongr h.symm).hom.app S).app U'.1 s')) := by
+              (pushforwardCongr h.symm).hom.app S).app U'.val s')) := by
   classical
   dsimp only
-  let : Algebra Γ(X', U'.1) Γ(X, U.1) := (g.appLE U'.1 U.1 H).hom.toAlgebra
-  let V' : Z'.affineOpens := ⟨i' ⁻¹ᵁ U'.1, U'.2.preimage i'⟩
-  let V : Z.affineOpens := ⟨i ⁻¹ᵁ U.1, U.2.preimage i⟩
-  have K : V.1 ≤ f ⁻¹ᵁ V'.1 := by
-    change i ⁻¹ᵁ U.1 ≤ f ⁻¹ᵁ i' ⁻¹ᵁ U'.1
+  let : Algebra Γ(X', U'.val) Γ(X, U.val) := (g.appLE U'.val U.val H).hom.toAlgebra
+  let V' : Z'.affineOpens := ⟨i' ⁻¹ᵁ U'.val, U'.property.preimage i'⟩
+  let V : Z.affineOpens := ⟨i ⁻¹ᵁ U.val, U.property.preimage i⟩
+  have K : V.val ≤ f ⁻¹ᵁ V'.val := by
+    change i ⁻¹ᵁ U.val ≤ f ⁻¹ᵁ i' ⁻¹ᵁ U'.val
     rw [← Scheme.Hom.comp_preimage, ← h, Scheme.Hom.comp_preimage]
     exact i.preimage_mono H
-  let : Algebra Γ(Z', V'.1) Γ(Z, V.1) := (f.appLE V'.1 V.1 K).hom.toAlgebra
-  let : ∀ G : Z'.Modules, Module Γ(Z', V'.1) Γ((tensorPullback f).obj G, V.1) :=
-    fun G ↦ Module.compHom _ (f.appLE V'.1 V.1 K).hom
+  let : Algebra Γ(Z', V'.val) Γ(Z, V.val) := (f.appLE V'.val V.val K).hom.toAlgebra
+  let : ∀ G : Z'.Modules, Module Γ(Z', V'.val) Γ((tensorPullback f).obj G, V.val) :=
+    fun G ↦ Module.compHom _ (f.appLE V'.val V.val K).hom
   let T := (tensorPullback i').obj i'.ker.toModules
   let S := (tensorPullback f).obj T
   obtain ⟨e, he⟩ := closedImmersion_conormal_affine_tensor_coordinates
@@ -84,7 +84,7 @@ theorem closedImmersion_conormal_affine_source_coordinates
     (hc T (affine_conormal_sections.{u, u} i').1)).toAddEquiv
   refine ⟨(e.trans d).symm, ?_⟩
   intro b a s' hs'
-  change d (e (b ⊗ₜ[Γ(X', U'.1)] (i'.ker.ideal U').toCotangent a)) = _
+  change d (e (b ⊗ₜ[Γ(X', U'.val)] (i'.ker.ideal U').toCotangent a)) = _
   rw [he b a s' hs']
   rw [show d _ = _ from hp T (affine_conormal_sections.{u, u} i').1 _ _]
   congr 1

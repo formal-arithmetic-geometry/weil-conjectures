@@ -28,8 +28,7 @@ theorem derived_large_coproducts_transfer
     [HasCoproducts.{max w vA vH} (DerivedCategory A)] :
     HasCoproducts.{max w vA vH} A := by
   classical
-  intro J
-  refine ⟨fun F ↦ ?_⟩
+  refine ⟨fun J ↦ ⟨fun F ↦ ?_⟩⟩
   let X : J → A := fun j ↦ F.obj ⟨j⟩
   let S := DerivedCategory.singleFunctor A 0
   let H := DerivedCategory.homologyFunctor A 0

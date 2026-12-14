@@ -38,6 +38,47 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 namespace AlgebraicGeometry
 
+open Classical in
+/-- A coproduct map of modules admitting a family of orthogonal retractions is mono. -/
+private theorem mono_sigmaDesc_of_retractions {R : Type*} [Ring R] {I : Type u₁}
+    (M'' : I → ModuleCat.{u₁} R) (N'' : ModuleCat.{u₁} R) (u'' : ∀ i, M'' i ⟶ N'')
+    (r'' : ∀ i, N'' ⟶ M'' i)
+    (hh : ∀ i j, u'' j ≫ r'' i = if e : j = i then eqToHom (congrArg M'' e) else 0) :
+    Mono (Sigma.desc u'') := by
+  classical
+  let φ := DirectSum.toModule R I N'' (fun i ↦ (u'' i).hom)
+  have hcomp (i : I) : (r'' i).hom.comp φ =
+      DirectSum.component R I (fun i ↦ ↥(M'' i)) i := by
+    apply DirectSum.linearMap_ext
+    intro j
+    apply LinearMap.ext
+    intro x
+    simp only [LinearMap.comp_apply, φ, DirectSum.toModule_lof]
+    change (u'' j ≫ r'' i).hom x = _
+    rw [hh]
+    by_cases e : j = i
+    · subst j
+      simp only [eqToHom_refl, DirectSum.component.of]
+      change (ModuleCat.Hom.hom (𝟙 (M'' i))) x = x
+      rfl
+    · simp [e, DirectSum.component.of]
+  have hφ : Function.Injective φ := by
+    intro x y hxy
+    apply DirectSum.ext_component R
+    intro i
+    rw [← hcomp i]
+    exact congrArg (r'' i).hom hxy
+  have : Mono (ModuleCat.ofHom φ) := (ModuleCat.mono_iff_injective _).2 hφ
+  have heq : Sigma.desc u'' = (ModuleCat.coprodIsoDirectSum M'').hom ≫
+      ModuleCat.ofHom φ := by
+    apply Sigma.hom_ext
+    intro i
+    rw [Sigma.ι_comp_desc, ← Category.assoc, ModuleCat.ι_coprodIsoDirectSum_hom]
+    ext x
+    simp [φ]
+  rw [heq]
+  infer_instance
+
 -- The concrete projection argument elaborates sheafification and both evaluation functors.
 open Classical in
 /-- On an affine open, every section of truncated direct-image cohomology of an
@@ -110,44 +151,9 @@ theorem truncated_directImage_affine_finiteSupport
         · subst j
           simp [M', P]
         · simp [e]
-      have hm : Mono (Sigma.desc (fun i ↦ F.map (u' i))) := by
-        let M'' := fun i ↦ F.obj (M' i)
-        let N'' := F.obj N'
-        let u'' (i : I) : M'' i ⟶ N'' := F.map (u' i)
-        let r'' (i : I) : N'' ⟶ M'' i := F.map (r' i)
-        classical
-        let φ := DirectSum.toModule (R.obj.obj V) I N'' (fun i ↦ (u'' i).hom)
-        have hcomp (i : I) : (r'' i).hom.comp φ =
-            DirectSum.component (R.obj.obj V) I (fun i ↦ ↥(M'' i)) i := by
-          apply DirectSum.linearMap_ext
-          intro j
-          apply LinearMap.ext
-          intro x
-          simp only [LinearMap.comp_apply, φ, DirectSum.toModule_lof]
-          change (u'' j ≫ r'' i).hom x = _
-          rw [hh]
-          by_cases e : j = i
-          · subst j
-            simp only [eqToHom_refl, DirectSum.component.of]
-            change (ModuleCat.Hom.hom (𝟙 (M'' i))) x = x
-            rfl
-          · simp [e, DirectSum.component.of]
-        have hφ : Function.Injective φ := by
-          intro x y hxy
-          apply DirectSum.ext_component (R.obj.obj V)
-          intro i
-          rw [← hcomp i]
-          exact congrArg (r'' i).hom hxy
-        have : Mono (ModuleCat.ofHom φ) := (ModuleCat.mono_iff_injective _).2 hφ
-        have heq : Sigma.desc u'' = (ModuleCat.coprodIsoDirectSum M'').hom ≫
-            ModuleCat.ofHom φ := by
-          apply Sigma.hom_ext
-          intro i
-          rw [Sigma.ι_comp_desc, ← Category.assoc, ModuleCat.ι_coprodIsoDirectSum_hom]
-          ext x
-          simp [φ]
-        rw [heq]
-        infer_instance
+      have hm : Mono (Sigma.desc (fun i ↦ F.map (u' i))) :=
+        mono_sigmaDesc_of_retractions (fun i ↦ F.obj (M' i)) (F.obj N')
+          (fun i ↦ F.map (u' i)) (fun i ↦ F.map (r' i)) hh
       have heq : F.map (Sigma.desc u') = inv (sigmaComparison F M') ≫
           Sigma.desc (fun i ↦ F.map (u' i)) := by
         rw [← sigmaComparison_map_desc F M' N' u', IsIso.inv_hom_id_assoc]

@@ -65,21 +65,21 @@ of `Y`. -/
 noncomputable def twistedModulePresheaf : Y.Etaleᵒᵖ ⥤ ModuleCat.{u + 1} Λ where
   obj U := ModuleCat.of Λ (twistedSubmodule f c U.unop.hom)
   map {U U'} g := ModuleCat.ofHom
-    { toFun σ := ⟨σ.1 ∘ (pullbackMapRight f g.unop.left (MorphismProperty.Over.w g.unop)).base,
-        ((mem_twistedSubmodule f c).1 σ.2).comp g.unop.left (MorphismProperty.Over.w g.unop)⟩
+    { toFun σ := ⟨σ.val ∘ (pullbackMapRight f g.unop.left (MorphismProperty.Over.w g.unop)).base,
+        ((mem_twistedSubmodule f c).1 σ.property).comp g.unop.left (MorphismProperty.Over.w g.unop)⟩
       map_add' _ _ := rfl
       map_smul' _ _ := rfl }
   map_id U := by
     ext σ : 2
     refine Subtype.ext ?_
-    change σ.1 ∘ (pullbackMapRight f (𝟙 U.unop.left) _).base = σ.1
+    change σ.val ∘ (pullbackMapRight f (𝟙 U.unop.left) _).base = σ.val
     rw [pullbackMapRight_id]
     rfl
   map_comp {U U' U''} g g' := by
     ext σ : 2
     refine Subtype.ext ?_
-    change σ.1 ∘ (pullbackMapRight f (g'.unop.left ≫ g.unop.left) _).base =
-      (σ.1 ∘ (pullbackMapRight f g.unop.left _).base) ∘ (pullbackMapRight f g'.unop.left _).base
+    change σ.val ∘ (pullbackMapRight f (g'.unop.left ≫ g.unop.left) _).base =
+      (σ.val ∘ (pullbackMapRight f g.unop.left _).base) ∘ (pullbackMapRight f g'.unop.left _).base
     rw [pullbackMapRight_comp g.unop.left (MorphismProperty.Over.w g.unop) g'.unop.left
       (MorphismProperty.Over.w g'.unop)]
     rfl
@@ -127,14 +127,15 @@ lemma pullbackMapRight_comp_eq {T T' T'' : Scheme.{u}} {π : T ⟶ Y} {π' : T' 
 `Y`, as a linear map. -/
 noncomputable def twistedSubmoduleRestrict {T T' : Scheme.{u}} {π : T ⟶ Y} {π' : T' ⟶ Y}
     (t : T' ⟶ T) (ht : t ≫ π = π') : twistedSubmodule f c π →ₗ[Λ] twistedSubmodule f c π' where
-  toFun σ := ⟨σ.1 ∘ (pullbackMapRight f t ht).base, ((mem_twistedSubmodule f c).1 σ.2).comp t ht⟩
+  toFun σ := ⟨σ.val ∘ (pullbackMapRight f t ht).base, ((mem_twistedSubmodule f c).1 σ.property).comp
+      t ht⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
 /-- The underlying function of a restriction of twisted sections. -/
 lemma twistedSubmoduleRestrict_apply_coe {T T' : Scheme.{u}} {π : T ⟶ Y} {π' : T' ⟶ Y}
     (t : T' ⟶ T) (ht : t ≫ π = π') (σ : twistedSubmodule f c π) :
-    (twistedSubmoduleRestrict c t ht σ).1 = σ.1 ∘ (pullbackMapRight f t ht).base :=
+    (twistedSubmoduleRestrict c t ht σ).val = σ.val ∘ (pullbackMapRight f t ht).base :=
   rfl
 
 /-- Restrictions of twisted sections along equal morphisms agree. -/
@@ -179,7 +180,7 @@ noncomputable def twistedModulePresheafOver {T : Scheme.{u}} (π : T ⟶ Y) :
   map_id U := by
     ext σ : 2
     refine Subtype.ext ?_
-    change σ.1 ∘ (pullbackMapRight f (𝟙 U.unop.left) _).base = σ.1
+    change σ.val ∘ (pullbackMapRight f (𝟙 U.unop.left) _).base = σ.val
     rw [pullbackMapRight_id]
     rfl
   map_comp {U U' U''} g g' := by
@@ -215,19 +216,20 @@ of a linear cocycle are the twisted sections of the cocycle over `ψ ≫ π`. -/
 noncomputable def twistedSubmodulePullbackEquiv {T U : Scheme.{u}} (π : T ⟶ Y) (ψ : U ⟶ T) :
     twistedSubmodule (pullback.snd f π) (pullbackCocycle c π) ψ ≃ₗ[Λ]
       twistedSubmodule f c (ψ ≫ π) where
-  toFun τ := ⟨τ.1 ∘ (pullbackLeftPullbackSndIso f π ψ).inv.base, by
+  toFun τ := ⟨τ.val ∘ (pullbackLeftPullbackSndIso f π ψ).inv.base, by
     rw [mem_twistedSubmodule, ← isTwistedSection_pullbackDescentCocycle_iff]
-    have : (τ.1 ∘ (pullbackLeftPullbackSndIso f π ψ).inv.base) ∘
-        (pullbackLeftPullbackSndIso f π ψ).hom.base = τ.1 :=
-      funext fun x ↦ congrArg τ.1 (pullbackLeftPullbackSndIso_hom_comp_inv_apply π ψ x)
+    have : (τ.val ∘ (pullbackLeftPullbackSndIso f π ψ).inv.base) ∘
+        (pullbackLeftPullbackSndIso f π ψ).hom.base = τ.val :=
+      funext fun x ↦ congrArg τ.val (pullbackLeftPullbackSndIso_hom_comp_inv_apply π ψ x)
     rw [this]
-    exact τ.2⟩
-  invFun σ := ⟨σ.1 ∘ (pullbackLeftPullbackSndIso f π ψ).hom.base,
-    (isTwistedSection_pullbackDescentCocycle_iff π ψ σ.1).2 ((mem_twistedSubmodule f c).1 σ.2)⟩
+    exact τ.property⟩
+  invFun σ := ⟨σ.val ∘ (pullbackLeftPullbackSndIso f π ψ).hom.base,
+    (isTwistedSection_pullbackDescentCocycle_iff π ψ σ.val).2 ((mem_twistedSubmodule f c).1
+        σ.property)⟩
   left_inv τ := Subtype.ext (funext fun x ↦
-    congrArg τ.1 (pullbackLeftPullbackSndIso_hom_comp_inv_apply π ψ x))
+    congrArg τ.val (pullbackLeftPullbackSndIso_hom_comp_inv_apply π ψ x))
   right_inv σ := Subtype.ext (funext fun x ↦
-    congrArg σ.1 (pullbackLeftPullbackSndIso_inv_comp_hom_apply π ψ x))
+    congrArg σ.val (pullbackLeftPullbackSndIso_inv_comp_hom_apply π ψ x))
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -247,7 +249,7 @@ noncomputable def twistedModulePresheafOverIso {T : Scheme.{u}} (π : T ⟶ Y) :
   NatIso.ofComponents (fun U ↦ (twistedSubmodulePullbackEquiv c π U.unop.hom).toModuleIso)
     (fun {U U'} g ↦ by
       ext τ : 2
-      refine Subtype.ext (funext fun x ↦ congrArg τ.1 ?_)
+      refine Subtype.ext (funext fun x ↦ congrArg τ.val ?_)
       have := congrArg (fun m ↦ m.base x) (pullbackLeftPullbackSndIso_inv_pullbackMapRight
         (f := f) π g.unop.left (MorphismProperty.Over.w g.unop)
         (Etale.left_comp_hom_comp g.unop π))
@@ -426,7 +428,7 @@ lemma upperStarCompSheafFiberIso_inv_sheafFiber_map_toPresheafFiber_twisted {T T
 gives equal sections. -/
 lemma twistedSubmoduleRestrict_eq_of_range_subset {T T' : Scheme.{u}} {π : T ⟶ Y}
     {π' : T' ⟶ Y} {σ₁ σ₂ : twistedSubmodule f c π} {O : Set T}
-    (hO : ∀ x, σ₁.1 x = σ₂.1 x ↔ (pullback.snd f π).base x ∈ O) (a : T' ⟶ T) (ha : a ≫ π = π')
+    (hO : ∀ x, σ₁.val x = σ₂.val x ↔ (pullback.snd f π).base x ∈ O) (a : T' ⟶ T) (ha : a ≫ π = π')
     (h : Set.range a.base ⊆ O) :
     twistedSubmoduleRestrict c a ha σ₁ = twistedSubmoduleRestrict c a ha σ₂ := by
   refine Subtype.ext (funext fun x ↦ (hO _).2 ?_)
@@ -468,12 +470,12 @@ lemma injective_sheafFiber_map_twisted {T T' : Scheme.{u}} (π : T ⟶ Y) (t : T
   obtain ⟨V', g, v', hv', hg⟩ := ((Scheme.pointSmallEtale y).toPresheafFiber_eq_iff'
     (P := (twistedModuleSheafOver c (t ≫ π)).obj) V v _ _).1 hab'
   obtain ⟨O, hO, hOiff⟩ := IsTwistedSection.exists_isOpen_eq_iff
-    ((mem_twistedSubmodule f c).1 σ₁.2) ((mem_twistedSubmodule f c).1 σ₂.2)
+    ((mem_twistedSubmodule f c).1 σ₁.property) ((mem_twistedSubmodule f c).1 σ₂.property)
   obtain ⟨x', hx'⟩ := (pullback.snd f (V'.hom ≫ t ≫ π)).surjective
     (v'.left.base (default : Spec (.of Ω)))
-  have hx : σ₁.1 ((pullbackMapRight f (pullback.fst W.hom t) (pullback.condition_assoc π)).base
+  have hx : σ₁.val ((pullbackMapRight f (pullback.fst W.hom t) (pullback.condition_assoc π)).base
         ((pullbackMapRight f g.left (Etale.left_comp_hom_comp g (t ≫ π))).base x')) =
-      σ₂.1 ((pullbackMapRight f (pullback.fst W.hom t) (pullback.condition_assoc π)).base
+      σ₂.val ((pullbackMapRight f (pullback.fst W.hom t) (pullback.condition_assoc π)).base
         ((pullbackMapRight f g.left (Etale.left_comp_hom_comp g (t ≫ π))).base x')) :=
     congrFun (congrArg Subtype.val hg) x'
   have hwO (p : Spec (.of Ω)) : w.left.base p ∈ O := by
@@ -527,20 +529,20 @@ lemma surjective_sheafFiber_map_twisted (hc : IsDescentCocycle f (fun z ↦ c z)
   obtain ⟨σZ, hσZ, hσZx⟩ := IsTwistedSection.exists_apply_eq_of_isStrictlyHenselian
     (R := ↑(Scheme.strictHenselization (y ≫ t))) hc
     (Scheme.strictLocalizationToBase (y ≫ t) ≫ π)
-    ((pullbackMapRight f _ hs₀x).base p) (τ.1 ((pullbackMapRight f u.left hux).base p))
+    ((pullbackMapRight f _ hs₀x).base p) (τ.val ((pullbackMapRight f u.left hux).base p))
   -- descent to an affine pointed étale neighbourhood
   let ι := InitiallySmall.fromCofilteredInitialModel.{u}
     (Scheme.AffinePointedEtaleNeighborhood (y ≫ t))
   have hC := (Functor.Initial.isLimitWhiskerEquiv ι (Scheme.strictLocalizationCone (y ≫ t))).symm
     (Scheme.isLimitStrictLocalizationCone (y ≫ t))
   have hD : ∀ j, IsAffine ((ι ⋙ Scheme.affineNeighborhoodDiagram (y ≫ t)).obj j) :=
-    fun j ↦ (ι.obj j).2
+    fun j ↦ (ι.obj j).property
   obtain ⟨j, σj, hσj, hσjZ⟩ := IsTwistedSection.exists_of_isLimit hc hC
-    (fun j ↦ (ι.obj j).obj.1.hom ≫ π) (fun g ↦ Etale.left_comp_hom_comp (ι.map g).hom.1 π)
+    (fun j ↦ (ι.obj j).obj.obj.hom ≫ π) (fun g ↦ Etale.left_comp_hom_comp (ι.map g).hom.hom π)
     (Scheme.strictLocalizationToBase (y ≫ t) ≫ π)
     (fun j ↦ Scheme.strictLocalizationCone_π_app_hom_assoc (y ≫ t) (ι.obj j) π) hσZ
-  let W : T.Etale := (ι.obj j).obj.1
-  let w : (Scheme.pointSmallEtale (y ≫ t)).fiber.obj W := (ι.obj j).obj.2
+  let W : T.Etale := (ι.obj j).obj.obj
+  let w : (Scheme.pointSmallEtale (y ≫ t)).fiber.obj W := (ι.obj j).obj.val
   have : Etale W.hom := W.prop
   have hw : Spec.map (Scheme.strictHenselizationEval (y ≫ t)) ≫
       (Scheme.strictLocalizationCone (y ≫ t)).π.app (ι.obj j) = w.left :=
@@ -564,12 +566,12 @@ lemma surjective_sheafFiber_map_twisted (hc : IsDescentCocycle f (fun z ↦ c z)
   let τ₁ := twistedSubmoduleRestrict c (pullback.fst (U.hom ≫ t) W.hom) h₁ τ
   let τ₂ := twistedSubmoduleRestrict c (pullback.snd (U.hom ≫ t) W.hom) h₂ σ
   obtain ⟨O, hO, hOiff⟩ := IsTwistedSection.exists_isOpen_eq_iff
-    ((mem_twistedSubmodule f c).1 τ₁.2) ((mem_twistedSubmodule f c).1 τ₂.2)
+    ((mem_twistedSubmodule f c).1 τ₁.property) ((mem_twistedSubmodule f c).1 τ₂.property)
   have hv₁x : v₁.left ≫ V₁.hom ≫ t ≫ π = y ≫ t ≫ π := by
     rw [← h₁, reassoc_of% hv₁f, hux]
   have hxO (q : Spec (.of Ω)) : v₁.left.base q ∈ O := by
-    have h : τ₁.1 ((pullbackMapRight f v₁.left hv₁x).base p) =
-        τ₂.1 ((pullbackMapRight f v₁.left hv₁x).base p) := by
+    have h : τ₁.val ((pullbackMapRight f v₁.left hv₁x).base p) =
+        τ₂.val ((pullbackMapRight f v₁.left hv₁x).base p) := by
       simp only [τ₁, τ₂, twistedSubmoduleRestrict_apply_coe, Function.comp_apply]
       rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply,
         pullbackMapRight_comp_eq h₁ hv₁x hux hv₁f,
@@ -737,7 +739,8 @@ theorem bijective_twistedRestrict_of_isIso_globalSectionsUpperStarMap [WeaklyEta
     (h : IsIso (Etale.globalSectionsUpperStarMap (ModuleCat.{u + 1} Λ) q
       ((Etale.upperStar (ModuleCat.{u + 1} Λ) p).obj (twistedModuleSheaf f c)))) :
     Function.Bijective (fun σ : twistedSubmodule f c p ↦
-      (⟨σ.1 ∘ (pullbackMapRight f q rfl).base, ((mem_twistedSubmodule f c).1 σ.2).comp q rfl⟩ :
+      (⟨σ.val ∘ (pullbackMapRight f q rfl).base, ((mem_twistedSubmodule f c).1 σ.property).comp q
+          rfl⟩ :
         twistedSubmodule f c (q ≫ p))) := by
   have h₁ := isIso_unit_app_comp_map_of_iso q (upperStarTwistedModuleSheafIsoOver c hc p)
     ((isIso_globalSectionsUpperStarMap_iff q _).1 h)

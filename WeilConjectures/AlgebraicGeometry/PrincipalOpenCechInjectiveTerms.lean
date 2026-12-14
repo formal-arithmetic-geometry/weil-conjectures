@@ -81,7 +81,7 @@ private theorem principalOpenCech_component_injective
   simp only [← ConcreteCategory.comp_apply, Category.assoc, ← Functor.map_comp,
     ← op_comp] at hh'
   have heq : eqToHom hopen ≫ homOfLE (hls S hcard) =
-      TopologicalSpace.Opens.leSupr U i :=
+      TopologicalSpace.Opens.leISup U i :=
     Subsingleton.elim _ _
   rw [heq] at hh'
   simpa only [ConcreteCategory.comp_apply] using hh' 

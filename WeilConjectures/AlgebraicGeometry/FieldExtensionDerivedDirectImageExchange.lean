@@ -63,7 +63,7 @@ theorem nonempty_fieldExtension_derivedDirectImage_single_iso
   let : IsDirectedOrder A := ⟨hdir⟩
   let S := (FieldTheory.smoothSubalgebraDiagram k K).op ⋙ Scheme.Spec
   let a : S ⟶ (Functor.const Aᵒᵖ).obj (Spec (.of k)) :=
-    { app i := Spec.map (CommRingCat.ofHom (algebraMap k i.unop.1))
+    { app i := Spec.map (CommRingCat.ofHom (algebraMap k i.unop.val))
       naturality := by
         intro i j h
         dsimp [S, FieldTheory.smoothSubalgebraDiagram]
@@ -79,16 +79,16 @@ theorem nonempty_fieldExtension_derivedDirectImage_single_iso
     rfl)
   have hc : IsLimit ((Over.forget _).mapCone c) := hc₀
   have (i : Aᵒᵖ) : Smooth (D.obj i).hom := by
-    let : Algebra.Smooth k i.unop.1 := i.unop.2.1
-    change Smooth (Spec.map (CommRingCat.ofHom (algebraMap k i.unop.1)))
+    let : Algebra.Smooth k i.unop.val := i.unop.property.1
+    change Smooth (Spec.map (CommRingCat.ofHom (algebraMap k i.unop.val)))
     apply (HasRingHomProperty.Spec_iff (P := @Smooth)).2
-    change (algebraMap k i.unop.1).Smooth
+    change (algebraMap k i.unop.val).Smooth
     exact RingHom.smooth_algebraMap.mpr inferInstance
   have (i : Aᵒᵖ) : QuasiCompact (D.obj i).hom := by
-    change QuasiCompact (Spec.map (CommRingCat.ofHom (algebraMap k i.unop.1)))
+    change QuasiCompact (Spec.map (CommRingCat.ofHom (algebraMap k i.unop.val)))
     infer_instance
   have (i : Aᵒᵖ) : QuasiSeparated (D.obj i).hom := by
-    change QuasiSeparated (Spec.map (CommRingCat.ofHom (algebraMap k i.unop.1)))
+    change QuasiSeparated (Spec.map (CommRingCat.ofHom (algebraMap k i.unop.val)))
     infer_instance
   have {i j : Aᵒᵖ} (h : i ⟶ j) : IsAffineHom (D.map h).left := by
     change IsAffineHom (Spec.map (CommRingCat.ofHom

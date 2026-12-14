@@ -75,7 +75,7 @@ lemma map_g₀_eq (D : TwistData S d 𝓛) {W : (ProjectiveLine S).Opens}
     (h₀ : W ≤ standardOpen T₂ S j₀) (h₁ : W ≤ standardOpen T₂ S j₁) :
     𝓛.presheaf.map (homOfLE h₀).op D.g₀ =
       (ProjectiveLine S).presheaf.map (homOfLE (le_inf h₀ h₁)).op
-          (transitionUnit T₂ S d j₀ j₁).1 •
+          (transitionUnit T₂ S d j₀ j₁).val •
         𝓛.presheaf.map (homOfLE h₁).op D.g₁ := by
   rw [← presheaf_map_homOfLE_map_homOfLE inf_le_left (le_inf h₀ h₁), D.map_g₀, map_smul,
     presheaf_map_homOfLE_map_homOfLE]

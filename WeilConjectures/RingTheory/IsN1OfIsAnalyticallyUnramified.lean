@@ -47,23 +47,23 @@ private theorem finite_reduced_nagata_normalization (B : Type u)
   obtain ⟨t, q, _, _, hres, _, hmaps, hbij⟩ :=
     reduced_noetherian_total_ring_fractions (R := B)
   choose φ hφ huniq using hmaps
-  let ψ (i : Fin t) : FractionRing B →ₐ[B] (q i).1.asIdeal.ResidueField :=
-    { toRingHom := (algebraMap (Localization.AtPrime (q i).1.asIdeal)
-        (q i).1.asIdeal.ResidueField).comp (φ i)
+  let ψ (i : Fin t) : FractionRing B →ₐ[B] (q i).val.asIdeal.ResidueField :=
+    { toRingHom := (algebraMap (Localization.AtPrime (q i).val.asIdeal)
+        (q i).val.asIdeal.ResidueField).comp (φ i)
       commutes' b := by
         change algebraMap _ _ (φ i (algebraMap B (FractionRing B) b)) = _
         have hi := RingHom.congr_fun (hφ i) b
         change φ i (algebraMap B (FractionRing B) b) = _ at hi
         rw [hi]
         exact (IsScalarTower.algebraMap_apply B
-          (Localization.AtPrime (q i).1.asIdeal) (q i).1.asIdeal.ResidueField b).symm }
+          (Localization.AtPrime (q i).val.asIdeal) (q i).val.asIdeal.ResidueField b).symm }
   let P (i : Fin t) :=
-    integralClosure (B ⧸ (q i).1.asIdeal) (q i).1.asIdeal.ResidueField
+    integralClosure (B ⧸ (q i).val.asIdeal) (q i).val.asIdeal.ResidueField
   have hP (i : Fin t) : Module.Finite B (P i) := by
-    let D := B ⧸ (q i).1.asIdeal
-    let E := (q i).1.asIdeal.ResidueField
+    let D := B ⧸ (q i).val.asIdeal
+    let E := (q i).val.asIdeal.ResidueField
     have hD : Module.Finite D (integralClosure D (FractionRing D)) :=
-      isN1_of_isN2 D (FractionRing D) (hB.2 (q i).1.asIdeal)
+      isN1_of_isN2 D (FractionRing D) (hB.2 (q i).val.asIdeal)
     let e : FractionRing D ≃ₐ[D] E := IsLocalization.algEquiv (nonZeroDivisors D) _ _
     let : Module.Finite D (integralClosure D E) :=
       Module.Finite.equiv e.mapIntegralClosure.toLinearEquiv
@@ -101,7 +101,7 @@ private theorem finite_tensor_normalization
     apply Module.Flat.isSMulRegular_of_nonZeroDivisors (M := B) hr
     simpa [Algebra.smul_def, mul_comm] using hb
   have hu (t : T) : IsUnit (algebraMap B (FractionRing B) t) :=
-    IsLocalization.map_units (FractionRing B) (⟨t.1, hT t.2⟩ : nonZeroDivisors B)
+    IsLocalization.map_units (FractionRing B) (⟨t.val, hT t.property⟩ : nonZeroDivisors B)
   let f : TensorProduct R B K →ₐ[B] FractionRing B :=
     IsLocalization.liftAlgHom (f := Algebra.ofId B (FractionRing B)) hu
   have hf : Function.Injective f := by

@@ -45,7 +45,7 @@ lemma IsCurve.isNoetherian (f : C ⟶ Spec (.of k)) [IsCurve f] : IsNoetherian C
 
 variable (f : C ⟶ Spec (.of k)) [Smooth f] [IsConnectedCurve f] [IsIntegral C] {n : ℕ}
   (hn : (n : k) ≠ 0)
-  (c : Cofan fun x : {x : C // IsClosed ({x} : Set C)} ↦ C.pointConstantZMod n x.1)
+  (c : Cofan fun x : {x : C // IsClosed ({x} : Set C)} ↦ C.pointConstantZMod n x.val)
   (hc : IsColimit c)
 
 namespace IsConnectedCurve
@@ -76,7 +76,7 @@ with the Kummer coboundary `η_* 𝔾ₘ ⟶ R¹η_* μₙ`, it is the divisor m
 followed by reduction modulo `n`. Here `cD` is any colimit cofan on the family `x ↦ i_{x*} ℤ` of
 points of codimension one, which are the closed points of `C`. -/
 lemma genericKummerResidueIso_spec
-    (cD : Cofan fun x : {x : C // Order.coheight x = 1} ↦ C.pointConstantInt x.1)
+    (cD : Cofan fun x : {x : C // Order.coheight x = 1} ↦ C.pointConstantInt x.val)
     (hcD : IsColimit cD) :
     haveI := IsCurve.isNoetherian f
     haveI := IsRegular.of_smooth f

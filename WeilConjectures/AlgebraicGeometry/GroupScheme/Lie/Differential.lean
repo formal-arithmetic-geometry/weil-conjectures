@@ -45,13 +45,13 @@ theorem comp_mem_pointsKer {π : A →ₐ[k] k} (f : G ⟶ H) [IsMonHom f] {p : 
 identity. -/
 noncomputable def kerPost {π : A →ₐ[k] k} (f : G ⟶ H) [IsMonHom f] :
     pointsKer G π →* pointsKer H π where
-  toFun p := ⟨p.1 ≫ f, comp_mem_pointsKer f p.2⟩
+  toFun p := ⟨p.val ≫ f, comp_mem_pointsKer f p.property⟩
   map_one' := Subtype.ext (MonObj.one_comp f)
-  map_mul' p q := Subtype.ext ((IsMonHom.monoidHom f _).map_mul p.1 q.1)
+  map_mul' p q := Subtype.ext ((IsMonHom.monoidHom f _).map_mul p.val q.val)
 
 @[simp]
 theorem coe_kerPost {π : A →ₐ[k] k} (f : G ⟶ H) [IsMonHom f] (p : pointsKer G π) :
-    (kerPost f p : points H A) = p.1 ≫ f :=
+    (kerPost f p : points H A) = p.val ≫ f :=
   rfl
 
 theorem kerMap_kerPost {B : Type u} [CommRing B] [Algebra k B] {πA : A →ₐ[k] k}
@@ -155,8 +155,8 @@ theorem lie_mem_range_differential_of_commutator_mem (f : G ⟶ H) [IsMonHom f] 
       ⁅a, b⁆ ∈ (IsMonHom.monoidHom f _).range)
     (x y : Lie H) : ⁅x, y⁆ ∈ (differential f).range := by
   set c := ⁅tangentEps (lieEquivTangent H x), tangentDel (lieEquivTangent H y)⁆
-  obtain ⟨d, hd⟩ := hf (tangentEps (lieEquivTangent H x)).1 (tangentDel (lieEquivTangent H y)).1
-  have hd' : d ≫ f = c.1 := by
+  obtain ⟨d, hd⟩ := hf (tangentEps (lieEquivTangent H x)).val (tangentDel (lieEquivTangent H y)).val
+  have hd' : d ≫ f = c.val := by
     rw [← IsMonHom.monoidHom_apply, hd]
     simp [c, commutatorElement_def]
   have hd₀ : d ∈ pointsKer G (aug₂ (k := k)) := by
@@ -165,7 +165,7 @@ theorem lie_mem_range_differential_of_commutator_mem (f : G ⟶ H) [IsMonHom f] 
     rw [MonObj.one_comp]
     change (_ ≫ d) ≫ f = 1
     rw [Category.assoc, hd']
-    exact mem_pointsKer.1 c.2
+    exact mem_pointsKer.1 c.property
   have hc : kerPost f ⟨d, hd₀⟩ = c := Subtype.ext hd'
   have h₁ : kerMap fst₂ aug₁_comp_fst₂ (⟨d, hd₀⟩ : pointsKer G (aug₂ (k := k))) = 1 := by
     apply kerPost_injective f
@@ -222,29 +222,29 @@ theorem differential_bijective_of_isOpenImmersion (f : G ⟶ H) [IsMonHom f]
     have := congrArg (fun g ↦ g.left (show Spec (.of k) from ⟨⊥, Ideal.isPrime_bot⟩))
       (IsMonHom.one_hom f)
     exact this
-  have hrange : Set.range q.1.left.base ⊆ Set.range f.left.base := by
+  have hrange : Set.range q.val.left.base ⊆ Set.range f.left.base := by
     rintro _ ⟨z, rfl⟩
-    have hU : q.1.left (closedPoint (DualNumber k)) ∈ f.left.opensRange := by
-      rw [closedPoint_eq_onePoint q.2]
+    have hU : q.val.left (closedPoint (DualNumber k)) ∈ f.left.opensRange := by
+      rw [closedPoint_eq_onePoint q.property]
       exact ⟨onePoint G, hone⟩
     have h := Scheme.preimage_eq_top_of_closedPoint_mem
-      (q.1.left : Spec (.of (DualNumber k)) ⟶ H.left) hU
-    have hz : z ∈ (q.1.left : Spec (.of (DualNumber k)) ⟶ H.left) ⁻¹ᵁ f.left.opensRange := by
+      (q.val.left : Spec (.of (DualNumber k)) ⟶ H.left) hU
+    have hz : z ∈ (q.val.left : Spec (.of (DualNumber k)) ⟶ H.left) ⁻¹ᵁ f.left.opensRange := by
       rw [h]; trivial
     exact hz
-  have hfac := IsOpenImmersion.lift_fac f.left q.1.left hrange
+  have hfac := IsOpenImmersion.lift_fac f.left q.val.left hrange
   let p : points G (DualNumber k) :=
-    Over.homMk (IsOpenImmersion.lift f.left q.1.left hrange) (by
+    Over.homMk (IsOpenImmersion.lift f.left q.val.left hrange) (by
       rw [← Over.w f, reassoc_of% hfac]
-      exact Over.w q.1)
-  have hpq : p ≫ f = q.1 := Over.OverMorphism.ext hfac
+      exact Over.w q.val)
+  have hpq : p ≫ f = q.val := Over.OverMorphism.ext hfac
   have hp : p ∈ pointsKer G (aug₁ (k := k)) := by
     rw [mem_pointsKer]
     apply (cancel_mono f).1
     rw [MonObj.one_comp]
     change (_ ≫ p) ≫ f = 1
     rw [Category.assoc, hpq]
-    exact mem_pointsKer.1 q.2
+    exact mem_pointsKer.1 q.property
   refine ⟨(lieEquivTangent G).symm ⟨p, hp⟩, (lieEquivTangent H).injective ?_⟩
   rw [lieEquivTangent_differential, Equiv.apply_symm_apply]
   exact Subtype.ext hpq

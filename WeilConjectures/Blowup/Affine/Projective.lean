@@ -112,7 +112,7 @@ theorem exists_isClosedImmersion_comp_projectiveSpaceOverAffineToSpec (hI : I.FG
       IsClosedImmersion e ∧ e ≫ Proj.projectiveSpaceOverAffineToSpec σ A = toSpec I := by
   obtain ⟨s, hs⟩ := hI
   have hmem (i : { x // x ∈ s }) : (i : A) ∈ I := by
-    rw [← hs]; exact Ideal.subset_span i.2
+    rw [← hs]; exact Ideal.subset_span i.property
   have hspan : Ideal.span (Set.range fun i : { x // x ∈ s } ↦ (i : A)) = I := by
     rw [← hs]; congr 1; ext a; simp
   exact ⟨_, inferInstance, toProjectiveSpace _ hmem hspan,

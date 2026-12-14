@@ -19,8 +19,8 @@ universe u
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 namespace AlgebraicGeometry.Etale
 attribute [local implicit_reducible] ordinaryFiniteTwistedPullback derivedTensorRight
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 /-- The right unitor on the constant complex. -/
 def singleUnitor (A : Type (u + 1)) [CommRing A] (X : Scheme.{u}) :
     (ordinaryFiniteTensor A X).flip.obj (ordinaryFiniteUnit A X) ≅

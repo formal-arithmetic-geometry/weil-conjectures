@@ -54,19 +54,19 @@ namespace AlgebraicGeometry.ProEtale
 /-- The regular integral coefficient module on X. -/
 abbrev padicIntegersRegularModule (X : Scheme.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
     (E : PadicAlgCl.FiniteIntermediateField ℓ) :=
-  Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)
+  Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)
 
 /-- The existing coefficient ring E_X as an integral module along the specified inclusion φ. -/
 abbrev padicSubfieldIntegralModule (X : Scheme.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
     (E : PadicAlgCl.FiniteIntermediateField ℓ) :=
   (Mod.comap (padicIntegersToPadicSubfield X ℓ E)).obj
-    (Mod.regular (condensedRingObj (Profinite.continuousMapRingObj E.1) X))
+    (Mod.regular (condensedRingObj (Profinite.continuousMapRingObj E.val) X))
 
 /-- The sequence of regular integral modules with transition multiplication by ℓ. -/
 abbrev padicIntegersEllSequence (X : Scheme.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
     (E : PadicAlgCl.FiniteIntermediateField ℓ) :
     ℕ ⥤ Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) :=
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) :=
   Functor.ofSequence (fun _ ↦ ℓ • 𝟙 (padicIntegersRegularModule X ℓ E))
 
 private theorem scalar_colimit_hom_ext
@@ -101,14 +101,14 @@ private theorem padicIntegers_cocone (X : Scheme.{u}) (ℓ : ℕ) [Fact ℓ.Prim
         ({ pt := padicSubfieldIntegralModule X ℓ E, ι := α } :
           Cocone (padicIntegersEllSequence X ℓ E))) ∧
       (α.app 0).hom = padicIntegersToPadicSubfield X ℓ E := by
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
-  let : NormedAlgebra ℚ_[ℓ] E.1 :=
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
+  let : NormedAlgebra ℚ_[ℓ] E.val :=
     { norm_smul_le c x := by
-        change ‖algebraMap E.1 (PadicAlgCl ℓ) (c • x)‖ ≤
-          ‖c‖ * ‖algebraMap E.1 (PadicAlgCl ℓ) x‖
+        change ‖algebraMap E.val (PadicAlgCl ℓ) (c • x)‖ ≤
+          ‖c‖ * ‖algebraMap E.val (PadicAlgCl ℓ) x‖
         rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply, norm_mul,
           PadicAlgCl.norm_extends] }
-  obtain ⟨c, ⟨hc⟩, e, he⟩ := CondensedRing.integralRegularTelescope ℓ E.1 X
+  obtain ⟨c, ⟨hc⟩, e, he⟩ := CondensedRing.integralRegularTelescope ℓ E.val X
   exact ⟨(c.extend e.hom).ι, ⟨hc.ofIsoColimit (Cocone.ext e)⟩, he⟩
 
 /-- E_X is the localization of the integral coefficient sheaf at ℓ, with fraction maps
@@ -131,27 +131,27 @@ theorem padicIntegers_invertEll (X : Scheme.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
           (∀ (c : Cocone (padicIntegersEllSequence X ℓ E)), IsColimit c →
             ∀ [MonObj c.pt.X] [IsCommMonObj c.pt.X],
               IsMonHom (@id
-                (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X ⟶ c.pt.X)
+                (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X ⟶ c.pt.X)
                 (c.ι.app 0).hom) →
               ∃ e : Mon.mk c.pt.X ≅
-                  Mon.mk (condensedRingObj (Profinite.continuousMapRingObj E.1) X),
+                  Mon.mk (condensedRingObj (Profinite.continuousMapRingObj E.val) X),
                 ∀ m : ℕ, (c.ι.app m).hom ≫ e.hom.hom = (α.app m).hom) ∧
           PreservesFiniteLimits (Mod.extendScalars (padicIntegersToPadicSubfield X ℓ E)) := by
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
-  let : NormedAlgebra ℚ_[ℓ] E.1 :=
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
+  let : NormedAlgebra ℚ_[ℓ] E.val :=
     { norm_smul_le c x := by
-        change ‖algebraMap E.1 (PadicAlgCl ℓ) (c • x)‖ ≤
-          ‖c‖ * ‖algebraMap E.1 (PadicAlgCl ℓ) x‖
+        change ‖algebraMap E.val (PadicAlgCl ℓ) (c • x)‖ ≤
+          ‖c‖ * ‖algebraMap E.val (PadicAlgCl ℓ) x‖
         rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply, norm_mul,
           PadicAlgCl.norm_extends] }
   obtain ⟨α, ⟨hα⟩, hzero⟩ := padicIntegers_cocone X ℓ E
   let c : Cocone (padicIntegersEllSequence X ℓ E) :=
     { pt := padicSubfieldIntegralModule X ℓ E, ι := α }
   have : IsIso (ℓ • 𝟙 (padicSubfieldIntegralModule X ℓ E)) := by
-    have := CondensedRing.module_nsmul_isIso ℓ E.1 X
-      (Mod.regular (condensedRingObj (Profinite.continuousMapRingObj E.1) X))
+    have := CondensedRing.module_nsmul_isIso ℓ E.val X
+      (Mod.regular (condensedRingObj (Profinite.continuousMapRingObj E.val) X))
     have h := (Mod.comap (padicIntegersToPadicSubfield X ℓ E)).map_isIso
-      (ℓ • 𝟙 (Mod.regular (condensedRingObj (Profinite.continuousMapRingObj E.1) X)))
+      (ℓ • 𝟙 (Mod.regular (condensedRingObj (Profinite.continuousMapRingObj E.val) X)))
     simpa only [CategoryTheory.Functor.map_nsmul, CategoryTheory.Functor.map_id] using h
   let t : End (padicSubfieldIntegralModule X ℓ E) := .of (inv (ℓ • 𝟙 _))
   have hpow (n : ℕ) : α.app n = α.app 0 ≫ (t ^ n).asHom := by
@@ -177,10 +177,10 @@ theorem padicIntegers_invertEll (X : Scheme.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
       dsimp only [t]
       rw [Category.assoc, IsIso.inv_hom_id, Category.comp_id, hn']
   refine ⟨α.app 0, hzero, t, IsIso.hom_inv_id _, IsIso.inv_hom_id _,
-    α, hpow, ⟨hα⟩, ?_, CondensedRing.integralScalarExtension_exact ℓ E.1 X⟩
+    α, hpow, ⟨hα⟩, ?_, CondensedRing.integralScalarExtension_exact ℓ E.val X⟩
   intro d hd instMon instComm hMon
-  let R := condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X
-  let B := condensedRingObj (Profinite.continuousMapRingObj E.1) X
+  let R := condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X
+  let B := condensedRingObj (Profinite.continuousMapRingObj E.val) X
   let V := Mod.forget (D := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) R
   let e : d.pt.X ≅ B := V.mapIso (hd.coconePointUniqueUpToIso hα)
   let a : R ⟶ d.pt.X := (d.ι.app 0).hom

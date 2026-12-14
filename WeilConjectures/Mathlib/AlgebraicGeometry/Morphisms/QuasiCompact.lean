@@ -106,7 +106,7 @@ lemma Scheme.exists_finset_isAffineOpen_sup_eq_top (T : Scheme.{u}) [CompactSpac
   refine ⟨hs.toFinset.image Subtype.val, ?_, le_antisymm le_top ?_⟩
   · simp only [Finset.mem_image, Set.Finite.mem_toFinset]
     rintro _ ⟨O, -, rfl⟩
-    exact O.2
+    exact O.property
   · rw [hsU]
     exact iSup₂_le fun i hi ↦ Finset.le_sup (f := id)
       (Finset.mem_image_of_mem _ (hs.mem_toFinset.2 hi))

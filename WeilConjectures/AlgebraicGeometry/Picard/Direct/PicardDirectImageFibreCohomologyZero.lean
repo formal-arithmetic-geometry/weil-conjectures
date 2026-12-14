@@ -42,14 +42,14 @@ private theorem finiteLocallyFree_isFlatOver {X S : Scheme.{v}}
     (f : X ⟶ S) [Flat f] (G : X.Modules) [G.IsFiniteLocallyFree] :
     G.IsFlatOver f := by
   intro V U e
-  let := (f.appLE V.1 U.1 e).hom.toAlgebra
-  have : Module.Flat Γ(S, V.1) Γ(X, U.1) :=
+  let := (f.appLE V.val U.val e).hom.toAlgebra
+  have : Module.Flat Γ(S, V.val) Γ(X, U.val) :=
     HasRingHomProperty.appLE @Flat f ‹_› V U e
-  have := (Modules.finitePresentation_projective_sections G U.2).2
-  let : Module Γ(S, V.1) Γ(G, U.1) := Module.compHom _ (f.appLE V.1 U.1 e).hom
-  have : IsScalarTower Γ(S, V.1) Γ(X, U.1) Γ(G, U.1) :=
+  have := (Modules.finitePresentation_projective_sections G U.property).2
+  let : Module Γ(S, V.val) Γ(G, U.val) := Module.compHom _ (f.appLE V.val U.val e).hom
+  have : IsScalarTower Γ(S, V.val) Γ(X, U.val) Γ(G, U.val) :=
     ⟨fun a b m ↦ mul_smul _ _ _⟩
-  exact Module.Flat.trans Γ(S, V.1) Γ(X, U.1) Γ(G, U.1)
+  exact Module.Flat.trans Γ(S, V.val) Γ(X, U.val) Γ(G, U.val)
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in

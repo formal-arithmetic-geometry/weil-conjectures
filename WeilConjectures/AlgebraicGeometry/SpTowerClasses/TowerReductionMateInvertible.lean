@@ -24,11 +24,9 @@ set_option backward.isDefEq.respectTransparency.types true
 attribute [local irreducible] HasDerivedCategory.standard DerivedCategory.singleFunctors
 attribute [local irreducible] CategoryTheory.Functor.mapDerivedCategory
 
-attribute [local implicit_reducible]
-  CategoryTheory.Functor.ofOpSequence CategoryTheory.Functor.ofSequence
+attribute [local implicit_reducible] CategoryTheory.Functor.ofOpSequence
   CategoryTheory.PowerTransition.functor CategoryTheory.PowerTransition.obj
-  AlgebraicGeometry.ProEtale.spCoefficientCommRings
-  AlgebraicGeometry.ProEtale.SpTowerClasses.abPull
+  AlgebraicGeometry.ProEtale.spCoefficientCommRings AlgebraicGeometry.ProEtale.SpTowerClasses.abPull
 
 set_option Elab.async false
 

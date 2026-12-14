@@ -171,13 +171,13 @@ theorem exists_gabber_integral_section_factor
   have hΦd : Φ (π d) = (1, 0) := hπd ▸ hb
   obtain ⟨hint, hbij⟩ :=
     finite_idempotent_factor_transfer I D C Φ hΦ b d hd α hα hbd hloc hΦd
-  have hσd : σ d.1 = 1 := by rw [← hσ d, hΦd]
-  refine ⟨d.1, ?_, hint, hbij, ?_⟩
-  · exact congrArg (fun x : D ↦ x.1) hd
-  · refine ⟨IsLocalization.Away.liftAlgHom (S := Localization.Away d.1) d.1
+  have hσd : σ d.val = 1 := by rw [← hσ d, hΦd]
+  refine ⟨d.val, ?_, hint, hbij, ?_⟩
+  · exact congrArg (fun x : D ↦ x.val) hd
+  · refine ⟨IsLocalization.Away.liftAlgHom (S := Localization.Away d.val) d.val
       (hσd.symm ▸ isUnit_one), ?_⟩
     intro x
-    exact IsLocalization.Away.lift_eq (g := σ.toRingHom) d.1
+    exact IsLocalization.Away.lift_eq (g := σ.toRingHom) d.val
       (hσd.symm ▸ isUnit_one) x
 
 end Algebra

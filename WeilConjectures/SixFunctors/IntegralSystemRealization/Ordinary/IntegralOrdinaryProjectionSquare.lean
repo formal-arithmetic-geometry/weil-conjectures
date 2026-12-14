@@ -199,8 +199,9 @@ theorem ordinaryProjectionSquare
       (t.ringedObj l E a.ringedModels K) ≫ P.map r))
   have hm' := congrArg (fun m ↦ m ≫ G.map z) hm
   simp only [Expression.ordinaryReduction, properProjection, ringedProperProjection]
-  convert hm'.symm using 1 <;>
-    simp only [curryComparison, Category.assoc]
+  convert hm'.symm using 1
+  case e'_1 => rfl
+  all_goals simp only [curryComparison, Category.assoc]
   · apply congrArg (fun m ↦
       (ordinaryTensorReduction l E a.ringedModels V.left).app
         ((ringedPush l E f.left).obj (e.ringedObj l E a.ringedModels K),

@@ -50,7 +50,7 @@ variable (X : Scheme.{u}) {ℓ : ℕ} [Fact ℓ.Prime] (E : FiniteIntermediateFi
 complexes of `𝒪_{E,X}`-module objects to complexes of `ℚ̄_{ℓ,X}`-module objects on `X_proét`. -/
 noncomputable abbrev integralToPadicAlgCl :
     DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)) ⥤
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)) ⥤
       DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1}) (padicAlgClRingObj X ℓ)) :=
   L(Mod.extendScalars (padicIntegersToPadicSubfield X ℓ E)) ⋙
     derivedExtendScalarsToPadicAlgCl X ℓ E
@@ -63,7 +63,7 @@ is a split monomorphism. -/
 theorem isSplitMono_of_nonempty_arrowIso_integralToPadicAlgCl_map
     {A' B' : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1}) (padicAlgClRingObj X ℓ))}
     (g : A' ⟶ B') {A B : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))} (i : A ⟶ B) [IsSplitMono i]
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))} (i : A ⟶ B) [IsSplitMono i]
     (e : Nonempty (Arrow.mk g ≅ Arrow.mk ((integralToPadicAlgCl X E).map i))) :
     IsSplitMono g :=
   Arrow.isSplitMono_of_iso e.some
@@ -76,22 +76,22 @@ retraction with a property `Pₙ`, that such a retraction is unique, and that th
 theorem isSplitMono_of_nonempty_arrowIso_integralToPadicAlgCl_of_unique_retractions
     {A' B' : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1}) (padicAlgClRingObj X ℓ))}
     (g : A' ⟶ B') {A B : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))} (i : A ⟶ B)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))} (i : A ⟶ B)
     (e : Nonempty (Arrow.mk g ≅ Arrow.mk ((integralToPadicAlgCl X E).map i)))
-    (hA : derivedCompleteIntegers ℓ E.1 X A)
-    (P : ∀ n, (L(Mod.extendScalars (integersModPowReduction X ℓ E.1 (n + 1))).obj B ⟶
-      L(Mod.extendScalars (integersModPowReduction X ℓ E.1 (n + 1))).obj A) → Prop)
+    (hA : derivedCompleteIntegers ℓ E.val X A)
+    (P : ∀ n, (L(Mod.extendScalars (integersModPowReduction X ℓ E.val (n + 1))).obj B ⟶
+      L(Mod.extendScalars (integersModPowReduction X ℓ E.val (n + 1))).obj A) → Prop)
     (hex : ∀ n, ∃ r, P n r ∧
-      L(Mod.extendScalars (integersModPowReduction X ℓ E.1 (n + 1))).map i ≫ r = 𝟙 _)
+      L(Mod.extendScalars (integersModPowReduction X ℓ E.val (n + 1))).map i ≫ r = 𝟙 _)
     (huniq : ∀ n r r', P n r → P n r' →
-      L(Mod.extendScalars (integersModPowReduction X ℓ E.1 (n + 1))).map i ≫ r = 𝟙 _ →
-      L(Mod.extendScalars (integersModPowReduction X ℓ E.1 (n + 1))).map i ≫ r' = 𝟙 _ →
+      L(Mod.extendScalars (integersModPowReduction X ℓ E.val (n + 1))).map i ≫ r = 𝟙 _ →
+      L(Mod.extendScalars (integersModPowReduction X ℓ E.val (n + 1))).map i ≫ r' = 𝟙 _ →
       r = r')
     (hred : ∀ n r, P (n + 1) r →
-      L(Mod.extendScalars (integersModPowReduction X ℓ E.1 (n + 1 + 1))).map i ≫ r = 𝟙 _ →
-      P n (Mod.derivedExtendScalarsReduction (integersModPowReduction X ℓ E.1 (n + 1 + 1))
-        (modPowTransition X ℓ E.1 (n + 1)) (integersModPowReduction X ℓ E.1 (n + 1))
-        (integersModPowReduction_comp_modPowTransition X ℓ E.1 (n + 1)) r)) :
+      L(Mod.extendScalars (integersModPowReduction X ℓ E.val (n + 1 + 1))).map i ≫ r = 𝟙 _ →
+      P n (Mod.derivedExtendScalarsReduction (integersModPowReduction X ℓ E.val (n + 1 + 1))
+        (modPowTransition X ℓ E.val (n + 1)) (integersModPowReduction X ℓ E.val (n + 1))
+        (integersModPowReduction_comp_modPowTransition X ℓ E.val (n + 1)) r)) :
     IsSplitMono g :=
   have := isSplitMono_of_derivedCompleteIntegers_of_unique_retractions i hA P hex huniq hred
   isSplitMono_of_nonempty_arrowIso_integralToPadicAlgCl_map g i e

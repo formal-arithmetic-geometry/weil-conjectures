@@ -82,19 +82,19 @@ lemma exists_generatesAt_of_generatesAt_sum [SheafOfModules.IsInvertible.{u, u, 
   by_contra hne
   simp only [not_exists, not_and] at hne
   obtain ⟨W, hxW, -, e, he⟩ := exists_isFreeGenerator M (x := g y) (W := ⊤) trivial
-  set f : ι → Γ(Y, W.1) := fun r ↦ he.coeff (M.presheaf.map (homOfLE le_top).op (σ r))
+  set f : ι → Γ(Y, W.val) := fun r ↦ he.coeff (M.presheaf.map (homOfLE le_top).op (σ r))
   have hf (r : ι) : M.presheaf.map (homOfLE le_top).op (σ r) = f r • e := (he.coeff_smul _).symm
   have hgen : IsFreeGenerator (pullbackSection g e) := he.pullback_unit_app g
-  have hsum : ((pullback g).obj M).presheaf.map (homOfLE (le_top : g ⁻¹ᵁ W.1 ≤ ⊤)).op
+  have hsum : ((pullback g).obj M).presheaf.map (homOfLE (le_top : g ⁻¹ᵁ W.val ≤ ⊤)).op
       (∑ r ∈ s, a r • pullbackTopSection g (σ r)) =
-      (∑ r ∈ s, X.presheaf.map (homOfLE le_top).op (a r) * g.app W.1 (f r)) •
+      (∑ r ∈ s, X.presheaf.map (homOfLE le_top).op (a r) * g.app W.val (f r)) •
         pullbackSection g e := by
     rw [map_sum, Finset.sum_smul]
     refine Finset.sum_congr rfl fun r _ ↦ ?_
     rw [Scheme.Modules.map_smul, pullbackTopSection_map, hf, pullbackSection_smul, smul_smul]
   have hy := mem_basicOpen_of_generatesAt hgen hsum hxW h
   have hle (t : Finset ι) : X.basicOpen (∑ r ∈ t, X.presheaf.map (homOfLE le_top).op (a r) *
-      g.app W.1 (f r)) ≤ ⨆ r ∈ t, X.basicOpen (g.app W.1 (f r)) := by
+      g.app W.val (f r)) ≤ ⨆ r ∈ t, X.basicOpen (g.app W.val (f r)) := by
     induction t using Finset.induction_on with
     | empty => simp
     | insert r s hr ih =>
@@ -103,7 +103,7 @@ lemma exists_generatesAt_of_generatesAt_sum [SheafOfModules.IsInvertible.{u, u, 
       · rw [X.basicOpen_mul]
         exact inf_le_right.trans (le_iSup₂_of_le r (Finset.mem_insert_self r s) le_rfl)
       · exact iSup₂_le fun r' hr' ↦ le_iSup₂_of_le r' (Finset.mem_insert_of_mem hr') le_rfl
-  obtain ⟨r, hr, hyr⟩ : ∃ r ∈ s, y ∈ X.basicOpen (g.app W.1 (f r)) := by
+  obtain ⟨r, hr, hyr⟩ : ∃ r ∈ s, y ∈ X.basicOpen (g.app W.val (f r)) := by
     simpa only [TopologicalSpace.Opens.mem_iSup, exists_prop] using hle s hy
   rw [← Scheme.preimage_basicOpen] at hyr
   exact hne r hr (generatesAt_of_mem_basicOpen he (hf r) hyr)
@@ -159,20 +159,20 @@ lemma eq_zero_of_sum_appLE_mul_eq_zero {V : X.Opens}
           le_top ((Scheme.ΓSpecIso (.of K)).inv (β q)) = 0) (q : Fin N) : a q = 0 := by
   set φ := pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K)))
   set p := pullback.snd f (Spec.map (CommRingCat.ofHom (algebraMap k K)))
-  let ι := {Z : X.affineOpens // Z.1 ≤ V}
-  refine TopCat.Sheaf.eq_of_locally_eq' X.sheaf (fun Z : ι ↦ Z.1.1) V
-    (fun Z ↦ homOfLE Z.2) (fun x hx ↦ ?_) _ _ fun Z ↦ ?_
+  let ι := {Z : X.affineOpens // Z.val ≤ V}
+  refine TopCat.Sheaf.eq_of_locally_eq' X.sheaf (fun Z : ι ↦ Z.val.val) V
+    (fun Z ↦ homOfLE Z.property) (fun x hx ↦ ?_) _ _ fun Z ↦ ?_
   · obtain ⟨Z, hZ, hxZ, hZV⟩ := exists_isAffineOpen_mem_and_subset (x := x) (U := V) hx
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨Z, hZ⟩, hZV⟩, hxZ⟩
-  · change X.presheaf.map (homOfLE Z.2).op (a q) = X.presheaf.map (homOfLE Z.2).op 0
+  · change X.presheaf.map (homOfLE Z.property).op (a q) = X.presheaf.map (homOfLE Z.property).op 0
     rw [map_zero]
-    refine eq_zero_of_sum_appLE_mul_eq_zero_of_isAffineOpen f Z.1.2 hβ
-      (fun q ↦ X.presheaf.map (homOfLE Z.2).op (a q)) ?_ q
+    refine eq_zero_of_sum_appLE_mul_eq_zero_of_isAffineOpen f Z.val.property hβ
+      (fun q ↦ X.presheaf.map (homOfLE Z.property).op (a q)) ?_ q
     have h' := congrArg ((Limits.pullback f (Spec.map (CommRingCat.ofHom
-      (algebraMap k K)))).presheaf.map (homOfLE (φ.preimage_mono Z.2)).op) h
+      (algebraMap k K)))).presheaf.map (homOfLE (φ.preimage_mono Z.property)).op) h
     simp only [map_sum, map_mul, map_zero] at h'
     convert h' using 3 with q
-    · exact (res_appLE _ _ (φ.preimage_mono Z.2) _ _).trans (appLE_res _ _ _ _ _).symm
+    · exact (res_appLE _ _ (φ.preimage_mono Z.property) _ _).trans (appLE_res _ _ _ _ _).symm
     · exact (appLE_res _ _ _ _ _).symm
 
 /-- **Sections of an invertible module after a field extension.** Let `X` be a quasi-compact
@@ -199,33 +199,35 @@ theorem exists_eq_sum_smul_pullbackTopSection [CompactSpace X] (M : X.Modules) [
   have := IsInvertible.sheafOfModules_isInvertible M
   -- a finite cover by affine opens with free generators
   choose W hxW _ e he using fun x : X ↦ exists_isFreeGenerator M (x := x) (W := ⊤) trivial
-  obtain ⟨S, hS⟩ := isCompact_univ.elim_finite_subcover (fun x ↦ ((W x).1 : Set X))
-    (fun x ↦ (W x).1.2) (fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hxW x⟩)
-  have hcov (x : X) : ∃ a : S, x ∈ (W a).1 := by
+  obtain ⟨S, hS⟩ := isCompact_univ.elim_finite_subcover (fun x ↦ ((W x).val : Set X))
+    (fun x ↦ (W x).val.is_open') (fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hxW x⟩)
+  have hcov (x : X) : ∃ a : S, x ∈ (W a).val := by
     obtain ⟨a, ha, hx⟩ := Set.mem_iUnion₂.mp (hS (Set.mem_univ x))
     exact ⟨⟨a, ha⟩, hx⟩
   -- the coefficient `h a` of `σ` with respect to the pulled back generator `φ^* e a`
   have hpe (a : S) : IsFreeGenerator (pullbackSection φ (e a)) := (he a).pullback_unit_app φ
   let h (a : S) : Γ(Limits.pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K))),
-      φ ⁻¹ᵁ (W a).1) :=
+      φ ⁻¹ᵁ (W a).val) :=
     (hpe a).coeff (MK.presheaf.map (homOfLE le_top).op σ)
   have hh (a : S) : h a • pullbackSection φ (e a) = MK.presheaf.map (homOfLE le_top).op σ :=
     (hpe a).coeff_smul _
   -- expand the `h a` along a linearly independent family `β` of `K`
-  let inst (a : S) : Algebra k Γ(X, (W a).1) :=
-    ((f.appLE ⊤ (W a).1 le_top).hom.comp (Scheme.ΓSpecIso (.of k)).inv.hom).toAlgebra
-  choose E hE₁ hE₂ using fun a : S ↦ exists_ringEquiv_tensor_app_preimage_fst (R := K) f (W a).2
+  let inst (a : S) : Algebra k Γ(X, (W a).val) :=
+    ((f.appLE ⊤ (W a).val le_top).hom.comp (Scheme.ΓSpecIso (.of k)).inv.hom).toAlgebra
+  choose E hE₁ hE₂ using fun a : S ↦ exists_ringEquiv_tensor_app_preimage_fst (R := K) f (W
+      a).property
   obtain ⟨N, β, hβ, hF⟩ := TensorProduct.exists_linearIndependent_forall_eq_sum_tmul
-    (A := fun a : S ↦ Γ(X, (W a).1)) (fun a ↦ (E a).symm (h a))
+    (A := fun a : S ↦ Γ(X, (W a).val)) (fun a ↦ (E a).symm (h a))
   choose F hF using hF
-  have hhF (a : S) : h a = ∑ q, φ.appLE (W a).1 _ le_rfl (F a q) * pK (φ ⁻¹ᵁ (W a).1) (β q) := by
+  have hhF (a : S) : h a = ∑ q, φ.appLE (W a).val _ le_rfl (F a q) * pK (φ ⁻¹ᵁ (W a).val) (β q) :=
+      by
     rw [← (E a).apply_symm_apply (h a), hF a, map_sum]
     refine Finset.sum_congr rfl fun q _ ↦ ?_
-    have : F a q ⊗ₜ[k] β q = (F a q ⊗ₜ[k] (1 : K)) * ((1 : Γ(X, (W a).1)) ⊗ₜ[k] β q) := by
+    have : F a q ⊗ₜ[k] β q = (F a q ⊗ₜ[k] (1 : K)) * ((1 : Γ(X, (W a).val)) ⊗ₜ[k] β q) := by
       simp
     rw [this, map_mul, hE₁, hE₂, Scheme.Hom.app_eq_appLE]
   -- on `φ⁻¹ V` for `V ⊆ W a`, `σ = ∑ q, β q • φ^* (F a q • e a)`
-  have hσ (a : S) {V : X.Opens} (hV : V ≤ (W a).1) :
+  have hσ (a : S) {V : X.Opens} (hV : V ≤ (W a).val) :
       MK.presheaf.map (homOfLE le_top : φ ⁻¹ᵁ V ⟶ ⊤).op σ =
         ∑ q, pK (φ ⁻¹ᵁ V) (β q) •
           pullbackSection φ (M.presheaf.map (homOfLE hV).op (F a q • e a)) := by
@@ -239,24 +241,24 @@ theorem exists_eq_sum_smul_pullbackTopSection [CompactSpace X] (M : X.Modules) [
     congr 2
     exact appLE_res _ _ _ _ _
   -- the local sections `F a q • e a` agree on overlaps
-  have hcompat (q : Fin N) : TopCat.Presheaf.IsCompatible M.presheaf (fun a : S ↦ (W a).1)
+  have hcompat (q : Fin N) : TopCat.Presheaf.IsCompatible M.presheaf (fun a : S ↦ (W a).val)
       (fun a ↦ F a q • e a) := by
     intro a b
-    set U := (W a).1 ⊓ (W b).1
-    have heb := (he b).map (inf_le_right : U ≤ (W b).1)
+    set U := (W a).val ⊓ (W b).val
+    have heb := (he b).map (inf_le_right : U ≤ (W b).val)
     let D (q' : Fin N) : Γ(M, U) := M.presheaf.map (homOfLE inf_le_left).op (F a q' • e a) -
       M.presheaf.map (homOfLE inf_le_right).op (F b q' • e b)
     let δ (q' : Fin N) : Γ(X, U) := heb.coeff (D q')
     have hδ : ∀ q', δ q' = 0 := by
       refine eq_zero_of_sum_appLE_mul_eq_zero f hβ δ ?_
       have hpeb : IsFreeGenerator (pullbackSection φ (M.presheaf.map
-          (homOfLE (inf_le_right : U ≤ (W b).1)).op (e b))) := heb.pullback_unit_app φ
+          (homOfLE (inf_le_right : U ≤ (W b).val)).op (e b))) := heb.pullback_unit_app φ
       refine hpeb.smul_left_injective ?_
       dsimp only
       rw [zero_smul, Finset.sum_smul]
       have h3 : ∑ q', pK (φ ⁻¹ᵁ U) (β q') • pullbackSection φ (D q') = 0 := by
         simp only [D, pullbackSection_sub, smul_sub, Finset.sum_sub_distrib]
-        rw [← hσ a (inf_le_left : U ≤ (W a).1), ← hσ b (inf_le_right : U ≤ (W b).1), sub_self]
+        rw [← hσ a (inf_le_left : U ≤ (W a).val), ← hσ b (inf_le_right : U ≤ (W b).val), sub_self]
       rw [← h3]
       refine Finset.sum_congr rfl fun q' _ ↦ ?_
       rw [← heb.coeff_smul (D q'), pullbackSection_smul, smul_smul, mul_comm,
@@ -265,11 +267,11 @@ theorem exists_eq_sum_smul_pullbackTopSection [CompactSpace X] (M : X.Modules) [
     exact sub_eq_zero.mp hD
   -- glue them to global sections `t q`
   choose t ht using fun q ↦ (TopCat.Sheaf.existsUnique_gluing' ⟨M.presheaf, M.isSheaf⟩
-    (fun a : S ↦ (W a).1) ⊤ (fun _ ↦ homOfLE le_top)
+    (fun a : S ↦ (W a).val) ⊤ (fun _ ↦ homOfLE le_top)
     (fun x _ ↦ TopologicalSpace.Opens.mem_iSup.mpr (hcov x)) (fun a ↦ F a q • e a)
     (hcompat q)).exists
   refine ⟨N, β, t, TopCat.Sheaf.eq_of_locally_eq' ⟨MK.presheaf, MK.isSheaf⟩
-    (fun a : S ↦ φ ⁻¹ᵁ (W a).1) ⊤ (fun _ ↦ homOfLE le_top)
+    (fun a : S ↦ φ ⁻¹ᵁ (W a).val) ⊤ (fun _ ↦ homOfLE le_top)
     (fun x _ ↦ TopologicalSpace.Opens.mem_iSup.mpr (hcov (φ x))) _ _ fun a ↦ ?_⟩
   change MK.presheaf.map (homOfLE le_top).op σ = MK.presheaf.map (homOfLE le_top).op _
   rw [hσ a le_rfl, map_sum]

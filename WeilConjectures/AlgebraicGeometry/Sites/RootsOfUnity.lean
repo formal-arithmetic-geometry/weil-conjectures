@@ -163,7 +163,7 @@ lemma imageSieve_zmodToGmPresheaf_mem [NeZero n] (f : X ⟶ Spec (.of k)) {ζ₀
   · rw [Sieve.ofArrows, Sieve.generate_le_iff]
     rintro _ _ ⟨r⟩
     obtain ⟨i, -, hi⟩ := hζ₀.eq_pow_of_pow_eq_one
-      ((Polynomial.mem_nthRootsFinset hn _).1 r.2)
+      ((Polynomial.mem_nthRootsFinset hn _).1 r.property)
     refine ⟨ULift.up (i : ZMod n), ?_⟩
     apply ULift.ext
     apply Additive.toMul.injective
@@ -173,7 +173,7 @@ lemma imageSieve_zmodToGmPresheaf_mem [NeZero n] (f : X ⟶ Spec (.of k)) {ζ₀
     change ((D r).ι ≫ U.hom).appTop (ζ : Γ(X, ⊤)) ^ i = (D r).ι.appTop u
     have hρ : U.hom.appTop (ζ : Γ(X, ⊤)) = ρ ζ₀ := by rw [h]; rfl
     have h0 := congrArg (D r).ι.appTop
-      (Polynomial.prod_erase_mul_sub_eq_zero ρ hζ₀ hn hu r.1 r.2)
+      (Polynomial.prod_erase_mul_sub_eq_zero ρ hζ₀ hn hu r.val r.property)
     rw [map_mul, map_zero, (U.left.isUnit_ι_appTop_basicOpen (y r)).mul_right_eq_zero, map_sub,
       sub_eq_zero] at h0
     rw [Scheme.Hom.comp_appTop, CommRingCat.comp_apply]

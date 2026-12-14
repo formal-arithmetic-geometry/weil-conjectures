@@ -276,7 +276,7 @@ def Scheme.IsFiniteLocallyConstantSheaf.galoisRepTensorEquiv
       | add t t' ht ht' => simp only [map_add, ht, ht']
     ext w
     obtain ⟨t, rfl⟩ := e.symm.surjective w
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, key]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, key]
     change e (e.symm _) = (h₁.galoisRep s G).tprod (h₂.galoisRep s G) g (e (e.symm t))
     rw [e.apply_symm_apply, e.apply_symm_apply]
 
@@ -306,7 +306,7 @@ def Scheme.galoisRepFunctorTensorIso
     (Scheme.galoisRepFunctor (s := s) (G := G) (Λ := Λ)).obj (F₁ ⊗ F₂) ≅
       (Scheme.galoisRepFunctor (s := s) (G := G) (Λ := Λ)).obj F₁ ⊗
         (Scheme.galoisRepFunctor (s := s) (G := G) (Λ := Λ)).obj F₂ :=
-  Rep.mkIso (F₁.2.galoisRepTensorEquiv s G F₂.2 (F₁ ⊗ F₂).2)
+  Rep.mkIso (F₁.property.galoisRepTensorEquiv s G F₂.property (F₁ ⊗ F₂).property)
 
 lemma Scheme.galoisRepFunctorTensorIso_hom_hom_apply
     (F₁ F₂ : ObjectProperty.FullSubcategory

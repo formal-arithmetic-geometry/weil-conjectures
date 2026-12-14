@@ -45,26 +45,26 @@ private theorem flatOver_openImmersion_square {X T Y B : Scheme.{u}}
     (F : X.Modules) (hF : F.IsFlatOver f) :
     (F.restrict i).IsFlatOver p := by
   intro V W e
-  let V' : T.affineOpens := ⟨j ''ᵁ V.1, V.2.image_of_isOpenImmersion j⟩
-  let W' : X.affineOpens := ⟨i ''ᵁ W.1, W.2.image_of_isOpenImmersion i⟩
-  have e' : W'.1 ≤ f ⁻¹ᵁ V'.1 := by
+  let V' : T.affineOpens := ⟨j ''ᵁ V.val, V.property.image_of_isOpenImmersion j⟩
+  let W' : X.affineOpens := ⟨i ''ᵁ W.val, W.property.image_of_isOpenImmersion i⟩
+  have e' : W'.val ≤ f ⁻¹ᵁ V'.val := by
     rintro x ⟨y, hy, rfl⟩
     refine ⟨p y, e hy, ?_⟩
     exact congrArg (fun q : Y ⟶ T ↦ q y) h.symm
-  let φ := (j.appIso V.1).inv
-  let ψ := f.appLE V'.1 W'.1 e'
-  let : Module Γ(T, V'.1) Γ(F, W'.1) := Module.compHom _ ψ.hom
-  have : Module.Flat Γ(T, V'.1) Γ(F, W'.1) := hF V' W' e'
-  let : Algebra Γ(B, V.1) Γ(T, V'.1) := φ.hom.toAlgebra
-  have : Module.Flat Γ(B, V.1) Γ(T, V'.1) :=
+  let φ := (j.appIso V.val).inv
+  let ψ := f.appLE V'.val W'.val e'
+  let : Module Γ(T, V'.val) Γ(F, W'.val) := Module.compHom _ ψ.hom
+  have : Module.Flat Γ(T, V'.val) Γ(F, W'.val) := hF V' W' e'
+  let : Algebra Γ(B, V.val) Γ(T, V'.val) := φ.hom.toAlgebra
+  have : Module.Flat Γ(B, V.val) Γ(T, V'.val) :=
     RingHom.Flat.of_bijective (ConcreteCategory.bijective_of_isIso φ)
-  let : Module Γ(B, V.1) Γ(F, W'.1) := Module.compHom _ φ.hom
-  let : IsScalarTower Γ(B, V.1) Γ(T, V'.1) Γ(F, W'.1) :=
+  let : Module Γ(B, V.val) Γ(F, W'.val) := Module.compHom _ φ.hom
+  let : IsScalarTower Γ(B, V.val) Γ(T, V'.val) Γ(F, W'.val) :=
     ⟨fun a b m ↦ mul_smul _ _ _⟩
-  have hh := Module.Flat.trans Γ(B, V.1) Γ(T, V'.1) Γ(F, W'.1)
-  have he : φ ≫ ψ = p.appLE V.1 W.1 e ≫ (i.appIso W.1).inv := by
-    apply (cancel_epi (j.appIso V.1).hom).mp
-    apply (cancel_mono (i.appIso W.1).hom).mp
+  have hh := Module.Flat.trans Γ(B, V.val) Γ(T, V'.val) Γ(F, W'.val)
+  have he : φ ≫ ψ = p.appLE V.val W.val e ≫ (i.appIso W.val).inv := by
+    apply (cancel_epi (j.appIso V.val).hom).mp
+    apply (cancel_mono (i.appIso W.val).hom).mp
     simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
     rw [← Category.assoc, Iso.hom_inv_id, Category.id_comp]
     rw [Scheme.Hom.appIso_hom', Scheme.Hom.appIso_hom',
@@ -72,10 +72,10 @@ private theorem flatOver_openImmersion_square {X T Y B : Scheme.{u}}
     congr 1
   convert hh using 1 <;> try rfl
   ext a m
-  change (F.smul (((i.appIso W.1).inv.hom
-    ((p.appLE V.1 W.1 e).hom a)))).asHom.hom m =
+  change (F.smul (((i.appIso W.val).inv.hom
+    ((p.appLE V.val W.val e).hom a)))).asHom.hom m =
       (F.smul (ψ.hom (φ.hom a))).asHom.hom m
-  exact congrArg (fun q : Γ(B, V.1) ⟶ Γ(X, W'.1) ↦ (F.smul (q.hom a)).asHom.hom m) he.symm
+  exact congrArg (fun q : Γ(B, V.val) ⟶ Γ(X, W'.val) ↦ (F.smul (q.hom a)).asHom.hom m) he.symm
 
 open CategoryTheory.Limits MonoidalCategory in
 /-- Tensor with a module in degree zero preserves the termwise vanishing interval. -/

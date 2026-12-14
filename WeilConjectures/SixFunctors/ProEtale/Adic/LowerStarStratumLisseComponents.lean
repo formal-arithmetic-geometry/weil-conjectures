@@ -44,16 +44,16 @@ variable (l : ℕ) [Fact l.Prime] (E : FiniteIntermediateField l)
 stratum `j' = V.ι ≫ j`. -/
 lemma flcProperty_upperStarRightDerivedIntegersModL_comp {T Y S S' : Scheme.{u}} (g : T ⟶ Y)
     (j : S ⟶ Y) (v : S' ⟶ S) (j' : S' ⟶ Y) (hj' : j' = v ≫ j) (k : ℕ)
-    (h : Etale.flcProperty S (upperStarRightDerivedIntegersModL l E.1 g j k)) :
-    Etale.flcProperty S' (upperStarRightDerivedIntegersModL l E.1 g j' k) := by
+    (h : Etale.flcProperty S (upperStarRightDerivedIntegersModL l E.val g j k)) :
+    Etale.flcProperty S' (upperStarRightDerivedIntegersModL l E.val g j' k) := by
   subst hj'
   have : IsFiniteLocallyConstantSheaf
-      (FA := fun M N : ModuleCat.{u + 1} (integersShrink.{u} l E.1 ⧸
-        integersShrinkIdeal.{u} l E.1) ↦ M →ₗ[_] N) (CA := fun M ↦ M)
-      (upperStarRightDerivedIntegersModL l E.1 g j k) := h
+      (FA := fun M N : ModuleCat.{u + 1} (integersShrink.{u} l E.val ⧸
+        integersShrinkIdeal.{u} l E.val) ↦ M →ₗ[_] N) (CA := fun M ↦ M)
+      (upperStarRightDerivedIntegersModL l E.val g j k) := h
   exact (Etale.flcProperty S').prop_of_iso
-    ((Etale.upperStarComp (ModuleCat.{u + 1} (integersShrink.{u} l E.1 ⧸
-      integersShrinkIdeal.{u} l E.1)) v j).app _).symm
+    ((Etale.upperStarComp (ModuleCat.{u + 1} (integersShrink.{u} l E.val ⧸
+      integersShrinkIdeal.{u} l E.val)) v j).app _).symm
     (IsFiniteLocallyConstantSheaf.upperStar v _)
 
 /-- **`j^* Rⁱg_* ℚ̄_ℓ,T` is lisse on a stratum** `j = i ≫ o` (`i` a closed immersion into a scheme
@@ -63,8 +63,8 @@ identifications are semilinear. -/
 theorem isAdicLisseSheaf_upperStar_adicRightDerivedLowerStarUnit
     {T Y S U : Scheme.{u}} (g : T ⟶ Y) [QuasiCompact g] [QuasiSeparated g] [NoetherianSpace U]
     (i : S ⟶ U) [IsClosedImmersion i] (o : U ⟶ Y) [IsOpenImmersion o]
-    (h : ∀ k : ℕ, Etale.flcProperty S (upperStarRightDerivedIntegersModL l E.1 g (i ≫ o) k))
-    (k : ℕ) (hsurj : Function.Surjective (integersPadicIntHom l E.1))
+    (h : ∀ k : ℕ, Etale.flcProperty S (upperStarRightDerivedIntegersModL l E.val g (i ≫ o) k))
+    (k : ℕ) (hsurj : Function.Surjective (integersPadicIntHom l E.val))
     (hψι : IntegralLatticeSemilinear l g k E) :
     IsAdicLisseSheaf ((i ≫ o)^*ᵃ[l].obj (adicRightDerivedLowerStarUnit l g k)) := by
   have : NoetherianSpace S := i.isClosedEmbedding.isInducing.noetherianSpace

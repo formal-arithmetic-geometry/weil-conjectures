@@ -134,12 +134,12 @@ open PadicAlgCl
 theorem plusEtaleOrigin_of_boundedConstructible_residueField {ℓ : ℕ} [Fact ℓ.Prime]
     (E : PadicAlgCl.FiniteIntermediateField ℓ) {X : Scheme.{u}}
     {C : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj (integersResidueField ℓ E.1)) X))}
+      (condensedRingObj (Profinite.continuousMapRingObj (integersResidueField ℓ E.val)) X))}
     (hC : boundedConstructible
-      (condensedRingObj (Profinite.continuousMapRingObj (integersResidueField ℓ E.1)) X) C) :
+      (condensedRingObj (Profinite.continuousMapRingObj (integersResidueField ℓ E.val)) X) C) :
     DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.1))) X
-      ((finiteCoefficientDerivedEquivalence X (integersResidueField ℓ E.1)).functor.obj C) :=
+      (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.val))) X
+      ((finiteCoefficientDerivedEquivalence X (integersResidueField ℓ E.val)).functor.obj C) :=
   plusEtaleOrigin_finiteCoefficientDerivedEquivalence_of_boundedConstructible _ hC
 
 end CondensedRing

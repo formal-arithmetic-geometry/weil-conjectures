@@ -55,7 +55,7 @@ private instance locallySurjective_constantToContinuousAb :
     let (b : B) : CompactSpace {x : S // f x = b} :=
       isCompact_iff_compactSpace.mp (hclosed b).isCompact
     let U (b : B) : Profinite.{u} := Profinite.of {x : S // f x = b}
-    let incl (b : B) : U b ⟶ S := CompHausLike.ofHom _ ⟨Subtype.val, continuous_subtype_val⟩
+    let incl (b : B) : U b ⟶ S := CompHausLike.ofHom _ ⟨Subtype.val, continuous_subtypeVal⟩
     have hι : EffectiveEpiFamily U incl :=
       effectiveEpiFamily_of_jointly_surjective U incl (fun x ↦ ⟨f x, ⟨x, rfl⟩, rfl⟩)
     refine coherentTopology.mem_sieves_of_hasEffectiveEpiFamily _

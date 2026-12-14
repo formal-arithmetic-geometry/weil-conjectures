@@ -215,10 +215,10 @@ noncomputable def geometricFiberHQEquiv {Ω : Type u} [Field Ω] (z : Spec (.of 
 
 instance : Subsingleton (D.hQ.GeometricFiber M.t) := by
   refine (D.geometricFiberHQEquiv M.t).subsingleton_congr.mpr ⟨fun x y ↦ ?_⟩
-  have h (x : D.ρ.GeometricFiber (M.t ≫ M.q₁)) : x.1 = Spec.map (strictHenselizationEval D.c) :=
-    D.geometricFiber_ρ_eq ⟨x.1, x.2.trans M.t_q₁⟩
-  have h' (x : D.ρ.GeometricFiber (M.t ≫ M.q₂)) : x.1 = Spec.map (strictHenselizationEval D.c) :=
-    D.geometricFiber_ρ_eq ⟨x.1, x.2.trans M.t_q₂⟩
+  have h (x : D.ρ.GeometricFiber (M.t ≫ M.q₁)) : x.val = Spec.map (strictHenselizationEval D.c) :=
+    D.geometricFiber_ρ_eq ⟨x.val, x.property.trans M.t_q₁⟩
+  have h' (x : D.ρ.GeometricFiber (M.t ≫ M.q₂)) : x.val = Spec.map (strictHenselizationEval D.c) :=
+    D.geometricFiber_ρ_eq ⟨x.val, x.property.trans M.t_q₂⟩
   exact Prod.ext (Subtype.ext ((h _).trans (h _).symm)) (Subtype.ext ((h' _).trans (h' _).symm))
 
 /-- `Q` has a single point over the closed point of `T`. -/
@@ -385,16 +385,16 @@ instance etale_π : Etale ((D.π ⁻¹ᵁ M.O₂).ι ≫ D.π) := by
   have : Etale ((D.hQ ⁻¹ᵁ M.O₂).ι ≫ D.hQ) := by
     refine etale_comp_ι_comp_of_range _ _ _ V₁ ?_
     rintro _ ⟨w, rfl⟩
-    have h₁ : M.q₁ (D.hQ w.1) ∈ M.Xyo := w.2.1
+    have h₁ : M.q₁ (D.hQ w.val) ∈ M.Xyo := w.property.1
     rw [Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply (pullback.snd D.ρ M.q₁),
       ← pullback.condition, Scheme.Hom.comp_apply] at h₁
     exact h₁
   have : Etale ((D.π ⁻¹ᵁ M.O₂).ι ≫ D.φQ ≫ D.hQ) := by
     refine etale_comp_ι_comp_of_range _ _ _ (D.hQ ⁻¹ᵁ M.O₂) ?_
     rintro _ ⟨w, rfl⟩
-    have h : (D.φQ ≫ D.hQ) w.1 ∈ M.O₂ := by
+    have h : (D.φQ ≫ D.hQ) w.val ∈ M.O₂ := by
       rw [φQ_hQ]
-      exact w.2
+      exact w.property
     exact h
   rwa [φQ_hQ] at this
 

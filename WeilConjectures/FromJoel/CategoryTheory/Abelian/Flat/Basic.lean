@@ -7,7 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Abelian.Basic
 public import Mathlib.CategoryTheory.Monoidal.Preadditive
-public import WeilConjectures.FromJoel.CategoryTheory.Limits.ExactFunctor
+public import Mathlib.CategoryTheory.Limits.ExactFunctor
 public import Mathlib.CategoryTheory.ObjectProperty.Retract
 public import Mathlib.CategoryTheory.Monoidal.Subcategory
 public import WeilConjectures.FromJoel.Algebra.Homology.LeftResolution.Basic

@@ -57,9 +57,9 @@ lemma exists_finset_eq_sum_map_apply (G : C ⥤ ModuleCat R) {c : Cofan Y} (hc :
   have hx : x ∈ N := (Submodule.Quotient.mk_eq_zero N).1 (by simpa using congr(($h).hom x))
   obtain ⟨S, hS⟩ := Submodule.mem_iSup_iff_exists_finset.1 hx
   obtain ⟨μ, hμ⟩ := (Submodule.mem_iSup_finset_iff_exists_sum _ _).1 hS
-  refine ⟨S, fun j ↦ (μ j).2.choose, ?_⟩
+  refine ⟨S, fun j ↦ (μ j).property.choose, ?_⟩
   rw [← hμ]
-  exact Finset.sum_congr rfl fun j _ ↦ (μ j).2.choose_spec.symm
+  exact Finset.sum_congr rfl fun j _ ↦ (μ j).property.choose_spec.symm
 
 end ModuleCat
 
@@ -129,7 +129,8 @@ theorem isLeftAdjoint_of_preservesCoproducts_moduleCat {T : Type u'} [Category.{
     [Preadditive T] [HasZeroObject T] [HasShift T ℤ] [∀ n : ℤ, (shiftFunctor T n).Additive]
     [Pretriangulated T] (F : DerivedCategory (ModuleCat.{v} R) ⥤ T) [F.CommShift ℤ]
     [F.IsTriangulated] [∀ J : Type v, PreservesColimitsOfShape (Discrete J) F] :
-    F.IsLeftAdjoint :=
-  Functor.isLeftAdjoint_of_compactGenerators compactGenerators_moduleCat F
+    F.IsLeftAdjoint := by
+  have : HasCoproducts.{v} (DerivedCategory (ModuleCat.{v} R)) := ⟨fun _ ↦ inferInstance⟩
+  exact Functor.isLeftAdjoint_of_compactGenerators compactGenerators_moduleCat F
 
 end DerivedCategory

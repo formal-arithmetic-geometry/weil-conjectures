@@ -58,7 +58,7 @@ theorem Scheme.Hom.exists_mulEquiv_prod_picZero
     invFun p := σ p.1 * p.2
     left_inv L := by simp
     right_inv p := by
-      have h2 : d p.2 = 1 := p.2.2
+      have h2 : d p.2 = 1 := p.2.property
       have h : d (σ p.1 * p.2) = p.1 := by rw [map_mul, hσ, h2, mul_one]
       ext
       · exact h

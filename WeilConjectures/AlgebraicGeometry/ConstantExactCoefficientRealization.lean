@@ -236,7 +236,7 @@ private theorem descendLinear_apply {R M N : Type w} [CommRing R] [AddCommGroup 
     [Module R M] [AddCommGroup N] [Module R N] (f : R →ₗ[R] M)
     (hf : Function.Surjective f) (g : R →ₗ[R] N) (h : LinearMap.ker f ≤ LinearMap.ker g)
     (r : R) : descendLinear f hf g h (f r) = g r := by
-  simp only [descendLinear, LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+  simp only [descendLinear, LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.liftQ_apply]
 
 private theorem quotientMap_isIso

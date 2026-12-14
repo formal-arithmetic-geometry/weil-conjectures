@@ -140,7 +140,7 @@ theorem finiteKernelPullback_cokernel_annihilated
   let k := kernel.ι d
   let T := (kernelCokernelCompSequence_exact k p).sc 3
   let v : cokernel p ⟶ cokernel a' :=
-    cokernel.map p a' (pullback.snd a a') a pullback.condition
+    cokernel.map p a' (pullback.snd a a') a pullback.condition.symm
   have hv : Mono v := Abelian.mono_cokernel_map_of_isPullback
     (IsPullback.of_hasPullback a a')
   let u : cokernel k ⟶ formalModuleQuotient J (n + 1) G := Abelian.factorThruCoimage d

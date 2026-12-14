@@ -34,7 +34,7 @@ variable {S T : Scheme.{v}} {Ω : Type v} [Field Ω] [IsAlgClosed Ω]
 structure PointedEtaleSectionCone (g : T ⟶ S)
     (N : I ⥤ (Scheme.pointSmallEtale s).fiber.Elements) where
   initial : N.Initial
-  section_ (i : I) : Scheme.Etale.mk (𝟙 T) ⟶ g.Etale.obj (N.obj i).1
+  section_ (i : I) : Scheme.Etale.mk (𝟙 T) ⟶ g.Etale.obj (N.obj i).obj
   naturality {i j : I} (a : i ⟶ j) :
     section_ i ≫ g.Etale.map
       ((Functor.Elements.π (Scheme.pointSmallEtale s).fiber).map (N.map a)) = section_ j
@@ -46,11 +46,11 @@ variable (c : PointedEtaleSectionCone g N)
 /-- Restrict sections using the inverse-image unit and a section of the pullback. -/
 noncomputable def restriction
     (F : Sheaf S.smallEtaleTopology AddCommGrpCat.{v + 1}) (i : I) :
-    F.obj.obj (op (N.obj i).1) ⟶
+    F.obj.obj (op (N.obj i).obj) ⟶
       (Sheaf.Γ T.smallEtaleTopology AddCommGrpCat.{v + 1}).obj
         ((upperStar AddCommGrpCat.{v + 1} g).obj F) :=
   ((upperStarLowerStarAdjunction AddCommGrpCat.{v + 1} g).unit.app F).hom.app
-      (op (N.obj i).1) ≫
+      (op (N.obj i).obj) ≫
     ((upperStar AddCommGrpCat.{v + 1} g).obj F).obj.map (c.section_ i).op ≫
     (Sheaf.ΓNatIsoSheafSections _ _
       (IsTerminal.isTerminalOfObj
@@ -62,7 +62,7 @@ def IsRestriction (F : Sheaf S.smallEtaleTopology AddCommGrpCat.{v + 1})
     (r : (Scheme.pointSmallEtale s).sheafFiber.obj F ⟶
       (Sheaf.Γ T.smallEtaleTopology AddCommGrpCat.{v + 1}).obj
         ((upperStar AddCommGrpCat.{v + 1} g).obj F)) : Prop :=
-  ∀ i : I, (Scheme.pointSmallEtale s).toPresheafFiber (N.obj i).1 (N.obj i).2 F.obj ≫ r =
+  ∀ i : I, (Scheme.pointSmallEtale s).toPresheafFiber (N.obj i).obj (N.obj i).val F.obj ≫ r =
     c.restriction F i
 
 /-- Compatible restrictions descend uniquely from the geometric stalk. -/

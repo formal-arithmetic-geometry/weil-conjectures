@@ -86,12 +86,12 @@ def completedScalarShiftConeFormula
           m j (j + m) rfl).inv) ∧
   (∀ (i j : ℤ) (h : i + 1 = j),
     (CochainComplex.mappingCocone.inr
-        (completedScalarRoosEndomorphism l E L ι Y (P⟦m⟧))).1.v i j h ≫
+        (completedScalarRoosEndomorphism l E L ι Y (P⟦m⟧))).val.v i j h ≫
         ((Functor.commShiftIso (integralScalarComplexFunctor l E L ι Y)
           (self := eC) m).hom.app P).f j =
       m.negOnePow • ((completedScalarShiftProductIso ι Y P m).hom.f i ≫
         (CochainComplex.mappingCocone.inr
-          (completedScalarRoosEndomorphism l E L ι Y P)).1.v
+          (completedScalarRoosEndomorphism l E L ι Y P)).val.v
             (i + m) (j + m) (by omega) ≫
         (CochainComplex.shiftFunctorObjXIso
           ((integralScalarComplexFunctor l E L ι Y).obj P)

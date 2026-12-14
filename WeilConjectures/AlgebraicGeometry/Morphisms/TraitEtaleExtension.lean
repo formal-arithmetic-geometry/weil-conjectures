@@ -11,6 +11,7 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import Mathlib.AlgebraicGeometry.Morphisms.Etale
 public import Mathlib.RingTheory.KrullDimension.Basic
+public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 import WeilConjectures.RingTheory.SmoothNormalRing
 import Mathlib.RingTheory.DiscreteValuationRing.TFAE
 import Mathlib.AlgebraicGeometry.Limits
@@ -122,17 +123,17 @@ theorem exists_finite_etale_extension_of_trait_neighbourhood
     subst V
     let E := (⊥ : L.Opens).toScheme
     let p : E ⟶ L := (⊥ : L.Opens).ι
-    have : IsEmpty E := ⟨fun z ↦ z.2⟩
+    have : IsEmpty E := ⟨fun z ↦ z.property⟩
     refine ⟨E, p, inferInstance, inferInstance, ?_, ?_, ?_⟩
     · intro z
       exact isEmptyElim z
     · exact fun z ↦ isEmptyElim z
     · have : IsEmpty ((n ⁻¹ᵁ (q ⁻¹ᵁ ⊥)).toScheme) := by
         simpa only [Scheme.Hom.preimage_bot] using
-          (show IsEmpty ((⊥ : N.Opens).toScheme) from ⟨fun z ↦ z.2⟩)
+          (show IsEmpty ((⊥ : N.Opens).toScheme) from ⟨fun z ↦ z.property⟩)
       have : IsEmpty ((p ⁻¹ᵁ (q ⁻¹ᵁ ⊥)).toScheme) := by
         simpa only [Scheme.Hom.preimage_bot] using
-          (show IsEmpty ((⊥ : E.Opens).toScheme) from ⟨fun z ↦ z.2⟩)
+          (show IsEmpty ((⊥ : E.Opens).toScheme) from ⟨fun z ↦ z.property⟩)
       refine ⟨isInitialOfIsEmpty.uniqueUpToIso isInitialOfIsEmpty, ?_⟩
       exact (isInitialOfIsEmpty).hom_ext _ _
   · have : IsDiscreteValuationRing A := trait_isDVR A hA hdim
@@ -144,6 +145,8 @@ theorem exists_finite_etale_extension_of_trait_neighbourhood
         StructureSheaf.stalkAlgebra A y
       have : IsLocalization.AtPrime ((Spec (.of A)).presheaf.stalk y) y.asIdeal :=
         StructureSheaf.IsLocalization.to_stalk A y
+      have : IsDomain ((Spec (.of A)).presheaf.stalk y) :=
+        IsLocalization.isDomain_of_le_nonZeroDivisors _ y.asIdeal.primeCompl_le_nonZeroDivisors
       exact ⟨inferInstance, isIntegrallyClosed_of_isLocalization _ y.asIdeal.primeCompl
         y.asIdeal.primeCompl_le_nonZeroDivisors⟩)
     refine ⟨E, p, hpfin, hpet, hnormal, ?_, e, he⟩

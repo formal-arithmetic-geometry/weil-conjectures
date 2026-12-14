@@ -40,8 +40,8 @@ variable {K : Type u} [Field K] {X₀ : Scheme.{u}} (p : X₀ ⟶ Spec (.of K))
 lemma fiberConstantCoverEquiv_fiberPrecompIso (σ : Ω ≃+* Ω)
     (he : (specMapIso σ).hom ≫ s = s) (A : FiniteEtaleAlgebra K)
     (y : (fiber s).obj (constantCover p A)) :
-    (fiberConstantCoverEquiv p s A ((fiberPrecompIso s (specMapIso σ) he).hom.app _ y)).1 =
-      σ.toRingHom.comp (fiberConstantCoverEquiv p s A y).1 := by
+    (fiberConstantCoverEquiv p s A ((fiberPrecompIso s (specMapIso σ) he).hom.app _ y)).val =
+      σ.toRingHom.comp (fiberConstantCoverEquiv p s A y).val := by
   rw [fiberConstantCoverEquiv_apply, fiberConstantCoverEquiv_apply,
     fiberPrecompIso_hom_app_left]
   change _ = (Spec.preimage (y.left ≫ pullback.snd p A.specHom) ≫
@@ -60,17 +60,17 @@ lemma geometricFrobenius_inv_apply (A : FiniteEtaleAlgebra K)
 
 /-- The arithmetic Frobenius raises the embeddings `A → Ω` to the `q`-th power. -/
 lemma fiberConstantCoverEquiv_arithmeticFrobenius (A : FiniteEtaleAlgebra K)
-    (y : (fiber s).obj (constantCover p A)) (a : A.1) :
-    (fiberConstantCoverEquiv p s A ((fiber s).map (arithmeticFrobenius p A).hom y)).1 a =
-      (fiberConstantCoverEquiv p s A y).1 a ^ Nat.card K := by
+    (y : (fiber s).obj (constantCover p A)) (a : A.val) :
+    (fiberConstantCoverEquiv p s A ((fiber s).map (arithmeticFrobenius p A).hom y)).val a =
+      (fiberConstantCoverEquiv p s A y).val a ^ Nat.card K := by
   rw [show (arithmeticFrobenius p A).hom = constantCoverHom p A.frobenius.toAlgHom from rfl,
     fiberConstantCoverEquiv_fiber_map]
   simp [FiniteEtaleAlgebra.frobenius_apply, map_pow]
 
 lemma fiberConstantCoverEquiv_geometricFrobenius_inv_pow (A : FiniteEtaleAlgebra K) (n : ℕ)
-    (y : (fiber s).obj (constantCover p A)) (a : A.1) :
-    (fiberConstantCoverEquiv p s A (((geometricFrobenius p s A)⁻¹ ^ n) y)).1 a =
-      (fiberConstantCoverEquiv p s A y).1 a ^ (Nat.card K ^ n) := by
+    (y : (fiber s).obj (constantCover p A)) (a : A.val) :
+    (fiberConstantCoverEquiv p s A (((geometricFrobenius p s A)⁻¹ ^ n) y)).val a =
+      (fiberConstantCoverEquiv p s A y).val a ^ (Nat.card K ^ n) := by
   induction n generalizing y with
   | zero => simp
   | succ n ih =>

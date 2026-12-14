@@ -156,8 +156,7 @@ private theorem totalComparison_naturality
       tensorPullbackTotal F mu hmu P Q ≫ (F.mapHomologicalComplex (.up ℤ)).map
         ((Functor.uncurry.obj ((curriedTensor A).map₂CochainComplex)).map
           (Prod.mkHom f g)) := by
-  simp only [Functor.uncurry_obj_map, Functor.map₂CochainComplex,
-    Functor.map₂HomologicalComplex,
+  simp only [Functor.uncurry_obj_map, Functor.map₂HomologicalComplex,
     SheafOfModules.CanonicalTensorPullbackProof.tensorMap_factor]
   exact SheafOfModules.CanonicalTensorPullbackProof.tensorPullbackTotal_naturality
     F mu hmu f g

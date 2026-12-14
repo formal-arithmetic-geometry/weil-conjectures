@@ -147,7 +147,7 @@ noncomputable def completeRightDerivedLowerStar {X Y : Scheme.{u}} (f : X ⟶ Y)
   ObjectProperty.lift _
     ((_root_.DerivedCategory.derivedComplete (Scheme.ProEt.topology X) I).ι ⋙
       R((f)_*[ModuleCat.{u + 1} R]))
-    (fun K ↦ derivedComplete_rightDerivedLowerStar hI f K.1 K.2)
+    (fun K ↦ derivedComplete_rightDerivedLowerStar hI f K.obj K.property)
 
 end LowerStar
 

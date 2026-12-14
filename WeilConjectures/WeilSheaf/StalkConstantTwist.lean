@@ -145,7 +145,7 @@ of `F` with its local Frobenius multiplied by `bᵐ`. -/
 theorem nonempty_equiv_stalk_constantTwist (F : WeilSheaf k₀ l X) (b : (PadicAlgCl l)ˣ)
     (x : X.finitePoints) :
     Nonempty (((F.constantTwist b).stalk x).Equiv ((F.stalk x).rescale
-      ((b : PadicAlgCl l) ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1))) :=
+      ((b : PadicAlgCl l) ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val))) :=
   nonempty_equiv_stalkAt_constantTwist F b _ _ _
 
 end AlgebraicGeometry.WeilSheaf

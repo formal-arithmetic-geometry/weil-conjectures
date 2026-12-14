@@ -81,7 +81,7 @@ private theorem abelian_pullback_supported
     change hS (j' x) ∉ Set.range f
     rintro ⟨z, hz⟩
     obtain ⟨t, _, ht⟩ := Scheme.exists_preimage_of_isPullback sq z (j' x) hz
-    exact x.2 (Set.mem_range.mpr ⟨t, ht⟩)
+    exact x.property (Set.mem_range.mpr ⟨t, ht⟩)
   let l := IsOpenImmersion.lift j (j' ≫ hS) hav
   have he : l ≫ j = j' ≫ hS := IsOpenImmersion.lift_fac j (j' ≫ hS) hav
   have hzero := isZero_upperStar_lowerStar_of_disjoint Ab.{u + 1} f j

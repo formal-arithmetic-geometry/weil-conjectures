@@ -102,10 +102,10 @@ theorem Scheme.hasTorsionCohomologicalDimensionLE_one_ratFunc (F : Type u) [Fiel
     rw [PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim,
       Polynomial.ringKrullDim_of_isNoetherianRing, ringKrullDim_eq_zero_of_field]
     rfl
-  have : IsCurve (U.2.1.fromSpec ≫ a) :=
+  have : IsCurve (U.property.1.fromSpec ≫ a) :=
     { krullDim_le_one :=
-        (U.2.1.fromSpec.isOpenEmbedding.isInducing.topologicalKrullDim_le).trans hdim }
-  exact (IsCurve.hasTorsionCohomologicalDimensionLE_of_isSepClosed (U.2.1.fromSpec ≫ a)).2
+        (U.property.1.fromSpec.isOpenEmbedding.isInducing.topologicalKrullDim_le).trans hdim }
+  exact (IsCurve.hasTorsionCohomologicalDimensionLE_of_isSepClosed (U.property.1.fromSpec ≫ a)).2
     inferInstance
 
 end AlgebraicGeometry

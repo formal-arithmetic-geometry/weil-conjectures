@@ -5,7 +5,8 @@ Authors: Bin Wu
 -/
 module
 public import WeilConjectures.SixFunctors.ExceptionalIntegralScalar.TransportCoreData.ExceptionalRingTransportCoreData
-import all WeilConjectures.SixFunctors.IntegralSystemRealization.Open.OpenSupportStepBounds
+import WeilConjectures.SixFunctors.IntegralSystemRealization.Open.OpenSupportStepBounds
+import all WeilConjectures.SixFunctors.IntegralSystemRealization.ConstructibleReductionGood
 import WeilConjectures.SixFunctors.IntegralSystemRealization.Open.IntegralOpenRealizationNaturality
 /-! # Proper/open normalization laws for exceptional integral transport
 
@@ -80,7 +81,7 @@ theorem sequenceProperty_good (l : ℕ) [Fact l.Prime] (E : FieldStage.{u} l)
         hi ((DerivedCategory.isGE_iff _ a).mp (h n).2.1 i hlt))
     · exact le_of_not_gt (fun hlt ↦
         hi ((DerivedCategory.isLE_iff _ b).mp (h n).2.2.1 i hlt))
-  exact ⟨hN.1, hb, IntegralSystemRealization.origins_of_levelBounds l E.carrier T N hb⟩
+  exact ⟨hN.1, hb, IntegralSystemRealization.origins_of_bounds l E.carrier T N hb⟩
 
 section IntegralLeftNormalization
 variable (l : ℕ) [Fact l.Prime] (Ω : Type u) [Field Ω] [Algebra (Padic l) Ω]

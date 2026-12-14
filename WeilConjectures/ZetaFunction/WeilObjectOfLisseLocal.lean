@@ -48,7 +48,7 @@ theorem endTensorUnitRingEquiv_weilStalkTraceAlternatingSum_weilObjectOfLisse
     (y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ (n + 1))) :
     endTensorUnitRingEquiv l (AlgebraicClosure k₀)
         (weilStalkTraceAlternatingSum l (n + 1) _
-          (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).2.2
+          (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).property.2
           (weilObjectOfLisse (k₀ := k₀) hH b)) =
       (WeilSheaf.toComplex.obj
         ((WeilSheaf.geometricFiberPullback (k₀ := k₀) hH).constantTwist b)).traceFunction

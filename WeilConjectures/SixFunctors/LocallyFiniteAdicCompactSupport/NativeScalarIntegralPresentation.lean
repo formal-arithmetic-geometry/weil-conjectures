@@ -114,7 +114,7 @@ private theorem coefficientModel_norm (l : ℕ) [Fact l.Prime]
 private theorem coefficientModel_mem (l : ℕ) [Fact l.Prime]
     (E : Index l (PadicAlgCl l)) (x : Coefficient.{u} l (PadicAlgCl l) E) :
     x ∈ Padic.coefficientExtensionIntegers l (Coefficient.{u} l (PadicAlgCl l) E) ↔
-      Shrink.algEquiv ℚ_[l] E.1 x ∈ PadicAlgCl.integers l E.1 := by
+      Shrink.algEquiv ℚ_[l] E.val x ∈ PadicAlgCl.integers l E.val := by
   have h :=
     (Padic.coefficientExtensionIntegers_dvr l (Coefficient.{u} l (PadicAlgCl l) E)).choose_spec.1 x
   rw [coefficientModel_norm l E] at h
@@ -125,21 +125,21 @@ private theorem coefficientModel_mem (l : ℕ) [Fact l.Prime]
 private def coefficientIntegerEquiv (l : ℕ) [Fact l.Prime]
     (E : Index l (PadicAlgCl l)) :
     Padic.coefficientExtensionIntegers l (Coefficient.{u} l (PadicAlgCl l) E) ≃+*
-      PadicAlgCl.integers l E.1 :=
-  RingEquiv.restrict (Shrink.algEquiv ℚ_[l] E.1).toRingEquiv _ _
+      PadicAlgCl.integers l E.val :=
+  RingEquiv.restrict (Shrink.algEquiv ℚ_[l] E.val).toRingEquiv _ _
     (coefficientModel_mem l E)
 
 private def integralContinuousIso (l : ℕ) [Fact l.Prime]
     (E : Index l (PadicAlgCl l)) (T : Scheme.{u}) :
-    letI := PadicAlgCl.normedFieldOfAlgebra l E.1
+    letI := PadicAlgCl.normedFieldOfAlgebra l E.val
     (adicLisseForget T).obj
         (AlgebraicGeometry.Scheme.integralCoefficientSheaf l T
           (Coefficient.{u} l (PadicAlgCl l) E)) ≅
-      continuousMapRingSheaf T (PadicAlgCl.integers l E.1) := by
+      continuousMapRingSheaf T (PadicAlgCl.integers l E.val) := by
   letI nf := coefficientExtensionNormedField l (Coefficient.{u} l (PadicAlgCl l) E)
   letI : TopologicalSpace (Coefficient.{u} l (PadicAlgCl l) E) :=
     nf.toMetricSpace.toPseudoMetricSpace.toUniformSpace.toTopologicalSpace
-  letI := PadicAlgCl.normedFieldOfAlgebra l E.1
+  letI := PadicAlgCl.normedFieldOfAlgebra l E.val
   let e := coefficientIntegerEquiv l E
   have he : Isometry e := by
     apply AddMonoidHomClass.isometry_of_norm e
@@ -151,12 +151,12 @@ private def integralContinuousIso (l : ℕ) [Fact l.Prime]
   let forward (W : T.ProEtᵒᵖ) :
       C(W.unop.left, ULift.{u + 1}
         (Padic.coefficientExtensionIntegers l (Coefficient.{u} l (PadicAlgCl l) E))) →+*
-      ULift.{u + 1} C(W.unop.left, PadicAlgCl.integers l E.1) :=
+      ULift.{u + 1} C(W.unop.left, PadicAlgCl.integers l E.val) :=
     ULift.ringEquiv.symm.toRingHom.comp
       ((e.toRingHom.comp ULift.ringEquiv.toRingHom).compLeftContinuous W.unop.left
         (he.continuous.comp continuous_uliftDown))
   let backward (W : T.ProEtᵒᵖ) :
-      ULift.{u + 1} C(W.unop.left, PadicAlgCl.integers l E.1) →+*
+      ULift.{u + 1} C(W.unop.left, PadicAlgCl.integers l E.val) →+*
       C(W.unop.left, ULift.{u + 1}
         (Padic.coefficientExtensionIntegers l (Coefficient.{u} l (PadicAlgCl l) E))) :=
     ((ULift.ringEquiv.symm.toRingHom.comp e.symm.toRingHom).compLeftContinuous
@@ -186,15 +186,15 @@ private def integralContinuousIso (l : ℕ) [Fact l.Prime]
 
 private def integralChartRingIso (l : ℕ) [Fact l.Prime]
     (E : Index l (PadicAlgCl l)) (T : Scheme.{u}) :
-    letI := PadicAlgCl.normedFieldOfAlgebra l E.1
-    InternalModuleOperations.ring (Profinite.padicIntegersRingObj l E.1) T ≅
-      continuousMapRingSheaf T (PadicAlgCl.integers l E.1) := by
-  letI := PadicAlgCl.normedFieldOfAlgebra l E.1
-  letI := PadicAlgCl.isUltrametricDist_ofAlgebra l E.1
-  let c := asIso (chartComparison T (PadicAlgCl.integers l E.1))
+    letI := PadicAlgCl.normedFieldOfAlgebra l E.val
+    InternalModuleOperations.ring (Profinite.padicIntegersRingObj l E.val) T ≅
+      continuousMapRingSheaf T (PadicAlgCl.integers l E.val) := by
+  letI := PadicAlgCl.normedFieldOfAlgebra l E.val
+  letI := PadicAlgCl.isUltrametricDist_ofAlgebra l E.val
+  let c := asIso (chartComparison T (PadicAlgCl.integers l E.val))
   letI hc : IsMonHom c.hom := chartComparison_isMonHom T _
   letI hci : IsMonHom c.inv := inferInstance
-  let R := continuousMapRingSheaf T (PadicAlgCl.integers l E.1)
+  let R := continuousMapRingSheaf T (PadicAlgCl.integers l E.val)
   let F := sheafCompose (ProEt.topology T) (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})
   refine
     { hom := F.map (@CondensedRing.sectionRingMap _ _ _ _ _ _ _ c.hom hc) ≫
@@ -206,8 +206,8 @@ private def integralChartRingIso (l : ℕ) [Fact l.Prime]
   · ext W s
     exact ConcreteCategory.congr_hom
       (congr_app (congrArg (fun f :
-        condensedRingObj (Profinite.padicIntegersRingObj l E.1) T ⟶
-        condensedRingObj (Profinite.padicIntegersRingObj l E.1) T ↦ f.hom)
+        condensedRingObj (Profinite.padicIntegersRingObj l E.val) T ⟶
+        condensedRingObj (Profinite.padicIntegersRingObj l E.val) T ↦ f.hom)
         c.hom_inv_id) W) s
   · ext W s
     exact ConcreteCategory.congr_hom
@@ -222,7 +222,7 @@ private def integralPresentationIso (l : ℕ) [Fact l.Prime] [NativeRings.{u} l]
       (embedding l E)) :
     (adicLisseForget T).obj ((PurCompactSupport.completed l
       (Coefficient.{u} l (PadicAlgCl l) E)).ring T) ≅
-      InternalModuleOperations.ring (Profinite.padicIntegersRingObj l E.1) T :=
+      InternalModuleOperations.ring (Profinite.padicIntegersRingObj l E.val) T :=
   (adicLisseForget T).mapIso C.integral.symm ≪≫
     integralContinuousIso l E T ≪≫ (integralChartRingIso l E T).symm
 
@@ -233,26 +233,26 @@ private theorem integralPresentationIso_value (l : ℕ) [Fact l.Prime] [NativeRi
     (W : T.ProEtᵒᵖ)
     (s : ((PurCompactSupport.completed l
       (Coefficient.{u} l (PadicAlgCl l) E)).ring T).obj.obj W) (x : W.unop.left) :
-    let := PadicAlgCl.normedFieldOfAlgebra l E.1
-    ((C.integralMap l T).hom.app W s).down.1 x =
-      (((chartComparison T (PadicAlgCl.integers l E.1)).hom.app W
-        ((integralPresentationIso l E T C).hom.hom.app W s)).down x : E.1) := by
-  let := PadicAlgCl.normedFieldOfAlgebra l E.1
+    let := PadicAlgCl.normedFieldOfAlgebra l E.val
+    ((C.integralMap l T).hom.app W s).down.val x =
+      (((chartComparison T (PadicAlgCl.integers l E.val)).hom.app W
+        ((integralPresentationIso l E T C).hom.hom.app W s)).down x : E.val) := by
+  let := PadicAlgCl.normedFieldOfAlgebra l E.val
   have h := C.rationalInclusion_normalized W
     (C.integralInclusion.hom.app W (C.integral.inv.hom.app W s)) x
   have hi := C.integralInclusion_normalized W.unop (C.integral.inv.hom.app W s) x
-  change ((C.integralMap l T).hom.app W s).down.1 x =
+  change ((C.integralMap l T).hom.app W s).down.val x =
     embedding l E (rationalCoefficientValue l _ T W
       (C.integralInclusion.hom.app W (C.integral.inv.hom.app W s)) x) at h
   rw [hi] at h
   refine h.trans ?_
   have hc := ConcreteCategory.congr_hom
-    (congr_app (congrArg (fun f : continuousMapRingSheaf T (PadicAlgCl.integers l E.1) ⟶
-      continuousMapRingSheaf T (PadicAlgCl.integers l E.1) ↦ f.hom)
+    (congr_app (congrArg (fun f : continuousMapRingSheaf T (PadicAlgCl.integers l E.val) ⟶
+      continuousMapRingSheaf T (PadicAlgCl.integers l E.val) ↦ f.hom)
       (integralChartRingIso l E T).inv_hom_id) W)
       ((integralContinuousIso l E T).hom.hom.app W (C.integral.inv.hom.app W s))
   have hc' := (congrArg (fun t : ULift.{u + 1}
-    C(W.unop.left, PadicAlgCl.integers l E.1) ↦ (t.down x : PadicAlgCl l)) hc).symm
+    C(W.unop.left, PadicAlgCl.integers l E.val) ↦ (t.down x : PadicAlgCl l)) hc).symm
   change (embedding l E)
       (integralCoefficientValue l (Coefficient.{u} l (PadicAlgCl l) E) T W
         (C.integral.inv.hom.app W s) x) =
@@ -316,14 +316,14 @@ private theorem integralPresentation_natural (l : ℕ) [Fact l.Prime] [N : Nativ
       (Coefficient.{u} l (PadicAlgCl l) E)) (nativeCoefficients l))
     (I : ∀ T : Scheme.{u}, (adicLisseForget T).obj ((PurCompactSupport.completed l
         (Coefficient.{u} l (PadicAlgCl l) E)).ring T) ≅
-      InternalModuleOperations.ring (Profinite.padicIntegersRingObj l E.1) T)
+      InternalModuleOperations.ring (Profinite.padicIntegersRingObj l E.val) T)
     (hI : ∀ (T : Scheme.{u}) (W : T.ProEtᵒᵖ)
       (s : ((PurCompactSupport.completed l
         (Coefficient.{u} l (PadicAlgCl l) E)).ring T).obj.obj W) (x : W.unop.left),
-      let := PadicAlgCl.normedFieldOfAlgebra l E.1
-      ((a.map T).hom.app W s).down.1 x =
-        (((chartComparison T (PadicAlgCl.integers l E.1)).hom.app W
-          ((I T).hom.hom.app W s)).down x : E.1))
+      let := PadicAlgCl.normedFieldOfAlgebra l E.val
+      ((a.map T).hom.app W s).down.val x =
+        (((chartComparison T (PadicAlgCl.integers l E.val)).hom.app W
+          ((I T).hom.hom.app W s)).down x : E.val))
     {U V : Scheme.{u}} (g : U ⟶ V) (W : V.ProEtᵒᵖ)
     (s : ((PurCompactSupport.completed l
       (Coefficient.{u} l (PadicAlgCl l) E)).ring V).obj.obj W) :
@@ -332,9 +332,9 @@ private theorem integralPresentation_natural (l : ℕ) [Fact l.Prime] [N : Nativ
         ((PurCompactSupport.completed l
           (Coefficient.{u} l (PadicAlgCl l) E)).pull g).hom).hom.app W s) =
       (InternalModuleOperations.coefficientMap
-        (Profinite.padicIntegersRingObj l E.1) g).hom.app W ((I V).hom.hom.app W s) := by
-  let := PadicAlgCl.normedFieldOfAlgebra l E.1
-  let := PadicAlgCl.isUltrametricDist_ofAlgebra l E.1
+        (Profinite.padicIntegersRingObj l E.val) g).hom.app W ((I V).hom.hom.app W s) := by
+  let := PadicAlgCl.normedFieldOfAlgebra l E.val
+  let := PadicAlgCl.isUltrametricDist_ofAlgebra l E.val
   have hn := (proEtaleSheafAdjunction g CommRingCat.{u + 1}).homEquiv_naturality_left_square
     (a.map V) (N.pull g).hom
     ((PurCompactSupport.completed l (Coefficient.{u} l (PadicAlgCl l) E)).pull g).hom
@@ -346,7 +346,7 @@ private theorem integralPresentation_natural (l : ℕ) [Fact l.Prime] [N : Nativ
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
     ConcreteCategory.comp_apply] at h
   apply (ConcreteCategory.bijective_of_isIso
-    ((chartComparison U (PadicAlgCl.integers l E.1)).hom.app
+    ((chartComparison U (PadicAlgCl.integers l E.val)).hom.app
       ((proEtaleBaseChange g).op.obj W))).1
   apply ULift.ext
   apply ContinuousMap.ext
@@ -354,17 +354,17 @@ private theorem integralPresentation_natural (l : ℕ) [Fact l.Prime] [N : Nativ
   apply Subtype.ext
   apply Subtype.ext
   have h' := congrArg (fun t : (ringSheaf l U).obj.obj
-    ((proEtaleBaseChange g).op.obj W) ↦ t.down.1 x) h
+    ((proEtaleBaseChange g).op.obj W) ↦ t.down.val x) h
   have hleft := hI U ((proEtaleBaseChange g).op.obj W)
     (((proEtaleSheafAdjunction g CommRingCat.{u + 1}).homEquiv _ _
       ((PurCompactSupport.completed l
         (Coefficient.{u} l (PadicAlgCl l) E)).pull g).hom).hom.app W s) x
   have hright := hI V W s ((pullback.fst W.unop.hom g).base x)
   have hp := N.pull_normalized g W ((a.map V).hom.app W s) x
-  have hc := @continuousChart_precomp (PadicAlgCl.integers l E.1)
+  have hc := @continuousChart_precomp (PadicAlgCl.integers l E.val)
     inferInstance inferInstance inferInstance inferInstance U V g W ((I V).hom.hom.app W s) x
   exact hleft.symm.trans (h'.symm.trans (hp.trans (hright.trans
-    (congrArg (fun z : PadicAlgCl.integers l E.1 ↦ (z : PadicAlgCl l)) hc).symm)))
+    (congrArg (fun z : PadicAlgCl.integers l E.val ↦ (z : PadicAlgCl l)) hc).symm)))
 
 /-- Completed integral coefficients have the normalized continuous integral chart: a ring
 isomorphism compatible with `a.map` and natural in pullback. -/
@@ -378,14 +378,14 @@ theorem exists_nativeScalarIntegralPresentation
       a.map T = C.integralMap l T) :
     ∃ I : ∀ T : Scheme.{u}, (adicLisseForget T).obj ((PurCompactSupport.completed l
         (Coefficient.{u} l (PadicAlgCl l) E)).ring T) ≅
-      InternalModuleOperations.ring (Profinite.padicIntegersRingObj l E.1) T,
+      InternalModuleOperations.ring (Profinite.padicIntegersRingObj l E.val) T,
       (∀ (T : Scheme.{u}) (W : T.ProEtᵒᵖ)
         (s : ((PurCompactSupport.completed l
           (Coefficient.{u} l (PadicAlgCl l) E)).ring T).obj.obj W) (x : W.unop.left),
-        letI := PadicAlgCl.normedFieldOfAlgebra l E.1
-        ((a.map T).hom.app W s).down.1 x =
-          (((chartComparison T (PadicAlgCl.integers l E.1)).hom.app W
-            ((I T).hom.hom.app W s)).down x : E.1)) ∧
+        letI := PadicAlgCl.normedFieldOfAlgebra l E.val
+        ((a.map T).hom.app W s).down.val x =
+          (((chartComparison T (PadicAlgCl.integers l E.val)).hom.app W
+            ((I T).hom.hom.app W s)).down x : E.val)) ∧
       (∀ {U V : Scheme.{u}} (g : U ⟶ V) (W : V.ProEtᵒᵖ)
         (s : ((PurCompactSupport.completed l
           (Coefficient.{u} l (PadicAlgCl l) E)).ring V).obj.obj W),
@@ -394,16 +394,16 @@ theorem exists_nativeScalarIntegralPresentation
             ((PurCompactSupport.completed l
               (Coefficient.{u} l (PadicAlgCl l) E)).pull g).hom).hom.app W s) =
           (InternalModuleOperations.coefficientMap
-            (Profinite.padicIntegersRingObj l E.1) g).hom.app W ((I V).hom.hom.app W s)) := by
+            (Profinite.padicIntegersRingObj l E.val) g).hom.app W ((I V).hom.hom.app W s)) := by
   choose C hC using fun T : Scheme.{u} ↦ coefficientPresentations_exists l T
   let I := fun T : Scheme.{u} ↦ integralPresentationIso l E T (C T E)
   have hI (T : Scheme.{u}) (W : T.ProEtᵒᵖ)
       (s : ((PurCompactSupport.completed l
         (Coefficient.{u} l (PadicAlgCl l) E)).ring T).obj.obj W) (x : W.unop.left) :
-      letI := PadicAlgCl.normedFieldOfAlgebra l E.1
-      ((a.map T).hom.app W s).down.1 x =
-        (((chartComparison T (PadicAlgCl.integers l E.1)).hom.app W
-          ((I T).hom.hom.app W s)).down x : E.1) := by
+      letI := PadicAlgCl.normedFieldOfAlgebra l E.val
+      ((a.map T).hom.app W s).down.val x =
+        (((chartComparison T (PadicAlgCl.integers l E.val)).hom.app W
+          ((I T).hom.hom.app W s)).down x : E.val) := by
     rw [ha T (C T E)]
     exact integralPresentationIso_value l E T (C T E) W s x
   exact ⟨I, hI, fun g W s ↦ integralPresentation_natural l E a I hI g W s⟩

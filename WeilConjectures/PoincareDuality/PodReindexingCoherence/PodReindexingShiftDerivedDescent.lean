@@ -148,6 +148,11 @@ theorem derived_shift_descent {X Y : Scheme.{u}} (g : X ⟶ Y) [IsIso g]
     have hr := rhs.naturality e.hom
     rw [hrep] at hl
     exact (cancel_mono _).mp (hl.symm.trans hr)
+  have hQ : (Localization.Construction.objEquiv W) P =
+      (podReindexingQ l E Y s).obj P := by
+    rw [Localization.Construction.objEquiv_apply]
+    rfl
+  rw [hQ]
   exact (component N).mp heq
 
 end WeilConjectures.PodReindexingCoherence

@@ -82,7 +82,7 @@ every `ℓ`-adic sheaf `M`: the open complement of `s` is empty
 (`AlgebraicGeometry.ProEtale.isIso_adicUpperStarLowerStarAdjunction_unit_app_of_isCompl`). -/
 theorem isIso_adicUpperStarLowerStarAdjunction_unit_app_of_surjective (M : AdicSheaf l L) :
     IsIso ((adicUpperStarLowerStarAdjunction l s).unit.app M) := by
-  have : IsEmpty (⊥ : L.Opens).toScheme := ⟨fun x ↦ x.2⟩
+  have : IsEmpty (⊥ : L.Opens).toScheme := ⟨fun x ↦ x.property⟩
   have : QuasiCompact (⊥ : L.Opens).ι := ⟨fun _ _ _ ↦ Set.subsingleton_of_subsingleton.isCompact⟩
   have hij : IsCompl (Set.range s.base) (Set.range (⊥ : L.Opens).ι.base) := by
     rw [Set.range_eq_univ.2 s.surjective, Scheme.Opens.range_ι]
@@ -251,8 +251,8 @@ theorem IsAdicLisseSheaf.of_adicUpperStar_of_surjective {Z Y : Scheme.{u}} (i : 
   let i' := (i ∣_ W) ≫ hW.isoSpec.hom
   have : Surjective (i ∣_ W) := by
     refine ⟨fun w ↦ ?_⟩
-    obtain ⟨z, hz⟩ := i.surjective w.1
-    exact ⟨⟨z, show i z ∈ W from hz ▸ w.2⟩, Subtype.ext (by simp [hz])⟩
+    obtain ⟨z, hz⟩ := i.surjective w.val
+    exact ⟨⟨z, show i z ∈ W from hz ▸ w.property⟩, Subtype.ext (by simp [hz])⟩
   have h₁ : IsAdicLisseSheaf ((i' ≫ hW.isoSpec.inv ≫ W.ι)^*ᵃ[l].obj G) :=
     hG.upperStar_of_comp (f := (i ⁻¹ᵁ W).ι) (by simp [i', morphismRestrict_ι])
   have h₂ := IsAdicLisseSheaf.upperStar_upperStar_of_comp rfl h₁
@@ -272,8 +272,8 @@ theorem IsAdicLisseSheaf.upperStar_opensι_of_subset_range' {X : Scheme.{u}} {F 
     IsAdicLisseSheaf ((W.ι)^*ᵃ[l].obj F) := by
   have hsurj : Surjective (f ∣_ W) := by
     refine ⟨fun y ↦ ?_⟩
-    obtain ⟨z, hz⟩ := hW y.2
-    exact ⟨⟨z, show f z ∈ W from hz ▸ y.2⟩, Subtype.ext (by simp [hz])⟩
+    obtain ⟨z, hz⟩ := hW y.property
+    exact ⟨⟨z, show f z ∈ W from hz ▸ y.property⟩, Subtype.ext (by simp [hz])⟩
   have : IsClosedImmersion (f ∣_ W) := by
     refine IsClosedImmersion.of_isPreimmersion _ ?_
     rw [Set.range_eq_univ.2 hsurj.surj]

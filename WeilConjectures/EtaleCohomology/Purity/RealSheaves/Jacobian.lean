@@ -112,7 +112,7 @@ structure JacobianTorsionDatum [Finite K] (p : C ⟶ Spec (.of K)) [IsCurve p] [
   equivTorsion_galois (n : ℕ) (σ : Gal(AlgebraicClosure K/K))
     (x : AddSubgroup.torsionBy (Additive (Scheme.specAlgebraicClosure K ⟶ J)) ((l : ℤ) ^ n)) :
     (equivTorsion n ⟨IsAbelianVariety.geometricPointsAddEquiv σ x,
-        AddSubgroup.apply_mem_torsionBy (IsAbelianVariety.geometricPointsAddEquiv σ) x.2⟩ :
+        AddSubgroup.apply_mem_torsionBy (IsAbelianVariety.geometricPointsAddEquiv σ) x.property⟩ :
           Additive p.geometricFiber.Pic) =
       Additive.ofMul (Scheme.Pic.map (p.geometricFiberGaloisMap σ.toAlgHom)
         (equivTorsion n x : Additive p.geometricFiber.Pic).toMul)
@@ -131,7 +131,7 @@ structure JacobianTorsionDatum [Finite K] (p : C ⟶ Spec (.of K)) [IsCurve p] [
   equivTorsion_zsmul (n : ℕ)
     (x : AddSubgroup.torsionBy (Additive (Scheme.specAlgebraicClosure K ⟶ J)) ((l : ℤ) ^ (n + 1))) :
     (equivTorsion n ⟨(l : ℤ) • (x : Additive (Scheme.specAlgebraicClosure K ⟶ J)),
-        AddSubgroup.zsmul_mem_torsionBy_pow x.2⟩ : Additive p.geometricFiber.Pic) =
+        AddSubgroup.zsmul_mem_torsionBy_pow x.property⟩ : Additive p.geometricFiber.Pic) =
       (l : ℤ) • (equivTorsion (n + 1) x : Additive p.geometricFiber.Pic)
 
 attribute [instance] JacobianTorsionDatum.grpObj JacobianTorsionDatum.isAbelianVariety
@@ -154,7 +154,7 @@ multiplication by `l`. -/
 theorem equivTorsion_symm_zsmul (d : JacobianTorsionDatum p l) (n : ℕ)
     (y : AddSubgroup.torsionBy (Additive p.geometricFiber.Pic) ((l : ℤ) ^ (n + 1))) :
     ((d.equivTorsion n).symm ⟨(l : ℤ) • (y : Additive p.geometricFiber.Pic),
-        AddSubgroup.zsmul_mem_torsionBy_pow y.2⟩ :
+        AddSubgroup.zsmul_mem_torsionBy_pow y.property⟩ :
           Additive (Scheme.specAlgebraicClosure K ⟶ d.J)) =
       (l : ℤ) • ((d.equivTorsion (n + 1)).symm y :
         Additive (Scheme.specAlgebraicClosure K ⟶ d.J)) := by
@@ -162,9 +162,9 @@ theorem equivTorsion_symm_zsmul (d : JacobianTorsionDatum p l) (n : ℕ)
   have h := d.equivTorsion_zsmul n x
   rw [show d.equivTorsion (n + 1) x = y from (d.equivTorsion (n + 1)).apply_symm_apply y] at h
   have h' : (⟨(l : ℤ) • (y : Additive p.geometricFiber.Pic),
-      AddSubgroup.zsmul_mem_torsionBy_pow y.2⟩ :
+      AddSubgroup.zsmul_mem_torsionBy_pow y.property⟩ :
         AddSubgroup.torsionBy (Additive p.geometricFiber.Pic) ((l : ℤ) ^ n)) =
-      d.equivTorsion n ⟨_, AddSubgroup.zsmul_mem_torsionBy_pow x.2⟩ :=
+      d.equivTorsion n ⟨_, AddSubgroup.zsmul_mem_torsionBy_pow x.property⟩ :=
     Subtype.ext h.symm
   rw [h', AddEquiv.symm_apply_apply]
 
@@ -183,9 +183,9 @@ theorem nonempty_tateModuleEquiv (d : JacobianTorsionDatum p l) :
     AddCommGroup.tateModule.pow_zsmul_coe t n
   refine ⟨
     { toFun t := ⟨fun n ↦ (d.equivTorsion n ⟨_, hM t n⟩ : N),
-        fun n ↦ (d.equivTorsion n _).2, fun n ↦ ?_⟩
+        fun n ↦ (d.equivTorsion n _).property, fun n ↦ ?_⟩
       invFun t := ⟨fun n ↦ ((d.equivTorsion n).symm ⟨_, hN t n⟩ : M),
-        fun n ↦ ((d.equivTorsion n).symm _).2, fun n ↦ ?_⟩
+        fun n ↦ ((d.equivTorsion n).symm _).property, fun n ↦ ?_⟩
       left_inv t := Subtype.ext <| funext fun n ↦ by simp
       right_inv t := Subtype.ext <| funext fun n ↦ by simp
       map_add' s t := Subtype.ext <| funext fun n ↦ by
@@ -243,20 +243,21 @@ theorem nonempty [SmoothOfRelativeDimension 1 p] : Nonempty (JacobianTorsionDatu
   let eT (n : ℕ) :
       AddSubgroup.torsionBy (Additive (Scheme.specAlgebraicClosure K ⟶ J₀)) ((l : ℤ) ^ n) ≃+
         AddSubgroup.torsionBy (Additive p.geometricFiber.Pic) ((l : ℤ) ^ n) :=
-    { toFun x := ⟨.ofMul (e.symm x.1.toMul : p.geometricFiber.Pic), by
+    { toFun x := ⟨.ofMul (e.symm x.val.toMul : p.geometricFiber.Pic), by
         change ((l : ℤ) ^ n) • (Additive.ofMul _ : Additive p.geometricFiber.Pic) = 0
         rw [hzsmul,
-          show ((l : ℤ) ^ n) • (x : Additive (Scheme.specAlgebraicClosure K ⟶ J₀)) = 0 from x.2]
+          show ((l : ℤ) ^ n) • (x : Additive (Scheme.specAlgebraicClosure K ⟶ J₀)) = 0 from
+              x.property]
         simp⟩
-      invFun y := ⟨.ofMul (e ⟨y.1.toMul, hdeg n y.1 y.2⟩), by
+      invFun y := ⟨.ofMul (e ⟨y.val.toMul, hdeg n y.val y.property⟩), by
         change ((l : ℤ) ^ n) •
           (Additive.ofMul _ : Additive (Scheme.specAlgebraicClosure K ⟶ J₀)) = 0
         rw [← ofMul_zpow, ← map_zpow]
-        have : (⟨y.1.toMul, hdeg n y.1 y.2⟩ :
+        have : (⟨y.val.toMul, hdeg n y.val y.property⟩ :
             picardZero (AlgebraicClosure K) p.geometricFiber) ^ ((l : ℤ) ^ n) = 1 :=
           Subtype.ext (by
             have h := congrArg Additive.toMul
-              (show ((l : ℤ) ^ n) • (y : Additive p.geometricFiber.Pic) = 0 from y.2)
+              (show ((l : ℤ) ^ n) • (y : Additive p.geometricFiber.Pic) = 0 from y.property)
             rw [toMul_zsmul, toMul_zero] at h
             simpa only [SubgroupClass.coe_zpow, OneMemClass.coe_one] using h)
         rw [this, map_one, ofMul_one]⟩
@@ -270,18 +271,18 @@ theorem nonempty [SmoothOfRelativeDimension 1 p] : Nonempty (JacobianTorsionDatu
       Scheme.Hom.geometricFiber_hom_ext p (by simpa using hγ₁) (by
         rw [Scheme.Hom.geometricFiberGaloisMap_comp_geometricFiberToAlgebraicClosure]
         exact hγ₂)
-    have hx : e (act (e.symm x.1.toMul)) = specAlgEquivOver σ ≫ e (e.symm x.1.toMul) :=
-      hact₂ (e.symm x.1.toMul)
+    have hx : e (act (e.symm x.val.toMul)) = specAlgEquivOver σ ≫ e (e.symm x.val.toMul) :=
+      hact₂ (e.symm x.val.toMul)
     rw [MulEquiv.apply_symm_apply, ← MulEquiv.eq_symm_apply] at hx
-    change Additive.ofMul (e.symm (Scheme.specAlgebraicClosureMap σ.toAlgHom ≫ x.1.toMul) :
+    change Additive.ofMul (e.symm (Scheme.specAlgebraicClosureMap σ.toAlgHom ≫ x.val.toMul) :
       p.geometricFiber.Pic) = _
-    rw [show Scheme.specAlgebraicClosureMap σ.toAlgHom ≫ x.1.toMul =
-      specAlgEquivOver σ ≫ x.1.toMul from rfl, ← hx, hact₁, hγ]
+    rw [show Scheme.specAlgebraicClosureMap σ.toAlgHom ≫ x.val.toMul =
+      specAlgEquivOver σ ≫ x.val.toMul from rfl, ← hx, hact₁, hγ]
     rfl
   · intro n x
     change Additive.ofMul (e.symm (Additive.toMul ((l : ℤ) •
         (x : Additive (Scheme.specAlgebraicClosure K ⟶ J₀)))) : p.geometricFiber.Pic) =
-      (l : ℤ) • Additive.ofMul (e.symm x.1.toMul : p.geometricFiber.Pic)
+      (l : ℤ) • Additive.ofMul (e.symm x.val.toMul : p.geometricFiber.Pic)
     rw [hzsmul]
 
 
@@ -345,7 +346,7 @@ theorem _root_.AlgebraicGeometry.Scheme.Hom.eq_zero_of_mem_tateModule_pic_of_for
     AddCommGroup.tateModule.pow_zsmul_coe t' n
   let s (n : ℕ) : M := (d.equivTorsion n).symm ⟨t n, hN n⟩
   have hs (n : ℕ) : s n ∈ AddSubgroup.torsionBy M ((l : ℤ) ^ n) :=
-    ((d.equivTorsion n).symm ⟨t n, hN n⟩).2
+    ((d.equivTorsion n).symm ⟨t n, hN n⟩).property
   have hsT : s ∈ AddCommGroup.tateModule l M := ⟨hs, fun n ↦ by
     have h := d.equivTorsion_symm_zsmul n ⟨t (n + 1), hN (n + 1)⟩
     rw [show (⟨(l : ℤ) • t (n + 1), AddSubgroup.zsmul_mem_torsionBy_pow (hN (n + 1))⟩ :
@@ -454,17 +455,17 @@ theorem _root_.AddSubgroup.exists_addEquiv_torsionBy_of_injective {M N : Type*}
     (hn : ∀ y ∈ AddSubgroup.torsionBy N n, y ∈ f.range) :
     ∃ e : AddSubgroup.torsionBy M n ≃+ AddSubgroup.torsionBy N n, ∀ x, (e x : N) = f x := by
   let g : AddSubgroup.torsionBy M n →+ AddSubgroup.torsionBy N n :=
-    { toFun x := ⟨f x.1, AddSubgroup.apply_mem_torsionBy f x.2⟩
+    { toFun x := ⟨f x.val, AddSubgroup.apply_mem_torsionBy f x.property⟩
       map_zero' := Subtype.ext (map_zero f)
-      map_add' x y := Subtype.ext (map_add f x.1 y.1) }
+      map_add' x y := Subtype.ext (map_add f x.val y.val) }
   refine ⟨AddEquiv.ofBijective g ⟨fun x y h ↦ Subtype.ext (hf (congrArg Subtype.val h)),
     fun y ↦ ?_⟩, fun x ↦ rfl⟩
-  obtain ⟨x, hx⟩ := hn y y.2
+  obtain ⟨x, hx⟩ := hn y y.property
   refine ⟨⟨x, ?_⟩, Subtype.ext hx⟩
   change n • x = 0
   apply hf
   rw [map_zsmul, hx, map_zero]
-  exact y.2
+  exact y.property
 
 variable (K) in
 /-- The canonical semilinear Galois action on the geometric Jacobian. Let `C₀` be a smooth proper
@@ -554,11 +555,12 @@ theorem exists_jacobian_galoisAction (p : C ⟶ Spec (.of K)) [SmoothOfRelativeD
       ∀ n : ℕ, n ≠ 0 → ∃ eₙ : AddSubgroup.torsionBy
           (Additive (Scheme.specAlgebraicClosure K ⟶ J₀)) (n : ℤ) ≃+
             AddSubgroup.torsionBy (Additive p.geometricFiber.Pic) (n : ℤ),
-        (∀ x, (eₙ x : Additive p.geometricFiber.Pic) = Additive.ofMul (φ x.1.toMul)) ∧
+        (∀ x, (eₙ x : Additive p.geometricFiber.Pic) = Additive.ofMul (φ x.val.toMul)) ∧
         ∀ (σ : Gal(AlgebraicClosure K/K))
           (x : AddSubgroup.torsionBy (Additive (Scheme.specAlgebraicClosure K ⟶ J₀)) (n : ℤ)),
           (eₙ ⟨IsAbelianVariety.geometricPointsAddEquiv σ x,
-              AddSubgroup.apply_mem_torsionBy (IsAbelianVariety.geometricPointsAddEquiv σ) x.2⟩ :
+              AddSubgroup.apply_mem_torsionBy (IsAbelianVariety.geometricPointsAddEquiv σ)
+                  x.property⟩ :
             Additive p.geometricFiber.Pic) =
             Additive.ofMul (Scheme.Pic.map (p.geometricFiberGaloisMap σ.toAlgHom)
               (eₙ x : Additive p.geometricFiber.Pic).toMul) := by
@@ -631,7 +633,7 @@ theorem exists_jacobian_galoisAction (p : C ⟶ Spec (.of K)) [SmoothOfRelativeD
         exact ⟨Additive.ofMul x, congrArg Additive.ofMul hx⟩
     refine ⟨eₙ, heₙ, fun σ x ↦ ?_⟩
     rw [heₙ, heₙ]
-    exact congrArg Additive.ofMul (hφσ σ x.1.toMul)
+    exact congrArg Additive.ofMul (hφσ σ x.val.toMul)
 
 namespace JacobianTorsionDatum
 
@@ -656,7 +658,7 @@ theorem exists_equivTorsion_eq_restrict [SmoothOfRelativeDimension 1 p] :
       Function.Injective φ ∧
       ∀ (n : ℕ) (x : AddSubgroup.torsionBy (Additive (Scheme.specAlgebraicClosure K ⟶ d.J))
           ((l : ℤ) ^ n)),
-        (d.equivTorsion n x : Additive p.geometricFiber.Pic) = Additive.ofMul (φ x.1.toMul) := by
+        (d.equivTorsion n x : Additive p.geometricFiber.Pic) = Additive.ofMul (φ x.val.toMul) := by
   have : GeometricallyConnected p := .of_geometricallyIrreducible p
   obtain ⟨J₀, _, hJ, r, -, φ, -, hφr, hinj, htors, -, -, -, hφσ, -⟩ :=
     exists_jacobian_galoisAction K p
@@ -670,7 +672,7 @@ theorem exists_equivTorsion_eq_restrict [SmoothOfRelativeDimension 1 p] :
   refine ⟨@JacobianTorsionDatum.mk _ _ _ _ p _ _ _ _ l _ J₀ _ hJ r eT (fun n σ x ↦ ?_)
     (fun n x ↦ ?_), φ, hφr, hinj, heT⟩
   · rw [heT, heT]
-    exact congrArg Additive.ofMul (hφσ σ x.1.toMul)
+    exact congrArg Additive.ofMul (hφσ σ x.val.toMul)
   · rw [heT, heT]
     exact map_zsmul φ.toAdditive _ _
 

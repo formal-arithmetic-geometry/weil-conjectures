@@ -77,7 +77,7 @@ structure StrictLocalNeighbourhoodGeometry {X S : Scheme.{v}} (f : X ⟶ S)
       (Scheme.strictHenselizationAffineCone s).π.app (op (op i)) ≫
         Spec.map (Scheme.ΓSpecIso
           ((equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj
-            i).1.left.unop).inv
+            i).obj.left.unop).inv
   over : ∀ i, legs.app i ≫ (strictLocalNeighbourhoodProjection f s).app i =
     pullback.fst f (Scheme.strictLocalizationToBase s)
 

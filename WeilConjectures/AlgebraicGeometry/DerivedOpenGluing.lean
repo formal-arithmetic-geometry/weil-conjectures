@@ -47,10 +47,7 @@ private theorem compatible_composites
   simpa only [Category.assoc] using
     congrArg (fun t => t ≫ SV.map b ≫ eV.hom.app E) ht
 
-set_option backward.isDefEq.respectTransparency false in
-set_option synthInstance.maxSize 2048 in
 -- Additivity of the three-fold composite restriction functors exceeds the default size.
-set_option maxHeartbeats 500000 in
 -- Elaborating the restriction functors and their comparison isomorphisms needs this budget.
 /-- Derived complexes and compatible morphisms glue across a two-open cover of a scheme.
 The derived categories are `schemeDerivedCategory` of `X`, `U.toScheme`, `V.toScheme` and
@@ -82,22 +79,18 @@ theorem derived_open_gluing
             (Scheme.Modules.overEquiv (U ⊓ V))).mapDerivedCategory.obj B) :
     ∃ (F : schemeDerivedCategory X)
       (iU : (SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace) U ⋙
-          Equivalence.functor
-            (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U))
+          Equivalence.functor (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U))
             (D := SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace))
             (Scheme.Modules.overEquiv U)).mapDerivedCategory.obj F ≅ A)
       (iV : (SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace) V ⋙
-          Equivalence.functor
-            (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over V))
+          Equivalence.functor (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over V))
             (D := SheafOfModules.{u} (moduleRings V.toScheme.toRingedSpace))
             (Scheme.Modules.overEquiv V)).mapDerivedCategory.obj F ≅ B),
       ((Functor.mapDerivedCategoryCompIso
           (SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace) U ⋙
-          Equivalence.functor
-            (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U))
+          Equivalence.functor (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U))
             (D := SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace))
-            (Scheme.Modules.overEquiv U))
-          (Equivalence.inverse
+            (Scheme.Modules.overEquiv U)) (Equivalence.inverse
             (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U))
             (D := SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace))
             (Scheme.Modules.overEquiv U) ⋙
@@ -106,15 +99,13 @@ theorem derived_open_gluing
             (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over (U ⊓ V)))
             (D := SheafOfModules.{u} (moduleRings (U ⊓ V).toScheme.toRingedSpace))
             (Scheme.Modules.overEquiv (U ⊓ V)))) ≪≫
-        Functor.mapDerivedCategoryNatIso
-          (Functor.associator _ _ _ ≪≫
+        Functor.mapDerivedCategoryNatIso (Functor.associator _ _ _ ≪≫
           Functor.isoWhiskerLeft
             (SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace) U)
             ((Functor.associator _ _ _).symm ≪≫
               Functor.isoWhiskerRight (Scheme.Modules.overEquiv U).unitIso.symm _ ≪≫
                 Functor.leftUnitor _) ≪≫
-          (Functor.associator _ _ _).symm ≪≫
-          Functor.isoWhiskerRight
+          (Functor.associator _ _ _).symm ≪≫ Functor.isoWhiskerRight
             (SheafOfModules.overFunctorMap.{u} (moduleRings X.toRingedSpace) (homOfLE inf_le_left))
             (Equivalence.functor
               (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over (U ⊓ V)))
@@ -131,11 +122,9 @@ theorem derived_open_gluing
             (Scheme.Modules.overEquiv (U ⊓ V))).mapDerivedCategory.map iU.hom ≫ c.hom =
       ((Functor.mapDerivedCategoryCompIso
           (SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace) V ⋙
-          Equivalence.functor
-            (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over V))
+          Equivalence.functor (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over V))
             (D := SheafOfModules.{u} (moduleRings V.toScheme.toRingedSpace))
-            (Scheme.Modules.overEquiv V))
-          (Equivalence.inverse
+            (Scheme.Modules.overEquiv V)) (Equivalence.inverse
             (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over V))
             (D := SheafOfModules.{u} (moduleRings V.toScheme.toRingedSpace))
             (Scheme.Modules.overEquiv V) ⋙
@@ -144,15 +133,13 @@ theorem derived_open_gluing
             (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over (U ⊓ V)))
             (D := SheafOfModules.{u} (moduleRings (U ⊓ V).toScheme.toRingedSpace))
             (Scheme.Modules.overEquiv (U ⊓ V)))) ≪≫
-        Functor.mapDerivedCategoryNatIso
-          (Functor.associator _ _ _ ≪≫
+        Functor.mapDerivedCategoryNatIso (Functor.associator _ _ _ ≪≫
           Functor.isoWhiskerLeft
             (SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace) V)
             ((Functor.associator _ _ _).symm ≪≫
               Functor.isoWhiskerRight (Scheme.Modules.overEquiv V).unitIso.symm _ ≪≫
                 Functor.leftUnitor _) ≪≫
-          (Functor.associator _ _ _).symm ≪≫
-          Functor.isoWhiskerRight
+          (Functor.associator _ _ _).symm ≪≫ Functor.isoWhiskerRight
             (SheafOfModules.overFunctorMap.{u} (moduleRings X.toRingedSpace) (homOfLE inf_le_right))
             (Equivalence.functor
               (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over (U ⊓ V)))
@@ -169,13 +156,11 @@ theorem derived_open_gluing
             (Scheme.Modules.overEquiv (U ⊓ V))).mapDerivedCategory.map iV.hom ∧
       ∀ (E : schemeDerivedCategory X)
         (a : A ⟶ (SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace) U ⋙
-          Equivalence.functor
-            (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U))
+          Equivalence.functor (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U))
             (D := SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace))
             (Scheme.Modules.overEquiv U)).mapDerivedCategory.obj E)
         (b : B ⟶ (SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace) V ⋙
-          Equivalence.functor
-            (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over V))
+          Equivalence.functor (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over V))
             (D := SheafOfModules.{u} (moduleRings V.toScheme.toRingedSpace))
             (Scheme.Modules.overEquiv V)).mapDerivedCategory.obj E),
         (Equivalence.inverse
@@ -189,11 +174,9 @@ theorem derived_open_gluing
             (Scheme.Modules.overEquiv (U ⊓ V))).mapDerivedCategory.map a ≫
           ((Functor.mapDerivedCategoryCompIso
           (SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace) U ⋙
-          Equivalence.functor
-            (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U))
+          Equivalence.functor (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U))
             (D := SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace))
-            (Scheme.Modules.overEquiv U))
-          (Equivalence.inverse
+            (Scheme.Modules.overEquiv U)) (Equivalence.inverse
             (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U))
             (D := SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace))
             (Scheme.Modules.overEquiv U) ⋙
@@ -202,15 +185,13 @@ theorem derived_open_gluing
             (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over (U ⊓ V)))
             (D := SheafOfModules.{u} (moduleRings (U ⊓ V).toScheme.toRingedSpace))
             (Scheme.Modules.overEquiv (U ⊓ V)))) ≪≫
-        Functor.mapDerivedCategoryNatIso
-          (Functor.associator _ _ _ ≪≫
+        Functor.mapDerivedCategoryNatIso (Functor.associator _ _ _ ≪≫
           Functor.isoWhiskerLeft
             (SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace) U)
             ((Functor.associator _ _ _).symm ≪≫
               Functor.isoWhiskerRight (Scheme.Modules.overEquiv U).unitIso.symm _ ≪≫
                 Functor.leftUnitor _) ≪≫
-          (Functor.associator _ _ _).symm ≪≫
-          Functor.isoWhiskerRight
+          (Functor.associator _ _ _).symm ≪≫ Functor.isoWhiskerRight
             (SheafOfModules.overFunctorMap.{u} (moduleRings X.toRingedSpace) (homOfLE inf_le_left))
             (Equivalence.functor
               (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over (U ⊓ V)))
@@ -227,11 +208,9 @@ theorem derived_open_gluing
             (Scheme.Modules.overEquiv (U ⊓ V))).mapDerivedCategory.map b ≫
           ((Functor.mapDerivedCategoryCompIso
           (SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace) V ⋙
-          Equivalence.functor
-            (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over V))
+          Equivalence.functor (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over V))
             (D := SheafOfModules.{u} (moduleRings V.toScheme.toRingedSpace))
-            (Scheme.Modules.overEquiv V))
-          (Equivalence.inverse
+            (Scheme.Modules.overEquiv V)) (Equivalence.inverse
             (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over V))
             (D := SheafOfModules.{u} (moduleRings V.toScheme.toRingedSpace))
             (Scheme.Modules.overEquiv V) ⋙
@@ -240,15 +219,13 @@ theorem derived_open_gluing
             (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over (U ⊓ V)))
             (D := SheafOfModules.{u} (moduleRings (U ⊓ V).toScheme.toRingedSpace))
             (Scheme.Modules.overEquiv (U ⊓ V)))) ≪≫
-        Functor.mapDerivedCategoryNatIso
-          (Functor.associator _ _ _ ≪≫
+        Functor.mapDerivedCategoryNatIso (Functor.associator _ _ _ ≪≫
           Functor.isoWhiskerLeft
             (SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace) V)
             ((Functor.associator _ _ _).symm ≪≫
               Functor.isoWhiskerRight (Scheme.Modules.overEquiv V).unitIso.symm _ ≪≫
                 Functor.leftUnitor _) ≪≫
-          (Functor.associator _ _ _).symm ≪≫
-          Functor.isoWhiskerRight
+          (Functor.associator _ _ _).symm ≪≫ Functor.isoWhiskerRight
             (SheafOfModules.overFunctorMap.{u} (moduleRings X.toRingedSpace) (homOfLE inf_le_right))
             (Equivalence.functor
               (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over (U ⊓ V)))
@@ -256,16 +233,13 @@ theorem derived_open_gluing
               (Scheme.Modules.overEquiv (U ⊓ V))))).hom.app E →
         ∃ (f : F ⟶ E),
           (SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace) U ⋙
-          Equivalence.functor
-            (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U))
+          Equivalence.functor (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U))
             (D := SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace))
             (Scheme.Modules.overEquiv U)).mapDerivedCategory.map f = iU.hom ≫ a ∧
           (SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace) V ⋙
-          Equivalence.functor
-            (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over V))
+          Equivalence.functor (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over V))
             (D := SheafOfModules.{u} (moduleRings V.toScheme.toRingedSpace))
             (Scheme.Modules.overEquiv V)).mapDerivedCategory.map f = iV.hom ≫ b := by
-  set_option backward.isDefEq.respectTransparency true in
   have h := derived_open_gluing_objects.{u, w} X U V hcover A B c
   obtain ⟨F, iU, iV, ht⟩ := h
   refine ⟨F, iU, iV, ht, ?_⟩

@@ -58,20 +58,20 @@ private theorem familyMap_preservesFiniteLimits
   have hp (X Y Z : FormalCoproduct.{u + 1} D) (f : X ⟶ Z) (g : Y ⟶ Z) :
       PreservesLimit (cospan f g) (familyMap G) := by
     let pb (i : Function.Pullback f.f g.f) :=
-      pullback.cone (f.φ i.1.1 ≫ eqToHom (by rw [i.2])) (g.φ i.1.2)
+      pullback.cone (f.φ i.val.1 ≫ eqToHom (by rw [i.property])) (g.φ i.val.2)
     apply preservesLimit_of_preserves_limit_cone
       (FormalCoproduct.isLimitPullbackCone f g pb (fun _ ↦ pullback.isLimit _ _))
     let pb' (i : Function.Pullback f.f g.f) :
         PullbackCone
-          (G.map (f.φ i.1.1) ≫ eqToHom (by rw [i.2]))
-          (G.map (g.φ i.1.2)) :=
+          (G.map (f.φ i.val.1) ≫ eqToHom (by rw [i.property]))
+          (G.map (g.φ i.val.2)) :=
       PullbackCone.mk (G.map (pb i).fst) (G.map (pb i).snd) (by
         simpa only [Functor.map_comp, eqToHom_map] using congrArg G.map (pb i).condition)
     have hpb' (i : Function.Pullback f.f g.f) : IsLimit (pb' i) := by
       have hpG := (IsPullback.of_isLimit (pullback.isLimit
-        (f.φ i.1.1 ≫ eqToHom (by rw [i.2])) (g.φ i.1.2))).map G
+        (f.φ i.val.1 ≫ eqToHom (by rw [i.property])) (g.φ i.val.2))).map G
       have h' : IsPullback (G.map (pb i).fst) (G.map (pb i).snd)
-          (G.map (f.φ i.1.1) ≫ eqToHom (by rw [i.2])) (G.map (g.φ i.1.2)) := by
+          (G.map (f.φ i.val.1) ≫ eqToHom (by rw [i.property])) (G.map (g.φ i.val.2)) := by
         simpa only [Functor.map_comp, eqToHom_map] using hpG
       exact h'.isLimit
     exact (PullbackCone.isLimitMapConeEquiv
@@ -96,10 +96,11 @@ private noncomputable abbrev sheafRealization
   by
     let : HasSheafify J (Type (u + 1)) :=
       inferInstanceAs (HasSheafify J (Type (max (u + 1) u)))
-    let : HasCoproducts.{u + 1} (Sheaf J (Type (u + 1))) := fun I ↦
+    let hS : HasCoproducts.{u + 1} (Sheaf J (Type (u + 1))) := .mk fun I ↦
       Sheaf.instHasColimitsOfShape
-    let : HasCoproducts.{u + 1} (Over (J.uliftYoneda.{u + 1}.obj T)) :=
-      fun I ↦ CategoryTheory.Over.instHasColimitsOfShape
+    let : HasCoproducts.{u + 1} (Over (J.uliftYoneda.{u + 1}.obj T)) := .mk fun I ↦
+      have := hS.hasColimitsOfShape_discrete I
+      CategoryTheory.Over.instHasColimitsOfShape
     exact (FormalCoproduct.eval _ _).obj (Over.post J.uliftYoneda.{u + 1})
 
 private noncomputable def restrictedFamilyYoneda (C : Type (u + 1)) [Category.{u} C] :
@@ -275,10 +276,11 @@ private theorem sheafRealization_preservesFiniteLimits {C : Type (u + 1)} [Categ
     PreservesFiniteLimits (sheafRealization J T) := by
   let : HasSheafify J (Type (u + 1)) :=
     inferInstanceAs (HasSheafify J (Type (max (u + 1) u)))
-  let : HasCoproducts.{u + 1} (Sheaf J (Type (u + 1))) := fun I ↦
+  let hS : HasCoproducts.{u + 1} (Sheaf J (Type (u + 1))) := .mk fun I ↦
     Sheaf.instHasColimitsOfShape
-  let : HasCoproducts.{u + 1} (Over (J.uliftYoneda.{u + 1}.obj T)) :=
-    fun I ↦ CategoryTheory.Over.instHasColimitsOfShape
+  let : HasCoproducts.{u + 1} (Over (J.uliftYoneda.{u + 1}.obj T)) := .mk fun I ↦
+    have := hS.hasColimitsOfShape_discrete I
+    CategoryTheory.Over.instHasColimitsOfShape
   let H := FormalCoproduct.uliftYoneda.{u + 1} (C := C)
   let S := presheafToSheaf J (Type (u + 1))
   have : PreservesLimits H := familyYoneda_preservesLimits C
@@ -341,10 +343,15 @@ private theorem sheafRealization_map_epi {C : Type (u + 1)} [Category.{u} C]
         (fun i ↦ (f.φ i.val ≫ eqToHom (congrArg Y.obj i.property)).left) ∈
           J (Y.obj j).left) :
     Epi ((sheafRealization J.toGrothendieck T).map f) := by
-  let : HasCoproducts.{u + 1} (Sheaf J.toGrothendieck (Type (u + 1))) := fun I ↦
+  let hS : HasCoproducts.{u + 1} (Sheaf J.toGrothendieck (Type (u + 1))) := .mk fun I ↦
     Sheaf.instHasColimitsOfShape
-  let : HasCoproducts.{u + 1} (Over (J.toGrothendieck.uliftYoneda.{u + 1}.obj T)) :=
-    fun I ↦ CategoryTheory.Over.instHasColimitsOfShape
+  let hO : HasCoproducts.{u + 1} (Over (J.toGrothendieck.uliftYoneda.{u + 1}.obj T)) :=
+    .mk fun I ↦
+      have := hS.hasColimitsOfShape_discrete I
+      CategoryTheory.Over.instHasColimitsOfShape
+  have (I : Type (u + 1)) (f : I → Over (J.toGrothendieck.uliftYoneda.{u + 1}.obj T)) :
+      HasCoproduct f :=
+    (hO.hasColimitsOfShape_discrete I).has_colimit _
   constructor
   intro Z g h hgh
   apply Sigma.hom_ext
@@ -449,6 +456,57 @@ private theorem yoneda_epi_of_ulift
   change H.map (J.yoneda.map f) ≫ H.map g = H.map (J.yoneda.map f) ≫ H.map k
   rw [← H.map_comp, ← H.map_comp, hfg]
 
+private instance (n : ℕ) : Fintype (SimplicialObject.matchingBoundaryShape n).L :=
+  inferInstanceAs (Fintype (Fin (n + 3)))
+
+private instance (n : ℕ) : Fintype (SimplicialObject.matchingBoundaryShape n).R :=
+  inferInstanceAs (Fintype {p : Fin (n + 3) × Fin (n + 3) // p.1 < p.2})
+
+private instance (n : ℕ) : DecidableEq (SimplicialObject.matchingBoundaryShape n).L :=
+  inferInstanceAs (DecidableEq (Fin (n + 3)))
+
+private instance (n : ℕ) : DecidableEq (SimplicialObject.matchingBoundaryShape n).R :=
+  inferInstanceAs (DecidableEq {p : Fin (n + 3) × Fin (n + 3) // p.1 < p.2})
+
+/-- The face maps of a simplicial object satisfy the matching-boundary relations. -/
+private theorem matchingBoundary_δ_condition {C : Type*} [Category* C]
+    (U : SimplicialObject C) (n : ℕ) :
+    ∀ p : (SimplicialObject.matchingBoundaryShape n).R,
+      U.δ p.val.1 ≫ (SimplicialObject.matchingBoundaryIndex U n).fst p =
+        U.δ p.val.2 ≫ (SimplicialObject.matchingBoundaryIndex U n).snd p := by
+  rintro ⟨⟨a, b⟩, h⟩
+  dsimp [SimplicialObject.matchingBoundaryIndex]
+  have hb : b = (b.pred (Fin.ne_zero_of_lt h)).succ := (Fin.succ_pred _ _).symm
+  have H : a.castLT (Nat.lt_of_lt_of_le h (Nat.le_of_lt_succ b.isLt)) ≤
+      b.pred (Fin.ne_zero_of_lt h) := by
+    rw [Fin.le_iff_val_le_val]
+    have h' : a.val < b.val := h
+    simp only [Fin.val_castLT, Fin.val_pred]
+    omega
+  have hface := (SimplicialObject.δ_comp_δ U H).symm
+  rw [← hb] at hface
+  exact hface
+
+/-- In degree `0` the proper-face matching object of a simplicial object over `T` is the
+terminal object `𝟙 T`. -/
+private theorem exists_properFace_zero_cone {C : Type*} [Category* C] {T : C}
+    (U : SimplicialObject (Over T)) :
+    ∃ (c : Cone (U.properFaceDiagram 0)) (_ : IsLimit c) (κ : U _⦋0⦌ ⟶ c.pt),
+      (∀ a : SimplicialObject.ProperFaceCategory 0,
+        κ ≫ c.π.app (op a) = U.map a.obj.hom.op) ∧
+      ∀ {D : Type*} [Category* D] (Y : C ⥤ D),
+        Epi (Y.map κ.left) → Epi (Y.map (U _⦋0⦌).hom) := by
+  let c : Cone (U.properFaceDiagram 0) :=
+    ⟨Over.mk (𝟙 T),
+      { app := fun a ↦ (Nat.not_lt_zero _ a.unop.property.1).elim
+        naturality := fun a b f ↦ (Nat.not_lt_zero _ a.unop.property.1).elim }⟩
+  have hc : IsLimit c :=
+    { lift := fun s ↦ Over.mkIdTerminal.from s.pt
+      fac := fun s j ↦ (Nat.not_lt_zero _ j.unop.property.1).elim
+      uniq := fun s m hm ↦ Over.mkIdTerminal.hom_ext _ _ }
+  exact ⟨c, hc, Over.mkIdTerminal.from _, fun a ↦ (Nat.not_lt_zero _ a.property.1).elim,
+    fun Y h ↦ by rwa [Over.mkIdTerminal_from_left] at h⟩
+
 /-- Finite-basis geometry produces affine terms, component evaluation comparisons, and
 epimorphic matching arrows (Stacks, Tags 09A1, 0DAV, 0DB1 and 0DB2). -/
 theorem exists_affine_hypercover_geometry
@@ -512,10 +570,13 @@ theorem exists_affine_hypercover_geometry
   have : PreservesFiniteLimits (Over.post Y (X := W)) := inferInstance
   let : HasPushouts (Sheaf (topology X) (Type (u + 1))) :=
     Sheaf.instHasColimitsOfShape
-  let : HasCoproducts.{u + 1} (Sheaf (topology X) (Type (u + 1))) := fun I ↦
+  let hS : HasCoproducts.{u + 1} (Sheaf (topology X) (Type (u + 1))) := .mk fun I ↦
     Sheaf.instHasColimitsOfShape
-  let : HasCoproducts.{u + 1} (Over (Y.obj W)) :=
-    fun I ↦ CategoryTheory.Over.instHasColimitsOfShape
+  let hO : HasCoproducts.{u + 1} (Over (Y.obj W)) := .mk fun I ↦
+    have := hS.hasColimitsOfShape_discrete I
+    CategoryTheory.Over.instHasColimitsOfShape
+  have (I : Type (u + 1)) (f : I → Over (Y.obj W)) : HasCoproduct f :=
+    (hO.hasColimitsOfShape_discrete I).has_colimit _
   let R := GeometryRealization.sheafRealization (topology X) W
   have : PreservesFiniteLimits R :=
     GeometryRealization.sheafRealization_preservesFiniteLimits (topology X) W
@@ -600,25 +661,12 @@ theorem exists_affine_hypercover_geometry
   · intro n
     exact ⟨(K _⦋n⦌).I, fun i ↦ ((K _⦋n⦌).obj i).left.obj,
       ι n, hprod n, fun i ↦ (hbasis n i).2⟩
-  · let c : Cone (U.properFaceDiagram 0) :=
-      ⟨Over.mk (𝟙 W),
-        { app := fun a ↦ (Nat.not_lt_zero _ a.unop.property.1).elim
-          naturality := fun a b f ↦ (Nat.not_lt_zero _ a.unop.property.1).elim }⟩
-    have hc : IsLimit c :=
-      { lift := fun s ↦ Over.mkIdTerminal.from s.pt
-        fac := fun s j ↦ (Nat.not_lt_zero _ j.unop.property.1).elim
-        uniq := fun s m hm ↦ Over.mkIdTerminal.hom_ext _ _ }
-    let κ : U _⦋0⦌ ⟶ c.pt := Over.mkIdTerminal.from _
-    have hκ : ∀ a : SimplicialObject.ProperFaceCategory 0,
-        κ ≫ c.π.app (op a) = U.map a.obj.hom.op :=
-      fun a ↦ (Nat.not_lt_zero _ a.property.1).elim
+  · obtain ⟨c, hc, κ, hκ, hκl⟩ := exists_properFace_zero_cone U
     let := hFepi 0
     let := matching_epi_of_properFace K F U (Over.post Y) eb 0
       (M 0) (hlim 0).some (μ 0) (hproj 0) c hc κ hκ
     have h := Over.epi_left_of_epi ((Over.post Y).map κ)
-    have h' : Epi (Y.map κ.left) := h
-    rw [show κ.left = (U _⦋0⦌).hom from Over.mkIdTerminal_from_left _] at h'
-    exact yoneda_epi_of_ulift (topology X) _ h'
+    exact yoneda_epi_of_ulift (topology X) _ (hκl Y h)
   · let c : Fan (fun _ : Fin 2 ↦ U _⦋0⦌) :=
       limit.cone (Discrete.functor (fun _ : Fin 2 ↦ U _⦋0⦌))
     have hc : Nonempty (IsLimit c) := ⟨limit.isLimit _⟩
@@ -634,32 +682,10 @@ theorem exists_affine_hypercover_geometry
     exact ⟨c, hc, κ, hκ,
       yoneda_epi_of_ulift (topology X) κ.left h⟩
   · intro n
-    let : Fintype (SimplicialObject.matchingBoundaryShape n).L :=
-      inferInstanceAs (Fintype (Fin (n + 3)))
-    let : Fintype (SimplicialObject.matchingBoundaryShape n).R :=
-      inferInstanceAs (Fintype {p : Fin (n + 3) × Fin (n + 3) // p.1 < p.2})
-    let : DecidableEq (SimplicialObject.matchingBoundaryShape n).L :=
-      inferInstanceAs (DecidableEq (Fin (n + 3)))
-    let : DecidableEq (SimplicialObject.matchingBoundaryShape n).R :=
-      inferInstanceAs (DecidableEq {p : Fin (n + 3) × Fin (n + 3) // p.1 < p.2})
     let c : Multifork (SimplicialObject.matchingBoundaryIndex U n) :=
       Multiequalizer.multifork _
     have hc : Nonempty (IsLimit c) := ⟨limit.isLimit _⟩
-    have hδ : ∀ p : (SimplicialObject.matchingBoundaryShape n).R,
-        U.δ p.val.1 ≫ (SimplicialObject.matchingBoundaryIndex U n).fst p =
-          U.δ p.val.2 ≫ (SimplicialObject.matchingBoundaryIndex U n).snd p := by
-      rintro ⟨⟨a, b⟩, h⟩
-      dsimp [SimplicialObject.matchingBoundaryIndex]
-      have hb : b = (b.pred (Fin.ne_zero_of_lt h)).succ := (Fin.succ_pred _ _).symm
-      have H : a.castLT (Nat.lt_of_lt_of_le h (Nat.le_of_lt_succ b.isLt)) ≤
-          b.pred (Fin.ne_zero_of_lt h) := by
-        rw [Fin.le_iff_val_le_val]
-        have h' : a.val < b.val := h
-        simp only [Fin.val_castLT, Fin.val_pred]
-        omega
-      have hface := (SimplicialObject.δ_comp_δ U H).symm
-      rw [← hb] at hface
-      exact hface
+    have hδ := matchingBoundary_δ_condition U n
     let κ : U _⦋n + 2⦌ ⟶ c.pt :=
       Multifork.IsLimit.lift hc.some (fun i ↦ U.δ i) hδ
     have hκ : ∀ i : Fin (n + 3),

@@ -197,7 +197,7 @@ theorem exists_isEllAdicQuotient (hℓ : (ℓ : ResidueField R) ≠ 0) :
         exact S.α_zero_ne_zero hγΩ.symm
       rw [hi, div_div_cancel₀ hγ0]
     rw [this]
-    exact E.div_mem γ.2 (pow_mem hζE i)
+    exact E.div_mem γ.property (pow_mem hζE i)
   set M := (S.charZMod b).ker
   have hKM : K ≤ M := by
     intro σ hσ
@@ -269,7 +269,7 @@ omit [IsSepClosed (ResidueField R)] [IsDomain R] [IsDiscreteValuationRing R]
 /-- `H⁰(Gal(Ω/F), M)` is finite for finite `M`. -/
 theorem finite_H_zero_galois (M : DiscreteModule.{w} Gal(Ω/F)) [Finite M.obj.V] :
     Finite (DiscreteModule.H Gal(Ω/F) M 0) :=
-  Finite.of_injective (fun x ↦ (DiscreteModule.H_zero_addEquiv M x).1)
+  Finite.of_injective (fun x ↦ (DiscreteModule.H_zero_addEquiv M x).val)
     (Subtype.val_injective.comp (DiscreteModule.H_zero_addEquiv M).injective)
 
 variable (R) in

@@ -55,13 +55,13 @@ theorem exists_isInvertible_tensorPullback_iso_of_isClosedImmersion
     NatIso.ofComponents (fun U ↦ by
       let : Unique (U.unop ⟶ (⊤ : Opens X)) :=
         ⟨⟨homOfLE le_top⟩, fun _ ↦ Subsingleton.elim _ _⟩
-      exact ((FreeAbelianGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso)
+      exact ((FreeAddCommGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso)
       (by
         intro U V g
         apply AddCommGrpCat.hom_ext
-        apply FreeAbelianGroup.lift_ext
+        apply FreeAddCommGroup.lift_ext
         intro a
-        simp [FreeAbelianGroup.uniqueEquiv])
+        simp [FreeAddCommGroup.uniqueEquiv])
   let eS := (presheafToSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}).mapIso e
   let eH : Sheaf.H (Limits.kernel f) 2 ≃+ Sheaf.H' (Limits.kernel f) 2 ⊤ :=
     CategoryTheory.Abelian.Ext.precompAddEquiv eS (Limits.kernel f) 2

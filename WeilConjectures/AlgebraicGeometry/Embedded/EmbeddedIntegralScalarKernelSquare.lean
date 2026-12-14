@@ -224,10 +224,10 @@ private theorem scalarSquare {A : Type u} {B : Type} [CommRing A] [CommRing B]
 private theorem residueIdeal (ℓ : ℕ) [Fact ℓ.Prime]
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
     [FiniteDimensional ℚ_[ℓ] (ULift.{u} E.val)]
-    (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1))
+    (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val))
     (f : Padic.coefficientExtensionIntegers ℓ (ULift.{u} E.val) ≃+*
-      PadicAlgCl.integers ℓ E.1) :
+      PadicAlgCl.integers ℓ E.val) :
     (Ideal.span {π}) ^ (0 + 1) =
       Ideal.map f.toRingHom (Padic.coefficientExtensionIdeal ℓ (ULift.{u} E.val) 1) := by
   let A := Padic.coefficientExtensionIntegers ℓ (ULift.{u} E.val)
@@ -553,8 +553,8 @@ private theorem coefficientMonSquares (X : Scheme.{u})
 theorem embeddedIntegralScalarKernelSquare
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
     [FiniteDimensional ℚ_[ℓ] (ULift.{u} E.val)]
-    (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1))
+    (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val))
     (e : Mon.mk (Profinite.padicIntegersRingObj.{u} ℓ E.val) ≅
       sfbCondensedIntegers ℓ (ULift.{u} E.val))
     (X : Scheme.{u}) [IsNoetherian X] :
@@ -562,7 +562,7 @@ theorem embeddedIntegralScalarKernelSquare
         (IntegralModelsStacks.discreteObj
           (Padic.coefficientExtensionIntegers ℓ (ULift.{u} E.val))) X) ≅
       Mon.mk (condensedRingObj
-        (IntegralModelsEmbedded.discreteObj (PadicAlgCl.integers ℓ E.1)) X),
+        (IntegralModelsEmbedded.discreteObj (PadicAlgCl.integers ℓ E.val)) X),
       a.hom.hom ≫ IntegralModelsEmbedded.scalarMap ℓ E X =
         IntegralModelsStacks.scalarMap ℓ (ULift.{u} E.val) X ≫
           (upperStarFromPoint X).map e.inv.hom ∧

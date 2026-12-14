@@ -36,49 +36,49 @@ set_option backward.isDefEq.respectTransparency false in
 (Stacks, Tags 087W and 087X). -/
 theorem coherentFormalModule_affine_limit_equivalence
     (X : Scheme.{u}) [IsNoetherian X] (I : X.IdealSheafData) (V : X.affineOpens)
-    [IsNoetherian V.1.toScheme] :
-    ∃ E : CoherentFormalModule V.1.toScheme (I.comap V.1.ι) ≌
+    [IsNoetherian V.val.toScheme] :
+    ∃ E : CoherentFormalModule V.val.toScheme (I.comap V.val.ι) ≌
       ObjectProperty.FullSubcategory
-        (fun N : ModuleCat.{u} (AdicCompletion (I.ideal V) Γ(X, V.1)) ↦
-          Module.Finite (AdicCompletion (I.ideal V) Γ(X, V.1)) N),
-    ∃ p : ∀ F : CoherentFormalModule V.1.toScheme (I.comap V.1.ι),
+        (fun N : ModuleCat.{u} (AdicCompletion (I.ideal V) Γ(X, V.val)) ↦
+          Module.Finite (AdicCompletion (I.ideal V) Γ(X, V.val)) N),
+    ∃ p : ∀ F : CoherentFormalModule V.val.toScheme (I.comap V.val.ι),
       (Functor.const ℕᵒᵖ).obj
         ((ModuleCat.restrictScalars
-          (algebraMap Γ(X, V.1) (AdicCompletion (I.ideal V) Γ(X, V.1)))).obj
+          (algebraMap Γ(X, V.val) (AdicCompletion (I.ideal V) Γ(X, V.val)))).obj
             (E.functor.obj F).obj) ⟶
-      F.obj ⋙ (SheafOfModules.evaluation V.1.toScheme.ringCatSheaf (op ⊤) ⋙
-        ModuleCat.restrictScalars V.1.topIso.inv.hom),
+      F.obj ⋙ (SheafOfModules.evaluation V.val.toScheme.ringCatSheaf (op ⊤) ⋙
+        ModuleCat.restrictScalars V.val.topIso.inv.hom),
     (∀ F, Nonempty (IsLimit (Cone.mk _ (p F)))) ∧
-    (∀ (F G : CoherentFormalModule V.1.toScheme (I.comap V.1.ι))
+    (∀ (F G : CoherentFormalModule V.val.toScheme (I.comap V.val.ι))
       (f : F ⟶ G) (n : ℕ),
       (ModuleCat.restrictScalars
-        (algebraMap Γ(X, V.1) (AdicCompletion (I.ideal V) Γ(X, V.1)))).map
+        (algebraMap Γ(X, V.val) (AdicCompletion (I.ideal V) Γ(X, V.val)))).map
           (E.functor.map f).hom ≫ (p G).app (op n) =
       (p F).app (op n) ≫
-        (SheafOfModules.evaluation V.1.toScheme.ringCatSheaf (op ⊤) ⋙
-        ModuleCat.restrictScalars V.1.topIso.inv.hom).map (f.hom.app (op n))) := by
+        (SheafOfModules.evaluation V.val.toScheme.ringCatSheaf (op ⊤) ⋙
+        ModuleCat.restrictScalars V.val.topIso.inv.hom).map (f.hom.app (op n))) := by
   classical
-  let : IsNoetherianRing Γ(X, V.1) :=
+  let : IsNoetherianRing Γ(X, V.val) :=
     IsLocallyNoetherian.component_noetherian V
   obtain ⟨T, ⟨d⟩⟩ := coherentFormalModule_affine_spec_transport X I V
-  obtain ⟨E, p, hl, hn, _⟩ := coherentFormalModules_affine Γ(X, V.1) (I.ideal V)
+  obtain ⟨E, p, hl, hn, _⟩ := coherentFormalModules_affine Γ(X, V.val) (I.ideal V)
     (Scheme.IdealSheafData.ofIdealTop
-      ((I.ideal V).map (Scheme.ΓSpecIso (CommRingCat.of Γ(X, V.1))).inv.hom)) rfl
+      ((I.ideal V).map (Scheme.ΓSpecIso (CommRingCat.of Γ(X, V.val))).inv.hom)) rfl
   refine ⟨T.trans E, (fun F ↦ p (T.functor.obj F) ≫ (d.app F).inv), ?_, ?_⟩
   · intro F
     exact ⟨(IsLimit.postcomposeInvEquiv (d.app F)
       (Cone.mk _ (p (T.functor.obj F)))).symm (hl (T.functor.obj F)).some⟩
   · intro F G f n
     change (ModuleCat.restrictScalars
-      (algebraMap Γ(X, V.1) (AdicCompletion (I.ideal V) Γ(X, V.1)))).map
+      (algebraMap Γ(X, V.val) (AdicCompletion (I.ideal V) Γ(X, V.val)))).map
         (E.functor.map (T.functor.map f)).hom ≫
           ((p (T.functor.obj G)).app (op n) ≫ (d.inv.app G).app (op n)) =
       ((p (T.functor.obj F)).app (op n) ≫ (d.inv.app F).app (op n)) ≫ _
     have h := congrArg (fun a ↦ a.app (op n)) (d.inv.naturality f)
     change moduleSpecΓFunctor.map ((T.functor.map f).hom.app (op n)) ≫
         (d.inv.app G).app (op n) = (d.inv.app F).app (op n) ≫
-          (SheafOfModules.evaluation V.1.toScheme.ringCatSheaf (op ⊤) ⋙
-            ModuleCat.restrictScalars V.1.topIso.inv.hom).map (f.hom.app (op n)) at h
+          (SheafOfModules.evaluation V.val.toScheme.ringCatSheaf (op ⊤) ⋙
+            ModuleCat.restrictScalars V.val.topIso.inv.hom).map (f.hom.app (op n)) at h
     exact (Category.assoc _ _ _).symm.trans
       ((congrArg (· ≫ (d.inv.app G).app (op n))
         (hn (T.functor.obj F) (T.functor.obj G) (T.functor.map f) n)).trans

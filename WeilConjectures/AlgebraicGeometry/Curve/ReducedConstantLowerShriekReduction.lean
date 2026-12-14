@@ -102,7 +102,7 @@ theorem exists_reducedConstantLowerShriekReductionData
   have hrange : (V : Set X) ⊆ Set.range ν := by
     intro x hx
     obtain ⟨y, hy⟩ := (ν ∣_ V).surjective ⟨x, hx⟩
-    refine ⟨y.1, ?_⟩
+    refine ⟨y.val, ?_⟩
     exact (morphismRestrict_base_coe ν V y).symm.trans (congrArg Subtype.val hy)
   have hsurj : Surjective ν := by
     constructor

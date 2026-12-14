@@ -93,11 +93,16 @@ lemma etaleOriginHomology_sigma {J : Type*}
 /-- The complexes with cohomology sheaves of étale origin form a localizing subcategory. -/
 instance isLocalizing_etaleOriginHomology :
     (etaleOriginHomology Λ X).IsLocalizing where
-  isClosedUnderColimitsOfShape_discrete _ := ⟨fun _ ⟨h⟩ ↦
-    (etaleOriginHomology Λ X).prop_of_iso
-      (h.isColimit.coconePointUniqueUpToIso (colimit.isColimit _) ≪≫
-        (HasColimit.isoOfNatIso Discrete.natIsoFunctor) ≪≫ Iso.refl _).symm
-      (etaleOriginHomology_sigma Λ X _ fun j ↦ h.prop_diag_obj ⟨j⟩)⟩
+  isClosedUnderColimitsOfShape_discrete J := by
+    have : HasColimitsOfShape (Discrete J)
+        (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) := Sheaf.instHasColimitsOfShape
+    have : HasColimitsOfShape (Discrete J)
+        (Sheaf (Scheme.ProEt.topology X) (ModuleCat.{u + 1} Λ)) := Sheaf.instHasColimitsOfShape
+    exact ⟨fun _ ⟨h⟩ ↦
+      (etaleOriginHomology Λ X).prop_of_iso
+        (h.isColimit.coconePointUniqueUpToIso (colimit.isColimit _) ≪≫
+          (HasColimit.isoOfNatIso Discrete.natIsoFunctor) ≪≫ Iso.refl _).symm
+        (etaleOriginHomology_sigma Λ X _ fun j ↦ h.prop_diag_obj ⟨j⟩)⟩
 
 /-- `Dctf(X, Λ)` consists of complexes with cohomology sheaves of étale origin. -/
 lemma constructibleFiniteTor_le_etaleOriginHomology :
@@ -159,9 +164,14 @@ lemma DerivedCategory.plusEtaleOrigin_of_etaleOriginHomology
     (hb : _root_.DerivedCategory.TStructure.t.bounded K) :
     DerivedCategory.plusEtaleOrigin (ModuleCat.{u + 1} Λ) X K :=
   _root_.DerivedCategory.prop_of_bounded _ (etaleOrigin (ModuleCat.{u + 1} Λ) X)
-    (fun _ ⟨G, ⟨e⟩⟩ ↦ ⟨(_root_.DerivedCategory.singleFunctor _ 0).obj G, ⟨0, inferInstance⟩,
-      ⟨((ν^*(X)[ModuleCat.{u + 1} Λ]).mapDerivedCategorySingleFunctor 0).app G ≪≫
-        (_root_.DerivedCategory.singleFunctor _ 0).mapIso e⟩⟩) K hb hK
+    (fun M ⟨G, ⟨e⟩⟩ ↦ by
+      let e' : (_root_.DerivedCategory.singleFunctor _ 0).obj
+          ((ν^*(X)[ModuleCat.{u + 1} Λ]).obj G) ≅
+          (_root_.DerivedCategory.singleFunctor _ 0).obj M :=
+        (_root_.DerivedCategory.singleFunctor _ 0).mapIso e
+      exact ⟨(_root_.DerivedCategory.singleFunctor _ 0).obj G, ⟨0, inferInstance⟩,
+        ⟨((ν^*(X)[ModuleCat.{u + 1} Λ]).mapDerivedCategorySingleFunctor 0).app G ≪≫ e'⟩⟩)
+    K hb hK
 
 variable {Λ X} in
 /-- If `ν^* G` lies in degrees `≥ a`, so does `G`. -/

@@ -47,59 +47,60 @@ pullback `g^* A` of `A` along `g : X' ⟶ X`: for affine opens `U' ⊆ X'`, `U �
 with the restriction maps of `A` and `A'`. -/
 structure PullbackData where
   /-- The comparison maps. -/
-  map {U' : X'.affineOpens} {U : X.affineOpens} (h : U'.1 ≤ g ⁻¹ᵁ U.1) :
+  map {U' : X'.affineOpens} {U : X.affineOpens} (h : U'.val ≤ g ⁻¹ᵁ U.val) :
     A.grading U →+*ᵍ A'.grading U'
-  isGradedBaseChangeAlong {U' : X'.affineOpens} {U : X.affineOpens} (h : U'.1 ≤ g ⁻¹ᵁ U.1) :
-    (map h).IsGradedBaseChangeAlong (g.appLE U.1 U'.1 h).hom
-  res_map {U' V' : X'.affineOpens} {U : X.affineOpens} (h' : U' ≤ V') (h : V'.1 ≤ g ⁻¹ᵁ U.1)
-    (x : A.obj U) : A'.res h' (map h x) = map ((show U'.1 ≤ V'.1 from h').trans h) x
-  map_res {U' : X'.affineOpens} {U V : X.affineOpens} (h : U'.1 ≤ g ⁻¹ᵁ U.1) (hUV : U ≤ V)
+  isGradedBaseChangeAlong {U' : X'.affineOpens} {U : X.affineOpens} (h : U'.val ≤ g ⁻¹ᵁ U.val) :
+    (map h).IsGradedBaseChangeAlong (g.appLE U.val U'.val h).hom
+  res_map {U' V' : X'.affineOpens} {U : X.affineOpens} (h' : U' ≤ V') (h : V'.val ≤ g ⁻¹ᵁ U.val)
+    (x : A.obj U) : A'.res h' (map h x) = map ((show U'.val ≤ V'.val from h').trans h) x
+  map_res {U' : X'.affineOpens} {U V : X.affineOpens} (h : U'.val ≤ g ⁻¹ᵁ U.val) (hUV : U ≤ V)
     (x : A.obj V) : map h (A.res hUV x) = map (h.trans (g.preimage_mono hUV)) x
 
 namespace PullbackData
 
 variable {g A A'} (D : PullbackData g A A')
 
-lemma irrelevant_le_map {U' : X'.affineOpens} {U : X.affineOpens} (h : U'.1 ≤ g ⁻¹ᵁ U.1) :
+lemma irrelevant_le_map {U' : X'.affineOpens} {U : X.affineOpens} (h : U'.val ≤ g ⁻¹ᵁ U.val) :
     HomogeneousIdeal.irrelevant (A'.grading U') ≤
       (HomogeneousIdeal.irrelevant (A.grading U)).map (D.map h) :=
   (D.isGradedBaseChangeAlong h).irrelevant_le
 
 /-- The local comparison morphism `Proj (A'(U')) ⟶ Proj (A(U)) ⟶ Proj_X(A)`. -/
 noncomputable def localComparison {U' : X'.affineOpens} {U : X.affineOpens}
-    (h : U'.1 ≤ g ⁻¹ᵁ U.1) : Proj (A'.grading U') ⟶ A.relProj :=
+    (h : U'.val ≤ g ⁻¹ᵁ U.val) : Proj (A'.grading U') ⟶ A.relProj :=
   Proj.map (D.map h) (D.irrelevant_le_map h) ≫ A.relProjι U
 
 /-- The index set of pairs `(U', U)` of affine opens with `U' ⊆ g⁻¹ U`. -/
 def Pairs (g : X' ⟶ X) : Type u :=
-  {q : X'.affineOpens × X.affineOpens // q.1.1 ≤ g ⁻¹ᵁ q.2.1}
+  {q : X'.affineOpens × X.affineOpens // q.1.val ≤ g ⁻¹ᵁ q.2.val}
 
 instance : Preorder (Pairs g) := inferInstanceAs (Preorder {q : X'.affineOpens × X.affineOpens //
-  q.1.1 ≤ g ⁻¹ᵁ q.2.1})
+  q.1.val ≤ g ⁻¹ᵁ q.2.val})
 
-lemma Pairs.le_iff {q q' : Pairs g} : q ≤ q' ↔ q.1.1 ≤ q'.1.1 ∧ q.1.2 ≤ q'.1.2 :=
+lemma Pairs.le_iff {q q' : Pairs g} : q ≤ q' ↔ q.val.1 ≤ q'.val.1 ∧ q.val.2 ≤ q'.val.2 :=
   Iff.rfl
 
-lemma Pairs.monotone_fst : Monotone (fun q : Pairs g ↦ q.1.1) := fun _ _ h ↦ h.1
+lemma Pairs.monotone_fst : Monotone (fun q : Pairs g ↦ q.val.1) := fun _ _ h ↦ h.1
 
-lemma Pairs.exists_mem (x : X') : ∃ q : Pairs g, x ∈ q.1.1.1 := by
+lemma Pairs.exists_mem (x : X') : ∃ q : Pairs g, x ∈ q.val.1.val := by
   obtain ⟨U, hU⟩ := exists_affineOpens_mem (g x)
   obtain ⟨U', hU'⟩ := exists_affineOpens_mem x
   obtain ⟨W, hW, hxW, hle⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp X'.isBasis_affineOpens
-    (show x ∈ U'.1 ⊓ g ⁻¹ᵁ U.1 from ⟨hU', hU⟩)
+    (show x ∈ U'.val ⊓ g ⁻¹ᵁ U.val from ⟨hU', hU⟩)
   exact ⟨⟨(⟨W, hW⟩, U), hle.trans inf_le_right⟩, hxW⟩
 
-lemma Pairs.exists_le (q q' : Pairs g) (x : X') (hq : x ∈ q.1.1.1) (hq' : x ∈ q'.1.1.1) :
-    ∃ k : Pairs g, k ≤ q ∧ k ≤ q' ∧ x ∈ k.1.1.1 := by
-  obtain ⟨W, hWq, hWq', hgW⟩ := exists_affineOpens_le q.1.2 q'.1.2 (g x) (q.2 hq) (q'.2 hq')
+lemma Pairs.exists_le (q q' : Pairs g) (x : X') (hq : x ∈ q.val.1.val) (hq' : x ∈ q'.val.1.val) :
+    ∃ k : Pairs g, k ≤ q ∧ k ≤ q' ∧ x ∈ k.val.1.val := by
+  obtain ⟨W, hWq, hWq', hgW⟩ := exists_affineOpens_le q.val.2 q'.val.2 (g x) (q.property hq)
+      (q'.property hq')
   obtain ⟨W', hW', hxW', hle⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp X'.isBasis_affineOpens
-    (show x ∈ q.1.1.1 ⊓ q'.1.1.1 ⊓ g ⁻¹ᵁ W.1 from ⟨⟨hq, hq'⟩, hgW⟩)
+    (show x ∈ q.val.1.val ⊓ q'.val.1.val ⊓ g ⁻¹ᵁ W.val from ⟨⟨hq, hq'⟩, hgW⟩)
   refine ⟨⟨(⟨W', hW'⟩, W), hle.trans inf_le_right⟩, ⟨?_, hWq⟩, ⟨?_, hWq'⟩, hxW'⟩
   · exact hle.trans (inf_le_left.trans inf_le_left)
   · exact hle.trans (inf_le_left.trans inf_le_right)
 
 lemma localComparison_naturality {U' V' : X'.affineOpens} {U V : X.affineOpens}
-    (h' : U' ≤ V') (hUV : U ≤ V) (hU : U'.1 ≤ g ⁻¹ᵁ U.1) (hV : V'.1 ≤ g ⁻¹ᵁ V.1) :
+    (h' : U' ≤ V') (hUV : U ≤ V) (hU : U'.val ≤ g ⁻¹ᵁ U.val) (hV : V'.val ≤ g ⁻¹ᵁ V.val) :
     A'.relProjFunctor.map (homOfLE h') ≫ D.localComparison hV = D.localComparison hU := by
   have e : (A'.res h').comp (D.map hV) = (D.map hU).comp (A.res hUV) := by
     refine GradedRingHom.ext fun x ↦ ?_
@@ -117,32 +118,33 @@ noncomputable def relProjComparison : A'.relProj ⟶ A.relProj :=
   (A'.isColimitRestrict (Pairs.monotone_fst (g := g)) Pairs.exists_mem Pairs.exists_le).desc
     { pt := A.relProj
       ι :=
-        { app q := D.localComparison q.2
+        { app q := D.localComparison q.property
           naturality {q q'} f :=
-            (D.localComparison_naturality (leOfHom f).1 (leOfHom f).2 q.2 q'.2).trans
+            (D.localComparison_naturality (leOfHom f).1 (leOfHom f).2 q.property q'.property).trans
               (Category.comp_id _).symm } }
 
 @[reassoc (attr := simp)]
 lemma relProjι_relProjComparison {U' : X'.affineOpens} {U : X.affineOpens}
-    (h : U'.1 ≤ g ⁻¹ᵁ U.1) :
+    (h : U'.val ≤ g ⁻¹ᵁ U.val) :
     A'.relProjι U' ≫ D.relProjComparison = D.localComparison h :=
   (A'.isColimitRestrict (Pairs.monotone_fst (g := g)) Pairs.exists_mem Pairs.exists_le).fac _
     (⟨(U', U), h⟩ : Pairs g)
 
 /-- The restriction of `g` to affine opens, compared with `Spec` of `appLE`. -/
 lemma specMap_appLE_isoSpec_inv {U' : X'.affineOpens} {U : X.affineOpens}
-    (h : U'.1 ≤ g ⁻¹ᵁ U.1) :
-    Spec.map (g.appLE U.1 U'.1 h) ≫ U.2.isoSpec.inv = U'.2.isoSpec.inv ≫ g.resLE U.1 U'.1 h := by
-  rw [← cancel_mono U.1.ι, Category.assoc, Category.assoc, IsAffineOpen.isoSpec_inv_ι,
+    (h : U'.val ≤ g ⁻¹ᵁ U.val) :
+    Spec.map (g.appLE U.val U'.val h) ≫ U.property.isoSpec.inv = U'.property.isoSpec.inv ≫ g.resLE
+        U.val U'.val h := by
+  rw [← cancel_mono U.val.ι, Category.assoc, Category.assoc, IsAffineOpen.isoSpec_inv_ι,
     Scheme.Hom.resLE_comp_ι, IsAffineOpen.isoSpec_inv_ι_assoc,
     IsAffineOpen.SpecMap_appLE_fromSpec]
 
 /-- The local base change square: `Proj (A'(U')) = U' ×_X Proj_X(A)`. -/
-lemma isPullback_local {U' : X'.affineOpens} {U : X.affineOpens} (h : U'.1 ≤ g ⁻¹ᵁ U.1) :
-    IsPullback (D.localComparison h) (A'.toOpen U') A.relProjHom (U'.1.ι ≫ g) := by
+lemma isPullback_local {U' : X'.affineOpens} {U : X.affineOpens} (h : U'.val ≤ g ⁻¹ᵁ U.val) :
+    IsPullback (D.localComparison h) (A'.toOpen U') A.relProjHom (U'.val.ι ≫ g) := by
   have T1 := Proj.isPullback_map_of_isGradedBaseChangeAlong _ _ (D.isGradedBaseChangeAlong h)
-  have T2 : IsPullback (Spec.map (CommRingCat.ofHom (g.appLE U.1 U'.1 h).hom))
-      U'.2.isoSpec.inv U.2.isoSpec.inv (g.resLE U.1 U'.1 h) :=
+  have T2 : IsPullback (Spec.map (CommRingCat.ofHom (g.appLE U.val U'.val h).hom))
+      U'.property.isoSpec.inv U.property.isoSpec.inv (g.resLE U.val U'.val h) :=
     IsPullback.of_vert_isIso ⟨by rw [CommRingCat.ofHom_hom]; exact specMap_appLE_isoSpec_inv h⟩
   have L := T1.paste_vert T2
   have R := (A.isPullback_relProjι U).flip
@@ -156,12 +158,12 @@ along an arbitrary morphism. -/
 theorem isPullback :
     IsPullback D.relProjComparison A'.relProjHom A.relProjHom g := by
   refine IsPullback.flip <| Scheme.isPullback_of_openCover _ _ _ _
-    (X'.openCoverOfIsOpenCover (fun q : Pairs g ↦ q.1.1.1) ?_) fun q ↦ ?_
+    (X'.openCoverOfIsOpenCover (fun q : Pairs g ↦ q.val.1.val) ?_) fun q ↦ ?_
   · refine TopologicalSpace.Opens.ext <| Set.eq_univ_of_forall fun x ↦ ?_
     obtain ⟨q, hq⟩ := Pairs.exists_mem (g := g) x
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨q, hq⟩
-  have S1 := (A'.isPullback_relProjι q.1.1).flip
-  refine (D.isPullback_local q.2).flip.of_iso S1.isoPullback (Iso.refl _) (Iso.refl _)
+  have S1 := (A'.isPullback_relProjι q.val.1).flip
+  refine (D.isPullback_local q.property).flip.of_iso S1.isoPullback (Iso.refl _) (Iso.refl _)
     (Iso.refl _) ?_ ?_ ?_ ?_
   · simp only [Iso.refl_hom, Category.comp_id]
     exact S1.isoPullback_hom_snd.symm

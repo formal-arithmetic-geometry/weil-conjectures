@@ -83,7 +83,7 @@ theorem exists_baseChange_affine_sectionRing_tensor (f : X ⟶ Spec (.of R))
   have hb (b : S) : er (1 ⊗ₜ[R] b) = β b := by
     exact ConcreteCategory.congr_hom (ht.inr_isoIsPushout_hom _ _ hp') b
   let e : (Γ(X, W) ⊗[R] S) ≃ₐ[Γ(X, W)] Γ(baseChangedScheme (S := S) f, W') :=
-    { er with commutes' := ha }
+    .ofCommutes er ha
   exact ⟨e, hb⟩
 
 end AlgebraicGeometry.Scheme.Modules

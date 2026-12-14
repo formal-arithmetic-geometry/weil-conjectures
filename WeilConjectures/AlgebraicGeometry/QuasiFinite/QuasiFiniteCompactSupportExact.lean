@@ -139,6 +139,229 @@ open CategoryTheory CategoryTheory.Limits
 open AlgebraicGeometry
 namespace AlgebraicGeometry.Etale
 
+/-- The proper-support functors, inclusions and composition isomorphisms provided by
+`properSupportSheafComposition`, with the properties used below. -/
+private structure PSData (A : Type (u + 1)) [CommRing A] where
+  L : ∀ {X Y : Scheme.{u}} (f : X ⟶ Y) [IsSeparated f] [LocallyOfFiniteType f],
+    Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} A) ⥤
+      Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} A)
+  ι : ∀ {X Y : Scheme.{u}} (f : X ⟶ Y) [IsSeparated f] [LocallyOfFiniteType f],
+    L f ⟶ lowerStar (ModuleCat.{u + 1} A) f
+  hp : ∀ (X Y : Scheme.{u}) (f : X ⟶ Y) [IsProper f]
+    (F : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} A)), IsIso ((ι f).app F)
+  ho : ∀ (X Y : Scheme.{u}) (f : X ⟶ Y) [IsOpenImmersion f],
+    ∃ o : openImmersionLowerShriek (ModuleCat.{u + 1} A) f ≅ L f,
+      o.hom ≫ ι f = openImmersionLowerShriekToLowerStar (ModuleCat.{u + 1} A) f
+  σ : ∀ (X Y Z : Scheme.{u}) (f : X ⟶ Y) (g : Y ⟶ Z)
+    [IsSeparated f] [LocallyOfFiniteType f] [IsSeparated g] [LocallyOfFiniteType g],
+    L f ⋙ L g ≅ L (f ≫ g)
+  hσ : ∀ (X Y Z : Scheme.{u}) (f : X ⟶ Y) (g : Y ⟶ Z)
+    [IsSeparated f] [LocallyOfFiniteType f] [IsSeparated g] [LocallyOfFiniteType g]
+    (F : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} A)),
+    (σ X Y Z f g).hom.app F ≫ (ι (f ≫ g)).app F =
+      (ι g).app ((L f).obj F) ≫
+        (lowerStar (ModuleCat.{u + 1} A) g).map ((ι f).app F) ≫
+        (lowerStarComp (ModuleCat.{u + 1} A) f g).hom.app F
+
+/-- For a proper morphism the proper-support inclusion is an isomorphism. -/
+private theorem ps_isIso {A : Type (u + 1)} [CommRing A] (P : PSData A) {X Y : Scheme.{u}}
+    (f : X ⟶ Y) [IsProper f] : IsIso (P.ι f) := by
+  have : ∀ F, IsIso ((P.ι f).app F) := P.hp X Y f
+  exact NatIso.isIso_of_isIso_app (P.ι f)
+
+/-- Every compactification computes the proper-support functor. -/
+private theorem ps_fac {A : Type (u + 1)} [CommRing A] (P : PSData A) {X Y : Scheme.{u}} (f : X ⟶ Y)
+    [IsSeparated f] [LocallyOfFiniteType f] (c : Compactification f) :
+    ∃ α : openImmersionLowerShriek (ModuleCat.{u + 1} A) c.i ⋙
+        lowerStar (ModuleCat.{u + 1} A) c.g ≅ P.L f,
+      α.hom ≫ P.ι f = compactificationSheafToDirectImage A c := by
+  rcases c with ⟨Z, p, j, rfl, hpp, hj⟩
+  have := hpp
+  have := hj
+  obtain ⟨oj, hoj⟩ := P.ho X Z j
+  have := ps_isIso P p
+  let α := Functor.isoWhiskerRight oj (lowerStar (ModuleCat.{u + 1} A) p) ≪≫
+    Functor.isoWhiskerLeft (P.L j) (asIso (P.ι p)).symm ≪≫ P.σ X Z Y j p
+  refine ⟨α, ?_⟩
+  apply NatTrans.ext
+  funext F
+  dsimp only [α, Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerRight_hom,
+    Functor.isoWhiskerLeft_hom, Functor.whiskerRight_app, Functor.whiskerLeft_app,
+    NatTrans.comp_app]
+  rw [Category.assoc, Category.assoc, P.hσ]
+  have hcancel : (asIso (P.ι p)).inv.app ((P.L j).obj F) ≫
+      (P.ι p).app ((P.L j).obj F) = 𝟙 _ := (asIso (P.ι p)).inv_hom_id_app _
+  rw [reassoc_of% hcancel]
+  rw [← Functor.map_comp_assoc]
+  change (lowerStar (ModuleCat.{u + 1} A) p).map
+    ((oj.hom ≫ P.ι j).app F) ≫ _ = _
+  rw [hoj]
+  rfl
+
+/-- The proper-support functor of a locally quasi-finite morphism is exact. -/
+private theorem ps_exact {A : Type (u + 1)} [CommRing A] (P : PSData A) {X Y : Scheme.{u}}
+    [IsNoetherian X] [IsNoetherian Y] (f : X ⟶ Y) [IsSeparated f] [LocallyOfFiniteType f]
+    [QuasiCompact f]
+    [LocallyQuasiFinite f] :
+    (P.L f).Additive ∧ PreservesFiniteLimits (P.L f) ∧
+      PreservesFiniteColimits (P.L f) := by
+  obtain ⟨Z, j, p, hj, hjq, hpf, hcomm⟩ :=
+    f.exists_isOpenImmersion_isFinite_of_locallyQuasiFinite
+  have := hj
+  have := hpf
+  let c : Compactification f := ⟨Z, p, j, hcomm.symm, inferInstance, hj⟩
+  obtain ⟨α, _⟩ := ps_fac P f c
+  have : (P.L f).Additive := Functor.additive_of_iso α
+  exact ⟨this, preservesFiniteLimits_of_natIso α, preservesFiniteColimits_of_natIso α⟩
+
+/-- Additivity of the quasi-finite proper-support functor. -/
+private instance ps_additive {A : Type (u + 1)} [CommRing A] (P : PSData A) {X Y : Scheme.{u}}
+    [IsNoetherian X] [IsNoetherian Y] (f : X ⟶ Y) [IsSeparated f] [LocallyOfFiniteType f]
+    [QuasiCompact f] [LocallyQuasiFinite f] : (P.L f).Additive :=
+  (ps_exact P f).1
+
+/-- Left exactness of the quasi-finite proper-support functor. -/
+private instance ps_limits {A : Type (u + 1)} [CommRing A] (P : PSData A) {X Y : Scheme.{u}}
+    [IsNoetherian X] [IsNoetherian Y] (f : X ⟶ Y) [IsSeparated f] [LocallyOfFiniteType f]
+    [QuasiCompact f] [LocallyQuasiFinite f] : PreservesFiniteLimits (P.L f) :=
+  (ps_exact P f).2.1
+
+/-- Right exactness of the quasi-finite proper-support functor. -/
+private instance ps_colimits {A : Type (u + 1)} [CommRing A] (P : PSData A) {X Y : Scheme.{u}}
+    [IsNoetherian X] [IsNoetherian Y] (f : X ⟶ Y) [IsSeparated f] [LocallyOfFiniteType f]
+    [QuasiCompact f] [LocallyQuasiFinite f] : PreservesFiniteColimits (P.L f) :=
+  (ps_exact P f).2.2
+
+/-- The chosen comparison of a compactification with the proper-support functor. -/
+private noncomputable def psa {A : Type (u + 1)} [CommRing A] (P : PSData A)
+    {X Y : Scheme.{u}} (f : X ⟶ Y) [IsSeparated f] [LocallyOfFiniteType f]
+    (c : Compactification f) :=
+  (Classical.choose (ps_fac P f c)).symm
+
+/-- The chosen comparison is compatible with the inclusions into the direct image. -/
+private theorem psa_spec {A : Type (u + 1)} [CommRing A] (P : PSData A)
+    {X Y : Scheme.{u}} (f : X ⟶ Y) [IsSeparated f] [LocallyOfFiniteType f]
+    (c : Compactification f) :
+    (psa P f c).hom ≫ compactificationSheafToDirectImage A c = P.ι f := by
+  rw [← Classical.choose_spec (ps_fac P f c)]
+  exact (psa P f c).hom_inv_id_assoc _
+
+/-- The exact compactification unit of the proper-support functor. -/
+private noncomputable def psδ {A : Type (u + 1)} [CommRing A] [Finite A] (P : PSData A)
+    {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y] (f : X ⟶ Y) [IsSeparated f]
+    [LocallyOfFiniteType f]
+    [QuasiCompact f] [LocallyQuasiFinite f] (c : Compactification f) :=
+  exactCompactificationUnit A c (P.L f) (psa P f c)
+
+/-- The exact compactification units are compatible with refinements. -/
+private theorem psδ_refinement {A : Type (u + 1)} [CommRing A] [Finite A] (P : PSData A)
+    {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y] (f : X ⟶ Y) [IsSeparated f]
+    [LocallyOfFiniteType f]
+    [QuasiCompact f] [LocallyQuasiFinite f] (c d : Compactification f) :
+    psδ P f c ≫ (rightDerivedLowerShriekOfCompactificationIso A c d).hom = psδ P f d :=
+  @exactCompactificationUnit_refinement A _ _ X Y _ _ f _ _ _
+    (P.L f) _ _ _ c d (psa P f c) (psa P f d)
+    ((psa_spec P f c).trans (psa_spec P f d).symm)
+
+/-- The exact compactification units are isomorphisms. -/
+private theorem psδ_isIso {A : Type (u + 1)} [CommRing A] [Finite A] (P : PSData A)
+    {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y] (f : X ⟶ Y) [IsSeparated f]
+    [LocallyOfFiniteType f]
+    [QuasiCompact f] [LocallyQuasiFinite f] (c : Compactification f) :
+    IsIso (psδ P f c) := by
+  obtain ⟨Z, j, p, hj, hjq, hpf, hcomm⟩ :=
+    f.exists_isOpenImmersion_isFinite_of_locallyQuasiFinite
+  have := hj
+  have := hpf
+  let d : Compactification f := ⟨Z, p, j, hcomm.symm, inferInstance, hj⟩
+  have hd : IsIso (psδ P f d) :=
+    @isIso_exactCompactificationUnit_of_isFinite A _ X Y f d (P.L f)
+      _ _ _ (psa P f d) hpf
+  rw [← psδ_refinement P f d c]
+  infer_instance
+
+/-- The comparison of the derived compactification functor with the derived proper-support
+functor. -/
+private noncomputable def psC {A : Type (u + 1)} [CommRing A] [Finite A] (P : PSData A)
+    {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y] (f : X ⟶ Y) [IsSeparated f]
+    [LocallyOfFiniteType f]
+    [QuasiCompact f] [LocallyQuasiFinite f] (c : Compactification f) :=
+  letI := psδ_isIso P f c
+  (asIso (psδ P f c)).symm
+
+/-- The comparison `psC` is inverse to the exact compactification unit. -/
+private theorem psC_inv {A : Type (u + 1)} [CommRing A] [Finite A] (P : PSData A) {X Y : Scheme.{u}}
+    [IsNoetherian X] [IsNoetherian Y] (f : X ⟶ Y) [IsSeparated f] [LocallyOfFiniteType f]
+    [QuasiCompact f] [LocallyQuasiFinite f] (c : Compactification f) :
+    (psC P f c).inv = exactCompactificationUnit A c (P.L f) (psa P f c) :=
+  rfl
+
+/-- The comparisons `psC` are compatible with changes of compactification. -/
+private theorem psC_comp {A : Type (u + 1)} [CommRing A] [Finite A] (P : PSData A)
+    {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y] (f : X ⟶ Y) [IsSeparated f]
+    [LocallyOfFiniteType f]
+    [QuasiCompact f] [LocallyQuasiFinite f] (c d : Compactification f) :
+    (rightDerivedLowerShriekOfCompactificationIso A c d).hom ≫
+      (psC P f d).hom = (psC P f c).hom := by
+  have := psδ_isIso P f c
+  have := psδ_isIso P f d
+  change _ ≫ inv (psδ P f d) = inv (psδ P f c)
+  apply (cancel_epi (psδ P f c)).1
+  rw [← Category.assoc, psδ_refinement, IsIso.hom_inv_id, IsIso.hom_inv_id]
+
+/-- Equal compactifications of `h` and of an identity give equal comparisons. -/
+private theorem psC_heq {A : Type (u + 1)} [CommRing A] [Finite A] (P : PSData A) {V T : Scheme.{u}}
+    [IsNoetherian V] [IsNoetherian T] (h : V ⟶ T) [IsSeparated h] [LocallyOfFiniteType h]
+    [QuasiCompact h] [LocallyQuasiFinite h] (c : Compactification h)
+    (d : Compactification (𝟙 V))
+    (hcd : (⟨T, h, c⟩ : Σ Y : Scheme.{u}, Σ f : V ⟶ Y, Compactification f) = ⟨V, 𝟙 V, d⟩) :
+    HEq (psC P h c) (psC P (𝟙 V) d) := by
+  have ht := congrArg Sigma.fst hcd
+  dsimp only at ht
+  subst T
+  have hf : h = 𝟙 V := (Sigma.mk.inj (eq_of_heq (Sigma.mk.inj hcd).2)).1
+  subst h
+  have hc : c = d := eq_of_heq (Sigma.mk.inj (eq_of_heq (Sigma.mk.inj hcd).2)).2
+  subst c
+  rfl
+
+/-- For a separated quasi-compact étale map, the proper-support functor is extension by zero. -/
+private theorem ps_etale {A : Type (u + 1)} [CommRing A] [Finite A] (P : PSData A)
+    {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y] (f : X ⟶ Y) [Etale f] [IsSeparated f]
+    [QuasiCompact f] :
+    ∃ o : etaleLowerShriek (ModuleCat.{u + 1} A) f inferInstance ≅ P.L f,
+      ∀ M, o.hom.app M ≫ (P.ι f).app M =
+        etaleLowerShriekToLowerStar (ModuleCat.{u + 1} A) f M := by
+  obtain ⟨Z, j, p, hj, hjq, hpf, hcomm⟩ :=
+    f.exists_isOpenImmersion_isFinite_of_locallyQuasiFinite
+  have := hj
+  have := hpf
+  let c : Compactification f := ⟨Z, p, j, hcomm.symm, inferInstance, hj⟩
+  have := isIso_etaleCompactificationGraphMap_of_isFinite A f c
+  obtain ⟨α, hα⟩ := ps_fac P f c
+  refine ⟨asIso (etaleCompactificationGraphMap A f c) ≪≫ α, ?_⟩
+  intro M
+  simp only [Iso.trans_hom, NatTrans.comp_app, Category.assoc]
+  change (etaleCompactificationGraphMap A f c).app M ≫
+    (α.hom.app M ≫ (P.ι f).app M) = _
+  rw [← NatTrans.comp_app, hα]
+  exact compactSupportGraphSheafComparison_normalization A f c M
+
+/-- The chosen identification of extension by zero with the proper-support functor. -/
+private noncomputable def pso {A : Type (u + 1)} [CommRing A] [Finite A] (P : PSData A)
+    {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y] (f : X ⟶ Y) [Etale f] [IsSeparated f]
+    [QuasiCompact f] :=
+  Classical.choose (ps_etale P f)
+
+/-- The chosen identification `pso` is normalized by the inclusions into the direct image. -/
+private theorem pso_spec {A : Type (u + 1)} [CommRing A] [Finite A] (P : PSData A)
+    {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y] (f : X ⟶ Y) [Etale f] [IsSeparated f]
+    [QuasiCompact f]
+    (M : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} A)) :
+    (pso P f).hom.app M ≫ (P.ι f).app M =
+      etaleLowerShriekToLowerStar (ModuleCat.{u + 1} A) f M :=
+  Classical.choose_spec (ps_etale P f) M
+
 /-- Proper-support direct image for a separated quasi-finite finite-type map is exact and
 agrees on all unbounded complexes with every compactification construction. The comparison
 family is compatible with canonical compactification changes, composition, étale sum extension,
@@ -293,199 +516,45 @@ theorem quasifiniteCompactSupportExact
           Functor.mapDerivedCategoryIdIso _ =
           unboundedEtaleLowerShriekId A X) := by
   classical
-  obtain ⟨L, ι, hi, hp, ho, σ, _, hσ, _, _⟩ := properSupportSheafComposition A
-  have hproper {X Y : Scheme.{u}} (f : X ⟶ Y) [IsProper f] : IsIso (ι f) := by
-    have : ∀ F, IsIso ((ι f).app F) := hp X Y f
-    exact NatIso.isIso_of_isIso_app (ι f)
-  have hfac {X Y : Scheme.{u}} (f : X ⟶ Y) [IsSeparated f]
-      [LocallyOfFiniteType f] (c : Compactification f) :
-      ∃ α : openImmersionLowerShriek (ModuleCat.{u + 1} A) c.i ⋙
-          lowerStar (ModuleCat.{u + 1} A) c.g ≅ L f,
-        α.hom ≫ ι f = compactificationSheafToDirectImage A c := by
-    rcases c with ⟨Z, p, j, rfl, hpp, hj⟩
-    have := hpp
-    have := hj
-    obtain ⟨oj, hoj⟩ := ho X Z j
-    have := hproper p
-    let α := Functor.isoWhiskerRight oj (lowerStar (ModuleCat.{u + 1} A) p) ≪≫
-      Functor.isoWhiskerLeft (L j) (asIso (ι p)).symm ≪≫ σ X Z Y j p
-    refine ⟨α, ?_⟩
-    apply NatTrans.ext
-    funext F
-    dsimp only [α, Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerRight_hom,
-      Functor.isoWhiskerLeft_hom, Functor.whiskerRight_app, Functor.whiskerLeft_app,
-      NatTrans.comp_app]
-    rw [Category.assoc, Category.assoc, hσ]
-    have hcancel : (asIso (ι p)).inv.app ((L j).obj F) ≫
-        (ι p).app ((L j).obj F) = 𝟙 _ := (asIso (ι p)).inv_hom_id_app _
-    rw [reassoc_of% hcancel]
-    rw [← Functor.map_comp_assoc]
-    change (lowerStar (ModuleCat.{u + 1} A) p).map
-      ((oj.hom ≫ ι j).app F) ≫ _ = _
-    rw [hoj]
-    rfl
-  have hexact {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y]
-      (f : X ⟶ Y) [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
-      [LocallyQuasiFinite f] :
-      (L f).Additive ∧ PreservesFiniteLimits (L f) ∧ PreservesFiniteColimits (L f) := by
-    obtain ⟨Z, j, p, hj, hjq, hpf, hcomm⟩ :=
-      f.exists_isOpenImmersion_isFinite_of_locallyQuasiFinite
-    have := hj
-    have := hpf
-    let c : Compactification f := ⟨Z, p, j, hcomm.symm, inferInstance, hj⟩
-    obtain ⟨α, _⟩ := hfac f c
-    have : (L f).Additive := Functor.additive_of_iso α
-    exact ⟨this, preservesFiniteLimits_of_natIso α, preservesFiniteColimits_of_natIso α⟩
-  let a {X Y : Scheme.{u}} (f : X ⟶ Y) [IsSeparated f]
-      [LocallyOfFiniteType f] (c : Compactification f) :=
-    (Classical.choose (hfac f c)).symm
-  have ha {X Y : Scheme.{u}} (f : X ⟶ Y) [IsSeparated f]
-      [LocallyOfFiniteType f] (c : Compactification f) :
-      (a f c).hom ≫ compactificationSheafToDirectImage A c = ι f := by
-    rw [← Classical.choose_spec (hfac f c)]
-    exact (a f c).hom_inv_id_assoc _
-  let DA {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y]
-      (f : X ⟶ Y) [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
-      [LocallyQuasiFinite f] : (L f).Additive := (hexact f).1
-  let DL {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y]
-      (f : X ⟶ Y) [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
-      [LocallyQuasiFinite f] : PreservesFiniteLimits (L f) := (hexact f).2.1
-  let DC {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y]
-      (f : X ⟶ Y) [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
-      [LocallyQuasiFinite f] : PreservesFiniteColimits (L f) := (hexact f).2.2
-  let δ {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y]
-      (f : X ⟶ Y) [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
-      [LocallyQuasiFinite f] (c : Compactification f) :=
-    @exactCompactificationUnit A _ X Y f c (L f) (DA f) (DL f) (DC f) (a f c)
-  have hδ {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y]
-      (f : X ⟶ Y) [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
-      [LocallyQuasiFinite f] (c d : Compactification f) :
-      δ f c ≫ (rightDerivedLowerShriekOfCompactificationIso A c d).hom = δ f d := by
-    exact @exactCompactificationUnit_refinement A _ _ X Y _ _ f _ _ _
-      (L f) (DA f) (DL f) (DC f) c d (a f c) (a f d)
-      ((ha f c).trans (ha f d).symm)
-  have hδiso {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y]
-      (f : X ⟶ Y) [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
-      [LocallyQuasiFinite f] (c : Compactification f) : IsIso (δ f c) := by
-    obtain ⟨Z, j, p, hj, hjq, hpf, hcomm⟩ :=
-      f.exists_isOpenImmersion_isFinite_of_locallyQuasiFinite
-    have := hj
-    have := hpf
-    let d : Compactification f := ⟨Z, p, j, hcomm.symm, inferInstance, hj⟩
-    have hd : IsIso (δ f d) :=
-      @isIso_exactCompactificationUnit_of_isFinite A _ X Y f d (L f)
-        (DA f) (DL f) (DC f) (a f d) hpf
-    rw [← hδ f d c]
-    infer_instance
-  let C {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y]
-      (f : X ⟶ Y) [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
-      [LocallyQuasiFinite f] (c : Compactification f) :=
-    letI := hδiso f c
-    (asIso (δ f c)).symm
-  have hC {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y]
-      (f : X ⟶ Y) [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
-      [LocallyQuasiFinite f] (c d : Compactification f) :
-      (rightDerivedLowerShriekOfCompactificationIso A c d).hom ≫
-        (C f d).hom = (C f c).hom := by
-    let := hδiso f c
-    let := hδiso f d
-    change _ ≫ inv (δ f d) = inv (δ f c)
-    apply (cancel_epi (δ f c)).1
-    rw [← Category.assoc, hδ, IsIso.hom_inv_id, IsIso.hom_inv_id]
   have : LocallyQuasiFinite h := (Scheme.Hom.isQuasiFinite_iff h).mp hhq |>.1
   have : LocallyQuasiFinite e := (Scheme.Hom.isQuasiFinite_iff e).mp ehq |>.1
-  have hoetale {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y]
-      (f : X ⟶ Y) [Etale f] [IsSeparated f] [QuasiCompact f] :
-      ∃ o : etaleLowerShriek (ModuleCat.{u + 1} A) f inferInstance ≅ L f,
-        ∀ M, o.hom.app M ≫ (ι f).app M =
-          etaleLowerShriekToLowerStar (ModuleCat.{u + 1} A) f M := by
-    obtain ⟨Z, j, p, hj, hjq, hpf, hcomm⟩ :=
-      f.exists_isOpenImmersion_isFinite_of_locallyQuasiFinite
-    have := hj
-    have := hpf
-    let c : Compactification f := ⟨Z, p, j, hcomm.symm, inferInstance, hj⟩
-    have := isIso_etaleCompactificationGraphMap_of_isFinite A f c
-    obtain ⟨α, hα⟩ := hfac f c
-    refine ⟨asIso (etaleCompactificationGraphMap A f c) ≪≫ α, ?_⟩
-    intro M
-    simp only [Iso.trans_hom, NatTrans.comp_app, Category.assoc]
-    change (etaleCompactificationGraphMap A f c).app M ≫
-      (α.hom.app M ≫ (ι f).app M) = _
-    rw [← NatTrans.comp_app, hα]
-    exact compactSupportGraphSheafComparison_normalization A f c M
-  let o {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y]
-      (f : X ⟶ Y) [Etale f] [IsSeparated f] [QuasiCompact f] :=
-    Classical.choose (hoetale f)
-  have honorm {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y]
-      (f : X ⟶ Y) [Etale f] [IsSeparated f] [QuasiCompact f] (M) :
-      (o f).hom.app M ≫ (ι f).app M =
-        etaleLowerShriekToLowerStar (ModuleCat.{u + 1} A) f M :=
-    Classical.choose_spec (hoetale f) M
-  refine ⟨L, ι, o, DA h, DL h, DC h, DA e, DL e, DC e,
-    DA (h ≫ e), DL (h ≫ e), DC (h ≫ e), C h, C e, C (h ≫ e),
-    fun X _ => DA (𝟙 X), fun X _ => DL (𝟙 X), fun X _ => DC (𝟙 X),
-    fun X _ => C (𝟙 X), hi, hC h, hC e, hC (h ≫ e),
-    fun X _ => hC (𝟙 X), ?_, ?_, ?_, ?_, @honorm, ?_⟩
-  · intro c d hcd
-    have ht := congrArg Sigma.fst hcd
-    dsimp only at ht
-    subst T
-    have hf : h = 𝟙 V := (Sigma.mk.inj (eq_of_heq (Sigma.mk.inj hcd).2)).1
-    subst h
-    have hc : c = d := eq_of_heq (Sigma.mk.inj (eq_of_heq (Sigma.mk.inj hcd).2)).2
-    subst c
-    rfl
-  · intro c d hcd
-    have ht := congrArg Sigma.fst hcd
-    dsimp only at ht
-    subst B
-    have hf : e = 𝟙 T := (Sigma.mk.inj (eq_of_heq (Sigma.mk.inj hcd).2)).1
-    subst e
-    have hc : c = d := eq_of_heq (Sigma.mk.inj (eq_of_heq (Sigma.mk.inj hcd).2)).2
-    subst c
-    rfl
-  · intro c d hcd
-    have ht := congrArg Sigma.fst hcd
-    dsimp only at ht
-    subst B
-    have hf : h ≫ e = 𝟙 V := (Sigma.mk.inj (eq_of_heq (Sigma.mk.inj hcd).2)).1
-    have hc : HEq c d := (Sigma.mk.inj (eq_of_heq (Sigma.mk.inj hcd).2)).2
-    have hcongr (f g : V ⟶ V)
-        [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f] [LocallyQuasiFinite f]
-        [IsSeparated g] [LocallyOfFiniteType g] [QuasiCompact g] [LocallyQuasiFinite g]
-        (p : f = g) (c : Compactification f) (d : Compactification g) (q : HEq c d) :
-        HEq (C f c) (C g d) := by
-      subst g
-      cases eq_of_heq q
-      rfl
-    exact hcongr (h ≫ e) (𝟙 V) hf c d hc
+  obtain ⟨L, ι, hi, hp, ho, σ, -, hσ, -⟩ := properSupportSheafComposition A
+  let P : PSData A := ⟨L, ι, hp, ho, σ, hσ⟩
+  refine ⟨L, ι, pso P, ps_additive P h, ps_limits P h, ps_colimits P h,
+    ps_additive P e, ps_limits P e, ps_colimits P e, ps_additive P (h ≫ e),
+    ps_limits P (h ≫ e), ps_colimits P (h ≫ e), psC P h, psC P e, psC P (h ≫ e),
+    fun X _ => ps_additive P (𝟙 X), fun X _ => ps_limits P (𝟙 X),
+    fun X _ => ps_colimits P (𝟙 X), fun X _ => psC P (𝟙 X), hi, psC_comp P h, psC_comp P e,
+    psC_comp P (h ≫ e), fun X _ => psC_comp P (𝟙 X), psC_heq P h, psC_heq P e,
+    psC_heq P (h ≫ e), ?_, @pso_spec A _ _ P, ?_⟩
   · refine ⟨σ V T B h e, hσ V T B h e, ?_, ?_⟩
-    · let := DA h
-      let := DL h
-      let := DC h
-      let := DA e
-      let := DL e
-      let := DC e
-      let := DA (h ≫ e)
-      let := DL (h ≫ e)
-      let := DC (h ≫ e)
-      exact exactCompactificationUnit_composition A h e (L h) (L e) (L (h ≫ e))
-        (ι h) (ι e) (ι (h ≫ e)) (a h) (a e) (a (h ≫ e))
-        (ha h) (ha e) (ha (h ≫ e)) (C h) (C e) (C (h ≫ e))
-        (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) (σ V T B h e) (hσ V T B h e)
+    · have := ps_additive P h
+      have := ps_limits P h
+      have := ps_colimits P h
+      have := ps_additive P e
+      have := ps_limits P e
+      have := ps_colimits P e
+      have := ps_additive P (h ≫ e)
+      have := ps_limits P (h ≫ e)
+      have := ps_colimits P (h ≫ e)
+      exact exactCompactificationUnit_composition A h e (P.L h) (P.L e) (P.L (h ≫ e))
+        (P.ι h) (P.ι e) (P.ι (h ≫ e)) (psa P h) (psa P e) (psa P (h ≫ e))
+        (psa_spec P h) (psa_spec P e) (psa_spec P (h ≫ e)) (psC P h) (psC P e) (psC P (h ≫ e))
+        (psC_inv P h) (psC_inv P e) (psC_inv P (h ≫ e)) (σ V T B h e) (hσ V T B h e)
     · intro _ _ M W
-      exact etaleSupportNestedSummands A h e (L h) (L e) (L (h ≫ e))
-        (ι h) (ι e) (ι (h ≫ e)) (fun M W => (hi V B (h ≫ e) M W).1)
-        (o h) (o e) (o (h ≫ e)) (honorm h) (honorm e) (honorm (h ≫ e))
+      exact etaleSupportNestedSummands A h e (P.L h) (P.L e) (P.L (h ≫ e))
+        (P.ι h) (P.ι e) (P.ι (h ≫ e)) (fun M W => (hi V B (h ≫ e) M W).1)
+        (pso P h) (pso P e) (pso P (h ≫ e)) (pso_spec P h) (pso_spec P e) (pso_spec P (h ≫ e))
         (σ V T B h e) (hσ V T B h e) M W
   · intro X _
-    have := hproper (𝟙 X)
-    refine ⟨asIso (ι (𝟙 X)) ≪≫ lowerStarId (ModuleCat.{u + 1} A) X, rfl, ?_⟩
-    let := DA (𝟙 X)
-    let := DL (𝟙 X)
-    let := DC (𝟙 X)
-    exact exactCompactificationUnit_identity A X (L (𝟙 X)) (ι (𝟙 X))
-      (a (𝟙 X) (Compactification.ofIsProper (𝟙 X)))
-      (ha (𝟙 X) (Compactification.ofIsProper (𝟙 X)))
-      (C (𝟙 X) (Compactification.ofIsProper (𝟙 X))) rfl
+    have := ps_isIso P (𝟙 X)
+    have := ps_additive P (𝟙 X)
+    have := ps_limits P (𝟙 X)
+    have := ps_colimits P (𝟙 X)
+    refine ⟨asIso (P.ι (𝟙 X)) ≪≫ lowerStarId (ModuleCat.{u + 1} A) X, rfl, ?_⟩
+    exact exactCompactificationUnit_identity A X (P.L (𝟙 X)) (P.ι (𝟙 X))
+      (psa P (𝟙 X) (Compactification.ofIsProper (𝟙 X)))
+      (psa_spec P (𝟙 X) (Compactification.ofIsProper (𝟙 X)))
+      (psC P (𝟙 X) (Compactification.ofIsProper (𝟙 X)))
+      (psC_inv P (𝟙 X) (Compactification.ofIsProper (𝟙 X)))
 end AlgebraicGeometry.Etale

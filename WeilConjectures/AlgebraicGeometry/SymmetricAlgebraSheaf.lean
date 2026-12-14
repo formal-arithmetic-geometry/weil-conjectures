@@ -128,26 +128,26 @@ theorem coequifibered_toSymPresheaf [F.IsQuasicoherent] :
       F.toSymPresheaf).Coequifibered := by
   rw [AffineZariskiSite.coequifibered_iff_forall_isLocalizationAway]
   intro U f
-  let : Algebra Γ(X, U.1) Γ(X, X.basicOpen f) :=
+  let : Algebra Γ(X, U.val) Γ(X, X.basicOpen f) :=
     (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom.toAlgebra
-  let : Module Γ(X, U.1) Γ(F, X.basicOpen f) :=
+  let : Module Γ(X, U.val) Γ(F, X.basicOpen f) :=
     Module.compHom _ (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom
-  have : IsScalarTower Γ(X, U.1) Γ(X, X.basicOpen f) Γ(F, X.basicOpen f) :=
+  have : IsScalarTower Γ(X, U.val) Γ(X, X.basicOpen f) Γ(F, X.basicOpen f) :=
     { smul_assoc := fun r a m ↦ by
         change (X.presheaf.map (homOfLE (X.basicOpen_le f)).op r * a) • m =
           X.presheaf.map (homOfLE (X.basicOpen_le f)).op r • (a • m)
         exact mul_smul _ _ _ }
   have : IsLocalization (Submonoid.powers f) Γ(X, X.basicOpen f) :=
-    U.2.isLocalization_basicOpen f
-  have hbc := quasiCoherent_affine_section_baseChange X F (X.affineBasicOpen f) ⟨U.1, U.2⟩
+    U.property.isLocalization_basicOpen f
+  have hbc := quasiCoherent_affine_section_baseChange X F (X.affineBasicOpen f) ⟨U.val, U.property⟩
     (X.basicOpen_le f)
   dsimp only [Scheme.affineBasicOpen] at hbc
   obtain ⟨c, hc, hs, ht⟩ := hbc
-  let g : Γ(F, U.1) →ₗ[Γ(X, U.1)] Γ(F, X.basicOpen f) :=
+  let g : Γ(F, U.val) →ₗ[Γ(X, U.val)] Γ(F, X.basicOpen f) :=
     { toFun := F.presheaf.map (homOfLE (X.basicOpen_le f)).op
       map_add' := map_add _
       map_smul' := fun r m ↦ F.map_smul _ r m }
-  let d : (Γ(X, X.basicOpen f) ⊗[Γ(X, U.1)] Γ(F, U.1)) →ₗ[
+  let d : (Γ(X, X.basicOpen f) ⊗[Γ(X, U.val)] Γ(F, U.val)) →ₗ[
       Γ(X, X.basicOpen f)] Γ(F, X.basicOpen f) :=
     { toFun := fun t ↦ c ((TensorProduct.comm _ _ _) t)
       map_add' := by intro a b; simp

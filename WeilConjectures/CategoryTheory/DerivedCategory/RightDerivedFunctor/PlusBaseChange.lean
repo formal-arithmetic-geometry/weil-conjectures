@@ -237,10 +237,10 @@ theorem isIso_rightDerivedFunctorPlusBaseChange_of_rightAcyclic [PreservesFinite
       Nonempty (DerivedCategory.Plus.Qh.obj K ≅ X) :=
     ⟨_, ⟨DerivedCategory.Plus.Qh.objObjPreimageIso X⟩⟩
   obtain ⟨M, rfl⟩ := HomotopyCategory.Plus.quotient_obj_surjective K
-  obtain ⟨a, _⟩ := M.2
+  obtain ⟨a, _⟩ := M.property
   obtain ⟨T, _, i, hi⟩ := CochainComplex.Plus.exists_quasiIso_injective M a
   let T' := (InjectiveObject.ι B).mapCochainComplexPlus.obj T
-  have : ∀ n, Injective (T'.obj.X n) := fun n ↦ (T.obj.X n).2
+  have : ∀ n, Injective (T'.obj.X n) := fun n ↦ (T.obj.X n).property
   have : IsIso (DerivedCategory.Plus.Qh.map ((HomotopyCategory.Plus.quotient B).map i)) :=
     Localization.inverts DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso B) _
       ((HomotopyCategory.quotient_map_mem_quasiIso_iff _).2 hi)
@@ -248,7 +248,7 @@ theorem isIso_rightDerivedFunctorPlusBaseChange_of_rightAcyclic [PreservesFinite
     NatTrans.isIso_app_iff_of_iso _
       (asIso (DerivedCategory.Plus.Qh.map ((HomotopyCategory.Plus.quotient B).map i)))]
   set K' := (HomotopyCategory.Plus.quotient B).obj T'
-  have hK' : ∀ n : ℤ, Injective (K'.obj.as.X n) := fun n ↦ (T.obj.X n).2
+  have hK' : ∀ n : ℤ, Injective (K'.obj.as.X n) := fun n ↦ (T.obj.X n).property
   have h₁ : IsIso (G.rightDerivedFunctorPlusUnith.app K') := inferInstance
   let LT : CochainComplex.Plus B' := ⟨(β.mapHomotopyCategoryPlus.obj K').obj.as,
     (HomotopyCategory.plus_quotient_obj_iff _).1 (β.mapHomotopyCategoryPlus.obj K').property⟩

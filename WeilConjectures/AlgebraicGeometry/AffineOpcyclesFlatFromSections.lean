@@ -36,7 +36,7 @@ private theorem identity_appLE_self (S : Scheme.{u}) (V : S.Opens) :
 set_option backward.isDefEq.respectTransparency false in
 private theorem flat_sections_of_flat_top (S : Scheme.{u}) (hS : IsAffine S)
     (M : S.Modules) [M.IsQuasicoherent] (hflat : Module.Flat Γ(S, ⊤) Γ(M, ⊤))
-    (U : S.affineOpens) : Module.Flat Γ(S, U.1) Γ(M, U.1) := by
+    (U : S.affineOpens) : Module.Flat Γ(S, U.val) Γ(M, U.val) := by
   let := hS
   have hmod (V : S.Opens) : Module.compHom Γ(M, V)
       ((𝟙 S : S ⟶ S).appLE V V le_rfl).hom =
@@ -57,24 +57,24 @@ private theorem flat_sections_of_flat_top (S : Scheme.{u}) (hS : IsAffine S)
         (TensorProduct Γ(S, ⊤) (S.presheaf.stalk x) Γ(M, ⊤)) :=
       Module.Flat.baseChange _ _ _
     exact Module.Flat.of_linearEquiv e.symm
-  let B := Γ(S, U.1)
-  let x (P : Ideal B) [hP : P.IsMaximal] := U.2.fromSpec ⟨P, hP.isPrime⟩
-  have hx (P : Ideal B) [hP : P.IsMaximal] : x P ∈ U.1 :=
-    (U.2.isoSpec.inv ⟨P, hP.isPrime⟩).2
+  let B := Γ(S, U.val)
+  let x (P : Ideal B) [hP : P.IsMaximal] := U.property.fromSpec ⟨P, hP.isPrime⟩
+  have hx (P : Ideal B) [hP : P.IsMaximal] : x P ∈ U.val :=
+    (U.property.isoSpec.inv ⟨P, hP.isPrime⟩).property
   let (P : Ideal B) [P.IsMaximal] : Algebra B (S.presheaf.stalk (x P)) :=
     TopCat.Presheaf.algebra_section_stalk S.presheaf ⟨x P, hx P⟩
   have (P : Ideal B) [hP : P.IsMaximal] :
       IsLocalization.AtPrime (S.presheaf.stalk (x P)) P :=
-    U.2.isLocalization_stalk' ⟨P, hP.isPrime⟩ (hx P)
+    U.property.isLocalization_stalk' ⟨P, hP.isPrime⟩ (hx P)
   let N (P : Ideal B) [P.IsMaximal] :=
-    TensorProduct B (S.presheaf.stalk (x P)) Γ(M, U.1)
-  let f (P : Ideal B) [P.IsMaximal] : Γ(M, U.1) →ₗ[B] N P :=
-    TensorProduct.mk B (S.presheaf.stalk (x P)) Γ(M, U.1) 1
+    TensorProduct B (S.presheaf.stalk (x P)) Γ(M, U.val)
+  let f (P : Ideal B) [P.IsMaximal] : Γ(M, U.val) →ₗ[B] N P :=
+    TensorProduct.mk B (S.presheaf.stalk (x P)) Γ(M, U.val) 1
   let Hloc : ∀ (P : Ideal B) [P.IsMaximal], IsLocalizedModule.AtPrime P (f P) :=
     fun P _ ↦ by
       dsimp [f, N]
       infer_instance
-  refine @Module.flat_of_isLocalized_maximal B B _ _ _ Γ(M, U.1) _ _ _ _
+  refine @Module.flat_of_isLocalized_maximal B B _ _ _ Γ(M, U.val) _ _ _ _
     N _ _ _ _ f Hloc ?_
   intro P hP
   have ht := affine_sections_stalk_tensor_presentation M U (x P) (hx P)
@@ -147,14 +147,14 @@ theorem affine_opcycles_flat_from_sections (S : Scheme.{u}) (hS : IsAffine S)
   have htop : Module.Flat Γ(S, ⊤) Γ(C.opcycles a, ⊤) :=
     Module.Flat.of_linearEquiv e.toLinearEquiv.symm
   intro V U hUV
-  let := ((𝟙 S : S ⟶ S).appLE V.1 U.1 hUV).hom.toAlgebra
-  have : Module.Flat Γ(S, V.1) Γ(S, U.1) :=
+  let := ((𝟙 S : S ⟶ S).appLE V.val U.val hUV).hom.toAlgebra
+  have : Module.Flat Γ(S, V.val) Γ(S, U.val) :=
     HasRingHomProperty.appLE @Flat (𝟙 S) inferInstance V U hUV
   have := flat_sections_of_flat_top S hS (C.opcycles a) htop U
-  let : Module Γ(S, V.1) Γ(C.opcycles a, U.1) :=
-    Module.compHom _ ((𝟙 S : S ⟶ S).appLE V.1 U.1 hUV).hom
-  have : IsScalarTower Γ(S, V.1) Γ(S, U.1) Γ(C.opcycles a, U.1) :=
+  let : Module Γ(S, V.val) Γ(C.opcycles a, U.val) :=
+    Module.compHom _ ((𝟙 S : S ⟶ S).appLE V.val U.val hUV).hom
+  have : IsScalarTower Γ(S, V.val) Γ(S, U.val) Γ(C.opcycles a, U.val) :=
     ⟨fun r b m ↦ mul_smul _ _ _⟩
-  exact Module.Flat.trans Γ(S, V.1) Γ(S, U.1) Γ(C.opcycles a, U.1)
+  exact Module.Flat.trans Γ(S, V.val) Γ(S, U.val) Γ(C.opcycles a, U.val)
 
 end AlgebraicGeometry.Scheme.Modules

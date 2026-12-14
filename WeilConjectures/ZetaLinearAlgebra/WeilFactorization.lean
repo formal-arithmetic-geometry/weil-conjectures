@@ -106,9 +106,9 @@ along a ring embedding `ι : K →+* ℂ`. -/
 theorem map_zeta_mul_prod_even_eq_prod_odd (ι : K →+* ℂ) {Z : PowerSeries ℚ}
     (hZ : PowerSeries.map (algebraMap ℚ K) Z = D.zeta) :
     PowerSeries.map (algebraMap ℚ ℂ) Z *
-        ∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.1,
+        ∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.val,
           (((D.P i).map ι : Polynomial ℂ) : PowerSeries ℂ) =
-      ∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.1,
+      ∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.val,
         (((D.P i).map ι : Polynomial ℂ) : PowerSeries ℂ) := by
   have hcomp : ι.comp (algebraMap ℚ K) = algebraMap ℚ ℂ := Subsingleton.elim _ _
   have hmapZ : PowerSeries.map (algebraMap ℚ ℂ) Z = PowerSeries.map ι D.zeta := by
@@ -124,9 +124,9 @@ of the complexified reciprocal characteristic polynomials cross-multiply against
 theorem prod_odd_mul_eq_prod_even_mul (ι : K →+* ℂ) {Z : PowerSeries ℚ}
     (hZ : PowerSeries.map (algebraMap ℚ K) Z = D.zeta) {A B : Polynomial ℚ}
     (h : Z * (B : PowerSeries ℚ) = (A : PowerSeries ℚ)) :
-    (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.1, (D.P i).map ι) *
+    (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.val, (D.P i).map ι) *
         B.map (algebraMap ℚ ℂ) =
-      (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.1, (D.P i).map ι) *
+      (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.val, (D.P i).map ι) *
         A.map (algebraMap ℚ ℂ) := by
   have hcoe : ∀ s : Finset (Fin (r + 1)),
       ((∏ i ∈ s, (D.P i).map ι : Polynomial ℂ) : PowerSeries ℂ) =
@@ -157,7 +157,7 @@ integer coefficients, then there are integer polynomials `P 0, …, P (2 * d)` c
 the `(D.P i).map ι` which give a Weil factorisation of `Z` and satisfy the Riemann hypothesis:
 every complex root of `P i` has absolute value `q ^ (-i / 2)`. -/
 theorem exists_isWeilFactorization (hq : 1 < q) (ι : K →+* ℂ)
-    (hpure : ∀ i, ((D.P i).map ι).IsUniversallyPureOfWeight q i.1)
+    (hpure : ∀ i, ((D.P i).map ι).IsUniversallyPureOfWeight q i.val)
     (hzero : (D.P 0).map ι = 1 - Polynomial.X)
     (hlast : (D.P (Fin.last (2 * d))).map ι =
       1 - Polynomial.C ((q : ℂ) ^ d) * Polynomial.X)

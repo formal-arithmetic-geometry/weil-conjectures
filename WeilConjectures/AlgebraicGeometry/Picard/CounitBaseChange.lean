@@ -50,10 +50,10 @@ lemma Scheme.Modules.exists_finite_cover_isFreeGenerator {Y : Scheme.{u}} (ℒ :
     [SheafOfModules.IsInvertible.{u, u, u} ℒ] {W : Y.Opens} (hW : IsCompact (W : Set Y)) :
     ∃ (ι : Type u) (_ : Finite ι) (U : ι → Y.Opens), (∀ i, IsAffineOpen (U i)) ∧
       (∀ i, U i ≤ W) ∧ ⨆ i, U i = W ∧ ∀ i, ∃ e : Γ(ℒ, U i), IsFreeGenerator e := by
-  choose U hxU hUW he using fun x : W ↦ exists_isFreeGenerator ℒ x.2
-  obtain ⟨s, hs⟩ := hW.elim_finite_subcover (fun x : W ↦ ((U x).1 : Set Y))
-    (fun x ↦ (U x).1.isOpen) (fun x hx ↦ Set.mem_iUnion.mpr ⟨⟨x, hx⟩, hxU _⟩)
-  refine ⟨s, inferInstance, fun x ↦ (U x).1, fun x ↦ (U x).2, fun x ↦ hUW x, ?_,
+  choose U hxU hUW he using fun x : W ↦ exists_isFreeGenerator ℒ x.property
+  obtain ⟨s, hs⟩ := hW.elim_finite_subcover (fun x : W ↦ ((U x).val : Set Y))
+    (fun x ↦ (U x).val.isOpen) (fun x hx ↦ Set.mem_iUnion.mpr ⟨⟨x, hx⟩, hxU _⟩)
+  refine ⟨s, inferInstance, fun x ↦ (U x).val, fun x ↦ (U x).property, fun x ↦ hUW x, ?_,
     fun x ↦ he x⟩
   refine le_antisymm (iSup_le fun x ↦ hUW x) fun x hx ↦ ?_
   obtain ⟨y, hys, hxy⟩ := Set.mem_iUnion₂.mp (hs hx)
@@ -235,7 +235,7 @@ theorem pullbackSection_baseChangeMap_ne_zero {T : Over (Spec (.of k))}
     LinearEquiv.ofBijective (ρ₀.codRestrict _ hρ₀)
       ⟨fun x x' hxx' ↦ eq_of_forall_presheaf_map_eq ℒ U hUsup x x' fun z ↦
         congr_fun (congrArg Subtype.val hxx') z, fun c ↦ by
-        obtain ⟨x, hx⟩ := exists_presheaf_map_eq_of_cechComplex_d_eq_zero ℒ U hUsup c.1 c.2
+        obtain ⟨x, hx⟩ := exists_presheaf_map_eq_of_cechComplex_d_eq_zero ℒ U hUsup c.val c.property
         exact ⟨x, Subtype.ext (funext hx)⟩⟩
   -- `1 ⊗ s ≠ 0`
   let σ : Γ(T.left, V) ≃ₗ[Γ(T.left, V)] Γ((pushforward sT).obj ℒ, V) :=

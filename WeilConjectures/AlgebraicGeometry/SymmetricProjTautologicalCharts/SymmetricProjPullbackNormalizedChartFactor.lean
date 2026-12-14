@@ -142,40 +142,40 @@ private theorem sectionOn_comp_middle {X Y Z : Scheme.{u}} (g : X ⟶ Y) (f : Y 
 
 private theorem tensor_hom_ext_affine {Y Z : Scheme.{u}} (f : Y ⟶ Z)
     (E : Z.Modules) [E.IsQuasicoherent] (U : Z.affineOpens)
-    (hU : f ⁻¹ᵁ U.1 = ⊤) (N : Y.Modules)
+    (hU : f ⁻¹ᵁ U.val = ⊤) (N : Y.Modules)
     (v w : (tensorPullback f).obj E ⟶ N)
-    (h : ∀ t : Γ(E, U.1),
-      v.app (f ⁻¹ᵁ U.1) (tensorPullbackSection f E U.1 t) =
-        w.app (f ⁻¹ᵁ U.1) (tensorPullbackSection f E U.1 t)) : v = w := by
+    (h : ∀ t : Γ(E, U.val),
+      v.app (f ⁻¹ᵁ U.val) (tensorPullbackSection f E U.val t) =
+        w.app (f ⁻¹ᵁ U.val) (tensorPullbackSection f E U.val t)) : v = w := by
   classical
   apply hom_ext
   intro V
   ext s
-  let I := {O : Y.affineOpens // O.1 ≤ V}
-  have hcover : V ≤ ⨆ O : I, O.1.1 := by
+  let I := {O : Y.affineOpens // O.val ≤ V}
+  have hcover : V ≤ ⨆ O : I, O.val.val := by
     intro x hx
     obtain ⟨O, hO, hxO, hOV⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp
       Y.isBasis_affineOpens hx
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨O, hO⟩, hOV⟩, hxO⟩
   apply TopCat.Sheaf.eq_of_locally_eq' ⟨N.presheaf, N.isSheaf⟩
-    (fun O : I ↦ O.1.1) V (fun O ↦ homOfLE O.2) hcover
+    (fun O : I ↦ O.val.val) V (fun O ↦ homOfLE O.property) hcover
   intro O
   rw [← Hom.app_presheaf_map, ← Hom.app_presheaf_map]
-  have hOU : O.1.1 ≤ f ⁻¹ᵁ U.1 := by rw [hU]; exact le_top
-  let : Algebra Γ(Z, U.1) Γ(Y, O.1.1) := (f.appLE U.1 O.1.1 hOU).hom.toAlgebra
-  let : ∀ G : Z.Modules, Module Γ(Z, U.1) Γ((tensorPullback f).obj G, O.1.1) :=
-    fun G ↦ Module.compHom _ (f.appLE U.1 O.1.1 hOU).hom
-  obtain ⟨c, hc, _, hp, _⟩ := exists_tensorPullback_affine_sections f U O.1 hOU
+  have hOU : O.val.val ≤ f ⁻¹ᵁ U.val := by rw [hU]; exact le_top
+  let : Algebra Γ(Z, U.val) Γ(Y, O.val.val) := (f.appLE U.val O.val.val hOU).hom.toAlgebra
+  let : ∀ G : Z.Modules, Module Γ(Z, U.val) Γ((tensorPullback f).obj G, O.val.val) :=
+    fun G ↦ Module.compHom _ (f.appLE U.val O.val.val hOU).hom
+  obtain ⟨c, hc, _, hp, _⟩ := exists_tensorPullback_affine_sections f U O.val hOU
   obtain ⟨t, ht⟩ := (hc E inferInstance).surjective
-    (((tensorPullback f).obj E).presheaf.map (homOfLE O.2).op s)
+    (((tensorPullback f).obj E).presheaf.map (homOfLE O.property).op s)
   rw [← ht]
   clear ht
   induction t using TensorProduct.inductionOn with
   | tmul t r =>
       rw [hp]
-      have hs := Classical.choose_spec (exists_tensorPullbackAdjunction f) E (op U.1) t
+      have hs := Classical.choose_spec (exists_tensorPullbackAdjunction f) E (op U.val) t
       have hs' : (((Classical.choose (exists_tensorPullbackAdjunction f)).unit.app E).val.app
-          (op U.1) t) = tensorPullbackSection f E U.1 t := by
+          (op U.val) t) = tensorPullbackSection f E U.val t := by
         unfold tensorPullbackSection
         exact hs
       rw [hs', Hom.app_smul, Hom.app_smul]
@@ -185,11 +185,11 @@ private theorem tensor_hom_ext_affine {Y Z : Scheme.{u}} (f : Y ⟶ Z)
 
 private theorem tensor_hom_ext_affine_on {Y Z : Scheme.{u}} (f : Y ⟶ Z)
     (E : Z.Modules) [E.IsQuasicoherent] (U : Z.affineOpens)
-    (hU : f ⁻¹ᵁ U.1 = ⊤) (V : Y.Opens) (hV : V = f ⁻¹ᵁ U.1)
+    (hU : f ⁻¹ᵁ U.val = ⊤) (V : Y.Opens) (hV : V = f ⁻¹ᵁ U.val)
     (N : Y.Modules) (v w : (tensorPullback f).obj E ⟶ N)
-    (h : ∀ t : Γ(E, U.1),
-      v.app V (sectionOn f E U.1 V hV.le t) =
-        w.app V (sectionOn f E U.1 V hV.le t)) : v = w := by
+    (h : ∀ t : Γ(E, U.val),
+      v.app V (sectionOn f E U.val V hV.le t) =
+        w.app V (sectionOn f E U.val V hV.le t)) : v = w := by
   subst V
   apply tensor_hom_ext_affine f E U hU N v w
   intro t
@@ -313,21 +313,21 @@ private theorem local_factor_of_chart_equations
     (χ : (tensorPullback i).obj L ≅ F) (χ' : (tensorPullback j).obj N ≅ F')
     (θ : (tensorPullback r).obj F ⟶ F')
     (e : (tensorPullback (k ≫ p)).obj E = (tensorPullback (p' ≫ g)).obj E)
-    (U : S.affineOpens) (V : X.Opens) (hV : V ≤ g ⁻¹ᵁ U.1)
-    (htop : (j ≫ (k ≫ p)) ⁻¹ᵁ U.1 = ⊤)
-    (hOV : j ⁻¹ᵁ k ⁻¹ᵁ p ⁻¹ᵁ U.1 ≤ j ⁻¹ᵁ p' ⁻¹ᵁ V)
-    (hOr : j ⁻¹ᵁ k ⁻¹ᵁ p ⁻¹ᵁ U.1 ≤ r ⁻¹ᵁ i ⁻¹ᵁ p ⁻¹ᵁ U.1)
-    (hcompat : ∀ t : Γ(E, U.1),
-      θ.app (j ⁻¹ᵁ k ⁻¹ᵁ p ⁻¹ᵁ U.1)
-        (sectionOn r F (i ⁻¹ᵁ p ⁻¹ᵁ U.1) (j ⁻¹ᵁ k ⁻¹ᵁ p ⁻¹ᵁ U.1) hOr
-          (χ.hom.app (i ⁻¹ᵁ p ⁻¹ᵁ U.1)
-            (tensorPullbackSection i L (p ⁻¹ᵁ U.1)
-              (q₀.app (p ⁻¹ᵁ U.1) (tensorPullbackSection p E U.1 t))))) =
-      χ'.hom.app (j ⁻¹ᵁ k ⁻¹ᵁ p ⁻¹ᵁ U.1)
-        (sectionOn j N (p' ⁻¹ᵁ V) (j ⁻¹ᵁ k ⁻¹ᵁ p ⁻¹ᵁ U.1) hOV
+    (U : S.affineOpens) (V : X.Opens) (hV : V ≤ g ⁻¹ᵁ U.val)
+    (htop : (j ≫ (k ≫ p)) ⁻¹ᵁ U.val = ⊤)
+    (hOV : j ⁻¹ᵁ k ⁻¹ᵁ p ⁻¹ᵁ U.val ≤ j ⁻¹ᵁ p' ⁻¹ᵁ V)
+    (hOr : j ⁻¹ᵁ k ⁻¹ᵁ p ⁻¹ᵁ U.val ≤ r ⁻¹ᵁ i ⁻¹ᵁ p ⁻¹ᵁ U.val)
+    (hcompat : ∀ t : Γ(E, U.val),
+      θ.app (j ⁻¹ᵁ k ⁻¹ᵁ p ⁻¹ᵁ U.val)
+        (sectionOn r F (i ⁻¹ᵁ p ⁻¹ᵁ U.val) (j ⁻¹ᵁ k ⁻¹ᵁ p ⁻¹ᵁ U.val) hOr
+          (χ.hom.app (i ⁻¹ᵁ p ⁻¹ᵁ U.val)
+            (tensorPullbackSection i L (p ⁻¹ᵁ U.val)
+              (q₀.app (p ⁻¹ᵁ U.val) (tensorPullbackSection p E U.val t))))) =
+      χ'.hom.app (j ⁻¹ᵁ k ⁻¹ᵁ p ⁻¹ᵁ U.val)
+        (sectionOn j N (p' ⁻¹ᵁ V) (j ⁻¹ᵁ k ⁻¹ᵁ p ⁻¹ᵁ U.val) hOV
           (q₁.app (p' ⁻¹ᵁ V)
             (tensorPullbackSection p' ((tensorPullback g).obj E) V
-              (sectionOn g E U.1 V hV t))))) :
+              (sectionOn g E U.val V hV t))))) :
     let P := (tensorPullback k).obj L
     let q := (tensorPullbackSectionComp k p).hom.app E ≫ (tensorPullback k).map q₀
     let q' := (eqToIso e).hom ≫ (tensorPullbackSectionComp p' g).hom.app E ≫ q₁
@@ -340,55 +340,55 @@ private theorem local_factor_of_chart_equations
       (tensorPullback r).map χ.hom ≫ θ ≫ χ'.inv
   refine ⟨v, ?_⟩
   apply (cancel_epi ((tensorPullbackSectionComp j (k ≫ p)).hom.app E)).mp
-  let O := j ⁻¹ᵁ k ⁻¹ᵁ p ⁻¹ᵁ U.1
-  have hO : O = (j ≫ (k ≫ p)) ⁻¹ᵁ U.1 := by
+  let O := j ⁻¹ᵁ k ⁻¹ᵁ p ⁻¹ᵁ U.val
+  have hO : O = (j ≫ (k ≫ p)) ⁻¹ᵁ U.val := by
     simp only [Scheme.Hom.comp_preimage]
     rfl
   apply tensor_hom_ext_affine_on (j ≫ (k ≫ p)) E U htop O hO
   intro t
-  have hM : k ⁻¹ᵁ p ⁻¹ᵁ U.1 ≤ (k ≫ p) ⁻¹ᵁ U.1 := comp_preimage_le k p le_rfl
-  have hVG : p' ⁻¹ᵁ V ≤ (k ≫ p) ⁻¹ᵁ U.1 := by
+  have hM : k ⁻¹ᵁ p ⁻¹ᵁ U.val ≤ (k ≫ p) ⁻¹ᵁ U.val := comp_preimage_le k p le_rfl
+  have hVG : p' ⁻¹ᵁ V ≤ (k ≫ p) ⁻¹ᵁ U.val := by
     rw [hw]
     exact p'.preimage_mono hV
-  have hq : q.app (k ⁻¹ᵁ p ⁻¹ᵁ U.1)
-      (sectionOn (k ≫ p) E U.1 (k ⁻¹ᵁ p ⁻¹ᵁ U.1) hM t) =
-      tensorPullbackSection k L (p ⁻¹ᵁ U.1)
-        (q₀.app (p ⁻¹ᵁ U.1) (tensorPullbackSection p E U.1 t)) :=
-    comp_map_section k p E L q₀ U.1 t
+  have hq : q.app (k ⁻¹ᵁ p ⁻¹ᵁ U.val)
+      (sectionOn (k ≫ p) E U.val (k ⁻¹ᵁ p ⁻¹ᵁ U.val) hM t) =
+      tensorPullbackSection k L (p ⁻¹ᵁ U.val)
+        (q₀.app (p ⁻¹ᵁ U.val) (tensorPullbackSection p E U.val t)) :=
+    comp_map_section k p E L q₀ U.val t
   have hq' : q'.app (p' ⁻¹ᵁ V)
-      (sectionOn (k ≫ p) E U.1 (p' ⁻¹ᵁ V) hVG t) =
+      (sectionOn (k ≫ p) E U.val (p' ⁻¹ᵁ V) hVG t) =
       q₁.app (p' ⁻¹ᵁ V)
         (tensorPullbackSection p' ((tensorPullback g).obj E) V
-          (sectionOn g E U.1 V hV t)) := by
+          (sectionOn g E U.val V hV t)) := by
     exact transported_quotient_section g p' (k ≫ p) hw E N q₁ e q' rfl
-      U.1 V hV hVG t
-  let s := sectionOn (j ≫ (k ≫ p)) E U.1 O hO.le t
-  let s' := sectionOn (k ≫ p) E U.1 (k ⁻¹ᵁ p ⁻¹ᵁ U.1) hM t
+      U.val V hV hVG t
+  let s := sectionOn (j ≫ (k ≫ p)) E U.val O hO.le t
+  let s' := sectionOn (k ≫ p) E U.val (k ⁻¹ᵁ p ⁻¹ᵁ U.val) hM t
   have hright :
       (((tensorPullbackSectionComp j (k ≫ p)).hom.app E ≫
         (tensorPullback j).map q').app O) s =
       sectionOn j N (p' ⁻¹ᵁ V) O hOV
         (q₁.app (p' ⁻¹ᵁ V)
           (tensorPullbackSection p' ((tensorPullback g).obj E) V
-            (sectionOn g E U.1 V hV t))) := by
+            (sectionOn g E U.val V hV t))) := by
     refine (comp_app_apply ((tensorPullbackSectionComp j (k ≫ p)).hom.app E)
       ((tensorPullback j).map q') O s).trans ?_
     refine (congrArg (((tensorPullback j).map q').app O)
-      (sectionOn_comp_middle j (k ≫ p) E U.1 (p' ⁻¹ᵁ V) O hVG hOV t)).trans ?_
+      (sectionOn_comp_middle j (k ≫ p) E U.val (p' ⁻¹ᵁ V) O hVG hOV t)).trans ?_
     exact (sectionOn_map j q' (p' ⁻¹ᵁ V) O hOV
-      (sectionOn (k ≫ p) E U.1 (p' ⁻¹ᵁ V) hVG t)).trans
+      (sectionOn (k ≫ p) E U.val (p' ⁻¹ᵁ V) hVG t)).trans
         (congrArg (sectionOn j N (p' ⁻¹ᵁ V) O hOV) hq')
-  have hmap := (sectionOn_map j q (k ⁻¹ᵁ p ⁻¹ᵁ U.1) O le_rfl s').trans
-      (congrArg (sectionOn j P (k ⁻¹ᵁ p ⁻¹ᵁ U.1) O le_rfl) hq)
+  have hmap := (sectionOn_map j q (k ⁻¹ᵁ p ⁻¹ᵁ U.val) O le_rfl s').trans
+      (congrArg (sectionOn j P (k ⁻¹ᵁ p ⁻¹ᵁ U.val) O le_rfl) hq)
   refine ((comp_app_apply ((tensorPullbackSectionComp j (k ≫ p)).hom.app E)
     ((tensorPullback j).map q ≫ v) O s).trans ?_).trans hright.symm
   refine (comp_app_apply ((tensorPullback j).map q) v O
     (((tensorPullbackSectionComp j (k ≫ p)).hom.app E).app O s)).trans ?_
   refine (congrArg (fun z ↦ v.app O (((tensorPullback j).map q).app O z))
-    (sectionOn_comp_middle j (k ≫ p) E U.1 (k ⁻¹ᵁ p ⁻¹ᵁ U.1) O hM le_rfl t)).trans ?_
+    (sectionOn_comp_middle j (k ≫ p) E U.val (k ⁻¹ᵁ p ⁻¹ᵁ U.val) O hM le_rfl t)).trans ?_
   refine (congrArg (v.app O) hmap).trans ?_
-  refine (chart_transport_section k i j r hr L N χ χ' θ (p ⁻¹ᵁ U.1) O le_rfl hOr
-    (q₀.app (p ⁻¹ᵁ U.1) (tensorPullbackSection p E U.1 t))).trans ?_
+  refine (chart_transport_section k i j r hr L N χ χ' θ (p ⁻¹ᵁ U.val) O le_rfl hOr
+    (q₀.app (p ⁻¹ᵁ U.val) (tensorPullbackSection p E U.val t))).trans ?_
   refine (congrArg (χ'.inv.app O) (hcompat t)).trans ?_
   rw [← ConcreteCategory.comp_apply, ← Hom.comp_app, Iso.hom_inv_id,
     Hom.id_app, ConcreteCategory.id_apply]
@@ -438,16 +438,16 @@ private theorem twist_map_generator_on
 
 private theorem normalized_chart_restrict {S : Scheme.{u}} (E : S.Modules)
     [E.IsQuasicoherent] (D : ProjectiveBundleQuotientGeometry.TautologicalQuotient E)
-    (U : S.affineOpens) (t : Γ(E, U.1))
+    (U : S.affineOpens) (t : Γ(E, U.val))
     (O : (Proj ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading U)).Opens)
     (hO : O ≤ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjι U ⁻¹ᵁ
-      (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1) :
+      (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val) :
     (D.chart U).hom.app O
       (sectionOn ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjι U) D.line
-        ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1) O hO
-        (D.quotient.app ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1)
+        ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val) O hO
+        (D.quotient.app ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val)
           (tensorPullbackSection (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom
-            E U.1 t))) =
+            E U.val t))) =
     (Proj.unitToTwist (quotientSymmetricGenerator E U t).property).app O
       (unitSectionsEquiv O 1) := by
   have hg := D.generator U t (quotientSymmetricGenerator E U t).property
@@ -455,7 +455,7 @@ private theorem normalized_chart_restrict {S : Scheme.{u}} (E : S.Modules)
   change (D.chart U).hom.app _
     (tensorPullbackSection _ D.line _
       (D.quotient.app _ (((tensorPullbackSectionAdjunction
-        (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom).unit.app E).app U.1 t))) = _ at hg
+        (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom).unit.app E).app U.val t))) = _ at hg
   rw [tensor_unit_section] at hg
   unfold sectionOn
   rw [Hom.app_presheaf_map, hg]
@@ -463,12 +463,12 @@ private theorem normalized_chart_restrict {S : Scheme.{u}} (E : S.Modules)
 
 private theorem normalized_chart_full {S : Scheme.{u}} (E : S.Modules)
     [E.IsQuasicoherent] (D : ProjectiveBundleQuotientGeometry.TautologicalQuotient E)
-    (U : S.affineOpens) (t : Γ(E, U.1)) :
+    (U : S.affineOpens) (t : Γ(E, U.val)) :
     (D.chart U).hom.app _
       (tensorPullbackSection ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjι U)
-        D.line ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1)
+        D.line ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val)
         (D.quotient.app _ (tensorPullbackSection
-          (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom E U.1 t))) =
+          (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom E U.val t))) =
       (Proj.unitToTwist (quotientSymmetricGenerator E U t).property).app _
         (unitSectionsEquiv _ 1) := by
   have h := normalized_chart_restrict E D U t _ le_rfl
@@ -488,18 +488,18 @@ theorem normalized_pullback_quotient_chart_factor
       ((Scheme.Modules.tensorPullback g).obj E))
     (b : Scheme.GradedAlgebraData.PullbackData g (SymmetricAlgebraSheaf.gradedAlgebraData E)
       (SymmetricAlgebraSheaf.gradedAlgebraData ((Scheme.Modules.tensorPullback g).obj E)))
-    (hb : ∀ (U : S.affineOpens) (W : X.affineOpens) (h : W.1 ≤ g ⁻¹ᵁ U.1)
-      (m : E.val.obj (op U.1)),
-      b.map h (SymmetricAlgebra.ι Γ(S, U.1) _ m) =
-        SymmetricAlgebra.ι Γ(X, W.1) _
+    (hb : ∀ (U : S.affineOpens) (W : X.affineOpens) (h : W.val ≤ g ⁻¹ᵁ U.val)
+      (m : E.val.obj (op U.val)),
+      b.map h (SymmetricAlgebra.ι Γ(S, U.val) _ m) =
+        SymmetricAlgebra.ι Γ(X, W.val) _
           (((Scheme.Modules.tensorPullback g).obj E).presheaf.map (homOfLE h).op
-            (Scheme.Modules.tensorPullbackSection g E U.1 m)))
+            (Scheme.Modules.tensorPullbackSection g E U.val m)))
     (e : (Scheme.Modules.tensorPullback
         (b.relProjComparison ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom)).obj E =
       (Scheme.Modules.tensorPullback
         ((SymmetricAlgebraSheaf.gradedAlgebraData
           ((Scheme.Modules.tensorPullback g).obj E)).relProjHom ≫ g)).obj E)
-    (U₀ : S.affineOpens) (V : X.affineOpens) (hV : V.1 ≤ g ⁻¹ᵁ U₀.1) :
+    (U₀ : S.affineOpens) (V : X.affineOpens) (hV : V.val ≤ g ⁻¹ᵁ U₀.val) :
     let P := (tensorPullback b.relProjComparison).obj D.line
     let q := (tensorPullbackSectionComp b.relProjComparison
       (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom).hom.app E ≫
@@ -531,45 +531,45 @@ theorem normalized_pullback_quotient_chart_factor
   let j := A'.relProjι V
   let r := Proj.map (b.map hV) (b.irrelevant_le_map hV)
   have hr : j ≫ k = r ≫ i := b.relProjι_relProjComparison hV
-  have htop : (j ≫ (k ≫ p)) ⁻¹ᵁ U₀.1 = ⊤ := by
+  have htop : (j ≫ (k ≫ p)) ⁻¹ᵁ U₀.val = ⊤ := by
     rw [← Category.assoc, hr, Category.assoc]
     dsimp only [i, p]
     simp only [Scheme.Hom.comp_preimage, A.relProjHom_preimage,
       Scheme.Hom.preimage_opensRange, Scheme.Hom.preimage_top]
-  let O := j ⁻¹ᵁ k ⁻¹ᵁ p ⁻¹ᵁ U₀.1
-  have hOV : O ≤ j ⁻¹ᵁ p' ⁻¹ᵁ V.1 := by
+  let O := j ⁻¹ᵁ k ⁻¹ᵁ p ⁻¹ᵁ U₀.val
+  have hOV : O ≤ j ⁻¹ᵁ p' ⁻¹ᵁ V.val := by
     dsimp only [j, p']
     rw [A'.relProjHom_preimage, Scheme.Hom.preimage_opensRange]
     exact le_top
-  have hOr : O ≤ r ⁻¹ᵁ i ⁻¹ᵁ p ⁻¹ᵁ U₀.1 := by
+  have hOr : O ≤ r ⁻¹ᵁ i ⁻¹ᵁ p ⁻¹ᵁ U₀.val := by
     have hh := congrArg (fun f : Proj (A'.grading V) ⟶ A.relProj ↦
-      f ⁻¹ᵁ (p ⁻¹ᵁ U₀.1)) hr
+      f ⁻¹ᵁ (p ⁻¹ᵁ U₀.val)) hr
     simpa only [Scheme.Hom.comp_preimage] using hh.le
   refine local_factor_of_chart_equations g p p' k i j r hr b.isPullback.w
     E D.line D'.line D.quotient D'.quotient (D.chart U₀) (D'.chart V)
     (Proj.twistPullbackMap (b.map hV) (b.irrelevant_le_map hV) 1)
-    e U₀ V.1 hV htop hOV hOr ?_
+    e U₀ V.val hV htop hOV hOr ?_
   intro t
   have hgen := normalized_chart_full E D U₀ t
   have hgen' := normalized_chart_restrict E' D' V
-    (sectionOn g E U₀.1 V.1 hV t) O hOV
+    (sectionOn g E U₀.val V.val hV t) O hOV
   have htw := twist_map_generator_on (b.map hV) (b.irrelevant_le_map hV)
     (quotientSymmetricGenerator E U₀ t).val
-    (quotientSymmetricGenerator E U₀ t).property (i ⁻¹ᵁ p ⁻¹ᵁ U₀.1) O hOr
+    (quotientSymmetricGenerator E U₀ t).property (i ⁻¹ᵁ p ⁻¹ᵁ U₀.val) O hOr
   have hg :
       (⟨b.map hV (quotientSymmetricGenerator E U₀ t).val,
         (b.map hV).map_mem (quotientSymmetricGenerator E U₀ t).property⟩ :
           A'.grading V 1) =
-        quotientSymmetricGenerator E' V (sectionOn g E U₀.1 V.1 hV t) := by
+        quotientSymmetricGenerator E' V (sectionOn g E U₀.val V.val hV t) := by
     apply Subtype.ext
     unfold quotientSymmetricGenerator sectionOn
     dsimp only
     exact hb U₀ V hV t
   have htw' := htw.trans (congrArg (fun m : A'.grading V 1 ↦
     (Proj.unitToTwist m.property).app O (unitSectionsEquiv O 1)) hg)
-  exact (congrArg (fun z : Γ(Proj.twist (A.grading U₀) 1, i ⁻¹ᵁ p ⁻¹ᵁ U₀.1) ↦
+  exact (congrArg (fun z : Γ(Proj.twist (A.grading U₀) 1, i ⁻¹ᵁ p ⁻¹ᵁ U₀.val) ↦
     (Proj.twistPullbackMap (b.map hV) (b.irrelevant_le_map hV) 1).app O
-      (sectionOn r (Proj.twist (A.grading U₀) 1) (i ⁻¹ᵁ p ⁻¹ᵁ U₀.1) O hOr z))
+      (sectionOn r (Proj.twist (A.grading U₀) 1) (i ⁻¹ᵁ p ⁻¹ᵁ U₀.val) O hOr z))
     hgen).trans (htw'.trans hgen'.symm)
 
 end AlgebraicGeometry.SymmetricProjTautologicalCharts

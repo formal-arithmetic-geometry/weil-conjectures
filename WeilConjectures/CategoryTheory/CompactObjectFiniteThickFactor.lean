@@ -40,7 +40,7 @@ theorem compact_mem_finite_thick_of_generators
     (K : C) (hK : IsCompactObject K) :
     ∃ (S : Finset I) (Q : C),
       (ObjectProperty.singleton
-        (∐ fun i : {i : I // i ∈ S} ↦ E i.1)).triangEnvelope Q ∧
+        (∐ fun i : {i : I // i ∈ S} ↦ E i.val)).triangEnvelope Q ∧
       Nonempty (Retract K Q) := by
   classical
   obtain ⟨X, t, hstart, hsteps, q, r, hT⟩ :=

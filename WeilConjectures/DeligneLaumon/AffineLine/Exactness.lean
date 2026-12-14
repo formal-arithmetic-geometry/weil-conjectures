@@ -107,7 +107,7 @@ theorem shortExact_map_directImage (ι : PadicAlgCl l →+* ℂ)
   have hδ : WeilComplex.homologySheafδ T 0 _ h01 = 0 := by
     apply WeilSheaf.eq_zero_of_forall_stalkAtMap
     intro x c
-    by_cases hx : x.1 ∈ Set.range j.base
+    by_cases hx : x.val ∈ Set.range j.base
     · -- Step 2: on the open, `j_*F → j_*F₂` restricts to the epimorphism `F → F₂`
       have : Epi ((WeilSheaf.upperStar j).map ((WeilComplex.homologySheaf 0).map T.mor₂)) := by
         have h := congrArg (WeilSheaf.upperStar j).map n₂
@@ -125,12 +125,12 @@ theorem shortExact_map_directImage (ι : PadicAlgCl l →+* ℂ)
         WeilSheaf.stalkAtMap_zero]
     · -- Steps 4–6: at a missing point, the weight gap
       have hE := exists_linearEquiv_dual_stalk_higherDirectImage j S.X₁ h₁ x hx
-      have hq : 1 < (X ↘ Spec (CommRingCat.of k₀)).residueCard x.1 :=
-        Nat.one_lt_pow ((X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.2)
+      have hq : 1 < (X ↘ Spec (CommRingCat.of k₀)).residueCard x.val :=
+        Nat.one_lt_pow ((X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.property)
           Finite.one_lt_card
       -- the source `(j_*F₂)_s̄` has weights at most `w`
       have hA : (((WeilComplex.homologySheaf 0).obj T.obj₃).stalk x).HasWeightsAtMost ι
-          ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.1) w :=
+          ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.val) w :=
         FrobeniusModule.HasWeightsAtMost.of_surjective
           (WeilSheaf.stalkAtMap _ _ _ (WeilSheaf.homologySheafZeroDerivedLowerStarIso j S.X₃).inv)
           (WeilSheaf.stalkAtMap_frobenius _ _ _ _) (WeilSheaf.surjective_stalkAtMap _ _ _ _)

@@ -61,7 +61,7 @@ private theorem verticalDiagramSite_isSheaf_types_iff
       rintro ⟨y₀, V₁⟩ ⟨z, W⟩ f g hf
       have H := hx.to_sieveCompatible f.2 g.2 hf
       dsimp only [y, Prod.sectR, Functor.comp_map, Functor.op_map] at H ⊢
-      simp only [prod_comp_fst, prod_comp_snd]
+      simp only [prod_comp, prod_comp]
       change P.map (Prod.mkHom (g.1 ≫ f.1) (𝟙 W)).op (x (g.2 ≫ f.2) _) = _
       rw [H]
       change (P.map (Prod.mkHom (𝟙 j) g.2).op ≫

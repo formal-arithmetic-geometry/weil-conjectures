@@ -57,7 +57,7 @@ theorem finite_stalk_integral_domain_factorization {X Y : Scheme.{u}}
   have : IsLocalization ((hU.preimage f).primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl T :=
     (hU.preimage f).isLocalization_stalk ⟨x, hxU⟩
   have hunit (m : M) : IsUnit (γ m) := by
-    obtain ⟨a, ha, he⟩ := m.2
+    obtain ⟨a, ha, he⟩ := m.property
     have hh := (IsLocalization.map_units R ⟨a, ha⟩).map (f.stalkMap x).hom
     change IsUnit ((f.stalkMap x).hom ((Y.presheaf.germ U (f x) hxU).hom a)) at hh
     simpa only [← he, γ, α, f.germ_stalkMap_apply] using hh

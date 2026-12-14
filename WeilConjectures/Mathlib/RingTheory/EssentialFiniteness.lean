@@ -48,7 +48,7 @@ theorem of_isArtinianRing_of_residueField [IsArtinianRing S] [IsLocalRing S]
     simp [hlift]
   let M : Submonoid A := (IsUnit.submonoid S).comap (algebraMap A S)
   let L := Localization M
-  let f : L →+* S := IsLocalization.lift (M := M) (g := algebraMap A S) fun m ↦ m.2
+  let f : L →+* S := IsLocalization.lift (M := M) (g := algebraMap A S) fun m ↦ m.property
   let _ : Algebra L S := f.toAlgebra
   have hf (a : A) : f (algebraMap A L a) = a := IsLocalization.lift_eq _ _
   have : IsScalarTower R L S := .of_algebraMap_eq fun r ↦ by

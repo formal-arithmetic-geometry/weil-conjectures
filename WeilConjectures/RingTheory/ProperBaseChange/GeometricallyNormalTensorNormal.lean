@@ -207,12 +207,12 @@ private theorem normal_tensor_of_directed_cover_left
   let I := {A : Subalgebra k R // A ∈ P}
   have : Nonempty I := hne.to_subtype
   have : IsDirectedOrder I := ⟨fun i j ↦ by
-    obtain ⟨A, hA, hi, hj⟩ := hdir i.1 i.2 j.1 j.2
+    obtain ⟨A, hA, hi, hj⟩ := hdir i.val i.property j.val j.property
     exact ⟨⟨A, hA⟩, hi, hj⟩⟩
-  let inc {i j : I} (h : i ≤ j) : i.1 →ₐ[k] j.1 := Subalgebra.inclusion h
-  let val (i : I) : i.1 →ₐ[k] R := i.1.val
+  let inc {i j : I} (h : i ≤ j) : i.val →ₐ[k] j.val := Subalgebra.inclusion h
+  let val (i : I) : i.val →ₐ[k] R := i.val.val
   let F : I ⥤ CommRingCat.{max u v} :=
-    { obj i := CommRingCat.of (i.1 ⊗[k] B)
+    { obj i := CommRingCat.of (i.val ⊗[k] B)
       map {i j} f := CommRingCat.ofHom
         (Algebra.TensorProduct.map (inc (leOfHom f)) (AlgHom.id k B)).toRingHom
       map_id i := by ext <;> rfl
@@ -223,7 +223,7 @@ private theorem normal_tensor_of_directed_cover_left
         { app i := CommRingCat.ofHom
             (Algebra.TensorProduct.map (val i) (AlgHom.id k B)).toRingHom
           naturality {i j} f := by ext <;> rfl } }
-  have hsup : ⨆ i : I, i.1 = ⊤ := by
+  have hsup : ⨆ i : I, i.val = ⊤ := by
     apply top_unique
     intro x _
     obtain ⟨A, hA, hx⟩ := hcover x
@@ -231,11 +231,11 @@ private theorem normal_tensor_of_directed_cover_left
   have hU : IsColimit U := by
     apply IsColimit.ofExistsUnique
     intro c
-    let left (i : I) : i.1 →+* c.pt :=
+    let left (i : I) : i.val →+* c.pt :=
       (c.ι.app i).hom.comp Algebra.TensorProduct.includeLeftRingHom
     let right (i : I) : B →+* c.pt :=
       (c.ι.app i).hom.comp Algebra.TensorProduct.includeRight.toRingHom
-    have hleft {i j : I} (h : i ≤ j) (x : i.1) :
+    have hleft {i j : I} (h : i ≤ j) (x : i.val) :
         left j (inc h x) = left i x := by
       have hh := ConcreteCategory.congr_hom (c.w (homOfLE h)) (x ⊗ₜ[k] 1)
       simpa [F, left] using hh
@@ -251,25 +251,25 @@ private theorem normal_tensor_of_directed_cover_left
     have hb (i : I) : b = right i := hright_all i0 i
     let : Algebra k c.pt := (b.comp (algebraMap k B)).toAlgebra
     let bAlg : B →ₐ[k] c.pt := { b with commutes' := fun _ ↦ rfl }
-    let leftAlg (i : I) : i.1 →ₐ[k] c.pt :=
+    let leftAlg (i : I) : i.val →ₐ[k] c.pt :=
       { toRingHom := left i
         commutes' := by
           intro a
-          change left i (algebraMap k i.1 a) = b (algebraMap k B a)
+          change left i (algebraMap k i.val a) = b (algebraMap k B a)
           rw [hb i]
           exact congrArg (c.ι.app i).hom
             (RingHom.congr_fun TensorProduct.includeLeftRingHom_comp_algebraMap a) }
     let rAlg : R →ₐ[k] c.pt :=
-      (Subalgebra.iSupLift (fun i : I ↦ i.1) (Subtype.mono_coe _).directed_le
+      (Subalgebra.iSupLift (fun i : I ↦ i.val) (Subtype.val_monotone _).directed_le
         leftAlg (fun i j hij ↦ AlgHom.ext (fun x ↦ (hleft hij x).symm))
         ⊤ hsup.ge).comp Subalgebra.topEquiv.symm.toAlgHom
     let r := rAlg.toRingHom
-    have hr (i : I) (x : i.1) : r (x : R) = left i x := by
-      have he : Subalgebra.topEquiv.symm.toAlgHom (i.1.val x) =
-          Subalgebra.inclusion (le_top : i.1 ≤ ⊤) x := Subtype.ext rfl
-      change (Subalgebra.iSupLift (fun i : I ↦ i.1) (Subtype.mono_coe _).directed_le
+    have hr (i : I) (x : i.val) : r (x : R) = left i x := by
+      have he : Subalgebra.topEquiv.symm.toAlgHom (i.val.val x) =
+          Subalgebra.inclusion (le_top : i.val ≤ ⊤) x := Subtype.ext rfl
+      change (Subalgebra.iSupLift (fun i : I ↦ i.val) (Subtype.val_monotone _).directed_le
         leftAlg (fun i j hij ↦ AlgHom.ext (fun x ↦ (hleft hij x).symm)) ⊤ hsup.ge)
-        (Subalgebra.topEquiv.symm.toAlgHom (i.1.val x)) = left i x
+        (Subalgebra.topEquiv.symm.toAlgHom (i.val.val x)) = left i x
       rw [he, Subalgebra.iSupLift_inclusion]
       rfl
     let m : U.pt ⟶ c.pt := CommRingCat.ofHom
@@ -293,17 +293,17 @@ private theorem normal_tensor_of_directed_cover_left
       obtain ⟨A, hA, hx⟩ := hcover x
       let i : I := ⟨A, hA⟩
       have hh := ConcreteCategory.congr_hom ((hn i).trans (hm i).symm)
-        ((⟨x, hx⟩ : i.1) ⊗ₜ[k] (1 : B))
+        ((⟨x, hx⟩ : i.val) ⊗ₜ[k] (1 : B))
       exact hh
     · ext x
       have hh := ConcreteCategory.congr_hom ((hn i0).trans (hm i0).symm)
-        ((1 : i0.1) ⊗ₜ[k] x)
+        ((1 : i0.val) ⊗ₜ[k] x)
       exact hh
   let : HasColimit F := ⟨⟨U, hU⟩⟩
   let e := CategoryTheory.Iso.commRingCatIsoToRingEquiv
     (colimit.isoColimitCocone ⟨U, hU⟩)
   exact normal_equiv e
-    (CommRingCat.isNormal_of_filtered_colimit F (fun i ↦ hnormal i.1 i.2))
+    (CommRingCat.isNormal_of_filtered_colimit F (fun i ↦ hnormal i.val i.property))
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.defeqAttrib.useBackward true in
@@ -404,13 +404,13 @@ private theorem normal_tensor_of_separable_field
     apply normal_tensor_of_directed_cover_left
       {D : Subalgebra k K | Smooth k D ∧ D.FG}
     · obtain ⟨D⟩ := hne
-      exact ⟨D.1, D.2⟩
+      exact ⟨D.val, D.property⟩
     · intro D hD E hE
       obtain ⟨F, hDF, hEF⟩ := hdir ⟨D, hD⟩ ⟨E, hE⟩
-      exact ⟨F.1, F.2, hDF, hEF⟩
+      exact ⟨F.val, F.property, hDF, hEF⟩
     · intro x
       obtain ⟨D, hx⟩ := hcover x
-      exact ⟨D.1, D.2, hx⟩
+      exact ⟨D.val, D.property, hx⟩
     · intro D hD
       let : Smooth k D := hD.1
       have hn := RingHom.Smooth.isNormalRing
@@ -531,7 +531,7 @@ private theorem localization_totalFraction_embedding
     (M : Submonoid R) [IsLocalization M S] (hM : M ≤ nonZeroDivisors R) :
     ∃ f : S →ₐ[R] FractionRing R, Function.Injective f := by
   let hu : ∀ s : M, IsUnit (algebraMap R (FractionRing R) s) :=
-    fun s ↦ IsLocalization.map_units (FractionRing R) (⟨(s : R), hM s.2⟩ : nonZeroDivisors R)
+    fun s ↦ IsLocalization.map_units (FractionRing R) (⟨(s : R), hM s.property⟩ : nonZeroDivisors R)
   refine ⟨IsLocalization.liftAlgHom (f := Algebra.ofId R (FractionRing R)) hu, ?_⟩
   change Function.Injective (IsLocalization.lift hu : S →+* FractionRing R)
   apply (IsLocalization.lift_injective_iff hu).mpr

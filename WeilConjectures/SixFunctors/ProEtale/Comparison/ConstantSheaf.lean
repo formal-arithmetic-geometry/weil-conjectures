@@ -99,7 +99,7 @@ lemma w_constToContinuousMapPresheaf :
       (fun p ↦ inferInstanceAs (IsOpenImmersion (Opens.ι _)))
       (fun p ↦ ⟨p, ⟨p, rfl⟩, rfl⟩) fun p ↦ ⟨ULift.up (s.down p), ?_⟩
     refine congrArg ULift.up (ContinuousMap.ext fun q ↦ ?_)
-    exact q.2.symm
+    exact q.property.symm
 
 /-- **Continuous maps to a discrete ring form the constant sheaf** (Bhatt–Scholze,
 Lemma 4.2.12): for a discrete topological ring `T`, the abelian sheaf `U ↦ C(U, T)` on the

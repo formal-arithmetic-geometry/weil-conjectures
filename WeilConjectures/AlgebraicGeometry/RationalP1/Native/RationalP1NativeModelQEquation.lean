@@ -47,18 +47,18 @@ attribute [local irreducible] derivedPullIso derivedPushHom derivedComapLowerSta
 theorem native_q_model_equation
     (l : ℕ) [Fact l.Prime] (E : PadicAlgCl.FiniteIntermediateField l)
     (Y : Scheme.{u})
-    (d : Diagram (Profinite.continuousMapRingObj.{u} E.1) Y
+    (d : Diagram (Profinite.continuousMapRingObj.{u} E.val) Y
       (fun X ↦ spRationalTwist X l E))
     (d' : Diagram (Profinite.padicAlgClRingObj.{u} l) Y (fun X ↦ spQbarTwist X l))
     (s : ScalarCompatibility (Profinite.padicSubfieldRingObjToPadicAlgCl l E) Y
       (fun X ↦ spRationalTwist X l E) (fun X ↦ spQbarTwist X l)
       (closureLineMap l E) d d')
-    (x : unit (Profinite.continuousMapRingObj.{u} E.1) Y ⟶ d.Rq.R.obj
+    (x : unit (Profinite.continuousMapRingObj.{u} E.val) Y ⟶ d.Rq.R.obj
       (((DerivedCategory.singleFunctor
-        (Modules (Profinite.continuousMapRingObj.{u} E.1) (ProjectiveLine Y)) 0).obj
+        (Modules (Profinite.continuousMapRingObj.{u} E.val) (ProjectiveLine Y)) 0).obj
         (spRationalTwist (ProjectiveLine Y) l E)) ⟦(2 : ℤ)⟧)) :
     let a := Profinite.padicSubfieldRingObjToPadicAlgCl.{u} l E
-    let Λ := Profinite.continuousMapRingObj.{u} E.1
+    let Λ := Profinite.continuousMapRingObj.{u} E.val
     let Λ' := Profinite.padicAlgClRingObj.{u} l
     let T := ((DerivedCategory.singleFunctor (Modules Λ (ProjectiveLine Y)) 0).obj
       (spRationalTwist (ProjectiveLine Y) l E)) ⟦(2 : ℤ)⟧

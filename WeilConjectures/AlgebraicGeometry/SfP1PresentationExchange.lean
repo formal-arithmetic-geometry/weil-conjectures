@@ -26,8 +26,8 @@ open scoped CategoryTheory.Functor
 
 namespace AlgebraicGeometry.Etale.SfP1Transport
 
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 attribute [local irreducible] DerivedCategory HasDerivedCategory.ofIsGrothendieckAbelian
   HasDerivedCategory.ofHasKInjectiveResolutions Functor.rightDerivedFunctor
@@ -53,7 +53,6 @@ theorem secondProjectionShriek_hom_app
     (eqToIso (secondProjectionShriek_eq A f)).hom.app B =
       𝟙 ((rightDerivedLowerShriek (ModuleCat.{u + 1} A) (pullback.snd f f)).obj B) := by
   rw [eqToIso.hom, eqToHom_refl, NatTrans.id_app]
-  unfold projection
   rfl
 
 /-- The second projection comparison with a fixed, reduced source functor. -/

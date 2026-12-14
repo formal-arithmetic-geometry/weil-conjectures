@@ -410,10 +410,10 @@ finite free extension F → E, without an extra hypothesis. -/
 def integralRationalScalarPullIso (ℓ : ℕ) [Fact ℓ.Prime]
     {F E : PadicAlgCl.FiniteIntermediateField ℓ} (i : F ≤ E)
     {U V : Scheme.{u}} (h : U ⟶ V) :
-    moduleObjectDerivedPullback (Profinite.padicIntegersRingObj ℓ F.1) h ⋙
+    moduleObjectDerivedPullback (Profinite.padicIntegersRingObj ℓ F.val) h ⋙
         (integralRationalScalarExtension ℓ i U) ≅
       (integralRationalScalarExtension ℓ i V) ⋙
-        moduleObjectDerivedPullback (Profinite.continuousMapRingObj E.1) h :=
+        moduleObjectDerivedPullback (Profinite.continuousMapRingObj E.val) h :=
   letI : ∀ X : Scheme.{u}, PreservesFiniteLimits
       (Mod.extendScalars (coefficientMap (integralRationalCoefficientMap ℓ i) X)) :=
     fun X ↦
@@ -438,10 +438,10 @@ def properIntegralRationalScalarComparison (ℓ : ℕ) [Fact ℓ.Prime]
     {F E : PadicAlgCl.FiniteIntermediateField ℓ} (i : F ≤ E)
     {U V : Scheme.{u}} (h : U ⟶ V)
     (J : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology U) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ F.1) U))) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ F.val) U))) :
     (integralRationalScalarExtension ℓ i V).obj
-          ((moduleObjectDerivedPushforward (Profinite.padicIntegersRingObj ℓ F.1) h).obj J) ⟶
-      (moduleObjectDerivedPushforward (Profinite.continuousMapRingObj E.1) h).obj
+          ((moduleObjectDerivedPushforward (Profinite.padicIntegersRingObj ℓ F.val) h).obj J) ⟶
+      (moduleObjectDerivedPushforward (Profinite.continuousMapRingObj E.val) h).obj
         ((integralRationalScalarExtension ℓ i U).obj J) :=
   letI : ∀ X : Scheme.{u}, PreservesFiniteLimits
       (Mod.extendScalars (coefficientMap (integralRationalCoefficientMap ℓ i) X)) :=
