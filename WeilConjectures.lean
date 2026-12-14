@@ -99,6 +99,7 @@ public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.Reduction
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.ReductionExtendScalars
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.RestrictCoextendScalars
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.RestrictScalars
+public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.RestrictScalarsMonoidal
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.RestrictScalarsSquare
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.RestrictScalarsUnit
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.RingedDirectImagePairingLax
@@ -15885,6 +15886,7 @@ public import WeilConjectures.CategoryTheory.ModuleRestrictionKernel.ModuleRestr
 public import WeilConjectures.CategoryTheory.ModuleSheafificationLocalIso
 public import WeilConjectures.CategoryTheory.ModuleSheafificationRestriction
 public import WeilConjectures.CategoryTheory.Mon.FilteredRingObjectCoconeColimit
+public import WeilConjectures.CategoryTheory.Monoidal.AdjunctionTranspose
 public import WeilConjectures.CategoryTheory.Monoidal.Braided.Adjunction
 public import WeilConjectures.CategoryTheory.Monoidal.BraidedLocalizationSquare
 public import WeilConjectures.CategoryTheory.Monoidal.BraidedTwistTensor
