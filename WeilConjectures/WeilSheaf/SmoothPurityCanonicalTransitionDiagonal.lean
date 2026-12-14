@@ -16,6 +16,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionUpperStarUnit
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalOrientationReductionOrientation
 public import WeilConjectures.SmoothPurity.UpperShriekBaseChangeReduction
+public import WeilConjectures.SmoothPurity.EtaleReductionChosenComparison
 public import WeilConjectures.Tactic.ExactModProofs
 public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalTransition
 
@@ -58,7 +59,7 @@ The smooth base change statement `hA` is derived from an `𝒪_E`-morphism
 `φ : Lp₂^* Rf^! 𝒪_E ⟶ Rp₁^! 𝒪_E` whose reductions are the étale base change maps
 `Lp₂^* ω_f ⟶ ω_{p₁}` (`derivedExtendScalarsDualizingComplexPullbackFstIso_eq_of_etaleReduction`).
 For `φ` the exceptional base change map followed by the unit comparison of `Lf^*`, this holds
-when the reduction comparisons are compatible with compact-support base change and with the units
+since the reduction comparisons are compatible with compact-support base change and with the units
 (`derivedExtendScalarsDualizingComplexPullbackFstIso_eq_of_compatible`), which gives
 `map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_compatible`.
 
@@ -372,9 +373,10 @@ theorem etaleReduction_map_comp_etaleReductionRelativeDualizingComplexIso_hom (m
 
 /-- **The identification `Ψ ω_{p₁} ≅ ω'_{p₁}` obtained by smooth base change is the one induced by
 the change of level** (the hypothesis `hA` of
-`map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_etaleReduction`), given, at
-every level `m`, that the reduction comparisons `γ` of `Rf_!` and `Rp₁_!` of the chosen
-compactifications are compatible with compact-support base change (`hσ`), see
+`map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_etaleReduction`): at every
+level `m`, the reduction comparisons `γ` of `Rf_!` and `Rp₁_!` of the chosen compactifications are
+compatible with compact-support base change
+(`etaleReductionLowerShriekBaseChangeCompatible_ofCompactification`), see
 `etaleReduction_map_comp_etaleReductionRelativeDualizingComplexIso_hom`; the reduction comparison
 `υ_f` of the pullback is compatible with the unit comparisons by
 `etaleReduction_map_εIso_inv_comp_etaleReductionUnitIso_hom`. -/
@@ -382,19 +384,16 @@ theorem derivedExtendScalarsDualizingComplexPullbackFstIso_eq_of_compatible (n :
     [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1)) X.left]
     [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) X.left]
     [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1)) (pullback f.left f.left)]
-    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) (pullback f.left f.left)]
-    (hσ : ∀ m : ℕ, EtaleReductionLowerShriekBaseChangeCompatible ℓ E.val m
-      (isPullback_fibreSquare f)
-      (etaleReductionLowerShriekIsoOfCompactification ℓ E.val m (compactificationOverField f))
-      (etaleReductionLowerShriekIsoOfCompactification ℓ E.val m
-        (compactificationOverField (fibreSquareFst f)))) :
+    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) (pullback f.left f.left)] :
     Etale.derivedExtendScalarsDualizingComplexPullbackFstIso
         (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.val n)
         (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.val n) f.left d
         (etaleReductionRelativeDualizingComplexExtendScalarsIso ℓ E f n) =
       etaleReductionRelativeDualizingComplexExtendScalarsIso ℓ E (fibreSquareFst f) n :=
   derivedExtendScalarsDualizingComplexPullbackFstIso_eq_of_etaleReduction ℓ E f d n _
-    fun m ↦ etaleReduction_map_comp_etaleReductionRelativeDualizingComplexIso_hom ℓ E f m (hσ m)
+    fun m ↦ etaleReduction_map_comp_etaleReductionRelativeDualizingComplexIso_hom ℓ E f m
+      (etaleReductionLowerShriekBaseChangeCompatible_ofCompactification ℓ E m
+        (isPullback_fibreSquare f) _ _)
       (etaleReduction_map_εIso_inv_comp_etaleReductionUnitIso_hom ℓ E.val m f)
 
 /-- **The composition isomorphisms `RΔ^! ω_{p₁} ≅ Λ_X` of the diagonal are compatible with the
@@ -666,11 +665,9 @@ theorem map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_com
 /-- **The composition isomorphisms `RΔ^! ω_{p₁} ≅ Λ_X` of the diagonal are compatible with the
 change of level** (the hypothesis `hε` of
 `etaleDualizingComplexTwistShiftCompatible_of_preservesKummerBoundaries`), given `hC` of
-`map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_etaleReduction` and, in place
-of `hA`, `hσ`: at every level `m`, the reduction comparisons `γ` of `Rf_!` and `Rp₁_!` of the
-chosen compactifications are compatible with compact-support base change
-(`EtaleReductionLowerShriekBaseChangeCompatible`). This gives `hA` by
-`derivedExtendScalarsDualizingComplexPullbackFstIso_eq_of_compatible`. -/
+`map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_etaleReduction`: its
+hypothesis `hA` holds by `derivedExtendScalarsDualizingComplexPullbackFstIso_eq_of_compatible`,
+the reduction comparisons being compatible with compact-support base change. -/
 theorem map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_compatible
     (n : ℕ)
     [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1)) X.left]
@@ -687,12 +684,7 @@ theorem map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_com
           (etaleReductionRelativeDualizingComplexIso ℓ E (fibreSquareFst f) m).hom ≫
         (Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId
           (integersModPowCoeff.{u} ℓ E.val m) (pullback.fst f.left f.left)
-          (pullback.diagonal f.left) (pullback.diagonal_fst f.left)).hom)
-    (hσ : ∀ m : ℕ, EtaleReductionLowerShriekBaseChangeCompatible ℓ E.val m
-      (isPullback_fibreSquare f)
-      (etaleReductionLowerShriekIsoOfCompactification ℓ E.val m (compactificationOverField f))
-      (etaleReductionLowerShriekIsoOfCompactification ℓ E.val m
-        (compactificationOverField (fibreSquareFst f)))) :
+          (pullback.diagonal f.left) (pullback.diagonal_fst f.left)).hom) :
     (integersModPowDerivedExtendScalars ℓ E.val n X.left).map
           (Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId
             (integersModPowCoeff.{u} ℓ E.val (n + 1)) (pullback.fst f.left f.left)
@@ -716,6 +708,6 @@ theorem map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_com
           (integersModPowCoeff.{u} ℓ E.val n) (pullback.fst f.left f.left)
           (pullback.diagonal f.left) (pullback.diagonal_fst f.left)).hom :=
   map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_compactification ℓ E f d n e
-    hC (derivedExtendScalarsDualizingComplexPullbackFstIso_eq_of_compatible ℓ E f d n hσ)
+    hC (derivedExtendScalarsDualizingComplexPullbackFstIso_eq_of_compatible ℓ E f d n)
 
 end AlgebraicGeometry.ProEtale.CondensedRing

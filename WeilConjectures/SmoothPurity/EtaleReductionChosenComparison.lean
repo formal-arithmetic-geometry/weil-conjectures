@@ -10,6 +10,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison
 public import WeilConjectures.TraceFormula.IntegralCompactPullbackReduction
 public import WeilConjectures.SixFunctors.Etale.Derived.OpenImmersionLowerShriekFormalism
 public import WeilConjectures.CategoryTheory.Adjunction.SquareCompatibleMateTransport
+public import WeilConjectures.SmoothPurity.EtaleReductionChosenBaseChange
 
 /-!
 # The canonical reduction comparisons of `Rf_!` are the chosen ones
@@ -247,6 +248,25 @@ theorem etaleReductionLowerShriekIsoOfCompactification_eq_chosenShriekIso {f : X
         etaleReductionLowerShriekIso_eq_chosenShriekIso]
     _ = etaleReductionChosenShriekIso ℓ E n f :=
       etaleReductionLowerShriekIsoOfComp_chosenShriekIso ℓ E n c.overI_overG
+
+variable {X' Y' : Over (Spec (.of k))} [LocallyOfFiniteType X'.hom] [QuasiCompact X'.hom]
+  [IsSeparated X'.hom] [LocallyOfFiniteType Y'.hom] [QuasiCompact Y'.hom] [IsSeparated Y'.hom]
+
+/-- **The canonical reduction comparisons are compatible with compact-support base change**: for a
+cartesian square `g' ≫ f = f' ≫ g` and compactifications `c` of `f` and `c'` of `f'`, the
+comparisons `etaleReductionLowerShriekIsoOfCompactification` satisfy
+`EtaleReductionLowerShriekBaseChangeCompatible`: they are the chosen comparisons
+(`etaleReductionLowerShriekIsoOfCompactification_eq_chosenShriekIso`), which are compatible with
+compact-support base change (`etaleReductionLowerShriekBaseChangeCompatible_chosenShriekIso`). -/
+theorem etaleReductionLowerShriekBaseChangeCompatible_ofCompactification {f : X ⟶ Y}
+    {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X} (sq : IsPullback g' f' f g)
+    (c : Compactification f.left) (c' : Compactification f'.left) :
+    EtaleReductionLowerShriekBaseChangeCompatible ℓ E.val n sq
+      (etaleReductionLowerShriekIsoOfCompactification ℓ E.val n c)
+      (etaleReductionLowerShriekIsoOfCompactification ℓ E.val n c') := by
+  rw [etaleReductionLowerShriekIsoOfCompactification_eq_chosenShriekIso,
+    etaleReductionLowerShriekIsoOfCompactification_eq_chosenShriekIso]
+  exact etaleReductionLowerShriekBaseChangeCompatible_chosenShriekIso ℓ E n sq
 
 end General
 
