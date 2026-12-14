@@ -474,6 +474,30 @@ theorem etaleReduction_map_upperShriekBaseChange_app_comp (sq : IsPullback g' f'
     (etaleReduction ℓ E n Y') γf γf' (etaleReductionUpperStarIso ℓ E n g')
     (etaleReductionUpperStarIso ℓ E n g) e e' (by with_reducible exact hσ) P
 
+/-- `etaleReduction_map_upperShriekBaseChange_app_comp` for the canonical comparisons
+`ζ = etaleReductionUpperShriekIso` of `Rf^!` and `Rf'^!`, the transposes of the comparisons `γ` of
+the chosen compactifications (`etaleReductionLowerShriekIsoOfCompactification`). -/
+theorem etaleReduction_map_upperShriekBaseChange_app_comp_etaleReductionUpperShriekIso
+    (sq : IsPullback g' f' f g) [HasCompactification f.left] [HasCompactification f'.left]
+    (hσ : EtaleReductionLowerShriekBaseChangeCompatible ℓ E n sq
+        (etaleReductionLowerShriekIsoOfCompactification ℓ E n (compactificationOverField f))
+        (etaleReductionLowerShriekIsoOfCompactification ℓ E n (compactificationOverField f')))
+    (P : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
+    (etaleReduction ℓ E n X').map ((PadicIntegersRingObj.upperShriekBaseChange ℓ E sq).app P) ≫
+        (etaleReductionUpperShriekIso ℓ E n f').hom.app
+          ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g).obj P) ≫
+        (Etale.rightDerivedUpperShriek (integersModPowCoeff.{u} ℓ E n) f'.left).map
+          ((etaleReductionUpperStarIso ℓ E n g).hom.app P) =
+      (etaleReductionUpperStarIso ℓ E n g').hom.app
+          ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E f).obj P) ≫
+        (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g'.left)).map
+          ((etaleReductionUpperShriekIso ℓ E n f).hom.app P) ≫
+        (Etale.rightDerivedUpperShriekBaseChangeMap (integersModPowCoeff.{u} ℓ E n)
+          sq.overLeft).app ((etaleReduction ℓ E n Y).obj P) := by
+  rw [etaleReductionUpperShriekIso_hom, etaleReductionUpperShriekIso_hom]
+  exact etaleReduction_map_upperShriekBaseChange_app_comp ℓ E n sq _ _ hσ P
+
+
 /-- **The reduction of the exceptional base change map with `𝒪_E`-coefficients**: for
 comparisons `γ_f`, `γ_{f'}` of the reduction modulo `ℓ` with `Rf_!` and `Rf'_!` whose transposes
 `(Rf^! K)_{𝒪_E ⧸ ℓ} ⟶ Rf^! (K_{𝒪_E ⧸ ℓ})` are invertible and which are compatible with
