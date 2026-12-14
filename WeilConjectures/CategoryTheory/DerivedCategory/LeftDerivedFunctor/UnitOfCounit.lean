@@ -5,7 +5,7 @@ Authors: Claude
 -/
 module
 
-public import Mathlib.CategoryTheory.Functor.Category
+public import Mathlib.CategoryTheory.Whiskering
 
 /-!
 # Unit comparisons of left derived functors through their counits
@@ -25,7 +25,9 @@ comparisons of the underived functors (for instance a monoidal isomorphism
 `G₁ ⋙ G₂ ≅ F₁ ⋙ F₂`). Then `α` is compatible with the composites of the unit comparisons
 (`CategoryTheory.Functor.app_unit_comp_map_comp_eq_of_counit`). The functors need not be exact.
 The statement is formulated for arbitrary functors and counits, so that it applies to unit
-comparisons given by their formulas rather than by instances.
+comparisons given by their formulas rather than by instances. The variant
+`CategoryTheory.Functor.app_unit_comp_map_comp_eq_of_counit_of_eq` takes the unit comparisons
+together with equations giving their formulas.
 -/
 
 @[expose] public section
@@ -78,5 +80,27 @@ lemma app_unit_comp_map_comp_eq_of_counit (α : LG₁ ⋙ LG₂ ≅ LF₁ ⋙ LF
     ← LG₂.map_comp_assoc εD'.inv, Iso.inv_hom_id, LG₂.map_id, id_comp, reassoc_of% hF,
     reassoc_of% hG, ← reassoc_of% hn, reassoc_of% (hα oHC), ← QE.map_comp_assoc,
     ← QE.map_comp_assoc, ← QE.map_comp_assoc, assoc, ht, QE.map_comp_assoc]
+
+/-- `CategoryTheory.Functor.app_unit_comp_map_comp_eq_of_counit` for unit comparisons `u` of the
+left derived functors given by their formulas `u = LF(ε) ≫ c ≫ Q(η) ≫ ε⁻¹` through the counits,
+with the counits of the composites `LF₁ ⋙ LF₂` and `LG₁ ⋙ LG₂` given as whiskered composites. -/
+lemma app_unit_comp_map_comp_eq_of_counit_of_eq (α : LG₁ ⋙ LG₂ ≅ LF₁ ⋙ LF₂)
+    (t : ∀ X : HC, G₂.obj (G₁.obj X) ⟶ F₂.obj (F₁.obj X))
+    (hα : ∀ X, α.hom.app (QC.obj X) ≫ (whiskerRight cF₁ LF₂ ≫ whiskerLeft F₁ cF₂).app X =
+      (whiskerRight cG₁ LG₂ ≫ whiskerLeft G₁ cG₂).app X ≫ QE.map (t X))
+    (ht : t oHC ≫ F₂.map ηF₁ ≫ ηF₂ = G₂.map ηG₁ ≫ ηG₂)
+    (εC : oC ⟶ QC.obj oHC) (εD : oD ⟶ QD.obj oHD) (εD' : oD' ⟶ QD'.obj oHD')
+    (εE : oE ⟶ QE.obj oHE) [IsIso εC] [IsIso εD] [IsIso εD'] [IsIso εE]
+    {uF₁ : LF₁.obj oC ⟶ oD} {uF₂ : LF₂.obj oD ⟶ oE} {uG₁ : LG₁.obj oC ⟶ oD'}
+    {uG₂ : LG₂.obj oD' ⟶ oE}
+    (huF₁ : uF₁ = LF₁.map εC ≫ cF₁.app oHC ≫ QD.map ηF₁ ≫ inv εD)
+    (huF₂ : uF₂ = LF₂.map εD ≫ cF₂.app oHD ≫ QE.map ηF₂ ≫ inv εE)
+    (huG₁ : uG₁ = LG₁.map εC ≫ cG₁.app oHC ≫ QD'.map ηG₁ ≫ inv εD')
+    (huG₂ : uG₂ = LG₂.map εD' ≫ cG₂.app oHD' ≫ QE.map ηG₂ ≫ inv εE) :
+    α.hom.app oC ≫ LF₂.map uF₁ ≫ uF₂ = LG₂.map uG₁ ≫ uG₂ := by
+  subst huF₁ huF₂ huG₁ huG₂
+  simpa only [asIso_hom, asIso_inv] using app_unit_comp_map_comp_eq_of_counit cF₁ cF₂ cG₁ cG₂
+    (asIso εC) (asIso εD) (asIso εD') (asIso εE) ηF₁ ηF₂ ηG₁ ηG₂ α t
+    (fun X ↦ by simpa using hα X) ht
 
 end CategoryTheory.Functor

@@ -88,6 +88,49 @@ attribute [local instance 20000] AlgebraicGeometry.Etale.sheafBraidedCategory
 open Functor.OplaxMonoidal Functor.LaxMonoidal _root_.DerivedCategory
 
 variable (ρ) in
+/-- The commutation `g^*(Λ' ⊗_Λ -) ≅ Λ' ⊗_Λ g^*(-)` on the homotopy categories carries the
+composite `g^*(Λ' ⊗ 𝟙) ⟶ g^* 𝟙 ⟶ 𝟙` of the unit comparisons to `Λ' ⊗ g^* 𝟙 ⟶ Λ' ⊗ 𝟙 ⟶ 𝟙`. -/
+lemma mapHomotopyCategoryEtaleSheafExtendScalarsCompUpperStarIso_hom_app_unit_comp_η :
+    (mapHomotopyCategoryEtaleSheafExtendScalarsCompUpperStarIso ρ g).hom.app (𝟙_ _) ≫
+        ((sheafExtendScalars ρ Z).mapHomotopyCategory (.up ℤ)).map
+          (η ((g)^*[ModuleCat.{u + 1} Λ].mapHomotopyCategory (.up ℤ))) ≫
+          η ((sheafExtendScalars ρ Z).mapHomotopyCategory (.up ℤ)) =
+      ((g)^*[ModuleCat.{u + 1} Λ'].mapHomotopyCategory (.up ℤ)).map
+          (η ((sheafExtendScalars ρ Y).mapHomotopyCategory (.up ℤ))) ≫
+        η ((g)^*[ModuleCat.{u + 1} Λ'].mapHomotopyCategory (.up ℤ)) := by
+  simp only [mapHomotopyCategoryEtaleSheafExtendScalarsCompUpperStarIso, Iso.trans_hom,
+    Iso.symm_hom, NatTrans.comp_app, Functor.mapHomotopyCategoryCompIso_refl_hom_app,
+    Functor.mapHomotopyCategoryCompIso_refl_inv_app, Category.id_comp, Category.comp_id]
+  rw [Functor.mapHomotopyCategory_map_η_comp_η, Functor.mapHomotopyCategory_map_η_comp_η]
+  exact Functor.natTransMapHomotopyCategory_app_unit_comp_η _
+
+variable (ρ) in
+/-- The unit comparison of `Ψ = L(Λ' ⊗_Λ -)` through its counit at the unit. -/
+lemma leftDerivedEtaleSheafExtendScalars_η_eq (W : Scheme.{u}) :
+    letI := (sheafExtendScalars ρ W).leftDerivedFunctorMonoidal
+    haveI := isIso_ε_Qh (Sheaf W.smallEtaleTopology (ModuleCat.{u + 1} Λ'))
+    η (L(sheafExtendScalars ρ W)) = (L(sheafExtendScalars ρ W)).map (ε Qh) ≫
+      (sheafExtendScalars ρ W).leftDerivedFunctorCounit.app (𝟙_ _) ≫
+        Qh.map (η ((sheafExtendScalars ρ W).mapHomotopyCategory (.up ℤ))) ≫
+          CategoryTheory.inv (ε Qh) := by
+  have := isIso_ε_Qh (Sheaf W.smallEtaleTopology (ModuleCat.{u + 1} Λ'))
+  simp only [← Category.assoc]
+  rw [IsIso.eq_comp_inv]
+  simpa only [Category.assoc] using
+    (sheafExtendScalars ρ W).leftDerivedFunctorMonoidal_η
+
+/-- `AlgebraicGeometry.Etale.leftDerivedUpperStar_η_eq` for sheaves of modules, stated with the
+instances used here so that the kernel compares them once. -/
+private lemma leftDerivedUpperStar_η_eq_moduleCat (R : Type (u + 1)) [CommRing R] :
+    letI := leftDerivedUpperStarOplaxMonoidal (ModuleCat.{u + 1} R) g
+    haveI := isIso_ε_Qh (Sheaf Z.smallEtaleTopology (ModuleCat.{u + 1} R))
+    η (L((g)^*[ModuleCat.{u + 1} R])) = (L((g)^*[ModuleCat.{u + 1} R])).map (ε Qh) ≫
+      (g)^*[ModuleCat.{u + 1} R].leftDerivedFunctorCounit.app (𝟙_ _) ≫
+        Qh.map (η ((g)^*[ModuleCat.{u + 1} R].mapHomotopyCategory (.up ℤ))) ≫
+          CategoryTheory.inv (ε Qh) :=
+  leftDerivedUpperStar_η_eq _ g
+
+variable (ρ) in
 /-- **The commutation of `Ψ` with the derived pullback is compatible with the unit
 comparisons.** The commutation `Ψ ⋙ Lg^* ≅ Lg^* ⋙ Ψ`
 (`AlgebraicGeometry.Etale.leftDerivedUpperStarEtaleSheafExtendScalarsIso`) carries the composite
@@ -110,31 +153,19 @@ lemma leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_unit_comp_η :
   have := isIso_ε_Qh (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ'))
   have := isIso_ε_Qh (Sheaf Z.smallEtaleTopology (ModuleCat.{u + 1} Λ))
   have := isIso_ε_Qh (Sheaf Z.smallEtaleTopology (ModuleCat.{u + 1} Λ'))
-  have h := Functor.app_unit_comp_map_comp_eq_of_counit
+  exact Functor.app_unit_comp_map_comp_eq_of_counit_of_eq
     (g)^*[ModuleCat.{u + 1} Λ].leftDerivedFunctorCounit
     (sheafExtendScalars ρ Z).leftDerivedFunctorCounit
     (sheafExtendScalars ρ Y).leftDerivedFunctorCounit
     (g)^*[ModuleCat.{u + 1} Λ'].leftDerivedFunctorCounit
-    (asIso (ε Qh)) (asIso (ε Qh)) (asIso (ε Qh)) (asIso (ε Qh))
-    (η ((g)^*[ModuleCat.{u + 1} Λ].mapHomotopyCategory (.up ℤ)))
-    (η ((sheafExtendScalars ρ Z).mapHomotopyCategory (.up ℤ)))
-    (η ((sheafExtendScalars ρ Y).mapHomotopyCategory (.up ℤ)))
-    (η ((g)^*[ModuleCat.{u + 1} Λ'].mapHomotopyCategory (.up ℤ)))
+    _ _ _ _
     (leftDerivedUpperStarEtaleSheafExtendScalarsIso ρ g)
     (fun K ↦ (mapHomotopyCategoryEtaleSheafExtendScalarsCompUpperStarIso ρ g).hom.app K)
-    (fun K ↦ by
-      simpa [leftDerivedUpperStarEtaleSheafExtendScalarsCounit,
-        leftDerivedEtaleSheafExtendScalarsUpperStarCounit] using
-        leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_comp_counit ρ g K)
-    (by
-      simp only [mapHomotopyCategoryEtaleSheafExtendScalarsCompUpperStarIso, Iso.trans_hom,
-        Iso.symm_hom, NatTrans.comp_app, Functor.mapHomotopyCategoryCompIso_refl_hom_app,
-        Functor.mapHomotopyCategoryCompIso_refl_inv_app, Category.id_comp, Category.comp_id]
-      rw [Functor.mapHomotopyCategory_map_η_comp_η, Functor.mapHomotopyCategory_map_η_comp_η]
-      exact Functor.natTransMapHomotopyCategory_app_unit_comp_η _)
-  simp only [asIso_hom, asIso_inv] at h
-  rw [leftDerivedUpperStar_η_eq, leftDerivedUpperStar_η_eq]
-  exact h
+    (leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_comp_counit ρ g)
+    (mapHomotopyCategoryEtaleSheafExtendScalarsCompUpperStarIso_hom_app_unit_comp_η ρ g)
+    (ε Qh) (ε Qh) (ε Qh) (ε Qh) (leftDerivedUpperStar_η_eq_moduleCat g Λ)
+    (leftDerivedEtaleSheafExtendScalars_η_eq ρ Z) (leftDerivedEtaleSheafExtendScalars_η_eq ρ Y)
+    (leftDerivedUpperStar_η_eq_moduleCat g Λ')
 
 /-- **The identifications `Ψ Λ_X ≅ Λ'_X` given by the unit comparison of `Ψ` are compatible with
 the derived pullbacks**

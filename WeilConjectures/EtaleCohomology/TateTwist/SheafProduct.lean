@@ -54,11 +54,16 @@ noncomputable def tateTwistSheafAddIso (X : Scheme.{u}) [HasInvertibleExponent �
       ((tateSheafTensorInverse Λ).addIso a b (a + b) rfl)
 
 
-private lemma tensorHom_eqToHom_comp {C : Type*} [Category C] [MonoidalCategory C]
-    {X X' Y Y' Z W : C} (h : X = X') (h' : Y = Y') (f : X' ⟶ Z) (g : Y' ⟶ W) :
-    (eqToHom h ≫ f) ⊗ₘ (eqToHom h' ≫ g) = eqToHom (by rw [h, h']) ≫ (f ⊗ₘ g) := by
-  subst h h'
-  simp
+/-- The products of a copy of a coherent family `P` are carried by isomorphisms
+`ψ m = eqToHom ≫ φ m` to a morphism `g` as soon as the products of `P` are carried by `φ` to `g`.
+Stated generically so that the kernel does not unfold the specific families. -/
+private lemma copy_addIso_hom_comp {C : Type*} [Category C] [MonoidalCategory C]
+    {P : IntTensorFamily C} {F : ℤ → C} (hF : F = P.obj) {G : ℤ → C} (ψ : ∀ m, F m ≅ G m)
+    (φ : ∀ m, P.obj m ⟶ G m) (hψ : ∀ m, (ψ m).hom = eqToHom (congrFun hF m) ≫ φ m) (a b : ℤ)
+    (g : G a ⊗ G b ⟶ G (a + b)) (h : (P.addIso a b).hom ≫ φ (a + b) = (φ a ⊗ₘ φ b) ≫ g) :
+    ((P.copy F hF).addIso a b).hom ≫ (ψ (a + b)).hom = ((ψ a).hom ⊗ₘ (ψ b).hom) ≫ g := by
+  subst hF
+  simpa [hψ, IntTensorFamily.copy_addIso] using h
 
 variable (X : Scheme.{u}) [HasInvertibleExponent Λ X] in
 /-- **The Tate twists are the Tate sheaves placed in degree zero, compatibly with the products**:
@@ -70,20 +75,10 @@ theorem tateTwistObjectAddIso_hom_comp_tateTwistObjectIsoSingleFunctor_hom (a b 
       ((tateTwistObjectIsoSingleFunctor Λ X a).hom ⊗ₘ
           (tateTwistObjectIsoSingleFunctor Λ X b).hom) ≫
         (singleFunctorObjTensorIso _ _ (flat_tateTwistSheaf Λ X a)).hom ≫
-          (DerivedCategory.singleFunctor _ 0).map (tateTwistSheafAddIso Λ X a b).hom := by
-  simp only [tateTwistObjectAddIso, IntTensorFamily.derivedTensorAddIso, tateTwistIntTensorFamily,
-    IntTensorFamily.copy_addIso, tateTwistObjectIsoSingleFunctor, Iso.trans_hom, eqToIso.hom,
-    Category.assoc, Functor.mapIso_hom, Iso.app_hom, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp]
-  have core : ((pullbackIntTensorFamily (ModuleCat.{u + 1} Λ) (tateIntTensorFamily Λ)
-      (toInvertibleExponentBase (Λ := Λ) X)).addIso a b).hom ≫
-        L((toInvertibleExponentBase (Λ := Λ) X)^*[ModuleCat.{u + 1} Λ]).map
-          ((tateSheafTensorInverse Λ).zpowSingleFunctorIso (a + b)).hom ≫
-        (singleFunctorCompLeftDerivedUpperStarIso (ModuleCat.{u + 1} Λ)
-          (toInvertibleExponentBase (Λ := Λ) X)).hom.app ((tateSheafTensorInverse Λ).zpow (a + b)) =
-      _ := pullbackIntTensorFamily_addIso_hom_comp (tateSheafTensorInverse Λ)
-        (toInvertibleExponentBase (Λ := Λ) X) a b
-  rw [core, tensorHom_eqToHom_comp, Category.assoc]
-  rfl
+          (DerivedCategory.singleFunctor _ 0).map (tateTwistSheafAddIso Λ X a b).hom :=
+  copy_addIso_hom_comp (tateTwistObject_eq Λ X) (tateTwistObjectIsoSingleFunctor Λ X) _
+    (fun _ ↦ rfl) a b _
+    (pullbackIntTensorFamily_addIso_hom_comp (tateSheafTensorInverse Λ)
+      (toInvertibleExponentBase (Λ := Λ) X) a b)
 
 end AlgebraicGeometry.Etale
