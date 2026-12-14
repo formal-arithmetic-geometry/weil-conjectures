@@ -1,0 +1,89 @@
+/-
+Copyright (c) 2026 Claude. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Claude
+-/
+module
+
+public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.RestrictScalarsMonoidal
+public import WeilConjectures.CategoryTheory.ModuleObjects.ExtendScalarsMonoidal
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.ChangeOfRings
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ResidueFieldModuleSheafMonoidal
+
+/-!
+# Change of finite coefficient rings in the two models is monoidal
+
+Let `ρ : T →+* T'` be a homomorphism of finite discrete commutative rings and `X` a scheme. The
+identification `ProEtale.finiteCoefficientModEquivalenceComapIso` of restriction of scalars of
+module objects along `T_X ⟶ T'_X` with restriction of scalars of pro-étale sheaves of modules
+along `ρ` is compatible with the tensor products: with the lax monoidal structures of both
+restrictions of scalars and the tensor isomorphisms
+`ProEtale.finiteCoefficientModEquivalenceTensorIso`
+(`ProEtale.map_μ_comap_comp_finiteCoefficientModEquivalenceComapIso_hom_app`). Both sides are
+read on underlying abelian sheaves, where the identification is the identity and the tensor
+isomorphisms become the tensor maps of the underlying abelian sheaf functors
+(`ProEtale.tensorObjπ_comp_map_finiteCoefficientModEquivalenceTensorIso_hom`).
+-/
+
+@[expose] public section
+
+universe u
+
+open CategoryTheory Limits MonoidalCategory MonObj
+
+open scoped CategoryTheory.Obj
+
+namespace AlgebraicGeometry.ProEtale
+
+open Scheme
+
+variable (X : Scheme.{u}) {T T' : Type} [TopologicalSpace T] [CommRing T] [IsTopologicalRing T]
+  [DiscreteTopology T] [Finite T] [TopologicalSpace T'] [CommRing T'] [IsTopologicalRing T']
+  [DiscreteTopology T'] [Finite T'] (ρ : T →+* T')
+
+/-- **The change of finite coefficient rings is monoidal**: the identification
+`finiteCoefficientModEquivalenceComapIso` of the two restrictions of scalars along `ρ` is
+compatible with their lax monoidal structures and the tensor isomorphisms
+`finiteCoefficientModEquivalenceTensorIso`. -/
+lemma map_μ_comap_comp_finiteCoefficientModEquivalenceComapIso_hom_app
+    (M N : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
+      (condensedRingObj (Profinite.continuousMapRingObj T') X)) :
+    letI := Mod.comapLaxMonoidal (coefficientMap (Profinite.continuousMapRingObjMap.{u} ρ
+        continuous_of_discreteTopology) X)
+    (finiteCoefficientModEquivalence X T).functor.map
+        (Functor.LaxMonoidal.μ (Mod.comap (coefficientMap (Profinite.continuousMapRingObjMap.{u} ρ
+          continuous_of_discreteTopology) X)) M N) ≫
+      (finiteCoefficientModEquivalenceComapIso X ρ).hom.app (M ⊗ N) =
+    (((finiteCoefficientModEquivalenceTensorIso X T).hom.app _).app _) ≫
+      ((finiteCoefficientModEquivalenceComapIso X ρ).hom.app M ⊗ₘ
+        (finiteCoefficientModEquivalenceComapIso X ρ).hom.app N) ≫
+      Functor.LaxMonoidal.μ (Sheaf.restrictScalars (Scheme.ProEt.topology X) ρ.ulift) _ _ ≫
+      (Sheaf.restrictScalars (Scheme.ProEt.topology X) ρ.ulift).map
+        (((finiteCoefficientModEquivalenceTensorIso X T').inv.app M).app N) := by
+  let F := sheafCompose (Scheme.ProEt.topology X)
+    (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})
+  let F' := sheafCompose (Scheme.ProEt.topology X)
+    (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T')) Ab.{u + 1})
+  let ψ := coefficientMap (Profinite.continuousMapRingObjMap.{u} ρ continuous_of_discreteTopology) X
+  let := Mod.comapLaxMonoidal ψ
+  have hc : ∀ M, F.map ((finiteCoefficientModEquivalenceComapIso X ρ).hom.app M) = 𝟙 _ := fun M ↦
+    (Sheaf.sheafCompose_map_isoOfSheafComposeForget₂_hom_app (Λ := ULift.{u + 1} T) _ _ M).trans
+      rfl
+  have h' : Functor.LaxMonoidal.μ F' ((finiteCoefficientModEquivalence X T').functor.obj M)
+      ((finiteCoefficientModEquivalence X T').functor.obj N) ≫
+      F'.map (((finiteCoefficientModEquivalenceTensorIso X T').inv.app M).app N) =
+      Mod.tensorObjπ M N := by
+    rw [← tensorObjπ_comp_map_finiteCoefficientModEquivalenceTensorIso_hom_assoc, ← F'.map_comp,
+      ← NatTrans.comp_app, ← NatTrans.comp_app, Iso.hom_inv_id, NatTrans.id_app, NatTrans.id_app,
+      F'.map_id]
+    exact Category.comp_id _
+  apply F.map_injective
+  rw [← cancel_epi (Mod.tensorObjπ ((Mod.comap ψ).obj M) ((Mod.comap ψ).obj N))]
+  simp only [Functor.map_comp]
+  rw [tensorObjπ_comp_map_finiteCoefficientModEquivalenceTensorIso_hom_assoc,
+    ← Functor.LaxMonoidal.μ_natural_assoc, hc, hc, hc]
+  erw [Category.comp_id, MonoidalCategory.id_tensorHom_id, Category.id_comp,
+    Sheaf.μ_sheafComposeForget₂_comp_map_μ_restrictScalars_assoc]
+  exact (Mod.tensorObjπ_comapTensorHom_hom ψ M N).trans h'.symm
+
+end AlgebraicGeometry.ProEtale
