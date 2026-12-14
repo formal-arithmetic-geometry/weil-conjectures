@@ -136,4 +136,33 @@ lemma comparisonAdjunction_homEquiv_unit_app_comp_map_comparisonUpperStarFreeIso
   rw [Adjunction.homEquiv_unit, key, Functor.map_comp, reassoc_of% h', ← Functor.map_comp]
   erw [Iso.inv_hom_id_app, CategoryTheory.Functor.map_id, Category.comp_id]
 
+section ExtendScalars
+
+variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] (φ : Λ →+* Λ')
+
+/-- The commutation `Λ' ⊗_Λ ν^* P ≅ ν^*(Λ' ⊗_Λ P)` (`comparisonUpperStarCompExtendScalarsIso`)
+is compatible with the units of `ν^* ⊣ ν_*` and of the extensions of scalars. -/
+lemma comparisonAdjunction_unit_app_comp_map_comparisonUpperStarCompExtendScalarsIso_hom_app
+    (P : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :
+    (comparisonAdjunction (ModuleCat.{u + 1} Λ) X).unit.app P ≫
+        ν_*(X)[ModuleCat.{u + 1} Λ].map
+          ((Sheaf.extendScalarsAdjunction (Scheme.ProEt.topology X) φ).unit.app
+              (ν^*(X)[ModuleCat.{u + 1} Λ].obj P) ≫
+            (Sheaf.restrictScalars (Scheme.ProEt.topology X) φ).map
+              ((comparisonUpperStarCompExtendScalarsIso φ X).hom.app P)) =
+      (Sheaf.extendScalarsAdjunction X.smallEtaleTopology φ).unit.app P ≫
+        (Sheaf.restrictScalars X.smallEtaleTopology φ).map
+          ((comparisonAdjunction (ModuleCat.{u + 1} Λ') X).unit.app
+            ((Sheaf.extendScalars X.smallEtaleTopology φ).obj P)) := by
+  have h := unit_conjugateEquiv_symm
+    ((etaleSheafExtendScalarsAdjunction φ X).comp (comparisonAdjunction _ X))
+    ((comparisonAdjunction _ X).comp (sheafExtendScalarsAdjunction φ X))
+    (comparisonLowerStarCompSheafComposeRestrictScalarsIso φ X).symm.inv P
+  simp only [Adjunction.comp_unit_app, Functor.comp_map, Category.assoc] at h
+  refine h.symm.trans ?_
+  erw [Category.comp_id]
+  rfl
+
+end ExtendScalars
+
 end AlgebraicGeometry.ProEtale
