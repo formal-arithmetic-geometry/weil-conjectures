@@ -420,6 +420,60 @@ def EtaleReductionLowerShriekBaseChangeCompatible (sq : IsPullback g' f' f g)
       (Etale.rightDerivedLowerShriekBaseChangeMap (integersModPowCoeff.{u} ℓ E n) sq.overLeft).app
         ((etaleReduction ℓ E n X).obj M)
 
+/-- **The reduction of the exceptional base change map with `𝒪_E`-coefficients is the étale
+exceptional base change map**, through the transposes `ζ` of comparisons `γ_f`, `γ_{f'}` of the
+reduction modulo `ℓⁿ` with `Rf_!` and `Rf'_!` compatible with compact-support base change
+(`EtaleReductionLowerShriekBaseChangeCompatible`) and the pullback comparisons
+(`etaleReductionUpperStarIso`):
+`red(BC P) ≫ ζ_{f'} ≫ Rf'^!(υ_g) = υ_{g'} ≫ Lg'^*(ζ_f) ≫ BC(red P)`. -/
+theorem etaleReduction_map_upperShriekBaseChange_app_comp (sq : IsPullback g' f' f g)
+    [HasCompactification f.left] [HasCompactification f'.left]
+    (γf : PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E f ⋙ etaleReduction ℓ E n Y ≅
+      etaleReduction ℓ E n X ⋙
+        Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) f.left)
+    (γf' : PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E f' ⋙ etaleReduction ℓ E n Y' ≅
+      etaleReduction ℓ E n X' ⋙
+        Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) f'.left)
+    (hσ : EtaleReductionLowerShriekBaseChangeCompatible ℓ E n sq γf γf')
+    (P : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
+    (etaleReduction ℓ E n X').map ((PadicIntegersRingObj.upperShriekBaseChange ℓ E sq).app P) ≫
+        (mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f')
+          (Etale.rightDerivedUpperShriekAdjunction _ f'.left) (TwoSquare.mk _ _ _ _ γf'.inv)).app
+          ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g).obj P) ≫
+        (Etale.rightDerivedUpperShriek (integersModPowCoeff.{u} ℓ E n) f'.left).map
+          ((etaleReductionUpperStarIso ℓ E n g).hom.app P) =
+      (etaleReductionUpperStarIso ℓ E n g').hom.app
+          ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E f).obj P) ≫
+        (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g'.left)).map
+          ((mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f)
+            (Etale.rightDerivedUpperShriekAdjunction _ f.left)
+            (TwoSquare.mk _ _ _ _ γf.inv)).app P) ≫
+        (Etale.rightDerivedUpperShriekBaseChangeMap (integersModPowCoeff.{u} ℓ E n)
+          sq.overLeft).app ((etaleReduction ℓ E n Y).obj P) := by
+  have := Etale.isIso_rightDerivedLowerShriekBaseChangeMap (integersModPowCoeff.{u} ℓ E n)
+    sq.overLeft
+  have e : (PadicIntegersRingObj.lowerShriekBaseChangeIso ℓ E sq).hom =
+      boundedConstructibleLowerShriekBaseChange_padicIntegers ℓ E sq := rfl
+  have e' : (asIso (Etale.rightDerivedLowerShriekBaseChangeMap
+      (integersModPowCoeff.{u} ℓ E n) sq.overLeft)).hom =
+      Etale.rightDerivedLowerShriekBaseChangeMap (integersModPowCoeff.{u} ℓ E n) sq.overLeft := rfl
+  unfold EtaleReductionLowerShriekBaseChangeCompatible at hσ
+  exact Adjunction.map_mateEquiv_app_comp_of_hom_eq
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f')
+    (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g')
+    (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g)
+    (PadicIntegersRingObj.lowerShriekBaseChangeIso ℓ E sq)
+    (Etale.rightDerivedUpperShriekAdjunction _ f.left)
+    (Etale.rightDerivedUpperShriekAdjunction _ f'.left)
+    (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g'.left))
+    (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) g.left))
+    (asIso (Etale.rightDerivedLowerShriekBaseChangeMap
+      (integersModPowCoeff.{u} ℓ E n) sq.overLeft))
+    (etaleReduction ℓ E n Y) (etaleReduction ℓ E n X) (etaleReduction ℓ E n X')
+    (etaleReduction ℓ E n Y') γf γf' (etaleReductionUpperStarIso ℓ E n g')
+    (etaleReductionUpperStarIso ℓ E n g) e e' (by with_reducible exact hσ) P
+
 /-- **The reduction of the exceptional base change map with `𝒪_E`-coefficients**: for
 comparisons `γ_f`, `γ_{f'}` of the reduction modulo `ℓ` with `Rf_!` and `Rf'_!` whose transposes
 `(Rf^! K)_{𝒪_E ⧸ ℓ} ⟶ Rf^! (K_{𝒪_E ⧸ ℓ})` are invertible and which are compatible with
@@ -448,34 +502,7 @@ theorem isIso_map_etaleReduction_map_upperShriekBaseChange_integral (sq : IsPull
       (integersModPowCoeff.{u} ℓ E 1) sq.overLeft).app ((etaleReduction ℓ E 1 Y).obj P)))) :
     IsIso (G.map ((etaleReduction ℓ E 1 X').map
       ((PadicIntegersRingObj.upperShriekBaseChange ℓ E sq).app P))) := by
-  have := Etale.isIso_rightDerivedLowerShriekBaseChangeMap (integersModPowCoeff.{u} ℓ E 1)
-    sq.overLeft
-  have e : (PadicIntegersRingObj.lowerShriekBaseChangeIso ℓ E sq).hom =
-      boundedConstructibleLowerShriekBaseChange_padicIntegers ℓ E sq := rfl
-  have e' : (asIso (Etale.rightDerivedLowerShriekBaseChangeMap
-      (integersModPowCoeff.{u} ℓ E 1) sq.overLeft)).hom =
-      Etale.rightDerivedLowerShriekBaseChangeMap (integersModPowCoeff.{u} ℓ E 1) sq.overLeft := rfl
-  unfold EtaleReductionLowerShriekBaseChangeCompatible at hσ
-  have h := Adjunction.map_mateEquiv_app_comp_of_hom_eq
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f)
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f')
-    (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g')
-    (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g)
-    (PadicIntegersRingObj.lowerShriekBaseChangeIso ℓ E sq)
-    (Etale.rightDerivedUpperShriekAdjunction _ f.left)
-    (Etale.rightDerivedUpperShriekAdjunction _ f'.left)
-    (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E 1)) g'.left))
-    (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E 1)) g.left))
-    (asIso (Etale.rightDerivedLowerShriekBaseChangeMap
-      (integersModPowCoeff.{u} ℓ E 1) sq.overLeft))
-    (etaleReduction ℓ E 1 Y) (etaleReduction ℓ E 1 X) (etaleReduction ℓ E 1 X')
-    (etaleReduction ℓ E 1 Y') γf γf' (etaleReductionUpperStarIso ℓ E 1 g')
-    (etaleReductionUpperStarIso ℓ E 1 g) e e' (by with_reducible exact hσ) P
-  have hG' : IsIso (G.map ((mateEquiv (Etale.rightDerivedUpperShriekAdjunction _ f.left)
-      (Etale.rightDerivedUpperShriekAdjunction _ f'.left)
-      (TwoSquare.mk _ _ _ _ (asIso (Etale.rightDerivedLowerShriekBaseChangeMap
-        (integersModPowCoeff.{u} ℓ E 1) sq.overLeft)).inv)).app
-          ((etaleReduction ℓ E 1 Y).obj P))) := hG
+  have h := etaleReduction_map_upperShriekBaseChange_app_comp ℓ E 1 sq γf γf' hσ P
   have h₁ := congrArg G.map h
   simp only [Functor.map_comp] at h₁
   have hR := cast (congrArg IsIso h₁.symm) inferInstance
