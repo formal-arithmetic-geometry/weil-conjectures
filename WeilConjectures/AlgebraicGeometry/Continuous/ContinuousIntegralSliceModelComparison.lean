@@ -441,10 +441,10 @@ private def overTransport (X : Scheme.{u})
       ((ProEt.topology X).over U) :=
     inferInstanceAs (Functor.IsContinuous (𝟭 _) _ _)
   exact SheafOfModules.pushforwardPushforwardEquivalence eqv k.hom k.inv
-    (by ext W : 2
+    (by ext W : 3
         exact (((adicLisseForget X).obj S).over U).obj.map_id W |>.trans
           (congr_app (congrArg (fun f ↦ f.hom) k.inv_hom_id) W).symm)
-    (by ext W : 2
+    (by ext W : 3
         exact (congrArg (fun f ↦ k.hom.hom.app W ≫ k.inv.hom.app W ≫ f)
           ((((adicLisseForget X).obj R).over U).obj.map_id W)).trans
             ((Category.comp_id _).trans
