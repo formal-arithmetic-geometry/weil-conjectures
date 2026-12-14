@@ -21,6 +21,8 @@ soon as the pro-étale base change map with coefficients `𝔽_E` is an isomorph
 derived reduction of `K`
 (`ProEtale.CondensedRing.isIso_derivedReduction_map_baseChangeMap_of_isIso_derivedBaseChangeMap`).
 
+## Implementation details
+
 The proof passes through the normalized scalar exchange rectangle for the residue map
 `𝒪_E ⟶ 𝔽_E` (`ProEtale.CondensedRing.ResidueProjection`), whose statements use local
 instances on `𝒪̲_E`; the module imports it privately, so that these do not reach the users.
