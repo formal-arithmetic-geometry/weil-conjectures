@@ -1,0 +1,260 @@
+--- pinned-observer
++++ cost-observer
+@@ -238,6 +238,61 @@
+ };
+ struct comparison;
+ static thread_local comparison * current = nullptr;
++struct ca_pair {
++    expr left, right;
++    bool operator==(ca_pair const & p) const { return left == p.left && right == p.right; }
++};
++struct ca_pair_hash {
++    size_t operator()(ca_pair const & p) const {
++        return (static_cast<size_t>(hash(p.left)) << 1) ^ hash(p.right);
++    }
++};
++static thread_local std::unordered_map<ca_pair, uint64_t, ca_pair_hash> ca_pairs;
++static thread_local uint64_t ca_next_pair = 0, ca_census_seen = 0, ca_census_capped = 0;
++static std::FILE * ca_stream() {
++    static std::FILE * f = [] {
++        char const * path = std::getenv("DCC_CA_LOG");
++        if (!path || !*path) return static_cast<std::FILE *>(nullptr);
++        std::string command = "zstd -q -T1 -c > '" + std::string(path) + "'";
++        return popen(command.c_str(), "w");
++    }();
++    return f;
++}
++static std::FILE * ca_type_stream() {
++    static std::FILE * f = [] {
++        char const * path = std::getenv("DCC_CA_TYPE_LOG");
++        if (!path || !*path) return static_cast<std::FILE *>(nullptr);
++        std::string command = "zstd -q -T1 -c > '" + std::string(path) + "'";
++        return popen(command.c_str(), "w");
++    }();
++    return f;
++}
++static void ca_skeleton(expr const & e, unsigned depth, std::string & out) {
++    if (out.size() > 16000) return;
++    out += head(e);
++    if (!depth) {
++        out += "#" + std::to_string(hash(e));
++    } else if (is_app(e)) {
++        buffer<expr> args;
++        get_app_args(e, args);
++        out += "(";
++        for (unsigned i = 0; i < args.size(); ++i) {
++            if (i) out += ", ";
++            ca_skeleton(args[i], depth - 1, out);
++            if (out.size() > 16000) { out += "..."; break; }
++        }
++        out += ")";
++    } else if (is_binding(e)) {
++        out += "[" + binding_name(e).to_string() + ": ";
++        ca_skeleton(binding_domain(e), depth - 1, out);
++        out += "]=>";
++        ca_skeleton(binding_body(e), depth - 1, out);
++    } else if (is_proj(e)) {
++        out += "[" + proj_sname(e).to_string() + "](";
++        ca_skeleton(proj_expr(e), depth - 1, out);
++        out += ")";
++    }
++}
+ static thread_local comparison * next_owner = nullptr;
+ static thread_local std::string next_path;
+ static thread_local std::string next_kind = "fallback";
+@@ -588,6 +643,8 @@
+     std::string path;
+     uint64_t left_hash = 0, right_hash = 0, parent_div_left_hash = 0, parent_div_right_hash = 0;
+     size_t hb_start = 0;
++    size_t ca_hb_children = 0;
++    unsigned ca_region = 0, ca_major = 0, ca_cache_hits = 0;
+     dcc_hb::frame hb_frame;
+     divergence_info divergence;
+     std::string provenance = "Unclassified";
+@@ -610,6 +667,22 @@
+             memory_snapshot(data.start_rss, data.start_commit);
+         }
+         id = ++data.calls;
++        ca_region = parent ? parent->ca_region : 0;
++        ca_major = parent ? parent->ca_major : 0;
++        if (ca_stream() && root_id() == 1843) {
++            if (id == 589656) {
++                ca_region = 1;
++                ca_major = 1;
++            }
++            if (id == 14506855) {
++                ca_region = 2;
++                ca_major = 2;
++            }
++            if (id == 15290999)
++                ca_major = 3;
++            if (id == 27835600)
++                ca_major = 4;
++        }
+         if (parent) {
+             failure_followup = parent->last_child_failed;
+             parent->last_child_failed = false;
+@@ -726,6 +799,85 @@
+     void finish(bool r, branch b) { completed = true; result = r; outcome = b; }
+     ~comparison() {
+         if (!enabled) return;
++        if (ca_region) {
++            size_t hb_end = get_kernel_heartbeat();
++            size_t hb = hb_end >= hb_start ? hb_end - hb_start : 0;
++            if (parent && parent->ca_region == ca_region) parent->ca_hb_children += hb;
++            bool comp = head(left) == "CategoryTheory.CategoryStruct.comp" &&
++                        head(right) == "CategoryTheory.CategoryStruct.comp";
++            if (comp) ++ca_census_seen;
++            if (!children && completed && result && left_hash != right_hash) {
++                static thread_local unsigned sample_count[5][Count][2] = {};
++                unsigned major = std::min(ca_major, 4u);
++                unsigned cache = ca_cache_hits ? 1 : 0;
++                if (sample_count[major][outcome][cache]++ < 3) {
++                    if (std::FILE * f = ca_stream()) {
++                        std::string ls, rs;
++                        ca_skeleton(left, 1, ls);
++                        ca_skeleton(right, 1, rs);
++                        std::fprintf(f, "TERMINAL\t%u\t%llu\t%llu\t%u\t%s\t%u\t%llu\t%llu\t%s\t%s\n",
++                            ca_region, static_cast<unsigned long long>(id),
++                            static_cast<unsigned long long>(parent ? parent->id : 0),
++                            major, branch_names[outcome], ca_cache_hits,
++                            static_cast<unsigned long long>(left_hash),
++                            static_cast<unsigned long long>(right_hash), ls.c_str(), rs.c_str());
++                    }
++                }
++            }
++            if (comp || hb >= 100000 || id == 589656 || id == 14506855) {
++                uint64_t pair_id = 0;
++                if (comp && ca_census_seen <= 250000) {
++                    auto result = ca_pairs.emplace(ca_pair{left, right}, ca_next_pair + 1);
++                    if (result.second) ++ca_next_pair;
++                    pair_id = result.first->second;
++                } else if (comp) {
++                    ++ca_census_capped;
++                }
++                if (std::FILE * f = ca_stream()) {
++                    std::fprintf(f, "EVENT\t%u\t%llu\t%llu\t%llu\t%s\t%s\t%llu\t%llu\t%zu\t%zu\t%zu\t%llu\t%s\t%s\t%s\t%u\t%u\t%llu\n",
++                        ca_region, static_cast<unsigned long long>(id),
++                        static_cast<unsigned long long>(parent ? parent->id : 0),
++                        static_cast<unsigned long long>(data.calls - id + 1),
++                        head(left).c_str(), head(right).c_str(),
++                        static_cast<unsigned long long>(left_hash),
++                        static_cast<unsigned long long>(right_hash), hb_start, hb_end, hb,
++                        static_cast<unsigned long long>(pair_id),
++                        branch_names[outcome], child_kind.c_str(),
++                        parent ? head(parent->left).c_str() : "none",
++                        child_index, ca_cache_hits,
++                        static_cast<unsigned long long>(hb >= ca_hb_children ? hb - ca_hb_children : 0));
++                    if (comp) {
++                        std::vector<comparison const *> chain;
++                        for (auto const * p = parent; p && p->ca_region == ca_region; p = p->parent)
++                            chain.push_back(p);
++                        std::fprintf(f, "ANCESTRY\t%llu\t", static_cast<unsigned long long>(id));
++                        for (auto it = chain.rbegin(); it != chain.rend(); ++it)
++                            std::fprintf(f, "%llu:%s/", static_cast<unsigned long long>((*it)->id),
++                                head((*it)->left).c_str());
++                        std::fprintf(f, "%llu:%s\n", static_cast<unsigned long long>(id),
++                            head(left).c_str());
++                        buffer<expr> la, ra;
++                        get_app_args(left, la);
++                        get_app_args(right, ra);
++                        for (unsigned i = 0; i < la.size() && i < ra.size(); ++i)
++                            std::fprintf(f, "ARG\t%llu\t%u\t%s\t%s\t%llu\t%llu\t%s\n",
++                                static_cast<unsigned long long>(id), i,
++                                head(la[i]).c_str(), head(ra[i]).c_str(),
++                                static_cast<unsigned long long>(hash(la[i])),
++                                static_cast<unsigned long long>(hash(ra[i])),
++                                la[i] == ra[i] ? "equal" : "different");
++                    }
++                    if (id == 589656 || id == 15290999 || id == 27835600) {
++                        std::string ls, rs;
++                        ca_skeleton(left, 3, ls);
++                        ca_skeleton(right, 3, rs);
++                        std::fprintf(f, "OPERAND\t%llu\tLEFT\t%s\nOPERAND\t%llu\tRIGHT\t%s\n",
++                            static_cast<unsigned long long>(id), ls.c_str(),
++                            static_cast<unsigned long long>(id), rs.c_str());
++                    }
++                }
++            }
++        }
+         if (std::getenv("DCC_LB_TRACE")) {
+             auto const * root = this;
+             while (root->parent) root = root->parent;
+@@ -2064,6 +2216,8 @@
+     }
+     if (anatomy::current)
+         ++(found ? anatomy::data.cache_success : anatomy::data.cache_success_miss);
++    if (found && anatomy::current && anatomy::current->ca_region)
++        ++anatomy::current->ca_cache_hits;
+     return found;
+ }
+ 
+@@ -2315,6 +2469,68 @@
+ 
+ bool type_checker::is_def_eq_core(expr const & t, expr const & s) {
+     anatomy::comparison anatomy_scope(t, s);
++    static thread_local bool ca_in_order_probe = false;
++    if (!ca_in_order_probe && dcc_hb_target_active() && anatomy::root_id() == 1843 &&
++        anatomy_scope.id == 14506896) {
++        if (char const * path = std::getenv("DCC_CA_ORDER_LOG")) {
++            buffer<expr> la, ra;
++            get_app_args(t, la);
++            get_app_args(s, ra);
++            if (la.size() == 3 && ra.size() == 3) {
++                ca_in_order_probe = true;
++                if (std::FILE * f = std::fopen(path, "w")) {
++                    std::fprintf(f, "sequence\tstep\tpair\tleftHash\trightHash\tresult\theartbeats\trecursiveCalls\tcacheSuccessHits\n");
++                    for (unsigned order = 0; order < 2; ++order) {
++                        type_checker fresh(env(), m_lctx, nullptr, m_definition_safety);
++                        unsigned sequence[3] = {order ? 2u : 1u, order ? 1u : 2u, order ? 2u : 1u};
++                        for (unsigned step = 0; step < 3; ++step) {
++                            unsigned arg = sequence[step];
++                            size_t hb_before = get_kernel_heartbeat();
++                            uint64_t calls_before = anatomy::data.calls;
++                            uint64_t hits_before = anatomy::data.cache_success;
++                            bool result = fresh.is_def_eq(la[arg], ra[arg]);
++                            std::fprintf(f, "%s\t%u\t%s\t%llu\t%llu\t%s\t%zu\t%llu\t%llu\n",
++                                order ? "rhs-lhs" : "lhs-rhs", step + 1, arg == 1 ? "lhs" : "rhs",
++                                static_cast<unsigned long long>(hash(la[arg])),
++                                static_cast<unsigned long long>(hash(ra[arg])),
++                                result ? "true" : "false", get_kernel_heartbeat() - hb_before,
++                                static_cast<unsigned long long>(anatomy::data.calls - calls_before),
++                                static_cast<unsigned long long>(anatomy::data.cache_success - hits_before));
++                            std::fflush(f);
++                        }
++                    }
++                    std::fclose(f);
++                }
++                ca_in_order_probe = false;
++            }
++        }
++    }
++    static thread_local bool ca_in_type_capture = false;
++    bool const ca_type_target = !ca_in_type_capture && dcc_hb_target_active() &&
++        anatomy::root_id() == 1843 && anatomy::ca_type_stream() &&
++        (anatomy_scope.id == 589656 || anatomy_scope.id == 15290999 ||
++         anatomy_scope.id == 27835600);
++    if (ca_type_target) {
++        ca_in_type_capture = true;
++        expr left_type = infer_type(t);
++        expr right_type = infer_type(s);
++        std::string left_summary, right_summary;
++        anatomy::ca_skeleton(left_type, 3, left_summary);
++        anatomy::ca_skeleton(right_type, 3, right_summary);
++        if (std::FILE * f = anatomy::ca_type_stream()) {
++            std::fprintf(f, "TYPE_EVENT call=%llu leftHash=%llu rightHash=%llu leftTypeHash=%llu rightTypeHash=%llu\n",
++                static_cast<unsigned long long>(anatomy_scope.id),
++                static_cast<unsigned long long>(anatomy_scope.left_hash),
++                static_cast<unsigned long long>(anatomy_scope.right_hash),
++                static_cast<unsigned long long>(hash(left_type)),
++                static_cast<unsigned long long>(hash(right_type)));
++            std::fprintf(f, "LEFT_TYPE_SKELETON %s\nRIGHT_TYPE_SKELETON %s\n",
++                left_summary.c_str(), right_summary.c_str());
++            anatomy::capture_selected_expr(f, "LEFT_TYPE", left_type);
++            anatomy::capture_selected_expr(f, "RIGHT_TYPE", right_type);
++        }
++        ca_in_type_capture = false;
++    }
+     bool const lb_prefix = dcc_lb_selected_root() && anatomy_scope.id <= 60;
+     if (lb_prefix) {
+         std::fprintf(stderr, "DCC_LB_CORE call=%llu parent=%llu depth=%u left=%s right=%s leftHash=%llu rightHash=%llu structural=%s\n",
