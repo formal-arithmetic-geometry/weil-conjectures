@@ -171,7 +171,7 @@ variable (I) in
 noncomputable def extendedReesAlgebraMap (φ : R →+* S) (J : Ideal S) (h : I.map φ ≤ J) :
     I.extendedReesAlgebra →+* J.extendedReesAlgebra :=
   ((LaurentPolynomial.mapRingHom φ).comp I.extendedReesAlgebra.val.toRingHom).codRestrict
-    J.extendedReesAlgebra fun x ↦ mapRingHom_mem_extendedReesAlgebra φ h x.2
+    J.extendedReesAlgebra fun x ↦ mapRingHom_mem_extendedReesAlgebra φ h x.property
 
 @[simp]
 lemma coe_extendedReesAlgebraMap (φ : R →+* S) (J : Ideal S) (h : I.map φ ≤ J)
@@ -301,7 +301,7 @@ theorem isBaseChange_extendedReesAlgebraAlgHom [Module.Flat R S] :
             ← Algebra.smul_def]
           exact K.smul_mem hy a
     intro z
-    obtain ⟨_, ⟨w, rfl⟩, hw⟩ := hK z.2
+    obtain ⟨_, ⟨w, rfl⟩, hw⟩ := hK z.property
     exact ⟨w, Subtype.ext hw⟩
   refine IsBaseChange.of_equiv (LinearEquiv.ofBijective L.toLinearMap ⟨hinj, hsurj⟩) fun x ↦ ?_
   change L (1 ⊗ₜ x) = _
@@ -419,7 +419,7 @@ lemma bijective_toExtendedReesAlgebra_of_eq_bot (hI : I = ⊥) :
     Function.Bijective I.toExtendedReesAlgebra := by
   refine ⟨fun p q h ↦ Polynomial.toLaurent_injective (congrArg Subtype.val h), fun x ↦ ?_⟩
   obtain ⟨p, hp⟩ := mapRingHom_mem_range_toLaurent (RingHom.id R)
-    (by rw [hI]; exact bot_le) x.2
+    (by rw [hI]; exact bot_le) x.property
   refine ⟨p, Subtype.ext ?_⟩
   rw [coe_toExtendedReesAlgebra, hp, LaurentPolynomial.mapRingHom_id]
 
@@ -431,7 +431,7 @@ noncomputable def extendedReesAlgebraToPolynomial (φ : R →+* S) (h : I ≤ Ri
   (RingEquiv.ofLeftInverse (f := toLaurent (R := S))
     leftInverse_trunc_toLaurent).symm.toRingHom.comp
     (((LaurentPolynomial.mapRingHom φ).comp I.extendedReesAlgebra.val.toRingHom).codRestrict _
-      fun x ↦ mapRingHom_mem_range_toLaurent φ h x.2)
+      fun x ↦ mapRingHom_mem_range_toLaurent φ h x.property)
 
 @[simp]
 lemma toLaurent_extendedReesAlgebraToPolynomial (φ : R →+* S) (h : I ≤ RingHom.ker φ)
@@ -613,7 +613,7 @@ noncomputable def mvPolynomialExtendedReesAlgebraEquiv :
     ((mvPolynomialToLaurent C σ).codRestrict _ fun x ↦
       (range_mvPolynomialToLaurent C σ).le ⟨x, rfl⟩)
     ⟨fun x y h ↦ mvPolynomialToLaurent_injective C σ (congrArg Subtype.val h), fun z ↦ by
-      obtain ⟨x, hx⟩ := (range_mvPolynomialToLaurent C σ).ge z.2
+      obtain ⟨x, hx⟩ := (range_mvPolynomialToLaurent C σ).ge z.property
       exact ⟨x, Subtype.ext hx⟩⟩
 
 @[simp]

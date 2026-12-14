@@ -106,60 +106,60 @@ private theorem annihilator_localized
     obtain ⟨n, e, he⟩ := Module.Finite.exists_fin (R := R) (M := M)
     choose c hc using fun j : Fin n ↦ (IsLocalizedModule.eq_zero_iff S g).mp (hzero (e j))
     let t : S := ∏ j, c j
-    have hgen (j : Fin n) : (t.1 * r) • e j = 0 := by
+    have hgen (j : Fin n) : (t.val * r) • e j = 0 := by
       obtain ⟨d, hd⟩ := Finset.dvd_prod_of_mem c (Finset.mem_univ j)
-      change ((∏ j, c j : S).1 * r) • e j = 0
+      change ((∏ j, c j : S).val * r) • e j = 0
       rw [hd, Submonoid.coe_mul, mul_smul, mul_smul]
       have hcj := hc j
-      change (c j).1 • (r • e j) = 0 at hcj
-      rw [smul_comm (c j).1 d.1, hcj, smul_zero]
-    have hann : t.1 * r ∈ Module.annihilator R M := by
+      change (c j).val • (r • e j) = 0 at hcj
+      rw [smul_comm (c j).val d.val, hcj, smul_zero]
+    have hann : t.val * r ∈ Module.annihilator R M := by
       apply Module.mem_annihilator.mpr
       intro m
       have hspan : Submodule.span R (Set.range e) ≤
-          LinearMap.ker (LinearMap.lsmul R M (t.1 * r)) := by
+          LinearMap.ker (LinearMap.lsmul R M (t.val * r)) := by
         apply Submodule.span_le.mpr
         rintro _ ⟨j, rfl⟩
         exact hgen j
       exact hspan (he ▸ Submodule.mem_top : m ∈ Submodule.span R (Set.range e))
     apply (IsLocalization.mem_map_algebraMap_iff S A).mpr
-    refine ⟨⟨⟨t.1 * r, hann⟩, t * s⟩, ?_⟩
+    refine ⟨⟨⟨t.val * r, hann⟩, t * s⟩, ?_⟩
     simp only [Submonoid.coe_mul, map_mul]
     calc
-      z * (algebraMap R A t.1 * algebraMap R A s.1) =
-          algebraMap R A t.1 * (z * algebraMap R A s.1) := by ring
-      _ = algebraMap R A t.1 * algebraMap R A r := by rw [hrs]
+      z * (algebraMap R A t.val * algebraMap R A s.val) =
+          algebraMap R A t.val * (z * algebraMap R A s.val) := by ring
+      _ = algebraMap R A t.val * algebraMap R A r := by rw [hrs]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Affine annihilator ideals of a finite type quasi-coherent module are compatible with
 restriction to basic opens (Stacks, Tags 05JU and 07T8). -/
 theorem annihilator_affine_basicOpen
     (X : Scheme.{u}) (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType]
-    (U : X.affineOpens) (f : Γ(X, U.1)) :
+    (U : X.affineOpens) (f : Γ(X, U.val)) :
     Ideal.map (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom
-      (Module.annihilator Γ(X, U.1) Γ(F, U.1)) =
-      Module.annihilator Γ(X, (X.affineBasicOpen f).1) Γ(F, (X.affineBasicOpen f).1) := by
-  let : Algebra Γ(X, U.1) Γ(X, X.basicOpen f) :=
+      (Module.annihilator Γ(X, U.val) Γ(F, U.val)) =
+      Module.annihilator Γ(X, (X.affineBasicOpen f).val) Γ(F, (X.affineBasicOpen f).val) := by
+  let : Algebra Γ(X, U.val) Γ(X, X.basicOpen f) :=
     (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom.toAlgebra
-  let : Module Γ(X, U.1) Γ(F, X.basicOpen f) :=
+  let : Module Γ(X, U.val) Γ(F, X.basicOpen f) :=
     Module.compHom _ (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom
-  let : IsScalarTower Γ(X, U.1) Γ(X, X.basicOpen f) Γ(F, X.basicOpen f) :=
+  let : IsScalarTower Γ(X, U.val) Γ(X, X.basicOpen f) Γ(F, X.basicOpen f) :=
     { smul_assoc := fun r a m ↦ by
         change (X.presheaf.map (homOfLE (X.basicOpen_le f)).op r * a) • m =
           X.presheaf.map (homOfLE (X.basicOpen_le f)).op r • (a • m)
         exact mul_smul _ _ _ }
   have : IsLocalization (Submonoid.powers f) Γ(X, X.basicOpen f) :=
-    U.2.isLocalization_basicOpen f
-  have : (F.over U.1).IsFiniteType :=
-    isFiniteType_over_site (Opens.grothendieckTopology X) X.ringCatSheaf F U.1
-  have : Module.Finite Γ(X, U.1) Γ(F, U.1) :=
-    ((quasicoherent_finite_type_affine.{u, u} X).2 F inferInstance).1 U.1 U.2 |>.1 |>.mp
+    U.property.isLocalization_basicOpen f
+  have : (F.over U.val).IsFiniteType :=
+    isFiniteType_over_site (Opens.grothendieckTopology X) X.ringCatSheaf F U.val
+  have : Module.Finite Γ(X, U.val) Γ(F, U.val) :=
+    ((quasicoherent_finite_type_affine.{u, u} X).2 F inferInstance).1 U.val U.property |>.1 |>.mp
       inferInstance
   have hbc := quasiCoherent_affine_section_baseChange X F (X.affineBasicOpen f) U
     (X.basicOpen_le f)
   dsimp only [Scheme.affineBasicOpen] at hbc
   obtain ⟨c, hc, hs, ht⟩ := hbc
-  let g : Γ(F, U.1) →ₗ[Γ(X, U.1)] Γ(F, X.basicOpen f) :=
+  let g : Γ(F, U.val) →ₗ[Γ(X, U.val)] Γ(F, X.basicOpen f) :=
     { toFun := F.presheaf.map (homOfLE (X.basicOpen_le f)).op
       map_add' := map_add _
       map_smul' := by
@@ -168,7 +168,7 @@ theorem annihilator_affine_basicOpen
           X.ringCatSheaf.obj.map (homOfLE (X.basicOpen_le f)).op r •
             F.val.map (homOfLE (X.basicOpen_le f)).op m
         exact F.val.map_smul _ r m }
-  let d : (Γ(X, X.basicOpen f) ⊗[Γ(X, U.1)] Γ(F, U.1)) →ₗ[
+  let d : (Γ(X, X.basicOpen f) ⊗[Γ(X, U.val)] Γ(F, U.val)) →ₗ[
       Γ(X, X.basicOpen f)] Γ(F, X.basicOpen f) :=
     { toFun := fun t ↦ c ((TensorProduct.comm _ _ _) t)
       map_add' := by intro a b; simp
@@ -183,7 +183,7 @@ theorem annihilator_affine_basicOpen
       simpa [g] using ht m 1)
   have : IsLocalizedModule (Submonoid.powers f) g :=
     (isLocalizedModule_iff_isBaseChange _ Γ(X, X.basicOpen f) g).mpr hg
-  exact annihilator_localized Γ(X, U.1) (Submonoid.powers f)
-    Γ(X, X.basicOpen f) Γ(F, U.1) Γ(F, X.basicOpen f) g
+  exact annihilator_localized Γ(X, U.val) (Submonoid.powers f)
+    Γ(X, X.basicOpen f) Γ(F, U.val) Γ(F, X.basicOpen f) g
 
 end AlgebraicGeometry.Scheme.Modules

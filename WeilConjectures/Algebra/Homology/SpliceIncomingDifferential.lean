@@ -86,7 +86,7 @@ theorem exists_spliceIncomingDifferential
       · have hz := C.isZero_of_isStrictlyGE (k + 1) i (by omega)
         exact hz.eq_of_src _ _
       · simp [φ, D, δ, hi, hj]
-  let f : C ⟶ D := CochainComplex.ofHom φ hφ
+  let f : C ⟶ D := CochainComplex.ofHom φ (fun i ↦ (hφ i).symm)
   let ψ : ∀ i : ℤ, F.obj (X i) ⟶ E.X i := fun i ↦
     if hi : i = k then
       F.map (eqToHom (by simp [X, hi])) ≫ e.hom ≫ eqToHom (by rw [hi])
@@ -106,7 +106,7 @@ theorem exists_spliceIncomingDifferential
         exact hz.eq_of_src _ _
       · simp [ψ, D, δ, hi, hj, Functor.map_comp, Category.assoc]
   let q' : (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj D ⟶ E :=
-    CochainComplex.ofHom ψ hψ
+    CochainComplex.ofHom ψ (fun i ↦ (hψ i).symm)
   refine ⟨D, f, q', fun i ↦ rfl, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro i hi
     have hik : i ≠ k := by omega

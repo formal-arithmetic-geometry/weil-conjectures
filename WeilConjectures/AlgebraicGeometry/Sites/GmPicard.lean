@@ -131,8 +131,8 @@ lemma classH1_generatorsTorsor_tensorObj (M N : X.Modules)
         Sheaf.Torsor.classH1 X.unitsSheaf (Limits.isTerminalTop (α := X.Opens))
           ⟦N.generatorsTorsor⟧ := by
   refine Sheaf.Torsor.classH1_eq_add_of_equivariant _ _ _ _
-    (fun U x x' ↦ ⟨tmulSection (show Γ(M, U.unop) from x.1) (show Γ(N, U.unop) from x'.1),
-      IsFreeGenerator.tmulSection x.2 x'.2⟩) (fun U V f x x' ↦ Subtype.ext ?_)
+    (fun U x x' ↦ ⟨tmulSection (show Γ(M, U.unop) from x.val) (show Γ(N, U.unop) from x'.val),
+      IsFreeGenerator.tmulSection x.property x'.property⟩) (fun U V f x x' ↦ Subtype.ext ?_)
     (fun U a x x' ↦ Subtype.ext (smul_tmulSection _ _ _))
     (fun U a x x' ↦ Subtype.ext (tmulSection_smul _ _ _))
   obtain ⟨⟨h⟩⟩ := f.unop

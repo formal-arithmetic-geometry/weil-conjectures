@@ -56,7 +56,7 @@ private theorem pulled_support_isZero {X Y : Scheme.{u}} (a : Y ⟶ X)
   let U := a ⁻¹ᵁ V
   let b := IsOpenImmersion.lift V.ι (U.ι ≫ a) (by
     rintro _ ⟨x, rfl⟩
-    exact ⟨⟨a x.1, x.2⟩, rfl⟩)
+    exact ⟨⟨a x.val, x.property⟩, rfl⟩)
   have hb : b ≫ V.ι = U.ι ≫ a := IsOpenImmersion.lift_fac _ _ _
   have hzcomp := ((b)^*[AddCommGrpCat.{u + 1}]).map_isZero hQ
   have hzcomp' : IsZero (((U.ι ≫ a)^*[AddCommGrpCat.{u + 1}]).obj Q) :=

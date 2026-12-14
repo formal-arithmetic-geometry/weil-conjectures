@@ -67,7 +67,7 @@ private theorem residue_kernel_matrix_rank_one
       | add x y hx hy => simp only [map_add, hx, hy]
       | tmul s x =>
         apply (E YA).injective
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe,
+        simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
           LinearEquiv.apply_symm_apply]
         change g (tensorEquivExtendScalars A F XA (TensorProduct.tmul A s x)) =
           tensorEquivExtendScalars A F YA (TensorProduct.tmul A s (fA.hom x))

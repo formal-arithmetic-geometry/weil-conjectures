@@ -225,7 +225,7 @@ private theorem line_adjunct_roots
         (spIntegralComparison f l (bottomField l)) := by
   let UX := Mod.forget (C := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
     (D := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-    (condensedRingObj (Profinite.padicIntegersRingObj.{u} l (bottomField l).1) X)
+    (condensedRingObj (Profinite.padicIntegersRingObj.{u} l (bottomField l).val) X)
   apply (isLimitOfPreserves (lowerStar Ab.{u + 1} f) (isLimitOfPreserves UX
     (limit.isLimit (spIntegralTwistSystem X l (bottomField l))))).hom_ext
   rintro ⟨n⟩

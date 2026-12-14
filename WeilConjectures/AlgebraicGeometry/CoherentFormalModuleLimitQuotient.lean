@@ -34,10 +34,10 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem affine_projection {Y : Scheme.{u}} [IsNoetherian Y]
     (J : Y.IdealSheafData) (G : CoherentFormalModule Y J)
     (V : Y.affineOpens) (n : ℕ) :
-    Function.Surjective ((limit.π G.obj (op n)).app V.1) ∧
-      LinearMap.ker ((limit.π G.obj (op n)).val.app (op V.1)).hom =
-        J.ideal V ^ (n + 1) • (⊤ : Submodule Γ(Y, V.1) Γ(limit G.obj, V.1)) := by
-  let E := SheafOfModules.evaluation Y.ringCatSheaf (op V.1)
+    Function.Surjective ((limit.π G.obj (op n)).app V.val) ∧
+      LinearMap.ker ((limit.π G.obj (op n)).val.app (op V.val)).hom =
+        J.ideal V ^ (n + 1) • (⊤ : Submodule Γ(Y, V.val) Γ(limit G.obj, V.val)) := by
+  let E := SheafOfModules.evaluation Y.ringCatSheaf (op V.val)
   let e := preservesLimitIso E G.obj
   have he : e.hom ≫ limit.π (G.obj ⋙ E) (op n) =
       E.map (limit.π G.obj (op n)) := preservesLimitIso_hom_π E G.obj (op n)
@@ -78,32 +78,32 @@ theorem coherentFormalModule_limit_quotient {Y : Scheme.{u}} [IsNoetherian Y]
       (Scheme.idealModuleProductι
         (Scheme.idealSheafPower J.toModulesι (n + 1)).2 (G.obj.obj (op n))), comp_zero]
   have hp : ∀ V : Y.affineOpens,
-      Function.Surjective (p.app V.1) ∧
-        LinearMap.ker (p.val.app (op V.1)).hom =
-          J.ideal V ^ (n + 1) • (⊤ : Submodule Γ(Y, V.1) Γ(L, V.1)) :=
+      Function.Surjective (p.app V.val) ∧
+        LinearMap.ker (p.val.app (op V.val)).hom =
+          J.ideal V ^ (n + 1) • (⊤ : Submodule Γ(Y, V.val) Γ(L, V.val)) :=
     fun V ↦ affine_projection J G V n
   have : Epi p := by
     apply Scheme.Modules.epi_of_forall_exists_app_eq
     intro W y x hx
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
-      Y.isBasis_affineOpens.exists_subset_of_mem_open hx W.2
+      Y.isBasis_affineOpens.exists_subset_of_mem_open hx W.is_open'
     obtain ⟨z, hz⟩ := (hp ⟨V, hV⟩).1
       ((G.obj.obj (op n)).presheaf.map (homOfLE hVW).op y)
     exact ⟨V, hVW, hxV, z, hz⟩
   have hker : kernel.ι p ≫ q = 0 := by
     apply (SheafOfModules.toSheaf Y.ringCatSheaf).map_injective
     apply CategoryTheory.Sheaf.hom_ext
-    apply TopCat.Sheaf.hom_ext _ _ (B := fun V : Y.affineOpens ↦ V.1)
+    apply TopCat.Sheaf.hom_ext _ _ (B := fun V : Y.affineOpens ↦ V.val)
       (by
         simpa only [Subtype.range_coe_subtype, Set.ofPred_mem_eq] using Y.isBasis_affineOpens)
     intro V
     ext s
-    change q.app V.1 ((kernel.ι p).app V.1 s) = 0
-    have hs : (kernel.ι p).app V.1 s ∈ LinearMap.ker (p.val.app (op V.1)).hom := by
-      exact congrArg (fun f ↦ f.app V.1 s) (kernel.condition p)
+    change q.app V.val ((kernel.ι p).app V.val s) = 0
+    have hs : (kernel.ι p).app V.val s ∈ LinearMap.ker (p.val.app (op V.val)).hom := by
+      exact congrArg (fun f ↦ f.app V.val s) (kernel.condition p)
     rw [(hp V).2] at hs
-    have hq : J.ideal V ^ (n + 1) • (⊤ : Submodule Γ(Y, V.1) Γ(L, V.1)) ≤
-        LinearMap.ker (q.val.app (op V.1)).hom := by
+    have hq : J.ideal V ^ (n + 1) • (⊤ : Submodule Γ(Y, V.val) Γ(L, V.val)) ≤
+        LinearMap.ker (q.val.app (op V.val)).hom := by
       apply Submodule.smul_le.mpr
       intro a ha t _
       have := SheafOfModules.isQuasicoherent_unit (R := Y.ringCatSheaf)
@@ -111,7 +111,7 @@ theorem coherentFormalModule_limit_quotient {Y : Scheme.{u}} [IsNoetherian Y]
         (SheafOfModules.unit Y.ringCatSheaf)).2.2.2.1 V).2.2.2
         (n + 1) (Nat.succ_pos n)
       have ha' : a ∈ Set.range
-          ((Scheme.idealSheafPower J.toModulesι (n + 1)).2.app V.1) := by
+          ((Scheme.idealSheafPower J.toModulesι (n + 1)).2.app V.val) := by
         rw [hpow]
         exact ha
       obtain ⟨b, hb⟩ := ha'
@@ -125,16 +125,16 @@ theorem coherentFormalModule_limit_quotient {Y : Scheme.{u}} [IsNoetherian Y]
           _ = (factorThruImage m ≫ image.ι m) ≫ cokernel.π (image.ι m) :=
             congrArg (· ≫ cokernel.π (image.ι m)) (image.fac m).symm
           _ = 0 := by rw [Category.assoc, cokernel.condition, comp_zero]
-      have ht : m.app V.1 (Scheme.Modules.tmulSection b t) = a • t := by
-        change (MonoidalCategoryStruct.leftUnitor L).hom.app V.1
-          ((MonoidalCategoryStruct.whiskerRight j L).app V.1
+      have ht : m.app V.val (Scheme.Modules.tmulSection b t) = a • t := by
+        change (MonoidalCategoryStruct.leftUnitor L).hom.app V.val
+          ((MonoidalCategoryStruct.whiskerRight j L).app V.val
             (Scheme.Modules.tmulSection b t)) = _
         rw [Scheme.Modules.whiskerRight_app_tmulSection,
           Scheme.Modules.leftUnitor_hom_app_tmulSection']
         exact congrArg (· • t) hb
-      change q.app V.1 (a • t) = 0
+      change q.app V.val (a • t) = 0
       rw [← ht]
-      exact congrArg (fun f ↦ f.app V.1 (Scheme.Modules.tmulSection b t)) hm
+      exact congrArg (fun f ↦ f.app V.val (Scheme.Modules.tmulSection b t)) hm
     exact hq hs
   let a := cokernel.desc i p hz
   let b := Abelian.epiDesc p q hker

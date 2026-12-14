@@ -217,7 +217,7 @@ lemma localizationAtPrimeCocone_ι_app_mk' (j : J) (x : F.obj j)
     (localizationAtPrimeCocone c p).ι.app j
         (IsLocalization.mk' (Localization.AtPrime (p.comap (c.ι.app j).hom)) x s) =
       IsLocalization.mk' (R := c.pt) (Localization.AtPrime p) (c.ι.app j x)
-        (⟨c.ι.app j s, s.2⟩ : p.primeCompl) :=
+        (⟨c.ι.app j s, s.property⟩ : p.primeCompl) :=
   Localization.localRingHom_mk' _ _ _ rfl _ _
 
 lemma localizationAtPrimeDiagram_map_mk' {i j : J} (f : i ⟶ j) (x : F.obj i)
@@ -228,7 +228,7 @@ lemma localizationAtPrimeDiagram_map_mk' {i j : J} (f : i ⟶ j) (x : F.obj i)
         (⟨F.map f s, by
           change c.ι.app j _ ∉ p
           rw [ι_app_map_apply]
-          exact s.2⟩ : (p.comap (c.ι.app j).hom).primeCompl) :=
+          exact s.property⟩ : (p.comap (c.ι.app j).hom).primeCompl) :=
   Localization.localRingHom_mk' _ _ _ (comap_comap_ι_app c p f).symm _ _
 
 variable [IsFiltered J]
@@ -250,7 +250,7 @@ noncomputable def isColimitLocalizationAtPrimeCocone (hc : IsColimit c) :
     have hs' : F.map (IsFiltered.rightToMax i j) s ∈ (p.comap (c.ι.app k).hom).primeCompl := by
       change c.ι.app k _ ∉ p
       rw [ι_app_map_apply, hs]
-      exact σ.2
+      exact σ.property
     refine ⟨k, IsLocalization.mk' (Localization.AtPrime (p.comap (c.ι.app k).hom))
       (F.map (IsFiltered.leftToMax i j) x) ⟨_, hs'⟩, ?_⟩
     change _ = (localizationAtPrimeCocone c p).ι.app k _

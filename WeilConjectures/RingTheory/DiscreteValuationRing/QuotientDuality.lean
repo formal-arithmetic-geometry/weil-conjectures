@@ -124,7 +124,7 @@ theorem isReflexive_quotient_quotient_pow (J : Ideal (R ⧸ Ideal.span {ϖ ^ n})
     obtain ⟨b, rfl⟩ := hz₀
     refine ⟨π b, fun c ↦ ?_⟩
     obtain ⟨w, hw⟩ := Ideal.Quotient.mk_surjective (c : R ⧸ Ideal.span {ϖ ^ n})
-    obtain ⟨d, rfl⟩ := (hK w).1 (hw ▸ c.2)
+    obtain ⟨d, rfl⟩ := (hK w).1 (hw ▸ c.property)
     have hc : c = π d • ⟨_, hg⟩ := by
       ext
       simp [← hw, mul_comm]

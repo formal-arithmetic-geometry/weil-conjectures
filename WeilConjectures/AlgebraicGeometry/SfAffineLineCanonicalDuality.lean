@@ -220,14 +220,18 @@ theorem sfAffineLineCanonicalDuality
   have hX : IsUnit (N : Γ(AffineSpace (ULift.{u} (Fin 1)) S, ⊤)) := by
     simpa only [map_natCast] using hP.map j.appTop.hom
   let c := (Scheme.finiteEtaleTwistPullbackData A N hN hA).c j hP hX 1
+  let ec : (DerivedCategory.singleFunctor _ 0).obj
+        ((upperStar (ModuleCat.{u + 1} A) j).obj (Scheme.finiteEtaleTateLine P N A hA)) ≅
+      (DerivedCategory.singleFunctor _ 0).obj
+        (Scheme.finiteEtaleTateLine (AffineSpace (ULift.{u} (Fin 1)) S) N A hA) :=
+    (DerivedCategory.singleFunctor _ 0).mapIso c
   let pb : (L(upperStar (ModuleCat.{u + 1} A) j)).obj B ≅
       (shiftFunctor _ (2 : ℤ)).obj
         ((DerivedCategory.singleFunctor _ 0).obj
           (Scheme.finiteEtaleTateLine (AffineSpace (ULift.{u} (Fin 1)) S) N A hA)) :=
     ((L(upperStar (ModuleCat.{u + 1} A) j)).commShiftIso (2 : ℤ)).app _ ≪≫
       (shiftFunctor _ (2 : ℤ)).mapIso
-        ((singleFunctorCompLeftDerivedUpperStarIso (ModuleCat.{u + 1} A) j).app _ ≪≫
-          (DerivedCategory.singleFunctor _ 0).mapIso c)
+        ((singleFunctorCompLeftDerivedUpperStarIso (ModuleCat.{u + 1} A) j).app _ ≪≫ ec)
   let gamma := pb.symm ≪≫ (L(upperStar (ModuleCat.{u + 1} A) j)).mapIso gammaq ≪≫
     e.app (constantComplex A S)
   refine ⟨gamma, fun K ↦ ?_⟩

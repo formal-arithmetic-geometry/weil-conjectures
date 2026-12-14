@@ -65,8 +65,8 @@ they factor the zeta series, and they are coprime in `ℚ[T]` since their scalar
 theorem isNormalizedIntegralFraction_prod {P : Fin (2 * d + 1) → Polynomial ℤ}
     (hP : ∀ i : Fin (2 * d + 1), IsIntegralFrobeniusFactor k₀ X (i : ℕ) (P i)) :
     PowerSeries.IsNormalizedIntegralFraction (X ↘ Spec (CommRingCat.of k₀)).zetaSeries
-      (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.1), P i)
-      (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.1), P i) := by
+      (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.val), P i)
+      (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.val), P i) := by
   obtain ⟨l, hl, hne⟩ := exists_prime_ne_ringChar k₀
   have : Fact l.Prime := ⟨hl⟩
   have : Fact (ringChar k₀ ≠ l) := ⟨hne⟩
@@ -249,8 +249,8 @@ theorem integral_recovery [GeometricallyConnected (X ↘ Spec (CommRingCat.of k�
       ∃! P : Polynomial ℤ, P.coeff 0 = 1 ∧ IsIntegralFrobeniusFactor k₀ X i P) ∧
     ∃ P : Fin (2 * d + 1) → Polynomial ℤ,
       (∀ i, (P i).coeff 0 = 1 ∧ IsIntegralFrobeniusFactor k₀ X (i : ℕ) (P i)) ∧
-      A = ∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.1), P i ∧
-      B = ∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.1), P i ∧
+      A = ∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.val), P i ∧
+      B = ∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.val), P i ∧
       (∀ (l : ℕ) [Fact l.Prime] [Fact (ringChar k₀ ≠ l)],
         A.map (Int.castRingHom (PadicAlgCl l)) = oddFrobeniusProduct k₀ l X d ∧
         B.map (Int.castRingHom (PadicAlgCl l)) = evenFrobeniusProduct k₀ l X d) ∧
@@ -309,15 +309,15 @@ theorem realization_independence {A B : Polynomial ℤ}
   set j : Fin (2 * d + 1) := ⟨i, by omega⟩
   -- the stratum polynomial is `Pᵢ`
   have hQ : weilStratumPoly (Nat.card k₀) i
-      (if Odd (i : ℤ) then ∏ k ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.1), P k
-        else ∏ k ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.1), P k) =
+      (if Odd (i : ℤ) then ∏ k ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.val), P k
+        else ∏ k ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.val), P k) =
       (P j).map (algebraMap ℤ (AlgebraicClosure ℚ)) := by
-    have hw : Set.InjOn (fun k : Fin (2 * d + 1) ↦ (k.1 : ℤ)) Set.univ := fun a _ b _ h ↦
+    have hw : Set.InjOn (fun k : Fin (2 * d + 1) ↦ (k.val : ℤ)) Set.univ := fun a _ b _ h ↦
       Fin.ext (by simpa using h)
     have key (s : Finset (Fin (2 * d + 1))) (hj : j ∈ s) :
-        weilStratumPoly (Nat.card k₀) (j.1 : ℤ) (∏ k ∈ s, P k) =
+        weilStratumPoly (Nat.card k₀) (j.val : ℤ) (∏ k ∈ s, P k) =
           (P j).map (algebraMap ℤ (AlgebraicClosure ℚ)) :=
-      weilStratumPoly_prod s P (fun k ↦ (k.1 : ℤ)) hq (hw.mono (Set.subset_univ _))
+      weilStratumPoly_prod s P (fun k ↦ (k.val : ℤ)) hq (hw.mono (Set.subset_univ _))
         (fun k _ ↦ (hP k).1)
         (fun k _ y hy ↦ by
           rw [hrh.norm_eq_of_mem_roots_reverse (fun k ↦ (hP k).1) k hy, Int.cast_natCast])
@@ -489,12 +489,12 @@ theorem riemann_hypothesis_of_isIntegralFrobeniusFactor {i : ℕ} (hi : i ≤ 2 
     obtain ⟨w, hw⟩ : ∃ w : ℕ, IsWeilNumber (Nat.card k₀) w α := by
       rcases Nat.even_or_odd i with he | ho
       · have hmem : (⟨i, by omega⟩ : Fin (2 * d + 1)) ∈
-            Finset.univ.filter (fun j : Fin (2 * d + 1) ↦ Even j.1) :=
+            Finset.univ.filter (fun j : Fin (2 * d + 1) ↦ Even j.val) :=
           Finset.mem_filter.2 ⟨Finset.mem_univ _, he⟩
         obtain ⟨w, -, -, hw⟩ := hB α (key _ hmem)
         exact ⟨w, hw⟩
       · have hmem : (⟨i, by omega⟩ : Fin (2 * d + 1)) ∈
-            Finset.univ.filter (fun j : Fin (2 * d + 1) ↦ Odd j.1) :=
+            Finset.univ.filter (fun j : Fin (2 * d + 1) ↦ Odd j.val) :=
           Finset.mem_filter.2 ⟨Finset.mem_univ _, ho⟩
         obtain ⟨w, -, -, hw⟩ := hA α (key _ hmem)
         exact ⟨w, hw⟩

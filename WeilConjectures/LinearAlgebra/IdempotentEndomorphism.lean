@@ -61,7 +61,7 @@ theorem LinearMap.charpoly_eq_of_isIdempotentElem {k : Type*} [Field k] {n : ℕ
       (0 : Module.End k (ker p)) := by
     refine LinearMap.ext fun ⟨⟨x, hx⟩, ⟨y, hy⟩⟩ ↦ ?_
     rw [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-      LinearEquiv.coe_coe, LinearEquiv.coe_coe, LinearEquiv.symm_apply_eq]
+      LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_eq]
     rw [mem_ker] at hy
     have hx' : p x = x := hp.mem_range_iff.mp hx
     simp [e, Submodule.coe_prodEquivOfIsCompl', hx', hy]
@@ -124,10 +124,10 @@ theorem IsIdempotentElem.range_projective_and_baseChange {R : Type*} [CommRing R
         ψ ∘ₗ p.baseChange S := by
       refine LinearMap.ext fun x ↦ x.inductionOn (fun s v ↦ ?_) (fun a b ha hb ↦ by
         rw [map_add, map_add, ha, hb])
-      conv_rhs => rw [← Matrix.toLin'_toMatrix' p]
+      conv_rhs => rw [← LinearMap.mulVecLin_toMatrix' p]
       ext i
-      simp only [ψ, LinearMap.comp_apply, LinearEquiv.coe_coe, piScalarRight_apply,
-        piScalarRightHom_tmul, LinearMap.baseChange_tmul, Matrix.toLin'_apply]
+      simp only [ψ, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, piScalarRight_apply,
+        piScalarRightHom_tmul, LinearMap.baseChange_tmul, Matrix.mulVecLin_apply]
       simp [Matrix.mulVec, dotProduct, Finset.sum_mul, Algebra.smul_def, mul_assoc]
     refine ⟨ψ ∘ₗ (range p).subtype.baseChange S, fun s v ↦ ?_, ?_, ?_⟩
     · ext i

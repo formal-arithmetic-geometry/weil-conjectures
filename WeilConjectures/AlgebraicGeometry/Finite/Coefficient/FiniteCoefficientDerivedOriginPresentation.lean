@@ -78,9 +78,14 @@ private theorem origin_boundedConstructible_of_homology
       Nonempty ((ν^*(X)[ModuleCat.{u + 1} Λ]).obj F ≅ G)
   have : P.IsClosedUnderIsomorphisms := ⟨fun e ⟨F, hF, ⟨e'⟩⟩ ↦ ⟨F, hF, ⟨e' ≪≫ e⟩⟩⟩
   refine _root_.DerivedCategory.prop_of_bounded _ P (fun G ⟨F, hF, ⟨e⟩⟩ ↦ ?_) K hK hH
-  exact ⟨_, Etale.DerivedCategory.boundedConstructible_singleFunctor_obj _ 0,
-    ⟨((ν^*(X)[ModuleCat.{u + 1} Λ]).mapDerivedCategorySingleFunctor 0).app _ ≪≫
-      (_root_.DerivedCategory.singleFunctor _ 0).mapIso e⟩⟩
+  let e' : (_root_.DerivedCategory.singleFunctor
+        (Sheaf (Scheme.ProEt.topology X) (ModuleCat.{u + 1} Λ)) 0).obj
+        ((ν^*(X)[ModuleCat.{u + 1} Λ]).obj F) ≅
+      (_root_.DerivedCategory.singleFunctor
+        (Sheaf (Scheme.ProEt.topology X) (ModuleCat.{u + 1} Λ)) 0).obj G :=
+    (_root_.DerivedCategory.singleFunctor _ 0).mapIso e
+  exact ⟨_, Etale.DerivedCategory.boundedConstructible_singleFunctor_obj F 0,
+    ⟨((ν^*(X)[ModuleCat.{u + 1} Λ]).mapDerivedCategorySingleFunctor 0).app F ≪≫ e'⟩⟩
 
 private def restrictCancelIso (X : Scheme.{u})
     {R S : Sheaf (ProEt.topology X) RingCat.{u + 1}} (α : R ⟶ S) (β : S ⟶ R)

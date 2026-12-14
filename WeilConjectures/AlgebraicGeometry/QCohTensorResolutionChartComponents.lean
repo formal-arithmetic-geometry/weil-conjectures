@@ -33,17 +33,17 @@ local instance TensorResolutionChartComponents_localInst4 (X : Scheme.{u}) (M : 
 /-- The chart augmentation has the supplied degree-zero augmentation. -/
 theorem tensorResolutionChartAugmentation_f_zero {Y : Scheme.{u}}
     (M : Y.Modules) [M.IsQuasicoherent]
-    (U : Y.affineOpens) (MA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (sM : MA ≃ₗ[Γ(Y, U.1)] M.val.obj (op U.1)) (P : ProjectiveResolution MA) :
+    (U : Y.affineOpens) (MA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (sM : MA ≃ₗ[Γ(Y, U.val)] M.val.obj (op U.val)) (P : ProjectiveResolution MA) :
     (tensorResolutionChartAugmentation M U MA sM P).f 0 ≫
-        (Scheme.Modules.restrictFunctor U.2.fromSpec).map
+        (Scheme.Modules.restrictFunctor U.property.fromSpec).map
           (HomologicalComplex.singleObjXSelf (.up ℤ) 0 M).hom =
       tilde.map ((P.complex.extendXIso ComplexShape.embeddingDownNat
           (i := 0) (i' := 0) rfl).hom ≫ P.π.f 0) ≫
         (tensorResolutionChartModel M U MA sM).hom := by
-  let R := Scheme.Modules.restrictFunctor U.2.fromSpec
+  let R := Scheme.Modules.restrictFunctor U.property.fromSpec
   let e := tensorResolutionChartModel M U MA sM
-  let S := CochainComplex.singleFunctor (Spec Γ(Y, U.1)).Modules 0
+  let S := CochainComplex.singleFunctor (Spec Γ(Y, U.val)).Modules 0
   have hs : (S.map e.hom).f 0 =
       (HomologicalComplex.singleObjXSelf (.up ℤ) 0 (tilde MA)).hom ≫ e.hom ≫
         (HomologicalComplex.singleObjXSelf (.up ℤ) 0 (R.obj M)).inv :=
@@ -89,12 +89,12 @@ theorem tensorResolutionSemilinearComplexMap_extend_f
 -- Tensor-resolution comparisons require substantial definitional reduction.
 /-- A map out of an affine associated module is detected by its prescribed sections. -/
 theorem tensorResolutionChartModel_naturality_from {Y : Scheme.{u}} (M : Y.Modules)
-    [M.IsQuasicoherent] (V U : Y.affineOpens) (h : V.1 ≤ U.1)
-    (MA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (MB : ModuleCat.{u} (Γ(Y, V.1) : Type u))
-    (sA : MA ≃ₗ[Γ(Y, U.1)] M.val.obj (op U.1))
-    (sB : MB ≃ₗ[Γ(Y, V.1)] M.val.obj (op V.1))
-    (E : ModuleCat.{u} (Γ(Y, U.1) : Type u)) (f : E ⟶ MA)
+    [M.IsQuasicoherent] (V U : Y.affineOpens) (h : V.val ≤ U.val)
+    (MA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (MB : ModuleCat.{u} (Γ(Y, V.val) : Type u))
+    (sA : MA ≃ₗ[Γ(Y, U.val)] M.val.obj (op U.val))
+    (sB : MB ≃ₗ[Γ(Y, V.val)] M.val.obj (op V.val))
+    (E : ModuleCat.{u} (Γ(Y, U.val) : Type u)) (f : E ⟶ MA)
     (g : E ⟶ (ModuleCat.restrictScalars
       (Y.presheaf.map (homOfLE h).op).hom).obj MB)
     (hg : ∀ x, sB (g x) = M.val.map (homOfLE h).op (sA (f x))) :
@@ -108,7 +108,7 @@ theorem tensorResolutionChartModel_naturality_from {Y : Scheme.{u}} (M : Y.Modul
   let eB := tensorResolutionChartModel M V MB sB
   let t := tilde.map f ≫ eA.hom
   apply ((tensorResolutionSemilinearAdjunction φ).homEquiv E
-    (M.restrict V.2.fromSpec)).injective
+    (M.restrict V.property.fromSpec)).injective
   apply ModuleCat.hom_ext
   ext m
   change ((tensorResolutionChartRestrictionIso Y V U h).hom.app M).app ⊤
@@ -121,12 +121,12 @@ theorem tensorResolutionChartModel_naturality_from {Y : Scheme.{u}} (M : Y.Modul
   have hu := congrArg (fun a ↦ a.app ⊤ (tilde.toOpen E ⊤ m))
     ((Scheme.Modules.restrictAdjunction (Spec.map φ)).unit.naturality t)
   change ((Scheme.Modules.restrictAdjunction (Spec.map φ)).unit.app
-      (M.restrict U.2.fromSpec)).app ⊤ (t.app ⊤ (tilde.toOpen E ⊤ m)) =
+      (M.restrict U.property.fromSpec)).app ⊤ (t.app ⊤ (tilde.toOpen E ⊤ m)) =
     (((Scheme.Modules.restrictFunctor (Spec.map φ)).map t).app ⊤
       (((Scheme.Modules.restrictAdjunction (Spec.map φ)).unit.app (tilde E)).app ⊤
         (tilde.toOpen E ⊤ m))) at hu
   rw [← hu, tensorResolutionSemilinearMap_unit]
-  apply (Scheme.Modules.sectionsRestrictFromSpecLinearEquiv M V.2).injective
+  apply (Scheme.Modules.sectionsRestrictFromSpecLinearEquiv M V.property).injective
   rw [tensorResolutionChartRestriction_sections]
   dsimp only [t, Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply]
   have hf := congr($(tilde.toOpen_map_app f ⊤) m)
@@ -162,31 +162,31 @@ theorem tensorResolutionSemilinearComplexMap_extend_inv_f
 -- Tensor-resolution comparisons require substantial definitional reduction.
 /-- The chart coefficient comparison is natural in its literal single complex. -/
 theorem tensorResolutionChartCoefficient_naturality {Y : Scheme.{u}} (N : Y.Modules)
-    [N.IsQuasicoherent] (V U : Y.affineOpens) (h : V.1 ≤ U.1)
-    (NA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (NB : ModuleCat.{u} (Γ(Y, V.1) : Type u))
-    (sA : NA ≃ₗ[Γ(Y, U.1)] N.val.obj (op U.1))
-    (sB : NB ≃ₗ[Γ(Y, V.1)] N.val.obj (op V.1))
+    [N.IsQuasicoherent] (V U : Y.affineOpens) (h : V.val ≤ U.val)
+    (NA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (NB : ModuleCat.{u} (Γ(Y, V.val) : Type u))
+    (sA : NA ≃ₗ[Γ(Y, U.val)] N.val.obj (op U.val))
+    (sB : NB ≃ₗ[Γ(Y, V.val)] N.val.obj (op V.val))
     (b : NA ⟶ (ModuleCat.restrictScalars (Y.presheaf.map (homOfLE h).op).hom).obj NB)
     (hb : ∀ x, sB (b x) = N.val.map (homOfLE h).op (sA x)) :
     (Scheme.Modules.restrictFunctor (Spec.map (Y.presheaf.map (homOfLE h).op))).map
         ((tensorResolutionChartModel N U NA sA).hom ≫
-          (Scheme.Modules.restrictFunctor U.2.fromSpec).map
+          (Scheme.Modules.restrictFunctor U.property.fromSpec).map
             (HomologicalComplex.singleObjXSelf (.up ℤ) 0 N).inv) ≫
         (tensorResolutionChartRestrictionIso Y V U h).hom.app
           (((CochainComplex.singleFunctor Y.Modules 0).obj N).X 0) =
       tensorResolutionSemilinearMap (Y.presheaf.map (homOfLE h).op) b ≫
         (tensorResolutionChartModel N V NB sB).hom ≫
-          (Scheme.Modules.restrictFunctor V.2.fromSpec).map
+          (Scheme.Modules.restrictFunctor V.property.fromSpec).map
             (HomologicalComplex.singleObjXSelf (.up ℤ) 0 N).inv := by
   have hn := (tensorResolutionChartRestrictionIso Y V U h).hom.naturality
     (HomologicalComplex.singleObjXSelf (.up ℤ) 0 N).inv
   change (Scheme.Modules.restrictFunctor (Spec.map (Y.presheaf.map (homOfLE h).op))).map
-      ((Scheme.Modules.restrictFunctor U.2.fromSpec).map
+      ((Scheme.Modules.restrictFunctor U.property.fromSpec).map
         (HomologicalComplex.singleObjXSelf (.up ℤ) 0 N).inv) ≫
       (tensorResolutionChartRestrictionIso Y V U h).hom.app _ =
     (tensorResolutionChartRestrictionIso Y V U h).hom.app N ≫
-      (Scheme.Modules.restrictFunctor V.2.fromSpec).map
+      (Scheme.Modules.restrictFunctor V.property.fromSpec).map
         (HomologicalComplex.singleObjXSelf (.up ℤ) 0 N).inv at hn
   rw [Functor.map_comp, Category.assoc]
   erw [hn]

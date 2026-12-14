@@ -214,7 +214,7 @@ theorem basisQuotient_kernel (T : Scheme.{u}) (n : ℕ) {ι : Type (u + 1)} [Fin
   let Z := (abEvaluation T n).obj (integers T)
   let S : J.Cover V := Finset.univ.inf fun i ↦ ⟨_, Presheaf.imageSieve_mem J (toSheafify J
     ((Functor.const T.ProEtᵒᵖ).obj (AddCommGrpCat.of (ULift.{u + 1} ℤ)))) (x i)⟩
-  apply J.transitive S.2
+  apply J.transitive S.condition
   intro W h hh
   have hk (i : ι) : ∃ a : ULift.{u + 1} ℤ, (toSheafify J ((Functor.const T.ProEtᵒᵖ).obj
       (AddCommGrpCat.of (ULift.{u + 1} ℤ)))).app (op W) a = Z.obj.map h.op (x i) :=

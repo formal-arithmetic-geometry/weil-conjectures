@@ -86,9 +86,9 @@ private theorem fibre_depth_eq_ringKrullDim_restrict_iff
           WithBot ℕ∞) =
       ringKrullDim (((f ∣_ U).fiber ((f ∣_ U) x)).presheaf.stalk
         ((f ∣_ U).asFiber x))) ↔
-    ((IsLocalRing.depth (R := (f.fiber (f x.1)).presheaf.stalk (f.asFiber x.1))
-        ((f.fiber (f x.1)).presheaf.stalk (f.asFiber x.1)) : WithBot ℕ∞) =
-      ringKrullDim ((f.fiber (f x.1)).presheaf.stalk (f.asFiber x.1))) := by
+    ((IsLocalRing.depth (R := (f.fiber (f x.val)).presheaf.stalk (f.asFiber x.val))
+        ((f.fiber (f x.val)).presheaf.stalk (f.asFiber x.val)) : WithBot ℕ∞) =
+      ringKrullDim ((f.fiber (f x.val)).presheaf.stalk (f.asFiber x.val))) := by
   let tU : U.toScheme := (f ∣_ U) x
   let q := Limits.pullback.map (f ∣_ U) (U.toScheme.fromSpecResidueField tU) f
     (T.fromSpecResidueField (U.ι tU)) (f ⁻¹ᵁ U).ι
@@ -97,13 +97,13 @@ private theorem fibre_depth_eq_ringKrullDim_restrict_iff
   have hsq := isPullback_fiberToSpecResidueField_of_isPullback
     (isPullback_morphismRestrict f U).flip tU
   have : IsIso q := hsq.isIso_fst_of_isIso
-  have hbase : U.ι tU = f x.1 := morphismRestrict_base_coe f U x
-  let q' : (f ∣_ U).fiber ((f ∣_ U) x) ⟶ f.fiber (f x.1) :=
+  have hbase : U.ι tU = f x.val := morphismRestrict_base_coe f U x
+  let q' : (f ∣_ U).fiber ((f ∣_ U) x) ⟶ f.fiber (f x.val) :=
     q ≫ eqToHom (congrArg f.fiber hbase)
   have : IsIso q' := inferInstance
-  have hpoint : q' ((f ∣_ U).asFiber x) = f.asFiber x.1 := by
+  have hpoint : q' ((f ∣_ U).asFiber x) = f.asFiber x.val := by
     apply (f.fiberι _).isEmbedding.injective
-    have hfst : q' ≫ f.fiberι (f x.1) =
+    have hfst : q' ≫ f.fiberι (f x.val) =
         (f ∣_ U).fiberι ((f ∣_ U) x) ≫ (f ⁻¹ᵁ U).ι := by
       dsimp [q']
       have heq (t t' : T) (h : t = t') :
@@ -114,7 +114,7 @@ private theorem fibre_depth_eq_ringKrullDim_restrict_iff
       simp [q, tU, Scheme.Hom.fiberι]
     rw [← Scheme.Hom.comp_apply, hfst, Scheme.Hom.comp_apply]
     simp
-  let e := ((f.fiber (f x.1)).presheaf.stalkCongr (.of_eq hpoint.symm) ≪≫
+  let e := ((f.fiber (f x.val)).presheaf.stalkCongr (.of_eq hpoint.symm) ≪≫
     asIso (q'.stalkMap ((f ∣_ U).asFiber x))).commRingCatIsoToRingEquiv
   rw [← ringKrullDim_eq_of_ringEquiv e, ← depth_eq_of_ringEquiv e]
 
@@ -234,7 +234,7 @@ theorem exists_affine_base_flat_quasiFinite_chart_core
     intro z
     rw [Scheme.Hom.stalkMap_comp, CommRingCat.hom_comp,
       RingHom.Flat.respectsIso.cancel_right_isIso]
-    exact z.2
+    exact z.property
   let i := B.ι ≫ A.ι ≫ (f ⁻¹ᵁ V).ι
   let O := i ''ᵁ W
   let e' := (i.isoImage W).inv ≫ W.ι ≫ e

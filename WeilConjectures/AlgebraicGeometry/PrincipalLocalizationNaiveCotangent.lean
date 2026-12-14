@@ -32,8 +32,27 @@ open TensorProduct MvPolynomial
 
 namespace Algebra.Generators
 
-set_option backward.isDefEq.respectTransparency false in
-set_option maxRecDepth 2048 in
+/-- The shear automorphism `(x, b) ↦ (x + b • k, b)` of `M × R`. -/
+private def shearEquiv {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] (k : M) :
+    (M × R) ≃ₗ[R] M × R where
+  toFun x := (x.1 + x.2 • k, x.2)
+  invFun x := (x.1 - x.2 • k, x.2)
+  left_inv := by intro x; simp
+  right_inv := by intro x; simp
+  map_add' := by
+    intro x y
+    apply Prod.ext
+    · change (x.1 + y.1) + (x.2 + y.2) • k = (x.1 + x.2 • k) + (y.1 + y.2 • k)
+      rw [add_smul, add_add_add_comm]
+    · rfl
+  map_smul' := by
+    intro a x
+    apply Prod.ext
+    · change a • x.1 + (a * x.2) • k = a • (x.1 + x.2 • k)
+      exact ((smul_add a x.1 (x.2 • k)).trans
+        (congrArg (fun z ↦ a • x.1 + z) (smul_smul a x.2 k))).symm
+    · rfl
+
 /-- A polynomial presentation and its principal localization have the displayed conormal
 and differential splittings (Stacks, Tag 08JZ). -/
 theorem principal_localization_naive_cotangent
@@ -131,7 +150,11 @@ theorem principal_localization_naive_cotangent
         (Extension.CotangentSpace.map (Q.toComp P).toExtensionHom) a +
       b • ((1 : Bg) ⊗ₜ[W.toExtension.Ring]
         KaehlerDifferential.D A W.toExtension.Ring (X (Sum.inl ()))) := by
-    change (CotangentSpace.compEquiv Q P).symm (d.symm b, a) = _
+    simp only [e2, LinearEquiv.trans_symm, LinearEquiv.trans_apply]
+    rw [show (LinearEquiv.prodComm Bg Bg (Bg ⊗[B] P.toExtension.CotangentSpace)).symm (a, b) =
+      (b, a) from rfl]
+    simp only [LinearEquiv.prodCongr_symm, LinearEquiv.prodCongr_apply, LinearEquiv.refl_symm,
+      LinearEquiv.refl_apply]
     rw [hd, show (b • Q.cotangentSpaceBasis (), a) =
       (0, a) + b • (Q.cotangentSpaceBasis (), 0) by simp]
     rw [map_add, map_smul, CotangentSpace.compEquiv_symm_zero, hdx,
@@ -153,28 +176,11 @@ theorem principal_localization_naive_cotangent
   -- Adjust the differential complement so the relation maps to g times its generator.
   let v := (e2 (D (Extension.Cotangent.mk r))).1
   let k := (↑u⁻¹ : Bg) • v
-  let t : ((Bg ⊗[B] P.toExtension.CotangentSpace) × Bg) ≃ₗ[Bg]
-      (Bg ⊗[B] P.toExtension.CotangentSpace) × Bg :=
-    { toFun := fun x ↦ (x.1 + x.2 • k, x.2)
-      invFun := fun x ↦ (x.1 - x.2 • k, x.2)
-      left_inv := by intro x; simp
-      right_inv := by intro x; simp
-      map_add' := by
-        intro x y
-        apply Prod.ext
-        · change (x.1 + y.1) + (x.2 + y.2) • k =
-            (x.1 + x.2 • k) + (y.1 + y.2 • k)
-          rw [add_smul, add_add_add_comm]
-        · rfl
-      map_smul' := by
-        intro a x
-        apply Prod.ext
-        · change a • x.1 + (a * x.2) • k = a • (x.1 + x.2 • k)
-          exact ((smul_add a x.1 (x.2 • k)).trans
-            (congrArg (fun z ↦ a • x.1 + z) (smul_smul a x.2 k))).symm
-        · rfl }
+  let t := shearEquiv (R := Bg) k
   let e0 := e2.trans t.symm
-  have he0 (a) (b) : e0.symm (a, b) = e2.symm (a + b • k, b) := rfl
+  have he0 (a) (b) : e0.symm (a, b) = e2.symm (a + b • k, b) := by
+    simp only [e0, LinearEquiv.trans_symm, LinearEquiv.symm_symm, LinearEquiv.trans_apply]
+    rw [show t (a, b) = (a + b • k, b) from rfl]
   have he00 (a) : e0.symm (a, 0) = LinearMap.liftBaseChange Bg
       (Extension.CotangentSpace.map (Q.toComp P).toExtensionHom) a := by
     rw [he0]; simpa using he2 a 0
@@ -198,7 +204,9 @@ theorem principal_localization_naive_cotangent
     congr 1
     simp [smul_eq_mul, mul_comm]
   refine ⟨W.aeval_val_surjective, hker, r, rfl, e1, e2, e0,
-    he1, he2, he00, hcomm, ?_, ?_⟩
+    he1, he2, he00, ?_, ?_, ?_⟩
+  · intro a b
+    simpa only [D, F, W, Q] using hcomm a b
   · constructor
     · intro h x y hxy
       have hp := congrArg e0 hxy

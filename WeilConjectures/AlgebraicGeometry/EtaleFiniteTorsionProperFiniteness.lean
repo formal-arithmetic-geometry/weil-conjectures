@@ -96,7 +96,7 @@ private theorem higherDirectImage_generic_stratum
     refine ⟨O, hO, ?_⟩
     rw [← Subtype.image_preimage_coe]
     exact IsIrreducible.image ⟨⟨x, hxN⟩, hNirr⟩ _
-      continuous_subtype_val.continuousOn
+      continuous_subtypeVal.continuousOn
   obtain ⟨O, hO, hirr⟩ := hirrOpen
   set x := hirr.genericPoint
   have hx := hirr.isGenericPoint_genericPoint_closure
@@ -168,7 +168,7 @@ private theorem higherDirectImage_generic_stratum
   have hrO : Set.range ι.base ⊆ O := by
     rw [hr]
     rintro _ ⟨_, ⟨w, -, rfl⟩, rfl⟩
-    exact hWO w.2
+    exact hWO w.property
   have hr₃ : Set.range ι.base = closure {x} ∩ O₃ := by
     rw [hr, ← hpre, Set.image_preimage_eq_range_inter, hi]
   have hrange : Set.range ι.base = T ∩ (O ∩ O₃) := by
@@ -204,7 +204,7 @@ private theorem higherDirectImage_constructible
     · exact ⟨0, Fin.elim0, fun k ↦ k.elim0, by simp [hO₀], fun k ↦ k.elim0, fun k ↦ k.elim0⟩
     obtain ⟨O, hO, hne, V, ι, hι, hrange, hF⟩ :=
       higherDirectImage_generic_stratum ℓ A f F hF q hq
-        O₀.isOpen.isClosed_compl (Set.nonempty_iff_ne_empty.2 hO₀)
+        O₀.isOpen.isClosed_compl (Set.ne_empty_iff_nonempty.1 hO₀)
     obtain ⟨n, str, hlc, hcov, hdisj, himm⟩ := ih (O₀ ⊔ ⟨O, hO⟩) (by
       refine lt_of_le_of_ne le_sup_left fun heq ↦ ?_
       obtain ⟨q, hq, hqO⟩ := hne

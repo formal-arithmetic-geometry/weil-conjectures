@@ -110,7 +110,7 @@ noncomputable def finiteCoefficientDerivedEquivalenceUnitIso :
   (finiteCoefficientDerivedEquivalence X T).functor.mapIso
       (_root_.DerivedCategory.singleFunctorObjUnitIso _).symm ≪≫
     ((finiteCoefficientModEquivalence X T).functor.mapDerivedCategorySingleFunctor 0).app _ ≪≫
-    (_root_.DerivedCategory.singleFunctor _ 0).mapIso
+    (_root_.DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso
       (finiteCoefficientModEquivalenceUnitIso X T) ≪≫
     _root_.DerivedCategory.singleFunctorObjUnitIso _
 

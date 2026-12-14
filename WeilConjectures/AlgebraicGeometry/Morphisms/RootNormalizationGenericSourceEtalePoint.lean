@@ -45,7 +45,7 @@ private theorem etale_neighbourhood_of_fibre_flat_stalks
     apply Flat.of_stalkMap
     intro z
     exact (RingHom.Flat.respectsIso.arrow_mk_iso_iff
-      (morphismRestrictStalkMap f F z)).mpr (z.2 z.1 rfl)
+      (morphismRestrictStalkMap f F z)).mpr (z.property z.val rfl)
   obtain ⟨B, hxB, hB⟩ := FormallyUnramified.exists_neighbourhood_of_stalkMap f x hu
   let E := B ⊓ f ⁻¹ᵁ F
   have heB : E ≤ B := inf_le_left

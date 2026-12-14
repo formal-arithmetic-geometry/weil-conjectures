@@ -1111,14 +1111,12 @@ attribute [local irreducible] pullbackTensorOrdinaryReduction pullbackTensorOrdi
   pullbackTensorSequenceInverseEvaluation
 
 attribute [local implicit_reducible] pullbackTensorSequenceBase pullbackTensorSequenceDirect
-  pullbackTensorSequenceInverse
-  pullbackTensorSequenceAdjunction coefficientSequenceEvaluation integralOperationsLevelPullback
-  integralComparisonSequencePullback integralComparisonSequenceDirectImage
-  integralComparisonSequenceBaseChange
+  pullbackTensorSequenceInverse pullbackTensorSequenceAdjunction coefficientSequenceEvaluation
+  integralOperationsLevelPullback integralComparisonSequencePullback
+  integralComparisonSequenceDirectImage integralComparisonSequenceBaseChange
   unrestrictedIntegralReductionFunctor pullbackTensorRestrictedTower
-  integralOperationsPullbackTowerFunctor
-  integralOperationsPullbackLevel integralOperationsRestrict
-  CategoryTheory.Functor.ofOpSequence CategoryTheory.Functor.ofSequence
+  integralOperationsPullbackTowerFunctor integralOperationsPullbackLevel integralOperationsRestrict
+  CategoryTheory.Functor.ofOpSequence
 
 private theorem pullbackTensor_components_unique {D : Type*} [Category D]
     (F G : ℕᵒᵖ ⥤ D) (c : ∀ n : ℕ, F.obj (op n) ≅ G.obj (op n))

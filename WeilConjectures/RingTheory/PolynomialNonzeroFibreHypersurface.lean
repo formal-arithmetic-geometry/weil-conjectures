@@ -187,9 +187,8 @@ private theorem fibre_equiv_of_fraction_generator
     change IsUnit (φ p)
     simpa [ē, heval] using hu
   let κ : r.ResidueField →ₐ[Polynomial A] Q :=
-    ⟨Ideal.ResidueField.lift r φ hrφ hrunit, by
-      intro p
-      exact Ideal.ResidueField.lift_algebraMap _ _ _ _ p⟩
+    { toRingHom := Ideal.ResidueField.lift r φ hrφ hrunit
+      commutes' p := Ideal.ResidueField.lift_algebraMap _ _ _ _ p }
   let β : S →ₐ[Polynomial A] Q := IsScalarTower.toAlgHom _ _ _
   let F := r.Fiber S
   let forward : F →+* Q :=

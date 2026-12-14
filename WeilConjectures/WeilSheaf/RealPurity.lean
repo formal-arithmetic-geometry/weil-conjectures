@@ -114,7 +114,7 @@ theorem isLisseRep.injective_of_mono {X Y : (W.isLisseRep l).FullSubcategory} (f
   have h0 : ι = 0 := (cancel_mono f).1 <| ObjectProperty.hom_ext _ <| Rep.hom_ext <|
     Representation.IntertwiningMap.ext <| LinearMap.ext fun v ↦ by
       rw [zero_comp]
-      exact v.2
+      exact v.property
   refine (injective_iff_map_eq_zero _).2 fun v hv ↦ ?_
   exact congrArg (fun φ : Z ⟶ X ↦ φ.hom.hom ⟨v, hv⟩) h0
 
@@ -184,7 +184,7 @@ theorem isLisseRep.isIrreducible_of_simple (X : (W.isLisseRep l).FullSubcategory
       have : IsIso (Rep.subtype X.obj U hS) := (ObjectProperty.ι _).map_isIso ι
       refine Or.inr (Submodule.eq_top_iff'.2 fun v ↦ ?_)
       obtain ⟨u, hu⟩ := (Rep.epi_iff_surjective (Rep.subtype X.obj U hS)).1 inferInstance v
-      exact hu ▸ u.2
+      exact hu ▸ u.property
 
 end AlgebraicGeometry.WeilGroup
 
@@ -244,7 +244,7 @@ theorem IsReal.exists_isPunctuallyPureOfWeight_cokernel_detWeight
     (hirr : (cokernel i).IsIrreducibleLisse) :
     ∃ w : ℝ, (cokernel i).IsPunctuallyPureOfWeight ι w ∧ ∀ x : C.finitePoints,
       Module.finrank (PadicAlgCl l) ((cokernel i).stalk x).carrier * w =
-        WeilGroup.frobeniusWeight ι ((C ↘ Spec (CommRingCat.of k₀)).residueCard x.1)
+        WeilGroup.frobeniusWeight ι ((C ↘ Spec (CommRingCat.of k₀)).residueCard x.val)
           (LinearMap.det ((cokernel i).stalk x).frobeniusEnd) := by
   have : IsCurve (C ↘ Spec (CommRingCat.of k₀)) :=
     { krullDim_le_one := by
@@ -334,8 +334,8 @@ theorem IsReal.exists_isPunctuallyPureOfWeight_cokernel_detWeight
   have hpure := WeilGroup.isPunctuallyPure_of_isConstituent_of_isReal W l P.obj.ρ ι
     P.property.2 hreal' R.obj.ρ hσ hγ
   have hqx (x : C.finitePoints) :
-      (C ↘ Spec (CommRingCat.of k₀)).residueCard x.1 = C.pointNorm x.1 :=
-    (Scheme.Hom.pointNorm_eq_pow_degreeOver _ x.2).symm
+      (C ↘ Spec (CommRingCat.of k₀)).residueCard x.val = C.pointNorm x.val :=
+    (Scheme.Hom.pointNorm_eq_pow_degreeOver _ x.property).symm
   refine ⟨γ, fun x α hα ↦ ?_, fun x ↦ ?_⟩
   · obtain ⟨f, hf⟩ := hst Q x
     have : FiniteDimensional (PadicAlgCl l) (Q.obj.stalk x).carrier := Module.Finite.equiv f.symm
@@ -344,8 +344,8 @@ theorem IsReal.exists_isPunctuallyPureOfWeight_cokernel_detWeight
         ← FrobeniusModule.charpoly_frobeniusEnd_eq_of_linearEquiv _ f hf,
         ← Module.End.hasEigenvalue_iff_isRoot_charpoly]
       exact hα
-    have : Finite (C.residueField x.1) := C.mem_finitePoints.mp x.2
-    have hq : 1 < C.pointNorm x.1 := Finite.one_lt_card
+    have : Finite (C.residueField x.val) := C.mem_finitePoints.mp x.property
+    have hq : 1 < C.pointNorm x.val := Finite.one_lt_card
     rw [hqx]
     exact (WeilGroup.isOfWeight_iff_frobeniusWeight_eq hq
       (FrobeniusModule.ne_zero_of_hasEigenvalue hα)).2 (hpure x α hα')
@@ -382,11 +382,12 @@ theorem IsLisse.hasWeightsAtMost_directImage {U C : Scheme.{u}}
   -- curve, on which `j_* ℱ` is the direct image of `ℱ|_{j⁻¹ V}`; the affine case applies there.
   have : IsDominant j := ⟨hj⟩
   intro s α hα
-  obtain ⟨V, hV, hsV, -⟩ := exists_isAffineOpen_mem_and_subset (TopologicalSpace.Opens.mem_top s.1)
+  obtain ⟨V, hV, hsV, -⟩ := exists_isAffineOpen_mem_and_subset (TopologicalSpace.Opens.mem_top
+      s.val)
   have : IsLocallyNoetherian C :=
     LocallyOfFiniteType.isLocallyNoetherian (C ↘ Spec (CommRingCat.of k₀))
   have : IsAffine V := hV
-  have : Nonempty V := ⟨⟨s.1, hsV⟩⟩
+  have : Nonempty V := ⟨⟨s.val, hsV⟩⟩
   let : (V : Scheme.{u}).Over (Spec (CommRingCat.of k₀)) := ⟨V.ι ≫ C ↘ Spec (CommRingCat.of k₀)⟩
   have : V.ι.IsOver (Spec (CommRingCat.of k₀)) := ⟨rfl⟩
   let : (j ⁻¹ᵁ V : Scheme.{u}).Over (Spec (CommRingCat.of k₀)) :=
@@ -411,8 +412,8 @@ theorem IsLisse.hasWeightsAtMost_directImage {U C : Scheme.{u}}
     have := GeometricallyIrreducible.comp_of_isOpenImmersion V.ι (C ↘ Spec (CommRingCat.of k₀))
     exact inferInstanceAs (GeometricallyConnected (V.ι ≫ C ↘ Spec (CommRingCat.of k₀)))
   -- the point `s` of `V`
-  have hy : (⟨s.1, hsV⟩ : V) ∈ (V : Scheme.{u}).finitePoints :=
-    (Scheme.Hom.mem_finitePoints_iff_of_isIso V.ι _).1 s.2
+  have hy : (⟨s.val, hsV⟩ : V) ∈ (V : Scheme.{u}).finitePoints :=
+    (Scheme.Hom.mem_finitePoints_iff_of_isIso V.ι _).1 s.property
   exact norm_le_of_hasEigenvalue_stalk_directImage_of_isPullback j ι hpb hF hβ ⟨_, hy⟩ s rfl hα
 
 
@@ -450,7 +451,7 @@ theorem IsLisse.isPunctuallyPureOfWeight_of_upperStar {ι : PadicAlgCl l →+* �
   have hle := hG.hasWeightsAtMost_of_upperStar j hw.hasWeightsAtMost
   have hdw : ((WeilSheaf.upperStar j).obj (G.dual hG)).IsPunctuallyPureOfWeight ι (-w) := fun z ↦ by
     obtain ⟨E⟩ := nonempty_equiv_stalk_dual hG
-      ⟨j.base z.1, Scheme.Hom.map_mem_finitePoints j z.2⟩
+      ⟨j.base z.val, Scheme.Hom.map_mem_finitePoints j z.property⟩
     exact (isPureOfWeight_stalk_upperStar_iff j _ z).2
       ((((isPureOfWeight_stalk_upperStar_iff j G z).1 (hw z)).dual).of_equiv E)
   have hle' := hG.dual.hasWeightsAtMost_of_upperStar j hdw.hasWeightsAtMost

@@ -180,7 +180,7 @@ theorem nonempty_popescuCorrectionQuotient_reduction_equiv :
     · intro j
       simp [h, fq, f0]
   let e := RingEquiv.ofRingHom f h fh hf
-  refine ⟨AlgEquiv.ofRingEquiv (f := e) ?_⟩
+  refine ⟨AlgEquiv.ofCommutes (e := e) ?_⟩
   -- Check R/I-linearity on representatives from R.
   intro r
   obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective r

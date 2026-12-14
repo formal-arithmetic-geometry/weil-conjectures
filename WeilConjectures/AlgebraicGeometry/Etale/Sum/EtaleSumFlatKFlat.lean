@@ -97,6 +97,11 @@ def etaleSumFlatComplexRealization (T : Scheme.{u}) (A : Type (u + 1)) [CommRing
         ((constantSheaf T.smallEtaleTopology CommRingCat.{u + 1}).obj
           (CommRingCat.of A)))) ℤ :=
   letI := etaleConstantModuleFunctor_isEquivalence T A
+  haveI : (etaleConstantModuleFunctor T A).PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isLeftAdjoint _
+  haveI : (SheafOfModules.pushforward (F := 𝟭 T.Etale)
+      (constantModuleHomRingIso T.smallEtaleTopology A).inv).PreservesZeroMorphisms :=
+    ⟨fun _ _ ↦ rfl⟩
   (etaleConstantModuleFunctor T A ⋙
     SheafOfModules.pushforward (F := 𝟭 T.Etale)
       (constantModuleHomRingIso T.smallEtaleTopology A).inv).mapHomologicalComplex

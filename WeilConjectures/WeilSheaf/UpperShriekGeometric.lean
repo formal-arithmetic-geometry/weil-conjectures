@@ -319,7 +319,10 @@ noncomputable def adicSheafDerivedEquivCondensedModForgetConstantIso :
   (adicSheafDerivedEquivCondensedMod l _).functor.mapIso
       (((IsoAlgebra.forget _).mapDerivedCategorySingleFunctor 0).app _) ≪≫
     ((adicSheafEquivCondensedMod l _).functor.mapDerivedCategorySingleFunctor 0).app _ ≪≫
-    (_root_.DerivedCategory.singleFunctor _ 0).mapIso (adicSheafEquivCondensedModUnitIso l _) ≪≫
+    (by
+      simp only [Functor.comp_obj]
+      exact (_root_.DerivedCategory.singleFunctor _ 0).mapIso
+        (adicSheafEquivCondensedModUnitIso l _)) ≪≫
     _root_.DerivedCategory.singleFunctorObjUnitIso _
 
 /-- **The underlying complex of the dualizing complex of Weil complexes**: for a right adjoint

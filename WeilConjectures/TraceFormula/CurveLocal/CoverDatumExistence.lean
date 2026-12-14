@@ -202,7 +202,7 @@ theorem nonempty_coverDatum (ℓ : ℕ) [Fact ℓ.Prime] {Λ : Type (u + 1)} [Co
       ext z
       rw [Set.mem_singleton_iff, Set.mem_preimage, Set.mem_singleton_iff, Subtype.ext_iff]
     rw [this]
-    exact M.isClosed_y.preimage continuous_subtype_val
+    exact M.isClosed_y.preimage continuous_subtypeVal
   -- the terms of the complexes, lisse on a punctured neighbourhood
   let F : Finset.Icc aL bL ⊕ Finset.Icc aK bK → Sheaf U.toScheme.smallEtaleTopology A :=
     Sum.elim (fun q ↦ (U.ι)^*[A].obj (PL.X q)) (fun q ↦ (U.ι)^*[A].obj (PK.X q))
@@ -262,7 +262,7 @@ theorem nonempty_coverDatum (ℓ : ℕ) [Fact ℓ.Prime] {Λ : Type (u + 1)} [Co
     constructor
     · rintro ⟨w', hw'⟩
       rw [← hw', Scheme.homOfLE_apply]
-      exact w'.2
+      exact w'.property
     · intro h
       exact ⟨⟨_, h⟩, Subtype.ext (Scheme.homOfLE_apply _ _)⟩
   let eV : V ≅ (p ⁻¹ᵁ U').toScheme := IsOpenImmersion.isoOfRangeEq j (p ⁻¹ᵁ U').ι hpre

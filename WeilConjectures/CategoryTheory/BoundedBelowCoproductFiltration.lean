@@ -175,7 +175,7 @@ private theorem oneStep_graded_isIso
     rw [← Category.assoc, Subobject.ofLE_arrow]
   have hmap : WeilFilteredObject.gradedMapSteps phi p =
       cokernel.map iX iY (WeilFilteredObject.restrictionSteps phi (p + 1))
-        (WeilFilteredObject.restrictionSteps phi p) hcomm := by
+        (WeilFilteredObject.restrictionSteps phi p) hcomm.symm := by
     apply (cancel_epi (cokernel.π iX)).1
     exact (Classical.choose_spec (WeilFilteredObject.exists_gradedMap_steps _ _ phi p)).trans
       (cokernel.π_desc _ _ _).symm

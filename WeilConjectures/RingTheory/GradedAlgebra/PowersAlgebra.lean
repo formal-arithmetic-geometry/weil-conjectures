@@ -112,7 +112,7 @@ lemma powersMonomial_mul {d e : ℕ} (a b : K) (ha : a ∈ V ^ d) (hb : b ∈ V 
   Subtype.ext <| by simp [monomial_mul_monomial]
 
 lemma coeff_mem_pow (F : V.powersAlgebra) (d : ℕ) : (F : K[X]).coeff d ∈ V ^ d :=
-  F.2 d
+  F.property d
 
 /-- Membership in the degree-`d` part: `F = c tᵈ` for some `c ∈ Vᵈ`. -/
 lemma mem_powersGrading_iff_exists {d : ℕ} {F : V.powersAlgebra} :
@@ -147,7 +147,7 @@ lemma powersGrading_isInternal : DirectSum.IsInternal V.powersGrading := by
   · rw [injective_iff_map_eq_zero]
     intro v hv
     have hne : ∀ j e : ℕ, j ≠ e → ((v j : V.powersAlgebra) : K[X]).coeff e = 0 :=
-      fun j e hje => (v j).2 e hje.symm
+      fun j e hje => (v j).property e hje.symm
     have hsum : (∑ i ∈ DFinsupp.support v, ((v i : V.powersAlgebra) : K[X])) = 0 := by
       rw [← AddSubmonoidClass.coe_finsetSum]
       norm_cast

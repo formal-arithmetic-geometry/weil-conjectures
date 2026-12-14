@@ -58,8 +58,9 @@ theorem ringMatrix_units_smul {C : Type*} [Category* C] [Preadditive C]
     (a : I → J → R) (s : ℤˣ) :
     biproduct.matrix (fun i j ↦ (e (s • a i j)).asHom) =
       s • biproduct.matrix (fun i j ↦ (e (a i j)).asHom) := by
+  have hz (n : ℤ) (f : End M) : (n • f).asHom = n • f.asHom := map_zsmul End.addEquiv n f
   ext i j
-  simp only [biproduct.matrix, Units.smul_def, map_zsmul, End.zsmul_asHom,
+  simp only [biproduct.matrix, Units.smul_def, map_zsmul, hz,
     Preadditive.comp_zsmul, Preadditive.zsmul_comp,
     biproduct.ι_desc_assoc, biproduct.lift_π]
 

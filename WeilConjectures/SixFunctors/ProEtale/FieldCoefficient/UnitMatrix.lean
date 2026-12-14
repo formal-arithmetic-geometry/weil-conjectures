@@ -46,7 +46,7 @@ variable {Λ : Type} [NormedField Λ] [IsUltrametricDist Λ] {T : Type*} [Topolo
 /-- Evaluation of continuous functions at a point. -/
 noncomputable def fieldFunctionsEval (t : T) :
     fieldFunctions Λ T →+* Λ where
-  toFun f := f.1 t
+  toFun f := f.val t
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
@@ -55,15 +55,15 @@ noncomputable def fieldFunctionsEval (t : T) :
 omit [IsUltrametricDist Λ] in
 @[simp]
 lemma fieldFunctionsEval_apply (t : T) (f : fieldFunctions Λ T) :
-    fieldFunctionsEval t f = f.1 t :=
+    fieldFunctionsEval t f = f.val t :=
   rfl
 
 omit [IsUltrametricDist Λ] in
 /-- A nowhere vanishing continuous function is invertible. -/
-lemma fieldFunctions_isUnit_of_forall_ne_zero (f : fieldFunctions Λ T) (hf : ∀ t, f.1 t ≠ 0) :
+lemma fieldFunctions_isUnit_of_forall_ne_zero (f : fieldFunctions Λ T) (hf : ∀ t, f.val t ≠ 0) :
     IsUnit f := by
-  have hc : Continuous fun t ↦ (f.1 t)⁻¹ := f.1.continuous.inv₀ hf
-  let g : C(T, Λ) := ⟨fun t ↦ (f.1 t)⁻¹, hc⟩
+  have hc : Continuous fun t ↦ (f.val t)⁻¹ := f.val.continuous.inv₀ hf
+  let g : C(T, Λ) := ⟨fun t ↦ (f.val t)⁻¹, hc⟩
   have hg : g ∈ fieldFunctions Λ T := Algebra.mem_top
   have h1 : f * ⟨g, hg⟩ = 1 := Subtype.ext (ContinuousMap.ext fun t ↦ mul_inv_cancel₀ (hf t))
   exact ⟨⟨f, ⟨g, hg⟩, h1, by rw [mul_comm]; exact h1⟩, rfl⟩
@@ -96,7 +96,7 @@ lemma exists_isOpen_eq_mul_field (M : Matrix κ ι (fieldFunctions Λ T)) (r : �
     by_contra hne
     exact h (by rw [Matrix.det_zero_of_column_eq hne (by intro; simp [hab]), map_zero])
   let δ := (M.submatrix ρ γ).det
-  refine ⟨{t | δ.1 t ≠ 0}, ρ, γ, hρ, hγ, isOpen_compl_singleton.preimage δ.1.continuous, h,
+  refine ⟨{t | δ.val t ≠ 0}, ρ, γ, hρ, hγ, isOpen_compl_singleton.preimage δ.val.continuous, h,
     fun {T'} _ g hg ↦ ?_⟩
   let M' := M.map (fieldFunctionsCompAlgHom Λ g)
   let N := M'.reindex (sumComplEquiv ρ hρ) (sumComplEquiv γ hγ)
@@ -221,10 +221,10 @@ noncomputable def fieldConstantSheafMul (a : fieldFunctions Λ V) :
      naturality U U' g := by
        ext s
        refine ULift.ext (Subtype.ext (ContinuousMap.ext fun x ↦ ?_))
-       change s.down.1 (g.unop.left x) * a.1 (U'.unop.hom x) =
-         s.down.1 (g.unop.left x) * a.1 (U.unop.hom (g.unop.left x))
+       change s.down.val (g.unop.left x) * a.val (U'.unop.hom x) =
+         s.down.val (g.unop.left x) * a.val (U.unop.hom (g.unop.left x))
        congr 1
-       exact congrArg a.1 (by rw [← MorphismProperty.Over.w g.unop]; rfl) }⟩
+       exact congrArg a.val (by rw [← MorphismProperty.Over.w g.unop]; rfl) }⟩
 
 omit [IsUltrametricDist Λ] in
 lemma fieldConstantSheafMul_app (a : fieldFunctions Λ V) (U : V.ProEtᵒᵖ)

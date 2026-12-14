@@ -387,6 +387,69 @@ variable {X Y : Scheme.{u}} (g : X ⟶ Y)
 
 attribute [local irreducible] integralExceptionalQuotient
 
+private theorem integralExceptionalEtaleRight_underlying (n : ℕ)
+    (M : strictEtaleLevel X (integralExceptionalIntegers l E)
+      (integralExceptionalUniformizer l E) n) :
+    (A.rightUnderlying n).hom.app M =
+      (strictEtaleSetAdjunction g).homEquiv _ _
+        ((A.lift n).moduleUnderlying.inv.app ((A.right n).obj M) ≫
+          (coefficientUnderlying (J := X.smallEtaleTopology)
+            (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E) n).map
+              ((A.levelAdj n).counit.app M)) := by
+  let Q := coefficientUnderlying (J := Y.smallEtaleTopology)
+    (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E) n
+  let R := A.right n
+  let β := A.rightUnderlying n
+  have hc : (A.levelAdj n).homEquiv (R.obj M) M
+      ((A.levelAdj n).counit.app M) = 𝟙 _ := by
+    rw [← Adjunction.homEquiv_symm_id]
+    exact ((A.levelAdj n).homEquiv (R.obj M) M).apply_symm_apply _
+  have h := A.levelTranspose n (R.obj M) M ((A.levelAdj n).counit.app M)
+  change (A.levelAdj n).homEquiv (R.obj M) M
+    ((A.levelAdj n).counit.app M) = 𝟙 _ at hc
+  change Q.map ((A.levelAdj n).homEquiv (R.obj M) M
+    ((A.levelAdj n).counit.app M)) ≫ β.hom.app M = _ at h
+  rw [hc, Q.map_id, Category.id_comp] at h
+  exact h
+
+private theorem integralExceptionalEtaleRight_unit (n : ℕ)
+    (M : strictEtaleLevel X (integralExceptionalIntegers l E)
+      (integralExceptionalUniformizer l E) n)
+    (T : Sheaf Y.smallEtaleTopology (Type (u + 1)))
+    (a : T ⟶ (coefficientUnderlying (J := Y.smallEtaleTopology)
+      (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E) n).obj
+        ((A.right n).obj M)) (U : Y.Etaleᵒᵖ) (z : T.obj.obj U) :
+    let p := MorphismProperty.Over.pullback @AlgebraicGeometry.Etale ⊤ g
+    let L := Scheme.etaleSetPullback g
+    let adj := strictEtaleSetAdjunction g
+    let I := A.lift n
+    let R := A.right n
+    let β := A.rightUnderlying n
+    (β.hom.app M).hom.app U (a.hom.app U z) =
+      ((A.levelAdj n).counit.app M).val.app (p.op.obj U)
+        ((I.moduleUnderlying.inv.app (R.obj M)).hom.app (p.op.obj U)
+          ((L.map a).hom.app (p.op.obj U)
+            ((adj.unit.app T).hom.app U z))) := by
+  let p := MorphismProperty.Over.pullback @AlgebraicGeometry.Etale ⊤ g
+  let L := Scheme.etaleSetPullback g
+  let adj := strictEtaleSetAdjunction g
+  let Q := coefficientUnderlying (J := Y.smallEtaleTopology)
+    (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E) n
+  let I := A.lift n
+  let R := A.right n
+  let β := A.rightUnderlying n
+  change (β.hom.app M).hom.app U (a.hom.app U z) =
+    ((A.levelAdj n).counit.app M).val.app (p.op.obj U)
+      ((I.moduleUnderlying.inv.app (R.obj M)).hom.app (p.op.obj U)
+        ((L.map a).hom.app (p.op.obj U) ((adj.unit.app T).hom.app U z)))
+  rw [integralExceptionalEtaleRight_underlying l E g A n M, Adjunction.homEquiv_unit]
+  have h := congrArg (fun f ↦ f.hom.app U z) (adj.unit.naturality a)
+  change (adj.unit.app (Q.obj (R.obj M))).hom.app U (a.hom.app U z) =
+    (L.map a).hom.app (p.op.obj U) ((adj.unit.app T).hom.app U z) at h
+  exact congrArg (fun x ↦
+    ((A.levelAdj n).counit.app M).val.app (p.op.obj U)
+      ((I.moduleUnderlying.inv.app (R.obj M)).hom.app (p.op.obj U) x)) h
+
 /-- Direct-image realization, uniquely determined by the given set-sheaf comparison
 on every section. This fixes its scalar normalization, not just its isomorphism class. -/
 theorem integralExceptionalEtaleRight_existsUnique (n : ℕ) :
@@ -407,42 +470,17 @@ theorem integralExceptionalEtaleRight_existsUnique (n : ℕ) :
   let adj := strictEtaleSetAdjunction g
   let Q := coefficientUnderlying (J := Y.smallEtaleTopology)
     (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E) n
-  let V := coefficientUnderlying (J := X.smallEtaleTopology)
-    (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E) n
   let I := A.lift n
   let R := A.right n
   let β := A.rightUnderlying n
-  have hβ (M) : β.hom.app M = adj.homEquiv _ _
-      (I.moduleUnderlying.inv.app (R.obj M) ≫
-        V.map ((A.levelAdj n).counit.app M)) := by
-    have hc : (A.levelAdj n).homEquiv (R.obj M) M
-        ((A.levelAdj n).counit.app M) = 𝟙 _ := by
-      rw [← Adjunction.homEquiv_symm_id]
-      exact ((A.levelAdj n).homEquiv (R.obj M) M).apply_symm_apply _
-    have h := A.levelTranspose n (R.obj M) M
-      ((A.levelAdj n).counit.app M)
-    change (A.levelAdj n).homEquiv (R.obj M) M
-      ((A.levelAdj n).counit.app M) = 𝟙 _ at hc
-    change Q.map ((A.levelAdj n).homEquiv (R.obj M) M
-      ((A.levelAdj n).counit.app M)) ≫ β.hom.app M = _ at h
-    rw [hc, Q.map_id, Category.id_comp] at h
-    exact h
   have hunit (M) (T : Sheaf Y.smallEtaleTopology (Type (u + 1)))
       (a : T ⟶ Q.obj (R.obj M)) (U : Y.Etaleᵒᵖ) (z : T.obj.obj U) :
       (β.hom.app M).hom.app U (a.hom.app U z) =
       ((A.levelAdj n).counit.app M).val.app (p.op.obj U)
         ((I.moduleUnderlying.inv.app (R.obj M)).hom.app (p.op.obj U)
           ((L.map a).hom.app (p.op.obj U)
-            ((adj.unit.app T).hom.app U z))) := by
-    rw [hβ, Adjunction.homEquiv_unit]
-    have h := congrArg (fun f ↦ f.hom.app U z) (adj.unit.naturality a)
-    change (adj.unit.app (Q.obj (R.obj M))).hom.app U (a.hom.app U z) =
-      (L.map a).hom.app (p.op.obj U)
-        ((adj.unit.app T).hom.app U z) at h
-    exact congrArg (fun x ↦
-      ((A.levelAdj n).counit.app M).val.app (p.op.obj U)
-        ((I.moduleUnderlying.inv.app (R.obj M)).hom.app
-          (p.op.obj U) x)) h
+            ((adj.unit.app T).hom.app U z))) :=
+    integralExceptionalEtaleRight_unit l E g A n M T a U z
   have hadd (M) (U : Y.Etaleᵒᵖ) (x y : (R.obj M).val.obj U) :
       (β.hom.app M).hom.app U (x + y) =
         (show M.val.obj (p.op.obj U) from

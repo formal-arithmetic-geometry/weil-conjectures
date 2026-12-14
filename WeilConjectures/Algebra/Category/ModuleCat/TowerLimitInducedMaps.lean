@@ -38,7 +38,7 @@ def sectionsCone (G : J ⥤ ModuleCat.{w} R) : Cone G where
     { app j := ofHom ((LinearMap.proj j).comp (sectionsSubmodule G).subtype)
       naturality _ _ f := by
         ext x
-        exact (x.2 f).symm }
+        exact (x.property f).symm }
 
 @[simp]
 lemma sectionsCone_π_app_apply (G : J ⥤ ModuleCat.{w} R) (j : J)

@@ -179,11 +179,11 @@ private theorem finitePresentation_higherDirectImage_proper
       (((higherDirectImage f q).obj ℱ).restrict hV.fromSpec)
     have := isQuasicoherent_higherDirectImage f ℱ q
     exact exists_presentation_isFinite _
-  have (V : T.affineOpens) : IsOpenImmersion (IsAffineOpen.fromSpec (U := V.1) V.2) :=
-    IsAffineOpen.isOpenImmersion_fromSpec V.2
-  choose P _ using fun V : T.affineOpens ↦ hP V.1 V.2
+  have (V : T.affineOpens) : IsOpenImmersion (IsAffineOpen.fromSpec (U := V.val) V.property) :=
+    IsAffineOpen.isOpenImmersion_fromSpec V.property
+  choose P _ using fun V : T.affineOpens ↦ hP V.val V.property
   refine isFinitePresentation_of_iSup_opensRange_eq_top _ _ ?_ P
-  exact (iSup_congr fun V ↦ IsAffineOpen.opensRange_fromSpec V.2).trans
+  exact (iSup_congr fun V ↦ IsAffineOpen.opensRange_fromSpec V.property).trans
     (iSup_affineOpens_eq_top T)
 
 end Modules

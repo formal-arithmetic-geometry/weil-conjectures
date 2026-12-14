@@ -30,9 +30,9 @@ private lemma boundary_single_component
       (ComplexShape.down ℕ)) (n k q : ℕ) (h : k + q = n)
     (f : (A.X (k + 1)).X q) :
     DirectSum.component R (ZigzagIndex n)
-      (fun i : ZigzagIndex n => (A.X i.1.1).X i.1.2) ⟨(k, q), h⟩
+      (fun i : ZigzagIndex n => (A.X i.val.1).X i.val.2) ⟨(k, q), h⟩
       (zigzagBoundary A n (DirectSum.lof R (ZigzagIndex (n + 1))
-        (fun i : ZigzagIndex (n + 1) => (A.X i.1.1).X i.1.2)
+        (fun i : ZigzagIndex (n + 1) => (A.X i.val.1).X i.val.2)
         ⟨(k + 1, q), by omega⟩ f)) = ((A.d (k + 1) k).f q) f := by
   classical
   simp only [zigzagBoundary, DirectSum.toModule_lof, zigzagBoundaryComponent,
@@ -41,7 +41,7 @@ private lemma boundary_single_component
   split_ifs with hq
   · have hne : (⟨(k + 1, q - 1), by omega⟩ : ZigzagIndex n) ≠ ⟨(k, q), h⟩ := by
       intro he
-      have := congrArg (fun i : ZigzagIndex n => i.1.1) he
+      have := congrArg (fun i : ZigzagIndex n => i.val.1) he
       simp only at this
       omega
     simp [DirectSum.component.of, hne]
@@ -51,16 +51,16 @@ open Classical in
 private lemma boundary_single_lower
     (A : HomologicalComplex₂ (ModuleCat.{v} R) (ComplexShape.down ℕ)
       (ComplexShape.down ℕ)) (n k q : ℕ) (h : k + q = n)
-    (f : (A.X (k + 1)).X q) (j : ZigzagIndex n) (hj : j.1.1 < k) :
+    (f : (A.X (k + 1)).X q) (j : ZigzagIndex n) (hj : j.val.1 < k) :
     DirectSum.component R (ZigzagIndex n)
-      (fun i : ZigzagIndex n => (A.X i.1.1).X i.1.2) j
+      (fun i : ZigzagIndex n => (A.X i.val.1).X i.val.2) j
       (zigzagBoundary A n (DirectSum.lof R (ZigzagIndex (n + 1))
-        (fun i : ZigzagIndex (n + 1) => (A.X i.1.1).X i.1.2)
+        (fun i : ZigzagIndex (n + 1) => (A.X i.val.1).X i.val.2)
         ⟨(k + 1, q), by omega⟩ f)) = 0 := by
   classical
   have hne : (⟨(k, q), h⟩ : ZigzagIndex n) ≠ j := by
     intro he
-    have := congrArg (fun i : ZigzagIndex n => i.1.1) he
+    have := congrArg (fun i : ZigzagIndex n => i.val.1) he
     simp only at this
     omega
   simp only [zigzagBoundary, DirectSum.toModule_lof, zigzagBoundaryComponent,
@@ -69,7 +69,7 @@ private lemma boundary_single_lower
   split_ifs with hq
   · have hne' : (⟨(k + 1, q - 1), by omega⟩ : ZigzagIndex n) ≠ j := by
       intro he
-      have := congrArg (fun i : ZigzagIndex n => i.1.1) he
+      have := congrArg (fun i : ZigzagIndex n => i.val.1) he
       simp only at this
       omega
     simp [DirectSum.component.of, hne, hne']
@@ -86,19 +86,19 @@ theorem zigzag_zero_component_boundary
           HomologicalComplex.zero_f])).Exact)
     (n : ℕ) (a : zigzagTotal A n) (ha : a ∈ zigzagCycles A n)
     (hzero : DirectSum.component R (ZigzagIndex n)
-      (fun i : ZigzagIndex n => (A.X i.1.1).X i.1.2)
+      (fun i : ZigzagIndex n => (A.X i.val.1).X i.val.2)
       ⟨(0, n), by simp⟩ a = 0) :
     a ∈ zigzagBoundaries A n := by
   classical
   let c := fun j : ZigzagIndex n => DirectSum.component R (ZigzagIndex n)
-    (fun i : ZigzagIndex n => (A.X i.1.1).X i.1.2) j
+    (fun i : ZigzagIndex n => (A.X i.val.1).X i.val.2) j
   let D := zigzagBoundary A n
   have hbc : zigzagBoundaries A n ≤ zigzagCycles A n :=
     (zigzagModule_functorial A A A (𝟙 A) (𝟙 A) n).1
   -- The residual has zero components at every horizontal index below k.
   have eliminate : ∀ k : ℕ, 1 ≤ k → k ≤ n + 1 →
       ∃ b : zigzagTotal A (n + 1), ∀ j : ZigzagIndex n,
-        j.1.1 < k → c j (a - D b) = 0 := by
+        j.val.1 < k → c j (a - D b) = 0 := by
     intro k hk
     induction k, hk using Nat.le_induction with
     | base =>
@@ -107,7 +107,7 @@ theorem zigzag_zero_component_boundary
       intro j hj
       have he : j = ⟨(0, n), by simp⟩ := by
         apply Subtype.ext
-        apply Prod.ext <;> have := j.2 <;> dsimp at * <;> omega
+        apply Prod.ext <;> have := j.property <;> dsimp at * <;> omega
       subst j
       simpa [c, D] using hzero
     | succ k hk ih =>
@@ -125,13 +125,13 @@ theorem zigzag_zero_component_boundary
         have heq := hr l q (by omega)
         simp only [zigzagRelation, LinearMap.sub_apply, LinearMap.comp_apply] at heq
         simpa only [show DirectSum.component R (ZigzagIndex n)
-            (fun i : ZigzagIndex n => (A.X i.1.1).X i.1.2)
+            (fun i : ZigzagIndex n => (A.X i.val.1).X i.val.2)
             ⟨(l, q + 1), by omega⟩ r = 0 from hprev, map_zero, sub_zero]
           using heq
       obtain ⟨f, hf⟩ := (ShortComplex.moduleCat_exact_iff _).mp
         (hrow (l + 1) q (by omega)) (c j r) hker
       let t := DirectSum.lof R (ZigzagIndex (n + 1))
-        (fun i : ZigzagIndex (n + 1) => (A.X i.1.1).X i.1.2)
+        (fun i : ZigzagIndex (n + 1) => (A.X i.val.1).X i.val.2)
         ⟨(l + 1 + 1, q), by omega⟩ f
       refine ⟨b + t, ?_⟩
       intro i hi
@@ -139,13 +139,13 @@ theorem zigzag_zero_component_boundary
         dsimp [r]
         rw [map_add, sub_add_eq_sub_sub]
       rw [hres, map_sub]
-      by_cases hil : i.1.1 < l + 1
+      by_cases hil : i.val.1 < l + 1
       · rw [hb i hil]
         have ht : c i (D t) = 0 := boundary_single_lower A n (l + 1) q hkq f i hil
         rw [ht, sub_self]
       · have he : i = j := by
           apply Subtype.ext
-          apply Prod.ext <;> have := i.2 <;> dsimp [j] at * <;> omega
+          apply Prod.ext <;> have := i.property <;> dsimp [j] at * <;> omega
         subst i
         have ht : c j (D t) = ((A.d (l + 1 + 1) (l + 1)).f q) f :=
           boundary_single_component A n (l + 1) q hkq f
@@ -156,7 +156,7 @@ theorem zigzag_zero_component_boundary
     apply DirectSum.ext_component R
     intro j
     rw [map_zero]
-    exact hb j (by have := j.2; omega)
+    exact hb j (by have := j.property; omega)
   exact ⟨b, (sub_eq_zero.mp hz).symm⟩
 
 end HomologicalComplex₂

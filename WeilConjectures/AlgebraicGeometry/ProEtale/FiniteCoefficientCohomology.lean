@@ -61,7 +61,7 @@ instance : Presheaf.IsLocallySurjective (ProEt.topology S) (constToContinuousShe
     let s : C(U.left, A) := s₀.down
     refine ProEt.mem_topology_of_openImmersion _ (fun x : U.left ↦ (U.left.fiberOpens s (s x)).ι)
       (fun x ↦ ⟨x, ⟨x, rfl⟩, Scheme.Opens.ι_apply _ _⟩) fun x ↦ ⟨ULift.up (s x), ?_⟩
-    exact congrArg ULift.up (ContinuousMap.ext fun y ↦ y.2.symm)
+    exact congrArg ULift.up (ContinuousMap.ext fun y ↦ y.property.symm)
 
 /-- Two constant sections agreeing on `U` agree locally: either they are equal, or `U` is empty
 and is covered by the empty sieve. -/

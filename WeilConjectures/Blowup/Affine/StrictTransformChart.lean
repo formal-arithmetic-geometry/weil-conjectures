@@ -108,7 +108,7 @@ lemma exists_pow_mul_eq_algebraMap (z : BaseChangeChart B I a) :
     ∃ (N : ℕ) (w : B), algebraMap A _ a ^ N * z = algebraMap B _ w := by
   induction z using TensorProduct.inductionOn with
   | tmul y c =>
-    obtain ⟨n, x, hx, hc⟩ := (mem_chartRing_iff I ha).mp c.2
+    obtain ⟨n, x, hx, hc⟩ := (mem_chartRing_iff I ha).mp c.property
     refine ⟨n, y * algebraMap A B x, ?_⟩
     have hc' : (algebraMap A (chartRing I a) a) ^ n * c = algebraMap A _ x := by
       apply Subtype.ext
@@ -139,7 +139,7 @@ lemma baseChangeChartToAway_mem_chartRing (ha : a ∈ I) (z : BaseChangeChart B 
   | tmul y c =>
     rw [baseChangeChartToAway_tmul]
     refine Subalgebra.mul_mem _ (Subalgebra.algebraMap_mem _ y) ?_
-    obtain ⟨n, x, hx, hc⟩ := (mem_chartRing_iff I ha).mp c.2
+    obtain ⟨n, x, hx, hc⟩ := (mem_chartRing_iff I ha).mp c.property
     rw [hc, awayBaseChange_chartFraction]
     refine chartFraction_mem_chartRing _ ?_
     rw [← Ideal.map_pow]
@@ -423,7 +423,7 @@ lemma exists_pow_mul_eq_map (z : BaseChangeChart (Localization.Away s) I a) :
   induction z using TensorProduct.inductionOn with
   | tmul y c =>
     obtain ⟨⟨y₀, t⟩, hy⟩ := IsLocalization.surj (Submonoid.powers s) y
-    obtain ⟨n, hn⟩ := t.2
+    obtain ⟨n, hn⟩ := t.property
     simp only at hn hy
     refine ⟨n, y₀ ⊗ₜ c, ?_⟩
     rw [BaseChangeChart.map_tmul, Algebra.TensorProduct.algebraMap_apply, Algebra.algebraMap_self,

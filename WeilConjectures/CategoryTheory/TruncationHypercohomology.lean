@@ -46,6 +46,87 @@ private noncomputable def singleComparison
       (DerivedCategory.homologyFunctor B p)) ≪≫
     F.singleFunctorCompRightDerivedFunctorPlusCompHomologyFunctorIso p
 
+/-- The exact couple of the truncation hypercohomology spectral sequence. -/
+private noncomputable def truncationExactCouple
+    {A : Type u₁} [Category.{v₁} A] [Abelian A]
+    [IsGrothendieckAbelian.{v₁} A] [HasDerivedCategory.{w₁} A]
+    {B : Type u₂} [Category.{v₂} B] [Abelian B]
+    [IsGrothendieckAbelian.{v₂} B] [HasDerivedCategory.{w₂} B]
+    (F : A ⥤ B) [F.Additive] [PreservesFiniteLimits F]
+    (K : CochainComplex.Plus A) : BigradedExactCouple B 0 := by
+  classical
+  obtain ⟨hα, hf, hg⟩ := truncation_raw_exact F K
+  refine
+    { D := TruncationCouple.D F K
+      E := TruncationCouple.E F K
+      alpha := TruncationCouple.alpha F K
+      f := TruncationCouple.f F K
+      g := fun p q ↦ TruncationCouple.g F K p q ≫ eqToHom (by simp)
+      alpha_f_zero := fun p q ↦ (hα p q).choose
+      f_g_zero := ?_
+      g_alpha_zero := ?_
+      exact_alpha := fun p q ↦ (ShortComplex.exact_iff_image_eq_kernel _).mp
+        (hα p q).choose_spec
+      exact_f := ?_
+      exact_g := ?_ }
+  · exact fun p q ↦ (hf p q).choose
+  · exact fun p q ↦ (hg p q).choose
+  · exact fun p q ↦ (ShortComplex.exact_iff_image_eq_kernel _).mp (hf p q).choose_spec
+  · exact fun p q ↦ (ShortComplex.exact_iff_image_eq_kernel _).mp (hg p q).choose_spec
+
+/-- The second-page comparison of `exists_truncationHypercohomology`. -/
+private theorem truncationHypercohomology_secondPage
+    {A : Type u₁} [Category.{v₁} A] [Abelian A]
+    [IsGrothendieckAbelian.{v₁} A] [HasDerivedCategory.{w₁} A]
+    {B : Type u₂} [Category.{v₂} B] [Abelian B]
+    [IsGrothendieckAbelian.{v₂} B] [HasDerivedCategory.{w₂} B]
+    (F : A ⥤ B) [F.Additive] [PreservesFiniteLimits F]
+    (K : CochainComplex.Plus A) (X : BigradedExactCouple B 0)
+    (hE : X.E = TruncationCouple.E F K) :
+    (∀ p : ℕ, ∀ q : ℤ,
+      ∃ e : (CochainComplex.Plus.ι A ⋙
+          HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) q) ⋙
+          DerivedCategory.singleFunctor A q ⋙ F.rightDerivedFunctor ⋙
+          DerivedCategory.homologyFunctor B ((p : ℤ) + q) ≅
+        (CochainComplex.Plus.ι A ⋙
+          HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) q) ⋙ F.rightDerived p,
+        (∀ L : CochainComplex.Plus A, e.app L =
+          (DerivedCategory.homologyFunctor B ((p : ℤ) + q)).mapIso
+            (F.rightDerivedFunctor.mapIso
+              (((DerivedCategory.singleFunctors A).shiftIso (-q) q 0
+                (by omega)).app (L.obj.homology q)).symm) ≪≫
+          (DerivedCategory.homologyFunctor B ((p : ℤ) + q)).mapIso
+            ((F.rightDerivedFunctor.commShiftIso (-q)).app
+              ((DerivedCategory.singleFunctor A 0).obj (L.obj.homology q))) ≪≫
+          ((DerivedCategory.homologyFunctor B 0).shiftIso (-q) ((p : ℤ) + q) p
+            (by omega)).app
+              (F.rightDerivedFunctor.obj
+                ((DerivedCategory.singleFunctor A 0).obj (L.obj.homology q))) ≪≫
+          F.homologyRightDerivedFunctorObjSingleFunctorIso (L.obj.homology q) p) ∧
+        (∃ eK : X.E p q ≅ (F.rightDerived p).obj (K.obj.homology q),
+          eK = eqToIso (by rw [hE]; rfl) ≪≫
+            (TruncationCouple.bridgeIso F (TruncationCouple.cohomologyComplex K q)
+              ((p : ℤ) + q)).symm ≪≫ e.app K)) := by
+  intro p q
+  let Hq := CochainComplex.Plus.ι A ⋙
+    HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) q
+  let e₁ := Functor.isoWhiskerRight
+    (((DerivedCategory.singleFunctors A).shiftIso (-q) q 0 (by omega)).symm)
+    (F.rightDerivedFunctor ⋙ DerivedCategory.homologyFunctor B ((p : ℤ) + q))
+  let e₂ := Functor.isoWhiskerLeft (DerivedCategory.singleFunctor A 0)
+    (Functor.isoWhiskerRight (F.rightDerivedFunctor.commShiftIso (-q))
+      (DerivedCategory.homologyFunctor B ((p : ℤ) + q)))
+  let e₃ := Functor.isoWhiskerLeft
+    (DerivedCategory.singleFunctor A 0 ⋙ F.rightDerivedFunctor)
+    ((DerivedCategory.homologyFunctor B 0).shiftIso (-q) ((p : ℤ) + q) p (by omega))
+  let e := Functor.isoWhiskerLeft Hq (e₁ ≪≫ e₂ ≪≫ e₃ ≪≫ singleComparison F p)
+  refine ⟨e, ?_, ?_⟩
+  · intro L
+    rfl
+  · refine ⟨eqToIso (by rw [hE]; rfl) ≪≫
+      (TruncationCouple.bridgeIso F (TruncationCouple.cohomologyComplex K q)
+        ((p : ℤ) + q)).symm ≪≫ e.app K, rfl⟩
+
 /-- The six assertions of the truncation hypercohomology theorem, including the
 canonical maps to the abutment, the natural second-page comparison, and the map
 on graded pieces induced by the iterated couple.
@@ -199,61 +280,25 @@ theorem exists_truncationHypercohomology
             eqToHom (by congr 1; omega) ≫ j n (n - p)) ∧
           X.ConvergesTo L AH := by
   classical
-  obtain ⟨hα, hf, hg⟩ := truncation_raw_exact F K
-  let X : BigradedExactCouple B 0 := by
-    refine
-      { D := TruncationCouple.D F K
-        E := TruncationCouple.E F K
-        alpha := TruncationCouple.alpha F K
-        f := TruncationCouple.f F K
-        g := fun p q ↦ TruncationCouple.g F K p q ≫ eqToHom (by simp)
-        alpha_f_zero := fun p q ↦ (hα p q).choose
-        f_g_zero := ?_
-        g_alpha_zero := ?_
-        exact_alpha := fun p q ↦ (ShortComplex.exact_iff_image_eq_kernel _).mp
-          (hα p q).choose_spec
-        exact_f := ?_
-        exact_g := ?_ }
-    · exact fun p q ↦ (hf p q).choose
-    · exact fun p q ↦ (hg p q).choose
-    · exact fun p q ↦ (ShortComplex.exact_iff_image_eq_kernel _).mp (hf p q).choose_spec
-    · exact fun p q ↦ (ShortComplex.exact_iff_image_eq_kernel _).mp (hg p q).choose_spec
+  let X : BigradedExactCouple B 0 := truncationExactCouple F K
   have hαX : ∀ p q : ℤ, X.alpha p q =
       eqToHom (by rfl) ≫ TruncationCouple.alpha F K p q ≫ eqToHom (by rfl) := by
     intro p q
-    simp [X]
+    simp [X, truncationExactCouple]
   have hfX : ∀ p q : ℤ, X.f p q =
       eqToHom (by rfl) ≫ TruncationCouple.f F K p q ≫ eqToHom (by rfl) := by
     intro p q
-    simp [X]
+    simp [X, truncationExactCouple]
   have hgX : ∀ p q : ℤ, X.initialG p q =
       eqToHom (by rfl) ≫ TruncationCouple.g F K p q ≫ eqToHom (by rfl) := by
     intro p q
-    simp [X, BigradedExactCouple.initialG]
+    simp [X, truncationExactCouple, BigradedExactCouple.initialG]
   obtain ⟨hneg, hDzero, hEzero⟩ := truncation_quadrant_vanishing F K a ha
   have hEX : ∀ p q : ℤ, (p < 0 ∨ q < a) → IsZero (X.E p q) := by
     intro p q h
     exact h.elim (hneg p q) (hEzero p q)
   refine ⟨X, rfl, rfl, hαX, hfX, hgX, ?_, hneg, hDzero, ?_⟩
-  · intro p q
-    let Hq := CochainComplex.Plus.ι A ⋙
-      HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) q
-    let e₁ := Functor.isoWhiskerRight
-      (((DerivedCategory.singleFunctors A).shiftIso (-q) q 0 (by omega)).symm)
-      (F.rightDerivedFunctor ⋙ DerivedCategory.homologyFunctor B ((p : ℤ) + q))
-    let e₂ := Functor.isoWhiskerLeft (DerivedCategory.singleFunctor A 0)
-      (Functor.isoWhiskerRight (F.rightDerivedFunctor.commShiftIso (-q))
-        (DerivedCategory.homologyFunctor B ((p : ℤ) + q)))
-    let e₃ := Functor.isoWhiskerLeft
-      (DerivedCategory.singleFunctor A 0 ⋙ F.rightDerivedFunctor)
-      ((DerivedCategory.homologyFunctor B 0).shiftIso (-q) ((p : ℤ) + q) p (by omega))
-    let e := Functor.isoWhiskerLeft Hq (e₁ ≪≫ e₂ ≪≫ e₃ ≪≫ singleComparison F p)
-    refine ⟨e, ?_, ?_⟩
-    · intro L
-      rfl
-    · refine ⟨eqToIso (by rfl) ≪≫
-        (TruncationCouple.bridgeIso F (TruncationCouple.cohomologyComplex K q)
-          ((p : ℤ) + q)).symm ≪≫ e.app K, rfl⟩
+  · exact truncationHypercohomology_secondPage F K X rfl
   · obtain ⟨hpage, hsupport, hbounded, hd, hstable, hregular, himage, hcomplete⟩ :=
       halfPlane_sharp_bounds X a hDzero hEX
     exact ⟨hpage, hsupport, hbounded, hd, hstable, hregular, himage, hcomplete,

@@ -245,10 +245,10 @@ lemma etaleRestriction_lifts_equiv {G I Q : Sheaf Y.smallEtaleTopology AddCommGr
         (Q.obj.map ((isTerminalEtale Y).from (etaleRestrictionTop f)).op s) := by
   set P := Torsor.lifts (isTerminalEtale Y) hS s
   refine ⟨Torsor.Iso.ofHom ⟨{ app U := ↾fun x ↦ ⟨(x : P.sheaf.obj.obj
-    (op ((etaleLocalization f).obj U.unop))).1, ?_⟩, naturality U V g := rfl }⟩ fun U a x ↦ rfl⟩
-  have hx : d.hom.app _ (x : P.sheaf.obj.obj (op ((etaleLocalization f).obj U.unop))).1 = _ :=
-    x.2
-  change d.hom.app _ (x : P.sheaf.obj.obj (op ((etaleLocalization f).obj U.unop))).1 =
+    (op ((etaleLocalization f).obj U.unop))).val, ?_⟩, naturality U V g := rfl }⟩ fun U a x ↦ rfl⟩
+  have hx : d.hom.app _ (x : P.sheaf.obj.obj (op ((etaleLocalization f).obj U.unop))).val = _ :=
+    x.property
+  change d.hom.app _ (x : P.sheaf.obj.obj (op ((etaleLocalization f).obj U.unop))).val =
     Q.obj.map ((etaleLocalization f).map ((isTerminalEtale X).from U.unop)).op
       (Q.obj.map ((isTerminalEtale Y).from (etaleRestrictionTop f)).op s)
   rw [hx, ← ConcreteCategory.comp_apply, ← Q.obj.map_comp, ← op_comp]

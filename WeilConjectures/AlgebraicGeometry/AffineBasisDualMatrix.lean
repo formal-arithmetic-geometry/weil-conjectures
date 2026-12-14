@@ -26,30 +26,30 @@ namespace AlgebraicGeometry
 /-- The based affine module in free-sheaf coordinates (Stacks, Tag 01HV). -/
 @[irreducible]
 noncomputable def affineBasisCoordinatesIso {Y : Scheme.{u}} (U : Y.affineOpens)
-    (M : ModuleCat.{u} Γ(Y, U.1)) {I : Type u} (b : Basis I Γ(Y, U.1) M) :
-    (((tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom).obj M) :
-      SheafOfModules.{u} U.1.toScheme.ringCatSheaf) ≅
-      SheafOfModules.free (R := U.1.toScheme.ringCatSheaf) I :=
-  (Scheme.Modules.restrictFunctor U.2.isoSpec.hom).mapIso
-    ((tilde.functor Γ(Y, U.1)).mapIso b.repr.toModuleIso ≪≫
-      tildeFinsupp (R := Γ(Y, U.1)) I) ≪≫
-    Scheme.Modules.restrictFreeIso U.2.isoSpec.hom I
+    (M : ModuleCat.{u} Γ(Y, U.val)) {I : Type u} (b : Basis I Γ(Y, U.val) M) :
+    (((tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom).obj M) :
+      SheafOfModules.{u} U.val.toScheme.ringCatSheaf) ≅
+      SheafOfModules.free (R := U.val.toScheme.ringCatSheaf) I :=
+  (Scheme.Modules.restrictFunctor U.property.isoSpec.hom).mapIso
+    ((tilde.functor Γ(Y, U.val)).mapIso b.repr.toModuleIso ≪≫
+      tildeFinsupp (R := Γ(Y, U.val)) I) ≪≫
+    Scheme.Modules.restrictFreeIso U.property.isoSpec.hom I
 
 /-- The algebraic module dual in dual-basis free-sheaf coordinates (Stacks, Tag 01HV). -/
 @[irreducible]
 noncomputable def affineDualBasisCoordinatesIso {Y : Scheme.{u}} (U : Y.affineOpens)
-    (M : ModuleCat.{u} Γ(Y, U.1)) {I : Type u} [Finite I]
-    (b : Basis I Γ(Y, U.1) M) :
-    ((tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom).obj
-      (ModuleCat.of Γ(Y, U.1) (M ⟶ ModuleCat.of Γ(Y, U.1) Γ(Y, U.1))) :
-        SheafOfModules.{u} U.1.toScheme.ringCatSheaf) ≅
-      SheafOfModules.free (R := U.1.toScheme.ringCatSheaf) I := by
+    (M : ModuleCat.{u} Γ(Y, U.val)) {I : Type u} [Finite I]
+    (b : Basis I Γ(Y, U.val) M) :
+    ((tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom).obj
+      (ModuleCat.of Γ(Y, U.val) (M ⟶ ModuleCat.of Γ(Y, U.val) Γ(Y, U.val))) :
+        SheafOfModules.{u} U.val.toScheme.ringCatSheaf) ≅
+      SheafOfModules.free (R := U.val.toScheme.ringCatSheaf) I := by
   classical
-  exact (Scheme.Modules.restrictFunctor U.2.isoSpec.hom).mapIso
-    ((tilde.functor Γ(Y, U.1)).mapIso
+  exact (Scheme.Modules.restrictFunctor U.property.isoSpec.hom).mapIso
+    ((tilde.functor Γ(Y, U.val)).mapIso
       ((ModuleCat.homLinearEquiv.trans b.dualBasis.repr).toModuleIso) ≪≫
-        tildeFinsupp (R := Γ(Y, U.1)) I) ≪≫
-    Scheme.Modules.restrictFreeIso U.2.isoSpec.hom I
+        tildeFinsupp (R := Γ(Y, U.val)) I) ≪≫
+    Scheme.Modules.restrictFreeIso U.property.isoSpec.hom I
 
 set_option backward.isDefEq.respectTransparency.types false in
 private lemma tilde_single {R : CommRingCat.{u}} {I : Type u} (i : I) :
@@ -83,31 +83,31 @@ set_option backward.isDefEq.respectTransparency.types false in
 @[irreducible]
 private noncomputable def affineFreeIso {Y : Scheme.{u}} (U : Y.affineOpens)
     (I : Type u) :
-    ((tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom).obj
-      (ModuleCat.of Γ(Y, U.1) (I →₀ Γ(Y, U.1)))) ≅
-        SheafOfModules.free (R := U.1.toScheme.ringCatSheaf) I :=
-  (Scheme.Modules.restrictFunctor U.2.isoSpec.hom).mapIso (tildeFinsupp I) ≪≫
-    Scheme.Modules.restrictFreeIso U.2.isoSpec.hom I
+    ((tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom).obj
+      (ModuleCat.of Γ(Y, U.val) (I →₀ Γ(Y, U.val)))) ≅
+        SheafOfModules.free (R := U.val.toScheme.ringCatSheaf) I :=
+  (Scheme.Modules.restrictFunctor U.property.isoSpec.hom).mapIso (tildeFinsupp I) ≪≫
+    Scheme.Modules.restrictFreeIso U.property.isoSpec.hom I
 
 set_option backward.isDefEq.respectTransparency.types false in
 @[irreducible]
 private noncomputable def affineUnitIso {Y : Scheme.{u}} (U : Y.affineOpens) :
-    ((tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom).obj
-      (ModuleCat.of Γ(Y, U.1) Γ(Y, U.1))) ≅
-        SheafOfModules.unit U.1.toScheme.ringCatSheaf :=
-  (Scheme.Modules.restrictFunctorIsoPullback U.2.isoSpec.hom).app _ ≪≫
-    Scheme.Modules.pullbackObjUnitIso U.2.isoSpec.hom
+    ((tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom).obj
+      (ModuleCat.of Γ(Y, U.val) Γ(Y, U.val))) ≅
+        SheafOfModules.unit U.val.toScheme.ringCatSheaf :=
+  (Scheme.Modules.restrictFunctorIsoPullback U.property.isoSpec.hom).app _ ≪≫
+    Scheme.Modules.pullbackObjUnitIso U.property.isoSpec.hom
 
 set_option backward.isDefEq.respectTransparency.types false in
 private lemma affine_free_single {Y : Scheme.{u}} (U : Y.affineOpens)
     {I : Type u} (i : I) :
-    (tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom).map
+    (tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom).map
       (ModuleCat.ofHom (Finsupp.lsingle i)) ≫ (affineFreeIso U I).hom =
         (affineUnitIso U).hom ≫ SheafOfModules.ιFree i := by
   unfold affineFreeIso affineUnitIso
   dsimp only [Iso.trans_hom, Functor.mapIso_hom, Functor.comp_map]
-  rw [← Functor.map_comp_assoc, tilde_single (R := Γ(Y, U.1)) i,
-    restrict_free_single U.2.isoSpec.hom i]
+  rw [← Functor.map_comp_assoc, tilde_single (R := Γ(Y, U.val)) i,
+    restrict_free_single U.property.isoSpec.hom i]
   rfl
 
 set_option backward.isDefEq.respectTransparency.types false in
@@ -154,39 +154,39 @@ set_option backward.isDefEq.respectTransparency.types false in
 /-- Sheafification and restriction preserve the transposed entries of a dual map
 (Stacks, Tag 01HV). -/
 theorem affineBasisDualMatrix_component {Y : Scheme.{u}} (U : Y.affineOpens)
-    (M N : ModuleCat.{u} Γ(Y, U.1)) {I J : Type u} [Finite I] [Finite J]
+    (M N : ModuleCat.{u} Γ(Y, U.val)) {I J : Type u} [Finite I] [Finite J]
     [DecidableEq I] [DecidableEq J]
-    (bM : Basis I Γ(Y, U.1) M) (bN : Basis J Γ(Y, U.1) N) (f : N ⟶ M)
+    (bM : Basis I Γ(Y, U.val) M) (bN : Basis J Γ(Y, U.val) N) (f : N ⟶ M)
     (i : I) (j : J) :
-    let S := Scheme.Modules.restrictFunctor U.2.isoSpec.hom
-    let T := tilde.functor Γ(Y, U.1) ⋙ S
+    let S := Scheme.Modules.restrictFunctor U.property.isoSpec.hom
+    let T := tilde.functor Γ(Y, U.val) ⋙ S
     let eM := affineBasisCoordinatesIso U M bM
     let eN := affineBasisCoordinatesIso U N bN
     let dM := affineDualBasisCoordinatesIso U M bM
     let dN := affineDualBasisCoordinatesIso U N bN
     SheafOfModules.ιFree i ≫ dM.inv ≫
-        T.map (ModuleCat.ofHom (Linear.leftComp Γ(Y, U.1)
-          (ModuleCat.of Γ(Y, U.1) Γ(Y, U.1)) f)) ≫ dN.hom ≫ Scheme.Modules.freeπ j =
+        T.map (ModuleCat.ofHom (Linear.leftComp Γ(Y, U.val)
+          (ModuleCat.of Γ(Y, U.val) Γ(Y, U.val)) f)) ≫ dN.hom ≫ Scheme.Modules.freeπ j =
       SheafOfModules.ιFree j ≫ eN.inv ≫ T.map f ≫ eM.hom ≫ Scheme.Modules.freeπ i :=
   by
     classical
     dsimp only
-    let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
-    have : (Scheme.Modules.restrictFunctor U.2.isoSpec.hom).Additive :=
+    let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
+    have : (Scheme.Modules.restrictFunctor U.property.isoSpec.hom).Additive :=
       Functor.additive_of_iso (Scheme.Modules.restrictFunctorIsoPullback
-        U.2.isoSpec.hom).symm
+        U.property.isoSpec.hom).symm
     let pM := bM.repr.toModuleIso
     let pN := bN.repr.toModuleIso
-    let pdM : ModuleCat.of Γ(Y, U.1) (M ⟶ ModuleCat.of Γ(Y, U.1) Γ(Y, U.1)) ≅
-        ModuleCat.of Γ(Y, U.1) (I →₀ Γ(Y, U.1)) := by
+    let pdM : ModuleCat.of Γ(Y, U.val) (M ⟶ ModuleCat.of Γ(Y, U.val) Γ(Y, U.val)) ≅
+        ModuleCat.of Γ(Y, U.val) (I →₀ Γ(Y, U.val)) := by
       letI : DecidableEq I := Classical.typeDecidableEq I
       exact (ModuleCat.homLinearEquiv.trans bM.dualBasis.repr).toModuleIso
-    let pdN : ModuleCat.of Γ(Y, U.1) (N ⟶ ModuleCat.of Γ(Y, U.1) Γ(Y, U.1)) ≅
-        ModuleCat.of Γ(Y, U.1) (J →₀ Γ(Y, U.1)) := by
+    let pdN : ModuleCat.of Γ(Y, U.val) (N ⟶ ModuleCat.of Γ(Y, U.val) Γ(Y, U.val)) ≅
+        ModuleCat.of Γ(Y, U.val) (J →₀ Γ(Y, U.val)) := by
       letI : DecidableEq J := Classical.typeDecidableEq J
       exact (ModuleCat.homLinearEquiv.trans bN.dualBasis.repr).toModuleIso
-    let df := ModuleCat.ofHom (Linear.leftComp Γ(Y, U.1)
-      (ModuleCat.of Γ(Y, U.1) Γ(Y, U.1)) f)
+    let df := ModuleCat.ofHom (Linear.leftComp Γ(Y, U.val)
+      (ModuleCat.of Γ(Y, U.val) Γ(Y, U.val)) f)
     have halg : ModuleCat.ofHom (Finsupp.lsingle i) ≫ pdM.inv ≫ df ≫ pdN.hom ≫
         ModuleCat.ofHom (Finsupp.lapply j) =
       ModuleCat.ofHom (Finsupp.lsingle j) ≫ pN.inv ≫ f ≫ pM.hom ≫
@@ -196,10 +196,10 @@ theorem affineBasisDualMatrix_component {Y : Scheme.{u}} (U : Y.affineOpens)
       rfl
     have h := congrArg (fun g ↦ (affineUnitIso U).inv ≫ T.map g ≫
       (affineUnitIso U).hom) halg
-    rw [← free_component (R := Γ(Y, U.1)) (X := U.1.toScheme)
+    rw [← free_component (R := Γ(Y, U.val)) (X := U.val.toScheme)
         T (affineFreeIso U) (affineUnitIso U)
         (fun K k ↦ affine_free_single U k) pdM pdN df i j,
-      ← free_component (R := Γ(Y, U.1)) (X := U.1.toScheme)
+      ← free_component (R := Γ(Y, U.val)) (X := U.val.toScheme)
         T (affineFreeIso U) (affineUnitIso U)
         (fun K k ↦ affine_free_single U k) pN pM f j i] at h
     simpa only [pM, pN, pdM, pdN, df, T, affineBasisCoordinatesIso,

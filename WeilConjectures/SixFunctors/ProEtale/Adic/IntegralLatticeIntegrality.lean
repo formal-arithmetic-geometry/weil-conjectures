@@ -37,20 +37,20 @@ namespace AlgebraicGeometry.ProEtale.AdicSheaf
 open PadicAlgCl
 
 variable {l : ℕ} [Fact l.Prime] {X : Scheme.{u}} (E : FiniteIntermediateField l)
-  [TopologicalSpace (integers l E.1)] [IsTopologicalRing (integers l E.1)]
-  (hι : Continuous (algebraMap (integers l E.1) (PadicAlgCl l)))
-  (F : AdicSheaf l X) {M : Type} [AddCommGroup M] [Module (integers l E.1) M]
-  [Module.Finite (integers l E.1) M] [TopologicalSpace M] [IsTopologicalAddGroup M]
-  [ContinuousSMul (integers l E.1) M]
+  [TopologicalSpace (integers l E.val)] [IsTopologicalRing (integers l E.val)]
+  (hι : Continuous (algebraMap (integers l E.val) (PadicAlgCl l)))
+  (F : AdicSheaf l X) {M : Type} [AddCommGroup M] [Module (integers l E.val) M]
+  [Module.Finite (integers l E.val) M] [TopologicalSpace M] [IsTopologicalAddGroup M]
+  [ContinuousSMul (integers l E.val) M]
 
 /-- The action `v ↦ ι(f) • v` of a function `f ∈ C(U, 𝒪_E)` on the sections of `F` over `U`. -/
-noncomputable def integersAct (U : X.ProEt) (f : C(U.left, integers l E.1)) :
+noncomputable def integersAct (U : X.ProEt) (f : C(U.left, integers l E.val)) :
     F.X.obj.obj (op U) →+ F.X.obj.obj (op U) where
-  toFun v := sectionAct F (ULift.up (ringValuedFunction _ hι (algebraMap_integers_mem l E.1) f)) v
+  toFun v := sectionAct F (ULift.up (ringValuedFunction _ hι (algebraMap_integers_mem l E.val) f)) v
   map_zero' := sectionAct_zero F _
   map_add' := sectionAct_add F _
 
-lemma integersAct_add (U : X.ProEt) (f g : C(U.left, integers l E.1))
+lemma integersAct_add (U : X.ProEt) (f g : C(U.left, integers l E.val))
     (v : F.X.obj.obj (op U)) :
     integersAct E hι F U (f + g) v = integersAct E hι F U f v + integersAct E hι F U g v := by
   refine (congrArg (fun a ↦ sectionAct F a v) ?_).trans (add_sectionAct F _ _ v)
@@ -59,7 +59,7 @@ lemma integersAct_add (U : X.ProEt) (f g : C(U.left, integers l E.1))
     algebraMap _ (PadicAlgCl l) (f x) + algebraMap _ (PadicAlgCl l) (g x)
   exact map_add _ _ _
 
-lemma integersAct_nsmul (U : X.ProEt) (n : ℕ) (f : C(U.left, integers l E.1))
+lemma integersAct_nsmul (U : X.ProEt) (n : ℕ) (f : C(U.left, integers l E.val))
     (v : F.X.obj.obj (op U)) :
     integersAct E hι F U (n • f) v = n • integersAct E hι F U f v := by
   induction n with
@@ -67,11 +67,11 @@ lemma integersAct_nsmul (U : X.ProEt) (n : ℕ) (f : C(U.left, integers l E.1))
     rw [zero_smul, zero_smul]
     refine (congrArg (fun a ↦ sectionAct F a v) ?_).trans (zero_sectionAct F v)
     refine ULift.ext (Subtype.ext (ContinuousMap.ext fun x ↦ ?_))
-    change algebraMap _ (PadicAlgCl l) ((0 : C(U.left, integers l E.1)) x) = 0
+    change algebraMap _ (PadicAlgCl l) ((0 : C(U.left, integers l E.val)) x) = 0
     exact map_zero _
   | succ n ih => rw [succ_nsmul, integersAct_add, ih, succ_nsmul]
 
-omit [TopologicalSpace (integers l E.1)] [IsTopologicalRing (integers l E.1)] in
+omit [TopologicalSpace (integers l E.val)] [IsTopologicalRing (integers l E.val)] in
 lemma eq_zero_of_natCast_smul_eq_zero {U : X.ProEt} (v : F.X.obj.obj (op U)) (h : l • v = 0) :
     v = 0 := by
   have hl : (ULift.up (l : PadicAlgCl l) : ULift.{u + 1} (PadicAlgCl l)) ≠ 0 := fun h0 ↦
@@ -86,22 +86,22 @@ lemma eq_zero_of_natCast_smul_eq_zero {U : X.ProEt} (v : F.X.obj.obj (op U)) (h 
 If the kernels of the `ψ_U` consist of `ℓ`-power torsion functions and the action of the functions
 `f ∈ C(U, 𝒪_E)` on `F(U)` preserves the image of `ψ_U`, then `ψ(f • m) = ι(f) • ψ(m)`. -/
 theorem map_smul_of_integral
-    (hτ : ‹TopologicalSpace (integers l E.1)› = integersLAdicTopology l E.1)
-    (hsurj : Function.Surjective (integersPadicIntHom l E.1))
+    (hτ : ‹TopologicalSpace (integers l E.val)› = integersLAdicTopology l E.val)
+    (hsurj : Function.Surjective (integersPadicIntHom l E.val))
     (ψ : ∀ U : X.ProEt, C(U.left, M) →+ F.X.obj.obj (op U))
     (hψ : ∀ ⦃U V : X.ProEt⦄ (f : V ⟶ U) (m : C(U.left, M)),
       ψ V (m.comp f.left.base.hom) = F.X.obj.map f.op (ψ U m))
     (hker : ∀ (U : X.ProEt) (t : C(U.left, M)), ψ U t = 0 → ∃ n : ℕ, l ^ n • t = 0)
-    (hint : ∀ (U : X.ProEt) (f : C(U.left, integers l E.1)) (m : C(U.left, M)),
+    (hint : ∀ (U : X.ProEt) (f : C(U.left, integers l E.val)) (m : C(U.left, M)),
       ∃ e : C(U.left, M), integersAct E hι F U f (ψ U m) = ψ U e)
-    (U : X.ProEt) (f : C(U.left, integers l E.1)) (m : C(U.left, M)) :
+    (U : X.ProEt) (f : C(U.left, integers l E.val)) (m : C(U.left, M)) :
     ψ U (f • m) = integersAct E hι F U f (ψ U m) := by
   refine map_smul_of_forall_exists_approx E (ψ U) (integersAct E hι F U)
     (integersAct_add E hι F U) (fun n f v ↦ integersAct_nsmul E hι F U n f v)
     (eq_zero_of_natCast_smul_eq_zero F) (hint U) (hker U) (fun f k ↦ ?_) f m
   obtain ⟨g, s, hfgs, hg⟩ := exists_locally_natCast_add_pow_smul hτ hsurj k f
   refine ⟨g, s, ContinuousMap.ext hfgs, fun m ↦ ?_⟩
-  exact map_smul_of_locally_natCast _ hι (algebraMap_integers_mem l E.1) F ψ hψ g
+  exact map_smul_of_locally_natCast _ hι (algebraMap_integers_mem l E.val) F ψ hψ g
     (fun x ↦ (hg x).elim fun O ⟨hO, hxO, n, hn⟩ ↦ ⟨⟨O, hO⟩, hxO, n, hn⟩) m
 
 end AlgebraicGeometry.ProEtale.AdicSheaf

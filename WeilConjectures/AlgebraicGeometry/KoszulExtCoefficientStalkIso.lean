@@ -82,16 +82,16 @@ theorem koszulRegularImmersion_ext_coefficient_stalk_iso
     {Z Y : Scheme.{u}} (i : Z ⟶ Y)
     [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]
     [IsClosedImmersion i] (V : Z.Opens) (n : ℕ) (z : V.toScheme)
-    (U : Y.affineOpens) (hzU : i z.1 ∈ U.1) (f : Fin n → Γ(Y, U.1))
+    (U : Y.affineOpens) (hzU : i z.val ∈ U.val) (f : Fin n → Γ(Y, U.val))
     (hf : Ideal.span (Set.range f) = i.ker.ideal U)
     (hreg : RingTheory.Sequence.IsKoszulRegular f) :
     Function.Bijective
       (((Scheme.Modules.restrictFunctor V.ι).map
         (koszulScalarExtCoefficientMap i n)).stalkLinearMap z) := by
-  let A := (Γ(Y, U.1) : Type u)
+  let A := (Γ(Y, U.val) : Type u)
   let R := (V.toScheme.presheaf.stalk z : Type u)
-  let ρ : A →+* R := ((Y.presheaf.germ U.1 (i z.1) hzU) ≫
-    i.stalkMap z.1 ≫ V.ι.stalkMap z).hom
+  let ρ : A →+* R := ((Y.presheaf.germ U.val (i z.val) hzU) ≫
+    i.stalkMap z.val ≫ V.ι.stalkMap z).hom
   let : Algebra A R := ρ.toAlgebra
   let a : SheafOfModules.unit Y.ringCatSheaf ⟶
       (Scheme.Modules.pushforward i).obj (SheafOfModules.unit Z.ringCatSheaf) :=

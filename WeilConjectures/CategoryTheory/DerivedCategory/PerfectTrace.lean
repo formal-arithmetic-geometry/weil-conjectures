@@ -15,6 +15,7 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.Trace
 public import WeilConjectures.CategoryTheory.Monoidal.Instances.DerivedCategory
 public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric
 public import WeilConjectures.Mathlib.CategoryTheory.Monoidal.Rigid.Braided
+public import Mathlib.CategoryTheory.Linear.Basic
 
 /-!
 # The trace on perfect complexes is the alternating sum of the traces
@@ -138,7 +139,7 @@ theorem trace_eq_algebraMap_sum_negOnePow_linearMapTrace_of_braiding_hom_μ
       have key (i : ℤ) : (i.negOnePow : ℤ) • MonoidalCategory.trace (v.f i) =
           (algebraMap R (End (𝟙_ (ModuleCat.{u} R)))
             ((i.negOnePow : ℤ) • LinearMap.trace R (P.X i) (v.f i).hom)).asHom := by
-        rw [ModuleCat.trace_eq_algebraMap_linearMapTrace, map_zsmul, End.zsmul_asHom]
+        rw [ModuleCat.trace_eq_algebraMap_linearMapTrace, map_zsmul, End.smul_asHom]
       rw [map_sum, End.sum_asHom]
       refine (Finset.sum_subset (fun i hi ↦ Finset.mem_Icc.2 ⟨ha hi, hb hi⟩)
         fun i _ hi ↦ ?_).symm.trans (Finset.sum_congr rfl fun i _ ↦ key i)

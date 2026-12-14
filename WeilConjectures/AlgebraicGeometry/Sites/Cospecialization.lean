@@ -112,7 +112,7 @@ variable {S : Scheme.{u}} {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.
 /-- The legs of `strictLocalizationConeAll s` are morphisms over `S`. -/
 @[reassoc (attr := simp)]
 lemma strictLocalizationConeAll_π_app_hom (x : PointedEtaleNeighborhood s) :
-    (strictLocalizationConeAll s).π.app x ≫ x.1.hom = strictLocalizationToBase s :=
+    (strictLocalizationConeAll s).π.app x ≫ x.obj.hom = strictLocalizationToBase s :=
   (strictLocalizationConeAll s).w (PointedEtaleNeighborhood.toBase s x)
 
 /-- On affine pointed étale neighbourhoods the legs of `strictLocalizationConeAll s` are those
@@ -125,22 +125,23 @@ lemma strictLocalizationConeAll_π_app_ι_obj (c : AffinePointedEtaleNeighborhoo
 
 /-- A morphism of pointed étale neighbourhoods carries the base point to the base point. -/
 lemma PointedEtaleNeighborhood.hom_left_base {x y : PointedEtaleNeighborhood s} (f : x ⟶ y) :
-    f.1.left.base (x.2.left.base (IsLocalRing.closedPoint Ω)) =
-      y.2.left.base (IsLocalRing.closedPoint Ω) := by
-  have h : x.2.left ≫ f.1.left = y.2.left := congrArg CategoryTheory.CommaMorphism.left f.2
+    f.hom.left.base (x.val.left.base (IsLocalRing.closedPoint Ω)) =
+      y.val.left.base (IsLocalRing.closedPoint Ω) := by
+  have h : x.val.left ≫ f.hom.left = y.val.left := congrArg CategoryTheory.CommaMorphism.left
+      f.map_val
   rw [← h]
   rfl
 
 /-- **Points of the strict localization over generizations, affine case.** -/
 lemma exists_strictLocalizationCone_π_app_base_eq (c : AffinePointedEtaleNeighborhood s)
-    {w : c.obj.1.left} (hw : w ⤳ c.obj.2.left.base (IsLocalRing.closedPoint Ω)) :
+    {w : c.obj.obj.left} (hw : w ⤳ c.obj.val.left.base (IsLocalRing.closedPoint Ω)) :
     ∃ p : strictLocalization s, ((strictLocalizationCone s).π.app c).base p = w := by
   let V := (affineNeighborhoodDiagram s).obj c
   let q : Spec Γ(V, ⊤) := V.toSpecΓ.base w
   obtain ⟨P, hP, hPq⟩ := CommRingCat.exists_isPrime_comap_eq_of_isColimit
     (colimit.isColimit (strictHenselizationDiagram s)) (k₀ := op c) q.asIdeal (fun d g ↦ by
       let φ := (affineNeighborhoodDiagram s).map g.unop
-      have : Etale φ := instEtaleLeftDiscretePUnit g.unop.hom.1
+      have : Etale φ := instEtaleLeftDiscretePUnit g.unop.hom.hom
       have hφ := PointedEtaleNeighborhood.hom_left_base s g.unop.hom
       rw [← hφ] at hw
       obtain ⟨w', -, hw'⟩ := Flat.generalizingMap φ hw
@@ -165,17 +166,17 @@ lemma exists_strictLocalizationCone_π_app_base_eq (c : AffinePointedEtaleNeighb
 neighbourhood of the geometric point `s`. Every point `w` of `V` generizing the image of `v` is
 the image of a point of the strict localization `S_(s)` under the leg `S_(s) ⟶ V`. -/
 theorem exists_strictLocalizationConeAll_π_app_base_eq (x : PointedEtaleNeighborhood s)
-    {w : x.1.left} (hw : w ⤳ x.2.left.base (IsLocalRing.closedPoint Ω)) :
+    {w : x.obj.left} (hw : w ⤳ x.val.left.base (IsLocalRing.closedPoint Ω)) :
     ∃ p : strictLocalization s, ((strictLocalizationConeAll s).π.app x).base p = w := by
   obtain ⟨c, ⟨f⟩⟩ := AffinePointedEtaleNeighborhood.exists_hom s x
-  have : Etale f.1.left := instEtaleLeftDiscretePUnit f.1
+  have : Etale f.hom.left := instEtaleLeftDiscretePUnit f.hom
   rw [← PointedEtaleNeighborhood.hom_left_base s f] at hw
-  obtain ⟨w', hw', rfl⟩ := Flat.generalizingMap f.1.left hw
+  obtain ⟨w', hw', rfl⟩ := Flat.generalizingMap f.hom.left hw
   obtain ⟨p, hp⟩ := exists_strictLocalizationCone_π_app_base_eq s c hw'
   refine ⟨p, ?_⟩
   rw [← (strictLocalizationConeAll s).w f, Scheme.Hom.comp_base, TopCat.comp_app,
     strictLocalizationConeAll_π_app_ι_obj]
-  exact congrArg f.1.left.base hp
+  exact congrArg f.hom.left.base hp
 
 section Cospecialization
 
@@ -187,20 +188,20 @@ pointed by `t` followed by the leg `S_(s) ⟶ V`. -/
 noncomputable def cospecializationNeighborhoodFunctor :
     PointedEtaleNeighborhood s ⥤ PointedEtaleNeighborhood (t ≫ strictLocalizationToBase s) where
   obj x :=
-    { obj := x.1
+    { obj := x.obj
       val := CategoryTheory.Over.homMk (t ≫ (strictLocalizationConeAll s).π.app x) (by simp) }
-  map {x y} f := Functor.Elements.homMk f.1 (by
+  map {x y} f := Functor.Elements.homMk f.hom (by
     apply CategoryTheory.Over.OverMorphism.ext
     exact (Category.assoc _ _ _).trans (congrArg (t ≫ ·) ((strictLocalizationConeAll s).w f)))
 
 @[simp]
 lemma cospecializationNeighborhoodFunctor_obj_fst (x : PointedEtaleNeighborhood s) :
-    ((cospecializationNeighborhoodFunctor s t).obj x).1 = x.1 :=
+    ((cospecializationNeighborhoodFunctor s t).obj x).obj = x.obj :=
   rfl
 
 @[simp]
 lemma cospecializationNeighborhoodFunctor_obj_snd_left (x : PointedEtaleNeighborhood s) :
-    ((cospecializationNeighborhoodFunctor s t).obj x).2.left =
+    ((cospecializationNeighborhoodFunctor s t).obj x).val.left =
       t ≫ (strictLocalizationConeAll s).π.app x :=
   rfl
 
@@ -224,9 +225,9 @@ noncomputable def cospecializationMap (F : Sheaf S.smallEtaleTopology A) :
 @[reassoc (attr := simp)]
 lemma toPresheafFiber_cospecializationMap (F : Sheaf S.smallEtaleTopology A)
     (x : PointedEtaleNeighborhood s) :
-    (pointSmallEtale s).toPresheafFiber x.1 x.2 F.obj ≫ cospecializationMap s t A F =
-      (pointSmallEtale (t ≫ strictLocalizationToBase s)).toPresheafFiber x.1
-        ((cospecializationNeighborhoodFunctor s t).obj x).2 F.obj :=
+    (pointSmallEtale s).toPresheafFiber x.obj x.val F.obj ≫ cospecializationMap s t A F =
+      (pointSmallEtale (t ≫ strictLocalizationToBase s)).toPresheafFiber x.obj
+        ((cospecializationNeighborhoodFunctor s t).obj x).val F.obj :=
   colimit.ι_pre ((Functor.Elements.π
       (pointSmallEtale (t ≫ strictLocalizationToBase s)).fiber).op ⋙ F.obj)
     (cospecializationNeighborhoodFunctor s t).op (op x)

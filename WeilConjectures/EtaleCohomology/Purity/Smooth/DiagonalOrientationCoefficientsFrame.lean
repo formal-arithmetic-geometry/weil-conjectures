@@ -361,7 +361,7 @@ lemma isZero_leftDerivedUpperStar_openComplement_derivedTensor_rightDerivedLower
   have hcd : Disjoint (Set.range (pullback.snd i₁ j)) (Set.range (pullback.snd i₂ j)) := by
     rw [Scheme.Pullback.range_snd, Scheme.Pullback.range_snd, Set.disjoint_left]
     intro x hx₁ hx₂
-    apply x.2
+    apply x.property
     rw [h]
     exact ⟨hx₁, hx₂⟩
   refine isZero_of_isZero_leftDerivedUpperStar_of_disjoint Λ (pullback.snd i₁ j)

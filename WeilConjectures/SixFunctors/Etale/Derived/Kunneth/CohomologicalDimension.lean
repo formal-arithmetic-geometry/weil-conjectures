@@ -193,8 +193,8 @@ theorem isZero_higherDirectImage_of_forall_topologicalKrullDim_le (hΛ : IsAddTo
   let X₀ : Over X := Over.mk (𝟙 X)
   have hmono (j : Over i₀) (ψ : D''.obj j ⟶ X₀) :
       Mono (Etale.higherDirectImageOverMap Λ f F q ψ) := by
-    let L : IntermediateField K Ks := j.left.unop.1
-    have : FiniteDimensional K L := j.left.unop.2
+    let L : IntermediateField K Ks := j.left.unop.val
+    have : FiniteDimensional K L := j.left.unop.property
     have hr : (IntermediateField.subextDiagram K Ks).map j.hom.unop =
         ρ.hom ≫ CommRingCat.ofHom (algebraMap K L) := by
       ext x

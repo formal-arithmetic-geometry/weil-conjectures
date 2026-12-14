@@ -68,10 +68,13 @@ theorem finiteScalarRealizationConstantChart
   let c := comapUpperStarIso (Λ := Λ.X) (Λ' := Profinite.continuousMapRingObj.{u} A)
     e.hom.hom f
   let r := finiteComparisonRealizationUpperStarIso A eR f
-  let k := (c.app (H.obj (N.obj L))).symm ≪≫ UT.mapIso (r.app (N.obj L)).symm ≪≫
+  let k : Pf.obj (U.obj (H.obj (N.obj L))) ≅ UT.obj ((finiteComparisonRealization A T eR).obj
+      ((constantSheaf (Scheme.ProEt.topology T) (ModuleCat.{u + 1} (ULift.{u + 1} A))).obj P)) :=
+    (c.app (H.obj (N.obj L))).symm ≪≫ UT.mapIso (r.app (N.obj L)).symm ≪≫
       UT.mapIso ((finiteComparisonRealization A T eR).mapIso i)
+  let k' : (DerivedCategory.singleFunctor _ 0).obj (Pf.obj (U.obj (H.obj (N.obj L)))) ≅ _ :=
+    (DerivedCategory.singleFunctor _ 0).mapIso k
   exact ⟨Pf.mapDerivedCategory.mapIso s ≪≫
-    (Pf.mapDerivedCategorySingleFunctor 0).app _ ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso k⟩
+    (Pf.mapDerivedCategorySingleFunctor 0).app _ ≪≫ k'⟩
 
 end AlgebraicGeometry.ProEtale.CondensedRing

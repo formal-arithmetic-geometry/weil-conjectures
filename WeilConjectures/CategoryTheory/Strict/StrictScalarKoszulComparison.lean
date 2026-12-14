@@ -135,9 +135,9 @@ theorem strictScalarKoszulComparison (φ : R ⟶ B) (r : ℕ)
             ((h.hom.app N).f n).app m =
           (ringedKoszulTensorUnitComponent R r a ((restrictComplex φ).obj N) m).f n) := by
   let H := scalarTensorComparison φ
-  let e := (positiveComparison φ r a H H.j).1
+  let e := (positiveComparison φ r a H H.j).val
   refine ⟨strictComparisonFromPositive φ r a e, ?_, ?_⟩
   · exact strictComparisonFromPositive_coordinates φ r a e (scalarPositiveBasis φ r a)
-  · exact strictComparisonFromPositive_unit φ r a e (positiveComparison φ r a H H.j).2
+  · exact strictComparisonFromPositive_unit φ r a e (positiveComparison φ r a H H.j).property
 
 end CategoryTheory.FlatScalarKoszul

@@ -13,6 +13,7 @@ public import Mathlib.CategoryTheory.FinCategory.Basic
 import WeilConjectures.CategoryTheory.FilteredColimitCategoryFiniteLift
 import WeilConjectures.CategoryTheory.FilteredColimitCategoryListEquality
 import WeilConjectures.CategoryTheory.FilteredColimitCategoryFiniteFunctorLift
+public import Mathlib.Data.Fin.VecNotation
 
 /-! # Finite diagrams and Hom descent for filtered category colimits -/
 

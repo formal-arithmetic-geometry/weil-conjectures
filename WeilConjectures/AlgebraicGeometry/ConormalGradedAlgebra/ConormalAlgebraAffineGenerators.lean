@@ -28,15 +28,15 @@ set_option backward.isDefEq.respectTransparency.types false
 homogeneous ideal-power representatives. -/
 theorem affine_homogeneous_induction {X Z : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] (A : Presentation i) (U : X.affineOpens)
-    (P : A.algebra.right.obj.obj (op (i ⁻¹ᵁ U.1)) → Prop)
+    (P : A.algebra.right.obj.obj (op (i ⁻¹ᵁ U.val)) → Prop)
     (hzero : P 0)
-    (hhom : ∀ (n : ℕ) (a : (power i n).val.obj (op U.1)),
-      P (homogeneousClass i A.algebra A.inclusion n U.1 a))
+    (hhom : ∀ (n : ℕ) (a : (power i n).val.obj (op U.val)),
+      P (homogeneousClass i A.algebra A.inclusion n U.val a))
     (hadd : ∀ a b, P a → P b → P (a + b))
-    (a : A.algebra.right.obj.obj (op (i ⁻¹ᵁ U.1))) : P a := by
+    (a : A.algebra.right.obj.obj (op (i ⁻¹ᵁ U.val))) : P a := by
   classical
   obtain ⟨e, he⟩ := A.affineChart U
-  let E : A.algebra.right.obj.obj (op (i ⁻¹ᵁ U.1)) ≃+*
+  let E : A.algebra.right.obj.obj (op (i ⁻¹ᵁ U.val)) ≃+*
       Ideal.associatedGraded (i.ker.ideal U) :=
     { e.hom.hom with
       invFun := e.inv
@@ -52,17 +52,17 @@ theorem affine_homogeneous_induction {X Z : Scheme.{u}} (i : Z ⟶ X)
     induction x using Submodule.Quotient.induction_on with
     | _ x =>
       obtain ⟨q, hq⟩ := A.powerIdentification n
-      have hx : (x : Γ(X, U.1)) ∈ Set.range ((i.ker ^ n).toModulesι.app U.1) := by
+      have hx : (x : Γ(X, U.val)) ∈ Set.range ((i.ker ^ n).toModulesι.app U.val) := by
         rw [(i.ker ^ n).range_toModulesι_app U]
         exact x.property
       obtain ⟨s, hs⟩ := hx
-      let t := q.inv.app U.1 s
-      have ht : (powerInclusion i n).app U.1 t = (x : Γ(X, U.1)) := by
+      let t := q.inv.app U.val s
+      have ht : (powerInclusion i n).app U.val t = (x : Γ(X, U.val)) := by
         rw [← hq]
-        change ((q.inv ≫ q.hom ≫ (i.ker ^ n).toModulesι).app U.1) s = _
+        change ((q.inv ≫ q.hom ≫ (i.ker ^ n).toModulesι).app U.val) s = _
         simpa using hs
       obtain ⟨hx', hclass⟩ := he n t
-      have hclass' : E (homogeneousClass i A.algebra A.inclusion n U.1 t) =
+      have hclass' : E (homogeneousClass i A.algebra A.inclusion n U.val t) =
           DirectSum.of (Ideal.associatedGradedPiece (i.ker.ideal U)) n
             (Submodule.Quotient.mk x) := by
         rw [show E _ = _ from hclass]

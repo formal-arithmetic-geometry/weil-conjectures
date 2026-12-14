@@ -179,9 +179,10 @@ theorem _root_.AlgebraicGeometry.Scheme.exists_proetale_cover_of_forall_etale
 `PadicAlgCl.normedFieldOfAlgebra` restricted from `ℚ̄_ℓ`. -/
 abbrev normedAlgebraOfFiniteIntermediateField (ℓ : ℕ) [Fact ℓ.Prime]
     (E : PadicAlgCl.FiniteIntermediateField ℓ) :
-    letI := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
-    NormedAlgebra ℚ_[ℓ] E.1 :=
-  NormedAlgebra.induced ℚ_[ℓ] E.1 (PadicAlgCl ℓ) (IsScalarTower.toAlgHom ℚ_[ℓ] E.1 (PadicAlgCl ℓ))
+    letI := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
+    NormedAlgebra ℚ_[ℓ] E.val :=
+  NormedAlgebra.induced ℚ_[ℓ] E.val (PadicAlgCl ℓ) (IsScalarTower.toAlgHom ℚ_[ℓ] E.val (PadicAlgCl
+      ℓ))
 
 /-- Integral charts of a morphism of lisse continuous `E`-modules on a locally Noetherian
 scheme: a pro-etale cover by connected affine Noetherian schemes, on each of which the
@@ -235,26 +236,27 @@ theorem coefficientHeart_integralMorphismCharts (ℓ : ℕ) [Fact ℓ.Prime]
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
     (X : Scheme.{u}) [IsNoetherian X]
     (M N : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj E.1) X)) (f : M ⟶ N)
-    (hM : IsLisseCoefficientModule (Profinite.continuousMapRingObj E.1) M)
-    (hN : IsLisseCoefficientModule (Profinite.continuousMapRingObj E.1) N) :
+      (condensedRingObj (Profinite.continuousMapRingObj E.val) X)) (f : M ⟶ N)
+    (hM : IsLisseCoefficientModule (Profinite.continuousMapRingObj E.val) M)
+    (hN : IsLisseCoefficientModule (Profinite.continuousMapRingObj E.val) N) :
     ∃ C : Scheme.Cover.{u} Scheme.proetalePrecoverage X, ∀ i : C.I₀,
       IsAffine (C.X i) ∧ IsLocallyNoetherian (C.X i) ∧ ConnectedSpace (C.X i) ∧
       ∃ (P Q : Mod (Sheaf (Scheme.ProEt.topology (C.X i)) Ab.{u + 1})
-          (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) (C.X i))) (g : P ⟶ Q),
-        IsLisseCoefficientModule (Profinite.padicIntegersRingObj ℓ E.1) P ∧
-        IsLisseCoefficientModule (Profinite.padicIntegersRingObj ℓ E.1) Q ∧
+          (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) (C.X i))) (g : P ⟶ Q),
+        IsLisseCoefficientModule (Profinite.padicIntegersRingObj ℓ E.val) P ∧
+        IsLisseCoefficientModule (Profinite.padicIntegersRingObj ℓ E.val) Q ∧
         let T := Mod.extendScalars
           (padicIntegersToPadicSubfield (C.X i) ℓ E)
         ∃ (eP : T.obj P ≅ (CondensedRing.upperStar
-            (Profinite.continuousMapRingObj E.1) (C.f i)).obj M)
+            (Profinite.continuousMapRingObj E.val) (C.f i)).obj M)
           (eQ : T.obj Q ≅ (CondensedRing.upperStar
-            (Profinite.continuousMapRingObj E.1) (C.f i)).obj N),
+            (Profinite.continuousMapRingObj E.val) (C.f i)).obj N),
           T.map g ≫ eQ.hom = eP.hom ≫
-            (CondensedRing.upperStar (Profinite.continuousMapRingObj E.1) (C.f i)).map f :=
-  @CondensedRing.exists_lisse_integral_morphism_charts ℓ _ E.1
-    (PadicAlgCl.normedFieldOfAlgebra ℓ E.1) (normedAlgebraOfFiniteIntermediateField ℓ E) E.2
-    X _ M N f hM hN (fun q ↦ CondensedRing.upperStar (Profinite.continuousMapRingObj E.1) q)
+            (CondensedRing.upperStar (Profinite.continuousMapRingObj E.val) (C.f i)).map f :=
+  @CondensedRing.exists_lisse_integral_morphism_charts ℓ _ E.val
+    (PadicAlgCl.normedFieldOfAlgebra ℓ E.val) (normedAlgebraOfFiniteIntermediateField ℓ E)
+        E.property
+    X _ M N f hM hN (fun q ↦ CondensedRing.upperStar (Profinite.continuousMapRingObj E.val) q)
     fun _ ↦ rfl
 
 end AlgebraicGeometry.ProEtale

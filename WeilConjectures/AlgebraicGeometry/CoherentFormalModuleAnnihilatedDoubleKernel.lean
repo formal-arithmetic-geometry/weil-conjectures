@@ -29,17 +29,17 @@ namespace AlgebraicGeometry
 theorem coherentFormalModule_annihilated_double_kernel (X : Scheme.{u}) [IsNoetherian X]
     (I K : X.IdealSheafData) (F G : CoherentFormalModule X I) (α : F ⟶ G)
     (r : ℕ) (U : Fin r → X.affineOpens) (t : ℕ)
-    (hcover : (⨆ i, (U i).1) = ⊤) (ht : 1 ≤ t)
+    (hcover : (⨆ i, (U i).val) = ⊤) (ht : 1 ≤ t)
     (h : ∀ i : Fin r,
-      K.ideal (U i) ^ t ≤ Module.annihilator Γ(X, (U i).1) (LinearMap.ker
+      K.ideal (U i) ^ t ≤ Module.annihilator Γ(X, (U i).val) (LinearMap.ker
         (lim.map (Functor.whiskerRight α.hom
-          (SheafOfModules.evaluation X.ringCatSheaf (op (U i).1)))).hom) ∧
-      K.ideal (U i) ^ t ≤ Module.annihilator Γ(X, (U i).1)
+          (SheafOfModules.evaluation X.ringCatSheaf (op (U i).val)))).hom) ∧
+      K.ideal (U i) ^ t ≤ Module.annihilator Γ(X, (U i).val)
         (↥(limit (G.obj ⋙
-          SheafOfModules.evaluation X.ringCatSheaf (op (U i).1)) :
-          ModuleCat Γ(X, (U i).1)) ⧸ LinearMap.range
+          SheafOfModules.evaluation X.ringCatSheaf (op (U i).val)) :
+          ModuleCat Γ(X, (U i).val)) ⧸ LinearMap.range
           (lim.map (Functor.whiskerRight α.hom
-          (SheafOfModules.evaluation X.ringCatSheaf (op (U i).1)))).hom)) :
+          (SheafOfModules.evaluation X.ringCatSheaf (op (U i).val)))).hom)) :
     ∀ n : ℕ,
       IsZero (Scheme.idealModuleProduct (Scheme.idealSheafPower K.toModulesι (2 * t)).2
         (kernel (α.hom.app (op n)))) := by
@@ -53,9 +53,9 @@ theorem coherentFormalModule_annihilated_double_kernel (X : Scheme.{u}) [IsNoeth
   let : (kernel (α.hom.app (op n))).IsQuasicoherent :=
     Scheme.Modules.isQuasicoherent_kernel (α.hom.app (op n))
   let S : Set X.affineOpens := Set.range U
-  have hS : ∀ x : X, ∃ V ∈ S, x ∈ V.1 := by
+  have hS : ∀ x : X, ∃ V ∈ S, x ∈ V.val := by
     intro x
-    have hx : x ∈ (⨆ i, (U i).1) := by simp [hcover]
+    have hx : x ∈ (⨆ i, (U i).val) := by simp [hcover]
     obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
     exact ⟨U i, ⟨i, rfl⟩, hi⟩
   apply (Scheme.idealPowerProduct_isZero_iff_affine_cover X

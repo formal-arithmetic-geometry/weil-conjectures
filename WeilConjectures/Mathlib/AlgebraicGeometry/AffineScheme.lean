@@ -64,11 +64,11 @@ variable {X : Scheme.{u}}
 /-- The `Spec` of a restriction map intertwines the canonical isomorphisms
 `Spec Γ(X, U) ≅ U` with the inclusion of opens. -/
 lemma specMap_res_isoSpec_inv {U V : X.affineOpens} (hUV : U ≤ V) :
-    Spec.map (X.presheaf.map (homOfLE (X := X.Opens) hUV).op) ≫ V.2.isoSpec.inv =
-      U.2.isoSpec.inv ≫ X.homOfLE hUV := by
-  rw [← cancel_mono V.1.ι, Category.assoc, Category.assoc, IsAffineOpen.isoSpec_inv_ι,
+    Spec.map (X.presheaf.map (homOfLE (X := X.Opens) hUV).op) ≫ V.property.isoSpec.inv =
+      U.property.isoSpec.inv ≫ X.homOfLE hUV := by
+  rw [← cancel_mono V.val.ι, Category.assoc, Category.assoc, IsAffineOpen.isoSpec_inv_ι,
     Scheme.homOfLE_ι, IsAffineOpen.isoSpec_inv_ι,
-    V.2.map_fromSpec U.2 (homOfLE (X := X.Opens) hUV).op]
+    V.property.map_fromSpec U.property (homOfLE (X := X.Opens) hUV).op]
 
 /-- The algebra map exhibiting the sections over a basic open as a localization is the
 restriction map of the structure sheaf. -/
@@ -166,7 +166,7 @@ theorem exists_finite_basicOpen_cover_le_preimage_isAffineOpen
   obtain ⟨t, htT, htfin, htcov⟩ :=
     isCompact_univ.elim_finite_subcover_image (fun b _ ↦ (V.basicOpen b).isOpen) hcov
   have h : ∀ l : t, ∃ W : S.Opens, IsAffineOpen W ∧ V.basicOpen (l : Γ(V, ⊤)) ≤ g ⁻¹ᵁ W :=
-    fun l ↦ htT l.2
+    fun l ↦ htT l.property
   choose W hW hWle using h
   refine ⟨t, htfin.to_subtype, Subtype.val, W, hW, hWle, eq_top_iff.mpr fun v _ ↦ ?_⟩
   obtain ⟨b, hb, hv⟩ := Set.mem_iUnion₂.mp (htcov (Set.mem_univ v))
@@ -199,7 +199,7 @@ theorem IsAffineOpen.exists_finset_basicOpen_eq {X : Scheme.{u}} {V : X.Opens}
   obtain ⟨Us, hUsB, hUsfin, hUs⟩ :=
     (isBasis_basicOpen V.toScheme).exists_finite_of_isCompact hW'
   have := hUsfin.fintype
-  choose g hg using fun u : Us ↦ hUsB u.2
+  choose g hg using fun u : Us ↦ hUsB u.property
   refine ⟨Finset.univ.image fun u : Us ↦ V.topIso.hom (g u), ?_⟩
   calc W = V.ι ''ᵁ (V.ι ⁻¹ᵁ W) := by
         rw [Scheme.Hom.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι,
@@ -233,13 +233,13 @@ lemma exists_finite_basicOpen_cover [IsAffine X] {U : X.Opens}
       U = ⨆ i, X.basicOpen (u i) := by
   classical
   obtain ⟨t, ht⟩ := hU.elim_finite_subcover
-    (fun a : {a : Γ(X, ⊤) // X.basicOpen a ≤ U} ↦ (X.basicOpen a.1 : Set X))
-    (fun a ↦ (X.basicOpen a.1).2) (by
+    (fun a : {a : Γ(X, ⊤) // X.basicOpen a ≤ U} ↦ (X.basicOpen a.val : Set X))
+    (fun a ↦ (X.basicOpen a.val).is_open') (by
       intro x hx
       obtain ⟨a, ha1, ha2⟩ := (isAffineOpen_top X).exists_basicOpen_le (V := U) ⟨x, hx⟩ trivial
       exact Set.mem_iUnion.mpr ⟨⟨a, ha1⟩, ha2⟩)
   refine ⟨{a : {a : Γ(X, ⊤) // X.basicOpen a ≤ U} // a ∈ t}, inferInstance,
-    fun a ↦ a.1.1, fun a ↦ a.1.2, le_antisymm ?_ (iSup_le fun a ↦ a.1.2)⟩
+    fun a ↦ a.val.val, fun a ↦ a.val.property, le_antisymm ?_ (iSup_le fun a ↦ a.val.property)⟩
   intro x hx
   obtain ⟨a, ha, hxa⟩ := Set.mem_iUnion₂.mp (ht hx)
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨a, ha⟩, hxa⟩
@@ -365,25 +365,25 @@ theorem Hom.bijective_app_of_comp_eq_id {P B : Scheme.{u}} (π : P ⟶ B) (σ : 
   refine ⟨fun a b hab ↦ by rw [← key V a, ← key V b, hab], fun f ↦ ?_⟩
   refine ⟨B.presheaf.map (homOfLE (hle V)).op (σ.app _ f), ?_⟩
   refine TopCat.Sheaf.eq_of_locally_eq' P.sheaf
-    (fun A : {A : B.Opens // IsAffineOpen A ∧ A ≤ V} ↦ π ⁻¹ᵁ A.1) (π ⁻¹ᵁ V)
-    (fun A ↦ homOfLE (π.preimage_mono A.2.2)) ?_ _ _ fun A ↦ ?_
+    (fun A : {A : B.Opens // IsAffineOpen A ∧ A ≤ V} ↦ π ⁻¹ᵁ A.val) (π ⁻¹ᵁ V)
+    (fun A ↦ homOfLE (π.preimage_mono A.property.2)) ?_ _ _ fun A ↦ ?_
   · intro x hx
     obtain ⟨A, hA, hxA, hAV⟩ := exists_isAffineOpen_mem_and_subset (x := π x) (U := V) hx
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨A, hA, hAV⟩, hxA⟩
-  · have := h A.1 A.2.1
-    obtain ⟨b, hb⟩ := (ConcreteCategory.bijective_of_isIso (π.app A.1)).2
-      (P.presheaf.map (homOfLE (π.preimage_mono A.2.2)).op f)
+  · have := h A.val A.property.1
+    obtain ⟨b, hb⟩ := (ConcreteCategory.bijective_of_isIso (π.app A.val)).2
+      (P.presheaf.map (homOfLE (π.preimage_mono A.property.2)).op f)
     change P.presheaf.map _ (π.app V _) = P.presheaf.map _ f
-    have e1 (y : Γ(B, V)) : P.presheaf.map (homOfLE (π.preimage_mono A.2.2)).op (π.app V y) =
-        π.app A.1 (B.presheaf.map (homOfLE A.2.2).op y) :=
-      (ConcreteCategory.congr_hom (π.naturality (homOfLE A.2.2).op) y).symm
-    have e2 : σ.app (π ⁻¹ᵁ A.1) (P.presheaf.map (homOfLE (π.preimage_mono A.2.2)).op f) =
-        B.presheaf.map (homOfLE (σ.preimage_mono (π.preimage_mono A.2.2))).op
+    have e1 (y : Γ(B, V)) : P.presheaf.map (homOfLE (π.preimage_mono A.property.2)).op (π.app V y) =
+        π.app A.val (B.presheaf.map (homOfLE A.property.2).op y) :=
+      (ConcreteCategory.congr_hom (π.naturality (homOfLE A.property.2).op) y).symm
+    have e2 : σ.app (π ⁻¹ᵁ A.val) (P.presheaf.map (homOfLE (π.preimage_mono A.property.2)).op f) =
+        B.presheaf.map (homOfLE (σ.preimage_mono (π.preimage_mono A.property.2))).op
           (σ.app (π ⁻¹ᵁ V) f) :=
-      ConcreteCategory.congr_hom (σ.naturality (homOfLE (π.preimage_mono A.2.2)).op) f
+      ConcreteCategory.congr_hom (σ.naturality (homOfLE (π.preimage_mono A.property.2)).op) f
     rw [e1, ← hb]
     congr 1
-    rw [← key A.1 b, hb, e2]
+    rw [← key A.val b, hb, e2]
     simp only [← ConcreteCategory.comp_apply]
     rw [Category.assoc, Category.assoc, ← Functor.map_comp, ← Functor.map_comp]
     rfl

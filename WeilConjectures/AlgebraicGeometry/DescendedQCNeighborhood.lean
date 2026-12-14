@@ -28,7 +28,7 @@ theorem exists_descended_qc_neighborhood (k : Type u) [Field k] (X : Scheme.{u})
     (hx : x ∈ V) :
     ∃ (B : Subalgebra k A), B.FG ∧
       ∃ (W : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k B)))).Opens),
-        IsCompact W.1 ∧
+        IsCompact W.carrier ∧
         let π := baseChangeMap f
           (Over.homMk (Spec.map (CommRingCat.ofHom (Subalgebra.val B)))
             (by

@@ -54,7 +54,7 @@ theorem exists_artinSchreier_root_of_transcendental {p : ℕ} [Fact p.Prime] [Ch
   have hroot : ∀ c ∈ K, ∃ d ∈ K, d ^ p = c := by
     intro c hc
     obtain ⟨d, hd⟩ := IsAlgClosed.exists_pow_nat_eq (⟨c, hc⟩ : K) (Nat.pos_of_ne_zero hp0)
-    exact ⟨d, d.2, congrArg Subtype.val hd⟩
+    exact ⟨d, d.property, congrArg Subtype.val hd⟩
   have hAS : ∀ c ∈ K, ∃ d ∈ K, d ^ p - d = c := by
     intro c hc
     have h1 : (Polynomial.X : Polynomial K).degree < (Polynomial.X ^ p : Polynomial K).degree := by
@@ -69,7 +69,7 @@ theorem exists_artinSchreier_root_of_transcendental {p : ℕ} [Fact p.Prime] [Ch
         exact_mod_cast hp0)
     simp only [Polynomial.IsRoot, Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X,
       Polynomial.eval_C, sub_eq_zero] at hd
-    exact ⟨d, d.2, congrArg Subtype.val hd⟩
+    exact ⟨d, d.property, congrArg Subtype.val hd⟩
   have hval' : ∀ (s : Finset ι) (c : ι → Ω), (∀ i ∈ s, c i ∈ K) →
       ∀ i ∈ s, v (c i) ≤ v (∑ j ∈ s, c j * w j) := by
     intro s c hc i hi

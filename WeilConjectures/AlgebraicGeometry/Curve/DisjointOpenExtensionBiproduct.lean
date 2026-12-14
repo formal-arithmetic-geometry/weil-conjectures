@@ -55,8 +55,8 @@ theorem disjointOpenExtension_biproduct_iso (Λ : Type (u + 1)) [CommRing Λ]
     refine isIso_of_isIso_upperStar_map_of_jointlySurjective A
       (fun a : ULift.{u} (Fin n) ↦ i a.down) ?_ φ ?_
     · intro x
-      obtain ⟨a, ha⟩ := TopologicalSpace.Opens.mem_iSup.mp x.2
-      exact ⟨⟨a⟩, ⟨x.1, ha⟩, Subtype.ext (Scheme.homOfLE_apply _ _)⟩
+      obtain ⟨a, ha⟩ := TopologicalSpace.Opens.mem_iSup.mp x.property
+      exact ⟨⟨a⟩, ⟨x.val, ha⟩, Subtype.ext (Scheme.homOfLE_apply _ _)⟩
     · intro a
       let a := a.down
       let P := (i a)^*[A]
@@ -64,9 +64,9 @@ theorem disjointOpenExtension_biproduct_iso (Λ : Type (u + 1)) [CommRing Λ]
         apply isZero_upperStar_openImmersionLowerShriek_of_disjoint_range A (i b) (i a)
         rw [Set.disjoint_left]
         rintro x ⟨y, rfl⟩ ⟨z, hz⟩
-        have hy : y.1 ∈ (U b : Set X) := y.2
-        have hz' : z.1 ∈ (U a : Set X) := z.2
-        have heq : y.1 = z.1 := by
+        have hy : y.val ∈ (U b : Set X) := y.property
+        have hz' : z.val ∈ (U a : Set X) := z.property
+        have heq : y.val = z.val := by
           simpa [i, Scheme.homOfLE_apply] using congrArg Subtype.val hz.symm
         exact (hU hba).ne_of_mem hy hz' heq
       have hι : IsIso (P.map (biproduct.ι G a)) := by

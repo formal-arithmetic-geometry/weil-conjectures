@@ -140,12 +140,19 @@ theorem isIso_homologyFunctor_map_derivedBaseChangeMap_app_of_smooth [Smooth p]
       ((ProEtale.derivedBaseChangeMap (ModuleCat.{u + 1} Λ) sq.toCommSq).app
         ((DerivedCategory.singleFunctor _ 0).obj F))) := by
   let ν := comparisonUpperStar (ModuleCat.{u + 1} Λ) T
+  let e₁ : ν.mapDerivedCategory.obj ((DerivedCategory.singleFunctor _ 0).obj G) ≅
+      (DerivedCategory.singleFunctor _ 0).obj (ν.obj G) :=
+    (ν.mapDerivedCategorySingleFunctor 0).app G
+  let eK : ν.mapDerivedCategory.obj (DerivedCategory.Plus.ι.obj
+      ((DerivedCategory.Plus.singleFunctor _ 0).obj G)) ≅
+      (DerivedCategory.singleFunctor _ 0).obj F :=
+    ν.mapDerivedCategory.mapIso
+      ((DerivedCategory.Plus.singleFunctorιIso.{u + 1, u + 2, u + 1} _ 0).app G) ≪≫
+      e₁ ≪≫ (DerivedCategory.singleFunctor _ 0).mapIso eF
   have := isIso_derivedBaseChangeMap_app_of_isIso_baseChange_app Λ sq
     ((DerivedCategory.Plus.singleFunctor _ 0).obj G)
     (Etale.isIso_baseChange_app_singleFunctor_obj_of_smooth Λ p sq G)
-    ((DerivedCategory.singleFunctor _ 0).obj F)
-    (ν.mapDerivedCategory.mapIso ((DerivedCategory.Plus.singleFunctorιIso _ 0).app G) ≪≫
-      (ν.mapDerivedCategorySingleFunctor 0).app G ≪≫ (DerivedCategory.singleFunctor _ 0).mapIso eF)
+    ((DerivedCategory.singleFunctor _ 0).obj F) eK
   infer_instance
 
 variable (Λ p) in

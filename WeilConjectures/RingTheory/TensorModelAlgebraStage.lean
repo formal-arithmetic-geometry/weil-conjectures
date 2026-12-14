@@ -132,7 +132,7 @@ theorem exists_tensor_model_algebra_stage
     refine ⟨hPQ, ?_⟩
     let := hPQ
     let ekA : Aₖ ⊗[P] Q ≃ₐ[Aₖ] Bₖ :=
-      { ek with commutes' := fun a ↦ RingHom.congr_fun hL a }
+      .ofCommutes ek fun a ↦ RingHom.congr_fun hL a
     let : Algebra Q (Aₖ ⊗[P] Q) := Algebra.TensorProduct.rightAlgebra
     apply Algebra.IsPushout.of_equiv ekA
     rfl

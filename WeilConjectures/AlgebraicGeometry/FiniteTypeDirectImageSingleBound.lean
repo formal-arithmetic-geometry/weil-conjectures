@@ -99,7 +99,7 @@ private theorem torsion_single_bound
   let eS := ES.functor.mapDerivedCategory.mapIso
       (((comparisonUpperStar A X.left).mapDerivedCategorySingleFunctor 0).app L) ≪≫
     (ES.functor.mapDerivedCategorySingleFunctor 0).app _ ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso eF
+    (DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso eF
   let e := ET.functor.mapDerivedCategory.mapIso
       (asIso (unboundedDirectImageComparisonMap (ULift.{u + 1} T) f.left K)) ≪≫
     d.app ((comparisonUpperStar A X.left).mapDerivedCategory.obj K) ≪≫
@@ -155,23 +155,23 @@ theorem finiteTypeDirectImage_single_boundedAbove
     ∃ b : ℤ, ((R((f.left)_*⟦Profinite.padicAlgClRingObj ℓ⟧)).obj
       ((DerivedCategory.singleFunctor _ 0).obj F)).IsLE b := by
   obtain ⟨E, N, hN, ⟨e⟩⟩ := finiteTypeAlgClHeart_finiteImage ℓ f F hF
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
-  let : NormedAlgebra ℚ_[ℓ] E.1 :=
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
+  let : NormedAlgebra ℚ_[ℓ] E.val :=
     { norm_smul_le c x := by
-        change ‖algebraMap E.1 (PadicAlgCl ℓ) (c • x)‖ ≤
-          ‖c‖ * ‖algebraMap E.1 (PadicAlgCl ℓ) x‖
+        change ‖algebraMap E.val (PadicAlgCl ℓ) (c • x)‖ ≤
+          ‖c‖ * ‖algebraMap E.val (PadicAlgCl ℓ) x‖
         rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply, norm_mul,
           PadicAlgCl.norm_extends] }
-  obtain ⟨b, hb⟩ := rational_single_bound ℓ f E.1 N hN
+  obtain ⟨b, hb⟩ := rational_single_bound ℓ f E.val N hN
   let S := Mod.extendScalars (padicSubfieldRingObjToPadicAlgCl Y.left ℓ E)
-  have : ((R((f.left)_*⟦Profinite.continuousMapRingObj E.1⟧)).obj
+  have : ((R((f.left)_*⟦Profinite.continuousMapRingObj E.val⟧)).obj
       ((DerivedCategory.singleFunctor _ 0).obj N)).IsLE b := hb
   have hs := S.isLE_mapDerivedCategory_obj
-    ((R((f.left)_*⟦Profinite.continuousMapRingObj E.1⟧)).obj
+    ((R((f.left)_*⟦Profinite.continuousMapRingObj E.val⟧)).obj
       ((DerivedCategory.singleFunctor _ 0).obj N)) b
   have hloc := DerivedCategory.TStructure.t.isLE_of_iso
     (S.leftDerivedFunctorIsoMapDerivedCategory.app
-      ((R((f.left)_*⟦Profinite.continuousMapRingObj E.1⟧)).obj
+      ((R((f.left)_*⟦Profinite.continuousMapRingObj E.val⟧)).obj
         ((DerivedCategory.singleFunctor _ 0).obj N))).symm b
   exact ⟨b, DerivedCategory.TStructure.t.isLE_of_iso e b⟩
 
@@ -187,14 +187,14 @@ theorem finiteTypeDirectImage_single_boundedAbove (E : PadicAlgCl.FiniteIntermed
       (condensedRingObj (Profinite.continuousMapRingObj E) X.left) F) :
     ∃ b : ℤ, ((R((f.left)_*⟦Profinite.continuousMapRingObj E⟧)).obj
       ((DerivedCategory.singleFunctor _ 0).obj F)).IsLE b := by
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
-  let : NormedAlgebra ℚ_[ℓ] E.1 :=
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
+  let : NormedAlgebra ℚ_[ℓ] E.val :=
     { norm_smul_le c x := by
-        change ‖algebraMap E.1 (PadicAlgCl ℓ) (c • x)‖ ≤
-          ‖c‖ * ‖algebraMap E.1 (PadicAlgCl ℓ) x‖
+        change ‖algebraMap E.val (PadicAlgCl ℓ) (c • x)‖ ≤
+          ‖c‖ * ‖algebraMap E.val (PadicAlgCl ℓ) x‖
         rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply, norm_mul,
           PadicAlgCl.norm_extends] }
-  exact rational_single_bound ℓ f E.1 F hF
+  exact rational_single_bound ℓ f E.val F hF
 
 end ContinuousMapRingObj
 

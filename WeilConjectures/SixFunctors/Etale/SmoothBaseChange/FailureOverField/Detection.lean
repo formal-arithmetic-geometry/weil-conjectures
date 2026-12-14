@@ -55,8 +55,8 @@ theorem Etale.exists_isAffineOpen_not_baseChangeProperty {q : ℤ}
     ∃ U : S.Opens, IsAffineOpen U ∧ ¬ Etale.BaseChangeProperty Λ (pullback.snd p U.ι) q := by
   by_contra! H
   refine hfail (Etale.BaseChangeProperty.of_etale_cover Λ (ι := S.affineOpens)
-    (fun U ↦ pullback.fst p U.1.ι) (fun x ↦ ?_) (fun U ↦ pullback.snd p U.1.ι)
-    (fun U ↦ U.1.ι) (fun _ ↦ pullback.condition.symm) fun U ↦ H U.1 U.2)
+    (fun U ↦ pullback.fst p U.val.ι) (fun x ↦ ?_) (fun U ↦ pullback.snd p U.val.ι)
+    (fun U ↦ U.val.ι) (fun _ ↦ pullback.condition.symm) fun U ↦ H U.val U.property)
   obtain ⟨_, ⟨U, hU, rfl⟩, hx, -⟩ :=
     S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (p x)) isOpen_univ
   obtain ⟨y, hy, -⟩ := Scheme.Pullback.exists_preimage_pullback (f := p)

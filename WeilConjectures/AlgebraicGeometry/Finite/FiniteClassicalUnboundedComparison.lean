@@ -252,11 +252,17 @@ private theorem rightDerived_preserves_countable_products
         (DerivedCategory.Q.mapCone (G.mapCone P))
         (F.rightDerivedFunctor.mapCone (DerivedCategory.Q.mapCone P))
         (Cone.ext (asIso (β.app P.pt)) (fun n ↦ by
-          simpa [αβ] using β.naturality (P.π.app n)))).1 hFPL
+          simpa [αβ] using β.naturality (P.π.app n)))).toFun hFPL
     exact (IsLimit.equivOfNatIsoOfIso (Functor.isoWhiskerRight α F.rightDerivedFunctor)
       (F.rightDerivedFunctor.mapCone (DerivedCategory.Q.mapCone P))
-      (F.rightDerivedFunctor.mapCone c) (Cone.ext (Iso.refl _) (fun n ↦ by simp [c]))).1 hmap
+      (F.rightDerivedFunctor.mapCone c) (Cone.ext (Iso.refl _) (fun n ↦ by simp [c]))).toFun hmap
   exact preservesLimitsOfShape_of_discrete _
+
+/-- Evaluation of étale constant-ring module sheaves at an object is additive. -/
+private instance etaleConstantModule_evaluation_additive {Y : Scheme.{u}} (A : Type (u + 1))
+    [CommRing A] (U : Y.Etaleᵒᵖ) :
+    (SheafOfModules.evaluation (Scheme.etaleConstantModuleRing Y A) U).Additive :=
+  inferInstanceAs (SheafOfModules.forget _ ⋙ PresheafOfModules.evaluation _ U).Additive
 
 private theorem etale_fixed_isZero_of_ringed
     (X : Scheme.{u}) (Λ : Type (u + 1)) [CommRing Λ]

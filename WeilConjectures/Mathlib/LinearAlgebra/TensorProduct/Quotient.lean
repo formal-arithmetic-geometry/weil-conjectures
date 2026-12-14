@@ -86,7 +86,8 @@ theorem exists_tensorQuotientSpanEquiv {R S : Type*} [CommRing R] [CommRing S] [
       simp [he₂]
   refine ⟨e₁.trans (Submodule.Quotient.equiv _ _ e₂ h), fun v ↦ ?_⟩
   rw [LinearEquiv.trans_apply, AlgebraTensorModule.tensorQuotientEquiv_apply_tmul,
-    Submodule.Quotient.equiv_apply, Submodule.mapQ_apply, LinearEquiv.coe_coe, he₂, one_smul]
+    Submodule.Quotient.equiv_apply, Submodule.mapQ_apply, LinearEquiv.coe_toLinearMap,
+    he₂, one_smul]
 
 end TensorProduct
 

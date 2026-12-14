@@ -67,7 +67,7 @@ theorem exists_equivalence_isLisse_stalk_directImage_boundaryStalk_eq_invariants
           ∀ v, f ((F.obj.stalk x).frobenius v) = (e.functor.obj F).obj.ρ
             ((ofFundamentalGroup (U ↘ Spec (.of K)) sU GU).frobenius x) (f v)) ∧
       ∀ (F : ObjectProperty.FullSubcategory (fun F : WeilSheaf K l U ↦ F.IsLisse))
-        (z : ↥((Set.range j.base)ᶜ)) (x : C.finitePoints), x.1 = z.1 →
+        (z : ↥((Set.range j.base)ᶜ)) (x : C.finitePoints), x.val = z.val →
         ∃ f : (((directImage j).obj F.obj).stalk x).carrier ≃ₗ[PadicAlgCl l]
             (boundaryDatum (p := C ↘ Spec (.of K)) j sU GU (comp_over j _) τ GC).boundaryStalk l
               (e.functor.obj F).obj.ρ z,

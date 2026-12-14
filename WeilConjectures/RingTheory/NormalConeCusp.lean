@@ -68,7 +68,8 @@ lemma mk_sub_algebraMap_constantCoeff_mem_cusp (p : MvPolynomial (Fin 2) k) :
     by_contra! h
     have hm0 : m = 0 := Finsupp.ext fun i ↦ h i (Set.mem_univ i)
     subst hm0
-    rw [mem_support_iff, coeff_sub, coeff_C, ite_eq_left rfl, ← constantCoeff_eq, sub_self] at hm
+    rw [mem_support_iff, AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply, coeff_C, ite_eq_left rfl,
+      ← constantCoeff_eq, sub_self] at hm
     exact hm rfl
   have := Ideal.mem_map_of_mem (Ideal.Quotient.mk
     (Ideal.span {(X 1 : MvPolynomial (Fin 2) k) ^ 2 - X 0 ^ 3})) hp
@@ -208,7 +209,7 @@ theorem ker_cuspToReesQuot :
       rw [← Ideal.coeff_mvPolynomialToRees, ← hw]
       simp only [MulMemClass.coe_mul, Ideal.coe_extendedReesAlgebraT, T,
         AddMonoidAlgebra.coeff_mul_single_apply, mul_one]
-      have := Ideal.coeff_mem_pow_of_mem_extendedReesAlgebra w.2 (-(d : ℤ) - 1)
+      have := Ideal.coeff_mem_pow_of_mem_extendedReesAlgebra w.property (-(d : ℤ) - 1)
       rwa [show (-(-(d : ℤ) - 1)).toNat = d + 1 by omega] at this
     have key (d : ℕ) : (Polynomial.X : Polynomial k) ^ (2 * (d + 1)) ∣
         aeval (cuspParamPt k) (homogeneousComponent d P) := by

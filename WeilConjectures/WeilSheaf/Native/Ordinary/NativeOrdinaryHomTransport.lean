@@ -228,14 +228,16 @@ noncomputable def ordinaryRHomCondensedIso
         MonoidalClosed.internalHom ((U.mapHomologicalComplex _).obj I) :=
     NatIso.ofComponents
       (fun M ↦ (U.mapDerivedCategoryFactors.app _) ≪≫
-        DerivedCategory.Q.mapIso (CochainComplex.bifunctorHomObjMapIso M.unop I φ))
+        (by simpa only [Functor.comp_obj, U, Functor.op_obj,
+            DerivedCategory.bifunctorHomQFunctor_obj] using
+          DerivedCategory.Q.mapIso (CochainComplex.bifunctorHomObjMapIso M.unop I φ)))
       (fun {M M'} g ↦ by
         have h := U.mapDerivedCategoryFactors.hom.naturality
           (CochainComplex.bifunctorHomMapLeft (H := ordinaryIhomBifunctor l Y) (Y := I) g.unop)
         have h' := DerivedCategory.Q.congr_map
           (CochainComplex.bifunctorHomObjMapIso_hom_naturality φ g.unop I)
         simp only [Functor.map_comp] at h'
-        simp only [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, assoc]
+        simp only [Iso.trans_hom, Iso.app_hom, assoc]
         erw [reassoc_of% h, h']
         rfl)
   let e₃ := DerivedCategory.bifunctorHomQFunctorIsoIhom ((U.mapHomologicalComplex _).obj I)

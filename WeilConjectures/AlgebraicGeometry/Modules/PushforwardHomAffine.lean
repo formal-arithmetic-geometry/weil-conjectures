@@ -80,14 +80,14 @@ lemma restrictOver_pushforward_unit_hom_ext {V : Y.Opens} (hV : IsAffineOpen V)
   refine PresheafOfModules.hom_ext fun W ↦ ?_
   ext b
   refine TopCat.Sheaf.eq_of_locally_eq' ⟨N.presheaf, N.isSheaf⟩
-    (fun r : {r : Γ(Y, V) // Y.basicOpen r ≤ W.unop.left} ↦ Y.basicOpen r.1) W.unop.left
-    (fun r ↦ homOfLE r.2) (fun x hx ↦ ?_) _ _ fun r ↦ ?_
+    (fun r : {r : Γ(Y, V) // Y.basicOpen r ≤ W.unop.left} ↦ Y.basicOpen r.val) W.unop.left
+    (fun r ↦ homOfLE r.property) (fun x hx ↦ ?_) _ _ fun r ↦ ?_
   · obtain ⟨r, hr, hxr⟩ := hV.exists_basicOpen_le ⟨x, hx⟩ (W.unop.hom.le hx)
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨r, hr⟩, hxr⟩
-  · let g : Over.mk (homOfLE (Y.basicOpen_le r.1)) ⟶ W.unop :=
-      Over.homMk (homOfLE r.2) (Subsingleton.elim _ _)
+  · let g : Over.mk (homOfLE (Y.basicOpen_le r.val)) ⟶ W.unop :=
+      Over.homMk (homOfLE r.property) (Subsingleton.elim _ _)
     refine (PresheafOfModules.naturality_apply χ₁ g.op b).symm.trans ?_
-    rw [restrictOver_pushforward_unit_hom_app_basicOpen_eq f hV' h r.1]
+    rw [restrictOver_pushforward_unit_hom_app_basicOpen_eq f hV' h r.val]
     exact PresheafOfModules.naturality_apply χ₂ g.op b
 
 end AlgebraicGeometry.Scheme.Modules

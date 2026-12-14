@@ -290,7 +290,10 @@ def modelPull (Λ : ScalarSixRing.{u}) (S : ShortComplex (PointModules Λ))
     {X Y : Scheme.{u}} (f : X ⟶ Y) :
     (scalarSixPull Λ f).obj (DerivedCategory.Q.obj (complex Λ S Y)) ≅
       DerivedCategory.Q.obj (complex Λ S X) :=
-  (CondensedRing.upperStar Λ.X f).mapDerivedCategoryFactors.app (complex Λ S Y) ≪≫
+  let e : DerivedCategory.Q.obj
+      (((CondensedRing.upperStar Λ.X f).mapHomologicalComplex (.up ℤ)).obj (complex Λ S Y)) ≅
+      DerivedCategory.Q.obj (complex Λ S X) :=
     DerivedCategory.Q.mapIso (pointComplexComp Λ f (CochainComplex.monoCokernelComplex S.f))
+  (CondensedRing.upperStar Λ.X f).mapDerivedCategoryFactors.app (complex Λ S Y) ≪≫ e
 
 end AlgebraicGeometry.ProEtale.IntegralFiniteScalar

@@ -168,7 +168,7 @@ noncomputable def integralRationalCoefficientMap (l : ℕ) [Fact l.Prime]
   letI := coefficientExtensionNormedField l E
   exact continuousCoefficientMap
     (RingHom.ulift (Padic.coefficientExtensionIntegers l E).subtype)
-    (continuous_uliftUp.comp (continuous_subtype_val.comp continuous_uliftDown)) X
+    (continuous_uliftUp.comp (continuous_subtypeVal.comp continuous_uliftDown)) X
 
 /-- The integral inclusion has its pointwise normalization. -/
 theorem integralRationalCoefficientMap_normalized (l : ℕ) [Fact l.Prime]

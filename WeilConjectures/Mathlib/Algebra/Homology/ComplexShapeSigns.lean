@@ -21,16 +21,12 @@ complexes have total complexes.
 
 namespace ComplexShape
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
+attribute [local simp] pow_add in
 instance : TensorSigns (ComplexShape.up ℕ) where
-  ε' := MonoidHom.mk' (fun (i : ℕ) => (-1 : ℤˣ) ^ i) (pow_add (-1 : ℤˣ))
+  ε' := MonoidHom.mk' (fun i => (-1 : ℤˣ) ^ i.toAdd) (by simp)
   rel_add p q r (hpq : p + 1 = q) := by dsimp; lia
   add_rel p q r (hpq : p + 1 = q) := by dsimp; lia
-  ε'_succ := by
-    rintro p _ rfl
-    dsimp
-    rw [pow_add, pow_one, mul_neg, mul_one]
+  ε'_succ := by rintro p _ rfl; simp
 
 @[simp]
 lemma ε_up_ℕ (n : ℕ) : (ComplexShape.up ℕ).ε n = (-1 : ℤˣ) ^ n := rfl

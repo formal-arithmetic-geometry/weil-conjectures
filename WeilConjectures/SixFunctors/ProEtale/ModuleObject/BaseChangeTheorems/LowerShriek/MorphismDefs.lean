@@ -335,14 +335,7 @@ lemma boundedConstructibleLowerShriekBaseChange_eq (sq : IsPullback g' f' f g) :
           (compactificationOverField f')).hom := by
   rw [boundedConstructibleLowerShriekBaseChange]
 
-/-- The *compact-support base-change morphism* `Ex_! : Rf_! ⋙ Lg^* ⟶ Lg'^* ⋙ Rf'_!` on bounded
-constructible `ℚ̄_ℓ`-sheaves for a cartesian square `sq`, where `Rf_!` and `Rf'_!` are the lower
-shrieks `boundedConstructibleLowerShriek` for the chosen compactifications `c_f` and `c_{f'}`:
-the morphism
-`boundedConstructibleLowerShriekOfCompactificationBaseChangePasting` into `Rf'_!^{c_f.ofIsPullback
-sq}`, followed by its identification
-`boundedConstructibleLowerShriekOfCompactificationIso_padicAlgCl` with `Rf'_! = Rf'_!^{c_{f'}}`. -/
-noncomputable irreducible_def boundedConstructibleLowerShriekBaseChange_padicAlgCl
+noncomputable def boundedConstructibleLowerShriekBaseChange_padicAlgClImpl
     (sq : IsPullback g' f' f g) :
     boundedConstructibleLowerShriek ℓ f ⋙
       boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ g ⟶
@@ -353,6 +346,30 @@ noncomputable irreducible_def boundedConstructibleLowerShriekBaseChange_padicAlg
     Functor.whiskerLeft _ (boundedConstructibleLowerShriekOfCompactificationIso_padicAlgCl ℓ
       ((compactificationOverField f).ofIsPullback sq.overLeft) (compactificationOverField f')).hom
 
+/-- The *compact-support base-change morphism* `Ex_! : Rf_! ⋙ Lg^* ⟶ Lg'^* ⋙ Rf'_!` on bounded
+constructible `ℚ̄_ℓ`-sheaves for a cartesian square `sq`, where `Rf_!` and `Rf'_!` are the lower
+shrieks `boundedConstructibleLowerShriek` for the chosen compactifications `c_f` and `c_{f'}`:
+the morphism
+`boundedConstructibleLowerShriekOfCompactificationBaseChangePasting` into `Rf'_!^{c_f.ofIsPullback
+sq}`, followed by its identification
+`boundedConstructibleLowerShriekOfCompactificationIso_padicAlgCl` with `Rf'_! = Rf'_!^{c_{f'}}`. -/
+noncomputable def boundedConstructibleLowerShriekBaseChange_padicAlgCl
+    (sq : IsPullback g' f' f g) :
+    boundedConstructibleLowerShriek ℓ f ⋙
+      boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ g ⟶
+      boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ g' ⋙
+        boundedConstructibleLowerShriek ℓ f' :=
+  boundedConstructibleLowerShriekBaseChange_padicAlgClImpl ℓ sq
+
+theorem boundedConstructibleLowerShriekBaseChange_padicAlgCl_def
+    (sq : IsPullback g' f' f g) :
+    boundedConstructibleLowerShriekBaseChange_padicAlgCl ℓ sq =
+      boundedConstructibleLowerShriekBaseChange_padicAlgClImpl ℓ sq := rfl
+
+attribute [irreducible] boundedConstructibleLowerShriekBaseChange_padicAlgCl
+attribute [eqns boundedConstructibleLowerShriekBaseChange_padicAlgCl_def]
+  boundedConstructibleLowerShriekBaseChange_padicAlgCl
+
 /-- The defining equation of `boundedConstructibleLowerShriekBaseChange_padicAlgCl`
 (`ℚ̄_ℓ`-coefficient). -/
 lemma boundedConstructibleLowerShriekBaseChange_padicAlgCl_eq (sq : IsPullback g' f' f g) :
@@ -362,7 +379,8 @@ lemma boundedConstructibleLowerShriekBaseChange_padicAlgCl_eq (sq : IsPullback g
         Functor.whiskerLeft _ (boundedConstructibleLowerShriekOfCompactificationIso_padicAlgCl ℓ
           ((compactificationOverField f).ofIsPullback sq.overLeft)
           (compactificationOverField f')).hom := by
-  rw [boundedConstructibleLowerShriekBaseChange_padicAlgCl_def]
+  rw [boundedConstructibleLowerShriekBaseChange_padicAlgCl_def,
+    boundedConstructibleLowerShriekBaseChange_padicAlgClImpl]
 
 end Chosen
 

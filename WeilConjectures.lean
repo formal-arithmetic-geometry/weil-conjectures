@@ -1,4 +1,4 @@
-module  -- shake: keep-all --deprecated_module: ignore
+module -- shake: keep-all -- deprecated_module: ignore
 
 public import WeilConjectures.Algebra.AddConjugate
 public import WeilConjectures.Algebra.Category.CommAlgCat.FilteredColimitModule
@@ -4913,6 +4913,7 @@ public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTraceNorma
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTraceNormalizedRootIso
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTraceOrdinaryLimitEpi
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTraceOrdinaryScalars
+public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTracePartialPresentation
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTracePresentationExistence
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTraceProjectionEquations
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTraceResidueRestriction
@@ -15794,6 +15795,7 @@ public import WeilConjectures.CategoryTheory.ModuleObjects.DerivedExtendScalarsB
 public import WeilConjectures.CategoryTheory.ModuleObjects.DerivedExtendScalarsComp
 public import WeilConjectures.CategoryTheory.ModuleObjects.DerivedExtendScalarsCompCounit
 public import WeilConjectures.CategoryTheory.ModuleObjects.DerivedExtendScalarsCompLevelwise
+public import WeilConjectures.CategoryTheory.ModuleObjects.DerivedExtendScalarsCompMonoidal
 public import WeilConjectures.CategoryTheory.ModuleObjects.DerivedExtendScalarsId
 public import WeilConjectures.CategoryTheory.ModuleObjects.DerivedExtendScalarsIhom
 public import WeilConjectures.CategoryTheory.ModuleObjects.DerivedExtendScalarsIhomOfProjection
@@ -17992,7 +17994,6 @@ public import WeilConjectures.FromJoel.CategoryTheory.GradedObject.Colimits
 public import WeilConjectures.FromJoel.CategoryTheory.GuitartExact.Basic
 public import WeilConjectures.FromJoel.CategoryTheory.Idempotents.Basic
 public import WeilConjectures.FromJoel.CategoryTheory.Limits.Constructions.EventuallyConstant
-public import WeilConjectures.FromJoel.CategoryTheory.Limits.ExactFunctor
 public import WeilConjectures.FromJoel.CategoryTheory.Localization.Composition
 public import WeilConjectures.FromJoel.CategoryTheory.Localization.DerivabilityStructure.Derives
 public import WeilConjectures.FromJoel.CategoryTheory.Localization.DerivabilityStructure.DerivesFour
@@ -23672,6 +23673,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ChangeOfCoeffici
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ChangeOfCoefficientsFreeDescent
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ChangeOfCoefficientsIhom
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ChangeOfCoefficientsIhomComp
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ChangeOfCoefficientsIhomTransitivity
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ChangeOfCoefficientsLowerShriek
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ChangeOfCoefficientsMate
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ChangeOfCoefficientsPull
@@ -23696,6 +23698,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.ExtendSc
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.IhomCompatibility
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.IhomCompatibilityFinite
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.IhomCompatibilityFiniteAmbient
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.IhomCompatibilityTransitivity
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.IntegralFlat
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.IntegralFlatOfAlgebra
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.IntegralReduction

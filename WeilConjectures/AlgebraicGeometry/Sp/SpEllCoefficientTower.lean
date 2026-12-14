@@ -98,7 +98,7 @@ variable (X : Scheme.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
 /-- The quotient coefficient as an integral module, with its actual quotient action. -/
 def spEllCoefficientLevel (E : PadicAlgCl.FiniteIntermediateField ℓ) (n : ℕ) :
     Mod (Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{u + 1})
-      (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X) :=
+      (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X) :=
   (Mod.comap (spEllReduction X ℓ E n)).obj
     (Mod.regular (condensedRingObj.{u} (spEllPointRingObj ℓ E n) X))
 
@@ -124,12 +124,12 @@ def spEllCoefficientTransition (E : PadicAlgCl.FiniteIntermediateField ℓ) (n :
 /-- The positive ell-power quotient tower, in integral module objects. -/
 def spEllCoefficientSystem (E : PadicAlgCl.FiniteIntermediateField ℓ) :
     ℕᵒᵖ ⥤ Mod (Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{u + 1})
-      (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X) :=
+      (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X) :=
   Functor.ofOpSequence (spEllCoefficientTransition X ℓ E)
 
 /-- The reduction from the regular integral module to one quotient level. -/
 def spEllCoefficientProjection (E : PadicAlgCl.FiniteIntermediateField ℓ) (n : ℕ) :
-    Mod.regular (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X) ⟶
+    Mod.regular (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X) ⟶
       spEllCoefficientLevel X ℓ E n :=
   Mod.homMk (spEllReduction X ℓ E n) (by
     change MonObj.mul ≫ spEllReduction X ℓ E n =
@@ -139,7 +139,7 @@ def spEllCoefficientProjection (E : PadicAlgCl.FiniteIntermediateField ℓ) (n :
 /-- The coefficient cone uses the given reductions, rather than arbitrary limit maps. -/
 def spEllCoefficientCone (E : PadicAlgCl.FiniteIntermediateField ℓ) :
     Cone (spEllCoefficientSystem X ℓ E) where
-  pt := Mod.regular (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X)
+  pt := Mod.regular (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X)
   π := NatTrans.ofOpSequence (spEllCoefficientProjection X ℓ E) (by
     intro n
     simp only [Functor.const_obj_map, spEllCoefficientSystem,
@@ -158,62 +158,62 @@ def spEllCoefficientCone (E : PadicAlgCl.FiniteIntermediateField ℓ) :
 an inverse limit of its quotient coefficient modules. -/
 theorem spEllCoefficientCone_isLimit (E : PadicAlgCl.FiniteIntermediateField ℓ) :
     Nonempty (IsLimit (spEllCoefficientCone X ℓ E)) := by
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
-  let := PadicAlgCl.isUltrametricDist_ofAlgebra ℓ E.1
-  let R := condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X
-  let D := continuousMapAbSheafTower X (PadicAlgCl.integersModPowTransition ℓ E.1)
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
+  let := PadicAlgCl.isUltrametricDist_ofAlgebra ℓ E.val
+  let R := condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X
+  let D := continuousMapAbSheafTower X (PadicAlgCl.integersModPowTransition ℓ E.val)
     (fun _ ↦ continuous_of_discreteTopology)
   let c : Cone D := continuousMapAbSheafCone X
-    (PadicAlgCl.integersModPowTransition ℓ E.1) (fun _ ↦ continuous_of_discreteTopology)
-    (PadicAlgCl.integersModPowMk ℓ E.1) (PadicAlgCl.continuous_integersModPowMk ℓ E.1)
-    (PadicAlgCl.integersModPowTransition_comp ℓ E.1)
+    (PadicAlgCl.integersModPowTransition ℓ E.val) (fun _ ↦ continuous_of_discreteTopology)
+    (PadicAlgCl.integersModPowMk ℓ E.val) (PadicAlgCl.continuous_integersModPowMk ℓ E.val)
+    (PadicAlgCl.integersModPowTransition_comp ℓ E.val)
   have hc : IsLimit c := isLimitContinuousMapAbSheafCone X _ _ _ _ _
-    (fun _ _ h ↦ PadicAlgCl.integersModPowMk_injective ℓ E.1 h)
-    (PadicAlgCl.exists_integersModPowMk_eq ℓ E.1)
-    (PadicAlgCl.isInducing_integersModPowMk ℓ E.1)
+    (fun _ _ h ↦ PadicAlgCl.integersModPowMk_injective ℓ E.val h)
+    (PadicAlgCl.exists_integersModPowMk_eq ℓ E.val)
+    (PadicAlgCl.isInducing_integersModPowMk ℓ E.val)
   let σ := (Order.gc_pred_succ (α := ℕ)).monotone_u.functor.op
   have : σ.Initial := Functor.initial_of_adjunction
     (Order.gc_pred_succ (α := ℕ)).adjunction.op
   have hσ (n : ℕ) :
       (σ ⋙ D).map (homOfLE (Nat.le_succ n)).op =
-        continuousMapAbSheafMap X (PadicAlgCl.integersModPowTransition ℓ E.1 (n + 1))
+        continuousMapAbSheafMap X (PadicAlgCl.integersModPowTransition ℓ E.val (n + 1))
           continuous_of_discreteTopology := by
     change D.map (homOfLE (Nat.le_succ (n + 1))).op = _
     exact continuousMapAbSheafTower_map_succ X _ _ (n + 1)
   let t : spEllCoefficientSystem X ℓ E ⋙ Mod.forget R ⟶ σ ⋙ D :=
     NatTrans.ofOpSequence
-      (fun n ↦ chartComparison X (PadicAlgCl.integersModPow ℓ E.1 (n + 1))) (by
+      (fun n ↦ chartComparison X (PadicAlgCl.integersModPow ℓ E.val (n + 1))) (by
         intro n
         rw [hσ]
         simp only [Functor.comp_map, spEllCoefficientSystem,
           Functor.ofOpSequence_map_homOfLE_succ]
         change coefficientMap.{u} (spEllPointTransition ℓ E n) X ≫
-            chartComparison X (PadicAlgCl.integersModPow ℓ E.1 (n + 1)) =
-          chartComparison X (PadicAlgCl.integersModPow ℓ E.1 (n + 2)) ≫
+            chartComparison X (PadicAlgCl.integersModPow ℓ E.val (n + 1)) =
+          chartComparison X (PadicAlgCl.integersModPow ℓ E.val (n + 2)) ≫
             continuousMapAbSheafMap X
-              (PadicAlgCl.integersModPowTransition ℓ E.1 (n + 1))
+              (PadicAlgCl.integersModPowTransition ℓ E.val (n + 1))
               continuous_of_discreteTopology
         exact chartComparison_naturality X _ _
-          (PadicAlgCl.integersModPowTransition ℓ E.1 (n + 1))
+          (PadicAlgCl.integersModPowTransition ℓ E.val (n + 1))
           continuous_of_discreteTopology)
   have (n : ℕᵒᵖ) : IsIso (t.app n) := by
-    change IsIso (chartComparison X (PadicAlgCl.integersModPow ℓ E.1 (n.unop + 1)))
+    change IsIso (chartComparison X (PadicAlgCl.integersModPow ℓ E.val (n.unop + 1)))
     infer_instance
   have : IsIso t := NatIso.isIso_of_isIso_app t
   refine ⟨?_⟩
   apply isLimitOfReflects (Mod.forget R)
   apply (IsLimit.postcomposeHomEquiv (asIso t) _).toFun
   refine IsLimit.ofIsoLimit ((Functor.Initial.isLimitWhiskerEquiv σ c).symm hc) ?_
-  refine (Cone.ext (asIso (chartComparison X (PadicAlgCl.integers ℓ E.1))) ?_).symm
+  refine (Cone.ext (asIso (chartComparison X (PadicAlgCl.integers ℓ E.val))) ?_).symm
   intro n
   simp only [Cone.postcompose_obj_π, NatTrans.comp_app]
   change spEllReduction X ℓ E n.unop ≫
-      chartComparison X (PadicAlgCl.integersModPow ℓ E.1 (n.unop + 1)) =
-    chartComparison X (PadicAlgCl.integers ℓ E.1) ≫
-      continuousMapAbSheafMap X (PadicAlgCl.integersModPowMk ℓ E.1 (n.unop + 1))
-        (PadicAlgCl.continuous_integersModPowMk ℓ E.1 (n.unop + 1))
+      chartComparison X (PadicAlgCl.integersModPow ℓ E.val (n.unop + 1)) =
+    chartComparison X (PadicAlgCl.integers ℓ E.val) ≫
+      continuousMapAbSheafMap X (PadicAlgCl.integersModPowMk ℓ E.val (n.unop + 1))
+        (PadicAlgCl.continuous_integersModPowMk ℓ E.val (n.unop + 1))
   exact chartComparison_naturality X _ _
-    (PadicAlgCl.integersModPowMk ℓ E.1 (n.unop + 1))
-    (PadicAlgCl.continuous_integersModPowMk ℓ E.1 (n.unop + 1))
+    (PadicAlgCl.integersModPowMk ℓ E.val (n.unop + 1))
+    (PadicAlgCl.continuous_integersModPowMk ℓ E.val (n.unop + 1))
 
 end AlgebraicGeometry.ProEtale

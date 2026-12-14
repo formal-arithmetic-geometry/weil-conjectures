@@ -131,11 +131,11 @@ theorem preservesColimitsOfShape_rightDerivedFunctor_of_map_acyclic
     have hFc : IsColimit (Cofan.mk (DerivedCategory.Q.obj ((F.mapHomologicalComplex _).obj (∐ I)))
         fun j ↦ DerivedCategory.Q.map ((F.mapHomologicalComplex _).map (Sigma.ι I j))) :=
       DerivedCategory.isColimitCofanMkQObj
-        ((isColimitMapCoconeCofanMkEquiv (F.mapHomologicalComplex (.up ℤ)) I (Sigma.ι I)).1
+        ((isColimitMapCoconeCofanMkEquiv (F.mapHomologicalComplex (.up ℤ)) I (Sigma.ι I)).toFun
           (isColimitOfPreserves (F.mapHomologicalComplex (.up ℤ)) (coproductIsCoproduct I)))
     refine preservesColimit_of_preserves_colimit_cocone
       (DerivedCategory.isColimitCofanMkQObj (coproductIsCoproduct I))
-      ((isColimitMapCoconeCofanMkEquiv _ _ _).2 ?_)
+      ((isColimitMapCoconeCofanMkEquiv _ _ _).invFun ?_)
     refine (IsColimit.equivOfNatIsoOfIso (Discrete.natIso fun j ↦ asIso (v (I j.as))) _ _
       (Cocone.ext (asIso (v (∐ I))) fun j ↦ ?_)) hFc
     dsimp
@@ -179,6 +179,10 @@ theorem preservesColimitsOfShape_rightDerivedLowerStar_of_isProper (hΛ : IsAddT
     {X Y : Scheme.{u}} (g : X ⟶ Y) [IsProper g] (ι : Type (u + 1)) :
     PreservesColimitsOfShape (Discrete ι) (R((g)_*[ModuleCat.{u + 1} Λ])) := by
   choose d hd using Etale.exists_isZero_upperStar_rightDerived_lowerStar_of_isProper Λ hΛ g
+  have : HasColimitsOfShape (Discrete ι) (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
+    Sheaf.instHasColimitsOfShape
+  have : HasColimitsOfShape (Discrete ι) (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
+    Sheaf.instHasColimitsOfShape
   refine ((g)_*[ModuleCat.{u + 1} Λ])
     |>.preservesColimitsOfShape_rightDerivedFunctor_of_map_acyclic_of_rightDerived ι
       (fun M hM hM' ↦ ?_) fun n ↦ inferInstance
@@ -197,11 +201,14 @@ theorem isLeftAdjoint_rightDerivedLowerShriekOfCompactification [Finite Λ] {X Y
   let : (R((c.g)_*[ModuleCat.{u + 1} Λ])).CommShift ℤ := adj.rightAdjointCommShift ℤ
   have := adj.commShift_of_leftAdjoint ℤ
   have : (R((c.g)_*[ModuleCat.{u + 1} Λ])).IsTriangulated := adj.isTriangulated_rightAdjoint
-  have : (D((c.i)_!open[ModuleCat.{u + 1} Λ])).IsLeftAdjoint :=
-    (derivedOpenImmersionLowerShriekUpperStarAdjunction (ModuleCat.{u + 1} Λ) c.i).isLeftAdjoint
+  have adjI := derivedOpenImmersionLowerShriekUpperStarAdjunction (ModuleCat.{u + 1} Λ) c.i
   have (J : Type (u + 1)) :
       PreservesColimitsOfShape (Discrete J) (R((c.g)_*[ModuleCat.{u + 1} Λ])) :=
     preservesColimitsOfShape_rightDerivedLowerStar_of_isProper Λ hΛ c.g J
+  have (J : Type (u + 1)) :
+      PreservesColimitsOfShape (Discrete J) (Rf_!(c)[ModuleCat.{u + 1} Λ]) :=
+    have := adjI.leftAdjoint_preservesColimits.preservesColimitsOfShape (J := Discrete J)
+    comp_preservesColimitsOfShape _ _
   exact DerivedCategory.isLeftAdjoint_of_preservesCoproducts (Rf_!(c)[ModuleCat.{u + 1} Λ])
 
 end Etale

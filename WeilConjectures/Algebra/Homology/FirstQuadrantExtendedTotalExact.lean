@@ -44,7 +44,7 @@ private theorem shortExact_total_aux
   let π := ComplexShape.π (ComplexShape.up ℕ) (ComplexShape.up ℕ) (ComplexShape.up ℕ)
   let J := {i : ℕ × ℕ // π i = n}
   have : Finite J := by
-    refine Finite.of_injective (β := Set.Iic (n, n)) (fun i ↦ ⟨i.1, ?_⟩)
+    refine Finite.of_injective (β := Set.Iic (n, n)) (fun i ↦ ⟨i.val, ?_⟩)
       (fun _ _ h ↦ Subtype.ext (Subtype.mk.inj h))
     obtain ⟨⟨p, q⟩, h⟩ := i
     change p + q = n at h

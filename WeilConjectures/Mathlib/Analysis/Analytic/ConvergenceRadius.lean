@@ -217,7 +217,7 @@ theorem hasNonnegCoeffs_iff {f : ℂ⟦X⟧} : f.HasNonnegCoeffs ↔ ∀ n, 0 �
   refine forall_congr' fun n ↦ ⟨?_, fun h ↦ ?_⟩
   · rintro ⟨a, ha⟩
     rw [← ha]
-    exact Complex.zero_le_real.2 a.2
+    exact Complex.zero_le_real.2 a.property
   · obtain ⟨a, ha, h⟩ := RCLike.nonneg_iff_exists_ofReal.1 h
     exact ⟨⟨a, ha⟩, h⟩
 

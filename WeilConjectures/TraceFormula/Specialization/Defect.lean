@@ -85,8 +85,8 @@ instance [IsSeparated X.hom] : IsSeparated (centre X I).hom :=
 
 /-- The zero ideal of `V(I)` contains the pullback of `I`, chart by chart. -/
 lemma siteIdeal_map_appLE_le_bot ⦃U' : (centre X I).left.AffineZariskiSite⦄
-    ⦃U : X.left.AffineZariskiSite⦄ (hU : U'.1 ≤ (centreι X I).left ⁻¹ᵁ U.1) :
-    (I.siteIdeal U).map ((centreι X I).left.appLE U.1 U'.1 hU).hom ≤
+    ⦃U : X.left.AffineZariskiSite⦄ (hU : U'.val ≤ (centreι X I).left ⁻¹ᵁ U.val) :
+    (I.siteIdeal U).map ((centreι X I).left.appLE U.val U'.val hU).hom ≤
       (⊥ : (centre X I).left.IdealSheafData).siteIdeal U' :=
   IdealSheafData.siteIdeal_map_appLE_le_of_le_map I.le_map_bot_subschemeι hU
 

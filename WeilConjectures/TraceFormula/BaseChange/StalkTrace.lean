@@ -87,7 +87,7 @@ lemma left_comp_modelFrobenius_left [Finite k]
     {x' : RationalPoint ((geometricBaseChange k Ω).obj X)}
     (hx' : x' ≫ baseChangeModelFrobenius Ω X N g = x') :
     x'.left ≫ (baseChangeModelFrobenius Ω X N g).left = x'.left :=
-  (Over.comp_left _ _ _ x' (baseChangeModelFrobenius Ω X N g)).symm.trans (congrArg Over.Hom.left
+  (Over.comp_left x' (baseChangeModelFrobenius Ω X N g)).symm.trans (congrArg Over.Hom.left
       hx')
 
 variable {X N g} in

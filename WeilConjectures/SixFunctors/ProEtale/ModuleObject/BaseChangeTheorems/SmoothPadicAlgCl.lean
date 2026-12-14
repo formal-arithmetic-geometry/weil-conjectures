@@ -108,17 +108,17 @@ coefficients `𝒪_E` is invertible at a bounded below complex `K₀`, then the 
 coefficients `E` is invertible at `E ⊗ᴸ_{𝒪_E} K₀`. -/
 theorem isIso_baseChangeMap_app_padicSubfield_of_padicIntegers (sq : CommSq g' p' p g)
     (K₀ : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) (n : ℤ) (hn : K₀.IsGE n)
-    (hK₀ : IsIso ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.1) sq).app K₀)) :
-    IsIso ((baseChangeMap (Profinite.continuousMapRingObj E.1) sq).app
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) (n : ℤ) (hn : K₀.IsGE n)
+    (hK₀ : IsIso ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.val) sq).app K₀)) :
+    IsIso ((baseChangeMap (Profinite.continuousMapRingObj E.val) sq).app
       ((Mod.extendScalars (coefficientMap (padicIntegersRingObjToContinuousMapRingObj ℓ E)
         X)).leftDerivedFunctor.obj K₀)) := by
-  have := isGE_leftDerivedUpperStar_obj (Profinite.padicIntegersRingObj ℓ E.1) g' K₀ n
+  have := isGE_leftDerivedUpperStar_obj (Profinite.padicIntegersRingObj ℓ E.val) g' K₀ n
   have h := isIso_baseChangeMap_app_derivedExtendScalars
     (padicIntegersRingObjToContinuousMapRingObj ℓ E) (derivedPullIsoCompCoherence _) sq K₀
     (isIso_derivedPushHom_app_padicIntegers_of_isGE ℓ E p K₀ n)
     (isIso_derivedPushHom_app_padicIntegers_of_isGE ℓ E p'
-      ((g')^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧.leftDerivedFunctor.obj K₀) n)
+      ((g')^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧.leftDerivedFunctor.obj K₀) n)
   exact_mod_proofs h hK₀
 
 /-- **The base change map and the coefficient change `E ⟶ ℚ̄_ℓ`**: for a commutative square whose
@@ -127,17 +127,17 @@ coefficients `E` is invertible at a bounded below complex `K`, then the base cha
 coefficients `ℚ̄_ℓ` is invertible at `ℚ̄_ℓ ⊗ᴸ_E K`. -/
 theorem isIso_baseChangeMap_app_padicAlgCl_of_padicSubfield (sq : CommSq g' p' p g)
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj E.1) X))) (n : ℤ) (hn : K.IsGE n)
-    (hK : IsIso ((baseChangeMap (Profinite.continuousMapRingObj E.1) sq).app K)) :
+      (condensedRingObj (Profinite.continuousMapRingObj E.val) X))) (n : ℤ) (hn : K.IsGE n)
+    (hK : IsIso ((baseChangeMap (Profinite.continuousMapRingObj E.val) sq).app K)) :
     IsIso ((baseChangeMap (Profinite.padicAlgClRingObj ℓ) sq).app
       ((Mod.extendScalars (coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E)
         X)).leftDerivedFunctor.obj K)) := by
-  have := isGE_leftDerivedUpperStar_obj (Profinite.continuousMapRingObj E.1) g' K n
+  have := isGE_leftDerivedUpperStar_obj (Profinite.continuousMapRingObj E.val) g' K n
   have h := isIso_baseChangeMap_app_derivedExtendScalars
     (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) (derivedPullIsoCompCoherence _) sq K
     (isIso_derivedPushHom_app_padicSubfieldRingObjToPadicAlgCl_of_isGE ℓ E p K n)
     (isIso_derivedPushHom_app_padicSubfieldRingObjToPadicAlgCl_of_isGE ℓ E p'
-      ((g')^*⟦Profinite.continuousMapRingObj E.1⟧.leftDerivedFunctor.obj K) n)
+      ((g')^*⟦Profinite.continuousMapRingObj E.val⟧.leftDerivedFunctor.obj K) n)
   exact_mod_proofs h hK
 
 /-- **The base change map and the coefficient change `𝒪_E ⟶ ℚ̄_ℓ`**: for a commutative square
@@ -146,8 +146,8 @@ coefficients `𝒪_E` is invertible at a bounded below complex `K₀`, then the 
 coefficients `ℚ̄_ℓ` is invertible at `ℚ̄_ℓ ⊗ᴸ_E (E ⊗ᴸ_{𝒪_E} K₀)`. -/
 theorem isIso_baseChangeMap_app_padicAlgCl_of_padicIntegers (sq : CommSq g' p' p g)
     (K₀ : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) (n : ℤ) (hn : K₀.IsGE n)
-    (hK₀ : IsIso ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.1) sq).app K₀)) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) (n : ℤ) (hn : K₀.IsGE n)
+    (hK₀ : IsIso ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.val) sq).app K₀)) :
     IsIso ((baseChangeMap (Profinite.padicAlgClRingObj ℓ) sq).app
       ((Mod.extendScalars (coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E)
         X)).leftDerivedFunctor.obj

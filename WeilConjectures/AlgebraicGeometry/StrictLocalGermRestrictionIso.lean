@@ -118,12 +118,12 @@ theorem isIso_strictHenselizationStalkRestriction
     intro j
     let n := (equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j
     have ha : y ≫ (strictHenselizationNeighbourhoodSection s j).left ≫
-        pullback.fst ((Scheme.AffineEtale.Spec S).obj n.1).hom g = n.2.left := by
+        pullback.fst ((Scheme.AffineEtale.Spec S).obj n.obj).hom g = n.val.left := by
       dsimp only [g, n]
       simp only [strictHenselizationNeighbourhoodSection,
         MorphismProperty.Over.homMk, Over.homMk, CostructuredArrow.homMk, pullback.lift_fst]
       simpa only [Scheme.isoSpec_Spec_inv, Category.assoc] using hpoint j
-    have h := hc ((Scheme.AffineEtale.Spec S).obj n.1) n.2
+    have h := hc ((Scheme.AffineEtale.Spec S).obj n.obj) n.val
       (strictHenselizationNeighbourhoodSection s j) ha
     dsimp only [r₀, strictHenselizationSectionRestriction]
     rw [← h]

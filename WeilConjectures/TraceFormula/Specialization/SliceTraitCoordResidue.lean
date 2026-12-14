@@ -322,7 +322,8 @@ theorem valuation_a_sub_pow_eq_one_of_isSeparable [IsAdicComplete (maximalIdeal 
   obtain ⟨s, rfl⟩ := D.exists_finset_eq_sum_of_mem_compositum hz
   -- the cartesian lemma for the span of the `kᵢ` over `Frac R₁`
   let V : Submodule (FractionRing R) (FractionRing D.R) :=
-    Submodule.span (FractionRing R) (Set.range fun i : s ↦ algebraMap D.R (FractionRing D.R) i.1.2)
+    Submodule.span (FractionRing R) (Set.range fun i : s ↦ algebraMap D.R (FractionRing D.R)
+        i.val.2)
   have : FiniteDimensional (FractionRing R) V :=
     FiniteDimensional.span_of_finite _ (Set.finite_range _)
   obtain ⟨e, he1, hind⟩ := ValuationSubring.exists_basis_residuallyIndependent (R := R)
@@ -346,9 +347,9 @@ theorem valuation_a_sub_pow_eq_one_of_isSeparable [IsAdicComplete (maximalIdeal 
       (fun _ hc ↦ ⟨⟨_, D.residue_mem_perfectClosure hc⟩, rfl⟩) _ hlin'
   -- rewrite `z = ∑ ω'ⱼ uⱼ` with `ω'ⱼ ∈ Ω₁`
   choose w hw using D.exists_ωS_eq
-  have hk (i : s) : algebraMap D.R (FractionRing D.R) i.1.2 ∈ V := Submodule.subset_span ⟨i, rfl⟩
-  have hDa (i : s) : D.a i.1.2 = ∑ j, D.ωS (w (e.repr ⟨_, hk i⟩ j)) * D.a (u j) := by
-    have hrepr : algebraMap D.R (FractionRing D.R) i.1.2 =
+  have hk (i : s) : algebraMap D.R (FractionRing D.R) i.val.2 ∈ V := Submodule.subset_span ⟨i, rfl⟩
+  have hDa (i : s) : D.a i.val.2 = ∑ j, D.ωS (w (e.repr ⟨_, hk i⟩ j)) * D.a (u j) := by
+    have hrepr : algebraMap D.R (FractionRing D.R) i.val.2 =
         ∑ j, e.repr ⟨_, hk i⟩ j • (e j : FractionRing D.R) := by
       have h := congrArg Subtype.val (e.sum_repr ⟨_, hk i⟩)
       rw [AddSubmonoidClass.coe_finsetSum] at h
@@ -358,7 +359,7 @@ theorem valuation_a_sub_pow_eq_one_of_isSeparable [IsAdicComplete (maximalIdeal 
     rw [map_sum]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     rw [Algebra.smul_def, map_mul, hw, ← hu j, algebraMap_fractionRing_Ω]
-  let W (j) : Ω := ∑ i : s, i.1.1 * w (e.repr ⟨_, hk i⟩ j)
+  let W (j) : Ω := ∑ i : s, i.val.1 * w (e.repr ⟨_, hk i⟩ j)
   have hz : ∑ i ∈ s, D.ωS i.1 * D.a i.2 =
       ∑ j, W j • ((algebraMap D.R D.valuationSubring (u j) : D.valuationSubring) : D.Ω) := by
     rw [← Finset.sum_coe_sort s]

@@ -134,31 +134,32 @@ lemma exists_isAffineOpen_surjective_etale {Y T : Scheme.{u}} (f : T ⟶ Y) [Eta
       (q : W ⟶ T) (_ : Etale q) (p : W ⟶ U.toScheme), p ≫ U.ι = q ≫ f ∧ Surjective p := by
   classical
   obtain ⟨_, ⟨U, hU, rfl⟩, hyU, hUV⟩ := Y.isBasis_affineOpens.exists_subset_of_mem_open
-    (show y ∈ (V : Set Y) ∩ Set.range f from ⟨hy, hyf⟩) (V.2.inter f.isOpenMap.isOpen_range)
+    (show y ∈ (V : Set Y) ∩ Set.range f from ⟨hy, hyf⟩) (V.is_open'.inter f.isOpenMap.isOpen_range)
   let 𝒱 := {A : T.affineOpens // (A : T.Opens) ≤ f ⁻¹ᵁ U}
   obtain ⟨s, hs⟩ := hU.isCompact.elim_finite_subcover
-    (fun A : 𝒱 ↦ f.base '' (A.1 : Set T)) (fun A ↦ f.isOpenMap _ A.1.1.2) (fun z hz ↦ by
+    (fun A : 𝒱 ↦ f.base '' (A.val : Set T)) (fun A ↦ f.isOpenMap _ A.val.val.is_open') (fun z hz ↦
+        by
       obtain ⟨x, rfl⟩ := (hUV hz).2
       obtain ⟨_, ⟨A, hA, rfl⟩, hxA, hAsub⟩ :=
-        T.isBasis_affineOpens.exists_subset_of_mem_open (a := x) hz (f ⁻¹ᵁ U).2
+        T.isBasis_affineOpens.exists_subset_of_mem_open (a := x) hz (f ⁻¹ᵁ U).is_open'
       exact Set.mem_iUnion.2 ⟨⟨⟨A, hA⟩, hAsub⟩, x, hxA, rfl⟩)
-  let g : s → Scheme.{u} := fun i ↦ ((i.1.1 : T.affineOpens) : T.Opens).toScheme
-  have : ∀ i, IsAffine (g i) := fun i ↦ i.1.1.2
-  let q : ∐ g ⟶ T := Sigma.desc fun i ↦ ((i.1.1 : T.affineOpens) : T.Opens).ι
+  let g : s → Scheme.{u} := fun i ↦ ((i.val.val : T.affineOpens) : T.Opens).toScheme
+  have : ∀ i, IsAffine (g i) := fun i ↦ i.val.val.property
+  let q : ∐ g ⟶ T := Sigma.desc fun i ↦ ((i.val.val : T.affineOpens) : T.Opens).ι
   have : Etale q := IsZariskiLocalAtSource.sigmaDesc fun i ↦ inferInstance
-  have hq (i : s) (a : g i) : q (Sigma.ι g i a) = a.1 := by
+  have hq (i : s) (a : g i) : q (Sigma.ι g i a) = a.val := by
     rw [← Scheme.Hom.comp_apply, Sigma.ι_comp_desc]
     rfl
   have hr : Set.range (q ≫ f) ⊆ Set.range (Scheme.Opens.ι (X := Y) U) := by
     rintro _ ⟨w, rfl⟩
     obtain ⟨⟨i, a⟩, rfl⟩ := (sigmaMk g).surjective w
     rw [Scheme.Opens.range_ι, sigmaMk_mk, Scheme.Hom.comp_apply, hq]
-    exact i.1.2 a.2
+    exact i.val.property a.property
   let p := IsOpenImmersion.lift (Scheme.Opens.ι (X := Y) U) (q ≫ f) hr
   have hp : p ≫ Scheme.Opens.ι (X := Y) U = q ≫ f := IsOpenImmersion.lift_fac _ _ _
   refine ⟨U, hU, hyU, fun z hz ↦ (hUV hz).1, ∐ g, inferInstance, q, inferInstance, p, hp,
     ⟨fun z ↦ ?_⟩⟩
-  obtain ⟨i, hz⟩ := Set.mem_iUnion.1 (hs z.2)
+  obtain ⟨i, hz⟩ := Set.mem_iUnion.1 (hs z.property)
   obtain ⟨hi, x, hx, hxz⟩ := Set.mem_iUnion.1 hz
   refine ⟨Sigma.ι g ⟨i, hi⟩ ⟨x, hx⟩, Subtype.ext ?_⟩
   rw [← Scheme.Opens.ι_apply, ← Scheme.Hom.comp_apply, hp, Scheme.Hom.comp_apply, hq]
@@ -263,18 +264,18 @@ noncomputable def sheaf : Sheaf Y.smallEtaleTopology (Type u) :=
 variable {D}
 
 lemma compat {Z : Y.Etale} (a : (sheaf D).obj.obj (op Z)) :
-    Compat D a.1.left (MorphismProperty.Over.w a.1) :=
-  a.2
+    Compat D a.val.left (MorphismProperty.Over.w a.val) :=
+  a.property
 
 /-- The morphism `Z ⟶ V` over `z : Z ⟶ Y'` corresponding to a section of `sheaf D` over `Z`. -/
 noncomputable def toPt {Z : Y.Etale} (z : Z.left ⟶ Y') (hz : z ≫ p = Z.hom)
     (a : (sheaf D).obj.obj (op Z)) : Z.left ⟶ V.left :=
-  pullback.lift (𝟙 _) z (by simp [hz]) ≫ a.1.left
+  pullback.lift (𝟙 _) z (by simp [hz]) ≫ a.val.left
 
 @[reassoc (attr := simp)]
 lemma toPt_hom {Z : Y.Etale} (z : Z.left ⟶ Y') (hz : z ≫ p = Z.hom)
     (a : (sheaf D).obj.obj (op Z)) : toPt z hz a ≫ V.hom = z := by
-  have h : a.1.left ≫ V.hom = pullback.snd Z.hom p := MorphismProperty.Over.w a.1
+  have h : a.val.left ≫ V.hom = pullback.snd Z.hom p := MorphismProperty.Over.w a.val
   rw [toPt, Category.assoc, h]
   exact pullback.lift_snd _ _ _
 
@@ -327,7 +328,7 @@ lemma ofPt_toPt {Z : Y.Etale} (z : Z.left ⟶ Y') (hz : z ≫ p = Z.hom)
     (a : (sheaf D).obj.obj (op Z)) : ofPt z hz (toPt z hz a) (toPt_hom z hz a) = a := by
   apply Subtype.ext
   apply EtaleTorsor.etaleHom_ext
-  change ofPtLeft D z hz (toPt z hz a) (toPt_hom z hz a) = a.1.left
+  change ofPtLeft D z hz (toPt z hz a) (toPt_hom z hz a) = a.val.left
   have := compat a (pullback.fst Z.hom p ≫ pullback.lift (𝟙 _) z (by simp [hz])) (𝟙 _)
     (by simp)
   refine (D.trLeft_congr ?_ ?_ ?_).trans (this.trans (Category.id_comp _))
@@ -346,8 +347,8 @@ lemma toPt_map {Z₁ Z₂ : Y.Etale} (g : Z₁ ⟶ Z₂) (z₂ : Z₂.left ⟶ Y
     (z₁ : Z₁.left ⟶ Y') (hz₁ : z₁ ≫ p = Z₁.hom) (e : z₁ = g.left ≫ z₂)
     (a : (sheaf D).obj.obj (op Z₂)) :
     toPt z₁ hz₁ ((sheaf D).obj.map g.op a) = g.left ≫ toPt z₂ hz₂ a := by
-  change pullback.lift (𝟙 _) z₁ _ ≫ (p.Etale.map g).left ≫ a.1.left =
-    g.left ≫ pullback.lift (𝟙 _) z₂ _ ≫ a.1.left
+  change pullback.lift (𝟙 _) z₁ _ ≫ (p.Etale.map g).left ≫ a.val.left =
+    g.left ≫ pullback.lift (𝟙 _) z₂ _ ≫ a.val.left
   rw [← Category.assoc, ← Category.assoc]
   congr 1
   apply pullback.hom_ext
@@ -572,13 +573,13 @@ lemma isBasis_goodOpens [AlgebraicGeometry.Etale p] [Surjective p] :
 variable (D) in
 lemma exists_representableBy_goodOpens [AlgebraicGeometry.Etale p] [IsFinite V.hom]
     (U : goodOpens p) :
-    ∃ X : Over (Etale.openObj U.1), IsFinite X.hom.left ∧
-      Nonempty (((Over.forget (Etale.openObj U.1)).op ⋙ (sheaf D).obj).RepresentableBy X) := by
-  obtain ⟨hU, W, hW, q, hq, pU, hpq, hp⟩ := U.2
-  have : IsAffine (Etale.openObj U.1).left := hU
+    ∃ X : Over (Etale.openObj U.val), IsFinite X.hom.left ∧
+      Nonempty (((Over.forget (Etale.openObj U.val)).op ⋙ (sheaf D).obj).RepresentableBy X) := by
+  obtain ⟨hU, W, hW, q, hq, pU, hpq, hp⟩ := U.property
+  have : IsAffine (Etale.openObj U.val).left := hU
   let WE : Y.Etale := Etale.mk (q ≫ p)
   have : IsAffine WE.left := hW
-  let pE : WE ⟶ Etale.openObj U.1 := Etale.homMk pU hpq
+  let pE : WE ⟶ Etale.openObj U.val := Etale.homMk pU hpq
   have : Surjective pE.left := hp
   exact Etale.exists_representableBy_of_isAffine (sheaf D) pE (overW (V := V) (W := WE) q)
     (representableByW D (W := WE) q rfl)

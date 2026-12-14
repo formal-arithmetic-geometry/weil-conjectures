@@ -106,7 +106,7 @@ theorem exists_linearEquiv_range_comp_nsmul [Module.Finite Λ L] {ℓ : ℕ} (h�
         have := congrFun hx i
         rwa [Pi.zero_apply, hφx, Submodule.Quotient.mk_eq_zero, Ideal.mem_span_singleton] at this
       choose d hd using hd
-      obtain ⟨y, hy⟩ := (b.equivFun.symm d).2
+      obtain ⟨y, hy⟩ := (b.equivFun.symm d).property
       refine ⟨y, ?_⟩
       have hx' : x = ((ℓ : Λ) ^ m) • b.equivFun.symm d := by
         refine b.equivFun.injective (funext fun i ↦ ?_)
@@ -134,7 +134,7 @@ killed by `ℓᶜ`: an element of `lim M'ₙ` killed by `ℓᵏ` is `δₖ₊꜀
 theorem pow_smul_eq_zero_of_exists_eval_eq (S : AdicTowerSequence ℓ M M')
     [∀ n, Finite (M.obj n)] (c : ℕ)
     (hc : ∀ (m : ℕ) (z : M.obj (op (m + c))),
-      ∃ x : sectionsSubmodule M, x.1 (op m) = towerMap M (Nat.le_add_right m c) z)
+      ∃ x : sectionsSubmodule M, x.val (op m) = towerMap M (Nat.le_add_right m c) z)
     (y : sectionsSubmodule M') (k : ℕ) (hk : ℓ ^ k • y = 0) : ℓ ^ c • y = 0 := by
   have hk' : ℓ ^ (k + c) • y = 0 := by
     rw [pow_add, mul_comm, mul_smul, hk, smul_zero]

@@ -136,7 +136,7 @@ theorem exists_rationalTangent_coefficient_descent
       { toFun := fun a ↦ (sharp a).snd
         map_add' := fun a a' ↦ by simp
         map_smul' := fun a b ↦ by
-          have hb : res b = 0 := (IsLocalRing.residue_eq_zero_iff (b : R)).mpr b.2
+          have hb : res b = 0 := (IsLocalRing.residue_eq_zero_iff (b : R)).mpr b.property
           change (sharp (a * b)).snd = res a • (sharp b).snd
           simp [TrivSqZeroExt.snd_mul, hfst, hb] }
     have hF : (IsLocalRing.maximalIdeal R • ⊤ :

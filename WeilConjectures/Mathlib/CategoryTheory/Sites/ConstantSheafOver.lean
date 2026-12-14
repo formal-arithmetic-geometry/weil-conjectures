@@ -186,6 +186,8 @@ noncomputable def kernelOverIso :
           h, Category.assoc, IsIso.hom_inv_id, Category.comp_id]) ≪≫
     (PreservesKernel.iso (constantSheaf (J.over U) A) f).symm
 
+omit [PreservesFiniteLimits (J.overPullback A U)]
+  [PreservesFiniteLimits (constantSheaf (J.over U) A)] in
 /-- If the restriction of `φ : M_C ⟶ N_C` to `J.over U` is induced by `f : M ⟶ N`, the
 restriction of its cokernel is the constant sheaf at `cokernel f`. -/
 noncomputable def cokernelOverIso :
@@ -199,12 +201,12 @@ noncomputable def cokernelOverIso :
           h, Category.assoc, IsIso.hom_inv_id, Category.comp_id]) ≪≫
     (PreservesCokernel.iso (constantSheaf (J.over U) A) f).symm
 
-omit [PreservesFiniteColimits (J.overPullback A U)] in
 /-- The restriction of the kernel of `φ` to `J.over U` is constant. -/
 lemma Sheaf.isConstant_kernel_over : ((kernel φ).over U).IsConstant (J.over U) :=
   Sheaf.isConstant_of_iso _ (kernelOverIso J A U f φ h)
 
-omit [PreservesFiniteLimits (constantSheaf (J.over U) A)] in
+omit [PreservesFiniteLimits (J.overPullback A U)]
+  [PreservesFiniteLimits (constantSheaf (J.over U) A)] in
 /-- The restriction of the cokernel of `φ` to `J.over U` is constant. -/
 lemma Sheaf.isConstant_cokernel_over : ((cokernel φ).over U).IsConstant (J.over U) :=
   Sheaf.isConstant_of_iso _ (cokernelOverIso J A U f φ h)

@@ -79,14 +79,14 @@ theorem exists_iteratedAddition_hilbertPresheaf_curve [SmoothOfRelativeDimension
       LocallyOfFinitePresentation π.left ∧ Surjective π.left ∧
       (∀ t, π.left.finrank t = d.factorial) ∧
       ∀ (T : Over (Spec (.of k))) (p : T ⟶ fiberPower f d),
-        (e.homEquiv (p ≫ π)).1 = fiberPowerGraphSum f p := by
+        (e.homEquiv (p ≫ π)).val = fiberPowerGraphSum f p := by
   induction d generalizing H with
   | zero =>
     have := isIso_of_representableBy_hilbertPresheaf_zero f e
     let π : fiberPower f 0 ⟶ H := Over.homMk (inv H.hom) (IsIso.inv_hom_id _)
     have : IsIso π.left := inferInstanceAs (IsIso (inv H.hom))
     refine ⟨π, inferInstance, inferInstance, inferInstance, inferInstance, fun t ↦ ?_,
-      fun T p ↦ (e.homEquiv (p ≫ π)).2.eq_top_of_zero⟩
+      fun T p ↦ (e.homEquiv (p ≫ π)).property.eq_top_of_zero⟩
     rw [Scheme.Hom.finrank_eq_one_of_isIso]
     rfl
   | succ d ih =>

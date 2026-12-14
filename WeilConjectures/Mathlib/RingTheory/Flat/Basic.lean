@@ -36,7 +36,7 @@ instance prod [Flat R M] [Flat R N] : Flat R (M × N) := by
     Prod.map_injective.2 ⟨rTensor_preserves_injective_linearMap f hf,
       rTensor_preserves_injective_linearMap f hf⟩
   have := congrArg DFunLike.coe h
-  simp only [LinearMap.coe_comp, LinearEquiv.coe_coe] at this
+  simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap] at this
   rw [← (TensorProduct.prodRight R R P' M N).injective.of_comp_iff, this]
   exact hinj.comp (TensorProduct.prodRight R R P M N).injective
 

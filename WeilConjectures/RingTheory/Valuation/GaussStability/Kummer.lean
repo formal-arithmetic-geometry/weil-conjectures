@@ -73,7 +73,7 @@ theorem exists_pow_root_of_transcendental {p : ℕ} [Fact p.Prime] [CharZero Ω]
   have hKL₁ : K ≤ L₁ := fun z hz ↦ Subfield.subset_closure (Or.inl hz)
   have hroot (c : Ω) (hc : c ∈ K) : ∃ d ∈ K, d ^ p = c := by
     obtain ⟨d, hd⟩ := IsAlgClosed.exists_pow_nat_eq (⟨c, hc⟩ : K) hp.pos
-    exact ⟨d, d.2, congrArg Subtype.val hd⟩
+    exact ⟨d, d.property, congrArg Subtype.val hd⟩
   have hres (z : Ω) (hz : z ∈ L₂) (hz1 : v z ≤ 1) (c : Option (ι × ℕ) →₀ Ω)
       (hcK : ∀ j, c j ∈ K) (hc1 : ∀ j, v (c j) ≤ 1)
       (hlt : v (z ^ p - frobeniusComb p w c) < 1) (i : ι) : v (c (some (i, 0))) < 1 := by

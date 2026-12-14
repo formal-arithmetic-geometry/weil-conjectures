@@ -260,21 +260,21 @@ def coheightOneEquivClosedPoints :
   Equiv.subtypeEquivRight (coheight_eq_one_iff_isClosed hX)
 
 variable (n)
-  (cD : Cofan fun x : {x : X // coheight x = 1} ↦ X.pointConstantInt x.1) (hcD : IsColimit cD)
-  (c : Cofan fun x : {x : X // IsClosed ({x} : Set X)} ↦ X.pointConstantZMod n x.1)
+  (cD : Cofan fun x : {x : X // coheight x = 1} ↦ X.pointConstantInt x.val) (hcD : IsColimit cD)
+  (c : Cofan fun x : {x : X // IsClosed ({x} : Set X)} ↦ X.pointConstantZMod n x.val)
 
 omit [IsNoetherian X] [IsRegular X] in
 /-- The reduction map `⨁_{x ∈ X⁽¹⁾} i_{x*} ℤ ⟶ ⨁_{x closed} i_{x*} ℤ/n` of an integral scheme of
 dimension one, between the vertices of a colimit cofan `cD` and of a cofan `c`. -/
 def divisorsModNMap : cD.pt ⟶ c.pt :=
   Cofan.IsColimit.desc hcD fun x ↦
-    X.pointConstantIntToZMod n x.1 ≫ c.inj (coheightOneEquivClosedPoints hX x)
+    X.pointConstantIntToZMod n x.val ≫ c.inj (coheightOneEquivClosedPoints hX x)
 
 omit [IsNoetherian X] [IsRegular X] in
 @[reassoc (attr := simp)]
 lemma inj_divisorsModNMap (x : {x : X // coheight x = 1}) :
     cD.inj x ≫ divisorsModNMap n hX cD hcD c =
-      X.pointConstantIntToZMod n x.1 ≫ c.inj (coheightOneEquivClosedPoints hX x) :=
+      X.pointConstantIntToZMod n x.val ≫ c.inj (coheightOneEquivClosedPoints hX x) :=
   Cofan.IsColimit.fac _ _ _
 
 omit [IsNoetherian X] [IsRegular X] in
@@ -293,8 +293,9 @@ def isColimitDivisorsModNMap (hc : IsColimit c) :
       (nsmul_id_comp_divisorsModNMap n hX cD hcD c)) :=
   Cofan.IsColimit.isColimitCokernelCoforkNSMul n hcD
     (Cofan.isColimitReindex (coheightOneEquivClosedPoints hX) hc)
-    (fun x ↦ X.pointConstantIntToZMod n x.1) (fun x ↦ X.nsmul_id_comp_pointConstantIntToZMod n x.1)
-    (fun x ↦ X.isColimitPointConstantIntToZMod n (coheightOneEquivClosedPoints hX x).2)
+    (fun x ↦ X.pointConstantIntToZMod n x.val) (fun x ↦ X.nsmul_id_comp_pointConstantIntToZMod n
+        x.val)
+    (fun x ↦ X.isColimitPointConstantIntToZMod n (coheightOneEquivClosedPoints hX x).property)
 
 variable {n}
 
@@ -313,8 +314,8 @@ def isColimitDivisorSequenceMapComp (hn : IsUnit (n : Γ(X, ⊤))) (hc : IsColim
 /-- The composite of the divisor map with any map out of `⨁_{x ∈ X⁽¹⁾} i_{x*} ℤ` does not
 depend on the choice of the colimit cofan. -/
 lemma divisorSequenceMap_comp_desc {W : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}}
-    (g : ∀ x : {x : X // coheight x = 1}, X.pointConstantInt x.1 ⟶ W)
-    (cD' : Cofan fun x : {x : X // coheight x = 1} ↦ X.pointConstantInt x.1)
+    (g : ∀ x : {x : X // coheight x = 1}, X.pointConstantInt x.val ⟶ W)
+    (cD' : Cofan fun x : {x : X // coheight x = 1} ↦ X.pointConstantInt x.val)
     (hcD' : IsColimit cD') :
     X.divisorSequenceMap cD hcD ≫ Cofan.IsColimit.desc hcD g =
       X.divisorSequenceMap cD' hcD' ≫ Cofan.IsColimit.desc hcD' g := by
@@ -339,7 +340,7 @@ end Divisors
 section Iso
 
 variable (hX : topologicalKrullDim X = 1) (hn : IsUnit (n : Γ(X, ⊤)))
-  (c : Cofan fun x : {x : X // IsClosed ({x} : Set X)} ↦ X.pointConstantZMod n x.1)
+  (c : Cofan fun x : {x : X // IsClosed ({x} : Set X)} ↦ X.pointConstantZMod n x.val)
   (hc : IsColimit c)
 
 /-- **The generic Kummer residue sheaf**. Let `X` be an integral regular noetherian scheme of
@@ -367,7 +368,7 @@ def genericKummerResidueIso :
     (CokernelCofork.isColimitNSMulOfIso n X.genericGmIso (isColimitGenericKummerδ hn))
     (isColimitDivisorSequenceMapComp hX _
       (colimit.isColimit (Discrete.functor fun x : {x : X // coheight x = 1} ↦
-        X.pointConstantInt x.1)) c hn hc)
+        X.pointConstantInt x.val)) c hn hc)
 
 /-- **The generic Kummer residue isomorphism is given by valuations**. Composed with the Kummer
 coboundary `η_* 𝔾ₘ ⟶ R¹η_* μₙ` (`AlgebraicGeometry.Scheme.genericKummerδ`, precomposed with
@@ -376,7 +377,7 @@ divisor map `f ↦ ∑_x ord_x(f) [x]` (`AlgebraicGeometry.Scheme.divisorSequenc
 the vertex of any colimit cofan `cD` on the family `x ↦ i_{x*} ℤ` of points of codimension one,
 followed by reduction modulo `n`. -/
 lemma genericKummerResidueIso_spec
-    (cD : Cofan fun x : {x : X // coheight x = 1} ↦ X.pointConstantInt x.1)
+    (cD : Cofan fun x : {x : X // coheight x = 1} ↦ X.pointConstantInt x.val)
     (hcD : IsColimit cD) :
     X.genericGmIso.hom ≫ genericKummerδ n hn ≫ (genericKummerResidueIso hX hn c hc).hom =
       X.divisorSequenceMap cD hcD ≫ divisorsModNMap n hX cD hcD c := by
@@ -389,7 +390,7 @@ lemma genericKummerResidueIso_spec
     (CokernelCofork.isColimitNSMulOfIso n X.genericGmIso (isColimitGenericKummerδ hn))
     (isColimitDivisorSequenceMapComp hX _
       (colimit.isColimit (Discrete.functor fun x : {x : X // coheight x = 1} ↦
-        X.pointConstantInt x.1)) c hn hc) WalkingParallelPair.one).trans ?_
+        X.pointConstantInt x.val)) c hn hc) WalkingParallelPair.one).trans ?_
   exact X.divisorSequenceMap_comp_desc _ _ _ _ _
 
 end Iso

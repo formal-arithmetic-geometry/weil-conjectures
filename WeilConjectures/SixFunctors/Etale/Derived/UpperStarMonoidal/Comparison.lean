@@ -166,9 +166,9 @@ noncomputable def leftDerivedUpperStarUnitIso : (L((g)^*[A])).obj (𝟙_ _) ≅ 
     D((g)^*[A]).mapIso ((DerivedCategory.quotientCompQhIso _).app
       ((HomologicalComplex.single _ (.up ℤ) 0).obj (𝟙_ _))) ≪≫
     ((g)^*[A].mapDerivedCategoryFactors).app _ ≪≫
-    DerivedCategory.Q.mapIso
+    (DerivedCategory.Q.mapIso
       (((HomologicalComplex.singleMapHomologicalComplex (g)^*[A] (.up ℤ) 0).app _) ≪≫
-        (HomologicalComplex.single _ (.up ℤ) 0).mapIso (Functor.Monoidal.εIso (g)^*[A]).symm) ≪≫
+        (HomologicalComplex.single _ (.up ℤ) 0).mapIso (Functor.Monoidal.εIso (g)^*[A]).symm) :) ≪≫
     ((DerivedCategory.quotientCompQhIso _).app
       ((HomologicalComplex.single _ (.up ℤ) 0).obj (𝟙_ _))).symm
 

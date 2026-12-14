@@ -264,11 +264,11 @@ on constant coefficients and their first quotients.
 theorem embeddedIntegralResidueSquare
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
     [FiniteDimensional ℚ_[ℓ] (ULift.{u} E.val)]
-    (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1))
+    (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val))
     (e : Mon.mk (Profinite.padicIntegersRingObj.{u} ℓ E.val) ≅
       sfbCondensedIntegers ℓ (ULift.{u} E.val)) :
-    ∃ d : Mon.mk (IntegralModelsEmbedded.discreteObj.{u} (PadicAlgCl.integers ℓ E.1)) ≅
+    ∃ d : Mon.mk (IntegralModelsEmbedded.discreteObj.{u} (PadicAlgCl.integers ℓ E.val)) ≅
         Mon.mk (IntegralModelsStacks.discreteObj
           (Padic.coefficientExtensionIntegers ℓ (ULift.{u} E.val))),
       ∃ r : Mon.mk (IntegralModelsEmbedded.discreteObj.{u} (completedResidue ℓ E π 0)) ≅

@@ -46,7 +46,7 @@ private theorem generic_coefficient_counit (F : C ⥤ E) [F.Additive]
       F.singleFunctorCompLeftDerivedFunctorIso.hom.app M ≫
         (DerivedCategory.singleFunctor _ 0).map e.hom := by
   let c := F.singleFunctorCompLeftDerivedFunctorIso.app M ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso e
+    (DerivedCategory.singleFunctor E 0).mapIso e
   let eH := (F.mapHomotopyCategoryFactors (.up ℤ)).app
       ((CochainComplex.singleFunctor _ 0).obj M) ≪≫
     (HomotopyCategory.quotient _ (.up ℤ)).mapIso
@@ -141,7 +141,7 @@ private theorem regular_pull_eq (a : Λ ⟶ Λ') [IsMonHom a]
     {X Y : Scheme.{u}} (f : X ⟶ Y) :
     scalarTensorRegularPullIso a f =
       ((CondensedRing.upperStar Λ f).singleFunctorCompLeftDerivedFunctorIso).app (B₀ a Y) ≪≫
-        (DerivedCategory.singleFunctor _ 0).mapIso
+        (DerivedCategory.singleFunctor (Modules Λ X) 0).mapIso
           (CondensedRing.residueOrdinaryRestrictedRegularPullIso Λ Λ' a f) := by
   apply Iso.ext
   simp only [← regularPullback₀_eq a f]

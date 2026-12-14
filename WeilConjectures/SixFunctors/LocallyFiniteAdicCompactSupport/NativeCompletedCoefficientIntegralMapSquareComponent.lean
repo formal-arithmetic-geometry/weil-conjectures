@@ -204,10 +204,10 @@ theorem coefficient_presentation_integralMap_pull_square_component
     intro x
     change ((C U).rationalInclusion.hom.app _
       ((C U).integralInclusion.hom.app _
-        ((integralDirectMap l E g).hom.app Z s))).down.1 x =
+        ((integralDirectMap l E g).hom.app Z s))).down.val x =
       ((adj.homEquiv _ _ (G.pull g).hom).hom.app Z
         ((C V).rationalInclusion.hom.app Z
-          ((C V).integralInclusion.hom.app Z s))).down.1 x
+          ((C V).integralInclusion.hom.app Z s))).down.val x
     erw [G.pull_normalized, (C U).rationalInclusion_normalized,
       (C V).rationalInclusion_normalized]
     erw [(C U).integralInclusion_normalized ((proEtaleBaseChange g).obj Z.unop),

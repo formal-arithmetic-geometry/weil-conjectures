@@ -46,7 +46,7 @@ noncomputable def freeCechTupleGenerator (n : ℕ) (φ : W ⟶ U₀)
     ((freeCechModule X ι U₀ U f O).obj (op ⦋n⦌)).obj (op W) :=
   let i : Fin (n + 1) → ι := fun a ↦ (x a).1
   let g : Over.mk φ ⟶ ∏ᶜ (fun a ↦ Over.mk (f (i a))) :=
-    Pi.lift (fun a ↦ Over.homMk (x a).2.1 (x a).2.2)
+    Pi.lift (fun a ↦ Over.homMk (x a).2.val (x a).2.property)
   ((Sigma.ι
     (fun j : Fin (n + 1) → ι ↦
       (PresheafOfModules.free O).obj
@@ -81,7 +81,7 @@ theorem freeCechTupleMap_single [DecidableEq (W ⟶ U₀)] (n : ℕ) (φ : W ⟶
 /-- Lifts with equal base maps, indices and underlying morphisms agree heterogeneously. -/
 private theorem lifts_heq {φ ψ : W ⟶ U₀} (h : φ = ψ)
     {x : freeCechLifts X ι U₀ U f W φ} {y : freeCechLifts X ι U₀ U f W ψ}
-    (hi : x.1 = y.1) (hg : HEq x.2.1 y.2.1) : HEq x y := by
+    (hi : x.1 = y.1) (hg : HEq x.2.val y.2.val) : HEq x y := by
   cases h
   rcases x with ⟨i, gx, hx⟩
   rcases y with ⟨j, gy, hy⟩
@@ -100,7 +100,7 @@ private noncomputable def tupleIndexEquiv (n : ℕ) :
         W ⟶ (∏ᶜ (fun a ↦ Over.mk (f (i a)))).left) where
   toFun x := ⟨fun a ↦ (x.2 a).1,
     (show Over.mk x.1 ⟶ ∏ᶜ (fun a ↦ Over.mk (f ((x.2 a).1))) from
-      Pi.lift (fun a ↦ Over.homMk (x.2 a).2.1 (x.2 a).2.2)).left⟩
+      Pi.lift (fun a ↦ Over.homMk (x.2 a).2.val (x.2 a).2.property)).left⟩
   invFun y := ⟨y.2 ≫ (∏ᶜ (fun a ↦ Over.mk (f (y.1 a)))).hom,
     fun a ↦ ⟨y.1 a, ⟨y.2 ≫ (Pi.π (fun a ↦ Over.mk (f (y.1 a))) a).left,
       by
@@ -109,7 +109,7 @@ private noncomputable def tupleIndexEquiv (n : ℕ) :
   left_inv x := by
     rcases x with ⟨φ, x⟩
     let g : Over.mk φ ⟶ ∏ᶜ (fun a ↦ Over.mk (f ((x a).1))) :=
-      Pi.lift (fun a ↦ Over.homMk (x a).2.1 (x a).2.2)
+      Pi.lift (fun a ↦ Over.homMk (x a).2.val (x a).2.property)
     have hφ : g.left ≫ (∏ᶜ (fun a ↦ Over.mk (f ((x a).1)))).hom = φ :=
       Over.w g
     dsimp only
@@ -123,7 +123,7 @@ private noncomputable def tupleIndexEquiv (n : ℕ) :
     cases hab
     apply lifts_heq X ι U₀ U f W hφ rfl
     apply heq_of_eq
-    change (g ≫ Pi.π (fun a ↦ Over.mk (f ((x a).1))) a).left = (x a).2.1
+    change (g ≫ Pi.π (fun a ↦ Over.mk (f ((x a).1))) a).left = (x a).2.val
     simp [g]
   right_inv y := by
     rcases y with ⟨i, g⟩

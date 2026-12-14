@@ -58,11 +58,11 @@ every finite subextension `E ⊆ ℚ̄_ℓ`, it is an isomorphism on bounded con
 theorem isIso_projectionMap_padicAlgClRingObj_of_integral (p : X ⟶ Y)
     (h : ∀ (E : FiniteIntermediateField ℓ)
       (K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X.left) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X.left)))
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X.left)))
       (M : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y.left) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y.left))),
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y.left))),
       boundedConstructible _ K → boundedConstructible _ M →
-        IsIso (((projectionMap (Profinite.padicIntegersRingObj ℓ E.1) p.left).app K).app M))
+        IsIso (((projectionMap (Profinite.padicIntegersRingObj ℓ E.val) p.left).app K).app M))
     (K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X.left) Ab.{u + 1})
       (condensedRingObj (Profinite.padicAlgClRingObj ℓ) X.left)))
     (M : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y.left) Ab.{u + 1})
@@ -80,7 +80,8 @@ theorem isIso_projectionMap_padicAlgClRingObj_of_integral (p : X ⟶ Y)
   obtain ⟨E, K₀, M₀, eK, eM⟩ :=
     exists_derivedExtendScalars_iso_integralModel_pair X.left Y.left ℓ ⟨K, hK⟩ ⟨M, hM⟩
   -- bounded below complexes
-  have hKM₀ := (PadicIntegersRingObj.isMonoidal_boundedConstructible ℓ E.1 X).toTensorLE.prop_tensor
+  have hKM₀ := (PadicIntegersRingObj.isMonoidal_boundedConstructible ℓ E.val
+      X).toTensorLE.prop_tensor
     _ _ K₀.property (boundedConstructible_leftDerivedUpperStar_obj _ ℓ p M₀)
   have hK₁ := boundedConstructible_derivedExtendScalars_obj X.left ℓ E K₀
   have hM₁ := boundedConstructible_derivedExtendScalars_obj Y.left ℓ E M₀

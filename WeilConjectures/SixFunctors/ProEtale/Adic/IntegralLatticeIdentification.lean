@@ -43,7 +43,7 @@ variable {l : ℕ} [Fact l.Prime] {T Y S : Scheme.{u}} {g : T ⟶ Y} {i : ℕ} {
   {F : AdicSheaf l S} (e : AdicAbIdentification g i F q) (E : FiniteIntermediateField l)
   {M : Type} [TopologicalSpace M] [AddCommGroup M] [IsTopologicalAddGroup M]
   (θ : continuousMapAddSheaf S M ⟶ (q)^*[Ab.{u + 1}].obj (((g)_*[Ab.{u + 1}].rightDerived i).obj
-    ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf T l E.1))))
+    ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf T l E.val))))
 
 /-- The morphism `C(-, M) ⟶ q^* Rⁱg_* 𝒪_{E,T} ⟶ q^* Rⁱg_* ℚ̄_ℓ,T ≅ F` of abelian sheaves attached
 to an integral identification `θ` and an identification `e`. -/
@@ -86,30 +86,30 @@ section Bijective
 
 variable [QuasiCompact g] [QuasiSeparated g]
   (W : S.ProEt) [CompactSpace W.left] [QuasiSeparatedSpace W.left]
-  [TopologicalSpace (integers l E.1)] [Module (integers l E.1) M]
-  [ContinuousSMul (integers l E.1) M]
-  (hι : Continuous (algebraMap (integers l E.1) (PadicAlgCl l)))
+  [TopologicalSpace (integers l E.val)] [Module (integers l E.val) M]
+  [ContinuousSMul (integers l E.val) M]
+  (hι : Continuous (algebraMap (integers l E.val) (PadicAlgCl l)))
   (hθW : Function.Bijective (θ.hom.app (op W)))
-  (hθ : ∀ (r : integers l E.1) (m : C(W.left, M)),
+  (hθ : ∀ (r : integers l E.val) (m : C(W.left, M)),
     θ.hom.app (op W) (ULift.up (r • m)) = (upperStarRightDerivedSections g q i W).map
-      (padicIntegersSheafMulOfLE T (le_refl E.1) r) (θ.hom.app (op W) (ULift.up m)))
-  (hψι : ∀ (U : S.ProEt) (f : C(U.left, integers l E.1)) (m : C(U.left, M)),
+      (padicIntegersSheafMulOfLE T (le_refl E.val) r) (θ.hom.app (op W) (ULift.up m)))
+  (hψι : ∀ (U : S.ProEt) (f : C(U.left, integers l E.val)) (m : C(U.left, M)),
     integralLatticeSectionsOfIdentification e E θ U (f • m) = AdicSheaf.sectionAct _
-      (ULift.up (AdicSheaf.ringValuedFunction _ hι (algebraMap_integers_mem l E.1) f))
+      (ULift.up (AdicSheaf.ringValuedFunction _ hι (algebraMap_integers_mem l E.val) f))
       (integralLatticeSectionsOfIdentification e E θ U m))
 
 include hθ in
 omit [QuasiCompact g] [QuasiSeparated g] [CompactSpace W.left] [QuasiSeparatedSpace W.left] in
 /-- `ψ(ℓ⁻ⁿ o ⊗ m)` corresponds to the image of `o ⊗ m ∈ 𝒪_F ⊗ C(W, M) = Γ(W, q^* Rⁱg_* 𝒪_{F,T})`
 under `ℓ⁻ⁿ : 𝒪_{F,T} ⟶ ℚ̄_ℓ,T`. -/
-lemma tensorSections_stageTensorMap_ofIdentification (F' : FiniteIntermediateFieldOver l E.1)
-    (n : ℕ) (τ : integersSubalgebraFamily l E.1 F' ⊗[integers l E.1] C(W.left, M)) :
+lemma tensorSections_stageTensorMap_ofIdentification (F' : FiniteIntermediateFieldOver l E.val)
+    (n : ℕ) (τ : integersSubalgebraFamily l E.val F' ⊗[integers l E.val] C(W.left, M)) :
     e.iso.hom.hom.app (op W)
-        (AdicSheaf.tensorSections _ hι (algebraMap_integers_mem l E.1)
+        (AdicSheaf.tensorSections _ hι (algebraMap_integers_mem l E.val)
           (integralLatticeSectionsOfIdentification e E θ) hψι W
-          (Subalgebra.stageTensorMap (l : integers l E.1) (integersSubalgebraFamily l E.1) F' n
+          (Subalgebra.stageTensorMap (l : integers l E.val) (integersSubalgebraFamily l E.val) F' n
             τ)) =
-      (upperStarRightDerivedSections g q i W).map (adicConstantSheafLeg T l F'.1 n)
+      (upperStarRightDerivedSections g q i W).map (adicConstantSheafLeg T l F'.val n)
         (stageMap _ E (integralLatticeSectionsEquiv g q i E θ W hθW) hθ F' τ) := by
   induction τ using TensorProduct.inductionOn with
   | add τ τ' hτ hτ' => simp only [map_add, hτ, hτ']
@@ -123,7 +123,8 @@ lemma tensorSections_stageTensorMap_ofIdentification (F' : FiniteIntermediateFie
     rw [stageMap_tmul, algebraMap_natCast_pow_inv_mul_eq]
     have key := congrArg (fun φ ↦ (upperStarRightDerivedSections g q i W).map φ
       (θ.hom.app (op W) (ULift.up m)))
-      (padicIntegersSheafMulOfLE_comp_adicConstantSheafLeg (X := T) (E := E) (F := F'.1) F'.2
+      (padicIntegersSheafMulOfLE_comp_adicConstantSheafLeg (X := T) (E := E) (F := F'.val)
+          F'.property
         (integersSubalgebraFamilyEquiv E F' o) n)
     simp only [Functor.map_comp, ConcreteCategory.comp_apply] at key
     exact key.symm
@@ -133,7 +134,7 @@ include hθ hθW in
 `c ⊗ m ↦ c • ψ(m)` attached to an `𝒪_E`-linear integral identification
 `θ : C(-, M) ≅ q^* Rⁱg_* 𝒪_{E,T}` is bijective. -/
 theorem bijective_tensorSections_integralLatticeSectionsOfIdentification :
-    Function.Bijective (AdicSheaf.tensorSections _ hι (algebraMap_integers_mem l E.1)
+    Function.Bijective (AdicSheaf.tensorSections _ hι (algebraMap_integers_mem l E.val)
       (integralLatticeSectionsOfIdentification e E θ) hψι W) := by
   let Φ := upperStarRightDerivedSections g q i W
   let θW := integralLatticeSectionsEquiv g q i E θ W hθW
@@ -141,9 +142,9 @@ theorem bijective_tensorSections_integralLatticeSectionsOfIdentification :
     (ConcreteCategory.isIso_iff_bijective _).1 (inferInstanceAs (IsIso
       ((((sheafToPresheaf _ _).mapIso e.iso).app (op W)).hom)))
   refine (hB.of_comp_iff' _).1 ?_
-  refine bijective_of_integersSubalgebra (E := E.1)
+  refine bijective_of_integersSubalgebra (E := E.val)
     ((ConcreteCategory.hom (e.iso.hom.hom.app (op W))).comp
-      (AdicSheaf.tensorSections _ hι (algebraMap_integers_mem l E.1)
+      (AdicSheaf.tensorSections _ hι (algebraMap_integers_mem l E.val)
         (integralLatticeSectionsOfIdentification e E θ) hψι W)) (fun b ↦ ?_)
     (fun F' n τ hτ ↦ ?_)
   · obtain ⟨F₀, hle, n, y, rfl⟩ := exists_sections_adicConstantSheafLeg_eq_of_le g q i W l E b
@@ -153,14 +154,14 @@ theorem bijective_tensorSections_integralLatticeSectionsOfIdentification :
   · have hτ' := (tensorSections_stageTensorMap_ofIdentification e E θ W hι hθW hθ hψι F' n
       τ).symm.trans hτ
     have key := exists_pow_smul_map_eq_zero_of_adicConstantSheafLeg g q i W l
-      (E := F'.1) (n := n) (stageMap Φ E θW hθ F' τ)
-    have hτ'' : Φ.map (adicConstantSheafLeg T l F'.1 n) (stageMap Φ E θW hθ F' τ) = 0 := hτ'
+      (E := F'.val) (n := n) (stageMap Φ E θW hθ F' τ)
+    have hτ'' : Φ.map (adicConstantSheafLeg T l F'.val n) (stageMap Φ E θW hθ F' τ) = 0 := hτ'
     refine (key hτ'').elim fun F'' hF ↦ hF.elim fun h hm' ↦ hm'.elim fun m hm ↦ ?_
-    let F₁ : FiniteIntermediateFieldOver l E.1 := ⟨F'', F'.2.trans h⟩
-    have hs : integersSubalgebraFamily l E.1 F' ≤ integersSubalgebraFamily l E.1 F₁ :=
-      integersSubalgebra_mono F'.2 h
+    let F₁ : FiniteIntermediateFieldOver l E.val := ⟨F'', F'.property.trans h⟩
+    have hs : integersSubalgebraFamily l E.val F' ≤ integersSubalgebraFamily l E.val F₁ :=
+      integersSubalgebra_mono F'.property h
     refine ⟨F₁, hs, m, (bijective_stageMap Φ E θW hθ F₁).1 ?_⟩
-    have e1 : ((l : integers l E.1) ^ m) •
+    have e1 : ((l : integers l E.val) ^ m) •
         (Subalgebra.inclusion hs).toLinearMap.rTensor C(W.left, M) τ =
           (l ^ m) • (Subalgebra.inclusion hs).toLinearMap.rTensor C(W.left, M) τ :=
       natCast_pow_smul_eq_nsmul _ _ _
@@ -179,23 +180,23 @@ theorem IsAdicLisseSheaf.of_integralLatticeIdentification [QuasiCompact g] [Quas
     {F₀ : AdicSheaf l S₀} (e : AdicAbIdentification g i ((p)^*ᵃ[l].obj F₀) q)
     (θ : continuousMapAddSheaf S M ⟶ (q)^*[Ab.{u + 1}].obj
       (((g)_*[Ab.{u + 1}].rightDerived i).obj
-        ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf T l E.1))))
-    [TopologicalSpace (integers l E.1)] [IsTopologicalRing (integers l E.1)]
-    (hι : Continuous (algebraMap (integers l E.1) (PadicAlgCl l)))
-    {κ : ℤ_[l] →+* integers l E.1} (hκ : Continuous κ)
-    (hικ : ∀ z, algebraMap (integers l E.1) (PadicAlgCl l) (κ z) =
+        ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf T l E.val))))
+    [TopologicalSpace (integers l E.val)] [IsTopologicalRing (integers l E.val)]
+    (hι : Continuous (algebraMap (integers l E.val) (PadicAlgCl l)))
+    {κ : ℤ_[l] →+* integers l E.val} (hκ : Continuous κ)
+    (hικ : ∀ z, algebraMap (integers l E.val) (PadicAlgCl l) (κ z) =
       algebraMap ℚ_[l] _ (PadicInt.Coe.ringHom z))
-    [Module (integers l E.1) M] [Module.Finite (integers l E.1) M]
-    [ContinuousSMul (integers l E.1) M] [IsModuleTopology (integers l E.1) M] [IsIso θ]
-    (hθ : ∀ (U : S.ProEt) [IsAffine U.left] (r : integers l E.1) (m : C(U.left, M)),
+    [Module (integers l E.val) M] [Module.Finite (integers l E.val) M]
+    [ContinuousSMul (integers l E.val) M] [IsModuleTopology (integers l E.val) M] [IsIso θ]
+    (hθ : ∀ (U : S.ProEt) [IsAffine U.left] (r : integers l E.val) (m : C(U.left, M)),
       θ.hom.app (op U) (ULift.up (r • m)) = (upperStarRightDerivedSections g q i U).map
-        (padicIntegersSheafMulOfLE T (le_refl E.1) r) (θ.hom.app (op U) (ULift.up m)))
-    (hψι : ∀ (U : S.ProEt) (f : C(U.left, integers l E.1)) (m : C(U.left, M)),
+        (padicIntegersSheafMulOfLE T (le_refl E.val) r) (θ.hom.app (op U) (ULift.up m)))
+    (hψι : ∀ (U : S.ProEt) (f : C(U.left, integers l E.val)) (m : C(U.left, M)),
       integralLatticeSectionsOfIdentification e E θ U (f • m) = AdicSheaf.sectionAct _
-        (ULift.up (AdicSheaf.ringValuedFunction _ hι (algebraMap_integers_mem l E.1) f))
+        (ULift.up (AdicSheaf.ringValuedFunction _ hι (algebraMap_integers_mem l E.val) f))
         (integralLatticeSectionsOfIdentification e E θ U m)) :
     IsAdicLisseSheaf F₀ :=
-  IsAdicLisseSheaf.of_bijective_tensorSections p hι (algebraMap_integers_mem l E.1) hκ hικ
+  IsAdicLisseSheaf.of_bijective_tensorSections p hι (algebraMap_integers_mem l E.val) hκ hικ
     (integralLatticeSectionsOfIdentification e E θ)
     (fun _ _ f m ↦ AdicSheaf.sectionsOfHom_comp _ _ f m) hψι
     fun U _ ↦ bijective_tensorSections_integralLatticeSectionsOfIdentification e E θ U hι

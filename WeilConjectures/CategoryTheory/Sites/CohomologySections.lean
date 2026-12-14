@@ -130,8 +130,8 @@ theorem surjective_map_of_injective (I : Sheaf J AddCommGrpCat.{max w v}) [Injec
   let Pw := uliftYoneda.{w}.obj W ⋙ AddCommGrpCat.free
   let Py := uliftYoneda.{w}.obj Y ⋙ AddCommGrpCat.free
   have h1 : Py.map i.op (freeYonedaGen.{w} Y) = θ.app (op W) (freeYonedaGen.{w} W) := by
-    refine Eq.trans (FreeAbelianGroup.map_of_apply _) ((congrArg FreeAbelianGroup.of ?_).trans
-      (FreeAbelianGroup.map_of_apply _).symm)
+    refine Eq.trans (FreeAddCommGroup.map_of_apply _) ((congrArg FreeAddCommGroup.of ?_).trans
+      (FreeAddCommGroup.map_of_apply _).symm)
     exact ULift.ext (by simp)
   have key : θ ≫ toSheafify J Py ≫ g.hom = toSheafify J Pw ≫ f.hom := by
     rw [← Category.assoc, toSheafify_naturality, Category.assoc]

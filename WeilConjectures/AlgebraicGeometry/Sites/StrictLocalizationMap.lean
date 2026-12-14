@@ -49,12 +49,12 @@ variable (g : S' ⟶ S) (s' : Spec (.of Ω) ⟶ S')
 along `g`, a pointed étale neighbourhood of `s'`. -/
 noncomputable def pullbackObj (x : PointedEtaleNeighborhood (s' ≫ g)) :
     PointedEtaleNeighborhood s' :=
-  { obj := Etale.mk (pullback.snd x.1.hom g)
-    val := CategoryTheory.Over.homMk (pullback.lift x.2.left s' (CategoryTheory.Over.w x.2))
+  { obj := Etale.mk (pullback.snd x.obj.hom g)
+    val := CategoryTheory.Over.homMk (pullback.lift x.val.left s' (CategoryTheory.Over.w x.val))
       (pullback.lift_snd _ _ _) }
 
 lemma pullbackObj_snd_left (x : PointedEtaleNeighborhood (s' ≫ g)) :
-    (pullbackObj g s' x).2.left = pullback.lift x.2.left s' (CategoryTheory.Over.w x.2) :=
+    (pullbackObj g s' x).val.left = pullback.lift x.val.left s' (CategoryTheory.Over.w x.val) :=
   rfl
 
 
@@ -64,13 +64,13 @@ noncomputable def pullback :
     PointedEtaleNeighborhood (s' ≫ g) ⥤ PointedEtaleNeighborhood s' where
   obj := pullbackObj g s'
   map {x y} f := ⟨MorphismProperty.Over.homMk
-      (pullback.map x.1.hom g y.1.hom g f.1.left (𝟙 _) (𝟙 _)
+      (pullback.map x.obj.hom g y.obj.hom g f.hom.left (𝟙 _) (𝟙 _)
         (by simp) (by simp)) ((pullback.lift_snd _ _ _).trans (Category.comp_id _)), by
       have e {T : Scheme.{u}} (t : Spec (.of Ω) ⟶ T) {X Y : T.Etale} (φ : X ⟶ Y)
           (a : (pointSmallEtale t).fiber.obj X) :
           ((pointSmallEtale t).fiber.map φ a).left = a.left ≫ φ.left := rfl
       refine CategoryTheory.Over.OverMorphism.ext (pullback.hom_ext ?_ ?_)
-      · have h := (e _ _ _).symm.trans (congrArg CommaMorphism.left f.2)
+      · have h := (e _ _ _).symm.trans (congrArg CommaMorphism.left f.map_val)
         simp [pullbackObj, e, h]
       · simp [pullbackObj, e]⟩
   map_id x := by
@@ -106,7 +106,7 @@ lemma strictLocalizationLeg_comp {y z : PointedEtaleNeighborhood s} (f : y ⟶ z
 the structure morphism `V ⟶ S`, is the structure morphism `S_(s) ⟶ S`. -/
 @[reassoc (attr := simp)]
 lemma strictLocalizationLeg_hom (y : PointedEtaleNeighborhood s) :
-    strictLocalizationLeg s y ≫ y.1.hom = strictLocalizationToBase s :=
+    strictLocalizationLeg s y ≫ y.obj.hom = strictLocalizationToBase s :=
   (strictLocalizationConeAll s).w (PointedEtaleNeighborhood.toBase s y)
 
 set_option backward.isDefEq.respectTransparency false in
@@ -115,7 +115,7 @@ is the composite of `Spec` of the evaluation map with the leg `S_(s) ⟶ V` of t
 @[reassoc]
 lemma spec_map_strictHenselizationEval_comp_strictLocalizationLeg
     (y : PointedEtaleNeighborhood s) :
-    Spec.map (strictHenselizationEval s) ≫ strictLocalizationLeg s y = y.2.left := by
+    Spec.map (strictHenselizationEval s) ≫ strictLocalizationLeg s y = y.val.left := by
   obtain ⟨z, ⟨f⟩⟩ := AffinePointedEtaleNeighborhood.exists_hom s y
   rw [← strictLocalizationLeg_comp s f, strictLocalizationLeg]
   have h : (strictLocalizationConeAll s).π.app ((AffinePointedEtaleNeighborhood.ι s).obj z) =
@@ -123,7 +123,7 @@ lemma spec_map_strictHenselizationEval_comp_strictLocalizationLeg
     (Functor.Initial.extendCone_obj_π_app' (F := AffinePointedEtaleNeighborhood.ι s) _
       (𝟙 _)).trans (Category.comp_id _)
   rw [h, spec_map_strictHenselizationEval_comp_strictLocalizationCone_π_app_assoc]
-  exact congrArg CommaMorphism.left f.2
+  exact congrArg CommaMorphism.left f.map_val
 
 end Eval
 
@@ -136,7 +136,7 @@ noncomputable def strictLocalizationMapCone : Cone (affineNeighborhoodDiagram (s
   π :=
     { app x := strictLocalizationLeg s'
           ((PointedEtaleNeighborhood.pullback g s').obj
-            ((AffinePointedEtaleNeighborhood.ι _).obj x)) ≫ pullback.fst x.obj.1.hom g
+            ((AffinePointedEtaleNeighborhood.ι _).obj x)) ≫ pullback.fst x.obj.obj.hom g
       naturality x y f := by
         refine (Category.id_comp _).trans ?_
         rw [← strictLocalizationLeg_comp s'
@@ -157,7 +157,7 @@ lemma strictLocalizationMap_comp_strictLocalizationCone_π_app
     strictLocalizationMap g s' ≫ (strictLocalizationCone (s' ≫ g)).π.app x =
       strictLocalizationLeg s'
           ((PointedEtaleNeighborhood.pullback g s').obj
-            ((AffinePointedEtaleNeighborhood.ι _).obj x)) ≫ pullback.fst x.obj.1.hom g :=
+            ((AffinePointedEtaleNeighborhood.ι _).obj x)) ≫ pullback.fst x.obj.obj.hom g :=
   (isLimitStrictLocalizationCone (s' ≫ g)).fac _ x
 
 /-- The morphism `strictLocalizationMap g s'` lies over `g`. -/

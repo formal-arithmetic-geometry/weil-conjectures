@@ -63,7 +63,7 @@ instance (priority := low) LocallyQuasiFinite.of_formallyUnramified (f : X ⟶ Y
     [FormallyUnramified f] [LocallyOfFiniteType f] : LocallyQuasiFinite f := by
   rw [HasRingHomProperty.iff_appLE (P := @LocallyQuasiFinite)]
   intro U V e
-  have h₁ := f.formallyUnramified_appLE U.2 V.2 e
+  have h₁ := f.formallyUnramified_appLE U.property V.property e
   have h₂ := HasRingHomProperty.appLE @LocallyOfFiniteType f ‹_› U V e
   algebraize [(f.appLE U V e).hom]
   exact RingHom.quasiFinite_algebraMap.mpr inferInstance

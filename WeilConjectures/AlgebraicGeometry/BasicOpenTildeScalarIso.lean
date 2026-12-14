@@ -32,9 +32,9 @@ private lemma scalar_app (A : Type u) [CommRing A] (a : A) (M : ModuleCat.{u} A)
     (tilde.map (a • 𝟙 M)).val.app (.op U) x = a • x := by
   apply Subtype.ext
   funext y
-  change IsLocalizedModule.map y.1.asIdeal.primeCompl
-    (LocalizedModule.mkLinearMap (R := A) y.1.asIdeal.primeCompl M)
-    (LocalizedModule.mkLinearMap (R := A) y.1.asIdeal.primeCompl M)
+  change IsLocalizedModule.map y.val.asIdeal.primeCompl
+    (LocalizedModule.mkLinearMap (R := A) y.val.asIdeal.primeCompl M)
+    (LocalizedModule.mkLinearMap (R := A) y.val.asIdeal.primeCompl M)
     (a • (LinearMap.id : M →ₗ[A] M)) (x.val y) = _
   rw [map_smul, IsLocalizedModule.map_id]
   exact congrArg (fun z : (structureSheafInType A M).obj.obj (.op U) ↦ z.val y)

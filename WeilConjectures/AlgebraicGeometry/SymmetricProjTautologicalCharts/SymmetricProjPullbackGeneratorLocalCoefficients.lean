@@ -34,32 +34,32 @@ private theorem pair_local_coefficients {S T : Scheme.{u}} (f : T ⟶ S)
     (E : S.Modules) {P Q : T.Modules}
     (q : (Scheme.Modules.tensorPullback f).obj E ⟶ P)
     (q' : (Scheme.Modules.tensorPullback f).obj E ⟶ Q)
-    (hq : ∀ (U : S.affineOpens) (W : T.Opens) (h : W ≤ f ⁻¹ᵁ U.1)
+    (hq : ∀ (U : S.affineOpens) (W : T.Opens) (h : W ≤ f ⁻¹ᵁ U.val)
       (x : T), x ∈ W →
       ∃ (Z : T.Opens) (hZW : Z ≤ W) (_ : x ∈ Z)
-        (a : Γ(P, Z)) (c : Γ(E, U.1) → Γ(T, Z)),
-        ∀ t : Γ(E, U.1),
+        (a : Γ(P, Z)) (c : Γ(E, U.val) → Γ(T, Z)),
+        ∀ t : Γ(E, U.val),
           let s := ((Scheme.Modules.tensorPullback f).obj E).presheaf.map
-            (homOfLE (hZW.trans h)).op (Scheme.Modules.tensorPullbackSection f E U.1 t)
+            (homOfLE (hZW.trans h)).op (Scheme.Modules.tensorPullbackSection f E U.val t)
           q.app Z s = c t • a)
-    (hq' : ∀ (U : S.affineOpens) (W : T.Opens) (h : W ≤ f ⁻¹ᵁ U.1)
+    (hq' : ∀ (U : S.affineOpens) (W : T.Opens) (h : W ≤ f ⁻¹ᵁ U.val)
       (x : T) (Z : T.Opens) (hZW : Z ≤ W) (_ : x ∈ Z)
-      (a : Γ(P, Z)) (c : Γ(E, U.1) → Γ(T, Z)),
-      (∀ t : Γ(E, U.1),
+      (a : Γ(P, Z)) (c : Γ(E, U.val) → Γ(T, Z)),
+      (∀ t : Γ(E, U.val),
         let s := ((Scheme.Modules.tensorPullback f).obj E).presheaf.map
-          (homOfLE (hZW.trans h)).op (Scheme.Modules.tensorPullbackSection f E U.1 t)
+          (homOfLE (hZW.trans h)).op (Scheme.Modules.tensorPullbackSection f E U.val t)
         q.app Z s = c t • a) →
-      ∃ b' : Γ(Q, Z), ∀ t : Γ(E, U.1),
+      ∃ b' : Γ(Q, Z), ∀ t : Γ(E, U.val),
         let s := ((Scheme.Modules.tensorPullback f).obj E).presheaf.map
-          (homOfLE (hZW.trans h)).op (Scheme.Modules.tensorPullbackSection f E U.1 t)
+          (homOfLE (hZW.trans h)).op (Scheme.Modules.tensorPullbackSection f E U.val t)
         q'.app Z s = c t • b') :
-    ∀ (U : S.affineOpens) (W : T.Opens) (h : W ≤ f ⁻¹ᵁ U.1)
+    ∀ (U : S.affineOpens) (W : T.Opens) (h : W ≤ f ⁻¹ᵁ U.val)
       (x : T), x ∈ W →
       ∃ (Z : T.Opens) (hZW : Z ≤ W) (_ : x ∈ Z)
-        (a : Γ(P, Z)) (b' : Γ(Q, Z)) (c : Γ(E, U.1) → Γ(T, Z)),
-        ∀ t : Γ(E, U.1),
+        (a : Γ(P, Z)) (b' : Γ(Q, Z)) (c : Γ(E, U.val) → Γ(T, Z)),
+        ∀ t : Γ(E, U.val),
           let s := ((Scheme.Modules.tensorPullback f).obj E).presheaf.map
-            (homOfLE (hZW.trans h)).op (Scheme.Modules.tensorPullbackSection f E U.1 t)
+            (homOfLE (hZW.trans h)).op (Scheme.Modules.tensorPullbackSection f E U.val t)
           q.app Z s = c t • a ∧ q'.app Z s = c t • b' := by
   intro U W h x hx
   obtain ⟨Z, hZW, hxZ, a, c, hqZ⟩ := hq U W h x hx
@@ -77,12 +77,12 @@ theorem normalized_pullback_generator_local_coefficients
       ((Scheme.Modules.tensorPullback g).obj E))
     (b : Scheme.GradedAlgebraData.PullbackData g (SymmetricAlgebraSheaf.gradedAlgebraData E)
       (SymmetricAlgebraSheaf.gradedAlgebraData ((Scheme.Modules.tensorPullback g).obj E)))
-    (hb : ∀ (U : S.affineOpens) (W : X.affineOpens) (h : W.1 ≤ g ⁻¹ᵁ U.1)
-      (m : E.val.obj (op U.1)),
-      b.map h (SymmetricAlgebra.ι Γ(S, U.1) _ m) =
-        SymmetricAlgebra.ι Γ(X, W.1) _
+    (hb : ∀ (U : S.affineOpens) (W : X.affineOpens) (h : W.val ≤ g ⁻¹ᵁ U.val)
+      (m : E.val.obj (op U.val)),
+      b.map h (SymmetricAlgebra.ι Γ(S, U.val) _ m) =
+        SymmetricAlgebra.ι Γ(X, W.val) _
           (((Scheme.Modules.tensorPullback g).obj E).presheaf.map (homOfLE h).op
-            (Scheme.Modules.tensorPullbackSection g E U.1 m)))
+            (Scheme.Modules.tensorPullbackSection g E U.val m)))
     (e : (Scheme.Modules.tensorPullback
         (b.relProjComparison ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom)).obj E =
       (Scheme.Modules.tensorPullback
@@ -102,16 +102,16 @@ theorem normalized_pullback_generator_local_coefficients
         (SymmetricAlgebraSheaf.gradedAlgebraData
           ((Scheme.Modules.tensorPullback g).obj E)).relProjHom g).hom.app E ≫ D'.quotient
     ∀ (U : S.affineOpens) (W : T.Opens) (h : W ≤
-      (b.relProjComparison ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom) ⁻¹ᵁ U.1)
+      (b.relProjComparison ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom) ⁻¹ᵁ U.val)
       (x : T), x ∈ W →
       ∃ (Z : T.Opens) (hZW : Z ≤ W) (_ : x ∈ Z)
         (a : Γ(P, Z)) (b' : Γ(D'.line, Z))
-        (c : Γ(E, U.1) → Γ(T, Z)),
-        ∀ t : Γ(E, U.1),
+        (c : Γ(E, U.val) → Γ(T, Z)),
+        ∀ t : Γ(E, U.val),
           let s := M.presheaf.map (homOfLE (hZW.trans h)).op
             (Scheme.Modules.tensorPullbackSection
               (b.relProjComparison ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom)
-              E U.1 t)
+              E U.val t)
           q.app Z s = c t • a ∧ q'.app Z s = c t • b' := by
   exact pair_local_coefficients
     (b.relProjComparison ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom) E

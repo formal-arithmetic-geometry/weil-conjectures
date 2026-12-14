@@ -48,15 +48,15 @@ theorem exists_selfTor_ambient_section_coordinates
         (SheafOfModules.{u} (moduleRings Y.toRingedSpace)) (-(n : ℤ))).obj
           (S.obj B ⊗ S.obj B))
     ∃ c : ∀ U : Y.affineOpens,
-        ((tensorRight (ModuleCat.of (Γ(Y, U.1) : Type u)
-          ((Γ(Y, U.1) : Type u) ⧸ i.ker.ideal U))).leftDerived n).obj
-          (ModuleCat.of (Γ(Y, U.1) : Type u)
-            ((Γ(Y, U.1) : Type u) ⧸ i.ker.ideal U)) ≃ₗ[Γ(Y, U.1)]
-              Q.val.obj (op U.1),
-      ∀ (V U : Y.affineOpens) (h : V.1 ≤ U.1)
-        (_hbasic : ∃ f : Γ(Y, U.1), Y.basicOpen f = V.1),
-          let A := (Γ(Y, U.1) : Type u)
-          let C := (Γ(Y, V.1) : Type u)
+        ((tensorRight (ModuleCat.of (Γ(Y, U.val) : Type u)
+          ((Γ(Y, U.val) : Type u) ⧸ i.ker.ideal U))).leftDerived n).obj
+          (ModuleCat.of (Γ(Y, U.val) : Type u)
+            ((Γ(Y, U.val) : Type u) ⧸ i.ker.ideal U)) ≃ₗ[Γ(Y, U.val)]
+              Q.val.obj (op U.val),
+      ∀ (V U : Y.affineOpens) (h : V.val ≤ U.val)
+        (_hbasic : ∃ f : Γ(Y, U.val), Y.basicOpen f = V.val),
+          let A := (Γ(Y, U.val) : Type u)
+          let C := (Γ(Y, V.val) : Type u)
           let I := i.ker.ideal U
           let J := i.ker.ideal V
           let φ := (Y.presheaf.map (homOfLE h).op).hom
@@ -85,10 +85,10 @@ theorem exists_selfTor_ambient_section_coordinates
   intro B S Q
   obtain ⟨d, hc⟩ := exists_selfTor_ambient_localized_comparisons.{u, w} i n
   let c := fun U : Y.affineOpens ↦
-    ((projectiveResolution (ModuleCat.of (Γ(Y, U.1) : Type u)
-      ((Γ(Y, U.1) : Type u) ⧸ i.ker.ideal U))).isoLeftDerivedObj
-        (tensorRight (ModuleCat.of (Γ(Y, U.1) : Type u)
-          ((Γ(Y, U.1) : Type u) ⧸ i.ker.ideal U))) n).toLinearEquiv.trans (d U)
+    ((projectiveResolution (ModuleCat.of (Γ(Y, U.val) : Type u)
+      ((Γ(Y, U.val) : Type u) ⧸ i.ker.ideal U))).isoLeftDerivedObj
+        (tensorRight (ModuleCat.of (Γ(Y, U.val) : Type u)
+          ((Γ(Y, U.val) : Type u) ⧸ i.ker.ideal U))) n).toLinearEquiv.trans (d U)
   refine ⟨c, ?_⟩
   intro V U h hbasic A C I J φ P R TA TC ψ a k hψ ha hk
   obtain ⟨ψ₀, a₀, k₀, hψ₀, ha₀, hk₀, hc₀⟩ := hc V U h hbasic

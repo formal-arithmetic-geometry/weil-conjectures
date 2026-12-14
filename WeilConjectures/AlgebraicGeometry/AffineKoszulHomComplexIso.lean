@@ -30,32 +30,32 @@ namespace AlgebraicGeometry
 isomorphic to the sheafified integer-indexed signed dual Koszul complex
 (Stacks, Tags 0BQZ and 01HV). -/
 theorem affine_koszul_hom_complex_iso
-    {Y : Scheme.{u}} (U : Y.affineOpens) (n : ℕ) (f : Fin n → Γ(Y, U.1)) :
-    let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+    {Y : Scheme.{u}} (U : Y.affineOpens) (n : ℕ) (f : Fin n → Γ(Y, U.val)) :
+    let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
     let E := (T.mapHomologicalComplex (ComplexShape.up ℤ)).obj
-      ((ExteriorAlgebra.koszulComplex (Γ(Y, U.1) : Type u) n f).extend
+      ((ExteriorAlgebra.koszulComplex (Γ(Y, U.val) : Type u) n f).extend
         ComplexShape.embeddingDownNat)
-    Nonempty (homComplex (R := U.1.toScheme.toRingedSpace.sheaf) E
-      ((CochainComplex.singleFunctor U.1.toScheme.Modules 0).obj
-        (SheafOfModules.unit U.1.toScheme.ringCatSheaf)) ≅
+    Nonempty (homComplex (R := U.val.toScheme.toRingedSpace.sheaf) E
+      ((CochainComplex.singleFunctor U.val.toScheme.Modules 0).obj
+        (SheafOfModules.unit U.val.toScheme.ringCatSheaf)) ≅
       (T.mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (ExteriorAlgebra.koszulDualCochainComplex
-          (Γ(Y, U.1) : Type u) n f)) := by
+          (Γ(Y, U.val) : Type u) n f)) := by
   classical
-  let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
-  let K := ExteriorAlgebra.koszulComplex (Γ(Y, U.1) : Type u) n f
-  have hfree (q : ℕ) : Module.Free Γ(Y, U.1) (K.X q) := by
+  let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
+  let K := ExteriorAlgebra.koszulComplex (Γ(Y, U.val) : Type u) n f
+  have hfree (q : ℕ) : Module.Free Γ(Y, U.val) (K.X q) := by
     exact Module.Free.of_basis
-      ((Finsupp.basisSingleOne : Module.Basis (Fin n) Γ(Y, U.1)
-        (Fin n →₀ Γ(Y, U.1))).exteriorPower q)
-  have hfinite (q : ℕ) : Module.Finite Γ(Y, U.1) (K.X q) := by
+      ((Finsupp.basisSingleOne : Module.Basis (Fin n) Γ(Y, U.val)
+        (Fin n →₀ Γ(Y, U.val))).exteriorPower q)
+  have hfinite (q : ℕ) : Module.Finite Γ(Y, U.val) (K.X q) := by
     exact Module.Finite.of_basis
-      ((Finsupp.basisSingleOne : Module.Basis (Fin n) Γ(Y, U.1)
-        (Fin n →₀ Γ(Y, U.1))).exteriorPower q)
-  obtain ⟨a⟩ := homComplex_to_single_iso (R := U.1.toScheme.toRingedSpace.sheaf)
+      ((Finsupp.basisSingleOne : Module.Basis (Fin n) Γ(Y, U.val)
+        (Fin n →₀ Γ(Y, U.val))).exteriorPower q)
+  obtain ⟨a⟩ := homComplex_to_single_iso (R := U.val.toScheme.toRingedSpace.sheaf)
     ((T.mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (K.extend ComplexShape.embeddingDownNat))
-    (SheafOfModules.unit U.1.toScheme.ringCatSheaf)
+    (SheafOfModules.unit U.val.toScheme.ringCatSheaf)
   obtain ⟨b⟩ := affine_finite_free_dual_complex_comparison U K hfree hfinite
   exact ⟨a ≪≫ b⟩
 

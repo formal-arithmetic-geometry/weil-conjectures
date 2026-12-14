@@ -38,7 +38,7 @@ variable {R : Type u} [Ring R] {K F N : Type*} [AddCommGroup K] [Module R K] [Ad
 theorem nonempty_linearEquiv_prod_of_exact [Projective R N] (hf : Function.Injective f)
     (hg : Function.Surjective g) (h : Function.Exact f g) : Nonempty (F ≃ₗ[R] K × N) := by
   obtain ⟨l, hl⟩ := projective_lifting_property g LinearMap.id hg
-  exact ⟨(h.splitSurjectiveEquiv hf ⟨l, hl⟩).1⟩
+  exact ⟨(h.splitSurjectiveEquiv hf ⟨l, hl⟩).val⟩
 
 /-- In a short exact sequence `0 → K → F → N → 0` with `F` and `N` projective, `K` is
 projective. -/

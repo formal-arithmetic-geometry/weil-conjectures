@@ -142,7 +142,9 @@ theorem finitePerfectAdicScalarModules_exact (X : Scheme.{t})
     infer_instance
   let E := ((ProEt.sliceEquiv X W).sheafCongr ((ProEt.topology X).over W)
     (ProEt.topology W.left) B).inverse
+  have := E.preservesZeroMorphisms_of_full
   have : E.Additive := Functor.additive_of_preserves_binary_products _
+  have := (finitePerfectAdicSliceModules X d W n).preservesZeroMorphisms_of_full
   have : (finitePerfectAdicSliceModules X d W n).Additive :=
     Functor.additive_of_preserves_binary_products _
   let P := SheafOfModules.restrictScalars

@@ -38,7 +38,7 @@ noncomputable def sectionMatrixLatticeImage (T : (Over U)ᵒᵖ)
   Set.range fun b : Fin n → (latticeCoefficientSheaf X A).obj.obj (op T.unop.left) ↦
     ∑ i : Fin n,
       (∑ j : Fin n, g.val i j *
-        (latticeCoefficientSheafMap X A.subtype continuous_subtype_val).hom.app
+        (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal).hom.app
           (op T.unop.left) (b j)) •
       (SheafOfModules.ιFree (R := (latticeModuleRing X K).over U)
         (ULift.up i : ULift.{u + 1} (Fin n))).val.app T
@@ -51,10 +51,10 @@ private theorem sectionMatrixLatticeImage_integral_mul_subset (T : (Over U)ᵒ�
       ((latticeCoefficientSheaf X A).obj.obj (op T.unop.left))) :
     sectionMatrixLatticeImage X K A U n T
         (g * Matrix.GeneralLinearGroup.map
-          (((latticeCoefficientSheafMap X A.subtype continuous_subtype_val).hom.app
+          (((latticeCoefficientSheafMap X A.subtype continuous_subtypeVal).hom.app
             (op T.unop.left)).hom) h) ⊆
       sectionMatrixLatticeImage X K A U n T g := by
-  let φ := ((latticeCoefficientSheafMap X A.subtype continuous_subtype_val).hom.app
+  let φ := ((latticeCoefficientSheafMap X A.subtype continuous_subtypeVal).hom.app
     (op T.unop.left)).hom
   rintro y ⟨b, rfl⟩
   let b' := h.val *ᵥ b
@@ -78,14 +78,14 @@ theorem sectionMatrixLatticeImage_integral_mul (T : (Over U)ᵒᵖ)
       ((latticeCoefficientSheaf X A).obj.obj (op T.unop.left))) :
     sectionMatrixLatticeImage X K A U n T
         (g * Matrix.GeneralLinearGroup.map
-          (((latticeCoefficientSheafMap X A.subtype continuous_subtype_val).hom.app
+          (((latticeCoefficientSheafMap X A.subtype continuous_subtypeVal).hom.app
             (op T.unop.left)).hom) h) =
       sectionMatrixLatticeImage X K A U n T g := by
   apply Set.Subset.antisymm
     (sectionMatrixLatticeImage_integral_mul_subset X K A U n T g h)
   have hh := sectionMatrixLatticeImage_integral_mul_subset X K A U n T
     (g * Matrix.GeneralLinearGroup.map
-      (((latticeCoefficientSheafMap X A.subtype continuous_subtype_val).hom.app
+      (((latticeCoefficientSheafMap X A.subtype continuous_subtypeVal).hom.app
         (op T.unop.left)).hom) h) h⁻¹
   simpa only [map_inv, mul_assoc, mul_inv_cancel, mul_one] using hh
 
@@ -107,7 +107,7 @@ theorem coefficientMatrix_integral_of_pointwise (V : X.ProEt)
     ∃ h : Matrix.GeneralLinearGroup (Fin n)
         ((latticeCoefficientSheaf X A).obj.obj (op V)),
       Matrix.GeneralLinearGroup.map
-        (((latticeCoefficientSheafMap X A.subtype continuous_subtype_val).hom.app
+        (((latticeCoefficientSheafMap X A.subtype continuous_subtypeVal).hom.app
           (op V)).hom) h = g := by
   have hentries (x : V.left) :
       (∀ i j, (g.val i j).down x ∈ A) ∧
@@ -127,7 +127,7 @@ theorem coefficientMatrix_integral_of_pointwise (V : X.ProEt)
     fun i j ↦ ULift.up
       ⟨fun x ↦ ⟨((g⁻¹).val i j).down x, (hentries x).2 i j⟩,
         Continuous.subtype_mk ((g⁻¹).val i j).down.continuous _⟩
-  let φ := ((latticeCoefficientSheafMap X A.subtype continuous_subtype_val).hom.app
+  let φ := ((latticeCoefficientSheafMap X A.subtype continuous_subtypeVal).hom.app
     (op V)).hom
   have hφ : Function.Injective φ := by
     intro f g h
@@ -177,7 +177,7 @@ theorem sectionMatrixLatticeImage_eq_of_pointwise_coset (T : (Over U)ᵒᵖ)
       rw [map_mul, map_inv, hconst]
       exact QuotientGroup.leftRel_apply.mp (Quotient.exact (hgh x)))
   have heq : g = hc * Matrix.GeneralLinearGroup.map
-      (((latticeCoefficientSheafMap X A.subtype continuous_subtype_val).hom.app
+      (((latticeCoefficientSheafMap X A.subtype continuous_subtypeVal).hom.app
         (op T.unop.left)).hom) k := by
     rw [hk, ← mul_assoc, mul_inv_cancel, one_mul]
   rw [heq, sectionMatrixLatticeImage_integral_mul]

@@ -39,20 +39,20 @@ theorem tensor_homology_map_bijective {k : Type u} [Field k]
     (hA : ∃ m : ℤ, ∀ p : ℤ, p < m → IsZero (A.X p))
     (hB : ∃ m : ℤ, ∀ q : ℤ, q < m → IsZero (B.X q)) (n : ℤ)
     (f : (⨁ s : {pq : ℤ × ℤ // pq.1 + pq.2 = n},
-      (A.homology s.1.1) ⊗[k] (B.homology s.1.2)) →ₗ[k]
+      (A.homology s.val.1) ⊗[k] (B.homology s.val.2)) →ₗ[k]
       (mapBifunctor A B (curriedTensor (ModuleCat.{u} k))
         (ComplexShape.up ℤ)).homology n)
     (hf : ∀ (s : {pq : ℤ × ℤ // pq.1 + pq.2 = n})
-        (a : A.cycles s.1.1) (b : B.cycles s.1.2)
+        (a : A.cycles s.val.1) (b : B.cycles s.val.2)
         (z : (mapBifunctor A B (curriedTensor (ModuleCat.{u} k))
           (ComplexShape.up ℤ)).cycles n),
         (mapBifunctor A B (curriedTensor (ModuleCat.{u} k))
           (ComplexShape.up ℤ)).iCycles n z =
           ιMapBifunctor A B (curriedTensor (ModuleCat.{u} k)) (ComplexShape.up ℤ)
-            s.1.1 s.1.2 n s.2
-            ((A.iCycles s.1.1 a) ⊗ₜ[k] (B.iCycles s.1.2 b)) →
+            s.val.1 s.val.2 n s.property
+            ((A.iCycles s.val.1 a) ⊗ₜ[k] (B.iCycles s.val.2 b)) →
         f (DirectSum.lof k _ _ s
-          ((A.homologyπ s.1.1 a) ⊗ₜ[k] (B.homologyπ s.1.2 b))) =
+          ((A.homologyπ s.val.1 a) ⊗ₜ[k] (B.homologyπ s.val.2 b))) =
           (mapBifunctor A B (curriedTensor (ModuleCat.{u} k))
             (ComplexShape.up ℤ)).homologyπ n z) :
     Function.Bijective f := by
@@ -66,14 +66,14 @@ theorem tensor_homology_map_bijective {k : Type u} [Field k]
     intro a
     apply LinearMap.ext
     intro b
-    obtain ⟨a, rfl⟩ := (ModuleCat.epi_iff_surjective (A.homologyπ s.1.1)).mp
+    obtain ⟨a, rfl⟩ := (ModuleCat.epi_iff_surjective (A.homologyπ s.val.1)).mp
       inferInstance a
-    obtain ⟨b, rfl⟩ := (ModuleCat.epi_iff_surjective (B.homologyπ s.1.2)).mp
+    obtain ⟨b, rfl⟩ := (ModuleCat.epi_iff_surjective (B.homologyπ s.val.2)).mp
       inferInstance b
-    obtain ⟨c, hc⟩ := tensor_homology_pairing A B s.1.1 s.1.2 n s.2
+    obtain ⟨c, hc⟩ := tensor_homology_pairing A B s.val.1 s.val.2 n s.property
     obtain ⟨z, hz, _⟩ := hc a b
     change r (f (DirectSum.lof k _ _ s
-      ((A.homologyπ s.1.1 a) ⊗ₜ[k] (B.homologyπ s.1.2 b)))) = _
+      ((A.homologyπ s.val.1 a) ⊗ₜ[k] (B.homologyπ s.val.2 b)))) = _
     rw [hf s a b z hz, hr s a b z hz]
     rfl
   refine ⟨Function.LeftInverse.injective (fun x ↦ congrArg (fun g ↦ g x) hrf), ?_⟩
@@ -83,6 +83,6 @@ theorem tensor_homology_map_bijective {k : Type u} [Field k]
   apply Submodule.span_le.mpr
   rintro x ⟨s, a, b, z, hz, rfl⟩
   exact ⟨DirectSum.lof k _ _ s
-    ((A.homologyπ s.1.1 a) ⊗ₜ[k] (B.homologyπ s.1.2 b)), hf s a b z hz⟩
+    ((A.homologyπ s.val.1 a) ⊗ₜ[k] (B.homologyπ s.val.2 b)), hf s a b z hz⟩
 
 end HomologicalComplex

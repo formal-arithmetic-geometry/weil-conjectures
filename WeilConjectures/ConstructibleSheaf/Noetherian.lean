@@ -325,15 +325,15 @@ theorem Scheme.IsConstructibleSheaf.of_mono {T : Scheme.{u}} [IsNoetherian T]
   classical
   -- `G` is a quotient of a sum of constructible sheaves `v_! Λ`
   let H : Etale.SectionIndex G → Sheaf T.smallEtaleTopology (ModuleCat.{u + 1} Λ) :=
-    fun i ↦ Etale.lowerShriekUnit (Λ := Λ) i.1.1.hom i.1.1.prop
+    fun i ↦ Etale.lowerShriekUnit (Λ := Λ) i.1.val.hom i.1.val.prop
   have hH (i : Etale.SectionIndex G) : IsConstructibleSheaf (H i) :=
-    have : IsAffine ((𝟭 Scheme).obj i.1.1.left) := i.1.2
-    have : Etale i.1.1.hom := i.1.1.prop
-    isConstructibleSheaf_lowerShriekUnit_of_isAffine_source (X := T) i.1.1.hom
+    have : IsAffine ((𝟭 Scheme).obj i.1.val.left) := i.1.property
+    have : Etale i.1.val.hom := i.1.val.prop
+    isConstructibleSheaf_lowerShriekUnit_of_isAffine_source (X := T) i.1.val.hom
   have := Etale.epi_sigmaDesc_sectionHom G
-  let φ := fun i : Etale.SectionIndex G ↦ Etale.sectionHom G i.1.1.hom i.1.1.prop i.2
+  let φ := fun i : Etale.SectionIndex G ↦ Etale.sectionHom G i.1.val.hom i.1.val.prop i.2
   let d (S : Finset (Etale.SectionIndex G)) := finsetSigmaDesc H φ S
-  have hSig (S : Finset (Etale.SectionIndex G)) : IsConstructibleSheaf (∐ fun i : S ↦ H i.1) :=
+  have hSig (S : Finset (Etale.SectionIndex G)) : IsConstructibleSheaf (∐ fun i : S ↦ H i.val) :=
     isConstructibleSheaf_finsetSigma H S
   have hQ (S : Finset (Etale.SectionIndex G)) :
       IsConstructibleSheaf (Limits.cokernel (d S ≫ ι)) :=
@@ -439,13 +439,13 @@ theorem Scheme.isConstructibleSheaf_iff_isConstructible_card {X : Scheme.{u}} [I
   classical
   -- `F` is a quotient of a sum of constructible sheaves `v_! Λ`
   let G : Etale.SectionIndex F → Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ) :=
-    fun i ↦ Etale.lowerShriekUnit (Λ := Λ) i.1.1.hom i.1.1.prop
+    fun i ↦ Etale.lowerShriekUnit (Λ := Λ) i.1.val.hom i.1.val.prop
   have hG (i : Etale.SectionIndex F) : IsConstructibleSheaf (G i) :=
-    have : IsAffine ((𝟭 Scheme).obj i.1.1.left) := i.1.2
-    have : Etale i.1.1.hom := i.1.1.prop
-    isConstructibleSheaf_lowerShriekUnit_of_isAffine_source (X := X) i.1.1.hom
+    have : IsAffine ((𝟭 Scheme).obj i.1.val.left) := i.1.property
+    have : Etale i.1.val.hom := i.1.val.prop
+    isConstructibleSheaf_lowerShriekUnit_of_isAffine_source (X := X) i.1.val.hom
   have := Etale.epi_sigmaDesc_sectionHom F
-  let φ := fun i : Etale.SectionIndex F ↦ Etale.sectionHom F i.1.1.hom i.1.1.prop i.2
+  let φ := fun i : Etale.SectionIndex F ↦ Etale.sectionHom F i.1.val.hom i.1.val.prop i.2
   let d (S : Finset (Etale.SectionIndex F)) := finsetSigmaDesc G φ S
   -- the images of the finite subsums are constructible
   have hI (S : Finset (Etale.SectionIndex F)) : IsConstructibleSheaf (Abelian.coimage (d S)) := by

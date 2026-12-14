@@ -46,7 +46,7 @@ noncomputable def strictHenselizationAffineInclusion
     {S : Scheme.{u}} {Ω : Type u} [Field Ω] [IsAlgClosed Ω]
     (s : Spec (.of Ω) ⟶ S) :
     strictHenselizationNeighbourhoods s ⥤ ObjectProperty.FullSubcategory
-      (fun n : (pointSmallEtale s).fiber.Elements => IsAffine n.1.left) :=
+      (fun n : (pointSmallEtale s).fiber.Elements => IsAffine n.obj.left) :=
   ObjectProperty.lift _
     (Functor.Elements.precomp (AffineEtale.Spec S) (pointSmallEtale s).fiber)
     (fun _ => inferInstanceAs (IsAffine (Spec _)))
@@ -137,7 +137,7 @@ theorem strictHenselization_properties
     (s : Spec (.of Ω) ⟶ S) :
     Functor.Initial ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse ⋙
       strictHenselizationAffineInclusion s ⋙ ObjectProperty.ι
-        (fun n : (pointSmallEtale s).fiber.Elements => IsAffine n.1.left)) ∧
+        (fun n : (pointSmallEtale s).fiber.Elements => IsAffine n.obj.left)) ∧
       IsCofiltered (SmallModel.{u} (strictHenselizationNeighbourhoods s)) ∧
       Nonempty (IsLimit (strictHenselizationCone s)) := by
   classical
@@ -145,7 +145,7 @@ theorem strictHenselization_properties
   have := (affinePointedNeighbourhoods_initial_and_final_op s).1
   let F := (equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse ⋙
     strictHenselizationAffineInclusion s ⋙ ObjectProperty.ι
-      (fun n : (pointSmallEtale s).fiber.Elements => IsAffine n.1.left)
+      (fun n : (pointSmallEtale s).fiber.Elements => IsAffine n.obj.left)
   have : F.Initial := by dsimp [F]; infer_instance
   refine ⟨this, ?_, ?_⟩
   · apply IsCofiltered.of_exists_of_isCofiltered_of_fullyFaithful F

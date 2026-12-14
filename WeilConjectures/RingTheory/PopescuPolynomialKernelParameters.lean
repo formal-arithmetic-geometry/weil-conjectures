@@ -86,7 +86,7 @@ private theorem exists_local_parameter_numerators
     ext x
     constructor
     · rintro ⟨i, rfl⟩
-      exact ((s.equivFinOfCardEq hsd).symm i).2
+      exact ((s.equivFinOfCardEq hsd).symm i).property
     · intro hx
       exact ⟨(s.equivFinOfCardEq hsd) ⟨x, hx⟩, by simp [g]⟩
   choose f t hft using fun i ↦ IsLocalization.exists_mk'_eq p.primeCompl (g i)

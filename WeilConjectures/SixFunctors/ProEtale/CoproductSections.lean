@@ -53,7 +53,7 @@ lemma Scheme.isEmpty_of_isColimit_cofan [Finite ι] (hf : IsColimit (Cofan.mk W 
     IsEmpty Z := by
   have hpb := FinitaryExtensive.isPullback_initial_to hf ⟨i⟩ ⟨j⟩ (by simpa using hij)
   have : IsEmpty (⊥_ Scheme.{u}) := isInitial_iff_isEmpty.mp ⟨initialIsInitial⟩
-  exact (hpb.lift a b h).base.hom.1.isEmpty
+  exact (hpb.lift a b h).base.hom.toFun.isEmpty
 
 variable {A : Type u'} [Category.{w} A]
 

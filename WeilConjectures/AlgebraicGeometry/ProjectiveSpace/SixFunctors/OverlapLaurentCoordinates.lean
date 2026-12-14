@@ -44,10 +44,10 @@ private def overlapExponent (m : ℤ) : laurentExponents (Set.univ : Set I.{u}) 
 
 private def overlapExponentEquiv : ℤ ≃ laurentExponents (Set.univ : Set I.{u}) 0 where
   toFun := overlapExponent
-  invFun e := e.1 ⟨0⟩
+  invFun e := e.val ⟨0⟩
   left_inv m := by simp [overlapExponent]
   right_inv e := by
-    have hs := e.2.1
+    have hs := e.property.1
     rw [sum_eq_add_of_ne (i := (⟨0⟩ : I.{u})) (j := ⟨1⟩) (by decide)] at hs
     apply Subtype.ext
     funext l

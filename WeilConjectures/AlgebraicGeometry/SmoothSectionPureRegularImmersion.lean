@@ -56,7 +56,8 @@ theorem regularImmersion_smoothSection_connected {V S : Scheme.{u}}
     by_cases hv : v ∈ Set.range s
     · obtain ⟨t, rfl⟩ := hv
       obtain ⟨q, ht⟩ := SmoothSectionCentredCoordinates.exists_affineChart d g s hs t
-      refine ⟨q.U, q.sectionInto ht, List.ofFn q.x, List.length_ofFn, q.regular.1, ?_⟩
+      refine ⟨q.U, q.sectionInto ht, List.ofFn q.x, List.length_ofFn, q.regular.toIsWeaklyRegular,
+          ?_⟩
       have hspan : Ideal.ofList (List.ofFn q.x) = Ideal.span (Set.range q.x) := by
         have hset : {r | r ∈ List.ofFn q.x} = Set.range q.x := by
           ext r

@@ -67,10 +67,10 @@ bounded constructible `𝒪_E`-complex `C` on the geometric generic fibre of `M`
 theorem isSplitMono_pullbackExchange_coordinateSliceTraitHom_padicIntegers
     (D : GenericSliceTrait k') (E : PadicAlgCl.FiniteIntermediateField ℓ)
     {C : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology M.generic) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) M.generic))}
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) M.generic))}
     (hC : boundedConstructible _ C) :
     IsSplitMono (((coordinateSliceTraitHom hM b hb D).pullbackExchange
-      (Profinite.padicIntegersRingObj ℓ E.1)).app C) := by
+      (Profinite.padicIntegersRingObj ℓ E.val)).app C) := by
   -- finiteness properties of the geometric generic fibres
   have := hM.locallyOfFiniteType
   have := hM.quasiCompact
@@ -111,15 +111,15 @@ theorem isSplitMono_pullbackExchange_coordinateSliceTraitHom_padicIntegers
     hC.1.1.choose
     (fun m ↦ plusEtaleOrigin_extendScalars_integersModPow_of_boundedConstructible E (m + 1) hC)
   have h𝒪 := Hom.isSplitMono_map_exchangeRight_app_toCartesian_of_isSplitMono_unit
-    (Profinite.padicIntegersRingObj ℓ E.1) (coordinateSliceTraitHom hM b hb D) C
+    (Profinite.padicIntegersRingObj ℓ E.val) (coordinateSliceTraitHom hM b hb D) C
     (by exact_mod_proofs hunit)
   have h₂ := Hom.isSplitMono_pullbackExchange_app_of_isSplitMono_map_exchangeRight_app
-    (Profinite.padicIntegersRingObj ℓ E.1) (coordinateSliceTraitHom hM b hb D).toCartesian C
+    (Profinite.padicIntegersRingObj ℓ E.val) (coordinateSliceTraitHom hM b hb D).toCartesian C
     (by exact_mod_proofs h𝒪)
   have := Hom.isIso_pullbackExchange_fromCartesian_of_weaklyEtale
-    (coordinateSliceTraitHom hM b hb D) (Profinite.padicIntegersRingObj ℓ E.1)
+    (coordinateSliceTraitHom hM b hb D) (Profinite.padicIntegersRingObj ℓ E.val)
   have h := Hom.isSplitMono_pullbackExchange_app_of_cartesian (coordinateSliceTraitHom hM b hb D)
-    (Profinite.padicIntegersRingObj ℓ E.1) C (NatIso.isIso_app_of_isIso _ C)
+    (Profinite.padicIntegersRingObj ℓ E.val) C (NatIso.isIso_app_of_isIso _ C)
     (by exact_mod_proofs h₂)
   exact_mod_proofs h
 
@@ -131,19 +131,20 @@ slice `M''` of `M` along `b` (over `Spec K⟦t⟧`, `K = k'(x)^alg`) is a split 
 theorem isSplitMono_pullbackExchange_baseChangeHom_traitSlice_padicIntegers
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
     {A₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))}
-    (hA₀ : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) M.generic)
-      (L((M.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj A₀)) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))}
+    (hA₀ : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val)
+        M.generic)
+      (L((M.ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧).obj A₀)) :
     IsSplitMono (((baseChangeHom hM b hb (traitSlice (traitSliceCoord k'))
       (traitSlice_over (traitSliceCoord k'))).pullbackExchange
-        (Profinite.padicIntegersRingObj ℓ E.1)).app A₀) := by
+        (Profinite.padicIntegersRingObj ℓ E.val)).app A₀) := by
   obtain ⟨D⟩ := nonempty_genericSliceTrait k'
   have h₁ := isIso_pullbackExchange_coordinateSliceTraitChangeHom_padicIntegers hM b hb D E
     (boundedConstructible_leftDerivedUpperStar_obj_of_scheme _
       (coordinateSliceTraitGeneric hM b hb D) _ hA₀)
   have h₂ := isSplitMono_pullbackExchange_coordinateSliceTraitHom_padicIntegers hM b hb D E hA₀
   have h := isSplitMono_pullbackExchange_baseChangeHom_traitSlice_of_coordinateSliceTrait hM b hb
-    D (Profinite.padicIntegersRingObj ℓ E.1) A₀ (by exact_mod_proofs h₁) (by exact_mod_proofs h₂)
+    D (Profinite.padicIntegersRingObj ℓ E.val) A₀ (by exact_mod_proofs h₁) (by exact_mod_proofs h₂)
   exact_mod_proofs h
 
 end AlgebraicGeometry.ProEtale.CondensedRing.NearbyCyclesModel

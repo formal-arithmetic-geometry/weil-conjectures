@@ -526,7 +526,7 @@ private theorem finite_components (T : Scheme.{u}) [IsAffine T]
   let g (a : A) : C((U a).toScheme, E.left) :=
     ⟨fun t ↦ eh.symm ⟨(ConnectedComponents.mk t.val, a), t.property⟩,
       eh.symm.continuous.comp
-        ((ConnectedComponents.continuous_coe.comp continuous_subtype_val).prodMk
+        ((ConnectedComponents.continuous_coe.comp continuous_subtypeVal).prodMk
           continuous_const |>.subtype_mk _)⟩
   have hg (a : A) (w : (U a).toScheme) : E.hom (g a w) =
       ConnectedComponents.mk ((U a).ι w) := by
@@ -538,7 +538,7 @@ private theorem finite_components (T : Scheme.{u}) [IsAffine T]
     (hmap (Over.mk (U a).ι) E (g a) (hg a)).choose_spec.1 w
   let r : C((F.obj E).left, FintypeCat.toProfinite.obj A) :=
     ⟨fun x ↦ (eh (p E x)).val.2,
-      continuous_snd.comp (continuous_subtype_val.comp (eh.continuous.comp (p E).continuous))⟩
+      continuous_snd.comp (continuous_subtypeVal.comp (eh.continuous.comp (p E).continuous))⟩
   have hkr (a : A) (w : (U a).toScheme) : r ((k a).left w) = a := by
     change (eh (p E ((k a).left w))).val.2 = a
     erw [hk]

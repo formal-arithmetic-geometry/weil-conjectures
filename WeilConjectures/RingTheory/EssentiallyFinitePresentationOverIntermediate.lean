@@ -72,7 +72,7 @@ private theorem finiteCompatibilityQuotient_isLocalization
   let : Algebra S T := ψ.toAlgebra
   let : Algebra R T := (ψ.comp (algebraMap R S)).toAlgebra
   have : IsScalarTower R S T := IsScalarTower.of_algebraMap_eq' rfl
-  let fA : P →ₐ[R] T := ⟨f, fun r ↦ RingHom.congr_fun hf r⟩
+  let fA : P →ₐ[R] T := { toRingHom := f, commutes' := fun r ↦ RingHom.congr_fun hf r }
   let c : TensorProduct R S P →ₐ[S] T := AlgHom.liftEquiv R S P T fA
   let x : s → T := fun i ↦ IsLocalization.mk' T 1 (d i)
   have hcP (z : P) : c (Algebra.TensorProduct.includeRight z) = f z := by
@@ -218,7 +218,7 @@ private theorem finiteCompatibilityQuotient_isLocalization
   refine ⟨V, g, RingHom.ext hgS, ?_⟩
   let : Algebra Q T := g.toAlgebra
   have eqv : L ≃ₐ[Q] T :=
-    { equiv with commutes' := fun z ↦ IsLocalization.lift_eq hgU z }
+    .ofCommutes equiv fun z ↦ IsLocalization.lift_eq hgU z
   exact IsLocalization.isLocalization_of_algEquiv V eqv
 
 

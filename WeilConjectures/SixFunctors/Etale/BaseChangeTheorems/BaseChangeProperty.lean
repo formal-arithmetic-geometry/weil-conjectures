@@ -244,7 +244,7 @@ theorem Etale.HasInjectiveAcyclicity.hasTorsionBaseChange_of_isIso_baseChangeMap
     (hf : Etale.HasInjectiveAcyclicity Λ f) : Etale.HasTorsionBaseChange Λ f := by
   intro Y' X' g f' g' sq K _
   have : IsIso (Etale.baseChangeMap (ModuleCat.{u + 1} Λ) sq.toCommSq) := hex sq
-  obtain ⟨n, hn⟩ := K.2
+  obtain ⟨n, hn⟩ := K.property
   have : K.IsGE n := (K.isGE_ι_obj_iff n).1 hn
   obtain ⟨L, _, ⟨e⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso K n
   let M := (InjectiveObject.ι _).mapCochainComplexPlus.obj L
@@ -255,7 +255,7 @@ theorem Etale.HasInjectiveAcyclicity.hasTorsionBaseChange_of_isIso_baseChangeMap
     exact this
   have hM : ∀ m, (f')_*[ModuleCat.{u + 1} Λ].rightAcyclic
       ((((g')^*[ModuleCat.{u + 1} Λ]).mapCochainComplexPlus.obj M).obj.X m) := fun m ↦
-    have : Injective (M.obj.X m) := (L.obj.X m).2
+    have : Injective (M.obj.X m) := (L.obj.X m).property
     have : IsTorsionModuleSheaf (M.obj.X m) := .of_isTorsion hΛ _
     hf.rightAcyclic Λ sq (M.obj.X m)
   have h₁ : IsIso ((f')_*[ModuleCat.{u + 1} Λ].rightDerivedFunctorPlusUnith.app

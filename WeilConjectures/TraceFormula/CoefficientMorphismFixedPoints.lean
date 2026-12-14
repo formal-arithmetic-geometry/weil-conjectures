@@ -80,8 +80,8 @@ variable {Φ : X ⟶ X} {ΦU : U ⟶ U} {ΦZ : Z ⟶ Z} {j : U ⟶ X} {i : Z ⟶
 noncomputable def fixedRationalPointsSumMap (hj : ΦU ≫ j = j ≫ Φ) (hi : ΦZ ≫ i = i ≫ Φ) :
     {y : RationalPoint U // y ≫ ΦU = y} ⊕ {z : RationalPoint Z // z ≫ ΦZ = z} →
       {x : RationalPoint X // x ≫ Φ = x}
-  | .inl y => ⟨y.1 ≫ j, (RationalPoint.comp_eq_self_iff j hj y.1).2 y.2⟩
-  | .inr z => ⟨z.1 ≫ i, (RationalPoint.comp_eq_self_iff i hi z.1).2 z.2⟩
+  | .inl y => ⟨y.val ≫ j, (RationalPoint.comp_eq_self_iff j hj y.val).2 y.property⟩
+  | .inr z => ⟨z.val ≫ i, (RationalPoint.comp_eq_self_iff i hi z.val).2 z.property⟩
 
 /-- **The fixed rational points along an open–closed decomposition**: for an open immersion
 `j : U ⟶ X` with closed complement `i : Z ⟶ X`, both stable under `Φ`, the rational points of `X`
@@ -97,12 +97,12 @@ noncomputable def fixedRationalPointsSumEquiv
     refine ⟨?_, ?_⟩
     · rintro (y | z) (y' | z') h <;> simp only [fixedRationalPointsSumMap, Subtype.mk.injEq] at h
       · exact congrArg Sum.inl (Subtype.ext (RationalPoint.comp_injective j h))
-      · refine (Set.disjoint_left.1 hcompl.disjoint ⟨y.1.left.base p, rfl⟩ ?_).elim
-        refine ⟨z'.1.left.base p, ?_⟩
+      · refine (Set.disjoint_left.1 hcompl.disjoint ⟨y.val.left.base p, rfl⟩ ?_).elim
+        refine ⟨z'.val.left.base p, ?_⟩
         rw [← Scheme.Hom.comp_apply, ← Over.comp_left, ← h]
         rfl
-      · refine (Set.disjoint_left.1 hcompl.disjoint ⟨y'.1.left.base p, rfl⟩ ?_).elim
-        refine ⟨z.1.left.base p, ?_⟩
+      · refine (Set.disjoint_left.1 hcompl.disjoint ⟨y'.val.left.base p, rfl⟩ ?_).elim
+        refine ⟨z.val.left.base p, ?_⟩
         rw [← Scheme.Hom.comp_apply, ← Over.comp_left, h]
         rfl
       · exact congrArg Sum.inr (Subtype.ext (RationalPoint.comp_injective i h))
@@ -124,7 +124,7 @@ lemma fixedRationalPointsSumEquiv_inl
     (hcompl : IsCompl (Set.range j.left.base) (Set.range i.left.base))
     (hj : ΦU ≫ j = j ≫ Φ) (hi : ΦZ ≫ i = i ≫ Φ) (y : {y : RationalPoint U // y ≫ ΦU = y}) :
     fixedRationalPointsSumEquiv hcompl hj hi (.inl y) =
-      ⟨y.1 ≫ j, (RationalPoint.comp_eq_self_iff j hj y.1).2 y.2⟩ :=
+      ⟨y.val ≫ j, (RationalPoint.comp_eq_self_iff j hj y.val).2 y.property⟩ :=
   rfl
 
 /-- The fixed point of `X` attached to a fixed point `z` of `Z` is `z ≫ i`. -/
@@ -133,7 +133,7 @@ lemma fixedRationalPointsSumEquiv_inr
     (hcompl : IsCompl (Set.range j.left.base) (Set.range i.left.base))
     (hj : ΦU ≫ j = j ≫ Φ) (hi : ΦZ ≫ i = i ≫ Φ) (z : {z : RationalPoint Z // z ≫ ΦZ = z}) :
     fixedRationalPointsSumEquiv hcompl hj hi (.inr z) =
-      ⟨z.1 ≫ i, (RationalPoint.comp_eq_self_iff i hi z.1).2 z.2⟩ :=
+      ⟨z.val ≫ i, (RationalPoint.comp_eq_self_iff i hi z.val).2 z.property⟩ :=
   rfl
 
 end ProEtale.CondensedRing

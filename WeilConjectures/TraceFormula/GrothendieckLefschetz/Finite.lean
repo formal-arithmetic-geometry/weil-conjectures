@@ -300,12 +300,12 @@ def geometricFixedPointEquiv (m : ℕ) : geometricFixedPoint f m ≃ frobeniusFi
 
 @[simp]
 lemma coe_geometricFixedPointEquiv_apply (m : ℕ) (x : geometricFixedPoint f m) :
-    (geometricFixedPointEquiv f m x).1 = x.1 :=
+    (geometricFixedPointEquiv f m x).val = x.val :=
   rfl
 
 @[simp]
 lemma coe_geometricFixedPointEquiv_symm_apply (m : ℕ) (x : frobeniusFixedPoint f m) :
-    ((geometricFixedPointEquiv f m).symm x).1 = x.1 :=
+    ((geometricFixedPointEquiv f m).symm x).val = x.val :=
   rfl
 
 /-- The points of `X₀(𝔽_{q^m})`, `m ≥ 1`, are finite. -/
@@ -325,24 +325,25 @@ theorem finite_geometricFixedPoint [LocallyOfFiniteType f] [QuasiCompact f] [IsS
         FiniteField.card_eq_ringChar_pow_frobeniusExponent, ← pow_mul]
     · rw [specGeometricFrobenius_pow_inv_eq_iterateFrobenius hp hK,
         iterateFrobenius_Spec hp _ ringChar_cast_algebraicClosure]
-  have hmem (x : geometricFixedPoint f m) : (x.1 ≫ f.geometricFiberProj) ≫ f =
+  have hmem (x : geometricFixedPoint f m) : (x.val ≫ f.geometricFiberProj) ≫ f =
       (Scheme.specAlgebraicClosure k).hom ∧
-        (x.1 ≫ f.geometricFiberProj) ≫ 𝟙 X₀ ≫ f.absoluteFrobenius m =
-          x.1 ≫ f.geometricFiberProj := by
-    have hx : (specGeometricFrobenius k ^ m).asIso.hom ≫ x.1 =
-        x.1 ≫ (f.geometricGaloisFrobenius ^ m).asIso.hom := by
+        (x.val ≫ f.geometricFiberProj) ≫ 𝟙 X₀ ≫ f.absoluteFrobenius m =
+          x.val ≫ f.geometricFiberProj := by
+    have hx : (specGeometricFrobenius k ^ m).asIso.hom ≫ x.val =
+        x.val ≫ (f.geometricGaloisFrobenius ^ m).asIso.hom := by
       rw [← endIterate_hom_eq_pow_hom, ← endIterate_hom_eq_pow_hom]
-      exact x.2.2
+      exact x.property.2
     refine ⟨?_, ?_⟩
     · rw [Category.assoc, Hom.geometricFiber_condition]
-      exact (reassoc_of% x.2.1) _
-    · rw [Category.id_comp, f.isFrobenius_absoluteFrobenius m (x.1 ≫ f.geometricFiberProj) ρ hρ,
+      exact (reassoc_of% x.property.1) _
+    · rw [Category.id_comp, f.isFrobenius_absoluteFrobenius m (x.val ≫ f.geometricFiberProj) ρ hρ,
         hσ, Iso.inv_comp_eq,
         reassoc_of% hx, Hom.geometricGaloisFrobenius_pow_hom_comp_geometricFiberProj]
   exact Finite.of_injective (fun x ↦ (⟨_, hmem x⟩ : {y : Spec (.of (AlgebraicClosure k)) ⟶ X₀ //
     y ≫ f = (Scheme.specAlgebraicClosure k).hom ∧ y ≫ 𝟙 X₀ ≫ f.absoluteFrobenius m = y}))
     fun x y h ↦
-    Subtype.ext (Hom.geometricFiber_hom_ext f (congrArg Subtype.val h) (x.2.1.trans y.2.1.symm))
+    Subtype.ext (Hom.geometricFiber_hom_ext f (congrArg Subtype.val h) (x.property.1.trans
+        y.property.1.symm))
 
 /-- The `m`-th iterate of the scheme Frobenius `Φ_X` is the absolute `q ^ m`-power Frobenius
 followed by the `m`-th iterate of the geometric Galois Frobenius `g_X`. -/
@@ -402,32 +403,33 @@ noncomputable def FrobeniusCorrespondence.restrict (φ : Y₀ ⟶ X₀)
 `φ : Y₀ ⟶ X₀` over `k`. -/
 noncomputable def frobeniusFixedPointMap (φ : Y₀ ⟶ X₀) {m : ℕ} (y : frobeniusFixedPoint (φ ≫ f) m) :
     frobeniusFixedPoint f m :=
-  ⟨y.1 ≫ Hom.geometricFiberMap φ rfl, by simpa using y.2.1, by
+  ⟨y.val ≫ Hom.geometricFiberMap φ rfl, by simpa using y.property.1, by
     rw [Category.assoc, ← (CommSq.iterateHom
-      ⟨(Hom.geometricFiberMap_comp_geometricFiberFrobenius φ rfl).symm⟩ m).w, reassoc_of% y.2.2]⟩
+      ⟨(Hom.geometricFiberMap_comp_geometricFiberFrobenius φ rfl).symm⟩ m).w, reassoc_of%
+          y.property.2]⟩
 
 @[simp]
 lemma coe_frobeniusFixedPointMap (φ : Y₀ ⟶ X₀) {m : ℕ} (y : frobeniusFixedPoint (φ ≫ f) m) :
-    (frobeniusFixedPointMap f φ y).1 = y.1 ≫ Hom.geometricFiberMap φ rfl :=
+    (frobeniusFixedPointMap f φ y).val = y.val ≫ Hom.geometricFiberMap φ rfl :=
   rfl
 
 /-- A `k̄`-point `x̄` of `X` whose image in `X₀` factors through a monomorphism `φ : Y₀ ⟶ X₀`
 over `k` comes from a `k̄`-point of `Y`, fixed by `Φ_Y^m` if `x̄` is fixed by `Φ_X^m`. -/
 lemma exists_frobeniusFixedPointMap_eq (φ : Y₀ ⟶ X₀) [Mono φ] {m : ℕ}
     (x : frobeniusFixedPoint f m) (w : Spec (.of (AlgebraicClosure k)) ⟶ Y₀)
-    (hw : w ≫ φ = x.1 ≫ f.geometricFiberProj) :
+    (hw : w ≫ φ = x.val ≫ f.geometricFiberProj) :
     ∃ y : frobeniusFixedPoint (φ ≫ f) m, frobeniusFixedPointMap f φ y = x := by
   have H := Hom.isPullback_geometricFiberMap φ (rfl : φ ≫ f = φ ≫ f)
   have : Mono (Hom.geometricFiberMap φ (rfl : φ ≫ f = φ ≫ f)) := H.mono_fst_of_mono
-  let y := H.lift x.1 w hw.symm
-  have hy : y ≫ Hom.geometricFiberMap φ rfl = x.1 := H.lift_fst _ _ _
+  let y := H.lift x.val w hw.symm
+  have hy : y ≫ Hom.geometricFiberMap φ rfl = x.val := H.lift_fst _ _ _
   refine ⟨⟨y, ?_, ?_⟩, Subtype.ext hy⟩
   · rw [← Hom.geometricFiberMap_comp_geometricFiberToAlgebraicClosure φ rfl, reassoc_of% hy]
-    exact x.2.1
+    exact x.property.1
   · rw [← cancel_mono (Hom.geometricFiberMap φ rfl), Category.assoc,
       (CommSq.iterateHom
         ⟨(Hom.geometricFiberMap_comp_geometricFiberFrobenius φ rfl).symm⟩ m).w, reassoc_of% hy, hy]
-    exact x.2.2
+    exact x.property.2
 
 /-- For an open immersion `j : U₀ ⟶ X₀` and a closed immersion `i : Z₀ ⟶ X₀` with complementary
 images, the points of `X` fixed by `Φ_X^m` are those of `U` fixed by `Φ_U^m` and those of `Z`
@@ -460,12 +462,12 @@ lemma bijective_sumElim_frobeniusFixedPointMap {U₀ Z₀ : Scheme.{u}} (j : U�
     · exact (hdisj _ _ (congrArg Subtype.val h)).elim
     · exact (hdisj _ _ (congrArg Subtype.val h).symm).elim
     · exact congrArg Sum.inr (Subtype.ext ((cancel_mono _).1 (congrArg Subtype.val h)))
-  · have hx : (x.1 ≫ f.geometricFiberProj).base pt ∈ Set.range j.base ∪ Set.range i.base := by
+  · have hx : (x.val ≫ f.geometricFiberProj).base pt ∈ Set.range j.base ∪ Set.range i.base := by
       have h : Set.range j.base ∪ Set.range i.base = Set.univ := hji.sup_eq_top
       rw [h]
       trivial
-    have hrange (t : Set X₀) (ht : (x.1 ≫ f.geometricFiberProj).base pt ∈ t) :
-        Set.range (x.1 ≫ f.geometricFiberProj).base ⊆ t := by
+    have hrange (t : Set X₀) (ht : (x.val ≫ f.geometricFiberProj).base pt ∈ t) :
+        Set.range (x.val ≫ f.geometricFiberProj).base ⊆ t := by
       rintro _ ⟨a, rfl⟩
       rwa [hpt a pt]
     rcases hx with hx | hx
@@ -484,25 +486,26 @@ the trace of the stalk of `ψ` at its image in `X`. -/
 lemma trace_frobeniusStalkMap_restrict (φ : Y₀ ⟶ X₀)
     {K : DerivedCategoryFiniteTor (ModuleCat.{u + 1} Λ) f.geometricFiber}
     (ψ : FrobeniusCorrespondence Λ f K) {m : ℕ} (y : frobeniusFixedPoint (φ ≫ f) m)
-    [HasRightDual ((geometricStalk Λ y.1).obj ((DerivedCategoryFiniteTor.ι _ _).obj
+    [HasRightDual ((geometricStalk Λ y.val).obj ((DerivedCategoryFiniteTor.ι _ _).obj
       ((DerivedCategoryFiniteTor.leftDerivedUpperStar _ (Hom.geometricFiberMap φ rfl)).obj K)))]
-    [HasRightDual ((geometricStalk Λ (frobeniusFixedPointMap f φ y).1).obj
+    [HasRightDual ((geometricStalk Λ (frobeniusFixedPointMap f φ y).val).obj
       ((DerivedCategoryFiniteTor.ι _ _).obj K))] :
-    trace (X := (geometricStalk Λ y.1).obj ((DerivedCategoryFiniteTor.ι _ _).obj
+    trace (X := (geometricStalk Λ y.val).obj ((DerivedCategoryFiniteTor.ι _ _).obj
         ((DerivedCategoryFiniteTor.leftDerivedUpperStar _ (Hom.geometricFiberMap φ rfl)).obj K)))
-        (frobeniusStalkMap y.2.2 (weilDatumIterate (ψ.restrict f φ) m)) =
-      trace (X := (geometricStalk Λ (frobeniusFixedPointMap f φ y).1).obj
+        (frobeniusStalkMap y.property.2 (weilDatumIterate (ψ.restrict f φ) m)) =
+      trace (X := (geometricStalk Λ (frobeniusFixedPointMap f φ y).val).obj
         ((DerivedCategoryFiniteTor.ι _ _).obj K))
-        (frobeniusStalkMap (frobeniusFixedPointMap f φ y).2.2 (weilDatumIterate ψ m)) := by
+        (frobeniusStalkMap (frobeniusFixedPointMap f φ y).property.2 (weilDatumIterate ψ m)) := by
   rw [FrobeniusCorrespondence.restrict]
   rw [weilDatumIterate_upperStarRestrict,
-    frobeniusStalkMap_upperStarRestrict _ _ _ y.2.2 (frobeniusFixedPointMap f φ y).2.2]
-  exact trace_conj (X := (geometricStalk Λ y.1).obj ((DerivedCategoryFiniteTor.ι _ _).obj
+    frobeniusStalkMap_upperStarRestrict _ _ _ y.property.2 (frobeniusFixedPointMap f φ
+        y).property.2]
+  exact trace_conj (X := (geometricStalk Λ y.val).obj ((DerivedCategoryFiniteTor.ι _ _).obj
       ((DerivedCategoryFiniteTor.leftDerivedUpperStar _ (Hom.geometricFiberMap φ rfl)).obj K)))
-    (Y := (geometricStalk Λ (frobeniusFixedPointMap f φ y).1).obj
+    (Y := (geometricStalk Λ (frobeniusFixedPointMap f φ y).val).obj
       ((DerivedCategoryFiniteTor.ι _ _).obj K))
     ((rightDerivedGlobalSections (ModuleCat.{u + 1} Λ) _).mapIso
-      ((leftDerivedUpperStarComp _ y.1 (Hom.geometricFiberMap φ rfl)).app _)).symm _
+      ((leftDerivedUpperStarComp _ y.val (Hom.geometricFiberMap φ rfl)).app _)).symm _
 
 end Restriction
 
@@ -558,12 +561,12 @@ def FrobeniusTraceFormulaHolds [LocallyOfFiniteType f] [QuasiCompact f] : Prop :
     [HasRightDual ((compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ)
       f.geometricFiberToAlgebraicClosure).obj ((DerivedCategoryFiniteTor.ι _ _).obj K))]
     [∀ x : frobeniusFixedPoint f m,
-      HasRightDual ((geometricStalk Λ x.1).obj ((DerivedCategoryFiniteTor.ι _ _).obj K))],
+      HasRightDual ((geometricStalk Λ x.val).obj ((DerivedCategoryFiniteTor.ι _ _).obj K))],
     trace (frobeniusCompactOperator Λ f.geometricFiberFrobenius
         f.geometricFiberFrobenius_comp_geometricFiberToAlgebraicClosure ψ m) =
       ∑ᶠ x : frobeniusFixedPoint f m,
-        trace (X := (geometricStalk Λ x.1).obj ((DerivedCategoryFiniteTor.ι _ _).obj K))
-          (frobeniusStalkMap x.2.2 (weilDatumIterate ψ m))
+        trace (X := (geometricStalk Λ x.val).obj ((DerivedCategoryFiniteTor.ι _ _).obj K))
+          (frobeniusStalkMap x.property.2 (weilDatumIterate ψ m))
 
 variable [HasInvertibleExponent Λ (Spec (.of (AlgebraicClosure k)))]
 
@@ -575,8 +578,8 @@ noncomputable def rationalPointFixedPointEquiv (m : ℕ) :
         (ProEtale.iterateHom_comp_of_comp_eq
           f.geometricFiberFrobenius_comp_geometricFiberToAlgebraicClosure m) = x} ≃
       frobeniusFixedPoint f m where
-  toFun x := ⟨x.1.left, rationalPoint_left_comp_hom x.1, congrArg CommaMorphism.left x.2⟩
-  invFun x := ⟨Over.homMk x.1 x.2.1, Over.OverMorphism.ext x.2.2⟩
+  toFun x := ⟨x.val.left, rationalPoint_left_comp_hom x.val, congrArg CommaMorphism.left x.property⟩
+  invFun x := ⟨Over.homMk x.val x.property.1, Over.OverMorphism.ext x.property.2⟩
   left_inv _ := Subtype.ext (Over.OverMorphism.ext rfl)
   right_inv _ := rfl
 
@@ -630,8 +633,8 @@ theorem frobeniusTraceFormulaHolds_of_isAffine [IsAffine X₀] [LocallyOfFiniteT
     exact frobeniusIterate_left Φ m
   have H := (traceFormulaHolds_congr hm').1 (traceFormulaHolds_of_isAffine Λ hΦm)
   let hx' (x : {x : RationalPoint X // x ≫ Φm = x}) :
-      HasRightDual ((geometricStalk Λ x.1.left).obj K.obj) :=
-    hx ⟨x.1.left, rationalPoint_left_comp_hom x.1, congrArg CommaMorphism.left x.2⟩
+      HasRightDual ((geometricStalk Λ x.val.left).obj K.obj) :=
+    hx ⟨x.val.left, rationalPoint_left_comp_hom x.val, congrArg CommaMorphism.left x.property⟩
   refine (@H K.obj K.property (weilDatumIterate ψ m) hΓ hx').trans ?_
   rw [← finsum_comp_equiv (rationalPointFixedPointEquiv f m)]
 
@@ -894,11 +897,11 @@ theorem FrobeniusTraceFormulaHolds.of_isCompl [LocallyOfFiniteType f] [QuasiComp
       (i ≫ f).geometricFiberToAlgebraicClosure).obj ((DerivedCategoryFiniteTor.ι _ _).obj KZ)) :=
     dual (isPerfect_compactlySupportedGlobalSections Λ _ _ KZ.property)
   let (y : frobeniusFixedPoint (j ≫ f) m) :
-      HasRightDual ((geometricStalk Λ y.1).obj ((DerivedCategoryFiniteTor.ι _ _).obj KU)) :=
-    dual (isPerfect_geometricStalk Λ y.1 _ KU.property)
+      HasRightDual ((geometricStalk Λ y.val).obj ((DerivedCategoryFiniteTor.ι _ _).obj KU)) :=
+    dual (isPerfect_geometricStalk Λ y.val _ KU.property)
   let (z : frobeniusFixedPoint (i ≫ f) m) :
-      HasRightDual ((geometricStalk Λ z.1).obj ((DerivedCategoryFiniteTor.ι _ _).obj KZ)) :=
-    dual (isPerfect_geometricStalk Λ z.1 _ KZ.property)
+      HasRightDual ((geometricStalk Λ z.val).obj ((DerivedCategoryFiniteTor.ι _ _).obj KZ)) :=
+    dual (isPerfect_geometricStalk Λ z.val _ KZ.property)
   rw [trace_frobeniusCompactOperator_eq_add f Λ j i hji K ψ hm,
     hU inferInstance KU (ψ.restrict f j) hm, hZ inferInstance KZ (ψ.restrict f i) hm]
   have : Finite (frobeniusFixedPoint f m) :=
@@ -992,7 +995,7 @@ theorem frobeniusTraceFormulaHolds [LocallyOfFiniteType f] [QuasiCompact f] [IsS
   refine frobeniusTraceFormulaHolds_of_card_le Λ _ f le_rfl (s := t.image Subtype.val)
     (fun U hU ↦ ?_) (eq_top_iff.2 fun x _ ↦ ?_)
   · obtain ⟨V, -, rfl⟩ := Finset.mem_image.1 hU
-    exact V.2
+    exact V.property
   · obtain ⟨U, hU, hxU⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
     exact TopologicalSpace.Opens.mem_iSup.2
       ⟨U, TopologicalSpace.Opens.mem_iSup.2 ⟨Finset.mem_image_of_mem _ hU, hxU⟩⟩
@@ -1021,12 +1024,12 @@ theorem trace_frobeniusCompactOperator_eq_finsum
     [HasRightDual ((compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ)
       f.geometricFiberToAlgebraicClosure).obj ((DerivedCategoryFiniteTor.ι _ _).obj K))]
     [∀ x : frobeniusFixedPoint f m,
-      HasRightDual ((geometricStalk Λ x.1).obj ((DerivedCategoryFiniteTor.ι _ _).obj K))] :
+      HasRightDual ((geometricStalk Λ x.val).obj ((DerivedCategoryFiniteTor.ι _ _).obj K))] :
     trace (frobeniusCompactOperator Λ f.geometricFiberFrobenius
         f.geometricFiberFrobenius_comp_geometricFiberToAlgebraicClosure ψ m) =
       ∑ᶠ x : frobeniusFixedPoint f m,
-        trace (X := (geometricStalk Λ x.1).obj ((DerivedCategoryFiniteTor.ι _ _).obj K))
-          (frobeniusStalkMap x.2.2 (weilDatumIterate ψ m)) :=
+        trace (X := (geometricStalk Λ x.val).obj ((DerivedCategoryFiniteTor.ι _ _).obj K))
+          (frobeniusStalkMap x.property.2 (weilDatumIterate ψ m)) :=
   frobeniusTraceFormulaHolds f Λ inferInstance K ψ hm
 
 omit [IsSeparated f] [HasInvertibleExponent Λ (Spec (.of (AlgebraicClosure k)))] in
@@ -1183,11 +1186,11 @@ theorem trace_globalOperator_iterateWeilDatum_eq_finsum
     [hΓ : HasRightDual ((compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ)
       f.geometricFiberToAlgebraicClosure).obj K)]
     [hx : ∀ x : geometricFixedPoint f m,
-      HasRightDual ((geometricStalk Λ x.1).obj K)] :
+      HasRightDual ((geometricStalk Λ x.val).obj K)] :
     trace (globalOperator Λ (isPullback_endIterate f.isPullback_geometricGaloisFrobenius m)
         (iterateWeilDatum Λ _ φ m)) =
       ∑ᶠ x : geometricFixedPoint f m,
-        trace (localOperator Λ x.2.2 (iterateWeilDatum Λ _ φ m)) := by
+        trace (localOperator Λ x.property.2 (iterateWeilDatum Λ _ φ m)) := by
   let K' : DerivedCategoryFiniteTor (ModuleCat.{u + 1} Λ) f.geometricFiber :=
     ObjectProperty.FullSubcategory.mk K hK
   let ψ : FrobeniusCorrespondence Λ f K' :=
@@ -1200,16 +1203,16 @@ theorem trace_globalOperator_iterateWeilDatum_eq_finsum
   let hΓ' : HasRightDual ((compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ)
       f.geometricFiberToAlgebraicClosure).obj ((DerivedCategoryFiniteTor.ι _ _).obj K')) := hΓ
   let hx' (y : frobeniusFixedPoint f m) :
-      HasRightDual ((geometricStalk Λ y.1).obj ((DerivedCategoryFiniteTor.ι _ _).obj K')) :=
+      HasRightDual ((geometricStalk Λ y.val).obj ((DerivedCategoryFiniteTor.ι _ _).obj K')) :=
     hx ((geometricFixedPointEquiv f m).symm y)
   rw [← correspondenceOperator_iterateHom_geometricFiberFrobenius, hψ,
     ← finsum_comp_equiv (geometricFixedPointEquiv f m).symm]
   refine (trace_frobeniusCompactOperator_eq_finsum f Λ K' ψ hm).trans (finsum_congr fun y ↦ ?_)
   have hs := frobeniusStalkMap_iterateHom_geometricFiberFrobenius f Λ m
-    ((geometricFixedPointEquiv f m).symm y).2.2 y.2.2 (iterateWeilDatum Λ _ φ m)
+    ((geometricFixedPointEquiv f m).symm y).property.2 y.property.2 (iterateWeilDatum Λ _ φ m)
   rw [hψ] at hs
   exact congrArg
-    (trace (X := (geometricStalk Λ y.1).obj ((DerivedCategoryFiniteTor.ι _ _).obj K'))) hs
+    (trace (X := (geometricStalk Λ y.val).obj ((DerivedCategoryFiniteTor.ι _ _).obj K'))) hs
 
 /-- **The Grothendieck–Lefschetz trace formula with finite coefficients**: for a strict Weil complex
 `(K, φ)` of `Dᵇctf(X, Λ)`, `Λ` finite with exponent invertible in `k̄`, and every `m ≥ 1`,
@@ -1223,12 +1226,12 @@ theorem WeilComplex.trace_globalOperator_eq_finsum
       f.geometricFiberToAlgebraicClosure).obj
       ((DerivedCategoryFiniteTor.ι (ModuleCat.{u + 1} Λ) f.geometricFiber).obj W.obj))]
     [∀ x : geometricFixedPoint f m,
-      HasRightDual ((geometricStalk Λ x.1).obj
+      HasRightDual ((geometricStalk Λ x.val).obj
       ((DerivedCategoryFiniteTor.ι (ModuleCat.{u + 1} Λ) f.geometricFiber).obj W.obj))] :
     trace (globalOperator Λ (isPullback_endIterate f.isPullback_geometricGaloisFrobenius m)
         (iterateWeilDatum Λ _ W.frobenius.hom.hom m)) =
       ∑ᶠ x : geometricFixedPoint f m,
-        trace (localOperator Λ x.2.2 (iterateWeilDatum Λ _ W.frobenius.hom.hom m)) :=
+        trace (localOperator Λ x.property.2 (iterateWeilDatum Λ _ W.frobenius.hom.hom m)) :=
   trace_globalOperator_iterateWeilDatum_eq_finsum f Λ
     (K := (DerivedCategoryFiniteTor.ι _ _).obj W.obj) W.obj.property _ hm
 

@@ -154,7 +154,7 @@ private theorem clopen_refinement
   have : TotallyDisconnectedSpace (closedPoints (PrimeSpectrum B)) :=
     H.symm.totallyDisconnectedSpace
   let U : ι → TopologicalSpace.Opens (closedPoints (PrimeSpectrum B)) :=
-    fun i ↦ (O i).comap ⟨Subtype.val, continuous_subtype_val⟩
+    fun i ↦ (O i).comap ⟨Subtype.val, continuous_subtypeVal⟩
   have hU : TopologicalSpace.IsOpenCover U := by
     apply TopologicalSpace.IsOpenCover.mk
     apply TopologicalSpace.Opens.ext

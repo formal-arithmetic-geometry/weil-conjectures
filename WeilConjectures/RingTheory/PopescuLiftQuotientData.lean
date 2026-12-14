@@ -299,6 +299,45 @@ private theorem doubleQuotEquiv_mk_mk
   subst U
   rfl
 
+/-- The annihilator hypothesis for the remaining elements, in `Λ ⧸ (π 0 ^ 8)`. -/
+private theorem quotientData_tail_annihilator_algebra
+    (n : ℕ) (R : Type u) (Λ : Type w) [CommRing R] [CommRing Λ] [Algebra R Λ]
+    (π : Fin (n + 1) → R)
+    (hΛ : ∀ (i : Fin (n + 1))
+      (x : Λ ⧸ Ideal.span
+        {y | ∃ j : Fin (n + 1), j.val < i.val ∧ y = algebraMap R Λ (π j) ^ 8}),
+      π i • x = 0 ↔ π i ^ 2 • x = 0) :
+    let J := Ideal.span (Set.range (fun _ : Fin 1 ↦ π 0 ^ 8))
+    let J_Λ := Ideal.map (algebraMap R Λ) J
+    let τ : Fin n → R ⧸ J := fun j ↦ Ideal.Quotient.mk J (π j.succ)
+    ∀ (j : Fin n)
+      (x : (Λ ⧸ J_Λ) ⧸ Ideal.span
+        {y | ∃ k : Fin n, k.val < j.val ∧ y = algebraMap (R ⧸ J) (Λ ⧸ J_Λ) (τ k) ^ 8}),
+      τ j • x = 0 ↔ τ j ^ 2 • x = 0 := by
+  intro J J_Λ τ
+  have hker : RingHom.ker (Ideal.Quotient.mk J_Λ) =
+      Ideal.span (Set.range (fun _ : Fin 1 ↦ algebraMap R Λ (π 0) ^ 8)) := by
+    rw [Ideal.mk_ker]
+    dsimp only [J_Λ, J]
+    rw [Ideal.map_span]
+    congr 1
+    ext y
+    simp only [Set.mem_image, Set.mem_range, exists_exists_eq_and, map_pow]
+  have hmul : ∀ (i : Fin (n + 1))
+      (x : Λ ⧸ Ideal.span
+        {y | ∃ k : Fin (n + 1), k.val < i.val ∧ y = algebraMap R Λ (π k) ^ 8}),
+      algebraMap R Λ (π i) • x = 0 ↔ algebraMap R Λ (π i) ^ 2 • x = 0 := by
+    intro i x
+    simpa only [← map_pow, IsScalarTower.algebraMap_smul Λ] using hΛ i x
+  intro j x
+  have ht := tail_annihilator (fun i ↦ algebraMap R Λ (π i))
+    (Ideal.Quotient.mk J_Λ) Ideal.Quotient.mk_surjective hker hmul j x
+  have he (r : R) : Ideal.Quotient.mk J_Λ (algebraMap R Λ r) =
+      algebraMap (R ⧸ J) (Λ ⧸ J_Λ) (Ideal.Quotient.mk J r) := rfl
+  rw [he, ← map_pow, IsScalarTower.algebraMap_smul (Λ ⧸ J_Λ),
+    IsScalarTower.algebraMap_smul (Λ ⧸ J_Λ)] at ht
+  exact ht
+
 /-- Construct the first quotient and transport the remaining-list hypotheses, without
 using the induction assertion or concluding that this first quotient is resolved. -/
 theorem popescuEighthPowerLifting_quotientData
@@ -380,28 +419,7 @@ theorem popescuEighthPowerLifting_quotientData
     exact hj
   · exact tail_annihilator π (Ideal.Quotient.mk J) Ideal.Quotient.mk_surjective
       Ideal.mk_ker hR
-  · have hker : RingHom.ker (Ideal.Quotient.mk J_Λ) =
-        Ideal.span (Set.range (fun _ : Fin 1 ↦ algebraMap R Λ (π 0) ^ 8)) := by
-      rw [Ideal.mk_ker]
-      dsimp only [J_Λ, J]
-      rw [Ideal.map_span]
-      congr 1
-      ext y
-      simp only [Set.mem_image, Set.mem_range, exists_exists_eq_and, map_pow]
-    have hmul : ∀ (i : Fin (n + 1))
-        (x : Λ ⧸ Ideal.span
-          {y | ∃ k : Fin (n + 1), k.val < i.val ∧ y = algebraMap R Λ (π k) ^ 8}),
-        algebraMap R Λ (π i) • x = 0 ↔ algebraMap R Λ (π i) ^ 2 • x = 0 := by
-      intro i x
-      simpa only [← map_pow, IsScalarTower.algebraMap_smul Λ] using hΛ i x
-    intro j x
-    have ht := tail_annihilator (fun i ↦ algebraMap R Λ (π i))
-      (Ideal.Quotient.mk J_Λ) Ideal.Quotient.mk_surjective hker hmul j x
-    have he (r : R) : Ideal.Quotient.mk J_Λ (algebraMap R Λ r) =
-        algebraMap R₀ Λ₀ (Ideal.Quotient.mk J r) := rfl
-    rw [he, ← map_pow, IsScalarTower.algebraMap_smul Λ₀,
-      IsScalarTower.algebraMap_smul Λ₀] at ht
-    exact ht
+  · exact quotientData_tail_annihilator_algebra n R Λ π hΛ
   · intro j
     let e := TensorProduct.quotIdealMapEquivQuotTensor A J
     have hs := (standardElements_baseChange (R' := R₀)

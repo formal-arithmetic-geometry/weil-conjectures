@@ -212,7 +212,7 @@ theorem isConstructibleSheaf_lowerStar_of_isOpenImmersion_aux {k : Type u} [Fiel
     · rintro ⟨v, rfl⟩
       change (h ≫ j).base v ∈ V
       rw [hh]
-      exact v.2
+      exact v.property
     · change (h ≫ j).base _ = _
       rw [hh]
       rfl

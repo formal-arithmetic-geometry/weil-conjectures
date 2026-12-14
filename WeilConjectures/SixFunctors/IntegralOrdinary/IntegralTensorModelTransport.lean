@@ -33,7 +33,6 @@ set_option genInjectivity false
 universe u
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Scheme
 namespace WeilConjectures.IntegralOrdinary
-attribute [local implicit_reducible] Functor.map₂HomologicalComplex
 attribute [local irreducible] HasDerivedCategory.standard SheafOfModules.monoidalCategory
   proEtaleRingDerivedPullbackFactors proEtaleTensorPullbackTotalIso
   Functor.mapDerivedCategory

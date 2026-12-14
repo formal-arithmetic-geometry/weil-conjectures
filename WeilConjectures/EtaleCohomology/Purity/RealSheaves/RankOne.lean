@@ -193,7 +193,7 @@ theorem exists_pow_eq_one_of_continuous (χ : W.carrier →* (PadicAlgCl l)ˣ)
     simp only [lam, map_mul]
     exact PadicAlgCl.smallLog_mul l E (u g) (u h)
   have hlam_norm (g : W.geometric) : ‖lam g‖ ≤ ‖(χ g : PadicAlgCl l) ^ N - 1‖ := by
-    have h := PadicAlgCl.norm_smallLog_le l E (u g).2
+    have h := PadicAlgCl.norm_smallLog_le l E (u g).property
     rwa [map_sub, map_one, IntermediateField.algebraMap_apply,
       IntermediateField.algebraMap_apply, hu] at h
   have hlam_conj (g h : W.geometric)
@@ -228,7 +228,7 @@ theorem exists_pow_eq_one_of_continuous (χ : W.carrier →* (PadicAlgCl l)ˣ)
   refine ⟨N, Nat.pos_of_ne_zero hN0, fun g ↦ ?_⟩
   have hlam0 : lam g = 0 := congrArg (fun φ ↦ (φ g).toAdd) h1
   have hu1 : u g = 1 := by
-    refine Subtype.ext (PadicAlgCl.injOn_smallLog l E (u g).2 (one_mem _) ?_)
+    refine Subtype.ext (PadicAlgCl.injOn_smallLog l E (u g).property (one_mem _) ?_)
     change lam g = PadicAlgCl.smallLog l E (((1 : Eˣ) : E) - 1)
     rw [Units.val_one, sub_self, hlog0, hlam0]
   refine Units.ext ?_
@@ -252,11 +252,11 @@ theorem finite_range_of_continuous (χ : W.carrier →* (PadicAlgCl l)ˣ)
 theorem frobeniusWeight_eq_of_continuous (χ : W.carrier →* (PadicAlgCl l)ˣ)
     (hχ : Continuous fun g : W.geometric ↦ (χ g : PadicAlgCl l)) (ι : PadicAlgCl l →+* ℂ)
     (x : C.finitePoints) :
-    frobeniusWeight ι (C.pointNorm x.1) (χ (W.frobenius x)) =
+    frobeniusWeight ι (C.pointNorm x.val) (χ (W.frobenius x)) =
       frobeniusWeight ι (Nat.card K) (χ W.frobeniusLift) := by
   obtain ⟨N, hN, hpow⟩ := W.exists_pow_eq_one_of_continuous χ hχ
-  set d := p.degreeOver x.1
-  have hd : d ≠ 0 := p.degreeOver_ne_zero x.2
+  set d := p.degreeOver x.val
+  have hd : d ≠ 0 := p.degreeOver_ne_zero x.property
   have hg : W.frobenius x * W.frobeniusLift ^ (-(d : ℤ)) ∈ W.geometric := by
     rw [MonoidHom.mem_ker, map_mul, map_zpow, W.deg_frobenius, W.deg_frobeniusLift,
       ← ofAdd_zsmul, ← ofAdd_add, smul_eq_mul, mul_one, add_neg_cancel, ofAdd_zero]
@@ -270,7 +270,7 @@ theorem frobeniusWeight_eq_of_continuous (χ : W.carrier →* (PadicAlgCl l)ˣ)
   have hlogq : Real.log (Nat.card K) ≠ 0 := (Real.log_pos hq).ne'
   rw [frobeniusWeight, frobeniusWeight, hFx, Units.val_mul, Units.val_pow_eq_pow_val, map_mul,
     map_pow, norm_mul, norm_pow, hgn, one_mul, Real.log_pow,
-    p.pointNorm_eq_pow_degreeOver x.2, Nat.cast_pow, Real.log_pow]
+    p.pointNorm_eq_pow_degreeOver x.property, Nat.cast_pow, Real.log_pow]
   have hd' : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hd
   field_simp
   exact mul_div_cancel_left₀ _ hd'

@@ -50,7 +50,7 @@ theorem exists_constantExtension_presentation_lift {X : Scheme.{u}}
   by_cases hX : Nonempty X
   · let x : X := hX.some
     let s : Spec (.of (SeparableClosure (X.residueField x))) ⟶ X :=
-      (SpecToEquivOfField (SeparableClosure (X.residueField x)) _).2
+      (SpecToEquivOfField (SeparableClosure (X.residueField x)) _).invFun
         ⟨x, CommRingCat.ofHom (algebraMap (X.residueField x) _)⟩
     obtain ⟨N, ⟨eN⟩⟩ := Sheaf.IsConstant.mem_essImage (F := S.X₃)
     have : PreservesFilteredColimitsOfSize.{u, u}

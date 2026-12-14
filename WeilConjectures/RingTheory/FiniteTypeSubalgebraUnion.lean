@@ -65,20 +65,20 @@ variable {R : Type*} {A : Type u} [CommRing R] [CommRing A] [Algebra R A]
 /-- The diagram in `CommRingCat` given by a set of subalgebras ordered by inclusion. -/
 @[simps]
 def diagram (D : Set (Subalgebra R A)) : D ⥤ CommRingCat.{u} where
-  obj S := CommRingCat.of S.1
+  obj S := CommRingCat.of S.val
   map {S T} h := CommRingCat.ofHom (Subalgebra.inclusion (leOfHom h)).toRingHom
 
 /-- The cocone with vertex `A` over the diagram of a set of subalgebras. -/
 @[simps]
 def cocone (D : Set (Subalgebra R A)) : Cocone (diagram D) where
   pt := CommRingCat.of A
-  ι := { app S := CommRingCat.ofHom S.1.val.toRingHom }
+  ι := { app S := CommRingCat.ofHom S.val.val.toRingHom }
 
 /-- A directed set of subalgebras ordered by inclusion is a filtered category. -/
 theorem isFiltered_of_directedOn {D : Set (Subalgebra R A)} (hD : DirectedOn (· ≤ ·) D)
     (hne : D.Nonempty) : IsFiltered D := by
   have : IsDirectedOrder D := ⟨fun S T ↦ by
-    obtain ⟨U, hU, hSU, hTU⟩ := hD S.1 S.2 T.1 T.2
+    obtain ⟨U, hU, hSU, hTU⟩ := hD S.val S.property T.val T.property
     exact ⟨⟨U, hU⟩, hSU, hTU⟩⟩
   have : Nonempty D := hne.to_subtype
   infer_instance
@@ -173,7 +173,7 @@ theorem directedOn_localizationSubalgebras {F : Set (Subalgebra K B)}
   obtain ⟨S, hS, h₁, h₂⟩ := hF S₁ hS₁ S₂ hS₂
   have hg₁' : algebraMap B (FractionRing B) g₁ ≠ 0 := by simpa using hg₁
   have hg₂' : algebraMap B (FractionRing B) g₂ ≠ 0 := by simpa using hg₂
-  let g : S := ⟨g₁ * g₂, S.mul_mem (h₁ g₁.2) (h₂ g₂.2)⟩
+  let g : S := ⟨g₁ * g₂, S.mul_mem (h₁ g₁.property) (h₂ g₂.property)⟩
   have hg : g ≠ 0 := by
     intro h
     have : (g₁ : B) * g₂ = 0 := congrArg Subtype.val h
@@ -181,12 +181,12 @@ theorem directedOn_localizationSubalgebras {F : Set (Subalgebra K B)}
   refine ⟨localizationSubalgebra S hg, ⟨S, hS, g, hg, rfl⟩, fun x hx ↦ ?_, fun x hx ↦ ?_⟩
   · obtain ⟨a, n, rfl⟩ := (mem_localizationSubalgebra S₁ hg₁ x).1 hx
     refine (mem_localizationSubalgebra S hg _).2
-      ⟨⟨a * g₂ ^ n, S.mul_mem (h₁ a.2) (S.pow_mem (h₂ g₂.2) n)⟩, n, ?_⟩
+      ⟨⟨a * g₂ ^ n, S.mul_mem (h₁ a.property) (S.pow_mem (h₂ g₂.property) n)⟩, n, ?_⟩
     simp only [g, map_mul, map_pow, mul_pow]
     rw [mul_div_mul_right _ _ (pow_ne_zero n hg₂')]
   · obtain ⟨a, n, rfl⟩ := (mem_localizationSubalgebra S₂ hg₂ x).1 hx
     refine (mem_localizationSubalgebra S hg _).2
-      ⟨⟨a * g₁ ^ n, S.mul_mem (h₂ a.2) (S.pow_mem (h₁ g₁.2) n)⟩, n, ?_⟩
+      ⟨⟨a * g₁ ^ n, S.mul_mem (h₂ a.property) (S.pow_mem (h₁ g₁.property) n)⟩, n, ?_⟩
     simp only [g, map_mul, map_pow, mul_pow]
     rw [mul_comm (_ ^ n) (_ ^ n), mul_div_mul_right _ _ (pow_ne_zero n hg₁')]
 

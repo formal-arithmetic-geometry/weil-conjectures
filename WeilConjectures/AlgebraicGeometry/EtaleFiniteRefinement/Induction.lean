@@ -141,11 +141,11 @@ theorem Scheme.Hom.exists_isFinite_factorsLocallyThrough_of_isDominant {Y : Sche
   have hWc : IsClosed (W : Set ↥(pullback u π)) := g.isOpenMap.isOpen_range.isClosed_compl
   have : QuasiCompact W.ι := W.quasiCompact_ι_of_isClosed hWc
   -- its complement maps onto an open `V ⊆ Y` containing `Y \ U`
-  let V : Y.Opens := ⟨pullback.snd u π '' W, (pullback.snd u π).isOpenMap _ W.2⟩
+  let V : Y.Opens := ⟨pullback.snd u π '' W, (pullback.snd u π).isOpenMap _ W.is_open'⟩
   have hWV : Set.range (W.ι ≫ pullback.snd u π) ⊆ Set.range V.ι := by
     rintro _ ⟨w, rfl⟩
     rw [Scheme.Opens.range_ι]
-    exact ⟨w.1, w.2, rfl⟩
+    exact ⟨w.val, w.property, rfl⟩
   let u' : W.toScheme ⟶ V.toScheme := IsOpenImmersion.lift V.ι (W.ι ≫ pullback.snd u π) hWV
   have hu' : u' ≫ V.ι = W.ι ≫ pullback.snd u π := IsOpenImmersion.lift_fac _ _ _
   have : Etale u' := MorphismProperty.of_postcomp (W := @Etale) (W' := @Etale) u' V.ι
@@ -156,7 +156,7 @@ theorem Scheme.Hom.exists_isFinite_factorsLocallyThrough_of_isDominant {Y : Sche
     (W' := @QuasiSeparated) u' V.ι inferInstance (by rw [hu']; infer_instance)
   have : Surjective u' := by
     refine ⟨fun v ↦ ?_⟩
-    obtain ⟨w, hw, hwv⟩ := v.2
+    obtain ⟨w, hw, hwv⟩ := v.property
     refine ⟨⟨w, hw⟩, V.ι.isOpenEmbedding.injective ?_⟩
     rw [← Scheme.Hom.comp_apply, hu']
     exact hwv
@@ -199,7 +199,7 @@ theorem Scheme.Hom.exists_isFinite_factorsLocallyThrough_of_isDominant {Y : Sche
           · rw [Category.assoc, Category.assoc, hg₁, Category.comp_id]
             exact e.symm
           · rw [Category.assoc, hXsnd, Category.assoc, hg₂, hδ]
-        apply (x i (closedPoint K)).2
+        apply (x i (closedPoint K)).property
         refine ⟨δ (closedPoint K), ?_⟩
         rw [← Scheme.Hom.comp_apply, ← he]
         rfl
@@ -221,7 +221,7 @@ theorem Scheme.Hom.exists_isFinite_factorsLocallyThrough_of_isDominant {Y : Sche
     rw [Scheme.Opens.range_ι]
     change π' (e t) ∈ V
     rw [← Scheme.Hom.comp_apply, heπ', Scheme.Hom.comp_apply]
-    exact (r₁ t).2
+    exact (r₁ t).property
   let e' : T₁ ⟶ O.toScheme := IsOpenImmersion.lift O.ι e heO
   have he' : e' ≫ O.ι = e := IsOpenImmersion.lift_fac _ _ _
   have he'π' : e' ≫ π' ∣_ V = r₁ := by
@@ -238,14 +238,14 @@ theorem Scheme.Hom.exists_isFinite_factorsLocallyThrough_of_isDominant {Y : Sche
       rw [← he', Scheme.Hom.comp_apply, ht]
       rfl
     · rintro ⟨q, hq, rfl⟩
-      refine ⟨q.2, fun ⟨t, ht⟩ ↦ hq ⟨t, O.ι.isOpenEmbedding.injective ?_⟩⟩
+      refine ⟨q.property, fun ⟨t, ht⟩ ↦ hq ⟨t, O.ι.isOpenEmbedding.injective ?_⟩⟩
       rw [← Scheme.Hom.comp_apply, he', ht]
   let G : TopologicalSpace.Closeds Z := ⟨_, hB.isClosed_compl⟩
   let ι₂ := (Scheme.IdealSheafData.vanishingIdeal G).subschemeι
   have hι₂ : Set.range ι₂ = (G : Set Z) := by
     rw [Scheme.IdealSheafData.range_subschemeι,
       Scheme.IdealSheafData.coe_support_vanishingIdeal]
-  let C : TopologicalSpace.Closeds Y := ⟨_, V.2.isClosed_compl⟩
+  let C : TopologicalSpace.Closeds Y := ⟨_, V.is_open'.isClosed_compl⟩
   let ι₃ := (Scheme.IdealSheafData.vanishingIdeal C).subschemeι
   have hι₃ : Set.range ι₃ = (C : Set Y) := by
     rw [Scheme.IdealSheafData.range_subschemeι,
@@ -316,7 +316,7 @@ theorem Scheme.Hom.exists_isFinite_factorsLocallyThrough (d : ℕ) :
       let σ := Spec.map (CommRingCat.ofHom (algebraMap (U.residueField x)
         (AlgebraicClosure (U.residueField x)))) ≫ U.fromSpecResidueField x
       exact hd (AlgebraicClosure (U.residueField x)) (σ ≫ u) (fun _ ↦ σ) (fun _ ↦ rfl)
-        (fun i₁ i₂ _ ↦ Fin.ext (by have := i₁.2; have := i₂.2; omega))
+        (fun i₁ i₂ _ ↦ Fin.ext (by have := i₁.isLt; have := i₂.isLt; omega))
     exact ⟨T, 𝟙 T, inferInstance, inferInstance, fun z ↦ isEmptyElim z⟩
   | succ d ih =>
     intro U T u _ _ _ _ _ _ hd

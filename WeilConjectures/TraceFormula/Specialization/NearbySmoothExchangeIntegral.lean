@@ -117,10 +117,10 @@ theorem isIso_baseChangeMap_app_leftDerivedUpperStar_padicAlgCl_of_integral
     (hK : boundedConstructible _ K)
     (h : ∀ (E : FiniteIntermediateField ℓ) (K₀ : DerivedCategory (Mod
       (Sheaf (ProEt.topology T) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) T))),
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) T))),
       boundedConstructible _ K₀ →
-        IsIso ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.1) sq).app
-          ((L((ε)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj K₀))) :
+        IsIso ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.val) sq).app
+          ((L((ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj K₀))) :
     IsIso ((baseChangeMap (Profinite.padicAlgClRingObj ℓ) sq).app
       ((L((ε)^*⟦Profinite.padicAlgClRingObj ℓ⟧)).obj K)) := by
   obtain ⟨E, K₀, ⟨e⟩⟩ := exists_padicAlgCl_iso_integralModel T ℓ ⟨K, hK⟩

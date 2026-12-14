@@ -247,7 +247,8 @@ noncomputable def IsLocallyFree.singleFunctorTensorObjIso {X : Scheme.{u}}
     DerivedCategory.Q.mapIso
       ((CochainComplex.map₂HomologicalComplexObjSingleIso (curriedTensor _) P).app _ ≪≫
         (HomologicalComplex.singleMapHomologicalComplex (tensorLeft P) (.up ℤ) n).app N) ≪≫
-    ((DerivedCategory.singleFunctorIsoCompQ _ n).app (P ⊗ N)).symm
+    ((DerivedCategory.singleFunctorIsoCompQ
+      (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) (condensedRingObj Λ X)) n).app (P ⊗ N)).symm
 
 variable {Λ} in
 /-- A locally free module object `P` placed in degree `q` is dualizable in `D(Mod_{Λ_X})`: it has
@@ -281,7 +282,8 @@ lemma IsLocallyFree.exists_exactPairing_singleFunctor {X : Scheme.{u}}
       HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) (-q) M
   · exact exactPairingCongr (X' := DerivedCategory.Q.obj (CochainComplex.rightDual C))
       (Y' := DerivedCategory.Q.obj C)
-      ((DerivedCategory.singleFunctorIsoCompQ _ (-q)).app M ≪≫ DerivedCategory.Q.mapIso eM.symm)
+      ((show _ ≅ DerivedCategory.Q.obj ((HomologicalComplex.single _ (.up ℤ) (-q)).obj M) from
+          (DerivedCategory.singleFunctorIsoCompQ _ (-q)).app M) ≪≫ DerivedCategory.Q.mapIso eM.symm)
       ((DerivedCategory.singleFunctorIsoCompQ _ q).app P)
 
 /-- The unit `Λ_X` of the module objects over `Λ_X` is locally free (indeed free of rank one). -/

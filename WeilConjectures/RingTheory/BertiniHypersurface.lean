@@ -70,7 +70,7 @@ theorem Algebra.FormallySmooth.quotient_span_singleton_of_derivation {k A : Type
   obtain ⟨⟨x, hx⟩, rfl⟩ := I.toCotangent_surjective x
   obtain ⟨a, rfl⟩ := Ideal.mem_span_singleton'.mp (hI ▸ hx)
   obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.mp hD
-  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe, LinearMap.id_coe,
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_coe,
     id_eq]
   rw [kerCotangentToTensor_toCotangent, LinearMap.lTensor_tmul,
     Derivation.liftKaehlerDifferential_comp_D, _root_.TensorProduct.rid_tmul, map_smul, hg1,
@@ -148,7 +148,7 @@ theorem Algebra.Smooth.quotient_span_singleton [IsDomain A] [Algebra.Smooth k A]
       D.liftKaehlerDifferential.baseChange B
   have hℓ : ℓ x₀ = 1 := by
     simp only [ℓ, x₀, LinearMap.coe_comp, Function.comp_apply, LinearMap.baseChange_tmul,
-      Derivation.liftKaehlerDifferential_comp_D, LinearEquiv.coe_coe,
+      Derivation.liftKaehlerDifferential_comp_D, LinearEquiv.coe_toLinearMap,
       TensorProduct.AlgebraTensorModule.rid_tmul, Algebra.smul_def, mul_one]
     exact (Ideal.Quotient.eq.mpr hD).trans (map_one _)
   have hli : LinearIndependent B fun _ : Unit ↦ x₀ := by

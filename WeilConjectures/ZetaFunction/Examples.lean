@@ -83,7 +83,7 @@ theorem Hom.zetaSeries_mul_eq_of_pointCount_eq (f : X.Hom (Spec (.of k))) (d₀ 
 theorem pointCount_id_spec (n : ℕ) : Hom.pointCount (𝟙 (Spec (.of k))) n = 1 := by
   rw [Hom.pointCount, Nat.card_eq_one_iff_unique]
   refine ⟨⟨fun g g' ↦ Subtype.ext ?_⟩, ⟨⟨Spec.map (CommRingCat.ofHom (algebraMap k _)), ?_⟩⟩⟩
-  · rw [← Category.comp_id g.1, ← Category.comp_id g'.1, g.2, g'.2]
+  · rw [← Category.comp_id g.val, ← Category.comp_id g'.val, g.property, g'.property]
   · exact Category.comp_id _
 
 /-- The zeta function of `Y₀ = Spec k` over itself is `Z(Y₀, T) = (1 - T)⁻¹`. -/
@@ -135,16 +135,16 @@ variable (K) in
 /-- The `K`-rational points of the affine line `𝔸¹_k` are the elements of `K`: a `k`-morphism
 `Spec K ⟶ 𝔸¹_k` is determined by the value of the coordinate `t`. -/
 def affineLineFieldPointsEquiv : (affineLine k ↘ Spec (.of k)).fieldPoints K ≃ K where
-  toFun g := (Scheme.ΓSpecIso (.of K)).hom (g.1.appTop (AffineSpace.coord _ PUnit.unit))
+  toFun g := (Scheme.ΓSpecIso (.of K)).hom (g.val.appTop (AffineSpace.coord _ PUnit.unit))
   invFun c := ⟨affineLinePoint k c, affineLinePoint_over k c⟩
-  left_inv g := Subtype.ext <| AffineSpace.hom_ext (by rw [affineLinePoint_over, g.2])
+  left_inv g := Subtype.ext <| AffineSpace.hom_ext (by rw [affineLinePoint_over, g.property])
     fun ⟨⟩ ↦ by rw [affineLinePoint_appTop_coord, Iso.hom_inv_id_apply]
   right_inv c := by
     simp only [affineLinePoint_appTop_coord]
     exact Iso.inv_hom_id_apply (Scheme.ΓSpecIso (CommRingCat.of K)) c
 
 lemma affineLineFieldPointsEquiv_symm_apply (c : K) :
-    ((affineLineFieldPointsEquiv k K).symm c).1 = affineLinePoint k c :=
+    ((affineLineFieldPointsEquiv k K).symm c).val = affineLinePoint k c :=
   rfl
 
 /-- The `K`-point `t = c` of `𝔸¹_k` lies in the locus `D(t)` if and only if `c ≠ 0`. -/
@@ -180,25 +180,25 @@ variable (K) in
 /-- The `K`-rational points of `𝔾_{m,k}` are the nonzero elements of `K`. -/
 def multiplicativeGroupFieldPointsEquiv :
     (multiplicativeGroup k ↘ Spec (.of k)).fieldPoints K ≃ {c : K // c ≠ 0} where
-  toFun g := ⟨affineLineFieldPointsEquiv k K ⟨g.1 ≫ Scheme.Opens.ι _, by
-      rw [Category.assoc]; exact g.2⟩, by
-    set c := affineLineFieldPointsEquiv k K ⟨g.1 ≫ Scheme.Opens.ι _, by
-      rw [Category.assoc]; exact g.2⟩
-    have hc : affineLinePoint k c = g.1 ≫ Scheme.Opens.ι _ :=
+  toFun g := ⟨affineLineFieldPointsEquiv k K ⟨g.val ≫ Scheme.Opens.ι _, by
+      rw [Category.assoc]; exact g.property⟩, by
+    set c := affineLineFieldPointsEquiv k K ⟨g.val ≫ Scheme.Opens.ι _, by
+      rw [Category.assoc]; exact g.property⟩
+    have hc : affineLinePoint k c = g.val ≫ Scheme.Opens.ι _ :=
       congrArg Subtype.val ((affineLineFieldPointsEquiv k K).symm_apply_apply _)
     rw [← affineLinePoint_mem_basicOpen_iff k c (IsLocalRing.closedPoint K), hc]
-    exact (g.1.base (IsLocalRing.closedPoint K)).2⟩
-  invFun c := ⟨IsOpenImmersion.lift (Scheme.Opens.ι _) (affineLinePoint k c.1) (by
+    exact (g.val.base (IsLocalRing.closedPoint K)).property⟩
+  invFun c := ⟨IsOpenImmersion.lift (Scheme.Opens.ι _) (affineLinePoint k c.val) (by
       rintro _ ⟨x, rfl⟩
       rw [Scheme.Opens.range_ι]
-      exact (affineLinePoint_mem_basicOpen_iff k c.1 x).2 c.2), by
+      exact (affineLinePoint_mem_basicOpen_iff k c.val x).2 c.property), by
     rw [multiplicativeGroup_over, IsOpenImmersion.lift_fac_assoc, affineLinePoint_over]⟩
   left_inv g := Subtype.ext <| (cancel_mono (Scheme.Opens.ι _)).1 <| by
     rw [IsOpenImmersion.lift_fac]
     exact congrArg Subtype.val ((affineLineFieldPointsEquiv k K).symm_apply_apply _)
   right_inv c := Subtype.ext <| by
     simp only [IsOpenImmersion.lift_fac]
-    exact (affineLineFieldPointsEquiv k K).apply_symm_apply c.1
+    exact (affineLineFieldPointsEquiv k K).apply_symm_apply c.val
 
 /-- **Point count of the multiplicative group**:
 `#𝔾_m(𝔽_{qⁿ}) = qⁿ - 1` for `n ≥ 1`. -/
@@ -225,10 +225,11 @@ instance : GeometricallyConnected (multiplicativeGroup k ↘ Spec (.of k)) := by
   rw [multiplicativeGroup_over]
   set U := (affineLine k).basicOpen (AffineSpace.coord (Spec (.of k)) PUnit.unit)
   have : Surjective (U.ι ≫ affineLine k ↘ Spec (.of k)) := by
-    let g := ((multiplicativeGroupFieldPointsEquiv k k).symm ⟨1, one_ne_zero⟩).1
+    let g := ((multiplicativeGroupFieldPointsEquiv k k).symm ⟨1, one_ne_zero⟩).val
     have hg : g ≫ (U.ι ≫ affineLine k ↘ Spec (.of k)) = 𝟙 _ := by
       rw [← multiplicativeGroup_over]
-      exact ((multiplicativeGroupFieldPointsEquiv k k).symm ⟨1, one_ne_zero⟩).2.trans (by simp)
+      exact ((multiplicativeGroupFieldPointsEquiv k k).symm ⟨1, one_ne_zero⟩).property.trans (by
+          simp)
     have : Surjective (g ≫ (U.ι ≫ affineLine k ↘ Spec (.of k))) := by
       rw [hg]
       infer_instance
@@ -294,34 +295,36 @@ lemma projectiveLineFieldPoint_bijective :
       simp only [Equiv.apply_symm_apply] at this
       rw [this]
   · have hsub : ∀ x : Spec (.of K), x = x₀ := fun x ↦ Subsingleton.elim (α := PrimeSpectrum K) _ _
-    by_cases hx : g.1.base x₀ ∈ (ProjectiveLine.affineChart (Spec (.of k))).opensRange
+    by_cases hx : g.val.base x₀ ∈ (ProjectiveLine.affineChart (Spec (.of k))).opensRange
     · have hr :
-          Set.range g.1.base ⊆ Set.range (ProjectiveLine.affineChart (Spec (.of k))).base := by
+          Set.range g.val.base ⊆ Set.range (ProjectiveLine.affineChart (Spec (.of k))).base := by
         rintro _ ⟨x, rfl⟩
         rw [hsub x]
         exact hx
-      set h := IsOpenImmersion.lift (ProjectiveLine.affineChart _) g.1 hr
+      set h := IsOpenImmersion.lift (ProjectiveLine.affineChart _) g.val hr
       have hh :
           h ≫ affineLine k ↘ Spec (.of k) = Spec.map (CommRingCat.ofHom (algebraMap k K)) := by
-        rw [← ProjectiveLine.affineChart_over, ← Category.assoc, IsOpenImmersion.lift_fac, g.2]
+        rw [← ProjectiveLine.affineChart_over, ← Category.assoc, IsOpenImmersion.lift_fac,
+            g.property]
       refine ⟨some (affineLineFieldPointsEquiv k K ⟨h, hh⟩), Subtype.ext ?_⟩
-      change ((affineLineFieldPointsEquiv k K).symm _).1 ≫ _ = _
+      change ((affineLineFieldPointsEquiv k K).symm _).val ≫ _ = _
       rw [Equiv.symm_apply_apply, IsOpenImmersion.lift_fac]
-    · have hx' : g.1.base x₀ ∈ (ProjectiveLine.infinityChart (Spec (.of k))).opensRange := by
-        have : g.1.base x₀ ∈ (ProjectiveLine.affineChart (Spec (.of k))).opensRange ⊔
+    · have hx' : g.val.base x₀ ∈ (ProjectiveLine.infinityChart (Spec (.of k))).opensRange := by
+        have : g.val.base x₀ ∈ (ProjectiveLine.affineChart (Spec (.of k))).opensRange ⊔
             (ProjectiveLine.infinityChart (Spec (.of k))).opensRange := by
           rw [ProjectiveLine.opensRange_affineChart_sup_opensRange_infinityChart]
           trivial
         exact this.resolve_left hx
-      have hr : Set.range g.1.base ⊆
+      have hr : Set.range g.val.base ⊆
           Set.range (ProjectiveLine.infinityChart (Spec (.of k))).base := by
         rintro _ ⟨x, rfl⟩
         rw [hsub x]
         exact hx'
-      set h := IsOpenImmersion.lift (ProjectiveLine.infinityChart _) g.1 hr
+      set h := IsOpenImmersion.lift (ProjectiveLine.infinityChart _) g.val hr
       have hh :
           h ≫ affineLine k ↘ Spec (.of k) = Spec.map (CommRingCat.ofHom (algebraMap k K)) := by
-        rw [← ProjectiveLine.infinityChart_over, ← Category.assoc, IsOpenImmersion.lift_fac, g.2]
+        rw [← ProjectiveLine.infinityChart_over, ← Category.assoc, IsOpenImmersion.lift_fac,
+            g.property]
       set c := affineLineFieldPointsEquiv k K ⟨h, hh⟩
       have hc : affineLinePoint k c = h :=
         congrArg Subtype.val ((affineLineFieldPointsEquiv k K).symm_apply_apply _)
@@ -333,9 +336,9 @@ lemma projectiveLineFieldPoint_bijective :
         have hmem' : (h ≫ ProjectiveLine.infinityChart _).base x₀ ∈
             (ProjectiveLine.affineChart (Spec (.of k))).opensRange := hmem
         rwa [IsOpenImmersion.lift_fac] at hmem'
-      have hg : g.1 = h ≫ ProjectiveLine.infinityChart _ := (IsOpenImmersion.lift_fac _ _ _).symm
+      have hg : g.val = h ≫ ProjectiveLine.infinityChart _ := (IsOpenImmersion.lift_fac _ _ _).symm
       refine ⟨none, Subtype.ext ?_⟩
-      change _ ≫ ProjectiveLine.infinity _ = g.1
+      change _ ≫ ProjectiveLine.infinity _ = g.val
       rw [hg, ← hc, hc0, affineLinePoint_zero, ProjectiveLine.infinity, Category.assoc]
 
 /-- **Point count of the projective line**:
@@ -404,9 +407,9 @@ theorem isWeilFactorization_projectiveLine :
     weilBettiNumber ![1 - X, 1, 1 - C (Nat.card k : ℤ) * X] 0 = 1 ∧
     weilBettiNumber ![1 - X, 1, 1 - C (Nat.card k : ℤ) * X] 1 = 0 ∧
     weilBettiNumber ![1 - X, 1, 1 - C (Nat.card k : ℤ) * X] 2 = 1 := by
-  have he : Finset.univ.filter (fun i : Fin (2 * 1 + 1) ↦ Even i.1) = {0, Fin.last (2 * 1)} := by
+  have he : Finset.univ.filter (fun i : Fin (2 * 1 + 1) ↦ Even i.val) = {0, Fin.last (2 * 1)} := by
     decide
-  have ho : Finset.univ.filter (fun i : Fin (2 * 1 + 1) ↦ Odd i.1) = {1} := by
+  have ho : Finset.univ.filter (fun i : Fin (2 * 1 + 1) ↦ Odd i.val) = {1} := by
     decide
   have hq : (Nat.card k : ℤ) ≠ 0 := by exact_mod_cast Nat.card_pos.ne'
   have h1 : (1 - Polynomial.X : Polynomial ℤ).natDegree = 1 := by

@@ -183,24 +183,24 @@ theorem boundedConstructible_rightDerivedUpperShriek {X Y : Scheme.{u}}
         (U x : X.Opens).ι ≫ f := by
     have hr : Set.range ((U x : X.Opens).ι ≫ f).base ⊆ Set.range (V x : Y.Opens).ι.base := by
       rintro - ⟨y, rfl⟩
-      simpa using hUV x y.2
+      simpa using hUV x y.property
     let g := IsOpenImmersion.lift (V x : Y.Opens).ι ((U x : X.Opens).ι ≫ f) hr
     have hg : g ≫ (V x : Y.Opens).ι = (U x : X.Opens).ι ≫ f := IsOpenImmersion.lift_fac _ _ _
     have : LocallyOfFiniteType (g ≫ (V x : Y.Opens).ι) := by rw [hg]; infer_instance
     have : LocallyOfFiniteType g := locallyOfFiniteType_of_comp g (V x : Y.Opens).ι
-    have : IsAffine ((U x : X.Opens) : Scheme.{u}) := (U x).2
+    have : IsAffine ((U x : X.Opens) : Scheme.{u}) := (U x).property
     obtain ⟨n, c, hc, himm⟩ := exists_immersion_affineSpace_of_quasiAffine g
     exact ⟨n, c, himm, by rw [← Category.assoc, hc, hg]⟩
   choose n c hc hcf using hemb
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x ↦ ((U x : X.Opens) : Set X))
     (fun x ↦ (U x : X.Opens).isOpen) (fun x _ ↦ Set.mem_iUnion.2 ⟨x, hxU x⟩)
-  let Uc : Fin t.card → X.Opens := fun i ↦ (U (t.equivFin.symm i)).1
+  let Uc : Fin t.card → X.Opens := fun i ↦ (U (t.equivFin.symm i)).val
   refine boundedConstructible_of_openCover Λ Uc (fun x ↦ ?_) _ fun i ↦ ?_
   · obtain ⟨y, hy, hx⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
     exact ⟨t.equivFin ⟨y, hy⟩, by simpa [Uc] using hx⟩
-  set x := (t.equivFin.symm i).1
-  have : IsAffine ((U x : X.Opens) : Scheme.{u}) := (U x).2
-  have : IsAffine ((V x : Y.Opens) : Scheme.{u}) := (V x).2
+  set x := (t.equivFin.symm i).val
+  have : IsAffine ((U x : X.Opens) : Scheme.{u}) := (U x).property
+  have : IsAffine ((V x : Y.Opens) : Scheme.{u}) := (V x).property
   have := hc x
   have : TopologicalSpace.NoetherianSpace (U x : X.Opens) :=
     (U x : X.Opens).ι.isOpenEmbedding.isInducing.noetherianSpace

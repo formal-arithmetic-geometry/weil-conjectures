@@ -52,14 +52,14 @@ theorem injective_projective_cokernel_of_principal_cover
       exact hs (hle (Ideal.subset_span hinj))
     intro x y hxy
     apply Module.eq_of_isLocalized_span S hS
-      (fun s : S ↦ TensorProduct R (Localization.Away s.1) M)
-      (fun s : S ↦ TensorProduct.mk R (Localization.Away s.1) M 1) x y
+      (fun s : S ↦ TensorProduct R (Localization.Away s.val) M)
+      (fun s : S ↦ TensorProduct.mk R (Localization.Away s.val) M 1) x y
     intro s
-    apply s.2
-    change f.baseChange (Localization.Away s.1) (1 ⊗ₜ[R] x) =
-      f.baseChange (Localization.Away s.1) (1 ⊗ₜ[R] y)
+    apply s.property
+    change f.baseChange (Localization.Away s.val) (1 ⊗ₜ[R] x) =
+      f.baseChange (Localization.Away s.val) (1 ⊗ₜ[R] y)
     simpa only [LinearMap.baseChange_tmul] using
-      congrArg (fun z ↦ TensorProduct.tmul R (1 : Localization.Away s.1) z) hxy
+      congrArg (fun z ↦ TensorProduct.tmul R (1 : Localization.Away s.val) z) hxy
   · let Q := N ⧸ LinearMap.range f
     have : Module.FinitePresentation R Q :=
       Module.finitePresentation_of_surjective (LinearMap.range f).mkQ
@@ -77,15 +77,15 @@ theorem injective_projective_cokernel_of_principal_cover
       exact hs (hle (Ideal.subset_span hproj))
     have : Module.Flat R Q := by
       apply Module.flat_of_isLocalized_span (R := R) R Q S hS
-        (fun s : S ↦ TensorProduct R (Localization.Away s.1) Q)
-        (fun s : S ↦ TensorProduct.mk R (Localization.Away s.1) Q 1)
+        (fun s : S ↦ TensorProduct R (Localization.Away s.val) Q)
+        (fun s : S ↦ TensorProduct.mk R (Localization.Away s.val) Q 1)
       intro s
-      let A := Localization.Away s.1
+      let A := Localization.Away s.val
       let C := TensorProduct R A N ⧸ LinearMap.range (f.baseChange A)
-      have : Module.Projective A C := s.2
+      have : Module.Projective A C := s.property
       have : Module.Flat A C := Module.Flat.of_projective
       have : Module.Flat R C :=
-        (Module.flat_iff_of_isLocalization A (Submonoid.powers s.1) C).mp inferInstance
+        (Module.flat_iff_of_isLocalization A (Submonoid.powers s.val) C).mp inferInstance
       let e₀ := lTensor.equiv A
         (f.exact_map_mkQ_range) (Submodule.mkQ_surjective (LinearMap.range f))
       have hr : (LinearMap.range (f.baseChange A)).restrictScalars R =

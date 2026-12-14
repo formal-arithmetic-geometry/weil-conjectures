@@ -71,9 +71,9 @@ theorem essentiallySmall_pointedGaloisObject [EssentiallySmall.{w} C]
   have : Small.{w} (Skeleton C) := ((essentiallySmall_iff C).1 ‹_›).1
   have hψ (A : C) : Nonempty ((toSkeleton A).out ≅ A) :=
     Quotient.mk_out (s := isIsomorphicSetoid C) A
-  let g : (Σ X : {X : Skeleton C // IsGalois X.out}, F.obj X.1.out) →
+  let g : (Σ X : {X : Skeleton C // IsGalois X.out}, F.obj X.val.out) →
       Skeleton (PointedGaloisObject F) :=
-    fun x ↦ toSkeleton ⟨x.1.1.out, x.2, x.1.2⟩
+    fun x ↦ toSkeleton ⟨x.1.val.out, x.2, x.1.property⟩
   have hg : Function.Surjective g := by
     intro x
     obtain ⟨A, rfl⟩ : ∃ A, toSkeleton A = x := ⟨x.out, Quotient.out_eq x⟩

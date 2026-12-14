@@ -34,6 +34,7 @@ noncomputable def upperStarIntegralTateTwistDerivedIso
   (CondensedRing.leftDerivedUpperStarIsoMapDerivedCategory _ g).app _ ≪≫
     ((CondensedRing.upperStar (Profinite.padicIntegersRingObj ℓ E)
       g).mapDerivedCategorySingleFunctor 0).app _ ≪≫
+    eqToIso (by rfl) ≪≫
     (DerivedCategory.singleFunctor _ 0).mapIso (upperStarIntegralTateTwistNatIso ℓ E g f d)
 
 /-- Rationalization of the integral Tate twist in degree zero, using its flatness. -/
@@ -72,6 +73,7 @@ lemma upperStarIntegralTateTwistDerivedIso_hom_comp_rationalization
     purityExtendScalarsFlatSingleIso, purityPullbackSingleIso,
     upperStarTateTwistDerivedIso, upperStarTateTwistIso, tateTwistDerived, tateTwist,
     Iso.trans_hom, Iso.app_hom,
-    Functor.mapIso_hom, Category.assoc] using h
+    Functor.mapIso_hom, eqToIso.hom, eqToHom_refl, Category.id_comp, Category.comp_id,
+    Category.assoc] using h
 
 end AlgebraicGeometry.ProEtale

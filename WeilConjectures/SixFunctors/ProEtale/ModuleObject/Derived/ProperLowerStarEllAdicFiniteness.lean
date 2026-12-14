@@ -94,9 +94,9 @@ theorem boundedConstructible_rightDerivedLowerStar_padicIntegersRingObj_of_resid
 finite subextension. -/
 lemma boundedConstructible_rightDerivedLowerStar_padicIntegers_of_residueFieldFiniteness
     (hp : ResidueFieldFiniteness ℓ p) (E : FiniteIntermediateField ℓ)
-    (K₀ : Dᵇc(Z)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
-    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y)
-      ((R((p)_*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj K₀.obj) :=
+    (K₀ : Dᵇc(Z)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
+    boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y)
+      ((R((p)_*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj K₀.obj) :=
   have : IsNoetherian Z := isNoetherian_of_locallyOfFiniteType p
   boundedConstructible_rightDerivedLowerStar_padicIntegers_of_residueField ℓ E p (hp E) K₀.obj
     K₀.property
@@ -136,7 +136,7 @@ lemma residueFieldFiniteness_of_isNoetherian {k : Type u} [Field k] [Fact (ringC
     (aY : Y ⟶ Spec (.of k)) : ResidueFieldFiniteness ℓ p :=
   fun E _ hL ↦
     have : Finite (ResidueFieldCoeff.{u} ℓ E) :=
-      inferInstanceAs (Finite (ULift.{u + 1} (integersResidueField ℓ E.1)))
+      inferInstanceAs (Finite (ULift.{u + 1} (integersResidueField ℓ E.val)))
     have := hasInvertibleExponent_residueFieldCoeff ℓ E (𝟙 (Spec (.of k)))
     ProEtale.boundedConstructible_rightDerivedLowerStar_of_isProper_of_isNoetherian aY p hL
 

@@ -113,7 +113,7 @@ def integralLisseCokernelMap
     {M N : ringedSiteModules.{u + 1} (integralLisseRing l E X)} (f : M ⟶ N) :
     integralLisseCokernelTower l E X M ⟶ integralLisseCokernelTower l E X N :=
   NatTrans.ofOpSequence
-    (fun n ↦ cokernel.map _ _ f f (integralLisseScalar_natural l E X f _)) (fun n ↦ by
+    (fun n ↦ cokernel.map _ _ f f (integralLisseScalar_natural l E X f _).symm) (fun n ↦ by
       apply (cancel_epi (cokernel.π _)).1
       simp [integralLisseCokernelTower, integralLisseCokernelTransition,
         cokernel.map, Category.assoc])

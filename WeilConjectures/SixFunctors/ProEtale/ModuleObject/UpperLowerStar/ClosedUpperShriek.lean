@@ -161,19 +161,19 @@ noncomputable def supportedAwayιAdjunction [IsOpenImmersion j] :
     (supportedAway Λ j).ι ⊣ sectionsWithSupportLift Λ j :=
   Adjunction.mkOfHomEquiv
     { homEquiv F N :=
-        { toFun f := ObjectProperty.homMk (sectionsWithSupportLiftHom Λ j F.2 f)
+        { toFun f := ObjectProperty.homMk (sectionsWithSupportLiftHom Λ j F.property f)
           invFun g := g.hom ≫ (sectionsWithSupportι Λ j).app N
-          left_inv f := sectionsWithSupportLiftHom_ι Λ j F.2 f
+          left_inv f := sectionsWithSupportLiftHom_ι Λ j F.property f
           right_inv g := by
             ext1
             exact (cancel_mono ((sectionsWithSupportι Λ j).app N)).1
-              (sectionsWithSupportLiftHom_ι Λ j F.2 _) }
+              (sectionsWithSupportLiftHom_ι Λ j F.property _) }
       homEquiv_naturality_left_symm f g := Category.assoc f.hom g.hom _
       homEquiv_naturality_right {F N N'} f g := by
         ext1
         refine (cancel_mono ((sectionsWithSupportι Λ j).app N')).1 ?_
-        change sectionsWithSupportLiftHom Λ j F.2 (f ≫ g) ≫ _ =
-          (sectionsWithSupportLiftHom Λ j F.2 f ≫ (sectionsWithSupport Λ j).map g) ≫ _
+        change sectionsWithSupportLiftHom Λ j F.property (f ≫ g) ≫ _ =
+          (sectionsWithSupportLiftHom Λ j F.property f ≫ (sectionsWithSupport Λ j).map g) ≫ _
         rw [sectionsWithSupportLiftHom_ι, Category.assoc, sectionsWithSupport_map_ι,
           sectionsWithSupportLiftHom_ι_assoc] }
 
@@ -295,7 +295,7 @@ noncomputable def lowerStarLiftEquivalence
         ((upperStarLowerStarLiftAdjunction Λ i j hij.disjoint).unit.app F)) := by
       change IsIso ((upperStarLowerStarLiftAdjunction Λ i j hij.disjoint).unit.app F).hom
       rw [upperStarLowerStarLiftAdjunction_unit_app_hom]
-      exact isIso_upperStarLowerStarAdjunction_unit_app_of_isCompl Λ i j hij F.obj F.2
+      exact isIso_upperStarLowerStarAdjunction_unit_app_of_isCompl Λ i j hij F.obj F.property
     exact isIso_of_fully_faithful (ObjectProperty.ι _) _
   have : ∀ M, IsIso ((upperStarLowerStarLiftAdjunction Λ i j hij.disjoint).counit.app M) :=
     fun M ↦ by

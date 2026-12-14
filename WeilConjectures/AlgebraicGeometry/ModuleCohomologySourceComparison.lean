@@ -43,13 +43,13 @@ theorem exists_moduleCohomology_source_comparison (X : Scheme.{u}) (q : ℕ) :
     NatIso.ofComponents (fun U ↦ by
       letI : Unique (U.unop ⟶ (⊤ : TopologicalSpace.Opens X.carrier)) :=
         ⟨⟨homOfLE le_top⟩, fun _ ↦ Subsingleton.elim _ _⟩
-      exact ((FreeAbelianGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso)
+      exact ((FreeAddCommGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso)
       (by
         intro U V f
         apply AddCommGrpCat.hom_ext
-        apply FreeAbelianGroup.lift_ext
+        apply FreeAddCommGroup.lift_ext
         intro z
-        simp [FreeAbelianGroup.uniqueEquiv])
+        simp [FreeAddCommGroup.uniqueEquiv])
   let eS := (presheafToSheaf (Opens.grothendieckTopology X.carrier)
     AddCommGrpCat).mapIso e0
   let t (F : X.Modules) :

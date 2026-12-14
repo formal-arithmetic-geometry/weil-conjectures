@@ -122,7 +122,7 @@ theorem constantModelBoundedConstructible_field_triangulated
   constructor
   · intro E
     exact field_case (Profinite.continuousMapRingSheaf.{u} E)
-      (Or.inl ⟨E.1, E.2, rfl⟩)
+      (Or.inl ⟨E.val, E.property, rfl⟩)
   · exact field_case (Profinite.padicAlgClCondensedRing.{u} ℓ) (Or.inr rfl)
 
 end AlgebraicGeometry.ProEtale

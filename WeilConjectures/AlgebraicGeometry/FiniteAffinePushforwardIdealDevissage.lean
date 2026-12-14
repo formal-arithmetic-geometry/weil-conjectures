@@ -105,13 +105,13 @@ private noncomputable def topCohomologyEquiv (X : TopCat.{u})
     NatIso.ofComponents (fun U ↦ by
       let : Unique (U.unop ⟶ (⊤ : TopologicalSpace.Opens X)) :=
         ⟨⟨homOfLE le_top⟩, fun _ ↦ Subsingleton.elim _ _⟩
-      exact ((FreeAbelianGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso)
+      exact ((FreeAddCommGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso)
       (by
         intro U V f
         apply AddCommGrpCat.hom_ext
-        apply FreeAbelianGroup.lift_ext
+        apply FreeAddCommGroup.lift_ext
         intro a
-        simp [FreeAbelianGroup.uniqueEquiv])
+        simp [FreeAddCommGroup.uniqueEquiv])
   let eS := (presheafToSheaf (Opens.grothendieckTopology X) AddCommGrpCat).mapIso e
   exact (Abelian.Ext.precompAddEquiv eS F q).symm
 

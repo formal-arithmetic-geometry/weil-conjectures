@@ -333,7 +333,7 @@ lemma simple_iff [IsNoetherianRing Λ] (F : Sheaf X.smallEtaleTopology (ModuleCa
           0 := by
         rw [← IsIso.inv_hom_id f]; simp [h0]
       exact hF₀ ((IsZero.iff_id_eq_zero F).2 (congrArg InducedCategory.Hom.hom this))
-    · have hG' : IsConstructibleSheaf G'.obj := G'.2
+    · have hG' : IsConstructibleSheaf G'.obj := G'.property
       have hk : IsConstructibleSheaf (kernel f.hom) := IsConstructibleSheaf.kernel f.hom
       have hm : Mono f.hom := by
         refine Preadditive.mono_of_kernel_zero ?_

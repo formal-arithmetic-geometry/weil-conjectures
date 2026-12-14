@@ -36,8 +36,8 @@ def closedPushforwardConstantPresheaf (X : TopCat.{u}) (C : Set X) (R : Type u) 
   obj V := LocallyConstant {y : X // y ∈ unop V ∧ y ∈ C} R
   map {U V} i := TypeCat.ofHom (LocallyConstant.comap
     ⟨fun y : {y : X // y ∈ unop V ∧ y ∈ C} ↦
-      ⟨y.1, i.unop.le y.2.1, y.2.2⟩,
-      continuous_subtype_val.subtype_mk _⟩)
+      ⟨y.val, i.unop.le y.property.1, y.property.2⟩,
+      continuous_subtypeVal.subtype_mk _⟩)
   map_id := by intros; rfl
   map_comp := by intros; rfl
 

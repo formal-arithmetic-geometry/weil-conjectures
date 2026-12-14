@@ -304,6 +304,9 @@ theorem exists_baseDerivedTensor_canonical_row_completion
         hb, Category.assoc, hi]
     exact congrArg (fun f ↦ f x) hc
   obtain ⟨s₂, hs₂⟩ := tensorLinearLift R A B _ _ t ht
+  have h2 : U.map s₂ ≫ e₄.hom = e₃.hom ≫ b := by
+    rw [hs₂]
+    simp only [t, Category.assoc, Iso.inv_hom_id, Category.comp_id]
   refine ⟨s₂, ?_, ?_⟩
   · have h0 : U.map s0 ≫ e₂.hom = e₁.hom ≫ (H i).map (D.map T.mor₁) := by
       have hh := map_to_common_derived R A B C m₁.derived m₁.counit
@@ -315,8 +318,8 @@ theorem exists_baseDerivedTensor_canonical_row_completion
       dsimp only [H, F, D, Functor.comp_obj, Functor.comp_map] at hh ⊢
       rw [CategoryTheory.Functor.map_id] at hh
       simpa only [Category.id_comp] using hh
-    have h1 : U.map s1 ≫ e₃.hom = e₂.hom ≫ (H i).map (D.map T.mor₂) := by
-      exact map_to_common_derived R A B C m₁.derived m₁.counit T.obj₂ T.obj₃ T.mor₂
+    have h1 : U.map s1 ≫ e₃.hom = e₂.hom ≫ (H i).map (D.map T.mor₂) :=
+      map_to_common_derived R A B C m₁.derived m₁.counit T.obj₂ T.obj₃ T.mor₂
         m₂ m₃ i δ1 s1 hδ1 hg1
     have h3 : U.map s3 ≫ e₅.hom = e₄.hom ≫ (H (i + 1)).map (D.map T.mor₁) := by
       have hh := map_to_common_derived R A B C m₁.derived m₁.counit
@@ -328,9 +331,6 @@ theorem exists_baseDerivedTensor_canonical_row_completion
       dsimp only [H, F, D, Functor.comp_obj, Functor.comp_map] at hh ⊢
       rw [CategoryTheory.Functor.map_id] at hh
       simpa only [Category.id_comp] using hh
-    have h2 : U.map s₂ ≫ e₄.hom = e₃.hom ≫ b := by
-      rw [hs₂]
-      simp only [t, Category.assoc, Iso.inv_hom_id, Category.comp_id]
     have hd := baseDerivedExtension_coherent_triangle_distinguished R A B
       m₁.derived m₁.counit T hT
     have he : (ComposableArrows.mk₄ ((H i).map (D.map T.mor₁))
@@ -346,10 +346,7 @@ theorem exists_baseDerivedTensor_canonical_row_completion
     apply restrict_exact_row Algebra.TensorProduct.includeRight.toRingHom
     exact ComposableArrows.exact_of_iso
       (ComposableArrows.isoMk₄ e₁ e₂ e₃ e₄ e₅ h0 h1 h2 h3).symm he
-  · have h2 : U.map s₂ ≫ e₄.hom = e₃.hom ≫ b := by
-      rw [hs₂]
-      simp only [t, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-    dsimp only [U, e₄, e₃, c₃, W, F, D, H, b, Functor.leftDerivedNatIso,
+  · dsimp only [U, e₄, e₃, c₃, W, F, D, H, b, Functor.leftDerivedNatIso,
       Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.refl_hom,
       Functor.comp_obj, Functor.comp_map] at h2 ⊢
     simpa only [Category.assoc] using h2

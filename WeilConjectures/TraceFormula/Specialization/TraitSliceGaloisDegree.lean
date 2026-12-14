@@ -54,7 +54,7 @@ theorem isPGroup_of_forall_mem_range {F L M Ω : Type*} [Field F] [Field L] [Fie
   set c : Ω := b ^ q ^ m
   have hc : IsSeparable F c := by
     rw [← hs]
-    exact mem_separableClosure_iff.1 s.2
+    exact mem_separableClosure_iff.1 s.property
   -- the Galois closure `N` of `F(c)` (the splitting field of its minimal polynomial)
   set f := minpoly F c
   set N := adjoin F (f.rootSet Ω)

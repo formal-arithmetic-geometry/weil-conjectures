@@ -90,7 +90,7 @@ variable (sq : IsPushout t l r b)
 /-- In a pushout square in an abelian category, the two parallel legs `l : X₁ ⟶ X₃` and
 `r : X₂ ⟶ X₄` have isomorphic cokernels. -/
 noncomputable def cokernelIso : cokernel l ≅ cokernel r where
-  hom := cokernel.map l r t b sq.w.symm
+  hom := cokernel.map l r t b sq.w
   inv := cokernel.desc r (sq.desc 0 (cokernel.π l) (by simp)) (by simp)
   hom_inv_id := by
     rw [← cancel_epi (cokernel.π l)]

@@ -129,7 +129,12 @@ theorem exists_normalizedScalarUnit (l : ℕ) [Fact l.Prime]
       Iso.refl_hom, Iso.refl_inv, NatTrans.id_app]
     erw [s.T.map_id]
     simp only [Category.id_comp, Functor.map_comp]
-    rfl
+    have h := (DerivedCategory.singleFunctorIsoCompQ (Systems T (Arings l E T)) 0).hom.naturality
+      e₀.hom
+    simp only [DerivedCategory.singleFunctorIsoCompQ_hom_app, Category.comp_id,
+      Category.id_comp] at h
+    congr 2
+    exact (Category.id_comp _).trans h
   unfold unitNormalization
   change (s.adjunction.homEquiv (DerivedCategory.Q.obj P)
     (DerivedCategory.Q.obj Q)) e.hom ≫
@@ -139,6 +144,10 @@ theorem exists_normalizedScalarUnit (l : ℕ) [Fact l.Prime]
   rw [he, hg, ← Category.assoc]
   erw [ht]
   rw [← Functor.map_comp, hf, he₀]
-  rfl
+  have h := (DerivedCategory.singleFunctorIsoCompQ (Systems T (Rrings l T)) 0).hom.naturality
+    (scalarGenerator l E T)
+  simp only [DerivedCategory.singleFunctorIsoCompQ_hom_app, Category.comp_id,
+    Category.id_comp] at h
+  exact h.symm
 
 end AlgebraicGeometry.ProEtale.SpTowerClasses

@@ -74,28 +74,28 @@ open TensorProduct in
 theorem Module.Invertible.of_isLocalized_span {R M : Type*} [CommRing R] [AddCommGroup M]
     [Module R M] [Module.FinitePresentation R M] (s : Set R) (spn : Ideal.span s = ⊤)
     (Rₚ : s → Type*) [∀ r, CommRing (Rₚ r)] [∀ r, Algebra R (Rₚ r)]
-    [∀ r, IsLocalization.Away r.1 (Rₚ r)]
+    [∀ r, IsLocalization.Away r.val (Rₚ r)]
     (Mₚ : s → Type*) [∀ r, AddCommGroup (Mₚ r)] [∀ r, Module R (Mₚ r)]
     [∀ r, Module (Rₚ r) (Mₚ r)] [∀ r, IsScalarTower R (Rₚ r) (Mₚ r)]
-    (f : ∀ r, M →ₗ[R] Mₚ r) [∀ r, IsLocalizedModule.Away r.1 (f r)]
+    (f : ∀ r, M →ₗ[R] Mₚ r) [∀ r, IsLocalizedModule.Away r.val (f r)]
     (H : ∀ r, Nonempty (Mₚ r ≃ₗ[Rₚ r] Rₚ r)) : Module.Invertible R M := by
   let dl (r : s) : Module.Dual R M →ₗ[R] Module.Dual (Rₚ r) (Mₚ r) :=
-    IsLocalizedModule.mapExtendScalars (.powers r.1) (f r) (Algebra.linearMap R (Rₚ r)) (Rₚ r)
-  let e (r : s) := IsLocalization.moduleTensorEquiv (.powers r.1) (Rₚ r)
+    IsLocalizedModule.mapExtendScalars (.powers r.val) (f r) (Algebra.linearMap R (Rₚ r)) (Rₚ r)
+  let e (r : s) := IsLocalization.moduleTensorEquiv (.powers r.val) (Rₚ r)
     (Module.Dual (Rₚ r) (Mₚ r)) (Mₚ r)
   refine ⟨bijective_of_isLocalized_span s spn
     (fun r ↦ Module.Dual (Rₚ r) (Mₚ r) ⊗[R] Mₚ r) (fun r ↦ map (dl r) (f r))
     Rₚ (fun r ↦ Algebra.linearMap R (Rₚ r)) _ fun r ↦ ?_⟩
   have : Module.Invertible (Rₚ r) (Mₚ r) := .congr (H r).some.symm
-  have hmap : IsLocalizedModule.map (.powers r.1) (map (dl r) (f r))
+  have hmap : IsLocalizedModule.map (.powers r.val) (map (dl r) (f r))
       (Algebra.linearMap R (Rₚ r)) (contractLeft R M) =
       ((contractLeft (Rₚ r) (Mₚ r)).restrictScalars R) ∘ₗ
         ((e r).symm.restrictScalars R).toLinearMap := by
-    refine IsLocalizedModule.linearMap_ext (.powers r.1) (map (dl r) (f r))
+    refine IsLocalizedModule.linearMap_ext (.powers r.val) (map (dl r) (f r))
       (Algebra.linearMap R (Rₚ r)) ?_
     rw [IsLocalizedModule.map_comp]
     ext φ m
-    exact (IsLocalizedModule.map_apply (.powers r.1) (f r)
+    exact (IsLocalizedModule.map_apply (.powers r.val) (f r)
       (Algebra.linearMap R (Rₚ r)) φ m).symm
   rw [hmap]
   exact (Module.Invertible.bijective (R := Rₚ r) (M := Mₚ r)).comp (e r).symm.bijective

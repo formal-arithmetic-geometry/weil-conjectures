@@ -44,8 +44,11 @@ theorem moduleAbelianForget_kInjective_directImage_quasiIso
     etaleModuleAbelianRingedPresentation Λ v
   let := hC
   let := hD
+  have := eM.functor.preservesZeroMorphisms_of_full
   have : eM.functor.Additive := eM.functor.additive_of_preserves_binary_products
+  have := eA.functor.preservesZeroMorphisms_of_full
   have : eA.functor.Additive := eA.functor.additive_of_preserves_binary_products
+  have := eB.functor.preservesZeroMorphisms_of_full
   have : eB.functor.Additive := eB.functor.additive_of_preserves_binary_products
   let := HasDerivedCategory.standard
     (SheafOfModules.{u + 1}

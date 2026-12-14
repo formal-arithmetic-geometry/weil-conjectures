@@ -24,8 +24,8 @@ open CategoryTheory CategoryTheory.Limits Opposite WeilConjectures
 open AlgebraicGeometry.Scheme
 namespace AlgebraicGeometry.ProEtale.SpTowerClasses
 
-attribute [local implicit_reducible] spCoefficientCommRings Functor.ofOpSequence
-  Functor.ofSequence SpTowerShriek.tau MorphismProperty
+attribute [local implicit_reducible] spCoefficientCommRings Functor.ofOpSequence SpTowerShriek.tau
+  MorphismProperty
 
 attribute [local irreducible] Scheme.proEtaleConstantRingComparison
   Scheme.proEtaleRingDirectImageMap

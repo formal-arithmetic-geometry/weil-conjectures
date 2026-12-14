@@ -98,20 +98,20 @@ abbrev FPIndex : Type u := Σ i : F.I, ((E i).e.ker.FGSub)
 variable {F E}
 
 /-- The stage `V(K)` attached to an index. -/
-noncomputable abbrev fpObj (c : FPIndex F E) : Scheme.{u} := c.2.1.subscheme
+noncomputable abbrev fpObj (c : FPIndex F E) : Scheme.{u} := c.2.val.subscheme
 
 /-- The structure morphism of a stage. -/
-noncomputable abbrev fpP (c : FPIndex F E) : fpObj c ⟶ S := c.2.1.subschemeι ≫ (E c.1).q
+noncomputable abbrev fpP (c : FPIndex F E) : fpObj c ⟶ S := c.2.val.subschemeι ≫ (E c.1).q
 
-lemma ker_le_ker (c : FPIndex F E) : c.2.1.subschemeι.ker ≤ (E c.1).e.ker := by
-  rw [ker_subschemeι]; exact c.2.2.1
+lemma ker_le_ker (c : FPIndex F E) : c.2.val.subschemeι.ker ≤ (E c.1).e.ker := by
+  rw [ker_subschemeι]; exact c.2.property.1
 
 /-- The closed immersion of `F.D.obj i` into a stage. -/
 noncomputable abbrev fpT (c : FPIndex F E) : F.D.obj c.1 ⟶ fpObj c :=
-  IsClosedImmersion.lift c.2.1.subschemeι (E c.1).e (ker_le_ker c)
+  IsClosedImmersion.lift c.2.val.subschemeι (E c.1).e (ker_le_ker c)
 
 @[reassoc (attr := simp)]
-lemma fpT_ι (c : FPIndex F E) : fpT c ≫ c.2.1.subschemeι = (E c.1).e :=
+lemma fpT_ι (c : FPIndex F E) : fpT c ≫ c.2.val.subschemeι = (E c.1).e :=
   IsClosedImmersion.lift_fac _ _ _
 
 @[reassoc (attr := simp)]
@@ -131,16 +131,16 @@ def FPHom (c d : FPIndex F E) : Type u :=
 noncomputable instance : SmallCategory (FPIndex F E) where
   Hom := FPHom
   id c := ⟨𝟙 _, Category.comp_id _, Category.id_comp _⟩
-  comp g g' := ⟨g.1 ≫ g'.1, by rw [← Category.assoc, g.2.1, g'.2.1],
-    by rw [Category.assoc, g'.2.2, g.2.2]⟩
+  comp g g' := ⟨g.val ≫ g'.val, by rw [← Category.assoc, g.property.1, g'.property.1],
+    by rw [Category.assoc, g'.property.2, g.property.2]⟩
   id_comp g := Subtype.ext (Category.id_comp _)
   comp_id g := Subtype.ext (Category.comp_id _)
   assoc g g' g'' := Subtype.ext (Category.assoc _ _ _)
 
 lemma fpHom_comp_val {c d e : FPIndex F E} (g : c ⟶ d) (g' : d ⟶ e) :
-    (g ≫ g').1 = g.1 ≫ g'.1 := rfl
+    (g ≫ g').val = g.val ≫ g'.val := rfl
 
-lemma fpHom_id_val (c : FPIndex F E) : (𝟙 c : c ⟶ c).1 = 𝟙 _ := rfl
+lemma fpHom_id_val (c : FPIndex F E) : (𝟙 c : c ⟶ c).val = 𝟙 _ := rfl
 
 
 /-- The morphism `V(K') ⟶ V(K)` for `K ≤ K'`. -/
@@ -149,7 +149,7 @@ noncomputable def fpIncl (i : F.I) {K K' : (E i).e.ker.FGSub} (h : K ≤ K') :
   ⟨inclusion h, by
     simp only [fpH, Category.assoc]
     congr 1
-    rw [← cancel_mono (K.1.subschemeι), Category.assoc, inclusion_subschemeι, fpT_ι, fpT_ι],
+    rw [← cancel_mono (K.val.subschemeι), Category.assoc, inclusion_subschemeι, fpT_ι, fpT_ι],
     by simp [fpP]⟩
 
 
@@ -161,7 +161,7 @@ variable (F E) [CompactSpace S] [QuasiSeparatedSpace S] (i : F.I)
 `F.D.obj i` cut out by the subideal sheaves of finite type. -/
 @[simps]
 noncomputable def fgSubP : (E i).e.ker.fgSubDiagram ⟶ (Functor.const _).obj S where
-  app K := K.unop.1.subschemeι ≫ (E i).q
+  app K := K.unop.val.subschemeι ≫ (E i).q
   naturality K K' g := by simp
 
 /-- `F.D.obj i` is the closed subscheme cut out by its ideal sheaf. -/
@@ -176,7 +176,7 @@ omit [CompactSpace S] [QuasiSeparatedSpace S] in
 variable {F E} in
 lemma fpT_eq (K : (E i).e.ker.FGSub) :
     fpT (⟨i, K⟩ : FPIndex F E) = fpφ F E i ≫ (E i).e.ker.fgSubCone.π.app (.op K) := by
-  rw [← cancel_mono K.1.subschemeι, fpT_ι, Category.assoc, fgSubCone_π_app,
+  rw [← cancel_mono K.val.subschemeι, fpT_ι, Category.assoc, fgSubCone_π_app,
     inclusion_subschemeι, IsClosedImmersion.lift_fac]
 
 variable {F E}
@@ -245,27 +245,27 @@ instance : IsCofiltered (FPIndex F E) where
     exact ⟨⟨j, K⟩, fpIncl j hK₁ ≫ fpHomMk g₁ f₁ rfl hg₁ hg₁',
       fpIncl j hK₂ ≫ fpHomMk g₂ f₂ rfl hg₂ hg₂', trivial⟩
   cone_maps {c' c} u v := by
-    have h : fpH c' ≫ u.1 = fpH c' ≫ v.1 := u.2.1.trans v.2.1.symm
+    have h : fpH c' ≫ u.val = fpH c' ≫ v.val := u.property.1.trans v.property.1.symm
     obtain ⟨k, hik, hjk, hk⟩ := Scheme.exists_hom_hom_comp_eq_comp_of_locallyOfFiniteType
-      F.D (pNatTrans F) (fpP c) (Cone.mk X F.π) F.isLimit (i := c'.1) (fpT c' ≫ u.1)
-      (by rw [Category.assoc, u.2.2, fpT_fpP]; rfl) (j := c'.1) (fpT c' ≫ v.1)
-      (by rw [Category.assoc, v.2.2, fpT_fpP]; rfl) (by simpa using h)
+      F.D (pNatTrans F) (fpP c) (Cone.mk X F.π) F.isLimit (i := c'.1) (fpT c' ≫ u.val)
+      (by rw [Category.assoc, u.property.2, fpT_fpP]; rfl) (j := c'.1) (fpT c' ≫ v.val)
+      (by rw [Category.assoc, v.property.2, fpT_fpP]; rfl) (by simpa using h)
     obtain ⟨k', e, he⟩ := IsCofilteredOrEmpty.cone_maps hik hjk
-    have hw : F.D.map (e ≫ hik) ≫ fpT c' ≫ u.1 = F.D.map (e ≫ hik) ≫ fpT c' ≫ v.1 := by
-      calc F.D.map (e ≫ hik) ≫ fpT c' ≫ u.1 = F.D.map e ≫ F.D.map hik ≫ fpT c' ≫ u.1 := by
+    have hw : F.D.map (e ≫ hik) ≫ fpT c' ≫ u.val = F.D.map (e ≫ hik) ≫ fpT c' ≫ v.val := by
+      calc F.D.map (e ≫ hik) ≫ fpT c' ≫ u.val = F.D.map e ≫ F.D.map hik ≫ fpT c' ≫ u.val := by
             rw [Functor.map_comp, Category.assoc]
-        _ = F.D.map e ≫ F.D.map hjk ≫ fpT c' ≫ v.1 := by rw [hk]
-        _ = F.D.map (e ≫ hjk) ≫ fpT c' ≫ v.1 := by rw [Functor.map_comp, Category.assoc]
+        _ = F.D.map e ≫ F.D.map hjk ≫ fpT c' ≫ v.val := by rw [hk]
+        _ = F.D.map (e ≫ hjk) ≫ fpT c' ≫ v.val := by rw [Functor.map_comp, Category.assoc]
         _ = _ := by rw [he]
     obtain ⟨K₁, g₁, hg₁, hg₁'⟩ := exists_fpT_comp_eq k' (F.D.map (e ≫ hik) ≫ fpT c')
       (by rw [Category.assoc, fpT_fpP, F.map_p])
     let m := fpHomMk g₁ (e ≫ hik) rfl hg₁ hg₁'
-    obtain ⟨K₂, hK, hincl⟩ := exists_inclusion_comp_eq k' K₁ (g₁ ≫ u.1) (g₁ ≫ v.1)
-      (by rw [Category.assoc, u.2.2, hg₁']) (by rw [Category.assoc, v.2.2, hg₁'])
+    obtain ⟨K₂, hK, hincl⟩ := exists_inclusion_comp_eq k' K₁ (g₁ ≫ u.val) (g₁ ≫ v.val)
+      (by rw [Category.assoc, u.property.2, hg₁']) (by rw [Category.assoc, v.property.2, hg₁'])
       (by rw [← Category.assoc, hg₁, Category.assoc, hw, ← Category.assoc, ← hg₁,
         Category.assoc])
     refine ⟨⟨k', K₂⟩, fpIncl k' hK ≫ m, Subtype.ext ?_⟩
-    change inclusion hK ≫ g₁ ≫ u.1 = inclusion hK ≫ g₁ ≫ v.1
+    change inclusion hK ≫ g₁ ≫ u.val = inclusion hK ≫ g₁ ≫ v.val
     simpa only [Category.assoc] using hincl
 
 
@@ -275,13 +275,13 @@ variable (F E)
 @[simps]
 noncomputable def fpDiagram : FPIndex F E ⥤ Scheme.{u} where
   obj := fpObj
-  map g := g.1
+  map g := g.val
 
 /-- The cone with point `X` over the finitely presented stages. -/
 @[simps]
 noncomputable def fpπ : (Functor.const (FPIndex F E)).obj X ⟶ fpDiagram F E where
   app := fpH
-  naturality c d g := by simpa using g.2.1.symm
+  naturality c d g := by simpa using g.property.1.symm
 
 variable {F E}
 
@@ -307,7 +307,7 @@ lemma fpLiftApp_fpT (s : Cone (fpDiagram F E)) (j : F.I) (K : (E j).e.ker.FGSub)
   rfl
 
 lemma fpLiftApp_e (s : Cone (fpDiagram F E)) (j : F.I) :
-    fpLiftApp s j ≫ (E j).e = s.π.app ⟨j, ⊥⟩ ≫ (⊥ : (E j).e.ker.FGSub).1.subschemeι := by
+    fpLiftApp s j ≫ (E j).e = s.π.app ⟨j, ⊥⟩ ≫ (⊥ : (E j).e.ker.FGSub).val.subschemeι := by
   rw [← fpLiftApp_fpT s j ⊥, Category.assoc, fpT_ι]
 
 lemma fpLiftApp_map (s : Cone (fpDiagram F E)) {j j' : F.I} (g : j ⟶ j') :
@@ -317,7 +317,7 @@ lemma fpLiftApp_map (s : Cone (fpDiagram F E)) {j j' : F.I} (g : j ⟶ j') :
     (F.D.map g ≫ fpT (⟨j', ⊥⟩ : FPIndex F E)) (by rw [Category.assoc, fpT_fpP, F.map_p])
   let m := fpHomMk g₁ g rfl hg₁ hg₁'
   have h₁ : F.D.map g ≫ (E j').e =
-      fpT (⟨j, K⟩ : FPIndex F E) ≫ g₁ ≫ (⊥ : (E j').e.ker.FGSub).1.subschemeι := by
+      fpT (⟨j, K⟩ : FPIndex F E) ≫ g₁ ≫ (⊥ : (E j').e.ker.FGSub).val.subschemeι := by
     rw [← Category.assoc, hg₁, Category.assoc, fpT_ι]
   rw [Category.assoc, h₁, ← Category.assoc, ← Category.assoc, fpLiftApp_fpT, ← s.w m]
   rfl
@@ -355,7 +355,7 @@ theorem Scheme.Hom.exists_finiteApproximation_of_isIntegralHom {X S : Scheme.{u}
     I := FiniteApproximation.FPIndex F E
     D := FiniteApproximation.fpDiagram F E
     p := FiniteApproximation.fpP
-    map_p g := g.2.2
+    map_p g := g.property.2
     isFinite_p c := by dsimp [FiniteApproximation.fpP]; infer_instance
     π := FiniteApproximation.fpπ F E
     isLimit := FiniteApproximation.isLimitFpCone

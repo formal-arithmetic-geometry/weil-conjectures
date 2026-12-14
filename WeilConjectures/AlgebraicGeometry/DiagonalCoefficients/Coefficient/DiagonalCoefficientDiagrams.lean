@@ -39,9 +39,9 @@ both integration identities as equations in its coefficient-linear derived categ
 structure Family (Y : Scheme.{u}) where
   zl : Diagram (Profinite.continuousMapRingObj.{u} ℤ_[l]) Y (zlLine l)
   integral : ∀ E : PadicAlgCl.FiniteIntermediateField l,
-    Diagram (Profinite.padicIntegersRingObj.{u} l E.1) Y (fun X ↦ spIntegralTwist X l E)
+    Diagram (Profinite.padicIntegersRingObj.{u} l E.val) Y (fun X ↦ spIntegralTwist X l E)
   rational : ∀ E : PadicAlgCl.FiniteIntermediateField l,
-    Diagram (Profinite.continuousMapRingObj.{u} E.1) Y (fun X ↦ spRationalTwist X l E)
+    Diagram (Profinite.continuousMapRingObj.{u} E.val) Y (fun X ↦ spRationalTwist X l E)
   closure : Diagram (Profinite.padicAlgClRingObj.{u} l) Y (fun X ↦ spQbarTwist X l)
   toIntegral : ∀ E : PadicAlgCl.FiniteIntermediateField l,
     ScalarCompatibility (integralMap l E) Y (zlLine l) (fun X ↦ spIntegralTwist X l E)
@@ -94,7 +94,7 @@ def FiniteRoots.toLine {X : Scheme.{u}} {N : ℕ} (r : FiniteRoots X N)
 `n+1`. -/
 def quotientMap (E : PadicAlgCl.FiniteIntermediateField l)
     (π : PadicAlgCl.integers l E) (n : ℕ) :
-    Profinite.padicIntegersRingObj.{u} l E.1 ⟶
+    Profinite.padicIntegersRingObj.{u} l E.val ⟶
       Profinite.continuousMapRingObj.{u} (completedResidue l E π n) :=
   (sheafCompose (coherentTopology Profinite.{u})
     (forget₂ RingCat.{u + 1} Ab.{u + 1})).map (completedReduction l E π n)

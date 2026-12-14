@@ -111,7 +111,7 @@ private theorem finiteScalarMap_stalk
         (Scheme.pointSmallEtale y).sheafFiber.map (finiteScalarMap φ i F) ≫
           stalkRestrict (ModuleCat.{u + 1} A) i y t ((scalar φ D).obj F) =
       (moduleScalar φ).map (stalkRestrict (ModuleCat.{u + 1} R) i y t F) ≫
-        (scalarStalkIso φ t.1 F).hom := by
+        (scalarStalkIso φ t.val F).hom := by
   let E := moduleScalar φ
   let p := Scheme.pointSmallEtale y
   have : E.IsLeftAdjoint :=
@@ -119,12 +119,12 @@ private theorem finiteScalarMap_stalk
   apply (isColimitOfPreserves E
     (p.isColimitPresheafFiberCocone ((lowerStar (ModuleCat.{u + 1} R) i).obj F).obj)).hom_ext
   intro j
-  let U := j.unop.1
-  let z := j.unop.2
+  let U := j.unop.obj
+  let z := j.unop.val
   change E.map (p.toPresheafFiber U z _) ≫ _ =
     E.map (p.toPresheafFiber U z _) ≫
       E.map (stalkRestrict (ModuleCat.{u + 1} R) i y t F) ≫
-        (scalarStalkIso φ t.1 F).hom
+        (scalarStalkIso φ t.val F).hom
   erw [reassoc_of% (scalarStalkIso_germ φ y
     ((lowerStar (ModuleCat.{u + 1} R) i).obj F) U z)]
   erw [reassoc_of% (p.toPresheafFiber_naturality (finiteScalarMap φ i F).hom U z)]
@@ -145,9 +145,9 @@ private theorem finiteScalarMap_isIso_stalk
   have : E.Additive :=
     (ModuleCat.extendRestrictScalarsAdj.{u + 1, u + 1, u + 1} φ).left_adjoint_additive
   let f := fun t : Scheme.Hom.GeometricFiber i y ↦
-    (Scheme.pointSmallEtale t.1).sheafFiber.obj F
+    (Scheme.pointSmallEtale t.val).sheafFiber.obj F
   let e := E.mapIso (stalkIsoPi (ModuleCat.{u + 1} R) i y F) ≪≫
-    PreservesProduct.iso E f ≪≫ Pi.mapIso (fun t ↦ scalarStalkIso φ t.1 F)
+    PreservesProduct.iso E f ≪≫ Pi.mapIso (fun t ↦ scalarStalkIso φ t.val F)
   have he :
       (scalarStalkIso φ y ((lowerStar (ModuleCat.{u + 1} R) i).obj F)).hom ≫
           (Scheme.pointSmallEtale y).sheafFiber.map (finiteScalarMap φ i F) ≫

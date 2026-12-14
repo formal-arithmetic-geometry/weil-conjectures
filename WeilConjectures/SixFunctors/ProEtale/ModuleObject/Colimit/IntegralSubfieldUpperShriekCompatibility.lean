@@ -53,11 +53,11 @@ the mate `Rg^!_{𝒪_E} ⋙ T_Z ⟶ T_Y ⋙ Rg^!_{𝒪_F}` of the inverse of (Pu
 theorem isIso_mateEquiv_boundedConstructibleLowerStarExtendScalarsIntegralSubfield
     [IsProper g.left] :
     IsIso (mateEquiv
-      (Adjunction.ofIsLeftAdjoint (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.1 g))
-      (Adjunction.ofIsLeftAdjoint (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ F.1 g))
+      (Adjunction.ofIsLeftAdjoint (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.val g))
+      (Adjunction.ofIsLeftAdjoint (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ F.val g))
       (TwoSquare.mk (boundedConstructibleExtendScalarsIntegralSubfield Z.left ℓ h)
-        (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.1 g)
-        (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ F.1 g)
+        (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.val g)
+        (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ F.val g)
         (boundedConstructibleExtendScalarsIntegralSubfield Y.left ℓ h)
         (inv (boundedConstructibleLowerStarExtendScalarsIntegralSubfield ℓ h g)))) := by
   have := noetherianSpace_left_of_over Z
@@ -66,22 +66,22 @@ theorem isIso_mateEquiv_boundedConstructibleLowerStarExtendScalarsIntegralSubfie
   obtain ⟨d, hex⟩ := hex
   obtain ⟨b, hb⟩ := hex
   have := (Adjunction.ofIsLeftAdjoint
-    (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.1 g)).right_adjoint_additive
+    (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.val g)).right_adjoint_additive
   have := linear_boundedConstructibleLowerStar_padicIntegers ℓ F g
-  have hμ (i : Fin d) (K : Dᵇc(Z.left)⟦Profinite.padicIntegersRingObj ℓ F.1⟧) :=
+  have hμ (i : Fin d) (K : Dᵇc(Z.left)⟦Profinite.padicIntegersRingObj ℓ F.val⟧) :=
     boundedConstructibleLowerStar_map_smul_id_padicIntegers ℓ F g (b i) K
-  have hZ (K : Dᵇc(Z.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) := hb Z.left K
-  have hY (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) := hb Y.left K
+  have hZ (K : Dᵇc(Z.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) := hb Z.left K
+  have hY (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) := hb Y.left K
   have H := Adjunction.isIso_mateEquiv_inv_of_isIso_biproductDesc_unit
     (boundedConstructibleExtendRestrictScalarsIntegralSubfieldAdjunction Z.left ℓ h)
     (boundedConstructibleExtendRestrictScalarsIntegralSubfieldAdjunction Y.left ℓ h)
-    (Adjunction.ofIsLeftAdjoint (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.1 g))
-    (Adjunction.ofIsLeftAdjoint (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ F.1 g))
+    (Adjunction.ofIsLeftAdjoint (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.val g))
+    (Adjunction.ofIsLeftAdjoint (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ F.val g))
     (boundedConstructibleLowerStarRestrictScalarsIntegralSubfieldIso ℓ h g)
     (TwoSquare.mk _ _ _ _ (boundedConstructibleLowerStarExtendScalarsIntegralSubfield ℓ h g))
     (Equiv.apply_symm_apply _ _)
-    (fun i ↦ (Linear.toCatCenter (PadicAlgCl.integers ℓ F.1) _ (b i)).asHom)
-    (fun i ↦ (Linear.toCatCenter (PadicAlgCl.integers ℓ F.1) _ (b i)).asHom)
+    (fun i ↦ (Linear.toCatCenter (PadicAlgCl.integers ℓ F.val) _ (b i)).asHom)
+    (fun i ↦ (Linear.toCatCenter (PadicAlgCl.integers ℓ F.val) _ (b i)).asHom)
     hμ hZ hY
   with_reducible exact H
 

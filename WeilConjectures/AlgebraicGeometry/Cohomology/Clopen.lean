@@ -111,7 +111,7 @@ theorem preservesEpimorphisms_sheafPushforward (hU : IsClosed (U : Set X)) :
       rfl
   · refine ⟨W ⊓ ⟨(U : Set X)ᶜ, hU.isOpen_compl⟩, inf_le_left, ⟨0, ?_⟩, ⟨hx, hxU⟩⟩
     have h : (Opens.map U.ι.base).obj (W ⊓ ⟨(U : Set X)ᶜ, hU.isOpen_compl⟩) = ⊥ :=
-      eq_bot_iff.2 fun y hy ↦ (hy.2 y.2).elim
+      eq_bot_iff.2 fun y hy ↦ (hy.2 y.property).elim
     have := AddCommGrpCat.subsingleton_of_isZero (TopCat.Sheaf.isTerminalOfEqEmpty B h).isZero
     exact @Subsingleton.elim _ this _ _
 
@@ -288,7 +288,7 @@ theorem isIso_biproduct_lift_restrictAdjunction_unit {ι : Type} [Finite ι] (U 
     obtain ⟨i, hi⟩ := Opens.mem_iSup.mp hx'
     exact Opens.mem_iSup.mpr ⟨i, by rw [hVU]; exact ⟨hi, hx⟩⟩
   let ψ : E.obj M ⟶ AddCommGrpCat.of ((i : ι) → Γ(M, V i)) :=
-    AddCommGrpCat.ofHom (AddMonoidHom.pi fun i ↦ (F.1.map (homOfLE (hVW i)).op).hom)
+    AddCommGrpCat.ofHom (AddMonoidHom.pi fun i ↦ (F.obj.map (homOfLE (hVW i)).op).hom)
   have hψ : Function.Bijective ψ := by
     refine ⟨(injective_iff_map_eq_zero _).2 fun x hx ↦ ?_, fun y ↦ ?_⟩
     · refine F.eq_of_locally_eq' V W (fun i ↦ homOfLE (hVW i)) hV x 0 fun i ↦ ?_

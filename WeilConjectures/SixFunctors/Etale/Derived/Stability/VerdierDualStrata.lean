@@ -287,7 +287,7 @@ theorem exists_opens_smooth_isFiniteLocallyConstantSheaf {k : Type u} [Field k] 
   have : Smooth (O.ι ≫ aZ) := by
     rw [← Scheme.Hom.smoothLocus_eq_top_iff, ← Scheme.Hom.preimage_smoothLocus_eq, eq_top_iff]
     rintro x -
-    exact hOS x.2
+    exact hOS x.property
   obtain ⟨n, hn⟩ := exists_topologicalKrullDim_eq (O.ι ≫ aZ)
   have hsm := (smoothOfRelativeDimension_iff_topologicalKrullDim_eq (O.ι ≫ aZ) n).2 hn
   -- the restricted model

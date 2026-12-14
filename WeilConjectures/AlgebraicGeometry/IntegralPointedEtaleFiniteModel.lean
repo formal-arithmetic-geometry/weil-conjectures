@@ -28,30 +28,30 @@ theorem exists_pointed_etale_finite_model
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IsIntegralHom f]
     {Ω : Type u} [Field Ω] [IsAlgClosed Ω] (y : Spec (.of Ω) ⟶ Y)
     (t : Scheme.Hom.GeometricFiber f y) (V : X.Etale)
-    (v : (Scheme.pointSmallEtale t.1).fiber.obj V) :
-    ∃ (c : Scheme.Hom.Nbhd y) (Z : Scheme.{u}) (g : Z ⟶ c.1.left),
-      IsFinite g ∧ ∃ (ρ : pullback c.1.hom f ⟶ Z),
-      ρ ≫ g = pullback.fst c.1.hom f ∧
+    (v : (Scheme.pointSmallEtale t.val).fiber.obj V) :
+    ∃ (c : Scheme.Hom.Nbhd y) (Z : Scheme.{u}) (g : Z ⟶ c.obj.left),
+      IsFinite g ∧ ∃ (ρ : pullback c.obj.hom f ⟶ Z),
+      ρ ≫ g = pullback.fst c.obj.hom f ∧
       ∃ (W : Z.Etale) (r : Spec (.of Ω) ⟶ pullback W.hom ρ)
         (a : pullback W.hom ρ ⟶ V.left),
-        a ≫ V.hom = pullback.snd W.hom ρ ≫ pullback.snd c.1.hom f ∧
+        a ≫ V.hom = pullback.snd W.hom ρ ≫ pullback.snd c.obj.hom f ∧
         r ≫ a = v.left ∧ r ≫ pullback.snd W.hom ρ = basePt f c t := by
   classical
   obtain ⟨c₀⟩ := IsCofiltered.nonempty (C := Scheme.Hom.Nbhd y)
-  obtain ⟨U, hU, hu, -⟩ := exists_isAffineOpen_mem_and_subset (X := c₀.1.left)
-    (x := c₀.2.left (default : Spec (.of Ω))) (U := ⊤) trivial
+  obtain ⟨U, hU, hu, -⟩ := exists_isAffineOpen_mem_and_subset (X := c₀.obj.left)
+    (x := c₀.val.left (default : Spec (.of Ω))) (U := ⊤) trivial
   let c := c₀.restrict U hu
-  have : IsAffine c.1.left := hU
-  have : IsAffine ((𝟭 Scheme).obj c.1.left) := ‹IsAffine c.1.left›
-  let T := pullback c.1.hom f
-  have : IsAffine T := isAffine_of_isAffineHom (pullback.fst c.1.hom f)
-  let A := Γ(c.1.left, ⊤)
+  have : IsAffine c.obj.left := hU
+  have : IsAffine ((𝟭 Scheme).obj c.obj.left) := ‹IsAffine c.obj.left›
+  let T := pullback c.obj.hom f
+  have : IsAffine T := isAffine_of_isAffineHom (pullback.fst c.obj.hom f)
+  let A := Γ(c.obj.left, ⊤)
   let B := Γ(T, ⊤)
-  let : Algebra A B := (pullback.fst c.1.hom f).appTop.hom.toAlgebra
+  let : Algebra A B := (pullback.fst c.obj.hom f).appTop.hom.toAlgebra
   have : Algebra.IsIntegral A B := ⟨fun b ↦
     ((HasAffineProperty.iff_of_isAffine (P := @IsIntegralHom)).mp
-      (inferInstance : IsIntegralHom (pullback.fst c.1.hom f))).2 b⟩
-  let δ := pullback.snd c.1.hom f
+      (inferInstance : IsIntegralHom (pullback.fst c.obj.hom f))).2 b⟩
+  let δ := pullback.snd c.obj.hom f
   let z : Spec (.of Ω) ⟶ pullback V.hom δ :=
     pullback.lift v.left (basePt f c t) (by rw [basePt_snd]; exact Over.w v)
   let q := pullback.snd V.hom δ ≫ T.isoSpec.hom
@@ -67,17 +67,17 @@ theorem exists_pointed_etale_finite_model
       (A := A) (B := B) (fun _ : Unit ↦ P)
   let E := (hQ ()).some
   let Z := Spec (.of B₀)
-  let g : Z ⟶ c.1.left :=
-    Spec.map (CommRingCat.ofHom (algebraMap A B₀)) ≫ c.1.left.isoSpec.inv
+  let g : Z ⟶ c.obj.left :=
+    Spec.map (CommRingCat.ofHom (algebraMap A B₀)) ≫ c.obj.left.isoSpec.inv
   have hg : IsFinite g := by
     have : IsFinite (Spec.map (CommRingCat.ofHom (algebraMap A B₀))) :=
       (IsFinite.SpecMap_iff _).mpr (RingHom.finite_algebraMap.mpr hB₀)
     infer_instance
   let ρ : T ⟶ Z := T.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap B₀ B))
-  have hρ : ρ ≫ g = pullback.fst c.1.hom f := by
+  have hρ : ρ ≫ g = pullback.fst c.obj.hom f := by
     simp only [ρ, g, Category.assoc]
     rw [← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp, ← IsScalarTower.algebraMap_eq]
-    change _ ≫ Spec.map (pullback.fst c.1.hom f).appTop ≫ _ = _
+    change _ ≫ Spec.map (pullback.fst c.obj.hom f).appTop ≫ _ = _
     rw [Scheme.isoSpec_inv_naturality, Iso.hom_inv_id_assoc]
   have : AlgebraicGeometry.Etale (Spec.map (CommRingCat.ofHom (algebraMap B₀ (Q ()).Ring))) :=
     HasRingHomProperty.Spec_iff.mpr

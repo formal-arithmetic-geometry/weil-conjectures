@@ -65,14 +65,14 @@ of bounded constructible `𝒪_E`-complexes on `Z` representing
 `A ↦ Hom(Rp_* A, Res (L ⧸ ℓⁿ⁺¹))` on `Dᵇc(Z)⟦𝒪̲_E⟧`, compatibly with the reduction tower of
 `L ∈ Dᵇc(Y)⟦𝒪̲_E⟧`, then `G ⊗ᴸ 𝔽_E` lies in `Dᵇc(Z, 𝔽_E)`. -/
 theorem boundedConstructible_derivedReduction_homotopyLimit_of_representsOn
-    (L : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)
+    (L : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)
     {T : ℕᵒᵖ ⥤ DerivedCategory (Mod (Sheaf (ProEt.topology Z.left) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Z.left))}
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Z.left))}
     (hT : ∀ n, boundedConstructible _ (T.obj (op n)))
-    (ε : T ⋙ (lowerStar (Profinite.padicIntegersRingObj ℓ E.1) p.left).rightDerivedFunctor ⟶
+    (ε : T ⋙ (lowerStar (Profinite.padicIntegersRingObj ℓ E.val) p.left).rightDerivedFunctor ⟶
       ProEtale.reductionTower E L.obj)
     (hε : ∀ n,
-      ((lowerStar (Profinite.padicIntegersRingObj ℓ E.1) p.left).rightDerivedFunctor).RepresentsOn
+      ((lowerStar (Profinite.padicIntegersRingObj ℓ E.val) p.left).rightDerivedFunctor).RepresentsOn
       (boundedConstructible _) (ε.app (op n)))
     {c : Cone T} (hc : IsHomotopyLimit c) :
     ProEtale.DerivedCategory.boundedConstructible
@@ -91,14 +91,14 @@ of a tower `Tₙ` of bounded constructible `𝒪_E`-complexes on `Z` representin
 `A ↦ Hom(Rp_* A, Res (L ⧸ ℓⁿ⁺¹))` on `Dᵇc(Z)⟦𝒪̲_E⟧`, compatibly with the reduction tower of
 `L ∈ Dᵇc(Y)⟦𝒪̲_E⟧`, then `G` is bounded constructible. -/
 theorem boundedConstructible_homotopyLimit_of_representsOn
-    (L : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)
+    (L : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)
     {T : ℕᵒᵖ ⥤ DerivedCategory (Mod (Sheaf (ProEt.topology Z.left) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Z.left))}
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Z.left))}
     (hT : ∀ n, boundedConstructible _ (T.obj (op n)))
-    (ε : T ⋙ (lowerStar (Profinite.padicIntegersRingObj ℓ E.1) p.left).rightDerivedFunctor ⟶
+    (ε : T ⋙ (lowerStar (Profinite.padicIntegersRingObj ℓ E.val) p.left).rightDerivedFunctor ⟶
       ProEtale.reductionTower E L.obj)
     (hε : ∀ n,
-      ((lowerStar (Profinite.padicIntegersRingObj ℓ E.1) p.left).rightDerivedFunctor).RepresentsOn
+      ((lowerStar (Profinite.padicIntegersRingObj ℓ E.val) p.left).rightDerivedFunctor).RepresentsOn
       (boundedConstructible _) (ε.app (op n)))
     {c : Cone T} (hc : IsHomotopyLimit c) :
     boundedConstructible _ c.pt := by
@@ -118,19 +118,19 @@ theorem boundedConstructible_homotopyLimit_of_representsOn
 /-- For a proper `p` and `L ∈ Dᵇc(Y)⟦𝒪̲_E⟧`, the functor `A ↦ Hom(Rp_* A, L)` on `Dᵇc(Z)⟦𝒪̲_E⟧` is
 represented by an object of `Dᵇc(Z)⟦𝒪̲_E⟧`. -/
 theorem exists_bijective_boundedConstructibleLowerStar_padicIntegersRingObj
-    (L : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
-    ∃ (G : Dᵇc(Z.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)
-      (e : (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.1 p).obj G ⟶ L),
+    (L : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
+    ∃ (G : Dᵇc(Z.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)
+      (e : (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.val p).obj G ⟶ L),
       ∀ A, Function.Bijective
         (fun f : A ⟶ G ↦
-          (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.1 p).map f ≫ e) := by
-  let Φ := (lowerStar (Profinite.padicIntegersRingObj ℓ E.1) p.left).rightDerivedFunctor
-  let P := boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Z.left)
-  let F := PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.1 p
-  have hY := restrictScalarsIntegersModPowBoundedConstructible (ℓ := ℓ) (E := E.1)
+          (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.val p).map f ≫ e) := by
+  let Φ := (lowerStar (Profinite.padicIntegersRingObj ℓ E.val) p.left).rightDerivedFunctor
+  let P := boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Z.left)
+  let F := PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.val p
+  have hY := restrictScalarsIntegersModPowBoundedConstructible (ℓ := ℓ) (E := E.val)
   -- From a representation on `Dᵇc`, a representation for the ambient `Rp_*`.
-  have hrep {T : Dᵇc(Z.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧}
-      {M : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧} (ε : F.obj T ⟶ M)
+  have hrep {T : Dᵇc(Z.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧}
+      {M : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧} (ε : F.obj T ⟶ M)
       (h : ∀ A, Function.Bijective (fun f : A ⟶ T ↦ F.map f ≫ ε)) :
       Φ.RepresentsOn P ε.hom := by
     intro A hA
@@ -143,22 +143,22 @@ theorem exists_bijective_boundedConstructibleLowerStar_padicIntegersRingObj
   have : CompactSpace Y.left := QuasiCompact.compactSpace_of_compactSpace Y.hom
   have : IsNoetherian Y.left := ⟨⟩
   have hL : derivedCompleteIntegers ℓ E Y.left L.obj :=
-    derivedCompleteIntegers_of_boundedConstructible L.2
+    derivedCompleteIntegers_of_boundedConstructible L.property
   choose T ε hε using fun n : ℕ ↦
-    exists_bijective_boundedConstructibleLowerStar_comp_integersModPowRestriction ℓ E.1 (n + 1)
+    exists_bijective_boundedConstructibleLowerStar_comp_integersModPowRestriction ℓ E.val (n + 1)
       p (hY (n + 1) Y.left)
-      ((boundedConstructibleIntegersModPowReduction Y.left ℓ E.1 (n + 1)).obj L)
+      ((boundedConstructibleIntegersModPowReduction Y.left ℓ E.val (n + 1)).obj L)
   let M := ProEtale.reductionTower E L.obj
   have hεΦ : ∀ n, Φ.RepresentsOn P (M := M.obj (op n)) (ε n).hom := fun n ↦ hrep _ (hε n)
   let Ttower := Functor.RepresentsOn.tower (Φ := Φ) (P := P) (T := fun n ↦ (T n).obj) (M := M)
-    (fun n ↦ (T n).2) hεΦ
+    (fun n ↦ (T n).property) hεΦ
   let επ := Functor.RepresentsOn.towerπ (Φ := Φ) (P := P) (T := fun n ↦ (T n).obj) (M := M)
-    (fun n ↦ (T n).2) hεΦ
+    (fun n ↦ (T n).property) hεΦ
   have hεπ : ∀ n, Φ.RepresentsOn P (επ.app (op n)) := fun n ↦ hεΦ n
   obtain ⟨e, -, he⟩ := Functor.RepresentsOn.exists_of_isHomotopyLimit επ hεπ
     (isHomotopyLimit_homotopyLimitCone Ttower) (isHomotopyLimit_reductionTowerCone hL)
   have hG : P (homotopyLimit Ttower) :=
-    boundedConstructible_homotopyLimit_of_representsOn ℓ E p L (fun n ↦ (T n).2) επ hεπ
+    boundedConstructible_homotopyLimit_of_representsOn ℓ E p L (fun n ↦ (T n).property) επ hεπ
       (isHomotopyLimit_homotopyLimitCone Ttower)
   refine ⟨⟨homotopyLimit Ttower, hG⟩, ObjectProperty.homMk e, fun A ↦ ?_⟩
   let e₁ : (A ⟶ (⟨homotopyLimit Ttower, hG⟩ : P.FullSubcategory)) ≃
@@ -169,13 +169,13 @@ theorem exists_bijective_boundedConstructibleLowerStar_padicIntegersRingObj
   have : (fun f : A ⟶ ⟨homotopyLimit Ttower, hG⟩ ↦ F.map f ≫ ObjectProperty.homMk e) =
       e₂ ∘ (fun f : A.obj ⟶ homotopyLimit Ttower ↦ Φ.map f ≫ e) ∘ e₁ := by funext f; rfl
   rw [this]
-  exact e₂.bijective.comp ((he _ A.2).comp e₁.bijective)
+  exact e₂.bijective.comp ((he _ A.property).comp e₁.bijective)
 
 /-- For a finite subextension `E ⊆ ℚ̄_ℓ` and a proper morphism `g : Z ⟶ Y`, the derived pushforward
 `Rg_* : Dᵇc(Z)⟦𝒪̲_E⟧ ⥤ Dᵇc(Y)⟦𝒪̲_E⟧` is a left adjoint, over any field `k`. -/
 theorem isLeftAdjoint_boundedConstructibleLowerStar_padicIntegersRingObj_of_isProper' :
-    (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.1 p).IsLeftAdjoint := by
-  let F := PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.1 p
+    (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.val p).IsLeftAdjoint := by
+  let F := PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.val p
   choose G e he using exists_bijective_boundedConstructibleLowerStar_padicIntegersRingObj ℓ E p
   let eq : ∀ A L, (F.obj A ⟶ L) ≃ (A ⟶ G L) := fun A L ↦ (Equiv.ofBijective _ (he L A)).symm
   have heq : ∀ A' A L (f : A' ⟶ A) (g : F.obj A ⟶ L), eq A' L (F.map f ≫ g) = f ≫ eq A L g := by

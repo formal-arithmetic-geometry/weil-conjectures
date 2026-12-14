@@ -39,60 +39,62 @@ open TensorProduct
 
 variable {T : Scheme.{u}} (Φ : Sheaf (Scheme.ProEt.topology T) Ab.{u + 1} ⥤ Ab.{u + 1})
   [Φ.Additive] (E : FiniteIntermediateField l) {A : Type*} [AddCommGroup A]
-  [Module (integers l E.1) A]
+  [Module (integers l E.val) A]
   (θ : A ≃+ Φ.obj ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj
-    (padicIntegersSheaf T l E.1)))
-  (hθ : ∀ (r : integers l E.1) (a : A),
-    θ (r • a) = Φ.map (padicIntegersSheafMulOfLE T (le_refl E.1) r) (θ a))
+    (padicIntegersSheaf T l E.val)))
+  (hθ : ∀ (r : integers l E.val) (a : A),
+    θ (r • a) = Φ.map (padicIntegersSheafMulOfLE T (le_refl E.val) r) (θ a))
 
 /-- The identification `𝒪_F ≅ PadicAlgCl.integers ℓ F` for `F ⊇ E`. -/
-noncomputable abbrev integersSubalgebraFamilyEquiv (F : FiniteIntermediateFieldOver l E.1) :
-    integersSubalgebraFamily l E.1 F ≃+* integers l F.1.1 :=
-  (integersEquivIntegersSubalgebra l E.1 F.1.1 F.2).symm
+noncomputable abbrev integersSubalgebraFamilyEquiv (F : FiniteIntermediateFieldOver l E.val) :
+    integersSubalgebraFamily l E.val F ≃+* integers l F.val.val :=
+  (integersEquivIntegersSubalgebra l E.val F.val.val F.property).symm
 
-lemma integersSubalgebraFamilyEquiv_smul (F : FiniteIntermediateFieldOver l E.1)
-    (r : integers l E.1) (o : integersSubalgebraFamily l E.1 F) :
+lemma integersSubalgebraFamilyEquiv_smul (F : FiniteIntermediateFieldOver l E.val)
+    (r : integers l E.val) (o : integersSubalgebraFamily l E.val F) :
     integersSubalgebraFamilyEquiv E F (r • o) =
-      integersInclusion l (E := E.1) (F := F.1.1) F.2 r * integersSubalgebraFamilyEquiv E F o :=
+      integersInclusion l (E := E.val) (F := F.val.val) F.property r * integersSubalgebraFamilyEquiv
+          E F o :=
   rfl
 
 /-- The biadditive map `(o, a) ↦ Φ(o • -)(θ a)`, `𝒪_F × A → Φ(𝒪_{F,T})`. -/
-noncomputable def stageBiadd (F : FiniteIntermediateFieldOver l E.1) :
-    integersSubalgebraFamily l E.1 F →+ A →+
+noncomputable def stageBiadd (F : FiniteIntermediateFieldOver l E.val) :
+    integersSubalgebraFamily l E.val F →+ A →+
       Φ.obj ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj
-        (padicIntegersSheaf T l F.1.1)) :=
-  AddMonoidHom.mk' (fun o ↦ (Φ.map (padicIntegersSheafMulOfLE T (E := E) (F := F.1) F.2
+        (padicIntegersSheaf T l F.val.val)) :=
+  AddMonoidHom.mk' (fun o ↦ (Φ.map (padicIntegersSheafMulOfLE T (E := E) (F := F.val) F.property
       (integersSubalgebraFamilyEquiv E F o))).hom.comp θ.toAddMonoidHom) fun o o' ↦ by
     ext a
     simp only [RingEquiv.map_add, padicIntegersSheafMulOfLE_add, Functor.map_add,
       AddCommGrpCat.hom_add, AddMonoidHom.add_apply, AddMonoidHom.coe_comp, Function.comp_apply]
 
 include hθ in
-lemma stageBiadd_balanced (F : FiniteIntermediateFieldOver l E.1) (r : integers l E.1)
-    (o : integersSubalgebraFamily l E.1 F) (a : A) :
+lemma stageBiadd_balanced (F : FiniteIntermediateFieldOver l E.val) (r : integers l E.val)
+    (o : integersSubalgebraFamily l E.val F) (a : A) :
     stageBiadd Φ E θ F (r • o) a = stageBiadd Φ E θ F o (r • a) := by
   simp only [stageBiadd, AddMonoidHom.mk'_apply, AddMonoidHom.coe_comp, Function.comp_apply,
     AddEquiv.coe_toAddMonoidHom, hθ, integersSubalgebraFamilyEquiv_smul]
   rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, padicIntegersSheafMulOfLE_refl_comp]
 
 /-- The map `𝒪_F ⊗_{𝒪_E} A → Φ(𝒪_{F,T})`, `o ⊗ a ↦ Φ(o • -)(θ a)`. -/
-noncomputable def stageMap (F : FiniteIntermediateFieldOver l E.1) :
-    integersSubalgebraFamily l E.1 F ⊗[integers l E.1] A →+
+noncomputable def stageMap (F : FiniteIntermediateFieldOver l E.val) :
+    integersSubalgebraFamily l E.val F ⊗[integers l E.val] A →+
       Φ.obj ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj
-        (padicIntegersSheaf T l F.1.1)) :=
+        (padicIntegersSheaf T l F.val.val)) :=
   liftOfBalanced (stageBiadd Φ E θ F) (stageBiadd_balanced Φ E θ hθ F)
 
-lemma stageMap_tmul (F : FiniteIntermediateFieldOver l E.1)
-    (o : integersSubalgebraFamily l E.1 F) (a : A) :
-    stageMap Φ E θ hθ F (o ⊗ₜ a) = Φ.map (padicIntegersSheafMulOfLE T (E := E) (F := F.1) F.2
+lemma stageMap_tmul (F : FiniteIntermediateFieldOver l E.val)
+    (o : integersSubalgebraFamily l E.val F) (a : A) :
+    stageMap Φ E θ hθ F (o ⊗ₜ a) = Φ.map (padicIntegersSheafMulOfLE T (E := E) (F := F.val)
+        F.property
       (integersSubalgebraFamilyEquiv E F o)) (θ a) :=
   rfl
 
 /-- `𝒪_F ≅ PadicAlgCl.integers ℓ F` is `𝒪_E`-linear. -/
-noncomputable def integersSubalgebraFamilyLinearEquiv (F : FiniteIntermediateFieldOver l E.1) :
-    letI := (integersInclusion l (E := E.1) (F := F.1.1) F.2).toAlgebra
-    integers l F.1.1 ≃ₗ[integers l E.1] integersSubalgebraFamily l E.1 F :=
-  letI := (integersInclusion l (E := E.1) (F := F.1.1) F.2).toAlgebra
+noncomputable def integersSubalgebraFamilyLinearEquiv (F : FiniteIntermediateFieldOver l E.val) :
+    letI := (integersInclusion l (E := E.val) (F := F.val.val) F.property).toAlgebra
+    integers l F.val.val ≃ₗ[integers l E.val] integersSubalgebraFamily l E.val F :=
+  letI := (integersInclusion l (E := E.val) (F := F.val.val) F.property).toAlgebra
   { (integersSubalgebraFamilyEquiv E F).symm.toAddEquiv with
     map_smul' r x := (integersSubalgebraFamilyEquiv E F).injective (by
       change integersSubalgebraFamilyEquiv E F ((integersSubalgebraFamilyEquiv E F).symm _) =
@@ -108,14 +110,14 @@ lemma addCommGrpCat_sum_apply {Y Z : Ab.{u + 1}} {ι : Type*} (s : Finset ι) (�
 
 /-- **`Φ(𝒪_{F,T}) = 𝒪_F ⊗_{𝒪_E} A`**: `stageMap` is bijective, `𝒪_F` being finite free over `𝒪_E`
 with continuous coordinates. -/
-theorem bijective_stageMap (F : FiniteIntermediateFieldOver l E.1) :
+theorem bijective_stageMap (F : FiniteIntermediateFieldOver l E.val) :
     Function.Bijective (stageMap Φ E θ hθ F) := by
-  obtain ⟨d, b, hb⟩ := exists_basis_integersInclusion (E := E.1) (F := F.1.1) F.2
-  let := (integersInclusion l (E := E.1) (F := F.1.1) F.2).toAlgebra
+  obtain ⟨d, b, hb⟩ := exists_basis_integersInclusion (E := E.val) (F := F.val.val) F.property
+  let := (integersInclusion l (E := E.val) (F := F.val.val) F.property).toAlgebra
   classical
   refine bijective_liftOfBalanced (b.map (integersSubalgebraFamilyLinearEquiv E F)) _ _
     (fun j ↦ θ.symm.toAddMonoidHom.comp
-      (Φ.map (padicIntegersSheafCoord T (E := E) (F := F.1) F.2 b hb j)).hom) (fun y ↦ ?_)
+      (Φ.map (padicIntegersSheafCoord T (E := E) (F := F.val) F.property b hb j)).hom) (fun y ↦ ?_)
     (fun o a j ↦ ?_)
   · simp only [stageBiadd, AddMonoidHom.mk'_apply, AddMonoidHom.coe_comp, Function.comp_apply,
       AddEquiv.coe_toAddMonoidHom, AddEquiv.apply_symm_apply, Module.Basis.map_apply]
@@ -127,7 +129,7 @@ theorem bijective_stageMap (F : FiniteIntermediateFieldOver l E.1) :
       RingEquiv.apply_symm_apply _ _
     simp_rw [he, sum_padicIntegersSheafCoord_comp_mul, CategoryTheory.Functor.map_id]
     rfl
-  · have key := padicIntegersSheafMulOfLE_comp_coord (X := T) (E := E) (F := F.1) F.2 b hb
+  · have key := padicIntegersSheafMulOfLE_comp_coord (X := T) (E := E) (F := F.val) F.property b hb
       (integersSubalgebraFamilyEquiv E F o) j
     have hr : (b.map (integersSubalgebraFamilyLinearEquiv E F)).repr o j =
         b.repr (integersSubalgebraFamilyEquiv E F o) j := rfl
@@ -135,18 +137,18 @@ theorem bijective_stageMap (F : FiniteIntermediateFieldOver l E.1) :
     rw [hr, AddEquiv.symm_apply_eq, hθ, ← key, Functor.map_comp, ConcreteCategory.comp_apply]
 
 /-- `stageMap` is compatible with the inclusions `𝒪_F ⊆ 𝒪_{F'}`. -/
-lemma stageMap_rTensor {F F' : FiniteIntermediateFieldOver l E.1} (hFF' : F.1.1 ≤ F'.1.1)
-    (hs : integersSubalgebraFamily l E.1 F ≤ integersSubalgebraFamily l E.1 F')
-    (τ : integersSubalgebraFamily l E.1 F ⊗[integers l E.1] A) :
+lemma stageMap_rTensor {F F' : FiniteIntermediateFieldOver l E.val} (hFF' : F.val.val ≤ F'.val.val)
+    (hs : integersSubalgebraFamily l E.val F ≤ integersSubalgebraFamily l E.val F')
+    (τ : integersSubalgebraFamily l E.val F ⊗[integers l E.val] A) :
     stageMap Φ E θ hθ F' ((Subalgebra.inclusion hs).toLinearMap.rTensor A τ) =
       Φ.map ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
         (padicIntegersSheafMapOfLE T l hFF')) (stageMap Φ E θ hθ F τ) := by
   induction τ using TensorProduct.inductionOn with
   | add τ τ' hτ hτ' => simp only [map_add, hτ, hτ']
   | tmul o a =>
-    change Φ.map (padicIntegersSheafMulOfLE T (E := E) (F := F'.1) F'.2
+    change Φ.map (padicIntegersSheafMulOfLE T (E := E) (F := F'.val) F'.property
         (integersSubalgebraFamilyEquiv E F' (Subalgebra.inclusion hs o))) (θ a) =
-      (Φ.map (padicIntegersSheafMulOfLE T (E := E) (F := F.1) F.2
+      (Φ.map (padicIntegersSheafMulOfLE T (E := E) (F := F.val) F.property
         (integersSubalgebraFamilyEquiv E F o)) ≫ Φ.map ((sheafCompose _
           (forget₂ RingCat.{u + 1} Ab.{u + 1})).map (padicIntegersSheafMapOfLE T l hFF'))) (θ a)
     rw [← Functor.map_comp, padicIntegersSheafMulOfLE_comp_mapOfLE]
@@ -156,12 +158,12 @@ end Stage
 
 /-- `ℓ⁻ⁿ o = ℓ⁻ⁿ o` for `o ∈ 𝒪_F`, seen in `ℚ̄_ℓ` through `𝒪_E` and through `𝒪_F`. -/
 lemma algebraMap_natCast_pow_inv_mul_eq (E : FiniteIntermediateField l)
-    (F : FiniteIntermediateFieldOver l E.1)
-    (n : ℕ) (o : integersSubalgebraFamily l E.1 F) :
-    ((algebraMap (integers l E.1) (PadicAlgCl l)) (l : integers l E.1) ^ n)⁻¹ *
+    (F : FiniteIntermediateFieldOver l E.val)
+    (n : ℕ) (o : integersSubalgebraFamily l E.val F) :
+    ((algebraMap (integers l E.val) (PadicAlgCl l)) (l : integers l E.val) ^ n)⁻¹ *
         (o : PadicAlgCl l) =
       ((l : PadicAlgCl l) ^ n)⁻¹ *
-        algebraMap (integers l F.1.1) (PadicAlgCl l) (integersSubalgebraFamilyEquiv E F o) := by
+        algebraMap (integers l F.val.val) (PadicAlgCl l) (integersSubalgebraFamilyEquiv E F o) := by
   rw [map_natCast]
   rfl
 

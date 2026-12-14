@@ -119,7 +119,7 @@ private theorem canonicalPresentation_of_finitePresentation
     ⟨pres, hp⟩
   have := final_constructiblePresentation (IsConstantModelConstructible Λ X) hfp p
   refine ⟨inferInstance, IsFiltered.of_final p.toCostructuredArrow, ?_, ?_⟩
-  · exact ⟨(Functor.Final.isColimitWhiskerEquiv (F := p.toCostructuredArrow) _).1
+  · exact ⟨(Functor.Final.isColimitWhiskerEquiv (F := p.toCostructuredArrow) _).toFun
       (IsColimit.ofIsoColimit p.isColimit (Cocone.ext (Iso.refl _)))⟩
   · intro J _ _ q
     exact final_constructiblePresentation (IsConstantModelConstructible Λ X) hfp q
@@ -148,7 +148,7 @@ theorem indHeart_canonicalPresentation
     apply canonicalPresentation_of_finitePresentation _ X _ (hE E).1
     exact coefficientHeart_essentiallySmall ℓ
       (Profinite.padicSubfieldCondensedRing.{u} ℓ E)
-      (Or.inl ⟨E.1, E.2, rfl⟩) X
+      (Or.inl ⟨E.val, E.property, rfl⟩) X
   · apply canonicalPresentation_of_finitePresentation _ X _ hbar.1
     exact coefficientHeart_essentiallySmall ℓ (Profinite.padicAlgClCondensedRing.{u} ℓ)
       (Or.inr rfl) X

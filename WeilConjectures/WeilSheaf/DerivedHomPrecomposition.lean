@@ -351,9 +351,9 @@ private lemma nativeQuasiIso
   let A := ProEtale.AdicSheaf l (X ↘ Spec (CommRingCat.of k₀)).geometricFiber
   have : HasColimitsOfSize.{u + 1, u + 1} A := inferInstance
   have : HasColimitsOfSize.{0, 0} A := hasColimitsOfSizeShrink.{0, 0, u + 1, u + 1} A
-  have : HasCoproducts.{u + 1} A := fun J ↦
+  have : HasCoproducts.{u + 1} A := .mk fun J ↦
     HasColimitsOfSize.has_colimits_of_shape (Discrete J)
-  have : HasCoproducts.{0} A := fun J ↦
+  have : HasCoproducts.{0} A := .mk fun J ↦
     HasColimitsOfSize.has_colimits_of_shape (Discrete J)
   have : AB4OfSize.{u + 1} A := inferInstance
   have : AB4OfSize.{0} A := AB4OfSize_shrink.{0, u + 1} A

@@ -82,7 +82,7 @@ theorem exists_nestedCoordinates (g : Q ⟶ B) [SmoothOfRelativeDimension e g]
   -- the coordinates of `t`, pulled back to `U`
   have hrb : Set.range (Uo.ι ≫ f).base ⊆ Set.range Ft.e.base := by
     rintro _ ⟨y, rfl⟩
-    exact (hUsub y.2).2
+    exact (hUsub y.property).2
   have := hFto
   set b := IsOpenImmersion.lift Ft.e (Uo.ι ≫ f) hrb
   have hb : b ≫ Ft.e = Uo.ι ≫ f := IsOpenImmersion.lift_fac _ _ _
@@ -102,7 +102,7 @@ theorem exists_nestedCoordinates (g : Q ⟶ B) [SmoothOfRelativeDimension e g]
   have hra : Set.range eP.base ⊆ Set.range F'.e.base := by
     rintro _ ⟨p, rfl⟩
     rw [← hW, Set.mem_preimage, ← Scheme.Hom.comp_apply, hP.w, Scheme.Hom.comp_apply]
-    exact (hUsub (Uo.toScheme.zeroLocusSubschemeι (Set.range k') p).2).1
+    exact (hUsub (Uo.toScheme.zeroLocusSubschemeι (Set.range k') p).property).1
   have := hF'o
   set a := IsOpenImmersion.lift F'.e eP hra
   have ha : a ≫ F'.e = eP := IsOpenImmersion.lift_fac _ _ _

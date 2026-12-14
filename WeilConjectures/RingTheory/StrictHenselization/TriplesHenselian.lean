@@ -133,7 +133,7 @@ lemma exists_mul_mem_map_of_mem (t : EtaleTriple R p K) {s : t.S} (hs : s ∈ t.
   refine ⟨c * m, fun h ↦ (t.q.primeCompl.mul_mem hc hm) h, ?_⟩
   dsimp only at hc'
   rw [mul_assoc, mul_comm m, hc']
-  exact Ideal.mul_mem_left _ _ y.2
+  exact Ideal.mul_mem_left _ _ y.property
 
 /-- **The maximal ideal of the colimit is `pC`.** -/
 lemma maximalIdeal_colim_eq_map :

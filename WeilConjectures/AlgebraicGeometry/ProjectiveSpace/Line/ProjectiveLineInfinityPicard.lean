@@ -61,14 +61,14 @@ private lemma infinity_chart {S X : Scheme.{u}} (g : X ⟶ S) :
 
 private lemma infinity_ideal (S : Scheme.{u}) [IsNoetherian S] (i : ULift.{u} (Fin 2))
     (U : (ProjectiveLine S).affineOpens)
-    (hi : U.1 ≤ standardOpen (ULift.{u} (Fin 2)) S i) :
+    (hi : U.val ≤ standardOpen (ULift.{u} (Fin 2)) S i) :
     (infinity S).ker.ideal U = Ideal.span
       {(ProjectiveLine S).presheaf.map (homOfLE hi).op (coordRatio _ S i ⟨1⟩)} := by
   apply ProjectiveSpace.kernel_ideal_eq_span_of_test
   intro X g hg
   have hgi : ⊤ ≤ g ⁻¹ᵁ standardOpen (ULift.{u} (Fin 2)) S i :=
     hg.trans (g.preimage_mono hi)
-  have hmap : g.appLE U.1 ⊤ hg
+  have hmap : g.appLE U.val ⊤ hg
       ((ProjectiveLine S).presheaf.map (homOfLE hi).op (coordRatio _ S i ⟨1⟩)) =
       g.appLE _ ⊤ hgi (coordRatio _ S i ⟨1⟩) := by
     rw [← CommRingCat.comp_apply, Scheme.Hom.map_appLE]
@@ -102,21 +102,21 @@ theorem infinity_picard (S : Scheme.{u}) [IsNoetherian S]
     IsInvertible.sheafOfModules_isInvertible _
   have hz : (infinity S).ker = φ.zeroLocus := by
     let C := {U : (ProjectiveLine S).affineOpens //
-      ∃ i : ULift.{u} (Fin 2), U.1 ≤ standardOpen (ULift.{u} (Fin 2)) S i}
-    have hcov : ⨆ c : C, c.val.1 = ⊤ := by
+      ∃ i : ULift.{u} (Fin 2), U.val ≤ standardOpen (ULift.{u} (Fin 2)) S i}
+    have hcov : ⨆ c : C, c.val.val = ⊤ := by
       apply eq_top_iff.mpr
       intro x _
       obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp
         ((iSup_standardOpen (ULift.{u} (Fin 2)) S).ge (show x ∈ ⊤ from trivial))
       obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
         (ProjectiveLine S).isBasis_affineOpens.exists_subset_of_mem_open hi
-          (standardOpen (ULift.{u} (Fin 2)) S i).2
+          (standardOpen (ULift.{u} (Fin 2)) S i).is_open'
       exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨V, hV⟩, i, hVW⟩, hxV⟩
     apply Scheme.IdealSheafData.ext_of_iSup_eq_top (fun c : C ↦ c.val) hcov
     intro c
     obtain ⟨i, hi⟩ := c.property
     have he := Hom.app_presheaf_map φ (homOfLE hi) (1 : Γ(ProjectiveLine S, _))
-    change φ.app c.val.1
+    change φ.app c.val.val
         ((ProjectiveLine S).presheaf.map (homOfLE hi).op 1) =
       (twist (ULift.{u} (Fin 2)) S 1).presheaf.map (homOfLE hi).op
         (φ.app (standardOpen (ULift.{u} (Fin 2)) S i)
@@ -126,7 +126,7 @@ theorem infinity_picard (S : Scheme.{u}) [IsNoetherian S]
     rw [coordinateSection_app_standardOpen] at he
     rw [Scheme.Modules.map_smul] at he
     rw [infinity_ideal S i c.val hi]
-    exact (φ.ideal_zeroLocus c.val (isFreeGenerator_one c.val.1)
+    exact (φ.ideal_zeroLocus c.val (isFreeGenerator_one c.val.val)
       ((isFreeGenerator_twistGenerator (ULift.{u} (Fin 2)) S 1 i).map hi) he).symm
   have hφ : φ.zeroLocus.IsInvertible := hz ▸ hI
   obtain ⟨e⟩ := φ.nonempty_iso_dual_toModules_tensorObj hφ

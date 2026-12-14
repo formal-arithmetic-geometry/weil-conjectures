@@ -81,12 +81,12 @@ theorem exists_open_closed_subset_fibre_nonempty {P T : Scheme.{u}} (h : P ⟶ T
   have hW : IsOpen W := U.ι.isOpenEmbedding.isOpenMap _ (g ∣_ U).isOpenMap.isOpen_range
   refine ⟨j '' W, hjhomeo.isOpenMap _ hW, ⟨ηr, ⟨⟨ηr, hηU⟩, hηrestricted, rfl⟩, hηr⟩, ?_⟩
   rintro t ⟨s, ⟨v, ⟨z, rfl⟩, rfl⟩, rfl⟩
-  refine ⟨I.subschemeι z.1, ?_, ?_⟩
-  · have hz : I.subschemeι z.1 ∈ Set.range I.subschemeι := ⟨z.1, rfl⟩
+  refine ⟨I.subschemeι z.val, ?_, ?_⟩
+  · have hz : I.subschemeι z.val ∈ Set.range I.subschemeι := ⟨z.val, rfl⟩
     rw [I.range_subschemeι] at hz
     simpa [I] using hz
-  · change h (I.subschemeι z.1) = j (U.ι ((g ∣_ U) z))
+  · change h (I.subschemeι z.val) = j (U.ι ((g ∣_ U) z))
     simpa only [f, Scheme.Hom.comp_apply, Scheme.Opens.ι_apply,
-      morphismRestrict_base_coe] using (congrArg (fun k ↦ k z.1) hgj).symm
+      morphismRestrict_base_coe] using (congrArg (fun k ↦ k z.val) hgj).symm
 
 end AlgebraicGeometry

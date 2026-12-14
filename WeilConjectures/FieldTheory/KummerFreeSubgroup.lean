@@ -145,7 +145,7 @@ theorem exists_monoidHom_finsupp [CompactSpace G] [T2Space G] {ι : Type*}
     Finsupp.liftAddHom fun j ↦ zmultiplesHom (Additive C) (Additive.ofMul ⟨τ j, hτC j⟩)
   let φ : Multiplicative (ULift.{w} ℕ →₀ ℤ) →* G :=
     C.subtype.comp (AddMonoidHom.toMultiplicativeLeft ψ)
-  have hφC (x) : φ x ∈ C := (AddMonoidHom.toMultiplicativeLeft ψ x).2
+  have hφC (x) : φ x ∈ C := (AddMonoidHom.toMultiplicativeLeft ψ x).property
   have hφ (y : ULift.{w} ℕ →₀ ℤ) : (χ i₀ (φ (.ofAdd y))).toAdd =
       Finsupp.linearCombination ℤ (fun j : ULift.{w} ℕ ↦ t ^ j.down) y * (χ i₀ σ).toAdd := by
     induction y using Finsupp.induction_linear with

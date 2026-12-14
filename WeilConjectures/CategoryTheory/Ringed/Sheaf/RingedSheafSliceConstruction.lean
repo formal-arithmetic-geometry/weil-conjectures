@@ -69,8 +69,8 @@ def elementFibrePresheaf {C : Type u} [SmallCategory C] {J : GrothendieckTopolog
     {A : Sheaf J (Type u)}
     (X : CostructuredArrow (𝟭 (Sheaf J (Type u))) A) :
     A.obj.Elementsᵒᵖ → Type u :=
-  fun e ↦ {x : X.left.obj.obj (unop e).1 //
-    X.hom.hom.app (unop e).1 x = (unop e).2}
+  fun e ↦ {x : X.left.obj.obj (unop e).obj //
+    X.hom.hom.app (unop e).obj x = (unop e).val}
 
 /-- The fibre presheaf functor on the sheaf slice: `(F ⟶ A)` goes to
 `(U,s) ↦ {x ∈ F(U) | p_U x = s}`, with the restrictions of `F`.
@@ -81,14 +81,14 @@ def elementFibrePresheafFunctor {C : Type u} [SmallCategory C] {J : Grothendieck
     CostructuredArrow (𝟭 (Sheaf J (Type u))) A ⥤ (A.obj.Elementsᵒᵖᵒᵖ ⥤ Type u) where
   obj X :=
     { obj := fun e ↦ elementFibrePresheaf X e.unop
-      map := fun {e e'} g ↦ TypeCat.ofHom fun x ↦ ⟨X.left.obj.map g.unop.unop.1 x.1, by
-        exact ((NatTrans.naturality_apply X.hom.hom g.unop.unop.1 x.1).trans
-          (congrArg _ x.2)).trans g.unop.unop.2⟩ }
+      map := fun {e e'} g ↦ TypeCat.ofHom fun x ↦ ⟨X.left.obj.map g.unop.unop.hom x.val, by
+        exact ((NatTrans.naturality_apply X.hom.hom g.unop.unop.hom x.val).trans
+          (congrArg _ x.property)).trans g.unop.unop.map_val⟩ }
   map {X Y} f :=
-    { app := fun e ↦ TypeCat.ofHom fun x ↦ ⟨f.left.hom.app _ x.1, by
-        have h := congrArg (fun φ ↦ φ.hom.app (unop (unop e)).1 x.1) f.w
+    { app := fun e ↦ TypeCat.ofHom fun x ↦ ⟨f.left.hom.app _ x.val, by
+        have h := congrArg (fun φ ↦ φ.hom.app (unop (unop e)).obj x.val) f.w
         simp only [Functor.id_map] at h
-        exact h.trans x.2⟩ }
+        exact h.trans x.property⟩ }
 
 /-- The object `(U,s)` of the element site, as an object of the opposite of the site.
 

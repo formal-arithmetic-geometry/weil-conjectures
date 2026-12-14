@@ -82,7 +82,7 @@ theorem popescu_lift_chart_fibres (R : Type a) (Cbar : Type c)
   let t := Algebra.TensorProduct.includeRight (R := R) (A := B) s
   have ht : t ∉ (PrimeSpectrum.preimageEquivFiber R D p ⟨qD, rfl⟩).asIdeal := by
     have he := (PrimeSpectrum.preimageEquivFiber R D p).symm_apply_apply ⟨qD, rfl⟩
-    have he' := congrArg (fun x ↦ x.1.asIdeal) he
+    have he' := congrArg (fun x ↦ x.val.asIdeal) he
     change Ideal.comap Algebra.TensorProduct.includeRight.toRingHom
       (PrimeSpectrum.preimageEquivFiber R D p ⟨qD, rfl⟩).asIdeal = qD.asIdeal at he'
     intro h

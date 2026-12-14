@@ -97,11 +97,9 @@ import all WeilConjectures.Algebra.Homology.ScalarHomOrdinary.ScalarHomOrdinaryT
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option synthInstance.maxSize 4096
-attribute [local implicit_reducible] CategoryTheory.Functor.map₂HomologicalComplex
-  AlgebraicGeometry.Scheme.proEtaleRingModuleDirectImage
-  SheafOfModules.pushforward SheafOfModules.restrictScalars
-  PresheafOfModules.pushforward PresheafOfModules.restrictScalars
-  PresheafOfModules.pushforward₀ PresheafOfModules.pushforward₀Obj
+attribute [local implicit_reducible] AlgebraicGeometry.Scheme.proEtaleRingModuleDirectImage
+  SheafOfModules.pushforward SheafOfModules.restrictScalars PresheafOfModules.pushforward
+  PresheafOfModules.restrictScalars PresheafOfModules.pushforward₀ PresheafOfModules.pushforward₀Obj
   PresheafOfModules.restrictScalarsObj
 attribute [local irreducible] SheafOfModules.monoidalCategory
 universe u

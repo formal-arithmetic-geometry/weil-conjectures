@@ -192,7 +192,7 @@ noncomputable def _root_.CategoryTheory.Limits.IsColimit.mapCoconeOfNatTrans {D 
     (h : IsColimit (G₁.mapCocone d)) : IsColimit (G₂.mapCocone d) :=
   let e : K ⋙ G₁ ≅ K ⋙ G₂ :=
     NatIso.ofComponents (fun j ↦ asIso (α.app (K.obj j))) (fun f ↦ α.naturality _)
-  (IsColimit.precomposeHomEquiv e (G₂.mapCocone d)).1 (IsColimit.ofIsoColimit h
+  (IsColimit.precomposeHomEquiv e (G₂.mapCocone d)).toFun (IsColimit.ofIsoColimit h
     (Cocone.ext (asIso (α.app d.pt)) (fun j ↦ by simp [e])))
 
 /-- **Cohomology of a derived tensor product along a filtered colimit**: if every object of `C`

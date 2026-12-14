@@ -38,10 +38,10 @@ theorem exists_strictHenselizationStructuralMap
         (strictHenselizationCone s).π.app (Opposite.op (Opposite.op j)) ≫
             Spec.map (ΓSpecIso
               (((equivSmallModel.{u}
-                (strictHenselizationNeighbourhoods s)).inverse.obj j).1.left.unop)).inv ≫
+                (strictHenselizationNeighbourhoods s)).inverse.obj j).obj.left.unop)).inv ≫
             ((AffineEtale.Spec S).obj
               (((equivSmallModel.{u}
-                (strictHenselizationNeighbourhoods s)).inverse.obj j).1)).hom =
+                (strictHenselizationNeighbourhoods s)).inverse.obj j).obj)).hom =
           ρ := by
   classical
   let := (strictHenselization_properties s).2.1
@@ -49,25 +49,25 @@ theorem exists_strictHenselizationStructuralMap
   let F : SmallModel.{u} (strictHenselizationNeighbourhoods s) →
       (strictHenselizationScheme s ⟶ S) := fun j ↦
     (strictHenselizationCone s).π.app (Opposite.op (Opposite.op j)) ≫
-      Spec.map (ΓSpecIso (N.obj j).1.left.unop).inv ≫
-      ((AffineEtale.Spec S).obj (N.obj j).1).hom
+      Spec.map (ΓSpecIso (N.obj j).obj.left.unop).inv ≫
+      ((AffineEtale.Spec S).obj (N.obj j).obj).hom
   have hF {i j : SmallModel.{u} (strictHenselizationNeighbourhoods s)} (f : i ⟶ j) :
       F i = F j := by
     have h := (strictHenselizationCone s).w (f.op.op)
     dsimp [F]
-    let g := (N.map f).1.left.unop
+    let g := (N.map f).hom.left.unop
     change (strictHenselizationCone s).π.app (Opposite.op (Opposite.op i)) ≫
       Spec.map (Spec.map g).appTop = _ at h
     have hg := congrArg Spec.map (ΓSpecIso_inv_naturality g)
     simp only [Spec.map_comp] at hg
-    have hw : Spec.map g ≫ ((AffineEtale.Spec S).obj (N.obj j).1).hom =
-        ((AffineEtale.Spec S).obj (N.obj i).1).hom :=
-      (N.map f).1.w
+    have hw : Spec.map g ≫ ((AffineEtale.Spec S).obj (N.obj j).obj).hom =
+        ((AffineEtale.Spec S).obj (N.obj i).obj).hom :=
+      (N.map f).hom.w
     have hg' := congrArg
       (fun t ↦ (strictHenselizationCone s).π.app (Opposite.op (Opposite.op i)) ≫
-        t ≫ ((AffineEtale.Spec S).obj (N.obj j).1).hom) hg
-    have hh := congrArg (fun t ↦ t ≫ Spec.map (ΓSpecIso (N.obj j).1.left.unop).inv ≫
-      ((AffineEtale.Spec S).obj (N.obj j).1).hom) h
+        t ≫ ((AffineEtale.Spec S).obj (N.obj j).obj).hom) hg
+    have hh := congrArg (fun t ↦ t ≫ Spec.map (ΓSpecIso (N.obj j).obj.left.unop).inv ≫
+      ((AffineEtale.Spec S).obj (N.obj j).obj).hom) h
     simp only [Category.assoc, hw] at hg'
     simp only [Category.assoc] at hh
     exact hg'.trans hh

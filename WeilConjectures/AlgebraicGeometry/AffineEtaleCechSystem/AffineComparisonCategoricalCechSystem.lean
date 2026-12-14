@@ -147,6 +147,7 @@ private noncomputable def categoricalToOriginal (i : I) :
       (fun b ↦ Over.mk (S.f i b)) z).left)) y ≫
         η.app (op ((S.nerve k y).obj i)) ≫ F.map (S.π k y i).op) ?_
   intro k
+  symm
   apply Pi.hom_ext
   intro y
   simp only [Category.assoc, Pi.lift_comp_π]

@@ -70,7 +70,7 @@ private theorem mono_lan_transpose
       rw [← IsIso.inv_hom_id_assoc ((L.lan.obj P).map e.hom) (ψ.app V)]
       infer_instance
     · have := hV
-      exact ((isColimitEquivIsInitialOfIsEmpty Ab.{u + 1} _).1
+      exact ((isColimitEquivIsInitialOfIsEmpty Ab.{u + 1} _).toFun
         (L.isPointwiseLeftKanExtensionLeftKanExtensionUnit P V)).isZero.mono _
   exact NatTrans.mono_of_mono_app ψ
 
@@ -475,10 +475,9 @@ private theorem single_integral_image (X : Scheme.{u})
               (DerivedCategory.isZero_of_isGE _ 0 i hi)
           · exact ProEtale.isConstructibleModuleObject_of_isZero _
               (DerivedCategory.isZero_of_isLE _ 0 i hi)⟩
-  refine ⟨K, ⟨?_⟩⟩
-  exact (Functor.singleFunctorCompLeftDerivedFunctorIso
-    (Mod.extendScalars (coefficientMap (integralScalarMap ℓ E) X))).app M ≪≫
-      (DerivedCategory.singleFunctor _ 0).mapIso e
+  refine ⟨K, ⟨(Functor.singleFunctorCompLeftDerivedFunctorIso
+    (Mod.extendScalars (coefficientMap (integralScalarMap ℓ E) X))).app M ≪≫ ?_⟩⟩
+  exact (DerivedCategory.singleFunctor _ 0).mapIso e
 
 omit [FiniteDimensional ℚ_[ℓ] E] in
 private theorem extract_model (X : Scheme.{u})
@@ -567,7 +566,7 @@ private theorem stratification_mem
   · have hzero : IsZero (((Scheme.Opens.ι (V 0)))^*⟦Λ⟧.obj F) := by
       rw [hV0]
       have : IsEmpty (⊥ : X.Opens).toScheme :=
-        ⟨fun x ↦ TopologicalSpace.Opens.mem_bot.mp x.2⟩
+        ⟨fun x ↦ TopologicalSpace.Opens.mem_bot.mp x.property⟩
       exact module_zero_of_empty _ _
     exact (((Scheme.Opens.ι (V 0)))_!open⟦Λ⟧.map_isZero hzero).of_iso (Subobject.underlyingIso _)
   · have : IsIso (ε (V (Fin.last m))) := by

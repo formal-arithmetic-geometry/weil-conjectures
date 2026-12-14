@@ -27,20 +27,20 @@ theorem coherentFormalModule_affine_projections
     (X : Scheme.{u}) [IsNoetherian X] (I : X.IdealSheafData)
     (F : CoherentFormalModule X I) (V : X.affineOpens) (n : ℕ) :
     Function.Surjective
-      (limit.π (F.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op V.1)) (op n)) ∧
+      (limit.π (F.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op V.val)) (op n)) ∧
     LinearMap.ker
-      (limit.π (F.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op V.1)) (op n)).hom =
-      I.ideal V ^ (n + 1) • (⊤ : Submodule Γ(X, V.1)
-        (limit (F.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op V.1)) :
-          ModuleCat Γ(X, V.1))) := by
+      (limit.π (F.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op V.val)) (op n)).hom =
+      I.ideal V ^ (n + 1) • (⊤ : Submodule Γ(X, V.val)
+        (limit (F.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op V.val)) :
+          ModuleCat Γ(X, V.val))) := by
   classical
-  let T := F.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op V.1)
-  let : IsNoetherianRing Γ(X, V.1) :=
+  let T := F.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op V.val)
+  let : IsNoetherianRing Γ(X, V.val) :=
     IsLocallyNoetherian.component_noetherian V
   have ht := coherentFormalModule_affine_open_sections_adic X I F V
   obtain ⟨N, e, hs⟩ := ModuleCat.adicTower_completedScalarLimit
-    Γ(X, V.1) (I.ideal V) T ht.2.1
-  have hn := (ModuleCat.adicTower_finiteLimit Γ(X, V.1) (I.ideal V) T
+    Γ(X, V.val) (I.ideal V) T ht.2.1
+  have hn := (ModuleCat.adicTower_finiteLimit Γ(X, V.val) (I.ideal V) T
     ht.1 ht.2.1 ht.2.2 N e hs).2 n
   refine ⟨?_, ?_⟩
   · intro y

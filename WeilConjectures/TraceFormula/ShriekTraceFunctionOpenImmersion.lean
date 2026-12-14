@@ -85,14 +85,14 @@ theorem shriekTraceFunctionAt_of_isOpenImmersion {X Y : Over (Spec (.of k))}
     [IsOpenImmersion f.left] (_he : ∃ m : ℕ, eX.pow (m + 1) = Iso.refl X) :
     ShriekTraceFunctionAt ℓ eX eY hf := by
   intro K n y
-  by_cases hy : y.1.base default ∈ Set.range f.left.base
+  by_cases hy : y.val.base default ∈ Set.range f.left.base
   · -- `ȳ = x̄ ≫ f`: base change along the cartesian square `(𝟙, 𝟙, f, f)`
     have : Mono f := Over.mono_of_mono_left f
-    have hsub : Set.range y.1.base ⊆ Set.range f.left.base := by
+    have hsub : Set.range y.val.base ⊆ Set.range f.left.base := by
       rintro _ ⟨a, rfl⟩
       rwa [Subsingleton.elim a default]
     obtain ⟨v, rfl⟩ := exists_frobeniusFixedPointsMap_eq eY hf y
-      (IsOpenImmersion.lift f.left y.1 hsub) (IsOpenImmersion.lift_fac _ _ _)
+      (IsOpenImmersion.lift f.left y.val hsub) (IsOpenImmersion.lift_fac _ _ _)
     have hid : eX.hom ≫ 𝟙 X = 𝟙 X ≫ eX.hom := by simp
     have : IsFinite (𝟙 X : X ⟶ X).left := by
       rw [Over.id_left]
@@ -108,17 +108,17 @@ theorem shriekTraceFunctionAt_of_isOpenImmersion {X Y : Over (Spec (.of k))}
     have hv : frobeniusFixedPointsMap eX eX hid n v = v :=
       Subtype.ext (by simp [frobeniusFixedPointsMap])
     refine (finsum_eq_single _ ⟨v, by simp⟩ fun x hx ↦
-        (hx (by exact Subtype.ext (Subtype.ext (by simpa using x.2)))).elim).trans
+        (hx (by exact Subtype.ext (Subtype.ext (by simpa using x.property)))).elim).trans
       ((finsum_eq_single _ ⟨v, rfl⟩ fun x hx ↦
-        (hx (by exact Subtype.ext (Subtype.ext ((cancel_mono f.left).1 x.2)))).elim).trans
+        (hx (by exact Subtype.ext (Subtype.ext ((cancel_mono f.left).1 x.property)))).elim).trans
         ?_).symm
     rw [weilStalkTraceAlternatingSum_weilUpperStar ℓ eX eX hid K n v, hv]
   · -- `ȳ` on the reduced closed complement `W`: base change along the empty square
     -- `∅ = W ×_Y X`
-    have : IsEmpty {x : frobeniusFixedPoints eX (n + 1) // x.1 ≫ f.left = y.1} :=
-      ⟨fun x ↦ hy ⟨x.1.1.base default, congrArg (fun g ↦ g.base default) x.2⟩⟩
+    have : IsEmpty {x : frobeniusFixedPoints eX (n + 1) // x.val ≫ f.left = y.val} :=
+      ⟨fun x ↦ hy ⟨x.val.val.base default, congrArg (fun g ↦ g.base default) x.property⟩⟩
     rw [finsum_of_isEmpty]
-    have hsub : (reducedComplι f).left.ker ≤ y.1.ker := by
+    have hsub : (reducedComplι f).left.ker ≤ y.val.ker := by
       rw [Scheme.IdealSheafData.le_ker_iff_range_subset_support, Scheme.Hom.support_ker,
         (reducedComplι f).left.isClosedEmbedding.isClosed_range.closure_eq,
         range_reducedComplι]
@@ -126,7 +126,7 @@ theorem shriekTraceFunctionAt_of_isOpenImmersion {X Y : Over (Spec (.of k))}
       rwa [Subsingleton.elim a default]
     have hW := reducedComplIso_hom_comp_reducedComplι hf
     obtain ⟨v, rfl⟩ := exists_frobeniusFixedPointsMap_eq eY hW y
-      (IsClosedImmersion.lift (reducedComplι f).left y.1 hsub)
+      (IsClosedImmersion.lift (reducedComplι f).left y.val hsub)
       (IsClosedImmersion.lift_fac _ _ _)
     have h₀ : (Iso.refl emptyOver).hom ≫ emptyOverTo X = emptyOverTo X ≫ eX.hom :=
       emptyOverTo_ext _ _
@@ -138,6 +138,6 @@ theorem shriekTraceFunctionAt_of_isOpenImmersion {X Y : Over (Spec (.of k))}
         (isPullback_emptyOverTo f (reducedComplι f)
           ((range_reducedComplι f).symm ▸ disjoint_compl_right)) h₀ h₀' hf hW,
       shriekTraceFunctionAt_of_isEmpty ℓ (Iso.refl _) (reducedComplIso hf) h₀' _ n v]
-    exact finsum_eq_zero_of_forall_eq_zero fun x ↦ isEmptyElim (x.1.1.base default)
+    exact finsum_eq_zero_of_forall_eq_zero fun x ↦ isEmptyElim (x.val.val.base default)
 
 end AlgebraicGeometry.ProEtale.CondensedRing

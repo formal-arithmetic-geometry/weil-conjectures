@@ -51,11 +51,11 @@ noncomputable def pushforwardStalkMap (N : T.Modules) :
       ((pushforward g).obj N).presheaf)
     { pt := N.presheaf.stalk t
       ι :=
-        { app U := N.presheaf.germ (g ⁻¹ᵁ U.unop.1) t U.unop.2
+        { app U := N.presheaf.germ (g ⁻¹ᵁ U.unop.val) t U.unop.property
           naturality U V i := by
             ext n
             exact N.presheaf.germ_res_apply (homOfLE (g.preimage_mono (leOfHom i.unop))) t
-              V.unop.2 n } })
+              V.unop.property n } })
 
 variable {g t} in
 @[simp]

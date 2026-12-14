@@ -54,17 +54,17 @@ theorem exists_canonicalModuleBaseChange_affineChart_comparison
           (SheafOfModules.{u} (moduleRings X'.toRingedSpace)) 0).obj
             ((Scheme.Modules.tensorPullback g').obj G))
     (hc : IsDerivedModulePullbackComparison g' G c)
-    (V : S.affineOpens) (W : S'.affineOpens) (hWV : W.1 ≤ g ⁻¹ᵁ V.1) :
-    let U := f ⁻¹ᵁ V.1
-    let fA := (f ∣_ V.1) ≫ V.2.isoSpec.hom
-    let gA := W.2.isoSpec.inv ≫ g.resLE V.1 W.1 hWV ≫ V.2.isoSpec.hom
+    (V : S.affineOpens) (W : S'.affineOpens) (hWV : W.val ≤ g ⁻¹ᵁ V.val) :
+    let U := f ⁻¹ᵁ V.val
+    let fA := (f ∣_ V.val) ≫ V.property.isoSpec.hom
+    let gA := W.property.isoSpec.inv ≫ g.resLE V.val W.val hWV ≫ V.property.isoSpec.hom
     let H := (schemeOpenRestriction X U).obj G
     let E := (DerivedCategory.singleFunctor
       (SheafOfModules.{u} (moduleRings X.toRingedSpace)) 0).obj G
     let E0 := (DerivedCategory.singleFunctor
       (SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace)) 0).obj H
-    let R := (schemeOpenRestriction S' W.1).mapDerivedCategory
-    let T := schemeDerivedDirectImage W.2.isoSpec.inv
+    let R := (schemeOpenRestriction S' W.val).mapDerivedCategory
+    let T := schemeDerivedDirectImage W.property.isoSpec.inv
     ∃ c0 : (derivedPullback (pullback.fst fA gA)).obj E0 ⟶
         (DerivedCategory.singleFunctor
           (SheafOfModules.{u} (moduleRings (pullback fA gA).toRingedSpace)) 0).obj
@@ -89,16 +89,16 @@ theorem exists_canonicalModuleBaseChange_affineChart_comparison
   intro U fA gA H E E0 R T
   have ho :=
     @exists_canonicalModuleBaseChange_open_comparison.{u, w}
-      inferInstance inferInstance X S X' S' f g g' f' sq G c hc V.1 W.1 hWV
+      inferInstance inferInstance X S X' S' f g g' f' sq G c hc V.val W.val hWV
   rcases ho with ⟨cV, h⟩
   rcases h with ⟨hcV, h⟩
   rcases h with ⟨aV, h⟩
   rcases h with ⟨bV, hV⟩
   have hi := exists_canonicalModuleBaseChange_iso_comparison.{u, w}
-    (f ∣_ V.1) (g.resLE V.1 W.1 hWV)
-    (pullback.fst (f ∣_ V.1) (g.resLE V.1 W.1 hWV))
-    (pullback.snd (f ∣_ V.1) (g.resLE V.1 W.1 hWV))
-    (IsPullback.of_hasPullback _ _) H cV hcV V.2.isoSpec W.2.isoSpec
+    (f ∣_ V.val) (g.resLE V.val W.val hWV)
+    (pullback.fst (f ∣_ V.val) (g.resLE V.val W.val hWV))
+    (pullback.snd (f ∣_ V.val) (g.resLE V.val W.val hWV))
+    (IsPullback.of_hasPullback _ _) H cV hcV V.property.isoSpec W.property.isoSpec
   rcases hi with ⟨c0, h⟩
   rcases h with ⟨hc0, h⟩
   rcases h with ⟨a0, h⟩

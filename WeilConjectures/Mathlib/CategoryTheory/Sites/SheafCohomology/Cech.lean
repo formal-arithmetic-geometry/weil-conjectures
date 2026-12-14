@@ -138,7 +138,7 @@ theorem Sheaf.exists_cechDoubleComplex [HasExt.{v} (Sheaf J AddCommGrpCat.{v})]
           ((Over.forget X).op ⋙ F.cohomologyPresheaf q))) ∧
       ∀ n : ℕ, Nonempty ((D.total (ComplexShape.up ℕ)).homology n ≅ F.H' n X) := by
   have : HasProducts.{v} (CochainComplex AddCommGrpCat.{v} ℕ) :=
-    fun _ ↦ HomologicalComplex.instHasLimitsOfShape
+    ⟨fun _ ↦ HomologicalComplex.instHasLimitsOfShape⟩
   let R : InjectiveResolution F := injectiveResolution F
   let V : ι → Over X := fun i ↦ Over.mk (π i)
   -- the presheaf of complexes `V ↦ I^•(V)` on `Over X`
@@ -213,7 +213,9 @@ theorem Sheaf.exists_cechDoubleComplex_uliftFunctor [EssentiallySmall.{v} C]
       ∀ n : ℕ, Nonempty ((D.total (ComplexShape.up ℕ)).homology n ≅
         AddCommGrpCat.uliftFunctor.{v}.obj (F.H' n X : AddCommGrpCat.{w})) := by
   have : HasProducts.{max v w} (CochainComplex AddCommGrpCat.{max v w} ℕ) :=
-    fun _ ↦ HomologicalComplex.instHasLimitsOfShape
+    ⟨fun _ ↦ HomologicalComplex.instHasLimitsOfShape⟩
+  have : HasProducts.{w} (CochainComplex AddCommGrpCat.{max v w} ℕ) :=
+    ⟨fun _ ↦ HomologicalComplex.instHasLimitsOfShape⟩
   have := Sheaf.isGrothendieckAbelian_of_essentiallySmall J AddCommGrpCat.{v}
   let G := AddCommGrpCat.uliftFunctor.{w, v}
   let R : InjectiveResolution F := injectiveResolution F

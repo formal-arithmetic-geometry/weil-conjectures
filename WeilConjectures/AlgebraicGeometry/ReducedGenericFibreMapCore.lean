@@ -58,16 +58,15 @@ private theorem reduced_generic_fibre
     Scheme.ΓSpecIso (S.residueField (genericPoint S)) ≪≫ (asIso (S.residue _)).symm
   let : Algebra A S.functionField := (S.germToFunctionField ⊤).hom.toAlgebra
   let eA : C ≃ₐ[A] S.functionField :=
-    { e.commRingCatIsoToRingEquiv with
-      commutes' := by
-        intro x
-        have he : t.appTop ≫ e.hom = S.germToFunctionField ⊤ := by
-          change (Spec.map (S.residue _) ≫ S.fromSpecStalk _).appTop ≫
-            ((Scheme.ΓSpecIso _).hom ≫ inv (S.residue _)) = _
-          rw [Scheme.Hom.comp_appTop, Category.assoc,
-            Scheme.ΓSpecIso_naturality_assoc, Scheme.fromSpecStalk_appTop]
-          simp [Scheme.germToFunctionField, Category.assoc]
-        exact congr($(he) x) }
+    .ofCommutes e.commRingCatIsoToRingEquiv <| by
+      intro x
+      have he : t.appTop ≫ e.hom = S.germToFunctionField ⊤ := by
+        change (Spec.map (S.residue _) ≫ S.fromSpecStalk _).appTop ≫
+          ((Scheme.ΓSpecIso _).hom ≫ inv (S.residue _)) = _
+        rw [Scheme.Hom.comp_appTop, Category.assoc,
+          Scheme.ΓSpecIso_naturality_assoc, Scheme.fromSpecStalk_appTop]
+        simp [Scheme.germToFunctionField, Category.assoc]
+      exact congr($(he) x)
   have : IsFractionRing A S.functionField :=
     functionField_isFractionRing_of_isAffineOpen S ⊤ (isAffineOpen_top S)
   have : IsFractionRing A C := IsFractionRing.of_algEquiv eA.symm

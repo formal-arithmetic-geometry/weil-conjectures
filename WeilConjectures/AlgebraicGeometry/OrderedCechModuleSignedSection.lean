@@ -260,7 +260,7 @@ private theorem filtered_signed_extension (X : Scheme.{u}) {I : Type*} [LinearOr
     (U : I → X.Opens) (F : X.Opensᵒᵖ ⥤ AddCommGrpCat.{u})
     (S : SiteCechComplex U (fun i ↦ homOfLE (le_top : U i ≤ ⊤)))
     (p : ℕ)
-    (a : ∀ t : {t : Fin (p + 1) → I // StrictMono t}, F.obj (op (S.W p t.1)))
+    (a : ∀ t : {t : Fin (p + 1) → I // StrictMono t}, F.obj (op (S.W p t.val)))
     (t : Fin (p + 1) → I) :
     (∑ σ : Equiv.Perm (Fin (p + 1)),
       if h : StrictMono (t ∘ σ) then
@@ -458,7 +458,7 @@ private theorem orderedCech_signedDegree_comm {X' T' : Scheme.{u}} (f' : X' ⟶ 
         ((E p).hom.app B ((q p).app B s)) =
       signedCechExtension X' (fun i : Fin r ↦ W₀ ⟨i⟩ ⊓ f' ⁻¹ᵁ B) M.presheaf
         (naturalCechSectionSite W₀ (f' ⁻¹ᵁ B)) p
-        (fun t ↦ a p B s (OrderEmbedding.ofStrictMono t.1 t.2)) := by
+        (fun t ↦ a p B s (OrderEmbedding.ofStrictMono t.val t.property)) := by
     funext t
     rw [← filtered_signed_extension]
     unfold naturalCechSectionCochain orderedCechNaturalCoordinate
@@ -481,17 +481,17 @@ private theorem orderedCech_signedDegree_comm {X' T' : Scheme.{u}} (f' : X' ⟶ 
   have has (B : T'.Opens) (s : Γ(K.X (p : ℤ), B))
       (t : {t : Fin (p + 2) → Fin r // StrictMono t}) :
       a (p + 1) B ((K.d (p : ℤ) ((p + 1 : ℕ) : ℤ)).app B s)
-        (OrderEmbedding.ofStrictMono t.1 t.2) =
+        (OrderEmbedding.ofStrictMono t.val t.property) =
       (naturalCechSectionSite W₀ (f' ⁻¹ᵁ B)).differentialValue M.presheaf p
         (signedCechExtension X' (fun i : Fin r ↦ W₀ ⟨i⟩ ⊓ f' ⁻¹ᵁ B) M.presheaf
           (naturalCechSectionSite W₀ (f' ⁻¹ᵁ B)) p
-          (fun t ↦ a p B s (OrderEmbedding.ofStrictMono t.1 t.2))) t.1 := by
+          (fun t ↦ a p B s (OrderEmbedding.ofStrictMono t.val t.property))) t.val := by
     rw [ha]
     unfold SiteCechComplex.differentialValue
     apply Finset.sum_congr rfl
     intro j _
     rw [signedCechExtension_increasing X' _ _ _ p _
-      ⟨t.1 ∘ j.succAbove, t.2.comp j.strictMono_succAbove⟩]
+      ⟨t.val ∘ j.succAbove, t.property.comp j.strictMono_succAbove⟩]
     rfl
   let L := (((Modules.pushforward f').mapHomologicalComplex _).obj D).extend
     ComplexShape.embeddingUpNat

@@ -40,7 +40,7 @@ theorem trdeg_le_of_isAlgebraic_adjoin_range {k D L E : Type u} [Field k] [CommR
   have hle : adjoin k t ≤ (adjoin L t).restrictScalars k :=
     adjoin_le fun e he ↦ (Subalgebra.mem_restrictScalars k).2 (subset_adjoin he)
   have hmem (r : adjoin k (Set.range ((↑) : s → D))) : f r ∈ adjoin L t := by
-    have hr : f r ∈ (adjoin k (Set.range ((↑) : s → D))).map f := ⟨r, r.2, rfl⟩
+    have hr : f r ∈ (adjoin k (Set.range ((↑) : s → D))).map f := ⟨r, r.property, rfl⟩
     rw [AlgHom.map_adjoin, ← Set.range_comp] at hr
     exact (Subalgebra.mem_restrictScalars k).1 (hle hr)
   let f₀ : adjoin k (Set.range ((↑) : s → D)) →+* adjoin L t :=

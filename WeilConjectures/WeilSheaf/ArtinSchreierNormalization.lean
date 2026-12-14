@@ -251,7 +251,7 @@ lemma WeilSheaf.eq_of_smulEnd_adicConstant_spec_eq {c d : PadicAlgCl l}
   obtain ⟨x⟩ := Scheme.Hom.nonempty_geometricFiber k₀ (Spec (CommRingCat.of k₀))
   have hs (b : PadicAlgCl l) :
       (ProEtale.AdicSheaf.unitEndFun (WeilSheaf.smulEnd b
-        (WeilSheaf.adicConstant k₀ l (Spec (CommRingCat.of k₀)))).hom.hom.f).1 x = b := by
+        (WeilSheaf.adicConstant k₀ l (Spec (CommRingCat.of k₀)))).hom.hom.f).val x = b := by
     change b * 1 = b
     exact mul_one b
   rw [← hs c, ← hs d, h]

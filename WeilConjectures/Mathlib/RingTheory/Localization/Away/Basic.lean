@@ -26,7 +26,7 @@ variable {k C : Type*} [CommRing k] [CommRing C] [Algebra k C]
 /-- The automorphism of `C[1/s]` induced by an automorphism `e` of `C` fixing `s`. -/
 noncomputable def awayAlgEquiv (e : C ≃ₐ[k] C) (s : C) (hs : e s = s) :
     Localization.Away s ≃ₐ[k] Localization.Away s :=
-  AlgEquiv.ofRingEquiv (f := IsLocalization.ringEquivOfRingEquiv (M := Submonoid.powers s)
+  AlgEquiv.ofCommutes (e := IsLocalization.ringEquivOfRingEquiv (M := Submonoid.powers s)
     (T := Submonoid.powers s) (Localization.Away s) (Localization.Away s) e.toRingEquiv (by
       rw [Submonoid.map_powers]; exact congrArg _ hs)) (fun r ↦ by
     rw [IsScalarTower.algebraMap_apply k C, IsLocalization.ringEquivOfRingEquiv_eq]

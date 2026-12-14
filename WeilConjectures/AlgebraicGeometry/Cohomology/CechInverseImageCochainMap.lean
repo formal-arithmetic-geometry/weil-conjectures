@@ -45,6 +45,7 @@ noncomputable def cechInverseImageCochainMap
       intro k
       ext x
       funext y
+      symm
       change ((TopCat.Sheaf.cechComplexFunctor V).obj G).d k (k + 1)
           (fun y ↦ G.obj.map (homOfLE (hinter k y)).op (α.app _ (x y))) y =
         G.obj.map (homOfLE (hinter (k + 1) y)).op

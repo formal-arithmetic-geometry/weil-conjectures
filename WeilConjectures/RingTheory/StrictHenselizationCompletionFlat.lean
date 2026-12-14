@@ -13,6 +13,7 @@ import WeilConjectures.RingTheory.FlatColimitRings
 import WeilConjectures.RingTheory.PointedEtaleSmallFiltered
 import WeilConjectures.RingTheory.PointedEtaleCompletionStageFlat
 import Mathlib.CategoryTheory.Limits.Preserves.Over
+import Mathlib.CategoryTheory.Adjunction.Limits
 
 /-!
 # Flatness of the completion of a strict henselization

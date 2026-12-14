@@ -57,8 +57,12 @@ instance inclusionShift (l : ℕ) [Fact l.Prime] (Ω : Type u) [Field Ω]
     (T : Scheme.{u}) (s : RingStage.{u} l) :
     (RingStage.inclusion.{u} l Ω T s).CommShift ℤ :=
   match s with
-  | .finite _ _ => inferInstance
-  | .integral _ => inferInstance
+  | .finite E n => @ObjectProperty.commShiftι _ _
+      (finiteTorConstructible l E.carrier n n.pos T) ℤ _ _
+      (finiteTriangulated l E n T).toIsStableUnderShift
+  | .integral E => @ObjectProperty.commShiftι _ _
+      (finiteTorConstructibleIntegral l E.carrier T) ℤ _ _
+      (integralTriangulated l E T).toIsStableUnderShift
 
 variable (l : ℕ) [Fact l.Prime]
 

@@ -57,12 +57,12 @@ private theorem firstOrderThickening_of_cover
       (fun k ↦ (H k).1)
   refine ⟨inferInstance, ?_⟩
   let U : (Σ k, (D.X k).affineOpens) → W.affineOpens := fun a ↦
-    ⟨D.f a.1 ''ᵁ a.2, a.2.2.image_of_isOpenImmersion (D.f a.1)⟩
-  have hU : ⨆ a, (U a).1 = ⊤ := by
+    ⟨D.f a.1 ''ᵁ a.2, a.2.property.image_of_isOpenImmersion (D.f a.1)⟩
+  have hU : ⨆ a, (U a).val = ⊤ := by
     apply top_unique
     intro w _
     obtain ⟨k, z, rfl⟩ := D.exists_eq w
-    have hz : z ∈ ⨆ V : (D.X k).affineOpens, V.1 := by
+    have hz : z ∈ ⨆ V : (D.X k).affineOpens, V.val := by
       rw [iSup_affineOpens_eq_top]
       trivial
     obtain ⟨V, hzV⟩ := TopologicalSpace.Opens.mem_iSup.mp hz

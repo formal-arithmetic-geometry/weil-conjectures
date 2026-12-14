@@ -46,14 +46,14 @@ theorem Hom.exists_isFinite_morphismRestrict {X S : Scheme.{u}} (f : X ⟶ S)
   have : IsIso (j ∣_ p ⁻¹ᵁ V) := by
     rw [isIso_iff_isOpenImmersion_and_surjective]
     refine ⟨inferInstance, ⟨fun y ↦ ?_⟩⟩
-    have hy : y.1 ∈ Set.range j.base := by
+    have hy : y.val ∈ Set.range j.base := by
       by_contra h
-      exact y.2 ⟨y.1, h, rfl⟩
+      exact y.property ⟨y.val, h, rfl⟩
     obtain ⟨x, hx⟩ := hy
     refine ⟨⟨x, ?_⟩, Subtype.ext ?_⟩
     · change j.base x ∈ p ⁻¹ᵁ V
       rw [hx]
-      exact y.2
+      exact y.property
     · rw [morphismRestrict_base_coe]
       exact hx
   infer_instance

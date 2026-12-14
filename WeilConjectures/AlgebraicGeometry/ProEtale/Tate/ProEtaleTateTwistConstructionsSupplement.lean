@@ -62,7 +62,7 @@ attribute [local instance] spEllReduction_isMonHom
 set_option backward.isDefEq.respectTransparency false in
 private theorem spEllReduction_epi (E : PadicAlgCl.FiniteIntermediateField ℓ) (n : ℕ) :
     Epi (spEllReduction X ℓ E n) := by
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
   let : TopologicalSpace (spEllQuotient ℓ E n) := ⊥
   let : DiscreteTopology (spEllQuotient ℓ E n) := ⟨rfl⟩
   have hq := Ideal.Quotient.mk_surjective (I := spTateEllIdeal ℓ E n)
@@ -72,7 +72,7 @@ private theorem spEllReduction_epi (E : PadicAlgCl.FiniteIntermediateField ℓ) 
         Epi ((spEllPointReduction.{u} ℓ E n).hom.app S) := by
       apply (AddCommGrpCat.epi_iff_surjective _).mpr
       intro b
-      let a : C(S.unop, PadicAlgCl.integers ℓ E.1) :=
+      let a : C(S.unop, PadicAlgCl.integers ℓ E.val) :=
         ⟨fun t ↦ (hq (b.down t)).choose,
           (continuous_of_discreteTopology (f := fun x ↦ (hq x).choose)).comp
             b.down.continuous⟩
@@ -134,21 +134,21 @@ private theorem spIntegralTwistMap_semilinear
     Mod.act (spIntegralTwist X ℓ E).X ≫ spIntegralTwistMap X ℓ h =
       (spIntegersMap X ℓ h ⊗ₘ spIntegralTwistMap X ℓ h) ≫
         Mod.act (spIntegralTwist X ℓ F).X  := by
-  let : MonObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X) :=
+  let : MonObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X) :=
     inferInstance
-  let : MonObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ F.1) X) :=
+  let : MonObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ F.val) X) :=
     inferInstance
-  let : ModObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X)
+  let : ModObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X)
       (spIntegralTwist X ℓ E).X :=
     (spIntegralTwist X ℓ E).mod
   let : ∀ n : ℕ,
-      ModObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X)
+      ModObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X)
       (spIntegralTwistLevel X ℓ E n).X := fun n ↦ (spIntegralTwistLevel X ℓ E n).mod
-  let : ModObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ F.1) X)
+  let : ModObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ F.val) X)
       (spIntegralTwist X ℓ F).X :=
     (spIntegralTwist X ℓ F).mod
   let : ∀ n : ℕ,
-      ModObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ F.1) X)
+      ModObj (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ F.val) X)
       (spIntegralTwistLevel X ℓ F n).X := fun n ↦ (spIntegralTwistLevel X ℓ F n).mod
   let : HasLimit (spIntegralTwistSystem X ℓ E) := inferInstance
   let : HasLimit (spIntegralTwistSystem X ℓ F) := inferInstance
@@ -526,11 +526,11 @@ theorem spQbarTwistAction_existsUnique :
   let : IsSifted (PadicAlgCl.FiniteIntermediateField ℓ) := IsFiltered.isSifted
   let : ∀ E, MonObj (A.obj E) := by
     change ∀ E : PadicAlgCl.FiniteIntermediateField ℓ,
-      MonObj (condensedRingObj.{u} (Profinite.continuousMapRingObj.{u} E.1) X)
+      MonObj (condensedRingObj.{u} (Profinite.continuousMapRingObj.{u} E.val) X)
     infer_instance
   let : ∀ E, ModObj (A.obj E) (M.obj E) := by
     change ∀ E : PadicAlgCl.FiniteIntermediateField ℓ,
-      ModObj (condensedRingObj.{u} (Profinite.continuousMapRingObj.{u} E.1) X)
+      ModObj (condensedRingObj.{u} (Profinite.continuousMapRingObj.{u} E.val) X)
         (spRationalTwist X ℓ E).X
     exact fun E ↦ (spRationalTwist X ℓ E).mod
   let : MonObj cA.pt := by

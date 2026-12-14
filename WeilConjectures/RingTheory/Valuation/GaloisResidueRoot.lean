@@ -84,7 +84,7 @@ theorem eq_of_isRoot_of_valuation_sub_lt_one {f : Ω[X]} (hf𝒪 : ∀ i, f.coef
   obtain ⟨g, rfl⟩ : ∃ g : 𝒪[X], g.map (algebraMap 𝒪 Ω) = f :=
     (mem_lifts _).1 ((lifts_iff_coeff_lifts _).2 fun i => ⟨⟨_, hf𝒪 i⟩, rfl⟩)
   have hβα : β - α ∈ 𝒪 := sub_mem hβ hα
-  obtain ⟨k, hk⟩ := g.binomExpansion ⟨α, hα⟩ ⟨β - α, hβα⟩
+  obtain ⟨k, hk⟩ := g.binom_expansion ⟨α, hα⟩ ⟨β - α, hβα⟩
   have hk' := congrArg (algebraMap 𝒪 Ω) hk
   simp only [map_add, map_mul, map_pow] at hk'
   have hev (y : 𝒪) (p : 𝒪[X]) : algebraMap 𝒪 Ω (p.eval y) = (p.map (algebraMap 𝒪 Ω)).eval
@@ -105,7 +105,7 @@ theorem eq_of_isRoot_of_valuation_sub_lt_one {f : Ω[X]} (hf𝒪 : ∀ i, f.coef
     rw [eq_neg_iff_add_eq_zero]
     exact (mul_eq_zero.1 this).resolve_left hne'
   rw [key, Valuation.map_neg, Valuation.map_mul] at hf'
-  have hk1 : 𝒪.valuation (algebraMap 𝒪 Ω k) ≤ 1 := (valuation_le_one_iff _ _).2 k.2
+  have hk1 : 𝒪.valuation (algebraMap 𝒪 Ω k) ≤ 1 := (valuation_le_one_iff _ _).2 k.property
   exact ((mul_le_of_le_one_left' hk1).trans_lt hαβ).ne hf'
 
 /-- **Galois–residue lemma.** Let `Ω` be algebraically closed and algebraic over a subfield `N`,
@@ -145,7 +145,7 @@ theorem mem_of_isRoot_of_valuation_sub_lt_one [IsAlgClosed Ω] (N : Subfield Ω)
       exact Valuation.map_sub_lt _ hσ hαn
   obtain ⟨a, ha⟩ := mem_range_algebraMap_of_forall_algEquiv_apply_eq hsep hfix
   rw [← ha]
-  exact a.2
+  exact a.property
 
 /-- If a monic polynomial over an algebraically closed field takes a value in the maximal ideal
 of `𝒪` at `x`, then it has a root congruent to `x` modulo the maximal ideal. -/

@@ -119,7 +119,7 @@ theorem wLocal_clopen_partition_properties (A : Type u) [CommRing A] :
         refine ⟨?_, ?_, ?_⟩
         · intro i
           rw [← hQ.2.2.2 i]
-          exact (hQ.1 i).preimage continuous_subtype_val
+          exact (hQ.1 i).preimage continuous_subtypeVal
         · intro i j hij
           rw [← hQ.2.2.2 i, ← hQ.2.2.2 j]
           exact (hQ.2.1 hij).preimage Subtype.val

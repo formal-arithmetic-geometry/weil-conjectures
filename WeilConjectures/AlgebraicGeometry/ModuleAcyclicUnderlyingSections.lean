@@ -8,6 +8,7 @@ module
 
 public import WeilConjectures.SixFunctors.Etale.UpperLowerStar.GlobalSections
 import Mathlib.CategoryTheory.Sites.Adjunction
+import Mathlib.CategoryTheory.Functor.KanExtension.Preserves
 
 @[expose] public section
 universe u

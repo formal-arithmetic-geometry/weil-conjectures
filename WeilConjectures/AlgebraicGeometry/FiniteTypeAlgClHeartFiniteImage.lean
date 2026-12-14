@@ -111,7 +111,7 @@ theorem finiteTypeAlgClHeart_finiteImage
       IsConstructibleModuleObject (padicSubfieldRingObj X.left ℓ E) N ∧
       Nonempty (
         (Mod.extendScalars (padicSubfieldRingObjToPadicAlgCl Y.left ℓ E)).leftDerivedFunctor.obj
-          ((R((f.left)_*⟦Profinite.continuousMapRingObj E.1⟧)).obj
+          ((R((f.left)_*⟦Profinite.continuousMapRingObj E.val⟧)).obj
             ((DerivedCategory.singleFunctor _ 0).obj N)) ≅
         ((R((f.left)_*⟦Profinite.padicAlgClRingObj ℓ⟧)).obj
           ((DerivedCategory.singleFunctor _ 0).obj F))) := by

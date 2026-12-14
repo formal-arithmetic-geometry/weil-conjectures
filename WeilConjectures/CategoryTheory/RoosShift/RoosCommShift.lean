@@ -31,7 +31,7 @@ private theorem cocone_zeroSecond {A : Type*} [Category A] [Abelian A]
     _ = b.f j ≫ ((CochainComplex.mappingCocone.fst φ).f j ≫
           (CochainComplex.mappingCocone.inl φ).v j j (by omega) +
         (CochainComplex.mappingCocone.snd φ).v j (j - 1) (by omega) ≫
-          (CochainComplex.mappingCocone.inr φ).1.v (j - 1) j (by omega)) := by
+          (CochainComplex.mappingCocone.inr φ).val.v (j - 1) j (by omega)) := by
       rw [CochainComplex.mappingCocone.id_X]
     _ = _ := by
       simp only [Preadditive.comp_add, ← Category.assoc, HomologicalComplex.comp_f]
@@ -152,10 +152,10 @@ lemma commShift_inl (X : S) (m j : ℤ) :
     (productFunctor K) (productFunctor K) (endomorphism K) X m j
 
 lemma commShift_inr (X : S) (m i j : ℤ) (h : i + 1 = j) :
-    (CochainComplex.mappingCocone.inr ((endomorphism K).app (X⟦m⟧))).1.v i j h ≫
+    (CochainComplex.mappingCocone.inr ((endomorphism K).app (X⟦m⟧))).val.v i j h ≫
         ((Functor.commShiftIso (roosFunctor K) (self := commShift K) m).hom.app X).f j =
       m.negOnePow • ((ProductShift.productShiftIso (levelFunctor K) X m).hom.f i ≫
-        (CochainComplex.mappingCocone.inr ((endomorphism K).app X)).1.v
+        (CochainComplex.mappingCocone.inr ((endomorphism K).app X)).val.v
           (i + m) (j + m) (by omega) ≫
         (CochainComplex.shiftFunctorObjXIso ((roosFunctor K).obj X)
           m j (j + m) rfl).inv) := by
@@ -179,10 +179,10 @@ def ConeFormula
           (CochainComplex.shiftFunctorObjXIso ((roosFunctor K).obj X)
             m j (j + m) rfl).inv) ∧
     (∀ (i j : ℤ) (h : i + 1 = j),
-      (CochainComplex.mappingCocone.inr ((endomorphism K).app (X⟦m⟧))).1.v i j h ≫
+      (CochainComplex.mappingCocone.inr ((endomorphism K).app (X⟦m⟧))).val.v i j h ≫
           ((Functor.commShiftIso (roosFunctor K) (self := eC) m).hom.app X).f j =
         m.negOnePow • ((productIso X m).hom.f i ≫
-          (CochainComplex.mappingCocone.inr ((endomorphism K).app X)).1.v
+          (CochainComplex.mappingCocone.inr ((endomorphism K).app X)).val.v
             (i + m) (j + m) (by omega) ≫
           (CochainComplex.shiftFunctorObjXIso ((roosFunctor K).obj X)
             m j (j + m) rfl).inv))

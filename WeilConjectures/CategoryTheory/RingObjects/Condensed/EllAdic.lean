@@ -84,7 +84,7 @@ noncomputable abbrev padicCondensedRing :
 /-- The inclusion `ℤ̲_ℓ ⟶ ℚ̲_ℓ`, a morphism of condensed rings. -/
 noncomputable def padicIntCondensedRingToPadicCondensedRing :
     padicIntCondensedRing.{u} ℓ ⟶ padicCondensedRing ℓ :=
-  continuousMapRingSheafMap PadicInt.Coe.ringHom continuous_subtype_val
+  continuousMapRingSheafMap PadicInt.Coe.ringHom continuous_subtypeVal
 
 /-! ### Subfields `E` of `ℚ̄_ℓ` -/
 
@@ -127,7 +127,7 @@ noncomputable abbrev padicIntegersCondensedRing :
 noncomputable def padicIntegersCondensedRingToPadicSubfieldCondensedRing :
     padicIntegersCondensedRing.{u} ℓ E ⟶ padicSubfieldCondensedRing ℓ E :=
   letI := PadicAlgCl.normedFieldOfAlgebra ℓ E
-  continuousMapRingSheafMap (PadicAlgCl.integers ℓ E).subtype continuous_subtype_val
+  continuousMapRingSheafMap (PadicAlgCl.integers ℓ E).subtype continuous_subtypeVal
 
 /-- The condensed ring `𝒪̲_E` as a ring object of condensed abelian groups: the abelian sheaf
 underlying `padicIntegersCondensedRing ℓ E`, with the ring object structure
@@ -191,7 +191,7 @@ noncomputable def padicAlgClRingPresheaf : Profinite.{u}ᵒᵖ ⥤ RingCat.{u + 
       (((((ContinuousMap.compRightAlgHom ℤ (PadicAlgCl ℓ) u.unop.hom.hom).toRingHom).comp
           (PadicAlgCl.finiteIntermediateFieldValued ℓ _).subtype).codRestrict
           (PadicAlgCl.finiteIntermediateFieldValued ℓ _) (fun a ↦ by
-            obtain ⟨E, hE, h⟩ := a.2
+            obtain ⟨E, hE, h⟩ := a.property
             exact ⟨E, hE, fun x ↦ h _⟩)).comp ULift.ringEquiv.toRingHom))
   map_id _ := rfl
   map_comp _ _ := rfl

@@ -169,7 +169,7 @@ theorem finiteCoefficientTower_map_id (l : ℕ) [Fact l.Prime] (X : Scheme.{u})
     apply RingHom.ext
     intro x
     rcases x with ⟨x⟩
-    induction x using Quotient.inductionOn' with
+    induction x using Quotient.inductionOn with
     | h x => rfl
   rw [hmap, CategoryTheory.Functor.map_id]
 

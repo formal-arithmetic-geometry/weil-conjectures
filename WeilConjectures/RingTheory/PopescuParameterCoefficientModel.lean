@@ -57,6 +57,14 @@ private theorem kernel_pow_eq_kernel
         _ ↔ t • (t • x) = 0 := ih (by omega) (t • x)
         _ ↔ t • x = 0 := by simpa [pow_two, mul_smul] using (h x).symm
 
+private theorem pow_smul_eq_zero_iff_sq_pow_smul_eq_zero
+    {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
+    (t : R) (h : ∀ x : M, t • x = 0 ↔ t ^ 2 • x = 0)
+    (c : ℕ) (hc : 0 < c) (x : M) : t ^ c • x = 0 ↔ (t ^ c) ^ 2 • x = 0 := by
+  rw [← pow_mul]
+  exact (kernel_pow_eq_kernel t h c hc x).trans
+    (kernel_pow_eq_kernel t h (c * 2) (by omega) x).symm
+
 /-- Construct rescaled parameters and the coefficient model before solving the polynomial
 coefficient equations. -/
 theorem exists_popescu_parameter_coefficient_model
@@ -145,9 +153,8 @@ theorem exists_popescu_parameter_coefficient_model
   let : Algebra _ D₀ := algD₀
   let : IsLocalHom (algebraMap _ D₀) := localAlgD₀
   let : IsLocalHom g₀ := localg₀
-  have hgenerators : ∀ i : Fin r, ρ i ∈ Set.range g₀ := by
-    intro i
-    exact hinc₀ _ (Finset.mem_image.mpr ⟨i, Finset.mem_univ i, rfl⟩)
+  have hgenerators : ∀ i : Fin r, ρ i ∈ Set.range g₀ := fun i ↦
+    hinc₀ _ (Finset.mem_image.mpr ⟨i, Finset.mem_univ i, rfl⟩)
   obtain ⟨m, algR, towerkR, algSR, towerkSR, algSL, towerSRL, towerkSL,
     ell, τ, heq, hτ, hq, hkerR, hkerΛ, n, hn, hbound, I₀, K,
     hI₀, hK, hIK, D', ringD, localD, artD, algkD, algRE, algQE,
@@ -223,10 +230,7 @@ theorem exists_popescu_parameter_coefficient_model
     revert x
     rw [hJR i]
     intro x
-    change τ i ^ c • x = 0 ↔ (τ i ^ c) ^ 2 • x = 0
-    rw [← pow_mul]
-    exact (kernel_pow_eq_kernel (τ i) (hkerR i) c hc x).trans
-      (kernel_pow_eq_kernel (τ i) (hkerR i) (c * 2) (by omega) x).symm
+    exact pow_smul_eq_zero_iff_sq_pow_smul_eq_zero (τ i) (hkerR i) c hc x
   have hπkerΛ (i : Fin (d + 1))
       (x : Λ ⧸ Ideal.span {y | ∃ j : Fin (d + 1), j.val < i.val ∧
         y = algebraMap R Λ (π j) ^ 8}) :
@@ -234,10 +238,7 @@ theorem exists_popescu_parameter_coefficient_model
     revert x
     rw [hJΛ i]
     intro x
-    change τ i ^ c • x = 0 ↔ (τ i ^ c) ^ 2 • x = 0
-    rw [← pow_mul]
-    exact (kernel_pow_eq_kernel (τ i) (hkerΛ i) c hc x).trans
-      (kernel_pow_eq_kernel (τ i) (hkerΛ i) (c * 2) (by omega) x).symm
+    exact pow_smul_eq_zero_iff_sq_pow_smul_eq_zero (τ i) (hkerΛ i) c hc x
   let ev : E →+* L ⧸ K := MvPolynomial.eval₂Hom g (fun i ↦ g (δ i : D'))
   let b : E →ₐ[R] L ⧸ K := { ev with commutes' := hcompat }
   have hinjg : Function.Injective g := by
@@ -247,8 +248,7 @@ theorem exists_popescu_parameter_coefficient_model
     have : Module.FaithfullyFlat D' (L ⧸ K) :=
       Module.FaithfullyFlat.of_flat_of_isLocalHom
     exact FaithfulSMul.algebraMap_injective D' (L ⧸ K)
-  have hbC (z : D') : b (MvPolynomial.C z) = g z := by
-    exact MvPolynomial.eval₂Hom_C g _ z
+  have hbC (z : D') : b (MvPolynomial.C z) = g z := MvPolynomial.eval₂Hom_C g _ z
   refine ⟨m, algR, towerkR, algSR, towerkSR, algSL, towerSRL, towerkSL,
     ell, π, heq, hπ, hπq, hπkerR, hπkerΛ, n, hn, ?_, I₀, K,
     ?_, ?_, hIK, D', ringD, localD, artD, algkD, algRE, algQE,

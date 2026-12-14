@@ -163,7 +163,7 @@ lemma sectionSheafHom_pullbackGlobalSection :
     sectionAct (unit l Z) ((adicConstantSheafToLowerStar l g).hom.app V a) _
   rw [sectionAct_unit, sectionAct_unit]
   refine ULift.ext (Subtype.ext (ContinuousMap.ext fun z ↦ ?_))
-  change a.down.1 _ * f.down.1 _ = a.down.1 _ * f.down.1 _
+  change a.down.val _ * f.down.val _ = a.down.val _ * f.down.val _
   congr 2
   change (pullback.fst V.unop.hom g ≫ V.unop.hom).base z = (pullback.snd V.unop.hom g ≫ g).base z
   rw [pullback.condition]

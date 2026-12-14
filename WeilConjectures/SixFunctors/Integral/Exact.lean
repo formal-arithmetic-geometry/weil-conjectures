@@ -127,16 +127,16 @@ lemma Etale.surjective_sheafFiber_lowerStar_map_of_isIntegralHom {Ω : Type u} [
       change G'.obj.map (π i).op (G'.obj.map (f.Etale.map g.val).op z) =
         G'.obj.map (π i ≫ f.Etale.map g.val).op z
       rw [op_comp, Functor.map_comp, ConcreteCategory.comp_apply]
-  refine ⟨(pointSmallEtale y).toPresheafFiber c'.1 c'.2 ((f)_*[ModuleCat.{u + 1} Λ].obj G).obj
+  refine ⟨(pointSmallEtale y).toPresheafFiber c'.obj c'.val ((f)_*[ModuleCat.{u + 1} Λ].obj G).obj
     (b PUnit.unit), ?_⟩
   change (pointSmallEtale y).presheafFiber.map ((f)_*[ModuleCat.{u + 1} Λ].map φ).hom _ = _
   rw [← ConcreteCategory.comp_apply, GrothendieckTopology.Point.toPresheafFiber_naturality,
     ConcreteCategory.comp_apply]
-  change (pointSmallEtale y).toPresheafFiber c'.1 c'.2 ((f)_*[ModuleCat.{u + 1} Λ].obj G').obj
+  change (pointSmallEtale y).toPresheafFiber c'.obj c'.val ((f)_*[ModuleCat.{u + 1} Λ].obj G').obj
     (φ.hom.app _ (b PUnit.unit)) = _
-  refine (congrArg (fun w ↦ (pointSmallEtale y).toPresheafFiber c'.1 c'.2
+  refine (congrArg (fun w ↦ (pointSmallEtale y).toPresheafFiber c'.obj c'.val
     ((f)_*[ModuleCat.{u + 1} Λ].obj G').obj w) h₁).trans ?_
-  have h₂ := (pointSmallEtale y).toPresheafFiber_w_apply g.val c'.2
+  have h₂ := (pointSmallEtale y).toPresheafFiber_w_apply g.val c'.val
     ((f)_*[ModuleCat.{u + 1} Λ].obj G').obj z
   rw [Functor.Elements.Hom.val, g.map_val] at h₂
   exact h₂
@@ -185,11 +185,11 @@ private lemma surjective_stalkRestrict_of_isIntegralHom {Ω : Type u} [Field Ω]
   have : PreservesFilteredColimitsOfSize.{u, u} (CategoryTheory.forget (ModuleCat.{u + 1} Λ)) :=
     preservesFilteredColimitsOfSize_shrink.{u, u + 1, u, u + 1} _
   intro z
-  obtain ⟨V, v, a, rfl⟩ := (pointSmallEtale t.1).toPresheafFiber_jointly_surjective
+  obtain ⟨V, v, a, rfl⟩ := (pointSmallEtale t.val).toPresheafFiber_jointly_surjective
     (P := G.obj) z
   obtain ⟨c, P, Q, hPQ, hsup, p, α, hα, hp⟩ :=
     Scheme.Hom.Nbhd.exists_pointed_clopen_refinement f y t V v
-  let R : Bool → (pullback c.1.hom f).Opens := fun i ↦ if i then P else Q
+  let R : Bool → (pullback c.obj.hom f).Opens := fun i ↦ if i then P else Q
   let π (i : Bool) := Scheme.Hom.Nbhd.openIncl f c (R i)
   have hsup' : (⨆ i, R i) = ⊤ := by
     simpa [R, iSup_bool_eq, sup_comm] using hsup
@@ -223,16 +223,16 @@ private lemma surjective_stalkRestrict_of_isIntegralHom {Ω : Type u} [Field Ω]
   have hbP : G.obj.map (Scheme.Hom.Nbhd.openIncl f c P).op (b PUnit.unit) =
       G.obj.map α.op a := by
     exact congrArg (fun h ↦ h PUnit.unit) (hb true)
-  refine ⟨(pointSmallEtale y).toPresheafFiber c.1 c.2
+  refine ⟨(pointSmallEtale y).toPresheafFiber c.obj c.val
     ((f)_*[ModuleCat.{u + 1} Λ].obj G).obj (b PUnit.unit), ?_⟩
   have hr := congrArg (fun h ↦ h (b PUnit.unit))
     (Etale.toPresheafFiber_stalkRestrict (ModuleCat.{u + 1} Λ) f y t G c)
   simp only [ConcreteCategory.comp_apply] at hr
   erw [hr]
   rw [← hp]
-  erw [← (pointSmallEtale t.1).toPresheafFiber_w_apply
+  erw [← (pointSmallEtale t.val).toPresheafFiber_w_apply
     (Scheme.Hom.Nbhd.openIncl f c P) p G.obj, hbP]
-  erw [(pointSmallEtale t.1).toPresheafFiber_w_apply α p G.obj, hα]
+  erw [(pointSmallEtale t.val).toPresheafFiber_w_apply α p G.obj, hα]
 
 /-- The direct image along an integral morphism detects the zero sheaf: if `f_* G = 0` then
 `G = 0`. -/

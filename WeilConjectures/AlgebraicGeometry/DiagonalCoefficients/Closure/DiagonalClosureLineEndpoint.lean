@@ -86,10 +86,10 @@ private theorem rationalLine_flat (l : ℕ) [Fact l.Prime] (X : Scheme.{u})
     [∀ x : X, Invertible (l : X.residueField x)]
     (E : PadicAlgCl.FiniteIntermediateField l) : ObjectProperty.flat (spRationalTwist X l E) := by
   let R := InternalAbelianSheafModule.sectionRingSheaf.{u + 1, u + 1, u}
-    (Scheme.ProEt.topology X) (condensedRingObj (Profinite.continuousMapRingObj E.1) X)
+    (Scheme.ProEt.topology X) (condensedRingObj (Profinite.continuousMapRingObj E.val) X)
   let L := (InternalAbelianSheafModule.sectionModuleEquivalence.{u + 1, u + 1, u}
     (Scheme.ProEt.topology X)
-    (condensedRingObj (Profinite.continuousMapRingObj E.1) X)).functor.obj
+    (condensedRingObj (Profinite.continuousMapRingObj E.val) X)).functor.obj
       (spRationalTwist X l E)
   have : L.IsFiniteLocallyFreeOfRank 1 := (spTwists_locallyFree X l E).2.1
   apply (InternalAbelianSheafModule.flat_iff_sectionModule

@@ -92,14 +92,14 @@ being zero (`isZero_derivedCategory_proEt_of_isEmpty`). -/
 theorem shriekTraceFunctionAt_of_isEmpty [IsEmpty X.left] {f : X ⟶ Y}
     (hf : eX.hom ≫ f = f ≫ eY.hom) : ShriekTraceFunctionAt ℓ eX eY hf := by
   intro K n y
-  have : IsEmpty (frobeniusFixedPoints eX (n + 1)) := ⟨fun x ↦ isEmptyElim (x.1.base default)⟩
+  have : IsEmpty (frobeniusFixedPoints eX (n + 1)) := ⟨fun x ↦ isEmptyElim (x.val.base default)⟩
   rw [finsum_of_isEmpty, weilStalkTraceAlternatingSum]
   refine finsum_eq_zero_of_forall_eq_zero fun j ↦ ?_
   have hK : IsZero ((weilLowerShriek ℓ eX eY hf).obj K).carrier :=
     (boundedConstructibleLowerShriek ℓ f).map_isZero
       (IsZero.of_full_of_faithful_of_isZero (ObjectProperty.ι _) _
         (isZero_derivedCategory_proEt_of_isEmpty _ K.carrier.obj))
-  suffices h : weilSheafStalkTrace ℓ (n + 1) y.1 y.2.2
+  suffices h : weilSheafStalkTrace ℓ (n + 1) y.val y.property.2
       ((WeilBoundedConstructible.homologyFunctor ℓ eY j).obj
         ((weilLowerShriek ℓ eX eY hf).obj K)) = 0 by
     rw [h, smul_zero]
@@ -289,9 +289,9 @@ theorem weilShriekTraceFunction_of_genericallyHolds (H : ShriekTraceFunctionGene
     (eX : X ≅ X) (eY : Y ≅ Y) {f : X ⟶ Y} (hf : eX.hom ≫ f = f ≫ eY.hom)
     (he : ∃ m : ℕ, eX.pow (m + 1) = Iso.refl X)
     (K : WeilBoundedConstructible ℓ eX.hom) (n : ℕ) (y : frobeniusFixedPoints eY (n + 1)) :
-    weilStalkTraceAlternatingSum ℓ (n + 1) y.1 y.2.2 ((weilLowerShriek ℓ eX eY hf).obj K) =
-      ∑ᶠ x : {x : frobeniusFixedPoints eX (n + 1) // x.1 ≫ f.left = y.1},
-        weilStalkTraceAlternatingSum ℓ (n + 1) x.1.1 x.1.2.2 K :=
+    weilStalkTraceAlternatingSum ℓ (n + 1) y.val y.property.2 ((weilLowerShriek ℓ eX eY hf).obj K) =
+      ∑ᶠ x : {x : frobeniusFixedPoints eX (n + 1) // x.val ≫ f.left = y.val},
+        weilStalkTraceAlternatingSum ℓ (n + 1) x.val.val x.val.property.2 K :=
   shriekTraceFunctionAt_of_exists_isOpenImmersion ℓ H eX eY hf he K n y
 
 end AlgebraicGeometry.ProEtale.CondensedRing

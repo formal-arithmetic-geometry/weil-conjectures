@@ -102,11 +102,11 @@ private theorem analyticallyUnramified_normal_step (n : ℕ)
     have : (2 : ℕ∞) ≤ 1 := htwo.trans hbad
     norm_num at this
   · intro p
-    let : IsIntegrallyClosed (Localization.AtPrime p.1) :=
-      isIntegrallyClosed_of_isLocalization _ p.1.primeCompl p.1.primeCompl_le_nonZeroDivisors
+    let : IsIntegrallyClosed (Localization.AtPrime p.val) :=
+      isIntegrallyClosed_of_isLocalization _ p.val.primeCompl p.val.primeCompl_le_nonZeroDivisors
     apply (IsRegularLocalRing.iff_isDomain_and_isIntegrallyClosed_of_dim_one _ ?_).mpr
     · exact ⟨inferInstance, inferInstance⟩
-    · rw [IsLocalization.AtPrime.ringKrullDim_eq_height p.1, hheight p.1 p.2]
+    · rw [IsLocalization.AtPrime.ringKrullDim_eq_height p.val, hheight p.val p.property]
       rfl
   · intro p hp
     let : p.IsPrime := hp.isPrime
@@ -129,16 +129,16 @@ private theorem analyticallyUnramified_finite_descent (A S : Type u) [CommRing A
     [IsNoetherianRing A] [IsLocalRing A] [Algebra A S] [Module.Finite A S]
     (hinj : Function.Injective (algebraMap A S))
     (hred : ∀ p : (IsLocalRing.maximalIdeal A).primesOver S,
-      IsReduced (AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime p.1))
-        (Localization.AtPrime p.1))) : IsAnalyticallyUnramified A := by
+      IsReduced (AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime p.val))
+        (Localization.AtPrime p.val))) : IsAnalyticallyUnramified A := by
   let m := IsLocalRing.maximalIdeal A
   let L := Localization.AtPrime m
   let C := AdicCompletion (IsLocalRing.maximalIdeal L) L
   let : Module.Flat L C := AdicCompletion.flat_of_isNoetherian _
   let : Module.Flat A C := Module.Flat.trans A L C
   let D := fun p : m.primesOver S ↦
-    AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime p.1))
-      (Localization.AtPrime p.1)
+    AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime p.val))
+      (Localization.AtPrime p.val)
   let : ∀ p, IsReduced (D p) := hred
   let := Algebra.TensorProduct.rightAlgebra (R := A) (A := C) (B := S)
   obtain ⟨_, e, _, _, _⟩ := AdicCompletion.completion_finite_extension_decomposition A S m
@@ -174,13 +174,13 @@ private theorem analyticallyUnramified_normalization_descent (n : ℕ)
       (Algebra.IsIntegral.isIntegral (R := A) (A := S))).1
   apply analyticallyUnramified_finite_descent A S (FaithfulSMul.algebraMap_injective A S)
   intro p
-  let B := Localization.AtPrime p.1
-  let : IsIntegrallyClosed B := isIntegrallyClosed_of_isLocalization B p.1.primeCompl
-    p.1.primeCompl_le_nonZeroDivisors
-  have hB := (isNagataRing_localization S p.1.primeCompl hS).2.1 p.1
+  let B := Localization.AtPrime p.val
+  let : IsIntegrallyClosed B := isIntegrallyClosed_of_isLocalization B p.val.primeCompl
+    p.val.primeCompl_le_nonZeroDivisors
+  have hB := (isNagataRing_localization S p.val.primeCompl hS).2.1 p.val
   have hdimB : ringKrullDim B ≤ (n : WithBot ℕ∞) := by
-    rw [IsLocalization.AtPrime.ringKrullDim_eq_height p.1 B]
-    exact (Ideal.height_le_ringKrullDim_of_isPrime (I := p.1)).trans (hdimS.trans hdim)
+    rw [IsLocalization.AtPrime.ringKrullDim_eq_height p.val B]
+    exact (Ideal.height_le_ringKrullDim_of_isPrime (I := p.val)).trans (hdimS.trans hdim)
   exact hnormal B hB hdimB
 
 /-- A Noetherian local Nagata integral domain has reduced maximal-ideal-adic completion. -/

@@ -78,8 +78,10 @@ theorem isIso_sigmaComparison_rightDerivedFunctor_closedUpperShriek
   let R := R((j)_*[ModuleCat.{u + 1} Λ])
   let adj' : L ⊣ R := derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) j
   have := preservesCoproducts_rightDerivedLowerStar Λ j hj J
-  have : PreservesColimitsOfShape (Discrete J) L := adj'.leftAdjoint_preservesColimits.1
-  have : PreservesColimitsOfShape (Discrete J) F := adj.leftAdjoint_preservesColimits.1
+  have : PreservesColimitsOfShape (Discrete J) L :=
+      adj'.leftAdjoint_preservesColimits.preservesColimitsOfShape
+  have : PreservesColimitsOfShape (Discrete J) F :=
+      adj.leftAdjoint_preservesColimits.preservesColimitsOfShape
   have hgi : Disjoint (Set.range j.base) (Set.range i.base) := hij ▸ disjoint_compl_right
   -- the closed-support triangles of the family and of its coproduct
   choose w hw using fun t ↦ exists_distTriang_closedSupport_recollement i j hij (M t)

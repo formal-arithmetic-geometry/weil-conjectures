@@ -127,7 +127,7 @@ theorem exists_sectionsWithSupportRestriction_eq
     isZero_mapDerivedCategory_upperStar_upperStar_rightDerivedLowerShriek _ M.a _ M.b (by
       rintro _ ⟨x, rfl⟩
       rw [Scheme.Opens.range_ι]
-      exact M.openComplement_yB_le x.2) _
+      exact M.openComplement_yB_le x.property) _
   have hm : IsIso ((sectionsWithSupportTriangle (ModuleCat.{u + 1} Λ) M.a).obj E).mor₁ :=
     isIso_sectionsWithSupportTriangle_obj_mor₁ _ M.a E hEs
   have hm' : IsIso ((sectionsWithSupportTriangle (ModuleCat.{u + 1} Λ) M.yB).obj

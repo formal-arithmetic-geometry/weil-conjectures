@@ -49,7 +49,7 @@ private theorem finite_lowerStar_torsion {X Y : Scheme.{u}} (f : X ⟶ Y) [IsFin
   intro Ω inst inst' y
   let T := Scheme.Hom.GeometricFiber f y
   let M := fun t : T ↦
-    ((Scheme.pointSmallEtale t.1).sheafFiber (A := AddCommGrpCat.{u + 1})).obj F
+    ((Scheme.pointSmallEtale t.val).sheafFiber (A := AddCommGrpCat.{u + 1})).obj F
   let e := Etale.stalkIsoPi AddCommGrpCat.{u + 1} f y F
   let φ : ((Scheme.pointSmallEtale y).sheafFiber (A := AddCommGrpCat.{u + 1})).obj
       ((Etale.lowerStar AddCommGrpCat.{u + 1} f).obj F) →+ (∀ t : T, M t) :=
@@ -71,7 +71,7 @@ private theorem finite_lowerStar_torsion {X Y : Scheme.{u}} (f : X ⟶ Y) [IsFin
   apply hφ.isOfFinAddOrder_iff.mp
   apply IsOfFinAddOrder.pi
   intro t
-  exact (Scheme.isTorsionAbelianSheaf_characterizations F).2.mp hF Ω t.1 (φ x t)
+  exact (Scheme.isTorsionAbelianSheaf_characterizations F).2.mp hF Ω t.val (φ x t)
 
 /-- Finite pushforward preserves torsion and transfers each of the eight curve assertions
 separately, and therefore their conjunction. -/

@@ -60,13 +60,13 @@ theorem isIso_baseChangeMap_affineSpace_deformationModel_app_padicIntegers
     {Y : Over (Spec (.of k))} [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
     (I : Y.left.IdealSheafData) (n : ℕ) (E : FiniteIntermediateField ℓ)
     {K₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y.left) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Y.left))}
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y.left))}
     (hK₀ : boundedConstructible _ K₀) :
-    IsIso ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.1)
+    IsIso ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.val)
       (IsPullback.of_hasPullback (deformationModel Y I k').j
         (𝔸(ULift.{u} (Fin n); (deformationModel Y I k').total) ↘
           (deformationModel Y I k').total)).toCommSq).app
-      ((L(((deformationModel Y I k').ε)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj K₀)) := by
+      ((L(((deformationModel Y I k').ε)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj K₀)) := by
   have : CompactSpace Y.left := QuasiCompact.compactSpace_of_compactSpace Y.hom
   have : IsLocallyNoetherian Y.left := LocallyOfFiniteType.isLocallyNoetherian Y.hom
   have : IsNoetherian Y.left := {}
@@ -112,7 +112,7 @@ theorem isIso_baseChangeMap_affineSpace_deformationModel_app_padicIntegers
   have hℓ : IsUnit (ℓ : Γ((deformationModel Y I k').total, ⊤)) := by
     simpa using (hℓk.map (ΓSpecIso (.of k)).inv.hom).map
       (deformationTotalToBase Y I k' ≫ Y.hom).appTop.hom
-  exact isIso_baseChangeMap_app_padicIntegers_of_smooth ℓ E.1
+  exact isIso_baseChangeMap_app_padicIntegers_of_smooth ℓ E.val
     (𝔸(ULift.{u} (Fin n); (deformationModel Y I k').total) ↘ (deformationModel Y I k').total)
     (IsPullback.of_hasPullback (deformationModel Y I k').j _) hℓ _
     (boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ _ K₀ hK₀)

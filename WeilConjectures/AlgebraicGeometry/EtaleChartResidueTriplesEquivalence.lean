@@ -61,18 +61,18 @@ theorem etale_chart_residue_triples_equivalence_functor
     let K := separableClosure F Ω
     let χ : F ⟶ CommRingCat.of K := CommRingCat.ofHom (algebraMap F K)
     let Nall := (pointSmallEtale x).fiber.Elements
-    let P : ObjectProperty Nall := fun c ↦ IsAffine c.1.left
+    let P : ObjectProperty Nall := fun c ↦ IsAffine c.obj.left
     let N := P.FullSubcategory
-    let Q : ObjectProperty N := fun c ↦ ∃ g : c.obj.1.left ⟶ Spec A, g ≫ i = c.obj.1.hom
+    let Q : ObjectProperty N := fun c ↦ ∃ g : c.obj.obj.left ⟶ Spec A, g ≫ i = c.obj.obj.hom
     let NU := Q.FullSubcategory
     let D := (P.ι ⋙ Functor.Elements.π (pointSmallEtale x).fiber ⋙
       Etale.forget Y ⋙ Over.forget Y).op ⋙ Scheme.Γ
     let _DU := Q.ι.op ⋙ D
     let T := EtaleResidueTriples A p K χ
     let _DT := etaleResidueTriplesRingDiagram A p K χ
-    (∀ (c : NU) (z : c.obj.obj.1.left.residueField
-          (SpecToEquivOfField Ω c.obj.obj.1.left c.obj.obj.2.left).1),
-        (SpecToEquivOfField Ω c.obj.obj.1.left c.obj.obj.2.left).2 z ∈ K) → Nonempty (NUᵒᵖ ≌ T)
+    (∀ (c : NU) (z : c.obj.obj.obj.left.residueField
+          (SpecToEquivOfField Ω c.obj.obj.obj.left c.obj.obj.val.left).1),
+        (SpecToEquivOfField Ω c.obj.obj.obj.left c.obj.obj.val.left).2 z ∈ K) → Nonempty (NUᵒᵖ ≌ T)
  := by
   intros x p F e K χ Nall P N Q NU D DU T _DT h
   obtain ⟨H, δ, hδ⟩ := etale_chart_residue_triples_functor_construction
@@ -104,24 +104,24 @@ theorem etale_chart_residue_triples_equivalence
     let K := separableClosure F Ω
     let χ : F ⟶ CommRingCat.of K := CommRingCat.ofHom (algebraMap F K)
     let Nall := (pointSmallEtale x).fiber.Elements
-    let P : ObjectProperty Nall := fun c ↦ IsAffine c.1.left
+    let P : ObjectProperty Nall := fun c ↦ IsAffine c.obj.left
     let N := P.FullSubcategory
-    let Q : ObjectProperty N := fun c ↦ ∃ g : c.obj.1.left ⟶ Spec A, g ≫ i = c.obj.1.hom
+    let Q : ObjectProperty N := fun c ↦ ∃ g : c.obj.obj.left ⟶ Spec A, g ≫ i = c.obj.obj.hom
     let NU := Q.FullSubcategory
     let D := (P.ι ⋙ Functor.Elements.π (pointSmallEtale x).fiber ⋙
       Etale.forget Y ⋙ Over.forget Y).op ⋙ Scheme.Γ
     let DU := Q.ι.op ⋙ D
     let T := EtaleResidueTriples A p K χ
     let DT := etaleResidueTriplesRingDiagram A p K χ
-    (∀ (c : NU) (z : c.obj.obj.1.left.residueField
-          (SpecToEquivOfField Ω c.obj.obj.1.left c.obj.obj.2.left).1),
-        (SpecToEquivOfField Ω c.obj.obj.1.left c.obj.obj.2.left).2 z ∈ K) →
+    (∀ (c : NU) (z : c.obj.obj.obj.left.residueField
+          (SpecToEquivOfField Ω c.obj.obj.obj.left c.obj.obj.val.left).1),
+        (SpecToEquivOfField Ω c.obj.obj.obj.left c.obj.obj.val.left).2 z ∈ K) →
       ∃ (E : NUᵒᵖ ≌ T) (δ : DU ≅ E.functor ⋙ DT),
         (∀ c : NU,
           let t := E.functor.obj (op c)
-          (∀ g : c.obj.obj.1.left ⟶ Spec A, g ≫ i = c.obj.obj.1.hom →
+          (∀ g : c.obj.obj.obj.left ⟶ Spec A, g ≫ i = c.obj.obj.obj.hom →
             (ΓSpecIso A).inv ≫ g.appTop ≫ δ.hom.app (op c) = t.α) ∧
-          c.obj.obj.2.left ≫ c.obj.obj.1.left.toSpecΓ =
+          c.obj.obj.val.left ≫ c.obj.obj.obj.left.toSpecΓ =
             Spec.map (CommRingCat.ofHom K.subtype) ≫
               Spec.map ((ΓSpecIso t.B).inv ≫ (Spec t.B).Γevaluation t.q ≫ t.φ) ≫
               Spec.map (δ.hom.app (op c))) := by

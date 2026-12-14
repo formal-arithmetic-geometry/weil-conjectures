@@ -91,7 +91,7 @@ lemma mem_tateSubmodule {t : ℕ → B} :
 /-- An element of the Tate module with vanishing first coordinate is divisible by `ϖ`. -/
 lemma mem_smul_top_of_tateSubmodule {t : tateSubmodule ϖ B} (ht : (t : ℕ → B) 0 = 0) :
     t ∈ (Ideal.span {ϖ} • ⊤ : Submodule Λ (tateSubmodule ϖ B)) := by
-  have h := (mem_tateSubmodule.1 t.2)
+  have h := (mem_tateSubmodule.1 t.property)
   have h' : ∀ n, ϖ ^ n • (t : ℕ → B) n = 0 := by
     intro n
     induction n with
@@ -112,7 +112,7 @@ instance : IsHausdorff (Ideal.span {ϖ}) (tateSubmodule ϖ B) where
       Submodule.mem_smul_pointwise_iff_exists] at h
     obtain ⟨s, -, hs⟩ := h
     rw [← hs]
-    exact ((mem_tateSubmodule.1 s.2) n).1
+    exact ((mem_tateSubmodule.1 s.property) n).1
 
 /-- **Finiteness of a Tate module.** Over a noetherian `ϖ`-adically complete ring, the Tate
 module `T_ϖ B` of a module whose `ϖ`-torsion `B[ϖ]` is finitely generated is finite: it is
@@ -124,7 +124,7 @@ theorem finite_tateSubmodule [IsNoetherianRing Λ] [IsAdicComplete (Ideal.span {
   have : Module.Finite Λ K := Module.Finite.iff_fg.2 hB
   let p : tateSubmodule ϖ B →ₗ[Λ] K := LinearMap.codRestrict K
     ((LinearMap.proj 0).comp (tateSubmodule ϖ B).subtype) fun t ↦
-      LinearMap.mem_ker.2 (by simpa using ((mem_tateSubmodule.1 t.2) 0).1)
+      LinearMap.mem_ker.2 (by simpa using ((mem_tateSubmodule.1 t.property) 0).1)
   have hker : LinearMap.ker p ≤ (Ideal.span {ϖ} • ⊤ : Submodule Λ (tateSubmodule ϖ B)) :=
     fun t ht ↦ mem_smul_top_of_tateSubmodule (congrArg Subtype.val ht)
   have : Module.Finite Λ (LinearMap.range p) :=

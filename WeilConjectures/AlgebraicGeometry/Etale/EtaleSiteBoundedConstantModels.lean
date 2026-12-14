@@ -173,6 +173,8 @@ theorem etale_site_bounded_constant_models
   let e : X.Etale ≌ AsSmall.{u + 1} X.Etale := AsSmall.equiv
   let J := e.inverse.inducedTopology X.smallEtaleTopology
   let S := e.sheafCongr X.smallEtaleTopology J (ModuleCat.{u + 1} B)
+  have : S.functor.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isLeftAdjoint S.functor
   have : S.functor.Additive := Functor.additive_of_preserves_binary_products _
   let K' := S.functor.mapDerivedCategory.obj K
   let T := e.functor.obj (Scheme.Etale.mk (𝟙 X))
@@ -298,6 +300,8 @@ theorem etale_site_bounded_constant_models
     (J.over (e.functor.obj W)) (ModuleCat.{u + 1} B)
   let F := X.smallEtaleTopology.overPullback (ModuleCat.{u + 1} B) W
   let F' := J.overPullback (ModuleCat.{u + 1} B) (e.functor.obj W)
+  have : Si.functor.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isLeftAdjoint Si.functor
   have : Si.functor.Additive := Functor.additive_of_preserves_binary_products _
   have : F.Additive := Functor.additive_of_preserves_binary_products _
   have : F'.Additive := Functor.additive_of_preserves_binary_products _
@@ -324,10 +328,14 @@ theorem etale_site_bounded_constant_models
     (Scheme.Etale.overEquiv W).constantSheafSheafCongrIso
     (X.smallEtaleTopology.over W) W.left.smallEtaleTopology (ModuleCat.{u + 1} B)
     CategoryTheory.Over.mkIdTerminal
+  let e₀ : DerivedCategory.Q.obj ((Z.functor.mapHomologicalComplex (ComplexShape.up ℤ)).obj
+      (((constantSheaf (X.smallEtaleTopology.over W)
+        (ModuleCat.{u + 1} B)).mapHomologicalComplex (ComplexShape.up ℤ)).obj E)) ≅
+      DerivedCategory.Q.obj (((constantSheaf W.left.smallEtaleTopology
+        (ModuleCat.{u + 1} B)).mapHomologicalComplex (ComplexShape.up ℤ)).obj E) :=
+    DerivedCategory.Q.mapIso ((Functor.mapHomologicalComplexCompIso cz (ComplexShape.up ℤ)).app E)
   exact hz.symm ≪≫ ((Functor.mapDerivedCategoryCompIso F Z.functor).app K).symm ≪≫
     Z.functor.mapDerivedCategory.mapIso emodel ≪≫
-    Z.functor.mapDerivedCategoryFactors.app _ ≪≫
-    DerivedCategory.Q.mapIso ((Functor.mapHomologicalComplexCompIso cz
-      (ComplexShape.up ℤ)).app E)
+    Z.functor.mapDerivedCategoryFactors.app _ ≪≫ e₀
 
 end AlgebraicGeometry.Etale

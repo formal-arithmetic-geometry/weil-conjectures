@@ -149,10 +149,10 @@ omit [Fact (ringChar k₀ ≠ l)] in
 /-- If `|ι (β ^ deg x)| ≤ q_x ^ (w / 2)` at a closed point `x`, then `|ι β| ≤ q ^ (w / 2)`. -/
 theorem norm_le_rpow_of_norm_pow_degreeOver_le {ι : PadicAlgCl l →+* ℂ} {x : X.finitePoints}
     {β : PadicAlgCl l} {w : ℝ}
-    (h : ‖ι (β ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1)‖ ≤
-      ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.1 : ℝ) ^ (w / 2)) :
+    (h : ‖ι (β ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val)‖ ≤
+      ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.val : ℝ) ^ (w / 2)) :
     ‖ι β‖ ≤ (Nat.card k₀ : ℝ) ^ (w / 2) := by
-  have hm := (X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.2
+  have hm := (X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.property
   have hq : (0 : ℝ) ≤ Nat.card k₀ := Nat.cast_nonneg _
   rw [map_pow, norm_pow, Scheme.Hom.residueCard, Nat.cast_pow, ← Real.rpow_natCast_mul hq,
     mul_comm, Real.rpow_mul_natCast hq] at h
@@ -162,10 +162,10 @@ omit [Fact (ringChar k₀ ≠ l)] in
 /-- If `|ι (β ^ deg x)| = q_x ^ (w / 2)` at a closed point `x`, then `|ι β| = q ^ (w / 2)`. -/
 theorem norm_eq_rpow_of_norm_pow_degreeOver_eq {ι : PadicAlgCl l →+* ℂ} {x : X.finitePoints}
     {β : PadicAlgCl l} {w : ℝ}
-    (h : ‖ι (β ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1)‖ =
-      ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.1 : ℝ) ^ (w / 2)) :
+    (h : ‖ι (β ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val)‖ =
+      ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.val : ℝ) ^ (w / 2)) :
     ‖ι β‖ = (Nat.card k₀ : ℝ) ^ (w / 2) := by
-  have hm := (X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.2
+  have hm := (X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.property
   have hq : (0 : ℝ) ≤ Nat.card k₀ := Nat.cast_nonneg _
   rw [map_pow, norm_pow, Scheme.Hom.residueCard, Nat.cast_pow, ← Real.rpow_natCast_mul hq,
     mul_comm, Real.rpow_mul_natCast hq] at h
@@ -238,10 +238,10 @@ immersion and `ℱ` a lisse Weil sheaf on `U₀` with weights at most `β`. At a
 `|ι α| ≤ q ^ (e_s (β / 2 + 1))`, i.e. it has weight at most `β + 2`. -/
 theorem norm_le_of_hasEigenvalue_stalk_directImage {F : WeilSheaf k₀ l U} (hF : F.IsLisse)
     {β : ℝ} (hw : F.HasWeightsAtMost ι β) (s : C.finitePoints)
-    (hs : s.1 ∉ Set.range j.base) {α : PadicAlgCl l}
+    (hs : s.val ∉ Set.range j.base) {α : PadicAlgCl l}
     (hα : (((directImage j).obj F).stalk s).frobeniusEnd.HasEigenvalue α) :
     ‖ι α‖ ≤ ((Nat.card k₀ : ℝ) ^ (β / 2 + 1)) ^
-      (C ↘ Spec (CommRingCat.of k₀)).degreeOver s.1 := by
+      (C ↘ Spec (CommRingCat.of k₀)).degreeOver s.val := by
   classical
   set p := C ↘ Spec (CommRingCat.of k₀) with hp
   set J := (directImage j).obj F
@@ -268,16 +268,16 @@ theorem norm_le_of_hasEigenvalue_stalk_directImage {F : WeilSheaf k₀ l U} (hF 
   have hdeg (y : U) : (U ↘ Spec (CommRingCat.of k₀)).degreeOver y = p.degreeOver (j.base y) := by
     rw [← hjp, Scheme.Hom.degreeOver_comp_of_isIso]
   -- the closed points of `C₀` in `U₀`, with finite complement
-  set T : Set C.finitePoints := {x | x.1 ∈ Set.range j.base} with hTdef
+  set T : Set C.finitePoints := {x | x.val ∈ Set.range j.base} with hTdef
   have hT : Tᶜ.Finite :=
     ((WeilGroup.finite_boundary (p := p) j).preimage Subtype.val_injective.injOn).subset
       fun x hx ↦ hx
-  have hTU (x : C.finitePoints) (hx : x ∈ T) : ∃ y : U.finitePoints, j.base y.1 = x.1 := by
+  have hTU (x : C.finitePoints) (hx : x ∈ T) : ∃ y : U.finitePoints, j.base y.val = x.val := by
     obtain ⟨y, hy⟩ := hx
-    exact ⟨⟨y, (Scheme.Hom.mem_finitePoints_iff_of_isIso j y).1 (hy ▸ x.2)⟩, hy⟩
+    exact ⟨⟨y, (Scheme.Hom.mem_finitePoints_iff_of_isIso j y).1 (hy ▸ x.property)⟩, hy⟩
   -- the local data of the Euler product
-  set e : C.finitePoints → ℕ := fun x ↦ p.degreeOver x.1 with hedef
-  have he (x : C.finitePoints) : e x ≠ 0 := p.degreeOver_ne_zero x.2
+  set e : C.finitePoints → ℕ := fun x ↦ p.degreeOver x.val with hedef
+  have he (x : C.finitePoints) : e x ≠ 0 := p.degreeOver_ne_zero x.property
   set M : C.finitePoints → Multiset ℂ := fun x ↦ (J.stalk x).frobeniusEnd.charpoly.roots.map ι
     with hMdef
   have hlp (x : C.finitePoints) :
@@ -350,7 +350,7 @@ theorem norm_le_of_hasEigenvalue_stalk_directImage {F : WeilSheaf k₀ l U} (hF 
       fun x hx ↦ ht (by simpa [Sn] using hx))
     rw [← PowerSeries.coeff_map, ← PowerSeries.coeff_map] at h
     have h1 : PowerSeries.map ι (∏ x ∈ t, ((((J.stalk x).localPolynomial.comp
-        (Polynomial.X ^ p.degreeOver x.1) : Polynomial _) : PowerSeries (PadicAlgCl l)))⁻¹) =
+        (Polynomial.X ^ p.degreeOver x.val) : Polynomial _) : PowerSeries (PadicAlgCl l)))⁻¹) =
         ∏ x ∈ t, f x := by
       rw [map_prod]
       refine Finset.prod_congr rfl fun x _ ↦ ?_
@@ -382,9 +382,9 @@ theorem norm_le_of_hasEigenvalue_stalk_directImage {F : WeilSheaf k₀ l U} (hF 
       obtain ⟨b, -, rfl⟩ := Multiset.mem_map.1 ha
       simp]
     exact one_ne_zero
-  have hPB : (∏' x : T, f x.1) * (S.map fun b ↦ 1 - PowerSeries.C b * PowerSeries.X).prod =
+  have hPB : (∏' x : T, f x.val) * (S.map fun b ↦ 1 - PowerSeries.C b * PowerSeries.X).prod =
       (P : PowerSeries ℂ) * (B : PowerSeries ℂ) := by
-    set L := ∏' x : T, f x.1
+    set L := ∏' x : T, f x.val
     set Fin := ∏ x ∈ hT.toFinset, f x
     calc L * (S.map fun b ↦ 1 - PowerSeries.C b * PowerSeries.X).prod
         = L * (D2 : PowerSeries ℂ) := by rw [hD2]
@@ -408,9 +408,9 @@ theorem norm_le_of_hasEigenvalue_stalk_directImage {F : WeilSheaf k₀ l U} (hF 
     refine Multiset.prod_eq_zero (Multiset.mem_map.2 ⟨1 - Polynomial.C (ι α) * Polynomial.X,
       Multiset.mem_map_of_mem _ (Multiset.mem_map_of_mem ι ((hroot s).2 hα)), ?_⟩)
     simp [hα0]
-  have key := PowerSeries.one_le_mul_norm_of_tprod_mul_eq_mul (J := T) (e := fun x ↦ e x.1)
-    (fun x ↦ he x.1) (fun n ↦ (hfin n).preimage Subtype.val_injective.injOn) (fun x ↦ M x.1)
-    hc hq0.le (fun x ↦ hMb x.1 x.2) (fun x ↦ hcard x.1 x.2) (hA T) hS hB0 hPB hBz
+  have key := PowerSeries.one_le_mul_norm_of_tprod_mul_eq_mul (J := T) (e := fun x ↦ e x.val)
+    (fun x ↦ he x.val) (fun n ↦ (hfin n).preimage Subtype.val_injective.injOn) (fun x ↦ M x.val)
+    hc hq0.le (fun x ↦ hMb x.val x.property) (fun x ↦ hcard x.val x.property) (hA T) hS hB0 hPB hBz
   -- hence `|ι α| ≤ (q c) ^ e_s`
   have hze : ‖z‖ ^ e s = ‖ι α‖⁻¹ := by rw [← norm_pow, hz, norm_inv]
   have h1 : 1 ≤ (q * c) ^ e s * ‖ι α‖⁻¹ := by
@@ -442,16 +442,17 @@ theorem hasWeightsAtMost_directImage {F : WeilSheaf k₀ l U} (hF : F.IsLisse) {
   have : LocallyOfFiniteType (U ↘ Spec (CommRingCat.of k₀)) := hjp ▸ inferInstance
   intro x α hα
   rw [Scheme.Hom.residueCard, Nat.cast_pow]
-  by_cases hx : x.1 ∈ Set.range j.base
+  by_cases hx : x.val ∈ Set.range j.base
   · -- a point of `U₀`: the stalk is that of `ℱ`
     obtain ⟨y, hy⟩ := hx
-    have hyfin : y ∈ U.finitePoints := (Scheme.Hom.mem_finitePoints_iff_of_isIso j y).1 (hy ▸ x.2)
+    have hyfin : y ∈ U.finitePoints := (Scheme.Hom.mem_finitePoints_iff_of_isIso j y).1 (hy ▸
+        x.property)
     obtain ⟨E⟩ := nonempty_equiv_stalk_directImage j F ⟨y, hyfin⟩ x hy
     have h := hw ⟨y, hyfin⟩ α (E.hasEigenvalue hα)
     rwa [Scheme.Hom.residueCard, ← hjp, Scheme.Hom.degreeOver_comp_of_isIso, hy,
       Nat.cast_pow] at h
   · -- a boundary point: sharpening by tensor powers
-    set e := p.degreeOver x.1
+    set e := p.degreeOver x.val
     have ha0 : 0 < ‖ι α‖ :=
       norm_pos_iff.2 ((map_ne_zero ι).2 (FrobeniusModule.ne_zero_of_hasEigenvalue hα))
     have hlog (k : ℕ) (hk : k ≠ 0) :

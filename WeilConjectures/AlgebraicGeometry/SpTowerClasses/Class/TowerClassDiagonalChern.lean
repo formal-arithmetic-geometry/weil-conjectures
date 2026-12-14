@@ -67,20 +67,31 @@ theorem supportedIntegralUnit_comp_diagonalIntegralBoundary (S : Scheme.{u}) :
   congr 1
   simp only [Ext.mk₀_comp_mk₀_assoc, Iso.hom_inv_id, Ext.mk₀_id_comp]
 
-/-- On constant towers on `P ×_S P`, the supported integral unit followed by the Cartier boundary
-of the diagonal is the class of the line bundle `O(Δ)`. -/
-theorem supportedIntegralUnit_comp_diagonalBoundary (S : Scheme.{u}) :
-    (DerivedCategory.singleFunctor (Ab (diagonalSurface S)) 0).map
-        ((constant (diagonalSurface S)).map (supportedIntegralUnit S)) ≫ diagonalBoundary S =
-      lineBundleClass (diagonalSurface S) (diagonalPic S) := by
-  rw [diagonalBoundary, lineBundleClass, ← FiniteExactArrow.mapSingleArrow_precomp]
-  congr 1
+/-- `supportedIntegralUnit_comp_diagonalBoundary` before applying the constant-tower functor:
+the supported unit followed by the Cartier boundary is the étale line-bundle class. -/
+private theorem supportedIntegralUnit_comp_diagonalBoundary_aux (S : Scheme.{u}) :
+    (DerivedCategory.singleFunctor (DiagonalAb (diagonalSurface S)) 0).map
+        (supportedIntegralUnit S) ≫
+      extensionArrow (-diagonalIntegralBoundary S) ≫
+        ((DerivedCategory.singleFunctor (DiagonalAb (diagonalSurface S)) 0).map
+          (cartierUnitsComparison (diagonalSurface S)))⟦(1 : ℤ)⟧' =
+      lineBundleEtaleClass (diagonalSurface S) (diagonalPic S) := by
   rw [lineBundleEtaleClass, mapExtensionEndpoints, ← Category.assoc, ← Category.assoc]
   congr 1
   have h := congrArg Ext.hom (supportedIntegralUnit_comp_diagonalIntegralBoundary S)
   rw [Ext.comp_hom, Ext.comp_hom, Ext.mk₀_hom, Ext.mk₀_hom, ShiftedHom.mk₀_comp,
     ShiftedHom.mk₀_comp, ← FiniteExactArrow.mapSingleArrow_ext] at h
   exact h
+
+/-- On constant towers on `P ×_S P`, the supported integral unit followed by the Cartier boundary
+of the diagonal is the class of the line bundle `O(Δ)`. -/
+theorem supportedIntegralUnit_comp_diagonalBoundary (S : Scheme.{u}) :
+    (DerivedCategory.singleFunctor (Ab (diagonalSurface S)) 0).map
+        ((constant (diagonalSurface S)).map (supportedIntegralUnit S)) ≫ diagonalBoundary S =
+      lineBundleClass (diagonalSurface S) (diagonalPic S) :=
+  (FiniteExactArrow.mapSingleArrow_precomp _ _ _ _).symm.trans
+    (congrArg (mapSingleArrow (constant (diagonalSurface S)) (1 : ℤ))
+      (supportedIntegralUnit_comp_diagonalBoundary_aux S))
 
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]

@@ -72,7 +72,7 @@ private theorem isLimit_of_complete_quotient_projections
       apply LinearMap.ext
       intro y
       obtain ⟨x, rfl⟩ := (hp (m + 1)).1 y
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, he']
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, he']
       have hw := congrArg (fun g ↦ g x) (c.w (homOfLE m.le_succ).op)
       change D.map (homOfLE m.le_succ).op (c.π.app (op (m + 1)) x) =
         c.π.app (op m) x at hw

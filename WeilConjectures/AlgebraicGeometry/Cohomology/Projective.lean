@@ -75,15 +75,17 @@ theorem exists_isZero_higherDirectImage_of_isPullback [CompactSpace T] (f : X �
       ∀ p ≥ n, IsZero (((higherDirectImage f' p).obj ℱ').restrict W'.ι) := by
     -- a finite cover of `f⁻¹ A` by affine opens, whose intersections are finite unions of
     -- affine opens
-    obtain ⟨s, hsne, hs⟩ := exists_finset_affineOpens_sup_eq (f.isCompact_preimage A.2.isCompact)
+    obtain ⟨s, hsne, hs⟩ := exists_finset_affineOpens_sup_eq (f.isCompact_preimage
+        A.property.isCompact)
     have hsA (i : X.affineOpens) (hi : i ∈ s) : (i : X.Opens) ≤ f ⁻¹ᵁ A :=
       hs ▸ Finset.le_sup (f := fun V : X.affineOpens ↦ (V : X.Opens)) hi
-    have hqs := f.isQuasiSeparated_preimage A.2.isQuasiSeparated
+    have hqs := f.isQuasiSeparated_preimage A.property.isQuasiSeparated
     have (i j : X.affineOpens) : ∃ t : Finset X.affineOpens,
         i ∈ s → j ∈ s → t.sup (fun V ↦ (V : X.Opens)) = (i : X.Opens) ⊓ j := by
       by_cases h : i ∈ s ∧ j ∈ s
       · obtain ⟨t, -, ht⟩ := exists_finset_affineOpens_sup_eq (W := (i : X.Opens) ⊓ j)
-          (hqs _ _ (hsA i h.1) i.1.isOpen i.2.isCompact (hsA j h.2) j.1.isOpen j.2.isCompact)
+          (hqs _ _ (hsA i h.1) i.val.isOpen i.property.isCompact (hsA j h.2) j.val.isOpen
+              j.property.isCompact)
         exact ⟨t, fun _ _ ↦ ht⟩
       · exact ⟨∅, fun hi hj ↦ (h ⟨hi, hj⟩).elim⟩
     choose t ht using this
@@ -97,7 +99,7 @@ theorem exists_isZero_higherDirectImage_of_isPullback [CompactSpace T] (f : X �
     have haff (U : X.Opens) (hU : IsAffineOpen U) (hUA : U ≤ f ⁻¹ᵁ A) :
         IsAffineOpen (((f' ⁻¹ᵁ W').ι ≫ g') ⁻¹ᵁ U) := by
       have : IsAffine U := hU
-      have : IsAffine (A : T.Opens) := A.2
+      have : IsAffine (A : T.Opens) := A.property
       have H := Scheme.Hom.isPullback_resLE sq (US := (A : T.Opens)) (UT := W') (UX := U) hW'A
         hUA (UY := g' ⁻¹ᵁ U ⊓ f' ⁻¹ᵁ W') rfl
       have h : IsAffineOpen (g' ⁻¹ᵁ U ⊓ f' ⁻¹ᵁ W') := .of_isIso H.isoPullback.hom
@@ -107,9 +109,9 @@ theorem exists_isZero_higherDirectImage_of_isPullback [CompactSpace T] (f : X �
         Scheme.Opens.opensRange_ι, inf_comm]
     have hB := higherDirectImageBound_of_affineCover (f' ∣_ W')
       ((Modules.pullback (f' ⁻¹ᵁ W').ι).obj ℱ') s hsne
-      (fun i ↦ ((f' ⁻¹ᵁ W').ι ≫ g') ⁻¹ᵁ (i : X.Opens)) (fun i hi ↦ haff i i.2 (hsA i hi)) t
+      (fun i ↦ ((f' ⁻¹ᵁ W').ι ≫ g') ⁻¹ᵁ (i : X.Opens)) (fun i hi ↦ haff i i.property (hsA i hi)) t
       (fun V ↦ ((f' ⁻¹ᵁ W').ι ≫ g') ⁻¹ᵁ (V : X.Opens))
-      (fun i hi j hj k hk ↦ haff k k.2 (((Finset.le_sup (f := fun V : X.affineOpens ↦
+      (fun i hi j hj k hk ↦ haff k k.property (((Finset.le_sup (f := fun V : X.affineOpens ↦
         (V : X.Opens)) hk).trans (ht i j hi hj).le).trans (inf_le_left.trans (hsA i hi))))
       (fun i hi j hj ↦ by rw [← preimage_finset_sup, ht i j hi hj, Scheme.Hom.preimage_inf]) m
       (fun i hi j hj ↦ Finset.le_sup (f := fun p : X.affineOpens × X.affineOpens ↦

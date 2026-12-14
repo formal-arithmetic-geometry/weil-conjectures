@@ -43,20 +43,21 @@ variable {K : Type u} [Field K] [Finite K] {X₀ : Scheme.{u}} (p : X₀ ⟶ Spe
 `A` acts on geometric fibres as the `k`-th power of the arithmetic Frobenius. -/
 lemma fiber_map_constantCoverHom_frobeniusAlgHom_pow [Fintype K] (A : FiniteEtaleAlgebra K)
     (k : ℕ) (y : (fiber s).obj (constantCover p A)) :
-    (fiber s).map (constantCoverHom p (FiniteField.frobeniusAlgHom K A.1 ^ k)) y =
+    (fiber s).map (constantCoverHom p (FiniteField.frobeniusAlgHom K A.val ^ k)) y =
       ((geometricFrobenius p s A)⁻¹ ^ k) y := by
-  have hfrob : FiniteField.frobeniusAlgHom K A.1 = A.frobenius.toAlgHom := by
+  have hfrob : FiniteField.frobeniusAlgHom K A.val = A.frobenius.toAlgHom := by
     ext a
     change a ^ Fintype.card K = A.frobenius a
     rw [FiniteEtaleAlgebra.frobenius_apply, Nat.card_eq_fintype_card]
   induction k generalizing y with
   | zero =>
-    change (fiber s).map (constantCoverHom p (AlgHom.id K A.1)) y = y
+    change (fiber s).map (constantCoverHom p (AlgHom.id K A.val)) y = y
     rw [← constantCoverMap_eq_constantCoverHom, constantCoverMap_id, CategoryTheory.Functor.map_id]
     rfl
   | succ k ih =>
-    rw [pow_succ', show FiniteField.frobeniusAlgHom K A.1 * FiniteField.frobeniusAlgHom K A.1 ^ k =
-      (FiniteField.frobeniusAlgHom K A.1).comp (FiniteField.frobeniusAlgHom K A.1 ^ k) from rfl,
+    rw [pow_succ', show FiniteField.frobeniusAlgHom K A.val * FiniteField.frobeniusAlgHom K A.val ^
+        k =
+      (FiniteField.frobeniusAlgHom K A.val).comp (FiniteField.frobeniusAlgHom K A.val ^ k) from rfl,
       constantCoverHom_comp, Functor.map_comp,
       ConcreteCategory.comp_apply, ih, pow_succ, Equiv.Perm.mul_apply, hfrob]
     rfl
@@ -82,7 +83,7 @@ lemma exists_eq_geometricFrobenius_zpow_inclusionPoint (R : IntermediateField K 
   refine ⟨-(n : ℕ), ?_⟩
   rw [← hn]
   change (fiber s).map (constantCoverHom p
-    (FiniteField.frobeniusAlgHom K (finiteEtaleAlgebraOfIntermediateField R).1 ^ (n : ℕ))) _ = _
+    (FiniteField.frobeniusAlgHom K (finiteEtaleAlgebraOfIntermediateField R).val ^ (n : ℕ))) _ = _
   rw [fiber_map_constantCoverHom_frobeniusAlgHom_pow, zpow_neg, zpow_natCast, inv_pow]
 
 /-- The `N`-th power of the geometric Frobenius fixes the inclusion point of an intermediate field
@@ -93,7 +94,7 @@ lemma geometricFrobenius_zpow_mul_finrank_inclusionPoint (R : IntermediateField 
       inclusionPoint hκ R := by
   have : Finite R := Module.finite_of_finite K
   let := Fintype.ofFinite K
-  have h1 : FiniteField.frobeniusAlgHom K (finiteEtaleAlgebraOfIntermediateField R).1 ^
+  have h1 : FiniteField.frobeniusAlgHom K (finiteEtaleAlgebraOfIntermediateField R).val ^
       Module.finrank K R = 1 := by
     rw [← FiniteField.orderOf_frobeniusAlgHom K R]
     exact pow_orderOf_eq_one _
@@ -170,25 +171,26 @@ theorem IsFrobeniusElement.exists_mem_weilGroup_conj [GeometricallyConnected p] 
   let ι := {R : IntermediateField K Ω // FiniteDimensional K R}
   have : Nonempty ι := ⟨⟨⊥, inferInstance⟩⟩
   let A (R : ι) : FiniteEtaleAlgebra K :=
-    haveI := R.2; finiteEtaleAlgebraOfIntermediateField R.1
-  let y₀ (R : ι) : (fiber s).obj (constantCover p (A R)) := haveI := R.2; inclusionPoint hκ R.1
+    haveI := R.property; finiteEtaleAlgebraOfIntermediateField R.val
+  let y₀ (R : ι) : (fiber s).obj (constantCover p (A R)) := haveI := R.property; inclusionPoint hκ
+      R.val
   let Φ (R : ι) := geometricFrobenius p s (A R)
   -- monotonicity in the subfield
-  have hmono (R R' : ι) (hRR' : R.1 ≤ R'.1) (g : G) (j : ℤ)
+  have hmono (R R' : ι) (hRR' : R.val ≤ R'.val) (g : G) (j : ℤ)
       (hg : g • y₀ R' = (Φ R' ^ j) (y₀ R')) : g • y₀ R = (Φ R ^ j) (y₀ R) := by
-    have := R.2
-    have := R'.2
-    exact smul_eq_geometricFrobenius_zpow_of_mem G hκ R'.1 g j hg _ fun a ↦ hRR' (by
+    have := R.property
+    have := R'.property
+    exact smul_eq_geometricFrobenius_zpow_of_mem G hκ R'.val g j hg _ fun a ↦ hRR' (by
       rw [fiberConstantCoverEquiv_inclusionPoint]
-      exact a.2)
+      exact a.property)
   -- the admissible exponents for a subfield
   let J (R : ι) : Set (Fin e) := {j | ∃ a ∈ cl, (c₀ * a) • y₀ R = (Φ R ^ (j : ℤ)) (y₀ R)}
   have hJne (R : ι) : (J R).Nonempty := by
-    have := R.2
-    obtain ⟨m, hm⟩ := exists_eq_geometricFrobenius_zpow_inclusionPoint hκ R.1 (c₀ • y₀ R)
-    have hc₀ (z) := smul_eq_geometricFrobenius_zpow_of_mem G hκ R.1 c₀ m hm z
-      (fiberConstantCoverEquiv_mem hκ R.1 z)
-    set N := Module.finrank K R.1
+    have := R.property
+    obtain ⟨m, hm⟩ := exists_eq_geometricFrobenius_zpow_inclusionPoint hκ R.val (c₀ • y₀ R)
+    have hc₀ (z) := smul_eq_geometricFrobenius_zpow_of_mem G hκ R.val c₀ m hm z
+      (fiberConstantCoverEquiv_mem hκ R.val z)
+    set N := Module.finrank K R.val
     set d := Nat.gcd e N
     have hd : 0 < d := Nat.gcd_pos_of_pos_left N he
     have hde : d ≤ e := Nat.le_of_dvd he (Nat.gcd_dvd_left e N)
@@ -204,12 +206,12 @@ theorem IsFrobeniusElement.exists_mem_weilGroup_conj [GeometricallyConnected p] 
       rw [Int.toNat_of_nonneg hj0]
       linear_combination hmt + t * hbez
     rw [hexp, zpow_add, Equiv.Perm.mul_apply]
-    exact congrArg _ (geometricFrobenius_zpow_mul_finrank_inclusionPoint hκ R.1 _)
+    exact congrArg _ (geometricFrobenius_zpow_mul_finrank_inclusionPoint hκ R.val _)
   have hJdir : Directed (· ⊇ ·) J := by
     intro R₁ R₂
-    have := R₁.2
-    have := R₂.2
-    refine ⟨⟨R₁.1 ⊔ R₂.1, inferInstance⟩, ?_, ?_⟩ <;> rintro j ⟨a, ha, h⟩ <;>
+    have := R₁.property
+    have := R₂.property
+    refine ⟨⟨R₁.val ⊔ R₂.val, inferInstance⟩, ?_, ?_⟩ <;> rintro j ⟨a, ha, h⟩ <;>
       exact ⟨a, ha, hmono _ _ (by simp) _ _ h⟩
   have : Nonempty (Fin e) := ⟨⟨0, he⟩⟩
   obtain ⟨j₀, hj₀⟩ := IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed J hJdir
@@ -225,9 +227,9 @@ theorem IsFrobeniusElement.exists_mem_weilGroup_conj [GeometricallyConnected p] 
       continuous_const) continuous_const)
   have hTdir : Directed (· ⊇ ·) T := by
     intro R₁ R₂
-    have := R₁.2
-    have := R₂.2
-    refine ⟨⟨R₁.1 ⊔ R₂.1, inferInstance⟩, ?_, ?_⟩ <;> rintro a ⟨ha, h⟩ <;>
+    have := R₁.property
+    have := R₂.property
+    refine ⟨⟨R₁.val ⊔ R₂.val, inferInstance⟩, ?_, ?_⟩ <;> rintro a ⟨ha, h⟩ <;>
       exact ⟨ha, hmono _ _ (by simp) _ _ h⟩
   obtain ⟨a, ha⟩ := IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed T hTdir
     hTne (fun R ↦ (hTcl R).isCompact) hTcl

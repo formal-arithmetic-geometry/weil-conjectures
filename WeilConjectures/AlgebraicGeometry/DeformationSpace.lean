@@ -178,12 +178,12 @@ namespace IdealSheafData
 variable {X} (I : X.IdealSheafData)
 
 /-- The ideal `I(U)` over an affine open `U`, indexed by the small affine Zariski site. -/
-abbrev siteIdeal (U : X.AffineZariskiSite) : Ideal Γ(X, U.1) :=
-  I.ideal ⟨U.1, U.2⟩
+abbrev siteIdeal (U : X.AffineZariskiSite) : Ideal Γ(X, U.val) :=
+  I.ideal ⟨U.val, U.property⟩
 
 lemma map_siteIdeal ⦃U V : X.AffineZariskiSiteᵒᵖ⦄ (i : U ⟶ V) :
     (I.siteIdeal U.unop).map (X.affineStructurePresheaf.map i).hom = I.siteIdeal V.unop :=
-  I.map_ideal' (U := ⟨V.unop.1, V.unop.2⟩) (V := ⟨U.unop.1, U.unop.2⟩) _
+  I.map_ideal' (U := ⟨V.unop.val, V.unop.property⟩) (V := ⟨U.unop.val, U.unop.property⟩) _
 
 /-- The extended Rees algebra `𝒪_X[t, I t⁻¹]` as a quasi-coherent algebra. -/
 @[simps]
@@ -192,13 +192,13 @@ noncomputable def reesPresheaf : X.AffineZariskiSiteᵒᵖ ⥤ CommRingCat.{u} w
   map {U V} i := CommRingCat.ofHom <| (I.siteIdeal U.unop).extendedReesAlgebraMap
     (X.affineStructurePresheaf.map i).hom _ (I.map_siteIdeal i).le
   map_id U := CommRingCat.hom_ext <| RingHom.ext fun x ↦ Subtype.ext <| by
-    change LaurentPolynomial.mapRingHom (X.affineStructurePresheaf.map (𝟙 U)).hom x.1 = x.1
+    change LaurentPolynomial.mapRingHom (X.affineStructurePresheaf.map (𝟙 U)).hom x.val = x.val
     rw [CategoryTheory.Functor.map_id, CommRingCat.hom_id]
     exact LaurentPolynomial.mapRingHom_id _
   map_comp i j := CommRingCat.hom_ext <| RingHom.ext fun x ↦ Subtype.ext <| by
-    change LaurentPolynomial.mapRingHom (X.affineStructurePresheaf.map (i ≫ j)).hom x.1 =
+    change LaurentPolynomial.mapRingHom (X.affineStructurePresheaf.map (i ≫ j)).hom x.val =
       LaurentPolynomial.mapRingHom (X.affineStructurePresheaf.map j).hom
-        (LaurentPolynomial.mapRingHom (X.affineStructurePresheaf.map i).hom x.1)
+        (LaurentPolynomial.mapRingHom (X.affineStructurePresheaf.map i).hom x.val)
     rw [CategoryTheory.Functor.map_comp, CommRingCat.hom_comp]
     exact (LaurentPolynomial.mapRingHom_mapRingHom _ _ _).symm
 
@@ -206,7 +206,7 @@ noncomputable def reesPresheaf : X.AffineZariskiSiteᵒᵖ ⥤ CommRingCat.{u} w
 @[simps]
 noncomputable def toReesPresheaf : X.affineStructurePresheaf ⟶ I.reesPresheaf where
   app U := by
-    change CommRingCat.of Γ(X, U.unop.1) ⟶ .of (I.siteIdeal U.unop).extendedReesAlgebra
+    change CommRingCat.of Γ(X, U.unop.val) ⟶ .of (I.siteIdeal U.unop).extendedReesAlgebra
     exact CommRingCat.ofHom (algebraMap _ _)
   naturality _ _ i := CommRingCat.hom_ext (RingHom.ext fun x ↦
     (Ideal.extendedReesAlgebraMap_algebraMap _ _ (I.map_siteIdeal i).le x).symm)
@@ -214,9 +214,9 @@ noncomputable def toReesPresheaf : X.affineStructurePresheaf ⟶ I.reesPresheaf 
 set_option backward.isDefEq.respectTransparency false in
 lemma coequifibered_toReesPresheaf : I.toReesPresheaf.Coequifibered := by
   refine coequifibered_iff_forall_isLocalizationAway.mpr fun U f ↦ ?_
-  have := U.2.isLocalization_basicOpen f
+  have := U.property.isLocalization_basicOpen f
   exact Ideal.isLocalization_away_extendedReesAlgebraMap _ f this _
-    (I.map_ideal_basicOpen ⟨U.1, U.2⟩ f)
+    (I.map_ideal_basicOpen ⟨U.val, U.property⟩ f)
 
 /-- The deformation space `D_I X = Spec_X 𝒪_X[t, I t⁻¹]`. -/
 noncomputable abbrev deformationSpace : Scheme.{u} :=
@@ -390,7 +390,7 @@ lemma toNormalConePresheaf_comp_normalConeToQuotient :
       I.toQuotientAlgebra := by
   ext U x
   change Polynomial.eval 0 (Ideal.extendedReesAlgebraToPolynomial _ (Ideal.Quotient.mk _)
-    Ideal.mk_ker.ge (algebraMap Γ(X, U.unop.1) (I.siteIdeal U.unop).extendedReesAlgebra x)) = _
+    Ideal.mk_ker.ge (algebraMap Γ(X, U.unop.val) (I.siteIdeal U.unop).extendedReesAlgebra x)) = _
   exact (congrArg (Polynomial.eval 0) (Ideal.extendedReesAlgebraToPolynomial_algebraMap
     (I := I.siteIdeal U.unop) _ Ideal.mk_ker.ge x)).trans Polynomial.eval_C
 
@@ -480,12 +480,13 @@ lemma ker_quotientSpec_toBase :
     (relativeGluingData I.coequifibered_toQuotientAlgebra).toBase.ker = I := by
   ext U x
   rw [Scheme.Hom.ker_apply, RingHom.mem_ker, Scheme.Hom.app_eq_appLE]
-  have h := toBase_appLE_sectionsIso_hom I.coequifibered_toQuotientAlgebra ⟨U.1, U.2⟩
-  have hx : ((relativeGluingData I.coequifibered_toQuotientAlgebra).toBase.appLE U.1 _ le_rfl ≫
-      (sectionsIso I.coequifibered_toQuotientAlgebra ⟨U.1, U.2⟩).hom).hom x =
+  have h := toBase_appLE_sectionsIso_hom I.coequifibered_toQuotientAlgebra ⟨U.val, U.property⟩
+  have hx : ((relativeGluingData I.coequifibered_toQuotientAlgebra).toBase.appLE U.val _ le_rfl ≫
+      (sectionsIso I.coequifibered_toQuotientAlgebra ⟨U.val, U.property⟩).hom).hom x =
       Ideal.Quotient.mk (I.ideal U) x := congr($h x)
   rw [CommRingCat.comp_apply] at hx
-  rw [← (sectionsIso I.coequifibered_toQuotientAlgebra ⟨U.1, U.2⟩).commRingCatIsoToRingEquiv
+  rw [← (sectionsIso I.coequifibered_toQuotientAlgebra ⟨U.val,
+      U.property⟩).commRingCatIsoToRingEquiv
     |>.map_eq_zero_iff]
   change _ = _ ↔ _
   erw [hx]
@@ -527,13 +528,13 @@ noncomputable def polynomialSpecChart (U : X.AffineZariskiSite) :
     (relativeGluingData X.coequifibered_toPolynomialPresheaf).functor.obj U ⟶
       𝔸(ULift.{u} (Fin 1); X) :=
   AffineSpace.homOfVector
-    ((relativeGluingData X.coequifibered_toPolynomialPresheaf).natTrans.app U ≫ U.1.ι)
+    ((relativeGluingData X.coequifibered_toPolynomialPresheaf).natTrans.app U ≫ U.val.ι)
     fun _ ↦ (ΓSpecIso (X.polynomialPresheaf.obj (.op U))).inv Polynomial.X
 
 set_option backward.isDefEq.respectTransparency false in
 lemma natTrans_app_comp_ι (U : X.AffineZariskiSite) :
-    (relativeGluingData X.coequifibered_toPolynomialPresheaf).natTrans.app U ≫ U.1.ι =
-      Spec.map (X.toPolynomialPresheaf.app (.op U)) ≫ U.2.fromSpec := by
+    (relativeGluingData X.coequifibered_toPolynomialPresheaf).natTrans.app U ≫ U.val.ι =
+      Spec.map (X.toPolynomialPresheaf.app (.op U)) ≫ U.property.fromSpec := by
   simp [relativeGluingData, IsAffineOpen.isoSpec_inv_ι]
 
 set_option backward.isDefEq.respectTransparency false in
@@ -545,10 +546,10 @@ lemma map_comp_polynomialSpecChart {U V : X.AffineZariskiSite} (i : U ⟶ V) :
   · rw [natTrans_app_comp_ι, natTrans_app_comp_ι]
     change Spec.map (X.polynomialPresheaf.map i.op) ≫
       Spec.map (X.toPolynomialPresheaf.app (.op V)) ≫
-      V.2.fromSpec = _
+      V.property.fromSpec = _
     rw [← Spec.map_comp_assoc, ← X.toPolynomialPresheaf.naturality, Spec.map_comp_assoc]
     exact congrArg (Spec.map (X.toPolynomialPresheaf.app (.op U)) ≫ ·)
-      (V.2.map_fromSpec U.2 ((toOpensFunctor X).map i).op)
+      (V.property.map_fromSpec U.property ((toOpensFunctor X).map i).op)
   · ext
     change (Spec.map (X.polynomialPresheaf.map i.op)).appTop _ = _
     rw [← CommRingCat.comp_apply, ← Scheme.ΓSpecIso_inv_naturality, CommRingCat.comp_apply]
@@ -585,19 +586,20 @@ instance (U : X.AffineZariskiSite) :
       fun _ : ULift.{u} (Fin 1) ↦
         (ΓSpecIso (X.polynomialPresheaf.obj (.op U))).inv Polynomial.X) := by
   have : (relativeGluingData X.coequifibered_toPolynomialPresheaf).natTrans.app U =
-      Spec.map (CommRingCat.ofHom (C : Γ(X, U.1) →+* Γ(X, U.1)[X])) ≫ U.2.isoSpec.inv := rfl
+      Spec.map (CommRingCat.ofHom (C : Γ(X, U.val) →+* Γ(X, U.val)[X])) ≫ U.property.isoSpec.inv :=
+          rfl
   rw [this, ← AffineSpace.homOfVector_map]
   have : IsIso (AffineSpace.homOfVector
-      (Spec.map (CommRingCat.ofHom (Polynomial.C : Γ(X, U.1) →+* _)))
+      (Spec.map (CommRingCat.ofHom (Polynomial.C : Γ(X, U.val) →+* _)))
       fun _ : ULift.{u} (Fin 1) ↦
         (ΓSpecIso (X.polynomialPresheaf.obj (.op U))).inv Polynomial.X) :=
-    isIso_homOfVector_specPolynomial Γ(X, U.1)
+    isIso_homOfVector_specPolynomial Γ(X, U.val)
   infer_instance
 
 /-- The chart `Spec Γ(X, U)[t]` of `Spec_X 𝒪_X[t]` maps to the affine line over `U`. -/
 noncomputable def polynomialSpecChartLift (U : X.AffineZariskiSite) :
     (relativeGluingData X.coequifibered_toPolynomialPresheaf).functor.obj U ⟶
-      pullback (𝔸(ULift.{u} (Fin 1); X) ↘ X) U.1.ι :=
+      pullback (𝔸(ULift.{u} (Fin 1); X) ↘ X) U.val.ι :=
   pullback.lift (X.polynomialSpecChart U)
     ((relativeGluingData X.coequifibered_toPolynomialPresheaf).natTrans.app U)
     (by rw [polynomialSpecChart, AffineSpace.homOfVector_over])
@@ -606,7 +608,7 @@ instance (U : X.AffineZariskiSite) : IsIso (X.polynomialSpecChartLift U) := by
   have : X.polynomialSpecChartLift U = AffineSpace.homOfVector
       ((relativeGluingData X.coequifibered_toPolynomialPresheaf).natTrans.app U)
       (fun _ : ULift.{u} (Fin 1) ↦ (ΓSpecIso (X.polynomialPresheaf.obj (.op U))).inv Polynomial.X) ≫
-        (AffineSpace.isPullback_map (n := ULift.{u} (Fin 1)) U.1.ι).isoPullback.hom := by
+        (AffineSpace.isPullback_map (n := ULift.{u} (Fin 1)) U.val.ι).isoPullback.hom := by
     refine pullback.hom_ext ?_ ?_
     · rw [polynomialSpecChartLift, pullback.lift_fst, Category.assoc,
         IsPullback.isoPullback_hom_fst, AffineSpace.homOfVector_map, polynomialSpecChart]
@@ -618,10 +620,10 @@ instance (U : X.AffineZariskiSite) : IsIso (X.polynomialSpecChartLift U) := by
 lemma isPullback_ι_polynomialSpecToAffineSpace (U : X.AffineZariskiSite) :
     IsPullback (colimit.ι (relativeGluingData X.coequifibered_toPolynomialPresheaf).functor U)
       (X.polynomialSpecChartLift U) X.polynomialSpecToAffineSpace
-      (pullback.fst (𝔸(ULift.{u} (Fin 1); X) ↘ X) U.1.ι) := by
+      (pullback.fst (𝔸(ULift.{u} (Fin 1); X) ↘ X) U.val.ι) := by
   refine IsPullback.of_bot ?_ (by rw [polynomialSpecChartLift, pullback.lift_fst,
     ι_polynomialSpecToAffineSpace])
-    (IsPullback.of_hasPullback (𝔸(ULift.{u} (Fin 1); X) ↘ X) U.1.ι)
+    (IsPullback.of_hasPullback (𝔸(ULift.{u} (Fin 1); X) ↘ X) U.val.ι)
   rw [polynomialSpecChartLift, pullback.lift_snd, polynomialSpecToAffineSpace_over]
   exact ((relativeGluingData X.coequifibered_toPolynomialPresheaf).isPullback_natTrans_ι_toBase
     U).flip
@@ -645,9 +647,9 @@ instance : IsIso (relativeGluingData X.coequifibered_toPolynomialZeroPresheaf).t
   refine toBase_of_forall _ (.isomorphisms _) fun U ↦ ?_
   have : IsIso (X.toPolynomialZeroPresheaf.app (.op U)) := by
     rw [ConcreteCategory.isIso_iff_bijective]
-    have h : Ideal.span {Polynomial.X - Polynomial.C (0 : Γ(X, U.1))} =
-        Ideal.span {(Polynomial.X : Γ(X, U.1)[X])} := by simp
-    let e := (Polynomial.quotientSpanXSubCAlgEquiv (0 : Γ(X, U.1))).symm.toRingEquiv.trans
+    have h : Ideal.span {Polynomial.X - Polynomial.C (0 : Γ(X, U.val))} =
+        Ideal.span {(Polynomial.X : Γ(X, U.val)[X])} := by simp
+    let e := (Polynomial.quotientSpanXSubCAlgEquiv (0 : Γ(X, U.val))).symm.toRingEquiv.trans
       (Ideal.quotEquivOfEq h)
     exact ⟨fun a b hab ↦ e.injective hab, fun y ↦ ⟨e.symm y, e.apply_symm_apply y⟩⟩
   exact (MorphismProperty.isomorphisms.iff _).mpr inferInstance
@@ -674,8 +676,8 @@ lemma polynomialZeroSpecToPolynomialSpec_comp_polynomialSpecToAffineSpace :
       Polynomial.X)
     refine this.symm.trans ?_
     change (ΓSpecIso (X.polynomialZeroPresheaf.obj (.op U))).inv
-      (Ideal.Quotient.mk (Ideal.span {(Polynomial.X : Γ(X, U.1)[X])}) Polynomial.X) = 0
-    have h0 : Ideal.Quotient.mk (Ideal.span {(Polynomial.X : Γ(X, U.1)[X])}) Polynomial.X = 0 :=
+      (Ideal.Quotient.mk (Ideal.span {(Polynomial.X : Γ(X, U.val)[X])}) Polynomial.X) = 0
+    have h0 : Ideal.Quotient.mk (Ideal.span {(Polynomial.X : Γ(X, U.val)[X])}) Polynomial.X = 0 :=
       Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span rfl)
     rw [h0, map_zero]
 
@@ -702,8 +704,8 @@ instance : IsOpenImmersion X.laurentSpecToPolynomialSpec := by
   refine relativeGluingMap_of_forall _ @IsOpenImmersion _ _
     IdealSheafData.toPolynomialPresheaf_comp_polynomialToLaurent fun U ↦ ?_
   change IsOpenImmersion (Spec.map (CommRingCat.ofHom
-    (algebraMap Γ(X, U.1)[X] Γ(X, U.1)[T;T⁻¹])))
-  exact IsOpenImmersion.of_isLocalization (Polynomial.X : Γ(X, U.1)[X])
+    (algebraMap Γ(X, U.val)[X] Γ(X, U.val)[T;T⁻¹])))
+  exact IsOpenImmersion.of_isLocalization (Polynomial.X : Γ(X, U.val)[X])
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The punctured line `𝔾_{m,X} ⊆ 𝔸¹_X` is the locus where the coordinate `t` is invertible. -/
@@ -716,12 +718,15 @@ lemma opensRange_laurentSpecToPolynomialSpec :
     IdealSheafData.toPolynomialPresheaf_comp_polynomialToLaurent U
   have e1 := Scheme.range_snd_of_isPullback h
   have e2 : Set.range (Spec.map (CommRingCat.ofHom
-      (algebraMap Γ(X, U.1)[X] Γ(X, U.1)[T;T⁻¹]))) =
-      (PrimeSpectrum.basicOpen (Polynomial.X : Γ(X, U.1)[X]) : Set (PrimeSpectrum Γ(X, U.1)[X])) :=
+      (algebraMap Γ(X, U.val)[X] Γ(X, U.val)[T;T⁻¹]))) =
+      (PrimeSpectrum.basicOpen (Polynomial.X : Γ(X, U.val)[X]) : Set (PrimeSpectrum Γ(X,
+          U.val)[X])) :=
     PrimeSpectrum.localization_away_comap_range _ _
-  have e3 : ((Spec (.of Γ(X, U.1)[X])).basicOpen ((ΓSpecIso (.of Γ(X, U.1)[X])).inv Polynomial.X) :
-      Set (Spec (.of Γ(X, U.1)[X]))) =
-      (PrimeSpectrum.basicOpen (Polynomial.X : Γ(X, U.1)[X]) : Set (PrimeSpectrum Γ(X, U.1)[X])) :=
+  have e3 : ((Spec (.of Γ(X, U.val)[X])).basicOpen ((ΓSpecIso (.of Γ(X, U.val)[X])).inv
+      Polynomial.X) :
+      Set (Spec (.of Γ(X, U.val)[X]))) =
+      (PrimeSpectrum.basicOpen (Polynomial.X : Γ(X, U.val)[X]) : Set (PrimeSpectrum Γ(X,
+          U.val)[X])) :=
     congrArg _ (basicOpen_eq_of_affine _)
   rw [Scheme.preimage_basicOpen_top, ι_appTop_polynomialSpecCoord]
   exact e1.symm.trans (e2.trans e3.symm)

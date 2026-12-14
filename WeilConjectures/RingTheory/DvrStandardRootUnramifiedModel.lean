@@ -56,6 +56,23 @@ private theorem dvr_map_injective
     exact mul_ne_zero (pow_ne_zero n hgp) (w.isUnit.map g).ne_zero
   exact hnot (by rw [hw]; exact hz)
 
+/-- A map out of the localization at the preimage `Q` of the maximal ideal, extending `phi`, is
+local. -/
+private theorem isLocalHom_of_isLocalization_atPrime_comap {D T V : Type u} [CommRing D]
+    [CommRing T] [IsLocalRing T] [CommRing V] [Algebra D V] (phi : D →+* T)
+    [IsLocalization.AtPrime V ((IsLocalRing.maximalIdeal T).comap phi)] (k : V →+* T)
+    (hkD : ∀ c, k (algebraMap D V c) = phi c) : IsLocalHom k := by
+  let Q := (IsLocalRing.maximalIdeal T).comap phi
+  constructor
+  intro z hz
+  obtain ⟨x, s, rfl⟩ := IsLocalization.exists_mk'_eq Q.primeCompl z
+  apply (IsLocalization.AtPrime.isUnit_mk'_iff V Q x s).mpr
+  intro hx
+  have hxunit : IsUnit (phi x) := by
+    rw [← hkD, ← IsLocalization.mk'_spec V x s, map_mul]
+    exact hz.mul (k.isUnit_map (IsLocalization.map_units V s))
+  exact hx hxunit
+
 /-- The unit-root calculation constructs an unramified DVR over the standard root ring. Let
 `B ⟶ U` be a local map of discrete valuation rings with separable residue extension and
 `Frac U = E` finite separable over `Frac B`, let `π` be a uniformizer of `B` with
@@ -140,22 +157,13 @@ theorem dvr_standard_root_unramified_model
   let V := Localization.AtPrime Q
   let k : V →+* T := IsLocalization.lift (fun s : Q.primeCompl ↦
     show IsUnit (phi s) from by
-      have hs := s.2
+      have hs := s.property
       change ¬ ¬ IsUnit (phi (s : D)) at hs
       exact not_not.mp hs)
   have hkD (c : D) : k (algebraMap D V c) = phi c := IsLocalization.lift_eq _ _
   have hkU (c : U) : k (algebraMap U V c) = j c := by
     rw [IsScalarTower.algebraMap_apply U D V, hkD, hphiu]
-  have hklocal : IsLocalHom k := by
-    constructor
-    intro z hz
-    obtain ⟨x, s, rfl⟩ := IsLocalization.exists_mk'_eq Q.primeCompl z
-    apply (IsLocalization.AtPrime.isUnit_mk'_iff V Q x s).mpr
-    intro hx
-    have hxunit : IsUnit (phi x) := by
-      rw [← hkD, ← IsLocalization.mk'_spec V x s, map_mul]
-      exact hz.mul (k.isUnit_map (IsLocalization.map_units V s))
-    exact hx hxunit
+  have hklocal : IsLocalHom k := isLocalHom_of_isLocalization_atPrime_comap phi k hkD
   have hUVlocal : IsLocalHom (algebraMap U V) := by
     have hcomp : k.comp (algebraMap U V) = j := RingHom.ext hkU
     have : IsLocalHom (k.comp (algebraMap U V)) := hcomp ▸ hj

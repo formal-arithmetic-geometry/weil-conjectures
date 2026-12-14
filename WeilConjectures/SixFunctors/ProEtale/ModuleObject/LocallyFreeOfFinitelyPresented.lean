@@ -256,7 +256,7 @@ lemma exists_isOpenImmersion_isFree
   have : QuasiSeparatedSpace U.toScheme := U.ι.isOpenEmbedding.quasiSeparatedSpace
   have hd (v : U.toScheme) : HasFiberRank ℓ (cokernel (upperStarFinFreeMap _ U.ι φ)) v
       (fiberRankFun ℓ M ((i₀ ≫ g) w)) := by
-    have hv : fiberRankFun ℓ M ((i₀ ≫ g) (U.ι v)) = fiberRankFun ℓ M ((i₀ ≫ g) w) := v.2
+    have hv : fiberRankFun ℓ M ((i₀ ≫ g) (U.ι v)) = fiberRankFun ℓ M ((i₀ ≫ g) w) := v.property
     rw [← hv]
     exact ((hrank (U.ι v)).upperStar U.ι).of_iso (cokernelUpperStarFinFreeMapIso _ U.ι φ).symm
   obtain ⟨V, j, _, ⟨v, hv⟩, ⟨e'⟩⟩ :=

@@ -84,7 +84,7 @@ theorem isLocalization_chartBasicOpen (i : ULift.{u} (Fin 2)) (g : k[X]) :
 /-- **The opens `Dᵢ(g)`, `g ≠ 0`, form a basis of the topology of `ℙ¹_k`.** -/
 theorem isBasis_chartBasicOpen :
     Opens.IsBasis (Set.range fun a : (Σ _ : ULift.{u} (Fin 2), {g : k[X] // g ≠ 0}) ↦
-      chartBasicOpen k a.1 a.2.1) := by
+      chartBasicOpen k a.1 a.2.val) := by
   refine Opens.isBasis_iff_nbhd.2 fun {U x} hx ↦ ?_
   obtain ⟨i, hi⟩ := Opens.mem_iSup.mp ((iSup_chart k).ge (Set.mem_univ x))
   obtain ⟨f, hfU, hxf⟩ := (isAffineOpen_chart k (Set.singleton_nonempty i)).exists_basicOpen_le
@@ -108,7 +108,7 @@ lemma isFreeGenerator_sectionsD_coord (i : ULift.{u} (Fin 2)) :
       (coord k (i := i) (j := other i))) := by
   have hs : ((sign i : Γ(ProjectiveLine (Spec (.of k)), chart k {i}))) * (sign i : _) = 1 := by
     rw [← Int.cast_mul, sign_mul_self, Int.cast_one]
-  have h : (⟨_, _, hs, hs⟩ : Γ(ProjectiveLine (Spec (.of k)), chart k {i})ˣ).1 • omegaGen k i =
+  have h : (⟨_, _, hs, hs⟩ : Γ(ProjectiveLine (Spec (.of k)), chart k {i})ˣ).val • omegaGen k i =
       (ProjectiveLine (Spec (.of k)) ↘ Spec (.of k)).sectionsD _
         (coord k (i := i) (j := other i)) := by
     rw [omegaGen, Int.cast_smul_eq_zsmul, smul_smul, sign_mul_self, one_smul]

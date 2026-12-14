@@ -42,7 +42,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField �
 /-- The unit of extension of scalars along `𝒪_{E,X} ⟶ E_X` is the cocone map `e_0`. -/
 lemma extendScalarsCoconeι_zero_padicIntegers
     (M : Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)) :
     Mod.extendScalarsCoconeι (padicIntegersToPadicSubfield X ℓ E)
         (padicIntegersToPadicSubfieldInvPow ℓ E X) M 0 =
       Mod.extendUnitHom (padicIntegersToPadicSubfield X ℓ E) M := by
@@ -53,7 +53,7 @@ lemma extendScalarsCoconeι_zero_padicIntegers
 `(f_* M ⟶ E_Y ⊗ f_* M ⟶ f_*(E_X ⊗ M)) = f_*(M ⟶ E_X ⊗ M)`. -/
 lemma extendUnitHom_comp_pushHom_app
     (M : Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)) :
     Mod.extendUnitHom (padicIntegersToPadicSubfield Y ℓ E) ((f)_*⟦_⟧.obj M) ≫
         ((pushHom (padicIntegersRingObjToContinuousMapRingObj ℓ E) f).app M).hom =
       (f)_*[Ab.{u + 1}].map (Mod.extendUnitHom (padicIntegersToPadicSubfield X ℓ E) M) := by
@@ -74,7 +74,7 @@ lemma extendUnitHom_comp_pushHom_app
 `colim(M --ℓ--> M --ℓ--> ⋯)`. -/
 lemma extendScalarsCoconeι_comp_pushHom_app
     (M : Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)) (k : ℕ) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)) (k : ℕ) :
     Mod.extendScalarsCoconeι (padicIntegersToPadicSubfield Y ℓ E)
         (padicIntegersToPadicSubfieldInvPow ℓ E Y) ((f)_*⟦_⟧.obj M) k ≫
         ((pushHom (padicIntegersRingObjToContinuousMapRingObj ℓ E) f).app M).hom =
@@ -110,7 +110,7 @@ variable [QuasiCompact f] [QuasiSeparated f]
 multiplications by `ℓ` on `f_* M`. -/
 instance isIso_pushHom_padicIntegersRingObjToContinuousMapRingObj
     (M : Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)) :
     IsIso ((pushHom (padicIntegersRingObjToContinuousMapRingObj ℓ E) f).app M) := by
   have := preservesColimitsOfShape_lowerStar f ℕ
   let hY := isColimitPadicIntegersExtendScalarsCocone ℓ E Y ((f)_*⟦_⟧.obj M)

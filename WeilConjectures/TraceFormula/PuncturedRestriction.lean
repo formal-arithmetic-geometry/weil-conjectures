@@ -317,7 +317,7 @@ lemma range_puncturedStrictLocalization_subset (iC : C ⟶ Z.left) [IsClosedImme
   rintro _ ⟨q, rfl⟩
   rw [Scheme.Opens.range_ι, hUY]
   rintro ⟨y, hy⟩
-  have hq : q.val ≠ IsLocalRing.closedPoint (Scheme.strictHenselization s') := q.2
+  have hq : q.val ≠ IsLocalRing.closedPoint (Scheme.strictHenselization s') := q.property
   apply Scheme.strictLocalizationToBase_ne_of_ne_closedPoint s' _ hq
   have hmem : iC (Scheme.strictLocalizationToBase s' q.val) ∈ Set.range iC ∩ Set.range iY := by
     refine ⟨⟨_, rfl⟩, ⟨y, ?_⟩⟩

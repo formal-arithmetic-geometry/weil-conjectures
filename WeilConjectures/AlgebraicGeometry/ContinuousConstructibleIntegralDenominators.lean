@@ -298,10 +298,12 @@ theorem continuousConstructible_clear_denominators (X : Scheme.{u})
       DerivedCategory.Q.map (t.ι.app 0) := by
     simpa only [CategoryTheory.Functor.map_nsmul, CategoryTheory.Functor.map_comp,
       Functor.mapIso_inv] using congrArg DerivedCategory.Q.map (hlegs n)
+  let eQ (n : ℕ) : ((D ⋙ H) ⋙ DerivedCategory.Q).obj n ≅ DerivedCategory.Q.obj K :=
+    (DerivedCategory.Q (C := Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) R)).mapIso (es n)
   obtain ⟨n, g, hg⟩ := denominator_transfer (integralScalarExtension ℓ E X) FD eF ℓ
     A.obj B.obj (DerivedCategory.Q.obj K) eB f
       (clearDenominator_of_cocone FD GD adj ℓ A.obj (DerivedCategory.Q.obj K)
         ((D ⋙ H) ⋙ DerivedCategory.Q) (DerivedCategory.Q.mapCocone t)
-          (fun n ↦ DerivedCategory.Q.mapIso (es n)) pD hzD hpD hfactor fK)
+          eQ pD hzD hpD hfactor fK)
   exact ⟨n, ObjectProperty.homMk g, hg⟩
 end AlgebraicGeometry.ProEtale.CondensedRing

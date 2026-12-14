@@ -306,7 +306,7 @@ theorem boundedConstructible_rightDerivedLowerStar_openImmersion_continuousMapRi
   exact boundedConstructible_rightDerivedLowerStar_obj_continuousMapRingObj_of_padicIntegers
     ℓ j.left E (fun K₀ ↦
       boundedConstructible_rightDerivedLowerStar_openImmersion_padicIntegersRingObj
-        ℓ E.1 j K₀.property) ⟨K, hK⟩
+        ℓ E.val j K₀.property) ⟨K, hK⟩
 
 end Field
 
@@ -353,7 +353,7 @@ theorem properDirectImage_baseChange_projectionFormula_padicAlgClRingObj (p : X 
     fun K M hK hM ↦ isIso_projectionMap_padicAlgClRingObj_of_integral ℓ p
       (fun E K M hK hM ↦ by
         exact_mod_proofs (properDirectImage_baseChange_projectionFormula_padicIntegersRingObj ℓ
-          (X' := X) (Y' := Y) E.1 p).2.2 K M hK hM) K M hK hM⟩
+          (X' := X) (Y' := Y) E.val p).2.2 K M hK hM) K M hK hM⟩
 
 /-- Proper direct image and extension by zero, for `Λ = ℚ̲̄_ℓ` (for which `Dctf = Dbc`): for `p`
 proper, `Rp_*` maps `Loc(Dbc(X, Λ))` into `Loc(Dbc(Y, Λ))` and preserves direct sums there; for `j`

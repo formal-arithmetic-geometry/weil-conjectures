@@ -45,7 +45,7 @@ theorem essFiniteType_of_artinian_local_residue
   classical
   let := f.toAlgebra
   let K := IsLocalRing.ResidueField S
-  let π : S →ₐ[R] K := ⟨IsLocalRing.residue S, fun _ ↦ rfl⟩
+  let π : S →ₐ[R] K := { toRingHom := IsLocalRing.residue S, commutes' := fun _ ↦ rfl }
   have hK : Algebra.EssFiniteType R K := h
   obtain ⟨σ, hσ⟩ := (Algebra.essFiniteType_iff R K).mp hK
   let lift : K → S := Function.surjInv IsLocalRing.residue_surjective

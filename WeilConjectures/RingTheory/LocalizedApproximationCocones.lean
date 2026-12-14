@@ -81,6 +81,77 @@ private theorem prime_ring_localization_witness
   rw [toAlgebra_algebraMap]
   infer_instance
 
+private theorem exists_prime_localization_stage_maps
+    {Λ : Type u} [Preorder Λ] {S : Type u} [CommRing S]
+    (A B : Λ ⥤ CommRingCat.{u}) (η : A ⟶ B)
+    (κ : B ⟶ (Functor.const Λ).obj (CommRingCat.of S)) (q : PrimeSpectrum S)
+    (D : Λ ⥤ AddCommGrpCat.{u}) [∀ i, Module (B.obj i) (D.obj i)]
+    (hs : ∀ (i j : Λ) (f : i ⟶ j) (b : B.obj i) (x : D.obj i),
+      (D.map f).hom (b • x) = (B.map f).hom b • (D.map f).hom x) :
+    ∃ (ρA : ∀ i, A.obj i →+* (primeRingDiagram A (η ≫ κ) q).obj i)
+      (ρB : ∀ i, B.obj i →+* (primeRingDiagram B κ q).obj i)
+      (ζ : ∀ i, D.obj i →+ (primeModuleDiagram B κ q D hs).obj i),
+      (∀ i, letI := (ρA i).toAlgebra
+        IsLocalization (q.asIdeal.comap ((η ≫ κ).app i).hom).primeCompl
+          ((primeRingDiagram A (η ≫ κ) q).obj i)) ∧
+      (∀ i, letI := (ρB i).toAlgebra
+        IsLocalization (q.asIdeal.comap (κ.app i).hom).primeCompl
+          ((primeRingDiagram B κ q).obj i)) ∧
+      (∀ i, (ρB i).comp (η.app i).hom = (primeDiagramHom A B η κ q i).comp (ρA i)) ∧
+      (∀ (i j : Λ) (f : i ⟶ j),
+        (ρA j).comp (A.map f).hom = ((primeRingDiagram A (η ≫ κ) q).map f).hom.comp (ρA i)) ∧
+      (∀ (i j : Λ) (f : i ⟶ j),
+        (ρB j).comp (B.map f).hom = ((primeRingDiagram B κ q).map f).hom.comp (ρB i)) ∧
+      (∀ (i j : Λ) (f : i ⟶ j) (x : D.obj i),
+        ζ j ((D.map f).hom x) = ((primeModuleDiagram B κ q D hs).map f).hom (ζ i x)) ∧
+      (∀ i (b : B.obj i) (x : D.obj i), ζ i (b • x) = ρB i b • ζ i x) ∧
+      (∀ i, letI := Module.compHom ((primeModuleDiagram B κ q D hs).obj i) (ρB i)
+        ∃ ℓ : D.obj i →ₗ[B.obj i] (primeModuleDiagram B κ q D hs).obj i,
+          (∀ x, ℓ x = ζ i x) ∧
+          IsLocalizedModule (q.asIdeal.comap (κ.app i).hom).primeCompl ℓ) := by
+  let ρA := fun i => algebraMap (A.obj i) ((primeRingDiagram A (η ≫ κ) q).obj i)
+  let ρB := fun i => algebraMap (B.obj i) ((primeRingDiagram B κ q).obj i)
+  let ζ := fun i => (LocalizedModule.mkLinearMap
+    (q.asIdeal.comap (κ.app i).hom).primeCompl (D.obj i)).toAddMonoidHom
+  have hscalar (i : Λ) (b : B.obj i) (x : D.obj i) : ζ i (b • x) = ρB i b • ζ i x := by
+    dsimp [ζ, ρB]
+    rw [IsScalarTower.algebraMap_smul]
+    exact (LocalizedModule.mkLinearMap _ (D.obj i)).map_smul b x
+  refine ⟨ρA, ρB, ζ, ?_, ?_, ?_, ?_, ?_, ?_, hscalar, ?_⟩
+  · intro i
+    exact prime_ring_localization_witness _
+  · intro i
+    exact prime_ring_localization_witness _
+  · intro i
+    ext a
+    exact (Localization.localRingHom_to_map _ _ _ rfl a).symm
+  · intro i j f
+    ext a
+    exact (Localization.localRingHom_to_map _ _ _
+      (contractedPrime_map A (η ≫ κ) q i j f) a).symm
+  · intro i j f
+    ext b
+    exact (Localization.localRingHom_to_map _ _ _
+      (contractedPrime_map B κ q i j f) b).symm
+  · intro i j f x
+    dsimp [ζ, primeModuleDiagram]
+    simp only [LocalizedModule.mkLinearMap_apply, primeModuleMap_mk]
+    congr 1
+    apply Subtype.ext
+    exact (map_one (B.map f).hom).symm
+  · intro i
+    have hmod := localized_compHom_eq (T := B.obj i) (U := (primeRingDiagram B κ q).obj i)
+      (N := (primeModuleDiagram B κ q D hs).obj i)
+    have hloc := localizedModuleIsLocalizedModule
+      (S := (q.asIdeal.comap (κ.app i).hom).primeCompl) (M := D.obj i)
+    let : Module (B.obj i) ((primeModuleDiagram B κ q D hs).obj i) :=
+      Module.compHom ((primeModuleDiagram B κ q D hs).obj i) (ρB i)
+    refine ⟨{ toFun := fun x ↦ ζ i x
+              map_add' := (ζ i).map_add
+              map_smul' := hscalar i }, fun x ↦ rfl, ?_⟩
+    convert! hloc using 1
+    exact linearMap_heq_of_module_eq _ _ hmod _ _ (fun x ↦ rfl)
+
 /-- Construct the localized ring and module cocones, without finiteness or tensor hypotheses. -/
 theorem exists_localized_approximation_cocones
     (R : Type u) (S : Type v) (M : Type w)
@@ -255,55 +326,14 @@ theorem exists_localized_approximation_cocones
             (congrArg (fun b : Bₗ.obj i ↦ b • x)
               (Localization.localRingHom_to_map _ _ (η.app i).hom rfl a).symm))
       exact module_identity_equiv src dst hact
-  · let ρA := fun i => algebraMap (A.obj i) (Aₗ.obj i)
-    let ρB := fun i => algebraMap (B.obj i) (Bₗ.obj i)
-    let ζ := fun i => (LocalizedModule.mkLinearMap
-      (q'.asIdeal.comap (κ.app i).hom).primeCompl (D.obj i)).toAddMonoidHom
-    refine ⟨ρA, ρB, ζ, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · intro i
-      simp only [hQA i]
-      exact prime_ring_localization_witness _
-    · intro i
-      simp only [hQB i]
-      exact prime_ring_localization_witness _
-    · intro i
-      ext a
-      exact (Localization.localRingHom_to_map _ _ _ rfl a).symm
-    · intro i j f
-      ext a
-      exact (Localization.localRingHom_to_map _ _ _
-        (contractedPrime_map A (η ≫ κ) q' i j f) a).symm
-    · intro i j f
-      ext b
-      exact (Localization.localRingHom_to_map _ _ _
-        (contractedPrime_map B κ q' i j f) b).symm
-    · intro i j f x
-      dsimp [ζ, Dₗ, primeModuleDiagram]
-      simp only [LocalizedModule.mkLinearMap_apply, primeModuleMap_mk]
-      congr 1
-      apply Subtype.ext
-      exact (map_one (B.map f).hom).symm
-    · intro i b x
-      dsimp [ζ, ρB]
-      rw [IsScalarTower.algebraMap_smul]
-      exact (LocalizedModule.mkLinearMap _ (D.obj i)).map_smul b x
-    · intro i
-      simp only [hQB i]
-      have hscalar (b : B.obj i) (x : D.obj i) :
-          ζ i (b • x) = ρB i b • ζ i x := by
-        dsimp [ζ, ρB]
-        rw [IsScalarTower.algebraMap_smul]
-        exact (LocalizedModule.mkLinearMap _ (D.obj i)).map_smul b x
-      have hmod := localized_compHom_eq
-        (T := B.obj i) (U := Bₗ.obj i) (N := Dₗ.obj i)
-      have hloc := localizedModuleIsLocalizedModule
-        (S := (q'.asIdeal.comap (κ.app i).hom).primeCompl) (M := D.obj i)
-      let : Module (B.obj i) (Dₗ.obj i) := Module.compHom (Dₗ.obj i) (ρB i)
-      refine ⟨{ toFun := fun x ↦ ζ i x
-                map_add' := (ζ i).map_add
-                map_smul' := ?_ }, fun x ↦ rfl, ?_⟩
-      · exact hscalar
-      · convert! hloc using 1
-        exact linearMap_heq_of_module_eq _ _ hmod _ _ (fun x ↦ rfl)
+  · obtain ⟨ρA, ρB, ζ, h1, h2, h3, h4, h5, h6, h7, h8⟩ :=
+      exists_prime_localization_stage_maps A B η κ q' D hs
+    refine ⟨ρA, ρB, ζ, fun i ↦ ?_, fun i ↦ ?_, h3, h4, h5, h6, h7, fun i ↦ ?_⟩
+    · simp only [hQA i]
+      exact h1 i
+    · simp only [hQB i]
+      exact h2 i
+    · simp only [hQB i]
+      exact h8 i
 
 end Algebra

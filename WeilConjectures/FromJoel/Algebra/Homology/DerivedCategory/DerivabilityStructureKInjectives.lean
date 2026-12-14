@@ -63,7 +63,7 @@ instance :
     have hL : (ShortComplex.mk b (cokernel.π b) (by simp)).ShortExact :=
       { exact := ShortComplex.exact_cokernel b }
     let e : cokernel t ≅ cokernel b :=
-      { hom := cokernel.map _ _ l r sq.w.symm
+      { hom := cokernel.map _ _ l r sq.w
         inv := cokernel.desc _ (sq.desc 0 (cokernel.π t) (by simp)) (by simp)
         hom_inv_id := coequalizer.hom_ext (by simp)
         inv_hom_id := coequalizer.hom_ext (by apply sq.hom_ext <;> simp ) }

@@ -327,7 +327,8 @@ noncomputable def homologySheafDerivedLowerStarConstantTwistIso (F : WeilSheaf k
     ((_root_.DerivedCategory.homologyFunctor _ r).mapIso
         ((ProEtaleWeilSheaf.lowerStar k₀ l
             (Y ↘ Spec (CommRingCat.of k₀))).rightDerivedFunctor.mapIso
-          ((_root_.DerivedCategory.singleFunctor _ 0).mapIso (F.constantTwistObjIso b) ≪≫
+          (eqToIso (by rfl) ≪≫
+            (_root_.DerivedCategory.singleFunctor _ 0).mapIso (F.constantTwistObjIso b) ≪≫
             ((ProEtaleWeilSheaf.constantTwist k₀ l Y b).mapDerivedCategorySingleFunctor 0).symm.app
               F.obj) ≪≫
           (ProEtaleWeilSheaf.mapDerivedCategoryConstantTwistCompIso k₀ l
@@ -365,7 +366,8 @@ noncomputable def homologySheafDerivedLowerShriekConstantTwistIso (F : WeilSheaf
         ((ProEtaleWeilSheaf.rightDerivedLowerShriek k₀ l (X ↘ Spec (CommRingCat.of k₀))
             (HasCompactification.compactification _
               (hf := hasCompactification_of_over (k₀ := k₀) _))).mapIso
-          ((_root_.DerivedCategory.singleFunctor _ 0).mapIso (F.constantTwistObjIso b) ≪≫
+          (eqToIso (by rfl) ≪≫
+            (_root_.DerivedCategory.singleFunctor _ 0).mapIso (F.constantTwistObjIso b) ≪≫
             ((ProEtaleWeilSheaf.constantTwist k₀ l X b).mapDerivedCategorySingleFunctor 0).symm.app
               F.obj) ≪≫
           (ProEtaleWeilSheaf.mapDerivedCategoryConstantTwistCompRightDerivedLowerShriekIso k₀ l
@@ -403,7 +405,8 @@ theorem nonempty_higherLowerShriek_constantTwist_iso (f : X ⟶ Y)
         ((ProEtaleWeilSheaf.rightDerivedLowerShriek k₀ l f
             (HasCompactification.compactification _
               (hf := hasCompactification_of_over (k₀ := k₀) _))).mapIso
-          ((_root_.DerivedCategory.singleFunctor _ 0).mapIso (F.constantTwistObjIso b) ≪≫
+          (eqToIso (by rfl) ≪≫
+            (_root_.DerivedCategory.singleFunctor _ 0).mapIso (F.constantTwistObjIso b) ≪≫
             ((ProEtaleWeilSheaf.constantTwist k₀ l X b).mapDerivedCategorySingleFunctor 0).symm.app
               F.obj) ≪≫
           (ProEtaleWeilSheaf.mapDerivedCategoryConstantTwistCompRightDerivedLowerShriekIso k₀ l

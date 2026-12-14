@@ -988,7 +988,7 @@ theorem globalLinearHomCyclesCocycle_bijective (X Y : CochainComplex A ℤ) (n :
     simpa [globalLinearHomCyclesCocycle_coe] using congrArg Subtype.val h
   · intro x
     refine ⟨(globalLinearHom B X Y).cyclesMk (x : Cochain X Y n) (n + 1) (by simp) ?_, ?_⟩
-    · have := (Cocycle.mem_iff n (n + 1) rfl (x : Cochain X Y n)).mp x.2
+    · have := (Cocycle.mem_iff n (n + 1) rfl (x : Cochain X Y n)).mp x.property
       exact this
     · ext1
       rw [globalLinearHomCyclesCocycle_coe]

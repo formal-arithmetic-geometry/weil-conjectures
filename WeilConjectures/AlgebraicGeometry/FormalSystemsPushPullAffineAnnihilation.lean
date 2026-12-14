@@ -147,18 +147,18 @@ theorem formalSystemsPushPull_affine_annihilation
       adj.unit.app (G.obj.obj (op n)) ≫
         (Scheme.Modules.pushforward f).map (β.hom.app (op n))) :
     ∀ U : Y.affineOpens, ∃ t : ℕ, 1 ≤ t ∧
-      K.ideal U ^ t ≤ Module.annihilator Γ(Y, U.1) (LinearMap.ker
+      K.ideal U ^ t ≤ Module.annihilator Γ(Y, U.val) (LinearMap.ker
         (lim.map (Functor.whiskerRight α.hom
-          (SheafOfModules.evaluation Y.ringCatSheaf (op U.1)))).hom) ∧
-      K.ideal U ^ t ≤ Module.annihilator Γ(Y, U.1)
+          (SheafOfModules.evaluation Y.ringCatSheaf (op U.val)))).hom) ∧
+      K.ideal U ^ t ≤ Module.annihilator Γ(Y, U.val)
         (↥(limit (((completion Y J).obj
           ⟨(Scheme.Modules.pushforward f).obj F.obj, h⟩).obj ⋙
-          SheafOfModules.evaluation Y.ringCatSheaf (op U.1)) :
-          ModuleCat Γ(Y, U.1)) ⧸ LinearMap.range
+          SheafOfModules.evaluation Y.ringCatSheaf (op U.val)) :
+          ModuleCat Γ(Y, U.val)) ⧸ LinearMap.range
           (lim.map (Functor.whiskerRight α.hom
-            (SheafOfModules.evaluation Y.ringCatSheaf (op U.1)))).hom) := by
+            (SheafOfModules.evaluation Y.ringCatSheaf (op U.val)))).hom) := by
   intro U
-  let B := Γ(Y, U.1)
+  let B := Γ(Y, U.val)
   let R := AdicCompletion (J.ideal U) B
   let L := (K.ideal U).map (algebraMap B R)
   have : IsNoetherianRing B := IsLocallyNoetherian.component_noetherian U

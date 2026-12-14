@@ -94,7 +94,7 @@ noncomputable abbrev uniqueGeometricFiberSigmaι {Ω : Type u} [Field Ω] (b : �
     (s : Spec (.of Ω) ⟶ Y b) : Unique (Scheme.Hom.GeometricFiber (Sigma.ι Y b) (s ≫ Sigma.ι Y b))
     where
   default := ⟨s, rfl⟩
-  uniq t := Subtype.ext ((cancel_mono (Sigma.ι Y b)).1 t.2)
+  uniq t := Subtype.ext ((cancel_mono (Sigma.ι Y b)).1 t.property)
 
 /-- On a finite disjoint union `∐ₐ Yₐ`, the units `F ⟶ (ιₐ)_* ιₐ^* F` exhibit `F` as the direct
 sum of the pushforwards of its restrictions to the summands. -/

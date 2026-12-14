@@ -494,7 +494,6 @@ theorem boundedConstructibleLowerShriekIsoLowerStar_padicAlgCl_clopen_of
     ext1
     simp [boundedConstructibleUpperStarComp_hom_app_hom, openImmersionProperRefinementHom,
       Compactification.ofIsProper]
-    rfl
   have hF1 (N : Dᵇc(U.left)⟦Profinite.padicAlgClRingObj ℓ⟧) :
       (boundedConstructibleLowerStarId ℓ X).inv.app
           ((boundedConstructibleLowerStar ℓ j).obj N) ≫

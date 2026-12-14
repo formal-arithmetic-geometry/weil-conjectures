@@ -58,7 +58,7 @@ extension of scalars `𝒪_E ⟶ E ⟶ ℚ̄_ℓ`: the horizontal composite of t
 noncomputable def boundedConstructibleLowerShriekIntegersToPadicAlgClIso :
     (boundedConstructibleExtendScalars X.left ℓ E ⋙ boundedConstructibleToPadicAlgCl X.left ℓ E) ⋙
         boundedConstructibleLowerShriek ℓ f ≅
-      PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 f ⋙
+      PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val f ⋙
         (boundedConstructibleExtendScalars Y.left ℓ E ⋙
           boundedConstructibleToPadicAlgCl Y.left ℓ E) :=
   Functor.isoHComp (boundedConstructibleLowerShriekExtendScalarsIso ℓ E f).symm
@@ -68,13 +68,13 @@ noncomputable def boundedConstructibleLowerShriekIntegersToPadicAlgClIso :
 natural transformation `Rf^!_{𝒪_E} ⋙ (T_X ⋙ T'_X) ⟶ (T_Y ⋙ T'_Y) ⋙ Rf^!_{ℚ̄_ℓ}`, the mate of
 `boundedConstructibleLowerShriekIntegersToPadicAlgClIso` under the adjunctions `Rf_! ⊣ Rf^!`. -/
 noncomputable def boundedConstructibleUpperShriekIntegersToPadicAlgCl :
-    PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 f ⋙
+    PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val f ⋙
         (boundedConstructibleExtendScalars X.left ℓ E ⋙
           boundedConstructibleToPadicAlgCl X.left ℓ E) ⟶
       (boundedConstructibleExtendScalars Y.left ℓ E ⋙
           boundedConstructibleToPadicAlgCl Y.left ℓ E) ⋙
         boundedConstructibleUpperShriek ℓ f :=
-  mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
+  mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f)
     (boundedConstructibleUpperShriekAdjunction ℓ f)
     (boundedConstructibleLowerShriekIntegersToPadicAlgClIso ℓ E f).hom
 
@@ -82,7 +82,7 @@ noncomputable def boundedConstructibleUpperShriekIntegersToPadicAlgCl :
 isomorphism on bounded constructible complexes. -/
 theorem isIso_boundedConstructibleUpperShriekIntegersToPadicAlgCl :
     IsIso (boundedConstructibleUpperShriekIntegersToPadicAlgCl ℓ E f) := by
-  have : IsIso (mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
+  have : IsIso (mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f)
       (ContinuousMapRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f)
       (boundedConstructibleLowerShriekExtendScalarsIso ℓ E f).symm.hom) :=
     isIso_boundedConstructibleUpperShriekExtendScalars ℓ E f
@@ -91,7 +91,7 @@ theorem isIso_boundedConstructibleUpperShriekIntegersToPadicAlgCl :
       (boundedConstructibleLowerShriekToPadicAlgClIso ℓ E f).symm.hom) :=
     isIso_boundedConstructibleUpperShriekToPadicAlgCl ℓ E f
   exact isIso_mateEquiv_isoHComp
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f)
     (ContinuousMapRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f)
     (boundedConstructibleUpperShriekAdjunction ℓ f) _ _
 

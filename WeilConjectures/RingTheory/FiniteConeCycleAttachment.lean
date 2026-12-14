@@ -57,6 +57,38 @@ private theorem epi_homologyMap_of_two_isIso
     ShortComplex.isIso_cyclesMap_of_isIso_of_mono' S h2 h3
   exact ShortComplex.epi_homologyMap_of_epi_cyclesMap' S inferInstance
 
+private theorem free_finite_mappingCone_single_X {R : Type u} [CommRing R]
+    {F : CochainComplex (ModuleCat.{v} R) ℤ} (n : ℤ) (P : ModuleCat.{v} R)
+    [Module.Free R P] [Module.Finite R P]
+    (k : (CochainComplex.singleFunctor (ModuleCat.{v} R) n).obj P ⟶ F)
+    (hfree : ∀ i : ℤ, Module.Free R (F.X i) ∧ Module.Finite R (F.X i)) (i : ℤ) :
+    Module.Free R ((CochainComplex.mappingCone k).X i) ∧
+      Module.Finite R ((CochainComplex.mappingCone k).X i) := by
+  let A := (CochainComplex.singleFunctor (ModuleCat.{v} R) n).obj P
+  have : Module.Free R (F.X i) := (hfree i).1
+  have : Module.Finite R (F.X i) := (hfree i).2
+  have : Module.Free R (A.X (i + 1)) := by
+    by_cases h : i + 1 = n
+    · exact Module.Free.of_equiv (HomologicalComplex.singleObjXIsoOfEq
+        (ComplexShape.up ℤ) n P (i + 1) h).symm.toLinearEquiv
+    · have hz := HomologicalComplex.isZero_single_obj_X
+        (ComplexShape.up ℤ) n P (i + 1) h
+      have : Subsingleton (A.X (i + 1)) := ModuleCat.subsingleton_of_isZero hz
+      infer_instance
+  have : Module.Finite R (A.X (i + 1)) := by
+    by_cases h : i + 1 = n
+    · exact Module.Finite.equiv (HomologicalComplex.singleObjXIsoOfEq
+        (ComplexShape.up ℤ) n P (i + 1) h).symm.toLinearEquiv
+    · have hz := HomologicalComplex.isZero_single_obj_X
+        (ComplexShape.up ℤ) n P (i + 1) h
+      have : Subsingleton (A.X (i + 1)) := ModuleCat.subsingleton_of_isZero hz
+      infer_instance
+  let e : (CochainComplex.mappingCone k).X i ≅ ModuleCat.of R (A.X (i + 1) × F.X i) :=
+    HomologicalComplex.homotopyCofiber.XIsoBiprod k i (i + 1) rfl ≪≫
+      ModuleCat.biprodIsoProd _ _
+  exact ⟨Module.Free.of_equiv e.symm.toLinearEquiv,
+    Module.Finite.equiv e.symm.toLinearEquiv⟩
+
 /-- Attach a given finite free family of cone cycles that generates its cohomology. -/
 theorem exists_finiteFree_cone_cycle_attachment (R : Type u) [CommRing R] [Small.{v} R]
     [HasDerivedCategory.{w} (ModuleCat.{v} R)]
@@ -78,12 +110,12 @@ theorem exists_finiteFree_cone_cycle_attachment (R : Type u) [CommRing R] [Small
   classical
   let D := CochainComplex.mappingCone f
   let a : P ⟶ F.X n := q ≫ D.iCycles (n - 1) ≫
-    (CochainComplex.mappingCone.fst f).1.v (n - 1) n (by omega)
+    (CochainComplex.mappingCone.fst f).val.v (n - 1) n (by omega)
   let c : P ⟶ C.X (n - 1) := q ≫ D.iCycles (n - 1) ≫
     (CochainComplex.mappingCone.snd f).v (n - 1) (n - 1) (by omega)
   have ha : a ≫ F.d n (n + 1) = 0 := by
     have h := congrArg (fun t ↦ q ≫ t ≫
-      (CochainComplex.mappingCone.fst f).1.v n (n + 1) rfl)
+      (CochainComplex.mappingCone.fst f).val.v n (n + 1) rfl)
       (D.iCycles_d (n - 1) n)
     dsimp [D] at h
     rw [Category.assoc, CochainComplex.mappingCone.d_fst_v f _ _ _ (by omega) rfl]
@@ -137,31 +169,8 @@ theorem exists_finiteFree_cone_cycle_attachment (R : Type u) [CommRing R] [Small
         (by omega)
     · let _ := hupp
       exact F.isZero_of_isStrictlyLE b i hi
-  have hGfree : ∀ i : ℤ, Module.Free R (G.X i) ∧ Module.Finite R (G.X i) := by
-    intro i
-    have : Module.Free R (F.X i) := (hfree i).1
-    have : Module.Finite R (F.X i) := (hfree i).2
-    have : Module.Free R (A.X (i + 1)) := by
-      by_cases h : i + 1 = n
-      · exact Module.Free.of_equiv (HomologicalComplex.singleObjXIsoOfEq
-          (ComplexShape.up ℤ) n P (i + 1) h).symm.toLinearEquiv
-      · have hz := HomologicalComplex.isZero_single_obj_X
-          (ComplexShape.up ℤ) n P (i + 1) h
-        have : Subsingleton (A.X (i + 1)) := ModuleCat.subsingleton_of_isZero hz
-        infer_instance
-    have : Module.Finite R (A.X (i + 1)) := by
-      by_cases h : i + 1 = n
-      · exact Module.Finite.equiv (HomologicalComplex.singleObjXIsoOfEq
-          (ComplexShape.up ℤ) n P (i + 1) h).symm.toLinearEquiv
-      · have hz := HomologicalComplex.isZero_single_obj_X
-          (ComplexShape.up ℤ) n P (i + 1) h
-        have : Subsingleton (A.X (i + 1)) := ModuleCat.subsingleton_of_isZero hz
-        infer_instance
-    let e : G.X i ≅ ModuleCat.of R (A.X (i + 1) × F.X i) :=
-      HomologicalComplex.homotopyCofiber.XIsoBiprod k i (i + 1) rfl ≪≫
-        ModuleCat.biprodIsoProd _ _
-    exact ⟨Module.Free.of_equiv e.symm.toLinearEquiv,
-      Module.Finite.equiv e.symm.toLinearEquiv⟩
+  have hGfree : ∀ i : ℤ, Module.Free R (G.X i) ∧ Module.Finite R (G.X i) :=
+    free_finite_mappingCone_single_X n P k hfree
   have hjiso : ∀ i : ℤ, n ≤ i → IsIso (j.f i) := by
     intro i hi
     let s : G.X i ⟶ F.X i := (CochainComplex.mappingCone.snd k).v i i (by omega)
@@ -174,7 +183,7 @@ theorem exists_finiteFree_cone_cycle_attachment (R : Type u) [CommRing R] [Small
       · simp only [s, j, CochainComplex.mappingCone.inr_f_snd_v_assoc]
         exact (Category.comp_id _).symm
   have heqt : CochainComplex.HomComplex.δ 0 1 (CochainComplex.mappingCone.snd f) +
-      ((CochainComplex.mappingCone.fst f).postcomp j).1.comp
+      ((CochainComplex.mappingCone.fst f).postcomp j).val.comp
         (CochainComplex.HomComplex.Cochain.ofHom g) (by omega) = 0 := by
     simp only [CochainComplex.mappingCone.δ_snd, CochainComplex.HomComplex.Cocycle.postcomp_coe,
       CochainComplex.HomComplex.Cochain.comp_assoc_of_third_is_zero_cochain,
@@ -183,8 +192,8 @@ theorem exists_finiteFree_cone_cycle_attachment (R : Type u) [CommRing R] [Small
   let t : D ⟶ CochainComplex.mappingCone g := CochainComplex.mappingCone.lift g
     ((CochainComplex.mappingCone.fst f).postcomp j)
     (CochainComplex.mappingCone.snd f) heqt
-  have ht1 (i : ℤ) : t.f i ≫ (CochainComplex.mappingCone.fst g).1.v i (i + 1) rfl =
-      (CochainComplex.mappingCone.fst f).1.v i (i + 1) rfl ≫ j.f (i + 1) := by
+  have ht1 (i : ℤ) : t.f i ≫ (CochainComplex.mappingCone.fst g).val.v i (i + 1) rfl =
+      (CochainComplex.mappingCone.fst f).val.v i (i + 1) rfl ≫ j.f (i + 1) := by
     simp [t, CochainComplex.HomComplex.Cocycle.postcomp]
   have ht2 (i : ℤ) : t.f i ≫ (CochainComplex.mappingCone.snd g).v i i (by omega) =
       (CochainComplex.mappingCone.snd f).v i i (by omega) := by
@@ -193,7 +202,7 @@ theorem exists_finiteFree_cone_cycle_attachment (R : Type u) [CommRing R] [Small
     intro i hi
     have : IsIso (j.f (i + 1)) := hjiso (i + 1) (by omega)
     let s : (CochainComplex.mappingCone g).X i ⟶ D.X i :=
-      (CochainComplex.mappingCone.fst g).1.v i (i + 1) rfl ≫
+      (CochainComplex.mappingCone.fst g).val.v i (i + 1) rfl ≫
         inv (j.f (i + 1)) ≫ (CochainComplex.mappingCone.inl f).v (i + 1) i (by omega) +
       (CochainComplex.mappingCone.snd g).v i i (by omega) ≫
         (CochainComplex.mappingCone.inr f).f i

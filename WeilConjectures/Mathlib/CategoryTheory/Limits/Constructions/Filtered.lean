@@ -34,16 +34,16 @@ variable {C D : Type*} [Category* C] [Category* D] {α : Type*}
 /-- The leg at a finite subset `S` of the cocone, with vertex `∐ (G ∘ f)`, over the image under
 `G` of the diagram of finite subcoproducts of `f`. -/
 noncomputable def finiteSubcoproductsMapLeg (f : α → C) (S : Finset (Discrete α)) :
-    G.obj (∐ fun x : S ↦ f x.1.as) ⟶ ∐ fun a ↦ G.obj (f a) :=
-  inv (sigmaComparison G fun x : S ↦ f x.1.as) ≫
-    Sigma.desc fun x ↦ Sigma.ι (fun a ↦ G.obj (f a)) x.1.as
+    G.obj (∐ fun x : S ↦ f x.val.as) ⟶ ∐ fun a ↦ G.obj (f a) :=
+  inv (sigmaComparison G fun x : S ↦ f x.val.as) ≫
+    Sigma.desc fun x ↦ Sigma.ι (fun a ↦ G.obj (f a)) x.val.as
 
 omit [HasColimitsOfShape (Discrete α) C] [HasColimitsOfShape (Finset (Discrete α)) C]
   [PreservesColimitsOfShape (Finset (Discrete α)) G] in
 @[reassoc]
 lemma map_ι_finiteSubcoproductsMapLeg (f : α → C) (S : Finset (Discrete α)) (x : S) :
-    G.map (Sigma.ι (fun x : S ↦ f x.1.as) x) ≫ finiteSubcoproductsMapLeg G f S =
-      Sigma.ι (fun a ↦ G.obj (f a)) x.1.as := by
+    G.map (Sigma.ι (fun x : S ↦ f x.val.as) x) ≫ finiteSubcoproductsMapLeg G f S =
+      Sigma.ι (fun a ↦ G.obj (f a)) x.val.as := by
   simp [finiteSubcoproductsMapLeg]
 
 /-- The cocone, with vertex `∐ (G ∘ f)`, over the image under `G` of the diagram of finite
@@ -54,7 +54,7 @@ noncomputable def finiteSubcoproductsMapCocone (f : α → C) :
   ι :=
     { app S := finiteSubcoproductsMapLeg G f S
       naturality S S' h := by
-        rw [← cancel_epi (sigmaComparison G fun x : S ↦ f x.1.as)]
+        rw [← cancel_epi (sigmaComparison G fun x : S ↦ f x.val.as)]
         ext x
         simp [ι_comp_sigmaComparison_assoc, map_ι_finiteSubcoproductsMapLeg] }
 
@@ -65,22 +65,22 @@ lemma isIso_sigmaComparison_of_preservesFiniteCoproducts (f : α → C) :
   let hc := isColimitOfPreserves G (isColimitFiniteSubproductsCocone f)
   let i : G.obj (∐ f) ⟶ ∐ fun a ↦ G.obj (f a) := hc.desc (finiteSubcoproductsMapCocone G f)
   have hfac (S : Finset (Discrete α)) :
-      G.map (Sigma.desc fun s : S ↦ Sigma.ι f s.1.as) ≫ i = finiteSubcoproductsMapLeg G f S :=
+      G.map (Sigma.desc fun s : S ↦ Sigma.ι f s.val.as) ≫ i = finiteSubcoproductsMapLeg G f S :=
     hc.fac (finiteSubcoproductsMapCocone G f) S
   refine ⟨i, ?_, ?_⟩
   · ext a
-    have h : Sigma.ι f a = Sigma.ι (fun x : ({⟨a⟩} : Finset (Discrete α)) ↦ f x.1.as)
+    have h : Sigma.ι f a = Sigma.ι (fun x : ({⟨a⟩} : Finset (Discrete α)) ↦ f x.val.as)
         ⟨⟨a⟩, by simp⟩ ≫
-          Sigma.desc fun s : ({⟨a⟩} : Finset (Discrete α)) ↦ Sigma.ι f s.1.as := by simp
+          Sigma.desc fun s : ({⟨a⟩} : Finset (Discrete α)) ↦ Sigma.ι f s.val.as := by simp
     rw [ι_comp_sigmaComparison_assoc, h, G.map_comp, Category.assoc, hfac,
       map_ι_finiteSubcoproductsMapLeg, Category.comp_id]
   · have hext {Z : D} {a b : G.obj (∐ f) ⟶ Z}
-        (h : ∀ S : Finset (Discrete α), G.map (Sigma.desc fun s : S ↦ Sigma.ι f s.1.as) ≫ a =
-          G.map (Sigma.desc fun s : S ↦ Sigma.ι f s.1.as) ≫ b) : a = b :=
+        (h : ∀ S : Finset (Discrete α), G.map (Sigma.desc fun s : S ↦ Sigma.ι f s.val.as) ≫ a =
+          G.map (Sigma.desc fun s : S ↦ Sigma.ι f s.val.as) ≫ b) : a = b :=
       hc.hom_ext h
     refine hext fun S ↦ ?_
     rw [Category.comp_id, ← Category.assoc, hfac,
-      ← cancel_epi (sigmaComparison G fun x : S ↦ f x.1.as)]
+      ← cancel_epi (sigmaComparison G fun x : S ↦ f x.val.as)]
     ext x
     simp [finiteSubcoproductsMapLeg]
 

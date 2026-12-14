@@ -69,7 +69,7 @@ theorem nonempty_arrowIso_boundedConstructibleBaseChange_rationalToPadicAlgCl
   have hM := M.property.1.1
   obtain ⟨a, ha⟩ := hM
   have : M.obj.IsGE a := ha
-  have : ((g'.left)^*⟦Profinite.continuousMapRingObj E.1⟧.leftDerivedFunctor.obj
+  have : ((g'.left)^*⟦Profinite.continuousMapRingObj E.val⟧.leftDerivedFunctor.obj
       M.obj).IsGE a := isGE_leftDerivedUpperStar_obj _ g'.left M.obj a
   have H : DerivedPullIsoCompCoherence (Profinite.padicSubfieldRingObjToPadicAlgCl.{u} ℓ E) :=
     derivedPullIsoCompCoherence _
@@ -90,7 +90,7 @@ theorem nonempty_arrowIso_boundedConstructibleBaseChange_rationalToPadicAlgCl
   case h₁ => exact_mod_proofs hP f.left M.obj a
   case h₂ =>
     exact_mod_proofs (hP f'.left
-      ((g'.left)^*⟦Profinite.continuousMapRingObj E.1⟧.leftDerivedFunctor.obj M.obj) a)
+      ((g'.left)^*⟦Profinite.continuousMapRingObj E.val⟧.leftDerivedFunctor.obj M.obj) a)
   exact key
 
 end AlgebraicGeometry.ProEtale.CondensedRing

@@ -349,8 +349,8 @@ theorem scalarModelImmersionExtension
     ScalarModelImmersionExtensionAssertions (Profinite.continuousMapRingObj (PadicInt ℓ)) j i ∧
     ScalarModelImmersionExtensionAssertions (Profinite.continuousMapRingObj (Padic ℓ)) j i ∧
     (∀ E : PadicAlgCl.FiniteIntermediateField ℓ,
-      ScalarModelImmersionExtensionAssertions (Profinite.padicIntegersRingObj ℓ E.1) j i ∧
-      ScalarModelImmersionExtensionAssertions (Profinite.continuousMapRingObj E.1) j i) ∧
+      ScalarModelImmersionExtensionAssertions (Profinite.padicIntegersRingObj ℓ E.val) j i ∧
+      ScalarModelImmersionExtensionAssertions (Profinite.continuousMapRingObj E.val) j i) ∧
     ScalarModelImmersionExtensionAssertions (Profinite.padicAlgClRingObj ℓ) j i := by
   exact ⟨fun A _ _ ↦ immersion_assertions _ j i _hComplement,
     immersion_assertions _ j i _hComplement, immersion_assertions _ j i _hComplement,

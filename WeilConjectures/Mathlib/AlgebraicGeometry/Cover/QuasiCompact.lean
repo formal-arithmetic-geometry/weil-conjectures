@@ -55,13 +55,13 @@ lemma QuasiCompactCover.of_comp_factor {S : Scheme.{u}} {κ : Type*} [Finite κ]
         (j k).isCompact_preimage hA.isCompact
       obtain ⟨s, hs, V, hVc, hV⟩ := QuasiCompactCover.isCompactOpenCovered_of_isCompact (E k) hc
       have := hs.to_subtype
-      refine .of_finite (fun i : s ↦ (⟨k, i.1⟩ : Σ k, (E k).I₀)) (fun i ↦ V i.1 i.2)
-        (fun i ↦ hVc i.1 i.2) ?_
+      refine .of_finite (fun i : s ↦ (⟨k, i.val⟩ : Σ k, (E k).I₀)) (fun i ↦ V i.val i.property)
+        (fun i ↦ hVc i.val i.property) ?_
       change _ = (j k).base '' ((j k ⁻¹ᵁ A : (Y k).Opens) : Set (Y k))
       rw [← hV, Set.image_iUnion₂]
       ext x
       simp only [Set.mem_iUnion, Scheme.Hom.comp_base, TopCat.coe_comp, Set.image_comp]
-      exact ⟨fun ⟨i, h⟩ ↦ ⟨i.1, i.2, h⟩, fun ⟨i, hi, h⟩ ↦ ⟨⟨i, hi⟩, h⟩⟩
+      exact ⟨fun ⟨i, h⟩ ↦ ⟨i.val, i.property, h⟩, fun ⟨i, hi, h⟩ ↦ ⟨⟨i, hi⟩, h⟩⟩
   refine IsCompactOpenCovered.of_comp (f := fun i ↦ (D.f i).base) (a := fun p ↦ a p.1 p.2)
     (g := fun p : Σ k, (E k).I₀ ↦ ((E p.1).f p.2 ≫ j p.1).base)
     (fun p ↦ (φ p.1 p.2).base) (fun p ↦ (φ p.1 p.2).base.hom.continuous) (fun p ↦ ?_)

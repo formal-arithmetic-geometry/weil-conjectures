@@ -56,7 +56,7 @@ theorem trace_frobeniusEnd_pow_eq_mul_of_linearEquiv (P : FrobeniusModule.{u, v}
   have hC : E.conj P.frobeniusEnd = C := by
     refine LinearMap.ext fun φ ↦ ?_
     obtain ⟨d, rfl⟩ := E.surjective φ
-    simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_apply_apply]
     exact (hE d).trans rfl
   have hCk : C ^ k = LinearMap.llcomp K A.carrier B.carrier B.carrier (B.frobeniusEnd ^ k) ∘ₗ
@@ -76,7 +76,7 @@ theorem Equiv.trace_frobenius_symm_pow {M : FrobeniusModule.{u, v} K}
       LinearMap.trace K _ (M.frobenius.symm.toLinearMap ^ k) := by
   have h : N.frobenius.symm.toLinearMap = e.toLinearEquiv.conj M.frobenius.symm.toLinearMap := by
     refine LinearMap.ext fun y ↦ ?_
-    simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [LinearEquiv.symm_apply_eq, <- e.map_frobenius, LinearEquiv.apply_symm_apply,
       LinearEquiv.apply_symm_apply]
   rw [h, conj_pow, LinearMap.trace_conj']
@@ -88,7 +88,7 @@ theorem trace_dual_frobenius_symm_pow (M : FrobeniusModule.{u, v} K) (k : ℕ) :
       LinearMap.trace K _ (M.frobeniusEnd ^ k) := by
   have h1 : M.dual.frobenius.symm.toLinearMap = Module.Dual.transpose (R := K) M.frobeniusEnd := by
     refine LinearMap.ext fun (f : Module.Dual K M.carrier) ↦ ?_
-    rw [LinearEquiv.coe_coe, LinearEquiv.symm_apply_eq]
+    rw [LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_eq]
     refine LinearMap.ext fun x ↦ ?_
     rw [dual_frobenius_apply, LinearMap.comp_apply]
     exact congrArg f (M.frobenius.apply_symm_apply x).symm

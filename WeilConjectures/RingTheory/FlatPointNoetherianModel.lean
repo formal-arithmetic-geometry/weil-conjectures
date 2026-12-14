@@ -135,7 +135,7 @@ theorem exists_noetherian_model_flat_at_prime
       change _ * algebraMap R S r = algebraMap R S r * _
       exact mul_comm _ _
     let e : R ⊗[A.obj i] B.obj i ≃ₐ[R] S :=
-      { ec with commutes' := fun r ↦ by simpa using hec r 1 }
+      .ofCommutes ec fun r ↦ by simpa using hec r 1
     constructor
     apply IsBaseChange.of_equiv e.toLinearEquiv
     intro b

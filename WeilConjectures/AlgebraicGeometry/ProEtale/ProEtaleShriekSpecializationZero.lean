@@ -150,7 +150,7 @@ private theorem exists_specialization_cover_refinement
       refine ⟨fun {H} hH ↦ ?_⟩
       have (j : Fin n) : IsAffine (W j).left := hB j
       exact IsCompactOpenCovered.of_finite_of_isSpectralMap
-        (fun j ↦ (f j).left.isSpectralMap) (fun v _ ↦ hsurj v) H.2 hH.isCompact
+        (fun j ↦ (f j).left.isSpectralMap) (fun v _ ↦ hsurj v) H.is_open' hH.isCompact
     · apply (Scheme.ofArrows_mem_precoverage_iff _).mpr
       refine ⟨hsurj, fun j ↦ ?_⟩
       have := hb j

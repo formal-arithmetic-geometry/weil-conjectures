@@ -100,6 +100,39 @@ private theorem conjugate_square
   change F.map dP ≫ F.map (H.map e'.hom) ≫ α.hom.app Q' ≫ actual'.hom = _
   rw [← F.map_comp_assoc, ← he, F.map_comp, Category.assoc, ha]
 
+/-- Constant complexes with bounded homology have bounded homology sheaves. -/
+private theorem constant_homology_bounded (X : Scheme.{u}) (R : Type (u + 1)) [CommRing R]
+    (L : DerivedCategory (ModuleCat.{u + 1} R))
+    (h : ∃ a b : ℤ, ∀ q : ℤ, (q < a ∨ b < q) →
+      IsZero ((DerivedCategory.homologyFunctor _ q).obj L)) :
+    ∃ a b : ℤ, ∀ q : ℤ, q < a ∨ b < q →
+      IsZero ((DerivedCategory.homologyFunctor _ q).obj
+        ((normalizationConstant X.smallEtaleTopology).obj L)) := by
+  obtain ⟨a, b, hab⟩ := h
+  exact ⟨a, b, fun q hq ↦
+    Functor.isZero_homologyFunctor_mapDerivedCategory_obj
+      (constantSheaf X.smallEtaleTopology (ModuleCat.{u + 1} R)) (hab q hq)⟩
+
+/-- Homology sheaves of a constant complex with finite homology are finite locally constant. -/
+private theorem constant_homology_lisse (X : Scheme.{u}) (R : Type (u + 1)) [CommRing R]
+    (L : DerivedCategory (ModuleCat.{u + 1} R)) (q : ℤ)
+    (hfin : Module.Finite R ((DerivedCategory.homologyFunctor (ModuleCat.{u + 1} R) q).obj L)) :
+    IsFiniteLocallyConstantSheaf ((DerivedCategory.homologyFunctor _ q).obj
+      ((normalizationConstant X.smallEtaleTopology).obj L)) := by
+  have : IsFiniteLocallyConstantSheaf
+      ((constantSheaf X.smallEtaleTopology (ModuleCat.{u + 1} R)).obj
+        ((DerivedCategory.homologyFunctor _ q).obj L)) :=
+    AlgebraicGeometry.Etale.isFiniteLocallyConstantSheaf_constantSheaf (X := X) _
+  have ec :
+      (constantSheaf X.smallEtaleTopology (ModuleCat.{u + 1} R)).obj
+          ((DerivedCategory.homologyFunctor _ q).obj L) ≅
+        (DerivedCategory.homologyFunctor _ q).obj
+          ((normalizationConstant X.smallEtaleTopology).obj L) := by
+    simpa only [Functor.comp_obj, normalizationConstant] using
+      (((constantSheaf X.smallEtaleTopology
+        (ModuleCat.{u + 1} R)).mapDerivedCategoryHomologyFunctorIso q).app L)
+  exact IsFiniteLocallyConstantSheaf.of_iso ec
+
 /-- The finite Isom sheaves, their reduction and evaluation on contractible objects.
 This constructs neither a covering nor a compatible family of markings. -/
 theorem lisse_tower_isomorphism_sections
@@ -200,30 +233,11 @@ theorem lisse_tower_isomorphism_sections
       (quotient_map_bijective d.ideal d.finitelyGenerated n).2
   let C (n : ℕ) := (normalizationConstant U.left.smallEtaleTopology).obj (K n)
   have hCbounded (n : ℕ) : ∃ a b : ℤ, ∀ q : ℤ, q < a ∨ b < q →
-      IsZero ((DerivedCategory.homologyFunctor _ q).obj (C n)) := by
-    obtain ⟨a, b, hab⟩ := hbounded n
-    exact ⟨a, b, fun q hq ↦
-      Functor.isZero_homologyFunctor_mapDerivedCategory_obj
-        (constantSheaf U.left.smallEtaleTopology
-          (ModuleCat.{u + 1} (lisseTowerEtaleRing d n))) (hab q hq)⟩
+      IsZero ((DerivedCategory.homologyFunctor _ q).obj (C n)) :=
+    constant_homology_bounded U.left (lisseTowerEtaleRing d n) (K n) (hbounded n)
   have hClisse (n : ℕ) (q : ℤ) : IsFiniteLocallyConstantSheaf
-      ((DerivedCategory.homologyFunctor _ q).obj (C n)) := by
-    have := hfinite n q
-    have : IsFiniteLocallyConstantSheaf
-        ((constantSheaf U.left.smallEtaleTopology
-          (ModuleCat.{u + 1} (lisseTowerEtaleRing d n))).obj
-            ((DerivedCategory.homologyFunctor _ q).obj (K n))) :=
-      AlgebraicGeometry.Etale.isFiniteLocallyConstantSheaf_constantSheaf (X := U.left) _
-    have ec :
-        (constantSheaf U.left.smallEtaleTopology
-          (ModuleCat.{u + 1} (lisseTowerEtaleRing d n))).obj
-            ((DerivedCategory.homologyFunctor _ q).obj (K n)) ≅
-        (DerivedCategory.homologyFunctor _ q).obj (C n) := by
-      simpa only [Functor.comp_obj, C, normalizationConstant] using
-        (((constantSheaf U.left.smallEtaleTopology
-          (ModuleCat.{u + 1} (lisseTowerEtaleRing d n))).mapDerivedCategoryHomologyFunctorIso
-            q).app (K n))
-    exact IsFiniteLocallyConstantSheaf.of_iso ec
+      ((DerivedCategory.homologyFunctor _ q).obj (C n)) :=
+    constant_homology_lisse U.left (lisseTowerEtaleRing d n) (K n) q (hfinite n q)
   have hη (n : ℕ) : Nonempty (StructuredArrow.IsUniversal (StructuredArrow.mk (t n))) :=
     universal_of_bijective (normalizationModuleRestrict (lisseTowerEtaleQuotient d n))
       (t n) (huniversal n)

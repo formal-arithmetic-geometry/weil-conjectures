@@ -31,29 +31,29 @@ theorem completedAffine_complement_base_change
     {X Y : Scheme.{u}} (J K : Y.IdealSheafData) (f : X ⟶ Y)
     (hV : IsIso (pullback.snd f (Scheme.Opens.ι K.support.compl)))
     (U : Y.affineOpens) :
-    let B := Γ(Y, U.1)
+    let B := Γ(Y, U.val)
     let R := AdicCompletion (J.ideal U) B
     let L := (K.ideal U).map (algebraMap B R)
     let Q := Scheme.IdealSheafData.ofIdealTop
       (L.map (Scheme.ΓSpecIso (CommRingCat.of R)).inv.hom)
     let g : Spec (CommRingCat.of R) ⟶ Y :=
-      Spec.map (CommRingCat.ofHom (algebraMap B R)) ≫ U.2.isoSpec.inv ≫ U.1.ι
+      Spec.map (CommRingCat.ofHom (algebraMap B R)) ≫ U.property.isoSpec.inv ≫ U.val.ι
     IsIso (pullback.snd (pullback.snd f g) (Scheme.Opens.ι Q.support.compl)) := by
-  let B := Γ(Y, U.1)
+  let B := Γ(Y, U.val)
   let R := AdicCompletion (J.ideal U) B
   let L := (K.ideal U).map (algebraMap B R)
   let S := Spec (CommRingCat.of R)
   let Q := Scheme.IdealSheafData.ofIdealTop
     (L.map (Scheme.ΓSpecIso (CommRingCat.of R)).inv.hom)
   let g : S ⟶ Y := Spec.map (CommRingCat.ofHom (algebraMap B R)) ≫
-    U.2.isoSpec.inv ≫ U.1.ι
-  have hk : U.2.fromSpec ⁻¹' (K.support : Set Y) =
+    U.property.isoSpec.inv ≫ U.val.ι
+  have hk : U.property.fromSpec ⁻¹' (K.support : Set Y) =
       PrimeSpectrum.zeroLocus (K.ideal U : Set B) := by
-    rw [← U.2.fromSpec_preimage_zeroLocus]
+    rw [← U.property.fromSpec_preimage_zeroLocus]
     ext x
     apply K.mem_support_iff_of_mem
-    exact (congrArg (fun s : Set Y ↦ U.2.fromSpec x ∈ s)
-      U.2.range_fromSpec).mp (Set.mem_range_self x)
+    exact (congrArg (fun s : Set Y ↦ U.property.fromSpec x ∈ s)
+      U.property.range_fromSpec).mp (Set.mem_range_self x)
   have hq : (Q.support : Set S) = PrimeSpectrum.zeroLocus (L : Set R) := by
     dsimp [Q]
     rw [Scheme.IdealSheafData.coe_support_ofIdealTop]
@@ -65,7 +65,7 @@ theorem completedAffine_complement_base_change
     congr 1
     rw [hq]
     change _ = (Spec.map (CommRingCat.ofHom (algebraMap B R))) ⁻¹'
-      (U.2.fromSpec ⁻¹' (K.support : Set Y))
+      (U.property.fromSpec ⁻¹' (K.support : Set Y))
     rw [hk]
     change _ = (PrimeSpectrum.comap (algebraMap B R)) ⁻¹'
       PrimeSpectrum.zeroLocus (K.ideal U : Set B)

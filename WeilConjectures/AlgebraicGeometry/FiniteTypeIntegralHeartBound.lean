@@ -161,7 +161,7 @@ private theorem residue_discrete (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
     rw [hi]
     exact h.2.1 x
   rw [hs]
-  exact isOpen_lt (continuous_norm.comp continuous_subtype_val) continuous_const
+  exact isOpen_lt (continuous_norm.comp continuous_subtypeVal) continuous_const
 
 -- Bhatt--Scholze 6.5.9 and 6.8.11: completeness and residue detect the integral image.
 private theorem integral_image

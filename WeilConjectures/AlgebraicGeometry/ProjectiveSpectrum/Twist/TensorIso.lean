@@ -35,7 +35,7 @@ variable {𝒜 : ℕ → σ} [GradedRing 𝒜]
 /-- If every point of `Proj 𝒜` lies in some `D₊(f)` with `f` homogeneous of degree `1`, these
 basic opens cover `Proj 𝒜`. -/
 lemma iSup_basicOpen_degOne_eq_top (h : ∀ x : Proj 𝒜, ∃ f ∈ 𝒜 1, x ∈ Proj.basicOpen 𝒜 f) :
-    ⨆ i : {f : A // f ∈ 𝒜 1}, Proj.basicOpen 𝒜 i.1 = ⊤ :=
+    ⨆ i : {f : A // f ∈ 𝒜 1}, Proj.basicOpen 𝒜 i.val = ⊤ :=
   eq_top_iff.mpr fun x _ ↦ by
     obtain ⟨f, hf, hx⟩ := h x
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨f, hf⟩, hx⟩
@@ -44,13 +44,13 @@ lemma iSup_basicOpen_degOne_eq_top (h : ∀ x : Proj 𝒜, ∃ f ∈ 𝒜 1, x �
 `α • fᵃ⁺ᵇ = β • gᵃ⁺ᵇ` on an open `W ⊆ D₊(f) ∩ D₊(g)`, then `α • fᵃ ⊗ fᵇ = β • gᵃ ⊗ gᵇ` on `W`,
 for `f`, `g` homogeneous of degree `1`. -/
 lemma twistTensor_transition (a b : ℤ) (i j : {f : A // f ∈ 𝒜 1}) (W : (Proj 𝒜).Opens)
-    (hi : W ≤ Proj.basicOpen 𝒜 i.1) (hj : W ≤ Proj.basicOpen 𝒜 j.1) (α β : Γ(Proj 𝒜, W))
-    (hαβ : α • (twist 𝒜 (a + b)).presheaf.map (homOfLE hi).op (twistPowSection (a + b) i.2) =
-      β • (twist 𝒜 (a + b)).presheaf.map (homOfLE hj).op (twistPowSection (a + b) j.2)) :
+    (hi : W ≤ Proj.basicOpen 𝒜 i.val) (hj : W ≤ Proj.basicOpen 𝒜 j.val) (α β : Γ(Proj 𝒜, W))
+    (hαβ : α • (twist 𝒜 (a + b)).presheaf.map (homOfLE hi).op (twistPowSection (a + b) i.property) =
+      β • (twist 𝒜 (a + b)).presheaf.map (homOfLE hj).op (twistPowSection (a + b) j.property)) :
     α • (twist 𝒜 a ⊗ twist 𝒜 b).presheaf.map (homOfLE hi).op
-        (tmulSection (twistPowSection a i.2) (twistPowSection b i.2)) =
+        (tmulSection (twistPowSection a i.property) (twistPowSection b i.property)) =
       β • (twist 𝒜 a ⊗ twist 𝒜 b).presheaf.map (homOfLE hj).op
-        (tmulSection (twistPowSection a j.2) (twistPowSection b j.2)) := by
+        (tmulSection (twistPowSection a j.property) (twistPowSection b j.property)) := by
   obtain ⟨f, hf⟩ := i
   obtain ⟨g, hg⟩ := j
   obtain ⟨c, hc⟩ := ((isFreeGenerator_twistPowSection a hg).map hj).exists_smul_eq
@@ -76,9 +76,9 @@ on overlaps because the transition functions of both sides are the same
 noncomputable def twistTensorIso (h : ∀ x : Proj 𝒜, ∃ f ∈ 𝒜 1, x ∈ Proj.basicOpen 𝒜 f)
     (a b : ℤ) : twist 𝒜 a ⊗ twist 𝒜 b ≅ twist 𝒜 (a + b) :=
   (isoOfIsFreeGenerator (iSup_basicOpen_degOne_eq_top h)
-    (fun i ↦ isFreeGenerator_twistPowSection (a + b) i.2)
-    (fun i ↦ (isFreeGenerator_twistPowSection a i.2).tmulSection
-      (isFreeGenerator_twistPowSection b i.2))
+    (fun i ↦ isFreeGenerator_twistPowSection (a + b) i.property)
+    (fun i ↦ (isFreeGenerator_twistPowSection a i.property).tmulSection
+      (isFreeGenerator_twistPowSection b i.property))
     (twistTensor_transition a b)).symm
 
 /-- **Local basis property of `twistTensorIso`**: on `D₊(f)`, for `f` homogeneous of degree
@@ -90,9 +90,9 @@ lemma twistTensorIso_hom_app_tmulSection
         (tmulSection (twistPowSection a hf) (twistPowSection b hf)) =
       twistPowSection (a + b) hf :=
   isoOfIsFreeGenerator_inv_app (iSup_basicOpen_degOne_eq_top h)
-    (fun i ↦ isFreeGenerator_twistPowSection (a + b) i.2)
-    (fun i ↦ (isFreeGenerator_twistPowSection a i.2).tmulSection
-      (isFreeGenerator_twistPowSection b i.2))
+    (fun i ↦ isFreeGenerator_twistPowSection (a + b) i.property)
+    (fun i ↦ (isFreeGenerator_twistPowSection a i.property).tmulSection
+      (isFreeGenerator_twistPowSection b i.property))
     (twistTensor_transition a b) ⟨f, hf⟩
 
 /-- **Local description of `twistTensorIso`**: on an open `W ⊆ D₊(f)`, for `f` homogeneous of
@@ -104,9 +104,9 @@ lemma twistTensorIso_hom_app_smul
         (tmulSection (twistPowSection a hf) (twistPowSection b hf))) =
       r • (twist 𝒜 (a + b)).presheaf.map (homOfLE hW).op (twistPowSection (a + b) hf) := by
   rw [← isoOfIsFreeGenerator_hom_app_smul (iSup_basicOpen_degOne_eq_top h)
-    (fun i ↦ isFreeGenerator_twistPowSection (a + b) i.2)
-    (fun i ↦ (isFreeGenerator_twistPowSection a i.2).tmulSection
-      (isFreeGenerator_twistPowSection b i.2))
+    (fun i ↦ isFreeGenerator_twistPowSection (a + b) i.property)
+    (fun i ↦ (isFreeGenerator_twistPowSection a i.property).tmulSection
+      (isFreeGenerator_twistPowSection b i.property))
     (twistTensor_transition a b) ⟨f, hf⟩ hW r]
   exact inv_app_hom_app_apply_of_iso _ _
 

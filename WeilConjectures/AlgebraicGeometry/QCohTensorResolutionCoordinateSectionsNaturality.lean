@@ -32,9 +32,9 @@ local instance (X : Scheme.{u}) (L : X.Modules) :
 (Stacks, Tags 08DX, 08DV, 06YT, 01I9). -/
 theorem tensorResolutionCoordinateSections_naturality
     (Y : Scheme.{u}) (M N : Y.Modules) [M.IsQuasicoherent] [N.IsQuasicoherent]
-    (MA NA : ∀ U : Y.affineOpens, ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (sM : ∀ U : Y.affineOpens, MA U ≃ₗ[Γ(Y, U.1)] M.val.obj (op U.1))
-    (sN : ∀ U : Y.affineOpens, NA U ≃ₗ[Γ(Y, U.1)] N.val.obj (op U.1))
+    (MA NA : ∀ U : Y.affineOpens, ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (sM : ∀ U : Y.affineOpens, MA U ≃ₗ[Γ(Y, U.val)] M.val.obj (op U.val))
+    (sN : ∀ U : Y.affineOpens, NA U ≃ₗ[Γ(Y, U.val)] N.val.obj (op U.val))
     (P : ∀ U, ProjectiveResolution (MA U))
     (K F : CochainComplex Y.Modules ℤ)
     (q : K ⟶ (CochainComplex.singleFunctor Y.Modules 0).obj M)
@@ -42,7 +42,7 @@ theorem tensorResolutionCoordinateSections_naturality
     (hK : CochainComplex.IsKFlatTensor (R := Y.sheaf) K)
     (hF : CochainComplex.IsKFlatTensor (R := Y.sheaf) F)
     (hq : QuasiIso q) (hs : QuasiIso s) (n : ℕ)
-    (V U : Y.affineOpens) (h : V.1 ≤ U.1)
+    (V U : Y.affineOpens) (h : V.val ≤ U.val)
     (b : NA U →ₛₗ[(Y.presheaf.map (homOfLE h).op).hom] NA V)
     (a : (P U).complex ⟶ ((ModuleCat.restrictScalars
       (Y.presheaf.map (homOfLE h).op).hom).mapHomologicalComplex (.down ℕ)).obj
@@ -57,8 +57,8 @@ theorem tensorResolutionCoordinateSections_naturality
     (hb : ∀ y : NA U,
       sN V (b y) = N.val.map (homOfLE h).op (sN U y))
     (hk : ∀ (j : ℕ) (x : (P U).complex.X j) (y : NA U),
-      k.f j (x ⊗ₜ[Γ(Y, U.1)] y) =
-        (show (P V).complex.X j from a.f j x) ⊗ₜ[Γ(Y, V.1)] (b y)) :
+      k.f j (x ⊗ₜ[Γ(Y, U.val)] y) =
+        (show (P V).complex.X j from a.f j x) ⊗ₜ[Γ(Y, V.val)] (b y)) :
     letI := SheafOfModules.monoidalCategory Y.sheaf
     let Q := (CochainComplex.mapBifunctor K
       ((CochainComplex.singleFunctor Y.Modules 0).obj N)
@@ -90,11 +90,11 @@ theorem tensorResolutionCoordinateSections_naturality
   let fB := tensorResolutionChartHomologyIso N V (MA V) (NA V) (sN V) (P V) n
   let gA := tensorResolutionChartComparisonIso Y M N U (MA U) (sM U) (P U)
     K F q s hK hF hq hs (-(n : ℤ)) ≪≫
-      (tensorResolutionNormalizedRestrictHomologyIso U.2.fromSpec K
+      (tensorResolutionNormalizedRestrictHomologyIso U.property.fromSpec K
         ((CochainComplex.singleFunctor Y.Modules 0).obj N) (-(n : ℤ))).symm
   let gB := tensorResolutionChartComparisonIso Y M N V (MA V) (sM V) (P V)
     K F q s hK hF hq hs (-(n : ℤ)) ≪≫
-      (tensorResolutionNormalizedRestrictHomologyIso V.2.fromSpec K
+      (tensorResolutionNormalizedRestrictHomologyIso V.property.fromSpec K
         ((CochainComplex.singleFunctor Y.Modules 0).obj N) (-(n : ℤ))).symm
   have hf := tensorResolutionChartHomologyIso_naturality Y N MA NA sN P n V U h
     b a k hb hk

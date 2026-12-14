@@ -109,7 +109,7 @@ theorem exists_etale_isCoprime_tensor_of_isCoprime_quotient
           rw [Algebra.TensorProduct.comm_tmul] }
     have : Algebra.IsIntegral C S := Algebra.IsIntegral.of_surjective comm
       (Algebra.TensorProduct.comm A C B).surjective
-    exact this.1
+    exact this.isIntegral
   change IsCoprime (q x) (q z) at h
   obtain ⟨ub, vb, huv⟩ := h
   obtain ⟨u, hu⟩ := Ideal.Quotient.mk_surjective ub

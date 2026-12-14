@@ -194,7 +194,7 @@ private theorem finite_covers {S : Scheme.{u}} {U : S.AffineProEt}
   have : ∀ i, QuasiCompact (D.f i) := fun i ↦ inferInstance
   have hD : QuasiCompactCover D :=
     ⟨fun {W} hW ↦ IsCompactOpenCovered.of_finite_of_isSpectralMap
-      (fun i ↦ (D.f i).isSpectralMap) (fun x _ ↦ hsurj x) W.2 hW.isCompact⟩
+      (fun i ↦ (D.f i).isSpectralMap) (fun x _ ↦ hsurj x) W.is_open' hW.isCompact⟩
   change (Presieve.ofArrows Z f).map
     (toProEt S ⋙ ProEt.forget S ⋙ Over.forget S) ∈ Scheme.proetalePrecoverage U.left
   rw [Presieve.map_ofArrows]
@@ -252,7 +252,7 @@ private theorem subfamily_covers {S : Scheme.{u}} {U : S.AffineProEt}
   have : ∀ i, QuasiCompact (E.f i) := fun i ↦ inferInstance
   have : QuasiCompactCover E :=
     ⟨fun {W} hW ↦ IsCompactOpenCovered.of_finite_of_isSpectralMap
-      (fun i ↦ (E.f i).isSpectralMap) (fun x _ ↦ hf x) W.2 hW.isCompact⟩
+      (fun i ↦ (E.f i).isSpectralMap) (fun x _ ↦ hf x) W.is_open' hW.isCompact⟩
   have hD : QuasiCompactCover D := QuasiCompactCover.of_hom (𝒱 := E)
     { s₀ := a, h₀ := fun i ↦ 𝟙 _, w₀ := fun i ↦ Category.id_comp _ }
   change (Presieve.ofArrows Z f).map

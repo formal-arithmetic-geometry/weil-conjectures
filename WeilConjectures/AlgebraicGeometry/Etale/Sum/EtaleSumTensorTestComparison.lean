@@ -153,6 +153,11 @@ theorem etaleSumTensorTestRealization_isEquivalence (T : Scheme.{u})
 def etaleSumTensorTestRealizationComplex (T : Scheme.{u}) (A : Type (u + 1))
     [CommRing A] :=
   letI := etaleConstantModuleFunctor_isEquivalence T A
+  haveI : (etaleConstantModuleFunctor T A).PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isLeftAdjoint _
+  haveI : (SheafOfModules.pushforward.{u + 1} (F := 𝟭 T.Etale)
+      (constantModuleHomRingIso T.smallEtaleTopology A).inv).PreservesZeroMorphisms :=
+    ⟨fun _ _ ↦ rfl⟩
   (etaleConstantModuleFunctor T A ⋙
     SheafOfModules.pushforward.{u + 1} (F := 𝟭 T.Etale)
       (constantModuleHomRingIso T.smallEtaleTopology A).inv).mapHomologicalComplex

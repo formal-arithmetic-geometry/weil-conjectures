@@ -125,7 +125,7 @@ theorem exists_isPerfPair_cohomology_adicConstant_of_unitPairing
   obtain ⟨x, rfl⟩ := Θi.surjective x
   obtain ⟨y, rfl⟩ := Θj.surjective y
   rw [← hΘi, ← hΘj]
-  simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+  simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
   exact hP₀F x y
 
 end WeilSheaf

@@ -118,7 +118,7 @@ private theorem tailOpenDiagram_geometry
     exact (D.map (homOfLE j.unop.property).op).isCompact_preimage hU
   · intro j
     exact (isQuasiSeparated_iff_quasiSeparatedSpace _
-      (tailStageOpen D (e.hom ≫ O.ι) W j.unop).2).mp
+      (tailStageOpen D (e.hom ≫ O.ι) W j.unop).is_open').mp
         (.of_quasiSeparatedSpace _)
   · change Nonempty ((tailStageOpen D (e.hom ≫ O.ι) W ⟨i₀, le_rfl⟩).toScheme ≅ _)
     have heq : tailStageOpen D (e.hom ≫ O.ι) W ⟨i₀, le_rfl⟩ =

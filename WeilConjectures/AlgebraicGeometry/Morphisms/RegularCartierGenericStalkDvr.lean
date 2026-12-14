@@ -50,12 +50,12 @@ theorem regular_cartier_generic_stalk_dvr
     (j.stalkMap_surjective η)
   obtain ⟨U, hηU, hU⟩ :=
     (isEffectiveCartierCenter_iff_isInvertible_ker.mp hj) (j η)
-  let := X.presheaf.algebra_section_stalk (⟨j η, hηU⟩ : U.1)
-  let := U.2.isLocalization_stalk ⟨j η, hηU⟩
-  have hflat : (X.presheaf.germ U.1 (j η) hηU).hom.Flat := by
-    change Module.Flat Γ(X, U.1) (X.presheaf.stalk (j η))
+  let := X.presheaf.algebra_section_stalk (⟨j η, hηU⟩ : U.val)
+  let := U.property.isLocalization_stalk ⟨j η, hηU⟩
+  have hflat : (X.presheaf.germ U.val (j η) hηU).hom.Flat := by
+    change Module.Flat Γ(X, U.val) (X.presheaf.stalk (j η))
     exact IsLocalization.flat (X.presheaf.stalk (j η))
-      (U.2.primeIdealOf ⟨j η, hηU⟩).asIdeal.primeCompl
+      (U.property.primeIdealOf ⟨j η, hηU⟩).asIdeal.primeCompl
   have hprincipal := hU.map_of_flat hflat
   rw [← j.ker_stalkMap U η hηU, hker] at hprincipal
   obtain ⟨t, ht, hspan⟩ := hprincipal

@@ -191,16 +191,16 @@ def descentSections (V : S.Opens) :
 variable {D} in
 @[ext]
 lemma descentSections.ext {V : S.Opens} {s t : descentSections D V}
-    (h : ∀ a, s.1 a = t.1 a) : s = t :=
+    (h : ∀ a, s.val a = t.val a) : s = t :=
   Subtype.ext (funext h)
 
 noncomputable instance (V : S.Opens) : SMul Γ(S, V) (descentSections D V) where
-  smul r s := ⟨fun a ↦ (f a).app V r • s.1 a, fun a b ↦ (s.2 a b).smul r⟩
+  smul r s := ⟨fun a ↦ (f a).app V r • s.val a, fun a b ↦ (s.property a b).smul r⟩
 
 variable {D} in
 @[simp]
 lemma descentSections.smul_apply {V : S.Opens} (r : Γ(S, V)) (s : descentSections D V) (a : J) :
-    (r • s).1 a = (f a).app V r • s.1 a :=
+    (r • s).val a = (f a).app V r • s.val a :=
   rfl
 
 noncomputable instance (V : S.Opens) : Module Γ(S, V) (descentSections D V) where
@@ -216,8 +216,8 @@ noncomputable def descentPresheaf : S.Opensᵒᵖ ⥤ Ab.{u} where
   obj V := AddCommGrpCat.of (descentSections D V.unop)
   map {V V'} i := AddCommGrpCat.ofHom
     { toFun s := ⟨fun a ↦ (descentObj D a).presheaf.map
-          (homOfLE ((f a).preimage_mono i.unop.le)).op (s.1 a),
-        fun a b ↦ (s.2 a b).map i.unop⟩
+          (homOfLE ((f a).preimage_mono i.unop.le)).op (s.val a),
+        fun a b ↦ (s.property a b).map i.unop⟩
       map_zero' := by
         ext
         simp
@@ -247,8 +247,8 @@ lemma isSheaf_descentPresheaf : TopCat.Presheaf.IsSheaf (descentPresheaf D) := b
   rw [TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing]
   intro ι U sf hsf
   have hc (a : J) : TopCat.Presheaf.IsCompatible (descentObj D a).presheaf
-      (fun i ↦ f a ⁻¹ᵁ U i) (fun i ↦ (sf i).1 a) :=
-    fun i j ↦ congr_arg (fun s : descentSections D (U i ⊓ U j) ↦ s.1 a) (hsf i j)
+      (fun i ↦ f a ⁻¹ᵁ U i) (fun i ↦ (sf i).val a) :=
+    fun i j ↦ congr_arg (fun s : descentSections D (U i ⊓ U j) ↦ s.val a) (hsf i j)
   choose t ht htu using fun a ↦ TopCat.Sheaf.existsUnique_gluing'
     ⟨(descentObj D a).presheaf, (descentObj D a).isSheaf⟩ (fun i ↦ f a ⁻¹ᵁ U i)
     (f a ⁻¹ᵁ iSup U) (fun i ↦ homOfLE ((f a).preimage_mono (le_iSup U i)))
@@ -266,17 +266,17 @@ lemma isSheaf_descentPresheaf : TopCat.Presheaf.IsSheaf (descentPresheaf D) := b
       have hB : O ⊓ y₁ ⁻¹ᵁ f a ⁻¹ᵁ U i ≤ y₂ ⁻¹ᵁ f b ⁻¹ᵁ U i :=
         inf_le_right.trans (preimage_preimage_eq_of_comp_eq h (U i)).le
       have ea : pullbackRestrict y₁ _ (inf_le_left.trans h₁) (t a) =
-          pullbackRestrict y₁ _ hA ((sf i).1 a) := by
+          pullbackRestrict y₁ _ hA ((sf i).val a) := by
         rw [← ht a i, pullbackRestrict_presheaf_map]
       have eb : pullbackRestrict y₂ _ (inf_le_left.trans h₂) (t b) =
-          pullbackRestrict y₂ _ hB ((sf i).1 b) := by
+          pullbackRestrict y₂ _ hB ((sf i).val b) := by
         rw [← ht b i, pullbackRestrict_presheaf_map]
       refine (Hom.app_presheaf_map (descentHom D (y₁ ≫ f a) y₁ y₂ rfl h.symm) _ _).symm.trans ?_
       rw [presheaf_map_pullbackRestrict, presheaf_map_pullbackRestrict, ea, eb]
-      exact (sf i).2 a b y₁ y₂ h _ hA hB
+      exact (sf i).property a b y₁ y₂ h _ hA hB
   refine ⟨⟨t, hmem⟩, fun i ↦ descentSections.ext fun a ↦ ht a i,
     fun s hs ↦ descentSections.ext fun a ↦ htu a _ fun i ↦ ?_⟩
-  exact congr_arg (fun s : descentSections D (U i) ↦ s.1 a) (hs i)
+  exact congr_arg (fun s : descentSections D (U i) ↦ s.val a) (hs i)
 
 /-- The `𝒪_S`-module of compatible families of sections of a descent datum `D`. -/
 noncomputable def descentGlue (D : modulesPseudofunctor.DescentData f) : S.Modules where
@@ -294,7 +294,7 @@ variable {D}
 
 lemma glueVal_compat {V : S.Opens} (s : Γ(descentGlue D, V)) (a b : J) :
     DescentCompat D V (glueVal D a s) (glueVal D b s) :=
-  s.2 a b
+  s.property a b
 
 lemma glueVal_ext {V : S.Opens} {s t : Γ(descentGlue D, V)}
     (h : ∀ a, glueVal D a s = glueVal D a t) : s = t :=

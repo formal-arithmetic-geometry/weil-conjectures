@@ -152,7 +152,7 @@ theorem isWeaklyBounded_range_pow_apply_of_norm_le_one [IsAlgClosed k] [IsUltram
     Nat.lt_succ_of_le (natDegree_modByMonic_le _ (LinearMap.charpoly_monic F))
   have hcoeff (i : ℕ) : ‖(X ^ n %ₘ F.charpoly).coeff i‖ ≤ 1 := by
     rw [← hq, ← map_X S.subtype, ← Polynomial.map_pow, ← map_modByMonic _ hqm, coeff_map]
-    exact (X ^ n %ₘ q).coeff i |>.2
+    exact (X ^ n %ₘ q).coeff i |>.property
   have key : aeval F (X ^ n %ₘ F.charpoly) = F ^ n := by
     simpa [LinearMap.aeval_self_charpoly] using
       congrArg (aeval F) (modByMonic_add_div (X ^ n) F.charpoly)

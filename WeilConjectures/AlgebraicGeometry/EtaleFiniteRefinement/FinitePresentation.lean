@@ -63,8 +63,8 @@ theorem Scheme.Hom.FactorsLocallyThrough.exists_locallyOfFinitePresentation
     rw [Category.assoc, hφ, IsOpenImmersion.lift_fac_assoc]
   choose A hAc hzA ψ hψ using hcov
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun z ↦ (A z : Set T₀))
-    (fun z ↦ (A z).2) (fun z _ ↦ Set.mem_iUnion.mpr ⟨z, hzA z⟩)
-  let pt (a : Fin s.card) : T₀ := (s.equivFin.symm a).1
+    (fun z ↦ (A z).is_open') (fun z _ ↦ Set.mem_iUnion.mpr ⟨z, hzA z⟩)
+  let pt (a : Fin s.card) : T₀ := (s.equivFin.symm a).val
   have hApt : ⨆ a, A (pt a) = ⊤ := by
     refine top_le_iff.mp fun z _ ↦ ?_
     obtain ⟨w, hw, hzw⟩ : ∃ w ∈ s, z ∈ A w := by simpa using hs (Set.mem_univ z)
@@ -100,7 +100,7 @@ theorem Scheme.Hom.FactorsLocallyThrough.exists_locallyOfFinitePresentation
   have hV₁ (a : Fin s.card) : c.π.app i₁ ⁻¹ᵁ V₁ a = A (pt a) := by
     rw [← hV₀ a, ← Scheme.Hom.comp_preimage, c.w]
   have hV₁c (a : Fin s.card) : IsCompact (V₁ a : Set (F.D.obj i₁)) :=
-    QuasiCompact.isCompact_preimage (f := F.D.map f₁ ≫ F.D.map (f a)) _ (V a).2 (hVc a)
+    QuasiCompact.isCompact_preimage (f := F.D.map f₁ ≫ F.D.map (f a)) _ (V a).is_open' (hVc a)
   have hV₁top : ⨆ a, V₁ a = ⊤ := by
     simp only [V₁, ← Scheme.Hom.preimage_iSup, hf₁]
   -- the factorizations descend to a further stage
@@ -108,7 +108,7 @@ theorem Scheme.Hom.FactorsLocallyThrough.exists_locallyOfFinitePresentation
       g ≫ u = (opensDiagramι F.D i₁ (V₁ a)).app k ≫ F.p k.left := by
     have (j : Over i₁) : CompactSpace ((opensDiagram F.D i₁ (V₁ a)).obj j) :=
       isCompact_iff_compactSpace.mp
-        (QuasiCompact.isCompact_preimage (f := F.D.map j.hom) _ (V₁ a).2 (hV₁c a))
+        (QuasiCompact.isCompact_preimage (f := F.D.map j.hom) _ (V₁ a).is_open' (hV₁c a))
     have (j : Over i₁) : QuasiSeparatedSpace ((opensDiagram F.D i₁ (V₁ a)).obj j) :=
       quasiSeparatedSpace_of_quasiSeparated (Scheme.Opens.ι _)
     obtain ⟨k, g, -, hg⟩ := Scheme.exists_π_app_comp_eq_of_locallyOfFinitePresentation

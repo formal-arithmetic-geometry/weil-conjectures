@@ -139,7 +139,8 @@ noncomputable def shiftToComplexConstantTwistObjIso (G : WeilSheaf k₀ l X)
   let T := (ProEtaleWeilSheaf.constantTwist k₀ l X b).mapDerivedCategory
   (P.ι.commShiftIso n).app _ ≪≫
     (shiftFunctor _ n).mapIso
-      ((_root_.DerivedCategory.singleFunctor _ 0).mapIso (G.constantTwistObjIso b) ≪≫
+      (eqToIso (by rfl) ≪≫
+        (_root_.DerivedCategory.singleFunctor _ 0).mapIso (G.constantTwistObjIso b) ≪≫
         ((ProEtaleWeilSheaf.constantTwist k₀ l X b).mapDerivedCategorySingleFunctor 0).symm.app
           G.obj) ≪≫
     ((T.commShiftIso n).app _).symm ≪≫

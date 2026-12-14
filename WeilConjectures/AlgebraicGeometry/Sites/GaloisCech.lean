@@ -134,7 +134,7 @@ theorem iUnion_range_nerveSection {k : ℕ} (y : Fin (k + 1) → Fin 1) :
   have := discreteTopology_of_etale_of_unique N
   let O : N.left.Opens := ⟨{z}, isOpen_discrete _⟩
   let W := Etale.ofOpens N O
-  have : Subsingleton W.left := ⟨fun a b ↦ Subtype.ext (a.2.trans b.2.symm)⟩
+  have : Subsingleton W.left := ⟨fun a b ↦ Subtype.ext (a.property.trans b.property.symm)⟩
   have : Nonempty W.left := ⟨⟨z, rfl⟩⟩
   let := (isField_of_etale_of_subsingleton W).toField
   let incl : Over.mk (isTerminal.from W) ⟶ cechNerveObj (family K M) y :=

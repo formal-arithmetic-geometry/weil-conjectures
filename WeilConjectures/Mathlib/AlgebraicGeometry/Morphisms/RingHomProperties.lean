@@ -48,19 +48,19 @@ theorem of_comp'
   · rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := P) _
       (g.iSup_preimage_eq_top (iSup_affineOpens_eq_top Z))]
     intro U
-    have H' := IsZariskiLocalAtTarget.restrict h U.1
+    have H' := IsZariskiLocalAtTarget.restrict h U.val
     rw [morphismRestrict_comp] at H'
-    exact this H' (IsZariskiLocalAtTarget.restrict hg U.1) inferInstance
+    exact this H' (IsZariskiLocalAtTarget.restrict hg U.val) inferInstance
   wlog hY : IsAffine Y generalizing X Y
   · rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := P) _ (iSup_affineOpens_eq_top Y)]
     intro U
-    have H' := comp_of_isOpenImmersion P (f ⁻¹ᵁ U.1).ι (f ≫ g) h
+    have H' := comp_of_isOpenImmersion P (f ⁻¹ᵁ U.val).ι (f ≫ g) h
     rw [← morphismRestrict_ι_assoc] at H'
-    exact this H' (comp_of_isOpenImmersion P' U.1.ι g hg) inferInstance
+    exact this H' (comp_of_isOpenImmersion P' U.val.ι g hg) inferInstance
   wlog hX : IsAffine X generalizing X
   · rw [IsZariskiLocalAtSource.iff_of_iSup_eq_top (P := P) _ (iSup_affineOpens_eq_top X)]
     intro U
-    have H' := comp_of_isOpenImmersion P U.1.ι (f ≫ g) h
+    have H' := comp_of_isOpenImmersion P U.val.ι (f ≫ g) h
     rw [← Category.assoc] at H'
     exact this H' inferInstance
   rw [iff_of_isAffine (P := P)] at h ⊢

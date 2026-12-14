@@ -38,7 +38,7 @@ private theorem iso_of_compatible_slice
   let f : H ⟶ F := sheafHomSectionsEquiv H F s
   have hf : (J.overPullback (Type (u + 2)) V).map f = k.hom := by
     rw [← sheafHomSectionsEquiv_symm_apply_coe_apply]
-    change ((sheafHomSectionsEquiv H F).symm ((sheafHomSectionsEquiv H F) s)).1
+    change ((sheafHomSectionsEquiv H F).symm ((sheafHomSectionsEquiv H F) s)).val
       (op V) = _
     rw [Equiv.symm_apply_apply]
     exact hs PUnit.unit

@@ -113,7 +113,7 @@ theorem exists_constantZMod_one_frobenius_baseChange_model
       ∀ x, e' (Etale.cohomologyMap ι' (C.constantZMod p) 1 x) =
         (⟨1 ⊗ₜ[k] (e x : V), by
           rw [LinearMap.Frobenius.mem_fixedPoints, hF',
-            LinearMap.Frobenius.mem_fixedPoints.mp (e x).2]⟩ :
+            LinearMap.Frobenius.mem_fixedPoints.mp (e x).property]⟩ :
           LinearMap.Frobenius.fixedPoints F') := by
   obtain ⟨V, hV, F, F', hF', G, G', i, i', wp, wp', z, z', q, b, b',
     hS, hS', hs, hs', hsq, hF, hFmodel', hbc⟩ :=

@@ -85,19 +85,19 @@ variable (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom] [QuasiCompact X.h
 ambient derived category of module objects over `(𝒪_E ⧸ ℓⁿ)_X`: the inclusion followed by the
 derived extension of scalars along `𝒪_{E,X} ⟶ (𝒪_E ⧸ ℓⁿ)_X`. -/
 noncomputable abbrev integersModPowReductionAmbient :
-    Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧ ⥤
+    Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧ ⥤
       DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X.left) Ab.{u + 1})
-        (condensedRingObj (Profinite.integersModPowRingObj ℓ E.1 n) X.left)) :=
-  (boundedConstructible _).ι ⋙ L(Mod.extendScalars (integersModPowReduction X.left ℓ E.1 n))
+        (condensedRingObj (Profinite.integersModPowRingObj ℓ E.val n) X.left)) :=
+  (boundedConstructible _).ι ⋙ L(Mod.extendScalars (integersModPowReduction X.left ℓ E.val n))
 
 /-- The derived reduction modulo `ℓⁿ`, `(𝒪_E ⧸ ℓⁿ) ⊗ᴸ_{𝒪_E} - : D(Mod_{𝒪_{E,X}}) ⥤
 D(Mod_{(𝒪_E ⧸ ℓⁿ)_X})`, is monoidal, with comonoidal structure the tensor comparison
 `Functor.leftDerivedTensorComparison`. -/
 @[instance_reducible]
 noncomputable def leftDerivedIntegersModPowReductionMonoidal :
-    L(Mod.extendScalars (integersModPowReduction X.left ℓ E.1 n)).Monoidal :=
-  letI := Mod.extendScalarsMonoidal (integersModPowReduction X.left ℓ E.1 n)
-  (Mod.extendScalars (integersModPowReduction X.left ℓ E.1 n)).leftDerivedFunctorMonoidal
+    L(Mod.extendScalars (integersModPowReduction X.left ℓ E.val n)).Monoidal :=
+  letI := Mod.extendScalarsMonoidal (integersModPowReduction X.left ℓ E.val n)
+  (Mod.extendScalars (integersModPowReduction X.left ℓ E.val n)).leftDerivedFunctorMonoidal
 
 attribute [local instance] leftDerivedIntegersModPowReductionMonoidal
 
@@ -109,31 +109,31 @@ omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [LocallyOfFiniteType 
 reduction of the evaluation (`CategoryTheory.Functor.LaxMonoidal.ihomComparison`), is an
 isomorphism. -/
 theorem isIso_ihomComparison_integersModPowReduction
-    (A B : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (A B : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     IsIso ((Functor.LaxMonoidal.ihomComparison
-      L(Mod.extendScalars (integersModPowReduction X.left ℓ E.1 n)) A.obj).app B.obj) :=
-  isIso_ihomComparison_leftDerivedIntegersModPowReduction_of_eq ℓ E.1 n X.left
+      L(Mod.extendScalars (integersModPowReduction X.left ℓ E.val n)) A.obj).app B.obj) :=
+  isIso_ihomComparison_leftDerivedIntegersModPowReduction_of_eq ℓ E.val n X.left
     (leftDerivedIntegersModPowReductionMonoidal ℓ E n X) rfl A.obj B.obj
 
 omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [IsSeparated X.hom] in
 /-- **Reduction modulo `ℓⁿ` detects zero objects** (`n ≠ 0`): a bounded constructible
 `𝒪_E`-complex `K` whose reduction `K ⊗ᴸ 𝒪_E ⧸ ℓⁿ` vanishes is zero. -/
 theorem isZero_of_isZero_integersModPowReductionAmbient_obj (hn : n ≠ 0)
-    {K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧}
+    {K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧}
     (h : Limits.IsZero ((integersModPowReductionAmbient ℓ E n X).obj K)) : Limits.IsZero K := by
   have := isNoetherian_of_locallyOfFiniteType X.hom
   -- by the reduction triangle, `ℓⁿ` acts invertibly on `K`
-  obtain ⟨g, δ, hT⟩ := exists_distinguished_integersModPowReduction X.left ℓ E.1 n K.obj
+  obtain ⟨g, δ, hT⟩ := exists_distinguished_integersModPowReduction X.left ℓ E.val n K.obj
   have hK : IsIso ((ℓ : ℤ) ^ n • 𝟙 K.obj) :=
     (Pretriangulated.Triangle.isZero₃_iff_isIso₁ _ hT).1 (Functor.map_isZero _ h)
   -- hence `K = 0` by derived Nakayama
-  exact isZero_of_isIso_pow_zsmul_id X.left ℓ E.1 hn hK
+  exact isZero_of_isIso_pow_zsmul_id X.left ℓ E.val hn hK
 
 omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [IsSeparated X.hom] in
 /-- **Derived Nakayama for the reduction modulo `ℓⁿ`**: for `n ≠ 0`, a morphism `f` of bounded
 constructible `𝒪_E`-complexes whose reduction modulo `ℓⁿ` is an isomorphism is an isomorphism. -/
 theorem isIso_of_isIso_integersModPowReductionAmbient_map (hn : n ≠ 0)
-    {K L : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧} (f : K ⟶ L)
+    {K L : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧} (f : K ⟶ L)
     (h : IsIso ((integersModPowReductionAmbient ℓ E n X).map f)) : IsIso f := by
   have := isNoetherian_of_locallyOfFiniteType X.hom
   suffices IsIso ((boundedConstructible _).ι.map f) from
@@ -144,7 +144,7 @@ theorem isIso_of_isIso_integersModPowReductionAmbient_map (hn : n ≠ 0)
     (boundedConstructible _).ext_of_isTriangulatedClosed₃ _ hT K.property L.property
   have hz : Limits.IsZero ((integersModPowReductionAmbient ℓ E n X).obj ⟨C, hC⟩) :=
     (Pretriangulated.Triangle.isZero₃_iff_isIso₁ _
-      ((L(Mod.extendScalars (integersModPowReduction X.left ℓ E.1 n))).map_distinguished _
+      ((L(Mod.extendScalars (integersModPowReduction X.left ℓ E.val n))).map_distinguished _
         hT)).2 h
   exact (Pretriangulated.Triangle.isZero₃_iff_isIso₁ _ hT).1 ((boundedConstructible _).ι.map_isZero
     (isZero_of_isZero_integersModPowReductionAmbient_obj ℓ E n X hn hz))
@@ -156,33 +156,34 @@ attribute [local instance] DerivedCategory.braidedCategory'
 `leftDerivedIntegersModPowReductionMonoidal`. -/
 @[instance_reducible]
 noncomputable def leftDerivedIntegersModPowReductionBraided :
-    L(Mod.extendScalars (integersModPowReduction X.left ℓ E.1 n)).Braided :=
-  letI := Mod.extendScalarsMonoidal (integersModPowReduction X.left ℓ E.1 n)
-  (Mod.extendScalars (integersModPowReduction X.left ℓ E.1 n)).leftDerivedFunctorBraided
-    (Mod.extendScalars_map_braiding_hom_δ (integersModPowReduction X.left ℓ E.1 n))
+    L(Mod.extendScalars (integersModPowReduction X.left ℓ E.val n)).Braided :=
+  letI := Mod.extendScalarsMonoidal (integersModPowReduction X.left ℓ E.val n)
+  (Mod.extendScalars (integersModPowReduction X.left ℓ E.val n)).leftDerivedFunctorBraided
+    (Mod.extendScalars_map_braiding_hom_δ (integersModPowReduction X.left ℓ E.val n))
 
 /-- **Biduality along the reduction modulo `ℓⁿ`**: for `n ≠ 0`, the double-dual morphism
 `δ_{K₀}` of a bounded constructible `𝒪_E`-complex is an isomorphism as soon as the double-dual
 morphism of its reduction `R K₀`, relative to the reduction `R ω_{X, 𝒪_E}` of the dualizing
 complex, is one. -/
 theorem isIso_verdierBiduality_of_isIso_toIhomIhom_reduction (hn : n ≠ 0)
-    (K₀ : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)
+    (K₀ : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)
     (h : IsIso (toIhomIhom
-      ((integersModPowReductionAmbient ℓ E n X).obj (PadicIntegersRingObj.dualizingComplex ℓ E.1 X))
+      ((integersModPowReductionAmbient ℓ E n X).obj (PadicIntegersRingObj.dualizingComplex ℓ E.val
+          X))
       ((integersModPowReductionAmbient ℓ E n X).obj K₀))) :
-    IsIso (PadicIntegersRingObj.verdierBiduality ℓ E.1 K₀) := by
-  let := PadicIntegersRingObj.boundedConstructibleBraiding ℓ E.1 X
+    IsIso (PadicIntegersRingObj.verdierBiduality ℓ E.val K₀) := by
+  let := PadicIntegersRingObj.boundedConstructibleBraiding ℓ E.val X
   let G := integersModPowReductionAmbient ℓ E n X
-  have hG (A B : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+  have hG (A B : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
       IsIso ((Functor.LaxMonoidal.ihomComparison G A).app B) := by
     rw [ObjectProperty.ihomComparison_ι_comp_app]
     -- the instances agree up to reducible unfolding; a default `exact` takes minutes
     with_reducible exact isIso_ihomComparison_integersModPowReduction ℓ E n X A B
   let := leftDerivedIntegersModPowReductionBraided ℓ E n X
-  have (A : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
-      IsIso (dualComparison G (𝟙 (G.obj (PadicIntegersRingObj.dualizingComplex ℓ E.1 X))) A) := by
+  have (A : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
+      IsIso (dualComparison G (𝟙 (G.obj (PadicIntegersRingObj.dualizingComplex ℓ E.val X))) A) := by
     rw [dualComparison]
-    have := hG A (PadicIntegersRingObj.dualizingComplex ℓ E.1 X)
+    have := hG A (PadicIntegersRingObj.dualizingComplex ℓ E.val X)
     infer_instance
   exact isIso_of_isIso_integersModPowReductionAmbient_map ℓ E n X hn _
     ((isIso_map_toIhomIhom_iff G (𝟙 _) K₀).2 h)

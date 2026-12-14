@@ -129,7 +129,7 @@ theorem isPerfectComplex_singleFunctor_obj_of_isInvertible (M : X.Modules) [M.Is
       exact isFiniteProjective_unit.of_iso (HomologicalComplex.singleObjXSelf _ _ _)
     · exact IsFiniteProjective.of_isZero (HomologicalComplex.isZero_single_obj_X _ _ _ _ hn)
   · exact ((restrictFunctor U.ι).mapDerivedCategorySingleFunctor 0).app M ≪≫
-      (DerivedCategory.singleFunctor _ 0).mapIso e ≪≫
+      (by exact (DerivedCategory.singleFunctor _ 0).mapIso e) ≪≫
       (DerivedCategory.singleFunctorIsoCompQ _ 0).app _
 
 end AlgebraicGeometry.Scheme.Modules

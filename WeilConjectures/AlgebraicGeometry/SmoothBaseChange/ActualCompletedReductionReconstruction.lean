@@ -258,8 +258,8 @@ private theorem reconstructionRestrictionFactors_inv
     apply HomologicalComplex.Hom.ext
     funext i
     exact (pbcRestrictComp φ ψ χ h).hom_inv_id_app _
-  rw [hi, DerivedCategory.Q.map_id]
-  erw [Category.comp_id]
+  rw [hi]
+  erw [CategoryTheory.Functor.map_id, Category.comp_id]
 
 private def reconstructionOrdinaryTransitionNat :
     pbcExtend φ ⟶ pbcExtend χ ⋙ pbcRestrict ψ where

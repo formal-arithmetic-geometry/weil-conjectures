@@ -41,7 +41,7 @@ private theorem integralScalarMap_mono (ℓ : ℕ) [Fact ℓ.Prime]
   have : Mono i := (sheafToPresheaf (Scheme.ProEt.topology X) Ab.{u + 1}).mono_of_mono_map
     (inferInstanceAs (Mono i.hom))
   have he : φ ≫ eE = e ≫ i := chartComparison_naturality X
-    (continuousIntegers ℓ E) E (continuousIntegers ℓ E).subtype continuous_subtype_val
+    (continuousIntegers ℓ E) E (continuousIntegers ℓ E).subtype continuous_subtypeVal
   have : Mono (φ ≫ eE) := by rw [he]; infer_instance
   exact mono_of_mono φ eE
 

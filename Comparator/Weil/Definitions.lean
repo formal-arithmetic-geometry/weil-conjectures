@@ -117,9 +117,9 @@ structure IsWeilFactorization (q d : ℕ) (Z : PowerSeries ℚ)
   coeff_zero_eq_one : ∀ i, (P i).coeff 0 = 1
   apply_zero : P 0 = 1 - Polynomial.X
   apply_last : P (Fin.last (2 * d)) = 1 - Polynomial.C ((q : ℤ) ^ d) * Polynomial.X
-  factorization : Z * ∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.1),
+  factorization : Z * ∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.val),
       ((P i).map (Int.castRingHom ℚ) : PowerSeries ℚ) =
-    ∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.1),
+    ∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.val),
       ((P i).map (Int.castRingHom ℚ) : PowerSeries ℚ)
 
 /-- The functional equation part of the Weil conjectures: `α ↦ qᵈ / α` maps the inverse
@@ -135,6 +135,6 @@ def WeilFunctionalEquation (q d : ℕ) (P : Fin (2 * d + 1) → Polynomial ℤ) 
 absolute value `q^{i/2}`, i.e. every complex root `z` of `Pᵢ` satisfies `‖z‖ = q^{-i/2}`. -/
 def WeilRiemannHypothesis (q d : ℕ) (P : Fin (2 * d + 1) → Polynomial ℤ) : Prop :=
   ∀ i : Fin (2 * d + 1), ∀ z ∈ ((P i).map (Int.castRingHom ℂ)).roots,
-    ‖z‖ = (q : ℝ) ^ (-(i.1 : ℝ) / 2)
+    ‖z‖ = (q : ℝ) ^ (-(i.val : ℝ) / 2)
 
 end AlgebraicGeometry

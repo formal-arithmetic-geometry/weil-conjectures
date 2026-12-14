@@ -36,7 +36,7 @@ of the geometric Frobenius, up to reparametrisation. -/
 theorem nontrivial_stalk_iff_nontrivial_stalkObj (F : WeilSheaf k₀ l X) (x : X.finitePoints)
     (s : Spec (.of (AlgebraicClosure k₀)) ⟶ (X ↘ Spec (CommRingCat.of k₀)).geometricFiber)
     (hs : (s ≫ (X ↘ Spec (CommRingCat.of k₀)).geometricFiberProj).base
-      (IsLocalRing.closedPoint (AlgebraicClosure k₀)) = x.1) :
+      (IsLocalRing.closedPoint (AlgebraicClosure k₀)) = x.val) :
     Nontrivial (F.stalk x).carrier ↔
       Nontrivial ((WeilCoefficients.toModuleCat l).obj (F.stalkObj s)) := by
   have hx :=
@@ -45,7 +45,7 @@ theorem nontrivial_stalk_iff_nontrivial_stalkObj (F : WeilSheaf k₀ l X) (x : X
     (X ↘ Spec (CommRingCat.of k₀)).exists_iso_comp_eq_comp_geometricGaloisFrobenius_pow s
       ((X ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint x)
       (hs.trans hx.symm)
-      (by rw [hs]; exact x.2)
+      (by rw [hs]; exact x.property)
   let e : F.stalkObj ((X ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint x) ≅
       F.stalkObj s :=
     (F.stalkObjFrobeniusPowIso j _).symm ≪≫ eqToIso (congrArg F.stalkObj hg.symm) ≪≫
@@ -59,7 +59,8 @@ theorem nontrivial_stalk_iff_nontrivial_stalkObj (F : WeilSheaf k₀ l X) (x : X
 point. -/
 theorem mem_support_of_mem_support_upperStar (φ : Y ⟶ X) [φ.IsOver (Spec (CommRingCat.of k₀))]
     (F : WeilSheaf k₀ l X) {y : Y.finitePoints} (hy : y ∈ ((upperStar φ).obj F).support) :
-    (⟨φ.base y.1, Scheme.Hom.map_mem_finitePoints φ y.2⟩ : X.finitePoints) ∈ F.support := by
+    (⟨φ.base y.val, Scheme.Hom.map_mem_finitePoints φ y.property⟩ : X.finitePoints) ∈ F.support :=
+        by
   have e := asIso (stalkObjHomOfUpperStar φ ((upperStar φ).obj F) (𝟙 _)
     ((Y ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint y))
   have h1 : Nontrivial ((WeilCoefficients.toModuleCat l).obj (((upperStar φ).obj F).stalkObj
@@ -78,7 +79,7 @@ theorem isZero_upperStar_of_forall_notMem_support
     [LocallyOfFiniteType (Y ↘ Spec (CommRingCat.of k₀))]
     (φ : Y ⟶ X) [φ.IsOver (Spec (CommRingCat.of k₀))] (F : WeilSheaf k₀ l X)
     (h : ∀ y : Y.finitePoints,
-      (⟨φ.base y.1, Scheme.Hom.map_mem_finitePoints φ y.2⟩ : X.finitePoints) ∉ F.support) :
+      (⟨φ.base y.val, Scheme.Hom.map_mem_finitePoints φ y.property⟩ : X.finitePoints) ∉ F.support) :
     IsZero ((upperStar φ).obj F) := by
   by_contra hz
   obtain ⟨y, hy⟩ := exists_nontrivial_stalk_of_not_isZero _ hz

@@ -113,14 +113,14 @@ theorem exists_isSMulRegular_of_isLocalizedModule {M : Type*} [AddCommGroup M] [
     push Not at hcon
     exact hp' q hq.1 (Set.disjoint_left.2 fun x hx hxq ↦ hx (hcon x hxq)) hq.2
   choose g hgq hgp using hB
-  refine ⟨∏ q ∈ B.attach, g q.1 q.2, fun hG ↦ ?_, ?_⟩
+  refine ⟨∏ q ∈ B.attach, g q.val q.property, fun hG ↦ ?_, ?_⟩
   · obtain ⟨q, -, hq⟩ := Ideal.IsPrime.prod_mem_iff.1 hG
     exact hgp _ _ hq
   · intro T S _ _ _ N _ _ _ _ f _ hu
     rw [isSMulRegular_algebraMap_iff T f]
     intro q hq hd haq
     have hqB : q ∈ B := by simp [B, hq, haq]
-    have hGq : ∏ q ∈ B.attach, g q.1 q.2 ∈ q :=
+    have hGq : ∏ q ∈ B.attach, g q.val q.property ∈ q :=
       Ideal.mem_of_dvd _ (Finset.dvd_prod_of_mem _ (Finset.mem_attach _ ⟨q, hqB⟩)) (hgq q hqB)
     exact notMem_of_isUnit_algebraMap T hu hq.isPrime hd hGq
 
@@ -242,12 +242,12 @@ theorem exists_map_le_map_of_map_le_map (I J : Ideal R)
     simp only at hac
     rw [← map_mul, IsLocalization.eq_iff_exists p.primeCompl Sp] at hac
     obtain ⟨d, hd⟩ := hac
-    refine ⟨d * c, fun hdc ↦ (‹p.IsPrime›.mem_or_mem hdc).elim d.2 c.2, ?_⟩
+    refine ⟨d * c, fun hdc ↦ (‹p.IsPrime›.mem_or_mem hdc).elim d.property c.property, ?_⟩
     have : x * (d * c) = d * a := by rw [← hd]; ring
     rw [this]
-    exact J.mul_mem_left _ a.2
+    exact J.mul_mem_left _ a.property
   choose t htp htJ using hx
-  refine ⟨∏ x ∈ s.attach, t x.1 x.2, fun hG ↦ ?_, ?_⟩
+  refine ⟨∏ x ∈ s.attach, t x.val x.property, fun hG ↦ ?_, ?_⟩
   · obtain ⟨x, -, hx⟩ := Ideal.IsPrime.prod_mem_iff.1 hG
     exact htp _ _ hx
   · intro T S _ _ _ hu
@@ -255,7 +255,8 @@ theorem exists_map_le_map_of_map_le_map (I J : Ideal R)
     rintro _ ⟨x, hx, rfl⟩
     have hux : IsUnit (algebraMap R S (t x hx)) := by
       rw [map_prod] at hu
-      exact isUnit_of_dvd_unit (Finset.dvd_prod_of_mem (fun y : s ↦ algebraMap R S (t y.1 y.2))
+      exact isUnit_of_dvd_unit (Finset.dvd_prod_of_mem (fun y : s ↦ algebraMap R S (t y.val
+          y.property))
         (Finset.mem_attach _ ⟨x, hx⟩)) hu
     have : algebraMap R S x = algebraMap R S (x * t x hx) * ↑hux.unit⁻¹ := by
       rw [map_mul, mul_assoc, IsUnit.mul_val_inv, mul_one]

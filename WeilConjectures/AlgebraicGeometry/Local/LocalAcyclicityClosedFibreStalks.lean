@@ -42,8 +42,15 @@ private theorem nonempty_cohomology_iso_of_iso_over
   let c : (upperStar AddCommGrpCat.{u + 1} mY).obj G ≅
       (upperStar AddCommGrpCat.{u + 1} e.hom).obj H :=
     (upperStarComp AddCommGrpCat.{u + 1} e.hom mZ mY he.symm).app G
-  let d := (DerivedCategory.singleFunctor _ 0).mapIso c ≪≫
+  let d₁ : (DerivedCategory.singleFunctor _ 0).obj ((upperStar AddCommGrpCat.{u + 1} mY).obj G) ≅
+      (DerivedCategory.singleFunctor _ 0).obj ((upperStar AddCommGrpCat.{u + 1} e.hom).obj H) :=
+    (DerivedCategory.singleFunctor _ 0).mapIso c
+  let d₂ : (DerivedCategory.singleFunctor _ 0).obj
+        ((upperStar AddCommGrpCat.{u + 1} e.hom).obj H) ≅
+      (upperStar AddCommGrpCat.{u + 1} e.hom).mapDerivedCategory.obj
+        ((DerivedCategory.singleFunctor _ 0).obj H) :=
     ((upperStar AddCommGrpCat.{u + 1} e.hom).mapDerivedCategorySingleFunctor 0).symm.app H
+  let d := d₁ ≪≫ d₂
   exact ⟨(cohomology AddCommGrpCat.{u + 1} Y q).mapIso d ≪≫
     (DerivedCategory.homologyFunctor _ q).mapIso
       ((upperStarCompRightDerivedGlobalSectionsIso AddCommGrpCat.{u + 1} e).app
@@ -166,10 +173,12 @@ theorem closedFibre_derivedUnit_target_stalks
       change g ≫ pullback.fst h σ = w
       dsimp only [g]
       rw [pullback.lift_fst, Category.comp_id]) F (q : ℤ)
+  let Fσ := (upperStar AddCommGrpCat.{u + 1} (pullback.fst h σ)).obj F
+  let sι : DerivedCategory.Plus.ι.obj ((DerivedCategory.Plus.singleFunctor _ 0).obj Fσ) ≅
+      (DerivedCategory.singleFunctor _ 0).obj Fσ :=
+    (DerivedCategory.Plus.singleFunctorιIso.{u + 1, u + 2, u + 1} _ 0).app Fσ
   exact ⟨c ≪≫ asIso (r ≫ strictHenselizationCohomologyComparison x' h F q) ≪≫
-    (cohomology AddCommGrpCat.{u + 1} (pullback h σ) (q : ℤ)).mapIso
-      ((DerivedCategory.Plus.singleFunctorιIso _ 0).app
-        ((upperStar AddCommGrpCat.{u + 1} (pullback.fst h σ)).obj F)) ≪≫ cWN.symm ≪≫
+    (cohomology AddCommGrpCat.{u + 1} (pullback h σ) (q : ℤ)).mapIso sι ≪≫ cWN.symm ≪≫
     (cohomology AddCommGrpCat.{u + 1} W (q : ℤ)).mapIso
       ((DerivedCategory.singleFunctor _ 0).mapIso cF) ≪≫ cV⟩
 

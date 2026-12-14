@@ -51,7 +51,7 @@ theorem etaleOpenFreeSheafUnit_coherence {X : Scheme.{u}}
   let s : A.obj.obj (Opposite.op v) :=
     (toSheafify X.smallEtaleTopology
       (uliftYoneda.{u + 1}.obj (Scheme.Etale.mk U.ι) ⋙ AddCommGrpCat.free)).app
-        (Opposite.op v) (FreeAbelianGroup.of ⟨t ≫ a⟩)
+        (Opposite.op v) (FreeAddCommGroup.of ⟨t ≫ a⟩)
   have hs : (((Etale.upperStar AddCommGrpCat.{u + 1} V.ι).map
       ((etaleOpenFreeSheaf X).map a)).hom.app (Opposite.op b)) (etaleOpenFreeSheafSection V) =
       (((Etale.upperStarIsoLocalizationRestriction AddCommGrpCat.{u + 1} V.ι
@@ -71,7 +71,7 @@ theorem etaleOpenFreeSheafUnit_coherence {X : Scheme.{u}}
       (uliftYoneda.{u + 1}.obj (Scheme.Etale.mk V.ι) ⋙ AddCommGrpCat.free)).app
         (Opposite.op v)) ≫ (sheafifyMap X.smallEtaleTopology
           (Functor.whiskerRight (uliftYoneda.{u + 1}.map a) AddCommGrpCat.free)).app
-            (Opposite.op v)) (FreeAbelianGroup.of ⟨t⟩) = s
+            (Opposite.op v)) (FreeAddCommGroup.of ⟨t⟩) = s
     rw [← ht']
     rfl
   let adj := constantSheafAdj V.toScheme.smallEtaleTopology AddCommGrpCat.{u + 1}
@@ -119,20 +119,20 @@ theorem etaleOpenFreeSheafUnit_coherence {X : Scheme.{u}}
   change s = A.obj.map f.op
     ((toSheafify X.smallEtaleTopology
       (uliftYoneda.{u + 1}.obj (Scheme.Etale.mk U.ι) ⋙ AddCommGrpCat.free)).app
-        (Opposite.op vU) (FreeAbelianGroup.of ⟨tU⟩))
+        (Opposite.op vU) (FreeAddCommGroup.of ⟨tU⟩))
   have ht := (toSheafify X.smallEtaleTopology
     (uliftYoneda.{u + 1}.obj (Scheme.Etale.mk U.ι) ⋙ AddCommGrpCat.free)).naturality f.op
   have he : f ≫ tU = t ≫ a := by
     apply MorphismProperty.Over.Hom.ext
     change X.homOfLE h ≫ 𝟙 U.toScheme = 𝟙 V.toScheme ≫ X.homOfLE h
     simp only [Category.comp_id, Category.id_comp]
-  have ht' := ConcreteCategory.congr_hom ht (FreeAbelianGroup.of (ULift.up tU))
+  have ht' := ConcreteCategory.congr_hom ht (FreeAddCommGroup.of (ULift.up tU))
   change (toSheafify X.smallEtaleTopology
     (uliftYoneda.{u + 1}.obj (Scheme.Etale.mk U.ι) ⋙ AddCommGrpCat.free)).app
-      (Opposite.op v) (FreeAbelianGroup.of ⟨f ≫ tU⟩) =
+      (Opposite.op v) (FreeAddCommGroup.of ⟨f ≫ tU⟩) =
     A.obj.map f.op ((toSheafify X.smallEtaleTopology
       (uliftYoneda.{u + 1}.obj (Scheme.Etale.mk U.ι) ⋙ AddCommGrpCat.free)).app
-        (Opposite.op vU) (FreeAbelianGroup.of ⟨tU⟩)) at ht'
+        (Opposite.op vU) (FreeAddCommGroup.of ⟨tU⟩)) at ht'
   rw [he] at ht'
   exact ht'
 

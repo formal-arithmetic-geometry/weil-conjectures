@@ -130,10 +130,10 @@ section DeformationFixedLocus
 variable {k : Type u} [Field k] {C X : Over (Spec (.of k))} {K : C.left.IdealSheafData}
   {I : X.left.IdealSheafData} (k' : Type u) [Field k'] [Algebra k k'] (c₁ c₂ : C ⟶ X)
   (hJ₁ : ∀ ⦃U' : C.left.AffineZariskiSite⦄ ⦃U : X.left.AffineZariskiSite⦄
-    (hU : U'.1 ≤ c₁.left ⁻¹ᵁ U.1), (I.siteIdeal U).map (c₁.left.appLE U.1 U'.1 hU).hom ≤
+    (hU : U'.val ≤ c₁.left ⁻¹ᵁ U.val), (I.siteIdeal U).map (c₁.left.appLE U.val U'.val hU).hom ≤
       K.siteIdeal U')
   (hJ₂ : ∀ ⦃U' : C.left.AffineZariskiSite⦄ ⦃U : X.left.AffineZariskiSite⦄
-    (hU : U'.1 ≤ c₂.left ⁻¹ᵁ U.1), (I.siteIdeal U).map (c₂.left.appLE U.1 U'.1 hU).hom ≤
+    (hU : U'.val ≤ c₂.left ⁻¹ᵁ U.val), (I.siteIdeal U).map (c₂.left.appLE U.val U'.val hU).hom ≤
       K.siteIdeal U')
   {F : Over (Spec (.of k))} {ι : F ⟶ C} {d : F ⟶ X}
   (hF : IsPullback ι d (prod.lift c₁ c₂) (diag X))

@@ -82,7 +82,7 @@ theorem open_extension_counit_stalk (X : AlgebraicGeometry.RingedSpace.{u})
       ((PresheafOfModules.toPresheaf _).map (a.counit.app F).val)
     have hf (V : (Opens W)ᵒᵖ) : IsIso (f.app V) := by
       let U := W.isOpenEmbedding.functor.obj V.unop
-      let j : U ⟶ W := homOfLE (Set.image_subset_iff.2 (fun y _ ↦ y.2))
+      let j : U ⟶ W := homOfLE (Set.image_subset_iff.2 (fun y _ ↦ y.property))
       have : IsIso (((SheafOfModules.forget (R.over W) ⋙
           PresheafOfModules.toPresheaf (R.over W).obj).map
           ((overFunctor R W).map (a.counit.app F))).app (Opposite.op (Over.mk j))) := by

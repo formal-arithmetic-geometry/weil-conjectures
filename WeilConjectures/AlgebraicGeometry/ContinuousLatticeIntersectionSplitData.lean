@@ -377,9 +377,9 @@ theorem continuousLatticeIntersection_splitData
   let eD := k.app ((lowerStar (Profinite.continuousMapRingObj E) p).obj
     ((upperStar (Profinite.continuousMapRingObj E) p).obj P)) ≪≫ G.mapIso d
   refine ⟨hc, r, n, m, i, inferInstance, ?_, eA, bB, eD, ?_, ?_⟩
-  · exact ⟨cokernelEpiComp eP.inv _ ≪≫ cokernelCompIsIso
+  · exact ⟨cokernelEpiComp _ eP.inv ≪≫ cokernelCompIsIso d.hom
       (H.map ((upperStarLowerStarAdjunction
-        (Profinite.continuousMapRingObj E) p).unit.app P)) d.hom ≪≫ eQ⟩
+        (Profinite.continuousMapRingObj E) p).unit.app P)) ≪≫ eQ⟩
   · exact map_conjugate_naturality GX T H G k
       ((upperStarLowerStarAdjunction (Profinite.continuousMapRingObj E) p).unit.app P) eP d
   · have hq : adj.unit.app (T.obj ((lowerStar (integralCoeff ℓ E) p).obj M)) ≫ G.map q =

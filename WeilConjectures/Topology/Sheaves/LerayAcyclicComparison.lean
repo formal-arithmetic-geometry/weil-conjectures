@@ -153,11 +153,11 @@ theorem exists_lerayEdge_isIso_of_acyclic {Z X : TopCat.{u}} (f : Z ⟶ X) :
         a.hom.app (op U)
             ((toSheafify (Opens.grothendieckTopology X)
               (yoneda.obj (⊤ : Opens X) ⋙ AddCommGrpCat.free)).app (op U)
-                (FreeAbelianGroup.of g)) =
+                (FreeAddCommGroup.of g)) =
           (toSheafify (Opens.grothendieckTopology Z)
             (yoneda.obj (⊤ : Opens Z) ⋙ AddCommGrpCat.free)).app
               (op ((Opens.map f).obj U))
-                (FreeAbelianGroup.of
+                (FreeAddCommGroup.of
                   ((Opens.map f).map g ≫ eqToHom (Opens.map_top f)))) ∧
       ∃ ε : ∀ p : ℕ,
         pushforwardAb f ⋙ Sheaf.cohomologyPresheafFunctor (Opens.grothendieckTopology X) p ⋙
