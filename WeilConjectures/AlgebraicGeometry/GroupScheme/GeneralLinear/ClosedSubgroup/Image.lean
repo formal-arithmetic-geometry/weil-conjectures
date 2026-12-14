@@ -115,7 +115,8 @@ theorem mem_identityComponentImage (g : GL n k) (hg : g ∈ zeroLocus (identityC
 theorem comap_ker_liftₐ (g : GL n k) (hg : g ∈ zeroLocus (identityComponent I) k) :
     PrimeSpectrum.comap (r.identityComponentCoordMap :
         CoordinateRing m k →+* CoordinateRing n k ⧸ identityComponent I)
-        ⟨RingHom.ker (Ideal.Quotient.liftₐ _ (evalAlgHom g) hg), RingHom.ker_isPrime _⟩ =
+        ⟨RingHom.ker (Ideal.Quotient.liftₐ _ (evalAlgHom g) hg :
+          CoordinateRing n k ⧸ identityComponent I →+* k), RingHom.ker_isPrime _⟩ =
       toPrimeSpectrum (r.zeroLocusPoints ⟨g, zeroLocus_anti (le_identityComponent I) hg⟩) := by
   have key : evalAlgHom (r.zeroLocusPoints ⟨g, zeroLocus_anti (le_identityComponent I) hg⟩) =
       (Ideal.Quotient.liftₐ _ (evalAlgHom g) hg).comp r.identityComponentCoordMap := by
@@ -163,7 +164,8 @@ theorem range_subset_closure :
   have := (PrimeSpectrum.isClosed_singleton_iff_isMaximal q).1 hq
   obtain ⟨χ, hχq⟩ := exists_algHom_ker_eq_of_isMaximal k _ q.asIdeal
   obtain ⟨g, hg, rfl⟩ := exists_eq_liftₐ_evalAlgHom χ
-  obtain rfl : q = ⟨_, RingHom.ker_isPrime (Ideal.Quotient.liftₐ _ (evalAlgHom g) hg)⟩ :=
+  obtain rfl : q = ⟨_, RingHom.ker_isPrime
+      (Ideal.Quotient.liftₐ _ (evalAlgHom g) hg : _ →+* k)⟩ :=
     PrimeSpectrum.ext hχq.symm
   rw [r.comap_ker_liftₐ g hg]
   exact ⟨_, r.mem_identityComponentImage g hg, rfl⟩
