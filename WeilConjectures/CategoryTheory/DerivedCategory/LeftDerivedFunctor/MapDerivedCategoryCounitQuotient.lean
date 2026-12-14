@@ -14,7 +14,9 @@ For an exact functor `F` and a cochain complex `K`, the isomorphism `L F ≅ D(F
 (`Functor.leftDerivedFunctorIsoMapDerivedCategory`) at the image of `K`, followed by the
 factorization `D(F) ∘ Q ≅ Q ∘ C(F)` and the image of a morphism `φ : F K ⟶ K'` of complexes, is
 the counit of `L F` at `K` followed by `φ`
-(`Functor.leftDerivedFunctorIsoMapDerivedCategory_hom_app_comp_mapDerivedCategoryFactors_hom_app`).
+(`Functor.leftDerivedFunctorIsoMapDerivedCategory_hom_app_comp_mapDerivedCategoryFactors_hom_app`),
+and similarly for the factorization `D(F) ∘ Qh ≅ Qh ∘ K(F)`
+(`Functor.mapDerivedCategory_map_comp_mapDerivedCategoryFactors_hom_app`).
 The unit comparisons `Lg^* Λ ≅ Λ` of the derived pullbacks of étale and pro-étale sheaves are
 defined by such composites, with `K = Λ[0]`.
 -/
@@ -31,6 +33,29 @@ open MonoidalCategory
 
 variable {C : Type uC} {D : Type uD} [Category.{vC} C] [Category.{vD} D] [Abelian C] [Abelian D]
   [HasDerivedCategory.{wC} C] [HasDerivedCategory.{wD} D]
+
+section Exact
+
+variable (F : C ⥤ D) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+
+/-- On the image of a complex `K`, the factorization `D(F) ∘ Q ≅ Q ∘ C(F)` followed by a morphism
+`φ : F K ⟶ K'` is the factorization `D(F) ∘ Qh ≅ Qh ∘ K(F)` followed by `φ`. -/
+lemma mapDerivedCategory_map_comp_mapDerivedCategoryFactors_hom_app (K : CochainComplex C ℤ)
+    {K' : CochainComplex D ℤ} (φ : (F.mapHomologicalComplex (.up ℤ)).obj K ⟶ K') :
+    F.mapDerivedCategory.map ((DerivedCategory.quotientCompQhIso C).hom.app K) ≫
+      F.mapDerivedCategoryFactors.hom.app K ≫ DerivedCategory.Q.map φ ≫
+      (DerivedCategory.quotientCompQhIso D).inv.app K' =
+    F.mapDerivedCategoryFactorsh.hom.app ((HomotopyCategory.quotient C (.up ℤ)).obj K) ≫
+      DerivedCategory.Qh.map ((F.mapHomotopyCategoryFactors (.up ℤ)).hom.app K ≫
+        (HomotopyCategory.quotient D (.up ℤ)).map φ) := by
+  rw [F.mapDerivedCategoryFactorsh_hom_app K]
+  simp only [Category.assoc, Functor.map_comp]
+  congr 2
+  rw [← Functor.map_comp_assoc, Iso.inv_hom_id_app]
+  erw [CategoryTheory.Functor.map_id, Category.id_comp]
+  exact (DerivedCategory.quotientCompQhIso D).inv.naturality φ
+
+end Exact
 
 variable [MonoidalCategory C] [MonoidalPreadditive C]
   [HasCountableCoproducts C]
@@ -57,11 +82,6 @@ lemma leftDerivedFunctorIsoMapDerivedCategory_hom_app_comp_mapDerivedCategoryFac
       DerivedCategory.Qh.map ((F.mapHomotopyCategoryFactors (.up ℤ)).hom.app K ≫
         (HomotopyCategory.quotient D (.up ℤ)).map φ) := by
   rw [← F.leftDerivedFunctorIsoMapDerivedCategory_hom_app_Qh, Category.assoc,
-    F.mapDerivedCategoryFactorsh_hom_app K]
-  simp only [Category.assoc, Functor.map_comp]
-  congr 3
-  rw [← Functor.map_comp_assoc, Iso.inv_hom_id_app]
-  erw [CategoryTheory.Functor.map_id, Category.id_comp]
-  exact ((DerivedCategory.quotientCompQhIso D).inv.naturality φ)
+    F.mapDerivedCategory_map_comp_mapDerivedCategoryFactors_hom_app]
 
 end CategoryTheory.Functor

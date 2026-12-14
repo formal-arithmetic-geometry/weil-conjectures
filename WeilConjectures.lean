@@ -15102,6 +15102,7 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.Equivalenc
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.LeftUnitorShift
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.MapDerivedCategoryCompLeftDerivedUnit
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.MapDerivedCategoryUnit
+public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.MapDerivedCategoryUnitSingle
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.RightDual
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.Shift
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.ShiftComparison
