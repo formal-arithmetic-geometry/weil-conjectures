@@ -206,12 +206,12 @@ theorem Divisor.degree_pullback_single
         obtain ⟨P, hP⟩ := P
         subst h
         exact (π.ramificationIndex_eq P hyV t hgerm).symm
-      rw [ite_eq_left (Subtype.ext h.symm), hF]
+      rw [ite_eq_left (Subtype.ext h), hF]
     · have hF : F P.val = 0 := by
         rw [hF]
         dsimp only
         rw [finsum_eq_dif, dite_eq_right h]
-      rw [ite_eq_right fun h' ↦ h (congrArg Subtype.val h').symm, hF, zero_mul, mul_zero]
+      rw [ite_eq_right fun h' ↦ h (congrArg Subtype.val h'), hF, zero_mul, mul_zero]
   have hFc (x : X) (hx : F x ≠ 0) : x ∈ closedPoints X := by
     by_contra hxc
     refine hx ?_
