@@ -8,6 +8,7 @@ module
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.TateSheafPowChangeMapMonoidal
 public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalTransitionTateSheaf
 public import WeilConjectures.Tactic.ExactByKernel
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalarsQuotientComparisonMonoidal
 
 /-!
 # The Tate twist step on sheaves, by induction on the twist
@@ -28,11 +29,13 @@ statements about `d = 0` and `d = 1` and to monoidality statements:
   `Λ_n ⊗ Λ_{n+1,X}(1)^{⊗ d} ≅ Λ_{n,X}(1)^{⊗ d}` (`Etale.sheafExtendScalarsTateSheafPowIso`). The
   restriction comparison `Res ν^* ⟶ ν^* Res` disappears, being the mate of the latter;
 * `sheafTransitionTranspose_of_monoidal`: the transposed statement holds for all `d` if it holds for
-  `𝒪_{E,X}(1)`, if `σ` is monoidal (for the tensor structures of `Φ`) and if
-  `comparisonUpperStarCompExtendScalarsIso` is monoidal: all the identifications involved are
-  built from their values on `𝒪_{E,X}(1)` by the monoidal structures
+  `𝒪_{E,X}(1)` and if `σ` is monoidal (for the tensor structures of `Φ`), since
+  `comparisonUpperStarCompExtendScalarsIso` is monoidal
+  (`map_μIso_comp_comparisonUpperStarCompExtendScalarsIso_hom_app`): all the identifications
+  involved are built from their values on `𝒪_{E,X}(1)` by the monoidal structures
   (`Etale.sheafExtendScalarsTateSheafPowIso_succ`);
-* `sheafTransition_eq_of_monoidal`: hence the sheaf statement for all `d`.
+* `sheafTransition_eq_of_monoidal`: hence the sheaf statement for all `d`, and
+  `etaleReductionTateTwistObjectCompatible_of_monoidal`: hence the unshifted Tate twist step.
 
 The family `σ` is a variable linked to its definition by `hσ`, so that the induction does not
 unfold it.
@@ -105,8 +108,9 @@ private theorem transpose_tensor (ext₁ : 𝓜 ⥤ 𝓜₁) (ext₀ : 𝓜 ⥤ 
     (σAB : Ep.obj (Φ₁.obj (ext₁.obj (A ⊗ B))) ⟶ Φ₀.obj (ext₀.obj (A ⊗ B)))
     (hσ : σAB = Ep.map (Φ₁.map (δ ext₁ A B) ≫ (tΦ₁ _ _).hom) ≫ δ Ep _ _ ≫ (σA ⊗ₘ σB) ≫
       (tΦ₀ _ _).inv ≫ Φ₀.map (μ ext₀ A B))
-    (hκ : Ep.map (μ ν₁ P₁ Q₁) ≫ κ (P₁ ⊗ Q₁) =
-      δ Ep _ _ ≫ (κ P₁ ⊗ₘ κ Q₁) ≫ μ ν₀ _ _ ≫ ν₀.map (μ Ee P₁ Q₁))
+    (hκ : Ep.map (Functor.Monoidal.μIso ν₁ P₁ Q₁).hom ≫ κ (P₁ ⊗ Q₁) =
+      (Functor.Monoidal.μIso Ep _ _).inv ≫ (κ P₁ ⊗ₘ κ Q₁) ≫ (Functor.Monoidal.μIso ν₀ _ _).hom ≫
+        ν₀.map (Functor.Monoidal.μIso Ee P₁ Q₁).hom)
     (N₁A : Φ₁.obj (ext₁.obj A) ≅ ν₁.obj P₁) (N₁B : Φ₁.obj (ext₁.obj B) ≅ ν₁.obj Q₁)
     (N₀A : Φ₀.obj (ext₀.obj A) ≅ ν₀.obj P₀) (N₀B : Φ₀.obj (ext₀.obj B) ≅ ν₀.obj Q₀)
     (cP : Ee.obj P₁ ≅ P₀) (cQ : Ee.obj Q₁ ≅ Q₀)
@@ -119,7 +123,7 @@ private theorem transpose_tensor (ext₁ : 𝓜 ⥤ 𝓜₁) (ext₀ : 𝓜 ⥤ 
         ν₀.map ((Functor.Monoidal.μIso Ee P₁ Q₁).symm ≪≫ tensorIso cP cQ).hom := by
   subst hσ
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Functor.Monoidal.μIso_inv,
-    Functor.Monoidal.μIso_hom, tensorIso_hom, Functor.map_comp, Category.assoc]
+    Functor.Monoidal.μIso_hom, tensorIso_hom, Functor.map_comp, Category.assoc] at hκ ⊢
   rw [reassoc_of% hκ, ← Φ₀.map_comp_assoc, Functor.Monoidal.μ_δ, Φ₀.map_id, Category.id_comp,
     Iso.inv_hom_id_assoc, ← ν₀.map_comp_assoc, Functor.Monoidal.μ_δ, ν₀.map_id, Category.id_comp,
     ← μ_natural, ← δ_natural_assoc, tensorHom_comp_tensorHom_assoc, tensorHom_comp_tensorHom_assoc,
@@ -134,14 +138,16 @@ private theorem transpose_unit (ext₁ : 𝓜 ⥤ 𝓜₁) (ext₀ : 𝓜 ⥤ �
     (κ : ∀ P : ℰ₁, Ep.obj (ν₁.obj P) ⟶ ν₀.obj (Ee.obj P))
     (σ : Ep.obj (Φ₁.obj (ext₁.obj (𝟙_ 𝓜))) ⟶ Φ₀.obj (ext₀.obj (𝟙_ 𝓜)))
     (hσ : σ = Ep.map (Φ₁.map (η ext₁) ≫ uΦ₁.hom) ≫ η Ep ≫ uΦ₀.inv ≫ Φ₀.map (ε ext₀))
-    (hκ : Ep.map (ε ν₁) ≫ κ (𝟙_ ℰ₁) = η Ep ≫ ε ν₀ ≫ ν₀.map (ε Ee)) :
+    (hκ : Ep.map (Functor.Monoidal.εIso ν₁).hom ≫ κ (𝟙_ ℰ₁) =
+      (Functor.Monoidal.εIso Ep).inv ≫ (Functor.Monoidal.εIso ν₀).hom ≫
+        ν₀.map (Functor.Monoidal.εIso Ee).hom) :
     σ ≫ (Φ₀.mapIso (Functor.Monoidal.εIso ext₀).symm ≪≫ uΦ₀ ≪≫ Functor.Monoidal.εIso ν₀).hom =
       Ep.map (Φ₁.mapIso (Functor.Monoidal.εIso ext₁).symm ≪≫ uΦ₁ ≪≫
         Functor.Monoidal.εIso ν₁).hom ≫ κ (𝟙_ ℰ₁) ≫
         ν₀.map (Functor.Monoidal.εIso Ee).symm.hom := by
   subst hσ
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Functor.Monoidal.εIso_inv,
-    Functor.Monoidal.εIso_hom, Functor.map_comp, Category.assoc]
+    Functor.Monoidal.εIso_hom, Functor.map_comp, Category.assoc] at hκ ⊢
   rw [reassoc_of% hκ, ← Φ₀.map_comp_assoc, Functor.Monoidal.ε_η, Φ₀.map_id, Category.id_comp,
     Iso.inv_hom_id_assoc, ← ν₀.map_comp, Functor.Monoidal.ε_η, ν₀.map_id, Category.comp_id]
 
@@ -238,8 +244,8 @@ theorem sheafTransition_eq_of_transpose (X : Over (Spec (.of k)))
       (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left d) hT
 
 /-- **The transposed sheaf statement by induction on the twist.** Let `σ_T` be the transpose of the
-sheaf transition of `T`. If `σ` is monoidal for the tensor structures of `Φ` (`hσ₀`, `hσ₂`), if
-`ν^*(Λ_n ⊗ -) ≅ Λ_n ⊗ ν^*` is monoidal (`hκ₀`, `hκ₂`) and if the transposed statement holds for
+sheaf transition of `T`. If `σ` is monoidal for the tensor structures of `Φ` (`hσ₀`, `hσ₂`) and
+if the transposed statement holds for
 `𝒪_{E,X}(1)` (`h₁`), then it holds for every `𝒪_{E,X}(d)`, `d ∈ ℕ`. -/
 theorem sheafTransitionTranspose_of_monoidal (X : Over (Spec (.of k)))
     [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom] (n : ℕ)
@@ -276,33 +282,6 @@ theorem sheafTransitionTranspose_of_monoidal (X : Over (Spec (.of k)))
         (((finiteCoefficientModEquivalenceTensorIso X.left _).app _).app _).inv ≫
         (finiteCoefficientModEquivalence X.left
             (PadicAlgCl.integersModPow ℓ E.val n)).functor.map (Functor.LaxMonoidal.μ _ A B))
-    (hκ₀ : (Sheaf.extendScalars (Scheme.ProEt.topology X.left)
-          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)).map
-          (Functor.LaxMonoidal.ε ν^*(X.left)[ModuleCat.{u + 1}
-            (integersModPowCoeff.{u} ℓ E.val (n + 1))]) ≫
-        (comparisonUpperStarCompExtendScalarsIso
-          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left).hom.app (𝟙_ _) =
-      Functor.OplaxMonoidal.η _ ≫ Functor.LaxMonoidal.ε _ ≫
-        ν^*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)].map
-          (Functor.Monoidal.εIso (Sheaf.extendScalars X.left.smallEtaleTopology
-            (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n))).hom)
-    (hκ₂ : ∀ P Q, (Sheaf.extendScalars (Scheme.ProEt.topology X.left)
-          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)).map
-          (Functor.LaxMonoidal.μ ν^*(X.left)[ModuleCat.{u + 1}
-            (integersModPowCoeff.{u} ℓ E.val (n + 1))] P Q) ≫
-        (comparisonUpperStarCompExtendScalarsIso
-          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left).hom.app (P ⊗ Q) =
-      Functor.OplaxMonoidal.δ (Sheaf.extendScalars (Scheme.ProEt.topology X.left)
-          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)) _ _ ≫
-        ((comparisonUpperStarCompExtendScalarsIso
-          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left).hom.app P ⊗ₘ
-        (comparisonUpperStarCompExtendScalarsIso
-          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left).hom.app Q) ≫
-        Functor.LaxMonoidal.μ
-          ν^*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)] _ _ ≫
-        ν^*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)].map
-          (Functor.Monoidal.μIso (Sheaf.extendScalars X.left.smallEtaleTopology
-            (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)) P Q).hom)
     (h₁ :
       haveI : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1)) X.left :=
         HasInvertibleExponent.of_hom X.hom
@@ -344,6 +323,10 @@ theorem sheafTransitionTranspose_of_monoidal (X : Over (Spec (.of k)))
   have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) X.left :=
     HasInvertibleExponent.of_hom X.hom
   let := Mod.extendScalarsMonoidal (integersModPowReduction X.left ℓ E.val (n + 1))
+  have hκ₀ := map_εIso_comp_comparisonUpperStarCompExtendScalarsIso_hom_app
+    (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left
+  have hκ₂ := map_μIso_comp_comparisonUpperStarCompExtendScalarsIso_hom_app
+    (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left
   let := Mod.extendScalarsMonoidal (integersModPowReduction X.left ℓ E.val n)
   induction d with
   | zero =>
@@ -396,8 +379,8 @@ theorem sheafTransitionTranspose_of_monoidal (X : Over (Spec (.of k)))
 
 /-- **The sheaf statement for all twists.** The hypothesis of
 `etaleReductionTateTwistObjectCompatible_of_sheaf` holds for every `d ∈ ℕ` if the transposed sheaf
-transition `σ` (`hσ`) is monoidal (`hσ₀`, `hσ₂`), if `ν^*(Λ_n ⊗ -) ≅ Λ_n ⊗ ν^*` is monoidal
-(`hκ₀`, `hκ₂`) and if the transposed statement holds for `𝒪_{E,X}(1)` (`h₁`). -/
+transition `σ` (`hσ`) is monoidal (`hσ₀`, `hσ₂`) and if the transposed statement holds for
+`𝒪_{E,X}(1)` (`h₁`). -/
 theorem sheafTransition_eq_of_monoidal (X : Over (Spec (.of k)))
     [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom] (n : ℕ)
     (σ : ∀ T : Mod (Sheaf (Scheme.ProEt.topology X.left) Ab.{u + 1})
@@ -448,33 +431,6 @@ theorem sheafTransition_eq_of_monoidal (X : Over (Spec (.of k)))
         (((finiteCoefficientModEquivalenceTensorIso X.left _).app _).app _).inv ≫
         (finiteCoefficientModEquivalence X.left
             (PadicAlgCl.integersModPow ℓ E.val n)).functor.map (Functor.LaxMonoidal.μ _ A B))
-    (hκ₀ : (Sheaf.extendScalars (Scheme.ProEt.topology X.left)
-          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)).map
-          (Functor.LaxMonoidal.ε ν^*(X.left)[ModuleCat.{u + 1}
-            (integersModPowCoeff.{u} ℓ E.val (n + 1))]) ≫
-        (comparisonUpperStarCompExtendScalarsIso
-          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left).hom.app (𝟙_ _) =
-      Functor.OplaxMonoidal.η _ ≫ Functor.LaxMonoidal.ε _ ≫
-        ν^*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)].map
-          (Functor.Monoidal.εIso (Sheaf.extendScalars X.left.smallEtaleTopology
-            (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n))).hom)
-    (hκ₂ : ∀ P Q, (Sheaf.extendScalars (Scheme.ProEt.topology X.left)
-          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)).map
-          (Functor.LaxMonoidal.μ ν^*(X.left)[ModuleCat.{u + 1}
-            (integersModPowCoeff.{u} ℓ E.val (n + 1))] P Q) ≫
-        (comparisonUpperStarCompExtendScalarsIso
-          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left).hom.app (P ⊗ Q) =
-      Functor.OplaxMonoidal.δ (Sheaf.extendScalars (Scheme.ProEt.topology X.left)
-          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)) _ _ ≫
-        ((comparisonUpperStarCompExtendScalarsIso
-          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left).hom.app P ⊗ₘ
-        (comparisonUpperStarCompExtendScalarsIso
-          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left).hom.app Q) ≫
-        Functor.LaxMonoidal.μ
-          ν^*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)] _ _ ≫
-        ν^*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)].map
-          (Functor.Monoidal.μIso (Sheaf.extendScalars X.left.smallEtaleTopology
-            (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)) P Q).hom)
     (h₁ :
       haveI : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1)) X.left :=
         HasInvertibleExponent.of_hom X.hom
@@ -518,8 +474,83 @@ theorem sheafTransition_eq_of_monoidal (X : Over (Spec (.of k)))
         CommRing.toRing].map
         (Etale.tateSheafPowChangeMap (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)
           X.left d) := by
-  have h := sheafTransitionTranspose_of_monoidal ℓ E X n σ hσ₀ hσ₂ hκ₀ hκ₂ h₁ d
+  have h := sheafTransitionTranspose_of_monoidal ℓ E X n σ hσ₀ hσ₂ h₁ d
   rw [hσ] at h
   exact_by_kernel sheafTransition_eq_of_transpose ℓ E d X n h
+
+/-- **The unshifted Tate twist step from monoidality and `d = 1`**:
+`EtaleReductionTateTwistObjectCompatible` holds if the transposed sheaf transition `σ` (`hσ`) is
+monoidal (`hσ₀`, `hσ₂`) and if the transposed statement holds for `𝒪_{E,X}(1)` (`h₁`). -/
+theorem etaleReductionTateTwistObjectCompatible_of_monoidal (X : Over (Spec (.of k)))
+    [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom] (n : ℕ)
+    (σ : ∀ T : Mod (Sheaf (Scheme.ProEt.topology X.left) Ab.{u + 1})
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X.left),
+      (Sheaf.extendScalars (Scheme.ProEt.topology X.left)
+          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)).obj
+          ((finiteCoefficientModEquivalence X.left
+            (PadicAlgCl.integersModPow ℓ E.val (n + 1))).functor.obj
+            ((Mod.extendScalars (integersModPowReduction X.left ℓ E.val (n + 1))).obj T)) ⟶
+        (finiteCoefficientModEquivalence X.left (PadicAlgCl.integersModPow ℓ E.val n)).functor.obj
+          ((Mod.extendScalars (integersModPowReduction X.left ℓ E.val n)).obj T))
+    (hσ : ∀ T, σ T =
+      (Sheaf.extendScalars (Scheme.ProEt.topology X.left)
+          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)).map
+          ((finiteCoefficientModEquivalence X.left
+            (PadicAlgCl.integersModPow ℓ E.val (n + 1))).functor.map
+            ((Mod.extendScalarsTransition _ _ _
+              (integersModPowReduction_comp_integersModPowTransition X.left ℓ E.val n)).app T) ≫
+          (finiteCoefficientModEquivalenceComapIso X.left
+            (PadicAlgCl.integersModPowTransition ℓ E.val n)).hom.app
+            ((Mod.extendScalars (integersModPowReduction X.left ℓ E.val n)).obj T)) ≫
+        (Sheaf.extendScalarsAdjunction (Scheme.ProEt.topology X.left)
+          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)).counit.app
+          ((finiteCoefficientModEquivalence X.left
+            (PadicAlgCl.integersModPow ℓ E.val n)).functor.obj
+            ((Mod.extendScalars (integersModPowReduction X.left ℓ E.val n)).obj T)))
+    (hσ₀ :
+      letI := Mod.extendScalarsMonoidal (integersModPowReduction X.left ℓ E.val (n + 1))
+      letI := Mod.extendScalarsMonoidal (integersModPowReduction X.left ℓ E.val n)
+      σ (𝟙_ _) = (Sheaf.extendScalars (Scheme.ProEt.topology X.left)
+          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)).map
+          ((finiteCoefficientModEquivalence X.left
+            (PadicAlgCl.integersModPow ℓ E.val (n + 1))).functor.map
+            (Functor.OplaxMonoidal.η _) ≫ (finiteCoefficientModEquivalenceUnitIso X.left _).hom) ≫
+        Functor.OplaxMonoidal.η _ ≫ (finiteCoefficientModEquivalenceUnitIso X.left _).inv ≫
+        (finiteCoefficientModEquivalence X.left
+            (PadicAlgCl.integersModPow ℓ E.val n)).functor.map (Functor.LaxMonoidal.ε _))
+    (hσ₂ : ∀ A B,
+      letI := Mod.extendScalarsMonoidal (integersModPowReduction X.left ℓ E.val (n + 1))
+      letI := Mod.extendScalarsMonoidal (integersModPowReduction X.left ℓ E.val n)
+      σ (A ⊗ B) = (Sheaf.extendScalars (Scheme.ProEt.topology X.left)
+          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)).map
+          ((finiteCoefficientModEquivalence X.left
+            (PadicAlgCl.integersModPow ℓ E.val (n + 1))).functor.map
+            (Functor.OplaxMonoidal.δ _ A B) ≫
+            (((finiteCoefficientModEquivalenceTensorIso X.left _).app _).app _).hom) ≫
+        Functor.OplaxMonoidal.δ _ _ _ ≫ (σ A ⊗ₘ σ B) ≫
+        (((finiteCoefficientModEquivalenceTensorIso X.left _).app _).app _).inv ≫
+        (finiteCoefficientModEquivalence X.left
+            (PadicAlgCl.integersModPow ℓ E.val n)).functor.map (Functor.LaxMonoidal.μ _ A B))
+    (h₁ :
+      haveI : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1)) X.left :=
+        HasInvertibleExponent.of_hom X.hom
+      haveI : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) X.left :=
+        HasInvertibleExponent.of_hom X.hom
+      σ (integralTateTwistOne X.left ℓ E.val) ≫
+          (finiteCoefficientModEquivalenceExtendScalarsIntegralTateTwistOneIso ℓ E.val n
+            X.hom).hom =
+        (Sheaf.extendScalars (Scheme.ProEt.topology X.left)
+          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)).map
+          (finiteCoefficientModEquivalenceExtendScalarsIntegralTateTwistOneIso ℓ E.val (n + 1)
+            X.hom).hom ≫
+        (comparisonUpperStarCompExtendScalarsIso
+          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left).hom.app
+          (Etale.tateSheaf (integersModPowCoeff.{u} ℓ E.val (n + 1)) X.left) ≫
+        ν^*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)].map
+          (Etale.sheafExtendScalarsTateSheafIso
+            (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left).hom) :
+    EtaleReductionTateTwistObjectCompatible ℓ E d X n :=
+  etaleReductionTateTwistObjectCompatible_of_sheaf ℓ E d X n
+    (sheafTransition_eq_of_monoidal ℓ E X n σ hσ hσ₀ hσ₂ h₁ d)
 
 end AlgebraicGeometry.ProEtale.CondensedRing
