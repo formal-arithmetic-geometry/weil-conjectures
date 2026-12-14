@@ -181,6 +181,37 @@ lemma comparisonAdjunction_homEquiv_unit_app_comp_map_comparisonUpperStarFreeIso
   rw [Adjunction.homEquiv_unit, key, Functor.map_comp, reassoc_of% h', ← Functor.map_comp]
   erw [Iso.inv_hom_id_app, CategoryTheory.Functor.map_id, Category.comp_id]
 
+/-- The generators `ν^* F ⟶ ν^*(Λ ⊗_ℤ F)` are natural in the étale abelian sheaf `F`. -/
+@[reassoc]
+lemma unit_app_comp_map_comparisonUpperStarFreeIso_hom_app_naturality
+    {M M' : Sheaf X.smallEtaleTopology Ab.{u + 1}} (g : M ⟶ M') :
+    (Mod.freeForgetAdjunction (condensedRingObj (Profinite.continuousMapRingObj T) X)).unit.app
+        (ν^*(X)[Ab.{u + 1}].obj M) ≫
+      (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})).map
+        ((comparisonUpperStarFreeIso T X).hom.app M) ≫
+      (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})).map
+        (ν^*(X)[ModuleCat.{u + 1} (ULift.{u + 1} T)].map
+          ((Etale.extendScalars (ULift.{u + 1} T) X).map g)) =
+      ν^*(X)[Ab.{u + 1}].map g ≫
+        (Mod.freeForgetAdjunction (condensedRingObj (Profinite.continuousMapRingObj T) X)).unit.app
+          (ν^*(X)[Ab.{u + 1}].obj M') ≫
+        (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})).map
+          ((comparisonUpperStarFreeIso T X).hom.app M') := by
+  have n := (comparisonUpperStarFreeIso T X).hom.naturality g
+  dsimp only [Functor.comp_map] at n
+  have nu : (Mod.freeForgetAdjunction
+      (condensedRingObj (Profinite.continuousMapRingObj T) X)).unit.app
+        (ν^*(X)[Ab.{u + 1}].obj M) ≫
+      ((Mod.freeFunctor _).map (ν^*(X)[Ab.{u + 1}].map g)).hom =
+      ν^*(X)[Ab.{u + 1}].map g ≫ (Mod.freeForgetAdjunction
+        (condensedRingObj (Profinite.continuousMapRingObj T) X)).unit.app
+          (ν^*(X)[Ab.{u + 1}].obj M') :=
+    ((Mod.freeForgetAdjunction _).unit.naturality _).symm
+  rw [← Functor.map_comp, ← n, Functor.map_comp, ← Category.assoc]
+  exact (congrArg (fun h ↦ h ≫
+    (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})).map
+      ((comparisonUpperStarFreeIso T X).hom.app M')) nu).trans (Category.assoc _ _ _)
+
 section ExtendScalars
 
 variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] (φ : Λ →+* Λ')
