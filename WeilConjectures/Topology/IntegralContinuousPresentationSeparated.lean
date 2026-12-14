@@ -58,14 +58,14 @@ private theorem exists_matrix_solution
     obtain ⟨v, hv⟩ := hb s
     exact ⟨⟨(s, v), hv⟩, rfl⟩
   obtain ⟨t, ht, hsec⟩ := CompactT2.ExtremallyDisconnected.projective
-    (A := S) continuous_id (continuous_fst.comp continuous_subtype_val) hp
+    (A := S) continuous_id (continuous_fst.comp continuous_subtypeVal) hp
   refine ⟨fun j ↦ ⟨fun s ↦ (t s).val.2 j,
-    (continuous_apply j).comp (continuous_snd.comp (continuous_subtype_val.comp ht))⟩, ?_⟩
+    (continuous_apply j).comp (continuous_snd.comp (continuous_subtypeVal.comp ht))⟩, ?_⟩
   intro i
   apply ContinuousMap.ext
   intro s
   have hs : (t s).val.1 = s := congrFun hsec s
-  simpa [ContinuousMap.coe_sum, hs] using (t s).property i
+  simpa [FunLike.coe_sum, hs] using (t s).property i
 
 /-- A continuous finite presentation on a Stonean test is separated for powers
 of an element of the maximal ideal of a compact Noetherian local ring. -/

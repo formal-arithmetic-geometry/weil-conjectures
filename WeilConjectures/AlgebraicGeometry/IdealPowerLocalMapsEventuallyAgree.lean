@@ -35,28 +35,28 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem powers_range {X : Scheme.{u}} {I : X.Modules}
     (ι : I ⟶ SheafOfModules.unit X.ringCatSheaf) [I.IsQuasicoherent]
     (V : X.affineOpens) (n : ℕ) :
-    (LinearMap.range ((idealSheafPower ι n).2.val.app (op V.1)).hom :
-      Ideal Γ(X, V.1)) =
-      (LinearMap.range (ι.val.app (op V.1)).hom : Ideal Γ(X, V.1)) ^ n := by
+    (LinearMap.range ((idealSheafPower ι n).2.val.app (op V.val)).hom :
+      Ideal Γ(X, V.val)) =
+      (LinearMap.range (ι.val.app (op V.val)).hom : Ideal Γ(X, V.val)) ^ n := by
   induction n using Nat.twoStepInduction with
   | zero => change LinearMap.range LinearMap.id = _; simp
   | one => simp [idealSheafPower]
   | more n _ ih =>
     have := Modules.powers_qc ι (n + 1)
     change LinearMap.range
-      (((idealSheafPower ι (n + 1)).2.val.app (op V.1)).hom.comp
-        ((idealModuleProductι ι (idealSheafPower ι (n + 1)).1).val.app (op V.1)).hom) = _
+      (((idealSheafPower ι (n + 1)).2.val.app (op V.val)).hom.comp
+        ((idealModuleProductι ι (idealSheafPower ι (n + 1)).1).val.app (op V.val)).hom) = _
     rw [LinearMap.range_comp]
     have hr : LinearMap.range ((idealModuleProductι ι
-        (idealSheafPower ι (n + 1)).1).val.app (op V.1)).hom =
-        (LinearMap.range (ι.val.app (op V.1)).hom : Ideal Γ(X, V.1)) •
-          (⊤ : Submodule Γ(X, V.1) Γ((idealSheafPower ι (n + 1)).1, V.1)) :=
+        (idealSheafPower ι (n + 1)).1).val.app (op V.val)).hom =
+        (LinearMap.range (ι.val.app (op V.val)).hom : Ideal Γ(X, V.val)) •
+          (⊤ : Submodule Γ(X, V.val) Γ((idealSheafPower ι (n + 1)).1, V.val)) :=
       SetLike.coe_injective (Modules.multiplication_range ι
         (idealSheafPower ι (n + 1)).1 V)
     rw [hr, Submodule.map_smul'', Submodule.map_top, ih, Ideal.smul_eq_mul]
-    change (LinearMap.range (ι.val.app (op V.1)).hom : Ideal Γ(X, V.1)) *
-      (LinearMap.range (ι.val.app (op V.1)).hom : Ideal Γ(X, V.1)) ^ (n + 1) =
-      (LinearMap.range (ι.val.app (op V.1)).hom : Ideal Γ(X, V.1)) ^ (n + 2)
+    change (LinearMap.range (ι.val.app (op V.val)).hom : Ideal Γ(X, V.val)) *
+      (LinearMap.range (ι.val.app (op V.val)).hom : Ideal Γ(X, V.val)) ^ (n + 1) =
+      (LinearMap.range (ι.val.app (op V.val)).hom : Ideal Γ(X, V.val)) ^ (n + 2)
     exact (pow_succ' _ _).symm
 
 set_option backward.isDefEq.respectTransparency false in
@@ -130,13 +130,13 @@ private theorem local_app_res {X : Scheme.{u}} {M N : X.Modules}
 set_option backward.isDefEq.respectTransparency false in
 private theorem local_affine_zero {X : Scheme.{u}} {M N : X.Modules}
     [M.IsQuasicoherent] {T : X.Opens} (φ : M.over T ⟶ N.over T)
-    (A : X.affineOpens) (hAT : A.1 ≤ T)
-    (hφ : ∀ s : Γ(M, A.1), φ.val.app (op (Over.mk (homOfLE hAT))) s = 0) :
-    ∀ (W : X.Opens) (hWA : W ≤ A.1),
+    (A : X.affineOpens) (hAT : A.val ≤ T)
+    (hφ : ∀ s : Γ(M, A.val), φ.val.app (op (Over.mk (homOfLE hAT))) s = 0) :
+    ∀ (W : X.Opens) (hWA : W ≤ A.val),
       φ.val.app (op (Over.mk (homOfLE (hWA.trans hAT)))) = 0 := by
-  have hb (g : Γ(X, A.1)) (s : Γ(M, X.basicOpen g)) :
+  have hb (g : Γ(X, A.val)) (s : Γ(M, X.basicOpen g)) :
       φ.val.app (op (Over.mk (homOfLE ((X.basicOpen_le g).trans hAT)))) s = 0 := by
-    obtain ⟨k, t, ht⟩ := Modules.exists_map_eq_pow_smul_of_isAffineOpen M A.2 g s
+    obtain ⟨k, t, ht⟩ := Modules.exists_map_eq_pow_smul_of_isAffineOpen M A.property g s
     have h := congrArg
       (fun z ↦ φ.val.app (op (Over.mk
         (homOfLE ((X.basicOpen_le g).trans hAT)))) z) ht
@@ -145,18 +145,18 @@ private theorem local_affine_zero {X : Scheme.{u}} {M N : X.Modules}
     exact (hu.pow k).smul_left_cancel.mp (h.symm.trans (smul_zero _).symm)
   intro W hWA
   ext s
-  let B := {g : Γ(X, A.1) // X.basicOpen g ≤ W}
+  let B := {g : Γ(X, A.val) // X.basicOpen g ≤ W}
   refine TopCat.Sheaf.eq_of_locally_eq' ⟨N.presheaf, N.isSheaf⟩
-    (fun i : B ↦ X.basicOpen i.1) W (fun i ↦ homOfLE i.2) ?_ _ _ ?_
+    (fun i : B ↦ X.basicOpen i.val) W (fun i ↦ homOfLE i.property) ?_ _ _ ?_
   · intro x hx
-    obtain ⟨g, hg, hxg⟩ := A.2.exists_basicOpen_le ⟨x, hx⟩ (hWA hx)
+    obtain ⟨g, hg, hxg⟩ := A.property.exists_basicOpen_le ⟨x, hx⟩ (hWA hx)
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨g, hg⟩, hxg⟩
   · intro i
-    change N.presheaf.map (homOfLE i.2).op
+    change N.presheaf.map (homOfLE i.property).op
       (φ.val.app (op (Over.mk (homOfLE (hWA.trans hAT)))) s) =
-      N.presheaf.map (homOfLE i.2).op (0 : Γ(N, W))
+      N.presheaf.map (homOfLE i.property).op (0 : Γ(N, W))
     rw [← local_app_res φ (hWA.trans hAT), map_zero]
-    exact hb i.1 _
+    exact hb i.val _
 
 set_option backward.isDefEq.respectTransparency false in
 -- Allow elaboration of repeated restrictions to the over-site.
@@ -173,34 +173,34 @@ private theorem local_affine_eventually_zero
     (hone : ∀ n : ℕ, (idealSheafPower ι n).2.app U (one n) = (1 : Γ(X, U)))
     (hr : ∀ (n m : ℕ) (h : n ≤ m),
       r n m h ≫ (idealSheafPower ι n).2 = (idealSheafPower ι m).2)
-    (T : X.Opens) (A : X.affineOpens) (hAT : A.1 ≤ T) (n : ℕ)
+    (T : X.Opens) (A : X.affineOpens) (hAT : A.val ≤ T) (n : ℕ)
     (φ : ((idealSheafPower ι n).1).over T ⟶ F.over T)
     (hφ : ∀ (W : X.Opens) (hWU : W ≤ U) (hWT : W ≤ T),
       φ.val.app (op (Over.mk (homOfLE hWT)))
         (((idealSheafPower ι n).1).presheaf.map (homOfLE hWU).op (one n)) = 0) :
-    ∃ (m : ℕ) (h : n ≤ m), ∀ (W : X.Opens) (hWA : W ≤ A.1),
+    ∃ (m : ℕ) (h : n ≤ m), ∀ (W : X.Opens) (hWA : W ≤ A.val),
       (r n m h).val.app (op W) ≫
         φ.val.app (op (Over.mk (homOfLE (hWA.trans hAT)))) = 0 := by
-  let J : Ideal Γ(X, A.1) := LinearMap.range (ι.val.app (op A.1)).hom
-  let ψ : Γ((idealSheafPower ι n).1, A.1) →ₗ[Γ(X, A.1)] Γ(F, A.1) :=
+  let J : Ideal Γ(X, A.val) := LinearMap.range (ι.val.app (op A.val)).hom
+  let ψ : Γ((idealSheafPower ι n).1, A.val) →ₗ[Γ(X, A.val)] Γ(F, A.val) :=
     (φ.val.app (op (Over.mk (homOfLE hAT)))).hom
-  have : Module.Finite Γ(X, A.1) Γ(I, A.1) := Modules.finite_sections_of_finiteType I A.2
-  let i : Γ(I, A.1) →ₗ[Γ(X, A.1)] Γ(X, A.1) := (ι.val.app (op A.1)).hom
+  have : Module.Finite Γ(X, A.val) Γ(I, A.val) := Modules.finite_sections_of_finiteType I A.property
+  let i : Γ(I, A.val) →ₗ[Γ(X, A.val)] Γ(X, A.val) := (ι.val.app (op A.val)).hom
   have hfg : J.FG := Submodule.fg_range i
-  have : Module.Finite Γ(X, A.1) Γ((idealSheafPower ι n).1, A.1) := by
+  have : Module.Finite Γ(X, A.val) Γ((idealSheafPower ι n).1, A.val) := by
     apply Module.Finite.of_fg_top
     apply Submodule.fg_of_fg_map_injective
-      ((idealSheafPower ι n).2.val.app (op A.1)).hom
-      (formalPolynomial_power_injective ι n A.1)
+      ((idealSheafPower ι n).2.val.app (op A.val)).hom
+      (formalPolynomial_power_injective ι n A.val)
     rw [Submodule.map_top, powers_range ι A n]
     exact hfg.pow
-  have : Module.Finite Γ(X, A.1) (LinearMap.range ψ) :=
+  have : Module.Finite Γ(X, A.val) (LinearMap.range ψ) :=
     Module.Finite.of_fg (Submodule.fg_range ψ)
   have hrad : J ≤ (LinearMap.range ψ).annihilator.radical := by
     intro f hf
     apply mem_radical_annihilator_of_pow_torsion f
     intro y
-    have hBU := basicOpen_le_surjective_stalk ι A.1 f hf U hU
+    have hBU := basicOpen_le_surjective_stalk ι A.val f hf U hU
     have hBT := (X.basicOpen_le f).trans hAT
     let oneB : Γ((idealSheafPower ι n).1, X.basicOpen f) :=
       (idealSheafPower ι n).1.presheaf.map (homOfLE hBU).op (one n)
@@ -228,37 +228,37 @@ private theorem local_affine_eventually_zero
         (φ.val.app (op (Over.mk (homOfLE hAT))) s) = 0
       rw [← local_app_res φ hAT]
       exact hz _
-    obtain ⟨k, hk⟩ := Modules.exists_pow_smul_eq_zero_of_isAffineOpen F A.2 f y.val hy
+    obtain ⟨k, hk⟩ := Modules.exists_pow_smul_eq_zero_of_isAffineOpen F A.property f y.val hy
     exact ⟨k, Subtype.ext hk⟩
   obtain ⟨k, hk⟩ := Ideal.exists_pow_le_of_le_radical_of_fg hrad hfg
   have hnm : n ≤ n + k := Nat.le_add_right n k
-  have hrange : LinearMap.range ((r n (n + k) hnm).val.app (op A.1)).hom ≤
-      J ^ k • (⊤ : Submodule Γ(X, A.1) Γ((idealSheafPower ι n).1, A.1)) := by
+  have hrange : LinearMap.range ((r n (n + k) hnm).val.app (op A.val)).hom ≤
+      J ^ k • (⊤ : Submodule Γ(X, A.val) Γ((idealSheafPower ι n).1, A.val)) := by
     intro t ht
     obtain ⟨s, rfl⟩ := ht
-    let j := ((idealSheafPower ι n).2.val.app (op A.1)).hom
-    have hinj := formalPolynomial_power_injective ι n A.1
+    let j := ((idealSheafPower ι n).2.val.app (op A.val)).hom
+    have hinj := formalPolynomial_power_injective ι n A.val
     have hmap : Submodule.map j
-        (J ^ k • (⊤ : Submodule Γ(X, A.1) Γ((idealSheafPower ι n).1, A.1))) =
+        (J ^ k • (⊤ : Submodule Γ(X, A.val) Γ((idealSheafPower ι n).1, A.val))) =
         J ^ (n + k) := by
       rw [Submodule.map_smul'', Submodule.map_top, powers_range ι A n,
         Ideal.smul_eq_mul, ← pow_add, Nat.add_comm k n]
-    have hmem : j (((r n (n + k) hnm).val.app (op A.1)).hom s) ∈ J ^ (n + k) := by
-      have he := congrArg (fun f ↦ f.app A.1 s) (hr n (n + k) hnm)
-      change (r n (n + k) hnm ≫ (idealSheafPower ι n).2).app A.1 s ∈ _
+    have hmem : j (((r n (n + k) hnm).val.app (op A.val)).hom s) ∈ J ^ (n + k) := by
+      have he := congrArg (fun f ↦ f.app A.val s) (hr n (n + k) hnm)
+      change (r n (n + k) hnm ≫ (idealSheafPower ι n).2).app A.val s ∈ _
       rw [he]
       exact powers_range ι A (n + k) ▸ LinearMap.mem_range_self _ s
     rw [← hmap] at hmem
     obtain ⟨t, ht, he⟩ := hmem
     exact hinj he ▸ ht
   let χ := (r n (n + k) hnm).over T ≫ φ
-  have hzero : ∀ s : Γ((idealSheafPower ι (n + k)).1, A.1),
+  have hzero : ∀ s : Γ((idealSheafPower ι (n + k)).1, A.val),
       χ.val.app (op (Over.mk (homOfLE hAT))) s = 0 := by
     intro s
     have hmem := hrange (LinearMap.mem_range_self
-      ((r n (n + k) hnm).val.app (op A.1)).hom s)
-    have hker : J ^ k • (⊤ : Submodule Γ(X, A.1)
-        Γ((idealSheafPower ι n).1, A.1)) ≤ LinearMap.ker ψ := by
+      ((r n (n + k) hnm).val.app (op A.val)).hom s)
+    have hker : J ^ k • (⊤ : Submodule Γ(X, A.val)
+        Γ((idealSheafPower ι n).1, A.val)) ≤ LinearMap.ker ψ := by
       apply Submodule.smul_le.mpr
       intro a ha t _
       change ψ (a • t) = 0
@@ -326,22 +326,22 @@ theorem ideal_power_local_maps_eventually_agree
   obtain ⟨S, hfin, hcover⟩ :=
     isCompact_and_isOpen_iff_finite_and_eq_biUnion_affineOpens.mp
       ⟨hcompact, T.isOpen⟩
-  have hAT (A : S) : A.1.1 ≤ T := by
+  have hAT (A : S) : A.val.val ≤ T := by
     intro x hx
     change x ∈ (V : Set X) ∩ (V' : Set X)
     rw [hcover]
-    exact Set.mem_iUnion.mpr ⟨A.1, Set.mem_iUnion.mpr ⟨A.2, hx⟩⟩
-  have hcover' : (⨆ A : S, A.1.1) = T := by
+    exact Set.mem_iUnion.mpr ⟨A.val, Set.mem_iUnion.mpr ⟨A.property, hx⟩⟩
+  have hcover' : (⨆ A : S, A.val.val) = T := by
     ext x
     simpa [T] using (Set.ext_iff.mp hcover x).symm
   have hlocal (A : S) :=
-    local_affine_eventually_zero ι F U one r hU hone hr T A.1 (hAT A) n φ hφ
+    local_affine_eventually_zero ι F U one r hU hone hr T A.val (hAT A) n φ hφ
   choose k hk hzero using hlocal
   have := hfin.to_subtype
   let := Fintype.ofFinite S
   let m := max n (Finset.univ.sup k)
   have hnm : n ≤ m := le_max_left _ _
-  have hzlocal (A : S) (W : X.Opens) (hWA : W ≤ A.1.1) :
+  have hzlocal (A : S) (W : X.Opens) (hWA : W ≤ A.val.val) :
       (r n m hnm).val.app (op W) ≫
         φ.val.app (op (Over.mk (homOfLE (hWA.trans (hAT A))))) = 0 := by
     have hkm : k A ≤ m := (Finset.le_sup (Finset.mem_univ A)).trans (le_max_right _ _)
@@ -360,14 +360,14 @@ theorem ideal_power_local_maps_eventually_agree
     change χ.val.app (op (Over.mk (homOfLE hWT))) = 0
     ext s
     refine TopCat.Sheaf.eq_of_locally_eq' ⟨F.presheaf, F.isSheaf⟩
-      (fun A : S ↦ W ⊓ A.1.1) W (fun _ ↦ homOfLE inf_le_left) ?_ _ _ ?_
+      (fun A : S ↦ W ⊓ A.val.val) W (fun _ ↦ homOfLE inf_le_left) ?_ _ _ ?_
     · rw [← inf_iSup_eq, hcover', inf_eq_left.mpr hWT]
     · intro A
       change F.presheaf.map (homOfLE inf_le_left).op
         (χ.val.app (op (Over.mk (homOfLE hWT))) s) =
         F.presheaf.map (homOfLE inf_le_left).op (0 : Γ(F, W))
-      erw [← local_app_res χ hWT (inf_le_left : W ⊓ A.1.1 ≤ W), map_zero]
-      have hh := ConcreteCategory.congr_hom (hzlocal A (W ⊓ A.1.1) inf_le_right)
+      erw [← local_app_res χ hWT (inf_le_left : W ⊓ A.val.val ≤ W), map_zero]
+      have hh := ConcreteCategory.congr_hom (hzlocal A (W ⊓ A.val.val) inf_le_right)
         ((idealSheafPower ι m).1.presheaf.map (homOfLE inf_le_left).op s)
       exact hh
   refine ⟨m, hnm, ?_⟩

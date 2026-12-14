@@ -43,7 +43,7 @@ theorem integral_ideal_generic_stalk (X : Scheme.{u}) [IsIntegral X]
       Function.Injective
         ((RingedSpace.moduleStalkFunctor X.toRingedSpace (genericPoint X)).map
           J.toModulesι).hom ∧
-      (J ≠ ⊥ ↔ ∀ U : X.affineOpens, Nonempty U.1 → J.ideal U ≠ ⊥) ∧
+      (J ≠ ⊥ ↔ ∀ U : X.affineOpens, Nonempty U.val → J.ideal U ≠ ⊥) ∧
       (J ≠ ⊥ ↔
         Nontrivial ((RingedSpace.moduleStalkFunctor X.toRingedSpace (genericPoint X)).obj
           J.toModules)) ∧

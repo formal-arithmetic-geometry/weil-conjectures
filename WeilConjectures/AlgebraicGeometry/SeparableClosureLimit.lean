@@ -10,6 +10,7 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Affine
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Connected
 public import Mathlib.FieldTheory.IsSepClosed
 public import WeilConjectures.Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+public import Mathlib.CategoryTheory.Filtered.Connected
 
 /-!
 # Base change to the separable closure as a cofiltered limit
@@ -50,10 +51,11 @@ instance SepFiniteSubfield.instNonempty : Nonempty (SepFiniteSubfield k) :=
 
 instance SepFiniteSubfield.instIsDirected : IsDirected (SepFiniteSubfield k) (· ≤ ·) where
   directed L₁ L₂ := by
-    have := L₁.2
-    have := L₂.2
-    exact ⟨⟨L₁.1 ⊔ L₂.1, IntermediateField.finiteDimensional_sup _ _⟩, le_sup_left (a := L₁.1),
-      le_sup_right (a := L₁.1)⟩
+    have := L₁.property
+    have := L₂.property
+    exact ⟨⟨L₁.val ⊔ L₂.val, IntermediateField.finiteDimensional_sup _ _⟩, le_sup_left (a :=
+        L₁.val),
+      le_sup_right (a := L₁.val)⟩
 
 /-- Two finite subextensions are contained in a third one. -/
 lemma SepFiniteSubfield.exists_ge {k : Type u} [Field k] (L M : SepFiniteSubfield k) :
@@ -61,7 +63,7 @@ lemma SepFiniteSubfield.exists_ge {k : Type u} [Field k] (L M : SepFiniteSubfiel
   @directed_of _ (· ≤ ·) (SepFiniteSubfield.instIsDirected k) L M
 
 instance SepFiniteSubfield.instIsFiltered : IsFiltered (SepFiniteSubfield k) :=
-  @isFiltered_of_directed_le_nonempty _ _ (SepFiniteSubfield.instIsDirected k) _
+  @instIsFilteredOfIsDirectedOrderOfNonempty _ _ (SepFiniteSubfield.instIsDirected k) _
 
 variable {k}
 
@@ -71,7 +73,7 @@ noncomputable def SepFiniteSubfield.adjoin (x : SeparableClosure k) : SepFiniteS
     IntermediateField.adjoin.finiteDimensional (Algebra.IsIntegral.isIntegral x)⟩
 
 lemma SepFiniteSubfield.mem_adjoin (x : SeparableClosure k) :
-    x ∈ (SepFiniteSubfield.adjoin x).1 :=
+    x ∈ (SepFiniteSubfield.adjoin x).val :=
   IntermediateField.mem_adjoin_simple_self k x
 
 variable (k)
@@ -79,14 +81,14 @@ variable (k)
 /-- The diagram `L ↦ L` of the finite subextensions of `kˢᵉᵖ / k` in `CommRingCat`. -/
 @[simps]
 noncomputable def sepFiniteSubfieldDiagram : SepFiniteSubfield k ⥤ CommRingCat.{u} where
-  obj L := .of L.1
+  obj L := .of L.val
   map {L L'} f := CommRingCat.ofHom (IntermediateField.inclusion (leOfHom f)).toRingHom
 
 /-- The separable closure `kˢᵉᵖ` as a cocone over its finite subextensions. -/
 @[simps]
 noncomputable def sepFiniteSubfieldCocone : Cocone (sepFiniteSubfieldDiagram k) where
   pt := .of (SeparableClosure k)
-  ι := { app L := CommRingCat.ofHom L.1.val.toRingHom }
+  ι := { app L := CommRingCat.ofHom L.val.val.toRingHom }
 
 variable {k}
 
@@ -97,7 +99,7 @@ noncomputable def sepFiniteSubfieldDescFun (s : Cocone (sepFiniteSubfieldDiagram
   (s.ι.app (SepFiniteSubfield.adjoin x)).hom ⟨x, SepFiniteSubfield.mem_adjoin x⟩
 
 lemma sepFiniteSubfieldDescFun_eq (s : Cocone (sepFiniteSubfieldDiagram k))
-    (L : SepFiniteSubfield k) (x : L.1) : sepFiniteSubfieldDescFun s x = (s.ι.app L).hom x := by
+    (L : SepFiniteSubfield k) (x : L.val) : sepFiniteSubfieldDescFun s x = (s.ι.app L).hom x := by
   obtain ⟨M, hLM, hxM⟩ :=
     SepFiniteSubfield.exists_ge L (SepFiniteSubfield.adjoin (x : SeparableClosure k))
   have h₁ := ConcreteCategory.congr_hom (s.w (homOfLE hLM)) x
@@ -115,11 +117,11 @@ noncomputable def isColimitSepFiniteSubfieldCocone : IsColimit (sepFiniteSubfiel
       map_mul' x y := by
         obtain ⟨M, hM₁, hM₂⟩ := SepFiniteSubfield.exists_ge (SepFiniteSubfield.adjoin x)
           (SepFiniteSubfield.adjoin y)
-        have hx : x ∈ M.1 := hM₁ (SepFiniteSubfield.mem_adjoin x)
-        have hy : y ∈ M.1 := hM₂ (SepFiniteSubfield.mem_adjoin y)
+        have hx : x ∈ M.val := hM₁ (SepFiniteSubfield.mem_adjoin x)
+        have hy : y ∈ M.val := hM₂ (SepFiniteSubfield.mem_adjoin y)
         rw [sepFiniteSubfieldDescFun_eq s M ⟨x, hx⟩, sepFiniteSubfieldDescFun_eq s M ⟨y, hy⟩]
         exact (sepFiniteSubfieldDescFun_eq s M ⟨x * y, mul_mem hx hy⟩).trans
-          (map_mul (s.ι.app M).hom (⟨x, hx⟩ : M.1) ⟨y, hy⟩)
+          (map_mul (s.ι.app M).hom (⟨x, hx⟩ : M.val) ⟨y, hy⟩)
       map_zero' := by
         have h := sepFiniteSubfieldDescFun_eq s ⟨⊥, inferInstance⟩ 0
         rw [map_zero] at h
@@ -127,11 +129,11 @@ noncomputable def isColimitSepFiniteSubfieldCocone : IsColimit (sepFiniteSubfiel
       map_add' x y := by
         obtain ⟨M, hM₁, hM₂⟩ := SepFiniteSubfield.exists_ge (SepFiniteSubfield.adjoin x)
           (SepFiniteSubfield.adjoin y)
-        have hx : x ∈ M.1 := hM₁ (SepFiniteSubfield.mem_adjoin x)
-        have hy : y ∈ M.1 := hM₂ (SepFiniteSubfield.mem_adjoin y)
+        have hx : x ∈ M.val := hM₁ (SepFiniteSubfield.mem_adjoin x)
+        have hy : y ∈ M.val := hM₂ (SepFiniteSubfield.mem_adjoin y)
         rw [sepFiniteSubfieldDescFun_eq s M ⟨x, hx⟩, sepFiniteSubfieldDescFun_eq s M ⟨y, hy⟩]
         exact (sepFiniteSubfieldDescFun_eq s M ⟨x + y, add_mem hx hy⟩).trans
-          (map_add (s.ι.app M).hom (⟨x, hx⟩ : M.1) ⟨y, hy⟩) }
+          (map_add (s.ι.app M).hom (⟨x, hx⟩ : M.val) ⟨y, hy⟩) }
   fac s L := by
     ext x
     exact sepFiniteSubfieldDescFun_eq s L x
@@ -148,8 +150,8 @@ variable {k : Type u} [Field k] {Z : Scheme.{u}} (t : Z ⟶ Spec (.of k))
 
 /-- The structure morphism `Spec L ⟶ Spec k` of a finite subextension `L`. -/
 noncomputable def SepFiniteSubfield.specHom (L : SepFiniteSubfield k) :
-    Spec (.of L.1) ⟶ Spec (.of k) :=
-  Spec.map (CommRingCat.ofHom (algebraMap k L.1))
+    Spec (.of L.val) ⟶ Spec (.of k) :=
+  Spec.map (CommRingCat.ofHom (algebraMap k L.val))
 
 /-- The structure morphism `Spec kˢᵉᵖ ⟶ Spec k`. -/
 noncomputable def specSeparableClosureHom (k : Type u) [Field k] :
@@ -158,7 +160,7 @@ noncomputable def specSeparableClosureHom (k : Type u) [Field k] :
 
 /-- The morphism `Spec L ⟶ Spec L'` induced by an inclusion `L' ≤ L`. -/
 noncomputable def SepFiniteSubfield.specInclusion {L L' : SepFiniteSubfield k} (h : L' ≤ L) :
-    Spec (.of L.1) ⟶ Spec (.of L'.1) :=
+    Spec (.of L.val) ⟶ Spec (.of L'.val) :=
   Spec.map (CommRingCat.ofHom (IntermediateField.inclusion h).toRingHom)
 
 @[reassoc (attr := simp)]
@@ -169,8 +171,8 @@ lemma SepFiniteSubfield.specInclusion_specHom {L L' : SepFiniteSubfield k} (h : 
 
 /-- The morphism `Spec kˢᵉᵖ ⟶ Spec L` of a finite subextension `L`. -/
 noncomputable def SepFiniteSubfield.specVal (L : SepFiniteSubfield k) :
-    Spec (.of (SeparableClosure k)) ⟶ Spec (.of L.1) :=
-  Spec.map (CommRingCat.ofHom L.1.val.toRingHom)
+    Spec (.of (SeparableClosure k)) ⟶ Spec (.of L.val) :=
+  Spec.map (CommRingCat.ofHom L.val.val.toRingHom)
 
 @[reassoc (attr := simp)]
 lemma SepFiniteSubfield.specVal_specHom (L : SepFiniteSubfield k) :

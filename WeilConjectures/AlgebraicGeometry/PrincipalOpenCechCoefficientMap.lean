@@ -179,7 +179,7 @@ theorem principalOpenCech_coefficient_map_exists
           ((modulesSpecToSheaf.obj (I.X (n + 1 + 1 - (S.val.card : ℤ)))).obj.map
             (homOfLE (hle S.val j.val)).op) hc).trans hr.symm
       next h => exact ψ.hom.map_zero.symm
-  exact ⟨CochainComplex.ofHom φ hcomm, hφ⟩
+  exact ⟨CochainComplex.ofHom φ fun n ↦ (hcomm n).symm, hφ⟩
 
 
 end AlgebraicGeometry

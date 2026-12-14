@@ -79,19 +79,19 @@ lemma exists_topologicalKrullDim_le_of_isPullback {K : Type u} [Field K]
       topologicalKrullDim P ≤ n := by
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace f
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun U : X.affineOpens ↦ (U : Set X))
-    (fun U ↦ U.1.isOpen) fun x _ ↦ by
+    (fun U ↦ U.val.isOpen) fun x _ ↦ by
       obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
         X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
       exact Set.mem_iUnion.mpr ⟨⟨U, hU⟩, hxU⟩
   choose n hn using fun U : X.affineOpens ↦
-    have : IsAffine U.1 := U.2
-    exists_topologicalKrullDim_le_of_isPullback_of_isAffine (U.1.ι ≫ f)
+    have : IsAffine U.val := U.property
+    exists_topologicalKrullDim_le_of_isPullback_of_isAffine (U.val.ι ≫ f)
   refine ⟨t.sup n, fun L _ s P p₁ p₂ h ↦ ?_⟩
-  refine topologicalKrullDim_le_of_iSup_eq_top (fun U : t ↦ p₁ ⁻¹ᵁ U.1.1) ?_ _ fun U ↦ ?_
+  refine topologicalKrullDim_le_of_iSup_eq_top (fun U : t ↦ p₁ ⁻¹ᵁ U.val.val) ?_ _ fun U ↦ ?_
   · refine eq_top_iff.mpr fun x _ ↦ ?_
     obtain ⟨U, hU, hxU⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ (p₁ x)))
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨U, hU⟩, hxU⟩
-  · have := hn U.1 L s _ _ ((isPullback_morphismRestrict p₁ U.1.1).paste_vert h)
-    exact this.trans (by exact_mod_cast Finset.le_sup (f := n) U.2)
+  · have := hn U.val L s _ _ ((isPullback_morphismRestrict p₁ U.val.val).paste_vert h)
+    exact this.trans (by exact_mod_cast Finset.le_sup (f := n) U.property)
 
 end AlgebraicGeometry

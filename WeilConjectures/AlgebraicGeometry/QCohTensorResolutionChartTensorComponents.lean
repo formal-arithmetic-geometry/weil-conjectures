@@ -53,45 +53,46 @@ theorem tensorResolutionMapExtendIso_inv_f
 /-- The chart tensor comparison as a composite of isomorphisms. -/
 private theorem tensorResolutionChartTensorIso_eq {Y : Scheme.{u}}
     (N : Y.Modules) [N.IsQuasicoherent]
-    (U : Y.affineOpens) (MA NA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (sN : NA ≃ₗ[Γ(Y, U.1)] N.val.obj (op U.1)) (P : ProjectiveResolution MA) :
+    (U : Y.affineOpens) (MA NA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (sN : NA ≃ₗ[Γ(Y, U.val)] N.val.obj (op U.val)) (P : ProjectiveResolution MA) :
     tensorResolutionChartTensorIso N U MA NA sN P =
-      ((tilde.functor Γ(Y, U.1)).mapHomologicalComplex (.up ℤ)).mapIso
+      ((tilde.functor Γ(Y, U.val)).mapHomologicalComplex (.up ℤ)).mapIso
           (tensorResolutionMapExtendIso (tensorRight NA) ComplexShape.embeddingDownNat
             P.complex).symm ≪≫
         (Functor.mapHomologicalComplexCompIso
-          (tensorResolutionTildeTensorRightIso (Γ(Y, U.1) : Type u) NA) (.up ℤ)).app
+          (tensorResolutionTildeTensorRightIso (Γ(Y, U.val) : Type u) NA) (.up ℤ)).app
             (P.complex.extend ComplexShape.embeddingDownNat) ≪≫
-        (CochainComplex.mapBifunctorSingle₂Iso (curriedTensor (Spec Γ(Y, U.1)).Modules)
+        (CochainComplex.mapBifunctorSingle₂Iso (curriedTensor (Spec Γ(Y, U.val)).Modules)
           (tilde NA) (tensorResolutionChartComplex U MA P)).symm ≪≫
-        ((curriedTensor (Spec Γ(Y, U.1)).Modules).map₂CochainComplex.obj
+        ((curriedTensor (Spec Γ(Y, U.val)).Modules).map₂CochainComplex.obj
             (tensorResolutionChartComplex U MA P)).mapIso
-          ((CochainComplex.singleFunctor (Spec Γ(Y, U.1)).Modules 0).mapIso
+          ((CochainComplex.singleFunctor (Spec Γ(Y, U.val)).Modules 0).mapIso
               (tensorResolutionChartModel N U NA sN) ≪≫
             ((HomologicalComplex.singleMapHomologicalComplex
-              (Scheme.Modules.restrictFunctor U.2.fromSpec) (.up ℤ) 0).app N).symm) :=
+              (Scheme.Modules.restrictFunctor U.property.fromSpec) (.up ℤ) 0).app N).symm) :=
   rfl
 
 /-- The components of the chart tensor comparison. -/
 private theorem tensorResolutionChartTensorIso_hom_f {Y : Scheme.{u}}
     (N : Y.Modules) [N.IsQuasicoherent]
-    (U : Y.affineOpens) (MA NA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (sN : NA ≃ₗ[Γ(Y, U.1)] N.val.obj (op U.1)) (P : ProjectiveResolution MA) (i : ℤ) :
+    (U : Y.affineOpens) (MA NA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (sN : NA ≃ₗ[Γ(Y, U.val)] N.val.obj (op U.val)) (P : ProjectiveResolution MA) (i : ℤ) :
     (tensorResolutionChartTensorIso N U MA NA sN P).hom.f i =
-      (tilde.functor Γ(Y, U.1)).map
+      (tilde.functor Γ(Y, U.val)).map
           ((tensorResolutionMapExtendIso (tensorRight NA) ComplexShape.embeddingDownNat
             P.complex).inv.f i) ≫
         ((Functor.mapHomologicalComplexCompIso
-          (tensorResolutionTildeTensorRightIso (Γ(Y, U.1) : Type u) NA) (.up ℤ)).app
+          (tensorResolutionTildeTensorRightIso (Γ(Y, U.val) : Type u) NA) (.up ℤ)).app
             (P.complex.extend ComplexShape.embeddingDownNat)).hom.f i ≫
-        (CochainComplex.mapBifunctorSingle₂Iso (curriedTensor (Spec Γ(Y, U.1)).Modules)
+        (CochainComplex.mapBifunctorSingle₂Iso (curriedTensor (Spec Γ(Y, U.val)).Modules)
           (tilde NA) (tensorResolutionChartComplex U MA P)).inv.f i ≫
-        (((curriedTensor (Spec Γ(Y, U.1)).Modules).map₂CochainComplex.obj
+        (((curriedTensor (Spec Γ(Y, U.val)).Modules).map₂CochainComplex.obj
           (tensorResolutionChartComplex U MA P)).map
-            ((CochainComplex.singleFunctor (Spec Γ(Y, U.1)).Modules 0).map
+            ((CochainComplex.singleFunctor (Spec Γ(Y, U.val)).Modules 0).map
                 (tensorResolutionChartModel N U NA sN).hom ≫
               ((HomologicalComplex.singleMapHomologicalComplex
-                (Scheme.Modules.restrictFunctor U.2.fromSpec) (.up ℤ) 0).app N).inv)).f i := by
+                (Scheme.Modules.restrictFunctor U.property.fromSpec) (.up ℤ) 0).app N).inv)).f i :=
+                    by
   rw [tensorResolutionChartTensorIso_eq]
   dsimp only [Iso.trans_hom, Iso.symm_hom,
     HomologicalComplex.comp_f, Functor.mapIso_hom, Functor.mapHomologicalComplex_map_f]
@@ -100,13 +101,14 @@ private theorem tensorResolutionChartTensorIso_hom_f {Y : Scheme.{u}}
 /-- The chart tensor comparison on an original degree of the projective resolution. -/
 theorem tensorResolutionChartTensorIso_f {Y : Scheme.{u}}
     (N : Y.Modules) [N.IsQuasicoherent]
-    (U : Y.affineOpens) (MA NA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (sN : NA ≃ₗ[Γ(Y, U.1)] N.val.obj (op U.1)) (P : ProjectiveResolution MA)
+    (U : Y.affineOpens) (MA NA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (sN : NA ≃ₗ[Γ(Y, U.val)] N.val.obj (op U.val)) (P : ProjectiveResolution MA)
     (j : ℕ) :
     let i := -(j : ℤ)
     let L := ((tensorRight NA).mapHomologicalComplex (.down ℕ)).obj P.complex
     let E := tensorResolutionChartComplex U MA P
-    let B := ((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+    let B := ((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up
+        ℤ)).obj
       ((CochainComplex.singleFunctor Y.Modules 0).obj N)
     tilde.map (L.extendXIso ComplexShape.embeddingDownNat (i := j) (i' := i) rfl).inv ≫
         (tensorResolutionChartTensorIso N U MA NA sN P).hom.f i =
@@ -114,7 +116,7 @@ theorem tensorResolutionChartTensorIso_f {Y : Scheme.{u}}
         (tilde.map (P.complex.extendXIso ComplexShape.embeddingDownNat
             (i := j) (i' := i) rfl).inv ⊗ₘ
           ((tensorResolutionChartModel N U NA sN).hom ≫
-            (Scheme.Modules.restrictFunctor U.2.fromSpec).map
+            (Scheme.Modules.restrictFunctor U.property.fromSpec).map
               (HomologicalComplex.singleObjXSelf (.up ℤ) 0 N).inv)) ≫
         HomologicalComplex.ιMapBifunctor E B (curriedTensor _) (.up ℤ) i 0 i (by simp) := by
   dsimp only
@@ -124,13 +126,13 @@ theorem tensorResolutionChartTensorIso_f {Y : Scheme.{u}}
         ComplexShape.embeddingDownNat P.complex).inv.f (-(j : ℤ))) ≫
       tensorResolutionTildeTensorHom _
         ((P.complex.extend ComplexShape.embeddingDownNat).X (-(j : ℤ))) NA ≫ _ = _
-  change (tilde.functor (CommRingCat.of (Γ(Y, U.1)))).map _ ≫
-      (tilde.functor (CommRingCat.of (Γ(Y, U.1)))).map _ ≫ _ = _
+  change (tilde.functor (CommRingCat.of (Γ(Y, U.val)))).map _ ≫
+      (tilde.functor (CommRingCat.of (Γ(Y, U.val)))).map _ ≫ _ = _
   rw [← Functor.map_comp_assoc]
   rw [tensorResolutionMapExtendIso_inv_f (tensorRight NA)
     ComplexShape.embeddingDownNat P.complex (i := j) (i' := -(j : ℤ)) rfl]
   simp only [Iso.inv_hom_id_assoc]
-  have ht := (tensorResolutionTildeTensorRightIso (Γ(Y, U.1) : Type u) NA).hom.naturality
+  have ht := (tensorResolutionTildeTensorRightIso (Γ(Y, U.val) : Type u) NA).hom.naturality
     (P.complex.extendXIso ComplexShape.embeddingDownNat
       (i := j) (i' := -(j : ℤ)) rfl).inv
   change tilde.map _ ≫ tensorResolutionTildeTensorHom _ _ _ =

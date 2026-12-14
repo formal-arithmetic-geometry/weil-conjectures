@@ -131,7 +131,7 @@ theorem HasDirectImageBaseChangeOnPlus.of_finite_boundary {k : Type u} [Field k]
     refine boundedConstructible_of_upperStar_of_rightDerivedLowerStar Λ (U.ι ≫ aS) (b ∣_ U)
       (YU.ι ⁻¹ᵁ G).ι iU ?_ _
       ((jU)_*[ModuleCat.{u + 1} Λ].rightDerivedFunctorPlus.obj
-        (((gXU)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlus.obj K)).2 hG₀.1 ?_
+        (((gXU)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlus.obj K)).property hG₀.1 ?_
     · rw [Opens.range_ι, Scheme.Pullback.range_snd, hGi]
       rfl
     · refine ObjectProperty.prop_of_iso _ ?_ ha₀

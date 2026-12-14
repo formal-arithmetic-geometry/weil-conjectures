@@ -53,7 +53,7 @@ private theorem exists_slice_hom_with_subscheme_germ_formula
   let v : V.toScheme := ⟨x, hxV⟩
   let e₀ := U.ι.isoImage A
   let e' : A.toScheme ⟶ V.toScheme := e₀.hom.copyBase
-    (fun z ↦ ⟨z.1.1, ⟨z.1, z.2, rfl⟩⟩) (by
+    (fun z ↦ ⟨z.val.val, ⟨z.val, z.property, rfl⟩⟩) (by
       ext z
       apply Subtype.ext
       have h := congrArg (fun f : A.toScheme ⟶ X ↦ f z)

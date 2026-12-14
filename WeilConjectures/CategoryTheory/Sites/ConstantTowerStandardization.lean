@@ -124,7 +124,7 @@ end Over
 restrictions of two sheaves. -/
 lemma Sheaf.subsingleton_over_hom_of_bot_mem {A : Type*} [Category* A] (F G : Sheaf J A)
     {U : C} (hU : (⊥ : Sieve U) ∈ J U) : Subsingleton (F.over U ⟶ G.over U) :=
-  Presieve.subsingleton_of_bot_mem (sheafHom F G).2 hU
+  Presieve.subsingleton_of_bot_mem (sheafHom F G).property hU
 
 /-- An object `T` of a site has **disjoint refinements** if every covering sieve of `T`
 contains a disjoint covering family of `T` (e.g. `T` the spectrum of a w-contractible ring in

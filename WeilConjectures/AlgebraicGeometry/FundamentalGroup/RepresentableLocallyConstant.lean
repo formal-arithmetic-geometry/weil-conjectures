@@ -140,9 +140,9 @@ theorem exists_representableBy_of_isConstant (E : Sheaf Y.smallEtaleTopology (Ty
     exact ⟨U, ⟨hU, i, Etale.mk (q ≫ 𝒰.f i), homMk q rfl, homMk p hpq,
       inferInstanceAs (IsAffine W), hp, ⟨w⟩⟩, hyU, hUV⟩
   refine exists_representableBy_of_isBasis E 𝔅 h𝔅 fun U ↦ ?_
-  obtain ⟨hU, i, W, a, p, hW, hp, ⟨w⟩⟩ := U.2
+  obtain ⟨hU, i, W, a, p, hW, hp, ⟨w⟩⟩ := U.property
   obtain ⟨S, _, hS⟩ := exists_representableBy_trivialOver_of_isConstant E hE _ (a.left w) (h𝒰 i)
-  have : IsAffine (openObj U.1).left := hU
+  have : IsAffine (openObj U.val).left := hU
   exact exists_representableBy_of_isAffine E p (trivialOver S W) (hS a).some
 
 end Etale

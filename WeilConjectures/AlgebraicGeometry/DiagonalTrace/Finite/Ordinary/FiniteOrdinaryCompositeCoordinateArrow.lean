@@ -24,9 +24,8 @@ open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits
 namespace AlgebraicGeometry.ProEtale.DiagonalTrace
 open SpTowerClasses
 
-set_option linter.auxLemma false in
-attribute [local instance 100000] Etale.DerivedCategoryModule._proof_1
-  Etale.DerivedCategoryModule._proof_2
+attribute [local instance 100000] Etale.DerivedCategoryModule.hasSheafify
+  Etale.DerivedCategoryModule.isGrothendieckAbelian
 attribute [local instance 100001] finiteOrdinaryDerived finiteOrdinaryExt
   finiteOrdinaryIntrinsicDerived
 attribute [local instance 100000] Etale.ordinaryFiniteDerivedCategoryInstance
@@ -36,9 +35,8 @@ attribute [local irreducible] Padic Padic.coefficientExtensionIntegers
   HasDerivedCategory.ofIsGrothendieckAbelian DerivedCategory.singleFunctors
   HomologicalComplex.quasiIso
 attribute [local implicit_reducible] SpTowerShriek.tau spCoefficientCommRings
-  CategoryTheory.Functor.ofOpSequence CategoryTheory.Functor.ofSequence
-  Etale.ordinaryFiniteDegreeZero Etale.ordinaryFiniteSingleFunctor
-  diagonalAbSheafAbelian towerAbelian systemsAbelian
+  CategoryTheory.Functor.ofOpSequence Etale.ordinaryFiniteDegreeZero
+  Etale.ordinaryFiniteSingleFunctor diagonalAbSheafAbelian towerAbelian systemsAbelian
 
 attribute [local instance 100000] CategoryTheory.Abelian.toPreadditive
 

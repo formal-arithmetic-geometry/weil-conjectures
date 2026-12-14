@@ -182,8 +182,8 @@ noncomputable def Equiv.ofBilinear {P A C : FrobeniusModule.{u, v} K}
   toLinearEquiv := LinearEquiv.ofBijective p hp
   map_frobenius x := LinearMap.ext fun y ↦ by
     obtain ⟨z, rfl⟩ := A.frobenius.surjective y
-    rw [linearHom_frobenius_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
-      LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    rw [linearHom_frobenius_apply, LinearMap.comp_apply, LinearMap.comp_apply,
+      LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
     exact h x z
 
 /-- The linear isomorphism `Hom(M^∨, N) ≃ M ⊗ N` underlying `FrobeniusModule.homDualEquiv`,

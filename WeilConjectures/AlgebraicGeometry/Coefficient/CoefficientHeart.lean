@@ -466,9 +466,9 @@ theorem coefficientHeart (ℓ : ℕ) [Fact ℓ.Prime]
         Mon.mk (Profinite.continuousMapRingObj ℚ_[ℓ])) ∨
       (∃ E : PadicAlgCl.FiniteIntermediateField ℓ,
         Nonempty (Mon.mk (coefficientHeartRingObj L) ≅
-          Mon.mk (Profinite.padicIntegersRingObj ℓ E.1)) ∨
+          Mon.mk (Profinite.padicIntegersRingObj ℓ E.val)) ∨
         Nonempty (Mon.mk (coefficientHeartRingObj L) ≅
-        Mon.mk (Profinite.continuousMapRingObj E.1))) ∨
+        Mon.mk (Profinite.continuousMapRingObj E.val))) ∨
       Nonempty (Mon.mk (coefficientHeartRingObj L) ≅
         Mon.mk (Profinite.padicAlgClRingObj ℓ)) := by
     rcases hL with ⟨E, hE, hL⟩ | hL

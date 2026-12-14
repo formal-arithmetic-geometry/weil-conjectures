@@ -52,13 +52,11 @@ variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
 
 attribute [local instance 2001] integralOperationsFiniteHasMap
 attribute [local irreducible] SheafOfModules.monoidalCategory
-attribute [local implicit_reducible] integralOperationsTensorTowerFunctor
-  Functor.ofOpSequence Functor.ofSequence
+attribute [local implicit_reducible] integralOperationsTensorTowerFunctor Functor.ofOpSequence
   integralOperationsTensorLevel integralOperationsRestrict integralOperationsTensorComposite
   SheafOfModules.restrictScalars PresheafOfModules.restrictScalars
-  PresheafOfModules.restrictScalarsObj isoSectionwiseModuleInverseImage
-  SheafOfModules.pushforward PresheafOfModules.pushforward PresheafOfModules.pushforward₀
-  PresheafOfModules.pushforward₀Obj
+  PresheafOfModules.restrictScalarsObj isoSectionwiseModuleInverseImage SheafOfModules.pushforward
+  PresheafOfModules.pushforward PresheafOfModules.pushforward₀ PresheafOfModules.pushforward₀Obj
   ModuleCat.restrictScalars ModuleCat.RestrictScalars.obj'
 
 attribute [local irreducible] integralOperationsTotalTensorSection

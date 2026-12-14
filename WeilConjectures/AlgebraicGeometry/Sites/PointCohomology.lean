@@ -220,8 +220,8 @@ theorem eq_of_forall_restrict_eq_of_isSepClosed (F : Sheaf (Spec (.of k)).smallE
   have : AlgebraicGeometry.Etale U.hom := U.prop
   let pts := {l : Spec (.of k) ⟶ U.left // l ≫ U.hom = 𝟙 _}
   let T : (Spec (.of k)).Etale := etalePoint k
-  let g : ∀ l : pts, T ⟶ U := fun l ↦ MorphismProperty.Over.homMk (A := T) (B := U) l.1
-    (l.2.trans rfl)
+  let g : ∀ l : pts, T ⟶ U := fun l ↦ MorphismProperty.Over.homMk (A := T) (B := U) l.val
+    (l.property.trans rfl)
   refine Sheaf.isSeparated F U (Sieve.ofArrows (fun _ : pts ↦ T) g) ?_ x y ?_
   · rw [ofArrows_mem_smallEtaleTopology_iff]
     ext z

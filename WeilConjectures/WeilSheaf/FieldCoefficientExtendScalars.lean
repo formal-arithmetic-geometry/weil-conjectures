@@ -98,7 +98,7 @@ variable (E : IntermediateField ℚ_[l] (PadicAlgCl l)) [FiniteDimensional ℚ_[
 /-- The functor `D^b_{c,W}(X, E) ⥤ D^b_{c,W}(X, ℚ̄_ℓ)` for a finite extension `E ⊆ ℚ̄_ℓ` of
 `ℚ_ℓ`: the extension of scalars along the inclusion `E → ℚ̄_ℓ`. -/
 noncomputable def FieldWeilComplex.toWeilComplex : FieldWeilComplex k₀ E X ⥤ WeilComplex k₀ l X :=
-  FieldWeilComplex.extendScalarsToAdic (e := E.val) continuous_subtype_val
+  FieldWeilComplex.extendScalarsToAdic (e := E.val) continuous_subtypeVal
     ((continuous_algebraMap ℚ_[l] (PadicAlgCl l)).subtype_mk _) k₀ X
 
 end Subfield

@@ -50,8 +50,8 @@ lemma ker_eq_comap_of_isOpenImmersion : x.left.ker = (x ≫ u).left.ker.comap u.
 
 /-- The compatibility `u^* I ⊆ J` of the ideals of `x ≫ u` and `x`. -/
 lemma ker_compatible_of_isOpenImmersion ⦃U' : X.left.AffineZariskiSite⦄
-    ⦃U : Y.left.AffineZariskiSite⦄ (hU : U'.1 ≤ u.left ⁻¹ᵁ U.1) :
-    ((x ≫ u).left.ker.siteIdeal U).map (u.left.appLE U.1 U'.1 hU).hom ≤
+    ⦃U : Y.left.AffineZariskiSite⦄ (hU : U'.val ≤ u.left ⁻¹ᵁ U.val) :
+    ((x ≫ u).left.ker.siteIdeal U).map (u.left.appLE U.val U'.val hU).hom ≤
       x.left.ker.siteIdeal U' :=
   ker_eq_comap_of_isOpenImmersion x u ▸ IdealSheafData.map_siteIdeal_le_comap _ _ hU
 

@@ -308,10 +308,10 @@ theorem acyclic_cohomology_counit [HasDerivedCategory C] [HasDerivedCategory D] 
       Nonempty (DerivedCategory.Plus.Qh.obj K ≅ L) :=
     ⟨_, ⟨DerivedCategory.Plus.Qh.objObjPreimageIso L⟩⟩
   obtain ⟨M, rfl⟩ := HomotopyCategory.Plus.quotient_obj_surjective K
-  obtain ⟨a, _⟩ := M.2
+  obtain ⟨a, _⟩ := M.property
   obtain ⟨T, _, i, hi⟩ := CochainComplex.Plus.exists_quasiIso_injective M a
   let I := (InjectiveObject.ι D).mapCochainComplexPlus.obj T
-  have : ∀ n, Injective (I.obj.X n) := fun n => (T.obj.X n).2
+  have : ∀ n, Injective (I.obj.X n) := fun n => (T.obj.X n).property
   have : IsIso (DerivedCategory.Plus.Qh.map ((HomotopyCategory.Plus.quotient D).map i)) :=
     Localization.inverts DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso D) _
       ((HomotopyCategory.quotient_map_mem_quasiIso_iff _).mpr hi)
@@ -325,7 +325,7 @@ theorem acyclic_cohomology_counit [HasDerivedCategory C] [HasDerivedCategory D] 
       (DerivedCategory.Plus.homologyFunctor D q).mapIso e
   have hHI (q : ℤ) : R.rightAcyclic (I.obj.homology q) :=
     R.rightAcyclic.prop_of_iso (eH q).symm (hL q)
-  obtain ⟨b, hb⟩ := I.2
+  obtain ⟨b, hb⟩ := I.property
   let := hb
   have hedge (q : ℤ) : IsIso (ShortComplex.leftExactHomologyEdge R (I.obj.sc q)) :=
     acyclic_edge R I.obj b (fun n => R.rightAcyclic_of_injective _) hHI q

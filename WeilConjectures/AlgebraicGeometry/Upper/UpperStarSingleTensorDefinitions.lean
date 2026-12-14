@@ -53,7 +53,7 @@ def upperStarSingleCoefficientIso
       (DerivedCategory.singleFunctor _ 0).obj N :=
   (leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} A) f).app _ ≪≫
     ((upperStar (ModuleCat.{u + 1} A) f).mapDerivedCategorySingleFunctor 0).app M ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso k
+    (DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso k
 
 /-- Ordinary pullback commutes with tensoring by a sheaf, including a coefficient iso. -/
 def upperStarTensorSingleIso

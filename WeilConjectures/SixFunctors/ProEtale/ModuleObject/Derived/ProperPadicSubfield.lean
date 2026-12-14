@@ -54,9 +54,9 @@ bounded constructible `𝒪_E`-complex `K₀`. -/
 theorem exists_derivedExtendScalars_iso_integralModel (X : Scheme.{u})
     [TopologicalSpace.NoetherianSpace X] (E : FiniteIntermediateField ℓ)
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj E.1) X)))
-    (hK : boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.1) X) K) :
-    ∃ K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X),
+      (condensedRingObj (Profinite.continuousMapRingObj E.val) X)))
+    (hK : boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.val) X) K) :
+    ∃ K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X),
       Nonempty ((Mod.extendScalars (coefficientMap (padicIntegersRingObjToContinuousMapRingObj ℓ E)
         X)).leftDerivedFunctor.obj K₀.obj ≅ K) := by
   have k := exists_boundedConstructibleExtendScalars_obj_iso X ℓ E ⟨K, hK⟩
@@ -76,9 +76,9 @@ theorem isIso_baseChangeMap_app_padicSubfield_of_isProper
     [IsProper p] (sq : CommSq g' p' p g) (hsq : IsPullback g' p' p g)
     (E : FiniteIntermediateField ℓ)
     (K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj E.1) X)))
-    (hK : boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.1) X) K) :
-    IsIso ((baseChangeMap (Profinite.continuousMapRingObj E.1) sq).app K) := by
+      (condensedRingObj (Profinite.continuousMapRingObj E.val) X)))
+    (hK : boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.val) X) K) :
+    IsIso ((baseChangeMap (Profinite.continuousMapRingObj E.val) sq).app K) := by
   have : IsProper p' := MorphismProperty.of_isPullback (P := @IsProper) hsq inferInstance
   have : IsNoetherian X := isNoetherian_of_locallyOfFiniteType p
   have k := exists_derivedExtendScalars_iso_integralModel ℓ X E K hK
@@ -100,11 +100,11 @@ an isomorphism. -/
 theorem isIso_projectionMap_continuousMapRingObj_of_boundedConstructible
     (E : FiniteIntermediateField ℓ) (p : X ⟶ Y) [IsProper p.left]
     (K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X.left) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj E.1) X.left)))
+      (condensedRingObj (Profinite.continuousMapRingObj E.val) X.left)))
     (M : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology Y.left) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj E.1) Y.left)))
+      (condensedRingObj (Profinite.continuousMapRingObj E.val) Y.left)))
     (hK : boundedConstructible _ K) (hM : boundedConstructible _ M) :
-    IsIso (((projectionMap (Profinite.continuousMapRingObj E.1) p.left).app K).app M) := by
+    IsIso (((projectionMap (Profinite.continuousMapRingObj E.val) p.left).app K).app M) := by
   have := isNoetherian_of_locallyOfFiniteType X.hom
   have := isNoetherian_of_locallyOfFiniteType Y.hom
   have : QuasiCompact p.left :=
@@ -117,14 +117,15 @@ theorem isIso_projectionMap_continuousMapRingObj_of_boundedConstructible
   have kM := exists_derivedExtendScalars_iso_integralModel ℓ Y.left E M hM
   obtain ⟨K₀, eK⟩ := kK
   obtain ⟨M₀, eM⟩ := kM
-  have hKM₀ := (PadicIntegersRingObj.isMonoidal_boundedConstructible ℓ E.1 X).toTensorLE.prop_tensor
+  have hKM₀ := (PadicIntegersRingObj.isMonoidal_boundedConstructible ℓ E.val
+      X).toTensorLE.prop_tensor
     _ _ K₀.property (boundedConstructible_leftDerivedUpperStar_obj _ ℓ p M₀)
   have e₁ := isIso_projectionMap_app_app_padicSubfield_of_padicIntegers_aux ℓ E p.left K₀.obj
     M₀.obj _ _ (exists_isGE_of_boundedConstructible K₀.property).choose_spec
     (exists_isGE_of_boundedConstructible hKM₀).choose_spec
-    (isIso_projectionMap_padicIntegersRingObj_of_boundedConstructible ℓ E.1 p K₀.obj M₀.obj
+    (isIso_projectionMap_padicIntegersRingObj_of_boundedConstructible ℓ E.val p K₀.obj M₀.obj
       K₀.property M₀.property)
   exact NatTrans.isIso_app_app_of_iso
-    (projectionMap (Profinite.continuousMapRingObj E.1) p.left) eK.some eM.some
+    (projectionMap (Profinite.continuousMapRingObj E.val) p.left) eK.some eM.some
 
 end AlgebraicGeometry.ProEtale.CondensedRing

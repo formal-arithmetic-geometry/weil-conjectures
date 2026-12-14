@@ -67,17 +67,16 @@ private theorem spec_sections_localization (R S : CommRingCat.{u})
   let : Algebra Γ(Spec R, ⊤) Γ(Spec S, ⊤) :=
     (g.appLE ⊤ ⊤ (by simp)).hom.toAlgebra
   let e : S ≃ₐ[Γ(Spec R, ⊤)] Γ(Spec S, ⊤) :=
-    { (ΓSpecIso S).symm.commRingCatIsoToRingEquiv with
-      commutes' r := by
-        apply (ΓSpecIso S).commRingCatIsoToRingEquiv.injective
-        change (ΓSpecIso S).hom ((ΓSpecIso S).inv
-            (algebraMap R S ((ΓSpecIso R).hom r))) =
-          (ΓSpecIso S).hom ((g.appLE ⊤ ⊤ (by simp)) r)
-        rw [Iso.inv_hom_id_apply]
-        have he : g.appLE ⊤ ⊤ (by simp) = g.appTop := by simp [Hom.appLE]
-        rw [he]
-        exact (congrArg (fun k : Γ(Spec R, ⊤) ⟶ S ↦ k r)
-          (ΓSpecIso_naturality (CommRingCat.ofHom (algebraMap R S)))).symm }
+    .ofCommutes (ΓSpecIso S).symm.commRingCatIsoToRingEquiv fun r ↦ by
+      apply (ΓSpecIso S).commRingCatIsoToRingEquiv.injective
+      change (ΓSpecIso S).hom ((ΓSpecIso S).inv
+          (algebraMap R S ((ΓSpecIso R).hom r))) =
+        (ΓSpecIso S).hom ((g.appLE ⊤ ⊤ (by simp)) r)
+      rw [Iso.inv_hom_id_apply]
+      have he : g.appLE ⊤ ⊤ (by simp) = g.appTop := by simp [Hom.appLE]
+      rw [he]
+      exact (congrArg (fun k : Γ(Spec R, ⊤) ⟶ S ↦ k r)
+        (ΓSpecIso_naturality (CommRingCat.ofHom (algebraMap R S)))).symm
   exact IsLocalization.isLocalization_of_algEquiv (M.map er) e
 
 private theorem normalization_cartesian_of_isIso

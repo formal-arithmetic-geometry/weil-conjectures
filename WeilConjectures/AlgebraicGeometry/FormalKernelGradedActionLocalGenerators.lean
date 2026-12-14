@@ -111,14 +111,14 @@ private theorem adic_lifts_span {R : Type u} [CommRing R] (J : Ideal R)
 
 -- The affine base-change formula carries the spanning family to a smaller affine open.
 private theorem affine_restriction_span {X : Scheme.{u}} (G : X.Modules)
-    [G.IsQuasicoherent] (U W : X.affineOpens) (hWU : W.1 ≤ U.1)
-    (r : ℕ) (s : Fin r → Γ(G, U.1))
-    (hs : Submodule.span Γ(X, U.1) (Set.range s) = ⊤) :
-    Submodule.span Γ(X, W.1)
+    [G.IsQuasicoherent] (U W : X.affineOpens) (hWU : W.val ≤ U.val)
+    (r : ℕ) (s : Fin r → Γ(G, U.val))
+    (hs : Submodule.span Γ(X, U.val) (Set.range s) = ⊤) :
+    Submodule.span Γ(X, W.val)
       (Set.range fun i ↦ G.val.map (homOfLE hWU).op (s i)) = ⊤ := by
   let ρ := (X.presheaf.map (homOfLE hWU).op).hom
-  let : Algebra Γ(X, U.1) Γ(X, W.1) := ρ.toAlgebra
-  let : Module Γ(X, U.1) Γ(G, W.1) := Module.compHom _ ρ
+  let : Algebra Γ(X, U.val) Γ(X, W.val) := ρ.toAlgebra
+  let : Module Γ(X, U.val) Γ(G, W.val) := Module.compHom _ ρ
   obtain ⟨c, hc, _, ht⟩ :=
     Scheme.Modules.quasiCoherent_affine_section_baseChange X G W U hWU
   apply top_unique
@@ -129,7 +129,7 @@ private theorem affine_restriction_span {X : Scheme.{u}} (G : X.Modules)
   | tmul x b =>
     rw [ht]
     apply Submodule.smul_mem
-    have hx : x ∈ Submodule.span Γ(X, U.1) (Set.range s) := hs ▸ Submodule.mem_top
+    have hx : x ∈ Submodule.span Γ(X, U.val) (Set.range s) := hs ▸ Submodule.mem_top
     induction hx using Submodule.span_induction with
     | mem x hx =>
       obtain ⟨i, rfl⟩ := hx
@@ -171,7 +171,7 @@ theorem formalKernel_graded_action_local_generators {X : Scheme.{u}} [IsNoetheri
   intro p
   obtain ⟨_, ⟨U, hU, rfl⟩, hpU, _⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open
-      (a := p) (show p ∈ (⊤ : X.Opens) from trivial) (⊤ : X.Opens).2
+      (a := p) (show p ∈ (⊤ : X.Opens) from trivial) (⊤ : X.Opens).is_open'
   have hUadic := coherentFormalModule_affine_open_sections_adic X I F ⟨U, hU⟩
   have : Module.Finite Γ(X, U) Γ(F.obj.obj (op 0), U) := hUadic.1 0
   obtain ⟨r, s, hs⟩ := Module.Finite.exists_fin (R := Γ(X, U))
@@ -179,7 +179,7 @@ theorem formalKernel_graded_action_local_generators {X : Scheme.{u}} [IsNoetheri
   refine ⟨U, hpU, r, s, ?_⟩
   intro V hVU n y q hq
   obtain ⟨_, ⟨W, hW, rfl⟩, hqW, hWV⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open (a := q) hq V.2
+    X.isBasis_affineOpens.exists_subset_of_mem_open (a := q) hq V.is_open'
   let hWU : W ≤ U := hWV.trans hVU
   let sW : Fin r → Γ(F.obj.obj (op 0), W) :=
     fun i ↦ (F.obj.obj (op 0)).val.map (homOfLE hWU).op (s i)

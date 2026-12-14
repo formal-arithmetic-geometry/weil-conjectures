@@ -93,7 +93,6 @@ def IsDerivedTensor {W : Scheme.{u}}
         (ComplexShape.up ℤ) ≫ (ordinaryComplexIso φ P).inv))
 
 set_option backward.defeqAttrib.useBackward true
-attribute [local implicit_reducible] CategoryTheory.Functor.map₂HomologicalComplex
 attribute [local irreducible] ordinaryTensorIso CategoryTheory.Functor.leftAdjoint
   CategoryTheory.presheafToSheaf HomologicalComplex₂.total ordinaryComplexIso
 

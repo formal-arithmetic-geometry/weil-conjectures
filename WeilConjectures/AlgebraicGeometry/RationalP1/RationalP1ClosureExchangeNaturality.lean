@@ -52,7 +52,7 @@ theorem closure_exchange_naturality
     (l : ℕ) [Fact l.Prime] (E : PadicAlgCl.FiniteIntermediateField l)
     (k : Type u) [Field k] (p : ℕ) [Fact p.Prime] [CharP k p] (hpl : p ≠ l)
     (Y : Scheme.{u}) [Y.Over (Spec (.of k))]
-    (d : Diagram (Profinite.continuousMapRingObj.{u} E.1) Y
+    (d : Diagram (Profinite.continuousMapRingObj.{u} E.val) Y
       (fun X ↦ spRationalTwist X l E))
     (d' : Diagram (Profinite.padicAlgClRingObj.{u} l) Y (fun X ↦ spQbarTwist X l))
     (s : ScalarCompatibility (Profinite.padicSubfieldRingObjToPadicAlgCl l E) Y

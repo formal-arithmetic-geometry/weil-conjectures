@@ -42,7 +42,7 @@ section Map
 variable {k : Type u} [Field k] {X Y : Over (Spec (.of k))} (f : X ⟶ Y)
   {I : Y.left.IdealSheafData} {J : X.left.IdealSheafData}
   (hJ : ∀ ⦃U' : X.left.AffineZariskiSite⦄ ⦃U : Y.left.AffineZariskiSite⦄
-    (hU : U'.1 ≤ f.left ⁻¹ᵁ U.1), (I.siteIdeal U).map (f.left.appLE U.1 U'.1 hU).hom ≤
+    (hU : U'.val ≤ f.left ⁻¹ᵁ U.val), (I.siteIdeal U).map (f.left.appLE U.val U'.val hU).hom ≤
       J.siteIdeal U')
   (k' : Type u) [Field k'] [Algebra k k']
 
@@ -164,8 +164,8 @@ noncomputable abbrev constantSpecialFibreProj (Z : Over (Spec (.of k))) :
 
 variable {A B : Over (Spec (.of k))} (g : A ⟶ B)
   (hg : ∀ ⦃U' : A.left.AffineZariskiSite⦄ ⦃U : B.left.AffineZariskiSite⦄
-    (hU : U'.1 ≤ g.left ⁻¹ᵁ U.1), ((⊥ : B.left.IdealSheafData).siteIdeal U).map
-      (g.left.appLE U.1 U'.1 hU).hom ≤ (⊥ : A.left.IdealSheafData).siteIdeal U')
+    (hU : U'.val ≤ g.left ⁻¹ᵁ U.val), ((⊥ : B.left.IdealSheafData).siteIdeal U).map
+      (g.left.appLE U.val U'.val hU).hom ≤ (⊥ : A.left.IdealSheafData).siteIdeal U')
 
 /-- The special fibre of the constant family is a base change: for `g : A ⟶ B`, the square
 ```

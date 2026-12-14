@@ -297,8 +297,8 @@ private theorem extendedIdealMap_epi (I : RingedSiteIdeal R) (φ : R ⟶ B) :
     Arrow.isoMk (asIso (ε.app (V.obj I.module)))
       (asIso (ε.app (V.obj (SheafOfModules.unit (siteModuleRings R)))))
       (by exact (ε.naturality (V.map I.inclusion)).symm)
-  refine ⟨CokernelCofork.mapIsoOfIsColimit (cc' := d) hc hd a, ?_⟩
-  exact CokernelCofork.π_mapOfIsColimit hc d a.hom
+  refine ⟨CokernelCofork.mapIsoOfIsColimit (kf' := d) hc hd a, ?_⟩
+  exact CokernelCofork.π_mapOfIsColimit d hc a.hom
 
 private noncomputable def additiveQuotientCokernelIso (I : RingedSiteIdeal R) :=
   (additiveQuotientCokernelData I).val

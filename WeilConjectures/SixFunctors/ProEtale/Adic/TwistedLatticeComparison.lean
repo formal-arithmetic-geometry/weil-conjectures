@@ -48,23 +48,23 @@ site of `Y`. -/
 noncomputable def proEtTwistedModulePresheaf : Y.ProEtᵒᵖ ⥤ ModuleCat.{u + 1} Λ where
   obj U := ModuleCat.of Λ (twistedSubmodule f c U.unop.hom)
   map {U U'} g := ModuleCat.ofHom
-    { toFun σ := ⟨σ.1 ∘ (pullbackMapRight f g.unop.left (MorphismProperty.Over.w g.unop)).base,
-        ((mem_twistedSubmodule f c).1 σ.2).comp g.unop.left (MorphismProperty.Over.w g.unop)⟩
+    { toFun σ := ⟨σ.val ∘ (pullbackMapRight f g.unop.left (MorphismProperty.Over.w g.unop)).base,
+        ((mem_twistedSubmodule f c).1 σ.property).comp g.unop.left (MorphismProperty.Over.w g.unop)⟩
       map_add' _ _ := rfl
       map_smul' _ _ := rfl }
   map_id U := by
     ext σ : 2
     refine Subtype.ext ?_
-    change σ.1 ∘ (pullbackMapRight f (𝟙 U.unop.left) (Category.id_comp _)).base = σ.1
+    change σ.val ∘ (pullbackMapRight f (𝟙 U.unop.left) (Category.id_comp _)).base = σ.val
     rw [pullbackMapRight_id]
     rfl
   map_comp {U U' U''} g g' := by
     ext σ : 2
     refine Subtype.ext ?_
-    change σ.1 ∘ (pullbackMapRight f (g'.unop.left ≫ g.unop.left) (by
+    change σ.val ∘ (pullbackMapRight f (g'.unop.left ≫ g.unop.left) (by
         rw [Category.assoc, MorphismProperty.Over.w g.unop,
           MorphismProperty.Over.w g'.unop])).base =
-      (σ.1 ∘ (pullbackMapRight f g.unop.left (MorphismProperty.Over.w g.unop)).base) ∘
+      (σ.val ∘ (pullbackMapRight f g.unop.left (MorphismProperty.Over.w g.unop)).base) ∘
         (pullbackMapRight f g'.unop.left (MorphismProperty.Over.w g'.unop)).base
     rw [pullbackMapRight_comp g.unop.left (MorphismProperty.Over.w g.unop) g'.unop.left
       (MorphismProperty.Over.w g'.unop)]
@@ -72,8 +72,8 @@ noncomputable def proEtTwistedModulePresheaf : Y.ProEtᵒᵖ ⥤ ModuleCat.{u + 
 
 lemma proEtTwistedModulePresheaf_map_coe {U U' : Y.ProEt} (g : U' ⟶ U)
     (σ : (proEtTwistedModulePresheaf f c).obj (op U)) :
-    ((proEtTwistedModulePresheaf f c).map g.op σ).1 =
-      σ.1 ∘ (pullbackMapRight f g.left (MorphismProperty.Over.w g)).base :=
+    ((proEtTwistedModulePresheaf f c).map g.op σ).val =
+      σ.val ∘ (pullbackMapRight f g.left (MorphismProperty.Over.w g)).base :=
   rfl
 
 /-- The underlying presheaf of sets of `AlgebraicGeometry.proEtTwistedModulePresheaf` is the
@@ -185,7 +185,7 @@ lemma bijective_comparisonUpperStarTwistedModuleSheafHom_app_of_isLimit [QuasiCo
   · obtain ⟨⟨j⟩, a, rfl⟩ := Concrete.isColimit_exists_rep _ hcol x
     have hx' := (hnat j a).symm.trans hx
     set b := (comparisonUpperStarTwistedModuleSheafHom f c).hom.app _ a
-    have hb : b.1 ∘ (pullbackMapRight f (C.π.app j) (hπ' j)).base =
+    have hb : b.val ∘ (pullbackMapRight f (C.π.app j) (hπ' j)).base =
         (0 : ↥(pullback f (p j)) → M) ∘ (pullbackMapRight f (C.π.app j) (hπ' j)).base :=
       congrArg Subtype.val hx'
     have hEa : ∀ {i j} (g : i ⟶ j), IsAffineHom
@@ -196,7 +196,7 @@ lemma bijective_comparisonUpperStarTwistedModuleSheafHom_app_of_isLimit [QuasiCo
       fun j ↦ inferInstanceAs (CompactSpace ↥(pullback f (p j)))
     obtain ⟨j', g, hg⟩ := Scheme.exists_comp_eq_comp_of_isLimit_of_isLocallyConstant
       (isLimitPullbackRightCone f (C := C) (π := p) (hπ := hπ) (π' := c₀.pt.hom)
-        (hπ' := hπ') hc₀) (φ₁ := b.1) (φ₂ := 0) b.2.1 (IsLocallyConstant.const 0) hb
+        (hπ' := hπ') hc₀) (φ₁ := b.val) (φ₂ := 0) b.property.1 (IsLocallyConstant.const 0) hb
     set a' := ((comparisonUpperStar (ModuleCat.{u + 1} Λ) Y).obj
       (twistedModuleSheaf f c)).obj.map ((toProEt Y).map (K.map g)).op a
     have ha' : (comparisonUpperStarTwistedModuleSheafHom f c).hom.app _ a' = 0 := by
@@ -216,7 +216,7 @@ lemma bijective_comparisonUpperStarTwistedModuleSheafHom_app_of_isLimit [QuasiCo
     refine hw.trans ?_
     rw [ha'0, map_zero]
   · obtain ⟨j, σ, hσ, hστ⟩ := IsTwistedSection.exists_of_isLimit hc hc₀
-      p hπ c₀.pt.hom hπ' ((mem_twistedSubmodule f c).1 τ.2)
+      p hπ c₀.pt.hom hπ' ((mem_twistedSubmodule f c).1 τ.property)
     obtain ⟨a, ha⟩ := (hθ j).2 ⟨σ, hσ⟩
     have ha' : (comparisonUpperStarTwistedModuleSheafHom f c).hom.app
         (op ((K ⋙ toProEt Y).obj j)) a = ⟨σ, hσ⟩ := ha
@@ -278,14 +278,14 @@ variable {f c} {M' : Type (u + 1)} [AddCommGroup M'] [Module Λ M']
 /-- An equivariant linear map of linear cocycles maps twisted sections to twisted sections. -/
 noncomputable def twistedSubmoduleMap {T : Scheme.{u}} (π : T ⟶ Y) :
     twistedSubmodule f c π →ₗ[Λ] twistedSubmodule f c' π where
-  toFun σ := ⟨φ ∘ σ.1, (σ.2.1.comp φ), fun w ↦ by
+  toFun σ := ⟨φ ∘ σ.val, (σ.property.1.comp φ), fun w ↦ by
     simp only [Function.comp_apply]
-    rw [((mem_twistedSubmodule f c).1 σ.2).2 w, hφ]⟩
+    rw [((mem_twistedSubmodule f c).1 σ.property).2 w, hφ]⟩
   map_add' _ _ := Subtype.ext (funext fun _ ↦ map_add φ _ _)
   map_smul' _ _ := Subtype.ext (funext fun _ ↦ map_smul φ _ _)
 
 lemma coe_twistedSubmoduleMap {T : Scheme.{u}} (π : T ⟶ Y) (σ : twistedSubmodule f c π) :
-    (twistedSubmoduleMap φ hφ π σ).1 = φ ∘ σ.1 :=
+    (twistedSubmoduleMap φ hφ π σ).val = φ ∘ σ.val :=
   rfl
 
 /-- The morphism of étale sheaves of twisted sections induced by an equivariant linear map. -/
@@ -304,12 +304,12 @@ noncomputable def proEtTwistedModuleSheafMap :
 
 lemma twistedModuleSheafMap_hom_app_apply (U : Y.Etaleᵒᵖ)
     (σ : (twistedModuleSheaf f c).obj.obj U) :
-    ((twistedModuleSheafMap φ hφ).hom.app U σ).1 = φ ∘ σ.1 :=
+    ((twistedModuleSheafMap φ hφ).hom.app U σ).val = φ ∘ σ.val :=
   rfl
 
 lemma proEtTwistedModuleSheafMap_hom_app_apply (U : Y.ProEtᵒᵖ)
     (σ : (proEtTwistedModuleSheaf f c).obj.obj U) :
-    ((proEtTwistedModuleSheafMap φ hφ).hom.app U σ).1 = φ ∘ σ.1 :=
+    ((proEtTwistedModuleSheafMap φ hφ).hom.app U σ).val = φ ∘ σ.val :=
   rfl
 
 /-- **Naturality of the comparison** in equivariant linear maps of cocycles. -/

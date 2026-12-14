@@ -44,43 +44,45 @@ variable {X T : Scheme.{u}}
 open neighbourhood `N` such that the sections of `ℱ` over every affine open `U ⊆ N ∩ f⁻¹ V` are
 flat over `Γ(T, V)`. Then `ℱ` is flat over `T`. -/
 theorem isFlatOver_of_forall_exists (f : X ⟶ T) (ℱ : X.Modules) [ℱ.IsQuasicoherent]
-    (h : ∀ (V : T.affineOpens) (x : X), x ∈ f ⁻¹ᵁ V.1 → ∃ N : X.Opens, x ∈ N ∧
-      ∀ (U : X.affineOpens) (e : U.1 ≤ f ⁻¹ᵁ V.1), U.1 ≤ N →
-        letI : Module Γ(T, V.1) Γ(ℱ, U.1) := Module.compHom _ (f.appLE V.1 U.1 e).hom
-        Module.Flat Γ(T, V.1) Γ(ℱ, U.1)) :
+    (h : ∀ (V : T.affineOpens) (x : X), x ∈ f ⁻¹ᵁ V.val → ∃ N : X.Opens, x ∈ N ∧
+      ∀ (U : X.affineOpens) (e : U.val ≤ f ⁻¹ᵁ V.val), U.val ≤ N →
+        letI : Module Γ(T, V.val) Γ(ℱ, U.val) := Module.compHom _ (f.appLE V.val U.val e).hom
+        Module.Flat Γ(T, V.val) Γ(ℱ, U.val)) :
     ℱ.IsFlatOver f := by
   intro V W e
-  let : Algebra Γ(T, V.1) Γ(X, W.1) := (f.appLE V.1 W.1 e).hom.toAlgebra
-  let : Module Γ(T, V.1) Γ(ℱ, W.1) := Module.compHom _ (f.appLE V.1 W.1 e).hom
-  have : IsScalarTower Γ(T, V.1) Γ(X, W.1) Γ(ℱ, W.1) := ⟨fun a b m ↦ mul_smul _ _ _⟩
-  choose N hxN hN using fun x : W.1 ↦ h V x (e x.2)
-  choose g hgN hxg using fun x : W.1 ↦ W.2.exists_basicOpen_le ⟨x.1, hxN x⟩ x.2
-  let s : Set Γ(X, W.1) := Set.range g
+  let : Algebra Γ(T, V.val) Γ(X, W.val) := (f.appLE V.val W.val e).hom.toAlgebra
+  let : Module Γ(T, V.val) Γ(ℱ, W.val) := Module.compHom _ (f.appLE V.val W.val e).hom
+  have : IsScalarTower Γ(T, V.val) Γ(X, W.val) Γ(ℱ, W.val) := ⟨fun a b m ↦ mul_smul _ _ _⟩
+  choose N hxN hN using fun x : W.val ↦ h V x (e x.property)
+  choose g hgN hxg using fun x : W.val ↦ W.property.exists_basicOpen_le ⟨x.val, hxN x⟩ x.property
+  let s : Set Γ(X, W.val) := Set.range g
   have spn : Ideal.span s = ⊤ := by
-    rw [← W.2.iSup_basicOpen_eq_self_iff]
+    rw [← W.property.iSup_basicOpen_eq_self_iff]
     refine le_antisymm (iSup_le fun r ↦ X.basicOpen_le _) fun x hx ↦ ?_
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨g ⟨x, hx⟩, ⟨x, hx⟩, rfl⟩, hxg ⟨x, hx⟩⟩
-  let Mₛ (r : s) : Type u := Γ(ℱ, X.basicOpen r.1)
-  have hle (r : s) : X.basicOpen r.1 ≤ f ⁻¹ᵁ V.1 := (X.basicOpen_le _).trans e
-  let (r : s) : Module Γ(X, W.1) (Mₛ r) :=
-    Module.compHom _ (algebraMap Γ(X, W.1) Γ(X, X.basicOpen r.1))
-  let (r : s) : Module Γ(T, V.1) (Mₛ r) := Module.compHom _ (f.appLE V.1 _ (hle r)).hom
-  have (r : s) : IsScalarTower Γ(T, V.1) Γ(X, W.1) (Mₛ r) := by
+  let Mₛ (r : s) : Type u := Γ(ℱ, X.basicOpen r.val)
+  have hle (r : s) : X.basicOpen r.val ≤ f ⁻¹ᵁ V.val := (X.basicOpen_le _).trans e
+  let (r : s) : Module Γ(X, W.val) (Mₛ r) :=
+    Module.compHom _ (algebraMap Γ(X, W.val) Γ(X, X.basicOpen r.val))
+  let (r : s) : Module Γ(T, V.val) (Mₛ r) := Module.compHom _ (f.appLE V.val _ (hle r)).hom
+  have (r : s) : IsScalarTower Γ(T, V.val) Γ(X, W.val) (Mₛ r) := by
     refine ⟨fun a b m ↦ ?_⟩
-    change (algebraMap Γ(X, W.1) Γ(X, X.basicOpen r.1) ((f.appLE V.1 W.1 e).hom a * b)) • m =
-      (f.appLE V.1 _ (hle r)).hom a • (algebraMap Γ(X, W.1) Γ(X, X.basicOpen r.1) b • m)
+    change (algebraMap Γ(X, W.val) Γ(X, X.basicOpen r.val) ((f.appLE V.val W.val e).hom a * b)) • m
+        =
+      (f.appLE V.val _ (hle r)).hom a • (algebraMap Γ(X, W.val) Γ(X, X.basicOpen r.val) b • m)
     rw [map_mul, mul_smul]
     congr 1
-    rw [← f.appLE_map e (homOfLE (X.basicOpen_le r.1)).op]
+    rw [← f.appLE_map e (homOfLE (X.basicOpen_le r.val)).op]
     rfl
-  let gₛ (r : s) : Γ(ℱ, W.1) →ₗ[Γ(X, W.1)] Mₛ r :=
-    { toFun := ℱ.presheaf.map (homOfLE (X.basicOpen_le r.1)).op
+  let gₛ (r : s) : Γ(ℱ, W.val) →ₗ[Γ(X, W.val)] Mₛ r :=
+    { toFun := ℱ.presheaf.map (homOfLE (X.basicOpen_le r.val)).op
       map_add' := map_add _
       map_smul' := map_smul ℱ _ }
-  have (r : s) : IsLocalizedModule.Away r.1 (gₛ r) := isLocalizedModule_basicOpen ℱ W.2 r.1
-  refine Module.flat_of_isLocalized_span Γ(X, W.1) Γ(ℱ, W.1) s spn Mₛ gₛ fun r ↦ ?_
+  have (r : s) : IsLocalizedModule.Away r.val (gₛ r) := isLocalizedModule_basicOpen ℱ W.property
+      r.val
+  refine Module.flat_of_isLocalized_span Γ(X, W.val) Γ(ℱ, W.val) s spn Mₛ gₛ fun r ↦ ?_
   obtain ⟨_, ⟨x, rfl⟩⟩ := r
-  exact hN x ⟨_, W.2.basicOpen _⟩ (hle _) (hgN x)
+  exact hN x ⟨_, W.property.basicOpen _⟩ (hle _) (hgN x)
 
 
 set_option backward.isDefEq.respectTransparency false in
@@ -178,15 +180,15 @@ theorem isFlatOver_pullback_fst_tensorObj {K : Type u} [Field K] {W Z : Scheme.{
   obtain ⟨UW, hpUW, -, -⟩ := exists_isFreeGenerator (Modules.unit W)
     (TopologicalSpace.Opens.mem_top (Limits.pullback.fst gW gZ p))
   obtain ⟨N, hpN, -, ℓ, hℓ⟩ := exists_isFreeGenerator L (TopologicalSpace.Opens.mem_top p)
-  refine ⟨N.1 ⊓ Limits.pullback.fst gW gZ ⁻¹ᵁ UW.1, ⟨hpN, hpUW⟩, fun U e hUN ↦ ?_⟩
-  have hUN' : U.1 ≤ N.1 := hUN.trans inf_le_left
-  have hflat := flat_sections_pullback_fst gW gZ ℱ UW.2 V.2 U.2
+  refine ⟨N.val ⊓ Limits.pullback.fst gW gZ ⁻¹ᵁ UW.val, ⟨hpN, hpUW⟩, fun U e hUN ↦ ?_⟩
+  have hUN' : U.val ≤ N.val := hUN.trans inf_le_left
+  have hflat := flat_sections_pullback_fst gW gZ ℱ UW.property V.property U.property
     (le_inf (hUN.trans inf_le_right) e)
-  let : Module Γ(Z, V.1) Γ(F, U.1) :=
-    Module.compHom _ ((Limits.pullback.snd gW gZ).appLE V.1 U.1 e).hom
-  let : Module Γ(Z, V.1) Γ(MonoidalCategory.tensorObj F L, U.1) :=
-    Module.compHom _ ((Limits.pullback.snd gW gZ).appLE V.1 U.1 e).hom
-  let φ : Γ(F, U.1) →ₗ[Γ(Z, V.1)] Γ(MonoidalCategory.tensorObj F L, U.1) :=
+  let : Module Γ(Z, V.val) Γ(F, U.val) :=
+    Module.compHom _ ((Limits.pullback.snd gW gZ).appLE V.val U.val e).hom
+  let : Module Γ(Z, V.val) Γ(MonoidalCategory.tensorObj F L, U.val) :=
+    Module.compHom _ ((Limits.pullback.snd gW gZ).appLE V.val U.val e).hom
+  let φ : Γ(F, U.val) →ₗ[Γ(Z, V.val)] Γ(MonoidalCategory.tensorObj F L, U.val) :=
     { toFun t := tmulSection t (L.presheaf.map (homOfLE hUN').op ℓ)
       map_add' a b := add_tmulSection a b _
       map_smul' r a := smul_tmulSection _ a _ }

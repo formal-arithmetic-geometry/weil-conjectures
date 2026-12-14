@@ -53,7 +53,7 @@ theorem isRegularRing_of_flat_of_regular_fibers
     let x : PrimeSpectrum.comap (algebraMap R S) ⁻¹' {⟨p, hp⟩} :=
       ⟨⟨q, hq⟩, rfl⟩
     refine ⟨PrimeSpectrum.preimageEquivFiber R S ⟨p, hp⟩ x, ?_⟩
-    exact congrArg (fun x ↦ x.1.asIdeal)
+    exact congrArg (fun x ↦ x.val.asIdeal)
       ((PrimeSpectrum.preimageEquivFiber R S ⟨p, hp⟩).left_inv x)
   let f := Localization.localRingHom p q (algebraMap R S) rfl
   let J := (IsLocalRing.maximalIdeal (Localization.AtPrime p)).map f

@@ -86,21 +86,22 @@ Frobenius `a ↦ a ^ #k₀` of `k`, that is to the points of `X₀` rational ove
 noncomputable def IsModelFrobenius.fixedPointEquiv [Fintype k₀]
     (hΦ : IsModelFrobenius Φ f₀ p) (m : ℕ) : FixedPoint Φ m ≃
       f₀.fixedFieldPoints ((FiniteField.frobeniusAlgHom k₀ k ^ m : k →ₐ[k₀] k) : k →+* k) where
-  toFun x := ⟨x.1.left ≫ p, by
+  toFun x := ⟨x.val.left ≫ p, by
     rw [Category.assoc, hΦ.isPullback.w, ← Category.assoc, rationalPoint_left_comp_hom]
     exact Category.id_comp _,
-    (hΦ.comp_frobeniusIterate_left_eq_iff m x.1.left).1
-      (congrArg CommaMorphism.left x.2)⟩
-  invFun g := ⟨Over.homMk (hΦ.isPullback.lift g.1 (𝟙 _) (g.2.1.trans (Category.id_comp _).symm))
+    (hΦ.comp_frobeniusIterate_left_eq_iff m x.val.left).1
+      (congrArg CommaMorphism.left x.property)⟩
+  invFun g := ⟨Over.homMk (hΦ.isPullback.lift g.val (𝟙 _) (g.property.1.trans (Category.id_comp
+      _).symm))
       (hΦ.isPullback.lift_snd _ _ _), by
     refine Over.OverMorphism.ext ?_
     refine (hΦ.comp_frobeniusIterate_left_eq_iff m
-      (hΦ.isPullback.lift g.1 (𝟙 _) (g.2.1.trans (Category.id_comp _).symm))).2 ?_
+      (hΦ.isPullback.lift g.val (𝟙 _) (g.property.1.trans (Category.id_comp _).symm))).2 ?_
     rw [IsPullback.lift_fst]
-    exact g.2.2⟩
+    exact g.property.2⟩
   left_inv x := Subtype.ext <| Over.OverMorphism.ext <| hΦ.isPullback.hom_ext
     (IsPullback.lift_fst _ _ _ _)
-    ((IsPullback.lift_snd _ _ _ _).trans (rationalPoint_left_comp_hom x.1).symm)
+    ((IsPullback.lift_snd _ _ _ _).trans (rationalPoint_left_comp_hom x.val).symm)
   right_inv g := Subtype.ext (IsPullback.lift_fst _ _ _ _)
 
 /-- The `m`-th power of the arithmetic Frobenius of `k` over `k₀` is `a ↦ a ^ (#k₀ ^ m)`. -/
@@ -133,9 +134,9 @@ points. The sum may be taken over any finite set
 theorem IsModelFrobenius.sum_fixedPoint [IsAlgClosed k] [Finite k₀]
     (hΦ : IsModelFrobenius Φ f₀ p) {m : ℕ} (hm : m ≠ 0) [Fintype (FixedPoint Φ m)] {M : Type*}
     [AddCommMonoid M] (h : X₀ → M) {T : Finset X₀.finitePoints}
-    (hT : ∀ y : X₀.finitePoints, f₀.degreeOver y.1 ∣ m → y ∈ T) :
-    ∑ x : FixedPoint Φ m, h ((x.1.left ≫ p).base (default : Spec (.of k))) =
-      ∑ y ∈ T with f₀.degreeOver y.1 ∣ m, f₀.degreeOver y.1 • h y.1 := by
+    (hT : ∀ y : X₀.finitePoints, f₀.degreeOver y.val ∣ m → y ∈ T) :
+    ∑ x : FixedPoint Φ m, h ((x.val.left ≫ p).base (default : Spec (.of k))) =
+      ∑ y ∈ T with f₀.degreeOver y.val ∣ m, f₀.degreeOver y.val • h y.val := by
   classical
   let _ : Fintype k₀ := Fintype.ofFinite k₀
   let _ : Fintype (f₀.fixedFieldPoints

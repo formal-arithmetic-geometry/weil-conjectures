@@ -154,8 +154,8 @@ lemma isInvertible_pullback_pushforward
     SheafOfModules.IsInvertible.{u, u, u}
       ((Modules.pullback (Limits.pullback.snd (X ↘ Spec (.of k)) T.hom)).obj
         ((Modules.pushforward (Limits.pullback.snd (X ↘ Spec (.of k)) T.hom)).obj
-          ((fromSkeleton _).obj ℒ.1.1.val))) :=
-  have := ℒ.2.1
+          ((fromSkeleton _).obj ℒ.val.val.val))) :=
+  have := ℒ.property.1
   (SheafOfModules.IsInvertible.of_iso.{u, u, u}
     ((Functor.rightDerivedZeroIsoSelf (Modules.pushforward _)).app _)).pullback
 
@@ -172,9 +172,9 @@ theorem nonempty_arrowIso_pullback_directImageCounit
     {T T' : Over (Spec (.of k))} (i : T' ⟶ T)
     (ℒ : (picardFunctorInvertibleDirectImage (X ↘ Spec (.of k)) σ hσ).toFunctor.obj (op T)) :
     Nonempty (Arrow.mk ((Modules.pullback (baseChangeMap (X ↘ Spec (.of k)) i)).map
-        (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.1.1)) ≅
+        (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.val.val)) ≅
       Arrow.mk (Pic.directImageCounit (X ↘ Spec (.of k)) T'
-        (Pic.map (baseChangeMap (X ↘ Spec (.of k)) i) ℒ.1.1))) :=
+        (Pic.map (baseChangeMap (X ↘ Spec (.of k)) i) ℒ.val.val))) :=
   by
   let sT := Limits.pullback.snd (X ↘ Spec (.of k)) T.hom
   let sT' := Limits.pullback.snd (X ↘ Spec (.of k)) T'.hom
@@ -187,7 +187,7 @@ theorem nonempty_arrowIso_pullback_directImageCounit
       (Modules.pullbackComp i' sT).symm
   let α : TwoSquare (Modules.pullback i.left) (Modules.pullback sT) (Modules.pullback sT')
     (Modules.pullback i') := αi.hom
-  let d := (fromSkeleton _).obj ℒ.1.1.val
+  let d := (fromSkeleton _).obj ℒ.val.val.val
   have : IsIso (α.app ((Modules.pushforward sT).obj d)) :=
     inferInstanceAs (IsIso (αi.app _).hom)
   -- cohomology and base change for `F`: since `Rf_{T,*} ℒ ≅ 𝒩[0]` with `𝒩` invertible, the base
@@ -200,9 +200,9 @@ theorem nonempty_arrowIso_pullback_directImageCounit
     let adj := Modules.pullbackPushforwardAdjunction sT
     let adj' := Modules.pullbackPushforwardAdjunction sT'
     let β := (mateEquiv adj adj' α).app d
-    have hL' := IsInvertibleDirectImage.map_of_isProper (X ↘ Spec (.of k)) i ℒ.2
+    have hL' := IsInvertibleDirectImage.map_of_isProper (X ↘ Spec (.of k)) i ℒ.property
     have hN : SheafOfModules.IsInvertible.{u, u, u} ((Modules.pushforward sT).obj d) :=
-      have := ℒ.2.1
+      have := ℒ.property.1
       SheafOfModules.IsInvertible.of_iso.{u, u, u}
         ((Functor.rightDerivedZeroIsoSelf (Modules.pushforward _)).app _)
     have : SheafOfModules.IsInvertible.{u, u, u}
@@ -220,15 +220,16 @@ theorem nonempty_arrowIso_pullback_directImageCounit
         (TopologicalSpace.Opens.mem_top _)
     let T₀ : Over (Spec (.of k)) := Over.mk (T'.left.fromSpecResidueField t' ≫ T'.hom)
     let p : T₀ ⟶ T' := Over.homMk (T'.left.fromSpecResidueField t')
-    have hq : ⊤ ≤ (p ≫ i).left ⁻¹ᵁ V.1 := by
+    have hq : ⊤ ≤ (p ≫ i).left ⁻¹ᵁ V.val := by
       rintro y -
-      change i.left (T'.left.fromSpecResidueField t' y) ∈ V.1
+      change i.left (T'.left.fromSpecResidueField t' y) ∈ V.val
       rw [Scheme.fromSpecResidueField_apply]
       exact htV
     have : IsAffine T₀.left := inferInstanceAs (IsAffine (Spec _))
     have : Nontrivial Γ(T₀.left, ⊤) :=
       (Scheme.ΓSpecIso (T'.left.residueField t')).commRingCatIsoToRingEquiv.nontrivial
-    refine pullback_baseChangeMap_map_counit_ne_zero (X ↘ Spec (.of k)) ℒ.2 V.2 hs (p ≫ i) hq ?_
+    refine pullback_baseChangeMap_map_counit_ne_zero (X ↘ Spec (.of k)) ℒ.property V.property hs (p
+        ≫ i) hq ?_
     -- the adjunction morphism pulled back to `X_{T₀}` factors through the fibre of `β`
     let p' := baseChangeMap (X ↘ Spec (.of k)) p
     have hw : p' ≫ sT' = Limits.pullback.snd (X ↘ Spec (.of k)) T₀.hom ≫ p.left :=
@@ -253,7 +254,7 @@ theorem nonempty_arrowIso_pullback_directImageCounit
     erw [hφ]
     rw [zero_comp, comp_zero]
   -- identify `i'^* ℒ` with the representative of its class
-  let e : (Modules.pullback i').obj d ≅ (fromSkeleton _).obj (Pic.map i' ℒ.1.1).val :=
+  let e : (Modules.pullback i').obj d ≅ (fromSkeleton _).obj (Pic.map i' ℒ.val.val).val :=
     (fromSkeletonToSkeletonIso _).symm
   let adj := Modules.pullbackPushforwardAdjunction sT'
   exact ⟨Adjunction.arrowIsoMapCounit (Modules.pullbackPushforwardAdjunction sT) adj α d ≪≫
@@ -270,11 +271,11 @@ theorem comap_zeroLocus_directImageCounit
       HasInjectiveResolutions (Limits.pullback (X ↘ Spec (.of k)) T.hom).Modules]
     {T T' : Over (Spec (.of k))} (i : T' ⟶ T)
     (ℒ : (picardFunctorInvertibleDirectImage (X ↘ Spec (.of k)) σ hσ).toFunctor.obj (op T)) :
-    (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.1.1).zeroLocus.comap
+    (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.val.val).zeroLocus.comap
         (baseChangeMap (X ↘ Spec (.of k)) i) =
       (Pic.directImageCounit (X ↘ Spec (.of k)) T'
-        (Pic.map (baseChangeMap (X ↘ Spec (.of k)) i) ℒ.1.1)).zeroLocus := by
-  have := ℒ.1.1.isInvertible
+        (Pic.map (baseChangeMap (X ↘ Spec (.of k)) i) ℒ.val.val)).zeroLocus := by
+  have := ℒ.val.val.isInvertible
   have := isInvertible_pullback_pushforward σ hσ T ℒ
   rw [Modules.Hom.comap_zeroLocus]
   exact Modules.Hom.zeroLocus_eq_of_arrowIso _ _
@@ -291,13 +292,13 @@ theorem comap_fiberι_zeroLocus_directImageCounit_ne_bot
     (T : Over (Spec (.of k)))
     (ℒ : (picardFunctorInvertibleDirectImage (X ↘ Spec (.of k)) σ hσ).toFunctor.obj (op T))
     (t : T.left) :
-    (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.1.1).zeroLocus.comap
+    (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.val.val).zeroLocus.comap
       ((Limits.pullback.snd (X ↘ Spec (.of k)) T.hom).fiberι t) ≠ ⊥ := by
   -- pass to the point `T' = Spec κ(t)` of `T`
   let T' : Over (Spec (.of k)) := Over.mk (T.left.fromSpecResidueField t ≫ T.hom)
   let i : T' ⟶ T := Over.homMk (T.left.fromSpecResidueField t)
-  let L' := Pic.map (baseChangeMap (X ↘ Spec (.of k)) i) ℒ.1.1
-  have hL' := IsInvertibleDirectImage.map_of_isProper (X ↘ Spec (.of k)) i ℒ.2
+  let L' := Pic.map (baseChangeMap (X ↘ Spec (.of k)) i) ℒ.val.val
+  have hL' := IsInvertibleDirectImage.map_of_isProper (X ↘ Spec (.of k)) i ℒ.property
   have h𝒩 : SheafOfModules.IsInvertible.{u, u, u}
       ((Modules.pushforward (Limits.pullback.snd (X ↘ Spec (.of k)) T'.hom)).obj
         ((fromSkeleton _).obj L'.val)) :=
@@ -323,7 +324,7 @@ theorem comap_fiberι_zeroLocus_directImageCounit_ne_bot
     · simp [e, Scheme.Hom.fiberι, i, T', Limits.pullback.condition]
   intro hbot
   apply hne
-  have h' : ((Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.1.1).zeroLocus.comap
+  have h' : ((Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.val.val).zeroLocus.comap
       (baseChangeMap (X ↘ Spec (.of k)) i)).comap e.hom = ⊥ := by
     rw [← IdealSheafData.comap_comp, he, hbot]
   rw [← comap_zeroLocus_directImageCounit σ hσ i ℒ, ← IdealSheafData.comap_id
@@ -339,24 +340,24 @@ theorem isInvertible_zeroLocus_directImageCounit_and_isFiniteLocallyFree
       HasInjectiveResolutions (Limits.pullback (X ↘ Spec (.of k)) T.hom).Modules]
     (T : Over (Spec (.of k)))
     (ℒ : (picardFunctorInvertibleDirectImage (X ↘ Spec (.of k)) σ hσ).toFunctor.obj (op T)) :
-    (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.1.1).zeroLocus.IsInvertible ∧
-      ((Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.1.1).zeroLocus.subschemeι ≫
+    (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.val.val).zeroLocus.IsInvertible ∧
+      ((Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.val.val).zeroLocus.subschemeι ≫
         Limits.pullback.snd (X ↘ Spec (.of k)) T.hom).IsFiniteLocallyFree := by
   set π := Limits.pullback.snd (X ↘ Spec (.of k)) T.hom
   have := smoothOfRelativeDimension_isStableUnderBaseChange 1
   have : SmoothOfRelativeDimension 1 π :=
     MorphismProperty.pullback_snd (P := @SmoothOfRelativeDimension 1) _ _ ‹_›
   -- `ℒ`, `𝒩 = f_{T,*} ℒ ≅ R⁰f_{T,*} ℒ` and `f_T^* 𝒩` are invertible.
-  have hℒ := ℒ.1.1.isInvertible
+  have hℒ := ℒ.val.val.isInvertible
   have h𝒩 : SheafOfModules.IsInvertible.{u, u, u}
-      ((Modules.pushforward π).obj ((fromSkeleton _).obj ℒ.1.1.val)) :=
-    have := ℒ.2.1
+      ((Modules.pushforward π).obj ((fromSkeleton _).obj ℒ.val.val.val)) :=
+    have := ℒ.property.1
     SheafOfModules.IsInvertible.of_iso.{u, u, u}
       ((Functor.rightDerivedZeroIsoSelf (Modules.pushforward π)).app _)
   have := h𝒩.pullback (g := π)
   -- `D = Z(φ)` is locally principal, and its fibres are effective Cartier divisors on the
   -- integral fibres `X_t`.
-  have hD := (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.1.1).isLocallyPrincipal_zeroLocus
+  have hD := (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.val.val).isLocallyPrincipal_zeroLocus
   have hfib (t : T.left) := (hD.comap (π.fiberι t)).isInvertible
     (comap_fiberι_zeroLocus_directImageCounit_ne_bot σ hσ T ℒ t)
   obtain ⟨hinv, hflat⟩ := hD.isInvertible_and_flat π hfib
@@ -373,13 +374,13 @@ theorem finrank_zeroLocus_directImageCounit
     (T : Over (Spec (.of k)))
     (ℒ : (picardFunctorInvertibleDirectImage (X ↘ Spec (.of k)) σ hσ).toFunctor.obj (op T))
     (t : T.left) :
-    ((Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.1.1).zeroLocus.subschemeι ≫
+    ((Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.val.val).zeroLocus.subschemeι ≫
       Limits.pullback.snd (X ↘ Spec (.of k)) T.hom).finrank t = arithmeticGenus k X := by
   have := (isInvertible_zeroLocus_directImageCounit_and_isFiniteLocallyFree σ hσ T ℒ).2
   let π := Limits.pullback.snd (X ↘ Spec (.of k)) T.hom
-  let φ := Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.1.1
+  let φ := Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.val.val
   let D := φ.zeroLocus
-  let ℳ := (fromSkeleton _).obj ℒ.1.1.val
+  let ℳ := (fromSkeleton _).obj ℒ.val.val.val
   let 𝒩 := (Modules.pushforward π).obj ℳ
   let ι := π.fiberι t
   let κ := T.left.residueField t
@@ -394,9 +395,9 @@ theorem finrank_zeroLocus_directImageCounit
   have : IsProper (π.fiber t ↘ Spec κ) :=
     MorphismProperty.pullback_snd (P := @IsProper) _ _ ‹_›
   -- invertibility of the modules involved
-  have hℳ := ℒ.1.1.isInvertible
+  have hℳ := ℒ.val.val.isInvertible
   have h𝒩 : SheafOfModules.IsInvertible.{u, u, u} 𝒩 :=
-    have := ℒ.2.1
+    have := ℒ.property.1
     SheafOfModules.IsInvertible.of_iso.{u, u, u}
       ((Functor.rightDerivedZeroIsoSelf (Modules.pushforward π)).app _)
   have : SheafOfModules.IsInvertible.{u, u, u} ((Modules.pullback π).obj 𝒩) := .pullback ‹_›
@@ -450,12 +451,12 @@ theorem finrank_zeroLocus_directImageCounit
     (Modules.range_subset_setOf_hFiber_eq_iff π ℳ
       (Modules.isFlatOver_of_isInvertible π ℳ) 0 1 (𝟙 T.left) (𝟙 _) π
       (IsPullback.id_horiz π)).2
-      ⟨fun q hq ↦ (ℒ.2.2 q (Nat.pos_of_ne_zero hq)).of_iso
+      ⟨fun q hq ↦ (ℒ.property.2 q (Nat.pos_of_ne_zero hq)).of_iso
           ((Modules.higherDirectImage π q).mapIso ((Modules.pullbackId _).app ℳ)),
         (SheafOfModules.isInvertible_iff_isFiniteLocallyFreeOfRank_one.{u, u, u} _).1
           (SheafOfModules.IsInvertible.of_iso.{u, u, u}
             ((Modules.higherDirectImage π 0).mapIso ((Modules.pullbackId _).app ℳ)).symm
-            (h := ℒ.2.1))⟩
+            (h := ℒ.property.1))⟩
       ⟨t, rfl⟩
   have hχ : ((Modules.pullback ι).obj ℳ).eulerChar κ = 1 := by
     change ℳ.eulerCharFiber π t = 1
@@ -521,9 +522,9 @@ theorem isInvertible_zeroLocus_directImageCounit
       HasInjectiveResolutions (Limits.pullback (X ↘ Spec (.of k)) T.hom).Modules]
     (T : Over (Spec (.of k)))
     (ℒ : (picardFunctorInvertibleDirectImage (X ↘ Spec (.of k)) σ hσ).toFunctor.obj (op T)) :
-    (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.1.1).zeroLocus.IsInvertible ∧
+    (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.val.val).zeroLocus.IsInvertible ∧
       IsHilbertSubscheme (X ↘ Spec (.of k)) (arithmeticGenus k X) T
-        (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.1.1).zeroLocus := by
+        (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.val.val).zeroLocus := by
   obtain ⟨hinv, h⟩ := isInvertible_zeroLocus_directImageCounit_and_isFiniteLocallyFree σ hσ T ℒ
   exact ⟨hinv, h.toIsFinite, h.toFlat, h.toLocallyOfFinitePresentation,
     finrank_zeroLocus_directImageCounit σ hσ T ℒ⟩
@@ -541,8 +542,8 @@ theorem exists_isEffectiveCartierCenter_hilbertPresheaf
     (T : Over (Spec (.of k)))
     (ℒ : (picardFunctorInvertibleDirectImage (X ↘ Spec (.of k)) σ hσ).toFunctor.obj (op T)) :
     ∃ D : (hilbertPresheaf (X ↘ Spec (.of k)) (arithmeticGenus k X)).obj (op T),
-      D.1 = (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.1.1).zeroLocus ∧
-        IsEffectiveCartierCenter D.1.subschemeι :=
+      D.val = (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.val.val).zeroLocus ∧
+        IsEffectiveCartierCenter D.val.subschemeι :=
   have h := isInvertible_zeroLocus_directImageCounit σ hσ T ℒ
   ⟨⟨_, h.2⟩, rfl, h.1.isEffectiveCartierCenter⟩
 
@@ -560,19 +561,19 @@ theorem exists_isEffectiveCartierCenter_hilbertPresheaf_zeroLocus_adjointSection
     (ℒ : (picardFunctorInvertibleDirectImage (X ↘ Spec (.of k)) σ hσ).toFunctor.obj (op T))
     (𝒩 : T.left.Modules) [𝒩.IsInvertible]
     (i : 𝒩 ≅ (Modules.pushforward (Limits.pullback.snd (X ↘ Spec (.of k)) T.hom)).obj
-      ((fromSkeleton _).obj ℒ.1.1.val))
+      ((fromSkeleton _).obj ℒ.val.val.val))
     (e : ((Modules.pullback (Limits.pullback.snd (X ↘ Spec (.of k)) T.hom)).obj 𝒩)ᵛ ≅
       (Modules.pullback (Limits.pullback.snd (X ↘ Spec (.of k)) T.hom)).obj 𝒩ᵛ) :
     ∃ D : (hilbertPresheaf (X ↘ Spec (.of k)) (arithmeticGenus k X)).obj (op T),
-      D.1 = (Modules.Hom.adjointSection
+      D.val = (Modules.Hom.adjointSection
           ((Modules.pullback (Limits.pullback.snd (X ↘ Spec (.of k)) T.hom)).map i.hom ≫
-            Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.1.1) ≫
-          (fromSkeleton _).obj ℒ.1.1.val ◁ e.hom).zeroLocus ∧
-        IsEffectiveCartierCenter D.1.subschemeι := by
+            Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.val.val) ≫
+          (fromSkeleton _).obj ℒ.val.val.val ◁ e.hom).zeroLocus ∧
+        IsEffectiveCartierCenter D.val.subschemeι := by
   obtain ⟨D, hD, h⟩ := exists_isEffectiveCartierCenter_hilbertPresheaf σ hσ T ℒ
   refine ⟨D, ?_, h⟩
-  have := ℒ.1.1.isInvertible
-  have := Modules.IsInvertible.of_sheafOfModules ((fromSkeleton _).obj ℒ.1.1.val)
+  have := ℒ.val.val.isInvertible
+  have := Modules.IsInvertible.of_sheafOfModules ((fromSkeleton _).obj ℒ.val.val.val)
   rw [Modules.Hom.zeroLocus_adjointSection_comp_whiskerLeft, hD]
   exact Modules.Hom.zeroLocus_eq_of_arrowIso _ _
     (Arrow.isoMk ((Modules.pullback _).mapIso i).symm (Iso.refl _) (by simp))
@@ -585,18 +586,18 @@ theorem eq_of_zeroLocus_directImageCounit_eq
       HasInjectiveResolutions (Limits.pullback (X ↘ Spec (.of k)) T.hom).Modules]
     (T : Over (Spec (.of k)))
     (ℒ ℒ' : (picardFunctorInvertibleDirectImage (X ↘ Spec (.of k)) σ hσ).toFunctor.obj (op T))
-    (h : (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.1.1).zeroLocus =
-      (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ'.1.1).zeroLocus) :
+    (h : (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.val.val).zeroLocus =
+      (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ'.val.val).zeroLocus) :
     ℒ = ℒ' := by
   -- Both classes are `𝒪(D) ⊗ f_T^* 𝒩` for their own `𝒩 = f_{T,*} ℳ`.
   have key (ℳ : (picardFunctorInvertibleDirectImage (X ↘ Spec (.of k)) σ hσ).toFunctor.obj
       (op T)) :
-      Nonempty ((fromSkeleton _).obj ℳ.1.1.val ≅
-        (Pic.directImageCounit (X ↘ Spec (.of k)) T ℳ.1.1).zeroLocus.toModulesᵛ ⊗
+      Nonempty ((fromSkeleton _).obj ℳ.val.val.val ≅
+        (Pic.directImageCounit (X ↘ Spec (.of k)) T ℳ.val.val).zeroLocus.toModulesᵛ ⊗
           (Modules.pullback (Limits.pullback.snd (X ↘ Spec (.of k)) T.hom)).obj
             ((Modules.pushforward (Limits.pullback.snd (X ↘ Spec (.of k)) T.hom)).obj
-              ((fromSkeleton _).obj ℳ.1.1.val))) := by
-    have := ℳ.1.1.isInvertible
+              ((fromSkeleton _).obj ℳ.val.val.val))) := by
+    have := ℳ.val.val.isInvertible
     have := isInvertible_pullback_pushforward σ hσ T ℳ
     exact Modules.Hom.nonempty_iso_dual_toModules_tensorObj _
       (isInvertible_zeroLocus_directImageCounit σ hσ T ℳ).1
@@ -617,36 +618,36 @@ theorem zeroLocus_directImageCounit_eq_of_iso
     {D : (Limits.pullback (X ↘ Spec (.of k)) T.hom).IdealSheafData}
     (hD : IsHilbertSubscheme (X ↘ Spec (.of k)) (arithmeticGenus k X) T D)
     (N : T.left.Modules) [SheafOfModules.IsInvertible.{u, u, u} N]
-    (e : (fromSkeleton _).obj ℒ.1.1.val ≅
+    (e : (fromSkeleton _).obj ℒ.val.val.val ≅
       D.toModulesᵛ ⊗ (Modules.pullback (Limits.pullback.snd (X ↘ Spec (.of k)) T.hom)).obj N) :
-    (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.1.1).zeroLocus = D := by
+    (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.val.val).zeroLocus = D := by
   set π := Limits.pullback.snd (X ↘ Spec (.of k)) T.hom
   have hDinv := hD.isInvertible
   have := hDinv.isInvertible_dual_toModules
   have : SheafOfModules.IsInvertible.{u, u, u} D.toModulesᵛ :=
     Modules.IsInvertible.sheafOfModules_isInvertible _
   have : SheafOfModules.IsInvertible.{u, u, u} ((Modules.pullback π).obj N) := .pullback ‹_›
-  have := ℒ.1.1.isInvertible
+  have := ℒ.val.val.isInvertible
   have := isInvertible_pullback_pushforward σ hσ T ℒ
   have : SheafOfModules.IsInvertible.{u, u, u}
       (𝟙_ (Limits.pullback (X ↘ Spec (.of k)) T.hom).Modules) :=
     Modules.IsInvertible.sheafOfModules_isInvertible _
   -- the canonical section `1` of `𝒪(D)`, twisted by `f_T^* 𝒩`, has zero scheme `D`
   obtain ⟨s, hs⟩ := hDinv.exists_zeroLocus_eq
-  let s₁ : (Modules.pullback π).obj N ⟶ (fromSkeleton _).obj ℒ.1.1.val :=
+  let s₁ : (Modules.pullback π).obj N ⟶ (fromSkeleton _).obj ℒ.val.val.val :=
     (λ_ _).inv ≫ (s ▷ _) ≫ e.inv
   have hs₁ : s₁.zeroLocus = D := by
     rw [← hs, ← Modules.Hom.zeroLocus_whiskerRight s ((Modules.pullback π).obj N)]
     exact Modules.Hom.zeroLocus_eq_of_arrowIso _ _ (Arrow.isoMk (λ_ _).symm e (by simp [s₁]))
   -- it factors through the adjunction morphism
   let t := (Modules.pullbackPushforwardAdjunction π).homEquiv _ _ s₁
-  have ht : (Modules.pullback π).map t ≫ Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.1.1 =
+  have ht : (Modules.pullback π).map t ≫ Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.val.val =
       s₁ := by
     have h := (Modules.pullbackPushforwardAdjunction π).homEquiv_counit (g := t)
     rw [Equiv.symm_apply_apply] at h
     exact h.symm
   have hle := Modules.Hom.zeroLocus_comp_le ((Modules.pullback π).map t)
-    (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.1.1)
+    (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.val.val)
   rw [ht, hs₁] at hle
   exact (hD.eq_of_le (isInvertible_zeroLocus_directImageCounit σ hσ T ℒ).2 hle).symm
 
@@ -676,8 +677,8 @@ lemma invertibleDirectImageToHilbert_app_down_val
       HasInjectiveResolutions (Limits.pullback (X ↘ Spec (.of k)) T.hom).Modules]
     (T : Over (Spec (.of k)))
     (ℒ : (picardFunctorInvertibleDirectImage (X ↘ Spec (.of k)) σ hσ).toFunctor.obj (op T)) :
-    ((invertibleDirectImageToHilbert σ hσ).app (op T) ℒ).down.1 =
-      (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.1.1).zeroLocus :=
+    ((invertibleDirectImageToHilbert σ hσ).app (op T) ℒ).down.val =
+      (Pic.directImageCounit (X ↘ Spec (.of k)) T ℒ.val.val).zeroLocus :=
   rfl
 
 /-- **The zero-scheme dictionary is injective**: the components of
@@ -689,7 +690,7 @@ theorem injective_invertibleDirectImageToHilbert_app
       HasInjectiveResolutions (Limits.pullback (X ↘ Spec (.of k)) T.hom).Modules]
     (T : (Over (Spec (.of k)))ᵒᵖ) :
     Function.Injective ((invertibleDirectImageToHilbert σ hσ).app T) := fun ℒ ℒ' h ↦
-  eq_of_zeroLocus_directImageCounit_eq σ hσ T.unop ℒ ℒ' congr($(congrArg ULift.down h).1)
+  eq_of_zeroLocus_directImageCounit_eq σ hσ T.unop ℒ ℒ' congr($(congrArg ULift.down h).val)
 
 /-- The **`σ`-normalization of `𝒪(D)`**: for a closed subscheme `D ⊆ X_T` with ideal sheaf
 `𝒪(-D)`, the module `𝒪(D) ⊗ pr_T^* (σ_T^* 𝒪(D))^{-1}` on `X_T`, where `𝒪(D) = 𝒪(-D)^{-1}` is the
@@ -722,12 +723,13 @@ noncomputable def hilbertToPicardNormalized
     (T : Over (Spec (.of k)))
     (D : (hilbertPresheaf (X ↘ Spec (.of k)) (arithmeticGenus k X)).obj (op T)) :
     (picardFunctorNormalized (X ↘ Spec (.of k)) σ hσ).toFunctor.obj (op T) :=
-  have := isInvertible_normalizedDualIdealSheaf σ hσ T D.2
-  ⟨Pic.mk (normalizedDualIdealSheaf σ hσ T D.1), by
-    have : Modules.IsInvertible D.1.toModulesᵛ := D.2.isInvertible.isInvertible_dual_toModules
-    let A := (Modules.pullback (sectionBaseChange _ σ hσ T)).obj D.1.toModulesᵛ
+  have := isInvertible_normalizedDualIdealSheaf σ hσ T D.property
+  ⟨Pic.mk (normalizedDualIdealSheaf σ hσ T D.val), by
+    have : Modules.IsInvertible D.val.toModulesᵛ :=
+        D.property.isInvertible.isInvertible_dual_toModules
+    let A := (Modules.pullback (sectionBaseChange _ σ hσ T)).obj D.val.toModulesᵛ
     obtain ⟨t⟩ := Modules.nonempty_pullback_tensorObj_iso (sectionBaseChange _ σ hσ T)
-      D.1.toModulesᵛ ((Modules.pullback (Limits.pullback.snd (X ↘ Spec (.of k)) T.hom)).obj Aᵛ)
+      D.val.toModulesᵛ ((Modules.pullback (Limits.pullback.snd (X ↘ Spec (.of k)) T.hom)).obj Aᵛ)
     obtain ⟨d⟩ := Modules.nonempty_tensorObj_dual_iso_unit A
     exact Pic.eq_iff_nonempty_iso.2 ⟨fromSkeletonToSkeletonIso _ ≪≫
       (Modules.pullback _).mapIso (fromSkeletonToSkeletonIso _) ≪≫ t ≪≫
@@ -745,8 +747,8 @@ theorem hilbertToPicardNormalized_invertibleDirectImageToHilbert
     (T : Over (Spec (.of k)))
     (ℒ : (picardFunctorInvertibleDirectImage (X ↘ Spec (.of k)) σ hσ).toFunctor.obj (op T)) :
     hilbertToPicardNormalized σ hσ T ((invertibleDirectImageToHilbert σ hσ).app (op T) ℒ).down =
-      ℒ.1 := by
-  have := ℒ.1.1.isInvertible
+      ℒ.val := by
+  have := ℒ.val.val.isInvertible
   have := isInvertible_pullback_pushforward σ hσ T ℒ
   obtain ⟨eℒ⟩ := Modules.Hom.nonempty_iso_dual_toModules_tensorObj _
     (isInvertible_zeroLocus_directImageCounit σ hσ T ℒ).1
@@ -765,10 +767,10 @@ theorem exists_injective_natTrans_hilbertPresheaf [IsSepClosed k]
       HasInjectiveResolutions (Limits.pullback (X ↘ Spec (.of k)) T.hom).Modules] :
     ∃ Φ : (picardFunctorInvertibleDirectImage (X ↘ Spec (.of k)) σ hσ).toFunctor ⟶
       hilbertPresheaf (X ↘ Spec (.of k)) (arithmeticGenus k X) ⋙ uliftFunctor.{u + 1, u},
-      (∀ T ℒ, ((Φ.app T) ℒ).down.1 =
-        (Pic.directImageCounit (X ↘ Spec (.of k)) T.unop ℒ.1.1).zeroLocus) ∧
+      (∀ T ℒ, ((Φ.app T) ℒ).down.val =
+        (Pic.directImageCounit (X ↘ Spec (.of k)) T.unop ℒ.val.val).zeroLocus) ∧
       (∀ T, Function.Injective (Φ.app T)) ∧
-      ∀ T ℒ, hilbertToPicardNormalized σ hσ T.unop ((Φ.app T) ℒ).down = ℒ.1 :=
+      ∀ T ℒ, hilbertToPicardNormalized σ hσ T.unop ((Φ.app T) ℒ).down = ℒ.val :=
   ⟨_, fun _ _ ↦ rfl, injective_invertibleDirectImageToHilbert_app σ hσ,
     fun T ↦ hilbertToPicardNormalized_invertibleDirectImageToHilbert σ hσ T.unop⟩
 
@@ -794,16 +796,17 @@ theorem exists_representableBy_invertibleDirectImageToHilbert [IsSepClosed k]
   let G := (picardFunctorNormalized (X ↘ Spec (.of k)) σ hσ).toFunctor
   let F := picardFunctorInvertibleDirectImage (X ↘ Spec (.of k)) σ hσ
   -- The universal divisor `D_univ ⊆ X_H` and its pullbacks.
-  let Du := (e.homEquiv (𝟙 H)).1
+  let Du := (e.homEquiv (𝟙 H)).val
   have hDa {T : Over (Spec (.of k))} (a : T ⟶ H) :
-      (e.homEquiv a).1 = Du.comap (baseChangeMap (X ↘ Spec (.of k)) a) := by
+      (e.homEquiv a).val = Du.comap (baseChangeMap (X ↘ Spec (.of k)) a) := by
     have h := e.homEquiv_comp a (𝟙 H)
     rw [Category.comp_id] at h
     rw [h]
     rfl
   -- The normalized universal module `ℒ_H = 𝒪(D_univ) ⊗ f_H^* (σ_H^* 𝒪(D_univ))^{-1}`.
   let P := Du.toModulesᵛ
-  have : Modules.IsInvertible P := (e.homEquiv (𝟙 H)).2.isInvertible.isInvertible_dual_toModules
+  have : Modules.IsInvertible P := (e.homEquiv (𝟙
+      H)).property.isInvertible.isInvertible_dual_toModules
   let A := (Modules.pullback (sectionBaseChange _ σ hσ H)).obj P
   let M := P ⊗ (Modules.pullback (Limits.pullback.snd (X ↘ Spec (.of k)) H.hom)).obj Aᵛ
   have : SheafOfModules.IsInvertible.{u, u, u} M :=
@@ -825,14 +828,14 @@ theorem exists_representableBy_invertibleDirectImageToHilbert [IsSepClosed k]
     (isOpenImmersion_picardFunctorInvertibleDirectImage_ι (X ↘ Spec (.of k)) σ hσ) H LH
   -- The pullback of `ℒ_H` along `a: T ⟶ H` is `𝒪(D_a) ⊗ f_T^* a^* (σ_H^* 𝒪(D_univ))^{-1}`.
   have key {T : Over (Spec (.of k))} (a : T ⟶ H) :
-      Nonempty ((fromSkeleton _).obj (G.map a.op LH).1.val ≅ (e.homEquiv a).1.toModulesᵛ ⊗
+      Nonempty ((fromSkeleton _).obj (G.map a.op LH).val.val ≅ (e.homEquiv a).val.toModulesᵛ ⊗
         (Modules.pullback (Limits.pullback.snd (X ↘ Spec (.of k)) T.hom)).obj
           ((Modules.pullback a.left).obj Aᵛ)) := by
     obtain ⟨t⟩ := Modules.nonempty_pullback_tensorObj_iso (baseChangeMap _ a) P
       ((Modules.pullback (Limits.pullback.snd (X ↘ Spec (.of k)) H.hom)).obj Aᵛ)
     rw [hDa] at ⊢
-    obtain ⟨i⟩ := (e.homEquiv (𝟙 H)).2.isInvertible.nonempty_pullback_dual_toModules_iso
-      (baseChangeMap _ a) (by rw [← hDa]; exact (e.homEquiv a).2.isInvertible)
+    obtain ⟨i⟩ := (e.homEquiv (𝟙 H)).property.isInvertible.nonempty_pullback_dual_toModules_iso
+      (baseChangeMap _ a) (by rw [← hDa]; exact (e.homEquiv a).property.isInvertible)
     have hsq : baseChangeMap (X ↘ Spec (.of k)) a ≫
         Limits.pullback.snd (X ↘ Spec (.of k)) H.hom =
         Limits.pullback.snd (X ↘ Spec (.of k)) T.hom ≫ a.left :=
@@ -843,18 +846,18 @@ theorem exists_representableBy_invertibleDirectImageToHilbert [IsSepClosed k]
         ((Modules.pullbackComp _ _).app _).symm))⟩
   -- The dictionary `ℒ ↦ Z(φ_ℒ)` inverts `a ↦ a^* ℒ_H`.
   have hA {T : Over (Spec (.of k))} (a : T ⟶ H) (ha : G.map a.op LH ∈ F.obj (op T)) :
-      (Pic.directImageCounit (X ↘ Spec (.of k)) T (G.map a.op LH).1).zeroLocus =
-        (e.homEquiv a).1 := by
+      (Pic.directImageCounit (X ↘ Spec (.of k)) T (G.map a.op LH).val).zeroLocus =
+        (e.homEquiv a).val := by
     have : SheafOfModules.IsInvertible.{u, u, u} ((Modules.pullback a.left).obj Aᵛ) :=
       Modules.IsInvertible.sheafOfModules_isInvertible _
-    exact zeroLocus_directImageCounit_eq_of_iso σ hσ T ⟨_, ha⟩ (e.homEquiv a).2 _
+    exact zeroLocus_directImageCounit_eq_of_iso σ hσ T ⟨_, ha⟩ (e.homEquiv a).property _
       (key a).some
   let Φ {T : Over (Spec (.of k))} (ℒ : F.toFunctor.obj (op T)) :
       (hilbertPresheaf (X ↘ Spec (.of k)) (arithmeticGenus k X)).obj (op T) :=
     ⟨_, (isInvertible_zeroLocus_directImageCounit σ hσ T ℒ).2⟩
   have hB {T : Over (Spec (.of k))} (ℒ : F.toFunctor.obj (op T)) :
-      G.map (e.homEquiv.symm (Φ ℒ)).op LH = ℒ.1 := by
-    have := ℒ.1.1.isInvertible
+      G.map (e.homEquiv.symm (Φ ℒ)).op LH = ℒ.val := by
+    have := ℒ.val.val.isInvertible
     have := isInvertible_pullback_pushforward σ hσ T ℒ
     obtain ⟨eℒ⟩ := Modules.Hom.nonempty_iso_dual_toModules_tensorObj _
       (isInvertible_zeroLocus_directImageCounit σ hσ T ℒ).1
@@ -872,7 +875,7 @@ theorem exists_representableBy_invertibleDirectImageToHilbert [IsSepClosed k]
   have hrange {T : Over (Spec (.of k))} (ℒ : F.toFunctor.obj (op T)) :
       Set.range (e.homEquiv.symm (Φ ℒ)).left ⊆ Set.range U.ι := by
     rw [U.range_ι, ← hU, hB]
-    exact ℒ.2
+    exact ℒ.property
   let lift {T : Over (Spec (.of k))} (ℒ : F.toFunctor.obj (op T)) :
       T ⟶ Over.mk (U.ι ≫ H.hom) :=
     Over.homMk (IsOpenImmersion.lift U.ι _ (hrange ℒ)) (by
@@ -893,7 +896,7 @@ theorem exists_representableBy_invertibleDirectImageToHilbert [IsSepClosed k]
     refine (hlift _).trans (e.homEquiv.symm_apply_eq.2 (Subtype.ext ?_))
     exact hA _ (hι b)
   · apply Subtype.ext
-    change G.map (lift ℒ ≫ ι).op LH = ℒ.1
+    change G.map (lift ℒ ≫ ι).op LH = ℒ.val
     rw [hlift, hB]
   · refine Subtype.ext ?_
     change G.map ((c ≫ b) ≫ ι).op LH = G.map c.op (G.map (b ≫ ι).op LH)

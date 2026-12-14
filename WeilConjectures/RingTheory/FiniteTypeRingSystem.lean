@@ -67,11 +67,11 @@ theorem exists_finiteType_ring_system
     (F : I ⥤ CommRingCat.{u}) (c : Cocone F) (hc : IsColimit c)
     (P : Type u) [CommRing P] [Algebra c.pt P] [Algebra.FiniteType c.pt P] :
     ∃ i₀ : I, ∃ D : {i : I // i₀ ≤ i} ⥤ CommRingCat.{u},
-      ∃ (σ : ∀ i : {i : I // i₀ ≤ i}, F.obj i.1 →+* D.obj i)
+      ∃ (σ : ∀ i : {i : I // i₀ ≤ i}, F.obj i.val →+* D.obj i)
         (e : (colimit D : CommRingCat.{u}) ≃+* P),
         (∀ i, (σ i).FiniteType) ∧
         (∀ i, e.toRingHom.comp ((colimit.ι D i).hom.comp (σ i)) =
-          (algebraMap c.pt P).comp (c.ι.app i.1).hom) ∧
+          (algebraMap c.pt P).comp (c.ι.app i.val).hom) ∧
         (∀ (i j : {i : I // i₀ ≤ i}) (h : i ≤ j),
           (D.map (homOfLE h)).hom.comp (σ i) =
             (σ j).comp (F.map (homOfLE h)).hom) := by
@@ -84,9 +84,9 @@ theorem exists_finiteType_ring_system
   have : IsDirected J (· ≤ ·) := ⟨fun i j ↦ by
     obtain ⟨k, hik, hjk⟩ := exists_ge_ge i.val j.val
     exact ⟨⟨k, i.property.trans hik⟩, hik, hjk⟩⟩
-  let ρ (i : J) : F.obj i.1 →+* Q :=
-    (algebraMap c.pt Q).comp (c.ι.app i.1).hom
-  let E (i : J) : MvPolynomial s (F.obj i.1) →+* Q :=
+  let ρ (i : J) : F.obj i.val →+* Q :=
+    (algebraMap c.pt Q).comp (c.ι.app i.val).hom
+  let E (i : J) : MvPolynomial s (F.obj i.val) →+* Q :=
     MvPolynomial.eval₂Hom (ρ i) (fun x : s ↦ x.val)
   let S (i : J) : Subring Q := (E i).range
   have hρ (i j : J) (h : i ≤ j) :
@@ -150,13 +150,13 @@ theorem exists_finiteType_ring_system
       obtain ⟨i, hi⟩ := hcover x
       exact ⟨(colimit.ι D i).hom ⟨x, hi⟩, hv i ⟨x, hi⟩⟩
   let e : (colimit D : CommRingCat.{u}) ≃+* P := RingEquiv.ofBijective v hbij
-  let σ (i : J) : F.obj i.1 →+* D.obj i :=
+  let σ (i : J) : F.obj i.val →+* D.obj i :=
     (E i).rangeRestrict.comp MvPolynomial.C
   refine ⟨i₀, D, σ, e, ?_, ?_, ?_⟩
   · intro i
     have hC : (MvPolynomial.C (σ := s) :
-        F.obj i.1 →+* MvPolynomial s (F.obj i.1)).FiniteType := by
-      change (algebraMap (F.obj i.1) (MvPolynomial s (F.obj i.1))).FiniteType
+        F.obj i.val →+* MvPolynomial s (F.obj i.val)).FiniteType := by
+      change (algebraMap (F.obj i.val) (MvPolynomial s (F.obj i.val))).FiniteType
       exact finiteType_algebraMap.mpr inferInstance
     exact (FiniteType.of_surjective _ (E i).rangeRestrict_surjective).comp hC
   · intro i

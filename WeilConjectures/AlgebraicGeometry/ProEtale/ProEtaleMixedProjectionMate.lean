@@ -526,6 +526,121 @@ attribute [local irreducible] CategoryTheory.tensorAdjunctionTotal proEtaleProje
 attribute [local instance 2000] Limits.instHasColimitOfHasColimitsOfShape
   Limits.instHasLimitOfHasLimitsOfShape
 
+private theorem prod_mkHom_comp_id {C D E : Type*} [Category* C] [Category* D] [Category* E]
+    (T : C × D ⥤ E) {X₀ X₁ X₂ : C} (Y : D) (p : X₀ ⟶ X₁) (q : X₁ ⟶ X₂) :
+    T.map (Prod.mkHom p (𝟙 Y)) ≫ T.map (Prod.mkHom q (𝟙 Y)) =
+      T.map (Prod.mkHom (p ≫ q) (𝟙 Y)) := by
+  rw [← T.map_comp]
+  exact congrArg T.map (CategoryTheory.Prod.hom_ext rfl (Category.comp_id _))
+
+private theorem proEtale_derived_counit
+    {X Y : Scheme.{u}} (f : X ⟶ Y)
+    (R : Sheaf (ProEt.topology Y) CommRingCat.{u + 1})
+    (S : Sheaf (ProEt.topology X) CommRingCat.{u + 1})
+    (c : (proEtaleSheafInverseImage f CommRingCat.{u + 1}).obj R ≅ S)
+    (I : CochainComplex (proEtaleRingModules X S) ℤ) :
+    (proEtaleRingDerivedPullback f R S c).map
+        ((proEtaleRingModuleDirectImage f R S c).rightDerivedFunctorUnitQ I) ≫
+      (proEtaleRingDerivedAdjunction f R S c).counit.app (DerivedCategory.Q.obj I) =
+      (proEtaleRingDerivedPullbackFactors f R S c).hom.app
+          (((proEtaleRingModuleDirectImage f R S c).mapHomologicalComplex (.up ℤ)).obj I) ≫
+        DerivedCategory.Q.map (((proEtaleRingModuleAdjunction f R S c).mapHomologicalComplex
+          (.up ℤ)).counit.app I) := by
+  let V := proEtaleRingModuleDirectImage f R S c
+  have heta : V.rightDerivedFunctorUnitQ I =
+      V.rightDerivedFunctorUnit.app ((HomotopyCategory.quotient _ (.up ℤ)).obj I) := by
+    simp only [Functor.rightDerivedFunctorUnitQ, DerivedCategory.quotientCompQhIso,
+      HomologicalComplexUpToQuasiIso.quotientCompQhIso, Quotient.lift.isLift,
+      NatIso.ofComponents_hom_app, NatIso.ofComponents_inv_app, Iso.refl_hom, Iso.refl_inv]
+    erw [Category.id_comp, CategoryTheory.Functor.map_id, Category.comp_id]
+  rw [heta]
+  exact proEtale_cochain_counit f R S c I
+
+private theorem proEtale_representativeInv_pullback
+    {X Y : Scheme.{u}} (f : X ⟶ Y)
+    (R : Sheaf (ProEt.topology Y) CommRingCat.{u + 1})
+    (S : Sheaf (ProEt.topology X) CommRingCat.{u + 1})
+    (c : (proEtaleSheafInverseImage f CommRingCat.{u + 1}).obj R ≅ S)
+    (a : ProEtaleTensorModel Y R) (b : ProEtaleTensorModel X S)
+    (P F : CochainComplex (proEtaleRingModules Y R) ℤ)
+    (hP : proEtaleFlatRepresentatives Y R P) (hF : proEtaleFlatRepresentatives Y R F)
+    (hLP : proEtaleFlatRepresentatives X S
+      (((proEtaleRingModulePullback f R S c).mapHomologicalComplex (.up ℤ)).obj P))
+    (hG : proEtaleFlatRepresentatives X S
+      (((proEtaleRingModulePullback f R S c).mapHomologicalComplex (.up ℤ)).obj F)) :
+    (proEtaleCanonicalTensorComparison f R S c a b).hom.app
+        (DerivedCategory.Q.obj P, DerivedCategory.Q.obj F) ≫
+      b.tensor.map (Prod.mkHom ((proEtaleRingDerivedPullbackFactors f R S c).hom.app P)
+        ((proEtaleRingDerivedPullbackFactors f R S c).hom.app F)) ≫
+      representativeInv X S b _ _ hLP hG =
+      (proEtaleRingDerivedPullback f R S c).map (representativeInv Y R a P F hP hF) ≫
+        (proEtaleRingDerivedPullbackFactors f R S c).hom.app
+          (CochainComplex.mapBifunctor P F (proEtaleOrdinaryTensor Y R)) ≫
+        (DerivedCategory.Q.mapIso (proEtaleTensorPullbackTotalIso f R S c P F)).inv := by
+  let beta := proEtaleCanonicalTensorComparison f R S c a b
+  let eps := (proEtaleRingDerivedPullbackFactors f R S c).hom
+  have ht := tensor_comparison_normalization f R S c a b P F hP hF hLP hG
+  have hh := inverse_normalization (proEtaleRingDerivedPullback f R S c)
+    (a.representative.app (⟨P, hP⟩, ⟨F, hF⟩))
+    (b.representative.app (⟨_, hLP⟩, ⟨_, hG⟩))
+    (beta.hom.app (DerivedCategory.Q.obj P, DerivedCategory.Q.obj F) ≫
+      b.tensor.map (Prod.mkHom (eps.app P) (eps.app F)))
+    (eps.app (CochainComplex.mapBifunctor P F (proEtaleOrdinaryTensor Y R)) ≫
+      (DerivedCategory.Q.mapIso (proEtaleTensorPullbackTotalIso f R S c P F)).inv)
+    (by simpa only [beta, Category.assoc, Iso.app_hom] using ht)
+  simp only [Iso.app_inv, representativeInv_eq] at hh
+  exact assoc_equality _ _ _ hh
+
+private theorem proEtale_total_chain
+    {X Y : Scheme.{u}} (f : X ⟶ Y)
+    (R : Sheaf (ProEt.topology Y) CommRingCat.{u + 1})
+    (S : Sheaf (ProEt.topology X) CommRingCat.{u + 1})
+    (c : (proEtaleSheafInverseImage f CommRingCat.{u + 1}).obj R ≅ S)
+    (I : CochainComplex (proEtaleRingModules X S) ℤ)
+    (F P : CochainComplex (proEtaleRingModules Y R) ℤ)
+    (p : P ⟶ ((proEtaleRingModuleDirectImage f R S c).mapHomologicalComplex (.up ℤ)).obj I) :
+    let L := proEtaleRingModulePullback f R S c
+    let am := proEtaleRingModuleAdjunction f R S c
+    let LC := L.mapHomologicalComplex (.up ℤ)
+    let G := LC.obj F
+    let UY := ((proEtaleOrdinaryTensor Y R).map₂HomologicalComplex
+      (.up ℤ) (.up ℤ) (.up ℤ)).flip.obj F
+    let UX := ((proEtaleOrdinaryTensor X S).map₂HomologicalComplex
+      (.up ℤ) (.up ℤ) (.up ℤ)).flip.obj G
+    (proEtaleTensorPullbackTotalIso f R S c P F).inv ≫
+        UX.map (LC.map p ≫ (am.mapHomologicalComplex (.up ℤ)).counit.app I) =
+      LC.map (UY.map p) ≫ LC.map (proEtaleProjectionTotal f R S c I F) ≫
+        (am.mapHomologicalComplex (.up ℤ)).counit.app
+          (CochainComplex.mapBifunctor I G (proEtaleOrdinaryTensor X S)) := by
+  intro L am LC G UY UX
+  let := SheafOfModules.monoidalCategory R
+  let := SheafOfModules.monoidalCategory S
+  let V := proEtaleRingModuleDirectImage f R S c
+  let A := (V.mapHomologicalComplex (.up ℤ)).obj I
+  let J := CochainComplex.mapBifunctor I G (proEtaleOrdinaryTensor X S)
+  let epsc := (am.mapHomologicalComplex (.up ℤ)).counit.app I
+  let total := proEtaleProjectionTotal f R S c I F
+  let muP := proEtaleTensorPullbackTotalIso f R S c P F
+  let muA := proEtaleTensorPullbackTotalIso f R S c A F
+  have htc : LC.map total ≫ (am.mapHomologicalComplex (.up ℤ)).counit.app J =
+      muA.inv ≫ UX.map epsc := by
+    unfold total proEtaleProjectionTotal
+    exact total_counit L V am (proEtaleOrdinaryTensorPullback f R S c)
+      (fun {_ _ _ _} p q ↦ by
+        simpa only [proEtaleOrdinaryTensor, curriedTensor, tensorHom_def, Category.assoc] using
+          proEtaleOrdinaryTensorPullback_naturality f R S c _ _ _ _ p q)
+      I F
+  have hmu : UX.map (LC.map p) ≫ muA.hom = muP.hom ≫ LC.map (UY.map p) := by
+    exact total_naturality L (proEtaleOrdinaryTensorPullback f R S c)
+      (fun {_ _ _ _} v z ↦ by
+        simpa only [proEtaleOrdinaryTensor, curriedTensor, tensorHom_def, Category.assoc] using
+          proEtaleOrdinaryTensorPullback_naturality f R S c _ _ _ _ v z) (F := F) p
+  have hh : muP.inv ≫ UX.map (LC.map p) = LC.map (UY.map p) ≫ muA.inv := by
+    apply (cancel_mono muA.hom).mp
+    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+    rw [hmu, Iso.inv_hom_id_assoc]
+  rw [UX.map_comp, ← Category.assoc, hh, Category.assoc, ← htc]
+
 set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in
 set_option maxHeartbeats 200000 in
@@ -592,21 +707,13 @@ theorem proEtaleMixedProjectionMate
       LD.map (eta I) ≫ adj.counit.app (DerivedCategory.Q.{u + 2}.obj I) =
       eps.app ((V.mapHomologicalComplex (.up ℤ)).obj I) ≫
         DerivedCategory.Q.{u + 2}.map
-          ((am.mapHomologicalComplex (.up ℤ)).counit.app I) := by
-    have heta : eta I =
-        V.rightDerivedFunctorUnit.app ((HomotopyCategory.quotient _ (.up ℤ)).obj I) := by
-      simp only [eta, Functor.rightDerivedFunctorUnitQ, DerivedCategory.quotientCompQhIso,
-        HomologicalComplexUpToQuasiIso.quotientCompQhIso, Quotient.lift.isLift,
-        NatIso.ofComponents_hom_app, NatIso.ofComponents_inv_app, Iso.refl_hom, Iso.refl_inv]
-      erw [Category.id_comp, CategoryTheory.Functor.map_id, Category.comp_id]
-    rw [heta]
-    exact proEtale_cochain_counit f R S c I
+          ((am.mapHomologicalComplex (.up ℤ)).counit.app I) :=
+    proEtale_derived_counit f R S c I
   obtain ⟨D, q, hres⟩ := flat_resolution_functor Y R
   let P := D.obj A
   let p := q.app A
   have hP : proEtaleFlatRepresentatives Y R P := (hres A).1
   have hq : QuasiIso p := (hres A).2
-  have : QuasiIso p := hq
   have : IsIso (Prod.mkHom (DerivedCategory.Q.{u + 2}.map p)
       (𝟙 (DerivedCategory.Q.{u + 2}.obj F))) :=
     (Iso.prod (asIso (DerivedCategory.Q.{u + 2}.map p)) (Iso.refl _)).isIso_hom
@@ -626,7 +733,7 @@ theorem proEtaleMixedProjectionMate
   simp only [DerivedCategory.Q.{u + 2}.map_id, ← prod_id, hid] at hmP
   change b.tensor.map (𝟙 (DerivedCategory.Q.obj LP, DerivedCategory.Q.obj G)) ≫ _ = _ at hmP
   rw [b.tensor.map_id, Category.id_comp] at hmP
-  erw [Category.comp_id] at hmP
+  erw [CategoryTheory.Functor.map_id, Category.comp_id] at hmP
   rw [representativeInv_eq] at hmP
   have hcv : LD.map (DerivedCategory.Q.map p ≫ eta I) ≫
       adj.counit.app (DerivedCategory.Q.obj I) =
@@ -655,68 +762,17 @@ theorem proEtaleMixedProjectionMate
     rw [← Category.assoc, hn, Category.assoc, ← b.tensor.map_comp]
     simp only [prod_comp, LD.map_id, hcv]
     erw [Category.id_comp]
-  have hpi : LD.map (proEtaleProjectionFormulaMate f R S c a b
-        (DerivedCategory.Q.obj I) (DerivedCategory.Q.obj F)) ≫
-      adj.counit.app (b.tensor.obj
-        (DerivedCategory.Q.obj I, LD.obj (DerivedCategory.Q.obj F))) =
-      beta.hom.app (VD.obj (DerivedCategory.Q.obj I), DerivedCategory.Q.obj F) ≫
-        b.tensor.map (Prod.mkHom (adj.counit.app (DerivedCategory.Q.obj I))
-          (𝟙 (LD.obj (DerivedCategory.Q.obj F)))) := by
-    exact proEtale_projection_counit f R S c a b
-      (DerivedCategory.Q.obj I) (DerivedCategory.Q.obj F)
-  have hrep : beta.hom.app (DerivedCategory.Q.obj P, DerivedCategory.Q.obj F) ≫
-      b.tensor.map (Prod.mkHom (eps.app P) (eps.app F)) ≫
-      representativeInv X S b LP G hLP hG =
-      LD.map (representativeInv Y R a P F hP hF) ≫
-        eps.app (CochainComplex.mapBifunctor P F (proEtaleOrdinaryTensor Y R)) ≫
-        (DerivedCategory.Q.mapIso (proEtaleTensorPullbackTotalIso f R S c P F)).inv := by
-    have hh := inverse_normalization LD
-      (a.representative.app (⟨P, hP⟩, ⟨F, hF⟩))
-      (b.representative.app (⟨LP, hLP⟩, ⟨G, hG⟩))
-      (beta.hom.app (DerivedCategory.Q.obj P, DerivedCategory.Q.obj F) ≫
-        b.tensor.map (Prod.mkHom (eps.app P) (eps.app F)))
-      (eps.app (CochainComplex.mapBifunctor P F (proEtaleOrdinaryTensor Y R)) ≫
-        (DerivedCategory.Q.mapIso (proEtaleTensorPullbackTotalIso f R S c P F)).inv)
-      (by
-        set_option backward.isDefEq.respectTransparency false in
-        set_option backward.isDefEq.respectTransparency.types false in
-        exact (by
-          simpa only [beta, Category.assoc, Iso.app_hom] using ht))
-    simp only [Iso.app_inv, representativeInv_eq] at hh
-    exact assoc_equality _ _ _ hh
+  have hrep := proEtale_representativeInv_pullback f R S c a b P F hP hF hLP hG
   let muP := proEtaleTensorPullbackTotalIso f R S c P F
-  let muA := proEtaleTensorPullbackTotalIso f R S c A F
   let LC := L.mapHomologicalComplex (.up ℤ)
   let UY := ((proEtaleOrdinaryTensor Y R).map₂HomologicalComplex
     (.up ℤ) (.up ℤ) (.up ℤ)).flip.obj F
   let UX := ((proEtaleOrdinaryTensor X S).map₂HomologicalComplex
     (.up ℤ) (.up ℤ) (.up ℤ)).flip.obj G
-  have htc : LC.map total ≫ (am.mapHomologicalComplex (.up ℤ)).counit.app J =
-      muA.inv ≫ UX.map epsc := by
-    unfold total proEtaleProjectionTotal
-    exact total_counit L V am (proEtaleOrdinaryTensorPullback f R S c)
-      (fun {_ _ _ _} p q ↦ by
-        simpa only [proEtaleOrdinaryTensor, curriedTensor, tensorHom_def, Category.assoc] using
-          proEtaleOrdinaryTensorPullback_naturality f R S c _ _ _ _ p q)
-      I F
-  have hmu : UX.map (LC.map p) ≫ muA.hom = muP.hom ≫ LC.map (UY.map p) := by
-    exact total_naturality L (proEtaleOrdinaryTensorPullback f R S c)
-      (fun {_ _ _ _} v z ↦ by
-        simpa only [proEtaleOrdinaryTensor, curriedTensor, tensorHom_def, Category.assoc] using
-          proEtaleOrdinaryTensorPullback_naturality f R S c _ _ _ _ v z) (F := F) p
   have hchain : muP.inv ≫ UX.map v =
       LC.map (UY.map p) ≫ LC.map total ≫
-        (am.mapHomologicalComplex (.up ℤ)).counit.app J := by
-    set_option backward.isDefEq.respectTransparency false in
-    set_option backward.isDefEq.respectTransparency.types false in
-    exact (by
-      have hh : muP.inv ≫ UX.map (LC.map p) = LC.map (UY.map p) ≫ muA.inv := by
-        apply (cancel_mono muA.hom).mp
-        simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-        rw [hmu, Iso.inv_hom_id_assoc]
-      dsimp only [v]
-      rw [UX.map_comp, ← Category.assoc, hh, Category.assoc, ← htc]
-    )
+        (am.mapHomologicalComplex (.up ℤ)).counit.app J :=
+    proEtale_total_chain f R S c I F P p
   let B := b.tensor.map (Prod.mkHom (𝟙 (DerivedCategory.Q.obj I)) (eps.app F)) ≫
     (proEtaleMixedTensor S b I G hG).hom
   have hleft : LD.map
@@ -740,7 +796,7 @@ theorem proEtaleMixedProjectionMate
       (proEtaleMixedTensor S b I G hG).hom (DerivedCategory.Q.map (UX.map v))
       (representativeInv Y R a P F hP hF)
       (eps.app (CochainComplex.mapBifunctor P F (proEtaleOrdinaryTensor Y R)) ≫
-        (DerivedCategory.Q.mapIso muP).inv) hpi hb
+        (DerivedCategory.Q.mapIso muP).inv) (proEtale_projection_counit f R S c a b _ _) hb
       (by
         set_option backward.isDefEq.respectTransparency true in
         set_option backward.isDefEq.respectTransparency.types true in
@@ -784,14 +840,8 @@ theorem proEtaleMixedProjectionMate
     a.tensor.map (Prod.mkHom (eta I) (𝟙 (DerivedCategory.Q.obj F))) ≫
     proEtaleProjectionFormulaMate f R S c a b
       (DerivedCategory.Q.obj I) (DerivedCategory.Q.obj F) ≫ VD.map B = _
-  have hx : a.tensor.map (Prod.mkHom (DerivedCategory.Q.map p)
-      (𝟙 (DerivedCategory.Q.obj F))) ≫
-      a.tensor.map (Prod.mkHom (eta I) (𝟙 (DerivedCategory.Q.obj F))) =
-    a.tensor.map (Prod.mkHom (DerivedCategory.Q.map p ≫ eta I)
-      (𝟙 (DerivedCategory.Q.obj F))) := by
-    rw [← a.tensor.map_comp]
-    rfl
-  rw [reassoc_of% hx]
+  rw [reassoc_of% (prod_mkHom_comp_id a.tensor (DerivedCategory.Q.obj F)
+    (DerivedCategory.Q.map p) (eta I))]
   apply transpose_injective LD VD adj
   exact hleft.trans ((congrArg (fun z ↦
     LD.map (representativeInv Y R a P F hP hF) ≫

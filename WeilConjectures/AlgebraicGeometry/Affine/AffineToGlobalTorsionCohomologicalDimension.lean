@@ -66,6 +66,7 @@ private theorem zariski_derived_dimension_bound
     Sheaf.sectionsFunctorAt K (⊤ : TopologicalSpace.Opens Y)
   let : IsGrothendieckAbelian.{u + 1} (Sheaf J AddCommGrpCat.{u + 1}) :=
     Sheaf.isGrothendieckAbelian_of_essentiallySmall'.{u + 1} J AddCommGrpCat.{u + 1}
+  have := T.preservesZeroMorphisms_of_full
   let : T.Additive := Functor.additive_of_preserves_binary_products T
   let : NoetherianSpace Y := (noetherianSpace_iff_of_homeomorph H).mpr inferInstance
   let : QuasiSober Y := H.isOpenEmbedding.quasiSober

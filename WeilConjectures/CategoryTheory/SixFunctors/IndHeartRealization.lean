@@ -331,7 +331,7 @@ private theorem realization_essImage {D : Type u₂} [Category.{v} D] [HasFilter
           ι := (colimit.cocone (Z.presentation.F ⋙ P.ι)).ι
           isColimit := colimit.isColimit _ }
     · intro i
-      exact (Z.presentation.F.obj i).2
+      exact (Z.presentation.F.obj i).property
   · rintro ⟨J, _, _, pres, h⟩
     let T : J ⥤ P.FullSubcategory := ObjectProperty.lift P pres.diag h
     refine ⟨colimit (T ⋙ Ind.yoneda), ⟨?_⟩⟩
@@ -349,7 +349,7 @@ theorem ind_realization_of_finitelyPresentable
     {C : Type u} [Category.{v} C] [HasFilteredColimits C]
     (P : ObjectProperty C) [EssentiallySmall.{v} P.FullSubcategory]
     (hP : ∀ X : P.FullSubcategory,
-      IsFinitelyPresentable.{v} (X.1 : C)) :
+      IsFinitelyPresentable.{v} (X.obj : C)) :
     ∃ Φ : Ind P.FullSubcategory ⥤ C,
       Nonempty (Ind.yoneda ⋙ Φ ≅ P.ι) ∧
       (∀ Z : Ind P.FullSubcategory,

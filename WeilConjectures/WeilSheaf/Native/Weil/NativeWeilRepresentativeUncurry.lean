@@ -59,7 +59,10 @@ private theorem invert_hom_square (G : Dᵒᵖ × D ⥤ D)
     (h : x ≫ G.map (Prod.mkHom e.inv.op e'.hom) = y) :
     x = y ≫ G.map (Prod.mkHom e.hom.op e'.inv) := by
   rw [← h, Category.assoc, ← G.map_comp]
-  simp
+  simp only [prod_comp, cancelIso, Iso.hom_inv_id]
+  change x = x ≫ G.map (𝟙 _)
+  rw [CategoryTheory.Functor.map_id]
+  exact (Category.comp_id x).symm
 
 private theorem tensor_naturality {E : Type a} [Category.{b} E]
     {H' : Eᵒᵖ × E ⥤ E} (S' : CoefficientClosedStructure H') (F : D ⥤ E)

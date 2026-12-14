@@ -85,7 +85,7 @@ theorem sfb_completed_coefficients_pullback (ℓ : ℕ) [Fact ℓ.Prime] :
     SfbCompletedCoefficientPullbackCompatible.{u} ℓ ℤ_[ℓ] ℚ_[ℓ]
       (Ideal.span ({(ℓ : ℤ_[ℓ])} : Set ℤ_[ℓ]))
       (sfbCoefficientInclusion ℤ_[ℓ] ℚ_[ℓ] PadicInt.Coe.ringHom
-        continuous_subtype_val) ∧
+        continuous_subtypeVal) ∧
     (∀ (X Y : Scheme.{u}) (f : X ⟶ Y), Nonempty (IsColimit
       ((upperStar Ab.{u + 1} f).mapMon.mapCocone
         ((upperStarFromPoint Y).mapMon.mapCocone (sfbFiniteSubfieldRingCocone ℓ))))) ∧

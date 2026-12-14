@@ -101,9 +101,9 @@ theorem exists_common_generic_lattice_maps {X W : Scheme.{u}}
     apply isZero_of_forall_affineOpens
     intro U
     refine ⟨fun a b ↦ ?_⟩
-    apply I.injective_toModulesι_app U.1
-    have zero (a : Γ(I.toModules, U.1)) : I.toModulesι.app U.1 a = 0 := by
-      have ha : I.toModulesι.app U.1 a ∈ (I.ideal U : Set Γ(W, U.1)) := by
+    apply I.injective_toModulesι_app U.val
+    have zero (a : Γ(I.toModules, U.val)) : I.toModulesι.app U.val a = 0 := by
+      have ha : I.toModulesι.app U.val a ∈ (I.ideal U : Set Γ(W, U.val)) := by
         rw [← I.range_toModulesι_app U]
         exact Set.mem_range_self a
       simpa [hbot] using ha

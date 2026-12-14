@@ -46,11 +46,9 @@ attribute [local implicit_reducible] WeilConjectures.SemilinearSections.moduleAb
   WeilConjectures.integralCoefficientCommRingSheaf
 attribute [local implicit_reducible] WeilConjectures.coefficientFiniteDerivedExtension
   WeilConjectures.coefficientFiniteDerivedRestriction
-  WeilConjectures.coefficientConstantTowerEvaluation
-  CategoryTheory.Functor.ofOpSequence CategoryTheory.Functor.ofSequence
+  WeilConjectures.coefficientConstantTowerEvaluation CategoryTheory.Functor.ofOpSequence
   CategoryTheory.NatIso.mapHomologicalComplex CategoryTheory.NatTrans.mapHomologicalComplex
-  HomologicalComplex.asFunctor
-  HomologicalComplex.complexOfFunctorsToFunctorToComplex
+  HomologicalComplex.asFunctor HomologicalComplex.complexOfFunctorsToFunctorToComplex
 attribute [local irreducible] CategoryTheory.constantSheaf CategoryTheory.presheafToSheaf
 open CategoryTheory CategoryTheory.Limits
 attribute [local instance] comp_preservesFiniteLimits comp_preservesFiniteColimits

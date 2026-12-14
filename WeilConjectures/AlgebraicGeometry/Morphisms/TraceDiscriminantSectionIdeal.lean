@@ -28,11 +28,11 @@ namespace AlgebraicGeometry.Scheme
 This is an intersection of inverse-image ideals, with no chosen local bases. The
 construction makes sense before its restriction and local-value properties are proved. -/
 noncomputable def traceDiscriminantSectionIdeal {X Y : Scheme.{u}} (f : X ⟶ Y)
-    (U : Y.affineOpens) : Ideal Γ(Y, U.1) :=
-  ⨅ (V : Y.affineOpens) (h : V.1 ≤ U.1),
-    letI := (f.app V.1).hom.toAlgebra
-    ⨅ (n : ℕ) (b : Module.Basis (Fin n) Γ(Y, V.1) Γ(X, f ⁻¹ᵁ V.1)),
-      (Ideal.span {Algebra.discr Γ(Y, V.1) b}).comap
+    (U : Y.affineOpens) : Ideal Γ(Y, U.val) :=
+  ⨅ (V : Y.affineOpens) (h : V.val ≤ U.val),
+    letI := (f.app V.val).hom.toAlgebra
+    ⨅ (n : ℕ) (b : Module.Basis (Fin n) Γ(Y, V.val) Γ(X, f ⁻¹ᵁ V.val)),
+      (Ideal.span {Algebra.discr Γ(Y, V.val) b}).comap
         (Y.presheaf.map (homOfLE h).op).hom
 
 end AlgebraicGeometry.Scheme

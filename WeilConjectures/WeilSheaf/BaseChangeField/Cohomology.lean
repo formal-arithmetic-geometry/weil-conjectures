@@ -196,7 +196,8 @@ theorem exists_linearEquiv_cohomology_adicConstant_baseChangeField
     (DerivedCategory.homologyFunctor _ i).mapIso
       ((ProEtaleWeilSheaf.lowerStar k₀' l
         (X.baseChangeField k₀ k₀' ↘ Spec (CommRingCat.of k₀'))).rightDerivedFunctor.mapIso
-          ((DerivedCategory.singleFunctor _ 0).mapIso (adicConstantTransportIso θ r hθ) ≪≫
+          (eqToIso (by rfl) ≪≫
+            (DerivedCategory.singleFunctor _ 0).mapIso (adicConstantTransportIso θ r hθ) ≪≫
             (T.mapDerivedCategorySingleFunctor 0).symm.app _) ≪≫
         (transportRightDerivedLowerStarIso θ r hθ θS hθS _ _ hsq).app _) ≪≫
     (TS.mapDerivedCategoryHomologyFunctorIso i).symm.app _

@@ -34,15 +34,15 @@ variable (X : Scheme.{u}) (K : Type u) [Field K]
 variable (L : SheafOfModules.{u + 1} (latticeModuleRing X K))
   (F : Sheaf (Scheme.ProEt.topology X) (Type (u + 2)))
   (c : ∀ V : X.ProEt,
-    IntegralLatticePair (latticeCoefficientSheafMap X A.subtype continuous_subtype_val) L V →
+    IntegralLatticePair (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal) L V →
       F.obj.obj (op V))
   (hc : IsLatticeClassPresentation
-    (latticeCoefficientSheafMap X A.subtype continuous_subtype_val) L F c)
+    (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal) L F c)
   (U : X.ProEt) (n : ℕ) (e : L.over U ≅ latticeFreeSheaf X K U n)
 
 /-- A representative of the constant matrix lattice. -/
 noncomputable def matrixLatticePair (g : Matrix.GeneralLinearGroup (Fin n) K) :
-    IntegralLatticePair (latticeCoefficientSheafMap X A.subtype continuous_subtype_val) L U :=
+    IntegralLatticePair (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal) L U :=
   (exists_matrixIntegralLatticePair X K A U n L e g).choose
 
 /-- The chosen pair has exactly the prescribed matrix lattice image. -/
@@ -56,13 +56,13 @@ include hc
 
 /-- The class of a constant matrix lattice is characterized by its embedded images. -/
 theorem matrixLatticePair_class_eq_iff (g : Matrix.GeneralLinearGroup (Fin n) K)
-    (P : IntegralLatticePair (latticeCoefficientSheafMap X A.subtype continuous_subtype_val) L U) :
+    (P : IntegralLatticePair (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal) L U) :
     c U (matrixLatticePair X K A L U n e g) = c U P ↔
       ∀ T : (Over U)ᵒᵖ, Set.image (e.hom.val.app T) (P.image T) =
         matrixLatticeImage X K A U n g T := by
   have ha (T : (Over U)ᵒᵖ) : Function.Injective
       (((latticeScalarMap (latticeCoefficientSheafMap X A.subtype
-        continuous_subtype_val) U).hom.app T).hom) := by
+        continuous_subtypeVal) U).hom.app T).hom) := by
     intro f g h
     apply ULift.ext
     apply ContinuousMap.ext
@@ -109,7 +109,7 @@ noncomputable def latticeCosetMap :
 
 /-- On the identity object, the constant-presheaf map has the required normalization. -/
 theorem latticeCosetMap_normalization (g : Matrix.GeneralLinearGroup (Fin n) K)
-    (P : IntegralLatticePair (latticeCoefficientSheafMap X A.subtype continuous_subtype_val) L U) :
+    (P : IntegralLatticePair (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal) L U) :
     (latticeCosetMap X K A L F c hc U n e).app (op (Over.mk (𝟙 U)))
         (ULift.up (Quotient.mk _ g)) = c U P ↔
       ∀ T : (Over U)ᵒᵖ, Set.image (e.hom.val.app T) (P.image T) =
@@ -120,7 +120,7 @@ theorem latticeCosetMap_normalization (g : Matrix.GeneralLinearGroup (Fin n) K)
 
 /-- Restricted constant classes are detected by the rationally transported lattice images. -/
 theorem latticeCosetMap_eq_restrict_iff (V W : X.ProEt) (f : V ⟶ U) (a : W ⟶ V)
-    (P : IntegralLatticePair (latticeCoefficientSheafMap X A.subtype continuous_subtype_val)
+    (P : IntegralLatticePair (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal)
       L V) (g : Matrix.GeneralLinearGroup (Fin n) K) :
     (latticeCosetMap X K A L F c hc U n e).app (op (Over.mk (a ≫ f)))
         (ULift.up (Quotient.mk _ g)) = F.obj.map a.op (c V P) ↔
@@ -222,7 +222,7 @@ theorem latticeCosetSheafMap_unit (T : (Over U)ᵒᵖ)
 
 /-- The sheafified constant matrix map retains the full embedded-image normalization. -/
 theorem latticeCosetSheafMap_normalization (g : Matrix.GeneralLinearGroup (Fin n) K)
-    (P : IntegralLatticePair (latticeCoefficientSheafMap X A.subtype continuous_subtype_val)
+    (P : IntegralLatticePair (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal)
       L U) :
     (latticeCosetSheafMap X K A L F c hc U n e).hom.app (op (Over.mk (𝟙 U)))
         ((toSheafify ((Scheme.ProEt.topology X).over U)

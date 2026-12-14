@@ -69,44 +69,44 @@ variable {S T : Scheme.{u}} {h : T ⟶ S} {A : S.GradedAlgebraData} {L : T.Modul
   (hP0 : ∀ (W : T.Opens) (l : Γ(L, W)), P l 0 = unitSectionsEquiv W 1)
   (hPs : ∀ (W : T.Opens) (l : Γ(L, W)) (n : ℕ),
     P l (n + 1) = tmulSection l (P l n))
-  (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-  (l : Γ(L, W.1)) (hl : IsFreeGenerator l)
-  (c : (n : ℕ) → A.grading U n → Γ(T, W.1))
+  (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+  (l : Γ(L, W.val)) (hl : IsFreeGenerator l)
+  (c : (n : ℕ) → A.grading U n → Γ(T, W.val))
   (hc : ∀ (n : ℕ) (a : A.grading U n), c n a • P l n =
     (L.tensorPow n).val.map (homOfLE hWU).op (ψ.component U n a))
 
 include ψ P hP0 hPs U W hWU l hl c hc
 
 private theorem fractionBaseCoefficient_zero (n : ℕ) : c n 0 = 0 := by
-  apply (fractionBaseFramePower_generator P hP0 hPs W.1 l hl n).smul_left_injective
+  apply (fractionBaseFramePower_generator P hP0 hPs W.val l hl n).smul_left_injective
   simp only [hc, map_zero, zero_smul]
 
 private theorem fractionBaseCoefficient_add (n : ℕ) (a b : A.grading U n) :
     c n (a + b) = c n a + c n b := by
-  apply (fractionBaseFramePower_generator P hP0 hPs W.1 l hl n).smul_left_injective
+  apply (fractionBaseFramePower_generator P hP0 hPs W.val l hl n).smul_left_injective
   simp only [add_smul, hc, map_add]
 
 private noncomputable def fractionBaseCoefficientAddHom (n : ℕ) :
-    A.grading U n →+ Γ(T, W.1) where
+    A.grading U n →+ Γ(T, W.val) where
   toFun := c n
   map_zero' := fractionBaseCoefficient_zero ψ P hP0 hPs U W hWU l hl c hc n
   map_add' := fractionBaseCoefficient_add ψ P hP0 hPs U W hWU l hl c hc n
 
 private theorem fractionBaseCoefficient_one :
     c 0 ⟨1, SetLike.one_mem_graded (A.grading U)⟩ = 1 := by
-  apply (fractionBaseFramePower_generator P hP0 hPs W.1 l hl 0).smul_left_injective
+  apply (fractionBaseFramePower_generator P hP0 hPs W.val l hl 0).smul_left_injective
   dsimp only
   rw [hc, ψ.one, hP0, one_smul]
   change (𝟙_ T.Modules).presheaf.map (homOfLE hWU).op
-    (unitSectionsEquiv (h ⁻¹ᵁ U.1) 1) = unitSectionsEquiv W.1 1
+    (unitSectionsEquiv (h ⁻¹ᵁ U.val) 1) = unitSectionsEquiv W.val 1
   rw [presheaf_map_unitSectionsEquiv]
-  exact congrArg (unitSectionsEquiv W.1)
+  exact congrArg (unitSectionsEquiv W.val)
     (map_one (T.presheaf.map (homOfLE hWU).op).hom)
 
 private theorem fractionBaseCoefficient_mul (m n : ℕ) (a : A.grading U m)
     (b : A.grading U n) :
     c (m + n) ⟨a * b, SetLike.mul_mem_graded a.property b.property⟩ = c m a * c n b := by
-  apply (fractionBaseFramePower_generator P hP0 hPs W.1 l hl (m + n)).smul_left_injective
+  apply (fractionBaseFramePower_generator P hP0 hPs W.val l hl (m + n)).smul_left_injective
   dsimp only
   rw [hc, ψ.mul]
   erw [← Hom.app_presheaf_map]
@@ -115,7 +115,7 @@ private theorem fractionBaseCoefficient_mul (m n : ℕ) (a : A.grading U m)
   rw [smul_tmulSection, tmulSection_smul, smul_smul, Hom.app_smul,
     fractionBaseFramePower_mul P hP0 hPs]
 
-private noncomputable def fractionBaseCoefficientRingHom : A.obj U →+* Γ(T, W.1) := by
+private noncomputable def fractionBaseCoefficientRingHom : A.obj U →+* Γ(T, W.val) := by
   let := A.gradedAlgebra U
   exact (DirectSum.toSemiring
     (fun n ↦ fractionBaseCoefficientAddHom ψ P hP0 hPs U W hWU l hl c hc n)
@@ -284,11 +284,11 @@ private theorem fractionBase_restrict_relation
     (hPs : ∀ (W : T.Opens) (l : Γ(L, W)) (n : ℕ),
       P l (n + 1) = tmulSection l (P l n))
     (c : GradedLineFractionCoefficients h A L)
-    (hc : ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-      (l : Γ(L, W.1)), IsFreeGenerator l → ∀ (n : ℕ) (a : A.grading U n),
+    (hc : ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+      (l : Γ(L, W.val)), IsFreeGenerator l → ∀ (n : ℕ) (a : A.grading U n),
       c U W hWU l n a • P l n =
         (L.tensorPow n).val.map (homOfLE hWU).op (ψ.component U n a))
-    (i : GradedLineFractionChart h A L) {W : T.Opens} (hWi : W ≤ i.W.1)
+    (i : GradedLineFractionChart h A L) {W : T.Opens} (hWi : W ≤ i.W.val)
     (n : ℕ) (a : A.grading i.U n) :
     T.presheaf.map (homOfLE hWi).op (c i.U i.W i.hWU i.l n a) •
         P (L.presheaf.map (homOfLE hWi).op i.l) n =
@@ -302,7 +302,7 @@ private theorem fractionBase_restrict_relation
       ((L.tensorPow n).presheaf.map (homOfLE i.hWU).op (ψ.component i.U n a)) at hh
   rw [map_smul, fractionBase_power_restrict P hP0 hPs, presheaf_map_map_apply] at hh
   refine hh.trans ?_
-  exact congrArg (fun f : W ⟶ h ⁻¹ᵁ i.U.1 ↦
+  exact congrArg (fun f : W ⟶ h ⁻¹ᵁ i.U.val ↦
     (L.tensorPow n).presheaf.map f.op (ψ.component i.U n a)) (Subsingleton.elim _ _)
 
 private theorem fractionBase_chart
@@ -313,8 +313,8 @@ private theorem fractionBase_chart
     (hPs : ∀ (W : T.Opens) (l : Γ(L, W)) (n : ℕ),
       P l (n + 1) = tmulSection l (P l n))
     (c : GradedLineFractionCoefficients h A L)
-    (hc : ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-      (l : Γ(L, W.1)), IsFreeGenerator l → ∀ (n : ℕ) (a : A.grading U n),
+    (hc : ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+      (l : Γ(L, W.val)), IsFreeGenerator l → ∀ (n : ℕ) (a : A.grading U n),
       c U W hWU l n a • P l n =
         (L.tensorPow n).val.map (homOfLE hWU).op (ψ.component U n a))
     (ρ : ∀ i : GradedLineFractionChart h A L,
@@ -322,18 +322,18 @@ private theorem fractionBase_chart
         Localization.Away (i.coefficient c))
     (hρ : GradedLineFractionChart.FractionFormula c ρ)
     (i : GradedLineFractionChart h A L) (W : T.affineOpens) (hWi : W ≤ i.W)
-    (hD : W.1 ≤ T.basicOpen (i.coefficient c)) :
-    ∃ (α : Spec (.of Γ(T, W.1)) ⟶ i.domain c) (φ : A.obj i.U →+* Γ(T, W.1))
+    (hD : W.val ≤ T.basicOpen (i.coefficient c)) :
+    ∃ (α : Spec (.of Γ(T, W.val)) ⟶ i.domain c) (φ : A.obj i.U →+* Γ(T, W.val))
       (hf : (HomogeneousIdeal.irrelevant (A.grading i.U)).toIdeal.map φ = ⊤),
-      α ≫ i.source c = W.2.fromSpec ∧
+      α ≫ i.source c = W.property.fromSpec ∧
       α ≫ i.target c ρ = Proj.fromOfGlobalSections (A.grading i.U)
-        ((Scheme.ΓSpecIso (.of Γ(T, W.1))).inv.hom.comp φ)
+        ((Scheme.ΓSpecIso (.of Γ(T, W.val))).inv.hom.comp φ)
         (by rw [← Ideal.map_map, hf, Ideal.map_top]) ≫ A.relProjι i.U ∧
       ∀ (n : ℕ) (a : A.grading i.U n),
         φ a.val = T.presheaf.map (homOfLE (X := T.Opens) hWi).op
           (c i.U i.W i.hWU i.l n a) := by
   let := A.gradedAlgebra i.U
-  let res : Γ(T, i.W.1) →+* Γ(T, W.1) :=
+  let res : Γ(T, i.W.val) →+* Γ(T, W.val) :=
     (T.presheaf.map (homOfLE (X := T.Opens) hWi).op).hom
   let φ := res.comp (fractionBaseCoefficientRingHom ψ P hP0 hPs i.U i.W i.hWU
     i.l i.hl (c i.U i.W i.hWU i.l) (hc i.U i.W i.hWU i.l i.hl))
@@ -346,15 +346,15 @@ private theorem fractionBase_chart
     obtain ⟨y, n, rfl⟩ := y
     rw [map_pow]
     exact hu.pow n
-  let f : Localization.Away (i.coefficient c) →+* Γ(T, W.1) :=
+  let f : Localization.Away (i.coefficient c) →+* Γ(T, W.val) :=
     IsLocalization.lift hunit
-  let α : Spec (.of Γ(T, W.1)) ⟶ i.domain c := Spec.map (CommRingCat.ofHom f)
+  let α : Spec (.of Γ(T, W.val)) ⟶ i.domain c := Spec.map (CommRingCat.ofHom f)
   have halg : CommRingCat.ofHom
-      (algebraMap Γ(T, i.W.1) (Localization.Away (i.coefficient c))) ≫
+      (algebraMap Γ(T, i.W.val) (Localization.Away (i.coefficient c))) ≫
         CommRingCat.ofHom f = T.presheaf.map (homOfLE (X := T.Opens) hWi).op := by
     ext z
     exact IsLocalization.lift_eq hunit z
-  have hsource : α ≫ i.source c = W.2.fromSpec := by
+  have hsource : α ≫ i.source c = W.property.fromSpec := by
     dsimp only [α, GradedLineFractionChart.source]
     rw [← Category.assoc, ← Spec.map_comp, halg]
     rw [reassoc_of% (specMap_res_isoSpec_inv (X := T) hWi), Scheme.homOfLE_ι]
@@ -378,7 +378,7 @@ private theorem fractionBase_chart
   have hfactor : α ≫ Spec.map (CommRingCat.ofHom (ρ i)) ≫
         Proj.awayι (A.grading i.U) i.e.val i.e.property i.hd =
       Proj.fromOfGlobalSections (A.grading i.U)
-        ((Scheme.ΓSpecIso (.of Γ(T, W.1))).inv.hom.comp φ)
+        ((Scheme.ΓSpecIso (.of Γ(T, W.val))).inv.hom.comp φ)
         (by rw [← Ideal.map_map, hf, Ideal.map_top]) := by
     rw [← Category.assoc]
     change (Spec.map (CommRingCat.ofHom f) ≫ Spec.map (CommRingCat.ofHom (ρ i))) ≫ _ = _
@@ -398,8 +398,8 @@ theorem gradedLineFraction_sameBase
     (hPs : ∀ (W : T.Opens) (l : Γ(L, W)) (n : ℕ),
       P l (n + 1) = tmulSection l (P l n))
     (c : GradedLineFractionCoefficients h A L)
-    (hc : ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-      (l : Γ(L, W.1)), IsFreeGenerator l → ∀ (n : ℕ) (a : A.grading U n),
+    (hc : ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+      (l : Γ(L, W.val)), IsFreeGenerator l → ∀ (n : ℕ) (a : A.grading U n),
       c U W hWU l n a • P l n =
         (L.tensorPow n).val.map (homOfLE hWU).op (ψ.component U n a))
     (ρ : ∀ i : GradedLineFractionChart h A L,
@@ -426,10 +426,10 @@ theorem gradedLineFraction_sameBase
   have hrange (k : GradedLineFractionChart h A L) :
       (k.source c).opensRange = T.basicOpen (k.coefficient c) := by
     change (Spec.map (CommRingCat.ofHom
-      (algebraMap Γ(T, k.W.1) (Localization.Away (k.coefficient c)))) ≫
-        k.W.2.fromSpec).opensRange = _
+      (algebraMap Γ(T, k.W.val) (Localization.Away (k.coefficient c)))) ≫
+        k.W.property.fromSpec).opensRange = _
     rw [Scheme.Hom.opensRange_comp, Scheme.Hom.opensRange_localizationAway,
-      k.W.2.fromSpec_image_basicOpen]
+      k.W.property.fromSpec_image_basicOpen]
   apply Scheme.hom_ext_of_forall
   intro x
   have hxi : r x ∈ T.basicOpen (i.coefficient c) := by
@@ -442,8 +442,8 @@ theorem gradedLineFraction_sameBase
     (show r x ∈ T.basicOpen (i.coefficient c) ⊓ T.basicOpen (j.coefficient c)
       from ⟨hxi, hxj⟩)
   let W : T.affineOpens := ⟨W₀, hW₀⟩
-  have hDi : W.1 ≤ T.basicOpen (i.coefficient c) := hW.trans inf_le_left
-  have hDj : W.1 ≤ T.basicOpen (j.coefficient c) := hW.trans inf_le_right
+  have hDi : W.val ≤ T.basicOpen (i.coefficient c) := hW.trans inf_le_left
+  have hDj : W.val ≤ T.basicOpen (j.coefficient c) := hW.trans inf_le_right
   have hWi : W ≤ i.W := hDi.trans (T.basicOpen_le _)
   have hWj : W ≤ j.W := hDj.trans (T.basicOpen_le _)
   obtain ⟨αi, φi, hφi, hsi, hti, hci⟩ :=
@@ -456,47 +456,47 @@ theorem gradedLineFraction_sameBase
   have hljW : IsFreeGenerator ljW := hlj.map hWj
   obtain ⟨u, hu⟩ := hljW.exists_unit_smul_eq hliW
   have hscale (n : ℕ) (a : A.obj U) (ha : a ∈ A.grading U n) :
-      φj a = (u : Γ(T, W.1)) ^ n * φi a := by
+      φj a = (u : Γ(T, W.val)) ^ n * φi a := by
     have hei := fractionBase_restrict_relation ψ P hP0 hPs c hc i hWi n ⟨a, ha⟩
     have hej := fractionBase_restrict_relation ψ P hP0 hPs c hc j hWj n ⟨a, ha⟩
     rw [← hci n ⟨a, ha⟩] at hei
     rw [← hcj n ⟨a, ha⟩] at hej
-    apply (fractionBaseFramePower_generator P hP0 hPs W.1 ljW hljW n).smul_left_injective
+    apply (fractionBaseFramePower_generator P hP0 hPs W.val ljW hljW n).smul_left_injective
     calc
       φj a • P ljW n = _ := hej
       _ = φi a • P liW n := hei.symm
       _ = _ := by
         rw [hu, fractionBase_power_smul P hP0 hPs, smul_smul, mul_comm (φi a)]
-  let v : Γ(Spec (.of Γ(T, W.1)), ⊤)ˣ :=
-    Units.map (Scheme.ΓSpecIso (.of Γ(T, W.1))).inv.hom.toMonoidHom u
+  let v : Γ(Spec (.of Γ(T, W.val)), ⊤)ˣ :=
+    Units.map (Scheme.ΓSpecIso (.of Γ(T, W.val))).inv.hom.toMonoidHom u
   have hΦscale (n : ℕ) (a : A.obj U) (ha : a ∈ A.grading U n) :
-      ((Scheme.ΓSpecIso (.of Γ(T, W.1))).inv.hom.comp φj) a =
-        (v : Γ(Spec (.of Γ(T, W.1)), ⊤)) ^ n *
-          ((Scheme.ΓSpecIso (.of Γ(T, W.1))).inv.hom.comp φi) a := by
-    change (Scheme.ΓSpecIso (.of Γ(T, W.1))).inv (φj a) =
-      (Scheme.ΓSpecIso (.of Γ(T, W.1))).inv (u : Γ(T, W.1)) ^ n *
-        (Scheme.ΓSpecIso (.of Γ(T, W.1))).inv (φi a)
+      ((Scheme.ΓSpecIso (.of Γ(T, W.val))).inv.hom.comp φj) a =
+        (v : Γ(Spec (.of Γ(T, W.val)), ⊤)) ^ n *
+          ((Scheme.ΓSpecIso (.of Γ(T, W.val))).inv.hom.comp φi) a := by
+    change (Scheme.ΓSpecIso (.of Γ(T, W.val))).inv (φj a) =
+      (Scheme.ΓSpecIso (.of Γ(T, W.val))).inv (u : Γ(T, W.val)) ^ n *
+        (Scheme.ΓSpecIso (.of Γ(T, W.val))).inv (φi a)
     rw [hscale n a ha, map_mul, map_pow]
   have hΦi : (HomogeneousIdeal.irrelevant (A.grading U)).toIdeal.map
-      ((Scheme.ΓSpecIso (.of Γ(T, W.1))).inv.hom.comp φi) = ⊤ := by
+      ((Scheme.ΓSpecIso (.of Γ(T, W.val))).inv.hom.comp φi) = ⊤ := by
     rw [← Ideal.map_map, hφi, Ideal.map_top]
   have hΦj : (HomogeneousIdeal.irrelevant (A.grading U)).toIdeal.map
-      ((Scheme.ΓSpecIso (.of Γ(T, W.1))).inv.hom.comp φj) = ⊤ := by
+      ((Scheme.ΓSpecIso (.of Γ(T, W.val))).inv.hom.comp φj) = ⊤ := by
     rw [← Ideal.map_map, hφj, Ideal.map_top]
   have hProj := Proj.fromOfGlobalSections_eq_of_unit_pow_mul (A.grading U) v
-    ((Scheme.ΓSpecIso (.of Γ(T, W.1))).inv.hom.comp φi)
-    ((Scheme.ΓSpecIso (.of Γ(T, W.1))).inv.hom.comp φj) hΦscale hΦi hΦj
+    ((Scheme.ΓSpecIso (.of Γ(T, W.val))).inv.hom.comp φi)
+    ((Scheme.ΓSpecIso (.of Γ(T, W.val))).inv.hom.comp φj) hΦscale hΦi hΦj
   have htarget : αi ≫ i.target c ρ = αj ≫ j.target c ρ := by
     rw [hti, htj, hProj]
   let a := pullback.lift αi αj (hsi.trans hsj.symm)
-  have har : a ≫ r = W.2.fromSpec := by
+  have har : a ≫ r = W.property.fromSpec := by
     dsimp only [a, r, p]
     rw [← Category.assoc, pullback.lift_fst, hsi]
   have : IsOpenImmersion (a ≫ r) := by rw [har]; infer_instance
   have : IsOpenImmersion a := IsOpenImmersion.of_comp a r
   have hxO : x ∈ a.opensRange := by
-    have hm : r x ∈ W.2.fromSpec.opensRange := by
-      rw [W.2.opensRange_fromSpec]
+    have hm : r x ∈ W.property.fromSpec.opensRange := by
+      rw [W.property.opensRange_fromSpec]
       exact hxW
     obtain ⟨z, hz⟩ := hm
     refine ⟨z, r.isOpenEmbedding.injective ?_⟩

@@ -261,7 +261,7 @@ private theorem closedImmersion_sigmaι
   apply IsClosedImmersion.of_isPreimmersion
   classical
   have heq : (Set.range (Sigma.ι X i))ᶜ =
-      ⋃ j : {j : I // j ≠ i}, Set.range (Sigma.ι X j.1) := by
+      ⋃ j : {j : I // j ≠ i}, Set.range (Sigma.ι X j.val) := by
     ext x
     constructor
     · intro hx
@@ -273,9 +273,9 @@ private theorem closedImmersion_sigmaι
     · intro hx hi
       obtain ⟨j, z, hz⟩ := Set.mem_iUnion.mp hx
       obtain ⟨w, hw⟩ := hi
-      exact j.2 (congrArg Sigma.fst ((sigmaι_eq_iff X _ _ _ _).mp (hz.trans hw.symm)))
+      exact j.property (congrArg Sigma.fst ((sigmaι_eq_iff X _ _ _ _).mp (hz.trans hw.symm)))
   rw [← isOpen_compl_iff, heq]
-  exact isOpen_iUnion fun j ↦ (Sigma.ι X j.1).isOpenEmbedding.isOpen_range
+  exact isOpen_iUnion fun j ↦ (Sigma.ι X j.val).isOpenEmbedding.isOpen_range
 
 private theorem assemble_section_partition
     {Y X : Scheme.{u}} (h : Y ⟶ X) [IsFinite h]

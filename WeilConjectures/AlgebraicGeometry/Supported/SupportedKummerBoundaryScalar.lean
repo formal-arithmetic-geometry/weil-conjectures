@@ -87,8 +87,8 @@ open scoped CategoryTheory.Functor
 namespace AlgebraicGeometry.Etale
 
 -- Match the stored instances of the boundary and scalar interfaces.
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 /-- The normalized supported boundary over A is the derived scalar extension of
 its normalized Z/N boundary, with the sectionwise coefficient maps. -/

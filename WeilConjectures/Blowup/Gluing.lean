@@ -62,8 +62,8 @@ noncomputable def blowupFunctor : X.affineOpens ⥤ Scheme.{u} where
       (I.map_ideal (leOfHom f))
   map_id U := by
     have e : (X.presheaf.map (homOfLE (X := X.Opens) (leOfHom (𝟙 U))).op).hom =
-        RingHom.id Γ(X, U.1) := by
-      rw [show homOfLE (X := X.Opens) (leOfHom (𝟙 U)) = 𝟙 U.1 from Subsingleton.elim _ _,
+        RingHom.id Γ(X, U.val) := by
+      rw [show homOfLE (X := X.Opens) (leOfHom (𝟙 U)) = 𝟙 U.val from Subsingleton.elim _ _,
         op_id, X.presheaf.map_id, CommRingCat.hom_id]
     exact (AffineBlowup.hom_congr e _).trans AffineBlowup.hom_id
   map_comp {U V W} f g := by
@@ -91,7 +91,7 @@ lemma blowupFunctor_map {U V : X.affineOpens} (f : U ⟶ V) :
 affine opens of `X`. -/
 noncomputable def blowupNatTrans :
     I.blowupFunctor ⟶ X.directedAffineCover.functorOfLocallyDirected where
-  app U := AffineBlowup.toSpec (I.ideal U) ≫ U.2.isoSpec.inv
+  app U := AffineBlowup.toSpec (I.ideal U) ≫ U.property.isoSpec.inv
   naturality {U V} f := by
     have hG : X.directedAffineCover.functorOfLocallyDirected.map f =
         X.homOfLE (leOfHom f) := rfl
@@ -99,7 +99,7 @@ noncomputable def blowupNatTrans :
       specMap_res_isoSpec_inv (leOfHom f), Category.assoc]
 
 lemma blowupNatTrans_app (U : X.affineOpens) :
-    I.blowupNatTrans.app U = AffineBlowup.toSpec (I.ideal U) ≫ U.2.isoSpec.inv :=
+    I.blowupNatTrans.app U = AffineBlowup.toSpec (I.ideal U) ≫ U.property.isoSpec.inv :=
   rfl
 
 /-- Naturality of `blowupNatTrans` in terms of the inclusions of opens. -/
@@ -110,25 +110,25 @@ private lemma blowupNatTrans_naturality {U V : X.affineOpens} (hUV : U ≤ V) :
 
 /-- Step A: the equifibered square for a basic-open inclusion of affine opens. -/
 lemma isPullback_blowupNatTrans_of_basicOpen {U V : X.affineOpens} (hUV : U ≤ V)
-    (f : Γ(X, V.1)) (hU : U.1 = X.basicOpen f) :
+    (f : Γ(X, V.val)) (hU : U.val = X.basicOpen f) :
     IsPullback (I.blowupFunctor.map (homOfLE hUV)) (I.blowupNatTrans.app U)
       (I.blowupNatTrans.app V) (X.homOfLE hUV) := by
   let := (X.presheaf.map (homOfLE (X := X.Opens) hUV).op).hom.toAlgebra
-  have : IsLocalization.Away f Γ(X, U.1) :=
-    V.2.isLocalization_of_eq_basicOpen f (homOfLE hUV) hU
-  have halg : algebraMap Γ(X, V.1) Γ(X, U.1) =
+  have : IsLocalization.Away f Γ(X, U.val) :=
+    V.property.isLocalization_of_eq_basicOpen f (homOfLE hUV) hU
+  have halg : algebraMap Γ(X, V.val) Γ(X, U.val) =
       (X.presheaf.map (homOfLE (X := X.Opens) hUV).op).hom :=
     RingHom.algebraMap_toAlgebra _
-  have hmap : ((I.ideal V).map (algebraMap Γ(X, V.1) Γ(X, U.1)) : Ideal Γ(X, U.1)) =
+  have hmap : ((I.ideal V).map (algebraMap Γ(X, V.val) Γ(X, U.val)) : Ideal Γ(X, U.val)) =
       I.ideal U := by
     rw [halg]; exact I.map_ideal hUV
-  have key := AffineBlowup.isPullback_hom_of_isLocalization (B := Γ(X, U.1)) f hmap
-  have w : Spec.map (CommRingCat.ofHom (algebraMap Γ(X, V.1) Γ(X, U.1))) ≫
-      V.2.isoSpec.inv = U.2.isoSpec.inv ≫ X.homOfLE hUV := by
+  have key := AffineBlowup.isPullback_hom_of_isLocalization (B := Γ(X, U.val)) f hmap
+  have w : Spec.map (CommRingCat.ofHom (algebraMap Γ(X, V.val) Γ(X, U.val))) ≫
+      V.property.isoSpec.inv = U.property.isoSpec.inv ≫ X.homOfLE hUV := by
     rw [halg, CommRingCat.ofHom_hom]
     exact specMap_res_isoSpec_inv hUV
   have e : I.blowupFunctor.map (homOfLE hUV) =
-      AffineBlowup.hom (algebraMap Γ(X, V.1) Γ(X, U.1)) hmap :=
+      AffineBlowup.hom (algebraMap Γ(X, V.val) Γ(X, U.val)) hmap :=
     (AffineBlowup.hom_congr halg hmap).symm
   rw [blowupNatTrans_app, blowupNatTrans_app, e]
   exact key.paste_vert (IsPullback.of_vert_isIso ⟨w⟩)
@@ -136,20 +136,20 @@ lemma isPullback_blowupNatTrans_of_basicOpen {U V : X.affineOpens} (hUV : U ≤ 
 /-- Step B(i): the transition maps of the blow-up diagram are open immersions. -/
 lemma isOpenImmersion_blowupFunctor_map {U V : X.affineOpens} (hUV : U ≤ V) :
     IsOpenImmersion (I.blowupFunctor.map (homOfLE hUV)) := by
-  have H : ∀ i : {W : X.affineOpens // W ≤ U ∧ ∃ g : Γ(X, V.1), W.1 = X.basicOpen g},
-      IsOpenImmersion (I.blowupFunctor.map (homOfLE (i.2.1.trans hUV))) := fun i ↦
-    (I.isPullback_blowupNatTrans_of_basicOpen _ i.2.2.choose
-      i.2.2.choose_spec).isOpenImmersion_fst
+  have H : ∀ i : {W : X.affineOpens // W ≤ U ∧ ∃ g : Γ(X, V.val), W.val = X.basicOpen g},
+      IsOpenImmersion (I.blowupFunctor.map (homOfLE (i.property.1.trans hUV))) := fun i ↦
+    (I.isPullback_blowupNatTrans_of_basicOpen _ i.property.2.choose
+      i.property.2.choose_spec).isOpenImmersion_fst
   apply IsZariskiLocalAtTarget.of_range_subset_iSup (P := @IsOpenImmersion)
-    (fun i : {W : X.affineOpens // W ≤ U ∧ ∃ g : Γ(X, V.1), W.1 = X.basicOpen g} ↦
-      (I.blowupFunctor.map (homOfLE (i.2.1.trans hUV))).opensRange)
+    (fun i : {W : X.affineOpens // W ≤ U ∧ ∃ g : Γ(X, V.val), W.val = X.basicOpen g} ↦
+      (I.blowupFunctor.map (homOfLE (i.property.1.trans hUV))).opensRange)
   · rintro _ ⟨z, rfl⟩
     simp only [TopologicalSpace.Opens.coe_iSup, Set.mem_iUnion, SetLike.mem_coe]
-    obtain ⟨g, hgU, hzg⟩ := V.2.exists_basicOpen_le (I.blowupNatTrans.app U z)
-      (hUV (I.blowupNatTrans.app U z).2)
+    obtain ⟨g, hgU, hzg⟩ := V.property.exists_basicOpen_le (I.blowupNatTrans.app U z)
+      (hUV (I.blowupNatTrans.app U z).property)
     have hWU : X.affineBasicOpen g ≤ U := hgU
     refine ⟨⟨X.affineBasicOpen g, hWU, g, rfl⟩, ?_⟩
-    have hWgU : (X.affineBasicOpen g).1 =
+    have hWgU : (X.affineBasicOpen g).val =
         X.basicOpen ((X.presheaf.map (homOfLE (X := X.Opens) hUV).op) g) := by
       rw [X.basicOpen_res, inf_eq_right.mpr hgU]
       rfl
@@ -163,27 +163,27 @@ lemma isOpenImmersion_blowupFunctor_map {U V : X.affineOpens} (hUV : U ≤ V) :
       show homOfLE hWU ≫ homOfLE hUV = homOfLE (hWU.trans hUV) from Subsingleton.elim _ _]
     exact ⟨y, rfl⟩
   · intro i
-    obtain ⟨g, hWg⟩ := i.2.2
-    have hWgU : i.1.1 =
+    obtain ⟨g, hWg⟩ := i.property.2
+    have hWgU : i.val.val =
         X.basicOpen ((X.presheaf.map (homOfLE (X := X.Opens) hUV).op) g) := by
-      rw [X.basicOpen_res, ← hWg, inf_eq_right.mpr (i.2.1 : i.1.1 ≤ U.1)]
-    have h1 : IsOpenImmersion (I.blowupFunctor.map (homOfLE i.2.1)) :=
-      (I.isPullback_blowupNatTrans_of_basicOpen i.2.1 _ hWgU).isOpenImmersion_fst
-    have hcomp : homOfLE i.2.1 ≫ homOfLE hUV = homOfLE (i.2.1.trans hUV) :=
+      rw [X.basicOpen_res, ← hWg, inf_eq_right.mpr (i.property.1 : i.val.val ≤ U.val)]
+    have h1 : IsOpenImmersion (I.blowupFunctor.map (homOfLE i.property.1)) :=
+      (I.isPullback_blowupNatTrans_of_basicOpen i.property.1 _ hWgU).isOpenImmersion_fst
+    have hcomp : homOfLE i.property.1 ≫ homOfLE hUV = homOfLE (i.property.1.trans hUV) :=
       Subsingleton.elim _ _
-    have w : I.blowupFunctor.map (homOfLE i.2.1) ≫ I.blowupFunctor.map (homOfLE hUV) =
-        𝟙 (I.blowupFunctor.obj i.1) ≫
-          I.blowupFunctor.map (homOfLE (i.2.1.trans hUV)) := by
+    have w : I.blowupFunctor.map (homOfLE i.property.1) ≫ I.blowupFunctor.map (homOfLE hUV) =
+        𝟙 (I.blowupFunctor.obj i.val) ≫
+          I.blowupFunctor.map (homOfLE (i.property.1.trans hUV)) := by
       rw [Category.id_comp, ← hcomp, Functor.map_comp]
     have hpre : I.blowupFunctor.map (homOfLE hUV) ⁻¹ᵁ
-        (I.blowupFunctor.map (homOfLE (i.2.1.trans hUV))).opensRange =
-        (I.blowupFunctor.map (homOfLE i.2.1)).opensRange := by
-      rw [(I.isPullback_blowupNatTrans_of_basicOpen (i.2.1.trans hUV)
-          i.2.2.choose i.2.2.choose_spec).opensRange_fst,
-        (I.isPullback_blowupNatTrans_of_basicOpen i.2.1 _ hWgU).opensRange_fst,
+        (I.blowupFunctor.map (homOfLE (i.property.1.trans hUV))).opensRange =
+        (I.blowupFunctor.map (homOfLE i.property.1)).opensRange := by
+      rw [(I.isPullback_blowupNatTrans_of_basicOpen (i.property.1.trans hUV)
+          i.property.2.choose i.property.2.choose_spec).opensRange_fst,
+        (I.isPullback_blowupNatTrans_of_basicOpen i.property.1 _ hWgU).opensRange_fst,
         ← Scheme.Hom.comp_preimage, I.blowupNatTrans_naturality hUV,
         Scheme.Hom.comp_preimage,
-        homOfLE_preimage_opensRange (i.2.1 : i.1.1 ≤ U.1) (hUV : U.1 ≤ V.1)]
+        homOfLE_preimage_opensRange (i.property.1 : i.val.val ≤ U.val) (hUV : U.val ≤ V.val)]
     rw [MorphismProperty.arrow_mk_iso_iff (P := @IsOpenImmersion)
       (morphismRestrictArrowIso (I.blowupFunctor.map (homOfLE hUV)) (𝟙 _) w hpre)]
     infer_instance
@@ -204,13 +204,13 @@ lemma opensRange_blowupFunctor_map {U V : X.affineOpens} (hUV : U ≤ V) :
     exact ⟨I.blowupNatTrans.app U w, rfl⟩
   · intro hz
     rw [Scheme.Hom.mem_preimage] at hz
-    have hz1 : (I.blowupNatTrans.app V z).1 ∈ U.1 :=
+    have hz1 : (I.blowupNatTrans.app V z).val ∈ U.val :=
       (mem_opensRange_homOfLE hUV _).mp hz
-    obtain ⟨g, hgU, hzg⟩ := V.2.exists_basicOpen_le
-      (⟨(I.blowupNatTrans.app V z).1, hz1⟩ : U.1) (I.blowupNatTrans.app V z).2
+    obtain ⟨g, hgU, hzg⟩ := V.property.exists_basicOpen_le
+      (⟨(I.blowupNatTrans.app V z).val, hz1⟩ : U.val) (I.blowupNatTrans.app V z).property
     have hWU : X.affineBasicOpen g ≤ U := hgU
     have hWV : X.affineBasicOpen g ≤ V := hWU.trans hUV
-    have hb : (X.affineBasicOpen g).1 = X.basicOpen g := rfl
+    have hb : (X.affineBasicOpen g).val = X.basicOpen g := rfl
     have hzW : z ∈ (I.blowupFunctor.map (homOfLE hWV)).opensRange := by
       rw [(I.isPullback_blowupNatTrans_of_basicOpen hWV g hb).opensRange_fst,
         Scheme.Hom.mem_preimage]
@@ -260,20 +260,20 @@ instance (U : X.affineOpens) : IsOpenImmersion (I.blowupι U) :=
 /-- The chart embeddings are compatible with the structure morphisms. -/
 @[reassoc (attr := simp)]
 lemma blowupι_blowupMap (U : X.affineOpens) :
-    I.blowupι U ≫ I.blowupMap = I.blowupNatTrans.app U ≫ U.1.ι :=
+    I.blowupι U ≫ I.blowupMap = I.blowupNatTrans.app U ≫ U.val.ι :=
   I.blowupGluingData.ι_toBase U
 
 /-- The preimage of an affine open under the blow-up map is the corresponding chart. -/
 lemma blowupMap_preimage (U : X.affineOpens) :
-    I.blowupMap ⁻¹ᵁ U.1 = (I.blowupι U).opensRange := by
+    I.blowupMap ⁻¹ᵁ U.val = (I.blowupι U).opensRange := by
   have h := I.blowupGluingData.toBase_preimage_eq_opensRange_ι U
-  rwa [show (X.directedAffineCover.f U).opensRange = U.1 from
-    Scheme.Opens.opensRange_ι U.1] at h
+  rwa [show (X.directedAffineCover.f U).opensRange = U.val from
+    Scheme.Opens.opensRange_ι U.val] at h
 
 /-- **Affine restriction of the blow-up**: over an affine open `U`, the blow-up of `X`
 restricts to the affine blow-up of `U`. -/
 theorem isPullback_blowupι (U : X.affineOpens) :
-    IsPullback (I.blowupNatTrans.app U) (I.blowupι U) U.1.ι I.blowupMap :=
+    IsPullback (I.blowupNatTrans.app U) (I.blowupι U) U.val.ι I.blowupMap :=
   I.blowupGluingData.isPullback_natTrans_ι_toBase U
 
 /-- Transport of the blow-up structure morphism along an equality of centers. -/

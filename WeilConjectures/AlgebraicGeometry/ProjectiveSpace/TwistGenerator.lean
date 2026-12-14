@@ -46,7 +46,7 @@ standard opens of `ℙ(n; S)`, the free generators `e_i^{(d)} = xᵢᵈ` and `e_
 `e_i^{(d)} = (xᵢ / xⱼ)ᵈ • e_j^{(d)}`, where `(xᵢ / xⱼ)ᵈ = transitionUnit n S d i j`. -/
 theorem map_twistGenerator_eq_transitionUnit_smul (d : ℤ) (i j : n) :
     (twist n S d).presheaf.map (homOfLE inf_le_left).op (twistGenerator n S d i) =
-      (transitionUnit n S d i j).1 •
+      (transitionUnit n S d i j).val •
         (twist n S d).presheaf.map (homOfLE inf_le_right).op (twistGenerator n S d j) := by
   have hXi := X_mem_homogeneousSubmodule_one (ULift.{u} ℤ) i
   have hXj := X_mem_homogeneousSubmodule_one (ULift.{u} ℤ) (σ := n) j
@@ -58,7 +58,7 @@ theorem map_twistGenerator_eq_transitionUnit_smul (d : ℤ) (i j : n) :
     (by simpa using hXi) hVi hVj
   obtain ⟨u₀, hu₀⟩ := ((Proj.isFreeGenerator_twistPowSection 1 hXj).map hVj).exists_unit_smul_eq
     ((Proj.isFreeGenerator_twistPowSection 1 hXi).map hVi)
-  have hc : u₀.1 = _ := ((Proj.isFreeGenerator_twistPowSection 1 hXj).map
+  have hc : u₀.val = _ := ((Proj.isFreeGenerator_twistPowSection 1 hXj).map
     hVj).smul_left_injective (hu₀.symm.trans h1.symm)
   have hW : standardOpen n S i ⊓ standardOpen n S j ≤ toProjInt n S ⁻¹ᵁ V :=
     fun x hx ↦ ⟨hx.1, hx.2⟩

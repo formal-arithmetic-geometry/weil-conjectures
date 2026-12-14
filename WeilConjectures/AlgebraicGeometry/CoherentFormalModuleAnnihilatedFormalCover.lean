@@ -33,15 +33,15 @@ namespace AlgebraicGeometry
 private theorem formal_annihilation_iff_limit
     (X : Scheme.{u}) [IsNoetherian X] (I K : X.IdealSheafData)
     (M : CoherentFormalModule X I) (J : Type v) (U : J → X.affineOpens)
-    (hcover : (⨆ j, (U j).1) = ⊤) (t : ℕ) :
+    (hcover : (⨆ j, (U j).val) = ⊤) (t : ℕ) :
     (∀ n : ℕ, IsZero (Scheme.idealModuleProduct
       (Scheme.idealSheafPower K.toModulesι t).2 (M.obj.obj (op n)))) ↔
-    ∀ j : J, K.ideal (U j) ^ t ≤ Module.annihilator Γ(X, (U j).1)
-      (limit (M.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op (U j).1)) :
-        ModuleCat Γ(X, (U j).1)) := by
-  have hS : ∀ x : X, ∃ V ∈ Set.range U, x ∈ V.1 := by
+    ∀ j : J, K.ideal (U j) ^ t ≤ Module.annihilator Γ(X, (U j).val)
+      (limit (M.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op (U j).val)) :
+        ModuleCat Γ(X, (U j).val)) := by
+  have hS : ∀ x : X, ∃ V ∈ Set.range U, x ∈ V.val := by
     intro x
-    have hx : x ∈ (⨆ j, (U j).1) := by rw [hcover]; trivial
+    have hx : x ∈ (⨆ j, (U j).val) := by rw [hcover]; trivial
     obtain ⟨j, hj⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
     exact ⟨U j, ⟨j, rfl⟩, hj⟩
   have qc (n : ℕ) : (M.obj.obj (op n)).IsQuasicoherent :=
@@ -51,7 +51,7 @@ private theorem formal_annihilation_iff_limit
       IsZero (Scheme.idealModuleProduct (Scheme.idealSheafPower K.toModulesι t).2
         (M.obj.obj (op n))) ↔
       ∀ j : J, K.ideal (U j) ^ t ≤
-        Module.annihilator Γ(X, (U j).1) Γ(M.obj.obj (op n), (U j).1) := by
+        Module.annihilator Γ(X, (U j).val) Γ(M.obj.obj (op n), (U j).val) := by
     have := qc n
     rw [Scheme.idealPowerProduct_isZero_iff_affine_cover X _ K (Set.range U) hS t]
     exact ⟨fun h j ↦ h (U j) ⟨j, rfl⟩, fun h V ⟨j, hj⟩ ↦ hj ▸ h j⟩
@@ -60,12 +60,12 @@ private theorem formal_annihilation_iff_limit
     apply Module.mem_annihilator.mpr
     intro x
     apply Concrete.limit_ext
-      (M.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op (U j).1))
+      (M.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op (U j).val))
     intro n
     obtain ⟨n⟩ := n
     simpa only [map_smul, map_zero] using
       Module.mem_annihilator.mp ((level n).mp (h n) j ha)
-        (limit.π (M.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op (U j).1))
+        (limit.π (M.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op (U j).val))
           (op n) x)
   · intro h n
     apply (level n).mpr
@@ -74,7 +74,7 @@ private theorem formal_annihilation_iff_limit
     intro x
     obtain ⟨y, rfl⟩ := (coherentFormalModule_affine_projections X I M (U j) n).1 x
     simpa only [map_smul, map_zero] using congrArg
-      (limit.π (M.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op (U j).1)) (op n))
+      (limit.π (M.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op (U j).val)) (op n))
       (Module.mem_annihilator.mp (h j ha) y)
 
 /-- On any affine open cover, a fixed positive power kills a formal kernel and cokernel
@@ -84,7 +84,7 @@ theorem coherentFormalModule_annihilated_formal_cover
     (X : Scheme.{u}) [IsNoetherian X] (I K : X.IdealSheafData)
     (F G : CoherentFormalModule X I) (α : F ⟶ G)
     (k : KernelFork α) (c : CokernelCofork α) (hk : IsLimit k) (hc : IsColimit c)
-    (J : Type v) (U : J → X.affineOpens) (hcover : (⨆ j, (U j).1) = ⊤)
+    (J : Type v) (U : J → X.affineOpens) (hcover : (⨆ j, (U j).val) = ⊤)
     (t : ℕ) (ht : 1 ≤ t) :
     (∀ n : ℕ,
       IsZero (Scheme.idealModuleProduct (Scheme.idealSheafPower K.toModulesι t).2
@@ -92,15 +92,15 @@ theorem coherentFormalModule_annihilated_formal_cover
       IsZero (Scheme.idealModuleProduct (Scheme.idealSheafPower K.toModulesι t).2
         (c.pt.obj.obj (op n)))) ↔
     (∀ j : J,
-      K.ideal (U j) ^ t ≤ Module.annihilator Γ(X, (U j).1) (LinearMap.ker
+      K.ideal (U j) ^ t ≤ Module.annihilator Γ(X, (U j).val) (LinearMap.ker
         (lim.map (Functor.whiskerRight α.hom
-          (SheafOfModules.evaluation X.ringCatSheaf (op (U j).1)))).hom) ∧
-      K.ideal (U j) ^ t ≤ Module.annihilator Γ(X, (U j).1)
+          (SheafOfModules.evaluation X.ringCatSheaf (op (U j).val)))).hom) ∧
+      K.ideal (U j) ^ t ≤ Module.annihilator Γ(X, (U j).val)
         (↥(limit (G.obj ⋙
-          SheafOfModules.evaluation X.ringCatSheaf (op (U j).1)) :
-          ModuleCat Γ(X, (U j).1)) ⧸ LinearMap.range
+          SheafOfModules.evaluation X.ringCatSheaf (op (U j).val)) :
+          ModuleCat Γ(X, (U j).val)) ⧸ LinearMap.range
           (lim.map (Functor.whiskerRight α.hom
-            (SheafOfModules.evaluation X.ringCatSheaf (op (U j).1)))).hom)) := by
+            (SheafOfModules.evaluation X.ringCatSheaf (op (U j).val)))).hom)) := by
   obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt ht)
   have hk' := formal_annihilation_iff_limit X I K k.pt J U hcover (t + 1)
   have hc' := formal_annihilation_iff_limit X I K c.pt J U hcover (t + 1)
@@ -111,15 +111,15 @@ theorem coherentFormalModule_annihilated_formal_cover
     obtain ⟨ek, ec⟩ := coherentFormalModule_limit_annihilators X I F G α k c hk hc (U j)
     exact ⟨ek ▸ hkj, ec ▸ hcj⟩
   · intro h
-    have hkj : ∀ j, K.ideal (U j) ^ (t + 1) ≤ Module.annihilator Γ(X, (U j).1)
-        (limit (k.pt.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op (U j).1)) :
-          ModuleCat Γ(X, (U j).1)) := by
+    have hkj : ∀ j, K.ideal (U j) ^ (t + 1) ≤ Module.annihilator Γ(X, (U j).val)
+        (limit (k.pt.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op (U j).val)) :
+          ModuleCat Γ(X, (U j).val)) := by
       intro j
       rw [(coherentFormalModule_limit_annihilators X I F G α k c hk hc (U j)).1]
       exact (h j).1
-    have hcj : ∀ j, K.ideal (U j) ^ (t + 1) ≤ Module.annihilator Γ(X, (U j).1)
-        (limit (c.pt.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op (U j).1)) :
-          ModuleCat Γ(X, (U j).1)) := by
+    have hcj : ∀ j, K.ideal (U j) ^ (t + 1) ≤ Module.annihilator Γ(X, (U j).val)
+        (limit (c.pt.obj ⋙ SheafOfModules.evaluation X.ringCatSheaf (op (U j).val)) :
+          ModuleCat Γ(X, (U j).val)) := by
       intro j
       rw [(coherentFormalModule_limit_annihilators X I F G α k c hk hc (U j)).2]
       exact (h j).2

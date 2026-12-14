@@ -44,7 +44,7 @@ theorem exists_pow_smul_eq_one_tmul {M : Type w} [AddCommGroup M] [Module R M]
   induction z using TensorProduct.inductionOn with
   | tmul a m =>
     obtain ⟨⟨s, t⟩, rfl⟩ := IsLocalization.mk'_surjective (Submonoid.powers p) a
-    obtain ⟨n, hn⟩ := t.2
+    obtain ⟨n, hn⟩ := t.property
     dsimp only at hn
     refine ⟨n, s • m, ?_⟩
     rw [TensorProduct.smul_tmul', ← TensorProduct.smul_tmul, Algebra.smul_def,

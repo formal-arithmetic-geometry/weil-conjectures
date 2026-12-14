@@ -47,13 +47,13 @@ all automorphisms fixing that field (Stacks, Tag 04KU). -/
 theorem galois_baseChange_qc_open_descends (k L : Type u) [Field k] [Field L]
     [Algebra k L] [IsGalois k L] (X : Scheme.{u}) (f : X ⟶ Spec (.of k))
     (V : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k L)))).Opens)
-    (hV : IsCompact V.1) :
+    (hV : IsCompact V.carrier) :
     let σX := fun σ : L ≃ₐ[k] L ↦ baseChangeMap f (specAlgEquivOver σ)
     (∀ σ : L ≃ₐ[k] L, IsIso (σX σ)) ∧
     (∀ σ τ : L ≃ₐ[k] L, σX (σ * τ) = σX σ ≫ σX τ) ∧
     ∃ K : IntermediateField k L, FiniteDimensional k K ∧
       ∃ V' : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).Opens,
-        IsCompact V'.1 ∧
+        IsCompact V'.carrier ∧
         ∃ p : pullback f (Spec.map (CommRingCat.ofHom (algebraMap k L))) ⟶
             pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K))),
           p = baseChangeMap f
@@ -68,7 +68,7 @@ theorem galois_baseChange_qc_open_descends (k L : Type u) [Field k] [Field L]
                 Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k K)))) ∧
           V = p ⁻¹ᵁ V' ∧
           ∀ σ : L ≃ₐ[k] L, (∀ x : K, σ (x : L) = (x : L)) →
-            (σX σ) '' V.1 = V.1 := by
+            (σX σ) '' V.carrier = V.carrier := by
   dsimp only
   have hmul (σ τ : L ≃ₐ[k] L) :
       baseChangeMap f (specAlgEquivOver (σ * τ)) =
@@ -102,18 +102,18 @@ theorem galois_baseChange_qc_open_descends (k L : Type u) [Field k] [Field L]
     congr 1
     ext x
     exact hσ x
-  have hpre : (baseChangeMap f (specAlgEquivOver σ)) ⁻¹' V.1 = V.1 := by
+  have hpre : (baseChangeMap f (specAlgEquivOver σ)) ⁻¹' V.carrier = V.carrier := by
     rw [hVp]
-    change (baseChangeMap f (specAlgEquivOver σ) ≫ p) ⁻¹' V'.1 = p ⁻¹' V'.1
+    change (baseChangeMap f (specAlgEquivOver σ) ≫ p) ⁻¹' V'.carrier = p ⁻¹' V'.carrier
     rw [hcomm]
     rfl
   have hs : Function.Surjective (baseChangeMap f (specAlgEquivOver σ)) := by
     have := hiso σ
     exact (Scheme.Hom.homeomorph (baseChangeMap f (specAlgEquivOver σ))).surjective
   calc
-    (baseChangeMap f (specAlgEquivOver σ)) '' V.1 =
+    (baseChangeMap f (specAlgEquivOver σ)) '' V.carrier =
         (baseChangeMap f (specAlgEquivOver σ)) ''
-          ((baseChangeMap f (specAlgEquivOver σ)) ⁻¹' V.1) := congrArg _ hpre.symm
-    _ = V.1 := Set.image_preimage_eq _ hs
+          ((baseChangeMap f (specAlgEquivOver σ)) ⁻¹' V.carrier) := congrArg _ hpre.symm
+    _ = V.carrier := Set.image_preimage_eq _ hs
 
 end AlgebraicGeometry

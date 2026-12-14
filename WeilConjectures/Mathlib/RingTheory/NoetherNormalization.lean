@@ -10,6 +10,7 @@ public import Mathlib.RingTheory.KrullDimension.Field
 public import Mathlib.RingTheory.KrullDimension.Polynomial
 public import Mathlib.RingTheory.Localization.BaseChange
 public import Mathlib.RingTheory.Localization.Integral
+public import Mathlib.RingTheory.Localization.InvSubmonoid
 public import Mathlib.RingTheory.MvPolynomial.Localization
 public import Mathlib.RingTheory.AdjoinRoot
 public import Mathlib.RingTheory.NoetherNormalization

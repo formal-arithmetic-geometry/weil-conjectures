@@ -11,6 +11,7 @@ public import Mathlib.RingTheory.Ideal.Cotangent
 public import Mathlib.RingTheory.Smooth.Basic
 
 import Mathlib.RingTheory.Etale.Kaehler
+import Mathlib.RingTheory.Finiteness.Nakayama
 
 /-! # Unramified localization of the corrected-coordinate map
 

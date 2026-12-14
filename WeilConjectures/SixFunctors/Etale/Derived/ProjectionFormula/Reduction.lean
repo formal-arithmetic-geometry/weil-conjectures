@@ -272,9 +272,11 @@ noncomputable abbrev constantSingle (X : Scheme.{u}) (M : A) :
 constant sheaves to constant sheaves (`AlgebraicGeometry.Scheme.upperStarConstantSheafIso`). -/
 noncomputable def leftDerivedUpperStarSingleConstantSheafIso (f : X ⟶ Y) (M : A) :
     L((f)^*[A]).obj (constantSingle A Y M) ≅ constantSingle A X M :=
-  (leftDerivedUpperStarIsoMapDerivedCategory A f).app _ ≪≫
-    ((f)^*[A].mapDerivedCategorySingleFunctor 0).app _ ≪≫
+  let e' : (DerivedCategory.singleFunctor _ 0).obj
+      ((f)^*[A].obj ((constantSheaf Y.smallEtaleTopology A).obj M)) ≅ constantSingle A X M :=
     (DerivedCategory.singleFunctor _ 0).mapIso ((Scheme.upperStarConstantSheafIso A f).app M)
+  (leftDerivedUpperStarIsoMapDerivedCategory A f).app _ ≪≫
+    ((f)^*[A].mapDerivedCategorySingleFunctor 0).app _ ≪≫ e'
 
 omit [HasSmallSiteSheafify A] in
 /-- A sheaf `F` which is the cokernel of a monomorphism `𝟙 ⟶ 𝟙` of unit sheaves is dualizable

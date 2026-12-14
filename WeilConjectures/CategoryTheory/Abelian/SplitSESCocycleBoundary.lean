@@ -53,7 +53,7 @@ theorem degreewiseSplit_cocycle_boundary
   let y := Cocycle.fromSingleMk a (zero_add (n + 1)) (n + 1 + 1) rfl ha
   let φ := ShiftedHom.comp (Cocycle.equivHomShift.symm z) (homOfDegreewiseSplit S σ)
     (show (1 : ℤ) + n = n + 1 by omega)
-  have hv : (Cocycle.equivHomShift φ).1.v 0 (n + 1) (zero_add _) =
+  have hv : (Cocycle.equivHomShift φ).val.v 0 (n + 1) (zero_add _) =
       (HomologicalComplex.singleObjXSelf (.up ℤ) 0 M).hom ≫
         c ≫ (σ n).s ≫ S.X₂.d n (n + 1) ≫ (σ (n + 1)).r := by
     simp only [ShiftedHom.comp, Cocycle.equivHomShift_symm_apply,
@@ -97,13 +97,13 @@ theorem degreewiseSplit_cocycle_boundary
         erw [S.f.comm_assoc]
         simp only [Category.comp_id, reassoc_of% hba, hr]
   have hδ : δ n (n + 1) (Cochain.fromSingleMk (-(b ≫ (σ n).r)) (zero_add n)) =
-      (Cocycle.equivHomShift φ - y).1 := by
+      (Cocycle.equivHomShift φ - y).val := by
     apply (Cochain.fromSingleEquiv (zero_add (n + 1))).injective
     rw [Cochain.δ_fromSingleMk _ _ _ (n + 1) (zero_add (n + 1)),
       Cochain.fromSingleEquiv_fromSingleMk]
     change (-b ≫ (σ n).r) ≫ S.X₁.d n (n + 1) =
       (HomologicalComplex.singleObjXSelf (.up ℤ) 0 M).inv ≫
-        (Cocycle.equivHomShift φ - y).1.v 0 (n + 1) (zero_add _)
+        (Cocycle.equivHomShift φ - y).val.v 0 (n + 1) (zero_add _)
     simp only [Cocycle.coe_sub, Cochain.sub_v, y, Cocycle.fromSingleMk_coe,
       Cochain.fromSingleMk_v, hv, hcomp, Preadditive.comp_sub, Category.assoc,
       Iso.inv_hom_id_assoc, Preadditive.neg_comp]

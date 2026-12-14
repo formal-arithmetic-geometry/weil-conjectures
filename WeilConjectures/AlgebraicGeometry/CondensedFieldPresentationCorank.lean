@@ -102,7 +102,7 @@ lemma finrank_cokernel_of_matrix
     Module.finrank E (cokernel f : ModuleCat.{w} E) = n - M.rank := by
   have : Module.Finite E B := Module.Finite.of_injective b.toLinearMap b.injective
   have hr : M.rank = Module.finrank E (LinearMap.range f.hom) := by
-    change Module.finrank E (LinearMap.range M.mulVecLin) = _
+    rw [← Matrix.finrank_range_mulVecLin]
     rw [← hf, LinearMap.range_comp, LinearMap.range_comp,
       LinearMap.range_eq_top.2 a.symm.surjective, Submodule.map_top]
     exact b.finrank_map_eq _

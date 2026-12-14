@@ -137,12 +137,12 @@ lemma exists_eq_sum_ιTensorObj (hC : UnitFactorsThroughFiniteCoproducts C)
         HomologicalComplex.ιTensorObj M F (p i) (q i) 0 (h i) := by
   obtain ⟨S, y, hy⟩ := hC _ (show 𝟙_ C ⟶ ∐ _ from x)
   choose n s t hst using fun j ↦ hT _ _ (y j)
-  refine ⟨Σ j : S, Fin (n j), inferInstance, fun j ↦ j.1.1.1.1, fun j ↦ j.1.1.1.2,
-    fun j ↦ j.1.1.2, fun j ↦ s j.1 j.2, fun j ↦ t j.1 j.2, ?_⟩
+  refine ⟨Σ j : S, Fin (n j), inferInstance, fun j ↦ j.1.val.val.1, fun j ↦ j.1.val.val.2,
+    fun j ↦ j.1.val.property, fun j ↦ s j.1 j.2, fun j ↦ t j.1 j.2, ?_⟩
   refine hy.trans ?_
   rw [Fintype.sum_sigma, ← Finset.sum_coe_sort S]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
-  rw [hst j.1, Preadditive.sum_comp]
+  rw [hst j.val, Preadditive.sum_comp]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   simp only [Category.assoc]
   rfl
@@ -161,8 +161,8 @@ lemma mono_whiskerRight_f {L M : CochainComplex C ℤ} (f : L ⟶ M) [Mono f]
   exact MorphismProperty.IsStableUnderColimitsOfShape.condition
     (W := MorphismProperty.monomorphisms C) _ _ (colimit.cocone _)
     (colimit.cocone _) (colimit.isColimit _) (colimit.isColimit _)
-    (Discrete.natTrans fun i ↦ f.f i.as.1.1 ▷ F.X i.as.1.2)
-    (fun i ↦ by exact this i.as.1) _ (fun ⟨⟨⟨p, q⟩, h⟩⟩ ↦ by
+    (Discrete.natTrans fun i ↦ f.f i.as.val.1 ▷ F.X i.as.val.2)
+    (fun i ↦ by exact this i.as.val) _ (fun ⟨⟨⟨p, q⟩, h⟩⟩ ↦ by
       refine (HomologicalComplex.ι_mapBifunctorMap f (𝟙 F) _ _ p q j h).trans ?_
       simp only [curriedTensor_obj_obj, curriedTensor_map_app, HomologicalComplex.id_f,
         curriedTensor_obj_map, whiskerLeft_id, Category.id_comp,

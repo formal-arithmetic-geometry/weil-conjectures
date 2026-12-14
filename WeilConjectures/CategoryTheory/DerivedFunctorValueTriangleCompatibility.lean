@@ -46,6 +46,106 @@ private theorem valueCone_isLimit
         m = m ≫ (u.app j₀ ≫ r) := by rw [hr, Category.comp_id]
         _ = v.π.app j₀ ≫ r := by rw [← Category.assoc, hm j₀] }⟩
 
+/-- At a concrete comparison stage, the third map of a distinguished triangle completing the
+first derived map is compatible with the cones of the first and third values.
+Source: Stacks Project, Derived Categories, Lemma 05SC, LF clause (dual argument). -/
+private theorem leftDerived_value_triangle_third_compat
+    {C : Type u} {D : Type uD} [Category.{v} C] [Category.{vD} D]
+    [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
+    [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
+    [CategoryTheory.IsTriangulated C]
+    [HasZeroObject D] [HasShift D ℤ] [Preadditive D]
+    [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
+    [CategoryTheory.IsTriangulated D]
+    (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated]
+    (S : MorphismProperty C)
+    (hS : S.IsSaturatedTriangulatedMultiplicativeSystem)
+    (T : Triangle C) (LX K : D)
+    (hX : F.IsTriangulatedLeftDerivedValue S hS T.obj₁ LX)
+    (hvalK : F.IsTriangulatedLeftDerivedValue S hS T.obj₃ K)
+    (uX : (Functor.const (S.Over ⊤ T.obj₁)).obj LX ⟶
+      MorphismProperty.Over.forget S ⊤ T.obj₁ ⋙ Over.forget T.obj₁ ⋙ F)
+    (huX : ∃ s₀ : S.Over ⊤ T.obj₁, ∃ r : F.obj s₀.left ⟶ LX,
+      uX.app s₀ ≫ r = 𝟙 LX ∧
+        ∀ s : S.Over ⊤ T.obj₁, ∃ t : S.Over ⊤ T.obj₁,
+          ∃ a : t ⟶ s₀, ∃ b : t ⟶ s,
+            F.map b.left = F.map a.left ≫ r ≫ uX.app s)
+    (uK : (Functor.const (S.Over ⊤ T.obj₃)).obj K ⟶
+      MorphismProperty.Over.forget S ⊤ T.obj₃ ⋙ Over.forget T.obj₃ ⋙ F)
+    (huK : ∃ s₀ : S.Over ⊤ T.obj₃, ∃ r : F.obj s₀.left ⟶ K,
+      uK.app s₀ ≫ r = 𝟙 K ∧
+        ∀ s : S.Over ⊤ T.obj₃, ∃ t : S.Over ⊤ T.obj₃,
+          ∃ a : t ⟶ s₀, ∃ b : t ⟶ s,
+            F.map b.left = F.map a.left ≫ r ≫ uK.app s)
+    (c : K ⟶ (shiftFunctor D (1 : ℤ)).obj LX)
+    (sK : S.Over ⊤ T.obj₃) (sX : S.Over ⊤ T.obj₁)
+    (h₃ : sK.left ⟶ (shiftFunctor C (1 : ℤ)).obj sX.left)
+    (hs₃ : sK.hom ≫ T.mor₃ = h₃ ≫ (shiftFunctor C (1 : ℤ)).map sX.hom)
+    (α : F.obj sX.left ⟶ LX) (hα : uX.app sX ≫ α = 𝟙 LX)
+    (γ : F.obj sK.left ⟶ K) (hrK : uK.app sK ≫ γ = 𝟙 K)
+    (hγ₃ : (F.map h₃ ≫ (F.commShiftIso (1 : ℤ)).hom.app sX.left) ≫
+      (shiftFunctor D (1 : ℤ)).map α = γ ≫ c)
+    (s : S.Over ⊤ T.obj₃) (s' : S.Over ⊤ T.obj₁)
+    (h' : s.left ⟶ (shiftFunctor C (1 : ℤ)).obj s'.left)
+    (hsq : s.hom ≫ T.mor₃ = h' ≫ (shiftFunctor C (1 : ℤ)).map s'.hom) :
+    uK.app s ≫ F.map h' = c ≫ (shiftFunctor D (1 : ℤ)).map (uX.app s') ≫
+      (F.commShiftIso (1 : ℤ)).inv.app s'.left := by
+  have : S.HasRightCalculusOfFractions := hS.1.1.2
+  have : S.IsCompatibleWithTriangulation := hS.2
+  have hshift := isTriangulatedLeftDerivedDefinedAt_shift_iff F S hS T.obj₁ (1 : ℤ)
+  obtain ⟨V, hV⟩ := hshift.1.mp ⟨LX, hX⟩
+  have hV' := hV
+  obtain ⟨_, uV, sV, rV, hrV, hfacV⟩ := hV'
+  have huV : ∃ s₀ : S.Over ⊤ ((shiftFunctor C (1 : ℤ)).obj T.obj₁),
+      ∃ r : F.obj s₀.left ⟶ V, uV.app s₀ ≫ r = 𝟙 V ∧
+        ∀ s : S.Over ⊤ ((shiftFunctor C (1 : ℤ)).obj T.obj₁),
+          ∃ t : S.Over ⊤ ((shiftFunctor C (1 : ℤ)).obj T.obj₁),
+            ∃ a : t ⟶ s₀, ∃ b : t ⟶ s,
+              F.map b.left = F.map a.left ≫ r ≫ uV.app s :=
+    ⟨sV, rV, hrV, hfacV⟩
+  obtain ⟨hlimX⟩ := valueCone_isLimit _ LX uX huX
+  obtain ⟨hlimV⟩ := valueCone_isLimit _ V uV huV
+  obtain ⟨eV, heV, _⟩ :=
+    hshift.2 ⟨LX, hX⟩ LX V hX hV uX uV ⟨hlimX⟩ ⟨hlimV⟩
+  obtain ⟨lc₀, hlc₀, _⟩ := leftDerived_value_morphism F S hS T.mor₃ K V
+    hvalK hV uK uV huK huV
+  let lc := lc₀ ≫ eV.inv
+  have hlc (s : S.Over ⊤ T.obj₃) (s' : S.Over ⊤ T.obj₁)
+      (h' : s.left ⟶ (shiftFunctor C (1 : ℤ)).obj s'.left)
+      (hsq : s.hom ≫ T.mor₃ = h' ≫ (shiftFunctor C (1 : ℤ)).map s'.hom) :
+      uK.app s ≫ F.map h' =
+        lc ≫ (shiftFunctor D (1 : ℤ)).map (uX.app s') ≫
+          (F.commShiftIso (1 : ℤ)).inv.app s'.left := by
+    let sShift : S.Over ⊤ ((shiftFunctor C (1 : ℤ)).obj T.obj₁) :=
+      MorphismProperty.Over.mk ⊤ ((shiftFunctor C (1 : ℤ)).map s'.hom)
+        (S.shift s'.prop (1 : ℤ))
+    have hsShift := heV s' (S.shift s'.prop (1 : ℤ))
+    have hleg : uV.app sShift = eV.inv ≫
+        (shiftFunctor D (1 : ℤ)).map (uX.app s') ≫
+          (F.commShiftIso (1 : ℤ)).inv.app s'.left := by
+      rw [← hsShift]
+      simp only [Iso.inv_hom_id_assoc]
+      rfl
+    rw [(hlc₀ s sShift h' hsq).1, hleg]
+    simp only [lc, Category.assoc]
+  have hlc_eq : lc = c := by
+    have hstage := hlc sK sX h₃ hs₃
+    have hstage' := congrArg
+      (fun m ↦ m ≫ (F.commShiftIso (1 : ℤ)).hom.app sX.left ≫
+        (shiftFunctor D (1 : ℤ)).map α) hstage
+    have hc_stage : uK.app sK ≫ F.map h₃ ≫
+        (F.commShiftIso (1 : ℤ)).hom.app sX.left ≫
+          (shiftFunctor D (1 : ℤ)).map α = lc := by
+      simpa only [Category.assoc, Iso.inv_hom_id_app_assoc, ← Functor.map_comp,
+        hα, Functor.map_id, Category.comp_id] using hstage'
+    rw [← hc_stage]
+    have hthird : (F.map h₃ ≫ (F.commShiftIso (1 : ℤ)).hom.app sX.left) ≫
+        (shiftFunctor D (1 : ℤ)).map α = γ ≫ c := hγ₃
+    rw [← Category.assoc (F.map h₃), hthird, ← Category.assoc, hrK]
+    change 𝟙 K ≫ c = c
+    exact Category.id_comp c
+  simpa only [hlc_eq] using hlc s s' h' hsq
+
 /-- A compatible third derived map can be chosen together with distinguishedness.
 Source: Stacks Project, Derived Categories, Lemma 05SC, LF clause (dual argument). -/
 theorem leftDerived_value_triangle_extension_compat
@@ -191,67 +291,8 @@ theorem leftDerived_value_triangle_extension_compat
       (g' : s.left ⟶ s'.left) (hsq : s.hom ≫ T.mor₂ = g' ≫ s'.hom) :
       uY.app s ≫ F.map g' = b ≫ uK.app s' := by
     simpa only [hlb_eq] using (hlb s s' g' hsq).1
-  -- Use a genuine shifted value and its canonical comparison to identify c.
-  have hshift := isTriangulatedLeftDerivedDefinedAt_shift_iff F S hS T.obj₁ (1 : ℤ)
-  obtain ⟨V, hV⟩ := hshift.1.mp ⟨LX, hX⟩
-  have hV' := hV
-  obtain ⟨_, uV, sV, rV, hrV, hfacV⟩ := hV'
-  have huV : ∃ s₀ : S.Over ⊤ ((shiftFunctor C (1 : ℤ)).obj T.obj₁),
-      ∃ r : F.obj s₀.left ⟶ V, uV.app s₀ ≫ r = 𝟙 V ∧
-        ∀ s : S.Over ⊤ ((shiftFunctor C (1 : ℤ)).obj T.obj₁),
-          ∃ t : S.Over ⊤ ((shiftFunctor C (1 : ℤ)).obj T.obj₁),
-            ∃ a : t ⟶ s₀, ∃ b : t ⟶ s,
-              F.map b.left = F.map a.left ≫ r ≫ uV.app s :=
-    ⟨sV, rV, hrV, hfacV⟩
-  obtain ⟨hlimX⟩ := valueCone_isLimit _ LX uX huX'
-  obtain ⟨hlimV⟩ := valueCone_isLimit _ V uV huV
-  obtain ⟨eV, heV, _⟩ :=
-    hshift.2 ⟨LX, hX⟩ LX V hX hV uX uV ⟨hlimX⟩ ⟨hlimV⟩
-  obtain ⟨lc₀, hlc₀, _⟩ := leftDerived_value_morphism F S hS T.mor₃ K V
-    hvalK hV uK uV huK huV
-  let lc := lc₀ ≫ eV.inv
-  have hlc (s : S.Over ⊤ T.obj₃) (s' : S.Over ⊤ T.obj₁)
-      (h' : s.left ⟶ (shiftFunctor C (1 : ℤ)).obj s'.left)
-      (hsq : s.hom ≫ T.mor₃ = h' ≫ (shiftFunctor C (1 : ℤ)).map s'.hom) :
-      uK.app s ≫ F.map h' =
-        lc ≫ (shiftFunctor D (1 : ℤ)).map (uX.app s') ≫
-          (F.commShiftIso (1 : ℤ)).inv.app s'.left := by
-    let sShift : S.Over ⊤ ((shiftFunctor C (1 : ℤ)).obj T.obj₁) :=
-      MorphismProperty.Over.mk ⊤ ((shiftFunctor C (1 : ℤ)).map s'.hom)
-        (S.shift s'.prop (1 : ℤ))
-    have hsShift := heV s' (S.shift s'.prop (1 : ℤ))
-    have hleg : uV.app sShift = eV.inv ≫
-        (shiftFunctor D (1 : ℤ)).map (uX.app s') ≫
-          (F.commShiftIso (1 : ℤ)).inv.app s'.left := by
-      rw [← hsShift]
-      simp only [Iso.inv_hom_id_assoc]
-      rfl
-    rw [(hlc₀ s sShift h' hsq).1, hleg]
-    simp only [lc, Category.assoc]
-  have hlc_eq : lc = c := by
-    have hs₃ : sK.hom ≫ T.mor₃ = U.mor₃ ≫ (shiftFunctor C (1 : ℤ)).map s.hom :=
-      hz₃.symm
-    have hstage := hlc sK s U.mor₃ hs₃
-    have hstage' := congrArg
-      (fun m ↦ m ≫ (F.commShiftIso (1 : ℤ)).hom.app s.left ≫
-        (shiftFunctor D (1 : ℤ)).map α) hstage
-    have hc_stage : uK.app sK ≫ F.map U.mor₃ ≫
-        (F.commShiftIso (1 : ℤ)).hom.app s.left ≫
-          (shiftFunctor D (1 : ℤ)).map α = lc := by
-      simpa only [Category.assoc, Iso.inv_hom_id_app_assoc, ← Functor.map_comp,
-        hα, Functor.map_id, Category.comp_id] using hstage'
-    rw [← hc_stage]
-    have hthird : (F.map U.mor₃ ≫ (F.commShiftIso (1 : ℤ)).hom.app s.left) ≫
-        (shiftFunctor D (1 : ℤ)).map α = γ ≫ c := hγ₃
-    rw [← Category.assoc (F.map U.mor₃), hthird, ← Category.assoc, hrK]
-    change 𝟙 K ≫ c = c
-    exact Category.id_comp c
-  have hc (s : S.Over ⊤ T.obj₃) (s' : S.Over ⊤ T.obj₁)
-      (h' : s.left ⟶ (shiftFunctor C (1 : ℤ)).obj s'.left)
-      (hsq : s.hom ≫ T.mor₃ = h' ≫ (shiftFunctor C (1 : ℤ)).map s'.hom) :
-      uK.app s ≫ F.map h' = c ≫ (shiftFunctor D (1 : ℤ)).map (uX.app s') ≫
-        (F.commShiftIso (1 : ℤ)).inv.app s'.left := by
-    simpa only [hlc_eq] using hlc s s' h' hsq
+  have hc := leftDerived_value_triangle_third_compat F S hS T LX K hX hvalK uX huX' uK huK c
+    sK s U.mor₃ hz₃.symm α hα γ hrK hγ₃
   -- The two certified cones at Z are limits of exactly the same diagram.
   obtain ⟨hlimK⟩ := valueCone_isLimit G K uK huK
   obtain ⟨hlimZ⟩ := valueCone_isLimit G LZ uZ huZ

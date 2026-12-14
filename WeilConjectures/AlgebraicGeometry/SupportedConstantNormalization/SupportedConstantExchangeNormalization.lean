@@ -475,7 +475,7 @@ private lemma normalized_cokernel_iso
       simpa only [Iso.hom_inv_id_assoc] using hb.symm))
   have he : e.hom = d := by
     apply (cancel_epi (L.map p)).mp
-    exact (CokernelCofork.π_mapOfIsColimit c _ _).trans hd.symm
+    exact (CokernelCofork.π_mapOfIsColimit _ c _).trans hd.symm
   refine ⟨?_, ?_⟩
   · rw [← he]
     infer_instance
@@ -1020,7 +1020,7 @@ theorem sectionMap_existsUnique (P : WeilConjectures.PurityFiniteSetting.{u}) (p
       ← i.range_eq_compl_range_openComplement_ι, Set.subset_compl_iff_disjoint_left,
       Set.disjoint_left]
     rintro _ ⟨z, rfl⟩ ⟨x, hx⟩
-    apply x.2
+    apply x.property
     rw [Scheme.range_snd_of_isPullback hs]
     exact ⟨z, hx.symm⟩
   let gU := IsOpenImmersion.lift i.openComplement.ι (i'.openComplement.ι ≫ h) hu

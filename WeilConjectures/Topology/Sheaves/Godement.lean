@@ -38,13 +38,13 @@ theorem isSheaf_godement (S : X → Type u) [∀ x, AddCommGroup (S x)] :
     TopCat.Presheaf.IsSheaf (godement S) := by
   rw [isSheaf_iff_isSheafUniqueGluing]
   intro ι U sf hsf
-  have hmem (x : ↥(iSup U)) : ∃ i, x.1 ∈ U i := Opens.mem_iSup.1 x.2
-  let s : ∀ x : ↥(iSup U), S x.1 := fun x ↦ sf (hmem x).choose ⟨x.1, (hmem x).choose_spec⟩
+  have hmem (x : ↥(iSup U)) : ∃ i, x.val ∈ U i := Opens.mem_iSup.1 x.property
+  let s : ∀ x : ↥(iSup U), S x.val := fun x ↦ sf (hmem x).choose ⟨x.val, (hmem x).choose_spec⟩
   have hcompat (i j : ι) (x : X) (hi : x ∈ U i) (hj : x ∈ U j) :
       sf i ⟨x, hi⟩ = sf j ⟨x, hj⟩ :=
     congrFun (hsf i j) ⟨x, hi, hj⟩
   refine ⟨s, fun i ↦ funext fun x ↦ hcompat _ _ _ _ _, fun t ht ↦ funext fun x ↦ ?_⟩
-  have := congrFun (ht (hmem x).choose) ⟨x.1, (hmem x).choose_spec⟩
+  have := congrFun (ht (hmem x).choose) ⟨x.val, (hmem x).choose_spec⟩
   exact this
 
 /-- The presheaf of all sections of a family of abelian groups is flasque: a section over `V`
@@ -54,18 +54,18 @@ instance isFlasque_godement (S : X → Type u) [∀ x, AddCommGroup (S x)] :
   epi {U V} i := by
     classical
     refine (AddCommGrpCat.epi_iff_surjective _).2 fun t ↦ ?_
-    refine ⟨fun x ↦ if h : x.1 ∈ V.unop then t ⟨x.1, h⟩ else 0, funext fun x ↦ ?_⟩
-    change (if h : x.1 ∈ V.unop then t ⟨x.1, h⟩ else 0) = t x
-    rw [dite_eq_left x.2]
+    refine ⟨fun x ↦ if h : x.val ∈ V.unop then t ⟨x.val, h⟩ else 0, funext fun x ↦ ?_⟩
+    change (if h : x.val ∈ V.unop then t ⟨x.val, h⟩ else 0) = t x
+    rw [dite_eq_left x.property]
 
 /-- The morphism of Godement presheaves induced by a family of additive maps. -/
 @[simps]
 noncomputable def godementMap {S T : X → Type u} [∀ x, AddCommGroup (S x)]
     [∀ x, AddCommGroup (T x)] (f : ∀ x, S x →+ T x) : godement S ⟶ godement T where
   app _ := AddCommGrpCat.ofHom
-    { toFun := fun s x ↦ f x.1 (s x)
-      map_zero' := funext fun x ↦ (f x.1).map_zero
-      map_add' := fun _ _ ↦ funext fun x ↦ (f x.1).map_add _ _ }
+    { toFun := fun s x ↦ f x.val (s x)
+      map_zero' := funext fun x ↦ (f x.val).map_zero
+      map_add' := fun _ _ ↦ funext fun x ↦ (f x.val).map_add _ _ }
   naturality _ _ _ := rfl
 
 end TopCat.Presheaf
@@ -85,12 +85,12 @@ noncomputable def godementPresheafFunctor :
   map φ := godementMap fun x ↦ ((stalkFunctor AddCommGrpCat.{u} x).map φ.hom).hom
   map_id F := by
     refine NatTrans.ext (funext fun W ↦ AddCommGrpCat.ext fun s ↦ funext fun x ↦ ?_)
-    change (stalkFunctor AddCommGrpCat.{u} x.1).map (𝟙 F.obj) (s x) = s x
+    change (stalkFunctor AddCommGrpCat.{u} x.val).map (𝟙 F.obj) (s x) = s x
     rw [CategoryTheory.Functor.map_id]
     rfl
   map_comp φ ψ := by
     refine NatTrans.ext (funext fun W ↦ AddCommGrpCat.ext fun s ↦ funext fun x ↦ ?_)
-    change (stalkFunctor AddCommGrpCat.{u} x.1).map (φ.hom ≫ ψ.hom) (s x) = _
+    change (stalkFunctor AddCommGrpCat.{u} x.val).map (φ.hom ≫ ψ.hom) (s x) = _
     rw [CategoryTheory.Functor.map_comp]
     rfl
 
@@ -111,9 +111,9 @@ noncomputable def toGodementFunctor : 𝟭 (TopCat.Sheaf AddCommGrpCat.{u} X) �
   naturality F G φ := by
     refine (sheafToPresheaf _ _).map_injective
       (NatTrans.ext (funext fun W ↦ AddCommGrpCat.ext fun s ↦ funext fun x ↦ ?_))
-    change TopCat.Presheaf.germ G.obj W.unop x.1 x.2 (φ.hom.app W s) =
-      (stalkFunctor AddCommGrpCat.{u} x.1).map φ.hom
-        (TopCat.Presheaf.germ F.obj W.unop x.1 x.2 s)
+    change TopCat.Presheaf.germ G.obj W.unop x.val x.property (φ.hom.app W s) =
+      (stalkFunctor AddCommGrpCat.{u} x.val).map φ.hom
+        (TopCat.Presheaf.germ F.obj W.unop x.val x.property s)
     rw [stalkFunctor_map_germ_apply]
 
 instance (F : TopCat.Sheaf AddCommGrpCat.{u} X) : Mono (toGodementFunctor.app F) := by

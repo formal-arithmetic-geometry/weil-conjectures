@@ -57,7 +57,7 @@ lemma Set.Finite.of_isClosed_ne_univ_of_topologicalKrullDim_eq_one [NoetherianSp
       have : t ≤ S.sup id := Finset.le_sup (f := id) ht
       rw [← hSZ] at this
       exact this
-    let T : IrreducibleCloseds X := ⟨t, hS ⟨t, ht⟩, t.2⟩
+    let T : IrreducibleCloseds X := ⟨t, hS ⟨t, ht⟩, t.isClosed'⟩
     let U : IrreducibleCloseds X := ⟨univ, IrreducibleSpace.isIrreducible_univ X, isClosed_univ⟩
     have hTU : T < U := by
       refine lt_of_le_of_ne (fun _ _ ↦ trivial) fun h ↦ hne ?_
@@ -68,7 +68,7 @@ lemma Set.Finite.of_isClosed_ne_univ_of_topologicalKrullDim_eq_one [NoetherianSp
       let P : IrreducibleCloseds X := ⟨closure {x}, isIrreducible_singleton.closure,
         isClosed_closure⟩
       have hPT : P < T := lt_of_le_of_ne
-        ((t.2.closure_subset_iff).mpr (singleton_subset_iff.mpr hx))
+        ((t.isClosed'.closure_subset_iff).mpr (singleton_subset_iff.mpr hx))
         fun h ↦ hne' (congrArg (fun s : IrreducibleCloseds X ↦ (s : Set X)) h)
       exact not_lt_lt_of_topologicalKrullDim_eq_one hdim hPT hTU
     intro x hx y hy
@@ -134,7 +134,7 @@ lemma irrelevant_le_of_grade_one_subset {I : Ideal S} (h : (𝒜 1 : Set S) ⊆ 
     exact zero_mem _
   · have hmem : (DirectSum.decompose 𝒜 a (j + 1) : S) ∈ 𝒜 1 ^ j * 𝒜 1 := by
       rw [← pow_succ, ← grade_eq_pow]
-      exact (DirectSum.decompose 𝒜 a (j + 1)).2
+      exact (DirectSum.decompose 𝒜 a (j + 1)).property
     exact (Submodule.mul_le (P := I.restrictScalars k)).mpr
       (fun x _ y hy ↦ I.mul_mem_left x (h hy)) hmem
 

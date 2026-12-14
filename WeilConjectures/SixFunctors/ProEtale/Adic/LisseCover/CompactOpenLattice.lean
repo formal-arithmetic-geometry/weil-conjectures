@@ -60,10 +60,10 @@ lemma mulVecHom_one (v : Fin n → E) : mulVecHom (1 : Matrix (Fin n) (Fin n) E)
 
 /-- The image of a lattice under an invertible matrix. -/
 noncomputable def map (g : GL (Fin n) E) (L : CompactOpenLattice E n) : CompactOpenLattice E n :=
-  ⟨L.1.map (mulVecHom (g : Matrix (Fin n) (Fin n) E)),
-    L.2.1.image (continuous_mulVecHom _), by
-      have : ((L.1.map (mulVecHom (g : Matrix (Fin n) (Fin n) E))) : Set (Fin n → E)) =
-          mulVecHom ((g⁻¹ : GL (Fin n) E) : Matrix (Fin n) (Fin n) E) ⁻¹' L.1 := by
+  ⟨L.val.map (mulVecHom (g : Matrix (Fin n) (Fin n) E)),
+    L.property.1.image (continuous_mulVecHom _), by
+      have : ((L.val.map (mulVecHom (g : Matrix (Fin n) (Fin n) E))) : Set (Fin n → E)) =
+          mulVecHom ((g⁻¹ : GL (Fin n) E) : Matrix (Fin n) (Fin n) E) ⁻¹' L.val := by
         ext v
         simp only [AddSubgroup.coe_map, Set.mem_image, SetLike.mem_coe, Set.mem_preimage]
         constructor
@@ -73,26 +73,26 @@ noncomputable def map (g : GL (Fin n) E) (L : CompactOpenLattice E n) : CompactO
           refine ⟨_, hv, ?_⟩
           rw [← mulVecHom_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, mulVecHom_one]
       rw [this]
-      exact L.2.2.preimage (continuous_mulVecHom _)⟩
+      exact L.property.2.preimage (continuous_mulVecHom _)⟩
 
 lemma coe_map (g : GL (Fin n) E) (L : CompactOpenLattice E n) :
-    (map g L).1 = L.1.map (mulVecHom (g : Matrix (Fin n) (Fin n) E)) :=
+    (map g L).val = L.val.map (mulVecHom (g : Matrix (Fin n) (Fin n) E)) :=
   rfl
 
 @[ext]
-lemma ext {L L' : CompactOpenLattice E n} (h : L.1 = L'.1) : L = L' :=
+lemma ext {L L' : CompactOpenLattice E n} (h : L.val = L'.val) : L = L' :=
   Subtype.ext h
 
 noncomputable instance instMulAction : MulAction (GL (Fin n) E) (CompactOpenLattice E n) where
   smul := map
   one_smul L := by
     ext v
-    change v ∈ L.1.map _ ↔ v ∈ L.1
+    change v ∈ L.val.map _ ↔ v ∈ L.val
     simp only [AddSubgroup.mem_map, Units.val_one]
     exact ⟨fun ⟨w, hw, h⟩ ↦ by rwa [← h, mulVecHom_one], fun h ↦ ⟨v, h, mulVecHom_one v⟩⟩
   mul_smul g h L := by
     ext v
-    change v ∈ L.1.map _ ↔ v ∈ (L.1.map _).map _
+    change v ∈ L.val.map _ ↔ v ∈ (L.val.map _).map _
     rw [AddSubgroup.map_map]
     have : mulVecHom ((g * h : GL (Fin n) E) : Matrix (Fin n) (Fin n) E) =
         (mulVecHom (g : Matrix (Fin n) (Fin n) E)).comp
@@ -106,10 +106,10 @@ lemma smul_def (g : GL (Fin n) E) (L : CompactOpenLattice E n) : g • L = map g
 
 /-- Every lattice contains a box `{v | ∀ i, ‖v i‖ ≤ r}` and is contained in a box. -/
 lemma exists_box (L : CompactOpenLattice E n) :
-    ∃ r > 0, ∃ R ≥ 0, (∀ v : Fin n → E, (∀ i, ‖v i‖ ≤ r) → v ∈ L.1) ∧
-      ∀ v ∈ L.1, ∀ i, ‖v i‖ ≤ R := by
-  obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.1 L.2.2 0 L.1.zero_mem
-  obtain ⟨R, hR⟩ := L.2.1.isBounded.exists_norm_le
+    ∃ r > 0, ∃ R ≥ 0, (∀ v : Fin n → E, (∀ i, ‖v i‖ ≤ r) → v ∈ L.val) ∧
+      ∀ v ∈ L.val, ∀ i, ‖v i‖ ≤ R := by
+  obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.1 L.property.2 0 L.val.zero_mem
+  obtain ⟨R, hR⟩ := L.property.1.isBounded.exists_norm_le
   refine ⟨r / 2, half_pos hr, max R 0, le_max_right _ _, fun v hv ↦ hball ?_, fun v hv i ↦ ?_⟩
   · rw [Metric.mem_ball, dist_zero_right]
     refine lt_of_le_of_lt ((pi_norm_le_iff_of_nonneg (half_pos hr).le).2 hv) (half_lt_self hr)
@@ -138,25 +138,26 @@ lemma exists_smul_eq_of_mem_congruenceSubgroup (L : CompactOpenLattice E n) :
     exact (mul_le_mul_of_nonneg_left (le_max_left R 1) (congruenceRadius_nonneg k)).trans h1
   -- an element of the congruence subgroup maps `L` into `L`
   have hle (B : GL (Fin n) E) (hB : EntryBound ((B : Matrix (Fin n) (Fin n) E) - 1)
-      (congruenceRadius l k)) : ∀ v ∈ L.1, mulVecHom (B : Matrix (Fin n) (Fin n) E) v ∈ L.1 := by
+      (congruenceRadius l k)) : ∀ v ∈ L.val, mulVecHom (B : Matrix (Fin n) (Fin n) E) v ∈ L.val :=
+          by
     intro v hv
     have e : mulVecHom (B : Matrix (Fin n) (Fin n) E) v =
         v + mulVecHom ((B : Matrix (Fin n) (Fin n) E) - 1) v := by
-      change B.1 *ᵥ v = v + (B.1 - 1) *ᵥ v
+      change B.val *ᵥ v = v + (B.val - 1) *ᵥ v
       rw [Matrix.sub_mulVec, Matrix.one_mulVec, add_sub_cancel]
     rw [e]
-    refine L.1.add_mem hv (hbox _ fun i ↦ ?_)
+    refine L.val.add_mem hv (hbox _ fun i ↦ ?_)
     exact (norm_mulVecHom_apply_le (congruenceRadius_nonneg k) hB (hbound v hv) hR i).trans hk'
   refine ⟨k, fun A hA ↦ ?_⟩
-  have h₁ : (A • L).1 ≤ L.1 := by
+  have h₁ : (A • L).val ≤ L.val := by
     rintro _ ⟨v, hv, rfl⟩
     exact hle A hA.1 v hv
-  have h₂ : (A⁻¹ • L).1 ≤ L.1 := by
+  have h₂ : (A⁻¹ • L).val ≤ L.val := by
     rintro _ ⟨v, hv, rfl⟩
     exact hle A⁻¹ hA.2 v hv
-  have h₃ : L.1 ≤ (A • L).1 := by
+  have h₃ : L.val ≤ (A • L).val := by
     intro v hv
-    have : v ∈ (A • (A⁻¹ • L)).1 := by rw [smul_inv_smul]; exact hv
+    have : v ∈ (A • (A⁻¹ • L)).val := by rw [smul_inv_smul]; exact hv
     obtain ⟨w, hw, rfl⟩ := this
     exact ⟨w, h₂ hw, rfl⟩
   exact ext (le_antisymm h₁ h₃)
@@ -180,36 +181,36 @@ lemma isLocallyConstant_smul {Z : Type*} [TopologicalSpace Z] (γ : Z → GL (Fi
   rfl
 
 lemma isCompact_finsetSup (T : Finset (CompactOpenLattice E n)) :
-    IsCompact ((T.sup (·.1) : AddSubgroup (Fin n → E)) : Set (Fin n → E)) := by
+    IsCompact ((T.sup (·.val) : AddSubgroup (Fin n → E)) : Set (Fin n → E)) := by
   classical
   induction T using Finset.induction_on with
   | empty => simp
   | insert L T _ ih =>
     rw [Finset.sup_insert, AddSubgroup.normal_add]
-    exact L.2.1.add ih
+    exact L.property.1.add ih
 
 /-- The sum of a nonempty finite set of lattices. -/
 noncomputable def sum (T : Finset (CompactOpenLattice E n)) (hT : T.Nonempty) :
     CompactOpenLattice E n :=
-  ⟨T.sup (·.1), isCompact_finsetSup T, by
+  ⟨T.sup (·.val), isCompact_finsetSup T, by
       obtain ⟨L, hL⟩ := hT
-      exact AddSubgroup.isOpen_mono (Finset.le_sup (f := (·.1)) hL) L.2.2⟩
+      exact AddSubgroup.isOpen_mono (Finset.le_sup (f := (·.val)) hL) L.property.2⟩
 
 lemma le_sum {T : Finset (CompactOpenLattice E n)} (hT : T.Nonempty) {L : CompactOpenLattice E n}
-    (hL : L ∈ T) : L.1 ≤ (sum T hT).1 :=
-  Finset.le_sup (f := (·.1)) hL
+    (hL : L ∈ T) : L.val ≤ (sum T hT).val :=
+  Finset.le_sup (f := (·.val)) hL
 
 open scoped Classical in
 /-- The sum of lattices is compatible with the action. -/
 lemma smul_sum (g : GL (Fin n) E) (T : Finset (CompactOpenLattice E n)) (hT : T.Nonempty) :
     g • sum T hT = sum (T.image (g • ·)) (hT.image _) := by
   ext v
-  change v ∈ (T.sup (·.1)).map _ ↔ v ∈ (T.image (g • ·)).sup (·.1)
+  change v ∈ (T.sup (·.val)).map _ ↔ v ∈ (T.image (g • ·)).sup (·.val)
   rw [Finset.sup_image]
-  have := Finset.apply_sup_eq_sup_comp (s := T) (f := (·.1))
+  have := Finset.apply_sup_eq_sup_comp (s := T) (f := (·.val))
     (AddSubgroup.map (mulVecHom (g : Matrix (Fin n) (Fin n) E)))
     (fun _ _ ↦ AddSubgroup.map_sup _ _ _) (AddSubgroup.map_bot _)
-  rw [show (T.sup (·.1)).map _ = _ from this]
+  rw [show (T.sup (·.val)).map _ = _ from this]
   rfl
 
 section Standard

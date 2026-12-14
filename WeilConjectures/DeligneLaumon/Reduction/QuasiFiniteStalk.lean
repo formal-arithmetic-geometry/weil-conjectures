@@ -86,10 +86,10 @@ theorem WeilSheaf.trace_compactlySupportedCohomology_zero_of_locallyQuasiFinite
     (G : WeilSheaf k₀ l T) {m : ℕ} (hm : m ≠ 0) :
     LinearMap.trace (PadicAlgCl l) (G.compactlySupportedCohomology 0).carrier
         ((G.compactlySupportedCohomology 0).frobeniusEnd ^ m) =
-      ∑ᶠ x : T.finitePoints, if (T ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 ∣ m then
-        ((T ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 : PadicAlgCl l) *
+      ∑ᶠ x : T.finitePoints, if (T ↘ Spec (CommRingCat.of k₀)).degreeOver x.val ∣ m then
+        ((T ↘ Spec (CommRingCat.of k₀)).degreeOver x.val : PadicAlgCl l) *
           LinearMap.trace (PadicAlgCl l) (G.stalk x).carrier ((G.stalk x).frobeniusEnd ^
-            (m / (T ↘ Spec (CommRingCat.of k₀)).degreeOver x.1))
+            (m / (T ↘ Spec (CommRingCat.of k₀)).degreeOver x.val))
       else 0 := by
   rw [← WeilSheaf.sum_trace_compactlySupportedCohomology G hm, finsum_eq_single _ 0]
   · simp
@@ -106,9 +106,9 @@ theorem WeilSheaf.charpolyRev_compactlySupportedCohomology_zero_of_locallyQuasiF
     (G : WeilSheaf k₀ l T) [Fintype T.finitePoints] :
     (G.compactlySupportedCohomology 0).frobeniusEnd.charpolyRev =
       ∏ t : T.finitePoints, Polynomial.expand _
-        ((T ↘ Spec (CommRingCat.of k₀)).degreeOver t.1) (G.stalk t).frobeniusEnd.charpolyRev := by
+        ((T ↘ Spec (CommRingCat.of k₀)).degreeOver t.val) (G.stalk t).frobeniusEnd.charpolyRev := by
   refine LinearMap.charpolyRev_eq_prod_expand_of_trace_pow_eq _ _ _ _
-    (fun t ↦ Scheme.Hom.degreeOver_ne_zero _ t.2) fun m hm ↦ ?_
+    (fun t ↦ Scheme.Hom.degreeOver_ne_zero _ t.property) fun m hm ↦ ?_
   rw [G.trace_compactlySupportedCohomology_zero_of_locallyQuasiFinite hm,
     finsum_eq_sum_of_fintype]
 
@@ -117,7 +117,7 @@ theorem WeilSheaf.charpolyRev_compactlySupportedCohomology_zero_of_locallyQuasiF
 theorem WeilSheaf.charpolyRev_compactlySupportedCohomology_zero_of_subsingleton [Subsingleton T]
     (G : WeilSheaf k₀ l T) (t : T.finitePoints) :
     (G.compactlySupportedCohomology 0).frobeniusEnd.charpolyRev =
-      Polynomial.expand _ ((T ↘ Spec (CommRingCat.of k₀)).degreeOver t.1)
+      Polynomial.expand _ ((T ↘ Spec (CommRingCat.of k₀)).degreeOver t.val)
         (G.stalk t).frobeniusEnd.charpolyRev := by
   let : Fintype T.finitePoints := Fintype.ofFinite _
   rw [G.charpolyRev_compactlySupportedCohomology_zero_of_locallyQuasiFinite,
@@ -174,7 +174,8 @@ theorem WeilComplex.nonempty_iso_toComplex_homologySheaf_zero (K : WeilComplex k
   let eY : (_root_.DerivedCategory.homologyFunctor _ 0).obj K.obj ≅ Y :=
     (_root_.DerivedCategory.homologyFunctor _ 0).mapIso e ≪≫
       (_root_.DerivedCategory.singleFunctorCompHomologyFunctorIso _ 0).app Y
-  let G' : WeilSheaf k₀ l X := ⟨Y, (WeilSheaf.objectProperty k₀ l X).prop_of_iso eY (K.2.2 0)⟩
+  let G' : WeilSheaf k₀ l X := ⟨Y, (WeilSheaf.objectProperty k₀ l X).prop_of_iso eY (K.property.2
+      0)⟩
   let e' : K ≅ WeilSheaf.toComplex.obj G' := ObjectProperty.isoMk _ e
   exact ⟨e' ≪≫ WeilSheaf.toComplex.mapIso
     ((WeilSheaf.toComplexCompHomologySheafIso.app G').symm ≪≫
@@ -298,21 +299,22 @@ above `y`, and `det (1 - T F_y ∣ (f₀!F)_ȳ) = ∏_{x ↦ y} det (1 - T^{e_x}
 `e_x = deg x / deg y = [κ(x) : κ(y)]` (see `Scheme.Hom.degreeOver_dvd_of_isOver`). -/
 theorem WeilSheaf.exists_charpolyRev_stalk_higherLowerShriek_zero (F : WeilSheaf k₀ l X)
     (y : Y.finitePoints) :
-    ∃ s : Finset X.finitePoints, (∀ x : X.finitePoints, x ∈ s ↔ f.base x.1 = y.1) ∧
+    ∃ s : Finset X.finitePoints, (∀ x : X.finitePoints, x ∈ s ↔ f.base x.val = y.val) ∧
       (((WeilSheaf.higherLowerShriek k₀ l f 0).obj F).stalk y).frobeniusEnd.charpolyRev =
-        ∏ x ∈ s, Polynomial.expand _ ((X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 /
-          (Y ↘ Spec (CommRingCat.of k₀)).degreeOver y.1) (F.stalk x).frobeniusEnd.charpolyRev := by
+        ∏ x ∈ s, Polynomial.expand _ ((X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val /
+          (Y ↘ Spec (CommRingCat.of k₀)).degreeOver y.val) (F.stalk x).frobeniusEnd.charpolyRev :=
+              by
   classical
   -- the closed point `y`, as the spectrum of its residue field, a finite extension of `k₀`
-  let Z : Scheme.{u} := Spec (Y.residueField y.1)
-  let i : Z ⟶ Y := Y.fromSpecResidueField y.1
+  let Z : Scheme.{u} := Spec (Y.residueField y.val)
+  let i : Z ⟶ Y := Y.fromSpecResidueField y.val
   let : Z.Over (Spec (CommRingCat.of k₀)) := ⟨i ≫ Y ↘ Spec (CommRingCat.of k₀)⟩
   have : i.IsOver (Spec (CommRingCat.of k₀)) := ⟨rfl⟩
-  have : Finite (Y.residueField y.1) := y.2
+  have : Finite (Y.residueField y.val) := y.property
   have : IsFinite (Z ↘ Spec (CommRingCat.of k₀)) := by
     change IsFinite (i ≫ Y ↘ Spec (CommRingCat.of k₀))
     rw [← Scheme.Hom.specMap_residueFieldAlgebraMap, IsFinite.SpecMap_iff]
-    let := ((Y ↘ Spec (CommRingCat.of k₀)).residueFieldAlgebraMap y.1).toAlgebra
+    let := ((Y ↘ Spec (CommRingCat.of k₀)).residueFieldAlgebraMap y.val).toAlgebra
     exact Module.Finite.of_finite
   -- the fibre `X_y = X ×_Y Spec κ(y)`
   obtain ⟨Xy, g, f', hH⟩ : ∃ (Xy : Scheme.{u}) (g : Xy ⟶ X) (f' : Xy ⟶ Z), IsPullback g f' f i :=
@@ -337,13 +339,13 @@ theorem WeilSheaf.exists_charpolyRev_stalk_higherLowerShriek_zero (F : WeilSheaf
   obtain ⟨E⟩ := WeilSheaf.nonempty_equiv_compactlySupportedCohomology_upperStar_higherLowerShriek
     hH F
   -- the degree `d` of `y` and the unique point `z₀` of `Z`
-  set d := (Y ↘ Spec (CommRingCat.of k₀)).degreeOver y.1 with hd_def
-  have hd : d ≠ 0 := Scheme.Hom.degreeOver_ne_zero _ y.2
-  let z₀ : Z := IsLocalRing.closedPoint (Y.residueField y.1)
-  have hiz : ∀ z : Z, i.base z = y.1 := fun z ↦ Scheme.fromSpecResidueField_apply _ _
+  set d := (Y ↘ Spec (CommRingCat.of k₀)).degreeOver y.val with hd_def
+  have hd : d ≠ 0 := Scheme.Hom.degreeOver_ne_zero _ y.property
+  let z₀ : Z := IsLocalRing.closedPoint (Y.residueField y.val)
+  have hiz : ∀ z : Z, i.base z = y.val := fun z ↦ Scheme.fromSpecResidueField_apply _ _
   have : ∀ z : Z, IsIso (i.residueFieldMap z) := fun z ↦ Scheme.Hom.isIso_residueFieldMap i z
   have hz₀ : z₀ ∈ Z.finitePoints :=
-    (Scheme.Hom.mem_finitePoints_iff_of_isIso i z₀).1 ((hiz z₀).symm ▸ y.2)
+    (Scheme.Hom.mem_finitePoints_iff_of_isIso i z₀).1 ((hiz z₀).symm ▸ y.property)
   have hdegZ : ∀ z : Z, (Z ↘ Spec (CommRingCat.of k₀)).degreeOver z = d := fun z ↦ by
     change (i ≫ Y ↘ Spec (CommRingCat.of k₀)).degreeOver z = d
     rw [Scheme.Hom.degreeOver_comp_of_isIso, hiz]
@@ -366,25 +368,25 @@ theorem WeilSheaf.exists_charpolyRev_stalk_higherLowerShriek_zero (F : WeilSheaf
     Scheme.Hom.finite_of_locallyQuasiFinite_toSpecField (Xy ↘ Spec (CommRingCat.of k₀))
   let : Fintype Xy.finitePoints := Fintype.ofFinite _
   let φ : Xy.finitePoints → X.finitePoints :=
-    fun x ↦ ⟨g.base x.1, Scheme.Hom.map_mem_finitePoints g x.2⟩
+    fun x ↦ ⟨g.base x.val, Scheme.Hom.map_mem_finitePoints g x.property⟩
   have hφ : Function.Injective φ := fun a b hab ↦
     Subtype.ext (g.isEmbedding.injective (congrArg Subtype.val hab))
-  have hfφ : ∀ x : Xy.finitePoints, f.base (φ x).1 = y.1 := fun x ↦
-    (congrArg (fun h : Xy ⟶ Y ↦ h.base x.1) hH.w).trans (hiz _)
-  have hdvd : ∀ x : Xy.finitePoints, d ∣ (X ↘ Spec (CommRingCat.of k₀)).degreeOver (φ x).1 :=
+  have hfφ : ∀ x : Xy.finitePoints, f.base (φ x).val = y.val := fun x ↦
+    (congrArg (fun h : Xy ⟶ Y ↦ h.base x.val) hH.w).trans (hiz _)
+  have hdvd : ∀ x : Xy.finitePoints, d ∣ (X ↘ Spec (CommRingCat.of k₀)).degreeOver (φ x).val :=
     fun x ↦ by
-      have := Scheme.Hom.degreeOver_dvd_of_isOver (k₀ := k₀) f (φ x).2
+      have := Scheme.Hom.degreeOver_dvd_of_isOver (k₀ := k₀) f (φ x).property
       rwa [hfφ] at this
   have hXy : (((WeilSheaf.upperStar g).obj F).compactlySupportedCohomology
       0).frobeniusEnd.charpolyRev =
       Polynomial.expand _ d (∏ x : Xy.finitePoints, Polynomial.expand _
-        ((X ↘ Spec (CommRingCat.of k₀)).degreeOver (φ x).1 / d)
+        ((X ↘ Spec (CommRingCat.of k₀)).degreeOver (φ x).val / d)
           (F.stalk (φ x)).frobeniusEnd.charpolyRev) := by
     rw [WeilSheaf.charpolyRev_compactlySupportedCohomology_zero_of_locallyQuasiFinite, map_prod]
     refine Finset.prod_congr rfl fun x _ ↦ ?_
     rw [← Polynomial.expand_mul, Nat.mul_div_cancel' (hdvd x), hdegX, LinearMap.charpolyRev_def,
       LinearMap.charpolyRev_def, WeilSheaf.charpoly_frobeniusEnd_stalk_upperStar, hdegX,
-      Nat.div_self (Nat.pos_of_ne_zero (Scheme.Hom.degreeOver_ne_zero _ (φ x).2)), pow_one]
+      Nat.div_self (Nat.pos_of_ne_zero (Scheme.Hom.degreeOver_ne_zero _ (φ x).property)), pow_one]
   have hEq := E.localPolynomial_eq
   simp only [FrobeniusModule.localPolynomial] at hEq
   rw [hZ, hXy] at hEq
@@ -393,12 +395,12 @@ theorem WeilSheaf.exists_charpolyRev_stalk_higherLowerShriek_zero (F : WeilSheaf
     rintro ⟨x, rfl⟩
     exact hfφ x
   · -- every closed point above `y` lies in the fibre
-    obtain ⟨p, hp, -⟩ := Scheme.Pullback.exists_preimage_pullback (f := f) (g := i) x.1 z₀
+    obtain ⟨p, hp, -⟩ := Scheme.Pullback.exists_preimage_pullback (f := f) (g := i) x.val z₀
       (hx.trans (hiz z₀).symm)
-    have hgp : g.base (hH.isoPullback.inv.base p) = x.1 :=
+    have hgp : g.base (hH.isoPullback.inv.base p) = x.val :=
       (congrArg (fun h ↦ h.base p) hH.isoPullback_inv_fst).trans hp
     have hmem : hH.isoPullback.inv.base p ∈ Xy.finitePoints :=
-      (Scheme.Hom.mem_finitePoints_iff_of_isIso g _).1 (hgp ▸ x.2)
+      (Scheme.Hom.mem_finitePoints_iff_of_isIso g _).1 (hgp ▸ x.property)
     exact Finset.mem_image.2 ⟨⟨_, hmem⟩, Finset.mem_univ _, Subtype.ext hgp⟩
   · rw [Finset.prod_image fun a _ b _ hab ↦ hφ hab]
     exact Polynomial.expand_injective (Nat.pos_of_ne_zero hd) hEq

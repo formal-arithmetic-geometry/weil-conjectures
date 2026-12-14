@@ -71,7 +71,7 @@ theorem regularity_rk_goes_up {R : Type u} {S : Type v} [CommRing R] [CommRing S
     let x : PrimeSpectrum.comap (algebraMap R S) ⁻¹' {⟨p, hp⟩} :=
       ⟨⟨q, hq⟩, rfl⟩
     refine ⟨PrimeSpectrum.preimageEquivFiber R S ⟨p, hp⟩ x, ?_⟩
-    exact congrArg (fun x ↦ x.1.asIdeal)
+    exact congrArg (fun x ↦ x.val.asIdeal)
       ((PrimeSpectrum.preimageEquivFiber R S ⟨p, hp⟩).left_inv x)
   let f := Localization.localRingHom p q (algebraMap R S) rfl
   let J := (IsLocalRing.maximalIdeal (Localization.AtPrime p)).map f

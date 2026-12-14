@@ -39,7 +39,7 @@ namespace AlgebraicGeometry.ProEtale
 noncomputable def condensedQbarFunctionEval
     {ℓ : ℕ} [Fact ℓ.Prime] {T : Type u} [TopologicalSpace T] (t : T) :
     PadicAlgCl.finiteIntermediateFieldValued ℓ T →+* PadicAlgCl ℓ where
-  toFun a := a.1 t
+  toFun a := a.val t
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
@@ -101,9 +101,9 @@ private lemma freePullbackIso_matrix {m n : ℕ}
     F.obj M ≅ cokernel ((freePullbackIso A B F e m).inv ≫ F.map ψ ≫
       (freePullbackIso A B F e n).hom) :=
   F.mapIso hψ ≪≫ PreservesCokernel.iso F ψ ≪≫
-    (cokernelEpiComp (freePullbackIso A B F e m).inv
-      (F.map ψ ≫ (freePullbackIso A B F e n).hom) ≪≫
-        cokernelCompIsIso (F.map ψ) (freePullbackIso A B F e n).hom).symm
+    (cokernelEpiComp (F.map ψ ≫ (freePullbackIso A B F e n).hom)
+      (freePullbackIso A B F e m).inv ≪≫
+        cokernelCompIsIso (freePullbackIso A B F e n).hom (F.map ψ)).symm
 
 @[irreducible] private noncomputable def freePullbackMatrixPresentation
     [HasFiniteColimits C] [HasFiniteColimits D] [PreservesFiniteColimits F]
@@ -200,7 +200,7 @@ private lemma finrank_cokernel_of_matrix
     Module.finrank E (cokernel f : ModuleCat.{u + 1} E) = n - M.rank := by
   have : Module.Finite E B := Module.Finite.of_injective b.toLinearMap b.injective
   have hr : M.rank = Module.finrank E (LinearMap.range f.hom) := by
-    change Module.finrank E (LinearMap.range M.mulVecLin) = _
+    rw [← Matrix.finrank_range_mulVecLin]
     rw [← hf, LinearMap.range_comp, LinearMap.range_comp,
       LinearMap.range_eq_top.2 a.symm.surjective, Submodule.map_top]
     exact b.finrank_map_eq _
@@ -337,7 +337,7 @@ theorem exists_condensedQbar_compatible_function_presentations
       apply finiteFreeEvaluationCoords_matrix
       intro k j
       change a (H.map (biproduct.ι _ j ≫ ψB ≫ biproduct.π _ k) (a.symm 1)) =
-        (B i k j).1 x
+        (B i k j).val x
       dsimp only [ψB]
       rw [biproduct.ι_matrix_assoc, biproduct.lift_π]
       exact q.fiber_scalar (U i) x (B i k j)

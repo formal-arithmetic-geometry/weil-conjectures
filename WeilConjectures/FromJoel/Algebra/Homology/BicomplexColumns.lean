@@ -228,10 +228,10 @@ include hι hX in
 lemma preservesColimitOfIsZero : PreservesColimit (Discrete.functor X) F := by
   have : HasCoproduct ((F.obj ∘ X) ∘ ι) := by
     let h := isColimitOfPreserves F (coproductIsCoproduct (X ∘ ι))
-    exact ⟨_, (isColimitMapCoconeCofanMkEquiv _ _ _).1 h⟩
+    exact ⟨_, (isColimitMapCoconeCofanMkEquiv _ _ _).toFun h⟩
   have : HasCoproduct fun b ↦ F.obj ((X ∘ ι) b) := by assumption
   apply preservesColimit_of_preserves_colimit_cocone (isColimitCofanOfIsZero X ι hι hX)
-  refine (isColimitMapCoconeCofanMkEquiv _ _ _).2
+  refine (isColimitMapCoconeCofanMkEquiv _ _ _).invFun
     (IsColimit.ofIsoColimit (isColimitCofanOfIsZero (F.obj ∘ X) ι hι
       (fun i hi => F.map_isZero (hX i hi)))
       (Cofan.ext (asIso (sigmaComparison F (X ∘ ι))) ?_))
@@ -442,7 +442,7 @@ instance : HasCoproduct (K.toGradedObject.mapObjFun (π c₁ c₂ c) n ∘ κ.φ
 
 /-- isZero' -/
 lemma isZero' (i : π c₁ c₂ c ⁻¹' {n}) (hi : i ∉ Set.range κ.φ) :
-    IsZero ((K.X i.1.1).X i.1.2) := by
+    IsZero ((K.X i.val.1).X i.val.2) := by
   obtain ⟨⟨i₁, i₂⟩, hi₁₂⟩ := i
   by_contra h
   apply hi

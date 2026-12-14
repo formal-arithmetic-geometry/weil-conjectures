@@ -432,8 +432,8 @@ lemma Scheme.Modules.derivation_ext_of_isAffine {X : Scheme.{u}} [IsAffine X]
     D₁ = D₂ := by
   ext W s
   refine TopCat.Sheaf.eq_of_locally_eq' ⟨N.presheaf, N.isSheaf⟩
-    (fun i : {r : Γ(X, ⊤) // X.basicOpen r ≤ W.unop} ↦ X.basicOpen i.1) W.unop
-    (fun i ↦ homOfLE i.2) ?_ _ _ fun i ↦ ?_
+    (fun i : {r : Γ(X, ⊤) // X.basicOpen r ≤ W.unop} ↦ X.basicOpen i.val) W.unop
+    (fun i ↦ homOfLE i.property) ?_ _ _ fun i ↦ ?_
   · intro x hx
     obtain ⟨_, ⟨r, rfl⟩, hxr, hrW⟩ := (Opens.isBasis_iff_nbhd.mp (isBasis_basicOpen X)) hx
     exact Opens.mem_iSup.2 ⟨⟨r, hrW⟩, hxr⟩
@@ -485,12 +485,13 @@ lemma derivationStalk_localRingHom (x : PrimeSpectrum S)
   simp [D.d_map]
 
 lemma isLocallyFraction_derivationStalk (W : (Spec S).Opens) (s : Γ(Spec S, W)) :
-    (StructureSheaf.isLocallyFraction S M).pred (fun x : W ↦ derivationStalk D x.1 (s.1 x)) := by
+    (StructureSheaf.isLocallyFraction S M).pred (fun x : W ↦ derivationStalk D x.val (s.val x)) :=
+        by
   intro x
-  obtain ⟨V, m, i, a, h, w⟩ := s.2 x
+  obtain ⟨V, m, i, a, h, w⟩ := s.property x
   refine ⟨V, m, i, h • D.d a - a • D.d h, h * h, fun y ↦ ?_⟩
   obtain ⟨hy, e⟩ := w y
-  refine ⟨fun hh ↦ (y.1.isPrime.mem_or_mem hh).elim hy hy, ?_⟩
+  refine ⟨fun hh ↦ (y.val.isPrime.mem_or_mem hh).elim hy hy, ?_⟩
   simp only [e, derivationStalk]
   rfl
 
@@ -498,29 +499,29 @@ lemma isLocallyFraction_derivationStalk (W : (Spec S).Opens) (s : Γ(Spec S, W))
 /-- The derivation `𝒪_{Spec S} → M^~` induced by `D`, on sections over `W`. -/
 noncomputable def tildeDerivationApp (W : (Spec S).Opens) :
     Γ(Spec S, W) →+ (tilde M).val.obj (op W) :=
-  AddMonoidHom.mk' (fun s ↦ ⟨fun x ↦ derivationStalk D x.1 (s.1 x),
+  AddMonoidHom.mk' (fun s ↦ ⟨fun x ↦ derivationStalk D x.val (s.val x),
     isLocallyFraction_derivationStalk D W s⟩) (fun s t ↦ Subtype.ext (funext fun x ↦
-      derivationStalk_add D x.1 (s.1 x) (t.1 x)))
+      derivationStalk_add D x.val (s.val x) (t.val x)))
 
 /-- The derivation `𝒪_{Spec S} → M^~` induced by an `R`-derivation `D : S → M`, relative to
 `Spec S ⟶ Spec R`. -/
 noncomputable def tildeDerivation :
     (tilde M).val.Derivation' (Spec.map φ).pullbackPresheafToPresheaf :=
   (Spec.map φ).derivationMk (fun {W} ↦ tildeDerivationApp D W.unop)
-    (fun {W} a b ↦ Subtype.ext (funext fun x ↦ derivationStalk_mul D x.1 (a.1 x) (b.1 x)))
+    (fun {W} a b ↦ Subtype.ext (funext fun x ↦ derivationStalk_mul D x.val (a.val x) (b.val x)))
     (fun {W₁ W₂} i s ↦ Subtype.ext (funext fun x ↦ rfl))
     (fun V a ↦ by
       refine Subtype.ext (funext fun x ↦ ?_)
-      change derivationStalk D x.1 ((StructureSheaf.comap φ.hom V _ le_rfl a).1 x) = 0
+      change derivationStalk D x.val ((StructureSheaf.comap φ.hom V _ le_rfl a).val x) = 0
       erw [StructureSheaf.comap_apply]
-      exact derivationStalk_localRingHom D x.1 _)
+      exact derivationStalk_localRingHom D x.val _)
 
 
 lemma tildeDerivation_d_top (b : S) :
     (tildeDerivation D).d (X := op ⊤) ((Scheme.ΓSpecIso S).inv b) =
       tilde.toOpen M ⊤ (D.d b) := by
   refine Subtype.ext (funext fun x ↦ ?_)
-  change derivationStalk D x.1 (LocalizedModule.mk b 1) = LocalizedModule.mk (D.d b) 1
+  change derivationStalk D x.val (LocalizedModule.mk b 1) = LocalizedModule.mk (D.d b) 1
   exact (LocalizedModule.derivationLift_mk_one _ _ _ _)
 
 

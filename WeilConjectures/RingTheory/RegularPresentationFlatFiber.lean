@@ -143,15 +143,14 @@ theorem exists_flat_complete_model_of_regular_presentation
     Ideal.Quotient.algebraQuotientOfLEComap
       (Ideal.le_comap_map : IsLocalRing.maximalIdeal R ≤ I.comap (algebraMap R T))
   let ealg : (T ⧸ I) ≃ₐ[K] E :=
-    { e with
-      commutes' := by
-        intro r
-        obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective r
-        change e (Ideal.Quotient.mk I (f r)) =
-          algebraMap (IsLocalRing.ResidueField A) E
-            (eR (Ideal.Quotient.mk (IsLocalRing.maximalIdeal R) r))
-        rw [hcompat, heR]
-        exact IsScalarTower.algebraMap_apply A (IsLocalRing.ResidueField A) E (q r) }
+    .ofCommutes e <| by
+      intro r
+      obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective r
+      change e (Ideal.Quotient.mk I (f r)) =
+        algebraMap (IsLocalRing.ResidueField A) E
+          (eR (Ideal.Quotient.mk (IsLocalRing.maximalIdeal R) r))
+      rw [hcompat, heR]
+      exact IsScalarTower.algebraMap_apply A (IsLocalRing.ResidueField A) E (q r)
   have : IsLocalRing (T ⧸ I) := e.symm.isLocalRing
   have hmax : (IsLocalRing.maximalIdeal E).map e.symm.toRingHom =
       (IsLocalRing.maximalIdeal T).map (Ideal.Quotient.mk I) := by

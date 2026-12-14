@@ -193,6 +193,23 @@ theorem IsAdmissible.exists_isOpenImmersion_blowup {X V : Scheme.{u}} [CompactSp
         simp only [Category.assoc]
     _ = M.blowupMap ≫ (B.I.comap p).blowupMap ≫ p := by rw [hφι, hq]
 
+/-- A morphism `p` is an isomorphism over the range of an open immersion `j` when `j` factors
+through `p` by a morphism `t` whose range is exactly the preimage of the range of `j`. -/
+private theorem isIso_morphismRestrict_opensRange_of_preimage_eq {T Y Z : Scheme.{u}}
+    (p : Z ⟶ Y) (j : T ⟶ Y) [IsOpenImmersion j] (t : T ⟶ Z) [IsOpenImmersion t] (ht : t ≫ p = j)
+    (hr : ⇑p ⁻¹' Set.range ⇑j = Set.range ⇑t) : IsIso (p ∣_ j.opensRange) := by
+  have hinv : j.isoOpensRange.inv ≫ j = j.opensRange.ι := by
+    rw [Iso.inv_comp_eq]
+    exact (Scheme.Hom.isoOpensRange_hom_ι j).symm
+  have hsurj : Function.Surjective ⇑j.isoOpensRange.inv := by
+    have h := (Scheme.homeoOfIso j.isoOpensRange.symm).surjective
+    rwa [Scheme.coe_homeoOfIso, Iso.symm_hom] at h
+  refine isIso_morphismRestrict_of_range_eq p j.opensRange (j.isoOpensRange.inv ≫ t) ?_ ?_
+  · rw [Category.assoc, ht, hinv]
+  · rw [show ((p ⁻¹ᵁ j.opensRange : Z.Opens) : Set Z) = ⇑p ⁻¹' Set.range ⇑j from rfl, hr,
+      Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, Set.range_eq_univ.mpr hsurj,
+      Set.image_univ]
+
 /-- **Existence of a common modification** (Stacks Project Tag 0F3X). -/
 theorem nonempty_commonModification [CompactSpace S] [QuasiSeparatedSpace S]
     (s₁ : X₁ ⟶ S) (s₂ : X₂ ⟶ S) (j₁ : U ⟶ X₁) (j₂ : U ⟶ X₂)
@@ -243,19 +260,8 @@ theorem nonempty_commonModification [CompactSpace S] [QuasiSeparatedSpace S]
     range_eq_preimage_of_comp_of_isIso_restrict γ.toImage p₁ j₁ htoIm₁ hiso₁
   have hr₂ : ⇑p₂ ⁻¹' Set.range ⇑j₂ = Set.range ⇑γ.toImage := by
     rw [hp₂def]; exact preimage_range_snd_eq_range_toImage s₁ s₂ γ j₂ hγ₂
-  have hiso₂ : IsIso (p₂ ∣_ j₂.opensRange) := by
-    have hinv : j₂.isoOpensRange.inv ≫ j₂ = j₂.opensRange.ι := by
-      rw [Iso.inv_comp_eq]
-      exact (Scheme.Hom.isoOpensRange_hom_ι j₂).symm
-    have hsurj : Function.Surjective ⇑j₂.isoOpensRange.inv := by
-      have h := (Scheme.homeoOfIso j₂.isoOpensRange.symm).surjective
-      rwa [Scheme.coe_homeoOfIso, Iso.symm_hom] at h
-    refine isIso_morphismRestrict_of_range_eq p₂ j₂.opensRange
-      (j₂.isoOpensRange.inv ≫ γ.toImage) ?_ ?_
-    · rw [Category.assoc, htoIm₂, hinv]
-    · rw [show ((p₂ ⁻¹ᵁ j₂.opensRange : γ.image.Opens) : Set γ.image) =
-        ⇑p₂ ⁻¹' Set.range ⇑j₂ from rfl, hr₂, Scheme.Hom.comp_base, TopCat.coe_comp,
-        Set.range_comp, Set.range_eq_univ.mpr hsurj, Set.image_univ]
+  have hiso₂ : IsIso (p₂ ∣_ j₂.opensRange) :=
+    isIso_morphismRestrict_opensRange_of_preimage_eq p₂ j₂ γ.toImage htoIm₂ hr₂
   -- Step 3: elimination of indeterminacy for both projections (Tag 081S).
   have hU₁ : IsCompact ((j₁.opensRange : X₁.Opens) : Set X₁) := isCompact_range j₁.continuous
   have hU₂ : IsCompact ((j₂.opensRange : X₂.Opens) : Set X₂) := isCompact_range j₂.continuous

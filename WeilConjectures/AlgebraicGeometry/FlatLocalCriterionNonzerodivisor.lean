@@ -61,7 +61,7 @@ theorem flat_of_localCriterion_nonzerodivisor
       exact ⟨b, Subtype.ext hb⟩
     have hf_inj : Function.Injective f := by
       intro a b h
-      exact (isRegular_iff_mem_nonZeroDivisors.mpr hx_reg).2
+      exact (isRegular_iff_mem_nonZeroDivisors.mpr hx_reg).right
         (congrArg Subtype.val h)
     let e := LinearEquiv.ofBijective f ⟨hf_inj, hf⟩
     -- Under the right unitor, the composite is multiplication by x on M.

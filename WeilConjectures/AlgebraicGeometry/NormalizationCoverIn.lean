@@ -92,7 +92,7 @@ sections over the preimage of `U`, provided `P` is normal: both sides are integr
 in `Γ(P, f⁻¹ U)`, which is integrally closed in `k(P)`. -/
 lemma isIso_normalizationInToNormalization_app
     (hP : ∀ x : P, IsIntegrallyClosed (P.presheaf.stalk x)) (U : X.affineOpens) :
-    IsIso ((f.normalizationInToNormalization hf).app (f.fromNormalization ⁻¹ᵁ U.1)) := by
+    IsIso ((f.normalizationInToNormalization hf).app (f.fromNormalization ⁻¹ᵁ U.val)) := by
   let := f.functionFieldAlgebra hf
   set L := P.functionField
   set φ := X.fromSpecOfAlgebraFunctionField L
@@ -100,69 +100,69 @@ lemma isIso_normalizationInToNormalization_app
   set g := f.fromNormalization
   have hφ : φ = P.fromSpecFunctionField ≫ f := fromSpecOfAlgebraFunctionField_eq f hf
   -- the algebra structures over `B = Γ(X, U)`
-  let := (f.app U.1).hom.toAlgebra
-  let := (φ.app U.1).hom.toAlgebra
+  let := (f.app U.val).hom.toAlgebra
+  let := (φ.app U.val).hom.toAlgebra
   -- the restriction `ρ : Γ(P, f⁻¹ U) ⟶ Γ(Spec L, φ⁻¹ U)`, a `B`-algebra map
-  have hle : φ ⁻¹ᵁ U.1 ≤ P.fromSpecFunctionField ⁻¹ᵁ f ⁻¹ᵁ U.1 := by
+  have hle : φ ⁻¹ᵁ U.val ≤ P.fromSpecFunctionField ⁻¹ᵁ f ⁻¹ᵁ U.val := by
     rw [← Scheme.Hom.comp_preimage, ← hφ]
-  let ρ := P.fromSpecFunctionField.appLE (f ⁻¹ᵁ U.1) (φ ⁻¹ᵁ U.1) hle
-  have hρB : f.app U.1 ≫ ρ = φ.app U.1 := by
+  let ρ := P.fromSpecFunctionField.appLE (f ⁻¹ᵁ U.val) (φ ⁻¹ᵁ U.val) hle
+  have hρB : f.app U.val ≫ ρ = φ.app U.val := by
     simp only [ρ, Scheme.Hom.appLE, ← Category.assoc, ← Scheme.Hom.comp_app]
-    rw [Scheme.Hom.congr_app hφ U.1]
+    rw [Scheme.Hom.congr_app hφ U.val]
     congr 2
-  let ρA : Γ(P, f ⁻¹ᵁ U.1) →ₐ[Γ(X, U.1)] Γ(Spec (.of L), φ ⁻¹ᵁ U.1) :=
+  let ρA : Γ(P, f ⁻¹ᵁ U.val) →ₐ[Γ(X, U.val)] Γ(Spec (.of L), φ ⁻¹ᵁ U.val) :=
     { ρ.hom with commutes' b := congr($hρB b) }
   -- the induced map `θ` of integral closures
-  let θ : integralClosure Γ(X, U.1) Γ(P, f ⁻¹ᵁ U.1) →+*
-      integralClosure Γ(X, U.1) Γ(Spec (.of L), φ ⁻¹ᵁ U.1) :=
-    (ρ.hom.comp (integralClosure Γ(X, U.1) Γ(P, f ⁻¹ᵁ U.1)).val.toRingHom).codRestrict _
-      fun x ↦ x.2.map ρA
+  let θ : integralClosure Γ(X, U.val) Γ(P, f ⁻¹ᵁ U.val) →+*
+      integralClosure Γ(X, U.val) Γ(Spec (.of L), φ ⁻¹ᵁ U.val) :=
+    (ρ.hom.comp (integralClosure Γ(X, U.val) Γ(P, f ⁻¹ᵁ U.val)).val.toRingHom).codRestrict _
+      fun x ↦ x.property.map ρA
   -- `d` on sections is `θ`, read through the identifications with integral closures
-  have hpre : φ.fromNormalization ⁻¹ᵁ U.1 = d ⁻¹ᵁ g ⁻¹ᵁ U.1 := by
+  have hpre : φ.fromNormalization ⁻¹ᵁ U.val = d ⁻¹ᵁ g ⁻¹ᵁ U.val := by
     rw [← Scheme.Hom.comp_preimage, normalizationInToNormalization_fromNormalization]
-  have key : d.app (g ⁻¹ᵁ U.1) ≫ (X.normalizationIn L).presheaf.map (eqToHom hpre).op ≫
-      (φ.normalizationObjIso U.2).hom =
-        (f.normalizationObjIso U.2).hom ≫ CommRingCat.ofHom θ := by
-    have e₁ := φ.normalizationObjIso_hom_val U.2
-    have e₂ := f.normalizationObjIso_hom_val U.2
+  have key : d.app (g ⁻¹ᵁ U.val) ≫ (X.normalizationIn L).presheaf.map (eqToHom hpre).op ≫
+      (φ.normalizationObjIso U.property).hom =
+        (f.normalizationObjIso U.property).hom ≫ CommRingCat.ofHom θ := by
+    have e₁ := φ.normalizationObjIso_hom_val U.property
+    have e₂ := f.normalizationObjIso_hom_val U.property
     refine CommRingCat.hom_ext (RingHom.ext fun x ↦ Subtype.ext ?_)
-    have h₁ : d.app (g ⁻¹ᵁ U.1) ≫ (X.normalizationIn L).presheaf.map (eqToHom hpre).op ≫
-        (φ.normalizationObjIso U.2).hom ≫
-          CommRingCat.ofHom (integralClosure Γ(X, U.1) _).val.toRingHom =
-        (P.fromSpecFunctionField ≫ f.toNormalization).appLE (g ⁻¹ᵁ U.1) (φ ⁻¹ᵁ U.1)
+    have h₁ : d.app (g ⁻¹ᵁ U.val) ≫ (X.normalizationIn L).presheaf.map (eqToHom hpre).op ≫
+        (φ.normalizationObjIso U.property).hom ≫
+          CommRingCat.ofHom (integralClosure Γ(X, U.val) _).val.toRingHom =
+        (P.fromSpecFunctionField ≫ f.toNormalization).appLE (g ⁻¹ᵁ U.val) (φ ⁻¹ᵁ U.val)
           (by rw [← Scheme.Hom.comp_preimage, Category.assoc,
             toNormalization_fromNormalization, ← hφ]) := by
       rw [e₁, map_appLE, app_eq_appLE, appLE_comp_appLE]
       exact appLE_of_eq (toNormalization_normalizationInToNormalization f hf) _ _ _
-    have h₂ : (f.normalizationObjIso U.2).hom ≫ CommRingCat.ofHom θ ≫
-          CommRingCat.ofHom (integralClosure Γ(X, U.1) _).val.toRingHom =
-        (P.fromSpecFunctionField ≫ f.toNormalization).appLE (g ⁻¹ᵁ U.1) (φ ⁻¹ᵁ U.1)
+    have h₂ : (f.normalizationObjIso U.property).hom ≫ CommRingCat.ofHom θ ≫
+          CommRingCat.ofHom (integralClosure Γ(X, U.val) _).val.toRingHom =
+        (P.fromSpecFunctionField ≫ f.toNormalization).appLE (g ⁻¹ᵁ U.val) (φ ⁻¹ᵁ U.val)
           (by rw [← Scheme.Hom.comp_preimage, Category.assoc,
             toNormalization_fromNormalization, ← hφ]) := by
       have : CommRingCat.ofHom θ ≫
-          CommRingCat.ofHom (integralClosure Γ(X, U.1) _).val.toRingHom =
-          CommRingCat.ofHom (integralClosure Γ(X, U.1) _).val.toRingHom ≫ ρ := rfl
+          CommRingCat.ofHom (integralClosure Γ(X, U.val) _).val.toRingHom =
+          CommRingCat.ofHom (integralClosure Γ(X, U.val) _).val.toRingHom ≫ ρ := rfl
       rw [this, reassoc_of% e₂, appLE_comp_appLE]
     exact ConcreteCategory.congr_hom (h₁.trans h₂.symm) x
   -- `θ` is bijective
   have hθ : Function.Bijective θ := by
-    by_cases hU : genericPoint X ∈ (U.1 : Set X)
+    by_cases hU : genericPoint X ∈ (U.val : Set X)
     · -- `f⁻¹ U` is nonempty, and `φ⁻¹ U` is all of `Spec L`
-      have hη : genericPoint P ∈ f ⁻¹ᵁ U.1 := by simpa [hf] using hU
-      have : Nonempty (f ⁻¹ᵁ U.1) := ⟨⟨genericPoint P, hη⟩⟩
+      have hη : genericPoint P ∈ f ⁻¹ᵁ U.val := by simpa [hf] using hU
+      have : Nonempty (f ⁻¹ᵁ U.val) := ⟨⟨genericPoint P, hη⟩⟩
       have hcl : P.fromSpecFunctionField (IsLocalRing.closedPoint P.functionField) =
           genericPoint P := Scheme.fromSpecStalk_closedPoint
       have hmem : P.fromSpecFunctionField (IsLocalRing.closedPoint P.functionField) ∈
-          f ⁻¹ᵁ U.1 := by rw [hcl]; exact hη
-      have hφU : φ ⁻¹ᵁ U.1 = ⊤ := preimage_eq_top_of_closedPoint_mem φ (by
+          f ⁻¹ᵁ U.val := by rw [hcl]; exact hη
+      have hφU : φ ⁻¹ᵁ U.val = ⊤ := preimage_eq_top_of_closedPoint_mem φ (by
         rw [hφ]
         exact hmem)
-      let τ : Γ(Spec P.functionField, φ ⁻¹ᵁ U.1) ≅ P.functionField :=
+      let τ : Γ(Spec P.functionField, φ ⁻¹ᵁ U.val) ≅ P.functionField :=
         (Spec P.functionField).presheaf.mapIso (eqToIso hφU.symm).op ≪≫
           Scheme.ΓSpecIso P.functionField
       -- `ρ` followed by `τ` is the restriction to the generic point
-      have hρτ : ρ ≫ τ.hom = P.germToFunctionField (f ⁻¹ᵁ U.1) := by
-        have h1 := Scheme.germ_stalkClosedPointTo P.fromSpecFunctionField (f ⁻¹ᵁ U.1) hmem
+      have hρτ : ρ ≫ τ.hom = P.germToFunctionField (f ⁻¹ᵁ U.val) := by
+        have h1 := Scheme.germ_stalkClosedPointTo P.fromSpecFunctionField (f ⁻¹ᵁ U.val) hmem
         rw [Scheme.stalkClosedPointTo_fromSpecStalk, TopCat.Presheaf.stalkCongr_hom,
           TopCat.Presheaf.germ_stalkSpecializes] at h1
         refine Eq.trans ?_ h1.symm
@@ -171,52 +171,52 @@ lemma isIso_normalizationInToNormalization_app
         rfl
       have hinj : Function.Injective ρ := by
         intro a b h
-        apply P.germToFunctionField_injective (f ⁻¹ᵁ U.1)
+        apply P.germToFunctionField_injective (f ⁻¹ᵁ U.val)
         rw [← hρτ, CommRingCat.comp_apply, CommRingCat.comp_apply, h]
-      refine ⟨fun a b h ↦ Subtype.ext (hinj congr($h.1)), fun y ↦ ?_⟩
+      refine ⟨fun a b h ↦ Subtype.ext (hinj congr(($h).val)), fun y ↦ ?_⟩
       -- an element of `L` integral over `B` is a section over `f⁻¹ U`
-      obtain ⟨s, hs⟩ := Scheme.exists_germToFunctionField_eq (f ⁻¹ᵁ U.1) (τ.hom y.1)
+      obtain ⟨s, hs⟩ := Scheme.exists_germToFunctionField_eq (f ⁻¹ᵁ U.val) (τ.hom y.val)
         fun z hz ↦ by
           have := hP z
           refine (IsIntegrallyClosed.isIntegral_iff (R := P.presheaf.stalk z)).mp ?_
-          refine IsIntegral.map_of_comp_eq (f.app U.1 ≫ P.presheaf.germ _ z hz).hom
-            τ.hom.hom ?_ y.2
+          refine IsIntegral.map_of_comp_eq (f.app U.val ≫ P.presheaf.germ _ z hz).hom
+            τ.hom.hom ?_ y.property
           ext a
           rw [RingHom.comp_apply, RingHom.comp_apply, CommRingCat.hom_comp, RingHom.comp_apply,
             Scheme.algebraMap_germ_eq_germToFunctionField, ← hρτ]
           have h3 := ConcreteCategory.congr_hom
-            (show f.app U.1 ≫ ρ ≫ τ.hom = φ.app U.1 ≫ τ.hom by rw [← Category.assoc, hρB]) a
+            (show f.app U.val ≫ ρ ≫ τ.hom = φ.app U.val ≫ τ.hom by rw [← Category.assoc, hρB]) a
           simp only [CommRingCat.comp_apply] at h3 ⊢
           exact h3
-      have hsy : ρ s = y.1 := by
+      have hsy : ρ s = y.val := by
         apply (ConcreteCategory.bijective_of_isIso τ.hom).1
         rw [← CommRingCat.comp_apply, hρτ, hs]
-      have hsi : _root_.IsIntegral Γ(X, U.1) s :=
+      have hsi : _root_.IsIntegral Γ(X, U.val) s :=
         (isIntegral_algHom_iff ρA hinj).mp (by
-          change _root_.IsIntegral Γ(X, U.1) (ρ s)
+          change _root_.IsIntegral Γ(X, U.val) (ρ s)
           rw [hsy]
-          exact y.2)
+          exact y.property)
       exact ⟨⟨s, hsi⟩, Subtype.ext hsy⟩
     · -- both sides are zero rings
-      have hfU : f ⁻¹ᵁ U.1 = ⊥ := by
+      have hfU : f ⁻¹ᵁ U.val = ⊥ := by
         refine eq_bot_iff.mpr fun z hz ↦ hU ?_
-        have hη : genericPoint P ∈ f ⁻¹ᵁ U.1 :=
-          ((genericPoint_spec P).mem_open_set_iff (f ⁻¹ᵁ U.1).isOpen).mpr ⟨z, trivial, hz⟩
+        have hη : genericPoint P ∈ f ⁻¹ᵁ U.val :=
+          ((genericPoint_spec P).mem_open_set_iff (f ⁻¹ᵁ U.val).isOpen).mpr ⟨z, trivial, hz⟩
         simpa [hf] using hη
-      have hφU : φ ⁻¹ᵁ U.1 = ⊥ := by
+      have hφU : φ ⁻¹ᵁ U.val = ⊥ := by
         rw [hφ, Scheme.Hom.comp_preimage, hfU]
         exact Scheme.Hom.preimage_bot _
-      have : Subsingleton Γ(P, f ⁻¹ᵁ U.1) := by rw [hfU]; infer_instance
-      have : Subsingleton Γ(Spec (.of L), φ ⁻¹ᵁ U.1) := by rw [hφU]; infer_instance
+      have : Subsingleton Γ(P, f ⁻¹ᵁ U.val) := by rw [hfU]; infer_instance
+      have : Subsingleton Γ(Spec (.of L), φ ⁻¹ᵁ U.val) := by rw [hφU]; infer_instance
       exact ⟨fun a b _ ↦ Subsingleton.elim a b, fun y ↦ ⟨0, Subsingleton.elim _ _⟩⟩
   have : IsIso (CommRingCat.ofHom θ) :=
     (RingEquiv.ofBijective θ hθ).toCommRingCatIso.isIso_hom
-  have : IsIso (d.app (g ⁻¹ᵁ U.1) ≫ (X.normalizationIn L).presheaf.map (eqToHom hpre).op ≫
-      (φ.normalizationObjIso U.2).hom) := by
+  have : IsIso (d.app (g ⁻¹ᵁ U.val) ≫ (X.normalizationIn L).presheaf.map (eqToHom hpre).op ≫
+      (φ.normalizationObjIso U.property).hom) := by
     rw [key]
     infer_instance
   exact IsIso.of_isIso_comp_right _
-    ((X.normalizationIn L).presheaf.map (eqToHom hpre).op ≫ (φ.normalizationObjIso U.2).hom)
+    ((X.normalizationIn L).presheaf.map (eqToHom hpre).op ≫ (φ.normalizationObjIso U.property).hom)
 
 /-- **The relative normalization in a normal integral scheme is the normalization in its
 function field.** Let `f : P ⟶ X` be a quasi-compact quasi-separated morphism of integral
@@ -228,24 +228,24 @@ theorem isIso_normalizationInToNormalization
   let := f.functionFieldAlgebra hf
   set d := f.normalizationInToNormalization hf
   set g := f.fromNormalization
-  have key (U : X.affineOpens) (W : f.normalization.Opens) (hW : W = g ⁻¹ᵁ U.1) :
+  have key (U : X.affineOpens) (W : f.normalization.Opens) (hW : W = g ⁻¹ᵁ U.val) :
       IsIso (d.app W) := by
     subst hW
     exact f.isIso_normalizationInToNormalization_app hf hP U
   rw [← MorphismProperty.isomorphisms.iff, IsZariskiLocalAtTarget.iff_of_iSup_eq_top
-    (P := MorphismProperty.isomorphisms Scheme) (fun U : X.affineOpens ↦ g ⁻¹ᵁ U.1) ?_]
+    (P := MorphismProperty.isomorphisms Scheme) (fun U : X.affineOpens ↦ g ⁻¹ᵁ U.val) ?_]
   · intro U
-    have hV : IsAffineOpen (g ⁻¹ᵁ U.1) := U.2.preimage g
-    have : IsAffine (g ⁻¹ᵁ U.1) := hV
+    have hV : IsAffineOpen (g ⁻¹ᵁ U.val) := U.property.preimage g
+    have : IsAffine (g ⁻¹ᵁ U.val) := hV
     rw [HasAffineProperty.iff_of_isAffine (P := MorphismProperty.isomorphisms Scheme)]
     refine ⟨?_, ?_⟩
-    · have h : d ⁻¹ᵁ g ⁻¹ᵁ U.1 = (X.fromNormalizationIn P.functionField) ⁻¹ᵁ U.1 := by
+    · have h : d ⁻¹ᵁ g ⁻¹ᵁ U.val = (X.fromNormalizationIn P.functionField) ⁻¹ᵁ U.val := by
         rw [← Scheme.Hom.comp_preimage, normalizationInToNormalization_fromNormalization]
-      change IsAffine (d ⁻¹ᵁ g ⁻¹ᵁ U.1)
+      change IsAffine (d ⁻¹ᵁ g ⁻¹ᵁ U.val)
       rw [h]
-      exact U.2.preimage _
+      exact U.property.preimage _
     · rw [morphismRestrict_appTop]
-      have := key U ((g ⁻¹ᵁ U.1).ι ''ᵁ ⊤) (by rw [Scheme.Opens.ι_image_top])
+      have := key U ((g ⁻¹ᵁ U.val).ι ''ᵁ ⊤) (by rw [Scheme.Opens.ι_image_top])
       infer_instance
   · rw [← Scheme.Hom.preimage_iSup, iSup_affineOpens_eq_top, Scheme.Hom.preimage_top]
 

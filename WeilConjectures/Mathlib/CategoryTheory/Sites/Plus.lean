@@ -123,12 +123,12 @@ lemma ι_diagram_toMultiequalizer_plusObj (P : Cᵒᵖ ⥤ D) {X : C} (S : J.Cov
     colimit.ι_pre, Cover.multiequalizerFunctor_map_ι, toPlus_app, Quiver.Hom.unop_op,
     Functor.op_obj, unop_op]
   rw [← colimit.w (J.diagram P I.Y)
-    (homOfLE (x := ⊤) (y := (J.pullback I.f).obj S) (S.1.pullback_eq_top_of_mem I.hf).ge).op,
+    (homOfLE (x := ⊤) (y := (J.pullback I.f).obj S) (S.val.pullback_eq_top_of_mem I.hf).ge).op,
     ← Category.assoc, ← Category.assoc]
   congr 1
   refine Multiequalizer.hom_ext _ _ _ fun K ↦ ?_
   have := Multiequalizer.condition (S.index P)
-    { fst := ⟨K.Y, K.f ≫ I.f, S.1.downward_closed I.hf K.f⟩, snd := I, r.Z := K.Y,
+    { fst := ⟨K.Y, K.f ≫ I.f, S.val.downward_closed I.hf K.f⟩, snd := I, r.Z := K.Y,
       r.g₁ := 𝟙 K.Y, r.g₂ := K.f }
   simp only [Cover.index_fst, Cover.index_snd, Cover.shape, op_id, P.map_id] at this
   simp only [Functor.comp_obj, Functor.op_obj, diagramPullback_app, Cover.Arrow.base,

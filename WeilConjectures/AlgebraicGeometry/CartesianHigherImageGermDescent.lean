@@ -102,7 +102,7 @@ theorem exists_cartesianHigherImage_germ_rep
     exact congrArg (fun g ↦ (g.hom.app (Opposite.op W))
       (((toSheafify S.smallEtaleTopology
         (uliftYoneda.{u + 1}.obj W ⋙ AddCommGrpCat.free)).app (Opposite.op W))
-          (FreeAbelianGroup.of (ULift.up (𝟙 W))))) he
+          (FreeAddCommGroup.of (ULift.up (𝟙 W))))) he
   refine ⟨i, Φ.toPresheafFiber W w (cartesianHigherImageStage D c f F q i).obj t', ?_⟩
   change Φ.presheafFiber.map (cartesianHigherImageLeg D c f F q i).hom
     (Φ.toPresheafFiber W w (cartesianHigherImageStage D c f F q i).obj t') = y

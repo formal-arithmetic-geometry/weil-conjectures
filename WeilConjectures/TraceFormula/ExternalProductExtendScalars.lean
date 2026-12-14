@@ -73,7 +73,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField �
 /-- The extension of scalars `T_X = ℚ̄_ℓ ⊗ᴸ_{𝒪_E} -` on bounded constructible complexes: the
 extension of scalars along `𝒪_E ⟶ E` followed by the one along `E ⟶ ℚ̄_ℓ`. -/
 noncomputable abbrev boundedConstructibleIntegersToPadicAlgCl (X : Over (Spec (.of k))) :
-    Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧ ⥤
+    Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧ ⥤
       Dᵇc(X.left)⟦Profinite.padicAlgClRingObj ℓ⟧ :=
   boundedConstructibleExtendScalars X.left ℓ E ⋙ constructibleToPadicAlgCl X.left ℓ E
 
@@ -87,7 +87,7 @@ variable {X Y : Over (Spec (.of k))}
 `Lf^*_{𝒪_E} ⋙ T_X ≅ T_Y ⋙ Lf^*_{ℚ̄_ℓ}`, the comparison for `𝒪_E ⟶ E` followed by the one for
 `E ⟶ ℚ̄_ℓ`. -/
 noncomputable def boundedConstructibleUpperStarIntegersToPadicAlgClIso (f : X ⟶ Y) :
-    boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ f ⋙
+    boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ f ⋙
         boundedConstructibleIntegersToPadicAlgCl ℓ E X ≅
       boundedConstructibleIntegersToPadicAlgCl ℓ E Y ⋙
         boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ f :=
@@ -105,14 +105,14 @@ noncomputable def boundedConstructibleUpperStarIntegersToPadicAlgClIso (f : X �
 scalars: `T(M₀ ⊠ N₀) ≅ T M₀ ⊠ T N₀ ≅ M ⊠ N` for isomorphisms `T M₀ ≅ M` and `T N₀ ≅ N`, by the
 monoidal structure of `T` and the pullback comparisons for the two projections. -/
 noncomputable def boundedConstructibleIntegersToPadicAlgClExternalProductIso
-    {M₀ : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧}
-    {N₀ : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧}
+    {M₀ : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧}
+    {N₀ : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧}
     {M : Dᵇc(X.left)⟦Profinite.padicAlgClRingObj ℓ⟧}
     {N : Dᵇc(Y.left)⟦Profinite.padicAlgClRingObj ℓ⟧}
     (eM : (boundedConstructibleIntegersToPadicAlgCl ℓ E X).obj M₀ ≅ M)
     (eN : (boundedConstructibleIntegersToPadicAlgCl ℓ E Y).obj N₀ ≅ N) :
     (boundedConstructibleIntegersToPadicAlgCl ℓ E (X ⨯ Y)).obj
-        (PadicIntegersRingObj.boundedConstructibleExternalProduct ℓ E.1 M₀ N₀) ≅
+        (PadicIntegersRingObj.boundedConstructibleExternalProduct ℓ E.val M₀ N₀) ≅
       externalProduct ℓ M N :=
   (Functor.Monoidal.μIso (boundedConstructibleIntegersToPadicAlgCl ℓ E (X ⨯ Y)) _ _).symm ≪≫
     tensorIso
@@ -134,7 +134,7 @@ variable {S : Over (Spec (.of k))} [LocallyOfFiniteType S.hom] [QuasiCompact S.h
 `E ⊗ᴸ_{𝒪_E} -` and `ℚ̄_ℓ ⊗ᴸ_E -`. -/
 noncomputable def boundedConstructibleIntegersToPadicAlgClDualizingIso :
     (boundedConstructibleIntegersToPadicAlgCl ℓ E X).obj
-        (PadicIntegersRingObj.boundedConstructibleDualizingComplex ℓ E.1 a) ≅
+        (PadicIntegersRingObj.boundedConstructibleDualizingComplex ℓ E.val a) ≅
       (boundedConstructibleUpperShriek ℓ a).obj (𝟙_ _) :=
   have := isIso_boundedConstructibleUpperShriekToPadicAlgCl ℓ E a
   (constructibleToPadicAlgCl X.left ℓ E).mapIso
@@ -145,7 +145,7 @@ noncomputable def boundedConstructibleIntegersToPadicAlgClDualizingIso :
     (boundedConstructibleUpperShriek ℓ a).mapIso
       (Functor.Monoidal.εIso (constructibleToPadicAlgCl S.left ℓ E)).symm
 
-variable {K₀ : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧}
+variable {K₀ : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧}
   {K : Dᵇc(X.left)⟦Profinite.padicAlgClRingObj ℓ⟧}
   (e : (boundedConstructibleIntegersToPadicAlgCl ℓ E X).obj K₀ ≅ K)
 
@@ -154,7 +154,7 @@ variable {K₀ : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧}
 coefficients for internal Hom and the comparison of the dualizing complexes. -/
 noncomputable def boundedConstructibleIntegersToPadicAlgClVerdierDualIso :
     (boundedConstructibleIntegersToPadicAlgCl ℓ E X).obj
-        (PadicIntegersRingObj.boundedConstructibleVerdierDual ℓ E.1 a K₀) ≅
+        (PadicIntegersRingObj.boundedConstructibleVerdierDual ℓ E.val a K₀) ≅
       (ihom K).obj ((boundedConstructibleUpperShriek ℓ a).obj (𝟙_ _)) :=
   have := isIso_ihomComparison_boundedConstructibleIntegersToPadicAlgCl ℓ E K₀
   Functor.LaxMonoidal.mapIhomObjIso _ e (boundedConstructibleIntegersToPadicAlgClDualizingIso ℓ E a)
@@ -165,9 +165,9 @@ of `T`, the isomorphisms `T K₀ ≅ K`, `T 𝔻 K₀ ≅ 𝔻 K` and `T ω_{X,�
 `K ⊗ 𝔻 K ⟶ ω_X`. -/
 lemma μ_comp_map_ev_comp_boundedConstructibleIntegersToPadicAlgClDualizingIso :
     Functor.LaxMonoidal.μ (boundedConstructibleIntegersToPadicAlgCl ℓ E X) K₀
-        (PadicIntegersRingObj.boundedConstructibleVerdierDual ℓ E.1 a K₀) ≫
+        (PadicIntegersRingObj.boundedConstructibleVerdierDual ℓ E.val a K₀) ≫
       (boundedConstructibleIntegersToPadicAlgCl ℓ E X).map
-        ((ihom.ev K₀).app (PadicIntegersRingObj.boundedConstructibleDualizingComplex ℓ E.1 a)) ≫
+        ((ihom.ev K₀).app (PadicIntegersRingObj.boundedConstructibleDualizingComplex ℓ E.val a)) ≫
       (boundedConstructibleIntegersToPadicAlgClDualizingIso ℓ E a).hom =
     (e.hom ⊗ₘ (boundedConstructibleIntegersToPadicAlgClVerdierDualIso ℓ E a e).hom) ≫
       (ihom.ev K).app ((boundedConstructibleUpperShriek ℓ a).obj (𝟙_ _)) := by
@@ -178,7 +178,7 @@ end Dualizing
 
 /-! ### The external product with the Verdier dual -/
 
-variable {K₀ : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧}
+variable {K₀ : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧}
   {K : Dᵇc(X.left)⟦Profinite.padicAlgClRingObj ℓ⟧}
 
 /-- **Extension of scalars of the external product with the Verdier dual**: for an integral model
@@ -186,8 +186,8 @@ variable {K₀ : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧}
 noncomputable def boundedConstructibleIntegersToPadicAlgClExternalProductVerdierDualIso
     (e : (boundedConstructibleIntegersToPadicAlgCl ℓ E X).obj K₀ ≅ K) :
     (boundedConstructibleIntegersToPadicAlgCl ℓ E (X ⨯ X)).obj
-        (PadicIntegersRingObj.boundedConstructibleExternalProduct ℓ E.1 K₀
-          (PadicIntegersRingObj.boundedConstructibleVerdierDual ℓ E.1 (toPoint X) K₀)) ≅
+        (PadicIntegersRingObj.boundedConstructibleExternalProduct ℓ E.val K₀
+          (PadicIntegersRingObj.boundedConstructibleVerdierDual ℓ E.val (toPoint X) K₀)) ≅
       externalProduct ℓ K (verdierDual ℓ K) :=
   boundedConstructibleIntegersToPadicAlgClExternalProductIso ℓ E e
     (boundedConstructibleIntegersToPadicAlgClVerdierDualIso ℓ E (toPoint X) e)

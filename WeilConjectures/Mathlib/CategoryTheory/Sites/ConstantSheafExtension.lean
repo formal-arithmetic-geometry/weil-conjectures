@@ -57,7 +57,7 @@ theorem exists_mem_forall_exists_linearMap_of_sections (K N : ModuleCat.{v'} Λ)
         (CategoryTheory.toSheafify J ((Functor.const Cᵒᵖ).obj N)).app (op U) (f k) := by
   obtain ⟨t, ht⟩ := Module.Finite.fg_top (R := Λ) (M := K)
   obtain ⟨S, hS, h⟩ := J.exists_mem_forall_exists_toSheafify_const_app_eq N (U := T)
-    (fun m : (t : Set K) ↦ L m.1)
+    (fun m : (t : Set K) ↦ L m.val)
   refine ⟨S, hS, fun U g hg hU ↦ ?_⟩
   choose n hn using h g hg
   have hinj := J.toSheafify_const_app_injective N hU

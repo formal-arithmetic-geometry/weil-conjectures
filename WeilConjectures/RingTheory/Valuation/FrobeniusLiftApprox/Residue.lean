@@ -103,7 +103,7 @@ theorem valuation_le_valuation_frobeniusComb {K : Subfield Ω} {u : ι → Resid
     exact not_lt_zero h
   obtain ⟨j₀, hj₀, hmax⟩ := c.support.exists_max_image (fun j ↦ 𝒪.valuation (c j)) ⟨j, hj⟩
   have h0 : c j₀ ≠ 0 := Finsupp.mem_support_iff.1 hj₀
-  have hpos : 0 < 𝒪.valuation (c j₀) := zero_lt_iff.2 ((𝒪.valuation.ne_zero_iff).2 h0)
+  have hpos : 0 < 𝒪.valuation (c j₀) := pos_iff_ne_zero.2 ((𝒪.valuation.ne_zero_iff).2 h0)
   have hle (j' : Option (ι × ℕ)) : 𝒪.valuation (c j' / c j₀) ≤ 1 := by
     rw [map_div₀, div_le_one₀ hpos]
     by_cases hj' : j' ∈ c.support
@@ -135,7 +135,7 @@ theorem exists_valuation_sub_lt_one {K₀ D : Subfield Ω} {k : Subfield (Residu
       𝒪.valuation ((d : Ω) - frobeniusComb p (fun i ↦ (W i : Ω)) e) < 1 := by
   classical
   obtain ⟨f, hf⟩ := Finsupp.mem_span_range_iff_exists_finsupp.1 (hsp _ ⟨d, hd, rfl⟩)
-  choose G hGK hGres using fun a : k ↦ hlift a a.2
+  choose G hGK hGres using fun a : k ↦ hlift a a.property
   let G' : k → 𝒪 := fun a ↦ if a = 0 then 0 else G a
   have hG'K (a : k) : (G' a : Ω) ∈ K₀ := by
     by_cases ha : a = 0
@@ -189,7 +189,7 @@ theorem exists_valuation_sub_le_pow {K₀ D : Subfield Ω} (hK₀D : K₀ ≤ D)
       rw [hm] at he₀ ⊢
       exact Valuation.zpow_le_self_of_zpow_lt_one hγ hϖ1 he₀
     obtain ⟨e', he'K, he'⟩ := ih (div_mem hd'D (hK₀D hϖ))
-      (by rw [map_div₀, div_le_one₀ (zero_lt_iff.2 hγ)]; exact hle)
+      (by rw [map_div₀, div_le_one₀ (pos_iff_ne_zero.2 hγ)]; exact hle)
     refine ⟨e₀ + ϖ • e', fun j ↦ K₀.add_mem (he₀K j) (K₀.mul_mem hϖ (he'K j)), ?_⟩
     have heq : d - frobeniusComb p (fun i ↦ (W i : Ω)) (e₀ + ϖ • e') =
         ϖ * ((d - frobeniusComb p (fun i ↦ (W i : Ω)) e₀) / ϖ -

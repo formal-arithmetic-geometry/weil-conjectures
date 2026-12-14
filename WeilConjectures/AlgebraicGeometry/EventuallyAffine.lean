@@ -46,13 +46,13 @@ theorem eventually_affine
   have (a : 𝒰.I₀) : IsAffine (𝒰.X a) := inferInstanceAs (IsAffine (Spec _))
   let V (a : 𝒰.I₀) : T.affineOpens := ⟨(𝒰.f a).opensRange,
     isAffineOpen_opensRange (𝒰.f a)⟩
-  have H (a : 𝒰.I₀) : ∃ k : Over b, IsAffineOpen (h.app k.left ⁻¹ᵁ (V a).1) := by
-    let U := h.app b ⁻¹ᵁ (V a).1
+  have H (a : 𝒰.I₀) : ∃ k : Over b, IsAffineOpen (h.app k.left ⁻¹ᵁ (V a).val) := by
+    let U := h.app b ⁻¹ᵁ (V a).val
     have : QuasiCompact (h.app b) := by
       change QuasiCompact (show D.obj b ⟶ T from h.app b)
       infer_instance
     have hU : IsCompact (U : Set (D.obj b)) :=
-      QuasiCompact.isCompact_preimage (f := h.app b) _ (V a).1.isOpen (V a).2.isCompact
+      QuasiCompact.isCompact_preimage (f := h.app b) _ (V a).val.isOpen (V a).property.isCompact
     have (k : Over b) : CompactSpace ((opensDiagram D b U).obj k) :=
       isCompact_iff_compactSpace.mp
         (QuasiCompact.isCompact_preimage (f := D.map k.hom) _ U.isOpen hU)
@@ -61,7 +61,7 @@ theorem eventually_affine
         (.of_quasiSeparatedSpace _)
     have : IsAffine (opensCone D c b U).pt := by
       change IsAffineOpen (c.π.app b ⁻¹ᵁ U)
-      simpa [U, ← Scheme.Hom.comp_preimage, _hf b] using (V a).2.preimage f
+      simpa [U, ← Scheme.Hom.comp_preimage, _hf b] using (V a).property.preimage f
     obtain ⟨k, hk⟩ := Scheme.exists_isAffine_of_isLimit
       (opensDiagram D b U) (opensCone D c b U) (isLimitOpensCone D c _hc b U)
     refine ⟨k, ?_⟩
@@ -74,7 +74,7 @@ theorem eventually_affine
   let g : op j ⟶ i := (homOfLE hij).op
   apply HasAffineProperty.of_iSup_eq_top (P := @IsAffineHom) V 𝒰.iSup_opensRange
   intro a
-  change IsAffineOpen (h.app (op j) ⁻¹ᵁ (V a).1)
+  change IsAffineOpen (h.app (op j) ⁻¹ᵁ (V a).val)
   have ha := (hk a).preimage (D.map (g ≫ gi a))
   simpa [← Scheme.Hom.comp_preimage, h.naturality (g ≫ gi a)] using ha
 

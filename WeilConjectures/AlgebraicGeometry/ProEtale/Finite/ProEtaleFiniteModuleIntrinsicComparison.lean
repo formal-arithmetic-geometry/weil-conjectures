@@ -136,7 +136,9 @@ theorem finiteCoefficientIntrinsicRealization_exact :
       ((sheafCompose (Scheme.ProEt.topology T)
         (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj
           (Scheme.proEtaleConstantRing T B)) (finiteCoefficientIntrinsicScalarMap T B)
-  exact ⟨this, Functor.additive_of_preserves_binary_products _, inferInstance, inferInstance⟩
+  have := (finiteCoefficientIntrinsicRealization T B).preservesZeroMorphisms_of_full
+  exact ⟨inferInstance, Functor.additive_of_preserves_binary_products _, inferInstance,
+    inferInstance⟩
 
 /-- Additivity of the canonical coefficient realization. -/
 noncomputable instance finiteCoefficientIntrinsicRealization_additive :

@@ -208,9 +208,12 @@ theorem constructibleTorAmplitudeIn_rightDerivedUpperShriek_of_isClosedImmersion
   let e₁ : (L((i)^*[ModuleCat.{u + 1} Λ])).obj ((_root_.DerivedCategory.singleFunctor _ 0).obj
       ((i)_*[ModuleCat.{u + 1} Λ].obj G)) ≅
       (_root_.DerivedCategory.singleFunctor _ 0).obj G :=
-    (singleFunctorCompLeftDerivedUpperStarIso (ModuleCat.{u + 1} Λ) i).app _ ≪≫
+    let e' : (_root_.DerivedCategory.singleFunctor _ 0).obj
+        ((i)^*[ModuleCat.{u + 1} Λ].obj ((i)_*[ModuleCat.{u + 1} Λ].obj G)) ≅
+        (_root_.DerivedCategory.singleFunctor _ 0).obj G :=
       (_root_.DerivedCategory.singleFunctor _ 0).mapIso
         ((asIso (Etale.upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) i).counit).app G)
+    (singleFunctorCompLeftDerivedUpperStarIso (ModuleCat.{u + 1} Λ) i).app _ ≪≫ e'
   let e₂ : (R(i)_![ModuleCat.{u + 1} Λ]).obj (((-⊗ᴸ-(Z)[ModuleCat.{u + 1} Λ]).obj ((R(i)^![Λ]).obj
       K)).obj
       ((_root_.DerivedCategory.singleFunctor _ 0).obj G)) ≅

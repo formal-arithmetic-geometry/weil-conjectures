@@ -78,7 +78,7 @@ theorem dvr_unramified_compositum_base_change
   let S := Localization.AtPrime Q
   let g : S →+* T := IsLocalization.lift (fun s : Q.primeCompl ↦
     show IsUnit (phi s) from by
-      have hs := s.2
+      have hs := s.property
       change ¬ ¬ IsUnit (phi (s : D)) at hs
       exact not_not.mp hs)
   have hg (d : D) : g (algebraMap D S d) = phi d := IsLocalization.lift_eq _ _

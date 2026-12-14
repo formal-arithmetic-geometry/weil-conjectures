@@ -32,12 +32,9 @@ universe u v c r
 open CategoryTheory CategoryTheory.Limits Opposite
 open AlgebraicGeometry AlgebraicGeometry.Scheme WeilConjectures
 namespace AlgebraicGeometry.ProEtale.SpTowerShriek
-attribute [local implicit_reducible]
-  AlgebraicGeometry.ProEtale.VaryingRing.push
-  AlgebraicGeometry.ProEtale.spCoefficientCommRings
-  AlgebraicGeometry.ProEtale.SpTowerShriek.tau
-  CategoryTheory.Functor.ofOpSequence CategoryTheory.Functor.ofSequence
-  WeilConjectures.SemilinearSections.evaluation
+attribute [local implicit_reducible] AlgebraicGeometry.ProEtale.VaryingRing.push
+  AlgebraicGeometry.ProEtale.spCoefficientCommRings AlgebraicGeometry.ProEtale.SpTowerShriek.tau
+  CategoryTheory.Functor.ofOpSequence WeilConjectures.SemilinearSections.evaluation
   SheafOfModules.pushforward PresheafOfModules.pushforward PresheafOfModules.pushforward₀
   PresheafOfModules.pushforward₀Obj AlgebraicGeometry.Scheme.proEtaleRingModuleDirectImage
   AlgebraicGeometry.ProEtale.StrictTower.modulePullback

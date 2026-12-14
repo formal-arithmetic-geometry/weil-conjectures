@@ -179,7 +179,7 @@ theorem isPurelyInseparable_traitGenericCompositum :
   rintro _ ⟨ω, rfl⟩
   obtain ⟨n, s, hs⟩ := IsPurelyInseparable.pow_mem
     (separableClosure (FractionRing (PowerSeries k')) (traitGenericField k')) q ω
-  refine ⟨n, ⟨⟨traitGenericFieldMap k' K s, subset_adjoin _ _ ⟨s, s.2, rfl⟩⟩, ?_⟩⟩
+  refine ⟨n, ⟨⟨traitGenericFieldMap k' K s, subset_adjoin _ _ ⟨s, s.property, rfl⟩⟩, ?_⟩⟩
   change traitGenericFieldMap k' K s = _
   rw [← map_pow, ← hs]
   rfl

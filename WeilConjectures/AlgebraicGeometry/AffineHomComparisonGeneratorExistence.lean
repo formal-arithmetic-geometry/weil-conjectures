@@ -95,10 +95,10 @@ private theorem tilde_map_smul_app {R : CommRingCat.{u}} (M N : ModuleCat.{u} R)
     NatTrans.comp_app, ModuleCat.comp_apply]
   apply Subtype.ext
   funext p
-  change StructureSheaf.Localizations.comapFun (r • h.hom) p.1 _ =
-    r • StructureSheaf.Localizations.comapFun h.hom p.1 _
-  suffices haux : ∀ z, StructureSheaf.Localizations.comapFun (r • h.hom) p.1 z =
-      r • StructureSheaf.Localizations.comapFun h.hom p.1 z from haux _
+  change StructureSheaf.Localizations.comapFun (r • h.hom) p.val _ =
+    r • StructureSheaf.Localizations.comapFun h.hom p.val _
+  suffices haux : ∀ z, StructureSheaf.Localizations.comapFun (r • h.hom) p.val z =
+      r • StructureSheaf.Localizations.comapFun h.hom p.val z from haux _
   intro z
   induction z using LocalizedModule.induction_on with
   | h m t =>
@@ -144,27 +144,27 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Global linear maps extend to a morphism into the internal Hom sheaf
 (Stacks, Tags 01I7 and 01HV). -/
 theorem exists_affineHom_generator_extension {Y : Scheme.{u}} (U : Y.affineOpens)
-    (M N : ModuleCat.{u} Γ(Y, U.1)) :
-    ∀ (T : ModuleCat.{u} Γ(Y, U.1) ⥤ U.1.toScheme.Modules)
-      (e : T.obj (ModuleCat.of Γ(Y, U.1) Γ(Y, U.1)) ≅
-        SheafOfModules.unit U.1.toScheme.ringCatSheaf),
-      T = tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom →
-      HEq e ((Scheme.Modules.restrictFunctor U.2.isoSpec.hom).mapIso tildeSelf ≪≫
-        Scheme.Modules.restrictUnitIso U.2.isoSpec.hom) →
-    ∃ c : T.obj (ModuleCat.of Γ(Y, U.1) (M ⟶ N)) ⟶
-        SheafOfModules.homObj (R := U.1.toScheme.toRingedSpace.sheaf) (T.obj M) (T.obj N),
+    (M N : ModuleCat.{u} Γ(Y, U.val)) :
+    ∀ (T : ModuleCat.{u} Γ(Y, U.val) ⥤ U.val.toScheme.Modules)
+      (e : T.obj (ModuleCat.of Γ(Y, U.val) Γ(Y, U.val)) ≅
+        SheafOfModules.unit U.val.toScheme.ringCatSheaf),
+      T = tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom →
+      HEq e ((Scheme.Modules.restrictFunctor U.property.isoSpec.hom).mapIso tildeSelf ≪≫
+        Scheme.Modules.restrictUnitIso U.property.isoSpec.hom) →
+    ∃ c : T.obj (ModuleCat.of Γ(Y, U.val) (M ⟶ N)) ⟶
+        SheafOfModules.homObj (R := U.val.toScheme.toRingedSpace.sheaf) (T.obj M) (T.obj N),
       ∀ h : M ⟶ N,
         (e.inv ≫ T.map (ModuleCat.ofHom
-          (LinearMap.toSpanSingleton Γ(Y, U.1) (ModuleCat.of Γ(Y, U.1) (M ⟶ N)) h))) ≫ c =
-          (SheafOfModules.homObj (R := U.1.toScheme.toRingedSpace.sheaf)
+          (LinearMap.toSpanSingleton Γ(Y, U.val) (ModuleCat.of Γ(Y, U.val) (M ⟶ N)) h))) ≫ c =
+          (SheafOfModules.homObj (R := U.val.toScheme.toRingedSpace.sheaf)
             (T.obj M) (T.obj N)).unitHomEquiv.symm
               ((SheafOfModules.homObjSectionsEquiv (T.obj M) (T.obj N)).symm (T.map h)) := by
   intro T e hT _
   subst T
-  let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
-  let F := SheafOfModules.homObj (R := U.1.toScheme.toRingedSpace.sheaf)
+  let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
+  let F := SheafOfModules.homObj (R := U.val.toScheme.toRingedSpace.sheaf)
     (T.obj M) (T.obj N)
-  let α (h : M ⟶ N) : T.obj (ModuleCat.of Γ(Y, U.1) Γ(Y, U.1)) ⟶ F :=
+  let α (h : M ⟶ N) : T.obj (ModuleCat.of Γ(Y, U.val) Γ(Y, U.val)) ⟶ F :=
     e.hom ≫ F.unitHomEquiv.symm
       ((SheafOfModules.homObjSectionsEquiv (T.obj M) (T.obj N)).symm (T.map h))
   have hLeft : T.IsLeftAdjoint := by
@@ -176,20 +176,20 @@ theorem exists_affineHom_generator_extension {Y : Scheme.{u}} (U : Y.affineOpens
   have hadd : ∀ h k : M ⟶ N, α (h + k) = α h + α k := by
     intro h k
     simp only [α, F, T.map_add, hom_section_add, Preadditive.comp_add]
-  have hsmul : ∀ (r : Γ(Y, U.1)) (h : M ⟶ N),
+  have hsmul : ∀ (r : Γ(Y, U.val)) (h : M ⟶ N),
       α (r • h) =
-        T.map (ModuleCat.ofHom (LinearMap.toSpanSingleton Γ(Y, U.1) Γ(Y, U.1) r)) ≫
+        T.map (ModuleCat.ofHom (LinearMap.toSpanSingleton Γ(Y, U.val) Γ(Y, U.val) r)) ≫
           α h := by
     intro r h
-    let q (Z : U.1.toScheme.Opens) : Γ(U.1.toScheme, Z) :=
-      (U.2.isoSpec.hom.appIso Z).hom
-        ((Spec Γ(Y, U.1)).presheaf.map (U.2.isoSpec.hom ''ᵁ Z).leTop.op
-          ((Scheme.ΓSpecIso Γ(Y, U.1)).inv r))
-    have hs (P Q : ModuleCat.{u} Γ(Y, U.1)) (k : P ⟶ Q)
-        (Z : U.1.toScheme.Opens) (z : (T.obj P).val.obj (Opposite.op Z)) :
+    let q (Z : U.val.toScheme.Opens) : Γ(U.val.toScheme, Z) :=
+      (U.property.isoSpec.hom.appIso Z).hom
+        ((Spec Γ(Y, U.val)).presheaf.map (U.property.isoSpec.hom ''ᵁ Z).leTop.op
+          ((Scheme.ΓSpecIso Γ(Y, U.val)).inv r))
+    have hs (P Q : ModuleCat.{u} Γ(Y, U.val)) (k : P ⟶ Q)
+        (Z : U.val.toScheme.Opens) (z : (T.obj P).val.obj (Opposite.op Z)) :
         (T.map (r • k)).val.app (Opposite.op Z) z =
           q Z • (T.map k).val.app (Opposite.op Z) z :=
-      restrict_tilde_map_smul_app U.2.isoSpec.hom P Q r k Z z
+      restrict_tilde_map_smul_app U.property.isoSpec.hom P Q r k Z z
     apply SheafOfModules.hom_ext
     apply PresheafOfModules.hom_ext
     intro V
@@ -202,42 +202,42 @@ theorem exists_affineHom_generator_extension {Y : Scheme.{u}} (U : Y.affineOpens
         ((SheafOfModules.homObjSectionsEquiv (T.obj M) (T.obj N)).symm
           (T.map h))).val.app V
         (e.hom.val.app V ((T.map (ModuleCat.ofHom
-          (LinearMap.toSpanSingleton Γ(Y, U.1) Γ(Y, U.1) r))).val.app V x))
+          (LinearMap.toSpanSingleton Γ(Y, U.val) Γ(Y, U.val) r))).val.app V x))
     apply PresheafOfModules.hom_ext
     intro W
     apply ModuleCat.hom_ext
     ext m
-    change U.1.toScheme.sheaf.obj.map W.unop.hom.op (e.hom.val.app V x) •
+    change U.val.toScheme.sheaf.obj.map W.unop.hom.op (e.hom.val.app V x) •
         (T.map (r • h)).val.app (Opposite.op W.unop.left) m =
-      U.1.toScheme.sheaf.obj.map W.unop.hom.op
+      U.val.toScheme.sheaf.obj.map W.unop.hom.op
         (e.hom.val.app V ((T.map (ModuleCat.ofHom
-          (LinearMap.toSpanSingleton Γ(Y, U.1) Γ(Y, U.1) r))).val.app V x)) •
+          (LinearMap.toSpanSingleton Γ(Y, U.val) Γ(Y, U.val) r))).val.app V x)) •
         (T.map h).val.app (Opposite.op W.unop.left) m
     rw [hs M N h W.unop.left m]
-    have hmul : ModuleCat.ofHom (LinearMap.toSpanSingleton Γ(Y, U.1) Γ(Y, U.1) r) =
-        r • 𝟙 (ModuleCat.of Γ(Y, U.1) Γ(Y, U.1)) := by
+    have hmul : ModuleCat.ofHom (LinearMap.toSpanSingleton Γ(Y, U.val) Γ(Y, U.val) r) =
+        r • 𝟙 (ModuleCat.of Γ(Y, U.val) Γ(Y, U.val)) := by
       apply ModuleCat.hom_ext
       apply LinearMap.ext_ring
       simp [LinearMap.toSpanSingleton_apply]
     have hx : (T.map (ModuleCat.ofHom
-        (LinearMap.toSpanSingleton Γ(Y, U.1) Γ(Y, U.1) r))).val.app V x =
+        (LinearMap.toSpanSingleton Γ(Y, U.val) Γ(Y, U.val) r))).val.app V x =
         q V.unop • x := by
       rw [hmul, hs, T.map_id]
       change q V.unop • x = q V.unop • x
       rfl
     rw [hx, (e.hom.val.app V).hom.map_smul]
-    change _ = U.1.toScheme.sheaf.obj.map W.unop.hom.op
-      (q V.unop * (show Γ(U.1.toScheme, V.unop) from e.hom.val.app V x)) • _
-    rw [map_mul, restrict_scalar_naturality U.2.isoSpec.hom r W.unop.hom]
-    let a : Γ(U.1.toScheme, W.unop.left) :=
-      U.1.toScheme.sheaf.obj.map W.unop.hom.op (e.hom.val.app V x)
+    change _ = U.val.toScheme.sheaf.obj.map W.unop.hom.op
+      (q V.unop * (show Γ(U.val.toScheme, V.unop) from e.hom.val.app V x)) • _
+    rw [map_mul, restrict_scalar_naturality U.property.isoSpec.hom r W.unop.hom]
+    let a : Γ(U.val.toScheme, W.unop.left) :=
+      U.val.toScheme.sheaf.obj.map W.unop.hom.op (e.hom.val.app V x)
     let z : (T.obj N).val.obj (Opposite.op W.unop.left) :=
       (T.map h).val.app (Opposite.op W.unop.left) m
     change a • (q W.unop.left • z) = (q W.unop.left * a) • z
     rw [mul_smul]
     exact smul_comm a (q W.unop.left) z
   obtain ⟨c, hc⟩ := extend_balanced T T.rightAdjoint (Adjunction.ofIsLeftAdjoint T)
-    (ModuleCat.of Γ(Y, U.1) (M ⟶ N)) F α hadd hsmul
+    (ModuleCat.of Γ(Y, U.val) (M ⟶ N)) F α hadd hsmul
   refine ⟨c, fun h ↦ ?_⟩
   rw [Category.assoc, hc]
   change e.inv ≫ (e.hom ≫ _) = _

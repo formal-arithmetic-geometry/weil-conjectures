@@ -94,7 +94,8 @@ variable {k K₀ : Type u} [Field k] [Field K₀] [Algebra k K₀] (k' K : Type 
   (hh : h ≫ Y.hom = Y₀.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap k K₀)))
   {J : Y.left.IdealSheafData} {J₀ : Y₀.left.IdealSheafData}
   (hJ : ∀ ⦃U' : Y₀.left.AffineZariskiSite⦄ ⦃U : Y.left.AffineZariskiSite⦄
-    (hU : U'.1 ≤ h ⁻¹ᵁ U.1), (J.siteIdeal U).map (h.appLE U.1 U'.1 hU).hom ≤ J₀.siteIdeal U')
+    (hU : U'.val ≤ h ⁻¹ᵁ U.val), (J.siteIdeal U).map (h.appLE U.val U'.val hU).hom ≤ J₀.siteIdeal
+        U')
 
 include hh in
 /-- The morphism of deformation spaces `D_{J₀} Y₀ ⟶ D_J Y` lies over `𝔸¹_{K₀} ⟶ 𝔸¹_k`. -/
@@ -257,8 +258,8 @@ omit [Algebra k K] [IsScalarTower k K₀ K] [IsScalarTower k k' K] in
 soon as `J' ⊆ ker f`. -/
 lemma siteIdeal_map_appLE_le_bot_of_le_ker {Z₀ Y' : Scheme.{u}} {J' : Y'.IdealSheafData}
     (f : Z₀ ⟶ Y') (hf : J' ≤ f.ker) ⦃U' : Z₀.AffineZariskiSite⦄ ⦃U : Y'.AffineZariskiSite⦄
-    (hU : U'.1 ≤ f ⁻¹ᵁ U.1) :
-    (J'.siteIdeal U).map (f.appLE U.1 U'.1 hU).hom ≤
+    (hU : U'.val ≤ f ⁻¹ᵁ U.val) :
+    (J'.siteIdeal U).map (f.appLE U.val U'.val hU).hom ≤
       (⊥ : Z₀.IdealSheafData).siteIdeal U' :=
   IdealSheafData.siteIdeal_map_appLE_le_of_le_map (by rwa [IdealSheafData.map_bot]) hU
 

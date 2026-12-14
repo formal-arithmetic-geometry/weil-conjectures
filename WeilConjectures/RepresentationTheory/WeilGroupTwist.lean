@@ -329,7 +329,7 @@ theorem exists_pow_commute_of_finite (ρ : Representation k W V) (H : Subgroup W
     (hH : (ρ '' H).Finite) (F : W) : ∃ n : ℕ, 0 < n ∧ ∀ i ∈ H, Commute (ρ (F ^ n)) (ρ i) := by
   have := hH.to_subtype
   let f : ℕ → ρ '' H → ρ '' H := fun n x ↦ ⟨ρ (F ^ n) * x * ρ ((F ^ n)⁻¹), by
-    obtain ⟨i, hi, hx⟩ := x.2
+    obtain ⟨i, hi, hx⟩ := x.property
     exact ⟨F ^ n * i * (F ^ n)⁻¹, Subgroup.Normal.conj_mem i hi _, by
       rw [map_mul, map_mul, hx]⟩⟩
   obtain ⟨a, c, hne, hac⟩ := Finite.exists_ne_map_eq_of_infinite f

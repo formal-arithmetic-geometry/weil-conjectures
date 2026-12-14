@@ -144,10 +144,10 @@ private theorem ring_iso_inv_eq {R S : CommRingCat.{u}} (e : R ≅ S)
 
 omit [IsClosedImmersion i] in
 private theorem affineData_induction (A : AffineData i) (U : X.affineOpens)
-    (P : A.algebra.right.obj.obj (op (i ⁻¹ᵁ U.1)) → Prop)
+    (P : A.algebra.right.obj.obj (op (i ⁻¹ᵁ U.val)) → Prop)
     (hz : P 0)
-    (hrep : ∀ (n : ℕ) (a : (power i n).val.obj (op U.1)),
-      P (homogeneousClass i A.algebra A.inclusion n U.1 a))
+    (hrep : ∀ (n : ℕ) (a : (power i n).val.obj (op U.val)),
+      P (homogeneousClass i A.algebra A.inclusion n U.val a))
     (hadd : ∀ a b, P a → P b → P (a + b)) : ∀ a, P a := by
   obtain ⟨e, he⟩ := A.affineChart U
   have hh (y : Ideal.associatedGraded (i.ker.ideal U)) : P (e.inv y) := by
@@ -157,14 +157,14 @@ private theorem affineData_induction (A : AffineData i) (U : X.affineOpens)
     | of n y =>
       induction y using Submodule.Quotient.induction_on with
       | _ y =>
-        have hy : y.val ∈ Set.range ((powerInclusion i n).val.app (op U.1)) := by
-          change y.val ∈ Set.range ((Scheme.idealSheafPower i.ker.toModulesι n).2.app U.1)
+        have hy : y.val ∈ Set.range ((powerInclusion i n).val.app (op U.val)) := by
+          change y.val ∈ Set.range ((Scheme.idealSheafPower i.ker.toModulesι n).2.app U.val)
           rw [power_affine_range i.ker U n]
           exact y.property
         obtain ⟨a, ha⟩ := hy
         obtain ⟨hm, heq⟩ := he n a
         have h : e.inv (DirectSum.of _ n (Submodule.Quotient.mk y)) =
-            homogeneousClass i A.algebra A.inclusion n U.1 a := by
+            homogeneousClass i A.algebra A.inclusion n U.val a := by
           apply ring_iso_inv_eq e
           exact heq.trans (congrArg (fun t : ↥(i.ker.ideal U ^ n) ↦
             DirectSum.of (Ideal.associatedGradedPiece (i.ker.ideal U)) n
@@ -213,9 +213,9 @@ theorem affineData_stalk_chart (A : AffineData i) : ∀ z : Z,
       A.algebra.right.obj.obj (op (i ⁻¹ᵁ U)) →+ Ideal.associatedGraded K :=
     e.toAddMonoidHom.comp
       (TopCat.Presheaf.germ A.algebra.right.obj (i ⁻¹ᵁ U) z hz).hom.toAddMonoidHom
-  have hmulU (U : X.affineOpens) (hz : i z ∈ U.1)
-      (a b : A.algebra.right.obj.obj (op (i ⁻¹ᵁ U.1))) :
-      f U.1 hz (a * b) = f U.1 hz a * f U.1 hz b := by
+  have hmulU (U : X.affineOpens) (hz : i z ∈ U.val)
+      (a b : A.algebra.right.obj.obj (op (i ⁻¹ᵁ U.val))) :
+      f U.val hz (a * b) = f U.val hz a * f U.val hz b := by
     apply affineData_induction i A U (fun a ↦ ∀ b, _ = _) ?_ ?_ ?_ a b
     · intro b
       simp only [zero_mul, map_zero]
@@ -224,25 +224,25 @@ theorem affineData_stalk_chart (A : AffineData i) : ∀ z : Z,
       · simp only [mul_zero, map_zero]
       · intro n b
         obtain ⟨c, hc⟩ := power_affine_product i.ker m n U a b
-        rw [A.multiplication m n U.1 a b c hc]
-        obtain ⟨ha, hea⟩ := he m U.1 hz a
-        obtain ⟨hb, heb⟩ := he n U.1 hz b
-        obtain ⟨hd, hed⟩ := he (m + n) U.1 hz c
-        let g : Γ(X, U.1) →+* X.presheaf.stalk (i z) :=
-          (X.presheaf.germ U.1 (i z) hz).hom
+        rw [A.multiplication m n U.val a b c hc]
+        obtain ⟨ha, hea⟩ := he m U.val hz a
+        obtain ⟨hb, heb⟩ := he n U.val hz b
+        obtain ⟨hd, hed⟩ := he (m + n) U.val hz c
+        let g : Γ(X, U.val) →+* X.presheaf.stalk (i z) :=
+          (X.presheaf.germ U.val (i z) hz).hom
         let aa : ↥(K ^ m) :=
-          ⟨g ((powerInclusion i m).val.app (op U.1) a), ha⟩
+          ⟨g ((powerInclusion i m).val.app (op U.val) a), ha⟩
         let bb : ↥(K ^ n) :=
-          ⟨g ((powerInclusion i n).val.app (op U.1) b), hb⟩
+          ⟨g ((powerInclusion i n).val.app (op U.val) b), hb⟩
         let dd : ↥(K ^ (m + n)) :=
-          ⟨g ((powerInclusion i (m + n)).val.app (op U.1) c), hd⟩
+          ⟨g ((powerInclusion i (m + n)).val.app (op U.val) c), hd⟩
         let ab : ↥(K ^ (m + n)) :=
           ⟨aa.val * bb.val, by rw [pow_add]; exact Ideal.mul_mem_mul ha hb⟩
         have hdc : dd = ab := by
           apply Subtype.ext
-          change g ((powerInclusion i (m + n)).val.app (op U.1) c) =
-            g ((powerInclusion i m).val.app (op U.1) a) *
-              g ((powerInclusion i n).val.app (op U.1) b)
+          change g ((powerInclusion i (m + n)).val.app (op U.val) c) =
+            g ((powerInclusion i m).val.app (op U.val) a) *
+              g ((powerInclusion i n).val.app (op U.val) b)
           exact (congrArg g hc).trans (g.map_mul _ _)
         have hq := congrArg (fun t : ↥(K ^ (m + n)) ↦
           DirectSum.of (Ideal.associatedGradedPiece K) (m + n) (Submodule.Quotient.mk t))
@@ -250,16 +250,16 @@ theorem affineData_stalk_chart (A : AffineData i) : ∀ z : Z,
         exact hed.trans (hq.trans ((Ideal.associatedGraded_mul K m n aa bb).symm.trans
           (congrArg₂ (fun x y : Ideal.associatedGraded K ↦ x * y) hea.symm heb.symm)))
       · intro b c hb hc
-        exact addHom_mul_add (f U.1 hz) _ b c hb hc
+        exact addHom_mul_add (f U.val hz) _ b c hb hc
     · intro a c ha hc b
-      exact addHom_add_mul (f U.1 hz) a c b (ha b) (hc b)
+      exact addHom_add_mul (f U.val hz) a c b (ha b) (hc b)
   have hmul (a b : TopCat.Presheaf.stalk (C := CommRingCat) A.algebra.right.obj z) :
       e (a * b) = e a * e b := by
     obtain ⟨U, hzU, a, rfl⟩ := TopCat.Presheaf.exists_germ_eq A.algebra.right.obj a
     obtain ⟨V, hzV, b, rfl⟩ := TopCat.Presheaf.exists_germ_eq A.algebra.right.obj b
     have hb := X.isBasis_affineOpens.of_isInducing i.isClosedEmbedding.isInducing
     obtain ⟨W, ⟨_, ⟨T, hT, rfl⟩, rfl⟩, hzW, hWU⟩ :=
-      hb.exists_subset_of_mem_open (show z ∈ U ⊓ V from ⟨hzU, hzV⟩) (U ⊓ V).2
+      hb.exists_subset_of_mem_open (show z ∈ U ⊓ V from ⟨hzU, hzV⟩) (U ⊓ V).is_open'
     have hTU : i ⁻¹ᵁ T ≤ U := hWU.trans inf_le_left
     have hTV : i ⁻¹ᵁ T ≤ V := hWU.trans inf_le_right
     let aa := A.algebra.right.obj.map (homOfLE hTU).op a

@@ -52,7 +52,7 @@ theorem Scheme.Hom.exists_equiv_ker_powMonoidHom_pic_torsionSubgroupScheme
         ∀ L, ∃ h, ψ L ≫ torsionSubgroupScheme.ι J n =
           e.homEquiv.symm ((toSheafify (fppfTopology.over (Spec (.of k)))
             (picardSubfunctorDegree f 0).toFunctor).app _
-              ⟨Pic.map (pullback.fst f (𝟙_ (Over (Spec (.of k)))).hom) L.1, h⟩) := by
+              ⟨Pic.map (pullback.fst f (𝟙_ (Over (Spec (.of k)))).hom) L.val, h⟩) := by
   classical
   have hn0 : n ≠ 0 := by
     rintro rfl
@@ -78,30 +78,30 @@ theorem Scheme.Hom.exists_equiv_ker_powMonoidHom_pic_torsionSubgroupScheme
   obtain ⟨J, hJ, e, -, -, -, he, ψ₀, hψ₀⟩ := exists_jacobian (k := k) (X := C)
   let := hJ
   -- an `n`-torsion class has degree zero
-  have hd (L : (powMonoidHom n : C.Pic →* C.Pic).ker) : L.1 ∈ picardZero k C := by
-    have h : (Scheme.picDegreeHom k C L.1) ^ n = 1 := by
-      rw [← map_pow, show L.1 ^ n = 1 from L.2, map_one]
-    have hz : (n : ℤ) * Multiplicative.toAdd (Scheme.picDegreeHom k C L.1) = 0 :=
+  have hd (L : (powMonoidHom n : C.Pic →* C.Pic).ker) : L.val ∈ picardZero k C := by
+    have h : (Scheme.picDegreeHom k C L.val) ^ n = 1 := by
+      rw [← map_pow, show L.val ^ n = 1 from L.property, map_one]
+    have hz : (n : ℤ) * Multiplicative.toAdd (Scheme.picDegreeHom k C L.val) = 0 :=
       congrArg Multiplicative.toAdd h
     exact congrArg Multiplicative.ofAdd
       ((mul_eq_zero.mp hz).resolve_left (Int.natCast_ne_zero.mpr hn0))
   let φ : (powMonoidHom n : C.Pic →* C.Pic).ker ≃
       AddSubgroup.torsionBy (Additive (𝟙_ (Over (Spec (.of k))) ⟶ J)) (n : ℤ) :=
-    { toFun L := ⟨Additive.ofMul (ψ₀ ⟨L.1, hd L⟩), by
+    { toFun L := ⟨Additive.ofMul (ψ₀ ⟨L.val, hd L⟩), by
         rw [AddSubgroup.torsionBy.nsmul_iff]
-        change Additive.ofMul ((ψ₀ ⟨L.1, hd L⟩) ^ n) = 0
-        rw [← map_pow, show (⟨L.1, hd L⟩ : picardZero k C) ^ n = 1 from
-          Subtype.ext L.2, map_one]
+        change Additive.ofMul ((ψ₀ ⟨L.val, hd L⟩) ^ n) = 0
+        rw [← map_pow, show (⟨L.val, hd L⟩ : picardZero k C) ^ n = 1 from
+          Subtype.ext L.property, map_one]
         rfl⟩
-      invFun x := ⟨(ψ₀.symm x.1.toMul).1, by
-        change (ψ₀.symm x.1.toMul).1 ^ n = 1
-        have h : (x.1.toMul) ^ n = 1 :=
-          congrArg Additive.toMul ((AddSubgroup.torsionBy.nsmul_iff).mp x.2)
+      invFun x := ⟨(ψ₀.symm x.val.toMul).val, by
+        change (ψ₀.symm x.val.toMul).val ^ n = 1
+        have h : (x.val.toMul) ^ n = 1 :=
+          congrArg Additive.toMul ((AddSubgroup.torsionBy.nsmul_iff).mp x.property)
         rw [← Subgroup.coe_pow, ← map_pow, h, map_one, Subgroup.coe_one]⟩
       left_inv L := Subtype.ext (by simp)
       right_inv x := Subtype.ext (by simp) }
   refine ⟨J, hJ, e, he, φ.trans (torsionByEquiv J n), fun L ↦ ?_⟩
-  obtain ⟨h, hL⟩ := hψ₀ ⟨L.1, hd L⟩
+  obtain ⟨h, hL⟩ := hψ₀ ⟨L.val, hd L⟩
   refine ⟨h, ?_⟩
   rw [Equiv.trans_apply, torsionByEquiv, torsionByPointsEquiv_comp_ι]
   exact hL

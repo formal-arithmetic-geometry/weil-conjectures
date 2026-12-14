@@ -87,7 +87,7 @@ theorem diagonalClosure_scalarFrame
     (l : ℕ) [Fact l.Prime] (Y : Scheme.{u})
     [IsNoetherian Y] [IsNoetherian (ProjectiveLine Y)] [IsNoetherian (diagonalSurface Y)]
     (hY : IsUnit (l : Γ(Y, ⊤))) (E : PadicAlgCl.FiniteIntermediateField l)
-    (d : Diagram (Profinite.continuousMapRingObj.{u} E.1) Y
+    (d : Diagram (Profinite.continuousMapRingObj.{u} E.val) Y
       (fun X ↦ spRationalTwist X l E)) :
     Nonempty (ScalarFrame (Profinite.padicSubfieldRingObjToPadicAlgCl l E) Y
       (fun X ↦ spRationalTwist X l E) (fun X ↦ spQbarTwist X l)

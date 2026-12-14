@@ -79,6 +79,17 @@ noncomputable def finiteCoefficientConstantFunctorObjSelfIso (Y : Scheme.{u}) :
       (ModuleCat.of (ULift.{u + 1} T) (ULift.{u + 1} T)) ≅ 𝟙_ _ :=
   (finiteCoefficientDerivedEquivalence Y T).inverse.mapIso
       (((ν^*(Y)[ModuleCat.{u + 1} (ULift.{u + 1} T)]).mapDerivedCategorySingleFunctor 0).app _ ≪≫
+        (by
+          simpa only [Functor.comp_obj] using
+            (DerivedCategory.singleFunctor _ 0).mapIso
+              ((ν^*(Y)[ModuleCat.{u + 1} (ULift.{u + 1} T)]).mapIso
+                ((constantSheaf Y.smallEtaleTopology
+                    (ModuleCat.{u + 1} (ULift.{u + 1} T))).mapIso
+                      (show ModuleCat.of (ULift.{u + 1} T) (ULift.{u + 1} T) ≅ 𝟙_ _ from
+                        Iso.refl _) ≪≫
+                  (Functor.Monoidal.εIso
+                    (constantSheaf Y.smallEtaleTopology
+                      (ModuleCat.{u + 1} (ULift.{u + 1} T)))).symm))) ≪≫
         (DerivedCategory.singleFunctor _ 0).mapIso (comparisonUpperStarUnitIso _ Y) ≪≫
         DerivedCategory.singleFunctorObjUnitIso _) ≪≫
     (finiteCoefficientDerivedEquivalence Y T).inverse.mapIso

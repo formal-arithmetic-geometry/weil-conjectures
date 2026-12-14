@@ -130,6 +130,349 @@ private theorem completion_roos_composite
   rw [reassoc_of% hc, reassoc_of% hf]
   simp only [← Q.map_comp, hk]
 
+private theorem pullback_gamma_normalization (W : Bool → Scheme.{u})
+    (ME : CompletedOperations.Models.{u, u} l E W)
+    (f : W true ⟶ W false)
+    (P : (integralOperationsGoodComplex.{u, u} l E (W false)).FullSubcategory)
+    (K : DerivedCategory (scalarReductionSource.{u, u} l E (W false)))
+    (eP : DerivedCategory.Q.obj P.obj ≅ K)
+    (C : CochainComplex (coefficientSequenceModules.{u, u} l E (W false)) ℤ)
+    (eC : (ME.calculus false).reduction.obj (DerivedCategory.Q.obj P.obj) ≅
+      DerivedCategory.Q.obj C)
+    (R : (integralOperationsGoodComplex.{u, u} l E (W true)).FullSubcategory)
+    (eR : DerivedCategory.Q.obj R.obj ≅ (integralDerivedPullback.{u, u} l E f).obj K)
+    (qE : (((coefficientSequenceRestriction l E (W true)).mapHomologicalComplex (.up ℤ)).obj
+      (((integralComparisonSequencePullback l E f).mapHomologicalComplex (.up ℤ)).obj C)).asFunctor
+          ≅
+      (integralOperationsPullbackTowerFunctor l E f).obj P.obj)
+    (hME : (ME.pullback f).realization.hom.app (DerivedCategory.Q.obj P.obj) ≫
+        (coefficientSequenceLimit l E (W true)).map
+          ((integralComparisonDerivedSequencePullback l E f).map eC.hom) ≫
+        (coefficientSequenceLimit l E (W true)).map
+          ((integralComparisonSequencePullback l E f).mapDerivedCategoryFactors.hom.app C) ≫
+        (integralComparisonRoosBridge l E (W true) (ME.roos true) _).hom ≫
+        DerivedCategory.Q.map (integralOperationsRoosFunctor.map qE.hom) =
+      (integralDerivedPullbackComparison l E f).hom.app P) :
+    let F := integralDerivedPullback l E f
+    let H := ((integralComparisonSequencePullback l E f).mapHomologicalComplex (.up ℤ)).obj C
+    let TE := coefficientSequenceLimit l E (W true)
+    let z := (integralComparisonDerivedSequencePullback l E f).map
+      ((ME.calculus false).reduction.map eP.inv ≫ eC.hom) ≫
+      (integralComparisonSequencePullback l E f).mapDerivedCategoryFactors.hom.app C
+    let γ := eR.hom ≫ (ME.pullback f).realization.hom.app K ≫ TE.map z
+    γ = eR.hom ≫ F.map eP.inv ≫
+      (integralDerivedPullbackComparison l E f).hom.app P ≫
+      DerivedCategory.Q.map (integralOperationsRoosMap qE.inv) ≫
+      (integralComparisonRoosBridge l E (W true) (ME.roos true) H).inv := by
+  dsimp only
+  let F := integralDerivedPullback l E f
+  let H := ((integralComparisonSequencePullback l E f).mapHomologicalComplex (.up ℤ)).obj C
+  let TE := coefficientSequenceLimit l E (W true)
+  let z := (integralComparisonDerivedSequencePullback l E f).map
+    ((ME.calculus false).reduction.map eP.inv ≫ eC.hom) ≫
+    (integralComparisonSequencePullback l E f).mapDerivedCategoryFactors.hom.app C
+  let γ := eR.hom ≫ (ME.pullback f).realization.hom.app K ≫ TE.map z
+  let b := integralComparisonRoosBridge l E (W true) (ME.roos true) H
+  let qe := DerivedCategory.Q.mapIso (integralOperationsRoosFunctor.mapIso qE)
+  have hnat := (ME.pullback f).realization.hom.naturality eP.inv
+  dsimp only [Functor.comp_map] at hnat
+  have hγcomp : γ ≫ b.hom ≫ qe.hom =
+      eR.hom ≫ F.map eP.inv ≫ (integralDerivedPullbackComparison l E f).hom.app P := by
+    dsimp only [γ, z, b, qe, Iso.trans_hom, Functor.mapIso_hom]
+    simp only [Functor.map_comp, Category.assoc]
+    rw [← Category.assoc ((ME.pullback f).realization.hom.app K), ← hnat]
+    simp only [Category.assoc]
+    rw [hME]
+  change γ = eR.hom ≫ F.map eP.inv ≫
+    (integralDerivedPullbackComparison l E f).hom.app P ≫ qe.inv ≫ b.inv
+  apply (cancel_mono (b.hom ≫ qe.hom)).1
+  simpa only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id,
+    Category.comp_id] using hγcomp
+
+section PullbackCompletionProof
+variable (W : Bool → Scheme.{u})
+    (ME : CompletedOperations.Models.{u, u} l E W)
+    (ρ : IntegralComparisonRoosModel.{u, u} l L (W true))
+    (f : W true ⟶ W false)
+    (P : (integralOperationsGoodComplex.{u, u} l E (W false)).FullSubcategory)
+    (K : DerivedCategory (scalarReductionSource.{u, u} l E (W false)))
+    (eP : DerivedCategory.Q.obj P.obj ≅ K)
+    (C : CochainComplex (coefficientSequenceModules.{u, u} l E (W false)) ℤ)
+    (eC : (ME.calculus false).reduction.obj (DerivedCategory.Q.obj P.obj) ≅ DerivedCategory.Q.obj C)
+    (κ : ∀ n : ℕ,
+      ((coefficientSequenceEvaluation.{u, u} l E (W false) n).mapHomologicalComplex (.up ℤ)).obj C ≅
+        (unrestrictedIntegralFiniteComplex.{u, u} l E (W false) n).obj P.obj)
+    (hp : CoefficientReductionPresentation.{u, u} l E (W false)
+      (ME.calculus false).toCoefficientDerivedSystemReduction P.obj P.property.1 C eC κ)
+    (hc : IsIntegralComparisonPresentationCoherent.{u, u} l E (W false)
+      (ME.calculus false) P.obj C eC κ)
+    (q :
+    (((coefficientSequenceRestriction.{u, u} l L (W true)).mapHomologicalComplex (.up ℤ)).obj
+      ((((integralComparisonSequencePullback.{u, u} l L f).mapHomologicalComplex (.up ℤ)).obj
+        (((integralComparisonSequenceScalarModel.{u, u} l E L ι (W false)).E.mapHomologicalComplex
+          (.up ℤ)).obj C)))).asFunctor ≅
+      (integralOperationsPullbackTowerFunctor.{u, u} l L f).obj
+        (((integralOrdinaryScalar l E L ι (W false)).mapHomologicalComplex (.up ℤ)).obj P.obj))
+    (hq : ScalarPullbackQuotientFormula l E L ι f P C κ q)
+    (R : (integralOperationsGoodComplex.{u, u} l E (W true)).FullSubcategory)
+    (eR : DerivedCategory.Q.obj R.obj ≅
+      (integralDerivedPullback.{u, u} l E f).obj K)
+    (D : CochainComplex (coefficientSequenceModules.{u, u} l E (W true)) ℤ)
+    (eD : (ME.calculus true).reduction.obj (DerivedCategory.Q.obj R.obj) ≅
+      DerivedCategory.Q.obj D)
+    (κD : ∀ n : ℕ,
+      ((coefficientSequenceEvaluation.{u, u} l E (W true) n).mapHomologicalComplex (.up ℤ)).obj D ≅
+        (unrestrictedIntegralFiniteComplex.{u, u} l E (W true) n).obj R.obj)
+    (hpD : CoefficientReductionPresentation.{u, u} l E (W true)
+      (ME.calculus true).toCoefficientDerivedSystemReduction R.obj R.property.1 D eD κD)
+    (hcD : IsIntegralComparisonPresentationCoherent.{u, u} l E (W true)
+      (ME.calculus true) R.obj D eD κD)
+    (εD : (integralComparisonDerivedSequenceScalar.{u, u} l E L ι (W true)).obj
+        (DerivedCategory.Q.obj D) ≅
+      DerivedCategory.Q.obj
+        (((integralComparisonSequenceScalarModel.{u, u} l E L ι (W true)).E.mapHomologicalComplex
+          (.up ℤ)).obj D))
+    (hεD : εD.hom = (integralComparisonSequenceScalarModel.{u, u} l E L ι (W true)).ε.app D)
+    (qD : (((coefficientSequenceRestriction.{u, u} l L (W true)).mapHomologicalComplex
+        (.up ℤ)).obj
+      (((integralComparisonSequenceScalarModel.{u, u} l E L ι (W true)).E.mapHomologicalComplex
+        (.up ℤ)).obj D)).asFunctor ≅
+      (integralScalarTowerFunctor.{u, u} l E L ι (W true)).obj R.obj)
+    (hqD : ∀ (n : ℕ) (i : ℤ) (U : (W true).ProEtᵒᵖ)
+        (s : (coefficientSequenceCommRingSheaf l L (W true)).obj.obj (op (n, U.unop)))
+        (x : (R.obj.X i).val.obj U),
+        ((qD.hom.app (op n)).f i).val.app U
+          (integralComparisonRestrictedSection l L (W true)
+            ((integralComparisonSequenceScalarModel l E L ι (W true)).E.obj (D.X i)) n U
+            (integralComparisonSequenceTensorSection l E L ι (W true) (D.X i)
+              (op (n, U.unop)) s
+              (integralComparisonSequenceSection l E (W true) (D.X i) n U
+                (((κD n).inv.f i).val.app U
+                  (unrestrictedIntegralTensorSection l E (W true) n (R.obj.X i) U 1 x))))) =
+          integralScalarTensorSection l E L ι (W true) n (R.obj.X i) U s x)
+
+private def scalarPullbackCompletionRoos_statement : Prop :=
+    let T := coefficientSequenceLimit.{u, u} l L (W true)
+    let A := integralComparisonDerivedSequenceScalar.{u, u} l E L ι (W true)
+    let SD :=
+      ((integralComparisonSequenceScalarModel.{u, u} l E L ι (W true)).E.mapHomologicalComplex
+        (.up ℤ)).obj D
+    let rD := T.mapIso (A.mapIso eD ≪≫ εD) ≪≫
+      integralComparisonRoosBridge.{u, u} l L (W true) ρ SD ≪≫
+      DerivedCategory.Q.mapIso (integralOperationsRoosFunctor.mapIso qD)
+    (integralOrdinaryScalar l E L ι (W true)).mapDerivedCategoryFactors.hom.app R.obj ≫
+      DerivedCategory.Q.map ((integralScalarCompletionChain l E L ι (W true)).app R.obj) ≫
+      rD.inv ≫
+      T.map (A.map ((ME.calculus true).reduction.map eR.hom ≫
+        pullbackReduction l E W ME f K)) ≫
+      scalarPullbackRoosCoordinate l E L ι f P C (ME.calculus false) ρ K eP eC q =
+    (integralOrdinaryDerivedScalar l E L ι (W true)).map eR.hom ≫
+      (integralOrdinaryDerivedScalar l E L ι (W true)).map
+        ((integralDerivedPullback.{u, u} l E f).map eP.inv) ≫
+      (integralOrdinaryDerivedScalar l E L ι (W true)).map
+        ((integralDerivedPullbackComparison.{u, u} l E f).hom.app P) ≫
+      (integralOrdinaryScalar l E L ι (W true)).mapDerivedCategoryFactors.hom.app
+        ((integralOperationsPullbackComplexFunctor.{u, u} l E f).obj P.obj) ≫
+      DerivedCategory.Q.map (scalarPullbackChain l E L ι f P.obj)
+
+end PullbackCompletionProof
+
+private theorem scalarPullbackCompletionRoos_proof (W : Bool → Scheme.{u})
+    (ME : CompletedOperations.Models.{u, u} l E W)
+    (ρ : IntegralComparisonRoosModel.{u, u} l L (W true))
+    (f : W true ⟶ W false)
+    (P : (integralOperationsGoodComplex.{u, u} l E (W false)).FullSubcategory)
+    (K : DerivedCategory (scalarReductionSource.{u, u} l E (W false)))
+    (eP : DerivedCategory.Q.obj P.obj ≅ K)
+    (C : CochainComplex (coefficientSequenceModules.{u, u} l E (W false)) ℤ)
+    (eC : (ME.calculus false).reduction.obj (DerivedCategory.Q.obj P.obj) ≅ DerivedCategory.Q.obj C)
+    (κ : ∀ n : ℕ,
+      ((coefficientSequenceEvaluation.{u, u} l E (W false) n).mapHomologicalComplex (.up ℤ)).obj C ≅
+        (unrestrictedIntegralFiniteComplex.{u, u} l E (W false) n).obj P.obj)
+    (hp : CoefficientReductionPresentation.{u, u} l E (W false)
+      (ME.calculus false).toCoefficientDerivedSystemReduction P.obj P.property.1 C eC κ)
+    (hc : IsIntegralComparisonPresentationCoherent.{u, u} l E (W false)
+      (ME.calculus false) P.obj C eC κ)
+    (q :
+    (((coefficientSequenceRestriction.{u, u} l L (W true)).mapHomologicalComplex (.up ℤ)).obj
+      ((((integralComparisonSequencePullback.{u, u} l L f).mapHomologicalComplex (.up ℤ)).obj
+        (((integralComparisonSequenceScalarModel.{u, u} l E L ι (W false)).E.mapHomologicalComplex
+          (.up ℤ)).obj C)))).asFunctor ≅
+      (integralOperationsPullbackTowerFunctor.{u, u} l L f).obj
+        (((integralOrdinaryScalar l E L ι (W false)).mapHomologicalComplex (.up ℤ)).obj P.obj))
+    (hq : ScalarPullbackQuotientFormula l E L ι f P C κ q)
+    (R : (integralOperationsGoodComplex.{u, u} l E (W true)).FullSubcategory)
+    (eR : DerivedCategory.Q.obj R.obj ≅
+      (integralDerivedPullback.{u, u} l E f).obj K)
+    (D : CochainComplex (coefficientSequenceModules.{u, u} l E (W true)) ℤ)
+    (eD : (ME.calculus true).reduction.obj (DerivedCategory.Q.obj R.obj) ≅
+      DerivedCategory.Q.obj D)
+    (κD : ∀ n : ℕ,
+      ((coefficientSequenceEvaluation.{u, u} l E (W true) n).mapHomologicalComplex (.up ℤ)).obj D ≅
+        (unrestrictedIntegralFiniteComplex.{u, u} l E (W true) n).obj R.obj)
+    (hpD : CoefficientReductionPresentation.{u, u} l E (W true)
+      (ME.calculus true).toCoefficientDerivedSystemReduction R.obj R.property.1 D eD κD)
+    (hcD : IsIntegralComparisonPresentationCoherent.{u, u} l E (W true)
+      (ME.calculus true) R.obj D eD κD)
+    (εD : (integralComparisonDerivedSequenceScalar.{u, u} l E L ι (W true)).obj
+        (DerivedCategory.Q.obj D) ≅
+      DerivedCategory.Q.obj
+        (((integralComparisonSequenceScalarModel.{u, u} l E L ι (W true)).E.mapHomologicalComplex
+          (.up ℤ)).obj D))
+    (hεD : εD.hom = (integralComparisonSequenceScalarModel.{u, u} l E L ι (W true)).ε.app D)
+    (qD : (((coefficientSequenceRestriction.{u, u} l L (W true)).mapHomologicalComplex
+        (.up ℤ)).obj
+      (((integralComparisonSequenceScalarModel.{u, u} l E L ι (W true)).E.mapHomologicalComplex
+        (.up ℤ)).obj D)).asFunctor ≅
+      (integralScalarTowerFunctor.{u, u} l E L ι (W true)).obj R.obj)
+    (hqD : ∀ (n : ℕ) (i : ℤ) (U : (W true).ProEtᵒᵖ)
+        (s : (coefficientSequenceCommRingSheaf l L (W true)).obj.obj (op (n, U.unop)))
+        (x : (R.obj.X i).val.obj U),
+        ((qD.hom.app (op n)).f i).val.app U
+          (integralComparisonRestrictedSection l L (W true)
+            ((integralComparisonSequenceScalarModel l E L ι (W true)).E.obj (D.X i)) n U
+            (integralComparisonSequenceTensorSection l E L ι (W true) (D.X i)
+              (op (n, U.unop)) s
+              (integralComparisonSequenceSection l E (W true) (D.X i) n U
+                (((κD n).inv.f i).val.app U
+                  (unrestrictedIntegralTensorSection l E (W true) n (R.obj.X i) U 1 x))))) =
+          integralScalarTensorSection l E L ι (W true) n (R.obj.X i) U s x) :
+    scalarPullbackCompletionRoos_statement l E L ι W ME ρ f P K eP C eC q
+      R eR D eD εD qD := by
+  classical
+  unfold scalarPullbackCompletionRoos_statement
+  dsimp only
+  let X := W true
+  let F := integralDerivedPullback l E f
+  let O := integralOrdinaryDerivedScalar l E L ι X
+  let A := integralComparisonDerivedSequenceScalar l E L ι X
+  let T := coefficientSequenceLimit l L X
+  let S := ME.calculus true
+  let χ := scalarCompletion l E L ι X
+  let SD := ((integralComparisonSequenceScalarModel l E L ι X).E.mapHomologicalComplex
+    (.up ℤ)).obj D
+  let rD := T.mapIso (A.mapIso eD ≪≫ εD) ≪≫
+    integralComparisonRoosBridge l L X ρ SD ≪≫
+    DerivedCategory.Q.mapIso (integralOperationsRoosFunctor.mapIso qD)
+  obtain ⟨SX⟩ := fixedCalculusScalarModel l E L ι X S ρ
+  have hs := scalarCompletionPresentationNormalization l E L ι X S ρ SX
+    R D eD κD hpD hcD εD hεD qD hqD
+  let B := integralComparisonDerivedSequencePullback l E f
+  let H := ((integralComparisonSequencePullback l E f).mapHomologicalComplex (.up ℤ)).obj C
+  let cp := (integralComparisonSequencePullback l E f).mapDerivedCategoryFactors.hom.app C
+  let TE := coefficientSequenceLimit l E X
+  let z := B.map ((ME.calculus false).reduction.map eP.inv ≫ eC.hom) ≫ cp
+  let γ := eR.hom ≫ (ME.pullback f).realization.hom.app K ≫ TE.map z
+  have hAdj : S.reduction.map γ ≫ S.adjunction.counit.app (DerivedCategory.Q.obj H) =
+      S.reduction.map eR.hom ≫ pullbackReduction l E W ME f K ≫ z := by
+    have hz := S.adjunction.counit.naturality z
+    change S.reduction.map (TE.map z) ≫
+      S.adjunction.counit.app (DerivedCategory.Q.obj H) =
+      S.adjunction.counit.app _ ≫ z at hz
+    dsimp only [γ, pullbackReduction]
+    simp only [Functor.map_comp, Category.assoc]
+    rw [hz]
+  obtain ⟨qE, hqE, hME⟩ := (ME.pullback f).normalization P C eC κ hp hc
+  let CE := ((coefficientSequenceRestriction l E X).mapHomologicalComplex (.up ℤ)).obj H
+  let SH := ((integralComparisonSequenceScalarModel l E L ι X).E.mapHomologicalComplex
+    (.up ℤ)).obj H
+  let CL := ((coefficientSequenceRestriction l L X).mapHomologicalComplex (.up ℤ)).obj SH
+  let a : CE.asFunctor ⋙ completedOrdinaryScalarComplex l E L ι X ⟶ CL.asFunctor :=
+    { app n := ScalarRoosLiftProof.levelChange l E L ι X H n.unop
+      naturality n m h := ScalarRoosLiftProof.levelChange_horizontal l E L ι X H h }
+  obtain ⟨t, e, ht, he, hχmodel⟩ := integralScalarOrdinaryModelComparison l E L ι X
+  have hCounit := integralScalarRoosCounitNormalization l E L ι X S (ME.roos true) ρ SX t e he
+    hχmodel H a (fun n i U s x ↦
+      ScalarRoosLiftProof.scalarComponent_tensor l E L ι X (H.X i) n U s x)
+  let σ := (NatIso.mapHomologicalComplex
+    (integralComparisonSequenceScalarPullback l E L ι f) (.up ℤ)).hom.app C
+  let σ' : SH ⟶
+      ((integralComparisonSequencePullback l L f).mapHomologicalComplex (.up ℤ)).obj
+        (((integralComparisonSequenceScalarModel l E L ι (W false)).E.mapHomologicalComplex
+          (.up ℤ)).obj C) := σ
+  let τ := HomologicalComplex.complexOfFunctorsToFunctorToComplex.map
+    (((coefficientSequenceRestriction l L X).mapHomologicalComplex (.up ℤ)).map σ')
+  have hσ := bridge_naturality l L X ρ σ
+  have hγ := pullback_gamma_normalization l E W ME f P K eP C eC R eR qE hME
+  -- The strict tower square identifies the resulting scalar/Roos chain.
+  have hchain :
+      ((integralOrdinaryScalar l E L ι X).mapHomologicalComplex (.up ℤ)).map
+          (integralOperationsRoosMap qE.inv) ≫
+        (NatIso.mapHomologicalComplex t (.up ℤ)).hom.app (integralOperationsRoos CE.asFunctor) ≫
+        scalarRoosMap (completedOrdinaryScalarExtension l E L ι X) CE.asFunctor ≫
+        integralOperationsRoosMap a ≫ integralOperationsRoosMap τ ≫
+        integralOperationsRoosMap q.hom = scalarPullbackChain l E L ι f P.obj := by
+    let G := integralOrdinaryScalar l E L ι X
+    let b := Functor.whiskerLeft CE.asFunctor
+      (NatIso.mapHomologicalComplex t (.up ℤ)).hom
+    let c := Functor.whiskerRight qE.inv (G.mapHomologicalComplex (.up ℤ))
+    have hb : c ≫ b ≫ a ≫ τ ≫ q.hom = (scalarPullbackTower l E L ι f).app P.obj :=
+      scalarPullbackStrictTower l E L ι f P C κ qE hqE q hq t ht a
+        (fun n i U s x ↦
+          ScalarRoosLiftProof.scalarComponent_tensor l E L ι X (H.X i) n U s x)
+    calc
+      _ = scalarRoosMap G ((integralOperationsPullbackTowerFunctor l E f).obj P.obj) ≫
+          integralOperationsRoosMap (c ≫ b ≫ a ≫ τ ≫ q.hom) :=
+        scalarRoos_composite_naturality G (completedOrdinaryScalarExtension l E L ι X)
+          t.hom qE.inv a τ q.hom
+      _ = _ := by rw [hb]; rfl
+  change _ ≫ _ ≫ rD.inv ≫ _ ≫ _ = _
+  rw [reassoc_of% hs]
+  let ε := S.adjunction.counit.app (DerivedCategory.Q.obj H)
+  let c := scalarPullbackRoosCoordinate l E L ι f P C (ME.calculus false) ρ K eP eC q
+  have hCoord :
+      T.map (A.map (S.reduction.map eR.hom ≫ pullbackReduction l E W ME f K)) ≫ c =
+      T.map (A.map (S.reduction.map γ ≫ ε)) ≫
+        T.map ((integralComparisonSequenceScalarModel l E L ι X).ε.app H) ≫
+        (integralComparisonRoosBridge l L X ρ SH).hom ≫
+        DerivedCategory.Q.map (integralOperationsRoosMap τ) ≫
+        DerivedCategory.Q.map (integralOperationsRoosMap q.hom) := by
+    exact map_coordinate_composite A T
+      (S.reduction.map eR.hom) (pullbackReduction l E W ME f K)
+      (B.map ((ME.calculus false).reduction.map eP.inv ≫ eC.hom)) cp
+      (S.reduction.map γ ≫ ε)
+      ((integralComparisonSequenceScalarModel l E L ι X).ε.app H)
+      (DerivedCategory.Q.map σ)
+      (integralComparisonRoosBridge l L X ρ SH).hom _
+      (DerivedCategory.Q.map (integralOperationsRoosMap τ))
+      (DerivedCategory.Q.map (integralOperationsRoosMap q.hom)) hAdj hσ
+  change χ.app _ ≫ SX.realization.hom.app _ ≫ _ ≫ c = _
+  rw [hCoord]
+  have hfac := (integralOrdinaryScalar l E L ι X).mapDerivedCategoryFactors.hom.naturality
+    (integralOperationsRoosMap qE.inv)
+  dsimp only [Functor.comp_map] at hfac
+  have hcounit : O.map (integralComparisonRoosBridge l E X (ME.roos true) H).inv ≫
+      (χ ≫ SX.realization.hom).app (TE.obj (DerivedCategory.Q.obj H)) ≫
+      (A ⋙ T).map ε ≫
+      (T.map ((integralComparisonSequenceScalarModel l E L ι X).ε.app H) ≫
+        (integralComparisonRoosBridge l L X ρ SH).hom) =
+      (integralOrdinaryScalar l E L ι X).mapDerivedCategoryFactors.hom.app
+        (integralOperationsRoos CE.asFunctor) ≫
+      DerivedCategory.Q.map
+        ((NatIso.mapHomologicalComplex t (.up ℤ)).hom.app
+            (integralOperationsRoos CE.asFunctor) ≫
+          scalarRoosMap (completedOrdinaryScalarExtension l E L ι X) CE.asFunctor ≫
+          integralOperationsRoosMap a) := by
+    simpa only [NatTrans.comp_app, Functor.comp_map, Category.assoc] using hCounit
+  have h := completion_roos_composite O S.reduction (A ⋙ T) DerivedCategory.Q
+    (χ ≫ SX.realization.hom)
+    eR.hom (F.map eP.inv) ((integralDerivedPullbackComparison l E f).hom.app P)
+    (DerivedCategory.Q.map (integralOperationsRoosMap qE.inv))
+    (integralComparisonRoosBridge l E X (ME.roos true) H).inv γ ε
+    (T.map ((integralComparisonSequenceScalarModel l E L ι X).ε.app H) ≫
+      (integralComparisonRoosBridge l L X ρ SH).hom) _ _
+    (((integralOrdinaryScalar l E L ι X).mapHomologicalComplex (.up ℤ)).map
+      (integralOperationsRoosMap qE.inv))
+    ((NatIso.mapHomologicalComplex t (.up ℤ)).hom.app
+        (integralOperationsRoos CE.asFunctor) ≫
+      scalarRoosMap (completedOrdinaryScalarExtension l E L ι X) CE.asFunctor ≫
+      integralOperationsRoosMap a)
+    (integralOperationsRoosMap τ) (integralOperationsRoosMap q.hom)
+    (scalarPullbackChain l E L ι f P.obj) hγ hcounit hfac
+    (by simpa only [Category.assoc] using hchain)
+  simp only [NatTrans.comp_app, Functor.comp_map, Category.assoc] at h
+  exact h
+
 -- Keep the nested derived comparison functors folded during the calculation.
 /-- The scalar completion augmentation respects the pulled coherent quotient tower. -/
 theorem scalarPullbackCompletionRoos (W : Bool → Scheme.{u})
@@ -214,156 +557,6 @@ theorem scalarPullbackCompletionRoos (W : Bool → Scheme.{u})
       (integralOrdinaryScalar l E L ι (W true)).mapDerivedCategoryFactors.hom.app
         ((integralOperationsPullbackComplexFunctor.{u, u} l E f).obj P.obj) ≫
       DerivedCategory.Q.map (scalarPullbackChain l E L ι f P.obj) := by
-  classical
-  dsimp only
-  let X := W true
-  let F := integralDerivedPullback l E f
-  let O := integralOrdinaryDerivedScalar l E L ι X
-  let A := integralComparisonDerivedSequenceScalar l E L ι X
-  let T := coefficientSequenceLimit l L X
-  let S := ME.calculus true
-  let χ := scalarCompletion l E L ι X
-  let SD := ((integralComparisonSequenceScalarModel l E L ι X).E.mapHomologicalComplex
-    (.up ℤ)).obj D
-  let rD := T.mapIso (A.mapIso eD ≪≫ εD) ≪≫
-    integralComparisonRoosBridge l L X ρ SD ≪≫
-    DerivedCategory.Q.mapIso (integralOperationsRoosFunctor.mapIso qD)
-  obtain ⟨SX⟩ := fixedCalculusScalarModel l E L ι X S ρ
-  have hs := scalarCompletionPresentationNormalization l E L ι X S ρ SX
-    R D eD κD hpD hcD εD hεD qD hqD
-  let B := integralComparisonDerivedSequencePullback l E f
-  let H := ((integralComparisonSequencePullback l E f).mapHomologicalComplex (.up ℤ)).obj C
-  let cp := (integralComparisonSequencePullback l E f).mapDerivedCategoryFactors.hom.app C
-  let TE := coefficientSequenceLimit l E X
-  let z := B.map ((ME.calculus false).reduction.map eP.inv ≫ eC.hom) ≫ cp
-  let γ := eR.hom ≫ (ME.pullback f).realization.hom.app K ≫ TE.map z
-  have hAdj : S.reduction.map γ ≫ S.adjunction.counit.app (DerivedCategory.Q.obj H) =
-      S.reduction.map eR.hom ≫ pullbackReduction l E W ME f K ≫ z := by
-    have hz := S.adjunction.counit.naturality z
-    change S.reduction.map (TE.map z) ≫
-      S.adjunction.counit.app (DerivedCategory.Q.obj H) =
-      S.adjunction.counit.app _ ≫ z at hz
-    dsimp only [γ, pullbackReduction]
-    simp only [Functor.map_comp, Category.assoc]
-    rw [hz]
-  obtain ⟨qE, hqE, hME⟩ := (ME.pullback f).normalization P C eC κ hp hc
-  let CE := ((coefficientSequenceRestriction l E X).mapHomologicalComplex (.up ℤ)).obj H
-  let SH := ((integralComparisonSequenceScalarModel l E L ι X).E.mapHomologicalComplex
-    (.up ℤ)).obj H
-  let CL := ((coefficientSequenceRestriction l L X).mapHomologicalComplex (.up ℤ)).obj SH
-  let a : CE.asFunctor ⋙ completedOrdinaryScalarComplex l E L ι X ⟶ CL.asFunctor :=
-    { app n := ScalarRoosLiftProof.levelChange l E L ι X H n.unop
-      naturality n m h := ScalarRoosLiftProof.levelChange_horizontal l E L ι X H h }
-  obtain ⟨t, e, ht, he, hχmodel⟩ := integralScalarOrdinaryModelComparison l E L ι X
-  have hCounit := integralScalarRoosCounitNormalization l E L ι X S (ME.roos true) ρ SX t e he
-    hχmodel H a (fun n i U s x ↦
-      ScalarRoosLiftProof.scalarComponent_tensor l E L ι X (H.X i) n U s x)
-  let σ := (NatIso.mapHomologicalComplex
-    (integralComparisonSequenceScalarPullback l E L ι f) (.up ℤ)).hom.app C
-  let σ' : SH ⟶
-      ((integralComparisonSequencePullback l L f).mapHomologicalComplex (.up ℤ)).obj
-        (((integralComparisonSequenceScalarModel l E L ι (W false)).E.mapHomologicalComplex
-          (.up ℤ)).obj C) := σ
-  let τ := HomologicalComplex.complexOfFunctorsToFunctorToComplex.map
-    (((coefficientSequenceRestriction l L X).mapHomologicalComplex (.up ℤ)).map σ')
-  have hσ := bridge_naturality l L X ρ σ
-  have hγ : γ = eR.hom ≫ F.map eP.inv ≫
-      (integralDerivedPullbackComparison l E f).hom.app P ≫
-      DerivedCategory.Q.map (integralOperationsRoosMap qE.inv) ≫
-      (integralComparisonRoosBridge l E X (ME.roos true) H).inv := by
-    let b := integralComparisonRoosBridge l E X (ME.roos true) H
-    let qe := DerivedCategory.Q.mapIso (integralOperationsRoosFunctor.mapIso qE)
-    have hnat := (ME.pullback f).realization.hom.naturality eP.inv
-    dsimp only [Functor.comp_map] at hnat
-    have hγcomp : γ ≫ b.hom ≫ qe.hom =
-        eR.hom ≫ F.map eP.inv ≫ (integralDerivedPullbackComparison l E f).hom.app P := by
-      dsimp only [γ, z, b, qe, Iso.trans_hom, Functor.mapIso_hom]
-      simp only [Functor.map_comp, Category.assoc]
-      rw [← Category.assoc ((ME.pullback f).realization.hom.app K), ← hnat]
-      simp only [Category.assoc]
-      rw [hME]
-    change γ = eR.hom ≫ F.map eP.inv ≫
-      (integralDerivedPullbackComparison l E f).hom.app P ≫ qe.inv ≫ b.inv
-    apply (cancel_mono (b.hom ≫ qe.hom)).1
-    simpa only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id,
-      Category.comp_id] using hγcomp
-  -- The strict tower square identifies the resulting scalar/Roos chain.
-  have hchain :
-      ((integralOrdinaryScalar l E L ι X).mapHomologicalComplex (.up ℤ)).map
-          (integralOperationsRoosMap qE.inv) ≫
-        (NatIso.mapHomologicalComplex t (.up ℤ)).hom.app (integralOperationsRoos CE.asFunctor) ≫
-        scalarRoosMap (completedOrdinaryScalarExtension l E L ι X) CE.asFunctor ≫
-        integralOperationsRoosMap a ≫ integralOperationsRoosMap τ ≫
-        integralOperationsRoosMap q.hom = scalarPullbackChain l E L ι f P.obj := by
-    let G := integralOrdinaryScalar l E L ι X
-    let b := Functor.whiskerLeft CE.asFunctor
-      (NatIso.mapHomologicalComplex t (.up ℤ)).hom
-    let c := Functor.whiskerRight qE.inv (G.mapHomologicalComplex (.up ℤ))
-    have hb : c ≫ b ≫ a ≫ τ ≫ q.hom = (scalarPullbackTower l E L ι f).app P.obj :=
-      scalarPullbackStrictTower l E L ι f P C κ qE hqE q hq t ht a
-        (fun n i U s x ↦
-          ScalarRoosLiftProof.scalarComponent_tensor l E L ι X (H.X i) n U s x)
-    calc
-      _ = scalarRoosMap G ((integralOperationsPullbackTowerFunctor l E f).obj P.obj) ≫
-          integralOperationsRoosMap (c ≫ b ≫ a ≫ τ ≫ q.hom) :=
-        scalarRoos_composite_naturality G (completedOrdinaryScalarExtension l E L ι X)
-          t.hom qE.inv a τ q.hom
-      _ = _ := by rw [hb]; rfl
-  change _ ≫ _ ≫ rD.inv ≫ _ ≫ _ = _
-  rw [reassoc_of% hs]
-  let ε := S.adjunction.counit.app (DerivedCategory.Q.obj H)
-  let c := scalarPullbackRoosCoordinate l E L ι f P C (ME.calculus false) ρ K eP eC q
-  have hCoord :
-      T.map (A.map (S.reduction.map eR.hom ≫ pullbackReduction l E W ME f K)) ≫ c =
-      T.map (A.map (S.reduction.map γ ≫ ε)) ≫
-        T.map ((integralComparisonSequenceScalarModel l E L ι X).ε.app H) ≫
-        (integralComparisonRoosBridge l L X ρ SH).hom ≫
-        DerivedCategory.Q.map (integralOperationsRoosMap τ) ≫
-        DerivedCategory.Q.map (integralOperationsRoosMap q.hom) := by
-    exact map_coordinate_composite A T
-      (S.reduction.map eR.hom) (pullbackReduction l E W ME f K)
-      (B.map ((ME.calculus false).reduction.map eP.inv ≫ eC.hom)) cp
-      (S.reduction.map γ ≫ ε)
-      ((integralComparisonSequenceScalarModel l E L ι X).ε.app H)
-      (DerivedCategory.Q.map σ)
-      (integralComparisonRoosBridge l L X ρ SH).hom _
-      (DerivedCategory.Q.map (integralOperationsRoosMap τ))
-      (DerivedCategory.Q.map (integralOperationsRoosMap q.hom)) hAdj hσ
-  change χ.app _ ≫ SX.realization.hom.app _ ≫ _ ≫ c = _
-  rw [hCoord]
-  have hfac := (integralOrdinaryScalar l E L ι X).mapDerivedCategoryFactors.hom.naturality
-    (integralOperationsRoosMap qE.inv)
-  dsimp only [Functor.comp_map] at hfac
-  have hcounit : O.map (integralComparisonRoosBridge l E X (ME.roos true) H).inv ≫
-      (χ ≫ SX.realization.hom).app (TE.obj (DerivedCategory.Q.obj H)) ≫
-      (A ⋙ T).map ε ≫
-      (T.map ((integralComparisonSequenceScalarModel l E L ι X).ε.app H) ≫
-        (integralComparisonRoosBridge l L X ρ SH).hom) =
-      (integralOrdinaryScalar l E L ι X).mapDerivedCategoryFactors.hom.app
-        (integralOperationsRoos CE.asFunctor) ≫
-      DerivedCategory.Q.map
-        ((NatIso.mapHomologicalComplex t (.up ℤ)).hom.app
-            (integralOperationsRoos CE.asFunctor) ≫
-          scalarRoosMap (completedOrdinaryScalarExtension l E L ι X) CE.asFunctor ≫
-          integralOperationsRoosMap a) := by
-    simpa only [NatTrans.comp_app, Functor.comp_map, Category.assoc] using hCounit
-  have h := completion_roos_composite O S.reduction (A ⋙ T) DerivedCategory.Q
-    (χ ≫ SX.realization.hom)
-    eR.hom (F.map eP.inv) ((integralDerivedPullbackComparison l E f).hom.app P)
-    (DerivedCategory.Q.map (integralOperationsRoosMap qE.inv))
-    (integralComparisonRoosBridge l E X (ME.roos true) H).inv γ ε
-    (T.map ((integralComparisonSequenceScalarModel l E L ι X).ε.app H) ≫
-      (integralComparisonRoosBridge l L X ρ SH).hom) _ _
-    (((integralOrdinaryScalar l E L ι X).mapHomologicalComplex (.up ℤ)).map
-      (integralOperationsRoosMap qE.inv))
-    ((NatIso.mapHomologicalComplex t (.up ℤ)).hom.app
-        (integralOperationsRoos CE.asFunctor) ≫
-      scalarRoosMap (completedOrdinaryScalarExtension l E L ι X) CE.asFunctor ≫
-      integralOperationsRoosMap a)
-    (integralOperationsRoosMap τ) (integralOperationsRoosMap q.hom)
-    (scalarPullbackChain l E L ι f P.obj) hγ hcounit hfac
-    (by simpa only [Category.assoc] using hchain)
-  simp only [NatTrans.comp_app, Functor.comp_map, Category.assoc] at h
-  exact h
-
+  exact scalarPullbackCompletionRoos_proof l E L ι W ME ρ f P K eP C eC κ hp hc
+    q hq R eR D eD κD hpD hcD εD hεD qD hqD
 end WeilConjectures.ScalarExtensionTower

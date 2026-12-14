@@ -79,7 +79,7 @@ theorem exists_finite_primary_decomposition
       (DirectSum.decomposeLinearEquiv S).toLinearMap
   have hP (i j : ι) (x : S j) :
       P i x.val = DirectSum.component ℤ ι (fun i ↦ S i) i (DirectSum.lof ℤ ι _ j x) := by
-    simp only [P, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [P, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       DirectSum.decomposeLinearEquiv_apply_coe]
   -- Check equivariance on each summand, where the projection is identity or zero.
   have hcomm (i : ι) (g : G) : P i ∘ₗ M.obj.ρ g = σ i g ∘ₗ P i := by

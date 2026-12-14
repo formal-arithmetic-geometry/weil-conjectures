@@ -257,7 +257,7 @@ private theorem qc_finite_cover (X : Scheme.{u}) (W : X.ProEt)
       apply Over.OverMorphism.ext
       exact r.w₀ i
     rw [← hg]
-    exact S.downward_closed (hTS _ _ e.2) g
+    exact S.downward_closed (hTS _ _ e.property) g
 end AlgebraicGeometry.Scheme.ProEt
 
 namespace AlgebraicGeometry.Scheme

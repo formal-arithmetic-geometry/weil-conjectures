@@ -143,8 +143,8 @@ theorem completedAffineFree_presheaf_localDual (l : ℕ) [Fact l.Prime]
     change (∑ j : ι, a j *
       (show R.obj.obj (op W) from β.app (op (Over.mk (𝟙 W))) (q j))) = 0 at hz
     have heval := congrArg (fun t ↦ M.equiv W t x) hz
-    simpa only [map_sum, ContinuousMap.sum_apply, map_mul, ContinuousMap.mul_apply,
-      map_zero, ContinuousMap.zero_apply, hβ, mul_ite, mul_one, mul_zero] using heval
+    simpa only [map_sum, sum_apply, map_mul, mul_apply,
+      map_zero, zero_apply, hβ, mul_ite, mul_one, mul_zero] using heval
   obtain ⟨S, hS, hlocal⟩ := completedAffine_pattern_cover l X M U hU W q a ha
   apply hy0
   apply P.isSheaf.isSeparated _ _ hS

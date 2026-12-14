@@ -179,6 +179,15 @@ theorem exists_derivedRestriction_of_total
     Functor.uncurry_obj_obj, Functor.id_obj, ObjectProperty.ι_obj]
   simp only [Category.assoc]
   rw [← Functor.map_comp_assoc]
+  have hcancel :
+      Prod.mkHom (R.mapDerivedCategoryFactors.inv.app P)
+          (R.mapDerivedCategoryFactors.inv.app T) ≫
+        Prod.mkHom (R.mapDerivedCategoryFactors.hom.app P)
+          (R.mapDerivedCategoryFactors.hom.app T) = 𝟙 _ :=
+    Prod.hom_ext (Iso.inv_hom_id_app _ P) (Iso.inv_hom_id_app _ T)
+  rw [hcancel]
+  simp only [Functor.comp_obj]
+  rw [DA.map_id]
   simp
 
 /-- The total comparison `t : R (P ⊗ T) ≅ R P ⊗ R T` of the tensor products of complexes is the
@@ -364,6 +373,15 @@ theorem exact_derived_representative
     Functor.uncurry_obj_obj, Functor.id_obj, ObjectProperty.ι_obj]
   simp only [Category.assoc]
   rw [← Functor.map_comp_assoc]
+  have hcancel :
+      Prod.mkHom (R.mapDerivedCategoryFactors.inv.app P)
+          (R.mapDerivedCategoryFactors.inv.app T) ≫
+        Prod.mkHom (R.mapDerivedCategoryFactors.hom.app P)
+          (R.mapDerivedCategoryFactors.hom.app T) = 𝟙 _ :=
+    Prod.hom_ext (Iso.inv_hom_id_app _ P) (Iso.inv_hom_id_app _ T)
+  rw [hcancel]
+  simp only [Functor.comp_obj]
+  rw [DA.map_id]
   simp
 
 end NativeRestrictionDescentProof

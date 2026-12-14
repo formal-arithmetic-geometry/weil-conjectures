@@ -246,7 +246,7 @@ theorem sectionsComparison_triangle_naturality {X Y T : Scheme.{v}}
             ((NatTrans.mapHomologicalComplex r (.up ℤ)).app C) ≫ z) heq
     rw [hv, RX.map_comp]
     convert (congrArg (fun z => z ≫ RX.map w) hnat).symm using 1 <;>
-      simp only [Category.assoc] <;> rfl
+      (try simp only [Category.assoc]) <;> rfl
   )
 
 end AlgebraicGeometry.Etale

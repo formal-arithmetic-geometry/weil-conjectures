@@ -354,8 +354,8 @@ attribute [local implicit_reducible] CategoryTheory.catToReflQuiver
   ordinaryFiniteSingleFunctor ordinaryFiniteDegreeZero
   Etale.sheafMonoidalCategory Etale.sheafBraidedCategory
 attribute [local instance 20002] Etale.sheafMonoidalCategory Etale.sheafBraidedCategory
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 attribute [local irreducible] upperStar lowerStar etaleLowerShriek
   Functor.mapDerivedCategory Functor.rightDerivedFunctor Functor.leftDerivedFunctor
   leftDerivedUpperStarIsoMapDerivedCategory

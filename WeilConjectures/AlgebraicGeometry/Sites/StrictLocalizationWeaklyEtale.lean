@@ -49,10 +49,11 @@ instance weaklyEtale_strictLocalizationToBase [IsAffine S] :
       ⟨((IsCofiltered.SmallCofilteredIntermediate.factoringCompInclusion F₀).app c).hom ≫ f⟩⟩
   have hc := (Functor.Initial.isLimitWhiskerEquiv F (strictLocalizationCone s)).symm
     (isLimitStrictLocalizationCone s)
-  have : ∀ j, IsAffineHom (F.obj j).obj.1.hom := fun j ↦
-    @isAffineHom_of_isAffine _ _ _ (F.obj j).2 (inferInstanceAs (IsAffine S))
+  have : ∀ j, IsAffineHom (F.obj j).obj.obj.hom := fun j ↦
+    @isAffineHom_of_isAffine _ _ _ (F.obj j).property (inferInstanceAs (IsAffine S))
   exact weaklyEtale_of_isLimit (F ⋙ affineNeighborhoodDiagram s) hc
-    (fun j ↦ (F.obj j).obj.1.hom) (fun f ↦ Over.w (F.map f).hom.1.hom) (strictLocalizationToBase s)
+    (fun j ↦ (F.obj j).obj.obj.hom) (fun f ↦ Over.w (F.map f).hom.hom.hom) (strictLocalizationToBase
+        s)
     (fun j ↦ strictLocalizationCone_π_app_hom s (F.obj j))
 
 end AlgebraicGeometry.Scheme

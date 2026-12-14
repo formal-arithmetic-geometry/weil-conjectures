@@ -19,7 +19,6 @@ import WeilConjectures.CategoryTheory.ExteriorKoszulScalarRealization
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-set_option synthInstance.maxSize 2048
 universe u
 open CategoryTheory CategoryTheory.Limits Opposite MonoidalCategory
 namespace CategoryTheory.ConstantCompletion
@@ -189,6 +188,153 @@ private theorem augmentationComparisonOfZero
 attribute [local irreducible] homComplexFunctor ringedKoszulDualTower
   completed ringedKoszulDualUnit
 
+/-- The comparison of the reduced unit with the finite-level regular module. -/
+private def reductionUnitIso (b : Bool) (n : ℕ) :
+    (reduction J A I b n).obj (SheafOfModules.unit (siteModuleRings (coefficients J A I b))) ≅
+      (res (finiteMap J A I b n)).obj
+        (SheafOfModules.unit (siteModuleRings (finite J A I n))) :=
+  (res (finiteMap J A I b n)).mapIso (scalarUnitIso J (finiteMap J A I b n))
+
+/-- The prescribed finite quotient comparisons send the unit to the reduction unit. -/
+private theorem reductionUnit_comparison (b : Bool)
+    (E : ModuleCat.{u} A ⥤ Mod (coefficients J A I b))
+    (c : SheafOfModules.unit (siteModuleRings (coefficients J A I b)) ≅
+      E.obj (ModuleCat.of A A))
+    (q : ∀ n : ℕ, E.obj (ModuleCat.of A (A ⧸ I ^ (n + 1))) ≅
+      (res (finiteMap J A I b n)).obj
+        (SheafOfModules.unit (siteModuleRings (finite J A I n))))
+    (hq : ∀ n : ℕ, c.hom ≫ E.map (ModuleCat.ofHom (I ^ (n + 1)).mkQ) ≫ (q n).hom =
+      (SheafOfModules.unitHomEquiv
+        ((res (finiteMap J A I b n)).obj
+          (SheafOfModules.unit (siteModuleRings (finite J A I n))))).symm
+        ⟨fun V ↦ (1 : (finite J A I n).obj.obj V),
+          fun f ↦ map_one ((finite J A I n).obj.map f).hom⟩) (n : ℕ) :
+    c.hom ≫ E.map (ModuleCat.ofHom (I ^ (n + 1)).mkQ) ≫
+        (q n ≪≫ (reductionUnitIso J A I b n).symm).hom =
+      ((reductionUnit J A I b).app
+        (SheafOfModules.unit (siteModuleRings (coefficients J A I b)))).app (op n) := by
+  apply (cancel_mono (reductionUnitIso J A I b n).hom).1
+  dsimp only [Iso.trans_hom, Iso.symm_hom]
+  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  rw [hq n]
+  apply (SheafOfModules.unitHomEquiv _).injective
+  apply Subtype.ext
+  funext V
+  rw [Equiv.apply_symm_apply]
+  change (1 : (finite J A I n).obj.obj V) =
+    (scalarUnitIso J (finiteMap J A I b n)).hom.val.app V
+    (((reductionUnit J A I b).app
+      (SheafOfModules.unit (siteModuleRings (coefficients J A I b)))).app (op n) |>.val.app V
+        (1 : (coefficients J A I b).obj.obj V))
+  change _ = (scalarUnitIso J (finiteMap J A I b n)).hom.val.app V
+    ((((reductionUnit_existsUnique J A I b).exists.choose.app
+      (SheafOfModules.unit (siteModuleRings (coefficients J A I b)))).app (op n)).val.app V
+        (1 : (coefficients J A I b).obj.obj V))
+  rw [(reductionUnit_existsUnique J A I b).exists.choose_spec]
+  exact (scalarUnitIso_one J _ V).symm
+
+/-- The degree-zero coordinate of the comparison of a reduced single complex. -/
+private theorem extendSingleComparison_f_zero (b : Bool)
+    (E : ModuleCat.{u} A ⥤ Mod (coefficients J A I b)) [E.Additive] (n : ℕ)
+    [hF : (reduction J A I b n).Additive] (M : ModuleCat.{u} A)
+    (w : E.obj M ≅
+      (reduction J A I b n).obj (SheafOfModules.unit (siteModuleRings (coefficients J A I b)))) :
+    ((E.mapHomologicalComplex (.up ℤ)).mapIso (HomologicalComplex.extendSingleIso
+        ComplexShape.embeddingDownNat M 0 0 rfl) ≪≫
+      (HomologicalComplex.singleMapHomologicalComplex E (.up ℤ) 0).app M ≪≫
+      (HomologicalComplex.single (Mod (coefficients J A I b)) (.up ℤ) 0).mapIso w ≪≫
+      ((HomologicalComplex.singleMapHomologicalComplex (reduction J A I b n) (.up ℤ) 0).app
+        (SheafOfModules.unit (siteModuleRings (coefficients J A I b)))).symm).hom.f 0 =
+      E.map ((((ChainComplex.single₀ (ModuleCat A)).obj M).extendXIso
+        ComplexShape.embeddingDownNat (i := 0) rfl).hom) ≫ w.hom := by
+  simp only [Iso.trans_hom, Iso.symm_hom, Iso.app_hom,
+    Iso.app_inv, HomologicalComplex.comp_f, Functor.mapIso_hom,
+    Functor.mapHomologicalComplex_map_f, HomologicalComplex.extendSingleIso_hom_f,
+    HomologicalComplex.singleMapHomologicalComplex_hom_app_self,
+    HomologicalComplex.singleMapHomologicalComplex_inv_app_self,
+    HomologicalComplex.single_map_f_self, Category.assoc,
+    Iso.inv_hom_id_assoc, ← E.map_comp_assoc]
+  simp only [singleZeroInt_eq_refl, singleZeroNat_eq_refl, Iso.refl_hom, Iso.refl_inv,
+    Category.comp_id, Category.id_comp, Functor.map_id]
+  erw [Category.comp_id]
+
+/-- The Koszul tensor unit followed by `v` is the reduction unit in degree zero. -/
+private theorem tensorUnit_comp_reduction (b : Bool) (r : ℕ) (a : Fin r → A) :
+    let O := coefficients J A I b
+    let U := ringedSiteRingComplex O
+    ∀ (v : (ringedKoszulTensorTowerFunctor O r
+        (fun i ↦ algebraSection (baseMap J A I b) (a i))).obj U ⟶
+      ((reductionTower J A I b).mapHomologicalComplex (.up ℤ)).obj U)
+      (_hv : ringedKoszulLimitUnit O r
+        (fun i ↦ algebraSection (baseMap J A I b) (a i)) U ≫
+          (ordinaryLimit O).map v = ordinaryUnit J A I b U) (n : ℕ),
+      (ringedKoszulTensorUnitComponent O r (fun i ↦ algebraSection (baseMap J A I b) (a i))
+          U (op n)).f 0 ≫ (v.f 0).app (op n) =
+        ((reductionUnit J A I b).app (U.X 0)).app (op n) := by
+  intro O U v hv n
+  have hh := congrArg (fun z ↦ z.f 0 ≫
+    limit.π ((reductionComplex J A I b U).X 0) (op n)) hv
+  change (ringedKoszulLimitUnit O r (fun i ↦ algebraSection (baseMap J A I b) (a i)) U).f 0 ≫
+    limMap (v.f 0) ≫ limit.π _ (op n) = _ at hh
+  rw [limMap_π, ← Category.assoc] at hh
+  change (limit.lift _ _ ≫ limit.π _ (op n)) ≫ _ = _ at hh
+  rw [limit.lift_π] at hh
+  exact hh.trans ((ordinaryUnit_existsUnique J A I b U).exists.choose_spec 0 n)
+
+/-- The degree-zero coordinate of the Koszul augmentation is the quotient map. -/
+private theorem koszulAugmentation_zero {r : ℕ} (a : Fin r → A) (n : ℕ)
+    (εA : ExteriorAlgebra.koszulComplex A r (fun i ↦ a i ^ (n + 1)) ⟶
+      (ChainComplex.single₀ (ModuleCat.{u} A)).obj
+        (ModuleCat.of A (A ⧸ (Ideal.span (Set.range a)) ^ (n + 1))))
+    (hεA : εA.f 0 = ModuleCat.ofHom
+      (((Ideal.span (Set.range a)) ^ (n + 1)).mkQ.comp
+        (exteriorPower.zeroEquiv A (Fin r →₀ A)).toLinearMap)) :
+    (ModuleCat.ofHom (exteriorPower.zeroEquiv A (Fin r →₀ A)).symm.toLinearMap ≫
+      ((ExteriorAlgebra.koszulComplex A r (fun i ↦ a i ^ (n + 1))).extendXIso
+        ComplexShape.embeddingDownNat (i := 0) rfl).inv) ≫
+      (HomologicalComplex.extendMap εA ComplexShape.embeddingDownNat).f 0 ≫
+      (((ChainComplex.single₀ (ModuleCat A)).obj
+        (ModuleCat.of A (A ⧸ (Ideal.span (Set.range a)) ^ (n + 1)))).extendXIso
+          ComplexShape.embeddingDownNat (i := 0) rfl).hom =
+      ModuleCat.ofHom ((Ideal.span (Set.range a)) ^ (n + 1)).mkQ := by
+  rw [HomologicalComplex.extendMap_f _ _ (i := 0) (i' := 0) rfl, hεA]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
+  change ModuleCat.ofHom
+    (((((Ideal.span (Set.range a)) ^ (n + 1)).mkQ).comp
+      (exteriorPower.zeroEquiv A (Fin r →₀ A)).toLinearMap).comp
+        (exteriorPower.zeroEquiv A (Fin r →₀ A)).symm.toLinearMap) = _
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  simp
+
+/-- The extended Koszul augmentation is an epimorphism. -/
+private theorem epi_extendMap_koszulAugmentation {r : ℕ} (a : Fin r → A) (n : ℕ)
+    (εA : ExteriorAlgebra.koszulComplex A r (fun i ↦ a i ^ (n + 1)) ⟶
+      (ChainComplex.single₀ (ModuleCat.{u} A)).obj
+        (ModuleCat.of A (A ⧸ (Ideal.span (Set.range a)) ^ (n + 1))))
+    (hεA : εA.f 0 = ModuleCat.ofHom
+      (((Ideal.span (Set.range a)) ^ (n + 1)).mkQ.comp
+        (exteriorPower.zeroEquiv A (Fin r →₀ A)).toLinearMap)) :
+    Epi (HomologicalComplex.extendMap εA ComplexShape.embeddingDownNat) := by
+  have hepi (k : ℕ) : Epi (εA.f k) := by
+    cases k with
+    | zero =>
+      rw [hεA]
+      apply (ModuleCat.epi_iff_surjective _).2
+      exact (Submodule.mkQ_surjective _).comp
+        (exteriorPower.zeroEquiv A (Fin r →₀ A)).surjective
+    | succ k =>
+      exact (HomologicalComplex.isZero_single_obj_X (.down ℕ) 0 _ (k + 1)
+        (by omega)).epi _
+  apply HomologicalComplex.epi_of_epi_f
+  intro i
+  by_cases hi : ∃ k, ComplexShape.embeddingDownNat.f k = i
+  · obtain ⟨k, hk⟩ := hi
+    rw [HomologicalComplex.extendMap_f _ _ hk]
+    infer_instance
+  · exact (HomologicalComplex.isZero_extend_X _ _ i (by simpa using hi)).epi _
+
 -- Finite tensor coordinates involve several nested sheaf and complex functors.
 /-- Exact realization identifies the finite algebraic augmentation cones, including
 all strict transition maps. No arbitrary complex, pro-zero or derived limit occurs
@@ -270,7 +416,7 @@ theorem constantKoszulCoefficientConeComparison
   let := SheafOfModules.symmetricCategory O
   let := Classical.choice (SheafOfModules.tensorClosed O).1
   let := Classical.choice (SheafOfModules.tensorClosed O).2.1
-  let mon : MonoidalCategory (Cx O) := inferInstance
+  let mon : MonoidalCategory (Cx O) := HomologicalComplex.monoidalCategory _ (.up ℤ)
   let : MonoidalCategoryStruct (Cx O) := mon.toMonoidalCategoryStruct
   let : MonoidalCategory (Cx O) := mon
   let s := fun x : A ↦ algebraSection (baseMap J A (Ideal.span (Set.range a)) b) x
@@ -296,13 +442,7 @@ theorem constantKoszulCoefficientConeComparison
   have hF (n : ℕ) : (F n).Additive := by
     dsimp only [F, reduction, res]
     infer_instance
-  let d (n : ℕ) : (F n).obj (SheafOfModules.unit (siteModuleRings O)) ≅
-      (res (finiteMap J A (Ideal.span (Set.range a)) b n)).obj
-        (SheafOfModules.unit (siteModuleRings
-          (finite J A (Ideal.span (Set.range a)) n))) :=
-    (res (finiteMap J A (Ideal.span (Set.range a)) b n)).mapIso
-      (scalarUnitIso J (finiteMap J A (Ideal.span (Set.range a)) b n))
-  let w (n : ℕ) := (q n) ≪≫ (d n).symm
+  let w (n : ℕ) := (q n) ≪≫ (reductionUnitIso J A (Ideal.span (Set.range a)) b n).symm
   let eQ (n : ℕ) : H.obj (L n) ≅ Q.obj (op n) :=
     H.mapIso (HomologicalComplex.extendSingleIso ComplexShape.embeddingDownNat
       (B n) 0 0 rfl) ≪≫
@@ -319,39 +459,9 @@ theorem constantKoszulCoefficientConeComparison
     infer_instance
   have heQ (n : ℕ) : (eQ n).hom.f 0 =
       E.map ((((ChainComplex.single₀ (ModuleCat A)).obj (B n)).extendXIso
-        ComplexShape.embeddingDownNat (i := 0) rfl).hom) ≫ (w n).hom := by
-    simp only [eQ, H, Iso.trans_hom, Iso.symm_hom, Iso.app_hom,
-      Iso.app_inv, HomologicalComplex.comp_f, Functor.mapIso_hom,
-      Functor.mapHomologicalComplex_map_f, HomologicalComplex.extendSingleIso_hom_f,
-      HomologicalComplex.singleMapHomologicalComplex_hom_app_self,
-      HomologicalComplex.singleMapHomologicalComplex_inv_app_self,
-      HomologicalComplex.single_map_f_self, Category.assoc,
-      Iso.inv_hom_id_assoc, ← E.map_comp_assoc]
-    simp only [singleZeroInt_eq_refl, singleZeroNat_eq_refl, Iso.refl_hom, Iso.refl_inv,
-      Category.comp_id, Category.id_comp, Functor.map_id]
-    erw [Category.comp_id]
-  have hp (n : ℕ) : c.hom ≫ E.map
-      (ModuleCat.ofHom ((Ideal.span (Set.range a)) ^ (n + 1)).mkQ) ≫ (w n).hom =
-      ((reductionUnit J A (Ideal.span (Set.range a)) b).app
-        (SheafOfModules.unit (siteModuleRings O))).app (op n) := by
-    apply (cancel_mono (d n).hom).1
-    dsimp only [w, Iso.trans_hom, Iso.symm_hom]
-    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-    rw [hq n]
-    apply (SheafOfModules.unitHomEquiv _).injective
-    apply Subtype.ext
-    funext V
-    rw [Equiv.apply_symm_apply]
-    change (1 : (finite J A (Ideal.span (Set.range a)) n).obj.obj V) =
-      (scalarUnitIso J (finiteMap J A (Ideal.span (Set.range a)) b n)).hom.val.app V
-      (((reductionUnit J A (Ideal.span (Set.range a)) b).app
-        (SheafOfModules.unit (siteModuleRings O))).app (op n) |>.val.app V (1 : O.obj.obj V))
-    change _ = (scalarUnitIso J (finiteMap J A (Ideal.span (Set.range a)) b n)).hom.val.app V
-      ((((reductionUnit_existsUnique J A (Ideal.span (Set.range a)) b).exists.choose.app
-        (SheafOfModules.unit (siteModuleRings O))).app (op n)).val.app V
-          (1 : O.obj.obj V))
-    rw [(reductionUnit_existsUnique J A (Ideal.span (Set.range a)) b).exists.choose_spec]
-    exact (scalarUnitIso_one J _ V).symm
+        ComplexShape.embeddingDownNat (i := 0) rfl).hom) ≫ (w n).hom :=
+    extendSingleComparison_f_zero J A _ b E n (hF := hF n) (B n) (w n)
+  have hp (n : ℕ) := reductionUnit_comparison J A _ b E c q hq n
   have hu (n : ℕ) : c.hom ≫ E.map (vK n) ≫ (eK n).hom.f 0 =
       (HomologicalComplex.singleObjXSelf (.up ℤ) 0 _).inv ≫
         (ringedKoszulTensorUnitComponent O r (fun i ↦ s (a i)) U (op n)).f 0 := by
@@ -371,36 +481,13 @@ theorem constantKoszulCoefficientConeComparison
       (λ_ (D.obj (op n))).inv.f 0 ≫ 𝟙 _ = _
     rw [Category.comp_id]
     simpa only [Category.assoc] using hh.trans hf
-  have hn (n : ℕ) :
-      (ringedKoszulTensorUnitComponent O r (fun i ↦ s (a i)) U (op n)).f 0 ≫
-        (v.f 0).app (op n) =
-      ((reductionUnit J A (Ideal.span (Set.range a)) b).app (U.X 0)).app (op n) := by
-    have hh := congrArg (fun z ↦ z.f 0 ≫
-      limit.π ((reductionComplex J A (Ideal.span (Set.range a)) b U).X 0) (op n)) hv
-    change (ringedKoszulLimitUnit O r (fun i ↦ s (a i)) U).f 0 ≫
-      limMap (v.f 0) ≫ limit.π _ (op n) = _ at hh
-    rw [limMap_π, ← Category.assoc] at hh
-    change (limit.lift _ _ ≫ limit.π _ (op n)) ≫ _ = _ at hh
-    rw [limit.lift_π] at hh
-    exact hh.trans
-      ((ordinaryUnit_existsUnique J A (Ideal.span (Set.range a)) b U).exists.choose_spec 0 n)
+  have hn := tensorUnit_comp_reduction J A _ b r a v hv
   have haug (n : ℕ) : H.map (f n) ≫ (eQ n).hom = (eK n).hom ≫ ε.app (op n) := by
     have hf0 : vK n ≫ (f n).f 0 ≫
         (((ChainComplex.single₀ (ModuleCat A)).obj (B n)).extendXIso
           ComplexShape.embeddingDownNat (i := 0) rfl).hom =
-        ModuleCat.ofHom ((Ideal.span (Set.range a)) ^ (n + 1)).mkQ := by
-      dsimp only [vK, f]
-      rw [HomologicalComplex.extendMap_f _ _ (i := 0) (i' := 0) rfl, hεA n]
-      dsimp only [B]
-      simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
-      change ModuleCat.ofHom
-        (((((Ideal.span (Set.range a)) ^ (n + 1)).mkQ).comp
-          (exteriorPower.zeroEquiv A (Fin r →₀ A)).toLinearMap).comp
-            (exteriorPower.zeroEquiv A (Fin r →₀ A)).symm.toLinearMap) = _
-      apply ModuleCat.hom_ext
-      apply LinearMap.ext
-      intro x
-      simp
+        ModuleCat.ofHom ((Ideal.span (Set.range a)) ^ (n + 1)).mkQ :=
+      koszulAugmentation_zero A a n (εA n) (hεA n)
     refine augmentationComparisonOfZero E (f n) (ε.app (op n)) (eK n) (eQ n)
       (asIso (vK n))
       (((ChainComplex.single₀ (ModuleCat A)).obj (B n)).extendXIso
@@ -442,25 +529,7 @@ theorem constantKoszulCoefficientConeComparison
     rw [hr]
     simp only [Category.assoc]
   have hfepi (n : ℕ) : Epi (H.map (f n)) := by
-    have hepi (k : ℕ) : Epi ((εA n).f k) := by
-      cases k with
-      | zero =>
-        rw [hεA n]
-        apply (ModuleCat.epi_iff_surjective _).2
-        exact (Submodule.mkQ_surjective _).comp
-          (exteriorPower.zeroEquiv A (Fin r →₀ A)).surjective
-      | succ k =>
-        exact (HomologicalComplex.isZero_single_obj_X (.down ℕ) 0 (B n) (k + 1)
-          (by omega)).epi _
-    have : Epi (f n) := by
-      apply HomologicalComplex.epi_of_epi_f
-      intro i
-      by_cases hi : ∃ k, ComplexShape.embeddingDownNat.f k = i
-      · obtain ⟨k, hk⟩ := hi
-        dsimp only [f]
-        rw [HomologicalComplex.extendMap_f _ _ hk]
-        infer_instance
-      · exact (HomologicalComplex.isZero_extend_X _ _ i (by simpa using hi)).epi _
+    have := epi_extendMap_koszulAugmentation A a n (εA n) (hεA n)
     infer_instance
   exact coneFamilyFromTower E K L f
     (fun n m h ↦ HomologicalComplex.extendMap (tA n m h) ComplexShape.embeddingDownNat)

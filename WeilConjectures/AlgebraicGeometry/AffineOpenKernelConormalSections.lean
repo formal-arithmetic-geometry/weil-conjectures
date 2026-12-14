@@ -70,39 +70,39 @@ set_option backward.isDefEq.respectTransparency.types false in
 (Stacks, Tags 01R3 and 0096). -/
 theorem affineOpen_kernel_conormal_sections {X Y : Scheme.{u}} (g : X ⟶ Y)
     (W : Y.affineOpens) (U : X.affineOpens)
-    (h : U.1 ≤ g ⁻¹ᵁ W.1) (hpre : g ⁻¹ᵁ W.1 = U.1)
-    (R : Type v) [CommRing R] (r : R ≃+* Γ(Y, W.1)) (I : Ideal R)
-    (hI : I = RingHom.ker ((g.appLE W.1 U.1 h).hom.comp r.toRingHom))
-    (hsurj : Function.Surjective ((g.appLE W.1 U.1 h).hom.comp r.toRingHom)) :
+    (h : U.val ≤ g ⁻¹ᵁ W.val) (hpre : g ⁻¹ᵁ W.val = U.val)
+    (R : Type v) [CommRing R] (r : R ≃+* Γ(Y, W.val)) (I : Ideal R)
+    (hI : I = RingHom.ker ((g.appLE W.val U.val h).hom.comp r.toRingHom))
+    (hsurj : Function.Surjective ((g.appLE W.val U.val h).hom.comp r.toRingHom)) :
     let K := kernel (SheafOfModules.unitToPushforwardObjUnit g.toRingCatSheafHom)
     let N := (tensorPullback g).obj K
-    letI : Module R Γ(N, U.1) :=
-      Module.compHom _ ((g.appLE W.1 U.1 h).hom.comp r.toRingHom)
-    ∃ e : I.Cotangent ≃ₗ[R] Γ(N, U.1),
-      ∀ (a : I) (s : Γ(K, W.1)),
+    letI : Module R Γ(N, U.val) :=
+      Module.compHom _ ((g.appLE W.val U.val h).hom.comp r.toRingHom)
+    ∃ e : I.Cotangent ≃ₗ[R] Γ(N, U.val),
+      ∀ (a : I) (s : Γ(K, W.val)),
         (kernel.ι (SheafOfModules.unitToPushforwardObjUnit
-          g.toRingCatSheafHom)).val.app (op W.1) s = r a →
+          g.toRingCatSheafHom)).val.app (op W.val) s = r a →
         e (I.toCotangent a) =
           N.presheaf.map (homOfLE h).op
             (((Classical.choose (exists_tensorPullbackAdjunction g)).unit.app K).val.app
-              (op W.1) s) := by
+              (op W.val) s) := by
   classical
-  let i := g.resLE W.1 U.1 h
-  let w := W.1.topIso.commRingCatIsoToRingEquiv
+  let i := g.resLE W.val U.val h
+  let w := W.val.topIso.commRingCatIsoToRingEquiv
   let r' := r.trans w.symm
-  have : IsAffine W.1.toScheme := W.2
-  have : IsAffine U.1.toScheme := U.2
+  have : IsAffine W.val.toScheme := W.property
+  have : IsAffine U.val.toScheme := U.property
   have hiSurj : Function.Surjective i.appTop := by
-    change Function.Surjective ((g.resLE W.1 U.1 h).app ⊤)
+    change Function.Surjective ((g.resLE W.val U.val h).app ⊤)
     rw [Scheme.Hom.resLE_app_top]
     intro b
-    obtain ⟨a, ha⟩ := hsurj (U.1.topIso.hom b)
+    obtain ⟨a, ha⟩ := hsurj (U.val.topIso.hom b)
     refine ⟨r' a, ?_⟩
-    change U.1.topIso.inv ((g.appLE W.1 U.1 h) (W.1.topIso.hom (r' a))) = b
-    have hw : W.1.topIso.hom (r' a) = r a := w.apply_symm_apply _
+    change U.val.topIso.inv ((g.appLE W.val U.val h) (W.val.topIso.hom (r' a))) = b
+    have hw : W.val.topIso.hom (r' a) = r a := w.apply_symm_apply _
     rw [hw]
-    change U.1.topIso.inv _ = b
-    rw [show (g.appLE W.1 U.1 h) (r a) = U.1.topIso.hom b from ha]
+    change U.val.topIso.inv _ = b
+    rw [show (g.appLE W.val U.val h) (r a) = U.val.topIso.hom b from ha]
     exact Iso.hom_inv_id_apply _ _
   have : IsClosedImmersion i := IsClosedImmersion.of_surjective_of_isAffine i hiSurj
   have hI' : I = RingHom.ker ((i.app ⊤).hom.comp r'.toRingHom) := by
@@ -110,27 +110,27 @@ theorem affineOpen_kernel_conormal_sections {X Y : Scheme.{u}} (g : X ⟶ Y)
     apply Ideal.ext
     intro a
     simp only [RingHom.mem_ker, RingHom.comp_apply]
-    change (g.appLE W.1 U.1 h) (r a) = 0 ↔ i.app ⊤ (r' a) = 0
-    rw [show i.app ⊤ = W.1.topIso.hom ≫ g.appLE W.1 U.1 h ≫ U.1.topIso.inv from
+    change (g.appLE W.val U.val h) (r a) = 0 ↔ i.app ⊤ (r' a) = 0
+    rw [show i.app ⊤ = W.val.topIso.hom ≫ g.appLE W.val U.val h ≫ U.val.topIso.inv from
       Scheme.Hom.resLE_app_top g h]
-    change _ = 0 ↔ U.1.topIso.inv ((g.appLE W.1 U.1 h)
-      (W.1.topIso.hom (r' a))) = 0
-    rw [show W.1.topIso.hom (r' a) = r a from w.apply_symm_apply _]
-    exact (map_eq_zero_iff _ (ConcreteCategory.bijective_of_isIso U.1.topIso.inv).1).symm
+    change _ = 0 ↔ U.val.topIso.inv ((g.appLE W.val U.val h)
+      (W.val.topIso.hom (r' a))) = 0
+    rw [show W.val.topIso.hom (r' a) = r a from w.apply_symm_apply _]
+    exact (map_eq_zero_iff _ (ConcreteCategory.bijective_of_isIso U.val.topIso.inv).1).symm
   let K := kernel (SheafOfModules.unitToPushforwardObjUnit g.toRingCatSheafHom)
   let N := (tensorPullback g).obj K
-  exact affineOpen_conormal_transport_comp r w (g.appLE W.1 U.1 h).hom I
+  exact affineOpen_conormal_transport_comp r w (g.appLE W.val U.val h).hom I
     (C := Γ((pushforward i).obj ((tensorPullback i).obj i.ker.toModules), ⊤))
-    (D := Γ(N, U.1)) (H := Γ(K, W.1)) (Q := Γ(i.ker.toModules, ⊤))
+    (D := Γ(N, U.val)) (H := Γ(K, W.val)) (Q := Γ(i.ker.toModules, ⊤))
     (fun s ↦ (kernel.ι (SheafOfModules.unitToPushforwardObjUnit
-      g.toRingCatSheafHom)).val.app (op W.1) s)
+      g.toRingCatSheafHom)).val.app (op W.val) s)
     (fun t ↦ i.ker.toModulesι.app ⊤ t)
     (fun s ↦ N.presheaf.map (homOfLE h).op
       (((Classical.choose (exists_tensorPullbackAdjunction g)).unit.app K).val.app
-        (op W.1) s))
+        (op W.val) s))
     (fun t ↦ ((Classical.choose (exists_tensorPullbackAdjunction i)).unit.app
       i.ker.toModules).app ⊤ t)
     (affine_conormal_sections_existence i ⟨⊤, isAffineOpen_top _⟩ R r' I hI')
-    (open_kernel_conormal_transport g W.1 U.1 h hpre)
+    (open_kernel_conormal_transport g W.val U.val h hpre)
 
 end AlgebraicGeometry.Scheme.Modules

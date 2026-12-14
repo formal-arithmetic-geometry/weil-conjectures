@@ -61,12 +61,12 @@ theorem _root_.Ideal.isHopfIdeal_sSup {S : Set (Ideal A)} (hS : ∀ J ∈ S, J.I
         (T.restrictScalars R).subtype) ⊔ LinearMap.range (LinearMap.rTensor A
           (T.restrictScalars R).subtype) ∧ HopfAlgebra.antipode R x ∈ T) hx ?_ ?_ ?_
     · intro J y hy
-      have hJ := hS J.1 J.2
-      have hle : J.1 ≤ T := le_sSup J.2
-      have hle' : J.1.restrictScalars R ≤ T.restrictScalars R := hle
+      have hJ := hS J.val J.property
+      have hle : J.val ≤ T := le_sSup J.property
+      have hle' : J.val.restrictScalars R ≤ T.restrictScalars R := hle
       refine ⟨hJ.counit_eq_zero hy, ?_, hle (hJ.antipode_mem hy)⟩
       have hc := ((Submodule.isCoideal_iff_comul_mem _).1 hJ.toIsCoideal).2 y hy
-      refine IsConcreteLE.le_iff.1 (sup_le_sup ?_ ?_) hc
+      refine IsMemLE.le_iff_mem_imp_mem.1 (sup_le_sup ?_ ?_) hc
       · rintro _ ⟨z, rfl⟩
         refine ⟨LinearMap.lTensor A (Submodule.inclusion hle') z, ?_⟩
         rw [← LinearMap.comp_apply, ← LinearMap.lTensor_comp]

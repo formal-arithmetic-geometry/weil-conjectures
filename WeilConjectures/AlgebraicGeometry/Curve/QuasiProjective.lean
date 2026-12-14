@@ -350,12 +350,12 @@ theorem exists_inv_mem_maximalIdeal_of_notMem {K : Type u} [Field K] (p : X ⟶ 
   choose n hn b hb hb' using fun x (hx : x ∉ U) ↦ (key x hx).2
   -- the boundary is finite
   have hfin : ((U : Set X)ᶜ).Finite := U.isOpen.finite_compl_of_topologicalKrullDim_le_one
-    (IsCurve.krullDim_le_one p) (Set.nonempty_iff_ne_empty.mpr fun h ↦ by
+    (IsCurve.krullDim_le_one p) (Set.ne_empty_iff_nonempty.mp fun h ↦ by
       obtain ⟨y⟩ := ‹Nonempty U›
-      exact (h ▸ y.2 : y.1 ∈ (∅ : Set X)))
-  let N : ℕ := ∏ x ∈ hfin.toFinset.attach, n x.1 (hfin.mem_toFinset.mp x.2)
+      exact (h ▸ y.property : y.val ∈ (∅ : Set X)))
+  let N : ℕ := ∏ x ∈ hfin.toFinset.attach, n x.val (hfin.mem_toFinset.mp x.property)
   have hN (x : X) (hx : x ∉ U) : n x hx ∣ N :=
-    Finset.dvd_prod_of_mem (fun x : hfin.toFinset ↦ n x.1 (hfin.mem_toFinset.mp x.2))
+    Finset.dvd_prod_of_mem (fun x : hfin.toFinset ↦ n x.val (hfin.mem_toFinset.mp x.property))
       (Finset.mem_attach _ ⟨x, hfin.mem_toFinset.mpr hx⟩)
   have hNpos : 0 < N := Finset.prod_pos fun x _ ↦ hn _ _
   refine ⟨g ^ N, by simpa using pow_ne_zero N hγ, fun x hx ↦ ?_⟩
@@ -401,7 +401,8 @@ theorem exists_coordinateCover_of_isAffineOpen {K : Type u} [Field K] (p : X ⟶
   classical
   obtain ⟨f, hf0, hf⟩ := exists_inv_mem_maximalIdeal_of_notMem p hU
   choose b hb hb' using hf
-  choose V hxV e he using fun (x : {x : X // x ∉ U}) ↦ X.presheaf.exists_germ_eq (b x.1 x.2)
+  choose V hxV e he using fun (x : {x : X // x ∉ U}) ↦ X.presheaf.exists_germ_eq (b x.val
+      x.property)
   set φ := (X.germToFunctionField U f)⁻¹
   -- the pieces of the second chart: `D(f)` and neighbourhoods of the boundary points
   have hfu : IsUnit (X.presheaf.map (homOfLE (X.basicOpen_le f)).op f) :=
@@ -417,7 +418,7 @@ theorem exists_coordinateCover_of_isAffineOpen {K : Type u} [Field K] (p : X ⟶
   have hV' (i) : Nonempty (V' i) := by
     rcases i with _ | x
     · exact ⟨⟨_, hη⟩⟩
-    · exact ⟨⟨x.1, hxV x⟩⟩
+    · exact ⟨⟨x.val, hxV x⟩⟩
   let s' : ∀ i, Γ(X, V' i)
     | none => ↑hfu.unit⁻¹
     | some x => e x
@@ -429,7 +430,7 @@ theorem exists_coordinateCover_of_isAffineOpen {K : Type u} [Field K] (p : X ⟶
       exact (eq_inv_of_mul_eq_one_right h1)
     · have := hV' (some x)
       rw [← Scheme.algebraMap_germ_eq_germToFunctionField X (hxV x)]
-      exact (congrArg _ (he x)).trans (hb' x.1 x.2)
+      exact (congrArg _ (he x)).trans (hb' x.val x.property)
   let W : X.Opens := ⨆ i, V' i
   obtain ⟨t, ht⟩ : ∃ t : Γ(X, W), ∀ i, X.presheaf.map (homOfLE (le_iSup V' i)).op t = s' i :=
     Scheme.exists_gluing_of_germToFunctionField_eq V' s' φ hs'
@@ -484,15 +485,15 @@ theorem IsCurve.exists_coordinateCover {K : Type u} [Field K] (p : X ⟶ Spec (.
   classical
   have : CompactSpace X := (quasiCompact_iff_compactSpace p).mp inferInstance
   let 𝒱 : Type u := {V : X.affineOpens // ((V : X.Opens) : Set X).Nonempty}
-  obtain ⟨T, hT⟩ := isCompact_univ.elim_finite_subcover (fun V : 𝒱 ↦ ((V.1 : X.Opens) : Set X))
-    (fun V ↦ V.1.1.isOpen) fun y _ ↦ by
+  obtain ⟨T, hT⟩ := isCompact_univ.elim_finite_subcover (fun V : 𝒱 ↦ ((V.val : X.Opens) : Set X))
+    (fun V ↦ V.val.val.isOpen) fun y _ ↦ by
       obtain ⟨_, ⟨V, hV, rfl⟩, hyV, -⟩ :=
         X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ y) isOpen_univ
       exact Set.mem_iUnion.mpr ⟨⟨⟨V, hV⟩, ⟨y, hyV⟩⟩, hyV⟩
-  have hne (V : T) : Nonempty (V.1.1 : X.Opens) := V.1.2.to_subtype
-  choose 𝒟 h𝒟 using fun V : T ↦ exists_coordinateCover_of_isAffineOpen p V.1.1.2
+  have hne (V : T) : Nonempty (V.val.val : X.Opens) := V.val.property.to_subtype
+  choose 𝒟 h𝒟 using fun V : T ↦ exists_coordinateCover_of_isAffineOpen p V.val.val.property
   refine Scheme.CoordinateCover.exists_isAffineOpen_of_iSup_eq_top 𝒟 (fun _ ↦ ⟨false⟩)
-    (fun V ↦ (h𝒟 V).symm ▸ V.1.1.2) (eq_top_iff.mpr fun y _ ↦ ?_)
+    (fun V ↦ (h𝒟 V).symm ▸ V.val.val.property) (eq_top_iff.mpr fun y _ ↦ ?_)
   obtain ⟨V, hVT, hyV⟩ := Set.mem_iUnion₂.mp (hT (Set.mem_univ y))
   exact Opens.mem_iSup.mpr ⟨⟨V, hVT⟩, (h𝒟 ⟨V, hVT⟩).symm ▸ hyV⟩
 

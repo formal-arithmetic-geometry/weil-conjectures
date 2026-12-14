@@ -38,46 +38,47 @@ lemma continuous_algebraMap_padicInt : Continuous (algebraMap ℤ_[l] (PadicAlgC
     funext c
     exact IsScalarTower.algebraMap_apply ℤ_[l] ℚ_[l] (PadicAlgCl l) c
   rw [this]
-  exact (continuous_algebraMap ℚ_[l] (PadicAlgCl l)).comp continuous_subtype_val
+  exact (continuous_algebraMap ℚ_[l] (PadicAlgCl l)).comp continuous_subtypeVal
 
 namespace CompactLattice
 
 /-- A compact lattice is stable under `ℤ_ℓ`: it is closed and contains the integer multiples of
 its elements, which are dense. -/
-lemma smul_mem (Λ : CompactLattice l) (c : ℤ_[l]) {x : PadicAlgCl l} (hx : x ∈ Λ.1) :
-    c • x ∈ Λ.1 := by
-  have hcl : IsClosed {c : ℤ_[l] | c • x ∈ Λ.1} := by
-    have : {c : ℤ_[l] | c • x ∈ Λ.1} =
-        (fun c : ℤ_[l] ↦ algebraMap ℤ_[l] (PadicAlgCl l) c * x) ⁻¹' (Λ.1 : Set (PadicAlgCl l)) := by
+lemma smul_mem (Λ : CompactLattice l) (c : ℤ_[l]) {x : PadicAlgCl l} (hx : x ∈ Λ.val) :
+    c • x ∈ Λ.val := by
+  have hcl : IsClosed {c : ℤ_[l] | c • x ∈ Λ.val} := by
+    have : {c : ℤ_[l] | c • x ∈ Λ.val} =
+        (fun c : ℤ_[l] ↦ algebraMap ℤ_[l] (PadicAlgCl l) c * x) ⁻¹' (Λ.val : Set (PadicAlgCl l)) :=
+            by
       ext c
       simp [Algebra.smul_def]
     rw [this]
-    exact Λ.2.1.isClosed.preimage (continuous_algebraMap_padicInt.mul continuous_const)
-  have hsub : Set.range (Nat.cast : ℕ → ℤ_[l]) ⊆ {c : ℤ_[l] | c • x ∈ Λ.1} := by
+    exact Λ.property.1.isClosed.preimage (continuous_algebraMap_padicInt.mul continuous_const)
+  have hsub : Set.range (Nat.cast : ℕ → ℤ_[l]) ⊆ {c : ℤ_[l] | c • x ∈ Λ.val} := by
     rintro _ ⟨n, rfl⟩
-    simpa [Nat.cast_smul_eq_nsmul] using Λ.1.nsmul_mem hx n
+    simpa [Nat.cast_smul_eq_nsmul] using Λ.val.nsmul_mem hx n
   have := hcl.closure_subset_iff.2 hsub
   rw [PadicInt.denseRange_natCast.closure_range] at this
   exact this (Set.mem_univ c)
 
 /-- A compact lattice as a `ℤ_ℓ`-submodule of `ℚ̄_ℓ`. -/
 def toSubmodule (Λ : CompactLattice l) : Submodule ℤ_[l] (PadicAlgCl l) where
-  __ := Λ.1
+  __ := Λ.val
   smul_mem' c _ hx := Λ.smul_mem c hx
 
 lemma mem_toSubmodule {Λ : CompactLattice l} {x : PadicAlgCl l} :
-    x ∈ Λ.toSubmodule ↔ x ∈ Λ.1 :=
+    x ∈ Λ.toSubmodule ↔ x ∈ Λ.val :=
   Iff.rfl
 
 /-- A compact lattice is a finitely generated `ℤ_ℓ`-module: it lies in the `ℤ_ℓ`-span of a
 scaled `ℚ_ℓ`-basis of its `ℚ_ℓ`-span, its coordinates being bounded by compactness. -/
 instance (Λ : CompactLattice l) : Module.Finite ℤ_[l] Λ.toSubmodule := by
   classical
-  have := Λ.2.2
-  set E := Submodule.span ℚ_[l] (Λ.1 : Set (PadicAlgCl l))
+  have := Λ.property.2
+  set E := Submodule.span ℚ_[l] (Λ.val : Set (PadicAlgCl l))
   let b := Module.finBasis ℚ_[l] E
-  let ι : Λ.1 → E := fun x ↦ ⟨x, Submodule.subset_span x.2⟩
-  have hι : Continuous ι := continuous_subtype_val.subtype_mk _
+  let ι : Λ.val → E := fun x ↦ ⟨x, Submodule.subset_span x.property⟩
+  have hι : Continuous ι := continuous_subtypeVal.subtype_mk _
   have hcont (i : Fin (Module.finrank ℚ_[l] E)) : Continuous fun x ↦ b.coord i (ι x) :=
     (LinearMap.continuous_of_finiteDimensional (b.coord i)).comp hι
   choose C hC using fun i ↦ isCompact_univ.exists_bound_of_continuousOn (hcont i).continuousOn
@@ -131,28 +132,29 @@ noncomputable abbrev basis (Λ : CompactLattice l) : Module.Basis Λ.BasisIndex 
   Module.Free.chooseBasis ℤ_[l] Λ.toSubmodule
 
 /-- The `i`-th coordinate of an element of a compact lattice in the chosen basis. -/
-noncomputable def coord (Λ : CompactLattice l) (i : Λ.BasisIndex) (x : Λ.1) : ℤ_[l] :=
-  Λ.basis.equivFun ⟨x, x.2⟩ i
+noncomputable def coord (Λ : CompactLattice l) (i : Λ.BasisIndex) (x : Λ.val) : ℤ_[l] :=
+  Λ.basis.equivFun ⟨x, x.property⟩ i
 
 /-- Every element of a compact lattice is the combination of the basis with its coordinates. -/
-lemma sum_coord_smul (Λ : CompactLattice l) (x : Λ.1) :
+lemma sum_coord_smul (Λ : CompactLattice l) (x : Λ.val) :
     ∑ i, Λ.coord i x • (Λ.basis i : PadicAlgCl l) = x := by
-  have h := congrArg Subtype.val (Λ.basis.sum_equivFun ⟨x, x.2⟩)
+  have h := congrArg Subtype.val (Λ.basis.sum_equivFun ⟨x, x.property⟩)
   rw [Submodule.coe_sum] at h
   simp only [Submodule.coe_smul] at h
   exact h
 
 lemma coord_basis (Λ : CompactLattice l) (i j : Λ.BasisIndex) :
-    Λ.coord i ⟨Λ.basis j, (Λ.basis j).2⟩ = if j = i then 1 else 0 := by
+    Λ.coord i ⟨Λ.basis j, (Λ.basis j).property⟩ = if j = i then 1 else 0 := by
   classical
   simp [coord, Module.Basis.equivFun_self]
 
 /-- The coordinates of a compact lattice are continuous: the map `ℤ_ℓ^ι ⟶ Λ` defined by the
 basis is a continuous bijection from a compact space to a Hausdorff space. -/
 lemma continuous_coord (Λ : CompactLattice l) (i : Λ.BasisIndex) : Continuous (Λ.coord i) := by
-  let e : (Λ.BasisIndex → ℤ_[l]) ≃ Λ.1 :=
+  let e : (Λ.BasisIndex → ℤ_[l]) ≃ Λ.val :=
     Λ.basis.equivFun.symm.toEquiv.trans
-      { toFun x := ⟨x, x.2⟩, invFun x := ⟨x, x.2⟩, left_inv _ := rfl, right_inv _ := rfl }
+      { toFun x := ⟨x, x.property⟩, invFun x := ⟨x, x.property⟩, left_inv _ := rfl, right_inv _ :=
+          rfl }
   have hcont : Continuous fun c : Λ.BasisIndex → ℤ_[l] ↦
       ((Λ.basis.equivFun.symm c : Λ.toSubmodule) : PadicAlgCl l) := by
     have : (fun c : Λ.BasisIndex → ℤ_[l] ↦
@@ -174,7 +176,7 @@ lemma continuous_coord (Λ : CompactLattice l) (i : Λ.BasisIndex) : Continuous 
 /-- Multiplication `c ↦ c • e` by an element `e` of a compact lattice, as a continuous
 homomorphism `ℤ_ℓ ⟶ Λ`. -/
 noncomputable def mulHom (Λ : CompactLattice l) (e : PadicAlgCl l)
-    (he : e ∈ Λ.1) : ContinuousAddMonoidHom ℤ_[l] Λ.1 :=
+    (he : e ∈ Λ.val) : ContinuousAddMonoidHom ℤ_[l] Λ.val :=
   ⟨{ toFun c := ⟨c • e, Λ.smul_mem c he⟩
      map_zero' := Subtype.ext (zero_smul _ e)
      map_add' c d := Subtype.ext (add_smul c d e) },
@@ -184,15 +186,15 @@ noncomputable def mulHom (Λ : CompactLattice l) (e : PadicAlgCl l)
 
 /-- The `i`-th coordinate of a compact lattice, as a continuous homomorphism `Λ ⟶ ℤ_ℓ`. -/
 noncomputable def coordHom (Λ : CompactLattice l) (i : Λ.BasisIndex) :
-    ContinuousAddMonoidHom Λ.1 ℤ_[l] :=
+    ContinuousAddMonoidHom Λ.val ℤ_[l] :=
   ⟨{ toFun := Λ.coord i
      map_zero' := congrFun (map_zero Λ.basis.equivFun) i
-     map_add' x y := congrFun (map_add Λ.basis.equivFun ⟨x, x.2⟩ ⟨y, y.2⟩) i },
+     map_add' x y := congrFun (map_add Λ.basis.equivFun ⟨x, x.property⟩ ⟨y, y.property⟩) i },
     Λ.continuous_coord i⟩
 
 lemma coord_smul (Λ : CompactLattice l) (i : Λ.BasisIndex) (c : ℤ_[l])
-    (x : Λ.1) : Λ.coord i ⟨c • (x : PadicAlgCl l), Λ.smul_mem c x.2⟩ = c * Λ.coord i x :=
-  congrFun (map_smul Λ.basis.equivFun c ⟨x, x.2⟩) i
+    (x : Λ.val) : Λ.coord i ⟨c • (x : PadicAlgCl l), Λ.smul_mem c x.property⟩ = c * Λ.coord i x :=
+  congrFun (map_smul Λ.basis.equivFun c ⟨x, x.property⟩) i
 
 lemma _root_.ContinuousAddMonoidHom.sum_apply {A B : Type} [TopologicalSpace A]
     [AddCommGroup A] [IsTopologicalAddGroup A] [TopologicalSpace B] [AddCommGroup B]
@@ -206,8 +208,8 @@ lemma _root_.ContinuousAddMonoidHom.sum_apply {A B : Type} [TopologicalSpace A]
     rfl
 
 lemma sum_mulHom_comp_coordHom (Λ : CompactLattice l) :
-    ∑ i, (Λ.mulHom (Λ.basis i) (Λ.basis i).2).comp (Λ.coordHom i) =
-      ContinuousAddMonoidHom.id Λ.1 := by
+    ∑ i, (Λ.mulHom (Λ.basis i) (Λ.basis i).property).comp (Λ.coordHom i) =
+      ContinuousAddMonoidHom.id Λ.val := by
   refine ContinuousAddMonoidHom.ext fun x ↦ ?_
   rw [ContinuousAddMonoidHom.sum_apply]
   refine Subtype.ext (Eq.trans ?_ (Λ.sum_coord_smul x))

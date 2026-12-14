@@ -72,57 +72,58 @@ the pullback to `Z ⨯ Y` of `R(𝟙 × f)_* (N ⊠ B)` is the corresponding com
 `L(i × 𝟙)^* R(𝟙 × f)_* (Lp_X^* red N ⊗ᴸ Lp_U^* red B)` built from the reductions of `N` and `B`:
 reduction commutes with pullbacks, pushforwards and tensor products. -/
 theorem nonempty_etaleReduction_upperStar_lowerStar_externalProduct_iso (n : ℕ) (i : Z ⟶ X)
-    (f : U ⟶ Y) (N : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)
-    (B : Dᵇc(U.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
-    Nonempty ((etaleReduction ℓ E.1 n (Z ⨯ Y)).obj
-        ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+    (f : U ⟶ Y) (N : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)
+    (B : Dᵇc(U.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
+    Nonempty ((etaleReduction ℓ E.val n (Z ⨯ Y)).obj
+        ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
           (prod.map i (𝟙 Y))).obj
-          ((boundedConstructibleLowerStar ℓ E.1 (prod.map (𝟙 X) f)).obj
-            (boundedConstructibleExternalProduct ℓ E.1 N B))) ≅
-      (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n))
+          ((boundedConstructibleLowerStar ℓ E.val (prod.map (𝟙 X) f)).obj
+            (boundedConstructibleExternalProduct ℓ E.val N B))) ≅
+      (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))
           (prod.map i (𝟙 Y)).left)).obj
-        ((R(Etale.lowerStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n))
+        ((R(Etale.lowerStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))
           (prod.map (𝟙 X) f).left)).obj
-          (((Etale.derivedTensor (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n))
+          (((Etale.derivedTensor (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))
               (X ⨯ U).left).obj
-            ((L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n))
-              (prod.fst : X ⨯ U ⟶ X).left)).obj ((etaleReduction ℓ E.1 n X).obj N))).obj
-            ((L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n))
-              (prod.snd : X ⨯ U ⟶ U).left)).obj ((etaleReduction ℓ E.1 n U).obj B))))) := by
-  let A := ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)
-  refine (nonempty_etaleReductionTensorIso ℓ E.1 n
-    ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+            ((L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))
+              (prod.fst : X ⨯ U ⟶ X).left)).obj ((etaleReduction ℓ E.val n X).obj N))).obj
+            ((L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))
+              (prod.snd : X ⨯ U ⟶ U).left)).obj ((etaleReduction ℓ E.val n U).obj B))))) := by
+  let A := ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)
+  refine (nonempty_etaleReductionTensorIso ℓ E.val n
+    ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
       (prod.fst : X ⨯ U ⟶ X)).obj N)
-    ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+    ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
       (prod.snd : X ⨯ U ⟶ U)).obj B)).map fun eT ↦ ?_
-  exact (etaleReductionUpperStarIso ℓ E.1 n (prod.map i (𝟙 Y))).app _ ≪≫
+  exact (etaleReductionUpperStarIso ℓ E.val n (prod.map i (𝟙 Y))).app _ ≪≫
     (L(Etale.upperStar A (prod.map i (𝟙 Y)).left)).mapIso
-      ((etaleReductionLowerStarIso ℓ E.1 n (prod.map (𝟙 X) f)).app _ ≪≫
+      ((etaleReductionLowerStarIso ℓ E.val n (prod.map (𝟙 X) f)).app _ ≪≫
         (R(Etale.lowerStar A (prod.map (𝟙 X) f).left)).mapIso
           (eT ≪≫
             ((Etale.derivedTensor A (X ⨯ U).left).mapIso
-              ((etaleReductionUpperStarIso ℓ E.1 n (prod.fst : X ⨯ U ⟶ X)).app N)).app _ ≪≫
+              ((etaleReductionUpperStarIso ℓ E.val n (prod.fst : X ⨯ U ⟶ X)).app N)).app _ ≪≫
             ((Etale.derivedTensor A (X ⨯ U).left).obj _).mapIso
-              ((etaleReductionUpperStarIso ℓ E.1 n (prod.snd : X ⨯ U ⟶ U)).app B)))
+              ((etaleReductionUpperStarIso ℓ E.val n (prod.snd : X ⨯ U ⟶ U)).app B)))
 
 /-- **Vanishing on the boundary, integral coefficients**: for morphisms `i : Z ⟶ X` and
 `f : U ⟶ Y` of separated `k`-schemes of finite type, a bounded constructible `𝒪_E`-complex `N` on
 `X` with `Li^* N = 0` and any `B` on `U`, the pullback to `Z ⨯ Y` of `R(𝟙 × f)_* (N ⊠ B)` vanishes.
 -/
 theorem isZero_upperStar_prodMap_lowerStar_prodMap_externalProduct (i : Z ⟶ X) (f : U ⟶ Y)
-    {N : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧}
-    (hN : IsZero ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ i).obj N))
-    (B : Dᵇc(U.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
-    IsZero ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
+    {N : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧}
+    (hN : IsZero ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ i).obj
+        N))
+    (B : Dᵇc(U.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
+    IsZero ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.val) ℓ
       (prod.map i (𝟙 Y))).obj
-      ((boundedConstructibleLowerStar ℓ E.1 (prod.map (𝟙 X) f)).obj
-        (boundedConstructibleExternalProduct ℓ E.1 N B))) := by
-  refine isZero_of_isZero_etaleReduction ℓ E.1 one_ne_zero ?_
+      ((boundedConstructibleLowerStar ℓ E.val (prod.map (𝟙 X) f)).obj
+        (boundedConstructibleExternalProduct ℓ E.val N B))) := by
+  refine isZero_of_isZero_etaleReduction ℓ E.val one_ne_zero ?_
   refine (nonempty_etaleReduction_upperStar_lowerStar_externalProduct_iso ℓ E 1 i f N B).elim
     fun e ↦ ?_
   refine (Etale.isZero_upperStar_prodMap_lowerStar_prodMap_tensor
-    (integersModPowCoeff.{u} ℓ E.1 1) f i _ ?_ _).of_iso e
-  exact (isZero_etaleReduction_obj_of_isZero ℓ E.1 1 Z hN).of_iso
-    ((etaleReductionUpperStarIso ℓ E.1 1 i).app N).symm
+    (integersModPowCoeff.{u} ℓ E.val 1) f i _ ?_ _).of_iso e
+  exact (isZero_etaleReduction_obj_of_isZero ℓ E.val 1 Z hN).of_iso
+    ((etaleReductionUpperStarIso ℓ E.val 1 i).app N).symm
 
 end AlgebraicGeometry.ProEtale.CondensedRing.PadicIntegersRingObj
