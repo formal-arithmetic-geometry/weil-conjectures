@@ -187,4 +187,65 @@ lemma unit_app_comp_map_homEquiv_sheafTransitionTranspose_integralTateTwistOne {
   simp only [Category.assoc] at k₂
   exact k₂
 
+lemma ringChar_integersModPowCoeff_succ (n : ℕ) :
+    ringChar (integersModPowCoeff.{u} ℓ E.val (n + 1)) =
+      ringChar (integersModPowCoeff.{u} ℓ E.val n) * ℓ := by
+  rw [ringChar_integersModPowCoeff, ringChar_integersModPowCoeff, pow_succ]
+
+/-- The change of coefficients `Λ_n ⊗ ν^*(Λ_{n+1} ⊗ μ_{ℓⁿ⁺¹}) ≅ ν^*(Λ_n ⊗ μ_{ℓⁿ})`, read through
+`Φ(Λ_{n+1} ⊗ 𝒪_{E,X}(1)) ≅ ν^*(Λ_{n+1} ⊗ μ_{ℓⁿ⁺¹})`, on the generators `μ_{ℓⁿ⁺¹}`: it is
+`ν^*` of the étale power map followed by the generators of `ν^*(Λ_n ⊗ μ_{ℓⁿ})`. -/
+lemma unit_app_comp_map_homEquiv_extendScalarsTateSheafIso {Y : Scheme.{u}}
+    (f : Y ⟶ Spec (.of k)) (n : ℕ)
+    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1)) Y]
+    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) Y] :
+    (Mod.freeForgetAdjunction (condensedRingObj (Profinite.integersModPowRingObj ℓ E.val (n + 1))
+        Y)).unit.app (rootsOfUnitySheaf Y (ℓ ^ (n + 1))) ≫
+      (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val (n + 1)))
+          Ab.{u + 1})).map
+        ((finiteCoefficientModEquivalence Y (PadicAlgCl.integersModPow ℓ E.val (n + 1))).functor.map
+            (extendScalarsIntegralTateTwistOneIntegersModPowIso ℓ E.val (n + 1) f).inv ≫
+          (Sheaf.extendScalarsAdjunction (Scheme.ProEt.topology Y)
+            (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)).homEquiv _ _
+            ((Sheaf.extendScalars (Scheme.ProEt.topology Y)
+              (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)).map
+              (finiteCoefficientModEquivalenceExtendScalarsIntegralTateTwistOneIso ℓ E.val (n + 1)
+                f).hom ≫
+            (comparisonUpperStarCompExtendScalarsIso
+              (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n) Y).hom.app
+              (Etale.tateSheaf (integersModPowCoeff.{u} ℓ E.val (n + 1)) Y) ≫
+            ν^*(Y)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)].map
+              (Etale.sheafExtendScalarsTateSheafIso
+                (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n) Y).hom)) =
+      (comparisonUpperStarRootsOfUnityIso Y (ℓ ^ (n + 1))
+          (pow_pos (Fact.out : ℓ.Prime).pos (n + 1))
+          (isUnit_natCast_pow_of_neZero ℓ (n + 1) f)).inv ≫
+        ν^*(Y)[Ab.{u + 1}].map (eqToHom (congrArg Y.rootsOfUnitySheaf
+          (ringChar_integersModPowCoeff.{u} ℓ E.val (n + 1)).symm)) ≫
+        ν^*(Y)[Ab.{u + 1}].map (Y.rootsOfUnityPow _ ℓ _ (ringChar_integersModPowCoeff_succ ℓ E n)) ≫
+        (Mod.freeForgetAdjunction (condensedRingObj
+          (Profinite.continuousMapRingObj (PadicAlgCl.integersModPow ℓ E.val n)) Y)).unit.app
+          (ν^*(Y)[Ab.{u + 1}].obj
+            (Y.rootsOfUnitySheaf (ringChar (integersModPowCoeff.{u} ℓ E.val n)))) ≫
+        (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))
+          Ab.{u + 1})).map
+          ((comparisonUpperStarFreeIso (PadicAlgCl.integersModPow ℓ E.val n) Y).hom.app
+            (Y.rootsOfUnitySheaf (ringChar (integersModPowCoeff.{u} ℓ E.val n)))) := by
+  have hG := unit_app_comp_map_finiteCoefficientModEquivalenceExtendScalarsIntegralTateTwistOneIso
+    ℓ E f (n + 1)
+  have hC := unit_app_comp_map_comparisonUpperStarFreeIso_hom_app_comp_extendScalars Y
+    (T := PadicAlgCl.integersModPow ℓ E.val (n + 1)) (T' := PadicAlgCl.integersModPow ℓ E.val n)
+    (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)
+    (Y.rootsOfUnitySheaf (ringChar (integersModPowCoeff.{u} ℓ E.val (n + 1))))
+  have hN := unit_app_comp_map_comparisonUpperStarFreeIso_hom_app_naturality
+    (PadicAlgCl.integersModPow ℓ E.val n) Y
+    (Y.rootsOfUnityPow _ ℓ _ (ringChar_integersModPowCoeff_succ ℓ E n))
+  rw [Etale.sheafExtendScalarsTateSheafIso_hom_eq _ _ _ ℓ _ rfl rfl
+    (ringChar_integersModPowCoeff_succ ℓ E n), Adjunction.homEquiv_naturality_left,
+    Adjunction.homEquiv_unit]
+  simp only [eqToHom_refl, Category.id_comp, Category.comp_id, Functor.map_comp] at hG hC hN ⊢
+  unfold Etale.tateSheaf
+  rw [reassoc_of% hG, reassoc_of% hC]
+  exact congrArg (fun g ↦ _ ≫ _ ≫ g) hN
+
 end AlgebraicGeometry.ProEtale.CondensedRing
