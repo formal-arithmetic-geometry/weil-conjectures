@@ -15450,6 +15450,7 @@ public import WeilConjectures.CategoryTheory.ExchangeFormalism.Cube
 public import WeilConjectures.CategoryTheory.ExchangeFormalism.Frobenius
 public import WeilConjectures.CategoryTheory.ExchangeFormalism.Identity
 public import WeilConjectures.CategoryTheory.ExchangeFormalism.Morphism
+public import WeilConjectures.CategoryTheory.ExchangeFormalism.MorphismShriekBaseChange
 public import WeilConjectures.CategoryTheory.ExchangeFormalism.Pasting
 public import WeilConjectures.CategoryTheory.ExchangeFormalism.ProjectionComposition
 public import WeilConjectures.CategoryTheory.ExchangeFormalism.ProjectionExchange
