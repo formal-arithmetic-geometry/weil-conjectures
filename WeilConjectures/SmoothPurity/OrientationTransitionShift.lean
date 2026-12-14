@@ -22,6 +22,13 @@ modulo `ℓⁿ⁺¹` and `ℓⁿ` of a bounded constructible `𝒪_E`-complex `K
 commutations of the reductions with the shifts
 (`ProEtale.CondensedRing.boundedConstructibleIntegersModPowReductionShiftIso`), of the étale
 readings with the shifts and of `Ψ` with the shifts (`Etale.derivedExtendScalarsCommShift`).
+
+## Implementation details
+
+`ProEtale.CondensedRing.finiteEtaleReadingExtendScalarsMap'` and
+`ProEtale.CondensedRing.etaleReductionExtendScalarsMap'` restate the étale change of level with
+the associators made explicit, so that the shift structures of the composite functors match those
+of their constituents.
 -/
 
 @[expose] public section
@@ -44,8 +51,7 @@ variable (X : Scheme.{u}) {T T' : Type} [TopologicalSpace T] [CommRing T] [IsTop
   {a : ULift.{u + 1} T} (ha : RingHom.ker ρ.ulift = Ideal.span {a})
 
 /-- The compatibility of the derived extensions of scalars with the identification of the two
-derived models of finite coefficients commutes with the shifts: it is a conjugate of an
-isomorphism of exact functors. -/
+derived models of finite coefficients commutes with the shifts. -/
 instance commShift_finiteCoefficientDerivedEquivalenceExtendScalarsIso_hom :
     NatTrans.CommShift (finiteCoefficientDerivedEquivalenceExtendScalarsIso X hρ ha).hom ℤ := by
   dsimp only [finiteCoefficientDerivedEquivalenceExtendScalarsIso,
@@ -115,8 +121,7 @@ section Reading
 variable {k : Type u} [Field k] (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom]
   [QuasiCompact X.hom] [IsSeparated X.hom]
 
-/-- `finiteEtaleReadingExtendScalarsMap` with the associators made explicit, so that the shift
-structures of the composite functors match those of its constituents. -/
+/-- `finiteEtaleReadingExtendScalarsMap` with the associators made explicit. -/
 noncomputable def finiteEtaleReadingExtendScalarsMap' :
     finiteEtaleReading ℓ E (n + 1) X ⋙ integersModPowDerivedExtendScalars ℓ E n X.left ⟶
       (boundedConstructible _).ι ⋙

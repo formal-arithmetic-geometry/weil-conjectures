@@ -29,26 +29,22 @@ namespace AlgebraicGeometry.ProEtale
 variable (X : Scheme.{u}) (T : Type) [TopologicalSpace T] [CommRing T] [IsTopologicalRing T]
   [DiscreteTopology T] [Finite T]
 
-/-- The derived finite-coefficient comparison commutes with the shifts, being `D(Φ)` for the
-exact equivalence `Φ = finiteCoefficientModEquivalence`. -/
+/-- The derived finite-coefficient comparison commutes with the shifts. -/
 noncomputable instance commShift_finiteCoefficientDerivedEquivalence_functor :
     (finiteCoefficientDerivedEquivalence X T).functor.CommShift ℤ :=
   inferInstanceAs (D((finiteCoefficientModEquivalence X T).functor).CommShift ℤ)
 
-/-- The derived finite-coefficient comparison is triangulated, being `D(Φ)` for the exact
-equivalence `Φ = finiteCoefficientModEquivalence`. -/
+/-- The derived finite-coefficient comparison is triangulated. -/
 instance isTriangulated_finiteCoefficientDerivedEquivalence_functor :
     (finiteCoefficientDerivedEquivalence X T).functor.IsTriangulated :=
   inferInstanceAs (D((finiteCoefficientModEquivalence X T).functor).IsTriangulated)
 
-/-- The inverse of the derived finite-coefficient comparison commutes with the shifts, being
-`D(Φ⁻¹)` for the exact equivalence `Φ = finiteCoefficientModEquivalence`. -/
+/-- The inverse of the derived finite-coefficient comparison commutes with the shifts. -/
 noncomputable instance commShift_finiteCoefficientDerivedEquivalence_inverse :
     (finiteCoefficientDerivedEquivalence X T).inverse.CommShift ℤ :=
   inferInstanceAs (D((finiteCoefficientModEquivalence X T).inverse).CommShift ℤ)
 
-/-- The inverse of the derived finite-coefficient comparison is triangulated, being `D(Φ⁻¹)` for
-the exact equivalence `Φ = finiteCoefficientModEquivalence`. -/
+/-- The inverse of the derived finite-coefficient comparison is triangulated. -/
 instance isTriangulated_finiteCoefficientDerivedEquivalence_inverse :
     (finiteCoefficientDerivedEquivalence X T).inverse.IsTriangulated :=
   inferInstanceAs (D((finiteCoefficientModEquivalence X T).inverse).IsTriangulated)

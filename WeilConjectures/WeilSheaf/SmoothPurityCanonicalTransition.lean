@@ -39,7 +39,8 @@ compatibility of the `γ_m` with the change of level
 
 `ProEtale.CondensedRing.EtaleDualizingComplexTwistShiftCompatible` follows from
 `Etale.map_dualizingComplexTwistShiftIso_reduction` once its hypotheses on the frame classes, the
-composition isomorphisms and the section invariants are established.
+composition isomorphisms and the section invariants are established
+(`ProEtale.CondensedRing.etaleDualizingComplexTwistShiftCompatible_of_reduction`).
 -/
 
 @[expose] public section
@@ -64,12 +65,10 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
   (E : PadicAlgCl.FiniteIntermediateField ℓ) (f : X ⟶ Y) (d : ℕ)
   [SmoothOfRelativeDimension d f.left]
 
-/-- The bookkeeping behind the compatibility of the étale orientations with a change of
-coefficients `Ψ`. Let `O_i = A_i ≪≫ θ_i⁻¹ ≪≫ B_i⁻¹ : a_i ≅ r_i`, `i = 0, 1`, be composites of
-isomorphisms `A_i : a_i ≅ t_i` (the twists), `θ_i : w_i ≅ t_i` (the orientations) and
-`B_i : r_i ≅ w_i` (the dualizing complexes), and let `τ : Ψ t₁ ≅ t₀`, `β : Ψ r₁ ≅ r₀` and
-`c : Ψ a₁ ⟶ a₀`. If `Ψ A₁ ≫ τ = c ≫ A₀` and `Ψ θ₁ ≫ τ = (Ψ B₁⁻¹ ≫ β ≫ B₀) ≫ θ₀`, then
-`Ψ O₁ ≫ β = c ≫ O₀`. -/
+/-- Let `O_i = A_i ≪≫ θ_i⁻¹ ≪≫ B_i⁻¹ : a_i ≅ r_i`, `i = 0, 1`, be composites of isomorphisms
+`A_i : a_i ≅ t_i` (the twists), `θ_i : w_i ≅ t_i` (the orientations) and `B_i : r_i ≅ w_i` (the
+dualizing complexes), and let `τ : Ψ t₁ ≅ t₀`, `β : Ψ r₁ ≅ r₀` and `c : Ψ a₁ ⟶ a₀`. If
+`Ψ A₁ ≫ τ = c ≫ A₀` and `Ψ θ₁ ≫ τ = (Ψ B₁⁻¹ ≫ β ≫ B₀) ≫ θ₀`, then `Ψ O₁ ≫ β = c ≫ O₀`. -/
 private lemma _root_.CategoryTheory.Functor.map_trans_symm_symm_comp {C D : Type*} [Category C]
     [Category D] (Ψ : C ⥤ D) {a₁ t₁ w₁ r₁ : C} {a₀ t₀ w₀ r₀ : D} (A₁ : a₁ ≅ t₁) (θ₁ : w₁ ≅ t₁)
     (B₁ : r₁ ≅ w₁) (A₀ : a₀ ≅ t₀) (θ₀ : w₀ ≅ t₀) (B₀ : r₀ ≅ w₀) (τ : Ψ.obj t₁ ≅ t₀)
@@ -84,9 +83,8 @@ private lemma _root_.CategoryTheory.Functor.map_trans_symm_symm_comp {C D : Type
     simp
   simp only [Iso.trans_hom, Iso.symm_hom, Ψ.map_comp, assoc, hθ', reassoc_of% hA]
 
-/-- The bookkeeping behind moving the shifts out of the étale identity: if `g₁ = a₁ ≫ c₁ ≫ O₁`,
-`g₀ = a₀ ≫ c₀ ≫ O₀`, `Ψ(a₁ ≫ c₁) ≫ s ≫ t = β_K ≫ a₀ ≫ c₀` and `Ψ O₁ ≫ β_W = s ≫ t ≫ O₀`, then
-`Ψ g₁ ≫ β_W = β_K ≫ g₀`. -/
+/-- If `g₁ = a₁ ≫ c₁ ≫ O₁`, `g₀ = a₀ ≫ c₀ ≫ O₀`, `Ψ(a₁ ≫ c₁) ≫ s ≫ t = β_K ≫ a₀ ≫ c₀` and
+`Ψ O₁ ≫ β_W = s ≫ t ≫ O₀`, then `Ψ g₁ ≫ β_W = β_K ≫ g₀`. -/
 private lemma _root_.CategoryTheory.Functor.map_comp_eq_comp_of_eq_comp_comp {C D : Type*}
     [Category C] [Category D] (Ψ : C ⥤ D) {x₁ y₁ z₁ w₁ : C} {x₀ y₀ z₀ w₀ q : D}
     {a₁ : x₁ ⟶ y₁} {c₁ : y₁ ⟶ z₁} {O₁ : z₁ ⟶ w₁} {g₁ : x₁ ⟶ w₁} {a₀ : x₀ ⟶ y₀} {c₀ : y₀ ⟶ z₀}
@@ -98,9 +96,8 @@ private lemma _root_.CategoryTheory.Functor.map_comp_eq_comp_of_eq_comp_comp {C 
   simp only [Functor.map_comp, assoc] at hs ⊢
   rw [h, reassoc_of% hs]
 
-/-- The bookkeeping behind the twists: if `ι_i : p_i ≅ t_i` and `u_i : t'_i ≅ t_i`, and
-`Ψ(S ι₁) ≫ τ = c ≫ S' ι₀`, then the same holds for `S(ι_i ≪≫ u_i⁻¹)` and the transport
-`Ψ(S t'₁) ≅ S' t'₀` of `τ` along `u_i`. -/
+/-- If `ι_i : p_i ≅ t_i` and `u_i : t'_i ≅ t_i`, and `Ψ(S ι₁) ≫ τ = c ≫ S' ι₀`, then the same
+holds for `S(ι_i ≪≫ u_i⁻¹)` and the transport `Ψ(S t'₁) ≅ S' t'₀` of `τ` along `u_i`. -/
 private lemma _root_.CategoryTheory.Functor.map_mapIso_trans_symm_comp {C D : Type*}
     [Category C] [Category D] (Ψ : C ⥤ D) (S : C ⥤ C) (S' : D ⥤ D) {p₁ t₁ t₁' : C}
     {p₀ t₀ t₀' : D} (ι₁ : p₁ ≅ t₁) (u₁ : t₁' ≅ t₁) (ι₀ : p₀ ≅ t₀) (u₀ : t₀' ≅ t₀)
@@ -136,9 +133,7 @@ theorem canonicalIntegralOrientationCompatible_of_etaleReading
 /-- **The étale identity for the canonical finite orientations, up to the shifts.** Write `O_m`
 for the étale orientations (`etaleReductionSmoothOrientationIso`) and `T = 𝒪_{E,X}(d)`. If
 `Ψ(O_{m+1}) ≫ β_W = (Ψ(ρ T)⟦2d⟧ ≅ Ψ(ρ T⟦2d⟧)) ≫ β_T⟦2d⟧ ≫ O_m`, then
-`Ψ(ρ(γ_{m+1})) ≫ β_W = β_K ≫ ρ(γ_m)` for `K = T[2d]`: the shifts are moved out of the reductions,
-the étale readings and `Ψ` compatibly with `β`
-(`map_reductionShift_comp_etaleReductionExtendScalarsIsoApp`). -/
+`Ψ(ρ(γ_{m+1})) ≫ β_W = β_K ≫ ρ(γ_m)` for `K = T[2d]`. -/
 theorem map_canonicalFiniteIntegralOrientationIso_comp_etaleReductionExtendScalarsIsoApp
     (n : ℕ)
     (h : (integersModPowDerivedExtendScalars ℓ E.val n X.left).map
@@ -419,7 +414,6 @@ theorem etaleDualizingComplexTwistShiftCompatible_of_reduction (n : ℕ)
     (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.val n) f.left
     (Etale.integersModPowReductionTateShiftData ℓ E.val n) d Y.hom
     (etaleReductionRelativeDualizingComplexExtendScalarsIso ℓ E f n) hframe hε hL
-
 
 omit [NeZero (ℓ : k)] in
 /-- **The étale orientations are compatible with the change of level** as soon as the reduction
