@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.Finite.Ordinary.FiniteOrdinaryEtaleCoordinates
+public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Finite.FiniteBoundaryExactTransport
 
 /-!
 # Étale arrows in coefficient coordinates
@@ -20,9 +21,6 @@ canonical derived Chern arrow.
 
 ## Main results
 
-* `AlgebraicGeometry.ProEtale.SpTowerClasses.mapSingleArrow_comp`: transporting a
-  single-to-shifted-single arrow along a composite of exact functors is transporting it along
-  each functor in turn.
 * `Etale.singleFunctorObjUnitIso_hom_comp_chernClass_comp_tateObjectOneIso_of_charP`:
   the two finite models of the first Chern class agree, for a ring of characteristic `N`.
 * `DiagonalTrace.levelUnitCoordinateIso_inv_comp_map_comp_levelTateCoordinateIso`:
@@ -48,22 +46,6 @@ variable {C : Type u₁} [Category.{v₁} C] [Abelian C] [HasDerivedCategory.{w�
   (F : C ⥤ D) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
   (G : D ⥤ E) [G.Additive] [PreservesFiniteLimits G] [PreservesFiniteColimits G]
 
-/-- Transporting a single-to-shifted-single arrow along a composite `F ⋙ G` of exact functors is
-transporting it along `F` and then along `G`. -/
-theorem mapSingleArrow_comp {X Y : C} (n : ℤ)
-    (f : (DerivedCategory.singleFunctor C 0).obj X ⟶
-      ((DerivedCategory.singleFunctor C 0).obj Y)⟦n⟧) :
-    mapSingleArrow (F ⋙ G) n f = mapSingleArrow G n (mapSingleArrow F n f) := by
-  unfold mapSingleArrow
-  rw [← NatIso.naturality_1 (Functor.mapDerivedCategoryCompIso F G) f]
-  simp only [Category.assoc,
-    Functor.mapDerivedCategorySingleFunctor_inv_app_comp_mapDerivedCategoryCompIso_inv_app_assoc,
-    ← NatTrans.shift_app_comm_assoc, Functor.commShiftIso_comp_hom_app, Functor.comp_map,
-    Functor.map_comp]
-  rw [← Functor.map_comp (shiftFunctor _ n),
-    Functor.mapDerivedCategoryCompIso_hom_app_comp_mapDerivedCategorySingleFunctor_hom_app,
-    Functor.map_comp, Functor.commShiftIso_hom_naturality_assoc]
-
 /-- The image of an arrow `x : P ⟶ Q⟦n⟧` under the derived functor of a composite `F ⋙ G` of exact
 functors, read through identifications `P ≅ X[0]`, `Q ≅ Y[0]`, `G(F(X)) ≅ X'` and
 `G(F(Y)) ≅ Y'`, is the arrow `X[0] ⟶ Y[0]⟦n⟧` read from `x` transported along `F` and then
@@ -83,7 +65,7 @@ theorem mapIso_inv_comp_map_comp_commShiftIso_comp_mapIso_hom {X Y : C} {X' Y' :
     (DerivedCategory.singleFunctor E 0).map u.inv ≫
       mapSingleArrow G n (mapSingleArrow F n (p.hom ≫ x ≫ q.hom⟦n⟧')) ≫
       ((DerivedCategory.singleFunctor E 0).map v.hom)⟦n⟧' := by
-  rw [← mapSingleArrow_comp]
+  rw [mapSingleArrow_composite]
   unfold mapSingleArrow
   simp [Functor.commShiftIso_hom_naturality_assoc]
 
