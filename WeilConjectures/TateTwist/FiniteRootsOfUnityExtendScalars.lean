@@ -18,7 +18,15 @@ the free module `Λ_X ⊗ ν^* F`, read as a pro-étale sheaf of `Λ`-modules, i
 generators `ν^* F ⟶ Λ_X ⊗ ν^* F`
 (`ProEtale.comparisonAdjunction_homEquiv_unit_app_comp_map_comparisonUpperStarFreeIso_hom_app`):
 the transpose under `ν^* ⊣ ν_*` of the generator, read in `ν^*(Λ ⊗_ℤ F)`, is the unit
-`F ⟶ Λ ⊗_ℤ F` followed by the unit of `ν^* ⊣ ν_*`.
+`F ⟶ Λ ⊗_ℤ F` followed by the unit of `ν^* ⊣ ν_*`. Morphisms out of free modules are determined
+by the generators (`ProEtale.finiteCoefficientModEquivalence_free_hom_ext`).
+
+For `φ : Λ →+* Λ'` (`Λ' = ULift T'`), the generators of `ν^*(Λ ⊗_ℤ F)` are sent by
+`Λ' ⊗_Λ ν^*(Λ ⊗_ℤ F) ≅ ν^*(Λ' ⊗_Λ (Λ ⊗_ℤ F))` (`ProEtale.comparisonUpperStarCompExtendScalarsIso`,
+compatible with the units by
+`ProEtale.comparisonAdjunction_unit_app_comp_map_comparisonUpperStarCompExtendScalarsIso_hom_app`)
+and the transitivity `Λ' ⊗_Λ (Λ ⊗_ℤ F) ≅ Λ' ⊗_ℤ F` to the generators of `ν^*(Λ' ⊗_ℤ F)`
+(`ProEtale.unit_app_comp_map_comparisonUpperStarFreeIso_hom_app_comp_extendScalars`).
 -/
 
 @[expose] public section
@@ -64,6 +72,43 @@ lemma forget_map_unit_app_comp_finiteCoefficientModEquivalenceInverseCompForgetI
     exact CategoryTheory.Functor.map_id _ _
   refine Eq.trans ?_ h
   congr 1
+
+/-- Morphisms out of the free module `Λ_X ⊗ M`, read as a pro-étale sheaf of `Λ`-modules, are
+determined by their restrictions along the generator `M ⟶ Λ_X ⊗ M`. -/
+lemma finiteCoefficientModEquivalence_free_hom_ext {M : Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}}
+    {V : Sheaf (Scheme.ProEt.topology X) (ModuleCat.{u + 1} (ULift.{u + 1} T))}
+    {g g' : (finiteCoefficientModEquivalence X T).functor.obj
+      ((Mod.freeFunctor (condensedRingObj (Profinite.continuousMapRingObj T) X)).obj M) ⟶ V}
+    (h : (Mod.freeForgetAdjunction (condensedRingObj (Profinite.continuousMapRingObj T) X)).unit.app
+          M ≫ (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})).map g =
+      (Mod.freeForgetAdjunction (condensedRingObj (Profinite.continuousMapRingObj T) X)).unit.app
+          M ≫ (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})).map g') :
+    g = g' := by
+  have key : ∀ g : (finiteCoefficientModEquivalence X T).functor.obj
+      ((Mod.freeFunctor (condensedRingObj (Profinite.continuousMapRingObj T) X)).obj M) ⟶ V,
+      ((Mod.freeForgetAdjunction _).comp
+        (finiteCoefficientModEquivalence X T).toAdjunction).homEquiv _ _ g =
+      (Mod.freeForgetAdjunction _).unit.app M ≫
+        (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})).map g ≫
+        (finiteCoefficientModEquivalenceInverseCompForgetIso T X).inv.app V := by
+    intro g
+    have n := (finiteCoefficientModEquivalenceInverseCompForgetIso T X).hom.naturality g
+    dsimp only [Functor.comp_map] at n
+    have g₁ : (Mod.forget _).map ((finiteCoefficientModEquivalence X T).unit.app
+          ((Mod.freeFunctor (condensedRingObj (Profinite.continuousMapRingObj T) X)).obj M)) ≫
+        (finiteCoefficientModEquivalenceInverseCompForgetIso T X).hom.app
+          ((finiteCoefficientModEquivalence X T).functor.obj
+            ((Mod.freeFunctor (condensedRingObj (Profinite.continuousMapRingObj T) X)).obj M)) =
+        𝟙 _ :=
+      forget_map_unit_app_comp_finiteCoefficientModEquivalenceInverseCompForgetIso_hom_app T X _
+    rw [Adjunction.homEquiv_unit, Adjunction.comp_unit_app, Category.assoc]
+    simp only [Equivalence.toAdjunction_unit, Functor.comp_map]
+    rw [← cancel_mono ((finiteCoefficientModEquivalenceInverseCompForgetIso T X).hom.app V),
+      Category.assoc, Category.assoc, n, Category.assoc, Category.assoc, Iso.inv_hom_id_app]
+    erw [reassoc_of% g₁, Category.comp_id]
+  apply ((Mod.freeForgetAdjunction _).comp
+    (finiteCoefficientModEquivalence X T).toAdjunction).homEquiv _ _ |>.injective
+  rw [key, key, reassoc_of% h]
 
 /-- **The generators of `ν^*(Λ ⊗_ℤ F)`**: the generator `ν^* F ⟶ Λ_X ⊗ ν^* F` of the free module,
 read in `ν^*(Λ ⊗_ℤ F)` through `comparisonUpperStarFreeIso`, is the transpose under `ν^* ⊣ ν_*`
