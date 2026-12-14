@@ -9,6 +9,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTransitionProperMate
 public import WeilConjectures.TraceFormula.IntegralCompactPullbackReduction
 public import WeilConjectures.SixFunctors.Etale.Derived.OpenImmersionLowerShriekFormalism
+public import WeilConjectures.CategoryTheory.Adjunction.SquareCompatibleMateTransport
 
 /-!
 # The canonical reduction comparisons of `Rf_!` are the chosen ones
@@ -21,10 +22,13 @@ Write `red_X : Dᵇc(X)⟦𝒪_E⟧ ⥤ D(X_ét, 𝒪_E ⧸ ℓⁿ)` for the red
 * `ProEtale.CondensedRing.etaleReductionChosenShriekIso`, from the reduction as a morphism of
   exchange formalisms, along the chosen compactifications.
 
-This file compares them along proper morphisms
-(`ProEtale.CondensedRing.etaleReductionLowerShriekIso_eq_chosenShriekIso`) and shows that the
-stacked comparison of a composite of chosen comparisons is the chosen comparison
-(`ProEtale.CondensedRing.etaleReductionLowerShriekIsoOfComp_chosenShriekIso`).
+This file shows that they agree, for every compactification
+(`ProEtale.CondensedRing.etaleReductionLowerShriekIsoOfCompactification_eq_chosenShriekIso`). The
+comparisons agree along proper morphisms
+(`ProEtale.CondensedRing.etaleReductionLowerShriekIso_eq_chosenShriekIso`) and along open immersions
+(`ProEtale.CondensedRing.etaleReductionLowerShriekIsoOfIsOpenImmersion_eq_chosenShriekIso`, by
+uniqueness of mates), and the stacked comparison of a composite of chosen comparisons is the
+chosen comparison (`ProEtale.CondensedRing.etaleReductionLowerShriekIsoOfComp_chosenShriekIso`).
 -/
 
 @[expose] public section
@@ -175,6 +179,75 @@ theorem squareCompatible_etaleReductionChosenShriekIso_openImmersion (j : U ⟶ 
       ← CompactSupportFormalism.shriekIso_symm, Iso.symm_hom]
     rfl
 
+/-- **The canonical reduction comparison of an open immersion is the chosen one**: both
+`etaleReductionLowerShriekIsoOfIsOpenImmersion` and `etaleReductionChosenShriekIso` are transposed,
+under the adjunctions `Rj_! ⊣ Rj^!`, to `etaleReductionUpperShriekIsoOfIsOpenImmersion`
+(`Adjunction.IsMateSquare.transport`,
+`squareCompatible_etaleReductionChosenShriekIso_openImmersion`). -/
+theorem etaleReductionLowerShriekIsoOfIsOpenImmersion_eq_chosenShriekIso (j : U ⟶ X)
+    [IsOpenImmersion j.left] :
+    etaleReductionLowerShriekIsoOfIsOpenImmersion ℓ E.val n j =
+      etaleReductionChosenShriekIso ℓ E n j := by
+  have : Fact (SepFinType.openImmersion (SepFinType.homMk j)) := ⟨‹IsOpenImmersion j.left›⟩
+  have h₂ := (etaleReductionExchangeFormalismMorphism ℓ k E n).isMateSquare_shIso
+    (SepFinType.homMk j)
+  have hM := Adjunction.IsMateSquare.transport
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val j) _
+    (Etale.rightDerivedUpperShriekAdjunction _ j.left) _
+    (boundedConstructibleLowerShriekIsoOpenImmersionLowerShriek_padicIntegers ℓ E.val j)
+    (boundedConstructibleUpperShriekIsoUpperStar_padicIntegers ℓ E.val j)
+    (Etale.rightDerivedLowerShriekIsoOfIsOpenImmersion _ j.left)
+    (Etale.rightDerivedUpperShriekIsoOfIsOpenImmersion _ j.left)
+    (fun c ↦ unit_conjugateEquiv _ _ _ c)
+    (fun c ↦ (Adjunction.unit_rightAdjointUniq_hom_app _ _ c).trans
+      (by simp [Etale.derivedOpenImmersionLowerShriekUpperStarAdjunction]))
+    h₂ (etaleReductionChosenShriekIso ℓ E n j)
+    (squareCompatible_etaleReductionChosenShriekIso_openImmersion ℓ E n j)
+  have hδ := (Adjunction.isMateSquare_iff _ _ _ _).1 hM
+  have e :
+      Functor.isoWhiskerRight (boundedConstructibleUpperShriekIsoUpperStar_padicIntegers ℓ E.val j)
+        (etaleReduction ℓ E.val n U) ≪≫ etaleReductionMapDerivedUpperStarIso ℓ E.val n j ≪≫
+        Functor.isoWhiskerLeft (etaleReduction ℓ E.val n X)
+          (Etale.rightDerivedUpperShriekIsoOfIsOpenImmersion _ j.left).symm =
+      etaleReductionUpperShriekIsoOfIsOpenImmersion ℓ E.val n j := by
+    rw [etaleReductionUpperShriekIsoOfIsOpenImmersion_def, etaleReductionMapDerivedUpperStarIso]
+    simp only [Iso.trans_assoc, Functor.isoWhiskerLeft_trans]
+  have hδ' := hδ.trans (congrArg Iso.hom e)
+  have hs : etaleReductionLowerShriekSquareOfIsOpenImmersion ℓ E.val n j =
+      TwoSquare.mk _ _ _ _ (etaleReductionChosenShriekIso ℓ E n j).inv := by
+    rw [etaleReductionLowerShriekSquareOfIsOpenImmersion, ← hδ']
+    exact Equiv.symm_apply_apply _ _
+  refine Iso.ext ((Iso.inv_eq_inv _ _).1 ?_)
+  exact hs
+
 end OpenImmersion
+
+section General
+
+variable {X Y : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+  [IsSeparated X.hom] [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
+
+attribute [local instance high] HasCompactification.of_over quasiCompact_left_of_over
+
+/-- **The canonical reduction comparison of `Rf_!` is the chosen one**: for every compactification
+`c` of `f`, `etaleReductionLowerShriekIsoOfCompactification c` is `etaleReductionChosenShriekIso f`.
+In particular it does not depend on `c`. -/
+theorem etaleReductionLowerShriekIsoOfCompactification_eq_chosenShriekIso {f : X ⟶ Y}
+    (c : Compactification f.left) :
+    etaleReductionLowerShriekIsoOfCompactification ℓ E.val n c =
+      etaleReductionChosenShriekIso ℓ E n f := by
+  calc etaleReductionLowerShriekIsoOfCompactification ℓ E.val n c =
+      etaleReductionLowerShriekIsoOfComp ℓ E.val n c.overI_overG
+        (etaleReductionLowerShriekIsoOfIsOpenImmersion ℓ E.val n c.overI)
+        (etaleReductionLowerShriekIso ℓ E.val n c.overG) := rfl
+    _ = etaleReductionLowerShriekIsoOfComp ℓ E.val n c.overI_overG
+        (etaleReductionChosenShriekIso ℓ E n c.overI)
+        (etaleReductionChosenShriekIso ℓ E n c.overG) := by
+      rw [etaleReductionLowerShriekIsoOfIsOpenImmersion_eq_chosenShriekIso,
+        etaleReductionLowerShriekIso_eq_chosenShriekIso]
+    _ = etaleReductionChosenShriekIso ℓ E n f :=
+      etaleReductionLowerShriekIsoOfComp_chosenShriekIso ℓ E n c.overI_overG
+
+end General
 
 end AlgebraicGeometry.ProEtale.CondensedRing
