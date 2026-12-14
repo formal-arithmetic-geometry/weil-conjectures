@@ -108,8 +108,8 @@ lemma whiskerRight_app_comp_leftIso_hom (F : C ⥤ D) (H : D ⥤ D') (F' : C ⥤
 
 variable {C₀ : Type u₄} [Category.{v₄} C₀] [MonoidalCategory C₀]
   (F : C ⥤ D) (G : C₀ ⥤ D) (H : D ⥤ D') (F' : C ⥤ D') (G' : C₀ ⥤ D') [F.Monoidal] [G.Monoidal]
-  [H.Monoidal] [F'.Monoidal] [G'.Monoidal] (β : F ⋙ H ⟶ F') [NatTrans.IsMonoidal β]
-  (γ : G ⋙ H ≅ G') [NatTrans.IsMonoidal γ.hom]
+  [H.Monoidal] [F'.Monoidal] [G'.Monoidal] (β : F ⋙ H ⟶ F') [hβ : NatTrans.IsMonoidal β]
+  (γ : G ⋙ H ≅ G') [hγ : NatTrans.IsMonoidal γ.hom]
 
 /-- Monoidal natural transformations `β : F ⋙ H ⟶ F'` and `γ : G ⋙ H ≅ G'` carry the
 isomorphisms `F(M^{⊗ n}) ≅ N^{⊗ n} ≅ G(M₀^{⊗ n})` induced by `P : F M ≅ N` and `Q : G M₀ ≅ N`
@@ -144,15 +144,15 @@ lemma app_comp_objIso_hom_comp_objIso_inv {L : C} {L₀ : C₀} (e : TensorInver
         (((e₀.map G).ofIso (Iso.refl _)).objIso (e₀.map G)).inv) ≫ γ.hom.app e₀.obj := by
   apply whiskerRight_injective_of_tensorIsoUnit (e₀.map G').rightIso
   rw [← cancel_mono ((e₀.map G').ofIso (Iso.refl _)).leftIso.hom]
-  have hβ := whiskerRight_app_comp_leftIso_hom F H F' β e h h' (γ.app L₀) hh
-  have hγ := whiskerRight_app_comp_leftIso_hom G H G' γ.hom e₀ (Iso.refl _) (Iso.refl _)
+  have lβ := whiskerRight_app_comp_leftIso_hom F H F' β e h h' (γ.app L₀) hh
+  have lγ := whiskerRight_app_comp_leftIso_hom G H G' γ.hom e₀ (Iso.refl _) (Iso.refl _)
     (γ.app L₀) (by simp)
   have cX := whiskerRight_objIso_hom_comp_objIso_inv_comp_leftIso ((e.map F').ofIso h')
     ((e₀.map G').ofIso (Iso.refl _)) (e₀.map G')
   have cY := whiskerRight_objIso_hom_comp_objIso_inv_comp_leftIso ((e.map F).ofIso h)
     ((e₀.map G).ofIso (Iso.refl _)) (e₀.map G)
   simp only [comp_whiskerRight, assoc] at cX ⊢
-  rw [cX, hβ, hγ]
+  rw [cX, lβ, lγ]
   erw [← whisker_exchange_assoc]
   erw [μ_natural_left_assoc]
   rw [← H.map_comp_assoc, cY]
