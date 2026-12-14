@@ -110,7 +110,6 @@ lemma finiteCoefficientModEquivalenceTensorIso_hom_naturality
   rw [MonoidalCategory.tensorHom_def, Functor.map_comp, Category.assoc, h₂, reassoc_of% h₁,
     MonoidalCategory.tensorHom_def]
 
-
 variable (T) in
 /-- On underlying abelian sheaves, the unit map of the underlying abelian sheaf functor followed by
 the inverse of the unit isomorphism `finiteCoefficientModEquivalenceUnitIso` is the unit of the
