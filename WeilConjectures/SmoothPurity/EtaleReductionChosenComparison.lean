@@ -6,7 +6,8 @@ Authors: Claude
 module
 
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionUpperShriekCanonical
-public import WeilConjectures.TraceFormula.IntegralReductionLowerShriek
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTransitionProperMate
+public import WeilConjectures.TraceFormula.IntegralCompactPullbackReduction
 
 /-!
 # The canonical reduction comparisons of `Rf_!` are the chosen ones
@@ -19,8 +20,10 @@ Write `red_X : Dᵇc(X)⟦𝒪_E⟧ ⥤ D(X_ét, 𝒪_E ⧸ ℓⁿ)` for the red
 * `ProEtale.CondensedRing.etaleReductionChosenShriekIso`, from the reduction as a morphism of
   exchange formalisms, along the chosen compactifications.
 
-This file shows that the stacked comparison of a composite of chosen comparisons is the chosen
-comparison (`ProEtale.CondensedRing.etaleReductionLowerShriekIsoOfComp_chosenShriekIso`).
+This file compares them along proper morphisms
+(`ProEtale.CondensedRing.etaleReductionLowerShriekIso_eq_chosenShriekIso`) and shows that the
+stacked comparison of a composite of chosen comparisons is the chosen comparison
+(`ProEtale.CondensedRing.etaleReductionLowerShriekIsoOfComp_chosenShriekIso`).
 -/
 
 @[expose] public section
@@ -59,6 +62,21 @@ lemma TwoSquare.whiskerRight_whiskerLeft_vComp_eq_of_squareCompatible
 
 end Comp
 
+/-- `NatTrans.SquareCompatible.app` with the second transformation whiskered by `T`. -/
+lemma NatTrans.SquareCompatible.app_whiskerLeft {A B A' B' : Type*} [Category* A] [Category* B]
+    [Category* A'] [Category* B'] {T : A ⥤ A'} {T' : B ⥤ B'} {F G : A ⥤ B} {F' G' : A' ⥤ B'}
+    {ιF : F ⋙ T' ≅ T ⋙ F'} {ιG : G ⋙ T' ≅ T ⋙ G'} {α : F ⟶ G} {α' : F' ⟶ G'}
+    (h : NatTrans.SquareCompatible ιF ιG α α') (K : A) :
+    T'.map (α.app K) ≫ ιG.hom.app K = ιF.hom.app K ≫ (Functor.whiskerLeft T α').app K :=
+  h K
+
+/-- A natural isomorphism `γ : F ≅ G` and a natural transformation `χ : F ⟶ G` have the same
+component at `M` if `γ⁻¹ ≫ χ ≫ i = i` at `M` for an isomorphism `i`. -/
+lemma NatIso.hom_app_eq_of_inv_app_comp_comp {A B : Type*} [Category* A] [Category* B]
+    {F G : A ⥤ B} (γ : F ≅ G) (χ : F ⟶ G) (M : A) {Z : B} (i : G.obj M ⟶ Z) [IsIso i]
+    (h : γ.inv.app M ≫ χ.app M ≫ i = i) : γ.hom.app M = χ.app M := by
+  rw [← cancel_mono i, ← cancel_epi (γ.inv.app M), Iso.inv_hom_id_app_assoc, h]
+
 end CategoryTheory
 
 namespace AlgebraicGeometry.ProEtale.CondensedRing
@@ -90,5 +108,32 @@ theorem etaleReductionLowerShriekIsoOfComp_chosenShriekIso {f : X ⟶ Y} {g : Y 
       (by simp [boundedConstructibleLowerShriekCompIsoOfEq_padicIntegers]) rfl)
 
 end Comp
+
+section Proper
+
+variable {X Y : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+  [IsSeparated X.hom] [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
+
+attribute [local instance high] HasCompactification.of_over
+
+/-- **The canonical reduction comparison of a proper morphism is the chosen one**: for a proper
+`p`, `etaleReductionLowerShriekIso` is `etaleReductionChosenShriekIso`. Both are carried to
+`etaleReductionLowerStarMateIso` by the identifications `Rp_! ≅ Rp_*`
+(`etaleReductionLowerShriekIso_inv_app_comp_lowerStarMateIso`,
+`PadicIntegersRingObj.squareCompatible_etaleReductionChosenShriekIso_lowerShriekIsoLowerStar`). -/
+theorem etaleReductionLowerShriekIso_eq_chosenShriekIso (p : X ⟶ Y) [IsProper p.left] :
+    etaleReductionLowerShriekIso ℓ E.val n p = etaleReductionChosenShriekIso ℓ E n p := by
+  have h₂ :=
+    PadicIntegersRingObj.squareCompatible_etaleReductionChosenShriekIso_lowerShriekIsoLowerStar
+      ℓ E n p
+  ext M
+  have e := etaleReductionLowerShriekIso_inv_app_comp_lowerStarMateIso ℓ E.val n p M
+  rw [h₂.app_whiskerLeft M] at e
+  exact NatIso.hom_app_eq_of_inv_app_comp_comp _ _ M
+    ((Functor.whiskerLeft (etaleReduction ℓ E.val n X)
+      (Etale.rightDerivedLowerShriekIsoRightDerivedLowerStar
+        (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)) p.left).hom).app M) e
+
+end Proper
 
 end AlgebraicGeometry.ProEtale.CondensedRing
