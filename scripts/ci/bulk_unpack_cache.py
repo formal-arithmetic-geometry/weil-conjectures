@@ -35,6 +35,8 @@ import tomllib
 HASH = re.compile(r"[0-9a-f]{16}")
 ARCHIVE = re.compile(r"[0-9a-f]{16}\.ltar")
 SCHEMA = "2026-02-25"
+# .ilean format versions this script understands: 5 (Lean ≤ v4.36), 6 (Lean v4.37).
+ILEAN_VERSIONS = {5, 6}
 MODULE = re.compile(r"[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*")
 
 
@@ -129,7 +131,7 @@ def unpack(project: Path) -> int:
                 (ilean,) = (base / "lib").glob("*.ilean")
                 info = json.loads(ilean.read_text())
                 module = info.get("module")
-                if (info.get("version") != 5 or not isinstance(module, str)
+                if (info.get("version") not in ILEAN_VERSIONS or not isinstance(module, str)
                         or not MODULE.fullmatch(module) or module in modules):
                     raise ValueError("unknown or overlapping module identity")
                 modules.add(module)
