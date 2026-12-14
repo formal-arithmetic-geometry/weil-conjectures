@@ -259,8 +259,8 @@ lemma chartBoundaryClass_eq :
         (rightDerivedUpperShriekAdjunction Λ
           (V.toScheme.zeroLocusSubschemeι {V.topIso.inv s} ≫ V.ι)).counit.app
           ((tateObject Λ X 1)⟦(2 : ℤ)⟧) := by
-  rw [chartBoundaryClass, gysinClass_eq]
-  exact (shiftSupportedClass_comp_counit Λ _ 2 _).symm
+  rw [chartBoundaryClass, gysinClass_eq, chartBoundarySupportedClass,
+    shiftSupportedClass_comp_counit]
 
 /-- **The restriction of the class with supports to the open `V`.** The adjoint of the
 restriction to `V` of the class with supports of the zero locus of `s`
@@ -283,13 +283,9 @@ theorem exists_supportedClassMap_restrictSupportedClass_chartBoundarySupportedCl
   refine ⟨Θ ≫ (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ)
     (V.toScheme.zeroLocusSubscheme {V.topIso.inv s})).hom.app
       (constantComplex Λ (V.toScheme.zeroLocusSubscheme {V.topIso.inv s})), inferInstance, ?_⟩
-  refine (hres _ _ _ _).trans (Eq.trans (congrArg (Θ ≫ ·)
-    (map_supportedClassMap_comp_rightDerivedUpperShriekBaseChangeMap_comp_map Λ
-      (V.toScheme.zeroLocusSubschemeι {V.topIso.inv s}) V.ι (tateObject Λ X 1)
-      (leftDerivedUpperStarTateObjectIso V.ι 1) 2 (kummerBoundaryAdjoint Λ (V.topIso.inv s))))
-    ?_)
-  exact (Category.assoc _ _ _).symm.trans
-    (congrArg _ (supportedClassMap_shiftSupportedClass_kummerBoundary Λ _).symm)
+  rw [hres, chartBoundarySupportedClass, leftDerivedUpperStarTateTwoIso,
+    map_supportedClassMap_comp_rightDerivedUpperShriekBaseChangeMap_comp_map,
+    supportedClassMap_shiftSupportedClass_kummerBoundary, Category.assoc]
 
 end Etale
 
