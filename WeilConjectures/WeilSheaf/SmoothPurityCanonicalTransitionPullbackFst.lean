@@ -8,6 +8,8 @@ module
 public import WeilConjectures.AlgebraicGeometry.OverFibreSquare
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalOrientationReductionOrientation
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTransitionUpperStar
+public import WeilConjectures.SmoothPurity.UpperShriekBaseChangeReduction
+public import WeilConjectures.Tactic.ExactModProofs
 public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalTransition
 
 /-!
@@ -86,6 +88,31 @@ private lemma CategoryTheory.NatTrans.map_map_comp_app {C D E : Type*} [Category
     [Category E] {F : C ⥤ D} {G : D ⥤ E} {H : C ⥤ E} (β : F ⋙ G ⟶ H) {c c' : C} (φ : c ⟶ c') :
     G.map (F.map φ) ≫ β.app c' = β.app c ≫ H.map φ :=
   β.naturality φ
+
+/-- The bookkeeping behind the reductions of `φ = b ≫ Q ε`. Let `ζ_f : F ⋙ r_X ⟶ r_Y ⋙ F'`,
+`ζ_q : Q ⋙ r_W ⟶ r_X ⋙ Q'`, `b : F ⋙ P ⟶ G ⋙ Q` and `c : F' ⋙ P' ⟶ G' ⋙ Q'` be natural
+transformations and `υ_p : P ⋙ r_W ≅ r_X ⋙ P'`, `υ_g : G ⋙ r_X ≅ r_Y ⋙ G'` natural isomorphisms. If
+`r_W b ≫ ζ_q ≫ Q' υ_g = υ_p ≫ P' ζ_f ≫ c` and `r_X ε ≫ u_X = υ_g ≫ G' u_Y ≫ e`, then
+`r_W (b ≫ Q ε) ≫ ζ_q ≫ Q' u_X = υ_p ≫ P' (ζ_f ≫ F' u_Y) ≫ c ≫ Q' e`. -/
+private lemma CategoryTheory.NatTrans.map_comp_map_comp_app_comp_map_eq
+    {CY CX CW AY AX AW : Type*} [Category CY] [Category CX] [Category CW] [Category AY]
+    [Category AX] [Category AW] {F G : CY ⥤ CX} {P Q : CX ⥤ CW} {F' G' : AY ⥤ AX}
+    {P' Q' : AX ⥤ AW} {rY : CY ⥤ AY} {rX : CX ⥤ AX} {rW : CW ⥤ AW}
+    (ζf : F ⋙ rX ⟶ rY ⋙ F') (ζq : Q ⋙ rW ⟶ rX ⋙ Q') (υp : P ⋙ rW ≅ rX ⋙ P')
+    (υg : G ⋙ rX ≅ rY ⋙ G') (c : F' ⋙ P' ⟶ G' ⋙ Q') {oY : CY} {oX : CX} {iY : AY} {iX : AX}
+    (b : F ⋙ P ⟶ G ⋙ Q) (ε : G.obj oY ⟶ oX) (uX : rX.obj oX ≅ iX)
+    (uY : rY.obj oY ≅ iY) (e : G'.obj iY ⟶ iX)
+    (hb : rW.map (b.app oY) ≫ ζq.app (G.obj oY) ≫ Q'.map (υg.hom.app oY) =
+      υp.hom.app (F.obj oY) ≫ P'.map (ζf.app oY) ≫ c.app (rY.obj oY))
+    (hu : rX.map ε ≫ uX.hom = υg.hom.app oY ≫ G'.map uY.hom ≫ e) :
+    rW.map (b.app oY ≫ Q.map ε) ≫ ζq.app oX ≫ Q'.map uX.hom =
+      υp.hom.app (F.obj oY) ≫ P'.map (ζf.app oY ≫ F'.map uY.hom) ≫ c.app iY ≫ Q'.map e := by
+  have hq := ζq.naturality ε
+  have hc := c.naturality uY.hom
+  simp only [Functor.comp_obj, Functor.comp_map] at hq hc
+  rw [Functor.map_comp, Category.assoc, reassoc_of% hq, ← Q'.map_comp, hu]
+  simp only [Functor.map_comp, Category.assoc]
+  rw [reassoc_of% hb, ← reassoc_of% hc]
 
 namespace AlgebraicGeometry.ProEtale.CondensedRing
 
@@ -191,5 +218,141 @@ theorem derivedExtendScalarsDualizingComplexPullbackFstIso_eq_of_etaleReduction 
         (etaleReductionRelativeDualizingComplexExtendScalarsIso ℓ E f n) =
       etaleReductionRelativeDualizingComplexExtendScalarsIso ℓ E (fibreSquareFst f) n :=
   derivedExtendScalarsDualizingComplexPullbackFstIso_eq_of_etaleReduction_aux ℓ E f d n _ _ φ _ _ hφ
+
+
+/-- `etaleReduction_map_comp_etaleReductionRelativeDualizingComplexIso_hom` for variable complexes
+`P` on `Y` and `M` on `X` and a variable morphism `ε : Lf^* P ⟶ M` in place of `𝒪_E`, `𝒪_E` and
+the unit comparison, and for any finite extension `E'` of `ℚ_ℓ`: in this generality the spellings
+`(F ⋙ G).obj P` and `G.obj (F.obj P)` and the instances on `E'` are compared cheaply. -/
+private lemma etaleReduction_map_comp_etaleReductionRelativeDualizingComplexIso_hom_aux
+    (E' : Type) [Field E'] [Algebra E' (PadicAlgCl ℓ)] [Algebra ℚ_[ℓ] E']
+    [IsScalarTower ℚ_[ℓ] E' (PadicAlgCl ℓ)] [FiniteDimensional ℚ_[ℓ] E'] (m : ℕ)
+    (hσ : EtaleReductionLowerShriekBaseChangeCompatible ℓ E' m (isPullback_fibreSquare f)
+      (etaleReductionLowerShriekIsoOfCompactification ℓ E' m (compactificationOverField f))
+      (etaleReductionLowerShriekIsoOfCompactification ℓ E' m
+        (compactificationOverField (fibreSquareFst f))))
+    (P : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E'⟧)
+    (M : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E'⟧)
+    (ε : (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E') ℓ f).obj P ⟶ M)
+    {iY : DerivedCategory (Sheaf Y.left.smallEtaleTopology
+      (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E' m)))}
+    {iX : DerivedCategory (Sheaf X.left.smallEtaleTopology
+      (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E' m)))}
+    (uX : (etaleReduction ℓ E' m X).obj M ≅ iX) (uY : (etaleReduction ℓ E' m Y).obj P ≅ iY)
+    (e : (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E' m)) f.left)).obj
+      iY ⟶ iX)
+    (hU : (etaleReduction ℓ E' m X).map ε ≫ uX.hom =
+      (etaleReductionUpperStarIso ℓ E' m f).hom.app P ≫
+        (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E' m)) f.left)).map
+          uY.hom ≫ e) :
+    (etaleReduction ℓ E' m (fibreSquare f)).map
+        ((PadicIntegersRingObj.upperShriekBaseChange ℓ E' (isPullback_fibreSquare f)).app P ≫
+          (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E' (fibreSquareFst f)).map
+            ε) ≫
+        ((etaleReductionUpperShriekIso ℓ E' m (fibreSquareFst f)).app M ≪≫
+          (Etale.rightDerivedUpperShriek (integersModPowCoeff.{u} ℓ E' m)
+            (pullback.fst f.left f.left)).mapIso uX).hom =
+      (etaleReductionUpperStarIso ℓ E' m (fibreSquareSnd f)).hom.app
+          ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E' f).obj P) ≫
+        (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E' m))
+          (pullback.snd f.left f.left))).map
+          ((etaleReductionUpperShriekIso ℓ E' m f).app P ≪≫
+            (Etale.rightDerivedUpperShriek (integersModPowCoeff.{u} ℓ E' m) f.left).mapIso
+              uY).hom ≫
+        (Etale.rightDerivedUpperShriekBaseChangeMap (integersModPowCoeff.{u} ℓ E' m)
+          (IsPullback.of_hasPullback f.left f.left).flip).app iY ≫
+        (Etale.rightDerivedUpperShriek (integersModPowCoeff.{u} ℓ E' m)
+          (pullback.fst f.left f.left)).map e := by
+  have hb := etaleReduction_map_upperShriekBaseChange_app_comp_etaleReductionUpperShriekIso ℓ E' m
+      (isPullback_fibreSquare f) hσ P
+  refine CategoryTheory.NatTrans.map_comp_map_comp_app_comp_map_eq
+    (etaleReductionUpperShriekIso ℓ E' m f).hom
+    (etaleReductionUpperShriekIso ℓ E' m (fibreSquareFst f)).hom
+    (etaleReductionUpperStarIso ℓ E' m (fibreSquareSnd f))
+    (etaleReductionUpperStarIso ℓ E' m f)
+    (Etale.rightDerivedUpperShriekBaseChangeMap (integersModPowCoeff.{u} ℓ E' m)
+      (isPullback_fibreSquare f).overLeft)
+    (PadicIntegersRingObj.upperShriekBaseChange ℓ E' (isPullback_fibreSquare f)) ε uX uY e ?_ hU
+  exact_mod_proofs hb
+
+/-- **The reductions of the `𝒪_E`-base change map of the dualizing complexes are the étale base
+change maps** `Lp₂^* ω_f ⟶ ω_{p₁}` (`Etale.dualizingComplexBaseChangeMap`), at the level `m`,
+through `υ_{p₂}` (`etaleReductionUpperStarIso`) and `red_m(Rg^! 𝒪_E) ≅ ω_g`
+(`etaleReductionRelativeDualizingComplexIso`). The `𝒪_E`-map is the exceptional base change map
+`Lp₂^* Rf^! 𝒪_E ⟶ Rp₁^! Lf^* 𝒪_E` (`PadicIntegersRingObj.upperShriekBaseChange`) followed by
+`Rp₁^!` of the unit comparison `Lf^* 𝒪_E ≅ 𝒪_E`. The inputs are
+* `hσ`: the reduction comparisons `γ` of `Rf_!` and `Rp₁_!` of the chosen compactifications are
+  compatible with compact-support base change (`EtaleReductionLowerShriekBaseChangeCompatible`);
+* `hU`: the reduction comparison `υ_f` of the pullback is compatible with the unit comparisons
+  `Lf^* 𝒪_E ≅ 𝒪_E`, `red_m 𝒪_E ≅ Λ` and `Lf^* Λ_Y ≅ Λ_X`. -/
+theorem etaleReduction_map_comp_etaleReductionRelativeDualizingComplexIso_hom (m : ℕ)
+    (hσ : EtaleReductionLowerShriekBaseChangeCompatible ℓ E.val m (isPullback_fibreSquare f)
+      (etaleReductionLowerShriekIsoOfCompactification ℓ E.val m (compactificationOverField f))
+      (etaleReductionLowerShriekIsoOfCompactification ℓ E.val m
+        (compactificationOverField (fibreSquareFst f))))
+    (hU : (etaleReduction ℓ E.val m X).map
+          (Functor.Monoidal.εIso (boundedConstructibleUpperStar
+            (Profinite.padicIntegersRingObj ℓ E.val) ℓ f)).inv ≫
+        (etaleReductionUnitIso ℓ E.val m X).hom =
+      (etaleReductionUpperStarIso ℓ E.val m f).hom.app (𝟙_ _) ≫
+        (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val m)) f.left)).map
+          (etaleReductionUnitIso ℓ E.val m Y).hom ≫
+        (Etale.leftDerivedUpperStarUnitIso _ f.left).hom) :
+    (etaleReduction ℓ E.val m (fibreSquare f)).map
+        ((PadicIntegersRingObj.upperShriekBaseChange ℓ E.val (isPullback_fibreSquare f)).app
+            (𝟙_ _) ≫
+          (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val (fibreSquareFst f)).map
+            (Functor.Monoidal.εIso (boundedConstructibleUpperStar
+              (Profinite.padicIntegersRingObj ℓ E.val) ℓ f)).inv) ≫
+        (etaleReductionRelativeDualizingComplexIso ℓ E (fibreSquareFst f) m).hom =
+      (etaleReductionUpperStarIso ℓ E.val m (fibreSquareSnd f)).hom.app
+          ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val f).obj (𝟙_ _)) ≫
+        (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val m))
+          (pullback.snd f.left f.left))).map
+          (etaleReductionRelativeDualizingComplexIso ℓ E f m).hom ≫
+        Etale.dualizingComplexBaseChangeMap (integersModPowCoeff.{u} ℓ E.val m)
+          (IsPullback.of_hasPullback f.left f.left).flip := by
+  have key := etaleReduction_map_comp_etaleReductionRelativeDualizingComplexIso_hom_aux ℓ f
+    E.val m hσ (𝟙_ _) (𝟙_ _)
+    (Functor.Monoidal.εIso (boundedConstructibleUpperStar
+      (Profinite.padicIntegersRingObj ℓ E.val) ℓ f)).inv (etaleReductionUnitIso ℓ E.val m X)
+    (etaleReductionUnitIso ℓ E.val m Y) (Etale.leftDerivedUpperStarUnitIso _ f.left).hom
+    (by exact_mod_proofs hU)
+  simp only [etaleReductionRelativeDualizingComplexIso, Etale.dualizingComplexBaseChangeMap]
+  exact key
+
+/-- **The identification `Ψ ω_{p₁} ≅ ω'_{p₁}` obtained by smooth base change is the one induced by
+the change of level** (the hypothesis `hA` of
+`map_rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_hom_comp_of_etaleReduction`), given, at
+every level `m`, that the reduction comparisons `γ` of `Rf_!` and `Rp₁_!` of the chosen
+compactifications are compatible with compact-support base change (`hσ`) and that the reduction
+comparison `υ_f` of the pullback is compatible with the unit comparisons (`hU`), see
+`etaleReduction_map_comp_etaleReductionRelativeDualizingComplexIso_hom`. -/
+theorem derivedExtendScalarsDualizingComplexPullbackFstIso_eq_of_compatible (n : ℕ)
+    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1)) X.left]
+    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) X.left]
+    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1)) (pullback f.left f.left)]
+    [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) (pullback f.left f.left)]
+    (hσ : ∀ m : ℕ, EtaleReductionLowerShriekBaseChangeCompatible ℓ E.val m
+      (isPullback_fibreSquare f)
+      (etaleReductionLowerShriekIsoOfCompactification ℓ E.val m (compactificationOverField f))
+      (etaleReductionLowerShriekIsoOfCompactification ℓ E.val m
+        (compactificationOverField (fibreSquareFst f))))
+    (hU : ∀ m : ℕ, (etaleReduction ℓ E.val m X).map
+          (Functor.Monoidal.εIso (boundedConstructibleUpperStar
+            (Profinite.padicIntegersRingObj ℓ E.val) ℓ f)).inv ≫
+        (etaleReductionUnitIso ℓ E.val m X).hom =
+      (etaleReductionUpperStarIso ℓ E.val m f).hom.app (𝟙_ _) ≫
+        (L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val m)) f.left)).map
+          (etaleReductionUnitIso ℓ E.val m Y).hom ≫
+        (Etale.leftDerivedUpperStarUnitIso _ f.left).hom) :
+    Etale.derivedExtendScalarsDualizingComplexPullbackFstIso
+        (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.val n)
+        (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.val n) f.left d
+        (etaleReductionRelativeDualizingComplexExtendScalarsIso ℓ E f n) =
+      etaleReductionRelativeDualizingComplexExtendScalarsIso ℓ E (fibreSquareFst f) n :=
+  derivedExtendScalarsDualizingComplexPullbackFstIso_eq_of_etaleReduction ℓ E f d n _
+    fun m ↦ etaleReduction_map_comp_etaleReductionRelativeDualizingComplexIso_hom ℓ E f m (hσ m)
+      (hU m)
 
 end AlgebraicGeometry.ProEtale.CondensedRing
