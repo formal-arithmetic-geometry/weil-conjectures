@@ -1,0 +1,139 @@
+/-
+Copyright (c) 2026 Claude. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Claude
+-/
+module
+
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwistPullback
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalarsQuotientComparison
+public import WeilConjectures.TateTwist.FiniteRootsOfUnity
+
+/-!
+# Free modules over finite coefficients on the generators
+
+Let `T` be a finite discrete commutative ring and `Λ = ULift T`. For an étale abelian sheaf `F`,
+the free module `Λ_X ⊗ ν^* F`, read as a pro-étale sheaf of `Λ`-modules, is `ν^*(Λ ⊗_ℤ F)`
+(`ProEtale.comparisonUpperStarFreeIso`). This file computes this identification on the
+generators `ν^* F ⟶ Λ_X ⊗ ν^* F`
+(`ProEtale.comparisonAdjunction_homEquiv_unit_app_comp_map_comparisonUpperStarFreeIso_hom_app`):
+the transpose under `ν^* ⊣ ν_*` of the generator, read in `ν^*(Λ ⊗_ℤ F)`, is the unit
+`F ⟶ Λ ⊗_ℤ F` followed by the unit of `ν^* ⊣ ν_*`.
+-/
+
+@[expose] public section
+
+universe u
+
+open CategoryTheory Limits
+
+open scoped CategoryTheory.Obj
+
+namespace AlgebraicGeometry.ProEtale
+
+open Scheme
+
+variable (T : Type) [TopologicalSpace T] [CommRing T] [IsTopologicalRing T] [DiscreteTopology T]
+  [Finite T] (X : Scheme.{u})
+
+/-- The identification `finiteCoefficientModEquivalenceInverseCompForgetIso` of the underlying
+abelian sheaves is compatible with the unit of `finiteCoefficientModEquivalence`. -/
+@[reassoc]
+lemma forget_map_unit_app_comp_finiteCoefficientModEquivalenceInverseCompForgetIso_hom_app
+    (Y : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
+      (condensedRingObj (Profinite.continuousMapRingObj T) X)) :
+    (Mod.forget _).map ((finiteCoefficientModEquivalence X T).unit.app Y) ≫
+      (finiteCoefficientModEquivalenceInverseCompForgetIso T X).hom.app
+        ((finiteCoefficientModEquivalence X T).functor.obj Y) = 𝟙 _ := by
+  simp only [finiteCoefficientModEquivalenceInverseCompForgetIso, Iso.trans_hom,
+    NatTrans.comp_app, Functor.isoWhiskerLeft_hom, Functor.whiskerLeft_app, eqToIso.hom,
+    eqToHom_app, Functor.isoWhiskerRight_hom, Functor.whiskerRight_app,
+    Functor.leftUnitor_hom_app]
+  change (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})).map
+      ((finiteCoefficientModEquivalence X T).functor.map
+        ((finiteCoefficientModEquivalence X T).unit.app Y)) ≫ _ = _
+  simp only [eqToHom_refl, Iso.symm_hom, Functor.associator_inv_app]
+  have h : (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})).map
+      ((finiteCoefficientModEquivalence X T).functor.map
+        ((finiteCoefficientModEquivalence X T).unit.app Y)) ≫
+      (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})).map
+        ((finiteCoefficientModEquivalence X T).counit.app
+          ((finiteCoefficientModEquivalence X T).functor.obj Y)) = 𝟙 _ := by
+    rw [← Functor.map_comp]
+    erw [Equivalence.functor_unit_comp]
+    exact CategoryTheory.Functor.map_id _ _
+  refine Eq.trans ?_ h
+  congr 1
+
+/-- **The generators of `ν^*(Λ ⊗_ℤ F)`**: the generator `ν^* F ⟶ Λ_X ⊗ ν^* F` of the free module,
+read in `ν^*(Λ ⊗_ℤ F)` through `comparisonUpperStarFreeIso`, is the transpose under `ν^* ⊣ ν_*`
+of the unit `F ⟶ Λ ⊗_ℤ F` followed by the unit of `ν^* ⊣ ν_*`. -/
+lemma comparisonAdjunction_homEquiv_unit_app_comp_map_comparisonUpperStarFreeIso_hom_app
+    (M : Sheaf X.smallEtaleTopology Ab.{u + 1}) :
+    (comparisonAdjunction Ab.{u + 1} X).homEquiv _ _
+        ((Mod.freeForgetAdjunction (condensedRingObj (Profinite.continuousMapRingObj T) X)).unit.app
+            (ν^*(X)[Ab.{u + 1}].obj M) ≫
+          (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})).map
+            ((comparisonUpperStarFreeIso T X).hom.app M)) =
+      (Etale.extendScalarsAdjunction (ULift.{u + 1} T) X).unit.app M ≫
+        (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})).map
+          ((comparisonAdjunction (ModuleCat.{u + 1} (ULift.{u + 1} T)) X).unit.app
+            ((Etale.extendScalars (ULift.{u + 1} T) X).obj M)) := by
+  have h := Adjunction.unit_leftAdjointUniq_hom_app
+    (((comparisonAdjunction Ab.{u + 1} X).comp
+      (Mod.freeForgetAdjunction (condensedRingObj (Profinite.continuousMapRingObj T) X))).comp
+        (finiteCoefficientModEquivalence X T).toAdjunction)
+    (((Etale.extendScalarsAdjunction (ULift.{u + 1} T) X).comp
+      (comparisonAdjunction _ X)).ofNatIsoRight
+      ((NatIso.ofComponents (fun _ ↦ Iso.refl _) (fun _ ↦ rfl)) ≪≫
+        Functor.isoWhiskerRight (finiteCoefficientModEquivalenceInverseCompForgetIso T X).symm
+          ν_*(X)[Ab.{u + 1}])) M
+  rw [Etale.ofNatIsoRight_unit_app''] at h
+  simp only [Adjunction.comp_unit_app, Functor.comp_map, Iso.trans_hom, NatTrans.comp_app,
+    NatIso.ofComponents_hom_app, Iso.refl_hom, Functor.isoWhiskerRight_hom,
+    Functor.whiskerRight_app, Iso.symm_hom, Category.assoc, Category.id_comp,
+    Equivalence.toAdjunction_unit] at h
+  have n := (finiteCoefficientModEquivalenceInverseCompForgetIso T X).hom.naturality
+    ((comparisonUpperStarFreeIso T X).hom.app M)
+  dsimp only [Functor.comp_map] at n
+  have key : (Mod.freeForgetAdjunction
+      (condensedRingObj (Profinite.continuousMapRingObj T) X)).unit.app
+        (ν^*(X)[Ab.{u + 1}].obj M) ≫
+      (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})).map
+        ((comparisonUpperStarFreeIso T X).hom.app M) =
+      ((Mod.freeForgetAdjunction
+        (condensedRingObj (Profinite.continuousMapRingObj T) X)).unit.app
+          (ν^*(X)[Ab.{u + 1}].obj M) ≫
+        (Mod.forget _).map ((finiteCoefficientModEquivalence X T).unit.app
+          ((Mod.freeFunctor _).obj (ν^*(X)[Ab.{u + 1}].obj M))) ≫
+        (Mod.forget _).map ((finiteCoefficientModEquivalence X T).inverse.map
+          ((comparisonUpperStarFreeIso T X).hom.app M))) ≫
+        (finiteCoefficientModEquivalenceInverseCompForgetIso T X).hom.app _ := by
+    have g : (Mod.forget _).map ((finiteCoefficientModEquivalence X T).unit.app
+          ((Mod.freeFunctor _).obj (ν^*(X)[Ab.{u + 1}].obj M))) ≫
+        (finiteCoefficientModEquivalenceInverseCompForgetIso T X).hom.app
+          ((ν^*(X)[Ab.{u + 1}] ⋙ Mod.freeFunctor _ ⋙
+            (finiteCoefficientModEquivalence X T).functor).obj M) = 𝟙 _ :=
+      forget_map_unit_app_comp_finiteCoefficientModEquivalenceInverseCompForgetIso_hom_app T X _
+    rw [Category.assoc, Category.assoc, n]
+    erw [reassoc_of% g]
+  have h' : (comparisonAdjunction Ab.{u + 1} X).unit.app M ≫ ν_*(X)[Ab.{u + 1}].map
+      ((Mod.freeForgetAdjunction
+        (condensedRingObj (Profinite.continuousMapRingObj T) X)).unit.app
+          (ν^*(X)[Ab.{u + 1}].obj M) ≫
+        (Mod.forget _).map ((finiteCoefficientModEquivalence X T).unit.app
+          ((Mod.freeFunctor _).obj (ν^*(X)[Ab.{u + 1}].obj M))) ≫
+        (Mod.forget _).map ((finiteCoefficientModEquivalence X T).inverse.map
+          ((comparisonUpperStarFreeIso T X).hom.app M))) =
+      (Etale.extendScalarsAdjunction (ULift.{u + 1} T) X).unit.app M ≫
+        (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})).map
+          ((comparisonAdjunction (ModuleCat.{u + 1} (ULift.{u + 1} T)) X).unit.app
+            ((Etale.extendScalars (ULift.{u + 1} T) X).obj M)) ≫
+        ν_*(X)[Ab.{u + 1}].map
+          ((finiteCoefficientModEquivalenceInverseCompForgetIso T X).inv.app _) := by
+    simp only [Functor.map_comp]
+    exact h
+  rw [Adjunction.homEquiv_unit, key, Functor.map_comp, reassoc_of% h', ← Functor.map_comp]
+  erw [Iso.inv_hom_id_app, CategoryTheory.Functor.map_id, Category.comp_id]
+
+end AlgebraicGeometry.ProEtale
