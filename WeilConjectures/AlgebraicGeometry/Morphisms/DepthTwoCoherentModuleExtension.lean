@@ -65,7 +65,7 @@ private theorem depth_le_of_semilinear_equiv
     · intro r hr
       obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hr
       rw [← IsLocalRing.map_ringEquiv_maximalIdeal e]
-      exact Ideal.mem_map_of_mem e (hmem t ht)
+      exact Ideal.apply_mem_of_equiv_iff.mpr (hmem t ht)
 
 private theorem stalkMap_appIso_inv_germ
     {Y Z : Scheme.{u}} (j : Y ⟶ Z) [IsOpenImmersion j]
