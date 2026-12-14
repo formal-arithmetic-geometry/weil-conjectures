@@ -222,7 +222,7 @@ theorem exists_basis_torsionBy (D : Type*) [AddCommGroup D] (ℓ : ℕ) [Fact �
 prime and suppose that the `ℓ`-torsion of `D` is finite of order `ℓ ^ r`. Then for every `n` the
 `ℓ ^ n`-torsion of `D` is isomorphic to `(ℤ / ℓ ^ n) ^ r`. -/
 theorem nonempty_addEquiv_torsionBy_of_natCard_eq (D : Type*) [AddCommGroup D]
-    [DivisibleBy D ℤ] (ℓ : ℕ) [Fact ℓ.Prime] (r : ℕ) (hr : Nat.card D[(ℓ : ℤ)] = ℓ ^ r) (n : ℕ) :
+    [IsDivisibleBy D ℤ] (ℓ : ℕ) [Fact ℓ.Prime] (r : ℕ) (hr : Nat.card D[(ℓ : ℤ)] = ℓ ^ r) (n : ℕ) :
     Nonempty (D[((ℓ : ℤ) ^ n)] ≃+ (Fin r → ZMod (ℓ ^ n))) := by
   have hℓ : ℓ.Prime := Fact.out
   obtain ⟨e, he₀, he, he'⟩ := exists_basis_torsionBy D ℓ r hr
@@ -238,9 +238,10 @@ theorem nonempty_addEquiv_torsionBy_of_natCard_eq (D : Type*) [AddCommGroup D]
       ⟨fun _ _ _ ↦ Subsingleton.elim _ _, fun _ ↦ ⟨0, Subsingleton.elim _ _⟩⟩)⟩
   | succ m =>
     -- lifts `y i` of `e i` along multiplication by `ℓ ^ m`
-    let y : Fin r → D := fun i ↦ DivisibleBy.div (e i) ((ℓ : ℤ) ^ m)
+    have hℓm : (ℓ : ℤ) ^ m ≠ 0 := pow_ne_zero _ (Int.natCast_ne_zero.2 hℓ.ne_zero)
+    let y : Fin r → D := fun i ↦ (IsDivisibleBy.exists_div (e i) hℓm).choose
     have hy : ∀ i, (ℓ : ℤ) ^ m • y i = e i := fun i ↦
-      DivisibleBy.div_cancel _ (pow_ne_zero _ (Int.natCast_ne_zero.2 hℓ.ne_zero))
+      (IsDivisibleBy.exists_div (e i) hℓm).choose_spec
     obtain ⟨hinj, hsurj⟩ := sum_zsmul_dvd_and_exists_of_pow_zsmul_eq _ e he he' m y hy
     rw [show (ℓ : ℤ) ^ (m + 1) = ((ℓ ^ (m + 1) : ℕ) : ℤ) by push_cast; rfl]
     let _ : Module (ZMod (ℓ ^ (m + 1))) D[((ℓ ^ (m + 1) : ℕ) : ℤ)] := torsionBy.zmodModule
@@ -323,7 +324,7 @@ theorem nonempty_addEquiv_torsionBy_mul_prod (D : Type*) [AddCommGroup D] {a b :
 the `ℓ`-torsion of `D` has order `ℓ ^ r`. Then the `n`-torsion of `D` is isomorphic to
 `(ℤ / n) ^ r`. -/
 theorem nonempty_addEquiv_torsionBy_of_forall_prime (D : Type*) [AddCommGroup D]
-    [DivisibleBy D ℤ] (r : ℕ) {n : ℕ} (hn : n ≠ 0)
+    [IsDivisibleBy D ℤ] (r : ℕ) {n : ℕ} (hn : n ≠ 0)
     (h : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ n → Nat.card D[(ℓ : ℤ)] = ℓ ^ r) :
     Nonempty (D[(n : ℤ)] ≃+ (Fin r → ZMod n)) := by
   induction n using Nat.recOnPosPrimePosCoprime with

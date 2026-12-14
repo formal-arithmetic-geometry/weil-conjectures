@@ -5,7 +5,7 @@ Authors: Claude
 -/
 module
 
-public import Mathlib.NumberTheory.Basic
+public import Mathlib.Algebra.Ring.GeomSum
 public import Mathlib.Algebra.Polynomial.AlgebraMap
 
 /-!

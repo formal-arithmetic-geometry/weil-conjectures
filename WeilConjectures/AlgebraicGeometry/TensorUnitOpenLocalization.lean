@@ -116,9 +116,9 @@ private def tensorPullbackOverRightIso
   refine SheafOfModules.pushforwardCongr₂ _
     (tensorPullbackOverStarIso g V).symm ?_
   ext W r
-  simp only [Iso.symm_hom, Category.assoc, ObjectProperty.FullSubcategory.comp_hom,
+  simp only [Iso.symm_hom, ObjectProperty.FullSubcategory.comp_hom,
     Functor.sheafPushforwardContinuousNatTrans_app_hom, ObjectProperty.ι_obj, NatTrans.comp_app,
-    Functor.sheafPushforwardContinuous_map_hom_app, Functor.whiskerRight_app, Functor.op_obj,
+    Functor.whiskerRight_app, Functor.op_obj,
     Functor.comp_obj, NatTrans.op_app, Functor.sheafPushforwardContinuous_obj_obj_map,
     Over.forget_obj, Quiver.Hom.unop_op, Over.forget_map, RingCat.hom_comp, RingHom.coe_comp,
     Function.comp_apply]

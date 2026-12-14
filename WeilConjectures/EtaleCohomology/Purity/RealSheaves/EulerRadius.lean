@@ -443,7 +443,7 @@ theorem one_le_mul_norm_of_tprod_mul_eq_mul (he : ∀ x, e x ≠ 0)
         have h2 : q * c * (q * c)⁻¹ = 1 := mul_inv_cancel₀ hpos.ne'
         nlinarith
   have hr' : ∀ b ∈ S, ‖b‖ * r < 1 := fun b hb ↦
-    lt_of_le_of_lt (mul_le_mul_of_nonneg_right (hS b hb) r.property) hr
+    lt_of_le_of_lt (mul_le_mul_of_nonneg_right (hS b hb) r.coe_nonneg) hr
   have h1 : (r : ℝ≥0∞) ≤ ((P : ℂ⟦X⟧) * D⁻¹).radius := PowerSeries.le_radius_coe_mul_inv_prod P S hr'
   have h2 : (r : ℝ≥0∞) ≤ L⁻¹.radius :=
     le_radius_inv_tprod_inv_eulerPoly he hfin M hc hq hM hd hA hr

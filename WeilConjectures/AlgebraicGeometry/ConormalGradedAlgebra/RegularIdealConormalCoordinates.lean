@@ -61,7 +61,7 @@ private theorem cotangent_independent {R : Type u} [CommRing R] {d : ℕ}
   have hcoeff : F.coeff (Finsupp.single k 1) = r k := by
     simp only [F, MvPolynomial.coeff_sum, MvPolynomial.coeff_C_mul,
       MvPolynomial.coeff_X, Finsupp.single_eq_single_iff]
-    simp [Finset.sum_ite_eq']
+    simp
   rw [hcoeff] at hk
   rw [← hr k]
   exact Ideal.Quotient.eq_zero_iff_mem.mpr hk

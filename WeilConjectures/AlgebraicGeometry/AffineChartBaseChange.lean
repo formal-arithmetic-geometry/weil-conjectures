@@ -143,7 +143,7 @@ lemma IsClosedImmersion.nonempty_ringEquiv_stalk (i : X ⟶ Z) [IsClosedImmersio
   have hI : ((i.ker.ideal W).map (algebraMap Γ(Z, W.val)
       (Localization.AtPrime (W.property.primeIdealOf ⟨i x, hxW⟩).asIdeal))).map e₁.toRingEquiv =
       RingHom.ker (i.stalkMap x).hom := by
-    rw [i.ker_stalkMap W x hxW, ← Ideal.map_coe, Ideal.map_map]
+    rw [i.ker_stalkMap W x hxW, Ideal.map_map]
     congr 1
     ext r
     exact e₁.commutes r

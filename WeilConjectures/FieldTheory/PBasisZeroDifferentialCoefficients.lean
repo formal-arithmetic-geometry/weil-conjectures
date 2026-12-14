@@ -92,7 +92,7 @@ theorem pBasis_repr_eq_zero_of_D_eq_zero
     intro j
     change bd.repr (D k K (t j)) i = _
     rw [← hbd, bd.repr_self]
-    simp [Finsupp.single_apply, eq_comm]
+    simp [Finsupp.single_apply]
   let B := IntermediateField.adjoin k (Set.range (fun x : K ↦ x ^ p))
   have hk : ∀ c : B, d (c : K) = 0 := by
     suffices h : ∀ x : K, x ∈ B → d x = 0 from fun c ↦ h c c.property
