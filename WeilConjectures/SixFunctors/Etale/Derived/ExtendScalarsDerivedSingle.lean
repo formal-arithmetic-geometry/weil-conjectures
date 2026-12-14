@@ -32,14 +32,6 @@ open scoped CategoryTheory.Functor
 
 namespace AlgebraicGeometry.Etale
 
--- `AlgebraicGeometry.Etale.leftDerivedUpperStarEtaleSheafExtendScalarsIso` is built on the
--- braidings below and on Mathlib's `instIsGrothendieckAbelianModuleCat` rather than the shortcut
--- `ModuleCat.isGrothendieckAbelian_of_commRing`. Using the same instances here keeps both sides of
--- the statements below syntactically equal, so that the kernel does not unfold derived functors.
-attribute [local instance 10000] SymmetricCategory.toBraidedCategory
-attribute [local instance 20000] sheafBraidedCategory
-attribute [local instance 0] ModuleCat.isGrothendieckAbelian_of_commRing
-
 variable {R S : Type (u + 1)} [CommRing R] [CommRing S] (φ : R →+* S) {Z Y : Scheme.{u}}
   (g : Z ⟶ Y)
 
@@ -51,6 +43,38 @@ lemma singleFunctorCompLeftDerivedUpperStarIso_hom_app (A : Type (u + 1)) [CommR
       (g)^*[ModuleCat.{u + 1} A].puritySingleComparison.app F := by
   rw [Functor.puritySingleComparison_app_eq_exact]
   rfl
+
+/-- `(leftDerivedUpperStarEtaleSheafExtendScalarsIso φ g).hom`, with its source and target
+elaborated with the instances found here. The isomorphism
+`AlgebraicGeometry.Etale.leftDerivedUpperStarEtaleSheafExtendScalarsIso` is built on other
+braidings of `ModuleCat`; restating it once keeps the kernel from comparing the two monoidal
+structures inside the derived functors. -/
+private noncomputable def leftDerivedUpperStarEtaleSheafExtendScalarsHom :
+    L(sheafExtendScalars φ Y) ⋙ L((g)^*[ModuleCat.{u + 1} S]) ⟶
+      L((g)^*[ModuleCat.{u + 1} R]) ⋙ L(sheafExtendScalars φ Z) :=
+  (leftDerivedUpperStarEtaleSheafExtendScalarsIso φ g).hom
+
+/-- `AlgebraicGeometry.Etale.leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_comp_counit`,
+with the counits unfolded. -/
+private lemma leftDerivedUpperStarEtaleSheafExtendScalarsHom_app_comp_counit
+    (K : HomotopyCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} R)) (.up ℤ)) :
+    (leftDerivedUpperStarEtaleSheafExtendScalarsHom φ g).app (DerivedCategory.Qh.obj K) ≫
+        L(sheafExtendScalars φ Z).map
+          ((g)^*[ModuleCat.{u + 1} R].leftDerivedFunctorCounit.app K) ≫
+        (sheafExtendScalars φ Z).leftDerivedFunctorCounit.app
+          (((g)^*[ModuleCat.{u + 1} R].mapHomotopyCategory _).obj K) =
+      L((g)^*[ModuleCat.{u + 1} S]).map
+          ((sheafExtendScalars φ Y).leftDerivedFunctorCounit.app K) ≫
+        (g)^*[ModuleCat.{u + 1} S].leftDerivedFunctorCounit.app
+          (((sheafExtendScalars φ Y).mapHomotopyCategory _).obj K) ≫
+        DerivedCategory.Qh.map ((NatTrans.mapHomotopyCategorySquare
+          (sheafExtendScalarsCompUpperStarIso φ g).hom _).app K) := by
+  have h := leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_comp_counit φ g K
+  dsimp only [leftDerivedUpperStarEtaleSheafExtendScalarsCounit,
+    leftDerivedEtaleSheafExtendScalarsUpperStarCounit, NatTrans.comp_app,
+    Functor.whiskerRight_app, Functor.whiskerLeft_app] at h
+  rw [Category.assoc] at h
+  exact h
 
 /-- **The commutation of `Ψ` with `Lg^*` in degree zero.** On a sheaf `F` placed in degree zero,
 `Lg^*(F ⊗ᴸ_R S) ≅ (Lg^* F) ⊗ᴸ_R S` is `g^*(S ⊗_R F) ≅ S ⊗_R g^* F` placed in degree zero. -/
@@ -68,12 +92,9 @@ lemma leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_singleFunctor
           ((sheafExtendScalarsCompUpperStarIso φ g).hom.app F) := by
   rw [singleFunctorCompLeftDerivedUpperStarIso_hom_app,
     singleFunctorCompLeftDerivedUpperStarIso_hom_app]
-  refine Functor.app_singleFunctor_comp_puritySingleComparison _ _ _ _ _ _ (fun K ↦ ?_) F
-  have h := leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_comp_counit φ g K
-  dsimp only [leftDerivedUpperStarEtaleSheafExtendScalarsCounit,
-    leftDerivedEtaleSheafExtendScalarsUpperStarCounit, NatTrans.comp_app,
-    Functor.whiskerRight_app, Functor.whiskerLeft_app] at h
-  rw [Category.assoc] at h
-  exact h
+  exact Functor.app_singleFunctor_comp_puritySingleComparison _ _ _ _
+    (leftDerivedUpperStarEtaleSheafExtendScalarsHom φ g)
+    (sheafExtendScalarsCompUpperStarIso φ g).hom
+    (leftDerivedUpperStarEtaleSheafExtendScalarsHom_app_comp_counit φ g) F
 
 end AlgebraicGeometry.Etale
