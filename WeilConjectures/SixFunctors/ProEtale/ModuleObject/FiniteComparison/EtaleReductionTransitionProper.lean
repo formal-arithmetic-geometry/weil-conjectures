@@ -141,6 +141,26 @@ private lemma app_etaleReduction_obj (p : X ⟶ Y) [IsProper p.left]
         ((boundedConstructibleIntegersModPowReduction X.left ℓ E n).obj M)) :=
   rfl
 
+/-- `e⁻¹ ≫ F(f) ≫ e = G(f)` for an isomorphism `e : F ≅ G`, stated for a variable `e`, so that
+the kernel compares the objects without unfolding `e`. -/
+private lemma inv_app_comp_map_comp_hom_app {C D : Type*} [Category C] [Category D]
+    {F G : C ⥤ D} (e : F ≅ G) {A B : C} (f : A ⟶ B) :
+    e.inv.app A ≫ F.map f ≫ e.hom.app B = G.map f := by
+  simp
+
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [LocallyOfFiniteType Y.hom] in
+/-- The components at `Ψ(red M)` and at `(red ⋙ Ψ) M` of a natural transformation agree, see
+`app_etaleReduction_obj`. -/
+private lemma app_comp_obj {C : Type*} [Category C]
+    {F G : DerivedCategory (Sheaf X.left.smallEtaleTopology
+      (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n))) ⥤ C}
+    (M : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) (e : F ⟶ G) :
+    e.app ((integersModPowDerivedExtendScalars ℓ E n X.left).obj
+        ((etaleReduction ℓ E (n + 1) X).obj M)) =
+      e.app ((etaleReduction ℓ E (n + 1) X ⋙ integersModPowDerivedExtendScalars ℓ E n X.left).obj
+        M) :=
+  rfl
+
 theorem etaleReductionLowerShriekIso_inv_app_comp (p : X ⟶ Y) [IsProper p.left]
     (M : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
     (etaleReductionLowerShriekIso ℓ E n p).inv.app M ≫
@@ -211,5 +231,77 @@ theorem etaleReductionLowerShriekIso_inv_app_comp (p : X ⟶ Y) [IsProper p.left
     erw [Category.id_comp, Iso.inv_hom_id_app]
   simp only [Category.assoc]
   exact (congrArg (_ ≫ ·) ht).trans (Category.comp_id _)
+
+theorem map_etaleReductionLowerShriekIso_inv_app_comp (p : X ⟶ Y) [IsProper p.left]
+    (M : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
+    (integersModPowDerivedExtendScalars ℓ E n Y.left).map
+        ((etaleReductionLowerShriekIso ℓ E (n + 1) p).inv.app M) ≫
+      (etaleReductionExtendScalarsIso ℓ E n Y).hom.app
+        ((PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E p).obj M) =
+    (Etale.derivedExtendScalarsLowerShriekMapOfIsProper
+        (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+        (ker_integersModPowULiftTransition.{u + 1} ℓ E n) p.left).app
+        ((etaleReduction ℓ E (n + 1) X).obj M) ≫
+      (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n))
+        p.left).map ((etaleReductionExtendScalarsIso ℓ E n X).hom.app M) ≫
+      (etaleReductionLowerShriekIso ℓ E n p).inv.app M := by
+  have h₁ := etaleReductionLowerShriekIso_inv_app_comp ℓ E (n + 1) p M
+  have h₀ := etaleReductionLowerShriekIso_inv_app_comp ℓ E n p M
+  have hC := map_mateEquiv_etaleReductionUpperStarIso_inv_app_comp ℓ E n p M
+  have hiso : IsIso ((etaleReduction ℓ E n Y).map
+          ((boundedConstructibleLowerShriekIsoLowerStar_padicIntegers ℓ E p).hom.app M) ≫
+        (mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E p)
+          (Etale.derivedUpperStarLowerStarAdjunction
+            (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) p.left)
+          (etaleReductionUpperStarIso ℓ E n p).inv).app M) := by
+    rw [(Iso.inv_comp_eq ((etaleReductionLowerShriekIso ℓ E n p).app M)).mp h₀]
+    infer_instance
+  rw [← cancel_mono ((etaleReduction ℓ E n Y).map
+          ((boundedConstructibleLowerShriekIsoLowerStar_padicIntegers ℓ E p).hom.app M) ≫
+        (mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E p)
+          (Etale.derivedUpperStarLowerStarAdjunction
+            (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) p.left)
+          (etaleReductionUpperStarIso ℓ E n p).inv).app M)]
+  simp only [Category.assoc]
+  rw [h₀]
+  have hβ := (etaleReductionExtendScalarsIso ℓ E n Y).hom.naturality
+    ((boundedConstructibleLowerShriekIsoLowerStar_padicIntegers ℓ E p).hom.app M)
+  simp only [Functor.comp_obj, Functor.comp_map] at hβ
+  rw [← reassoc_of% hβ, ← hC, ← Functor.map_comp_assoc, ← Functor.map_comp_assoc,
+    Category.assoc, h₁]
+  have hθ : Etale.derivedExtendScalarsLowerShriekMapOfIsProper
+      (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+      (ker_integersModPowULiftTransition.{u + 1} ℓ E n) p.left =
+    Functor.whiskerRight (Etale.rightDerivedLowerShriekIsoRightDerivedLowerStar
+        (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E (n + 1))) p.left).hom
+        (integersModPowDerivedExtendScalars ℓ E n Y.left) ≫
+      Etale.derivedExtendScalarsLowerStarMap
+        (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+        (ker_integersModPowULiftTransition.{u + 1} ℓ E n) p.left ≫
+      Functor.whiskerLeft (integersModPowDerivedExtendScalars ℓ E n X.left)
+        (Etale.rightDerivedLowerShriekIsoRightDerivedLowerStar
+          (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) p.left).inv := rfl
+  have hθ' : (Etale.derivedExtendScalarsLowerShriekMapOfIsProper
+        (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+        (ker_integersModPowULiftTransition.{u + 1} ℓ E n) p.left).app
+        ((etaleReduction ℓ E (n + 1) X).obj M) =
+      (integersModPowDerivedExtendScalars ℓ E n Y.left).map
+        ((Etale.rightDerivedLowerShriekIsoRightDerivedLowerStar
+          (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E (n + 1))) p.left).hom.app
+          ((etaleReduction ℓ E (n + 1) X).obj M)) ≫
+      (Etale.derivedExtendScalarsLowerStarMap
+        (integersModPowULiftTransition_surjective.{u + 1} ℓ E n)
+        (ker_integersModPowULiftTransition.{u + 1} ℓ E n) p.left).app
+        ((etaleReduction ℓ E (n + 1) X).obj M) ≫
+      (Etale.rightDerivedLowerShriekIsoRightDerivedLowerStar
+          (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) p.left).inv.app
+        ((etaleReduction ℓ E (n + 1) X ⋙ integersModPowDerivedExtendScalars ℓ E n X.left).obj
+          M) :=
+    (NatTrans.congr_app hθ _).trans ((NatTrans.comp_app _ _ _).trans (congrArg (_ ≫ ·)
+      ((NatTrans.comp_app _ _ _).trans (congrArg (_ ≫ ·) (app_comp_obj ℓ E n M
+        (Etale.rightDerivedLowerShriekIsoRightDerivedLowerStar
+          (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) p.left).inv)))))
+  rw [hθ', Category.assoc, Category.assoc, inv_app_comp_map_comp_hom_app]
+
 
 end AlgebraicGeometry.ProEtale.CondensedRing
