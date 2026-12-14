@@ -321,7 +321,7 @@ private theorem integralCoefficients (l : ℕ) [Fact l.Prime] (E : Type u)
     rw [← hI]
     have hm : (Padic.coefficientExtensionMaximalIdeal l E).IsMaximal := h.2.2.2.2.1
     rw [← hJ] at hm
-    exact hm.map_bijective e e.bijective
+    exact Ideal.map_isMaximal_of_equiv (hp := hm) e
   exact ⟨inferInstance, hcR, hm, fun Q hQ ↦
     (IsLocalRing.eq_maximalIdeal hQ).trans (IsLocalRing.eq_maximalIdeal hm).symm⟩
 
