@@ -172,7 +172,17 @@ private theorem chartModuleEquivalence {X : Scheme.{u}} (U : X.ProEt)
     change c.hom.hom.app V ≫ R.obj.map (𝟙 (G.op.obj V)) = c.hom.hom.app V
     rw [R.obj.map_id]
     exact Category.comp_id (c.hom.hom.app V)
-  let d := SheafOfModules.pushforwardPushforwardAdj a c.hom ψ H₁ H₂
+  let d := SheafOfModules.pushforwardPushforwardAdj a c.hom ψ
+    (by
+      ext1
+      apply NatTrans.ext
+      funext V
+      exact (Category.id_comp _).trans (NatTrans.congr_app H₁ V))
+    (by
+      ext1
+      apply NatTrans.ext
+      funext V
+      exact (Category.assoc _ _ _).trans (NatTrans.congr_app H₂ V))
   have z := proEtaleModuleInverseImageAdjunction U.hom A
   let z' : proEtaleModuleInverseImage U.hom A ⊣ SheafOfModules.pushforward.{u + 1} ψ :=
     z.ofNatIsoRight (SheafOfModules.pushforwardCongr (by
