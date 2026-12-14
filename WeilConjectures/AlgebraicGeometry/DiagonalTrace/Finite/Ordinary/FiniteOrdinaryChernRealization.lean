@@ -37,6 +37,29 @@ open SpTowerClasses
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
 
+/-- Two arrows satisfying a boundary equality with the same `q`, `r` and boundary agree after
+precomposition with `q`. -/
+theorem finiteBoundaryEquality_comp_eq {D : Type*} [Category D] {X X' Y Y' : D}
+    (q : X ⟶ X') (r : Y ⟶ Y') {a₁ a₂ : X' ⟶ Y'} {b : X ⟶ Y}
+    (h₁ : finiteBoundaryEquality q r a₁ b) (h₂ : finiteBoundaryEquality q r a₂ b) :
+    q ≫ a₁ = q ≫ a₂ := by
+  obtain ⟨a₁', b₁, ha₁, hb₁, h₁⟩ := h₁
+  obtain ⟨a₂', b₂, ha₂, hb₂, h₂⟩ := h₂
+  obtain rfl := eq_of_heq ha₁
+  obtain rfl := eq_of_heq ha₂
+  obtain rfl := eq_of_heq hb₁
+  obtain rfl := eq_of_heq hb₂
+  rw [h₁, h₂]
+
+/-- The finite Kummer normalization, read as the shared finite Kummer boundary equation for
+the level `n` first Chern class. Kept as a separate declaration so that the kernel unfolds the
+normalization only once. -/
+theorem finiteKummerBoundary_evaluatedChern (T : Scheme.{u})
+    (c : Chern l E T) (hc : FiniteChernNormalization l E c) (L : T.Pic)
+    (n : ℕ) [Finite (SpTowerShriek.R l E n)] :
+    FiniteKummerBoundary l E T n c.kummer L (evaluatedChern l E c L n) :=
+  hc L n
+
 /-- **The level `n` first Chern class is the comparison of an étale Kummer class.** For Chern
 data `c` with the finite Kummer normalization, the level `n` first Chern class of a line bundle
 `L` is the comparison, in the normalized coordinates `cc`, of every étale arrow
@@ -55,14 +78,9 @@ theorem evaluatedChern_eq_finiteOrdinaryCoordinateArrow (T : Scheme.{u})
       Sheaf.H.map (Etale.ordinaryFiniteRootMap (FiniteRing l E n) (l ^ (n + 1))
         (ULift.ext (coefficient_annihilates l E n)) T) 2
           (T.kummerδ₁ (l ^ (n + 1)) hT (Scheme.Pic.toCohomologicalPicardGroup T L))) :
-    evaluatedChern l E c L n = finiteOrdinaryCoordinateArrow l E n T cc a := by
-  obtain ⟨a₁, β₁, ha₁, hβ₁, h₁⟩ := hc L n
-  obtain ⟨a₂, β₂, ha₂, hβ₂, h₂⟩ :=
-    finiteOrdinary_boundary_of_scalar_class l E T c.kummer n cc L a hclass
-  have hβ : β₁ = β₂ := eq_of_heq (hβ₁.trans hβ₂.symm)
-  have ha₁' := eq_of_heq ha₁
-  have ha₂' := eq_of_heq ha₂
-  subst hβ ha₁' ha₂'
-  exact finiteQuotient_detects_derived_arrows l E T n (finiteLine l E T n) (h₁.trans h₂.symm)
+    evaluatedChern l E c L n = finiteOrdinaryCoordinateArrow l E n T cc a :=
+  finiteQuotient_detects_derived_arrows l E T n (finiteLine l E T n)
+    (finiteBoundaryEquality_comp_eq _ _ (finiteKummerBoundary_evaluatedChern l E T c hc L n)
+      (finiteOrdinary_boundary_of_scalar_class l E T c.kummer n cc L a hclass))
 
 end AlgebraicGeometry.ProEtale.DiagonalTrace

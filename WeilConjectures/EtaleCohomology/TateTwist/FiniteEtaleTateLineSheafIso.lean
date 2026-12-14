@@ -58,6 +58,33 @@ theorem unit_comp_extendScalarsRootsOfUnityIsoFiniteEtaleTateLine_hom :
 
 variable {X} [HasInvertibleExponent Λ X] [NeZero (ringChar Λ)]
 
+omit [HasInvertibleExponent Λ X] [NeZero (ringChar Λ)] in
+/-- The computation behind
+`tateTwistObjectOneIso_inv_comp_tateObjectOneIsoFiniteEtaleTateLine_hom`, for an arbitrary functor
+`G` in place of the degree-zero embedding and arbitrary proofs `p`, `p'` of `(n : Λ) = 0`, so that
+applying it neither unfolds `G` nor compares the two finite étale Tate lines under `G`. -/
+theorem inv_comp_hom_eq_map_hom_of_eq_trans {D : Type*} [Category* D]
+    {G : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ) ⥤ D} {T : D}
+    {p p' : ((ringChar Λ : ℕ) : Λ) = 0}
+    {s₀ s₁ s₂ : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)}
+    {t : T ≅ G.obj s₀} {A : s₀ ≅ s₁} {B : s₁ ≅ s₂} {sA : s₀ ≅ s₂}
+    {e : s₂ ≅ X.finiteEtaleTateLine (ringChar Λ) Λ p}
+    {e' : s₂ ≅ X.finiteEtaleTateLine (ringChar Λ) Λ p'} {TT : T ≅ G.obj s₁} {TA : T ≅ G.obj s₂}
+    {TO : T ≅ G.obj (X.finiteEtaleTateLine (ringChar Λ) Λ p)}
+    {eR : s₁ ≅ X.finiteEtaleTateLine (ringChar Λ) Λ p'}
+    (hTT : TT = t ≪≫ G.mapIso A) (hTA : TA = t ≪≫ G.mapIso sA) (hTO : TO = TA ≪≫ G.mapIso e)
+    (hsA : sA = A ≪≫ B) (heR : eR = B ≪≫ e') (he : e.hom = e'.hom) :
+    TT.inv ≫ TO.hom = G.map eR.hom := by
+  subst hTT hTA hTO hsA heR
+  simp [he]
+
+/-- At `n` the characteristic of `Λ`, `tateTwistSheafOneIsoExtendScalarsAlong` is the composite of
+`tateTwistSheafOneIso` and `extendScalarsIsoExtendScalarsAlong`. -/
+theorem tateTwistSheafOneIsoExtendScalarsAlong_ringChar :
+    tateTwistSheafOneIsoExtendScalarsAlong Λ (X := X) (ringChar Λ) =
+      tateTwistSheafOneIso X Λ ≪≫ extendScalarsIsoExtendScalarsAlong Λ X (ringChar Λ) :=
+  rfl
+
 /-- The two identifications of the Tate object `Λ_X(1)` with a sheaf in degree zero,
 `tateTwistObjectOneIso` (with `Λ ⊗ μₙ`) and `tateObjectOneIsoFiniteEtaleTateLine` (with
 `Scheme.finiteEtaleTateLine`), differ by `extendScalarsRootsOfUnityIsoFiniteEtaleTateLine`. -/
@@ -65,15 +92,11 @@ theorem tateTwistObjectOneIso_inv_comp_tateObjectOneIsoFiniteEtaleTateLine_hom :
     (tateTwistObjectOneIso X Λ).inv ≫
         (tateObjectOneIsoFiniteEtaleTateLine Λ (ringChar Λ)).hom =
       (DerivedCategory.singleFunctor _ 0).map
-        (extendScalarsRootsOfUnityIsoFiniteEtaleTateLine Λ X).hom := by
-  have : tateObjectOneIsoFiniteEtaleTateLine Λ (X := X) (ringChar Λ) =
-      tateTwistObjectOneIso X Λ ≪≫ (DerivedCategory.singleFunctor _ 0).mapIso
-        (extendScalarsRootsOfUnityIsoFiniteEtaleTateLine Λ X) := by
-    ext
-    simp [tateObjectOneIsoFiniteEtaleTateLine, tateTwistObjectOneIsoExtendScalarsAlong,
-      tateTwistObjectOneIso, extendScalarsRootsOfUnityIsoFiniteEtaleTateLine,
-      tateTwistSheafOneIsoExtendScalarsAlong]
-  rw [this]
-  simp
+        (extendScalarsRootsOfUnityIsoFiniteEtaleTateLine Λ X).hom :=
+  inv_comp_hom_eq_map_hom_of_eq_trans Λ (tateTwistObjectOneIso.eq_1 X Λ)
+    (tateTwistObjectOneIsoExtendScalarsAlong.eq_1 Λ (ringChar Λ))
+    (tateObjectOneIsoFiniteEtaleTateLine.eq_1 Λ (ringChar Λ))
+    (tateTwistSheafOneIsoExtendScalarsAlong_ringChar Λ)
+    (extendScalarsRootsOfUnityIsoFiniteEtaleTateLine.eq_1 Λ X) rfl
 
 end AlgebraicGeometry.Etale

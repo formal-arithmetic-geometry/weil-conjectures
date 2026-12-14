@@ -107,14 +107,13 @@ theorem frameRestriction_supportedExtClass_eq_neg_kummerBoundaryProduct {T D : S
   obtain ⟨κ', hκ', -⟩ := supported_cartier_boundary_existsUnique F.U (ringChar Λ) hN Λ
     ringChar.Nat.cast_ringChar (isUnit_ringChar_of_hasInvertibleExponent F.U)
     (F.U.zeroLocusSubschemeι (Set.range F.f)) hI'
-  obtain ⟨t, ht⟩ := exists_ordinaryFiniteTwistTransport_tateObjectOneIso Λ
   have hext := supported_kummer_boundary_pullback T (ringChar Λ) hN Λ ringChar.Nat.cast_ringChar
-    (isUnit_ringChar_of_hasInvertibleExponent T) i hI κ hκ t
+    (isUnit_ringChar_of_hasInvertibleExponent T) i hI κ hκ (finiteEtaleTateLineTwistTransport Λ)
     (F.U.zeroLocusSubschemeι (Set.range F.f)) F.e F.toZ F.isPullback hI' κ' hκ'
   rw [frameRestriction_supportedExtClass_of_derivedMap Λ i F κ κ'
     (frameRestriction_derivedMap_of_ext Λ i F κ κ' _ _ hext
-      (properExchange_inv_app_comp_supportedConstantExchange Λ F.isPullback)
-      (ht F.e _))]
+      (properExchange_inv_app_comp_supportedConstantExchange_cached Λ F.isPullback)
+      (ordinaryFinitePullback_map_tateObjectOneIso_inv_comp Λ F.e _))]
   exact supportedExtClass_eq_neg_kummerBoundaryProduct Λ F.f hI' κ' hκ'
 
 /-- **The cycle class of an effective Cartier divisor is the first Chern class.** For an

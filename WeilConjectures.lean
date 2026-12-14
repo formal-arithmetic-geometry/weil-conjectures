@@ -17719,6 +17719,8 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.SupportedExtClassFra
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SupportedExtClassFrameRestriction
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SupportedExtClassPrincipal
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SupportedExtClassPrincipalBoundary
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.SupportedExtTateCoreFrame
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.SupportedTateMapClassFrame
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SupportedTatePureLocal
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SupportedTensor
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.TensorInverseZPowMap

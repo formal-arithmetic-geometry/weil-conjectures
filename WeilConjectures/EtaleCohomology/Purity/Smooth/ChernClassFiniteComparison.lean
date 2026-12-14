@@ -40,30 +40,60 @@ open Scheme
 variable (Λ : Type (u + 1)) [CommRing Λ] (T : Scheme.{u}) [CompactSpace T]
   [QuasiSeparatedSpace T] [HasInvertibleExponent Λ T] [NeZero (ringChar Λ)]
 
-/-- **The two finite models of the first Chern class agree**: read from `Λ[0]` and into
-`(μₙ ⊗ Λ)[2]`, the first Chern class `AlgebraicGeometry.Etale.chernClass` is the canonical
-derived Chern arrow `AlgebraicGeometry.Etale.ordinaryFiniteFirstChern`. -/
-theorem singleFunctorObjUnitIso_hom_comp_chernClass_comp_tateObjectOneIso (L : T.Pic) :
+/-- The class `κ(L) ∈ Ext²(Λ, μₙ ⊗ Λ)` read through `Λ ≅ Λ ⊗ ℤ` and `Λ ⊗ μₙ ≅ μₙ ⊗ Λ`: the
+first Chern class `AlgebraicGeometry.Etale.chernClass`, read from `Λ[0]` and into `(μₙ ⊗ Λ)[2]`,
+is the morphism of this class. -/
+theorem singleFunctorObjUnitIso_hom_comp_chernClass_comp_tateObjectOneIso_eq_hom (L : T.Pic) :
     (singleFunctorObjUnitIso (ModuleCat.{u + 1} Λ) T).hom ≫ chernClass Λ T L ≫
       (tateObjectOneIsoFiniteEtaleTateLine Λ (ringChar Λ)).hom⟦(2 : ℤ)⟧' =
-    ordinaryFiniteFirstChern Λ (ringChar Λ) (ringChar.Nat.cast_ringChar) T
-      (isUnit_ringChar_of_hasInvertibleExponent T) L := by
+      ((Abelian.Ext.mk₀ (constantSheafIsoExtendScalarsInt Λ T).hom).comp
+        ((kummerCoefficientMap Λ T 2 (Pic.chernClassRootsOfUnity (ringChar Λ)
+          (isUnit_ringChar_of_hasInvertibleExponent T) L)).comp
+          (Abelian.Ext.mk₀ (extendScalarsRootsOfUnityIsoFiniteEtaleTateLine Λ T).hom)
+          (add_zero 2)) (zero_add 2)).hom := by
+  rw [chernClass_eq, Abelian.Ext.comp_hom, Abelian.Ext.comp_hom, Abelian.Ext.mk₀_hom,
+    Abelian.Ext.mk₀_hom, ShiftedHom.mk₀_comp, ShiftedHom.comp_mk₀,
+    ← singleFunctorObjUnitIso_hom_comp_constantComplexIsoSingleFunctorExtendScalarsInt_hom,
+    ← tateTwistObjectOneIso_inv_comp_tateObjectOneIsoFiniteEtaleTateLine_hom]
+  simp only [Category.assoc, Functor.map_comp, Abelian.Ext.homAddEquiv_apply]
+  rfl
+
+omit [NeZero (ringChar Λ)] in
+/-- The morphism of an Ext class from the constant sheaf `Λ` is its image under the cached
+equivalence `ordinaryFiniteExtHomEquiv`, stated for the Ext class of
+`singleFunctorObjUnitIso_hom_comp_chernClass_comp_tateObjectOneIso_eq_hom`. -/
+theorem chernClassExt_hom_eq_ordinaryFiniteExtHomEquiv (L : T.Pic) :
+    ((Abelian.Ext.mk₀ (constantSheafIsoExtendScalarsInt Λ T).hom).comp
+        ((kummerCoefficientMap Λ T 2 (Pic.chernClassRootsOfUnity (ringChar Λ)
+          (isUnit_ringChar_of_hasInvertibleExponent T) L)).comp
+          (Abelian.Ext.mk₀ (extendScalarsRootsOfUnityIsoFiniteEtaleTateLine Λ T).hom)
+          (add_zero 2)) (zero_add 2)).hom =
+      ordinaryFiniteExtHomEquiv Λ T _ _ 2
+        ((Abelian.Ext.mk₀ (constantSheafIsoExtendScalarsInt Λ T).hom).comp
+          ((kummerCoefficientMap Λ T 2 (Pic.chernClassRootsOfUnity (ringChar Λ)
+            (isUnit_ringChar_of_hasInvertibleExponent T) L)).comp
+            (Abelian.Ext.mk₀ (extendScalarsRootsOfUnityIsoFiniteEtaleTateLine Λ T).hom)
+            (add_zero 2)) (zero_add 2)) :=
+  rfl
+
+omit [NeZero (ringChar Λ)] in
+/-- The cohomology class (`ordinaryFiniteClass`) of the Ext class of
+`singleFunctorObjUnitIso_hom_comp_chernClass_comp_tateObjectOneIso_eq_hom` is the image of the
+Kummer boundary of `L` under `ordinaryFiniteRootMap`. -/
+theorem ordinaryFiniteClass_ordinaryFiniteExtHomEquiv_chernClassExt (L : T.Pic) :
+    ordinaryFiniteClass Λ T (T.finiteEtaleTateLine (ringChar Λ) Λ ringChar.Nat.cast_ringChar) 2
+      (ordinaryFiniteExtHomEquiv Λ T _ _ 2
+        ((Abelian.Ext.mk₀ (constantSheafIsoExtendScalarsInt Λ T).hom).comp
+          ((kummerCoefficientMap Λ T 2 (Pic.chernClassRootsOfUnity (ringChar Λ)
+            (isUnit_ringChar_of_hasInvertibleExponent T) L)).comp
+            (Abelian.Ext.mk₀ (extendScalarsRootsOfUnityIsoFiniteEtaleTateLine Λ T).hom)
+            (add_zero 2)) (zero_add 2))) =
+      Sheaf.H.map (ordinaryFiniteRootMap Λ (ringChar Λ) ringChar.Nat.cast_ringChar T) 2
+        (T.kummerδ₁ (ringChar Λ) (isUnit_ringChar_of_hasInvertibleExponent T)
+          (Scheme.Pic.toCohomologicalPicardGroup T L)) := by
   set x := kummerCoefficientMap Λ T 2 (Pic.chernClassRootsOfUnity (ringChar Λ)
     (isUnit_ringChar_of_hasInvertibleExponent T) L)
-  have hc : (singleFunctorObjUnitIso (ModuleCat.{u + 1} Λ) T).hom ≫ chernClass Λ T L ≫
-      (tateObjectOneIsoFiniteEtaleTateLine Λ (ringChar Λ)).hom⟦(2 : ℤ)⟧' =
-      ((Abelian.Ext.mk₀ (constantSheafIsoExtendScalarsInt Λ T).hom).comp
-        (x.comp (Abelian.Ext.mk₀ (extendScalarsRootsOfUnityIsoFiniteEtaleTateLine Λ T).hom)
-          (add_zero 2)) (zero_add 2)).hom := by
-    rw [chernClass_eq, Abelian.Ext.comp_hom, Abelian.Ext.comp_hom, Abelian.Ext.mk₀_hom,
-      Abelian.Ext.mk₀_hom, ShiftedHom.mk₀_comp, ShiftedHom.comp_mk₀,
-      ← singleFunctorObjUnitIso_hom_comp_constantComplexIsoSingleFunctorExtendScalarsInt_hom,
-      ← tateTwistObjectOneIso_inv_comp_tateObjectOneIsoFiniteEtaleTateLine_hom]
-    simp only [Category.assoc, Functor.map_comp, Abelian.Ext.homAddEquiv_apply]
-    rfl
-  refine ordinaryFiniteFirstChern_unique _ _ _ _ _ _ _ ?_
-  rw [hc]
-  erw [ordinaryFiniteClass_extHomEquiv]
+  rw [ordinaryFiniteClass_extHomEquiv]
   unfold ordinaryFiniteExtClassCore
   rw [Abelian.Ext.mapExactFunctor_comp, Abelian.Ext.mapExactFunctor_comp,
     Abelian.Ext.mapExactFunctor_mk₀, Abelian.Ext.mapExactFunctor_mk₀,
@@ -79,6 +109,34 @@ theorem singleFunctorObjUnitIso_hom_comp_chernClass_comp_tateObjectOneIso (L : T
   erw [← Sheaf.H.map_comp_apply,
     unit_comp_extendScalarsRootsOfUnityIsoFiniteEtaleTateLine_hom]
   rfl
+
+omit [NeZero (ringChar Λ)] in
+/-- The cohomology class of the morphism of
+`singleFunctorObjUnitIso_hom_comp_chernClass_comp_tateObjectOneIso_eq_hom` is the image of the
+Kummer boundary of `L` under `ordinaryFiniteRootMap`. -/
+theorem ordinaryFiniteClass_chernClassExt_hom (L : T.Pic) :
+    ordinaryFiniteClass Λ T (T.finiteEtaleTateLine (ringChar Λ) Λ ringChar.Nat.cast_ringChar) 2
+      ((Abelian.Ext.mk₀ (constantSheafIsoExtendScalarsInt Λ T).hom).comp
+        ((kummerCoefficientMap Λ T 2 (Pic.chernClassRootsOfUnity (ringChar Λ)
+          (isUnit_ringChar_of_hasInvertibleExponent T) L)).comp
+          (Abelian.Ext.mk₀ (extendScalarsRootsOfUnityIsoFiniteEtaleTateLine Λ T).hom)
+          (add_zero 2)) (zero_add 2)).hom =
+      Sheaf.H.map (ordinaryFiniteRootMap Λ (ringChar Λ) ringChar.Nat.cast_ringChar T) 2
+        (T.kummerδ₁ (ringChar Λ) (isUnit_ringChar_of_hasInvertibleExponent T)
+          (Scheme.Pic.toCohomologicalPicardGroup T L)) :=
+  (congrArg _ (chernClassExt_hom_eq_ordinaryFiniteExtHomEquiv Λ T L)).trans
+    (ordinaryFiniteClass_ordinaryFiniteExtHomEquiv_chernClassExt Λ T L)
+
+/-- **The two finite models of the first Chern class agree**: read from `Λ[0]` and into
+`(μₙ ⊗ Λ)[2]`, the first Chern class `AlgebraicGeometry.Etale.chernClass` is the canonical
+derived Chern arrow `AlgebraicGeometry.Etale.ordinaryFiniteFirstChern`. -/
+theorem singleFunctorObjUnitIso_hom_comp_chernClass_comp_tateObjectOneIso (L : T.Pic) :
+    (singleFunctorObjUnitIso (ModuleCat.{u + 1} Λ) T).hom ≫ chernClass Λ T L ≫
+      (tateObjectOneIsoFiniteEtaleTateLine Λ (ringChar Λ)).hom⟦(2 : ℤ)⟧' =
+    ordinaryFiniteFirstChern Λ (ringChar Λ) (ringChar.Nat.cast_ringChar) T
+      (isUnit_ringChar_of_hasInvertibleExponent T) L :=
+  (singleFunctorObjUnitIso_hom_comp_chernClass_comp_tateObjectOneIso_eq_hom Λ T L).trans
+    (ordinaryFiniteFirstChern_unique _ _ _ _ _ _ _ (ordinaryFiniteClass_chernClassExt_hom Λ T L))
 
 section CycleClass
 

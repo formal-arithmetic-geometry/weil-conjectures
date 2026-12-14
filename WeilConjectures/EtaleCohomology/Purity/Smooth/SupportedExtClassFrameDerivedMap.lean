@@ -32,6 +32,12 @@ open CategoryTheory CategoryTheory.Abelian
 
 namespace AlgebraicGeometry.Etale
 
+-- Elaborate with the instances cached in `DerivedCategoryModule`, as `ordinaryFinitePullback`
+-- and `ordinaryFiniteSinglePullbackIso` are: the kernel then compares the derived functors term
+-- for term instead of unfolding them.
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
+
 open Scheme
 
 variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ] [NeZero (ringChar Λ)]

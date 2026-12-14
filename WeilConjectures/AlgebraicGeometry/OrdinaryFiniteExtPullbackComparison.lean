@@ -25,6 +25,12 @@ open CategoryTheory CategoryTheory.Abelian
 
 namespace AlgebraicGeometry.Etale
 
+-- Elaborate with the instances cached in `DerivedCategoryModule`, as `ordinaryFinitePullback`
+-- and `ordinaryFiniteSinglePullbackIso` are: the kernel then compares the derived functors term
+-- for term instead of unfolding them.
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
+
 /-- `Lf^*` of the derived map of an Ext class is the derived map of its abelian inverse image,
 through the single-degree comparison `Lf^* (P[0]) ≅ (f^* P)[0]`. -/
 theorem ordinaryFinitePullback_map_ext_hom (A : Type (u + 1)) [CommRing A]

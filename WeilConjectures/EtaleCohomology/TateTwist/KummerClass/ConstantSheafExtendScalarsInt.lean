@@ -45,33 +45,57 @@ noncomputable def constantSheafIsoExtendScalarsInt :
       (extendScalarsConstantZModIso (invertibleExponentBase.{u} Λ) (n := 0) (by simp)).symm ≪≫
     upperStarExtendScalarsConstantSheafIntIso Λ (toInvertibleExponentBase (Λ := Λ) X)
 
+section
+attribute [local instance high] SymmetricCategory.toBraidedCategory
+
+/-- The computation behind
+`singleFunctorObjUnitIso_hom_comp_constantComplexIsoSingleFunctorExtendScalarsInt_hom`, abstracted
+over the functors to the derived categories (`G_S`, `G_X` playing the role of the degree-zero
+embeddings, `F` the role of the derived pullback), so that its proof does not unfold them. -/
+theorem hom_comp_trans_hom_eq_map_constantSheafIsoExtendScalarsInt_hom {D_S D_X : Type*}
+    [Category* D_S] [Category* D_X]
+    (G_S : Sheaf (invertibleExponentBase.{u} Λ).smallEtaleTopology (ModuleCat.{u + 1} Λ) ⥤ D_S)
+    (G_X : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ) ⥤ D_X) (F : D_S ⥤ D_X)
+    (c : G_S ⋙ F ≅ (toInvertibleExponentBase (Λ := Λ) X)^*[ModuleCat.{u + 1} Λ] ⋙ G_X)
+    {oS : D_S} {oX : D_X} (uS : G_S.obj (𝟙_ _) ≅ oS) (uX : G_X.obj (𝟙_ _) ≅ oX)
+    (η UI : F.obj oS ≅ oX) (hη : η = UI)
+    (cSP : F.obj (G_S.obj ((constantSheaf (invertibleExponentBase.{u} Λ).smallEtaleTopology
+        (ModuleCat.{u + 1} Λ)).obj (ModuleCat.of Λ Λ))) ≅
+      G_X.obj ((constantSheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj (ModuleCat.of Λ Λ)))
+    (hcSP : cSP.hom = c.hom.app _ ≫ G_X.map ((upperStarConstantSheafIso (ModuleCat.{u + 1} Λ)
+      (toInvertibleExponentBase (Λ := Λ) X)).hom.app (ModuleCat.of Λ Λ)))
+    (hsq : cSP.hom ≫ uX.hom = F.map uS.hom ≫ UI.hom) :
+    uX.hom ≫ (η.symm ≪≫ F.mapIso (uS.symm ≪≫ G_S.mapIso
+        (extendScalarsConstantZModIso (invertibleExponentBase.{u} Λ) (n := 0) (by simp)).symm :
+          oS ≅ G_S.obj ((extendScalars Λ _).obj (invertibleExponentBase.{u} Λ).constantSheafInt)) ≪≫
+      c.app _ ≪≫ G_X.mapIso (upperStarExtendScalarsConstantSheafIntIso Λ
+        (toInvertibleExponentBase (Λ := Λ) X))).hom =
+      G_X.map (constantSheafIsoExtendScalarsInt Λ X).hom := by
+  subst hη
+  have key : uX.hom ≫ η.inv = cSP.inv ≫ F.map uS.hom := by
+    rw [Iso.eq_inv_comp, ← Category.assoc, hsq, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  have hnat := c.hom.naturality
+    (extendScalarsConstantZModIso (invertibleExponentBase.{u} Λ) (n := 0) (by simp)).inv
+  simp only [Functor.comp_map] at hnat
+  simp only [constantSheafIsoExtendScalarsInt, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom,
+    Iso.app_inv, Iso.app_hom, Functor.map_comp, Category.assoc]
+  rw [reassoc_of% key, ← Functor.map_comp_assoc, Iso.hom_inv_id, CategoryTheory.Functor.map_id,
+    Category.id_comp, reassoc_of% hnat, Iso.inv_comp_eq, hcSP, Category.assoc,
+    ← Functor.map_comp_assoc, Iso.hom_inv_id_app]
+  simp
+
+end
+
 /-- The identification `Λ_X ≅ Λ ⊗ ℤ_X` of `constantComplexIsoSingleFunctorExtendScalarsInt`, read
 from the constant sheaf `Λ` in degree zero, is `constantSheafIsoExtendScalarsInt` in degree zero. -/
 theorem singleFunctorObjUnitIso_hom_comp_constantComplexIsoSingleFunctorExtendScalarsInt_hom :
     (singleFunctorObjUnitIso (ModuleCat.{u + 1} Λ) X).hom ≫
         (constantComplexIsoSingleFunctorExtendScalarsInt X Λ).hom =
-      (DerivedCategory.singleFunctor _ 0).map (constantSheafIsoExtendScalarsInt Λ X).hom := by
-  simp only [constantComplexIsoSingleFunctorExtendScalarsInt,
-    constantComplexIsoSingleFunctorExtendScalarsIntOfUnit, constantSheafIsoExtendScalarsInt,
-    Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Iso.app_inv, Iso.app_hom,
-    Functor.map_comp, Category.assoc]
-  set π := toInvertibleExponentBase (Λ := Λ) X
-  have hη : leftDerivedUpperStarConstantComplexIso Λ π =
-      leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) π :=
-    Iso.ext (leftDerivedUpperStarOplaxMonoidal_η _ π)
-  have key : (singleFunctorObjUnitIso (ModuleCat.{u + 1} Λ) X).hom ≫
-      (leftDerivedUpperStarConstantComplexIso Λ π).inv =
-      (constantSinglePullbackIso (ModuleCat.{u + 1} Λ) π (ModuleCat.of Λ Λ)).inv ≫
-        (L((π)^*[ModuleCat.{u + 1} Λ])).map
-          (singleFunctorObjUnitIso (ModuleCat.{u + 1} Λ) _).hom := by
-    rw [hη, Iso.eq_inv_comp, ← Category.assoc,
-      ordinaryFiniteConstantUnit_square, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  have hnat := (singleFunctorCompLeftDerivedUpperStarIso (ModuleCat.{u + 1} Λ) π).hom.naturality
-    (extendScalarsConstantZModIso (invertibleExponentBase.{u} Λ) (n := 0) (by simp)).inv
-  simp only [Functor.comp_map] at hnat
-  rw [reassoc_of% key, ← Functor.map_comp_assoc, Iso.hom_inv_id, CategoryTheory.Functor.map_id,
-    Category.id_comp, reassoc_of% hnat, Iso.inv_comp_eq, constantSinglePullbackIso_hom,
-    Category.assoc, ← Functor.map_comp_assoc, Iso.hom_inv_id_app, CategoryTheory.Functor.map_id,
-    Category.id_comp]
+      (DerivedCategory.singleFunctor _ 0).map (constantSheafIsoExtendScalarsInt Λ X).hom :=
+  hom_comp_trans_hom_eq_map_constantSheafIsoExtendScalarsInt_hom Λ X _ _ _
+    (singleFunctorCompLeftDerivedUpperStarIso _ _) _ _ _ _
+    (Iso.ext (leftDerivedUpperStarOplaxMonoidal_η _ _)) _
+    (constantSinglePullbackIso_hom _ _ _)
+    (ordinaryFiniteConstantUnit_square Λ (toInvertibleExponentBase (Λ := Λ) X))
 
 end AlgebraicGeometry.Etale
