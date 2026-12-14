@@ -47,7 +47,7 @@ private theorem euler_monomial
   | zero => simp
   | @single_add j n f hj hn ih =>
     rw [Finsupp.prod_add_index' (fun _ ↦ pow_zero _) (fun _ _ _ ↦ pow_add _ _ _)]
-    simp only [Finsupp.prod_single_index, pow_zero, Finsupp.add_apply]
+    simp only [Finsupp.prod_single_index, pow_zero, add_apply]
     rw [d.leibniz, d.leibniz_pow, ht]
     by_cases hij : i = j
     · subst j
