@@ -32,6 +32,14 @@ open scoped CategoryTheory.Functor
 
 namespace AlgebraicGeometry.Etale
 
+-- `AlgebraicGeometry.Etale.leftDerivedUpperStarEtaleSheafExtendScalarsIso` is built on the
+-- braidings below and on Mathlib's `instIsGrothendieckAbelianModuleCat` rather than the shortcut
+-- `ModuleCat.isGrothendieckAbelian_of_commRing`. Using the same instances here keeps both sides of
+-- the statements below syntactically equal, so that the kernel does not unfold derived functors.
+attribute [local instance 10000] SymmetricCategory.toBraidedCategory
+attribute [local instance 20000] sheafBraidedCategory
+attribute [local instance 0] ModuleCat.isGrothendieckAbelian_of_commRing
+
 variable {R S : Type (u + 1)} [CommRing R] [CommRing S] (φ : R →+* S) {Z Y : Scheme.{u}}
   (g : Z ⟶ Y)
 
@@ -61,10 +69,11 @@ lemma leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_singleFunctor
   rw [singleFunctorCompLeftDerivedUpperStarIso_hom_app,
     singleFunctorCompLeftDerivedUpperStarIso_hom_app]
   refine Functor.app_singleFunctor_comp_puritySingleComparison _ _ _ _ _ _ (fun K ↦ ?_) F
-  simpa [leftDerivedUpperStarEtaleSheafExtendScalarsCounit,
-    leftDerivedEtaleSheafExtendScalarsUpperStarCounit,
-    mapHomotopyCategoryEtaleSheafExtendScalarsCompUpperStarIso,
-    NatTrans.mapHomotopyCategorySquare] using
-    leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_comp_counit φ g K
+  have h := leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_comp_counit φ g K
+  dsimp only [leftDerivedUpperStarEtaleSheafExtendScalarsCounit,
+    leftDerivedEtaleSheafExtendScalarsUpperStarCounit, NatTrans.comp_app,
+    Functor.whiskerRight_app, Functor.whiskerLeft_app] at h
+  rw [Category.assoc] at h
+  exact h
 
 end AlgebraicGeometry.Etale
