@@ -165,4 +165,89 @@ lemma comparisonAdjunction_unit_app_comp_map_comparisonUpperStarCompExtendScalar
 
 end ExtendScalars
 
+variable {T} {T' : Type} [TopologicalSpace T'] [CommRing T'] [IsTopologicalRing T']
+  [DiscreteTopology T'] [Finite T'] (φ : ULift.{u + 1} T →+* ULift.{u + 1} T')
+
+/-- **The generators under the change of coefficients**: the generators `ν^* F ⟶ Λ_X ⊗ ν^* F`,
+read in `ν^*(Λ ⊗_ℤ F)`, are sent by `Λ' ⊗_Λ ν^*(Λ ⊗_ℤ F) ≅ ν^*(Λ' ⊗_Λ (Λ ⊗_ℤ F))` and the
+transitivity `Λ' ⊗_Λ (Λ ⊗_ℤ F) ≅ Λ' ⊗_ℤ F` to the generators of `ν^*(Λ' ⊗_ℤ F)`. -/
+lemma unit_app_comp_map_comparisonUpperStarFreeIso_hom_app_comp_extendScalars
+    (M : Sheaf X.smallEtaleTopology Ab.{u + 1}) :
+    (Mod.freeForgetAdjunction (condensedRingObj (Profinite.continuousMapRingObj T) X)).unit.app
+        (ν^*(X)[Ab.{u + 1}].obj M) ≫
+      (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})).map
+        ((comparisonUpperStarFreeIso T X).hom.app M ≫
+          (Sheaf.extendScalarsAdjunction (Scheme.ProEt.topology X) φ).unit.app _ ≫
+          (Sheaf.restrictScalars (Scheme.ProEt.topology X) φ).map
+            ((comparisonUpperStarCompExtendScalarsIso φ X).hom.app
+                ((Etale.extendScalars (ULift.{u + 1} T) X).obj M) ≫
+              ν^*(X)[ModuleCat.{u + 1} (ULift.{u + 1} T')].map
+                ((Etale.extendScalarsCompSheafExtendScalarsIso φ X).hom.app M))) =
+      (Mod.freeForgetAdjunction (condensedRingObj (Profinite.continuousMapRingObj T') X)).unit.app
+          (ν^*(X)[Ab.{u + 1}].obj M) ≫
+        (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T')) Ab.{u + 1})).map
+          ((comparisonUpperStarFreeIso T' X).hom.app M) := by
+  apply ((comparisonAdjunction Ab.{u + 1} X).homEquiv _ _).injective
+  have e₁ := comparisonAdjunction_homEquiv_unit_app_comp_map_comparisonUpperStarFreeIso_hom_app
+    T X M
+  have e₂ := comparisonAdjunction_unit_app_comp_map_comparisonUpperStarCompExtendScalarsIso_hom_app
+    X φ ((Etale.extendScalars (ULift.{u + 1} T) X).obj M)
+  have e₃ := (comparisonAdjunction (ModuleCat.{u + 1} (ULift.{u + 1} T')) X).unit.naturality
+    ((Etale.extendScalarsCompSheafExtendScalarsIso φ X).hom.app M)
+  have e₄ := Etale.unit_app_extendScalarsCompSheafExtendScalarsIso_hom_app φ X M
+  have e₅ := comparisonAdjunction_homEquiv_unit_app_comp_map_comparisonUpperStarFreeIso_hom_app
+    T' X M
+  dsimp only [Functor.id_map, Functor.comp_map] at e₃
+  have e₃' : (Sheaf.restrictScalars X.smallEtaleTopology φ).map
+        ((comparisonAdjunction (ModuleCat.{u + 1} (ULift.{u + 1} T')) X).unit.app
+          ((Sheaf.extendScalars X.smallEtaleTopology φ).obj
+            ((Etale.extendScalars (ULift.{u + 1} T) X).obj M))) ≫
+      (Sheaf.restrictScalars X.smallEtaleTopology φ).map
+        (ν_*(X)[ModuleCat.{u + 1} (ULift.{u + 1} T')].map
+          (ν^*(X)[ModuleCat.{u + 1} (ULift.{u + 1} T')].map
+            ((Etale.extendScalarsCompSheafExtendScalarsIso φ X).hom.app M))) =
+      (Sheaf.restrictScalars X.smallEtaleTopology φ).map
+        ((Etale.extendScalarsCompSheafExtendScalarsIso φ X).hom.app M) ≫
+      (Sheaf.restrictScalars X.smallEtaleTopology φ).map
+        ((comparisonAdjunction (ModuleCat.{u + 1} (ULift.{u + 1} T')) X).unit.app
+          ((Etale.extendScalars (ULift.{u + 1} T') X).obj M)) := by
+    rw [← Functor.map_comp, ← Functor.map_comp]
+    exact congrArg (Sheaf.restrictScalars X.smallEtaleTopology φ).map e₃.symm
+  have s₁ := (reassoc_of% e₂) (ν_*(X)[ModuleCat.{u + 1} (ULift.{u + 1} T)].map
+    ((Sheaf.restrictScalars (Scheme.ProEt.topology X) φ).map
+      (ν^*(X)[ModuleCat.{u + 1} (ULift.{u + 1} T')].map
+        ((Etale.extendScalarsCompSheafExtendScalarsIso φ X).hom.app M))))
+  have s₂ := congrArg (fun g ↦ (Sheaf.extendScalarsAdjunction X.smallEtaleTopology φ).unit.app
+    ((Etale.extendScalars (ULift.{u + 1} T) X).obj M) ≫ g) e₃'
+  have e₄' : (Etale.extendScalarsAdjunction (ULift.{u + 1} T) X).unit.app M ≫
+      (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})).map
+        ((Sheaf.extendScalarsAdjunction X.smallEtaleTopology φ).unit.app
+            ((Etale.extendScalars (ULift.{u + 1} T) X).obj M) ≫
+          (Sheaf.restrictScalars X.smallEtaleTopology φ).map
+            ((Etale.extendScalarsCompSheafExtendScalarsIso φ X).hom.app M)) =
+      (Etale.extendScalarsAdjunction (ULift.{u + 1} T') X).unit.app M := e₄
+  have s₃ : (Etale.extendScalarsAdjunction (ULift.{u + 1} T) X).unit.app M ≫
+      (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})).map
+        ((Sheaf.extendScalarsAdjunction X.smallEtaleTopology φ).unit.app
+            ((Etale.extendScalars (ULift.{u + 1} T) X).obj M) ≫
+          (Sheaf.restrictScalars X.smallEtaleTopology φ).map
+            ((Etale.extendScalarsCompSheafExtendScalarsIso φ X).hom.app M) ≫
+          (Sheaf.restrictScalars X.smallEtaleTopology φ).map
+            ((comparisonAdjunction (ModuleCat.{u + 1} (ULift.{u + 1} T')) X).unit.app
+              ((Etale.extendScalars (ULift.{u + 1} T') X).obj M))) =
+      (Etale.extendScalarsAdjunction (ULift.{u + 1} T') X).unit.app M ≫
+        (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T')) Ab.{u + 1})).map
+          ((comparisonAdjunction (ModuleCat.{u + 1} (ULift.{u + 1} T')) X).unit.app
+            ((Etale.extendScalars (ULift.{u + 1} T') X).obj M)) := by
+    rw [← Category.assoc, Functor.map_comp, reassoc_of% e₄']
+    rfl
+  have core := (congrArg (fun g ↦ (Etale.extendScalarsAdjunction (ULift.{u + 1} T) X).unit.app M ≫
+    (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})).map g)
+      (s₁.trans s₂)).trans s₃
+  rw [Adjunction.homEquiv_unit] at e₁ e₅
+  rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit, e₅]
+  simp only [Functor.map_comp, Category.assoc] at e₁ core ⊢
+  rw [reassoc_of% e₁]
+  exact core
+
 end AlgebraicGeometry.ProEtale
