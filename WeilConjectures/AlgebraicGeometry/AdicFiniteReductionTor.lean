@@ -191,7 +191,7 @@ private theorem tensorTest_devissage {D₀ : Type v} [SmallCategory D₀]
       exact ⟨j, rfl⟩
     have hm := Ideal.mem_map_of_mem ev ha
     rw [Ideal.map_pow] at hm
-    exact hN U _ ((pow_le_pow_left' hle m) hm) x
+    exact hN U _ ((pow_le_pow_left hle m) hm) x
   exact (key m N hglob).of_iso (he N)
 
 /-- The residue Tor interval controls every positive-power reduction (Stacks, Tag 09C2). -/

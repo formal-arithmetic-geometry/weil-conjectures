@@ -204,7 +204,7 @@ private theorem coeff_tensor_vanish (X : Cᵒᵖ) (a : Labels R n X)
     have hh := congrArg (fun x : Labels R n X →₀ R.obj X ↦ x a) hh'
     change (∑ i, c i j • Finsupp.single a (a.down i) +
       ∑ k, e k j • (@id (Labels R n X →₀ R.obj X) (z k).val)) a = 0 at hh
-    simp only [Finsupp.add_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
+    simp only [add_apply, sum_apply, smul_apply,
       Finsupp.single_eq_same, smul_eq_mul, hd] at hh
     rw [← hh]
     simp_rw [mul_add, Finset.sum_add_distrib, Finset.mul_sum]

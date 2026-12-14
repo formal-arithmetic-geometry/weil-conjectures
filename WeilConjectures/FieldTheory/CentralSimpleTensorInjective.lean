@@ -94,7 +94,7 @@ private lemma exists_ne_zero_mem_left_range_of_ne_bot {K F A : Type*} [CommRing 
     simp at hz1
   by_contra hne
   have hy (j) : e ((1 ⊗ₜ a) * z - z * (1 ⊗ₜ a)) j = a * e z j - e z j * a := by
-    rw [map_sub, Finsupp.sub_apply, equivFinsuppOfBasisLeft_one_tmul_mul,
+    rw [map_sub, sub_apply, equivFinsuppOfBasisLeft_one_tmul_mul,
       equivFinsuppOfBasisLeft_mul_one_tmul]
   have hsub : (e ((1 ⊗ₜ a) * z - z * (1 ⊗ₜ a))).support ⊆ (e x).support.erase j₀ := by
     intro j hj

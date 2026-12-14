@@ -99,7 +99,7 @@ lemma absoluteFrobenius_eq_iterateFrobenius (m : ℕ) {p : ℕ} (hp : p.Prime)
   have hpk : ringChar k = p := by
     have h0 : ((p ^ a : ℕ) : k) = 0 := by
       rw [← hq, Nat.card_eq_fintype_card]
-      exact FiniteField.cast_card_eq_zero k
+      exact Nat.cast_card_eq_zero k
     have ha : a ≠ 0 := by
       rintro rfl
       have := Finite.one_lt_card (α := k)

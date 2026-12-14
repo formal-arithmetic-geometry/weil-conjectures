@@ -70,7 +70,7 @@ private theorem localized_low_coefficients
     change l a ∈ I
     simpa only [Ideal.map_bot, bot_sup_eq, pow_one] using hmem
   have hpow : l (algebraMap _ (Localization.AtPrime q.asIdeal) b) ∈ I ^ n :=
-    (le_trans (pow_le_pow_left' hker n) (Ideal.le_comap_pow l n)) hb
+    (le_trans (pow_le_pow_left hker n) (Ideal.le_comap_pow l n)) hb
   have hf : f b ∈ I ^ n := by simpa only [l, IsLocalization.lift_eq] using hpow
   have hcoeff := (power_series_mem_combined_ideal_pow_iff T (⊥ : Ideal T) d n (f b)).mp
     (by simpa only [Ideal.map_bot, bot_sup_eq] using hf)
@@ -114,7 +114,7 @@ theorem powerSeries_low_coeff_germ_eq_zero_of_kernel_pow
     have hw := RingHom.congr_fun (congrArg CommRingCat.Hom.hom α.hom.w) a
     change l (j a) = k (((z ∣_ V).stalkMap x).hom a) at hw
     rw [hw, show ((z ∣_ V).stalkMap x).hom a = 0 from ha, map_zero]
-  have hm := (le_trans (pow_le_pow_left' hj n) (Ideal.le_comap_pow j n)) hb
+  have hm := (le_trans (pow_le_pow_left hj n) (Ideal.le_comap_pow j n)) hb
   have hmap : j ((V.toScheme.presheaf.Γgerm ((z ∣_ V) x)).hom
       (((ΓSpecIso (.of (MvPowerSeries (Fin d) A))).inv ≫ V.ι.appTop).hom b)) =
       algebraMap (MvPowerSeries (Fin d) A)

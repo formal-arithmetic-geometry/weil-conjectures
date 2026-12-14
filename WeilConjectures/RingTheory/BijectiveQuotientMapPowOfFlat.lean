@@ -130,7 +130,7 @@ theorem bijective_quotientMap_pow_of_flat {A : Type u} {B : Type v}
     apply bot_unique
     calc
       RingHom.ker β ^ n ≤ (I.map (Ideal.Quotient.mk (I ^ n))) ^ n :=
-        pow_le_pow_left' hker n
+        pow_le_pow_left hker n
       _ = (I ^ n).map (Ideal.Quotient.mk (I ^ n)) := (Ideal.map_pow _ _ _).symm
       _ = ⊥ := by simp
   exact ⟨injective_of_flat_surjective_nilpotent_ker β (flat_quotientMap φ hφ _) hs hk, hs⟩
