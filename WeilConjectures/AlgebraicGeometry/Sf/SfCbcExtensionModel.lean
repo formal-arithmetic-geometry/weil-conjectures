@@ -353,7 +353,17 @@ private theorem sfCbcModuleTransport
   have : e.symm.functor.IsContinuous K J := inferInstanceAs (e.inverse.IsContinuous K J)
   have : e.symm.inverse.IsContinuous J K := inferInstanceAs (e.functor.IsContinuous J K)
   exact inferInstanceAs
-    (SheafOfModules.pushforwardPushforwardEquivalence e.symm c.hom ψ H₁ H₂).functor.IsEquivalence
+    (SheafOfModules.pushforwardPushforwardEquivalence e.symm c.hom ψ
+      (by
+        ext1
+        apply NatTrans.ext
+        funext U
+        exact (Category.id_comp _).trans (NatTrans.congr_app H₁ U))
+      (by
+        ext1
+        apply NatTrans.ext
+        funext U
+        exact (Category.assoc _ _ _).trans (NatTrans.congr_app H₂ U))).functor.IsEquivalence
 
 /-- The constant coefficient extension is additive and exact. -/
 theorem sfCbcOpenExtension_exact {U X : Scheme.{t}} (j : U ⟶ X)
