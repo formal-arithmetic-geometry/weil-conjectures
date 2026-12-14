@@ -54,7 +54,7 @@ private theorem adic_continuous_of_variables {A T : Type*} [CommRing A] [CommRin
   refine ⟨N, fun F hF ↦ ?_⟩
   have h := Ideal.mem_map_of_mem f hF
   rw [Ideal.map_pow] at h
-  exact (pow_le_pow_left' hle N) h
+  exact (pow_le_pow_left hle N) h
 
 private theorem maximal_ideal_decomposition {A : Type*} [CommRing A] [IsLocalRing A]
     (d : ℕ) : IsLocalRing.maximalIdeal (MvPowerSeries (Fin d) A) =

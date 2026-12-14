@@ -193,7 +193,7 @@ private theorem exponent_eq_smul (p : ℕ) {σ : Type*} (d : σ →₀ ℕ)
     (hd : ∀ i, p ∣ d i) : ∃ e : σ →₀ ℕ, d = p • e := by
   refine ⟨d.mapRange (fun q ↦ q / p) (Nat.zero_div p), ?_⟩
   ext i
-  simp only [Finsupp.mapRange_apply, Finsupp.smul_apply, smul_eq_mul]
+  simp only [Finsupp.mapRange_apply, smul_apply, smul_eq_mul]
   exact (Nat.mul_div_cancel' (hd i)).symm
 
 private theorem series_coeff_pow_smul (p : ℕ) [Fact p.Prime]

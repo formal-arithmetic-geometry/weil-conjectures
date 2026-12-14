@@ -151,7 +151,7 @@ theorem projective_symmetric_coefficient_intersection
     have hβx : β x ∈ H ^ 2 := by
       have hmap : (J ^ 2).map β ≤ H ^ 2 := by
         rw [Ideal.map_pow]
-        exact pow_le_pow_left' hβJ 2
+        exact pow_le_pow_left hβJ 2
       exact hmap (Ideal.mem_map_of_mem β hx.2)
     have hβx' : β x ∈ H * J := by
       apply (Ideal.mul_mono le_rfl hHJ)

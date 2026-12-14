@@ -211,7 +211,7 @@ theorem exists_pow_eq_of_kummer_of_approx (K L₁ L₂ Kst : Subfield Ω)
     have := hp.two_le
     calc v ε ^ (p - 1) ≤ (v (p : Ω) ^ 2) ^ (p - 1) := pow_le_pow_left₀ zero_le hε.le _
       _ = v (p : Ω) ^ (2 * (p - 1)) := by rw [← pow_mul]
-      _ ≤ v (p : Ω) ^ p := pow_le_pow_right_of_le_one' hp1.le (by omega)
+      _ ≤ v (p : Ω) ^ p := pow_le_pow_right_of_le_one hp1.le (by omega)
   have hEL : E ∈ L₁ := sum_mem fun j _ ↦ mul_mem (hKL₁ (hKst (he j)))
     (hAL₁ _ (frobeniusMonomial_mem_subring p A hw j))
   obtain ⟨y₁, hy₁L, hy₁⟩ := hhens ε (div_mem (sub_mem hαL₁ hEL) hEL) hεn
@@ -248,7 +248,7 @@ theorem exists_pow_eq_of_kummer_of_approx (K L₁ L₂ Kst : Subfield Ω)
     hL hKst hAL₁ hroot hw hw1 hval γ hγ0 hγ1 hdisc hγN hAapprox hAinv hKstA hKstroot hexp hres1
     hhens (a⁻¹ • e) (fun j ↦ mul_mem (inv_mem (he j₀)) (he j))
     (fun j ↦ by
-      rw [Finsupp.smul_apply, smul_eq_mul, map_mul, map_inv₀, inv_mul_le_one₀ hva, hj₀]
+      rw [smul_apply, smul_eq_mul, map_mul, map_inv₀, inv_mul_le_one₀ hva, hj₀]
       exact hval e (fun j ↦ hKst (he j)) j)
     (by rw [hcomb, map_mul, map_inv₀, ← hj₀, inv_mul_cancel₀ hva.ne'])
     (div_mem hθL (mul_mem (hL hy₁L) (hL (hKL₁ hd₀K))))
