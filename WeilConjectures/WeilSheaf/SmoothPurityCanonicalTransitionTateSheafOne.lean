@@ -13,6 +13,27 @@ public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalTransitionTateSheaf
 
 /-!
 # The Tate twist step for `𝒪_{E,X}(1)`
+
+Let `Λ_m = 𝒪_E ⧸ ℓᵐ`, `Φ_m` the comparison `finiteCoefficientModEquivalence` and
+`N_m : Φ_m(Λ_m ⊗ 𝒪_{E,X}(1)) ≅ ν^*(Λ_{m,X}(1))`
+(`finiteCoefficientModEquivalenceExtendScalarsIntegralTateTwistOneIso`). This file proves the
+hypothesis `h₁` of `etaleReductionTateTwistObjectCompatible_of_tateTwistOne`
+(`sheafTransitionTranspose_integralTateTwistOne`), hence the unshifted Tate twist step
+`etaleReductionTateTwistObjectCompatible`.
+
+Both sides are maps out of `Λ_n ⊗_{Λ_{n+1}} Φ_{n+1}(Λ_{n+1} ⊗ 𝒪_{E,X}(1))`, whose transposes are
+maps out of `Φ_{n+1}(Λ_{n+1} ⊗ μ_{ℓⁿ⁺¹})`, determined by their values on the generators
+`μ_{ℓⁿ⁺¹}` (`finiteCoefficientModEquivalence_free_hom_ext`). On the generators:
+
+* the transition of extensions of scalars is the power map `ζ ↦ ζ^ℓ`
+  (`unit_app_comp_map_homEquiv_sheafTransitionTranspose_integralTateTwistOne`);
+* `N_m` is `μ_{ℓᵐ} ≅ ν^* μ_{ℓᵐ}` followed by the generators of `ν^*(Λ_m ⊗ μ_{ℓᵐ})`
+  (`unit_app_comp_map_finiteCoefficientModEquivalenceExtendScalarsIntegralTateTwistOneIso`);
+* the change of coefficients `Λ_n ⊗ Λ_{n+1,X}(1) ≅ Λ_{n,X}(1)` is `ν^*` of the étale power map
+  (`unit_app_comp_map_homEquiv_extendScalarsTateSheafIso`);
+
+and the two power maps agree under `ν^* μ ≅ μ`
+(`rootsOfUnitySheafPow_comp_comparisonUpperStarRootsOfUnityIso_inv`).
 -/
 
 @[expose] public section
@@ -247,5 +268,59 @@ lemma unit_app_comp_map_homEquiv_extendScalarsTateSheafIso {Y : Scheme.{u}}
   unfold Etale.tateSheaf
   rw [reassoc_of% hG, reassoc_of% hC]
   exact congrArg (fun g ↦ _ ≫ _ ≫ g) hN
+
+/-- **The Tate twist step for `𝒪_{E,X}(1)`**: the transposed sheaf transition of `𝒪_{E,X}(1)`,
+read through `Φ_m(Λ_m ⊗ 𝒪_{E,X}(1)) ≅ ν^*(Λ_{m,X}(1))`, is `Λ_n ⊗ ν^* ≅ ν^*(Λ_n ⊗ -)` followed
+by `ν^*` of the change of coefficients `Λ_n ⊗ Λ_{n+1,X}(1) ≅ Λ_{n,X}(1)`. This is the hypothesis
+`h₁` of `etaleReductionTateTwistObjectCompatible_of_tateTwistOne`. -/
+theorem sheafTransitionTranspose_integralTateTwistOne [Fact (ringChar k).Prime]
+    [Fact (ringChar k ≠ ℓ)] (X : Over (Spec (.of k))) (n : ℕ) :
+    haveI : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1)) X.left :=
+      HasInvertibleExponent.of_hom X.hom
+    haveI : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) X.left :=
+      HasInvertibleExponent.of_hom X.hom
+    sheafTransitionTranspose ℓ E X.left n (integralTateTwistOne X.left ℓ E.val) ≫
+        (finiteCoefficientModEquivalenceExtendScalarsIntegralTateTwistOneIso ℓ E.val n
+          X.hom).hom =
+      (Sheaf.extendScalars (Scheme.ProEt.topology X.left)
+        (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)).map
+        (finiteCoefficientModEquivalenceExtendScalarsIntegralTateTwistOneIso ℓ E.val (n + 1)
+          X.hom).hom ≫
+      (comparisonUpperStarCompExtendScalarsIso
+        (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left).hom.app
+        (Etale.tateSheaf (integersModPowCoeff.{u} ℓ E.val (n + 1)) X.left) ≫
+      ν^*(X.left)[ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)].map
+        (Etale.sheafExtendScalarsTateSheafIso
+          (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n) X.left).hom := by
+  have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1)) X.left :=
+    HasInvertibleExponent.of_hom X.hom
+  have : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) X.left :=
+    HasInvertibleExponent.of_hom X.hom
+  apply ((Sheaf.extendScalarsAdjunction (Scheme.ProEt.topology X.left)
+    (PadicAlgCl.integersModPowULiftTransition.{u + 1} ℓ E.val n)).homEquiv _ _).injective
+  refine (cancel_epi ((finiteCoefficientModEquivalence X.left
+    (PadicAlgCl.integersModPow ℓ E.val (n + 1))).functor.map
+      (extendScalarsIntegralTateTwistOneIntegersModPowIso ℓ E.val (n + 1) X.hom).inv)).1 ?_
+  apply finiteCoefficientModEquivalence_free_hom_ext
+  rw [unit_app_comp_map_homEquiv_sheafTransitionTranspose_integralTateTwistOne,
+    unit_app_comp_map_homEquiv_extendScalarsTateSheafIso,
+    unit_app_comp_map_finiteCoefficientModEquivalenceExtendScalarsIntegralTateTwistOneIso]
+  have hp := rootsOfUnitySheafPow_comp_comparisonUpperStarRootsOfUnityIso_inv X.left (ℓ ^ n)
+    _ (ℓ ^ (n + 1)) _ ℓ (ringChar_integersModPowCoeff.{u} ℓ E.val n).symm
+    (ringChar_integersModPowCoeff.{u} ℓ E.val (n + 1)).symm
+    (ringChar_integersModPowCoeff_succ ℓ E n) (pow_succ' ℓ n)
+    (pow_pos (Fact.out : ℓ.Prime).pos n) (isUnit_natCast_pow_of_neZero ℓ n X.hom)
+    (pow_pos (Fact.out : ℓ.Prime).pos (n + 1)) (isUnit_natCast_pow_of_neZero ℓ (n + 1) X.hom)
+  simp only [Category.assoc] at hp ⊢
+  rw [reassoc_of% hp]
+
+/-- **The unshifted Tate twist step**: `EtaleReductionTateTwistObjectCompatible` holds for every
+`d ∈ ℕ`. -/
+theorem etaleReductionTateTwistObjectCompatible [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
+    (d : ℕ) (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    [IsSeparated X.hom] (n : ℕ) :
+    EtaleReductionTateTwistObjectCompatible ℓ E d X n :=
+  etaleReductionTateTwistObjectCompatible_of_tateTwistOne ℓ E d X n
+    (sheafTransitionTranspose_integralTateTwistOne ℓ E X n)
 
 end AlgebraicGeometry.ProEtale.CondensedRing
