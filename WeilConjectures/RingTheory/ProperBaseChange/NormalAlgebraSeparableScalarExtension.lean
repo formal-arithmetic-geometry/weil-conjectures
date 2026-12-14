@@ -58,8 +58,8 @@ theorem isNormal_tensorProduct_of_separableExtension
   have := hq
   let e : (K ⊗[k] B) ≃+* (B ⊗[k] K) :=
     (Algebra.TensorProduct.comm k K B).toRingEquiv
-  let p : Ideal (K ⊗[k] B) := Ideal.comap e q
-  have : p.IsPrime := Ideal.IsPrime.comap e
+  let p : Ideal (K ⊗[k] B) := Ideal.comap e.toRingHom q
+  have : p.IsPrime := Ideal.IsPrime.comap e.toRingHom
   have hp := hnormal p
   let f := Localization.localRingEquiv p q e rfl
   have : IsDomain (Localization.AtPrime p) := hp.1
