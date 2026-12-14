@@ -101,8 +101,8 @@ private theorem eq_map_of_charts
           awayι 𝒜 f hf hn) : r = Proj.map ψ hψ := by
   apply (Proj.mapAffineOpenCover ψ hψ).openCover.hom_ext
   intro i
-  exact (hchart i.1 i.2 i.2.2 i.1.2).trans
-    (Proj.awayι_comp_map ψ hψ i.1.2 i.2 i.2.2).symm
+  exact (hchart i.1 i.2 i.2.property i.1.property).trans
+    (Proj.awayι_comp_map ψ hψ i.1.property i.2 i.2.property).symm
 
 private theorem fraction_mul_denominator
     {A : Type u} [CommRing A] {σ : Type u} [SetLike σ A] [AddSubgroupClass σ A]
@@ -128,7 +128,7 @@ private theorem twist_pullback_hom_ext
       (i : ℤ) = (k : ℤ) + j →
       ∀ (U : (Proj 𝒜).Opens), U ≤ basicOpen 𝒜 b →
       ∀ (s : Γ(twist 𝒜 j, U)),
-        (∀ y : U, (s.1 y : Localization.AtPrime y.1.asHomogeneousIdeal.toIdeal) *
+        (∀ y : U, (s.val y : Localization.AtPrime y.val.asHomogeneousIdeal.toIdeal) *
           Localization.mk b 1 = Localization.mk a 1) →
         α.app (f ⁻¹ᵁ U) (tensorPullbackSection f (twist 𝒜 j) U s) =
           β.app (f ⁻¹ᵁ U) (tensorPullbackSection f (twist 𝒜 j) U s)) : α = β := by
@@ -142,28 +142,28 @@ private theorem twist_pullback_hom_ext
   apply Subtype.ext
   funext x
   apply Subtype.ext
-  obtain ⟨V, hxV, e, i, k, hik, a, b, hb, hs⟩ := s.2 ⟨f x.1, x.2⟩
+  obtain ⟨V, hxV, e, i, k, hik, a, b, hb, hs⟩ := s.property ⟨f x.val, x.property⟩
   let t : Γ(twist 𝒜 j, V) := (twist 𝒜 j).presheaf.map e.op s
-  have ht : ∀ y : V, (t.1 y : Localization.AtPrime y.1.asHomogeneousIdeal.toIdeal) *
+  have ht : ∀ y : V, (t.val y : Localization.AtPrime y.val.asHomogeneousIdeal.toIdeal) *
       Localization.mk (b : A) 1 = Localization.mk (a : A) 1 := by
     intro y
-    change ((s.1 (e y) : ProjectiveSpectrum.Twist.fiber 𝒜 j y.1) :
-      Localization.AtPrime y.1.asHomogeneousIdeal.toIdeal) * _ = _
-    exact (congrArg (fun z : ProjectiveSpectrum.Twist.fiber 𝒜 j y.1 ↦
+    change ((s.val (e y) : ProjectiveSpectrum.Twist.fiber 𝒜 j y.val) :
+      Localization.AtPrime y.val.asHomogeneousIdeal.toIdeal) * _ = _
+    exact (congrArg (fun z : ProjectiveSpectrum.Twist.fiber 𝒜 j y.val ↦
       z.val * Localization.mk (b : A) 1) (hs y)).trans
-        (fraction_mul_denominator a b hik y.1 (hb y))
-  have heq := h i k a b a.2 b.2 hik V (fun y hy ↦ hb ⟨y, hy⟩) t ht
+        (fraction_mul_denominator a b hik y.val (hb y))
+  have heq := h i k a b a.property b.property hik V (fun y hy ↦ hb ⟨y, hy⟩) t ht
   have heq' : α'.app V t = β'.app V t := by
     change α.app (f ⁻¹ᵁ V)
       (((tensorPullbackSectionAdjunction f).unit.app (twist 𝒜 j)).app V t) =
         β.app (f ⁻¹ᵁ V)
           (((tensorPullbackSectionAdjunction f).unit.app (twist 𝒜 j)).app V t)
     simpa only [section_unit] using heq
-  have hα := congrArg (fun z ↦ (z.1 ⟨x.1, hxV⟩).val)
+  have hα := congrArg (fun z ↦ (z.val ⟨x.val, hxV⟩).val)
     (Hom.app_presheaf_map α' e s)
-  have hβ := congrArg (fun z ↦ (z.1 ⟨x.1, hxV⟩).val)
+  have hβ := congrArg (fun z ↦ (z.val ⟨x.val, hxV⟩).val)
     (Hom.app_presheaf_map β' e s)
-  have hlocal := congrArg (fun z ↦ (z.1 ⟨x.1, hxV⟩).val) heq'
+  have hlocal := congrArg (fun z ↦ (z.val ⟨x.val, hxV⟩).val) heq'
   exact hα.symm.trans (hlocal.trans hβ)
 
 /-- Normalized twist comparisons respect the geometric composition of scalar extensions.
@@ -247,8 +247,8 @@ theorem scalarExtension_twist_composition_law
   funext x
   apply Subtype.ext
   have ht : ∀ y : r ⁻¹ᵁ U,
-      ((scalarExtensionTwistSection r θ j U s).1 y :
-        Localization.AtPrime y.1.asHomogeneousIdeal.toIdeal) * Localization.mk (ψ b) 1 =
+      ((scalarExtensionTwistSection r θ j U s).val y :
+        Localization.AtPrime y.val.asHomogeneousIdeal.toIdeal) * Localization.mk (ψ b) 1 =
           Localization.mk (ψ a) 1 := by
     intro y
     simpa using hθ j i k a b ha hb hik U hU s hs 1 y
@@ -258,12 +258,12 @@ theorem scalarExtension_twist_composition_law
   have hz := hζ j i k a b ha hb hik U hU s hs 1 x
   have he := hη j i k (ψ a) (ψ b) (ψ.map_mem ha) (ψ.map_mem hb) hik
     (r ⁻¹ᵁ U) hV (scalarExtensionTwistSection r θ j U s) ht 1 x
-  have hxden : χ (ψ b) ∉ x.1.asHomogeneousIdeal.toIdeal := by
-    have hx : x.1 ∈ (q ≫ r) ⁻¹ᵁ basicOpen 𝒜 b :=
-      (q ≫ r).preimage_mono hU x.2
+  have hxden : χ (ψ b) ∉ x.val.asHomogeneousIdeal.toIdeal := by
+    have hx : x.val ∈ (q ≫ r) ⁻¹ᵁ basicOpen 𝒜 b :=
+      (q ≫ r).preimage_mono hU x.property
     rwa [Scheme.Hom.comp_preimage, hrpre, hqpre] at hx
-  apply (IsLocalization.map_units (Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal)
-    (⟨χ (ψ b), hxden⟩ : x.1.asHomogeneousIdeal.toIdeal.primeCompl)).mul_right_cancel
+  apply (IsLocalization.map_units (Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal)
+    (⟨χ (ψ b), hxden⟩ : x.val.asHomogeneousIdeal.toIdeal.primeCompl)).mul_right_cancel
   simpa only [Localization.mk_one_eq_algebraMap, one_smul,
     Proj.one_apply, HomogeneousLocalization.val_one, one_mul,
     GradedRingHom.comp_apply] using hz.trans he.symm

@@ -268,7 +268,8 @@ theorem systemScalarModelDerivedUnit_rep {R : Sheaf J CommRingCat.{w}} {φ : R �
     (by
       intros P K f
       simp only [Category.id_comp, Category.comp_id]
-      rfl)
+      rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit]
+      simp)
     ηc δ νc.hom.app hn (by
       intro K
       simpa only [Category.comp_id] using

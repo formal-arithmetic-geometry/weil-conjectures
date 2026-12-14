@@ -114,7 +114,7 @@ theorem nativeScalarOrdinaryRestrictionCube
         ordinaryCompositeRestriction l E T ⋙ (P.integralEquivalence T).inverse ≅
           (P.closureEquivalence T).inverse ⋙ proEtaleRingRestrictScalars (a.map T),
       ∀ {U V : Scheme.{u}} (g : U ⟶ V),
-        ∃ (x : CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.1) g ⋙
+        ∃ (x : CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.val) g ⋙
               (P.integralEquivalence V).inverse ≅
             (P.integralEquivalence U).inverse ⋙
               proEtaleRingModuleDirectImage g (R.ring V) (R.ring U) (R.pull g))

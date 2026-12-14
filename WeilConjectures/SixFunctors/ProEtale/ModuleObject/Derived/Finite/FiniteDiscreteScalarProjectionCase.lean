@@ -123,6 +123,7 @@ private theorem ordinary_constant_projection
    ).app D) ≪≫
       ((comparisonUpperStar (ModuleCat.{u + 1} A) Y.left).mapDerivedCategorySingleFunctor
         0).app _ ≪≫
+      eqToIso (by rfl) ≪≫
       (DerivedCategory.singleFunctor _ 0).mapIso
         ((ProEtale.constantSheafCompComparisonUpperStarIso
           (ModuleCat.{u + 1} A) Y.left).app P))
@@ -252,6 +253,7 @@ private theorem encoded_restricted_regular
     F.mapIso (j.symm ≪≫ i.symm) ≪≫ scalarConstantEncodedIso A T e Q
   refine ⟨(scalarEncoding A).obj Q, ⟨?_⟩⟩
   exact (F.mapDerivedCategorySingleFunctor 0).app _ ≪≫
+    eqToIso (by rfl) ≪≫
     (DerivedCategory.singleFunctor _ 0).mapIso ec
 
 end EncodedConstants

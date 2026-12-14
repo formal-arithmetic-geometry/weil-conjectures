@@ -88,7 +88,7 @@ theorem flat_and_finrank_eq_of_algebraMap_eq {K : Type*} [Field K] (evR : R →+
     (hset ▸ Set.finite_singleton (maximalIdeal S)).fintype
   rw [← Ideal.sum_ramification_inertia_eq_finrank (maximalIdeal R) S,
     Fintype.sum_eq_single ⟨maximalIdeal S, inferInstance, hliesOver⟩ fun q hq ↦
-      (hq (Subtype.ext (huniq q.1 q.2.1 q.2.2))).elim]
+      (hq (Subtype.ext (huniq q.val q.property.1 q.property.2))).elim]
   have hinert := RingHom.PointsOver.inertiaDeg_ker_eq_one_of_surjective hevR ⟨evS, hS⟩
   rw [hkerS] at hinert
   have hne : maximalIdeal S ≠ ⊥ := fun h ↦ IsDiscreteValuationRing.not_a_field S h

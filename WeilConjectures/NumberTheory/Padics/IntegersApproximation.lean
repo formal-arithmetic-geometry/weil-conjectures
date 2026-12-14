@@ -77,7 +77,7 @@ theorem exists_locally_natCast_add_pow_smul [FiniteDimensional ℚ_[l] E]
   let h : ℤ_[l] ≃ₜ integers l E :=
     hκ.homeoOfEquivCompactToT2 (f := Equiv.ofBijective κ ⟨injective_integersPadicIntHom l E,
       hsurj⟩)
-  let f' : C(W, ℤ_[l]) := (h.symm : C(integers l E, ℤ_[l])).comp f
+  let f' : C(W, ℤ_[l]) := h.symm.toContinuousMap.comp f
   have hf' (x : W) : κ (f' x) = f x := h.apply_symm_apply (f x)
   let gN (x : W) : ℕ := (PadicInt.toZModPow k (f' x)).val
   have hloc (x : W) : ∀ᶠ y in 𝓝 x, gN y = gN x := by
@@ -99,7 +99,7 @@ theorem exists_locally_natCast_add_pow_smul [FiniteDimensional ℚ_[l] E]
     exact h1
   let s' : C(W, ℤ_[l]) :=
     ⟨fun x ↦ ⟨((f' x : ℚ_[l]) - gN x) / (l : ℚ_[l]) ^ k, hmem x⟩,
-      Continuous.subtype_mk (((continuous_subtype_val.comp f'.continuous).sub
+      Continuous.subtype_mk (((continuous_subtypeVal.comp f'.continuous).sub
         (hcont (T := ℚ_[l]) fun n ↦ (n : ℚ_[l]))).div_const _) _⟩
   refine ⟨⟨fun x ↦ κ (gN x), hcont fun n ↦ κ n⟩, ⟨fun x ↦ κ (s' x), hκ.comp s'.continuous⟩, ?_,
     fun x ↦ ?_⟩

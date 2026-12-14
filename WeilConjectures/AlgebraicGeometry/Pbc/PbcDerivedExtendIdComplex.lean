@@ -90,7 +90,8 @@ theorem exists_pbcDerivedExtendIdIso_hom_app_Q (ψ : R ⟶ R) (hψ : ψ = 𝟙 R
     (by
       intro P K f
       simp only [Category.id_comp, Category.comp_id]
-      rfl)
+      rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit]
+      simp)
     η δ (fun Q ↦ (NatIso.mapHomologicalComplex o (.up ℤ)).hom.app Q) hν
     (fun K ↦ by
       simpa only [Category.comp_id] using

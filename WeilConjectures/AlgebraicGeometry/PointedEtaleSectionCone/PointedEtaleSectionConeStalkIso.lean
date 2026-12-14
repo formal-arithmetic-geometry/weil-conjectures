@@ -32,7 +32,7 @@ theorem isIso_restriction
     (c : PointedEtaleSectionCone g N)
     (y : Spec (.of Ω) ⟶ T) (hbase : y ≫ g = s)
     (hpoint : ∀ i : I, y ≫ (c.section_ i).left ≫
-      pullback.fst (N.obj i).1.hom g = (N.obj i).2.left)
+      pullback.fst (N.obj i).obj.hom g = (N.obj i).val.left)
     (F : Sheaf S.smallEtaleTopology AddCommGrpCat.{v + 1})
     (hγ : IsIso ((Scheme.pointSmallEtale y).toPresheafFiber
       (Scheme.Etale.mk (𝟙 T)) (Over.homMk y (Category.comp_id y))
@@ -84,11 +84,11 @@ theorem isIso_restriction
   let r₀ := b.inv ≫ inv γ ≫ e.inv.app P
   have hr₀ : c.IsRestriction F r₀ := by
     intro i
-    have h := hb (N.obj i).1 (N.obj i).2 (c.section_ i) (hpoint i)
+    have h := hb (N.obj i).obj (N.obj i).val (c.section_ i) (hpoint i)
     change (Scheme.pointSmallEtale s).toPresheafFiber
-      (N.obj i).1 (N.obj i).2 F.obj ≫ r₀ =
+      (N.obj i).obj (N.obj i).val F.obj ≫ r₀ =
         ((upperStarLowerStarAdjunction AddCommGrpCat.{v + 1} g).unit.app F).hom.app
-          (op (N.obj i).1) ≫ P.obj.map (c.section_ i).op ≫ e.inv.app P
+          (op (N.obj i).obj) ≫ P.obj.map (c.section_ i).op ≫ e.inv.app P
     dsimp only [r₀]
     rw [← h]
     simp only [Category.assoc, Iso.hom_inv_id_assoc, IsIso.hom_inv_id_assoc]

@@ -136,7 +136,7 @@ private theorem module_vanish_of_finite_tests
         (Q ⊗ (_root_.DerivedCategory.singleFunctor _ 0).obj M)) := by
   classical
   let I := {N : Submodule S M // N.FG}
-  let G : I → Type u := fun N ↦ N.1
+  let G : I → Type u := fun N ↦ N.val
   let f := Module.fgSystem S M
   have : Nonempty I := ⟨⟨⊥, Submodule.fg_bot⟩⟩
   let H := _root_.DerivedCategory.singleFunctor (ModuleCat.{u} S) 0 ⋙
@@ -145,8 +145,8 @@ private theorem module_vanish_of_finite_tests
   have hc := isColimitOfPreserves H (ModuleCat.directLimitIsColimit G f)
   have hz : IsZero (H.obj (ModuleCat.of S (Module.DirectLimit G f))) :=
     hc.isZero_pt (Functor.isZero _ (fun N ↦ by
-      have := Module.Finite.of_fg N.2
-      exact h (ModuleCat.of S N.1) (Module.finite_of_finite S)))
+      have := Module.Finite.of_fg N.property
+      exact h (ModuleCat.of S N.val) (Module.finite_of_finite S)))
   exact hz.of_iso (H.mapIso (Module.fgSystem.equiv S M).toModuleIso.symm)
 
 /-- Exact derived stalks commute with tensoring by a degree-zero sheaf. -/

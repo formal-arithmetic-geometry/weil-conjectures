@@ -59,7 +59,7 @@ theorem extend_rhom_injective_cocycle_family
       F.map J hj n ((H n).map (RV.map g) a) =
         F.map I hi n a ≫ (U.map g)⟦n⟧' := by
     let := hj
-    obtain ⟨m, hm⟩ := J.2
+    obtain ⟨m, hm⟩ := J.property
     let := hm
     let : J.obj.IsKInjective := CochainComplex.isKInjective_of_injective J.obj m
     let eQ := DerivedCategory.quotientCompQhIso C
@@ -82,11 +82,11 @@ theorem extend_rhom_injective_cocycle_family
   have models (X : DerivedCategory.Plus C) :
       ∃ (I : CochainComplex.Plus C) (hi : ∀ k : ℤ, Injective (I.obj.X k)),
         Nonempty (Q.obj I ≅ X) := by
-    obtain ⟨m, hm⟩ := X.2
+    obtain ⟨m, hm⟩ := X.property
     let : X.IsGE m := (X.isGE_ι_obj_iff m).1 hm
     obtain ⟨L, _, ⟨e⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso X m
     exact ⟨(InjectiveObject.ι C).mapCochainComplexPlus.obj L,
-      fun k ↦ (L.obj.X k).2, ⟨e⟩⟩
+      fun k ↦ (L.obj.X k).property, ⟨e⟩⟩
   choose I hi he using models
   let e (X : DerivedCategory.Plus C) : Q.obj (I X) ≅ X := Classical.choice (he X)
   let post {X Y : DerivedCategory.Plus C} (g : X ⟶ Y) (n : ℤ) :

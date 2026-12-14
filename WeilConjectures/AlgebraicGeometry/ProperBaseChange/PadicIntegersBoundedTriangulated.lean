@@ -223,24 +223,24 @@ variable (X : Scheme.{u}) [TopologicalSpace.NoetherianSpace X]
 bounded constructible category. -/
 instance isTriangulated_boundedConstructible_padicIntegers :
     (boundedConstructible
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)).IsTriangulated := by
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
-  let : NormedAlgebra ℚ_[ℓ] E.1 :=
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)).IsTriangulated := by
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
+  let : NormedAlgebra ℚ_[ℓ] E.val :=
     { norm_smul_le c x := by
-        change ‖algebraMap E.1 (PadicAlgCl ℓ) (c • x)‖ ≤
-          ‖c‖ * ‖algebraMap E.1 (PadicAlgCl ℓ) x‖
+        change ‖algebraMap E.val (PadicAlgCl ℓ) (c • x)‖ ≤
+          ‖c‖ * ‖algebraMap E.val (PadicAlgCl ℓ) x‖
         rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply, norm_mul,
           PadicAlgCl.norm_extends] }
-  obtain ⟨hker, hcok, hext⟩ := CondensedRing.integralConstructible_serre ℓ E.1 X
+  obtain ⟨hker, hcok, hext⟩ := CondensedRing.integralConstructible_serre ℓ E.val X
   change ObjectProperty.IsClosedUnderKernels
     (IsConstructibleModuleObject
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)) at hker
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)) at hker
   change ObjectProperty.IsClosedUnderCokernels
     (IsConstructibleModuleObject
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)) at hcok
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)) at hcok
   change ObjectProperty.IsClosedUnderExtensions
     (IsConstructibleModuleObject
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)) at hext
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)) at hext
   exact isTriangulated_boundedConstructible_of_serre _
     (fun M N f hM hN ↦ ⟨ObjectProperty.prop_kernel _ f hM hN,
       ObjectProperty.prop_cokernel _ f hM hN⟩)

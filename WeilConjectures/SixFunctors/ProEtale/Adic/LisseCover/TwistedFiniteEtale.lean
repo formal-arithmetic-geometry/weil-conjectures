@@ -105,7 +105,7 @@ theorem exists_isTwistedSection_finiteEtale_of_fin (f : V ⟶ Y) [WeaklyEtale f]
         (Scheme.Etale.mk (n ≫ O.ι ≫ 𝟙 Y)) n ξ ∧
       ∀ (wk : Spec (.of K) ⟶ W) (b : Fin N),
         ∃ (nk : Spec (.of K) ⟶ Nsch) (h : (wk ≫ j) ≫ f = nk ≫ n ≫ O.ι ≫ 𝟙 Y),
-          ξ.1 ((pullback.lift (wk ≫ j) nk h).base (IsLocalRing.closedPoint K)) = b := by
+          ξ.val ((pullback.lift (wk ≫ j) nk h).base (IsLocalRing.closedPoint K)) = b := by
     have : IsAffine O := hO
     obtain ⟨W, _, j, p, _, _, hjp⟩ := exists_affine_weaklyEtale_cover f (O.ι ≫ 𝟙 Y)
     have : WeaklyEtale (j ≫ f) := hjp ▸ inferInstance
@@ -146,16 +146,16 @@ theorem exists_isTwistedSection_finiteEtale_of_fin (f : V ⟶ Y) [WeaklyEtale f]
   have hp' : (wk ≫ j) ≫ f = (nk ≫ α.left) ≫ π ≫ 𝟙 Y := by
     rw [hnk, Category.assoc, reassoc_of% hα]
   have h : v ≫ f = (nk ≫ α.left) ≫ π ≫ 𝟙 Y := by rw [← hp', Category.assoc, hwk]
-  refine ⟨P, π ≫ 𝟙 Y, inferInstance, inferInstance, ξ.1, nk ≫ α.left, h, ξ.2, ?_⟩
+  refine ⟨P, π ≫ 𝟙 Y, inferInstance, inferInstance, ξ.val, nk ≫ α.left, h, ξ.property, ?_⟩
   -- the two points of `V ×_Y P` over `nk ≫ α`
   set q := pullback.snd f (π ≫ 𝟙 Y)
   let w₂ : Spec (.of K) ⟶ pullback q q :=
     pullback.lift (pullback.lift v (nk ≫ α.left) h) (pullback.lift (wk ≫ j) (nk ≫ α.left) hp')
       (by simp [q])
-  have hw₂ : ξ.1 ((pullback.fst q q).base (w₂.base (IsLocalRing.closedPoint K))) =
+  have hw₂ : ξ.val ((pullback.fst q q).base (w₂.base (IsLocalRing.closedPoint K))) =
       c ((twistedPairMap f (π ≫ 𝟙 Y)).base (w₂.base (IsLocalRing.closedPoint K)))
-        (ξ.1 ((pullback.snd q q).base (w₂.base (IsLocalRing.closedPoint K)))) :=
-    ξ.2.2 _
+        (ξ.val ((pullback.snd q q).base (w₂.base (IsLocalRing.closedPoint K)))) :=
+    ξ.property.2 _
   have e₁ : w₂ ≫ pullback.fst q q = pullback.lift v (nk ≫ α.left) h := pullback.lift_fst _ _ _
   have e₂ : w₂ ≫ pullback.snd q q = pullback.lift (wk ≫ j) (nk ≫ α.left) hp' :=
     pullback.lift_snd _ _ _
@@ -171,9 +171,9 @@ theorem exists_isTwistedSection_finiteEtale_of_fin (f : V ⟶ Y) [WeaklyEtale f]
           exact (pullback.lift_snd _ _ _).symm)
   simp only [← Scheme.Hom.comp_apply, e₁, e₂] at hw₂
   rw [hw₂, ← e₄, Scheme.Hom.comp_apply,
-    ← Function.comp_apply (f := ξ.1)]
+    ← Function.comp_apply (f := ξ.val)]
   have hαξ' : (twistedSectionsPresheaf f c).map α.op ξ = ξO := hαξ
-  change c _ (((twistedSectionsPresheaf f c).map α.op ξ).1 _) = a
+  change c _ (((twistedSectionsPresheaf f c).map α.op ξ).val _) = a
   rw [hαξ']
   refine (congrArg (c _) hξb).trans ?_
   rw [← Scheme.Hom.comp_apply, e₃, hb]
@@ -273,7 +273,7 @@ theorem exists_isTwistedSection_finiteEtale_of_isIntegrallyClosed_stalk [IsLocal
   have hErange (w : V) : Set.range (E w) = T w := by
     ext t
     simp only [Set.mem_range, hE]
-    exact ⟨fun ⟨i, hi⟩ ↦ hi ▸ ((hen w).some i).2,
+    exact ⟨fun ⟨i, hi⟩ ↦ hi ▸ ((hen w).some i).property,
       fun ht ↦ ⟨(hen w).some.symm ⟨t, ht⟩, by simp⟩⟩
   have hElc : IsLocallyConstant E := hTlc.comp en
   -- the cocycle on `Fin N`
@@ -392,9 +392,9 @@ theorem Scheme.UniversalCovers.exists_comp_eq_of_finiteEtale {Ω : Type u} [Fiel
   let N := Nat.card A
   -- the sections of `Q` given by the `Y`-morphisms `Ỹ_y ⟶ P`
   let σ (a : A) : top ⟶ Q := ObjectProperty.homMk (MorphismProperty.Over.homMk
-    (pullback.lift a.1 (𝟙 _) (by simp [a.2])) (by simp [Q, top]; rfl) trivial)
+    (pullback.lift a.val (𝟙 _) (by simp [a.property])) (by simp [Q, top]) trivial)
   let φ : ∐ (fun _ : Fin N ↦ top) ⟶ Q := Sigma.desc fun i ↦ σ (e.symm i)
-  have hσleft (a : A) : (σ a).hom.left = pullback.lift a.1 (𝟙 _) (by simp [a.2]) := rfl
+  have hσleft (a : A) : (σ a).hom.left = pullback.lift a.val (𝟙 _) (by simp [a.property]) := rfl
   -- the unique point of the fibre of `top`
   let star {L : Type u} [Field L] [IsSepClosed L] (s : Spec (.of L) ⟶ U.cover y) :
       (fiber s).obj top := fiberMk s top s (Category.comp_id s)
@@ -403,7 +403,7 @@ theorem Scheme.UniversalCovers.exists_comp_eq_of_finiteEtale {Ω : Type u} [Fiel
     fiber_ext s ((Category.comp_id _).symm.trans (fiber_left_comp s x))
   have hφσ {L : Type u} [Field L] [IsSepClosed L] (s : Spec (.of L) ⟶ U.cover y) (i : Fin N) :
       ((fiber s).map φ ((fiber s).map (Sigma.ι _ i) (star s))).left =
-        pullback.lift (s ≫ (e.symm i).1) s (by simp [(e.symm i).2, π]) := by
+        pullback.lift (s ≫ (e.symm i).val) s (by simp [(e.symm i).property, π]) := by
     rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, Sigma.ι_comp_desc, fiber_map_left]
     apply pullback.hom_ext
     · simp [hσleft, star]
@@ -441,7 +441,7 @@ theorem Scheme.UniversalCovers.exists_comp_eq_of_finiteEtale {Ω : Type u} [Fiel
   rw [hstar _ x] at hd
   have h₁ := congrArg (fun z ↦ z.left ≫ pullback.fst p π) hd
   simp only [hφσ, pullback.lift_fst, fiberMk_left] at h₁
-  exact ⟨(e.symm i).1, (e.symm i).2, h₁⟩
+  exact ⟨(e.symm i).val, (e.symm i).property, h₁⟩
 
 
 /-- **Pro-étale locally constant sheaves of sets are constant on the universal cover.** Let `Y`

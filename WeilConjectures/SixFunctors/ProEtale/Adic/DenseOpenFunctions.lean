@@ -77,19 +77,20 @@ theorem bijective_locallyFiniteFunctionsComp_of_isOpenEmbedding (e : C(T', T))
     Function.Bijective (locallyFiniteFunctionsComp l e) := by
   refine ⟨fun f₁ f₂ h ↦ Subtype.ext (eq_of_comp_eq_of_forall_specializes hgen fun y ↦ ?_),
     fun g ↦ ?_⟩
-  · exact congrArg (fun f : locallyFiniteFunctions l T' ↦ f.1 y) h
+  · exact congrArg (fun f : locallyFiniteFunctions l T' ↦ f.val y) h
   choose y hy using hgen
   -- `g` is constant on the generizations of a point lying in `T'`
-  have key (x : T) (b : T') (hb : e b ⤳ x) : g.1 b = g.1 (y x) := by
+  have key (x : T) (b : T') (hb : e b ⤳ x) : g.val b = g.val (y x) := by
     obtain ⟨z, hz₁, hz₂⟩ := hdir x (e b) (e (y x)) hb (hy x)
     obtain ⟨z', rfl⟩ := hz₁.mem_open he.isOpen_range ⟨b, rfl⟩
     rw [he.isInducing.specializes_iff] at hz₁ hz₂
-    rw [← (hz₁.map g.1.continuous).eq, ← (hz₂.map g.1.continuous).eq]
-  let G : T → PadicAlgCl l := fun x ↦ g.1 (y x)
+    rw [← (hz₁.map g.val.continuous).eq, ← (hz₂.map g.val.continuous).eq]
+  let G : T → PadicAlgCl l := fun x ↦ g.val (y x)
   have hG : Continuous G := by
     refine continuous_iff_continuousAt.2 fun x ↦ Metric.tendsto_nhds.2 fun ε hε ↦ ?_
-    let B : Set T' := g.1 ⁻¹' (Metric.ball (G x) ε)ᶜ
-    have hB : IsClopen B := (IsUltrametricDist.isClopen_ball (G x) ε).compl.preimage g.1.continuous
+    let B : Set T' := g.val ⁻¹' (Metric.ball (G x) ε)ᶜ
+    have hB : IsClopen B := (IsUltrametricDist.isClopen_ball (G x) ε).compl.preimage
+        g.val.continuous
     have hx : x ∉ closure (e '' B) := fun hx ↦ by
       obtain ⟨b, hb, hbx⟩ := hcl B hB x hx
       exact hb (by rw [key x b hbx]; exact Metric.mem_ball_self hε)
@@ -100,9 +101,9 @@ theorem bijective_locallyFiniteFunctionsComp_of_isOpenEmbedding (e : C(T', T))
       (specializes_iff_mem_closure.1 (hy z)))
   refine ⟨⟨⟨G, hG⟩, fun x ↦ ?_⟩, Subtype.ext (ContinuousMap.ext fun b ↦ (key (e b) b le_rfl).symm)⟩
   obtain ⟨N, hN, hxN, hNc⟩ := hfin x
-  have := finiteDimensional_span_image_of_isCompact g.2 hNc
+  have := finiteDimensional_span_image_of_isCompact g.property hNc
   refine ⟨N, hN.mem_nhds hxN, Submodule.finiteDimensional_of_le
-    (S₂ := Submodule.span ℚ_[l] (g.1 '' (e ⁻¹' N))) (Submodule.span_mono ?_)⟩
+    (S₂ := Submodule.span ℚ_[l] (g.val '' (e ⁻¹' N))) (Submodule.span_mono ?_)⟩
   rintro _ ⟨z, hz, rfl⟩
   exact ⟨y z, (hy z).mem_open hN hz, rfl⟩
 

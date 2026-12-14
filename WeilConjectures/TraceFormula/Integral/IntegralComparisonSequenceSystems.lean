@@ -870,7 +870,7 @@ private theorem sequenceScalarMapComp (Y : Scheme.{t}) :
         integralScalarQuotientMap l E M (j.comp ι) n := by
     apply RingHom.ext
     intro x
-    induction x using Quotient.inductionOn' with
+    induction x using Quotient.inductionOn with
     | h x => rfl
   have hs (n : ℕ) : integralScalarQuotientSheafMap l E L ι Y n ≫
       integralScalarQuotientSheafMap l L M j Y n =
@@ -928,7 +928,7 @@ private theorem sequenceScalarMapId (l : ℕ) [Fact l.Prime]
       RingHom.id _ := by
     apply RingHom.ext
     intro x
-    induction x using Quotient.inductionOn' with
+    induction x using Quotient.inductionOn with
     | h x => rfl
   have hs (n : ℕ) : integralScalarQuotientSheafMap l E E (AlgHom.id ℚ_[l] E) X n =
       𝟙 _ := by

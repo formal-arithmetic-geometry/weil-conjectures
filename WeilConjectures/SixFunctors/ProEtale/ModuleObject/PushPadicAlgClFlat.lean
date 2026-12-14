@@ -49,7 +49,7 @@ instance preservesMonomorphisms_tensorLeft_padicAlgClRingObj :
       Functor.whiskerLeft (Profinite.padicSubfieldRingObjFunctor ℓ ⋙ upperStarFromPoint X)
         ((tensoringRight _).map g)
     have (E : PadicAlgCl.FiniteIntermediateField ℓ) : Mono (α.app E) :=
-      (tensorLeft (condensedRingObj (Profinite.continuousMapRingObj E.1) X)).map_mono g
+      (tensorLeft (condensedRingObj (Profinite.continuousMapRingObj E.val) X)).map_mono g
     have : Mono α := NatTrans.mono_of_mono_app α
     have heq : padicAlgClRingObj X ℓ ◁ g =
         (hA.coconePointUniqueUpToIso (colimit.isColimit _)).hom ≫ colimMap α ≫

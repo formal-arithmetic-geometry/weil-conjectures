@@ -97,11 +97,10 @@ attribute [local irreducible] integralComparisonSequenceRingMap
   coefficientProEtaleDirectRingMap in
 attribute [local implicit_reducible] integralCoefficientSheaf integralCoefficientCommRingSheaf
   integralComparisonSequenceBaseChange integralComparisonSequenceDirectImage
-  Functor.sheafPushforwardContinuous Prod.sectR SheafOfModules.pushforward
-  PresheafOfModules.pushforward PresheafOfModules.pushforward₀
-  PresheafOfModules.pushforward₀Obj PresheafOfModules.restrictScalars
-  PresheafOfModules.restrictScalarsObj ModuleCat.restrictScalars
-  coefficientSequenceEvaluation coefficientProEtaleModuleDirectImage in
+  Functor.sheafPushforwardContinuous SheafOfModules.pushforward PresheafOfModules.pushforward
+  PresheafOfModules.pushforward₀ PresheafOfModules.pushforward₀Obj PresheafOfModules.restrictScalars
+  PresheafOfModules.restrictScalarsObj ModuleCat.restrictScalars coefficientSequenceEvaluation
+  coefficientProEtaleModuleDirectImage in
 /-- Direct image on sequences commutes with evaluation by the identity on sections. -/
 private theorem canonical_exists
     {X Y : Scheme.{t}} (f : X ⟶ Y) (n : ℕ) :

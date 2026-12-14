@@ -69,7 +69,7 @@ variable {k K : Type*} [Field k] [Field K] [Algebra k K] (O : Subalgebra k K)
 /-- `O ⧸ c O` is finite-dimensional for every nonzero `c ∈ O`. -/
 lemma finite_quotient_span_singleton {c : O} (hc : c ≠ 0) :
     Module.Finite k (O ⧸ Ideal.span {c}) := by
-  have := finiteDimensional_quotient_smul O c.2 fun h ↦ hc (Subtype.ext h)
+  have := finiteDimensional_quotient_smul O c.property fun h ↦ hc (Subtype.ext h)
   let f : ↥(toSubmodule O) →ₗ[k] O ⧸ Ideal.span {c} :=
     (Ideal.Quotient.mkₐ k _).toLinearMap ∘ₗ O.toSubmoduleEquiv.toLinearMap
   have hle : ((c : K) • toSubmodule O).comap (toSubmodule O).subtype ≤ LinearMap.ker f := by
@@ -97,7 +97,7 @@ theorem admissible_of_isDiscreteValuationRing :
     refine ⟨b, hb0.isUnit, ?_, finite_quotient_span_singleton O (nonZeroDivisors.ne_zero hb)⟩
     change (b : K) * ((a : K) / (b : K)) ∈ O
     rw [mul_div_cancel₀ _ hb0]
-    exact a.2
+    exact a.property
 
 end Subalgebra
 
@@ -165,13 +165,13 @@ open Classical in
 /-- The **sum of residues** `⨁_{x closed} Ω[K⁄k] ⧸ ω_x → k`, `(η_x)_x ↦ ∑_x res_x(η_x)`. -/
 noncomputable def residueSum :
     (Π₀ x : closedPoints X, Ω[X.functionField⁄k] ⧸
-      Modules.stalkLattice k (differentialsToGeneric k X) x.1) →ₗ[k] k :=
-  DFinsupp.lsum ℕ fun x ↦ residueAt k X x.1
+      Modules.stalkLattice k (differentialsToGeneric k X) x.val) →ₗ[k] k :=
+  DFinsupp.lsum ℕ fun x ↦ residueAt k X x.val
 
 lemma residueSum_apply
     (d : Π₀ x : closedPoints X, Ω[X.functionField⁄k] ⧸
-      Modules.stalkLattice k (differentialsToGeneric k X) x.1) :
-    residueSum k X d = ∑ᶠ x : closedPoints X, residueAt k X x.1 (d x) := by
+      Modules.stalkLattice k (differentialsToGeneric k X) x.val) :
+    residueSum k X d = ∑ᶠ x : closedPoints X, residueAt k X x.val (d x) := by
   classical
   rw [residueSum, DFinsupp.lsum_apply_apply, DFinsupp.sumAddHom_apply, DFinsupp.sum]
   refine (finsum_eq_sum_of_support_subset _ fun x hx ↦ ?_).symm
@@ -182,7 +182,7 @@ lemma residueSum_apply
 lemma residueSum_single [DecidableEq (closedPoints X)] (x : closedPoints X)
     (v : Ω[X.functionField⁄k]) :
     residueSum k X (DFinsupp.single x (Submodule.Quotient.mk v)) =
-      TateResidue.localRes (localSubalgebra k X x.1) v := by
+      TateResidue.localRes (localSubalgebra k X x.val) v := by
   rw [residueSum_apply, finsum_eq_single _ x fun y hy ↦ by
     rw [DFinsupp.single_eq_of_ne hy, map_zero], DFinsupp.single_eq_same, residueAt_mk]
 
@@ -203,11 +203,11 @@ whose hypotheses are the finiteness of `H⁰(X, 𝒪_X)` and `H¹(X, 𝒪_X)`. -
 theorem residueSum_differentialsPrincipalPartsMap [NoetherianSpace X]
     (hdim : topologicalKrullDim X ≤ 1) (η : Ω[X.functionField⁄k]) :
     residueSum k X (differentialsPrincipalPartsMap k hdim η) = 0 := by
-  let O (x : closedPoints X) : Subalgebra k X.functionField := localSubalgebra k X x.1
+  let O (x : closedPoints X) : Subalgebra k X.functionField := localSubalgebra k X x.val
   have hfin (f : X.functionField) : {x | f ∉ O x}.Finite :=
     finite_setOf_not_mem_localSubalgebra k X hdim f
   have hadm (x : closedPoints X) : TateResidue.Admissible X.functionField
-      (Subalgebra.toSubmodule (O x)) := admissible_localSubalgebra k X x.2
+      (Subalgebra.toSubmodule (O x)) := admissible_localSubalgebra k X x.property
   have hH0 : Module.Finite k (⨅ x, O x : Subalgebra k X.functionField) := by
     have : Module.Finite k ↥(⨅ x, Subalgebra.toSubmodule (O x)) :=
       finiteDimensional_iInf_localSubalgebra k X hdim
@@ -242,10 +242,10 @@ represented by `d ∈ ⨁_x Ω[K⁄k] ⧸ ω_x`, then `t_X` takes the value `∑
 lemma residueTrace_symm_mk_eq_residueSum [NoetherianSpace X] [Smooth (X ↘ Spec (.of k))]
     (hdim : topologicalKrullDim X ≤ 1)
     (d : Π₀ x : closedPoints X, Ω[X.functionField⁄k] ⧸
-      Modules.stalkLattice k (differentialsToGeneric k X) x.1) :
+      Modules.stalkLattice k (differentialsToGeneric k X) x.val) :
     residueTrace k X ((differentialsH1Equiv k hdim).symm (Submodule.Quotient.mk d)) =
       residueSum k X d := by
-  rw [residueTrace, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply,
+  rw [residueTrace, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply,
     Submodule.liftQ_apply]
 
 /-- **The formula for the residue trace.** If the class in `H¹(X, ω)` is represented by
@@ -254,10 +254,10 @@ lemma residueTrace_symm_mk_eq_residueSum [NoetherianSpace X] [Smooth (X ↘ Spec
 lemma residueTrace_symm_mk [NoetherianSpace X] [Smooth (X ↘ Spec (.of k))]
     (hdim : topologicalKrullDim X ≤ 1)
     (d : Π₀ x : closedPoints X, Ω[X.functionField⁄k] ⧸
-      Modules.stalkLattice k (differentialsToGeneric k X) x.1)
+      Modules.stalkLattice k (differentialsToGeneric k X) x.val)
     (η : closedPoints X → Ω[X.functionField⁄k]) (hη : ∀ x, Submodule.Quotient.mk (η x) = d x) :
     residueTrace k X ((differentialsH1Equiv k hdim).symm (Submodule.Quotient.mk d)) =
-      ∑ᶠ x, TateResidue.localRes (localSubalgebra k X x.1) (η x) := by
+      ∑ᶠ x, TateResidue.localRes (localSubalgebra k X x.val) (η x) := by
   rw [residueTrace_symm_mk_eq_residueSum, residueSum_apply]
   exact finsum_congr fun x ↦ by rw [← hη, residueAt_mk]
 

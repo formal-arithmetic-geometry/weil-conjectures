@@ -188,7 +188,7 @@ extensions `E ⊆ ℚ̄_ℓ` of `ℚ_ℓ`, with the extensions of scalars `F ⊗
 (`AlgebraicGeometry.FieldWeilComplex.extendScalarsCompIso`), which satisfy the cocycle
 condition. -/
 noncomputable def FieldWeilComplex.stageSystem :
-    StageSystem (fun E : FiniteIntermediateField l ↦ FieldWeilComplex k₀ E.1 X) where
+    StageSystem (fun E : FiniteIntermediateField l ↦ FieldWeilComplex k₀ E.val X) where
   T h := FieldWeilComplex.transition k₀ X h
   assoc h h' := FieldWeilComplex.extendScalarsCompIso
     (continuous_inclusion_finiteIntermediateField h)
@@ -226,8 +226,8 @@ variable [Fact (ringChar k₀ ≠ l)]
 /-- The functors `ℚ̄_ℓ ⊗_E -` to the `ℚ̄_ℓ`-stage are compatible with the associativity
 constraints of the transition functors. -/
 lemma FieldWeilComplex.cocone_iso_coherence {E F G : FiniteIntermediateField l} (h : E ≤ F)
-    (h' : F ≤ G) (K : FieldWeilComplex k₀ E.1 X) :
-    (FieldWeilComplex.toWeilComplex k₀ X G.1).map
+    (h' : F ≤ G) (K : FieldWeilComplex k₀ E.val X) :
+    (FieldWeilComplex.toWeilComplex k₀ X G.val).map
         (((FieldWeilComplex.stageSystem k₀ X).assoc h h').hom.app K) ≫
       ((FieldWeilComplex.cocone k₀ X).iso (h.trans h')).hom.app K =
     ((FieldWeilComplex.cocone k₀ X).iso h').hom.app
@@ -239,7 +239,7 @@ lemma FieldWeilComplex.cocone_iso_coherence {E F G : FiniteIntermediateField l} 
         (continuous_inclusion_finiteIntermediateField h)
         (continuous_inclusion_finiteIntermediateField h')
         (continuous_algebraMap_intermediateField _) (continuous_algebraMap_intermediateField _)
-        (continuous_algebraMap_intermediateField _) k₀ X continuous_subtype_val) K.obj)
+        (continuous_algebraMap_intermediateField _) k₀ X continuous_subtypeVal) K.obj)
 
 /-- The comparison functor `D^b_{c,W}(X, ℚ̄_ℓ) = 2-colim_E D^b_{c,W}(X, E) ⥤ WeilComplex k₀ l X`
 from the `2`-colimit to the `ℚ̄_ℓ`-stage of `WeilConjectures.WeilSheaf.Category`, induced by the
@@ -247,14 +247,14 @@ extensions of scalars `ℚ̄_ℓ ⊗_E -` (`AlgebraicGeometry.FieldWeilComplex.c
 `(E, K) ↦ ℚ̄_ℓ ⊗_E K`. -/
 noncomputable def WeilComplexTwoColimit.toWeilComplex :
     WeilComplexTwoColimit k₀ l X ⥤ WeilComplex k₀ l X :=
-  StageSystem.descFunctor (fun E ↦ FieldWeilComplex.toWeilComplex k₀ X E.1)
+  StageSystem.descFunctor (fun E ↦ FieldWeilComplex.toWeilComplex k₀ X E.val)
     (fun h ↦ (FieldWeilComplex.cocone k₀ X).iso h)
     (fun h h' K ↦ FieldWeilComplex.cocone_iso_coherence k₀ X h h' K)
 
 /-- The comparison functor restricts on the stage `E` to `ℚ̄_ℓ ⊗_E -`. -/
 noncomputable def WeilComplexTwoColimit.ιCompToWeilComplexIso (E : FiniteIntermediateField l) :
     (FieldWeilComplex.stageSystem k₀ X).ι E ⋙ WeilComplexTwoColimit.toWeilComplex k₀ X ≅
-      FieldWeilComplex.toWeilComplex k₀ X E.1 :=
+      FieldWeilComplex.toWeilComplex k₀ X E.val :=
   StageSystem.ιCompDescFunctorIso _ _ _ E
 
 end TwoColimit

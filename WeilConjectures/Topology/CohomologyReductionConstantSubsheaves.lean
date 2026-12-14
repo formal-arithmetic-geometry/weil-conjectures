@@ -17,6 +17,7 @@ import WeilConjectures.Topology.AbelianSheafFiniteGenerationExhaustion
 import WeilConjectures.Topology.AbelianIntegerExtensionMono
 public import Mathlib.Algebra.Category.Grp.Zero
 public import Mathlib.Algebra.Category.Grp.FilteredColimits
+public import Mathlib.Algebra.Category.Grp.AB
 
 /-! # Finite-generation reduction for topological cohomology
 

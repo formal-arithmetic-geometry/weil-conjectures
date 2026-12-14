@@ -35,41 +35,41 @@ private theorem dense_open_boundary
   have hdim := IsCurve.krullDim_le_one (f := f)
   let I := ↥(irreducibleComponents X)
   have : Finite I := TopologicalSpace.NoetherianSpace.finite_irreducibleComponents.to_subtype
-  have hirr (Z : I) : IsIrreducible Z.1 := Z.2.1
-  have hcl (Z : I) : IsClosed Z.1 := isClosed_of_mem_irreducibleComponents _ Z.2
-  have hmem (x : X) : ∃ Z : I, x ∈ Z.1 := by
+  have hirr (Z : I) : IsIrreducible Z.val := Z.property.1
+  have hcl (Z : I) : IsClosed Z.val := isClosed_of_mem_irreducibleComponents _ Z.property
+  have hmem (x : X) : ∃ Z : I, x ∈ Z.val := by
     obtain ⟨Z, hZ, hxZ⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible {x}
       isIrreducible_singleton
     exact ⟨⟨Z, hZ⟩, hxZ rfl⟩
   choose ξ hξ using fun Z : I ↦ QuasiSober.sober (hirr Z) (hcl Z)
-  let O (Z : I) : X.Opens := ⟨⋂ Z' ∈ ({Z}ᶜ : Set I), Z'.1ᶜ,
+  let O (Z : I) : X.Opens := ⟨⋂ Z' ∈ ({Z}ᶜ : Set I), Z'.valᶜ,
     (Set.toFinite _).isOpen_biInter fun Z' _ ↦ (hcl Z').isOpen_compl⟩
-  have hO (Z Z' : I) (x : X) (hx : x ∈ O Z) (hx' : x ∈ Z'.1) : Z' = Z := by
+  have hO (Z Z' : I) (x : X) (hx : x ∈ O Z) (hx' : x ∈ Z'.val) : Z' = Z := by
     by_contra h
     exact (Set.mem_iInter₂.1 hx Z' h) hx'
   have hξO (Z : I) : ξ Z ∈ O Z := by
     refine Set.mem_iInter₂.2 fun Z' hZ' hξZ' ↦ hZ' ?_
-    have hsub : Z.1 ⊆ Z'.1 := by
+    have hsub : Z.val ⊆ Z'.val := by
       rw [← (hξ Z).def]
       exact closure_minimal (Set.singleton_subset_iff.2 hξZ') (hcl Z')
-    exact (Subtype.ext (Z.2.eq_of_le (hirr Z') hsub)).symm
-  have hUne (Z : I) : (Subtype.val ⁻¹' (U : Set X) : Set Z.1).Nonempty := by
+    exact (Subtype.ext (Z.property.eq_of_le (hirr Z') hsub)).symm
+  have hUne (Z : I) : (Subtype.val ⁻¹' (U : Set X) : Set Z.val).Nonempty := by
     obtain ⟨x, hxO, hxU⟩ := hU.inter_open_nonempty (O Z) (O Z).isOpen ⟨ξ Z, hξO Z⟩
     obtain ⟨Z', hxZ'⟩ := hmem x
     exact ⟨⟨x, (hO Z Z' x hxO hxZ') ▸ hxZ'⟩, hxU⟩
   let T (Z : I) : Set X := Subtype.val ''
-    (Subtype.val ⁻¹' (U : Set X) : Set Z.1)ᶜ
+    (Subtype.val ⁻¹' (U : Set X) : Set Z.val)ᶜ
   have hTfin (Z : I) : (T Z).Finite := by
-    have : IrreducibleSpace Z.1 := Subtype.irreducibleSpace (hirr Z)
-    have : QuasiSober Z.1 := (hcl Z).isClosedEmbedding_subtypeVal.quasiSober
-    exact ((U.isOpen.preimage continuous_subtype_val).finite_compl_of_topologicalKrullDim_le_one
+    have : IrreducibleSpace Z.val := Subtype.irreducibleSpace (hirr Z)
+    have : QuasiSober Z.val := (hcl Z).isClosedEmbedding_subtypeVal.quasiSober
+    exact ((U.isOpen.preimage continuous_subtypeVal).finite_compl_of_topologicalKrullDim_le_one
       (IsInducing.subtypeVal.topologicalKrullDim_le.trans hdim) (hUne Z)).image _
   have hTcl (Z : I) (x : X) (hx : x ∈ T Z) : IsClosed ({x} : Set X) := by
-    have : IrreducibleSpace Z.1 := Subtype.irreducibleSpace (hirr Z)
+    have : IrreducibleSpace Z.val := Subtype.irreducibleSpace (hirr Z)
     obtain ⟨z, hz, rfl⟩ := hx
     rw [← Set.image_singleton]
     exact (hcl Z).isClosedEmbedding_subtypeVal.isClosedMap _
-      ((U.isOpen.preimage continuous_subtype_val).isClosed_singleton_of_mem_compl
+      ((U.isOpen.preimage continuous_subtypeVal).isClosed_singleton_of_mem_compl
         (IsInducing.subtypeVal.topologicalKrullDim_le.trans hdim) (hUne Z) hz)
   have hsub : (U : Set X)ᶜ ⊆ ⋃ Z, T Z := by
     intro x hx

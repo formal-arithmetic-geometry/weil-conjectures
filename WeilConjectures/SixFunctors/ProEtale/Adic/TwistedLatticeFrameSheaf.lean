@@ -77,14 +77,14 @@ variable {f γ}
 section of `V ×_Y U ⟶ U`. -/
 noncomputable def frameCoord (k : ℕ) (i : Fin N) (U : V.ProEt)
     (σ : twistedSubmodule f (levelCocycleInt γ k) (U.hom ≫ f)) : ↥U.left → ZMod (l ^ k) :=
-  fun u ↦ towerEquiv l k (frameEval f U.hom rfl σ.1 u i)
+  fun u ↦ towerEquiv l k (frameEval f U.hom rfl σ.val u i)
 
 omit hf in
 /-- The coordinates of a twisted section are locally constant. -/
 lemma isLocallyConstant_frameCoord (k : ℕ) (i : Fin N) (U : V.ProEt)
     (σ : twistedSubmodule f (levelCocycleInt γ k) (U.hom ≫ f)) :
     IsLocallyConstant (frameCoord k i U σ) :=
-  (((mem_twistedSubmodule f _).1 σ.2).1.comp_continuous
+  (((mem_twistedSubmodule f _).1 σ.property).1.comp_continuous
     (frameSection f U.hom rfl).base.hom.continuous).comp fun v ↦ towerEquiv l k (v i)
 
 /-- The `i`-th coordinate of the restriction to `V` of the pro-étale tower, modulo `ℓᵏ`. -/
@@ -101,7 +101,7 @@ noncomputable def frameEvalHom (k : ℕ) (i : Fin N) :
         refine ULift.ext (ContinuousMap.ext fun u ↦ ?_)
         have := congrFun (frameEval_comp_eq (f := f) U.unop.hom rfl g.unop.left
           ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ f) (MorphismProperty.Over.w g.unop)))
-          (a' := U'.unop.hom) rfl (MorphismProperty.Over.w g.unop) σ.1) u
+          (a' := U'.unop.hom) rfl (MorphismProperty.Over.w g.unop) σ.val) u
         exact congrArg (fun v ↦ towerEquiv l k (v i)) this }
 
 lemma frameEvalHom_hom_app_apply (k : ℕ) (i : Fin N) (U : V.ProEtᵒᵖ)
@@ -188,8 +188,8 @@ lemma frameEvalHom_ext {k : ℕ} {Z : Sheaf (ProEt.topology V) Ab.{u + 1}}
     {g g' : Z ⟶ (frameTower f γ).obj (op k)}
     (H : ∀ i, g ≫ frameEvalHom k i = g' ≫ frameEvalHom k i) : g = g' := by
   ext U s
-  have hσ := (mem_twistedSubmodule f _).1 (g.hom.app U s).2
-  have hσ' := (mem_twistedSubmodule f _).1 (g'.hom.app U s).2
+  have hσ := (mem_twistedSubmodule f _).1 (g.hom.app U s).property
+  have hσ' := (mem_twistedSubmodule f _).1 (g'.hom.app U s).property
   refine Subtype.ext ?_
   rw [← frameExt_frameEval U.unop.hom rfl hσ, ← frameExt_frameEval U.unop.hom rfl hσ']
   congr 1

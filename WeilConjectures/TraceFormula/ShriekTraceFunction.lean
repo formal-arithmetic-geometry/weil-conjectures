@@ -83,9 +83,9 @@ variable {X Y Z : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact
 `weilShriekTraceFunction` for one triple `(f, e_X, e_Y)`. -/
 def ShriekTraceFunctionAt {f : X ⟶ Y} (hf : eX.hom ≫ f = f ≫ eY.hom) : Prop :=
   ∀ (K : WeilBoundedConstructible ℓ eX.hom) (n : ℕ) (y : frobeniusFixedPoints eY (n + 1)),
-    weilStalkTraceAlternatingSum ℓ (n + 1) y.1 y.2.2 ((weilLowerShriek ℓ eX eY hf).obj K) =
-      ∑ᶠ x : {x : frobeniusFixedPoints eX (n + 1) // x.1 ≫ f.left = y.1},
-        weilStalkTraceAlternatingSum ℓ (n + 1) x.1.1 x.1.2.2 K
+    weilStalkTraceAlternatingSum ℓ (n + 1) y.val y.property.2 ((weilLowerShriek ℓ eX eY hf).obj K) =
+      ∑ᶠ x : {x : frobeniusFixedPoints eX (n + 1) // x.val ≫ f.left = y.val},
+        weilStalkTraceAlternatingSum ℓ (n + 1) x.val.val x.val.property.2 K
 
 variable {h : X ⟶ Z} {g : Z ⟶ Y} (hh : eX.hom ≫ h = h ≫ eZ.hom) (hg : eZ.hom ≫ g = g ≫ eY.hom)
 
@@ -125,20 +125,21 @@ noncomputable def weilLowerShriekCompIso (K : WeilBoundedConstructible ℓ eX.ho
 /-- A point `x̄` of `X` of degree `n + 1` maps to a point `x̄ ≫ h` of `Z` of degree `n + 1`. -/
 noncomputable def frobeniusFixedPointsMap (n : ℕ) (x : frobeniusFixedPoints eX (n + 1)) :
     frobeniusFixedPoints eZ (n + 1) :=
-  ⟨x.1 ≫ h.left, by rw [Category.assoc, Over.w h, x.2.1], by
+  ⟨x.val ≫ h.left, by rw [Category.assoc, Over.w h, x.property.1], by
     rw [Category.assoc, ← Over.comp_left,
       ← Iso.pow_hom_comp_eq_comp_pow_hom eX eZ hh n, Over.comp_left, ← Category.assoc,
-      x.2.2, Category.assoc]⟩
+      x.property.2, Category.assoc]⟩
 
 /-- The points of `X` over a point `ȳ` of `Y` are the points of `X` over the points of `Z` over
 `ȳ`. -/
 noncomputable def frobeniusFixedPointsFiberEquiv (n : ℕ) (y : frobeniusFixedPoints eY (n + 1)) :
-    {x : frobeniusFixedPoints eX (n + 1) // x.1 ≫ (h ≫ g).left = y.1} ≃
-      Σ z : {z : frobeniusFixedPoints eZ (n + 1) // z.1 ≫ g.left = y.1},
-        {x : frobeniusFixedPoints eX (n + 1) // x.1 ≫ h.left = z.1.1} where
-  toFun x := ⟨⟨frobeniusFixedPointsMap eX eZ hh n x.1, by
-    simpa only [frobeniusFixedPointsMap, Over.comp_left, Category.assoc] using x.2⟩, ⟨x.1, rfl⟩⟩
-  invFun p := ⟨p.2.1, by rw [Over.comp_left, ← Category.assoc, p.2.2, p.1.2]⟩
+    {x : frobeniusFixedPoints eX (n + 1) // x.val ≫ (h ≫ g).left = y.val} ≃
+      Σ z : {z : frobeniusFixedPoints eZ (n + 1) // z.val ≫ g.left = y.val},
+        {x : frobeniusFixedPoints eX (n + 1) // x.val ≫ h.left = z.val.val} where
+  toFun x := ⟨⟨frobeniusFixedPointsMap eX eZ hh n x.val, by
+    simpa only [frobeniusFixedPointsMap, Over.comp_left, Category.assoc] using x.property⟩, ⟨x.val,
+        rfl⟩⟩
+  invFun p := ⟨p.2.val, by rw [Over.comp_left, ← Category.assoc, p.2.property, p.1.property]⟩
   left_inv x := rfl
   right_inv := by
     rintro ⟨⟨z, hz⟩, ⟨x, hx⟩⟩
@@ -152,12 +153,13 @@ theorem shriekTraceFunctionAt_comp (heX : ∃ m : ℕ, eX.pow (m + 1) = Iso.refl
     (H₂ : ShriekTraceFunctionAt ℓ eZ eY hg) :
     ShriekTraceFunctionAt ℓ eX eY (comp_comm_of_comp_comm eX eY eZ hh hg) := by
   intro K n y
-  have h1 := weilStalkTraceAlternatingSum_congr ℓ n y.1 y.2.2 (weilLowerShriekCompIso ℓ eX eY eZ hh
+  have h1 := weilStalkTraceAlternatingSum_congr ℓ n y.val y.property.2 (weilLowerShriekCompIso ℓ eX
+      eY eZ hh
       hg K)
   have h2 := H₂ ((weilLowerShriek ℓ eX eZ hh).obj K) n y
   refine h1.trans (h2.trans ?_)
-  refine (finsum_congr fun z : {z : frobeniusFixedPoints eZ (n + 1) // z.1 ≫ g.left = y.1} ↦
-    H₁ K n z.1).trans ?_
+  refine (finsum_congr fun z : {z : frobeniusFixedPoints eZ (n + 1) // z.val ≫ g.left = y.val} ↦
+    H₁ K n z.val).trans ?_
   classical
   have := finite_frobeniusFixedPoints_of_pow_eq_refl eX heX n
   have := finite_frobeniusFixedPoints_of_pow_eq_refl eZ heZ n
@@ -166,7 +168,7 @@ theorem shriekTraceFunctionAt_comp (heX : ∃ m : ℕ, eX.pow (m + 1) = Iso.refl
   simp only [finsum_eq_sum_of_fintype]
   symm
   rw [← Fintype.sum_equiv (frobeniusFixedPointsFiberEquiv eX eY eZ hh n y).symm
-    (fun p ↦ weilStalkTraceAlternatingSum ℓ (n + 1) p.2.1.1 p.2.1.2.2 K) _ fun _ ↦ rfl,
+    (fun p ↦ weilStalkTraceAlternatingSum ℓ (n + 1) p.2.val.val p.2.val.property.2 K) _ fun _ ↦ rfl,
         Fintype.sum_sigma]
 
 end AlgebraicGeometry.ProEtale.CondensedRing

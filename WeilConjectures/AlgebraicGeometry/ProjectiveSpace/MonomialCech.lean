@@ -92,7 +92,7 @@ intersection being restricted to a smaller one by the identity. -/
 @[simps]
 def monomialCechCochainMap {p q : ℕ} (θ : Fin (q + 1) → Fin (p + 1)) :
     MonomialCechCochain n A m q →ₗ[A] MonomialCechCochain n A m p where
-  toFun c σ := ⟨c (σ ∘ θ), Finsupp.supported_mono (monomialCechSupport_mono σ θ) (c _).2⟩
+  toFun c σ := ⟨c (σ ∘ θ), Finsupp.supported_mono (monomialCechSupport_mono σ θ) (c _).property⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -145,7 +145,7 @@ lemma MonomialCechCochain.coeff_smul {p : ℕ} (a : A) (c : MonomialCechCochain 
 
 lemma MonomialCechCochain.coeff_eq_zero_of_notMem {p : ℕ} (c : MonomialCechCochain n A m p)
     (σ : Fin (p + 1) → n) {e : n → ℤ} (he : e ∉ monomialCechSupport n m σ) : c.coeff σ e = 0 :=
-  Finsupp.notMem_support_iff.mp fun h ↦ he ((c σ).2 h)
+  Finsupp.notMem_support_iff.mp fun h ↦ he ((c σ).property h)
 
 /-- The coefficient of `xᵉ` in a component of a cochain vanishes unless `e` is nonnegative
 outside the range of the tuple. -/
@@ -213,7 +213,7 @@ lemma monomialCechHomotopyCoeff_support {p : ℕ} (c : MonomialCechCochain n A m
   split_ifs at he with h
   swap
   · exact absurd rfl he
-  obtain ⟨hs, hr⟩ := (c (Fin.cons h.choose σ)).2 (Finsupp.mem_support_iff.2 he)
+  obtain ⟨hs, hr⟩ := (c (Fin.cons h.choose σ)).property (Finsupp.mem_support_iff.2 he)
   refine ⟨hs, fun i hi ↦ ?_⟩
   by_cases hir : i = h.choose
   · exact hir ▸ h.choose_spec
@@ -342,14 +342,14 @@ lemma monomialCech_cocycle_zero_mem (hm : 0 ≤ m) {c : MonomialCechCochain n A 
     (hc : (monomialCechComplex n A m).d 0 1 c = 0) (i : n) :
     (c (monomialCechVertex i) : (n → ℤ) →₀ A) ∈ Finsupp.supported A A (monomialExponents n m) := by
   intro e he
-  obtain ⟨hs, hr⟩ := (c (monomialCechVertex i)).2 he
+  obtain ⟨hs, hr⟩ := (c (monomialCechVertex i)).property he
   refine ⟨hs, fun l ↦ ?_⟩
   by_cases hl : l = i
   · subst hl
     by_cases h : ∃ j, j ≠ l
     · obtain ⟨j, hj⟩ := h
       rw [monomialCech_cocycle_zero hc l j] at he
-      exact ((c (monomialCechVertex j)).2 he).2 l fun ⟨_, h'⟩ ↦ hj h'
+      exact ((c (monomialCechVertex j)).property he).2 l fun ⟨_, h'⟩ ↦ hj h'
     · push Not at h
       rw [← hs, Fintype.sum_eq_single l fun j hj ↦ absurd (h j) hj] at hm
       exact hm
@@ -361,12 +361,12 @@ lemma monomialCech_cocycle_zero_mem_of_ne {c : MonomialCechCochain n A m 0}
     (hc : (monomialCechComplex n A m).d 0 1 c = 0) {i j : n} (hij : i ≠ j) :
     (c (monomialCechVertex i) : (n → ℤ) →₀ A) ∈ Finsupp.supported A A (monomialExponents n m) := by
   intro e he
-  obtain ⟨hs, hr⟩ := (c (monomialCechVertex i)).2 he
+  obtain ⟨hs, hr⟩ := (c (monomialCechVertex i)).property he
   refine ⟨hs, fun l ↦ ?_⟩
   by_cases hl : l = i
   · subst hl
     rw [monomialCech_cocycle_zero hc l j] at he
-    exact ((c (monomialCechVertex j)).2 he).2 l fun ⟨_, h'⟩ ↦ hij h'.symm
+    exact ((c (monomialCechVertex j)).property he).2 l fun ⟨_, h'⟩ ↦ hij h'.symm
   · exact hr l fun ⟨_, h'⟩ ↦ hl h'.symm
 
 variable (n) in
@@ -392,16 +392,16 @@ lemma subsingleton_monomialCechComplex_homology_zero [Nontrivial n] (hm : m < 0)
   refine Subtype.ext (MonomialCechCochain.ext_coeff fun σ e ↦ ?_)
   obtain ⟨j, hj⟩ := exists_ne (σ 0)
   have hσ : σ = monomialCechVertex (σ 0) := funext fun l ↦ by fin_cases l; rfl
-  have h := monomialCech_cocycle_zero_mem_of_ne (A := A) c.2 hj.symm
+  have h := monomialCech_cocycle_zero_mem_of_ne (A := A) c.property hj.symm
   rw [monomialExponents_eq_empty n hm, Finsupp.supported_empty, Submodule.mem_bot] at h
-  change (c.1 σ : (n → ℤ) →₀ A) e = 0
+  change (c.val σ : (n → ℤ) →₀ A) e = 0
   rw [hσ, h]
   rfl
 
 /-- A family of sections all equal to the same polynomial is a `0`-cocycle. -/
 lemma monomialCechComplex_d_const (g : Finsupp.supported A A (monomialExponents n m)) :
     (monomialCechComplex n A m).d 0 1
-      (fun σ ↦ ⟨g, Finsupp.supported_mono (monomialExponents_subset σ) g.2⟩ :
+      (fun σ ↦ ⟨g, Finsupp.supported_mono (monomialExponents_subset σ) g.property⟩ :
         MonomialCechCochain n A m 0) = 0 := by
   refine MonomialCechCochain.ext_coeff (p := 1) fun σ e ↦ ?_
   rw [monomialCechComplex_d_apply, Fin.sum_univ_two]
@@ -414,16 +414,16 @@ variable (n A m) in
 def monomialCechCocycleZeroEquiv (hm : 0 ≤ m) (i₀ : n) :
     LinearMap.ker ((monomialCechComplex n A m).d 0 1).hom ≃ₗ[A]
       Finsupp.supported A A (monomialExponents n m) where
-  toFun c := ⟨c.1 (monomialCechVertex i₀), monomialCech_cocycle_zero_mem hm c.2 i₀⟩
-  invFun g := ⟨fun σ ↦ ⟨g, Finsupp.supported_mono (monomialExponents_subset σ) g.2⟩,
+  toFun c := ⟨c.val (monomialCechVertex i₀), monomialCech_cocycle_zero_mem hm c.property i₀⟩
+  invFun g := ⟨fun σ ↦ ⟨g, Finsupp.supported_mono (monomialExponents_subset σ) g.property⟩,
     monomialCechComplex_d_const g⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
   left_inv c := Subtype.ext (funext fun σ ↦ by
     have hσ : σ = monomialCechVertex (σ 0) := funext fun l ↦ by fin_cases l; rfl
     refine Subtype.ext ?_
-    change (c.1 (monomialCechVertex i₀) : (n → ℤ) →₀ A) = c.1 σ
-    rw [hσ, monomialCech_cocycle_zero c.2 (σ 0) i₀])
+    change (c.val (monomialCechVertex i₀) : (n → ℤ) →₀ A) = c.val σ
+    rw [hσ, monomialCech_cocycle_zero c.property (σ 0) i₀])
   right_inv _ := rfl
 
 variable (n) in
@@ -431,21 +431,21 @@ variable (n) in
 monomials of degree `D`. -/
 def monomialExponentsEquiv (D : ℕ) :
     monomialExponents n (D : ℤ) ≃ {s : n →₀ ℕ | s.degree = D} where
-  toFun e := ⟨Finsupp.equivFunOnFinite.symm fun i ↦ (e.1 i).toNat, by
-    have h := e.2.1
+  toFun e := ⟨Finsupp.equivFunOnFinite.symm fun i ↦ (e.val i).toNat, by
+    have h := e.property.1
     change Finsupp.degree _ = D
     rw [Finsupp.degree_eq_sum]
     apply Nat.cast_injective (R := ℤ)
     rw [Nat.cast_sum]
     refine (Finset.sum_congr rfl fun i _ ↦ ?_).trans h
-    simpa using e.2.2 i⟩
-  invFun s := ⟨fun i ↦ (s.1 i : ℤ), by
+    simpa using e.property.2 i⟩
+  invFun s := ⟨fun i ↦ (s.val i : ℤ), by
     refine ⟨?_, fun i ↦ by positivity⟩
-    have h : Finsupp.degree s.1 = D := s.2
+    have h : Finsupp.degree s.val = D := s.property
     rw [Finsupp.degree_eq_sum] at h
-    change ∑ i, ((s.1 i : ℕ) : ℤ) = (D : ℤ)
+    change ∑ i, ((s.val i : ℕ) : ℤ) = (D : ℤ)
     exact_mod_cast h⟩
-  left_inv e := Subtype.ext (funext fun i ↦ by simpa using e.2.2 i)
+  left_inv e := Subtype.ext (funext fun i ↦ by simpa using e.property.2 i)
   right_inv s := by
     apply Subtype.ext
     ext i
@@ -527,8 +527,8 @@ lemma sum_tupleSign_comp_succAbove {d : ℕ} (hn : Fintype.card n = d + 1)
 def swapDegeneracy {d : ℕ} (a : Fin d) (j : Fin (d + 2)) : Fin (d + 1) :=
   ⟨if (j : ℕ) < a then j else if (j : ℕ) = a then a + 1 else if (j : ℕ) = a + 1 then a
     else if (j : ℕ) = a + 2 then a + 1 else j - 1, by
-    have := j.2
-    have := a.2
+    have := j.isLt
+    have := a.isLt
     split_ifs <;> omega⟩
 
 lemma swapDegeneracy_comp_succAbove {d : ℕ} (a : Fin d) :
@@ -662,7 +662,7 @@ lemma tupleSign_smul_mem_supported {d : ℕ} (hn : Fintype.card n = d + 1) (E : 
   have hσ' := ((Fintype.bijective_iff_injective_and_card σ).2 ⟨hσ, by simp [hn]⟩).2
   obtain ⟨x, -, rfl⟩ := Finset.mem_image.1
     (Finsupp.mapDomain_support (Finsupp.support_smul he))
-  exact ⟨x.2.1, fun i hi ↦ absurd (hσ' i) hi⟩
+  exact ⟨x.property.1, fun i hi ↦ absurd (hσ' i) hi⟩
 
 variable (n A m) in
 /-- The top-degree cocycle with coefficients `a` on the strictly negative exponent vectors,
@@ -714,11 +714,11 @@ vanish has no strictly negative exponent vectors at all. -/
 lemma monomialCech_cocycle_top_coeff_eq_zero {d : ℕ} (hn : Fintype.card n = d + 1)
     (E : Fin (d + 1) ≃ n) {c : LinearMap.ker ((monomialCechComplex n A m).d d (d + 1)).hom}
     (hc : monomialCechCocycleTopCoeff n A m E c = 0) (σ : Fin (d + 1) → n) {e : n → ℤ}
-    (he : ∀ i, e i < 0) : c.1.coeff σ e = 0 := by
+    (he : ∀ i, e i < 0) : c.val.coeff σ e = 0 := by
   by_cases hs : ∑ i, e i = m
-  · exact monomialCech_cocycle_top_eq_zero hn c.2 he E
+  · exact monomialCech_cocycle_top_eq_zero hn c.property he E
       ((DFunLike.congr_fun hc ⟨e, hs, he⟩).trans rfl) σ
-  · exact c.1.coeff_eq_zero_of_sum_ne σ hs
+  · exact c.val.coeff_eq_zero_of_sum_ne σ hs
 
 /-- With a single coordinate and `m < 0`, every exponent vector of sum `m` is strictly
 negative. -/
@@ -753,7 +753,7 @@ def monomialCechComplexHomologyTopLinearEquivZero (hn : Fintype.card n = 0 + 1)
         by_cases hs : ∑ i, e i = m
         · exact monomialCech_cocycle_top_coeff_eq_zero hn E hc σ
             (forall_neg_of_card_eq_one hn hm hs)
-        · exact c.1.coeff_eq_zero_of_sum_ne σ hs,
+        · exact c.val.coeff_eq_zero_of_sum_ne σ hs,
         monomialCechCocycleTopCoeff_surjective hn E⟩
 
 /-- The top-degree boundaries are the top-degree cocycles without strictly negative exponent
@@ -767,13 +767,13 @@ lemma range_moduleCatToCycles_eq_ker_monomialCechCocycleTopCoeff {p : ℕ}
   · rintro ⟨b, rfl⟩
     exact monomialCechTopCoeff_d_eq_zero E b
   · intro hx
-    refine ⟨monomialCechHomotopy p x.1, Subtype.ext ?_⟩
+    refine ⟨monomialCechHomotopy p x.val, Subtype.ext ?_⟩
     refine MonomialCechCochain.ext_coeff fun σ e ↦ ?_
     change MonomialCechCochain.coeff (m := m)
-      ((monomialCechComplex n A m).d p (p + 1) (monomialCechHomotopy p x.1)) σ e = x.1.coeff σ e
+      ((monomialCechComplex n A m).d p (p + 1) (monomialCechHomotopy p x.val)) σ e = x.val.coeff σ e
     by_cases he : ∃ i, 0 ≤ e i
-    · have hx' : (monomialCechComplex n A m).d (p + 1) (p + 2) x.1 = 0 := x.2
-      rw [← monomialCechComplex_d_homotopy_add p x.1 σ he, hx', map_zero]
+    · have hx' : (monomialCechComplex n A m).d (p + 1) (p + 2) x.val = 0 := x.property
+      rw [← monomialCechComplex_d_homotopy_add p x.val σ he, hx', map_zero]
       exact (add_zero _).symm
     · push Not at he
       rw [monomialCech_cocycle_top_coeff_eq_zero hn E hx σ he, monomialCechComplex_d_apply]
@@ -832,29 +832,29 @@ variable (n m) in
 exponent vectors of the monomials of degree `-m - d - 1`. -/
 def negativeExponentsEquiv {d : ℕ} (hn : Fintype.card n = d + 1) (hm : m ≤ -(d : ℤ) - 1) :
     negativeExponents n m ≃ {s : n →₀ ℕ | s.degree = (-m - d - 1).toNat} where
-  toFun e := ⟨Finsupp.equivFunOnFinite.symm fun i ↦ (-e.1 i - 1).toNat, by
-    obtain ⟨hs, he⟩ := e.2
+  toFun e := ⟨Finsupp.equivFunOnFinite.symm fun i ↦ (-e.val i - 1).toNat, by
+    obtain ⟨hs, he⟩ := e.property
     change Finsupp.degree _ = _
     rw [Finsupp.degree_eq_sum]
     apply Nat.cast_injective (R := ℤ)
     rw [Nat.cast_sum, Int.toNat_of_nonneg (by omega)]
-    have h : ∑ i, ((-e.1 i - 1).toNat : ℤ) = ∑ i, (-e.1 i - 1) :=
+    have h : ∑ i, ((-e.val i - 1).toNat : ℤ) = ∑ i, (-e.val i - 1) :=
       Finset.sum_congr rfl fun i _ ↦ Int.toNat_of_nonneg (by have := he i; omega)
     simp only [Finsupp.coe_equivFunOnFinite_symm]
     rw [h, Finset.sum_sub_distrib, Finset.sum_neg_distrib, hs]
     simp [hn]
     ring⟩
-  invFun s := ⟨fun i ↦ -(s.1 i : ℤ) - 1, by
-    refine ⟨?_, fun i ↦ show -(s.1 i : ℤ) - 1 < 0 by omega⟩
-    have h : Finsupp.degree s.1 = (-m - d - 1).toNat := s.2
+  invFun s := ⟨fun i ↦ -(s.val i : ℤ) - 1, by
+    refine ⟨?_, fun i ↦ show -(s.val i : ℤ) - 1 < 0 by omega⟩
+    have h : Finsupp.degree s.val = (-m - d - 1).toNat := s.property
     rw [Finsupp.degree_eq_sum] at h
-    have h' : ∑ i, ((s.1 i : ℕ) : ℤ) = -m - d - 1 := by
+    have h' : ∑ i, ((s.val i : ℕ) : ℤ) = -m - d - 1 := by
       rw [← Nat.cast_sum, h, Int.toNat_of_nonneg (by omega)]
     rw [Finset.sum_sub_distrib, Finset.sum_neg_distrib, h']
     simp [hn]
     ring⟩
   left_inv e := Subtype.ext (funext fun i ↦ by
-    have := e.2.2 i
+    have := e.property.2 i
     simp only [Finsupp.coe_equivFunOnFinite_symm]
     omega)
   right_inv s := by
@@ -925,7 +925,7 @@ def monomialCechMulCochain (F : AddMonoidAlgebra A (n → ℤ))
     obtain ⟨e₁, h₁, e₂, h₂, rfl⟩ :=
       Finset.mem_add.1 (AddMonoidAlgebra.support_coeff_mul_subset _ _ he)
     obtain ⟨hs₁, hp₁⟩ := hF h₁
-    obtain ⟨hs₂, hp₂⟩ := (c σ).2 h₂
+    obtain ⟨hs₂, hp₂⟩ := (c σ).property h₂
     refine ⟨?_, fun i hi ↦ add_nonneg (hp₁ i) (hp₂ i hi)⟩
     simp only [Pi.add_apply, Finset.sum_add_distrib, hs₁, hs₂, h]⟩
   map_add' x y := MonomialCechCochain.ext_coeff fun σ e ↦ by
@@ -1014,7 +1014,7 @@ def monomialCechPairing {p : ℕ} (hn : Fintype.card n = p + 1 + 1)
     (monomialCechComplex n A m).homology (p + 1) →ₗ[A] A :=
   (monomialCechTrace n A hn).toLinearMap ∘ₗ
     (HomologicalComplex.homologyMap (monomialCechMul n A (toLaurent n A f)
-      (coeff_toLaurent_mem f.2) (monomialCechPairing_aux hm)) (p + 1)).hom
+      (coeff_toLaurent_mem f.property) (monomialCechPairing_aux hm)) (p + 1)).hom
 
 omit [Fintype n] in
 lemma toLaurent_smul (r : A) (f : MvPolynomial n A) :
@@ -1044,10 +1044,10 @@ def coeffNegOneMul {D : ℕ} (G : AddMonoidAlgebra A (n → ℤ)) :
 
 omit [Fintype n] in
 lemma homogeneousSubmoduleBasis_apply (D : ℕ) (s : {s : n →₀ ℕ | s.degree = D}) :
-    (homogeneousSubmoduleBasis n A D s : MvPolynomial n A) = MvPolynomial.monomial s.1 1 := by
+    (homogeneousSubmoduleBasis n A D s : MvPolynomial n A) = MvPolynomial.monomial s.val 1 := by
   simp only [homogeneousSubmoduleBasis, MvPolynomial.basisRestrictSupport,
     AddMonoidAlgebra.supportedEquivFinsupp, Module.Basis.map_apply]
-  simpa using MvPolynomial.single_eq_monomial s.1 (1 : A)
+  simpa using MvPolynomial.single_eq_monomial s.val (1 : A)
 
 /-- **The Serre pairing on the monomial Čech complex is perfect**: with `d + 1 ≥ 2` coordinates
 and `m ≤ -d - 1`, the isomorphism `Hᵈ(𝒪(m)) ≅ (A[xᵢ]_{-m-d-1})^∨` of
@@ -1065,10 +1065,10 @@ theorem monomialCechComplexHomologyTopLinearEquivDual_apply {p : ℕ}
     (j := p + 1) (k := p + 2) (by simp) (by simp) x
   have hR : monomialCechPairing n A hn hm f
       ((monomialCechComplex n A m).homologyClass p (p + 1) (p + 2) (by simp) (by simp) z) =
-      coeffNegOneMul n A (AddMonoidAlgebra.ofCoeff (z.1 E : (n → ℤ) →₀ A)) f := by
+      coeffNegOneMul n A (AddMonoidAlgebra.ofCoeff (z.val E : (n → ℤ) →₀ A)) f := by
     simp only [monomialCechPairing, LinearMap.comp_apply]
     erw [CochainComplex.homologyMap_homologyClass]
-    simp only [monomialCechTrace, LinearEquiv.coe_coe, LinearEquiv.trans_apply,
+    simp only [monomialCechTrace, LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply,
       monomialCechComplexHomologyTopLinearEquivSucc_homologyClass,
       Finsupp.uniqueLinearEquiv_apply]
     rfl
@@ -1076,14 +1076,14 @@ theorem monomialCechComplexHomologyTopLinearEquivDual_apply {p : ℕ}
   suffices h : (monomialCechComplexHomologyTopLinearEquivDual n A m hn hm
       ((monomialCechComplex n A m).homologyClass p (p + 1) (p + 2) (by simp) (by simp) z) :
         MvPolynomial.homogeneousSubmodule n A _ →ₗ[A] A) =
-      coeffNegOneMul n A (AddMonoidAlgebra.ofCoeff (z.1 E : (n → ℤ) →₀ A)) by
+      coeffNegOneMul n A (AddMonoidAlgebra.ofCoeff (z.val E : (n → ℤ) →₀ A)) by
     rw [h]
   refine (homogeneousSubmoduleBasis n A _).ext fun s ↦ ?_
   simp only [monomialCechComplexHomologyTopLinearEquivDual, LinearEquiv.trans_apply]
   change ((homogeneousSubmoduleBasis n A _).constr A _) _ = _
   rw [Module.Basis.constr_basis]
   change _ = (toLaurent n A (homogeneousSubmoduleBasis n A _ s : MvPolynomial n A) *
-    AddMonoidAlgebra.ofCoeff (z.1 E : (n → ℤ) →₀ A)).coeff fun _ ↦ -1
+    AddMonoidAlgebra.ofCoeff (z.val E : (n → ℤ) →₀ A)).coeff fun _ ↦ -1
   rw [homogeneousSubmoduleBasis_apply, toLaurent_monomial, AddMonoidAlgebra.coeff_single_mul_apply,
     one_mul]
   change (monomialCechComplexHomologyTopLinearEquivSucc n A m hn E _ : _ →₀ A) _ = _

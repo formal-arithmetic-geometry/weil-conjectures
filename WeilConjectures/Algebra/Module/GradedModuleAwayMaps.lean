@@ -56,8 +56,8 @@ private theorem zeroFractionsSubmodule
   · rintro r _ ⟨i, x, s, hx, hs, rfl⟩
     obtain ⟨q, rfl⟩ := HomogeneousLocalization.mk_surjective r
     refine ⟨q.deg + i, (q.num : S) • x, ⟨q.den, q.den_mem⟩ * s, ?_,
-      SetLike.mul_mem_graded q.den.2 hs, ?_⟩
-    · simpa [Nat.cast_add] using hsmul q.deg i q.num x q.num.2 hx
+      SetLike.mul_mem_graded q.den.property hs, ?_⟩
+    · simpa [Nat.cast_add] using hsmul q.deg i q.num x q.num.property hx
     · change mk _ _ = HomogeneousLocalization.val (HomogeneousLocalization.mk q) • mk x s
       exact (mk_smul_mk _ _ _ _).symm
 

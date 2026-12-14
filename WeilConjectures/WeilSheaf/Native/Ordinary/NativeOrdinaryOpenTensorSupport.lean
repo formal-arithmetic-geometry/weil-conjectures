@@ -116,7 +116,7 @@ private theorem ordinary_total_tensor_supported
   let : E.Faithful := a.fullyFaithfulLOfIsIsoUnit.faithful
   have : PreservesColimitsOfSize.{0, 0} E := a.leftAdjoint_preservesColimits
   exact ObjectProperty.prop_of_isColimit _ (GradedObject.isColimitCofanMapObj _ _ n)
-    (fun k ↦ ordinary_sheaf_tensor_supported i (M.X k.as.1.1) (N.X k.as.1.2))
+    (fun k ↦ ordinary_sheaf_tensor_supported i (M.X k.as.val.1) (N.X k.as.val.2))
 
 private theorem ordinary_Q_supported
     {l : ℕ} [Fact l.Prime] {V X : Scheme.{u}} (i : V ⟶ X)
@@ -138,7 +138,8 @@ private theorem ordinary_Q_supported
       comm' _ _ _ := (a.counit.naturality _).symm }
   have : IsIso f := HomologicalComplex.Hom.isIso_of_components f
   exact ⟨DerivedCategory.Q.obj ((R.mapHomologicalComplex (.up ℤ)).obj C),
-    ⟨E.mapDerivedCategoryFactors.app _ ≪≫ DerivedCategory.Q.mapIso (asIso f)⟩⟩
+    ⟨E.mapDerivedCategoryFactors.app _ ≪≫
+      (by simpa only [Functor.comp_obj] using DerivedCategory.Q.mapIso (asIso f))⟩⟩
 
 private theorem ordinary_derived_tensor_supported
     {l : ℕ} [Fact l.Prime] {V X : Scheme.{u}} (i : V ⟶ X)
@@ -166,7 +167,8 @@ private theorem ordinary_derived_tensor_supported
     tensorIso ((E.mapDerivedCategory.mapIso
       (DerivedCategory.Q.objObjPreimageIso M).symm ≪≫
         E.mapDerivedCategoryFactors.app M₀ ≪≫
-        ((DerivedCategory.quotientCompQhIso _).app M₁).symm).symm) eN
+        (by simpa only [Functor.comp_obj, M₁] using
+          ((DerivedCategory.quotientCompQhIso _).app M₁).symm)).symm) eN
 
 variable (k₀ : Type u) [Field k₀] [Finite k₀] (l : ℕ) [Fact l.Prime]
   [Fact (ringChar k₀ ≠ l)]

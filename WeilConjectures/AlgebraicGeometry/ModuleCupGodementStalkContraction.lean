@@ -10,6 +10,7 @@ public import WeilConjectures.AlgebraicGeometry.ModuleCupGodementModel
 public import WeilConjectures.Algebra.Homology.ModuleStalkFunctor
 public import Mathlib.Algebra.Homology.Homotopy
 import Mathlib.Topology.Sheaves.Abelian
+import Mathlib.Algebra.Category.Grp.Abelian
 
 /-! # Exactness of Godement models -/
 

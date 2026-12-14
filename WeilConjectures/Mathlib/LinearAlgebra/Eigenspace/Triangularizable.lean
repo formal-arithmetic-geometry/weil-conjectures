@@ -113,7 +113,7 @@ theorem exists_complete_invariant_flag [IsAlgClosed K] [FiniteDimensional K V] (
           omega
   obtain ⟨F, h₁, h₂, h₃⟩ := key _ le_rfl
   exact ⟨fun i ↦ F i, fun _ _ hij ↦ monotone_nat_of_le_succ h₁ hij, fun i ↦ h₂ i,
-    fun i ↦ h₃ i (Nat.lt_succ_iff.mp i.2)⟩
+    fun i ↦ h₃ i (Nat.lt_succ_iff.mp i.isLt)⟩
 
 /-- An endomorphism `f` of a finite dimensional vector space over an algebraically closed field
 has an upper triangular matrix in a suitable basis. -/
@@ -123,7 +123,7 @@ theorem exists_basis_isUpperTriangular_toMatrix [IsAlgClosed K] [FiniteDimension
   set n := finrank K V
   obtain ⟨F, hmono, hinv, hdim⟩ := exists_complete_invariant_flag f
   have hlt : ∀ i : Fin n, ∃ v ∈ F i.succ, v ∉ F i.castSucc := fun i ↦
-    IsConcreteLE.exists_of_lt <| lt_of_le_of_ne (hmono (Fin.castSucc_le_succ i)) fun h ↦ by
+    exists_mem_notMem_of_lt <| lt_of_le_of_ne (hmono (Fin.castSucc_le_succ i)) fun h ↦ by
       have := congrArg (fun p : Submodule K V ↦ finrank K p) h
       simp only [hdim, Fin.val_castSucc, Fin.val_succ] at this
       omega
@@ -160,7 +160,7 @@ theorem exists_basis_isUpperTriangular_toMatrix [IsAlgClosed K] [FiniteDimension
       omega
   have htop : Submodule.span K (Set.range v) = ⊤ := by
     have h := key n le_rfl
-    have : {i : Fin n | (i : ℕ) < n} = Set.univ := Set.eq_univ_of_forall fun i ↦ i.2
+    have : {i : Fin n | (i : ℕ) < n} = Set.univ := Set.eq_univ_of_forall fun i ↦ i.isLt
     rw [this, Set.image_univ] at h
     rw [h]
     apply Submodule.eq_top_of_finrank_eq

@@ -184,6 +184,8 @@ lemma epi_π_app_zero_of_epi : EpiπAppZeroOfEpi (Sheaf (topology S) (ModuleCat.
     (AffineProEt.topology S) (topology S)
   have : HasLimitsOfSize.{u, u + 1} (ModuleCat.{u + 1} Λ) :=
     ModuleCat.hasLimitsOfSize.{u, u + 1, u + 1, u + 1}
+  have : e.IsEquivalence := AffineProEt.isEquivalence_sheafPushforwardContinuous_toProEt S
+  have : e.PreservesEpimorphisms := e.preservesEpimorphisms_of_isLeftAdjoint
   apply e.epi_of_epi_map
   exact AffineProEt.epi_π_app_zero_of_epi (F := F ⋙ e) (isLimitOfPreserves e hc)
     fun n ↦ e.map_epi _

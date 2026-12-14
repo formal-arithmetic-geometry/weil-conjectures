@@ -162,9 +162,9 @@ lemma commShift_of_tensorLeft_fac (X : HomotopyCategory C₁ (.up ℤ))
         Qh.map (((OplaxMonoidal.mapHomotopyCategoryδNatTrans (.up ℤ) F).app X).app M)) :
     NatTrans.CommShift τ ℤ := by
   have : HasCoproducts.{0} C₁ :=
-    fun J ↦ HasColimitsOfSize.has_colimits_of_shape (Discrete J)
+    ⟨fun J ↦ HasColimitsOfSize.has_colimits_of_shape (Discrete J)⟩
   have : HasCoproducts.{0} C₂ :=
-    fun J ↦ HasColimitsOfSize.has_colimits_of_shape (Discrete J)
+    ⟨fun J ↦ HasColimitsOfSize.has_colimits_of_shape (Discrete J)⟩
   have (X₁ X₂ : GradedObject ℤ C₁) : X₁.HasTensor X₂ :=
     fun _ ↦ HasColimitsOfShape.has_colimit _
   have (X₁ X₂ : GradedObject ℤ C₂) : X₁.HasTensor X₂ :=
@@ -215,9 +215,9 @@ lemma commShift_of_tensorRight_fac (X : HomotopyCategory C₁ (.up ℤ))
         Qh.map (((OplaxMonoidal.mapHomotopyCategoryδNatTrans (.up ℤ) F).app M).app X)) :
     NatTrans.CommShift τ ℤ := by
   have : HasCoproducts.{0} C₁ :=
-    fun J ↦ HasColimitsOfSize.has_colimits_of_shape (Discrete J)
+    ⟨fun J ↦ HasColimitsOfSize.has_colimits_of_shape (Discrete J)⟩
   have : HasCoproducts.{0} C₂ :=
-    fun J ↦ HasColimitsOfSize.has_colimits_of_shape (Discrete J)
+    ⟨fun J ↦ HasColimitsOfSize.has_colimits_of_shape (Discrete J)⟩
   have (X₁ X₂ : GradedObject ℤ C₁) : X₁.HasTensor X₂ :=
     fun _ ↦ HasColimitsOfShape.has_colimit _
   have (X₁ X₂ : GradedObject ℤ C₂) : X₁.HasTensor X₂ :=

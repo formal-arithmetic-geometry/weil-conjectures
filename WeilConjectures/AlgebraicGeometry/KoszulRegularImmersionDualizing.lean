@@ -47,8 +47,8 @@ theorem koszulRegularImmersion_dualizing {Z Y : Scheme.{u}} (i : Z ⟶ Y)
     [IsNoetherian Y] [IsClosedImmersion i]
     [HasDerivedCategory.{wZ} (SheafOfModules.{u} (moduleRings Z.toRingedSpace))]
     [HasDerivedCategory.{wY} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]
-    (hregular : ∀ z : Z, ∃ U : Y.affineOpens, i z ∈ U.1 ∧
-      ∃ (n : ℕ) (f : Fin n → Γ(Y, U.1)),
+    (hregular : ∀ z : Z, ∃ U : Y.affineOpens, i z ∈ U.val ∧
+      ∃ (n : ℕ) (f : Fin n → Γ(Y, U.val)),
         Ideal.span (Set.range f) = i.ker.ideal U ∧
           RingTheory.Sequence.IsKoszulRegular f)
     (r : LocallyConstant Z ℕ)

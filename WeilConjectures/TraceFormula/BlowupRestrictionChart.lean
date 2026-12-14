@@ -57,8 +57,8 @@ variable {R : Type u} [CommRing R] [IsLocalRing R] {f g h x₀ y₀ : R} {K : Ty
 
 /-- A point `y` of `V` lies in the image of `U ⊆ V` iff it lies in `U`. -/
 lemma mem_range_homOfLE {X : Scheme.{u}} {U V : X.Opens} (e : U ≤ V) (y : V) :
-    y ∈ Set.range (X.homOfLE e) ↔ y.1 ∈ U :=
-  ⟨by rintro ⟨x, rfl⟩; simp, fun hy ↦ ⟨⟨y.1, hy⟩, Subtype.ext (by simp)⟩⟩
+    y ∈ Set.range (X.homOfLE e) ↔ y.val ∈ U :=
+  ⟨by rintro ⟨x, rfl⟩; simp, fun hy ↦ ⟨⟨y.val, hy⟩, Subtype.ext (by simp)⟩⟩
 
 /-- The parameter `x = x₀ + c i y₀` of the chart. -/
 abbrev x : R := x₀ + c D.i * y₀
@@ -104,7 +104,7 @@ lemma range_subset_basicOpen_f :
   rw [Ideal.mem_comap, D.algebraMap_f_eq]
   intro hp
   rcases p.val.isPrime.mem_or_mem hp with hx | hu
-  · exact p.2 (p.val.isPrime.mem_of_pow_mem _ hx)
+  · exact p.property (p.val.isPrime.mem_of_pow_mem _ hx)
   · exact p.val.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ hu D.isUnit_f')
 
 /-- The blow-up map `φ : Z - Y ⟶ T - D`. -/
@@ -125,7 +125,7 @@ lemma range_subset_basicOpen_fh :
   change f * h ∉ Ideal.comap (algebraMap R D.Rx) p.val.asIdeal
   rw [Ideal.mem_comap, map_mul, D.algebraMap_f_eq, D.algebraMap_h_eq]
   intro hp
-  have hxh : D.xx * D.hh ∉ p.val.asIdeal := p.2
+  have hxh : D.xx * D.hh ∉ p.val.asIdeal := p.property
   rcases p.val.isPrime.mem_or_mem hp with hp | hp
   · rcases p.val.isPrime.mem_or_mem hp with hx | hu
     · exact hxh (Ideal.mul_mem_right _ _ (p.val.isPrime.mem_of_pow_mem _ hx))
@@ -155,12 +155,12 @@ lemma isPullback_φ :
     change D.φ p ∈ Set.range ((Spec (.of R)).homOfLE _) ↔
       p ∈ Set.range ((Spec (.of D.Rx)).homOfLE D.UXY_le_UY)
     rw [mem_range_homOfLE, mem_range_homOfLE]
-    have hφp : (D.φ p).1 = Spec.map (CommRingCat.ofHom (algebraMap R D.Rx)) p.1 := by
+    have hφp : (D.φ p).val = Spec.map (CommRingCat.ofHom (algebraMap R D.Rx)) p.val := by
       rw [← Scheme.Opens.ι_apply, ← Scheme.Hom.comp_apply, D.φ_ι, Scheme.Hom.comp_apply]
       rfl
     rw [hφp]
     change f * h ∉ Ideal.comap (algebraMap R D.Rx) p.val.asIdeal ↔ D.xx * D.hh ∉ p.val.asIdeal
-    have hx : D.xx ∉ p.val.asIdeal := p.2
+    have hx : D.xx ∉ p.val.asIdeal := p.property
     rw [Ideal.mem_comap, map_mul, D.algebraMap_f_eq, D.algebraMap_h_eq, not_iff_not]
     constructor
     · intro hp

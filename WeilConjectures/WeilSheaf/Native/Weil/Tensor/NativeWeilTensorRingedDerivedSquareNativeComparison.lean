@@ -91,6 +91,8 @@ private theorem descend_one_sided
             (Prod.mkHom (τ.hom.app Y) (τ.hom.app X)) ≫ (s X Y hX).hom
     simp only [Category.assoc, ← T'.map_comp_assoc]
     simp
+    simp only [← prod_id, CategoryTheory.Functor.map_id, Category.id_comp]
+    simp only [Iso.inv_hom_id, Category.comp_id]
   refine ⟨a, hrep, ?_⟩
   intro a' ha'
   apply Iso.ext

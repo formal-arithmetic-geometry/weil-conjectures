@@ -70,7 +70,7 @@ instance : Presheaf.IsLocallySurjective (ProEt.topology X)
     refine ProEt.mem_topology_of_openImmersion _ j (fun x ↦ ⟨⟨s x⟩, ⟨x, rfl⟩, ?_⟩) fun m ↦ ?_
     · exact Scheme.Opens.ι_apply _ _
     · refine ⟨ULift.up m.down, ULift.ext (ContinuousMap.ext fun x ↦ ?_)⟩
-      exact x.2.symm
+      exact x.property.symm
 
 /-- Two constant sections agreeing on `U` agree locally: either they are equal, or `U` is empty
 and is covered by the empty family. -/

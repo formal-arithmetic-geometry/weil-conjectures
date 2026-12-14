@@ -135,7 +135,7 @@ theorem exists_etaleCE_stationary_comparisons_at_bounds
                     (((D X K).H n).antitone_step (Int.le_add_one (le_refl q))))
                   (Subobject.ofLE (((D Y L).H n).step (q + 1)) (((D Y L).H n).step q)
                     (((D Y L).H n).antitone_step (Int.le_add_one (le_refl q))))
-                  (t (q + 1)) (t q) (hc q) := by
+                  (t (q + 1)) (t q) (hc q).symm := by
   classical
   have himg := fun X K q n => step_homology_image (D X K) q n
   choose h hepi hh using himg
@@ -196,7 +196,7 @@ theorem exists_etaleCE_stationary_comparisons_at_bounds
               (((D X K).H n).antitone_step (Int.le_add_one le_rfl)))
             (Subobject.ofLE (((D Y L).H n).step (q + 1)) (((D Y L).H n).step q)
               (((D Y L).H n).antitone_step (Int.le_add_one le_rfl)))
-            (t (q + 1)) (t q) (hc q) by
+            (t (q + 1)) (t q) (hc q).symm by
     exact hnat (n - q) (degree_eq q n) hX hY
   clear hX hY
   intro p hn hX hY

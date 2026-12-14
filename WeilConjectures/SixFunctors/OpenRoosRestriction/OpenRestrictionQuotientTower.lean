@@ -99,9 +99,9 @@ private theorem mappedCokernel (n : ℕ) (M : Mod l E W none) :
   let d {N : Mod l E V none} (g : (F l E e o).obj M ⟶ N)
       (hg : uniformizerPower l E V n ((F l E e o).obj M) ≫ g = 0) :=
     CokernelCofork.IsColimit.desc' hh g (by rw [map_power]; exact hg)
-  exact CokernelCofork.IsColimit.ofπ _ h' (fun g hg ↦ (d g hg).1)
-    (fun g hg ↦ (d g hg).2)
-    (fun g hg m hm ↦ Cofork.IsColimit.hom_ext hh (hm.trans (d g hg).2.symm))
+  exact CokernelCofork.IsColimit.ofπ _ h' (fun g hg ↦ (d g hg).val)
+    (fun g hg ↦ (d g hg).property)
+    (fun g hg m hm ↦ Cofork.IsColimit.hom_ext hh (hm.trans (d g hg).property.symm))
 
 private def component (n : ℕ) (M : Mod l E W none) :
     (F l E e o).obj ((ordinaryQuotientModule l E W n).obj M) ≅

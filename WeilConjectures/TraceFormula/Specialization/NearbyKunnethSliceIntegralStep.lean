@@ -80,7 +80,7 @@ private theorem derivedCompleteIntegers_nearbyCycles_baseChangeSpecial_obj
     (hb : b ≫ 𝔸(ULift.{u} (Fin 1); trait k') ↘ trait k' = qM)
     {A₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
       (condensedRingObj 𝒪 X))} (hA₀ : boundedConstructible (condensedRingObj 𝒪 X) A₀) :
-    derivedCompleteIntegers ℓ E.1 (baseChangeSpecial b (traitSlice (traitSliceCoord k'))).left
+    derivedCompleteIntegers ℓ E.val (baseChangeSpecial b (traitSlice (traitSliceCoord k'))).left
       (L((baseChangeSpecialMap hM b hb (traitSlice (traitSliceCoord k'))
         (traitSlice_over (traitSliceCoord k')))^*⟦𝒪⟧).obj ((M.nearbyCycles 𝒪).obj A₀)) := by
   have := hM.locallyOfFiniteType
@@ -148,7 +148,7 @@ theorem isIso_map_kunnethMap_of_isIso_sliceFst_padicIntegers [TopologicalSpace.N
   have : B₀.IsGE (min a a') :=
     DerivedCategory.TStructure.t.isGE_of_ge B₀ _ _ (min_le_right a a')
   have hAB := boundedConstructible_tensorObj
-    (PadicIntegersRingObj.lisseHypotheses ℓ E.1).toLisseTensorHypotheses
+    (PadicIntegersRingObj.lisseHypotheses ℓ E.val).toLisseTensorHypotheses
     (boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ f₁ A₀ hA₀)
     (boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ f₂ B₀ hB₀)
   let c := hAB.1.1.choose
@@ -200,12 +200,12 @@ theorem isIso_map_kunnethMap_of_isIso_sliceFst_padicIntegers [TopologicalSpace.N
       (traitSlice (traitSliceCoord k')) (traitSlice_over (traitSliceCoord k'))) A₀ B₀
     (min a a') c).2 (isIso_map_kunnethMap_of_isIso_sliceFst_residueField E hM hN hpb hP hgen hb
       ((boundedConstructible _).prop_of_iso ((derivedUpperStarExtendScalarsIso
-        (Profinite.padicIntegersRingObjToResidueField ℓ E.1) M.ε).app A₀)
-        (boundedConstructible_derivedExtendScalars_residueField M.generic ℓ E.1 _
+        (Profinite.padicIntegersRingObjToResidueField ℓ E.val) M.ε).app A₀)
+        (boundedConstructible_derivedExtendScalars_residueField M.generic ℓ E.val _
           (boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ M.ε A₀ hA₀)))
       ((boundedConstructible _).prop_of_iso ((derivedUpperStarExtendScalarsIso
-        (Profinite.padicIntegersRingObjToResidueField ℓ E.1) N.ε).app B₀)
-        (boundedConstructible_derivedExtendScalars_residueField N.generic ℓ E.1 _
+        (Profinite.padicIntegersRingObjToResidueField ℓ E.val) N.ε).app B₀)
+        (boundedConstructible_derivedExtendScalars_residueField N.generic ℓ E.val _
           (boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ N.ε B₀ hB₀)))
       ((isIso_map_kunnethMap_iff_residueField ℓ E (sliceFst hM hP hb)
         (sliceSnd hN hpb hP hgen hb) A₀ B₀ (min a a') c).1 (Functor.map_isIso _ _)))

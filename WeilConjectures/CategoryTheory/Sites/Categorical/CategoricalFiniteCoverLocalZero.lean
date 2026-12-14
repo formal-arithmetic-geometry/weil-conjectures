@@ -88,13 +88,13 @@ private theorem finite_basis_cover
       Sieve.ofArrows (fun a ↦ (U a).left) (fun a ↦ (U a).hom) ∈ J V)
     (V : C) (hV : B V) (S : J.Cover V) :
     ∃ (n : ℕ) (U : Fin n → Over V), (∀ i, B (U i).left) ∧
-      (∀ i, S.1 (U i).hom) ∧
+      (∀ i, S.val (U i).hom) ∧
       Sieve.ofArrows (fun i ↦ (U i).left) (fun i ↦ (U i).hom) ∈ J V := by
-  obtain ⟨n, U, hUB, hUS, hU⟩ := hcov V hV S.1 S.2
+  obtain ⟨n, U, hUB, hUS, hU⟩ := hcov V hV S.val S.property
   let W (i : Fin n) := cechNerveObj U (fun _ : Fin 1 ↦ i)
   refine ⟨n, W, fun i ↦ hUB 0 _, ?_, ?_⟩
   · intro i
-    have hr := S.1.downward_closed (hUS i) (Pi.π (fun _ : Fin 1 ↦ U i) 0).left
+    have hr := S.val.downward_closed (hUS i) (Pi.π (fun _ : Fin 1 ↦ U i) 0).left
     rwa [Over.w] at hr
   · apply J.superset_covering (S := Sieve.ofArrows _ _) _ hU
     intro Z f hf
@@ -137,7 +137,7 @@ omit [HasSheafify J A] [∀ V : C, HasFiniteProducts (Over V)] in
 private theorem plus_isZero_on_basis
     (B : C → Prop)
     (hcov : ∀ V, B V → ∀ S : J.Cover V, ∃ (n : ℕ) (U : Fin n → Over V),
-      (∀ i, B (U i).left) ∧ (∀ i, S.1 (U i).hom) ∧
+      (∀ i, B (U i).left) ∧ (∀ i, S.val (U i).hom) ∧
       Sieve.ofArrows (fun i ↦ (U i).left) (fun i ↦ (U i).hom) ∈ J V)
     (P : Cᵒᵖ ⥤ A) (hP : ∀ V, B V → IsZero (P.obj (op V)))
     (V : C) (hV : B V) : IsZero ((J.plusObj P).obj (op V)) := by
@@ -150,7 +150,7 @@ private theorem plus_isZero_on_basis
   have hRS : R ≤ S.unop := by
     intro Z f hf
     obtain ⟨i, g, rfl⟩ := Sieve.ofArrows.exists hf
-    exact S.unop.1.downward_closed (hUS i) g
+    exact S.unop.val.downward_closed (hUS i) g
   have hR := isZero_matching_of_generators J P U hU (fun i ↦ hP _ (hUB i))
   have he : colimit.ι (J.diagram P V) S = 0 := by
     rw [← colimit.w (J.diagram P V) (homOfLE hRS).op]
@@ -179,7 +179,7 @@ omit [HasSheafify J A] [∀ V : C, HasFiniteProducts (Over V)] in
 private theorem plus_isZero_of_toPlus_zero
     (P : Cᵒᵖ ⥤ A) (hη : J.toPlus P = 0) (V : C)
     (hfin : ∀ S : J.Cover V, ∃ (n : ℕ) (U : Fin n → Over V),
-      (∀ i, S.1 (U i).hom) ∧
+      (∀ i, S.val (U i).hom) ∧
       Sieve.ofArrows (fun i ↦ (U i).left) (fun i ↦ (U i).hom) ∈ J V) :
     IsZero ((J.plusObj P).obj (op V)) := by
   classical
@@ -260,13 +260,13 @@ private theorem plus_isZero_of_toPlus_zero
       x ≫ α.app t = 0 → x ≫ colimit.ι (J.diagram P V) S = 0 := by
     intro t E x hx
     let R : J.Cover V := ⟨Sieve.generate (Presieve.bindOfArrows
-      (fun i ↦ (U i).left) (fun i ↦ (U i).hom) (fun i ↦ (t i).unop.1.arrows)),
+      (fun i ↦ (U i).left) (fun i ↦ (U i).hom) (fun i ↦ (t i).unop.val.arrows)),
       J.bindOfArrows hU (fun i ↦ by simp)⟩
     have hRS : R ≤ S.unop := by
       apply (Sieve.generate_le_iff _ _).2
       intro Z f hf
       cases hf with
-      | mk i g hg => exact S.unop.1.downward_closed (hUS i) g
+      | mk i g hg => exact S.unop.val.downward_closed (hUS i) g
     have hm : x ≫ (J.diagram P V).map (homOfLE hRS).op = 0 := by
       apply Multiequalizer.hom_ext
       intro a
@@ -300,7 +300,7 @@ omit [HasSheafify J A] [∀ V : C, HasFiniteProducts (Over V)] in
 private theorem mono_toPlus_plus_of_finite_basis
     (P : Cᵒᵖ ⥤ A) (V : C)
     (hfin : ∀ S : J.Cover V, ∃ (n : ℕ) (U : Fin n → Over V),
-      (∀ i, S.1 (U i).hom) ∧
+      (∀ i, S.val (U i).hom) ∧
       Sieve.ofArrows (fun i ↦ (U i).left) (fun i ↦ (U i).hom) ∈ J V) :
     Mono ((J.toPlus (J.plusObj P)).app (op V)) := by
   let K := kernel (J.toPlus P)
@@ -322,7 +322,7 @@ omit [HasSheafify J A] [∀ V : C, HasFiniteProducts (Over V)] in
 private theorem plus_map_mono_on_basis
     (B : C → Prop)
     (hcov : ∀ V, B V → ∀ S : J.Cover V, ∃ (n : ℕ) (U : Fin n → Over V),
-      (∀ i, B (U i).left) ∧ (∀ i, S.1 (U i).hom) ∧
+      (∀ i, B (U i).left) ∧ (∀ i, S.val (U i).hom) ∧
       Sieve.ofArrows (fun i ↦ (U i).left) (fun i ↦ (U i).hom) ∈ J V)
     {P Q : Cᵒᵖ ⥤ A} (f : P ⟶ Q)
     (hf : ∀ V, B V → Mono (f.app (op V))) (V : C) (hV : B V) :
@@ -428,7 +428,7 @@ omit [HasSheafify J A] [∀ V : C, HasFiniteProducts (Over V)] in
 private theorem mono_plusUnderIteration
     (B : C → Prop)
     (hcov : ∀ V, B V → ∀ S : J.Cover V, ∃ (n : ℕ) (U : Fin n → Over V),
-      (∀ i, B (U i).left) ∧ (∀ i, S.1 (U i).hom) ∧
+      (∀ i, B (U i).left) ∧ (∀ i, S.val (U i).hom) ∧
       Sieve.ofArrows (fun i ↦ (U i).left) (fun i ↦ (U i).hom) ∈ J V)
     (Q : Cᵒᵖ ⥤ A) (hQ : ∀ V, B V → Mono ((J.toPlus Q).app (op V)))
     (κ : Cardinal.{u + 1}) [Fact κ.IsRegular] [OrderBot κ.ord.ToType] :
@@ -473,7 +473,7 @@ theorem hom_eq_zero_of_sheafification_zero
       x ≫ (J.toPlus P).app (op V) = 0 → x ≫ b = 0 := by
     apply kills_kernel_toPlus J P V b
     intro S E x hx
-    obtain ⟨n, U, hUB, hUS, hU⟩ := hcov V hV S.1 S.2
+    obtain ⟨n, U, hUB, hUS, hU⟩ := hcov V hV S.val S.property
     apply h U hUB hU x
     apply Pi.hom_ext
     intro y
@@ -481,8 +481,8 @@ theorem hom_eq_zero_of_sheafification_zero
     simp only [Functor.comp_map, Functor.op_map, Over.forget_map, Quiver.Hom.unop_op,
       Over.mkIdTerminal_from_left]
     change x ≫ P.map (cechNerveObj U y).hom.op = 0
-    have hr : S.1 (cechNerveObj U y).hom := by
-      have hr := S.1.downward_closed (hUS (y 0))
+    have hr : S.val (cechNerveObj U y).hom := by
+      have hr := S.val.downward_closed (hUS (y 0))
         (Pi.π (fun l : Fin 1 ↦ U (y l)) 0).left
       rw [Over.w] at hr
       exact hr

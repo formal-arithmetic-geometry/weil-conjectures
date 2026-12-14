@@ -63,7 +63,7 @@ def affineLine.IsNegCoordOver (a : AlgebraicClosure k₀) (x : (affineLine k₀)
     Prop :=
   ∃ t : Spec (.of (AlgebraicClosure k₀)) ⟶ affineLine k₀,
     t ≫ (affineLine k₀ ↘ Spec (CommRingCat.of k₀)) = (Scheme.specAlgebraicClosure k₀).hom ∧
-      t.base (IsLocalRing.closedPoint (AlgebraicClosure k₀)) = x.1 ∧
+      t.base (IsLocalRing.closedPoint (AlgebraicClosure k₀)) = x.val ∧
         a = -affineLine.coordOfPoint t
 
 omit [Finite k₀] in
@@ -154,7 +154,7 @@ immersion missing a closed point `x` in the support of a Weil sheaf `G`, and let
 theorem mor₂_ne_zero_of_mem_support {V : Scheme.{u}} [V.Over (Spec (CommRingCat.of k₀))]
     (j : V ⟶ affineLine k₀) [IsOpenImmersion j] [QuasiCompact j]
     [j.IsOver (Spec (CommRingCat.of k₀))] (G : WeilSheaf k₀ l (affineLine k₀))
-    (x : (affineLine k₀).finitePoints) (hxG : x ∈ G.support) (hxj : x.1 ∉ Set.range j.base)
+    (x : (affineLine k₀).finitePoints) (hxG : x ∈ G.support) (hxj : x.val ∉ Set.range j.base)
     {C : WeilComplex k₀ l (affineLine k₀)}
     (α : (derivedLowerShriek k₀ l j).obj ((upperStar j).obj (WeilSheaf.toComplex.obj G)) ⟶
       (derivedLowerShriek k₀ l (𝟙 _)).obj (WeilSheaf.toComplex.obj G))
@@ -284,9 +284,9 @@ theorem exists_isNegCoordOver_ne_zero_of_mem_support (ψ : AddChar k₀ (PadicAl
         (Scheme.Hom.geometricFiberMap jU (comp_over jU _))^*ᵃ[l].obj
           ((affineLine.geometricSMul k₀ a)^*ᵃ[l].obj (artinSchreier ψ 1).obj.carrier), p ≠ 0 := by
   -- the open complement `V` of `x`, and its reduced closed complement `Z = {x}`
-  have hxc : IsClosed ({x.1} : Set (affineLine k₀)) :=
-    (affineLine k₀).isClosed_singleton_of_mem_finitePoints x.2
-  let V : (affineLine k₀).Opens := ⟨{x.1}ᶜ, hxc.isOpen_compl⟩
+  have hxc : IsClosed ({x.val} : Set (affineLine k₀)) :=
+    (affineLine k₀).isClosed_singleton_of_mem_finitePoints x.property
+  let V : (affineLine k₀).Opens := ⟨{x.val}ᶜ, hxc.isOpen_compl⟩
   have hVd : Dense (V : Set (affineLine k₀)) := by
     obtain ⟨V', hV', hxV'⟩ :=
       affineLine.exists_opens_dense_compl_finite {x} (Set.finite_singleton x)
@@ -300,7 +300,7 @@ theorem exists_isNegCoordOver_ne_zero_of_mem_support (ψ : AddChar k₀ (PadicAl
     V.ι.isOpenEmbedding.isInducing.noetherianSpace
   have : QuasiCompact V.ι := ⟨fun U _ _ ↦ TopologicalSpace.NoetherianSpace.isCompact _⟩
   obtain ⟨Z, _, i, _, _, _, _, hi⟩ := exists_isReduced_isClosedImmersion_range_eq_compl V.ι
-  have hxj : x.1 ∉ Set.range V.ι.base := by
+  have hxj : x.val ∉ Set.range V.ι.base := by
     rw [Scheme.Opens.range_ι]
     exact fun h ↦ h (Set.mem_singleton _)
   -- the open–closed triangle of `G` has a nonzero second morphism `G ⟶ i_*i^*G`
@@ -443,7 +443,7 @@ theorem support_homologySheaf_fourierTransform_finite (ψ : AddChar k₀ (PadicA
     ((ProEtale.geometricStalkFunctor l s).obj D.sheaf.obj.carrier))
   -- `r + 1` distinct points of the support give `r + 1` distinct characters
   let xs : ℕ ↪ G.support := Set.Infinite.natEmbedding _ hinf
-  choose a ha p hp using fun i : Fin (r + 1) ↦ key (xs i) (xs i).2
+  choose a ha p hp using fun i : Fin (r + 1) ↦ key (xs i) (xs i).property
   have hle := ProEtale.IsAdicLisseSheaf.le_finrank_of_ne_zero s (r + 1)
     (fun i ↦ D.linearCharacter ψ (a i)) (fun i ↦ D.isIrreducibleAdicLocalSystem_linearCharacter ψ _)
     (fun i j ⟨e⟩ ↦ by

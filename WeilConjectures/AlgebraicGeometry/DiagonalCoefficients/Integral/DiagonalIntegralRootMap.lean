@@ -44,12 +44,12 @@ private def integralRootsCone (l : ℕ) [Fact l.Prime]
     Cone (spIntegralTwistSystem X l E ⋙ Mod.forget
       (C := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
       (D := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj.{u} l E.1) X)) :=
+      (condensedRingObj (Profinite.padicIntegersRingObj.{u} l E.val) X)) :=
   let T := spIntegralTwistSystem X l E
   let U := Mod.forget
     (C := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
     (D := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-    (condensedRingObj (Profinite.padicIntegersRingObj.{u} l E.1) X)
+    (condensedRingObj (Profinite.padicIntegersRingObj.{u} l E.val) X)
   { pt := Scheme.purTwistZlOne X l
     π := NatTrans.ofOpSequence
       (fun n ↦ limit.π (Scheme.proEtaleRootsOfUnityTower X l (Fact.out : l.Prime))
@@ -81,7 +81,7 @@ followed by the free-module units. No local choice of a root generator is made. 
   (isLimitOfPreserves (Mod.forget
     (C := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
     (D := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-    (condensedRingObj (Profinite.padicIntegersRingObj.{u} l E.1) X))
+    (condensedRingObj (Profinite.padicIntegersRingObj.{u} l E.val) X))
       (limit.isLimit (spIntegralTwistSystem X l E))).lift (integralRootsCone l X E)
 
 /-- The root-to-integral-line map is fixed by every finite projection. -/
@@ -94,7 +94,7 @@ theorem diagonalIntegralRootsHom_π (l : ℕ) [Fact l.Prime]
   (isLimitOfPreserves (Mod.forget
     (C := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
     (D := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-    (condensedRingObj (Profinite.padicIntegersRingObj.{u} l E.1) X))
+    (condensedRingObj (Profinite.padicIntegersRingObj.{u} l E.val) X))
       (limit.isLimit (spIntegralTwistSystem X l E))).fac (integralRootsCone l X E) (op n)
 
 /-- The projection-normalized integral root map. By `diagonalIntegralRoots_unique` it is
@@ -112,7 +112,7 @@ theorem diagonalIntegralRoots_unique (l : ℕ) [Fact l.Prime]
     apply (isLimitOfPreserves
       (Mod.forget (C := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
         (D := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj.{u} l E.1) X))
+        (condensedRingObj (Profinite.padicIntegersRingObj.{u} l E.val) X))
       (limit.isLimit (spIntegralTwistSystem X l E))).hom_ext
     intro n
     change r.hom ≫ (limit.π (spIntegralTwistSystem X l E) n).hom =

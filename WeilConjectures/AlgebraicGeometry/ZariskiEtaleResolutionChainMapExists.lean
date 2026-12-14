@@ -68,16 +68,16 @@ theorem zariski_etale_resolution_comparison_chain_map_exists
     change G.map (I.ι.f 0) ≫ G.map (I.cocomplex.d 0 1) = 0
     rw [← G.map_comp, I.ι_f_zero_comp_complex_d, G.map_zero]
   let b₁ := R.exact₀.descToInjective (b₀ ≫ K.d 0 1) hz
-  have hb₁ : b₀ ≫ K.d 0 1 = R.cocomplex.d 0 1 ≫ b₁ :=
-    (R.exact₀.comp_descToInjective _ _).symm
+  have hb₁ : R.cocomplex.d 0 1 ≫ b₁ = b₀ ≫ K.d 0 1 :=
+    R.exact₀.comp_descToInjective _ _
   let b : R.cocomplex ⟶ K := CochainComplex.mkHom _ _ b₀ b₁ hb₁
     (fun n data ↦ by
       rcases data with ⟨g, g', w⟩
       have hz' : R.cocomplex.d n (n + 1) ≫ (g' ≫ K.d (n + 1) (n + 2)) = 0 := by
-        rw [← Category.assoc, ← w, Category.assoc,
+        rw [← Category.assoc, w, Category.assoc,
           HomologicalComplex.d_comp_d, comp_zero]
       exact ⟨(R.exact_succ n).descToInjective _ hz',
-        ((R.exact_succ n).comp_descToInjective _ hz').symm⟩)
+        (R.exact_succ n).comp_descToInjective _ hz'⟩)
   exact ⟨b, hb₀⟩
 
 

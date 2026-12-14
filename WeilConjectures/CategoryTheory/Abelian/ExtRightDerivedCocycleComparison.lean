@@ -94,13 +94,13 @@ private theorem exists_ext_resolution_cocycle_iso
     have hi₂ := ConcreteCategory.congr_hom (HomologicalComplex.cyclesMap_i k.hom (p : ℤ)) z
     simp only [ConcreteCategory.comp_apply] at hi₁ hi₂
     erw [hi₁, hi₂]
-    have hz' : L.iCycles (p : ℤ) z = a.1 :=
+    have hz' : L.iCycles (p : ℤ) z = a.val :=
       ConcreteCategory.congr_hom d.cyclesIso_inv_comp_iCycles a
     rw [hz']
     change (K.extendXIso ComplexShape.embeddingUpNat rfl).hom
       ((I.cocomplex.mapExtendIso ComplexShape.embeddingUpNat H).hom.f (p : ℤ)
         (e.hom.app (I.cochainComplex.X (p : ℤ))
-          (Cochain.fromSingleEquiv (zero_add (p : ℤ)) a.1))) = _
+          (Cochain.fromSingleEquiv (zero_add (p : ℤ)) a.val))) = _
     dsimp only [a]
     erw [Cocycle.fromSingleMk_coe, Cochain.fromSingleEquiv_fromSingleMk]
     have hk : (I.cocomplex.mapExtendIso ComplexShape.embeddingUpNat H).hom.f (p : ℤ) ≫

@@ -152,9 +152,9 @@ inductive ellAdicCoefficientChange :
       ellAdicCoefficientChange (toCommMonHom (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E))
   | integersModPow (E : FiniteIntermediateField ℓ) (n : ℕ) :
       ellAdicCoefficientChange
-        (toCommMonHom (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.1 n))
+        (toCommMonHom (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.val n))
   | residueField (E : FiniteIntermediateField ℓ) :
-      ellAdicCoefficientChange (toCommMonHom (Profinite.padicIntegersRingObjToResidueField ℓ E.1))
+      ellAdicCoefficientChange (toCommMonHom (Profinite.padicIntegersRingObjToResidueField ℓ E.val))
 
 /-- The finite (nonempty) composites of elementary `ℓ`-adic coefficient changes. -/
 inductive ellAdicCoefficientChangeComposite :
@@ -193,9 +193,9 @@ theorem boundedConstructible_extendScalars (ha : ellAdicCoefficientChange ℓ a)
     exact boundedConstructible_leftDerivedExtendScalars_obj
       (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) K hK
   | integersModPow E n =>
-    exact boundedConstructible_derivedExtendScalars_integersModPowReduction X ℓ E.1 n K hK
+    exact boundedConstructible_derivedExtendScalars_integersModPowReduction X ℓ E.val n K hK
   | residueField E =>
-    exact boundedConstructible_derivedExtendScalars_residueField X ℓ E.1 K hK
+    exact boundedConstructible_derivedExtendScalars_residueField X ℓ E.val K hK
 
 /-- **(Push) for an elementary `ℓ`-adic coefficient change**: for a quasi-compact
 quasi-separated `f : X ⟶ Y`, the comparison `(Rf_* K)_{Λ'} ⟶ Rf_*(K_{Λ'})` is an isomorphism for
@@ -227,12 +227,12 @@ theorem isIso_derivedUpperStarExtendScalarsPushHom_app (ha : ellAdicCoefficientC
       fun K' _ ↦ isIso_derivedPushHom_app_padicSubfieldRingObjToPadicAlgCl_of_isGE ℓ E f K' n
   | integersModPow E m =>
     exact isIso_derivedUpperStarExtendScalarsPushHom_app_of_heq
-      (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.1 m) f _ rfl rfl HEq.rfl K n
-      fun K' _ ↦ isIso_derivedUpperStarExtendScalarsPushHom_integersModPow_app ℓ E.1 m f K' n
+      (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.val m) f _ rfl rfl HEq.rfl K n
+      fun K' _ ↦ isIso_derivedUpperStarExtendScalarsPushHom_integersModPow_app ℓ E.val m f K' n
   | residueField E =>
     exact isIso_derivedUpperStarExtendScalarsPushHom_app_of_heq
-      (Profinite.padicIntegersRingObjToResidueField ℓ E.1) f _ rfl rfl HEq.rfl K n
-      fun K' _ ↦ isIso_derivedUpperStarExtendScalarsPushHom_residueField_app ℓ E.1 f K' n
+      (Profinite.padicIntegersRingObjToResidueField ℓ E.val) f _ rfl rfl HEq.rfl K n
+      fun K' _ ↦ isIso_derivedUpperStarExtendScalarsPushHom_residueField_app ℓ E.val f K' n
 
 end ellAdicCoefficientChange
 

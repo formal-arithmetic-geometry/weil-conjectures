@@ -200,7 +200,7 @@ lemma restrictNormal_eq_one_of_mem_fixingSubgroup [Normal L L'] {σ : Ω ≃ₐ[
     (hσ : σ ∈ L'.fixingSubgroup) : σ.restrictNormal L' = 1 := by
   ext x
   exact (AlgEquiv.restrictNormal_commutes σ L' x).trans
-    ((IntermediateField.mem_fixingSubgroup_iff L' σ).1 hσ x x.2)
+    ((IntermediateField.mem_fixingSubgroup_iff L' σ).1 hσ x x.property)
 
 private lemma galoisLayerAction_restrict_eq_id_of_mem_fixingSubgroup [Normal L L']
     (σ : Ω ≃ₐ[L] Ω) (hσ : σ ∈ L'.fixingSubgroup)

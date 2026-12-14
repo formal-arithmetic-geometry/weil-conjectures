@@ -19,11 +19,11 @@ theorem smooth_of_localization_span_universes
     (h : ∀ g : s, Smooth R (Localization.Away (g : A))) :
     Smooth R A := by
   have : FinitePresentation R A :=
-    FinitePresentation.of_span_eq_top_target s hs fun g hg ↦ (h ⟨g, hg⟩).2
+    FinitePresentation.of_span_eq_top_target s hs fun g hg ↦ (h ⟨g, hg⟩).finitePresentation
   refine ⟨?_, inferInstance⟩
   rw [← smoothLocus_eq_univ_iff, ← Set.univ_subset_iff, ← TopologicalSpace.Opens.coe_top,
     ← PrimeSpectrum.iSup_basicOpen_eq_top_iff'.mpr hs]
   simp only [TopologicalSpace.Opens.coe_iSup, Set.iUnion_subset_iff,
     basicOpen_subset_smoothLocus_iff]
-  exact fun g hg ↦ (h ⟨g, hg⟩).1
+  exact fun g hg ↦ (h ⟨g, hg⟩).formallySmooth
 end Algebra

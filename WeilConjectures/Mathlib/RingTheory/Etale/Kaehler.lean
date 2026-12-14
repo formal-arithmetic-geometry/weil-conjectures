@@ -76,7 +76,7 @@ theorem etale_aeval_of_basis_kaehlerDifferential [Algebra.FormallySmooth R T]
   let b' := (mvPolynomialBasis R ι).baseChange T
   have hmap : mapBaseChange R (MvPolynomial ι R) T = (b'.equiv b (Equiv.refl ι)).toLinearMap := by
     refine b'.ext fun i ↦ ?_
-    rw [LinearEquiv.coe_coe, Module.Basis.equiv_apply, Equiv.refl_apply, hb]
+    rw [LinearEquiv.coe_toLinearMap, Module.Basis.equiv_apply, Equiv.refl_apply, hb]
     simp only [b', Module.Basis.baseChange_apply, hX, mapBaseChange_tmul, map_D, one_smul]
     change D R T (aeval u (X i)) = _
     rw [aeval_X]

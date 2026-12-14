@@ -83,7 +83,7 @@ lemma isCardinalPresentable_of_hasCardinalLT {M : ModuleCat.{u} R}
   let q : (free R).obj ↑(kernel p : ModuleCat.{u} R) ⟶ kernel p := freeDesc (𝟙 _)
   have : Epi q := (epi_iff_surjective q).2 fun x ↦ ⟨freeMk x, freeDesc_apply _ x⟩
   have hK : HasCardinalLT (kernel p : ModuleCat.{u} R) κ :=
-    (hasCardinalLT_finset hκ (hasCardinalLT_prod' hκ hM hR)).of_injective _
+    (hasCardinalLT_finset hκ (hasCardinalLT_prod hκ hM hR)).of_injective _
       ((Finsupp.graph_injective _ _).comp
         ((mono_iff_injective (kernel.ι p)).1 inferInstance))
   exact isCardinalPresentable_of_isColimit_cokernelCofork hM hK

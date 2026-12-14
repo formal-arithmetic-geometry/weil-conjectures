@@ -83,6 +83,8 @@ theorem exists_monogenic_principal_localization_model
     (Algebra.linearMap B A) (fun b ↦ ⟨b.down, rfl⟩)
   have hA : IsNagataRing A := (finite_over_nagata_is_nagata B A hB).1
   let L := FractionRing A
+  let : SMul A K := Algebra.toSMul
+  let : SMul A L := Algebra.toSMul
   let φ : K ≃ₐ[A] L := IsLocalization.algEquiv A⁰ K L
   let : IsScalarTower R A K := IsScalarTower.of_algebraMap_eq' (by
     ext r

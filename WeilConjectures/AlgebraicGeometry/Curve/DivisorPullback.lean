@@ -144,7 +144,7 @@ morphism `π`, where `e_x` is the ramification index
 It has finite support since the fibres of `π` are finite. -/
 noncomputable def Divisor.pullback : Y.Divisor →+ X.Divisor where
   toFun D := Finsupp.ofSupportFinite
-    (fun P ↦ D ⟨π P.1, π.isClosed_singleton_apply P.2⟩ * π.ramificationIndex P.1) <| by
+    (fun P ↦ D ⟨π P.val, π.isClosed_singleton_apply P.property⟩ * π.ramificationIndex P.val) <| by
       refine ((π.finite_preimage (D.support.finite_toSet.image Subtype.val)).preimage
         Subtype.val_injective.injOn).subset fun P hP ↦ ?_
       exact ⟨_, Finsupp.mem_support_iff.mpr (left_ne_zero_of_mul hP), rfl⟩
@@ -157,7 +157,7 @@ noncomputable def Divisor.pullback : Y.Divisor →+ X.Divisor where
 
 lemma Divisor.pullback_apply (D : Y.Divisor) (P : closedPoints X) :
     Divisor.pullback π D P =
-      D ⟨π P.1, π.isClosed_singleton_apply P.2⟩ * π.ramificationIndex P.1 := by
+      D ⟨π P.val, π.isClosed_singleton_apply P.property⟩ * π.ramificationIndex P.val := by
   simp [Divisor.pullback, Finsupp.ofSupportFinite_coe]
 
 end Pullback
@@ -186,7 +186,7 @@ theorem Divisor.degree_pullback_single
       {Classical.epsilon fun t ↦ maximalIdeal (Y.presheaf.stalk y) = Ideal.span {t}} := by
     refine Classical.epsilon_spec (p := fun t ↦ maximalIdeal (Y.presheaf.stalk y) =
       Ideal.span {t}) ?_
-    obtain ⟨t, ht⟩ := (IsPrincipalIdealRing.principal (maximalIdeal (Y.presheaf.stalk y))).1
+    obtain ⟨t, ht⟩ := (IsPrincipalIdealRing.principal (maximalIdeal (Y.presheaf.stalk y))).principal
     exact ⟨t, ht⟩
   obtain ⟨V, hyV, t, hgerm⟩ := TopCat.Presheaf.exists_germ_eq Y.presheaf
     (Classical.epsilon fun t ↦ maximalIdeal (Y.presheaf.stalk y) = Ideal.span {t})
@@ -196,10 +196,10 @@ theorem Divisor.degree_pullback_single
     X.functionField (X.presheaf.germ (π ⁻¹ᵁ V) x (show π.base x ∈ V from hx ▸ hyV)
       (π.app V t))) x with hF
   have hP (P : closedPoints X) :
-      Divisor.pullback π (Finsupp.single ⟨y, hy⟩ n) P = n * F P.1 := by
+      Divisor.pullback π (Finsupp.single ⟨y, hy⟩ n) P = n * F P.val := by
     rw [Divisor.pullback_apply, Finsupp.single_apply]
-    by_cases h : π P.1 = y
-    · have hF : F P.1 = π.ramificationIndex P.1 := by
+    by_cases h : π P.val = y
+    · have hF : F P.val = π.ramificationIndex P.val := by
         rw [hF]
         dsimp only
         rw [finsum_eq_dif, dite_eq_left h]
@@ -207,7 +207,7 @@ theorem Divisor.degree_pullback_single
         subst h
         exact (π.ramificationIndex_eq P hyV t hgerm).symm
       rw [ite_eq_left (Subtype.ext h.symm), hF]
-    · have hF : F P.1 = 0 := by
+    · have hF : F P.val = 0 := by
         rw [hF]
         dsimp only
         rw [finsum_eq_dif, dite_eq_right h]

@@ -183,13 +183,13 @@ lemma coverPreserving_opensToEtale :
   cover_preserve {V S} hS := by
     let ι := Σ W : TopologicalSpace.Opens X.zariskiSpace, {g : W ⟶ V // S g}
     refine X.smallEtaleTopology.superset_covering ?_
-      ((ofArrows_mem_smallEtaleTopology_iff (fun i : ι ↦ (opensToEtale X).map i.2.1)).2 ?_)
+      ((ofArrows_mem_smallEtaleTopology_iff (fun i : ι ↦ (opensToEtale X).map i.2.val)).2 ?_)
     · exact (Sieve.generate_le_iff _ _).2
-        (Presieve.ofArrows_le_iff.2 fun i ↦ Sieve.image_mem_functorPushforward _ _ i.2.2)
+        (Presieve.ofArrows_le_iff.2 fun i ↦ Sieve.image_mem_functorPushforward _ _ i.2.property)
     · ext y
       simp only [Set.mem_iUnion, Set.mem_range, Set.mem_univ, iff_true]
-      obtain ⟨W, g, hg, hy⟩ := hS (ULift.up y.1) y.2
-      exact ⟨⟨W, g, hg⟩, ⟨y.1, hy⟩, Subtype.ext (X.homOfLE_apply (zariskiSpaceOpens_mono g.le) _)⟩
+      obtain ⟨W, g, hg, hy⟩ := hS (ULift.up y.val) y.property
+      exact ⟨⟨W, g, hg⟩, ⟨y.val, hy⟩, Subtype.ext (X.homOfLE_apply (zariskiSpaceOpens_mono g.le) _)⟩
 
 /-- The functor `opensToEtale` is continuous: it is representably flat and cover preserving. -/
 instance : (opensToEtale X).IsContinuous (Opens.grothendieckTopology X.zariskiSpace)

@@ -53,6 +53,14 @@ open Scheme _root_.DerivedCategory.TStructure
 
 variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ] {k : Type u} [Field k]
 
+local instance (X : Scheme.{u}) :
+    HasCoproducts.{u + 1} (Sheaf (Scheme.ProEt.topology X) (ModuleCat.{u + 1} Λ)) :=
+  .mk fun _ ↦ Sheaf.instHasColimitsOfShape
+
+local instance (X : Scheme.{u}) :
+    HasCoproducts.{u + 1} (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
+  .mk fun _ ↦ Sheaf.instHasColimitsOfShape
+
 /-- On complexes with cohomology sheaves of étale origin, the pro-étale direct image along a
 morphism of finite-type `k`-schemes has finite amplitude. -/
 theorem exists_isLE_rightDerivedLowerStar_of_etaleOriginHomology {Z Y : Scheme.{u}} (p : Z ⟶ Y)

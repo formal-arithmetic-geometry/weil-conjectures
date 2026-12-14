@@ -196,13 +196,13 @@ multiplication by `b ^ deg x`. -/
 lemma constantTwist_adicConstant_stalk_frobenius (b : (PadicAlgCl l)ˣ) (x : X.finitePoints)
     (c : (((adicConstant k₀ l X).constantTwist b).stalk x).carrier) :
     (((adicConstant k₀ l X).constantTwist b).stalk x).frobenius c =
-      ((b : PadicAlgCl l) ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1) • c := by
+      ((b : PadicAlgCl l) ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val) • c := by
   obtain ⟨e⟩ := nonempty_equiv_stalk_constantTwist (adicConstant k₀ l X) b x
   apply e.toLinearEquiv.injective
   rw [e.map_frobenius, map_smul]
   have h₁ := FrobeniusModule.frobeniusEnd_rescale_apply
     (M := (adicConstant k₀ l X).stalk x) (pow_ne_zero
-      ((X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1) b.ne_zero) (e.toLinearEquiv c)
+      ((X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val) b.ne_zero) (e.toLinearEquiv c)
   rw [FrobeniusModule.frobeniusEnd_apply, FrobeniusModule.frobeniusEnd_apply] at h₁
   have h₂ : ((adicConstant k₀ l X).stalk x).frobenius = LinearEquiv.refl _ _ := by
     rw [stalk_eq_stalkAt]
@@ -233,7 +233,7 @@ eigenvalue.** If `β` is an eigenvalue of the Frobenius on the global sections o
 theorem exists_hasEigenvalue_stalk_of_hasEigenvalue_globalSections (G : WeilSheaf k₀ l X)
     {β : PadicAlgCl l} (hβ : G.globalSections.frobeniusEnd.HasEigenvalue β) :
     ∃ x : X.finitePoints, (G.stalk x).frobeniusEnd.HasEigenvalue
-      (β ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1) := by
+      (β ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val) := by
   obtain ⟨a, ha⟩ := hβ.exists_hasEigenvector
   rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff] at ha
   obtain ⟨ha, ha₀⟩ := ha
@@ -250,7 +250,7 @@ theorem exists_hasEigenvalue_stalk_of_hasEigenvalue_globalSections (G : WeilShea
   obtain ⟨y, hy⟩ := exists_ne (0 : ((image u).stalk x).carrier)
   obtain ⟨c, rfl⟩ := surjective_stalkAtMap _ _ _ (factorThruImage u) y
   have hC : (((adicConstant k₀ l X).constantTwist b).stalk x).frobenius c =
-      (β ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1) • c :=
+      (β ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val) • c :=
     constantTwist_adicConstant_stalk_frobenius b x c
   have hcomp : stalkAtMap _ _ _ u c =
       stalkAtMap _ _ _ (image.ι u) (stalkAtMap _ _ _ (factorThruImage u) c) := by
@@ -276,7 +276,7 @@ theorem isPureOfWeightOver_geometricCoinvariants (ι : PadicAlgCl l →+* ℂ)
     obtain ⟨x, hx⟩ := exists_hasEigenvalue_stalk_of_hasEigenvalue_globalSections (F.dual hF) hβ
     obtain ⟨e⟩ := nonempty_equiv_stalk_dual hF x
     have h := (hw x).dual _ (e.hasEigenvalue hx)
-    have hm := (X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.2
+    have hm := (X ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.property
     have hq : (0 : ℝ) ≤ Nat.card k₀ := Nat.cast_nonneg _
     rw [map_pow, norm_pow, Scheme.Hom.residueCard, Nat.cast_pow, ← Real.rpow_natCast_mul hq,
       mul_comm, Real.rpow_mul_natCast hq] at h

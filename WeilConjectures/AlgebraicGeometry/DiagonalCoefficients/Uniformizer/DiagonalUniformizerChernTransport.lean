@@ -248,7 +248,7 @@ structure UniformizerChernNormalizationData
   π : PadicAlgCl.integers l E
   hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers l E)
   n : ℕ
-  integral : Diagram (Profinite.padicIntegersRingObj.{u} l E.1) Y
+  integral : Diagram (Profinite.padicIntegersRingObj.{u} l E.val) Y
     (fun X ↦ spIntegralTwist X l E)
   toIntegral : ScalarCompatibility (integralMap l E) Y (zlLine l)
     (fun X ↦ spIntegralTwist X l E) (integralLineMap l E) zl integral
@@ -294,7 +294,7 @@ def UniformizerChernNormalizationData.diagram
     [DiagonalTraceLocalizations l Y]
     [DiagonalTraceLocalizations l (ProjectiveLine Y)]
     (s : UniformizerChernNormalizationData l Y) :
-    ChernCoefficientDiagram l Y (Profinite.padicIntegersRingObj.{u} l s.E.1)
+    ChernCoefficientDiagram l Y (Profinite.padicIntegersRingObj.{u} l s.E.val)
       (Profinite.continuousMapRingObj.{u} (completedResidue l s.E s.π s.n))
       (ULift.{u + 1} (completedResidue l s.E s.π s.n))
       (l ^ (s.n + 1)) (pow_pos (Fact.out : l.Prime).pos _) s.hA s.hYpow :=

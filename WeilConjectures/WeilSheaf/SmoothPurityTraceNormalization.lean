@@ -73,45 +73,45 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
 between integral and étale exceptional pullback. -/
 noncomputable def canonicalFiniteIntegralOrientationTrace (n : ℕ) :
     have := HasCompactification.of_over f
-    (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n))
-      f.left).obj ((etaleReduction ℓ E.1 n X).obj
+    (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n))
+      f.left).obj ((etaleReduction ℓ E.val n X).obj
         ((shiftFunctor _ (2 * d : ℤ)).obj
-          (integralTateTwistBoundedConstructible ℓ E.1 X.hom d))) ⟶
-      (etaleReduction ℓ E.1 n Y).obj
-        (𝟙_ (Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)) :=
+          (integralTateTwistBoundedConstructible ℓ E.val X.hom d))) ⟶
+      (etaleReduction ℓ E.val n Y).obj
+        (𝟙_ (Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)) :=
   have := HasCompactification.of_over f
-  ((Etale.rightDerivedUpperShriekAdjunction (integersModPowCoeff.{u} ℓ E.1 n)
+  ((Etale.rightDerivedUpperShriekAdjunction (integersModPowCoeff.{u} ℓ E.val n)
     f.left).homEquiv _ _).symm
-      ((finiteEtaleReading ℓ E.1 n X).map
+      ((finiteEtaleReading ℓ E.val n X).map
           (canonicalFiniteIntegralOrientationIso ℓ E f d n).hom ≫
-        (etaleReductionUpperShriekIso ℓ E.1 n f).hom.app (𝟙_ _))
+        (etaleReductionUpperShriekIso ℓ E.val n f).hom.app (𝟙_ _))
 
 /-- Finite trace normalization is equivalent to the prescribed finite orientation equation. -/
 theorem isIntegralSmoothOrientation_iff_trace
-    (φ : (shiftFunctor (Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) (2 * d : ℤ)).obj
-        (integralTateTwistBoundedConstructible ℓ E.1 X.hom d) ⟶
-      (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 f).obj (𝟙_ _)) :
+    (φ : (shiftFunctor (Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) (2 * d : ℤ)).obj
+        (integralTateTwistBoundedConstructible ℓ E.val X.hom d) ⟶
+      (PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val f).obj (𝟙_ _)) :
     IsIntegralSmoothOrientation ℓ E f d φ ↔
-      ∀ n : ℕ, (etaleReduction ℓ E.1 (n + 1) Y).map
-          (((PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f).homEquiv
+      ∀ n : ℕ, (etaleReduction ℓ E.val (n + 1) Y).map
+          (((PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f).homEquiv
             _ _).symm φ) =
-        (etaleReductionLowerShriekIsoOfCompactification ℓ E.1 (n + 1)
+        (etaleReductionLowerShriekIsoOfCompactification ℓ E.val (n + 1)
           (compactificationOverField f)).hom.app _ ≫
             canonicalFiniteIntegralOrientationTrace ℓ E f d (n + 1) := by
   have := HasCompactification.of_over f
   unfold IsIntegralSmoothOrientation
   apply forall_congr'
   intro n
-  let θ := (finiteEtaleReading ℓ E.1 (n + 1) X).map
+  let θ := (finiteEtaleReading ℓ E.val (n + 1) X).map
     (canonicalFiniteIntegralOrientationIso ℓ E f d (n + 1)).hom
   have hθ := canonicalFiniteIntegralOrientationIso_map_hom ℓ E f d (n + 1)
   have h := purity_orientation_map_eq_iff_trace_eq
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f)
     (Etale.rightDerivedUpperShriekAdjunction _ f.left)
-    (etaleReduction ℓ E.1 (n + 1) X) (etaleReduction ℓ E.1 (n + 1) Y)
-    (etaleReductionLowerShriekIsoOfCompactification ℓ E.1 (n + 1)
+    (etaleReduction ℓ E.val (n + 1) X) (etaleReduction ℓ E.val (n + 1) Y)
+    (etaleReductionLowerShriekIsoOfCompactification ℓ E.val (n + 1)
       (compactificationOverField f))
-    (etaleReductionUpperShriekIso ℓ E.1 (n + 1) f) rfl φ
+    (etaleReductionUpperShriekIso ℓ E.val (n + 1) f) rfl φ
     θ _ hθ
   dsimp only [etaleReduction, finiteEtaleReading, Functor.comp_map, Functor.comp_obj, θ,
     canonicalFiniteIntegralOrientationTrace] at h ⊢

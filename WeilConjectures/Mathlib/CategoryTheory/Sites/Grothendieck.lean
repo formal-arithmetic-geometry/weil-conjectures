@@ -44,7 +44,7 @@ in `S`. -/
 def arrowEquivSigma (S : J.Cover X) :
     S.Arrow ≃ Σ Y : C, { f : Y ⟶ X // S f } where
   toFun I := ⟨I.Y, I.f, I.hf⟩
-  invFun p := ⟨p.1, p.2.1, p.2.2⟩
+  invFun p := ⟨p.1, p.2.val, p.2.property⟩
 
 /-- A relation between two arrows `I₁ I₂` of a cover is an object `Z` with a pair of
 morphisms `g₁ : Z ⟶ I₁.Y`, `g₂ : Z ⟶ I₂.Y` such that `g₁ ≫ I₁.f = g₂ ≫ I₂.f`. -/
@@ -53,7 +53,7 @@ def Arrow.relationEquivSigma {S : J.Cover X} (I₁ I₂ : S.Arrow) :
     I₁.Relation I₂ ≃
       Σ Z : C, { g : (Z ⟶ I₁.Y) × (Z ⟶ I₂.Y) // g.1 ≫ I₁.f = g.2 ≫ I₂.f } where
   toFun r := ⟨r.Z, (r.g₁, r.g₂), r.w⟩
-  invFun p := ⟨p.1, p.2.1.1, p.2.1.2, p.2.2⟩
+  invFun p := ⟨p.1, p.2.val.1, p.2.val.2, p.2.property⟩
 
 /-- The relations of a cover `S` are the relations between pairs of arrows of `S`. -/
 @[simps]

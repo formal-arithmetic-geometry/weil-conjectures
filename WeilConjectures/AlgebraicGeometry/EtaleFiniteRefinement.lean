@@ -72,14 +72,14 @@ theorem Scheme.exists_finite_surjective_refinement_of_etale {U T : Scheme.{u}} (
       (φ : ∀ a, (W a).toScheme ⟶ U), ⨆ a, W a = ⊤ ∧ ∀ a, φ a ≫ u = (W a).ι ≫ r := by
   classical
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
-    (fun V : U.affineOpens ↦ u.base '' (V : Set U)) (fun V ↦ u.isOpenMap _ V.1.2)
+    (fun V : U.affineOpens ↦ u.base '' (V : Set U)) (fun V ↦ u.isOpenMap _ V.val.is_open')
     (fun t _ ↦ by
       obtain ⟨x, rfl⟩ := u.surjective t
       obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ :=
         U.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
       exact Set.mem_iUnion.mpr ⟨⟨_, hV⟩, x, hxV, rfl⟩)
   let g : s → Scheme.{u} := fun i ↦ ((i : U.affineOpens) : U.Opens).toScheme
-  have : ∀ i, IsAffine (g i) := fun i ↦ i.1.2
+  have : ∀ i, IsAffine (g i) := fun i ↦ i.val.property
   let ι : ∐ g ⟶ U := Limits.Sigma.desc fun (i : s) ↦ ((i : U.affineOpens) : U.Opens).ι
   have hι : ι ≫ u = Limits.Sigma.desc fun (i : s) ↦ ((i : U.affineOpens) : U.Opens).ι ≫ u := by
     ext i : 1

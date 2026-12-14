@@ -90,7 +90,7 @@ lemma derivedComplete_unitSingle :
       ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj M)) ≅
       (_root_.DerivedCategory.singleFunctor _ 0).obj
         ((constantSheaf (Spec (.of k)).smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj M) :=
-    G.mapIso ((DerivedCategory.singleFunctorIsoCompQ _ 0).app M).symm ≪≫
+    G.mapIso ((DerivedCategory.singleFunctorIsoCompQ.{u + 1} _ 0).app M).symm ≪≫
       ((constantSheaf _ _).mapDerivedCategorySingleFunctor 0).app M
   have hkill (Z : _root_.DerivedCategory
       (Sheaf (Spec (.of k)).smallEtaleTopology (ModuleCat.{u + 1} Λ)))

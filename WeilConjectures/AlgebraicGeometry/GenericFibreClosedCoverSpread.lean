@@ -88,15 +88,15 @@ theorem exists_open_generic_fibre_closed_cover {P T : Scheme.{u}} (g : P ⟶ T)
       apply (subtype_specializes_iff _ _).mpr
       simpa only [morphismRestrict_base_coe] using hη (f w)
     obtain ⟨a, ha, hea⟩ := Flat.generalizingMap (f ∣_ U) hs
-    have hfa : f a.1 = η := by
+    have hfa : f a.val = η := by
       simpa only [morphismRestrict_base_coe] using congrArg Subtype.val hea
-    have hpa : p a.1 ∈ g ⁻¹' {y} := by
-      change g (p a.1) = y
-      have he : g (p a.1) = j (f a.1) := by
-        exact congrArg (fun k : Limits.pullback g j ⟶ T => k a.1)
+    have hpa : p a.val ∈ g ⁻¹' {y} := by
+      change g (p a.val) = y
+      have he : g (p a.val) = j (f a.val) := by
+        exact congrArg (fun k : Limits.pullback g j ⟶ T => k a.val)
           Limits.pullback.condition
       rw [he, hfa, hjη]
-    have hspec : p a.1 ⤳ x := by
+    have hspec : p a.val ⤳ x := by
       rw [← hw]
       exact (ha.map (f ⁻¹ᵁ U).ι.continuous).map p.continuous
     exact hspec.mem_closed (hC.union hD) (hcover hpa)

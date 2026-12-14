@@ -237,7 +237,7 @@ lemma isZero_leftDerivedUpperStar_openComplement_leftDerivedUpperStar_rightDeriv
   rw [← compl_compl (Set.range i.openComplement.ι), ← i.range_eq_compl_range_openComplement_ι,
     Set.subset_compl_iff_disjoint_left, Set.disjoint_left]
   rintro _ ⟨z, rfl⟩ ⟨x, hx⟩
-  apply x.2
+  apply x.property
   rw [Scheme.range_snd_of_isPullback hg]
   exact ⟨z, hx.symm⟩
 

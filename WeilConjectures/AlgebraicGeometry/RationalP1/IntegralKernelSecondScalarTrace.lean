@@ -316,7 +316,7 @@ theorem integralKernel_second_scalar_trace
     _ _ reference.q_trace reference.p₂_trace
   have hzl := secondNativeTraceSquare_of_pullback _ Y (zlLine l) family.zl line₀ hz
   have hi :
-      SecondNativeTraceSquare (Profinite.padicIntegersRingObj.{u} l E.1) Y
+      SecondNativeTraceSquare (Profinite.padicIntegersRingObj.{u} l E.val) Y
         (fun X ↦ spIntegralTwist X l E) (family.integral E)
         (nativePullEndpointShift (integralPullEndpoint l E (firstProjection Y))) := by
     have : ∀ S : Scheme.{u}, PreservesFiniteLimits
@@ -326,7 +326,7 @@ theorem integralKernel_second_scalar_trace
       (family.toIntegral E) line₀ (integralPullEndpoint l E (firstProjection Y)) _ hzl
     exact (adicComparison l (firstProjection Y)).integral_inclusion
       (bottomField l) E (by
-        change (⊥ : IntermediateField ℚ_[l] (PadicAlgCl l)) ≤ E.1
+        change (⊥ : IntermediateField ℚ_[l] (PadicAlgCl l)) ≤ E.val
         exact bot_le)
   have hi' : SecondNativeTraceSquare (Profinite.padicIntegersRingObj l E.val) Y
       (fun X ↦ spIntegralTwist X l E) (family.integral E)

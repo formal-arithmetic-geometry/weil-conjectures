@@ -215,7 +215,7 @@ private def condensedQbarIsoAdic (X : Scheme.{v}) (ℓ : ℕ) [Fact ℓ.Prime] :
     NatIso.ofComponents (fun E ↦ asIso (continuousMapComparison X E)) (fun f ↦ by
       exact continuousMapComparison_naturality X
         (IntermediateField.inclusion (leOfHom f)).toRingHom
-        (continuous_subtype_val.subtype_mk _))
+        (continuous_subtypeVal.subtype_mk _))
   exact (isColimitPadicAlgClRingObjCocone X ℓ).coconePointsIsoOfNatIso
     (isColimitPadicAlgClSheafCocone X ℓ) e ≪≫ padicAlgClSheafIsoAdicConstantSheaf X ℓ
 

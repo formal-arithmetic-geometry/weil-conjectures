@@ -120,7 +120,7 @@ private theorem qbarPullIso_comp
       derivedExtendScalarsToPadicAlgCl,
       padicSubfieldRingObjToPadicAlgCl, Scheme.Hom.asOver, OverClass.asOverHom,
       OverClass.asOver, Over.homMk, CostructuredArrow.homMk,
-      Over.mk, CostructuredArrow.mk, Over.Hom.left]
+      Over.mk, CostructuredArrow.mk, Over.Hom.left, Over.comp_left]
 
 end CompositionCalculation
 

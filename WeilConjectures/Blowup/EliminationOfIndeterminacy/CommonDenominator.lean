@@ -60,7 +60,7 @@ lemma exists_uniform_denominator {X : Scheme.{u}} [IsAffine X] {U : X.Opens}
         (X.basicOpen (u i)).ι.appTop a := by
     intro i j
     obtain ⟨⟨aa, s⟩, hh⟩ := IsLocalization.surj (Submonoid.powers (u i)) (t i j)
-    obtain ⟨k, hk⟩ := s.2
+    obtain ⟨k, hk⟩ := s.property
     have hk' : u i ^ k = (s : Γ(X, ⊤)) := hk
     exact ⟨aa, k, by rw [hk']; exact hh⟩
   choose a k hak using hfrac
@@ -104,7 +104,7 @@ lemma exists_uniform_denominator {X : Scheme.{u}} [IsAffine X] {U : X.Opens}
       rw [map_mul, map_mul, ← h1, ← h2]; ring
     obtain ⟨cc, hcm⟩ := IsLocalization.exists_of_eq
       (M := Submonoid.powers (u i * u i')) (S := Γ((X.basicOpen (u i * u i')).toScheme, ⊤)) h3
-    obtain ⟨mm, hmc⟩ := cc.2
+    obtain ⟨mm, hmc⟩ := cc.property
     have hmc' : (u i * u i') ^ mm = (cc : Γ(X, ⊤)) := hmc
     exact ⟨mm, by rw [hmc', mul_sub, hcm, sub_self]⟩
   choose m hm using hover

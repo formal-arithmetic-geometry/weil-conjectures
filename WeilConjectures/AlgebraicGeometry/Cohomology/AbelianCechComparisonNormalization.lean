@@ -51,9 +51,9 @@ private theorem extMk_augmentation {C : Type*} [Category C] [Abelian C] [HasExt 
   rw [I.extMk_hom]
   simp only [Category.assoc]
   erw [h]
-  simp [ShiftedHom.map_mk₀, ShiftedHom.mk₀_comp_mk₀,
-    DerivedCategory.singleFunctorIsoCompQ]
-  rfl
+  simp only [Int.cast_ofNat_Int, Functor.comp_obj, ShiftedHom.map_mk₀, Functor.map_comp,
+    ShiftedHom.mk₀_comp_mk₀, Category.assoc, IsIso.hom_inv_id_assoc, Abelian.Ext.mk₀_hom]
+  exact congrArg _ (NatIso.naturality_2 (DerivedCategory.singleFunctorIsoCompQ C 0) b)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The coefficient augmentation is injective on zero cohomology: its zero component

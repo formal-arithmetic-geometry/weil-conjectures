@@ -73,10 +73,10 @@ comparisons identify the extension of scalars
 `BC_sq(ℚ̄_ℓ ⊗ᴸ_{𝒪_E} K₀)` of `Dᵇc(-)⟦ℚ̄_ℓ⟧`, as arrows. -/
 theorem nonempty_arrowIso_boundedConstructibleBaseChange_integralToPadicAlgCl
     (sq : CommSq g' f' f g) (_hsq : IsPullback g'.left f'.left f.left g.left)
-    (K₀ : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (K₀ : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     Nonempty (Arrow.mk ((constructibleToPadicAlgCl Y'.left ℓ E).map
         ((boundedConstructibleExtendScalars Y'.left ℓ E).map
-          ((PadicIntegersRingObj.boundedConstructibleBaseChange ℓ E.1 sq).app
+          ((PadicIntegersRingObj.boundedConstructibleBaseChange ℓ E.val sq).app
             K₀))) ≅
       Arrow.mk ((boundedConstructibleBaseChange ℓ sq).app
         ((constructibleToPadicAlgCl X.left ℓ E).obj
@@ -93,8 +93,9 @@ every finite subextension `E ⊆ ℚ̄_ℓ`, it is invertible on `Dᵇc(-)⟦ℚ
 theorem isIso_boundedConstructibleBaseChange_padicAlgCl_of_integral
     [TopologicalSpace.NoetherianSpace X.left]
     (sq : CommSq g' f' f g) (hsq : IsPullback g'.left f'.left f.left g.left)
-    (h : ∀ (E : FiniteIntermediateField ℓ) (K₀ : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧),
-      IsIso ((PadicIntegersRingObj.boundedConstructibleBaseChange ℓ E.1 sq).app K₀)) :
+    (h : ∀ (E : FiniteIntermediateField ℓ) (K₀ : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ
+        E.val⟧),
+      IsIso ((PadicIntegersRingObj.boundedConstructibleBaseChange ℓ E.val sq).app K₀)) :
     IsIso (boundedConstructibleBaseChange ℓ sq) := by
   rw [NatTrans.isIso_iff_isIso_app]
   intro K

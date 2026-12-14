@@ -56,11 +56,11 @@ theorem mem_iff_of_forall_pow_zsmul_eq_zero (h : ∀ n (x : M n), (ℓ : ℤ) ^ 
 
 theorem pow_zsmul_coe (t : torsionInverseLimit ℓ f) (n : ℕ) :
     (ℓ : ℤ) ^ n • (t : ∀ n, M n) n = 0 :=
-  t.2.1 n
+  t.property.1 n
 
 theorem map_coe_succ (t : torsionInverseLimit ℓ f) (n : ℕ) :
     f n ((t : ∀ n, M n) (n + 1)) = (t : ∀ n, M n) n :=
-  t.2.2 n
+  t.property.2 n
 
 /-- The `n`-th coordinate of an element of the torsion inverse limit is unchanged by integers
 congruent modulo `ℓ ^ n`. -/

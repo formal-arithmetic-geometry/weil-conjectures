@@ -120,6 +120,60 @@ private def normalizedAssociator {s t r : RingStage.{max u v} l}
       (normalizedScalar l Ω d T D) :=
   ⟨α.iso, α.normalized⟩
 
+/-- The integral scalar of a ring stage assembly localizes to the rational scalar extension. -/
+private theorem ringStage_rationalization_comp_rationalScalar (D : FiniteFieldDatum.{max u v})
+    (hl : l ≠ D.p) {X Y : Scheme.{max u v}} {f : X ⟶ Y}
+    [X.Over (Spec (.of D.k))] [Y.Over (Spec (.of D.k))]
+    [LocallyOfFiniteType (X ↘ Spec (.of D.k))] [QuasiCompact (X ↘ Spec (.of D.k))]
+    [LocallyOfFiniteType (Y ↘ Spec (.of D.k))] [QuasiCompact (Y ↘ Spec (.of D.k))]
+    [f.IsOver (Spec (.of D.k))] [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
+    (R : RingStageAssembly.{u, v} l Ω D hl (f := f))
+    (A B : FieldStage.{max u v} l) (i : A.carrier →ₐ[Padic l] B.carrier) (side : Bool) :
+    rationalization.{u, v} l Ω A (endpoint X Y side) ⋙
+        rationalScalar.{u, v} l Ω A B i (endpoint X Y side) =
+      (R.scalar (s := .integral A) (t := .integral B)
+        (PurCompactSupport.completedChange l A.carrier B.carrier i)
+        (Allowed.integral A B i) side).functor ⋙
+          rationalization.{u, v} l Ω B (endpoint X Y side) :=
+  scalar_localization_eq l Ω A B i (endpoint X Y side) _
+    (R.integralScalar_eq A B i side)
+
+/-- `ringStage_rationalization_comp_rationalScalar` on objects of the source. -/
+private theorem ringStage_rationalScalar_obj_source (D : FiniteFieldDatum.{max u v})
+    (hl : l ≠ D.p) {X Y : Scheme.{max u v}} {f : X ⟶ Y}
+    [X.Over (Spec (.of D.k))] [Y.Over (Spec (.of D.k))]
+    [LocallyOfFiniteType (X ↘ Spec (.of D.k))] [QuasiCompact (X ↘ Spec (.of D.k))]
+    [LocallyOfFiniteType (Y ↘ Spec (.of D.k))] [QuasiCompact (Y ↘ Spec (.of D.k))]
+    [f.IsOver (Spec (.of D.k))] [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
+    (R : RingStageAssembly.{u, v} l Ω D hl (f := f))
+    (A B : FieldStage.{max u v} l) (i : A.carrier →ₐ[Padic l] B.carrier)
+    (N : C.{u, v} l Ω X (.integral A)) :
+    (rationalScalar.{u, v} l Ω A B i X).obj
+        ((rationalization.{u, v} l Ω A X).obj N) =
+      (rationalization.{u, v} l Ω B X).obj
+        ((R.scalar (s := .integral A) (t := .integral B)
+          (PurCompactSupport.completedChange l A.carrier B.carrier i)
+          (Allowed.integral A B i) true).functor.obj N) :=
+  Functor.congr_obj (ringStage_rationalization_comp_rationalScalar l Ω D hl R A B i true) N
+
+/-- `ringStage_rationalization_comp_rationalScalar` on objects of the target. -/
+private theorem ringStage_rationalScalar_obj_target (D : FiniteFieldDatum.{max u v})
+    (hl : l ≠ D.p) {X Y : Scheme.{max u v}} {f : X ⟶ Y}
+    [X.Over (Spec (.of D.k))] [Y.Over (Spec (.of D.k))]
+    [LocallyOfFiniteType (X ↘ Spec (.of D.k))] [QuasiCompact (X ↘ Spec (.of D.k))]
+    [LocallyOfFiniteType (Y ↘ Spec (.of D.k))] [QuasiCompact (Y ↘ Spec (.of D.k))]
+    [f.IsOver (Spec (.of D.k))] [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
+    (R : RingStageAssembly.{u, v} l Ω D hl (f := f))
+    (A B : FieldStage.{max u v} l) (i : A.carrier →ₐ[Padic l] B.carrier)
+    (N : C.{u, v} l Ω Y (.integral A)) :
+    (rationalScalar.{u, v} l Ω A B i Y).obj
+        ((rationalization.{u, v} l Ω A Y).obj N) =
+      (rationalization.{u, v} l Ω B Y).obj
+        ((R.scalar (s := .integral A) (t := .integral B)
+          (PurCompactSupport.completedChange l A.carrier B.carrier i)
+          (Allowed.integral A B i) false).functor.obj N) :=
+  Functor.congr_obj (ringStage_rationalization_comp_rationalScalar l Ω D hl R A B i false) N
+
 /--
 The normalized rational left comparison satisfies scalar composition.
 -/
@@ -165,12 +219,9 @@ theorem ring_stage_rational_left_composition (D : FiniteFieldDatum.{max u v}) (h
     a b d h ha hb hd true
   let αY := R.scalarComposition (s := .integral E) (t := .integral L) (r := .integral M)
     a b d h ha hb hd false
-  let qa := Scalar.counitQ l Ω AX AY
-    (R.comparison c (s := .integral E) (t := .integral L) a ha)
-  let qb := Scalar.counitQ l Ω BX BY
-    (R.comparison c (s := .integral L) (t := .integral M) b hb)
-  let qd := Scalar.counitQ l Ω DX DY
-    (R.comparison c (s := .integral E) (t := .integral M) d hd)
+  let qa := Scalar.counitQ l Ω AX AY (R.comparison c (s := .integral E) (t := .integral L) a ha)
+  let qb := Scalar.counitQ l Ω BX BY (R.comparison c (s := .integral L) (t := .integral M) b hb)
+  let qd := Scalar.counitQ l Ω DX DY (R.comparison c (s := .integral E) (t := .integral M) d hd)
   let sup (s : RingStage.{max u v} l) : NormalizedRingCompactScalar.Support l Ω c s :=
     ⟨(R.operation c s).F, R.left c s⟩
   have hi : BY.functor.map (qa.hom.app K) ≫ qb.hom.app (AX.functor.obj K) ≫
@@ -193,52 +244,24 @@ theorem ring_stage_rational_left_composition (D : FiniteFieldDatum.{max u v}) (h
         (r := .integral M) h X AX BX DX αX)
       (normalizedAssociator l Ω (s := .integral E) (t := .integral L)
         (r := .integral M) h Y AY BY DY αY) K
-  have sc (A B : FieldStage.{max u v} l) (i : A.carrier →ₐ[Padic l] B.carrier)
-      (side : Bool) :
-      rationalization.{u, v} l Ω A (endpoint X Y side) ⋙
-          rationalScalar.{u, v} l Ω A B i (endpoint X Y side) =
-        (R.scalar (s := .integral A) (t := .integral B)
-          (PurCompactSupport.completedChange l A.carrier B.carrier i)
-          (Allowed.integral A B i) side).functor ⋙
-            rationalization.{u, v} l Ω B (endpoint X Y side) :=
-    scalar_localization_eq l Ω A B i (endpoint X Y side) _
-      (R.integralScalar_eq A B i side)
-  have sx (A B : FieldStage.{max u v} l) (i : A.carrier →ₐ[Padic l] B.carrier)
-      (N : C.{u, v} l Ω X (.integral A)) :
-      (rationalScalar.{u, v} l Ω A B i X).obj
-          ((rationalization.{u, v} l Ω A X).obj N) =
-        (rationalization.{u, v} l Ω B X).obj
-          ((R.scalar (s := .integral A) (t := .integral B)
-            (PurCompactSupport.completedChange l A.carrier B.carrier i)
-            (Allowed.integral A B i) true).functor.obj N) :=
-    Functor.congr_obj (sc A B i true) N
-  have sy (A B : FieldStage.{max u v} l) (i : A.carrier →ₐ[Padic l] B.carrier)
-      (N : C.{u, v} l Ω Y (.integral A)) :
-      (rationalScalar.{u, v} l Ω A B i Y).obj
-          ((rationalization.{u, v} l Ω A Y).obj N) =
-        (rationalization.{u, v} l Ω B Y).obj
-          ((R.scalar (s := .integral A) (t := .integral B)
-            (PurCompactSupport.completedChange l A.carrier B.carrier i)
-            (Allowed.integral A B i) false).functor.obj N) :=
-    Functor.congr_obj (sc A B i false) N
+  have sc := ringStage_rationalization_comp_rationalScalar l Ω D hl R
+  have sx := ringStage_rationalScalar_obj_source l Ω D hl R
+  have sy := ringStage_rationalScalar_obj_target l Ω D hl R
   have co (side : Bool) (N : C.{u, v} l Ω (endpoint X Y side) (.integral E)) :=
     normalized_scalar_associator_localization l Ω E L M i j (endpoint X Y side)
       (R.scalar (s := .integral E) (t := .integral L) a ha side)
       (R.scalar (s := .integral L) (t := .integral M) b hb side)
       (R.scalar (s := .integral E) (t := .integral M) d hd side)
       (R.integralScalar_eq E L i side) (R.integralScalar_eq L M j side)
-      (R.integralScalar_eq E M (j.comp i) side)
-      (R.integralScalar_normalized E L i side)
-      (R.integralScalar_normalized L M j side)
-      (R.integralScalar_normalized E M (j.comp i) side)
+      (R.integralScalar_eq E M (j.comp i) side) (R.integralScalar_normalized E L i side)
+      (R.integralScalar_normalized L M j side) (R.integralScalar_normalized E M (j.comp i) side)
       (R.scalarComposition (s := .integral E) (t := .integral L) (r := .integral M)
         a b d h ha hb hd side) N
   let Q := rationalization.{u, v} l Ω M Y
   have hoa := (F.action c E).1 K
   have srcA :
       (rationalScalar.{u, v} l Ω E L i Y).obj
-          ((F.operation c E).F.obj
-            ((rationalization.{u, v} l Ω E X).obj K)) =
+          ((F.operation c E).F.obj ((rationalization.{u, v} l Ω E X).obj K)) =
         (rationalization.{u, v} l Ω L Y).obj
           (AY.functor.obj ((R.operation c (.integral E)).F.obj K)) :=
     (congrArg (rationalScalar.{u, v} l Ω E L i Y).obj hoa).trans
@@ -249,8 +272,7 @@ theorem ring_stage_rational_left_composition (D : FiniteFieldDatum.{max u v}) (h
             ((rationalization.{u, v} l Ω E X).obj K)) =
         (rationalization.{u, v} l Ω L Y).obj
           ((R.operation c (.integral L)).F.obj (AX.functor.obj K)) :=
-    (congrArg (F.operation c L).F.obj (sx E L i K)).trans
-      ((F.action c L).1 (AX.functor.obj K))
+    (congrArg (F.operation c L).F.obj (sx E L i K)).trans ((F.action c L).1 (AX.functor.obj K))
   have scalarXX :
       (rationalScalar.{u, v} l Ω L M j X).obj
           ((rationalScalar.{u, v} l Ω E L i X).obj
@@ -261,8 +283,7 @@ theorem ring_stage_rational_left_composition (D : FiniteFieldDatum.{max u v}) (h
   have start :
       (rationalScalar.{u, v} l Ω L M j Y).obj
           ((rationalScalar.{u, v} l Ω E L i Y).obj
-            ((F.operation c E).F.obj
-              ((rationalization.{u, v} l Ω E X).obj K))) =
+            ((F.operation c E).F.obj ((rationalization.{u, v} l Ω E X).obj K))) =
         Q.obj (BY.functor.obj (AY.functor.obj ((R.operation c (.integral E)).F.obj K))) :=
     (congrArg (rationalScalar.{u, v} l Ω L M j Y).obj srcA).trans
       (sy L M j (AY.functor.obj ((R.operation c (.integral E)).F.obj K)))
@@ -291,8 +312,7 @@ theorem ring_stage_rational_left_composition (D : FiniteFieldDatum.{max u v}) (h
       ((F.action c M).1 (DX.functor.obj K))
   have direct :
       (rationalScalar.{u, v} l Ω E M (j.comp i) Y).obj
-          ((F.operation c E).F.obj
-            ((rationalization.{u, v} l Ω E X).obj K)) =
+          ((F.operation c E).F.obj ((rationalization.{u, v} l Ω E X).obj K)) =
         Q.obj (DY.functor.obj ((R.operation c (.integral E)).F.obj K)) :=
     (congrArg (rationalScalar.{u, v} l Ω E M (j.comp i) Y).obj hoa).trans
       (sy E M (j.comp i) ((R.operation c (.integral E)).F.obj K))
@@ -301,8 +321,7 @@ theorem ring_stage_rational_left_composition (D : FiniteFieldDatum.{max u v}) (h
         ((F.scalar c E L i).q.hom.app
           ((rationalization.{u, v} l Ω E X).obj K)))
       (Q.map (BY.functor.map (qa.hom.app K))) :=
-    (map_heq _ srcA tgtA
-      (F.scalar_normalized c E L i K)).trans
+    (map_heq _ srcA tgtA (F.scalar_normalized c E L i K)).trans
         (Functor.hcongr_hom (sc L M j false) (qa.hom.app K))
   have hmb : HEq
       ((F.scalar c L M j).q.hom.app
@@ -317,14 +336,12 @@ theorem ring_stage_rational_left_composition (D : FiniteFieldDatum.{max u v}) (h
           (Fact.out : l.Prime).ne_zero M.carrier j).hom.app
             ((rationalization.{u, v} l Ω E X).obj K)))
       (Q.map ((R.operation c (.integral M)).F.map (αX.iso.hom.app K))) :=
-    (map_heq _ scalarXX
-      (sx E M (j.comp i) K) (co true K)).trans
+    (map_heq _ scalarXX (sx E M (j.comp i) K) (co true K)).trans
         ((F.action c M).2 _ _ (αX.iso.hom.app K))
   have hmd : HEq
       ((sfRationalScalarComp l E.carrier L.carrier i Y 0
         (Fact.out : l.Prime).ne_zero M.carrier j).hom.app
-          ((F.operation c E).F.obj
-            ((rationalization.{u, v} l Ω E X).obj K)))
+          ((F.operation c E).F.obj ((rationalization.{u, v} l Ω E X).obj K)))
       (Q.map (αY.iso.hom.app ((R.operation c (.integral E)).F.obj K))) :=
     (app_heq (sfRationalScalarComp l E.carrier L.carrier i Y 0
       (Fact.out : l.Prime).ne_zero M.carrier j).hom hoa).trans
@@ -348,14 +365,12 @@ theorem ring_stage_rational_left_composition (D : FiniteFieldDatum.{max u v}) (h
   have hright : HEq
       ((sfRationalScalarComp l E.carrier L.carrier i Y 0
         (Fact.out : l.Prime).ne_zero M.carrier j).hom.app
-          ((F.operation c E).F.obj
-            ((rationalization.{u, v} l Ω E X).obj K)) ≫
+          ((F.operation c E).F.obj ((rationalization.{u, v} l Ω E X).obj K)) ≫
         (F.scalar c E M (j.comp i)).q.hom.app
           ((rationalization.{u, v} l Ω E X).obj K))
       (Q.map (αY.iso.hom.app ((R.operation c (.integral E)).F.obj K) ≫ qd.hom.app K)) := by
     rw [Q.map_comp]
-    exact CategoryTheory.heq_comp start direct finish
-      hmd (F.scalar_normalized c E M (j.comp i) K)
+    exact CategoryTheory.heq_comp start direct finish hmd (F.scalar_normalized c E M (j.comp i) K)
   exact eq_of_heq (hleft.trans ((heq_of_eq (congrArg Q.map hi)).trans hright.symm))
 
 end WeilConjectures.ConstructibleExceptionalCoefficients

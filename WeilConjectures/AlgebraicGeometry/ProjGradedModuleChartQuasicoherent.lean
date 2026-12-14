@@ -131,9 +131,9 @@ theorem gradedModuleChart_quasicoherent
       rw [Scheme.OpenCover.iSup_opensRange]
       trivial
     obtain ⟨j, hj⟩ := Opens.mem_iSup.mp hxcover
-    change x ∈ (awayι 𝒜 j.2.1 j.2.2 j.1.2).opensRange at hj
+    change x ∈ (awayι 𝒜 j.2.val j.2.property j.1.property).opensRange at hj
     rw [opensRange_awayι] at hj
-    exact Opens.mem_iSup.mpr ⟨⟨⟨j.2.1, j.1⟩, j.1.2, j.2.2⟩, hj⟩
+    exact Opens.mem_iSup.mpr ⟨⟨⟨j.2.val, j.1⟩, j.1.property, j.2.property⟩, hj⟩
   exact SheafOfModules.IsQuasicoherent.of_coversTop F (fun f : Fidx ↦ D[f])
     ((Opens.coversTop_iff _ _).mpr hcover)
 

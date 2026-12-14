@@ -135,7 +135,7 @@ theorem IsAdicConstructibleSheaf.isAdicStratifiedLisseSheaf [CompactSpace X]
   choose V hV hx h using hF.exists_isAffineOpen
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x ↦ (V x : Set X))
     (fun x ↦ (V x).isOpen) (fun x _ ↦ Set.mem_iUnion.2 ⟨x, hx x⟩)
-  let p : Fin t.card → X := fun a ↦ (t.equivFin.symm a).1
+  let p : Fin t.card → X := fun a ↦ (t.equivFin.symm a).val
   have hp : ∀ x : X, ∃ a, x ∈ V (p a) := by
     intro x
     obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))

@@ -319,16 +319,13 @@ theorem openRestrictionCounitOnGoodComplexes
   obtain ⟨hRes, CX, CU, eX, eU, κX, κU, fU, hX, aX, hU, aU, hsQ, hsfin⟩ := hs Q hQ
   let R := ((restriction l E j o).mapHomologicalComplex (.up ℤ)).obj Q
   obtain ⟨hExt, C, D, eC, eD, κC, κD, fD, hC, aC, hD, aD, hrQ, hrfin⟩ := hr R hRes
-  obtain ⟨k, hk⟩ := strictReductionPresentationMap l E U R R C CU κC κU
-    hC.2 hU.2 (𝟙 R)
-  have hke := augmentedReductionNaturality l E U SU R R C CU eC eU κC κU
-    aC aU (𝟙 R) k hk
+  obtain ⟨k, hk⟩ := strictReductionPresentationMap l E U R R C CU κC κU hC.2 hU.2 (𝟙 R)
+  have hke := augmentedReductionNaturality l E U SU R R C CU eC eU κC κU aC aU (𝟙 R) k hk
   simp only [CategoryTheory.Functor.map_id, Category.id_comp] at hke
   let ε : ((extension l E j o).mapHomologicalComplex (.up ℤ)).obj R ⟶ Q :=
     ((ordinaryAdjunction l E j o).mapHomologicalComplex (.up ℤ)).counit.app Q
   obtain ⟨c, hc⟩ := strictReductionPresentationMap l E X _ Q D CX κD κX hD.2 hX.2 ε
-  have hce := augmentedReductionNaturality l E X SX _ Q D CX eD eX κD κX
-    aD aX ε c hc
+  have hce := augmentedReductionNaturality l E X SX _ Q D CX eD eX κD κX aD aX ε c hc
   let εS : (JF.mapHomologicalComplex (.up ℤ)).obj
       ((PF.mapHomologicalComplex (.up ℤ)).obj CX) ⟶ CX :=
     (aSys.mapHomologicalComplex (.up ℤ)).counit.app CX
@@ -350,12 +347,9 @@ theorem openRestrictionCounitOnGoodComplexes
     let adj := (o.finite n).toAdjunction.comp
       (SheafOfModules.localizedSystemAdjunction.{t+1, t, max u (t+1)}
         (rings l E X n) (openObject j))
-    let κCn : evU.obj (C.X i) ≅ su.obj (R.X i) :=
-      (HomologicalComplex.eval _ _ i).mapIso (κC n)
-    let κUn : evU.obj (CU.X i) ≅ su.obj (R.X i) :=
-      (HomologicalComplex.eval _ _ i).mapIso (κU n)
-    let κXn : evX.obj (CX.X i) ≅ sx.obj (Q.X i) :=
-      (HomologicalComplex.eval _ _ i).mapIso (κX n)
+    let κCn : evU.obj (C.X i) ≅ su.obj (R.X i) := (HomologicalComplex.eval _ _ i).mapIso (κC n)
+    let κUn : evU.obj (CU.X i) ≅ su.obj (R.X i) := (HomologicalComplex.eval _ _ i).mapIso (κU n)
+    let κXn : evX.obj (CX.X i) ≅ sx.obj (Q.X i) := (HomologicalComplex.eval _ _ i).mapIso (κX n)
     let κDn : evX.obj (D.X i) ≅ sx.obj ((extension l E j o).obj (R.X i)) :=
       (HomologicalComplex.eval _ _ i).mapIso (κD n)
     let fd : D.X i ⟶ JF.obj (C.X i) := fD.hom.f i
@@ -381,8 +375,8 @@ theorem openRestrictionCounitOnGoodComplexes
       ((tensor.ordinary n).app (R.X i)) a (evU.map fk) b q han hkn hbn
     have hε : evX.map (aSys.counit.app (CX.X i)) =
         η.hom.app (PF.obj (CX.X i)) ≫ F.map ρ.hom ≫
-          adj.counit.app (evX.obj (CX.X i)) := by
-      exact (Iso.inv_comp_eq (η.app (PF.obj (CX.X i)))).1
+          adj.counit.app (evX.obj (CX.X i)) :=
+      (Iso.inv_comp_eq (η.app (PF.obj (CX.X i)))).1
         (openSystemCounitEvaluation l E j o n (CX.X i)).symm
     have hcn : evX.map (c.f i) ≫ κXn.hom = κDn.hom ≫ q := hc n i
     apply (cancel_mono κXn.hom).1
@@ -395,21 +389,18 @@ theorem openRestrictionCounitOnGoodComplexes
     (openAdjunction l E j o).counit (systemAdjunction l E j o).counit
     (DerivedCategory.Q.obj Q)
     (DerivedCategory.Q.obj (((extension l E j o).mapHomologicalComplex (.up ℤ)).obj R))
-    (DerivedCategory.Q.obj R)
-    ((restriction l E j o).mapDerivedCategoryFactors.hom.app Q)
+    (DerivedCategory.Q.obj R) ((restriction l E j o).mapDerivedCategoryFactors.hom.app Q)
     ((extension l E j o).mapDerivedCategoryFactors.hom.app R)
     (DerivedCategory.Q.map ε) eC eU eD eX (DerivedCategory.Q.map k)
     (DerivedCategory.Q.map fU.hom) (PF.mapDerivedCategoryFactors.hom.app CX)
     (JF.mapDerivedCategoryFactors.hom.app C) (JF.mapDerivedCategoryFactors.hom.app CU)
-    (JF.mapDerivedCategoryFactors.hom.app
-      ((PF.mapHomologicalComplex (.up ℤ)).obj CX))
+    (JF.mapDerivedCategoryFactors.hom.app ((PF.mapHomologicalComplex (.up ℤ)).obj CX))
     (DerivedCategory.Q.map fD.hom)
     (DerivedCategory.Q.map ((JF.mapHomologicalComplex (.up ℤ)).map k))
     (DerivedCategory.Q.map ((JF.mapHomologicalComplex (.up ℤ)).map fU.hom))
     (DerivedCategory.Q.map εS) (DerivedCategory.Q.map c)
     (exactCounit_model (ordinaryAdjunction l E j o) Q)
-    (exactCounit_model aSys CX) hke hce hrQ hsQ
-    (JF.mapDerivedCategoryFactors.hom.naturality k)
+    (exactCounit_model aSys CX) hke hce hrQ hsQ (JF.mapDerivedCategoryFactors.hom.naturality k)
     (JF.mapDerivedCategoryFactors.hom.naturality fU.hom)
     (mapped_chain_equality DerivedCategory.Q _ _ _ _ _ hstrict)
 

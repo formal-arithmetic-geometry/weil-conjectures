@@ -37,12 +37,12 @@ theorem normalized_pullback_generator_cross_tensor
       ((Scheme.Modules.tensorPullback g).obj E))
     (b : Scheme.GradedAlgebraData.PullbackData g (SymmetricAlgebraSheaf.gradedAlgebraData E)
       (SymmetricAlgebraSheaf.gradedAlgebraData ((Scheme.Modules.tensorPullback g).obj E)))
-    (hb : ∀ (U : S.affineOpens) (W : X.affineOpens) (h : W.1 ≤ g ⁻¹ᵁ U.1)
-      (m : E.val.obj (op U.1)),
-      b.map h (SymmetricAlgebra.ι Γ(S, U.1) _ m) =
-        SymmetricAlgebra.ι Γ(X, W.1) _
+    (hb : ∀ (U : S.affineOpens) (W : X.affineOpens) (h : W.val ≤ g ⁻¹ᵁ U.val)
+      (m : E.val.obj (op U.val)),
+      b.map h (SymmetricAlgebra.ι Γ(S, U.val) _ m) =
+        SymmetricAlgebra.ι Γ(X, W.val) _
           (((Scheme.Modules.tensorPullback g).obj E).presheaf.map (homOfLE h).op
-            (Scheme.Modules.tensorPullbackSection g E U.1 m)))
+            (Scheme.Modules.tensorPullbackSection g E U.val m)))
     (e : (Scheme.Modules.tensorPullback
         (b.relProjComparison ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom)).obj E =
       (Scheme.Modules.tensorPullback
@@ -62,19 +62,19 @@ theorem normalized_pullback_generator_cross_tensor
         (SymmetricAlgebraSheaf.gradedAlgebraData
           ((Scheme.Modules.tensorPullback g).obj E)).relProjHom g).hom.app E ≫ D'.quotient
     ∀ (U : S.affineOpens) (W : T.affineOpens)
-      (h : W.1 ≤ (b.relProjComparison ≫
-        (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom) ⁻¹ᵁ U.1)
-      (m n : Γ(E, U.1)),
+      (h : W.val ≤ (b.relProjComparison ≫
+        (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom) ⁻¹ᵁ U.val)
+      (m n : Γ(E, U.val)),
       let m' := M.presheaf.map (homOfLE h).op
         (Scheme.Modules.tensorPullbackSection
           (b.relProjComparison ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom)
-          E U.1 m)
+          E U.val m)
       let n' := M.presheaf.map (homOfLE h).op
         (Scheme.Modules.tensorPullbackSection
           (b.relProjComparison ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom)
-          E U.1 n)
-      Scheme.Modules.tmulSection (q.app W.1 m') (q'.app W.1 n') =
-        Scheme.Modules.tmulSection (q.app W.1 n') (q'.app W.1 m')  := by
+          E U.val n)
+      Scheme.Modules.tmulSection (q.app W.val m') (q'.app W.val n') =
+        Scheme.Modules.tmulSection (q.app W.val n') (q'.app W.val m')  := by
   exact cross_tensor_of_local_coefficients_public
     (b.relProjComparison ≫ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom) E
     ((Scheme.Modules.tensorPullbackSectionComp b.relProjComparison

@@ -110,7 +110,7 @@ private theorem compare_eta {R : Type u} {S : Type v}
   intro n
   induction n using LocalizedModule.induction_on with
   | _ x d =>
-    obtain ⟨k, hk⟩ := d.2
+    obtain ⟨k, hk⟩ := d.property
     have hd : d = (⟨a ^ k, ⟨k, rfl⟩⟩ : Submonoid.powers a) := Subtype.ext hk.symm
     subst d
     rw [IsLocalizedModule.map_LocalizedModules]

@@ -53,11 +53,12 @@ instance isIso_restrict_unitToTwist (hf : f ∈ 𝒜 d) :
 
 /-- The value of the global section `f` of `𝒪(d)` at a point is the fraction `f / 1`. -/
 lemma val_unitToTwist_app_top (hf : f ∈ 𝒜 d) (x : (⊤ : (Proj 𝒜).Opens)) :
-    (((Scheme.Modules.Hom.app (unitToTwist hf) ⊤ (1 : Γ(Proj 𝒜, ⊤))).1 x :
-      Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal)) = Localization.mk f 1 := by
+    (((Scheme.Modules.Hom.app (unitToTwist hf) ⊤ (1 : Γ(Proj 𝒜, ⊤))).val x :
+      Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal)) = Localization.mk f 1 := by
   change ((degreePart.zeroEquiv (1 : HomogeneousLocalization.AtPrime 𝒜
-    x.1.asHomogeneousIdeal.toIdeal) : degreePart 𝒜 x.1.asHomogeneousIdeal.toIdeal.primeCompl 0) :
-    Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) * Localization.mk f 1 = _
+    x.val.asHomogeneousIdeal.toIdeal) : degreePart 𝒜 x.val.asHomogeneousIdeal.toIdeal.primeCompl 0)
+        :
+    Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) * Localization.mk f 1 = _
   rw [degreePart.coe_zeroEquiv_apply, HomogeneousLocalization.val_one, one_mul]
 
 /-- **The transition rule** `f = (f / g) • g` on `D₊(g)`, for homogeneous `f` and `g` of the same
@@ -69,12 +70,12 @@ lemma map_unitToTwist_eq_smul (hf : f ∈ 𝒜 d) (hg : g ∈ 𝒜 d) (hf' : f �
         (twist 𝒜 (0 + d)).presheaf.map (homOfLE le_top : Proj.basicOpen 𝒜 g ⟶ ⊤).op
           (Scheme.Modules.Hom.app (unitToTwist hg) ⊤ (1 : Γ(Proj 𝒜, ⊤))) := by
   refine Subtype.ext (funext fun x ↦ Subtype.ext ?_)
-  have h1 := val_unitToTwist_app_top hf ⟨x.1, trivial⟩
-  have h2 := val_unitToTwist_app_top hg ⟨x.1, trivial⟩
+  have h1 := val_unitToTwist_app_top hf ⟨x.val, trivial⟩
+  have h2 := val_unitToTwist_app_top hg ⟨x.val, trivial⟩
   have h3 := ProjectiveSpectrum.Proj.awayToSection_apply 𝒜 g (Away.mk 𝒜 hg 1 f hf') x
-  change _ = ((Proj.awayToSection 𝒜 g (Away.mk 𝒜 hg 1 f hf')).1 x).val *
-    (((Scheme.Modules.Hom.app (unitToTwist hg) ⊤ (1 : Γ(Proj 𝒜, ⊤))).1 ⟨x.1, trivial⟩ :
-      Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal))
+  change _ = ((Proj.awayToSection 𝒜 g (Away.mk 𝒜 hg 1 f hf')).val x).val *
+    (((Scheme.Modules.Hom.app (unitToTwist hg) ⊤ (1 : Γ(Proj 𝒜, ⊤))).val ⟨x.val, trivial⟩ :
+      Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal))
   rw [h2]
   refine (h1 : _).trans (Eq.trans ?_ (congrArg (· * Localization.mk g 1) h3.symm))
   simp only [HomogeneousLocalization.Away.val_mk, Localization.mk_eq_mk', IsLocalization.map_mk',
@@ -87,7 +88,7 @@ section UnitToTwist
 /-- A point `x` of an open `U` of `Proj 𝒜` lies in the basic open of a section `s` over `U` if
 and only if the value of `s` at `x` is a unit of the localization `A_x`. -/
 lemma mem_basicOpen_iff_isUnit_val {U : (Proj 𝒜).Opens} (s : Γ(Proj 𝒜, U)) {x : Proj 𝒜}
-    (hx : x ∈ U) : x ∈ (Proj 𝒜).basicOpen s ↔ IsUnit (s.1 ⟨x, hx⟩).val := by
+    (hx : x ∈ U) : x ∈ (Proj 𝒜).basicOpen s ↔ IsUnit (s.val ⟨x, hx⟩).val := by
   rw [Scheme.mem_basicOpen _ _ _ hx, HomogeneousLocalization.isUnit_iff_isUnit_val,
     ← Proj.stalkIso'_germ 𝒜 U x hx s]
   exact (isUnit_map_iff (stalkIso' 𝒜 x) _).symm
@@ -96,7 +97,7 @@ variable (hf : f ∈ 𝒜 d)
 
 /-- The value of `unitToTwist hf` on a section `s` at a point `x` is `s x * f`. -/
 lemma val_unitToTwist_app_apply {U : (Proj 𝒜).Opens} (s : Γ(Proj 𝒜, U)) (x : U) :
-    (((unitToTwist hf).app U s).1 x).1 = (s.1 x).val * Localization.mk f 1 :=
+    (((unitToTwist hf).app U s).val x).val = (s.val x).val * Localization.mk f 1 :=
   rfl
 
 /-- On an open contained in `D₊(f)`, the section `f` of `𝒪(d)` induces a bijection from the
@@ -105,7 +106,7 @@ lemma bijective_unitToTwist_app {V : (Proj 𝒜).Opens} (hV : V ≤ Proj.basicOp
     Function.Bijective ((unitToTwist hf).app V) := by
   have h₁ : Function.Bijective (Scheme.Modules.Hom.app (unitToTwistZero (𝒜 := 𝒜)) V) :=
     ⟨fun s t h ↦ Subtype.ext (funext fun x ↦ degreePart.zeroEquiv.injective
-      ((val_unitToTwistZero_app_apply V s x).symm.trans (congr($(h).1 x) |>.trans
+      ((val_unitToTwistZero_app_apply V s x).symm.trans (congr($(h).val x) |>.trans
         (val_unitToTwistZero_app_apply V t x)))), fun t ↦ ⟨sectionsZeroInv t, Subtype.ext
         (funext fun x ↦ (val_unitToTwistZero_app_apply _ _ _).trans
           (zeroEquiv_sectionsZeroInv t x))⟩⟩

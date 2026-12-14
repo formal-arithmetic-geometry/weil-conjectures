@@ -80,6 +80,6 @@ theorem stalk_normalization_depth_two_section_flat_core
   · apply Flat.of_stalkMap
     intro z
     exact (RingHom.Flat.respectsIso.arrow_mk_iso_iff
-      (morphismRestrictStalkMap p W z)).mpr (z.2 z.1 rfl)
+      (morphismRestrictStalkMap p W z)).mpr (z.property z.val rfl)
 
 end AlgebraicGeometry.Scheme

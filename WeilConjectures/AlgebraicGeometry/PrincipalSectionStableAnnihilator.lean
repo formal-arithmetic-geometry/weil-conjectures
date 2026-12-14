@@ -76,20 +76,20 @@ theorem exists_principal_section_stable_annihilator
   obtain ⟨S, hS, hfin, hcov⟩ :=
     X.isBasis_affineOpens.exists_finite_of_isCompact
       (U := ⊤) (by simpa using (isCompact_univ : IsCompact (Set.univ : Set X)))
-  let U : S → X.affineOpens := fun i ↦ ⟨i.1, hS i.2⟩
-  have hU : (⨆ i, (U i).1) = ⊤ := by
-    change (⨆ i : S, i.1) = ⊤
+  let U : S → X.affineOpens := fun i ↦ ⟨i.val, hS i.property⟩
+  have hU : (⨆ i, (U i).val) = ⊤ := by
+    change (⨆ i : S, i.val) = ⊤
     rw [← sSup_eq_iSup' S]
     exact hcov.symm
   have : Finite S := hfin.to_subtype
   let _ := Fintype.ofFinite S
-  have hring (i : S) : IsNoetherianRing Γ(X, (U i).1) :=
+  have hring (i : S) : IsNoetherianRing Γ(X, (U i).val) :=
     IsLocallyNoetherian.component_noetherian (U i)
-  choose d hd using fun i : S ↦ ring_stable_annihilator Γ(X, (U i).1)
+  choose d hd using fun i : S ↦ ring_stable_annihilator Γ(X, (U i).val)
     (X.presheaf.map (homOfLE le_top).op g)
   let c := Finset.univ.sup d
   have hbound (i : S) : d i ≤ c := Finset.le_sup (Finset.mem_univ i)
-  have hstable (i : S) (k : ℕ) (s : Γ(X, (U i).1))
+  have hstable (i : S) (k : ℕ) (s : Γ(X, (U i).val))
       (hs : (X.presheaf.map (homOfLE le_top).op g) ^ k * s = 0) :
       (X.presheaf.map (homOfLE le_top).op g) ^ c * s = 0 := by
     rw [← Nat.sub_add_cancel (hbound i), pow_add, mul_assoc, hd i k s hs, mul_zero]
@@ -103,19 +103,19 @@ theorem exists_principal_section_stable_annihilator
   intro V k s hs
   apply X.IsSheaf.section_ext
   intro x hx
-  have hxU : x ∈ ⨆ i, (U i).1 := by rw [hU]; trivial
+  have hxU : x ∈ ⨆ i, (U i).val := by rw [hU]; trivial
   obtain ⟨i, hxi⟩ := TopologicalSpace.Opens.mem_iSup.mp hxU
-  obtain ⟨f, hDV, hxD⟩ := (U i).2.exists_basicOpen_le ⟨x, hx⟩ hxi
+  obtain ⟨f, hDV, hxD⟩ := (U i).property.exists_basicOpen_le ⟨x, hx⟩ hxi
   let D := X.basicOpen f
   let sD : Γ(X, D) := X.presheaf.map (homOfLE hDV).op s
   have hzero : (X.presheaf.map (homOfLE le_top).op g) ^ k * sD = 0 := by
     have he := congrArg (X.presheaf.map (homOfLE hDV).op) hs
     simpa only [map_mul, map_pow, map_zero, hres] using he
-  have : IsLocalization.Away f Γ(X, D) := (U i).2.isLocalization_basicOpen f
+  have : IsLocalization.Away f Γ(X, D) := (U i).property.isLocalization_basicOpen f
   have hzero' : (X.presheaf.map (homOfLE le_top).op g) ^ c * sD = 0 := by
     have he := stable_annihilator_localization (Submonoid.powers f)
       (X.presheaf.map (homOfLE le_top).op g) c (hstable i) k sD
-    have halg : algebraMap Γ(X, (U i).1) Γ(X, D) =
+    have halg : algebraMap Γ(X, (U i).val) Γ(X, D) =
         (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom := rfl
     rw [halg] at he
     change (X.presheaf.map (homOfLE (X.basicOpen_le f)).op

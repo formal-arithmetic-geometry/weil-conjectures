@@ -44,7 +44,7 @@ theorem exists_stratified_lisse_integral_lattice_of_normal
       (sheafCompose (coherentTopology Profinite.{u})
         (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
           (Profinite.continuousMapRingSheafMap
-            (Padic.coefficientExtensionIntegers l E).subtype continuous_subtype_val)
+            (Padic.coefficientExtensionIntegers l E).subtype continuous_subtypeVal)
     ∀ L : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) (condensedRingObj B X),
       LocallyFree (condensedRingObj B X) L →
       ∃ S : Scheme.FiniteLocallyClosedStratification X, ∀ i : Fin S.n,

@@ -155,7 +155,7 @@ theorem derivedLimitRoosAbelianGroups :
               (e₁ B).hom = (e₁ A).hom ≫
             cokernel.map (roosMap A) (roosMap B)
               (Limits.Pi.map (fun n : ℕ => φ.app (Opposite.op n)))
-              (Limits.Pi.map (fun n : ℕ => φ.app (Opposite.op n))) h) ∧
+              (Limits.Pi.map (fun n : ℕ => φ.app (Opposite.op n))) h.symm) ∧
       ∀ (A : ℕᵒᵖ ⥤ AddCommGrpCat.{u}) (q : ℕ), 2 ≤ q →
         IsZero (((lim : (ℕᵒᵖ ⥤ AddCommGrpCat.{u}) ⥤ AddCommGrpCat.{u}).rightDerived q).obj A) := by
   classical

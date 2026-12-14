@@ -33,7 +33,7 @@ theorem topologicalKrullDim_le_of_subset_iUnion_closure_singleton {T S : Set X}
   rw [topologicalKrullDim_eq_krullDim_specializationOrder,
     @krullDim_eq_iSup_height T o.toPreorder]
   refine iSup_le fun t ↦ ?_
-  obtain ⟨y, hy, hty⟩ := Set.mem_iUnion₂.1 (hTS t.2)
+  obtain ⟨y, hy, hty⟩ := Set.mem_iUnion₂.1 (hTS t.property)
   have hmono : @StrictMono T X o.toPreorder _ Subtype.val :=
     @strictMono_of_le_iff_le T X o.toPreorder _ _ fun a b ↦
       (IsInducing.subtypeVal.specializes_iff (x := b) (y := a)).symm

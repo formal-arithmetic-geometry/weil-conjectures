@@ -90,7 +90,7 @@ theorem Restriction.exists_restrict_eq_of_mem_geometric (R : Restriction j WU W)
 theorem Restriction.restrict_mem_geometric (R : Restriction j WU W) (h : WU.geometric) :
     R.restrict h ∈ W.geometric := by
   rw [MonoidHom.mem_ker, ← MonoidHom.comp_apply, R.deg_restrict]
-  exact h.2
+  exact h.property
 
 omit [Fact (ringChar K ≠ l)] in
 /-- The invariants of `π₁(U)`, acting through the restriction `W(U₀) → W(C₀)`, are the
@@ -101,7 +101,7 @@ theorem Restriction.mem_invariants_iff (R : Restriction j WU W) {V : Type*} [Add
       v ∈ Representation.invariants (ρ.comp W.geometric.subtype) := by
   simp only [Representation.mem_invariants, MonoidHom.comp_apply, Subgroup.subtype_apply]
   refine ⟨fun h g ↦ ?_, fun h g ↦ h ⟨_, R.restrict_mem_geometric g⟩⟩
-  obtain ⟨g', hg'⟩ := R.exists_restrict_eq_of_mem_geometric g.2
+  obtain ⟨g', hg'⟩ := R.exists_restrict_eq_of_mem_geometric g.property
   rw [← hg']
   exact h g'
 
@@ -169,7 +169,7 @@ theorem exists_globalSections_upperStar_linearEquiv_invariants
     rw [r.apply_symm_apply]
     exact h1.symm
   simp only [LinearEquiv.trans_apply, hr]
-  exact (ha _).trans (R.apply_restrict_frobeniusLift _ (a (r.symm v)).2).symm
+  exact (ha _).trans (R.apply_restrict_frobeniusLift _ (a (r.symm v)).property).symm
 
 end WeilGroup
 

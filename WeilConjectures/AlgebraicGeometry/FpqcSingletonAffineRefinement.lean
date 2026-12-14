@@ -67,7 +67,7 @@ theorem exists_fpqc_singleton_affine_refinement {X S : Scheme.{u}} [IsAffine S]
     ext s
     constructor
     · rintro ⟨x, rfl⟩
-      exact ⟨x.1, x.2, rfl⟩
+      exact ⟨x.val, x.property, rfl⟩
     · rintro ⟨x, hx, rfl⟩
       exact ⟨⟨x, hx⟩, rfl⟩
   exact ⟨n, U, hU, h, g, (fun j ↦ by simp [h]), hg,

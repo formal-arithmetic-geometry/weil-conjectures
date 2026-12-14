@@ -1156,9 +1156,9 @@ private theorem moduleJComp_id (X : Scheme.{u}) :
       Functor.whiskerRight (moduleJId R φ X).hom (extension R φ (𝟙 X)) =
         (moduleJCongr R φ (Category.id_comp (𝟙 X))).hom := by
   let K := {t : X ⟶ X // IsOpenImmersion t}
-  let L : K → Modules R φ X ⥤ Modules R φ X := fun t ↦ @extension R φ _ _ t.1 t.2
-  let P : K → Modules R φ X ⥤ Modules R φ X := fun t ↦ pull R φ t.1
-  let a : ∀ t : K, L t ⊣ P t := fun t ↦ @moduleJAdj R φ _ _ t.1 t.2
+  let L : K → Modules R φ X ⥤ Modules R φ X := fun t ↦ @extension R φ _ _ t.val t.property
+  let P : K → Modules R φ X ⥤ Modules R φ X := fun t ↦ pull R φ t.val
+  let a : ∀ t : K, L t ⊣ P t := fun t ↦ @moduleJAdj R φ _ _ t.val t.property
   let ki : K := ⟨(𝟙 X) ≫ (𝟙 X), inferInstance⟩
   let kj : K := ⟨𝟙 X, inferInstance⟩
   have e : ki = kj := Subtype.ext (Category.id_comp _)

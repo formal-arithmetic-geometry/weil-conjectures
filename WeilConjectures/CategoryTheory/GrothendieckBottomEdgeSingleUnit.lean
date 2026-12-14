@@ -89,7 +89,7 @@ theorem grothendieckBottomEdge_singleUnit
       erw [← Functor.map_comp]
       simp only [Functor.id_obj, Functor.comp_obj, Iso.hom_inv_id_app_assoc,
         Int.reduceAdd, Triangulated.TStructure.eTruncLT_obj_coe,
-        Triangulated.TStructure.eTruncLT_map_eq_truncLTι, Functor.map_comp]
+        Triangulated.TStructure.eTruncLT_ι_coe, Functor.map_comp]
       exact (by simpa only [l, t.liftTruncLT_ι] using
         (DerivedCategory.Plus.homologyFunctor B 0).map_comp l ((t.truncLTι 1).app K))
     rw [h]

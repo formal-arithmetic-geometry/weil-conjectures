@@ -41,13 +41,13 @@ private theorem scalar_nonvanishing {X : Scheme.{u}} (f : Γ(X, ⊤))
   obtain ⟨O, hO, hxV, -⟩ :=
     exists_isAffineOpen_mem_and_subset (X := X) (U := ⊤) (x := x) trivial
   let V : X.affineOpens := ⟨O, hO⟩
-  have h := basicOpen_coeff_eq s V (isFreeGenerator_one V.1)
-  have hf : (isFreeGenerator_one V.1).coeff (s.app V.1 (unitSectionsEquiv V.1 1)) =
+  have h := basicOpen_coeff_eq s V (isFreeGenerator_one V.val)
+  have hf : (isFreeGenerator_one V.val).coeff (s.app V.val (unitSectionsEquiv V.val 1)) =
       X.presheaf.map (homOfLE le_top).op f := by
     rw [hs, unitSectionsEquiv_eq_smul_one]
-    exact (isFreeGenerator_one V.1).coeff_smul_self _
+    exact (isFreeGenerator_one V.val).coeff_smul_self _
   rw [hf, X.basicOpen_res] at h
-  have hxO : x ∈ V.1 := hxV
+  have hxO : x ∈ V.val := hxV
   constructor
   · intro hx
     exact (h.ge ⟨hxO, hx⟩).2

@@ -118,14 +118,14 @@ algebra structure and canonical restriction maps. -/
 structure SymmetricGradedAlgebraData (B : Scheme.{u}) (F : B.Modules) where
   data : B.GradedAlgebraData
   sectionEquiv : ∀ U : B.affineOpens,
-    SymmetricAlgebra (B.presheaf.obj (op U.1)) (F.val.obj (op U.1)) ≃ₐ[
-      B.presheaf.obj (op U.1)] data.obj U
+    SymmetricAlgebra (B.presheaf.obj (op U.val)) (F.val.obj (op U.val)) ≃ₐ[
+      B.presheaf.obj (op U.val)] data.obj U
   sectionEquiv_grade : ∀ (U : B.affineOpens) (d : ℕ) (x : SymmetricAlgebra
-      (B.presheaf.obj (op U.1)) (F.val.obj (op U.1))),
-    x ∈ symmetricDegree (B.presheaf.obj (op U.1)) (F.val.obj (op U.1)) d ↔
+      (B.presheaf.obj (op U.val)) (F.val.obj (op U.val))),
+    x ∈ symmetricDegree (B.presheaf.obj (op U.val)) (F.val.obj (op U.val)) d ↔
       sectionEquiv U x ∈ data.grading U d
   sectionEquiv_restriction : ∀ {U V : B.affineOpens} (h : U ≤ V) (x :
-      SymmetricAlgebra (B.presheaf.obj (op V.1)) (F.val.obj (op V.1))),
+      SymmetricAlgebra (B.presheaf.obj (op V.val)) (F.val.obj (op V.val))),
     data.res h (sectionEquiv V x) =
       sectionEquiv U (SymmetricAlgebraSheaf.restriction F (homOfLE h).op x)
 
@@ -176,17 +176,17 @@ structure ProjectiveBundleRealization (B : Scheme.{u}) (F : B.Modules) where
   L : A.data.relProj.Modules
   quotient : (Scheme.Modules.tensorPullback A.data.relProjHom).obj F ⟶ L
   twists : TautologicalTwistData B A.data L
-  quotient_generator : ∀ (U : B.affineOpens) (x : F.val.obj (op U.1))
+  quotient_generator : ∀ (U : B.affineOpens) (x : F.val.obj (op U.val))
       (hx : A.sectionEquiv U (SymmetricAlgebra.ι _ _ x) ∈ A.data.grading U 1),
     (twists.chart U).hom.app
-        (A.data.relProjι U ⁻¹ᵁ (A.data.relProjHom ⁻¹ᵁ U.1))
+        (A.data.relProjι U ⁻¹ᵁ (A.data.relProjHom ⁻¹ᵁ U.val))
         (projectiveBundlePullbackSection (A.data.relProjι U)
           (((projectiveBundlePullbackAdjunction A.data.relProjHom).homEquiv
-            F L quotient).app U.1 x)) =
+            F L quotient).app U.val x)) =
       Scheme.Modules.Hom.app (Proj.unitToTwist hx)
-        (A.data.relProjι U ⁻¹ᵁ (A.data.relProjHom ⁻¹ᵁ U.1))
+        (A.data.relProjι U ⁻¹ᵁ (A.data.relProjHom ⁻¹ᵁ U.val))
         (1 : Γ(Proj (A.data.grading U),
-          A.data.relProjι U ⁻¹ᵁ (A.data.relProjHom ⁻¹ᵁ U.1)))
+          A.data.relProjι U ⁻¹ᵁ (A.data.relProjHom ⁻¹ᵁ U.val)))
 
 /-- Transport of a frame vector to the pullback of the module on the inverse-image open.
 Naming this morphism keeps the canonical pullback comparisons shared in section formulas. -/
@@ -291,9 +291,9 @@ structure ProjectiveBundleBaseChangeDatum
     (g : B' ⟶ B) (e : F' ≅ (Scheme.Modules.tensorPullback g).obj F) where
   comparison : Scheme.GradedAlgebraData.PullbackData g D.A.data D'.A.data
   generator : ∀ {U : B.affineOpens} {U' : B'.affineOpens}
-      (h : U'.1 ≤ g ⁻¹ᵁ U.1) (x : F.val.obj (op U.1)),
+      (h : U'.val ≤ g ⁻¹ᵁ U.val) (x : F.val.obj (op U.val)),
     comparison.map h (D.A.sectionEquiv U (SymmetricAlgebra.ι _ _ x)) =
-      D'.A.sectionEquiv U' (SymmetricAlgebra.ι _ _ (e.inv.app U'.1
+      D'.A.sectionEquiv U' (SymmetricAlgebra.ι _ _ (e.inv.app U'.val
         (((Scheme.Modules.tensorPullback g).obj F).presheaf.map (homOfLE h).op
           (projectiveBundlePullbackSection g x))))
   map : D'.A.data.relProj ⟶ D.A.data.relProj

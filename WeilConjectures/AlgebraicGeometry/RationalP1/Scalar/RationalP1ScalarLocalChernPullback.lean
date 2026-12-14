@@ -103,28 +103,28 @@ theorem scalar_local_chern_pullback
       (firstProjection Y) := nativeUnitPullEndpoint _ _
   have c₂ : UnitPullEndpoint (Profinite.continuousMapRingObj.{u} ℤ_[l])
       (secondProjection Y) := nativeUnitPullEndpoint _ _
-  have dq : UnitPullEndpoint (Profinite.padicIntegersRingObj.{u} l E.1)
+  have dq : UnitPullEndpoint (Profinite.padicIntegersRingObj.{u} l E.val)
       (ProjectiveLine Y ↘ Y) := nativeUnitPullEndpoint _ _
-  have d₁ : UnitPullEndpoint (Profinite.padicIntegersRingObj.{u} l E.1)
+  have d₁ : UnitPullEndpoint (Profinite.padicIntegersRingObj.{u} l E.val)
       (firstProjection Y) := nativeUnitPullEndpoint _ _
-  have d₂ : UnitPullEndpoint (Profinite.padicIntegersRingObj.{u} l E.1)
+  have d₂ : UnitPullEndpoint (Profinite.padicIntegersRingObj.{u} l E.val)
       (secondProjection Y) := nativeUnitPullEndpoint _ _
-  have eq : UnitPullEndpoint (Profinite.continuousMapRingObj.{u} E.1) (ProjectiveLine Y ↘ Y) :=
+  have eq : UnitPullEndpoint (Profinite.continuousMapRingObj.{u} E.val) (ProjectiveLine Y ↘ Y) :=
     nativeUnitPullEndpoint _ _
-  have e₁ : UnitPullEndpoint (Profinite.continuousMapRingObj.{u} E.1) (firstProjection Y) :=
+  have e₁ : UnitPullEndpoint (Profinite.continuousMapRingObj.{u} E.val) (firstProjection Y) :=
     nativeUnitPullEndpoint _ _
-  have e₂ : UnitPullEndpoint (Profinite.continuousMapRingObj.{u} E.1) (secondProjection Y) :=
+  have e₂ : UnitPullEndpoint (Profinite.continuousMapRingObj.{u} E.val) (secondProjection Y) :=
     nativeUnitPullEndpoint _ _
   have h₀ := zl_local_chern_pullback l Y r hY z hz w hw cq c₂ line₀
   have h₂ := pull_equation_chain l E Y family line₀ cq c₁ c₂ dq d₁ d₂ eq e₁ e₂
     (nativeRationalEndpoint l E (firstProjection Y)) _ _ h₀
   have hq := unitPullEndpoint_eq _ Y eq
   have h2 := native_p2_endpoint _ Y e₂
-  have ha := congrArg (fun t ↦ t.hom.app (unit (Profinite.continuousMapRingObj.{u} E.1) Y))
-    (pullTheta_eq (Profinite.continuousMapRingObj.{u} E.1) Y)
+  have ha := congrArg (fun t ↦ t.hom.app (unit (Profinite.continuousMapRingObj.{u} E.val) Y))
+    (pullTheta_eq (Profinite.continuousMapRingObj.{u} E.val) Y)
   have h₃ := pull_equation_parts
-    (derivedUpper (Profinite.continuousMapRingObj.{u} E.1) (firstProjection Y))
-    (derivedUpper (Profinite.continuousMapRingObj.{u} E.1) (secondProjection Y))
+    (derivedUpper (Profinite.continuousMapRingObj.{u} E.val) (firstProjection Y))
+    (derivedUpper (Profinite.continuousMapRingObj.{u} E.val) (secondProjection Y))
     h₂ ha hq h2
   have hs := rationalPullEndpoint_shift l E (firstProjection Y)
   unfold firstLineComparisonForTrace scalarQLocalChern scalarP2LocalChern

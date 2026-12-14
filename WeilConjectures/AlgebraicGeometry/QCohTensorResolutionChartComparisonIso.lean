@@ -27,8 +27,8 @@ local instance (X : Scheme.{u}) (M : X.Modules) :
 /-- Compare the chart resolution with a fixed global K-flat resolution after restriction. -/
 noncomputable def tensorResolutionChartComparisonIso
     (Y : Scheme.{u}) (M N : Y.Modules) [M.IsQuasicoherent]
-    (U : Y.affineOpens) (MA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (sM : MA ≃ₗ[Γ(Y, U.1)] M.val.obj (op U.1))
+    (U : Y.affineOpens) (MA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (sM : MA ≃ₗ[Γ(Y, U.val)] M.val.obj (op U.val))
     (P : ProjectiveResolution MA) (K F : CochainComplex Y.Modules ℤ)
     (q : K ⟶ (CochainComplex.singleFunctor Y.Modules 0).obj M)
     (s : F ⟶ (CochainComplex.singleFunctor Y.Modules 0).obj N)
@@ -36,29 +36,29 @@ noncomputable def tensorResolutionChartComparisonIso
     (hF : CochainComplex.IsKFlatTensor (R := Y.sheaf) F)
     (hq : QuasiIso q) (hs : QuasiIso s) (i : ℤ) :
     (CochainComplex.mapBifunctor (tensorResolutionChartComplex U MA P)
-      (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+      (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj
         ((CochainComplex.singleFunctor Y.Modules 0).obj N))
-      (curriedTensor (Spec Γ(Y, U.1)).Modules)).homology i ≅
+      (curriedTensor (Spec Γ(Y, U.val)).Modules)).homology i ≅
     (CochainComplex.mapBifunctor
-      (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj K)
-      (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+      (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj K)
+      (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj
         ((CochainComplex.singleFunctor Y.Modules 0).obj N))
-      (curriedTensor (Spec Γ(Y, U.1)).Modules)).homology i := by
-  let R := Scheme.Modules.restrictFunctor U.2.fromSpec
+      (curriedTensor (Spec Γ(Y, U.val)).Modules)).homology i := by
+  let R := Scheme.Modules.restrictFunctor U.property.fromSpec
   let RC := R.mapHomologicalComplex (.up ℤ)
   let E := tensorResolutionChartComplex U MA P
   let M0 := (CochainComplex.singleFunctor Y.Modules 0).obj M
   let N0 := (CochainComplex.singleFunctor Y.Modules 0).obj N
   let r := tensorResolutionChartAugmentation M U MA sM P
-  have hE : CochainComplex.IsKFlatTensor (R := (Spec Γ(Y, U.1)).sheaf) E :=
-    tensorResolution_isKFlat_bundledRing Γ(Y, U.1) MA P
-  have hK' := isKFlat_restrict U.2.fromSpec K hK
-  have hF' := isKFlat_restrict U.2.fromSpec F hF
+  have hE : CochainComplex.IsKFlatTensor (R := (Spec Γ(Y, U.val)).sheaf) E :=
+    tensorResolution_isKFlat_bundledRing Γ(Y, U.val) MA P
+  have hK' := isKFlat_restrict U.property.fromSpec K hK
+  have hF' := isKFlat_restrict U.property.fromSpec F hF
   have : QuasiIso q := hq
   have : QuasiIso s := hs
   have hq' : QuasiIso (RC.map q) := by dsimp [RC, R]; infer_instance
   have hs' : QuasiIso (RC.map s) := by dsimp [RC, R]; infer_instance
-  exact tensorResolutionComparison (Spec Γ(Y, U.1)).sheaf E (RC.obj K) (RC.obj M0)
+  exact tensorResolutionComparison (Spec Γ(Y, U.val)).sheaf E (RC.obj K) (RC.obj M0)
     (RC.obj F) (RC.obj N0) r (RC.map q) (RC.map s) hE hK' hF'
     (tensorResolutionChartAugmentation_quasiIso M U MA sM P) hq' hs' i
 

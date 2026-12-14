@@ -404,17 +404,17 @@ noncomputable def presheafFiberHigherDirectImagePresheafAddEquiv (q : ℤ)
 /-- The point `S_(s) ×_S X ⟶ V` of a pointed étale neighbourhood `(V, v)` of `s`, through the
 strict localization. -/
 noncomputable def stalkPoint (x : Scheme.PointedEtaleNeighborhood s) :
-    pullback (Scheme.strictLocalizationToBase s) f ⟶ x.1.left :=
+    pullback (Scheme.strictLocalizationToBase s) f ⟶ x.obj.left :=
   pullback.fst _ _ ≫ (Scheme.strictLocalizationConeAll s).π.app x
 
 lemma stalkPoint_w (x : Scheme.PointedEtaleNeighborhood s) :
-    stalkPoint f s x ≫ x.1.hom = pullback.snd _ _ ≫ f := by
+    stalkPoint f s x ≫ x.obj.hom = pullback.snd _ _ ≫ f := by
   rw [stalkPoint, Category.assoc, ← pullback.condition]
   congr 1
   exact (Scheme.strictLocalizationConeAll s).w (Scheme.PointedEtaleNeighborhood.toBase s x)
 
 lemma stalkPoint_map {x y : Scheme.PointedEtaleNeighborhood s} (g : x ⟶ y) :
-    stalkPoint f s x ≫ g.1.left = stalkPoint f s y := by
+    stalkPoint f s x ≫ g.hom.left = stalkPoint f s y := by
   rw [stalkPoint, stalkPoint, Category.assoc]
   congr 1
   exact (Scheme.strictLocalizationConeAll s).w g
@@ -525,25 +525,25 @@ theorem nonempty_geometricStalk_higherDirectImage_addEquiv {X S : Scheme.{u}} (f
     (Functor.Initial.isLimitWhiskerEquiv G₀ _).symm
       (Scheme.isLimitStrictLocalizationConePullback s f)
   -- the neighbourhood `V_j` of `s` and its point
-  let V (j : J) : S.Etale := (G₀.obj j).obj.1
-  let v (j : J) : (Scheme.pointSmallEtale s).fiber.obj (V j) := (G₀.obj j).obj.2
+  let V (j : J) : S.Etale := (G₀.obj j).obj.obj
+  let v (j : J) : (Scheme.pointSmallEtale s).fiber.obj (V j) := (G₀.obj j).obj.val
   have : ∀ j, CompactSpace (D.obj j).left := fun j ↦ by
     have : CompactSpace ((𝟭 Scheme).obj (V j).left) :=
-      inferInstanceAs (CompactSpace (G₀.obj j).obj.1.left)
+      inferInstanceAs (CompactSpace (G₀.obj j).obj.obj.left)
     exact QuasiCompact.compactSpace_of_compactSpace (pullback.fst (V j).hom f)
   have : ∀ j, QuasiSeparatedSpace (D.obj j).left := fun j ↦ by
     have : QuasiSeparatedSpace ((𝟭 Scheme).obj (V j).left) :=
-      inferInstanceAs (QuasiSeparatedSpace (G₀.obj j).obj.1.left)
+      inferInstanceAs (QuasiSeparatedSpace (G₀.obj j).obj.obj.left)
     exact quasiSeparatedSpace_of_quasiSeparated (pullback.fst (V j).hom f)
   have : ∀ {i j : J} (φ : i ⟶ j), IsAffineHom (D.map φ).left := fun {i j} φ ↦ by
-    let a : (V i).left ⟶ (V j).left := (G₀.map φ).hom.1.left
+    let a : (V i).left ⟶ (V j).left := (G₀.map φ).hom.hom.left
     have : IsAffineHom a := inferInstance
     have H : IsPullback (D.map φ).left (pullback.fst (V i).hom f) (pullback.fst (V j).hom f) a := by
       refine IsPullback.of_right ?_ (pullback.lift_fst _ _ _)
         (IsPullback.of_hasPullback (V j).hom f).flip
       have e1 : (D.map φ).left ≫ pullback.snd (V j).hom f = pullback.snd (V i).hom f :=
         Over.w (D.map φ)
-      have e2 : a ≫ (V j).hom = (V i).hom := MorphismProperty.Over.w (G₀.map φ).hom.1
+      have e2 : a ≫ (V j).hom = (V i).hom := MorphismProperty.Over.w (G₀.map φ).hom.hom
       rw [e1, e2]
       exact (IsPullback.of_hasPullback (V i).hom f).flip
     exact MorphismProperty.of_isPullback H.flip this
@@ -570,25 +570,25 @@ theorem nonempty_geometricStalk_higherDirectImage_addEquiv {X S : Scheme.{u}} (f
         (Scheme.pointSmallEtale s).fiber.elementsMk W w :=
       (Scheme.AffinePointedEtaleNeighborhood.ι s).map g₂ ≫ g₁
     have hp : (Scheme.pointSmallEtale s).toPresheafFiber W w P p =
-        (Scheme.pointSmallEtale s).toPresheafFiber (V j) (v j) P (P.map g.1.op p) := by
-      have h2 : (Scheme.pointSmallEtale s).fiber.map g.1 (v j) = w := g.2
+        (Scheme.pointSmallEtale s).toPresheafFiber (V j) (v j) P (P.map g.hom.op p) := by
+      have h2 : (Scheme.pointSmallEtale s).fiber.map g.hom (v j) = w := g.map_val
       exact (congrArg (fun z ↦ (Scheme.pointSmallEtale s).toPresheafFiber W z P p) h2).symm.trans
-        ((Scheme.pointSmallEtale s).toPresheafFiber_w_apply g.1 (v j) P p).symm
+        ((Scheme.pointSmallEtale s).toPresheafFiber_w_apply g.hom (v j) P p).symm
     rw [hp] at hξ ⊢
     rw [hΘj] at hξ
     obtain ⟨j', φ, hφ⟩ := Etale.exists_cohomologyRestrictOver_eq_zero_of_isLimit Λ D c hc F q j _
       (hξ.trans (zero_eq_zero_of_eq rfl).symm)
-    let a : V j' ⟶ V j := (G₀.map φ).hom.1
+    let a : V j' ⟶ V j := (G₀.map φ).hom.hom
     have hφ' := (cohomologyPresheafRestrict_comp' Λ f F q (pullback.snd (V j).hom f)
       (D.map φ).left (V j) (pullback.fst (V j).hom f) pullback.condition
       (pullback.snd (V j').hom f) (Over.w (D.map φ)) (pullback.fst (V j').hom f ≫ a.left)
       (pullback.lift_fst _ _ _) _).trans (addMonoidHom_apply_eq_of_eq hφ rfl)
     have h3 := cohomologyPresheafRestrict_map Λ f F q (pullback.snd (V j').hom f) a
-      (pullback.fst (V j').hom f) pullback.condition (P.map g.1.op p)
+      (pullback.fst (V j').hom f) pullback.condition (P.map g.hom.op p)
     have h0 := (bijective_cohomologyPresheafRestrict Λ f F q (V j')).1
       (((h3.trans (addMonoidHom_apply_eq_of_eq hφ' rfl)).trans (zero_eq_zero_of_eq rfl)).trans
         (map_zero _).symm)
-    have hv : (Scheme.pointSmallEtale s).fiber.map a (v j') = v j := (G₀.map φ).hom.2
+    have hv : (Scheme.pointSmallEtale s).fiber.map a (v j') = v j := (G₀.map φ).hom.map_val
     rw [← hv, ← (Scheme.pointSmallEtale s).toPresheafFiber_w_apply, h0, map_zero]
   · obtain ⟨j, y, hy⟩ := Etale.exists_cohomologyRestrictOver_eq_of_isLimit Λ D c hc F q x
     obtain ⟨p, rfl⟩ := (bijective_cohomologyPresheafRestrict Λ f F q (V j)).2 y

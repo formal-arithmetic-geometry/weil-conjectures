@@ -137,14 +137,14 @@ def orderIsoIic (S : Subrepresentation ρ) : Subrepresentation S.toRepresentatio
       rintro g _ ⟨x, hx, rfl⟩
       exact ⟨_, T.apply_mem_toSubmodule g hx, rfl⟩⟩, by
     rintro _ ⟨x, -, rfl⟩
-    exact x.2⟩
-  invFun U := ⟨U.1.toSubmodule.comap S.toSubmodule.subtype,
-    fun g _ hx ↦ U.1.apply_mem_toSubmodule g hx⟩
+    exact x.property⟩
+  invFun U := ⟨U.val.toSubmodule.comap S.toSubmodule.subtype,
+    fun g _ hx ↦ U.val.apply_mem_toSubmodule g hx⟩
   left_inv T := toSubmodule_injective <|
     Submodule.comap_map_eq_of_injective Subtype.val_injective _
   right_inv U := by
     refine Subtype.ext (toSubmodule_injective ?_)
-    exact Submodule.map_comap_eq_self (by rw [Submodule.range_subtype]; exact U.2)
+    exact Submodule.map_comap_eq_self (by rw [Submodule.range_subtype]; exact U.property)
   map_rel_iff' {T T'} := by
     change T.toSubmodule.map _ ≤ T'.toSubmodule.map _ ↔ T.toSubmodule ≤ T'.toSubmodule
     exact Submodule.map_le_map_iff_of_injective Subtype.val_injective _ _
@@ -210,7 +210,7 @@ noncomputable def subquotient (S U : Subrepresentation ρ) :
 @[simp]
 theorem subquotient_apply_mk (S U : Subrepresentation ρ) (w : W) (x : S.toSubmodule) :
     S.subquotient U w (Submodule.Quotient.mk x) =
-      Submodule.Quotient.mk ⟨ρ w x, S.apply_mem_toSubmodule w x.2⟩ :=
+      Submodule.Quotient.mk ⟨ρ w x, S.apply_mem_toSubmodule w x.property⟩ :=
   rfl
 
 theorem toSubmodule_le_toSubmodule {S T : Subrepresentation ρ} :
@@ -252,7 +252,7 @@ noncomputable def dualAnnihilatorToDualSubquotient (U S : Subrepresentation ρ) 
     U.dualAnnihilator.toSubmodule →ₗ[k]
       Module.Dual k (S.toSubmodule ⧸ U.toSubmodule.comap S.toSubmodule.subtype) where
   toFun f := Submodule.liftQ _ ((f : Module.Dual k V) ∘ₗ S.toSubmodule.subtype) fun x hx ↦
-    mem_dualAnnihilator.1 f.2 x hx
+    mem_dualAnnihilator.1 f.property x hx
   map_add' _ _ := Submodule.linearMap_qext _ rfl
   map_smul' _ _ := Submodule.linearMap_qext _ rfl
 
@@ -270,7 +270,7 @@ theorem ker_dualAnnihilatorToDualSubquotient (U S : Subrepresentation ρ) :
   simp only [LinearMap.mem_ker, Submodule.mem_comap, Submodule.subtype_apply]
   refine ⟨fun h ↦ mem_dualAnnihilator.2 fun x hx ↦ ?_, fun h ↦ Submodule.linearMap_qext _ ?_⟩
   · simpa using congr($h (Submodule.Quotient.mk ⟨x, hx⟩))
-  · exact LinearMap.ext fun x ↦ mem_dualAnnihilator.1 h x x.2
+  · exact LinearMap.ext fun x ↦ mem_dualAnnihilator.1 h x x.property
 
 /-- For `U ≤ S`, every linear form on `S / U` comes from a linear form on `V` vanishing on `U`. -/
 theorem dualAnnihilatorToDualSubquotient_surjective {U S : Subrepresentation ρ} (h : U ≤ S) :
@@ -309,8 +309,8 @@ def orderIsoMapComap (e : ρ.Equiv σ) : Subrepresentation ρ ≃o Subrepresenta
     exact ⟨ρ w x, S.apply_mem_toSubmodule w hx, e.apply_apply w x⟩⟩
   invFun S := ⟨S.toSubmodule.comap (e.toLinearEquiv : V →ₗ[k] V'), by
     intro w x hx
-    rw [Submodule.mem_comap, LinearEquiv.coe_coe, e.toLinearEquiv_apply, e.coe_toIntertwiningMap,
-      e.apply_apply]
+    rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap, e.toLinearEquiv_apply,
+      e.coe_toIntertwiningMap, e.apply_apply]
     exact S.apply_mem_toSubmodule w hx⟩
   left_inv S := toSubmodule_injective
     (Submodule.comap_map_eq_of_injective e.toLinearEquiv.injective _)
@@ -340,7 +340,7 @@ noncomputable def subquotientEquiv (e : ρ.Equiv σ) (S U : Subrepresentation ρ
       Submodule.subtype_apply, Submodule.subtype_apply]
     exact (mem_orderIsoMapComap_iff e U).symm) fun w ↦ by
     refine Submodule.linearMap_qext _ (LinearMap.ext fun x ↦ ?_)
-    simp only [LinearMap.comp_apply, Submodule.mkQ_apply, LinearEquiv.coe_coe,
+    simp only [LinearMap.comp_apply, Submodule.mkQ_apply, LinearEquiv.coe_toLinearMap,
       subquotient_apply_mk, Submodule.Quotient.equiv_apply, Submodule.mapQ_apply]
     congr 1
     exact Subtype.ext (e.apply_apply w x)
@@ -419,7 +419,7 @@ def translateFun (g : G) (U : Subrepresentation (ρ.comp N.subtype)) :
   apply_mem_toSubmodule n := by
     rintro _ ⟨u, hu, rfl⟩
     refine ⟨ρ (g⁻¹ * n * g) u, U.apply_mem_toSubmodule ⟨g⁻¹ * n * g, ?_⟩ hu, ?_⟩
-    · simpa using ‹N.Normal›.conj_mem _ n.2 g⁻¹
+    · simpa using ‹N.Normal›.conj_mem _ n.property g⁻¹
     · simp only [MonoidHom.coe_comp, Subgroup.coe_subtype, Function.comp_apply]
       rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
       simp [mul_assoc]
@@ -548,7 +548,7 @@ noncomputable def subquotientEquivOfIntertwiningMap (f : ρ.IntertwiningMap σ)
     (hinj : ∀ x ∈ S, f x ∈ U' → x ∈ U) (hsurj : ∀ y ∈ S', ∃ x ∈ S, f x - y ∈ U') :
     (S.subquotient U).Equiv (S'.subquotient U') :=
   Representation.IntertwiningMap.ofBijective
-    { toLinearMap := Submodule.mapQ _ _ (f.toLinearMap.restrict hS) fun x hx ↦ hU x x.2 hx
+    { toLinearMap := Submodule.mapQ _ _ (f.toLinearMap.restrict hS) fun x hx ↦ hU x x.property hx
       isIntertwining' w := by
         refine Submodule.linearMap_qext _ (LinearMap.ext fun x ↦ ?_)
         simp only [LinearMap.comp_apply, Submodule.mkQ_apply, Submodule.mapQ_apply,
@@ -559,9 +559,9 @@ noncomputable def subquotientEquivOfIntertwiningMap (f : ρ.IntertwiningMap σ)
     · induction q using Submodule.Quotient.induction_on with | _ x
       change Submodule.Quotient.mk _ = 0 at hq
       rw [Submodule.Quotient.mk_eq_zero] at hq ⊢
-      exact hinj x x.2 hq
+      exact hinj x x.property hq
     · induction q using Submodule.Quotient.induction_on with | _ y
-      obtain ⟨x, hx, hxy⟩ := hsurj y y.2
+      obtain ⟨x, hx, hxy⟩ := hsurj y y.property
       refine ⟨Submodule.Quotient.mk ⟨x, hx⟩, ?_⟩
       change Submodule.Quotient.mk _ = _
       rw [Submodule.Quotient.eq]
@@ -628,7 +628,7 @@ theorem inf_lt_of_isIrreducible {U S : Subrepresentation ρ}
   refine inf_le_right.lt_of_ne fun h ↦ hirr.bot_ne_top (eq_top_iff.2 fun q _ ↦ ?_)
   induction q using Submodule.Quotient.induction_on with | _ x
   refine (Submodule.mem_bot k).2 ((Submodule.Quotient.mk_eq_zero _).2 ?_)
-  exact (mem_inf.1 (h.symm ▸ x.2 : (x : V) ∈ U ⊓ S)).1
+  exact (mem_inf.1 (h.symm ▸ x.property : (x : V) ∈ U ⊓ S)).1
 
 /-- The subrepresentation `⊤` is equivalent to `ρ`. -/
 def topEquiv : (⊤ : Subrepresentation ρ).toRepresentation.Equiv ρ :=
@@ -647,7 +647,7 @@ theorem exists_mem_inf_sub_mem_of_isIrreducible {U S T : Subrepresentation ρ}
   let I : Subrepresentation (S.subquotient U) :=
     ⟨(T.toSubmodule.comap S.toSubmodule.subtype).map (Submodule.mkQ _), by
       rintro w _ ⟨x, hx, rfl⟩
-      exact ⟨⟨ρ w x, S.apply_mem_toSubmodule w x.2⟩, T.apply_mem_toSubmodule w hx, rfl⟩⟩
+      exact ⟨⟨ρ w x, S.apply_mem_toSubmodule w x.property⟩, T.apply_mem_toSubmodule w hx, rfl⟩⟩
   rcases hirr.eq_bot_or_eq_top I with h | h
   · refine absurd (fun x hx ↦ ?_) hT
     have hI : Submodule.Quotient.mk ⟨x, hx.2⟩ ∈ I := ⟨⟨x, hx.2⟩, hx.1, rfl⟩
@@ -656,7 +656,7 @@ theorem exists_mem_inf_sub_mem_of_isIrreducible {U S T : Subrepresentation ρ}
     rwa [Submodule.Quotient.mk_eq_zero] at this
   · have hI : Submodule.Quotient.mk ⟨y, hy⟩ ∈ I := h ▸ Submodule.mem_top
     obtain ⟨x, hxT, hx⟩ := hI
-    refine ⟨x, ⟨hxT, x.2⟩, ?_⟩
+    refine ⟨x, ⟨hxT, x.property⟩, ?_⟩
     exact (Submodule.Quotient.eq (U.toSubmodule.comap S.toSubmodule.subtype)).1 hx
 
 /-- A nonzero subrepresentation `A` of a finite-dimensional representation has a maximal proper
@@ -667,7 +667,7 @@ theorem exists_lt_isIrreducible_subquotient [FiniteDimensional k V] {A : Subrepr
     ⟨⊥, bot_lt_iff_ne_bot.2 hA⟩
   replace hBA : B < A := hBA
   refine ⟨B, hBA, ?_⟩
-  obtain ⟨x, hxA, hxB⟩ := IsConcreteLE.exists_of_lt hBA
+  obtain ⟨x, hxA, hxB⟩ := exists_mem_notMem_of_lt hBA
   have hx : (Submodule.Quotient.mk ⟨x, hxA⟩ :
       A.toSubmodule ⧸ B.toSubmodule.comap A.toSubmodule.subtype) ≠ 0 := by
     rwa [Ne, Submodule.Quotient.mk_eq_zero]
@@ -681,7 +681,7 @@ theorem exists_lt_isIrreducible_subquotient [FiniteDimensional k V] {A : Subrepr
   let T' : Subrepresentation ρ :=
     ⟨(T.toSubmodule.comap (Submodule.mkQ _)).map A.toSubmodule.subtype, by
       rintro w _ ⟨y, hy, rfl⟩
-      exact ⟨⟨ρ w y, A.apply_mem_toSubmodule w y.2⟩, T.apply_mem_toSubmodule w hy, rfl⟩⟩
+      exact ⟨⟨ρ w y, A.apply_mem_toSubmodule w y.property⟩, T.apply_mem_toSubmodule w hy, rfl⟩⟩
   have hmem (y : A.toSubmodule) : (y : V) ∈ T' ↔ Submodule.Quotient.mk y ∈ T :=
     ⟨fun ⟨y', hy', h⟩ ↦ Subtype.ext h ▸ hy', fun h ↦ ⟨y, h, rfl⟩⟩
   have hBT : B ≤ T' := fun y hy ↦ (hmem ⟨y, hBA.le hy⟩).2 <| by
@@ -689,7 +689,7 @@ theorem exists_lt_isIrreducible_subquotient [FiniteDimensional k V] {A : Subrepr
     exact T.toSubmodule.zero_mem
   have hTA : T' ≤ A := by
     rintro _ ⟨y, -, rfl⟩
-    exact y.2
+    exact y.property
   rcases hTA.lt_or_eq with hlt | heq
   · have hTB : T' = B := (lt_or_eq_of_le hBT).resolve_left (hmax T' hlt) |>.symm
     refine Or.inl (eq_bot_iff.2 fun q hq ↦ ?_)
@@ -699,7 +699,7 @@ theorem exists_lt_isIrreducible_subquotient [FiniteDimensional k V] {A : Subrepr
     exact (Submodule.mem_bot k).2 ((Submodule.Quotient.mk_eq_zero _).2 this)
   · refine Or.inr (eq_top_iff.2 fun q _ ↦ ?_)
     induction q using Submodule.Quotient.induction_on with | _ y
-    have hy : (y : V) ∈ T' := by rw [heq]; exact y.2
+    have hy : (y : V) ∈ T' := by rw [heq]; exact y.property
     exact (hmem y).1 hy
 
 section TensorProduct
@@ -722,7 +722,8 @@ theorem exists_subquotient_tprod_equiv_of_subrepresentation [FiniteDimensional k
     have h0 (z : (⊥ : Subrepresentation ρ).toSubmodule ⊗[k] V') : z = 0 := by
       induction z using TensorProduct.inductionOn with
       | tmul a b =>
-        rw [show a = 0 from Subtype.ext ((Submodule.mem_bot k).1 a.2), TensorProduct.zero_tmul]
+        rw [show a = 0 from Subtype.ext ((Submodule.mem_bot k).1 a.property),
+            TensorProduct.zero_tmul]
       | add a b ha hb => rw [ha, hb, add_zero]
     have := hirr.nontrivial
     obtain ⟨q₁, q₂, hq⟩ :=
@@ -741,7 +742,7 @@ theorem exists_subquotient_tprod_equiv_of_subrepresentation [FiniteDimensional k
     rTensor_exact V' (fun y ↦ by
       change Submodule.mkQ _ y = 0 ↔ _
       rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-      exact ⟨fun hy ↦ ⟨⟨y, hy⟩, rfl⟩, by rintro ⟨y, rfl⟩; exact y.2⟩)
+      exact ⟨fun hy ↦ ⟨⟨y, hy⟩, rfl⟩, by rintro ⟨y, rfl⟩; exact y.property⟩)
       (Submodule.mkQ_surjective _)
   by_cases h : ι.range ⊓ S ≤ U
   · -- the subquotient survives in `(A / B) ⊗ σ`

@@ -162,12 +162,12 @@ theorem isZero_upperStar_obj_upperShriek_obj_lowerShriek_obj_padicAlgCl
         ((boundedConstructibleLowerShriek ℓ j).obj M))) := by
   have := noetherianSpace_left_of_over U
   obtain ⟨E, M₀, ⟨e⟩⟩ := exists_padicAlgCl_iso_integralModel (X := U.left) ℓ M
-  have h₀ := isZero_upperStar_obj_upperShriek_obj_lowerShriek_obj_padicIntegers ℓ E.1 f d sq j
+  have h₀ := isZero_upperStar_obj_upperShriek_obj_lowerShriek_obj_padicIntegers ℓ E.val f d sq j
     hgj M₀
   have := isIso_boundedConstructibleUpperShriekExtendScalars ℓ E f
   have := isIso_boundedConstructibleUpperShriekToPadicAlgCl ℓ E f
   -- `E`-coefficients
-  have h₁ : IsZero ((boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ g').obj
+  have h₁ : IsZero ((boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.val) ℓ g').obj
       ((ContinuousMapRingObj.boundedConstructibleUpperShriek ℓ E f).obj
         ((ContinuousMapRingObj.boundedConstructibleLowerShriek ℓ E j).obj
           ((boundedConstructibleExtendScalars U.left ℓ E).obj M₀)))) := by

@@ -73,8 +73,8 @@ adjoint (Stacks, Tag 0BQZ). -/
 private theorem koszulRegularImmersion_scalar_homology
     {Z Y : Scheme.{u}} (i : Z ⟶ Y) [IsClosedImmersion i]
     [HasDerivedCategory.{wY} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]
-    (hregular : ∀ z : Z, ∃ U : Y.affineOpens, i z ∈ U.1 ∧
-      ∃ (n : ℕ) (f : Fin n → Γ(Y, U.1)),
+    (hregular : ∀ z : Z, ∃ U : Y.affineOpens, i z ∈ U.val ∧
+      ∃ (n : ℕ) (f : Fin n → Γ(Y, U.val)),
         Ideal.span (Set.range f) = i.ker.ideal U ∧
           RingTheory.Sequence.IsKoszulRegular f)
     (r : LocallyConstant Z ℕ)
@@ -155,8 +155,8 @@ theorem koszulRegularImmersion_algebraDual_homology {Z Y : Scheme.{u}} (i : Z �
     [HasDerivedCategory.{wY} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]
     [HasDerivedCategory.{wA} (SheafOfModules.{u}
       (moduleRings (directImageAlgebraSpace i)))]
-    (hregular : ∀ z : Z, ∃ U : Y.affineOpens, i z ∈ U.1 ∧
-      ∃ (n : ℕ) (f : Fin n → Γ(Y, U.1)),
+    (hregular : ∀ z : Z, ∃ U : Y.affineOpens, i z ∈ U.val ∧
+      ∃ (n : ℕ) (f : Fin n → Γ(Y, U.val)),
         Ideal.span (Set.range f) = i.ker.ideal U ∧
           RingTheory.Sequence.IsKoszulRegular f)
     (r : LocallyConstant Z ℕ)

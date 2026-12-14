@@ -28,6 +28,61 @@ open AlgebraicGeometry CategoryTheory
 
 namespace CategoryTheory.Over.DescentDatum
 
+/-- Transport along a pair factoring through the universal pair is a composite with the
+universal transport. -/
+private theorem transport_left_eq_comp_universal {X S : Scheme.{u}} {f : X ⟶ S} {V : Over X}
+    (D : Over.DescentDatum f V) {T : Scheme.{u}} (g : T ⟶ Limits.pullback (V.hom ≫ f) f)
+    (t₁ t₂ : T ⟶ X) (h : t₁ ≫ f = t₂ ≫ f) (a : Over.mk t₁ ⟶ V)
+    (h₁ : g ≫ Limits.pullback.fst _ _ = a.left) (h₂ : g ≫ Limits.pullback.snd _ _ = t₂) :
+    (D.transport t₁ t₂ h a).left = g ≫ (D.transport (Limits.pullback.fst (V.hom ≫ f) f ≫ V.hom)
+      (Limits.pullback.snd _ _) (by rw [Category.assoc]; exact Limits.pullback.condition)
+      (Over.homMk (Limits.pullback.fst _ _))).left := by
+  have e₁ : g ≫ (Limits.pullback.fst (V.hom ≫ f) f ≫ V.hom) = t₁ := by
+    rw [← Category.assoc, h₁, Over.w a]
+    rfl
+  cases e₁
+  cases h₂
+  have ha : (Over.homMk g : Over.mk (g ≫ Limits.pullback.fst (V.hom ≫ f) f ≫ V.hom) ⟶
+      Over.mk (Limits.pullback.fst (V.hom ≫ f) f ≫ V.hom)) ≫
+        Over.homMk (Limits.pullback.fst _ _) = a := by
+    ext
+    exact h₁
+  rw [← ha]
+  exact congrArg (fun a ↦ a.left)
+    (D.transport_homMk_comp g (Limits.pullback.fst (V.hom ≫ f) f ≫ V.hom)
+      (Limits.pullback.snd _ _) _ (Over.homMk (Limits.pullback.fst _ _)))
+
+/-- Two morphisms into `Y` agree after `Y ⟶ Spec B` once they agree on the image of `B`. -/
+private theorem comp_toSpecΓ_map_eq {P Y : Scheme.{u}} {B : CommRingCat.{u}}
+    (φ : B ⟶ Γ(Y, ⊤)) (γ p : P ⟶ Y) (h : ∀ x, γ.appTop (φ x) = p.appTop (φ x)) :
+    γ ≫ Y.toSpecΓ ≫ Spec.map φ = p ≫ Y.toSpecΓ ≫ Spec.map φ := by
+  rw [← Category.assoc, Scheme.toSpecΓ_naturality, ← Category.assoc p,
+    Scheme.toSpecΓ_naturality, Category.assoc, Category.assoc,
+    ← Spec.map_comp, ← Spec.map_comp]
+  congr 2
+  ext x
+  exact h x
+
+/-- A morphism factors through `toSpecΓ` and the spectrum of its global sections map. -/
+private theorem toSpecΓ_map_appTop_isoSpec_inv {Y X : Scheme.{u}} [IsAffine X] (g : Y ⟶ X) :
+    Y.toSpecΓ ≫ Spec.map g.appTop ≫ X.isoSpec.inv = g := by
+  rw [← Category.assoc, ← Scheme.toSpecΓ_naturality, Category.assoc, ← Scheme.isoSpec_hom,
+    Iso.hom_inv_id, Category.comp_id]
+
+/-- Composing a ring equivalence with a base-changed algebra equivalence is injective. -/
+private theorem injective_comp_tensorProduct_map {R A B C D : Type u} [CommRing R] [CommRing A]
+    [CommRing B] [CommRing C] [CommRing D] [Algebra R A] [Algebra R B] [Algebra R C]
+    (ξ₂ : TensorProduct R A C ≃+* D) (ξₐ : B ≃ₐ[R] C) :
+    Function.Injective
+      (ξ₂.toRingHom.comp (Algebra.TensorProduct.map (AlgHom.id R A) ξₐ.toAlgHom).toRingHom) := by
+  have : ⇑(ξ₂.toRingHom.comp (Algebra.TensorProduct.map (AlgHom.id R A) ξₐ.toAlgHom).toRingHom) =
+      ξ₂ ∘ (Algebra.TensorProduct.congr (AlgEquiv.refl (R := R) (A₁ := A)) ξₐ) := by
+    ext t
+    simp [Algebra.TensorProduct.congr_apply]
+  rw [this]
+  exact ξ₂.injective.comp
+    (Algebra.TensorProduct.congr (AlgEquiv.refl (R := R) (A₁ := A)) ξₐ).injective
+
 /-- Descent data on an affine morphism along a flat surjective map of affine schemes are
 effective (Stacks, Tag 0245). -/
 theorem isEffective_of_isAffineHom_flat_affine {X S : Scheme.{u}}
@@ -49,19 +104,8 @@ theorem isEffective_of_isAffineHom_flat_affine {X S : Scheme.{u}}
   have hγnat {T : Scheme.{u}} (g : T ⟶ P) (t₁ t₂ : T ⟶ X)
       (h : t₁ ≫ f = t₂ ≫ f) (a : Over.mk t₁ ⟶ V)
       (h₁ : g ≫ pr₁ = a.left) (h₂ : g ≫ pr₂ = t₂) :
-      (D.transport t₁ t₂ h a).left = g ≫ γ := by
-    have e₁ : g ≫ (pr₁ ≫ V.hom) = t₁ := by
-      rw [← Category.assoc, h₁, Over.w a]
-      rfl
-    cases e₁
-    cases h₂
-    have ha : (Over.homMk g : Over.mk (g ≫ pr₁ ≫ V.hom) ⟶
-        Over.mk (pr₁ ≫ V.hom)) ≫ Over.homMk pr₁ = a := by
-      ext
-      exact h₁
-    rw [← ha]
-    exact congrArg (fun a ↦ a.left)
-      (D.transport_homMk_comp g (pr₁ ≫ V.hom) pr₂ hpr (Over.homMk pr₁))
+      (D.transport t₁ t₂ h a).left = g ≫ γ :=
+    transport_left_eq_comp_universal D g t₁ t₂ h a h₁ h₂
   let d : V.left ⟶ P := Limits.pullback.lift (𝟙 _) V.hom (by simp)
   have hd₁ : d ≫ pr₁ = 𝟙 _ := Limits.pullback.lift_fst _ _ _
   have hd₂ : d ≫ pr₂ = V.hom := Limits.pullback.lift_snd _ _ _
@@ -156,21 +200,15 @@ theorem isEffective_of_isAffineHom_flat_affine {X S : Scheme.{u}}
         (Limits.pullback.fst (pr₂ ≫ f) f).appTop y :=
     hP₂.tensorEquiv_tmul rfl rfl
   let ξₐ : TensorProduct R A' E ≃ₐ[R] Γ(P, ⊤) :=
-    { ξ with
-      commutes' := fun r ↦ by
-        change ξ (algebraMap R (TensorProduct R A' E) r) = algebraMap R Γ(P, ⊤) r
-        rw [Algebra.TensorProduct.algebraMap_apply, ξ_tmul, map_one, mul_one]
-        rfl }
+    .ofCommutes ξ fun r ↦ by
+      change ξ (algebraMap R (TensorProduct R A' E) r) = algebraMap R Γ(P, ⊤) r
+      rw [Algebra.TensorProduct.algebraMap_apply, ξ_tmul, map_one, mul_one]
+      rfl
   have ξₐ_apply : ∀ t, ξₐ t = ξ t := fun _ ↦ rfl
   let Θ : TensorProduct R A' (TensorProduct R A' E) →+* Γ(P₂, ⊤) :=
     ξ₂.toRingHom.comp (Algebra.TensorProduct.map (AlgHom.id R A') ξₐ.toAlgHom).toRingHom
-  have Θ_inj : Function.Injective Θ := by
-    have : ⇑Θ = ξ₂ ∘ (Algebra.TensorProduct.congr (AlgEquiv.refl (R := R) (A₁ := A')) ξₐ) := by
-      ext t
-      simp [Θ, Algebra.TensorProduct.congr_apply]
-    rw [this]
-    exact ξ₂.injective.comp
-      (Algebra.TensorProduct.congr (AlgEquiv.refl (R := R) (A₁ := A')) ξₐ).injective
+  have Θ_inj : Function.Injective Θ :=
+    injective_comp_tensorProduct_map ξ₂ ξₐ
   have Θ_tmul : ∀ (a : A') (t : TensorProduct R A' E), Θ (TensorProduct.tmul R a t) =
       (Limits.pullback.snd (pr₂ ≫ f) f).appTop a *
         (Limits.pullback.fst (pr₂ ≫ f) f).appTop (ξ t) := by
@@ -228,11 +266,8 @@ theorem isEffective_of_isAffineHom_flat_affine {X S : Scheme.{u}}
     IsPullback.of_horiz_isIso ⟨(Scheme.isoSpec_inv_naturality f).symm⟩
   have hQ := hsq.paste_horiz hiso
   have hjw : V.left.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (algebraMap A' E)) ≫ X.isoSpec.inv =
-      V.hom := by
-    rw [← Category.assoc]
-    change V.left.toSpecΓ ≫ Spec.map V.hom.appTop ≫ X.isoSpec.inv = V.hom
-    rw [← Category.assoc, ← Scheme.toSpecΓ_naturality, Category.assoc, ← Scheme.isoSpec_hom,
-      Iso.hom_inv_id, Category.comp_id]
+      V.hom :=
+    toSpecΓ_map_appTop_isoSpec_inv V.hom
   let nS : Spec (.of D₀) ⟶ S :=
     Spec.map (CommRingCat.ofHom (algebraMap R D₀)) ≫ S.isoSpec.inv
   let q : V.left ⟶ Spec (.of D₀) :=
@@ -253,13 +288,8 @@ theorem isEffective_of_isAffineHom_flat_affine {X S : Scheme.{u}}
   have hga : g ≫ γ = (D.transport f₁ f₂ h a).left :=
     (hγnat g f₁ f₂ h a hg₁ hg₂).symm
   have hinv : γ ≫ q = pr₁ ≫ q := by
-    dsimp only [q]
-    rw [← Category.assoc, Scheme.toSpecΓ_naturality, ← Category.assoc pr₁,
-      Scheme.toSpecΓ_naturality, Category.assoc, Category.assoc,
-      ← Spec.map_comp, ← Spec.map_comp]
-    congr 2
-    ext x
-    have hx := EDatum.δ_of_mem_descended x.2
+    refine comp_toSpecΓ_map_eq _ γ pr₁ fun x ↦ ?_
+    have hx := EDatum.δ_of_mem_descended x.property
     have he := δ_apply x
     rw [hx, ξ_tmul, map_one, one_mul] at he
     exact he.symm

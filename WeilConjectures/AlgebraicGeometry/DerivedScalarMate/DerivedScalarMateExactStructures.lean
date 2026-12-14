@@ -22,8 +22,7 @@ import all WeilConjectures.Algebra.Homology.RingedTensorCorner.ProjectionMateExa
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option synthInstance.maxSize 4096
-attribute [local implicit_reducible] CategoryTheory.Functor.map₂HomologicalComplex
-  AlgebraicGeometry.Scheme.ProjectionRestriction.resolving
+attribute [local implicit_reducible] AlgebraicGeometry.Scheme.ProjectionRestriction.resolving
   AlgebraicGeometry.Scheme.proEtaleFlatRepresentatives
 universe u
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated

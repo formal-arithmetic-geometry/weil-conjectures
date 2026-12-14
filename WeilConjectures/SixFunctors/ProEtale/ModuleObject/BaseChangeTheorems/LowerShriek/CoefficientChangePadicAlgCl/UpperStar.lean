@@ -43,8 +43,9 @@ lemma boundedConstructibleUpperStarToPadicAlgClIso_hom_app_hom
     (K : Dᵇc(Y.left)⟦Profinite.continuousMapRingObj E⟧) :
     ((boundedConstructibleUpperStarToPadicAlgClIso ℓ E f).hom.app K).hom =
       (derivedPullIso (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) f.left).hom.app K.obj := by
+  delta boundedConstructibleUpperStarToPadicAlgClIso
   simp only [Functor.comp_obj, boundedConstructibleToPadicAlgCl_obj_obj,
-    boundedConstructibleUpperStar_obj_obj, boundedConstructibleUpperStarToPadicAlgClIso,
+    boundedConstructibleUpperStar_obj_obj,
     Functor.whiskeringRight_obj_obj, boundedConstructibleToPadicAlgClCompatibility,
     ObjectProperty.liftCompιIso, boundedConstructibleUpperStarCompatibility,
     Functor.FullyFaithful.preimageIso_hom, Iso.trans_hom, Functor.isoWhiskerLeft_hom, Iso.refl_hom,
@@ -58,8 +59,9 @@ lemma boundedConstructibleUpperStarToPadicAlgClIso_inv_app_hom
     (K : Dᵇc(Y.left)⟦Profinite.continuousMapRingObj E⟧) :
     ((boundedConstructibleUpperStarToPadicAlgClIso ℓ E f).inv.app K).hom =
       (derivedPullIso (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) f.left).inv.app K.obj := by
+  delta boundedConstructibleUpperStarToPadicAlgClIso
   simp only [Functor.comp_obj, boundedConstructibleUpperStar_obj_obj,
-    boundedConstructibleToPadicAlgCl_obj_obj, boundedConstructibleUpperStarToPadicAlgClIso,
+    boundedConstructibleToPadicAlgCl_obj_obj,
     Functor.whiskeringRight_obj_obj, boundedConstructibleToPadicAlgClCompatibility,
     ObjectProperty.liftCompιIso, boundedConstructibleUpperStarCompatibility,
     Functor.FullyFaithful.preimageIso_inv, Iso.trans_inv, Iso.symm_inv, Functor.isoWhiskerLeft_inv,

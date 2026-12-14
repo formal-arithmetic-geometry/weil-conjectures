@@ -142,9 +142,9 @@ theorem strictLocal_section_pullback
     (hpoint : ∀ j : SmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s),
       t ≫ (Scheme.strictHenselizationAffineCone s).π.app (op (op j)) ≫
         (Spec (unop ((equivSmallModel.{u}
-          (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1.left)).isoSpec.inv =
+          (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).obj.left)).isoSpec.inv =
         ((equivSmallModel.{u}
-          (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).2.left)
+          (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).val.left)
     (q : X' ⟶ pullback f (Scheme.strictLocalizationToBase s))
     (hqt : q ≫ pullback.snd f (Scheme.strictLocalizationToBase s) = f' ≫ t)
     (hq : q ≫ pullback.fst f (Scheme.strictLocalizationToBase s) = g')
@@ -158,8 +158,8 @@ theorem strictLocal_section_pullback
           (pullback.fst f (Scheme.strictLocalizationToBase s)) g' hq.symm).inv.app F) =
       geometricFibreSectionRestriction Λ sq F
         ((Scheme.AffineEtale.Spec Y).obj
-        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1)
-        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).2 ≫
+        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).obj)
+        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).val ≫
       (Sheaf.ΓNatIsoSheafSections _ _
         (IsTerminal.isTerminalOfObj
           (MorphismProperty.Over.forget @AlgebraicGeometry.Etale ⊤ X')
@@ -171,7 +171,7 @@ theorem strictLocal_section_pullback
   let K := (upperStar (ModuleCat.{u + 1} Λ) q).obj H
   let G := (upperStar (ModuleCat.{u + 1} Λ) g').obj F
   let V := (Scheme.AffineEtale.Spec Y).obj
-    ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1
+    ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).obj
   let U := f.Etale.obj V
   let δ := qcqsStrictLocalNeighbourhoodSection f s j
   let θ : Scheme.Etale.mk (𝟙 X') ⟶ q.Etale.obj (Scheme.Etale.mk (𝟙 _)) :=
@@ -236,7 +236,7 @@ theorem strictLocal_section_pullback
   rw [← G.obj.map_comp_assoc, ← op_comp]
   have hlift : θ ≫ q.Etale.map δ ≫ c.inv.app U =
       geometricFibreSectionLift sq V
-        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).2 := by
+        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).val := by
     apply MorphismProperty.Over.Hom.ext
     apply pullback.hom_ext
     · change θ.left ≫ (q.Etale.map δ).left ≫ (c.inv.app U).left ≫
@@ -278,7 +278,7 @@ theorem strictLocal_section_pullback
     · exact (θ ≫ q.Etale.map δ ≫ c.inv.app U).w.trans
         (geometricFibreSectionLift sq V
           ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj
-            j).2).w.symm
+            j).val).w.symm
   erw [Category.assoc θ (q.Etale.map δ) (c.inv.app U), hlift]
   rfl
 

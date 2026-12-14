@@ -72,8 +72,8 @@ theorem IsPunctuallyPureOfWeight.exists_units_norm_eq {F : WeilSheaf k₀ l X} {
       (F.stalk x).frobeniusEnd.HasEigenvalue α
   · obtain ⟨x, α, hα⟩ := hex
     have hq : (0 : ℝ) < Nat.card k₀ := by exact_mod_cast Nat.card_pos
-    set d := (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1
-    have hd : d ≠ 0 := Scheme.Hom.degreeOver_ne_zero _ x.2
+    set d := (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val
+    have hd : d ≠ 0 := Scheme.Hom.degreeOver_ne_zero _ x.property
     have hαw : ‖ι α‖ = ((Nat.card k₀ : ℝ) ^ d) ^ (w / 2) := by
       rw [hw x α hα, Scheme.Hom.residueCard, Nat.cast_pow]
     have hα0 : α ≠ 0 := by

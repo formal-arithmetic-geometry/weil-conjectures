@@ -96,7 +96,7 @@ private theorem homogeneous_localization_zero
     (𝒜 : ℕ → σ) [GradedRing 𝒜] (f : A) (b : ℕ)
     (hb : 0 < b) (hf : f ∈ 𝒜 b) (u : A) (n : ℕ) (hu : u ∈ 𝒜 n)
     (h : ∀ p : basicOpen 𝒜 f,
-      algebraMap A (Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) u = 0) :
+      algebraMap A (Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) u = 0) :
     algebraMap A (LocalizedModule.Away f A) u = 0 := by
   classical
   by_contra hzero
@@ -139,35 +139,35 @@ theorem basicOpen_localization_detection
     (hb : 0 < b) (hf : f ∈ 𝒜 b) (z w : LocalizedModule.Away f A)
     (h : ∀ p : basicOpen 𝒜 f,
       IsLocalization.map (M := Submonoid.powers f)
-        (T := p.1.asHomogeneousIdeal.toIdeal.primeCompl)
-        (Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) (RingHom.id A)
-        (Submonoid.powers_le.mpr p.2) z =
+        (T := p.val.asHomogeneousIdeal.toIdeal.primeCompl)
+        (Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) (RingHom.id A)
+        (Submonoid.powers_le.mpr p.property) z =
       IsLocalization.map (M := Submonoid.powers f)
-        (T := p.1.asHomogeneousIdeal.toIdeal.primeCompl)
-        (Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) (RingHom.id A)
-        (Submonoid.powers_le.mpr p.2) w) : z = w := by
+        (T := p.val.asHomogeneousIdeal.toIdeal.primeCompl)
+        (Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) (RingHom.id A)
+        (Submonoid.powers_le.mpr p.property) w) : z = w := by
   classical
   apply sub_eq_zero.mp
   obtain ⟨a, s, has⟩ := IsLocalization.exists_mk'_eq (Submonoid.powers f) (z - w)
   have ha (p : basicOpen 𝒜 f) :
-      algebraMap A (Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) a = 0 := by
+      algebraMap A (Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) a = 0 := by
     let F := IsLocalization.map (M := Submonoid.powers f) (S := LocalizedModule.Away f A)
-      (T := p.1.asHomogeneousIdeal.toIdeal.primeCompl)
-      (Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) (RingHom.id A)
-      (Submonoid.powers_le.mpr p.2)
+      (T := p.val.asHomogeneousIdeal.toIdeal.primeCompl)
+      (Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) (RingHom.id A)
+      (Submonoid.powers_le.mpr p.property)
     have hz : F (IsLocalization.mk' (LocalizedModule.Away f A) a s) = 0 := by
       rw [has, map_sub]
       exact sub_eq_zero.mpr (h p)
     rw [IsLocalization.map_mk'] at hz
-    exact (IsLocalization.map_eq_zero_iff p.1.asHomogeneousIdeal.toIdeal.primeCompl
-      (Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) a).mpr
+    exact (IsLocalization.map_eq_zero_iff p.val.asHomogeneousIdeal.toIdeal.primeCompl
+      (Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) a).mpr
       ((IsLocalization.mk'_eq_zero_iff
-        (S := Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) a _).mp hz)
+        (S := Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) a _).mp hz)
   have hcomp (i : ℕ) :
       algebraMap A (LocalizedModule.Away f A) (DirectSum.decompose 𝒜 a i : A) = 0 := by
     apply homogeneous_localization_zero 𝒜 f b hb hf _ i (DirectSum.decompose 𝒜 a i).prop
     intro p
-    exact localization_kernel_isHomogeneous 𝒜 p.1.asHomogeneousIdeal i (ha p)
+    exact localization_kernel_isHomogeneous 𝒜 p.val.asHomogeneousIdeal i (ha p)
   have ha0 : algebraMap A (LocalizedModule.Away f A) a = 0 := by
     rw [← DirectSum.sum_support_decompose 𝒜 a, map_sum]
     exact Finset.sum_eq_zero fun i _ ↦ hcomp i

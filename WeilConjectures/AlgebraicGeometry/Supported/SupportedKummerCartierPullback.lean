@@ -48,28 +48,29 @@ private theorem exists_pullback_ideal_iso (g : T' ⟶ T)
     obtain ⟨U, hyU, b, -, hU⟩ := hJ (g y)
     obtain ⟨s, hs⟩ := J.exists_toModulesι_app_eq (hU ▸ Ideal.mem_span_singleton_self b)
     obtain ⟨V, hyV, hVU, e, he⟩ :=
-      Modules.exists_isFreeGenerator ((Modules.pullback g).obj J.toModules) (W := g ⁻¹ᵁ U.1) hyU
+      Modules.exists_isFreeGenerator ((Modules.pullback g).obj J.toModules) (W := g ⁻¹ᵁ U.val) hyU
     obtain ⟨a, ha⟩ := he.exists_smul_eq (((Modules.pullback g).obj J.toModules).presheaf.map
-      (homOfLE hVU).op (((Modules.pullbackPushforwardAdjunction g).unit.app J.toModules).app U.1 s))
+      (homOfLE hVU).op (((Modules.pullbackPushforwardAdjunction g).unit.app J.toModules).app U.val
+          s))
     have hV : (J.comap g).ideal V =
-        Ideal.span {T'.presheaf.map (homOfLE hVU).op (g.app U.1 b)} := by
+        Ideal.span {T'.presheaf.map (homOfLE hVU).op (g.app U.val b)} := by
       rw [J.ideal_comap_appLE g U V hVU, hU, Ideal.map_span, Set.image_singleton]
       rfl
-    obtain ⟨a', ha'⟩ : ∃ a' : Γ(T', V.1), a' * T'.presheaf.map (homOfLE hVU).op (g.app U.1 b) =
-        (J.comap g).toModulesι.app V.1 (φ.app V.1 e) :=
+    obtain ⟨a', ha'⟩ : ∃ a' : Γ(T', V.val), a' * T'.presheaf.map (homOfLE hVU).op (g.app U.val b) =
+        (J.comap g).toModulesι.app V.val (φ.app V.val e) :=
       Ideal.mem_span_singleton'.1 (by
         rw [← hV]
         exact ((J.comap g).range_toModulesι_app V).subset ⟨_, rfl⟩)
-    have h1 := congrArg ((J.pullbackToModulesι g).app V.1) ha
+    have h1 := congrArg ((J.pullbackToModulesι g).app V.val) ha
     rw [Modules.Hom.app_smul, Modules.Hom.app_presheaf_map, pullbackToModulesι_app_unit, hs,
       ← hφ, Modules.Hom.comp_app] at h1
     rw [ConcreteCategory.comp_apply, ← ha'] at h1
     have haa' : a * a' = 1 := by
-      have h2 : (a * a' - 1) * T'.presheaf.map (homOfLE hVU).op (g.app U.1 b) = 0 := by
+      have h2 : (a * a' - 1) * T'.presheaf.map (homOfLE hVU).op (g.app U.val b) = 0 := by
         rw [sub_mul, one_mul, mul_assoc]
         exact sub_eq_zero.2 h1
       exact sub_eq_zero.1 (mem_nonZeroDivisors_iff_right.1 (hJ'.mem_nonZeroDivisors hV) _ h2)
-    refine ⟨V.1, e, hyV, he, hJ'.isFreeGenerator _ fun V' h ↦ ?_⟩
+    refine ⟨V.val, e, hyV, he, hJ'.isFreeGenerator _ fun V' h ↦ ?_⟩
     rw [← ha', map_mul, Ideal.span_singleton_mul_left_unit
       ((IsUnit.of_mul_eq_one a (mul_comm a a' ▸ haa')).map _), ← (J.comap g).map_ideal h, hV,
       Ideal.map_span, Set.image_singleton]

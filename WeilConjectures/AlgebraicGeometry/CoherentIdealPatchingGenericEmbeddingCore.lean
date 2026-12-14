@@ -149,9 +149,9 @@ theorem coherent_ideal_patching_generic_embedding_core
       apply isZero_of_forall_affineOpens
       intro U
       refine ⟨fun a b ↦ ?_⟩
-      apply A.injective_toModulesι_app U.1
-      have zero (a : Γ(A.toModules, U.1)) : A.toModulesι.app U.1 a = 0 := by
-        have ha : A.toModulesι.app U.1 a ∈ (A.ideal U : Set Γ(Z, U.1)) := by
+      apply A.injective_toModulesι_app U.val
+      have zero (a : Γ(A.toModules, U.val)) : A.toModulesι.app U.val a = 0 := by
+        have ha : A.toModulesι.app U.val a ∈ (A.ideal U : Set Γ(Z, U.val)) := by
           rw [← A.range_toModulesι_app U]
           exact Set.mem_range_self a
         simpa [hbot] using ha

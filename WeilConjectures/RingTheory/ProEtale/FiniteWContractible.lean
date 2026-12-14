@@ -81,7 +81,7 @@ theorem Topology.IsConstructible.isClopen_preimage_val {X : Type*} [TopologicalS
     IsClopen (((↑) : Z → X) ⁻¹' s) := by
   induction hs using IsConstructible.empty_union_induction with
   | open_retrocompact U hUopen hUcomp =>
-    refine ⟨IsCompact.isClosed ?_, hUopen.preimage continuous_subtype_val⟩
+    refine ⟨IsCompact.isClosed ?_, hUopen.preimage continuous_subtypeVal⟩
     rw [Subtype.isCompact_iff, Subtype.image_preimage_coe]
     exact hUcomp.isCompact.inter_left hZ
   | union s _ t _ hs ht => exact hs.union ht
@@ -241,9 +241,9 @@ theorem IsWContractibleRing.of_finite [IsWContractibleRing A] [Module.Finite A B
     exact ⟨fun _ ↦ Ideal.isMaximal_under_of_isIntegral_of_isMaximal y.asIdeal,
       fun h ↦ Ideal.isMaximal_of_isIntegral_of_isMaximal_under y.asIdeal h⟩
   let p : closedPoints (PrimeSpectrum B) → closedPoints (PrimeSpectrum A) :=
-    fun y ↦ ⟨φ y.1, (hφE y.1).1 y.2⟩
+    fun y ↦ ⟨φ y.val, (hφE y.val).1 y.property⟩
   have hp : Continuous p :=
-    ((PrimeSpectrum.continuous_comap _).comp continuous_subtype_val).subtype_mk _
+    ((PrimeSpectrum.continuous_comap _).comp continuous_subtypeVal).subtype_mk _
   have : ExtremallyDisconnected (ConnectedComponents (PrimeSpectrum A)) :=
     IsWContractibleRing.extremallyDisconnected_connectedComponents
   have : ExtremallyDisconnected (closedPoints (PrimeSpectrum A)) :=
@@ -254,11 +254,11 @@ theorem IsWContractibleRing.of_finite [IsWContractibleRing A] [Module.Finite A B
     (isLocalHomeomorph_iff_isOpenEmbedding_restrict.2 fun x ↦ ?_)
   -- A clopen neighbourhood `U₀` of `x` containing no other point of the fibre of `x`.
   have hfin : (((↑) : closedPoints (PrimeSpectrum B) → PrimeSpectrum B) ⁻¹'
-      (φ ⁻¹' {φ x.1})).Finite :=
-    (Algebra.QuasiFinite.finite_comap_preimage_singleton (R := A) (S := B) (φ x.1)).preimage
+      (φ ⁻¹' {φ x.val})).Finite :=
+    (Algebra.QuasiFinite.finite_comap_preimage_singleton (R := A) (S := B) (φ x.val)).preimage
       Subtype.val_injective.injOn
   have hO : IsOpen ((((↑) : closedPoints (PrimeSpectrum B) → PrimeSpectrum B) ⁻¹'
-      (φ ⁻¹' {φ x.1})) \ {x})ᶜ :=
+      (φ ⁻¹' {φ x.val})) \ {x})ᶜ :=
     ((hfin.subset Set.sdiff_subset).isClosed).isOpen_compl
   obtain ⟨U₀, hU₀, hxU₀, hU₀O⟩ := isTopologicalBasis_isClopen.mem_nhds_iff.1
     (hO.mem_nhds (fun h ↦ h.2 rfl))
@@ -268,7 +268,7 @@ theorem IsWContractibleRing.of_finite [IsWContractibleRing A] [Module.Finite A B
   have hQ : IsClopen Q :=
     IsClopen.preimage (⟨h.isClosedMap _ hU₀.1, h.isOpenMap _ hU₀.2⟩ : IsClopen (h '' U₀))
       ConnectedComponents.continuous_coe
-  have hQE : ∀ y : closedPoints (PrimeSpectrum B), y.1 ∈ Q ↔ y ∈ U₀ := fun y ↦
+  have hQE : ∀ y : closedPoints (PrimeSpectrum B), y.val ∈ Q ↔ y ∈ U₀ := fun y ↦
     h.injective.mem_set_image
   have hQc : IsConstructible Q := hQ.isClosed.isCompact.isConstructible hQ.isOpen
   -- The image of `Q`, and the locus where `Q` has two distinct points.
@@ -343,16 +343,16 @@ theorem IsWContractibleRing.of_finite [IsWContractibleRing A] [Module.Finite A B
   have hinj : Set.InjOn p U := by
     intro y₁ hy₁ y₂ hy₂ heq
     by_contra hne
-    have hne' : y₁.1 ≠ y₂.1 := fun h ↦ hne (Subtype.ext h)
-    exact hy₁.2.2 (hchar' y₁.1 y₂.1 ((hQE y₁).2 hy₁.1) ((hQE y₂).2 hy₂.1) hne'
-      (congrArg Subtype.val heq) y₁.2 y₂.2)
+    have hne' : y₁.val ≠ y₂.val := fun h ↦ hne (Subtype.ext h)
+    exact hy₁.2.2 (hchar' y₁.val y₂.val ((hQE y₁).2 hy₁.1) ((hQE y₂).2 hy₂.1) hne'
+      (congrArg Subtype.val heq) y₁.property y₂.property)
   have hxC : p x ∈ C := by
-    refine ⟨⟨x.1, (hQE x).2 hxU₀, rfl⟩, fun hS ↦ ?_⟩
-    obtain ⟨y₁, y₂, hy₁, hy₂, hne, h₁, h₂⟩ := hchar _ hS (p x).2
-    have hc₁ : y₁ ∈ closedPoints (PrimeSpectrum B) := (hφE y₁).2 (h₁ ▸ (p x).2)
-    have hc₂ : y₂ ∈ closedPoints (PrimeSpectrum B) := (hφE y₂).2 (h₂ ▸ (p x).2)
+    refine ⟨⟨x.val, (hQE x).2 hxU₀, rfl⟩, fun hS ↦ ?_⟩
+    obtain ⟨y₁, y₂, hy₁, hy₂, hne, h₁, h₂⟩ := hchar _ hS (p x).property
+    have hc₁ : y₁ ∈ closedPoints (PrimeSpectrum B) := (hφE y₁).2 (h₁ ▸ (p x).property)
+    have hc₂ : y₂ ∈ closedPoints (PrimeSpectrum B) := (hφE y₂).2 (h₂ ▸ (p x).property)
     -- one of the two points differs from `x`
-    have key : ∀ y : closedPoints (PrimeSpectrum B), y.1 ∈ Q → φ y.1 = φ x.1 → y = x := by
+    have key : ∀ y : closedPoints (PrimeSpectrum B), y.val ∈ Q → φ y.val = φ x.val → y = x := by
       intro y hyQ hyφ
       by_contra hyx
       exact hU₀O ((hQE y).1 hyQ) ⟨hyφ, hyx⟩
@@ -366,13 +366,13 @@ theorem IsWContractibleRing.of_finite [IsWContractibleRing A] [Module.Finite A B
       exact hy.2
     · intro he'
       obtain ⟨y, hyQ, hy⟩ := he'.1
-      have hyc : y ∈ closedPoints (PrimeSpectrum B) := (hφE y).2 (hy ▸ e'.2)
+      have hyc : y ∈ closedPoints (PrimeSpectrum B) := (hφE y).2 (hy ▸ e'.property)
       have hpy : p ⟨y, hyc⟩ = e' := Subtype.ext hy
       exact ⟨⟨⟨y, hyc⟩, (hQE ⟨y, hyc⟩).1 hyQ, by rw [Set.mem_preimage, hpy]; exact he'⟩, hpy⟩
   refine ⟨U, hU.isOpen.mem_nhds ⟨hxU₀, hxC⟩, ?_⟩
   have : CompactSpace U := isCompact_iff_compactSpace.1 hU.isClosed.isCompact
   have hemb : IsClosedEmbedding (U.domRestrict p) :=
-    (hp.comp continuous_subtype_val).isClosedEmbedding (Set.injOn_iff_injective.1 hinj)
+    (hp.comp continuous_subtypeVal).isClosedEmbedding (Set.injOn_iff_injective.1 hinj)
   exact ⟨hemb.isEmbedding, hrange ▸ hC.isOpen⟩
 
 end Main

@@ -105,7 +105,7 @@ theorem isColimit_ringedNegativeKoszulBasis_base
     Nonempty (IsColimit (Cofan.mk
       ((ringedNegativeKoszul O 1 b m).X n)
       (fun I : {I : Finset (Fin 1) // n = -(I.card : ℤ)} ↦
-        ringedNegativeKoszulBasis O 1 b m I.1 n))) := by
+        ringedNegativeKoszulBasis O 1 b m I.val n))) := by
   classical
   let S := {I : Finset (Fin 1) // n = -(I.card : ℤ)}
   have sets (I : Finset (Fin 1)) : I = ∅ ∨ I = {0} :=
@@ -190,11 +190,11 @@ theorem isColimit_ringedNegativeKoszulBasis_step
     (h : ∀ n : ℤ, Nonempty (IsColimit (Cofan.mk
       ((ringedNegativeKoszul O (r + 1) (fun i ↦ b i.succ) m).X n)
       (fun I : {I : Finset (Fin (r + 1)) // n = -(I.card : ℤ)} ↦
-        ringedNegativeKoszulBasis O (r + 1) (fun i ↦ b i.succ) m I.1 n)))) :
+        ringedNegativeKoszulBasis O (r + 1) (fun i ↦ b i.succ) m I.val n)))) :
     Nonempty (IsColimit (Cofan.mk
       ((ringedNegativeKoszul O (r + 2) b m).X n)
       (fun I : {I : Finset (Fin (r + 2)) // n = -(I.card : ℤ)} ↦
-        ringedNegativeKoszulBasis O (r + 2) b m I.1 n))) := by
+        ringedNegativeKoszulBasis O (r + 2) b m I.val n))) := by
   classical
   let := SheafOfModules.isGrothendieckAbelian
     ((sheafCompose J (forget₂ CommRingCat RingCat)).obj O)
@@ -206,7 +206,7 @@ theorem isColimit_ringedNegativeKoszulBasis_step
   let F := ringedNegativeKoszulFactor O (b 0) m
   let Q := ringedNegativeKoszul O (r + 1) (fun i ↦ b i.succ) m
   let B (q : ℤ) (I : {I : Finset (Fin (r + 1)) // q = -(I.card : ℤ)}) :=
-    ringedNegativeKoszulBasis O (r + 1) (fun i ↦ b i.succ) m I.1 q
+    ringedNegativeKoszulBasis O (r + 1) (fun i ↦ b i.succ) m I.val q
   let hc (p q : ℤ) :=
     Cofan.isColimitMapCoconeEquiv (tensorLeft (F.X p)) _
       (Cofan.mk (Q.X q) (B q))
@@ -346,7 +346,7 @@ theorem isColimit_ringedNegativeKoszulBasis_succ
     Nonempty (IsColimit (Cofan.mk
       ((ringedNegativeKoszul O (r + 1) b m).X n)
       (fun I : {I : Finset (Fin (r + 1)) // n = -(I.card : ℤ)} ↦
-        ringedNegativeKoszulBasis O (r + 1) b m I.1 n))) := by
+        ringedNegativeKoszulBasis O (r + 1) b m I.val n))) := by
   induction r generalizing m n with
   | zero =>
       exact isColimit_ringedNegativeKoszulBasis_base O b m n

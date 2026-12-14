@@ -342,7 +342,7 @@ isomorphism out of `((f ≫ g).left)^*`, is its transport along `(f ≫ g).left 
 lemma upperStarComp_left_eq (f g : X ⟶ X) :
     (upperStarComp (Profinite.padicAlgClRingObj ℓ) f.left g.left :
       ((f ≫ g).left)^*⟦Profinite.padicAlgClRingObj ℓ⟧ ≅ _) =
-    eqToIso (congrArg (upperStar (Profinite.padicAlgClRingObj ℓ)) (Over.comp_left _ _ _ f g)) ≪≫
+    eqToIso (congrArg (upperStar (Profinite.padicAlgClRingObj ℓ)) (Over.comp_left f g)) ≪≫
       upperStarComp (Profinite.padicAlgClRingObj ℓ) f.left g.left := by
   rw [eqToIso_refl, Iso.refl_trans]
 
@@ -355,7 +355,7 @@ lemma powSuccStr_εIso_symm_hom (n : ℕ) :
       (Functor.Monoidal.εIso ((e.pow (n + 1)).hom.left)^*⟦Profinite.padicAlgClRingObj ℓ⟧).inv :=
   e.powSuccStr_symm_hom_eq_inv _ _
     (fun g ↦ Functor.Monoidal.εIso (g.left)^*⟦Profinite.padicAlgClRingObj ℓ⟧)
-    (fun f g ↦ upperStarComp_hom_app_unit_of_eq _ f.left g.left (Over.comp_left _ _ _ f g).symm
+    (fun f g ↦ upperStarComp_hom_app_unit_of_eq _ f.left g.left (Over.comp_left f g).symm
       _ (upperStarComp_left_eq ℓ f g)) n
 
 /-- The unit Weil sheaf for `e`, as a Weil sheaf for `e^{n+1}`, is the unit Weil sheaf for
@@ -500,7 +500,7 @@ lemma specAlgebraicClosure_comp_pow (n : ℕ) :
 /-- The geometric point `s` of the base is its unique point of degree `n`. -/
 noncomputable instance (n : ℕ) : Unique (frobeniusFixedPoints (Iso.refl (point k)) n) where
   default := ⟨specAlgebraicClosure k, Category.comp_id _, specAlgebraicClosure_comp_pow n⟩
-  uniq x := Subtype.ext ((Category.comp_id _).symm.trans x.2.1)
+  uniq x := Subtype.ext ((Category.comp_id _).symm.trans x.property.1)
 
 variable [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
   {X : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]

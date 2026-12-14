@@ -10,6 +10,7 @@ public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Presheaf.Pushfo
 public import Mathlib.CategoryTheory.Sites.LocallyBijective
 public import Mathlib.CategoryTheory.Sites.CoverLifting
 public import WeilConjectures.CategoryTheory.TwistedActionTensorRestriction
+public import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
 
 /-! # Explicit tensor comparisons for restriction of module sheaves
 

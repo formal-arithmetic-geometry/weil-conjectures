@@ -28,6 +28,10 @@ lemma upperStarShiftIntegralTateTwistDerivedIso_hom_eq
     (upperStarShiftIntegralTateTwistDerivedIso ℓ E g f d n).hom =
       (L((g)^*⟦Profinite.padicIntegersRingObj ℓ E⟧).commShiftIso n).hom.app
           ((DerivedCategory.singleFunctor _ 0).obj (integralTateTwistNat X ℓ E d)) ≫
-        (upperStarIntegralTateTwistDerivedIso ℓ E g f d).hom⟦n⟧' := rfl
+        (upperStarIntegralTateTwistDerivedIso ℓ E g f d).hom⟦n⟧' := by
+  simp only [upperStarShiftIntegralTateTwistDerivedIso,
+    upperStarIntegralTateTwistDerivedIso, Iso.trans_hom, Functor.mapIso_hom,
+    eqToIso.hom, eqToHom_refl, Category.id_comp]
+  rfl
 
 end AlgebraicGeometry.ProEtale

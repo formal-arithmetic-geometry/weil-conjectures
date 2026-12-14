@@ -198,7 +198,7 @@ theorem isLimit_stalkLowerStarFan [IsFinite f] [Etale f] {Ω : Type u} [Field Ω
     (eP : P ≅ Spec (.of Ω))
     (F : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) (condensedRingObj Λ X)) :
     Nonempty (IsLimit (Fan.mk ((y)^*⟦Λ⟧.obj ((f)_*⟦Λ⟧.obj F))
-      fun x : FibrePoints f y ↦ stalkLowerStarProj Λ x.2 F)) := by
+      fun x : FibrePoints f y ↦ stalkLowerStarProj Λ x.property F)) := by
   classical
   obtain ⟨U, g, hg, S, hS, fst, hy, hpb⟩ :=
     f.exists_etale_isPullback_sigma (y (eP.inv (IsLocalRing.closedPoint Ω)))
@@ -260,9 +260,9 @@ theorem isLimit_stalkLowerStarFan [IsFinite f] [Etale f] {Ω : Type u} [Field Ω
       hpb'.hom_ext (by simpa only [Category.assoc] using h) ((h4s s).trans (h4s t).symm)
     have := Scheme.isEmpty_of_isColimit_cofan (coproductIsCoproduct fun _ : S ↦ U) hst v v h'
     exact (this.false hP.some).elim
-  have hex (x : FibrePoints f y) : ∃ s : S, (v ≫ Sigma.ι (fun _ : S ↦ U) s) ≫ fst = x.1 := by
-    obtain ⟨x', hx'1, hx'2⟩ : ∃ x' : P ⟶ ∐ fun _ : S ↦ U, x' ≫ fst = x.1 ∧ x' ≫ fold = v :=
-      ⟨hpb'.lift x.1 v (x.2.trans hv.symm), hpb'.lift_fst _ _ _, hpb'.lift_snd _ _ _⟩
+  have hex (x : FibrePoints f y) : ∃ s : S, (v ≫ Sigma.ι (fun _ : S ↦ U) s) ≫ fst = x.val := by
+    obtain ⟨x', hx'1, hx'2⟩ : ∃ x' : P ⟶ ∐ fun _ : S ↦ U, x' ≫ fst = x.val ∧ x' ≫ fold = v :=
+      ⟨hpb'.lift x.val v (x.property.trans hv.symm), hpb'.lift_fst _ _ _, hpb'.lift_snd _ _ _⟩
     obtain ⟨s, hs⟩ := Scheme.exists_mem_range_of_isColimit_cofan
       (coproductIsCoproduct fun _ : S ↦ U) (x' (eP.inv (IsLocalRing.closedPoint Ω)))
     obtain ⟨w, hw⟩ := Scheme.exists_comp_eq_of_mem_range (Sigma.ι (fun _ : S ↦ U) s)
@@ -286,11 +286,11 @@ theorem isLimit_stalkLowerStarFan [IsFinite f] [Etale f] {Ω : Type u} [Field Ω
       (v)^*⟦Λ⟧.mapIso (asIso ((lowerStarBaseChange Λ hpb'.toCommSq).app F)))
     (fun x ↦ upperStarCompApp Λ (v ≫ Sigma.ι (fun _ : S ↦ U) (σ x)) fst F ≪≫
       (upperStarCongr Λ (hσ x)).app F) fun x ↦ ?_⟩
-  have hh : ((v ≫ Sigma.ι (fun _ : S ↦ U) (σ x)) ≫ fst) ≫ f = y := by rw [hσ x]; exact x.2
+  have hh : ((v ≫ Sigma.ι (fun _ : S ↦ U) (σ x)) ≫ fst) ≫ f = y := by rw [hσ x]; exact x.property
   have h₁ := stalkLowerStarProj_lowerStarBaseChange' Λ hpb'.toCommSq (h4s (σ x)) (hxy (σ x)) F
   have h₂ :=
     (upperStarCongr_hom_app_stalkLowerStarProj Λ hv.symm hh (hxy (σ x)) F)
-  have h₃ := stalkLowerStarProj_upperStarCongr_hom_app Λ (hσ x) hh x.2 F
+  have h₃ := stalkLowerStarProj_upperStarCongr_hom_app Λ (hσ x) hh x.property F
   have h₁' : ((upperStarComp Λ v g).app ((f)_*⟦Λ⟧.obj F)).hom ≫
       ((v)^*⟦Λ⟧.mapIso (asIso ((lowerStarBaseChange Λ hpb'.toCommSq).app F))).hom ≫
       stalkLowerStarProj Λ (h4s (σ x)) N =

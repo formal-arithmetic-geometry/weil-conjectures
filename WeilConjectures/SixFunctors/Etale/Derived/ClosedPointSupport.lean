@@ -62,8 +62,8 @@ theorem Set.Finite.of_isClosed_constructibleTopology {X : Type*} [TopologicalSpa
     rw [this]
     exact (NoetherianSpace.isCompact _).isOpen_constructibleTopology_of_isClosed (hs' hx)
   obtain ⟨t, ht⟩ := hK.isCompact.elim_finite_subcover (fun y : φ ⁻¹' s ↦ {ψ (φ y)})
-    (fun y ↦ hopen _ y.2) fun y hy ↦ Set.mem_iUnion.2 ⟨⟨y, hy⟩, rfl⟩
-  refine ((t.finite_toSet.image fun y ↦ φ y.1)).subset fun x hx ↦ ?_
+    (fun y ↦ hopen _ y.property) fun y hy ↦ Set.mem_iUnion.2 ⟨⟨y, hy⟩, rfl⟩
+  refine ((t.finite_toSet.image fun y ↦ φ y.val)).subset fun x hx ↦ ?_
   obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.1 (ht (show ψ x ∈ φ ⁻¹' s from hx))
   exact ⟨y, hy, congrArg WithTopology.ofTopology (Set.mem_singleton_iff.1 hxy).symm⟩
 
@@ -172,7 +172,7 @@ theorem exists_isFinite_isZero_upperStar_of_boundedConstructible [CommRing Λ] {
   by_contra hy
   have := hsub q hy
   rw [← compl_compl S, ← hU] at this
-  exact this y.2
+  exact this y.property
 
 end Etale
 

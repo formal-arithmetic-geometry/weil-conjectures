@@ -50,7 +50,7 @@ theorem exists_constantModSheaf_one_frobenius_baseChange_model
           (Etale.constantModSheaf Λ C p)) 1 x) i =
         (⟨1 ⊗ₜ[k] (e x i : V), by
           rw [LinearMap.Frobenius.mem_fixedPoints, hF',
-            LinearMap.Frobenius.mem_fixedPoints.mp (e x i).2]⟩ :
+            LinearMap.Frobenius.mem_fixedPoints.mp (e x i).property]⟩ :
           LinearMap.Frobenius.fixedPoints F') := by
   have : CompactSpace C := QuasiCompact.compactSpace_of_compactSpace f
   have : QuasiSeparatedSpace C := quasiSeparatedSpace_of_quasiSeparated f

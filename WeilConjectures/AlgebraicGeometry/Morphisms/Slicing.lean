@@ -109,7 +109,7 @@ theorem Smooth.exists_mem_etale_residueFieldMap {X S : Scheme.{u}} (f : X ⟶ S)
   have hd := @Scheme.Hom.dense_setOf_isClosed_finite_isSeparable _
     (IsLocalRing.ResidueField (S.presheaf.stalk (f x))) _ (f.fiberToSpecResidueField (f x)) this
   obtain ⟨y, hyU, -, hy⟩ := hd.inter_open_nonempty
-      (f.fiberι (f x) ⁻¹ᵁ U) (f.fiberι (f x) ⁻¹ᵁ U).2
+      (f.fiberι (f x) ⁻¹ᵁ U) (f.fiberι (f x) ⁻¹ᵁ U).is_open'
       ⟨f.asFiber x, by simpa [Scheme.Hom.fiberι_asFiber] using hx⟩
   refine ⟨f.fiberι _ y, hyU, ?_, f.etale_residueFieldMap_fiberι y ?_⟩
   · rw [← Scheme.Hom.comp_apply, Scheme.Hom.fiber_fac, Scheme.Hom.comp_apply,
@@ -132,13 +132,13 @@ theorem AffineSpace.exists_etale_comp_of_etale_residueFieldMap {n : Type u} [Fin
   have hE : 𝔸(n; U) ↘ U = iso.hom ≫ Spec.map φ ≫ U.isoSpec.inv := by
     rw [← AffineSpace.isoOfIsAffine_inv_over, Iso.hom_inv_id_assoc]
   set q := iso.hom w
-  have : q.asIdeal.IsPrime := q.2
+  have : q.asIdeal.IsPrime := q.isPrime
   have hq : ((Spec.map φ).residueFieldMap q).hom.Etale := by
     rw [Scheme.Hom.etale_residueFieldMap_congr hE,
       Scheme.Hom.etale_residueFieldMap_comp_iff_left,
       Scheme.Hom.etale_residueFieldMap_comp_iff_right] at hw
     exact hw
-  have : ((Spec.map φ) q).asIdeal.IsPrime := ((Spec.map φ) q).2
+  have : ((Spec.map φ) q).asIdeal.IsPrime := ((Spec.map φ) q).isPrime
   have h := Spec.residueFieldMap_residueFieldIso_hom φ q
   have h' := (RingHom.Etale.respectsIso.cancel_right_isIso _
     (Scheme.Spec.residueFieldIso _ q).hom).mpr hq
@@ -231,7 +231,7 @@ theorem Smooth.exists_geometricallyIrreducible_of_section {P T : Scheme.{u}} (g 
         have ht : h (h.fiberι t y) = t := by
           rw [← Scheme.Hom.comp_apply, Scheme.Hom.fiber_fac,
             Scheme.Hom.comp_apply, Scheme.fromSpecResidueField_apply]
-        have hy := (h.fiberι t y).2
+        have hy := (h.fiberι t y).property
         change U.ι (h.fiberι t y) ∈
           connectedComponentIn (g ⁻¹' {g (U.ι (h.fiberι t y))})
             (σ (g (U.ι (h.fiberι t y)))) at hy
@@ -308,7 +308,7 @@ private theorem exists_etale_factorization_of_mem_aux {X S : Scheme.{u}} (f : X 
   set h := P₀.ι ≫ pullback.snd f (ι ≫ f)
   obtain ⟨A, hA, hp₀A, -⟩ := exists_isAffineOpen_mem_and_subset (X := P₀.toScheme) (U := ⊤)
     (x := (⟨p₀, hp₀P₀⟩ : P₀.toScheme)) trivial
-  let T : Z.Opens := ⟨h '' A, h.isOpenMap _ A.2⟩
+  let T : Z.Opens := ⟨h '' A, h.isOpenMap _ A.is_open'⟩
   have hAT : A ≤ h ⁻¹ᵁ T := fun a ha ↦ ⟨a, ha, rfl⟩
   let k := h.resLE T A hAT
   have : IsAffine A := hA

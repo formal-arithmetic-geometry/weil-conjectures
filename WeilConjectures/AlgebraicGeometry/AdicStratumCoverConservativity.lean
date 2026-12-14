@@ -148,7 +148,7 @@ private theorem coveringModules_detectZero
     let B' := ConstantCompletion.completed (J.over U) A I
     have ht := setsTerminal_of_moduleZero (J.over U) B'
       ((ConstantCompletion.pull (G U) (ConstantCompletion.completedMap (G U) A I)).obj M)
-      (h U i.2.1 i.2.2)
+      (h U i.2.val i.2.property)
     have : IsIso (ConstantCompletion.pullInsertion (G U)
         (ConstantCompletion.completedMap (G U) A I) M) := pullInsertion_isIso _ _ _
     have hs : IsTerminal (L.obj ((ConstantCompletion.underlying B).obj M)) :=
@@ -240,6 +240,8 @@ private theorem strataModules_detectZero
       (modelSheafEquivalence (s.domain α) AddCommGrpCat.{u + 1}).inverse).obj MAb
     have hzH : IsZero H := abZero_of_setsTerminal _ H
       (htS.ofIso ((modelForgetComparison (s.immersion α)).app MAb).symm)
+    have := (modelSheafEquivalence (s.domain α)
+      AddCommGrpCat.{u + 1}).functor.preservesZeroMorphisms_of_full
     have hz := ((modelSheafEquivalence (s.domain α) AddCommGrpCat.{u + 1}).functor
       ).map_isZero hzH
     exact hz

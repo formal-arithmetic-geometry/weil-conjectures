@@ -139,9 +139,9 @@ scalars of `K ⊗ᴸ 𝔽_E` is an extension of `K[1]` by `K`, and restriction o
 and exact. -/
 lemma isLE_leftDerivedFunctor_extendScalars_residueField
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) (n : ℤ) [K.IsLE n] :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) (n : ℤ) [K.IsLE n] :
     ((Mod.extendScalars (padicIntegersToResidueField X ℓ E)).leftDerivedFunctor.obj K).IsLE n := by
-  obtain ⟨ϖ, hϖ⟩ := PadicAlgCl.isPrincipal_maximalIdeal_integers ℓ E.1
+  obtain ⟨ϖ, hϖ⟩ := PadicAlgCl.isPrincipal_maximalIdeal_integers ℓ E.val
   rw [Ideal.submodule_span_eq] at hϖ
   obtain ⟨g, h, hT⟩ := Mod.exists_distinguished_regularEndCenter_derivedExtendScalars
     (padicIntegersRegularEnd_hom_comp_residueField X ℓ E ϖ
@@ -159,7 +159,7 @@ lemma isLE_leftDerivedFunctor_extendScalars_residueField
 /-- The first derived reduction preserves complexes concentrated in degrees `≤ n`. -/
 lemma isLE_derivedReduction_obj
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) (n : ℤ) [K.IsLE n] :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) (n : ℤ) [K.IsLE n] :
     ((derivedReduction X ℓ E).obj K).IsLE n :=
   have := isLE_leftDerivedFunctor_extendScalars_residueField K n
   (residueFieldModuleSheaf X ℓ E).isLE_mapDerivedCategory_obj _ n
@@ -168,20 +168,20 @@ variable (X ℓ E) in
 /-- The residue field `𝔽_E`, lifted to the universe `u + 1`, is a field. -/
 @[implicit_reducible]
 noncomputable def ResidueFieldCoeff.field : Field (ResidueFieldCoeff.{u} ℓ E) :=
-  inferInstanceAs (Field (ULift.{u + 1} (integersResidueField ℓ E.1)))
+  inferInstanceAs (Field (ULift.{u + 1} (integersResidueField ℓ E.val)))
 
 /-- On a noetherian scheme, the first derived reduction of a bounded constructible
 `𝒪_E`-complex is bounded constructible (of étale origin) of finite Tor amplitude, the
 coefficients `𝔽_E` being a field. -/
 lemma constructibleFiniteTor_derivedReduction_obj [IsNoetherian X]
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
-    (hK : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) K) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
+    (hK : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) K) :
     DerivedCategory.constructibleFiniteTor (ModuleCat.{u + 1} (ResidueFieldCoeff.{u} ℓ E)) X
       ((derivedReduction X ℓ E).obj K) := by
   let := ResidueFieldCoeff.field ℓ E
   have : Finite (ResidueFieldCoeff.{u} ℓ E) :=
-    inferInstanceAs (Finite (ULift.{u + 1} (integersResidueField ℓ E.1)))
+    inferInstanceAs (Finite (ULift.{u + 1} (integersResidueField ℓ E.val)))
   obtain ⟨K', hK', ⟨e⟩⟩ := boundedConstructible_derivedReduction_obj X ℓ E K hK
   exact (DerivedCategory.constructibleFiniteTor _ X).prop_of_iso e
     (DerivedCategory.constructibleFiniteTor_mapDerivedCategory _ ⟨hK',
@@ -214,16 +214,16 @@ theorem exists_forall_eq_zero_shift_comap_derivedExtendScalars_residueField {X :
     [IsNoetherian X]
     (hk : Etale.HasFiniteCohomologicalDimension (ResidueFieldCoeff.{u} ℓ E) (Spec (.of k)))
     (P : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
-    (hP : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) P) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
+    (hP : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) P) :
     ∃ d : ℤ, ∀ K, boundedConstructible
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) K → K.IsLE 0 →
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) K → K.IsLE 0 →
       ∀ q ≥ d, ∀ f : P ⟶ ((Mod.comap (D := Sheaf (ProEt.topology X) Ab.{u + 1})
         (padicIntegersToResidueField X ℓ E)).mapDerivedCategory.obj
         ((Mod.extendScalars (padicIntegersToResidueField X ℓ E)).leftDerivedFunctor.obj K))⟦q⟧,
         f = 0 := by
   have : Finite (ResidueFieldCoeff.{u} ℓ E) :=
-    inferInstanceAs (Finite (ULift.{u + 1} (integersResidueField ℓ E.1)))
+    inferInstanceAs (Finite (ULift.{u + 1} (integersResidueField ℓ E.val)))
   have hC := constructibleFiniteTor_derivedReduction_obj P hP
   have hbound : ∃ N : ℤ, ∀ L : DerivedCategory
       (Sheaf (ProEt.topology X) (ModuleCat.{u + 1} (ResidueFieldCoeff.{u} ℓ E))),
@@ -256,14 +256,14 @@ theorem hasUniformConstructibleExtBound_padicIntegersRingObj_of_hasFiniteCohomol
     [IsSeparated aX]
     (hk : Etale.HasFiniteCohomologicalDimension (ResidueFieldCoeff.{u} ℓ E) (Spec (.of k))) :
     HasUniformConstructibleExtBound
-      (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.1) X) := by
+      (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.val) X) := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian aX
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace aX
   have : IsNoetherian X := {}
   intro M hM
-  obtain ⟨ϖ, hϖ⟩ := PadicAlgCl.isPrincipal_maximalIdeal_integers ℓ E.1
+  obtain ⟨ϖ, hϖ⟩ := PadicAlgCl.isPrincipal_maximalIdeal_integers ℓ E.val
   rw [Ideal.submodule_span_eq] at hϖ
-  have hϖ' : ϖ ∈ IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1) :=
+  have hϖ' : ϖ ∈ IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val) :=
     hϖ ▸ Ideal.mem_span_singleton_self ϖ
   obtain ⟨d, hd⟩ := exists_forall_eq_zero_shift_comap_derivedExtendScalars_residueField ℓ E aX hk
     ((DerivedCategory.singleFunctor _ 0).obj M)

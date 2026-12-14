@@ -71,7 +71,7 @@ variable {T' : Type*} [Category* T'] [Preadditive T'] [HasZeroObject T'] [HasShi
 noncomputable def isColimitMapCofan [PreservesColimitsOfShape (Discrete ℕ) F] {X : ℕ ⥤ T}
     {s : Cofan X.obj} (hs : IsColimit s) :
     IsColimit (Cofan.mk (F.obj s.pt) fun n ↦ F.map (s.inj n) : Cofan (X ⋙ F).obj) :=
-  (isColimitMapCoconeCofanMkEquiv F X.obj s.inj).1
+  (isColimitMapCoconeCofanMkEquiv F X.obj s.inj).toFun
     (isColimitOfPreserves F (IsColimit.ofIsoColimit hs (Cofan.ext (Iso.refl _) (by simp))))
 
 /-- A triangulated functor sends homotopy colimits to homotopy colimits: if `π` exhibits `H` as a

@@ -38,12 +38,12 @@ set_option backward.isDefEq.respectTransparency.types false in
 private theorem quotient_unit_eq_zero_iff
     {A : Type u} [CommRing A] {X : Scheme.{u}}
     (f : X ⟶ Spec (CommRingCat.of A)) (I : Ideal A)
-    (L : X.Modules) [L.IsQuasicoherent] (U : X.affineOpens) (t : Γ(L, U.1)) :
+    (L : X.Modules) [L.IsQuasicoherent] (U : X.affineOpens) (t : Γ(L, U.val)) :
     ((Classical.choose (exists_tensorPullbackAdjunction
       (pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I)))))).unit.app
-        L).val.app (op U.1) t = 0 ↔
-      t ∈ I.map ((Scheme.ΓSpecIso (.of A)).inv ≫ f.appLE ⊤ U.1 le_top).hom •
-        (⊤ : Submodule Γ(X, U.1) Γ(L, U.1)) := by
+        L).val.app (op U.val) t = 0 ↔
+      t ∈ I.map ((Scheme.ΓSpecIso (.of A)).inv ≫ f.appLE ⊤ U.val le_top).hom •
+        (⊤ : Submodule Γ(X, U.val) Γ(L, U.val)) := by
   classical
   let j := pullback.fst f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I)))
   have : IsClosedImmersion j := (quotientBaseChange_closedImmersion_ideal f I).1
@@ -56,43 +56,43 @@ private theorem quotient_unit_eq_zero_iff
     hlim.conePointUniqueUpToIso (limit.isLimit _)
   have he : e.hom ≫ kernel.ι (adj₀.unit.app L) = image.ι μ :=
     hlim.conePointUniqueUpToIso_hom_comp (limit.isLimit _) WalkingParallelPair.zero
-  have hr : Set.range ((image.ι μ).app U.1) =
-      {t | (adj₀.unit.app L).app U.1 t = 0} := by
-    have hrange := range_map_kernelι U.1 (adj₀.unit.app L)
-    change Set.range ((kernel.ι (adj₀.unit.app L)).app U.1) =
-      {t | (adj₀.unit.app L).app U.1 t = 0} at hrange
+  have hr : Set.range ((image.ι μ).app U.val) =
+      {t | (adj₀.unit.app L).app U.val t = 0} := by
+    have hrange := range_map_kernelι U.val (adj₀.unit.app L)
+    change Set.range ((kernel.ι (adj₀.unit.app L)).app U.val) =
+      {t | (adj₀.unit.app L).app U.val t = 0} at hrange
     refine Eq.trans ?_ hrange
     ext t
     constructor
     · rintro ⟨a, rfl⟩
-      exact ⟨e.hom.app U.1 a, congrArg (fun q ↦ q.app U.1 a) he⟩
+      exact ⟨e.hom.app U.val a, congrArg (fun q ↦ q.app U.val a) he⟩
     · rintro ⟨a, rfl⟩
-      refine ⟨e.inv.app U.1 a, ?_⟩
+      refine ⟨e.inv.app U.val a, ?_⟩
       have hei : e.inv ≫ image.ι μ = kernel.ι (adj₀.unit.app L) := by
         rw [← he, Iso.inv_hom_id_assoc]
-      exact congrArg (fun q ↦ q.app U.1 a) hei
+      exact congrArg (fun q ↦ q.app U.val a) hei
   have hd := Adjunction.unit_rightAdjointUniq_hom_app adj₀ adj L
   let d := (Adjunction.rightAdjointUniq adj₀ adj).app ((tensorPullback j).obj L)
-  have hi : Function.Injective (d.hom.app U.1) :=
+  have hi : Function.Injective (d.hom.app U.val) :=
     (ModuleCat.mono_iff_injective
-      ((SheafOfModules.evaluation X.ringCatSheaf (op U.1)).map d.hom)).mp inferInstance
-  have hz : (adj.unit.app L).app U.1 t = 0 ↔ (adj₀.unit.app L).app U.1 t = 0 := by
-    have hh := congrArg (fun q ↦ q.app U.1 t) hd
-    change d.hom.app U.1 ((adj₀.unit.app L).app U.1 t) =
-      (adj.unit.app L).app U.1 t at hh
+      ((SheafOfModules.evaluation X.ringCatSheaf (op U.val)).map d.hom)).mp inferInstance
+  have hz : (adj.unit.app L).app U.val t = 0 ↔ (adj₀.unit.app L).app U.val t = 0 := by
+    have hh := congrArg (fun q ↦ q.app U.val t) hd
+    change d.hom.app U.val ((adj₀.unit.app L).app U.val t) =
+      (adj.unit.app L).app U.val t at hh
     constructor
     · intro ht
       apply hi
       exact (hh.trans ht).trans (map_zero _).symm
     · intro ht
-      exact hh.symm.trans ((congrArg (d.hom.app U.1) ht).trans (map_zero _))
+      exact hh.symm.trans ((congrArg (d.hom.app U.val) ht).trans (map_zero _))
   have hideal := (quotientBaseChange_closedImmersion_ideal f I).2
   have hsections := ((ideal_times_quasiCoherent_affine_sections j.ker L).2.2.2.1 U).1
   have hk : j.ker.ideal U =
-      I.map ((Scheme.ΓSpecIso (.of A)).inv ≫ f.appLE ⊤ U.1 le_top).hom := by
+      I.map ((Scheme.ΓSpecIso (.of A)).inv ≫ f.appLE ⊤ U.val le_top).hom := by
     rw [hideal.1]
     exact (hideal.2 U).2.1
-  change (adj.unit.app L).app U.1 t = 0 ↔ _
+  change (adj.unit.app L).app U.val t = 0 ↔ _
   rw [hz, ← hk]
   exact (Set.ext_iff.mp (hr.symm.trans hsections) t)
 
@@ -151,39 +151,39 @@ private theorem exists_nonzero_maximalIdeal_family_section_eq_zero
     {A : Type u} [CommRing A] [IsDomain A] [ValuationRing A] (hA : ¬ IsField A)
     {X : Scheme.{u}} [CompactSpace X] (f : X ⟶ Spec (CommRingCat.of A))
     (L : X.Modules) (N : Ideal A → X.Modules) (η : ∀ I, L ⟶ N I)
-    (hη : ∀ (I : Ideal A) (U : X.affineOpens) (t : Γ(L, U.1)),
-      (η I).app U.1 t = 0 ↔
-        t ∈ I.map ((Scheme.ΓSpecIso (.of A)).inv ≫ f.appLE ⊤ U.1 le_top).hom •
-          (⊤ : Submodule Γ(X, U.1) Γ(L, U.1)))
+    (hη : ∀ (I : Ideal A) (U : X.affineOpens) (t : Γ(L, U.val)),
+      (η I).app U.val t = 0 ↔
+        t ∈ I.map ((Scheme.ΓSpecIso (.of A)).inv ≫ f.appLE ⊤ U.val le_top).hom •
+          (⊤ : Submodule Γ(X, U.val) Γ(L, U.val)))
     (s : Γ(L, ⊤)) (hs : (η (IsLocalRing.maximalIdeal A)).app ⊤ s = 0) :
     ∃ π : A, π ≠ 0 ∧ π ∈ IsLocalRing.maximalIdeal A ∧
       (η (Ideal.span {π})).app ⊤ s = 0 := by
   classical
-  let t (U : X.affineOpens) := L.presheaf.map (homOfLE (show U.1 ≤ ⊤ from le_top)).op s
+  let t (U : X.affineOpens) := L.presheaf.map (homOfLE (show U.val ≤ ⊤ from le_top)).op s
   have hm (U : X.affineOpens) :
-      (η (IsLocalRing.maximalIdeal A)).app U.1 (t U) = 0 := by
+      (η (IsLocalRing.maximalIdeal A)).app U.val (t U) = 0 := by
     have hn := congrArg (fun q ↦ q s)
       ((η (IsLocalRing.maximalIdeal A)).val.naturality
-        (homOfLE (show U.1 ≤ ⊤ from le_top)).op)
-    change (η (IsLocalRing.maximalIdeal A)).app U.1 (t U) =
+        (homOfLE (show U.val ≤ ⊤ from le_top)).op)
+    change (η (IsLocalRing.maximalIdeal A)).app U.val (t U) =
       (N (IsLocalRing.maximalIdeal A)).presheaf.map
-        (homOfLE (show U.1 ≤ ⊤ from le_top)).op
+        (homOfLE (show U.val ≤ ⊤ from le_top)).op
         ((η (IsLocalRing.maximalIdeal A)).app ⊤ s) at hn
     exact hn.trans (by rw [hs]; exact map_zero _)
   have hlocal (U : X.affineOpens) : ∃ a : IsLocalRing.maximalIdeal A,
       t U ∈ (Ideal.span {a.val}).map
-        ((Scheme.ΓSpecIso (.of A)).inv ≫ f.appLE ⊤ U.1 le_top).hom •
-        (⊤ : Submodule Γ(X, U.1) Γ(L, U.1)) := by
+        ((Scheme.ΓSpecIso (.of A)).inv ≫ f.appLE ⊤ U.val le_top).hom •
+        (⊤ : Submodule Γ(X, U.val) Γ(L, U.val)) := by
     exact exists_principal_stage _ (t U)
       ((hη (IsLocalRing.maximalIdeal A) U (t U)).mp (hm U))
   choose a ha using hlocal
-  have hcover : Set.univ ⊆ ⋃ U : X.affineOpens, (U.1 : Set X) := by
+  have hcover : Set.univ ⊆ ⋃ U : X.affineOpens, (U.val : Set X) := by
     intro x hx
     obtain ⟨U, hU, hxU, _⟩ := exists_isAffineOpen_mem_and_subset
       (show x ∈ (⊤ : X.Opens) from trivial)
     exact Set.mem_iUnion.mpr ⟨⟨U, hU⟩, hxU⟩
   obtain ⟨S, hS⟩ := isCompact_univ.elim_finite_subcover
-    (fun U : X.affineOpens ↦ (U.1 : Set X)) (fun U ↦ U.1.isOpen) hcover
+    (fun U : X.affineOpens ↦ (U.val : Set X)) (fun U ↦ U.val.isOpen) hcover
   obtain ⟨a₀, ha₀, hne₀⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
     (show IsLocalRing.maximalIdeal A ≠ ⊥ from
       fun h ↦ hA (IsLocalRing.isField_iff_maximalIdeal_eq.mpr h))
@@ -194,23 +194,23 @@ private theorem exists_nonzero_maximalIdeal_family_section_eq_zero
     have hdiv : π.val ∣ a₀ := Ideal.mem_span_singleton.mp hmem
     exact hne₀ (zero_dvd_iff.mp (hz ▸ hdiv))
   refine ⟨π.val, hne, π.property, ?_⟩
-  have hzero (U : S) : (η (Ideal.span {π.val})).app U.1.1 (t U.1) = 0 := by
-    apply (hη (Ideal.span {π.val}) U.1 (t U.1)).mpr
+  have hzero (U : S) : (η (Ideal.span {π.val})).app U.val.val (t U.val) = 0 := by
+    apply (hη (Ideal.span {π.val}) U.val (t U.val)).mpr
     exact Submodule.smul_mono_left
-      (Ideal.map_mono (hπ (a U.1) (Finset.mem_image.mpr ⟨U.1, U.2, rfl⟩))) (ha U.1)
-  have htop : (⊤ : X.Opens) ≤ ⨆ U : S, U.1.1 := by
+      (Ideal.map_mono (hπ (a U.val) (Finset.mem_image.mpr ⟨U.val, U.property, rfl⟩))) (ha U.val)
+  have htop : (⊤ : X.Opens) ≤ ⨆ U : S, U.val.val := by
     intro x hx
     obtain ⟨U, hU⟩ := Set.mem_iUnion.mp (hS (Set.mem_univ x))
     obtain ⟨hUS, hxU⟩ := Set.mem_iUnion.mp hU
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨U, hUS⟩, hxU⟩
   apply TopCat.Sheaf.eq_of_locally_eq' ((SheafOfModules.toSheaf _).obj (N (Ideal.span {π.val})))
-    (fun U : S ↦ U.1.1) ⊤ (fun _ ↦ homOfLE le_top) htop
+    (fun U : S ↦ U.val.val) ⊤ (fun _ ↦ homOfLE le_top) htop
   intro U
   have hn := congrArg (fun q ↦ q s)
     ((η (Ideal.span {π.val})).val.naturality
-      (homOfLE (show U.1.1 ≤ ⊤ from le_top)).op)
-  change (η (Ideal.span {π.val})).app U.1.1 (t U.1) =
-    (N (Ideal.span {π.val})).presheaf.map (homOfLE (show U.1.1 ≤ ⊤ from le_top)).op
+      (homOfLE (show U.val.val ≤ ⊤ from le_top)).op)
+  change (η (Ideal.span {π.val})).app U.val.val (t U.val) =
+    (N (Ideal.span {π.val})).presheaf.map (homOfLE (show U.val.val ≤ ⊤ from le_top)).op
       ((η (Ideal.span {π.val})).app ⊤ s) at hn
   exact hn.symm.trans ((hzero U).trans (map_zero _).symm)
 

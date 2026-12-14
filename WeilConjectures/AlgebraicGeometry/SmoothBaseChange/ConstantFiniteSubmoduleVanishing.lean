@@ -61,10 +61,10 @@ theorem isZero_higherDirectImage_constant_of_finite_submodules
     let R := ULift.{u + 1} ℤ
     let I := {N : Submodule R M // N.FG}
     have : Nonempty I := ⟨⟨⊥, Submodule.fg_bot⟩⟩
-    let : ∀ N : I, Module R N.1 := fun N ↦ N.1.module
-    let D := ModuleCat.directLimitDiagram (R := R) (fun N : I ↦ (N.1 : Type (u + 1)))
+    let : ∀ N : I, Module R N.val := fun N ↦ N.val.module
+    let D := ModuleCat.directLimitDiagram (R := R) (fun N : I ↦ (N.val : Type (u + 1)))
       (Module.fgSystem R M)
-    let c := ModuleCat.directLimitCocone (R := R) (fun N : I ↦ (N.1 : Type (u + 1)))
+    let c := ModuleCat.directLimitCocone (R := R) (fun N : I ↦ (N.val : Type (u + 1)))
       (Module.fgSystem R M)
     let H := constantSheaf Y.smallEtaleTopology (ModuleCat.{u + 1} R) ⋙
       DerivedCategory.Plus.singleFunctor _ 0 ⋙
@@ -83,18 +83,18 @@ theorem isZero_higherDirectImage_constant_of_finite_submodules
     have hz : IsZero (H.obj c.pt) := (isColimitOfPreserves H hc).isZero_pt
       ((D ⋙ H).isZero (fun N ↦ by
         -- The hypothesis uses the canonical lifted-integer action on N.
-        have hmodule : N.1.module = (ULift.module : Module R N.1) := by
+        have hmodule : N.val.module = (ULift.module : Module R N.val) := by
           apply Module.ext
           funext r x
           have hr : (r.down : R) = r := by cases r; rfl
           rw [← hr]
           exact Int.cast_smul_eq_zsmul R r.down x
-        have he : D.obj N = @ModuleCat.of R _ N.1 _ ULift.module := by
-          change @ModuleCat.of R _ N.1 _ N.1.module = _
+        have he : D.obj N = @ModuleCat.of R _ N.val _ ULift.module := by
+          change @ModuleCat.of R _ N.val _ N.val.module = _
           rw [hmodule]
         change IsZero (H.obj (D.obj N))
         rw [he]
-        exact hfinite N.1 (finite_fg_submodule M n hn hM N.1 N.2)))
+        exact hfinite N.val (finite_fg_submodule M n hn hM N.val N.property)))
     let e : c.pt ≅ M := (Module.fgSystem.equiv R M).toModuleIso
     exact hz.of_iso (H.mapIso e.symm)
 

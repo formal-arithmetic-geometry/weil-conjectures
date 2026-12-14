@@ -88,9 +88,13 @@ theorem free_complex_reduction (T : Scheme.{u}) (n : ℕ) (e : Encoding l E n T)
   have : (e.ordinary.trans e.fixed).functor.Additive :=
     inferInstanceAs (e.ordinary.functor ⋙ e.fixed.functor).Additive
   obtain ⟨eOrd⟩ := ordinary_free_complex l E T n e a b v
+  let eOrd' : (((e.ordinary.trans e.fixed).functor.mapHomologicalComplex
+      (ComplexShape.up ℤ) ⋙ DerivedCategory.Q).obj L) ≅
+      ordinaryComplex l E T n a b v := by
+    convert DerivedCategory.Q.mapIso eOrd using 1 <;> rfl
   exact ⟨d ≪≫ e.fixedDerived.unitIso.app (DerivedCategory.Q.obj L) ≪≫
     e.fixedDerived.inverse.mapIso
       (((e.ordinary.trans e.fixed).functor.mapDerivedCategoryFactors.app L) ≪≫
-        DerivedCategory.Q.mapIso eOrd)⟩
+        eOrd')⟩
 
 end AlgebraicGeometry.ProEtale.FiniteModelQuotient

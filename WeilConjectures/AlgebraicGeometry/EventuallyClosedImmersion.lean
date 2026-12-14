@@ -175,21 +175,21 @@ theorem eventually_isClosedImmersion_of_isLimit
   let V (a : 𝒰.I₀) : T.affineOpens := ⟨(𝒰.f a).opensRange,
     isAffineOpen_opensRange (𝒰.f a)⟩
   let P (a : 𝒰.I₀) (i : Iᵒᵖ) : Prop :=
-    IsAffineOpen (h.app i ⁻¹ᵁ (V a).1) ∧
-      Function.Surjective ((h.app i).app (V a).1).hom
+    IsAffineOpen (h.app i ⁻¹ᵁ (V a).val) ∧
+      Function.Surjective ((h.app i).app (V a).val).hom
   have hPex (a : 𝒰.I₀) : ∃ i, P a i := by
     exact exists_surjective_app_of_isLimit D c _hc (fun i ↦ h.app i)
       (fun {i j} g ↦ by simpa only [Functor.const_obj_obj, Functor.const_obj_map, Category.comp_id]
-        using h.naturality g) f _hf (V a).2
-      (op i₀) ((V a).2.preimage (h.app (op i₀)))
+        using h.naturality g) f _hf (V a).property
+      (op i₀) ((V a).property.preimage (h.app (op i₀)))
   have hPmap (a : 𝒰.I₀) {i j : Iᵒᵖ} (g : j ⟶ i) (H : P a i) : P a j := by
-    have hpre : D.map g ⁻¹ᵁ h.app i ⁻¹ᵁ (V a).1 = h.app j ⁻¹ᵁ (V a).1 := by
+    have hpre : D.map g ⁻¹ᵁ h.app i ⁻¹ᵁ (V a).val = h.app j ⁻¹ᵁ (V a).val := by
       rw [← Scheme.Hom.comp_preimage, h.naturality g]
       simp
     refine ⟨hpre ▸ H.1.preimage (D.map g), ?_⟩
-    let σ := (D.map g).appLE (h.app i ⁻¹ᵁ (V a).1)
-      (h.app j ⁻¹ᵁ (V a).1) hpre.ge
-    have hσp : (h.app i).app (V a).1 ≫ σ = (h.app j).app (V a).1 := by
+    let σ := (D.map g).appLE (h.app i ⁻¹ᵁ (V a).val)
+      (h.app j ⁻¹ᵁ (V a).val) hpre.ge
+    have hσp : (h.app i).app (V a).val ≫ σ = (h.app j).app (V a).val := by
       rw [Scheme.Hom.app_eq_appLE, Scheme.Hom.appLE_comp_appLE,
           Scheme.Hom.appLE_congr_hom (by simpa only [Functor.const_obj_obj, Functor.const_obj_map,
           Category.comp_id] using h.naturality g) _ _ _ le_rfl,
@@ -210,13 +210,13 @@ theorem eventually_isClosedImmersion_of_isLimit
   intro a
   have H := hPmap a (g ≫ gi a) (hk a)
   refine ⟨H.1, ?_⟩
-  change Function.Surjective ((h.app (op j) ∣_ (V a).1).appTop).hom
+  change Function.Surjective ((h.app (op j) ∣_ (V a).val).appTop).hom
   rw [morphismRestrict_appTop, CommRingCat.hom_comp]
-  have key : ∀ W (_ : W = (V a).1), Function.Surjective ((h.app (op j)).app W).hom := by
+  have key : ∀ W (_ : W = (V a).val), Function.Surjective ((h.app (op j)).app W).hom := by
     rintro W rfl
     exact H.2
   exact (ConcreteCategory.bijective_of_isIso ((D.obj (op j)).presheaf.map
-    (eqToHom (image_morphismRestrict_preimage (h.app (op j)) (V a).1 ⊤)).op)).2.comp
+    (eqToHom (image_morphismRestrict_preimage (h.app (op j)) (V a).val ⊤)).op)).2.comp
       (key _ (Scheme.Opens.ι_image_top _))
 
 end AlgebraicGeometry

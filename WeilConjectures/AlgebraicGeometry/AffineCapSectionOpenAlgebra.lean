@@ -11,6 +11,7 @@ public import Mathlib.LinearAlgebra.SymmetricAlgebra.Basic
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 public import Mathlib.RingTheory.Ideal.Operations
 import Mathlib.AlgebraicGeometry.Morphisms.OpenImmersion
+import Mathlib.RingTheory.Localization.Free
 
 /-!
 # The affine nonvanishing locus of a section of an invertible module

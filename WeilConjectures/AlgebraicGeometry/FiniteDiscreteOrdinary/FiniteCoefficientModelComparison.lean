@@ -219,26 +219,26 @@ private theorem discardEmpty_cover (T : Scheme.{u})
   change Presieve.ofArrows (fun j ↦ (W j).left) (fun j ↦ (f j).left) ∈
     Scheme.proetalePrecoverage T at hf
   change Presieve.ofArrows (fun j : {j : I // Nonempty (W j).left} ↦
-    (W j.1).left) (fun j ↦ (f j.1).left) ∈ Scheme.proetalePrecoverage T
+    (W j.val).left) (fun j ↦ (f j.val).left) ∈ Scheme.proetalePrecoverage T
   simp only [hw] at hf ⊢
   let E : PreZeroHypercover T := ⟨I, fun j ↦ (W j).left, fun j ↦ (W j).hom⟩
   have : QuasiCompactCover E := Scheme.presieve₀_mem_qcPrecoverage_iff.mp hf.1
   let E' : PreZeroHypercover T :=
-    ⟨{j : I // Nonempty (W j).left}, fun j ↦ (W j.1).left, fun j ↦ (W j.1).hom⟩
+    ⟨{j : I // Nonempty (W j).left}, fun j ↦ (W j.val).left, fun j ↦ (W j.val).hom⟩
   have : QuasiCompactCover E' := by
     constructor
     intro V hV
     obtain ⟨n, a, U, hU, hcov⟩ :=
       QuasiCompactCover.exists_isAffineOpen_of_isCompact E hV.isCompact
     refine IsCompactOpenCovered.of_finite
-      (fun j : {j : Fin n // Nonempty (W (a j)).left} ↦ ⟨a j.1, j.2⟩)
-      (fun j ↦ U j.1) (fun j ↦ (hU j.1).isCompact) ?_
+      (fun j : {j : Fin n // Nonempty (W (a j)).left} ↦ ⟨a j.val, j.property⟩)
+      (fun j ↦ U j.val) (fun j ↦ (hU j.val).isCompact) ?_
     rw [← hcov]
     ext x
     simp only [Set.mem_iUnion, Set.mem_image]
     constructor
     · rintro ⟨j, y, hy, rfl⟩
-      exact ⟨j.1, y, hy, rfl⟩
+      exact ⟨j.val, y, hy, rfl⟩
     · rintro ⟨j, y, hy, rfl⟩
       exact ⟨⟨j, ⟨y⟩⟩, y, hy, rfl⟩
   refine ⟨Scheme.presieve₀_mem_qcPrecoverage_iff.mpr ‹QuasiCompactCover E'›, ?_⟩
@@ -247,7 +247,7 @@ private theorem discardEmpty_cover (T : Scheme.{u})
   rw [Scheme.ofArrows_mem_precoverage_iff] at hweak
   exact ⟨fun x ↦ by
     obtain ⟨j, y, hy⟩ := hweak.1 x
-    exact ⟨⟨j, ⟨y⟩⟩, y, hy⟩, fun j ↦ (W j.1).prop⟩
+    exact ⟨⟨j, ⟨y⟩⟩, y, hy⟩, fun j ↦ (W j.val).prop⟩
 
 omit [TopologicalSpace A] [IsTopologicalRing A] in
 private theorem finite_value_of_nonempty (T : Scheme.{u}) (F : Ordinary A T)
@@ -257,7 +257,7 @@ private theorem finite_value_of_nonempty (T : Scheme.{u}) (F : Ordinary A T)
   classical
   let w : W.left := Classical.choice hw
   let Ω := AlgebraicClosure (W.left.residueField w)
-  let y : Spec (.of Ω) ⟶ W.left := (Scheme.SpecToEquivOfField Ω _).2
+  let y : Spec (.of Ω) ⟶ W.left := (Scheme.SpecToEquivOfField Ω _).invFun
     ⟨w, CommRingCat.ofHom (algebraMap (W.left.residueField w) Ω)⟩
   let x := y ≫ W.hom
   let Φ := AlgebraicGeometry.ProEtale.geometricPoint x

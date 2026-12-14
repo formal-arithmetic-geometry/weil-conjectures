@@ -68,7 +68,7 @@ def scalarConeHomotopy (s : 𝟭 𝒞 ⟶ 𝟭 𝒞)
       Cochain.rightShift_v _ 1 (-1) _ (q + 1) q hpq (q + 1) (add_zero _), hd, hs]) (by
     rw [δ_neg, Cochain.δ_rightShift _ 1 (-1) 0 (by omega) 1 (by omega), δ_snd]
     ext p
-    have hm : (triangle ε).mor₃.f p = -(fst ε).1.v p (p + 1) rfl := by
+    have hm : (triangle ε).mor₃.f p = -(fst ε).val.v p (p + 1) rfl := by
       simp [triangle, Cochain.rightShift_v _ 1 0 _ p p (add_zero p) (p + 1) rfl]
     simp [Cochain.rightShift_v _ 1 0 _ p p (add_zero p) (p + 1) rfl, hm])
 

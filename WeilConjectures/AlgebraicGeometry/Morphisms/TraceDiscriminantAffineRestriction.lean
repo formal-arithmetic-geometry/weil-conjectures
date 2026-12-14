@@ -50,28 +50,28 @@ private theorem discr_span_eq
 
 private theorem discr_span_map_basicOpen
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IsFinite f] (U : Y.affineOpens) :
-    letI := (f.app U.1).hom.toAlgebra
-    ∀ (n : ℕ) (b : Module.Basis (Fin n) Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1))
-      (r : Γ(Y, U.1)),
+    letI := (f.app U.val).hom.toAlgebra
+    ∀ (n : ℕ) (b : Module.Basis (Fin n) Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val))
+      (r : Γ(Y, U.val)),
       letI := (f.app (Y.basicOpen r)).hom.toAlgebra
       ∃ c : Module.Basis (Fin n) Γ(Y, Y.basicOpen r) Γ(X, f ⁻¹ᵁ Y.basicOpen r),
-        (Ideal.span {Algebra.discr Γ(Y, U.1) b}).map
+        (Ideal.span {Algebra.discr Γ(Y, U.val) b}).map
           (Y.presheaf.map (homOfLE (Y.basicOpen_le r)).op).hom =
             Ideal.span {Algebra.discr Γ(Y, Y.basicOpen r) c} := by
-  let := (f.app U.1).hom.toAlgebra
+  let := (f.app U.val).hom.toAlgebra
   intro n b r
-  let A := Γ(Y, U.1)
-  let B := Γ(X, f ⁻¹ᵁ U.1)
+  let A := Γ(Y, U.val)
+  let B := Γ(X, f ⁻¹ᵁ U.val)
   let Ar := Γ(Y, Y.basicOpen r)
   let Br := Γ(X, f ⁻¹ᵁ Y.basicOpen r)
   let := (f.app (Y.basicOpen r)).hom.toAlgebra
   let : Algebra A Ar :=
     (Y.presheaf.map (homOfLE (Y.basicOpen_le r)).op).hom.toAlgebra
-  have : IsLocalization.Away r Ar := U.2.isLocalization_basicOpen r
+  have : IsLocalization.Away r Ar := U.property.isLocalization_basicOpen r
   let : Algebra B Br := (X.presheaf.map
     (homOfLE (f.preimage_mono (Y.basicOpen_le r))).op).hom.toAlgebra
   have : IsLocalization.Away (algebraMap A B r) Br :=
-    (U.2.preimage f).isLocalization_of_eq_basicOpen (algebraMap A B r) _
+    (U.property.preimage f).isLocalization_of_eq_basicOpen (algebraMap A B r) _
       (Scheme.preimage_basicOpen f r)
   let : Algebra A Br := ((algebraMap B Br).comp (algebraMap A B)).toAlgebra
   have : IsScalarTower A B Br := IsScalarTower.of_algebraMap_eq' rfl
@@ -91,12 +91,12 @@ private theorem discr_span_map_basicOpen
 
 private theorem discr_span_map_eq_basicOpen
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IsFinite f] (U : Y.affineOpens)
-    (W : Y.Opens) (h : W ≤ U.1) (r : Γ(Y, U.1)) (e : W = Y.basicOpen r) :
-    letI := (f.app U.1).hom.toAlgebra
+    (W : Y.Opens) (h : W ≤ U.val) (r : Γ(Y, U.val)) (e : W = Y.basicOpen r) :
+    letI := (f.app U.val).hom.toAlgebra
     letI := (f.app W).hom.toAlgebra
-    ∀ (n : ℕ) (b : Module.Basis (Fin n) Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1)),
+    ∀ (n : ℕ) (b : Module.Basis (Fin n) Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val)),
       ∃ c : Module.Basis (Fin n) Γ(Y, W) Γ(X, f ⁻¹ᵁ W),
-        (Ideal.span {Algebra.discr Γ(Y, U.1) b}).map
+        (Ideal.span {Algebra.discr Γ(Y, U.val) b}).map
           (Y.presheaf.map (homOfLE h).op).hom = Ideal.span {Algebra.discr Γ(Y, W) c} := by
   subst W
   exact fun n b ↦ discr_span_map_basicOpen f U n b r
@@ -104,30 +104,30 @@ private theorem discr_span_map_eq_basicOpen
 /-- Restriction between two free affine charts preserves the discriminant ideal. -/
 theorem trace_discriminant_span_map_affine_restriction
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IsFinite f]
-    (U V : Y.affineOpens) (h : V.1 ≤ U.1) :
-    letI := (f.app U.1).hom.toAlgebra
-    letI := (f.app V.1).hom.toAlgebra
+    (U V : Y.affineOpens) (h : V.val ≤ U.val) :
+    letI := (f.app U.val).hom.toAlgebra
+    letI := (f.app V.val).hom.toAlgebra
     ∀ (n m : ℕ)
-      (b : Module.Basis (Fin n) Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1))
-      (c : Module.Basis (Fin m) Γ(Y, V.1) Γ(X, f ⁻¹ᵁ V.1)),
-      (Ideal.span {Algebra.discr Γ(Y, U.1) b}).map
+      (b : Module.Basis (Fin n) Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val))
+      (c : Module.Basis (Fin m) Γ(Y, V.val) Γ(X, f ⁻¹ᵁ V.val)),
+      (Ideal.span {Algebra.discr Γ(Y, U.val) b}).map
         (Y.presheaf.map (homOfLE h).op).hom =
-          Ideal.span {Algebra.discr Γ(Y, V.1) c} := by
-  let := (f.app U.1).hom.toAlgebra
-  let := (f.app V.1).hom.toAlgebra
+          Ideal.span {Algebra.discr Γ(Y, V.val) c} := by
+  let := (f.app U.val).hom.toAlgebra
+  let := (f.app V.val).hom.toAlgebra
   intro n m b c
-  rw [V.2.ideal_ext_iff]
+  rw [V.property.ideal_ext_iff]
   intro y hyV
-  obtain ⟨r, s, hrs, hyr⟩ := exists_basicOpen_le_affine_inter U.2 V.2 y ⟨h hyV, hyV⟩
+  obtain ⟨r, s, hrs, hyr⟩ := exists_basicOpen_le_affine_inter U.property V.property y ⟨h hyV, hyV⟩
   let W := Y.basicOpen r
-  have hWU : W ≤ U.1 := Y.basicOpen_le r
-  have hWV : W ≤ V.1 := hrs.trans_le (Y.basicOpen_le s)
+  have hWU : W ≤ U.val := Y.basicOpen_le r
+  have hWV : W ≤ V.val := hrs.trans_le (Y.basicOpen_le s)
   let := (f.app W).hom.toAlgebra
   obtain ⟨d, hd⟩ := discr_span_map_eq_basicOpen f U W hWU r rfl n b
   obtain ⟨d', hd'⟩ := discr_span_map_eq_basicOpen f V W hWV s hrs m c
-  have he : (Ideal.span {Algebra.discr Γ(Y, U.1) b}).map
+  have he : (Ideal.span {Algebra.discr Γ(Y, U.val) b}).map
       (Y.presheaf.map (homOfLE hWU).op).hom =
-        (Ideal.span {Algebra.discr Γ(Y, V.1) c}).map
+        (Ideal.span {Algebra.discr Γ(Y, V.val) c}).map
           (Y.presheaf.map (homOfLE hWV).op).hom := by
     rw [hd, hd']
     exact discr_span_eq n m d d'

@@ -131,8 +131,8 @@ universe u uC vC wC uB vB wB
 open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits Opposite
 open scoped CategoryTheory.Functor
 namespace AlgebraicGeometry.Etale
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 attribute [local instance 10000] SheafExactDegreeZero.scalarWeakSheafify
 attribute [local instance 10000] cachedAbSheafify cachedModSheafify
 open Scheme

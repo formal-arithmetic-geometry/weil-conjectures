@@ -143,12 +143,10 @@ theorem completedPullbackTensor_evaluation_pasting {X Y : Scheme.{u}}
     [hY : ∀ y : Y, Invertible (l : Y.residueField y)]
     (c : integralOperationsLevelPullback l E f n ≅
       sfIntrinsicPullback (finiteCoefficientRing l E (n + 1)) f)
-    (e : pullbackTensorSequenceDerived l E f ⋙
-        coefficientSequenceDerivedEvaluation l E X n ≅
+    (e : pullbackTensorSequenceDerived l E f ⋙ coefficientSequenceDerivedEvaluation l E X n ≅
       coefficientSequenceDerivedEvaluation l E Y n ⋙ finiteDerivedPullback l E n f)
     (he : ∀ A : CochainComplex (coefficientSequenceModules l E Y) ℤ,
-      e.hom.app (DerivedCategory.Q.obj A) ≫
-        (finiteDerivedPullback l E n f).map
+      e.hom.app (DerivedCategory.Q.obj A) ≫ (finiteDerivedPullback l E n f).map
           ((coefficientSequenceEvaluation l E Y n).mapDerivedCategoryFactors.hom.app A) ≫
         (sfIntrinsicPullback
           (finiteCoefficientRing l E (n + 1)) f).mapDerivedCategoryFactors.hom.app _ =
@@ -213,16 +211,13 @@ theorem completedPullbackTensor_evaluation_pasting {X Y : Scheme.{u}}
         (R := integralCoefficientCommRingSheaf l E X n) (GC.obj (VC.obj P)))
       (hGVQ : CochainComplex.IsKFlatIndependentCoefficients
         (R := integralCoefficientCommRingSheaf l E X n) (GC.obj (VC.obj Q)))
-      (k : GC.obj (tY'.obj (VC.obj P, VC.obj Q)) ≅
-        tX'.obj (GC.obj (VC.obj P), GC.obj (VC.obj Q)))
-      (_hfinite : (finiteDerivedPullback l E n f).map
-          (coefficientFiniteTensorModelIso l E Y
+      (k : GC.obj (tY'.obj (VC.obj P, VC.obj Q)) ≅ tX'.obj (GC.obj (VC.obj P), GC.obj (VC.obj Q)))
+      (_hfinite : (finiteDerivedPullback l E n f).map (coefficientFiniteTensorModelIso l E Y
             (pullbackTensorCalculus l E Y).toCoefficientDerivedSystemTensors n
             (VC.obj P) (VC.obj Q) hVP hVQ).hom ≫
         (finitePullbackTensorConstructionIso l E f n).hom.app
           (DerivedCategory.Q.obj (VC.obj P), DerivedCategory.Q.obj (VC.obj Q)) ≫
-        (finiteIntrinsicDerivedTensor l E X n).map
-          (Prod.mkHom
+        (finiteIntrinsicDerivedTensor l E X n).map (Prod.mkHom
             ((sfIntrinsicPullback (finiteCoefficientRing l E (n + 1))
               f).mapDerivedCategoryFactors.hom.app (VC.obj P))
             ((sfIntrinsicPullback (finiteCoefficientRing l E (n + 1))
@@ -232,17 +227,14 @@ theorem completedPullbackTensor_evaluation_pasting {X Y : Scheme.{u}}
         (coefficientFiniteTensorModelIso l E X
           (pullbackTensorCalculus l E X).toCoefficientDerivedSystemTensors
           n _ _ hGVP hGVQ).hom)
-      (_hdiag :
-        let b := (pullbackTensorSequenceCochain l E f).app (P, Q)
+      (_hdiag : let b := (pullbackTensorSequenceCochain l E f).app (P, Q)
         let v := coefficientEvaluationTensorIso l E Y n P Q
         let w := coefficientEvaluationTensorIso l E X n (FC.obj P) (FC.obj Q)
         let z := tX'.mapIso (Iso.prod (d P) (d Q))
-        e.hom.app (DerivedCategory.Q.obj (tY.obj (P, Q))) ≫
-          (finiteDerivedPullback l E n f).map
+        e.hom.app (DerivedCategory.Q.obj (tY.obj (P, Q))) ≫ (finiteDerivedPullback l E n f).map
             (((coefficientSequenceEvaluation l E Y n).mapDerivedCategoryFactors.app
               (tY.obj (P, Q)) ≪≫ DerivedCategory.Q.mapIso v).hom) ≫
-          ((sfIntrinsicPullback (finiteCoefficientRing l E (n + 1))
-            f).mapDerivedCategoryFactors.app
+          ((sfIntrinsicPullback (finiteCoefficientRing l E (n + 1)) f).mapDerivedCategoryFactors.app
               (tY'.obj (VC.obj P, VC.obj Q)) ≪≫ DerivedCategory.Q.mapIso k).hom =
         (coefficientSequenceDerivedEvaluation l E X n).map
           (((pullbackTensorSequenceInverse l E f).mapDerivedCategoryFactors.app
@@ -255,13 +247,9 @@ theorem completedPullbackTensor_evaluation_pasting {X Y : Scheme.{u}}
     (coefficientSequenceDerivedEvaluation l E X n).map
       ((pullbackTensorSystemComparison l E f).hom.app (M, N)) ≫
       ((pullbackTensorCalculus l E X).evaluationTensor n).hom.app
-        ((pullbackTensorSequenceDerived l E f).obj M,
-          (pullbackTensorSequenceDerived l E f).obj N) ≫
-      (finiteIntrinsicDerivedTensor l E X n).map
-        (Prod.mkHom (e.hom.app M)
-          (e.hom.app N)) =
-    e.hom.app
-      ((pullbackTensorCalculus l E Y).systemClosed.tensor.obj (M, N)) ≫
+        ((pullbackTensorSequenceDerived l E f).obj M, (pullbackTensorSequenceDerived l E f).obj N) ≫
+      (finiteIntrinsicDerivedTensor l E X n).map (Prod.mkHom (e.hom.app M) (e.hom.app N)) =
+    e.hom.app ((pullbackTensorCalculus l E Y).systemClosed.tensor.obj (M, N)) ≫
       (finiteDerivedPullback l E n f).map
         (((pullbackTensorCalculus l E Y).evaluationTensor n).hom.app (M, N)) ≫
       (finitePullbackTensorConstructionIso l E f n).hom.app
@@ -272,130 +260,79 @@ theorem completedPullbackTensor_evaluation_pasting {X Y : Scheme.{u}}
   have hFQ := pullbackTensorSequenceGood l E f Q hQ
   have hWFP := (coefficientTensorModelPreservation l E X).2 (FC.obj P) hFP n
   have hWFQ := (coefficientTensorModelPreservation l E X).2 (FC.obj Q) hFQ n
-  let r : (DerivedCategory.Q.obj (tY.obj (P, Q)) :
-      coefficientSequenceDerived l E Y) ≅
-      (pullbackTensorCalculus l E Y).systemClosed.tensor.obj
-        (DerivedCategory.Q.obj P, DerivedCategory.Q.obj Q) :=
-    pullbackTensorSystemModel l E Y P Q hP hQ
-  let r' : (DerivedCategory.Q.obj (tX.obj (FC.obj P, FC.obj Q)) :
-      coefficientSequenceDerived l E X) ≅
-      (pullbackTensorCalculus l E X).systemClosed.tensor.obj
-        (DerivedCategory.Q.obj (FC.obj P), DerivedCategory.Q.obj (FC.obj Q)) :=
-    pullbackTensorSystemModel l E X (FC.obj P) (FC.obj Q) hFP hFQ
-  let s : (DerivedCategory.Q.obj (tY'.obj (VC.obj P, VC.obj Q)) :
-      proEtaleDerivedCategory Y (finiteCoefficientRing l E (n + 1))) ≅
-      (finiteIntrinsicDerivedTensor l E Y n).obj
-        (DerivedCategory.Q.obj (VC.obj P), DerivedCategory.Q.obj (VC.obj Q)) :=
-    coefficientFiniteTensorModelIso l E Y
-    (pullbackTensorCalculus l E Y).toCoefficientDerivedSystemTensors n
-    (VC.obj P) (VC.obj Q) hVP hVQ
-  let s' : (DerivedCategory.Q.obj (tX'.obj (GC.obj (VC.obj P), GC.obj (VC.obj Q))) :
-      proEtaleDerivedCategory X (finiteCoefficientRing l E (n + 1))) ≅
-      (finiteIntrinsicDerivedTensor l E X n).obj
-        (DerivedCategory.Q.obj (GC.obj (VC.obj P)),
-          DerivedCategory.Q.obj (GC.obj (VC.obj Q))) :=
-    coefficientFiniteTensorModelIso l E X
+  let r := pullbackTensorSystemModel l E Y P Q hP hQ
+  let r' := pullbackTensorSystemModel l E X (FC.obj P) (FC.obj Q) hFP hFQ
+  let s := coefficientFiniteTensorModelIso l E Y
+    (pullbackTensorCalculus l E Y).toCoefficientDerivedSystemTensors n (VC.obj P) (VC.obj Q) hVP hVQ
+  let s' := coefficientFiniteTensorModelIso l E X
     (pullbackTensorCalculus l E X).toCoefficientDerivedSystemTensors n
     (GC.obj (VC.obj P)) (GC.obj (VC.obj Q)) hGVP hGVQ
   let b : FC.obj (tY.obj (P, Q)) ≅ tX.obj (FC.obj P, FC.obj Q) :=
     (pullbackTensorSequenceCochain l E f).app (P, Q)
   let v : VC.obj (tY.obj (P, Q)) ≅ tY'.obj (VC.obj P, VC.obj Q) :=
     coefficientEvaluationTensorIso l E Y n P Q
-  let w : WC.obj (tX.obj (FC.obj P, FC.obj Q)) ≅
-      tX'.obj (WC.obj (FC.obj P), WC.obj (FC.obj Q)) :=
+  let w : WC.obj (tX.obj (FC.obj P, FC.obj Q)) ≅ tX'.obj (WC.obj (FC.obj P), WC.obj (FC.obj Q)) :=
     coefficientEvaluationTensorIso l E X n (FC.obj P) (FC.obj Q)
   let z : tX'.obj (WC.obj (FC.obj P), WC.obj (FC.obj Q)) ≅
       tX'.obj (GC.obj (VC.obj P), GC.obj (VC.obj Q)) := tX'.mapIso (Iso.prod (d P) (d Q))
-  let fp :
-      (pullbackTensorSequenceDerived l E f).obj (DerivedCategory.Q.obj (P)) ≅
-      DerivedCategory.Q.obj (FC.obj P) :=
-    (pullbackTensorSequenceInverse l E f).mapDerivedCategoryFactors.app P
-  let fq :
-      (pullbackTensorSequenceDerived l E f).obj (DerivedCategory.Q.obj (Q)) ≅
-      DerivedCategory.Q.obj (FC.obj Q) :=
-    (pullbackTensorSequenceInverse l E f).mapDerivedCategoryFactors.app Q
-  let ft :
-      (pullbackTensorSequenceDerived l E f).obj (DerivedCategory.Q.obj (tY.obj (P, Q))) ≅
-      DerivedCategory.Q.obj (tX.obj (FC.obj P, FC.obj Q)) :=
-    (pullbackTensorSequenceInverse l E f).mapDerivedCategoryFactors.app
-    (tY.obj (P, Q)) ≪≫ DerivedCategory.Q.mapIso b
-  let vp :
-      (coefficientSequenceDerivedEvaluation l E Y n).obj (DerivedCategory.Q.obj (P)) ≅
-      DerivedCategory.Q.obj (VC.obj P) :=
-    (coefficientSequenceEvaluation l E Y n).mapDerivedCategoryFactors.app P
-  let vq :
-      (coefficientSequenceDerivedEvaluation l E Y n).obj (DerivedCategory.Q.obj (Q)) ≅
-      DerivedCategory.Q.obj (VC.obj Q) :=
-    (coefficientSequenceEvaluation l E Y n).mapDerivedCategoryFactors.app Q
-  let vt :
-      (coefficientSequenceDerivedEvaluation l E Y n).obj (DerivedCategory.Q.obj (tY.obj (P, Q))) ≅
-      DerivedCategory.Q.obj (tY'.obj (VC.obj P, VC.obj Q)) :=
-    (coefficientSequenceEvaluation l E Y n).mapDerivedCategoryFactors.app
-    (tY.obj (P, Q)) ≪≫ DerivedCategory.Q.mapIso v
-  let wp :
-      (coefficientSequenceDerivedEvaluation l E X n).obj (DerivedCategory.Q.obj (FC.obj P)) ≅
-      DerivedCategory.Q.obj (GC.obj (VC.obj P)) :=
+  let fp (A : CochainComplex (coefficientSequenceModules l E Y) ℤ) :
+      (pullbackTensorSequenceDerived l E f).obj (DerivedCategory.Q.obj A) ≅
+      DerivedCategory.Q.obj (FC.obj A) :=
+    (pullbackTensorSequenceInverse l E f).mapDerivedCategoryFactors.app A
+  let ft := fp (tY.obj (P, Q)) ≪≫ DerivedCategory.Q.mapIso b
+  let vp (A : CochainComplex (coefficientSequenceModules l E Y) ℤ) :
+      (coefficientSequenceDerivedEvaluation l E Y n).obj (DerivedCategory.Q.obj A) ≅
+      DerivedCategory.Q.obj (VC.obj A) :=
+    (coefficientSequenceEvaluation l E Y n).mapDerivedCategoryFactors.app A
+  let vt := vp (tY.obj (P, Q)) ≪≫ DerivedCategory.Q.mapIso v
+  let wp (A : CochainComplex (coefficientSequenceModules l E Y) ℤ) :
+      (coefficientSequenceDerivedEvaluation l E X n).obj (DerivedCategory.Q.obj (FC.obj A)) ≅
+      DerivedCategory.Q.obj (GC.obj (VC.obj A)) :=
     (coefficientSequenceEvaluation l E X n).mapDerivedCategoryFactors.app
-    (FC.obj P) ≪≫ DerivedCategory.Q.mapIso (d P)
-  let wq :
-      (coefficientSequenceDerivedEvaluation l E X n).obj (DerivedCategory.Q.obj (FC.obj Q)) ≅
-      DerivedCategory.Q.obj (GC.obj (VC.obj Q)) :=
-    (coefficientSequenceEvaluation l E X n).mapDerivedCategoryFactors.app
-    (FC.obj Q) ≪≫ DerivedCategory.Q.mapIso (d Q)
-  let wt :
-      (coefficientSequenceDerivedEvaluation l E X n).obj
+    (FC.obj A) ≪≫ DerivedCategory.Q.mapIso (d A)
+  let wt : (coefficientSequenceDerivedEvaluation l E X n).obj
         (DerivedCategory.Q.obj (tX.obj (FC.obj P, FC.obj Q))) ≅
       DerivedCategory.Q.obj (tX'.obj (GC.obj (VC.obj P), GC.obj (VC.obj Q))) :=
     (coefficientSequenceEvaluation l E X n).mapDerivedCategoryFactors.app
-    (tX.obj (FC.obj P, FC.obj Q)) ≪≫ DerivedCategory.Q.mapIso w ≪≫
-      DerivedCategory.Q.mapIso z
-  let gp :
-      (finiteDerivedPullback l E n f).obj (DerivedCategory.Q.obj (VC.obj P)) ≅
-      DerivedCategory.Q.obj (GC.obj (VC.obj P)) := (sfIntrinsicPullback
-    (finiteCoefficientRing l E (n + 1)) f).mapDerivedCategoryFactors.app (VC.obj P)
-  let gq :
-      (finiteDerivedPullback l E n f).obj (DerivedCategory.Q.obj (VC.obj Q)) ≅
-      DerivedCategory.Q.obj (GC.obj (VC.obj Q)) := (sfIntrinsicPullback
-    (finiteCoefficientRing l E (n + 1)) f).mapDerivedCategoryFactors.app (VC.obj Q)
-  let gt :
-      (finiteDerivedPullback l E n f).obj (DerivedCategory.Q.obj (tY'.obj (VC.obj P, VC.obj Q))) ≅
-      DerivedCategory.Q.obj (tX'.obj (GC.obj (VC.obj P), GC.obj (VC.obj Q))) := (sfIntrinsicPullback
-    (finiteCoefficientRing l E (n + 1)) f).mapDerivedCategoryFactors.app
-      (tY'.obj (VC.obj P, VC.obj Q)) ≪≫ DerivedCategory.Q.mapIso k
-  apply tensor_cube_paste
-    (pullbackTensorSequenceDerived l E f) (coefficientSequenceDerivedEvaluation l E Y n)
-    (coefficientSequenceDerivedEvaluation l E X n) (finiteDerivedPullback l E n f)
-    (pullbackTensorCalculus l E Y).systemClosed.tensor
-    (pullbackTensorCalculus l E X).systemClosed.tensor
-    (finiteIntrinsicDerivedTensor l E Y n) (finiteIntrinsicDerivedTensor l E X n)
-    (pullbackTensorSystemComparison l E f).hom
+    (tX.obj (FC.obj P, FC.obj Q)) ≪≫ DerivedCategory.Q.mapIso w ≪≫ DerivedCategory.Q.mapIso z
+  let gp (A : CochainComplex (normalizedDVRModules l E Y n) ℤ) :
+      (finiteDerivedPullback l E n f).obj (DerivedCategory.Q.obj A) ≅
+      DerivedCategory.Q.obj (GC.obj A) :=
+    (sfIntrinsicPullback (finiteCoefficientRing l E (n + 1)) f).mapDerivedCategoryFactors.app A
+  let gt := gp (tY'.obj (VC.obj P, VC.obj Q)) ≪≫ DerivedCategory.Q.mapIso k
+  apply tensor_cube_paste (pullbackTensorSequenceDerived l E f)
+    (coefficientSequenceDerivedEvaluation l E Y n) (coefficientSequenceDerivedEvaluation l E X n)
+    (finiteDerivedPullback l E n f) (pullbackTensorCalculus l E Y).systemClosed.tensor
+    (pullbackTensorCalculus l E X).systemClosed.tensor (finiteIntrinsicDerivedTensor l E Y n)
+    (finiteIntrinsicDerivedTensor l E X n) (pullbackTensorSystemComparison l E f).hom
     ((pullbackTensorCalculus l E Y).evaluationTensor n).hom
     ((pullbackTensorCalculus l E X).evaluationTensor n).hom
     (finitePullbackTensorConstructionIso l E f n).hom e.hom
     (DerivedCategory.Q.obj P) (DerivedCategory.Q.obj Q) (DerivedCategory.Q.obj (tY.obj (P, Q)))
-    _ _ _ _ _ _ _ _ _ r r' s s' fp fq ft vp vq vt wp wq wt gp gq gt
-  · dsimp only [r, r', fp, fq, ft, FC, tY, b, Functor.comp_obj, Iso.trans_hom,
+    _ _ _ _ _ _ _ _ _ r r' s s' (fp P) (fp Q) ft (vp P) (vp Q) vt (wp P) (wp Q) wt
+    (gp (VC.obj P)) (gp (VC.obj Q)) gt
+  · dsimp only [r, r', fp, ft, FC, tY, b, Functor.comp_obj, Iso.trans_hom,
       Functor.mapIso_hom, Iso.app_hom]
     erw [Category.assoc]
     unfold pullbackTensorSystemComparison pullbackTensorUniqueChoice
     exact (pullbackTensorSystemComparison_existsUnique l E f).exists.choose_spec P Q hP hQ
-  · dsimp only [r, s, vp, vq, vt, v, VC, tY, Functor.comp_obj,
+  · dsimp only [r, s, vp, vt, v, VC, tY, Functor.comp_obj,
       Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom]
     erw [Category.assoc]
     exact hn n P Q hP hQ
   · have hface := completedPullbackTensor_evaluation_model_transport l E X n hx
       (FC.obj P) (FC.obj Q) hFP hFQ (GC.obj (VC.obj P)) (GC.obj (VC.obj Q))
       hGVP hGVQ (d P) (d Q)
-    dsimp only [r', s', wp, wq, wt, z, WC, w, tX, tX', Iso.trans_hom,
+    dsimp only [r', s', wp, wt, z, WC, w, tX, tX', Iso.trans_hom,
       Iso.app_hom, Functor.mapIso_hom, Iso.prod_hom]
     simp only [Category.assoc]
     exact hface
-  · simpa only [s, s', gp, gq, gt, GC, tY', Iso.trans_hom, Iso.app_hom,
+  · simpa only [s, s', gp, gt, GC, tY', Iso.trans_hom, Iso.app_hom,
       Functor.mapIso_hom, Category.assoc] using hfinite
   · simpa only [fp, vp, wp, gp, d, Iso.trans_hom, Iso.symm_hom, Iso.app_hom,
       Functor.mapIso_hom, Category.assoc] using
       completedPullbackTensor_evaluation_factors l E f n c e he P
-  · simpa only [fq, vq, wq, gq, d, Iso.trans_hom, Iso.symm_hom, Iso.app_hom,
+  · simpa only [fp, vp, wp, gp, d, Iso.trans_hom, Iso.symm_hom, Iso.app_hom,
       Functor.mapIso_hom, Category.assoc] using
       completedPullbackTensor_evaluation_factors l E f n c e he Q
   · exact hdiag

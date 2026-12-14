@@ -114,13 +114,14 @@ theorem exists_epi_biproduct_lowerShriekUnit {X : Scheme.{u}} [IsNoetherian X]
       (finsetSigmaDesc (sectionGenerator F) (sectionGeneratorHom F) S)]
     exact @epi_comp _ _ _ _ _ _ inferInstance _ hS
   have (i : SectionIndex F) : IsConstructibleSheaf (sectionGenerator F i) :=
-    have : IsAffine ((𝟭 Scheme).obj i.1.1.left) := i.1.2
-    have : Etale i.1.1.hom := i.1.1.prop
-    isConstructibleSheaf_lowerShriekUnit_of_isAffine_source (X := X) i.1.1.hom
+    have : IsAffine ((𝟭 Scheme).obj i.1.val.left) := i.1.property
+    have : Etale i.1.val.hom := i.1.val.prop
+    isConstructibleSheaf_lowerShriekUnit_of_isAffine_source (X := X) i.1.val.hom
   have := isConstructibleSheaf_finsetSigma (sectionGenerator F) S
-  exact ⟨S, inferInstance, fun i ↦ i.1.1.1.left, fun i ↦ i.1.1.2, fun i ↦ i.1.1.1.hom,
-    fun i ↦ i.1.1.1.prop,
-    IsConstructibleSheaf.of_iso (biproduct.isoCoproduct fun i : S ↦ sectionGenerator F i.1).symm,
+  exact ⟨S, inferInstance, fun i ↦ i.val.1.val.left, fun i ↦ i.val.1.property, fun i ↦
+      i.val.1.val.hom,
+    fun i ↦ i.val.1.val.prop,
+    IsConstructibleSheaf.of_iso (biproduct.isoCoproduct fun i : S ↦ sectionGenerator F i.val).symm,
     (biproduct.isoCoproduct _).hom ≫
       finsetSigmaDesc (sectionGenerator F) (sectionGeneratorHom F) S, epi_comp _ _⟩
 

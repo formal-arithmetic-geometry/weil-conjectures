@@ -41,6 +41,83 @@ open scoped TensorProduct
 
 namespace Algebra
 
+/-- The comparison `eN` of a module `N` with the localization of `ULift M` descends to an
+`R`-linear equivalence with the localization of `M`, for the actions restricted along `ψ`
+and `ρ`. -/
+private theorem nonempty_localizedModule_linearEquiv_of_ulift
+    {R : Type u} {S : Type v} {M : Type w} [CommRing R] [CommRing S] [Algebra R S]
+    [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M] (q : PrimeSpectrum S)
+    {Ac Bc N LA : Type (max u v w)} [CommRing Ac] [CommRing Bc] [CommRing LA]
+    [AddCommGroup N] [Module Bc N] (ψ : Ac →+* Bc) (ρ : R →+* Ac) (eA : Ac ≃+* LA)
+    (eB : Bc ≃+* Localization.AtPrime
+      (q.asIdeal.comap (ULift.ringEquiv : ULift.{max u v w} S ≃+* S).toRingHom))
+    (ℓ : LA →+* Localization.AtPrime
+      (q.asIdeal.comap (ULift.ringEquiv : ULift.{max u v w} S ≃+* S).toRingHom))
+    (eN : N ≃+ LocalizedModule
+      (q.asIdeal.comap (ULift.ringEquiv : ULift.{max u v w} S ≃+* S).toRingHom).primeCompl
+      (ULift.{max u v w} M))
+    (hsemilinear : ∀ (b : Bc) (x : N), eN (b • x) = eB b • eN x)
+    (square : eB.toRingHom.comp ψ = ℓ.comp eA.toRingHom)
+    (hρ : ∀ r : R, ℓ (eA (ρ r)) =
+      algebraMap (ULift.{max u v w} S) _ (ULift.up (algebraMap R S r))) :
+    letI := Module.compHom N ψ
+    letI := Module.compHom N ρ
+    Nonempty (LocalizedModule q.asIdeal.primeCompl M ≃ₗ[R] N) := by
+  let M' := ULift.{max u v w} M
+  let S' := ULift.{max u v w} S
+  let q' : Ideal S' := q.asIdeal.comap (ULift.ringEquiv : S' ≃+* S).toRingHom
+  let down : M' →+ M := (ULift.moduleEquiv : M' ≃ₗ[R] M).toAddEquiv.toAddMonoidHom
+  let up : M →+ M' := (ULift.moduleEquiv : M' ≃ₗ[R] M).symm.toAddEquiv.toAddMonoidHom
+  let gd : LocalizedModule q'.primeCompl M' →+
+      LocalizedModule q.asIdeal.primeCompl M :=
+    primeModuleMap _ _ (ULift.ringEquiv : S' ≃+* S).toRingHom rfl down
+      (fun _ _ ↦ rfl)
+  have hqu : q.asIdeal = q'.comap
+      (ULift.ringEquiv : S' ≃+* S).symm.toRingHom := by
+    ext x
+    rfl
+  let gu : LocalizedModule q.asIdeal.primeCompl M →+
+      LocalizedModule q'.primeCompl M' :=
+    primeModuleMap _ _ (ULift.ringEquiv : S' ≃+* S).symm.toRingHom hqu up
+      (fun _ _ ↦ rfl)
+  let eU : LocalizedModule q'.primeCompl M' ≃+
+      LocalizedModule q.asIdeal.primeCompl M :=
+    { gd with
+      invFun := gu
+      left_inv := by
+        intro z
+        induction z using LocalizedModule.induction_on with
+        | h x s =>
+          rfl
+      right_inv := by
+        intro z
+        induction z using LocalizedModule.induction_on with
+        | h x s =>
+          rfl }
+  let : Module Ac N := Module.compHom N ψ
+  let : Module R N := Module.compHom N ρ
+  let e := eN.trans eU
+  have hlinear (r : R) (x : N) :
+      e (r • x) = r • e x := by
+    change eU (eN (ψ (ρ r) • x)) = r • eU (eN x)
+    rw [hsemilinear]
+    have hsq := DFunLike.congr_fun square (ρ r)
+    change eB (ψ (ρ r)) = ℓ (eA (ρ r)) at hsq
+    rw [hsq, hρ]
+    induction eN x using LocalizedModule.induction_on with
+    | h m s =>
+      rw [← Localization.mk_one_eq_algebraMap, LocalizedModule.mk_smul_mk, one_mul]
+      change gd (LocalizedModule.mk _ s) = r • gd (LocalizedModule.mk m s)
+      rw [show gd (LocalizedModule.mk _ s) = _ from
+        primeModuleMap_mk _ _ _ rfl down (fun _ _ ↦ rfl) _ s]
+      rw [show gd (LocalizedModule.mk m s) = _ from
+        primeModuleMap_mk _ _ _ rfl down (fun _ _ ↦ rfl) m s]
+      rw [LocalizedModule.smul'_mk]
+      congr 1
+      exact IsScalarTower.algebraMap_smul S r m.down
+  exact ⟨({ e with map_smul' := hlinear } :
+    N ≃ₗ[R] LocalizedModule q.asIdeal.primeCompl M).symm⟩
+
 /-- Given filtered colimit presentations of `R → S` and of the `S`-module `M`, and a prime `q`
 of `S`, localizing every stage at the contracted primes gives colimit presentations of
 `R_(q∩R) → S_q` and of `M_q`, compatible with the module actions. The ring map and the action
@@ -218,63 +295,9 @@ theorem canonical_localized_approximation_limit
         exact ⟨r.down, hr, rfl⟩
     · intro r
       rfl
-  · -- Transport fractions explicitly, including the inverse, across ULift.down.
-    let down : M' →+ M := (ULift.moduleEquiv : M' ≃ₗ[R] M).toAddEquiv.toAddMonoidHom
-    let up : M →+ M' := (ULift.moduleEquiv : M' ≃ₗ[R] M).symm.toAddEquiv.toAddMonoidHom
-    let gd : LocalizedModule q'.asIdeal.primeCompl M' →+
-        LocalizedModule q.asIdeal.primeCompl M :=
-      primeModuleMap _ _ (ULift.ringEquiv : S' ≃+* S).toRingHom rfl down
-        (fun _ _ ↦ rfl)
-    have hqu : q.asIdeal = q'.asIdeal.comap
-        (ULift.ringEquiv : S' ≃+* S).symm.toRingHom := by
-      ext x
-      rfl
-    let gu : LocalizedModule q.asIdeal.primeCompl M →+
-        LocalizedModule q'.asIdeal.primeCompl M' :=
-      primeModuleMap _ _ (ULift.ringEquiv : S' ≃+* S).symm.toRingHom hqu up
-        (fun _ _ ↦ rfl)
-    let eU : LocalizedModule q'.asIdeal.primeCompl M' ≃+
-        LocalizedModule q.asIdeal.primeCompl M :=
-      { gd with
-        invFun := gu
-        left_inv := by
-          intro z
-          induction z using LocalizedModule.induction_on with
-          | h x s =>
-            rfl
-        right_inv := by
-          intro z
-          induction z using LocalizedModule.induction_on with
-          | h x s =>
-            rfl }
-    let : Module (colimit Aq : CommRingCat) (colimit Nq : AddCommGrpCat) :=
-      Module.compHom _ ψ
-    let : Module R (colimit Nq : AddCommGrpCat) := Module.compHom _ ρ
-    let e := eN.trans eU
-    have hlinear (r : R) (x : (colimit Nq : AddCommGrpCat)) :
-        e (r • x) = r • e x := by
-      change eU (eN (ψ (ρ r) • x)) = r • eU (eN x)
-      rw [hsemilinear]
-      have hsq := DFunLike.congr_fun square (ρ r)
-      change eB (ψ (ρ r)) = ℓ (eA (ρ r)) at hsq
-      rw [hsq]
-      have hρ : eA (ρ r) = algebraMap R' (Localization.AtPrime p) (ULift.up r) := by
-        exact eA.apply_symm_apply _
-      rw [hρ]
-      dsimp only [ℓ]
-      rw [Localization.localRingHom_to_map]
-      induction eN x using LocalizedModule.induction_on with
-      | h m s =>
-        rw [← Localization.mk_one_eq_algebraMap, LocalizedModule.mk_smul_mk, one_mul]
-        change gd (LocalizedModule.mk _ s) = r • gd (LocalizedModule.mk m s)
-        rw [show gd (LocalizedModule.mk _ s) = _ from
-          primeModuleMap_mk _ _ _ rfl down (fun _ _ ↦ rfl) _ s]
-        rw [show gd (LocalizedModule.mk m s) = _ from
-          primeModuleMap_mk _ _ _ rfl down (fun _ _ ↦ rfl) m s]
-        rw [LocalizedModule.smul'_mk]
-        congr 1
-        exact IsScalarTower.algebraMap_smul S r m.down
-    exact ⟨({ e with map_smul' := hlinear } :
-      (colimit Nq : AddCommGrpCat) ≃ₗ[R] LocalizedModule q.asIdeal.primeCompl M).symm⟩
+  · exact nonempty_localizedModule_linearEquiv_of_ulift q ψ ρ eA eB ℓ eN hsemilinear square
+      fun r ↦ by
+        rw [show eA (ρ r) = _ from eA.apply_symm_apply _]
+        exact Localization.localRingHom_to_map _ _ _ _ _
 
 end Algebra

@@ -296,7 +296,7 @@ noncomputable def stupidTruncShortComplex (a : ℤ) :
       obtain rfl : a = i + 1 := hi.symm
       ext x
       obtain rfl : x = 0 := Subtype.ext (by
-        simpa using (mem_stupidTruncGEFamily_iff (a := i + 1) x.1).1 x.2)
+        simpa using (mem_stupidTruncGEFamily_iff (a := i + 1) x.val).1 x.property)
       simp
   zero := by
     refine HomologicalComplex.to_single_hom_ext ?_

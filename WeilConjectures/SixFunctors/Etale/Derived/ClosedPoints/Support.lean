@@ -142,12 +142,12 @@ theorem exists_finite_forall_mem_sectionVanishingLocus {K : Type u} [Field K]
   obtain ⟨T, hTf, hTc, hTi, hZT⟩ :=
     TopologicalSpace.NoetherianSpace.exists_finite_set_isClosed_irreducible hZ
   have : Finite T := hTf.to_subtype
-  let η (t : T) : W.left := (hTi t.1 t.2).genericPoint
-  have hη (t : T) : closure {η t} = t.1 := by
-    rw [IsIrreducible.genericPoint_closure_eq, (hTc t.1 t.2).closure_eq]
+  let η (t : T) : W.left := (hTi t.val t.property).genericPoint
+  have hη (t : T) : closure {η t} = t.val := by
+    rw [IsIrreducible.genericPoint_closure_eq, (hTc t.val t.property).closure_eq]
   have hηZ (t : T) : η t ∈ Z := by
     rw [hZT]
-    exact ⟨t.1, t.2, hη t ▸ subset_closure rfl⟩
+    exact ⟨t.val, t.property, hη t ▸ subset_closure rfl⟩
   refine ⟨Set.range fun t ↦ W.hom (η t), Set.finite_range _, ?_, fun w hw ↦ ?_⟩
   · rintro _ ⟨t, rfl⟩
     exact hcl _ (hηZ t)
@@ -309,7 +309,7 @@ theorem isGloballyGenerated_of_isZero_sheafFiber (p : X ⟶ Spec (.of K)) [Local
       IsZero ((pointSmallEtale (X.algClosurePoint x)).sheafFiber.obj F)) :
     IsGloballyGenerated Λ X F := by
   let ι := {S : Set X // S.Finite ∧ S ⊆ closedPoints X}
-  let U (S : ι) : X.Opens := openComplOfFinite S.2.1 S.2.2
+  let U (S : ι) : X.Opens := openComplOfFinite S.property.1 S.property.2
   let G (S : ι) := supportedSections F (U S)
   have : HasColimitsOfSize.{u + 1, u + 1} (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
     IsGrothendieckAbelian.hasColimits _
@@ -318,11 +318,11 @@ theorem isGloballyGenerated_of_isZero_sheafFiber (p : X ⟶ Spec (.of K)) [Local
   have hG (S : ι) : IsGloballyGenerated Λ X (G S) := by
     refine isGloballyGenerated_of_isZero_upperStar Λ (U S) ?_ (fun x hx ↦ ?_) (fun x hx ↦ ?_)
       _ (isZero_upperStar_supportedSections F (U S))
-    · simpa [U, ← SetLike.mem_coe, coe_openComplOfFinite] using S.2.1
-    · have hx' : x ∈ S.1 := by simpa [U, ← SetLike.mem_coe, coe_openComplOfFinite] using hx
-      exact S.2.2 hx'
-    · have hx' : x ∈ S.1 := by simpa [U, ← SetLike.mem_coe, coe_openComplOfFinite] using hx
-      exact (p.residueField_of_isClosed_of_isSepClosed x (S.2.2 hx')).2.2
+    · simpa [U, ← SetLike.mem_coe, coe_openComplOfFinite] using S.property.1
+    · have hx' : x ∈ S.val := by simpa [U, ← SetLike.mem_coe, coe_openComplOfFinite] using hx
+      exact S.property.2 hx'
+    · have hx' : x ∈ S.val := by simpa [U, ← SetLike.mem_coe, coe_openComplOfFinite] using hx
+      exact (p.residueField_of_isClosed_of_isSepClosed x (S.property.2 hx')).2.2
   let ψ (S : ι) : G S ⟶ F := supportedSectionsι F (U S)
   have : Epi (Sigma.desc ψ) := by
     refine (Sheaf.isLocallySurjective_iff_epi' (ModuleCat.{u + 1} Λ) (Sigma.desc ψ)).1

@@ -71,8 +71,8 @@ noncomputable def padicAlgClPresheafToAdicConstantSheaf :
       ((sheafCompose (ProEt.topology X) (forget₂ (WeilCoefficients.{u} l) Ab.{u + 1})).obj
         (adicConstantSheaf l X)).obj where
   app _ := AddCommGrpCat.ofHom
-    { toFun x := ULift.up ⟨x.down.1,
-        PadicAlgCl.finiteIntermediateFieldValued_le_locallyFiniteFunctions l _ x.down.2⟩
+    { toFun x := ULift.up ⟨x.down.val,
+        PadicAlgCl.finiteIntermediateFieldValued_le_locallyFiniteFunctions l _ x.down.property⟩
       map_zero' := rfl
       map_add' _ _ := rfl }
   naturality _ _ _ := rfl
@@ -94,7 +94,7 @@ instance mono_padicAlgClPresheafToAdicConstantSheaf :
     Mono (padicAlgClPresheafToAdicConstantSheaf X l) := by
   have (U : X.ProEtᵒᵖ) : Mono ((padicAlgClPresheafToAdicConstantSheaf X l).app U) :=
     (AddCommGrpCat.mono_iff_injective _).2 fun x y h ↦
-      ULift.ext (Subtype.ext (congrArg (fun z ↦ z.down.1) h))
+      ULift.ext (Subtype.ext (congrArg (fun z ↦ z.down.val) h))
   exact NatTrans.mono_of_mono_app _
 
 /-- `padicAlgClSheaf X ℓ ⟶ adicConstantSheaf ℓ X` is a monomorphism: sheafification preserves

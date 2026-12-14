@@ -176,7 +176,7 @@ private lemma δ'_descendedMap (x : A' ⊗[A] D.descended) : D.δ' (D.descendedM
   rw [coe_δ']
   induction x using TensorProduct.inductionOn with
   | tmul a' d =>
-    rw [descendedMap_tmul, D.δ_smul, D.δ_of_mem_descended d.2]
+    rw [descendedMap_tmul, D.δ_smul, D.δ_of_mem_descended d.property]
     simp [TensorProduct.smul_tmul']
   | add x y hx hy => simp only [map_add, hx, hy]
 

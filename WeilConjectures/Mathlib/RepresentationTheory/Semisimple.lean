@@ -190,7 +190,7 @@ theorem isSemisimpleRepresentation_iff_exists_iSupIndep [FiniteDimensional k V]
     {ρ : Representation k G V} :
     IsSemisimpleRepresentation ρ ↔ ∃ s : Set (Subrepresentation ρ),
       (∀ U ∈ s, U.toRepresentation.IsIrreducible) ∧
-        iSupIndep (fun U : s ↦ U.1.toSubmodule) ∧ ⨆ U : s, U.1.toSubmodule = ⊤ := by
+        iSupIndep (fun U : s ↦ U.val.toSubmodule) ∧ ⨆ U : s, U.val.toSubmodule = ⊤ := by
   constructor
   · intro
     obtain ⟨s, hind, htop, hat⟩ := exists_sSupIndep_of_sSup_atoms_eq_top
@@ -201,7 +201,8 @@ theorem isSemisimpleRepresentation_iff_exists_iSupIndep [FiniteDimensional k V]
     rfl
   · rintro ⟨s, hirr, hind, htop⟩
     classical
-    exact isSemisimpleRepresentation_of_isInternal (fun U : s ↦ U.1) (fun U ↦ hirr U.1 U.2)
+    exact isSemisimpleRepresentation_of_isInternal (fun U : s ↦ U.val) (fun U ↦ hirr U.val
+        U.property)
       (DirectSum.isInternal_submodule_of_iSupIndep_of_iSup_eq_top hind htop)
 
 end Representation

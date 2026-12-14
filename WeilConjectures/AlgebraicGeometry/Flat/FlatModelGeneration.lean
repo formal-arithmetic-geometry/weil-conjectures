@@ -277,7 +277,7 @@ private theorem flatModel_exists_ordered_refinement
         exact (Set.ext_iff.mp (htail k) x.val).mp x.property
       exact and_iff_left hx
     rw [heq]
-    exact (V k.succ).isOpen.preimage continuous_subtype_val
+    exact (V k.succ).isOpen.preimage continuous_subtypeVal
   choose Z i hi hrange using fun k : Fin m ↦
     exists_isClosedImmersion_range_eq_compl (X.homOfLE (hstep k).1)
   let T : Stratification X := Stratification.ofNoetherianSpace m D
@@ -453,7 +453,7 @@ private theorem flatModel_etale_ordered_filtration
   · change IsZero ((Etale.openImmersionLowerShriek _ (U 0).ι).obj _)
     rw [hU0]
     have : IsEmpty (⊥ : X.Opens).toScheme :=
-      ⟨fun x ↦ TopologicalSpace.Opens.mem_bot.mp x.2⟩
+      ⟨fun x ↦ TopologicalSpace.Opens.mem_bot.mp x.property⟩
     exact Functor.map_isZero _ (Scheme.Etale.isZero_sheaf_of_isEmpty _)
   · change Nonempty ((Etale.openImmersionLowerShriek _ (U (Fin.last str.n)).ι).obj _ ≅ F)
     rw [hUn]
