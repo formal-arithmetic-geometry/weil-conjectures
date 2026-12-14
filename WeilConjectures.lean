@@ -15831,6 +15831,7 @@ public import WeilConjectures.CategoryTheory.ModuleObjects.ExtendScalarsRetracti
 public import WeilConjectures.CategoryTheory.ModuleObjects.ExtendScalarsSMul
 public import WeilConjectures.CategoryTheory.ModuleObjects.ExtendScalarsSequentialColimit
 public import WeilConjectures.CategoryTheory.ModuleObjects.ExtendScalarsShortExact
+public import WeilConjectures.CategoryTheory.ModuleObjects.ExtendScalarsTransitionFree
 public import WeilConjectures.CategoryTheory.ModuleObjects.ExtendScalarsTransitionMonoidal
 public import WeilConjectures.CategoryTheory.ModuleObjects.ExtendScalarsUnit
 public import WeilConjectures.CategoryTheory.ModuleObjects.FinitelyPresentedComap
@@ -25739,6 +25740,7 @@ public import WeilConjectures.TateTwist.IntegralLocallyFree
 public import WeilConjectures.TateTwist.IntegralReduction
 public import WeilConjectures.TateTwist.IntegralReductionSingle
 public import WeilConjectures.TateTwist.IntegralReductionTransition
+public import WeilConjectures.TateTwist.IntegralReductionTransitionFree
 public import WeilConjectures.TateTwist.IntegralReductionTransitionSingle
 public import WeilConjectures.TateTwist.LocallyFree
 public import WeilConjectures.TateTwist.LocallyFreeOfTrivial
