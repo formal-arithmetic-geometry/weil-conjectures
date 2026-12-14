@@ -164,6 +164,7 @@ theorem derivedUpperStarExtendScalarsIso_hom_app_unit :
     (η ((Mod.extendScalars (coefficientMap a X)).mapHomotopyCategory (.up ℤ)))
     (derivedUpperStarExtendScalarsIso a f) (fun K ↦ (pullIsoHomotopy a f).app K)
     (derivedUpperStarExtendScalarsIsoFac a f) (pullIsoHomotopy_app_unit_comp_η a f)
-  exact h
+  -- `exact h` is slow: the types of the two sides differ by `𝟙_ D` and `Qh.obj 𝟙_`
+  refine Eq.trans ?_ (h.trans ?_) <;> rfl
 
 end AlgebraicGeometry.ProEtale.CondensedRing
