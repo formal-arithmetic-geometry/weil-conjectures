@@ -86,7 +86,7 @@ theorem Scheme.Hom.pic_restriction_divisor_correction
   · rw [map_sub, hbzero, sub_zero]
   · intro P hP
     obtain ⟨Q, hQ, hPQ⟩ := hcoeff P hP
-    simp only [Finsupp.sub_apply]
+    simp only [_root_.sub_apply]
     rw [hb P Q hQ, ha, hPQ, sub_self]
 
 end AlgebraicGeometry
