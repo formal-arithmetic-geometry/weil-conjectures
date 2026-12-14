@@ -88,4 +88,21 @@ lemma comparisonUpperStar_map_rootsOfUnityPow_comp (N m : ℕ) (hmN : 0 < m * N)
     Category.id_comp]
   simp only [Preadditive.comp_nsmul, Category.comp_id]
 
+/-- `comparisonUpperStar_map_rootsOfUnityPow_comp` with the levels given up to equality: the
+pro-étale power map `μ_c ⟶ μ_a`, read through `ν^* μ ≅ μ`, is `ν^*` of the étale power map
+`μ_{c'} ⟶ μ_{a'}` for `a = a'`, `c = c'`. -/
+lemma rootsOfUnitySheafPow_comp_comparisonUpperStarRootsOfUnityIso_inv (a a' c c' m : ℕ)
+    (ha : a = a') (hc : c = c') (h : c' = a' * m) (hc' : c = m * a) (hpa : 0 < a)
+    (hua : IsUnit (a : Γ(X, ⊤))) (hpc : 0 < c) (huc : IsUnit (c : Γ(X, ⊤))) :
+    eqToHom (congrArg (rootsOfUnitySheaf X) hc') ≫ rootsOfUnitySheafPow X a m ≫
+        (comparisonUpperStarRootsOfUnityIso X a hpa hua).inv ≫
+        ν^*(X)[Ab.{u + 1}].map (eqToHom (congrArg X.rootsOfUnitySheaf ha)) =
+      (comparisonUpperStarRootsOfUnityIso X c hpc huc).inv ≫
+        ν^*(X)[Ab.{u + 1}].map (eqToHom (congrArg X.rootsOfUnitySheaf hc)) ≫
+        ν^*(X)[Ab.{u + 1}].map (X.rootsOfUnityPow a' m c' h) := by
+  subst ha hc hc'
+  have e := comparisonUpperStar_map_rootsOfUnityPow_comp X a m hpc huc hpa hua
+  simp only [eqToHom_refl, CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
+  rw [Iso.eq_inv_comp, ← Category.assoc, ← e, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+
 end AlgebraicGeometry.ProEtale
