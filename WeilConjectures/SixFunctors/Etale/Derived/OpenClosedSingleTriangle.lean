@@ -94,6 +94,44 @@ theorem mapDerivedCategoryAdjunction_counit_app_singleFunctor {f : C ⥤ D} {g :
       HomologicalComplex.single_map_f_self, mapHomologicalComplex_counit_app_f]
   · exact (HomologicalComplex.isZero_single_obj_X _ _ _ _ h0).eq_of_tgt _ _
 
+/-- `CategoryTheory.Adjunction.mapDerivedCategoryAdjunction_counit_app_singleFunctor` with the two
+single-degree comparisons composed into one isomorphism, in the shape of
+`AlgebraicGeometry.Etale.openClosedSingleIso₁`. -/
+theorem mapDerivedCategorySingleFunctor_trans_hom_comp_singleFunctor_map_counit
+    {f : C ⥤ D} {g : D ⥤ C} (adj : f ⊣ g) [f.Additive] [g.Additive]
+    [PreservesFiniteLimits f] [PreservesFiniteColimits f]
+    [PreservesFiniteLimits g] [PreservesFiniteColimits g] (X : D) :
+    (f.mapDerivedCategory.mapIso ((g.mapDerivedCategorySingleFunctor 0).app X) ≪≫
+      (f.mapDerivedCategorySingleFunctor 0).app (g.obj X)).hom ≫
+        (DerivedCategory.singleFunctor D 0).map (adj.counit.app X) =
+      adj.mapDerivedCategoryAdjunction.counit.app ((DerivedCategory.singleFunctor D 0).obj X) := by
+  rw [mapDerivedCategoryAdjunction_counit_app_singleFunctor]
+  simp
+
+/-- The derived unit `X[0] ⟶ R g (Y[0])` of an exact adjunction `f ⊣ g` along `c : f X ⟶ Y`
+(`CategoryTheory.Adjunction.derivedSingleUnit`) through the unit of the derived adjunction
+`D(f) ⊣ R g`, for an isomorphism `e : R g (D(f) X[0]) ≅ (g (f X))[0]` carrying that unit to the
+image of the unit of `f ⊣ g`. -/
+theorem mapDerivedCategoryRightDerivedAdjunction_unit_comp_eq_derivedSingleUnit
+    [HasKInjectiveResolutions C] {f : C ⥤ D} {g : D ⥤ C} (adj : f ⊣ g) [f.Additive]
+    [g.Additive] [PreservesFiniteLimits f] [PreservesFiniteColimits f]
+    [PreservesFiniteLimits g] [PreservesFiniteColimits g] (X : C) (Y : D) (c : f.obj X ⟶ Y)
+    (e : g.rightDerivedFunctor.obj (f.mapDerivedCategory.obj
+      ((DerivedCategory.singleFunctor C 0).obj X)) ≅
+        (DerivedCategory.singleFunctor C 0).obj (g.obj (f.obj X)))
+    (he : adj.mapDerivedCategoryRightDerivedAdjunction.unit.app
+        ((DerivedCategory.singleFunctor C 0).obj X) ≫ e.hom =
+      (DerivedCategory.singleFunctor C 0).map (adj.unit.app X)) :
+    adj.mapDerivedCategoryRightDerivedAdjunction.unit.app
+        ((DerivedCategory.singleFunctor C 0).obj X) ≫ e.hom ≫
+      (DerivedCategory.singleFunctor C 0).map (g.map c) ≫
+      (g.singleFunctorCompRightDerivedFunctorIso.app Y).inv = derivedSingleUnit adj X Y c := by
+  rw [← cancel_mono (g.singleFunctorCompRightDerivedFunctorIso.hom.app Y),
+    derivedSingleUnit_comp_comparison, Adjunction.homEquiv_unit, Functor.map_comp,
+    reassoc_of% he]
+  simp only [Category.assoc, Iso.app_inv, Iso.inv_hom_id_app]
+  erw [Category.comp_id]
+
 end Single
 
 section SingleRight
@@ -123,6 +161,20 @@ theorem mapDerivedCategoryRightDerivedAdjunction_unit_app_singleFunctor {T : A �
   erw [Category.comp_id, Category.comp_id] at h
   rwa [Category.assoc] at h
 
+/-- `CategoryTheory.Adjunction.mapDerivedCategoryRightDerivedAdjunction_unit_app_singleFunctor`
+with the two single-degree comparisons composed into one isomorphism, in the shape of
+`AlgebraicGeometry.Etale.openClosedSingleIso₃`. -/
+theorem mapDerivedCategoryRightDerivedAdjunction_unit_app_singleFunctor_comp_trans_hom
+    {T : A ⥤ B} {H : B ⥤ A} [T.Additive] [H.Additive]
+    [PreservesFiniteLimits T] [PreservesFiniteColimits T]
+    [PreservesFiniteLimits H] [PreservesFiniteColimits H] (adj : T ⊣ H) (X : A) :
+    adj.mapDerivedCategoryRightDerivedAdjunction.unit.app
+        ((DerivedCategory.singleFunctor A 0).obj X) ≫
+      (H.rightDerivedFunctor.mapIso ((T.mapDerivedCategorySingleFunctor 0).app X) ≪≫
+        H.singleFunctorCompRightDerivedFunctorIso.app (T.obj X)).hom =
+    (DerivedCategory.singleFunctor A 0).map (adj.unit.app X) := by
+  simpa using mapDerivedCategoryRightDerivedAdjunction_unit_app_singleFunctor adj X
+
 end SingleRight
 
 end CategoryTheory.Adjunction
@@ -130,6 +182,51 @@ end CategoryTheory.Adjunction
 namespace AlgebraicGeometry.Etale
 
 open Scheme
+
+section Generic
+
+open MonoidalCategory
+
+variable (A : Type*) [Category.{u + 1} A] [Abelian A] [IsGrothendieckAbelian.{u + 1} A]
+  [MonoidalCategory A] [MonoidalPreadditive A] [SymmetricCategory A] [MonoidalClosed A]
+  [Abelian.HasFunctorialFlatResolution A]
+  {U Z X : Scheme.{u}} (j : U ⟶ X) (i : Z ⟶ X) [IsOpenImmersion j]
+
+/-- The open–closed triangle of a sheaf `P` placed in degree zero, for any isomorphisms
+`e₁ : j_! j^* P[0] ≅ (j_! j^* P)[0]` and `e₃ : Ri_* i^* P[0] ≅ (i_* i^* P)[0]` carrying the counit
+and the unit of the derived adjunctions to the images of the counit of `j_! ⊣ j^*` and of the
+unit of `i^* ⊣ i_*`, is distinguished. -/
+theorem openClosedTriangle_single_mem_distTriang_of_comp
+    (hji : Disjoint (Set.range j.base) (Set.range i.base)) (P : Sheaf X.smallEtaleTopology A)
+    (hS : (Etale.openClosedShortComplex A j i hji P).ShortExact)
+    (e₁ : (D((j)_!open[A])).obj ((D((j)^*[A])).obj ((DerivedCategory.singleFunctor _ 0).obj P)) ≅
+      (DerivedCategory.singleFunctor _ 0).obj ((j)_!open[A].obj ((j)^*[A].obj P)))
+    (he₁ : e₁.hom ≫ (DerivedCategory.singleFunctor _ 0).map
+        ((openImmersionLowerShriekUpperStarAdjunction A j).counit.app P) =
+      (derivedOpenImmersionLowerShriekUpperStarAdjunction A j).counit.app
+        ((DerivedCategory.singleFunctor _ 0).obj P))
+    (e₃ : (R((i)_*[A])).obj ((D((i)^*[A])).obj ((DerivedCategory.singleFunctor _ 0).obj P)) ≅
+      (DerivedCategory.singleFunctor _ 0).obj ((i)_*[A].obj ((i)^*[A].obj P)))
+    (he₃ : (mapDerivedUpperStarLowerStarAdjunction A i).unit.app
+        ((DerivedCategory.singleFunctor _ 0).obj P) ≫ e₃.hom =
+      (DerivedCategory.singleFunctor _ 0).map ((upperStarLowerStarAdjunction A i).unit.app P)) :
+    Triangle.mk
+      ((derivedOpenImmersionLowerShriekUpperStarAdjunction A j).counit.app
+        ((DerivedCategory.singleFunctor _ 0).obj P))
+      ((mapDerivedUpperStarLowerStarAdjunction A i).unit.app
+        ((DerivedCategory.singleFunctor _ 0).obj P))
+      (e₃.hom ≫ hS.singleδ ≫ e₁.inv⟦(1 : ℤ)⟧') ∈ distTriang _ := by
+  refine isomorphic_distinguished _ hS.singleTriangle_distinguished _
+    (Triangle.isoMk _ _ e₁ (Iso.refl _) e₃ ?_ ?_ ?_)
+  · rw [Iso.refl_hom, Category.comp_id]
+    exact he₁.symm
+  · rw [Iso.refl_hom, Category.id_comp]
+    exact he₃
+  · dsimp only [Triangle.mk_mor₃, ShortComplex.ShortExact.singleTriangle]
+    simp only [Category.assoc, ← Functor.map_comp, Iso.inv_hom_id]
+    erw [CategoryTheory.Functor.map_id, Category.comp_id]
+
+end Generic
 
 variable (Λ : Type (u + 1)) [CommRing Λ]
 
@@ -164,20 +261,16 @@ theorem openClosedSingleIso₁_hom_comp_singleFunctor_map_counit
     (openClosedSingleIso₁ Λ j P).hom ≫ (DerivedCategory.singleFunctor _ 0).map
         ((openImmersionLowerShriekUpperStarAdjunction (ModuleCat.{u + 1} Λ) j).counit.app P) =
       (derivedOpenImmersionLowerShriekUpperStarAdjunction (ModuleCat.{u + 1} Λ) j).counit.app
-        ((DerivedCategory.singleFunctor _ 0).obj P) := by
-  rw [derivedOpenImmersionLowerShriekUpperStarAdjunction,
-    Adjunction.mapDerivedCategoryAdjunction_counit_app_singleFunctor, openClosedSingleIso₁,
-    Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.app_hom, Category.assoc]
+        ((DerivedCategory.singleFunctor _ 0).obj P) :=
+  Adjunction.mapDerivedCategorySingleFunctor_trans_hom_comp_singleFunctor_map_counit _ P
 
 theorem mapDerivedUpperStarLowerStarAdjunction_unit_app_single_comp_openClosedSingleIso₃_hom
     (P : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :
     (mapDerivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) i).unit.app
         ((DerivedCategory.singleFunctor _ 0).obj P) ≫ (openClosedSingleIso₃ Λ i P).hom =
       (DerivedCategory.singleFunctor _ 0).map
-        ((upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) i).unit.app P) := by
-  rw [mapDerivedUpperStarLowerStarAdjunction, openClosedSingleIso₃, Iso.trans_hom,
-    Functor.mapIso_hom, Iso.app_hom, Iso.app_hom]
-  exact Adjunction.mapDerivedCategoryRightDerivedAdjunction_unit_app_singleFunctor _ P
+        ((upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) i).unit.app P) :=
+  Adjunction.mapDerivedCategoryRightDerivedAdjunction_unit_app_singleFunctor_comp_trans_hom _ P
 
 /-- The open–closed triangle of a sheaf placed in degree zero is the triangle of the open–closed
 short exact sequence `0 → j_! j^* P → P → i_* i^* P → 0`. -/
@@ -191,15 +284,37 @@ theorem openClosedTriangle_single_mem_distTriang
         ((DerivedCategory.singleFunctor _ 0).obj P))
       ((openClosedSingleIso₃ Λ i P).hom ≫
         (Etale.shortExact_openClosedShortComplex (ModuleCat.{u + 1} Λ) j i P hij).singleδ ≫
-          (openClosedSingleIso₁ Λ j P).inv⟦(1 : ℤ)⟧') ∈ distTriang _ := by
-  refine isomorphic_distinguished _
-    (Etale.shortExact_openClosedShortComplex (ModuleCat.{u + 1} Λ) j i P
-      hij).singleTriangle_distinguished
-    _ (Triangle.isoMk _ _ (openClosedSingleIso₁ Λ j P) (Iso.refl _) (openClosedSingleIso₃ Λ i P)
-      ?_ ?_ ?_)
-  · simp [openClosedSingleIso₁_hom_comp_singleFunctor_map_counit]
-  · simp [mapDerivedUpperStarLowerStarAdjunction_unit_app_single_comp_openClosedSingleIso₃_hom]
-  · simp [← Functor.map_comp]
+          (openClosedSingleIso₁ Λ j P).inv⟦(1 : ℤ)⟧') ∈ distTriang _ :=
+  openClosedTriangle_single_mem_distTriang_of_comp _ j i _ P
+    (Etale.shortExact_openClosedShortComplex (ModuleCat.{u + 1} Λ) j i P hij) _
+    (openClosedSingleIso₁_hom_comp_singleFunctor_map_counit Λ j P) _
+    (mapDerivedUpperStarLowerStarAdjunction_unit_app_single_comp_openClosedSingleIso₃_hom Λ i P)
+
+omit [IsClosedImmersion i] in
+attribute [local semireducible] supportedDerivedUnit in
+/-- `AlgebraicGeometry.Etale.supportedDerivedUnit` is the derived unit of `i^* ⊣ i_*` along
+`i^* Λ_X ≅ Λ_Z`. -/
+lemma supportedDerivedUnit_eq_derivedSingleUnit :
+    supportedDerivedUnit Λ i = Adjunction.derivedSingleUnit
+      (upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) i)
+      (ordinaryFiniteConstant Λ X) (ordinaryFiniteConstant Λ Z)
+      ((upperStarConstantSheafIso (ModuleCat.{u + 1} Λ) i).hom.app (ModuleCat.of Λ Λ)) :=
+  rfl
+
+/-- The derived unit of `i^* ⊣ i_*` along `i^* Λ_X ≅ Λ_Z`, through the open–closed triangle. -/
+lemma mapDerivedUpperStarLowerStarAdjunction_unit_comp_eq_derivedSingleUnit :
+    (mapDerivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) i).unit.app
+        ((DerivedCategory.singleFunctor _ 0).obj (ordinaryFiniteConstant Λ X)) ≫
+      (openClosedSingleIso₃ Λ i (ordinaryFiniteConstant Λ X)).hom ≫
+      (DerivedCategory.singleFunctor _ 0).map ((lowerStar (ModuleCat.{u + 1} Λ) i).map
+        ((upperStarConstantSheafIso (ModuleCat.{u + 1} Λ) i).hom.app (ModuleCat.of Λ Λ))) ≫
+      ((lowerStar (ModuleCat.{u + 1} Λ) i).singleFunctorCompRightDerivedFunctorIso.app
+        (ordinaryFiniteConstant Λ Z)).inv = Adjunction.derivedSingleUnit
+      (upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) i)
+      (ordinaryFiniteConstant Λ X) (ordinaryFiniteConstant Λ Z)
+      ((upperStarConstantSheafIso (ModuleCat.{u + 1} Λ) i).hom.app (ModuleCat.of Λ Λ)) :=
+  Adjunction.mapDerivedCategoryRightDerivedAdjunction_unit_comp_eq_derivedSingleUnit _ _ _ _ _
+    (mapDerivedUpperStarLowerStarAdjunction_unit_app_single_comp_openClosedSingleIso₃_hom Λ i _)
 
 /-- The unit `Λ_X ⟶ R i_* Λ_Z` through the open–closed triangle. -/
 theorem supportedDerivedUnit_eq_mapDerived_unit_comp :
@@ -210,16 +325,9 @@ theorem supportedDerivedUnit_eq_mapDerived_unit_comp :
         (DerivedCategory.singleFunctor _ 0).map ((lowerStar (ModuleCat.{u + 1} Λ) i).map
           ((upperStarConstantSheafIso (ModuleCat.{u + 1} Λ) i).hom.app (ModuleCat.of Λ Λ))) ≫
         ((lowerStar (ModuleCat.{u + 1} Λ) i).singleFunctorCompRightDerivedFunctorIso.app
-          (ordinaryFiniteConstant Λ Z)).inv := by
-  unfold supportedDerivedUnit
-  rw [← cancel_mono
-      ((lowerStar (ModuleCat.{u + 1} Λ) i).singleFunctorCompRightDerivedFunctorIso.hom.app
-      (ordinaryFiniteConstant Λ Z)), Adjunction.derivedSingleUnit_comp_comparison]
-  simp only [Category.assoc, Iso.app_inv, Iso.inv_hom_id_app]
-  rw [reassoc_of%
-    (mapDerivedUpperStarLowerStarAdjunction_unit_app_single_comp_openClosedSingleIso₃_hom
-    Λ i (ordinaryFiniteConstant Λ X)), Adjunction.homEquiv_unit, Functor.map_comp]
-  erw [Category.comp_id]
+          (ordinaryFiniteConstant Λ Z)).inv :=
+  (supportedDerivedUnit_eq_derivedSingleUnit Λ i).trans
+    (mapDerivedUpperStarLowerStarAdjunction_unit_comp_eq_derivedSingleUnit Λ i).symm
 
 end Triangle
 

@@ -149,6 +149,31 @@ private lemma leftDerivedUpperStar_map_singleδ_comp' {X Y : Scheme.{u}} (f : X 
 
 end SingleDelta
 
+/-- The connecting morphism `∂(φ)` is the connecting morphism of the short exact sequence it is
+defined from, up to the identification of the end terms. -/
+lemma heq_kummerδ_singleδ {C : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}}
+    (φ : C ⟶ X.gmSheaf)
+    (hC : ∀ x : X, Projective ((X.uliftPointSmallEtale x).sheafFiber.obj C)) :
+    HEq (kummerδ Λ φ hC) (shortExact_kummerSequence_pullback_map_extendScalars Λ φ hC).singleδ :=
+  HEq.rfl
+
+omit [HasInvertibleExponent Λ X] [HasInvertibleExponent Λ Y] in
+/-- The first component of `AlgebraicGeometry.Etale.upperStarKummerExtendScalarsHomOfHom`. -/
+lemma heq_upperStarKummerExtendScalarsHomOfHom_τ₁
+    {C : Sheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1}} (φ : C ⟶ Y.gmSheaf) :
+    HEq ((upperStarExtendScalarsIso Λ f).hom.app (Y.rootsOfUnitySheaf (ringChar Λ)) ≫
+      (extendScalars Λ X).map (upperStarRootsOfUnitySheafToRootsOfUnitySheaf (ringChar Λ) f))
+      (upperStarKummerExtendScalarsHomOfHom Λ f φ).τ₁ :=
+  HEq.rfl
+
+omit [HasInvertibleExponent Λ X] [HasInvertibleExponent Λ Y] in
+/-- The third component of `AlgebraicGeometry.Etale.upperStarKummerExtendScalarsHomOfHom`. -/
+lemma heq_upperStarKummerExtendScalarsHomOfHom_τ₃
+    {C : Sheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1}} (φ : C ⟶ Y.gmSheaf) :
+    HEq ((upperStarExtendScalarsIso Λ f).hom.app C)
+      (upperStarKummerExtendScalarsHomOfHom Λ f φ).τ₃ :=
+  HEq.rfl
+
 /-- The derived pullback of the connecting morphism of the Kummer sequence pulled back along
 `φ : C ⟶ 𝔾ₘ` is the connecting morphism of the Kummer sequence pulled back along
 `f^* C ⟶ f^* 𝔾ₘ ⟶ 𝔾ₘ`. -/
@@ -173,6 +198,10 @@ lemma leftDerivedUpperStar_map_kummerδ_of_hom
     (shortExact_kummerSequence_pullback_map_extendScalars Λ
       ((Etale.upperStar AddCommGrpCat.{u + 1} f).map φ ≫ upperStarGmSheafToGmSheaf f) hC')
     (upperStarKummerExtendScalarsHomOfHom Λ f φ) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-  all_goals rfl
+  iterate 4 rfl
+  · exact heq_kummerδ_singleδ Λ φ hC
+  · exact heq_kummerδ_singleδ Λ _ hC'
+  · exact heq_upperStarKummerExtendScalarsHomOfHom_τ₁ Λ f φ
+  · exact heq_upperStarKummerExtendScalarsHomOfHom_τ₃ Λ f φ
 
 end AlgebraicGeometry.Etale

@@ -5,10 +5,7 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.AlgebraicGeometry.OrdinaryProperUnitInverseExchange
-public import WeilConjectures.AlgebraicGeometry.Ordinary.OrdinarySupportedKummerBoundarySupplement
-public import WeilConjectures.AlgebraicGeometry.EtaleExactExchangeComparison
-public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryMateSingle
+public import WeilConjectures.AlgebraicGeometry.Ordinary.OrdinarySupportedConstantExchangeCached
 
 /-!
 # The abelian closed exchange on the constant sheaf is the derived proper exchange
@@ -31,36 +28,6 @@ open CategoryTheory
 
 namespace AlgebraicGeometry.Etale
 
-/-- The derived base change map of a square with closed immersions as vertical arrows is the
-abelian base change map on sheaves placed in degree zero, through the single-degree
-comparisons. -/
-theorem derivedBaseChangeMap_app_singleFunctor (A : Type (u + 1)) [CommRing A]
-    {D D' T T' : Scheme.{u}} {i : D ⟶ T} {i' : D' ⟶ T'} {v : T' ⟶ T} {w : D' ⟶ D}
-    [IsClosedImmersion i] [IsClosedImmersion i'] (sq : CommSq w i' i v)
-    (M : Sheaf D.smallEtaleTopology (ModuleCat.{u + 1} A)) :
-    (derivedBaseChangeMap (ModuleCat.{u + 1} A) sq).app
-        ((DerivedCategory.singleFunctor _ 0).obj M) ≫
-      (ordinaryFinitePushforward A i').map ((ordinaryFiniteSinglePullbackIso A w).hom.app M) ≫
-      (lowerStar (ModuleCat.{u + 1} A) i').singleFunctorCompRightDerivedFunctorIso.hom.app
-        ((upperStar (ModuleCat.{u + 1} A) w).obj M) =
-    (ordinaryFinitePullback A v).map
-        ((lowerStar (ModuleCat.{u + 1} A) i).singleFunctorCompRightDerivedFunctorIso.hom.app M) ≫
-      (ordinaryFiniteSinglePullbackIso A v).hom.app _ ≫
-      (DerivedCategory.singleFunctor _ 0).map ((baseChangeMap (ModuleCat.{u + 1} A) sq).app M) := by
-  have h := Adjunction.mateEquiv_mapDerivedCategory_app_singleFunctor
-    (upperStarLowerStarAdjunction (ModuleCat.{u + 1} A) i)
-    (upperStarLowerStarAdjunction (ModuleCat.{u + 1} A) i')
-    (squareUpperStarIso (ModuleCat.{u + 1} A) sq) M
-  rw [derivedBaseChangeMap_eq_exact]
-  simp only [ordinaryFiniteSinglePullbackIso, ordinaryFiniteSingleExactPullbackIso,
-    Iso.trans_hom, NatTrans.comp_app, Functor.isoWhiskerLeft_hom, Functor.whiskerLeft_app,
-    ordinaryFinitePushforward, ordinaryFinitePullback, Functor.map_comp, Category.assoc]
-  have hn := (leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} A) v).hom.naturality
-    ((lowerStar (ModuleCat.{u + 1} A) i).singleFunctorCompRightDerivedFunctorIso.hom.app M)
-  erw [← Functor.map_comp_assoc (lowerStar (ModuleCat.{u + 1} A) i').rightDerivedFunctor,
-    Iso.inv_hom_id_app, CategoryTheory.Functor.map_id, Category.id_comp, reassoc_of% hn]
-  exact congrArg (_ ≫ ·) h
-
 /-- The abelian base change map on the constant sheaf of a closed immersion, placed in degree
 zero, is the derived proper base change isomorphism on the constant complex, through the
 single-degree comparisons of `R i_*`, `R i'_*` and `Lv^*`. -/
@@ -77,20 +44,8 @@ theorem properExchange_inv_app_comp_supportedConstantExchange (A : Type (u + 1))
           (supportedConstantExchange A i i' v w sq.toCommSq) =
       (lowerStar (ModuleCat.{u + 1} A) i').singleFunctorCompRightDerivedFunctorIso.hom.app
         (ordinaryFiniteConstant A D') := by
-  rw [← cancel_epi ((SfP1Transport.properExchange A sq).hom.app (ordinaryFiniteUnit A D) ≫
-    (ordinaryFinitePushforward A i').map (ordinaryFiniteUnitPullback A w).hom)]
-  simp only [Category.assoc, ← Functor.map_comp_assoc, Iso.hom_inv_id,
-    CategoryTheory.Functor.map_id, Category.id_comp, Iso.hom_inv_id_app_assoc]
-  have hρ :=
-    (lowerStar (ModuleCat.{u + 1} A) i').singleFunctorCompRightDerivedFunctorIso.hom.naturality
-    ((Scheme.upperStarConstantSheafIso (ModuleCat.{u + 1} A) w).app (ModuleCat.of A A)).hom
-  have hG := derivedBaseChangeMap_app_singleFunctor A sq.toCommSq (ordinaryFiniteConstant A D)
-  rw [ordinaryFiniteUnitPullback_eq]
-  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, SfP1Transport.properExchange,
-    asIso_hom, supportedConstantExchange, Functor.map_comp, Category.assoc]
-  simp only [Iso.app_hom, Functor.comp_map] at hρ
-  rw [← reassoc_of% hG]
-  erw [hρ]
-  rfl
+  rw [singleFunctorCompRightDerivedFunctorIso_eq_cached A i',
+    singleFunctorCompRightDerivedFunctorIso_eq_cached A i, singleFunctor_map_eq_cached A]
+  exact properExchange_inv_app_comp_supportedConstantExchange_cached A sq
 
 end AlgebraicGeometry.Etale
