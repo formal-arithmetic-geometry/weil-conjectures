@@ -44,6 +44,13 @@ namespace AlgebraicGeometry.Etale
 
 open Scheme
 
+-- `AlgebraicGeometry.Etale.sheafExtendScalarsTateTwistSheafIso` and
+-- `AlgebraicGeometry.Etale.derivedExtendScalarsTateObjectIso` extend scalars along the instance
+-- below. Using it here too keeps the sheaves `Λ' ⊗_Λ F` syntactically equal on both sides, so
+-- that the kernel does not have to unfold the extension of scalars to identify them.
+attribute [local instance 5000] instEssentiallySmallEtale_reductionTateTwist
+
+
 variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] {ρ : Λ →+* Λ'}
   (hρ : Function.Surjective ρ) {a : Λ} (ha : RingHom.ker ρ = Ideal.span {a})
 
@@ -95,6 +102,20 @@ private lemma pullback_aux {D : Type*} [Category D]
 
 variable [NeZero (ringChar Λ)] [NeZero (ringChar Λ')]
 
+/-- `AlgebraicGeometry.Etale.derivedExtendScalarsTateObjectIso`, unfolded. Rewriting with this
+lemma, rather than unfolding the definition, keeps the instance arguments of the composite
+syntactically equal to those of the compatibility lemmas used below. -/
+private lemma derivedExtendScalarsTateObjectIso_hom_eq (X : Scheme.{u}) [HasInvertibleExponent Λ X]
+    [HasInvertibleExponent Λ' X] (m : ℤ) :
+    (derivedExtendScalarsTateObjectIso hρ ha X m).hom =
+      haveI := preservesKFlatQuasiIso_extendScalars hρ ha X
+      (derivedExtendScalars hρ ha X).map (tateTwistObjectIsoSingleFunctor Λ X m).hom ≫
+        ((Sheaf.extendScalars X.smallEtaleTopology ρ).leftDerivedFunctorSingleFunctorIsoOfFlat
+          (flat_tateTwistSheaf Λ X m)).hom ≫
+        (DerivedCategory.singleFunctor _ 0).map (sheafExtendScalarsTateTwistSheafIso ρ X m).hom ≫
+        (tateTwistObjectIsoSingleFunctor Λ' X m).inv :=
+  rfl
+
 /-- **The identifications `Ψ Λ_X(d) ≅ Λ'_X(d)` are compatible with the derived pullbacks.** -/
 lemma derivedExtendScalarsTateObjectIso_hom_pullback {U X : Scheme.{u}} (e : U ⟶ X)
     [HasInvertibleExponent Λ U] [HasInvertibleExponent Λ' U] [HasInvertibleExponent Λ X]
@@ -123,8 +144,8 @@ lemma derivedExtendScalarsTateObjectIso_hom_pullback {U X : Scheme.{u}} (e : U �
     (sheafExtendScalarsTateTwistSheafIso ρ X d).hom
   have hpb := (derivedExtendScalarsPullbackMap hρ ha e).naturality
     (tateTwistObjectIsoSingleFunctor Λ X d).hom
-  simp only [derivedExtendScalarsTateObjectIso, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom,
-    Functor.map_comp, Category.assoc]
+  rw [derivedExtendScalarsTateObjectIso_hom_eq, derivedExtendScalarsTateObjectIso_hom_eq]
+  simp only [Functor.map_comp, Category.assoc]
   rw [hθ] at hκ
   have s₁ := congrArg (derivedExtendScalars hρ ha U).map hA
   simp only [Functor.map_comp] at s₁
