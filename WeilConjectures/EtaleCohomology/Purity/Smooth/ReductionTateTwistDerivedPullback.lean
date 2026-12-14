@@ -17,18 +17,18 @@ public import WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsRestrictSca
 
 Let `ρ : Λ →+* Λ'` be a surjective morphism of commutative rings of positive characteristics with
 principal kernel and `Ψ = - ⊗ᴸ_Λ Λ'` the derived extension of scalars of étale sheaves. The
-identifications `Ψ(Λ_X(d)[2d]) ≅ Λ'_X(d)[2d]`, `d ∈ ℕ`
+identifications `Ψ(Λ_X(m)[2m]) ≅ Λ'_X(m)[2m]`, `m ∈ ℤ`
 (`AlgebraicGeometry.Etale.derivedExtendScalarsTateShiftIso`), defined on every scheme `X` on
 which the characteristics are invertible, are compatible with the derived pullbacks
 (`AlgebraicGeometry.Etale.derivedExtendScalarsTateShiftIso_hom_pullback`). Hence the Tate shift
 datum of `Ψ`, defined by pulling these identifications back from `Spec ℤ[1/n]`
 (`AlgebraicGeometry.Etale.reductionTateShiftData`), is given on every `X` by them
 (`AlgebraicGeometry.Etale.reductionTateShiftData_iso`,
-`AlgebraicGeometry.Etale.reductionTateShiftData_iso_hom_natCast`). In weight one, the
+`AlgebraicGeometry.Etale.reductionTateShiftData_iso_hom_eq`). In weight one, the
 compatibility with the derived pullbacks is
 `AlgebraicGeometry.Etale.derivedExtendScalarsTateObjectIso_one_hom_pullback`.
 
-The proof works in degree zero: `Λ_X(d)` is the flat sheaf `(μₙ ⊗ Λ)^{⊗ d}` placed in degree
+The proof works in degree zero: `Λ_X(m)` is the flat sheaf `(μₙ ⊗ Λ)^{⊗ m}` placed in degree
 zero, on which the commutation `Le^* ⋙ Ψ ⟶ Ψ ⋙ Le^*` is the sheaf-level commutation of the
 extension of scalars with the pullback
 (`AlgebraicGeometry.Etale.derivedExtendScalarsPullbackMap_app_singleFunctor`), and the sheaf-level
@@ -119,34 +119,34 @@ private lemma derivedExtendScalarsTateObjectIso_hom_eq (X : Scheme.{u}) [HasInve
         (tateTwistObjectIsoSingleFunctor Λ' X m).inv :=
   rfl
 
-/-- **The identifications `Ψ Λ_X(d) ≅ Λ'_X(d)` are compatible with the derived pullbacks.** -/
+/-- **The identifications `Ψ Λ_X(m) ≅ Λ'_X(m)` are compatible with the derived pullbacks.** -/
 lemma derivedExtendScalarsTateObjectIso_hom_pullback {U X : Scheme.{u}} (e : U ⟶ X)
     [HasInvertibleExponent Λ U] [HasInvertibleExponent Λ' U] [HasInvertibleExponent Λ X]
-    [HasInvertibleExponent Λ' X] (d : ℕ) :
-    (derivedExtendScalars hρ ha U).map (leftDerivedUpperStarTateObjectIso e (d : ℤ)).hom ≫
-        (derivedExtendScalarsTateObjectIso hρ ha U d).hom =
+    [HasInvertibleExponent Λ' X] (m : ℤ) :
+    (derivedExtendScalars hρ ha U).map (leftDerivedUpperStarTateObjectIso e m).hom ≫
+        (derivedExtendScalarsTateObjectIso hρ ha U m).hom =
       (derivedExtendScalarsPullbackMap hρ ha e).app _ ≫
-        (L((e)^*[ModuleCat.{u + 1} Λ'])).map (derivedExtendScalarsTateObjectIso hρ ha X d).hom ≫
-        (leftDerivedUpperStarTateObjectIso e (d : ℤ)).hom := by
+        (L((e)^*[ModuleCat.{u + 1} Λ'])).map (derivedExtendScalarsTateObjectIso hρ ha X m).hom ≫
+        (leftDerivedUpperStarTateObjectIso e m).hom := by
   have := preservesKFlatQuasiIso_extendScalars hρ ha X
   have := preservesKFlatQuasiIso_extendScalars hρ ha U
   have hπ := (comp_toInvertibleExponentBase (Λ := Λ) e).symm
-  let θ := (upperStarComp (ModuleCat.{u + 1} Λ) e _ _ hπ).app ((tateSheafTensorInverse Λ).zpow d)
+  let θ := (upperStarComp (ModuleCat.{u + 1} Λ) e _ _ hπ).app ((tateSheafTensorInverse Λ).zpow m)
   have hθ : θ.inv = (upperStarComp (ModuleCat.{u + 1} Λ) e _ _ hπ).inv.app
-    ((tateSheafTensorInverse Λ).zpow d) := rfl
-  have hF' : ObjectProperty.flat ((e)^*[ModuleCat.{u + 1} Λ].obj (tateTwistSheaf Λ X d)) :=
-    ObjectProperty.prop_of_iso _ θ (flat_tateTwistSheaf Λ U d)
-  have hA := leftDerivedUpperStar_map_tateTwistObjectIsoSingleFunctor Λ e d
-  have hA' := leftDerivedUpperStar_map_tateTwistObjectIsoSingleFunctor Λ' e d
+    ((tateSheafTensorInverse Λ).zpow m) := rfl
+  have hF' : ObjectProperty.flat ((e)^*[ModuleCat.{u + 1} Λ].obj (tateTwistSheaf Λ X m)) :=
+    ObjectProperty.prop_of_iso _ θ (flat_tateTwistSheaf Λ U m)
+  have hA := leftDerivedUpperStar_map_tateTwistObjectIsoSingleFunctor Λ e m
+  have hA' := leftDerivedUpperStar_map_tateTwistObjectIsoSingleFunctor Λ' e m
   have hK := derivedExtendScalarsPullbackMap_app_singleFunctor hρ ha e
-    (flat_tateTwistSheaf Λ X d) hF'
+    (flat_tateTwistSheaf Λ X m) hF'
   have hκ := Functor.leftDerivedFunctorSingleFunctorIsoOfFlat_naturality
-    (Sheaf.extendScalars U.smallEtaleTopology ρ) hF' (flat_tateTwistSheaf Λ U d) θ.inv
-  have hSh := sheafExtendScalarsTateTwistSheafIso_hom_pullback ρ e d
+    (Sheaf.extendScalars U.smallEtaleTopology ρ) hF' (flat_tateTwistSheaf Λ U m) θ.inv
+  have hSh := sheafExtendScalarsTateTwistSheafIso_hom_pullback ρ e m
   have hσ' := (singleFunctorCompLeftDerivedUpperStarIso (ModuleCat.{u + 1} Λ') e).hom.naturality
-    (sheafExtendScalarsTateTwistSheafIso ρ X d).hom
+    (sheafExtendScalarsTateTwistSheafIso ρ X m).hom
   have hpb := (derivedExtendScalarsPullbackMap hρ ha e).naturality
-    (tateTwistObjectIsoSingleFunctor Λ X d).hom
+    (tateTwistObjectIsoSingleFunctor Λ X m).hom
   rw [derivedExtendScalarsTateObjectIso_hom_eq, derivedExtendScalarsTateObjectIso_hom_eq]
   simp only [Functor.map_comp, Category.assoc]
   rw [hθ] at hκ
@@ -154,29 +154,29 @@ lemma derivedExtendScalarsTateObjectIso_hom_pullback {U X : Scheme.{u}} (e : U �
   simp only [Functor.map_comp] at s₁
   have hκ' : (derivedExtendScalars hρ ha U).map ((DerivedCategory.singleFunctor _ 0).map
       ((upperStarComp (ModuleCat.{u + 1} Λ) e _ _ hπ).inv.app
-        ((tateSheafTensorInverse Λ).zpow d))) ≫
+        ((tateSheafTensorInverse Λ).zpow m))) ≫
       ((Sheaf.extendScalars U.smallEtaleTopology ρ).leftDerivedFunctorSingleFunctorIsoOfFlat
-        (flat_tateTwistSheaf Λ U d)).hom = _ := hκ
+        (flat_tateTwistSheaf Λ U m)).hom = _ := hκ
   have hSh' := congrArg (DerivedCategory.singleFunctor (Sheaf U.smallEtaleTopology
     (ModuleCat.{u + 1} Λ')) 0).map hSh
   simp only [Functor.map_comp] at hSh'
   simp only [Functor.comp_map] at hσ' hpb
-  have hA'' := hA' =≫ (tateTwistObjectIsoSingleFunctor Λ' U d).inv
+  have hA'' := hA' =≫ (tateTwistObjectIsoSingleFunctor Λ' U m).inv
   simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id] at hA''
   have hA''' : (singleFunctorCompLeftDerivedUpperStarIso (ModuleCat.{u + 1} Λ') e).hom.app
-      (tateTwistSheaf Λ' X d) ≫ (DerivedCategory.singleFunctor _ 0).map
+      (tateTwistSheaf Λ' X m) ≫ (DerivedCategory.singleFunctor _ 0).map
         ((upperStarComp (ModuleCat.{u + 1} Λ') e _ _
           (comp_toInvertibleExponentBase (Λ := Λ') e).symm).inv.app
-          ((tateSheafTensorInverse Λ').zpow d)) ≫ (tateTwistObjectIsoSingleFunctor Λ' U d).inv =
-      (L((e)^*[ModuleCat.{u + 1} Λ'])).map (tateTwistObjectIsoSingleFunctor Λ' X d).inv ≫
-        (leftDerivedUpperStarTateTwistObjectIso Λ' e d).hom := by
+          ((tateSheafTensorInverse Λ').zpow m)) ≫ (tateTwistObjectIsoSingleFunctor Λ' U m).inv =
+      (L((e)^*[ModuleCat.{u + 1} Λ'])).map (tateTwistObjectIsoSingleFunctor Λ' X m).inv ≫
+        (leftDerivedUpperStarTateTwistObjectIso Λ' e m).hom := by
     rw [← hA'', ← Functor.map_comp_assoc, Iso.inv_hom_id, CategoryTheory.Functor.map_id,
       Category.id_comp]
   exact pullback_aux s₁.symm hκ' hK hpb hSh' hσ' hA'''
 
 /-- **The identifications `Ψ Λ_X(1) ≅ Λ'_X(1)` are compatible with the derived pullbacks**: the
-case `d = 1` of `AlgebraicGeometry.Etale.derivedExtendScalarsTateObjectIso_hom_pullback`, with the
-weight written as the integer `1`. -/
+case `m = 1` of `AlgebraicGeometry.Etale.derivedExtendScalarsTateObjectIso_hom_pullback`,
+written with the isomorphism `AlgebraicGeometry.Etale.derivedExtendScalarsPullbackIso`. -/
 lemma derivedExtendScalarsTateObjectIso_one_hom_pullback {U X : Scheme.{u}} (e : U ⟶ X)
     [HasInvertibleExponent Λ U] [HasInvertibleExponent Λ' U] [HasInvertibleExponent Λ X]
     [HasInvertibleExponent Λ' X] :
@@ -184,30 +184,28 @@ lemma derivedExtendScalarsTateObjectIso_one_hom_pullback {U X : Scheme.{u}} (e :
         (derivedExtendScalarsTateObjectIso hρ ha U 1).hom =
       (derivedExtendScalarsPullbackIso hρ ha e).hom.app _ ≫
         (L((e)^*[ModuleCat.{u + 1} Λ'])).map (derivedExtendScalarsTateObjectIso hρ ha X 1).hom ≫
-        (leftDerivedUpperStarTateObjectIso (Λ := Λ') e 1).hom := by
-  have h := derivedExtendScalarsTateObjectIso_hom_pullback hρ ha e 1
-  rw [Nat.cast_one] at h
-  exact h
+        (leftDerivedUpperStarTateObjectIso (Λ := Λ') e 1).hom :=
+  derivedExtendScalarsTateObjectIso_hom_pullback hρ ha e 1
 
 attribute [local instance] derivedExtendScalarsCommShift
 
-/-- **The identifications `Ψ(Λ_X(d)[2d]) ≅ Λ'_X(d)[2d]` are compatible with the derived
+/-- **The identifications `Ψ(Λ_X(m)[2m]) ≅ Λ'_X(m)[2m]` are compatible with the derived
 pullbacks.** -/
 lemma derivedExtendScalarsTateShiftIso_hom_pullback {U X : Scheme.{u}} (e : U ⟶ X)
     [HasInvertibleExponent Λ U] [HasInvertibleExponent Λ' U] [HasInvertibleExponent Λ X]
-    [HasInvertibleExponent Λ' X] (d : ℕ) :
-    (derivedExtendScalars hρ ha U).map (leftDerivedUpperStarTateShiftIso Λ e (d : ℤ)).hom ≫
-        (derivedExtendScalarsTateShiftIso hρ ha U d).hom =
+    [HasInvertibleExponent Λ' X] (m : ℤ) :
+    (derivedExtendScalars hρ ha U).map (leftDerivedUpperStarTateShiftIso Λ e m).hom ≫
+        (derivedExtendScalarsTateShiftIso hρ ha U m).hom =
       (derivedExtendScalarsPullbackMap hρ ha e).app _ ≫
-        (L((e)^*[ModuleCat.{u + 1} Λ'])).map (derivedExtendScalarsTateShiftIso hρ ha X d).hom ≫
-        (leftDerivedUpperStarTateShiftIso Λ' e (d : ℤ)).hom := by
-  have h₀ := derivedExtendScalarsTateObjectIso_hom_pullback hρ ha e d
-  have hc := NatTrans.shift_app_comm (derivedExtendScalarsPullbackMap hρ ha e) (2 * (d : ℤ))
-    (tateObject Λ X d)
-  have hΨ := ((derivedExtendScalars hρ ha U).commShiftIso (2 * (d : ℤ))).hom.naturality
-    (leftDerivedUpperStarTateObjectIso e (d : ℤ)).hom
-  have hL := ((L((e)^*[ModuleCat.{u + 1} Λ'])).commShiftIso (2 * (d : ℤ))).hom.naturality
-    (derivedExtendScalarsTateObjectIso hρ ha X d).hom
+        (L((e)^*[ModuleCat.{u + 1} Λ'])).map (derivedExtendScalarsTateShiftIso hρ ha X m).hom ≫
+        (leftDerivedUpperStarTateShiftIso Λ' e m).hom := by
+  have h₀ := derivedExtendScalarsTateObjectIso_hom_pullback hρ ha e m
+  have hc := NatTrans.shift_app_comm (derivedExtendScalarsPullbackMap hρ ha e) (2 * m)
+    (tateObject Λ X m)
+  have hΨ := ((derivedExtendScalars hρ ha U).commShiftIso (2 * m)).hom.naturality
+    (leftDerivedUpperStarTateObjectIso e m).hom
+  have hL := ((L((e)^*[ModuleCat.{u + 1} Λ'])).commShiftIso (2 * m)).hom.naturality
+    (derivedExtendScalarsTateObjectIso hρ ha X m).hom
   simp only [Functor.commShiftIso_comp_hom_app, Functor.comp_obj, Functor.comp_map,
     Category.assoc] at hc hΨ hL
   simp only [leftDerivedUpperStarTateShiftIso, derivedExtendScalarsTateShiftIso, Iso.trans_hom,
@@ -216,15 +214,15 @@ lemma derivedExtendScalarsTateShiftIso_hom_pullback {U X : Scheme.{u}} (e : U �
     reassoc_of% hc, ← reassoc_of% hL]
 
 
-/-- **The Tate shift datum of the reduction is `Ψ(Λ_X(d)[2d]) ≅ Λ'_X(d)[2d]` on every `X`**: the
+/-- **The Tate shift datum of the reduction is `Ψ(Λ_X(m)[2m]) ≅ Λ'_X(m)[2m]` on every `X`**: the
 identifications pulled back from `Spec ℤ[1/n]` (`AlgebraicGeometry.Etale.reductionTateShiftData`)
-are `AlgebraicGeometry.Etale.derivedExtendScalarsTateShiftIso`, for `d ∈ ℕ`. -/
+are `AlgebraicGeometry.Etale.derivedExtendScalarsTateShiftIso`, for `m ∈ ℤ`. -/
 theorem reductionTateShiftData_iso (X : Scheme.{u}) [HasInvertibleExponent Λ X]
-    [HasInvertibleExponent Λ' X] (d : ℕ) :
-    (reductionTateShiftData hρ ha).iso X d = derivedExtendScalarsTateShiftIso hρ ha X d := by
+    [HasInvertibleExponent Λ' X] (m : ℤ) :
+    (reductionTateShiftData hρ ha).iso X m = derivedExtendScalarsTateShiftIso hρ ha X m := by
   have := HasInvertibleExponent.of_ringHom ρ (invertibleExponentBase.{u} Λ)
   have h := derivedExtendScalarsTateShiftIso_hom_pullback hρ ha
-    (toInvertibleExponentBase (Λ := Λ) X) d
+    (toInvertibleExponentBase (Λ := Λ) X) m
   ext
   simp only [reductionTateShiftData, DerivedExtendScalarsTateShiftData.ofBase,
     derivedExtendScalarsTateShiftIsoOfPullback, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom,
@@ -232,13 +230,13 @@ theorem reductionTateShiftData_iso (X : Scheme.{u}) [HasInvertibleExponent Λ X]
   rw [← h, ← Functor.map_comp_assoc, Iso.inv_hom_id, CategoryTheory.Functor.map_id,
     Category.id_comp]
 
-/-- **The Tate shift datum of the reduction in terms of the Tate twists**: in every weight `d ∈ ℕ`,
-its component at `X` is `Ψ(Λ_X(d)[2d]) ≅ (Ψ Λ_X(d))[2d] ≅ Λ'_X(d)[2d]`. -/
-lemma reductionTateShiftData_iso_hom_natCast (X : Scheme.{u}) [HasInvertibleExponent Λ X]
-    [HasInvertibleExponent Λ' X] (d : ℕ) :
-    ((reductionTateShiftData hρ ha).iso X d).hom =
-      ((derivedExtendScalars hρ ha X).commShiftIso (2 * (d : ℤ))).hom.app _ ≫
-        (derivedExtendScalarsTateObjectIso hρ ha X d).hom⟦2 * (d : ℤ)⟧' := by
+/-- **The Tate shift datum of the reduction in terms of the Tate twists**: in every weight `m ∈ ℤ`,
+its component at `X` is `Ψ(Λ_X(m)[2m]) ≅ (Ψ Λ_X(m))[2m] ≅ Λ'_X(m)[2m]`. -/
+lemma reductionTateShiftData_iso_hom_eq (X : Scheme.{u}) [HasInvertibleExponent Λ X]
+    [HasInvertibleExponent Λ' X] (m : ℤ) :
+    ((reductionTateShiftData hρ ha).iso X m).hom =
+      ((derivedExtendScalars hρ ha X).commShiftIso (2 * m)).hom.app _ ≫
+        (derivedExtendScalarsTateObjectIso hρ ha X m).hom⟦2 * m⟧' := by
   rw [reductionTateShiftData_iso]
   rfl
 
