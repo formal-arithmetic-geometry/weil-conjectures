@@ -191,21 +191,28 @@ lemma leftDerivedUpperStar_map_tateTwistObjectIsoSingleFunctor (m : ℤ) :
       (leftDerivedUpperStarTateTwistObjectIso Λ f m).hom ≫
         (tateTwistObjectIsoSingleFunctor Λ X m).hom := by
   have hπ := (comp_toInvertibleExponentBase (Λ := Λ) f).symm
-  have hσ : (upperStarComp _ f _ _ hπ).hom.app ((tateSheafTensorInverse Λ).zpow m) ≫
-      (f)^*[ModuleCat.{u + 1} Λ].map (𝟙 _) ≫
-        (upperStarComp _ f _ _ hπ).inv.app ((tateSheafTensorInverse Λ).zpow m) = 𝟙 _ := by
-    simp
-  have hG := leftDerivedUpperStar_map_singleFunctor_comp (ModuleCat.{u + 1} Λ) f _ _ hπ _
-    (𝟙 _) (𝟙 _) _ hσ
+  have hG : (L((f)^*[ModuleCat.{u + 1} Λ])).map
+      ((singleFunctorCompLeftDerivedUpperStarIso _ (toInvertibleExponentBase (Λ := Λ) Y)).hom.app
+        ((tateSheafTensorInverse Λ).zpow m)) ≫
+      (singleFunctorCompLeftDerivedUpperStarIso _ f).hom.app _ ≫
+        (DerivedCategory.singleFunctor _ 0).map
+          ((upperStarComp _ f _ _ hπ).inv.app ((tateSheafTensorInverse Λ).zpow m)) =
+      (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) f _ _ hπ).inv.app _ ≫
+        (singleFunctorCompLeftDerivedUpperStarIso _ (toInvertibleExponentBase (Λ := Λ) X)).hom.app
+          ((tateSheafTensorInverse Λ).zpow m) := by
+    rw [← cancel_epi ((leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) f _ _ hπ).hom.app _),
+      Iso.hom_inv_id_app_assoc, reassoc_of% (leftDerivedUpperStarComp_hom_app_singleFunctor
+        (ModuleCat.{u + 1} Λ) f _ _ hπ ((tateSheafTensorInverse Λ).zpow m)),
+      ← Functor.map_comp, Iso.hom_inv_id_app, CategoryTheory.Functor.map_id, Category.comp_id]
   have n := (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) f _ _ hπ).inv.naturality
     ((tateSheafTensorInverse Λ).zpowSingleFunctorIso m).hom
-  simp only [tateTwistObjectIsoSingleFunctor, leftDerivedUpperStarTateTwistObjectIso,
-    pullbackIntTensorFamilyCopyIso, pullbackIntTensorFamilyIso, Iso.trans_hom, Functor.mapIso_hom,
-    eqToIso.hom, Iso.symm_hom, Iso.app_hom, Iso.app_inv, Functor.map_comp, Category.assoc,
-    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, Functor.comp_map,
-    CategoryTheory.Functor.map_id] at hG n ⊢
-  erw [CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id] at hG
-  erw [hG, reassoc_of% n]
+  rw [tateTwistObjectIsoSingleFunctor_eq Λ Y, tateTwistObjectIsoSingleFunctor_eq Λ X,
+    leftDerivedUpperStarTateTwistObjectIso_eq]
+  simp only [pullbackIntTensorFamilyIso, Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom,
+    Iso.symm_hom, Iso.app_hom, Functor.map_comp, Category.assoc, eqToHom_trans_assoc,
+    eqToHom_refl, Category.id_comp, Functor.comp_map] at n ⊢
+  erw [← reassoc_of% n]
+  rw [← hG]
   rfl
 
 end Etale
