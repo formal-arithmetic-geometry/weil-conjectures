@@ -89,7 +89,7 @@ variable {A A' : Type (u + 1)} [CommRing A] [CommRing A']
 /-- The induced isomorphism of positive quotients. -/
 def AdicCoefficientDatum.quotientRingEquiv (n : ℕ) :
     A ⧸ d.ideal ^ (n + 1) ≃+* A' ⧸ d'.ideal ^ (n + 1) :=
-  Ideal.quotientEquiv _ _ φ (by rw [← hφ, Ideal.map_pow]; rfl)
+  Ideal.quotientEquiv _ _ φ (by rw [← hφ, Ideal.map_pow])
 
 /-- The quotient isomorphism on residue classes. -/
 theorem AdicCoefficientDatum.quotientRingEquiv_mk (n : ℕ) (a : A) :
