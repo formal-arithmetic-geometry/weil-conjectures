@@ -278,8 +278,8 @@ private theorem residueValue_transition [ConnectedSpace Y] (n : ℕ)
       residueValue l E Y n x := by
   apply (finiteConstantEquiv l E Y n).injective
   rw [← finiteConstantEquiv_transition]
-  simp only [residueValue, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
-    RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply]
+  simp only [residueValue, RingHom.comp_apply, RingEquiv.coe_toRingHom,
+    RingEquiv.apply_symm_apply]
   have hw := limit.w (integralCoefficientSheafSystem l E Y)
     (homOfLE (Nat.le_succ n)).op
   have hm : (integralCoefficientSheafSystem l E Y).map
@@ -350,8 +350,7 @@ private theorem scalarValue_bijective [ConnectedSpace Y] :
     have h := congrArg (finiteConstantEquiv l E Y n) (hg n x)
     change finiteConstantEquiv l E Y n (Ideal.Quotient.mk _ (g x)) = _ at h
     rw [finiteConstantEquiv_mk] at h
-    dsimp only [residueValue, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
-      RingEquiv.coe_toRingHom] at h
+    dsimp only [residueValue, RingHom.comp_apply, RingEquiv.coe_toRingHom] at h
     rw [RingEquiv.apply_symm_apply] at h
     exact h
 
