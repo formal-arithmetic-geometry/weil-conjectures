@@ -37,9 +37,18 @@ change of level `Ψ = - ⊗ᴸ_{𝒪_E ⧸ ℓⁿ⁺¹} 𝒪_E ⧸ ℓⁿ` and, 
   compatible with `β` and with the commutation `Rp_! ⋙ Ψ ⟶ Ψ ⋙ Rp_!`
   (`Etale.derivedExtendScalarsLowerShriekMapOfIsProper`).
 
+## Implementation details
+
+`map_mateEquiv_etaleReductionUpperStarIso_inv_app_comp` is the cube law of mates
+(`CategoryTheory.mateEquiv_app_cube`) applied to
+`map_etaleReductionUpperStarIso_hom_app_comp_derivedExtendScalarsPullbackIso`, and
+`map_etaleReductionLowerShriekIso_inv_app_comp` follows from it through `Rp_! ≅ Rp_*`
+(`etaleReductionLowerShriekIso_inv_app_comp`).
+
 The kernel compares components of the isomorphism `Rp_! ≅ Rp_*` at the two spellings `red M` and
 `ρ(red^{cond} M)` of the same object only slowly; the private lemmas `app_etaleReduction_obj` and
-`app_comp_obj` make this comparison for a variable natural transformation.
+`app_comp_obj` make this comparison for a variable natural transformation, so that the comparison of
+the two spellings is cheap for the kernel.
 -/
 
 @[expose] public section
@@ -101,9 +110,7 @@ theorem mateEquiv_etaleReductionUpperStarIso_inv_app (p : X ⟶ Y)
 /-- **The mates of the pullback comparisons of the étale reduction are compatible with the change
 of level**: for the mates `μ_m : Rp_* ⋙ red_m ⟶ red_m ⋙ Rp_*` of `υ_m⁻¹`
 (`etaleReductionUpperStarIso`), `Ψ(μ_{n+1}) ≫ θ_* ≫ Rp_*(β) = β ≫ μ_n`, where
-`θ_* : Ψ Rp_* ⟶ Rp_* Ψ` is `Etale.derivedExtendScalarsLowerStarMap`. This is the cube law of mates
-(`CategoryTheory.mateEquiv_app_cube`) applied to the compatibility of the `υ_m` with `β`
-(`map_etaleReductionUpperStarIso_hom_app_comp_derivedExtendScalarsPullbackIso`). -/
+`θ_* : Ψ Rp_* ⟶ Rp_* Ψ` is `Etale.derivedExtendScalarsLowerStarMap`. -/
 theorem map_mateEquiv_etaleReductionUpperStarIso_inv_app_comp (p : X ⟶ Y)
     (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
     (integersModPowDerivedExtendScalars ℓ E n Y.left).map
@@ -168,8 +175,7 @@ theorem map_mateEquiv_etaleReductionUpperStarIso_inv_app_comp (p : X ⟶ Y)
 
 omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [LocallyOfFiniteType Y.hom] in
 /-- The components at `red M` and at `ρ(red^{cond} M)` of a natural transformation
-`Rp_! ⟶ Rp_*` agree. Stated for a variable natural transformation, the comparison of the two
-spellings is cheap for the kernel. -/
+`Rp_! ⟶ Rp_*` agree. -/
 private lemma app_etaleReduction_obj (p : X ⟶ Y) [IsProper p.left]
     (M : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E⟧)
     (e : Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) p.left ⟶
@@ -178,13 +184,6 @@ private lemma app_etaleReduction_obj (p : X ⟶ Y) [IsProper p.left]
       e.app ((finiteEtaleReading ℓ E n X).obj
         ((boundedConstructibleIntegersModPowReduction X.left ℓ E n).obj M)) :=
   rfl
-
-/-- `e⁻¹ ≫ F(f) ≫ e = G(f)` for an isomorphism `e : F ≅ G`, stated for a variable `e`, so that
-the kernel compares the objects without unfolding `e`. -/
-private lemma inv_app_comp_map_comp_hom_app {C D : Type*} [Category C] [Category D]
-    {F G : C ⥤ D} (e : F ≅ G) {A B : C} (f : A ⟶ B) :
-    e.inv.app A ≫ F.map f ≫ e.hom.app B = G.map f := by
-  simp
 
 omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [LocallyOfFiniteType Y.hom] in
 /-- The components at `Ψ(red M)` and at `(red ⋙ Ψ) M` of a natural transformation agree, see
@@ -278,9 +277,7 @@ theorem etaleReductionLowerShriekIso_inv_app_comp (p : X ⟶ Y) [IsProper p.left
 for a proper `p` and a bounded constructible `𝒪_E`-complex `M`, the reduction comparisons
 `γ_m : Rp_! ⋙ red_m ≅ red_m ⋙ Rp_!` (`etaleReductionLowerShriekIso`) satisfy
 `Ψ(γ_{n+1}⁻¹) ≫ β = θ_p ≫ Rp_!(β) ≫ γ_n⁻¹`, where `θ_p : Rp_! ⋙ Ψ ⟶ Ψ ⋙ Rp_!` is
-`Etale.derivedExtendScalarsLowerShriekMapOfIsProper`. Through `Rp_! ≅ Rp_*`
-(`etaleReductionLowerShriekIso_inv_app_comp`), this is
-`map_mateEquiv_etaleReductionUpperStarIso_inv_app_comp`. -/
+`Etale.derivedExtendScalarsLowerShriekMapOfIsProper`. -/
 theorem map_etaleReductionLowerShriekIso_inv_app_comp (p : X ⟶ Y) [IsProper p.left]
     (M : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
     (integersModPowDerivedExtendScalars ℓ E n Y.left).map
@@ -350,7 +347,7 @@ theorem map_etaleReductionLowerShriekIso_inv_app_comp (p : X ⟶ Y) [IsProper p.
       ((NatTrans.comp_app _ _ _).trans (congrArg (_ ≫ ·) (app_comp_obj ℓ E n M
         (Etale.rightDerivedLowerShriekIsoRightDerivedLowerStar
           (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) p.left).inv)))))
-  rw [hθ', Category.assoc, Category.assoc, inv_app_comp_map_comp_hom_app]
+  rw [hθ', Category.assoc, Category.assoc, NatIso.naturality_1]
 
 
 end AlgebraicGeometry.ProEtale.CondensedRing
