@@ -24550,6 +24550,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.NonFlatPullFac
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.NonFlatPullFacConjugate
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.NonFlatPullFacGeneric
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.NonFlatPullMonoidal
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.NonFlatPullMonoidalUnit
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.OpenClosed
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.PadicAlgClSections
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.PadicIntCokernelPowTower
