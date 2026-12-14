@@ -8,6 +8,7 @@ module
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionUpperShriekCanonical
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionTransitionProperMate
 public import WeilConjectures.TraceFormula.IntegralCompactPullbackReduction
+public import WeilConjectures.SixFunctors.Etale.Derived.OpenImmersionLowerShriekFormalism
 
 /-!
 # The canonical reduction comparisons of `Rf_!` are the chosen ones
@@ -135,5 +136,45 @@ theorem etaleReductionLowerShriekIso_eq_chosenShriekIso (p : X ⟶ Y) [IsProper 
         (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val n)) p.left).hom).app M) e
 
 end Proper
+
+section OpenImmersion
+
+variable {U X : Over (Spec (.of k))} [LocallyOfFiniteType U.hom] [QuasiCompact U.hom]
+  [IsSeparated U.hom] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
+
+attribute [local instance high] HasCompactification.of_over quasiCompact_left_of_over
+
+/-- **The chosen reduction comparison of an open immersion is the commutation with the extension
+by zero**: through `Rj_! ≅ j_!` on both sides, `etaleReductionChosenShriekIso` is
+`etaleReductionOpenImmersionLowerShriekIso`. -/
+theorem squareCompatible_etaleReductionChosenShriekIso_openImmersion (j : U ⟶ X)
+    [IsOpenImmersion j.left] :
+    NatTrans.SquareCompatible (etaleReductionChosenShriekIso ℓ E n j)
+      (etaleReductionOpenImmersionLowerShriekIso ℓ E.val n j)
+      (boundedConstructibleLowerShriekIsoOpenImmersionLowerShriek_padicIntegers ℓ E.val j).hom
+      (Etale.rightDerivedLowerShriekIsoOfIsOpenImmersion (integersModPowCoeff.{u} ℓ E.val n)
+        j.left).hom := by
+  have hA := squareCompatible_etaleReductionShriekIso_shriekIso ℓ E n
+    (compactificationOverField j) (Compactification.ofIsOpenImmersion j.left)
+  have hB := NatTrans.SquareCompatible.whiskerLeft
+    (etaleReductionOpenImmersionLowerShriekIso ℓ E.val n j)
+    ((etaleReductionExchangeFormalismMorphism ℓ k E n).squareCompatible_pfId (SepFinType.mk X))
+  have hC := NatTrans.SquareCompatible.rightUnitor_hom
+    (etaleReductionOpenImmersionLowerShriekIso ℓ E.val n j)
+  have h := (hA.comp (hB.comp hC)).trans_isoWhiskerLeft_left
+    ((Etale.unboundedCompactSupportFormalism (integersModPowCoeff.{u} ℓ E.val n)).shriekIso
+      (compactificationOverField j) (HasCompactification.compactification j.left))
+  refine NatTrans.SquareCompatible.of_eq_natTrans h ?_ ?_
+  · rw [boundedConstructibleLowerShriekIsoOpenImmersionLowerShriek_padicIntegers,
+      boundedConstructibleLowerShriekOfCompactificationIso_padicIntegers_eq_pushforwardData]
+    rfl
+  · rw [Etale.rightDerivedLowerShriekIsoOfIsOpenImmersion_eq_shriekIso]
+    simp only [Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerLeft_hom]
+    rw [← Iso.symm_hom, CompactSupportFormalism.shriekIso_symm, ← Category.assoc,
+      ← Iso.trans_hom, CompactSupportFormalism.shriekIso_trans,
+      ← CompactSupportFormalism.shriekIso_symm, Iso.symm_hom]
+    rfl
+
+end OpenImmersion
 
 end AlgebraicGeometry.ProEtale.CondensedRing
