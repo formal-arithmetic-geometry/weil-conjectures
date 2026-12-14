@@ -60,7 +60,7 @@ theorem IsHomotopyLimit.bijective_milnorMap {F : ℕᵒᵖ ⥤ C} {c : Cone F}
     set g := f - f'
     have hg : g ≫ Fan.IsLimit.lift hP (fun n ↦ c.π.app (op n)) = 0 :=
       Fan.IsLimit.hom_ext hP _ _ fun n ↦ by
-        have := congrArg (fun x : towerHomLimit F L ↦ x.1 n) hff'
+        have := congrArg (fun x : towerHomLimit F L ↦ x.val n) hff'
         simp only [milnorMap] at this
         simp [g, Preadditive.sub_comp, this]
     obtain ⟨u, hu⟩ := Triangle.coyoneda_exact₁ _ hT (g⟦(1 : ℤ)⟧') (by
@@ -82,11 +82,11 @@ theorem IsHomotopyLimit.bijective_milnorMap {F : ℕᵒᵖ ⥤ C} {c : Cone F}
       erw [this, comp_zero]
     exact (shiftFunctor C (1 : ℤ)).map_eq_zero_iff.mp h0
   · -- a compatible family lifts along `R lim F → ∏ Fₙ`
-    obtain ⟨u, hu⟩ := Triangle.coyoneda_exact₂ _ hT (Fan.IsLimit.lift hP x.1) (by
+    obtain ⟨u, hu⟩ := Triangle.coyoneda_exact₂ _ hT (Fan.IsLimit.lift hP x.val) (by
       refine Fan.IsLimit.hom_ext hP _ _ fun n ↦ ?_
       simp only [Triangle.mk_mor₂, Preadditive.comp_sub, Preadditive.sub_comp, assoc,
         towerShift_proj, Fan.IsLimit.fac_assoc, zero_comp]
-      erw [Category.id_comp, Fan.IsLimit.fac, x.2 n, sub_self])
+      erw [Category.id_comp, Fan.IsLimit.fac, x.property n, sub_self])
     refine ⟨u, Subtype.ext (funext fun n ↦ ?_)⟩
     have := congrArg (· ≫ P.proj n) hu
     simp only [Triangle.mk_mor₁, Fan.IsLimit.fac, assoc] at this

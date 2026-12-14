@@ -95,7 +95,7 @@ for `𝒪_E ⟶ E` (`boundedConstructibleLowerStarExtendScalarsIso`) followed by
 the restriction of the derived (Push), which is invertible on bounded below objects
 (`isIso_derivedPushHom_app_padicSubfieldRingObjToPadicAlgCl_of_isGE`). -/
 noncomputable def boundedConstructibleLowerStarIntegersToPadicAlgClIso (g : Z ⟶ Y) :
-    PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.1 g ⋙
+    PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.val g ⋙
         boundedConstructibleIntegersToPadicAlgCl ℓ E Y ≅
       boundedConstructibleIntegersToPadicAlgCl ℓ E Z ⋙ boundedConstructibleLowerStar ℓ g :=
   (Functor.associator _ _ _).symm ≪≫
@@ -120,7 +120,7 @@ variable {U X : Over (Spec (.of k))}
 (`boundedConstructibleOpenImmersionLowerShriekToPadicAlgClIso`). -/
 noncomputable def boundedConstructibleOpenImmersionLowerShriekIntegersToPadicAlgClIso
     (j : U ⟶ X) [IsOpenImmersion j.left] :
-    boundedConstructibleOpenImmersionLowerShriek (Profinite.padicIntegersRingObj ℓ E.1) ℓ j ⋙
+    boundedConstructibleOpenImmersionLowerShriek (Profinite.padicIntegersRingObj ℓ E.val) ℓ j ⋙
         boundedConstructibleIntegersToPadicAlgCl ℓ E X ≅
       boundedConstructibleIntegersToPadicAlgCl ℓ E U ⋙
         boundedConstructibleOpenImmersionLowerShriek (Profinite.padicAlgClRingObj ℓ) ℓ j :=

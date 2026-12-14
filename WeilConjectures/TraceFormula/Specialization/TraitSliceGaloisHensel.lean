@@ -129,7 +129,7 @@ theorem Polynomial.eq_or_sub_dvd_derivative_eval_of_isRoot {R : Type*} [CommRing
   by_cases hab : a = b
   · exact Or.inl hab
   refine Or.inr ?_
-  obtain ⟨k, hk⟩ := Polynomial.binomExpansion f a (b - a)
+  obtain ⟨k, hk⟩ := Polynomial.binom_expansion f a (b - a)
   have hk' : (f.derivative.eval a + k * (b - a)) * (b - a) = 0 := by
     rw [add_sub_cancel] at hk
     rw [IsRoot.def] at ha hb

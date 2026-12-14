@@ -41,7 +41,7 @@ private theorem power_qc {X : Scheme.{u}} (I : X.IdealSheafData) (n : ℕ) :
 
 private theorem power_range {X : Scheme.{u}} (I : X.IdealSheafData)
     (V : X.affineOpens) (n : ℕ) :
-    Set.range ((Scheme.idealSheafPower I.toModulesι n).2.app V.1) =
+    Set.range ((Scheme.idealSheafPower I.toModulesι n).2.app V.val) =
       {a | a ∈ I.ideal V ^ n} := by
   cases n with
   | zero =>
@@ -55,27 +55,27 @@ private theorem power_range {X : Scheme.{u}} (I : X.IdealSheafData)
 
 private theorem projection_surjective {X : Scheme.{u}} (I : X.IdealSheafData)
     (n : ℕ) (V : X.affineOpens) :
-    Function.Surjective ((formalAssociatedGradedπ I n).app V.1) := by
+    Function.Surjective ((formalAssociatedGradedπ I n).app V.val) := by
   have := power_qc I n
   exact ((Scheme.Modules.ideal_times_quasiCoherent_affine_sections I
     (Scheme.idealSheafPower I.toModulesι n).1).2.2.2.1 V).2.1
 
 private theorem projection_kernel {X : Scheme.{u}} (I : X.IdealSheafData)
     (n : ℕ) (V : X.affineOpens)
-    (a : Γ((Scheme.idealSheafPower I.toModulesι n).1, V.1)) :
-    (formalAssociatedGradedπ I n).app V.1 a = 0 ↔
-      (@id Γ(X, V.1) ((Scheme.idealSheafPower I.toModulesι n).2.app V.1 a)) ∈
+    (a : Γ((Scheme.idealSheafPower I.toModulesι n).1, V.val)) :
+    (formalAssociatedGradedπ I n).app V.val a = 0 ↔
+      (@id Γ(X, V.val) ((Scheme.idealSheafPower I.toModulesι n).2.app V.val a)) ∈
         I.ideal V ^ (n + 1) := by
   have := power_qc I n
   have hker := ((Scheme.Modules.ideal_times_quasiCoherent_affine_sections I
     (Scheme.idealSheafPower I.toModulesι n).1).2.2.2.1 V).2.2.1 a
-  change (formalAssociatedGradedπ I n).app V.1 a = 0 ↔
-    a ∈ I.ideal V • (⊤ : Submodule Γ(X, V.1)
-      Γ((Scheme.idealSheafPower I.toModulesι n).1, V.1)) at hker
+  change (formalAssociatedGradedπ I n).app V.val a = 0 ↔
+    a ∈ I.ideal V • (⊤ : Submodule Γ(X, V.val)
+      Γ((Scheme.idealSheafPower I.toModulesι n).1, V.val)) at hker
   rw [hker]
-  let im : Γ((Scheme.idealSheafPower I.toModulesι n).1, V.1) →ₗ[Γ(X, V.1)] Γ(X, V.1) :=
-    ((Scheme.idealSheafPower I.toModulesι n).2.val.app (op V.1)).hom
-  have hr : (LinearMap.range im : Ideal Γ(X, V.1)) = I.ideal V ^ n := by
+  let im : Γ((Scheme.idealSheafPower I.toModulesι n).1, V.val) →ₗ[Γ(X, V.val)] Γ(X, V.val) :=
+    ((Scheme.idealSheafPower I.toModulesι n).2.val.app (op V.val)).hom
+  have hr : (LinearMap.range im : Ideal Γ(X, V.val)) = I.ideal V ^ n := by
     apply SetLike.coe_injective
     exact power_range I V n
   have hmap : Submodule.map im (I.ideal V • ⊤) = I.ideal V ^ (n + 1) := by
@@ -87,19 +87,19 @@ private theorem projection_kernel {X : Scheme.{u}} (I : X.IdealSheafData)
   · intro ha
     rw [← hmap] at ha
     obtain ⟨b, hb, hba⟩ := ha
-    exact formalPolynomial_power_injective I.toModulesι n V.1 hba ▸ hb
+    exact formalPolynomial_power_injective I.toModulesι n V.val hba ▸ hb
 
 private theorem formal_piece_equiv {X : Scheme.{u}} (I : X.IdealSheafData)
     (n : ℕ) (V : X.affineOpens) :
-    ∃ e : Γ(formalAssociatedGradedPiece I n, V.1) ≃ₗ[Γ(X, V.1)]
+    ∃ e : Γ(formalAssociatedGradedPiece I n, V.val) ≃ₗ[Γ(X, V.val)]
         Ideal.associatedGradedPiece (I.ideal V) n,
-      ∀ a : Γ((Scheme.idealSheafPower I.toModulesι n).1, V.1),
-        ∃ h : (Scheme.idealSheafPower I.toModulesι n).2.app V.1 a ∈ I.ideal V ^ n,
-          e ((formalAssociatedGradedπ I n).app V.1 a) =
-            Submodule.Quotient.mk ⟨(Scheme.idealSheafPower I.toModulesι n).2.app V.1 a, h⟩ := by
-  let R := Γ(X, V.1)
-  let P := Γ((Scheme.idealSheafPower I.toModulesι n).1, V.1)
-  let inc : P →ₗ[R] R := ((Scheme.idealSheafPower I.toModulesι n).2.val.app (op V.1)).hom
+      ∀ a : Γ((Scheme.idealSheafPower I.toModulesι n).1, V.val),
+        ∃ h : (Scheme.idealSheafPower I.toModulesι n).2.app V.val a ∈ I.ideal V ^ n,
+          e ((formalAssociatedGradedπ I n).app V.val a) =
+            Submodule.Quotient.mk ⟨(Scheme.idealSheafPower I.toModulesι n).2.app V.val a, h⟩ := by
+  let R := Γ(X, V.val)
+  let P := Γ((Scheme.idealSheafPower I.toModulesι n).1, V.val)
+  let inc : P →ₗ[R] R := ((Scheme.idealSheafPower I.toModulesι n).2.val.app (op V.val)).hom
   have hi (a : P) : inc a ∈ I.ideal V ^ n := by
     change inc a ∈ {a | a ∈ I.ideal V ^ n}
     rw [← power_range I V n]
@@ -107,11 +107,11 @@ private theorem formal_piece_equiv {X : Scheme.{u}} (I : X.IdealSheafData)
   let inc' : P →ₗ[R] (I.ideal V ^ n : Ideal R) := inc.codRestrict _ hi
   let f : P →ₗ[R] Ideal.associatedGradedPiece (I.ideal V) n :=
     (Submodule.comap (I.ideal V ^ n).subtype (I.ideal V ^ (n + 1))).mkQ.comp inc'
-  let q := ((formalAssociatedGradedπ I n).val.app (op V.1)).hom
+  let q := ((formalAssociatedGradedπ I n).val.app (op V.val)).hom
   have hf : Function.Surjective f := by
     intro x
     obtain ⟨a, rfl⟩ := Submodule.mkQ_surjective _ x
-    have har : (a : R) ∈ Set.range ((Scheme.idealSheafPower I.toModulesι n).2.app V.1) := by
+    have har : (a : R) ∈ Set.range ((Scheme.idealSheafPower I.toModulesι n).2.app V.val) := by
       rw [power_range I V n]
       exact a.property
     obtain ⟨b, hb⟩ := har
@@ -162,11 +162,11 @@ private theorem affine_coproduct_equiv {Y : Scheme.{u}} {ι : Type} [DecidableEq
     (F : ι → Y.Modules) [∀ n, (F n).IsQuasicoherent]
     (M : Y.Modules) (j : ∀ n, F n ⟶ M) (hc : IsColimit (Cofan.mk M j))
     (V : Y.affineOpens) :
-    ∃ e : Γ(M, V.1) ≃+ ⨁ n, Γ(F n, V.1),
-      ∀ n (a : Γ(F n, V.1)), e ((j n).app V.1 a) = DirectSum.of _ n a := by
+    ∃ e : Γ(M, V.val) ≃+ ⨁ n, Γ(F n, V.val),
+      ∀ n (a : Γ(F n, V.val)), e ((j n).app V.val a) = DirectSum.of _ n a := by
   classical
-  let T := Scheme.Modules.restrictFunctor V.2.fromSpec
-  let G := moduleSpecΓFunctor (R := Γ(Y, V.1))
+  let T := Scheme.Modules.restrictFunctor V.property.fromSpec
+  let G := moduleSpecΓFunctor (R := Γ(Y, V.val))
   have hT := isColimitCofanMkObjOfIsColimit T F j hc
   have hG := spec_coproduct (fun n ↦ T.obj (F n)) (T.obj M) (fun n ↦ T.map (j n)) hT
   let s := hG.coconePointUniqueUpToIso
@@ -177,13 +177,13 @@ private theorem affine_coproduct_equiv {Y : Scheme.{u}} {ι : Type} [DecidableEq
       (hG.comp_coconePointUniqueUpToIso_hom
         (ModuleCat.coproductCoconeIsColimit (fun n ↦ G.obj (T.obj (F n))))
         (Discrete.mk n)) a
-  have hV : V.2.fromSpec ''ᵁ ⊤ = V.1 := by
-    rw [Scheme.Hom.image_top_eq_opensRange, V.2.opensRange_fromSpec]
-  let e (N : Y.Modules) : G.obj (T.obj N) ≃+ Γ(N, V.1) :=
-    ((N.restrictAppIso V.2.fromSpec ⊤) ≪≫
+  have hV : V.property.fromSpec ''ᵁ ⊤ = V.val := by
+    rw [Scheme.Hom.image_top_eq_opensRange, V.property.opensRange_fromSpec]
+  let e (N : Y.Modules) : G.obj (T.obj N) ≃+ Γ(N, V.val) :=
+    ((N.restrictAppIso V.property.fromSpec ⊤) ≪≫
       N.presheaf.mapIso (eqToIso (congrArg op hV))).addCommGroupIsoToAddEquiv
   have he {N P : Y.Modules} (f : N ⟶ P) (a : G.obj (T.obj N)) :
-      e P (G.map (T.map f) a) = f.app V.1 (e N a) := by
+      e P (G.map (T.map f) a) = f.app V.val (e N a) := by
     exact (PresheafOfModules.naturality_apply f.val (eqToHom (congrArg op hV)) a).symm
   refine ⟨(e M).symm.trans
     (s.toLinearEquiv.toAddEquiv.trans (DirectSum.congrAddEquiv fun n ↦ e (F n))), ?_⟩
@@ -191,7 +191,7 @@ private theorem affine_coproduct_equiv {Y : Scheme.{u}} {ι : Type} [DecidableEq
   have hn := he (j n) ((e (F n)).symm a)
   rw [AddEquiv.apply_symm_apply] at hn
   change DirectSum.congrAddEquiv (fun n ↦ e (F n))
-    (s.hom ((e M).symm ((j n).app V.1 a))) = _
+    (s.hom ((e M).symm ((j n).app V.val a))) = _
   rw [← hn, AddEquiv.symm_apply_apply, hs]
   change DirectSum.map (fun n ↦ (e (F n)).toAddMonoidHom)
     (DirectSum.of _ n ((e (F n)).symm a)) = _
@@ -202,26 +202,26 @@ private theorem affine_coproduct_equiv {Y : Scheme.{u}} {ι : Type} [DecidableEq
 -- as representative, so the projection equation supplies the normalization directly.
 private theorem piece_equiv {X Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
     (n : ℕ) (U : X.affineOpens) :
-    ∃ e : Γ(piece i n, i ⁻¹ᵁ U.1) ≃+
+    ∃ e : Γ(piece i n, i ⁻¹ᵁ U.val) ≃+
         Ideal.associatedGradedPiece (i.ker.ideal U) n,
-      ∀ a : Γ(power i n, U.1),
-        ∃ h : (powerInclusion i n).app U.1 a ∈ i.ker.ideal U ^ n,
-          e (representative i n U.1 a) =
-            Submodule.Quotient.mk ⟨(powerInclusion i n).app U.1 a, h⟩ := by
+      ∀ a : Γ(power i n, U.val),
+        ∃ h : (powerInclusion i n).app U.val a ∈ i.ker.ideal U ^ n,
+          e (representative i n U.val a) =
+            Submodule.Quotient.mk ⟨(powerInclusion i n).app U.val a, h⟩ := by
   classical
   let adj := Classical.choose (Scheme.Modules.exists_tensorPullbackAdjunction i)
   obtain ⟨b, hb⟩ := closedImmersion_power_quotient i.ker 1 i (by simp) adj (power i n)
   let b' : formalAssociatedGradedPiece i.ker n ≅
       (Scheme.Modules.pushforward i).obj (piece i n) := b
-  let eb := ((SheafOfModules.evaluation X.ringCatSheaf (op U.1)).mapIso b').toLinearEquiv
+  let eb := ((SheafOfModules.evaluation X.ringCatSheaf (op U.val)).mapIso b').toLinearEquiv
   obtain ⟨e, he⟩ := formal_piece_equiv i.ker n U
   refine ⟨eb.toAddEquiv.symm.trans e.toAddEquiv, ?_⟩
   intro a
   obtain ⟨h, ha⟩ := he a
   refine ⟨h, ?_⟩
-  have hrep := congrArg (fun f ↦ f.val.app (op U.1) a) hb
-  change eb ((formalAssociatedGradedπ i.ker n).app U.1 a) = representative i n U.1 a at hrep
-  change e (eb.symm (representative i n U.1 a)) = _
+  have hrep := congrArg (fun f ↦ f.val.app (op U.val) a) hb
+  change eb ((formalAssociatedGradedπ i.ker n).app U.val a) = representative i n U.val a at hrep
+  change e (eb.symm (representative i n U.val a)) = _
   rw [← hrep, LinearEquiv.symm_apply_apply]
   exact ha
 
@@ -230,27 +230,27 @@ sum of the ideal-power quotients. No ring structure on the coproduct is assumed.
 theorem exists_conormalCoproduct_affine_addEquiv {X Z : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] (M : Z.Modules) (j : ∀ n, piece i n ⟶ M)
     (hc : IsColimit (Cofan.mk M j)) (U : X.affineOpens) :
-    ∃ e : M.val.obj (op (i ⁻¹ᵁ U.1)) ≃+ Ideal.associatedGraded (i.ker.ideal U),
-      ∀ (n : ℕ) (a : (power i n).val.obj (op U.1)),
-        ∃ h : (powerInclusion i n).val.app (op U.1) a ∈ i.ker.ideal U ^ n,
-          e ((j n).val.app (op (i ⁻¹ᵁ U.1)) (representative i n U.1 a)) =
+    ∃ e : M.val.obj (op (i ⁻¹ᵁ U.val)) ≃+ Ideal.associatedGraded (i.ker.ideal U),
+      ∀ (n : ℕ) (a : (power i n).val.obj (op U.val)),
+        ∃ h : (powerInclusion i n).val.app (op U.val) a ∈ i.ker.ideal U ^ n,
+          e ((j n).val.app (op (i ⁻¹ᵁ U.val)) (representative i n U.val a)) =
             DirectSum.of (Ideal.associatedGradedPiece (i.ker.ideal U)) n
-              (Submodule.Quotient.mk ⟨(powerInclusion i n).val.app (op U.1) a, h⟩) := by
+              (Submodule.Quotient.mk ⟨(powerInclusion i n).val.app (op U.val) a, h⟩) := by
   classical
   have (n : ℕ) : (power i n).IsQuasicoherent := power_qc i.ker n
   have (n : ℕ) : (piece i n).IsQuasicoherent :=
     Scheme.Modules.isQuasicoherent_tensorPullback i (power i n)
-  let V : Z.affineOpens := ⟨i ⁻¹ᵁ U.1, U.2.preimage i⟩
+  let V : Z.affineOpens := ⟨i ⁻¹ᵁ U.val, U.property.preimage i⟩
   obtain ⟨s, hs⟩ := affine_coproduct_equiv (piece i) M j hc V
   choose e he using fun n ↦ piece_equiv i n U
   refine ⟨s.trans (DirectSum.congrAddEquiv e), ?_⟩
   intro n a
   obtain ⟨h, ha⟩ := he n a
   refine ⟨h, ?_⟩
-  change DirectSum.congrAddEquiv e (s ((j n).app V.1 (representative i n U.1 a))) = _
+  change DirectSum.congrAddEquiv e (s ((j n).app V.val (representative i n U.val a))) = _
   rw [hs]
   change DirectSum.map (fun n ↦ (e n).toAddMonoidHom)
-    (DirectSum.of _ n (representative i n U.1 a)) = _
+    (DirectSum.of _ n (representative i n U.val a)) = _
   rw [DirectSum.map_of]
   exact congrArg (DirectSum.of _ n) ha
 

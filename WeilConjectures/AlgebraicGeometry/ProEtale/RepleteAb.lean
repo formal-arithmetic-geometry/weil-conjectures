@@ -50,6 +50,7 @@ lemma epi_π_app_zero_of_epi_ab : EpiπAppZeroOfEpi (Sheaf (topology S) Ab.{u + 
   intro F c hc hF
   let e := (AffineProEt.toProEt S).sheafPushforwardContinuous Ab.{u + 1}
     (AffineProEt.topology S) (topology S)
+  have : e.PreservesEpimorphisms := e.preservesEpimorphisms_of_isLeftAdjoint
   have : HasLimitsOfSize.{u, u + 1} Ab.{u + 1} :=
     hasLimitsOfSizeShrink.{u, u + 1, u + 1, u + 1} _
   apply e.epi_of_epi_map

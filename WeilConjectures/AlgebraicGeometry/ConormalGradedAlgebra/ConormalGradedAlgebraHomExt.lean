@@ -77,46 +77,46 @@ private theorem graded_hom_ext {R : Type u} [CommRing R] (I : Ideal R)
 classes of ideal sections in degree one, on all ambient affine charts. -/
 theorem hom_ext_degree_one {X Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
     {B : Z.CommAlgebraSheaf} (f g : (presentation i).algebra ⟶ B)
-    (h : ∀ (U : X.affineOpens) (a : (power i 1).val.obj (op U.1)),
-      f.right.hom.app (op (i ⁻¹ᵁ U.1))
-          (homogeneousClass i (presentation i).algebra (presentation i).inclusion 1 U.1 a) =
-        g.right.hom.app (op (i ⁻¹ᵁ U.1))
-          (homogeneousClass i (presentation i).algebra (presentation i).inclusion 1 U.1 a)) :
+    (h : ∀ (U : X.affineOpens) (a : (power i 1).val.obj (op U.val)),
+      f.right.hom.app (op (i ⁻¹ᵁ U.val))
+          (homogeneousClass i (presentation i).algebra (presentation i).inclusion 1 U.val a) =
+        g.right.hom.app (op (i ⁻¹ᵁ U.val))
+          (homogeneousClass i (presentation i).algebra (presentation i).inclusion 1 U.val a)) :
     f = g := by
-  have hlift (U : X.affineOpens) (n : ℕ) (a : Γ(X, U.1))
+  have hlift (U : X.affineOpens) (n : ℕ) (a : Γ(X, U.val))
       (ha : a ∈ i.ker.ideal U ^ n) :
-      ∃ b : (power i n).val.obj (op U.1),
-        (powerInclusion i n).val.app (op U.1) b = a := by
+      ∃ b : (power i n).val.obj (op U.val),
+        (powerInclusion i n).val.app (op U.val) b = a := by
     obtain ⟨e, he⟩ := (presentation i).powerIdentification n
     have ha' : a ∈ (i.ker ^ n).ideal U := by simpa using ha
-    have hc' : a ∈ Set.range ((i.ker ^ n).toModulesι.app U.1) := by
+    have hc' : a ∈ Set.range ((i.ker ^ n).toModulesι.app U.val) := by
       rw [(i.ker ^ n).range_toModulesι_app U]
       exact ha'
     obtain ⟨c, hc⟩ := hc'
-    refine ⟨e.inv.val.app (op U.1) c, ?_⟩
+    refine ⟨e.inv.val.app (op U.val) c, ?_⟩
     have hh : e.inv ≫ powerInclusion i n = (i.ker ^ n).toModulesι := by
       rw [← he, Iso.inv_hom_id_assoc]
-    exact (congrArg (fun k ↦ k.val.app (op U.1) c) hh).trans hc
+    exact (congrArg (fun k ↦ k.val.app (op U.val) c) hh).trans hc
   apply Under.UnderMorphism.ext
   apply CategoryTheory.Sheaf.hom_ext
-  apply TopCat.Sheaf.hom_ext _ _ (B := fun U : X.affineOpens ↦ i ⁻¹ᵁ U.1)
+  apply TopCat.Sheaf.hom_ext _ _ (B := fun U : X.affineOpens ↦ i ⁻¹ᵁ U.val)
     (by
       convert! X.isBasis_affineOpens.of_isInducing i.isClosedEmbedding.isInducing using 1
       ext W
       constructor
       · rintro ⟨U, rfl⟩
-        exact ⟨U.1, U.2, rfl⟩
+        exact ⟨U.val, U.property, rfl⟩
       · rintro ⟨U, hU, rfl⟩
         exact ⟨⟨U, hU⟩, rfl⟩)
   intro U
   obtain ⟨e, he⟩ := (presentation i).affineChart U
-  let f' := (f.right.hom.app (op (i ⁻¹ᵁ U.1))).hom.comp e.inv.hom
-  let g' := (g.right.hom.app (op (i ⁻¹ᵁ U.1))).hom.comp e.inv.hom
-  have hclass (n : ℕ) (a : (i.ker.ideal U ^ n : Ideal Γ(X, U.1))) :
-      ∃ b : (power i n).val.obj (op U.1),
+  let f' := (f.right.hom.app (op (i ⁻¹ᵁ U.val))).hom.comp e.inv.hom
+  let g' := (g.right.hom.app (op (i ⁻¹ᵁ U.val))).hom.comp e.inv.hom
+  have hclass (n : ℕ) (a : (i.ker.ideal U ^ n : Ideal Γ(X, U.val))) :
+      ∃ b : (power i n).val.obj (op U.val),
         e.inv (DirectSum.of (Ideal.associatedGradedPiece (i.ker.ideal U)) n
           (Submodule.Quotient.mk a)) =
-            homogeneousClass i (presentation i).algebra (presentation i).inclusion n U.1 b := by
+            homogeneousClass i (presentation i).algebra (presentation i).inclusion n U.val b := by
     obtain ⟨b, hb⟩ := hlift U n a.val a.property
     obtain ⟨hb', he'⟩ := he n b
     refine ⟨b, ?_⟩
@@ -131,13 +131,13 @@ theorem hom_ext_degree_one {X Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i
       change f.right.hom.app _ (e.inv (Ideal.associatedGradedRingHom _ a)) =
         g.right.hom.app _ (e.inv (Ideal.associatedGradedRingHom _ a))
       change f.right.hom.app _ (e.inv (DirectSum.of _ 0
-          (Submodule.Quotient.mk (⟨a, by simp⟩ : (i.ker.ideal U ^ 0 : Ideal Γ(X, U.1)))))) = _
+          (Submodule.Quotient.mk (⟨a, by simp⟩ : (i.ker.ideal U ^ 0 : Ideal Γ(X, U.val)))))) = _
       change f.right.hom.app _ (e.inv (DirectSum.of _ 0
-          (Submodule.Quotient.mk (⟨a, by simp⟩ : (i.ker.ideal U ^ 0 : Ideal Γ(X, U.1)))))) =
+          (Submodule.Quotient.mk (⟨a, by simp⟩ : (i.ker.ideal U ^ 0 : Ideal Γ(X, U.val)))))) =
         g.right.hom.app _ (e.inv (DirectSum.of _ 0
-          (Submodule.Quotient.mk (⟨a, by simp⟩ : (i.ker.ideal U ^ 0 : Ideal Γ(X, U.1))))))
+          (Submodule.Quotient.mk (⟨a, by simp⟩ : (i.ker.ideal U ^ 0 : Ideal Γ(X, U.val))))))
       rw [hb, (presentation i).constants]
-      exact congrArg (fun k ↦ k.hom.app (op (i ⁻¹ᵁ U.1)) (i.app U.1 b))
+      exact congrArg (fun k ↦ k.hom.app (op (i ⁻¹ᵁ U.val)) (i.app U.val b))
         (f.w.trans g.w.symm)
     · intro a
       obtain ⟨b, hb⟩ := hclass 1 a

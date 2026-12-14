@@ -139,7 +139,7 @@ instance isLocallyConstantSheaf_etaleSheafExtendScalars_obj
   refine ⟨⟨⟨𝒰, fun i ↦ ?_⟩⟩⟩
   have := h𝒰 i
   rw [isConstant_over_iff_upperStar] at this ⊢
-  obtain ⟨M, ⟨e⟩⟩ := this.1
+  obtain ⟨M, ⟨e⟩⟩ := this.mem_essImage
   exact Sheaf.isConstant_of_iso _ ((etaleSheafExtendScalarsCompUpperStarIso φ _).app F ≪≫
     (etaleSheafExtendScalars φ _).mapIso e.symm ≪≫
     (constantSheafCompEtaleSheafExtendScalarsIso φ _).app M)

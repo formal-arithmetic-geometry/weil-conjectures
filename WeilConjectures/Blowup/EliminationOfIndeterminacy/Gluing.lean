@@ -69,7 +69,7 @@ variable {X : Scheme.{u}}
 /-- The chart of the blow-up at a product of two degree-one Rees elements is the
 intersection of the two charts. -/
 lemma Scheme.IdealSheafData.isPullback_blowupChart {X : Scheme.{u}} (K : X.IdealSheafData)
-    (V : X.affineOpens) {a b : Γ(X, V.1)} (ha : a ∈ K.ideal V) (hb : b ∈ K.ideal V) :
+    (V : X.affineOpens) {a b : Γ(X, V.val)} (ha : a ∈ K.ideal V) (hb : b ∈ K.ideal V) :
     IsPullback
       (Spec.map (CommRingCat.ofHom (HomogeneousLocalization.awayMap (reesGrading (K.ideal V))
         (reesX_mem (K.ideal V) b hb) rfl)))
@@ -85,8 +85,8 @@ lemma Scheme.IdealSheafData.isPullback_blowupChart {X : Scheme.{u}} (K : X.Ideal
 `b j * a' = b' j * a` between the numerators make the two degree-one slopes restrict to the
 same section of the chart at `a · a'`. -/
 lemma Scheme.IdealSheafData.homOfVector_awaySlope_compat {X : Scheme.{u}}
-    (K : X.IdealSheafData) (V : X.affineOpens) {σ : Type u} {a a' : Γ(X, V.1)}
-    (ha : a ∈ K.ideal V) (ha' : a' ∈ K.ideal V) {b b' : σ → Γ(X, V.1)}
+    (K : X.IdealSheafData) (V : X.affineOpens) {σ : Type u} {a a' : Γ(X, V.val)}
+    (ha : a ∈ K.ideal V) (ha' : a' ∈ K.ideal V) {b b' : σ → Γ(X, V.val)}
     (hb : ∀ j, b j ∈ K.ideal V) (hb' : ∀ j, b' j ∈ K.ideal V)
     (hrel : ∀ j, b j * a' = b' j * a) :
     Spec.map (CommRingCat.ofHom (HomogeneousLocalization.awayMap (reesGrading (K.ideal V))
@@ -129,8 +129,8 @@ coordinate, and the relations make the chart transitions hold on the nose, so th
 morphisms to `𝔸(σ; X)` glue over the union `W` of the charts. -/
 lemma Scheme.IdealSheafData.exists_hom_affineSpace_of_awaySlope {X : Scheme.{u}}
     (K : X.IdealSheafData) (V : X.affineOpens) {σ ι : Type u}
-    {a : ι → Γ(X, V.1)} (ha : ∀ i, a i ∈ K.ideal V)
-    {b : ι → σ → Γ(X, V.1)} (hb : ∀ i j, b i j ∈ K.ideal V)
+    {a : ι → Γ(X, V.val)} (ha : ∀ i, a i ∈ K.ideal V)
+    {b : ι → σ → Γ(X, V.val)} (hb : ∀ i j, b i j ∈ K.ideal V)
     (hrel : ∀ i i' j, b i j * a i' = b i' j * a i)
     (W : K.blowup.Opens) (hW : W = ⨆ i, (K.blowupChart V (ha i)).opensRange)
     (ci : ∀ i : ι, Spec (.of (HomogeneousLocalization.Away (reesGrading (K.ideal V))
@@ -146,8 +146,8 @@ lemma Scheme.IdealSheafData.exists_hom_affineSpace_of_awaySlope {X : Scheme.{u}}
     exact IsOpenImmersion.of_comp _ W.ι
   have hcov : ∀ x : W.toScheme, ∃ i y, (ci i) y = x := by
     intro x
-    have hx : (x.1 : K.blowup) ∈ ⨆ i : ι, (K.blowupChart V (ha i)).opensRange := by
-      rw [← hW]; exact x.2
+    have hx : (x.val : K.blowup) ∈ ⨆ i : ι, (K.blowupChart V (ha i)).opensRange := by
+      rw [← hW]; exact x.property
     obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
     obtain ⟨y, hy⟩ := hi
     refine ⟨i, y, W.ι.isOpenEmbedding.injective ?_⟩
@@ -220,7 +220,7 @@ lemma Scheme.IdealSheafData.homOfLE_comp_eq_of_chart {X : Scheme.{u}} {σ : Type
       Set.range chart.base := by
     intro z hz
     obtain ⟨z, rfl⟩ := hz
-    exact hDchart z.2
+    exact hDchart z.property
   obtain ⟨θ, hθ⟩ : ∃ θ : (K.blowupMap ⁻¹ᵁ X.basicOpen d).toScheme ⟶ Spec R,
       θ ≫ chart = (K.blowupMap ⁻¹ᵁ X.basicOpen d).ι :=
     ⟨IsOpenImmersion.lift chart _ hrange, IsOpenImmersion.lift_fac _ _ _⟩

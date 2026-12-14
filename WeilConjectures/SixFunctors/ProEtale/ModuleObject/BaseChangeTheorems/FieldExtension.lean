@@ -223,7 +223,7 @@ theorem isIso_baseChangeMap_app_padicAlgCl_of_fieldExtension [QuasiCompact g]
   have e' := Nonempty.intro ((i₁ ≪≫ i₂).symm ≪≫ (ObjectProperty.ι _).mapIso e ≪≫ eqToIso hobj)
   have hK₀ : boundedConstructible _ K₀.obj := by exact_mod_proofs K₀.property
   obtain ⟨n, hn⟩ := hK₀.1.1
-  have hh := isIso_baseChangeMap_app_padicIntegers_of_fieldExtension σ σ' hS ℓ E.1 sq hℓ
+  have hh := isIso_baseChangeMap_app_padicIntegers_of_fieldExtension σ σ' hS ℓ E.val sq hℓ
     K₀.obj hK₀
   have hpad := isIso_baseChangeMap_app_padicAlgCl_of_padicIntegers ℓ E sq.toCommSq
   have hgen := isIso_baseChangeMap_app_of_iso_extendScalars

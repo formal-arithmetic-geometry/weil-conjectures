@@ -146,7 +146,9 @@ private theorem quotientTowerIso (l : ℕ) [Fact l.Prime] (Y : Scheme.{u})
   let e (n : ℕ) := CokernelCofork.mapIsoOfIsColimit (D.quotient n S)
     (hw n).some (Iso.refl _)
   have he (n : ℕ) : (D.π n).app S ≫ (e n).hom = a.hom ≫ quotientMap l n Y :=
-    (CokernelCofork.π_mapOfIsColimit (D.quotient n S) _ (𝟙 _)).trans
+    (CokernelCofork.π_mapOfIsColimit
+      (CokernelCofork.ofπ (a.hom ≫ quotientMap l n Y) (w n))
+      (D.quotient n S) (𝟙 _)).trans
       (Category.id_comp _)
   let t : D.E.obj S ⟶ supportedTower l Y := NatTrans.ofOpSequence
     (fun n ↦ (e n).hom) (by

@@ -57,7 +57,7 @@ theorem traceFormulaHolds_frobeniusIterate_of_smoothOfRelativeDimension_one [IsA
   let j (x : FixedPoint Φ m) : Spec (.of Ω) ⟶ c.fixedScheme :=
     (sigmaPointι Ω (FixedPoint Φ m) x).left ≫ e.hom
   have hj (x : FixedPoint Φ m) :
-      j x = CohomologicalCorrespondence.graphFixedPoint (frobeniusIterate Φ m) ψ x.1 x.2 :=
+      j x = CohomologicalCorrespondence.graphFixedPoint (frobeniusIterate Φ m) ψ x.val x.property :=
     he x
   have hrange (x : FixedPoint Φ m) : Set.range (j x).base =
       e.hom.base '' Set.range (sigmaPointι Ω (FixedPoint Φ m) x).left.base := by
@@ -66,7 +66,8 @@ theorem traceFormulaHolds_frobeniusIterate_of_smoothOfRelativeDimension_one [IsA
   rw [← CohomologicalCorrespondence.globalOperator_graph, finsum_eq_sum_of_fintype,
     c.trace_globalOperator_eq_sum_localTerm hK (fun _ ↦ Spec (.of Ω)) j]
   · refine Finset.sum_congr rfl fun x _ ↦ ?_
-    refine CohomologicalCorrespondence.localTerm_traceClass_graph_eq_trace hΦ hm hK ψ x.1 x.2
+    refine CohomologicalCorrespondence.localTerm_traceClass_graph_eq_trace hΦ hm hK ψ x.val
+        x.property
       (j x) ?_
     rw [hj x]
     ext y

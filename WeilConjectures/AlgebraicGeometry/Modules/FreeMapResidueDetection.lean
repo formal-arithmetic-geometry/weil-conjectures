@@ -44,7 +44,7 @@ theorem free_map_eq_zero_of_residue_evaluations
     apply eq_zero_of_basicOpen_eq_bot
     apply (X.basicOpen_eq_bot_iff_forall_evaluation_eq_zero _).mpr
     intro x
-    exact congrFun (congrFun (hδ x.1) j) i
+    exact congrFun (congrFun (hδ x.val) j) i
   apply free_hom_ext
   intro i
   have hcoord : ∀ j : J, ιFree i ≫ δ ≫ freeπ j = 0 := by

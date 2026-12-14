@@ -172,7 +172,7 @@ stages `D^b_c(X, E)`, the transition functors being `t`-exact. Its halves are
 `AlgebraicGeometry.ProEtale.DerivedCategory.constructibleTwoColimitGE`. -/
 noncomputable def constructibleTwoColimitTStructure : TStructure (ConstructibleTwoColimit l X) :=
   (boundedFieldConstructibleStageSystem l X).tStructure
-    (fun E ↦ (boundedFieldConstructible E.1 X).tStructure _root_.DerivedCategory.TStructure.t)
+    (fun E ↦ (boundedFieldConstructible E.val X).tStructure _root_.DerivedCategory.TStructure.t)
     (fun h n K hK ↦ boundedFieldConstructibleLE_T h n K hK)
     (fun h n K hK ↦ boundedFieldConstructibleGE_T h n K hK)
 

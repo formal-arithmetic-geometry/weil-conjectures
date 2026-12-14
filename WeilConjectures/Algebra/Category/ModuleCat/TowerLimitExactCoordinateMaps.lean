@@ -33,8 +33,8 @@ lemma Nat.exists_seq_of_exists_step {X : ℕ → Sort*} (P : ∀ n, X n → Prop
     (hstep : ∀ n x, P n x → ∃ y, P (n + 1) y ∧ Q n y x) :
     ∃ s : ∀ n, X n, ∀ n, P n (s n) ∧ Q n (s (n + 1)) (s n) := by
   let t : ∀ n, {x // P n x} := fun n ↦ Nat.rec ⟨h₀.choose, h₀.choose_spec⟩
-    (fun n x ↦ ⟨(hstep n x.1 x.2).choose, (hstep n x.1 x.2).choose_spec.1⟩) n
-  exact ⟨fun n ↦ (t n).1, fun n ↦ ⟨(t n).2, (hstep n _ (t n).2).choose_spec.2⟩⟩
+    (fun n x ↦ ⟨(hstep n x.val x.property).choose, (hstep n x.val x.property).choose_spec.1⟩) n
+  exact ⟨fun n ↦ (t n).val, fun n ↦ ⟨(t n).property, (hstep n _ (t n).property).choose_spec.2⟩⟩
 
 namespace CategoryTheory
 

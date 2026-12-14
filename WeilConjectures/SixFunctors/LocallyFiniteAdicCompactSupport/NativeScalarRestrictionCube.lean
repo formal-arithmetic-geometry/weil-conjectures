@@ -68,7 +68,7 @@ def nativeScalarCompositeRestriction (l : ℕ) [Fact l.Prime]
     DerivedCategory (Mod (Sheaf (ProEt.topology T) Ab.{u + 1})
       (condensedRingObj (Profinite.padicAlgClRingObj l) T)) ⥤
       DerivedCategory (Mod (Sheaf (ProEt.topology T) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj l E.1) T)) :=
+        (condensedRingObj (Profinite.padicIntegersRingObj l E.val) T)) :=
   (Mod.comap (coefficientMap
     (Profinite.padicSubfieldRingObjToPadicAlgCl l E) T)).mapDerivedCategory ⋙
     (Mod.comap (padicIntegersToPadicSubfield T l E)).mapDerivedCategory
@@ -79,7 +79,7 @@ def nativeScalarCompositeRestrictionSquare (l : ℕ) [Fact l.Prime]
     (E : Index l (PadicAlgCl l)) {U V : Scheme.{u}} (g : U ⟶ V) :
     TwoSquare (nativeScalarCompositeRestriction l E U)
       (CondensedRing.moduleObjectDerivedPushforward (Profinite.padicAlgClRingObj l) g)
-      (CondensedRing.moduleObjectDerivedPushforward (Profinite.padicIntegersRingObj l E.1) g)
+      (CondensedRing.moduleObjectDerivedPushforward (Profinite.padicIntegersRingObj l E.val) g)
       (nativeScalarCompositeRestriction l E V) :=
   TwoSquare.mk _ _ _ _
       (CondensedRing.derivedComapLowerStarIso
@@ -119,7 +119,7 @@ theorem nativeScalarRestrictionCube
               (P.integralEquivalence V).functor.mapDerivedCategory ≅
             (P.integralEquivalence U).functor.mapDerivedCategory ⋙
               CondensedRing.moduleObjectDerivedPushforward
-                (Profinite.padicIntegersRingObj l E.1) g)
+                (Profinite.padicIntegersRingObj l E.val) g)
           (y : proEtaleRingDerivedDirectImage g (S.ring V) (S.ring U) (S.pull g) ⋙
               (P.closureEquivalence V).functor.mapDerivedCategory ≅
             (P.closureEquivalence U).functor.mapDerivedCategory ⋙
@@ -150,7 +150,7 @@ theorem nativeScalarRestrictionCube
     (NativeScalarDerivedRestriction.compositeRestriction l E U)
     (NativeScalarDerivedRestriction.compositeRestriction l E V)
     (CondensedRing.lowerStar (Profinite.padicAlgClRingObj l) g).rightDerivedFunctor
-    (CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.1) g).rightDerivedFunctor
+    (CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.val) g).rightDerivedFunctor
     (NativeScalarDerivedRestriction.inverseRestriction l E a P k U)
     (NativeScalarDerivedRestriction.inverseRestriction l E a P k V)
     (NativeScalarDerivedRestriction.inverseIntegralPush l E a P g x)

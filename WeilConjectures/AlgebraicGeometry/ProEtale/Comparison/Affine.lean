@@ -1278,7 +1278,7 @@ lemma singleton_inf_le_relativelyPresentable :
     intro x
     have hx : ((AffineEtale.toScheme S).map (pfT.natTrans.app u)) x ∈
         Set.range ((AffineEtale.toScheme S).map (homc.natTrans.app u)).base := by
-      have hΦ : Φ u.obj := u.2
+      have hΦ : Φ u.obj := u.property
       exact hΦ ⟨x, rfl⟩
     obtain ⟨y, hy⟩ := hx
     obtain ⟨z, hz1, hz2⟩ := Scheme.Pullback.exists_preimage_pullback x y hy.symm

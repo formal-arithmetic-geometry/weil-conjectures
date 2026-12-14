@@ -66,7 +66,7 @@ theorem moduleCup_cosimplicial_aw (X : Scheme.{u}) [MonoidalPreadditive X.Module
           rw [Preadditive.add_comp, Linear.units_smul_comp, Category.assoc,
             Category.assoc]
           rw [moduleCup_ι_awComponent, moduleCup_ι_awComponent]
-          exact moduleCup_awSummand_leibniz X A B C μ r s n h' hr hs
+          exact (moduleCup_awSummand_leibniz X A B C μ r s n h' hr hs).symm
         · have hz : IsZero ((moduleCup_cosimplicialComplex X B).X s) := by
             apply HomologicalComplex.isZero_extend_X
             intro i hi

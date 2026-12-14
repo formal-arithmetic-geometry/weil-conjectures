@@ -40,7 +40,7 @@ private theorem surjective_awayMap_of_localizedMap_surjective
   let g₂ := (Algebra.linearMap B B').restrictScalars A
   have : IsLocalizedModule (Submonoid.powers a) g₂ :=
     IsLocalizedModule.restrictScalars_powers a (Algebra.linearMap B B')
-  let j : A →ₐ[A] B := ⟨algebraMap A B, fun _ ↦ rfl⟩
+  let j : A →ₐ[A] B := { toRingHom := algebraMap A B, commutes' := fun _ ↦ rfl }
   have hj : IsLocalization.Away (j a) B' := inferInstanceAs
     (IsLocalization.Away (algebraMap A B a) B')
   let g := IsLocalization.Away.mapₐ j a (Aₚ := A') (Bₚ := B')

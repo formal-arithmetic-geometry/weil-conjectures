@@ -177,12 +177,10 @@ theorem exists_flat_finiteType_approximation_loci
         exact congrArg CommRingCat.Hom.hom (η.naturality (homOfLE h)).symm)
     obtain ⟨e, he⟩ := hmodel.2.2.2.2.2.2.2.2.2.1 i j h
     let e' : A.obj j ⊗[A.obj i] B.obj i ≃ₐ[A.obj j] B.obj j :=
-      { (Algebra.TensorProduct.comm (A.obj i) (A.obj j) (B.obj i)).toRingEquiv.trans e
-        with
-        commutes' := by
-          intro a
+      .ofCommutes ((Algebra.TensorProduct.comm (A.obj i) (A.obj j) (B.obj i)).toRingEquiv.trans e)
+        fun a ↦ by
           change e ((1 : B.obj i) ⊗ₜ[A.obj i] a) = (η.app j).hom a
-          rw [he, map_one, one_mul] }
+          rw [he, map_one, one_mul]
     have : Algebra.IsPushout (A.obj i) (A.obj j) (B.obj i) (B.obj j) := by
       constructor
       apply IsBaseChange.of_equiv e'.toLinearEquiv

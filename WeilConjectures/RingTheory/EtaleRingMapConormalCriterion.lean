@@ -52,7 +52,7 @@ theorem etale_ring_map_conormal_criterion
     letI : Module S J.Cotangent := Module.compHom J.Cotangent e.symm.toRingHom
     ∃ d : J.Cotangent →ₗ[S] (Fin n → S),
       (∀ (g : J) (i : Fin n),
-        d (Ideal.toCotangent J g) i = α (MvPolynomial.pderiv i g.1)) ∧
+        d (Ideal.toCotangent J g) i = α (MvPolynomial.pderiv i g.val)) ∧
       (AlgebraicGeometry.Etale
           (AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap R S))) ↔
         Function.Bijective d) := by
@@ -81,8 +81,8 @@ theorem etale_ring_map_conormal_criterion
     refine ⟨d, ?_, ?_⟩
     · intro g i
       change t (c (Ideal.toCotangent J g)) i = _
-      change t (TensorProduct.tmul P 1 (KaehlerDifferential.D R P g.1)) i = _
-      change b.repr (TensorProduct.tmul P 1 (KaehlerDifferential.D R P g.1)) i = _
+      change t (TensorProduct.tmul P 1 (KaehlerDifferential.D R P g.val)) i = _
+      change b.repr (TensorProduct.tmul P 1 (KaehlerDifferential.D R P g.val)) i = _
       rw [Module.Basis.baseChange_repr_tmul,
         KaehlerDifferential.mvPolynomialBasis_repr_apply]
       simp only [Algebra.smul_def, mul_one]

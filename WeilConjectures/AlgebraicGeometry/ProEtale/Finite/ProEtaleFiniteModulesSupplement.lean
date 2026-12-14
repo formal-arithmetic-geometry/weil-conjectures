@@ -147,6 +147,8 @@ theorem finiteCoefficientRealization_exact :
   have : (finiteCoefficientRealization T Λ).IsEquivalence :=
     coefficientRealization_isEquivalence (Scheme.ProEt.topology T) Λ
       (finiteCoefficientRingSheaf T Λ) (finiteCoefficientScalarMap T Λ)
+  have : (finiteCoefficientRealization T Λ).PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   exact ⟨Functor.additive_of_preserves_binary_products _, inferInstance, inferInstance⟩
 
 /-- Additivity of the canonical coefficient realization. -/

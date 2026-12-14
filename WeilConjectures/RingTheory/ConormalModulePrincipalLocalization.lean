@@ -124,14 +124,14 @@ theorem conormalModule_principalLocalization
   have hH1 (x) : x - u1 (v1 x) = H (D x) := by
     apply e1.injective
     simp only [map_sub]
-    simp only [u1, v1, H, k, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [u1, v1, H, k, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.apply_symm_apply, LinearMap.inl_apply, LinearMap.fst_apply, hd,
       LinearMap.inr_apply, LinearMap.smul_apply, LinearMap.id_apply, LinearMap.snd_apply]
     apply Prod.ext <;> simp [← hc, smul_eq_mul, ← mul_assoc]
   have hH0 (x) : x - u0 (v0 x) = D (H x) := by
     apply e0.injective
     simp only [map_sub]
-    simp only [u0, v0, H, k, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [u0, v0, H, k, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.apply_symm_apply, LinearMap.inl_apply, LinearMap.fst_apply, hd,
       LinearMap.inr_apply, LinearMap.smul_apply, LinearMap.id_apply, LinearMap.snd_apply]
     apply Prod.ext <;> simp [← hc, smul_eq_mul, ← mul_assoc]

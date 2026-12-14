@@ -23,7 +23,7 @@ attribute [local irreducible] Scheme.Modules.tensorPullbackCompositionIso
 
 attribute [local instance_reducible] Scheme.Modules
 attribute [local implicit_reducible] DerivedCategory
-  HomotopyCategory DerivedCategory.Q DerivedCategory.Qh
+  DerivedCategory.Q DerivedCategory.Qh
 
 private abbrev schemeModulesDerived
     [d : ∀ Y : Scheme.{u},

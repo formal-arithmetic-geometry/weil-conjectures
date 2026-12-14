@@ -244,9 +244,9 @@ theorem affineSpace_rational_induction
     [QuasiCompact (V ↘ Spec (.of k))]
     [IsSeparated (V ↘ Spec (.of k))] (d : ℕ) :
     (∀ E : PadicAlgCl.FiniteIntermediateField ℓ,
-      affineSpaceRationalAssertion (Profinite.continuousMapRingObj E.1) V d
+      affineSpaceRationalAssertion (Profinite.continuousMapRingObj E.val) V d
         (affineSpaceChosenCompactification k V d)
-        (rationalDegreeTwistFunctor (Profinite.continuousMapRingObj E.1)
+        (rationalDegreeTwistFunctor (Profinite.continuousMapRingObj E.val)
           (𝔸(ULift.{u} (Fin d); V)) (spRationalTwist (𝔸(ULift.{u} (Fin d); V)) ℓ E) d)) ∧
     affineSpaceRationalAssertion (Profinite.padicAlgClRingObj ℓ) V d
       (affineSpaceChosenCompactification k V d)

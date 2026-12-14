@@ -48,6 +48,63 @@ theorem filtered_index_nonempty (J : Type u) [SmallCategory J] [IsFiltered J] :
     Nonempty J := by
   exact IsFiltered.nonempty
 
+/-- A filtered colimit of categories, realised by a cocone in `Cat` whose object and arrow
+cocones are set colimits, with finite diagrams lifting to a stage.
+Stacks Project, Sites, Lemma 09YL. -/
+private theorem exists_colimit_site_cocone
+    (J : Type u) [SmallCategory J] [IsFiltered J] (F : J ⥤ Cat.{u, u}) :
+    ∃ (V : Cocone F),
+      Nonempty (IsColimit (Cat.objects.mapCocone V)) ∧
+      Nonempty (IsColimit (Cat.arrows.mapCocone V)) ∧
+      (∀ (n m : ℕ) (X : Fin n → V.pt) (A : Fin m → Arrow V.pt),
+        ∃ (j : J) (Xj : Fin n → F.obj j) (Aj : Fin m → Arrow (F.obj j)),
+          (∀ q : Fin n, (V.ι.app j).toFunctor.obj (Xj q) = X q) ∧
+          (∀ p : Fin m, (V.ι.app j).toFunctor.mapArrow.obj (Aj p) = A p) ∧
+          (∀ (p : Fin m) (q : Fin n), (A p).left = X q → (Aj p).left = Xj q) ∧
+          (∀ (p : Fin m) (q : Fin n), (A p).right = X q → (Aj p).right = Xj q) ∧
+          (∀ (p q r : Fin m) (h : (A p).right = (A q).left),
+            Arrow.mk ((A p).hom ≫ eqToHom h ≫ (A q).hom) = A r →
+            ∃ hj : (Aj p).right = (Aj q).left,
+              Arrow.mk ((Aj p).hom ≫ eqToHom hj ≫ (Aj q).hom) = Aj r) ∧
+          (∀ (p : Fin m) (q : Fin n), A p = Arrow.mk (𝟙 (X q)) →
+            Aj p = Arrow.mk (𝟙 (Xj q)))) ∧
+      (∀ (D : Type u) [SmallCategory D] [FinCategory D] (d : D ⥤ V.pt),
+        ∃ (j : J) (dj : D ⥤ F.obj j), dj ⋙ (V.ι.app j).toFunctor = d) := by
+  classical
+  obtain ⟨s, L, hObj, hCompat, ⟨a, e, ⟨ha⟩, he⟩, hLift, hEqual, hFinite, hHom,
+    hIso⟩ := exists_filteredColimit_category J F
+  let O := colimit (F ⋙ Cat.objects)
+  let : Category.{u} O := s
+  let V : Cocone F :=
+    { pt := Cat.of O
+      ι :=
+        { app := fun j ↦ (L j).toCatHom
+          naturality := by
+            intro j k f
+            exact congrArg Functor.toCatHom (hCompat j k f) } }
+  have hobjects : IsColimit (Cat.objects.mapCocone V) := by
+    apply (colimit.isColimit (F ⋙ Cat.objects)).ofIsoColimit
+    refine Cocone.ext (Iso.refl _) ?_
+    intro j
+    ext X
+    exact (hObj j X).symm
+  have harrows : IsColimit (Cat.arrows.mapCocone V) := by
+    apply ha.ofIsoColimit
+    refine Cocone.ext e.toIso ?_
+    intro j
+    ext f
+    exact he j f
+  exact ⟨V, ⟨hobjects⟩, ⟨harrows⟩, hLift, hFinite⟩
+
+/-- The inverse image of sheaves of sets along a continuous functor preserves finite
+colimits, being a left adjoint. -/
+private theorem sheafPullback_type_preservesFiniteColimits {C D : Type u} [SmallCategory C]
+    [SmallCategory D] (G : C ⥤ D) (JC : GrothendieckTopology C) (JD : GrothendieckTopology D)
+    [G.IsContinuous JC JD] :
+    Nonempty (PreservesFiniteColimits (sheafPullback G (Type u) JC JD)) := by
+  have := (sheafAdjunctionContinuous G (Type u) JC JD).leftAdjoint_preservesColimits
+  exact ⟨inferInstance⟩
+
 /-- Filtered colimit of sites: for a filtered system of sites with finite covering presieves,
 there is a cocone `V` in `Cat` whose object and arrow cocones are set colimits, whose
 covering presieves are the images of stage coverings, and whose inverse images from the
@@ -208,63 +265,29 @@ theorem exists_colimit_site_reduced
                           θ.hom.app (op ((F.map t.hom).toFunctor.obj U))) =
                         Arrow.mk (D.map b ≫ (E t').hom)) := by
   classical
-  obtain ⟨s, L, hObj, hCompat, ⟨a, e, ⟨ha⟩, he⟩, hLift, hEqual, hFinite, hHom,
-    hIso⟩ := exists_filteredColimit_category J F
-  let O := colimit (F ⋙ Cat.objects)
-  let : Category.{u} O := s
-  let V : Cocone F :=
-    { pt := Cat.of O
-      ι :=
-        { app := fun j ↦ (L j).toCatHom
-          naturality := by
-            intro j k f
-            exact congrArg Functor.toCatHom (hCompat j k f) } }
-  have hobjects : IsColimit (Cat.objects.mapCocone V) := by
-    apply (colimit.isColimit (F ⋙ Cat.objects)).ofIsoColimit
-    refine Cocone.ext (Iso.refl _) ?_
-    intro j
-    ext X
-    exact (hObj j X).symm
-  have harrows : IsColimit (Cat.arrows.mapCocone V) := by
-    apply ha.ofIsoColimit
-    refine Cocone.ext e.toIso ?_
-    intro j
-    ext f
-    exact he j f
+  obtain ⟨V, ⟨hobjects⟩, ⟨harrows⟩, hLift, hFinite⟩ := exists_colimit_site_cocone J F
   let Q : Precoverage V.pt :=
     { coverings := fun Y ↦ { R | ∃ (j : J) (X : F.obj j) (S : Presieve X)
         (h : (V.ι.app j).toFunctor.obj X = Y),
         S ∈ P j X ∧ h ▸ S.map (V.ι.app j).toFunctor = R } }
   have hQ : ∀ (Y : V.pt) (R : Presieve Y), R ∈ Q Y ↔
       ∃ (j : J) (X : F.obj j) (S : Presieve X) (h : (V.ι.app j).toFunctor.obj X = Y),
-        S ∈ P j X ∧ h ▸ S.map (V.ι.app j).toFunctor = R := by
-    intro Y R
-    rfl
+        S ∈ P j X ∧ h ▸ S.map (V.ι.app j).toFunctor = R := fun _ _ ↦ Iff.rfl
   obtain ⟨hisos, hcomp, hbase, hpb, hVpullback, ⟨hcontinuous⟩⟩ :=
     colimit_site_covering_construction J F P hfinite hcover hpullback V hobjects harrows Q hQ
   let : Q.HasIsos := hisos
   let : Q.IsStableUnderFiniteComposition := hcomp
   let : Q.IsStableUnderFiniteBaseChange := hbase
   let : Q.HasPullbacks := hpb
-  have hVcover : ∀ (j : J) (X : F.obj j) (R : Presieve X), R ∈ P j X →
-      R.map (V.ι.app j).toFunctor ∈ Q ((V.ι.app j).toFunctor.obj X) := by
-    intro j X R hR
-    exact (hQ _ _).mpr ⟨j, X, R, rfl, hR, rfl⟩
   let : ∀ j : J, (V.ι.app j).toFunctor.IsContinuous
     (P j).toGrothendieck Q.toGrothendieck := hcontinuous
   obtain ⟨hlimits, hsets⟩ := colimit_site_set_inverse_image J F P hfinite hcover
     hpullback V hobjects harrows Q hQ hVpullback
   have hgroups := colimit_site_abelian_inverse_image J F P hfinite hcover
     hpullback V hobjects harrows Q hQ hVpullback
-  have hcolimits : ∀ j : J, Nonempty (PreservesFiniteColimits
-      (sheafPullback (V.ι.app j).toFunctor (Type u)
-        (P j).toGrothendieck Q.toGrothendieck)) := by
-    intro j
-    have := (sheafAdjunctionContinuous (V.ι.app j).toFunctor (Type u)
-      (P j).toGrothendieck Q.toGrothendieck).leftAdjoint_preservesColimits
-    exact ⟨inferInstance⟩
   exact ⟨V, ⟨hobjects⟩, ⟨harrows⟩, hLift, hFinite, Q, hQ, hisos, hcomp, hbase, hpb,
-    hVcover, hVpullback, hcontinuous, hlimits, hcolimits, hsets, hgroups⟩
+    fun j X R hR ↦ (hQ _ _).mpr ⟨j, X, R, rfl, hR, rfl⟩, hVpullback, hcontinuous, hlimits,
+    fun j ↦ sheafPullback_type_preservesFiniteColimits _ _ _, hsets, hgroups⟩
 
 /-- Filtered colimit of sites: for a filtered system of sites with finite covering presieves,
 there is a cocone `V` in `Cat` whose object and arrow cocones are set colimits, whose

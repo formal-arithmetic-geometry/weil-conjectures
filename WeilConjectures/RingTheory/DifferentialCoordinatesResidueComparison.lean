@@ -79,7 +79,7 @@ theorem injective_residue_differential_comparison_of_basis
       change (f y.val : IsLocalRing.ResidueField A) = 0
       rw [hy]
       rfl
-    exact y.2 ((IsLocalRing.residue_eq_zero_iff _).mp hz)
+    exact y.property ((IsLocalRing.residue_eq_zero_iff _).mp hz)
   let g : B →ₐ[k] F := IsLocalization.liftAlgHom hunit
   have hg (x : R) : g (algebraMap R B x) = f x := IsLocalization.lift_eq hunit x
   have hlocal : IsLocalHom g.toRingHom := by

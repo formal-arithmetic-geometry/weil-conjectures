@@ -139,7 +139,7 @@ private instance continuousConstants_surjective (X : Scheme.{u}) (A : Type) [Com
       (fun x ↦ ⟨⟨s x⟩, ⟨x, rfl⟩, ?_⟩) fun a ↦ ?_
     · exact Scheme.Opens.ι_apply _ _
     · refine ⟨ULift.up a, ULift.ext (ContinuousMap.ext fun x ↦ ?_)⟩
-      exact x.2.symm
+      exact x.property.symm
 
 private theorem fixedScalars_equivalence (X : Scheme.{u}) (A : Type) [CommRing A]
     [TopologicalSpace A] [IsTopologicalRing A] [DiscreteTopology A] :

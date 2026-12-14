@@ -47,8 +47,8 @@ variable {R Ω : Type*} [CommRing R] [Field Ω] [Algebra R Ω]
 /-- The localization at a prime `Q` of the integral closure of `R` in a field `Ω` maps to `Ω`. -/
 noncomputable def atPrimeToField : Localization.AtPrime Q →+* Ω :=
   IsLocalization.lift (M := Q.primeCompl) (g := (integralClosure R Ω).val.toRingHom) fun s ↦
-    IsUnit.mk0 _ fun h ↦ s.2 (by
-      have : s.1 = 0 := Subtype.ext h
+    IsUnit.mk0 _ fun h ↦ s.property (by
+      have : s.val = 0 := Subtype.ext h
       rw [this]
       exact Q.zero_mem)
 
@@ -183,7 +183,7 @@ theorem exists_residueField_map_atPrimeMap_eq
     change e.symm (φ (e _)) = _
     rw [h1, hφ, ← h1, RingEquiv.symm_apply_apply]
   let ψ : (integralClosure R Ω ⧸ Q) ≃ₐ[R ⧸ P] (integralClosure R Ω ⧸ Q) :=
-    AlgEquiv.ofRingEquiv hψ₀
+    AlgEquiv.ofCommutes _ hψ₀
   obtain ⟨⟨σ, hσ⟩, hσψ⟩ := Ideal.Quotient.stabilizerHom_surjective_integralClosure (K := K) P Q ψ
   refine ⟨σ, hσ, fun x ↦ ?_⟩
   obtain ⟨b, rfl⟩ : ∃ b, e (Ideal.Quotient.mk Q b) = x := by

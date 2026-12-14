@@ -108,9 +108,9 @@ theorem eq_zero_of_singleFunctor_extendScalars_padicSubfieldRingObjToPadicAlgCl 
     (fun F ↦ padicSubfieldRingObjMap_comp_toPadicAlgCl X ℓ F.property)
     (isColimitPadicSubfieldAboveRingObjCocone ℓ K X)
   have hcont := (homCommutesWithFilteredColimits_singleFunctor_of_isConstructibleModuleObject
-    _ (preservesFiniteLimits_tensorLeft_continuousMapRingObj_of_finiteDimensional ℓ K.1)
+    _ (preservesFiniteLimits_tensorLeft_continuousMapRingObj_of_finiteDimensional ℓ K.val)
     (fun _ _ ↦ CondensedRing.homCommutesWithFilteredColimits_singleFunctor_continuousMapRingObj ℓ
-      K.1 _) X M hM).homFactorsThroughFilteredColimits
+      K.val _) X M hM).homFactorsThroughFilteredColimits
   have : IsFiltered (AsSmall.{u + 1} (PadicSubfieldAbove ℓ K)) :=
     IsFiltered.of_equivalence AsSmall.equiv
   obtain ⟨i, g', rfl⟩ := hcont (AsSmall.{u + 1} (PadicSubfieldAbove ℓ K)) _ _
@@ -179,7 +179,7 @@ theorem exists_iso_singleFunctor_extendScalars_of_lowerShriek {T D E : Scheme.{u
   obtain ⟨H, L', hL', ⟨e⟩⟩ := FiniteSubfieldDescent.exists_isLocallyFree_extendScalars_iso ℓ E L
     (isLocallyFree_of_isLocallyFinitelyPresented_of_noetherianSpace ℓ E hL)
   let a := Profinite.padicSubfieldRingObjToPadicAlgCl ℓ H
-  let ΛH := Profinite.continuousMapRingObj H.1
+  let ΛH := Profinite.continuousMapRingObj H.val
   refine ⟨H, (c)_*⟦ΛH⟧.obj ((V.ι)_!open⟦ΛH⟧.obj ((c')_*⟦ΛH⟧.obj L')), ?_, ⟨?_⟩⟩
   · exact isConstructibleModuleObject_lowerStar_of_isClosedImmersion ΛH c
       (isConstructibleModuleObject_openImmersionLowerShriek_obj ΛH V.ι _
@@ -306,7 +306,7 @@ over the finite subextensions `E ⊆ ℚ̄_ℓ`. Same statement as
 theorem hasUniformConstructibleExtBound_padicAlgClRingObj_of_padicSubfield
     {X : Scheme.{u}} [TopologicalSpace.NoetherianSpace X]
     (h : ∀ E : FiniteIntermediateField ℓ, HasUniformConstructibleExtBound
-      (condensedRingObj (Profinite.continuousMapRingObj.{u} E.1) X)) :
+      (condensedRingObj (Profinite.continuousMapRingObj.{u} E.val) X)) :
     HasUniformConstructibleExtBound (condensedRingObj (Profinite.padicAlgClRingObj.{u} ℓ) X) := by
   intro M hM
   let P : ObjectProperty (DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})

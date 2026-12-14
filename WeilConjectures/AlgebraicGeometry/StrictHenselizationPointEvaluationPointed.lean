@@ -30,13 +30,13 @@ theorem strictHenselizationPointEvaluation_pointed
     Spec.map (CommRingCat.ofHom (strictHenselizationPointEvaluation barY)) ≫
       (strictHenselizationAffineCone barY).π.app (op (op j)) ≫
       (Spec (unop ((equivSmallModel.{v}
-        (strictHenselizationNeighbourhoods barY)).inverse.obj j).1.left)).isoSpec.inv =
+        (strictHenselizationNeighbourhoods barY)).inverse.obj j).obj.left)).isoSpec.inv =
       ((equivSmallModel.{v} (strictHenselizationNeighbourhoods barY)).inverse.obj
-        j).2.left := by
+        j).val.left := by
   let V := Spec (unop ((equivSmallModel.{v}
-    (strictHenselizationNeighbourhoods barY)).inverse.obj j).1.left)
+    (strictHenselizationNeighbourhoods barY)).inverse.obj j).obj.left)
   let z : Spec (.of Ω) ⟶ V :=
-    ((equivSmallModel.{v} (strictHenselizationNeighbourhoods barY)).inverse.obj j).2.left
+    ((equivSmallModel.{v} (strictHenselizationNeighbourhoods barY)).inverse.obj j).val.left
   change Spec.map ((isColimitSmallStrictHenselizationCocone barY).desc
       (strictHenselizationPointCocone barY)) ≫
     Spec.map ((smallStrictHenselizationCocone barY).ι.app (op j)) ≫ V.isoSpec.inv = z

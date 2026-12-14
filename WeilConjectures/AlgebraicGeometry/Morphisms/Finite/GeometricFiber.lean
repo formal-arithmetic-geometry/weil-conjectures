@@ -65,9 +65,9 @@ namespace GeometricFiber
 variable {f y}
 
 @[ext]
-lemma ext {x x' : GeometricFiber f y} (h : x.1 = x'.1) : x = x' := Subtype.ext h
+lemma ext {x x' : GeometricFiber f y} (h : x.val = x'.val) : x = x' := Subtype.ext h
 
-lemma comp_eq (x : GeometricFiber f y) : x.1 ≫ f = y := x.2
+lemma comp_eq (x : GeometricFiber f y) : x.val ≫ f = y := x.property
 
 end GeometricFiber
 
@@ -106,12 +106,12 @@ variable [IsAffineHom f]
 include hy in
 /-- A geometric point of `X` over `y` lands in `f ⁻¹ᵁ Y₀`. -/
 lemma range_subset_range_fromSpec (x : GeometricFiber f y) :
-    Set.range x.1.base ⊆ Set.range (hY₀.preimage f).fromSpec.base := by
+    Set.range x.val.base ⊆ Set.range (hY₀.preimage f).fromSpec.base := by
   rw [(hY₀.preimage f).range_fromSpec]
   rintro _ ⟨p, rfl⟩
   rw [Subsingleton.elim p default]
-  change f (x.1 default) ∈ Y₀
-  rw [← Scheme.Hom.comp_apply, x.2]
+  change f (x.val default) ∈ Y₀
+  rw [← Scheme.Hom.comp_apply, x.property]
   exact hy
 
 /-- The square expressing `f ⁻¹ᵁ Y₀` as the preimage of `Y₀`, in terms of `Spec` of the affine
@@ -141,21 +141,21 @@ by `y`. -/
 noncomputable def geometricFiberEquivPointsOver :
     GeometricFiber f y ≃ PointsOver (affinePoint y hY₀ hy) Γ(X, f ⁻¹ᵁ Y₀) where
   toFun x :=
-    ⟨(Spec.preimage (IsOpenImmersion.lift (hY₀.preimage f).fromSpec x.1
+    ⟨(Spec.preimage (IsOpenImmersion.lift (hY₀.preimage f).fromSpec x.val
       (range_subset_range_fromSpec f y hY₀ hy x))).hom, by
       have key : Spec.map (CommRingCat.ofHom ((Spec.preimage (IsOpenImmersion.lift
-          (hY₀.preimage f).fromSpec x.1 (range_subset_range_fromSpec f y hY₀ hy x))).hom.comp
+          (hY₀.preimage f).fromSpec x.val (range_subset_range_fromSpec f y hY₀ hy x))).hom.comp
             (f.app Y₀).hom)) = Spec.map (CommRingCat.ofHom (affinePoint y hY₀ hy)) := by
         rw [CommRingCat.ofHom_comp, Spec.map_comp]
         simp only [CommRingCat.ofHom_hom, Spec.map_preimage]
         apply (cancel_mono hY₀.fromSpec).mp
         rw [Category.assoc, SpecMap_app_fromSpec f hY₀, ← Category.assoc,
-          IsOpenImmersion.lift_fac, x.2, SpecMap_affinePoint_fromSpec y hY₀ hy]
+          IsOpenImmersion.lift_fac, x.property, SpecMap_affinePoint_fromSpec y hY₀ hy]
       have := congrArg CommRingCat.Hom.hom (Spec.map_injective key)
       simp only [CommRingCat.hom_ofHom] at this
       exact this⟩
-  invFun t := ⟨Spec.map (CommRingCat.ofHom t.1) ≫ (hY₀.preimage f).fromSpec, by
-    have ht : t.1.comp (f.app Y₀).hom = affinePoint y hY₀ hy := t.2
+  invFun t := ⟨Spec.map (CommRingCat.ofHom t.val) ≫ (hY₀.preimage f).fromSpec, by
+    have ht : t.val.comp (f.app Y₀).hom = affinePoint y hY₀ hy := t.property
     rw [Category.assoc, ← SpecMap_app_fromSpec f hY₀, ← Category.assoc, ← Spec.map_comp,
       ← CommRingCat.ofHom_hom (f.app Y₀), ← CommRingCat.ofHom_comp, ht,
       SpecMap_affinePoint_fromSpec]⟩
@@ -165,7 +165,7 @@ noncomputable def geometricFiberEquivPointsOver :
     rw [CommRingCat.ofHom_hom, Spec.map_preimage, IsOpenImmersion.lift_fac]
   right_inv t := Subtype.ext (by
     dsimp only
-    rw [show IsOpenImmersion.lift _ _ _ = Spec.map (CommRingCat.ofHom t.1) from
+    rw [show IsOpenImmersion.lift _ _ _ = Spec.map (CommRingCat.ofHom t.val) from
       (IsOpenImmersion.lift_uniq _ _ _ _ rfl).symm, Spec.preimage_map, CommRingCat.hom_ofHom])
 
 /-- The image of the point of `Spec Ω` under `Spec.map` of a ring homomorphism `t : S →+* Ω` is
@@ -183,8 +183,8 @@ lemma _root_.AlgebraicGeometry.Spec.map_default_eq {S : Type u} [CommRing S] (t 
 is the prime `ker t`. -/
 lemma geometricFiberEquivPointsOver_symm_apply_default
     (t : PointsOver (affinePoint y hY₀ hy) Γ(X, f ⁻¹ᵁ Y₀)) :
-    ((geometricFiberEquivPointsOver f y hY₀ hy).symm t).1 default =
-      (hY₀.preimage f).fromSpec ⟨RingHom.ker t.1, inferInstance⟩ := by
+    ((geometricFiberEquivPointsOver f y hY₀ hy).symm t).val default =
+      (hY₀.preimage f).fromSpec ⟨RingHom.ker t.val, inferInstance⟩ := by
   rw [geometricFiberEquivPointsOver_symm_apply_coe, Scheme.Hom.comp_apply, Spec.map_default_eq]
   rfl
 
@@ -205,7 +205,7 @@ instance GeometricFiber.finite : Finite (GeometricFiber f y) := by
 /-- **Every point of the fibre of a finite morphism over a geometric point `y` with values in
 an algebraically closed field is the image of a geometric point over `y`.** -/
 lemma GeometricFiber.exists_apply_default_eq [IsAlgClosed Ω] (x : X) (hx : f x = y default) :
-    ∃ t : GeometricFiber f y, t.1 default = x := by
+    ∃ t : GeometricFiber f y, t.val default = x := by
   obtain ⟨Y₀, hY₀, hy, -⟩ :=
     exists_isAffineOpen_mem_and_subset (X := Y) (x := y default) (U := ⊤) trivial
   let := affineAlgebra f (Y₀ := Y₀)
@@ -258,26 +258,26 @@ is a cartesian square and `y' : Spec Ω ⟶ Y'` is a geometric point of `Y'`, th
 image geometric point `y' ≫ g`. -/
 noncomputable def baseChangeEquiv (h : IsPullback g' f' f g) (y' : Spec (.of Ω) ⟶ Y') :
     f'.GeometricFiber y' ≃ f.GeometricFiber (y' ≫ g) where
-  toFun x' := ⟨x'.1 ≫ g', by rw [Category.assoc, h.w, ← Category.assoc, x'.2]⟩
-  invFun x := ⟨h.lift x.1 y' x.2, h.lift_snd _ _ _⟩
-  left_inv x' := ext <| h.hom_ext (by rw [h.lift_fst]) (by rw [h.lift_snd, x'.2])
+  toFun x' := ⟨x'.val ≫ g', by rw [Category.assoc, h.w, ← Category.assoc, x'.property]⟩
+  invFun x := ⟨h.lift x.val y' x.property, h.lift_snd _ _ _⟩
+  left_inv x' := ext <| h.hom_ext (by rw [h.lift_fst]) (by rw [h.lift_snd, x'.property])
   right_inv x := ext <| h.lift_fst _ _ _
 
 @[simp]
 lemma baseChangeEquiv_apply_coe (h : IsPullback g' f' f g) (y' : Spec (.of Ω) ⟶ Y')
-    (x' : f'.GeometricFiber y') : (baseChangeEquiv h y' x').1 = x'.1 ≫ g' :=
+    (x' : f'.GeometricFiber y') : (baseChangeEquiv h y' x').val = x'.val ≫ g' :=
   rfl
 
 @[simp]
 lemma baseChangeEquiv_symm_apply_coe_comp (h : IsPullback g' f' f g) (y' : Spec (.of Ω) ⟶ Y')
-    (x : f.GeometricFiber (y' ≫ g)) : ((baseChangeEquiv h y').symm x).1 ≫ g' = x.1 :=
+    (x : f.GeometricFiber (y' ≫ g)) : ((baseChangeEquiv h y').symm x).val ≫ g' = x.val :=
   h.lift_fst _ _ _
 
 @[simp]
 lemma baseChangeEquiv_symm_apply_coe_comp_snd (h : IsPullback g' f' f g)
     (y' : Spec (.of Ω) ⟶ Y') (x : f.GeometricFiber (y' ≫ g)) :
-    ((baseChangeEquiv h y').symm x).1 ≫ f' = y' :=
-  ((baseChangeEquiv h y').symm x).2
+    ((baseChangeEquiv h y').symm x).val ≫ f' = y' :=
+  ((baseChangeEquiv h y').symm x).property
 
 /-- **The geometric fibre of a base change of a finite morphism is finite.** -/
 lemma finite_of_isPullback [IsFinite f] (h : IsPullback g' f' f g) (y' : Spec (.of Ω) ⟶ Y') :
@@ -295,19 +295,19 @@ noncomputable def pullbackEquiv (y' : Spec (.of Ω) ⟶ Y') :
 @[simp]
 lemma pullbackEquiv_apply_coe (y' : Spec (.of Ω) ⟶ Y')
     (x' : (pullback.snd f g).GeometricFiber y') :
-    (pullbackEquiv f g y' x').1 = x'.1 ≫ pullback.fst f g :=
+    (pullbackEquiv f g y' x').val = x'.val ≫ pullback.fst f g :=
   rfl
 
 @[simp]
 lemma pullbackEquiv_symm_apply_coe_comp (y' : Spec (.of Ω) ⟶ Y')
     (x : f.GeometricFiber (y' ≫ g)) :
-    ((pullbackEquiv f g y').symm x).1 ≫ pullback.fst f g = x.1 :=
+    ((pullbackEquiv f g y').symm x).val ≫ pullback.fst f g = x.val :=
   baseChangeEquiv_symm_apply_coe_comp _ _ _
 
 @[simp]
 lemma pullbackEquiv_symm_apply_coe_comp_snd (y' : Spec (.of Ω) ⟶ Y')
     (x : f.GeometricFiber (y' ≫ g)) :
-    ((pullbackEquiv f g y').symm x).1 ≫ pullback.snd f g = y' :=
+    ((pullbackEquiv f g y').symm x).val ≫ pullback.snd f g = y' :=
   baseChangeEquiv_symm_apply_coe_comp_snd _ _ _
 
 end GeometricFiber

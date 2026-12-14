@@ -92,13 +92,13 @@ structure Presentation where
           (formalAssociatedGradedπ i.ker n).val.app (op U) a
   degreeZero : Nonempty (piece i 0 ≅ SheafOfModules.unit Z.ringCatSheaf)
   affineChart : ∀ U : X.affineOpens,
-    ∃ e : algebra.right.obj.obj (op (i ⁻¹ᵁ U.1)) ≅
+    ∃ e : algebra.right.obj.obj (op (i ⁻¹ᵁ U.val)) ≅
         CommRingCat.of (Ideal.associatedGraded (i.ker.ideal U)),
-      ∀ (n : ℕ) (a : (power i n).val.obj (op U.1)),
-        ∃ h : (powerInclusion i n).val.app (op U.1) a ∈ i.ker.ideal U ^ n,
-          e.hom (homogeneousClass i algebra inclusion n U.1 a) =
+      ∀ (n : ℕ) (a : (power i n).val.obj (op U.val)),
+        ∃ h : (powerInclusion i n).val.app (op U.val) a ∈ i.ker.ideal U ^ n,
+          e.hom (homogeneousClass i algebra inclusion n U.val a) =
             DirectSum.of (Ideal.associatedGradedPiece (i.ker.ideal U)) n
-              (Submodule.Quotient.mk ⟨(powerInclusion i n).val.app (op U.1) a, h⟩)
+              (Submodule.Quotient.mk ⟨(powerInclusion i n).val.app (op U.val) a, h⟩)
   stalkChart : ∀ z : Z,
     ∃ e : TopCat.Presheaf.stalk algebra.right.obj z ≅
         CommRingCat.of (Ideal.associatedGraded (RingHom.ker (i.stalkMap z).hom)),
@@ -208,15 +208,15 @@ private theorem degree_zero : Nonempty (piece i 0 ≅ SheafOfModules.unit Z.ring
 private theorem piece_coherent [IsLocallyNoetherian X] (n : ℕ) :
     RingedSpace.IsCoherent Z.toRingedSpace (piece i n) := by
   have hq : (power i n).IsQuasicoherent := power_quasicoherent i n
-  have hf (U : X.affineOpens) : Module.Finite Γ(X, U.1) Γ(power i n, U.1) := by
-    have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-    let f : Γ(power i n, U.1) →ₗ[Γ(X, U.1)] Γ(X, U.1) :=
-      ((powerInclusion i n).val.app (op U.1)).hom
+  have hf (U : X.affineOpens) : Module.Finite Γ(X, U.val) Γ(power i n, U.val) := by
+    have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+    let f : Γ(power i n, U.val) →ₗ[Γ(X, U.val)] Γ(X, U.val) :=
+      ((powerInclusion i n).val.app (op U.val)).hom
     exact Module.Finite.of_injective f
-      (formalPolynomial_power_injective i.ker.toModulesι n U.1)
+      (formalPolynomial_power_injective i.ker.toModulesι n U.val)
   have ht : (power i n).IsFiniteType :=
     ((Scheme.Modules.quasicoherent_finite_type_affine X).2 (power i n) hq).2.1
-      X.affineOpens (fun U ↦ U.1) (iSup_affineOpens_eq_top X) (fun U ↦ U.2) hf |>.1
+      X.affineOpens (fun U ↦ U.val) (iSup_affineOpens_eq_top X) (fun U ↦ U.property) hf |>.1
   have hp : (piece i n).IsFiniteType :=
     (Scheme.Modules.tensorPullback_isFiniteType Z X i (power i n)).1
   have : IsLocallyNoetherian Z := LocallyOfFiniteType.isLocallyNoetherian i
@@ -224,57 +224,57 @@ private theorem piece_coherent [IsLocallyNoetherian X] (n : ℕ) :
     (piece i n)).mpr ⟨piece_quasicoherent i n, hp⟩
 
 private theorem power_lift (A : Presentation i) (U : X.affineOpens) (n : ℕ)
-    (a : Γ(X, U.1)) (ha : a ∈ i.ker.ideal U ^ n) :
-    ∃ b : (power i n).val.obj (op U.1),
-      (powerInclusion i n).val.app (op U.1) b = a := by
+    (a : Γ(X, U.val)) (ha : a ∈ i.ker.ideal U ^ n) :
+    ∃ b : (power i n).val.obj (op U.val),
+      (powerInclusion i n).val.app (op U.val) b = a := by
   obtain ⟨e, he⟩ := A.powerIdentification n
-  have ha' : a ∈ Set.range ((i.ker ^ n).toModulesι.app U.1) := by
+  have ha' : a ∈ Set.range ((i.ker ^ n).toModulesι.app U.val) := by
     rw [(i.ker ^ n).range_toModulesι_app U]
     simpa using ha
   obtain ⟨c, hc⟩ := ha'
-  refine ⟨e.inv.val.app (op U.1) c, ?_⟩
+  refine ⟨e.inv.val.app (op U.val) c, ?_⟩
   have hh : e.inv ≫ powerInclusion i n = (i.ker ^ n).toModulesι := by
     rw [← he, Iso.inv_hom_id_assoc]
-  exact (congrArg (fun k ↦ k.val.app (op U.1) c) hh).trans hc
+  exact (congrArg (fun k ↦ k.val.app (op U.val) c) hh).trans hc
 
 private theorem ambient_affine_section_ext (F : Z.CommAlgebraSheaf) (U : Z.Opens)
     (s t : F.right.obj.obj (op U))
-    (h : ∀ (V : X.affineOpens) (hVU : i ⁻¹ᵁ V.1 ≤ U),
+    (h : ∀ (V : X.affineOpens) (hVU : i ⁻¹ᵁ V.val ≤ U),
       F.right.obj.map (homOfLE hVU).op s = F.right.obj.map (homOfLE hVU).op t) :
     s = t := by
   apply TopCat.Presheaf.IsSheaf.section_ext F.right.property
   intro z hz
   have hb := X.isBasis_affineOpens.of_isInducing i.isClosedEmbedding.isInducing
   obtain ⟨W, ⟨_, ⟨V, hV, rfl⟩, rfl⟩, hzW, hWU⟩ :=
-    hb.exists_subset_of_mem_open hz U.2
+    hb.exists_subset_of_mem_open hz U.is_open'
   exact ⟨i ⁻¹ᵁ V, hWU, hzW, h ⟨V, hV⟩ hWU⟩
 
 private theorem linear_comparison_chart (A B : Presentation i)
     (f : A.algebra.toModule ⟶ B.algebra.toModule)
     (hf : ∀ n, A.inclusion n ≫ f = B.inclusion n) (U : X.affineOpens)
-    (eA : A.algebra.right.obj.obj (op (i ⁻¹ᵁ U.1)) ≅
+    (eA : A.algebra.right.obj.obj (op (i ⁻¹ᵁ U.val)) ≅
       CommRingCat.of (Ideal.associatedGraded (i.ker.ideal U)))
-    (heA : ∀ (n : ℕ) (a : (power i n).val.obj (op U.1)),
-      ∃ h : (powerInclusion i n).val.app (op U.1) a ∈ i.ker.ideal U ^ n,
-        eA.hom (homogeneousClass i A.algebra A.inclusion n U.1 a) =
+    (heA : ∀ (n : ℕ) (a : (power i n).val.obj (op U.val)),
+      ∃ h : (powerInclusion i n).val.app (op U.val) a ∈ i.ker.ideal U ^ n,
+        eA.hom (homogeneousClass i A.algebra A.inclusion n U.val a) =
           DirectSum.of (Ideal.associatedGradedPiece (i.ker.ideal U)) n
-            (Submodule.Quotient.mk ⟨(powerInclusion i n).val.app (op U.1) a, h⟩))
-    (eB : B.algebra.right.obj.obj (op (i ⁻¹ᵁ U.1)) ≅
+            (Submodule.Quotient.mk ⟨(powerInclusion i n).val.app (op U.val) a, h⟩))
+    (eB : B.algebra.right.obj.obj (op (i ⁻¹ᵁ U.val)) ≅
       CommRingCat.of (Ideal.associatedGraded (i.ker.ideal U)))
-    (heB : ∀ (n : ℕ) (a : (power i n).val.obj (op U.1)),
-      ∃ h : (powerInclusion i n).val.app (op U.1) a ∈ i.ker.ideal U ^ n,
-        eB.hom (homogeneousClass i B.algebra B.inclusion n U.1 a) =
+    (heB : ∀ (n : ℕ) (a : (power i n).val.obj (op U.val)),
+      ∃ h : (powerInclusion i n).val.app (op U.val) a ∈ i.ker.ideal U ^ n,
+        eB.hom (homogeneousClass i B.algebra B.inclusion n U.val a) =
           DirectSum.of (Ideal.associatedGradedPiece (i.ker.ideal U)) n
-            (Submodule.Quotient.mk ⟨(powerInclusion i n).val.app (op U.1) a, h⟩)) :
-    ∀ x, f.val.app (op (i ⁻¹ᵁ U.1)) x = eB.inv (eA.hom x) := by
-  have hrep (n : ℕ) (a : (power i n).val.obj (op U.1)) :
-      f.val.app (op (i ⁻¹ᵁ U.1))
-          (homogeneousClass i A.algebra A.inclusion n U.1 a) =
-        homogeneousClass i B.algebra B.inclusion n U.1 a :=
-    congrArg (fun k ↦ k.val.app (op (i ⁻¹ᵁ U.1)) (representative i n U.1 a)) (hf n)
+            (Submodule.Quotient.mk ⟨(powerInclusion i n).val.app (op U.val) a, h⟩)) :
+    ∀ x, f.val.app (op (i ⁻¹ᵁ U.val)) x = eB.inv (eA.hom x) := by
+  have hrep (n : ℕ) (a : (power i n).val.obj (op U.val)) :
+      f.val.app (op (i ⁻¹ᵁ U.val))
+          (homogeneousClass i A.algebra A.inclusion n U.val a) =
+        homogeneousClass i B.algebra B.inclusion n U.val a :=
+    congrArg (fun k ↦ k.val.app (op (i ⁻¹ᵁ U.val)) (representative i n U.val a)) (hf n)
   intro x
   have hh : ∀ y : Ideal.associatedGraded (i.ker.ideal U),
-      f.val.app (op (i ⁻¹ᵁ U.1)) (eA.inv y) = eB.inv y := by
+      f.val.app (op (i ⁻¹ᵁ U.val)) (eA.inv y) = eB.inv y := by
     intro y
     induction y using DirectSum.induction_on with
     | zero => simp only [map_zero]
@@ -285,13 +285,13 @@ private theorem linear_comparison_chart (A B : Presentation i)
         obtain ⟨ha', hA⟩ := heA n a
         obtain ⟨hb', hB⟩ := heB n a
         have hA' : eA.inv (DirectSum.of _ n (Submodule.Quotient.mk y)) =
-            homogeneousClass i A.algebra A.inclusion n U.1 a := by
+            homogeneousClass i A.algebra A.inclusion n U.val a := by
           apply ring_iso_inv_eq eA
           exact hA.trans (congrArg (fun t : ↥(i.ker.ideal U ^ n) ↦
             DirectSum.of (Ideal.associatedGradedPiece (i.ker.ideal U)) n
               (Submodule.Quotient.mk t)) (Subtype.ext ha))
         have hB' : eB.inv (DirectSum.of _ n (Submodule.Quotient.mk y)) =
-            homogeneousClass i B.algebra B.inclusion n U.1 a := by
+            homogeneousClass i B.algebra B.inclusion n U.val a := by
           apply ring_iso_inv_eq eB
           exact hB.trans (congrArg (fun t : ↥(i.ker.ideal U ^ n) ↦
             DirectSum.of (Ideal.associatedGradedPiece (i.ker.ideal U)) n
@@ -305,8 +305,8 @@ private theorem linear_comparison_chart (A B : Presentation i)
 private theorem algebra_map_of_affine (A B : Z.CommAlgebraSheaf)
     (f : (A.toModule : Z.Modules) ⟶ (B.toModule : Z.Modules))
     (h : ∀ U : X.affineOpens,
-      ∃ g : A.right.obj.obj (op (i ⁻¹ᵁ U.1)) ⟶ B.right.obj.obj (op (i ⁻¹ᵁ U.1)),
-        ∀ x, f.val.app (op (i ⁻¹ᵁ U.1)) x = g x) :
+      ∃ g : A.right.obj.obj (op (i ⁻¹ᵁ U.val)) ⟶ B.right.obj.obj (op (i ⁻¹ᵁ U.val)),
+        ∀ x, f.val.app (op (i ⁻¹ᵁ U.val)) x = g x) :
     ∃ g : A ⟶ B, ∀ (U : Z.Opens) (x : A.right.obj.obj (op U)),
       g.right.hom.app (op U) x = f.val.app (op U) x := by
   let q (U : Z.Opensᵒᵖ) : A.right.obj.obj U → B.right.obj.obj U := f.val.app U
@@ -318,15 +318,15 @@ private theorem algebra_map_of_affine (A B : Z.CommAlgebraSheaf)
     intro V hVU
     obtain ⟨g, hg⟩ := h V
     rw [hnat, map_one, map_one]
-    exact (hg (1 : A.right.obj.obj (op (i ⁻¹ᵁ V.1)))).trans g.hom.map_one
+    exact (hg (1 : A.right.obj.obj (op (i ⁻¹ᵁ V.val)))).trans g.hom.map_one
   have hmul (U : Z.Opens) (x y : A.right.obj.obj (op U)) :
       q (op U) (x * y) = q (op U) x * q (op U) y := by
     apply ambient_affine_section_ext i B U
     intro V hVU
     obtain ⟨g, hg⟩ := h V
     rw [hnat, map_mul, map_mul, hnat, hnat]
-    change f.val.app _ _ = (show B.right.obj.obj (op (i ⁻¹ᵁ V.1)) from
-      f.val.app _ _) * (show B.right.obj.obj (op (i ⁻¹ᵁ V.1)) from f.val.app _ _)
+    change f.val.app _ _ = (show B.right.obj.obj (op (i ⁻¹ᵁ V.val)) from
+      f.val.app _ _) * (show B.right.obj.obj (op (i ⁻¹ᵁ V.val)) from f.val.app _ _)
     rw [hg, hg, hg, map_mul]
   let g : A.right ⟶ B.right :=
     ⟨{ app U := CommRingCat.ofHom
@@ -381,10 +381,10 @@ private theorem affineData_quasicoherent (A : AffineData i) :
 
 omit [IsClosedImmersion i] in
 private theorem affineData_induction (A : AffineData i) (U : X.affineOpens)
-    (P : A.algebra.right.obj.obj (op (i ⁻¹ᵁ U.1)) → Prop)
+    (P : A.algebra.right.obj.obj (op (i ⁻¹ᵁ U.val)) → Prop)
     (hz : P 0)
-    (hrep : ∀ (n : ℕ) (a : (power i n).val.obj (op U.1)),
-      P (homogeneousClass i A.algebra A.inclusion n U.1 a))
+    (hrep : ∀ (n : ℕ) (a : (power i n).val.obj (op U.val)),
+      P (homogeneousClass i A.algebra A.inclusion n U.val a))
     (hadd : ∀ a b, P a → P b → P (a + b)) : ∀ a, P a := by
   obtain ⟨e, he⟩ := A.affineChart U
   have hh (y : Ideal.associatedGraded (i.ker.ideal U)) : P (e.inv y) := by
@@ -394,14 +394,14 @@ private theorem affineData_induction (A : AffineData i) (U : X.affineOpens)
     | of n y =>
       induction y using Submodule.Quotient.induction_on with
       | _ y =>
-        have hy : y.val ∈ Set.range ((powerInclusion i n).val.app (op U.1)) := by
-          change y.val ∈ Set.range ((Scheme.idealSheafPower i.ker.toModulesι n).2.app U.1)
+        have hy : y.val ∈ Set.range ((powerInclusion i n).val.app (op U.val)) := by
+          change y.val ∈ Set.range ((Scheme.idealSheafPower i.ker.toModulesι n).2.app U.val)
           rw [power_affine_range i.ker U n]
           exact y.property
         obtain ⟨a, ha⟩ := hy
         obtain ⟨hm, heq⟩ := he n a
         have h : e.inv (DirectSum.of _ n (Submodule.Quotient.mk y)) =
-            homogeneousClass i A.algebra A.inclusion n U.1 a := by
+            homogeneousClass i A.algebra A.inclusion n U.val a := by
           apply ring_iso_inv_eq e
           exact heq.trans (congrArg (fun t : ↥(i.ker.ideal U ^ n) ↦
             DirectSum.of (Ideal.associatedGradedPiece (i.ker.ideal U)) n
@@ -460,15 +460,15 @@ private theorem affineData_augmentation (A : AffineData i) :
       exact hd U a
     · simp only [k, dite_eq_right hn, ite_eq_right hn]
       rfl
-  have hone (U : X.affineOpens) : q (i ⁻¹ᵁ U.1) 1 = 1 := by
-    have h := A.constants U.1 (1 : Γ(X, U.1))
-    have h' : homogeneousClass i A.algebra A.inclusion 0 U.1 (1 : Γ(X, U.1)) = 1 := by
+  have hone (U : X.affineOpens) : q (i ⁻¹ᵁ U.val) 1 = 1 := by
+    have h := A.constants U.val (1 : Γ(X, U.val))
+    have h' : homogeneousClass i A.algebra A.inclusion 0 U.val (1 : Γ(X, U.val)) = 1 := by
       simpa only [map_one] using h
     rw [← h', hrep]
-    change i.app U.1 (1 : Γ(X, U.1)) = 1
-    exact (i.app U.1).hom.map_one
-  have hmul (U : X.affineOpens) (a b : A.algebra.right.obj.obj (op (i ⁻¹ᵁ U.1))) :
-      q (i ⁻¹ᵁ U.1) (a * b) = q (i ⁻¹ᵁ U.1) a * q (i ⁻¹ᵁ U.1) b := by
+    change i.app U.val (1 : Γ(X, U.val)) = 1
+    exact (i.app U.val).hom.map_one
+  have hmul (U : X.affineOpens) (a b : A.algebra.right.obj.obj (op (i ⁻¹ᵁ U.val))) :
+      q (i ⁻¹ᵁ U.val) (a * b) = q (i ⁻¹ᵁ U.val) a * q (i ⁻¹ᵁ U.val) b := by
     apply affineData_induction i A U (fun a ↦ ∀ b, _ = _) ?_ ?_ ?_ a b
     · intro b
       simp only [zero_mul, map_zero]
@@ -477,28 +477,28 @@ private theorem affineData_augmentation (A : AffineData i) :
       · simp only [mul_zero, map_zero]
       · intro n b
         obtain ⟨c, hc⟩ := power_affine_product i.ker m n U a b
-        rw [A.multiplication m n U.1 a b c hc, hrep, hrep, hrep]
+        rw [A.multiplication m n U.val a b c hc, hrep, hrep, hrep]
         by_cases hm : m = 0
         · subst m
           by_cases hn : n = 0
           · subst n
-            change i.app U.1 (show Γ(X, U.1) from c) =
-              i.app U.1 (show Γ(X, U.1) from a) * i.app U.1 (show Γ(X, U.1) from b)
-            have hc' : (show Γ(X, U.1) from c) =
-                (show Γ(X, U.1) from a) * (show Γ(X, U.1) from b) := hc
+            change i.app U.val (show Γ(X, U.val) from c) =
+              i.app U.val (show Γ(X, U.val) from a) * i.app U.val (show Γ(X, U.val) from b)
+            have hc' : (show Γ(X, U.val) from c) =
+                (show Γ(X, U.val) from a) * (show Γ(X, U.val) from b) := hc
             rw [hc']
-            exact (i.app U.1).hom.map_mul _ _
+            exact (i.app U.val).hom.map_mul _ _
           · simp only [Nat.zero_add, ite_eq_right hn, mul_zero]
         · have hmn : m + n ≠ 0 := by omega
           simp only [ite_eq_right hm, ite_eq_right hmn, zero_mul]
       · intro b c hb hc
-        exact addHom_mul_add (q (i ⁻¹ᵁ U.1)) _ b c hb hc
+        exact addHom_mul_add (q (i ⁻¹ᵁ U.val)) _ b c hb hc
     · intro a c ha hc b
-      exact addHom_add_mul (q (i ⁻¹ᵁ U.1)) a c b (ha b) (hc b)
+      exact addHom_add_mul (q (i ⁻¹ᵁ U.val)) a c b (ha b) (hc b)
   obtain ⟨ε, hε⟩ := algebra_map_of_affine i A.algebra (Under.mk (𝟙 Z.sheaf)) f (by
     intro U
-    let r : A.algebra.right.obj.obj (op (i ⁻¹ᵁ U.1)) →+* Γ(Z, i ⁻¹ᵁ U.1) :=
-      { toFun := q (i ⁻¹ᵁ U.1)
+    let r : A.algebra.right.obj.obj (op (i ⁻¹ᵁ U.val)) →+* Γ(Z, i ⁻¹ᵁ U.val) :=
+      { toFun := q (i ⁻¹ᵁ U.val)
         map_one' := hone U
         map_mul' := hmul U
         map_zero' := (f.val.app _).hom.map_zero
@@ -514,13 +514,13 @@ private theorem affineData_augmentation (A : AffineData i) :
   ext a
   apply ambient_affine_section_ext i (Under.mk (𝟙 Z.sheaf)) U.unop
   intro V hVU
-  have he (b : A.algebra.right.obj.obj (op (i ⁻¹ᵁ V.1))) :
-      ε'.right.hom.app (op (i ⁻¹ᵁ V.1)) b = ε.right.hom.app (op (i ⁻¹ᵁ V.1)) b := by
+  have he (b : A.algebra.right.obj.obj (op (i ⁻¹ᵁ V.val))) :
+      ε'.right.hom.app (op (i ⁻¹ᵁ V.val)) b = ε.right.hom.app (op (i ⁻¹ᵁ V.val)) b := by
     apply affineData_induction i A V (fun b ↦ _ = _) ?_ ?_ ?_ b
     · simp only [map_zero]
     · intro n b
       rw [hε', hε]
-      exact (hrep n V.1 b).symm
+      exact (hrep n V.val b).symm
     · intro b c hb hc
       simp only [map_add, hb, hc]
   have hn (g : A.algebra ⟶ Under.mk (𝟙 Z.sheaf)) :=

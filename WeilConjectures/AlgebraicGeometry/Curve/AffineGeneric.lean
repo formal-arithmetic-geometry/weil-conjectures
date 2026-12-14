@@ -225,8 +225,7 @@ theorem subsingleton_sheafH_two_lowerStar_of_isSplitBy_of_isGalois (L : Type u) 
     change _ = algebraMap K₀ L (ψ.hom (ψ.inv (algebraMap C.functionField K₀ x)))
     rw [Iso.inv_hom_id_apply, ← IsScalarTower.algebraMap_apply]
   let ψa : K₀ ≃ₐ[C.functionField] C'.functionField :=
-    { toRingEquiv := ψ.symm.commRingCatIsoToRingEquiv
-      commutes' _ := rfl }
+    .ofCommutes ψ.symm.commRingCatIsoToRingEquiv fun _ ↦ rfl
   have : Algebra.IsSeparable C.functionField K₀ :=
     Algebra.isSeparable_tower_bot_of_isSeparable C.functionField K₀ L
   have : Algebra.FormallyEtale C.functionField K₀ := Algebra.FormallyEtale.of_isSeparable _ _
@@ -562,7 +561,7 @@ theorem subsingleton_sheafH_two_lowerStar (f : C ⟶ Spec (.of k)) [IsConnectedC
     have : Finite Y.left := finite_of_compact_of_discrete
     have := Fintype.ofFinite Y.left
     have hy (y : Y.left) : ∃ j : Scheme.SplitFamily M,
-        M.obj.map (Scheme.pointι Y y).op x ∈ j.1 (Scheme.pointObj Y y) := by
+        M.obj.map (Scheme.pointι Y y).op x ∈ j.val (Scheme.pointObj Y y) := by
       obtain ⟨L, _, _, _, _, B, hB, ht, hmem⟩ := Scheme.exists_mem_splitSubgroup hM
         (M.obj.map (Scheme.pointι Y y).op x)
       exact ⟨⟨_, L, inferInstance, inferInstance, inferInstance, inferInstance, B, hB, ht, rfl⟩,

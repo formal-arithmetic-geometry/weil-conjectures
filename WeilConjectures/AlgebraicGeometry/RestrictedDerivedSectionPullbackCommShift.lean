@@ -57,7 +57,7 @@ theorem restrictedDerivedSectionPullback_commShift {S Y Y' : Scheme.{u}}
       (upperStar AddCommGrpCat.{u + 1} a).mapDerivedCategoryPlusCompatibility.inv ℤ := by
     change NatTrans.CommShift
       (DerivedCategory.TStructure.t.plus.liftCompιIso
-        (A ⋙ N) (fun X ↦ (L.obj X).2)).inv ℤ
+        (A ⋙ N) (fun X ↦ (L.obj X).property)).inv ℤ
     infer_instance
   have hrestriction := restriction_commShift a h h' w U
   have hpullback := pullback_commShift (rawAffineRestrictedMap a h h' w U)

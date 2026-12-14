@@ -451,8 +451,8 @@ inductive CanonicalPair : {W : Over B} → (e t : Expression B I X W) →
 
 end CanonicalPairs
 
-/-- Natural realization comparisons for every finite geometric expression. -/
-structure Realizations (D : FiniteFieldDatum.{u}) (o : Operations l E) where
+/-- Proper/open comparisons and their tensor coherence law for realization. -/
+structure RealizationComparisons (o : Operations l E) where
   /-- The proper/open mate, scalar restriction, and normalized pasting package. -/
   compositors : Compositors l E o
   openComparisons : OpenComparisons l E o compositors
@@ -478,6 +478,10 @@ structure Realizations (D : FiniteFieldDatum.{u}) (o : Operations l E) where
         (Prod.mkHom ((properExchange l E o compositors k r p i h).app M) (𝟙 _)) ≫
       ((properProjection l E o r).app ((IntegralSystemRealization.pull l E k).obj M)).app
         ((IntegralSystemRealization.pull l E i).obj N)
+
+/-- Natural realization comparisons for every finite geometric expression. -/
+structure Realizations (D : FiniteFieldDatum.{u}) (o : Operations l E)
+    extends RealizationComparisons l E o where
   /-- Every finite geometric expression has its natural realization comparison. -/
   comparison : ∀ {I : Type u} [Finite I]
     {X : I → Over (Spec (CommRingCat.of D.k))}

@@ -71,12 +71,12 @@ instance commonStagePreorder (i j : I) : Preorder (CommonStage i j) :=
 
 /-- Hom at a common stage. -/
 def HomAt (a b : Object c) (k : CommonStage a.1 b.1) : Type v :=
-  (c.T k.2.1).obj a.2 ⟶ (c.T k.2.2).obj b.2
+  (c.T k.property.1).obj a.2 ⟶ (c.T k.property.2).obj b.2
 
 /-- Transition by conjugating the transition functor by tau. -/
 def homTransition {a b : Object c} {k l : CommonStage a.1 b.1}
     (h : k ≤ l) (g : HomAt c a b k) : HomAt c a b l :=
-  (c.tau k.2.1 h).inv.app a.2 ≫ (c.T h).map g ≫ (c.tau k.2.2 h).hom.app b.2
+  (c.tau k.property.1 h).inv.app a.2 ≫ (c.T h).map g ≫ (c.tau k.property.2 h).hom.app b.2
 
 private theorem normalized_transport {A B E : Type*} [Category A] [Category B]
     [Category E] (F : E ⥤ E) (hF : F = 𝟭 E) (P : A ⥤ E) (Q : B ⥤ E)
@@ -93,25 +93,25 @@ private theorem normalized_transport {A B E : Type*} [Category A] [Category B]
 /-- Normalization of tau and T gives identity. -/
 theorem homTransition_id (a b : Object c) (k : CommonStage a.1 b.1)
     (g : HomAt c a b k) : homTransition c (le_refl k) g = g := by
-  exact normalized_transport (c.T (le_refl k.1)) (c.transition_identity k.1)
-    (c.T k.2.1) (c.T k.2.2) (c.tau k.2.1 (le_refl k.1))
-    (c.tau k.2.2 (le_refl k.1)) (c.tau_identity_right k.2.1)
-    (c.tau_identity_right k.2.2) a.2 b.2 g
+  exact normalized_transport (c.T (le_refl k.val)) (c.transition_identity k.val)
+    (c.T k.property.1) (c.T k.property.2) (c.tau k.property.1 (le_refl k.val))
+    (c.tau k.property.2 (le_refl k.val)) (c.tau_identity_right k.property.1)
+    (c.tau_identity_right k.property.2) a.2 b.2 g
 
 /-- Transitions compose: `t_lm ∘ t_kl = t_km` on Hom sets at common stages. -/
 theorem homTransition_comp (a b : Object c) {k l m : CommonStage a.1 b.1}
     (h : k ≤ l) (h' : l ≤ m) (g : HomAt c a b k) :
     homTransition c h' (homTransition c h g) = homTransition c (h.trans h') g := by
   have ha :
-      (c.tau l.2.1 h').inv.app a.2 ≫ (c.T h').map ((c.tau k.2.1 h).inv.app a.2) =
-        (c.tau k.2.1 (h.trans h')).inv.app a.2 ≫
-          (c.tau h h').inv.app ((c.T k.2.1).obj a.2) := by
+      (c.tau l.property.1 h').inv.app a.2 ≫ (c.T h').map ((c.tau k.property.1 h).inv.app a.2) =
+        (c.tau k.property.1 (h.trans h')).inv.app a.2 ≫
+          (c.tau h h').inv.app ((c.T k.property.1).obj a.2) := by
     exact congrArg Iso.inv (show
-      (c.T h').mapIso ((c.tau k.2.1 h).app a.2) ≪≫ (c.tau l.2.1 h').app a.2 =
-        (c.tau h h').app ((c.T k.2.1).obj a.2) ≪≫
-          (c.tau k.2.1 (h.trans h')).app a.2 from
-      Iso.ext (c.tau_cocycle k.2.1 h h' a.2))
-  have hb := c.tau_cocycle k.2.2 h h' b.2
+      (c.T h').mapIso ((c.tau k.property.1 h).app a.2) ≪≫ (c.tau l.property.1 h').app a.2 =
+        (c.tau h h').app ((c.T k.property.1).obj a.2) ≪≫
+          (c.tau k.property.1 (h.trans h')).app a.2 from
+      Iso.ext (c.tau_cocycle k.property.1 h h' a.2))
+  have hb := c.tau_cocycle k.property.2 h h' b.2
   dsimp [homTransition]
   simp only [Functor.map_comp, Category.assoc]
   rw [← Category.assoc, ha]
@@ -157,8 +157,8 @@ theorem commonStage_isFiltered [IsDirected I (· ≤ ·)] (i j : I) :
   obtain ⟨k, hi, hj⟩ := exists_ge_ge i j
   have : Nonempty (CommonStage i j) := ⟨⟨k, hi, hj⟩⟩
   have : IsDirectedOrder (CommonStage i j) := ⟨fun a b ↦ by
-    obtain ⟨m, ha, hb⟩ := exists_ge_ge a.1 b.1
-    exact ⟨⟨m, a.2.1.trans ha, a.2.2.trans ha⟩, ha, hb⟩⟩
+    obtain ⟨m, ha, hb⟩ := exists_ge_ge a.val b.val
+    exact ⟨⟨m, a.property.1.trans ha, a.property.2.trans ha⟩, ha, hb⟩⟩
   infer_instance
 
 /-- Two representatives define the same class exactly when they agree after transition to a
@@ -177,20 +177,20 @@ variable [IsDirected I (· ≤ ·)]
 
 /-- Composition at a specified common stage. -/
 def compAt {a b d : Object c} (f : HomRepresentative c a b)
-    (g : HomRepresentative c b d) (m : I) (hf : f.1.1 ≤ m) (hg : g.1.1 ≤ m) :
+    (g : HomRepresentative c b d) (m : I) (hf : f.1.val ≤ m) (hg : g.1.val ≤ m) :
     HomSet c a d :=
-  homClass c ⟨m, f.1.2.1.trans hf, g.1.2.2.trans hg⟩
+  homClass c ⟨m, f.1.property.1.trans hf, g.1.property.2.trans hg⟩
     (homTransition c (a := a) (b := b)
-        (l := ⟨m, f.1.2.1.trans hf, f.1.2.2.trans hf⟩) hf f.2 ≫
+        (l := ⟨m, f.1.property.1.trans hf, f.1.property.2.trans hf⟩) hf f.2 ≫
       homTransition c (a := b) (b := d)
-        (l := ⟨m, g.1.2.1.trans hg, g.1.2.2.trans hg⟩) hg g.2)
+        (l := ⟨m, g.1.property.1.trans hg, g.1.property.2.trans hg⟩) hg g.2)
 
 /-- Choose an upper bound of two representative stages, then use the displayed composition. -/
 noncomputable def compRepresentative {a b d : Object c}
     (f : HomRepresentative c a b) (g : HomRepresentative c b d) : HomSet c a d :=
-  compAt c f g (Classical.choose (exists_ge_ge f.1.1 g.1.1))
-    (Classical.choose_spec (exists_ge_ge f.1.1 g.1.1)).1
-    (Classical.choose_spec (exists_ge_ge f.1.1 g.1.1)).2
+  compAt c f g (Classical.choose (exists_ge_ge f.1.val g.1.val))
+    (Classical.choose_spec (exists_ge_ge f.1.val g.1.val)).1
+    (Classical.choose_spec (exists_ge_ge f.1.val g.1.val)).2
 
 omit [IsDirected I (· ≤ ·)] in
 private theorem homTransition_product {a b d : Object c} {k l : I}
@@ -207,23 +207,23 @@ private theorem homTransition_product {a b d : Object c} {k l : I}
 omit [IsDirected I (· ≤ ·)] in
 private theorem compAt_transition {a b d : Object c}
     (f : HomRepresentative c a b) (g : HomRepresentative c b d)
-    (m n : I) (hf : f.1.1 ≤ m) (hg : g.1.1 ≤ m) (h : m ≤ n) :
+    (m n : I) (hf : f.1.val ≤ m) (hg : g.1.val ≤ m) (h : m ≤ n) :
     compAt c f g m hf hg = compAt c f g n (hf.trans h) (hg.trans h) := by
   unfold compAt
   rw [← homClass_transition c
-    (k := ⟨m, f.1.2.1.trans hf, g.1.2.2.trans hg⟩)
-    (l := ⟨n, f.1.2.1.trans (hf.trans h), g.1.2.2.trans (hg.trans h)⟩) h]
+    (k := ⟨m, f.1.property.1.trans hf, g.1.property.2.trans hg⟩)
+    (l := ⟨n, f.1.property.1.trans (hf.trans h), g.1.property.2.trans (hg.trans h)⟩) h]
   congr 1
-  rw [homTransition_product c _ (f.1.2.2.trans hf), homTransition_comp,
+  rw [homTransition_product c _ (f.1.property.2.trans hf), homTransition_comp,
     homTransition_comp]
 
 /-- The composite class does not depend on the common stage at which it is computed. -/
 theorem compRepresentative_eq_compAt {a b d : Object c}
     (f : HomRepresentative c a b) (g : HomRepresentative c b d)
-    (m : I) (hf : f.1.1 ≤ m) (hg : g.1.1 ≤ m) :
+    (m : I) (hf : f.1.val ≤ m) (hg : g.1.val ≤ m) :
     compRepresentative c f g = compAt c f g m hf hg := by
-  let n := Classical.choose (exists_ge_ge f.1.1 g.1.1)
-  have hn := Classical.choose_spec (exists_ge_ge f.1.1 g.1.1)
+  let n := Classical.choose (exists_ge_ge f.1.val g.1.val)
+  have hn := Classical.choose_spec (exists_ge_ge f.1.val g.1.val)
   change compAt c f g n hn.1 hn.2 = _
   obtain ⟨p, hnp, hmp⟩ := exists_ge_ge n m
   exact (compAt_transition c f g n p hn.1 hn.2 hnp).trans
@@ -242,8 +242,8 @@ theorem compRepresentative_rel_right {a b d : Object c}
   obtain ⟨h, e⟩ := h
   dsimp only at h e
   rw [e]
-  obtain ⟨m, hk, hl'⟩ := exists_ge_ge k.1 l'.1
-  rw [compRepresentative_eq_compAt c _ _ m hk ((show l.1 ≤ l'.1 from leOfHom h).trans hl'),
+  obtain ⟨m, hk, hl'⟩ := exists_ge_ge k.val l'.val
+  rw [compRepresentative_eq_compAt c _ _ m hk ((show l.val ≤ l'.val from leOfHom h).trans hl'),
     compRepresentative_eq_compAt c _ _ m hk hl']
   unfold compAt
   congr 1
@@ -263,8 +263,8 @@ theorem compRepresentative_rel_left {a b d : Object c}
   obtain ⟨h, e⟩ := h
   dsimp only at h e
   rw [e]
-  obtain ⟨m, hk', hl⟩ := exists_ge_ge k'.1 l.1
-  rw [compRepresentative_eq_compAt c _ _ m ((show k.1 ≤ k'.1 from leOfHom h).trans hk') hl,
+  obtain ⟨m, hk', hl⟩ := exists_ge_ge k'.val l.val
+  rw [compRepresentative_eq_compAt c _ _ m ((show k.val ≤ k'.val from leOfHom h).trans hk') hl,
     compRepresentative_eq_compAt c _ _ m hk' hl]
   unfold compAt
   congr 1
@@ -286,7 +286,7 @@ theorem id_compHom {a b : Object c} (f : HomSet c a b) :
     rcases f with ⟨k, f⟩
     change compRepresentative c ⟨⟨a.1, le_refl _, le_refl _⟩, 𝟙 _⟩ ⟨k, f⟩ =
       homClass c k f
-    rw [compRepresentative_eq_compAt c _ _ k.1 k.2.1 (le_refl _)]
+    rw [compRepresentative_eq_compAt c _ _ k.val k.property.1 (le_refl _)]
     dsimp only [compAt]
     rw [homTransition_id]
     simp [homTransition]
@@ -300,7 +300,7 @@ theorem compHom_id {a b : Object c} (f : HomSet c a b) :
     rcases f with ⟨k, f⟩
     change compRepresentative c ⟨k, f⟩ ⟨⟨b.1, le_refl _, le_refl _⟩, 𝟙 _⟩ =
       homClass c k f
-    rw [compRepresentative_eq_compAt c _ _ k.1 (le_refl _) k.2.2]
+    rw [compRepresentative_eq_compAt c _ _ k.val (le_refl _) k.property.2]
     dsimp only [compAt]
     rw [homTransition_id]
     simp [homTransition]
@@ -331,17 +331,17 @@ theorem comp_assoc {a b d e : Object c} (f : HomSet c a b)
         rcases f with ⟨k, f⟩
         rcases g with ⟨l, g⟩
         rcases h with ⟨n, h⟩
-        obtain ⟨p, hkp, hlp⟩ := exists_ge_ge k.1 l.1
-        obtain ⟨m, hpm, hnm⟩ := exists_ge_ge p n.1
+        obtain ⟨p, hkp, hlp⟩ := exists_ge_ge k.val l.val
+        obtain ⟨m, hpm, hnm⟩ := exists_ge_ge p n.val
         have hkm := hkp.trans hpm
         have hlm := hlp.trans hpm
         change compHom c (compHom c (homClass c k f) (homClass c l g))
           (homClass c n h) = compHom c (homClass c k f)
             (compHom c (homClass c l g) (homClass c n h))
         rw [← homClass_transition c
-          (l := ⟨m, k.2.1.trans hkm, k.2.2.trans hkm⟩) hkm f,
-          ← homClass_transition c (l := ⟨m, l.2.1.trans hlm, l.2.2.trans hlm⟩) hlm g,
-          ← homClass_transition c (l := ⟨m, n.2.1.trans hnm, n.2.2.trans hnm⟩) hnm h]
+          (l := ⟨m, k.property.1.trans hkm, k.property.2.trans hkm⟩) hkm f,
+          ← homClass_transition c (l := ⟨m, l.property.1.trans hlm, l.property.2.trans hlm⟩) hlm g,
+          ← homClass_transition c (l := ⟨m, n.property.1.trans hnm, n.property.2.trans hnm⟩) hnm h]
         simp only [compHom_same, Category.assoc]
 
 /-- The category with pair objects and filtered-colimit Hom sets. -/
@@ -356,31 +356,31 @@ noncomputable instance category : Category (Object c) where
 /-- The comparison formula on representatives. -/
 def mapHomRepresentative {a b : Object c} (f : HomRepresentative c a b) :
     (c.Φ a.1).obj a.2 ⟶ (c.Φ b.1).obj b.2 :=
-  (c.iso f.1.2.1).inv.app a.2 ≫ (c.Φ f.1.1).map f.2 ≫ (c.iso f.1.2.2).hom.app b.2
+  (c.iso f.1.property.1).inv.app a.2 ≫ (c.Φ f.1.val).map f.2 ≫ (c.iso f.1.property.2).hom.app b.2
 
 omit [IsDirected I (· ≤ ·)] in
 private theorem mapHomRepresentative_transition {a b : Object c}
     {k l : CommonStage a.1 b.1} (h : k ≤ l) (f : HomAt c a b k) :
     mapHomRepresentative c ⟨l, homTransition c h f⟩ =
       mapHomRepresentative c ⟨k, f⟩ := by
-  have ha : (c.iso (k.2.1.trans h)).inv.app a.2 =
-      (c.iso k.2.1).inv.app a.2 ≫ (c.iso h).inv.app ((c.T k.2.1).obj a.2) ≫
-        (c.Φ l.1).map ((c.tau k.2.1 h).hom.app a.2) := by
-    have he : (c.iso (k.2.1.trans h)).app a.2 =
-        (c.Φ l.1).mapIso ((c.tau k.2.1 h).app a.2).symm ≪≫
-          (c.iso h).app ((c.T k.2.1).obj a.2) ≪≫ (c.iso k.2.1).app a.2 :=
-      Iso.ext (c.compatibility k.2.1 h a.2)
+  have ha : (c.iso (k.property.1.trans h)).inv.app a.2 =
+      (c.iso k.property.1).inv.app a.2 ≫ (c.iso h).inv.app ((c.T k.property.1).obj a.2) ≫
+        (c.Φ l.val).map ((c.tau k.property.1 h).hom.app a.2) := by
+    have he : (c.iso (k.property.1.trans h)).app a.2 =
+        (c.Φ l.val).mapIso ((c.tau k.property.1 h).app a.2).symm ≪≫
+          (c.iso h).app ((c.T k.property.1).obj a.2) ≪≫ (c.iso k.property.1).app a.2 :=
+      Iso.ext (c.compatibility k.property.1 h a.2)
     simpa only [Iso.trans_inv, Functor.mapIso_inv, Iso.symm_inv, Iso.app_inv,
       Iso.app_hom, Category.assoc] using congrArg Iso.inv he
   dsimp only [mapHomRepresentative]
-  rw [ha, c.compatibility k.2.2 h b.2]
+  rw [ha, c.compatibility k.property.2 h b.2]
   simp only [homTransition, Functor.map_comp, Category.assoc]
   simp only [← Functor.map_comp_assoc, Iso.hom_inv_id_app, Iso.hom_inv_id_app_assoc]
   dsimp only [Functor.comp_obj]
   simp only [Category.comp_id]
   have hn := (c.iso h).hom.naturality f
   dsimp only [Functor.comp_map] at hn
-  rw [← Category.assoc ((c.Φ l.1).map ((c.T h).map f)), hn]
+  rw [← Category.assoc ((c.Φ l.val).map ((c.T h).map f)), hn]
   simp
 
 omit [IsDirected I (· ≤ ·)] in
@@ -417,12 +417,12 @@ theorem mapHom_comp {a b d : Object c} (f : HomSet c a b) (g : HomSet c b d) :
     | h g =>
       rcases f with ⟨k, f⟩
       rcases g with ⟨l, g⟩
-      obtain ⟨m, hk, hl⟩ := exists_ge_ge k.1 l.1
+      obtain ⟨m, hk, hl⟩ := exists_ge_ge k.val l.val
       change mapHom c (compHom c (homClass c k f) (homClass c l g)) =
         mapHom c (homClass c k f) ≫ mapHom c (homClass c l g)
       rw [← homClass_transition c
-        (l := ⟨m, k.2.1.trans hk, k.2.2.trans hk⟩) hk f,
-        ← homClass_transition c (l := ⟨m, l.2.1.trans hl, l.2.2.trans hl⟩) hl g,
+        (l := ⟨m, k.property.1.trans hk, k.property.2.trans hk⟩) hk f,
+        ← homClass_transition c (l := ⟨m, l.property.1.trans hl, l.property.2.trans hl⟩) hl g,
         compHom_same]
       change mapHomRepresentative c ⟨_, _ ≫ _⟩ =
         mapHomRepresentative c ⟨_, _⟩ ≫ mapHomRepresentative c ⟨_, _⟩

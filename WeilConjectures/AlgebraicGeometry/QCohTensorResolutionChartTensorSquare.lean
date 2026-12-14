@@ -29,11 +29,11 @@ local instance trChartTensorSquareObjZero (X : Scheme.{u}) (M : X.Modules) :
 /-- The chart tensor comparison is natural for the supplied pure-tensor maps. -/
 theorem tensorResolutionChartTensorIso_naturality_of_pure_tensors {Y : Scheme.{u}}
     (N : Y.Modules) [N.IsQuasicoherent]
-    (V U : Y.affineOpens) (h : V.1 ≤ U.1)
-    (MA NA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (MB NB : ModuleCat.{u} (Γ(Y, V.1) : Type u))
-    (sA : NA ≃ₗ[Γ(Y, U.1)] N.val.obj (op U.1))
-    (sB : NB ≃ₗ[Γ(Y, V.1)] N.val.obj (op V.1))
+    (V U : Y.affineOpens) (h : V.val ≤ U.val)
+    (MA NA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (MB NB : ModuleCat.{u} (Γ(Y, V.val) : Type u))
+    (sA : NA ≃ₗ[Γ(Y, U.val)] N.val.obj (op U.val))
+    (sB : NB ≃ₗ[Γ(Y, V.val)] N.val.obj (op V.val))
     (PA : ProjectiveResolution MA) (PB : ProjectiveResolution MB)
     (b : NA ⟶ (ModuleCat.restrictScalars
       (Y.presheaf.map (homOfLE h).op).hom).obj NB)
@@ -44,13 +44,13 @@ theorem tensorResolutionChartTensorIso_naturality_of_pure_tensors {Y : Scheme.{u
         (.down ℕ)).obj (((tensorRight NB).mapHomologicalComplex (.down ℕ)).obj PB.complex))
     (hb : ∀ y, sB (b y) = N.val.map (homOfLE h).op (sA y))
     (hk : ∀ (j : ℕ) (x : PA.complex.X j) (y : NA),
-      k.f j (x ⊗ₜ[Γ(Y, U.1)] y) =
-        (show PB.complex.X j from a.f j x) ⊗ₜ[Γ(Y, V.1)] (show NB from b y)) :
+      k.f j (x ⊗ₜ[Γ(Y, U.val)] y) =
+        (show PB.complex.X j from a.f j x) ⊗ₜ[Γ(Y, V.val)] (show NB from b y)) :
     let φ := Y.presheaf.map (homOfLE h).op
     let R := Scheme.Modules.restrictFunctor (Spec.map φ)
     let RC := R.mapHomologicalComplex (.up ℤ)
-    let RU := (Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)
-    let RV := (Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex (.up ℤ)
+    let RU := (Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)
+    let RV := (Scheme.Modules.restrictFunctor V.property.fromSpec).mapHomologicalComplex (.up ℤ)
     let LA := ((tensorRight NA).mapHomologicalComplex (.down ℕ)).obj PA.complex
     let LB := ((tensorRight NB).mapHomologicalComplex (.down ℕ)).obj PB.complex
     let EA := tensorResolutionChartComplex U MA PA
@@ -81,7 +81,7 @@ theorem tensorResolutionChartTensorIso_naturality_of_pure_tensors {Y : Scheme.{u
     let R := Scheme.Modules.restrictFunctor (Spec.map φ)
     let LA := ((tensorRight NA).mapHomologicalComplex (.down ℕ)).obj PA.complex
     have hzero := tensorResolution_extended_two_functors_isZero
-      (tilde.functor Γ(Y, U.1)) R LA i hpos
+      (tilde.functor Γ(Y, U.val)) R LA i hpos
     simp only [HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f]
     exact hzero.eq_of_src _ _
 

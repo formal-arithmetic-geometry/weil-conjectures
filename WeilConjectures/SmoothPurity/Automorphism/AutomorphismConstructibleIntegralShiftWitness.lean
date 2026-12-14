@@ -70,7 +70,7 @@ private theorem restrictShift_hom
   erw [CategoryTheory.Functor.map_id, Category.id_comp,
     CategoryTheory.Functor.map_id, Category.comp_id]
   erw [Category.id_comp]
-  rfl
+  exact heq_of_eq (Category.comp_id _)
 
 private theorem limit_tri
     (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]

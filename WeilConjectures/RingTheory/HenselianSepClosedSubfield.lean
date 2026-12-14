@@ -90,10 +90,10 @@ theorem HenselianLocalRing.exists_isSepClosed_factor {F : Type v} {R : Type u} [
       refine ⟨sSup c, ⟨(hcs hy).1.trans (le_sSup hy), ?_⟩, fun z hz ↦ le_sSup hz⟩
       refine ⟨⟨0, 1, fun h ↦ zero_ne_one (congrArg Subtype.val h)⟩,
         fun a b ↦ Subtype.ext (mul_comm (a : R) b), fun {a} ha ↦ ?_⟩
-      obtain ⟨T, hT, haT⟩ := (Subring.mem_sSup_of_directedOn hne hd).1 a.2
+      obtain ⟨T, hT, haT⟩ := (Subring.mem_sSup_of_directedOn hne hd).1 a.property
       obtain ⟨b, hb⟩ := (hcs hT).2.mul_inv_cancel
         (a := ⟨a, haT⟩) (fun h ↦ ha (Subtype.ext (by simpa using congrArg Subtype.val h)))
-      exact ⟨⟨b, le_sSup hT b.2⟩, Subtype.ext (by simpa using congrArg Subtype.val hb)⟩)
+      exact ⟨⟨b, le_sSup hT b.property⟩, Subtype.ext (by simpa using congrArg Subtype.val hb)⟩)
     φ.range ⟨le_rfl, φ.isField_range⟩
   exact ⟨M, hM.prop.2.toField, HenselianLocalRing.isSepClosed_of_maximal hM, M.subtype,
     φ.codRestrict M fun x ↦ hM.prop.1 ⟨x, rfl⟩, rfl⟩

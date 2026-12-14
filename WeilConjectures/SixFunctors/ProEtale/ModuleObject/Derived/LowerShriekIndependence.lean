@@ -161,12 +161,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime]
   [QuasiCompact Y.hom] [IsSeparated Y.hom]
   {f : X ⟶ Y}
 
-/-- The *independence of the lower shriek from the compactification* for bounded constructible
-`ℚ̄_ℓ`-sheaves: for two compactifications `c₁` and `c₂` of `f`, the isomorphism
-`Rf_!^{c₁} ≅ Rf_!^{c₂}` on `Dᵇc(X)⟦ℚ̲̄_ℓ⟧ ⥤ Dᵇc(Y)⟦ℚ̲̄_ℓ⟧`: for a common refinement `c` of `c₁`
-and `c₂` (`Compactification.exists_overRefinement`), the composite `Rf_!^{c₁} ≅ Rf_!^c ≅ Rf_!^{c₂}`
-of the isomorphisms `boundedConstructibleLowerShriekRefinementIso'` along the refinements. -/
-noncomputable irreducible_def boundedConstructibleLowerShriekOfCompactificationIso'_padicAlgCl
+noncomputable def boundedConstructibleLowerShriekOfCompactificationIso'_padicAlgClImpl
     (c₁ c₂ : Compactification f.left) :
     boundedConstructibleLowerShriekOfCompactification ℓ c₁ ≅
       boundedConstructibleLowerShriekOfCompactification ℓ c₂ :=
@@ -181,6 +176,34 @@ noncomputable irreducible_def boundedConstructibleLowerShriekOfCompactificationI
     r₂.isPullback
   boundedConstructibleLowerShriekRefinementIsoOfIsProper ℓ r₁.isPullback r₁.hom_overG ≪≫
     (boundedConstructibleLowerShriekRefinementIsoOfIsProper ℓ r₂.isPullback r₂.hom_overG).symm
+
+noncomputable opaque boundedConstructibleLowerShriekOfCompactificationIso'_padicAlgClWrapped
+    (c₁ c₂ : Compactification f.left) :
+    { z : boundedConstructibleLowerShriekOfCompactification ℓ c₁ ≅
+        boundedConstructibleLowerShriekOfCompactification ℓ c₂ //
+      z = boundedConstructibleLowerShriekOfCompactificationIso'_padicAlgClImpl ℓ c₁ c₂ } :=
+  ⟨boundedConstructibleLowerShriekOfCompactificationIso'_padicAlgClImpl ℓ c₁ c₂, rfl⟩
+
+/-- The *independence of the lower shriek from the compactification* for bounded constructible
+`ℚ̄_ℓ`-sheaves: for two compactifications `c₁` and `c₂` of `f`, the isomorphism
+`Rf_!^{c₁} ≅ Rf_!^{c₂}` on `Dᵇc(X)⟦ℚ̲̄_ℓ⟧ ⥤ Dᵇc(Y)⟦ℚ̲̄_ℓ⟧`: for a common refinement `c` of `c₁`
+and `c₂` (`Compactification.exists_overRefinement`), the composite `Rf_!^{c₁} ≅ Rf_!^c ≅ Rf_!^{c₂}`
+of the isomorphisms `boundedConstructibleLowerShriekRefinementIso'` along the refinements. -/
+noncomputable def boundedConstructibleLowerShriekOfCompactificationIso'_padicAlgCl
+    (c₁ c₂ : Compactification f.left) :
+    boundedConstructibleLowerShriekOfCompactification ℓ c₁ ≅
+      boundedConstructibleLowerShriekOfCompactification ℓ c₂ :=
+  (boundedConstructibleLowerShriekOfCompactificationIso'_padicAlgClWrapped ℓ c₁ c₂).val
+
+theorem boundedConstructibleLowerShriekOfCompactificationIso'_padicAlgCl_def
+    (c₁ c₂ : Compactification f.left) :
+    boundedConstructibleLowerShriekOfCompactificationIso'_padicAlgCl ℓ c₁ c₂ =
+      boundedConstructibleLowerShriekOfCompactificationIso'_padicAlgClImpl ℓ c₁ c₂ :=
+  (boundedConstructibleLowerShriekOfCompactificationIso'_padicAlgClWrapped ℓ c₁ c₂).property
+
+attribute [irreducible] boundedConstructibleLowerShriekOfCompactificationIso'_padicAlgCl
+attribute [eqns boundedConstructibleLowerShriekOfCompactificationIso'_padicAlgCl_def]
+  boundedConstructibleLowerShriekOfCompactificationIso'_padicAlgCl
 
 /-- Unfolding `boundedConstructibleLowerShriekOfCompactificationIso'_padicAlgCl`: the comparison
 through the chosen common refinement. -/
@@ -203,6 +226,7 @@ lemma boundedConstructibleLowerShriekOfCompactificationIso'_padicAlgCl_eq_refine
         (boundedConstructibleLowerShriekRefinementIsoOfIsProper ℓ
           (Compactification.exists_overRefinement c₁ c₂).choose_spec.2.some.isPullback
           (Compactification.exists_overRefinement c₁ c₂).choose_spec.2.some.hom_overG).symm := by
-  rw [boundedConstructibleLowerShriekOfCompactificationIso'_padicAlgCl_def]
+  rw [boundedConstructibleLowerShriekOfCompactificationIso'_padicAlgCl_def,
+    boundedConstructibleLowerShriekOfCompactificationIso'_padicAlgClImpl]
 
 end AlgebraicGeometry.ProEtale.CondensedRing

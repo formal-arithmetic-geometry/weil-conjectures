@@ -190,7 +190,7 @@ private lemma iv_point_quotPowLimit {Λ : Type (u + 1)} [CommRing Λ] (I : Ideal
       π := (G.mapCone (_root_.DerivedCategory.Q.mapCone c)).π ≫ eT.hom }
   refine ⟨c', hG.of_iso eT c' (Iso.refl _) (fun n ↦ by simp [c']), ?_⟩
   exact ⟨e.app (ModuleCat.of Λ Λ) ≪≫
-    (_root_.DerivedCategory.singleFunctor _ 0).mapIso (Functor.Monoidal.εIso F).symm ≪≫
+    (_root_.DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso (Functor.Monoidal.εIso F).symm ≪≫
     (_root_.DerivedCategory.singleFunctorObjUnitIso _)⟩
 
 private lemma iv_reduction_constant {Λ : Type (u + 1)} [CommRing Λ]

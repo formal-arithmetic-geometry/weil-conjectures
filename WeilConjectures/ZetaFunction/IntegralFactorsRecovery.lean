@@ -92,7 +92,7 @@ the parity product `N_ℓ = ∏_{i odd} P_{i,ℓ}`. -/
 theorem map_prod_odd_eq_oddFrobeniusProduct {P : Fin (2 * d + 1) → Polynomial ℤ}
     (hP : ∀ i : Fin (2 * d + 1), IsIntegralFrobeniusFactor k₀ X (i : ℕ) (P i)) (l : ℕ)
     [Fact l.Prime] [Fact (ringChar k₀ ≠ l)] :
-    (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.1), P i).map
+    (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.val), P i).map
         (Int.castRingHom (PadicAlgCl l)) = oddFrobeniusProduct k₀ l X d := by
   rw [Polynomial.map_prod, oddFrobeniusProduct, Finset.prod_filter, Finset.prod_filter,
     Finset.prod_range fun i ↦ if Odd i then frobeniusCharpolyRev k₀ l X i else 1]
@@ -104,7 +104,7 @@ is the parity product `D_ℓ = ∏_{i even} P_{i,ℓ}`. -/
 theorem map_prod_even_eq_evenFrobeniusProduct {P : Fin (2 * d + 1) → Polynomial ℤ}
     (hP : ∀ i : Fin (2 * d + 1), IsIntegralFrobeniusFactor k₀ X (i : ℕ) (P i)) (l : ℕ)
     [Fact l.Prime] [Fact (ringChar k₀ ≠ l)] :
-    (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.1), P i).map
+    (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.val), P i).map
         (Int.castRingHom (PadicAlgCl l)) = evenFrobeniusProduct k₀ l X d := by
   rw [Polynomial.map_prod, evenFrobeniusProduct, Finset.prod_filter, Finset.prod_filter,
     Finset.prod_range fun i ↦ if Even i then frobeniusCharpolyRev k₀ l X i else 1]
@@ -170,14 +170,14 @@ theorem exists_isIntegralFrobeniusFactor_of_isNormalizedIntegralFraction {A B : 
       B) :
     ∃ P : Fin (2 * d + 1) → Polynomial ℤ,
       (∀ i, (P i).coeff 0 = 1 ∧ IsIntegralFrobeniusFactor k₀ X (i : ℕ) (P i)) ∧
-      A = ∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.1), P i ∧
-      B = ∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.1), P i := by
+      A = ∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.val), P i ∧
+      B = ∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.val), P i := by
   have hq : 1 < Nat.card k₀ := Finite.one_lt_card
   have hcast : (algebraMap ℚ ℂ).comp (Int.castRingHom ℚ) = Int.castRingHom ℂ :=
     RingHom.ext_int _ _
   -- the weight strata of `A` and `B` are normalized integer polynomials
   choose P hP1 hP2 using fun i : Fin (2 * d + 1) ↦
-    Polynomial.exists_int_weightFactor_parityPart hAB.1 hAB.2.1 rfl rfl (Nat.card k₀) i.1
+    Polynomial.exists_int_weightFactor_parityPart hAB.1 hAB.2.1 rfl rfl (Nat.card k₀) i.val
   -- `Pᵢ^{(ℓ)} = P_{i,ℓ}` for every prime `ℓ ≠ p`
   have hfac (i : Fin (2 * d + 1)) : IsIntegralFrobeniusFactor k₀ X (i : ℕ) (P i) := by
     intro l _ _
@@ -194,21 +194,21 @@ theorem exists_isIntegralFrobeniusFactor_of_isNormalizedIntegralFraction {A B : 
     -- the family `ι P_{j,ℓ}` is universally pure of the weights `j`
     have hpure (j : Fin (2 * d + 1)) :
         ((frobeniusCharpolyRev k₀ l X (j : ℕ)).map ι).IsUniversallyPureOfWeight (Nat.card k₀)
-          j.1 :=
+          j.val :=
       isUniversallyPureOfWeight_map_frobeniusCharpolyRev k₀ l X d ι (Nat.lt_succ_iff.1 j.isLt)
     -- its parity products are `ι N_ℓ = ι A^{(ℓ)}` and `ι D_ℓ = ι B^{(ℓ)}`
-    have hodd : ∏ j ∈ Finset.univ.filter (fun j : Fin (2 * d + 1) ↦ Odd j.1),
+    have hodd : ∏ j ∈ Finset.univ.filter (fun j : Fin (2 * d + 1) ↦ Odd j.val),
         (frobeniusCharpolyRev k₀ l X (j : ℕ)).map ι = (oddFrobeniusProduct k₀ l X d).map ι := by
       rw [oddFrobeniusProduct, Polynomial.map_prod, Finset.prod_filter, Finset.prod_filter,
         Finset.prod_range fun i ↦ if Odd i then (frobeniusCharpolyRev k₀ l X i).map ι else 1]
-    have heven : ∏ j ∈ Finset.univ.filter (fun j : Fin (2 * d + 1) ↦ Even j.1),
+    have heven : ∏ j ∈ Finset.univ.filter (fun j : Fin (2 * d + 1) ↦ Even j.val),
         (frobeniusCharpolyRev k₀ l X (j : ℕ)).map ι = (evenFrobeniusProduct k₀ l X d).map ι := by
       rw [evenFrobeniusProduct, Polynomial.map_prod, Finset.prod_filter, Finset.prod_filter,
         Finset.prod_range fun i ↦ if Even i then (frobeniusCharpolyRev k₀ l X i).map ι else 1]
-    have hcross : (∏ j ∈ Finset.univ.filter (fun j : Fin (2 * d + 1) ↦ Odd j.1),
+    have hcross : (∏ j ∈ Finset.univ.filter (fun j : Fin (2 * d + 1) ↦ Odd j.val),
           (frobeniusCharpolyRev k₀ l X (j : ℕ)).map ι) *
             (B.map (Int.castRingHom ℚ)).map (algebraMap ℚ ℂ) =
-        (∏ j ∈ Finset.univ.filter (fun j : Fin (2 * d + 1) ↦ Even j.1),
+        (∏ j ∈ Finset.univ.filter (fun j : Fin (2 * d + 1) ↦ Even j.val),
           (frobeniusCharpolyRev k₀ l X (j : ℕ)).map ι) *
             (A.map (Int.castRingHom ℚ)).map (algebraMap ℚ ℂ) := by
       rw [hodd, heven, hmapℚ, hmapℚ, hmapℂ A, hmapℂ B, hA, hB]
@@ -260,9 +260,9 @@ theorem zetaSeries_mul_prod_even_eq_prod_odd_of_isIntegralFrobeniusFactor
     {P : Fin (2 * d + 1) → Polynomial ℤ}
     (hP : ∀ i : Fin (2 * d + 1), IsIntegralFrobeniusFactor k₀ X (i : ℕ) (P i)) :
     (X ↘ Spec (CommRingCat.of k₀)).zetaSeries *
-        ∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.1),
+        ∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.val),
           ((P i).map (Int.castRingHom ℚ) : PowerSeries ℚ) =
-      ∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.1),
+      ∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.val),
         ((P i).map (Int.castRingHom ℚ) : PowerSeries ℚ) := by
   obtain ⟨l, hl, hne⟩ := exists_prime_ne_ringChar k₀
   have : Fact l.Prime := ⟨hl⟩

@@ -56,24 +56,24 @@ theorem tensor_homology_coordinates {k : Type u} [Field k]
     ∃ r : (mapBifunctor A B (curriedTensor (ModuleCat.{u} k))
         (ComplexShape.up ℤ)).homology n →ₗ[k]
         (⨁ s : {pq : ℤ × ℤ // pq.1 + pq.2 = n},
-          (A.homology s.1.1) ⊗[k] (B.homology s.1.2)),
+          (A.homology s.val.1) ⊗[k] (B.homology s.val.2)),
       ∀ (s : {pq : ℤ × ℤ // pq.1 + pq.2 = n})
-        (a : A.cycles s.1.1) (b : B.cycles s.1.2)
+        (a : A.cycles s.val.1) (b : B.cycles s.val.2)
         (z : (mapBifunctor A B (curriedTensor (ModuleCat.{u} k))
           (ComplexShape.up ℤ)).cycles n),
         (mapBifunctor A B (curriedTensor (ModuleCat.{u} k))
           (ComplexShape.up ℤ)).iCycles n z =
           ιMapBifunctor A B (curriedTensor (ModuleCat.{u} k)) (ComplexShape.up ℤ)
-            s.1.1 s.1.2 n s.2
-            ((A.iCycles s.1.1 a) ⊗ₜ[k] (B.iCycles s.1.2 b)) →
+            s.val.1 s.val.2 n s.property
+            ((A.iCycles s.val.1 a) ⊗ₜ[k] (B.iCycles s.val.2 b)) →
         r ((mapBifunctor A B (curriedTensor (ModuleCat.{u} k))
           (ComplexShape.up ℤ)).homologyπ n z) =
           DirectSum.lof k _ _ s
-            ((A.homologyπ s.1.1 a) ⊗ₜ[k] (B.homologyπ s.1.2 b)) := by
+            ((A.homologyπ s.val.1 a) ⊗ₜ[k] (B.homologyπ s.val.2 b)) := by
   classical
   let T := mapBifunctor A B (curriedTensor (ModuleCat.{u} k)) (ComplexShape.up ℤ)
   let S := {pq : ℤ × ℤ // pq.1 + pq.2 = n}
-  let H := ⨁ s : S, (A.homology s.1.1) ⊗[k] (B.homology s.1.2)
+  let H := ⨁ s : S, (A.homology s.val.1) ⊗[k] (B.homology s.val.2)
   choose P hP hPd using term_homology_projection A
   choose Q hQ hQd using term_homology_projection B
   let t : T.X n ⟶ ModuleCat.of k H :=

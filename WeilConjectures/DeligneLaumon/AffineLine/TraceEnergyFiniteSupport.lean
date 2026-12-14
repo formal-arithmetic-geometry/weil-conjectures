@@ -80,13 +80,13 @@ closed points, such that every eigenvalue `α` of the local Frobenius `F_x` on e
 theorem exists_traceEnergy_le_of_finite_support (ι : PadicAlgCl l →+* ℂ) (K : WeilComplex k₀ l X)
     (hK : {x : X.finitePoints | ∃ j : ℤ, Nontrivial (K.stalk j x).carrier}.Finite) {a : ℝ}
     (ha : ∀ (j : ℤ) (x : X.finitePoints),
-      (K.stalk j x).HasWeightsAtMost ι ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.1) a) :
+      (K.stalk j x).HasWeightsAtMost ι ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.val) a) :
     ∃ C : ℝ, ∀ n : ℕ, K.traceEnergy ι n ≤ C * (Nat.card k₀ : ℝ) ^ ((n : ℝ) * a) := by
   classical
   obtain ⟨T, hT⟩ := K.exists_finset_isZero_homologySheaf
   set B := hK.toFinset
   let N : ℕ := ∑ j ∈ T, B.sup fun x ↦ Module.finrank (PadicAlgCl l) (K.stalk j x).carrier
-  let d : ℕ := ∑ x ∈ B, (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1
+  let d : ℕ := ∑ x ∈ B, (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val
   refine ⟨d * N ^ 2, fun n ↦ ?_⟩
   have : Finite (FiniteField.galoisExtension k₀ n) := Module.finite_of_finite k₀
   have := (X ↘ Spec (CommRingCat.of k₀)).finite_fieldPoints (FiniteField.galoisExtension k₀ n)
@@ -138,12 +138,13 @@ theorem exists_traceEnergy_le_of_finite_support (ι : PadicAlgCl l →+* ℂ) (K
       fun y hy ↦ (Finset.mem_filter.1 hy).2]
     refine Finset.sum_le_sum fun x _ ↦ ?_
     calc _ ≤ Nat.card {p : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints
-          (FiniteField.galoisExtension k₀ n) // p.1.base (IsLocalRing.closedPoint _) = x.1} := by
+          (FiniteField.galoisExtension k₀ n) // p.val.base (IsLocalRing.closedPoint _) = x.val} :=
+              by
           rw [← Nat.card_eq_finsetCard]
-          refine Nat.card_le_card_of_injective (fun p ↦ ⟨p.1, congrArg Subtype.val
-            (Finset.mem_filter.1 p.2).2⟩) fun p p' h ↦
+          refine Nat.card_le_card_of_injective (fun p ↦ ⟨p.val, congrArg Subtype.val
+            (Finset.mem_filter.1 p.property).2⟩) fun p p' h ↦
               Subtype.ext (by simpa using congrArg Subtype.val h)
-      _ ≤ _ := (X ↘ Spec (CommRingCat.of k₀)).card_fieldPoints_base_eq_le _ x.2
+      _ ≤ _ := (X ↘ Spec (CommRingCat.of k₀)).card_fieldPoints_base_eq_le _ x.property
   rw [traceEnergy, finsum_eq_sum_of_fintype, ← Finset.sum_filter_add_sum_filter_not Finset.univ
     (fun y ↦ WeilSheaf.finitePointOfFieldPoint y ∈ B),
     Finset.sum_eq_zero (s := Finset.univ.filter _) fun y hy ↦ hzero y (Finset.mem_filter.1 hy).2,
@@ -163,7 +164,7 @@ closed points, such that every eigenvalue `α` of the local Frobenius `F_x` on e
 theorem l2Weight_le_of_finite_support (ι : PadicAlgCl l →+* ℂ) (K : WeilComplex k₀ l X)
     (hK : {x : X.finitePoints | ∃ j : ℤ, Nontrivial (K.stalk j x).carrier}.Finite) {a : ℝ}
     (ha : ∀ (j : ℤ) (x : X.finitePoints),
-      (K.stalk j x).HasWeightsAtMost ι ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.1) a) :
+      (K.stalk j x).HasWeightsAtMost ι ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.val) a) :
     K.l2Weight ι ≤ ((a - 1 : ℝ) : EReal) := by
   obtain ⟨C, hC⟩ := K.exists_traceEnergy_le_of_finite_support ι hK ha
   exact K.l2Weight_le_of_traceEnergy_le ι fun n _ ↦ hC n

@@ -35,11 +35,11 @@ local instance trChartHomologySquareObjZero
 /-- Naturality of chart homology follows from the tensor-model chain square. -/
 theorem tensorResolutionChartHomologyIso_formula_naturality_of_square
     (Y : Scheme.{u}) (N : Y.Modules) [N.IsQuasicoherent]
-    (V U : Y.affineOpens) (h : V.1 ≤ U.1)
-    (MA NA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (MB NB : ModuleCat.{u} (Γ(Y, V.1) : Type u))
-    (sA : NA ≃ₗ[Γ(Y, U.1)] N.val.obj (op U.1))
-    (sB : NB ≃ₗ[Γ(Y, V.1)] N.val.obj (op V.1))
+    (V U : Y.affineOpens) (h : V.val ≤ U.val)
+    (MA NA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (MB NB : ModuleCat.{u} (Γ(Y, V.val) : Type u))
+    (sA : NA ≃ₗ[Γ(Y, U.val)] N.val.obj (op U.val))
+    (sB : NB ≃ₗ[Γ(Y, V.val)] N.val.obj (op V.val))
     (PA : ProjectiveResolution MA) (PB : ProjectiveResolution MB)
     (n : ℕ) :
     let φ := Y.presheaf.map (homOfLE h).op
@@ -50,13 +50,13 @@ theorem tensorResolutionChartHomologyIso_formula_naturality_of_square
     let EA := tensorResolutionChartComplex U MA PA
     let EB := tensorResolutionChartComplex V MB PB
     let N0 := (CochainComplex.singleFunctor Y.Modules 0).obj N
-    let RU := (Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)
-    let RV := (Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex (.up ℤ)
+    let RU := (Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)
+    let RV := (Scheme.Modules.restrictFunctor V.property.fromSpec).mapHomologicalComplex (.up ℤ)
     ∀ (k : LA ⟶ ((ModuleCat.restrictScalars φ.hom).mapHomologicalComplex (.down ℕ)).obj LB)
       (l : RC.obj (CochainComplex.mapBifunctor EA (RU.obj N0)
-        (curriedTensor (Spec Γ(Y, U.1)).Modules)) ⟶
+        (curriedTensor (Spec Γ(Y, U.val)).Modules)) ⟶
         CochainComplex.mapBifunctor EB (RV.obj N0)
-          (curriedTensor (Spec Γ(Y, V.1)).Modules)),
+          (curriedTensor (Spec Γ(Y, V.val)).Modules)),
       (let k' := tensorResolutionSemilinearComplexMap φ (.up ℤ)
           (LA.extend ComplexShape.embeddingDownNat)
           (LB.extend ComplexShape.embeddingDownNat)
@@ -65,22 +65,22 @@ theorem tensorResolutionChartHomologyIso_formula_naturality_of_square
          k' ≫ (tensorResolutionChartTensorIso N V MB NB sB PB).hom) →
       let t := HomologicalComplex.homologyMap k n ≫
         ((LB.sc n).mapHomologyIso (ModuleCat.restrictScalars φ.hom)).hom
-      let : (tilde.functor Γ(Y, U.1)).PreservesHomology :=
-        tilde_preservesHomology (Γ(Y, U.1) : Type u)
-      let : (tilde.functor Γ(Y, V.1)).PreservesHomology :=
-        tilde_preservesHomology (Γ(Y, V.1) : Type u)
+      let : (tilde.functor Γ(Y, U.val)).PreservesHomology :=
+        tilde_preservesHomology (Γ(Y, U.val) : Type u)
+      let : (tilde.functor Γ(Y, V.val)).PreservesHomology :=
+        tilde_preservesHomology (Γ(Y, V.val) : Type u)
       let dA := tensorResolutionExtendLeftHomologyData ComplexShape.embeddingDownNat
         LA (i := n) (i' := ComplexShape.embeddingDownNat.f n) rfl (LA.sc n).homologyData.left
       let dB := tensorResolutionExtendLeftHomologyData ComplexShape.embeddingDownNat
         LB (i := n) (i' := ComplexShape.embeddingDownNat.f n) rfl (LB.sc n).homologyData.left
-      R.map (dA.map (tilde.functor Γ(Y, U.1))).homologyIso.inv ≫
+      R.map (dA.map (tilde.functor Γ(Y, U.val))).homologyIso.inv ≫
         R.map (HomologicalComplex.homologyMap
           (tensorResolutionChartTensorIso N U MA NA sA PA).hom (-(n : ℤ))) ≫
           (((CochainComplex.mapBifunctor EA (RU.obj N0)
-            (curriedTensor (Spec Γ(Y, U.1)).Modules)).sc (-(n : ℤ))).mapHomologyIso R).inv ≫
+            (curriedTensor (Spec Γ(Y, U.val)).Modules)).sc (-(n : ℤ))).mapHomologyIso R).inv ≫
           HomologicalComplex.homologyMap l (-(n : ℤ)) =
         tensorResolutionSemilinearMap φ t ≫
-          (dB.map (tilde.functor Γ(Y, V.1))).homologyIso.inv ≫
+          (dB.map (tilde.functor Γ(Y, V.val))).homologyIso.inv ≫
           HomologicalComplex.homologyMap
             (tensorResolutionChartTensorIso N V MB NB sB PB).hom (-(n : ℤ)) := by
   dsimp only
@@ -98,10 +98,10 @@ theorem tensorResolutionChartHomologyIso_formula_naturality_of_square
     Y N V U h MA NA MB NB sA sB PA PB n k l hl
   have h₂ := tensorResolutionChartExtendedHomology_naturality
     Y V U h MA NA MB NB PA PB k n
-  let : (tilde.functor Γ(Y, U.1)).PreservesHomology :=
-    tilde_preservesHomology (Γ(Y, U.1) : Type u)
-  let : (tilde.functor Γ(Y, V.1)).PreservesHomology :=
-    tilde_preservesHomology (Γ(Y, V.1) : Type u)
+  let : (tilde.functor Γ(Y, U.val)).PreservesHomology :=
+    tilde_preservesHomology (Γ(Y, U.val) : Type u)
+  let : (tilde.functor Γ(Y, V.val)).PreservesHomology :=
+    tilde_preservesHomology (Γ(Y, V.val) : Type u)
   exact tensorResolution_paste_homology _ _ _ _ _ _ _ _ _ h₁ h₂
 
 end AlgebraicGeometry

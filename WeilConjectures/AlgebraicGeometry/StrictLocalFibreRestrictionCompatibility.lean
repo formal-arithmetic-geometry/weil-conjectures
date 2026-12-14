@@ -61,8 +61,8 @@ theorem strictLocalFibreRestriction_compatibility
     (ht : ∀ j : SmallModel.{u} (strictHenselizationNeighbourhoods s),
       t ≫ (strictHenselizationAffineCone s).π.app (op (op j)) ≫
         (Spec (unop ((equivSmallModel.{u}
-          (strictHenselizationNeighbourhoods s)).inverse.obj j).1.left)).isoSpec.inv =
-        ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).2.left)
+          (strictHenselizationNeighbourhoods s)).inverse.obj j).obj.left)).isoSpec.inv =
+        ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).val.left)
     (i : X' ⟶ pullback f (strictLocalizationToBase s))
     (hi : i ≫ pullback.fst f (strictLocalizationToBase s) = g')
     (hi' : i ≫ pullback.snd f (strictLocalizationToBase s) = f' ≫ t)
@@ -71,8 +71,8 @@ theorem strictLocalFibreRestriction_compatibility
     qcqsStrictLocalSectionRestriction Λ f s F j ≫ strictLocalFibreRestriction Λ i hi F =
       geometricFibreSectionRestriction Λ sq F
         ((AffineEtale.Spec Y).obj
-          ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).1)
-        ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).2 := by
+          ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).obj)
+        ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).val := by
   have h := strictLocal_section_pullback Λ sq F t ht i hi' hi j
   unfold strictLocalFibreRestriction
   simp only [← Category.assoc] at h ⊢

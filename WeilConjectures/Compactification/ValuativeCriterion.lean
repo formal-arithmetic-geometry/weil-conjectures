@@ -201,7 +201,7 @@ theorem RelativeTo.restrict {f : X ⟶ S} {h : U ⟶ X} (H : RelativeTo f h) (V 
     rintro - ⟨y, rfl⟩
     have hmem : f (l y) ∈ V := by
       rw [← Scheme.Hom.comp_apply, hl₂', Scheme.Hom.comp_apply]
-      exact (sq.i₂ y).2
+      exact (sq.i₂ y).property
     exact hmem
   let l₂ : Spec (CommRingCat.of sq.R) ⟶ (f ⁻¹ᵁ V).toScheme :=
     IsOpenImmersion.lift (f ⁻¹ᵁ V).ι l (by rwa [Scheme.Opens.range_ι])
@@ -362,7 +362,7 @@ theorem exists_stalkClosedPointTo_of_generic_eq {X : Scheme.{u}} {K L : Type u} 
       (fun (u : X.presheaf.stalk (g (closedPoint ↥B)) ⟶ CommRingCat.of L) ↦ u.hom s) hM
     simpa using hM'
   rw [hs]
-  exact ((Scheme.stalkClosedPointTo g).hom s).2
+  exact ((Scheme.stalkClosedPointTo g).hom s).property
 
 namespace ValuativeCriterion
 
@@ -447,7 +447,7 @@ theorem RelativeTo.existence_of_isSchemeTheoreticallyDominant_of_isAffine
     rw [hres, hval]
     exact hmem
   let γ : ↥R →+* ↥C := ((algebraMap ↥VA' pr.K).comp θ).codRestrict C
-    (fun r ↦ (VA'.mem_comapResidue A'').mpr ⟨(θ r).2, hθmem r⟩)
+    (fun r ↦ (VA'.mem_comapResidue A'').mpr ⟨(θ r).property, hθmem r⟩)
   have hγθ : Spec.map (CommRingCat.ofHom (algebraMap ↥C pr.K)) ≫
       Spec.map (CommRingCat.ofHom γ) =
       Spec.map (CommRingCat.ofHom (algebraMap ↥VA' pr.K)) ≫
@@ -549,15 +549,15 @@ theorem RelativeTo.existence_of_isSchemeTheoreticallyDominant {f : X ⟶ S} {h :
     [QuasiCompact h] [IsSchemeTheoreticallyDominant h] (H : RelativeTo f h) :
     Existence f := by
   refine IsZariskiLocalAtTarget.of_iSup_eq_top (P := Existence)
-    (fun V : S.affineOpens ↦ V.1) (iSup_affineOpens_eq_top S) fun V ↦ ?_
-  have : IsAffine V.1.toScheme := V.2
-  have : QuasiCompact (h ∣_ (f ⁻¹ᵁ V.1)) :=
+    (fun V : S.affineOpens ↦ V.val) (iSup_affineOpens_eq_top S) fun V ↦ ?_
+  have : IsAffine V.val.toScheme := V.property
+  have : QuasiCompact (h ∣_ (f ⁻¹ᵁ V.val)) :=
     IsZariskiLocalAtTarget.restrict (P := @QuasiCompact) inferInstance _
-  have : IsSchemeTheoreticallyDominant (h ∣_ (f ⁻¹ᵁ V.1)) :=
-    .of_isPullback (isPullback_morphismRestrict h (f ⁻¹ᵁ V.1)).flip
-  rw [← MorphismProperty.cancel_right_of_respectsIso Existence _ V.2.isoSpec.hom]
-  exact ((H.restrict V.1).postcomp_iso
-    V.2.isoSpec.hom).existence_of_isSchemeTheoreticallyDominant_of_isAffine
+  have : IsSchemeTheoreticallyDominant (h ∣_ (f ⁻¹ᵁ V.val)) :=
+    .of_isPullback (isPullback_morphismRestrict h (f ⁻¹ᵁ V.val)).flip
+  rw [← MorphismProperty.cancel_right_of_respectsIso Existence _ V.property.isoSpec.hom]
+  exact ((H.restrict V.val).postcomp_iso
+    V.property.isoSpec.hom).existence_of_isSchemeTheoreticallyDominant_of_isAffine
 
 /-- **The dense-source valuative criterion** (Stacks Project Tag 0894): if `h : U ⟶ X` is
 quasi-compact and dominant and every valuative square for `f : X ⟶ S` whose generic point

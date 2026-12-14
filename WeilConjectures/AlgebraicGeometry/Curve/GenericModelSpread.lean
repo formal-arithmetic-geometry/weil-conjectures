@@ -86,6 +86,111 @@ lemma Scheme.Hom.apply_eq_of_comp_eq {A B C D : Scheme.{u}} {f₁ : A ⟶ B} {g�
     {f₂ : A ⟶ D} {g₂ : D ⟶ C} (h : f₁ ≫ g₁ = f₂ ≫ g₂) (a : A) : g₁ (f₁ a) = g₂ (f₂ a) := by
   rw [← Scheme.Hom.comp_apply, h, Scheme.Hom.comp_apply]
 
+/-- The localization of a domain at a finite product of nonzero elements is a domain. -/
+private lemma isDomain_awayProd_bot {B : Type u} [CommRing B] [IsDomain B]
+    (s : Finset (⊥ : Ideal B).primeCompl) : IsDomain (CommRingCat.AwayProd (⊥ : Ideal B) s) :=
+  IsLocalization.isDomain_localization (powers_le_nonZeroDivisors_of_noZeroDivisors
+    (Finset.prod_ne_zero_iff.mpr fun x _ hx ↦ x.property (by simp [hx])))
+
+/-- A map from `B[1/b]` to the fraction field of `B` over `B` hits the generic point. -/
+private lemma Spec_map_apply_eq_genericPoint_awayProd {B L : Type u} [CommRing B] [IsDomain B]
+    [Field L] [Algebra B L] [IsFractionRing B L] (s : Finset (⊥ : Ideal B).primeCompl)
+    [IsDomain (CommRingCat.AwayProd (⊥ : Ideal B) s)]
+    (φ : CommRingCat.of (CommRingCat.AwayProd (⊥ : Ideal B) s) ⟶ CommRingCat.of L)
+    (hφ : CommRingCat.ofHom (algebraMap B (CommRingCat.AwayProd ⊥ s)) ≫ φ =
+      CommRingCat.ofHom (algebraMap B L)) (x : Spec (.of L)) :
+    Spec.map φ x = genericPoint (Spec (.of (CommRingCat.AwayProd (⊥ : Ideal B) s))) :=
+  SpecMap_apply_eq_genericPoint (K := L) (R := CommRingCat.AwayProd ⊥ s) φ.hom
+    (injective_awayProd_fractionRing s _ (congrArg CommRingCat.Hom.hom hφ)) x
+
+/-- The points outside `W₀` over a point of `V` are finitely many if the closed complement
+of `W₀` is finite over `V`. -/
+private lemma finite_fibre_notMem_of_isFinite {Q Z S : Scheme.{u}} (d₀ : Q ⟶ Z) (F₀ : Z ⟶ S)
+    (W₀ : Z.Opens) (hd₀ : Set.range d₀ = (W₀ : Set Z)ᶜ) (V : S.Opens)
+    (hV : IsFinite ((d₀ ≫ F₀) ∣_ V)) (s : S) (hs : s ∈ V) :
+    {x | F₀ x = s ∧ x ∉ W₀}.Finite := by
+  refine (((d₀ ≫ F₀).finite_preimage_singleton_of_isFinite_morphismRestrict
+    hs).image d₀).subset ?_
+  rintro x ⟨hxs, hxW⟩
+  obtain ⟨y, rfl⟩ : x ∈ Set.range d₀ := by rw [hd₀]; exact hxW
+  exact ⟨y, hxs, rfl⟩
+
+/-- A point of `Z` whose image in `S` comes from `T` lifts along a cartesian square. -/
+private lemma exists_apply_eq_of_isPullback {P Z T S : Scheme.{u}} {π : P ⟶ Z} {g : P ⟶ T}
+    {F : Z ⟶ S} {j : T ⟶ S} (H : IsPullback π g F j) (z : Z) (t : T) (hz : F z = j t) :
+    ∃ z' : P, π z' = z := by
+  obtain ⟨w, hw₁, -⟩ := Scheme.Pullback.exists_preimage_pullback (f := F) (g := j) z t hz
+  refine ⟨H.isoPullback.inv w, ?_⟩
+  rw [← hw₁, ← Scheme.Hom.comp_apply, IsPullback.isoPullback_inv_fst]
+
+/-- If the complement of `W` is finite and every point of `Z` over `η` lifts to `P`, then the
+closed complement of `W₀` has finite fibre over `η`. -/
+private lemma finite_preimage_singleton_of_preimage_eq {P Z S Q : Scheme.{u}} (π : P ⟶ Z)
+    (d₀ : Q ⟶ Z) [IsClosedImmersion d₀] (F₀ : Z ⟶ S) (W₀ : Z.Opens) (W : P.Opens)
+    (hW₀ : π ⁻¹ᵁ W₀ = W) (hd₀ : Set.range d₀ = (W₀ : Set Z)ᶜ) (hWfin : (W : Set P)ᶜ.Finite)
+    (η : S) (hlift : ∀ z, F₀ z = η → ∃ z', π z' = z) : ((d₀ ≫ F₀) ⁻¹' {η}).Finite := by
+  refine ((hWfin.image π).preimage d₀.isClosedEmbedding.injective.injOn).subset ?_
+  intro y hy
+  simp only [Set.mem_preimage, Set.mem_singleton_iff, Scheme.Hom.comp_apply] at hy
+  obtain ⟨z', hz'⟩ := hlift (d₀ y) hy
+  refine ⟨z', fun hz'W ↦ ?_, hz'⟩
+  have hy' : d₀ y ∈ Set.range d₀ := ⟨y, rfl⟩
+  rw [hd₀] at hy'
+  apply hy'
+  rw [← hz']
+  rw [← hW₀] at hz'W
+  exact hz'W
+
+/-- Smoothness of a base change along an open immersion `b` gives smoothness of the
+restriction over the range of any `e` factoring through `b`. -/
+private lemma smooth_morphismRestrict_of_comp {S₀ V V' T : Scheme.{u}} (g : T ⟶ S₀)
+    (b : V ⟶ S₀) [IsOpenImmersion b] (e : V' ⟶ S₀) [IsOpenImmersion e] (v : V' ⟶ V) (hv : v ≫ b = e)
+    (h : Smooth (pullback.snd g b)) : Smooth (g ∣_ e.opensRange) := by
+  have h1 := (pullback_snd_iff_morphismRestrict @Smooth g b).mp h
+  refine Scheme.Hom.restrict_of_le _ _ ?_ h1
+  rintro _ ⟨x, rfl⟩
+  exact ⟨v x, by rw [← Scheme.Hom.comp_apply, hv]⟩
+
+/-- The closed immersion property of a restriction over `W₀` passes to its base change
+along `j` in `Over S`. -/
+private lemma isClosedImmersion_over_pullback_map_of_isPullback {A A' P Z T S : Scheme.{u}}
+    {a : A' ⟶ A} {ν : A' ⟶ P} {ν₀ : A ⟶ Z} {π : P ⟶ Z} (Hσ : IsPullback a ν ν₀ π)
+    (W₀ : Z.Opens) {g : P ⟶ T} {F₀ : Z ⟶ S} {j : T ⟶ S} (HX : IsPullback π g F₀ j)
+    (hci : IsClosedImmersion (ν ∣_ (π ⁻¹ᵁ W₀))) :
+    IsClosedImmersion ((Over.pullback j).map (Over.homMk (U := Over.mk (ν₀ ∣_ W₀ ≫ W₀.ι ≫ F₀))
+      (V := Over.mk (W₀.ι ≫ F₀)) (ν₀ ∣_ W₀) rfl)).left := by
+  let Yo : Over S := Over.mk (W₀.ι ≫ F₀)
+  let Zo : Over S := Over.mk (ν₀ ∣_ W₀ ≫ W₀.ι ≫ F₀)
+  let γo : Zo ⟶ Yo := Over.homMk (ν₀ ∣_ W₀) rfl
+  obtain ⟨a', -, Ha'⟩ := AlgebraicGeometry.IsPullback.exists_isPullback_morphismRestrict Hσ W₀
+  have HW : IsPullback (π ∣_ W₀) ((π ⁻¹ᵁ W₀).ι ≫ g) (W₀.ι ≫ F₀) j :=
+    (isPullback_morphismRestrict π W₀).paste_vert HX
+  exact MorphismProperty.of_isPullback_of_isPullback @IsClosedImmersion Ha'
+    (isPullback_over_pullback_map j γo)
+    (HW.lift (pullback.fst _ _) (pullback.snd _ _) pullback.condition) (HW.lift_fst _ _ _) hci
+
+/-- A closed immersion after base change along an open immersion `b` in `Over S₀` gives a
+closed immersion over the corresponding open of the source. -/
+private lemma isClosedImmersion_restrict_inf_of_over_pullback {A Z S₀ V : Scheme.{u}}
+    (ν₀ : A ⟶ Z) (W₀ : Z.Opens) (F₀ : Z ⟶ S₀) (b : V ⟶ S₀) [IsOpenImmersion b]
+    (h4 : IsClosedImmersion ((Over.pullback b).map (Over.homMk
+      (U := Over.mk (ν₀ ∣_ W₀ ≫ W₀.ι ≫ F₀)) (V := Over.mk (W₀.ι ≫ F₀)) (ν₀ ∣_ W₀) rfl)).left) :
+    IsClosedImmersion (ν₀ ∣_ (W₀ ⊓ F₀ ⁻¹ᵁ b.opensRange)) := by
+  let Yo : Over S₀ := Over.mk (W₀.ι ≫ F₀)
+  let Zo : Over S₀ := Over.mk (ν₀ ∣_ W₀ ≫ W₀.ι ≫ F₀)
+  let γo : Zo ⟶ Yo := Over.homMk (ν₀ ∣_ W₀) rfl
+  have h4' : IsClosedImmersion
+      ((ν₀ ∣_ W₀) ∣_ (pullback.fst Yo.hom b).opensRange) :=
+    (iff_morphismRestrict_of_isPullback @IsClosedImmersion
+      (isPullback_over_pullback_map _ γo)).mp h4
+  have h5 := (MorphismProperty.arrow_mk_iso_iff @IsClosedImmersion
+    (morphismRestrictRestrict ν₀ W₀ (pullback.fst Yo.hom b).opensRange)).mp h4'
+  refine Scheme.Hom.restrict_of_le _ _ ?_ h5
+  rintro x ⟨hxW, hxV⟩
+  refine ⟨⟨x, hxW⟩, ?_, rfl⟩
+  rw [Scheme.Hom.opensRange_pullbackFst]
+  exact hxV
+
 /-- **Spreading out the generic curve model.** Let `B` be a noetherian domain with fraction
 field `L` and `f : X ⟶ Spec B` proper. If the generic fibre `X_L` has a generic curve model
 datum, then over some nonempty affine integral open `S' ⊆ Spec B` (given by the open immersion
@@ -146,22 +251,14 @@ theorem exists_isGenericCurveModel_of_isFractionRing {B L : Type u} [CommRing B]
       rw [hq u]
       exact hqo s
     exact IsOpenImmersion.of_comp _ (q s')
-  have hdom (s : I) : IsDomain (CommRingCat.AwayProd (⊥ : Ideal B) s.unop) :=
-    IsLocalization.isDomain_localization (powers_le_nonZeroDivisors_of_noZeroDivisors
-      (Finset.prod_ne_zero_iff.mpr fun x _ hx ↦ x.2 (by simp [hx])))
   have hint (s : I) : IsIntegral (D₀.obj s) := by
-    have := hdom s
+    have := isDomain_awayProd_bot (B := B) s.unop
     exact inferInstanceAs (IsIntegral (Spec (.of (CommRingCat.AwayProd (⊥ : Ideal B) s.unop))))
   have hnoeth (s : I) : IsNoetherian (D₀.obj s) := by
     exact inferInstanceAs (IsNoetherian (Spec (.of (CommRingCat.AwayProd (⊥ : Ideal B) s.unop))))
   have hgen (s : I) (x : Spec (.of L)) : c₀.π.app s x = genericPoint (D₀.obj s) := by
-    have := hdom s
-    have := hint s
-    have hφ : (cR.ι.app s.unop).hom.comp (algebraMap B (CommRingCat.AwayProd ⊥ s.unop)) =
-        algebraMap B L :=
-      congrArg CommRingCat.Hom.hom (hRA s.unop)
-    exact SpecMap_apply_eq_genericPoint (K := L) (R := CommRingCat.AwayProd ⊥ s.unop)
-      (cR.ι.app s.unop).hom (injective_awayProd_fractionRing s.unop _ hφ) x
+    have := isDomain_awayProd_bot (B := B) s.unop
+    exact Spec_map_apply_eq_genericPoint_awayProd s.unop (cR.ι.app s.unop) (hRA s.unop) x
   -- the base changed system with limit `X_L`
   let D := baseChangeOverFamilyDiagram D₀ q hq f
   let c := baseChangeOverFamilyCone D₀ c₀ q hq q₀ hq₀ f
@@ -231,15 +328,10 @@ theorem exists_isGenericCurveModel_of_isFractionRing {B L : Type u} [CommRing B]
   obtain ⟨s₃, hs₃⟩ := IsCofiltered.inf_objs_exists (insert s₀ (Finset.univ.image s₂))
   let w₃ : s₃ ⟶ s₀ := (hs₃ (Finset.mem_insert_self _ _)).some
   have hsmV (a : ι) : Smooth ((p a ≫ F₀) ∣_ (D₀.map w₃).opensRange) := by
-    let v : s₃ ⟶ s₂ a := (hs₃ (Finset.mem_insert_of_mem (Finset.mem_image_of_mem s₂
-      (Finset.mem_univ a)))).some
     have := hD₀o (u₂ a)
-    have h1 := (pullback_snd_iff_morphismRestrict @Smooth (p a ≫ F₀) (D₀.map (u₂ a))).mp (hu₂ a)
-    refine Scheme.Hom.restrict_of_le _ _ ?_ h1
-    rintro _ ⟨x, rfl⟩
-    refine ⟨D₀.map v x, ?_⟩
-    rw [← Scheme.Hom.comp_apply, ← Functor.map_comp]
-    congr 2
+    exact smooth_morphismRestrict_of_comp _ _ _ (D₀.map (hs₃ (Finset.mem_insert_of_mem
+      (Finset.mem_image_of_mem s₂ (Finset.mem_univ a)))).some)
+      (by rw [← Functor.map_comp]; exact congrArg D₀.map (Subsingleton.elim _ _)) (hu₂ a)
   -- the closed immersion property over `W₀` spreads
   let ν₀ := Sigma.desc p
   have Hσ : IsPullback (Limits.Sigma.map h) (Sigma.desc ν) ν₀ (c.π.app s₀) :=
@@ -247,16 +339,9 @@ theorem exists_isGenericCurveModel_of_isFractionRing {B L : Type u} [CommRing B]
   let Yo : Over S₀ := Over.mk (W₀.ι ≫ F₀)
   let Zo : Over S₀ := Over.mk (ν₀ ∣_ W₀ ≫ W₀.ι ≫ F₀)
   let γo : Zo ⟶ Yo := Over.homMk (ν₀ ∣_ W₀) rfl
-  have hS : IsClosedImmersion ((Over.pullback j).map γo).left := by
-    obtain ⟨a', -, Ha'⟩ := AlgebraicGeometry.IsPullback.exists_isPullback_morphismRestrict Hσ W₀
-    have h1 : IsClosedImmersion (Sigma.desc ν ∣_ (c.π.app s₀ ⁻¹ᵁ W₀)) :=
-      Scheme.Hom.restrict_of_le _ _ hW₀.le hci
-    have HW : IsPullback (c.π.app s₀ ∣_ W₀) ((c.π.app s₀ ⁻¹ᵁ W₀).ι ≫ pullback.snd f q₀)
-        (W₀.ι ≫ F₀) j :=
-      (isPullback_morphismRestrict (c.π.app s₀) W₀).paste_vert (HX s₀)
-    exact MorphismProperty.of_isPullback_of_isPullback @IsClosedImmersion Ha'
-      (isPullback_over_pullback_map j γo)
-      (HW.lift (pullback.fst _ _) (pullback.snd _ _) pullback.condition) (HW.lift_fst _ _ _) h1
+  have hS : IsClosedImmersion ((Over.pullback j).map γo).left :=
+    isClosedImmersion_over_pullback_map_of_isPullback Hσ W₀ (HX s₀)
+      (Scheme.Hom.restrict_of_le _ _ hW₀.le hci)
   have : LocallyOfFinitePresentation γo.left :=
     (IsFinite.locallyOfFinitePresentation_of_isLocallyNoetherian (ν₀ ∣_ W₀)).1
   have : QuasiCompact γo.left := inferInstanceAs (QuasiCompact (ν₀ ∣_ W₀))
@@ -268,25 +353,12 @@ theorem exists_isGenericCurveModel_of_isFractionRing {B L : Type u} [CommRing B]
   have h4 := hu₄ (𝟙 s₄)
   rw [Category.id_comp] at h4
   have := hD₀o u₄
-  have h4' : IsClosedImmersion
-      ((ν₀ ∣_ W₀) ∣_ (pullback.fst Yo.hom (D₀.map u₄)).opensRange) :=
-    (iff_morphismRestrict_of_isPullback @IsClosedImmersion
-      (isPullback_over_pullback_map _ γo)).mp h4
-  have hci₀ : IsClosedImmersion (ν₀ ∣_ (W₀ ⊓ F₀ ⁻¹ᵁ (D₀.map u₄).opensRange)) := by
-    have h5 := (MorphismProperty.arrow_mk_iso_iff @IsClosedImmersion
-      (morphismRestrictRestrict ν₀ W₀ (pullback.fst Yo.hom (D₀.map u₄)).opensRange)).mp h4'
-    refine Scheme.Hom.restrict_of_le _ _ ?_ h5
-    rintro x ⟨hxW, hxV⟩
-    refine ⟨⟨x, hxW⟩, ?_, rfl⟩
-    rw [Scheme.Hom.opensRange_pullbackFst]
-    exact hxV
+  have hci₀ : IsClosedImmersion (ν₀ ∣_ (W₀ ⊓ F₀ ⁻¹ᵁ (D₀.map u₄).opensRange)) :=
+    isClosedImmersion_restrict_inf_of_over_pullback ν₀ W₀ F₀ (D₀.map u₄) h4
   -- surjectivity over an open neighbourhood of the generic point
   have hlift (z : D.obj s₀) (hz : F₀ z = genericPoint S₀) :
       ∃ z' : c.pt, c.π.app s₀ z' = z := by
-    obtain ⟨w, hw₁, -⟩ := Scheme.Pullback.exists_preimage_pullback (f := F₀) (g := j) z pt
-      (by rw [hz, hgen])
-    refine ⟨(HX s₀).isoPullback.inv w, ?_⟩
-    rw [← hw₁, ← Scheme.Hom.comp_apply, IsPullback.isoPullback_inv_fst]
+    exact exists_apply_eq_of_isPullback (HX s₀) z pt (by rw [hz]; exact (hgen s₀ pt).symm)
   have hO : IsOpen (Set.range ν₀)ᶜ := ν₀.isClosedMap.isClosed_range.isOpen_compl
   obtain ⟨Vs, hηs, hVs⟩ := exists_genericPoint_mem_forall_notMem F₀ hO (by
     intro z hz hzη
@@ -301,18 +373,8 @@ theorem exists_isGenericCurveModel_of_isFractionRing {B L : Type u} [CommRing B]
     rw [Scheme.IdealSheafData.range_subschemeι,
       Scheme.IdealSheafData.coe_support_vanishingIdeal]
     rfl
-  have hfib : ((d₀ ≫ F₀) ⁻¹' {genericPoint S₀}).Finite := by
-    refine ((hWfin.image (c.π.app s₀)).preimage d₀.isClosedEmbedding.injective.injOn).subset ?_
-    intro y hy
-    simp only [Set.mem_preimage, Set.mem_singleton_iff, Scheme.Hom.comp_apply] at hy
-    obtain ⟨z', hz'⟩ := hlift (d₀ y) hy
-    refine ⟨z', fun hz'W ↦ ?_, hz'⟩
-    have hy' : d₀ y ∈ Set.range d₀ := ⟨y, rfl⟩
-    rw [hd₀] at hy'
-    apply hy'
-    rw [← hz']
-    rw [← hW₀] at hz'W
-    exact hz'W
+  have hfib : ((d₀ ≫ F₀) ⁻¹' {genericPoint S₀}).Finite :=
+    finite_preimage_singleton_of_preimage_eq (c.π.app s₀) d₀ F₀ W₀ W hW₀ hd₀ hWfin _ hlift
   obtain ⟨VD, hηD, hVD⟩ :=
     exists_isFinite_morphismRestrict_of_finite_preimage_singleton (d₀ ≫ F₀) _ hfib
   -- an affine open neighbourhood of the generic point inside all these opens
@@ -336,13 +398,7 @@ theorem exists_isGenericCurveModel_of_isFractionRing {B L : Type u} [CommRing B]
     (fun x hx ↦ by
       by_contra hxν
       exact hVs x hxν (hUle hx).1.2)
-    (fun s hs ↦ by
-      have := hVD
-      refine (((d₀ ≫ F₀).finite_preimage_singleton_of_isFinite_morphismRestrict
-        (hUle hs).2).image d₀).subset ?_
-      rintro x ⟨hxs, hxW⟩
-      obtain ⟨y, rfl⟩ : x ∈ Set.range d₀ := by rw [hd₀]; exact hxW
-      exact ⟨y, hxs, rfl⟩)
+    (fun s hs ↦ finite_fibre_notMem_of_isFinite d₀ F₀ W₀ hd₀ VD hVD s (hUle hs).2)
   refine ⟨U.toScheme, hU, isIntegral_of_isOpenImmersion U.ι, U.ι ≫ q s₀, inferInstance,
     (F₀ ⁻¹ᵁ U).toScheme, F₀ ∣_ U, (F₀ ⁻¹ᵁ U).ι ≫ pullback.fst f (q s₀), ?_, hmodel⟩
   exact (isPullback_morphismRestrict F₀ U).flip.paste_horiz (IsPullback.of_hasPullback f (q s₀))

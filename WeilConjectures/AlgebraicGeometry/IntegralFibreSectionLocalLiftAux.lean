@@ -58,8 +58,8 @@ theorem exists_integralStrictLocalFibreComparison
         qcqsStrictLocalSectionRestriction Λ f s F j ≫ e.hom =
           geometricFibreSectionRestriction Λ sq.toCommSq F
             ((AffineEtale.Spec Y).obj
-              ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).1)
-            ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).2 := by
+              ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).obj)
+            ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).val := by
   classical
   obtain ⟨hl, hs⟩ := (show ∃ (_ : IsLocalRing (Scheme.strictHenselization s)),
       IsStrictlyHenselianLocalRing (Scheme.strictHenselization s) from
@@ -82,9 +82,9 @@ theorem exists_integralStrictLocalFibreComparison
     change _ = strictLocalizationToBase s at hstr
     rw [← hstr, ← Category.assoc, ← Category.assoc]
     exact (congrArg (fun a ↦ a ≫ ((AffineEtale.Spec Y).obj
-      ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).1).hom)
+      ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).obj).hom)
       hp).trans ((equivSmallModel.{u}
-        (strictHenselizationNeighbourhoods s)).inverse.obj j).2.w
+        (strictHenselizationNeighbourhoods s)).inverse.obj j).val.w
   set_option backward.isDefEq.respectTransparency false in
   have hclosed : t (IsLocalRing.closedPoint Ω) =
       IsLocalRing.closedPoint (strictHenselization s) := by

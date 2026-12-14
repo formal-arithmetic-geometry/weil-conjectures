@@ -279,7 +279,7 @@ theorem etaleReductionProperBaseChangeCompatibleAll :
   intro E S S' Z _ _ _ _ _ _ _ _ _ p _ g
   have : IsProper (Limits.pullback.snd p g).left :=
     MorphismProperty.of_isPullback (IsPullback.of_hasPullback p g).overLeft inferInstance
-  exact etaleReductionLowerShriekBaseChangeCompatible_of_isProper ℓ E.1 1
+  exact etaleReductionLowerShriekBaseChangeCompatible_of_isProper ℓ E.val 1
     (IsPullback.of_hasPullback p g)
 
 end AlgebraicGeometry.ProEtale.CondensedRing

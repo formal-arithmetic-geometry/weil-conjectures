@@ -114,7 +114,7 @@ lemma mem_frobeniusFixedField_iff {m : ℕ} {a : k} :
 /-- The elements of the fixed field `𝔽_{q^m}` satisfy `a ^ (q ^ m) = a`. -/
 lemma frobeniusFixedField_pow_eq {m : ℕ} (a : frobeniusFixedField k₀ k m) :
     a ^ (Nat.card k₀ ^ m) = a :=
-  Subtype.ext (mem_frobeniusFixedField_iff.1 a.2)
+  Subtype.ext (mem_frobeniusFixedField_iff.1 a.property)
 
 /-- For `m ≥ 1` the fixed field `𝔽_{q^m}` is finite: its elements are roots of
 `X ^ (q ^ m) - X`. -/

@@ -422,8 +422,7 @@ private theorem pullUnit_eq
     (CondensedRing.upperStar Λ f).leftDerivedFunctorIsoMapDerivedCategory_hom_fac φ
   unfold CondensedRing.leftDerivedUpperStarUnitIso
   dsimp only [Iso.trans_hom, Iso.app_hom, asIso_hom, Functor.mapIso_hom, Iso.symm_hom]
-  convert h using 1
-  dsimp only [CondensedRing.leftDerivedUpperStarIsoMapDerivedCategory, id, φ]
+  convert h using 1 <;> rfl
 
 attribute [-instance] ModuleRingedComparison.internalPullMonoidal in
 private theorem scalarCoefficientPull_eq

@@ -147,8 +147,12 @@ lemma nonempty_iso_mapDerivedCategory_artinSchreierSheafZMod {X Y : Scheme.{u}}
     Nonempty ((D((g)^*[ModuleCat.{u + 1} Λ])).obj
         ((DerivedCategory.singleFunctor _ 0).obj (artinSchreierSheafZMod Y Ψ b)) ≅
       (DerivedCategory.singleFunctor _ 0).obj F) :=
-  ⟨(((g)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategorySingleFunctor 0).app _ ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso (artinSchreierSheafZModPullbackIso g Ψ b ≪≫ e)⟩
+  let e' : (DerivedCategory.singleFunctor _ 0).obj
+      ((g)^*[ModuleCat.{u + 1} Λ].obj (artinSchreierSheafZMod Y Ψ b)) ≅
+      (DerivedCategory.singleFunctor _ 0).obj F :=
+    (DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso
+      (artinSchreierSheafZModPullbackIso g Ψ b ≪≫ e)
+  ⟨(((g)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategorySingleFunctor 0).app _ ≪≫ e'⟩
 
 /-- The integrand of a convolution of two Artin–Schreier kernels. For morphisms
 `g₁ g₂ g₃ : X ⟶ Y`, a function `b` on `Y`, and an identification `ℒ_{ψ'(g₂^* b)} ≅ ℒ_{ψ(c)}`

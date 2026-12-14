@@ -123,7 +123,8 @@ private theorem finite_refinement
     { app V := ModuleCat.ofHom ((F.obj.map V.unop.hom.op).hom ∘ₗ N.subtype)
       naturality V W g := by
         ext n
-        change F.obj.map W.unop.hom.op n.1 = F.obj.map g.unop.left.op (F.obj.map V.unop.hom.op n.1)
+        change F.obj.map W.unop.hom.op n.val = F.obj.map g.unop.left.op (F.obj.map V.unop.hom.op
+            n.val)
         rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp, Over.w] }
   let φ : (constantSheaf (J.over U) (ModuleCat.{w} Λ)).obj (ModuleCat.of Λ N) ⟶ F.over U :=
     ⟨sheafifyLift (J.over U) α (F.over U).property⟩
@@ -148,8 +149,8 @@ private theorem finite_refinement
     exact hom_app_map_σ e _ x
   have hαi : Presheaf.IsLocallyInjective (J.over U) α := by
     refine ⟨fun {V} n₁ n₂ h ↦ ?_⟩
-    obtain ⟨x₁, hx₁⟩ := n₁.2
-    obtain ⟨x₂, hx₂⟩ := n₂.2
+    obtain ⟨x₁, hx₁⟩ := n₁.property
+    obtain ⟨x₂, hx₂⟩ := n₂.property
     have e₁ : n₁ = ⟨ρ (σ e T x₁), x₁, rfl⟩ := Subtype.ext hx₁.symm
     have e₂ : n₂ = ⟨ρ (σ e T x₂), x₂, rfl⟩ := Subtype.ext hx₂.symm
     have h' : τ.app V x₁ = τ.app V x₂ := by

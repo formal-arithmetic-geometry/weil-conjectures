@@ -175,6 +175,6 @@ theorem exists_finiteEtale_henselian_gRing_stage
   have hk : k ≫ e.hom = q := by simp [k]
   let d := pullback.congrHom (rfl : U.hom = U.hom) hk
   let z := pullbackLeftPullbackSndIso U.hom e.hom k
-  exact ⟨Over.isoMk (z ≪≫ d) (by simp [z, d, W]; rfl) ≪≫ eU⟩
+  exact ⟨Over.isoMk (z ≪≫ d) (by simp [z, d, W]) ≪≫ eU⟩
 
 end AlgebraicGeometry.Scheme

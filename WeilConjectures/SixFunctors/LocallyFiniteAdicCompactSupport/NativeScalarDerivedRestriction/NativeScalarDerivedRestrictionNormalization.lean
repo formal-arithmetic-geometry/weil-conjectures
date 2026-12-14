@@ -43,12 +43,12 @@ attribute [local instance] nativeScalarModuleClosed nativeScalarModuleSymmetric
 theorem integral_normalized (l : ℕ) [Fact l.Prime] (E : Index l (PadicAlgCl l))
     {R S : PurCompactSupport.Coefficients.{u}} (a : PurCompactSupport.Change R S)
     (P : NativeScalarRingModel l E a) {U V : Scheme.{u}} (g : U ⟶ V)
-    (x : CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.1) g ⋙
+    (x : CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.val) g ⋙
         (P.integralEquivalence V).inverse ≅
       (P.integralEquivalence U).inverse ⋙
         proEtaleRingModuleDirectImage g (R.ring V) (R.ring U) (R.pull g)) :
     IndependentDerivedCube.unitNormalized
-      (CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.1) g)
+      (CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.val) g)
       (proEtaleRingModuleDirectImage g (R.ring V) (R.ring U) (R.pull g))
       (P.integralEquivalence U).inverse (P.integralEquivalence V).inverse
       (P.integralEquivalence U).inverse.mapDerivedCategory
@@ -57,7 +57,7 @@ theorem integral_normalized (l : ℕ) [Fact l.Prime] (E : Index l (PadicAlgCl l)
       (P.integralEquivalence V).inverse.mapDerivedCategoryFactors
       x.hom (inverseIntegralPush l E a P g x).hom := by
   exact EquivalenceCubeTransport.inverseDerivedPush_normalized
-    (CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.1) g)
+    (CondensedRing.lowerStar (Profinite.padicIntegersRingObj l E.val) g)
     (proEtaleRingModuleDirectImage g (R.ring V) (R.ring U) (R.pull g))
     (P.integralEquivalence U) (P.integralEquivalence V) x
 

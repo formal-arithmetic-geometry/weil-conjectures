@@ -106,7 +106,7 @@ instance isEtaleQuotient (W : WeilGroup p) : W.IsEtaleQuotient := by
     have hmem : ((W.weilGroupEquiv w : W.fundamentalGroup × Multiplicative ℤ).1,
         (1 : Multiplicative ℤ)) ∈ weilGroup p W.basePoint W.fundamentalGroup := by
       rw [← h1]
-      exact (W.weilGroupEquiv w).2
+      exact (W.weilGroupEquiv w).property
     obtain ⟨k, hk⟩ := mem_range_fundamentalGroupMap_of_mem_weilGroup p τ G' W.fundamentalGroup _
       hmem
     refine ⟨k, Subtype.ext (W.weilGroupEquiv.injective (Subtype.ext ?_))⟩

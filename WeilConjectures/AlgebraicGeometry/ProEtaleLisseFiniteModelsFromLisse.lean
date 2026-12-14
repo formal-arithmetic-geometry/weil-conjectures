@@ -58,21 +58,21 @@ theorem finite_models_of_fixed_lisse
   let E : PreZeroHypercover X := ⟨I, fun i ↦ (U i).left, fun i ↦ (U i).hom⟩
   have : QuasiCompactCover E := presieve₀_mem_qcPrecoverage_iff.mp hg.1
   let E' : PreZeroHypercover X :=
-    ⟨{i : I // Nonempty (U i).left}, fun i ↦ (U i.1).left, fun i ↦ (U i.1).hom⟩
+    ⟨{i : I // Nonempty (U i).left}, fun i ↦ (U i.val).left, fun i ↦ (U i.val).hom⟩
   have : QuasiCompactCover E' := by
     constructor
     intro V hV
     obtain ⟨n, a, W, hW, hcov⟩ :=
       QuasiCompactCover.exists_isAffineOpen_of_isCompact E hV.isCompact
     refine IsCompactOpenCovered.of_finite
-      (fun j : {j : Fin n // Nonempty (U (a j)).left} ↦ ⟨a j.1, j.2⟩)
-      (fun j ↦ W j.1) (fun j ↦ (hW j.1).isCompact) ?_
+      (fun j : {j : Fin n // Nonempty (U (a j)).left} ↦ ⟨a j.val, j.property⟩)
+      (fun j ↦ W j.val) (fun j ↦ (hW j.val).isCompact) ?_
     rw [← hcov]
     ext x
     simp only [Set.mem_iUnion, Set.mem_image]
     constructor
     · rintro ⟨j, y, hy, rfl⟩
-      exact ⟨j.1, y, hy, rfl⟩
+      exact ⟨j.val, y, hy, rfl⟩
     · rintro ⟨j, y, hy, rfl⟩
       exact ⟨⟨j, ⟨y⟩⟩, y, hy, rfl⟩
   refine ⟨E'.I₀, E'.X, E'.f,
@@ -82,12 +82,12 @@ theorem finite_models_of_fixed_lisse
       have hweak := hg.2
       rw [Scheme.ofArrows_mem_precoverage_iff] at hweak
       obtain ⟨i, y, hy⟩ := hweak.1 x
-      exact ⟨⟨i, ⟨y⟩⟩, y, hy⟩, fun i ↦ (U i.1).prop⟩
+      exact ⟨⟨i, ⟨y⟩⟩, y, hy⟩, fun i ↦ (U i.val).prop⟩
   · rintro ⟨i, hi⟩
     obtain ⟨M, ⟨e⟩⟩ := hmodels i
     let w : (U i).left := Classical.choice hi
     let Ω := AlgebraicClosure ((U i).left.residueField w)
-    let y : Spec (.of Ω) ⟶ (U i).left := (SpecToEquivOfField Ω _).2
+    let y : Spec (.of Ω) ⟶ (U i).left := (SpecToEquivOfField Ω _).invFun
       ⟨w, CommRingCat.ofHom (algebraMap ((U i).left.residueField w) Ω)⟩
     let x := y ≫ (U i).hom
     let Φ := AlgebraicGeometry.ProEtale.geometricPoint x

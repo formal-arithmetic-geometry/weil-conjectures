@@ -19,9 +19,9 @@ set_option backward.isDefEq.respectTransparency.types false
 -- Tensor-resolution comparisons require substantial definitional reduction.
 /-- Extension by zero and sheafification are natural for the chart tensor map. -/
 theorem tensorResolutionChartExtendedHomology_naturality
-    (Y : Scheme.{u}) (V U : Y.affineOpens) (h : V.1 ≤ U.1)
-    (MA NA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (MB NB : ModuleCat.{u} (Γ(Y, V.1) : Type u))
+    (Y : Scheme.{u}) (V U : Y.affineOpens) (h : V.val ≤ U.val)
+    (MA NA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (MB NB : ModuleCat.{u} (Γ(Y, V.val) : Type u))
     (PA : ProjectiveResolution MA) (PB : ProjectiveResolution MB)
     (k : ((tensorRight NA).mapHomologicalComplex (.down ℕ)).obj PA.complex ⟶
       ((ModuleCat.restrictScalars (Y.presheaf.map (homOfLE h).op).hom).mapHomologicalComplex
@@ -29,8 +29,8 @@ theorem tensorResolutionChartExtendedHomology_naturality
     (n : ℕ) :
     let φ := Y.presheaf.map (homOfLE h).op
     let R := Scheme.Modules.restrictFunctor (Spec.map φ)
-    let TA := tilde.functor Γ(Y, U.1)
-    let TB := tilde.functor Γ(Y, V.1)
+    let TA := tilde.functor Γ(Y, U.val)
+    let TB := tilde.functor Γ(Y, V.val)
     let LA := ((tensorRight NA).mapHomologicalComplex (.down ℕ)).obj PA.complex
     let LB := ((tensorRight NB).mapHomologicalComplex (.down ℕ)).obj PB.complex
     letI : TA.PreservesHomology := tilde_preservesHomology _

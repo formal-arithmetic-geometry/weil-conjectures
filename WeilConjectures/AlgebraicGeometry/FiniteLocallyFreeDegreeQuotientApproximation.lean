@@ -27,7 +27,8 @@ private instance {A : CommRingCat.{u}} (I : Ideal A) : OrderBot (FGIdeals I) whe
   bot_le _ := Subtype.coe_le_coe.mp bot_le
 
 private instance {A : CommRingCat.{u}} (I : Ideal A) : IsDirectedOrder (FGIdeals I) where
-  directed a b := ⟨⟨a.1 ⊔ b.1, sup_le a.2.1 b.2.1, Submodule.FG.sup a.2.2 b.2.2⟩,
+  directed a b := ⟨⟨a.val ⊔ b.val, sup_le a.property.1 b.property.1, Submodule.FG.sup a.property.2
+      b.property.2⟩,
     Subtype.coe_le_coe.mp le_sup_left, Subtype.coe_le_coe.mp le_sup_right⟩
 
 private def quotientMap {A : CommRingCat.{u}} {I J : Ideal A} (h : I ≤ J) :
@@ -36,7 +37,7 @@ private def quotientMap {A : CommRingCat.{u}} {I J : Ideal A} (h : I ≤ J) :
 
 private def quotientDiagram {A : CommRingCat.{u}} (I : Ideal A) :
     FGIdeals I ⥤ CommRingCat.{u} where
-  obj J := .of (A ⧸ J.1)
+  obj J := .of (A ⧸ J.val)
   map a := CommRingCat.ofHom (quotientMap (leOfHom a))
   map_id J := by
     apply CommRingCat.hom_ext
@@ -55,7 +56,7 @@ private def quotientCocone {A : CommRingCat.{u}} (I : Ideal A) :
     Cocone (quotientDiagram I) where
   pt := .of (A ⧸ I)
   ι :=
-    { app J := CommRingCat.ofHom (quotientMap J.2.1)
+    { app J := CommRingCat.ofHom (quotientMap J.property.1)
       naturality a b t := by
         apply CommRingCat.hom_ext
         apply RingHom.ext
@@ -76,9 +77,9 @@ private noncomputable def quotientIsColimit {A : CommRingCat.{u}} (I : Ideal A) 
     have h := ConcreteCategory.congr_hom
       (s.w (homOfLE (bot_le : (⊥ : FGIdeals I) ≤ J))) (Ideal.Quotient.mk ⊥ x)
     change (s.ι.app ⊥).hom (Ideal.Quotient.mk ⊥ x) = 0
-    have hz : Ideal.Quotient.mk J.1 x = 0 :=
+    have hz : Ideal.Quotient.mk J.val x = 0 :=
       Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (by simp))
-    change (s.ι.app J).hom (Ideal.Quotient.mk J.1 x) =
+    change (s.ι.app J).hom (Ideal.Quotient.mk J.val x) =
       (s.ι.app ⊥).hom (Ideal.Quotient.mk ⊥ x) at h
     rw [hz, map_zero] at h
     exact h.symm
@@ -93,10 +94,10 @@ private noncomputable def quotientIsColimit {A : CommRingCat.{u}} (I : Ideal A) 
     obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
     have h := ConcreteCategory.congr_hom
       (s.w (homOfLE (bot_le : (⊥ : FGIdeals I) ≤ J))) (Ideal.Quotient.mk ⊥ x)
-    change (s.ι.app J).hom (Ideal.Quotient.mk J.1 x) =
+    change (s.ι.app J).hom (Ideal.Quotient.mk J.val x) =
       (s.ι.app ⊥).hom (Ideal.Quotient.mk ⊥ x) at h
     change (s.ι.app ⊥).hom (Ideal.Quotient.mk ⊥ x) =
-      (s.ι.app J).hom (Ideal.Quotient.mk J.1 x)
+      (s.ι.app J).hom (Ideal.Quotient.mk J.val x)
     exact h.symm
   · intro s n hn
     apply CommRingCat.hom_ext
@@ -182,11 +183,11 @@ theorem exists_fg_subideal_isFiniteLocallyFreeOfDegree
     (overPullback_degree_iff f g₀ _ r).2 (hcomp.symm ▸ hI)
   obtain ⟨J, hJ, hfree⟩ :=
     (descend_finite_locally_free D c hc i₀ X₀ Y₀ f₀ hd.toIsFiniteLocallyFree).2 r hd
-  refine ⟨J.1, J.2.1, J.2.2, ?_⟩
+  refine ⟨J.val, J.property.1, J.property.2, ?_⟩
   have hstage := (overPullback_degree_iff f g₀ (D.map (homOfLE hJ).op) r).1 hfree
   have hcompJ : D.map (homOfLE hJ).op ≫ g₀ =
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ g := by
-    change Spec.map (CommRingCat.ofHom (quotientMap (bot_le : (⊥ : Ideal A) ≤ J.1))) ≫
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ g := by
+    change Spec.map (CommRingCat.ofHom (quotientMap (bot_le : (⊥ : Ideal A) ≤ J.val))) ≫
       (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk ⊥)) ≫ g) = _
     rw [← Spec.map_comp_assoc]
     congr 2

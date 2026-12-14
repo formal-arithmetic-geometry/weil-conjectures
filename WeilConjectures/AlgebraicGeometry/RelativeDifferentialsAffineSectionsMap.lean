@@ -28,15 +28,15 @@ variable {X S : Scheme.{u}}
 /-- The universal derivation gives a linear map from affine Kähler differentials to
 sections of relative differentials. -/
 theorem relativeDifferentials_affine_sections_map (f : X ⟶ S)
-    (U : X.affineOpens) (V : S.affineOpens) (hUV : U.1 ≤ f ⁻¹ᵁ V.1) :
-    ∃ e : CommRingCat.KaehlerDifferential (f.appLE V.1 U.1 hUV) →ₗ[Γ(X, U.1)]
-        Γ(f.relativeDifferentials, U.1),
-      ∀ a : Γ(X, U.1), e (CommRingCat.KaehlerDifferential.d a) =
-        f.relativeDifferentialsDerivation.d (X := op U.1) a := by
-  let D : (f.relativeDifferentials.val.obj (op U.1)).Derivation
-      (f.appLE V.1 U.1 hUV) :=
+    (U : X.affineOpens) (V : S.affineOpens) (hUV : U.val ≤ f ⁻¹ᵁ V.val) :
+    ∃ e : CommRingCat.KaehlerDifferential (f.appLE V.val U.val hUV) →ₗ[Γ(X, U.val)]
+        Γ(f.relativeDifferentials, U.val),
+      ∀ a : Γ(X, U.val), e (CommRingCat.KaehlerDifferential.d a) =
+        f.relativeDifferentialsDerivation.d (X := op U.val) a := by
+  let D : (f.relativeDifferentials.val.obj (op U.val)).Derivation
+      (f.appLE V.val U.val hUV) :=
     ModuleCat.Derivation.mk
-      (fun a ↦ f.relativeDifferentialsDerivation.d (X := op U.1) a)
+      (fun a ↦ f.relativeDifferentialsDerivation.d (X := op U.val) a)
       (fun a b ↦ map_add _ a b)
       (fun a b ↦ f.relativeDifferentialsDerivation.d_mul a b)
       (fun a ↦ by

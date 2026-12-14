@@ -164,9 +164,9 @@ theorem coeff_prod_inv_localPolynomial_stalk_eq [IsAffine U]
     [SmoothOfRelativeDimension 1 (U ↘ Spec (CommRingCat.of k₀))]
     [GeometricallyConnected (U ↘ Spec (CommRingCat.of k₀))] (F : WeilSheaf k₀ l U)
     (hF : F.IsLisse) (n : ℕ) (s : Finset U.finitePoints)
-    (hs : ∀ x : U.finitePoints, (U ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 ≤ n → x ∈ s) :
+    (hs : ∀ x : U.finitePoints, (U ↘ Spec (CommRingCat.of k₀)).degreeOver x.val ≤ n → x ∈ s) :
     coeff n (∏ x ∈ s, (((F.stalk x).localPolynomial.comp
-        (Polynomial.X ^ (U ↘ Spec (CommRingCat.of k₀)).degreeOver x.1) : Polynomial _) :
+        (Polynomial.X ^ (U ↘ Spec (CommRingCat.of k₀)).degreeOver x.val) : Polynomial _) :
           (PadicAlgCl l)⟦X⟧)⁻¹) =
       coeff n (((F.compactlySupportedCohomology 1).localPolynomial : (PadicAlgCl l)⟦X⟧) *
         ((F.compactlySupportedCohomology 2).localPolynomial : (PadicAlgCl l)⟦X⟧)⁻¹) := by

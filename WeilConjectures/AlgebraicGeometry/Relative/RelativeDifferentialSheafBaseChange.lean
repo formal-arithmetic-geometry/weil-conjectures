@@ -154,22 +154,22 @@ private theorem differentials_finiteType {X S : Scheme.{u}} (f : X ⟶ S)
 /-- The fibre product of an affine triple is affine and its section rings form a pushout. -/
 private theorem affine_baseChange_geometry {X S T : Scheme.{u}}
     (f : X ⟶ S) (g : T ⟶ S) (U : X.affineOpens) (V : S.affineOpens)
-    (V' : T.affineOpens) (hU : U.1 ≤ f ⁻¹ᵁ V.1) (hV' : V'.1 ≤ g ⁻¹ᵁ V.1) :
-    IsAffineOpen (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) ∧
-      IsPushout (f.appLE V.1 U.1 hU) (g.appLE V.1 V'.1 hV')
-        ((pullback.fst f g).appLE U.1
-          (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) inf_le_left)
-        ((pullback.snd f g).appLE V'.1
-          (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) inf_le_right) := by
-  have : IsAffine U.1.toScheme := U.2
-  have : IsAffine V.1.toScheme := V.2
-  have : IsAffine V'.1.toScheme := V'.2
+    (V' : T.affineOpens) (hU : U.val ≤ f ⁻¹ᵁ V.val) (hV' : V'.val ≤ g ⁻¹ᵁ V.val) :
+    IsAffineOpen (relativeDifferentialsBaseChangeOpen f g U.val V'.val) ∧
+      IsPushout (f.appLE V.val U.val hU) (g.appLE V.val V'.val hV')
+        ((pullback.fst f g).appLE U.val
+          (relativeDifferentialsBaseChangeOpen f g U.val V'.val) inf_le_left)
+        ((pullback.snd f g).appLE V'.val
+          (relativeDifferentialsBaseChangeOpen f g U.val V'.val) inf_le_right) := by
+  have : IsAffine U.val.toScheme := U.property
+  have : IsAffine V.val.toScheme := V.property
+  have : IsAffine V'.val.toScheme := V'.property
   have hsq := Scheme.Hom.isPullback_resLE (IsPullback.of_hasPullback f g) hV' hU rfl
-  have hW : IsAffineOpen (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) :=
+  have hW : IsAffineOpen (relativeDifferentialsBaseChangeOpen f g U.val V'.val) :=
     .of_isIso hsq.isoPullback.hom
   have hpo := (isIso_pushoutSection_iff (IsPullback.of_hasPullback f g) hV' hU rfl).mp
     (isIso_pushoutSection_of_isAffineOpen (IsPullback.of_hasPullback f g)
-      hV' hU rfl V.2 V'.2 U.2)
+      hV' hU rfl V.property V'.property U.property)
   exact ⟨hW, hpo⟩
 
 /-- Transport the ring base-change equivalence to ModuleCat scalar extension. -/
@@ -203,27 +203,27 @@ private theorem ring_baseChange {R A R' A' : CommRingCat.{u}}
 
 /-- Normalize the existing affine pullback-sections equivalence for scalar extension. -/
 private theorem affine_tensor_sections {X Y : Scheme.{u}} (p : Y ⟶ X)
-    (U : X.affineOpens) (W : Y.affineOpens) (hWU : W.1 ≤ p ⁻¹ᵁ U.1)
+    (U : X.affineOpens) (W : Y.affineOpens) (hWU : W.val ≤ p ⁻¹ᵁ U.val)
     (F : X.Modules) [F.IsQuasicoherent] :
-    ∃ α : (ModuleCat.extendScalars (p.appLE U.1 W.1 hWU).hom).obj
-        (ModuleCat.of Γ(X, U.1) Γ(F, U.1)) ≃ₗ[Γ(Y, W.1)]
-          Γ((Modules.tensorPullback p).obj F, W.1),
-      ∀ m : Γ(F, U.1),
-        α ((1 : Γ(Y, W.1)) ⊗ₜ[Γ(X, U.1),(p.appLE U.1 W.1 hWU).hom] m) =
+    ∃ α : (ModuleCat.extendScalars (p.appLE U.val W.val hWU).hom).obj
+        (ModuleCat.of Γ(X, U.val) Γ(F, U.val)) ≃ₗ[Γ(Y, W.val)]
+          Γ((Modules.tensorPullback p).obj F, W.val),
+      ∀ m : Γ(F, U.val),
+        α ((1 : Γ(Y, W.val)) ⊗ₜ[Γ(X, U.val),(p.appLE U.val W.val hWU).hom] m) =
           ((Modules.tensorPullback p).obj F).presheaf.map (homOfLE hWU).op
-            (Modules.tensorPullbackSection p F U.1 m) := by
+            (Modules.tensorPullbackSection p F U.val m) := by
   classical
-  let ρ := p.appLE U.1 W.1 hWU
-  let : Algebra Γ(X, U.1) Γ(Y, W.1) := ρ.hom.toAlgebra
-  let : ∀ G : X.Modules, Module Γ(X, U.1) Γ((Modules.tensorPullback p).obj G, W.1) :=
+  let ρ := p.appLE U.val W.val hWU
+  let : Algebra Γ(X, U.val) Γ(Y, W.val) := ρ.hom.toAlgebra
+  let : ∀ G : X.Modules, Module Γ(X, U.val) Γ((Modules.tensorPullback p).obj G, W.val) :=
     fun G ↦ Module.compHom _ ρ.hom
   obtain ⟨c, hc, hlin, hp, _⟩ := Modules.exists_tensorPullback_affine_sections p U W hWU
-  let e := ModuleCat.tensorEquivExtendScalars Γ(X, U.1) Γ(Y, W.1)
-    (ModuleCat.of Γ(X, U.1) Γ(F, U.1))
-  let swap := TensorProduct.comm Γ(X, U.1) Γ(F, U.1) Γ(Y, W.1)
+  let e := ModuleCat.tensorEquivExtendScalars Γ(X, U.val) Γ(Y, W.val)
+    (ModuleCat.of Γ(X, U.val) Γ(F, U.val))
+  let swap := TensorProduct.comm Γ(X, U.val) Γ(F, U.val) Γ(Y, W.val)
   let d : (ModuleCat.extendScalars ρ.hom).obj
-      (ModuleCat.of Γ(X, U.1) Γ(F, U.1)) →ₗ[Γ(Y, W.1)]
-        Γ((Modules.tensorPullback p).obj F, W.1) :=
+      (ModuleCat.of Γ(X, U.val) Γ(F, U.val)) →ₗ[Γ(Y, W.val)]
+        Γ((Modules.tensorPullback p).obj F, W.val) :=
     { toFun := fun z ↦ c F inferInstance (swap.symm (e.symm z))
       map_add' := fun a b ↦ by simp only [map_add]
       map_smul' := fun b z ↦ by
@@ -235,15 +235,15 @@ private theorem affine_tensor_sections {X Y : Scheme.{u}} (p : Y ⟶ X)
   refine ⟨LinearEquiv.ofBijective d hd, ?_⟩
   intro m
   change c F inferInstance (swap.symm
-    (e.symm ((1 : Γ(Y, W.1)) ⊗ₜ[Γ(X, U.1),ρ.hom] m))) = _
-  have he : e ((1 : Γ(Y, W.1)) ⊗ₜ[Γ(X, U.1)] m) =
-      (1 : Γ(Y, W.1)) ⊗ₜ[Γ(X, U.1),ρ.hom] m :=
+    (e.symm ((1 : Γ(Y, W.val)) ⊗ₜ[Γ(X, U.val),ρ.hom] m))) = _
+  have he : e ((1 : Γ(Y, W.val)) ⊗ₜ[Γ(X, U.val)] m) =
+      (1 : Γ(Y, W.val)) ⊗ₜ[Γ(X, U.val),ρ.hom] m :=
     ModuleCat.tensorEquivExtendScalars_tmul _ _ _ _ _
   rw [← he, e.symm_apply_apply]
-  change c F inferInstance (m ⊗ₜ[Γ(X, U.1)] (1 : Γ(Y, W.1))) = _
+  change c F inferInstance (m ⊗ₜ[Γ(X, U.val)] (1 : Γ(Y, W.val))) = _
   rw [hp, one_smul]
   congr 1
-  exact (Classical.choose_spec (Modules.exists_tensorPullbackAdjunction p)) F (op U.1) m
+  exact (Classical.choose_spec (Modules.exists_tensorPullbackAdjunction p)) F (op U.val) m
 
 /-- Identify the global map on affine charts, using the universal properties to check
 equality on differential generators. -/
@@ -258,88 +258,88 @@ private theorem affine_baseChange_comparison {X S T : Scheme.{u}}
         (pullback.snd f g).relativeDifferentialsDerivation.d
           (X := op ((pullback.fst f g) ⁻¹ᵁ U)) ((pullback.fst f g).app U a)) :
     ∀ (U : X.affineOpens) (V : S.affineOpens) (V' : T.affineOpens)
-          (hU : U.1 ≤ f ⁻¹ᵁ V.1) (hV' : V'.1 ≤ g ⁻¹ᵁ V.1),
-        IsAffineOpen (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) ∧
-        IsPushout (f.appLE V.1 U.1 hU) (g.appLE V.1 V'.1 hV')
-          ((pullback.fst f g).appLE U.1
-            (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) inf_le_left)
-          ((pullback.snd f g).appLE V'.1
-            (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) inf_le_right) ∧
+          (hU : U.val ≤ f ⁻¹ᵁ V.val) (hV' : V'.val ≤ g ⁻¹ᵁ V.val),
+        IsAffineOpen (relativeDifferentialsBaseChangeOpen f g U.val V'.val) ∧
+        IsPushout (f.appLE V.val U.val hU) (g.appLE V.val V'.val hV')
+          ((pullback.fst f g).appLE U.val
+            (relativeDifferentialsBaseChangeOpen f g U.val V'.val) inf_le_left)
+          ((pullback.snd f g).appLE V'.val
+            (relativeDifferentialsBaseChangeOpen f g U.val V'.val) inf_le_right) ∧
         ∃ α : (ModuleCat.extendScalars
-            ((pullback.fst f g).appLE U.1
-              (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) inf_le_left).hom).obj
-                (CommRingCat.KaehlerDifferential (f.appLE V.1 U.1 hU)) ≃ₗ[
-                  Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.1 V'.1)]
+            ((pullback.fst f g).appLE U.val
+              (relativeDifferentialsBaseChangeOpen f g U.val V'.val) inf_le_left).hom).obj
+                (CommRingCat.KaehlerDifferential (f.appLE V.val U.val hU)) ≃ₗ[
+                  Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.val V'.val)]
                     Γ((Modules.tensorPullback (pullback.fst f g)).obj f.relativeDifferentials,
-                      relativeDifferentialsBaseChangeOpen f g U.1 V'.1),
+                      relativeDifferentialsBaseChangeOpen f g U.val V'.val),
         ∃ δ : CommRingCat.KaehlerDifferential
-            ((pullback.snd f g).appLE V'.1
-              (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) inf_le_right) ≃ₗ[
-                Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.1 V'.1)]
+            ((pullback.snd f g).appLE V'.val
+              (relativeDifferentialsBaseChangeOpen f g U.val V'.val) inf_le_right) ≃ₗ[
+                Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.val V'.val)]
                   Γ((pullback.snd f g).relativeDifferentials,
-                    relativeDifferentialsBaseChangeOpen f g U.1 V'.1),
+                    relativeDifferentialsBaseChangeOpen f g U.val V'.val),
         ∃ β : (ModuleCat.extendScalars
-            ((pullback.fst f g).appLE U.1
-              (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) inf_le_left).hom).obj
-                (CommRingCat.KaehlerDifferential (f.appLE V.1 U.1 hU)) ≃ₗ[
-                  Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.1 V'.1)]
+            ((pullback.fst f g).appLE U.val
+              (relativeDifferentialsBaseChangeOpen f g U.val V'.val) inf_le_left).hom).obj
+                (CommRingCat.KaehlerDifferential (f.appLE V.val U.val hU)) ≃ₗ[
+                  Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.val V'.val)]
                     CommRingCat.KaehlerDifferential
-                      ((pullback.snd f g).appLE V'.1
-                        (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) inf_le_right),
-          (∀ a : Γ(X, U.1),
-            α ((1 : Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.1 V'.1))
-                ⊗ₜ[Γ(X, U.1),
-                ((pullback.fst f g).appLE U.1
-                  (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) inf_le_left).hom]
+                      ((pullback.snd f g).appLE V'.val
+                        (relativeDifferentialsBaseChangeOpen f g U.val V'.val) inf_le_right),
+          (∀ a : Γ(X, U.val),
+            α ((1 : Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.val V'.val))
+                ⊗ₜ[Γ(X, U.val),
+                ((pullback.fst f g).appLE U.val
+                  (relativeDifferentialsBaseChangeOpen f g U.val V'.val) inf_le_left).hom]
                     (CommRingCat.KaehlerDifferential.d a)) =
               ((Modules.tensorPullback (pullback.fst f g)).obj
                 f.relativeDifferentials).presheaf.map (homOfLE inf_le_left).op
-                  (Modules.tensorPullbackSection (pullback.fst f g) f.relativeDifferentials U.1
-                    (f.relativeDifferentialsDerivation.d (X := op U.1) a))) ∧
-          (∀ z : Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.1 V'.1),
+                  (Modules.tensorPullbackSection (pullback.fst f g) f.relativeDifferentials U.val
+                    (f.relativeDifferentialsDerivation.d (X := op U.val) a))) ∧
+          (∀ z : Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.val V'.val),
             δ (CommRingCat.KaehlerDifferential.d z) =
               (pullback.snd f g).relativeDifferentialsDerivation.d
-                (X := op (relativeDifferentialsBaseChangeOpen f g U.1 V'.1)) z) ∧
-          (∀ (b : Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.1 V'.1))
-              (a : Γ(X, U.1)),
-            β (b ⊗ₜ[Γ(X, U.1),
-                ((pullback.fst f g).appLE U.1
-                  (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) inf_le_left).hom]
+                (X := op (relativeDifferentialsBaseChangeOpen f g U.val V'.val)) z) ∧
+          (∀ (b : Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.val V'.val))
+              (a : Γ(X, U.val)),
+            β (b ⊗ₜ[Γ(X, U.val),
+                ((pullback.fst f g).appLE U.val
+                  (relativeDifferentialsBaseChangeOpen f g U.val V'.val) inf_le_left).hom]
                     (CommRingCat.KaehlerDifferential.d a)) =
               b • CommRingCat.KaehlerDifferential.d
-                ((pullback.fst f g).appLE U.1
-                  (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) inf_le_left a)) ∧
-          (∀ x, c.app (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) (α x) = δ (β x)) := by
+                ((pullback.fst f g).appLE U.val
+                  (relativeDifferentialsBaseChangeOpen f g U.val V'.val) inf_le_left a)) ∧
+          (∀ x, c.app (relativeDifferentialsBaseChangeOpen f g U.val V'.val) (α x) = δ (β x)) := by
   intro U V V' hU hV'
   obtain ⟨hW, hpo⟩ := affine_baseChange_geometry f g U V V' hU hV'
   refine ⟨hW, hpo, ?_⟩
-  let W := relativeDifferentialsBaseChangeOpen f g U.1 V'.1
+  let W := relativeDifferentialsBaseChangeOpen f g U.val V'.val
   let p := pullback.fst f g
   let q := pullback.snd f g
-  let ρ := p.appLE U.1 W inf_le_left
+  let ρ := p.appLE U.val W inf_le_left
   obtain ⟨e, he⟩ := relativeDifferentials_affine_sections f U V hU
   obtain ⟨α₀, hα₀⟩ := affine_tensor_sections p U ⟨W, hW⟩ inf_le_left
     f.relativeDifferentials
   let α := ((ModuleCat.extendScalars ρ.hom).mapIso e.toModuleIso).toLinearEquiv ≪≫ₗ α₀
-  have hα (a : Γ(X, U.1)) :
-      α ((1 : Γ(pullback f g, W)) ⊗ₜ[Γ(X, U.1),ρ.hom]
+  have hα (a : Γ(X, U.val)) :
+      α ((1 : Γ(pullback f g, W)) ⊗ₜ[Γ(X, U.val),ρ.hom]
         (CommRingCat.KaehlerDifferential.d a)) =
       ((Modules.tensorPullback p).obj f.relativeDifferentials).presheaf.map
-        (homOfLE inf_le_left).op (Modules.tensorPullbackSection p f.relativeDifferentials U.1
+        (homOfLE inf_le_left).op (Modules.tensorPullbackSection p f.relativeDifferentials U.val
           (f.relativeDifferentialsDerivation.d a)) := by
-    change α₀ ((1 : Γ(pullback f g, W)) ⊗ₜ[Γ(X, U.1),ρ.hom]
+    change α₀ ((1 : Γ(pullback f g, W)) ⊗ₜ[Γ(X, U.val),ρ.hom]
       (e (CommRingCat.KaehlerDifferential.d a))) = _
     rw [he, hα₀]
   obtain ⟨δ, hδ⟩ := relativeDifferentials_affine_sections q ⟨W, hW⟩ V' inf_le_right
-  obtain ⟨β, hβ⟩ := ring_baseChange (f.appLE V.1 U.1 hU) (g.appLE V.1 V'.1 hV')
-    ρ (q.appLE V'.1 W inf_le_right) hpo
+  obtain ⟨β, hβ⟩ := ring_baseChange (f.appLE V.val U.val hU) (g.appLE V.val V'.val hV')
+    ρ (q.appLE V'.val W inf_le_right) hpo
   refine ⟨α, δ, β, hα, hδ, hβ, ?_⟩
   let L : (ModuleCat.extendScalars ρ.hom).obj
-      (CommRingCat.KaehlerDifferential (f.appLE V.1 U.1 hU)) ⟶
+      (CommRingCat.KaehlerDifferential (f.appLE V.val U.val hU)) ⟶
       ModuleCat.of Γ(pullback f g, W) Γ(q.relativeDifferentials, W) :=
     ModuleCat.ofHom ((c.appₗ W).comp α.toLinearMap)
   let R : (ModuleCat.extendScalars ρ.hom).obj
-      (CommRingCat.KaehlerDifferential (f.appLE V.1 U.1 hU)) ⟶
+      (CommRingCat.KaehlerDifferential (f.appLE V.val U.val hU)) ⟶
       ModuleCat.of Γ(pullback f g, W) Γ(q.relativeDifferentials, W) :=
     β.toModuleIso.hom ≫ δ.toModuleIso.hom
   have hLR : L = R := by
@@ -348,20 +348,20 @@ private theorem affine_baseChange_comparison {X S T : Scheme.{u}}
     intro a
     rw [ModuleCat.extendRestrictScalarsAdj_homEquiv_apply,
       ModuleCat.extendRestrictScalarsAdj_homEquiv_apply]
-    change c.app W (α ((1 : Γ(pullback f g, W)) ⊗ₜ[Γ(X, U.1),ρ.hom]
+    change c.app W (α ((1 : Γ(pullback f g, W)) ⊗ₜ[Γ(X, U.val),ρ.hom]
         (CommRingCat.KaehlerDifferential.d a))) =
-      δ (β ((1 : Γ(pullback f g, W)) ⊗ₜ[Γ(X, U.1),ρ.hom]
+      δ (β ((1 : Γ(pullback f g, W)) ⊗ₜ[Γ(X, U.val),ρ.hom]
         (CommRingCat.KaehlerDifferential.d a)))
     rw [hα, hβ, one_smul, hδ]
     have hn := congrArg (fun k ↦ k
-      (Modules.tensorPullbackSection p f.relativeDifferentials U.1
+      (Modules.tensorPullbackSection p f.relativeDifferentials U.val
         (f.relativeDifferentialsDerivation.d a)))
-      (c.val.naturality (homOfLE (show W ≤ p ⁻¹ᵁ U.1 from inf_le_left)).op)
+      (c.val.naturality (homOfLE (show W ≤ p ⁻¹ᵁ U.val from inf_le_left)).op)
     change c.app W
       (((Modules.tensorPullback p).obj f.relativeDifferentials).presheaf.map _ _) =
-      q.relativeDifferentials.presheaf.map _ (c.app (p ⁻¹ᵁ U.1) _) at hn
+      q.relativeDifferentials.presheaf.map _ (c.app (p ⁻¹ᵁ U.val) _) at hn
     rw [hn, hc]
-    exact (q.relativeDifferentialsDerivation.d_map _ (p.app U.1 a)).symm
+    exact (q.relativeDifferentialsDerivation.d_map _ (p.app U.val a)).symm
   intro x
   change L x = R x
   exact congrArg (fun k ↦ k x) hLR
@@ -392,58 +392,58 @@ theorem relativeDifferentialSheaf_baseChange {X S T : Scheme.{u}}
           c' = c) ∧
       IsIso c ∧
       (∀ (U : X.affineOpens) (V : S.affineOpens) (V' : T.affineOpens)
-          (hU : U.1 ≤ f ⁻¹ᵁ V.1) (hV' : V'.1 ≤ g ⁻¹ᵁ V.1),
-        IsAffineOpen (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) ∧
-        IsPushout (f.appLE V.1 U.1 hU) (g.appLE V.1 V'.1 hV')
-          ((pullback.fst f g).appLE U.1
-            (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) inf_le_left)
-          ((pullback.snd f g).appLE V'.1
-            (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) inf_le_right) ∧
+          (hU : U.val ≤ f ⁻¹ᵁ V.val) (hV' : V'.val ≤ g ⁻¹ᵁ V.val),
+        IsAffineOpen (relativeDifferentialsBaseChangeOpen f g U.val V'.val) ∧
+        IsPushout (f.appLE V.val U.val hU) (g.appLE V.val V'.val hV')
+          ((pullback.fst f g).appLE U.val
+            (relativeDifferentialsBaseChangeOpen f g U.val V'.val) inf_le_left)
+          ((pullback.snd f g).appLE V'.val
+            (relativeDifferentialsBaseChangeOpen f g U.val V'.val) inf_le_right) ∧
         ∃ α : (ModuleCat.extendScalars
-            ((pullback.fst f g).appLE U.1
-              (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) inf_le_left).hom).obj
-                (CommRingCat.KaehlerDifferential (f.appLE V.1 U.1 hU)) ≃ₗ[
-                  Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.1 V'.1)]
+            ((pullback.fst f g).appLE U.val
+              (relativeDifferentialsBaseChangeOpen f g U.val V'.val) inf_le_left).hom).obj
+                (CommRingCat.KaehlerDifferential (f.appLE V.val U.val hU)) ≃ₗ[
+                  Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.val V'.val)]
                     Γ((Modules.tensorPullback (pullback.fst f g)).obj f.relativeDifferentials,
-                      relativeDifferentialsBaseChangeOpen f g U.1 V'.1),
+                      relativeDifferentialsBaseChangeOpen f g U.val V'.val),
         ∃ δ : CommRingCat.KaehlerDifferential
-            ((pullback.snd f g).appLE V'.1
-              (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) inf_le_right) ≃ₗ[
-                Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.1 V'.1)]
+            ((pullback.snd f g).appLE V'.val
+              (relativeDifferentialsBaseChangeOpen f g U.val V'.val) inf_le_right) ≃ₗ[
+                Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.val V'.val)]
                   Γ((pullback.snd f g).relativeDifferentials,
-                    relativeDifferentialsBaseChangeOpen f g U.1 V'.1),
+                    relativeDifferentialsBaseChangeOpen f g U.val V'.val),
         ∃ β : (ModuleCat.extendScalars
-            ((pullback.fst f g).appLE U.1
-              (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) inf_le_left).hom).obj
-                (CommRingCat.KaehlerDifferential (f.appLE V.1 U.1 hU)) ≃ₗ[
-                  Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.1 V'.1)]
+            ((pullback.fst f g).appLE U.val
+              (relativeDifferentialsBaseChangeOpen f g U.val V'.val) inf_le_left).hom).obj
+                (CommRingCat.KaehlerDifferential (f.appLE V.val U.val hU)) ≃ₗ[
+                  Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.val V'.val)]
                     CommRingCat.KaehlerDifferential
-                      ((pullback.snd f g).appLE V'.1
-                        (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) inf_le_right),
-          (∀ a : Γ(X, U.1),
-            α ((1 : Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.1 V'.1))
-                ⊗ₜ[Γ(X, U.1),
-                ((pullback.fst f g).appLE U.1
-                  (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) inf_le_left).hom]
+                      ((pullback.snd f g).appLE V'.val
+                        (relativeDifferentialsBaseChangeOpen f g U.val V'.val) inf_le_right),
+          (∀ a : Γ(X, U.val),
+            α ((1 : Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.val V'.val))
+                ⊗ₜ[Γ(X, U.val),
+                ((pullback.fst f g).appLE U.val
+                  (relativeDifferentialsBaseChangeOpen f g U.val V'.val) inf_le_left).hom]
                     (CommRingCat.KaehlerDifferential.d a)) =
               ((Modules.tensorPullback (pullback.fst f g)).obj
                 f.relativeDifferentials).presheaf.map (homOfLE inf_le_left).op
-                  (Modules.tensorPullbackSection (pullback.fst f g) f.relativeDifferentials U.1
-                    (f.relativeDifferentialsDerivation.d (X := op U.1) a))) ∧
-          (∀ z : Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.1 V'.1),
+                  (Modules.tensorPullbackSection (pullback.fst f g) f.relativeDifferentials U.val
+                    (f.relativeDifferentialsDerivation.d (X := op U.val) a))) ∧
+          (∀ z : Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.val V'.val),
             δ (CommRingCat.KaehlerDifferential.d z) =
               (pullback.snd f g).relativeDifferentialsDerivation.d
-                (X := op (relativeDifferentialsBaseChangeOpen f g U.1 V'.1)) z) ∧
-          (∀ (b : Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.1 V'.1))
-              (a : Γ(X, U.1)),
-            β (b ⊗ₜ[Γ(X, U.1),
-                ((pullback.fst f g).appLE U.1
-                  (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) inf_le_left).hom]
+                (X := op (relativeDifferentialsBaseChangeOpen f g U.val V'.val)) z) ∧
+          (∀ (b : Γ(pullback f g, relativeDifferentialsBaseChangeOpen f g U.val V'.val))
+              (a : Γ(X, U.val)),
+            β (b ⊗ₜ[Γ(X, U.val),
+                ((pullback.fst f g).appLE U.val
+                  (relativeDifferentialsBaseChangeOpen f g U.val V'.val) inf_le_left).hom]
                     (CommRingCat.KaehlerDifferential.d a)) =
               b • CommRingCat.KaehlerDifferential.d
-                ((pullback.fst f g).appLE U.1
-                  (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) inf_le_left a)) ∧
-          (∀ x, c.app (relativeDifferentialsBaseChangeOpen f g U.1 V'.1) (α x) = δ (β x))) ∧
+                ((pullback.fst f g).appLE U.val
+                  (relativeDifferentialsBaseChangeOpen f g U.val V'.val) inf_le_left a)) ∧
+          (∀ x, c.app (relativeDifferentialsBaseChangeOpen f g U.val V'.val) (α x) = δ (β x))) ∧
       (LocallyOfFiniteType f →
         f.relativeDifferentials.IsFiniteType ∧
           (pullback.snd f g).relativeDifferentials.IsFiniteType) := by
@@ -461,8 +461,8 @@ theorem relativeDifferentialSheaf_baseChange {X S T : Scheme.{u}}
         (inferInstance : ((Modules.pullback p).obj f.relativeDifferentials).IsQuasicoherent)
     have charts (z : (pullback f g : Scheme.{u})) :
         ∃ (U : X.affineOpens) (V : S.affineOpens) (V' : T.affineOpens)
-          (hU : U.1 ≤ f ⁻¹ᵁ V.1) (hV' : V'.1 ≤ g ⁻¹ᵁ V.1),
-          z ∈ relativeDifferentialsBaseChangeOpen f g U.1 V'.1 := by
+          (hU : U.val ≤ f ⁻¹ᵁ V.val) (hV' : V'.val ≤ g ⁻¹ᵁ V.val),
+          z ∈ relativeDifferentialsBaseChangeOpen f g U.val V'.val := by
       obtain ⟨V, hV, U, hU, hzU, hUV⟩ := f.exists_isAffineOpen_le_preimage (p z)
       have hzV : q z ∈ g ⁻¹ᵁ V := by
         have hw := congrArg (fun k : pullback f g ⟶ S ↦ k z)
@@ -475,7 +475,7 @@ theorem relativeDifferentialSheaf_baseChange {X S T : Scheme.{u}}
         T.isBasis_affineOpens.exists_subset_of_mem_open hzV (g ⁻¹ᵁ V).isOpen
       exact ⟨⟨U, hU⟩, ⟨V, hV⟩, ⟨V', hV'⟩, hUV, hV'V, hzU, hzV'⟩
     choose U V V' hU hV' hz using charts
-    let W := fun z ↦ relativeDifferentialsBaseChangeOpen f g (U z).1 (V' z).1
+    let W := fun z ↦ relativeDifferentialsBaseChangeOpen f g (U z).val (V' z).val
     apply Modules.Hom.isIso_of_bijective_on_affine_open_cover c W
       (eq_top_iff.2 fun z _ ↦ TopologicalSpace.Opens.mem_iSup.2 ⟨z, hz z⟩)
     · intro z

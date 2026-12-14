@@ -82,7 +82,7 @@ inverting `ℓ`: `E_X ⊗_{𝒪_{E,X}} Hᵠ(K) = 0` for all `q`. -/
 def rationallyAcyclic :
     ObjectProperty (DerivedCategory
       (CategoryTheory.Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) :=
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) :=
   fun K ↦ ∀ q : ℤ, IsZero ((Mod.extendScalars (padicIntegersToPadicSubfield X ℓ E)).obj
     ((DerivedCategory.homologyFunctor _ q).obj K))
 

@@ -51,7 +51,7 @@ theorem cohomology_vanishing_of_whole_closed_subtype
     (F : CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) :
     IsZero (CategoryTheory.Sheaf.H' F q (⊤ : Opens X)) := by
   let i : TopCat.of ↥(Set.univ : Set X) ⟶ TopCat.of X :=
-    TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+    TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
   let j : TopCat.of X ⟶ TopCat.of ↥(Set.univ : Set X) :=
     TopCat.ofHom ⟨fun x ↦ ⟨x, Set.mem_univ x⟩, continuous_id.subtype_mk _⟩
   let G : CategoryTheory.Sheaf (Opens.grothendieckTopology (Set.univ : Set X))

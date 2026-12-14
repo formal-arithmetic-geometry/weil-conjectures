@@ -44,7 +44,7 @@ theorem diagonalClosure_ordinaryLine_factor
       spRationalTwistMap_id, id_tensorHom_id, Category.id_comp] using h.symm
   let g : M ⟶ (Mod.comap c).obj Q := Mod.homMk (closureLineMap l E X) (by
     change Mod.act M.X ≫ closureLineMap l E X =
-      condensedRingObj (Profinite.continuousMapRingObj E.1) X ◁
+      condensedRingObj (Profinite.continuousMapRingObj E.val) X ◁
           closureLineMap l E X ≫ c ▷ Q.X ≫ Mod.act Q.X
     simpa only [tensorHom_def', Category.assoc] using hact)
   exact ⟨Mod.extendHom c g, Mod.extendUnitHom_extendHom c g⟩

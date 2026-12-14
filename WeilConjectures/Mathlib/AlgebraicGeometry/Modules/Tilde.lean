@@ -298,21 +298,21 @@ lemma flat_sections_of_isInvertible (M : X.Modules) [M.IsInvertible] {U : X.Open
     obtain ⟨Y, hxY, ⟨e⟩⟩ := exists_mem_over_iso_unit M x
     obtain ⟨g, hgY, hxg⟩ := hU.exists_basicOpen_le ⟨x, hxY⟩ hx
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨g, Y, hgY, ⟨e⟩⟩, hxg⟩
-  let _ (r : s) : Module Γ(X, U) Γ(M, X.basicOpen r.1) :=
-    Module.compHom _ (algebraMap Γ(X, U) Γ(X, X.basicOpen r.1))
-  have _ (r : s) := isLocalizedModule_basicOpen M hU r.1
+  let _ (r : s) : Module Γ(X, U) Γ(M, X.basicOpen r.val) :=
+    Module.compHom _ (algebraMap Γ(X, U) Γ(X, X.basicOpen r.val))
+  have _ (r : s) := isLocalizedModule_basicOpen M hU r.val
   refine Module.flat_of_isLocalized_span Γ(X, U) Γ(M, U) s hs
-    (fun r ↦ Γ(M, X.basicOpen r.1)) (fun r ↦
-      { toFun := M.presheaf.map (homOfLE (X.basicOpen_le r.1)).op
+    (fun r ↦ Γ(M, X.basicOpen r.val)) (fun r ↦
+      { toFun := M.presheaf.map (homOfLE (X.basicOpen_le r.val)).op
         map_add' := map_add _
         map_smul' := map_smul M _ }) fun r ↦ ?_
-  obtain ⟨Y, hY, ⟨e⟩⟩ := r.2
+  obtain ⟨Y, hY, ⟨e⟩⟩ := r.property
   have := Module.Flat.of_linearEquiv (sectionsLinearEquivOfOverIsoUnit e hY)
-  have := hU.isLocalization_basicOpen r.1
-  have := IsLocalization.flat Γ(X, X.basicOpen r.1) (.powers r.1)
-  have : IsScalarTower Γ(X, U) Γ(X, X.basicOpen r.1) Γ(M, X.basicOpen r.1) :=
+  have := hU.isLocalization_basicOpen r.val
+  have := IsLocalization.flat Γ(X, X.basicOpen r.val) (.powers r.val)
+  have : IsScalarTower Γ(X, U) Γ(X, X.basicOpen r.val) Γ(M, X.basicOpen r.val) :=
     ⟨fun a b m ↦ mul_smul _ _ _⟩
-  exact Module.Flat.trans Γ(X, U) Γ(X, X.basicOpen r.1) Γ(M, X.basicOpen r.1)
+  exact Module.Flat.trans Γ(X, U) Γ(X, X.basicOpen r.val) Γ(M, X.basicOpen r.val)
 
 end AlgebraicGeometry.Scheme.Modules
 

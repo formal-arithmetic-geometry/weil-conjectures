@@ -37,7 +37,7 @@ theorem alternatingCechKernelNullHomotopic (X : Scheme.{u}) {I : Type v} [Linear
     (S : SiteCechComplex U (fun i ↦ homOfLE (le_top : U i ≤ ⊤)))
     (f : S.complex F ⟶ S.complex F)
     (hf : ∀ (p : ℕ) (s : S.cochains F p)
-      (t : {t : Fin (p + 1) → I // StrictMono t}), (f.f p s) t.1 = 0) :
+      (t : {t : Fin (p + 1) → I // StrictMono t}), (f.f p s) t.val = 0) :
     Nonempty (Homotopy f 0) := by
   classical
   let h := Homotopy.nullHomotopy' (cechFirstSortingFamily X U F S)

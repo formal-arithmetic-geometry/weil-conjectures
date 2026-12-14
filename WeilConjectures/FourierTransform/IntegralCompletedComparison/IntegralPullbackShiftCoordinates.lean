@@ -166,11 +166,11 @@ def ShiftCoordinates
             ((integralOperationsPullbackComplexFunctor.{u, u} l E g).obj P)
             r j (j + r) rfl).inv) ∧
     (∀ (i j : ℤ) (h : i + 1 = j),
-      (CochainComplex.mappingCocone.inr (roosEnd l E g (P⟦r⟧))).1.v i j h ≫
+      (CochainComplex.mappingCocone.inr (roosEnd l E g (P⟦r⟧))).val.v i j h ≫
           ((Functor.commShiftIso (integralOperationsPullbackComplexFunctor.{u, u} l E g)
             (self := c) r).hom.app P).f j =
         r.negOnePow • ((productShift l E g P r).hom.f i ≫
-          (CochainComplex.mappingCocone.inr (roosEnd l E g P)).1.v
+          (CochainComplex.mappingCocone.inr (roosEnd l E g P)).val.v
             (i + r) (j + r) (by omega) ≫
           (CochainComplex.shiftFunctorObjXIso
             ((integralOperationsPullbackComplexFunctor.{u, u} l E g).obj P)

@@ -120,7 +120,7 @@ theorem torsion_sections_torsionQuotient_eq_bot (ℱ : X.Modules)
     [Nonempty W] : Submodule.torsion Γ(X, W) Γ(torsionQuotient ℱ, W) = ⊥ := by
   have hne : (W : Set X).Nonempty := by
     obtain ⟨x⟩ := ‹Nonempty W›
-    exact ⟨x.1, x.2⟩
+    exact ⟨x.val, x.property⟩
   have hS := shortExact_torsionShortComplex ℱ
   have := hS.mono_f
   have : SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) (torsionShortComplex ℱ).X₁ :=
@@ -133,7 +133,7 @@ theorem torsion_sections_torsionQuotient_eq_bot (ℱ : X.Modules)
     rw [Hom.app_smul]
     exact haq
   obtain ⟨t, ht⟩ := exists_app_f_eq_of_app_g_eq_zero hS.exact W _ h0
-  have hat : IsTorsionSection ℱ (a • m) := ht ▸ t.2
+  have hat : IsTorsionSection ℱ (a • m) := ht ▸ t.property
   rw [isTorsionSection_iff_exists_smul_eq_zero hW hne] at hat
   obtain ⟨b, hb, hbam⟩ := hat
   have hm : IsTorsionSection ℱ m := by

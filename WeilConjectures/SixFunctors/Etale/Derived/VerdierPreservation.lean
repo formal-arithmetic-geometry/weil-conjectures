@@ -216,7 +216,7 @@ theorem verdierDual_rightDerivedLowerShriek_of_isClosedImmersion {X : Scheme.{u}
     rw [← Scheme.Hom.smoothLocus_eq_top_iff, ← Scheme.Hom.preimage_smoothLocus_eq,
       eq_top_iff]
     intro x _
-    exact (inf_le_right.trans inf_le_right : W ≤ aZ.smoothLocus) x.2
+    exact (inf_le_right.trans inf_le_right : W ≤ aZ.smoothLocus) x.property
   have hdW : topologicalKrullDim W ≤ (d : WithBot ℕ∞) :=
     ((W.ι.isOpenEmbedding.isInducing.topologicalKrullDim_le).trans
       ι.isClosedEmbedding.isInducing.topologicalKrullDim_le).trans hd

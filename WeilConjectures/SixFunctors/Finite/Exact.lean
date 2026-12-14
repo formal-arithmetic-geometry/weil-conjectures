@@ -93,8 +93,8 @@ lemma Etale.epi_sheafFiber_lowerStar_map_of_isFinite {Ω : Type u} [Field Ω] [I
     (y : Spec (.of Ω) ⟶ Y) {G G' : Sheaf X.smallEtaleTopology A} (φ : G ⟶ G') [Epi φ] :
     Epi ((pointSmallEtale y).sheafFiber.map ((f)_*[A].map φ)) := by
   rw [← Functor.comp_map, ← NatIso.naturality_2 (Etale.lowerStarSheafFiberIsoPi A f y) φ]
-  have : Epi ((∏ᶜ fun t : GeometricFiber f y ↦ (pointSmallEtale t.1).sheafFiber).map φ) :=
-    epi_piObj_map (fun t : GeometricFiber f y ↦ (pointSmallEtale t.1).sheafFiber) φ
+  have : Epi ((∏ᶜ fun t : GeometricFiber f y ↦ (pointSmallEtale t.val).sheafFiber).map φ) :=
+    epi_piObj_map (fun t : GeometricFiber f y ↦ (pointSmallEtale t.val).sheafFiber) φ
   infer_instance
 
 variable {FC : A → A → Type*} {CC : A → Type (u + 1)}

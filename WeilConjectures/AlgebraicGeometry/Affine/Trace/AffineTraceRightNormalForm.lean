@@ -136,9 +136,9 @@ variable (c : ∀ {X Y : Scheme.{u}} (f : X ⟶ Y), IsUnit (N : Γ(Y, ⊤)) → 
 @[irreducible]
 def singleEPullback {X Y : Scheme.{u}} (f : X ⟶ Y)
     (hY : IsUnit (N : Γ(Y, ⊤))) (d : ℕ) :
-    (upperStar B f).leftDerivedFunctor.obj (singleE B E Y d) ≅ singleE B E X d :=
-  (singleFunctorCompLeftDerivedUpperStarIso B f).app _ ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso (c f hY d)
+    (upperStar B f).leftDerivedFunctor.obj (singleE B E Y d) ≅ singleE B E X d := by
+  refine (singleFunctorCompLeftDerivedUpperStarIso B f).app _ ≪≫ ?_
+  exact (DerivedCategory.singleFunctor _ 0).mapIso (c f hY d)
 
 /-- The specified tensorEPullback construction used by the affine trace normal form. -/
 @[irreducible]
@@ -231,11 +231,15 @@ private def pullbackUnitTensor {X Y : Scheme.{u}} (f : X ⟶ Y)
     (L : DerivedCategory (Sheaf X.smallEtaleTopology B)) :
     (derivedTensorRight B X L).obj ((upperStar B f).leftDerivedFunctor.obj
       ((DerivedCategory.singleFunctor _ 0).obj
-        ((constantSheaf Y.smallEtaleTopology B).obj (𝟙_ B)))) ≅ L :=
-  (derivedTensorRight B X L).mapIso
-    ((singleFunctorCompLeftDerivedUpperStarIso B f).app _ ≪≫
-      (DerivedCategory.singleFunctor _ 0).mapIso
-        ((Scheme.upperStarConstantSheafIso B f).app (𝟙_ B))) ≪≫
+        ((constantSheaf Y.smallEtaleTopology B).obj (𝟙_ B)))) ≅ L := by
+  let e : (DerivedCategory.singleFunctor (Sheaf X.smallEtaleTopology B) 0).obj
+      ((upperStar B f).obj ((constantSheaf Y.smallEtaleTopology B).obj (𝟙_ B))) ≅
+      (DerivedCategory.singleFunctor _ 0).obj
+        ((constantSheaf X.smallEtaleTopology B).obj (𝟙_ B)) :=
+    (DerivedCategory.singleFunctor _ 0).mapIso
+      ((Scheme.upperStarConstantSheafIso B f).app (𝟙_ B))
+  exact (derivedTensorRight B X L).mapIso
+    ((singleFunctorCompLeftDerivedUpperStarIso B f).app _ ≪≫ e) ≪≫
     singleLeftUnitGeneral B X L
 
 private theorem boundedOfIsoSingleShift {C : Type*} [Category C] [Abelian C]

@@ -45,16 +45,16 @@ theorem selfExt_tor_resolution_local
     (_hb : QuasiIso b) (_hJ : J.IsKInjective) :
     let T := ((Scheme.Modules.tensorPullback i).mapHomologicalComplex (.up ℤ)).obj P
     ∀ (V : Z.Opens) (U : Y.affineOpens)
-      (_hU : ∃ (m : ℕ) (f : Fin m → Γ(Y, U.1)),
+      (_hU : ∃ (m : ℕ) (f : Fin m → Γ(Y, U.val)),
         Ideal.span (Set.range f) = i.ker.ideal U ∧
           RingTheory.Sequence.IsKoszulRegular f),
-      let W := V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.1)
+      let W := V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.val)
       let Fc := moduleOpenOverComplexFunctor Z V W
       CochainComplex.IsKInjective (Fc.obj J) ∧
         HasFiniteFreeZeroModel (V.toScheme.ringCatSheaf.over W) (Fc.obj T) := by
   dsimp
   intro V U hU
-  let W := V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.1)
+  let W := V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.val)
   constructor
   · let := _hJ
     let F := Scheme.Modules.restrictFunctor V.ι

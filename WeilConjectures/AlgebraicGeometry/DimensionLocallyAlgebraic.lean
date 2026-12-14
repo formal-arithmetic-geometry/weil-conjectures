@@ -38,7 +38,7 @@ theorem dimension_locally_algebraic {k : Type u} [Field k] (X : Scheme.{u})
   have hred := reduction_isReduced_isClosedImmersion_isSurjective_isUniversalHomeomorphism X
   let i := X.nilradical.subschemeι
   have hi : IsHomeomorph i :=
-    isHomeomorph_iff_isEmbedding_surjective.mpr ⟨i.isEmbedding, hred.2.2.1.1⟩
+    isHomeomorph_iff_isEmbedding_surjective.mpr ⟨i.isEmbedding, hred.2.2.1.surj⟩
   let e := hi.homeomorph i
   have : IrreducibleSpace X.nilradical.subscheme := e.irreducibleSpace_iff.mpr inferInstance
   have : IsReduced X.nilradical.subscheme := hred.1

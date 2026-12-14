@@ -240,7 +240,7 @@ lemma IsEquivalenceAt.isIso_of_bijective {t : Spec (.of (AlgebraicClosure Ω)) �
   let e := LinearEquiv.ofBijective _ hf
   obtain ⟨f', hf'⟩ := hM.full e.symm.toLinearMap fun g v ↦ by
     apply e.injective
-    simp only [LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+    simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
     change _ = ((WeilCoefficients.toModuleCat l).map ((lisseStalk l t).map f)).hom _
     rw [M.rep_naturality]
     exact congrArg _ (e.apply_symm_apply v).symm

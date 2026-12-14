@@ -109,7 +109,7 @@ theorem exists_marked_curve_diagram_refinement
       s ∈ O i := by
     have hs' : (t i ≫ g ≫ U.ι) s = η := by
       simpa only [Scheme.Hom.comp_apply, Scheme.Opens.ι_apply] using
-        congrArg (fun x : U.toScheme ↦ x.1) hs
+        congrArg (fun x : U.toScheme ↦ x.val) hs
     obtain ⟨hc, hd, hm⟩ := hgood i s hs'
     exact ⟨⟨hc, hd⟩, hm⟩
   obtain ⟨U₀, hη₀, _, hU₀⟩ := exists_affine_neighbourhood_below_finite_maps

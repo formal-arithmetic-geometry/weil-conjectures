@@ -92,7 +92,8 @@ theorem isIso_affineLineUnit_app_singleFunctor_of_isAdicLisseSheaf {k : Type u} 
         ((adicSheafEquivCondensedMod l _).functor.obj ((j)^*ᵃ[l].obj L)) :=
     (leftDerivedUpperStarIsoMapDerivedCategory _ j).app _ ≪≫
       ((j)^*⟦Profinite.padicAlgClRingObj l⟧.mapDerivedCategorySingleFunctor 0).app _ ≪≫
-      (DerivedCategory.singleFunctor _ 0).mapIso ((adicUpperStarCompCondensedModIso l j).app L).symm
+      (DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso
+        ((adicUpperStarCompCondensedModIso l j).app L).symm
   exact (NatTrans.isIso_app_iff_of_iso _ e).2 this
 
 end CondensedRing

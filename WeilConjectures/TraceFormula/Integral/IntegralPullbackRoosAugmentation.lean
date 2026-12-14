@@ -51,7 +51,7 @@ private theorem cone_ext
     _ = _ ≫ ((CochainComplex.mappingCocone.fst δ).f i ≫
         (CochainComplex.mappingCocone.inl δ).v i i (add_zero _) +
         (CochainComplex.mappingCocone.snd δ).v i (i - 1) (by omega) ≫
-        (CochainComplex.mappingCocone.inr δ).1.v (i - 1) i (by omega)) := by
+        (CochainComplex.mappingCocone.inr δ).val.v (i - 1) i (by omega)) := by
       rw [CochainComplex.mappingCocone.id_X]
     _ = _ := by
       rw [Preadditive.comp_add, ← Category.assoc, ← Category.assoc, hs i, hfi]

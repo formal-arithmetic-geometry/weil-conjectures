@@ -90,11 +90,11 @@ theorem finiteEtaleUnit_stalk_inclusion
     (H : Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} R))
     {Ω : Type u} [Field Ω] [IsAlgClosed Ω] (s : Spec (.of Ω) ⟶ X)
     (t : f.GeometricFiber s) :
-    (Scheme.pointSmallEtale t.1).sheafFiber.map
+    (Scheme.pointSmallEtale t.val).sheafFiber.map
         ((lowerStarUpperStarAdjunctionOfIsFinite (ModuleCat.{u + 1} R) f).unit.app H) ≫
-      ((upperStarCompSheafFiberIso (ModuleCat.{u + 1} R) f t.1).app
+      ((upperStarCompSheafFiberIso (ModuleCat.{u + 1} R) f t.val).app
         ((f)_*[ModuleCat.{u + 1} R].obj H)).hom ≫
-      eqToHom (by rw [t.2]) =
+      eqToHom (by rw [t.property]) =
     sheafFiberToLowerStar (ModuleCat.{u + 1} R) f t H := by
   obtain ⟨t, rfl⟩ := t
   simp only [eqToHom_refl, Category.comp_id]

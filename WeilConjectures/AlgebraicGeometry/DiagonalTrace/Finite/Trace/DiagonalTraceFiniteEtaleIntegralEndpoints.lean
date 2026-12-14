@@ -200,9 +200,8 @@ universe u
 open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits Opposite
 namespace AlgebraicGeometry.ProEtale.DiagonalTrace
 
-set_option linter.auxLemma false in
-attribute [local instance 100000] Etale.DerivedCategoryModule._proof_1
-  Etale.DerivedCategoryModule._proof_2
+attribute [local instance 100000] Etale.DerivedCategoryModule.hasSheafify
+  Etale.DerivedCategoryModule.isGrothendieckAbelian
 attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall
 attribute [local irreducible] DerivedCategory Functor.mapDerivedCategory
   CategoryTheory.Abelian.Ext HasDerivedCategory.standard
@@ -257,8 +256,7 @@ private def evalIso (l : ℕ) [Fact l.Prime] (T : Scheme.{u})
   restrictionUnderlying l T r n
 
 open WeilConjectures
-attribute [local implicit_reducible] spCoefficientCommRings
-  SpTowerShriek.tau Functor.ofOpSequence Functor.ofSequence
+attribute [local implicit_reducible] spCoefficientCommRings SpTowerShriek.tau Functor.ofOpSequence
   SemilinearSections.evaluation
 attribute [local irreducible] SemilinearSections.scalarExtensionSection
   cartierProRootMap

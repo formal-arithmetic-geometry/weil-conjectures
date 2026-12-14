@@ -94,8 +94,8 @@ theorem exists_isAffineOpen_mem_and_genericPoints_subset
   -- for each generic point whose component misses `x`, an affine open around it
   -- avoiding `closure W` and all other components
   have hfar : ∀ η : {η : X // η ∈ genericPoints X ∧ x ∉ closure {η}},
-      ∃ V : X.Opens, IsAffineOpen V ∧ η.1 ∈ V ∧ (V : Set X) ⊆
-        (closure (W : Set X) ∪ ⋃ Z ∈ irreducibleComponents X \ {closure {η.1}}, Z)ᶜ := by
+      ∃ V : X.Opens, IsAffineOpen V ∧ η.val ∈ V ∧ (V : Set X) ⊆
+        (closure (W : Set X) ∪ ⋃ Z ∈ irreducibleComponents X \ {closure {η.val}}, Z)ᶜ := by
     rintro ⟨η, hη, hxη⟩
     have hOclosed : IsClosed
         (closure (W : Set X) ∪ ⋃ Z ∈ irreducibleComponents X \ {closure {η}}, Z) :=
@@ -116,9 +116,9 @@ theorem exists_isAffineOpen_mem_and_genericPoints_subset
     exact ⟨V, hVaff, hηV, hVsub⟩
   choose V hVaff hVmem hVsub using hfar
   -- each far affine open is contained in the component of its generic point
-  have hVcomp : ∀ η, (V η : Set X) ⊆ closure {η.1} := by
+  have hVcomp : ∀ η, (V η : Set X) ⊆ closure {η.val} := by
     intro η v hv
-    by_cases h : irreducibleComponent v = closure {η.1}
+    by_cases h : irreducibleComponent v = closure {η.val}
     · rw [← h]; exact mem_irreducibleComponent
     · exact absurd (Or.inr (Set.mem_iUnion₂.mpr ⟨irreducibleComponent v,
         ⟨irreducibleComponent_mem_irreducibleComponents v, h⟩, mem_irreducibleComponent⟩))
@@ -136,10 +136,10 @@ theorem exists_isAffineOpen_mem_and_genericPoints_subset
     intro η η' hne
     rw [Set.disjoint_left]
     intro v hvV hvV'
-    have hcompne : closure ({η.1} : Set X) ≠ closure {η'.1} := fun h =>
+    have hcompne : closure ({η.val} : Set X) ≠ closure {η'.val} := fun h =>
       hne (Subtype.ext (inseparable_iff_closure_eq.mpr h).eq)
     exact hVsub η' hvV' (Or.inr (Set.mem_iUnion₂.mpr
-      ⟨closure {η.1}, ⟨η.2.1, hcompne⟩, hVcomp η hvV⟩))
+      ⟨closure {η.val}, ⟨η.property.1, hcompne⟩, hVcomp η hvV⟩))
   have hFaff : ∀ i : Option {η : X // η ∈ genericPoints X ∧ x ∉ closure {η}},
       IsAffineOpen (i.elim W V) := by
     rintro (_ | η)
@@ -173,9 +173,9 @@ theorem exists_isAffineOpen_iSup_eq_top_and_genericPoints_subset_iInter
   choose U hUaff hUmem hUgen using exists_isAffineOpen_mem_and_genericPoints_subset hX
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x => (U x : Set X))
     (fun x => (U x).isOpen) fun y _ => Set.mem_iUnion.mpr ⟨y, hUmem y⟩
-  have hgen : genericPoints X ⊆ ⋂ i, (U (t.equivFin.symm i).1 : Set X) := fun η hη =>
+  have hgen : genericPoints X ⊆ ⋂ i, (U (t.equivFin.symm i).val : Set X) := fun η hη =>
     Set.mem_iInter.mpr fun i => hUgen _ hη
-  refine ⟨t.card, fun i => U (t.equivFin.symm i).1, fun i => hUaff _, ?_, hgen, ?_⟩
+  refine ⟨t.card, fun i => U (t.equivFin.symm i).val, fun i => hUaff _, ?_, hgen, ?_⟩
   · rw [eq_top_iff]
     intro y hy
     obtain ⟨z, hzt, hyz⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ y))
