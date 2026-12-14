@@ -144,7 +144,7 @@ private theorem evaluation_iso_naturality
   rw [hn, ← Category.assoc _ (S.evaluation L Q) g, he]
   simp only [Category.assoc]
   simp only [← Category.assoc, ← S.tensor.map_comp]
-  simp
+  simp [← prod_id]
 
 private theorem evaluation_of_models
     {E : Type b} [Category.{y} E] {HU : Eᵒᵖ × E ⥤ E}

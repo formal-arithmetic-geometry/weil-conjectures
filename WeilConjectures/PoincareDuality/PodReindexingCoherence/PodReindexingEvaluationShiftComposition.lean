@@ -616,7 +616,7 @@ theorem identity (X : Scheme.{u}) [∀ x : X, Invertible (l : X.residueField x)]
     (podReindexingDerivedHom l E X s) S (podReindexingDerivedFunctor l E (𝟙 X) s)
     (𝟭 _) c.tensor (Iso.refl S.tensor)
     (fun M N ↦ c.derived.hom.app (op M, N)) (fun _ _ ↦ 𝟙 _) S.evaluation he
-    (by intro M N; simp) k.derived (by simpa using hk) M N
+    (by intro M N; simp [← prod_id]) k.derived (by simpa using hk) M N
   simpa only [Category.comp_id] using h
 
 /-- The one-sided flat-term representative normalization supplied by the chain-transpose

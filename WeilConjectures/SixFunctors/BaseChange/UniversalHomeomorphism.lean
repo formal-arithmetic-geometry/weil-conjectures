@@ -63,7 +63,7 @@ theorem isIso_derivedBaseChangeMapPlus_of_isUniversalHomeomorphism (sq : IsPullb
   have : IsUniversalHomeomorphism g' := MorphismProperty.of_isPullback sq.flip inferInstance
   have := isEquivalence_upperStar A g'
   refine @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ fun K ↦ ?_
-  obtain ⟨n, hn⟩ := K.2
+  obtain ⟨n, hn⟩ := K.property
   have : K.IsGE n := (K.isGE_ι_obj_iff n).1 hn
   obtain ⟨L, _, ⟨e⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso K n
   let M := (InjectiveObject.ι _).mapCochainComplexPlus.obj L
@@ -74,7 +74,7 @@ theorem isIso_derivedBaseChangeMapPlus_of_isUniversalHomeomorphism (sq : IsPullb
     exact this
   have hM : ∀ m, (f')_*[A].rightAcyclic
       ((((g')^*[A]).mapCochainComplexPlus.obj M).obj.X m) := fun m ↦
-    have : Injective (M.obj.X m) := (L.obj.X m).2
+    have : Injective (M.obj.X m) := (L.obj.X m).property
     have : Injective (((g')^*[A]).obj (M.obj.X m)) :=
       ((g')^*[A]).injective_obj_of_injective inferInstance
     (f')_*[A].rightAcyclic_of_injective (((g')^*[A]).obj (M.obj.X m))

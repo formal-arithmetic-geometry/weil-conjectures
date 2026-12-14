@@ -53,9 +53,9 @@ the constructible `𝒪_E`-modules into degrees `≤ 2d`. -/
 lemma exists_isLE_rightDerivedLowerStar_singleFunctor_padicIntegers :
     ∃ d : ℕ, ∀ (E : FiniteIntermediateField ℓ)
       (N : Mod (Sheaf (ProEt.topology Z) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Z)),
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Z)),
       IsConstructibleModuleObject _ N →
-        ((R((p)_*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).obj
+        ((R((p)_*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).obj
           ((DerivedCategory.singleFunctor _ 0).obj N)).IsLE (2 * d : ℕ) := by
   have : IsNoetherian Y := isNoetherian_of_locallyOfFiniteType aY
   have : IsNoetherian Z := isNoetherian_of_locallyOfFiniteType p
@@ -71,9 +71,9 @@ include aY in
 lemma exists_isLE_rightDerivedLowerStar_singleFunctor_continuousMapRingObj :
     ∃ d : ℤ, ∀ (E : FiniteIntermediateField ℓ)
       (N : Mod (Sheaf (ProEt.topology Z) Ab.{u + 1})
-        (condensedRingObj (Profinite.continuousMapRingObj E.1) Z)),
+        (condensedRingObj (Profinite.continuousMapRingObj E.val) Z)),
       IsConstructibleModuleObject _ N →
-        ((R((p)_*⟦Profinite.continuousMapRingObj E.1⟧)).obj
+        ((R((p)_*⟦Profinite.continuousMapRingObj E.val⟧)).obj
           ((DerivedCategory.singleFunctor _ 0).obj N)).IsLE d := by
   have : IsNoetherian Z := isNoetherian_of_locallyOfFiniteType (p ≫ aY)
   obtain ⟨d, hd⟩ := exists_isLE_rightDerivedLowerStar_singleFunctor_padicIntegers ℓ aY p

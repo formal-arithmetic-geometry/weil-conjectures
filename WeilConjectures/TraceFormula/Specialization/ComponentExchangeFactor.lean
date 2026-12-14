@@ -80,14 +80,14 @@ lemma deformationTotalMap_comp_comp_of_eq {Z W : Over (Spec (.of k))}
     {I₃ : Z.left.IdealSheafData} {x : RationalPoint X} {w : RationalPoint W}
     (f₁ : X ⟶ Y) (f₂ : Y ⟶ Z) (f₃ : Z ⟶ W) (g : X ⟶ W)
     (h₁ : ∀ ⦃U' : X.left.AffineZariskiSite⦄ ⦃U : Y.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ f₁.left ⁻¹ᵁ U.1), (I.siteIdeal U).map (f₁.left.appLE U.1 U'.1 hU).hom ≤
+      (hU : U'.val ≤ f₁.left ⁻¹ᵁ U.val), (I.siteIdeal U).map (f₁.left.appLE U.val U'.val hU).hom ≤
         x.left.ker.siteIdeal U')
     (h₂ : ∀ ⦃U' : Y.left.AffineZariskiSite⦄ ⦃U : Z.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ f₂.left ⁻¹ᵁ U.1), (I₃.siteIdeal U).map (f₂.left.appLE U.1 U'.1 hU).hom ≤
+      (hU : U'.val ≤ f₂.left ⁻¹ᵁ U.val), (I₃.siteIdeal U).map (f₂.left.appLE U.val U'.val hU).hom ≤
         I.siteIdeal U')
     (h₃ : ∀ ⦃U' : Z.left.AffineZariskiSite⦄ ⦃U : W.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ f₃.left ⁻¹ᵁ U.1),
-        (w.left.ker.siteIdeal U).map (f₃.left.appLE U.1 U'.1 hU).hom ≤
+      (hU : U'.val ≤ f₃.left ⁻¹ᵁ U.val),
+        (w.left.ker.siteIdeal U).map (f₃.left.appLE U.val U'.val hU).hom ≤
         I₃.siteIdeal U') (hg : x ≫ g = w) (e : f₁ ≫ f₂ ≫ f₃ = g) {yY : RationalPoint Y}
     (hI : I = yY.left.ker) (hy : yY ≫ f₂ ≫ f₃ = w) :
     (deformationTotalMap f₁ h₁ k' ≫ deformationTotalMap f₂ h₂ k') ≫
@@ -105,14 +105,14 @@ lemma deformationSpecialFibreMap_comp_comp_of_eq {Z W : Over (Spec (.of k))}
     {I₃ : Z.left.IdealSheafData} {x : RationalPoint X} {w : RationalPoint W}
     (f₁ : X ⟶ Y) (f₂ : Y ⟶ Z) (f₃ : Z ⟶ W) (g : X ⟶ W)
     (h₁ : ∀ ⦃U' : X.left.AffineZariskiSite⦄ ⦃U : Y.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ f₁.left ⁻¹ᵁ U.1), (I.siteIdeal U).map (f₁.left.appLE U.1 U'.1 hU).hom ≤
+      (hU : U'.val ≤ f₁.left ⁻¹ᵁ U.val), (I.siteIdeal U).map (f₁.left.appLE U.val U'.val hU).hom ≤
         x.left.ker.siteIdeal U')
     (h₂ : ∀ ⦃U' : Y.left.AffineZariskiSite⦄ ⦃U : Z.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ f₂.left ⁻¹ᵁ U.1), (I₃.siteIdeal U).map (f₂.left.appLE U.1 U'.1 hU).hom ≤
+      (hU : U'.val ≤ f₂.left ⁻¹ᵁ U.val), (I₃.siteIdeal U).map (f₂.left.appLE U.val U'.val hU).hom ≤
         I.siteIdeal U')
     (h₃ : ∀ ⦃U' : Z.left.AffineZariskiSite⦄ ⦃U : W.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ f₃.left ⁻¹ᵁ U.1),
-        (w.left.ker.siteIdeal U).map (f₃.left.appLE U.1 U'.1 hU).hom ≤ I₃.siteIdeal U')
+      (hU : U'.val ≤ f₃.left ⁻¹ᵁ U.val),
+        (w.left.ker.siteIdeal U).map (f₃.left.appLE U.val U'.val hU).hom ≤ I₃.siteIdeal U')
     (hg : x ≫ g = w) (e : f₁ ≫ f₂ ≫ f₃ = g) {yY : RationalPoint Y}
     (hI : I = yY.left.ker) (hy : yY ≫ f₂ ≫ f₃ = w) :
     (deformationSpecialFibreMap f₁ h₁ k' ≫ deformationSpecialFibreMap f₂ h₂ k') ≫
@@ -128,7 +128,7 @@ lemma deformationSpecialFibreMap_comp_comp_of_eq {Z W : Over (Spec (.of k))}
 @[reassoc (attr := simp)]
 lemma deformationGenericMap_fst {f : X ⟶ Y}
     (hf : ∀ ⦃U' : X.left.AffineZariskiSite⦄ ⦃U : Y.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ f.left ⁻¹ᵁ U.1), (I.siteIdeal U).map (f.left.appLE U.1 U'.1 hU).hom ≤
+      (hU : U'.val ≤ f.left ⁻¹ᵁ U.val), (I.siteIdeal U).map (f.left.appLE U.val U'.val hU).hom ≤
         J.siteIdeal U') :
     deformationGenericMap f hf k' ≫
         pullback.fst (deformationTotalToTrait Y I k') (traitGenericPoint k') =
@@ -139,7 +139,7 @@ lemma deformationGenericMap_fst {f : X ⟶ Y}
 @[reassoc (attr := simp)]
 lemma deformationGenericMap_snd {f : X ⟶ Y}
     (hf : ∀ ⦃U' : X.left.AffineZariskiSite⦄ ⦃U : Y.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ f.left ⁻¹ᵁ U.1), (I.siteIdeal U).map (f.left.appLE U.1 U'.1 hU).hom ≤
+      (hU : U'.val ≤ f.left ⁻¹ᵁ U.val), (I.siteIdeal U).map (f.left.appLE U.val U'.val hU).hom ≤
         J.siteIdeal U') :
     deformationGenericMap f hf k' ≫
         pullback.snd (deformationTotalToTrait Y I k') (traitGenericPoint k') =
@@ -154,11 +154,11 @@ variable {k : Type u} [Field k] (k' : Type u) [Field k'] [Algebra k k']
   {X Y C : Over (Spec (.of k))} {I : X.left.IdealSheafData} {J : Y.left.IdealSheafData}
   {K : C.left.IdealSheafData} (c₁ : C ⟶ X)
   (hJ₁ : ∀ ⦃U' : C.left.AffineZariskiSite⦄ ⦃U : X.left.AffineZariskiSite⦄
-    (hU : U'.1 ≤ c₁.left ⁻¹ᵁ U.1), (I.siteIdeal U).map (c₁.left.appLE U.1 U'.1 hU).hom ≤
+    (hU : U'.val ≤ c₁.left ⁻¹ᵁ U.val), (I.siteIdeal U).map (c₁.left.appLE U.val U'.val hU).hom ≤
       K.siteIdeal U')
   (c₂ : C ⟶ Y)
   (hJ₂ : ∀ ⦃U' : C.left.AffineZariskiSite⦄ ⦃U : Y.left.AffineZariskiSite⦄
-    (hU : U'.1 ≤ c₂.left ⁻¹ᵁ U.1), (J.siteIdeal U).map (c₂.left.appLE U.1 U'.1 hU).hom ≤
+    (hU : U'.val ≤ c₂.left ⁻¹ᵁ U.val), (J.siteIdeal U).map (c₂.left.appLE U.val U'.val hU).hom ≤
       K.siteIdeal U')
 
 @[reassoc (attr := simp)]

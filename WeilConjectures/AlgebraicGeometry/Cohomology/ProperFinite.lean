@@ -61,7 +61,7 @@ theorem hasFiniteH_of_isProper {X : Scheme.{u}} (p : X ⟶ Spec (.of A)) [IsProp
       [SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) G]
       [SheafOfModules.IsFinitePresentation (R := X.ringCatSheaf) G],
       IsZero (G.restrict U.ι) → HasFiniteH p G by
-    have : IsEmpty (⊥ : X.Opens).toScheme := ⟨fun x ↦ x.2⟩
+    have : IsEmpty (⊥ : X.Opens).toScheme := ⟨fun x ↦ x.property⟩
     exact H ⊥ G (isZero_of_isEmpty _)
   intro U
   induction U using WellFoundedGT.induction with

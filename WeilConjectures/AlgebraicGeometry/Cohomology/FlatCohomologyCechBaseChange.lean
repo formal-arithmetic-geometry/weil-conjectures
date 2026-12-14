@@ -105,7 +105,7 @@ theorem exists_cechBaseChange_iso (f : X ⟶ Spec (.of R)) [IsSeparated f]
   let c : tensorCech (S := S) f U M ⟶
       cechOver (baseChangeSnd (S := S) f) (baseChangeCover (S := S) f U)
         (baseChangedModule (S := S) f M) :=
-    CochainComplex.ofHom (fun k ↦ (e k).hom) hd
+    CochainComplex.ofHom (fun k ↦ (e k).hom) fun k ↦ (hd k).symm
   refine ⟨c, ?_, ?_⟩
   · exact he
   · have : ∀ k, IsIso (c.f k) := fun k ↦ (e k).isIso_hom

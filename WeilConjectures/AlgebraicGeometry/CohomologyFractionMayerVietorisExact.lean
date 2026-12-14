@@ -182,6 +182,66 @@ private lemma fraction_kill_pair {X : Scheme.{uMV}} (L F : X.Modules)
   · dsimp only [ζ]
     rw [fraction_naturality, hc]
 
+/-- Exactness at the restriction pair, for fraction maps given by restrictions and their
+difference. -/
+private lemma fraction_exact_restrict_sub {X : Scheme.{uMV}} (L F : X.Modules)
+    [L.IsInvertible] (s : Γ(L, ⊤)) (p : ℕ) (W A B C : X.Opens)
+    (rU : openModuleCohomology X.toRingedSpace p W ⟶ openModuleCohomology X.toRingedSpace p A)
+    (rV : openModuleCohomology X.toRingedSpace p W ⟶ openModuleCohomology X.toRingedSpace p B)
+    (iU : openModuleCohomology X.toRingedSpace p A ⟶ openModuleCohomology X.toRingedSpace p C)
+    (iV : openModuleCohomology X.toRingedSpace p B ⟶ openModuleCohomology X.toRingedSpace p C)
+    (a : CohomologyFractionPresentation L F s p W →+
+      CohomologyFractionPresentation L F s p A × CohomologyFractionPresentation L F s p B)
+    (b : CohomologyFractionPresentation L F s p A × CohomologyFractionPresentation L F s p B →+
+      CohomologyFractionPresentation L F s p C)
+    (ha : ∀ (n : ℕ) (ξ : (openModuleCohomology X.toRingedSpace p W).obj
+        (F ⊗ L.tensorPow n : X.Modules)),
+      a (cohomologyFraction L F s p W n ξ) =
+        (cohomologyFraction L F s p A n (rU.app _ ξ),
+          cohomologyFraction L F s p B n (rV.app _ ξ)))
+    (hb : ∀ (n : ℕ)
+      (ξ : (openModuleCohomology X.toRingedSpace p A).obj (F ⊗ L.tensorPow n : X.Modules))
+      (η : (openModuleCohomology X.toRingedSpace p B).obj (F ⊗ L.tensorPow n : X.Modules)),
+      b (cohomologyFraction L F s p A n ξ, cohomologyFraction L F s p B n η) =
+        cohomologyFraction L F s p C n (iU.app _ ξ - iV.app _ η))
+    (hexact : ∀ G : X.Modules,
+      Function.Exact (fun x : (openModuleCohomology X.toRingedSpace p W).obj G =>
+          (rU.app G x, rV.app G x))
+        (fun x : (openModuleCohomology X.toRingedSpace p A).obj G ×
+            (openModuleCohomology X.toRingedSpace p B).obj G =>
+          iU.app G x.1 - iV.app G x.2)) :
+    Function.Exact a b := by
+  intro x
+  obtain ⟨n, ξ, η, hξ, hη⟩ := fraction_pair_exists L F s p p A B x.1 x.2
+  have hx : x = (cohomologyFraction L F s p A n ξ,
+      cohomologyFraction L F s p B n η) := Prod.ext hξ hη
+  rw [hx, hb]
+  constructor
+  · intro h
+    obtain ⟨c, hc⟩ := cohomologyFraction_eventually_zero L F s p C n _ h
+    let ξ' := (openModuleCohomology X.toRingedSpace p A).map
+      (mulTensorPowSection (homOfGlobalSection L s) F n c) ξ
+    let η' := (openModuleCohomology X.toRingedSpace p B).map
+      (mulTensorPowSection (homOfGlobalSection L s) F n c) η
+    have hz : iU.app _ ξ' - iV.app _ η' = 0 := by
+      dsimp only [ξ', η']
+      rw [fraction_naturality, fraction_naturality, ← map_sub]
+      exact hc
+    obtain ⟨ζ, hζ⟩ := hexact (F ⊗ L.tensorPow (n + c) : X.Modules) (ξ', η') |>.mp hz
+    refine ⟨cohomologyFraction L F s p W (n + c) ζ, ?_⟩
+    rw [ha, show rU.app _ ζ = ξ' from congrArg Prod.fst hζ,
+      show rV.app _ ζ = η' from congrArg Prod.snd hζ]
+    exact Prod.ext (fraction_transition L F s p A n c ξ).symm
+      (fraction_transition L F s p B n c η).symm
+  · rintro ⟨y, hy⟩
+    obtain ⟨k, ζ, rfl⟩ := fraction_exists L F s p W y
+    have hzero := (hexact (F ⊗ L.tensorPow k : X.Modules)).apply_apply_eq_zero ζ
+    have hcomp : b (a (cohomologyFraction L F s p W k ζ)) = 0 := by
+      rw [ha, hb, hzero]
+      exact (fractionOf L F s p C k).map_zero
+    rw [hy, hb] at hcomp
+    exact hcomp
+
 /-- An exact module-natural Mayer--Vietoris family induces an exact sequence on
 cohomology fractions, with the prescribed restriction, difference, and boundary formulas.
 This statement concerns only the upper row: it has no nonvanishing open or comparison map
@@ -315,37 +375,8 @@ theorem exists_cohomologyFraction_mayerVietoris_exact (X : Scheme.{uMV})
     exact (fractionOf L F s 0 (U ⊔ V) k).map_zero
   · intro p
     refine ⟨?_, ?_, ?_⟩
-    · intro x
-      obtain ⟨n, ξ, η, hξ, hη⟩ := fraction_pair_exists L F s p p U V x.1 x.2
-      have hx : x = (cohomologyFraction L F s p U n ξ,
-          cohomologyFraction L F s p V n η) := Prod.ext hξ hη
-      rw [hx, hb]
-      constructor
-      · intro h
-        obtain ⟨c, hc⟩ := cohomologyFraction_eventually_zero L F s p (U ⊓ V) n _ h
-        let ξ' := (openModuleCohomology X.toRingedSpace p U).map
-          (mulTensorPowSection (homOfGlobalSection L s) F n c) ξ
-        let η' := (openModuleCohomology X.toRingedSpace p V).map
-          (mulTensorPowSection (homOfGlobalSection L s) F n c) η
-        have hz : (iU p).app _ ξ' - (iV p).app _ η' = 0 := by
-          dsimp only [ξ', η']
-          rw [fraction_naturality, fraction_naturality, ← map_sub]
-          exact hc
-        obtain ⟨ζ, hζ⟩ := (_hexact U V (F ⊗ L.tensorPow (n + c) : X.Modules) p).1
-          (ξ', η') |>.mp hz
-        refine ⟨cohomologyFraction L F s p (U ⊔ V) (n + c) ζ, ?_⟩
-        rw [ha, show (rU p).app _ ζ = ξ' from congrArg Prod.fst hζ,
-          show (rV p).app _ ζ = η' from congrArg Prod.snd hζ]
-        exact Prod.ext (fraction_transition L F s p U n c ξ).symm
-          (fraction_transition L F s p V n c η).symm
-      · rintro ⟨y, hy⟩
-        obtain ⟨k, ζ, rfl⟩ := fraction_exists L F s p (U ⊔ V) y
-        have hzero := (_hexact U V (F ⊗ L.tensorPow k : X.Modules) p).1.apply_apply_eq_zero ζ
-        have hcomp : b p (a p (cohomologyFraction L F s p (U ⊔ V) k ζ)) = 0 := by
-          rw [ha, hb, hzero]
-          exact (fractionOf L F s p (U ⊓ V) k).map_zero
-        rw [hy, hb] at hcomp
-        exact hcomp
+    · exact fraction_exact_restrict_sub L F s p (U ⊔ V) U V (U ⊓ V) (rU p) (rV p) (iU p) (iV p)
+        (a p) (b p) (ha p) (hb p) fun G ↦ (_hexact U V G p).1
     · intro x
       obtain ⟨n, ξ, rfl⟩ := fraction_exists L F s p (U ⊓ V) x
       rw [hd]

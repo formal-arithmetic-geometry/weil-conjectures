@@ -57,20 +57,20 @@ theorem trace_globalFrobenius_extendScalars_eq_sum
     [HasRightDual (L(sheafExtendScalars (algebraMap R S) (Spec (.of k))).obj
       (Rf_!(c)[ModuleCat.{u + 1} R].obj W.obj.obj))]
     [∀ x : {x : Spec (.of k) ⟶ X // x ≫ iterateHom g.hom m = x},
-      HasRightDual (L((x.1)^*[ModuleCat.{u + 1} R]).obj W.obj.obj)]
+      HasRightDual (L((x.val)^*[ModuleCat.{u + 1} R]).obj W.obj.obj)]
     [∀ x : {x : Spec (.of k) ⟶ X // x ≫ iterateHom g.hom m = x},
-      HasRightDual (L((x.1)^*[ModuleCat.{u + 1} S]).obj (W.extendScalars S aX).obj.obj)]
+      HasRightDual (L((x.val)^*[ModuleCat.{u + 1} S]).obj (W.extendScalars S aX).obj.obj)]
     [∀ x : {x : Spec (.of k) ⟶ X // x ≫ iterateHom g.hom m = x},
       HasRightDual (L(sheafExtendScalars (algebraMap R S) (Spec (.of k))).obj
-        (L((x.1)^*[ModuleCat.{u + 1} R]).obj W.obj.obj))]
+        (L((x.val)^*[ModuleCat.{u + 1} R]).obj W.obj.obj))]
     {a : R} (ha : trace (W.globalFrobenius c hi hg m) = a • 𝟙 _)
     {b : {x : Spec (.of k) ⟶ X // x ≫ iterateHom g.hom m = x} → R}
-    (hb : ∀ x, trace (W.localFrobenius m x.1 x.2) = b x • 𝟙 _) (h : a = ∑ x ∈ s, b x) :
+    (hb : ∀ x, trace (W.localFrobenius m x.val x.property) = b x • 𝟙 _) (h : a = ∑ x ∈ s, b x) :
     trace ((W.extendScalars S aX).globalFrobenius c hi hg m) =
-      ∑ x ∈ s, trace ((W.extendScalars S aX).localFrobenius m x.1 x.2) := by
+      ∑ x ∈ s, trace ((W.extendScalars S aX).localFrobenius m x.val x.property) := by
   rw [trace_globalFrobenius_extendScalars_of_eq_smul c hi hg S W m ha,
     Finset.sum_congr rfl fun (x : {x : Spec (.of k) ⟶ X // x ≫ iterateHom g.hom m = x}) _ ↦
-      trace_localFrobenius_extendScalars_of_eq_smul (aX := aX) S W m x.1 x.2 (hb x),
+      trace_localFrobenius_extendScalars_of_eq_smul (aX := aX) S W m x.val x.property (hb x),
     ← Finset.sum_smul, ← map_sum, h]
 
 end AlgebraicGeometry.ProEtale.StrictWeilComplex

@@ -69,7 +69,7 @@ lemma smul_id_cokernel_kernel_smulLift {C : Type*} [Category C] [Abelian C] [Lin
     ext y
     simp only [smulLift, biproduct.lift_π, zero_comp, Linear.smul_comp,
       Category.id_comp, smul_smul]
-    exact hF _ (by rw [pow_succ]; exact Ideal.mul_mem_mul hx y.2)
+    exact hF _ (by rw [pow_succ]; exact Ideal.mul_mem_mul hx y.property)
   rw [← cancel_epi (cokernel.π (kernel.ι (smulLift I F))), comp_zero, Linear.comp_smul,
     Category.comp_id, ← Category.id_comp (cokernel.π _), ← Linear.smul_comp,
     ← kernel.lift_ι _ _ hl, Category.assoc, cokernel.condition, comp_zero]

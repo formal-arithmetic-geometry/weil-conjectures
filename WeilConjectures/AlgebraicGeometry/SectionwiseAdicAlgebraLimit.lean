@@ -491,7 +491,7 @@ private theorem adicModuleFactor {C : Type u} [SmallCategory C]
       ((q.val.app U).hom.quotKerEquivOfSurjective (hsurj U)).symm.toLinearMap
   have hg (U : Cᵒᵖ) (b : adicLimit J A S U) :
       gU U (q.val.app U b) = f.val.app U b := by
-    simp only [gU, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [gU, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.liftQ_apply]
   let g : adicUnderlyingModule J A (S.obj (op n)) ⟶ N :=
     { val :=

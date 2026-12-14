@@ -239,13 +239,13 @@ lemma iSup_basicOpen_reesX_gen_eq_top {κ : Type*} (gen : κ → A) (hgen : ∀ 
   Proj.iSup_basicOpen_eq_top (reesGrading I) _
     ((irrelevant_le_span_range_reesX I).trans (Ideal.span_le.mpr (by
       rintro - ⟨b, rfl⟩
-      exact reesX_mem_span_reesX I gen hgen hspan b.2)))
+      exact reesX_mem_span_reesX I gen hgen hspan b.property)))
 
 /-- **The charts at a generating family cover the blow-up over an affine open.** -/
 lemma Scheme.IdealSheafData.exists_mem_range_blowupChart_of_span (I : X.IdealSheafData)
-    (V : X.affineOpens) {κ : Type*} {gen : κ → Γ(X, V.1)} (hgen : ∀ k, gen k ∈ I.ideal V)
+    (V : X.affineOpens) {κ : Type*} {gen : κ → Γ(X, V.val)} (hgen : ∀ k, gen k ∈ I.ideal V)
     (hspan : Ideal.span (Set.range gen) = I.ideal V) {x : I.blowup}
-    (hx : x ∈ I.blowupMap ⁻¹ᵁ V.1) :
+    (hx : x ∈ I.blowupMap ⁻¹ᵁ V.val) :
     ∃ (k : κ) (y : _), x = I.blowupChart V (hgen k) y := by
   rw [I.blowupMap_preimage V] at hx
   obtain ⟨y, rfl⟩ := hx

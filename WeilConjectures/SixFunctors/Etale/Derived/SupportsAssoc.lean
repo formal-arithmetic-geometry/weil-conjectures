@@ -127,7 +127,7 @@ lemma isZero_leftDerivedUpperStar_derivedTensor_of_disjoint (i₁ : Z₁ ⟶ U) 
     intro Y c _
     rw [Set.disjoint_left]
     rintro _ ⟨x, rfl⟩ hx
-    apply x.2
+    apply x.property
     rw [Scheme.Pullback.range_snd]
     simpa using hx
   have hj : IsZero ((L((j)^*[ModuleCat.{u + 1} Λ])).obj (((derivedTensor (ModuleCat.{u + 1} Λ)
@@ -135,7 +135,7 @@ lemma isZero_leftDerivedUpperStar_derivedTensor_of_disjoint (i₁ : Z₁ ⟶ U) 
     have hcd : Disjoint (Set.range (pullback.snd i₁ j)) (Set.range (pullback.snd i₂ j)) := by
       rw [Scheme.Pullback.range_snd, Scheme.Pullback.range_snd, Set.disjoint_left]
       intro x hx₁ hx₂
-      apply x.2
+      apply x.property
       rw [h]
       exact ⟨hx₁, hx₂⟩
     refine isZero_of_isZero_leftDerivedUpperStar_of_disjoint Λ (pullback.snd i₁ j)

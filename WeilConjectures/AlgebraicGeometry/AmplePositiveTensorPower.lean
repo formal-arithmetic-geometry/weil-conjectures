@@ -81,8 +81,8 @@ theorem isAmple_positive_tensorPow {X : Scheme.{u}} (M : X.Modules) [M.IsInverti
     let a := hv.coeff ((M.tensorPow n).presheaf.map (homOfLE le_top).op s)
     have ha : (M.tensorPow n).presheaf.map (homOfLE le_top).op s = a • v :=
       (hv.coeff_smul _).symm
-    have hf : f.app V.1 (unitSectionsEquiv V.1 1) = a • v := by
-      exact (homOfGlobalSection_app_one _ s V.1).trans ha
+    have hf : f.app V.val (unitSectionsEquiv V.val 1) = a • v := by
+      exact (homOfGlobalSection_app_one _ s V.val).trans ha
     obtain ⟨E, hE, hEt⟩ := exists_tensorPowSectionOne_eq_pow_smul f hv hf k
     have ht : ((M.tensorPow n).tensorPow k).presheaf.map (homOfLE le_top).op t =
         a ^ k • E := by

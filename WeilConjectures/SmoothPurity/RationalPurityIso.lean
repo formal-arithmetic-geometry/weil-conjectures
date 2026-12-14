@@ -98,10 +98,10 @@ namespace PadicIntegersRingObj
 /-- The **trace map** `Tr_f(K) : Rf_! f^* K (d)[2d] ⟶ K` with coefficients in `𝒪_E`, for `f`
 smooth of pure relative dimension `d`: the composite of `Rf_!(γ_f(K))` and the counit of
 `Rf_! ⊣ f^!`. -/
-noncomputable def smoothPurityTrace (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
-    (boundedConstructibleLowerShriek ℓ E.1 f).obj ((twistedUpperStar ℓ E f d).obj K) ⟶ K :=
-  (boundedConstructibleLowerShriek ℓ E.1 f).map ((smoothPurityIso ℓ E f d).hom.app K) ≫
-    (boundedConstructibleUpperShriekAdjunction ℓ E.1 f).counit.app K
+noncomputable def smoothPurityTrace (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
+    (boundedConstructibleLowerShriek ℓ E.val f).obj ((twistedUpperStar ℓ E f d).obj K) ⟶ K :=
+  (boundedConstructibleLowerShriek ℓ E.val f).map ((smoothPurityIso ℓ E f d).hom.app K) ≫
+    (boundedConstructibleUpperShriekAdjunction ℓ E.val f).counit.app K
 
 end PadicIntegersRingObj
 
@@ -115,7 +115,7 @@ noncomputable def smoothPurityIso :
   haveI := noetherianSpace_left_of_over Y
   (Localization.whiskeringLeftFunctor' (boundedConstructibleExtendScalars Y.left ℓ E)
     (Rationalization.W (Submonoid.powers (ℓ : ℤ))
-      (Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)) _).preimageIso
+      (Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)) _).preimageIso
     ((twistedUpperStarExtendScalarsIso ℓ E f d).symm ≪≫
       Functor.isoWhiskerRight (PadicIntegersRingObj.smoothPurityIso ℓ E f d) _ ≪≫
       boundedConstructibleUpperShriekExtendScalarsIso ℓ E f)
@@ -123,7 +123,7 @@ noncomputable def smoothPurityIso :
 /-- **Compatibility of purity with inverting `ℓ`**: the comparison `T(f^! K) ≅ f^!(T K)` carries
 `T(γ_{f,𝒪_E}(K))` to `γ_{f,E}(T K)`, the sources being identified by the comparison for the
 twisted pullbacks. -/
-theorem map_smoothPurityIso_hom_app (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+theorem map_smoothPurityIso_hom_app (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     (boundedConstructibleExtendScalars X.left ℓ E).map
         ((PadicIntegersRingObj.smoothPurityIso ℓ E f d).hom.app K) ≫
       (boundedConstructibleUpperShriekExtendScalarsIso ℓ E f).hom.app K =
@@ -132,7 +132,7 @@ theorem map_smoothPurityIso_hom_app (K : Dᵇc(Y.left)⟦Profinite.padicIntegers
   have := noetherianSpace_left_of_over Y
   have h := hom_app_obj_of_eq_preimageIso (boundedConstructibleExtendScalars Y.left ℓ E)
     (Rationalization.W (Submonoid.powers (ℓ : ℤ))
-      (Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧))
+      (Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧))
     ((twistedUpperStarExtendScalarsIso ℓ E f d).symm ≪≫
       Functor.isoWhiskerRight (PadicIntegersRingObj.smoothPurityIso ℓ E f d) _ ≪≫
       boundedConstructibleUpperShriekExtendScalarsIso ℓ E f) (smoothPurityIso ℓ E f d) rfl K
@@ -141,7 +141,7 @@ theorem map_smoothPurityIso_hom_app (K : Dᵇc(Y.left)⟦Profinite.padicIntegers
 /-- The **trace map** `Tr_f(K) : Rf_! f^* K (d)[2d] ⟶ K` with coefficients in `E`, for `f`
 smooth of pure relative dimension `d`: the composite of `Rf_!(γ_f(K))` and the counit of
 `Rf_! ⊣ f^!`. -/
-noncomputable def smoothPurityTrace (K : Dᵇc(Y.left)⟦Profinite.continuousMapRingObj E.1⟧) :
+noncomputable def smoothPurityTrace (K : Dᵇc(Y.left)⟦Profinite.continuousMapRingObj E.val⟧) :
     (boundedConstructibleLowerShriek ℓ E f).obj ((twistedUpperStar ℓ E f d).obj K) ⟶ K :=
   (boundedConstructibleLowerShriek ℓ E f).map ((smoothPurityIso ℓ E f d).hom.app K) ≫
     (boundedConstructibleUpperShriekAdjunction ℓ E f).counit.app K
@@ -149,7 +149,7 @@ noncomputable def smoothPurityTrace (K : Dᵇc(Y.left)⟦Profinite.continuousMap
 /-- **Compatibility of the trace with inverting `ℓ`**: the comparison `T(Rf_! M) ≅ Rf_!(T M)`
 carries `T(Tr_{f,𝒪_E}(K))` to `Tr_{f,E}(T K)`, the sources being identified by the comparison
 for the twisted pullbacks. -/
-theorem map_smoothPurityTrace (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+theorem map_smoothPurityTrace (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     (boundedConstructibleExtendScalars Y.left ℓ E).map
         (PadicIntegersRingObj.smoothPurityTrace ℓ E f d K) =
       (boundedConstructibleLowerShriekExtendScalarsIso ℓ E f).hom.app _ ≫
@@ -162,12 +162,12 @@ theorem map_smoothPurityTrace (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingOb
       (boundedConstructibleUpperShriekAdjunction ℓ E f).counit.app _ =
     (boundedConstructibleLowerShriekExtendScalarsIso ℓ E f).inv.app _ ≫
       (boundedConstructibleExtendScalars Y.left ℓ E).map
-        ((PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f).counit.app K) :=
+        ((PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f).counit.app K) :=
     map_app_comp_counit_app _ _ (boundedConstructibleLowerShriekExtendScalarsIso ℓ E f) _
       ((asIso_hom _).trans (boundedConstructibleUpperShriekExtendScalars_eq_mateEquiv ℓ E f)) K
   exact map_eq_of_mate (boundedConstructibleExtendScalars Y.left ℓ E)
     (boundedConstructibleLowerShriek ℓ E f)
-    (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 f)
+    (PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val f)
     (boundedConstructibleExtendScalars X.left ℓ E)
     (boundedConstructibleLowerShriekExtendScalarsIso ℓ E f)
     ((PadicIntegersRingObj.smoothPurityIso ℓ E f d).hom.app K) _ _ _ _ _ _ _ rfl rfl

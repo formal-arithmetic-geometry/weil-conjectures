@@ -164,7 +164,7 @@ theorem hasWeightsAtMostOver_compactlySupportedCohomology_one_of_opens_projectiv
   -- the open immersion `j : V ⟶ 𝔸¹`
   have hr : Set.range (V.ι ≫ W.ι) ⊆ Set.range a := by
     rintro _ ⟨x, rfl⟩
-    exact x.2
+    exact x.property
   let j : V.toScheme ⟶ affineLine k₀ := IsOpenImmersion.lift a (V.ι ≫ W.ι) hr
   have hj : j ≫ a = V.ι ≫ W.ι := IsOpenImmersion.lift_fac _ _ _
   have : IsOpenImmersion j := by
@@ -381,7 +381,7 @@ theorem IsPunctuallyPureOfWeight.upperStar_of_comp_eq {X Y Z : Scheme.{u}}
   intro z
   rw [isPureOfWeight_stalk_upperStar_iff]
   have hz := (isPureOfWeight_stalk_upperStar_iff χ F
-    ⟨ψ.base z.1, Scheme.Hom.map_mem_finitePoints ψ z.2⟩).1 (hF _)
+    ⟨ψ.base z.val, Scheme.Hom.map_mem_finitePoints ψ z.property⟩).1 (hF _)
   subst h
   exact hz
 

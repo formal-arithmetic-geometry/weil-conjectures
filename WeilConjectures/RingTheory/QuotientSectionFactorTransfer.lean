@@ -63,22 +63,22 @@ private theorem idempotent_section_prod
     constructor
     · intro x y hxy
       have hδxy := (H x y).mp (congrArg Prod.fst hxy)
-      have hqxy := congrArg (fun z : A × hδ.one_sub.Corner ↦ z.2.1) hxy
+      have hqxy := congrArg (fun z : A × hδ.one_sub.Corner ↦ z.2.val) hxy
       change (1 - δ) * x = (1 - δ) * y at hqxy
       have hx : x = δ * x + (1 - δ) * x := by ring
       have hy : y = δ * y + (1 - δ) * y := by ring
       rw [hx, hy, hδxy, hqxy]
     · rintro ⟨r, y⟩
-      have hfy : (1 - δ) * y.1 = y.1 :=
-        ((Subsemigroup.mem_corner_iff hδ.one_sub).mp y.2).1
-      have hsy : s y.1 = 0 := by
+      have hfy : (1 - δ) * y.val = y.val :=
+        ((Subsemigroup.mem_corner_iff hδ.one_sub).mp y.property).1
+      have hsy : s y.val = 0 := by
         rw [← hfy, map_mul, map_sub, map_one, hsδ, sub_self, zero_mul]
-      refine ⟨δ * algebraMap A R r + y.1, ?_⟩
+      refine ⟨δ * algebraMap A R r + y.val, ?_⟩
       apply Prod.ext
-      · change s (δ * algebraMap A R r + y.1) = r
+      · change s (δ * algebraMap A R r + y.val) = r
         simp [hsδ, hsy]
       · apply Subtype.ext
-        change (1 - δ) * (δ * algebraMap A R r + y.1) = y.1
+        change (1 - δ) * (δ * algebraMap A R r + y.val) = y.val
         rw [mul_add, ← mul_assoc, sub_mul, one_mul, hδ.eq, sub_self, zero_mul,
           zero_add, hfy]
   let Φ := AlgEquiv.ofBijective φ hbij
@@ -120,14 +120,14 @@ theorem quotient_section_factor_transfer
     (D : Subalgebra A B) (b : D)
     (hb : IsIdempotentElem (Ideal.Quotient.mk (I.map (algebraMap A D)) b))
     (hloc : Function.Bijective (Localization.awayMap D.val.toRingHom b))
-    (heb : e (Ideal.Quotient.mk _ b.1) = (1, 0)) :
+    (heb : e (Ideal.Quotient.mk _ b.val) = (1, 0)) :
     ∃ (C : Type v) (_ : CommRing C) (_ : Algebra (A ⧸ I) C)
       (Φ : (D ⧸ I.map (algebraMap A D)) ≃+* ((A ⧸ I) × C)),
       (∀ a : A, Φ (Ideal.Quotient.mk _ (algebraMap A D a)) =
         (algebraMap (A ⧸ I) (A ⧸ I) (Ideal.Quotient.mk I a),
           algebraMap (A ⧸ I) C (Ideal.Quotient.mk I a))) ∧
       Φ (Ideal.Quotient.mk _ b) = (1, 0) ∧
-      (∀ x : D, (Φ (Ideal.Quotient.mk _ x)).1 = σ x.1) := by
+      (∀ x : D, (Φ (Ideal.Quotient.mk _ x)).1 = σ x.val) := by
   classical
   let JD := I.map (algebraMap A D)
   let JB := I.map (algebraMap A B)
@@ -145,13 +145,13 @@ theorem quotient_section_factor_transfer
   let s : R →ₐ[A ⧸ I] A ⧸ I :=
     (Ideal.Quotient.liftₐ JD σD hJD).extendScalarsOfSurjective
       Ideal.Quotient.mk_surjective
-  have hsδ : s δ = 1 := (hes b.1).symm.trans (congrArg Prod.fst heb)
+  have hsδ : s δ = 1 := (hes b.val).symm.trans (congrArg Prod.fst heb)
   let LD := Localization.Away b
-  let LB := Localization.Away b.1
+  let LB := Localization.Away b.val
   let : IsLocalization.Away (D.val.toRingHom b) LB := by
-    have hv : D.val.toRingHom b = b.1 := rfl
+    have hv : D.val.toRingHom b = b.val := rfl
     rw [hv]
-    exact inferInstanceAs (IsLocalization.Away b.1 (Localization.Away b.1))
+    exact inferInstanceAs (IsLocalization.Away b.val (Localization.Away b.val))
   let QD := LD ⧸ JD.map (algebraMap D LD)
   let QB := LB ⧸ JB.map (algebraMap B LB)
   let k : LD ≃ₐ[A] LB := AlgEquiv.ofBijective (Localization.awayMapₐ D.val b) hloc
@@ -175,16 +175,16 @@ theorem quotient_section_factor_transfer
   have hcomp (x : R) : kq (tD x) = tB (j x) := by
     obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
     change Ideal.Quotient.mk _ (k (algebraMap D LD x)) =
-      Ideal.Quotient.mk _ (algebraMap B LB x.1)
+      Ideal.Quotient.mk _ (algebraMap B LB x.val)
     congr 1
     change Localization.awayMap D.val.toRingHom b (algebraMap D LD x) = _
     exact IsLocalization.map_eq (S := LD) (Q := LB) _ x
   have hjs (x : R) : (e (j x)).1 = s x := by
     obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
-    exact hes x.1
+    exact hes x.val
   have hjδ : e (j δ) = (1, 0) := heb
   let : IsLocalization.Away δ QD := quotient_away_isLocalization (S := LD) b JD
-  let : IsLocalization.Away (j δ) QB := quotient_away_isLocalization (S := LB) b.1 JB
+  let : IsLocalization.Away (j δ) QB := quotient_away_isLocalization (S := LB) b.val JB
   have H (x y : R) : s x = s y ↔ δ * x = δ * y := by
     constructor
     · intro hxy

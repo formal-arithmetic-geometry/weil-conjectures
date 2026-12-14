@@ -182,7 +182,7 @@ theorem exists_unramified_subfields [FaithfulSMul R Ω] [Algebra.IsAlgebraic R �
     obtain ⟨c, hcz, hcv⟩ := (hun s n).2.2.2 z hzs
     have hc (E : s → Fin (p ^ n)) : ∃ r : D.R, algebraMap D.R (FractionRing D.R) r = c E :=
       (hO (c E)).1 ((𝒪.valuation_le_one_iff _).1 ((hcv E).trans
-        ((𝒪.valuation_le_one_iff _).2 z.2)))
+        ((𝒪.valuation_le_one_iff _).2 z.property)))
     choose r hr using hc
     have hθ𝒪 (i : ι) (n : ℕ) : θ' i n ∈ 𝒪 := hωS𝒪 (IsDiscreteValuationRing.root_mem hθ0 hθs i n)
     let e := Fintype.equivFin (s → Fin (p ^ n))

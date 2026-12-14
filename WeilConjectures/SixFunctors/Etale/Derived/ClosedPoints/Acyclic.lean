@@ -84,13 +84,14 @@ theorem isZero_homology_rightDerivedGlobalSections_of_isZero_sheafFiber {K : Typ
       (FiniteClosedPoints.openCompl T) ?_ (fun x hx ↦ ?_) (fun x hx ↦ ?_) _
       (isZero_upperStar_supportedSections F _) (by exact_mod_cast hq.ne')).of_iso
         (Γ.homologyRightDerivedFunctorObjSingleFunctorIso _ n).symm
-    · simpa [FiniteClosedPoints.openCompl, ← SetLike.mem_coe, coe_openComplOfFinite] using T.2.1
-    · have hx' : x ∈ T.1 := by
+    · simpa [FiniteClosedPoints.openCompl, ← SetLike.mem_coe, coe_openComplOfFinite] using
+        T.property.1
+    · have hx' : x ∈ T.val := by
         simpa [FiniteClosedPoints.openCompl, ← SetLike.mem_coe, coe_openComplOfFinite] using hx
-      exact T.2.2 hx'
-    · have hx' : x ∈ T.1 := by
+      exact T.property.2 hx'
+    · have hx' : x ∈ T.val := by
         simpa [FiniteClosedPoints.openCompl, ← SetLike.mem_coe, coe_openComplOfFinite] using hx
-      exact (p.residueField_of_isClosed_of_isSepClosed x (T.2.2 hx')).2.2
+      exact (p.residueField_of_isClosed_of_isSepClosed x (T.property.2 hx')).2.2
   have h0 : IsZero ((Γ.rightDerived n).obj F) :=
     (IsZero.iff_id_eq_zero _).2 (hc.hom_ext fun S ↦ (hz S).eq_of_src _ _)
   exact h0.of_iso (Γ.homologyRightDerivedFunctorObjSingleFunctorIso F n)

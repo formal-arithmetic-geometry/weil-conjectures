@@ -35,8 +35,8 @@ private lemma continuousIntegral_divides (ℓ : ℕ) [Fact ℓ.Prime]
     exact (div_le_one (norm_pos_iff.mpr (hp x))).2 (hg x)
   let b : C(X, continuousIntegers ℓ E) :=
     ⟨fun x ↦ ⟨_, hb x⟩,
-      ((continuous_subtype_val.comp (regularCoefficient X _ g).continuous).div
-        (continuous_subtype_val.comp (regularCoefficient X _ p).continuous) hp).subtype_mk _⟩
+      ((continuous_subtypeVal.comp (regularCoefficient X _ g).continuous).div
+        (continuous_subtypeVal.comp (regularCoefficient X _ p).continuous) hp).subtype_mk _⟩
   refine ⟨continuousMultiplier X _ b, regularCoefficient_injective X _ ?_⟩
   rw [regularCoefficient_comp, regularCoefficient_multiplier]
   ext x

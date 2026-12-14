@@ -312,7 +312,7 @@ theorem condensedQbar_scalar_basis_unit_of_sections
   intro Z M hM
   let A := Mod (Sheaf (Scheme.ProEt.topology Z) Ab.{u + 1})
     (condensedRingObj (Profinite.continuousMapRingObj E) Z)
-  let : HasCoproducts.{u + 1} A := fun J ↦
+  let : HasCoproducts.{u + 1} A := .mk fun J ↦
     HasColimitsOfShape.of_small.{u + 1, u + 1} A (Discrete J)
   let := hexact Z
   exact qbar_isIso_unit _ (b Z) (fun N ↦ h Z N) M

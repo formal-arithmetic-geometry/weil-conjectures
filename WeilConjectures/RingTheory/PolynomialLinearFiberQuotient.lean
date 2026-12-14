@@ -126,7 +126,7 @@ theorem linear_fiber_quotient
     left_inv := ?_
     right_inv := ?_ }⟩
   · intro z
-    induction z using Quotient.inductionOn' with
+    induction z using Quotient.inductionOn with
     | _ z =>
       change h (gq (Ideal.Quotient.mk I z)) = Ideal.Quotient.mk I z
       change h (g z) = Ideal.Quotient.mk I z

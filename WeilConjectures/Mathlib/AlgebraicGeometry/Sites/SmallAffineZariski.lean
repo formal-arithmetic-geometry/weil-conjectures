@@ -46,12 +46,12 @@ set_option backward.isDefEq.respectTransparency false in
 @[reassoc]
 lemma ι_toBase (U : X.AffineZariskiSite) :
     colimit.ι (relativeGluingData H).functor U ≫ (relativeGluingData H).toBase =
-      Spec.map (α.app (.op U)) ≫ U.2.fromSpec :=
+      Spec.map (α.app (.op U)) ≫ U.property.fromSpec :=
   colimit.ι_desc _ _
 
 set_option backward.isDefEq.respectTransparency.types false in
 lemma toBase_preimage (U : X.AffineZariskiSite) :
-    (relativeGluingData H).toBase ⁻¹ᵁ U.1 =
+    (relativeGluingData H).toBase ⁻¹ᵁ U.val =
       (colimit.ι (relativeGluingData H).functor U).opensRange := by
   simpa using! (relativeGluingData H).toBase_preimage_eq_opensRange_ι U
 
@@ -71,12 +71,12 @@ lemma isFinite_toBase (hF : ∀ U, (α.app (.op U)).hom.Finite) :
     (iSup_affineOpens_eq_top _)]
   intro U
   let e := IsOpenImmersion.isoOfRangeEq ((relativeGluingData H).toBase ⁻¹ᵁ U).ι
-    (colimit.ι (relativeGluingData H).functor ⟨U.1, U.2⟩)
-    (by simpa using congr($(toBase_preimage H ⟨U.1, U.2⟩).1))
+    (colimit.ι (relativeGluingData H).functor ⟨U.val, U.property⟩)
+    (by simpa using congr($(toBase_preimage H ⟨U.val, U.property⟩).carrier))
   rw [← MorphismProperty.cancel_left_of_respectsIso @IsFinite e.inv,
-    ← MorphismProperty.cancel_right_of_respectsIso @IsFinite _ U.2.isoSpec.hom]
-  convert! (IsFinite.SpecMap_iff _).mpr (hF ⟨U.1, U.2⟩)
-  rw [← cancel_mono U.2.fromSpec]
+    ← MorphismProperty.cancel_right_of_respectsIso @IsFinite _ U.property.isoSpec.hom]
+  convert! (IsFinite.SpecMap_iff _).mpr (hF ⟨U.val, U.property⟩)
+  rw [← cancel_mono U.property.fromSpec]
   simp only [IsAffineOpen.isoSpec_hom, e, Category.assoc, IsAffineOpen.toSpecΓ_fromSpec,
     morphismRestrict_ι, IsOpenImmersion.isoOfRangeEq_inv_fac_assoc]
   exact ι_toBase H _
@@ -125,8 +125,8 @@ lemma relativeGluingMap_comp {γ : (toOpensFunctor X).op ⋙ X.presheaf ⟶ K}
       ι_relativeGluingMap H H' φ U, NatTrans.comp_app, Spec.map_comp_assoc]
 
 lemma relativeGluingMap_preimage (φ : F ⟶ G) (hφ : α ≫ φ = β) (U : X.AffineZariskiSite) :
-    relativeGluingMap H H' φ ⁻¹ᵁ (relativeGluingData H).toBase ⁻¹ᵁ U.1 =
-      (relativeGluingData H').toBase ⁻¹ᵁ U.1 := by
+    relativeGluingMap H H' φ ⁻¹ᵁ (relativeGluingData H).toBase ⁻¹ᵁ U.val =
+      (relativeGluingData H').toBase ⁻¹ᵁ U.val := by
   rw [← Scheme.Hom.comp_preimage, relativeGluingMap_toBase H H' φ hφ]
 
 end Map
@@ -134,7 +134,7 @@ end Map
 section Sections
 
 lemma top_le_preimage_toBase (U : X.AffineZariskiSite) :
-    ⊤ ≤ colimit.ι (relativeGluingData H).functor U ⁻¹ᵁ (relativeGluingData H).toBase ⁻¹ᵁ U.1 := by
+    ⊤ ≤ colimit.ι (relativeGluingData H).functor U ⁻¹ᵁ (relativeGluingData H).toBase ⁻¹ᵁ U.val := by
   rw [toBase_preimage, Scheme.Hom.preimage_opensRange]
 
 instance (U : X.AffineZariskiSite) :
@@ -142,7 +142,7 @@ instance (U : X.AffineZariskiSite) :
       (top_le_preimage_toBase H U)) := by
   rw [Scheme.Hom.appLE]
   have := Scheme.Hom.isIso_app (colimit.ι (relativeGluingData H).functor U)
-    ((relativeGluingData H).toBase ⁻¹ᵁ U.1) (by rw [toBase_preimage])
+    ((relativeGluingData H).toBase ⁻¹ᵁ U.val) (by rw [toBase_preimage])
   have : IsIso (homOfLE (top_le_preimage_toBase H U)).op :=
     (eqToIso (le_antisymm le_top (top_le_preimage_toBase H U)).symm).op.isIso_hom
   infer_instance
@@ -150,7 +150,7 @@ instance (U : X.AffineZariskiSite) :
 /-- The sections of the relative spectrum `Spec_X F` over the preimage of an affine open `U` of
 `X` are `F(U)`. -/
 noncomputable def sectionsIso (U : X.AffineZariskiSite) :
-    Γ((relativeGluingData H).glued, (relativeGluingData H).toBase ⁻¹ᵁ U.1) ≅ F.obj (.op U) :=
+    Γ((relativeGluingData H).glued, (relativeGluingData H).toBase ⁻¹ᵁ U.val) ≅ F.obj (.op U) :=
   asIso ((colimit.ι (relativeGluingData H).functor U).appLE _ ⊤ (top_le_preimage_toBase H U)) ≪≫
     Scheme.ΓSpecIso _
 
@@ -189,7 +189,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- The isomorphisms `sectionsIso` identify the structure morphism with `α`. -/
 @[reassoc]
 lemma toBase_appLE_sectionsIso_hom (U : X.AffineZariskiSite) :
-    (relativeGluingData H).toBase.appLE U.1 _ le_rfl ≫ (sectionsIso H U).hom = α.app (.op U) := by
+    (relativeGluingData H).toBase.appLE U.val _ le_rfl ≫ (sectionsIso H U).hom = α.app (.op U) := by
   rw [sectionsIso_hom, Scheme.Hom.appLE_comp_appLE_assoc,
     Scheme.Hom.appLE_congr_hom (ι_toBase H U) _ _ _ (by simp), Scheme.Hom.comp_appLE,
     IsAffineOpen.fromSpec_app_of_le _ _ le_rfl]

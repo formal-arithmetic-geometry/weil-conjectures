@@ -94,11 +94,11 @@ theorem Algebra.Etale.exists_isIdempotentElem_mem_map_maximalIdeal {A : Type u} 
       ∀ b : B, b * (1 - f) ∈ Submodule.span A {e : B | IsIdempotentElem e} := by
   classical
   set Z := PrimeSpectrum.zeroLocus ((maximalIdeal A).map (algebraMap A B) : Set B)
-  have hZ (p : Z) : (p.1.asIdeal).comap (algebraMap A B) = maximalIdeal A := by
+  have hZ (p : Z) : (p.val.asIdeal).comap (algebraMap A B) = maximalIdeal A := by
     refine ((maximalIdeal.isMaximal A).eq_of_le (Ideal.IsPrime.ne_top inferInstance) ?_).symm
     rw [← Ideal.map_le_iff_le_comap]
-    exact p.2
-  choose σ hσ using fun p : Z ↦ exists_algHom_mem_maximalIdeal_iff p.1.asIdeal (hZ p)
+    exact p.property
+  choose σ hσ using fun p : Z ↦ exists_algHom_mem_maximalIdeal_iff p.val.asIdeal (hZ p)
   choose e he he1 heb using fun p : Z ↦
     Algebra.FormallyUnramified.exists_isIdempotentElem_of_algHom (σ p)
   have hcover : (Z : Set (PrimeSpectrum B)) ⊆

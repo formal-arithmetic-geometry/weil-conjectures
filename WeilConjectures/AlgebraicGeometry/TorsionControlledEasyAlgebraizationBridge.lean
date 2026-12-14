@@ -49,7 +49,7 @@ theorem torsionControlled_easy_algebraization_bridge
         (cokernel a.hom))) := by
   classical
   obtain ⟨t, ht, hbound⟩ := htorsion
-  let U : X.affineOpens → X.Opens := fun i ↦ i.1
+  let U : X.affineOpens → X.Opens := fun i ↦ i.val
   have hcover : (⨆ i, U i) = ⊤ := iSup_affineOpens_eq_top X
   let Hlocal : ∀ i : X.affineOpens, CoherentModules (U i).toScheme := fun i ↦
     ⟨(Scheme.Modules.restrictFunctor (U i).ι).obj H.obj,
@@ -68,7 +68,7 @@ theorem torsionControlled_easy_algebraization_bridge
   let : IsNoetherian (U i).toScheme :=
     { toIsLocallyNoetherian := inferInstance
       isCompact_univ := TopologicalSpace.NoetherianSpace.isCompact _ }
-  let : IsAffine (U i).toScheme := i.2
+  let : IsAffine (U i).toScheme := i.property
   let Nlocal := (coherentFormalModulesRestriction J (U i)).obj N
   let δlocal : Nlocal ⟶ (completion (U i).toScheme (J.comap (U i).ι)).obj (Hlocal i) :=
     ObjectProperty.homMk

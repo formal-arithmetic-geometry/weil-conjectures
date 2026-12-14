@@ -242,7 +242,7 @@ theorem gluedLatticeModule_overlap (i j : latticeCoverIndex U r)
     latticeCoverTransition a L ha U r x hx i j W b c
       ((gluedLatticeModuleLocalIso a L ha U r x hx i).hom.val.app (op (Over.mk b)) m) =
       (gluedLatticeModuleLocalIso a L ha U r x hx j).hom.val.app (op (Over.mk c)) m := by
-  exact m.2.2 i j W (𝟙 W) b c
+  exact m.property.2 i j W (𝟙 W) b c
 
 theorem latticeCoverModule_finiteLocallyFree (i : latticeCoverIndex U r) :
     (latticeCoverModule a L U r x i).IsFiniteLocallyFree := by

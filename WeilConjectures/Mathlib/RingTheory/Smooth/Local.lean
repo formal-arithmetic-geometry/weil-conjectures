@@ -65,7 +65,7 @@ theorem Algebra.FormallySmooth.of_isRegularLocalRing_of_surjective {k B S : Type
     .of_ringEquiv (RingHom.quotientKerEquivOfSurjective h).symm
   obtain ⟨s, hsfin, hspan, hs⟩ :=
     IsRegularLocalRing.exists_span_eq_of_isRegularLocalRing_quotient I hI
-  have hsI (x : s) : (x : B) ∈ I := hspan ▸ Ideal.subset_span ⟨x, x.2, rfl⟩
+  have hsI (x : s) : (x : B) ∈ I := hspan ▸ Ideal.subset_span ⟨x, x.property, rfl⟩
   -- the kernel of `B → κ` is the maximal ideal of `B`
   have hκ (x : B) : algebraMap B κ x = 0 ↔ x ∈ maximalIdeal B := by
     rw [IsScalarTower.algebraMap_apply B S κ, ResidueField.algebraMap_eq, residue_eq_zero_iff,
@@ -113,9 +113,9 @@ theorem Algebra.FormallySmooth.of_isRegularLocalRing_of_surjective {k B S : Type
     intro c hc x₀
     choose c' hc' using fun x ↦ hκsurj (c x)
     have hterm (x : s) : c x • (Φ ∘ g) x = 1 ⊗ₜ D k B (c' x * x) := by
-      have hx0 : x.1.1 • (1 : κ) = 0 := by
+      have hx0 : x.val.val • (1 : κ) = 0 := by
         rw [Algebra.smul_def, mul_one]
-        exact (hκ _).2 x.1.2
+        exact (hκ _).2 x.val.property
       rw [Function.comp_apply, cotangentComplexBaseChange_tmul, one_smul, kerToTensor_apply,
         ← hc', algebraMap_smul, ← TensorProduct.tmul_smul, Derivation.leibniz,
         TensorProduct.tmul_add, ← TensorProduct.smul_tmul (R := B) (x : B), hx0,
@@ -123,7 +123,7 @@ theorem Algebra.FormallySmooth.of_isRegularLocalRing_of_surjective {k B S : Type
     have hsum : ∑ x, c x • (Φ ∘ g) x = 1 ⊗ₜ D k B (∑ x : s, c' x * x) := by
       simp only [hterm, map_sum, TensorProduct.tmul_sum]
     set y := ∑ x : s, c' x * (x : B)
-    have hy : y ∈ maximalIdeal B := sum_mem fun x _ ↦ Ideal.mul_mem_left _ _ x.1.2
+    have hy : y ∈ maximalIdeal B := sum_mem fun x _ ↦ Ideal.mul_mem_left _ _ x.val.property
     have hyker : y ∈ RingHom.ker (algebraMap B κ) := (hκ y).2 hy
     have h0 : kerCotangentToTensor k B κ ((RingHom.ker (algebraMap B κ)).toCotangent ⟨y, hyker⟩) =
         kerCotangentToTensor k B κ 0 := by
@@ -180,7 +180,7 @@ theorem Algebra.FormallySmooth.localization_of_isRegularLocalRing {k A : Type*} 
     obtain ⟨s', hs'⟩ := hπ (s : A)
     have hs'Q : s' ∈ Q.primeCompl := by
       change algebraMap P A s' ∉ q
-      exact hs' ▸ s.2
+      exact hs' ▸ s.property
     refine ⟨IsLocalization.mk' _ a' ⟨s', hs'Q⟩, ?_⟩
     rw [Localization.AtPrime.algebraMap_eq, Localization.localRingHom_mk']
     congr 1

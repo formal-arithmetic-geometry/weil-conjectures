@@ -53,15 +53,15 @@ lemma flat_of_field {K L : Type*} [Field K] [CommRing L] (f : K →+* L) : f.Fla
 /-- The ring map `E ⟶ F` between the universe `u + 1` copies of finite subextensions
 `E ≤ F` of `ℚ̄_ℓ`. -/
 noncomputable def stageMap {E F : FiniteIntermediateField ℓ} (h : E ≤ F) :
-    ULift.{u + 1} E.1 →+* ULift.{u + 1} F.1 :=
+    ULift.{u + 1} E.val →+* ULift.{u + 1} F.val :=
   ULift.ringEquiv.symm.toRingHom.comp
-    ((IntermediateField.inclusion (show E.1 ≤ F.1 from h)).toRingHom.comp
+    ((IntermediateField.inclusion (show E.val ≤ F.val from h)).toRingHom.comp
       ULift.ringEquiv.toRingHom)
 
 /-- The ring map `E ⟶ ℚ̄_ℓ` between universe `u + 1` copies. -/
 noncomputable def toAlgCl (E : FiniteIntermediateField ℓ) :
-    ULift.{u + 1} E.1 →+* ULift.{u + 1} (PadicAlgCl ℓ) :=
-  ULift.ringEquiv.symm.toRingHom.comp (E.1.val.toRingHom.comp ULift.ringEquiv.toRingHom)
+    ULift.{u + 1} E.val →+* ULift.{u + 1} (PadicAlgCl ℓ) :=
+  ULift.ringEquiv.symm.toRingHom.comp (E.val.val.toRingHom.comp ULift.ringEquiv.toRingHom)
 
 lemma toAlgCl_comp_stageMap {E F : FiniteIntermediateField ℓ} (h : E ≤ F) :
     (toAlgCl.{u} ℓ F).comp (stageMap ℓ h) = toAlgCl ℓ E := rfl
@@ -71,7 +71,7 @@ lemma stageMap_comp_stageMap {E F G : FiniteIntermediateField ℓ} (h : E ≤ F)
 
 /-- `Dᵇ_fd(E)`, for the universe `u + 1` copy of `E`. -/
 abbrev FdStage (E : FiniteIntermediateField ℓ) : Type _ :=
-  BoundedFiniteCohomology (ULift.{u + 1} E.1)
+  BoundedFiniteCohomology (ULift.{u + 1} E.val)
 
 /-- `Dᵇ_fd(ℚ̄_ℓ)`, for the universe `u + 1` copy of `ℚ̄_ℓ`. -/
 abbrev FdAlgCl : Type _ :=
@@ -79,13 +79,13 @@ abbrev FdAlgCl : Type _ :=
 
 /-- The derived extension of scalars `D(E) ⥤ D(F)` for `E ≤ F`. -/
 noncomputable def stageDerived {E F : FiniteIntermediateField ℓ} (h : E ≤ F) :
-    DerivedCategory (ModuleCat.{u + 1} (ULift.{u + 1} E.1)) ⥤
-      DerivedCategory (ModuleCat.{u + 1} (ULift.{u + 1} F.1)) :=
+    DerivedCategory (ModuleCat.{u + 1} (ULift.{u + 1} E.val)) ⥤
+      DerivedCategory (ModuleCat.{u + 1} (ULift.{u + 1} F.val)) :=
   ModuleCat.derivedExtendScalars (stageMap ℓ h) (flat_of_field _)
 
 /-- The derived extension of scalars `D(E) ⥤ D(ℚ̄_ℓ)`. -/
 noncomputable def algClDerived (E : FiniteIntermediateField ℓ) :
-    DerivedCategory (ModuleCat.{u + 1} (ULift.{u + 1} E.1)) ⥤
+    DerivedCategory (ModuleCat.{u + 1} (ULift.{u + 1} E.val)) ⥤
       DerivedCategory (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl ℓ))) :=
   ModuleCat.derivedExtendScalars (toAlgCl ℓ E) (flat_of_field _)
 
@@ -119,7 +119,7 @@ noncomputable def stageStageIso {E F G : FiniteIntermediateField ℓ} (h : E ≤
 
 /-- The coherence of the transitivity isomorphisms along `E ≤ F ≤ G`. -/
 lemma stageCompIso_assoc {E F G : FiniteIntermediateField ℓ} (h : E ≤ F) (h' : F ≤ G)
-    (X : DerivedCategory (ModuleCat.{u + 1} (ULift.{u + 1} E.1))) :
+    (X : DerivedCategory (ModuleCat.{u + 1} (ULift.{u + 1} E.val))) :
     (stageCompIso ℓ h).hom.app X ≫ (stageCompIso ℓ h').hom.app ((stageDerived ℓ h).obj X) =
       (stageCompIso ℓ (h.trans h')).hom.app X ≫
         (algClDerived ℓ G).map ((stageStageIso ℓ h h').hom.app X) :=
@@ -127,8 +127,8 @@ lemma stageCompIso_assoc {E F G : FiniteIntermediateField ℓ} (h : E ≤ F) (h'
     (flat_of_field _) (flat_of_field _) (flat_of_field _) (flat_of_field _) (flat_of_field _)
     (flat_of_field _) X
 
-lemma algClDerived_map_smul (E : FiniteIntermediateField ℓ) (r : ULift.{u + 1} E.1)
-    {X Y : DerivedCategory (ModuleCat.{u + 1} (ULift.{u + 1} E.1))} (φ : X ⟶ Y) :
+lemma algClDerived_map_smul (E : FiniteIntermediateField ℓ) (r : ULift.{u + 1} E.val)
+    {X Y : DerivedCategory (ModuleCat.{u + 1} (ULift.{u + 1} E.val))} (φ : X ⟶ Y) :
     (algClDerived ℓ E).map (r • φ) = toAlgCl ℓ E r • (algClDerived ℓ E).map φ :=
   ModuleCat.derivedExtendScalars_map_smul _ _ r φ
 
@@ -136,12 +136,12 @@ lemma algClDerived_map_smul (E : FiniteIntermediateField ℓ) (r : ULift.{u + 1}
 noncomputable def fdTransition {E F : FiniteIntermediateField ℓ} (h : E ≤ F) :
     FdStage.{u} ℓ E ⥤ FdStage.{u} ℓ F :=
   (boundedFiniteCohomology _).lift ((boundedFiniteCohomology _).ι ⋙ stageDerived ℓ h)
-    fun X ↦ ModuleCat.boundedFiniteCohomology_derivedExtendScalars_obj _ _ X.2
+    fun X ↦ ModuleCat.boundedFiniteCohomology_derivedExtendScalars_obj _ _ X.property
 
 /-- The extension of scalars `- ⊗_E ℚ̄_ℓ : Dᵇ_fd(E) ⥤ Dᵇ_fd(ℚ̄_ℓ)`. -/
 noncomputable def fdToAlgCl (E : FiniteIntermediateField ℓ) : FdStage.{u} ℓ E ⥤ FdAlgCl.{u} ℓ :=
   (boundedFiniteCohomology _).lift ((boundedFiniteCohomology _).ι ⋙ algClDerived ℓ E)
-    fun X ↦ ModuleCat.boundedFiniteCohomology_derivedExtendScalars_obj _ _ X.2
+    fun X ↦ ModuleCat.boundedFiniteCohomology_derivedExtendScalars_obj _ _ X.property
 
 /-- The transitivity isomorphism `(- ⊗_E F) ⊗_F ℚ̄_ℓ ≅ - ⊗_E ℚ̄_ℓ`. -/
 noncomputable def fdTransitionCompIso {E F : FiniteIntermediateField ℓ} (h : E ≤ F) :
@@ -161,12 +161,12 @@ noncomputable def fdCocone :
 
 /-- Finitely many elements of `ℚ̄_ℓ` lie in a finite subextension containing a given one. -/
 lemma exists_le_forall_mem (m : FiniteIntermediateField ℓ) (S : Finset (PadicAlgCl ℓ)) :
-    ∃ L : FiniteIntermediateField ℓ, m ≤ L ∧ ∀ x ∈ S, x ∈ L.1 := by
+    ∃ L : FiniteIntermediateField ℓ, m ≤ L ∧ ∀ x ∈ S, x ∈ L.val := by
   let A := IntermediateField.adjoin ℚ_[ℓ] (S : Set (PadicAlgCl ℓ))
   have : FiniteDimensional ℚ_[ℓ] A :=
     IntermediateField.finiteDimensional_adjoin fun x _ ↦ Algebra.IsIntegral.isIntegral x
-  exact ⟨⟨m.1 ⊔ A, inferInstance⟩, le_sup_left (a := m.1),
-    fun x hx ↦ le_sup_right (a := m.1) (IntermediateField.subset_adjoin _ _ hx)⟩
+  exact ⟨⟨m.val ⊔ A, inferInstance⟩, le_sup_left (a := m.val),
+    fun x hx ↦ le_sup_right (a := m.val) (IntermediateField.subset_adjoin _ _ hx)⟩
 
 /-- **(Hom), injectivity**: extension of scalars `Dᵇ_fd(E) ⥤ Dᵇ_fd(ℚ̄_ℓ)` is faithful. -/
 theorem fdCocone_homInj : (fdCocone.{u} ℓ).HomInj := by
@@ -174,7 +174,7 @@ theorem fdCocone_homInj : (fdCocone.{u} ℓ).HomInj := by
   refine ⟨k, le_rfl, ?_⟩
   have : g = g' := by
     ext
-    exact ModuleCat.derivedExtendScalars_map_injective_of_field _ _ x.2 y.2
+    exact ModuleCat.derivedExtendScalars_map_injective_of_field _ _ x.property y.property
       (congr_arg (fun t ↦ t.hom) h)
   rw [this]
 
@@ -192,8 +192,8 @@ private lemma conj_aux {𝒞 : Type*} [Category* 𝒞] {Xi Yj X0 Y0 X1 Y1 XL YL 
   simp
 
 lemma algClDerived_map_sum_stageDerived {m L : FiniteIntermediateField ℓ} (hmL : m ≤ L)
-    {X Y : DerivedCategory (ModuleCat.{u + 1} (ULift.{u + 1} m.1))} {ι : Type*} (t : Finset ι)
-    (a : ι → ULift.{u + 1} L.1) (φ : ι → (X ⟶ Y)) :
+    {X Y : DerivedCategory (ModuleCat.{u + 1} (ULift.{u + 1} m.val))} {ι : Type*} (t : Finset ι)
+    (a : ι → ULift.{u + 1} L.val) (φ : ι → (X ⟶ Y)) :
     (algClDerived ℓ L).map (∑ i ∈ t, a i • (stageDerived ℓ hmL).map (φ i)) =
       (stageCompIso ℓ hmL).inv.app X ≫
         (∑ i ∈ t, toAlgCl ℓ L (a i) • (algClDerived ℓ m).map (φ i)) ≫
@@ -225,18 +225,18 @@ theorem fdCocone_homSurj : (fdCocone.{u} ℓ).HomSurj := by
   let y' := (fdTransition ℓ hj).obj y
   let f' := ((fdCocone ℓ).iso hi).hom.app x ≫ f ≫ ((fdCocone ℓ).iso hj).inv.app y
   obtain ⟨s, hs⟩ := ModuleCat.exists_eq_sum_smul_derivedExtendScalars_map_of_field (toAlgCl ℓ m)
-    (flat_of_field _) x'.2 y'.2 f'.hom
+    (flat_of_field _) x'.property y'.property f'.hom
   obtain ⟨L, hmL, hL⟩ := exists_le_forall_mem ℓ m (s.image fun p ↦ p.1.down)
-  have hL' (p) (hp : p ∈ s) : p.1.down ∈ L.1 := hL _ (Finset.mem_image_of_mem _ hp)
-  let a : s → ULift.{u + 1} L.1 := fun p ↦ ⟨⟨p.1.1.down, hL' p.1 p.2⟩⟩
-  have ha (p : s) : toAlgCl ℓ L (a p) = p.1.1 := rfl
-  let M := (algClDerived ℓ L).map (∑ p : s, a p • (stageDerived ℓ hmL).map p.1.2)
+  have hL' (p) (hp : p ∈ s) : p.1.down ∈ L.val := hL _ (Finset.mem_image_of_mem _ hp)
+  let a : s → ULift.{u + 1} L.val := fun p ↦ ⟨⟨p.val.1.down, hL' p.val p.property⟩⟩
+  have ha (p : s) : toAlgCl ℓ L (a p) = p.val.1 := rfl
+  let M := (algClDerived ℓ L).map (∑ p : s, a p • (stageDerived ℓ hmL).map p.val.2)
   let g' : (fdTransition ℓ (hi.trans hmL)).obj x ⟶ (fdTransition ℓ (hj.trans hmL)).obj y :=
     ObjectProperty.homMk ((stageStageIso ℓ hi hmL).hom.app x.obj ≫
-      (∑ p : s, a p • (stageDerived ℓ hmL).map p.1.2) ≫ (stageStageIso ℓ hj hmL).inv.app y.obj)
+      (∑ p : s, a p • (stageDerived ℓ hmL).map p.val.2) ≫ (stageStageIso ℓ hj hmL).inv.app y.obj)
   refine ⟨L, hi.trans hmL, hj.trans hmL, g', ?_⟩
   ext
-  have hf' : f'.hom = ∑ p : s, p.1.1 • (algClDerived ℓ m).map p.1.2 :=
+  have hf' : f'.hom = ∑ p : s, p.val.1 • (algClDerived ℓ m).map p.val.2 :=
     hs.trans (Finset.sum_coe_sort s (fun p ↦ p.1 • _)).symm
   have ef' : f'.hom = (stageCompIso ℓ hi).inv.app x.obj ≫ f.hom ≫
       (stageCompIso ℓ hj).hom.app y.obj := rfl
@@ -245,13 +245,13 @@ theorem fdCocone_homSurj : (fdCocone.{u} ℓ).HomSurj := by
         (stageCompIso ℓ hmL).hom.app y'.obj := by
     rw [← cancel_epi ((stageCompIso ℓ hmL).hom.app x'.obj), Iso.hom_inv_id_app_assoc]
     exact ((stageCompIso ℓ hmL).hom.naturality φ).symm
-  have hf'' : (∑ p : s, p.1.1 • (algClDerived ℓ m).map p.1.2) =
+  have hf'' : (∑ p : s, p.val.1 • (algClDerived ℓ m).map p.val.2) =
       (stageCompIso ℓ hi).inv.app x.obj ≫ f.hom ≫ (stageCompIso ℓ hj).hom.app y.obj :=
     hf'.symm.trans ef'
   have hM : M = (stageCompIso ℓ hmL).inv.app x'.obj ≫
-      (∑ p : s, p.1.1 • (algClDerived ℓ m).map p.1.2) ≫
+      (∑ p : s, p.val.1 • (algClDerived ℓ m).map p.val.2) ≫
       (stageCompIso ℓ hmL).hom.app y'.obj :=
-    algClDerived_map_sum_stageDerived ℓ hmL Finset.univ a (fun p ↦ p.1.2)
+    algClDerived_map_sum_stageDerived ℓ hmL Finset.univ a (fun p ↦ p.val.2)
   have := conj_aux f.hom ((stageCompIso ℓ hi).app x.obj) ((stageCompIso ℓ hj).app y.obj)
     ((stageCompIso ℓ hmL).app x'.obj) ((stageCompIso ℓ hmL).app y'.obj)
     ((stageCompIso ℓ (hi.trans hmL)).app x.obj) ((stageCompIso ℓ (hj.trans hmL)).app y.obj)
@@ -260,7 +260,7 @@ theorem fdCocone_homSurj : (fdCocone.{u} ℓ).HomSurj := by
     (stageCompIso_assoc ℓ hi hmL x.obj).symm (stageCompIso_assoc ℓ hj hmL y.obj).symm M _ hM hf''
   change f.hom = (stageCompIso ℓ (hi.trans hmL)).hom.app x.obj ≫
     (algClDerived ℓ L).map ((stageStageIso ℓ hi hmL).hom.app x.obj ≫
-      (∑ p : s, a p • (stageDerived ℓ hmL).map p.1.2) ≫ (stageStageIso ℓ hj hmL).inv.app y.obj) ≫
+      (∑ p : s, a p • (stageDerived ℓ hmL).map p.val.2) ≫ (stageStageIso ℓ hj hmL).inv.app y.obj) ≫
       (stageCompIso ℓ (hj.trans hmL)).inv.app y.obj
   simp only [Functor.map_comp, Category.assoc]
   exact this
@@ -280,8 +280,8 @@ theorem fdCocone_essSurjObj : (fdCocone.{u} ℓ).EssSurjObj := by
   obtain ⟨E₀⟩ : Nonempty (FiniteIntermediateField ℓ) := inferInstance
   have h : fromFiniteStage.{u} ℓ d.obj := by
     refine prop_of_boundedFiniteCohomology_of_field _ (fun X hX ↦ ?_) (fun X Y hX hY ↦ ?_)
-      (fun X n hX ↦ ?_) ?_ d.2
-    · obtain ⟨Z, hZ⟩ : ∃ Z : DerivedCategory (ModuleCat.{u + 1} (ULift.{u + 1} E₀.1)),
+      (fun X n hX ↦ ?_) ?_ d.property
+    · obtain ⟨Z, hZ⟩ : ∃ Z : DerivedCategory (ModuleCat.{u + 1} (ULift.{u + 1} E₀.val)),
           IsZero Z := ⟨_, Limits.isZero_zero _⟩
       exact ⟨E₀, ⟨Z, (boundedFiniteCohomology _).prop_of_isZero hZ⟩,
         ⟨((algClDerived ℓ E₀).map_isZero hZ).iso hX⟩⟩
@@ -292,15 +292,15 @@ theorem fdCocone_essSurjObj : (fdCocone.{u} ℓ).EssSurjObj := by
       let y' := (fdTransition ℓ hb).obj y
       have := preservesBinaryBiproducts_of_preservesBiproducts (algClDerived.{u} ℓ k)
       refine ⟨k, ⟨x'.obj ⊞ y'.obj, (boundedFiniteCohomology _).ext_of_isTriangulatedClosed₂ _
-        (binaryBiproductTriangle_distinguished _ _) x'.2 y'.2⟩,
+        (binaryBiproductTriangle_distinguished _ _) x'.property y'.property⟩,
         ⟨(algClDerived ℓ k).mapBiprod _ _ ≪≫ biprod.mapIso
           (((stageCompIso ℓ ha).app x.obj).symm ≪≫ ex)
           (((stageCompIso ℓ hb).app y.obj).symm ≪≫ ey)⟩⟩
     · obtain ⟨a, x, ⟨ex⟩⟩ := hX
-      exact ⟨a, ⟨x.obj⟦n⟧, (boundedFiniteCohomology _).le_shift n _ x.2⟩,
+      exact ⟨a, ⟨x.obj⟦n⟧, (boundedFiniteCohomology _).le_shift n _ x.property⟩,
         ⟨((algClDerived ℓ a).commShiftIso n).app x.obj ≪≫ (shiftFunctor _ n).mapIso ex⟩⟩
     · exact ⟨E₀, ⟨_, @boundedFiniteCohomology_singleFunctor _ _
-        (ModuleCat.of _ (ULift.{u + 1} E₀.1)) (Module.Finite.self _)⟩,
+        (ModuleCat.of _ (ULift.{u + 1} E₀.val)) (Module.Finite.self _)⟩,
         ⟨ModuleCat.derivedExtendScalarsSingleIso _ _⟩⟩
   obtain ⟨E, x, ⟨e⟩⟩ := h
   exact ⟨E, x, ⟨(boundedFiniteCohomology _).isoMk e⟩⟩

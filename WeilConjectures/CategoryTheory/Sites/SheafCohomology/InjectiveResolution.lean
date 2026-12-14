@@ -174,39 +174,45 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 /-- A morphism from the free abelian presheaf on `V` is a section over `V`. -/
 noncomputable def freeYonedaHomAddEquiv (V : C) (P : Cᵒᵖ ⥤ AddCommGrpCat.{v}) :
     (yoneda.obj V ⋙ AddCommGrpCat.free ⟶ P) ≃+ P.obj (op V) where
-  toFun φ := φ.app (op V) (FreeAbelianGroup.of (𝟙 V))
+  toFun φ := φ.app (op V) (FreeAddCommGroup.of (𝟙 V))
   invFun s :=
-    { app T := AddCommGrpCat.ofHom (FreeAbelianGroup.lift fun g ↦ P.map g.op s)
+    { app T := AddCommGrpCat.ofHom (FreeAddCommGroup.lift fun g ↦ P.map g.op s)
       naturality T T' g := by
         apply AddCommGrpCat.hom_ext
-        refine FreeAbelianGroup.lift_ext _ _ fun x ↦ ?_
-        change FreeAbelianGroup.lift _ (FreeAbelianGroup.map _ (FreeAbelianGroup.of x)) =
-          P.map g (FreeAbelianGroup.lift _ (FreeAbelianGroup.of x))
-        rw [FreeAbelianGroup.map_of_apply, FreeAbelianGroup.lift_apply_of,
-          FreeAbelianGroup.lift_apply_of]
+        refine FreeAddCommGroup.lift_ext _ _ fun x ↦ ?_
+        change FreeAddCommGroup.lift (fun g : unop T' ⟶ V ↦ P.map g.op s)
+            (FreeAddCommGroup.map ((yoneda.obj V).map g) (FreeAddCommGroup.of x)) =
+          P.map g (FreeAddCommGroup.lift (fun g : unop T ⟶ V ↦ P.map g.op s)
+            (FreeAddCommGroup.of x))
+        rw [FreeAddCommGroup.map_of_apply, FreeAddCommGroup.lift_apply_of,
+          FreeAddCommGroup.lift_apply_of]
         change P.map (g.unop ≫ x).op s = _
         rw [op_comp, P.map_comp]
         rfl }
   left_inv φ := by
     ext T : 2
     apply AddCommGrpCat.hom_ext
-    refine FreeAbelianGroup.lift_ext _ _ fun x ↦ ?_
-    change FreeAbelianGroup.lift _ (FreeAbelianGroup.of x) = _
-    rw [FreeAbelianGroup.lift_apply_of]
-    have := ConcreteCategory.congr_hom (φ.naturality x.op) (FreeAbelianGroup.of (𝟙 V))
+    refine FreeAddCommGroup.lift_ext _ _ fun x ↦ ?_
+    change FreeAddCommGroup.lift
+      (fun g : unop T ⟶ V ↦ P.map g.op (φ.app (op V) (FreeAddCommGroup.of (𝟙 V))))
+      (FreeAddCommGroup.of x) = _
+    rw [FreeAddCommGroup.lift_apply_of]
+    have := ConcreteCategory.congr_hom (φ.naturality x.op) (FreeAddCommGroup.of (𝟙 V))
     refine this.symm.trans ?_
-    change φ.app T (FreeAbelianGroup.map _ (FreeAbelianGroup.of (𝟙 V))) = _
-    rw [FreeAbelianGroup.map_of_apply]
+    change φ.app T
+      (FreeAddCommGroup.map ((yoneda.obj V).map x.op) (FreeAddCommGroup.of (𝟙 V))) = _
+    rw [FreeAddCommGroup.map_of_apply]
     simp
   right_inv s := by
-    change FreeAbelianGroup.lift _ (FreeAbelianGroup.of _) = s
-    rw [FreeAbelianGroup.lift_apply_of]
+    change FreeAddCommGroup.lift (fun g : V ⟶ V ↦ P.map g.op s)
+      (FreeAddCommGroup.of (𝟙 V)) = s
+    rw [FreeAddCommGroup.lift_apply_of]
     simp
   map_add' _ _ := rfl
 
 lemma freeYonedaHomAddEquiv_apply (V : C) (P : Cᵒᵖ ⥤ AddCommGrpCat.{v})
     (φ : yoneda.obj V ⋙ AddCommGrpCat.free ⟶ P) :
-    freeYonedaHomAddEquiv V P φ = φ.app (op V) (FreeAbelianGroup.of (𝟙 V)) :=
+    freeYonedaHomAddEquiv V P φ = φ.app (op V) (FreeAddCommGroup.of (𝟙 V)) :=
   rfl
 
 variable [HasSheafify J AddCommGrpCat.{v}]
@@ -236,12 +242,12 @@ lemma sheafifyFreeYonedaHomAddEquiv_map_comp {V V' : C} (h : V' ⟶ V)
   erw [freeYonedaHomAddEquiv_apply, freeYonedaHomAddEquiv_apply, NatTrans.comp_app,
     ConcreteCategory.comp_apply]
   have := ConcreteCategory.congr_hom
-    (((sheafificationAdjunction J _).homEquiv _ I f).naturality h.op) (FreeAbelianGroup.of (𝟙 V))
+    (((sheafificationAdjunction J _).homEquiv _ I f).naturality h.op) (FreeAddCommGroup.of (𝟙 V))
   rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at this
   have e : (((Functor.whiskeringRight _ _ _).obj AddCommGrpCat.free).map (yoneda.map h)).app
-      (op V') (FreeAbelianGroup.of (𝟙 V')) =
-      (yoneda.obj V ⋙ AddCommGrpCat.free).map h.op (FreeAbelianGroup.of (𝟙 V)) := by
-    erw [FreeAbelianGroup.map_of_apply, FreeAbelianGroup.map_of_apply]
+      (op V') (FreeAddCommGroup.of (𝟙 V')) =
+      (yoneda.obj V ⋙ AddCommGrpCat.free).map h.op (FreeAddCommGroup.of (𝟙 V)) := by
+    erw [FreeAddCommGroup.map_of_apply, FreeAddCommGroup.map_of_apply]
     simp
   erw [e]
   exact this

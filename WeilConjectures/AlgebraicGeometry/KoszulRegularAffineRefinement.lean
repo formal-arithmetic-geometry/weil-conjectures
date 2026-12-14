@@ -29,21 +29,21 @@ namespace AlgebraicGeometry
 /-- A regular affine chart can be refined inside another affine neighborhood. -/
 theorem koszulRegularImmersion_affine_refinement
     {Z Y : Scheme.{u}} (i : Z ⟶ Y) [IsClosedImmersion i]
-    (U U' : Y.affineOpens) (z : Z) (hz : i z ∈ U.1) (hz' : i z ∈ U'.1)
-    (hU : ∃ (m : ℕ) (f : Fin m → Γ(Y, U.1)),
+    (U U' : Y.affineOpens) (z : Z) (hz : i z ∈ U.val) (hz' : i z ∈ U'.val)
+    (hU : ∃ (m : ℕ) (f : Fin m → Γ(Y, U.val)),
       Ideal.span (Set.range f) = i.ker.ideal U ∧
         RingTheory.Sequence.IsKoszulRegular f) :
-    ∃ U₀ : Y.affineOpens, i z ∈ U₀.1 ∧ U₀.1 ≤ U.1 ∧ U₀.1 ≤ U'.1 ∧
-      ∃ (m : ℕ) (f : Fin m → Γ(Y, U₀.1)),
+    ∃ U₀ : Y.affineOpens, i z ∈ U₀.val ∧ U₀.val ≤ U.val ∧ U₀.val ≤ U'.val ∧
+      ∃ (m : ℕ) (f : Fin m → Γ(Y, U₀.val)),
         Ideal.span (Set.range f) = i.ker.ideal U₀ ∧
           RingTheory.Sequence.IsKoszulRegular f := by
   obtain ⟨m, f, hf, hreg⟩ := hU
-  obtain ⟨s, hs, hzs⟩ := U.2.exists_basicOpen_le ⟨i z, hz'⟩ hz
+  obtain ⟨s, hs, hzs⟩ := U.property.exists_basicOpen_le ⟨i z, hz'⟩ hz
   let U₀ : Y.affineOpens := Y.affineBasicOpen s
-  let A := (Γ(Y, U.1) : Type u)
-  let S := (Γ(Y, U₀.1) : Type u)
+  let A := (Γ(Y, U.val) : Type u)
+  let S := (Γ(Y, U₀.val) : Type u)
   let : Algebra A S := (Y.presheaf.map (homOfLE (Y.basicOpen_le s)).op).hom.toAlgebra
-  have : IsLocalization.Away s S := U.2.isLocalization_basicOpen s
+  have : IsLocalization.Away s S := U.property.isLocalization_basicOpen s
   have : Module.Flat A S := IsLocalization.flat S (Submonoid.powers s)
   refine ⟨U₀, hzs, Y.basicOpen_le s, hs, m, algebraMap A S ∘ f, ?_,
     RingTheory.Sequence.isKoszulRegular_of_flat A S m f hreg⟩

@@ -184,6 +184,16 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace AlgebraicGeometry.Etale
 
+/-- Étale sheaves of modules have coproducts (stated directly: the search times out). -/
+local instance hasCoproducts_etaleModuleSheaf (Λ : Type (u + 1)) [CommRing Λ] (X : Scheme.{u}) :
+    HasCoproducts.{u + 1} (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
+  .mk fun _ ↦ Sheaf.instHasColimitsOfShape
+
+/-- Étale sheaves of abelian groups have coproducts (stated directly: the search times out). -/
+local instance hasCoproducts_etaleAbSheaf (X : Scheme.{u}) :
+    HasCoproducts.{u + 1} (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) :=
+  .mk fun _ ↦ Sheaf.instHasColimitsOfShape
+
 private lemma sigma_comp {C D E : Type*} [Category* C] [Category* D] [Category* E]
     (F : C ⥤ D) (G : D ⥤ E) {I : Type*} (K : I → C)
     [HasCoproductsOfShape I C] [HasCoproductsOfShape I D] [HasCoproductsOfShape I E] :
@@ -377,10 +387,12 @@ theorem isIso_sigmaComparison_rightDerivedLowerStar_of_fixedExponent
     (hK : ∀ i : I, n • 𝟙 (K i) = 0) :
     IsIso (@sigmaComparison _ _ _ _ _
       (rightDerivedLowerStar (ModuleCat.{u + 1} Λ) f) K
-      ((derived_hasCoproducts
-        (C := Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) I).has_colimit _)
-      ((derived_hasCoproducts
-        (C := Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ)) I).has_colimit _)) := by
+      (((derived_hasCoproducts
+        (C := Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))).hasColimitsOfShape_discrete
+          I).has_colimit _)
+      (((derived_hasCoproducts
+        (C := Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))).hasColimitsOfShape_discrete
+          I).has_colimit _)) := by
   classical
   let MX := Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)
   let MY := Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ)

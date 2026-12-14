@@ -137,6 +137,7 @@ lemma isDerivedBaseChange_derivedExtendScalarsAdjunction_unit (K : 𝐃(X, Λ)) 
     Sheaf.IsDerivedBaseChange ((derivedExtendScalarsAdjunction hφ ha X).unit.app K) :=
   fun N ↦ by
     convert ((derivedExtendScalarsAdjunction hφ ha X).homEquiv K N).bijective using 1
+    · rfl
     ext g
     exact ((derivedExtendScalarsAdjunction hφ ha X).homEquiv_unit K N g).symm
 
@@ -230,8 +231,8 @@ lemma nonempty_iso_derivedRestrictScalars_derivedExtendScalars (L : 𝐃(X, Λ))
       ((HomotopyCategory.quotient _ _).obj P')).app
       ((HomotopyCategory.quotient _ _).obj S))).symm
   let i10 := tensorIso e ((_root_.DerivedCategory.quotientCompQhIso _).app S ≪≫
-      ((_root_.DerivedCategory.singleFunctorIsoCompQ _ 0).app c).symm)
-  exact ⟨i1 ≪≫ i2 ≪≫ i3 ≪≫ i4 ≪≫ _root_.DerivedCategory.Q.mapIso (i5 ≪≫ i6) ≪≫ i7 ≪≫ i8 ≪≫
+      (((_root_.DerivedCategory.singleFunctorIsoCompQ _ 0).app c).symm :))
+  exact ⟨i1 ≪≫ i2 ≪≫ i3 ≪≫ i4 ≪≫ (_root_.DerivedCategory.Q.mapIso (i5 ≪≫ i6) :) ≪≫ i7 ≪≫ i8 ≪≫
     i9 ≪≫ i10⟩
 
 include hφ ha in

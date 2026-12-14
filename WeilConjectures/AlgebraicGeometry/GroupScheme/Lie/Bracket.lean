@@ -492,14 +492,14 @@ theorem exists_tangentMul_eq (c : pointsKer G (aug₂ (k := k)))
     exact isLocalHom_of_comp θ aug₁.toRingHom
   have := isLocalHom_of_comp_eq (A := DualNumber k) (B := DualNumber (DualNumber k))
     (πA := aug₁) (πB := aug₂) mul₂ aug₂_comp_mul₂
-  obtain ⟨p, hp, -, hpc⟩ := exists_pointStalkHom_eq mul₂ mul₂_injective c.1
-    (closedPoint_eq_onePoint c.2) (CommRingCat.ofHom θ)
+  obtain ⟨p, hp, -, hpc⟩ := exists_pointStalkHom_eq mul₂ mul₂_injective c.val
+    (closedPoint_eq_onePoint c.property) (CommRingCat.ofHom θ)
     (CommRingCat.hom_ext (RingHom.ext fun a ↦ by
       change kerHom c a = mul₂ (f a)
       exact (hf a).symm))
   have hp' : p ∈ pointsKer G aug₁ := by
     rw [mem_pointsKer, ← aug₂_comp_mul₂, ← points.map_map, hpc]
-    exact mem_pointsKer.1 c.2
+    exact mem_pointsKer.1 c.property
   exact ⟨⟨p, hp'⟩, Subtype.ext hpc⟩
 
 /-- The commutator of `v_ε` and `w_δ` is `u^{(εδ)}` for a tangent vector `u`. -/
@@ -903,8 +903,8 @@ noncomputable abbrev tangentScale (c : k) : pointsKer G aug₁ →* pointsKer G 
 theorem lieEquivTangent_smul (c : k) (x : Lie G) :
     lieEquivTangent G (c • x) = tangentScale c (lieEquivTangent G x) := by
   apply Subtype.ext
-  change inv dualNumbersToSpecOver ≫ ((lieEquiv G).symm ((Scheme.ΓSpecIso (.of k)).inv c • x)).1 =
-    points.map G _ (inv dualNumbersToSpecOver ≫ ((lieEquiv G).symm x).1)
+  change inv dualNumbersToSpecOver ≫ ((lieEquiv G).symm ((Scheme.ΓSpecIso (.of k)).inv c • x)).val =
+    points.map G _ (inv dualNumbersToSpecOver ≫ ((lieEquiv G).symm x).val)
   rw [lieEquiv_symm_smul, points.map]
   change inv dualNumbersToSpecOver ≫ Scheme.dualNumbersScaleOver _ _ ≫ _ = _
   have e : DualNumber.liftElem (R := k) (inr c) (inr_mul_self c) = DualNumber.scale c := by

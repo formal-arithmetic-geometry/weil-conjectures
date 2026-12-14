@@ -32,7 +32,7 @@ variable {A : Type u'} [Ring A] (S : ShortComplex (ModuleCat.{v'} A))
 it is a boundary. -/
 lemma moduleCat_homologyπ_eq_zero_iff (c : S.cycles) :
     S.homologyπ c = 0 ↔ ∃ x : S.X₁, S.f x = S.iCycles c := by
-  have hc : (S.moduleCatCyclesIso.hom c).1 = S.iCycles c :=
+  have hc : (S.moduleCatCyclesIso.hom c).val = S.iCycles c :=
     S.moduleCatCyclesIso_hom_i_apply c
   have h₁ := ConcreteCategory.congr_hom S.π_moduleCatCyclesIso_hom c
   rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at h₁

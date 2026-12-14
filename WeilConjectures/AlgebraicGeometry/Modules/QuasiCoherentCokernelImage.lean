@@ -64,15 +64,15 @@ theorem quasiCoherent_cokernel_image {X : Scheme.{u}} {F G : X.Modules}
     Epi (cokernel.π φ) ∧ φ ≫ cokernel.π φ = 0 ∧
     (cokernel φ).IsQuasicoherent ∧ (Abelian.image φ).IsQuasicoherent ∧
     (∀ U : X.affineOpens,
-      Set.range ((Abelian.image.ι φ).app U.1) = Set.range (φ.app U.1) ∧
-      Function.Surjective ((cokernel.π φ).app U.1) ∧
-      LinearMap.ker ((cokernel.π φ).val.app (op U.1)).hom =
-        LinearMap.range (φ.val.app (op U.1)).hom ∧
-      ∃ e : (Γ(G, U.1) ⧸ LinearMap.range (φ.val.app (op U.1)).hom) ≃ₗ[Γ(X, U.1)]
-          Γ(cokernel φ, U.1),
-        ∀ s : Γ(G, U.1),
-          e ((LinearMap.range (φ.val.app (op U.1)).hom).mkQ s) =
-            (cokernel.π φ).app U.1 s) := by
+      Set.range ((Abelian.image.ι φ).app U.val) = Set.range (φ.app U.val) ∧
+      Function.Surjective ((cokernel.π φ).app U.val) ∧
+      LinearMap.ker ((cokernel.π φ).val.app (op U.val)).hom =
+        LinearMap.range (φ.val.app (op U.val)).hom ∧
+      ∃ e : (Γ(G, U.val) ⧸ LinearMap.range (φ.val.app (op U.val)).hom) ≃ₗ[Γ(X, U.val)]
+          Γ(cokernel φ, U.val),
+        ∀ s : Γ(G, U.val),
+          e ((LinearMap.range (φ.val.app (op U.val)).hom).mkQ s) =
+            (cokernel.π φ).app U.val s) := by
   have := isQuasicoherent_cokernel φ
   have := isQuasicoherent_kernel (cokernel.π φ)
   have hr (W : X.Opens) :
@@ -102,7 +102,7 @@ theorem quasiCoherent_cokernel_image {X : Scheme.{u}} {F G : X.Modules}
     · intro h
       have hz : (cokernel.π φ).app W s = 0 := by
         classical
-        choose V hVW hxV a ha using fun x : W ↦ h x.1 x.2
+        choose V hVW hxV a ha using fun x : W ↦ h x.val x.property
         refine TopCat.Sheaf.eq_of_locally_eq' ⟨(cokernel φ).presheaf,
           (cokernel φ).isSheaf⟩ V W (fun x ↦ homOfLE (hVW x)) ?_ _ _ ?_
         · intro x hx
@@ -113,9 +113,9 @@ theorem quasiCoherent_cokernel_image {X : Scheme.{u}} {F G : X.Modules}
           rfl
       exact (Set.ext_iff.mp (range_map_kernelι W (cokernel.π φ)) s).mpr hz
   · intro U
-    have hp := surjective_affine_of_epi (Abelian.factorThruImage φ) U.2
-    have hq := surjective_affine_of_epi (cokernel.π φ) U.2
-    have hri : Set.range ((Abelian.image.ι φ).app U.1) = Set.range (φ.app U.1) := by
+    have hp := surjective_affine_of_epi (Abelian.factorThruImage φ) U.property
+    have hq := surjective_affine_of_epi (cokernel.π φ) U.property
+    have hri : Set.range ((Abelian.image.ι φ).app U.val) = Set.range (φ.app U.val) := by
       conv_rhs => rw [← Abelian.image.fac φ, Hom.comp_app]
       ext s
       constructor
@@ -123,14 +123,14 @@ theorem quasiCoherent_cokernel_image {X : Scheme.{u}} {F G : X.Modules}
         obtain ⟨a, rfl⟩ := hp t
         exact ⟨a, rfl⟩
       · rintro ⟨a, rfl⟩
-        exact ⟨(Abelian.factorThruImage φ).app U.1 a, rfl⟩
-    have hk : LinearMap.ker ((cokernel.π φ).val.app (op U.1)).hom =
-        LinearMap.range (φ.val.app (op U.1)).hom := by
-      rw [← hr U.1]
+        exact ⟨(Abelian.factorThruImage φ).app U.val a, rfl⟩
+    have hk : LinearMap.ker ((cokernel.π φ).val.app (op U.val)).hom =
+        LinearMap.range (φ.val.app (op U.val)).hom := by
+      rw [← hr U.val]
       ext s
       exact Set.ext_iff.mp hri s
     refine ⟨hri, hq, hk, ?_⟩
-    let q := ((cokernel.π φ).val.app (op U.1)).hom
+    let q := ((cokernel.π φ).val.app (op U.val)).hom
     let e := (Submodule.quotEquivOfEq _ _ hk.symm).trans
       (q.quotKerEquivOfSurjective hq)
     refine ⟨e, fun s ↦ ?_⟩

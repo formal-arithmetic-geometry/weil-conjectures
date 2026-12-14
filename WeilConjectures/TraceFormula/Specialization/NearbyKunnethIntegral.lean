@@ -48,7 +48,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime]
 subextension `E ⊆ ℚ̄_ℓ` (`NearbyCyclesModel.KunnethFormula` for `Λ = 𝒪_E`). -/
 def IntegralKunnethFormula (k' : Type u) [Field k'] (n : ℕ) : Prop :=
   ∀ E : PadicAlgCl.FiniteIntermediateField ℓ,
-    KunnethFormula (Profinite.padicIntegersRingObj ℓ E.1) k' n
+    KunnethFormula (Profinite.padicIntegersRingObj ℓ E.val) k' n
 
 variable {ℓ} {k' : Type u} [Field k'] [IsSepClosed k'] [Fact (ringChar k').Prime]
   [Fact (ringChar k' ≠ ℓ)]
@@ -59,7 +59,7 @@ does the generic-slicing step over `Spec k'⟦t⟧`. -/
 theorem sliceKunnethFormula_padicIntegers {n : ℕ}
     (hIH : IntegralKunnethFormula ℓ (traitSliceField k') n)
     (E : PadicAlgCl.FiniteIntermediateField ℓ) :
-    SliceKunnethFormula (Profinite.padicIntegersRingObj ℓ E.1) k' n := by
+    SliceKunnethFormula (Profinite.padicIntegersRingObj ℓ E.val) k' n := by
   refine ⟨fun {X Y Z X' Y' Z' M N P f₁ f₁' f₂ f₂'} φ₁ φ₂ {qM gM qN gN} hM hN hpb hP hgen hX hY hZ
     {b} hb {m₁ m₂} hle h₁ h₂ {eM} heM {eN} heN {A B} hA hB ↦ ?_⟩
   refine isIso_map_kunnethMap_of_isIso_sliceFst_padicIntegers E hM hN hpb hP hgen hb hA hB ?_
@@ -92,7 +92,7 @@ theorem integralKunnethFormula (n : ℕ) :
       {m₁ m₂} hle h₁ h₂ {eM} heM {eN} heN {A B} hA hB ↦ ?_) hM hN hpb hP hgen hle h₁ h₂ heM heN
     hA hB
   have hslice : 0 < m₁ + m₂ → ∀ E : PadicAlgCl.FiniteIntermediateField ℓ,
-      SliceKunnethFormula (Profinite.padicIntegersRingObj ℓ E.1) k' (m₁ + m₂ - 1) :=
+      SliceKunnethFormula (Profinite.padicIntegersRingObj ℓ E.val) k' (m₁ + m₂ - 1) :=
     fun hpos E ↦ by
       have : Fact (ringChar (traitSliceField k')).Prime :=
         ⟨by rw [ringChar_traitSliceField]; exact Fact.out⟩

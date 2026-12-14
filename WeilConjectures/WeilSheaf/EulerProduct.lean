@@ -74,7 +74,7 @@ theorem IsReal.hasNonnegCoeffs_lFactor_tensorObj {ι : PadicAlgCl l →+* ℂ}
   split_ifs
   · rw [trace_stalk_tensorObj_frobeniusEnd_pow, map_mul]
     set z := ι (LinearMap.trace (PadicAlgCl l) _ ((G.stalk x).frobeniusEnd ^
-      (n / (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1)))
+      (n / (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val)))
     have hz : z = (z.re : ℂ) := (Complex.conj_eq_iff_re.1 (hreal.conj_map_trace_frobeniusEnd_pow
       x _)).symm
     rw [hz, ← Complex.ofReal_mul, ← Complex.ofReal_natCast, ← Complex.ofReal_mul]
@@ -137,7 +137,8 @@ theorem lSeries_mul_localPolynomial_compactlySupportedCohomology_two (ι : Padic
         rw [← coeff_zero_eq_constantCoeff_apply, Polynomial.coeff_coe,
           Polynomial.coeff_zero_eq_eval_zero, Polynomial.eval_comp]
         simpa [Polynomial.coeff_zero_eq_eval_zero,
-          zero_pow ((U ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.2)] using hP (G.stalk x)),
+          zero_pow ((U ↘ Spec (CommRingCat.of k₀)).degreeOver_ne_zero x.property)] using hP (G.stalk
+              x)),
       ← Polynomial.polynomial_map_coe, Polynomial.map_comp, Polynomial.map_pow, Polynomial.map_X]
   rw [key, Polynomial.polynomial_map_coe, Polynomial.polynomial_map_coe, ← map_mul, mul_assoc,
     PowerSeries.inv_mul_cancel _ (hP _), mul_one]

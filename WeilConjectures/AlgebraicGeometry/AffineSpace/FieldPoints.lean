@@ -37,12 +37,12 @@ point `x : Spec L ⟶ 𝔸^ι_k` corresponds to the values `x^*(tᵢ) ∈ Γ(Spe
 coordinates `tᵢ`. -/
 noncomputable def fieldPointsEquivPi :
     (𝔸(ι; Spec (CommRingCat.of k)) ↘ Spec (CommRingCat.of k)).fieldPoints L ≃ (ι → L) where
-  toFun x i := (Scheme.ΓSpecIso (.of L)).hom.hom (x.1.appTop (coord _ i))
+  toFun x i := (Scheme.ΓSpecIso (.of L)).hom.hom (x.val.appTop (coord _ i))
   invFun a := ⟨homOfVector (Spec.map (CommRingCat.ofHom (algebraMap k L)))
     fun i ↦ (Scheme.ΓSpecIso (.of L)).inv.hom (a i), homOfVector_over _ _⟩
   left_inv x := by
     refine Subtype.ext (hom_ext ?_ fun i ↦ ?_)
-    · rw [homOfVector_over, x.2]
+    · rw [homOfVector_over, x.property]
     · rw [homOfVector_appTop_coord, ← CommRingCat.comp_apply, Iso.hom_inv_id,
         CommRingCat.id_apply]
   right_inv a := by
@@ -53,7 +53,7 @@ noncomputable def fieldPointsEquivPi :
 
 lemma fieldPointsEquivPi_apply
     (x : (𝔸(ι; Spec (CommRingCat.of k)) ↘ Spec (CommRingCat.of k)).fieldPoints L) (i : ι) :
-    fieldPointsEquivPi ι k L x i = (Scheme.ΓSpecIso (.of L)).hom.hom (x.1.appTop (coord _ i)) :=
+    fieldPointsEquivPi ι k L x i = (Scheme.ΓSpecIso (.of L)).hom.hom (x.val.appTop (coord _ i)) :=
   rfl
 
 /-- The `L`-rational points of the affine line `𝔸¹_k` over `k` are the elements of `L`: a point
@@ -66,7 +66,8 @@ noncomputable def fieldPointsEquiv :
 
 lemma fieldPointsEquiv_apply
     (x : (𝔸(PUnit.{u + 1}; Spec (CommRingCat.of k)) ↘ Spec (CommRingCat.of k)).fieldPoints L) :
-    fieldPointsEquiv k L x = (Scheme.ΓSpecIso (.of L)).hom.hom (x.1.appTop (coord _ PUnit.unit)) :=
+    fieldPointsEquiv k L x = (Scheme.ΓSpecIso (.of L)).hom.hom (x.val.appTop (coord _
+        PUnit.unit)) :=
   rfl
 
 /-- For `ι = PUnit`, the coordinate of `fieldPointsEquivPi` is `fieldPointsEquiv`. -/

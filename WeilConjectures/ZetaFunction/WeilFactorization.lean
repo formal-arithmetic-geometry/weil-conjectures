@@ -41,7 +41,7 @@ theorem IsWeilFactorization.unique {q d : ℕ} (hq : 1 < q) {Z : PowerSeries ℚ
   have hinj : Function.Injective (Int.castRingHom ℂ) := Int.cast_injective
   have hpure : ∀ (Q : Fin (2 * d + 1) → Polynomial ℤ), (∀ i, (Q i).coeff 0 = 1) →
       WeilRiemannHypothesis q d Q →
-      ∀ i, ((Q i).map (Int.castRingHom ℂ)).IsPureOfWeight q i.1 := by
+      ∀ i, ((Q i).map (Int.castRingHom ℂ)).IsPureOfWeight q i.val := by
     intro Q hQ0 hQrh i
     exact ⟨by rw [Polynomial.coeff_map, hQ0 i]; simp, hQrh i⟩
   -- the two families have the same alternating product, as an identity of rational polynomials
@@ -51,13 +51,13 @@ theorem IsWeilFactorization.unique {q d : ℕ} (hq : 1 < q) {Z : PowerSeries ℚ
     intro Q s
     rw [← Polynomial.coeToPowerSeries.ringHom_apply, map_prod]
     exact Finset.prod_congr rfl fun i _ ↦ Polynomial.coeToPowerSeries.ringHom_apply
-  have hQ : (∏ i ∈ Finset.univ.filter fun i : Fin (2 * d + 1) ↦ Odd i.1,
+  have hQ : (∏ i ∈ Finset.univ.filter fun i : Fin (2 * d + 1) ↦ Odd i.val,
         (P i).map (Int.castRingHom ℚ)) *
-      (∏ i ∈ Finset.univ.filter fun i : Fin (2 * d + 1) ↦ Even i.1,
+      (∏ i ∈ Finset.univ.filter fun i : Fin (2 * d + 1) ↦ Even i.val,
         (P' i).map (Int.castRingHom ℚ)) =
-      (∏ i ∈ Finset.univ.filter fun i : Fin (2 * d + 1) ↦ Odd i.1,
+      (∏ i ∈ Finset.univ.filter fun i : Fin (2 * d + 1) ↦ Odd i.val,
         (P' i).map (Int.castRingHom ℚ)) *
-      (∏ i ∈ Finset.univ.filter fun i : Fin (2 * d + 1) ↦ Even i.1,
+      (∏ i ∈ Finset.univ.filter fun i : Fin (2 * d + 1) ↦ Even i.val,
         (P i).map (Int.castRingHom ℚ)) := by
     refine Polynomial.coe_injective ℚ ?_
     rw [Polynomial.coe_mul, Polynomial.coe_mul, hcoe, hcoe, hcoe, hcoe, ← h.factorization,
@@ -79,9 +79,9 @@ endpoint factors `P 0 = 1 - T` and `P 2 = 1 - q T` are prescribed, and then
 theorem IsWeilFactorization.eq_of_one {q : ℕ} {Z : PowerSeries ℚ}
     {P P' : Fin (2 * 1 + 1) → Polynomial ℤ} (h : IsWeilFactorization q 1 Z P)
     (h' : IsWeilFactorization q 1 Z P') : P = P' := by
-  have he : Finset.univ.filter (fun i : Fin (2 * 1 + 1) ↦ Even i.1) = {0, Fin.last (2 * 1)} := by
+  have he : Finset.univ.filter (fun i : Fin (2 * 1 + 1) ↦ Even i.val) = {0, Fin.last (2 * 1)} := by
     decide
-  have ho : Finset.univ.filter (fun i : Fin (2 * 1 + 1) ↦ Odd i.1) = {1} := by
+  have ho : Finset.univ.filter (fun i : Fin (2 * 1 + 1) ↦ Odd i.val) = {1} := by
     decide
   have h0 : P 0 = P' 0 := h.apply_zero.trans h'.apply_zero.symm
   have h2 : P (Fin.last (2 * 1)) = P' (Fin.last (2 * 1)) :=

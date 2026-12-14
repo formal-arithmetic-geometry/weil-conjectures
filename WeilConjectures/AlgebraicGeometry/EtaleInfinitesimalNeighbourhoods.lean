@@ -43,7 +43,7 @@ theorem etale_on_open_of_etale_infinitesimal_neighbourhoods
   classical
   let I := {x : X // (g : X → S) x ∈ Set.range (i : Z → S)}
   choose U hU hEU using fun x : I =>
-    etale_infinitesimal_pointwise g i J hJ h_etale x.1 x.2
+    etale_infinitesimal_pointwise g i J hJ h_etale x.val x.property
   let W : X.Opens := ⨆ x : I, U x
   refine ⟨W, ?_, ?_⟩
   · intro x hx

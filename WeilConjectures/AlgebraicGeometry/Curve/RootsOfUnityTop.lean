@@ -83,7 +83,7 @@ lemma ker_picDegreeMod [GeometricallyIntegral (X ↘ Spec (.of k))] [Nonempty X]
         hd, ← ofAdd_nsmul, ← ofAdd_neg, ← ofAdd_add, ofAdd_eq_one, nsmul_eq_mul]
       ring
     obtain ⟨L₂, hL₂⟩ := surjective_pow_picardZero (k := k) (X := X) m hm ⟨_, h₀⟩
-    refine ⟨Additive.ofMul (L₁ * L₂.1), ?_⟩
+    refine ⟨Additive.ofMul (L₁ * L₂.val), ?_⟩
     apply Additive.toMul.injective
     rw [zsmulAddGroupHom_apply, natCast_zsmul, toMul_nsmul, toMul_ofMul, mul_pow]
     have := congrArg Subtype.val hL₂

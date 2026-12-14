@@ -48,7 +48,7 @@ lemma ModuleCat.exists_free_prod {R : Type u} [CommRing R] (M : ModuleCat.{u} R)
   · exact ⟨ModuleCat.of R PUnit, inferInstance, inferInstance, fun _ ↦ inferInstance⟩
   obtain ⟨n, π, s, hπ, -, hs⟩ := Module.Finite.exists_comp_eq_id_of_projective R M
   have hexact : Function.Exact (LinearMap.ker π).subtype π := fun x ↦ by simp
-  let e := (hexact.splitSurjectiveEquiv (Submodule.subtype_injective _) ⟨s, hs⟩).1
+  let e := (hexact.splitSurjectiveEquiv (Submodule.subtype_injective _) ⟨s, hs⟩).val
   let e' : (M × LinearMap.ker π) ≃ₗ[R] (Fin n → R) :=
     (LinearEquiv.prodComm R _ _).trans e.symm
   exact ⟨ModuleCat.of R (LinearMap.ker π), Module.Free.of_equiv e'.symm,

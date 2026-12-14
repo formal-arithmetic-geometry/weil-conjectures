@@ -95,10 +95,8 @@ end CategoryTheory
 set_option backward.defeqAttrib.useBackward true
 
 attribute [local implicit_reducible] CategoryTheory.uniformProd CategoryTheory.prod'
-  CategoryTheory.Prod.sectL CategoryTheory.Prod.sectR
-  CategoryTheory.ULift.equivalence CategoryTheory.Monoidal.Transported
-  CategoryTheory.Monoidal.induced TensorConstraintCandidate.operations
-  CoefficientClosedStructure.tensor
+  CategoryTheory.Monoidal.Transported CategoryTheory.Monoidal.induced
+  TensorConstraintCandidate.operations CoefficientClosedStructure.tensor
 
 private def parameterMap {C : Type v} [Category.{w} C]
     (T : C × C ⥤ C) {K K' : C} (f : K ⟶ K') :
@@ -237,6 +235,26 @@ private noncomputable def transportedBraided
 
 attribute [local implicit_reducible] inducingOfMonoidal
 
+private def constraintsCandidate {C : Type v} [Category.{w} C]
+    (m : MonoidalCategory C) (γ : @SymmetricCategory C _ m)
+    (U : C) (δ : m.tensorUnit ≅ U) (T : C × C ⥤ C)
+    (e : T ≅ @MonoidalCategory.tensor C _ m) : TensorConstraintCandidate T U := by
+  let := m
+  let := γ
+  exact {
+    associator := fun A B D ↦
+      e.app (T.obj (A, B), D) ≪≫
+        (MonoidalCategory.tensor C).mapIso ((e.app (A, B)).prod (Iso.refl D)) ≪≫
+        (α_ A B D) ≪≫
+        (MonoidalCategory.tensor C).mapIso ((Iso.refl A).prod (e.app (B, D)).symm) ≪≫
+        (e.app (A, T.obj (B, D))).symm,
+    leftUnitor := fun A ↦ e.app (U, A) ≪≫
+      (MonoidalCategory.tensor C).mapIso (δ.symm.prod (Iso.refl A)) ≪≫ λ_ A,
+    rightUnitor := fun A ↦ e.app (A, U) ≪≫
+      (MonoidalCategory.tensor C).mapIso ((Iso.refl A).prod δ.symm) ≪≫ ρ_ A,
+    braiding := fun A B ↦ e.app (A, B) ≪≫ β_ A B ≪≫ (e.app (B, A)).symm
+  }
+
 private theorem constraintsFromModel
     {C D : Type v} [Category.{w} C] [Category.{w} D]
     (m : MonoidalCategory C) (γ : @SymmetricCategory C _ m)
@@ -255,18 +273,7 @@ private theorem constraintsFromModel
   let := γ
   let := n
   let := β
-  let q : TensorConstraintCandidate T U :=
-    { associator := fun A B D ↦
-        e.app (T.obj (A, B), D) ≪≫
-          (MonoidalCategory.tensor C).mapIso ((e.app (A, B)).prod (Iso.refl D)) ≪≫
-          (α_ A B D) ≪≫
-          (MonoidalCategory.tensor C).mapIso ((Iso.refl A).prod (e.app (B, D)).symm) ≪≫
-          (e.app (A, T.obj (B, D))).symm
-      leftUnitor := fun A ↦ e.app (U, A) ≪≫
-        (MonoidalCategory.tensor C).mapIso (δ.symm.prod (Iso.refl A)) ≪≫ λ_ A
-      rightUnitor := fun A ↦ e.app (A, U) ≪≫
-        (MonoidalCategory.tensor C).mapIso ((Iso.refl A).prod δ.symm) ≪≫ ρ_ A
-      braiding := fun A B ↦ e.app (A, B) ≪≫ β_ A B ≪≫ (e.app (B, A)).symm }
+  let q : TensorConstraintCandidate T U := constraintsCandidate m γ U δ T e
   have hm {P Q : C × C} (f : P ⟶ Q) :
       T.map f = e.hom.app P ≫ (MonoidalCategory.tensor C).map f ≫ e.inv.app Q := by
     rw [← Category.assoc, ← e.hom.naturality]
@@ -298,16 +305,16 @@ private theorem constraintsFromModel
     · intro A B D
       dsimp +instances only [TensorConstraintCandidate.operations,
         CategoryTheory.Functor.id_map, CategoryTheory.Functor.id_obj]
-      simp only [q, Iso.trans_hom, CategoryTheory.Functor.mapIso_hom, Iso.symm_hom,
+      simp only [q, constraintsCandidate, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom,
         MonoidalCategory.tensor_map, Iso.prod_hom, Iso.refl_hom,
         MonoidalCategory.tensorIso_hom, Iso.symm_inv, Category.assoc]
     · intro A
-      dsimp +instances [CategoryTheory.Functor.id_map, q, TensorConstraintCandidate.operations,
-        MonoidalCategory.tensor, MonoidalCategory.tensorIso]
+      dsimp +instances [Functor.id_map, q, constraintsCandidate,
+        TensorConstraintCandidate.operations, MonoidalCategory.tensor, MonoidalCategory.tensorIso]
       simp only [Category.assoc]
     · intro A
-      dsimp +instances [CategoryTheory.Functor.id_map, q, TensorConstraintCandidate.operations,
-        MonoidalCategory.tensor, MonoidalCategory.tensorIso]
+      dsimp +instances [Functor.id_map, q, constraintsCandidate,
+        TensorConstraintCandidate.operations, MonoidalCategory.tensor, MonoidalCategory.tensorIso]
       simp only [Category.assoc]
   -- Realize the faithful model on the required universe-lift category.
   let up : C ≌ ULift.{0} C := ULift.equivalence
@@ -413,7 +420,7 @@ private theorem constraintsFromModel
         up.functor.map (q.braiding A B).hom =
       (γU.toBraidedCategory.braiding (up.functor.obj A) (up.functor.obj B)).hom ≫
         (μup B A ≫ up.functor.map (e.app (B, A)).inv)
-    dsimp only [q, Iso.trans_hom, Iso.symm_hom]
+    dsimp only [q, constraintsCandidate, Iso.trans_hom, Iso.symm_hom]
     simp only [CategoryTheory.Functor.map_comp, Category.assoc,
       Iso.inv_hom_id_map_assoc]
     rw [← Category.assoc, hbraid]
@@ -442,9 +449,9 @@ private theorem constraintsFromModel
       Iso.inv_hom_id_map_assoc]
   · intro A B
     subst τ
-    simp +instances only [q, Iso.trans_hom, Iso.symm_hom, CategoryTheory.Functor.map_comp,
-      Iso.trans_hom, isoWhiskerRight_hom, NatTrans.comp_app, whiskerRight_app,
-      Iso.app_hom, Category.assoc]
+    simp +instances only [q, constraintsCandidate, Iso.trans_hom, Iso.symm_hom,
+      CategoryTheory.Functor.map_comp, isoWhiskerRight_hom, NatTrans.comp_app,
+      whiskerRight_app, Iso.app_hom, Category.assoc]
     simp only [Iso.app_inv]
     have hcan : F.map (e.inv.app (B, A)) ≫ F.map (e.hom.app (B, A)) = 𝟙 _ := by
       rw [← F.map_comp, Iso.inv_hom_id_app, F.map_id]

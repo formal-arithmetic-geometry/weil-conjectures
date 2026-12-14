@@ -60,7 +60,7 @@ lemma iff_ind_etale (R S : Type u) [CommRing R] [CommRing S] [Algebra R S] :
 lemma etale_le_finitePresentation :
     CommAlgCat.etale R ≤ CommAlgCat.finitePresentation R := by
   intro S hS
-  exact (RingHom.etale_algebraMap.mpr hS).2
+  exact (RingHom.etale_algebraMap.mpr hS).finitePresentation
 
 /-- If every stage of a filtered colimit presentation of `S` over `R` is ind-étale,
 then `S` is ind-étale over `R`. -/
@@ -370,7 +370,8 @@ lemma isStableUnderBaseChange : IsStableUnderBaseChange IndEtale := by
   intro R S R' S' _ _ _ _ _ _ _ _ _ _ _ hpush hRS
   rw [iff_ind_etale] at hRS ⊢
   rw [← CommRingCat.isPushout_iff_isPushout] at hpush
-  exact (inferInstance : (MorphismProperty.ind CommRingCat.etale).IsStableUnderCobaseChange).1
+  exact (inferInstance : (MorphismProperty.ind
+      CommRingCat.etale).IsStableUnderCobaseChange).of_isPushout
     hpush.flip hRS
 
 /-- Ind-étale is equivalent to ind-ind-étale. -/
@@ -529,14 +530,14 @@ variable {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
 namespace Subalgebra
 
 instance : IsDirected {A : Subalgebra R S // A.FG} (· ≤ ·) :=
-  ⟨fun A B ↦ ⟨⟨A.1 ⊔ B.1, A.2.sup B.2⟩,
+  ⟨fun A B ↦ ⟨⟨A.val ⊔ B.val, A.property.sup B.property⟩,
     Subtype.coe_le_coe.mp le_sup_left, Subtype.coe_le_coe.mp le_sup_right⟩⟩
 
 variable (R S) in
 /-- The filtered diagram of the finitely generated subalgebras of an `R`-algebra `S`. -/
 @[simps]
 def fgDiag : {A : Subalgebra R S // A.FG} ⥤ CommAlgCat.{u} R where
-  obj A := .of R A.1
+  obj A := .of R A.val
   map h := CommAlgCat.ofHom (Subalgebra.inclusion (Subtype.coe_le_coe.mpr h.le))
   map_id _ := CommAlgCat.hom_ext (AlgHom.ext fun _ ↦ rfl)
   map_comp _ _ := CommAlgCat.hom_ext (AlgHom.ext fun _ ↦ rfl)
@@ -546,7 +547,7 @@ def descFun (c : Cocone (fgDiag R S)) (x : S) : c.pt :=
     ⟨x, Algebra.self_mem_adjoin_singleton R x⟩
 
 lemma descFun_eq {c : Cocone (fgDiag R S)} (A : {A : Subalgebra R S // A.FG})
-    {x : S} (hx : x ∈ A.1) :
+    {x : S} (hx : x ∈ A.val) :
     descFun c x = (c.ι.app A).hom ⟨x, hx⟩ := by
   have h : (⟨Algebra.adjoin R {x}, fg_def.mpr ⟨{x}, Set.finite_singleton x, rfl⟩⟩ :
       {A : Subalgebra R S // A.FG}) ≤ A :=
@@ -590,11 +591,11 @@ def fgColimitPresentation :
     ColimitPresentation {A : Subalgebra R S // A.FG} (CommAlgCat.of R S) where
   diag := fgDiag R S
   ι :=
-    { app A := CommAlgCat.ofHom A.1.val
+    { app A := CommAlgCat.ofHom A.val.val
       naturality _ _ _ := CommAlgCat.hom_ext (AlgHom.ext fun _ ↦ rfl) }
   isColimit :=
     { desc c := CommAlgCat.ofHom (descAlgHom c)
-      fac c A := CommAlgCat.hom_ext (AlgHom.ext fun x ↦ descFun_eq A x.2)
+      fac c A := CommAlgCat.hom_ext (AlgHom.ext fun x ↦ descFun_eq A x.property)
       uniq c m hm := by
         refine CommAlgCat.hom_ext (AlgHom.ext fun x ↦ ?_)
         have key := congrArg (fun f ↦ f.hom ⟨x, Algebra.self_mem_adjoin_singleton R x⟩)
@@ -609,6 +610,6 @@ theorem Algebra.IndEtale.of_forall_fg_etale
     (h : ∀ A : Subalgebra R S, A.FG → Algebra.Etale R A) :
     Algebra.IndEtale R S :=
   ⟨{A : Subalgebra R S // A.FG}, inferInstance, inferInstance,
-    Subalgebra.fgColimitPresentation R S, fun A ↦ h A.1 A.2⟩
+    Subalgebra.fgColimitPresentation R S, fun A ↦ h A.val A.property⟩
 
 end FGColimitPresentation

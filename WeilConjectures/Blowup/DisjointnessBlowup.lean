@@ -76,28 +76,29 @@ disjoint from `V`; so the probe misses `q ⁻¹ (V ∖ U)` and, being open, also
 lemma disjoint_range_closure_preimage_sdiff_of_probe (I₁ I₂ : X.IdealSheafData)
     {U V : X.Opens} (hI₂V : (I₂.support : Set X) ⊆ (V : Set X)ᶜ)
     (hVU : (V : Set X) \ (U : Set X) ⊆ (I₁.support : Set X))
-    (W : X.affineOpens) {b : Γ(X, W.1)} (hb : b ∈ I₁.ideal W)
-    {S : CommRingCat.{u}} (φ : Γ(X, W.1) ⟶ S)
+    (W : X.affineOpens) {b : Γ(X, W.val)} (hb : b ∈ I₁.ideal W)
+    {S : CommRingCat.{u}} (φ : Γ(X, W.val) ⟶ S)
     (hspan : ((I₁ ⊔ I₂).ideal W).map φ.hom = Ideal.span {φ.hom b})
     (c : Spec S ⟶ (I₁ ⊔ I₂).blowup) [IsOpenImmersion c]
-    (hcomp : c ≫ (I₁ ⊔ I₂).blowupMap = Spec.map φ ≫ W.2.fromSpec) :
+    (hcomp : c ≫ (I₁ ⊔ I₂).blowupMap = Spec.map φ ≫ W.property.fromSpec) :
     Disjoint (Set.range c)
       (closure ((I₁ ⊔ I₂).blowupMap ⁻¹' ((V : Set X) \ (U : Set X)))) := by
   refine Disjoint.closure_right ?_ ?_
   · rw [Set.disjoint_left]
     rintro _ ⟨y, rfl⟩ hy
-    have hpt : (I₁ ⊔ I₂).blowupMap (c y) = (Spec.map φ ≫ W.2.fromSpec) y := by
+    have hpt : (I₁ ⊔ I₂).blowupMap (c y) = (Spec.map φ ≫ W.property.fromSpec) y := by
       rw [← Scheme.Hom.comp_apply, hcomp]
-    have hbase : (Spec.map φ ≫ W.2.fromSpec) y ∈ (I₁.support : Set X) := by
+    have hbase : (Spec.map φ ≫ W.property.fromSpec) y ∈ (I₁.support : Set X) := by
       rw [← hpt]; exact hVU hy
-    have hbaseV : (Spec.map φ ≫ W.2.fromSpec) y ∈ (V : Set X) := by
+    have hbaseV : (Spec.map φ ≫ W.property.fromSpec) y ∈ (V : Set X) := by
       rw [← hpt]; exact hy.1
     have hle := Scheme.IdealSheafData.comap_le_comap_of_ideal_map_eq_span
       (I₁ ⊔ I₂) I₁ W hb φ hspan
-    have hmem₁ : y ∈ ((I₁.comap (Spec.map φ ≫ W.2.fromSpec)).support : Set (Spec S)) := by
+    have hmem₁ : y ∈ ((I₁.comap (Spec.map φ ≫ W.property.fromSpec)).support : Set (Spec S)) := by
       rw [Scheme.IdealSheafData.coe_support_comap]
       exact hbase
-    have hmem₂ : y ∈ (((I₁ ⊔ I₂).comap (Spec.map φ ≫ W.2.fromSpec)).support : Set (Spec S)) :=
+    have hmem₂ : y ∈ (((I₁ ⊔ I₂).comap (Spec.map φ ≫ W.property.fromSpec)).support : Set (Spec
+        S)) :=
       Scheme.IdealSheafData.support_antitone hle hmem₁
     rw [Scheme.IdealSheafData.coe_support_comap, Set.mem_preimage,
       Scheme.IdealSheafData.coe_support_sup] at hmem₂
@@ -116,11 +117,11 @@ lemma false_of_probe_of_mem_closure_range {Z Y Z' Y' : Scheme.{u}} {p : Z ⟶ X}
     {r : Z' ⟶ Z} {p' : Z' ⟶ (I₁ ⊔ I₂).blowup}
     (hw : r ≫ p = p' ≫ (I₁ ⊔ I₂).blowupMap)
     {fY : Y' ⟶ Y} {f' : Y' ⟶ Z'} [QuasiCompact f'] (hcomm : f' ≫ r = fY ≫ f)
-    (W : X.affineOpens) {b : Γ(X, W.1)} (hb : b ∈ I₂.ideal W)
-    {S R : CommRingCat.{u}} (φ : Γ(X, W.1) ⟶ S)
+    (W : X.affineOpens) {b : Γ(X, W.val)} (hb : b ∈ I₂.ideal W)
+    {S R : CommRingCat.{u}} (φ : Γ(X, W.val) ⟶ S)
     (hspan : ((I₁ ⊔ I₂).ideal W).map φ.hom = Ideal.span {φ.hom b})
     (κ : Spec R ⟶ Z') [Flat κ] (μ : Spec R ⟶ Spec S)
-    (hfactor : κ ≫ p' ≫ (I₁ ⊔ I₂).blowupMap = μ ≫ Spec.map φ ≫ W.2.fromSpec)
+    (hfactor : κ ≫ p' ≫ (I₁ ⊔ I₂).blowupMap = μ ≫ Spec.map φ ≫ W.property.fromSpec)
     (y : Spec R) (hy₁ : (I₁ ⊔ I₂).blowupMap (p' (κ y)) ∈ (I₁.support : Set X))
     (hy₂ : κ y ∈ closure (Set.range f')) : False := by
   -- The kernel of `f` pulls back into the kernel of its base change `f'`.
@@ -297,19 +298,19 @@ theorem disjoint_closure_range_of_blowupMap_sup {Z Y Z' Y' : Scheme.{u}} {p : Z 
     exact Set.disjoint_left.mp (disjoint_range_closure_preimage_sdiff_of_probe
       I₁ I₂ hI₂V hVU W hb _ hspan _ hcomp) hxc hxb
   -- A chart at a section of `I₂`: run the affine computation on an affine probe of `Z'`.
-  have hxW : (p' ≫ (I₁ ⊔ I₂).blowupMap) x ∈ (W.1 : Set X) := by
+  have hxW : (p' ≫ (I₁ ⊔ I₂).blowupMap) x ∈ (W.val : Set X) := by
     obtain ⟨y₀, hy₀⟩ := hxc
-    have hy₀' : W.2.fromSpec ((Spec.map (CommRingCat.ofHom
+    have hy₀' : W.property.fromSpec ((Spec.map (CommRingCat.ofHom
         (AffineBlowup.awayAlgebraMap ((I₁ ⊔ I₂).ideal W)
-          (reesX ((I₁ ⊔ I₂).ideal W) b hbK)))) y₀) ∈ Set.range W.2.fromSpec := ⟨_, rfl⟩
-    rw [W.2.range_fromSpec] at hy₀'
+          (reesX ((I₁ ⊔ I₂).ideal W) b hbK)))) y₀) ∈ Set.range W.property.fromSpec := ⟨_, rfl⟩
+    rw [W.property.range_fromSpec] at hy₀'
     rwa [Scheme.Hom.comp_apply, ← hy₀, ← Scheme.Hom.comp_apply, hcomp, Scheme.Hom.comp_apply]
   obtain ⟨-, ⟨Ω, hΩ, rfl⟩, hxΩ, hΩsub⟩ :=
     Z'.isBasis_affineOpens.exists_subset_of_mem_open
       (show x ∈ ((p' ⁻¹ᵁ ((I₁ ⊔ I₂).blowupChart W hbK).opensRange ⊓
-          (p' ≫ (I₁ ⊔ I₂).blowupMap) ⁻¹ᵁ W.1 : Z'.Opens) : Set Z') from ⟨hxc, hxW⟩)
+          (p' ≫ (I₁ ⊔ I₂).blowupMap) ⁻¹ᵁ W.val : Z'.Opens) : Set Z') from ⟨hxc, hxW⟩)
       (p' ⁻¹ᵁ ((I₁ ⊔ I₂).blowupChart W hbK).opensRange ⊓
-        (p' ≫ (I₁ ⊔ I₂).blowupMap) ⁻¹ᵁ W.1).isOpen
+        (p' ≫ (I₁ ⊔ I₂).blowupMap) ⁻¹ᵁ W.val).isOpen
   obtain ⟨y, hy⟩ : x ∈ Set.range hΩ.fromSpec := by rw [hΩ.range_fromSpec]; exact hxΩ
   have hμr : Set.range (hΩ.fromSpec ≫ p') ⊆
       Set.range ((I₁ ⊔ I₂).blowupChart W hbK) := by

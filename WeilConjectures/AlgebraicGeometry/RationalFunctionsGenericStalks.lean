@@ -37,7 +37,7 @@ variable {X : Scheme.{u}} {n : ℕ}
 def openAwayFromOtherComponents (i : Fin n) : X.Opens :=
   ⟨(⋃ j ∈ ({i}ᶜ : Set (Fin n)), (components j).val)ᶜ,
     (Set.Finite.isClosed_biUnion (Set.toFinite _) fun j _ =>
-      isClosed_of_mem_irreducibleComponents _ (components j).2).isOpen_compl⟩
+      isClosed_of_mem_irreducibleComponents _ (components j).property).isOpen_compl⟩
 
 variable {components}
 
@@ -66,9 +66,9 @@ lemma mem_openAwayFromOtherComponents (i : Fin n) :
   apply hj
   have hle : (components i).val ⊆ (components j).val := by
     rw [← (hη i).def]
-    exact (isClosed_of_mem_irreducibleComponents _ (components j).2).closure_subset_iff.mpr
+    exact (isClosed_of_mem_irreducibleComponents _ (components j).property).closure_subset_iff.mpr
       (Set.singleton_subset_iff.mpr hηj)
-  have := (components i).2.eq_of_le (components j).2.1 hle
+  have := (components i).property.eq_of_le (components j).property.1 hle
   exact components.injective (Subtype.ext this.symm)
 
 /-- Every dense open contains the generic points of all irreducible components. -/
@@ -109,7 +109,7 @@ theorem exists_ringEquiv_rationalFunctionRing_pi_stalk (X : Scheme.{u}) (n : ℕ
             ∃ ei : (X.rationalFunctionRing : Type u) ≃+* X.presheaf.stalk (η i),
               ∀ r : X.rationalFunctionRing, ei r = e r i) := by
   have hDense : ∀ (U : DenseOpens X) (i : Fin n), η i ∈ U.val :=
-    fun U i => mem_of_dense hη U.2 i
+    fun U i => mem_of_dense hη U.property i
   let c : Cocone (denseOpenSections X) :=
     { pt := CommRingCat.of ((i : Fin n) → X.presheaf.stalk (η i))
       ι :=
@@ -145,10 +145,10 @@ theorem exists_ringEquiv_rationalFunctionRing_pi_stalk (X : Scheme.{u}) (n : ℕ
         ⟨⨆ i, W i, dense_of_forall_mem hη fun i => Opens.mem_iSup.mpr ⟨i, hW i⟩⟩
       have hle : W'.val ≤ U.val := iSup_le fun i => (iW i).le
       have hres : X.presheaf.map (homOfLE hle).op f = 0 := by
-        refine TopCat.Sheaf.eq_of_locally_eq' X.sheaf W W'.val (fun i => Opens.leSupr W i)
+        refine TopCat.Sheaf.eq_of_locally_eq' X.sheaf W W'.val (fun i => Opens.leISup W i)
           le_rfl _ _ fun i => ?_
-        change X.presheaf.map (Opens.leSupr W i).op (X.presheaf.map (homOfLE hle).op f) =
-          X.presheaf.map (Opens.leSupr W i).op 0
+        change X.presheaf.map (Opens.leISup W i).op (X.presheaf.map (homOfLE hle).op f) =
+          X.presheaf.map (Opens.leISup W i).op 0
         rw [map_zero, ← ConcreteCategory.comp_apply, ← Functor.map_comp]
         exact hf i
       have hUW : W' ⟶ U := homOfLE hle
@@ -166,7 +166,7 @@ theorem exists_ringEquiv_rationalFunctionRing_pi_stalk (X : Scheme.{u}) (n : ℕ
     let W' : Fin n → X.Opens := fun i => W i ⊓ openAwayFromOtherComponents components i
     have hW' : ∀ i, η i ∈ W' i := fun i => ⟨hW i, mem_openAwayFromOtherComponents hη i⟩
     let s' : ∀ i, Γ(X, W' i) := fun i => X.presheaf.map (homOfLE inf_le_left).op (s i)
-    have hcompat : TopCat.Presheaf.IsCompatible X.sheaf.1 W' s' := by
+    have hcompat : TopCat.Presheaf.IsCompatible X.sheaf.obj W' s' := by
       intro i j
       by_cases hij : i = j
       · subst hij
@@ -184,13 +184,13 @@ theorem exists_ringEquiv_rationalFunctionRing_pi_stalk (X : Scheme.{u}) (n : ℕ
       ⟨⨆ i, W' i, dense_of_forall_mem hη fun i => Opens.mem_iSup.mpr ⟨i, hW' i⟩⟩
     refine ⟨colimit.ι (denseOpenSections X) (op V) t, funext fun i => ?_⟩
     refine (hφ V t i).trans ?_
-    rw [← X.presheaf.germ_res_apply (Opens.leSupr W' i) (η i) (hW' i) t]
-    rw [show X.presheaf.map (Opens.leSupr W' i).op t = s' i from ht i]
+    rw [← X.presheaf.germ_res_apply (Opens.leISup W' i) (η i) (hW' i) t]
+    rw [show X.presheaf.map (Opens.leISup W' i).op t = s' i from ht i]
     rw [X.presheaf.germ_res_apply, hs]
   let e := RingEquiv.ofBijective φ.hom ⟨hinj, hsurj⟩
   refine ⟨hDense, e, fun U f i => hφ U f i, fun hX => ?_⟩
   have huniv : ∀ i, (components i).val = Set.univ := fun i =>
-    (components i).2.eq_of_le (IrreducibleSpace.isIrreducible_univ X) (Set.subset_univ _)
+    (components i).property.eq_of_le (IrreducibleSpace.isIrreducible_univ X) (Set.subset_univ _)
   have hn : n = 1 := by
     have hmem : (Set.univ : Set X) ∈ irreducibleComponents X :=
       ⟨IrreducibleSpace.isIrreducible_univ X, fun _ _ _ => Set.subset_univ _⟩

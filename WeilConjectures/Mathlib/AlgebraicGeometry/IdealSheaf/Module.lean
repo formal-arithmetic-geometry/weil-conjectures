@@ -113,7 +113,7 @@ noncomputable def idealOfOpens (U : X.Opens) : Ideal Γ(X, U) :=
   RingHom.ker (J.subschemeι.app U).hom
 
 @[simp]
-lemma idealOfOpens_eq_ideal (U : X.affineOpens) : J.idealOfOpens U.1 = J.ideal U :=
+lemma idealOfOpens_eq_ideal (U : X.affineOpens) : J.idealOfOpens U.val = J.ideal U :=
   J.ker_subschemeι_app U
 
 lemma mem_idealOfOpens_iff {U : X.Opens} {x : Γ(X, U)} :
@@ -134,7 +134,7 @@ lemma range_toModulesι_app_eq_idealOfOpens (U : X.Opens) :
 identifies `J.toModules` with the ideal sheaf that `J` is intended to describe: `J` only
 records `J.ideal U` for affine `U`, and that is exactly what `J.toModules` gives back. -/
 lemma range_toModulesι_app (U : X.affineOpens) :
-    Set.range (J.toModulesι.app U.1) = (J.ideal U : Set Γ(X, U.1)) := by
+    Set.range (J.toModulesι.app U.val) = (J.ideal U : Set Γ(X, U.val)) := by
   rw [range_toModulesι_app_eq_idealOfOpens, idealOfOpens_eq_ideal]
 
 instance : Mono J.toModulesι := by

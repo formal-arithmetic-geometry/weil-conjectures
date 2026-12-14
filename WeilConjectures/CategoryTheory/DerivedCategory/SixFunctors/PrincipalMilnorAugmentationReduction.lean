@@ -166,10 +166,12 @@ theorem isIso_reductionModIdeal_of_principalMilnorMorphism
   choose b hb₁ hb₂ using hb
   have hred : IsIso (TM.map u) := isIso_map_of_milnor TM u PK hPK PG hPG
     cK δK cY δY hTK hTY a hu₁ hu₃ hPKM hPGM b hb₁ hb₂
+  have hM : M = (DerivedCategory.singleFunctor _ 0).obj
+      ((Sheaf.quotPowFunctor J I).obj (op 1)) := rfl
   let d : M ≅ (DerivedCategory.singleFunctor _ 0).obj
       ((constantSheaf J (ModuleCat.{u + 1} R)).obj
         (ModuleCat.of R (R ⧸ I))) :=
-    (DerivedCategory.singleFunctor _ 0).mapIso
+    eqToIso hM ≪≫ (DerivedCategory.singleFunctor _ 0).mapIso
       ((constantSheaf J (ModuleCat.{u + 1} R)).mapIso
         ((Submodule.quotEquivOfEq _ _ (pow_one I)).toModuleIso))
   let θ : TM ≅ DerivedCategory.reductionModIdeal J I :=

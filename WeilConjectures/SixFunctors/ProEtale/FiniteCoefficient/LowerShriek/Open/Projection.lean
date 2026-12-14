@@ -169,10 +169,10 @@ lemma isIso_localizationLowerShriekPresheafProjection_app (P : U.ProEtᵒᵖ ⥤
     exact @IsIso.of_isIso_comp_left _ _ _ _ _ _ _ h₁ h₃
   · have : IsEmpty (CostructuredArrow (openImmersionLocalization j).op V) :=
       not_nonempty_iff.mp h
-    have hs := (isColimitEquivIsInitialOfIsEmpty A _).1
+    have hs := (isColimitEquivIsInitialOfIsEmpty A _).toFun
       ((openImmersionLocalization j).op.isPointwiseLeftKanExtensionLeftKanExtensionUnit
         (P ⊗ ((openImmersionLocalization j).op ⋙ Q)) V)
-    have hP := (isColimitEquivIsInitialOfIsEmpty A _).1
+    have hP := (isColimitEquivIsInitialOfIsEmpty A _).toFun
       ((openImmersionLocalization j).op.isPointwiseLeftKanExtensionLeftKanExtensionUnit P V)
     have ht : IsInitial ((((openImmersionLocalization j).op.lan.obj P) ⊗ Q).obj V) :=
       IsInitial.isInitialObj (tensorRight (Q.obj V)) _ hP

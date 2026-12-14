@@ -144,6 +144,7 @@ theorem compactSupportGraph_tensor_evaluation
               (O.obj M)).app K ≫ R.map γ =
         t.app ((V₀.obj M).obj (E.obj K)) := by
     convert hc using 1
+    · rfl
     simp only [projectionMapOfCompactification_app_app, Functor.comp_map,
       Functor.map_comp, Category.assoc, γ]
     rfl

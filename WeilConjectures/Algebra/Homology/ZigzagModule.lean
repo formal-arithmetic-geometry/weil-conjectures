@@ -36,7 +36,7 @@ open Classical in
 `Tₙ(A) = ⨁_{p+q=n} Aₚ,ᵩ` (Stacks, Algebra, Tag 00M1). -/
 abbrev zigzagTotal (A : HomologicalComplex₂ (ModuleCat R) (ComplexShape.down ℕ)
     (ComplexShape.down ℕ)) (n : ℕ) :=
-  ⨁ i : ZigzagIndex n, (A.X i.1.1).X i.1.2
+  ⨁ i : ZigzagIndex n, (A.X i.val.1).X i.val.2
 
 
 open Classical in
@@ -47,11 +47,11 @@ def zigzagRelation (A : HomologicalComplex₂ (ModuleCat R) (ComplexShape.down �
     zigzagTotal A n →ₗ[R] (A.X p).X q :=
   ((A.d (p + 1) p).f q).hom.comp
       (DirectSum.component R (ZigzagIndex n)
-        (fun i : ZigzagIndex n => (A.X i.1.1).X i.1.2)
+        (fun i : ZigzagIndex n => (A.X i.val.1).X i.val.2)
         ⟨(p + 1, q), h⟩) -
     ((A.X p).d (q + 1) q).hom.comp
       (DirectSum.component R (ZigzagIndex n)
-        (fun i : ZigzagIndex n => (A.X i.1.1).X i.1.2)
+        (fun i : ZigzagIndex n => (A.X i.val.1).X i.val.2)
         ⟨(p, q + 1), by omega⟩)
 
 open Classical in
@@ -78,18 +78,18 @@ open Classical in
 (Stacks, Algebra, Tag 00M1). -/
 noncomputable def zigzagBoundaryComponent (A : HomologicalComplex₂ (ModuleCat R)
     (ComplexShape.down ℕ) (ComplexShape.down ℕ)) (n : ℕ)
-    (i : ZigzagIndex (n + 1)) : (A.X i.1.1).X i.1.2 →ₗ[R] zigzagTotal A n :=
-  (if hp : 0 < i.1.1 then
+    (i : ZigzagIndex (n + 1)) : (A.X i.val.1).X i.val.2 →ₗ[R] zigzagTotal A n :=
+  (if hp : 0 < i.val.1 then
     (DirectSum.lof R (ZigzagIndex n)
-      (fun j : ZigzagIndex n => (A.X j.1.1).X j.1.2)
-      ⟨(i.1.1 - 1, i.1.2), by have := i.2; omega⟩).comp
-      ((A.d i.1.1 (i.1.1 - 1)).f i.1.2).hom
+      (fun j : ZigzagIndex n => (A.X j.val.1).X j.val.2)
+      ⟨(i.val.1 - 1, i.val.2), by have := i.property; omega⟩).comp
+      ((A.d i.val.1 (i.val.1 - 1)).f i.val.2).hom
    else 0) +
-  (if hq : 0 < i.1.2 then
+  (if hq : 0 < i.val.2 then
     (DirectSum.lof R (ZigzagIndex n)
-      (fun j : ZigzagIndex n => (A.X j.1.1).X j.1.2)
-      ⟨(i.1.1, i.1.2 - 1), by have := i.2; omega⟩).comp
-      ((A.X i.1.1).d i.1.2 (i.1.2 - 1)).hom
+      (fun j : ZigzagIndex n => (A.X j.val.1).X j.val.2)
+      ⟨(i.val.1, i.val.2 - 1), by have := i.property; omega⟩).comp
+      ((A.X i.val.1).d i.val.2 (i.val.2 - 1)).hom
    else 0)
 
 open Classical in
@@ -125,8 +125,8 @@ noncomputable def zigzagTotalMap {A B : HomologicalComplex₂ (ModuleCat R) (Com
     zigzagTotal A n →ₗ[R] zigzagTotal B n :=
   DirectSum.toModule R (ZigzagIndex n) (zigzagTotal B n) (fun i =>
     (DirectSum.lof R (ZigzagIndex n)
-      (fun j : ZigzagIndex n => (B.X j.1.1).X j.1.2) i).comp
-      ((Φ.f i.1.1).f i.1.2).hom)
+      (fun j : ZigzagIndex n => (B.X j.val.1).X j.val.2) i).comp
+      ((Φ.f i.val.1).f i.val.2).hom)
 
 set_option backward.isDefEq.respectTransparency false in
 open Classical in
@@ -138,15 +138,15 @@ theorem zigzagTotalMap_preserves
       (zigzagBoundaries A n).map (zigzagTotalMap Φ n) ≤ zigzagBoundaries B n := by
   classical
   have component_map (m : ℕ) (i : ZigzagIndex m) (a : zigzagTotal A m) :
-      DirectSum.component R (ZigzagIndex m) (fun j ↦ (B.X j.1.1).X j.1.2) i
+      DirectSum.component R (ZigzagIndex m) (fun j ↦ (B.X j.val.1).X j.val.2) i
         (zigzagTotalMap Φ m a) =
-      (Φ.f i.1.1).f i.1.2
-        (DirectSum.component R (ZigzagIndex m) (fun j ↦ (A.X j.1.1).X j.1.2) i a) := by
+      (Φ.f i.val.1).f i.val.2
+        (DirectSum.component R (ZigzagIndex m) (fun j ↦ (A.X j.val.1).X j.val.2) i a) := by
     suffices h :
-        (DirectSum.component R (ZigzagIndex m) (fun j ↦ (B.X j.1.1).X j.1.2) i).comp
+        (DirectSum.component R (ZigzagIndex m) (fun j ↦ (B.X j.val.1).X j.val.2) i).comp
           (zigzagTotalMap Φ m) =
-        ((Φ.f i.1.1).f i.1.2).hom.comp
-          (DirectSum.component R (ZigzagIndex m) (fun j ↦ (A.X j.1.1).X j.1.2) i) by
+        ((Φ.f i.val.1).f i.val.2).hom.comp
+          (DirectSum.component R (ZigzagIndex m) (fun j ↦ (A.X j.val.1).X j.val.2) i) by
       exact LinearMap.congr_fun h a
     apply DirectSum.linearMap_ext
     intro j

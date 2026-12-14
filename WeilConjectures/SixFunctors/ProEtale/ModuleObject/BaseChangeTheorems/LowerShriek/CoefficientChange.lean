@@ -109,20 +109,20 @@ cartesian square and the extension of scalars `T : 𝒪_E ⟶ E`, the image unde
 base change `Rf_! ⋙ Lg^* ⟶ Lg'^* ⋙ Rf'_!` with `𝒪_E`-coefficients, read through the pullback and
 lower-shriek comparisons of `T`, is compact-support base change with `E`-coefficients. -/
 theorem boundedConstructibleLowerShriekBaseChange_extendScalars (sq : IsPullback g' f' f g)
-    (M : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (M : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     (boundedConstructibleExtendScalars Y'.left ℓ E).map
-        ((boundedConstructibleLowerShriekBaseChange_padicIntegers ℓ E.1 sq).app M) ≫
+        ((boundedConstructibleLowerShriekBaseChange_padicIntegers ℓ E.val sq).app M) ≫
       (boundedConstructibleLowerShriekExtendScalarsIso ℓ E f').hom.app _ ≫
       (ContinuousMapRingObj.boundedConstructibleLowerShriek ℓ E f').map
         ((boundedConstructibleUpperStarExtendScalarsIso ℓ E g').hom.app M) =
     (boundedConstructibleUpperStarExtendScalarsIso ℓ E g).hom.app _ ≫
-      (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ g).map
+      (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.val) ℓ g).map
         ((boundedConstructibleLowerShriekExtendScalarsIso ℓ E f).hom.app M) ≫
       (boundedConstructibleLowerShriekBaseChange_padicSubfield ℓ E sq).app _ := by
   have h := (extendScalarsCoefficientChange ℓ E k).squareCompatible_lowerShriekBaseChange
-    (isIsoRefinementPushforward_padicIntegersPushforwardData ℓ k E.1)
+    (isIsoRefinementPushforward_padicIntegersPushforwardData ℓ k E.val)
     (isIsoRefinementPushforward_continuousMapPushforwardData ℓ k E) sq
-  have h' : ∀ N : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧, _ := h
+  have h' : ∀ N : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧, _ := h
   replace h' := h' M
   simp only [Functor.pasteSquareIso_hom_app, Category.assoc] at h'
   simp only [boundedConstructibleLowerShriekBaseChange_padicSubfield,

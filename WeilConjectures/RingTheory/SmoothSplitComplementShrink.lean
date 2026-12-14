@@ -116,7 +116,7 @@ theorem exists_smooth_split_complement_shrink
       ← IsScalarTower.algebraMap_apply A B C]
     exact eDC.commutes x
   let eDCB : D ≃ₐ[B] C :=
-    { eDC.toRingEquiv with commutes' := RingHom.congr_fun hcomm }
+    .ofCommutes eDC.toRingEquiv (RingHom.congr_fun hcomm)
   have : IsLocalization.Away s C :=
     IsLocalization.isLocalization_of_algEquiv (Submonoid.powers s) eDCB
   have : FormallyEtale B C := FormallyEtale.of_isLocalization (Rₘ := C)

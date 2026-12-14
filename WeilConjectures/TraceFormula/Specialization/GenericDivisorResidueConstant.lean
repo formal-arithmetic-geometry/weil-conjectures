@@ -63,9 +63,9 @@ theorem nearbyCyclesVanishNear_lowerShriek_unit_residueField_of_perfectField [Pe
     (hI : I = IdealSheafData.ofIdealTop (Ideal.span {h}))
     (ζ : (centre X I).left) (hζ : closure {ζ} ∈ irreducibleComponents (centre X I).left)
     (E : PadicAlgCl.FiniteIntermediateField ℓ) :
-    nearbyCyclesVanishNear X I k' (Profinite.continuousMapRingObj (integersResidueField ℓ E.1)) ζ
+    nearbyCyclesVanishNear X I k' (Profinite.continuousMapRingObj (integersResidueField ℓ E.val)) ζ
       ((D(((overRestrictι X I.support.compl).left)_!open⟦
-          Profinite.continuousMapRingObj (integersResidueField ℓ E.1)⟧)).obj (𝟙_ _)) := by
+          Profinite.continuousMapRingObj (integersResidueField ℓ E.val)⟧)).obj (𝟙_ _)) := by
   have := hX.1
   have : IsLocallyNoetherian X.left := LocallyOfFiniteType.isLocallyNoetherian X.hom
   have := (hX.2 (I.subschemeι ζ)).1
@@ -94,9 +94,9 @@ theorem nearbyCyclesVanishNear_lowerShriek_unit_residueField_of_isUniversalHomeo
     (hI₀ : I₀ = IdealSheafData.ofIdealTop (Ideal.span {h₀}))
     (ζ₀ : (centre X₀ I₀).left) (hζ₀ : closure {ζ₀} ∈ irreducibleComponents (centre X₀ I₀).left)
     (E : PadicAlgCl.FiniteIntermediateField ℓ) :
-    nearbyCyclesVanishNear X₀ I₀ k' (Profinite.continuousMapRingObj (integersResidueField ℓ E.1))
+    nearbyCyclesVanishNear X₀ I₀ k' (Profinite.continuousMapRingObj (integersResidueField ℓ E.val))
       ζ₀ ((D(((overRestrictι X₀ I₀.support.compl).left)_!open⟦
-          Profinite.continuousMapRingObj (integersResidueField ℓ E.1)⟧)).obj (𝟙_ _)) := by
+          Profinite.continuousMapRingObj (integersResidueField ℓ E.val)⟧)).obj (𝟙_ _)) := by
   have := hY.1
   have : IrreducibleSpace X₀.left :=
     (IsUniversalHomeomorphism.homeomorph π).symm.surjective.irreducibleSpace
@@ -157,9 +157,9 @@ theorem nearbyCyclesVanishNear_lowerShriek_unit_residueField_of_not_perfectField
     (hI : I = IdealSheafData.ofIdealTop (Ideal.span {h}))
     (ζ : (centre X I).left) (hζ : closure {ζ} ∈ irreducibleComponents (centre X I).left)
     (E : PadicAlgCl.FiniteIntermediateField ℓ) :
-    nearbyCyclesVanishNear X I k' (Profinite.continuousMapRingObj (integersResidueField ℓ E.1)) ζ
+    nearbyCyclesVanishNear X I k' (Profinite.continuousMapRingObj (integersResidueField ℓ E.val)) ζ
       ((D(((overRestrictι X I.support.compl).left)_!open⟦
-          Profinite.continuousMapRingObj (integersResidueField ℓ E.1)⟧)).obj (𝟙_ _)) := by
+          Profinite.continuousMapRingObj (integersResidueField ℓ E.val)⟧)).obj (𝟙_ _)) := by
   have := hX.1
   -- the fields `K = (k')^alg` and `K₀ = k^perf ⊆ K`
   let K := AlgebraicClosure k'
@@ -216,7 +216,7 @@ theorem nearbyCyclesVanishNear_lowerShriek_unit_residueField_of_not_perfectField
     rw [← hπZ.w, Scheme.Hom.comp_base, TopCat.coe_comp]
     exact Set.range_comp_subset_range _ _
   obtain ⟨eL⟩ := nonempty_leftDerivedUpperStar_openImmersionLowerShriek_unit_iso
-    (Profinite.continuousMapRingObj (integersResidueField ℓ E.1)) π
+    (Profinite.continuousMapRingObj (integersResidueField ℓ E.val)) π
     (overRestrictι X I.support.compl).left (overRestrictι X₀ (I.comap π).support.compl).left
     ((X₀.left.isoOfEq (IdealSheafData.support_compl_comap π I)).hom ≫ π ∣_ I.support.compl)
     (isPullback_ι_support_compl_comap π I).w (I.comap π).subschemeι
@@ -224,14 +224,15 @@ theorem nearbyCyclesVanishNear_lowerShriek_unit_residueField_of_not_perfectField
   have h₀' := (nearbyCyclesVanishNear X₀ (I.comap π) K _ (e.symm ζ)).prop_of_iso eL.symm h₀
   -- descent to `X` along the change of trait
   have hMo : DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.1))) _
-      ((finiteCoefficientDerivedEquivalence _ (integersResidueField ℓ E.1)).functor.obj
+      (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.val))) _
+      ((finiteCoefficientDerivedEquivalence _ (integersResidueField ℓ E.val)).functor.obj
         (𝟙_ (DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology
           (overRestrict X I.support.compl).left) Ab.{u + 1})
-          (condensedRingObj (Profinite.continuousMapRingObj (integersResidueField ℓ E.1)) _))))) :=
+          (condensedRingObj (Profinite.continuousMapRingObj (integersResidueField ℓ E.val))
+              _))))) :=
     (isEtaleOrigin_of_isConstructible _ (boundedConstructible_tensorUnit _ _)).plusEtaleOrigin
   have hjMo := ObjectProperty.prop_of_iso _
-    ((finiteCoefficientDerivedOpenImmersionLowerShriekIso (integersResidueField ℓ E.1)
+    ((finiteCoefficientDerivedOpenImmersionLowerShriekIso (integersResidueField ℓ E.val)
       (overRestrictι X I.support.compl).left).app _)
     (plusEtaleOrigin_mapDerivedCategory_openImmersionLowerShriek
       (overRestrictι X I.support.compl).left hMo)
@@ -249,9 +250,9 @@ theorem nearbyCyclesVanishNear_lowerShriek_unit_residueField
     (hI : I = IdealSheafData.ofIdealTop (Ideal.span {h}))
     (ζ : (centre X I).left) (hζ : closure {ζ} ∈ irreducibleComponents (centre X I).left)
     (E : PadicAlgCl.FiniteIntermediateField ℓ) :
-    nearbyCyclesVanishNear X I k' (Profinite.continuousMapRingObj (integersResidueField ℓ E.1)) ζ
+    nearbyCyclesVanishNear X I k' (Profinite.continuousMapRingObj (integersResidueField ℓ E.val)) ζ
       ((D(((overRestrictι X I.support.compl).left)_!open⟦
-          Profinite.continuousMapRingObj (integersResidueField ℓ E.1)⟧)).obj (𝟙_ _)) := by
+          Profinite.continuousMapRingObj (integersResidueField ℓ E.val)⟧)).obj (𝟙_ _)) := by
   by_cases hk : PerfectField k
   · exact nearbyCyclesVanishNear_lowerShriek_unit_residueField_of_perfectField k' hX hh hI ζ hζ E
   · exact nearbyCyclesVanishNear_lowerShriek_unit_residueField_of_not_perfectField k' hk hX hh hI

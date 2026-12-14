@@ -327,7 +327,7 @@ theorem augmentation_comm (X : Scheme.{u}) (P : CochainComplex (Modules l E X) �
 def augmentation (X : Scheme.{u}) (P : CochainComplex (Modules l E X) ℤ) :
     P ⟶ roos l E X P :=
   CochainComplex.ofHom (fun i ↦ biprod.lift ((unitProduct l E X P).f i) 0)
-    (augmentation_comm l E X P)
+    (fun i ↦ (augmentation_comm l E X P i).symm)
 
 end AlgebraicGeometry.ProEtale.AdicCompletion
 
@@ -483,7 +483,7 @@ private def genericCoconeCoordinateIso {C : Type v} [Category.{w} C] [Abelian C]
     (-(CochainComplex.mappingCocone.snd t).v i (i - 1) (by omega))
   inv := biprod.desc ((CochainComplex.mappingCocone.inl t).v i i
     (add_zero i))
-    (-(CochainComplex.mappingCocone.inr t).1.v
+    (-(CochainComplex.mappingCocone.inr t).val.v
       (i - 1) i (by omega))
   hom_inv_id := by
     simpa [biprod.lift_desc] using
@@ -576,7 +576,7 @@ private def roosMap {P P' : CochainComplex (Modules l E X) ℤ} (a : P ⟶ P') :
     roos l E X P ⟶ roos l E X P' :=
   CochainComplex.ofHom
     (fun i ↦ biprod.map ((productMap l E X a).f i) ((productMap l E X a).f (i - 1)))
-    (roosMap_comm l E X a)
+    (fun i ↦ (roosMap_comm l E X a i).symm)
 
 private theorem augmentation_naturality {P P' : CochainComplex (Modules l E X) ℤ}
     (a : P ⟶ P') :

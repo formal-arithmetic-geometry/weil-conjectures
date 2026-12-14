@@ -65,9 +65,9 @@ lemma isZero_leftDerivedFunctor_extendScalars_obj₃
 reduction and rationalization. -/
 theorem isIso_of_isIso_extendScalars_residueField_padicAlgCl
     {K L : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))} (f : K ⟶ L)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))} (f : K ⟶ L)
     (h₁ : IsIso ((Mod.extendScalars (coefficientMap
-      (Profinite.padicIntegersRingObjToResidueField ℓ E.1) X)).leftDerivedFunctor.map f))
+      (Profinite.padicIntegersRingObjToResidueField ℓ E.val) X)).leftDerivedFunctor.map f))
     (h₂ : IsIso ((Mod.extendScalars (coefficientMap
       (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) X)).leftDerivedFunctor.map
         ((Mod.extendScalars (coefficientMap (padicIntegersRingObjToContinuousMapRingObj ℓ E)
@@ -75,7 +75,7 @@ theorem isIso_of_isIso_extendScalars_residueField_padicAlgCl
     IsIso f := by
   obtain ⟨C, g, δ, hT⟩ := distinguished_cocone_triangle f
   have hC₁ := isZero_leftDerivedFunctor_extendScalars_obj₃
-    (Profinite.padicIntegersRingObjToResidueField ℓ E.1) hT h₁
+    (Profinite.padicIntegersRingObjToResidueField ℓ E.val) hT h₁
   let adj := Mod.derivedExtendMapDerivedCategoryAdjunction
     (coefficientMap (padicIntegersRingObjToContinuousMapRingObj ℓ E) X)
   let := adj.leftAdjointCommShift ℤ
@@ -92,8 +92,8 @@ theorem isIso_of_isIso_extendScalars_residueField_padicAlgCl
 on `X_proét` is bounded constructible. -/
 lemma boundedConstructible_extendScalars_padicAlgCl_obj
     {K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))}
-    (hK : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) K) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))}
+    (hK : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) K) :
     boundedConstructible (condensedRingObj (Profinite.padicAlgClRingObj ℓ) X)
       ((Mod.extendScalars (coefficientMap
         (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) X)).leftDerivedFunctor.obj

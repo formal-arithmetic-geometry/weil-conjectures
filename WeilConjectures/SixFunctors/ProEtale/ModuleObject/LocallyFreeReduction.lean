@@ -115,29 +115,30 @@ variable {ℓ : ℕ} [Fact ℓ.Prime] {E : FiniteIntermediateField ℓ}
 
 /-- The reduction of the regular `𝒪_{E,X}`-module modulo `ϖⁿ` is `C(-, 𝒪_E ⧸ ϖⁿ)`. -/
 noncomputable def cokernelGlobalSmulRegularPowIso (X : Scheme.{u})
-    (ϖ : integers ℓ E.1) (hϖ : ϖ ≠ 0) (n : ℕ) :
-    letI := normedFieldOfAlgebra ℓ E.1
+    (ϖ : integers ℓ E.val) (hϖ : ϖ ≠ 0) (n : ℕ) :
+    letI := normedFieldOfAlgebra ℓ E.val
     cokernel ((End.of (Mod.globalSmul (padicIntegersConstSectionRingHom ℓ E X ϖ).hom
-      (Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))) ^ n).asHom ≅
-      continuousMapAbSheaf X (integersModElemPow ℓ E.1 ϖ n) :=
-  letI := normedFieldOfAlgebra ℓ E.1
-  cokernel.mapIso _ _ (asIso (continuousMapComparison X (integers ℓ E.1)))
-      (asIso (continuousMapComparison X (integers ℓ E.1)))
+      (Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))) ^ n).asHom ≅
+      continuousMapAbSheaf X (integersModElemPow ℓ E.val ϖ n) :=
+  letI := normedFieldOfAlgebra ℓ E.val
+  cokernel.mapIso _ _ (asIso (continuousMapComparison X (integers ℓ E.val)))
+      (asIso (continuousMapComparison X (integers ℓ E.val)))
       (End.pow_asHom_comp_eq_comp_pow_asHom _
         (globalSmul_continuousMapCoefficientSectionRingHom_const_comp X ϖ) n) ≪≫
     cokernelIsoOfEq (pow_asHom_continuousMapAbSheafMul X ϖ n) ≪≫
     (cokernelIsCokernel _).coconePointUniqueUpToIso
-      (shortExact_padicIntegersElemPowReductionShortComplex X ℓ E.1 hϖ n).gIsCokernel
+      (shortExact_padicIntegersElemPowReductionShortComplex X ℓ E.val hϖ n).gIsCokernel
 
 /-- The powers of the multiplication by `c ∈ 𝒪_E` on an `𝒪_{E,X}`-module are the
 multiplications by the powers of `c`. -/
 lemma padicIntegersSmul_pow_asHom {X : Scheme.{u}}
     (M : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)) (c : integers ℓ E.1) (n : ℕ) :
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)) (c : integers ℓ E.val) (n : ℕ)
+          :
     (padicIntegersSmul c M ^ n).asHom = (padicIntegersSmul (c ^ n) M).asHom := by
-  let κ := (Mod.toCatCenter (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)).comp
+  let κ := (Mod.toCatCenter (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)).comp
     (padicIntegersConstSectionRingHom ℓ E X)
-  have hκ (a : integers ℓ E.1) : (padicIntegersSmul a M).asHom = (κ a).app M := rfl
+  have hκ (a : integers ℓ E.val) : (padicIntegersSmul a M).asHom = (κ a).app M := rfl
   induction n with
   | zero =>
     rw [pow_zero, pow_zero, hκ, map_one]
@@ -149,15 +150,15 @@ lemma padicIntegersSmul_pow_asHom {X : Scheme.{u}}
 /-- The reduction `M/ϖⁿM` of an `𝒪_{E,X}`-module modulo a uniformiser is killed by `ℓⁿ`. -/
 lemma nsmul_id_cokernelEndPowTower_padicIntegersSmul_eq_zero {X : Scheme.{u}}
     (M : Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))
-    (ϖ : integers ℓ E.1) (hϖ : IsLocalRing.maximalIdeal (integers ℓ E.1) = Ideal.span {ϖ})
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))
+    (ϖ : integers ℓ E.val) (hϖ : IsLocalRing.maximalIdeal (integers ℓ E.val) = Ideal.span {ϖ})
     (n : ℕ) :
     (ℓ ^ n) • 𝟙 ((cokernelEndPowTower (padicIntegersSmul ϖ M)).obj (op n)).X = 0 := by
-  let R := condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X
+  let R := condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X
   let κ := (Mod.toCatCenter R).comp (padicIntegersConstSectionRingHom ℓ E X)
-  have hκ (a : integers ℓ E.1) : (padicIntegersSmul a M).asHom = (κ a).app M := rfl
+  have hκ (a : integers ℓ E.val) : (padicIntegersSmul a M).asHom = (κ a).app M := rfl
   obtain ⟨d, hd⟩ := Ideal.mem_span_singleton'.1
-    (hϖ ▸ natCast_mem_maximalIdeal_integers ℓ E.1)
+    (hϖ ▸ natCast_mem_maximalIdeal_integers ℓ E.val)
   have hN : (ℓ ^ n) • 𝟙 M = (κ (d ^ n)).asHom.app M ≫ (padicIntegersSmul ϖ M ^ n).asHom := by
     rw [padicIntegersSmul_pow_asHom, hκ, ← NatTrans.comp_app, ← End.mul_asHom, ← map_mul,
       ← mul_pow, mul_comm ϖ, hd, ← Nat.cast_pow, map_natCast, ← nsmul_one]
@@ -176,32 +177,32 @@ lemma nsmul_id_cokernelEndPowTower_padicIntegersSmul_eq_zero {X : Scheme.{u}}
 /-- For `g : W ⟶ X`, the reduction modulo `ϖⁿ` of the regular module over `g^* 𝒪_{E,X}` is the
 underlying sheaf of a constant sheaf of finite `ℤ/ℓⁿ`-modules. -/
 lemma isFiniteConstantZModSheaf_cokernel_smulNatTrans_regular {X W : Scheme.{u}} (g : W ⟶ X)
-    (ϖ : integers ℓ E.1) (hϖ : IsLocalRing.maximalIdeal (integers ℓ E.1) = Ideal.span {ϖ})
+    (ϖ : integers ℓ E.val) (hϖ : IsLocalRing.maximalIdeal (integers ℓ E.val) = Ideal.span {ϖ})
     (n : ℕ) :
     IsFiniteConstantZModSheaf (ℓ ^ n) ((Mod.forget
       ((ProEtale.upperStar Ab.{u + 1} g).obj
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))).obj
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))).obj
       (cokernel ((End.of ((Mod.smulNatTrans (Functor.LaxMonoidal.ε
         (ProEtale.upperStar Ab.{u + 1} g) ≫ (ProEtale.upperStar Ab.{u + 1} g).map
           (padicIntegersConstSectionRingHom ℓ E X ϖ).hom)).app
         (Mod.regular ((ProEtale.upperStar Ab.{u + 1} g).obj
-          (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))))) ^ n).asHom)) := by
+          (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))))) ^ n).asHom)) := by
   set F := ProEtale.upperStar Ab.{u + 1} g
-  set R := condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X
+  set R := condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X
   set t := (padicIntegersConstSectionRingHom ℓ E X ϖ).hom
   set s := Functor.LaxMonoidal.ε F ≫ F.map t
-  have hne : ϖ ≠ 0 := fun h ↦ maximalIdeal_integers_ne_bot ℓ E.1 (by
+  have hne : ϖ ≠ 0 := fun h ↦ maximalIdeal_integers_ne_bot ℓ E.val (by
     rw [hϖ, h, Ideal.span_singleton_eq_bot])
-  have := finite_integersModElemPow ℓ E.1 hϖ n
+  have := finite_integersModElemPow ℓ E.val hϖ n
   have h1 : Functor.mapEnd _ F (End.of (Mod.globalSmul t (Mod.regular R))) =
       End.of (Mod.globalSmul s (Mod.regular (F.obj R))) := by
     rw [Mod.globalSmul_regular_obj F t]
     rfl
   refine IsFiniteConstantZModSheaf.of_iso ?_ (isFiniteConstantZModSheaf_constantSheaf
-    (integersModElemPow ℓ E.1 ϖ n) (nsmul_integersModElemPow_eq_zero ℓ E.1 hϖ n))
-  letI := normedFieldOfAlgebra ℓ E.1
+    (integersModElemPow ℓ E.val ϖ n) (nsmul_integersModElemPow_eq_zero ℓ E.val hϖ n))
+  letI := normedFieldOfAlgebra ℓ E.val
   exact (constantSheafCompUpperStarMkIdIso Ab.{u + 1} g).symm.app _ ≪≫
-    F.mapIso (constantSheafIsoContinuousMapRingSheaf X (integersModElemPow ℓ E.1 ϖ n)) ≪≫
+    F.mapIso (constantSheafIsoContinuousMapRingSheaf X (integersModElemPow ℓ E.val ϖ n)) ≪≫
     F.mapIso (cokernelGlobalSmulRegularPowIso X ϖ hne n).symm ≪≫
     cokernelEndPowMapIso F (End.of (Mod.globalSmul t (Mod.regular R))) n ≪≫
     cokernelIsoOfEq (by rw [h1]; rfl) ≪≫
@@ -214,17 +215,17 @@ for a morphism `g : W ⟶ X`, then the pullback `g^*(M/ϖⁿM)` of the reduction
 `ℤ/ℓⁿ`-modules. -/
 theorem isFiniteConstantZModSheaf_upperStar_cokernelEndPowTower {X W : Scheme.{u}} (g : W ⟶ X)
     (M : Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))
-    (ϖ : integers ℓ E.1) (hϖ : IsLocalRing.maximalIdeal (integers ℓ E.1) = Ideal.span {ϖ})
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))
+    (ϖ : integers ℓ E.val) (hϖ : IsLocalRing.maximalIdeal (integers ℓ E.val) = Ideal.span {ϖ})
     (n r : ℕ)
     (e : ((ProEtale.upperStar Ab.{u + 1} g).mapMod
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)).obj M ≅
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)).obj M ≅
       Mod.finiteFree ((ProEtale.upperStar Ab.{u + 1} g).obj
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)) r) :
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)) r) :
     IsFiniteConstantZModSheaf (ℓ ^ n) ((ProEtale.upperStar Ab.{u + 1} g).obj
       ((cokernelEndPowTower (padicIntegersSmul ϖ M)).obj (op n)).X) := by
   set F := ProEtale.upperStar Ab.{u + 1} g
-  set R := condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X
+  set R := condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X
   set t := (padicIntegersConstSectionRingHom ℓ E X ϖ).hom
   set s := Functor.LaxMonoidal.ε F ≫ F.map t
   set φ := (Mod.smulNatTrans s).app (Mod.regular (F.obj R))

@@ -102,7 +102,7 @@ theorem free_of_free_extendScalars_mod_ideal
     have ht := DFunLike.congr_fun hfgreduce ((f.baseChange (R ⧸ I)) t)
     change (f.baseChange (R ⧸ I)) ((g.baseChange (R ⧸ I))
       ((f.baseChange (R ⧸ I)) t)) = (f.baseChange (R ⧸ I)) t at ht
-    simpa only [hfe, LinearEquiv.coe_coe, LinearMap.comp_apply, LinearMap.id_apply] using ht
+    simpa only [hfe, LinearEquiv.coe_toLinearMap, LinearMap.comp_apply, LinearMap.id_apply] using ht
   have hgfsurj : Function.Surjective (g.comp f) :=
     surjective_of_extendScalars_mod_ideal I hunits (ModuleCat.of R A) (ModuleCat.of R A)
       (ModuleCat.ofHom (g.comp f))

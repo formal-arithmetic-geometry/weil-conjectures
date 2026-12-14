@@ -49,7 +49,7 @@ noncomputable def integralMatrixFunctions (ℓ : ℕ) [Fact ℓ.Prime]
 noncomputable def integralFunctionInclusion (ℓ : ℕ) [Fact ℓ.Prime]
     (E : Type) [NormedField E] [NormedAlgebra ℚ_[ℓ] E] (X : Scheme.{u}) :=
   (sheafCompose (Scheme.ProEt.topology X) (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
-    (continuousMapRingSheafMap X (continuousIntegers ℓ E).subtype continuous_subtype_val)
+    (continuousMapRingSheafMap X (continuousIntegers ℓ E).subtype continuous_subtypeVal)
 
 instance (ℓ : ℕ) [Fact ℓ.Prime] (E : Type) [NormedField E]
     [NormedAlgebra ℚ_[ℓ] E] (X : Scheme.{u}) :

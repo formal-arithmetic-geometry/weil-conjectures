@@ -135,13 +135,13 @@ theorem cechFirstSortingPrefixCancellation
   let O := CechPrefixOutgoing p t
   let N := CechPrefixIncoming p t
   let u : O → B := fun x ↦
-    (((-1 : ℤ) ^ x.1.2.1.val * (Equiv.Perm.sign x.1.2.2.1 : ℤ)) *
-      (-1 : ℤ) ^ x.1.2.2.2.val) •
-      f (cechJunction x.1.1 x.1.2.2.1 x.1.2.1 ∘ x.1.2.2.2.succAbove)
+    (((-1 : ℤ) ^ x.val.2.1.val * (Equiv.Perm.sign x.val.2.2.1 : ℤ)) *
+      (-1 : ℤ) ^ x.val.2.2.2.val) •
+      f (cechJunction x.val.1 x.val.2.2.1 x.val.2.1 ∘ x.val.2.2.2.succAbove)
   let z : N → B := fun y ↦
-    ((-1 : ℤ) ^ y.1.1.val *
-      ((-1 : ℤ) ^ y.1.2.2.1.val * (Equiv.Perm.sign y.1.2.2.2 : ℤ))) •
-      f (y.1.1.succAbove ∘ cechJunction y.1.2.1 y.1.2.2.2 y.1.2.2.1)
+    ((-1 : ℤ) ^ y.val.1.val *
+      ((-1 : ℤ) ^ y.val.2.2.1.val * (Equiv.Perm.sign y.val.2.2.2 : ℤ))) •
+      f (y.val.1.succAbove ∘ cechJunction y.val.2.1 y.val.2.2.2 y.val.2.2.1)
   have hO :
       (∑ σ : Equiv.Perm (Fin (p + 2)), ∑ a : Fin (p + 2),
         ∑ τ : Equiv.Perm (Fin (p + 2)), ∑ r : Fin (p + 3),
@@ -167,27 +167,27 @@ theorem cechFirstSortingPrefixCancellation
   have hterm : ∀ x : O, u x = -z (e x) := by
     intro x
     obtain ⟨ha, hr, hj, hσ, hτ⟩ := he x
-    have hq := junction_restrict p x.1.1 x.1.2.2.1 (e x).1.2.1 (e x).1.2.2.2
-      x.1.2.1 (e x).1.2.2.1 ⟨x.1.2.2.2.val, hr⟩ (e x).1.1 ha x.2.2 hσ hτ
-    have hrEq : (⟨x.1.2.2.2.val, hr⟩ : Fin (p + 2)).castSucc = x.1.2.2.2 := rfl
+    have hq := junction_restrict p x.val.1 x.val.2.2.1 (e x).val.2.1 (e x).val.2.2.2
+      x.val.2.1 (e x).val.2.2.1 ⟨x.val.2.2.2.val, hr⟩ (e x).val.1 ha x.property.2 hσ hτ
+    have hrEq : (⟨x.val.2.2.2.val, hr⟩ : Fin (p + 2)).castSucc = x.val.2.2.2 := rfl
     rw [hrEq] at hq
-    have hs := sign_restrict x.1.2.2.1 (e x).1.2.2.2
-      (⟨x.1.2.2.2.val, hr⟩ : Fin (p + 2)) (e x).1.1 hj hτ
+    have hs := sign_restrict x.val.2.2.1 (e x).val.2.2.2
+      (⟨x.val.2.2.2.val, hr⟩ : Fin (p + 2)) (e x).val.1 hj hτ
     dsimp [u, z]
     rw [hq, hs]
     have hcoeff :
-        ((-1 : ℤ) ^ x.1.2.1.val * (Equiv.Perm.sign x.1.2.2.1 : ℤ)) *
-          (-1 : ℤ) ^ x.1.2.2.2.val =
-        -((-1 : ℤ) ^ (e x).1.1.val *
-          ((-1 : ℤ) ^ (e x).1.2.2.1.val *
-            ((-1 : ℤ) ^ (e x).1.1.val * (Equiv.Perm.sign x.1.2.2.1 : ℤ) *
-              (-1 : ℤ) ^ x.1.2.2.2.val))) := by
+        ((-1 : ℤ) ^ x.val.2.1.val * (Equiv.Perm.sign x.val.2.2.1 : ℤ)) *
+          (-1 : ℤ) ^ x.val.2.2.2.val =
+        -((-1 : ℤ) ^ (e x).val.1.val *
+          ((-1 : ℤ) ^ (e x).val.2.2.1.val *
+            ((-1 : ℤ) ^ (e x).val.1.val * (Equiv.Perm.sign x.val.2.2.1 : ℤ) *
+              (-1 : ℤ) ^ x.val.2.2.2.val))) := by
       rw [ha, pow_succ]
-      have hj2 : (-1 : ℤ) ^ (e x).1.1.val * (-1 : ℤ) ^ (e x).1.1.val = 1 := by
+      have hj2 : (-1 : ℤ) ^ (e x).val.1.val * (-1 : ℤ) ^ (e x).val.1.val = 1 := by
         rw [← mul_pow]; norm_num
       linear_combination
-        ((-1 : ℤ) ^ (e x).1.2.2.1.val * (Equiv.Perm.sign x.1.2.2.1 : ℤ) *
-          (-1 : ℤ) ^ x.1.2.2.2.val) * hj2
+        ((-1 : ℤ) ^ (e x).val.2.2.1.val * (Equiv.Perm.sign x.val.2.2.1 : ℤ) *
+          (-1 : ℤ) ^ x.val.2.2.2.val) * hj2
     rw [hcoeff, neg_smul]
   rw [Fintype.sum_equiv e u (fun y ↦ -z y) hterm, Finset.sum_neg_distrib]
   exact neg_add_cancel _

@@ -68,6 +68,44 @@ private structure Layout {W : Scheme.{u}}
 
 attribute [instance] Layout.finite Layout.order
 
+/-- The layout of a tree with a single vertex. -/
+private noncomputable def Layout.ofTip {W : Scheme.{u}}
+    {allowed : ∀ (T : Scheme.{u}), (T ⟶ W) → ∀ (L R : Scheme.{u}),
+      (L ⟶ T) → (R ⟶ T) → Prop}
+    {P : ∀ (T : Scheme.{u}), (T ⟶ W) → Prop} {T : Scheme.{u}} (t : T ⟶ W)
+    (hcompact : CompactSpace T) (hqs : QuasiSeparatedSpace T) (himm : IsImmersion t)
+    (h : P T t) : Layout allowed P T t where
+  α := Unit
+  finite := inferInstance
+  order := inferInstance
+  V := fun _ ↦ _
+  toW := fun _ ↦ t
+  root := ()
+  parent := id
+  left := id
+  right := id
+  leftEdge := fun _ ↦ 𝟙 _
+  rightEdge := fun _ ↦ 𝟙 _
+  leaf := fun _ ↦ True
+  root_scheme := rfl
+  root_map := by simp
+  root_min := by simp
+  parent_root := rfl
+  parent_lt := by simp
+  left_map := by simp
+  right_map := by simp
+  compact := fun _ ↦ hcompact
+  qs := fun _ ↦ hqs
+  immersion := fun _ ↦ himm
+  child := by simp
+  leaf_self := by simp
+  split := by simp
+  admissible := by simp
+  cover := fun x ↦ ⟨(), trivial, ⟨x⟩, ⟨x, rfl⟩⟩
+  disjoint := by simp
+  subset := fun _ ↦ Set.Subset.rfl
+  predicate := fun _ _ ↦ h
+
 private theorem nonempty_layout
     {W : Scheme.{u}}
     {allowed : ∀ (T : Scheme.{u}), (T ⟶ W) → ∀ (L R : Scheme.{u}),
@@ -78,38 +116,7 @@ private theorem nonempty_layout
     Nonempty (Layout allowed P T t) := by
   classical
   induction tree with
-  | tip t hcompact hqs himm =>
-    exact ⟨{
-      α := Unit
-      finite := inferInstance
-      order := inferInstance
-      V := fun _ ↦ _
-      toW := fun _ ↦ t
-      root := ()
-      parent := id
-      left := id
-      right := id
-      leftEdge := fun _ ↦ 𝟙 _
-      rightEdge := fun _ ↦ 𝟙 _
-      leaf := fun _ ↦ True
-      root_scheme := rfl
-      root_map := by simp
-      root_min := by simp
-      parent_root := rfl
-      parent_lt := by simp
-      left_map := by simp
-      right_map := by simp
-      compact := fun _ ↦ hcompact
-      qs := fun _ ↦ hqs
-      immersion := fun _ ↦ himm
-      child := by simp
-      leaf_self := by simp
-      split := by simp
-      admissible := by simp
-      cover := fun x ↦ ⟨(), trivial, ⟨x⟩, ⟨x, rfl⟩⟩
-      disjoint := by simp
-      subset := fun _ ↦ Set.Subset.rfl
-      predicate := fun _ _ ↦ htree }⟩
+  | tip t hcompact hqs himm => exact ⟨Layout.ofTip t hcompact hqs himm htree⟩
   | @node T L R t l r hcompact hqs himm hl hr hlqc hrqc hcover hd ha tl tr ihl ihr =>
     obtain ⟨A⟩ := ihl htree.1
     obtain ⟨B⟩ := ihr htree.2

@@ -94,5 +94,5 @@ theorem residue_kernel_unit_minor_matrix_core
   refine ⟨U, C, g, hC, eX.trans sX, eY.trans sY, ?_⟩
   intro x
   simpa only [LinearEquiv.trans_apply, F, LinearMap.comp_apply,
-    LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply] using hform (eX x)
+    LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply] using hform (eX x)
 end ModuleCat

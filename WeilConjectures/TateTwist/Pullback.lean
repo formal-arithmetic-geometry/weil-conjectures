@@ -87,8 +87,10 @@ noncomputable def upperStarTateTwistDerivedIso (f : X ⟶ Spec (.of k)) (d : ℤ
     L((g)^*⟦Profinite.padicAlgClRingObj ℓ⟧).obj (tateTwistDerived X ℓ d) ≅
       tateTwistDerived X' ℓ d :=
   (CondensedRing.leftDerivedUpperStarIsoMapDerivedCategory _ g).app _ ≪≫
-    ((CondensedRing.upperStar (Profinite.padicAlgClRingObj ℓ) g).mapDerivedCategorySingleFunctor
-      0).app _ ≪≫
+    (show _ ≅ (DerivedCategory.singleFunctor _ 0).obj
+        ((CondensedRing.upperStar (Profinite.padicAlgClRingObj ℓ) g).obj (tateTwist X ℓ d)) from
+      ((CondensedRing.upperStar (Profinite.padicAlgClRingObj ℓ) g).mapDerivedCategorySingleFunctor
+        0).app _) ≪≫
     (DerivedCategory.singleFunctor _ 0).mapIso (upperStarTateTwistIso ℓ g f d)
 
 /-- **The derived pullback of the shifted Tate twist** `ℚ̄_ℓ,X(d)[n]` is `ℚ̄_ℓ,X'(d)[n]`, the

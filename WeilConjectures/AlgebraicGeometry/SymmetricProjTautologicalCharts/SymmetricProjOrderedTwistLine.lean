@@ -61,12 +61,12 @@ theorem exists_ordered_twist_line (S : Scheme.{u}) (E : S.Modules)
         (ProjectiveSpace.twist (ULift.{u} (Fin (r + 1))) S 1) ≅ D.line,
     ∀ V : S.affineOpens, ∀ i : ULift.{u} (Fin (r + 1)),
       (Scheme.Modules.restrictFunctor
-          ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ V.1).ι).map
+          ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ V.val).ι).map
         ((Scheme.Modules.tensorPullback
           (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom).map
         (SheafOfModules.ιFree (R := S.ringCatSheaf) i ≫ b.hom) ≫ D.quotient) =
       (Scheme.Modules.restrictFunctor
-          ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ V.1).ι).map
+          ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ V.val).ι).map
         (((Scheme.Modules.boundaryPullbackComparison
           (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom).app
             (Scheme.Modules.unit S) ≪≫
@@ -90,7 +90,7 @@ theorem exists_ordered_twist_line (S : Scheme.{u}) (E : S.Modules)
   let s (i : ULift.{u} (Fin (r + 1))) : Γ(P, ⊤) :=
     Scheme.Modules.pullbackSection f (ProjectiveSpace.twistOneSection _ S i)
   let U (i : S.affineOpens × ULift.{u} (Fin (r + 1))) : X.Opens :=
-    p ⁻¹ᵁ i.1.1 ⊓ f ⁻¹ᵁ ProjectiveSpace.standardOpen _ S i.2
+    p ⁻¹ᵁ i.1.val ⊓ f ⁻¹ᵁ ProjectiveSpace.standardOpen _ S i.2
   have hU : (⨆ i, U i) = ⊤ := by
     apply top_le_iff.mp
     intro x _

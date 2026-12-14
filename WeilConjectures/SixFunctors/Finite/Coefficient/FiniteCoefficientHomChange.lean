@@ -110,13 +110,13 @@ private theorem finiteChangeEvaluation_naturality
     exact (S.adjunction K').counit.naturality g
   have hh : Prod.mkHom f.op g =
       Prod.mkHom f.op (𝟙 M) ≫ Prod.mkHom (𝟙 (op K')) g := by
-    ext <;> simp only [prod_comp_fst, prod_comp_snd, Category.comp_id, Category.id_comp]
+    ext <;> simp only [prod_comp, Category.comp_id, Category.id_comp]
   rw [hh, H.map_comp]
   have ht : Prod.mkHom
       (H.map (Prod.mkHom f.op (𝟙 M)) ≫ H.map (Prod.mkHom (𝟙 (op K')) g)) (𝟙 K') =
       Prod.mkHom (H.map (Prod.mkHom f.op (𝟙 M))) (𝟙 K') ≫
         Prod.mkHom (H.map (Prod.mkHom (𝟙 (op K')) g)) (𝟙 K') := by
-    ext <;> simp only [prod_comp_fst, prod_comp_snd, Category.comp_id]
+    ext <;> simp only [prod_comp, Category.comp_id]
   rw [ht, S.tensor.map_comp, Category.assoc, hg, ← Category.assoc, hf, Category.assoc]
 
 private theorem finiteChangeUncurry

@@ -352,7 +352,7 @@ lemma maximalIdeal_integers_ne_bot : IsLocalRing.maximalIdeal (integers l E) ≠
   have hx : x ∈ IsLocalRing.maximalIdeal (integers l E) := by
     rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
     rintro ⟨⟨_, y, h, -⟩, rfl⟩
-    have hy : valuationOfAlgebra l E (y : E) ≤ 1 := y.2
+    have hy : valuationOfAlgebra l E (y : E) ≤ 1 := y.property
     have h' : valuationOfAlgebra l E ((x : E) * (y : E)) = 1 := by
       simpa using congrArg (fun z : integers l E ↦ valuationOfAlgebra l E (z : E)) h
     rw [map_mul] at h'

@@ -38,7 +38,7 @@ theorem isColimit_ringedNegativeKoszulTensor_of_basis
         (fun i ↦ ⟨(ρ (a i)).val, (ρ (a i)).property⟩) m).X n)
       (fun I : {I : Finset (Fin (r + 1)) // n = -(I.card : ℤ)} ↦
         ringedNegativeKoszulBasis O (r + 1)
-          (fun i ↦ ⟨(ρ (a i)).val, (ρ (a i)).property⟩) m I.1 n)))) :
+          (fun i ↦ ⟨(ρ (a i)).val, (ρ (a i)).property⟩) m I.val n)))) :
     Nonempty (IsColimit (Cofan.mk
       (((ringedNegativeKoszulTensor O ρ a m).obj K).X q)
       (ringedNegativeKoszulSummand O ρ a m K q))) := by
@@ -54,7 +54,7 @@ theorem isColimit_ringedNegativeKoszulTensor_of_basis
     (fun i ↦ ⟨(ρ (a i)).val, (ρ (a i)).property⟩) m
   let B (n : ℤ) (I : {I : Finset (Fin (r + 1)) // n = -(I.card : ℤ)}) :=
     ringedNegativeKoszulBasis O (r + 1)
-      (fun i ↦ ⟨(ρ (a i)).val, (ρ (a i)).property⟩) m I.1 n
+      (fun i ↦ ⟨(ρ (a i)).val, (ρ (a i)).property⟩) m I.val n
   let hc (p n : ℤ) :=
     Cofan.isColimitMapCoconeEquiv (MonoidalCategory.tensorLeft (K.X p)) _
       (Cofan.mk (Q.X n) (B n))
@@ -63,9 +63,9 @@ theorem isColimit_ringedNegativeKoszulTensor_of_basis
       (p n : ℤ) (hpq : p + n = q) :=
     (hc p n).desc (Cofan.mk s.pt (fun I ↦
       (MonoidalCategory.rightUnitor (K.X p)).hom ≫
-        (K.XIsoOfEq (show p = q + (I.1.card : ℤ) by
-          have := I.2
-          omega)).hom ≫ s.inj I.1))
+        (K.XIsoOfEq (show p = q + (I.val.card : ℤ) by
+          have := I.property
+          omega)).hom ≫ s.inj I.val))
   refine ⟨Cofan.IsColimit.mk _ (fun s ↦
     HomologicalComplex.mapBifunctorDesc (K₁ := K) (K₂ := Q)
       (F := MonoidalCategory.curriedTensor _) (c := ComplexShape.up ℤ)
@@ -79,9 +79,9 @@ theorem isColimit_ringedNegativeKoszulTensor_of_basis
     have hf := (hc (q + I.card) (-(I.card : ℤ))).fac
       (Cofan.mk s.pt (fun L ↦
         (MonoidalCategory.rightUnitor (K.X (q + I.card))).hom ≫
-          (K.XIsoOfEq (show q + (I.card : ℤ) = q + (L.1.card : ℤ) by
-            have := L.2
-            omega)).hom ≫ s.inj L.1)) ⟨⟨I, rfl⟩⟩
+          (K.XIsoOfEq (show q + (I.card : ℤ) = q + (L.val.card : ℤ) by
+            have := L.property
+            omega)).hom ≫ s.inj L.val)) ⟨⟨I, rfl⟩⟩
     simpa [d, MonoidalCategory.tensorLeft, Category.assoc] using
       congrArg ((MonoidalCategory.rightUnitor (K.X (q + I.card))).inv ≫ ·) hf
   · intro s f hf
@@ -97,9 +97,9 @@ theorem isColimit_ringedNegativeKoszulTensor_of_basis
     have hfac := (hc (q + I.card) (-(I.card : ℤ))).fac
       (Cofan.mk s.pt (fun L ↦
         (MonoidalCategory.rightUnitor (K.X (q + I.card))).hom ≫
-          (K.XIsoOfEq (show q + (I.card : ℤ) = q + (L.1.card : ℤ) by
-            have := L.2
-            omega)).hom ≫ s.inj L.1)) ⟨⟨I, rfl⟩⟩
+          (K.XIsoOfEq (show q + (I.card : ℤ) = q + (L.val.card : ℤ) by
+            have := L.property
+            omega)).hom ≫ s.inj L.val)) ⟨⟨I, rfl⟩⟩
     rw [HomologicalComplex.ι_mapBifunctorDesc]
     have hi := hf I
     change (MonoidalCategory.rightUnitor _).inv ≫

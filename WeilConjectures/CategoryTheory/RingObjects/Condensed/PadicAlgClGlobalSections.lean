@@ -101,9 +101,9 @@ theorem constRingHom_surjective : Function.Surjective (constRingHom.{u} ℓ) := 
     (inv (Functor.LaxMonoidal.ε (presheafToSheaf (coherentTopology Profinite.{u}) Ab.{u + 1}))
       ≫ x.hom)
   let b := x'.app (op (Profinite.of PUnit.{u + 1})) (ULift.up 1)
-  refine ⟨b.down.1 PUnit.unit, ?_⟩
+  refine ⟨b.down.val PUnit.unit, ?_⟩
   have hx : x' = (Functor.ringHomΓCompForget₂ (padicAlgClCondensedRing ℓ).obj
-      (constSectionRingHom ℓ) (fun _ _ ↦ rfl) (b.down.1 PUnit.unit)).hom := by
+      (constSectionRingHom ℓ) (fun _ _ ↦ rfl) (b.down.val PUnit.unit)).hom := by
     ext S n
     obtain ⟨m⟩ := n
     have key : x'.app S (ULift.up 1) = (padicAlgClRingObj ℓ).obj.map

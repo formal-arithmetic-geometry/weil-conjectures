@@ -124,6 +124,7 @@ noncomputable def derivedGlobalSectionsUnitIso {Z W : Scheme.{u}} (e : Z ≅ W) 
       (adicLowerStarCompGlobalSectionsIso l e.hom)).app _ ≪≫
     (adicGlobalSections l W).rightDerivedFunctor.mapIso
       (((e.hom)_*ᵃ[l].mapDerivedCategorySingleFunctor 0).app _ ≪≫
+        eqToIso (Functor.comp_obj _ _ _) ≪≫
         (DerivedCategory.singleFunctor _ 0).mapIso (adicLowerStarUnitIso l e))
 
 /-- The transport of derived global sections is compatible with composition. -/
@@ -159,7 +160,7 @@ lemma derivedGlobalSectionsUnitIso_trans {X Y Z : Scheme.{u}} (e : X ≅ Y) (e' 
     rw [hU, Iso.symm_hom, Iso.inv_hom_id_app_assoc]
   ext
   simp only [derivedGlobalSectionsUnitIso, Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom,
-    Category.assoc]
+    Category.assoc, eqToIso.hom, eqToHom_refl, Category.id_comp]
   erw [(Functor.rightDerivedFunctorIsoMapDerivedCategoryComp
     (adicLowerStarCompGlobalSectionsIso l e'.hom)).hom.naturality_assoc]
   erw [reassoc_of% hA]

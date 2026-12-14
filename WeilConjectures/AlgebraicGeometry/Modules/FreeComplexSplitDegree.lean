@@ -37,7 +37,7 @@ matrices of global functions on `X`, and `y` a point at which
 `rank A₂(y) + rank A₃(y) = |ι₂|`. Then on an open neighbourhood `W` of `y`, after pulling back
 along any `g : Z ⟶ X` with image in `W`, the middle term of `A₁` and `A₂` is split with
 cohomology free of rank `k`. -/
-theorem exists_opens_hasSplitHomology_of_rank_add_eq {κ ι₀ ι₁ ι₂ ι₃ : Type*} [Fintype κ]
+theorem exists_opens_hasSplitHomology_of_rank_add_eq {κ ι₀ ι₁ ι₂ ι₃ : Type*} [Finite κ]
     [Fintype ι₀] [Fintype ι₁] [Fintype ι₂] [Finite ι₃] [DecidableEq ι₁]
     (A₀ : Matrix ι₀ κ Γ(X, ⊤)) (A₁ : Matrix ι₁ ι₀ Γ(X, ⊤))
     (A₂ : Matrix ι₂ ι₁ Γ(X, ⊤)) (A₃ : Matrix ι₃ ι₂ Γ(X, ⊤)) (h₁₀ : A₁ * A₀ = 0)
@@ -52,6 +52,7 @@ theorem exists_opens_hasSplitHomology_of_rank_add_eq {κ ι₀ ι₁ ι₂ ι₃
       Matrix.HasSplitHomology (A₁.map g.appTop) (A₂.map g.appTop) (Fin k) := by
   classical
   have := Fintype.ofFinite ι₃
+  have := Fintype.ofFinite κ
   -- split factorisations of the two differentials near `y`
   obtain ⟨Wa, hya, ha⟩ := exists_opens_split_of_rank_add_eq _ _ h₁₀ y h₀
   obtain ⟨Wb, hyb, hb⟩ := exists_opens_split_of_rank_add_eq _ _ h₃₂ y h₂

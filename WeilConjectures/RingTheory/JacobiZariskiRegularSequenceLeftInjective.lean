@@ -102,7 +102,7 @@ theorem jacobiZariski_left_injective_of_regularSequence
     let d := P.cotangentComplex.baseChange C
     let g := (Extension.Cotangent.map F).liftBaseChange C
     ∃ u : LinearMap.ker d →ₗ[C] H1Cotangent A C,
-      (∀ x : LinearMap.ker d, Q.h1Cotangentι (u x) = g x.1) ∧ Function.Injective u := by
+      (∀ x : LinearMap.ker d, Q.h1Cotangentι (u x) = g x.val) ∧ Function.Injective u := by
   classical
   dsimp only
   let P := Generators.self A B

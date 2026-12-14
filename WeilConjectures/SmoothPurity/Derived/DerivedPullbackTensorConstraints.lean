@@ -1317,7 +1317,8 @@ private theorem scalarUnit_leftSquare_of_eq {A B : Type*} [Category* A] [Categor
     c.hom.app (UA, X) ≫ TB.map (Prod.mkHom ((eqToIso hG).app UA ≪≫ eG).hom (𝟙 _)) ≫
       (luB (G'.obj X)).hom = G'.map (luA X).hom := by
   subst hG hc
-  simpa [Functor.isoWhiskerLeft, Functor.isoWhiskerRight, NatTrans.prod] using h X
+  simpa [Functor.isoWhiskerLeft, Functor.isoWhiskerRight, NatTrans.prod,
+    ← prod_id] using h X
 
 private theorem scalarUnit_rightSquare_of_eq {A B : Type*} [Category* A] [Category* B]
     (TA : A × A ⥤ A) (TB : B × B ⥤ B) {G G' : A ⥤ B} (hG : G' = G)
@@ -1331,7 +1332,8 @@ private theorem scalarUnit_rightSquare_of_eq {A B : Type*} [Category* A] [Catego
     c.hom.app (X, UA) ≫ TB.map (Prod.mkHom (𝟙 _) ((eqToIso hG).app UA ≪≫ eG).hom) ≫
       (ruB (G'.obj X)).hom = G'.map (ruA X).hom := by
   subst hG hc
-  simpa [Functor.isoWhiskerLeft, Functor.isoWhiskerRight, NatTrans.prod] using h X
+  simpa [Functor.isoWhiskerLeft, Functor.isoWhiskerRight, NatTrans.prod,
+    ← prod_id] using h X
 
 /-- The scalar unit comparison along a stage transition. -/
 private def commonScalarUnit (W : Scheme.{u})

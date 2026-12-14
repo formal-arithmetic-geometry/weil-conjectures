@@ -245,8 +245,8 @@ private theorem exists_kernel_germ_representative
   change F.obj.map g.op a = F.obj.map g.op 0 at hgw
   have hzero : F.obj.map g.op a = 0 := by simpa only [map_zero] using hgw
   obtain ⟨W', ⟨k⟩⟩ := AffinePointedEtaleNeighborhood.exists_hom x ⟨w⟩
-  refine ⟨V, v, a, W'.obj.1, k.1 ≫ g, W'.obj.2, W'.property, ?_, ?_, he⟩
-  · have hk : (pointSmallEtale x).fiber.map k.1 W'.obj.2 = w := k.2
+  refine ⟨V, v, a, W'.obj.obj, k.hom ≫ g, W'.obj.val, W'.property, ?_, ?_, he⟩
+  · have hk : (pointSmallEtale x).fiber.map k.hom W'.obj.val = w := k.map_val
     simp only [Functor.map_comp, ConcreteCategory.comp_apply]
     exact (congrArg (fun z ↦ (pointSmallEtale x).fiber.map g z) hk).trans hw
   · rw [op_comp, F.obj.map_comp, ConcreteCategory.comp_apply, hzero, map_zero]

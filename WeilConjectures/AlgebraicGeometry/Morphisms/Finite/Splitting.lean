@@ -49,7 +49,7 @@ variable {f y}
 closed in `U ×_Y X`, which is finite over `U`. -/
 instance isFinite_pieceIncl_fst [IsSepClosed Ω] [IsFinite f] (s : SplitNbhd f y)
     (t : GeometricFiber f y) :
-    IsFinite ((s.piece t).ι ≫ pullback.fst s.obj.1.hom f) := by
+    IsFinite ((s.piece t).ι ≫ pullback.fst s.obj.obj.hom f) := by
   have : IsClosedImmersion (s.piece t).ι :=
     .of_isPreimmersion _ (by simpa using (s.isClopen t).isClosed)
   infer_instance
@@ -58,14 +58,14 @@ instance isFinite_pieceIncl_fst [IsSepClosed Ω] [IsFinite f] (s : SplitNbhd f y
 is the point `(u, t)`. -/
 lemma eq_basePt_of_comp_eq [IsSepClosed Ω] (s : SplitNbhd f y) (t : GeometricFiber f y)
     (z : Spec (.of Ω) ⟶ s.piece t)
-    (hz : z ≫ (s.piece t).ι ≫ pullback.fst s.obj.1.hom f = s.obj.2.left) :
+    (hz : z ≫ (s.piece t).ι ≫ pullback.fst s.obj.obj.hom f = s.obj.val.left) :
     z ≫ (s.piece t).ι = basePt f s.obj t := by
   set z' := z ≫ (s.piece t).ι
-  have hz' : z' ≫ pullback.fst s.obj.1.hom f = s.obj.2.left := by
+  have hz' : z' ≫ pullback.fst s.obj.obj.hom f = s.obj.val.left := by
     simpa [z'] using hz
-  let t' : GeometricFiber f y := ⟨z' ≫ pullback.snd s.obj.1.hom f, by
+  let t' : GeometricFiber f y := ⟨z' ≫ pullback.snd s.obj.obj.hom f, by
     rw [Category.assoc, ← pullback.condition, ← Category.assoc, hz']
-    exact CategoryTheory.Over.w s.obj.2⟩
+    exact CategoryTheory.Over.w s.obj.val⟩
   have he : basePt f s.obj t' = z' := basePt_eq_of_comp_fst_eq f s.obj z' hz'
   have ht : t' = t := by
     by_contra hne
@@ -85,15 +85,15 @@ disjoint open and closed pieces `X_t` indexed by the (finite) geometric fibre of
 the geometric fibre of `X_t` over `u` is a single point, hence connected. -/
 theorem SplitNbhd.exists_splitting [IsAlgClosed Ω] [IsFinite f] :
     ∃ s : SplitNbhd f y, ∀ t : GeometricFiber f y,
-      IsFinite ((s.piece t).ι ≫ pullback.fst s.obj.1.hom f) ∧
-      Nonempty (Unique (GeometricFiber ((s.piece t).ι ≫ pullback.fst s.obj.1.hom f)
-        s.obj.2.left)) := by
+      IsFinite ((s.piece t).ι ≫ pullback.fst s.obj.obj.hom f) ∧
+      Nonempty (Unique (GeometricFiber ((s.piece t).ι ≫ pullback.fst s.obj.obj.hom f)
+        s.obj.val.left)) := by
   obtain ⟨s, -⟩ := SplitNbhd.exists_hom f y (IsCofiltered.nonempty (C := Nbhd y)).some
   refine ⟨s, fun t ↦ ⟨inferInstance, ⟨?_⟩⟩⟩
-  let p : GeometricFiber ((s.piece t).ι ≫ pullback.fst s.obj.1.hom f) s.obj.2.left :=
+  let p : GeometricFiber ((s.piece t).ι ≫ pullback.fst s.obj.obj.hom f) s.obj.val.left :=
     ⟨(s.piecePt t).left, by rw [piecePt_left_ι_assoc, basePt_fst]⟩
   refine { default := p, uniq := fun z ↦ GeometricFiber.ext ?_ }
   rw [← cancel_mono (s.piece t).ι]
-  exact (SplitNbhd.eq_basePt_of_comp_eq s t z.1 z.2).trans (piecePt_left_ι s t).symm
+  exact (SplitNbhd.eq_basePt_of_comp_eq s t z.val z.property).trans (piecePt_left_ι s t).symm
 
 end AlgebraicGeometry.Scheme.Hom

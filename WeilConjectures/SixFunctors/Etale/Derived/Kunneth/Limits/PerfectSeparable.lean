@@ -60,7 +60,7 @@ theorem perfectClosure_subset_perfectClosure_algebraicClosure :
 perfect closure of `L` in `Ω`, given by the inclusion of subsets of `Ω`. -/
 noncomputable def perfectClosureAlgebraicClosureHom :
     perfectClosure K (AlgebraicClosure L) →ₐ[K] perfectClosure L (AlgebraicClosure L) where
-  toFun x := ⟨x.1, perfectClosure_subset_perfectClosure_algebraicClosure K L x.2⟩
+  toFun x := ⟨x.val, perfectClosure_subset_perfectClosure_algebraicClosure K L x.property⟩
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl

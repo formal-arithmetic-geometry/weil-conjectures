@@ -46,7 +46,7 @@ variable {q d : ℕ} {P : Fin (2 * d + 1) → Polynomial ℤ}
 /-- Under the Riemann hypothesis, a rational root `x` of `Pᵢ` has `|x| = q^{-i/2}`. -/
 theorem abs_eq_of_isRoot (hrh : WeilRiemannHypothesis q d P) (h0 : ∀ i, (P i).coeff 0 = 1)
     {i : Fin (2 * d + 1)} {x : ℚ} (h : ((P i).map (Int.castRingHom ℚ)).IsRoot x) :
-    |(x : ℝ)| = (q : ℝ) ^ (-(i.1 : ℝ) / 2) := by
+    |(x : ℝ)| = (q : ℝ) ^ (-(i.val : ℝ) / 2) := by
   have hne : (P i).map (Int.castRingHom ℂ) ≠ 0 := fun h' ↦ by
     simpa [h0 i] using congr(($h').coeff 0)
   have hz : (x : ℂ) ∈ ((P i).map (Int.castRingHom ℂ)).roots := by
@@ -61,7 +61,7 @@ polynomial) have absolute value `q^{i/2}`. -/
 theorem norm_eq_of_mem_roots_reverse (hrh : WeilRiemannHypothesis q d P)
     (h0 : ∀ i, (P i).coeff 0 = 1) (i : Fin (2 * d + 1)) {y : ℂ}
     (hy : y ∈ ((P i).reverse.map (Int.castRingHom ℂ)).roots) :
-    ‖y‖ = (q : ℝ) ^ ((i.1 : ℝ) / 2) := by
+    ‖y‖ = (q : ℝ) ^ ((i.val : ℝ) / 2) := by
   have hne : (P i).map (Int.castRingHom ℂ) ≠ 0 := fun h' ↦ by
     simpa [h0 i] using congr(($h').coeff 0)
   rw [← Polynomial.reverse_map (RingHom.injective_int _), Polynomial.mem_roots_reverse_iff hne]
@@ -72,27 +72,27 @@ theorem norm_eq_of_mem_roots_reverse (hrh : WeilRiemannHypothesis q d P)
 /-- Under the Riemann hypothesis, a positive rational `x = q^{-j/2}` is a root of no factor `Pᵢ`
 with `i ≠ j`. -/
 theorem not_isRoot (hrh : WeilRiemannHypothesis q d P) (h0 : ∀ i, (P i).coeff 0 = 1)
-    (hq : 1 < q) {j : Fin (2 * d + 1)} {x : ℚ} (hx : (x : ℝ) = (q : ℝ) ^ (-(j.1 : ℝ) / 2))
+    (hq : 1 < q) {j : Fin (2 * d + 1)} {x : ℚ} (hx : (x : ℝ) = (q : ℝ) ^ (-(j.val : ℝ) / 2))
     {i : Fin (2 * d + 1)} (hij : i ≠ j) : ¬ ((P i).map (Int.castRingHom ℚ)).IsRoot x := by
   intro h
   have hq' : (1 : ℝ) < q := by exact_mod_cast hq
   have hpos : (0 : ℝ) ≤ x := hx ▸ (Real.rpow_pos_of_pos (by linarith) _).le
   have e := hrh.abs_eq_of_isRoot h0 h
   rw [abs_of_nonneg hpos, hx] at e
-  have e' : (-(j.1 : ℝ) / 2) = -(i.1 : ℝ) / 2 :=
+  have e' : (-(j.val : ℝ) / 2) = -(i.val : ℝ) / 2 :=
     le_antisymm ((Real.rpow_le_rpow_left_iff hq').1 e.le) ((Real.rpow_le_rpow_left_iff hq').1 e.ge)
-  exact hij (Fin.ext (by exact_mod_cast (by linarith : (i.1 : ℝ) = j.1)))
+  exact hij (Fin.ext (by exact_mod_cast (by linarith : (i.val : ℝ) = j.val)))
 
 /-- **Weight separation at a pole.** Under the Riemann hypothesis, if `x = q^{-j/2}` is a simple
 root of `Pⱼ` for an even `j`, then `x` is a simple root of `∏_{i even} Pᵢ` and not a root of
 `∏_{i odd} Pᵢ`: the quotient `∏_{i odd} Pᵢ / ∏_{i even} Pᵢ` has a simple pole at `x`. -/
 theorem pole_of_rootMultiplicity_eq_one (hrh : WeilRiemannHypothesis q d P)
-    (h0 : ∀ i, (P i).coeff 0 = 1) (hq : 1 < q) {j : Fin (2 * d + 1)} (hj : Even j.1) {x : ℚ}
-    (hx : (x : ℝ) = (q : ℝ) ^ (-(j.1 : ℝ) / 2))
+    (h0 : ∀ i, (P i).coeff 0 = 1) (hq : 1 < q) {j : Fin (2 * d + 1)} (hj : Even j.val) {x : ℚ}
+    (hx : (x : ℝ) = (q : ℝ) ^ (-(j.val : ℝ) / 2))
     (hm : ((P j).map (Int.castRingHom ℚ)).rootMultiplicity x = 1) :
-    (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.1),
+    (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.val),
         (P i).map (Int.castRingHom ℚ)).rootMultiplicity x = 1 ∧
-      ¬ (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.1),
+      ¬ (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.val),
         (P i).map (Int.castRingHom ℚ)).IsRoot x := by
   have hne (i : Fin (2 * d + 1)) : (P i).map (Int.castRingHom ℚ) ≠ 0 := fun h' ↦ by
     simpa [h0 i] using congr(($h').coeff 0)
@@ -230,14 +230,14 @@ theorem betti_symmetry {P : Fin (2 * d + 1) → Polynomial ℤ}
     (P 0).natDegree = 1 ∧ (P (Fin.last (2 * d))).natDegree = 1 ∧
     P 0 = 1 - Polynomial.X ∧
     P (Fin.last (2 * d)) = 1 - C ((Nat.card k₀ : ℤ) ^ d) * Polynomial.X ∧
-    ((∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.1),
+    ((∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.val),
         (P i).map (Int.castRingHom ℚ)).rootMultiplicity 1 = 1 ∧
-      ¬ (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.1),
+      ¬ (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.val),
         (P i).map (Int.castRingHom ℚ)).IsRoot 1) ∧
     (1 ≤ d →
-      (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.1),
+      (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Even i.val),
         (P i).map (Int.castRingHom ℚ)).rootMultiplicity ((Nat.card k₀ : ℚ) ^ d)⁻¹ = 1 ∧
-      ¬ (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.1),
+      ¬ (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.val),
         (P i).map (Int.castRingHom ℚ)).IsRoot ((Nat.card k₀ : ℚ) ^ d)⁻¹) := by
   obtain ⟨hfact, hfe, hrh⟩ := isWeilFactorization_of_isIntegralFrobeniusFactor k₀ X d hP
   obtain ⟨h0, hlast, hd0, hdlast⟩ := endpoints_of_isIntegralFrobeniusFactor k₀ X d hP

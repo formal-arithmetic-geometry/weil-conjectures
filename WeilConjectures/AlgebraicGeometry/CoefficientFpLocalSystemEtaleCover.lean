@@ -472,7 +472,7 @@ theorem coefficientFpLocalSystem_etaleCover (X : Scheme.{u})
     exact ⟨⟨W, f, hf⟩, ⟨𝟙 W⟩⟩
   have models (i : I) : ∃ M : B, Module.FinitePresentation A M ∧
       Nonempty (F.over (U i) ≅ (constantSheaf (J.over (U i)) B).obj M) :=
-    hm i.1 i.2.1 i.2.2
+    hm i.1 i.2.val i.2.property
   choose M hM e using models
   let K (i : I) := (constantSheaf J B).obj (M i)
   let H (i : I) := CategoryTheory.localIsomSheaf F (K i)

@@ -286,7 +286,7 @@ theorem boundedConstructible_geometricNearbyCycles_obj
     (V a : M.total.Opens).ι.isOpenEmbedding.isInducing.noetherianSpace
   have : QuasiCompact (V a : M.total.Opens).ι :=
     ⟨fun _ _ _ ↦ TopologicalSpace.NoetherianSpace.isCompact _⟩
-  have : IsAffine (M.restrict (V a : M.total.Opens)).total := (V a).2
+  have : IsAffine (M.restrict (V a : M.total.Opens)).total := (V a).property
   have := isIso_pullbackExchange_restrictHom (Profinite.padicAlgClRingObj ℓ) M (V a)
   exact (boundedConstructible _).prop_of_iso
     (asIso (((M.restrictHom (V a)).pullbackExchange (Profinite.padicAlgClRingObj ℓ)).app B)).symm

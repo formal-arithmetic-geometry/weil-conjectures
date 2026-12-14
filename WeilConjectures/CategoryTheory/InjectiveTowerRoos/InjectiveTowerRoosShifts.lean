@@ -387,11 +387,11 @@ private theorem roosShift_inl (N : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) (r q : 
 @[reassoc]
 private theorem roosShift_inr (N : CochainComplex (ℕᵒᵖ ⥤ A) ℤ)
     (r p q : ℤ) (h : p + 1 = q) :
-    (mappingCocone.inr (roosU (N⟦r⟧))).1.v p q h ≫
+    (mappingCocone.inr (roosU (N⟦r⟧))).val.v p q h ≫
         (roosShiftMap N r).f q =
       r.negOnePow •
         (productShiftComponent N r p ≫
-          (mappingCocone.inr (roosU N)).1.v (p + r) (q + r) (by omega) ≫
+          (mappingCocone.inr (roosU N)).val.v (p + r) (q + r) (by omega) ≫
           (shiftFunctorObjXIso (roosF.obj N) r q (q + r) rfl).inv) := by
   rw [roosShift_hom, productShiftComponent_eq]
   exact SignedCoconeShift.coconeFunctorShiftIso_inr
@@ -469,21 +469,21 @@ private theorem roos_ext_at {N : CochainComplex (ℕᵒᵖ ⥤ A) ℤ}
   have hid := mappingCocone.id_X (roosU N) q p (by omega)
   change v N q ≫ (mappingCocone.inl (roosU N)).v q q (add_zero q) +
     ucoord N q p hp ≫
-      (mappingCocone.inr (roosU N)).1.v p q (by omega) = 𝟙 _ at hid
+      (mappingCocone.inr (roosU N)).val.v p q (by omega) = 𝟙 _ at hid
   calc
     f = f ≫ 𝟙 _ := (Category.comp_id _).symm
     _ = f ≫ ((v N q) ≫ (mappingCocone.inl (roosU N)).v q q (add_zero q) +
         ucoord N q p hp ≫
-          (mappingCocone.inr (roosU N)).1.v p q (by omega)) := by rw [hid]
+          (mappingCocone.inr (roosU N)).val.v p q (by omega)) := by rw [hid]
     _ = g ≫ ((v N q) ≫ (mappingCocone.inl (roosU N)).v q q (add_zero q) +
         ucoord N q p hp ≫
-          (mappingCocone.inr (roosU N)).1.v p q (by omega)) := by
+          (mappingCocone.inr (roosU N)).val.v p q (by omega)) := by
       simp only [Preadditive.comp_add, ← Category.assoc, hv, hu]
     _ = g := by rw [hid, Category.comp_id]
 
 private lemma roos_boundary_f (I : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) (q : ℤ) :
     (InjectiveTowerRoos.boundary I).f q =
-      (mappingCocone.inr (roosU I)).1.v q (q + 1) rfl := by
+      (mappingCocone.inr (roosU I)).val.v q (q + 1) rfl := by
   simp [InjectiveTowerRoos.boundary, Triangle.invRotate, mappingCone.triangle,
     mappingCocone.inr, HomComplex.Cocycle.rightShift_coe,
     HomComplex.Cocycle.ofHom_coe,
@@ -510,7 +510,7 @@ private lemma boundary_shift (I : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) (m : ℤ
   congr 1
   simpa only [roosF, Functor.comp_obj, roosConeFunctor, mappingCocone,
     HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, Category.id_comp] using
-    SignedCoconeShift.cast_cochain (mappingCocone.inr (roosU I)).1
+    SignedCoconeShift.cast_cochain (mappingCocone.inr (roosU I)).val
       (rfl : q + m = q + m) (by omega : q + m + 1 = q + 1 + m) rfl (by omega)
 
 -- These prefix, kernel, and recursive-section arguments also occur in

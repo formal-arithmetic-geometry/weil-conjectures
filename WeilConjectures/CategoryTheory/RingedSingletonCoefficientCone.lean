@@ -68,7 +68,7 @@ private def doubleConeIso {A : Type*} [Category A] [Abelian A] {X Y : A} (f : X 
     by_cases h : n = -1
     · subst n
       let gi := (CochainComplex.mappingCone.fst
-        ((HomologicalComplex.single A (.up ℤ) 0).map f)).1.v (-1) 0 (by decide) ≫
+        ((HomologicalComplex.single A (.up ℤ) 0).map f)).val.v (-1) 0 (by decide) ≫
         (HomologicalComplex.singleObjXSelf (.up ℤ) 0 X).hom ≫
         (HomologicalComplex.doubleXIso₀ f (by decide : (ComplexShape.up ℤ).Rel (-1) 0)).inv
       refine ⟨⟨gi, ?_, ?_⟩⟩

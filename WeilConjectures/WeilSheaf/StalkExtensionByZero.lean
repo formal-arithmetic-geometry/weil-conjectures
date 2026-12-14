@@ -51,7 +51,7 @@ variable {k₀ : Type u} [Field k₀] [Finite k₀] {l : ℕ} [Fact l.Prime] [Fa
 /-- The stalk of the extension by zero `j₀!G` at a closed point `x` outside the open subscheme
 `U` vanishes. -/
 theorem subsingleton_stalk_extensionByZero (G : WeilSheaf k₀ l U) (x : X.finitePoints)
-    (hx : x.1 ∉ Set.range j.base) :
+    (hx : x.val ∉ Set.range j.base) :
     Subsingleton (((extensionByZero j).obj G).stalk x).carrier := by
   set s := (X ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint x
   have hdisj : Set.range (Scheme.Hom.geometricFiberMap j (comp_over j _)).base ∩
@@ -91,22 +91,22 @@ private lemma stalkAt_eq_of_degree_eq (F : WeilSheaf k₀ l X)
 closed point `j z` of `U`, with its local Frobenius, is that of `G` at `z`. -/
 theorem nonempty_equiv_stalk_extensionByZero (G : WeilSheaf k₀ l U) (z : U.finitePoints) :
     Nonempty ((((extensionByZero j).obj G).stalk
-      ⟨j.base z.1, (Scheme.Hom.mem_finitePoints_iff_of_isIso j z.1).2 z.2⟩).Equiv
+      ⟨j.base z.val, (Scheme.Hom.mem_finitePoints_iff_of_isIso j z.val).2 z.property⟩).Equiv
         (G.stalk z)) := by
   let J := Scheme.Hom.geometricFiberMap j (comp_over j (Spec (CommRingCat.of k₀)))
   let t := (U ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint z
   let x : X.finitePoints :=
-    ⟨j.base z.1, (Scheme.Hom.mem_finitePoints_iff_of_isIso j z.1).2 z.2⟩
+    ⟨j.base z.val, (Scheme.Hom.mem_finitePoints_iff_of_isIso j z.val).2 z.property⟩
   let s := (X ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint x
-  have hdeg : (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 =
-      (U ↘ Spec (CommRingCat.of k₀)).degreeOver z.1 := by
-    rw [← Scheme.Hom.degreeOver_comp_of_isIso j (X ↘ Spec (CommRingCat.of k₀)) z.1,
+  have hdeg : (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val =
+      (U ↘ Spec (CommRingCat.of k₀)).degreeOver z.val := by
+    rw [← Scheme.Hom.degreeOver_comp_of_isIso j (X ↘ Spec (CommRingCat.of k₀)) z.val,
       comp_over]
   have ht := Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow
     (U ↘ Spec (CommRingCat.of k₀)) z
   have ht' : (t ≫ J) ≫ ((X ↘ Spec (CommRingCat.of k₀)).geometricGaloisFrobenius ^
-      (U ↘ Spec (CommRingCat.of k₀)).degreeOver z.1).asIso.hom =
-      (specGeometricFrobenius k₀ ^ (U ↘ Spec (CommRingCat.of k₀)).degreeOver z.1).asIso.hom ≫
+      (U ↘ Spec (CommRingCat.of k₀)).degreeOver z.val).asIso.hom =
+      (specGeometricFrobenius k₀ ^ (U ↘ Spec (CommRingCat.of k₀)).degreeOver z.val).asIso.hom ≫
         (t ≫ J) := by
     rw [Category.assoc, Scheme.Hom.geometricFiberMap_comp_geometricGaloisFrobenius_pow,
       ← Category.assoc, ht, Category.assoc]
@@ -134,14 +134,14 @@ theorem nonempty_equiv_stalk_extensionByZero (G : WeilSheaf k₀ l U) (z : U.fin
   have hmem : (s ≫ (X ↘ Spec (CommRingCat.of k₀)).geometricFiberProj).base
       (IsLocalRing.closedPoint (AlgebraicClosure k₀)) ∈ X.finitePoints := by
     rw [hbase]
-    exact x.2
+    exact x.property
   have hs := Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow
     (X ↘ Spec (CommRingCat.of k₀)) x
   rw [hdeg] at hs
   obtain ⟨e₀⟩ := ((extensionByZero j).obj G).nonempty_equiv_stalkAt s (t ≫ J) hss' hmem _ hs ht'
   change Nonempty ((((extensionByZero j).obj G).stalk x).Equiv (G.stalk z))
   have heq : ((extensionByZero j).obj G).stalk x = ((extensionByZero j).obj G).stalkAt s
-      ((U ↘ Spec (CommRingCat.of k₀)).degreeOver z.1) hs :=
+      ((U ↘ Spec (CommRingCat.of k₀)).degreeOver z.val) hs :=
     stalkAt_eq_of_degree_eq ((extensionByZero j).obj G) s hdeg
       (Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow _ x) hs
   dsimp only [J] at e₀
@@ -154,10 +154,10 @@ theorem IsPunctuallyPureOfWeight.extensionByZero {ι : PadicAlgCl l →+* ℂ} {
     {w : ℝ} (hG : G.IsPunctuallyPureOfWeight ι w) :
     ((WeilSheaf.extensionByZero j).obj G).IsPunctuallyPureOfWeight ι w := by
   intro x
-  by_cases hx : x.1 ∈ Set.range j.base
+  by_cases hx : x.val ∈ Set.range j.base
   · obtain ⟨z, hz⟩ := hx
     have hz' : z ∈ U.finitePoints :=
-      (Scheme.Hom.mem_finitePoints_iff_of_isIso j z).1 (hz ▸ x.2)
+      (Scheme.Hom.mem_finitePoints_iff_of_isIso j z).1 (hz ▸ x.property)
     obtain rfl : x = ⟨j.base z, (Scheme.Hom.mem_finitePoints_iff_of_isIso j z).2 hz'⟩ :=
       Subtype.ext hz.symm
     obtain ⟨e⟩ := nonempty_equiv_stalk_extensionByZero j G ⟨z, hz'⟩

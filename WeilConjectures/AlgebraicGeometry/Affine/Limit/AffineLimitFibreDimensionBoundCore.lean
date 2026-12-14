@@ -208,8 +208,8 @@ private theorem exists_bijective_ι_of_noetherian
   have hkill (x : s) : ∃ (j : I) (f : i ⟶ j), F.map f x = 0 := by
     have hx : c.ι.app i x = c.ι.app i 0 := by
       rw [map_zero]
-      exact (show x.1 ∈ RingHom.ker (c.ι.app i).hom from hs ▸ Ideal.subset_span x.2)
-    obtain ⟨j, f, g, he⟩ := (Concrete.isColimit_rep_eq_iff_exists F hc x.1 0).mp hx
+      exact (show x.val ∈ RingHom.ker (c.ι.app i).hom from hs ▸ Ideal.subset_span x.property)
+    obtain ⟨j, f, g, he⟩ := (Concrete.isColimit_rep_eq_iff_exists F hc x.val 0).mp hx
     exact ⟨j, f, by simpa using he⟩
   choose j f hf using hkill
   obtain ⟨t⟩ := IsFiltered.cocone_nonempty (WidePushoutShape.wideSpan i j f)

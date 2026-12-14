@@ -48,10 +48,10 @@ theorem local_tensor_quotient_detection
     ∃ k : ℕ, n ≤ k ∧ ∀ (ι : Type w) (t : Finset ι) (r : ι → A) (s : ι → S),
       (∀ q : Q,
         ∑ i ∈ t, Ideal.Quotient.mk
-          ((IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) ^ k)
-          (Localization.localRingHom p q.1 (algebraMap R S)
-            (Ideal.LiesOver.over (P := q.1) (p := p)) (r i) *
-            algebraMap S (Localization.AtPrime q.1) (s i)) = 0) →
+          ((IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) ^ k)
+          (Localization.localRingHom p q.val (algebraMap R S)
+            (Ideal.LiesOver.over (P := q.val) (p := p)) (r i) *
+            algebraMap S (Localization.AtPrime q.val) (s i)) = 0) →
       (∑ i ∈ t, (Ideal.Quotient.mk (m ^ n) (r i)) ⊗ₜ[R] s i) = 0 := by
   dsimp
   by_cases hn : n = 0
@@ -76,15 +76,15 @@ theorem local_tensor_quotient_detection
       intro q
       have hmem := (Ideal.Quotient.eq_zero_iff_mem).mp
         (show Ideal.Quotient.mk
-          ((IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) ^ (n * c))
-          (∑ i ∈ t, Localization.localRingHom p q.1 (algebraMap R S)
-            (Ideal.LiesOver.over (P := q.1) (p := p)) (r i) *
-            algebraMap S (Localization.AtPrime q.1) (s i)) = 0 by
+          ((IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) ^ (n * c))
+          (∑ i ∈ t, Localization.localRingHom p q.val (algebraMap R S)
+            (Ideal.LiesOver.over (P := q.val) (p := p)) (r i) *
+            algebraMap S (Localization.AtPrime q.val) (s i)) = 0 by
           simpa only [map_sum] using h q)
-      have hpow : (IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) ^ (n * c) ≤
+      have hpow : (IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) ^ (n * c) ≤
           (IsLocalRing.maximalIdeal (Localization.AtPrime p) ^ n).map
-            (Localization.localRingHom p q.1 (algebraMap R S)
-              (Ideal.LiesOver.over (P := q.1) (p := p))) := by
+            (Localization.localRingHom p q.val (algebraMap R S)
+              (Ideal.LiesOver.over (P := q.val) (p := p))) := by
         rw [Nat.mul_comm n c, pow_mul, Ideal.map_pow]
         exact Ideal.pow_right_mono (hbound q) n
       exact hpow hmem

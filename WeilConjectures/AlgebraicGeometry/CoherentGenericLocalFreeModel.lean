@@ -113,30 +113,30 @@ private theorem isCoherent_closedImmersion_finiteFree {X Z : Scheme.{u}}
       rw [← map_pow] at hn
       exact ⟨n, hn⟩
   let A := {V : X.Opens // IsAffineOpen V}
-  have finite_sections (V : A) : Module.Finite Γ(X, V.1)
-      Γ((pushforward i).obj E, V.1) := by
-    have : Module.Finite Γ(Z, i ⁻¹ᵁ V.1) Γ(E, i ⁻¹ᵁ V.1) :=
-      finite_sections_of_isFinitePresentation E (V.2.preimage i)
-    let := (i.app V.1).hom.toAlgebra
-    let : Module Γ(X, V.1) Γ(E, i ⁻¹ᵁ V.1) := Module.compHom _ (i.app V.1).hom
-    have : IsScalarTower Γ(X, V.1) Γ(Z, i ⁻¹ᵁ V.1) Γ(E, i ⁻¹ᵁ V.1) :=
+  have finite_sections (V : A) : Module.Finite Γ(X, V.val)
+      Γ((pushforward i).obj E, V.val) := by
+    have : Module.Finite Γ(Z, i ⁻¹ᵁ V.val) Γ(E, i ⁻¹ᵁ V.val) :=
+      finite_sections_of_isFinitePresentation E (V.property.preimage i)
+    let := (i.app V.val).hom.toAlgebra
+    let : Module Γ(X, V.val) Γ(E, i ⁻¹ᵁ V.val) := Module.compHom _ (i.app V.val).hom
+    have : IsScalarTower Γ(X, V.val) Γ(Z, i ⁻¹ᵁ V.val) Γ(E, i ⁻¹ᵁ V.val) :=
       ⟨fun a b m ↦ mul_smul _ _ _⟩
-    have : Module.Finite Γ(X, V.1) Γ(Z, i ⁻¹ᵁ V.1) :=
-      Module.Finite.of_surjective (Algebra.linearMap _ _) (i.app_surjective V.1 V.2)
-    have := Module.Finite.trans Γ(Z, i ⁻¹ᵁ V.1) Γ(E, i ⁻¹ᵁ V.1)
-      (R := Γ(X, V.1))
+    have : Module.Finite Γ(X, V.val) Γ(Z, i ⁻¹ᵁ V.val) :=
+      Module.Finite.of_surjective (Algebra.linearMap _ _) (i.app_surjective V.val V.property)
+    have := Module.Finite.trans Γ(Z, i ⁻¹ᵁ V.val) Γ(E, i ⁻¹ᵁ V.val)
+      (R := Γ(X, V.val))
     exact Module.Finite.equiv
       { AddEquiv.refl _ with map_smul' _ _ := rfl :
-        Γ(E, i ⁻¹ᵁ V.1) ≃ₗ[Γ(X, V.1)] Γ((pushforward i).obj E, V.1) }
-  have (V : A) : IsNoetherianRing Γ(X, V.1) :=
-    IsLocallyNoetherian.component_noetherian ⟨V.1, V.2⟩
-  have (V : A) : Module.Finite Γ(X, V.1)
-      Γ(((pushforward i).obj E).restrict V.2.fromSpec, ⊤) :=
-    Module.Finite.equiv (affine_restrict_sections _ V.2).symm
+        Γ(E, i ⁻¹ᵁ V.val) ≃ₗ[Γ(X, V.val)] Γ((pushforward i).obj E, V.val) }
+  have (V : A) : IsNoetherianRing Γ(X, V.val) :=
+    IsLocallyNoetherian.component_noetherian ⟨V.val, V.property⟩
+  have (V : A) : Module.Finite Γ(X, V.val)
+      Γ(((pushforward i).obj E).restrict V.property.fromSpec, ⊤) :=
+    Module.Finite.equiv (affine_restrict_sections _ V.property).symm
   choose Q hQ using fun V : A ↦
-    exists_presentation_isFinite (((pushforward i).obj E).restrict V.2.fromSpec)
+    exists_presentation_isFinite (((pushforward i).obj E).restrict V.property.fromSpec)
   have : ((pushforward i).obj E).IsFinitePresentation := by
-    refine isFinitePresentation_of_iSup_opensRange_eq_top _ (fun V : A ↦ V.2.fromSpec) ?_ Q
+    refine isFinitePresentation_of_iSup_opensRange_eq_top _ (fun V : A ↦ V.property.fromSpec) ?_ Q
     refine eq_top_iff.mpr fun x _ ↦ TopologicalSpace.Opens.mem_iSup.mpr ?_
     obtain ⟨V, hV, hxV, _⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens
       (U := ⊤) (Set.mem_univ x)

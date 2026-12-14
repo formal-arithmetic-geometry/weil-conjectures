@@ -93,7 +93,7 @@ theorem exists_opens_smooth_irreducibleSpace_isLisse [IsReduced X] [Nonempty X]
   · rw [← Scheme.Opens.ι_comp_over, ← Scheme.Hom.smoothLocus_eq_top_iff,
       ← Scheme.Hom.preimage_smoothLocus_eq, eq_top_iff]
     intro x _
-    exact hVS x.2
+    exact hVS x.property
   · have h := ((isLisse_upperStar_comp_iff (X.homOfLE hVL) L.ι G).2 (hL.upperStar _))
     exact (isLisse_upperStar_congr (X.homOfLE_ι hVL) G).1 h
 

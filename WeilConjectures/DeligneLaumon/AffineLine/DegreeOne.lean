@@ -71,7 +71,7 @@ noncomputable def affineLine.origin (k₀ : Type u) [Field k₀] [Finite k₀] :
 
 /-- The origin of the affine line is `k₀`-rational: its residue cardinality is `q = #k₀`. -/
 theorem affineLine.residueCard_origin :
-    (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).residueCard (affineLine.origin k₀).1 =
+    (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).residueCard (affineLine.origin k₀).val =
       Nat.card k₀ := by
   rw [Scheme.Hom.residueCard]
   exact (congrArg (Nat.card k₀ ^ ·) (Scheme.Hom.degreeOver_eq_one_of_comp_eq_id _ _

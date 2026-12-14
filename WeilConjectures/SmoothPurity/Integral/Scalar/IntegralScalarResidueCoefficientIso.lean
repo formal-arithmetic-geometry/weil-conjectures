@@ -72,7 +72,7 @@ private theorem residueProjection_zero :
   intro x
   cases x with
   | up x =>
-    induction x using Quotient.inductionOn' with
+    induction x using Quotient.inductionOn with
     | h x => rfl
 
 private theorem residueProjection_succ (n : ℕ) :
@@ -86,7 +86,7 @@ private theorem residueProjection_succ (n : ℕ) :
   intro x
   cases x with
   | up x =>
-    induction x using Quotient.inductionOn' with
+    induction x using Quotient.inductionOn with
     | h x => rfl
 
 private theorem completed_residue_projection (n : ℕ) :
@@ -114,7 +114,7 @@ private theorem scalar_residue_projection (n : ℕ) :
   intro x
   cases x with
   | up x =>
-    induction x using Quotient.inductionOn' with
+    induction x using Quotient.inductionOn with
     | h x => rfl
 
 /-- The action on a target residue layer factors through the source residue quotient. -/

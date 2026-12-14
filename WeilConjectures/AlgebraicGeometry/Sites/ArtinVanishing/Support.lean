@@ -162,20 +162,20 @@ theorem subsingleton_H_of_isZero_upperStar_of_lt_residueFieldTrdeg {K : Type u} 
   have : Nonempty ι := ⟨⟨⊤, by
     have : IsEmpty (TopologicalSpace.IrreducibleCloseds
         ((((⊤ : B.Opens) : Set B)ᶜ : Set B))) :=
-      ⟨fun s ↦ s.isIrreducible.nonempty.elim fun x _ ↦ x.2 trivial⟩
+      ⟨fun s ↦ s.isIrreducible.nonempty.elim fun x _ ↦ x.property trivial⟩
     rw [topologicalKrullDim, Order.krullDim_eq_bot]
     exact bot_le⟩⟩
-  have hdir (U U' : ι) : ∃ (U'' : ι) (φ : supportedIn N U.1 ⟶ supportedIn N U''.1)
-      (φ' : supportedIn N U'.1 ⟶ supportedIn N U''.1),
-      φ ≫ supportedInι N U''.1 = supportedInι N U.1 ∧
-        φ' ≫ supportedInι N U''.1 = supportedInι N U'.1 := by
-    refine ⟨⟨U.1 ⊓ U'.1, ?_⟩, supportedInMap N inf_le_left, supportedInMap N inf_le_right,
+  have hdir (U U' : ι) : ∃ (U'' : ι) (φ : supportedIn N U.val ⟶ supportedIn N U''.val)
+      (φ' : supportedIn N U'.val ⟶ supportedIn N U''.val),
+      φ ≫ supportedInι N U''.val = supportedInι N U.val ∧
+        φ' ≫ supportedInι N U''.val = supportedInι N U'.val := by
+    refine ⟨⟨U.val ⊓ U'.val, ?_⟩, supportedInMap N inf_le_left, supportedInMap N inf_le_right,
       by simp, by simp⟩
     rw [TopologicalSpace.Opens.coe_inf, Set.compl_inter]
-    exact topologicalKrullDim_union_le U.1.isOpen.isClosed_compl U'.1.isOpen.isClosed_compl
-      U.2 U'.2
+    exact topologicalKrullDim_union_le U.val.isOpen.isClosed_compl U'.val.isOpen.isClosed_compl
+      U.property U'.property
   obtain ⟨hsurj, -⟩ := Scheme.H_map_of_directed_of_locally B (ι := ι)
-    (fun U ↦ supportedInι N U.1) hdir (fun V s ↦ by
+    (fun U ↦ supportedInι N U.val) hdir (fun V s ↦ by
       obtain ⟨R, hR, h⟩ := exists_covering_supportedIn b a N hN hstalk V s
       exact ⟨R, hR, fun W g hg ↦ by
         obtain ⟨U, hU, t, ht⟩ := h g hg

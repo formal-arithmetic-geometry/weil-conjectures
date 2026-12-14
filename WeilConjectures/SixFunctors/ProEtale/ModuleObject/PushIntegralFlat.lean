@@ -104,8 +104,8 @@ variable (E : PadicAlgCl.FiniteIntermediateField ℓ)
 /-- **`E_X` is flat over `ℤ`**: tensoring with `E_X = p_X^* E̲` is exact. -/
 instance preservesFiniteLimits_tensorLeft_continuousMapRingObj :
     PreservesFiniteLimits
-      (tensorLeft (condensedRingObj (Profinite.continuousMapRingObj E.1) X)) :=
-  have := preservesMonomorphisms_tensorLeft_continuousMapComparison X E.1
+      (tensorLeft (condensedRingObj (Profinite.continuousMapRingObj E.val) X)) :=
+  have := preservesMonomorphisms_tensorLeft_continuousMapComparison X E.val
   preservesFiniteLimits_tensorLeft_of_preservesMonomorphisms X _
 
 namespace CondensedRing

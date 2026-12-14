@@ -52,7 +52,7 @@ lemma compl_support_zeroLocus_tensorPowSection (L : X.Modules) [L.IsInvertible]
   have := IsInvertible.sheafOfModules_isInvertible (L.tensorPow m)
   ext x
   obtain ⟨V, hxV, -, e, he⟩ := exists_isFreeGenerator L (x := x) (W := ⊤) trivial
-  obtain ⟨f, hf⟩ := he.exists_smul_eq (s.app V.1 (unitSectionsEquiv _ 1))
+  obtain ⟨f, hf⟩ := he.exists_smul_eq (s.app V.val (unitSectionsEquiv _ 1))
   obtain ⟨E, hE, hsE⟩ := exists_tensorPowSectionOne_eq_pow_smul s he hf.symm m
   have h₁ := basicOpen_coeff_eq s V he
   have h₂ := basicOpen_coeff_eq (tensorPowSection s m) V hE
@@ -85,7 +85,7 @@ theorem isAffineOpen_compl_support_zeroLocus {S : Scheme.{u}} (f : X ⟶ S) [Uni
     intro p hp
     have hpU : p ∈ U := X.basicOpen_le _ hp
     obtain ⟨_, ⟨V, hV, rfl⟩, hpV, hVU⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hpU U.2
+      X.isBasis_affineOpens.exists_subset_of_mem_open hpU U.is_open'
     replace hVU : V ≤ U := hVU
     have h := basicOpen_coeff_eq (x j) ⟨V, hV⟩ (hσ.map hVU)
     rw [← presheaf_map_app_unitSectionsEquiv_one (x j) hVU, hσ.coeff_map hVU,

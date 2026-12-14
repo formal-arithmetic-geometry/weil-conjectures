@@ -85,7 +85,7 @@ theorem continuousCoefficientPullback_isIso_of_finiteExtension
     cA.inv ≫ L.map aX
   let inc : T →+* K := RingHom.ulift (Padic.coefficientExtensionIntegers l E).subtype
   have hinc : Continuous inc :=
-    continuous_uliftUp.comp (continuous_subtype_val.comp continuous_uliftDown)
+    continuous_uliftUp.comp (continuous_subtypeVal.comp continuous_uliftDown)
   let c0A := proEtaleConstantInverseImageMap h CommRingCat.{u + 1} (CommRingCat.of T)
   let c0K := proEtaleConstantInverseImageMap h CommRingCat.{u + 1} (CommRingCat.of K)
   let := constantRing_isIso h (CommRingCat.of T)

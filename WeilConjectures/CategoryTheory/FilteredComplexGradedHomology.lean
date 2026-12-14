@@ -39,7 +39,7 @@ private theorem homology_quotient (S : ShortComplex C) :
       (by simp [t])
   exact ⟨S.homologyIsoCokernelLift ≪≫ a.symm ≪≫
     cokernelIsoOfEq ht.symm ≪≫
-    cokernelEpiComp (factorThruImageSubobject S.f) (imageToKernel S.f S.g S.zero)⟩
+    cokernelEpiComp (imageToKernel S.f S.g S.zero) (factorThruImageSubobject S.f)⟩
 
 /-- Homology of any page-zero complex identified with the associated graded complex.
 Source: Stacks Project, Homology, Tag 012K, displayed Z and B formulas and the

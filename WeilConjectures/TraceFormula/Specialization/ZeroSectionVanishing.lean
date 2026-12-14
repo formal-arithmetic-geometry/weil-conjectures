@@ -57,19 +57,20 @@ theorem isZero_specializationDefect_of_isInvertible (I : X.left.IdealSheafData)
     IsZero (specializationDefect X I k' (Profinite.padicAlgClRingObj ℓ) L.obj) := by
   choose U hxU hU using hI
   have : CompactSpace X.left := QuasiCompact.compactSpace_of_compactSpace X.hom
-  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x : X.left ↦ ((U x).1 : Set X.left))
-    (fun x ↦ (U x).1.isOpen) (fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hxU x⟩)
+  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x : X.left ↦ ((U x).val : Set X.left))
+    (fun x ↦ (U x).val.isOpen) (fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hxU x⟩)
   refine isZero_specializationDefect_of_cover (ℓ := ℓ) I k' (ι := t)
-    (fun a ↦ overRestrictι X (U a.1).1) ?_ L fun a ↦ ?_
+    (fun a ↦ overRestrictι X (U a.val).val) ?_ L fun a ↦ ?_
   · refine Set.eq_univ_of_forall fun y ↦ ?_
     obtain ⟨x, hx, hy⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ y))
     refine Set.mem_iUnion.mpr ⟨⟨x, hx⟩, ?_⟩
     rw [range_overRestrictι]
     exact hy
-  · obtain ⟨b, -, hb⟩ := hU a.1
-    have h := IdealSheafData.comap_ι_eq_ofIdealTop_span_singleton I (U a.1) hb
-    have : IsAffine (overRestrict X (U a.1).1).left := (U a.1).2
-    change IsZero (specializationDefect (overRestrict X (U a.1).1) (I.comap (U a.1).1.ι) k' _ _)
+  · obtain ⟨b, -, hb⟩ := hU a.val
+    have h := IdealSheafData.comap_ι_eq_ofIdealTop_span_singleton I (U a.val) hb
+    have : IsAffine (overRestrict X (U a.val).val).left := (U a.val).property
+    change IsZero (specializationDefect (overRestrict X (U a.val).val) (I.comap (U a.val).val.ι) k'
+        _ _)
     rw [h]
     exact isZero_specializationDefect_ofIdealTop_span_singleton k' _ _
 

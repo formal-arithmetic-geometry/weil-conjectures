@@ -29,7 +29,7 @@ open CategoryTheory Limits
 lemma AddMonoidHom.finite_of_exact {A B C : Type*} [AddGroup A] [AddGroup B] [AddGroup C]
     (g : A →+ B) (f : B →+ C) (hfg : ∀ b, f b = 0 → ∃ a, g a = b) [Finite A] [Finite C] :
     Finite B := by
-  have hs : ∀ c : Set.range f, ∃ b, f b = c := fun c ↦ c.2
+  have hs : ∀ c : Set.range f, ∃ b, f b = c := fun c ↦ c.property
   choose s hs using hs
   refine Finite.of_surjective (fun x : A × Set.range f ↦ g x.1 + s x.2) fun b ↦ ?_
   obtain ⟨a, ha⟩ := hfg (b - s ⟨f b, b, rfl⟩) (by simp [hs])

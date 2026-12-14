@@ -28,7 +28,7 @@ private theorem dimension_le_of_local_dimension_eq
     (h : ∀ x : A, topologicalKrullDimAt x = (n : WithBot ℕ∞)) :
     topologicalKrullDim A ≤ (n : WithBot ℕ∞) := by
   let I := {D : TopologicalSpace.Opens A // topologicalKrullDim D ≤ (n : WithBot ℕ∞)}
-  let D : I → TopologicalSpace.Opens A := fun i ↦ i.1
+  let D : I → TopologicalSpace.Opens A := fun i ↦ i.val
   have hcover : (⨆ i, D i) = ⊤ := by
     apply top_unique
     intro x _
@@ -38,7 +38,7 @@ private theorem dimension_le_of_local_dimension_eq
     obtain ⟨E, hE⟩ := iInf_lt_iff.mp hxlt
     obtain ⟨hxE, hEdim⟩ := iInf_lt_iff.mp hE
     exact (le_iSup D ⟨E, ENat.WithBot.lt_add_one_iff.mp hEdim⟩) hxE
-  exact topologicalKrullDim_le_of_iSup_eq_top D hcover _ (fun i ↦ i.2)
+  exact topologicalKrullDim_le_of_iSup_eq_top D hcover _ (fun i ↦ i.property)
 
 /-- Constant finite local dimension on a locally noetherian open gives pure dimension
 (Stacks, Tags 0052 and 0055). -/
@@ -49,8 +49,8 @@ theorem topologicalKrullDim_component_eq_of_constant_local_dimension
     topologicalKrullDim C = (n : WithBot ℕ∞) := by
   have hlocal : ∀ x : O.toScheme, topologicalKrullDimAt x = (n : WithBot ℕ∞) := by
     intro x
-    exact (O.isOpen.topologicalKrullDimAt_eq (x := x.1) x.property).trans
-      (hdim x.1 x.property)
+    exact (O.isOpen.topologicalKrullDimAt_eq (x := x.val) x.property).trans
+      (hdim x.val x.property)
   have hbound := dimension_le_of_local_dimension_eq n hlocal
   apply le_antisymm
   · exact IsInducing.subtypeVal.topologicalKrullDim_le.trans hbound
@@ -76,9 +76,9 @@ theorem topologicalKrullDim_component_eq_of_constant_local_dimension
       rw [← hlocal (f d)]
       exact iInf₂_le E hxE
     refine hle.trans ?_
-    let j : E → C := fun x ↦ ⟨x.1, hEC x.property⟩
+    let j : E → C := fun x ↦ ⟨x.val, hEC x.property⟩
     apply IsInducing.topologicalKrullDim_le (f := j)
     exact IsInducing.of_comp (g := Subtype.val) (by fun_prop)
-      continuous_subtype_val IsInducing.subtypeVal
+      continuous_subtypeVal IsInducing.subtypeVal
 
 end AlgebraicGeometry

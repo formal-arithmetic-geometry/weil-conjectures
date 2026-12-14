@@ -374,7 +374,8 @@ theorem isTraitModelOfGenericBase_genericSliceModel
     rw [hw]
     infer_instance
   have : IsIso w := IsIso.of_isIso_comp_right w (pullback.fst _ _)
-  exact ⟨⟨hB.1, hB.2, hB.3, hB.4, hB.5⟩, w, inferInstance, pullback.lift_snd _ _ _,
+  exact ⟨⟨hB.locallyOfFiniteType, hB.quasiCompact, hB.isSeparated, hB.isPullback_j,
+      hB.isPullback_i⟩, w, inferInstance, pullback.lift_snd _ _ _,
     by rw [hw]; rfl⟩
 
 /-- The base `X₂` of the generic slice of a model of finite type over the trait is locally of

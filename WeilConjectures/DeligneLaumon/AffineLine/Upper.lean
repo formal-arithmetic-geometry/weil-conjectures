@@ -87,7 +87,7 @@ theorem hasWeightsAtMostOver_compactlySupportedCohomology_one_of_iso_upperStar
     have : Nonempty (affineLine k₀) := ⟨affineLine.origin k₀⟩
     exact (D.isDominant.denseRange.nonempty_iff).2 inferInstance
   have hWne : (W : Set (ProjectiveLine (Spec (CommRingCat.of k₀)))).Nonempty :=
-    ⟨_, (j' (Classical.arbitrary D.U)).2⟩
+    ⟨_, (j' (Classical.arbitrary D.U)).property⟩
   have : GeometricallyIrreducible (W.toScheme ↘ Spec (CommRingCat.of k₀)) := by
     rw [← Scheme.Opens.ι_comp_over]
     exact ProjectiveLine.geometricallyIrreducible_opens k₀ W hWne

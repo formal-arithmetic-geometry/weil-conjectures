@@ -45,11 +45,11 @@ private abbrev PresentationIndex (R : Type u) [CommRing R]
 
 private abbrev stageFree {R : Type u} [CommRing R]
     {M : Type v} [AddCommGroup M] [Module R M] (i : PresentationIndex R M) :=
-  Finsupp.supported R R (i.1.1 : Set M)
+  Finsupp.supported R R (i.val.1 : Set M)
 
 private abbrev stageRelations {R : Type u} [CommRing R]
     {M : Type v} [AddCommGroup M] [Module R M] (i : PresentationIndex R M) :=
-  i.1.2.comap (stageFree i).subtype
+  i.val.2.comap (stageFree i).subtype
 
 private abbrev stage {R : Type u} [CommRing R]
     {M : Type v} [AddCommGroup M] [Module R M] (i : PresentationIndex R M) :=

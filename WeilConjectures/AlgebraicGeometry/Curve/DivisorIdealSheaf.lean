@@ -109,7 +109,7 @@ omit [IsIntegral X] in
 /-- On an affine open `U`, the restriction of a generator of an ideal sheaf generates it on every
 smaller affine open. -/
 lemma IdealSheafData.ideal_eq_span_map (I : X.IdealSheafData) {U V : X.affineOpens} (h : V ≤ U)
-    {b : Γ(X, U.1)} (hb : I.ideal U = Ideal.span {b}) :
+    {b : Γ(X, U.val)} (hb : I.ideal U = Ideal.span {b}) :
     I.ideal V = Ideal.span {X.presheaf.map (homOfLE h).op b} := by
   rw [← I.map_ideal h, hb, Ideal.map_span, Set.image_singleton]
 
@@ -118,9 +118,9 @@ omit [IsIntegral X] in
 ideal sheaf is principal. -/
 lemma IdealSheafData.IsLocallyPrincipal.exists_ideal_eq_span {I : X.IdealSheafData}
     (hI : I.IsLocallyPrincipal) {y : X} {O : X.Opens} (hyO : y ∈ O) :
-    ∃ U : X.affineOpens, y ∈ U.1 ∧ U.1 ≤ O ∧ ∃ b : Γ(X, U.1), I.ideal U = Ideal.span {b} := by
+    ∃ U : X.affineOpens, y ∈ U.val ∧ U.val ≤ O ∧ ∃ b : Γ(X, U.val), I.ideal U = Ideal.span {b} := by
   obtain ⟨U, hyU, ⟨b, hb⟩⟩ := hI y
-  obtain ⟨g, hgO, hyg⟩ := U.2.exists_basicOpen_le (V := U.1 ⊓ O) ⟨y, hyU, hyO⟩ hyU
+  obtain ⟨g, hgO, hyg⟩ := U.property.exists_basicOpen_le (V := U.val ⊓ O) ⟨y, hyU, hyO⟩ hyU
   have hWU : X.affineBasicOpen g ≤ U := X.basicOpen_le g
   exact ⟨X.affineBasicOpen g, hyg, hgO.trans inf_le_right, _,
     I.ideal_eq_span_map hWU hb⟩
@@ -130,8 +130,8 @@ omit [IsIntegral X] in
 principal ideal sheaves are principal. -/
 lemma IdealSheafData.IsLocallyPrincipal.exists_ideal_eq_span₂ {I J : X.IdealSheafData}
     (hI : I.IsLocallyPrincipal) (hJ : J.IsLocallyPrincipal) {y : X} {O : X.Opens} (hyO : y ∈ O) :
-    ∃ W : X.affineOpens, y ∈ W.1 ∧ W.1 ≤ O ∧ (∃ a : Γ(X, W.1), I.ideal W = Ideal.span {a}) ∧
-      ∃ b : Γ(X, W.1), J.ideal W = Ideal.span {b} := by
+    ∃ W : X.affineOpens, y ∈ W.val ∧ W.val ≤ O ∧ (∃ a : Γ(X, W.val), I.ideal W = Ideal.span {a}) ∧
+      ∃ b : Γ(X, W.val), J.ideal W = Ideal.span {b} := by
   obtain ⟨U, hyU, hUO, a, ha⟩ := hI.exists_ideal_eq_span hyO
   obtain ⟨W, hyW, hWU, b, hb⟩ := hJ.exists_ideal_eq_span hyU
   exact ⟨W, hyW, hWU.trans hUO, ⟨_, I.ideal_eq_span_map (V := W) hWU ha⟩, b, hb⟩
@@ -142,14 +142,14 @@ variable [IsLocallyNoetherian X]
 generate an ideal sheaf `I` on affine neighbourhoods of `y`, they have the same order at `y`:
 on a common basic open they generate the same principal ideal, so they differ by a unit. -/
 lemma IdealSheafData.ord_eq_of_ideal_eq_span (I : X.IdealSheafData) {U U' : X.affineOpens}
-    {b : Γ(X, U.1)} {b' : Γ(X, U'.1)} {y : X} (hy : y ∈ U.1) (hy' : y ∈ U'.1)
+    {b : Γ(X, U.val)} {b' : Γ(X, U'.val)} {y : X} (hy : y ∈ U.val) (hy' : y ∈ U'.val)
     (hb : I.ideal U = Ideal.span {b}) (hb' : I.ideal U' = Ideal.span {b'}) :
-    haveI : Nonempty U.1 := ⟨⟨y, hy⟩⟩
-    haveI : Nonempty U'.1 := ⟨⟨y, hy'⟩⟩
-    X.ord (X.germToFunctionField U.1 b) y = X.ord (X.germToFunctionField U'.1 b') y := by
-  have : Nonempty U.1 := ⟨⟨y, hy⟩⟩
-  have : Nonempty U'.1 := ⟨⟨y, hy'⟩⟩
-  obtain ⟨g, hgU', hyg⟩ := U.2.exists_basicOpen_le ⟨y, hy'⟩ hy
+    haveI : Nonempty U.val := ⟨⟨y, hy⟩⟩
+    haveI : Nonempty U'.val := ⟨⟨y, hy'⟩⟩
+    X.ord (X.germToFunctionField U.val b) y = X.ord (X.germToFunctionField U'.val b') y := by
+  have : Nonempty U.val := ⟨⟨y, hy⟩⟩
+  have : Nonempty U'.val := ⟨⟨y, hy'⟩⟩
+  obtain ⟨g, hgU', hyg⟩ := U.property.exists_basicOpen_le ⟨y, hy'⟩ hy
   have hWU : X.affineBasicOpen g ≤ U := X.basicOpen_le g
   have hWU' : X.affineBasicOpen g ≤ U' := hgU'
   have : Nonempty (X.basicOpen g) := ⟨⟨y, hyg⟩⟩
@@ -159,14 +159,14 @@ lemma IdealSheafData.ord_eq_of_ideal_eq_span (I : X.IdealSheafData) {U U' : X.af
       ((I.ideal_eq_span_map hWU hb).symm.trans (I.ideal_eq_span_map hWU' hb'))
   have h3 : X.germToFunctionField (X.basicOpen g)
       (X.presheaf.map (homOfLE (X.basicOpen_le g)).op b) *
-      X.germToFunctionField (X.basicOpen g) u.1 =
+      X.germToFunctionField (X.basicOpen g) u.val =
       X.germToFunctionField (X.basicOpen g) (X.presheaf.map (homOfLE hgU').op b') := by
     rw [← map_mul, hu]
   rw [germToFunctionField_map, germToFunctionField_map] at h3
   rw [← h3]
-  by_cases hb0 : X.germToFunctionField U.1 b = 0
+  by_cases hb0 : X.germToFunctionField U.val b = 0
   · rw [hb0, zero_mul]
-  have hu0 : X.germToFunctionField (X.basicOpen g) u.1 ≠ 0 :=
+  have hu0 : X.germToFunctionField (X.basicOpen g) u.val ≠ 0 :=
     (map_ne_zero_iff _ (X.germToFunctionField_injective (X.basicOpen g))).mpr u.isUnit.ne_zero
   rw [ord_mul hb0 hu0, ord_of_isUnit u.isUnit hyg, add_zero]
 
@@ -175,26 +175,26 @@ open Classical in
 generator of `I` on an affine neighbourhood of `y` (and `0` if there is none). It does not depend
 on the generator by `AlgebraicGeometry.Scheme.IdealSheafData.ord_eq_of_ideal_eq_span`. -/
 noncomputable def IdealSheafData.ordAt (I : X.IdealSheafData) (y : X) : ℤ :=
-  if h : ∃ (U : X.affineOpens) (_ : y ∈ U.1) (b : Γ(X, U.1)), I.ideal U = Ideal.span {b} then
-    haveI : Nonempty h.choose.1 := ⟨⟨y, h.choose_spec.choose⟩⟩
-    X.ord (X.germToFunctionField h.choose.1 h.choose_spec.choose_spec.choose) y
+  if h : ∃ (U : X.affineOpens) (_ : y ∈ U.val) (b : Γ(X, U.val)), I.ideal U = Ideal.span {b} then
+    haveI : Nonempty h.choose.val := ⟨⟨y, h.choose_spec.choose⟩⟩
+    X.ord (X.germToFunctionField h.choose.val h.choose_spec.choose_spec.choose) y
   else 0
 
 /-- The order of an ideal sheaf at `y` is the order of any local generator at `y`. -/
-lemma IdealSheafData.ordAt_eq (I : X.IdealSheafData) {U : X.affineOpens} {b : Γ(X, U.1)}
-    {y : X} (hy : y ∈ U.1) (hb : I.ideal U = Ideal.span {b}) :
-    haveI : Nonempty U.1 := ⟨⟨y, hy⟩⟩
-    I.ordAt y = X.ord (X.germToFunctionField U.1 b) y := by
-  have h : ∃ (U : X.affineOpens) (_ : y ∈ U.1) (b : Γ(X, U.1)), I.ideal U = Ideal.span {b} :=
+lemma IdealSheafData.ordAt_eq (I : X.IdealSheafData) {U : X.affineOpens} {b : Γ(X, U.val)}
+    {y : X} (hy : y ∈ U.val) (hb : I.ideal U = Ideal.span {b}) :
+    haveI : Nonempty U.val := ⟨⟨y, hy⟩⟩
+    I.ordAt y = X.ord (X.germToFunctionField U.val b) y := by
+  have h : ∃ (U : X.affineOpens) (_ : y ∈ U.val) (b : Γ(X, U.val)), I.ideal U = Ideal.span {b} :=
     ⟨U, hy, b, hb⟩
   rw [ordAt, dite_eq_left h]
   exact I.ord_eq_of_ideal_eq_span h.choose_spec.choose hy h.choose_spec.choose_spec.choose_spec hb
 
 /-- The order of an ideal sheaf at a point is nonnegative. -/
 lemma IdealSheafData.ordAt_nonneg (I : X.IdealSheafData) (y : X) : 0 ≤ I.ordAt y := by
-  by_cases h : ∃ (U : X.affineOpens) (_ : y ∈ U.1) (b : Γ(X, U.1)), I.ideal U = Ideal.span {b}
+  by_cases h : ∃ (U : X.affineOpens) (_ : y ∈ U.val) (b : Γ(X, U.val)), I.ideal U = Ideal.span {b}
   · obtain ⟨U, hy, b, hb⟩ := h
-    have : Nonempty U.1 := ⟨⟨y, hy⟩⟩
+    have : Nonempty U.val := ⟨⟨y, hy⟩⟩
     rw [I.ordAt_eq hy hb]
     exact ord_germToFunctionField_nonneg b hy
   · rw [IdealSheafData.ordAt, dite_eq_right h]
@@ -214,15 +214,15 @@ lemma IdealSheafData.ordAt_mul {I J : X.IdealSheafData} (hI : I.IsInvertible)
   obtain ⟨U, hyU, -, a, ha⟩ := hI.isLocallyPrincipal.exists_ideal_eq_span (O := ⊤) trivial
   obtain ⟨V, hyV, hVU, b, hb⟩ := hJ.isLocallyPrincipal.exists_ideal_eq_span hyU
   have hVU' : V ≤ U := hVU
-  have : Nonempty U.1 := ⟨⟨y, hyU⟩⟩
-  have : Nonempty V.1 := ⟨⟨y, hyV⟩⟩
+  have : Nonempty U.val := ⟨⟨y, hyU⟩⟩
+  have : Nonempty V.val := ⟨⟨y, hyV⟩⟩
   have ha' := I.ideal_eq_span_map hVU' ha
   have hab : (I * J).ideal V = Ideal.span {X.presheaf.map (homOfLE hVU').op a * b} := by
     rw [ideal_mul, Pi.mul_apply, ha', hb, Ideal.span_singleton_mul_span_singleton]
   rw [IdealSheafData.ordAt_eq _ hyV hab, I.ordAt_eq hyV ha', J.ordAt_eq hyV hb, map_mul]
-  have h0 (c : Γ(X, V.1)) (hc : c ∈ nonZeroDivisors Γ(X, V.1)) :
-      X.germToFunctionField V.1 c ≠ 0 :=
-    (map_ne_zero_iff _ (X.germToFunctionField_injective V.1)).mpr (nonZeroDivisors.ne_zero hc)
+  have h0 (c : Γ(X, V.val)) (hc : c ∈ nonZeroDivisors Γ(X, V.val)) :
+      X.germToFunctionField V.val c ≠ 0 :=
+    (map_ne_zero_iff _ (X.germToFunctionField_injective V.val)).mpr (nonZeroDivisors.ne_zero hc)
   exact ord_mul (h0 _ (hI.mem_nonZeroDivisors ha')) (h0 _ (hJ.mem_nonZeroDivisors hb))
 
 lemma IdealSheafData.ordAt_pow {I : X.IdealSheafData} (hI : I.IsInvertible) (n : ℕ) (y : X) :
@@ -317,11 +317,11 @@ discrete valuation rings, and these local sections glue. -/
 theorem exists_germToFunctionField_eq_of_ord_nonneg {V : C.Opens} [Nonempty V]
     {x : C.functionField} (hx : ∀ y ∈ V, 0 ≤ C.ord x y) :
     ∃ c : Γ(C, V), C.germToFunctionField V c = x := by
-  have key (y : V) : ∃ (W : C.Opens) (hW : W ≤ V) (hyW : y.1 ∈ W) (c : Γ(C, W)),
+  have key (y : V) : ∃ (W : C.Opens) (hW : W ≤ V) (hyW : y.val ∈ W) (c : Γ(C, W)),
       haveI : Nonempty W := ⟨⟨_, hyW⟩⟩
       C.germToFunctionField W c = x := by
-    obtain ⟨s, hs⟩ := exists_algebraMap_eq_of_ord_nonneg f (hx y.1 y.2)
-    obtain ⟨W, hWV, hyW, c, hc⟩ := C.presheaf.exists_le_germ_eq s y.2
+    obtain ⟨s, hs⟩ := exists_algebraMap_eq_of_ord_nonneg f (hx y.val y.property)
+    obtain ⟨W, hWV, hyW, c, hc⟩ := C.presheaf.exists_le_germ_eq s y.property
     have : Nonempty W := ⟨⟨_, hyW⟩⟩
     exact ⟨W, hWV, hyW, c, by rw [← algebraMap_germ_eq_germToFunctionField _ hyW, hc, hs]⟩
   choose W hWV hyW c hc using key
@@ -417,7 +417,7 @@ lemma ordAt_vanishingIdeal_self {P : C} (hP : IsClosed {P}) :
 omit [IsIntegral C] [IsLocallyNoetherian C] in
 /-- The ideal sheaf of a closed point `P` is the unit ideal near every other point. -/
 lemma exists_vanishingIdeal_ideal_eq_top {P y : C} (hP : IsClosed {P}) (hy : y ≠ P) :
-    ∃ U : C.affineOpens, y ∈ U.1 ∧
+    ∃ U : C.affineOpens, y ∈ U.val ∧
       (IdealSheafData.vanishingIdeal ⟨{P}, hP⟩).ideal U = Ideal.span {1} := by
   obtain ⟨U, hU, hyU, hUP⟩ :=
     exists_isAffineOpen_mem_and_subset (U := ⟨{P}ᶜ, hP.isOpen_compl⟩) (x := y) hy
@@ -428,7 +428,7 @@ lemma exists_vanishingIdeal_ideal_eq_top {P y : C} (hP : IsClosed {P}) (hy : y �
 lemma ordAt_vanishingIdeal_of_ne {P y : C} (hP : IsClosed {P}) (hy : y ≠ P) :
     (IdealSheafData.vanishingIdeal ⟨{P}, hP⟩).ordAt y = 0 := by
   obtain ⟨U, hyU, hU⟩ := exists_vanishingIdeal_ideal_eq_top hP hy
-  have : Nonempty U.1 := ⟨⟨y, hyU⟩⟩
+  have : Nonempty U.val := ⟨⟨y, hyU⟩⟩
   rw [IdealSheafData.ordAt_eq _ hyU hU]
   exact ord_of_isUnit isUnit_one hyU
 
@@ -442,7 +442,7 @@ namespace Divisor
 as a finitely supported function `closedPoints X →₀ ℕ`, where `𝓘_P` is the ideal sheaf of the
 closed point `P`. -/
 noncomputable def idealSheaf (E : closedPoints X →₀ ℕ) : X.IdealSheafData :=
-  E.prod fun P n ↦ IdealSheafData.vanishingIdeal ⟨{P.1}, P.2⟩ ^ n
+  E.prod fun P n ↦ IdealSheafData.vanishingIdeal ⟨{P.val}, P.property⟩ ^ n
 
 @[simp]
 lemma idealSheaf_zero : idealSheaf (0 : closedPoints X →₀ ℕ) = ⊤ :=
@@ -454,7 +454,7 @@ lemma idealSheaf_add (E E' : closedPoints X →₀ ℕ) :
 
 @[simp]
 lemma idealSheaf_single (P : closedPoints X) (n : ℕ) :
-    idealSheaf (Finsupp.single P n) = IdealSheafData.vanishingIdeal ⟨{P.1}, P.2⟩ ^ n :=
+    idealSheaf (Finsupp.single P n) = IdealSheafData.vanishingIdeal ⟨{P.val}, P.property⟩ ^ n :=
   Finsupp.prod_single_index (pow_zero _)
 
 section Curve
@@ -471,7 +471,7 @@ lemma isInvertible_idealSheaf (E : closedPoints C →₀ ℕ) : (idealSheaf E).I
   | add E E' hE hE' => exact idealSheaf_add E E' ▸ hE.mul hE'
   | single P n =>
     exact idealSheaf_single P n ▸
-      (isInvertible_vanishingIdeal_of_smoothOfRelativeDimension_one f P.2).pow n
+      (isInvertible_vanishingIdeal_of_smoothOfRelativeDimension_one f P.property).pow n
 
 include f in
 /-- **Effective divisors are effective Cartier divisors.** On a smooth curve, for every finite
@@ -481,13 +481,13 @@ effective divisor `∑_{P ∈ s} n_P [P]` is invertible: each `𝓘_P` is invert
 ideal sheaves are invertible. -/
 lemma isInvertible_prod_vanishingIdeal_pow (s : Finset (closedPoints C))
     (n : closedPoints C → ℕ) :
-    (∏ P ∈ s, IdealSheafData.vanishingIdeal ⟨{P.1}, P.2⟩ ^ n P).IsInvertible := by
+    (∏ P ∈ s, IdealSheafData.vanishingIdeal ⟨{P.val}, P.property⟩ ^ n P).IsInvertible := by
   classical
   induction s using Finset.induction_on with
   | empty => exact IdealSheafData.isInvertible_top
   | insert P s hP ih =>
     rw [Finset.prod_insert hP]
-    exact ((isInvertible_vanishingIdeal_of_smoothOfRelativeDimension_one f P.2).pow _)
+    exact ((isInvertible_vanishingIdeal_of_smoothOfRelativeDimension_one f P.property).pow _)
       |>.mul ih
 
 
@@ -496,7 +496,7 @@ variable [IsIntegral C] [IsLocallyNoetherian C]
 include f in
 /-- The order of `𝒪_C(-E)` at a closed point `P` is the multiplicity of `P` in `E`. -/
 lemma ordAt_idealSheaf (E : closedPoints C →₀ ℕ) (P : closedPoints C) :
-    (idealSheaf E).ordAt P.1 = E P := by
+    (idealSheaf E).ordAt P.val = E P := by
   induction E using Finsupp.induction_linear with
   | zero => simp
   | add E E' hE hE' =>
@@ -504,11 +504,11 @@ lemma ordAt_idealSheaf (E : closedPoints C →₀ ℕ) (P : closedPoints C) :
       (isInvertible_idealSheaf f E'), hE, hE', Finsupp.add_apply, Nat.cast_add]
   | single Q n =>
     rw [idealSheaf_single, IdealSheafData.ordAt_pow
-      (isInvertible_vanishingIdeal_of_smoothOfRelativeDimension_one f Q.2)]
+      (isInvertible_vanishingIdeal_of_smoothOfRelativeDimension_one f Q.property)]
     by_cases h : P = Q
     · subst h
-      rw [ordAt_vanishingIdeal_self f P.2, Finsupp.single_eq_same, mul_one]
-    · rw [ordAt_vanishingIdeal_of_ne Q.2 fun h' ↦ h (Subtype.ext h'),
+      rw [ordAt_vanishingIdeal_self f P.property, Finsupp.single_eq_same, mul_one]
+    · rw [ordAt_vanishingIdeal_of_ne Q.property fun h' ↦ h (Subtype.ext h'),
         Finsupp.single_eq_of_ne h, mul_zero, Nat.cast_zero]
 
 include f in
@@ -522,8 +522,8 @@ lemma ordAt_idealSheaf_of_not_isClosed (E : closedPoints C →₀ ℕ) {y : C}
       (isInvertible_idealSheaf f E'), hE, hE', add_zero]
   | single Q n =>
     rw [idealSheaf_single, IdealSheafData.ordAt_pow
-      (isInvertible_vanishingIdeal_of_smoothOfRelativeDimension_one f Q.2),
-      ordAt_vanishingIdeal_of_ne Q.2 fun h ↦ hy (by rw [h]; exact Q.2), mul_zero]
+      (isInvertible_vanishingIdeal_of_smoothOfRelativeDimension_one f Q.property),
+      ordAt_vanishingIdeal_of_ne Q.property fun h ↦ hy (by rw [h]; exact Q.property), mul_zero]
 
 end Curve
 
@@ -569,8 +569,8 @@ lemma IdealSheafData.sectionsι_mem_idealOfOpens (J : X.IdealSheafData) (W : X.O
 /-- A generator `b` of an invertible ideal sheaf on an affine open `U` is the image of a free
 generator of `J.toModules` on `U`. -/
 lemma IdealSheafData.IsInvertible.exists_isFreeGenerator {J : X.IdealSheafData}
-    (hJ : J.IsInvertible) {U : X.affineOpens} {b : Γ(X, U.1)} (hb : J.ideal U = Ideal.span {b}) :
-    ∃ s : Γ(J.toModules, U.1), J.sectionsι U.1 s = b ∧ Modules.IsFreeGenerator s := by
+    (hJ : J.IsInvertible) {U : X.affineOpens} {b : Γ(X, U.val)} (hb : J.ideal U = Ideal.span {b}) :
+    ∃ s : Γ(J.toModules, U.val), J.sectionsι U.val s = b ∧ Modules.IsFreeGenerator s := by
   obtain ⟨s, hs⟩ := J.exists_toModulesι_app_eq (hb ▸ Ideal.mem_span_singleton_self b)
   refine ⟨s, hs, hJ.isFreeGenerator s fun V h ↦ ?_⟩
   rw [hs]
@@ -625,7 +625,7 @@ theorem IdealSheafData.IsInvertible.zeroLocus_toModulesOfLE_mul {I J : X.IdealSh
   have := hIJ.isInvertible_toModules
   have := Modules.IsInvertible.sheafOfModules_isInvertible I.toModules
   have := Modules.IsInvertible.sheafOfModules_isInvertible (I * J).toModules
-  have key (x : X) : ∃ W : X.affineOpens, x ∈ W.1 ∧
+  have key (x : X) : ∃ W : X.affineOpens, x ∈ W.val ∧
       (Modules.Hom.zeroLocus (IdealSheafData.toModulesOfLE (I.mul_le_left' J))).ideal W =
         J.ideal W := by
     obtain ⟨W, hxW, -, ⟨a, ha⟩, b, hb⟩ :=
@@ -636,7 +636,7 @@ theorem IdealSheafData.IsInvertible.zeroLocus_toModulesOfLE_mul {I J : X.IdealSh
     obtain ⟨s₂, hs₂, he₂⟩ := hI.exists_isFreeGenerator ha
     refine ⟨W, hxW, ?_⟩
     rw [Modules.Hom.ideal_zeroLocus _ W he₁ he₂ (b := b), hb]
-    refine I.sectionsι_injective W.1 ?_
+    refine I.sectionsι_injective W.val ?_
     rw [IdealSheafData.sectionsι_toModulesOfLE, I.sectionsι_smul, hs₁, hs₂, mul_comm]
   choose W hxW hW using key
   exact IdealSheafData.ext_of_iSup_eq_top W
@@ -662,9 +662,9 @@ variable [IsIntegral X]
 
 /-- A local generator of an invertible ideal sheaf has nonzero image in the function field. -/
 lemma IdealSheafData.IsInvertible.germToFunctionField_ne_zero {J : X.IdealSheafData}
-    (hJ : J.IsInvertible) {W : X.affineOpens} [Nonempty W.1] {b : Γ(X, W.1)}
-    (hb : J.ideal W = Ideal.span {b}) : X.germToFunctionField W.1 b ≠ 0 :=
-  (map_ne_zero_iff _ (X.germToFunctionField_injective W.1)).mpr
+    (hJ : J.IsInvertible) {W : X.affineOpens} [Nonempty W.val] {b : Γ(X, W.val)}
+    (hb : J.ideal W = Ideal.span {b}) : X.germToFunctionField W.val b ≠ 0 :=
+  (map_ne_zero_iff _ (X.germToFunctionField_injective W.val)).mpr
     (nonZeroDivisors.ne_zero (hJ.mem_nonZeroDivisors hb))
 
 /-- The image in the function field of a multiple of the restriction of a section of an ideal
@@ -699,23 +699,23 @@ include f in
 `𝒪_C(-E₂)` and `b₁` of `𝒪_C(-E₁)`, the function `g b₂ / b₁` has order zero everywhere, hence is a
 unit, so `g b₂` is again a local generator of `𝒪_C(-E₁)`. -/
 theorem nonempty_toModules_idealSheaf_iso_of_ord_eq {E₁ E₂ : closedPoints C →₀ ℕ}
-    {g : C.functionField} (hg : g ≠ 0) (h : ∀ P : closedPoints C, C.ord g P.1 = E₁ P - E₂ P) :
+    {g : C.functionField} (hg : g ≠ 0) (h : ∀ P : closedPoints C, C.ord g P.val = E₁ P - E₂ P) :
     Nonempty ((idealSheaf E₂).toModules ≅ (idealSheaf E₁).toModules) := by
   have hJ₁ := isInvertible_idealSheaf f E₁
   have hJ₂ := isInvertible_idealSheaf f E₂
-  have key (x : C) : ∃ (W : C.affineOpens) (_ : x ∈ W.1) (s : Γ((idealSheaf E₂).toModules, W.1))
-      (t : Γ((idealSheaf E₁).toModules, W.1)), Modules.IsFreeGenerator s ∧
-      Modules.IsFreeGenerator t ∧ ∀ _ : Nonempty W.1,
-        C.germToFunctionField W.1 ((idealSheaf E₁).sectionsι W.1 t) =
-          g * C.germToFunctionField W.1 ((idealSheaf E₂).sectionsι W.1 s) := by
+  have key (x : C) : ∃ (W : C.affineOpens) (_ : x ∈ W.val) (s : Γ((idealSheaf E₂).toModules, W.val))
+      (t : Γ((idealSheaf E₁).toModules, W.val)), Modules.IsFreeGenerator s ∧
+      Modules.IsFreeGenerator t ∧ ∀ _ : Nonempty W.val,
+        C.germToFunctionField W.val ((idealSheaf E₁).sectionsι W.val t) =
+          g * C.germToFunctionField W.val ((idealSheaf E₂).sectionsι W.val s) := by
     obtain ⟨W, hxW, -, ⟨b₁, hb₁⟩, b₂, hb₂⟩ :=
       hJ₁.isLocallyPrincipal.exists_ideal_eq_span₂ hJ₂.isLocallyPrincipal (O := ⊤) (y := x)
         trivial
-    have : Nonempty W.1 := ⟨⟨x, hxW⟩⟩
+    have : Nonempty W.val := ⟨⟨x, hxW⟩⟩
     have hb₁0 := hJ₁.germToFunctionField_ne_zero hb₁
     have hb₂0 := hJ₂.germToFunctionField_ne_zero hb₂
-    obtain ⟨u, hu, hgu⟩ := exists_isUnit_germToFunctionField_eq_of_ord_eq_zero f (V := W.1)
-      (x := g * C.germToFunctionField W.1 b₂ / C.germToFunctionField W.1 b₁)
+    obtain ⟨u, hu, hgu⟩ := exists_isUnit_germToFunctionField_eq_of_ord_eq_zero f (V := W.val)
+      (x := g * C.germToFunctionField W.val b₂ / C.germToFunctionField W.val b₁)
       (div_ne_zero (mul_ne_zero hg hb₂0) hb₁0) fun z hz ↦ by
         by_cases hz1 : coheight z = 1
         · have hzc := isClosed_of_coheight_eq_one f hz1
@@ -731,13 +731,13 @@ theorem nonempty_toModules_idealSheaf_iso_of_ord_eq {E₁ E₂ : closedPoints C 
     refine ⟨W, hxW, s, t, hsf, htf, fun _ ↦ ?_⟩
     rw [ht, hs, map_mul, hgu, div_mul_cancel₀ _ hb₁0]
   choose W hxW s t hs ht hst using key
-  refine Modules.nonempty_iso_of_isFreeGenerator (U := fun x ↦ (W x).1) (e := s) (f := t)
+  refine Modules.nonempty_iso_of_isFreeGenerator (U := fun x ↦ (W x).val) (e := s) (f := t)
     (eq_top_iff.mpr fun x _ ↦ TopologicalSpace.Opens.mem_iSup.mpr ⟨x, hxW x⟩) hs ?_ ht
   intro i j W' hi hj a b hab
   refine (idealSheaf E₁).sectionsι_injective W' (eq_of_germToFunctionField_eq fun hW' ↦ ?_)
   obtain ⟨y⟩ := id hW'
-  have : Nonempty (W i).1 := ⟨⟨_, hi y.2⟩⟩
-  have : Nonempty (W j).1 := ⟨⟨_, hj y.2⟩⟩
+  have : Nonempty (W i).val := ⟨⟨_, hi y.property⟩⟩
+  have : Nonempty (W j).val := ⟨⟨_, hj y.property⟩⟩
   have hab' := congrArg (fun m ↦ C.germToFunctionField W' ((idealSheaf E₂).sectionsι W' m)) hab
   dsimp only at hab'
   rw [IdealSheafData.germToFunctionField_sectionsι_smul_map,
@@ -752,7 +752,7 @@ include f in
 function `g`, and then `div g = E₁ - E₂`. -/
 theorem exists_ord_eq_of_nonempty_iso {E₁ E₂ : closedPoints C →₀ ℕ}
     (e : (idealSheaf E₂).toModules ≅ (idealSheaf E₁).toModules) :
-    ∃ g : C.functionField, g ≠ 0 ∧ ∀ P : closedPoints C, C.ord g P.1 = E₁ P - E₂ P := by
+    ∃ g : C.functionField, g ≠ 0 ∧ ∀ P : closedPoints C, C.ord g P.val = E₁ P - E₂ P := by
   set J₁ := idealSheaf E₁
   set J₂ := idealSheaf E₂
   have hJ₁ := isInvertible_idealSheaf f E₁
@@ -760,31 +760,31 @@ theorem exists_ord_eq_of_nonempty_iso {E₁ E₂ : closedPoints C →₀ ℕ}
   -- a reference section `s₀` of `J₂` over a nonempty affine open `V₀`
   obtain ⟨V₀, hV₀, -, b₀, hb₀⟩ :=
     hJ₂.isLocallyPrincipal.exists_ideal_eq_span (O := ⊤) (y := genericPoint C) trivial
-  have : Nonempty V₀.1 := ⟨⟨_, hV₀⟩⟩
+  have : Nonempty V₀.val := ⟨⟨_, hV₀⟩⟩
   obtain ⟨s₀, hs₀, -⟩ := hJ₂.exists_isFreeGenerator hb₀
-  set c₀ := J₁.sectionsι V₀.1 (e.hom.app V₀.1 s₀)
+  set c₀ := J₁.sectionsι V₀.val (e.hom.app V₀.val s₀)
   have hb0 := hJ₂.germToFunctionField_ne_zero hb₀
-  have hc0 : C.germToFunctionField V₀.1 c₀ ≠ 0 := by
-    refine (map_ne_zero_iff _ (C.germToFunctionField_injective V₀.1)).mpr fun hc ↦ ?_
-    have h1 : e.hom.app V₀.1 s₀ = 0 :=
-      J₁.sectionsι_injective V₀.1 (hc.trans (map_zero _).symm)
+  have hc0 : C.germToFunctionField V₀.val c₀ ≠ 0 := by
+    refine (map_ne_zero_iff _ (C.germToFunctionField_injective V₀.val)).mpr fun hc ↦ ?_
+    have h1 : e.hom.app V₀.val s₀ = 0 :=
+      J₁.sectionsι_injective V₀.val (hc.trans (map_zero _).symm)
     have h2 : s₀ = 0 := by
-      have := congrArg (e.inv.app V₀.1) h1
+      have := congrArg (e.inv.app V₀.val) h1
       rwa [← ConcreteCategory.comp_apply, ← Modules.Hom.comp_app, e.hom_inv_id,
         Modules.Hom.id_app, map_zero] at this
     apply hb0
     rw [← hs₀, h2, map_zero, map_zero]
-  set g := C.germToFunctionField V₀.1 c₀ / C.germToFunctionField V₀.1 b₀
+  set g := C.germToFunctionField V₀.val c₀ / C.germToFunctionField V₀.val b₀
   -- `e` is multiplication by `g`
   have key (W : C.Opens) [Nonempty W] (m : Γ(J₂.toModules, W)) :
       C.germToFunctionField W (J₁.sectionsι W (e.hom.app W m)) =
         g * C.germToFunctionField W (J₂.sectionsι W m) := by
     obtain ⟨⟨y, hyW⟩⟩ := ‹Nonempty W›
-    obtain ⟨z, hzW, hzV⟩ : ((W : Set C) ∩ V₀.1).Nonempty :=
-      nonempty_preirreducible_inter W.2 V₀.1.2 ⟨y, hyW⟩ ⟨_, hV₀⟩
-    set W' : C.Opens := W ⊓ V₀.1
+    obtain ⟨z, hzW, hzV⟩ : ((W : Set C) ∩ V₀.val).Nonempty :=
+      nonempty_preirreducible_inter W.is_open' V₀.val.is_open' ⟨y, hyW⟩ ⟨_, hV₀⟩
+    set W' : C.Opens := W ⊓ V₀.val
     have hle₁ : W' ≤ W := inf_le_left
-    have hle₂ : W' ≤ V₀.1 := inf_le_right
+    have hle₂ : W' ≤ V₀.val := inf_le_right
     have : Nonempty W' := ⟨⟨z, hzW, hzV⟩⟩
     set m' := J₂.toModules.presheaf.map (homOfLE hle₁).op m
     set s' := J₂.toModules.presheaf.map (homOfLE hle₂).op s₀
@@ -797,7 +797,7 @@ theorem exists_ord_eq_of_nonempty_iso {E₁ E₂ : closedPoints C →₀ ℕ}
     have r1 := J₂.germToFunctionField_sectionsι_map hle₁ m
     have r2 := J₂.germToFunctionField_sectionsι_map hle₂ s₀
     have r3 := J₁.germToFunctionField_sectionsι_map hle₁ (e.hom.app W m)
-    have r4 := J₁.germToFunctionField_sectionsι_map hle₂ (e.hom.app V₀.1 s₀)
+    have r4 := J₁.germToFunctionField_sectionsι_map hle₂ (e.hom.app V₀.val s₀)
     rw [← Modules.Hom.app_presheaf_map] at r3 r4
     rw [r1, r2, r3, r4, hs₀] at h2
     simp only [g]
@@ -806,24 +806,24 @@ theorem exists_ord_eq_of_nonempty_iso {E₁ E₂ : closedPoints C →₀ ℕ}
   refine ⟨g, div_ne_zero hc0 hb0, fun P ↦ ?_⟩
   -- compare with local generators at `P`
   obtain ⟨W, hPW, -, ⟨b₁, hb₁⟩, b₂, hb₂⟩ :=
-    hJ₁.isLocallyPrincipal.exists_ideal_eq_span₂ hJ₂.isLocallyPrincipal (O := ⊤) (y := P.1)
+    hJ₁.isLocallyPrincipal.exists_ideal_eq_span₂ hJ₂.isLocallyPrincipal (O := ⊤) (y := P.val)
       trivial
-  have : Nonempty W.1 := ⟨⟨_, hPW⟩⟩
+  have : Nonempty W.val := ⟨⟨_, hPW⟩⟩
   obtain ⟨t₁, ht₁, he₁⟩ := hJ₁.exists_isFreeGenerator hb₁
   obtain ⟨t₂, ht₂, he₂⟩ := hJ₂.exists_isFreeGenerator hb₂
   obtain ⟨u, hu⟩ := he₁.exists_unit_smul_eq (Modules.IsFreeGenerator.app_hom e he₂)
-  have h1 := key W.1 t₂
+  have h1 := key W.val t₂
   rw [hu, J₁.sectionsι_smul, ht₁, ht₂, map_mul] at h1
   have hb₁0 := hJ₁.germToFunctionField_ne_zero hb₁
   have hb₂0 := hJ₂.germToFunctionField_ne_zero hb₂
-  have hu0 : C.germToFunctionField W.1 (u : Γ(C, W.1)) ≠ 0 :=
-    (map_ne_zero_iff _ (C.germToFunctionField_injective W.1)).mpr u.isUnit.ne_zero
-  have h2 := congrArg (fun a ↦ C.ord a P.1) h1
+  have hu0 : C.germToFunctionField W.val (u : Γ(C, W.val)) ≠ 0 :=
+    (map_ne_zero_iff _ (C.germToFunctionField_injective W.val)).mpr u.isUnit.ne_zero
+  have h2 := congrArg (fun a ↦ C.ord a P.val) h1
   simp only at h2
   rw [ord_mul hu0 hb₁0, ord_mul (div_ne_zero hc0 hb0) hb₂0, ord_of_isUnit u.isUnit hPW,
     ← J₁.ordAt_eq hPW hb₁, ← J₂.ordAt_eq hPW hb₂, ordAt_idealSheaf f E₁ P,
     ordAt_idealSheaf f E₂ P] at h2
-  change C.ord (C.germToFunctionField V₀.1 c₀ / C.germToFunctionField V₀.1 b₀) P.1 = _
+  change C.ord (C.germToFunctionField V₀.val c₀ / C.germToFunctionField V₀.val b₀) P.val = _
   omega
 
 end Divisor
@@ -842,18 +842,18 @@ lemma IdealSheafData.IsInvertible.finite_setOf_ordAt_ne_zero {I : C.IdealSheafDa
     (hI : I.IsInvertible) : {y : C | I.ordAt y ≠ 0}.Finite := by
   choose U hyU _hUO b hb using fun y : C ↦
     hI.isLocallyPrincipal.exists_ideal_eq_span (O := ⊤) (y := y) trivial
-  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun y ↦ ((U y).1 : Set C))
-    (fun y ↦ (U y).1.2) fun y _ ↦ Set.mem_iUnion.2 ⟨y, hyU y⟩
-  let S (y : C) : Set C := haveI : Nonempty (U y).1 := ⟨⟨y, hyU y⟩⟩
-    {z | C.ord (C.germToFunctionField (U y).1 (b y)) z ≠ 0}
+  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun y ↦ ((U y).val : Set C))
+    (fun y ↦ (U y).val.is_open') fun y _ ↦ Set.mem_iUnion.2 ⟨y, hyU y⟩
+  let S (y : C) : Set C := haveI : Nonempty (U y).val := ⟨⟨y, hyU y⟩⟩
+    {z | C.ord (C.germToFunctionField (U y).val (b y)) z ≠ 0}
   have hS (y : C) : (S y).Finite := by
-    have : Nonempty (U y).1 := ⟨⟨y, hyU y⟩⟩
+    have : Nonempty (U y).val := ⟨⟨y, hyU y⟩⟩
     exact finite_setOf_ord_ne_zero (hI.germToFunctionField_ne_zero (hb y))
   refine (t.finite_toSet.biUnion fun y _ ↦ hS y).subset fun z hz ↦ ?_
-  obtain ⟨y, hyt, hzy⟩ : ∃ y ∈ t, z ∈ (U y).1 := by simpa using ht (Set.mem_univ z)
-  have : Nonempty (U y).1 := ⟨⟨y, hyU y⟩⟩
+  obtain ⟨y, hyt, hzy⟩ : ∃ y ∈ t, z ∈ (U y).val := by simpa using ht (Set.mem_univ z)
+  have : Nonempty (U y).val := ⟨⟨y, hyU y⟩⟩
   refine Set.mem_biUnion hyt ?_
-  change C.ord (C.germToFunctionField (U y).1 (b y)) z ≠ 0
+  change C.ord (C.germToFunctionField (U y).val (b y)) z ≠ 0
   rwa [← I.ordAt_eq hzy (hb y)]
 
 include f in
@@ -863,12 +863,12 @@ effective divisor `E = ∑_P ord_P(I) [P]`. Here `𝒪_C(-E) = ∏_P 𝓘_P^{n_P
 closed point `P` (`AlgebraicGeometry.Scheme.Divisor.ordAt_idealSheaf`) and order `0` elsewhere. -/
 theorem IdealSheafData.IsInvertible.exists_eq_idealSheaf {I : C.IdealSheafData}
     (hI : I.IsInvertible) : ∃ E : closedPoints C →₀ ℕ, I = Divisor.idealSheaf E := by
-  have hfin : {P : closedPoints C | (I.ordAt P.1).toNat ≠ 0}.Finite :=
+  have hfin : {P : closedPoints C | (I.ordAt P.val).toNat ≠ 0}.Finite :=
     (hI.finite_setOf_ordAt_ne_zero.preimage Subtype.val_injective.injOn).subset fun P hP ↦ by
-      change (I.ordAt P.1).toNat ≠ 0 at hP
-      change I.ordAt P.1 ≠ 0
+      change (I.ordAt P.val).toNat ≠ 0 at hP
+      change I.ordAt P.val ≠ 0
       omega
-  let E : closedPoints C →₀ ℕ := Finsupp.ofSupportFinite (fun P ↦ (I.ordAt P.1).toNat) hfin
+  let E : closedPoints C →₀ ℕ := Finsupp.ofSupportFinite (fun P ↦ (I.ordAt P.val).toNat) hfin
   refine ⟨E, ?_⟩
   have hJ := Divisor.isInvertible_idealSheaf f E
   have hord (y : C) : I.ordAt y = (Divisor.idealSheaf E).ordAt y := by
@@ -879,22 +879,22 @@ theorem IdealSheafData.IsInvertible.exists_eq_idealSheaf {I : C.IdealSheafData}
     · rw [Divisor.ordAt_idealSheaf_of_not_isClosed f E hy]
       obtain ⟨U, hyU, -, b, hb⟩ :=
         hI.isLocallyPrincipal.exists_ideal_eq_span (O := ⊤) (y := y) trivial
-      have : Nonempty U.1 := ⟨⟨y, hyU⟩⟩
+      have : Nonempty U.val := ⟨⟨y, hyU⟩⟩
       rw [I.ordAt_eq hyU hb]
       exact ord_eq_zero_of_coheight_neq_one (fun h ↦ hy (isClosed_of_coheight_eq_one f h)) _
-  have key (x : C) : ∃ W : C.affineOpens, x ∈ W.1 ∧
+  have key (x : C) : ∃ W : C.affineOpens, x ∈ W.val ∧
       I.ideal W = (Divisor.idealSheaf E).ideal W := by
     obtain ⟨W, hxW, -, ⟨a, ha⟩, b, hb⟩ :=
       hI.isLocallyPrincipal.exists_ideal_eq_span₂ hJ.isLocallyPrincipal (O := ⊤) (y := x) trivial
-    have : Nonempty W.1 := ⟨⟨x, hxW⟩⟩
+    have : Nonempty W.val := ⟨⟨x, hxW⟩⟩
     have ha0 := hI.germToFunctionField_ne_zero ha
     have hb0 := hJ.germToFunctionField_ne_zero hb
-    obtain ⟨u, hu, hgu⟩ := exists_isUnit_germToFunctionField_eq_of_ord_eq_zero f (V := W.1)
+    obtain ⟨u, hu, hgu⟩ := exists_isUnit_germToFunctionField_eq_of_ord_eq_zero f (V := W.val)
       (div_ne_zero ha0 hb0) fun z hz ↦ by
         rw [ord_div z ha0 hb0, ← I.ordAt_eq hz ha, ← (Divisor.idealSheaf E).ordAt_eq hz hb, hord,
           sub_self]
     have hab : a = u * b :=
-      C.germToFunctionField_injective W.1 (by rw [map_mul, hgu, div_mul_cancel₀ _ hb0])
+      C.germToFunctionField_injective W.val (by rw [map_mul, hgu, div_mul_cancel₀ _ hb0])
     refine ⟨W, hxW, ?_⟩
     rw [ha, hb, hab, Ideal.span_singleton_mul_left_unit hu]
   choose W hxW hW using key
@@ -923,17 +923,17 @@ lemma Modules.presheaf_map_injective [SheafOfModules.IsInvertible.{u, u, u} M] {
   rw [injective_iff_map_eq_zero]
   intro m hm
   obtain ⟨⟨y, hyW'⟩⟩ := ‹Nonempty W'›
-  have key (x : W) : ∃ (V : X.Opens) (hV : V ≤ W), x.1 ∈ V ∧
+  have key (x : W) : ∃ (V : X.Opens) (hV : V ≤ W), x.val ∈ V ∧
       M.presheaf.map (homOfLE hV).op m = 0 := by
-    obtain ⟨U, hxU, hUW, e, he⟩ := Modules.exists_isFreeGenerator M x.2
+    obtain ⟨U, hxU, hUW, e, he⟩ := Modules.exists_isFreeGenerator M x.property
     obtain ⟨r, hr⟩ := he.exists_smul_eq (M.presheaf.map (homOfLE hUW).op m)
-    refine ⟨U.1, hUW, hxU, ?_⟩
-    obtain ⟨z, hzU, hzW'⟩ : ((U.1 : Set X) ∩ W').Nonempty :=
-      nonempty_preirreducible_inter U.1.2 W'.2 ⟨x, hxU⟩ ⟨y, hyW'⟩
-    have hle₁ : U.1 ⊓ W' ≤ U.1 := inf_le_left
-    have hle₂ : U.1 ⊓ W' ≤ W' := inf_le_right
-    have : Nonempty (U.1 ⊓ W' : X.Opens) := ⟨⟨z, hzU, hzW'⟩⟩
-    have : Nonempty U.1 := ⟨⟨_, hxU⟩⟩
+    refine ⟨U.val, hUW, hxU, ?_⟩
+    obtain ⟨z, hzU, hzW'⟩ : ((U.val : Set X) ∩ W').Nonempty :=
+      nonempty_preirreducible_inter U.val.is_open' W'.is_open' ⟨x, hxU⟩ ⟨y, hyW'⟩
+    have hle₁ : U.val ⊓ W' ≤ U.val := inf_le_left
+    have hle₂ : U.val ⊓ W' ≤ W' := inf_le_right
+    have : Nonempty (U.val ⊓ W' : X.Opens) := ⟨⟨z, hzU, hzW'⟩⟩
+    have : Nonempty U.val := ⟨⟨_, hxU⟩⟩
     have h1 : X.presheaf.map (homOfLE hle₁).op r • M.presheaf.map (homOfLE hle₁).op e = 0 := by
       rw [← Modules.map_smul, hr, Modules.presheaf_map_homOfLE_map_homOfLE,
         ← Modules.presheaf_map_homOfLE_map_homOfLE h hle₂, hm, map_zero]
@@ -1022,34 +1022,35 @@ theorem Modules.exists_nonempty_iso_dual_toModules_idealSheaf_tensorObj (ℒ : C
   -- a reference trivialization `e₀` of `ℒ` on a nonempty open `U₀`
   obtain ⟨U₀, hU₀, -, e₀, he₀⟩ :=
     Modules.exists_isFreeGenerator ℒ (W := ⊤) (x := genericPoint C) trivial
-  have hmeet (W : C.Opens) (y : C) (hy : y ∈ W) : Nonempty (W ⊓ U₀.1 : C.Opens) := by
-    obtain ⟨z, hzW, hzU⟩ := nonempty_preirreducible_inter W.2 U₀.1.2 ⟨y, hy⟩ ⟨_, hU₀⟩
+  have hmeet (W : C.Opens) (y : C) (hy : y ∈ W) : Nonempty (W ⊓ U₀.val : C.Opens) := by
+    obtain ⟨z, hzW, hzU⟩ := nonempty_preirreducible_inter W.is_open' U₀.val.is_open' ⟨y, hy⟩ ⟨_,
+        hU₀⟩
     exact ⟨⟨z, hzW, hzU⟩⟩
   -- trivializations `e i` on a finite cover
   choose V hxV _hV e he using fun x : C ↦
     Modules.exists_isFreeGenerator ℒ (W := ⊤) (x := x) trivial
-  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x ↦ ((V x).1 : Set C))
-    (fun x ↦ (V x).1.2) fun x _ ↦ Set.mem_iUnion.2 ⟨x, hxV x⟩
+  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x ↦ ((V x).val : Set C))
+    (fun x ↦ (V x).val.is_open') fun x _ ↦ Set.mem_iUnion.2 ⟨x, hxV x⟩
   have hne (i : C) : (e i) ≠ 0 := by
-    have : Nonempty (V i).1 := ⟨⟨i, hxV i⟩⟩
+    have : Nonempty (V i).val := ⟨⟨i, hxV i⟩⟩
     exact (he i).ne_zero
   -- the rational functions `g i = e₀ / e i`
   let g (i : C) : C.functionField :=
-    haveI := hmeet (V i).1 i (hxV i)
+    haveI := hmeet (V i).val i (hxV i)
     (he₀.ratCoord (e i))⁻¹
   have hg (i : C) : g i ≠ 0 := by
-    have := hmeet (V i).1 i (hxV i)
+    have := hmeet (V i).val i (hxV i)
     refine inv_ne_zero fun h0 ↦ hne i (he₀.ratCoord_injective ?_)
     rw [h0, he₀.ratCoord_zero]
   -- the finitely many zeros and poles of the `g i`, and the divisor `E`
-  let S (i : C) : Set (closedPoints C) := {P | C.ord (g i) P.1 ≠ 0}
+  let S (i : C) : Set (closedPoints C) := {P | C.ord (g i) P.val ≠ 0}
   have hS (i : C) : (S i).Finite :=
     (finite_setOf_ord_ne_zero (hg i)).preimage Subtype.val_injective.injOn
   let T : Finset (closedPoints C) := t.biUnion fun i ↦ (hS i).toFinset
-  let N : ℕ := t.sup fun i ↦ (hS i).toFinset.sup fun P ↦ (-C.ord (g i) P.1).toNat
+  let N : ℕ := t.sup fun i ↦ (hS i).toFinset.sup fun P ↦ (-C.ord (g i) P.val).toNat
   let E : closedPoints C →₀ ℕ := ∑ P ∈ T, Finsupp.single P N
-  have hE (i : C) (hi : i ∈ t) (P : closedPoints C) : 0 ≤ C.ord (g i) P.1 + E P := by
-    by_cases hP : C.ord (g i) P.1 = 0
+  have hE (i : C) (hi : i ∈ t) (P : closedPoints C) : 0 ≤ C.ord (g i) P.val + E P := by
+    by_cases hP : C.ord (g i) P.val = 0
     · rw [hP, zero_add]
       exact Nat.cast_nonneg _
     have hPS : P ∈ (hS i).toFinset := (hS i).mem_toFinset.2 hP
@@ -1057,27 +1058,27 @@ theorem Modules.exists_nonempty_iso_dual_toModules_idealSheaf_tensorObj (ℒ : C
     have hEP : E P = N := by
       simp only [E, Finsupp.finsetSum_apply, Finsupp.single_apply, Finset.sum_ite_eq', hPT,
         ite_true]
-    have h1 : (-C.ord (g i) P.1).toNat ≤ N :=
-      (Finset.le_sup (f := fun P ↦ (-C.ord (g i) P.1).toNat) hPS).trans
-        (Finset.le_sup (f := fun i ↦ (hS i).toFinset.sup fun P ↦ (-C.ord (g i) P.1).toNat) hi)
+    have h1 : (-C.ord (g i) P.val).toNat ≤ N :=
+      (Finset.le_sup (f := fun P ↦ (-C.ord (g i) P.val).toNat) hPS).trans
+        (Finset.le_sup (f := fun i ↦ (hS i).toFinset.sup fun P ↦ (-C.ord (g i) P.val).toNat) hi)
     rw [hEP]
-    have h2 := Int.self_le_toNat (-C.ord (g i) P.1)
+    have h2 := Int.self_le_toNat (-C.ord (g i) P.val)
     omega
   -- the ideal sheaf `J = 𝒪_C(-E)` and the local data of `ψ : J ⟶ ℒ`
   set J := Divisor.idealSheaf E
   have hJ := Divisor.isInvertible_idealSheaf f E
   have := hJ.isInvertible_toModules
   have := Modules.IsInvertible.sheafOfModules_isInvertible J.toModules
-  have key (x : C) : ∃ (W : C.affineOpens) (_ : x ∈ W.1) (s : Γ(J.toModules, W.1))
-      (σ : Γ(ℒ, W.1)), Modules.IsFreeGenerator s ∧
-      ∀ [Nonempty W.1] [Nonempty (W.1 ⊓ U₀.1 : C.Opens)],
-        he₀.ratCoord σ = C.germToFunctionField W.1 (J.sectionsι W.1 s) := by
-    obtain ⟨i, hit, hxi⟩ : ∃ i ∈ t, x ∈ (V i).1 := by simpa using ht (Set.mem_univ x)
+  have key (x : C) : ∃ (W : C.affineOpens) (_ : x ∈ W.val) (s : Γ(J.toModules, W.val))
+      (σ : Γ(ℒ, W.val)), Modules.IsFreeGenerator s ∧
+      ∀ [Nonempty W.val] [Nonempty (W.val ⊓ U₀.val : C.Opens)],
+        he₀.ratCoord σ = C.germToFunctionField W.val (J.sectionsι W.val s) := by
+    obtain ⟨i, hit, hxi⟩ : ∃ i ∈ t, x ∈ (V i).val := by simpa using ht (Set.mem_univ x)
     obtain ⟨W, hxW, hWV, b, hb⟩ := hJ.isLocallyPrincipal.exists_ideal_eq_span hxi
-    have : Nonempty W.1 := ⟨⟨x, hxW⟩⟩
+    have : Nonempty W.val := ⟨⟨x, hxW⟩⟩
     have hb0 := hJ.germToFunctionField_ne_zero hb
-    obtain ⟨c, hc⟩ := exists_germToFunctionField_eq_of_ord_nonneg f (V := W.1)
-      (x := C.germToFunctionField W.1 b * g i) fun z hz ↦ by
+    obtain ⟨c, hc⟩ := exists_germToFunctionField_eq_of_ord_nonneg f (V := W.val)
+      (x := C.germToFunctionField W.val b * g i) fun z hz ↦ by
         by_cases hz1 : coheight z = 1
         · have hzc := isClosed_of_coheight_eq_one f hz1
           rw [ord_mul hb0 (hg i), ← J.ordAt_eq hz hb, Divisor.ordAt_idealSheaf f E ⟨z, hzc⟩,
@@ -1087,16 +1088,16 @@ theorem Modules.exists_nonempty_iso_dual_toModules_idealSheaf_tensorObj (ℒ : C
     obtain ⟨s, hs, hsf⟩ := hJ.exists_isFreeGenerator hb
     refine ⟨W, hxW, s, c • ℒ.presheaf.map (homOfLE hWV).op (e i), hsf, ?_⟩
     intro _ _
-    have := hmeet (V i).1 i (hxV i)
+    have := hmeet (V i).val i (hxV i)
     rw [he₀.ratCoord_smul, he₀.ratCoord_map, hc, hs, mul_assoc]
     simp only [g]
     rw [inv_mul_cancel₀, mul_one]
     intro h0
     exact hne i (he₀.ratCoord_injective (h0.trans he₀.ratCoord_zero.symm))
   choose W hxW s σ hs hσ using key
-  have hcov : ⨆ x, (W x).1 = ⊤ :=
+  have hcov : ⨆ x, (W x).val = ⊤ :=
     eq_top_iff.mpr fun x _ ↦ TopologicalSpace.Opens.mem_iSup.mpr ⟨x, hxW x⟩
-  have hc : ∀ i j (W' : C.Opens) (hi : W' ≤ (W i).1) (hj : W' ≤ (W j).1) (a b : Γ(C, W')),
+  have hc : ∀ i j (W' : C.Opens) (hi : W' ≤ (W i).val) (hj : W' ≤ (W j).val) (a b : Γ(C, W')),
       a • J.toModules.presheaf.map (homOfLE hi).op (s i) =
         b • J.toModules.presheaf.map (homOfLE hj).op (s j) →
       a • ℒ.presheaf.map (homOfLE hi).op (σ i) = b • ℒ.presheaf.map (homOfLE hj).op (σ j) := by
@@ -1104,11 +1105,11 @@ theorem Modules.exists_nonempty_iso_dual_toModules_idealSheaf_tensorObj (ℒ : C
     rcases isEmpty_or_nonempty W' with hW' | ⟨⟨y, hy⟩⟩
     · exact Modules.eq_of_isEmpty hW' _ _
     have : Nonempty W' := ⟨⟨y, hy⟩⟩
-    have : Nonempty (W i).1 := ⟨⟨y, hi hy⟩⟩
-    have : Nonempty (W j).1 := ⟨⟨y, hj hy⟩⟩
+    have : Nonempty (W i).val := ⟨⟨y, hi hy⟩⟩
+    have : Nonempty (W j).val := ⟨⟨y, hj hy⟩⟩
     have := hmeet W' y hy
-    have := hmeet (W i).1 y (hi hy)
-    have := hmeet (W j).1 y (hj hy)
+    have := hmeet (W i).val y (hi hy)
+    have := hmeet (W j).val y (hj hy)
     refine he₀.ratCoord_injective ?_
     have hab' := congrArg (fun m ↦ C.germToFunctionField W' (J.sectionsι W' m)) hab
     dsimp only at hab'
@@ -1120,9 +1121,9 @@ theorem Modules.exists_nonempty_iso_dual_toModules_idealSheaf_tensorObj (ℒ : C
   have hψ : ψ ≠ 0 := by
     intro h0
     set x := genericPoint C
-    have : Nonempty (W x).1 := ⟨⟨x, hxW x⟩⟩
-    have := hmeet (W x).1 x (hxW x)
-    have h1 := Modules.isGlueValue_glueHom_app hcov hs hc (s x) x (W x).1 le_rfl le_rfl 1
+    have : Nonempty (W x).val := ⟨⟨x, hxW x⟩⟩
+    have := hmeet (W x).val x (hxW x)
+    have h1 := Modules.isGlueValue_glueHom_app hcov hs hc (s x) x (W x).val le_rfl le_rfl 1
       (by rw [one_smul])
     rw [Modules.presheaf_map_id_apply, Modules.presheaf_map_id_apply, one_smul] at h1
     have h2 : σ x = 0 := by
@@ -1130,7 +1131,7 @@ theorem Modules.exists_nonempty_iso_dual_toModules_idealSheaf_tensorObj (ℒ : C
       rfl
     have h3 := hσ x
     rw [h2, he₀.ratCoord_zero] at h3
-    have h4 : J.sectionsι (W x).1 (s x) = J.sectionsι (W x).1 0 := by
+    have h4 : J.sectionsι (W x).val (s x) = J.sectionsι (W x).val 0 := by
       rw [map_zero]
       exact C.germToFunctionField_injective _ (h3.symm.trans (map_zero _).symm)
     exact (hs x).ne_zero (J.sectionsι_injective _ h4)

@@ -103,8 +103,8 @@ def openArrow (Z : S.Etale) (O : Z.left.Opens) : openObj Z O ⟶ Z :=
 lemma openArrow_left (Z : S.Etale) (O : Z.left.Opens) : (openArrow Z O).left = O.ι :=
   rfl
 
-instance (Z : S.Etale) (O : Z.left.affineOpens) : IsAffine (openObj Z O.1).left :=
-  O.2
+instance (Z : S.Etale) (O : Z.left.affineOpens) : IsAffine (openObj Z O.val).left :=
+  O.property
 
 /-- An open `O` of `Z` is *small affine* if it is affine and maps into an affine open of `S`. -/
 def IsSmallAffineOpen (Z : S.Etale) (O : Z.left.Opens) : Prop :=
@@ -118,7 +118,7 @@ def openChart (Z : S.Etale) (O : Z.left.Opens) (W : S.Opens) (hW : IsAffineOpen 
   hom := MorphismProperty.Over.homMk
     (IsOpenImmersion.lift W.ι (O.ι ≫ Z.hom) (by
       rintro _ ⟨x, rfl⟩
-      exact ⟨⟨_, h x.2⟩, rfl⟩))
+      exact ⟨⟨_, h x.property⟩, rfl⟩))
     (IsOpenImmersion.lift_fac _ _ _)
 
 /-- Every point of `Z` has small affine open neighbourhoods inside any given open neighbourhood,
@@ -139,9 +139,9 @@ lemma generate_mem_smallEtaleTopology (Z : S.Etale) (R : Presieve Z)
     (P : Z.left.Opens → Prop) (hP : ∀ z : Z.left, ∃ O, P O ∧ z ∈ O)
     (hR : ∀ O, P O → R (openArrow Z O)) : Sieve.generate R ∈ S.smallEtaleTopology Z := by
   refine S.smallEtaleTopology.superset_covering ?_
-    ((ofArrows_mem_smallEtaleTopology_iff (fun O : {O // P O} ↦ openArrow Z O.1)).mpr ?_)
+    ((ofArrows_mem_smallEtaleTopology_iff (fun O : {O // P O} ↦ openArrow Z O.val)).mpr ?_)
   · rintro V g ⟨W, k, g', ⟨O⟩, rfl⟩
-    exact ⟨_, k, _, hR O.1 O.2, rfl⟩
+    exact ⟨_, k, _, hR O.val O.property, rfl⟩
   · ext z
     obtain ⟨O, hO, hz⟩ := hP z
     simp only [Set.mem_iUnion, Set.mem_range, Set.mem_univ, iff_true]
@@ -259,7 +259,7 @@ lemma localComparison_shrink {V : S.Etale} [IsAffine V.left] (c c' : AffineChart
 /-- The structure morphism of an étale `S`-scheme with an affine chart lands in the chart. -/
 lemma AffineChart.hom_mem {V : S.Etale} (c : AffineChart V) (v : V.left) : V.hom v ∈ c.W := by
   rw [← MorphismProperty.Over.w c.hom, Scheme.Hom.comp_apply]
-  exact (c.hom.left v).2
+  exact (c.hom.left v).property
 
 /-- **Independence of the chart.** -/
 lemma localComparison_indep {V : S.Etale} [IsAffine V.left] (c₁ c₂ : AffineChart V) :
@@ -268,7 +268,7 @@ lemma localComparison_indep {V : S.Etale} [IsAffine V.left] (c₁ c₂ : AffineC
   let P : V.left.Opens → Prop := fun O ↦ IsAffineOpen O ∧
     ∃ W : S.Opens, IsAffineOpen W ∧ W ≤ c₁.W ⊓ c₂.W ∧ O ≤ V.hom ⁻¹ᵁ W
   refine sealedRestriction_ext (unitHigherDirectImage f q)
-    (Presieve.ofArrows (fun O : {O // P O} ↦ openObj V O.1) (fun O ↦ openArrow V O.1))
+    (Presieve.ofArrows (fun O : {O // P O} ↦ openObj V O.val) (fun O ↦ openArrow V O.val))
     (generate_mem_smallEtaleTopology V _ P (fun v ↦ ?_)
       (fun O hO ↦ Presieve.ofArrows.mk (⟨O, hO⟩ : {O // P O}))) ?_
   · obtain ⟨O, hv, -, hO, W, hW, hWle, hOW⟩ := exists_isSmallAffineOpen V v ⊤ trivial

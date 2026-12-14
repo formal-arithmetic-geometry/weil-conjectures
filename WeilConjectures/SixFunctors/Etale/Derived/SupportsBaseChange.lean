@@ -67,7 +67,7 @@ lemma isZero_leftDerivedUpperStar_derivedTensor_rightDerivedLowerShriek (i₁ : 
     have hcd : Disjoint (Set.range (pullback.snd i₁ j)) (Set.range (pullback.snd i₂ j)) := by
       rw [Scheme.Pullback.range_snd, Scheme.Pullback.range_snd, Set.disjoint_left]
       intro x hx₁ hx₂
-      apply x.2
+      apply x.property
       rw [h]
       exact ⟨hx₁, hx₂⟩
     refine isZero_of_isZero_leftDerivedUpperStar_of_disjoint Λ (pullback.snd i₁ j)
@@ -163,7 +163,7 @@ theorem supportedProduct_baseChange (i₁ : Z₁ ⟶ U) (i₂ : Z₂ ⟶ U) (i :
       ← i.range_eq_compl_range_openComplement_ι, Set.subset_compl_iff_disjoint_left,
       Set.disjoint_left]
     rintro _ ⟨z, rfl⟩ ⟨x, hx⟩
-    apply x.2
+    apply x.property
     rw [Scheme.range_snd_of_isPullback hg]
     exact ⟨z, hx.symm⟩
   have hS := (isZero_leftDerivedUpperStar_derivedTensor_rightDerivedLowerShriek Λ i₁ i₂ i h M N
@@ -296,7 +296,7 @@ theorem restrictSupportedClass_map (i : Z ⟶ U) (i' : Z' ⟶ U') [IsClosedImmer
         ← i.range_eq_compl_range_openComplement_ι, Set.subset_compl_iff_disjoint_left,
         Set.disjoint_left]
       rintro _ ⟨z, rfl⟩ ⟨x, hx⟩
-      apply x.2
+      apply x.property
       rw [Scheme.range_snd_of_isPullback hg]
       exact ⟨z, hx.symm⟩
     have hdisj : Disjoint (Set.range i.base) (Set.range i.openComplement.ι.base) := by

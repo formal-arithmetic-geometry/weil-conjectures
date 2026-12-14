@@ -173,7 +173,7 @@ theorem quotient_pullback_tensor_coherence
       unfold quotientTensorPull
       convert quotient_pullback_tensor_flat_model l E n b _hb f lam _hlam
         P Q hP hQ hPflat hQflat using 1 <;>
-        simp only [id_eq, Functor.prod_obj, NatTrans.prod] <;>
+        (try simp only [id_eq, Functor.prod_obj, NatTrans.prod]) <;>
         unfold L CondensedRing.moduleObjectDerivedPullback <;> rfl
     intro U V
     simpa only [lhs, rhs, TY, TX, DY, DX, LR, LS, tR, tS, uncurryTensorComparison,

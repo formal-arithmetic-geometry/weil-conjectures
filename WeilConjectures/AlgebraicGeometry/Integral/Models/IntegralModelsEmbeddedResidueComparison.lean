@@ -40,8 +40,8 @@ are equivalent to bounded constructible etale origin of the first completed redu
 -/
 theorem integralModelsEmbeddedResidueComparison
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1))
+    (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val))
     (X : Scheme.{u}) [IsNoetherian X] :
     ∀ K : DerivedCategory.{u + 1} (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
         (integralCoefficientObject X ℓ E)),
@@ -59,16 +59,16 @@ theorem integralModelsEmbeddedResidueComparison
     rw [hπ]
     infer_instance
   have : DiscreteTopology A := by
-    let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
-    have : CompactSpace (PadicAlgCl.integers ℓ E.1) :=
-      PadicAlgCl.compactSpace_integers ℓ E.1
+    let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
+    have : CompactSpace (PadicAlgCl.integers ℓ E.val) :=
+      PadicAlgCl.compactSpace_integers ℓ E.val
     apply QuotientAddGroup.discreteTopology
-    change IsOpen (X := PadicAlgCl.integers ℓ E.1) ↑((Ideal.span {π}) ^ (0 + 1))
+    change IsOpen (X := PadicAlgCl.integers ℓ E.val) ↑((Ideal.span {π}) ^ (0 + 1))
     rw [hπ]
     exact IsLocalRing.isOpen_maximalIdeal_pow _ _
   have : ((Ideal.span {π}) ^ (0 + 1)).IsMaximal := by
     simpa only [Nat.zero_add, pow_one, hπ] using
-      (inferInstance : (IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1)).IsMaximal)
+      (inferInstance : (IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val)).IsMaximal)
   let : Field A := Ideal.Quotient.field _
   let B := (Mod.extendScalars (IntegralModelsEmbedded.residueMap ℓ E π X)).leftDerivedFunctor.obj
     ((IntegralModelsEmbedded.restriction ℓ E X).obj K)

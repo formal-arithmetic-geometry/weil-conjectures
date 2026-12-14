@@ -149,13 +149,13 @@ private theorem lift_saturated {C : Type u} [Category.{u} C]
     let b : F.elementsMk Y y ⟶ F.elementsMk X (F.map f y) := ⟨f, rfl⟩
     obtain ⟨T, p, q, _⟩ := IsCofilteredOrEmpty.cone_objs (F.elementsMk Z z) (F.elementsMk Y y)
     obtain ⟨V, r, hr⟩ := IsCofilteredOrEmpty.cone_maps (p ≫ a) (q ≫ b)
-    refine ⟨V.1, r.1 ≫ q.1, ?_, V.2, ?_⟩
-    · change S ((r.1 ≫ q.1) ≫ f)
-      have eq := congrArg (fun t ↦ t.1) hr
-      change r.1 ≫ (p.1 ≫ g) = r.1 ≫ (q.1 ≫ f) at eq
+    refine ⟨V.obj, r.hom ≫ q.hom, ?_, V.val, ?_⟩
+    · change S ((r.hom ≫ q.hom) ≫ f)
+      have eq := congrArg (fun t ↦ t.hom) hr
+      change r.hom ≫ (p.hom ≫ g) = r.hom ≫ (q.hom ≫ f) at eq
       rw [Category.assoc, ← eq, ← Category.assoc]
       exact S.downward_closed hg _
-    · exact (r ≫ q).2
+    · exact (r ≫ q).map_val
   | transitive X S R hS hR ihS ihR =>
     intro x
     obtain ⟨Y, f, hf, y, hy⟩ := ihS x

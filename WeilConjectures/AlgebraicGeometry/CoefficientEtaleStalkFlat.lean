@@ -70,7 +70,7 @@ private theorem geometric_fiber_flat
       (CategoryTheory.forget (ModuleCat.{max v (u + 1)} B)) :=
     preservesFilteredColimitsOfSize_shrink.{u, max v (u + 1), u, max v (u + 1)} _
   have : HasProducts.{u} (ModuleCat.{max v (u + 1)} B) :=
-    fun _ ↦ ModuleCat.hasLimitsOfShape
+    .mk fun _ ↦ ModuleCat.hasLimitsOfShape
   have (M : ModuleCat.{max v (u + 1)} B) :
       PreservesFilteredColimitsOfSize.{u, u} (tensorLeft M) :=
     preservesFilteredColimitsOfSize_shrink.{u, max v (u + 1), u, max v (u + 1)} _

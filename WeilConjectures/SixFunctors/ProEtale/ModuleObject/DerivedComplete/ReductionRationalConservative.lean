@@ -93,8 +93,8 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (E : FiniteIntermediateField ℓ) {X : Sch
 `ℚ̄_ℓ ⊗ᴸ_E (E ⊗ᴸ_{𝒪_E} C₀)` both vanish is zero. -/
 theorem isZero_of_isZero_derivedReduction_of_isZero_padicAlgCl
     (C₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
-    (h₁ : IsZero ((derivedReduction X ℓ E.1).obj C₀))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
+    (h₁ : IsZero ((derivedReduction X ℓ E.val).obj C₀))
     (h₂ : IsZero ((Mod.extendScalars (coefficientMap
       (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) X)).leftDerivedFunctor.obj
         ((Mod.extendScalars (coefficientMap (padicIntegersRingObjToContinuousMapRingObj ℓ E)
@@ -126,15 +126,15 @@ reduction `𝔽_E ⊗ᴸ_{𝒪_E} C₀` and rationalization `ℚ̄_ℓ ⊗ᴸ_E 
 zero. -/
 theorem isZero_of_isZero_extendScalars_residueField_padicAlgCl
     (C₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
     (h₁ : IsZero ((Mod.extendScalars (coefficientMap
-      (Profinite.padicIntegersRingObjToResidueField ℓ E.1) X)).leftDerivedFunctor.obj C₀))
+      (Profinite.padicIntegersRingObjToResidueField ℓ E.val) X)).leftDerivedFunctor.obj C₀))
     (h₂ : IsZero ((Mod.extendScalars (coefficientMap
       (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) X)).leftDerivedFunctor.obj
         ((Mod.extendScalars (coefficientMap (padicIntegersRingObjToContinuousMapRingObj ℓ E)
           X)).leftDerivedFunctor.obj C₀))) :
     IsZero C₀ :=
   isZero_of_isZero_derivedReduction_of_isZero_padicAlgCl ℓ E C₀
-    ((residueFieldModuleSheaf X ℓ E.1).mapDerivedCategory.map_isZero h₁) h₂
+    ((residueFieldModuleSheaf X ℓ E.val).mapDerivedCategory.map_isZero h₁) h₂
 
 end AlgebraicGeometry.ProEtale.CondensedRing

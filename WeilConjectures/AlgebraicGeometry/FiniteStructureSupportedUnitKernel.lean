@@ -37,13 +37,13 @@ private theorem supported_kernel_scalar_annihilation_affine
     (j : S ⟶ X) (G : X.Modules) [G.IsQuasicoherent]
     (hkill : ∀ (U : X.Opens) (a : Γ(X, U)), a ∈ k.ker.idealOfOpens U →
       ∀ s : Γ(G, U), a • s = 0)
-    (V : X.affineOpens) (U : S.affineOpens) (hUV : U.1 ≤ j ⁻¹ᵁ V.1) :
+    (V : X.affineOpens) (U : S.affineOpens) (hUV : U.val ≤ j ⁻¹ᵁ V.val) :
     ∀ (s : Γ((tensorPullback j).obj (kernel
-      (SheafOfModules.unitToPushforwardObjUnit k.toRingCatSheafHom)), U.1))
-      (t : Γ((tensorPullback j).obj G, U.1)),
-      let a : Γ(S, U.1) := ((tensorPullback j).map
+      (SheafOfModules.unitToPushforwardObjUnit k.toRingCatSheafHom)), U.val))
+      (t : Γ((tensorPullback j).obj G, U.val)),
+      let a : Γ(S, U.val) := ((tensorPullback j).map
         (kernel.ι (SheafOfModules.unitToPushforwardObjUnit k.toRingCatSheafHom)) ≫
-        tensorPullbackObjUnitToUnit j).app U.1 s
+        tensorPullbackObjUnitToUnit j).app U.val s
       a • t = 0 := by
   classical
   let q : SheafOfModules.unit X.ringCatSheaf ⟶
@@ -59,68 +59,68 @@ private theorem supported_kernel_scalar_annihilation_affine
   have hP : ((pushforward k).obj (SheafOfModules.unit Z.ringCatSheaf)).IsQuasicoherent :=
     isQuasicoherent_pushforward_of_isClosedImmersion k _
   have hK : K.IsQuasicoherent := isQuasicoherent_kernel q
-  let : Algebra Γ(X, V.1) Γ(S, U.1) := (j.appLE V.1 U.1 hUV).hom.toAlgebra
-  let : ∀ M : X.Modules, Module Γ(X, V.1) Γ((tensorPullback j).obj M, U.1) :=
-    fun M ↦ Module.compHom _ (j.appLE V.1 U.1 hUV).hom
+  let : Algebra Γ(X, V.val) Γ(S, U.val) := (j.appLE V.val U.val hUV).hom.toAlgebra
+  let : ∀ M : X.Modules, Module Γ(X, V.val) Γ((tensorPullback j).obj M, U.val) :=
+    fun M ↦ Module.compHom _ (j.appLE V.val U.val hUV).hom
   obtain ⟨c, hc, hb, ht, hn⟩ := exists_tensorPullback_affine_sections j V U hUV
   let α : (tensorPullback j).obj K ⟶ SheafOfModules.unit S.ringCatSheaf :=
     (tensorPullback j).map i ≫ tensorPullbackObjUnitToUnit j
-  have hu (a : Γ(X, V.1)) (b : Γ(S, U.1)) :
-      (tensorPullbackObjUnitToUnit j).app U.1 (c O hO (a ⊗ₜ b)) =
-        b * (j.appLE V.1 U.1 hUV).hom a := by
+  have hu (a : Γ(X, V.val)) (b : Γ(S, U.val)) :
+      (tensorPullbackObjUnitToUnit j).app U.val (c O hO (a ⊗ₜ b)) =
+        b * (j.appLE V.val U.val hUV).hom a := by
     rw [ht]
     rw [Hom.app_smul]
     have he := (tensorPullbackObjUnitToUnit_isIso j).2
-    have hev := congrArg (fun f ↦ f.val.app (op V.1) a) he
+    have hev := congrArg (fun f ↦ f.val.app (op V.val) a) he
     have hr := congrArg (fun f ↦ f
       (((Classical.choose (exists_tensorPullbackAdjunction j)).unit.app O).val.app
-        (op V.1) a))
+        (op V.val) a))
       ((tensorPullbackObjUnitToUnit j).mapPresheaf.naturality (homOfLE hUV).op)
-    change (tensorPullbackObjUnitToUnit j).app U.1
+    change (tensorPullbackObjUnitToUnit j).app U.val
       (((tensorPullback j).obj O).presheaf.map (homOfLE hUV).op
         (((Classical.choose (exists_tensorPullbackAdjunction j)).unit.app O).val.app
-          (op V.1) a)) = _ at hr
+          (op V.val) a)) = _ at hr
     rw [hr]
     change b * S.presheaf.map (homOfLE hUV).op
-      ((tensorPullbackObjUnitToUnit j).app (j ⁻¹ᵁ V.1)
+      ((tensorPullbackObjUnitToUnit j).app (j ⁻¹ᵁ V.val)
         (((Classical.choose (exists_tensorPullbackAdjunction j)).unit.app O).val.app
-          (op V.1) a)) = _
-    change (tensorPullbackObjUnitToUnit j).app (j ⁻¹ᵁ V.1)
+          (op V.val) a)) = _
+    change (tensorPullbackObjUnitToUnit j).app (j ⁻¹ᵁ V.val)
         (((Classical.choose (exists_tensorPullbackAdjunction j)).unit.app O).val.app
-          (op V.1) a) = (j.app V.1).hom a at hev
+          (op V.val) a) = (j.app V.val).hom a at hev
     rw [hev]
     rfl
-  have ha (x : Γ(K, V.1)) : (i.app V.1 x : Γ(X, V.1)) ∈ k.ker.idealOfOpens V.1 := by
+  have ha (x : Γ(K, V.val)) : (i.app V.val x : Γ(X, V.val)) ∈ k.ker.idealOfOpens V.val := by
     rw [Scheme.IdealSheafData.idealOfOpens_eq_ideal, k.ker_apply]
-    change (k.app V.1).hom (i.app V.1 x) = 0
-    exact congrArg (fun f ↦ f.val.app (op V.1) x) (kernel.condition q)
-  have hi (x : Γ(K, V.1)) (b : Γ(S, U.1)) :
-      α.app U.1 (c K hK (x ⊗ₜ b)) = b * (j.appLE V.1 U.1 hUV).hom (i.app V.1 x) := by
-    change (tensorPullbackObjUnitToUnit j).app U.1
-      (((tensorPullback j).map i).app U.1 (c K hK (x ⊗ₜ b))) = _
+    change (k.app V.val).hom (i.app V.val x) = 0
+    exact congrArg (fun f ↦ f.val.app (op V.val) x) (kernel.condition q)
+  have hi (x : Γ(K, V.val)) (b : Γ(S, U.val)) :
+      α.app U.val (c K hK (x ⊗ₜ b)) = b * (j.appLE V.val U.val hUV).hom (i.app V.val x) := by
+    change (tensorPullbackObjUnitToUnit j).app U.val
+      (((tensorPullback j).map i).app U.val (c K hK (x ⊗ₜ b))) = _
     rw [hn, TensorProduct.map_tmul, LinearMap.id_apply]
     exact hu _ _
   intro s t
   obtain ⟨ss, rfl⟩ := (hc K hK).surjective s
   obtain ⟨tt, rfl⟩ := (hc G inferInstance).surjective t
-  let A : Γ((tensorPullback j).obj K, U.1) →ₗ[Γ(S, U.1)] Γ(S, U.1) := α.appₗ U.1
+  let A : Γ((tensorPullback j).obj K, U.val) →ₗ[Γ(S, U.val)] Γ(S, U.val) := α.appₗ U.val
   change A (c K hK ss) • c G inferInstance tt = 0
-  change ∀ (x : Γ(K, V.1)) (b : Γ(S, U.1)),
-    A (c K hK (x ⊗ₜ b)) = b * (j.appLE V.1 U.1 hUV).hom (i.app V.1 x) at hi
+  change ∀ (x : Γ(K, V.val)) (b : Γ(S, U.val)),
+    A (c K hK (x ⊗ₜ b)) = b * (j.appLE V.val U.val hUV).hom (i.app V.val x) at hi
   induction ss using TensorProduct.inductionOn with
   | add s s' hs hs' => simp only [map_add, add_smul, hs, hs', add_zero]
   | tmul x b =>
     rw [hi, mul_smul]
-    suffices (j.appLE V.1 U.1 hUV).hom (i.app V.1 x) • c G inferInstance tt = 0 by
+    suffices (j.appLE V.val U.val hUV).hom (i.app V.val x) • c G inferInstance tt = 0 by
       rw [this, smul_zero]
-    let r : Γ(X, V.1) := i.app V.1 x
+    let r : Γ(X, V.val) := i.app V.val x
     change r • c G inferInstance tt = 0
     rw [← LinearMap.map_smul]
     change c G inferInstance (r • tt) = 0
     induction tt using TensorProduct.inductionOn with
     | add z z' hz hz' => simp only [smul_add, map_add, hz, hz', add_zero]
     | tmul y d =>
-      rw [TensorProduct.smul_tmul', hkill V.1 _ (ha x) y, TensorProduct.zero_tmul, map_zero]
+      rw [TensorProduct.smul_tmul', hkill V.val _ (ha x) y, TensorProduct.zero_tmul, map_zero]
 
 open Limits Opposite TopologicalSpace in
 /-- Scalars in the image of the pulled-back kernel annihilate the pullback of `G`. -/
@@ -148,28 +148,28 @@ private theorem supported_kernel_scalar_annihilation
   let a : Γ(S, W) := α.app W s
   change a • t = 0
   let B := {b : X.affineOpens × S.affineOpens //
-    b.2.1 ≤ j ⁻¹ᵁ b.1.1 ∧ b.2.1 ≤ W}
+    b.2.val ≤ j ⁻¹ᵁ b.1.val ∧ b.2.val ≤ W}
   refine TopCat.Sheaf.eq_of_locally_eq' ⟨N.presheaf, N.isSheaf⟩
-    (fun b : B ↦ b.1.2.1) W (fun b ↦ homOfLE b.2.2) ?_ _ _ ?_
+    (fun b : B ↦ b.val.2.val) W (fun b ↦ homOfLE b.property.2) ?_ _ _ ?_
   · intro x hx
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open
         (Set.mem_univ (j x)) isOpen_univ
     obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUW⟩ :=
       S.isBasis_affineOpens.exists_subset_of_mem_open
-        (show x ∈ W ⊓ j ⁻¹ᵁ V from ⟨hx, hxV⟩) (W ⊓ j ⁻¹ᵁ V).2
+        (show x ∈ W ⊓ j ⁻¹ᵁ V from ⟨hx, hxV⟩) (W ⊓ j ⁻¹ᵁ V).is_open'
     exact TopologicalSpace.Opens.mem_iSup.mpr
       ⟨⟨(⟨V, hV⟩, ⟨U, hU⟩), hUW.trans inf_le_right,
         hUW.trans inf_le_left⟩, hxU⟩
   · intro b
     rw [map_zero, Scheme.Modules.map_smul]
     have hn := congrArg (fun f ↦ f s)
-      (α.mapPresheaf.naturality (homOfLE b.2.2).op)
-    change α.app b.1.2.1 (M.presheaf.map (homOfLE b.2.2).op s) =
-      S.presheaf.map (homOfLE b.2.2).op a at hn
+      (α.mapPresheaf.naturality (homOfLE b.property.2).op)
+    change α.app b.val.2.val (M.presheaf.map (homOfLE b.property.2).op s) =
+      S.presheaf.map (homOfLE b.property.2).op a at hn
     rw [← hn]
-    exact supported_kernel_scalar_annihilation_affine k j G hkill b.1.1 b.1.2 b.2.1
-      (M.presheaf.map (homOfLE b.2.2).op s) (N.presheaf.map (homOfLE b.2.2).op t)
+    exact supported_kernel_scalar_annihilation_affine k j G hkill b.val.1 b.val.2 b.property.1
+      (M.presheaf.map (homOfLE b.property.2).op s) (N.presheaf.map (homOfLE b.property.2).op t)
 
 
 /-- A reduced structure unit kills the pulled-back kernel of a supporting quotient. -/

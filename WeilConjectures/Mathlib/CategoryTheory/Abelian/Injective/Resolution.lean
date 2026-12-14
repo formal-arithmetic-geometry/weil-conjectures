@@ -120,8 +120,8 @@ def descOfQuasiIsoFSucc (I : InjectiveResolution Y) (ι : (single₀ C).obj Z �
 def descOfQuasiIso (f : Z ⟶ Y) (I : InjectiveResolution Y) (ι : (single₀ C).obj Z ⟶ K)
     [QuasiIso ι] : K ⟶ I.cocomplex :=
   CochainComplex.mkHom _ _ (descOfQuasiIsoFZero f I ι) (descOfQuasiIsoFOne f I ι)
-    (d_comp_descOfQuasiIsoFOne f I ι).symm fun n ⟨g, g', w⟩ ↦
-      ⟨(descOfQuasiIsoFSucc I ι n g g' w.symm).1, (descOfQuasiIsoFSucc I ι n g g' w.symm).2.symm⟩
+    (d_comp_descOfQuasiIsoFOne f I ι) fun n ⟨g, g', w⟩ ↦
+      ⟨(descOfQuasiIsoFSucc I ι n g g' w).1, (descOfQuasiIsoFSucc I ι n g g' w).2⟩
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- The lift `descOfQuasiIso f I ι` is compatible with `f`:

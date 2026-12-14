@@ -456,7 +456,7 @@ lemma hasBoundedDual_singleFunctor_tensorUnit [P.IsClosedUnderIsomorphisms]
       exact h0 _ ((isZero_cokernel_of_epi _).of_iso e₁)
     exact h0 _ (hz n h₀ h₁)
   exact HasBoundedDual.of_iso
-    ((singleFunctor C q).mapIso (cokernelZeroIsoTarget (X := (0 : C)) (Y := 𝟙_ C)))
+    ((singleFunctor C q).mapIso (cokernelZeroIsoTarget (X := 𝟙_ C) (Y := (0 : C))))
     ⟨D, (isGE_iff D _).2 fun i hi ↦ hz i (by omega) (by omega),
       (isLE_iff D _).2 fun i hi ↦ hz i (by omega) (by omega), hP, ⟨inferInstance⟩⟩
 
