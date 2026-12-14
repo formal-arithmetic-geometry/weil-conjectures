@@ -100,7 +100,12 @@ theorem tensor_comparison_transport_hom_eq
           TB.map ((NatIso.prod d d).inv.app (M, N)) ≫
           TB.map ((NatIso.prod d d).hom.app (M, N)) := by
       rw [← TB.map_comp]
-      simp [NatIso.prod]
+      simp only [comp_obj, prod_obj, NatIso.prod_inv, NatIso.prod_hom, prod_comp,
+        NatTrans.prod_app_fst, Iso.inv_hom_id_app, NatTrans.prod_app_snd,
+        NatIso.cancel_natIso_hom_left]
+      change n.hom.app (M, N) = n.hom.app (M, N) ≫ TB.map (𝟙 _)
+      rw [CategoryTheory.Functor.map_id]
+      exact (Category.comp_id (n.hom.app (M, N))).symm
     _ = (Functor.isoWhiskerLeft TA d ≪≫ n ≪≫
         Functor.isoWhiskerRight (NatIso.prod d d).symm TB).hom.app (M, N) ≫
           TB.map ((NatIso.prod d d).hom.app (M, N)) := by

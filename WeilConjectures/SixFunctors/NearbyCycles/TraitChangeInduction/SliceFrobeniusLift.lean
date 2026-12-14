@@ -160,7 +160,7 @@ lemma isSeparable_residue_of_eq_sum [FaithfulSMul R Ω] [Algebra.IsAlgebraic R �
     rw [adjoin_simple_le_iff]
     exact mem_adjoin_simple_self k _
   let h : (ResidueField R)⟮residue D.R x⟯ →+* M :=
-    (f.comp (IntermediateField.val _).toRingHom).codRestrict M fun y ↦ hC y.2
+    (f.comp (IntermediateField.val _).toRingHom).codRestrict M fun y ↦ hC y.property
   rw [← mem_separableClosure_iff, hz]
   refine sum_mem fun j _ ↦ mul_mem ?_ ?_
   · rw [mem_separableClosure_iff, ← ResidueField.algebraMap_residue]
@@ -262,10 +262,10 @@ theorem exists_frobeniusLift_package (p : ℕ) [Fact p.Prime] [CharP (ResidueFie
   have hx₀D : (𝒟).a x₀ ∈ D := hF₁D _ (mem_adjoin_simple_self K₀ _)
   have hgD (q : Ω × (𝒟).R) (hq : q ∈ s) : (𝒟).a q.2 ∈ D := subset_adjoin F₁ gens ⟨q, hq, rfl⟩
   have hDB : D ≤ B := by
-    have h₁ : F₁ ≤ B.toIntermediateField (fun c : K₀ ↦ hK₀B c.2) := by
+    have h₁ : F₁ ≤ B.toIntermediateField (fun c : K₀ ↦ hK₀B c.property) := by
       rw [adjoin_le_iff, Set.singleton_subset_iff]
       exact haB x₀
-    have h₂ : D₁ ≤ B.toIntermediateField (fun c : F₁ ↦ h₁ c.2) := by
+    have h₂ : D₁ ≤ B.toIntermediateField (fun c : F₁ ↦ h₁ c.property) := by
       rw [adjoin_le_iff]
       rintro _ ⟨q, -, rfl⟩
       exact haB q.2
@@ -275,10 +275,10 @@ theorem exists_frobeniusLift_package (p : ℕ) [Fact p.Prime] [CharP (ResidueFie
     exact IntermediateField.algebraMap_mem _ ω
   have haL (r : (𝒟).R) : (𝒟).a r ∈ L := IntermediateField.subset_adjoin _ _ ⟨r, rfl⟩
   have hDL : D ≤ L := by
-    have h₁ : F₁ ≤ L.toIntermediateField (fun c : K₀ ↦ hKL (hK₀K c.2)) := by
+    have h₁ : F₁ ≤ L.toIntermediateField (fun c : K₀ ↦ hKL (hK₀K c.property)) := by
       rw [adjoin_le_iff, Set.singleton_subset_iff]
       exact haL x₀
-    have h₂ : D₁ ≤ L.toIntermediateField (fun c : F₁ ↦ h₁ c.2) := by
+    have h₂ : D₁ ≤ L.toIntermediateField (fun c : F₁ ↦ h₁ c.property) := by
       rw [adjoin_le_iff]
       rintro _ ⟨q, -, rfl⟩
       exact haL q.2
@@ -319,11 +319,11 @@ theorem exists_frobeniusLift_package (p : ℕ) [Fact p.Prime] [CharP (ResidueFie
   have : IsAlgClosed k := ValuationSubring.isAlgClosed_residueSubfield K
   have hkE : k ≤ E := by
     rintro _ ⟨y, hyK, rfl⟩
-    obtain ⟨z, hzK₀, hz⟩ := hfull y hyK ((𝒪.valuation_le_one_iff _).2 y.2)
+    obtain ⟨z, hzK₀, hz⟩ := hfull y hyK ((𝒪.valuation_le_one_iff _).2 y.property)
     have hz𝒪 : z ∈ 𝒪 := by
       have : z = y - (y - z) := by ring
       rw [← 𝒪.valuation_le_one_iff, this]
-      exact 𝒪.valuation.map_sub_le ((𝒪.valuation_le_one_iff _).2 y.2) hz.le
+      exact 𝒪.valuation.map_sub_le ((𝒪.valuation_le_one_iff _).2 y.property) hz.le
     refine ⟨⟨z, hz𝒪⟩, hK₀D hzK₀, ?_⟩
     rw [eq_comm, ← sub_eq_zero, ← map_sub, residue_eq_zero_iff]
     exact (ValuationSubring.valuation_lt_one_iff 𝒪 _).2 hz
@@ -337,7 +337,7 @@ theorem exists_frobeniusLift_package (p : ℕ) [Fact p.Prime] [CharP (ResidueFie
         residue 𝒪 ⟨algebraMap F₁ (𝒟).Ω c, h⟩ ∈
           (algebraMap (adjoin k {residue 𝒪 x𝒪}) (ResidueField 𝒪)).range :=
       ⟨⟨_, ValuationSubring.residue_mem_adjoin_of_mem_adjoin
-        (𝒪.residueSubfield_mono hK₀K) htrk (y := ⟨_, h⟩) c.2⟩, rfl⟩
+        (𝒪.residueSubfield_mono hK₀K) htrk (y := ⟨_, h⟩) c.property⟩, rfl⟩
     have hres := Valuation.ResiduallyIndependent.of_linearIndependent_residue hA d
       (by simpa only [hde] using hli)
     have hd1 (i : Fin n) : 𝒪.valuation (d i : (𝒟).Ω) = 1 := by
@@ -358,9 +358,9 @@ theorem exists_frobeniusLift_package (p : ℕ) [Fact p.Prime] [CharP (ResidueFie
   -- the presentation of `α`
   have hα' : ∃ (n : ℕ) (c a' : Fin n → (𝒟).Ω), (∀ l, c l ∈ K) ∧
       (∀ l, a' l ∈ D ∧ 𝒪.valuation (a' l) ≤ 1) ∧ α = ∑ l, c l * a' l := by
-    refine ⟨s.card, fun l ↦ (𝒟).ωS (s.equivFin.symm l).1.1,
-      fun l ↦ (𝒟).a (s.equivFin.symm l).1.2, fun l ↦ ⟨_, rfl⟩,
-      fun l ↦ ⟨hgD _ (s.equivFin.symm l).2,
+    refine ⟨s.card, fun l ↦ (𝒟).ωS (s.equivFin.symm l).val.1,
+      fun l ↦ (𝒟).a (s.equivFin.symm l).val.2, fun l ↦ ⟨_, rfl⟩,
+      fun l ↦ ⟨hgD _ (s.equivFin.symm l).property,
         (𝒪.valuation_le_one_iff _).2 ((𝒟).a_mem_valuationSubring _)⟩, ?_⟩
     rw [hs, ← Finset.sum_coe_sort s, ← s.equivFin.symm.sum_comp]
   obtain ⟨w, A, Kst, hKst, hwA, hA, hw1, hval, hpb, hP4, hP5, hP6, hP7, hinv, hKstA, hroot⟩ :=

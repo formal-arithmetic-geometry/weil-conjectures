@@ -196,18 +196,35 @@ noncomputable def boundedConstructibleBaseChangeImpl (sq : CommSq g' f' f g) :
     (boundedConstructibleBaseChangeSquareStep ℓ sq).hom ≫
       boundedConstructibleBaseChangeCounitStep ℓ f f' g'
 
+variable {f g f' g'} in
+noncomputable opaque boundedConstructibleBaseChangeWrapped (sq : CommSq g' f' f g) :
+    { z : boundedConstructibleLowerStar ℓ f ⋙ boundedConstructibleUpperStar
+        (Profinite.padicAlgClRingObj ℓ) ℓ g ⟶
+        boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ g' ⋙
+          boundedConstructibleLowerStar ℓ f' //
+      z = boundedConstructibleBaseChangeImpl ℓ sq } :=
+  ⟨boundedConstructibleBaseChangeImpl ℓ sq, rfl⟩
+
 omit ℓ k in
 variable {f g f' g'} in
 /-- The *base-change morphism* `BC_sq : Lg^* ∘ Rf_* ⟶ Rf'_* ∘ Lg'^*` of a commutative square
 `g' ≫ f = f' ≫ g` of schemes on the bounded constructible derived categories of module objects
 over `Λ` (`ℚ̄_ℓ`-coefficient). It is an isomorphism for a cartesian square with `f` proper, but
 no such hypothesis is built into the definition. -/
-noncomputable irreducible_def boundedConstructibleBaseChange (sq : CommSq g' f' f g) :
+noncomputable def boundedConstructibleBaseChange (sq : CommSq g' f' f g) :
     boundedConstructibleLowerStar ℓ f ⋙ boundedConstructibleUpperStar
       (Profinite.padicAlgClRingObj ℓ) ℓ g ⟶
       boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ g' ⋙
         boundedConstructibleLowerStar ℓ f' :=
-  boundedConstructibleBaseChangeImpl ℓ sq
+  (boundedConstructibleBaseChangeWrapped ℓ sq).val
+
+variable {f g f' g'} in
+theorem boundedConstructibleBaseChange_def (sq : CommSq g' f' f g) :
+    boundedConstructibleBaseChange ℓ sq = boundedConstructibleBaseChangeImpl ℓ sq :=
+  (boundedConstructibleBaseChangeWrapped ℓ sq).property
+
+attribute [irreducible] boundedConstructibleBaseChange
+attribute [eqns boundedConstructibleBaseChange_def] boundedConstructibleBaseChange
 
 variable {f g f' g'} in
 /-- The adjunct presentation is the specified unit--square--counit exchange map. -/
@@ -323,6 +340,15 @@ noncomputable def boundedConstructibleBaseChangeImpl (sq : CommSq g' f' f g) :
     (boundedConstructibleBaseChangeSquareStep ℓ E sq).hom ≫
       boundedConstructibleBaseChangeCounitStep ℓ E f f' g'
 
+variable {f g f' g'} in
+noncomputable opaque boundedConstructibleBaseChangeWrapped (sq : CommSq g' f' f g) :
+    { z : boundedConstructibleLowerStar ℓ E f ⋙ boundedConstructibleUpperStar
+        (Profinite.continuousMapRingObj E) ℓ g ⟶
+        boundedConstructibleUpperStar (Profinite.continuousMapRingObj E) ℓ g' ⋙
+          boundedConstructibleLowerStar ℓ E f' //
+      z = boundedConstructibleBaseChangeImpl ℓ E sq } :=
+  ⟨boundedConstructibleBaseChangeImpl ℓ E sq, rfl⟩
+
 omit ℓ k in
 variable {f g f' g'} in
 /-- The *base-change morphism* `BC_sq : Lg^* ∘ Rf_* ⟶ Rf'_* ∘ Lg'^*` of a commutative square
@@ -332,12 +358,20 @@ counit contraction (`E`-coefficient).
 
 Proper base change asserts that this morphism is an isomorphism for a cartesian square with `f`
 proper; no such hypothesis is built into the definition. -/
-noncomputable irreducible_def boundedConstructibleBaseChange (sq : CommSq g' f' f g) :
+noncomputable def boundedConstructibleBaseChange (sq : CommSq g' f' f g) :
     boundedConstructibleLowerStar ℓ E f ⋙ boundedConstructibleUpperStar
       (Profinite.continuousMapRingObj E) ℓ g ⟶
       boundedConstructibleUpperStar (Profinite.continuousMapRingObj E) ℓ g' ⋙
         boundedConstructibleLowerStar ℓ E f' :=
-  boundedConstructibleBaseChangeImpl ℓ E sq
+  (boundedConstructibleBaseChangeWrapped ℓ E sq).val
+
+variable {f g f' g'} in
+theorem boundedConstructibleBaseChange_def (sq : CommSq g' f' f g) :
+    boundedConstructibleBaseChange ℓ E sq = boundedConstructibleBaseChangeImpl ℓ E sq :=
+  (boundedConstructibleBaseChangeWrapped ℓ E sq).property
+
+attribute [irreducible] boundedConstructibleBaseChange
+attribute [eqns boundedConstructibleBaseChange_def] boundedConstructibleBaseChange
 
 variable {f g f' g'} in
 /-- The base-change morphism `BC_sq` is the canonical adjunct presentation

@@ -405,8 +405,8 @@ private theorem roosMap_coordinates
   let b := Limits.Pi.map (fun n : ℕ ↦ a.app (op n))
   let c := mappingCone.map φ ψ b b (integralOperationsRoos_square a)
   have hc₁ (p : ℤ) : c.f (p + -1) ≫
-      (mappingCone.fst ψ).1.v (p + -1) p (by omega) =
-      (mappingCone.fst φ).1.v (p + -1) p (by omega) ≫ b.f p := by
+      (mappingCone.fst ψ).val.v (p + -1) p (by omega) =
+      (mappingCone.fst φ).val.v (p + -1) p (by omega) ≫ b.f p := by
     simp [c, mappingCone.ext_from_iff φ p (p + -1) (by omega), mappingCone.map]
   have hc₂ (p : ℤ) : c.f (p + -1) ≫
       (mappingCone.snd ψ).v (p + -1) (p + -1) (add_zero _) =
@@ -419,13 +419,13 @@ private theorem roosMap_coordinates
       (mappingCocone.fst φ).f p ≫ b.f p
     simp only [Int.reduceNeg, shiftFunctor_obj_X', shiftFunctor_map_f', mappingCocone.fst,
       HomologicalComplex.neg_f_apply, Cocycle.homOf_f, Cocycle.leftShift_coe,
-      Cochain.leftShift_v (mappingCone.fst ψ).1 (-1) 0 (by omega) p p
+      Cochain.leftShift_v (mappingCone.fst ψ).val (-1) 0 (by omega) p p
         (add_zero p) (p + -1) (by omega),
       shiftFunctor_obj_X, mul_zero, Int.reduceSub, mul_neg, neg_mul, one_mul, neg_neg, ne_eq,
       OfNat.ofNat_ne_zero, not_false_eq_true, EuclideanDomain.div_self, zero_add,
       Int.negOnePow_one, shiftFunctorObjXIso, HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom,
       Category.id_comp, Units.neg_smul, one_smul,
-      Cochain.leftShift_v (mappingCone.fst φ).1 (-1) 0 (by omega) p p
+      Cochain.leftShift_v (mappingCone.fst φ).val (-1) 0 (by omega) p p
         (add_zero p) (p + -1) (by omega)]
     exact hc₁ p
   · intro p q h
@@ -1460,14 +1460,20 @@ private theorem descendCompletion_existsUnique
 
 set_option genSizeOfSpec false in
 set_option genInjectivity false in
-private structure DerivedPresentation (X Y : Scheme.{t}) (f : X ⟶ Y) where
-  F : ambientD l E Y ⥤
-    ambientD l E X
-  ε : modelQ l E Y ⋙ F ⟶ modelPullComplex l E f ⋙ modelQ l E X
-  derived : F.IsLeftDerivedFunctor ε
-    (ambientQuasiIso l E Y)
-  good : ∀ P : (ambientGood l E Y).FullSubcategory,
-    IsIso (ε.app P.obj)
+/-- A left derived functor `F` of `P` along the localizations `Q₁` and `Q₂` with respect to `W`,
+whose comparison `ε` is invertible on the objects satisfying `G`. -/
+private structure LeftDerivedPresentation {C₁ C₂ D₁ D₂ : Type*} [Category* C₁] [Category* C₂]
+    [Category* D₁] [Category* D₂] (Q₁ : C₁ ⥤ D₁) (Q₂ : C₂ ⥤ D₂) (P : C₁ ⥤ C₂)
+    (W : MorphismProperty C₁) [Q₁.IsLocalization W] (G : ObjectProperty C₁) where
+  F : D₁ ⥤ D₂
+  ε : Q₁ ⋙ F ⟶ P ⋙ Q₂
+  derived : F.IsLeftDerivedFunctor ε W
+  good : ∀ X : G.FullSubcategory, IsIso (ε.app X.obj)
+
+/-- The derived pullback along `f` together with its comparison, invertible on good complexes. -/
+private abbrev DerivedPresentation (X Y : Scheme.{t}) (f : X ⟶ Y) :=
+  LeftDerivedPresentation (modelQ l E Y) (modelQ l E X) (modelPullComplex l E f)
+    (ambientQuasiIso l E Y) (ambientGood l E Y)
 
 @[irreducible] private def derivedPresentation {X Y : Scheme.{t}} (f : X ⟶ Y) :
     DerivedPresentation l E X Y f :=

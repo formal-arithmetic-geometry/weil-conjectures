@@ -49,7 +49,7 @@ private theorem exists_singleton_fibre_affine_model
   have : Finite F := by
     have := hfibre.to_subtype
     exact Finite.of_injective
-      (fun x : F ↦ (⟨x.1, x.2.1⟩ : {q' : PrimeSpectrum B |
+      (fun x : F ↦ (⟨x.val, x.property.1⟩ : {q' : PrimeSpectrum B |
         PrimeSpectrum.comap (algebraMap A B) q' = p}))
       fun _ _ h ↦ Subtype.ext (congrArg Subtype.val h :)
   let : Fintype F := Fintype.ofFinite F
@@ -62,7 +62,7 @@ private theorem exists_singleton_fibre_affine_model
           q.asIdeal.comap (algebraMap A B) :=
         congrArg PrimeSpectrum.asIdeal (q'.property.1.trans hq.symm)
       exact hlt.ne heq
-    obtain ⟨b, hb, hbq⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+    obtain ⟨b, hb, hbq⟩ := not_le_iff_exists_mem_notMem.mp hnot
     exact ⟨b, hb, hbq⟩
   choose b hb hbq using hsep
   let C := Algebra.adjoin A (Set.range b)
@@ -584,7 +584,7 @@ private theorem purelyInseparable_residue_square
   let := c.toAlgebra
   let := d.toAlgebra
   let := (e.toRingHom.comp b).toAlgebra
-  let E : K ≃ₐ[k] K' := { __ := e, commutes' := fun _ ↦ rfl }
+  let E : K ≃ₐ[k] K' := .ofCommutes e fun _ ↦ rfl
   have : IsPurelyInseparable k K := h
   have : IsPurelyInseparable k K' := E.isPurelyInseparable
   have : IsScalarTower k k' K' := IsScalarTower.of_algebraMap_eq' he

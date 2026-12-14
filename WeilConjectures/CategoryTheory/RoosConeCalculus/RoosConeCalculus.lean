@@ -131,7 +131,7 @@ noncomputable abbrev coneTarget {B : Type a} [Category.{b} B] [Abelian B]
 /-- The source coordinate of a cone. Source: Stacks 014E. -/
 noncomputable abbrev coneSource {B : Type a} [Category.{b} B] [Abelian B]
     {K L : CochainComplex B ℤ} (f : K ⟶ L) (q p : ℤ) (h : q + 1 = p) :=
-  (mappingCone.fst f).1.v q p h
+  (mappingCone.fst f).val.v q p h
 
 /-- Four projection equations for (b,a,b',a') ↦ (b,b',a,-a').
 Source: Stacks 014E. -/
@@ -303,7 +303,7 @@ private noncomputable def fibrePair (N : CochainComplex (ℕᵒᵖ ⥤ A) ℤ)
     (q p : ℤ) (h : q - 1 = p) {T : A}
     (a : T ⟶ (roosP N).X q) (b : T ⟶ (roosP N).X p) : T ⟶ (roosF.obj N).X q :=
   a ≫ (mappingCocone.inl (roosU N)).v q q (add_zero q) +
-    b ≫ (mappingCocone.inr (roosU N)).1.v p q (by omega)
+    b ≫ (mappingCocone.inr (roosU N)).val.v p q (by omega)
 
 @[reassoc (attr := simp)]
 private theorem fibrePair_v (N : CochainComplex (ℕᵒᵖ ⥤ A) ℤ)
@@ -511,12 +511,12 @@ private theorem productCone_ext
   calc
     a ≫ π (mappingCone f) q n = (a ≫ π (mappingCone f) q n) ≫ 𝟙 _ := by simp
     _ = (a ≫ π (mappingCone f) q n) ≫
-        (((mappingCone.fst f).1.v q p h).app (op n) ≫
+        (((mappingCone.fst f).val.v q p h).app (op n) ≫
           ((mappingCone.inl f).v p q (by omega)).app (op n) +
           (coneTarget f q).app (op n) ≫ ((mappingCone.inr f).f q).app (op n)) := by
       exact congrArg (fun x ↦ (a ≫ π (mappingCone f) q n) ≫ x) he.symm
     _ = (b ≫ π (mappingCone f) q n) ≫
-        (((mappingCone.fst f).1.v q p h).app (op n) ≫
+        (((mappingCone.fst f).val.v q p h).app (op n) ≫
           ((mappingCone.inl f).v p q (by omega)).app (op n) +
           (coneTarget f q).app (op n) ≫ ((mappingCone.inr f).f q).app (op n)) := by
       simpa only [Preadditive.comp_add, Category.assoc, coneSource] using
@@ -533,15 +533,15 @@ private theorem roos_ext_at {N : CochainComplex (ℕᵒᵖ ⥤ A) ℤ}
   have hid := mappingCocone.id_X (roosU N) q p (by omega)
   change v N q ≫ (mappingCocone.inl (roosU N)).v q q (add_zero q) +
     ucoord N q p hp ≫
-      (mappingCocone.inr (roosU N)).1.v p q (by omega) = 𝟙 _ at hid
+      (mappingCocone.inr (roosU N)).val.v p q (by omega) = 𝟙 _ at hid
   calc
     f = f ≫ 𝟙 _ := (Category.comp_id _).symm
     _ = f ≫ ((v N q) ≫ (mappingCocone.inl (roosU N)).v q q (add_zero q) +
         ucoord N q p hp ≫
-          (mappingCocone.inr (roosU N)).1.v p q (by omega)) := by rw [hid]
+          (mappingCocone.inr (roosU N)).val.v p q (by omega)) := by rw [hid]
     _ = g ≫ ((v N q) ≫ (mappingCocone.inl (roosU N)).v q q (add_zero q) +
         ucoord N q p hp ≫
-          (mappingCocone.inr (roosU N)).1.v p q (by omega)) := by
+          (mappingCocone.inr (roosU N)).val.v p q (by omega)) := by
       simp only [Preadditive.comp_add, ← Category.assoc, hv, hu]
     _ = g := by rw [hid, Category.comp_id]
 
@@ -1100,11 +1100,11 @@ private theorem roosShift_inl (N : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) (r q : 
 @[reassoc]
 private theorem roosShift_inr (N : CochainComplex (ℕᵒᵖ ⥤ A) ℤ)
     (r p q : ℤ) (h : p + 1 = q) :
-    (mappingCocone.inr (roosU (N⟦r⟧))).1.v p q h ≫
+    (mappingCocone.inr (roosU (N⟦r⟧))).val.v p q h ≫
         (roosShiftMap N r).f q =
       r.negOnePow •
         (productShiftComponent N r p ≫
-          (mappingCocone.inr (roosU N)).1.v (p + r) (q + r) (by omega) ≫
+          (mappingCocone.inr (roosU N)).val.v (p + r) (q + r) (by omega) ≫
           (shiftFunctorObjXIso (roosF.obj N) r q (q + r) rfl).inv) := by
   rw [roosShift_hom, productShiftComponent_eq]
   exact SignedCoconeShift.coconeFunctorShiftIso_inr

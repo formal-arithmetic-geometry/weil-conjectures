@@ -8,6 +8,7 @@ module
 public import WeilConjectures.AlgebraicGeometry.Modules.ClearDenominators
 public import WeilConjectures.AlgebraicGeometry.ProjectiveSpace.AffineImmersion
 public import WeilConjectures.AlgebraicGeometry.ProjectiveSpace.OfInvertible
+public import Mathlib.Data.Fintype.Order
 
 /-!
 # Immersions into projective space from an ample invertible module
@@ -59,11 +60,11 @@ lemma Scheme.Modules.le_compl_support_zeroLocus_of_isFreeGenerator {L : X.Module
   intro x hx
   obtain ⟨V, hxV, hVW, e, he⟩ := exists_isFreeGenerator L hx
   obtain ⟨E, hE, hσE⟩ := exists_tensorPowSectionOne_eq_pow_smul σ he
-    (he.coeff_smul (σ.app V.1 (unitSectionsEquiv _ 1))).symm m
+    (he.coeff_smul (σ.app V.val (unitSectionsEquiv _ 1))).symm m
   have hG := hW.map hVW
   rw [presheaf_map_tensorPowSectionOne, hσE] at hG
   obtain ⟨w, hw⟩ := hE.exists_unit_smul_eq hG
-  have hc : IsUnit (he.coeff (σ.app V.1 (unitSectionsEquiv _ 1))) := by
+  have hc : IsUnit (he.coeff (σ.app V.val (unitSectionsEquiv _ 1))) := by
     rw [← isUnit_pow_iff hm, hE.smul_left_injective hw]
     exact w.isUnit
   have h := basicOpen_coeff_eq σ V he

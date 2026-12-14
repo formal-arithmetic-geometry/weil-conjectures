@@ -73,7 +73,7 @@ private theorem annihilatorPresheaf_isSheaf (X : Scheme.{u}) (J : X.IdealSheafDa
     intro i j
     exact congrArg Subtype.val (hsf i j)
   obtain ⟨s, hs, huniq⟩ := A.existsUnique_gluing U (fun i ↦ (sf i).val) hcompat
-  change ∀ i, F.presheaf.map (Opens.leSupr U i).op s = (sf i).val at hs
+  change ∀ i, F.presheaf.map (Opens.leISup U i).op s = (sf i).val at hs
   have hmem : s ∈ annihilatorSections X J F (iSup U) := by
     intro V hV a ha
     apply A.eq_of_locally_eq' (fun i ↦ V ⊓ U i) V

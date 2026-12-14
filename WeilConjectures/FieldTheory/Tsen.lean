@@ -90,7 +90,7 @@ theorem exists_ne_zero_eval_eq_zero_of_isHomogeneous_polynomial {k σ : Type*} [
   have hx (y : σ × Fin (r + 1) → k) (i : σ) :
       (∑ j : Fin (r + 1), Polynomial.C (y (i, j)) * Polynomial.X ^ (j : ℕ)).natDegree ≤ r :=
     Polynomial.natDegree_sum_le_of_forall_le _ _ fun j _ ↦
-      (Polynomial.natDegree_C_mul_X_pow_le _ _).trans (Nat.lt_succ_iff.mp j.2)
+      (Polynomial.natDegree_C_mul_X_pow_le _ _).trans (Nat.lt_succ_iff.mp j.isLt)
   set Φ := eval₂ (Polynomial.mapRingHom (algebraMap k (MvPolynomial (σ × Fin (r + 1)) k)))
     (fun i ↦ ∑ j : Fin (r + 1), Polynomial.C (X (i, j)) * Polynomial.X ^ (j : ℕ)) G
   have hΦ (l : ℕ) : constantCoeff (Φ.coeff l) = 0 := by

@@ -57,15 +57,15 @@ theorem slice_open_closed_short_exact
           (DirectSum.of (fun ψ : V ⟶ U ↦
             (F.over U).obj.obj (Opposite.op (Over.mk ψ))) φ s)) = s) :
     ∃ h : a ≫ (TopCat.Sheaf.pullbackPushforwardAdjunction AddCommGrpCat.{u}
-        (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩ :
+        (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ :
           TopCat.of ↥((U : Set X)ᶜ) ⟶ X)).unit.app F = 0,
       (ShortComplex.mk a
         ((TopCat.Sheaf.pullbackPushforwardAdjunction AddCommGrpCat.{u}
-          (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩ :
+          (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ :
             TopCat.of ↥((U : Set X)ᶜ) ⟶ X)).unit.app F) h).ShortExact := by
   classical
   let i : TopCat.of ↥((U : Set X)ᶜ) ⟶ X :=
-    TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+    TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
   let A := (presheafToSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}).obj
     ((siteExtensionByZeroPresheaf U).obj (F.over U).obj)
   let G := (TopCat.Sheaf.pullback AddCommGrpCat.{u} i).obj F

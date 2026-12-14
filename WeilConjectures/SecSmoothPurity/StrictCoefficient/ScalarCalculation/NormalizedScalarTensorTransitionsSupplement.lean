@@ -102,7 +102,7 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 @[no_expose] private noncomputable instance tensorCoproducts (R : Sheaf J CommRingCat.{w}) :
     HasCoproducts.{0} (Modules R) := by
-  intro I
+  refine .mk fun I ↦ ?_
   let : HasColimitsOfShape (Discrete I) (PresheafOfModules.{w}
       ((sheafCompose J (forget₂ CommRingCat.{w} RingCat.{w})).obj R).obj) :=
     PresheafOfModules.hasColimitsOfShape _ _

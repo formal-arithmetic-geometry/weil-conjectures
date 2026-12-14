@@ -102,7 +102,7 @@ lemma sigmaLift_sigmaIndex {g : Z ⟶ W} (φ : Z ⟶ ∐ fun _ : S ↦ W)
   have hr : Set.range (V.ι ≫ φ) ⊆ Set.range (Sigma.ι (fun _ : S ↦ W) s) := by
     rintro _ ⟨v, rfl⟩
     rw [Scheme.Hom.comp_apply]
-    exact (sigmaIndex_eq_iff φ _ s).1 v.2
+    exact (sigmaIndex_eq_iff φ _ s).1 v.property
   set k := IsOpenImmersion.lift (Sigma.ι (fun _ : S ↦ W) s) (V.ι ≫ φ) hr
   have hk : k ≫ Sigma.ι (fun _ : S ↦ W) s = V.ι ≫ φ := IsOpenImmersion.lift_fac _ _ _
   have : V.ι ≫ g = k := by

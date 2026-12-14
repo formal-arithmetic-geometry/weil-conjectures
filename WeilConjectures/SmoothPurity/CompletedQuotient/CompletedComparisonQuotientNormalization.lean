@@ -125,9 +125,9 @@ attribute [local irreducible] pullbackTensorCalculus pullbackTensorIntegralTenso
 set_option backward.isDefEq.respectTransparency true
 set_option backward.isDefEq.respectTransparency.types true
 
-attribute [local implicit_reducible] pullbackTensorReferenceTensor
-  pullbackTensorReferencePullback integralOperationsGoodLocalization
-  value expression IntegralCoherence.value coefficientSequenceInternalHom Pi.eval
+attribute [local implicit_reducible] pullbackTensorReferenceTensor pullbackTensorReferencePullback
+  integralOperationsGoodLocalization value expression IntegralCoherence.value
+  coefficientSequenceInternalHom
 attribute [local implicit_reducible] substituteInputs strictMap
 
 private local instance (priority := 10000) sequenceMonoidal (W : Scheme.{u}) :

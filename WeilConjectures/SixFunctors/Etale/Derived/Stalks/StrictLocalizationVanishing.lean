@@ -71,11 +71,15 @@ theorem isZero_sheafFiber_higherDirectImage_of_subsingleton_sheafH
       ((Scheme.pointSmallEtale s).sheafFiber.obj (higherDirectImage Λ f q F)) ≅
       (Sheaf.functorH.{u + 1} _ q).obj
         ((sheafForget₂ Λ _).obj ((p)^*[ModuleCat.{u + 1} Λ].obj F)) :=
+    let G := (p)^*[AddCommGrpCat.{u + 1}].obj ((sheafForget₂ Λ _).obj F)
+    let e₃ : DerivedCategory.Plus.ι.obj ((DerivedCategory.Plus.singleFunctor _ 0).obj G) ≅
+        (DerivedCategory.singleFunctor _ 0).obj
+          ((sheafForget₂ Λ _).obj ((p)^*[ModuleCat.{u + 1} Λ].obj F)) :=
+      (DerivedCategory.Plus.singleFunctorιIso.{u + 1, u + 2, u + 1} _ 0).app G ≪≫
+        (DerivedCategory.singleFunctor _ 0).mapIso (asIso (upperStarForget₂Comparison Λ p F))
     (E.app _).symm ≪≫ (Scheme.pointSmallEtale s).sheafFiber.mapIso e₁ ≪≫
       asIso (r ≫ strictHenselizationCohomologyComparison s f ((sheafForget₂ Λ _).obj F) q) ≪≫
-      (Etale.cohomology AddCommGrpCat.{u + 1} _ (q : ℤ)).mapIso
-        ((DerivedCategory.singleFunctor _ 0).mapIso
-          (asIso (upperStarForget₂Comparison Λ p F))) ≪≫ (e₂.app _).symm
+      (Etale.cohomology AddCommGrpCat.{u + 1} _ (q : ℤ)).mapIso e₃ ≪≫ (e₂.app _).symm
   have h : IsZero ((forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1}).obj
       ((Scheme.pointSmallEtale s).sheafFiber.obj (higherDirectImage Λ f q F))) :=
     (@AddCommGrpCat.isZero_of_subsingleton _ hF).of_iso e

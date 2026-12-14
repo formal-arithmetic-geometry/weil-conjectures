@@ -45,7 +45,7 @@ lemma Scheme.Opens.mem_ι_image_iff_exists {X : Scheme.{u}} (V : X.Opens) (A : V
   rw [← SetLike.mem_coe, Scheme.Hom.coe_image]
   constructor
   · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, hy⟩
+    exact ⟨y.property, hy⟩
   · rintro ⟨h, hx⟩
     exact ⟨_, hx, rfl⟩
 
@@ -69,11 +69,11 @@ lemma Scheme.Hom.resLE_preimage_le_iff {X Y : Scheme.{u}} (f : X ⟶ Y) (V : Y.O
     exact (V.mem_ι_image_iff_exists A₂ _).mpr ⟨h, h₂⟩
   · intro H x hx
     rw [Scheme.Hom.mem_preimage] at hx ⊢
-    have e : f.resLE V (f ⁻¹ᵁ V) le_rfl x = ⟨f x.1, x.2⟩ :=
+    have e : f.resLE V (f ⁻¹ᵁ V) le_rfl x = ⟨f x.val, x.property⟩ :=
       Subtype.ext (f.coe_resLE_apply le_rfl _)
     rw [e] at hx ⊢
     obtain ⟨_, h⟩ := (V.mem_ι_image_iff_exists A₂ _).mp
-      (H ((V.mem_ι_image_iff_exists A₁ _).mpr ⟨x.2, hx⟩))
+      (H ((V.mem_ι_image_iff_exists A₁ _).mpr ⟨x.property, hx⟩))
     exact h
 
 variable {I : Type u} [Category.{u} I] [IsCofiltered I] {F : I ⥤ Scheme.{u}} {c : Cone F}
@@ -126,11 +126,11 @@ omit [IsCofiltered I] [∀ i, QuasiSeparatedSpace (F.obj i)] in
 lemma compactSpace_opensDiagram_obj {l : I} {V : (F.obj l).Opens}
     (hV : IsCompact (V : Set (F.obj l))) (k : Over l) :
     CompactSpace ((opensDiagram F l V).obj k) :=
-  isCompact_iff_compactSpace.mp (QuasiCompact.isCompact_preimage (f := F.map k.hom) _ V.2 hV)
+  isCompact_iff_compactSpace.mp (QuasiCompact.isCompact_preimage (f := F.map k.hom) _ V.is_open' hV)
 
 instance quasiSeparatedSpace_opensDiagram_obj {l : I} (V : (F.obj l).Opens) (k : Over l) :
     QuasiSeparatedSpace ((opensDiagram F l V).obj k) :=
-  (isQuasiSeparated_iff_quasiSeparatedSpace _ (F.map k.hom ⁻¹ᵁ V).2).mp
+  (isQuasiSeparated_iff_quasiSeparatedSpace _ (F.map k.hom ⁻¹ᵁ V).is_open').mp
     (.of_quasiSeparatedSpace _)
 
 variable {S : Scheme.{u}} (t : F ⟶ (Functor.const I).obj S)

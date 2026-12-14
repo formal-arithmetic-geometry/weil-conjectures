@@ -52,7 +52,7 @@ theorem dualNumbersScaleOver_comp_mem_infPoints (r : Γ(S, ⊤))
 /-- The rescaling `v ↦ v(rε)` of an infinitesimal point by a global function `r`. It is the
 multiplication by `r` on the Lie algebra (`toLie_infPointsScale`). -/
 noncomputable def infPointsScale (r : Γ(S, ⊤)) (v : infPoints G) : infPoints G :=
-  ⟨Scheme.dualNumbersScaleOver S r ≫ v.1, dualNumbersScaleOver_comp_mem_infPoints G r v.2⟩
+  ⟨Scheme.dualNumbersScaleOver S r ≫ v.val, dualNumbersScaleOver_comp_mem_infPoints G r v.property⟩
 
 theorem toLie_infPointsScale (r : Γ(S, ⊤)) (v : infPoints G) :
     toLie G (infPointsScale G r v) = r • toLie G v := by
@@ -60,8 +60,8 @@ theorem toLie_infPointsScale (r : Γ(S, ⊤)) (v : infPoints G) :
     omegaHom_eq_homOfDerivation, homOfDerivation_comp_unitSmul]
   refine pullbackCongr_inv_comp_homOfDerivation G _ _ _ _ fun {V} a ↦ heq_of_eq ?_
   rw [PresheafOfModulesOfCommRing.Derivation.postcomp_d_apply]
-  change (DualNumber.scale _ (v.1.left.app V.unop a)).snd =
-    (v.1.left.app V.unop a).snd * S.presheaf.map (homOfLE le_top).op r
+  change (DualNumber.scale _ (v.val.left.app V.unop a)).snd =
+    (v.val.left.app V.unop a).snd * S.presheaf.map (homOfLE le_top).op r
   rw [DualNumber.snd_scale, mul_comm]
   rfl
 
@@ -85,7 +85,7 @@ theorem comp_mem_infPoints (f : G ⟶ H) [IsMonHom f] {v : Scheme.dualNumbersOve
 points: `v ↦ v ≫ f`. -/
 noncomputable def infPointsMap (f : G ⟶ H) [IsMonHom f] : infPoints G →* infPoints H :=
   ((IsMonHom.monoidHom f _).comp (infPoints G).subtype).codRestrict (infPoints H)
-    fun v ↦ comp_mem_infPoints f v.2
+    fun v ↦ comp_mem_infPoints f v.property
 
 @[simp]
 theorem coe_infPointsMap_apply (f : G ⟶ H) [IsMonHom f] (v : infPoints G) :

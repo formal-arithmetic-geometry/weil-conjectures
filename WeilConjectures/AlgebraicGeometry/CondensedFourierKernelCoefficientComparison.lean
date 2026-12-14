@@ -146,12 +146,12 @@ private def pushScalar (ℓ : ℕ) [Fact ℓ.Prime]
     (f : X ⟶ Y) [QuasiCompact f] [QuasiSeparated f] :
     (Mod.extendScalars (coefficientMap
       (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) Y)).obj
-        ((CondensedRing.lowerStar (Profinite.continuousMapRingObj E.1) f).obj
-          (Mod.regular (condensedRingObj (Profinite.continuousMapRingObj E.1) X))) ≅
+        ((CondensedRing.lowerStar (Profinite.continuousMapRingObj E.val) f).obj
+          (Mod.regular (condensedRingObj (Profinite.continuousMapRingObj E.val) X))) ≅
       (CondensedRing.lowerStar (Profinite.padicAlgClRingObj ℓ) f).obj
         (Mod.regular (condensedRingObj (Profinite.padicAlgClRingObj ℓ) X)) := by
   letI := CondensedRing.isIso_pushHom_padicSubfieldRingObjToPadicAlgCl_app ℓ E f
-    (Mod.regular (condensedRingObj (Profinite.continuousMapRingObj E.1) X))
+    (Mod.regular (condensedRingObj (Profinite.continuousMapRingObj E.val) X))
     (fun F hF ↦ CondensedRing.isIso_pushHom_padicSubfieldRingObjMap_app ℓ hF f _)
   exact asIso ((CondensedRing.pushHom
     (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) f).app _) ≪≫
@@ -163,8 +163,8 @@ private theorem pushScalar_unit (ℓ : ℕ) [Fact ℓ.Prime]
     (E : PadicAlgCl.FiniteIntermediateField ℓ) {X Y : Scheme.{u}}
     (f : X ⟶ Y) [QuasiCompact f] [QuasiSeparated f] :
     Mod.extendUnitHom (coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) Y)
-        ((CondensedRing.lowerStar (Profinite.continuousMapRingObj E.1) f).obj
-          (Mod.regular (condensedRingObj (Profinite.continuousMapRingObj E.1) X))) ≫
+        ((CondensedRing.lowerStar (Profinite.continuousMapRingObj E.val) f).obj
+          (Mod.regular (condensedRingObj (Profinite.continuousMapRingObj E.val) X))) ≫
           (pushScalar ℓ E f).hom.hom =
       (ProEtale.lowerStar Ab.{u + 1} f).map
         (coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) X) := by
@@ -178,12 +178,12 @@ private theorem pushScalar_unit (ℓ : ℕ) [Fact ℓ.Prime]
 -- Explicit coefficient and module-object coercions require additional elaboration.
 private theorem characterImageScalar (ℓ : ℕ) [Fact ℓ.Prime]
     (E : PadicAlgCl.FiniteIntermediateField ℓ) (k : Type u) [Field k] [Fintype k]
-    (ψ : AddChar k (MonObj.Γ (Profinite.continuousMapRingObj.{u} E.1)))
-    (hq : IsUnit (Fintype.card k : MonObj.Γ (Profinite.continuousMapRingObj.{u} E.1))) :
+    (ψ : AddChar k (MonObj.Γ (Profinite.continuousMapRingObj.{u} E.val)))
+    (hq : IsUnit (Fintype.card k : MonObj.Γ (Profinite.continuousMapRingObj.{u} E.val))) :
     Nonempty ((Mod.extendScalars (coefficientMap
       (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E)
         (AffineSpace PUnit (Spec (.of k))))).obj
-          (condensedArtinSchreierSheaf (Profinite.continuousMapRingObj E.1) k ψ) ≅
+          (condensedArtinSchreierSheaf (Profinite.continuousMapRingObj E.val) k ψ) ≅
       condensedArtinSchreierSheaf (Profinite.padicAlgClRingObj ℓ) k
         ((MonObj.Γ.map
           (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E)).toMonoidHom.compAddChar ψ)) := by
@@ -196,7 +196,7 @@ private theorem characterImageScalar (ℓ : ℕ) [Fact ℓ.Prime]
   let : PreservesFiniteColimits F := by infer_instance
   let : PreservesFiniteLimits F :=
     CondensedRing.preservesFiniteLimits_extendScalars_padicSubfieldRingObjToPadicAlgCl ℓ A E
-  let P := (condensedArtinSchreierProjector (Profinite.continuousMapRingObj E.1) k ψ).asHom
+  let P := (condensedArtinSchreierProjector (Profinite.continuousMapRingObj E.val) k ψ).asHom
   let Q := (condensedArtinSchreierProjector (Profinite.padicAlgClRingObj ℓ) k
     ((MonObj.Γ.map a).toMonoidHom.compAddChar ψ)).asHom
   let e := pushScalar ℓ E f
@@ -221,21 +221,21 @@ private theorem artinFunctionScalar
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
     (k₀ : Type u) [Field k₀] [Fintype k₀]
     (X : Scheme.{u}) [X.Over (Spec (.of k₀))]
-    (ψ : AddChar k₀ (MonObj.Γ (Profinite.continuousMapRingObj E.1)))
+    (ψ : AddChar k₀ (MonObj.Γ (Profinite.continuousMapRingObj E.val)))
     (ψ' : AddChar k₀ (MonObj.Γ (Profinite.padicAlgClRingObj ℓ)))
     (b : Γ(X, ⊤))
     (e : (Mod.extendScalars (coefficientMap
       (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E)
         (AffineSpace PUnit (Spec (.of k₀))))).obj
-          (condensedArtinSchreierSheaf (Profinite.continuousMapRingObj E.1) k₀ ψ) ≅
+          (condensedArtinSchreierSheaf (Profinite.continuousMapRingObj E.val) k₀ ψ) ≅
       condensedArtinSchreierSheaf (Profinite.padicAlgClRingObj ℓ) k₀ ψ') :
     Nonempty ((Mod.extendScalars (coefficientMap
       (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) X)).obj
-        (condensedArtinSchreierSheafOf (Profinite.continuousMapRingObj E.1) k₀ X ψ b) ≅
+        (condensedArtinSchreierSheafOf (Profinite.continuousMapRingObj E.val) k₀ X ψ b) ≅
       condensedArtinSchreierSheafOf (Profinite.padicAlgClRingObj ℓ) k₀ X ψ' b) := by
   let f := AffineSpace.homOfVector (X ↘ Spec (.of k₀)) fun _ : PUnit ↦ b
   exact condensed_coefficient_pullback_iso ℓ E f
-    (condensedArtinSchreierSheaf (Profinite.continuousMapRingObj E.1) k₀ ψ)
+    (condensedArtinSchreierSheaf (Profinite.continuousMapRingObj E.val) k₀ ψ)
     (condensedArtinSchreierSheaf (Profinite.padicAlgClRingObj ℓ) k₀ ψ') e
 
 -- Keep the ordinary image and pullback calculation independent of derived localization.
@@ -246,21 +246,21 @@ private theorem ordinaryArtinScalar
     (ψ : AddChar k₀ E) (b : Γ(X, ⊤)) :
     Nonempty ((Mod.extendScalars (coefficientMap
       (Profinite.padicSubfieldRingObjToPadicAlgCl.{u} ℓ E) X)).obj
-        (condensedArtinSchreierSheafOf (Profinite.continuousMapRingObj E.1) k₀ X
+        (condensedArtinSchreierSheafOf (Profinite.continuousMapRingObj E.val) k₀ X
           ((Profinite.continuousMapConstRingHom E).toMonoidHom.compAddChar ψ) b) ≅
       condensedArtinSchreierSheafOf (Profinite.padicAlgClRingObj ℓ) k₀ X
         ((Profinite.PadicAlgCl.constRingHom ℓ).toMonoidHom.compAddChar
-          (E.1.subtype.toMonoidHom.compAddChar ψ)) b) := by
+          (E.val.subtype.toMonoidHom.compAddChar ψ)) b) := by
   classical
   let a := Profinite.padicSubfieldRingObjToPadicAlgCl.{u} ℓ E
   let ψE := (Profinite.continuousMapConstRingHom.{u} E).toMonoidHom.compAddChar ψ
-  have hq : IsUnit (Fintype.card k₀ : MonObj.Γ (Profinite.continuousMapRingObj.{u} E.1)) := by
+  have hq : IsUnit (Fintype.card k₀ : MonObj.Γ (Profinite.continuousMapRingObj.{u} E.val)) := by
     simpa only [map_natCast] using
       (isUnit_iff_ne_zero.mpr (Nat.cast_ne_zero.mpr (Fintype.card_ne_zero)) :
         IsUnit (Fintype.card k₀ : E)).map (Profinite.continuousMapConstRingHom E)
   have hψ : (MonObj.Γ.map a).toMonoidHom.compAddChar ψE =
       (Profinite.PadicAlgCl.constRingHom ℓ).toMonoidHom.compAddChar
-        (E.1.subtype.toMonoidHom.compAddChar ψ) := by
+        (E.val.subtype.toMonoidHom.compAddChar ψ) := by
     apply DFunLike.ext
     intro x
     exact condensed_constant_section_coefficient_map ℓ E (ψ x)
@@ -285,7 +285,7 @@ theorem condensed_fourier_kernel_coefficient_comparison
         ((Profinite.continuousMapConstRingHom E).toMonoidHom.compAddChar ψ) b) ≅
     condensedArtinSchreierSheafOf (Profinite.padicAlgClRingObj ℓ) k₀ X
       ((Profinite.PadicAlgCl.constRingHom ℓ).toMonoidHom.compAddChar
-        (E.1.subtype.toMonoidHom.compAddChar ψ)) b) := by
+        (E.val.subtype.toMonoidHom.compAddChar ψ)) b) := by
   exact ordinaryArtinScalar ℓ E k₀ X ψ b
 
 end AlgebraicGeometry.ProEtale

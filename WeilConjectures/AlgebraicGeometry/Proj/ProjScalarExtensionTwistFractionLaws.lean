@@ -46,14 +46,14 @@ theorem scalarExtension_twist_fraction_laws
       (∀ (i j : ℤ) (U : (Proj 𝒜).Opens)
         (s : Γ(twist 𝒜 i, U)) (t : Γ(twist 𝒜 j, U))
         (v : Γ(twist 𝒜 (i + j), U)),
-        (∀ x : U, (v.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) =
-          (s.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) * t.1 x) →
+        (∀ x : U, (v.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
+          (s.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) * t.val x) →
         ∀ x : r ⁻¹ᵁ U,
-          ((scalarExtensionTwistSection r θ (i + j) U v).1 x :
-            Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) =
-          ((scalarExtensionTwistSection r θ i U s).1 x :
-            Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) *
-          (scalarExtensionTwistSection r θ j U t).1 x) ∧
+          ((scalarExtensionTwistSection r θ (i + j) U v).val x :
+            Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
+          ((scalarExtensionTwistSection r θ i U s).val x :
+            Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) *
+          (scalarExtensionTwistSection r θ j U t).val x) ∧
       (∀ (U : (Proj 𝒜).Opens) (s : Γ(Proj 𝒜, U)),
         scalarExtensionTwistSection r θ 0 U
           (Scheme.Modules.Hom.app (unitToTwistZero (𝒜 := 𝒜)) U s) =

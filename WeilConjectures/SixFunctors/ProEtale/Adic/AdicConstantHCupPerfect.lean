@@ -187,7 +187,7 @@ theorem isPerfPair_adicConstantHCup {i j n : ℕ} (h : i + j = n)
       Q (integralToAdicConstantH l S i a) (integralToAdicConstantH l S j b) =
         algebraMap ℤ_[l] (PadicAlgCl l) (P a b) := by
     simp only [Q, P, LinearMap.smul_apply, LinearMap.compr₂_apply,
-      adicConstantHCup_integralToAdicConstantH, LinearEquiv.coe_coe, ht, smul_eq_mul,
+      adicConstantHCup_integralToAdicConstantH, LinearEquiv.coe_toLinearMap, ht, smul_eq_mul,
       inv_mul_cancel_left₀ hc₀]
   have hspan (k : ℕ) :
       Submodule.span (PadicAlgCl l) (Set.range (integralToAdicConstantH l S k)) = ⊤ :=

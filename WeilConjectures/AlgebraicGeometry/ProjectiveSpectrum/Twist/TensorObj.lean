@@ -49,13 +49,13 @@ variable {𝒜 m}
 
 /-- Sections of `𝒪(m)` restrict pointwise. -/
 lemma twist_presheaf_map_apply {U V : (Proj 𝒜).Opens} (h : V ≤ U) (s : Γ(twist 𝒜 m, U))
-    (x : V) : ((twist 𝒜 m).presheaf.map (homOfLE h).op s).1 x = s.1 ⟨x.1, h x.2⟩ :=
+    (x : V) : ((twist 𝒜 m).presheaf.map (homOfLE h).op s).val x = s.val ⟨x.val, h x.property⟩ :=
   rfl
 
 /-- Sections of the structure sheaf act on sections of `𝒪(m)` by pointwise multiplication. -/
 lemma coe_twist_smul_apply {U : (Proj 𝒜).Opens} (r : Γ(Proj 𝒜, U)) (s : Γ(twist 𝒜 m, U))
-    (x : U) : ((r • s).1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) =
-      (r.1 x).val * (s.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) :=
+    (x : U) : ((r • s).val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
+      (r.val x).val * (s.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) :=
   rfl
 
 /-- **A section of `𝒪(m)` with a pointwise inverse is a free generator**: if `ε` is a section of
@@ -63,37 +63,39 @@ lemma coe_twist_smul_apply {U : (Proj 𝒜).Opens} (r : Γ(Proj 𝒜, U)) (s : �
 section of `𝒪(m)` over an open `V ⊆ U` is uniquely `r • ε|_V`. -/
 lemma isFreeGenerator_twist_of_mul_eq_one {U : (Proj 𝒜).Opens} (ε : Γ(twist 𝒜 m, U))
     (ε' : Γ(twist 𝒜 (-m), U))
-    (h : ∀ x : U, (ε.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) * ε'.1 x = 1) :
+    (h : ∀ x : U, (ε.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) * ε'.val x = 1)
+        :
     Scheme.Modules.IsFreeGenerator ε := by
   intro V hV
   constructor
   · intro r r' hrr
     refine Subtype.ext (funext fun x ↦ val_injective _ ?_)
     have hx := congrArg (fun s : Γ(twist 𝒜 m, V) ↦
-      (s.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal)) hrr
+      (s.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal)) hrr
     dsimp only at hx
     rw [coe_twist_smul_apply, coe_twist_smul_apply, twist_presheaf_map_apply] at hx
-    have hx' := congrArg (· * (ε'.1 ⟨x.1, hV x.2⟩ :
-      Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal)) hx
+    have hx' := congrArg (· * (ε'.val ⟨x.val, hV x.property⟩ :
+      Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal)) hx
     dsimp only at hx'
     rwa [mul_assoc, mul_assoc, h, mul_one, mul_one] at hx'
   · intro t
     let ε'V := (twist 𝒜 (-m)).presheaf.map (homOfLE hV).op ε'
-    refine ⟨sectionsZeroInv ⟨fun x ↦ ⟨t.1 x * ε'V.1 x, add_neg_cancel m ▸
-      mul_mem_degreePart (t.1 x).2 (ε'V.1 x).2⟩, isLocallyFraction_mul (add_neg_cancel m) t.2
-        ε'V.2⟩, ?_⟩
+    refine ⟨sectionsZeroInv ⟨fun x ↦ ⟨t.val x * ε'V.val x, add_neg_cancel m ▸
+      mul_mem_degreePart (t.val x).property (ε'V.val x).property⟩, isLocallyFraction_mul
+          (add_neg_cancel m) t.property
+        ε'V.property⟩, ?_⟩
     refine Subtype.ext (funext fun x ↦ Subtype.ext ?_)
     rw [coe_twist_smul_apply, twist_presheaf_map_apply]
-    have := zeroEquiv_sectionsZeroInv (U := Opposite.op V) ⟨fun x ↦ ⟨t.1 x * ε'V.1 x,
-      add_neg_cancel m ▸ mul_mem_degreePart (t.1 x).2 (ε'V.1 x).2⟩,
-        isLocallyFraction_mul (add_neg_cancel m) t.2 ε'V.2⟩ x
+    have := zeroEquiv_sectionsZeroInv (U := Opposite.op V) ⟨fun x ↦ ⟨t.val x * ε'V.val x,
+      add_neg_cancel m ▸ mul_mem_degreePart (t.val x).property (ε'V.val x).property⟩,
+        isLocallyFraction_mul (add_neg_cancel m) t.property ε'V.property⟩ x
     have hv := congrArg Subtype.val this
     rw [degreePart.coe_zeroEquiv_apply] at hv
     rw [hv]
-    change (t.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) *
-      (ε'.1 ⟨x.1, hV x.2⟩ : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) *
-      (ε.1 ⟨x.1, hV x.2⟩ : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) = _
-    have hx := h ⟨x.1, hV x.2⟩
+    change (t.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) *
+      (ε'.val ⟨x.val, hV x.property⟩ : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) *
+      (ε.val ⟨x.val, hV x.property⟩ : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) = _
+    have hx := h ⟨x.val, hV x.property⟩
     rw [mul_comm] at hx
     rw [mul_assoc, hx, mul_one]
 
@@ -111,14 +113,14 @@ lemma pow_mem_of_mem_one (hf : f ∈ 𝒜 1) (n : ℕ) : f ^ n ∈ 𝒜 n := by
 
 /-- A power of `f` avoids every point of `D₊(f)`. -/
 lemma pow_mem_primeCompl (x : Proj.basicOpen 𝒜 f) (n : ℕ) :
-    f ^ n ∈ x.1.asHomogeneousIdeal.toIdeal.primeCompl :=
-  fun h ↦ x.2 (x.1.isPrime.mem_of_pow_mem _ h)
+    f ^ n ∈ x.val.asHomogeneousIdeal.toIdeal.primeCompl :=
+  fun h ↦ x.property (x.val.isPrime.mem_of_pow_mem _ h)
 
 variable (hf : f ∈ 𝒜 1)
 
 /-- The value at a point of `D₊(f)` of the section `fᵐ` of `𝒪(m)`, for `f` homogeneous of
 degree `1`: the fraction `f ^ m / 1` if `m ≥ 0`, and `1 / f ^ (-m)` if `m ≤ 0`. -/
-def twistPowFun (x : Proj.basicOpen 𝒜 f) : fiber 𝒜 m x.1 :=
+def twistPowFun (x : Proj.basicOpen 𝒜 f) : fiber 𝒜 m x.val :=
   degreePart.mk (m := m) ⟨f ^ m.toNat, pow_mem_of_mem_one hf _⟩
     ⟨f ^ (-m).toNat, pow_mem_of_mem_one hf _⟩ (pow_mem_primeCompl x _) (by omega)
 
@@ -129,14 +131,14 @@ def twistPowSection : Γ(twist 𝒜 m, Proj.basicOpen 𝒜 f) :=
 
 /-- The value of the section `fᵐ` of `𝒪(m)` at a point of `D₊(f)`. -/
 lemma val_twistPowSection_apply (x : Proj.basicOpen 𝒜 f) :
-    ((twistPowSection m hf).1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) =
+    ((twistPowSection m hf).val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
       Localization.mk (f ^ m.toNat) ⟨f ^ (-m).toNat, pow_mem_primeCompl x _⟩ :=
   degreePart.coe_mk _ _ _ (by omega)
 
 /-- `fᵐ fⁿ = fᵐ⁺ⁿ` at every point of `D₊(f)`. -/
 lemma val_twistPowSection_mul {n k : ℤ} (h : m + n = k) (x : Proj.basicOpen 𝒜 f) :
-    ((twistPowSection m hf).1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) *
-        (twistPowSection n hf).1 x = (twistPowSection k hf).1 x := by
+    ((twistPowSection m hf).val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) *
+        (twistPowSection n hf).val x = (twistPowSection k hf).val x := by
   rw [val_twistPowSection_apply, val_twistPowSection_apply, val_twistPowSection_apply,
     Localization.mk_mul, Localization.mk_eq_mk_iff, Localization.r_iff_exists]
   refine ⟨1, ?_⟩
@@ -146,7 +148,7 @@ lemma val_twistPowSection_mul {n k : ℤ} (h : m + n = k) (x : Proj.basicOpen �
 
 /-- `f⁰ = 1` at every point of `D₊(f)`. -/
 lemma val_twistPowSection_zero (x : Proj.basicOpen 𝒜 f) :
-    ((twistPowSection 0 hf).1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) = 1 := by
+    ((twistPowSection 0 hf).val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) = 1 := by
   rw [val_twistPowSection_apply]
   simp
 
@@ -167,17 +169,17 @@ lemma twistPowSection_map_eq_mul_smul (hg : g ∈ 𝒜 1) {a b : ℤ} {W : (Proj
       (twist 𝒜 (a + b)).presheaf.map (homOfLE hWf).op (twistPowSection (a + b) hf) := by
   refine Subtype.ext (funext fun x ↦ Subtype.ext ?_)
   have hc' := congrArg (fun s : Γ(twist 𝒜 a, W) ↦
-    (s.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal)) hc
+    (s.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal)) hc
   have hd' := congrArg (fun s : Γ(twist 𝒜 b, W) ↦
-    (s.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal)) hd
+    (s.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal)) hd
   dsimp only at hc' hd'
   rw [coe_twist_smul_apply, twist_presheaf_map_apply, twist_presheaf_map_apply] at hc' hd'
-  change ((c * d).1 x).val * ((twistPowSection (a + b) hg).1 ⟨x.1, hWg x.2⟩ :
-      Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) =
-    ((twistPowSection (a + b) hf).1 ⟨x.1, hWf x.2⟩ :
-      Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal)
+  change ((c * d).val x).val * ((twistPowSection (a + b) hg).val ⟨x.val, hWg x.property⟩ :
+      Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
+    ((twistPowSection (a + b) hf).val ⟨x.val, hWf x.property⟩ :
+      Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal)
   rw [← val_twistPowSection_mul a hf rfl, ← val_twistPowSection_mul a hg rfl, ← hc', ← hd']
-  change ((c.1 x * d.1 x)).val * _ = _
+  change ((c.val x * d.val x)).val * _ = _
   rw [HomogeneousLocalization.val_mul]
   ring
 
@@ -186,15 +188,15 @@ variable (𝒜) in
 `f` of degree `1` cover `Proj 𝒜`, `𝒪(a) ⊗ 𝒪(b) ≅ 𝒪(a + b)`. -/
 theorem nonempty_tensorObj_twist_iso (h : ∀ x : Proj 𝒜, ∃ f ∈ 𝒜 1, x ∈ Proj.basicOpen 𝒜 f)
     (a b : ℤ) : Nonempty (twist 𝒜 a ⊗ twist 𝒜 b ≅ twist 𝒜 (a + b)) := by
-  let U (i : {f : A // f ∈ 𝒜 1}) : (Proj 𝒜).Opens := Proj.basicOpen 𝒜 i.1
+  let U (i : {f : A // f ∈ 𝒜 1}) : (Proj 𝒜).Opens := Proj.basicOpen 𝒜 i.val
   have hU : ⨆ i, U i = ⊤ := eq_top_iff.mpr fun x _ ↦ by
     obtain ⟨f, hf, hx⟩ := h x
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨f, hf⟩, hx⟩
   refine (nonempty_iso_of_isFreeGenerator (M := twist 𝒜 (a + b)) hU
-    (fun i ↦ isFreeGenerator_twistPowSection (a + b) i.2) (f := fun i ↦
-      tmulSection (twistPowSection a i.2) (twistPowSection b i.2)) ?_
-    fun i ↦ (isFreeGenerator_twistPowSection a i.2).tmulSection
-      (isFreeGenerator_twistPowSection b i.2)).map Iso.symm
+    (fun i ↦ isFreeGenerator_twistPowSection (a + b) i.property) (f := fun i ↦
+      tmulSection (twistPowSection a i.property) (twistPowSection b i.property)) ?_
+    fun i ↦ (isFreeGenerator_twistPowSection a i.property).tmulSection
+      (isFreeGenerator_twistPowSection b i.property)).map Iso.symm
   rintro ⟨f, hf⟩ ⟨g, hg⟩ W hi hj α β hαβ
   obtain ⟨c, hc⟩ := ((isFreeGenerator_twistPowSection a hg).map hj).exists_smul_eq
     ((twist 𝒜 a).presheaf.map (homOfLE hi).op (twistPowSection a hf))

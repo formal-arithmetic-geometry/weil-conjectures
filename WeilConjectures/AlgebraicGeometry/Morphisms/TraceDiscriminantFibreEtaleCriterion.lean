@@ -32,18 +32,18 @@ namespace AlgebraicGeometry.Scheme
 /-- On a free affine chart, the trace determinant vanishes precisely over a non-etale point. -/
 theorem trace_discriminant_zeroLocus_iff_nonEtale_fibre
     {X Y : Scheme.{u}} [IsLocallyNoetherian Y]
-    (f : X ⟶ Y) [IsFinite f] [Flat f] (U : Y.affineOpens) (y : Y) (hy : y ∈ U.1) :
-    letI := (f.app U.1).hom.toAlgebra
-    ∀ (n : ℕ) (b : Module.Basis (Fin n) Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1)),
-      y ∈ Y.zeroLocus {Algebra.discr Γ(Y, U.1) b} ↔
+    (f : X ⟶ Y) [IsFinite f] [Flat f] (U : Y.affineOpens) (y : Y) (hy : y ∈ U.val) :
+    letI := (f.app U.val).hom.toAlgebra
+    ∀ (n : ℕ) (b : Module.Basis (Fin n) Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val)),
+      y ∈ Y.zeroLocus {Algebra.discr Γ(Y, U.val) b} ↔
         ∃ x : X, f x = y ∧ ¬ (∃ V : X.Opens, x ∈ V ∧ Etale (V.ι ≫ f)) := by
   classical
-  let := (f.app U.1).hom.toAlgebra
+  let := (f.app U.val).hom.toAlgebra
   dsimp only
   intro n b
   have heval := trace_discriminant_evaluation_ne_zero_iff_etale_fibre f U y hy n b
-  have hzero : y ∈ Y.zeroLocus {Algebra.discr Γ(Y, U.1) b} ↔
-      Y.evaluation U.1 y hy (Algebra.discr Γ(Y, U.1) b) = 0 := by
+  have hzero : y ∈ Y.zeroLocus {Algebra.discr Γ(Y, U.val) b} ↔
+      Y.evaluation U.val y hy (Algebra.discr Γ(Y, U.val) b) = 0 := by
     rw [Y.zeroLocus_singleton]
     exact (Y.evaluation_eq_zero_iff_notMem_basicOpen y hy _).symm
   rw [hzero]

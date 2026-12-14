@@ -136,11 +136,11 @@ theorem isIso_pullbackExchange_coordinateSliceTraitChangeHom_residueField
       (condensedRingObj 𝔽
         (pullback (pullback.snd b D.toAffineLine) (Spec.map (CommRingCat.ofHom D.a)))))}
     (hB : DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.1)))
+      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.val)))
       (pullback (pullback.snd b D.toAffineLine) (Spec.map (CommRingCat.ofHom D.a)))
       ((finiteCoefficientDerivedEquivalence
         (pullback (pullback.snd b D.toAffineLine) (Spec.map (CommRingCat.ofHom D.a)))
-        (PadicAlgCl.integersResidueField ℓ E.1)).functor.obj B)) :
+        (PadicAlgCl.integersResidueField ℓ E.val)).functor.obj B)) :
     IsIso (((coordinateSliceTraitChangeHom hM b hb D).pullbackExchange 𝔽).app B) := by
   have : Fact (ringChar D.κ ≠ ℓ) := ⟨D.ringChar_κ ▸ Fact.out⟩
   have := hM.locallyOfFiniteType
@@ -179,9 +179,9 @@ theorem isIso_pullbackExchange_toGeneric_baseChangeHom_traitMap_residueField
     {B : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology M.generic) Ab.{u + 1})
       (condensedRingObj 𝔽 M.generic))}
     (hB : DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.1))) M.generic
+      (ModuleCat.{u + 1} (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.val))) M.generic
       ((finiteCoefficientDerivedEquivalence M.generic
-        (PadicAlgCl.integersResidueField ℓ E.1)).functor.obj B)) :
+        (PadicAlgCl.integersResidueField ℓ E.val)).functor.obj B)) :
     IsIso (((baseChangeHom hM q (Category.comp_id q) (traitMap k' K)
       (Category.comp_id _)).toGeneric.pullbackExchange 𝔽).app B) := by
   have := hM.locallyOfFiniteType

@@ -163,13 +163,13 @@ def ConstantGroupSchemePoint {U : Scheme.{u}} (s : U ⟶ T) : Type u :=
 their pairing into the fibre square, followed by multiplication (Stacks, Tag 03YW). -/
 noncomputable def constantGroupSchemePointAdd {U : Scheme.{u}} (s : U ⟶ T)
     (f g : ConstantGroupSchemePoint T E s) : ConstantGroupSchemePoint T E s :=
-  ⟨pullback.lift f.1 g.1 (f.2.trans g.2.symm) ≫
+  ⟨pullback.lift f.val g.val (f.property.trans g.property.symm) ≫
       constantGroupSchemeMultiplication T E,
     by
       rw [Category.assoc, show constantGroupSchemeMultiplication T E ≫
           constantGroupSchemeProjection T E = constantGroupSchemeSquareProjection T E from
           (Classical.choose_spec (exists_constantGroupSchemeMultiplication T E)).2]
-      simp only [constantGroupSchemeSquareProjection, pullback.lift_fst_assoc, f.2]⟩
+      simp only [constantGroupSchemeSquareProjection, pullback.lift_fst_assoc, f.property]⟩
 
 /-- The constant `T`-point attached to `e`
 is the coprojection composed with the structure map of `U` (Stacks, Tag 03YW). -/

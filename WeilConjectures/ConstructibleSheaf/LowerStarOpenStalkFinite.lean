@@ -68,7 +68,7 @@ theorem finite_sheafFiber_lowerStar_of_isFinite_of_isAlgClosed
     obtain ⟨p, -, hp⟩ := Scheme.Pullback.exists_preimage_pullback z u hz
     obtain ⟨t, -⟩ := Hom.GeometricFiber.exists_apply_default_eq (f := q i)
       (y := U.algClosurePoint u) p (by simp [q, hp])
-    exact ⟨i, t.1, t.2⟩
+    exact ⟨i, t.val, t.property⟩
   have := mono_piLift_unit q hq F
   let G (i : ι) : Sheaf U.smallEtaleTopology A := (q i)_*[A].obj ((q i)^*[A].obj F)
   let S : Sheaf U.smallEtaleTopology A ⥤ A := (j)_*[A] ⋙ (pointSmallEtale y).sheafFiber
@@ -85,7 +85,7 @@ theorem finite_sheafFiber_lowerStar_of_isFinite_of_isAlgClosed
           (lowerStarComp A (o i) (ν i)).symm).app ((q i)^*[A].obj F)) ≪≫
         stalkIsoPi A (ν i) y _ ≪≫ ModuleCat.piIsoPi.{u + 1, u, u + 1} _
     have (t : Hom.GeometricFiber (ν i) y) := finite_sheafFiber_lowerStar (o i) (hY i)
-      ((q i)^*[A].obj F) B hB t.1
+      ((q i)^*[A].obj F) B hB t.val
     exact Finite.of_equiv _ e.toLinearEquiv.toEquiv.symm
   have : Finite (ToType (S.obj (∏ᶜ G))) :=
     Finite.of_equiv _ (PreservesProduct.iso S G ≪≫

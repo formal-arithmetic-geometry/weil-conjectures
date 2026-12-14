@@ -65,8 +65,8 @@ private theorem p1TriangleSpecialization
   unfold ordinaryFiniteP1TraceCounit ordinaryFiniteP1Right
   exact h
 
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 attribute [local instance 20000] SymmetricCategory.toBraidedCategory
 attribute [local implicit_reducible] projectiveLineDiagonalProjection
 attribute [local implicit_reducible] constantComplex

@@ -37,7 +37,7 @@ private theorem tupleGenerator_face (X : Scheme.{u}) (ι : Type u) (U₀ : X.Eta
     (PresheafOfModules.free O).obj
       (yoneda.obj ((∏ᶜ (fun a ↦ Over.mk (f (i a)))).left))
   let g : Over.mk φ ⟶ ∏ᶜ (fun a ↦ Over.mk (f (i a))) :=
-    Pi.lift (fun a ↦ Over.homMk (x a).2.1 (x a).2.2)
+    Pi.lift (fun a ↦ Over.homMk (x a).2.val (x a).2.property)
   let p (i : Fin (n + 2) → ι) :
       (∏ᶜ (fun a ↦ Over.mk (f (i a)))) ⟶
         ∏ᶜ (fun a ↦ Over.mk (f (i (j.succAbove a)))) :=
@@ -57,7 +57,7 @@ private theorem tupleGenerator_face (X : Scheme.{u}) (ι : Type u) (U₀ : X.Eta
   change ((Sigma.ι (F n) (i ∘ j.succAbove)).app (op W))
     (ModuleCat.freeMk (g.left ≫ (p i).left)) = _
   have hg : g ≫ p i = Pi.lift (fun a ↦
-      Over.homMk (x (j.succAbove a)).2.1 (x (j.succAbove a)).2.2) := by
+      Over.homMk (x (j.succAbove a)).2.val (x (j.succAbove a)).2.property) := by
     apply Pi.hom_ext
     intro a
     simp [g, p]

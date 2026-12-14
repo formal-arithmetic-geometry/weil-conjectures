@@ -42,15 +42,15 @@ theorem exists_mul_away_dimension_eq
   classical
   let N := {U : TopologicalSpace.Opens (PrimeSpectrum S) // q ∈ U}
   let : Nonempty N := ⟨⟨⊤, trivial⟩⟩
-  obtain ⟨U, hU⟩ := ciInf_mem (fun V : N ↦ topologicalKrullDim V.1)
-  have hmin : topologicalKrullDim U.1 = topologicalKrullDimAt q := by
+  obtain ⟨U, hU⟩ := ciInf_mem (fun V : N ↦ topologicalKrullDim V.val)
+  have hmin : topologicalKrullDim U.val = topologicalKrullDimAt q := by
     simpa [topologicalKrullDimAt, N, iInf_subtype] using hU
   obtain ⟨_, ⟨b, rfl⟩, hb, hbU⟩ :=
-    isTopologicalBasis_basic_opens.isOpen_iff.mp U.1.isOpen q U.2
+    isTopologicalBasis_basic_opens.isOpen_iff.mp U.val.isOpen q U.property
   have hab : q ∈ basicOpen (a * b) := by
     rw [basicOpen_mul]
     exact ⟨ha, hb⟩
-  have hsub : (basicOpen (a * b) : Set (PrimeSpectrum S)) ⊆ U.1 := by
+  have hsub : (basicOpen (a * b) : Set (PrimeSpectrum S)) ⊆ U.val := by
     intro x hx
     rw [basicOpen_mul] at hx
     exact hbU hx.2

@@ -29,12 +29,12 @@ namespace AlgebraicGeometry
 theorem coherentFormalModule_kernel_affine_bound {X : Scheme.{u}} [IsNoetherian X]
     (I : X.IdealSheafData) (F H : CoherentFormalModule X I) (α : F ⟶ H)
     (U : X.affineOpens) :
-    ∃ c : ℕ, ∀ (l m : ℕ) (h : m + c ≤ l) (W : X.Opens), W ≤ U.1 →
+    ∃ c : ℕ, ∀ (l m : ℕ) (h : m + c ≤ l) (W : X.Opens), W ≤ U.val →
       Set.range ((Abelian.image.ι (kernel.ι (α.hom.app (op l)) ≫
         F.obj.map (homOfLE (Nat.le_trans (Nat.le_add_right m c) h)).op)).app W) =
       Set.range ((Abelian.image.ι (kernel.ι (α.hom.app (op (m + c))) ≫
         F.obj.map (homOfLE (Nat.le_add_right m c)).op)).app W) := by
-  let A := Γ(X, U.1)
+  let A := Γ(X, U.val)
   let R := AdicCompletion (I.ideal U) A
   let J := (I.ideal U).map (algebraMap A R)
   have : IsNoetherianRing A := IsLocallyNoetherian.component_noetherian U

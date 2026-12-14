@@ -55,11 +55,11 @@ variable {Λ : Type (u + 1)} [CommRing Λ] {X : Scheme.{u}}
 /-- The generators `v_! Λ` of `F`, indexed by the sections of `F` over affine étale
 `X`-schemes. -/
 abbrev sectionGenerator (i : SectionIndex F) : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ) :=
-  lowerShriekUnit (Λ := Λ) i.1.1.hom i.1.1.prop
+  lowerShriekUnit (Λ := Λ) i.1.val.hom i.1.val.prop
 
 /-- The map `v_! Λ ⟶ F` given by a section of `F` over an affine étale `X`-scheme. -/
 abbrev sectionGeneratorHom (i : SectionIndex F) : sectionGenerator F i ⟶ F :=
-  sectionHom F i.1.1.hom i.1.1.prop i.2
+  sectionHom F i.1.val.hom i.1.val.prop i.2
 
 /-- The image of the finite subsum `∐_{i ∈ S} v_i! Λ ⟶ F`, as a subobject of `F`. -/
 abbrev finsetSectionImageSubobject (S : Finset (SectionIndex F)) : Subobject F :=
@@ -68,8 +68,8 @@ abbrev finsetSectionImageSubobject (S : Finset (SectionIndex F)) : Subobject F :
 lemma finsetSectionImageSubobject_mono :
     Monotone (finsetSectionImageSubobject F) := by
   intro S S' h
-  let incl : (∐ fun i : S ↦ sectionGenerator F i.1) ⟶ ∐ fun i : S' ↦ sectionGenerator F i.1 :=
-    Sigma.desc fun i : S ↦ Sigma.ι (fun i : S' ↦ sectionGenerator F i.1) ⟨i.1, h i.2⟩
+  let incl : (∐ fun i : S ↦ sectionGenerator F i.val) ⟶ ∐ fun i : S' ↦ sectionGenerator F i.val :=
+    Sigma.desc fun i : S ↦ Sigma.ι (fun i : S' ↦ sectionGenerator F i.val) ⟨i.val, h i.property⟩
   have hfac : incl ≫ finsetSigmaDesc (sectionGenerator F) (sectionGeneratorHom F) S' =
       finsetSigmaDesc (sectionGenerator F) (sectionGeneratorHom F) S := by
     ext i
@@ -124,8 +124,8 @@ def isColimitFinsetSectionImageCocone : IsColimit (finsetSectionImageCocone F) :
   have hgen (i : SectionIndex F) : ∃ l : sectionGenerator F i ⟶ c.pt,
       l ≫ d = sectionGeneratorHom F i := by
     let S : Finset (SectionIndex F) := {i}
-    let k : sectionGenerator F i ⟶ ∐ fun j : S ↦ sectionGenerator F j.1 :=
-      Sigma.ι (fun j : S ↦ sectionGenerator F j.1) ⟨i, Finset.mem_singleton_self i⟩
+    let k : sectionGenerator F i ⟶ ∐ fun j : S ↦ sectionGenerator F j.val :=
+      Sigma.ι (fun j : S ↦ sectionGenerator F j.val) ⟨i, Finset.mem_singleton_self i⟩
     refine ⟨k ≫ factorThruImageSubobject _ ≫ c.ι.app S, ?_⟩
     rw [Category.assoc, Category.assoc, hd, imageSubobject_arrow_comp]
     simp [k, finsetSigmaDesc]
@@ -147,9 +147,9 @@ constructible. -/
 instance isConstructibleSheaf_finsetSectionImage_obj [IsNoetherian X]
     (S : Finset (SectionIndex F)) : IsConstructibleSheaf ((finsetSectionImage F).obj S) := by
   have hH (i : SectionIndex F) : IsConstructibleSheaf (sectionGenerator F i) :=
-    have : IsAffine ((𝟭 Scheme).obj i.1.1.left) := i.1.2
-    have : Etale i.1.1.hom := i.1.1.prop
-    isConstructibleSheaf_lowerShriekUnit_of_isAffine_source (X := X) i.1.1.hom
+    have : IsAffine ((𝟭 Scheme).obj i.1.val.left) := i.1.property
+    have : Etale i.1.val.hom := i.1.val.prop
+    isConstructibleSheaf_lowerShriekUnit_of_isAffine_source (X := X) i.1.val.hom
   let f := finsetSigmaDesc (sectionGenerator F) (sectionGeneratorHom F) S
   have := isConstructibleSheaf_finsetSigma (sectionGenerator F) S
   have : IsConstructibleSheaf (kernel f) := IsConstructibleSheaf.of_mono (kernel.ι f)

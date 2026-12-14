@@ -609,7 +609,7 @@ private theorem generating_row_cokernel_iso
     change s.val X = R.obj.map X.unop.hom.op (f i)
     rw [← hn, ht]
   let a := I.inclusion.over U
-  exact ⟨cokernelIsoOfEq hrow.symm ≪≫ cokernelEpiComp p a ≪≫ (PreservesCokernel.iso
+  exact ⟨cokernelIsoOfEq hrow.symm ≪≫ cokernelEpiComp a p ≪≫ (PreservesCokernel.iso
     (SheafOfModules.overFunctor (siteModuleRings R) U) I.inclusion).symm⟩
 
 private theorem tensor_unit_cech_quasiIso

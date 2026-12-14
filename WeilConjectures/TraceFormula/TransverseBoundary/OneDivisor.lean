@@ -107,7 +107,7 @@ lemma range_puncturedY_subset_W :
   have hy : (C.puncturedY.ι ≫ C.iY) y ∈ Set.range C.iX ∩ Set.range C.iY :=
     ⟨⟨x, hx⟩, ⟨_, rfl⟩⟩
   rw [C.range_inter] at hy
-  exact y.2 (by simpa using hy)
+  exact y.property (by simpa using hy)
 
 /-- The closed immersion `Y - z ⟶ Z - X`. -/
 noncomputable def puncturedYι : C.puncturedY.toScheme ⟶ C.W :=

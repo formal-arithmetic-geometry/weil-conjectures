@@ -267,14 +267,14 @@ theorem exists_picTorsionPairing {C : Scheme.{u}}
       (∀ n t₁ t₂, t₁.IsIsomorphic t₂ → Ψ n t₁ = Ψ n t₂) ∧
       (∀ n t y, Ψ n (t.mapIso p.geometricGaloisFrobenius.asIso) y =
         Ψ n t ⟨(Scheme.Pic.mapHom p.geometricGaloisFrobenius.asIso.hom).toAdditive y,
-          AddSubgroup.apply_mem_torsionBy _ y.2⟩) ∧
+          AddSubgroup.apply_mem_torsionBy _ y.property⟩) ∧
       ∀ n (t : EtaleTorsor (ULift.{u + 1} (ZMod (l ^ n))) p.geometricFiber)
         (t' : EtaleTorsor (ULift.{u + 1} (ZMod (l ^ (n + 1)))) p.geometricFiber),
         (∀ g, ZMod.castHom (pow_dvd_pow l (Nat.le_add_right n 1)) (ZMod (l ^ n))
           (t'.monodromy s G g).toAdd.down = (t.monodromy s G g).toAdd.down) →
         ∀ y : AddSubgroup.torsionBy (Additive p.geometricFiber.Pic) ((l : ℤ) ^ (n + 1)),
           Ψ n t ⟨(l : ℤ) • (y : Additive p.geometricFiber.Pic),
-            AddSubgroup.zsmul_mem_torsionBy_pow y.2⟩ =
+            AddSubgroup.zsmul_mem_torsionBy_pow y.property⟩ =
           ZMod.castHom (pow_dvd_pow l (Nat.le_add_right n 1)) (ZMod (l ^ n)) (Ψ (n + 1) t' y) := by
   have hl : l.Prime := Fact.out
   let _ : Fintype K := Fintype.ofFinite K
@@ -307,7 +307,7 @@ theorem exists_picTorsionPairing {C : Scheme.{u}}
       (p.geometricFiber ↘ Spec (.of (AlgebraicClosure K))) ≫ (specGeometricFrobenius K).asIso.hom :=
     p.geometricGaloisFrobenius_hom_comp_geometricFiberToAlgebraicClosure
   have hincl (n : ℕ) (z : AddSubgroup.torsionBy (Additive p.geometricFiber.Pic) ((l ^ n : ℕ) : ℤ)) :
-      AddSubgroup.inclusion (heq n).le ⟨z.1, (heq n).ge z.2⟩ = z :=
+      AddSubgroup.inclusion (heq n).le ⟨z.val, (heq n).ge z.property⟩ = z :=
     Subtype.ext rfl
   refine ⟨fun n t ↦ haveI := hne n
     (t.picPairing (hm n)).comp (AddSubgroup.inclusion (heq n).le), fun n t h0 ↦ ?_,
@@ -315,7 +315,7 @@ theorem exists_picTorsionPairing {C : Scheme.{u}}
   · have := hne n
     refine exists_section_of_picPairing_eq_zero s G (fun k _ ↦ hr k) (hm n) t ?_
     ext z
-    have h1 := DFunLike.congr_fun h0 ⟨z.1, (heq n).ge z.2⟩
+    have h1 := DFunLike.congr_fun h0 ⟨z.val, (heq n).ge z.property⟩
     rw [AddMonoidHom.comp_apply, hincl] at h1
     exact h1
   · have := hne n
@@ -333,7 +333,7 @@ theorem exists_picTorsionPairing {C : Scheme.{u}}
     rw [AddMonoidHom.comp_apply, AddMonoidHom.comp_apply]
     refine Eq.trans ?_ (picPairing_zsmul_of_monodromy s G (hm n) (hm (n + 1)) t t' hmon
       (AddSubgroup.inclusion (heq (n + 1)).le y)
-      ((heq n).le (AddSubgroup.zsmul_mem_torsionBy_pow y.2)))
+      ((heq n).le (AddSubgroup.zsmul_mem_torsionBy_pow y.property)))
     exact congrArg _ (Subtype.ext rfl)
 
 /-- On the geometric fibre `C` of a proper smooth geometrically connected curve over `𝔽_q`, a
@@ -370,22 +370,22 @@ theorem exists_section_of_isIsomorphic_mapIso_of_isProper
       ← FiniteField.geometricFrobeniusAlgEquivOfAlgebraic_eq_inv]
     exact (AddEquiv.symm_apply_eq _).2 ha.symm
   have hσ (m : ℕ) (y : AddSubgroup.torsionBy A ((l : ℤ) ^ m)) :
-      ψ m ⟨e.toAddMonoidHom y, AddSubgroup.apply_mem_torsionBy _ y.2⟩ = ψ m y := by
+      ψ m ⟨e.toAddMonoidHom y, AddSubgroup.apply_mem_torsionBy _ y.property⟩ = ψ m y := by
     have hg := d.equivTorsion_galois m σ₀ y
     rw [← Scheme.Hom.geometricGaloisFrobenius_hom_eq_geometricFiberGaloisMap] at hg
     change Ψ m (t m) (d.equivTorsion m ⟨e y, _⟩) = Ψ m (t m) (d.equivTorsion m y)
     rw [show d.equivTorsion m ⟨e y, _⟩ =
         ⟨(Scheme.Pic.mapHom p.geometricGaloisFrobenius.asIso.hom).toAdditive (d.equivTorsion m y),
-          AddSubgroup.apply_mem_torsionBy _ (d.equivTorsion m y).2⟩ from
+          AddSubgroup.apply_mem_torsionBy _ (d.equivTorsion m y).property⟩ from
       Subtype.ext hg, ← hfrob, hiso m _ _ (hfix m)]
   have hψ (m : ℕ) (y : AddSubgroup.torsionBy A ((l : ℤ) ^ (m + 1))) :
-      ψ m ⟨(l : ℤ) • (y : A), AddSubgroup.zsmul_mem_torsionBy_pow y.2⟩ =
+      ψ m ⟨(l : ℤ) • (y : A), AddSubgroup.zsmul_mem_torsionBy_pow y.property⟩ =
         ZMod.castHom (pow_dvd_pow l (Nat.le_succ m)) _ (ψ (m + 1) y) := by
     change Ψ m (t m) (d.equivTorsion m ⟨_, _⟩) = ZMod.castHom (pow_dvd_pow l (Nat.le_succ m)) _
       (Ψ (m + 1) (t (m + 1)) (d.equivTorsion (m + 1) y))
-    rw [show d.equivTorsion m ⟨(l : ℤ) • (y : A), AddSubgroup.zsmul_mem_torsionBy_pow y.2⟩ =
+    rw [show d.equivTorsion m ⟨(l : ℤ) • (y : A), AddSubgroup.zsmul_mem_torsionBy_pow y.property⟩ =
         ⟨(l : ℤ) • (d.equivTorsion (m + 1) y : Additive p.geometricFiber.Pic),
-          AddSubgroup.zsmul_mem_torsionBy_pow (d.equivTorsion (m + 1) y).2⟩ from
+          AddSubgroup.zsmul_mem_torsionBy_pow (d.equivTorsion (m + 1) y).property⟩ from
       Subtype.ext (d.equivTorsion_zsmul m y)]
     exact hcompat m (t m) (t (m + 1)) (ht m) _
   have hψ0 := AddSubgroup.eq_zero_of_forall_map_eq_of_finite_fixedPoints hl e.toAddMonoidHom
@@ -578,11 +578,11 @@ theorem exists_extension_of_isIsomorphic_mapIso
     have hN : IsClosed (N : Set G) :=
       (isClosed_discrete {(1 : Multiplicative (ULift.{u + 1} (ZMod (l ^ n))))}).preimage
         ((t n).monodromy s G).continuous
-    have hle : (⨆ z : S, fixingSubgroup s (toComplOpens j S hS hSU {z.1}) G) ≤ N :=
+    have hle : (⨆ z : S, fixingSubgroup s (toComplOpens j S hS hSU {z.val}) G) ≤ N :=
         iSup_le fun z g hg ↦ by
-      have hzS : z.1 ∈ (Set.range j.base)ᶜ := by rw [hSU]; exact z.2
-      have hVz : ((complOpens S hS {z.1} : c.g.geometricFiber.Opens) : Set _) \
-          Set.range j.base = {z.1} := by
+      have hzS : z.val ∈ (Set.range j.base)ᶜ := by rw [hSU]; exact z.property
+      have hVz : ((complOpens S hS {z.val} : c.g.geometricFiber.Opens) : Set _) \
+          Set.range j.base = {z.val} := by
         ext x
         simp only [Set.mem_sdiff, SetLike.mem_coe, mem_complOpens, Finset.mem_singleton,
           Set.mem_singleton_iff]
@@ -593,7 +593,7 @@ theorem exists_extension_of_isIsomorphic_mapIso
         · rintro rfl
           exact ⟨Or.inr rfl, hzS⟩
       obtain ⟨Z, ⟨e⟩⟩ := exists_pullback_iso_of_isIsomorphic_mapIso p c l s G t ht hfix n
-        (complOpens S hS {z.1}) (range_le_complOpens j S hS hSU {z.1}) z.1 hVz
+        (complOpens S hS {z.val}) (range_le_complOpens j S hS hSU {z.val}) z.val hVz
       have htriv (y : (fiber s).obj (t n).toFiniteEtale) : g • y = y :=
         smul_eq_self_of_iso s G e (hg Z) y
       obtain ⟨y⟩ := (t n).nonempty_fiber s

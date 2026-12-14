@@ -89,7 +89,7 @@ lemma mem_reesGrading_iff_exists {n : ℕ} {F : reesAlgebra I} :
     F ∈ reesGrading I n ↔ ∃ (a : A) (ha : a ∈ I ^ n), F = reesMonomial I a ha := by
   constructor
   · intro hF
-    refine ⟨(F : A[X]).coeff n, (mem_reesAlgebra_iff I (F : A[X])).mp F.2 n, ?_⟩
+    refine ⟨(F : A[X]).coeff n, (mem_reesAlgebra_iff I (F : A[X])).mp F.property n, ?_⟩
     refine Subtype.ext (AddMonoidAlgebra.ext <| Finsupp.ext fun k => ?_)
     rw [coe_reesMonomial, Polynomial.coeff_monomial_apply]
     by_cases h : n = k
@@ -114,7 +114,7 @@ lemma reesGrading_isInternal : DirectSum.IsInternal (reesGrading I) := by
   · rw [injective_iff_map_eq_zero]
     intro v hv
     have hne : ∀ j k : ℕ, j ≠ k → ((v j : reesAlgebra I) : A[X]).coeff k = 0 :=
-      fun j k hjk => (v j).2 k hjk.symm
+      fun j k hjk => (v j).property k hjk.symm
     have hsum : (∑ i ∈ DFinsupp.support v, ((v i : reesAlgebra I) : A[X])) = 0 := by
       rw [← AddSubmonoidClass.coe_finsetSum]
       norm_cast
@@ -135,7 +135,7 @@ lemma reesGrading_isInternal : DirectSum.IsInternal (reesGrading I) := by
       simpa using h1
   · intro F
     refine ⟨∑ n ∈ (F : A[X]).support, DirectSum.of (fun n => (reesGrading I n : Type u)) n
-      ⟨reesMonomial I ((F : A[X]).coeff n) ((mem_reesAlgebra_iff I (F : A[X])).mp F.2 n),
+      ⟨reesMonomial I ((F : A[X]).coeff n) ((mem_reesAlgebra_iff I (F : A[X])).mp F.property n),
         reesMonomial_mem I _ _⟩, ?_⟩
     rw [map_sum]
     refine Subtype.ext ?_
@@ -155,7 +155,7 @@ noncomputable def reesGradingZero : A ≃+* reesGrading I 0 where
   invFun F := ((F : reesAlgebra I) : A[X]).coeff 0
   left_inv a := by simp
   right_inv F := by
-    obtain ⟨a, ha, hF⟩ := (mem_reesGrading_iff_exists I).mp F.2
+    obtain ⟨a, ha, hF⟩ := (mem_reesGrading_iff_exists I).mp F.property
     have hc : ((F : reesAlgebra I) : A[X]).coeff 0 = a := by
       rw [hF]
       simp
@@ -180,7 +180,7 @@ lemma algebraMap_mem_reesGrading_zero (a : A) :
   have h : algebraMap A (reesAlgebra I) a = (reesGradingZero I a : reesAlgebra I) :=
     Subtype.ext <| by simp [Polynomial.C_eq_algebraMap]
   rw [h]
-  exact (reesGradingZero I a).2
+  exact (reesGradingZero I a).property
 
 @[simp]
 lemma coeff_zero_coe_reesGradingZero_symm (F : reesGrading I 0) :
@@ -204,7 +204,7 @@ degree-one elements `a·X`, `a ∈ I`. Together with `Proj.iSup_basicOpen_eq_top
 that the charts at the elements `a·X` cover the blow-up. -/
 private lemma reesMonomial_mem_span_of_mem_mul {m : ℕ} {a : A} (ha : a ∈ I ^ m * I) :
     ∀ h : a ∈ I ^ (m + 1), reesMonomial I a h ∈
-      Ideal.span (Set.range fun a : I ↦ reesX I a a.2) := by
+      Ideal.span (Set.range fun a : I ↦ reesX I a a.property) := by
   induction ha using Submodule.mul_induction_on' with
   | mem_mul_mem c hc x hx =>
     intro h
@@ -223,7 +223,7 @@ private lemma reesMonomial_mem_span_of_mem_mul {m : ℕ} {a : A} (ha : a ∈ I ^
 
 lemma irrelevant_le_span_range_reesX :
     (HomogeneousIdeal.irrelevant (reesGrading I)).toIdeal ≤
-      Ideal.span (Set.range fun a : I ↦ reesX I a a.2) := by
+      Ideal.span (Set.range fun a : I ↦ reesX I a a.property) := by
   rw [HomogeneousIdeal.toIdeal_irrelevant_le]
   intro i hi F hF
   obtain ⟨m, rfl⟩ : ∃ m, i = m + 1 := ⟨i - 1, by omega⟩

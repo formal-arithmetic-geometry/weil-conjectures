@@ -84,7 +84,7 @@ theorem exists_fractionField_completeIntersection_cotangent_model
     rw [← IsScalarTower.algebraMap_apply k A (FractionRing A)]
     exact (e.commutes x).symm)
   have : IsFractionRing A K := IsFractionRing.of_algEquiv
-    (show FractionRing A ≃ₐ[A] K from { e.toRingEquiv with commutes' := fun _ ↦ rfl })
+    (show FractionRing A ≃ₐ[A] K from .ofCommutes e.toRingEquiv fun _ ↦ rfl)
   have : Module.Flat A K := IsLocalization.flat K (nonZeroDivisors A)
   have : FormallyEtale A K := FormallyEtale.of_isLocalization (nonZeroDivisors A)
   let d := G.toExtension.cotangentComplex.baseChange K
@@ -102,14 +102,14 @@ theorem exists_fractionField_completeIntersection_cotangent_model
       ext x
       constructor
       · rintro ⟨y, hy, rfl⟩
-        simp only [LinearMap.mem_ker, δ, LinearMap.comp_apply, LinearEquiv.coe_coe,
+        simp only [LinearMap.mem_ker, δ, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
           LinearEquiv.symm_apply_apply]
         rw [LinearMap.mem_ker.mp hy, map_zero]
       · intro hx
         refine ⟨ecK.symm x, ?_, ecK.apply_symm_apply x⟩
         apply LinearMap.mem_ker.mpr
         apply evK.injective
-        simpa only [δ, LinearMap.mem_ker, LinearMap.comp_apply, LinearEquiv.coe_coe,
+        simpa only [δ, LinearMap.mem_ker, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
           map_zero] using hx
     exact ⟨eh.trans (et.trans (ecK.ofSubmodules _ _ hk))⟩
   · let q := G.toExtension.toKaehler.baseChange K

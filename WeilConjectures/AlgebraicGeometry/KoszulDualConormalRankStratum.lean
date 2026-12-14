@@ -40,8 +40,8 @@ namespace AlgebraicGeometry
 stratum. -/
 theorem koszulRegularImmersion_dual_conormal_rank_stratum {Z Y : Scheme.{u}} (i : Z ⟶ Y)
     [IsNoetherian Y] [IsClosedImmersion i]
-    (hregular : ∀ z : Z, ∃ U : Y.affineOpens, i z ∈ U.1 ∧
-      ∃ (n : ℕ) (f : Fin n → Γ(Y, U.1)),
+    (hregular : ∀ z : Z, ∃ U : Y.affineOpens, i z ∈ U.val ∧
+      ∃ (n : ℕ) (f : Fin n → Γ(Y, U.val)),
         Ideal.span (Set.range f) = i.ker.ideal U ∧
           RingTheory.Sequence.IsKoszulRegular f)
     (r : LocallyConstant Z ℕ)
@@ -58,18 +58,18 @@ theorem koszulRegularImmersion_dual_conormal_rank_stratum {Z Y : Scheme.{u}} (i 
   let D := SheafOfModules.homObj (R := Z.sheaf) C
     (SheafOfModules.unit Z.ringCatSheaf)
   let S := Scheme.Modules.exteriorRankOpen r n
-  have frames (x : S.toScheme) : ∃ W : Z.Opens, x.1 ∈ W ∧
+  have frames (x : S.toScheme) : ∃ W : Z.Opens, x.val ∈ W ∧
       Nonempty (D.over W ≅ SheafOfModules.free (ULift.{u} (Fin n))) := by
-    obtain ⟨U, hxU, m, f, hf, hreg⟩ := hregular x.1
+    obtain ⟨U, hxU, m, f, hf, hreg⟩ := hregular x.val
     obtain ⟨b, _⟩ := ExteriorAlgebra.exists_koszul_conormal_basis
-      Γ(Y, U.1) (i.ker.ideal U) m f hreg hf
+      Γ(Y, U.val) (i.ker.ideal U) m f hreg hf
     obtain ⟨⟨e⟩, hdim⟩ := affine_conormal_frame i U m b
-    have hm := hdim x.1 hxU
-    let W := i ⁻¹ᵁ U.1
+    have hm := hdim x.val hxU
+    let W := i ⁻¹ᵁ U.val
     have hmn : m = n := by
       calc
-        m = r x.1 := (hr x.1 |>.trans hm).symm
-        _ = n := x.2
+        m = r x.val := (hr x.val |>.trans hm).symm
+        _ = n := x.property
     rw [hmn] at e
     refine ⟨W, hxU, ⟨?_⟩⟩
     exact SheafOfModules.overHomObjIso C (SheafOfModules.unit Z.ringCatSheaf) W ≪≫

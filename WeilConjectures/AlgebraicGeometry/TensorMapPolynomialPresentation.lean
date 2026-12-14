@@ -51,14 +51,12 @@ theorem tensorMap_polynomialPresentation
   let e := e₁.toRingEquiv.trans (e₂.toRingEquiv.trans
     (e₃.toRingEquiv.trans e₄.toRingEquiv))
   let E : (T ⊗[A] B) ⊗[B] C ≃ₐ[T ⊗[A] B] T ⊗[A] C :=
-    { e with
-      commutes' := by
-        intro x
-        change e (x ⊗ₜ[B] 1) = ψ x
-        induction x using TensorProduct.inductionOn with
-        | tmul t b => simp [e, e₁, e₂, e₃, e₄, ψ, Algebra.smul_def, RingHom.algebraMap_toAlgebra]
-        | add x y hx hy =>
-          simpa only [TensorProduct.add_tmul, map_add] using congrArg₂ (· + ·) hx hy }
+    .ofCommutes e fun x ↦ by
+      change e (x ⊗ₜ[B] 1) = ψ x
+      induction x using TensorProduct.inductionOn with
+      | tmul t b => simp [e, e₁, e₂, e₃, e₄, ψ, Algebra.smul_def, RingHom.algebraMap_toAlgebra]
+      | add x y hx hy =>
+        simpa only [TensorProduct.add_tmul, map_add] using congrArg₂ (· + ·) hx hy
   exact ⟨(P.baseChange (T ⊗[A] B)).ofAlgEquiv E, rfl⟩
 
 end Algebra

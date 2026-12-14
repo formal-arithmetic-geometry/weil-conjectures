@@ -55,15 +55,15 @@ generated submodules of `V` and preserves the colimit of the system they form. -
 theorem CategoryTheory.Functor.isZero_obj_of_forall_fg {R : Type*} [Ring R] {D : Type*}
     [Category* D] [Preadditive D] (Φ : ModuleCat.{u} R ⥤ D) (V : ModuleCat.{u} R)
     [PreservesColimitsOfShape {N : Submodule R V // N.FG} Φ]
-    (h : ∀ N : {N : Submodule R V // N.FG}, IsZero (Φ.obj (ModuleCat.of R N.1))) :
+    (h : ∀ N : {N : Submodule R V // N.FG}, IsZero (Φ.obj (ModuleCat.of R N.val))) :
     IsZero (Φ.obj V) := by
   classical
   have : Nonempty {N : Submodule R V // N.FG} := ⟨⟨⊥, Submodule.fg_bot⟩⟩
   have hc := isColimitOfPreserves Φ
-    (ModuleCat.directLimitIsColimit (fun N : {N : Submodule R V // N.FG} ↦ N.1)
+    (ModuleCat.directLimitIsColimit (fun N : {N : Submodule R V // N.FG} ↦ N.val)
       (Module.fgSystem R V))
   have hz : IsZero (Φ.obj (ModuleCat.directLimitCocone
-      (fun N : {N : Submodule R V // N.FG} ↦ N.1) (Module.fgSystem R V)).pt) := by
+      (fun N : {N : Submodule R V // N.FG} ↦ N.val) (Module.fgSystem R V)).pt) := by
     rw [IsZero.iff_id_eq_zero]
     exact hc.hom_ext fun N ↦ (h N).eq_of_src _ _
   exact hz.of_iso (Φ.mapIso (Module.fgSystem.equiv R V).toModuleIso.symm)
@@ -283,8 +283,8 @@ theorem isZero_higherDirectImage_constantSheaf_affineLine (M : ModuleCat.{u + 1}
     (constantSheafAdj _ (ModuleCat.{u + 1} Λ) terminalIsTerminal).leftAdjoint_preservesColimits
   refine Functor.isZero_obj_of_forall_fg (higherDirectImageConstantFunctor Λ
     (𝔸(ULift.{u} (Fin 1); Spec (.of Ω)) ↘ Spec (.of Ω)) q) M fun N ↦ ?_
-  have : Module.Finite Λ N.1 := Module.Finite.iff_fg.2 N.2
-  have : Finite (ModuleCat.of Λ N.1) := Module.finite_of_finite Λ
+  have : Module.Finite Λ N.val := Module.Finite.iff_fg.2 N.property
+  have : Finite (ModuleCat.of Λ N.val) := Module.finite_of_finite Λ
   exact isZero_higherDirectImage_constantSheaf_affineLine_of_finite Λ _ q hq
 
 /-- **Acyclicity of the affine line over an algebraically closed field.** -/

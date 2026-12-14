@@ -62,7 +62,8 @@ private theorem evaluation_iso_naturality {P Q L M : D} (e : P ≅ L) (g : Q ⟶
           S.evaluation P Q ≫ g := by rw [h]
     _ = _ := by
       rw [← S.tensor.map_comp_assoc]
-      simp
+      simp only [prod_comp, Category.comp_id, Iso.hom_inv_id]
+      rw [hid, Category.id_comp]
 
 private theorem evaluation_of_uncurry
     {E : Type a} [Category.{b} E] {H' : Eᵒᵖ × E ⥤ E}

@@ -414,7 +414,7 @@ lemma lisseScalar_square (ℓ : ℕ) [Fact ℓ.Prime]
           latticeCoefficientSheaf X E from
           ⟨{ app := fun U ↦ CommRingCat.ofHom
                 ((continuousMapRingPresheafMap X (continuousIntegers ℓ E).subtype
-                  continuous_subtype_val).app U).hom
+                  continuous_subtypeVal).app U).hom
              naturality := fun _ _ _ ↦ rfl }⟩) := by
   have ht := congrArg
     (fun m : MetricSpace E ↦ m.toPseudoMetricSpace.toUniformSpace.toTopologicalSpace)

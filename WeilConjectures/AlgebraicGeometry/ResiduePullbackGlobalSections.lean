@@ -132,7 +132,7 @@ theorem nonempty_residuePullback_globalSections_iso (X : Scheme.{u}) (x : X) :
   have hF := congrArg
     (fun p : Σ z, {a : X.presheaf.stalk z ⟶ R // IsLocalHom a.hom} ↦
       RingedSpace.moduleStalkFunctor X.toRingedSpace p.1 ⋙
-        ModuleCat.extendScalars p.2.1.hom) h
+        ModuleCat.extendScalars p.2.val.hom) h
   exact ⟨d ≪≫ eqToIso hF⟩
 
 end AlgebraicGeometry.Scheme

@@ -104,28 +104,28 @@ theorem finiteRetract_tensorComplex_coherent_terms
   intro i
   let J := {pq : ℤ × ℤ // pq.1 + pq.2 = i ∧ pq.1 ∈ Finset.Icc a b}
   have : Finite J := Finite.of_injective
-    (fun j : J ↦ (⟨j.1.1, j.2.2⟩ : ↥(Finset.Icc a b))) (by
+    (fun j : J ↦ (⟨j.val.1, j.property.2⟩ : ↥(Finset.Icc a b))) (by
       intro j k h
       apply Subtype.ext
-      have hp : j.1.1 = k.1.1 := congrArg Subtype.val h
+      have hp : j.val.1 = k.val.1 := congrArg Subtype.val h
       apply Prod.ext hp
-      have hj := j.2.1
-      have hk := k.2.1
+      have hj := j.property.1
+      have hk := k.property.1
       omega)
   let F : J → SheafOfModules.{u} (moduleRings X.toRingedSpace) :=
-    fun j ↦ P.X j.1.1 ⊗ N.X j.1.2
+    fun j ↦ P.X j.val.1 ⊗ N.X j.val.2
   have hF : ∀ j, RingedSpace.IsCoherent X.toRingedSpace (F j) := by
     intro j
-    obtain ⟨m, ι, π, h⟩ := hPfree j.1.1
-    exact coherent_retract ((tensorRight (N.X j.1.2)).map ι)
-      ((tensorRight (N.X j.1.2)).map π)
+    obtain ⟨m, ι, π, h⟩ := hPfree j.val.1
+    exact coherent_retract ((tensorRight (N.X j.val.2)).map ι)
+      ((tensorRight (N.X j.val.2)).map π)
       (by
         rw [← CategoryTheory.Functor.map_comp, h, CategoryTheory.Functor.map_id]
         rfl)
-      (coherent_free_tensor _ (hNcoherent j.1.2) m)
+      (coherent_free_tensor _ (hNcoherent j.val.2) m)
   let backMap : (⨁ F) ⟶ (CochainComplex.mapBifunctor P N (curriedTensor _)).X i :=
     biproduct.desc (fun j ↦ HomologicalComplex.ιMapBifunctor P N (curriedTensor _)
-      (ComplexShape.up ℤ) j.1.1 j.1.2 i (by exact j.2.1))
+      (ComplexShape.up ℤ) j.val.1 j.val.2 i (by exact j.property.1))
   let forwardMap : (CochainComplex.mapBifunctor P N (curriedTensor _)).X i ⟶ (⨁ F) :=
     HomologicalComplex.mapBifunctorDesc
       (K₁ := P) (K₂ := N) (F := curriedTensor _) (c := ComplexShape.up ℤ)

@@ -118,7 +118,7 @@ of its coefficient of `t⁰`. -/
 lemma normalConeToQuotient_app_mk (U : X.AffineZariskiSiteᵒᵖ)
     (x : (I.siteIdeal U.unop).extendedReesAlgebra) :
     I.normalConeToQuotient.app U (Ideal.Quotient.mk (I.tIdeal U) x) =
-      Ideal.Quotient.mk (I.siteIdeal U.unop) ((x : LaurentPolynomial Γ(X, U.unop.1)).coeff 0) :=
+      Ideal.Quotient.mk (I.siteIdeal U.unop) ((x : LaurentPolynomial Γ(X, U.unop.val)).coeff 0) :=
   Ideal.eval_zero_extendedReesAlgebraToPolynomial _ Ideal.mk_ker.ge x
 
 end ZeroSection
@@ -145,7 +145,8 @@ instance : IsClosedImmersion I.normalConeToDeformationSpace :=
 extended Rees algebra of a finitely generated ideal is a finitely generated algebra. -/
 instance [IsLocallyNoetherian X] : LocallyOfFiniteType I.deformationSpaceProj :=
   toBase_of_forall _ @LocallyOfFiniteType fun U ↦ by
-    have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian ⟨U.1, U.2⟩
+    have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian ⟨U.val,
+        U.property⟩
     have := Ideal.finiteType_extendedReesAlgebra (IsNoetherian.noetherian (I.siteIdeal U))
     rw [HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)]
     exact RingHom.finiteType_algebraMap.mpr this
@@ -161,11 +162,11 @@ end FiniteType
 /-! ### Functoriality -/
 
 variable {X X' : Scheme.{u}} (h : X' ⟶ X) (I : X.IdealSheafData) (J : X'.IdealSheafData)
-  (hJ : ∀ ⦃U' : X'.AffineZariskiSite⦄ ⦃U : X.AffineZariskiSite⦄ (hU : U'.1 ≤ h ⁻¹ᵁ U.1),
-    (I.siteIdeal U).map (h.appLE U.1 U'.1 hU).hom ≤ J.siteIdeal U')
+  (hJ : ∀ ⦃U' : X'.AffineZariskiSite⦄ ⦃U : X.AffineZariskiSite⦄ (hU : U'.val ≤ h ⁻¹ᵁ U.val),
+    (I.siteIdeal U).map (h.appLE U.val U'.val hU).hom ≤ J.siteIdeal U')
 
 lemma map_tIdeal_extendedReesPullbackData_map {U' : X'.AffineZariskiSite}
-    {U : X.AffineZariskiSite} (hU : U'.1 ≤ h ⁻¹ᵁ U.1) :
+    {U : X.AffineZariskiSite} (hU : U'.val ≤ h ⁻¹ᵁ U.val) :
     (I.tIdeal (op U)).map ((extendedReesPullbackData h I J hJ).map hU).hom = J.tIdeal (op U') := by
   rw [Ideal.map_span, Set.image_singleton]
   exact congrArg (fun t ↦ Ideal.span {t}) (Ideal.extendedReesAlgebraMap_T _ _ (hJ hU))
@@ -194,7 +195,7 @@ noncomputable def normalConePullbackData :
 noncomputable def quotientPullbackData :
     PullbackData h I.toQuotientAlgebra J.toQuotientAlgebra where
   map {U' U} hU := CommRingCat.ofHom
-    (Ideal.quotientMap (J.siteIdeal U') (h.appLE U.1 U'.1 hU).hom
+    (Ideal.quotientMap (J.siteIdeal U') (h.appLE U.val U'.val hU).hom
       (Ideal.map_le_iff_le_comap.mp (hJ hU)))
   map_naturality i' i h₁ h₂ := by
     refine CommRingCat.hom_ext (Ideal.Quotient.ringHom_ext (RingHom.ext fun x ↦ ?_))
@@ -267,8 +268,8 @@ lemma normalConeZeroSection_normalConeMap :
 `U' ⊆ h⁻¹ U`). Then the morphism of normal cones `N_J X' ⟶ N_I X` lands set-theoretically in the
 zero section `V(I) ⟶ N_I X`. -/
 theorem range_normalConeMap_subset_range_normalConeZeroSection {n : ℕ} (hn : 0 < n)
-    (hJn : ∀ ⦃U' : X'.AffineZariskiSite⦄ ⦃U : X.AffineZariskiSite⦄ (hU : U'.1 ≤ h ⁻¹ᵁ U.1),
-      (I.siteIdeal U).map (h.appLE U.1 U'.1 hU).hom ^ n ≤ J.siteIdeal U' ^ (n + 1)) :
+    (hJn : ∀ ⦃U' : X'.AffineZariskiSite⦄ ⦃U : X.AffineZariskiSite⦄ (hU : U'.val ≤ h ⁻¹ᵁ U.val),
+      (I.siteIdeal U).map (h.appLE U.val U'.val hU).hom ^ n ≤ J.siteIdeal U' ^ (n + 1)) :
     Set.range (normalConeMap h I J hJ) ⊆ Set.range I.normalConeZeroSection := by
   rintro _ ⟨x, rfl⟩
   obtain ⟨q, y, rfl⟩ := (pairsCover h J.coequifibered_toNormalConePresheaf).exists_eq x
@@ -278,13 +279,13 @@ theorem range_normalConeMap_subset_range_normalConeZeroSection {n : ℕ} (hn : 0
   rw [normalConeMap, PullbackData.ι_comparison _ _ _ hU, Scheme.Hom.comp_apply]
   refine I.ι_mem_range_normalConeZeroSection U _ fun a ha ↦ ?_
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective a
-  have ha0 : (a.1 : LaurentPolynomial Γ(X, U.1)).coeff 0 ∈
+  have ha0 : (a.val : LaurentPolynomial Γ(X, U.val)).coeff 0 ∈
       I.siteIdeal U := by
     rw [RingHom.mem_ker] at ha
     exact Ideal.Quotient.eq_zero_iff_mem.mp ((I.normalConeToQuotient_app_mk (op U) a).symm.trans ha)
   have hpow : ((normalConePullbackData h I J hJ).map hU (Ideal.Quotient.mk _ a)) ^ n = 0 := by
     change (Ideal.Quotient.mk (J.tIdeal (op U')) ((I.siteIdeal U).extendedReesAlgebraMap
-      (h.appLE U.1 U'.1 hU).hom (J.siteIdeal U') (hJ hU) a)) ^ n = 0
+      (h.appLE U.val U'.val hU).hom (J.siteIdeal U') (hJ hU) a)) ^ n = 0
     rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem]
     exact Ideal.pow_extendedReesAlgebraMap_mem_span_extendedReesAlgebraT _ _ _ hn (hJn hU) ha0
   change (normalConePullbackData h I J hJ).map hU (Ideal.Quotient.mk _ a) ∈ y.asIdeal
@@ -314,8 +315,8 @@ lemma ker_le_of_ι_mem_range_normalConeZeroSection {X : Scheme.{u}} (I : X.Ideal
 of affine opens `U' ⊆ h⁻¹ U`), then the preimage of the zero section of `N_I X` under the morphism
 of normal cones `N_J X' ⟶ N_I X` is, set-theoretically, the zero section of `N_J X'`. -/
 theorem preimage_range_normalConeZeroSection
-    (hJeq : ∀ ⦃U' : X'.AffineZariskiSite⦄ ⦃U : X.AffineZariskiSite⦄ (hU : U'.1 ≤ h ⁻¹ᵁ U.1),
-      (I.siteIdeal U).map (h.appLE U.1 U'.1 hU).hom = J.siteIdeal U') :
+    (hJeq : ∀ ⦃U' : X'.AffineZariskiSite⦄ ⦃U : X.AffineZariskiSite⦄ (hU : U'.val ≤ h ⁻¹ᵁ U.val),
+      (I.siteIdeal U).map (h.appLE U.val U'.val hU).hom = J.siteIdeal U') :
     normalConeMap h I J (fun _ _ hU ↦ (hJeq hU).le) ⁻¹' Set.range I.normalConeZeroSection =
       Set.range J.normalConeZeroSection := by
   refine subset_antisymm ?_ ?_
@@ -329,7 +330,7 @@ theorem preimage_range_normalConeZeroSection
     refine J.ι_mem_range_normalConeZeroSection U' y fun b hb ↦ ?_
     obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective b
     rw [RingHom.mem_ker, normalConeToQuotient_app_mk, Ideal.Quotient.eq_zero_iff_mem] at hb
-    refine Ideal.mem_of_coeff_zero_mem_of_map_eq (h.appLE U.1 U'.1 hU).hom (J.siteIdeal U')
+    refine Ideal.mem_of_coeff_zero_mem_of_map_eq (h.appLE U.val U'.val hU).hom (J.siteIdeal U')
       (hJeq hU) (y.asIdeal.comap (Ideal.Quotient.mk (J.tIdeal (op U'))))
       ?_ (fun a ha ↦ ?_) hb
     · have h0 : Ideal.Quotient.mk (J.tIdeal (op U')) (J.siteIdeal U').extendedReesAlgebraT = 0 :=

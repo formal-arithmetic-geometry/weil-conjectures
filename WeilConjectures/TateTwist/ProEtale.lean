@@ -86,7 +86,7 @@ noncomputable def padicIntToBotFiniteIntermediateField :
 lemma continuous_padicIntToBotFiniteIntermediateField :
     Continuous (padicIntToBotFiniteIntermediateField ℓ) :=
   continuous_induced_rng.2
-    ((continuous_algebraMap ℚ_[ℓ] (PadicAlgCl ℓ)).comp continuous_subtype_val)
+    ((continuous_algebraMap ℚ_[ℓ] (PadicAlgCl ℓ)).comp continuous_subtypeVal)
 
 /-- The inclusion `ℤ̲_ℓ ⟶ ℚ̲̄_ℓ` of condensed rings: a continuous map `S → ℤ_ℓ` is a section of
 `ℚ̲̄_ℓ` over `S`, with values in the finite subextension `ℚ_ℓ`. -/

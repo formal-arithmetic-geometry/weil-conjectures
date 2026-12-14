@@ -386,15 +386,15 @@ theorem Etale.isIso_baseChangeHomologyMap_of_isLimit_smooth' {S T : Scheme.{u}} 
     IsIso (Etale.baseChangeHomologyMap Λ sq q F) := by
   have : IsConnected I := IsCofiltered.isConnected I
   -- the cover of `S` by its affine opens and its pullbacks
-  let a (V : S.affineOpens) := pullback.fst p₀ V.1.ι
-  let f (V : S.affineOpens) := pullback.snd p₀ V.1.ι
-  let b (V : S.affineOpens) := V.1.ι
-  let c' (V : S.affineOpens) := pullback.fst g V.1.ι
-  let g' (V : S.affineOpens) := pullback.snd g V.1.ι
+  let a (V : S.affineOpens) := pullback.fst p₀ V.val.ι
+  let f (V : S.affineOpens) := pullback.snd p₀ V.val.ι
+  let b (V : S.affineOpens) := V.val.ι
+  let c' (V : S.affineOpens) := pullback.fst g V.val.ι
+  let g' (V : S.affineOpens) := pullback.snd g V.val.ι
   let e' (V : S.affineOpens) := pullback.fst (g' V) (f V)
   let h' (V : S.affineOpens) := pullback.snd (g' V) (f V)
   refine Etale.isIso_baseChangeHomologyMap_of_etale_cover Λ a (fun x ↦ ?_) f b
-    (fun V ↦ pullback.condition.symm) c' g' (fun V ↦ IsPullback.of_hasPullback g V.1.ι) e' h'
+    (fun V ↦ pullback.condition.symm) c' g' (fun V ↦ IsPullback.of_hasPullback g V.val.ι) e' h'
     (fun V ↦ IsPullback.of_hasPullback (g' V) (f V)) sq q F (fun V ↦ ?_)
   · obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ := S.isBasis_affineOpens.exists_subset_of_mem_open
       (Set.mem_univ (p₀.base x)) isOpen_univ
@@ -403,26 +403,29 @@ theorem Etale.isIso_baseChangeHomologyMap_of_isLimit_smooth' {S T : Scheme.{u}} 
     exact ⟨⟨V, hV⟩, y, hy⟩
   · -- the restricted system over the affine open `V`
     have : QuasiCompact (g' V) :=
-      MorphismProperty.of_isPullback (IsPullback.of_hasPullback g V.1.ι) inferInstance
+      MorphismProperty.of_isPullback (IsPullback.of_hasPullback g V.val.ι) inferInstance
     have : QuasiSeparated (g' V) :=
-      MorphismProperty.of_isPullback (IsPullback.of_hasPullback g V.1.ι) inferInstance
-    let Xr := Etale.smoothLimitPullbackFunctor V.1.ι X p
-    let pr : Xr ⟶ (Functor.const I).obj V.1 :=
-      { app i := pullback.fst V.1.ι (p.app i)
+      MorphismProperty.of_isPullback (IsPullback.of_hasPullback g V.val.ι) inferInstance
+    let Xr := Etale.smoothLimitPullbackFunctor V.val.ι X p
+    let pr : Xr ⟶ (Functor.const I).obj V.val :=
+      { app i := pullback.fst V.val.ι (p.app i)
         naturality i j φ := by simp [Xr] }
     let sr : Xr ⟶ X :=
-      { app i := pullback.snd V.1.ι (p.app i)
+      { app i := pullback.snd V.val.ι (p.app i)
         naturality i j φ := by simp [Xr] }
     have : ∀ i, Smooth (pr.app i) := fun i ↦
-      MorphismProperty.of_isPullback (IsPullback.of_hasPullback V.1.ι (p.app i)).flip inferInstance
+      MorphismProperty.of_isPullback (IsPullback.of_hasPullback V.val.ι (p.app i)).flip
+          inferInstance
     have : ∀ i, QuasiCompact (pr.app i) := fun i ↦
-      MorphismProperty.of_isPullback (IsPullback.of_hasPullback V.1.ι (p.app i)).flip inferInstance
+      MorphismProperty.of_isPullback (IsPullback.of_hasPullback V.val.ι (p.app i)).flip
+          inferInstance
     have : ∀ i, QuasiSeparated (pr.app i) := fun i ↦
-      MorphismProperty.of_isPullback (IsPullback.of_hasPullback V.1.ι (p.app i)).flip inferInstance
+      MorphismProperty.of_isPullback (IsPullback.of_hasPullback V.val.ι (p.app i)).flip
+          inferInstance
     have : ∀ {i j : I} (φ : i ⟶ j), IsAffineHom (Xr.map φ) := fun φ ↦
-      (inferInstance : IsAffineHom ((Etale.smoothLimitPullbackFunctor V.1.ι X p).map φ))
+      (inferInstance : IsAffineHom ((Etale.smoothLimitPullbackFunctor V.val.ι X p).map φ))
     let cr : Cone Xr :=
-      { pt := pullback p₀ V.1.ι
+      { pt := pullback p₀ V.val.ι
         π :=
           { app i := pullback.lift (f V) (a V ≫ cX.π.app i)
               (by rw [Category.assoc, hp₀, ← pullback.condition])
@@ -433,12 +436,12 @@ theorem Etale.isIso_baseChangeHomologyMap_of_isLimit_smooth' {S T : Scheme.{u}} 
         w i := by simp [cr, sr] }
       (fun i ↦ by
         refine IsPullback.of_right ?_ (by simp [cr, sr])
-          (IsPullback.of_hasPullback V.1.ι (p.app i))
+          (IsPullback.of_hasPullback V.val.ι (p.app i))
         simp only [cr, pullback.lift_fst, hp₀]
-        exact (IsPullback.of_hasPullback p₀ V.1.ι).flip)
+        exact (IsPullback.of_hasPullback p₀ V.val.ι).flip)
       hX
-    have : Scheme.IsTorsionSheafOfInvertibleOrder V.1 (((c' V)^*[ModuleCat.{u + 1} Λ]).obj F) :=
-      Scheme.IsTorsionSheafOfInvertibleOrder.upperStar Λ V.1.ι (c' V) F
+    have : Scheme.IsTorsionSheafOfInvertibleOrder V.val (((c' V)^*[ModuleCat.{u + 1} Λ]).obj F) :=
+      Scheme.IsTorsionSheafOfInvertibleOrder.upperStar Λ V.val.ι (c' V) F
     exact Etale.isIso_baseChangeHomologyMap_of_isLimit_smooth_of_qcqs Λ (g' V) Xr pr hcr (f V)
       (fun i ↦ by simp [cr, pr]) (IsPullback.of_hasPullback (g' V) (f V)) q _
 

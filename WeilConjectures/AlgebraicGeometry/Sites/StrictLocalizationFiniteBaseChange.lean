@@ -8,6 +8,8 @@ module
 public import WeilConjectures.AlgebraicGeometry.Sites.StrictLocalizationUniversal
 public import WeilConjectures.AlgebraicGeometry.Sites.StrictlyHenselianFiniteAlgebraFactor
 
+import Mathlib.RingTheory.Localization.Away.Lemmas
+
 /-!
 # Strict localization and finite base change
 

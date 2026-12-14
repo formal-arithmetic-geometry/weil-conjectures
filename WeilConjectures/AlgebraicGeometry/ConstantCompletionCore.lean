@@ -1602,7 +1602,7 @@ private theorem kan_change
     T.IsRightKanExtension (Functor.whiskerRight i.inv T ≫ ε ≫ j.hom) := by
   let Φ := Functor.rightExtensionEquivalenceOfIso₁ i G
   have ht := (IsTerminal.isTerminalIffObj Φ.functor
-    (Functor.RightExtension.mk T ε)).1 (T.isUniversalOfIsRightKanExtension ε)
+    (Functor.RightExtension.mk T ε)).toFun (T.isUniversalOfIsRightKanExtension ε)
   have hε : T.IsRightKanExtension (Functor.whiskerRight i.inv T ≫ ε) := ⟨⟨ht⟩⟩
   exact (Functor.isRightKanExtension_iff_of_iso₂
     (Functor.whiskerRight i.inv T ≫ ε)

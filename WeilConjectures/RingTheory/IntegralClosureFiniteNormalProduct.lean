@@ -49,7 +49,7 @@ theorem integralClosure_normal_localizations_of_finite_product
   let (i : ι) : Algebra A (C i) :=
     ((Pi.evalRingHom C i).comp (e.toRingHom.comp (algebraMap A B))).toAlgebra
   let ea : B ≃ₐ[A] (∀ i, C i) :=
-    { e with commutes' := fun a ↦ rfl }
+    .ofCommutes e fun _ ↦ rfl
   let g : integralClosure A B →+* ∀ i, integralClosure A (C i) :=
     { toFun := fun x i ↦ ⟨e x i, x.property.map ((Pi.evalAlgHom A C i).comp ea.toAlgHom)⟩
       map_one' := by ext i; exact congrFun e.map_one i

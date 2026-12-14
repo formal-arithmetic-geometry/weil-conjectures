@@ -63,7 +63,7 @@ theorem plusEtaleOrigin_of_isClassicalComplexFor {X : Scheme.{u}}
     ⟨K, n, inferInstance⟩
   let b := (comparisonAdjunction (ModuleCat.{u + 1} Λ) X).derivedPlus
   have : IsIso (b.counit.app Kp) := (classicalDerivedEquivalence X Λ).2.1 Kp hK
-  exact ⟨_, ((comparisonLowerStar (ModuleCat.{u + 1} Λ) X).rightDerivedFunctorPlus.obj Kp).2,
+  exact ⟨_, ((comparisonLowerStar (ModuleCat.{u + 1} Λ) X).rightDerivedFunctorPlus.obj Kp).property,
     ⟨_root_.DerivedCategory.Plus.ι.mapIso (asIso (b.counit.app Kp))⟩⟩
 
 /-- **Pro-étale proper base change** for a commutative ring `Λ`: for a cartesian square with `f`

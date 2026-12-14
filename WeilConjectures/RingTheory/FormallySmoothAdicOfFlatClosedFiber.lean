@@ -130,36 +130,40 @@ private theorem formallySmoothAdic_of_completion
     rw [show AdicCompletion.evalₐ (maximalIdeal B) k b = 0 from hb, map_zero]
   let : Algebra Ahat Bhat := ψ.toAlgebra
   let : Algebra Ahat D := αhat.toAlgebra
-  let ghatA : Bhat →ₐ[Ahat] D ⧸ J := ⟨ghat, by
-    intro a
-    obtain ⟨a₀, ha₀⟩ := Ideal.Quotient.mk_surjective
-      (AdicCompletion.evalₐ (maximalIdeal A) (k + k) a)
-    have hd : a - cA a₀ ∈ maximalIdeal Ahat ^ (k + k) := by
-      rw [← completion_eval_ker A (k + k), RingHom.mem_ker]
-      change AdicCompletion.evalₐ (maximalIdeal A) (k + k) (a - cA a₀) = 0
-      rw [map_sub, show AdicCompletion.evalₐ (maximalIdeal A) (k + k) (cA a₀) =
-        Ideal.Quotient.mk ((maximalIdeal A) ^ (k + k)) a₀ from
-          AdicCompletion.evalₐ_of _ _ a₀, ha₀, sub_self]
-    have hψd : ψ (a - cA a₀) ∈ maximalIdeal Bhat ^ k := by
-      apply Ideal.pow_le_pow_right (Nat.le_add_right k k)
-      exact (pow_le_pow_left' (map_maximalIdeal_le ψ) (k + k))
-        (by rw [← Ideal.map_pow]; exact Ideal.mem_map_of_mem ψ hd)
-    have hgd : ghat (ψ a) = ghat (ψ (cA a₀)) := by
-      simpa only [map_sub, sub_eq_zero] using hghatkill _ hψd
-    have hαa : αhat a = α a₀ := by
-      change Ideal.Quotient.lift _ α hαkill
-        (AdicCompletion.evalₐ (maximalIdeal A) (k + k) a) = α a₀
-      rw [← ha₀]
-      rfl
-    change ghat (ψ a) = Ideal.Quotient.mk J (αhat a)
-    rw [hgd, hcomm' a₀, hghat, hαa]
-    exact g.commutes a₀⟩
+  let ghatA : Bhat →ₐ[Ahat] D ⧸ J :=
+    { toRingHom := ghat
+      commutes' := by
+        intro a
+        obtain ⟨a₀, ha₀⟩ := Ideal.Quotient.mk_surjective
+          (AdicCompletion.evalₐ (maximalIdeal A) (k + k) a)
+        have hd : a - cA a₀ ∈ maximalIdeal Ahat ^ (k + k) := by
+          rw [← completion_eval_ker A (k + k), RingHom.mem_ker]
+          change AdicCompletion.evalₐ (maximalIdeal A) (k + k) (a - cA a₀) = 0
+          rw [map_sub, show AdicCompletion.evalₐ (maximalIdeal A) (k + k) (cA a₀) =
+            Ideal.Quotient.mk ((maximalIdeal A) ^ (k + k)) a₀ from
+              AdicCompletion.evalₐ_of _ _ a₀, ha₀, sub_self]
+        have hψd : ψ (a - cA a₀) ∈ maximalIdeal Bhat ^ k := by
+          apply Ideal.pow_le_pow_right (Nat.le_add_right k k)
+          exact (pow_le_pow_left' (map_maximalIdeal_le ψ) (k + k))
+            (by rw [← Ideal.map_pow]; exact Ideal.mem_map_of_mem ψ hd)
+        have hgd : ghat (ψ a) = ghat (ψ (cA a₀)) := by
+          simpa only [map_sub, sub_eq_zero] using hghatkill _ hψd
+        have hαa : αhat a = α a₀ := by
+          change Ideal.Quotient.lift _ α hαkill
+            (AdicCompletion.evalₐ (maximalIdeal A) (k + k) a) = α a₀
+          rw [← ha₀]
+          rfl
+        change ghat (ψ a) = Ideal.Quotient.mk J (αhat a)
+        rw [hgd, hcomm' a₀, hghat, hαa]
+        exact g.commutes a₀ }
   obtain ⟨l, hl⟩ := hfs J hJ ghatA ⟨k, hk, hghatkill⟩
-  let lB : B →ₐ[A] D := ⟨l.toRingHom.comp cB, by
-    intro a
-    change l (cB (f a)) = α a
-    rw [← hcomm' a]
-    exact (l.commutes (cA a)).trans (hαhat a)⟩
+  let lB : B →ₐ[A] D :=
+    { toRingHom := l.toRingHom.comp cB
+      commutes' := by
+        intro a
+        change l (cB (f a)) = α a
+        rw [← hcomm' a]
+        exact (l.commutes (cA a)).trans (hαhat a) }
   refine ⟨lB, ?_⟩
   ext b
   exact (AlgHom.congr_fun hl (cB b)).trans (hghat b)

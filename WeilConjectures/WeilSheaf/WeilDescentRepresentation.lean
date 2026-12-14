@@ -130,7 +130,7 @@ theorem nonempty_iso_of_linearEquiv (hM : M.IsEquivalenceAt B.t) {F G : WeilShea
   obtain ⟨f, hf⟩ := D.exists_stalkMap_eq M hM (F := ⟨F, hF⟩) (G := ⟨G, hG⟩) e.toLinearMap he
   obtain ⟨g, hg⟩ := D.exists_stalkMap_eq M hM (F := ⟨G, hG⟩) (G := ⟨F, hF⟩) e.symm.toLinearMap
     fun w v ↦ by
-      rw [LinearEquiv.coe_coe, LinearEquiv.symm_apply_eq, he, LinearEquiv.apply_symm_apply]
+      rw [LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_eq, he, LinearEquiv.apply_symm_apply]
   have h₁ : f ≫ g = 𝟙 _ := stalkMap_injective M B hM _ _ (by
     rw [ObjectProperty.FullSubcategory.comp_hom, B.stalkMap_comp _ _ hF hG hF, hf, hg,
       ObjectProperty.FullSubcategory.id_hom, stalkMap_id]

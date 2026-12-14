@@ -89,10 +89,10 @@ theorem isIso_rightDerivedLowerStarProjectionMap_constant_of_torsion_object
   have hR (I : Type (u + 1)) (P : I → _root_.DerivedCategory A) :
       PreservesColimit (Discrete.functor P ⋙ H) R := by
     let K := fun i ↦ H.obj (P i)
-    let := derived_hasCoproducts
-      (C := Sheaf X.smallEtaleTopology A) I
-    let := derived_hasCoproducts
-      (C := Sheaf Y.smallEtaleTopology A) I
+    let := (derived_hasCoproducts
+      (C := Sheaf X.smallEtaleTopology A)).hasColimitsOfShape_discrete I
+    let := (derived_hasCoproducts
+      (C := Sheaf Y.smallEtaleTopology A)).hasColimitsOfShape_discrete I
     have : IsIso (sigmaComparison R K) :=
       isIso_sigmaComparison_rightDerivedLowerStar_of_fixedExponent Λ f hcd N hNpos I K
         (fun i ↦ hT _)

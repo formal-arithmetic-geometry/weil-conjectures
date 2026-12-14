@@ -74,8 +74,8 @@ end General
 
 variable (A : Type (u + 1)) [CommRing A] [Finite A]
 
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 /-- The specified compact-support compositor transported along an equality. -/
 def properRouteCompIso {W X S : Scheme.{u}} (p : W ⟶ X) (f : X ⟶ S)

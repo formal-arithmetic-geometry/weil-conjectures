@@ -170,10 +170,17 @@ functor `Scheme.Modules.derivedPullback g` of the pullback of modules, transport
 these equivalences (`AlgebraicGeometry.derivedPullbackIso`), and it is a left derived functor of
 the tensor pullback whose counit is an isomorphism on K-flat complexes
 (`AlgebraicGeometry.derivedPullback_spec`). -/
-noncomputable irreducible_def derivedPullback :
+@[no_expose, irreducible]
+noncomputable def derivedPullback :
     schemeDerivedCategory.{u, w} S ⥤ schemeDerivedCategory.{u, w} T :=
   (schemeDerivedCategoryEquiv S).functor ⋙ Scheme.Modules.derivedPullback g ⋙
     (schemeDerivedCategoryEquiv T).inverse
+
+theorem derivedPullback_def :
+    derivedPullback.{u, w} g = (schemeDerivedCategoryEquiv S).functor ⋙
+      Scheme.Modules.derivedPullback g ⋙ (schemeDerivedCategoryEquiv T).inverse := by
+  unfold derivedPullback
+  rfl
 
 /-- The comparison isomorphism between `derivedPullback g` and `Scheme.Modules.derivedPullback g`
 across the equivalences `schemeDerivedCategoryEquiv`. -/

@@ -3546,7 +3546,7 @@ abbrev LisseAlgebraicSheaf := (lisseCoefficientCocartesian l Y K).Localization
 /-- The coefficient pair underlying an algebraic-coefficient sheaf.
 Localization uses type synonyms on objects, so no representative is chosen here. -/
 def lisseAlgebraicPair (F : LisseAlgebraicSheaf l Y K) : LisseCoefficientPairs l Y K :=
-  F.as.obj
+  (Localization.Construction.objEquiv _).symm F
 
 /-- The rational model of a coefficient pair, transported along its specified category value. -/
 def lisseCoefficientPairModel (F : LisseCoefficientPairs l Y K) :

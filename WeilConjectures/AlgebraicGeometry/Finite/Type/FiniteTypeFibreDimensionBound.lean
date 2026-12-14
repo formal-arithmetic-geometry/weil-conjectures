@@ -196,7 +196,7 @@ theorem exists_fibre_dimension_bound {X Y : Scheme.{u}} (f : X ⟶ Y)
   have heq : topologicalKrullDimAt z = topologicalKrullDimAt (f.asFiber x) := by
     have hxy : f x = y := by
       rw [← hxdef]
-      exact (f.fiberHomeo y z).2
+      exact (f.fiberHomeo y z).property
     subst y
     congr 1
     apply (f.fiberι _).isEmbedding.injective

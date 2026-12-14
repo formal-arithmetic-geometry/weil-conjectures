@@ -62,7 +62,7 @@ private theorem representatives_bound (R : CommRingCat.{u}ᵒᵖ) (κ : Cardinal
           Ideal.span (↑p.2 : Set (MvPolynomial (Fin p.1) R.unop))) ≃ₐ[R.unop] B i) := by
     have he : (F.obj i).hom.unop.hom.Etale := (F.obj i).prop.1
     have : Algebra.FinitePresentation R.unop (B i) :=
-      RingHom.finitePresentation_algebraMap.mp he.2
+      RingHom.finitePresentation_algebraMap.mp he.finitePresentation
     obtain ⟨n, I, e, s, hs⟩ := Algebra.FinitePresentation.iff.mp this
     subst I
     exact ⟨⟨n, s⟩, ⟨e⟩⟩
@@ -100,7 +100,8 @@ private theorem finite_stage_bound (R : CommRingCat.{u}ᵒᵖ) (κ : Cardinal.{u
       (fun i ↦ (FiniteFamilies.property_hom V i).1)
   let := ((finiteDiagram R).obj (op U)).hom.unop.hom.toAlgebra
   have : Algebra.FiniteType R.unop ((finiteDiagram R).obj (op U)).left.unop :=
-    RingHom.finiteType_algebraMap.mp (RingHom.FiniteType.of_finitePresentation he.2)
+    RingHom.finiteType_algebraMap.mp (RingHom.FiniteType.of_finitePresentation
+        he.finitePresentation)
   exact finiteType_bound R.unop _ κ hκ hR
 
 private theorem finite_families_bound {C : Type u} [Category C] (κ : Cardinal.{u})

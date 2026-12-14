@@ -54,7 +54,7 @@ theorem Module.eq_zero_of_forall_associatedPrimes {m : M}
 associated primes. -/
 theorem Module.injective_pi_localizedModule_associatedPrimes :
     Function.Injective (LinearMap.pi fun p : associatedPrimes R M ↦
-      LocalizedModule.mkLinearMap p.1.primeCompl M) := by
+      LocalizedModule.mkLinearMap p.val.primeCompl M) := by
   rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
   intro m hm
   refine Module.eq_zero_of_forall_associatedPrimes (R := R) fun p hp ↦ ?_

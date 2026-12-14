@@ -71,10 +71,10 @@ geometric Frobenius of the stalk of `ℚ̄_ℓ(m)` at `x` is multiplication by `
 theorem stalk_frobenius_tateTwistSheaf (m : ℤ) (x : X.finitePoints)
     (v : ((tateTwistSheaf k₀ l X m).stalk x).carrier) :
     ((tateTwistSheaf k₀ l X m).stalk x).frobenius v =
-      (X.pointNorm x.1 : PadicAlgCl l) ^ (-m) • v := by
+      (X.pointNorm x.val : PadicAlgCl l) ^ (-m) • v := by
   refine (stalkAt_frobenius_tateTwistSheaf _ _ _ m v).trans ?_
   rw [cyclotomicUnit_zpow_eq,
-    Scheme.Hom.pointNorm_eq_pow_degreeOver (X ↘ Spec (CommRingCat.of k₀)) x.2, Nat.cast_pow,
+    Scheme.Hom.pointNorm_eq_pow_degreeOver (X ↘ Spec (CommRingCat.of k₀)) x.property, Nat.cast_pow,
     ← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, mul_comm]
 
 end AlgebraicGeometry.WeilSheaf

@@ -150,9 +150,9 @@ private theorem closed_setLimits {X Y : Scheme.{u}} (f : Y ⟶ X)
     PreservesLimitsOfSize.{u + 1, u + 1} (proEtaleSheafInverseImage f (Type (u + 1))) := by
   apply proEtale_inverseImage_limits_zariski_local f
   intro U
-  let : IsAffine U.1.toScheme := U.2
-  let : IsAffine (f ⁻¹ᵁ U.1).toScheme := U.2.preimage f
-  obtain ⟨L, ⟨adj⟩⟩ := exists_affineClosedInverseImageLeftAdjoint (f ∣_ U.1)
+  let : IsAffine U.val.toScheme := U.property
+  let : IsAffine (f ⁻¹ᵁ U.val).toScheme := U.property.preimage f
+  obtain ⟨L, ⟨adj⟩⟩ := exists_affineClosedInverseImageLeftAdjoint (f ∣_ U.val)
   exact adj.rightAdjoint_preservesLimits
 
 private theorem immersion_setLimits {X Y : Scheme.{u}} (f : Y ⟶ X)

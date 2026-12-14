@@ -377,9 +377,9 @@ theorem det_cor_affine_space_rational_line
     [QuasiCompact (V ↘ Spec (.of k))]
     [IsSeparated (V ↘ Spec (.of k))] :
     (∀ E : PadicAlgCl.FiniteIntermediateField ℓ,
-      affineLineRationalAssertion (Profinite.continuousMapRingObj E.1) V
+      affineLineRationalAssertion (Profinite.continuousMapRingObj E.val) V
         (affineLineChosenCompactification k V)
-        (fun X ↦ rationalTwistFunctor (Profinite.continuousMapRingObj E.1) X
+        (fun X ↦ rationalTwistFunctor (Profinite.continuousMapRingObj E.val) X
           (spRationalTwist X ℓ E))) ∧
     affineLineRationalAssertion (Profinite.padicAlgClRingObj ℓ) V
       (affineLineChosenCompactification k V)

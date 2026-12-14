@@ -230,7 +230,7 @@ lemma exists_local_pullSection
   · rw [op_comp, Functor.map_comp, ConcreteCategory.comp_apply, ht, map_pullSection]
     rfl
   · rintro _ ⟨z, rfl⟩
-    exact hV₀N z.2
+    exact hV₀N z.property
 
 end Local
 
@@ -305,7 +305,7 @@ theorem unitComparison_app_surjective_of_isLimit [∀ j, CompactSpace (D.obj j)]
   choose i hi using hmodel
   obtain ⟨k, hk⟩ := IsCofiltered.inf_objs_exists (s.image i)
   choose Y p e ψ ω hp hY H hψ hω hhψ hhω using fun x : s ↦
-    (hi x).mono (hk (Finset.mem_image_of_mem i x.2)).some
+    (hi x).mono (hk (Finset.mem_image_of_mem i x.property)).some
   -- the pieces at the stage `k`
   let F := (π.app k)^*[AddCommGrpCat.{u + 1}].obj G
   let Wk := (MorphismProperty.Over.pullback @Etale ⊤ (π.app k)).obj W

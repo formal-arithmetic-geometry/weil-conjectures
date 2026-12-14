@@ -370,13 +370,13 @@ def terminalSourceIso (X : Scheme.{u}) :
     NatIso.ofComponents (fun U ↦ by
       letI : Unique (U.unop ⟶ (⊤ : X.Opens)) :=
         ⟨⟨homOfLE le_top⟩, fun _ ↦ Subsingleton.elim _ _⟩
-      exact ((FreeAbelianGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso)
+      exact ((FreeAddCommGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso)
       (by
         intro U V f
         apply AddCommGrpCat.hom_ext
-        apply FreeAbelianGroup.lift_ext
+        apply FreeAddCommGroup.lift_ext
         intro z
-        simp [FreeAbelianGroup.uniqueEquiv])
+        simp [FreeAddCommGroup.uniqueEquiv])
   exact (presheafToSheaf _ AddCommGrpCat.{u}).mapIso e
 
 theorem forgottenInjectiveAcyclic (X : Scheme.{u})

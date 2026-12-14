@@ -126,12 +126,12 @@ private theorem cartier_complement_affine {X : Scheme.{u}} (I : X.IdealSheafData
   apply isAffineHom_of_forall_exists_isAffineOpen
   intro x
   obtain ⟨U, hx, r, _, hr⟩ := hI x
-  refine ⟨U.1, hx, U.2, ?_⟩
+  refine ⟨U.val, hx, U.property, ?_⟩
   rw [← (Scheme.Opens.ι I.support.compl).isAffineOpen_iff_of_isOpenImmersion,
     Scheme.Hom.image_preimage_eq_opensRange_inf]
-  have he : I.support.compl ⊓ U.1 = X.basicOpen r := by
+  have he : I.support.compl ⊓ U.val = X.basicOpen r := by
     ext y
-    change (y ∉ I.support ∧ y ∈ U.1) ↔ y ∈ X.basicOpen r
+    change (y ∉ I.support ∧ y ∈ U.val) ↔ y ∈ X.basicOpen r
     constructor
     · rintro ⟨hy, hU⟩
       have hs := I.mem_support_iff_of_mem hU
@@ -144,7 +144,7 @@ private theorem cartier_complement_affine {X : Scheme.{u}} (I : X.IdealSheafData
       rw [hr, X.zeroLocus_span, X.zeroLocus_singleton] at hs
       exact fun hi ↦ hs.mp hi hy
   rw [Scheme.Opens.opensRange_ι, he]
-  exact U.2.basicOpen r
+  exact U.property.basicOpen r
 
 private theorem normalized_projection_isIso
     (a : ProjectionFamily Λ) (ha : ProjectionNormalized Λ a)

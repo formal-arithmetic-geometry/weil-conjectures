@@ -221,7 +221,7 @@ theorem res_mul_inv_smul_D (hA : Admissible K A) {u g : K} (hg : IsUnit g)
   have hexA : Function.Exact A.subtype A.mkQ := by
     intro y
     rw [mkQ_apply, Submodule.Quotient.mk_eq_zero]
-    exact ⟨fun hy ↦ ⟨⟨y, hy⟩, rfl⟩, by rintro ⟨z, rfl⟩; exact z.2⟩
+    exact ⟨fun hy ↦ ⟨⟨y, hy⟩, rfl⟩, by rintro ⟨z, rfl⟩; exact z.property⟩
   rw [tateTrace_eq_add_of_exact A.subtype A.mkQ A.injective_subtype A.mkQ_surjective hexA X₁ X 0
     (by ext; rfl) (by ext v; simp [Submodule.Quotient.mk_eq_zero, hXA v])
     (isFinitePotent_of_mem hc.1 hc.2), tateTrace_zero, add_zero]
@@ -230,11 +230,11 @@ theorem res_mul_inv_smul_D (hA : Admissible K A) {u g : K} (hg : IsUnit g)
   have hexS : Function.Exact S.subtype S.mkQ := by
     intro y
     rw [mkQ_apply, Submodule.Quotient.mk_eq_zero]
-    exact ⟨fun hy ↦ ⟨⟨y, hy⟩, rfl⟩, by rintro ⟨z, rfl⟩; exact z.2⟩
+    exact ⟨fun hy ↦ ⟨⟨y, hy⟩, rfl⟩, by rintro ⟨z, rfl⟩; exact z.property⟩
   have hX₁fp : X₁.IsFinitePotent := by
     refine ⟨1, fg_of_fg_map_injective A.subtype A.injective_subtype (hc.2.of_le ?_)⟩
     rintro _ ⟨_, ⟨a, rfl⟩, rfl⟩
-    exact ⟨a, a.2, rfl⟩
+    exact ⟨a, a.property, rfl⟩
   rw [tateTrace_eq_add_of_exact S.subtype S.mkQ S.injective_subtype S.mkQ_surjective hexS 0 X₁
     (quotAct A g u huA) ?_ ?_ hX₁fp, tateTrace_zero, zero_add, tateTrace_eq_trace]
   · refine LinearMap.ext fun y ↦ Subtype.ext ?_
@@ -247,7 +247,7 @@ theorem res_mul_inv_smul_D (hA : Admissible K A) {u g : K} (hg : IsUnit g)
     rw [mkQ_apply, mkQ_apply, Submodule.Quotient.eq]
     refine ⟨-(π (π (h • (a : V)))), A.neg_mem (hπ _), ?_⟩
     change g • -(π (π (h • (a : V)))) = X a - u • (a : V)
-    rw [hXu a a.2, smul_neg]
+    rw [hXu a a.property, smul_neg]
 
 /-- **(R5)**, special case `u = 1`: `res (g⁻¹ dg) = dim_k (A / g A)`. -/
 theorem res_inv_smul_D (hA : Admissible K A) {g : K} (hg : IsUnit g)

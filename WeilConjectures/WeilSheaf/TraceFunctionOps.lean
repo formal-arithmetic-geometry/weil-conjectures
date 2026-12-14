@@ -62,14 +62,14 @@ noncomputable def Scheme.Hom.mapFieldPoints (φ : X ⟶ Y) [φ.IsOver (Spec (Com
     (K : Type u) [Field K] [Algebra k₀ K]
     (x : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints K) :
     (Y ↘ Spec (CommRingCat.of k₀)).fieldPoints K :=
-  ⟨x.1 ≫ φ, by rw [Category.assoc, CategoryTheory.comp_over, x.2]⟩
+  ⟨x.val ≫ φ, by rw [Category.assoc, CategoryTheory.comp_over, x.property]⟩
 
 omit [Finite k₀] in
 @[simp]
 lemma Scheme.Hom.mapFieldPoints_coe (φ : X ⟶ Y) [φ.IsOver (Spec (CommRingCat.of k₀))]
     (K : Type u) [Field K] [Algebra k₀ K]
     (x : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints K) :
-    (φ.mapFieldPoints K x).1 = x.1 ≫ φ :=
+    (φ.mapFieldPoints K x).val = x.val ≫ φ :=
   rfl
 
 omit [Finite k₀] [Y.Over (Spec (CommRingCat.of k₀))] in
@@ -77,8 +77,8 @@ omit [Finite k₀] [Y.Over (Spec (CommRingCat.of k₀))] in
 field: the residue field embeds into the coefficient field. -/
 theorem Scheme.Hom.mem_finitePoints_of_fieldPoints {K : Type u} [Field K] [Algebra k₀ K]
     [Finite K] (x : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints K) :
-    x.1.base (IsLocalRing.closedPoint K) ∈ X.finitePoints := by
-  obtain ⟨ι, -⟩ := Scheme.exists_eq_spec_map_comp_fromSpecResidueField x.1 _ rfl
+    x.val.base (IsLocalRing.closedPoint K) ∈ X.finitePoints := by
+  obtain ⟨ι, -⟩ := Scheme.exists_eq_spec_map_comp_fromSpecResidueField x.val _ rfl
   exact X.mem_finitePoints.2 (Finite.of_injective _ ι.hom.injective)
 
 omit [Finite k₀] in
@@ -87,10 +87,10 @@ change `φ̄` of the geometric point over `x`. -/
 theorem Scheme.Hom.geometricFiberPoint_comp_geometricFiberMap (φ : X ⟶ Y)
     [φ.IsOver (Spec (CommRingCat.of k₀))] {K : Type u} [Field K] [Algebra k₀ K]
     (ι : K →ₐ[k₀] AlgebraicClosure k₀) (x : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints K) :
-    (X ↘ Spec (CommRingCat.of k₀)).geometricFiberPoint ι x.1 x.2 ≫
+    (X ↘ Spec (CommRingCat.of k₀)).geometricFiberPoint ι x.val x.property ≫
         Scheme.Hom.geometricFiberMap φ (comp_over φ (Spec (CommRingCat.of k₀))) =
-      (Y ↘ Spec (CommRingCat.of k₀)).geometricFiberPoint ι (φ.mapFieldPoints K x).1
-        (φ.mapFieldPoints K x).2 := by
+      (Y ↘ Spec (CommRingCat.of k₀)).geometricFiberPoint ι (φ.mapFieldPoints K x).val
+        (φ.mapFieldPoints K x).property := by
   ext1 <;> simp
 
 namespace WeilSheaf
@@ -112,7 +112,7 @@ theorem trace_frobeniusEnd_stalkAt_eq_of_eq (F : WeilSheaf k₀ l X)
 /-- The trace function at a rational point only depends on the image point. -/
 theorem traceFunction_eq_of_base_eq (F : WeilSheaf k₀ l X) (n : ℕ)
     {x y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ n)}
-    (h : x.1.base (IsLocalRing.closedPoint _) = y.1.base (IsLocalRing.closedPoint _)) :
+    (h : x.val.base (IsLocalRing.closedPoint _) = y.val.base (IsLocalRing.closedPoint _)) :
     F.traceFunction n x = F.traceFunction n y := by
   have : Finite (FiniteField.galoisExtension k₀ n) := Module.finite_of_finite k₀
   have hx := Scheme.Hom.mem_finitePoints_of_fieldPoints x
@@ -228,7 +228,7 @@ theorem traceFunction_fieldPointsCongr (K : WeilComplex k₀ l X) (n : ℕ)
     K.traceFunction n ((X ↘ Spec (CommRingCat.of k₀)).fieldPointsCongr σ x) =
       K.traceFunction n x :=
   finsum_congr fun _ ↦ congrArg _ (WeilSheaf.traceFunction_eq_of_base_eq _ n
-    ((Scheme.Hom.comp_apply _ _ _).trans (congrArg x.1.base (Subsingleton.elim _ _))))
+    ((Scheme.Hom.comp_apply _ _ _).trans (congrArg x.val.base (Subsingleton.elim _ _))))
 
 end WeilComplex
 

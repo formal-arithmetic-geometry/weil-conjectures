@@ -112,7 +112,7 @@ theorem isRegular_formalFiber_of_isQuasiFiniteAtPrime
       simpa only [map_one, one_mul] using hφ 1 y
     · change (e (TensorProduct.tmul R (1 : C) y)).2 = β (TensorProduct.tmul R 1 y)
       exact congrArg Prod.snd he'
-  let eS : U ≃ₐ[R'] C' × B := { e with commutes' := heval }
+  let eS : U ≃ₐ[R'] C' × B := .ofCommutes e heval
   let ef : q'.Fiber U ≃ₐ[q'.ResidueField]
       TensorProduct q.ResidueField q'.ResidueField (q.Fiber C) :=
     (Algebra.TensorProduct.congr (.refl : q'.ResidueField ≃ₐ[q'.ResidueField]

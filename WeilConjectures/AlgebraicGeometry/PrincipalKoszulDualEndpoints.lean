@@ -287,8 +287,8 @@ private theorem coneMap_fst
     (φ₁ : F₁ ⟶ G₁) (φ₂ : F₂ ⟶ G₂) (a : F₁ ⟶ F₂) (b : G₁ ⟶ G₂)
     (h : φ₁ ≫ b = a ≫ φ₂) (q r : ℤ) (hqr : q + 1 = r) :
     (CochainComplex.mappingCone.map φ₁ φ₂ a b h).f q ≫
-        (CochainComplex.mappingCone.fst φ₂).1.v q r hqr =
-      (CochainComplex.mappingCone.fst φ₁).1.v q r hqr ≫ a.f r := by
+        (CochainComplex.mappingCone.fst φ₂).val.v q r hqr =
+      (CochainComplex.mappingCone.fst φ₁).val.v q r hqr ≫ a.f r := by
   apply CochainComplex.mappingCone.ext_from φ₁ r q hqr
   · simp only [Category.assoc, CochainComplex.mappingCone.map,
       CochainComplex.mappingCone.inl_v_desc_f_assoc,
@@ -317,8 +317,8 @@ private theorem coneSnd_step (m : ℕ) (q : ℤ) :
 
 private theorem coneFst_step (m : ℕ) :
     (principalKoszulTransition R a m).f (-1) ≫
-        (CochainComplex.mappingCone.fst (scalarComplex R a m)).1.v (-1) 0 (by decide) =
-      (CochainComplex.mappingCone.fst (scalarComplex R a (m + 1))).1.v (-1) 0
+        (CochainComplex.mappingCone.fst (scalarComplex R a m)).val.v (-1) 0 (by decide) =
+      (CochainComplex.mappingCone.fst (scalarComplex R a (m + 1))).val.v (-1) 0
         (by decide) ≫
       ((CochainComplex.singleFunctor _ 0).map
         (globalSectionMultiplication R a)).f 0 := by
@@ -350,7 +350,7 @@ private theorem coneNegOneTerm_step (m : ℕ) :
   let e := HomologicalComplex.singleObjXSelf (.up ℤ) 0
     (SheafOfModules.unit ((sheafCompose J (forget₂ CommRingCat RingCat)).obj R))
   have hc (k : ℕ) : (coneNegOneTerm R a k).hom =
-      (CochainComplex.mappingCone.fst (scalarComplex R a k)).1.v (-1) 0
+      (CochainComplex.mappingCone.fst (scalarComplex R a k)).val.v (-1) 0
         (by decide) ≫ e.hom := by
     unfold coneNegOneTerm CochainComplex.mappingCone.fst
     change (HomologicalComplex.homotopyCofiber.XIsoBiprod (scalarComplex R a k)

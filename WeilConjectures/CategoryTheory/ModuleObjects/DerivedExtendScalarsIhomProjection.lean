@@ -190,8 +190,8 @@ lemma isIso_mapHomologicalComplex_projectionMorphism (Z : CochainComplex (Mod C 
     isIso_of_isColimit_cofan
     (HomologicalComplex.mapBifunctor.isColimitMapCofan (G := 𝟭 _) _ _ n)
     (HomologicalComplex.mapBifunctor.isColimitMapCofan (G := comap φ) _ _ n) _
-    (fun x ↦ projectionHom φ (Z.X x.1.1) (P.X x.1.2))
-      (fun x ↦ ιTensorObj_mapHomologicalComplex_projectionMorphism_f φ Z P _ _ n x.2)
+    (fun x ↦ projectionHom φ (Z.X x.val.1) (P.X x.val.2))
+      (fun x ↦ ιTensorObj_mapHomologicalComplex_projectionMorphism_f φ Z P _ _ n x.property)
   exact HomologicalComplex.Hom.isIso_of_components _
 
 omit [Abelian.HasFunctorialFlatResolution C] in

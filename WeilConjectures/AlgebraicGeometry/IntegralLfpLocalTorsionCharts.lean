@@ -181,7 +181,7 @@ private lemma integralPrincipalQuotientDiscrete (ℓ : ℕ) [Fact ℓ.Prime]
   have hopen : IsOpen (I : Set (continuousIntegers ℓ E)) := by
     apply I.toAddSubgroup.isOpen_of_mem_nhds (g := 0)
     have ho : IsOpen ((fun x : continuousIntegers ℓ E ↦ (x : E)) ⁻¹'
-        Metric.ball 0 ‖(a : E)‖) := Metric.isOpen_ball.preimage continuous_subtype_val
+        Metric.ball 0 ‖(a : E)‖) := Metric.isOpen_ball.preimage continuous_subtypeVal
     apply Filter.mem_of_superset (ho.mem_nhds (by
       change dist (0 : E) 0 < ‖(a : E)‖
       simpa only [dist_self] using norm_pos_iff.mpr ha'))
@@ -251,7 +251,7 @@ private lemma integralPrincipalQuotientFunctionsKernel (ℓ : ℕ) [Fact ℓ.Pri
     exact b.property
   let g : C(S, continuousIntegers ℓ E) :=
     ⟨fun x ↦ ⟨(f x : E) / a, hdiv x⟩,
-      ((continuous_subtype_val.comp f.continuous).div_const (a : E)).subtype_mk _⟩
+      ((continuous_subtypeVal.comp f.continuous).div_const (a : E)).subtype_mk _⟩
   refine ⟨g, ?_⟩
   ext x
   change (a : E) * ((f x : E) / a) = (f x : E)
@@ -411,10 +411,10 @@ private lemma integralConstantNormCokernelIso (ℓ : ℕ) [Fact ℓ.Prime]
     exact (div_le_one (norm_pos_iff.mpr ha')).2 le_rfl
   let u : C(X, continuousIntegers ℓ E) :=
     ⟨fun x ↦ ⟨(b x : E) / a, hu x⟩,
-      ((continuous_subtype_val.comp b.continuous).div_const (a : E)).subtype_mk _⟩
+      ((continuous_subtypeVal.comp b.continuous).div_const (a : E)).subtype_mk _⟩
   let v : C(X, continuousIntegers ℓ E) :=
     ⟨fun x ↦ ⟨(a : E) / b x, hv x⟩,
-      (continuous_const.div (continuous_subtype_val.comp b.continuous) hb').subtype_mk _⟩
+      (continuous_const.div (continuous_subtypeVal.comp b.continuous) hb').subtype_mk _⟩
   let f := continuousMultiplier X (continuousIntegers ℓ E) u
   let g := continuousMultiplier X (continuousIntegers ℓ E) v
   have hfg : f ≫ g = 𝟙 _ := by
@@ -499,7 +499,7 @@ private lemma integralConstantNormCokernelBound (ℓ : ℕ) [Fact ℓ.Prime]
     exact (div_le_one (norm_pos_iff.mpr ha')).2 (hN n hn).le
   let g : C(X, continuousIntegers ℓ E) :=
     ⟨fun x ↦ ⟨(ℓ : E) ^ n / b x, hg x⟩,
-      (continuous_const.div (continuous_subtype_val.comp b.continuous) hb').subtype_mk _⟩
+      (continuous_const.div (continuous_subtypeVal.comp b.continuous) hb').subtype_mk _⟩
   let p := continuousMultiplier X (continuousIntegers ℓ E) b
   let q := continuousMultiplier X (continuousIntegers ℓ E) g
   have hqp : q ≫ p = (ℓ ^ n) • 𝟙 _ := by
@@ -534,7 +534,7 @@ private lemma integralCyclicLocalChart (ℓ : ℕ) [Fact ℓ.Prime]
           (ULift.{u + 1} (Fin k)))) ∧
       (∃ N : ℕ, ∀ n : ℕ, N ≤ n →
         (ℓ ^ n) • 𝟙 (cokernel (continuousMultiplier U _ bU)) = 0) := by
-  let f : C(X, E) := ⟨fun y ↦ (b y : E), continuous_subtype_val.comp b.continuous⟩
+  let f : C(X, E) := ⟨fun y ↦ (b y : E), continuous_subtypeVal.comp b.continuous⟩
   have hx' : f x ≠ 0 := fun h ↦ hx (Subtype.ext h)
   obtain ⟨V, hxU, hU⟩ := constantNormNeighborhood ℓ E X f x hx'
   let U : X.Opens := V
@@ -1194,7 +1194,7 @@ private lemma integralCyclicLocalScalarCharts (ℓ : ℕ) [Fact ℓ.Prime]
     LocalScalarCharts ℓ (condensedRingObj (integralCoeff ℓ E) X) (cokernel p) := by
   classical
   let b := integralRegularCoefficient ℓ E X p
-  let bE : C(X, E) := ⟨fun x ↦ (b x : E), continuous_subtype_val.comp b.continuous⟩
+  let bE : C(X, E) := ⟨fun x ↦ (b x : E), continuous_subtypeVal.comp b.continuous⟩
   have hex (x : X) : ∃ U : X.Opens, x ∈ U ∧
       ∀ y ∈ U, ‖bE y‖ = ‖bE x‖ :=
     constantNormNeighborhood ℓ E X bE x (fun h ↦ hp x (Subtype.ext h))
@@ -1358,7 +1358,7 @@ private lemma integralMatrixScalarCharts (ℓ : ℕ) [Fact ℓ.Prime]
         have hcompat : coefficientMap (integralScalarMap ℓ E) Y ≫ eE =
             e ≫ integralFunctionInclusion ℓ E Y :=
           chartComparison_naturality Y (continuousIntegers ℓ E) E
-            (continuousIntegers ℓ E).subtype continuous_subtype_val
+            (continuousIntegers ℓ E).subtype continuous_subtypeVal
         obtain ⟨hp, hunit, q, hq⟩ :=
           integralMatrix_entry_properties ℓ E Y e eE hcompat f i j hzero hbound
         obtain ⟨v, hv⟩ := integralMatrix_column_divides ℓ E Y f i j hzero

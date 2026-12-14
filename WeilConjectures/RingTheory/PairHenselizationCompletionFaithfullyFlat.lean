@@ -14,6 +14,7 @@ import WeilConjectures.RingTheory.BijectiveQuotientMapPowOfFlat
 import WeilConjectures.RingTheory.FlatColimitRings
 import WeilConjectures.RingTheory.PairHenselizationCompletionData
 import Mathlib.CategoryTheory.Limits.Preserves.Over
+import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
 
 /-!
 # Faithful flatness of the completion comparison for a pair henselization

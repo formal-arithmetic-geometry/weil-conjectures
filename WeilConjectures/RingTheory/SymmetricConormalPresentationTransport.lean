@@ -115,8 +115,8 @@ private theorem conormal_of_square
     simpa using hx
   let F := Ideal.mapCotangent (R := ℤ) I J t.toIntAlgEquiv.toAlgHom h₁
   let G := Ideal.mapCotangent (R := ℤ) J I t.symm.toIntAlgEquiv.toAlgHom h₂
-  have hF (x : I) : F (I.toCotangent x) = J.toCotangent ⟨t x, h₁ x.2⟩ := rfl
-  have hG (x : J) : G (J.toCotangent x) = I.toCotangent ⟨t.symm x, h₂ x.2⟩ := rfl
+  have hF (x : I) : F (I.toCotangent x) = J.toCotangent ⟨t x, h₁ x.property⟩ := rfl
+  have hG (x : J) : G (J.toCotangent x) = I.toCotangent ⟨t.symm x, h₂ x.property⟩ := rfl
   let d : I.Cotangent ≃+ J.Cotangent :=
     { toFun := F
       invFun := G
@@ -146,7 +146,7 @@ private theorem conormal_of_square
     d.trans Q.cotangentEquivCotangentKer.symm.toAddEquiv
   refine ⟨ρ, ⟨{ c with map_smul' := ?_ }⟩⟩
   intro r x
-  induction r using Quotient.inductionOn' with
+  induction r using Quotient.inductionOn with
   | h r =>
     obtain ⟨x, rfl⟩ := I.toCotangent_surjective x
     apply Algebra.Extension.Cotangent.ext
@@ -175,7 +175,7 @@ private noncomputable def conormalQuotientEquiv
     { __ := P.toExtension.cotangentEquivCotangentKer.symm.toAddEquiv
       map_smul' := ?_ }
   intro r x
-  induction r using Quotient.inductionOn' with
+  induction r using Quotient.inductionOn with
   | h r =>
     apply Extension.Cotangent.ext
     change (Ideal.Quotient.mk P.ker r) • x =

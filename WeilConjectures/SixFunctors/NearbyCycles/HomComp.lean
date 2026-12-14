@@ -380,7 +380,7 @@ lemma boundedConstructibleLowerStarComp_inv_app_hom (f : X ⟶ Y) (g : Y ⟶ Z)
       (conjugateIsoEquiv (derivedUpperStarLowerStarAdjunction Λℓ (f ≫ g).left)
         ((derivedUpperStarLowerStarAdjunction Λℓ g.left).comp
           (derivedUpperStarLowerStarAdjunction Λℓ f.left))
-        (leftDerivedUpperStarCompOfEq Λℓ (Over.comp_left _ _ _ f g).symm).symm).hom.app K.obj :=
+        (leftDerivedUpperStarCompOfEq Λℓ (Over.comp_left f g).symm).symm).hom.app K.obj :=
   conjugateIsoEquiv_lift_aux (derivedUpperStarLowerStarAdjunction Λℓ g.left)
     (derivedUpperStarLowerStarAdjunction Λℓ f.left)
     (derivedUpperStarLowerStarAdjunction Λℓ (f ≫ g).left)
@@ -390,7 +390,7 @@ lemma boundedConstructibleLowerStarComp_inv_app_hom (f : X ⟶ Y) (g : Y ⟶ Z)
     (boundedConstructibleUpperStarLowerStarAdjunction_unit_app_hom ℓ g)
     (boundedConstructibleUpperStarLowerStarAdjunction_unit_app_hom ℓ f)
     (boundedConstructibleUpperStarLowerStarAdjunction_counit_app_hom ℓ (f ≫ g))
-    (leftDerivedUpperStarCompOfEq Λℓ (Over.comp_left _ _ _ f g).symm)
+    (leftDerivedUpperStarCompOfEq Λℓ (Over.comp_left f g).symm)
     (boundedConstructibleUpperStarComp Λℓ ℓ f g)
     (fun K ↦ boundedConstructibleUpperStarComp_hom_app_hom Λℓ ℓ f g K) K
 

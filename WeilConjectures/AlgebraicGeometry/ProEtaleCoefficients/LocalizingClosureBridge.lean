@@ -55,8 +55,8 @@ theorem localizingClosureProEtale_eq_localizingBoundedConstructible
       Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.continuousMapRingObj ℤ_[ℓ])) ∨
       Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.continuousMapRingObj ℚ_[ℓ])) ∨
       (∃ E : PadicAlgCl.FiniteIntermediateField ℓ,
-        Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.padicIntegersRingObj ℓ E.1)) ∨
-        Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.continuousMapRingObj E.1))) ∨
+        Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.padicIntegersRingObj ℓ E.val)) ∨
+        Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.continuousMapRingObj E.val))) ∨
       Nonempty (Mon.mk Λ ≅ Mon.mk (Profinite.padicAlgClRingObj ℓ))) :
     localizingClosureProEtale Λ X = CondensedRing.localizingBoundedConstructible Λ X := by
   have hLoc := (localizingClosure_ctf_equals_bc ℓ X Λ hΛ').1.2.2.2.1

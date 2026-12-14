@@ -68,14 +68,11 @@ attribute [local implicit_reducible] podOrdinaryReindex podGoodReindex
 
 attribute [local irreducible] integralOrdinaryTensorSection
   integralCompletedScalarMap scalarAdjunction
-attribute [local implicit_reducible] integralOperationsTensorLevel
-  integralOperationsTensorComposite integralOperationsRestrict
-  integralOperationsTensorTowerFunctor
-  Functor.ofOpSequence Functor.ofSequence isoSectionwiseModuleInverseImage
-  SheafOfModules.pushforward PresheafOfModules.pushforward
-  PresheafOfModules.pushforward₀ PresheafOfModules.pushforward₀Obj
-  SheafOfModules.restrictScalars PresheafOfModules.restrictScalars
-  PresheafOfModules.restrictScalarsObj
+attribute [local implicit_reducible] integralOperationsTensorLevel integralOperationsTensorComposite
+  integralOperationsRestrict integralOperationsTensorTowerFunctor Functor.ofOpSequence
+  isoSectionwiseModuleInverseImage SheafOfModules.pushforward PresheafOfModules.pushforward
+  PresheafOfModules.pushforward₀ PresheafOfModules.pushforward₀Obj SheafOfModules.restrictScalars
+  PresheafOfModules.restrictScalars PresheafOfModules.restrictScalarsObj
 attribute [local instance 2001] integralOperationsFiniteHasMap
 
 private theorem quotientUnitSection

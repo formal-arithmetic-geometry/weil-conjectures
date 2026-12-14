@@ -119,11 +119,12 @@ noncomputable def extendScalarsSelfIso :
 /-- The derived extension of scalars of `R[0]` is `S[0]`. -/
 noncomputable def derivedExtendScalarsSingleIso (hf : f.Flat) :
     (derivedExtendScalars f hf).obj ((DerivedCategory.singleFunctor _ 0).obj (of R R)) ≅
-      (DerivedCategory.singleFunctor _ 0).obj (of S S) :=
+      (DerivedCategory.singleFunctor _ 0).obj (of S S) := by
   have : PreservesFiniteLimits (extendScalars.{u + 1, u + 1, u + 1} f) :=
     preservesFiniteLimits_extendScalars_of_flat hf
-  ((extendScalars.{u + 1, u + 1, u + 1} f).mapDerivedCategorySingleFunctor 0).app (of R R) ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso (extendScalarsSelfIso f)
+  refine ((extendScalars.{u + 1, u + 1, u + 1} f).mapDerivedCategorySingleFunctor 0).app
+    (of R R) ≪≫ ?_
+  exact (DerivedCategory.singleFunctor _ 0).mapIso (extendScalarsSelfIso f)
 
 
 end ModuleCat
@@ -183,13 +184,13 @@ theorem locHomBijective_derivedExtendScalars_single (n : ℤ) :
         (extendScalarsSelfForm_one_tmul_one _) h₁
       obtain ⟨m, hm⟩ := IsLocalization.exists_of_eq (M := M) (x := c) (y := 0)
         (by rw [h₂, map_zero])
-      refine ⟨m, m.2, ?_⟩
+      refine ⟨m, m.property, ?_⟩
       rw [smul_smul, mul_zero] at *
       rw [hm, zero_smul]
     · obtain ⟨x, hx⟩ := exists_eq_smul_id_singleFunctor _ (exists_eq_smul_one_tmul_one _)
         (e.inv ≫ g ≫ e.hom)
       obtain ⟨⟨r, m⟩, rfl⟩ := IsLocalization.mk'_surjective M x
-      refine ⟨m, m.2, r • 𝟙 S, ?_⟩
+      refine ⟨m, m.property, r • 𝟙 S, ?_⟩
       have hg : g = IsLocalization.mk' K r m • 𝟙 (F.obj S) := by
         rw [← Rationalization.smul_id_conj e.symm, Iso.symm_inv, Iso.symm_hom, ← hx]
         simp

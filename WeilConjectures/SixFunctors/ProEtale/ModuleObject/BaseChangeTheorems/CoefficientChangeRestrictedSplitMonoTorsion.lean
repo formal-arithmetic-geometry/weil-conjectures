@@ -44,27 +44,27 @@ retraction with property `Pₙ₊₁` has property `Pₙ`. For nearby cycles, `P
 the inertia group (SGA 4½, [Th. finitude], Lemme 3.4). -/
 def HasUniqueTorsionRetractions
     {A B : DerivedCategory (Mod (Sheaf (ProEt.topology Z) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Z))} (i : A ⟶ B) : Prop :=
-  ∃ P : ∀ n, (L(Mod.extendScalars (integersModPowReduction Z ℓ E.1 (n + 1))).obj B ⟶
-      L(Mod.extendScalars (integersModPowReduction Z ℓ E.1 (n + 1))).obj A) → Prop,
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Z))} (i : A ⟶ B) : Prop :=
+  ∃ P : ∀ n, (L(Mod.extendScalars (integersModPowReduction Z ℓ E.val (n + 1))).obj B ⟶
+      L(Mod.extendScalars (integersModPowReduction Z ℓ E.val (n + 1))).obj A) → Prop,
     (∀ n, ∃ r, P n r ∧
-      L(Mod.extendScalars (integersModPowReduction Z ℓ E.1 (n + 1))).map i ≫ r = 𝟙 _) ∧
+      L(Mod.extendScalars (integersModPowReduction Z ℓ E.val (n + 1))).map i ≫ r = 𝟙 _) ∧
     (∀ n r r', P n r → P n r' →
-      L(Mod.extendScalars (integersModPowReduction Z ℓ E.1 (n + 1))).map i ≫ r = 𝟙 _ →
-      L(Mod.extendScalars (integersModPowReduction Z ℓ E.1 (n + 1))).map i ≫ r' = 𝟙 _ →
+      L(Mod.extendScalars (integersModPowReduction Z ℓ E.val (n + 1))).map i ≫ r = 𝟙 _ →
+      L(Mod.extendScalars (integersModPowReduction Z ℓ E.val (n + 1))).map i ≫ r' = 𝟙 _ →
       r = r') ∧
     (∀ n r, P (n + 1) r →
-      L(Mod.extendScalars (integersModPowReduction Z ℓ E.1 (n + 1 + 1))).map i ≫ r = 𝟙 _ →
-      P n (Mod.derivedExtendScalarsReduction (integersModPowReduction Z ℓ E.1 (n + 1 + 1))
-        (modPowTransition Z ℓ E.1 (n + 1)) (integersModPowReduction Z ℓ E.1 (n + 1))
-        (integersModPowReduction_comp_modPowTransition Z ℓ E.1 (n + 1)) r))
+      L(Mod.extendScalars (integersModPowReduction Z ℓ E.val (n + 1 + 1))).map i ≫ r = 𝟙 _ →
+      P n (Mod.derivedExtendScalarsReduction (integersModPowReduction Z ℓ E.val (n + 1 + 1))
+        (modPowTransition Z ℓ E.val (n + 1)) (integersModPowReduction Z ℓ E.val (n + 1))
+        (integersModPowReduction_comp_modPowTransition Z ℓ E.val (n + 1)) r))
 
 variable {ℓ E} in
 /-- A morphism from a derived complete complex with unique torsion retractions is a split
 monomorphism (`ProEtale.isSplitMono_of_derivedCompleteIntegers_of_unique_retractions`). -/
 theorem HasUniqueTorsionRetractions.isSplitMono
     {A B : DerivedCategory (Mod (Sheaf (ProEt.topology Z) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) Z))} {i : A ⟶ B}
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Z))} {i : A ⟶ B}
     (h : HasUniqueTorsionRetractions ℓ E i) (hA : derivedCompleteIntegers ℓ E Z A) :
     IsSplitMono i := by
   obtain ⟨P, hex, huniq, hred⟩ := h
@@ -79,17 +79,17 @@ theorem isSplitMono_map_baseChangeMap_app_padicIntegers_of_hasUniqueTorsionRetra
     [CompactSpace Y] [QuasiSeparatedSpace Y] [CompactSpace Y'] [QuasiSeparatedSpace Y']
     [CompactSpace Z] [QuasiSeparatedSpace Z] (sq : CommSq g' p' p g) (i : Z ⟶ Y')
     (K₀ : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)))
     (hK₀ : derivedCompleteIntegers ℓ E X K₀)
-    (h : HasUniqueTorsionRetractions ℓ E ((L((i)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).map
+    (h : HasUniqueTorsionRetractions ℓ E ((L((i)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).map
       ((Adjunction.exchangeRight
-        (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1) p)
-        (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1) p')
-        (pullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E.1) sq)).app K₀))) :
-    IsSplitMono ((L((i)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).map ((Adjunction.exchangeRight
-      (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1) p)
-      (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1) p')
-      (pullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E.1) sq)).app K₀)) :=
+        (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val) p)
+        (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val) p')
+        (pullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E.val) sq)).app K₀))) :
+    IsSplitMono ((L((i)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).map ((Adjunction.exchangeRight
+      (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val) p)
+      (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val) p')
+      (pullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E.val) sq)).app K₀)) :=
   h.isSplitMono (derivedCompleteIntegers_leftDerivedUpperStar_obj i
     (derivedCompleteIntegers_leftDerivedUpperStar_obj g
       (derivedCompleteIntegers_rightDerivedLowerStar_obj p hK₀)))

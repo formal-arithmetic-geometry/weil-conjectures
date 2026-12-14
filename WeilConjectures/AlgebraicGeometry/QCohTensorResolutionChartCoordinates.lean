@@ -39,14 +39,14 @@ local instance chartTensorObjZero (X : Scheme.{u}) (F : X.Modules) :
 /-- The affine model specified by a choice of coordinates on sections. -/
 noncomputable def tensorResolutionChartModel {Y : Scheme.{u}} (M : Y.Modules)
     [M.IsQuasicoherent] (U : Y.affineOpens)
-    (MA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (s : MA ≃ₗ[Γ(Y, U.1)] M.val.obj (op U.1)) :
-    tilde (R := .of (Γ(Y, U.1) : Type u)) MA ≅ M.restrict U.2.fromSpec := by
-  let e := s.trans (Scheme.Modules.sectionsRestrictFromSpecLinearEquiv M U.2).symm
-  have : IsIso (M.restrict U.2.fromSpec).fromTildeΓ :=
+    (MA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (s : MA ≃ₗ[Γ(Y, U.val)] M.val.obj (op U.val)) :
+    tilde (R := .of (Γ(Y, U.val) : Type u)) MA ≅ M.restrict U.property.fromSpec := by
+  let e := s.trans (Scheme.Modules.sectionsRestrictFromSpecLinearEquiv M U.property).symm
+  have : IsIso (M.restrict U.property.fromSpec).fromTildeΓ :=
     Scheme.Modules.isIso_fromTildeΓ_of_isQuasicoherent _
-  exact (tilde.functor (.of (Γ(Y, U.1) : Type u))).mapIso e.toModuleIso ≪≫
-    asIso (M.restrict U.2.fromSpec).fromTildeΓ
+  exact (tilde.functor (.of (Γ(Y, U.val) : Type u))).mapIso e.toModuleIso ≪≫
+    asIso (M.restrict U.property.fromSpec).fromTildeΓ
 
 -- Tensor-coordinate comparisons require substantial definitional reduction.
 /-- Exact open restriction commutes with ordinary tensor homology. -/
@@ -78,24 +78,24 @@ noncomputable def tensorResolutionRestrictHomologyIso {X Y : Scheme.{u}}
 /-- Ordinary tensor-resolution homology has the asserted coordinates on each affine chart. -/
 theorem exists_tensorResolutionChartCoordinates
     (Y : Scheme.{u}) (M N : Y.Modules) [M.IsQuasicoherent] [N.IsQuasicoherent]
-    (MA NA : ∀ U : Y.affineOpens, ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (sM : ∀ U, MA U ≃ₗ[Γ(Y, U.1)] M.val.obj (op U.1))
-    (sN : ∀ U, NA U ≃ₗ[Γ(Y, U.1)] N.val.obj (op U.1))
+    (MA NA : ∀ U : Y.affineOpens, ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (sM : ∀ U, MA U ≃ₗ[Γ(Y, U.val)] M.val.obj (op U.val))
+    (sN : ∀ U, NA U ≃ₗ[Γ(Y, U.val)] N.val.obj (op U.val))
     (P : ∀ U, ProjectiveResolution (MA U))
     (K : CochainComplex Y.Modules ℤ)
     (q : K ⟶ (CochainComplex.singleFunctor Y.Modules 0).obj M)
     (hK : CochainComplex.IsKFlatTensor (R := Y.sheaf) K) (hq : QuasiIso q) (n : ℕ) :
     ∀ U : Y.affineOpens, Nonempty (
       ((((tensorRight (NA U)).mapHomologicalComplex (.down ℕ)).obj
-        (P U).complex).homology n) ≃ₗ[Γ(Y, U.1)]
+        (P U).complex).homology n) ≃ₗ[Γ(Y, U.val)]
       (CochainComplex.mapBifunctor K
         ((CochainComplex.singleFunctor Y.Modules 0).obj N)
-        (curriedTensor _)).homology (-(n : ℤ)) |>.val.obj (op U.1)) := by
+        (curriedTensor _)).homology (-(n : ℤ)) |>.val.obj (op U.val)) := by
   classical
   intro U
-  let A := (Γ(Y, U.1) : Type u)
+  let A := (Γ(Y, U.val) : Type u)
   let X := Spec (.of A)
-  let R := Scheme.Modules.restrictFunctor U.2.fromSpec
+  let R := Scheme.Modules.restrictFunctor U.property.fromSpec
   let RC := R.mapHomologicalComplex (.up ℤ)
   let S := CochainComplex.singleFunctor X.Modules 0
   let eM := tensorResolutionChartModel M U (MA U) (sM U)
@@ -106,13 +106,13 @@ theorem exists_tensorResolutionChartCoordinates
   have : QuasiIso q := hq
   have hqU : QuasiIso qU := by dsimp [qU]; infer_instance
   obtain ⟨e⟩ := exists_tensorResolutionSections A (MA U) (NA U) (P U)
-    (RC.obj K) qU (isKFlat_restrict U.2.fromSpec K hK) hqU n
+    (RC.obj K) qU (isKFlat_restrict U.property.fromSpec K hK) hqU n
   let T := (curriedTensor X.Modules).map₂CochainComplex.obj (RC.obj K)
   let H := HomologicalComplex.homologyFunctor X.Modules (.up ℤ) (-(n : ℤ))
   let h := H.mapIso (T.mapIso (S.mapIso eN)) ≪≫
-    (tensorResolutionRestrictHomologyIso U.2.fromSpec K N (-(n : ℤ))).symm
+    (tensorResolutionRestrictHomologyIso U.property.fromSpec K N (-(n : ℤ))).symm
   let Γ := moduleSpecΓFunctor (R := .of A)
   exact ⟨e.trans ((Γ.mapIso h).toLinearEquiv.trans
-    (Scheme.Modules.sectionsRestrictFromSpecLinearEquiv _ U.2))⟩
+    (Scheme.Modules.sectionsRestrictFromSpecLinearEquiv _ U.property))⟩
 
 end AlgebraicGeometry

@@ -160,7 +160,7 @@ private theorem restriction_bound {X : Scheme.{u}} (J : X.IdealSheafData)
   exact ⟨powerProduct_zero_of_iso (J.comap U.ι)
       (kernelCompMono (R.map f) e.hom ≪≫ (PreservesKernel.iso R f).symm) t hk',
     powerProduct_zero_of_iso (J.comap U.ι)
-      (cokernelCompIsIso (R.map f) e.hom ≪≫ (PreservesCokernel.iso R f).symm) t hc'⟩
+      (cokernelCompIsIso e.hom (R.map f) ≪≫ (PreservesCokernel.iso R f).symm) t hc'⟩
 
 /-- The canonical completion comparison on an open, with the original component
 annihilation bound transported to the restricted map. The projection equations

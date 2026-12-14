@@ -43,8 +43,8 @@ private noncomputable def twistFiberMap
     (hψ : HomogeneousIdeal.irrelevant ℬ ≤ HomogeneousIdeal.map ψ (HomogeneousIdeal.irrelevant 𝒜))
     (j : ℤ) (x : Proj ℬ) :
     fiber 𝒜 j (ProjectiveSpectrum.comap ψ hψ x) →+ fiber ℬ j x where
-  toFun s := ⟨Localization.localRingHom _ _ ψ.toRingHom rfl s.1, by
-    rcases s.2 with h | ⟨i, k, a, b, hb, ha, hb', hik, hs⟩
+  toFun s := ⟨Localization.localRingHom _ _ ψ.toRingHom rfl s.val, by
+    rcases s.property with h | ⟨i, k, a, b, hb, ha, hb', hik, hs⟩
     · exact Or.inl (by rw [h, map_zero])
     · refine Or.inr ⟨i, k, ψ a, ψ b, hb, ψ.map_mem ha, ψ.map_mem hb', hik, ?_⟩
       rw [hs, Localization.localRingHom_mk]
@@ -71,15 +71,15 @@ private noncomputable def twistSectionMap
     (hψ : HomogeneousIdeal.irrelevant ℬ ≤ HomogeneousIdeal.map ψ (HomogeneousIdeal.irrelevant 𝒜))
     (j : ℤ) (U : (Proj 𝒜).Opens)
     (s : Γ(twist 𝒜 j, U)) : Γ(twist ℬ j, map ψ hψ ⁻¹ᵁ U) :=
-  ⟨fun x ↦ twistFiberMap ψ hψ j x.1 (s.1 ⟨_, x.2⟩), by
+  ⟨fun x ↦ twistFiberMap ψ hψ j x.val (s.val ⟨_, x.property⟩), by
     rintro ⟨x, hx⟩
-    obtain ⟨W, hxW, e, i, k, hik, a, b, hb, hw⟩ := s.2 ⟨_, hx⟩
+    obtain ⟨W, hxW, e, i, k, hik, a, b, hb, hw⟩ := s.property ⟨_, hx⟩
     refine ⟨(map ψ hψ ⁻¹ᵁ W) ⊓ (map ψ hψ ⁻¹ᵁ U), ⟨hxW, hx⟩,
       Opens.infLERight _ _, i, k, hik, ψ.gradedAddHom i a, ψ.gradedAddHom k b,
-      fun y ↦ hb ⟨_, y.2.1⟩, fun y ↦ ?_⟩
-    change twistFiberMap ψ hψ j y.1 (s.1 (e ⟨_, y.2.1⟩)) = _
-    exact (congrArg (twistFiberMap ψ hψ j y.1) (hw ⟨_, y.2.1⟩)).trans
-      (twistFiberMap_mk ψ hψ j y.1 a b _ hik)⟩
+      fun y ↦ hb ⟨_, y.property.1⟩, fun y ↦ ?_⟩
+    change twistFiberMap ψ hψ j y.val (s.val (e ⟨_, y.property.1⟩)) = _
+    exact (congrArg (twistFiberMap ψ hψ j y.val) (hw ⟨_, y.property.1⟩)).trans
+      (twistFiberMap_mk ψ hψ j y.val a b _ hik)⟩
 
 /-- The pointwise fraction map is semilinear over the Proj structure-sheaf map. -/
 private theorem twistSectionMap_smul
@@ -92,10 +92,10 @@ private theorem twistSectionMap_smul
   funext x
   apply Subtype.ext
   exact (map_mul (Localization.localRingHom _ _ ψ.toRingHom rfl)
-    (c.1 ⟨_, x.2⟩).val (s.1 ⟨_, x.2⟩).val).trans
-      (congrArg (fun z ↦ z * (twistFiberMap ψ hψ j x.1 (s.1 ⟨_, x.2⟩)).val)
+    (c.val ⟨_, x.property⟩).val (s.val ⟨_, x.property⟩).val).trans
+      (congrArg (fun z ↦ z * (twistFiberMap ψ hψ j x.val (s.val ⟨_, x.property⟩)).val)
         (HomogeneousLocalization.val_localRingHom
-          (f := ψ) (hIJ := rfl) (c.1 ⟨_, x.2⟩)).symm)
+          (f := ψ) (hIJ := rfl) (c.val ⟨_, x.property⟩)).symm)
 
 /-- The pointwise fraction maps form a morphism to the pushforward twist. -/
 private noncomputable def twistPushforwardMap
@@ -134,8 +134,8 @@ private theorem twistPullbackMap_section
     (j : ℤ) (U : (Proj 𝒜).Opens)
     (s : Γ(twist 𝒜 j, U)) (x : map ψ hψ ⁻¹ᵁ U) :
     ((twistPullbackMap ψ hψ j).app (map ψ hψ ⁻¹ᵁ U)
-      (tensorPullbackSection (map ψ hψ) (twist 𝒜 j) U s)).1 x =
-        twistFiberMap ψ hψ j x.1 (s.1 ⟨_, x.2⟩) := by
+      (tensorPullbackSection (map ψ hψ) (twist 𝒜 j) U s)).val x =
+        twistFiberMap ψ hψ j x.val (s.val ⟨_, x.property⟩) := by
   have h := ((tensorPullbackSectionAdjunction (map ψ hψ)).homEquiv _ _).apply_symm_apply
     (twistPushforwardMap ψ hψ j)
   rw [Adjunction.homEquiv_unit] at h
@@ -144,10 +144,10 @@ private theorem twistPullbackMap_section
         tensorPullbackSection (map ψ hψ) (twist 𝒜 j) U s :=
     (Classical.choose_spec
       (existsUnique_tensorPullbackSectionAdjunction (map ψ hψ))).1 (twist 𝒜 j) U s
-  have he := congrArg (fun f ↦ (f.app U s).1 x) h
+  have he := congrArg (fun f ↦ (f.app U s).val x) h
   change (((twistPullbackMap ψ hψ j).app _)
-    (((tensorPullbackSectionAdjunction (map ψ hψ)).unit.app _).app U s)).1 x = _ at he
-  exact (congrArg (fun t ↦ ((twistPullbackMap ψ hψ j).app _ t).1 x) hn.symm).trans he
+    (((tensorPullbackSectionAdjunction (map ψ hψ)).unit.app _).app U s)).val x = _ at he
+  exact (congrArg (fun t ↦ ((twistPullbackMap ψ hψ j).app _ t).val x) hn.symm).trans he
 
 end GradedMap
 
@@ -186,8 +186,8 @@ theorem scalarExtension_twist_exists
   have hr : r = map ψ hψ := by
     apply (mapAffineOpenCover ψ hψ).openCover.hom_ext
     intro i
-    exact (hchart i.1 i.2 i.2.2 i.1.2).trans
-      (awayι_comp_map ψ hψ i.1.2 i.2 i.2.2).symm
+    exact (hchart i.1 i.2 i.2.property i.1.property).trans
+      (awayι_comp_map ψ hψ i.1.property i.2 i.2.property).symm
   subst r
   have hIso (j : ℤ) : IsIso (twistPullbackMap ψ hψ j) := by
     apply Hom.isIso_of_forall_bijective_app
@@ -200,7 +200,7 @@ theorem scalarExtension_twist_exists
         opensRange_awayι] using hx
     · intro W hW
       apply scalarExtension_twistMap_basicOpen_bijective 𝒜 ℬ β ψ hβψ hgraded hψ j
-        (twistPullbackMap ψ hψ j) ?_ i.1 i.2 i.2.2 i.1.2 W hW
+        (twistPullbackMap ψ hψ j) ?_ i.1 i.2 i.2.property i.1.property W hW
       intro U s x
       exact congrArg Subtype.val (twistPullbackMap_section ψ hψ j U s x)
   let θ (j : ℤ) := @asIso _ _ _ _ (twistPullbackMap ψ hψ j) (hIso j)
@@ -208,15 +208,15 @@ theorem scalarExtension_twist_exists
   intro j i k a b ha hb hik U hU s hs c x
   have he := congrArg Subtype.val (twistPullbackMap_section ψ hψ j U s x)
   have h := congrArg (Localization.localRingHom
-    (ProjectiveSpectrum.comap ψ hψ x.1).asHomogeneousIdeal.toIdeal
-    x.1.asHomogeneousIdeal.toIdeal ψ.toRingHom rfl) (hs ⟨_, x.2⟩)
+    (ProjectiveSpectrum.comap ψ hψ x.val).asHomogeneousIdeal.toIdeal
+    x.val.asHomogeneousIdeal.toIdeal ψ.toRingHom rfl) (hs ⟨_, x.property⟩)
   simp only [map_mul, Localization.localRingHom_mk,
     GradedRingHom.coe_toRingHom, OneMemClass.coe_one, map_one] at h
-  change (c.1 x).val *
+  change (c.val x).val *
     (((twistPullbackMap ψ hψ j).app _
-      (tensorPullbackSection (map ψ hψ) (twist 𝒜 j) U s)).1 x).val *
-        Localization.mk (ψ b) 1 = (c.1 x).val * Localization.mk (ψ a) 1
+      (tensorPullbackSection (map ψ hψ) (twist 𝒜 j) U s)).val x).val *
+        Localization.mk (ψ b) 1 = (c.val x).val * Localization.mk (ψ a) 1
   rw [he, mul_assoc]
-  exact congrArg (fun z ↦ (c.1 x).val * z) h
+  exact congrArg (fun z ↦ (c.val x).val * z) h
 
 end AlgebraicGeometry.Proj

@@ -183,6 +183,9 @@ private theorem augmentation_tests
         Epi φ → Function.Surjective (φ.hom.app (op t.1))) ∧
       (∀ x : t.1.left, ∃ y : ↥(pullback t.1.hom z),
         Specializes x ((pullback.fst t.1.hom z) y)) }
+  have : HasColimitsOfShape (Discrete J)
+      (Sheaf (ProEt.topology X) (ModuleCat.{u + 1} (ULift.{u + 1, u} A))) :=
+    Sheaf.instHasColimitsOfShape
   have hfg : a ≫ f = a ≫ g := by
     have H := congrArg
       (fun k ↦ Sigma.ι (fun t : J ↦ F.obj t.val.1) ⟨⟨W, a⟩, ha, hw, hs⟩ ≫ k) h
@@ -268,6 +271,8 @@ theorem closedLiftGeneratorPresentation
           Epi φ → Function.Surjective (φ.hom.app (op t.1))) ∧
         (∀ x : t.1.left, ∃ y : ↥(pullback t.1.hom z),
           Specializes x ((pullback.fst t.1.hom z) y)) }
+    have : HasColimitsOfShape (Discrete J) (Sheaf (ProEt.topology X) (ModuleCat.{u + 1} Λ)) :=
+      Sheaf.instHasColimitsOfShape
     have hlocal (t : J) : Function.Bijective
         (fun f : F.obj t.val.1 ⟶ N ↦ f ≫ a.unit.app N) := by
       let : IsAffine t.val.1.left := t.property.1

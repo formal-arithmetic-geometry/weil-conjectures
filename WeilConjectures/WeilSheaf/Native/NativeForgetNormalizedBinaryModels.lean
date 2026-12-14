@@ -341,8 +341,7 @@ theorem native_forget_normalized_binary_models
     apply NatTrans.ext
     funext Q
     exact ((nativeTensorBifunctor k₀ l X).flip.obj Q).map_add
-  let : ∀ P : ProEtaleWeilSheaf k₀ l X,
-      ((nativeTensorBifunctor k₀ l X).obj P).Additive := by
+  let : ∀ P : ProEtaleWeilSheaf k₀ l X, ((nativeTensorBifunctor k₀ l X).obj P).Additive := by
     intro P
     exact (tensorIhomAdjunction k₀ l X P).left_adjoint_additive
   have hchains := native_weil_tensor_chain k₀ l X
@@ -364,23 +363,19 @@ theorem native_forget_normalized_binary_models
   let V := U.mapHomologicalComplex (.up ℤ)
   let flip : V.obj (((nativeTensorTotal k₀ l X).obj P).obj T) ≅
       V.obj (CochainComplex.mapBifunctor T P (nativeTensorBifunctor k₀ l X)) :=
-    V.mapIso (HomologicalComplex.mapBifunctorFlipIso T P
-      (nativeTensorBifunctor k₀ l X) (.up ℤ))
+    V.mapIso (HomologicalComplex.mapBifunctorFlipIso T P (nativeTensorBifunctor k₀ l X) (.up ℤ))
   let c : V.obj (((nativeTensorTotal k₀ l X).obj P).obj T) ≅ V.obj P ⊗ V.obj T :=
     (flip ≪≫ chain T P) ≪≫ κ (V.obj T) (V.obj P)
   refine ⟨c, ?_, ?_⟩
   · intro p q n hpq
     have hqp : q + p = n := by omega
-    have hv : U.map (nativeOpenTensorInsertion k₀ l X P T p q n hpq) ≫
-          (flip ≪≫ chain T P).hom.f n =
+    have hv : U.map (nativeOpenTensorInsertion k₀ l X P T p q n hpq) ≫ (flip ≪≫ chain T P).hom.f n =
         (q * p).negOnePow • HomologicalComplex.ιMapBifunctor (V.obj T) (V.obj P)
           (ordinaryTensorBifunctor l (X ↘ Spec (CommRingCat.of k₀)).geometricFiber)
           (.up ℤ) q p n hqp := by
-      apply forgotten_flip_summand U (nativeTensorBifunctor k₀ l X)
-        P T (chain T P).hom p q n hpq
+      apply forgotten_flip_summand U (nativeTensorBifunctor k₀ l X) P T (chain T P).hom p q n hpq
       exact (hchain T P q p n hqp).trans (Category.id_comp _)
-    have hc := signed_summand_comp
-      (Mod.tensorπ (P.X p).carrier (T.X q).carrier)
+    have hc := signed_summand_comp (Mod.tensorπ (P.X p).carrier (T.X q).carrier)
       (U.map (nativeOpenTensorInsertion k₀ l X P T p q n hpq)).hom
       ((flip ≪≫ chain T P).hom.f n).hom ((κ (V.obj T) (V.obj P)).hom.f n).hom
       (HomologicalComplex.ιMapBifunctor (V.obj T) (V.obj P)
@@ -392,8 +387,7 @@ theorem native_forget_normalized_binary_models
       (by simpa only [Mod.comp_hom', Units.smul_def, Mod.zsmul_hom] using
         congrArg (fun z ↦ z.hom) hv)
       (hκ (V.obj T) (V.obj P) q p n hqp hpq)
-    simpa only [c, Iso.trans_hom, HomologicalComplex.comp_f, Mod.comp_hom',
-      Category.assoc] using hc
+    simpa only [c, Iso.trans_hom, HomologicalComplex.comp_f, Mod.comp_hom', Category.assoc] using hc
   · let C := nativeDerivedClosedComparison k₀ l X
     let M := C.homModels
     let F := nativeForget k₀ l X
@@ -402,28 +396,14 @@ theorem native_forget_normalized_binary_models
       unfold C nativeDerivedClosedComparison
       exact (native_closed_forgetful k₀ l X).2.2.2.2.choose_spec
     let N := ((nativeTensorTotal k₀ l X).obj P).obj T
-    have hres := Abelian.HasKInjectiveResolutions.exists_isKInjective N
-    let I := hres.choose
-    have hI := hres.choose_spec.1
-    let j := hres.choose_spec.2.choose
-    have hj := hres.choose_spec.2.choose_spec.2
-    have hnormalized := native_normalized_uncurry_map k₀ l X P T I hP hT hI j
-    let φ := hnormalized.choose
-    have hψ := hnormalized.choose_spec.1
-    have hloc := hnormalized.choose_spec.2
-    have hsources := native_hom_evaluation_square_all_sources k₀ l X
-      M C.homComparison hC.2.1 T I hI
-    have hUI := hsources.choose
-    let χ := hsources.choose_spec.choose
-    have hχ := hsources.choose_spec.choose_spec.1
-    have hs := hsources.choose_spec.choose_spec.2
+    obtain ⟨I, hI, j, -, hj⟩ := Abelian.HasKInjectiveResolutions.exists_isKInjective N
+    obtain ⟨φ, hψ, hloc⟩ := native_normalized_uncurry_map k₀ l X P T I hP hT hI j
+    obtain ⟨hUI, χ, hχ, hs⟩ :=
+      native_hom_evaluation_square_all_sources k₀ l X M C.homComparison hC.2.1 T I hI
     let φ' := V.map φ ≫ χ.hom
     have hUP := native_two_sided_kflat_forget k₀ l X P hP
     have hUT := native_two_sided_kflat_forget k₀ l X T hT
-    have hnormalized' := hnorm (V.obj T) (V.obj P) (V.obj I) hUT hUP hUI φ'
-    let ψ' := hnormalized'.choose
-    have hψ' := hnormalized'.choose_spec.1
-    have hloc' := hnormalized'.choose_spec.2
+    obtain ⟨ψ', hψ', hloc'⟩ := hnorm (V.obj T) (V.obj P) (V.obj I) hUT hUP hUI φ'
     let v := flip ≪≫ chain T P
     have hchain' : V.map j = v.hom ≫ ψ' := by
       apply HomologicalComplex.hom_ext
@@ -440,14 +420,12 @@ theorem native_forget_normalized_binary_models
           (q * p).negOnePow • HomologicalComplex.ιMapBifunctor (V.obj T) (V.obj P)
             (ordinaryTensorBifunctor l (X ↘ Spec (CommRingCat.of k₀)).geometricFiber)
             (.up ℤ) q p n hqp := by
-        apply forgotten_flip_summand U (nativeTensorBifunctor k₀ l X)
-          P T (chain T P).hom p q n hpq
+        apply forgotten_flip_summand U (nativeTensorBifunctor k₀ l X) P T (chain T P).hom p q n hpq
         exact (hchain T P q p n hqp).trans (Category.id_comp _)
       simp only [HomologicalComplex.comp_f]
       refine signed_uncurry_summand U _ _ _ _ _ _ _ (q * p).negOnePow hi
         (by simpa only [mul_comm p q] using hψ p q n hpq) (hψ' q p n hqp) ?_
-      have hproj := (Category.assoc (U.map (φ.f p)) (χ.hom.f p)
-        (CochainComplex.bifunctorHomπ
+      have hproj := (Category.assoc (U.map (φ.f p)) (χ.hom.f p) (CochainComplex.bifunctorHomπ
           (ordinaryIhomBifunctor l (X ↘ Spec (CommRingCat.of k₀)).geometricFiber)
           (V.obj T) (V.obj I) p q n hqp)).trans
         ((congrArg (U.map (φ.f p) ≫ ·) (hχ p q n hqp)).trans (U.map_comp _ _).symm)
@@ -460,8 +438,7 @@ theorem native_forget_normalized_binary_models
       (M.ordinaryRepresentatives.model (V.obj T) (V.obj I) hUI).inv
     have hf : F.map f ≫ C.homComparison.hom.app
           (op (DerivedCategory.Q.obj T), DerivedCategory.Q.obj I) =
-        δ.hom.app P ≫ f' ≫ M.ordinaryHom.map
-          (Prod.mkHom (δ.hom.app T).op (δ.inv.app I)) := by
+        δ.hom.app P ≫ f' ≫ M.ordinaryHom.map (Prod.mkHom (δ.hom.app T).op (δ.inv.app I)) := by
       simpa only [Functor.comp_map, Functor.map_comp, Category.assoc, f, f', φ'] using
         representative_hom_square DerivedCategory.Q (V ⋙ DerivedCategory.Q) F δ
           M.ordinaryHom P T I _ (M.weilRepresentatives.model T I hI)
@@ -473,8 +450,7 @@ theorem native_forget_normalized_binary_models
       C.homComparison hC.1 (DerivedCategory.Q.obj P) (DerivedCategory.Q.obj T)
       (DerivedCategory.Q.obj I) f
     simp only [Iso.app_hom, Iso.app_inv] at hunc
-    have hunc' := (congrArg
-      (C.ordinaryClosed.transpose (F.obj (DerivedCategory.Q.obj P))
+    have hunc' := (congrArg (C.ordinaryClosed.transpose (F.obj (DerivedCategory.Q.obj P))
         (F.obj (DerivedCategory.Q.obj T)) (F.obj (DerivedCategory.Q.obj I))).symm hf).symm.trans
       hunc
     let ρ := nativeOrdinaryClosedTensorIso C.ordinaryClosed S
@@ -488,8 +464,7 @@ theorem native_forget_normalized_binary_models
       have : QuasiIso j := hj
       have : IsIso (DerivedCategory.Q.map (V.map j)) := by infer_instance
       rw [hchain', Functor.map_comp] at this
-      exact (isIso_comp_left_iff (DerivedCategory.Q.map v.hom)
-        (DerivedCategory.Q.map ψ')).mp this
+      exact (isIso_comp_left_iff (DerivedCategory.Q.map v.hom) (DerivedCategory.Q.map ψ')).mp this
     have hmain : F.map (nativeOpenTensorModel k₀ l X P T hP hT).hom ≫
         δ.hom.app N ≫ DerivedCategory.Q.map v.hom =
       C.tensorComparison.hom.app (DerivedCategory.Q.obj P, DerivedCategory.Q.obj T) ≫
@@ -504,8 +479,7 @@ theorem native_forget_normalized_binary_models
         (model (V.obj T) (V.obj P) hUT).hom f' hloc hloc'
         (by simpa only [Functor.comp_map, Functor.map_comp] using
           congrArg DerivedCategory.Q.map hchain') hunc'
-    have hh := congrArg
-      (fun z ↦ z ≫ DerivedCategory.Q.map (κ (V.obj T) (V.obj P)).hom) hmain
+    have hh := congrArg (fun z ↦ z ≫ DerivedCategory.Q.map (κ (V.obj T) (V.obj P)).hom) hmain
     simp only [Category.assoc, hmodel'] at hh
     simpa only [C, F, δ, N, S, ρ, V, U, c, v, Iso.trans_hom, Functor.map_comp,
       WeilConjectures.CoefficientClosedStructure.tensor, Category.assoc,

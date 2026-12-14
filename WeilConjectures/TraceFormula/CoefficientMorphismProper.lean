@@ -76,9 +76,9 @@ lemma liftPoint_ofGraphFixedLocus [IsAlgClosed k] (hΦ : IsModelFrobenius Φ f�
     [Finite (FixedPoint Φ m)] (K : Dᵇc(X.left)⟦Profinite.padicAlgClRingObj ℓ⟧)
     (v : (boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ
       (frobeniusIterate Φ m)).obj K ⟶ K) (x : FixedPoint Φ m)
-    (hx : x.1 ≫ (ofGraph K (frobeniusIterate Φ m) v).c₁ =
-      x.1 ≫ (ofGraph K (frobeniusIterate Φ m) v).c₂) :
-    (ofGraphFixedLocus hΦ hm K v).liftPoint x.1 hx = sigmaPointι k (FixedPoint Φ m) x :=
+    (hx : x.val ≫ (ofGraph K (frobeniusIterate Φ m) v).c₁ =
+      x.val ≫ (ofGraph K (frobeniusIterate Φ m) v).c₂) :
+    (ofGraphFixedLocus hΦ hm K v).liftPoint x.val hx = sigmaPointι k (FixedPoint Φ m) x :=
   Fork.IsLimit.hom_ext (ofGraphFixedLocus hΦ hm K v).isLimit
     ((FixedLocus.liftPoint_ι _ _ _).trans (sigmaPointι_fixedPointsι Φ m x).symm)
 
@@ -106,15 +106,15 @@ theorem traceFormulaHolds_frobeniusIterate_of_isProper [IsAlgClosed k] [IsProper
   rw [← Correspondence.globalOperator_ofGraph]
   suffices h : End.of (trace (Correspondence.ofGraph K (frobeniusIterate Φ m) v).globalOperator) =
       ∑ x : FixedPoint Φ m,
-        End.of (trace (Correspondence.graphStalkMap K (frobeniusIterate Φ m) v x.1 x.2)) by
+        End.of (trace (Correspondence.graphStalkMap K (frobeniusIterate Φ m) v x.val x.property)) by
     simpa only [End.sum_asHom] using congrArg End.asHom h
   rw [(Correspondence.ofGraph K (frobeniusIterate Φ m) v).trace_globalOperator_eq_sum_localTerm F
       (fun _ ↦ point k) (sigmaPointι k (FixedPoint Φ m))
       (fun _ _ h ↦ disjoint_range_sigmaPointι k _ h) (iUnion_range_sigmaPointι k _)]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
-  have hc := Correspondence.isContractingAt_ofGraph_frobeniusIterate hΦ hm v x.1
-    (by simpa [Correspondence.ofGraph] using x.2.symm)
-  refine Correspondence.localTerm_traceClass_ofGraph_eq_trace_of_isContractingAt _ v F x.1 hc
+  have hc := Correspondence.isContractingAt_ofGraph_frobeniusIterate hΦ hm v x.val
+    (by simpa [Correspondence.ofGraph] using x.property.symm)
+  refine Correspondence.localTerm_traceClass_ofGraph_eq_trace_of_isContractingAt _ v F x.val hc
     (sigmaPointι k _ x) ?_
   rw [Correspondence.liftPoint_ofGraphFixedLocus hΦ hm K v x]
   ext y

@@ -75,7 +75,6 @@ private theorem single_left_unitor
     simp only [cupSingleTensorMap, Etale.singleCochainTensorIso, Iso.symm_inv,
       Iso.symm_hom, Iso.app_hom, Iso.app_inv, Iso.trans_hom,
       Category.assoc, tensorIso_hom, e]
-    rfl
   have hs : Functor.LaxMonoidal.ε (CochainComplex.singleFunctor C 0) =
       𝟙 (𝟙_ (CochainComplex C ℤ)) := by
     have hc : (Etale.singleCochainTensorIso (𝟙_ C) (𝟙_ C)).hom ≫

@@ -138,7 +138,7 @@ theorem mem_compositum_of_ΩMap_mem (H : SliceTrait.Hom ι c 𝒟₁ 𝒟₂) (h
       rw [adjoin_toSubfield]
       refine Subfield.closure_le.2 ?_
       rintro _ (⟨l, rfl⟩ | h)
-      · exact H.ΩMap_mem_compositum _ l.2
+      · exact H.ΩMap_mem_compositum _ l.property
       · rw [Set.mem_singleton_iff] at h
         subst h
         exact hx
@@ -151,7 +151,7 @@ theorem mem_compositum_of_ΩMap_mem (H : SliceTrait.Hom ι c 𝒟₁ 𝒟₂) (h
     intro h
     have : x ∈ (⊥ : IntermediateField L (𝒟₁).Ω) := h ▸ mem_adjoin_simple_self L x
     obtain ⟨l, hl⟩ := mem_bot.1 this
-    exact hxL (hl ▸ l.2)
+    exact hxL (hl ▸ l.property)
   -- the degree of finite Galois extensions of `L`
   have hdeg : ∀ r : ℕ, [Fact r.Prime] → (∀ n : ℕ, (n : ResidueField R₁) = 0 → r ∣ n) →
       ∀ N : IntermediateField L (𝒟₁).Ω, FiniteDimensional L N → IsGalois L N →
@@ -188,12 +188,12 @@ theorem mem_compositum_of_ΩMap_mem (H : SliceTrait.Hom ι c 𝒟₁ 𝒟₂) (h
       obtain ⟨θ, hθ, hθp⟩ := IsGalois.exists_not_mem_range_pow_sub_self_mem_range cΩ hM'deg
       obtain ⟨l, hl⟩ := hθp
       set θ₀ : (𝒟₁).Ω := ((θ : M') : (𝒟₁).Ω) with hθ₀
-      have hθ₀M : θ₀ ∈ M := hM'M θ.2
+      have hθ₀M : θ₀ ∈ M := hM'M θ.property
       have hαeq : (l : (𝒟₁).Ω) = θ₀ ^ cΩ - θ₀ := by
         have := congrArg (fun z : M' ↦ ((z : M') : (𝒟₁).Ω)) hl
         simpa using this
       obtain ⟨θ₁, hθ₁L, hθ₁⟩ := exists_artinSchreier_root_of_charP ha₁ halg₁ ha₂ halg₂ hb₁ hb₂
-        cΩ H hκ l.2 ⟨H.ΩMap θ₀, hmap θ₀ hθ₀M, by rw [← map_pow, ← map_sub, hαeq]⟩
+        cΩ H hκ l.property ⟨H.ΩMap θ₀, hmap θ₀ hθ₀M, by rw [← map_pow, ← map_sub, hαeq]⟩
       have hy : (θ₀ - θ₁) ^ cΩ = θ₀ - θ₁ := by
         rw [sub_pow_char]
         linear_combination -hθ₁ - hαeq
@@ -225,12 +225,12 @@ theorem mem_compositum_of_ΩMap_mem (H : SliceTrait.Hom ι c 𝒟₁ 𝒟₂) (h
       obtain ⟨θ, hθ, hθp⟩ := IsGalois.exists_not_mem_range_pow_mem_range q hζL hM'deg
       obtain ⟨l, hl⟩ := hθp
       set θ₀ : (𝒟₁).Ω := ((θ : M') : (𝒟₁).Ω) with hθ₀
-      have hθ₀M : θ₀ ∈ M := hM'M θ.2
+      have hθ₀M : θ₀ ∈ M := hM'M θ.property
       have hαeq : (l : (𝒟₁).Ω) = θ₀ ^ q := by
         have := congrArg (fun z : M' ↦ ((z : M') : (𝒟₁).Ω)) hl
         simpa using this
       obtain ⟨θ₁, hθ₁L, hθ₁⟩ := exists_pow_root_of_mixedChar ha₁ halg₁ ha₂ halg₂ hb₁ hb₂
-        q H hκ l.2 ⟨H.ΩMap θ₀, hmap θ₀ hθ₀M, by rw [← map_pow, hαeq]⟩
+        q H hκ l.property ⟨H.ΩMap θ₀, hmap θ₀ hθ₀M, by rw [← map_pow, hαeq]⟩
       have hθ₀0 : θ₀ ≠ 0 := by
         intro h
         exact hθ ⟨0, by

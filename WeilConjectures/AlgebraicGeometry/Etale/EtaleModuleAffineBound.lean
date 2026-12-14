@@ -41,6 +41,12 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 namespace AlgebraicGeometry
 
+/-- Evaluation of étale constant-ring module sheaves at an object is additive. -/
+local instance etaleConstantModule_evaluation_additive {Y : Scheme.{u}} (A : Type (u + 1))
+    [CommRing A] (U : Y.Etaleᵒᵖ) :
+    (SheafOfModules.evaluation (Scheme.etaleConstantModuleRing Y A) U).Additive :=
+  inferInstanceAs (SheafOfModules.forget _ ⋙ PresheafOfModules.evaluation _ U).Additive
+
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Higher cohomology of any constant-ring module sheaf on an affine étale object vanishes

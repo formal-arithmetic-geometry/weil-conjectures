@@ -95,7 +95,7 @@ variable (Λ) in
 /-- Precomposition with a continuous map `g : T' → T`, as a `Λ`-linear map. -/
 noncomputable def fieldFunctionsComp (g : C(T', T)) :
     fieldFunctions Λ T →ₗ[Λ] fieldFunctions Λ T' where
-  toFun f := ⟨f.1.comp g, comp_mem_fieldFunctions f.2 g⟩
+  toFun f := ⟨f.val.comp g, comp_mem_fieldFunctions f.property g⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -186,10 +186,10 @@ noncomputable def fieldFunctionsPresheafForgetIso :
     fieldFunctionsPresheaf.{u} Λ ⋙ forget (FieldCoefficients.{u} Λ) ≅
       (fieldFunctionsSubfunctor.{u} Λ).toFunctor :=
   NatIso.ofComponents (fun U ↦ Equiv.toIso
-    { toFun x := ⟨⟨fun t ↦ ULift.up (x.down.1 t), continuous_uliftUp.comp x.down.1.continuous⟩,
+    { toFun x := ⟨⟨fun t ↦ ULift.up (x.down.val t), continuous_uliftUp.comp x.down.val.continuous⟩,
         Set.mem_univ _⟩
       invFun s := ULift.up
-        ⟨(ContinuousMap.mk ULift.down continuous_uliftDown).comp s.1, Algebra.mem_top⟩
+        ⟨(ContinuousMap.mk ULift.down continuous_uliftDown).comp s.val, Algebra.mem_top⟩
       left_inv _ := rfl
       right_inv _ := rfl })
     fun _ ↦ by ext x; exact Subtype.ext (ContinuousMap.ext fun _ ↦ rfl)

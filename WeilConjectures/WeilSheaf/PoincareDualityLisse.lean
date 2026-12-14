@@ -73,6 +73,6 @@ theorem exists_isPerfPair_compactlySupportedCohomology_dual (d : ℕ)
       e' y ∘ₗ (F.compactlySupportedCohomology i).frobenius.symm.toLinearMap :=
     e.map_frobenius y
   change e' _ _ = e' y x
-  rw [he, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+  rw [he, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
 
 end AlgebraicGeometry.WeilSheaf

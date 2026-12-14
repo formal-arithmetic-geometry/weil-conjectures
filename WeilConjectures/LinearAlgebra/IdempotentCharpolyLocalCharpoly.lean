@@ -89,7 +89,7 @@ theorem exists_standardCover_idempotentCharpoly_eq_charpoly
   have hp : IsIdempotentElem p := by
     change p.comp p = p
     dsimp [p, P0]
-    rw [← Matrix.toLin'_mul]
+    rw [← Matrix.mulVecLin_mul]
     change Matrix.toLin' (reindexAlgEquiv A A b P * reindexAlgEquiv A A b P) = _
     rw [← map_mul, hP]
     rfl

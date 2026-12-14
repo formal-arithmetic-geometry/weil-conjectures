@@ -630,11 +630,11 @@ lemma exists_opens_of_relative_isOpenImmersion {S : Scheme.{u}}
       rw [← Over.w (hF.rep.snd g), IsOpenImmersion.lift_fac_assoc, Over.w a])
     have hd : d ≫ hF.rep.snd g = a := by ext; exact IsOpenImmersion.lift_fac _ _ _
     have := congr_arg (fun φ ↦ φ.app (op W) (ULift.up d)) hpb.w
-    have h₂ : P.map a.op x = ((hF.rep.fst g).app (op W) (ULift.up d)).1 := by
+    have h₂ : P.map a.op x = ((hF.rep.fst g).app (op W) (ULift.up d)).val := by
       rw [← hg, ← hd]
       exact this.symm
     rw [h₂]
-    exact ((hF.rep.fst g).app (op W) (ULift.up d)).2
+    exact ((hF.rep.fst g).app (op W) (ULift.up d)).property
 
 /-- **Recognising subfunctors representable by open immersions.** Conversely to
 `AlgebraicGeometry.exists_opens_of_relative_isOpenImmersion`, if for every `T` and
@@ -661,15 +661,15 @@ lemma relative_isOpenImmersion_of_exists_opens {S : Scheme.{u}}
       rw [op_comp, Functor.map_comp_apply]
     · replace h : d.down.left ≫ U.ι = d'.down.left ≫ U.ι := congr_arg (·.down.left) h
       exact ULift.ext (Over.OverMorphism.ext ((cancel_mono U.ι).1 h))
-    · replace h : e.1 = P.map a.down.op x := h
+    · replace h : e.val = P.map a.down.op x := h
       have hrange : Set.range a.down.left.base ⊆ Set.range U.ι.base := by
         rw [Scheme.Opens.range_ι, ← hU, ← h]
-        exact e.2
+        exact e.property
       let d : W.unop ⟶ b := Over.homMk (IsOpenImmersion.lift U.ι a.down.left hrange) (by
         simp [b, IsOpenImmersion.lift_fac_assoc])
       have hd : d ≫ snd = a.down := by ext; exact IsOpenImmersion.lift_fac _ _ _
       refine ⟨ULift.up d, Subtype.ext ?_, ULift.ext hd⟩
-      change P.map d.op (P.map snd.op x) = e.1
+      change P.map d.op (P.map snd.op x) = e.val
       rw [← Functor.map_comp_apply, ← op_comp, hd, h]
   · change IsOpenImmersion U.ι
     infer_instance
@@ -703,13 +703,13 @@ theorem isRepresentable_of_isSheaf_of_zariskiCovers {S : Scheme.{u}}
     (hcov : ZariskiCovers F) : P.IsRepresentable := by
   choose X e using fun i ↦ (hrep i).has_representation
   replace e := fun i ↦ (e i).some
-  let ξ (i : ι) : P.obj (op (X i)) := ((e i).homEquiv (𝟙 (X i))).1
-  have he (i : ι) {W : Over S} (b : W ⟶ X i) : ((e i).homEquiv b).1 = P.map b.op (ξ i) := by
+  let ξ (i : ι) : P.obj (op (X i)) := ((e i).homEquiv (𝟙 (X i))).val
+  have he (i : ι) {W : Over S} (b : W ⟶ X i) : ((e i).homEquiv b).val = P.map b.op (ξ i) := by
     rw [← Category.comp_id b, (e i).homEquiv_comp]
     rfl
   have hmem (i : ι) {W : Over S} (z : P.obj (op W)) :
       (∃ b : W ⟶ X i, z = P.map b.op (ξ i)) ↔ z ∈ (F i).obj (op W) := by
-    refine ⟨fun ⟨b, hb⟩ ↦ hb ▸ he i b ▸ ((e i).homEquiv b).2, fun h ↦ ?_⟩
+    refine ⟨fun ⟨b, hb⟩ ↦ hb ▸ he i b ▸ ((e i).homEquiv b).property, fun h ↦ ?_⟩
     refine ⟨(e i).homEquiv.symm ⟨z, h⟩, ?_⟩
     rw [← he, Equiv.apply_symm_apply]
   refine Scheme.LocalRepresentability.isRepresentable_of_isSheaf_over P hP X ξ

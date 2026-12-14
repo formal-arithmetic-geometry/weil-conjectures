@@ -53,12 +53,12 @@ theorem linearEquationLocalizationPolynomial (A : Type u) [CommRing A]
     letI : Algebra Af Bf := (Localization.awayMap (algebraMap A B) (f i)).toAlgebra
     let x : Fin r → Bf := fun j ↦ algebraMap B Bf (q (X j))
     ∃ e : MvPolynomial {j : Fin r // j ≠ i} Af ≃ₐ[Af] Bf,
-      e.toAlgHom = aeval (fun j ↦ x j.1) ∧
-      (∀ j : {j : Fin r // j ≠ i}, e.symm (x j.1) = X j) ∧
+      e.toAlgHom = aeval (fun j ↦ x j.val) ∧
+      (∀ j : {j : Fin r // j ≠ i}, e.symm (x j.val) = X j) ∧
       e.symm (x i) =
         C (IsLocalization.Away.invSelf (S := Af) (f i)) *
           (1 - ∑ j : {j : Fin r // j ≠ i},
-            C (algebraMap A Af (f j.1)) * X j) := by
+            C (algebraMap A Af (f j.val)) * X j) := by
   dsimp
   obtain ⟨e, he, hf⟩ := linearEquationLocalizationPolynomialCore A r f i
   refine ⟨e, he, hf, ?_⟩

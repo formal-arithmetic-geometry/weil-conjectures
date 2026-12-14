@@ -324,8 +324,8 @@ lemma exists_isFreeGenerator_slices (x : 𝟙_ _ ⟶ X) (y : 𝟙_ _ ⟶ Y)
   refine ⟨_, (v : Γ((X ⊗ Z).left, ⊤)) • _, hex, hey.units_smul v, ?_⟩
   have h1 : slicePt Z x ≫ (snd X Z).left = 𝟙 _ := by
     rw [← Over.comp_left, lift_snd, Over.id_left]
-  have h2 : (slicePt Z x).app ⊤ ((snd X Z).left.app ⊤ u.1) = u.1 := by
-    have h3 := congrArg (fun f ↦ f u.1) (Scheme.Hom.congr_app h1 ⊤)
+  have h2 : (slicePt Z x).app ⊤ ((snd X Z).left.app ⊤ u.val) = u.val := by
+    have h3 := congrArg (fun f ↦ f u.val) (Scheme.Hom.congr_app h1 ⊤)
     simp only [Scheme.Hom.comp_app, Scheme.Hom.id_app, CommRingCat.comp_apply] at h3
     exact h3.trans (by simp)
   refine hu.trans ?_
@@ -438,7 +438,7 @@ lemma injective_crossι_app (x : 𝟙_ _ ⟶ X) (y : 𝟙_ _ ⟶ Y) {O : ((X ⊗
         LinearMap.map_smul, he]
       congr 1
       simp only [μ, LinearMap.comp_apply, TensorProduct.AlgebraTensorModule.lTensor_tmul,
-        LinearEquiv.coe_coe, TensorProduct.AlgebraTensorModule.rid_tmul]
+        LinearEquiv.coe_toLinearMap, TensorProduct.AlgebraTensorModule.rid_tmul]
       rw [Scheme.Modules.Hom.app_presheaf_map, Scheme.Modules.Hom.comp_app,
         ConcreteCategory.comp_apply, Scheme.Modules.pullback_map_app_pullbackSection,
         Algebra.smul_def, mul_one]

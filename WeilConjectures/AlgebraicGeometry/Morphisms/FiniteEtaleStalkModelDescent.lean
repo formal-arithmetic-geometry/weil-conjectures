@@ -140,14 +140,14 @@ theorem FiniteEtale.exists_stalk_neighbourhood_model {S C : Scheme.{u}}
   let : IsConnected Iᵒᵖ := IsCofiltered.isConnected _
   let R := (orderDualEquivalence N).leftOp.functor
   let D₀ : N ⥤ Scheme.{u} :=
-    { obj := fun W ↦ W.1.toScheme
+    { obj := fun W ↦ W.val.toScheme
       map := fun a ↦ S.homOfLE (leOfHom a)
-      map_id := fun W ↦ S.homOfLE_rfl W.1
+      map_id := fun W ↦ S.homOfLE_rfl W.val
       map_comp := fun a b ↦ (S.homOfLE_homOfLE _ _).symm }
   let b₀ : Cone D₀ :=
     { pt := Spec (S.presheaf.stalk s)
       π :=
-        { app := fun W ↦ W.1.fromSpecStalkOfMem s W.2.2
+        { app := fun W ↦ W.val.fromSpecStalkOfMem s W.property.2
           naturality := fun W V a ↦ (hcompat V W (leOfHom a)).symm } }
   have hb₀ : IsLimit b₀ := by
     apply IsLimit.ofExistsUnique
@@ -159,10 +159,10 @@ theorem FiniteEtale.exists_stalk_neighbourhood_model {S C : Scheme.{u}}
   have hb : IsLimit b :=
     (Functor.Initial.isLimitWhiskerEquiv R b₀).symm hb₀
   let p : D ⟶ (Functor.const Iᵒᵖ).obj S :=
-    { app := fun i ↦ (R.obj i).1.ι
+    { app := fun i ↦ (R.obj i).val.ι
       naturality := by intro i j a; simp [D, D₀, homOfLE_ι] }
   have hbp (i : Iᵒᵖ) : b.π.app i ≫ p.app i = S.fromSpecStalk s :=
-    (R.obj i).1.fromSpecStalkOfMem_ι s (R.obj i).2.2
+    (R.obj i).val.fromSpecStalkOfMem_ι s (R.obj i).property.2
   let E : Iᵒᵖ ⥤ Scheme.{u} :=
     { obj := fun i ↦ Limits.pullback c (p.app i)
       map := fun a ↦ Limits.pullback.map _ _ _ _ (𝟙 C) (D.map a) (𝟙 S)
@@ -188,14 +188,14 @@ theorem FiniteEtale.exists_stalk_neighbourhood_model {S C : Scheme.{u}}
       w := by intro i; simp [d, ρ] }
   have hd : IsLimit d := isLimitOfIsPullbackOfIsConnected ρ d b v
     (fun i ↦ isPullback_pullback_map c _ _ (b.π.app i) (hbp i)) hb
-  have (i : Iᵒᵖ) : IsAffine (D.obj i) := (R.obj i).2.1
+  have (i : Iᵒᵖ) : IsAffine (D.obj i) := (R.obj i).property.1
   have (i : Iᵒᵖ) : CompactSpace (E.obj i) :=
     QuasiCompact.compactSpace_of_compactSpace (Limits.pullback.snd c (p.app i))
   have (i : Iᵒᵖ) : QuasiSeparatedSpace (E.obj i) :=
     quasiSeparatedSpace_of_quasiSeparated (Limits.pullback.snd c (p.app i))
   have {i j : Iᵒᵖ} (a : i ⟶ j) : IsAffineHom (D.map a) := by
-    let : IsAffine (R.obj i).1.toScheme := (R.obj i).2.1
-    let : IsAffine (R.obj j).1.toScheme := (R.obj j).2.1
+    let : IsAffine (R.obj i).val.toScheme := (R.obj i).property.1
+    let : IsAffine (R.obj j).val.toScheme := (R.obj j).property.1
     dsimp [D, D₀]
     infer_instance
   have {i j : Iᵒᵖ} (a : i ⟶ j) : IsAffineHom (E.map a) :=
@@ -210,7 +210,7 @@ theorem FiniteEtale.exists_stalk_neighbourhood_model {S C : Scheme.{u}}
   have := hqs
   obtain ⟨i, _, P, π, hfin, het, ψ, H⟩ :=
     exists_finiteEtale_refinement E d hd Q.obj.hom i₀ P₀ π₀ ψ₀ H₀
-  let W := (R.obj (Opposite.op i)).1
+  let W := (R.obj (Opposite.op i)).val
   let t : (c ⁻¹ᵁ W).toScheme ≅ E.obj (Opposite.op i) :=
     (isPullback_morphismRestrict c W).flip.isoPullback
   let l := d.π.app (Opposite.op i) ≫ t.inv
@@ -230,7 +230,7 @@ theorem FiniteEtale.exists_stalk_neighbourhood_model {S C : Scheme.{u}}
   have H' : IsPullback ψ Q.obj.hom f l :=
     H.of_iso (Iso.refl _) (Iso.refl _) (Iso.refl _) t.symm
       (by simp) (by simp) (by simp [f]) (by simp [l])
-  refine ⟨W, (R.obj (Opposite.op i)).2.2, V, l, hl, ?_⟩
+  refine ⟨W, (R.obj (Opposite.op i)).property.2, V, l, hl, ?_⟩
   exact ⟨ObjectProperty.isoMk _
     (MorphismProperty.Over.isoMk H'.isoPullback.symm H'.isoPullback_inv_snd)⟩
 

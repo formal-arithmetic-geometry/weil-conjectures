@@ -96,7 +96,7 @@ lemma inf_iSup_of_directed (S : Subobject X) (T : ι → Subobject X)
       zero := by ext i; exact Subobject.ofLE_inf_comp_arrow_comp_cokernel_π S (T i) }
   have hSC : SC.Exact := by
     apply ShortComplex.exact_of_f_is_kernel
-    refine evaluationJointlyReflectsLimits _ fun i => (KernelFork.isLimitMapConeEquiv _ _).2 ?_
+    refine evaluationJointlyReflectsLimits _ fun i => (KernelFork.isLimitMapConeEquiv _ _).invFun ?_
     exact Subobject.isLimitKernelForkInf S (T i)
   have hVU : (⨆ i, S ⊓ T i) ≤ ⨆ i, T i :=
     iSup_le fun i => _root_.inf_le_right.trans (le_iSup T i)

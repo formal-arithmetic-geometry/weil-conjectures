@@ -52,8 +52,8 @@ variable (L Ω : Type u) [Field L] [Field Ω] [Algebra L Ω]
 /-- The structure morphism `Spec K' ⟶ Spec L` factors through `Spec K` for `K ≤ K'`. -/
 @[reassoc (attr := simp)]
 lemma specMap_comp_specMap_algebraMap {K K' : FiniteIntermediateField L Ω} (h : K ≤ K') :
-    specMap h ≫ Spec.map (CommRingCat.ofHom (algebraMap L K.1)) =
-      Spec.map (CommRingCat.ofHom (algebraMap L K'.1)) := by
+    specMap h ≫ Spec.map (CommRingCat.ofHom (algebraMap L K.val)) =
+      Spec.map (CommRingCat.ofHom (algebraMap L K'.val)) := by
   rw [← Spec.map_comp]
   rfl
 
@@ -61,7 +61,7 @@ lemma specMap_comp_specMap_algebraMap {K K' : FiniteIntermediateField L Ω} (h :
 `Spec L`. -/
 @[simps]
 noncomputable def overDiagram : (FiniteIntermediateField L Ω)ᵒᵖ ⥤ Over (Spec (.of L)) where
-  obj K := Over.mk (Spec.map (CommRingCat.ofHom (algebraMap L K.unop.1)))
+  obj K := Over.mk (Spec.map (CommRingCat.ofHom (algebraMap L K.unop.val)))
   map f := Over.homMk (specMap (leOfHom f.unop)) (specMap_comp_specMap_algebraMap L Ω _)
   map_id K := Over.OverMorphism.ext ((specDiagram L Ω).map_id K)
   map_comp f g := Over.OverMorphism.ext ((specDiagram L Ω).map_comp f g)
@@ -69,8 +69,8 @@ noncomputable def overDiagram : (FiniteIntermediateField L Ω)ᵒᵖ ⥤ Over (S
 /-- The structure morphism `Spec Ω ⟶ Spec L` factors through `Spec K`. -/
 @[reassoc (attr := simp)]
 lemma specMap_algebraMap_comp_specMap_algebraMap (K : FiniteIntermediateField L Ω) :
-    Spec.map (CommRingCat.ofHom (algebraMap K.1 Ω)) ≫
-        Spec.map (CommRingCat.ofHom (algebraMap L K.1)) =
+    Spec.map (CommRingCat.ofHom (algebraMap K.val Ω)) ≫
+        Spec.map (CommRingCat.ofHom (algebraMap L K.val)) =
       Spec.map (CommRingCat.ofHom (algebraMap L Ω)) := by
   rw [← Spec.map_comp]
   rfl
@@ -80,7 +80,7 @@ lemma specMap_algebraMap_comp_specMap_algebraMap (K : FiniteIntermediateField L 
 noncomputable def overCone : Cone (overDiagram L Ω) where
   pt := Over.mk (Spec.map (CommRingCat.ofHom (algebraMap L Ω)))
   π :=
-    { app K := Over.homMk (Spec.map (CommRingCat.ofHom (algebraMap K.unop.1 Ω)))
+    { app K := Over.homMk (Spec.map (CommRingCat.ofHom (algebraMap K.unop.val Ω)))
         (specMap_algebraMap_comp_specMap_algebraMap L Ω K.unop)
       naturality _ _ f := Over.OverMorphism.ext ((specCone L Ω).π.naturality f) }
 
@@ -109,14 +109,14 @@ w-contractible ring, `Spec K ×_L X` is affine with w-contractible ring of globa
 lemma isAffine_and_isWContractibleRing_pullback (K : FiniteIntermediateField L Ω)
     {X : Scheme.{u}} (a : X ⟶ Spec (.of L)) {R : CommRingCat.{u}} [IsWContractibleRing R]
     (e : X ≅ Spec R) :
-    IsAffine (pullback (Spec.map (CommRingCat.ofHom (algebraMap L K.1))) a) ∧
-      IsWContractibleRing Γ(pullback (Spec.map (CommRingCat.ofHom (algebraMap L K.1))) a, ⊤) := by
-  have := K.2
-  have : IsFinite (Spec.map (CommRingCat.ofHom (algebraMap L K.1))) :=
+    IsAffine (pullback (Spec.map (CommRingCat.ofHom (algebraMap L K.val))) a) ∧
+      IsWContractibleRing Γ(pullback (Spec.map (CommRingCat.ofHom (algebraMap L K.val))) a, ⊤) := by
+  have := K.property
+  have : IsFinite (Spec.map (CommRingCat.ofHom (algebraMap L K.val))) :=
     (IsFinite.SpecMap_iff _).2 (RingHom.finite_algebraMap.2 inferInstance)
-  have : Algebra.FinitePresentation L K.1 :=
+  have : Algebra.FinitePresentation L K.val :=
     Algebra.FinitePresentation.of_finiteType.1 inferInstance
-  have : LocallyOfFinitePresentation (Spec.map (CommRingCat.ofHom (algebraMap L K.1))) :=
+  have : LocallyOfFinitePresentation (Spec.map (CommRingCat.ofHom (algebraMap L K.val))) :=
     (HasRingHomProperty.Spec_iff (P := @LocallyOfFinitePresentation)).2
       (RingHom.finitePresentation_algebraMap.2 inferInstance)
   exact isAffine_and_isWContractibleRing_of_isFinite (pullback.snd _ a ≫ e.hom)

@@ -49,21 +49,21 @@ private instance indexDirected (R : Type u) [CommRing R]
     IsDirected (PresentationIndex R M) (· ≤ ·) where
   directed i j := by
     classical
-    refine ⟨⟨(i.1.1 ∪ j.1.1, i.1.2 ⊔ j.1.2), i.2.1.sup j.2.1, ?_,
-      sup_le i.2.2.2 j.2.2.2⟩, ?_, ?_⟩
-    · exact sup_le (i.2.2.1.trans (Finsupp.supported_mono (Finset.coe_subset.mpr
-        Finset.subset_union_left))) (j.2.2.1.trans
+    refine ⟨⟨(i.val.1 ∪ j.val.1, i.val.2 ⊔ j.val.2), i.property.1.sup j.property.1, ?_,
+      sup_le i.property.2.2 j.property.2.2⟩, ?_, ?_⟩
+    · exact sup_le (i.property.2.1.trans (Finsupp.supported_mono (Finset.coe_subset.mpr
+        Finset.subset_union_left))) (j.property.2.1.trans
           (Finsupp.supported_mono (Finset.coe_subset.mpr Finset.subset_union_right)))
     · exact ⟨Finset.subset_union_left, le_sup_left⟩
     · exact ⟨Finset.subset_union_right, le_sup_right⟩
 
 private abbrev stageFree {R : Type u} [CommRing R]
     {M : Type v} [AddCommGroup M] [Module R M] (i : PresentationIndex R M) :=
-  Finsupp.supported R R (i.1.1 : Set M)
+  Finsupp.supported R R (i.val.1 : Set M)
 
 private abbrev stageRelations {R : Type u} [CommRing R]
     {M : Type v} [AddCommGroup M] [Module R M] (i : PresentationIndex R M) :=
-  i.1.2.comap (stageFree i).subtype
+  i.val.2.comap (stageFree i).subtype
 
 private abbrev stage {R : Type u} [CommRing R]
     {M : Type v} [AddCommGroup M] [Module R M] (i : PresentationIndex R M) :=
@@ -72,14 +72,14 @@ private abbrev stage {R : Type u} [CommRing R]
 private theorem stageFP {R : Type u} [CommRing R]
     {M : Type v} [AddCommGroup M] [Module R M] (i : PresentationIndex R M) :
     FinitePresentation R (stage i) := by
-  let e := Finsupp.supportedEquivFinsupp (R := R) (M := R) (i.1.1 : Set M)
+  let e := Finsupp.supportedEquivFinsupp (R := R) (M := R) (i.val.1 : Set M)
   let : FinitePresentation R (stageFree i) := FinitePresentation.of_equiv e.symm
   apply finitePresentation_of_surjective (stageRelations i).mkQ
     (stageRelations i).mkQ_surjective
   rw [Submodule.ker_mkQ]
   apply Submodule.fg_of_fg_map_injective (stageFree i).subtype Subtype.val_injective
-  simpa only [stageRelations, Submodule.map_comap_subtype, inf_eq_right.mpr i.2.2.1]
-    using i.2.1
+  simpa only [stageRelations, Submodule.map_comap_subtype, inf_eq_right.mpr i.property.2.1]
+    using i.property.1
 
 private def stageInclusion {R : Type u} [CommRing R]
     {M : Type v} [AddCommGroup M] [Module R M] {i j : PresentationIndex R M}
@@ -107,7 +107,7 @@ private def stageToModule {R : Type u} [CommRing R]
     {M : Type v} [AddCommGroup M] [Module R M] (i : PresentationIndex R M) :
     stage i →ₗ[R] M :=
   (stageRelations i).liftQ ((freeMap R M).comp (stageFree i).subtype)
-    (fun _ hx ↦ i.2.2.2 hx)
+    (fun _ hx ↦ i.property.2.2 hx)
 
 private def presentationCocone (R : Type u) [CommRing R]
     (M : Type v) [AddCommGroup M] [Module R M] : Cocone (presentationDiagram R M) where
@@ -125,7 +125,7 @@ private def singletonIndex {R : Type u} [CommRing R]
 
 private def basisAt {R : Type u} [CommRing R]
     {M : Type v} [AddCommGroup M] [Module R M] (i : PresentationIndex R M)
-    (m : M) (hm : m ∈ i.1.1) : stageFree i :=
+    (m : M) (hm : m ∈ i.val.1) : stageFree i :=
   ⟨Finsupp.single m 1, Finsupp.single_mem_supported R 1 hm⟩
 
 private def coconeFreeMap {R : Type u} [CommRing R]
@@ -141,17 +141,18 @@ private theorem coconeFreeMap_restrict {R : Type u} [CommRing R]
     (coconeFreeMap c).comp (stageFree i).subtype =
       (c.ι.app i).hom.comp (stageRelations i).mkQ := by
   classical
-  let e := Finsupp.supportedEquivFinsupp (R := R) (M := R) (i.1.1 : Set M)
+  let e := Finsupp.supportedEquivFinsupp (R := R) (M := R) (i.val.1 : Set M)
   have he : ((coconeFreeMap c).comp (stageFree i).subtype).comp e.symm.toLinearMap =
       ((c.ι.app i).hom.comp (stageRelations i).mkQ).comp e.symm.toLinearMap := by
     ext m
-    have hmi : singletonIndex (R := R) m.1 ≤ i :=
-      ⟨Finset.singleton_subset_iff.mpr m.2, bot_le⟩
-    have hw := congrArg (fun f ↦ f ((stageRelations (singletonIndex (R := R) m.1)).mkQ
-      (basisAt (singletonIndex (R := R) m.1) m.1 (by simp [singletonIndex])))) (c.w (homOfLE hmi))
-    have heq : e.symm (Finsupp.single m 1) = basisAt i m.1 m.2 := by
+    have hmi : singletonIndex (R := R) m.val ≤ i :=
+      ⟨Finset.singleton_subset_iff.mpr m.property, bot_le⟩
+    have hw := congrArg (fun f ↦ f ((stageRelations (singletonIndex (R := R) m.val)).mkQ
+      (basisAt (singletonIndex (R := R) m.val) m.val (by simp [singletonIndex]))))
+      (c.w (homOfLE hmi))
+    have heq : e.symm (Finsupp.single m 1) = basisAt i m.val m.property := by
       apply Subtype.ext
-      exact Finsupp.supportedEquivFinsupp_symm_single (i.1.1 : Set M) m 1
+      exact Finsupp.supportedEquivFinsupp_symm_single (i.val.1 : Set M) m 1
     change coconeFreeMap c (e.symm (Finsupp.single m 1)) =
       (c.ι.app i).hom ((stageRelations i).mkQ (e.symm (Finsupp.single m 1)))
     rw [heq]
@@ -203,7 +204,7 @@ private def presentationIsColimit (R : Type u) [CommRing R]
     apply ModuleCat.hom_ext
     apply Submodule.quot_hom_ext
     intro x
-    change presentationDesc c (ULift.up (freeMap R M x.1)) = _
+    change presentationDesc c (ULift.up (freeMap R M x.val)) = _
     rw [presentationDesc_free]
     exact LinearMap.congr_fun (coconeFreeMap_restrict c i) x
   uniq c f hf := by

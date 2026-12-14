@@ -366,13 +366,13 @@ lemma exists_isClosedImmersion_affineSpace {X Y : Scheme.{u}} [IsAffine X] [IsAf
   have hft : f.appTop.hom.FiniteType := HasRingHomProperty.appTop @LocallyOfFiniteType f ‹_›
   let := f.appTop.hom.toAlgebra
   obtain ⟨t, ht⟩ := hft.out
-  refine ⟨t, inferInstance, AffineSpace.homOfVector f (fun x : t ↦ x.1),
+  refine ⟨t, inferInstance, AffineSpace.homOfVector f (fun x : t ↦ x.val),
     AffineSpace.isClosedImmersion_homOfVector f _ ?_, AffineSpace.homOfVector_over f _⟩
   have h₁ := Algebra.adjoin_eq_ring_closure (R := Γ(Y, ⊤)) (A := Γ(X, ⊤)) (t : Set Γ(X, ⊤))
   rw [ht, Algebra.top_toSubring] at h₁
   have hA : Set.range ⇑(ConcreteCategory.hom f.appTop) =
       Set.range ⇑(algebraMap Γ(Y, ⊤) Γ(X, ⊤)) := rfl
-  have hB : Set.range (fun x : t ↦ x.1) = (t : Set Γ(X, ⊤)) := by
+  have hB : Set.range (fun x : t ↦ x.val) = (t : Set Γ(X, ⊤)) := by
     ext
     simp
   rw [hA, hB, ← h₁]

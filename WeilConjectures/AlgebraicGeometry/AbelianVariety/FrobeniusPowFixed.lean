@@ -69,18 +69,18 @@ theorem finite_setOf_geometricFrobenius_pow_fixed {m : ℕ} (hm : m ≠ 0) :
   set S := {P | geometricPointsAddEquiv (A := A)
     (FiniteField.geometricFrobeniusAlgEquivOfAlgebraic K (AlgebraicClosure K) ^ m) P = P}
   have hfix (P : S) :
-      (End.of (geometricFrobeniusField K).hom ^ m).asHom ≫ P.1.toMul.left = P.1.toMul.left := by
-    have h := congrArg (fun Q ↦ Q.toMul.left) P.2
+      (End.of (geometricFrobeniusField K).hom ^ m).asHom ≫ P.val.toMul.left = P.val.toMul.left := by
+    have h := congrArg (fun Q ↦ Q.toMul.left) P.property
     simp only [geometricPointsAddEquiv_apply, toMul_ofMul, Over.comp_left,
       Scheme.specAlgebraicClosureMap_left, hF] at h
     rw [ProEtale.CondensedRing.geometricFrobeniusField_hom_pow]
     exact h
   choose g hg using fun P : S ↦
-    ProEtale.CondensedRing.exists_comp_eq_of_geometricFrobenius_pow m P.1.toMul.left (hfix P)
+    ProEtale.CondensedRing.exists_comp_eq_of_geometricFrobenius_pow m P.val.toMul.left (hfix P)
   have hg' (P : S) : g P ≫ A.hom = Spec.map (CommRingCat.ofHom (algebraMap K L)) := by
     obtain ⟨φ, hφ⟩ := Spec.map_surjective (g P ≫ A.hom)
     rw [← hφ]
-    have h := Over.w P.1.toMul
+    have h := Over.w P.val.toMul
     rw [← hg P] at h
     change (Spec.map _ ≫ g P) ≫ A.hom = _ at h
     rw [Category.assoc, ← hφ, ← Spec.map_comp] at h
@@ -104,7 +104,7 @@ theorem eq_zero_of_galoisRepresentation_geometricFrobenius_pow_eq_self {m : ℕ}
       (FiniteField.geometricFrobeniusAlgEquivOfAlgebraic K (AlgebraicClosure K) ^ m) t = t) :
     t = 0 :=
   Subtype.ext <| AddCommGroup.eq_zero_of_mem_tateModule_of_forall_fixed _
-    (finite_setOf_geometricFrobenius_pow_fixed A hm.ne') t.2
+    (finite_setOf_geometricFrobenius_pow_fixed A hm.ne') t.property
     fun n ↦ congrFun (congrArg Subtype.val ht) n
 
 /-- No vector of the rational Tate module

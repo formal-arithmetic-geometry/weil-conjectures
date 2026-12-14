@@ -43,7 +43,7 @@ private theorem scalar_cochain_comm (s : R) {K L : CochainComplex A ℤ}
 
 private theorem cocone_δ_inl {K L : CochainComplex A ℤ} (f : K ⟶ L) :
     δ 0 1 (mappingCocone.inl f) =
-      -(Cochain.ofHom f).comp (mappingCocone.inr f).1 (zero_add 1) := by
+      -(Cochain.ofHom f).comp (mappingCocone.inr f).val (zero_add 1) := by
   simp only [mappingCocone.inl, Cochain.δ_rightShift (mappingCone.inl f)
     (-1) 0 1 (by omega) 0 (by omega), mappingCone.δ_inl]
   ext p q hpq
@@ -115,7 +115,7 @@ private noncomputable def cochainAdjunction (s : R) : cocone (A := A) s ⊣ coch
             ConeCoimage.map_f_snd_v, Category.assoc] }
 
 private noncomputable def first {K L : CochainComplex A ℤ} (f : K ⟶ L) (q : ℤ) :=
-  (mappingCone.fst f).1.v q (q + 1) rfl
+  (mappingCone.fst f).val.v q (q + 1) rfl
 
 private noncomputable def second {K L : CochainComplex A ℤ} (f : K ⟶ L) (q : ℤ) :=
   (mappingCone.snd f).v q q (add_zero q)

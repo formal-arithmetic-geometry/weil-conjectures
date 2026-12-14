@@ -136,7 +136,7 @@ theorem exists_artinSchreier_root (p : ℕ) [Fact p.Prime] [CharP Ω p] {β : D.
   -- the residue field of `𝒪` is purely inseparable over that of `R'`
   have hint : ∀ y : 𝒪, _root_.IsIntegral (ResidueField D.R) (residue 𝒪 y) := by
     intro y
-    obtain ⟨f, hfm, hfy⟩ : _root_.IsIntegral D.R (y : D.Ω) := y.2
+    obtain ⟨f, hfm, hfy⟩ : _root_.IsIntegral D.R (y : D.Ω) := y.property
     refine ⟨f.map (residue D.R), hfm.map _, ?_⟩
     have h0 : Polynomial.eval₂ ρ y f = 0 := Subtype.ext (by
       simp only [ZeroMemClass.coe_zero]

@@ -57,10 +57,10 @@ theorem exists_directed_artinian_flat_subalgebras
         Ideal.map A.val.toRingHom (@IsLocalRing.maximalIdeal A _ hA) =
           IsLocalRing.maximalIdeal Λ ∧ EssFiniteType k A) ∧
       (∀ (T : Type (max u v w)) [CommRing T] [Algebra k T]
-        (f : ∀ A : S, A.1 →ₐ[k] T),
-        (∀ (A B : S) (h : A.1 ≤ B.1),
+        (f : ∀ A : S, A.val →ₐ[k] T),
+        (∀ (A B : S) (h : A.val ≤ B.val),
           (f B).comp (Subalgebra.inclusion h) = f A) →
-        ∃! g : Λ →ₐ[k] T, ∀ A : S, g.comp A.1.val = f A) := by
+        ∃! g : Λ →ₐ[k] T, ∀ A : S, g.comp A.val.val = f A) := by
   classical
   obtain ⟨σ, t, c, hσ, ht, hc, hgen⟩ :=
     exists_artinian_coefficient_presentation k Λ p hp hH
@@ -107,23 +107,23 @@ theorem exists_directed_artinian_flat_subalgebras
     exact hgood (c0 ∪ s) Finset.subset_union_left
   · intro T _ _ f hf
     have : Nonempty S := ⟨⟨A ∅, ⟨∅, rfl⟩⟩⟩
-    have hdir' : Directed (· ≤ ·) (fun B : S => B.1) := by
+    have hdir' : Directed (· ≤ ·) (fun B : S => B.val) := by
       intro B C
-      obtain ⟨D, hD, hBD, hCD⟩ := hSdir B.1 B.2 C.1 C.2
+      obtain ⟨D, hD, hBD, hCD⟩ := hSdir B.val B.property C.val C.property
       exact ⟨⟨D, hD⟩, hBD, hCD⟩
-    have htop' : (⊤ : Subalgebra k Λ) ≤ ⨆ B : S, B.1 := by
+    have htop' : (⊤ : Subalgebra k Λ) ≤ ⨆ B : S, B.val := by
       intro x _
       obtain ⟨B, hB, hx⟩ := hcover x
-      exact le_iSup (fun B : S => B.1) ⟨B, hB⟩ hx
+      exact le_iSup (fun B : S => B.val) ⟨B, hB⟩ hx
     let gtop : (⊤ : Subalgebra k Λ) →ₐ[k] T :=
-      Subalgebra.iSupLift (fun B : S => B.1) hdir' f
+      Subalgebra.iSupLift (fun B : S => B.val) hdir' f
         (fun B C h => (hf B C h).symm) ⊤ htop'
     let g : Λ →ₐ[k] T := gtop.comp Subalgebra.topEquiv.symm.toAlgHom
-    have hg : ∀ B : S, g.comp B.1.val = f B := by
+    have hg : ∀ B : S, g.comp B.val.val = f B := by
       intro B
       ext x
       change gtop ⟨(x : Λ), _⟩ = f B x
-      exact Subalgebra.iSupLift_mk (fun B : S => B.1) x (by trivial)
+      exact Subalgebra.iSupLift_mk (fun B : S => B.val) x (by trivial)
     refine ⟨g, hg, ?_⟩
     intro g' hg'
     ext x

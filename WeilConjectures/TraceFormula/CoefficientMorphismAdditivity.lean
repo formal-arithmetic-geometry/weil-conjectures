@@ -206,12 +206,12 @@ theorem TraceFormulaHolds.of_isCompl [IsSepClosed k]
   rw [trace_compactPullback_comp_eq_add hcompl hj hi K ψ, hU, hZ]
   refine Eq.trans ?_ (Fintype.sum_equiv (fixedRationalPointsSumEquiv hcompl hj hi)
     (fun s ↦ trace (Correspondence.graphStalkMap K Φ ψ
-      (fixedRationalPointsSumEquiv hcompl hj hi s).1
-      (fixedRationalPointsSumEquiv hcompl hj hi s).2)) _ fun _ ↦ rfl)
+      (fixedRationalPointsSumEquiv hcompl hj hi s).val
+      (fixedRationalPointsSumEquiv hcompl hj hi s).property)) _ fun _ ↦ rfl)
   rw [Fintype.sum_sum_type]
   simp only [fixedRationalPointsSumEquiv_inl, fixedRationalPointsSumEquiv_inr]
   exact congrArg₂ (· + ·)
-    (Fintype.sum_congr _ _ fun y ↦ trace_graphStalkMap_upperStar hj K ψ y.1 y.2)
-    (Fintype.sum_congr _ _ fun z ↦ trace_graphStalkMap_upperStar hi K ψ z.1 z.2)
+    (Fintype.sum_congr _ _ fun y ↦ trace_graphStalkMap_upperStar hj K ψ y.val y.property)
+    (Fintype.sum_congr _ _ fun z ↦ trace_graphStalkMap_upperStar hi K ψ z.val z.property)
 
 end AlgebraicGeometry.ProEtale.CondensedRing

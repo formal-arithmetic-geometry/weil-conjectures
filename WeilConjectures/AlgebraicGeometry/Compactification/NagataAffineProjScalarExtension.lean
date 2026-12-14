@@ -53,7 +53,7 @@ theorem lem_nagata_affine_proj_scalar_extension
           Spec.map (CommRingCat.ofHom (HomogeneousLocalization.Away.map ψ f)) ≫
             Proj.awayι 𝒜 f hf hn) ∧
       (⨆ (p : {p : ℕ × A // p.2 ∈ 𝒜 p.1 ∧ 0 < p.1}),
-        Proj.basicOpen ℬ (ψ p.1.2)) = ⊤ ∧
+        Proj.basicOpen ℬ (ψ p.val.2)) = ⊤ ∧
       (∀ r' : Proj ℬ ⟶ Proj 𝒜,
         (∀ (n : ℕ) (f : A), f ∈ 𝒜 n → 0 < n →
           r' ⁻¹ᵁ Proj.basicOpen 𝒜 f = Proj.basicOpen ℬ (ψ f)) →
@@ -125,11 +125,11 @@ theorem lem_nagata_affine_proj_scalar_extension
     intro i
     simp only [Scheme.AffineOpenCover.openCover_f, Proj.mapAffineOpenCover_f,
       Proj.opensRange_awayι]
-    exact le_iSup_of_le ⟨(i.1, i.2), i.2.2, i.1.2⟩ le_rfl
+    exact le_iSup_of_le ⟨(i.1, i.2), i.2.property, i.1.property⟩ le_rfl
   · intro r'  hpre hchart
     apply (Proj.mapAffineOpenCover ψ hψ).openCover.hom_ext
     intro i
-    exact (hchart i.1 i.2 i.2.2 i.1.2).trans
-      (Proj.awayι_comp_map ψ hψ i.1.2 i.2 i.2.2).symm
+    exact (hchart i.1 i.2 i.2.property i.1.property).trans
+      (Proj.awayι_comp_map ψ hψ i.1.property i.2 i.2.property).symm
 
 end AlgebraicGeometry

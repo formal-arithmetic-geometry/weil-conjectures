@@ -212,7 +212,7 @@ theorem trdegAt_snd_le (t : ↑(pullback f g)) :
       · rw [pushout.inr_desc_assoc, ofPointTensor, pushout.inr_desc]
         rfl
     rw [← hψ]
-    exact (pushout.desc i₁ i₂ hd r).2
+    exact (pushout.desc i₁ i₂ hd r).property
   unfold Hom.trdegAt
   refine Algebra.trdeg_le_of_isAlgebraic_adjoin_range f₁ f₁.toRingHom.injective ⟨fun z ↦ ?_⟩
   obtain ⟨a, b, hb, hab⟩ := exists_mul_ofPointTensor_eq t z

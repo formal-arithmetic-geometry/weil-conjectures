@@ -97,11 +97,11 @@ variable {Z Y : Over (Spec (.of k))}
 mate of the inverse of the pullback comparison under the adjunctions `g^* ⊣ Rg_*`, that is, the
 unit of `g^* ⊣ Rg_*`, the pullback comparison and the counit. -/
 noncomputable def boundedConstructibleLowerStarExtendScalars :
-    PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.1 g ⋙
+    PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.val g ⋙
         boundedConstructibleExtendScalars Y.left ℓ E ⟶
       boundedConstructibleExtendScalars Z.left ℓ E ⋙
         ContinuousMapRingObj.boundedConstructibleLowerStar ℓ E g :=
-  mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E.1 g)
+  mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E.val g)
     (ContinuousMapRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E g)
     (boundedConstructibleUpperStarExtendScalarsIso ℓ E g).inv
 
@@ -114,14 +114,14 @@ theorem isIso_boundedConstructibleLowerStarExtendScalars :
   have := noetherianSpace_left_of_over Z
   exact Rationalization.isIso_mateEquiv_of_isLocalization (M := Submonoid.powers (ℓ : ℤ))
     (boundedConstructibleExtendScalars Y.left ℓ E) (boundedConstructibleExtendScalars Z.left ℓ E)
-    (PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E.1 g)
+    (PadicIntegersRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E.val g)
     (ContinuousMapRingObj.boundedConstructibleUpperStarLowerStarAdjunction ℓ E g)
     (boundedConstructibleUpperStarExtendScalarsIso ℓ E g)
 
 /-- **(Push)** on bounded constructible complexes, for the inclusion `𝒪_E ⟶ E`:
 `Rg_*^{𝒪_E} ⋙ T_Y ≅ T_Z ⋙ Rg_*^E`. -/
 noncomputable def boundedConstructibleLowerStarExtendScalarsIso :
-    PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.1 g ⋙
+    PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E.val g ⋙
         boundedConstructibleExtendScalars Y.left ℓ E ≅
       boundedConstructibleExtendScalars Z.left ℓ E ⋙
         ContinuousMapRingObj.boundedConstructibleLowerStar ℓ E g :=
@@ -143,10 +143,10 @@ variable {U X : Over (Spec (.of k))}
 immersion `j`: `j_!^{𝒪_E} ⋙ T_X ≅ T_U ⋙ j_!^E`, the restriction of
 `ProEtale.CondensedRing.derivedOpenImmersionShriekIso`. -/
 noncomputable def boundedConstructibleOpenImmersionLowerShriekExtendScalarsIso :
-    boundedConstructibleOpenImmersionLowerShriek (Profinite.padicIntegersRingObj ℓ E.1) ℓ j ⋙
+    boundedConstructibleOpenImmersionLowerShriek (Profinite.padicIntegersRingObj ℓ E.val) ℓ j ⋙
         boundedConstructibleExtendScalars X.left ℓ E ≅
       boundedConstructibleExtendScalars U.left ℓ E ⋙
-        boundedConstructibleOpenImmersionLowerShriek (Profinite.continuousMapRingObj E.1) ℓ j :=
+        boundedConstructibleOpenImmersionLowerShriek (Profinite.continuousMapRingObj E.val) ℓ j :=
   ((ObjectProperty.fullyFaithfulι _).whiskeringRight _).preimageIso
     (Functor.associator _ _ _ ≪≫
       Functor.isoWhiskerLeft _ (boundedConstructibleExtendScalarsCompatibility X.left ℓ E) ≪≫
@@ -178,7 +178,7 @@ variable {X Y : Over (Spec (.of k))}
 (Push) for the proper `g`. -/
 noncomputable def boundedConstructibleLowerShriekOfCompactificationExtendScalarsIso
     {f : X ⟶ Y} (c : Compactification f.left) :
-    PadicIntegersRingObj.boundedConstructibleLowerShriekOfCompactification ℓ E.1 c ⋙
+    PadicIntegersRingObj.boundedConstructibleLowerShriekOfCompactification ℓ E.val c ⋙
         boundedConstructibleExtendScalars Y.left ℓ E ≅
       boundedConstructibleExtendScalars X.left ℓ E ⋙
         ContinuousMapRingObj.boundedConstructibleLowerShriekOfCompactification ℓ E
@@ -196,7 +196,7 @@ variable (f : X ⟶ Y)
 `Rf_!^{𝒪_E} ⋙ T_Y ≅ T_X ⋙ Rf_!^E`, along the chosen
 compactification. -/
 noncomputable def boundedConstructibleLowerShriekExtendScalarsIso :
-    PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.1 f ⋙
+    PadicIntegersRingObj.boundedConstructibleLowerShriek ℓ E.val f ⋙
         boundedConstructibleExtendScalars Y.left ℓ E ≅
       boundedConstructibleExtendScalars X.left ℓ E ⋙
         ContinuousMapRingObj.boundedConstructibleLowerShriek ℓ E f :=
@@ -207,18 +207,18 @@ noncomputable def boundedConstructibleLowerShriekExtendScalarsIso :
 `β : Rf^!_{𝒪_E} ⋙ T_X ⟶ T_Y ⋙ Rf^!_E`, the mate of the inverse of (Shriek)
 (`boundedConstructibleLowerShriekExtendScalarsIso`) under the adjunctions `Rf_! ⊣ Rf^!`. -/
 noncomputable def boundedConstructibleUpperShriekExtendScalars :
-    PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 f ⋙
+    PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val f ⋙
         boundedConstructibleExtendScalars X.left ℓ E ⟶
       boundedConstructibleExtendScalars Y.left ℓ E ⋙
         ContinuousMapRingObj.boundedConstructibleUpperShriek ℓ E f :=
-  mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
+  mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f)
     (ContinuousMapRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f)
     (boundedConstructibleLowerShriekExtendScalarsIso ℓ E f).inv
 
 /-- The exchange for `f^!` as the mate of a two-square. -/
 lemma boundedConstructibleUpperShriekExtendScalars_eq_mateEquiv :
     boundedConstructibleUpperShriekExtendScalars ℓ E f =
-      (mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
+      (mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f)
         (ContinuousMapRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f)
         (TwoSquare.mk _ _ _ _
           (boundedConstructibleLowerShriekExtendScalarsIso ℓ E f).inv)) :=
@@ -232,13 +232,13 @@ theorem isIso_boundedConstructibleUpperShriekExtendScalars :
   have := noetherianSpace_left_of_over Y
   exact Rationalization.isIso_mateEquiv_of_isLocalization (M := Submonoid.powers (ℓ : ℤ))
     (boundedConstructibleExtendScalars X.left ℓ E) (boundedConstructibleExtendScalars Y.left ℓ E)
-    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
+    (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f)
     (ContinuousMapRingObj.boundedConstructibleUpperShriekAdjunction ℓ E f)
     (boundedConstructibleLowerShriekExtendScalarsIso ℓ E f)
 
 /-- The exchange for `f^!` as an isomorphism `Rf^!_{𝒪_E} ⋙ T_X ≅ T_Y ⋙ Rf^!_E`. -/
 noncomputable def boundedConstructibleUpperShriekExtendScalarsIso :
-    PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 f ⋙
+    PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.val f ⋙
         boundedConstructibleExtendScalars X.left ℓ E ≅
       boundedConstructibleExtendScalars Y.left ℓ E ⋙
         ContinuousMapRingObj.boundedConstructibleUpperShriek ℓ E f :=

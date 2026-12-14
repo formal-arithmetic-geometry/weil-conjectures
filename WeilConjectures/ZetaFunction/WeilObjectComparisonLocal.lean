@@ -65,7 +65,7 @@ def HasLocalWeilObjectComparison
     ∀ (n : ℕ)
       (y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ (n + 1))),
       ι (weilStalkTraceAlternatingSum l (n + 1) _
-        (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).2.2 K') =
+        (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).property.2 K') =
         K.traceFunction (n + 1) y
 
 /-- A Weil complex `K` on `X₀` *satisfies the Grothendieck–Lefschetz formula* if, for every `n`,
@@ -92,7 +92,7 @@ theorem map_weilStalkTraceAlternatingSum_eq_finsum_traceFunction (K : WeilComple
     (hloc : ∀ (n : ℕ)
       (y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ (n + 1))),
       ι (weilStalkTraceAlternatingSum l (n + 1) _
-        (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).2.2 K') =
+        (frobeniusFixedPointsReflOfFieldPoint (X := overSpec X) n y).property.2 K') =
         K.traceFunction (n + 1) y) (n : ℕ) :
     ι (weilStalkTraceAlternatingSum l (n + 1) (specAlgebraicClosure k₀)
         (specAlgebraicClosure_comp_pow (n + 1))
@@ -100,7 +100,7 @@ theorem map_weilStalkTraceAlternatingSum_eq_finsum_traceFunction (K : WeilComple
       ∑ᶠ y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ (n + 1)),
         K.traceFunction (n + 1) y := by
   set eqv := (fieldPointsEquivFrobeniusFixedPointsRefl (X := overSpec (k₀ := k₀) X) n).symm
-  have heqv : ∀ x, ι (weilStalkTraceAlternatingSum l (n + 1) x.1 x.2.2 K') =
+  have heqv : ∀ x, ι (weilStalkTraceAlternatingSum l (n + 1) x.val x.property.2 K') =
       K.traceFunction (n + 1) (eqv x) := by
     intro x
     obtain ⟨y, rfl⟩ := (fieldPointsEquivFrobeniusFixedPointsRefl n).surjective x

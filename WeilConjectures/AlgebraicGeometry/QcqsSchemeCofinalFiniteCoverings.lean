@@ -50,8 +50,8 @@ theorem qcqs_scheme_cofinal_finite_affine_open_coverings
       rw [Set.mem_iUnion]
       exact ⟨x, hxU x⟩)
   let J := {x : X // x ∈ t}
-  let U' : J → X.Opens := fun j ↦ U j.1
-  let a' : J → A := fun j ↦ a j.1
+  let U' : J → X.Opens := fun j ↦ U j.val
+  let a' : J → A := fun j ↦ a j.val
   refine ⟨J, inferInstance, U', a', ?_, ?_, ?_, ?_⟩
   · apply TopologicalSpace.IsOpenCover.mk
     apply le_antisymm le_top
@@ -61,9 +61,9 @@ theorem qcqs_scheme_cofinal_finite_affine_open_coverings
     obtain ⟨hi, hxi⟩ := Set.mem_iUnion.mp hxi
     exact ⟨⟨i, hi⟩, hxi⟩
   · intro j
-    exact hUaff j.1
+    exact hUaff j.val
   · intro j
-    exact hUsub j.1
+    exact hUsub j.val
   · intro j j'
     exact QuasiSeparatedSpace.inter_isCompact _ _ (U' j).isOpen (hUaff j).isCompact
       (U' j').isOpen (hUaff j').isCompact

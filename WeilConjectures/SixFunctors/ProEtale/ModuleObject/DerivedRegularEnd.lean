@@ -97,11 +97,16 @@ theorem exists_distinguished_derivedRegularEndSMul_derivedExtendScalars (w : r.h
   have := (extendScalars φ).isIso_leftDerivedFunctorCounit_app_of_kFlat P hP
   let e₁ : DerivedCategory.Q.obj P ≅ K :=
     asIso (DerivedCategory.Q.map π) ≪≫ DerivedCategory.Q.objObjPreimageIso K
+  let e₃₀ : ((comap φ).mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q).obj
+      (((extendScalars φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ≅
+      (comap φ).mapDerivedCategory.obj (DerivedCategory.Q.obj
+        (((extendScalars φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)) :=
+    ((comap φ).mapDerivedCategoryFactors.app
+        (((extendScalars φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)).symm
   let e₃ : DerivedCategory.Q.obj
       (((extendScalars φ ⋙ comap φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ≅
       (comap φ).mapDerivedCategory.obj ((extendScalars φ).leftDerivedFunctor.obj K) :=
-    ((comap φ).mapDerivedCategoryFactors.app
-        (((extendScalars φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)).symm ≪≫
+    e₃₀ ≪≫
       (comap φ).mapDerivedCategory.mapIso
         ((DerivedCategory.quotientCompQhIso (Mod C S)).app
             (((extendScalars φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)).symm ≪≫

@@ -48,5 +48,7 @@ def integralShiftedLinePullIso {X S : Scheme.{u}} (f : X ⟶ S)
     (shiftFunctor _ (2 : ℤ)).mapIso
       ((upperStar (Profinite.padicIntegersRingObj ℓ E.val)
           f).singleFunctorCompLeftDerivedFunctorIso.app _ ≪≫
-        (DerivedCategory.singleFunctor _ 0).mapIso (integralLinePullIso ℓ E f))
+        (by
+          simpa only [Functor.comp_obj] using
+            (DerivedCategory.singleFunctor _ 0).mapIso (integralLinePullIso ℓ E f)))
 end AlgebraicGeometry.ProEtale.CondensedRing.IntegralRestriction

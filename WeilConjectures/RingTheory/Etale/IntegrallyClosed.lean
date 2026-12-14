@@ -80,7 +80,7 @@ theorem Algebra.Etale.isDomain_and_isIntegrallyClosed_of_isLocalization {R B : T
       simpa [π] using hx
     · simp [h])
   have hunit (s : q.primeCompl) : IsUnit (π s) := by
-    refine isUnit_iff_ne_zero.2 fun hs ↦ s.2 ?_
+    refine isUnit_iff_ne_zero.2 fun hs ↦ s.property ?_
     exact (‹q.IsPrime›.mem_or_mem (hπ s hs ▸ q.zero_mem)).resolve_right hi
   let φ : Bq →+* Ai i := IsLocalization.lift (M := q.primeCompl) hunit
   have hφ : Function.Injective φ := (injective_iff_map_eq_zero φ).2 fun z hz ↦ by

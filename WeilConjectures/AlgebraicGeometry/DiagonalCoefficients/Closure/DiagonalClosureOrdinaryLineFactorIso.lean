@@ -165,11 +165,11 @@ theorem diagonalClosure_ordinaryLine_factor_isIso
   let : IsSifted (PadicAlgCl.FiniteIntermediateField l) := IsFiltered.isSifted
   let : ∀ E, MonObj (A.obj E) := by
     change ∀ E : PadicAlgCl.FiniteIntermediateField l,
-      MonObj (condensedRingObj.{u} (Profinite.continuousMapRingObj.{u} E.1) X)
+      MonObj (condensedRingObj.{u} (Profinite.continuousMapRingObj.{u} E.val) X)
     infer_instance
   let : ∀ E, ModObj (A.obj E) (M.obj E) := by
     change ∀ E : PadicAlgCl.FiniteIntermediateField l,
-      ModObj (condensedRingObj.{u} (Profinite.continuousMapRingObj.{u} E.1) X)
+      ModObj (condensedRingObj.{u} (Profinite.continuousMapRingObj.{u} E.val) X)
         (spRationalTwist X l E).X
     exact fun E ↦ (spRationalTwist X l E).mod
   let cA := (upperStarFromPoint X).mapCocone (Profinite.padicAlgClRingObjCocone l)

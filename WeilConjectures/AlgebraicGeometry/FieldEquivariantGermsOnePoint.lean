@@ -327,15 +327,16 @@ theorem onePoint_selected_lift_section
     obtain ⟨Y, y, z, rfl⟩ := q.toPresheafFiber_jointly_surjective (P := F.obj) m
     obtain ⟨τ, hτ⟩ := exists_algEquiv_extending_separableClosure K Ks Ω g
     let τA : A ≃ₐ[K] A :=
-      { toFun := fun x ↦ ⟨τ x, mem_algebraicClosure_iff'.mpr
-          ((mem_algebraicClosure_iff'.mp x.property).map τ.toAlgHom)⟩
-        invFun := fun x ↦ ⟨τ.symm x, mem_algebraicClosure_iff'.mpr
-          ((mem_algebraicClosure_iff'.mp x.property).map τ.symm.toAlgHom)⟩
-        left_inv := fun x ↦ Subtype.ext (τ.symm_apply_apply x)
-        right_inv := fun x ↦ Subtype.ext (τ.apply_symm_apply x)
-        map_mul' := fun x y ↦ Subtype.ext (map_mul τ (x : Ω) (y : Ω))
-        map_add' := fun x y ↦ Subtype.ext (map_add τ (x : Ω) (y : Ω))
-        commutes' := fun k ↦ Subtype.ext (τ.commutes k) }
+      .ofCommutes
+        { toFun := fun x ↦ ⟨τ x, mem_algebraicClosure_iff'.mpr
+            ((mem_algebraicClosure_iff'.mp x.property).map τ.toAlgHom)⟩
+          invFun := fun x ↦ ⟨τ.symm x, mem_algebraicClosure_iff'.mpr
+            ((mem_algebraicClosure_iff'.mp x.property).map τ.symm.toAlgHom)⟩
+          left_inv := fun x ↦ Subtype.ext (τ.symm_apply_apply x)
+          right_inv := fun x ↦ Subtype.ext (τ.apply_symm_apply x)
+          map_mul' := fun x y ↦ Subtype.ext (map_mul τ (x : Ω) (y : Ω))
+          map_add' := fun x y ↦ Subtype.ext (map_add τ (x : Ω) (y : Ω)) }
+        fun k ↦ Subtype.ext (τ.commutes k)
     have hτA : (algebraMap Ks A).comp g.toRingHom =
         τA.toRingHom.comp (algebraMap Ks A) := by
       ext k

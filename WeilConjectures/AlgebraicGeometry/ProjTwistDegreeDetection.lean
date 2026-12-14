@@ -72,11 +72,11 @@ theorem twist_degree_detection
     (z : LocalizedModule.Away f A)
     (hz : ∀ p : basicOpen 𝒜 f,
       IsLocalization.map (M := Submonoid.powers f)
-      (T := p.1.asHomogeneousIdeal.toIdeal.primeCompl)
-      (Localization.AtPrime p.1.asHomogeneousIdeal.toIdeal) (RingHom.id A)
-      (Submonoid.powers_le.mpr p.2) z ∈
+      (T := p.val.asHomogeneousIdeal.toIdeal.primeCompl)
+      (Localization.AtPrime p.val.asHomogeneousIdeal.toIdeal) (RingHom.id A)
+      (Submonoid.powers_le.mpr p.property) z ∈
         HomogeneousLocalization.degreePart 𝒜
-          p.1.asHomogeneousIdeal.toIdeal.primeCompl k) :
+          p.val.asHomogeneousIdeal.toIdeal.primeCompl k) :
     z ∈ degreeZeroFractions (fun n : ℕ ↦ (𝒜 n : Set A))
       (fun n : ℕ ↦ {y : A | if 0 ≤ k + n then y ∈ 𝒜 (k + n).toNat else y = 0})
       (Submonoid.powers f) := by
@@ -94,8 +94,8 @@ theorem twist_degree_detection
     intro p
     have hp := hz p
     rw [← has, IsLocalization.map_mk'] at hp
-    have hi0 := twist_local_component_zero 𝒜 p.1.asHomogeneousIdeal k a s (r * b)
-      hsdeg ((Submonoid.powers_le.mpr p.2) s.prop) hp i hi
+    have hi0 := twist_local_component_zero 𝒜 p.val.asHomogeneousIdeal k a s (r * b)
+      hsdeg ((Submonoid.powers_le.mpr p.property) s.prop) hp i hi
     rw [map_zero, IsLocalization.map_eq, RingHom.id_apply]
     exact hi0
   by_cases hk : 0 ≤ k + (r * b : ℕ)

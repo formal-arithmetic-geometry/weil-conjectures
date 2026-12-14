@@ -34,7 +34,7 @@ private noncomputable abbrev endpoint
     (A : HomologicalComplex₂ (ModuleCat.{v} R) (ComplexShape.down ℕ)
       (ComplexShape.down ℕ)) (n : ℕ) :=
   DirectSum.component R (ZigzagIndex n)
-    (fun i : ZigzagIndex n ↦ (A.X i.1.1).X i.1.2) ⟨(0, n), by simp⟩
+    (fun i : ZigzagIndex n ↦ (A.X i.val.1).X i.val.2) ⟨(0, n), by simp⟩
 
 private lemma endpoint_cycle {R : Type u} [CommRing R]
     (A : HomologicalComplex₂ (ModuleCat.{v} R) (ComplexShape.down ℕ)
@@ -47,7 +47,7 @@ private lemma endpoint_cycle {R : Type u} [CommRing R]
     have ha := a.property 0 n (by omega)
     have he : ((A.d 1 0).f n)
         (DirectSum.component R (ZigzagIndex (n + 1))
-          (fun i : ZigzagIndex (n + 1) ↦ (A.X i.1.1).X i.1.2)
+          (fun i : ZigzagIndex (n + 1) ↦ (A.X i.val.1).X i.val.2)
           ⟨(1, n), by omega⟩ a.val) =
         ((A.X 0).d (n + 1) n) (endpoint A (n + 1) a.val) := by
       exact sub_eq_zero.mp ha
@@ -56,7 +56,7 @@ private lemma endpoint_cycle {R : Type u} [CommRing R]
     have hz := HomologicalComplex.congr_hom (A.d_pOpcycles 1 0) n
     have hzero := ConcreteCategory.congr_hom hz
       (DirectSum.component R (ZigzagIndex (n + 1))
-        (fun i : ZigzagIndex (n + 1) ↦ (A.X i.1.1).X i.1.2)
+        (fun i : ZigzagIndex (n + 1) ↦ (A.X i.val.1).X i.val.2)
         ⟨(1, n), by omega⟩ a.val)
     dsimp at hc hzero
     rw [he] at hzero
@@ -163,7 +163,7 @@ theorem exists_zigzagToRowCokernel
     let e := fun A : HomologicalComplex₂ (ModuleCat.{v} R) (ComplexShape.down ℕ)
       (ComplexShape.down ℕ) =>
       DirectSum.component R (ZigzagIndex n)
-        (fun i : ZigzagIndex n => (A.X i.1.1).X i.1.2) ⟨(0, n), by simp⟩
+        (fun i : ZigzagIndex n => (A.X i.val.1).X i.val.2) ⟨(0, n), by simp⟩
     ∃ ρ : ∀ A : HomologicalComplex₂ (ModuleCat.{v} R) (ComplexShape.down ℕ)
         (ComplexShape.down ℕ), zigzagModule A n →ₗ[R] (C A).homology n,
       (∀ A q, Function.Surjective ((π A).f q) ∧

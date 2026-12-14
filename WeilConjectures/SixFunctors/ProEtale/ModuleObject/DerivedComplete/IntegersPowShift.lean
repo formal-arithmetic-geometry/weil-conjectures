@@ -145,7 +145,7 @@ theorem isIso_sub_powShift_continuousMapSheafMulConst
   have := compactSpace_integers ℓ E
   refine Sheaf.isIso_sub_powShift_of_bijective _ fun U ↦ ?_
   have hT (x : integers ℓ E) : ‖x‖ ≤ 1 :=
-    NNReal.coe_le_coe.2 ((mem_integers_iff ℓ E x).1 x.2)
+    NNReal.coe_le_coe.2 ((mem_integers_iff ℓ E x).1 x.property)
   have ht : ‖ϖ‖ < 1 := norm_lt_one_of_mem_maximalIdeal ℓ E hϖ
   have hc : CompleteSpace (integers ℓ E) := complete_of_compact
   have key := ContinuousMap.bijective_sub_const_mul_succ (W := U.unop.left) hT ht

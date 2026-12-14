@@ -56,7 +56,7 @@ noncomputable def opensToEtalePullbackNatTrans :
       (pullback.condition (f := (zariskiSpaceOpens V).ι) (g := t))
     simp only [Scheme.Hom.comp_apply] at h
     change t (pullback.snd (zariskiSpaceOpens V).ι t a) ∈ zariskiSpaceOpens V
-    exact h ▸ (pullback.fst (zariskiSpaceOpens V).ι t a).2)
+    exact h ▸ (pullback.fst (zariskiSpaceOpens V).ι t a).property)
   naturality _ _ _ := opensEtale_hom_ext _ _
 
 instance : (Opens.map t.zariskiSpaceMap).IsContinuous (Opens.grothendieckTopology T.zariskiSpace)

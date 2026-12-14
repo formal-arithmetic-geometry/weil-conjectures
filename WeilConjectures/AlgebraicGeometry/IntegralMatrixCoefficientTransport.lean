@@ -102,7 +102,7 @@ private lemma integral_extended_regular_coefficient (ℓ : ℕ) [Fact ℓ.Prime]
   let I := integralFunctionInclusion ℓ E X
   have hs : φ ≫ eS = eR ≫ I :=
     chartComparison_naturality X (continuousIntegers ℓ E) E
-      (continuousIntegers ℓ E).subtype continuous_subtype_val
+      (continuousIntegers ℓ E).subtype continuous_subtypeVal
   have h := conjugated_morphism_square (𝟭 _) eR eS φ I p.hom q hs hq
   exact congrArg (fun k ↦ ((k.hom.app (op (Scheme.ProEt.mk (𝟙 X))))
     (ULift.up 1)).down x) h

@@ -57,10 +57,11 @@ set_option backward.isDefEq.respectTransparency false in
 vanishes in the strict henselization: it is killed by a section not vanishing at `v`, whose image
 in the strict henselization is a unit. -/
 lemma colimit_ι_strictHenselizationDiagram_eq_zero_of_germ_eq_zero
-    (x : AffinePointedEtaleNeighborhood s) (c : Γ(x.obj.1.left, ⊤)) (p : Spec (.of Ω))
-    (h : x.obj.1.left.presheaf.germ ⊤ (x.obj.2.left p) trivial c = 0) :
+    (x : AffinePointedEtaleNeighborhood s) (c : Γ(x.obj.obj.left, ⊤)) (p : Spec (.of Ω))
+    (h : x.obj.obj.left.presheaf.germ ⊤ (x.obj.val.left p) trivial c = 0) :
     colimit.ι (strictHenselizationDiagram s) (op x) c = 0 := by
-  obtain ⟨m, hmc, hne⟩ := exists_mul_eq_zero_of_germ_eq_zero (V := x.obj.1.left) x.obj.2.left p c h
+  obtain ⟨m, hmc, hne⟩ := exists_mul_eq_zero_of_germ_eq_zero (V := x.obj.obj.left) x.obj.val.left p
+      c h
   have hunit : IsUnit (colimit.ι (strictHenselizationDiagram s) (op x) m) := by
     rw [isUnit_iff_strictHenselizationEval_ne_zero]
     have e := congr($(ι_strictHenselizationEval s x) m)
@@ -86,15 +87,15 @@ theorem isDomain_strictHenselization_of_isRegular : IsDomain (strictHenselizatio
   have hw (c) : colimit.ι (strictHenselizationDiagram s) k ((strictHenselizationDiagram s).map f c)
       = colimit.ι (strictHenselizationDiagram s) (op x) c := by
     rw [← CommRingCat.comp_apply, colimit.w]
-  have : Etale k.unop.obj.1.hom := k.unop.obj.1.prop
+  have : Etale k.unop.obj.obj.hom := k.unop.obj.obj.prop
   have : IsDomain
-      (k.unop.obj.1.left.presheaf.stalk (k.unop.obj.2.left (default : Spec (.of Ω)))) := by
-    have := isRegularLocalRing_stalk_of_etale (X := k.unop.obj.1.left) (Y := S) k.unop.obj.1.hom
+      (k.unop.obj.obj.left.presheaf.stalk (k.unop.obj.val.left (default : Spec (.of Ω)))) := by
+    have := isRegularLocalRing_stalk_of_etale (X := k.unop.obj.obj.left) (Y := S) k.unop.obj.obj.hom
       (fun y ↦ IsRegular.isRegularLocalRing_stalk (X := S) y)
-      (k.unop.obj.2.left (default : Spec (.of Ω)))
+      (k.unop.obj.val.left (default : Spec (.of Ω)))
     infer_instance
-  have h0 := congrArg (k.unop.obj.1.left.presheaf.germ ⊤
-    (k.unop.obj.2.left (default : Spec (.of Ω))) trivial) hf
+  have h0 := congrArg (k.unop.obj.obj.left.presheaf.germ ⊤
+    (k.unop.obj.val.left (default : Spec (.of Ω))) trivial) hf
   rw [map_mul, map_zero] at h0
   rw [← hw, ← hw]
   rcases mul_eq_zero.mp h0 with h | h

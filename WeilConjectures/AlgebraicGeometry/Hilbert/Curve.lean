@@ -66,28 +66,28 @@ lemma IsInvertible.fg_ideal {E : X.IdealSheafData} (hE : E.IsInvertible) (U : X.
   let s : Set Γ(X, U) := {g | ((E.ideal U).map
     (X.presheaf.map (homOfLE (X.basicOpen_le g)).op).hom).IsPrincipal}
   have hs : Ideal.span s = ⊤ := by
-    rw [← U.2.self_le_iSup_basicOpen_iff]
+    rw [← U.property.self_le_iSup_basicOpen_iff]
     intro x hxU
     obtain ⟨W, hxW, hW⟩ := hE x
-    obtain ⟨g, hgW, hxg⟩ := U.2.exists_basicOpen_le ⟨x, hxW⟩ hxU
+    obtain ⟨g, hgW, hxg⟩ := U.property.exists_basicOpen_le ⟨x, hxW⟩ hxU
     refine TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨g, ?_⟩, hxg⟩
     obtain ⟨a, -, ha⟩ := E.isRegularPrincipal_ideal_of_le (V := X.affineBasicOpen g) hgW hW
     change Submodule.IsPrincipal _
     rw [map_ideal_basicOpen, ha]
     exact ⟨⟨a, rfl⟩⟩
   refine Ideal.fg_of_localizationSpan s hs fun g ↦ ?_
-  have := U.2.isLocalization_basicOpen g.1
-  let e := IsLocalization.algEquiv (Submonoid.powers g.1) Γ(X, X.basicOpen g.1)
-    (Localization.Away g.1)
-  have he : (E.ideal U).map (algebraMap Γ(X, U) (Localization.Away g.1)) =
-      ((E.ideal U).map (X.presheaf.map (homOfLE (X.basicOpen_le g.1)).op).hom).map
-        (e : Γ(X, X.basicOpen g.1) →+* Localization.Away g.1) := by
+  have := U.property.isLocalization_basicOpen g.val
+  let e := IsLocalization.algEquiv (Submonoid.powers g.val) Γ(X, X.basicOpen g.val)
+    (Localization.Away g.val)
+  have he : (E.ideal U).map (algebraMap Γ(X, U) (Localization.Away g.val)) =
+      ((E.ideal U).map (X.presheaf.map (homOfLE (X.basicOpen_le g.val)).op).hom).map
+        (e : Γ(X, X.basicOpen g.val) →+* Localization.Away g.val) := by
     rw [Ideal.map_map]
     congr 1
     ext r
     exact (e.commutes r).symm
   rw [he]
-  obtain ⟨a, ha⟩ := g.2.principal
+  obtain ⟨a, ha⟩ := g.property.principal
   rw [ha]
   exact ⟨{e a}, by rw [Ideal.map_span, Set.image_singleton, Finset.coe_singleton]; rfl⟩
 
@@ -97,7 +97,7 @@ noncomputable def colon (D E : X.IdealSheafData) (hE : ∀ U, (E.ideal U).FG) :
     X.IdealSheafData where
   ideal U := (D.ideal U).colon (E.ideal U : Set Γ(X, U))
   map_ideal_basicOpen U f := by
-    have := U.2.isLocalization_basicOpen f
+    have := U.property.isLocalization_basicOpen f
     rw [← D.map_ideal_basicOpen, ← E.map_ideal_basicOpen]
     exact Ideal.map_colon_of_isLocalization (Submonoid.powers f) _ _ (hE U)
 
@@ -124,7 +124,7 @@ lemma ideal_colon_of_eq_span {D E : X.IdealSheafData} (hE : ∀ U, (E.ideal U).F
 `v` and `g` non-zerodivisors. -/
 lemma exists_affineOpens_eq_span_mul {D E : X.IdealSheafData} (hD : D.IsInvertible)
     (hE : E.IsInvertible) (hle : D ≤ E) {x : X} {O : X.Opens} (hxO : x ∈ O) :
-    ∃ W : X.affineOpens, x ∈ W.1 ∧ W.1 ≤ O ∧ ∃ v g : Γ(X, W), v ∈ nonZeroDivisors Γ(X, W) ∧
+    ∃ W : X.affineOpens, x ∈ W.val ∧ W.val ≤ O ∧ ∃ v g : Γ(X, W), v ∈ nonZeroDivisors Γ(X, W) ∧
       g ∈ nonZeroDivisors Γ(X, W) ∧ E.ideal W = Ideal.span {v} ∧
         D.ideal W = Ideal.span {v * g} := by
   obtain ⟨W, hxW, hWO, ⟨w, hw, hwD⟩, ⟨v, hv, hvE⟩⟩ :=
@@ -140,9 +140,9 @@ lemma exists_affineOpens_eq_span_mul {D E : X.IdealSheafData} (hD : D.IsInvertib
 
 /-- Two ideal sheaves agreeing on a family of affine opens covering `X` are equal. -/
 lemma ext_of_forall_exists {I₁ I₂ : X.IdealSheafData} (P : X.affineOpens → Prop)
-    (hP : ∀ x : X, ∃ W : X.affineOpens, x ∈ W.1 ∧ P W)
+    (hP : ∀ x : X, ∃ W : X.affineOpens, x ∈ W.val ∧ P W)
     (h : ∀ W, P W → I₁.ideal W = I₂.ideal W) : I₁ = I₂ := by
-  refine ext_of_iSup_eq_top (ι := {W // P W}) (fun W ↦ W.1) ?_ fun W ↦ h W.1 W.2
+  refine ext_of_iSup_eq_top (ι := {W // P W}) (fun W ↦ W.val) ?_ fun W ↦ h W.val W.property
   rw [eq_top_iff]
   intro x _
   obtain ⟨W, hx, hW⟩ := hP x
@@ -193,11 +193,11 @@ variable {Y T : Scheme.{u}}
 composite of `Γ(T, U) ⟶ Γ(Y, W)` with the quotient map by `I(W)`, up to isomorphism; in
 particular it is flat if and only if `Γ(Y, W) ⧸ I(W)` is flat over `Γ(T, U)`. -/
 lemma flat_appLE_subschemeι_comp_iff (π : Y ⟶ T) (I : Y.IdealSheafData) (U : T.Opens)
-    (W : Y.affineOpens) (hWU : W.1 ≤ π ⁻¹ᵁ U) :
-    ((I.subschemeι ≫ π).appLE U (I.subschemeι ⁻¹ᵁ W.1)
+    (W : Y.affineOpens) (hWU : W.val ≤ π ⁻¹ᵁ U) :
+    ((I.subschemeι ≫ π).appLE U (I.subschemeι ⁻¹ᵁ W.val)
         (by rw [Scheme.Hom.comp_preimage]; exact I.subschemeι.preimage_mono hWU)).hom.Flat ↔
       ((Ideal.Quotient.mk (I.ideal W)).comp (π.appLE U W hWU).hom).Flat := by
-  rw [← Scheme.Hom.appLE_comp_appLE _ _ _ W.1 _ hWU le_rfl, Scheme.Hom.appLE_eq_app,
+  rw [← Scheme.Hom.appLE_comp_appLE _ _ _ W.val _ hWU le_rfl, Scheme.Hom.appLE_eq_app,
     subschemeι_app, CommRingCat.hom_comp, CommRingCat.hom_comp, RingHom.comp_assoc,
     RingHom.Flat.comp_iff_of_bijective_left]
   · rfl
@@ -232,15 +232,15 @@ lemma flat_subschemeι_mul_comp (π : Y ⟶ T) {I J : Y.IdealSheafData} (hI : I.
     (x := π ((I * J).subschemeι x)) trivial
   obtain ⟨W, hxW, hWU, ⟨a, ha, haI⟩, ⟨b, hb, hbJ⟩⟩ :=
     exists_affineOpens_isRegularPrincipal hI hJ (x := (I * J).subschemeι x) (O := π ⁻¹ᵁ U) hxU
-  refine ⟨⟨U, hU⟩, ⟨_, W.2.preimage (I * J).subschemeι⟩, hxW,
+  refine ⟨⟨U, hU⟩, ⟨_, W.property.preimage (I * J).subschemeι⟩, hxW,
     by rw [Scheme.Hom.comp_preimage]; exact (I * J).subschemeι.preimage_mono hWU, ?_⟩
   rw [flat_appLE_subschemeι_comp_iff π _ U W hWU, flat_quotient_iff, ideal_mul, Pi.mul_apply,
     haI, hbJ, Ideal.span_singleton_mul_span_singleton]
   have h₁ := HasRingHomProperty.appLE (P := @Flat) (I.subschemeι ≫ π) inferInstance ⟨U, hU⟩
-    ⟨_, W.2.preimage I.subschemeι⟩
+    ⟨_, W.property.preimage I.subschemeι⟩
     (by rw [Scheme.Hom.comp_preimage]; exact I.subschemeι.preimage_mono hWU)
   have h₂ := HasRingHomProperty.appLE (P := @Flat) (J.subschemeι ≫ π) inferInstance ⟨U, hU⟩
-    ⟨_, W.2.preimage J.subschemeι⟩
+    ⟨_, W.property.preimage J.subschemeι⟩
     (by rw [Scheme.Hom.comp_preimage]; exact J.subschemeι.preimage_mono hWU)
   rw [flat_appLE_subschemeι_comp_iff π _ U W hWU, flat_quotient_iff, haI] at h₁
   rw [flat_appLE_subschemeι_comp_iff π _ U W hWU, flat_quotient_iff, hbJ] at h₂
@@ -451,15 +451,15 @@ lemma flat_subschemeι_colon_comp (π : Y ⟶ T) {D E : Y.IdealSheafData} (hD : 
     (x := π ((D.colon E hE.fg_ideal).subschemeι x)) trivial
   obtain ⟨W, hxW, hWU, v, g, hv, -, hvE, hgD⟩ := exists_affineOpens_eq_span_mul hD hE hle
     (x := (D.colon E hE.fg_ideal).subschemeι x) (O := π ⁻¹ᵁ U) hxU
-  refine ⟨⟨U, hU⟩, ⟨_, W.2.preimage (D.colon E hE.fg_ideal).subschemeι⟩, hxW,
+  refine ⟨⟨U, hU⟩, ⟨_, W.property.preimage (D.colon E hE.fg_ideal).subschemeι⟩, hxW,
     by rw [Scheme.Hom.comp_preimage]; exact (D.colon E _).subschemeι.preimage_mono hWU, ?_⟩
   rw [flat_appLE_subschemeι_comp_iff π _ U W hWU, flat_quotient_iff,
     ideal_colon_of_eq_span hE.fg_ideal hv hvE hgD]
   have h₁ := HasRingHomProperty.appLE (P := @Flat) (D.subschemeι ≫ π) inferInstance ⟨U, hU⟩
-    ⟨_, W.2.preimage D.subschemeι⟩
+    ⟨_, W.property.preimage D.subschemeι⟩
     (by rw [Scheme.Hom.comp_preimage]; exact D.subschemeι.preimage_mono hWU)
   have h₂ := HasRingHomProperty.appLE (P := @Flat) (E.subschemeι ≫ π) inferInstance ⟨U, hU⟩
-    ⟨_, W.2.preimage E.subschemeι⟩
+    ⟨_, W.property.preimage E.subschemeι⟩
     (by rw [Scheme.Hom.comp_preimage]; exact E.subschemeι.preimage_mono hWU)
   rw [flat_appLE_subschemeι_comp_iff π _ U W hWU, flat_quotient_iff, hgD] at h₁
   rw [flat_appLE_subschemeι_comp_iff π _ U W hWU, flat_quotient_iff, hvE] at h₂
@@ -583,14 +583,14 @@ along `φ : T' ⟶ T` is the pullback of the ideal sheaf along the base-change m
 @[simp]
 lemma hilbertPresheaf_map_val {d : ℕ} {T T' : Over S} (φ : T' ⟶ T)
     (I : (hilbertPresheaf f d).obj (op T)) :
-    ((hilbertPresheaf f d).map φ.op I).1 = I.1.comap (baseChangeMap f φ) :=
+    ((hilbertPresheaf f d).map φ.op I).val = I.val.comap (baseChangeMap f φ) :=
   rfl
 
 /-- The point of `Hilb^d_{X/S}` classified by a composite `φ ≫ h` is the pullback of the point
 classified by `h` along the base-change map of `φ`. -/
 lemma hilbertPresheaf_homEquiv_comp_val {d : ℕ} {H : Over S}
     (e : (hilbertPresheaf f d).RepresentableBy H) {T T' : Over S} (φ : T' ⟶ T) (h : T ⟶ H) :
-    (e.homEquiv (φ ≫ h)).1 = (e.homEquiv h).1.comap (baseChangeMap f φ) := by
+    (e.homEquiv (φ ≫ h)).val = (e.homEquiv h).val.comap (baseChangeMap f φ) := by
   rw [e.homEquiv_comp]
   rfl
 
@@ -612,7 +612,7 @@ lemma IsHilbertSubscheme.eq_top_of_zero {X S : Scheme.{u}} {f : X ⟶ S} {T : Ov
 /-- `Hilb^0_{X/S}(T)` has at most one element. -/
 instance hilbertPresheaf_zero_subsingleton {X S : Scheme.{u}} (f : X ⟶ S) (T : (Over S)ᵒᵖ) :
     Subsingleton ((hilbertPresheaf f 0).obj T) :=
-  ⟨fun I J ↦ Subtype.ext (I.2.eq_top_of_zero.trans J.2.eq_top_of_zero.symm)⟩
+  ⟨fun I J ↦ Subtype.ext (I.property.eq_top_of_zero.trans J.property.eq_top_of_zero.symm)⟩
 
 /-- **The sum of two finite locally free divisors.** Let `f : X ⟶ S` be smooth of relative
 dimension `1` and let `D₁, D₂ ⊆ X_T` be closed subschemes, with ideals `I₁` and `I₂`, finite
@@ -649,7 +649,7 @@ theorem exists_addition_hilbertPresheaf [IsSeparated f] [SmoothOfRelativeDimensi
       IsFinite a ∧ Flat a ∧ LocallyOfFinitePresentation a ∧ (∀ t, a.finrank t = d + 1) ∧
       ∀ (T : Over S) (z : T ⟶ H) (x : T.left ⟶ X) (hx : x ≫ f = T.hom) (t : T ⟶ H'),
         t.left = pullback.lift z.left x (by rw [Over.w z, hx]) ≫ a →
-          (e'.homEquiv t).1 = (e.homEquiv z).1 *
+          (e'.homEquiv t).val = (e.homEquiv z).val *
             (pullback.lift x (𝟙 T.left) (by simp [hx]) : T.left ⟶ pullback f T.hom).ker := by
   -- the universal pair `(Z, x)` over `H ×[S] X`
   let P : Over S := Over.mk (pullback.snd H.hom f ≫ f)
@@ -658,12 +658,12 @@ theorem exists_addition_hilbertPresheaf [IsSeparated f] [SmoothOfRelativeDimensi
   have hx₀ : x₀ ≫ f = P.hom := rfl
   have hΓ₀ := isHilbertSubscheme_ker_lift_id f (T := P) x₀ hx₀
   let u : (hilbertPresheaf f (d + 1)).obj (op P) :=
-    ⟨_, IsHilbertSubscheme.mul f (e.homEquiv z₀).2 hΓ₀⟩
+    ⟨_, IsHilbertSubscheme.mul f (e.homEquiv z₀).property hΓ₀⟩
   let aP := e'.homEquiv.symm u
   have haP : e'.homEquiv aP = u := Equiv.apply_symm_apply _ _
   have hnat (T : Over S) (z : T ⟶ H) (x : T.left ⟶ X) (hx : x ≫ f = T.hom) (t : T ⟶ H')
       (ht : t.left = pullback.lift z.left x (by rw [Over.w z, hx]) ≫ aP.left) :
-      (e'.homEquiv t).1 = (e.homEquiv z).1 *
+      (e'.homEquiv t).val = (e.homEquiv z).val *
         (pullback.lift x (𝟙 T.left) (by simp [hx]) : T.left ⟶ pullback f T.hom).ker := by
     let w : T ⟶ P := Over.homMk (pullback.lift z.left x (by rw [Over.w z, hx])) (by simp [P, hx])
     obtain rfl : t = w ≫ aP := by
@@ -678,11 +678,11 @@ theorem exists_addition_hilbertPresheaf [IsSeparated f] [SmoothOfRelativeDimensi
       ← hilbertPresheaf_homEquiv_comp_val, ← hz,
       ker_lift_id_comap_baseChangeMap f w x₀ hx₀ x hx (by simp [w, x₀])]
   -- the universal divisor `D ⊆ X ×[S] H'`, finite locally free of degree `d + 1` over `H'`
-  have hDu := (e'.homEquiv (𝟙 H')).2
+  have hDu := (e'.homEquiv (𝟙 H')).property
   have hrank := hDu.2.2.2
-  set Du := (e'.homEquiv (𝟙 H')).1
+  set Du := (e'.homEquiv (𝟙 H')).val
   have hcomap {T : Over S} (y : T ⟶ H') :
-      (e'.homEquiv y).1 = Du.comap (baseChangeMap f y) := by
+      (e'.homEquiv y).val = Du.comap (baseChangeMap f y) := by
     simpa using hilbertPresheaf_homEquiv_comp_val f e' y (𝟙 H')
   -- `H ×[S] X ⟶ X ×[S] H'` factors through `D`
   let g : P.left ⟶ pullback f H'.hom := pullback.lift x₀ aP.left (by rw [hx₀, Over.w aP])
@@ -711,14 +711,14 @@ theorem exists_addition_hilbertPresheaf [IsSeparated f] [SmoothOfRelativeDimensi
     · simp [x₁, y]
     · simp only [y, Category.assoc, pullback.lift_snd, pullback.lift_snd_assoc, Over.homMk_left]
       exact Category.id_comp _
-  have hDT : (e'.homEquiv y).1 ≤ (pullback.lift x₁ (𝟙 T₁.left)
+  have hDT : (e'.homEquiv y).val ≤ (pullback.lift x₁ (𝟙 T₁.left)
       (by rw [hx₁, Category.id_comp]) : T₁.left ⟶ pullback f T₁.hom).ker := by
     rw [hcomap, ← Scheme.IdealSheafData.le_map_iff_comap_le, Scheme.IdealSheafData.map_ker, hy,
       Scheme.IdealSheafData.ker_subschemeι]
   obtain ⟨D', hD', hDeq⟩ := IsHilbertSubscheme.exists_eq_mul (d₁ := d) (d₂ := 1)
-    (e'.homEquiv y).2 (isHilbertSubscheme_ker_lift_id f (T := T₁) x₁ hx₁) hDT
+    (e'.homEquiv y).property (isHilbertSubscheme_ker_lift_id f (T := T₁) x₁ hx₁) hDT
   let z₁ : T₁ ⟶ H := e.homEquiv.symm ⟨D', hD'⟩
-  have hz₁ : (e.homEquiv z₁).1 = D' := by rw [Equiv.apply_symm_apply]
+  have hz₁ : (e.homEquiv z₁).val = D' := by rw [Equiv.apply_symm_apply]
   let ψ : Du.subscheme ⟶ P.left := pullback.lift z₁.left x₁ (by rw [Over.w z₁, hx₁])
   have hψa : ψ ≫ aP.left = Du.subschemeι ≫ pullback.snd f H'.hom := by
     have h := hnat T₁ z₁ x₁ hx₁ (Over.homMk (ψ ≫ aP.left) (by
@@ -814,11 +814,11 @@ For `T = Spec k` a rational point `[D]` of `H`, this says that `𝒪(D_univ)` re
 fibre `{[D]} × X ≅ X` to `𝒪_X(D)`. -/
 theorem isRelativeEffectiveCartier_universal_hilbertPresheaf [SmoothOfRelativeDimension 1 f]
     {d : ℕ} {H : Over S} (e : (hilbertPresheaf f d).RepresentableBy H) :
-    (e.homEquiv (𝟙 H)).1.IsRelativeEffectiveCartier (pullback.snd f H.hom) ∧
-      ∀ (T : Over S) (h : T ⟶ H), Nonempty ((e.homEquiv h).1.toModulesᵛ ≅
-        (Scheme.Modules.pullback (baseChangeMap f h)).obj (e.homEquiv (𝟙 H)).1.toModulesᵛ) := by
-  obtain ⟨hfin, hflat, hlfp, -⟩ := (e.homEquiv (𝟙 H)).2
-  have hD : (e.homEquiv (𝟙 H)).1.IsRelativeEffectiveCartier (pullback.snd f H.hom) :=
+    (e.homEquiv (𝟙 H)).val.IsRelativeEffectiveCartier (pullback.snd f H.hom) ∧
+      ∀ (T : Over S) (h : T ⟶ H), Nonempty ((e.homEquiv h).val.toModulesᵛ ≅
+        (Scheme.Modules.pullback (baseChangeMap f h)).obj (e.homEquiv (𝟙 H)).val.toModulesᵛ) := by
+  obtain ⟨hfin, hflat, hlfp, -⟩ := (e.homEquiv (𝟙 H)).property
+  have hD : (e.homEquiv (𝟙 H)).val.IsRelativeEffectiveCartier (pullback.snd f H.hom) :=
     Scheme.IdealSheafData.isRelativeEffectiveCartier_of_isFinite _
   refine ⟨hD, fun T h ↦ ?_⟩
   have := SmoothOfRelativeDimension.smooth 1 f
@@ -1047,7 +1047,7 @@ theorem mem_opensRange_infinityChart_of_mem_range_stalk {X : Scheme.{u}} [X.Over
 integral smooth proper curve over `k`. Every finite set `t` of points of `X` is contained in an
 affine open of `X`. -/
 theorem exists_affineOpens_forall_mem_of_curve [SmoothOfRelativeDimension 1 f] [IsProper f]
-    [GeometricallyIntegral f] (t : Finset X) : ∃ U : X.affineOpens, ∀ x ∈ t, x ∈ U.1 := by
+    [GeometricallyIntegral f] (t : Finset X) : ∃ U : X.affineOpens, ∀ x ∈ t, x ∈ U.val := by
   classical
   let : X.Over (Spec (.of k)) := ⟨f⟩
   have hf : X ↘ Spec (.of k) = f := rfl
@@ -1086,10 +1086,10 @@ theorem isSeparated_of_representableBy_hilbertPresheaf {X S : Scheme.{u}} (f : X
   let P : Over S := Over.mk (pullback.fst H.hom H.hom ≫ H.hom)
   let p₁ : P ⟶ H := Over.homMk (pullback.fst H.hom H.hom)
   let p₂ : P ⟶ H := Over.homMk (pullback.snd H.hom H.hom) pullback.condition.symm
-  obtain ⟨K₁, hK₁⟩ := exists_idealSheafData_le_ker_iff_comap_le f (e.homEquiv p₁).2
-    (e.homEquiv p₂).1
-  obtain ⟨K₂, hK₂⟩ := exists_idealSheafData_le_ker_iff_comap_le f (e.homEquiv p₂).2
-    (e.homEquiv p₁).1
+  obtain ⟨K₁, hK₁⟩ := exists_idealSheafData_le_ker_iff_comap_le f (e.homEquiv p₁).property
+    (e.homEquiv p₂).val
+  obtain ⟨K₂, hK₂⟩ := exists_idealSheafData_le_ker_iff_comap_le f (e.homEquiv p₂).property
+    (e.homEquiv p₁).val
   -- a morphism `φ` to `P` factors through `K₁ ⊔ K₂` iff `φ ≫ p₁ = φ ≫ p₂`
   have key (T' : Over S) (φ : T' ⟶ P) : K₁ ⊔ K₂ ≤ φ.left.ker ↔ φ ≫ p₁ = φ ≫ p₂ := by
     rw [sup_le_iff, hK₁, hK₂, ← le_antisymm_iff, ← hilbertPresheaf_homEquiv_comp_val,
@@ -1210,13 +1210,13 @@ theorem hilbertPresheaf_curve_representable [SmoothOfRelativeDimension 1 f] [IsP
             D.comap (Limits.pullback.lift (Limits.pullback.snd f T.hom ≫ h)
                 (Limits.pullback.fst f T.hom)
                 (by rw [Category.assoc, hh, Limits.pullback.condition])) =
-              (e.homEquiv (Over.homMk h hh)).1 := by
+              (e.homEquiv (Over.homMk h hh)).val := by
   obtain ⟨H, ⟨e⟩⟩ := isRepresentable_hilbertPresheaf_curve f d
   obtain ⟨hprop, hint⟩ :=
     isProper_and_geometricallyIntegral_of_representableBy_hilbertPresheaf_curve f d H e
   refine ⟨H.left, H.hom, smoothOfRelativeDimension_of_representableBy_hilbertPresheaf f
     (isRepresentable_hilbertPresheaf_curve f) d H e, hprop, hint, e,
-    (e.homEquiv (𝟙 H)).1.comap (pullbackSymmetry H.hom f).hom, ?_, fun T h hh ↦ ?_⟩
+    (e.homEquiv (𝟙 H)).val.comap (pullbackSymmetry H.hom f).hom, ?_, fun T h hh ↦ ?_⟩
   · have hD := (isRelativeEffectiveCartier_universal_hilbertPresheaf f e).1.1
     exact (hD.comap_of_flat _).isEffectiveCartierCenter
   · rw [← Scheme.IdealSheafData.comap_comp]
@@ -1234,7 +1234,7 @@ theorem hilbertPresheaf_curve_points [SmoothOfRelativeDimension 1 f] [IsProper f
     [GeometricallyIntegral f] (d : ℕ) (k' : Type u) [Field k'] [Algebra k k']
     (T : Over (Spec (.of k))) (hT : T = Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k k'))))
     (I : (Limits.pullback f T.hom).IdealSheafData) :
-    (∃ Z : (hilbertPresheaf f d).obj (op T), Z.1 = I) ↔
+    (∃ Z : (hilbertPresheaf f d).obj (op T), Z.val = I) ↔
       IsEffectiveCartierCenter I.subschemeι ∧
         ∀ t, (I.subschemeι ≫ Limits.pullback.snd f T.hom).finrank t = d := by
   constructor
@@ -1277,15 +1277,15 @@ theorem isFinite_flat_finrank_of_hilbertPresheaf_add [SmoothOfRelativeDimension 
     (e₂ : (hilbertPresheaf f d₂).RepresentableBy H₂)
     (e : (hilbertPresheaf f (d₁ + d₂)).RepresentableBy H)
     (α : Over.mk (pullback.fst H₁.hom H₂.hom ≫ H₁.hom) ⟶ H)
-    (hα : (e.homEquiv α).1 =
-      (e₁.homEquiv (Over.homMk (pullback.fst H₁.hom H₂.hom))).1 *
-        (e₂.homEquiv (Over.homMk (pullback.snd H₁.hom H₂.hom) pullback.condition.symm)).1) :
+    (hα : (e.homEquiv α).val =
+      (e₁.homEquiv (Over.homMk (pullback.fst H₁.hom H₂.hom))).val *
+        (e₂.homEquiv (Over.homMk (pullback.snd H₁.hom H₂.hom) pullback.condition.symm)).val) :
     IsFinite α.left ∧ Flat α.left ∧ LocallyOfFinitePresentation α.left ∧
       ∀ t, α.left.finrank t = (d₁ + d₂).choose d₁ := by
   induction d₂ generalizing H₂ H with
   | zero =>
     have := isIso_of_representableBy_hilbertPresheaf_zero f e₂
-    rw [(e₂.homEquiv _).2.eq_top_of_zero, Scheme.IdealSheafData.mul_top] at hα
+    rw [(e₂.homEquiv _).property.eq_top_of_zero, Scheme.IdealSheafData.mul_top] at hα
     let σ : H₁ ⟶ H := e.homEquiv.symm (e₁.homEquiv (𝟙 H₁))
     have : IsIso σ := (e₁.uniqueUpToIso e).isIso_hom
     have : IsIso σ.left := (Over.forget _).map_isIso σ
@@ -1308,8 +1308,8 @@ theorem isFinite_flat_finrank_of_hilbertPresheaf_add [SmoothOfRelativeDimension 
     let q₁ : P₀ ⟶ H₁ := Over.homMk (pullback.fst H₁.hom H₂₀.hom)
     let q₂ : P₀ ⟶ H₂₀ := Over.homMk (pullback.snd H₁.hom H₂₀.hom) pullback.condition.symm
     let α₀ : P₀ ⟶ H₁₂ :=
-      e₁₂.homEquiv.symm ⟨_, (e₁.homEquiv q₁).2.mul f (e₂₀.homEquiv q₂).2⟩
-    have hα₀ : (e₁₂.homEquiv α₀).1 = (e₁.homEquiv q₁).1 * (e₂₀.homEquiv q₂).1 :=
+      e₁₂.homEquiv.symm ⟨_, (e₁.homEquiv q₁).property.mul f (e₂₀.homEquiv q₂).property⟩
+    have hα₀ : (e₁₂.homEquiv α₀).val = (e₁.homEquiv q₁).val * (e₂₀.homEquiv q₂).val :=
       congrArg Subtype.val (e₁₂.homEquiv.apply_symm_apply _)
     obtain ⟨hfin₀, hflat₀, hlfp₀, hrank₀⟩ := ih H₂₀ H₁₂ e₂₀ e₁₂ α₀ hα₀
     -- the addition morphisms `a : H₂₀ ×[k] X ⟶ H₂` and `b : H₁₂ ×[k] X ⟶ H`
@@ -1452,14 +1452,15 @@ theorem hilbertPresheaf_curve_add [SmoothOfRelativeDimension 1 f] [IsProper f]
           ∀ (T : Over (Spec (.of k))) (t₁ : T ⟶ H₁) (t₂ : T ⟶ H₂) (t : T ⟶ H),
             t.left = Limits.pullback.lift t₁.left t₂.left
                 (by rw [Over.w, Over.w]) ≫ α →
-              (e.homEquiv t).1 = (e₁.homEquiv t₁).1 * (e₂.homEquiv t₂).1 := by
+              (e.homEquiv t).val = (e₁.homEquiv t₁).val * (e₂.homEquiv t₂).val := by
   let P : Over (Spec (.of k)) := Over.mk (pullback.fst H₁.hom H₂.hom ≫ H₁.hom)
   let p₁ : P ⟶ H₁ := Over.homMk (pullback.fst H₁.hom H₂.hom)
   let p₂ : P ⟶ H₂ := Over.homMk (pullback.snd H₁.hom H₂.hom) pullback.condition.symm
   let u : (hilbertPresheaf f (d₁ + d₂)).obj (op P) :=
-    ⟨(e₁.homEquiv p₁).1 * (e₂.homEquiv p₂).1, (e₁.homEquiv p₁).2.mul f (e₂.homEquiv p₂).2⟩
+    ⟨(e₁.homEquiv p₁).val * (e₂.homEquiv p₂).val, (e₁.homEquiv p₁).property.mul f (e₂.homEquiv
+        p₂).property⟩
   let α := e.homEquiv.symm u
-  have hα : (e.homEquiv α).1 = (e₁.homEquiv p₁).1 * (e₂.homEquiv p₂).1 := by
+  have hα : (e.homEquiv α).val = (e₁.homEquiv p₁).val * (e₂.homEquiv p₂).val := by
     simp [α, u]
   obtain ⟨hfin, hflat, hlfp, hrank⟩ :=
     isFinite_flat_finrank_of_hilbertPresheaf_add f d₁ d₂ H₁ H₂ H e₁ e₂ e α hα

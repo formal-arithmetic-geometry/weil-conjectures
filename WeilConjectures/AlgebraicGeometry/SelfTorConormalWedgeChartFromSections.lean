@@ -39,11 +39,11 @@ private theorem affine_iso_from_sections {X : Scheme.{u}} [IsAffine X]
 
 private theorem affine_over_iso_from_sections {X : Scheme.{u}}
     (P Q : X.Modules) (V : X.affineOpens)
-    [(P.restrict V.1.ι).IsQuasicoherent] [(Q.restrict V.1.ι).IsQuasicoherent]
-    (e : Γ(P, V.1) ≃ₗ[Γ(X, V.1)] Γ(Q, V.1)) :
-    ∃ s : P.over V.1 ≅ Q.over V.1,
-      ∀ x : Γ(P, V.1), s.hom.val.app (op (Over.mk (𝟙 V.1))) x = e x := by
-  let U := V.1
+    [(P.restrict V.val.ι).IsQuasicoherent] [(Q.restrict V.val.ι).IsQuasicoherent]
+    (e : Γ(P, V.val) ≃ₗ[Γ(X, V.val)] Γ(Q, V.val)) :
+    ∃ s : P.over V.val ≅ Q.over V.val,
+      ∀ x : Γ(P, V.val), s.hom.val.app (op (Over.mk (𝟙 V.val))) x = e x := by
+  let U := V.val
   let χ₀ : Γ(P, U.ι ''ᵁ ⊤) ≃ₗ[Γ(X, U.ι ''ᵁ ⊤)] Γ(Q, U.ι ''ᵁ ⊤) :=
     U.ι_image_top.symm ▸ e
   let χ : Γ(P.restrict U.ι, ⊤) ≃ₗ[Γ(U.toScheme, ⊤)] Γ(Q.restrict U.ι, ⊤) :=
@@ -56,7 +56,7 @@ private theorem affine_over_iso_from_sections {X : Scheme.{u}}
         change χ₀ ((U.ι.appIso ⊤).inv r • (show Γ(P, U.ι ''ᵁ ⊤) from x)) =
           (U.ι.appIso ⊤).inv r • χ₀ x
         exact χ₀.map_smul _ _ }
-  have : IsAffine U.toScheme := V.2
+  have : IsAffine U.toScheme := V.property
   obtain ⟨t, ht⟩ := affine_iso_from_sections (P.restrict U.ι) (Q.restrict U.ι) χ
   let F := (Scheme.Modules.overEquiv U).functor
   let a := (Scheme.Modules.overFunctorEquiv U).app P
@@ -81,29 +81,29 @@ private theorem affine_over_iso_from_sections {X : Scheme.{u}}
   rfl
 
 private theorem affine_model_chart_quasicoherent {Z Y : Scheme.{u}} (i : Z ⟶ Y)
-    (U : Y.affineOpens) (M : ModuleCat.{u} (Γ(Y, U.1) : Type u)) :
-    (((tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom ⋙
-      Scheme.Modules.pushforward U.1.ι ⋙ Scheme.Modules.tensorPullback i).obj M).restrict
-        (i ⁻¹ᵁ U.1).ι).IsQuasicoherent := by
-  let V := i ⁻¹ᵁ U.1
-  let a := i.resLE U.1 V le_rfl
-  let B := ((tilde.functor Γ(Y, U.1)) ⋙
-    Scheme.Modules.restrictFunctor U.2.isoSpec.hom).obj M
-  let C := (Scheme.Modules.pushforward U.1.ι).obj B
+    (U : Y.affineOpens) (M : ModuleCat.{u} (Γ(Y, U.val) : Type u)) :
+    (((tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom ⋙
+      Scheme.Modules.pushforward U.val.ι ⋙ Scheme.Modules.tensorPullback i).obj M).restrict
+        (i ⁻¹ᵁ U.val).ι).IsQuasicoherent := by
+  let V := i ⁻¹ᵁ U.val
+  let a := i.resLE U.val V le_rfl
+  let B := ((tilde.functor Γ(Y, U.val)) ⋙
+    Scheme.Modules.restrictFunctor U.property.isoSpec.hom).obj M
+  let C := (Scheme.Modules.pushforward U.val.ι).obj B
   let t : Scheme.Modules.tensorPullback i ≅ Scheme.Modules.pullback i :=
     (Classical.choose (Scheme.Modules.exists_tensorPullbackAdjunction i)).leftAdjointUniq
       (Scheme.Modules.pullbackPushforwardAdjunction i)
-  let c : C.restrict U.1.ι ≅ B :=
-    (Scheme.Modules.restrictFunctorAdjCounitIso U.1.ι).app B
+  let c : C.restrict U.val.ι ≅ B :=
+    (Scheme.Modules.restrictFunctorAdjCounitIso U.val.ι).app B
   let r : ((Scheme.Modules.tensorPullback i).obj C).restrict V.ι ≅
       (Scheme.Modules.pullback a).obj B :=
     (Scheme.Modules.restrictFunctor V.ι).mapIso (t.app C) ≪≫
     (Scheme.Modules.restrictFunctorIsoPullback V.ι).app _ ≪≫
     (Scheme.Modules.pullbackComp V.ι i).app C ≪≫
     (Scheme.Modules.pullbackCongr (i.resLE_comp_ι le_rfl).symm).app C ≪≫
-    ((Scheme.Modules.pullbackComp a U.1.ι).app C).symm ≪≫
+    ((Scheme.Modules.pullbackComp a U.val.ι).app C).symm ≪≫
     (Scheme.Modules.pullback a).mapIso
-      (((Scheme.Modules.restrictFunctorIsoPullback U.1.ι).app C).symm ≪≫ c)
+      (((Scheme.Modules.restrictFunctorIsoPullback U.val.ι).app C).symm ≪≫ c)
   have : B.IsQuasicoherent := by
     dsimp [B]
     infer_instance
@@ -118,29 +118,29 @@ theorem exists_selfTor_conormal_wedge_chart_from_sections
     (n : ℕ) (U : Y.affineOpens)
     (e : let N := (Scheme.Modules.tensorPullback i).obj i.ker.toModules
       let E := Scheme.Modules.exteriorPower N n
-      let M := conormalExteriorModule (Γ(Y, U.1) : Type u) (i.ker.ideal U) n
-      let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom ⋙
-        Scheme.Modules.pushforward U.1.ι ⋙ Scheme.Modules.tensorPullback i
-      ((E.over (i ⁻¹ᵁ U.1)).val.obj
-            (op (Over.mk (𝟙 (i ⁻¹ᵁ U.1))))) ≃ₗ[Z.presheaf.obj (op (i ⁻¹ᵁ U.1))]
-          ((T.obj M).over (i ⁻¹ᵁ U.1)).val.obj
-            (op (Over.mk (𝟙 (i ⁻¹ᵁ U.1))))) :
+      let M := conormalExteriorModule (Γ(Y, U.val) : Type u) (i.ker.ideal U) n
+      let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom ⋙
+        Scheme.Modules.pushforward U.val.ι ⋙ Scheme.Modules.tensorPullback i
+      ((E.over (i ⁻¹ᵁ U.val)).val.obj
+            (op (Over.mk (𝟙 (i ⁻¹ᵁ U.val))))) ≃ₗ[Z.presheaf.obj (op (i ⁻¹ᵁ U.val))]
+          ((T.obj M).over (i ⁻¹ᵁ U.val)).val.obj
+            (op (Over.mk (𝟙 (i ⁻¹ᵁ U.val))))) :
     let N := (Scheme.Modules.tensorPullback i).obj i.ker.toModules
     let E := Scheme.Modules.exteriorPower N n
-    let M := conormalExteriorModule (Γ(Y, U.1) : Type u) (i.ker.ideal U) n
-    let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom ⋙
-      Scheme.Modules.pushforward U.1.ι ⋙ Scheme.Modules.tensorPullback i
-    ∃ s : E.over (i ⁻¹ᵁ U.1) ≅ (T.obj M).over (i ⁻¹ᵁ U.1),
-      ∀ x : (E.over (i ⁻¹ᵁ U.1)).val.obj
-        (op (Over.mk (𝟙 (i ⁻¹ᵁ U.1)))),
-        s.hom.val.app (op (Over.mk (𝟙 (i ⁻¹ᵁ U.1)))) x =
+    let M := conormalExteriorModule (Γ(Y, U.val) : Type u) (i.ker.ideal U) n
+    let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom ⋙
+      Scheme.Modules.pushforward U.val.ι ⋙ Scheme.Modules.tensorPullback i
+    ∃ s : E.over (i ⁻¹ᵁ U.val) ≅ (T.obj M).over (i ⁻¹ᵁ U.val),
+      ∀ x : (E.over (i ⁻¹ᵁ U.val)).val.obj
+        (op (Over.mk (𝟙 (i ⁻¹ᵁ U.val)))),
+        s.hom.val.app (op (Over.mk (𝟙 (i ⁻¹ᵁ U.val)))) x =
           e x := by
   let N := (Scheme.Modules.tensorPullback i).obj i.ker.toModules
   let E := Scheme.Modules.exteriorPower N n
-  let M := conormalExteriorModule (Γ(Y, U.1) : Type u) (i.ker.ideal U) n
-  let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom ⋙
-    Scheme.Modules.pushforward U.1.ι ⋙ Scheme.Modules.tensorPullback i
-  let V : Z.affineOpens := ⟨i ⁻¹ᵁ U.1, U.2.preimage i⟩
+  let M := conormalExteriorModule (Γ(Y, U.val) : Type u) (i.ker.ideal U) n
+  let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom ⋙
+    Scheme.Modules.pushforward U.val.ι ⋙ Scheme.Modules.tensorPullback i
+  let V : Z.affineOpens := ⟨i ⁻¹ᵁ U.val, U.property.preimage i⟩
   have : i.ker.toModules.IsQuasicoherent := by
     have := SheafOfModules.isQuasicoherent_unit (R := i.ker.subscheme.ringCatSheaf)
     have := SheafOfModules.isQuasicoherent_unit (R := Y.ringCatSheaf)
@@ -155,12 +155,12 @@ theorem exists_selfTor_conormal_wedge_chart_from_sections
   have : N.IsQuasicoherent :=
     (SheafOfModules.isQuasicoherent Z.ringCatSheaf).prop_of_iso
       (c.app i.ker.toModules).symm (by infer_instance)
-  have : IsAffine V.1.toScheme := V.2
-  obtain ⟨r⟩ := Scheme.Modules.exteriorSheaf_restrict_iso N n V.1
-  have : (E.restrict V.1.ι).IsQuasicoherent :=
-    (SheafOfModules.isQuasicoherent V.1.toScheme.ringCatSheaf).prop_of_iso r.symm
-      (Scheme.Modules.isQuasicoherent_exteriorSheaf_of_isAffine (N.restrict V.1.ι) n)
-  have : ((T.obj M).restrict V.1.ι).IsQuasicoherent :=
+  have : IsAffine V.val.toScheme := V.property
+  obtain ⟨r⟩ := Scheme.Modules.exteriorSheaf_restrict_iso N n V.val
+  have : (E.restrict V.val.ι).IsQuasicoherent :=
+    (SheafOfModules.isQuasicoherent V.val.toScheme.ringCatSheaf).prop_of_iso r.symm
+      (Scheme.Modules.isQuasicoherent_exteriorSheaf_of_isAffine (N.restrict V.val.ι) n)
+  have : ((T.obj M).restrict V.val.ι).IsQuasicoherent :=
     affine_model_chart_quasicoherent i U M
   exact affine_over_iso_from_sections E (T.obj M) V e
 end AlgebraicGeometry

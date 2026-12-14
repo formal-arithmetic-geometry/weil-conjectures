@@ -89,7 +89,7 @@ instance (X : Scheme.{u}) :
 
 /-- The index of the generators of `F`: sections of `F` over affine étale `X`-schemes. -/
 abbrev Etale.SectionIndex (F : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
-  Σ V : {V : X.Etale // IsAffine V.left}, F.obj.obj (op (Etale.self (X := X) V.1.hom V.1.prop))
+  Σ V : {V : X.Etale // IsAffine V.left}, F.obj.obj (op (Etale.self (X := X) V.val.hom V.val.prop))
 
 /-- Morphisms out of an étale sheaf agreeing on sections over affine étale `X`-schemes agree. -/
 lemma Etale.sheafHom_ext_of_isAffine {F G : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)}
@@ -124,7 +124,7 @@ lemma Etale.sheafHom_ext_of_isAffine {F G : Sheaf X.smallEtaleTopology (ModuleCa
 @[stacks 093C]
 theorem Etale.epi_sigmaDesc_sectionHom (F : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :
     Epi (Sigma.desc fun i : Etale.SectionIndex F ↦
-      Etale.sectionHom F i.1.1.hom i.1.1.prop i.2) := by
+      Etale.sectionHom F i.1.val.hom i.1.val.prop i.2) := by
   refine ⟨fun {G} g g' hgg' ↦ Etale.sheafHom_ext_of_isAffine fun V hV σ ↦ ?_⟩
   -- the étale `X`-scheme `V` is isomorphic to the image of the terminal étale `V`-scheme
   let e : Etale.self (X := X) V.hom V.prop ≅ V :=

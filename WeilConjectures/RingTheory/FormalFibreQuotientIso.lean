@@ -78,14 +78,13 @@ theorem nonempty_formalFibre_quotient_algEquiv
   let C := AdicCompletion (IsLocalRing.maximalIdeal D) D
   let Q := Cp ⧸ q.map (algebraMap R Cp)
   let eR : Q ≃ₐ[R] C :=
-    { e with
-      commutes' := fun x ↦ by
-        change e (Ideal.Quotient.mk _ (algebraMap R Cp x)) = algebraMap R C x
-        rw [he, IsScalarTower.algebraMap_apply R A Cp]
-        rw [show θ (algebraMap A Cp (algebraMap R A x)) =
-          algebraMap D C (φ (algebraMap R A x)) from RingHom.congr_fun hθ _]
-        rw [Localization.localRingHom_to_map]
-        rfl }
+    .ofCommutes e fun x ↦ by
+      change e (Ideal.Quotient.mk _ (algebraMap R Cp x)) = algebraMap R C x
+      rw [he, IsScalarTower.algebraMap_apply R A Cp]
+      rw [show θ (algebraMap A Cp (algebraMap R A x)) =
+        algebraMap D C (φ (algebraMap R A x)) from RingHom.congr_fun hθ _]
+      rw [Localization.localRingHom_to_map]
+      rfl
   let eT := Algebra.TensorProduct.quotIdealMapEquivQuotTensor Cp q
   let eB : Q ≃ₐ[B] C :=
     AlgEquiv.extendScalarsOfSurjective (Ideal.Quotient.mk_surjective (I := q)) eR

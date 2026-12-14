@@ -43,10 +43,10 @@ theorem irreducible_constant_sections
     (A : Type v) [AddCommGroup A] :
     ∃ e : ∀ U : Opens X, (U : Set X).Nonempty →
       AddEquiv (((constantSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{v}).obj
-        (AddCommGrpCat.of A)).1.obj (op U)) A,
+        (AddCommGrpCat.of A)).obj.obj (op U)) A,
       ∀ (U V : Opens X) (hVU : V ≤ U) (hV : (V : Set X).Nonempty),
         e V hV ∘ ((constantSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{v}).obj
-          (AddCommGrpCat.of A)).1.map (homOfLE hVU).op = e U (Set.Nonempty.mono hVU hV) := by
+          (AddCommGrpCat.of A)).obj.map (homOfLE hVU).op = e U (Set.Nonempty.mono hVU hV) := by
   classical
   obtain ⟨c, hc⟩ := constantSheaf_locallyConstant_comparison X A
   let point (U : Opens X) (hU : (U : Set X).Nonempty) : U := ⟨hU.choose, hU.choose_spec⟩
@@ -66,7 +66,7 @@ theorem irreducible_constant_sections
   intro U V hVU hV
   funext s
   change c V (((constantSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{v}).obj
-    (AddCommGrpCat.of A)).1.map (homOfLE hVU).op s) (point V hV) =
+    (AddCommGrpCat.of A)).obj.map (homOfLE hVU).op s) (point V hV) =
       c U s (point U (Set.Nonempty.mono hVU hV))
   rw [hc]
   let := preconnected U

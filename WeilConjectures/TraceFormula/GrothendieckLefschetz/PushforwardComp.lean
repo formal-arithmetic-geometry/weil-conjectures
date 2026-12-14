@@ -48,12 +48,12 @@ lower shrieks indexed by morphisms admitting a compactification. -/
 private lemma rightDerivedLowerShriekCongrIso_hom_app_eq_eqToHom
     {m₁ m₂ : {m : A ⟶ S // HasCompactification m}} (hm : m₁ = m₂)
     (K : DerivedCategory (Sheaf A.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
-    (haveI := m₁.2
-     haveI := m₂.2
+    (haveI := m₁.property
+     haveI := m₂.property
      (rightDerivedLowerShriekCongrIso Λ (congrArg Subtype.val hm)).hom.app K) =
       eqToHom (congrArg (fun m : {m : A ⟶ S // HasCompactification m} ↦
-        haveI := m.2
-        (R(m.1)_![ModuleCat.{u + 1} Λ]).obj K) hm) := by
+        haveI := m.property
+        (R(m.val)_![ModuleCat.{u + 1} Λ]).obj K) hm) := by
   subst hm
   rfl
 
@@ -81,14 +81,14 @@ theorem rightDerivedUpperShriekDualizingComplexIso_assoc (f : A ⟶ B) (g : B �
       ⟨f ≫ g ≫ aF, inferInstance⟩ := Subtype.ext (Category.assoc f g aF)
   have h := conjugateIsoEquiv_assoc_aux
     (fun m : {m : A ⟶ S // HasCompactification m} ↦
-      haveI := m.2
-      R(m.1)_![ModuleCat.{u + 1} Λ])
+      haveI := m.property
+      R(m.val)_![ModuleCat.{u + 1} Λ])
     (fun m : {m : A ⟶ S // HasCompactification m} ↦
-      haveI := m.2
-      R(m.1)^![Λ])
+      haveI := m.property
+      R(m.val)^![Λ])
     (fun m : {m : A ⟶ S // HasCompactification m} ↦
-      haveI := m.2
-      rightDerivedUpperShriekAdjunction Λ m.1) hm
+      haveI := m.property
+      rightDerivedUpperShriekAdjunction Λ m.val) hm
     (rightDerivedUpperShriekAdjunction Λ f) (rightDerivedUpperShriekAdjunction Λ g)
     (rightDerivedUpperShriekAdjunction Λ aF) (rightDerivedUpperShriekAdjunction Λ (f ≫ g))
     (rightDerivedUpperShriekAdjunction Λ (g ≫ aF))

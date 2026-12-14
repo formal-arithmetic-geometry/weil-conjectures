@@ -62,11 +62,13 @@ lemma exists_isAffineOpen_preimage_of_isLimit [∀ {i j} (f : i ⟶ j), IsAffine
     (hqU : IsAffineOpen (q ⁻¹ᵁ U)) (i₀ : I) :
     ∃ (j : I) (_ : j ⟶ i₀), IsAffineOpen (p j ⁻¹ᵁ U) := by
   let V := p i₀ ⁻¹ᵁ U
-  have hV : IsCompact (V : Set (D.obj i₀)) := QuasiCompact.isCompact_preimage _ U.2 hU.isCompact
+  have hV : IsCompact (V : Set (D.obj i₀)) := QuasiCompact.isCompact_preimage _ U.is_open'
+      hU.isCompact
   have (j : Over i₀) : CompactSpace ((opensDiagram D i₀ V).obj j) :=
-    isCompact_iff_compactSpace.mp (QuasiCompact.isCompact_preimage _ V.2 hV)
+    isCompact_iff_compactSpace.mp (QuasiCompact.isCompact_preimage _ V.is_open' hV)
   have (j : Over i₀) : QuasiSeparatedSpace ((opensDiagram D i₀ V).obj j) :=
-    (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map _ ⁻¹ᵁ _).2).mp (.of_quasiSeparatedSpace _)
+    (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map _ ⁻¹ᵁ _).is_open').mp
+        (.of_quasiSeparatedSpace _)
   have : IsAffine (opensCone D c i₀ V).pt := by
     change IsAffineOpen (c.π.app i₀ ⁻¹ᵁ p i₀ ⁻¹ᵁ U)
     rwa [← Scheme.Hom.comp_preimage, hq]
@@ -202,7 +204,7 @@ theorem Scheme.exists_isFinite_of_isLimit [∀ {i j} (f : i ⟶ j), IsClosedImme
     ∃ i, IsFinite (p i) := by
   classical
   obtain ⟨t, ht⟩ := (isCompact_univ (X := S)).elim_finite_subcover
-    (fun U : S.affineOpens ↦ (U : Set S)) (fun U ↦ U.1.isOpen) fun x _ ↦ by
+    (fun U : S.affineOpens ↦ (U : Set S)) (fun U ↦ U.val.isOpen) fun x _ ↦ by
       obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
         S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
       exact Set.mem_iUnion.mpr ⟨⟨U, hU⟩, hxU⟩
@@ -229,14 +231,14 @@ theorem Scheme.exists_isFinite_of_isLimit [∀ {i j} (f : i ⟶ j), IsClosedImme
     exact RingHom.IsIntegral.trans _ _ h.2 (RingHom.Finite.of_surjective _ hσs).to_isIntegral
   have hPex (U : S.affineOpens) : ∃ j, P U j := by
     obtain ⟨i₀⟩ := IsCofiltered.nonempty (C := I)
-    obtain ⟨k, -, hk⟩ := exists_isAffineOpen_preimage_of_isLimit D c hc p hp q hq U.2
-      (U.2.preimage q) i₀
-    exact exists_isIntegral_app_of_isLimit D c hc p hp q hq U.2 k hk
+    obtain ⟨k, -, hk⟩ := exists_isAffineOpen_preimage_of_isLimit D c hc p hp q hq U.property
+      (U.property.preimage q) i₀
+    exact exists_isIntegral_app_of_isLimit D c hc p hp q hq U.property k hk
   choose j hj using hPex
   obtain ⟨j₀, hj₀⟩ := IsCofiltered.inf_objs_exists (t.image j)
   refine ⟨j₀, (IsFinite.iff_isIntegralHom_and_locallyOfFiniteType (f := p j₀)).mpr
     ⟨?_, inferInstance⟩⟩
-  refine isIntegralHom_of_iSup_eq_top (p j₀) (fun U : t ↦ U.1) htop fun U ↦ ?_
-  exact hPmap U.1 (hj₀ (Finset.mem_image_of_mem j U.2)).some (hj U.1)
+  refine isIntegralHom_of_iSup_eq_top (p j₀) (fun U : t ↦ U.val) htop fun U ↦ ?_
+  exact hPmap U.val (hj₀ (Finset.mem_image_of_mem j U.property)).some (hj U.val)
 
 end AlgebraicGeometry

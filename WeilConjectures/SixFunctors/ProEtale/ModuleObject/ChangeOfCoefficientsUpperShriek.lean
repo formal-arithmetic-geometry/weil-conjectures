@@ -66,9 +66,9 @@ theorem isIso_upperShriekExchange_coefficientChange (f : X ⟶ Y)
             ((Etale.rightDerivedUpperShriek Λ f.left).obj L) ≅
           (Etale.rightDerivedUpperShriek Λ f.left).obj
             ((Etale.reductionModIdeal Λ Y.left J).obj L))) ∧
-    IsIso (mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
+    IsIso (mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.val f)
       (Etale.rightDerivedUpperShriekAdjunction _ f.left)
-      (TwoSquare.mk _ _ _ _ (etaleReductionLowerShriekIsoOfCompactification ℓ E.1 n
+      (TwoSquare.mk _ _ _ _ (etaleReductionLowerShriekIsoOfCompactification ℓ E.val n
         (compactificationOverField f)).inv)) ∧
     IsIso (boundedConstructibleUpperShriekExtendScalarsSubfield ℓ h f) ∧
     IsIso (boundedConstructibleUpperShriekExtendScalars ℓ E f) ∧
@@ -77,7 +77,7 @@ theorem isIso_upperShriekExchange_coefficientChange (f : X ⟶ Y)
   have := HasCompactification.of_over f
   ⟨fun Λ _ _ _ J _ hL ↦ Etale.nonempty_iso_reductionModIdeal_rightDerivedUpperShriek Λ J X.hom
       Y.hom f.left (Over.w f) hL,
-    isIso_mateEquiv_etaleReductionLowerShriekIsoOfCompactification ℓ E.1 n _,
+    isIso_mateEquiv_etaleReductionLowerShriekIsoOfCompactification ℓ E.val n _,
     isIso_boundedConstructibleUpperShriekExtendScalarsSubfield ℓ h f,
     isIso_boundedConstructibleUpperShriekExtendScalars ℓ E f,
     isIso_boundedConstructibleUpperShriekToPadicAlgCl ℓ E f,

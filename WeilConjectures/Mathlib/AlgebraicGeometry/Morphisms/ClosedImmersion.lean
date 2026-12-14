@@ -299,26 +299,26 @@ variable {Z : Scheme.{u}}
 /-- The kernel of the stalk map of a closed immersion `i : Z ⟶ X` at `z` is the extension to the
 stalk `𝒪_{X,i(z)}` of the ideal of `i` on any affine open `U` containing `i(z)`. -/
 lemma Scheme.Hom.ker_stalkMap (i : Z ⟶ X) [IsClosedImmersion i] (U : X.affineOpens) (z : Z)
-    (hz : i z ∈ U.1) :
+    (hz : i z ∈ U.val) :
     RingHom.ker (i.stalkMap z).hom = (i.ker.ideal U).map (X.presheaf.germ U (i z) hz).hom := by
   let := X.presheaf.algebra_section_stalk ⟨i z, hz⟩
-  have hX := U.2.isLocalization_stalk ⟨i z, hz⟩
-  have hV : IsAffineOpen (i ⁻¹ᵁ U.1) := U.2.preimage i
-  let := Z.presheaf.algebra_section_stalk (⟨z, hz⟩ : i ⁻¹ᵁ U.1)
+  have hX := U.property.isLocalization_stalk ⟨i z, hz⟩
+  have hV : IsAffineOpen (i ⁻¹ᵁ U.val) := U.property.preimage i
+  let := Z.presheaf.algebra_section_stalk (⟨z, hz⟩ : i ⁻¹ᵁ U.val)
   have hZ := hV.isLocalization_stalk ⟨z, hz⟩
   rw [Scheme.Hom.ker_apply]
   apply le_antisymm
   · intro s hs
     obtain ⟨⟨a, t⟩, rfl⟩ := IsLocalization.mk'_surjective
-      (U.2.primeIdealOf ⟨i z, hz⟩).asIdeal.primeCompl s
+      (U.property.primeIdealOf ⟨i z, hz⟩).asIdeal.primeCompl s
     have hst := IsLocalization.mk'_spec (X.presheaf.stalk (i z)) a t
-    have ha : Z.presheaf.germ (i ⁻¹ᵁ U.1) z hz (i.app U a) = 0 := by
+    have ha : Z.presheaf.germ (i ⁻¹ᵁ U.val) z hz (i.app U a) = 0 := by
       rw [← Scheme.Hom.germ_stalkMap_apply]
       change (i.stalkMap z).hom (algebraMap _ _ a) = 0
       rw [← hst, map_mul, RingHom.mem_ker.mp hs, zero_mul]
     obtain ⟨⟨g, hg⟩, hga⟩ := (IsLocalization.map_eq_zero_iff
       (hV.primeIdealOf ⟨z, hz⟩).asIdeal.primeCompl _ _).mp ha
-    obtain ⟨h, rfl⟩ := i.app_surjective U.1 U.2 g
+    obtain ⟨h, rfl⟩ := i.app_surjective U.val U.property g
     have hu : IsUnit (X.presheaf.germ U (i z) hz h) := by
       apply isUnit_of_map_unit (i.stalkMap z).hom
       rw [Scheme.Hom.germ_stalkMap_apply]

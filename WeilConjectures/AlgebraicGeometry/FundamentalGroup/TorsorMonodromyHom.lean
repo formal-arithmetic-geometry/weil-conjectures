@@ -263,7 +263,7 @@ lemma exists_eq_smul_of_not_surjective {m r : ℕ}
         (AddMonoidHom.uliftMap_injective (ZMod.injective_mulLeftPowTorsion m)) χ fun g ↦ ?_
       have := congrArg (fun f ↦ (f g).toAdd.down) hχ
       simp only [red, toAdd_postcompAddMonoidHom_apply, AddMonoidHom.uliftMap_apply_down,
-        ContinuousMonoidHom.coe_one, Pi.one_apply, toAdd_one, ULift.zero_down] at this
+        FunLike.coe_one, Pi.one_apply, toAdd_one, ULift.zero_down] at this
       obtain ⟨z, hz⟩ := (ZMod.reducePowSucc_eq_zero_iff m _).mp this
       exact ⟨ULift.up z, ULift.ext hz⟩
     · rintro ⟨χ₀, rfl⟩
@@ -271,7 +271,7 @@ lemma exists_eq_smul_of_not_surjective {m r : ℕ}
       apply Multiplicative.toAdd.injective
       refine ULift.ext ?_
       simp only [red, inc, toAdd_postcompAddMonoidHom_apply, AddMonoidHom.uliftMap_apply_down,
-        ContinuousMonoidHom.coe_one, Pi.one_apply, toAdd_one, ULift.zero_down]
+        FunLike.coe_one, Pi.one_apply, toAdd_one, ULift.zero_down]
       exact (ZMod.reducePowSucc_eq_zero_iff m _).mpr ⟨_, rfl⟩
   have hcardker : Nat.card red.ker = l ^ r := by
     rw [hker, ← Nat.card_congr (MonoidHom.ofInjective hinc).toEquiv, h1]
@@ -301,7 +301,7 @@ theorem exists_surjective_of_card_eq {n r : ℕ}
   have hPn (a : ℕ) (ha : n ≤ a) : ¬ P a := by
     rintro ⟨χ', hχ'⟩
     refine hχ (ContinuousMonoidHom.ext fun g ↦ ?_)
-    rw [ContinuousMonoidHom.coe_one, Pi.one_apply, ← toAdd_eq_zero, hχ' g]
+    rw [FunLike.coe_one, Pi.one_apply, ← toAdd_eq_zero, hχ' g]
     refine ULift.ext ?_
     rw [ULift.smul_down, ULift.zero_down, nsmul_eq_mul,
       (ZMod.natCast_eq_zero_iff _ _).mpr (pow_dvd_pow l ha), zero_mul]
@@ -430,7 +430,7 @@ theorem exists_section_of_monodromy_eq_one (t : EtaleTorsor M Y) (h : t.monodrom
     inferInstanceAs (IsFinite (𝟙 Y))⟩
   let p := (t.nonempty_fiber s).some
   have hp (g : G) : g • p = p := by
-    rw [← t.fiber_map_vaddHom_monodromy s G g p, h, ContinuousMonoidHom.coe_one, Pi.one_apply,
+    rw [← t.fiber_map_vaddHom_monodromy s G g p, h, FunLike.coe_one, Pi.one_apply,
       toAdd_one, fiber_map_vaddHom_zero]
   obtain ⟨F, -⟩ := exists_hom_fiber_map_eq s G (X := T) (fun _ ↦ p) fun g _ ↦ (hp g).symm
   exact ⟨F.hom.left, hom_left_comp F⟩

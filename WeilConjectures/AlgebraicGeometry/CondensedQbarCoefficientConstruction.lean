@@ -328,7 +328,7 @@ noncomputable section
           (sheafCompose (Scheme.ProEt.topology X)
             (forget₂ RingCat.{u + 1} AddCommGrpCat.{u + 1})).obj
               (continuousMapRingSheaf X E) from d.hom.app E) ≫
-        padicSubfieldSheafToPadicAlgClSheaf X ℓ E.1)
+        padicSubfieldSheafToPadicAlgClSheaf X ℓ E.val)
       have := fieldDiagramIso_isMonHom ℓ X E
       infer_instance
   exact Mon.mkIso' e
@@ -370,20 +370,21 @@ noncomputable def boundedComponentsIso (ℓ : ℕ) [Fact ℓ.Prime]
     apply Subtype.ext
     ext t
     obtain ⟨x, rfl⟩ := ConnectedComponents.surjective_coe t
-    exact congrArg (fun c ↦ c.1 x) h
+    exact congrArg (fun c ↦ c.val x) h
   · intro a
     let b : C(ConnectedComponents T, PadicAlgCl ℓ) :=
-      ⟨a.1.continuous.connectedComponentsLift, a.1.continuous.connectedComponentsLift_continuous⟩
+      ⟨a.val.continuous.connectedComponentsLift,
+          a.val.continuous.connectedComponentsLift_continuous⟩
     have hb : b ∈ PadicAlgCl.finiteIntermediateFieldValued ℓ (ConnectedComponents T) := by
       obtain ⟨E, hE, ha⟩ := a.property
       refine ⟨E, hE, ?_⟩
       intro t
       obtain ⟨x, rfl⟩ := ConnectedComponents.surjective_coe t
-      exact (Continuous.connectedComponentsLift_apply_coe a.1.continuous x) ▸ ha x
+      exact (Continuous.connectedComponentsLift_apply_coe a.val.continuous x) ▸ ha x
     refine ⟨⟨b, hb⟩, ?_⟩
     apply Subtype.ext
     ext x
-    exact Continuous.connectedComponentsLift_apply_coe a.1.continuous x
+    exact Continuous.connectedComponentsLift_apply_coe a.val.continuous x
 
 /-- Restriction of a bounded function to a small pro-etale object. -/
 noncomputable def restrictBounded (U : Y.ProEt) :
@@ -407,10 +408,10 @@ noncomputable def boundedMul (a : PadicAlgCl.finiteIntermediateFieldValued ℓ Y
     apply Subtype.ext
     apply ContinuousMap.ext
     intro x
-    change s.down.1 (g.unop.left x) * a.1 (V.unop.hom x) =
-      s.down.1 (g.unop.left x) * a.1 (U.unop.hom (g.unop.left x))
+    change s.down.val (g.unop.left x) * a.val (V.unop.hom x) =
+      s.down.val (g.unop.left x) * a.val (U.unop.hom (g.unop.left x))
     congr 1
-    exact congrArg a.1 (by rw [← MorphismProperty.Over.w g.unop]; rfl)
+    exact congrArg a.val (by rw [← MorphismProperty.Over.w g.unop]; rfl)
 
 /-- Multiplication by a bounded function is internally linear. -/
 lemma boundedMul_linear (a : PadicAlgCl.finiteIntermediateFieldValued ℓ Y) :
@@ -587,7 +588,7 @@ lemma globalCoefficientIso_test (ℓ : ℕ) [Fact ℓ.Prime] (X : Scheme.{u})
             (profiniteTestProjection X S) a)) := by
   obtain ⟨E, hE, ha⟩ := a.property
   let E' : PadicAlgCl.FiniteIntermediateField ℓ := ⟨E, hE⟩
-  let b : C(S, E') := ⟨fun x ↦ ⟨a.1 x, ha x⟩, a.1.continuous.subtype_mk _⟩
+  let b : C(S, E') := ⟨fun x ↦ ⟨a.val x, ha x⟩, a.val.continuous.subtype_mk _⟩
   let adj := pointUpperStarLowerStarAdjunction.comp
     (upperStarLowerStarAdjunction Ab.{u + 1} (toSpecZ X))
   have hf := congrArg (adj.homEquiv _ _) (globalCoefficientIso_fac ℓ X E')
@@ -601,7 +602,7 @@ lemma globalCoefficientIso_test (ℓ : ℕ) [Fact ℓ.Prime] (X : Scheme.{u})
   change (((adj.homEquiv _ _ (globalCoefficientIso ℓ X).hom.hom).hom.app (op S))
     (ULift.up a)) = _ at h
   rw [h]
-  change ((padicSubfieldSheafToPadicAlgClSheaf X ℓ E'.1).hom.app
+  change ((padicSubfieldSheafToPadicAlgClSheaf X ℓ E'.val).hom.app
     (op ((profiniteToProEtOf X).obj S)))
       (((adj.homEquiv _ _ ((fieldDiagramIso ℓ X).hom.app E')).hom.app (op S))
         (ULift.up b)) = _
@@ -611,7 +612,7 @@ lemma globalCoefficientIso_test (ℓ : ℕ) [Fact ℓ.Prime] (X : Scheme.{u})
   rw [hd]
   erw [ht]
   let J := Scheme.ProEt.topology X
-  let R := padicSubfieldSheaf X ℓ E'.1
+  let R := padicSubfieldSheaf X ℓ E'.val
   let RAb := (sheafCompose J (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj R
   have hu : (Sheaf.sheafifyRingPresheafIso J R).inv.hom = toSheafify J RAb.obj := by
     change (sheafToPresheaf J Ab.{u + 1}).map
@@ -682,7 +683,7 @@ noncomputable instance evaluationMonoidal (U : (Spec (.of K)).ProEtᵒᵖ) :
 /-- Explicit geometric-field evaluation and its module-theoretic properties. -/
 noncomputable def boundedEval (ℓ : ℕ) [Fact ℓ.Prime] :
     PadicAlgCl.finiteIntermediateFieldValued ℓ (Spec (.of K)) →+* PadicAlgCl ℓ where
-  toFun a := a.1 default
+  toFun a := a.val default
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl

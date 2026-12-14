@@ -221,7 +221,7 @@ theorem isIso_rationalRightDerivedLowerShriekOfCompactificationBaseChangeMap_app
     .of_equiv _ (Ideal.quotientEquiv _ _ (PadicAlgCl.shrinkRingEquiv l E)
       (by rw [PadicAlgCl.maximalIdealShrink, Ideal.map_pow]; rfl)).toEquiv
   have h := isIso_completedRightDerivedLowerShriekOfCompactificationBaseChangeMap_app
-    (PadicAlgCl.exists_mem_nonZeroDivisors_maximalIdealShrink_eq_span.{w, u} l E) sq c _ K.2
+    (PadicAlgCl.exists_mem_nonZeroDivisors_maximalIdealShrink_eq_span.{w, u} l E) sq c _ K.property
     Kn η hη hKn
   have h' : IsIso ((integralRightDerivedLowerShriekOfCompactificationBaseChangeMap l E sq
       c).app K) := by

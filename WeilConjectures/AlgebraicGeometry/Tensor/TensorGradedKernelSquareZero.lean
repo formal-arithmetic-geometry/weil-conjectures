@@ -40,7 +40,7 @@ theorem tensorGradedKernel_squareZero {X Z : Scheme.{u}} (j : Z ⟶ X)
   apply TopCat.Presheaf.IsSheaf.section_ext A.B.right.property
   intro x hx
   obtain ⟨V, hVU, hxV, haV, hbV⟩ := tensorGradedKernel_locally_ideal j L A U a b ha hb x hx
-  refine ⟨V.1, hVU, hxV, ?_⟩
+  refine ⟨V.val, hVU, hxV, ?_⟩
   have hJ : j.ker.ideal V * j.ker.ideal V = ⊥ := by
     have h := congrArg (fun J : X.IdealSheafData ↦ J.ideal V) hI
     simpa only [pow_two, IdealSheafData.ideal_mul, Pi.mul_apply,

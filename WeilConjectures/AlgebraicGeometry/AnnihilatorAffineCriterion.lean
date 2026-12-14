@@ -28,16 +28,16 @@ namespace AlgebraicGeometry
 /-- On an affine open, global ideal annihilation implies local ideal annihilation
 (Stacks, Tag 01PO). -/
 theorem annihilator_affine_criterion (X : Scheme.{u}) (J : X.IdealSheafData)
-    (F : X.Modules) (U : X.affineOpens) (s : Γ(F, U.1)) :
-    (∀ (V : X.Opens) (h : V ≤ U.1), ∀ a ∈ J.idealOfOpens V,
+    (F : X.Modules) (U : X.affineOpens) (s : Γ(F, U.val)) :
+    (∀ (V : X.Opens) (h : V ≤ U.val), ∀ a ∈ J.idealOfOpens V,
       a • F.presheaf.map (homOfLE h).op s = 0) ↔ ∀ a ∈ J.ideal U, a • s = 0 := by
   constructor
   · intro hs a ha
-    have h := hs U.1 le_rfl a (by simpa using ha)
+    have h := hs U.val le_rfl a (by simpa using ha)
     simpa using h
   · intro hs V hV a ha
     let A : TopCat.Sheaf Ab X := ⟨F.presheaf, F.isSheaf⟩
-    let I := {W : X.affineOpens // W.1 ≤ V}
+    let I := {W : X.affineOpens // W.val ≤ V}
     refine A.eq_of_locally_eq' (fun W : I ↦ W.val.val) V
       (fun W ↦ homOfLE W.property) ?_ _ 0 ?_
     · intro x hx

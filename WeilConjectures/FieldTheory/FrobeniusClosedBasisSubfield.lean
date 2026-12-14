@@ -40,16 +40,17 @@ theorem exists_basis_of_subfield {ℓ : Type u} [Field ℓ] (p : ℕ) [Fact p.Pr
       ∀ e ∈ E, e ∈ Submodule.span k
         (Set.range fun j : Option (ι × ℕ) ↦ j.elim 1 fun i ↦ w i.1 ^ p ^ i.2) := by
   -- `E` as an extension of `k`, and as an extension of `k⟮x⟯`
-  let E' : IntermediateField k ℓ := E.toIntermediateField fun c ↦ hkE c.2
+  let E' : IntermediateField k ℓ := E.toIntermediateField fun c ↦ hkE c.property
   let L : IntermediateField k⟮x⟯ ℓ := extendScalars (adjoin_simple_le_iff.2 hxE : k⟮x⟯ ≤ E')
   have : Module.Finite k⟮x⟯ L := by
     obtain ⟨N, hN⟩ := hfin
     refine Module.rank_lt_aleph0_iff.1
       ((rank_le (n := N) fun s hs ↦ ?_).trans_lt (Cardinal.natCast_lt_aleph0))
-    exact hN _ (fun j ↦ ((s.equivFin.symm j : L) : ℓ)) (fun j ↦ (s.equivFin.symm j : L).2)
+    exact hN _ (fun j ↦ ((s.equivFin.symm j : L) : ℓ)) (fun j ↦ (s.equivFin.symm j : L).property)
       ((hs.comp _ s.equivFin.symm.injective).map' L.val.toLinearMap
         (LinearMap.ker_eq_bot_of_injective L.val.injective))
-  have : Algebra.IsSeparable k⟮x⟯ L := ⟨fun y ↦ IsSeparable.of_algHom k⟮x⟯ L.val (hsep _ y.2)⟩
+  have : Algebra.IsSeparable k⟮x⟯ L := ⟨fun y ↦ IsSeparable.of_algHom k⟮x⟯ L.val (hsep _
+      y.property)⟩
   -- transport to `k⟮x'⟯ ≤ E'`
   let x' : E' := ⟨x, hxE⟩
   have hmap : (k⟮x'⟯).map E'.val = k⟮x⟯ := by
@@ -58,8 +59,8 @@ theorem exists_basis_of_subfield {ℓ : Type u} [Field ℓ] (p : ℕ) [Fact p.Pr
   let e₁ : k⟮x⟯ ≃+* k⟮x'⟯ :=
     (((k⟮x'⟯).equivMap E'.val).trans (equivOfEq hmap)).symm.toRingEquiv
   let e₂ : L ≃+* E' :=
-    { toFun := fun y ↦ ⟨y.1, y.2⟩
-      invFun := fun y ↦ ⟨y.1, y.2⟩
+    { toFun := fun y ↦ ⟨y.val, y.property⟩
+      invFun := fun y ↦ ⟨y.val, y.property⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl
       map_mul' := fun _ _ ↦ rfl
@@ -79,7 +80,7 @@ theorem exists_basis_of_subfield {ℓ : Type u} [Field ℓ] (p : ℕ) [Fact p.Pr
       E'.val.toLinearMap ∘ fun j ↦ j.elim 1 fun i ↦ w i.1 ^ p ^ i.2 := by
     funext j
     cases j <;> simp
-  refine ⟨ι, fun i ↦ w i, fun i ↦ (w i).2, ?_, fun e he ↦ ?_⟩
+  refine ⟨ι, fun i ↦ w i, fun i ↦ (w i).property, ?_, fun e he ↦ ?_⟩
   · rw [hfam]
     exact hli.map' E'.val.toLinearMap (LinearMap.ker_eq_bot_of_injective E'.val.injective)
   · rw [hfam, Set.range_comp, ← Submodule.map_span]
@@ -111,21 +112,21 @@ theorem exists_eq_sum_pow_mul_pow_of_subfield {ℓ : Type u} [Field ℓ] (p : �
     have : CharP k⟮x⟯ p := (algebraMap k⟮x⟯ ℓ).charP (algebraMap k⟮x⟯ ℓ).injective p
     obtain ⟨c, hc⟩ := mem_bot.1 ((hsep y hy).mem_bot_of_pow_mem (q := p)
       (mem_bot.2 ⟨⟨x, mem_adjoin_simple_self k x⟩, hyx.symm⟩))
-    exact pow_ne_of_mem_adjoin_simple hp.one_lt hx (hc ▸ c.2) hyx
+    exact pow_ne_of_mem_adjoin_simple hp.one_lt hx (hc ▸ c.property) hyx
   -- `k⟮x⟯ ≤ P⟮x⟯`, as `k` is perfect
   have hkP {c : ℓ} (hc : c ∈ k) : c ∈ P := by
     obtain ⟨d, hd⟩ := IsAlgClosed.exists_pow_nat_eq (⟨c, hc⟩ : k) hp.pos
-    exact hmemP.2 ⟨d, hkE d.2, congrArg Subtype.val hd⟩
+    exact hmemP.2 ⟨d, hkE d.property, congrArg Subtype.val hd⟩
   have hle {c : ℓ} (hc : c ∈ k⟮x⟯) : c ∈ P⟮x⟯ := by
     rw [← mem_toSubfield, adjoin_toSubfield] at hc
     refine Subfield.closure_le.2 ?_ hc
     rintro _ (⟨c, rfl⟩ | hy)
-    · exact (P⟮x⟯).algebraMap_mem ⟨c, hkP c.2⟩
+    · exact (P⟮x⟯).algebraMap_mem ⟨c, hkP c.property⟩
     · rw [Set.mem_singleton_iff.1 hy]
       exact mem_adjoin_simple_self P x
   -- `E = P⟮x⟯`: `E` is separable and purely inseparable over `P⟮x⟯`
   have hEPx {e : ℓ} (he : e ∈ E) : e ∈ P⟮x⟯ := by
-    let φ : k⟮x⟯ →+* P⟮x⟯ := (algebraMap k⟮x⟯ ℓ).codRestrict (P⟮x⟯) fun c ↦ hle c.2
+    let φ : k⟮x⟯ →+* P⟮x⟯ := (algebraMap k⟮x⟯ ℓ).codRestrict (P⟮x⟯) fun c ↦ hle c.property
     have hφ : (algebraMap P⟮x⟯ ℓ).comp φ = algebraMap k⟮x⟯ ℓ := RingHom.ext fun _ ↦ rfl
     have hsep' : IsSeparable P⟮x⟯ e := by
       refine (Polynomial.Separable.map (hsep e he) (f := φ)).of_dvd (minpoly.dvd _ _ ?_)
@@ -133,14 +134,14 @@ theorem exists_eq_sum_pow_mul_pow_of_subfield {ℓ : Type u} [Field ℓ] (p : �
     have : CharP P⟮x⟯ p := (algebraMap P⟮x⟯ ℓ).charP (algebraMap P⟮x⟯ ℓ).injective p
     obtain ⟨c, hc⟩ := mem_bot.1 (hsep'.mem_bot_of_pow_mem (q := p)
       (mem_bot.2 ⟨⟨e ^ p, (P⟮x⟯).algebraMap_mem ⟨e ^ p, hEP he⟩⟩, rfl⟩))
-    exact hc ▸ c.2
+    exact hc ▸ c.property
   -- elements of `E` outside `P` have degree `p` over `P`
   have hdeg {z : ℓ} (hz : z ∈ E) (hzP : z ∉ P) :
       IsIntegral P z ∧ Module.finrank P P⟮z⟯ = p := by
     have ha : algebraMap P ℓ ⟨z ^ p, hEP hz⟩ = z ^ p := rfl
     have hz' : z ∉ (⊥ : IntermediateField P ℓ) := fun h ↦ by
       obtain ⟨c, hc⟩ := mem_bot.1 h
-      exact hzP (hc ▸ c.2)
+      exact hzP (hc ▸ c.property)
     have hint : IsIntegral P z := .of_pow hp.pos (ha ▸ isIntegral_algebraMap)
     refine ⟨hint, ?_⟩
     rw [adjoin.finrank hint, minpoly_eq_X_pow_sub_C_of_notMem_bot hp ha hz',
@@ -160,7 +161,7 @@ theorem exists_eq_sum_pow_mul_pow_of_subfield {ℓ : Type u} [Field ℓ] (p : �
     exact hfdeg
   have hx' : x = aeval ρ f :=
     (congrArg Subtype.val hf).trans (AdjoinSimple.coe_aeval_gen_apply P ρ f)
-  choose y hy hyc using fun j ↦ hmemP.1 (f.coeff j).2
+  choose y hy hyc using fun j ↦ hmemP.1 (f.coeff j).property
   refine ⟨y, hy, ?_⟩
   rw [hx', aeval_eq_sum_range' hfp]
   refine Finset.sum_congr rfl fun j _ ↦ ?_

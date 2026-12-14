@@ -193,7 +193,7 @@ denominator in the image of `A`). This is where continuity of `φ` is used. -/
 theorem isLocallyFraction_localRingHomAt (φ : HomOver A B C) (b : B) :
     (StructureSheaf.isLocallyFraction C C).pred
       (fun p : (⊤ : Opens (PrimeSpectrum.Top C)) ↦
-        (localRingHomAt φ p.1 b : StructureSheaf.Localizations C p.1)) := by
+        (localRingHomAt φ p.val b : StructureSheaf.Localizations C p.val)) := by
   rintro ⟨p, -⟩
   have : ((φ p).asIdeal.comap (algebraMap A B)).IsPrime := Ideal.IsPrime.comap _
   -- Write the element of `A_{p ∩ A}` corresponding to `b/1 ∈ B_{φ(p)}` as a
@@ -217,54 +217,54 @@ theorem isLocallyFraction_localRingHomAt (φ : HomOver A B C) (b : B) :
   obtain ⟨u, hu⟩ := (IsLocalization.map_eq_zero_iff (φ p).asIdeal.primeCompl _ _).mp hzero
   -- The open neighbourhood of `φ(p)` in `Spec B` on which the fraction
   -- representation is valid, and its preimage in `Spec C`.
-  set g : B := u.1 * algebraMap A B t with hg
-  have htB : algebraMap A B t.1 ∈ (φ p).asIdeal.primeCompl := t.2
+  set g : B := u.val * algebraMap A B t with hg
+  have htB : algebraMap A B t.val ∈ (φ p).asIdeal.primeCompl := t.property
   have hφp : φ p ∈ PrimeSpectrum.basicOpen g :=
-    (PrimeSpectrum.mem_basicOpen _ _).mpr ((φ p).asIdeal.primeCompl.mul_mem u.2 htB)
+    (PrimeSpectrum.mem_basicOpen _ _).mpr ((φ p).asIdeal.primeCompl.mul_mem u.property htB)
   let V : Opens (PrimeSpectrum.Top C) :=
     ⟨φ ⁻¹' (PrimeSpectrum.basicOpen g : Set (PrimeSpectrum B)),
-      (PrimeSpectrum.basicOpen g).2.preimage φ.continuous⟩
+      (PrimeSpectrum.basicOpen g).is_open'.preimage φ.continuous⟩
   refine ⟨V, hφp, CategoryTheory.homOfLE le_top, algebraMap A C a, algebraMap A C t,
     fun q ↦ ?_⟩
   -- Now check the fraction representation at each `q ∈ V`.
   obtain ⟨q, hq⟩ := q
   have : ((φ q).asIdeal.comap (algebraMap A B)).IsPrime := Ideal.IsPrime.comap _
   have hgq : g ∉ (φ q).asIdeal := hq
-  have huq : u.1 ∉ (φ q).asIdeal := fun h ↦ hgq (Ideal.mul_mem_right _ _ h)
+  have huq : u.val ∉ (φ q).asIdeal := fun h ↦ hgq (Ideal.mul_mem_right _ _ h)
   have htq : algebraMap A B t ∉ (φ q).asIdeal := fun h ↦ hgq (Ideal.mul_mem_left _ _ h)
-  have htqA : t.1 ∈ ((φ q).asIdeal.comap (algebraMap A B)).primeCompl := htq
+  have htqA : t.val ∈ ((φ q).asIdeal.comap (algebraMap A B)).primeCompl := htq
   have htC : algebraMap A C t ∉ q.asIdeal := by
     intro h
     apply htq
-    have ht' : t.1 ∈ q.asIdeal.comap (algebraMap A C) := h
+    have ht' : t.val ∈ q.asIdeal.comap (algebraMap A C) := h
     rw [← φ.comap_asIdeal q] at ht'
     exact ht'
   refine ⟨htC, ?_⟩
   -- `b/1 = aᴮ/tᴮ` holds in `B_{φ(q)}` as well, by the same witness `u`.
   have hKmk' : Localization.localRingHom ((φ q).asIdeal.comap (algebraMap A B))
       (φ q).asIdeal (algebraMap A B) rfl
-        (IsLocalization.mk' _ a ⟨t.1, htqA⟩) =
+        (IsLocalization.mk' _ a ⟨t.val, htqA⟩) =
       algebraMap B (Localization.AtPrime (φ q).asIdeal) b := by
     rw [Localization.localRingHom_mk', IsLocalization.mk'_eq_iff_eq_mul, eq_comm, ← map_mul,
       ← sub_eq_zero, ← map_sub]
     exact (IsLocalization.map_eq_zero_iff (φ q).asIdeal.primeCompl _ _).mpr
-      ⟨⟨u.1, huq⟩, hu⟩
-  change localRingHomAt φ q b = LocalizedModule.mk (algebraMap A C a) ⟨algebraMap A C t.1, htC⟩
+      ⟨⟨u.val, huq⟩, hu⟩
+  change localRingHomAt φ q b = LocalizedModule.mk (algebraMap A C a) ⟨algebraMap A C t.val, htC⟩
   rw [localRingHomAt_eq φ q b _ hKmk', Localization.localRingHom_mk']
   change IsLocalization.mk' (Localization.AtPrime q.asIdeal) _ _ =
-    Localization.mk (algebraMap A C a) ⟨algebraMap A C t.1, htC⟩
+    Localization.mk (algebraMap A C a) ⟨algebraMap A C t.val, htC⟩
   rw [Localization.mk_eq_mk']
 
 /-- (Implementation) The ring homomorphism from `B` to the global sections of the
 structure sheaf of `Spec C`, given pointwise by `localRingHomAt`. -/
 noncomputable def toSections (φ : HomOver A B C) :
-    B →+* (structureSheafInType C C).1.obj
+    B →+* (structureSheafInType C C).obj.obj
       (Opposite.op (⊤ : Opens (PrimeSpectrum.Top C))) where
-  toFun b := ⟨fun p ↦ localRingHomAt φ p.1 b, isLocallyFraction_localRingHomAt φ b⟩
-  map_one' := Subtype.ext <| funext fun p ↦ map_one (localRingHomAt φ p.1)
-  map_mul' x y := Subtype.ext <| funext fun p ↦ map_mul (localRingHomAt φ p.1) x y
-  map_zero' := Subtype.ext <| funext fun p ↦ map_zero (localRingHomAt φ p.1)
-  map_add' x y := Subtype.ext <| funext fun p ↦ map_add (localRingHomAt φ p.1) x y
+  toFun b := ⟨fun p ↦ localRingHomAt φ p.val b, isLocallyFraction_localRingHomAt φ b⟩
+  map_one' := Subtype.ext <| funext fun p ↦ map_one (localRingHomAt φ p.val)
+  map_mul' x y := Subtype.ext <| funext fun p ↦ map_mul (localRingHomAt φ p.val) x y
+  map_zero' := Subtype.ext <| funext fun p ↦ map_zero (localRingHomAt φ p.val)
+  map_add' x y := Subtype.ext <| funext fun p ↦ map_add (localRingHomAt φ p.val) x y
 
 /-- (Implementation) The ring homomorphism `B →+* C` induced by a continuous map
 `Spec C → Spec B` over `Spec A`: glue the per-prime maps `localRingHomAt` via
@@ -280,7 +280,7 @@ theorem algebraMap_ringHomOfHomOver (φ : HomOver A B C) (b : B)
     (p : PrimeSpectrum C) :
     algebraMap C (Localization.AtPrime p.asIdeal) (ringHomOfHomOver φ b) =
       localRingHomAt φ p b := by
-  have h : algebraMap C ((structureSheafInType C C).1.obj
+  have h : algebraMap C ((structureSheafInType C C).obj.obj
       (Opposite.op (⊤ : Opens (PrimeSpectrum.Top C)))) (ringHomOfHomOver φ b) =
       toSections φ b :=
     (RingEquiv.ofBijective _

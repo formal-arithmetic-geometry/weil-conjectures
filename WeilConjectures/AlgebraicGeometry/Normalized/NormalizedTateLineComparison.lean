@@ -141,6 +141,6 @@ theorem nonempty_normalizedTateLineComparison
   exact ⟨(leftDerivedUpperStarTateObjectIso f 1).symm ≪≫
     (L((f)^*[ModuleCat.{u + 1} Λ])).mapIso eV ≪≫
     (singleFunctorCompLeftDerivedUpperStarIso (ModuleCat.{u + 1} Λ) f).app M ≪≫
-    (_root_.DerivedCategory.singleFunctor _ 0).mapIso (c f hB)⟩
+    (_root_.DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso (c f hB)⟩
 
 end AlgebraicGeometry.Etale

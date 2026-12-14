@@ -70,10 +70,10 @@ theorem finite_fibrePoints [IsFinite f] {Ω : Type u} [Field Ω] [IsSepClosed Ω
     (eP : P ≅ Spec (.of Ω)) : Finite (FibrePoints f y) :=
   have : Finite (f.GeometricFiber (eP.inv ≫ y)) := inferInstance
   Finite.of_injective
-    (fun x : FibrePoints f y ↦ (⟨eP.inv ≫ x.1, by rw [Category.assoc, x.2]⟩ :
+    (fun x : FibrePoints f y ↦ (⟨eP.inv ≫ x.val, by rw [Category.assoc, x.property]⟩ :
       f.GeometricFiber (eP.inv ≫ y)))
     fun a b h ↦ Subtype.ext (by
-      simpa using congrArg (fun z : f.GeometricFiber (eP.inv ≫ y) ↦ eP.hom ≫ z.1) h)
+      simpa using congrArg (fun z : f.GeometricFiber (eP.inv ≫ y) ↦ eP.hom ≫ z.val) h)
 
 variable {f y}
 

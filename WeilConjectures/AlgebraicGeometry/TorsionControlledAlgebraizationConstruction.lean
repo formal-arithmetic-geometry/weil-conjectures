@@ -40,15 +40,15 @@ theorem torsionControlled_algebraization_construction
     (H : CoherentModules X) (N : CoherentFormalModule X J)
     (δ : N ⟶ (completion X J).obj H)
     (hlocal : ∀ U : X.affineOpens, ∃ t : ℕ, 1 ≤ t ∧
-      J.ideal U ^ t ≤ Module.annihilator Γ(X, U.1) (LinearMap.ker
+      J.ideal U ^ t ≤ Module.annihilator Γ(X, U.val) (LinearMap.ker
         (lim.map (Functor.whiskerRight δ.hom
-          (SheafOfModules.evaluation X.ringCatSheaf (op U.1)))).hom) ∧
-      J.ideal U ^ t ≤ Module.annihilator Γ(X, U.1)
+          (SheafOfModules.evaluation X.ringCatSheaf (op U.val)))).hom) ∧
+      J.ideal U ^ t ≤ Module.annihilator Γ(X, U.val)
         (↥(limit (((completion X J).obj H).obj ⋙
-          SheafOfModules.evaluation X.ringCatSheaf (op U.1)) :
-          ModuleCat Γ(X, U.1)) ⧸ LinearMap.range
+          SheafOfModules.evaluation X.ringCatSheaf (op U.val)) :
+          ModuleCat Γ(X, U.val)) ⧸ LinearMap.range
           (lim.map (Functor.whiskerRight δ.hom
-            (SheafOfModules.evaluation X.ringCatSheaf (op U.1)))).hom)) :
+            (SheafOfModules.evaluation X.ringCatSheaf (op U.val)))).hom)) :
     ∃ (F : CoherentModules X) (a : F ⟶ H) (β : N ≅ (completion X J).obj F),
       δ = β.hom ≫ (completion X J).map a ∧
       (∃ s : ℕ, 1 ≤ s ∧

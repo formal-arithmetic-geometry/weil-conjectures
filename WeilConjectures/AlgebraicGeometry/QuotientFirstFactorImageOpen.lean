@@ -57,7 +57,7 @@ theorem quotient_firstFactor_image_isOpen
     (hiso : IsIso (Spec.map (CommRingCat.ofHom i) ∣_ U))
     (hT : Set.range (PrimeSpectrum.comap
       ((RingHom.fst D₁ D₂).comp (e.toRingHom.comp (Ideal.Quotient.mk J)))) ⊆
-        (PrimeSpectrum.comap i) ⁻¹' U.1) :
+        (PrimeSpectrum.comap i) ⁻¹' U.carrier) :
     IsOpen ((PrimeSpectrum.comap (Ideal.Quotient.mk J')) ⁻¹'
       ((PrimeSpectrum.comap i) '' Set.range (PrimeSpectrum.comap
         ((RingHom.fst D₁ D₂).comp (e.toRingHom.comp (Ideal.Quotient.mk J)))))) := by
@@ -84,15 +84,15 @@ theorem quotient_firstFactor_image_isOpen
   let F := Spec.map (CommRingCat.ofHom i)
   let G := (F ∣_ U) ≫ U.ι
   let V : Set (F ⁻¹ᵁ U).toScheme :=
-    {x | (x.1 : PrimeSpectrum S) ∈ PrimeSpectrum.basicOpen t}
-  have hV : IsOpen V := (PrimeSpectrum.basicOpen t).isOpen.preimage continuous_subtype_val
-  have hWopen : IsOpen (φ '' ((PrimeSpectrum.basicOpen t : Set _) ∩ φ ⁻¹' U.1)) := by
+    {x | (x.val : PrimeSpectrum S) ∈ PrimeSpectrum.basicOpen t}
+  have hV : IsOpen V := (PrimeSpectrum.basicOpen t).isOpen.preimage continuous_subtypeVal
+  have hWopen : IsOpen (φ '' ((PrimeSpectrum.basicOpen t : Set _) ∩ φ ⁻¹' U.carrier)) := by
     have hopen := G.isOpenEmbedding.isOpenMap V hV
-    have himg : G '' V = φ '' ((PrimeSpectrum.basicOpen t : Set _) ∩ φ ⁻¹' U.1) := by
+    have himg : G '' V = φ '' ((PrimeSpectrum.basicOpen t : Set _) ∩ φ ⁻¹' U.carrier) := by
       ext p
       constructor
       · rintro ⟨x, hx, rfl⟩
-        exact ⟨x.1, ⟨hx, x.2⟩, by simp [G, F, φ, Spec.map_apply]⟩
+        exact ⟨x.val, ⟨hx, x.property⟩, by simp [G, F, φ, Spec.map_apply]⟩
       · rintro ⟨x, ⟨hx, hxU⟩, rfl⟩
         exact ⟨⟨x, hxU⟩, hx, by simp [G, F, φ, Spec.map_apply]⟩
     rw [himg] at hopen
@@ -102,7 +102,7 @@ theorem quotient_firstFactor_image_isOpen
     change J' ≤ Ideal.comap i q.asIdeal ↔ J ≤ q.asIdeal
     rw [← Ideal.map_le_iff_le_comap, hJ]
   have himage : φ '' T =
-      (φ '' ((PrimeSpectrum.basicOpen t : Set _) ∩ φ ⁻¹' U.1)) ∩
+      (φ '' ((PrimeSpectrum.basicOpen t : Set _) ∩ φ ⁻¹' U.carrier)) ∩
         PrimeSpectrum.zeroLocus J' := by
     ext p
     constructor

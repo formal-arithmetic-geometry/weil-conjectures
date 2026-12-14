@@ -57,17 +57,17 @@ lemma exists_sum_sectionAct_of_isAffine
         (a : Fin n → (adicConstantSheaf l X).obj.obj (op V)) (m : Fin n → C(V.left, M)),
           F.X.obj.map f.op x = ∑ j, sectionAct F (a j) (ψ V (m j)) := by
   let Z (W : U.left.affineOpens) :=
-    overOpens (P := @WeaklyEtale) (fun _ _ ↦ inferInstance) U W.1
+    overOpens (P := @WeaklyEtale) (fun _ _ ↦ inferInstance) U W.val
   let g (W : U.left.affineOpens) : Z W ⟶ U :=
-    overOpensι (P := @WeaklyEtale) (fun _ _ ↦ inferInstance) U W.1
+    overOpensι (P := @WeaklyEtale) (fun _ _ ↦ inferInstance) U W.val
   refine ⟨Sieve.ofArrows Z g, Scheme.ProEt.mem_topology_of_isOpenImmersion U _ Z g
-    (fun W ↦ inferInstanceAs (IsOpenImmersion W.1.ι)) (fun y ↦ ?_)
+    (fun W ↦ inferInstanceAs (IsOpenImmersion W.val.ι)) (fun y ↦ ?_)
     (fun W ↦ Sieve.ofArrows_mk _ _ W), fun V f hf ↦ ?_⟩
   · obtain ⟨W, hW, hyW, -⟩ := (TopologicalSpace.Opens.isBasis_iff_nbhd.1
       U.left.isBasis_affineOpens) (show y ∈ (⊤ : U.left.Opens) from trivial)
     exact ⟨⟨W, hW⟩, ⟨y, hyW⟩, rfl⟩
   obtain ⟨W, k, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hf
-  have : IsAffine (Z W).left := W.2
+  have : IsAffine (Z W).left := W.property
   obtain ⟨n, a, m, hx⟩ := h (Z W) (F.X.obj.map (g W).op x)
   refine ⟨n, fun j ↦ (adicConstantSheaf l X).obj.map k.op (a j),
     fun j ↦ (m j).comp k.left.base.hom, ?_⟩
@@ -111,8 +111,8 @@ theorem IsAdicLisseSheaf.of_lattice_eval {V : ∀ U : Y.ProEt, U.left → Type*}
       ((p)^*ᵃ[l].obj F).X.obj.obj (op U) →+ V U x)
     (hΦact : ∀ (U : Y.ProEt) [IsAffine U.left] (x : U.left)
       (a : (adicConstantSheaf l Y).obj.obj (op U)) (t : ((p)^*ᵃ[l].obj F).X.obj.obj (op U)),
-      a.down.1 ∈ finiteIntermediateFieldValued l U.left →
-        Φ U x (sectionAct _ a t) = a.down.1 x • Φ U x t)
+      a.down.val ∈ finiteIntermediateFieldValued l U.left →
+        Φ U x (sectionAct _ a t) = a.down.val x • Φ U x t)
     (hΦ : ∀ b : Fin (Module.finrank R (M ⧸ Submodule.torsion R M)) → M,
       LinearIndependent R ((Submodule.torsion R M).mkQ ∘ b) →
         ∀ (U : Y.ProEt) [IsAffine U.left] (x : U.left), LinearIndependent (PadicAlgCl l)
@@ -140,8 +140,8 @@ theorem IsAdicLisseSheaf.of_lattice_tensor [Algebra R (PadicAlgCl l)]
       Φ U x (ψ U m) = 1 ⊗ₜ m x)
     (hΦact : ∀ (U : Y.ProEt) [IsAffine U.left] (x : U.left)
       (a : (adicConstantSheaf l Y).obj.obj (op U)) (t : ((p)^*ᵃ[l].obj F).X.obj.obj (op U)),
-      a.down.1 ∈ finiteIntermediateFieldValued l U.left →
-        Φ U x (sectionAct _ a t) = a.down.1 x • Φ U x t) :
+      a.down.val ∈ finiteIntermediateFieldValued l U.left →
+        Φ U x (sectionAct _ a t) = a.down.val x • Φ U x t) :
     IsAdicLisseSheaf F := by
   refine IsAdicLisseSheaf.of_lattice_eval p ι hι hιinj hιE ψ hψ hψι hgen
     (V := fun _ _ ↦ PadicAlgCl l ⊗[R] M) Φ hΦact (fun b hb U _ x ↦ ?_)

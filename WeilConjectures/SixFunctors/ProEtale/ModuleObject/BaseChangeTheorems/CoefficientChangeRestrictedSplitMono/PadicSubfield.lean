@@ -39,24 +39,24 @@ theorem isSplitMono_map_baseChangeMap_app_padicSubfield_of_padicIntegers [QuasiC
     [QuasiSeparated p] [QuasiCompact p'] [QuasiSeparated p'] (sq : CommSq g' p' p g)
     (i : Z ⟶ Y')
     (K₀ : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) (n : ℤ) (hn : K₀.IsGE n)
-    (h : IsSplitMono ((L((i)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).map
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))) (n : ℤ) (hn : K₀.IsGE n)
+    (h : IsSplitMono ((L((i)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).map
       ((Adjunction.exchangeRight
-        (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1) p)
-        (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1) p')
-        (pullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E.1) sq)).app K₀))) :
-    IsSplitMono ((L((i)^*⟦Profinite.continuousMapRingObj E.1⟧)).map ((Adjunction.exchangeRight
-      (derivedUpperStarLowerStarAdjunction (Profinite.continuousMapRingObj E.1) p)
-      (derivedUpperStarLowerStarAdjunction (Profinite.continuousMapRingObj E.1) p')
-      (pullbackSquareComparison (Profinite.continuousMapRingObj E.1) sq)).app
+        (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val) p)
+        (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val) p')
+        (pullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E.val) sq)).app K₀))) :
+    IsSplitMono ((L((i)^*⟦Profinite.continuousMapRingObj E.val⟧)).map ((Adjunction.exchangeRight
+      (derivedUpperStarLowerStarAdjunction (Profinite.continuousMapRingObj E.val) p)
+      (derivedUpperStarLowerStarAdjunction (Profinite.continuousMapRingObj E.val) p')
+      (pullbackSquareComparison (Profinite.continuousMapRingObj E.val) sq)).app
         ((Mod.extendScalars (coefficientMap (padicIntegersRingObjToContinuousMapRingObj ℓ E)
           X)).leftDerivedFunctor.obj K₀))) := by
-  have := isGE_leftDerivedUpperStar_obj (Profinite.padicIntegersRingObj ℓ E.1) g' K₀ n
+  have := isGE_leftDerivedUpperStar_obj (Profinite.padicIntegersRingObj ℓ E.val) g' K₀ n
   have hE := isSplitMono_map_baseChangeMap_app_derivedExtendScalars
     (padicIntegersRingObjToContinuousMapRingObj ℓ E) (derivedPullIsoCompCoherence _) sq i K₀
     (isIso_derivedPushHom_app_padicIntegers_of_isGE ℓ E p K₀ n)
     (isIso_derivedPushHom_app_padicIntegers_of_isGE ℓ E p'
-      ((g')^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧.leftDerivedFunctor.obj K₀) n)
+      ((g')^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧.leftDerivedFunctor.obj K₀) n)
     (by transport_mod_proofs h)
   fo_apply hE using
 

@@ -77,7 +77,7 @@ theorem moduleHigherDirectImage_coproduct_epi
   have : CompactSpace U :=
     (isCompact_iff_compactSpace).mp (f.isCompact_preimage hV.isCompact)
   have : QuasiSeparatedSpace U :=
-    (isQuasiSeparated_iff_quasiSeparatedSpace _ U.2).mp
+    (isQuasiSeparated_iff_quasiSeparatedSpace _ U.is_open').mp
       (f.isQuasiSeparated_preimage hV.isQuasiSeparated)
   have hT : IsColimit (Cofan.mk (T.obj N) (fun i ↦ T.map (ι i))) :=
     isColimitMapCoconeCofanMkEquiv T M ι (isColimitOfPreserves T hc)

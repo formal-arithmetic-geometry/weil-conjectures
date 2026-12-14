@@ -89,7 +89,7 @@ theorem exists_etale_lift_finite_free_projector
     exact hm.symm
   let p' := Matrix.toLinAlgEquiv' (Ψ e)
   have hp' : IsIdempotentElem p' :=
-    (he.map Ψ.toRingHom).map Matrix.toLinAlgEquiv'.toRingHom
+    (he.map Ψ.toRingHom).map Matrix.toLinAlgEquiv'
   refine ⟨C, g, hg, α, hα, p', hp', ?_⟩
   rw [show LinearMap.toMatrix' p' = Ψ e from
     LinearMap.toMatrixAlgEquiv'_toLinAlgEquiv' (Ψ e)]

@@ -37,6 +37,30 @@ private theorem over_natIso_property
   apply P.arrow_mk_iso_iff
   exact Arrow.isoMk ex ey (congrArg (fun k ↦ k.left) (e.hom.naturality f).symm)
 
+/-- Pullbacks along affine morphisms preserve quasi-compact quasi-separated sources. -/
+private theorem over_pullback_qcqs {S S' : Scheme.{u}} (g : S' ⟶ S) [IsAffineHom g]
+    (Z : Over S) [CompactSpace Z.left] [QuasiSeparatedSpace Z.left] :
+    CompactSpace ((Over.pullback g).obj Z).left ∧
+      QuasiSeparatedSpace ((Over.pullback g).obj Z).left := by
+  dsimp [Over.pullback]
+  exact ⟨inferInstance, quasiSeparatedSpace_of_quasiSeparated (pullback.fst _ _)⟩
+
+/-- The indices above a fixed index form a directed set. -/
+private theorem isDirected_subtype_ge {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)]
+    (i₁ : I) : IsDirected {i : I // i₁ ≤ i} (· ≤ ·) := ⟨by
+  intro a b
+  obtain ⟨k, ha, hb⟩ := exists_ge_ge a.val b.val
+  exact ⟨⟨k, a.property.trans ha⟩, ha, hb⟩⟩
+
+/-- The inclusion of the indices above a fixed index is final. -/
+private theorem final_subtype_ge {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)]
+    (i₁ : I) : (Subtype.val_monotone (p := fun i : I ↦ i₁ ≤ i)).functor.Final := by
+  have := isDirected_subtype_ge i₁
+  apply (Subtype.val_monotone _).final_functor_iff.mpr
+  intro i
+  obtain ⟨k, hi, h₁k⟩ := exists_ge_ge i i₁
+  exact ⟨⟨k, h₁k⟩, hi⟩
+
 /-- A given Chow immersion at a separated stage is closed at a later stage.
 (Stacks, Tags 081F, 01ZP). -/
 theorem exists_closed_chow_stage
@@ -127,18 +151,10 @@ theorem exists_closed_chow_stage
     QuasiCompact.compactSpace_of_compactSpace (D.map (homOfLE h₁).op)
   have : QuasiSeparatedSpace (D.obj (op i₁)) :=
     quasiSeparatedSpace_of_quasiSeparated (D.map (homOfLE h₁).op)
-  have : CompactSpace X₁.left := by
-    dsimp [X₁, B, Over.pullback]
-    infer_instance
-  have : QuasiSeparatedSpace X₁.left := by
-    dsimp [X₁, B, Over.pullback]
-    exact quasiSeparatedSpace_of_quasiSeparated (pullback.fst _ _)
-  have : CompactSpace Y₁.left := by
-    dsimp [Y₁, B, Over.pullback]
-    infer_instance
-  have : QuasiSeparatedSpace Y₁.left := by
-    dsimp [Y₁, B, Over.pullback]
-    exact quasiSeparatedSpace_of_quasiSeparated (pullback.fst _ _)
+  have : CompactSpace X₁.left := (over_pullback_qcqs _ X₀).1
+  have : QuasiSeparatedSpace X₁.left := (over_pullback_qcqs _ X₀).2
+  have : CompactSpace Y₁.left := (over_pullback_qcqs _ Y₀).1
+  have : QuasiSeparatedSpace Y₁.left := (over_pullback_qcqs _ Y₀).2
   have : CompactSpace T.left := by
     let := hπ₁
     exact QuasiCompact.compactSpace_of_compactSpace π₁
@@ -156,16 +172,9 @@ theorem exists_closed_chow_stage
     let := hj₁
     exact inferInstanceAs (LocallyOfFiniteType j₁)
   let J := {i : I // i₁ ≤ i}
-  have : IsDirected J (· ≤ ·) := ⟨by
-    intro a b
-    obtain ⟨k, ha, hb⟩ := exists_ge_ge a.val b.val
-    exact ⟨⟨k, a.property.trans ha⟩, ha, hb⟩⟩
-  let F : J ⥤ I := (Subtype.mono_coe _).functor
-  have : F.Final := by
-    apply (Subtype.mono_coe _).final_functor_iff.mpr
-    intro i
-    obtain ⟨k, hi, h₁k⟩ := exists_ge_ge i i₁
-    exact ⟨⟨k, h₁k⟩, hi⟩
+  have : IsDirected J (· ≤ ·) := isDirected_subtype_ge i₁
+  let F : J ⥤ I := (Subtype.val_monotone _).functor
+  have : F.Final := final_subtype_ge i₁
   let D' := F.op ⋙ D
   have : ∀ {i j : Jᵒᵖ} (t : i ⟶ j), IsAffineHom (D'.map t) :=
     fun t ↦ inferInstanceAs (IsAffineHom (D.map (F.op.map t)))

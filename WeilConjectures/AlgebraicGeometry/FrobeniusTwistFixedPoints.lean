@@ -125,11 +125,11 @@ theorem finite_fixedPoints_comp_absoluteFrobenius [IsSeparated f] [QuasiCompact 
     (s.appTop ≫ (Scheme.ΓSpecIso (.of K)).hom).hom.toAlgebra
   have : Module.Finite Γ(Spec (.of k), ⊤) Γ(E, ⊤) := h.finite_appTop
   let lift (x : {x : Spec (.of K) ⟶ X // x ≫ f = s ∧ x ≫ Ψ = x}) : Spec (.of K) ⟶ E :=
-    Scheme.fixedSchemeLift f (𝟙 X) Ψ _ x.1 (by rw [Category.comp_id, x.2.2])
-  have hlift_ι (x : {x : Spec (.of K) ⟶ X // x ≫ f = s ∧ x ≫ Ψ = x}) : lift x ≫ ι = x.1 :=
+    Scheme.fixedSchemeLift f (𝟙 X) Ψ _ x.val (by rw [Category.comp_id, x.property.2])
+  have hlift_ι (x : {x : Spec (.of K) ⟶ X // x ≫ f = s ∧ x ≫ Ψ = x}) : lift x ≫ ι = x.val :=
     Scheme.fixedSchemeLift_ι _ _ _ _ _ _
   have hlift (x : {x : Spec (.of K) ⟶ X // x ≫ f = s ∧ x ≫ Ψ = x}) : lift x ≫ h = s := by
-    rw [← Category.assoc, hlift_ι, x.2.1]
+    rw [← Category.assoc, hlift_ι, x.property.1]
   let F (x : {x : Spec (.of K) ⟶ X // x ≫ f = s ∧ x ≫ Ψ = x}) :
       Γ(E, ⊤) →ₐ[Γ(Spec (.of k), ⊤)] K :=
     { toRingHom := ((lift x).appTop ≫ (Scheme.ΓSpecIso (.of K)).hom).hom

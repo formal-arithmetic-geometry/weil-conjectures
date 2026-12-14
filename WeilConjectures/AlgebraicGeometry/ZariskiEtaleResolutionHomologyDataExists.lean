@@ -101,14 +101,14 @@ theorem zariski_etale_resolution_homology_data_exists
         ((Abelian.Ext.addEquiv₀ ((fstar 0 V A).hom x)).hom.app (op (i.obj V))).hom
             (((toSheafify X.smallEtaleTopology
               (yoneda.obj (i.obj V) ⋙ AddCommGrpCat.free)).app (op (i.obj V))).hom
-                (FreeAbelianGroup.of (𝟙 (i.obj V)))) =
+                (FreeAddCommGroup.of (𝟙 (i.obj V)))) =
           (((sheafAdjunctionContinuous i AddCommGrpCat.{u + 1}
             (Opens.grothendieckTopology X.carrier) X.smallEtaleTopology).unit.app A).hom.app
               (op V)).hom
             (((Abelian.Ext.addEquiv₀ x).hom.app (op V)).hom
               (((toSheafify (Opens.grothendieckTopology X.carrier)
                 (yoneda.obj V ⋙ AddCommGrpCat.free)).app (op V)).hom
-                  (FreeAbelianGroup.of (𝟙 V))))))
+                  (FreeAddCommGroup.of (𝟙 V))))))
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1})
     (I : InjectiveResolution F)
     (R : InjectiveResolution ((i.sheafPushforwardContinuous AddCommGrpCat.{u + 1}

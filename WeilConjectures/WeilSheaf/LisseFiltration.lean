@@ -202,8 +202,9 @@ theorem exists_geometricPoints_specializes [QuasiCompact (X ↘ Spec (CommRingCa
   have hC (C : irreducibleComponents f.geometricFiber) :
       ∃ t : Spec (.of (AlgebraicClosure k₀)) ⟶ f.geometricFiber,
         t.base (IsLocalRing.closedPoint (AlgebraicClosure k₀)) ∈ (C : Set f.geometricFiber) := by
-    obtain ⟨x, hxC, hx⟩ := (isClosed_of_mem_irreducibleComponents _ C.2).exists_closed_singleton
-      (C.2.1 : IsIrreducible (C : Set f.geometricFiber)).nonempty
+    obtain ⟨x, hxC, hx⟩ := (isClosed_of_mem_irreducibleComponents _
+        C.property).exists_closed_singleton
+      (C.property.1 : IsIrreducible (C : Set f.geometricFiber)).nonempty
     obtain ⟨t, ht⟩ := f.geometricFiberToAlgebraicClosure.exists_spec_base_eq_of_isClosed x hx
     exact ⟨t, ht ▸ hxC⟩
   choose t ht using hC

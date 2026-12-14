@@ -72,16 +72,16 @@ open `U` its restriction, transported through `phi`, is the spectrum of the augm
 theorem zeroSection_spec (V : PurityVectorBundle P Z hZ c) :
     V.zeroSection ≫ V.p = 𝟙 Z ∧ IsClosedImmersion V.zeroSection ∧
     ∀ U : Z.affineOpens,
-      ∃ zU : U.1.toScheme ⟶
+      ∃ zU : U.val.toScheme ⟶
           ((@VectorBundleZeroSection.π Z (isNoetherian_of_locallyOfFiniteType hZ)
-            c V.𝓔 V.locallyFree) ⁻¹ᵁ U.1).toScheme,
+            c V.𝓔 V.locallyFree) ⁻¹ᵁ U.val).toScheme,
         zU ≫ ((@VectorBundleZeroSection.π Z (isNoetherian_of_locallyOfFiniteType hZ)
-          c V.𝓔 V.locallyFree) ⁻¹ᵁ U.1).ι = U.1.ι ≫ V.zeroSection ≫ V.phi.hom ∧
+          c V.𝓔 V.locallyFree) ⁻¹ᵁ U.val).ι = U.val.ι ≫ V.zeroSection ≫ V.phi.hom ∧
         zU ≫ @VectorBundleZeroSection.affineChart Z
           (isNoetherian_of_locallyOfFiniteType hZ) c V.𝓔 V.locallyFree U =
-          U.2.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom
-            (SymmetricAlgebra.algebraMapInv (R := Z.presheaf.obj (op U.1))
-              (M := V.𝓔.val.obj (op U.1))).toRingHom) := by
+          U.property.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom
+            (SymmetricAlgebra.algebraMapInv (R := Z.presheaf.obj (op U.val))
+              (M := V.𝓔.val.obj (op U.val))).toRingHom) := by
   let : IsNoetherian Z := isNoetherian_of_locallyOfFiniteType hZ
   let := V.locallyFree
   obtain ⟨hsection, hclosed⟩ := VectorBundleZeroSection.zero_spec Z c V.𝓔
@@ -92,7 +92,7 @@ theorem zeroSection_spec (V : PurityVectorBundle P Z hZ c) :
     dsimp only [zeroSection]
     infer_instance
   · intro U
-    refine ⟨VectorBundleZeroSection.zeroRestricted Z c V.𝓔 U.1, ?_,
+    refine ⟨VectorBundleZeroSection.zeroRestricted Z c V.𝓔 U.val, ?_,
       (VectorBundleZeroSection.affineChart_spec Z c V.𝓔 U).2.2⟩
     simp only [zeroSection, Category.assoc, Iso.inv_hom_id, Category.comp_id]
     exact Scheme.Hom.resLE_comp_ι _ _

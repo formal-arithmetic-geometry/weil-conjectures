@@ -149,8 +149,8 @@ theorem classH1_etaleIsoTorsor_tensorObj (L₁ L₂ : X.Modules)
       (e₂ : Γ(L₂, U)), IsFreeGenerator e₁ ∧ IsFreeGenerator e₂ := by
     obtain ⟨U₁, hx₁, -, f₁, hf₁⟩ := exists_isFreeGenerator L₁ (W := ⊤) (x := x)
       trivial
-    obtain ⟨U₂, hx₂, hle, f₂, hf₂⟩ := exists_isFreeGenerator L₂ (W := U₁.1) hx₁
-    exact ⟨U₂.1, hx₂, _, f₂, hf₁.map hle, hf₂⟩
+    obtain ⟨U₂, hx₂, hle, f₂, hf₂⟩ := exists_isFreeGenerator L₂ (W := U₁.val) hx₁
+    exact ⟨U₂.val, hx₂, _, f₂, hf₁.map hle, hf₂⟩
   choose U hxU e₁ e₂ he₁ he₂ using hgen
   let R : Sieve (Etale.mk (𝟙 X)) :=
     { arrows V _ := ∃ x, V.hom ⁻¹ᵁ U x = ⊤

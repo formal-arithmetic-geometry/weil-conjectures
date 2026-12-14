@@ -92,7 +92,7 @@ theorem affine_map_annihilation_sheafification
   let eC : L.obj (ModuleCat.of Γ(X, ⊤) (P ⧸ ψ.range)) ≅
       cokernel (L.map f ≫ ε.hom) :=
     L.mapIso (ModuleCat.cokernelIsoRangeQuotient f).symm ≪≫ PreservesCokernel.iso L f ≪≫
-      (cokernelCompIsIso (L.map f) ε.hom).symm
+      (cokernelCompIsIso ε.hom (L.map f)).symm
   have hqc (M : ModuleCat.{u} Γ(X, ⊤)) : (L.obj M).IsQuasicoherent := by
     have : ((tilde.functor Γ(X, ⊤)).obj M).IsQuasicoherent := by
       change (tilde M).IsQuasicoherent

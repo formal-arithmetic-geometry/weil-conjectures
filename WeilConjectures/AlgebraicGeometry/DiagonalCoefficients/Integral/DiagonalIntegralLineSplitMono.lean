@@ -27,7 +27,7 @@ private theorem integral_epi_end_isIso (l : ℕ) [Fact l.Prime]
     (X : Scheme.{u}) [∀ x : X, Invertible (l : X.residueField x)]
     (E : PadicAlgCl.FiniteIntermediateField l)
     (q : End (spIntegralTwist X l E)) [Epi q.asHom] : IsIso q.asHom := by
-  let B := condensedRingObj (Profinite.padicIntegersRingObj.{u} l E.1) X
+  let B := condensedRingObj (Profinite.padicIntegersRingObj.{u} l E.val) X
   let J := Scheme.ProEt.topology X
   let O := InternalAbelianSheafModule.sectionRingSheaf.{u + 1, u + 1, u} J B
   let R := (sheafCompose J (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj O
@@ -61,7 +61,7 @@ private theorem zlLine_epi_end_isIso (l : ℕ) [Fact l.Prime]
   let a := coefficientMap (integralMap.{u} l (bottomField l)) X
   have : IsIso (integralMap.{u} l (bottomField l)) := bottomMap_isIso l
   have : IsIso a := (upperStarFromPoint X).map_isIso _
-  let F : Modules (Profinite.padicIntegersRingObj.{u} l (bottomField l).1) X ⥤
+  let F : Modules (Profinite.padicIntegersRingObj.{u} l (bottomField l).val) X ⥤
       Modules (Profinite.continuousMapRingObj.{u} ℤ_[l]) X := Mod.comap a
   have : F.IsEquivalence := (Mod.comapEquivalenceOfIsIso a).isEquivalence_functor
   let r : End (spIntegralTwist X l (bottomField l)) := .of (F.preimage q.asHom)

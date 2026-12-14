@@ -129,7 +129,7 @@ theorem boundedBelow_secondFiltration
       T.d_comp_d, comp_zero, zero_comp]
   let U := fun p ↦ CochainComplex.of (fun n ↦ (S p n : C)) (f p) (hsq p)
   let a : ∀ p, U p ⟶ T := fun p ↦ CochainComplex.ofHom
-    (fun n ↦ (S p n).arrow) (by intro n; simpa [U] using (hf p n).symm)
+    (fun n ↦ (S p n).arrow) (by intro n; simpa [U] using hf p n)
   have ha : ∀ p n, (a p).f n = (S p n).arrow := fun _ _ ↦ rfl
   have hmono : ∀ p, Mono (a p) := fun p ↦
     HomologicalComplex.mono_of_mono_f _ (fun n ↦ by dsimp [a]; infer_instance)

@@ -111,7 +111,7 @@ private theorem contraction_formula
     (v : Fin (n + 1) → E) :
     CliffordAlgebra.contractLeft (Q := (0 : QuadraticForm R E)) φ (ιMulti R (n + 1) v) =
       ∑ i : Fin (n + 1),
-        algebraMap R (ExteriorAlgebra R E) (((-1 : R) ^ (i.1 + 2)) * φ (v i)) *
+        algebraMap R (ExteriorAlgebra R E) (((-1 : R) ^ (i.val + 2)) * φ (v i)) *
           ιMulti R n (v ∘ i.succAbove) := by
   induction n with
   | zero =>
@@ -170,7 +170,7 @@ theorem koszul_differential
         D (ExteriorAlgebra.ιMulti R (n + 1) v) =
           ∑ i : Fin (n + 1),
             algebraMap R (ExteriorAlgebra R E)
-              (((-1 : R) ^ (i.1 + 2)) * φ (v i)) *
+              (((-1 : R) ^ (i.val + 2)) * φ (v i)) *
               ExteriorAlgebra.ιMulti R n (v ∘ i.succAbove)) ∧
       (∀ (m : ℕ) (x : ⋀[R]^m E) (y : ExteriorAlgebra R E),
         D ((x : ExteriorAlgebra R E) * y) =

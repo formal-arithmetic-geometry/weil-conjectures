@@ -349,8 +349,8 @@ lemma exists_finset_affineOpens_sup_eq {W : X.Opens} (hW : IsCompact (W : Set X)
     ∃ t : Finset X.affineOpens, t.Nonempty ∧ t.sup (fun V ↦ (V : X.Opens)) = W := by
   classical
   obtain ⟨t, ht⟩ := hW.elim_finite_subcover
-    (fun V : {V : X.affineOpens // (V : X.Opens) ≤ W} ↦ ((V.1 : X.Opens) : Set X))
-    (fun V ↦ (V.1 : X.Opens).isOpen) (fun x hx ↦ by
+    (fun V : {V : X.affineOpens // (V : X.Opens) ≤ W} ↦ ((V.val : X.Opens) : Set X))
+    (fun V ↦ (V.val : X.Opens).isOpen) (fun x hx ↦ by
       obtain ⟨V, hV, hxV, hVW⟩ :=
         (TopologicalSpace.Opens.isBasis_iff_nbhd.1 X.isBasis_affineOpens) hx
       exact Set.mem_iUnion.2 ⟨⟨⟨V, hV⟩, hVW⟩, hxV⟩)
@@ -359,7 +359,7 @@ lemma exists_finset_affineOpens_sup_eq {W : X.Opens} (hW : IsCompact (W : Set X)
   · obtain rfl | hV := Finset.mem_insert.1 hV
     · exact bot_le
     obtain ⟨V', -, rfl⟩ := Finset.mem_map.1 hV
-    exact V'.2
+    exact V'.property
   · obtain ⟨V, hV, hxV⟩ := Set.mem_iUnion₂.1 (ht hx)
     exact (Finset.le_sup (f := fun V : X.affineOpens ↦ (V : X.Opens))
       (Finset.mem_insert_of_mem (Finset.mem_map_of_mem _ hV))) hxV
@@ -627,11 +627,12 @@ theorem exists_higherDirectImageBound_top [QuasiCompact f] [QuasiSeparated f] :
   obtain ⟨s, hs, hcov⟩ := exists_finset_isAffineOpen_sup_eq_top (X := X)
   have (i j : X.affineOpens) : ∃ t : Finset X.affineOpens,
       t.sup (fun V ↦ (V : X.Opens)) = (i : X.Opens) ⊓ j :=
-    (exists_finset_affineOpens_sup_eq (QuasiSeparatedSpace.inter_isCompact _ _ i.1.isOpen
-      i.2.isCompact j.1.isOpen j.2.isCompact)).imp fun _ h ↦ h.2
+    (exists_finset_affineOpens_sup_eq (QuasiSeparatedSpace.inter_isCompact _ _ i.val.isOpen
+      i.property.isCompact j.val.isOpen j.property.isCompact)).imp fun _ h ↦ h.2
   choose t ht using this
-  refine ⟨_, hcov ▸ higherDirectImageBound_of_affineCover f ℱ s hs (fun i ↦ i) (fun i _ ↦ i.2) t
-    (fun V ↦ V) (fun _ _ _ _ V _ ↦ V.2) (fun i _ j _ ↦ ht i j)
+  refine ⟨_, hcov ▸ higherDirectImageBound_of_affineCover f ℱ s hs (fun i ↦ i) (fun i _ ↦
+      i.property) t
+    (fun V ↦ V) (fun _ _ _ _ V _ ↦ V.property) (fun i _ j _ ↦ ht i j)
     ((s ×ˢ s).sup fun p ↦ (t p.1 p.2).card) fun i hi j hj ↦
       Finset.le_sup (f := fun p : X.affineOpens × X.affineOpens ↦ (t p.1 p.2).card)
         (b := (i, j)) (Finset.mem_product.2 ⟨hi, hj⟩)⟩

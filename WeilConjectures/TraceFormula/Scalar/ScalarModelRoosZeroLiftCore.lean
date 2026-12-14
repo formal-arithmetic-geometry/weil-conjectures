@@ -454,7 +454,7 @@ private theorem cocone_d_snd
     CochainComplex.HomComplex.Cocycle.homOf_f,
     CochainComplex.HomComplex.Cocycle.leftShift_coe,
     CochainComplex.HomComplex.Cochain.leftShift_v
-      (CochainComplex.mappingCone.fst δ).1 (-1) 0 (add_neg_cancel 1) i i
+      (CochainComplex.mappingCone.fst δ).val (-1) 0 (add_neg_cancel 1) i i
       (add_zero i) (i - 1) (by omega),
     mul_zero, zero_add, HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom,
     Category.assoc, Category.id_comp,
@@ -463,7 +463,7 @@ private theorem cocone_d_snd
       (by omega) (i - 1) (add_zero _)]
   change -((CochainComplex.mappingCone δ).d (i - 1) i ≫
       (CochainComplex.mappingCone.snd δ).v i i (add_zero i)) =
-    -((CochainComplex.mappingCone.fst δ).1.v (i - 1) i (by omega) ≫ δ.f i) -
+    -((CochainComplex.mappingCone.fst δ).val.v (i - 1) i (by omega) ≫ δ.f i) -
       (CochainComplex.mappingCone.snd δ).v (i - 1) (i - 1) (add_zero _) ≫
         T.d (i - 1) i
   rw [CochainComplex.mappingCone.d_snd_v δ (i - 1) i (by omega)]

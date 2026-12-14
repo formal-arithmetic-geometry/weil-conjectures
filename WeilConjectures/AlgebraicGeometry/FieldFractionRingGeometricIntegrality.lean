@@ -111,7 +111,7 @@ theorem geometrically_integral_of_fractionRing_equiv
   let L := FractionRing B
   let M := FractionRing C
   let ea : L ≃ₐ[K] M :=
-    { e with commutes' := fun a ↦ he ((Scheme.ΓSpecIso (.of K)).inv.hom a) }
+    .ofCommutes e fun a ↦ he ((Scheme.ΓSpecIso (.of K)).inv.hom a)
   have : GeometricallyIrreducible p := hgeom
   have : GeometricallyReduced p := hred
   have hp : GeometricallyIntegral p :=

@@ -39,7 +39,7 @@ noncomputable def etaleSumExchangeConstantIso
         ((constantSheaf Y.smallEtaleTopology (ModuleCat.{u + 1} A)).obj
           (ModuleCat.of A A)) :=
   ((upperStar (ModuleCat.{u + 1} A) f).mapDerivedCategorySingleFunctor 0).app _ ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso
-      ((Scheme.upperStarConstantSheafIso (ModuleCat.{u + 1} A) f).app (ModuleCat.of A A))
+    ((DerivedCategory.singleFunctor _ 0).mapIso
+      ((Scheme.upperStarConstantSheafIso (ModuleCat.{u + 1} A) f).app (ModuleCat.of A A)) :)
 
 end AlgebraicGeometry.Etale

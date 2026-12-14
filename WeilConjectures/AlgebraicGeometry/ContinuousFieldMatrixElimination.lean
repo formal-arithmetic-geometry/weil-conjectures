@@ -138,16 +138,16 @@ lemma continuousField_exists_isOpen_eq_mul_of_locallyConstant
                 (Fin r ⊕ {j // j ∉ Set.range γ}) _).reindex
                   (sumComplEquiv ρ hρ).symm (sumComplEquiv γ hγ).symm) * Q := by
   obtain ⟨S, hS, ht, hconst⟩ := hr.exists_open t₀
-  let inc : C(S, T) := ⟨Subtype.val, continuous_subtype_val⟩
+  let inc : C(S, T) := ⟨Subtype.val, continuous_subtypeVal⟩
   let M' := M.map (ContinuousMap.compRightAlgHom ℤ E inc)
   obtain ⟨U, ρ, γ, hρ, hγ, hU, htU, h⟩ := continuousField_exists_isOpen_eq_mul M'
-    ((M.map (continuousFieldEval t₀)).rank) (fun t ↦ hconst t t.2) ⟨t₀, ht⟩
+    ((M.map (continuousFieldEval t₀)).rank) (fun t ↦ hconst t t.property) ⟨t₀, ht⟩
   refine ⟨_, Subtype.val '' U, ρ, γ, hρ, hγ,
-    hS.isOpenMap_subtype_val U hU, ⟨⟨t₀, ht⟩, htU, rfl⟩, ?_⟩
+    hS.isOpenMap_subtypeVal U hU, ⟨⟨t₀, ht⟩, htU, rfl⟩, ?_⟩
   intro T' _ g hg
   have hmem (t : T') : g t ∈ S := by
     obtain ⟨s, _, hs⟩ := hg ⟨t, rfl⟩
-    exact hs ▸ s.2
+    exact hs ▸ s.property
   let g' : C(T', S) := ⟨fun t ↦ ⟨g t, hmem t⟩,
     g.continuous.subtype_mk (fun t ↦ hmem t)⟩
   have hg' : Set.range g' ⊆ U := by

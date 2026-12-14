@@ -307,7 +307,7 @@ theorem disjoint_of_mem_irreducibleComponents
     vanishingIdeal_mem_minimalPrimes.2 (by rwa [hc₁])
   have hp₂ : vanishingIdeal Z₂ ∈ minimalPrimes A :=
     vanishingIdeal_mem_minimalPrimes.2 (by rwa [hc₂])
-  obtain ⟨m, hm, hxm⟩ := x.asIdeal.exists_le_maximal x.2.ne_top
+  obtain ⟨m, hm, hxm⟩ := x.asIdeal.exists_le_maximal x.isPrime.ne_top
   have := h m
   have hq := RingHom.ker_isPrime (algebraMap A (Localization.AtPrime m))
   have key (p : Ideal A) (hp : p ∈ minimalPrimes A) (hpx : p ≤ x.asIdeal) :
@@ -459,7 +459,7 @@ theorem IsRegularLocalRing.exists_span_eq_of_isRegularLocalRing_quotient {R : Ty
         simp only [Finset.coe_image, Set.Finite.coe_toFinset, Set.mem_image] at hx
         obtain ⟨y, -, rfl⟩ := hx
         rw [ringJacobson_eq_maximalIdeal]
-        exact y.2)
+        exact y.property)
     rwa [Finset.coe_image, Set.Finite.coe_toFinset,
       Finset.card_image_of_injective _ Subtype.val_injective,
       ← Set.ncard_eq_toFinset_card s hsfin] at this
@@ -507,7 +507,7 @@ theorem IsRegularLocalRing.exists_span_eq_of_isRegularLocalRing_quotient {R : Ty
     rintro y -
     have hy : Ideal.Quotient.mk I (y : R) ∈ maximalIdeal (R ⧸ I) := by
       rw [← map_maximalIdeal_of_surjective _ (Ideal.Quotient.mk_surjective (I := I))]
-      exact Ideal.mem_map_of_mem _ y.2
+      exact Ideal.mem_map_of_mem _ y.property
     rw [← hHspan, Submodule.mem_span_finset] at hy
     obtain ⟨c, -, hc⟩ := hy
     choose r hr using fun h : R ⧸ I ↦ Ideal.Quotient.mk_surjective (c h)

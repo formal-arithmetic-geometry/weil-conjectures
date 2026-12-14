@@ -51,11 +51,11 @@ variable {X Y : Over (Spec (.of k))}
 a purity isomorphism `γ_f(K) : f^* K(d)[2d] ≅ f^! K`: the composite of `Rf_!(γ_f(K))` and the
 counit of `Rf_! ⊣ Rf^!`. -/
 noncomputable def smoothTrace (f : X ⟶ Y) (d : ℕ)
-    {K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧}
-    (γ : (twistedUpperStar ℓ E f d).obj K ≅ (boundedConstructibleUpperShriek ℓ E.1 f).obj K) :
-    (boundedConstructibleLowerShriek ℓ E.1 f).obj ((twistedUpperStar ℓ E f d).obj K) ⟶ K :=
-  (boundedConstructibleLowerShriek ℓ E.1 f).map γ.hom ≫
-    (boundedConstructibleUpperShriekAdjunction ℓ E.1 f).counit.app K
+    {K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧}
+    (γ : (twistedUpperStar ℓ E f d).obj K ≅ (boundedConstructibleUpperShriek ℓ E.val f).obj K) :
+    (boundedConstructibleLowerShriek ℓ E.val f).obj ((twistedUpperStar ℓ E f d).obj K) ⟶ K :=
+  (boundedConstructibleLowerShriek ℓ E.val f).map γ.hom ≫
+    (boundedConstructibleUpperShriekAdjunction ℓ E.val f).counit.app K
 
 /-- **The integral smooth trace is compatible with a finite extension of coefficients.** Let
 `F ⊇ E` be a finite extension and `Ψ_X`, `Ψ_Y` the change of coefficients `𝒪_E ⟶ 𝒪_F`, with
@@ -64,25 +64,25 @@ counit of `Rf_! ⊣ Rf^!` over `𝒪_E` to the one over `𝒪_F` (`hS`). If `vS`
 `Ψ_X γ_{f,𝒪_E}(K)` to `γ_{f,𝒪_F}(Ψ_Y K)`, the sources being identified by `v₀` (`hγ`), then `ψ`
 carries `Ψ_Y Tr_{f,𝒪_E}(K)` to `Tr_{f,𝒪_F}(Ψ_Y K)`. -/
 theorem map_smoothTrace (F : PadicAlgCl.FiniteIntermediateField ℓ) (f : X ⟶ Y) (d : ℕ)
-    (ΨX : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧ ⥤
-      Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ F.1⟧)
-    (ΨY : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧ ⥤
-      Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ F.1⟧)
-    (ψ : boundedConstructibleLowerShriek ℓ E.1 f ⋙ ΨY ≅
-      ΨX ⋙ boundedConstructibleLowerShriek ℓ F.1 f)
-    {K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧}
-    (γ : (twistedUpperStar ℓ E f d).obj K ≅ (boundedConstructibleUpperShriek ℓ E.1 f).obj K)
+    (ΨX : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧ ⥤
+      Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ F.val⟧)
+    (ΨY : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧ ⥤
+      Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ F.val⟧)
+    (ψ : boundedConstructibleLowerShriek ℓ E.val f ⋙ ΨY ≅
+      ΨX ⋙ boundedConstructibleLowerShriek ℓ F.val f)
+    {K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧}
+    (γ : (twistedUpperStar ℓ E f d).obj K ≅ (boundedConstructibleUpperShriek ℓ E.val f).obj K)
     (γ' : (twistedUpperStar ℓ F f d).obj (ΨY.obj K) ≅
-      (boundedConstructibleUpperShriek ℓ F.1 f).obj (ΨY.obj K))
+      (boundedConstructibleUpperShriek ℓ F.val f).obj (ΨY.obj K))
     (v₀ : ΨX.obj ((twistedUpperStar ℓ E f d).obj K) ≅ (twistedUpperStar ℓ F f d).obj (ΨY.obj K))
-    (vS : ΨX.obj ((boundedConstructibleUpperShriek ℓ E.1 f).obj K) ≅
-      (boundedConstructibleUpperShriek ℓ F.1 f).obj (ΨY.obj K))
-    (hS : (boundedConstructibleLowerShriek ℓ F.1 f).map vS.hom ≫
-        (boundedConstructibleUpperShriekAdjunction ℓ F.1 f).counit.app (ΨY.obj K) =
-      ψ.inv.app _ ≫ ΨY.map ((boundedConstructibleUpperShriekAdjunction ℓ E.1 f).counit.app K))
+    (vS : ΨX.obj ((boundedConstructibleUpperShriek ℓ E.val f).obj K) ≅
+      (boundedConstructibleUpperShriek ℓ F.val f).obj (ΨY.obj K))
+    (hS : (boundedConstructibleLowerShriek ℓ F.val f).map vS.hom ≫
+        (boundedConstructibleUpperShriekAdjunction ℓ F.val f).counit.app (ΨY.obj K) =
+      ψ.inv.app _ ≫ ΨY.map ((boundedConstructibleUpperShriekAdjunction ℓ E.val f).counit.app K))
     (hγ : ΨX.map γ.hom ≫ vS.hom = v₀.hom ≫ γ'.hom) :
     ΨY.map (smoothTrace ℓ E f d γ) =
-      ψ.hom.app _ ≫ (boundedConstructibleLowerShriek ℓ F.1 f).map v₀.hom ≫
+      ψ.hom.app _ ≫ (boundedConstructibleLowerShriek ℓ F.val f).map v₀.hom ≫
         smoothTrace ℓ F f d γ' :=
   Adjunction.map_map_comp_counit_app _ _ ΨX ΨY ψ γ.hom γ'.hom v₀.hom vS.hom hS hγ
 

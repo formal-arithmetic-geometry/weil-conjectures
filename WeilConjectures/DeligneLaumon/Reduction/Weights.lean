@@ -260,9 +260,9 @@ theorem IsPunctuallyPureOfWeight.le_of_hasWeightsAtMost {u v : ℝ}
   have h1 := hu x α hα
   have h2 := hv x α hα
   rw [h1] at h2
-  have hq : 1 < ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.1 : ℝ) := by
+  have hq : 1 < ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.val : ℝ) := by
     rw [Scheme.Hom.residueCard]
-    exact_mod_cast Nat.one_lt_pow (Scheme.Hom.degreeOver_ne_zero _ x.2) Finite.one_lt_card
+    exact_mod_cast Nat.one_lt_pow (Scheme.Hom.degreeOver_ne_zero _ x.property) Finite.one_lt_card
   have := (Real.rpow_le_rpow_left_iff hq).1 h2
   linarith
 
@@ -550,9 +550,10 @@ theorem IsMixedOfWeightsAtMost.map_of_forall_toComplex
     let eZ : (homologyFunctor _ b).obj K.obj ≅ Z :=
       asIso ((homologyFunctor _ b).map T.mor₂) ≪≫ (homologyFunctor _ b).mapIso e ≪≫
         (singleFunctorCompHomologyFunctorIso _ b).app Z
-    let G : WeilSheaf k₀ l X := ⟨Z, (WeilSheaf.objectProperty k₀ l X).prop_of_iso eZ (K.2.2 b)⟩
-    have hP₃ : P T.obj₃ := P.prop_of_iso e.symm (singleComplex b G).2
-    have hP₁ : P T.obj₁ := P.ext_of_isTriangulatedClosed₁ T hT K.2 hP₃
+    let G : WeilSheaf k₀ l X := ⟨Z, (WeilSheaf.objectProperty k₀ l X).prop_of_iso eZ (K.property.2
+        b)⟩
+    have hP₃ : P T.obj₃ := P.prop_of_iso e.symm (singleComplex b G).property
+    have hP₁ : P T.obj₁ := P.ext_of_isTriangulatedClosed₁ T hT K.property hP₃
     let T' : Triangle (WeilComplex k₀ l X) :=
       Triangle.mk (X := ⟨T.obj₁, hP₁⟩) (Y := K) (Z := ⟨T.obj₃, hP₃⟩)
         (ObjectProperty.homMk T.mor₁) (ObjectProperty.homMk T.mor₂)
@@ -576,7 +577,7 @@ theorem IsMixedOfWeightsAtMost.map_of_forall_toComplex
       have hLE : T.obj₁.IsLE (a + n - 1) := TStructure.t.isLE_truncLT_obj _ _ _ (by lia)
       have : T.obj₁.IsLE (b - 1) := hLE
       exact ih a ⟨T.obj₁, hP₁⟩ hGE hLE
-        (mixed_liftedTriangle_left b T hT hP₁ K.2 hK)
+        (mixed_liftedTriangle_left b T hT hP₁ K.property hK)
     · -- the last term is `𝓗ᵇ(K)` placed in degree `b`
       have hG : G.IsMixedOfWeightsAtMost ι (w + b) := (hK b).of_iso (ObjectProperty.isoMk _ eZ)
       exact (IsMixedOfWeightsAtMost.map_singleComplex Φ hΦ b hG).of_iso

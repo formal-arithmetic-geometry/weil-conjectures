@@ -134,9 +134,9 @@ private theorem shortExact_of_sectionwise
     evaluationJointlyReflectsLimits _ fun T ↦
       by
         have := (hS T).mono_f
-        exact (KernelFork.isLimitMapConeEquiv ..).2 (hS T).exact.fIsKernel
+        exact (KernelFork.isLimitMapConeEquiv ..).invFun (hS T).exact.fIsKernel
   have hk' : IsLimit (KernelFork.ofι S.f S.zero) :=
-    isLimitOfReflects F ((KernelFork.isLimitMapConeEquiv ..).2 hk)
+    isLimitOfReflects F ((KernelFork.isLimitMapConeEquiv ..).invFun hk)
   have : Mono S.f := mono_of_isLimit_fork hk'
   have : ∀ T, Epi (((S.map F).g).app T) := fun T ↦ (hS T).epi_g
   have : Epi ((S.map F).g) := NatTrans.epi_of_epi_app _

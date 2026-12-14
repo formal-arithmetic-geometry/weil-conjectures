@@ -116,14 +116,14 @@ theorem exists_filtered_constructible_data
   let D : A ⥤ C := e.inverse ⋙ CostructuredArrow.proj P.ι F ⋙ P.ι
   let ι : D ⟶ (Functor.const A).obj F :=
     { app := fun a ↦ (e.inverse.obj a).hom
-      naturality := fun a b f ↦ by simpa [D] using CostructuredArrow.w (e.inverse.map f) }
+      naturality := fun a b f ↦ by simp [D] }
   refine ⟨A, inferInstance, inferInstance, D, ι, ?_, ?_, ?_⟩
   · intro a
     exact (e.inverse.obj a).left.property
   · intro G hG p
     let b : B := CostructuredArrow.mk (Y := (⟨G, hG⟩ : P.FullSubcategory)) p
     refine ⟨e.functor.obj b, (e.unitIso.app b).hom.left.hom, ?_⟩
-    simpa [ι, b] using CostructuredArrow.w (e.unitIso.app b).hom
+    simp [ι, b]
   · intro G hG a b p q hpq
     let r : B := CostructuredArrow.mk (Y := (⟨G, hG⟩ : P.FullSubcategory))
       (p ≫ ι.app a)

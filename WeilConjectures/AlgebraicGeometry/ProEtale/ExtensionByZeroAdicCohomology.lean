@@ -205,7 +205,7 @@ lemma exists_map_eq_zero_openImmersionLowerShriek_of_affineProEt
     rintro W f ⟨t, ht⟩
     by_cases hc : IsEmpty (CostructuredArrow L.op (op W))
     · right
-      have hI := (isColimitEquivIsInitialOfIsEmpty _ _).1
+      have hI := (isColimitEquivIsInitialOfIsEmpty _ _).toFun
         (L.op.isPointwiseLeftKanExtensionLeftKanExtensionUnit G.obj (op W))
       have : Subsingleton (ToType ((L.op.leftKanExtension G.obj).obj (op W))) :=
         AddCommGrpCat.subsingleton_of_isZero hI.isZero
@@ -226,8 +226,8 @@ lemma exists_map_eq_zero_openImmersionLowerShriek_of_affineProEt
   obtain ⟨ι, _, V, f, hRf, hsurj⟩ :=
     AffineProEt.exists_finite_jointly_surjective_of_mem_topology hRp
   let ι' := {i : ι // H.obj.map ((AffineProEt.toProEt T).map (f i)).op r = 0}
-  let V' (i : ι') : T.AffineProEt := V i.1
-  let f' (i : ι') : V' i ⟶ B := f i.1
+  let V' (i : ι') : T.AffineProEt := V i.val
+  let f' (i : ι') : V' i ⟶ B := f i.val
   refine ⟨AffineProEt.sigmaCover V' f', AffineProEt.sigmaCoverπ V' f', ?_, fun x hx ↦ ?_⟩
   · let Fa : T.AffineProEtᵒᵖ ⥤ Type (u + 1) :=
       (AffineProEt.toProEt T).op ⋙ H.obj ⋙ forget AddCommGrpCat.{u + 1}
@@ -242,7 +242,7 @@ lemma exists_map_eq_zero_openImmersionLowerShriek_of_affineProEt
       H.obj.map ((AffineProEt.toProEt T).map (AffineProEt.sigmaCoverι V' f' i)).op 0
     rw [map_zero, ← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp,
       ← Functor.map_comp, AffineProEt.sigmaCoverι_π]
-    exact i.2
+    exact i.property
   · obtain ⟨i, y, rfl⟩ := hsurj x
     have hi : H.obj.map ((AffineProEt.toProEt T).map (f i)).op r = 0 := by
       refine (hRf i).resolve_left fun h ↦ hx ?_
@@ -349,9 +349,9 @@ lemma liftSieve_mem_of_affineProEt (hc : IsLimit c) (X : T.AffineProEt)
       exact h
     choose z hz hz' using step
     let xs : ∀ k, {y : (seq k).1.left // (seq k).1.hom.base y ∉ Set.range j.base} :=
-      fun n ↦ Nat.rec ⟨x, hx⟩ (fun k y ↦ ⟨z k y.1 y.2, hz' k y.1 y.2⟩) n
+      fun n ↦ Nat.rec ⟨x, hx⟩ (fun k y ↦ ⟨z k y.val y.property, hz' k y.val y.property⟩) n
     obtain ⟨y, hy⟩ := AffineProEt.exists_seqLimitπ_eq (W := fun k ↦ (seq k).1) (π := πs)
-      (fun k ↦ (xs k).1) fun k ↦ hz k (xs k).1 (xs k).2
+      (fun k ↦ (xs k).val) fun k ↦ hz k (xs k).val (xs k).property
     exact ⟨y, hy 0⟩
   -- the part over `U`
   let V := P.obj X
@@ -407,7 +407,7 @@ lemma liftSieve_mem_of_affineProEt (hc : IsLimit c) (X : T.AffineProEt)
       infer_instance
   have hD : QuasiCompactCover D :=
     ⟨fun {U} hU ↦ IsCompactOpenCovered.of_finite_of_isSpectralMap
-      (fun i ↦ (D.f i).isSpectralMap) (fun x _ ↦ hsurj x) U.2 hU.isCompact⟩
+      (fun i ↦ (D.f i).isSpectralMap) (fun x _ ↦ hsurj x) U.is_open' hU.isCompact⟩
   have hmem : D.presieve₀ ∈ Scheme.proetalePrecoverage V.left := by
     refine ⟨Scheme.presieve₀_mem_qcPrecoverage_iff.2 hD,
       (Scheme.ofArrows_mem_precoverage_iff (P := @WeaklyEtale)).2 ⟨hsurj, ?_⟩⟩

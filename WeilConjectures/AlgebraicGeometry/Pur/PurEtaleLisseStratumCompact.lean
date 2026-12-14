@@ -56,6 +56,11 @@ open AlgebraicGeometry TopologicalSpace
 
 namespace AlgebraicGeometry.Etale
 
+/-- Étale sheaves of modules have coproducts (stated directly: the search times out). -/
+local instance hasCoproducts_etaleModuleSheaf (Λ : Type (u + 1)) [CommRing Λ] (X : Scheme.{u}) :
+    HasCoproducts.{u + 1} (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
+  .mk fun _ ↦ Sheaf.instHasColimitsOfShape
+
 private theorem compact_of_homEquiv
     {A B : Type*} [Category A] [Category B] [Preadditive A] [Preadditive B]
     [HasCoproducts.{u + 1} A] [HasCoproducts.{u + 1} B]
@@ -149,12 +154,16 @@ private theorem compact_unit
       (ModuleCat.of C (ULift.{0} C))) (CategoryTheory.derivedModule_rankOne_compact (S := C))
   let e : ModuleCat.of C (ULift.{0} C) ≅ ModuleCat.of C C :=
     (ULift.moduleEquiv : ULift.{0} C ≃ₗ[C] C).toModuleIso
-  let e' := (F.mapDerivedCategorySingleFunctor 0).app (ModuleCat.of C (ULift.{0} C)) ≪≫
+  let e₁ : (DerivedCategory.singleFunctor
+        (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} C)) 0).obj
+        (F.obj (ModuleCat.of C (ULift.{0} C))) ≅
+      𝟙_ (DerivedCategoryModule C X) :=
     (DerivedCategory.singleFunctor _ 0).mapIso (F.mapIso e) ≪≫
     (DerivedCategory.singleFunctor _ 0).mapIso
       (Functor.Monoidal.εIso (constantSheaf X.smallEtaleTopology
         (ModuleCat.{u + 1} C))).symm ≪≫
     singleFunctorObjUnitIso (ModuleCat.{u + 1} C) X
+  let e' := (F.mapDerivedCategorySingleFunctor 0).app (ModuleCat.of C (ULift.{0} C)) ≪≫ e₁
   exact compact_of_iso e' h
 
 -- The statement retains the paper's coefficient hypotheses, although finite torsion suffices.

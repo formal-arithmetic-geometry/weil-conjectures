@@ -144,7 +144,7 @@ lemma exists_smul_eq (he : IsFreeGenerator e) (m : Γ(M, U)) : ∃ r : Γ(X, U),
 
 /-- Two free generators on the same open differ by a unit. -/
 lemma exists_unit_smul_eq {e' : Γ(M, U)} (he : IsFreeGenerator e) (he' : IsFreeGenerator e') :
-    ∃ u : Γ(X, U)ˣ, e' = u.1 • e := by
+    ∃ u : Γ(X, U)ˣ, e' = u.val • e := by
   obtain ⟨u, hu⟩ := he.exists_smul_eq e'
   obtain ⟨v, hv⟩ := he'.exists_smul_eq e
   have huv : v * u = 1 := he.smul_left_injective (by simp only [mul_smul, hu, hv, one_smul])
@@ -247,7 +247,7 @@ lemma exists_isFreeGenerator_of_iso {U : X.Opens}
   have h1 (r : Γ(X, V)) : ψ' r = r • ψ' 1 :=
     (congrArg ψ (mul_one r).symm).trans (ψ.map_smul r (1 : Γ(X, V)))
   have h2 : M.presheaf.map (homOfLE h).op (s.val (.op (Over.mk (𝟙 U)))) = ψ' 1 :=
-    s.2 (Over.homMk (homOfLE h) : Over.mk (homOfLE h) ⟶ Over.mk (𝟙 U)).op
+    s.property (Over.homMk (homOfLE h) : Over.mk (homOfLE h) ⟶ Over.mk (𝟙 U)).op
   have key : (fun r : Γ(X, V) ↦ r • M.presheaf.map (homOfLE h).op
       (s.val (.op (Over.mk (𝟙 U))))) = ψ' := by
     ext r
@@ -260,7 +260,7 @@ lemma exists_isFreeGenerator_of_iso {U : X.Opens}
 open neighbourhood `U ⊆ W` on which an invertible module has a free generator. -/
 lemma exists_isFreeGenerator (M : X.Modules) [SheafOfModules.IsInvertible.{u, u, u} M] {x : X}
     {W : X.Opens} (hx : x ∈ W) :
-    ∃ U : X.affineOpens, x ∈ U.1 ∧ U.1 ≤ W ∧ ∃ e : Γ(M, U.1), IsFreeGenerator e := by
+    ∃ U : X.affineOpens, x ∈ U.val ∧ U.val ≤ W ∧ ∃ e : Γ(M, U.val), IsFreeGenerator e := by
   obtain ⟨q, hq⟩ := SheafOfModules.IsInvertible.exists_isInvertibleData (M := M)
   obtain ⟨i, hi⟩ := ((Opens.coversTop_iff _ _).mp q.coversTop).exists_mem x
   obtain ⟨hu⟩ := SheafOfModules.LocalGeneratorsData.IsInvertibleData.nonempty_unique (q := q) i

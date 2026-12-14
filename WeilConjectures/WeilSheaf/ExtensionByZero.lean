@@ -81,15 +81,15 @@ omit [LocallyOfFiniteType (U ↘ Spec (CommRingCat.of k₀))]
   [LocallyOfFiniteType (X ↘ Spec (CommRingCat.of k₀))] [QuasiCompact j] in
 /-- An open immersion preserves the degrees of the closed points. -/
 lemma degreeOver_base_eq (z : U.finitePoints) :
-    (X ↘ Spec (CommRingCat.of k₀)).degreeOver (j.base z.1) =
-      (U ↘ Spec (CommRingCat.of k₀)).degreeOver z.1 := by
-  have hx := Scheme.Hom.map_mem_finitePoints j z.2
-  have e : Nat.card (X.residueField (j.base z.1)) = Nat.card (U.residueField z.1) :=
-    Nat.card_congr (asIso (j.residueFieldMap z.1)).commRingCatIsoToRingEquiv.toEquiv
+    (X ↘ Spec (CommRingCat.of k₀)).degreeOver (j.base z.val) =
+      (U ↘ Spec (CommRingCat.of k₀)).degreeOver z.val := by
+  have hx := Scheme.Hom.map_mem_finitePoints j z.property
+  have e : Nat.card (X.residueField (j.base z.val)) = Nat.card (U.residueField z.val) :=
+    Nat.card_congr (asIso (j.residueFieldMap z.val)).commRingCatIsoToRingEquiv.toEquiv
   have hj : j ≫ (X ↘ Spec (CommRingCat.of k₀)) = U ↘ Spec (CommRingCat.of k₀) :=
     comp_over j _
   rw [natCard_residueField_eq_pow (X ↘ Spec (CommRingCat.of k₀)) hx,
-    natCard_residueField_eq_pow (U ↘ Spec (CommRingCat.of k₀)) z.2] at e
+    natCard_residueField_eq_pow (U ↘ Spec (CommRingCat.of k₀)) z.property] at e
   exact Nat.pow_right_injective (Finite.one_lt_card (α := k₀)) e
 
 omit [LocallyOfFiniteType (U ↘ Spec (CommRingCat.of k₀))] in
@@ -143,24 +143,24 @@ of the local Frobenius of `F`: the residue fields agree, and through the compari
 `j₀! F ⟶ j₀* F` and the counit of `j̄^* ⊣ j̄_*` so do the geometric stalks with their Frobenius. -/
 theorem charpoly_frobeniusEnd_stalk_extensionByZero (F : WeilSheaf k₀ l U) (z : U.finitePoints) :
     (((extensionByZero j).obj F).stalk
-      ⟨j.base z.1, Scheme.Hom.map_mem_finitePoints j z.2⟩).frobeniusEnd.charpoly =
+      ⟨j.base z.val, Scheme.Hom.map_mem_finitePoints j z.property⟩).frobeniusEnd.charpoly =
       (F.stalk z).frobeniusEnd.charpoly := by
   have hdeg := degreeOver_base_eq (k₀ := k₀) j z
   have ht := Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow
     (U ↘ Spec (CommRingCat.of k₀)) z
   have ht' : ((U ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint z ≫ j̄) ≫
       ((X ↘ Spec (CommRingCat.of k₀)).geometricGaloisFrobenius ^
-        (U ↘ Spec (CommRingCat.of k₀)).degreeOver z.1).asIso.hom =
-      (specGeometricFrobenius k₀ ^ (U ↘ Spec (CommRingCat.of k₀)).degreeOver z.1).asIso.hom ≫
+        (U ↘ Spec (CommRingCat.of k₀)).degreeOver z.val).asIso.hom =
+      (specGeometricFrobenius k₀ ^ (U ↘ Spec (CommRingCat.of k₀)).degreeOver z.val).asIso.hom ≫
         ((U ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint z ≫ j̄) := by
     rw [Category.assoc, Scheme.Hom.geometricFiberMap_comp_geometricGaloisFrobenius_pow,
       ← Category.assoc, ht, Category.assoc]
   obtain ⟨e₁⟩ := nonempty_equiv_stalkAt_extensionByZero j F _ _ ht ht'
-  have hx : j.base z.1 ∈ X.finitePoints := Scheme.Hom.map_mem_finitePoints j z.2
+  have hx : j.base z.val ∈ X.finitePoints := Scheme.Hom.map_mem_finitePoints j z.property
   have hbase := Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricFiberProj_base
-    (X ↘ Spec (CommRingCat.of k₀)) ⟨j.base z.1, hx⟩
+    (X ↘ Spec (CommRingCat.of k₀)) ⟨j.base z.val, hx⟩
   have hss' : (((X ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint
-        ⟨j.base z.1, hx⟩) ≫ (X ↘ Spec (CommRingCat.of k₀)).geometricFiberProj).base
+        ⟨j.base z.val, hx⟩) ≫ (X ↘ Spec (CommRingCat.of k₀)).geometricFiberProj).base
         (IsLocalRing.closedPoint (AlgebraicClosure k₀)) =
       (((U ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint z ≫ j̄) ≫
         (X ↘ Spec (CommRingCat.of k₀)).geometricFiberProj).base
@@ -170,19 +170,19 @@ theorem charpoly_frobeniusEnd_stalk_extensionByZero (F : WeilSheaf k₀ l U) (z 
     exact (congrArg j.base
       (Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricFiberProj_base _ z)).symm
   have hmem : (((X ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint
-        ⟨j.base z.1, hx⟩) ≫ (X ↘ Spec (CommRingCat.of k₀)).geometricFiberProj).base
+        ⟨j.base z.val, hx⟩) ≫ (X ↘ Spec (CommRingCat.of k₀)).geometricFiberProj).base
         (IsLocalRing.closedPoint (AlgebraicClosure k₀)) ∈ X.finitePoints := by
     rw [hbase]; exact hx
-  have hdvd : (X ↘ Spec (CommRingCat.of k₀)).degreeOver (j.base z.1) ∣
-      (U ↘ Spec (CommRingCat.of k₀)).degreeOver z.1 := by
+  have hdvd : (X ↘ Spec (CommRingCat.of k₀)).degreeOver (j.base z.val) ∣
+      (U ↘ Spec (CommRingCat.of k₀)).degreeOver z.val := by
     rw [hdeg]
   have hc' := ((extensionByZero j).obj F).charpoly_frobeniusEnd_stalkAt_of_dvd _ _ hss' hmem hdvd
     (Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow _
-      ⟨j.base z.1, hx⟩) ht'
-  have hpos : 0 < (U ↘ Spec (CommRingCat.of k₀)).degreeOver z.1 :=
-    Nat.pos_of_ne_zero (Scheme.Hom.degreeOver_ne_zero _ z.2)
-  have hr : (U ↘ Spec (CommRingCat.of k₀)).degreeOver z.1 /
-      (X ↘ Spec (CommRingCat.of k₀)).degreeOver (j.base z.1) = 1 := by
+      ⟨j.base z.val, hx⟩) ht'
+  have hpos : 0 < (U ↘ Spec (CommRingCat.of k₀)).degreeOver z.val :=
+    Nat.pos_of_ne_zero (Scheme.Hom.degreeOver_ne_zero _ z.property)
+  have hr : (U ↘ Spec (CommRingCat.of k₀)).degreeOver z.val /
+      (X ↘ Spec (CommRingCat.of k₀)).degreeOver (j.base z.val) = 1 := by
     rw [hdeg, Nat.div_self hpos]
   rw [hr, pow_one] at hc'
   exact hc'.symm.trans e₁.charpoly_frobeniusEnd.symm
@@ -193,16 +193,16 @@ the corresponding point of `U`, and there are none if `x` lies outside `U`. -/
 theorem exists_hasEigenvalue_of_hasEigenvalue_stalk_extensionByZero (F : WeilSheaf k₀ l U)
     (x : X.finitePoints) {α : PadicAlgCl l}
     (hα : (((extensionByZero j).obj F).stalk x).frobeniusEnd.HasEigenvalue α) :
-    ∃ z : U.finitePoints, j.base z.1 = x.1 ∧ (F.stalk z).frobeniusEnd.HasEigenvalue α ∧
-      (X ↘ Spec (CommRingCat.of k₀)).residueCard x.1 =
-        (U ↘ Spec (CommRingCat.of k₀)).residueCard z.1 := by
-  by_cases hx : x.1 ∈ Set.range j.base
+    ∃ z : U.finitePoints, j.base z.val = x.val ∧ (F.stalk z).frobeniusEnd.HasEigenvalue α ∧
+      (X ↘ Spec (CommRingCat.of k₀)).residueCard x.val =
+        (U ↘ Spec (CommRingCat.of k₀)).residueCard z.val := by
+  by_cases hx : x.val ∈ Set.range j.base
   · obtain ⟨z, hz⟩ := hx
     have hzU : z ∈ U.finitePoints := by
-      have : Finite (X.residueField x.1) := x.2
+      have : Finite (X.residueField x.val) := x.property
       rw [← hz] at this
       exact Finite.of_equiv _ (asIso (j.residueFieldMap z)).commRingCatIsoToRingEquiv.toEquiv
-    obtain rfl : x = ⟨j.base (⟨z, hzU⟩ : U.finitePoints).1,
+    obtain rfl : x = ⟨j.base (⟨z, hzU⟩ : U.finitePoints).val,
         Scheme.Hom.map_mem_finitePoints j hzU⟩ := Subtype.ext hz.symm
     refine ⟨⟨z, hzU⟩, rfl, ?_, ?_⟩
     · rw [Module.End.hasEigenvalue_iff_isRoot_charpoly,

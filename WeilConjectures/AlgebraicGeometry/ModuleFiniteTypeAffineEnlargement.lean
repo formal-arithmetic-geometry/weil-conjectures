@@ -55,16 +55,16 @@ theorem exists_finiteType_affine_enlargement
     (H : SheafOfModules.{u} (moduleRings X.toRingedSpace)) [H.IsQuasicoherent]
     [(H.over W).IsFiniteType] :
     ∃ (E : SheafOfModules.{u} (moduleRings X.toRingedSpace)), E.IsQuasicoherent ∧
-      (E.over (W ⊔ V.1)).IsFiniteType ∧ ∃ (j : E ⟶ H),
+      (E.over (W ⊔ V.val)).IsFiniteType ∧ ∃ (j : E ⟶ H),
         Mono j ∧ IsIso ((SheafOfModules.overFunctor
           (moduleRings X.toRingedSpace) W).map j) := by
-  let U := W ⊔ V.1
+  let U := W ⊔ V.val
   let R := moduleRings X.toRingedSpace
   let Q := SheafOfModules.overFunctor R U
   let P := SheafOfModules.overFunctor R W
   let T := SheafOfModules.overMap R (homOfLE (show W ≤ U from le_sup_left))
   let η := SheafOfModules.overFunctorMap R (homOfLE (show W ≤ U from le_sup_left))
-  have hU : IsCompact (U : Set X) := hW.union V.2.isCompact
+  have hU : IsCompact (U : Set X) := hW.union V.property.isCompact
   have : CompactSpace U.toScheme := isCompact_iff_compactSpace.mp hU
   obtain ⟨G, hG, hGft, φ, hφ, hφW⟩ := exists_finiteType_affine_union X W hW V H
   have : G.IsQuasicoherent := hG

@@ -48,16 +48,16 @@ theorem exists_associated_stalk_germ_ne_of_isAffineOpen
     (Module.injective_pi_localization_associatedPrimes
       (L.presheaf.obj (op V)) (N.val.obj (op V))).2 (s - t) (by
       intro p
-      let y : V := hV.isoSpec.inv ⟨p.1, p.2.isPrime⟩
-      have hp : (hV.primeIdealOf y).asIdeal = p.1 := by
-        have he : hV.primeIdealOf y = (⟨p.1, p.2.isPrime⟩ :
+      let y : V := hV.isoSpec.inv ⟨p.val, p.property.isPrime⟩
+      have hp : (hV.primeIdealOf y).asIdeal = p.val := by
+        have he : hV.primeIdealOf y = (⟨p.val, p.property.isPrime⟩ :
             PrimeSpectrum (L.presheaf.obj (op V))) := by
           change (hV.isoSpec.inv ≫ hV.isoSpec.hom) _ = _
           simp
         exact congrArg PrimeSpectrum.asIdeal he
       let : Module (L.presheaf.obj (op V))
           (TopCat.Presheaf.stalk (C := Ab.{u}) (X := L) N.val.presheaf y) :=
-        Module.compHom _ (L.presheaf.germ V y y.2).hom
+        Module.compHom _ (L.presheaf.germ V y y.property).hom
       obtain ⟨f, hf, hloc⟩ := isLocalizedModule_affine_germ N hqc V hV y
       let := hloc
       let := hV.isLocalization_stalk y
@@ -72,15 +72,15 @@ theorem exists_associated_stalk_germ_ne_of_isAffineOpen
         change (IsLocalRing.maximalIdeal (L.presheaf.stalk y)).under
           (L.presheaf.obj (op V)) ∈ _
         rw [IsLocalization.AtPrime.under_maximalIdeal _ (hV.primeIdealOf y).asIdeal, hp]
-        exact p.2
+        exact p.property
       have heq : f s = f t := by
         rw [hf, hf]
-        exact h y y.2 hass
+        exact h y y.property hass
       obtain ⟨c, hc⟩ := (IsLocalizedModule.eq_iff_exists
         (hV.primeIdealOf y).asIdeal.primeCompl f).mp heq
       refine ⟨c, ?_, ?_⟩
       · rw [← hp]
-        exact c.2
+        exact c.property
       · simpa only [smul_sub, sub_eq_zero, Submonoid.smul_def] using hc)
   exact hne (sub_eq_zero.mp hz)
 

@@ -110,7 +110,7 @@ theorem hasCoherentIntegralFiltration_of_biproduct
       have heq' : d (Fin.last m).succ = ⊤ := by
         simp [d, Fin.succ_last]
       exact ⟨quotient_iso_of_eq _ _ _ _ _ le_top heq heq' ≪≫ final_quotient_iso f ≪≫
-        cokernelCompIsIso biprod.inl e.inv ≪≫ cokernelBiprodInlIso ≪≫ a⟩
+        cokernelCompIsIso e.inv biprod.inl ≪≫ cokernelBiprodInlIso ≪≫ a⟩
     | cast j =>
       obtain ⟨Z, i, hi, hZ, I, hne, hI, ⟨a⟩⟩ := hquot j
       refine ⟨Z, i, hi, hZ, I, hne, hI, ?_⟩

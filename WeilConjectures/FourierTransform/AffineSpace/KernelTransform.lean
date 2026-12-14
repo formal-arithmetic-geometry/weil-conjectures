@@ -182,7 +182,7 @@ lemma nonempty_iso_leftDerivedUpperStar_singleFunctor {X Y : Scheme.{u}} (f : X 
       (DerivedCategory.singleFunctor _ 0).obj G) :=
   ⟨(leftDerivedUpperStarIsoMapDerivedCategory _ f).app _ ≪≫
     (((f)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategorySingleFunctor 0).app _ ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso e⟩
+    (DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso e⟩
 
 end Automorphism
 

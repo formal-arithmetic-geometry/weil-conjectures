@@ -62,7 +62,7 @@ variable (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom] [QuasiCompact X.h
 `T_X ω_{X, 𝒪_E} ≅ ω_X`. -/
 noncomputable def integersToPadicAlgClDualizingComplexIso :
     (boundedConstructibleExtendScalars X.left ℓ E ⋙ constructibleToPadicAlgCl X.left ℓ E).obj
-        (PadicIntegersRingObj.dualizingComplex ℓ E.1 X) ≅
+        (PadicIntegersRingObj.dualizingComplex ℓ E.val X) ≅
       dualizingComplex ℓ X :=
   haveI := isIso_boundedConstructibleUpperShriekToPadicAlgCl ℓ E (Over.mkIdTerminal.from X)
   (constructibleToPadicAlgCl X.left ℓ E).mapIso
@@ -84,22 +84,22 @@ attribute [local instance] boundedConstructibleBraiding
 constructible `𝒪_E`-complex is an isomorphism, so is the double-dual morphism of its extension of
 scalars `T_X K₀`. -/
 theorem isIso_verdierBiduality_integersToPadicAlgCl_obj
-    (K₀ : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)
-    (hK₀ : IsIso (PadicIntegersRingObj.verdierBiduality ℓ E.1 K₀)) :
+    (K₀ : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)
+    (hK₀ : IsIso (PadicIntegersRingObj.verdierBiduality ℓ E.val K₀)) :
     IsIso (verdierBiduality ℓ
       ((boundedConstructibleExtendScalars X.left ℓ E ⋙ constructibleToPadicAlgCl X.left ℓ E).obj
         K₀)) := by
-  let : BraidedCategory Dᵇc(X.left)⟦Profinite.continuousMapRingObj E.1⟧ :=
+  let : BraidedCategory Dᵇc(X.left)⟦Profinite.continuousMapRingObj E.val⟧ :=
     @ObjectProperty.fullBraidedSubcategory _ _ _ _ _ (DerivedCategory.braidedCategory' _)
   let := boundedConstructibleExtendScalarsLaxBraided ℓ E X
   let := constructibleToPadicAlgClLaxBraided ℓ E X
   have hT := isIso_ihomComparison_boundedConstructibleIntegersToPadicAlgCl ℓ E (X := X)
   have h₁ := (NatTrans.isIso_iff_isIso_app _).1 (hT K₀)
-    (PadicIntegersRingObj.dualizingComplex ℓ E.1 X)
+    (PadicIntegersRingObj.dualizingComplex ℓ E.val X)
   have h₂ := (NatTrans.isIso_iff_isIso_app _).1
-    (hT ((ihom K₀).obj (PadicIntegersRingObj.dualizingComplex ℓ E.1 X)))
-    (PadicIntegersRingObj.dualizingComplex ℓ E.1 X)
-  have : IsIso (toIhomIhom (PadicIntegersRingObj.dualizingComplex ℓ E.1 X) K₀) := hK₀
+    (hT ((ihom K₀).obj (PadicIntegersRingObj.dualizingComplex ℓ E.val X)))
+    (PadicIntegersRingObj.dualizingComplex ℓ E.val X)
+  have : IsIso (toIhomIhom (PadicIntegersRingObj.dualizingComplex ℓ E.val X) K₀) := hK₀
   have : IsIso (dualComparison
       (boundedConstructibleExtendScalars X.left ℓ E ⋙ constructibleToPadicAlgCl X.left ℓ E)
       (integersToPadicAlgClDualizingComplexIso ℓ E X).hom K₀) :=
@@ -107,7 +107,7 @@ theorem isIso_verdierBiduality_integersToPadicAlgCl_obj
   have : IsIso (dualComparison
       (boundedConstructibleExtendScalars X.left ℓ E ⋙ constructibleToPadicAlgCl X.left ℓ E)
       (integersToPadicAlgClDualizingComplexIso ℓ E X).hom
-      ((ihom K₀).obj (PadicIntegersRingObj.dualizingComplex ℓ E.1 X))) :=
+      ((ihom K₀).obj (PadicIntegersRingObj.dualizingComplex ℓ E.val X))) :=
     IsIso.comp_isIso
   exact (isIso_map_toIhomIhom_iff
     (boundedConstructibleExtendScalars X.left ℓ E ⋙ constructibleToPadicAlgCl X.left ℓ E)
@@ -118,8 +118,8 @@ constructible `𝒪_E`-complexes on `X`, for all finite subextensions `E`, are i
 the double-dual morphism of every bounded constructible `ℚ̄_ℓ`-complex. -/
 theorem isIso_verdierBiduality_of_integral
     (h : ∀ (E : PadicAlgCl.FiniteIntermediateField ℓ)
-      (K₀ : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧),
-      IsIso (PadicIntegersRingObj.verdierBiduality ℓ E.1 K₀))
+      (K₀ : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧),
+      IsIso (PadicIntegersRingObj.verdierBiduality ℓ E.val K₀))
     (K : Dᵇc(X.left)⟦Profinite.padicAlgClRingObj ℓ⟧) :
     IsIso (verdierBiduality ℓ K) := by
   have := noetherianSpace_left_of_over X

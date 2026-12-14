@@ -64,7 +64,7 @@ open scoped PowerSeries.WithPiTopology
 
 /-- The local factor `ι P_x(ρ, T ^ e_x)⁻¹` of the Euler series at a closed point `x`. -/
 noncomputable def eulerFactor (x : C.finitePoints) : PowerSeries ℂ :=
-  ((((W.localPolynomial l ρ x).map ι).comp (Polynomial.X ^ p.degreeOver x.1) :
+  ((((W.localPolynomial l ρ x).map ι).comp (Polynomial.X ^ p.degreeOver x.val) :
     Polynomial ℂ) : PowerSeries ℂ)⁻¹
 
 variable {W l ρ} in
@@ -80,23 +80,23 @@ theorem constantCoeff_eulerFactor (x : C.finitePoints) :
     PowerSeries.constantCoeff (W.eulerFactor l ρ ι x) = 1 := by
   rw [eulerFactor, PowerSeries.constantCoeff_inv, ← PowerSeries.coeff_zero_eq_constantCoeff_apply,
     Polynomial.coeff_coe, Polynomial.coeff_zero_eq_eval_zero, Polynomial.eval_comp,
-    Polynomial.eval_pow, Polynomial.eval_X, zero_pow (p.degreeOver_ne_zero x.2),
+    Polynomial.eval_pow, Polynomial.eval_X, zero_pow (p.degreeOver_ne_zero x.property),
     eval_zero_map_localPolynomial, inv_one]
 
 /-- The Euler product of the local factors converges in the product topology of `ℂ⟦X⟧`. -/
 theorem multipliable_eulerFactors : Multipliable (W.eulerFactor l ρ ι) := by
   refine PowerSeries.WithPiTopology.multipliable_inv_of_X_pow_dvd_sub_one
-    (e := fun x : C.finitePoints ↦ p.degreeOver x.1) (fun x ↦ p.degreeOver_ne_zero x.2)
+    (e := fun x : C.finitePoints ↦ p.degreeOver x.val) (fun x ↦ p.degreeOver_ne_zero x.property)
     (fun x ↦ ?_) p.finite_setOf_degreeOver_le
   set P := (W.localPolynomial l ρ x).map ι
   obtain ⟨Q, hQ⟩ := Polynomial.X_dvd_iff.2 (show (P - 1).coeff 0 = 0 by
     rw [Polynomial.coeff_sub, AddMonoidAlgebra.coeff_one_zero, Polynomial.coeff_zero_eq_eval_zero,
       eval_zero_map_localPolynomial, sub_self])
-  have h : P.comp (Polynomial.X ^ p.degreeOver x.1) - 1 =
-      Polynomial.X ^ p.degreeOver x.1 * Q.comp (Polynomial.X ^ p.degreeOver x.1) := by
-    rw [← Polynomial.one_comp (p := Polynomial.X ^ p.degreeOver x.1), ← Polynomial.sub_comp, hQ,
+  have h : P.comp (Polynomial.X ^ p.degreeOver x.val) - 1 =
+      Polynomial.X ^ p.degreeOver x.val * Q.comp (Polynomial.X ^ p.degreeOver x.val) := by
+    rw [← Polynomial.one_comp (p := Polynomial.X ^ p.degreeOver x.val), ← Polynomial.sub_comp, hQ,
       Polynomial.mul_comp, Polynomial.X_comp]
-  refine ⟨(Q.comp (Polynomial.X ^ p.degreeOver x.1) : PowerSeries ℂ), ?_⟩
+  refine ⟨(Q.comp (Polynomial.X ^ p.degreeOver x.val) : PowerSeries ℂ), ?_⟩
   have h' := congrArg (fun q : Polynomial ℂ ↦ (q : PowerSeries ℂ)) h
   simpa only [Polynomial.coe_sub, Polynomial.coe_one, Polynomial.coe_mul, Polynomial.coe_pow,
     Polynomial.coe_X] using h'

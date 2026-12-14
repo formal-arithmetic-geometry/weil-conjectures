@@ -147,10 +147,10 @@ variable {c : Correspondence ℓ K} {y : RationalPoint c.C}
 vanishing at `y`, as soon as `y ≫ c = x`. -/
 lemma ker_map_le_of_comp_eq (h : c.C ⟶ X) (x : RationalPoint X) (hx : y ≫ h = x)
     ⦃U' : c.C.left.AffineZariskiSite⦄ ⦃U : X.left.AffineZariskiSite⦄
-    (hU : U'.1 ≤ h.left ⁻¹ᵁ U.1) :
-    (x.left.ker.siteIdeal U).map (h.left.appLE U.1 U'.1 hU).hom ≤ y.left.ker.siteIdeal U' := by
-  refine (IdealSheafData.ideal_map_appLE_le_ideal_comap x.left.ker h.left ⟨U.1, U.2⟩
-    ⟨U'.1, U'.2⟩ hU).trans ?_
+    (hU : U'.val ≤ h.left ⁻¹ᵁ U.val) :
+    (x.left.ker.siteIdeal U).map (h.left.appLE U.val U'.val hU).hom ≤ y.left.ker.siteIdeal U' := by
+  refine (IdealSheafData.ideal_map_appLE_le_ideal_comap x.left.ker h.left ⟨U.val, U.property⟩
+    ⟨U'.val, U'.property⟩ hU).trans ?_
   refine (IdealSheafData.comap_le_ker_iff x.left.ker h.left y.left).2 ?_ _
   rw [← Over.comp_left, hx]
 
@@ -159,16 +159,16 @@ namespace IsContractingAt
 /-- **The first ideal condition for `c₁`**: for `c` contracting at `y` and `x = c₁(y)`, functions
 vanishing at `x` pull back along `c₁` to functions vanishing at `y`. -/
 lemma ker_map_le_c₁ (_hc : c.IsContractingAt y) ⦃U' : c.C.left.AffineZariskiSite⦄
-    ⦃U : X.left.AffineZariskiSite⦄ (hU : U'.1 ≤ c.c₁.left ⁻¹ᵁ U.1) :
-    ((y ≫ c.c₁).left.ker.siteIdeal U).map (c.c₁.left.appLE U.1 U'.1 hU).hom ≤
+    ⦃U : X.left.AffineZariskiSite⦄ (hU : U'.val ≤ c.c₁.left ⁻¹ᵁ U.val) :
+    ((y ≫ c.c₁).left.ker.siteIdeal U).map (c.c₁.left.appLE U.val U'.val hU).hom ≤
       y.left.ker.siteIdeal U' :=
   ker_map_le_of_comp_eq c.c₁ _ rfl hU
 
 /-- **The first ideal condition for `c₂`**: for `c` contracting at `y` and `x = c₁(y) = c₂(y)`,
 functions vanishing at `x` pull back along `c₂` to functions vanishing at `y`. -/
 lemma ker_map_le_c₂ (hc : c.IsContractingAt y) ⦃U' : c.C.left.AffineZariskiSite⦄
-    ⦃U : X.left.AffineZariskiSite⦄ (hU : U'.1 ≤ c.c₂.left ⁻¹ᵁ U.1) :
-    ((y ≫ c.c₁).left.ker.siteIdeal U).map (c.c₂.left.appLE U.1 U'.1 hU).hom ≤
+    ⦃U : X.left.AffineZariskiSite⦄ (hU : U'.val ≤ c.c₂.left ⁻¹ᵁ U.val) :
+    ((y ≫ c.c₁).left.ker.siteIdeal U).map (c.c₂.left.appLE U.val U'.val hU).hom ≤
       y.left.ker.siteIdeal U' :=
   ker_map_le_of_comp_eq c.c₂ _ hc.comp_c₁_eq_comp_c₂.symm hU
 
@@ -236,11 +236,11 @@ of `x` and `J` the ideal of `y`, there is `n ≥ 1` with `(c₂^* I)(U')^n ⊆ J
 opens `U' ⊆ c₂⁻¹ U`. -/
 lemma ker_map_pow_le (hc : c.IsContractingAt y) : ∃ n : ℕ, 0 < n ∧
     ∀ ⦃U' : c.C.left.AffineZariskiSite⦄ ⦃U : X.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ c.c₂.left ⁻¹ᵁ U.1),
-      ((y ≫ c.c₁).left.ker.siteIdeal U).map (c.c₂.left.appLE U.1 U'.1 hU).hom ^ n ≤
+      (hU : U'.val ≤ c.c₂.left ⁻¹ᵁ U.val),
+      ((y ≫ c.c₁).left.ker.siteIdeal U).map (c.c₂.left.appLE U.val U'.val hU).hom ^ n ≤
         y.left.ker.siteIdeal U' ^ (n + 1) := by
   obtain ⟨n, hn, hle⟩ := hc.exists_le_pow
-  exact ⟨n, hn, fun U' U hU ↦ hc.ker_map_pow_le_of_le_pow hle U'.2 U.2 hU⟩
+  exact ⟨n, hn, fun U' U hU ↦ hc.ker_map_pow_le_of_le_pow hle U'.property U.property hU⟩
 
 end IsContractingAt
 

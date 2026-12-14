@@ -45,9 +45,9 @@ theorem scalarExtension_twistMap_chart_surjective
     (hη : ∀ (U : (Proj 𝒜).Opens) (s : Γ(twist 𝒜 j, U))
       (x : map ψ hψ ⁻¹ᵁ U),
       ((η.app (map ψ hψ ⁻¹ᵁ U)
-        (tensorPullbackSection (map ψ hψ) (twist 𝒜 j) U s)).1 x :
-          Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) =
-        Localization.localRingHom _ _ ψ.toRingHom rfl (s.1 ⟨_, x.2⟩).val)
+        (tensorPullbackSection (map ψ hψ) (twist 𝒜 j) U s)).val x :
+          Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
+        Localization.localRingHom _ _ ψ.toRingHom rfl (s.val ⟨_, x.property⟩).val)
     (n : ℕ) (f : A) (hf : f ∈ 𝒜 n) (hn : 0 < n) :
     Function.Surjective (η.app (basicOpen ℬ (ψ f))) := by
   classical
@@ -55,14 +55,14 @@ theorem scalarExtension_twistMap_chart_surjective
   let V := basicOpen ℬ (ψ f)
   let P := (tensorPullback (map ψ hψ)).obj (twist 𝒜 j)
   have hpow (m : ℕ) (x : V) :
-      (ψ f) ^ m ∈ x.1.asHomogeneousIdeal.toIdeal.primeCompl :=
-    x.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem x.2 m
+      (ψ f) ^ m ∈ x.val.asHomogeneousIdeal.toIdeal.primeCompl :=
+    x.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem x.property m
   let q (m : ℕ) (b : B) (x : V) :
-      Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal :=
+      Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal :=
     Localization.mk b ⟨(ψ f) ^ m, hpow m x⟩
   have lift (m : ℕ) (hj : 0 ≤ j + (m * n : ℕ)) (b : B)
       (hb : b ∈ ℬ (j + (m * n : ℕ)).toNat) :
-      ∃ t : Γ(P, V), ∀ x : V, ((η.app V t).1 x).val = q m b x := by
+      ∃ t : Γ(P, V), ∀ x : V, ((η.app V t).val x).val = q m b x := by
     rw [hgraded] at hb
     induction hb using Submodule.span_induction with
     | mem b hb =>
@@ -80,33 +80,33 @@ theorem scalarExtension_twistMap_chart_surjective
       refine ⟨tensorPullbackSection (map ψ hψ) (twist 𝒜 j) (basicOpen 𝒜 f) s, ?_⟩
       intro x
       refine (hη (basicOpen 𝒜 f) s x).trans ?_
-      have he := hs ⟨(map ψ hψ) x.1, x.2⟩
+      have he := hs ⟨(map ψ hψ) x.val, x.property⟩
       change IsLocalization.map (M := Submonoid.powers f) _ (RingHom.id A) _
         (Localization.mk a (⟨f ^ m, ⟨m, rfl⟩⟩ : Submonoid.powers f)) = _ at he
       simp only [Localization.mk_eq_mk', IsLocalization.map_mk', RingHom.id_apply] at he
       rw [← he]
       have hfa : f ^ m ∈
-          (Ideal.comap ψ.toRingHom x.1.asHomogeneousIdeal.toIdeal).primeCompl := by
-        change ψ (f ^ m) ∈ x.1.asHomogeneousIdeal.toIdeal.primeCompl
+          (Ideal.comap ψ.toRingHom x.val.asHomogeneousIdeal.toIdeal).primeCompl := by
+        change ψ (f ^ m) ∈ x.val.asHomogeneousIdeal.toIdeal.primeCompl
         simpa only [map_pow] using hpow m x
       calc
         _ = _ := Localization.localRingHom_mk'
-          (I := Ideal.comap ψ.toRingHom x.1.asHomogeneousIdeal.toIdeal)
-          x.1.asHomogeneousIdeal.toIdeal ψ.toRingHom rfl a ⟨f ^ m, hfa⟩
+          (I := Ideal.comap ψ.toRingHom x.val.asHomogeneousIdeal.toIdeal)
+          x.val.asHomogeneousIdeal.toIdeal ψ.toRingHom rfl a ⟨f ^ m, hfa⟩
         _ = _ := by
           simp only [q, Localization.mk_eq_mk', map_pow]
           rfl
     | zero =>
       refine ⟨0, fun x ↦ ?_⟩
       rw [map_zero]
-      change (0 : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) = q m 0 x
+      change (0 : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) = q m 0 x
       exact (Localization.mk_zero _).symm
     | add b c hb hc hbl hcl =>
       obtain ⟨t, ht⟩ := hbl
       obtain ⟨u, hu⟩ := hcl
       refine ⟨t + u, fun x ↦ ?_⟩
       rw [map_add]
-      change ((η.app V t).1 x).val + ((η.app V u).1 x).val = _
+      change ((η.app V t).val x).val + ((η.app V u).val x).val = _
       rw [ht, hu]
       exact Localization.add_mk_self _ _ _
     | smul c b hb hbl =>
@@ -118,9 +118,9 @@ theorem scalarExtension_twistMap_chart_surjective
         (HomogeneousLocalization.fromZeroRingHom ℬ _ ⟨algebraMap S B c, hc⟩)
       refine ⟨r • t, fun x ↦ ?_⟩
       rw [Hom.app_smul]
-      change (r.1 x).val * ((η.app V t).1 x).val = _
+      change (r.val x).val * ((η.app V t).val x).val = _
       rw [ht]
-      have hr : (r.1 x).val = Localization.mk (algebraMap S B c) 1 := by
+      have hr : (r.val x).val = Localization.mk (algebraMap S B c) 1 := by
         calc
           _ = _ := ProjectiveSpectrum.Proj.awayToSection_apply ℬ (ψ f)
             (HomogeneousLocalization.fromZeroRingHom ℬ _ ⟨algebraMap S B c, hc⟩) x
@@ -136,13 +136,13 @@ theorem scalarExtension_twistMap_chart_surjective
   by_cases hV : Nonempty V
   · obtain ⟨z, hz, hs⟩ := twist_fraction_descent ℬ j (ψ f) n hn (ψ.map_mem hf) s
     obtain ⟨d, b, den, hb, hd, rfl⟩ := hz
-    obtain ⟨m, hm⟩ := den.2
+    obtain ⟨m, hm⟩ := den.property
     have hden : (den : B) ≠ 0 := by
       intro hzero
       obtain ⟨x⟩ := hV
-      have hx : (den : B) ∈ x.1.asHomogeneousIdeal.toIdeal.primeCompl :=
-        (Submonoid.powers_le.mpr x.2) den.2
-      exact hx (hzero ▸ x.1.asHomogeneousIdeal.toIdeal.zero_mem)
+      have hx : (den : B) ∈ x.val.asHomogeneousIdeal.toIdeal.primeCompl :=
+        (Submonoid.powers_le.mpr x.property) den.property
+      exact hx (hzero ▸ x.val.asHomogeneousIdeal.toIdeal.zero_mem)
     have hdegree : d = m * n := DirectSum.degree_eq_of_mem_mem ℬ hd
       (by simpa [← hm] using SetLike.pow_mem_graded m (ψ.map_mem hf))
       hden
@@ -158,7 +158,7 @@ theorem scalarExtension_twistMap_chart_surjective
     · have hb0 : b = 0 := by simpa only [Set.mem_ofPred_eq, ite_eq_right hj] using hb
       refine ⟨0, Subtype.ext (funext fun x ↦ Subtype.ext ?_)⟩
       rw [map_zero]
-      change (0 : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) = _
+      change (0 : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) = _
       rw [← hs x, hb0]
       change 0 = IsLocalization.map _ (RingHom.id B) _ (Localization.mk 0 den)
       rw [Localization.mk_zero, map_zero]

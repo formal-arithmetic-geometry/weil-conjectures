@@ -10,6 +10,7 @@ public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
 public import Mathlib.AlgebraicGeometry.Noetherian
 public import Mathlib.AlgebraicGeometry.Geometrically.Connected
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
+public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 import WeilConjectures.AlgebraicGeometry.Morphisms.NormalNoetherianRefinement
 import WeilConjectures.AlgebraicGeometry.Morphisms.PointedSmoothFamilyStage
 import WeilConjectures.Mathlib.AlgebraicGeometry.AffineTransitionLimit

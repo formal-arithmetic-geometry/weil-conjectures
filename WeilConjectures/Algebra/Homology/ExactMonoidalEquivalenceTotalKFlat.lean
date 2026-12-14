@@ -473,6 +473,55 @@ private theorem inverse_braiding {C D : Type*} [Category C] [Category D]
   rw [reassoc_of% (hc X Y)]
   rfl
 
+private theorem unitIso_hom_app_tensor_comp_δ {C D : Type*} [Category C] [Category D]
+    [MonoidalCategory C] [MonoidalCategory D]
+    (E : C ≌ D) [E.functor.Monoidal] [E.inverse.Monoidal] [E.IsMonoidal] (P Q : C) :
+    E.unitIso.hom.app (P ⊗ Q) ≫ E.inverse.map (Functor.OplaxMonoidal.δ E.functor P Q) ≫
+        Functor.OplaxMonoidal.δ E.inverse _ _ =
+      E.unitIso.hom.app P ⊗ₘ E.unitIso.hom.app Q := by
+  rw [E.unitIso_hom_app_tensor_comp_inverse_map_δ_functor_assoc]
+  simp
+
+private theorem functor_map_δ_comp_counitIso_hom_app_tensor {C D : Type*} [Category C]
+    [Category D] [MonoidalCategory C] [MonoidalCategory D]
+    (E : C ≌ D) [E.functor.Monoidal] [E.inverse.Monoidal] [E.IsMonoidal] (P Q : D) :
+    E.functor.map (Functor.OplaxMonoidal.δ E.inverse P Q) ≫
+        Functor.OplaxMonoidal.δ E.functor _ _ ≫
+          (E.counitIso.hom.app P ⊗ₘ E.counitIso.hom.app Q) =
+      E.counitIso.hom.app (P ⊗ Q) := by
+  apply (cancel_epi (E.functor.map (Functor.LaxMonoidal.μ E.inverse P Q))).mp
+  simp only [← E.functor.map_comp_assoc, Functor.Monoidal.μ_δ,
+    E.functor.map_id, Category.id_comp]
+  exact (E.functor_map_μ_inverse_comp_counitIso_hom_app_tensor P Q).symm
+
+private theorem unitIso_hom_app_comp_η {C D : Type*} [Category C] [Category D]
+    [MonoidalCategory C] [MonoidalCategory D]
+    (E : C ≌ D) [E.functor.Monoidal] [E.inverse.Monoidal] [E.IsMonoidal] :
+    E.unitIso.hom.app (𝟙_ C) ≫ E.inverse.map (Functor.OplaxMonoidal.η E.functor) ≫
+      Functor.OplaxMonoidal.η E.inverse = 𝟙 (𝟙_ C) := by
+  rw [E.unitIso_hom_app_comp_inverse_map_η_functor_assoc]
+  simp
+
+private theorem functor_map_η_comp_η {C D : Type*} [Category C] [Category D]
+    [MonoidalCategory C] [MonoidalCategory D]
+    (E : C ≌ D) [E.functor.Monoidal] [E.inverse.Monoidal] [E.IsMonoidal] :
+    E.functor.map (Functor.OplaxMonoidal.η E.inverse) ≫ Functor.OplaxMonoidal.η E.functor =
+      E.counitIso.hom.app (𝟙_ D) := by
+  apply (cancel_epi (E.functor.map (Functor.LaxMonoidal.ε E.inverse))).mp
+  simp only [← E.functor.map_comp_assoc, Functor.Monoidal.ε_η,
+    E.functor.map_id, Category.id_comp]
+  exact (E.functor_map_ε_inverse_comp_counitIso_hom_app).symm
+
+omit [Abelian M] [Abelian A] [MonoidalPreadditive M] [MonoidalPreadditive A]
+  [SymmetricCategory M] [SymmetricCategory A] [HasCountableCoproducts M] [HasCountableCoproducts A]
+  [TensorPreservesCountableCoproducts M] [TensorPreservesCountableCoproducts A] in
+private theorem flat_iff_flat_map (E : M ≌ A) [E.functor.Monoidal] (X : M) :
+    ObjectProperty.flat X ↔ ObjectProperty.flat (E.functor.obj X) := by
+  let := E.inverseMonoidal
+  refine ⟨flat_map E X, fun h ↦ ?_⟩
+  exact (ObjectProperty.flat (A := M)).prop_of_iso (E.unitIso.app X).symm
+    (flat_map E.symm (E.functor.obj X) h)
+
 /-- An additive exact symmetric strong monoidal equivalence commutes coherently
 with signed total tensor, reflects flatness, and identifies both K-flat tests. -/
 theorem exactMonoidal_totalTensor_kFlat (E : M ≌ A)
@@ -631,18 +680,10 @@ theorem exactMonoidal_totalTensor_kFlat (E : M ≌ A)
         Functor.OplaxMonoidal.δ EC.functor P Q ≫
           (β_ (EC.functor.obj P) (EC.functor.obj Q)).hom :=
     tensorComparison_braiding E.functor hβ P Q
-  have hflat (X : M) : ObjectProperty.flat X ↔ ObjectProperty.flat (E.functor.obj X) := by
-    constructor
-    · exact flat_map E X
-    · intro h
-      exact (ObjectProperty.flat (A := M)).prop_of_iso (E.unitIso.app X).symm
-        (flat_map E.symm (E.functor.obj X) h)
-  have hflat' (X : A) : ObjectProperty.flat X ↔ ObjectProperty.flat (E.inverse.obj X) := by
-    constructor
-    · exact flat_map E.symm X
-    · intro h
-      exact (ObjectProperty.flat (A := A)).prop_of_iso (E.counitIso.app X)
-        (flat_map E (E.inverse.obj X) h)
+  have hflat (X : M) : ObjectProperty.flat X ↔ ObjectProperty.flat (E.functor.obj X) :=
+    flat_iff_flat_map E X
+  have hflat' (X : A) : ObjectProperty.flat X ↔ ObjectProperty.flat (E.inverse.obj X) :=
+    flat_iff_flat_map E.symm X
   refine ⟨τ, j, υ, k, tensorComparison_ι E.functor, unitComparison_zero E.functor,
     tensorComparison_naturality E.functor, tensorComparison_associativity E.functor,
     tensorComparison_leftUnitor E.functor, tensorComparison_rightUnitor E.functor,
@@ -661,30 +702,10 @@ theorem exactMonoidal_totalTensor_kFlat (E : M ≌ A)
     exact (Functor.OplaxMonoidal.right_unitality_hom EC.inverse P).symm
   · intro P Q
     exact inverse_braiding EC hbraid P Q
-  · intro P Q
-    change EC.unitIso.hom.app (P ⊗ Q) ≫
-      EC.inverse.map (Functor.OplaxMonoidal.δ EC.functor P Q) ≫
-        Functor.OplaxMonoidal.δ EC.inverse _ _ = _
-    rw [EC.unitIso_hom_app_tensor_comp_inverse_map_δ_functor_assoc]
-    simp
-    rfl
-  · intro P Q
-    change EC.functor.map (Functor.OplaxMonoidal.δ EC.inverse P Q) ≫
-      Functor.OplaxMonoidal.δ EC.functor _ _ ≫ _ = _
-    apply (cancel_epi (EC.functor.map (Functor.LaxMonoidal.μ EC.inverse P Q))).mp
-    simp only [← EC.functor.map_comp_assoc, Functor.Monoidal.μ_δ,
-      EC.functor.map_id, Category.id_comp]
-    exact (EC.functor_map_μ_inverse_comp_counitIso_hom_app_tensor P Q).symm
-  · change EC.unitIso.hom.app _ ≫ EC.inverse.map
-      (Functor.OplaxMonoidal.η EC.functor) ≫ Functor.OplaxMonoidal.η EC.inverse = _
-    rw [EC.unitIso_hom_app_comp_inverse_map_η_functor_assoc]
-    simp
-  · change EC.functor.map (Functor.OplaxMonoidal.η EC.inverse) ≫
-      Functor.OplaxMonoidal.η EC.functor = _
-    apply (cancel_epi (EC.functor.map (Functor.LaxMonoidal.ε EC.inverse))).mp
-    simp only [← EC.functor.map_comp_assoc, Functor.Monoidal.ε_η,
-      EC.functor.map_id, Category.id_comp]
-    exact (EC.functor_map_ε_inverse_comp_counitIso_hom_app).symm
+  · exact unitIso_hom_app_tensor_comp_δ EC
+  · exact functor_map_δ_comp_counitIso_hom_app_tensor EC
+  · exact unitIso_hom_app_comp_η EC
+  · exact functor_map_η_comp_η EC
   · intro P Q s
     exact (HomologicalComplex.quasiIso_map_iff_of_preservesHomology s E.functor).symm
   · intro P

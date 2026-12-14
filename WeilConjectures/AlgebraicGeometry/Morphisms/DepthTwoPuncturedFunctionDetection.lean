@@ -63,25 +63,25 @@ theorem eq_zero_of_depth_two_punctured_germs
     a = 0 := by
   apply (Module.injective_pi_localization_associatedPrimes A A).2
   intro p
-  let x : Spec (.of A) := ⟨p.1, p.2.isPrime⟩
+  let x : Spec (.of A) := ⟨p.val, p.property.isPrime⟩
   have hx : x ≠ IsLocalRing.closedPoint A := by
     intro hx
-    have hp : p.1 = IsLocalRing.maximalIdeal A := congrArg PrimeSpectrum.asIdeal hx
-    have hz := depth_zero_of_maximal_associated (M := A) (hp ▸ p.2)
+    have hp : p.val = IsLocalRing.maximalIdeal A := congrArg PrimeSpectrum.asIdeal hx
+    have hz := depth_zero_of_maximal_associated (M := A) (hp ▸ p.property)
     rw [hz] at hdepth
     norm_num at hdepth
   have hg := ha x hx
-  have halg : algebraMap A (Localization.AtPrime p.1) a = 0 := by
+  have halg : algebraMap A (Localization.AtPrime p.val) a = 0 := by
     have heq := RingHom.congr_fun
       (congrArg CommRingCat.Hom.hom (Spec.algebraMap_stalkIso_inv (R := CommRingCat.of A) x)) a
     have hz : (Spec.stalkIso (.of A) x).inv.hom
-        (algebraMap A (Localization.AtPrime p.1) a) = 0 := by
+        (algebraMap A (Localization.AtPrime p.val) a) = 0 := by
       simpa only [CommRingCat.hom_comp, RingHom.comp_apply, CommRingCat.hom_ofHom] using
         heq.trans hg
     exact (ConcreteCategory.bijective_of_isIso (Spec.stalkIso (.of A) x).inv).1
       (hz.trans (map_zero _).symm)
-  obtain ⟨s, hs⟩ := (IsLocalization.map_eq_zero_iff p.1.primeCompl
-    (Localization.AtPrime p.1) a).mp halg
-  exact ⟨s, s.2, by simpa only [smul_eq_mul, mul_comm] using hs⟩
+  obtain ⟨s, hs⟩ := (IsLocalization.map_eq_zero_iff p.val.primeCompl
+    (Localization.AtPrime p.val) a).mp halg
+  exact ⟨s, s.property, by simpa only [smul_eq_mul, mul_comm] using hs⟩
 
 end AlgebraicGeometry.Scheme

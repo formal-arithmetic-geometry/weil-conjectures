@@ -228,12 +228,12 @@ theorem boundedConstructible_rightDerivedLowerStar_of_locallyOfFiniteType
     rw [← iSup_affineOpens_eq_top X, TopologicalSpace.Opens.mem_iSup] at hx
     exact hx
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun U : X.affineOpens ↦ (U : Set X))
-    (fun U ↦ U.1.isOpen) fun x _ ↦ Set.mem_iUnion.2 (hcov x)
+    (fun U ↦ U.val.isOpen) fun x _ ↦ Set.mem_iUnion.2 (hcov x)
   refine boundedConstructible_rightDerivedLowerStar_of_card_le Λ aY _ X aX
     (t.image Subtype.val) ?_ (fun x ↦ ?_) le_rfl f hf K hK
   · simp only [Finset.mem_image]
     rintro _ ⟨U, -, rfl⟩
-    exact U.2
+    exact U.property
   · obtain ⟨U, hU, hx⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
     exact ⟨U, Finset.mem_image_of_mem _ hU, hx⟩
 
@@ -331,13 +331,16 @@ noncomputable def mapDerivedCategoryUpperStarRightDerivedLowerStarIso (j : X ⟶
   let I := h.choose
   have : I.IsKInjective := h.choose_spec.1
   let e : K ≅ _root_.DerivedCategory.Q.obj I := h.choose_spec.2.some
+  let e₀ : _root_.DerivedCategory.Q.obj ((((j)^*[ModuleCat.{u + 1} Λ]).mapHomologicalComplex
+      (.up ℤ)).obj ((((j)_*[ModuleCat.{u + 1} Λ]).mapHomologicalComplex (.up ℤ)).obj I)) ≅
+      _root_.DerivedCategory.Q.obj I :=
+    _root_.DerivedCategory.Q.mapIso ((NatIso.mapHomologicalComplex
+      (asIso (Etale.upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) j).counit) _).app I ≪≫
+        (Functor.mapHomologicalComplexIdIso _ _).app I)
   D((j)^*[ModuleCat.{u + 1} Λ]).mapIso
       ((R((j)_*[ModuleCat.{u + 1} Λ])).mapIso e ≪≫
         ((j)_*[ModuleCat.{u + 1} Λ]).rightDerivedFunctorObjQIso I) ≪≫
-    ((j)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryFactors.app _ ≪≫
-    _root_.DerivedCategory.Q.mapIso ((NatIso.mapHomologicalComplex
-      (asIso (Etale.upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) j).counit) _).app I ≪≫
-        (Functor.mapHomologicalComplexIdIso _ _).app I) ≪≫ e.symm
+    ((j)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryFactors.app _ ≪≫ e₀ ≪≫ e.symm
 
 omit [Finite Λ] [CommRing Λ] in
 /-- The source of a morphism admitting a compactification, to a quasi-compact scheme locally of

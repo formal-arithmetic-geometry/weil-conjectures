@@ -27,10 +27,11 @@ open CategoryTheory Limits
 namespace AlgebraicGeometry.Scheme.Modules
 
 private theorem rank_map_eq_of_same_image {Y : Scheme.{u}}
-    {m n : Type u} [Finite m] [Fintype n] (A : Matrix m n Γ(Y, ⊤))
+    {m n : Type u} [Finite m] [Finite n] (A : Matrix m n Γ(Y, ⊤))
     {R S : CommRingCat.{u}} (hR : IsField R) (hS : IsField S)
     (f : Spec R ⟶ Y) (g : Spec S ⟶ Y) (x : Spec R) (z : Spec S)
     (h : f.base x = g.base z) : (A.map f.appTop).rank = (A.map g.appTop).rank := by
+  have := Fintype.ofFinite n
   apply Nat.le_antisymm
   · obtain ⟨a, b, hab⟩ :=
       (le_rank_map_appTop_iff (isField_Γ_Spec hR) f x A _).mp le_rfl

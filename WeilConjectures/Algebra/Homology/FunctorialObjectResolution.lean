@@ -87,7 +87,7 @@ private lemma normalized_injective (J : C ⥤ C)
 -- The functorial quotient of each monomorphic embedding.
 private def quotientStep (K : C ⥤ C) (ι : 𝟭 C ⟶ K) : C ⥤ C where
   obj A := cokernel (ι.app A)
-  map {A B} f := cokernel.map _ _ f (K.map f) (ι.naturality f).symm
+  map {A B} f := cokernel.map _ _ f (K.map f) (ι.naturality f)
   map_id A := by
     apply (cancel_epi (cokernel.π _)).1
     simp
@@ -132,7 +132,7 @@ private def objectResolution (K : C ⥤ C) (ι : 𝟭 C ⟶ K) : C ⥤ CochainCo
     (fun n ↦ (differential K ι n).app A) (fun n ↦ differential_sq K ι n A)
   map f := CochainComplex.ofHom (fun n ↦ (degree K ι n).map f) (fun n ↦ by
     simp only [of_d]
-    exact (differential K ι n).naturality f)
+    exact ((differential K ι n).naturality f).symm)
   map_id A := by ext n; exact (degree K ι n).map_id A
   map_comp f g := by ext n; exact (degree K ι n).map_comp f g
 

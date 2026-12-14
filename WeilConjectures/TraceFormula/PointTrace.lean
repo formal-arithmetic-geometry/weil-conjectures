@@ -436,7 +436,7 @@ theorem trace_eq_pointScalar_sum {Y : DerivedCategory (PointMod ℓ k)} [HasRigh
   rw [Finset.sum_comm]
   simp only [Finset.sum_ite_eq', hs, ite_true]
   rw [map_sum]
-  simp only [map_zsmul, End.sum_asHom, End.zsmul_asHom]
+  simp only [map_zsmul, End.sum_asHom, End.smul_asHom]
 
 end TraceFormula
 

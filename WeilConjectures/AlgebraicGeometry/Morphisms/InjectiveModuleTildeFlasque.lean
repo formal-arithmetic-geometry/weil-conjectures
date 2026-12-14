@@ -67,7 +67,7 @@ private theorem affine_section_ideal_presentation
   have hrange : k.range = J := by
     ext a
     change (∃ b, (ΓSpecIso (.of R)).hom (K.toModulesι.app ⊤ b) = a) ↔
-      (ΓSpecIso (.of R)).inv a ∈ (K.ideal T : Set Γ(X, T.1))
+      (ΓSpecIso (.of R)).inv a ∈ (K.ideal T : Set Γ(X, T.val))
     rw [← K.range_toModulesι_app T]
     constructor
     · rintro ⟨b, rfl⟩
@@ -155,9 +155,9 @@ theorem injective_tilde_isFlasque
         simpa only [smul_eq_mul, mul_one] using he
       rw [he', hφ]
     apply TopCat.Presheaf.IsSheaf.section_ext
-      (modulesSpecToSheaf.obj (tilde (R := .of R) M)).2
+      (modulesSpecToSheaf.obj (tilde (R := .of R) M)).property
     intro x hx
-    obtain ⟨a, haJ, hax⟩ := IsConcreteLE.not_le_iff_exists.mp (hJ x hx)
+    obtain ⟨a, haJ, hax⟩ := not_le_iff_exists_mem_notMem.mp (hJ x hx)
     let V : (Spec (.of R)).Opens := U ⊓ PrimeSpectrum.basicOpen a
     refine ⟨V, inf_le_left, ⟨hx, hax⟩, ?_⟩
     apply (tilde (R := .of R) M).isSMulRegular_of_le_basicOpen

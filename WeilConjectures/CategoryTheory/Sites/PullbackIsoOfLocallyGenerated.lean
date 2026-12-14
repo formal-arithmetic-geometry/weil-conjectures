@@ -265,7 +265,7 @@ theorem isIso_homEquiv_symm_of_locally_generated {C : Type u₁} [Category.{v₁
     IsIso ((adj.homEquiv F G).symm η) := by
   rw [isIso_iff_coyoneda_map_bijective]
   intro T
-  have hT := (isSheaf_iff_isSheaf_of_type _ _).1 ((sheafCompose K (forget _)).obj T).2
+  have hT := (isSheaf_iff_isSheaf_of_type _ _).1 ((sheafCompose K (forget _)).obj T).property
   rw [← (adj.homEquiv F T).bijective.of_comp_iff']
   have e : (adj.homEquiv F T) ∘ (fun x ↦ (adj.homEquiv F G).symm η ≫ x) =
       fun x ↦ η ≫ (P.sheafPushforwardContinuous _ J K).map x := by

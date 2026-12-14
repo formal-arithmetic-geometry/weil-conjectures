@@ -41,17 +41,17 @@ local instance trChartTensorNaturalObjZero (X : Scheme.{u}) (M : X.Modules) :
 /-- Naturality of the chart tensor inclusion after transport to nonzero degrees. -/
 theorem tensorResolutionChartTensorIso_naturality_positive_core {Y : Scheme.{u}}
     (N : Y.Modules) [N.IsQuasicoherent]
-    (V U : Y.affineOpens) (h : V.1 ≤ U.1)
-    (MA NA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (MB NB : ModuleCat.{u} (Γ(Y, V.1) : Type u))
-    (sA : NA ≃ₗ[Γ(Y, U.1)] N.val.obj (op U.1))
-    (sB : NB ≃ₗ[Γ(Y, V.1)] N.val.obj (op V.1))
+    (V U : Y.affineOpens) (h : V.val ≤ U.val)
+    (MA NA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (MB NB : ModuleCat.{u} (Γ(Y, V.val) : Type u))
+    (sA : NA ≃ₗ[Γ(Y, U.val)] N.val.obj (op U.val))
+    (sB : NB ≃ₗ[Γ(Y, V.val)] N.val.obj (op V.val))
     (PA : ProjectiveResolution MA) (PB : ProjectiveResolution MB) :
     let φ := Y.presheaf.map (homOfLE h).op
     let R := Scheme.Modules.restrictFunctor (Spec.map φ)
     let _RC := R.mapHomologicalComplex (.up ℤ)
-    let RU := (Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)
-    let RV := (Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex (.up ℤ)
+    let RU := (Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)
+    let RV := (Scheme.Modules.restrictFunctor V.property.fromSpec).mapHomologicalComplex (.up ℤ)
     let LA := ((tensorRight NA).mapHomologicalComplex (.down ℕ)).obj PA.complex
     let LB := ((tensorRight NB).mapHomologicalComplex (.down ℕ)).obj PB.complex
     let EA := tensorResolutionChartComplex U MA PA
@@ -63,8 +63,8 @@ theorem tensorResolutionChartTensorIso_naturality_positive_core {Y : Scheme.{u}}
       (k : LA ⟶ ((ModuleCat.restrictScalars φ.hom).mapHomologicalComplex (.down ℕ)).obj LB),
       (∀ y, sB (b y) = N.val.map (homOfLE h).op (sA y)) →
       (∀ (j : ℕ) (x : PA.complex.X j) (y : NA),
-        k.f j (x ⊗ₜ[Γ(Y, U.1)] y) =
-          (show PB.complex.X j from a.f j x) ⊗ₜ[Γ(Y, V.1)] (show NB from b y)) →
+        k.f j (x ⊗ₜ[Γ(Y, U.val)] y) =
+          (show PB.complex.X j from a.f j x) ⊗ₜ[Γ(Y, V.val)] (show NB from b y)) →
       let a' := tensorResolutionSemilinearComplexMap φ (.up ℤ)
         (PA.complex.extend ComplexShape.embeddingDownNat) (PB.complex.extend
           ComplexShape.embeddingDownNat)
@@ -80,10 +80,10 @@ theorem tensorResolutionChartTensorIso_naturality_positive_core {Y : Scheme.{u}}
       let fB := tilde.map
         (PB.complex.extendXIso ComplexShape.embeddingDownNat (i := j) (i' := i) rfl).inv
       let gA := (tensorResolutionChartModel N U NA sA).hom ≫
-        (Scheme.Modules.restrictFunctor U.2.fromSpec).map
+        (Scheme.Modules.restrictFunctor U.property.fromSpec).map
           (HomologicalComplex.singleObjXSelf (.up ℤ) 0 N).inv
       let gB := (tensorResolutionChartModel N V NB sB).hom ≫
-        (Scheme.Modules.restrictFunctor V.2.fromSpec).map
+        (Scheme.Modules.restrictFunctor V.property.fromSpec).map
           (HomologicalComplex.singleObjXSelf (.up ℤ) 0 N).inv
       R.map (tensorResolutionTildeTensorHom _ (PA.complex.X j) NA) ≫
         R.map (fA ⊗ₘ gA) ≫

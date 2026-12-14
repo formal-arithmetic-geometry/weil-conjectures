@@ -147,7 +147,7 @@ instance twistFiniteReduction_isMonHom (n : ℕ) : IsMonHom (twistFiniteReductio
 /-- Inclusion of continuous integral coefficients into continuous field coefficients. -/
 def twistIntegralToRational : twistIntegralRing l E ⟶ twistRationalRing l E :=
   letI := spectralNorm.normedField ℚ_[l] E
-  twistContinuousMap (Padic.coefficientExtensionIntegers l E).subtype continuous_subtype_val
+  twistContinuousMap (Padic.coefficientExtensionIntegers l E).subtype continuous_subtypeVal
 
 /-- The specified coefficient morphism preserves the ring structure. -/
 instance twistIntegralToRational_isMonHom : IsMonHom (twistIntegralToRational l E) := by

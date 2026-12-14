@@ -11,6 +11,7 @@ public import Mathlib.Algebra.Category.Grp.ZModuleEquivalence
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 public import Mathlib.Algebra.Ring.ULift
 public import WeilConjectures.CategoryTheory.GrothendieckAbelian.ConcreteCoefficients
+public import Mathlib.CategoryTheory.Functor.KanExtension.Preserves
 
 /-! # Integral coefficients and open extension by zero
 

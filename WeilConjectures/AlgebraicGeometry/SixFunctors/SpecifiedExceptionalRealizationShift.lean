@@ -34,7 +34,7 @@ private theorem exactCompatibility_shift
   change NatTrans.CommShift
     (DerivedCategory.TStructure.t.plus.liftCompιIso
       (DerivedCategory.Plus.ι ⋙ F.mapDerivedCategory)
-      (fun X ↦ (F.mapDerivedCategoryPlus.obj X).2)).hom ℤ
+      (fun X ↦ (F.mapDerivedCategoryPlus.obj X).property)).hom ℤ
   infer_instance
 
 attribute [local instance] exactCompatibility_shift
@@ -68,17 +68,17 @@ private theorem rightDerivedCompatibility_shift
       HomotopyCategory.Plus.ι A ⋙ DerivedCategory.Qh :=
     DerivedCategory.TStructure.t.plus.liftCompιIso
       (HomotopyCategory.Plus.ι A ⋙ DerivedCategory.Qh)
-      (fun X ↦ (DerivedCategory.Plus.Qh.obj X).2)
+      (fun X ↦ (DerivedCategory.Plus.Qh.obj X).property)
   let qB : DerivedCategory.Plus.Qh ⋙ DerivedCategory.Plus.ι ≅
       HomotopyCategory.Plus.ι B ⋙ DerivedCategory.Qh :=
     DerivedCategory.TStructure.t.plus.liftCompιIso
       (HomotopyCategory.Plus.ι B ⋙ DerivedCategory.Qh)
-      (fun X ↦ (DerivedCategory.Plus.Qh.obj X).2)
+      (fun X ↦ (DerivedCategory.Plus.Qh.obj X).property)
   let hR : R.mapHomotopyCategoryPlus ⋙ HomotopyCategory.Plus.ι B ≅
       HomotopyCategory.Plus.ι A ⋙ R.mapHomotopyCategory (.up ℤ) :=
     (HomotopyCategory.plus B).liftCompιIso
       (HomotopyCategory.Plus.ι A ⋙ R.mapHomotopyCategory (.up ℤ))
-      (fun X ↦ (R.mapHomotopyCategoryPlus.obj X).2)
+      (fun X ↦ (R.mapHomotopyCategoryPlus.obj X).property)
   have hqA : NatTrans.CommShift qA.hom ℤ := by dsimp [qA]; infer_instance
   have hqB : NatTrans.CommShift qB.hom ℤ := by dsimp [qB]; infer_instance
   have hhR : NatTrans.CommShift hR.hom ℤ := by dsimp [hR]; infer_instance

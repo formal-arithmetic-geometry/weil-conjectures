@@ -928,7 +928,7 @@ private theorem residueSmallIso_scalar (X : Scheme.{u}) (ℓ : ℕ) [Fact ℓ.Pr
       (discreteSmallIso X (PadicAlgCl.integers ℓ E)).hom ≫
         ConstantCompletion.quotient (Scheme.coefficientProEtaleModelTopology.{u, u} X)
           (ULift.{u + 1} (PadicAlgCl.integers ℓ E)) (Ideal.span {ULift.up π}) n := by
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
   let f := Ideal.Quotient.mk ((Ideal.span {π}) ^ (n + 1))
   have hf := scalarToFiniteComparison X (A := PadicAlgCl.integers ℓ E)
     (B := completedResidue ℓ E π n) f continuous_quot_mk
@@ -957,18 +957,18 @@ attribute [local semireducible] bundledSmallMap bundledSmallRing
 attribute [-instance] pulledMonObj completedMonObj
 
 private theorem completedResidue_finite (X : Scheme.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
-    (E : PadicAlgCl.FiniteIntermediateField ℓ) (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1)) (n : ℕ) :
+    (E : PadicAlgCl.FiniteIntermediateField ℓ) (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val)) (n : ℕ) :
     Finite (completedResidue ℓ E π n) :=
   (completedCondensedIntegral X ℓ E π hπ).2.1 n
 
 private theorem completedResidue_discrete (ℓ : ℕ) [Fact ℓ.Prime]
-    (E : PadicAlgCl.FiniteIntermediateField ℓ) (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1)) (n : ℕ) :
+    (E : PadicAlgCl.FiniteIntermediateField ℓ) (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val)) (n : ℕ) :
     DiscreteTopology (completedResidue ℓ E π n) := by
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
   let R := PadicAlgCl.integers ℓ E
-  let : CompactSpace R := PadicAlgCl.compactSpace_integers ℓ E.1
+  let : CompactSpace R := PadicAlgCl.compactSpace_integers ℓ E.val
   apply QuotientAddGroup.discreteTopology
   change IsOpen (X := R) ↑((Ideal.span {π}) ^ (n + 1))
   rw [hπ]
@@ -1001,7 +1001,7 @@ reconstruction and precomposition with `AsSmall`. -/
     (Arrow.mk (IntegralModelsStacks.smallMap X
         (IntegralModelsEmbedded.scalarMap ℓ E X))).left ≅
       ConstantCompletion.constant (Scheme.coefficientProEtaleModelTopology.{u, u} X)
-        (ULift.{u + 1} (PadicAlgCl.integers ℓ E.1)) :=
+        (ULift.{u + 1} (PadicAlgCl.integers ℓ E.val)) :=
   discreteSmallIso X (PadicAlgCl.integers ℓ E)
 
 attribute [-instance] integralModel_coefficientMonObj in
@@ -1010,13 +1010,13 @@ the embedded integral limit cone with the limit of the constant finite system, t
 finite constant comparisons `residueSmallIso`. -/
 @[no_expose] def integralModelsEmbeddedCompletedIso
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1))
+    (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val))
     (X : Scheme.{u}) :
     (Arrow.mk (IntegralModelsStacks.smallMap X
         (IntegralModelsEmbedded.scalarMap ℓ E X))).right ≅
       ConstantCompletion.completed (Scheme.coefficientProEtaleModelTopology.{u, u} X)
-        (ULift.{u + 1} (PadicAlgCl.integers ℓ E.1)) (Ideal.span {ULift.up π}) :=
+        (ULift.{u + 1} (PadicAlgCl.integers ℓ E.val)) (Ideal.span {ULift.up π}) :=
   haveI := completedResidue_finite X ℓ E π hπ
   haveI := completedResidue_discrete ℓ E π hπ
   (continuousConeLimit X ℓ E π hπ).some.conePointsIsoOfNatIso
@@ -1027,11 +1027,11 @@ attribute [-instance] integralModel_coefficientMonObj in
 discrete comparison followed by the quotient-lift ring isomorphism. -/
 @[no_expose] def integralModelsEmbeddedResidueIso
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1) (X : Scheme.{u}) :
+    (π : PadicAlgCl.integers ℓ E.val) (X : Scheme.{u}) :
     (Arrow.mk (IntegralModelsStacks.smallMap X
         (IntegralModelsEmbedded.residueMap ℓ E π X))).right ≅
       ConstantCompletion.finite (Scheme.coefficientProEtaleModelTopology.{u, u} X)
-        (ULift.{u + 1} (PadicAlgCl.integers ℓ E.1)) (Ideal.span {ULift.up π}) 0 :=
+        (ULift.{u + 1} (PadicAlgCl.integers ℓ E.val)) (Ideal.span {ULift.up π}) 0 :=
   discreteSmallIso X (completedResidue ℓ E π 0) ≪≫
     (constantSheaf (Scheme.coefficientProEtaleModelTopology.{u, u} X)
       CommRingCat.{u + 1}).mapIso (quotientLiftRingIso (PadicAlgCl.integers ℓ E) π 0)
@@ -1041,26 +1041,26 @@ attribute [-instance] integralModel_coefficientMonObj in
 finite constant comparison `residueSmallIso` at level zero. -/
 @[no_expose] def integralModelsEmbeddedReductionIso
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1))
+    (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val))
     (X : Scheme.{u}) :
     (Arrow.mk (IntegralModelsStacks.smallMap X
         (completedCoefficientMap X (completedReduction ℓ E π 0)).hom)).right ≅
       ConstantCompletion.finite (Scheme.coefficientProEtaleModelTopology.{u, u} X)
-        (ULift.{u + 1} (PadicAlgCl.integers ℓ E.1)) (Ideal.span {ULift.up π}) 0 :=
+        (ULift.{u + 1} (PadicAlgCl.integers ℓ E.val)) (Ideal.span {ULift.up π}) 0 :=
   haveI := completedResidue_finite X ℓ E π hπ
   haveI := completedResidue_discrete ℓ E π hπ
   residueSmallIso X ℓ E π 0
 
 private theorem integralModelsEmbeddedCompletedIso_hom_projection
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1))
+    (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val))
     (X : Scheme.{u}) [∀ n, Finite (completedResidue ℓ E π n)]
     [∀ n, DiscreteTopology (completedResidue ℓ E π n)] (n : ℕ) :
     (integralModelsEmbeddedCompletedIso ℓ E π hπ X).hom ≫
         ConstantCompletion.projection (Scheme.coefficientProEtaleModelTopology.{u, u} X)
-          (ULift.{u + 1} (PadicAlgCl.integers ℓ E.1)) (Ideal.span {ULift.up π}) n =
+          (ULift.{u + 1} (PadicAlgCl.integers ℓ E.val)) (Ideal.span {ULift.up π}) n =
       bundledSmallMap X (completedCoefficientMap X (completedReduction ℓ E π n)).hom ≫
         (residueSmallIso X ℓ E π n).hom :=
   (continuousConeLimit X ℓ E π hπ).some.conePointsIsoOfNatIso_hom_comp
@@ -1073,18 +1073,18 @@ completion diagram. This assertion identifies coefficient rings and maps only; i
 no assertion about kernels, generators, surjectivity, flatness, or module categories. -/
 theorem integralModelsEmbedded_scalar_square
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1))
+    (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val))
     (X : Scheme.{u}) :
     IntegralModelsStacks.smallMap X (IntegralModelsEmbedded.scalarMap ℓ E X) ≫
         (integralModelsEmbeddedCompletedIso ℓ E π hπ X).hom =
       (integralModelsEmbeddedConstantIso ℓ E X).hom ≫
         ConstantCompletion.coefficientMap (Scheme.coefficientProEtaleModelTopology.{u, u} X)
-          (ULift.{u + 1} (PadicAlgCl.integers ℓ E.1)) (Ideal.span {ULift.up π}) := by
+          (ULift.{u + 1} (PadicAlgCl.integers ℓ E.val)) (Ideal.span {ULift.up π}) := by
   have := completedResidue_finite X ℓ E π hπ
   have := completedResidue_discrete ℓ E π hπ
   let J := Scheme.coefficientProEtaleModelTopology.{u, u} X
-  let A := ULift.{u + 1} (PadicAlgCl.integers ℓ E.1)
+  let A := ULift.{u + 1} (PadicAlgCl.integers ℓ E.val)
   let I : Ideal A := Ideal.span {ULift.up π}
   let b := integralModelsEmbeddedCompletedIso ℓ E π hπ X
   let a := integralModelsEmbeddedConstantIso ℓ E X
@@ -1107,12 +1107,12 @@ attribute [-instance] integralModel_coefficientMonObj in
 /-- The residue square of the embedded completion diagram. -/
 theorem integralModelsEmbedded_residue_square
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1) (X : Scheme.{u}) :
+    (π : PadicAlgCl.integers ℓ E.val) (X : Scheme.{u}) :
     IntegralModelsStacks.smallMap X (IntegralModelsEmbedded.residueMap ℓ E π X) ≫
         (integralModelsEmbeddedResidueIso ℓ E π X).hom =
       (integralModelsEmbeddedConstantIso ℓ E X).hom ≫
         ConstantCompletion.quotient (Scheme.coefficientProEtaleModelTopology.{u, u} X)
-          (ULift.{u + 1} (PadicAlgCl.integers ℓ E.1)) (Ideal.span {ULift.up π}) 0 :=
+          (ULift.{u + 1} (PadicAlgCl.integers ℓ E.val)) (Ideal.span {ULift.up π}) 0 :=
   discreteSmallIso_quotient X (PadicAlgCl.integers ℓ E) π 0
 
 attribute [-instance] integralModel_coefficientMonObj in
@@ -1120,15 +1120,15 @@ attribute [-instance] integralModel_coefficientMonObj in
 equations of `integralModelsEmbeddedCompletedIso`. -/
 theorem integralModelsEmbedded_reduction_square
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1))
+    (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val))
     (X : Scheme.{u}) :
     IntegralModelsStacks.smallMap X
         (completedCoefficientMap X (completedReduction ℓ E π 0)).hom ≫
         (integralModelsEmbeddedReductionIso ℓ E π hπ X).hom =
       (integralModelsEmbeddedCompletedIso ℓ E π hπ X).hom ≫
         ConstantCompletion.projection (Scheme.coefficientProEtaleModelTopology.{u, u} X)
-          (ULift.{u + 1} (PadicAlgCl.integers ℓ E.1)) (Ideal.span {ULift.up π}) 0 := by
+          (ULift.{u + 1} (PadicAlgCl.integers ℓ E.val)) (Ideal.span {ULift.up π}) 0 := by
   have := completedResidue_finite X ℓ E π hπ
   have := completedResidue_discrete ℓ E π hπ
   exact (integralModelsEmbeddedCompletedIso_hom_projection ℓ E π hπ X 0).symm

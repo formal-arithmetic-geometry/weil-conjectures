@@ -93,9 +93,9 @@ include aY hd in
 lemma isLE_rightDerivedLowerStar_singleFunctor_finiteIntermediateField
     (E : FiniteIntermediateField ℓ)
     (N : Mod (Sheaf (ProEt.topology Z) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj E.1) Z))
+      (condensedRingObj (Profinite.continuousMapRingObj E.val) Z))
     (hN : IsConstructibleModuleObject _ N) :
-    ((R((p)_*⟦Profinite.continuousMapRingObj E.1⟧)).obj
+    ((R((p)_*⟦Profinite.continuousMapRingObj E.val⟧)).obj
       ((DerivedCategory.singleFunctor _ 0).obj N)).IsLE (2 * d : ℤ) := by
   have : IsNoetherian Y := isNoetherian_of_locallyOfFiniteType aY
   have : IsNoetherian Z := isNoetherian_of_locallyOfFiniteType (p ≫ aY)

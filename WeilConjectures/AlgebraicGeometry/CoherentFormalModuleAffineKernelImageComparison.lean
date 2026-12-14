@@ -39,27 +39,27 @@ map of limits induced by alpha is completion-linear by checking every projection
 private theorem completed_projections
     {X : Scheme.{u}} [IsNoetherian X] (I : X.IdealSheafData)
     (F H : CoherentFormalModule X I) (α : F ⟶ H) (U : X.affineOpens) :
-    let A := Γ(X, U.1)
+    let A := Γ(X, U.val)
     let R := AdicCompletion (I.ideal U) A
     let J := (I.ideal U).map (algebraMap A R)
     ∃ (M N : ModuleCat.{u} R) (f : M ⟶ N),
       Module.Finite R M ∧ Module.Finite R N ∧
-      ∃ (p : ∀ n : ℕ, M →+ Γ(F.obj.obj (op n), U.1))
-        (q : ∀ n : ℕ, N →+ Γ(H.obj.obj (op n), U.1)),
+      ∃ (p : ∀ n : ℕ, M →+ Γ(F.obj.obj (op n), U.val))
+        (q : ∀ n : ℕ, N →+ Γ(H.obj.obj (op n), U.val)),
         (∀ n : ℕ, Function.Surjective (p n)) ∧
         (∀ (n : ℕ) (x : M), p n x = 0 ↔
           x ∈ J ^ (n + 1) • (⊤ : Submodule R M)) ∧
         (∀ (n : ℕ) (y : N), q n y = 0 ↔
           y ∈ J ^ (n + 1) • (⊤ : Submodule R N)) ∧
-        (∀ (n : ℕ) (x : M), q n (f x) = (α.hom.app (op n)).app U.1 (p n x)) ∧
+        (∀ (n : ℕ) (x : M), q n (f x) = (α.hom.app (op n)).app U.val (p n x)) ∧
         (∀ (l m : ℕ) (h : m ≤ l) (x : M),
-          p m x = (F.obj.map (homOfLE h).op).app U.1 (p l x)) := by
+          p m x = (F.obj.map (homOfLE h).op).app U.val (p l x)) := by
   classical
-  let A := Γ(X, U.1)
+  let A := Γ(X, U.val)
   let K := I.ideal U
   let R := AdicCompletion K A
   let S := ModuleCat.restrictScalars (algebraMap A R)
-  let G := SheafOfModules.evaluation X.ringCatSheaf (op U.1)
+  let G := SheafOfModules.evaluation X.ringCatSheaf (op U.val)
   let TF := F.obj ⋙ G
   let TH := H.obj ⋙ G
   have : IsNoetherianRing A := IsLocallyNoetherian.component_noetherian U
@@ -125,14 +125,14 @@ private theorem completed_projections
 
 private theorem app_zero_below_affine {X : Scheme.{u}} {M N : X.Modules}
     [M.IsQuasicoherent] (φ : M ⟶ N) (U : X.affineOpens)
-    (h : ∀ t : Γ(M, U.1), φ.app U.1 t = 0)
-    (W : X.Opens) (hWU : W ≤ U.1) (s : Γ(M, W)) : φ.app W s = 0 := by
+    (h : ∀ t : Γ(M, U.val), φ.app U.val t = 0)
+    (W : X.Opens) (hWU : W ≤ U.val) (s : Γ(M, W)) : φ.app W s = 0 := by
   classical
   have local_zero (x : W) : ∃ (V : X.Opens) (hVW : V ≤ W),
-      x.1 ∈ V ∧ φ.app V (M.presheaf.map (homOfLE hVW).op s) = 0 := by
-    obtain ⟨g, hgW, hxg⟩ := U.2.exists_basicOpen_le ⟨x.1, x.2⟩ (hWU x.2)
+      x.val ∈ V ∧ φ.app V (M.presheaf.map (homOfLE hVW).op s) = 0 := by
+    obtain ⟨g, hgW, hxg⟩ := U.property.exists_basicOpen_le ⟨x.val, x.property⟩ (hWU x.property)
     obtain ⟨k, t, ht⟩ := Scheme.Modules.exists_map_eq_pow_smul_of_isAffineOpen
-      M U.2 g (M.presheaf.map (homOfLE hgW).op s)
+      M U.property g (M.presheaf.map (homOfLE hgW).op s)
     have hz : (X.presheaf.map (homOfLE (X.basicOpen_le g)).op g) ^ k •
         φ.app (X.basicOpen g) (M.presheaf.map (homOfLE hgW).op s) = 0 := by
       rw [← Scheme.Modules.Hom.app_smul, ← ht, Scheme.Modules.Hom.app_presheaf_map,
@@ -142,7 +142,7 @@ private theorem app_zero_below_affine {X : Scheme.{u}} {M N : X.Modules}
       (X.toRingedSpace.isUnit_res_basicOpen g).pow k
     refine ⟨X.basicOpen g, hgW, hxg, ?_⟩
     calc
-      _ = hu.unit⁻¹.1 • ((X.presheaf.map
+      _ = hu.unit⁻¹.val • ((X.presheaf.map
           (homOfLE (X.basicOpen_le g)).op g) ^ k •
           φ.app (X.basicOpen g) (M.presheaf.map (homOfLE hgW).op s)) := by
         rw [smul_smul, IsUnit.val_inv_mul, one_smul]
@@ -158,17 +158,17 @@ private theorem app_zero_below_affine {X : Scheme.{u}} {M N : X.Modules}
 
 private theorem mono_range_subset_below_affine {X : Scheme.{u}} {M N P : X.Modules}
     [M.IsQuasicoherent] (i : M ⟶ P) (j : N ⟶ P) [Mono j] (U : X.affineOpens)
-    (h : Set.range (i.app U.1) ⊆ Set.range (j.app U.1))
-    (W : X.Opens) (hWU : W ≤ U.1) : Set.range (i.app W) ⊆ Set.range (j.app W) := by
+    (h : Set.range (i.app U.val) ⊆ Set.range (j.app U.val))
+    (W : X.Opens) (hWU : W ≤ U.val) : Set.range (i.app W) ⊆ Set.range (j.app W) := by
   intro s hs
   obtain ⟨t, rfl⟩ := hs
   have hz : (cokernel.π j).app W (i.app W t) = 0 := by
     apply app_zero_below_affine (i ≫ cokernel.π j) U _ W hWU t
     intro a
     obtain ⟨b, hb⟩ := h ⟨a, rfl⟩
-    change (cokernel.π j).app U.1 (i.app U.1 a) = 0
+    change (cokernel.π j).app U.val (i.app U.val a) = 0
     rw [← hb]
-    exact congrArg (fun q ↦ q.app U.1 b) (cokernel.condition j)
+    exact congrArg (fun q ↦ q.app U.val b) (cokernel.condition j)
   obtain ⟨a, ha⟩ := (Set.ext_iff.mp
     (Scheme.Modules.range_map_kernelι W (cokernel.π j)) (i.app W t)).mpr hz
   refine ⟨(inv (Abelian.factorThruImage j)).app W a, ?_⟩
@@ -184,15 +184,15 @@ private theorem mono_range_subset_below_affine {X : Scheme.{u}} {M N P : X.Modul
 private theorem mono_range_eq_below_affine {X : Scheme.{u}} {M N P : X.Modules}
     [M.IsQuasicoherent] [N.IsQuasicoherent]
     (i : M ⟶ P) (j : N ⟶ P) [Mono i] [Mono j] (U : X.affineOpens) :
-    Set.range (i.app U.1) = Set.range (j.app U.1) ↔
-      ∀ (W : X.Opens), W ≤ U.1 → Set.range (i.app W) = Set.range (j.app W) := by
+    Set.range (i.app U.val) = Set.range (j.app U.val) ↔
+      ∀ (W : X.Opens), W ≤ U.val → Set.range (i.app W) = Set.range (j.app W) := by
   constructor
   · intro h W hWU
     exact Set.Subset.antisymm
       (mono_range_subset_below_affine i j U h.subset W hWU)
       (mono_range_subset_below_affine j i U h.symm.subset W hWU)
   · intro h
-    exact h U.1 le_rfl
+    exact h U.val le_rfl
 
 private theorem quotient_map_eq_iff_additive_image_eq
     {R : Type u} [CommRing R] {M : Type u} [AddCommGroup M] [Module R M]
@@ -226,38 +226,38 @@ private theorem kernel_transition_range
     {X : Scheme.{u}} [IsNoetherian X] (I : X.IdealSheafData)
     (F H : CoherentFormalModule X I) (α : F ⟶ H) (U : X.affineOpens)
     {R : Type u} [CommRing R] (J : Ideal R) (M N : ModuleCat.{u} R) (f : M ⟶ N)
-    (p : ∀ n : ℕ, M →+ Γ(F.obj.obj (op n), U.1))
-    (q : ∀ n : ℕ, N →+ Γ(H.obj.obj (op n), U.1))
+    (p : ∀ n : ℕ, M →+ Γ(F.obj.obj (op n), U.val))
+    (q : ∀ n : ℕ, N →+ Γ(H.obj.obj (op n), U.val))
     (hp : ∀ n : ℕ, Function.Surjective (p n))
     (hq : ∀ (n : ℕ) (y : N), q n y = 0 ↔ y ∈ J ^ (n + 1) • (⊤ : Submodule R N))
-    (hf : ∀ (n : ℕ) (x : M), q n (f x) = (α.hom.app (op n)).app U.1 (p n x))
+    (hf : ∀ (n : ℕ) (x : M), q n (f x) = (α.hom.app (op n)).app U.val (p n x))
     (ht : ∀ (l m : ℕ) (h : m ≤ l) (x : M),
-      p m x = (F.obj.map (homOfLE h).op).app U.1 (p l x))
+      p m x = (F.obj.map (homOfLE h).op).app U.val (p l x))
     (l m : ℕ) (h : m ≤ l) :
     Set.image (p m) (((J ^ (l + 1) • (⊤ : Submodule R N)).comap f.hom) : Set M) =
-      Set.range ((kernel.ι (α.hom.app (op l)) ≫ F.obj.map (homOfLE h).op).app U.1) := by
+      Set.range ((kernel.ι (α.hom.app (op l)) ≫ F.obj.map (homOfLE h).op).app U.val) := by
   ext s
   constructor
   · rintro ⟨x, hx, rfl⟩
-    have hz : (α.hom.app (op l)).app U.1 (p l x) = 0 := by
+    have hz : (α.hom.app (op l)).app U.val (p l x) = 0 := by
       rw [← hf]
       exact (hq l (f x)).mpr hx
     obtain ⟨a, ha⟩ := (Set.ext_iff.mp
-      (Scheme.Modules.range_map_kernelι U.1 (α.hom.app (op l))) (p l x)).mpr hz
+      (Scheme.Modules.range_map_kernelι U.val (α.hom.app (op l))) (p l x)).mpr hz
     refine ⟨a, ?_⟩
-    change (F.obj.map (homOfLE h).op).app U.1
-      ((kernel.ι (α.hom.app (op l))).app U.1 a) = p m x
-    change (kernel.ι (α.hom.app (op l))).app U.1 a = p l x at ha
+    change (F.obj.map (homOfLE h).op).app U.val
+      ((kernel.ι (α.hom.app (op l))).app U.val a) = p m x
+    change (kernel.ι (α.hom.app (op l))).app U.val a = p l x at ha
     rw [ha]
     exact (ht l m h x).symm
   · rintro ⟨a, rfl⟩
-    obtain ⟨x, hx⟩ := hp l ((kernel.ι (α.hom.app (op l))).app U.1 a)
+    obtain ⟨x, hx⟩ := hp l ((kernel.ι (α.hom.app (op l))).app U.val a)
     refine ⟨x, ?_, ?_⟩
     · apply (hq l (f x)).mp
       rw [hf, hx]
-      exact congrArg (fun g ↦ g.app U.1 a) (kernel.condition (α.hom.app (op l)))
-    · change p m x = (F.obj.map (homOfLE h).op).app U.1
-        ((kernel.ι (α.hom.app (op l))).app U.1 a)
+      exact congrArg (fun g ↦ g.app U.val a) (kernel.condition (α.hom.app (op l)))
+    · change p m x = (F.obj.map (homOfLE h).op).app U.val
+        ((kernel.ι (α.hom.app (op l))).app U.val a)
       rw [ht l m h x, hx]
 
 /-- On an affine open, comparison of any two finite-level kernel image subsheaves
@@ -267,7 +267,7 @@ module. There is no stabilization assertion or Artin--Rees bound in this stateme
 theorem coherentFormalModule_affine_kernel_image_comparison
     {X : Scheme.{u}} [IsNoetherian X] (I : X.IdealSheafData)
     (F H : CoherentFormalModule X I) (α : F ⟶ H) (U : X.affineOpens) :
-    let A := Γ(X, U.1)
+    let A := Γ(X, U.val)
     let R := AdicCompletion (I.ideal U) A
     let J := (I.ideal U).map (algebraMap A R)
     ∃ (M N : ModuleCat.{u} R) (f : M ⟶ N),
@@ -277,7 +277,7 @@ theorem coherentFormalModule_affine_kernel_image_comparison
             (J ^ (m + 1) • (⊤ : Submodule R M)).mkQ =
           ((J ^ (k + 1) • (⊤ : Submodule R N)).comap f.hom).map
             (J ^ (m + 1) • (⊤ : Submodule R M)).mkQ) ↔
-        ∀ (W : X.Opens), W ≤ U.1 →
+        ∀ (W : X.Opens), W ≤ U.val →
           Set.range ((Abelian.image.ι (kernel.ι (α.hom.app (op l)) ≫
             F.obj.map (homOfLE hl).op)).app W) =
           Set.range ((Abelian.image.ι (kernel.ι (α.hom.app (op k)) ≫
@@ -287,7 +287,7 @@ theorem coherentFormalModule_affine_kernel_image_comparison
   refine ⟨M, N, f, hM, hN, ?_⟩
   intro l k m hl hk
   let J := (I.ideal U).map
-    (algebraMap Γ(X, U.1) (AdicCompletion (I.ideal U) Γ(X, U.1)))
+    (algebraMap Γ(X, U.val) (AdicCompletion (I.ideal U) Γ(X, U.val)))
   let a := kernel.ι (α.hom.app (op l)) ≫ F.obj.map (homOfLE hl).op
   let b := kernel.ι (α.hom.app (op k)) ≫ F.obj.map (homOfLE hk).op
   have qc (n : ℕ) : (F.obj.obj (op n)).IsQuasicoherent :=

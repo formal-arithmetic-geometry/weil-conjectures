@@ -48,8 +48,8 @@ private theorem ordinary_supported_map_eq
           (SfP1Transport.supportedMap A N hA S κ) := by
   with_unfolding_all exact Eq.refl (ordinaryFiniteP1DiagonalSupportedMap A N hA S a κ)
 
-set_option linter.auxLemma false in
-attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
+attribute [local instance 100000] DerivedCategoryModule.hasSheafify
+  DerivedCategoryModule.isGrothendieckAbelian
 
 attribute [local irreducible] DerivedCategory HasDerivedCategory.ofIsGrothendieckAbelian
   HasDerivedCategory.ofHasKInjectiveResolutions Functor.rightDerivedFunctor
@@ -216,14 +216,12 @@ theorem presentedFiniteP1Datum_integral_comparison
   · unfold SfDiagonalKernel.traceFirst
     rw [htrace]
     have h := hcoordinate false
-    unfold SfP1Transport.diagonalUnit SfP1Transport.coordinateTrace
-      SfP1Transport.projection at h
-    exact h
+    unfold SfP1Transport.diagonalUnit SfP1Transport.coordinateTrace at h
+    with_unfolding_all exact h
   · unfold SfDiagonalKernel.traceSecond
     rw [htrace]
     have h := hcoordinate true
-    unfold SfP1Transport.diagonalUnit SfP1Transport.coordinateTrace
-      SfP1Transport.projection at h
-    exact h
+    unfold SfP1Transport.diagonalUnit SfP1Transport.coordinateTrace at h
+    with_unfolding_all exact h
 
 end AlgebraicGeometry.Etale

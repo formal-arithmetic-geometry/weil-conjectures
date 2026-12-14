@@ -6,6 +6,7 @@ Authors: Christian Merten
 module
 
 public import Mathlib.AlgebraicGeometry.Fiber
+public import Mathlib.AlgebraicGeometry.FunctionField
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 public import Mathlib.AlgebraicGeometry.Morphisms.Etale
 public import Mathlib.AlgebraicGeometry.Limits
@@ -179,7 +180,7 @@ lemma Scheme.Hom.nonempty_algEquiv_tensorProduct_Γ_of_isPullback :
       CommRingCat.ofHom (algebraMap L Γ(Y, ⊤)) := by
     simp only [e, Iso.trans_hom, Iso.symm_hom, ← Category.assoc, IsPushout.inl_isoPushout_hom]
     rw [Iso.comp_inv_eq, IsPushout.inl_isoPushout_hom]
-  refine ⟨AlgEquiv.ofRingEquiv (f := e.commRingCatIsoToRingEquiv) fun l ↦ ?_⟩
+  refine ⟨AlgEquiv.ofCommutes (e := e.commRingCatIsoToRingEquiv) fun l ↦ ?_⟩
   change e.hom (algebraMap L (L ⊗[K] Γ(X, ⊤)) l) = algebraMap L Γ(Y, ⊤) l
   exact congr($(he).hom l)
 

@@ -36,8 +36,8 @@ universe u
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Scheme
 namespace WeilConjectures
 attribute [local implicit_reducible] pullbackTensorSwap
-attribute [local implicit_reducible] coefficientTotalTensor Functor.map₂HomologicalComplex
-  CoefficientTensorModels.iso coefficientFiniteInternalHom finiteIntrinsicDerivedTensor
+attribute [local implicit_reducible] coefficientTotalTensor CoefficientTensorModels.iso
+  coefficientFiniteInternalHom finiteIntrinsicDerivedTensor
 attribute [local irreducible] Scheme.residueField finiteIntrinsicClosed
   finiteIntrinsicTensorModels finitePullbackTensorConstruction pullbackTensorBraiding
   proEtaleTensorPullbackTotal proEtaleTensorPullbackTotalIso proEtaleRingDerivedPullbackFactors

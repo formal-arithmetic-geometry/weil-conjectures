@@ -62,8 +62,8 @@ instance preservesColimitsOfShape_homologyFunctor (n : ℤ) :
       preservesColimit_of_preserves_colimit_cocone
         (isColimitCofanMkQObj (coproductIsCoproduct M))
         ((isColimitMapCoconeCofanMkEquiv (homologyFunctor C n) (fun j ↦ Q.obj (M j))
-          fun j ↦ Q.map (Sigma.ι M j)).2
-          ((isColimitMapCoconeCofanMkEquiv (Q ⋙ homologyFunctor C n) M (Sigma.ι M)).1
+          fun j ↦ Q.map (Sigma.ι M j)).invFun
+          ((isColimitMapCoconeCofanMkEquiv (Q ⋙ homologyFunctor C n) M (Sigma.ι M)).toFun
             (isColimitOfPreserves (Q ⋙ homologyFunctor C n) (coproductIsCoproduct M))))
     exact preservesColimit_of_iso_diagram _
       (Discrete.natIso fun j ↦ Q.objObjPreimageIso (K.obj ⟨j.as⟩) :

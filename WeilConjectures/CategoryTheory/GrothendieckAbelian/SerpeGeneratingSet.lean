@@ -207,20 +207,20 @@ noncomputable def transfiniteCompositionOfShapeMapFromBot [Fact κ.IsRegular]
   F := (Set.initialSegIic j).monotone.functor ⋙ functor G κ D₀ J
   isoBot := Iso.refl _
   incl :=
-    { app k := (functor G κ D₀ J).map (homOfLE k.2)
+    { app k := (functor G κ D₀ J).map (homOfLE k.property)
       naturality k k' h := by simp [MonoOver.forget] }
   isColimit := colimitOfDiagramTerminal isTerminalTop _
   map_mem k hk := by
     have hkj : (k : J) < j := by
-      refine lt_of_le_of_ne k.2 (fun h ↦ hk (fun b _ ↦ ?_))
+      refine lt_of_le_of_ne k.property (fun h ↦ hk (fun b _ ↦ ?_))
       change (b : J) ≤ (k : J)
       rw [h]
-      exact b.2
-    have := hj k.1 hkj
+      exact b.property
+    have := hj k.val hkj
     dsimp [MonoOver.forget]
     convert!
       pushouts_ofLE_le_largerSubobject G κ hκ hG hsub
-        (supTransfiniteIterate (largerSubobject G κ) k.1 D₀) using 2
+        (supTransfiniteIterate (largerSubobject G κ) k.val D₀) using 2
     all_goals
       rw [Set.Iic.succ_eq_of_not_isMax hk,
         supTransfiniteIterate_succ_of_not_isMax _ _ (Set.not_isMax_coe _ hk)]

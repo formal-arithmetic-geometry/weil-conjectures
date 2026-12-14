@@ -35,12 +35,12 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem annihilates_on_affine_subopens
     {X : Scheme.{u}} {P : X.Modules}
     (j : P ⟶ SheafOfModules.unit X.ringCatSheaf) [P.IsQuasicoherent]
-    (F : X.Modules) (V : X.affineOpens) (m : Γ(F, V.1))
-    (hm : ∀ b : Γ(P, V.1), (show Γ(X, V.1) from j.app V.1 b) • m = 0)
-    (W : X.Opens) (hWV : W ≤ V.1) (b : Γ(P, W)) :
+    (F : X.Modules) (V : X.affineOpens) (m : Γ(F, V.val))
+    (hm : ∀ b : Γ(P, V.val), (show Γ(X, V.val) from j.app V.val b) • m = 0)
+    (W : X.Opens) (hWV : W ≤ V.val) (b : Γ(P, W)) :
     (show Γ(X, W) from j.app W b) • F.presheaf.map (homOfLE hWV).op m = 0 := by
   classical
-  choose f hf hx using fun y : W ↦ V.2.exists_basicOpen_le y (hWV y.2)
+  choose f hf hx using fun y : W ↦ V.property.exists_basicOpen_le y (hWV y.property)
   let B (y : W) := X.basicOpen (f y)
   refine TopCat.Sheaf.eq_of_locally_eq' ⟨F.presheaf, F.isSheaf⟩ B W
     (fun y ↦ homOfLE (hf y)) ?_ _ 0 ?_
@@ -48,14 +48,14 @@ private theorem annihilates_on_affine_subopens
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨y, hy⟩, hx ⟨y, hy⟩⟩
   · intro y
     rw [map_zero, F.map_smul]
-    obtain ⟨e, c, hc⟩ := Modules.exists_map_eq_pow_smul_of_isAffineOpen P V.2 (f y)
+    obtain ⟨e, c, hc⟩ := Modules.exists_map_eq_pow_smul_of_isAffineOpen P V.property (f y)
       (P.presheaf.map (homOfLE (hf y)).op b)
     have hkill := congrArg
       (F.presheaf.map (homOfLE (X.basicOpen_le (f y))).op) (hm c)
     rw [map_zero, F.map_smul] at hkill
     have hj := (ConcreteCategory.congr_hom
       (j.mapPresheaf.naturality (homOfLE (X.basicOpen_le (f y))).op) c).symm
-    change X.presheaf.map (homOfLE (X.basicOpen_le (f y))).op (j.app V.1 c) =
+    change X.presheaf.map (homOfLE (X.basicOpen_le (f y))).op (j.app V.val c) =
       j.app (B y) (P.presheaf.map (homOfLE (X.basicOpen_le (f y))).op c) at hj
     rw [hj, hc, Modules.Hom.app_smul] at hkill
     change (X.presheaf.map (homOfLE (X.basicOpen_le (f y))).op (f y) ^ e *
@@ -104,12 +104,12 @@ theorem ideal_power_affine_denominator_map
     (hquot : ∀ (n : ℕ) (W : X.Opens), W ≤ U →
       Function.Bijective ((cokernel.π (a n)).app W))
     (V : X.affineOpens) (s : Γ(F, U)) :
-    ∃ (n : ℕ) (K : Submodule Γ(X, V.1) Γ(F, V.1)),
+    ∃ (n : ℕ) (K : Submodule Γ(X, V.val) Γ(F, V.val)),
       ((idealSheafPower ι n).1).IsQuasicoherent ∧
-      K ≤ LinearMap.range ((a n).val.app (op V.1)).hom ∧
-      ∃ f : Γ((idealSheafPower ι n).1, V.1) →ₗ[Γ(X, V.1)] (Γ(F, V.1) ⧸ K),
-        ∀ (W : X.Opens) (hWU : W ≤ U) (hWV : W ≤ V.1)
-          (b : Γ((idealSheafPower ι n).1, V.1)) (x : Γ(F, V.1)),
+      K ≤ LinearMap.range ((a n).val.app (op V.val)).hom ∧
+      ∃ f : Γ((idealSheafPower ι n).1, V.val) →ₗ[Γ(X, V.val)] (Γ(F, V.val) ⧸ K),
+        ∀ (W : X.Opens) (hWU : W ≤ U) (hWV : W ≤ V.val)
+          (b : Γ((idealSheafPower ι n).1, V.val)) (x : Γ(F, V.val)),
           f b = K.mkQ x →
           (cokernel.π (a n)).app W (F.presheaf.map (homOfLE hWV).op x) =
             ((cokernel (a n)).smul (U := W) ((idealSheafPower ι n).2.val.app (op W)
@@ -126,18 +126,18 @@ theorem ideal_power_affine_denominator_map
     ideal_power_numerator_presentation ι F V t k g y hg hcross
   let : ((idealSheafPower ι n).1).IsQuasicoherent := hP
   let j := (idealSheafPower ι n).2
-  let K : Submodule Γ(X, V.1) Γ(F, V.1) :=
+  let K : Submodule Γ(X, V.val) Γ(F, V.val) :=
     ⨅ i : Fin t, LinearMap.ker ((g i ^ k) •
-      (LinearMap.id : Γ(F, V.1) →ₗ[Γ(X, V.1)] Γ(F, V.1)))
-  have memK (m : Γ(F, V.1)) : m ∈ K ↔ ∀ i, g i ^ k • m = 0 := by
+      (LinearMap.id : Γ(F, V.val) →ₗ[Γ(X, V.val)] Γ(F, V.val)))
+  have memK (m : Γ(F, V.val)) : m ∈ K ↔ ∀ i, g i ^ k • m = 0 := by
     simp [K]
-  have hK : K ≤ LinearMap.range ((a n).val.app (op V.1)).hom := by
+  have hK : K ≤ LinearMap.range ((a n).val.app (op V.val)).hom := by
     intro m hm
-    apply (hann n V.1 m).mpr
+    apply (hann n V.val m).mpr
     apply annihilates_on_affine_subopens j F V m
     intro b
-    let L : Ideal Γ(X, V.1) :=
-      LinearMap.ker (LinearMap.toSpanSingleton Γ(X, V.1) Γ(F, V.1) m)
+    let L : Ideal Γ(X, V.val) :=
+      LinearMap.ker (LinearMap.toSpanSingleton Γ(X, V.val) Γ(F, V.val) m)
     have hL : Ideal.span (Set.range (fun i ↦ g i ^ k)) ≤ L := by
       apply Ideal.span_le.mpr
       rintro _ ⟨i, rfl⟩
@@ -159,7 +159,7 @@ theorem ideal_power_affine_denominator_map
   have heq : K.mkQ (q z) = K.mkQ x := (hfp z).symm.trans hfx
   have hdiff : q z - x ∈ K := (Submodule.Quotient.eq K).mp heq
   have hscalar (i : Fin t) : g i ^ k • x =
-      (show Γ(X, V.1) from j.app V.1 (p z)) • y i := by
+      (show Γ(X, V.val) from j.app V.val (p z)) • y i := by
     have hh := (memK (q z - x)).mp hdiff i
     rw [smul_sub, sub_eq_zero] at hh
     exact hh.symm.trans (hq i z)
@@ -171,19 +171,19 @@ theorem ideal_power_affine_denominator_map
     refine TopCat.Sheaf.eq_of_locally_eq' ⟨F.presheaf, F.isSheaf⟩ B W
       (fun i ↦ homOfLE inf_le_left) ?_ _ _ ?_
     · intro w hw
-      have hwUV : w ∈ U ⊓ V.1 := ⟨hWU hw, hWV hw⟩
+      have hwUV : w ∈ U ⊓ V.val := ⟨hWU hw, hWV hw⟩
       rw [hcover] at hwUV
       obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp hwUV
       exact TopologicalSpace.Opens.mem_iSup.mpr ⟨i, hw, hi⟩
     · intro i
-      let hBV : B i ≤ V.1 := inf_le_left.trans hWV
+      let hBV : B i ≤ V.val := inf_le_left.trans hWV
       let hBU : B i ≤ U := inf_le_left.trans hWU
       have hi := hfrac i (B i) hBU hBV inf_le_right
       have hh := congrArg (F.presheaf.map (homOfLE hBV).op) (hscalar i)
       rw [F.map_smul, F.map_smul, ← hi] at hh
       have hj := (ConcreteCategory.congr_hom
         (j.mapPresheaf.naturality (homOfLE hBV).op) (p z)).symm
-      change X.presheaf.map (homOfLE hBV).op (j.app V.1 (p z)) =
+      change X.presheaf.map (homOfLE hBV).op (j.app V.val (p z)) =
         j.app (B i) (((idealSheafPower ι n).1).presheaf.map
           (homOfLE hBV).op (p z)) at hj
       rw [hj, smul_comm] at hh

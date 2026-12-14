@@ -52,7 +52,7 @@ theorem eq_zero_of_annihilated_quotient_primaryComponent
       hJ.directed_le.directedOn_range hIJ
   rw [Submodule.Quotient.mk_eq_zero, primaryComponent_mem]
   refine ⟨N + 1, (Submodule.mem_torsionBySet_iff _ _).2 fun a ↦
-    Submodule.mul_induction_on (C := fun a ↦ a • m = 0) ((pow_succ I N).le a.2)
+    Submodule.mul_induction_on (C := fun a ↦ a • m = 0) ((pow_succ I N).le a.property)
       (fun b hb c hc ↦ ?_) fun a a' ha ha' ↦ ?_⟩
   · rw [mul_smul]
     exact (Submodule.mem_torsionBySet_iff _ _).1 (hN hc) ⟨b, hb⟩

@@ -42,25 +42,26 @@ def topAffine (X : Scheme.{u}) [IsAffine X] : X.affineOpens :=
 /-- The ring `Γ(X', U')`, regarded as a `Γ(X, ⊤)`-algebra via `g`. -/
 @[nolint unusedArguments]
 def PullbackRing (_ : X' ⟶ X) (U' : X'.affineOpens) : Type u :=
-  Γ(X', U'.1)
+  Γ(X', U'.val)
 
 instance (U' : X'.affineOpens) : CommRing (PullbackRing g U') :=
-  inferInstanceAs (CommRing Γ(X', U'.1))
+  inferInstanceAs (CommRing Γ(X', U'.val))
 
-noncomputable instance (U' : X'.affineOpens) : Algebra Γ(X, (topAffine X).1) (PullbackRing g U') :=
-  (g.appLE (topAffine X).1 U'.1 le_top).hom.toAlgebra
+noncomputable instance (U' : X'.affineOpens) : Algebra Γ(X, (topAffine X).val) (PullbackRing g
+    U') :=
+  (g.appLE (topAffine X).val U'.val le_top).hom.toAlgebra
 
 lemma algebraMap_pullbackRing (U' : X'.affineOpens) :
-    algebraMap Γ(X, (topAffine X).1) (PullbackRing g U') =
-      (g.appLE (topAffine X).1 U'.1 le_top).hom :=
+    algebraMap Γ(X, (topAffine X).val) (PullbackRing g U') =
+      (g.appLE (topAffine X).val U'.val le_top).hom :=
   rfl
 
 /-- The restriction maps of the rings `PullbackRing g U'`, as `Γ(X, ⊤)`-algebra maps. -/
 noncomputable def pullbackRingRes {U' V' : X'.affineOpens} (h : U' ≤ V') :
-    PullbackRing g V' →ₐ[Γ(X, (topAffine X).1)] PullbackRing g U' where
+    PullbackRing g V' →ₐ[Γ(X, (topAffine X).val)] PullbackRing g U' where
   __ := (X'.presheaf.map (homOfLE (X := X'.Opens) h).op).hom
   commutes' r := by
-    change (g.appLE (topAffine X).1 V'.1 le_top ≫
+    change (g.appLE (topAffine X).val V'.val le_top ≫
       X'.presheaf.map (homOfLE (X := X'.Opens) h).op).hom r = _
     rw [Scheme.Hom.appLE_map]
     rfl
@@ -72,7 +73,7 @@ lemma pullbackRingRes_apply {U' V' : X'.affineOpens} (h : U' ≤ V') (x : Pullba
 /-- The coefficientwise pullback of a quasi-coherent graded algebra along a morphism to an affine
 scheme: `(g^* A)(U') = Γ(X', U') ⊗_{Γ(X, ⊤)} A(X)`. -/
 noncomputable def pullbackOfIsAffine : X'.GradedAlgebraData where
-  obj U' := PullbackRing g U' ⊗[Γ(X, (topAffine X).1)] A.obj (topAffine X)
+  obj U' := PullbackRing g U' ⊗[Γ(X, (topAffine X).val)] A.obj (topAffine X)
   commRing U' := inferInstance
   algebra U' := inferInstanceAs (Algebra (PullbackRing g U') _)
   grading U' n := (A.grading (topAffine X) n).baseChange (PullbackRing g U')
@@ -82,7 +83,7 @@ noncomputable def pullbackOfIsAffine : X'.GradedAlgebraData where
     induction x using TensorProduct.inductionOn with
     | tmul t a =>
       change pullbackRingRes g le_rfl t ⊗ₜ a = t ⊗ₜ a
-      rw [pullbackRingRes_apply, show homOfLE (X := X'.Opens) (le_refl U'.1) = 𝟙 _ from
+      rw [pullbackRingRes_apply, show homOfLE (X := X'.Opens) (le_refl U'.val) = 𝟙 _ from
         Subsingleton.elim _ _, op_id, X'.presheaf.map_id]
       rfl
     | add x y hx hy => exact (map_add _ _ _).trans (congrArg₂ _ hx hy)
@@ -98,7 +99,7 @@ noncomputable def pullbackOfIsAffine : X'.GradedAlgebraData where
   isGradedBaseChangeAlong {U' V'} h := by
     let : Algebra (PullbackRing g V') (PullbackRing g U') :=
       (pullbackRingRes g h).toRingHom.toAlgebra
-    have : IsScalarTower Γ(X, (topAffine X).1) (PullbackRing g V') (PullbackRing g U') :=
+    have : IsScalarTower Γ(X, (topAffine X).val) (PullbackRing g V') (PullbackRing g U') :=
       .of_algebraMap_eq fun r ↦ ((pullbackRingRes g h).commutes r).symm
     have key := GradedRingHom.isGradedBaseChange_baseChangeMap (A.grading (topAffine X))
       (T := PullbackRing g V') (T' := PullbackRing g U')
@@ -108,105 +109,106 @@ noncomputable def pullbackOfIsAffine : X'.GradedAlgebraData where
     exact GradedRingHom.isGradedBaseChangeAlong_algebraMap_iff.mpr key
 
 lemma le_topAffine (U : X.affineOpens) : U ≤ topAffine X :=
-  le_top (a := U.1)
+  le_top (a := U.val)
 
 /-- The `Γ(X, ⊤)`-algebra structure on `Γ(X, U)`. -/
 @[reducible] noncomputable def algebraTopAffine (U : X.affineOpens) :
-    Algebra Γ(X, (topAffine X).1) Γ(X, U.1) :=
+    Algebra Γ(X, (topAffine X).val) Γ(X, U.val) :=
   (X.presheaf.map (homOfLE (X := X.Opens) (le_topAffine U)).op).hom.toAlgebra
 
 /-- The `Γ(X, ⊤)`-algebra structure on `A(U)`. -/
 @[reducible] noncomputable def algebraTopAffineObj (U : X.affineOpens) :
-    Algebra Γ(X, (topAffine X).1) (A.obj U) :=
+    Algebra Γ(X, (topAffine X).val) (A.obj U) :=
   letI := algebraTopAffine U
-  ((algebraMap Γ(X, U.1) (A.obj U)).comp (algebraMap Γ(X, (topAffine X).1) Γ(X, U.1))).toAlgebra
+  ((algebraMap Γ(X, U.val) (A.obj U)).comp (algebraMap Γ(X, (topAffine X).val) Γ(X,
+      U.val))).toAlgebra
 
 /-- The `Γ(X, U)`-algebra structure on `Γ(X', U')` for `U' ⊆ g⁻¹ U`. -/
 @[reducible] noncomputable def algebraPullbackRing {U' : X'.affineOpens} {U : X.affineOpens}
-    (h : U'.1 ≤ g ⁻¹ᵁ U.1) : Algebra Γ(X, U.1) (PullbackRing g U') :=
-  (g.appLE U.1 U'.1 h).hom.toAlgebra
+    (h : U'.val ≤ g ⁻¹ᵁ U.val) : Algebra Γ(X, U.val) (PullbackRing g U') :=
+  (g.appLE U.val U'.val h).hom.toAlgebra
 
 omit [IsAffine X] in
-lemma appLE_res_apply {U' : X'.affineOpens} {U V : X.affineOpens} (h : U'.1 ≤ g ⁻¹ᵁ U.1)
-    (hUV : U ≤ V) (r : Γ(X, V.1)) :
-    (g.appLE U.1 U'.1 h).hom ((X.presheaf.map (homOfLE (X := X.Opens) hUV).op).hom r) =
-      (g.appLE V.1 U'.1 (h.trans (g.preimage_mono hUV))).hom r := by
+lemma appLE_res_apply {U' : X'.affineOpens} {U V : X.affineOpens} (h : U'.val ≤ g ⁻¹ᵁ U.val)
+    (hUV : U ≤ V) (r : Γ(X, V.val)) :
+    (g.appLE U.val U'.val h).hom ((X.presheaf.map (homOfLE (X := X.Opens) hUV).op).hom r) =
+      (g.appLE V.val U'.val (h.trans (g.preimage_mono hUV))).hom r := by
   rw [← CommRingCat.comp_apply, Scheme.Hom.map_appLE]
 
 omit [IsAffine X] in
 lemma res_appLE_apply {U' V' : X'.affineOpens} {U : X.affineOpens} (h' : U' ≤ V')
-    (h : V'.1 ≤ g ⁻¹ᵁ U.1) (r : Γ(X, U.1)) :
-    (X'.presheaf.map (homOfLE (X := X'.Opens) h').op).hom ((g.appLE U.1 V'.1 h).hom r) =
-      (g.appLE U.1 U'.1 ((show U'.1 ≤ V'.1 from h').trans h)).hom r := by
+    (h : V'.val ≤ g ⁻¹ᵁ U.val) (r : Γ(X, U.val)) :
+    (X'.presheaf.map (homOfLE (X := X'.Opens) h').op).hom ((g.appLE U.val V'.val h).hom r) =
+      (g.appLE U.val U'.val ((show U'.val ≤ V'.val from h').trans h)).hom r := by
   rw [← CommRingCat.comp_apply, Scheme.Hom.appLE_map]
 
 lemma isGradedBaseChange_res_topAffine (U : X.affineOpens) :
     letI := algebraTopAffine U
     letI := algebraTopAffineObj A U
-    haveI : IsScalarTower Γ(X, (topAffine X).1) Γ(X, U.1) (A.obj U) := .of_algebraMap_eq' rfl
+    haveI : IsScalarTower Γ(X, (topAffine X).val) Γ(X, U.val) (A.obj U) := .of_algebraMap_eq' rfl
     (A.res (le_topAffine U)).IsGradedBaseChange := by
   let := algebraTopAffine U
   let := algebraTopAffineObj A U
-  have : IsScalarTower Γ(X, (topAffine X).1) Γ(X, U.1) (A.obj U) := .of_algebraMap_eq' rfl
+  have : IsScalarTower Γ(X, (topAffine X).val) Γ(X, U.val) (A.obj U) := .of_algebraMap_eq' rfl
   exact GradedRingHom.isGradedBaseChangeAlong_algebraMap_iff.mp (A.isGradedBaseChangeAlong _)
 
 /-- The comparison map `A(U) → Γ(X', U') ⊗_{Γ(X, ⊤)} A(X)` for `U' ⊆ g⁻¹ U`. -/
-noncomputable def pullbackMap {U' : X'.affineOpens} {U : X.affineOpens} (h : U'.1 ≤ g ⁻¹ᵁ U.1) :
+noncomputable def pullbackMap {U' : X'.affineOpens} {U : X.affineOpens} (h : U'.val ≤ g ⁻¹ᵁ U.val) :
     A.grading U →+*ᵍ (A.pullbackOfIsAffine g).grading U' :=
   letI := algebraTopAffine U
   letI := algebraTopAffineObj A U
-  haveI : IsScalarTower Γ(X, (topAffine X).1) Γ(X, U.1) (A.obj U) := .of_algebraMap_eq' rfl
+  haveI : IsScalarTower Γ(X, (topAffine X).val) Γ(X, U.val) (A.obj U) := .of_algebraMap_eq' rfl
   letI := algebraPullbackRing g h
-  haveI : IsScalarTower Γ(X, (topAffine X).1) Γ(X, U.1) (PullbackRing g U') :=
+  haveI : IsScalarTower Γ(X, (topAffine X).val) Γ(X, U.val) (PullbackRing g U') :=
     .of_algebraMap_eq fun r ↦ (appLE_res_apply g h (le_topAffine U) r).symm
   (A.isGradedBaseChange_res_topAffine U).lift (PullbackRing g U')
 
-lemma pullbackMap_res {U' : X'.affineOpens} {U : X.affineOpens} (h : U'.1 ≤ g ⁻¹ᵁ U.1)
+lemma pullbackMap_res {U' : X'.affineOpens} {U : X.affineOpens} (h : U'.val ≤ g ⁻¹ᵁ U.val)
     (a : A.obj (topAffine X)) :
     A.pullbackMap g h (A.res (le_topAffine U) a) = (1 : PullbackRing g U') ⊗ₜ a :=
   letI := algebraTopAffine U
   letI := algebraTopAffineObj A U
-  haveI : IsScalarTower Γ(X, (topAffine X).1) Γ(X, U.1) (A.obj U) := .of_algebraMap_eq' rfl
+  haveI : IsScalarTower Γ(X, (topAffine X).val) Γ(X, U.val) (A.obj U) := .of_algebraMap_eq' rfl
   letI := algebraPullbackRing g h
-  haveI : IsScalarTower Γ(X, (topAffine X).1) Γ(X, U.1) (PullbackRing g U') :=
+  haveI : IsScalarTower Γ(X, (topAffine X).val) Γ(X, U.val) (PullbackRing g U') :=
     .of_algebraMap_eq fun r ↦ (appLE_res_apply g h (le_topAffine U) r).symm
   (A.isGradedBaseChange_res_topAffine U).liftAlgHom_apply (PullbackRing g U') a
 
-lemma pullbackMap_algebraMap {U' : X'.affineOpens} {U : X.affineOpens} (h : U'.1 ≤ g ⁻¹ᵁ U.1)
-    (s : Γ(X, U.1)) :
+lemma pullbackMap_algebraMap {U' : X'.affineOpens} {U : X.affineOpens} (h : U'.val ≤ g ⁻¹ᵁ U.val)
+    (s : Γ(X, U.val)) :
     A.pullbackMap g h (algebraMap _ _ s) =
-      TensorProduct.tmul (M := PullbackRing g U') _ ((g.appLE U.1 U'.1 h).hom s)
+      TensorProduct.tmul (M := PullbackRing g U') _ ((g.appLE U.val U'.val h).hom s)
         (1 : A.obj (topAffine X)) :=
   letI := algebraTopAffine U
   letI := algebraTopAffineObj A U
-  haveI : IsScalarTower Γ(X, (topAffine X).1) Γ(X, U.1) (A.obj U) := .of_algebraMap_eq' rfl
+  haveI : IsScalarTower Γ(X, (topAffine X).val) Γ(X, U.val) (A.obj U) := .of_algebraMap_eq' rfl
   letI := algebraPullbackRing g h
-  haveI : IsScalarTower Γ(X, (topAffine X).1) Γ(X, U.1) (PullbackRing g U') :=
+  haveI : IsScalarTower Γ(X, (topAffine X).val) Γ(X, U.val) (PullbackRing g U') :=
     .of_algebraMap_eq fun r ↦ (appLE_res_apply g h (le_topAffine U) r).symm
   (A.isGradedBaseChange_res_topAffine U).liftAlgHom_algebraMap (PullbackRing g U') s
 
 lemma isGradedBaseChangeAlong_pullbackMap {U' : X'.affineOpens} {U : X.affineOpens}
-    (h : U'.1 ≤ g ⁻¹ᵁ U.1) :
-    (A.pullbackMap g h).IsGradedBaseChangeAlong (g.appLE U.1 U'.1 h).hom := by
+    (h : U'.val ≤ g ⁻¹ᵁ U.val) :
+    (A.pullbackMap g h).IsGradedBaseChangeAlong (g.appLE U.val U'.val h).hom := by
   let := algebraTopAffine U
   let := algebraTopAffineObj A U
-  have : IsScalarTower Γ(X, (topAffine X).1) Γ(X, U.1) (A.obj U) := .of_algebraMap_eq' rfl
+  have : IsScalarTower Γ(X, (topAffine X).val) Γ(X, U.val) (A.obj U) := .of_algebraMap_eq' rfl
   let := algebraPullbackRing g h
-  have : IsScalarTower Γ(X, (topAffine X).1) Γ(X, U.1) (PullbackRing g U') :=
+  have : IsScalarTower Γ(X, (topAffine X).val) Γ(X, U.val) (PullbackRing g U') :=
     .of_algebraMap_eq fun r ↦ (appLE_res_apply g h (le_topAffine U) r).symm
   exact GradedRingHom.isGradedBaseChangeAlong_algebraMap_iff.mpr
     ((A.isGradedBaseChange_res_topAffine U).isGradedBaseChange_lift (PullbackRing g U'))
 
 lemma res_pullbackMap {U' V' : X'.affineOpens} {U : X.affineOpens} (h' : U' ≤ V')
-    (h : V'.1 ≤ g ⁻¹ᵁ U.1) (x : A.obj U) :
+    (h : V'.val ≤ g ⁻¹ᵁ U.val) (x : A.obj U) :
     (A.pullbackOfIsAffine g).res h' (A.pullbackMap g h x) =
-      A.pullbackMap g ((show U'.1 ≤ V'.1 from h').trans h) x := by
+      A.pullbackMap g ((show U'.val ≤ V'.val from h').trans h) x := by
   let := algebraTopAffine U
   let := algebraTopAffineObj A U
-  have : IsScalarTower Γ(X, (topAffine X).1) Γ(X, U.1) (A.obj U) := .of_algebraMap_eq' rfl
+  have : IsScalarTower Γ(X, (topAffine X).val) Γ(X, U.val) (A.obj U) := .of_algebraMap_eq' rfl
   have key := (A.isGradedBaseChange_res_topAffine U).ringHom_ext
     (u := ((A.pullbackOfIsAffine g).res h').toRingHom.comp (A.pullbackMap g h).toRingHom)
-    (v := (A.pullbackMap g ((show U'.1 ≤ V'.1 from h').trans h)).toRingHom) ?_ ?_
+    (v := (A.pullbackMap g ((show U'.val ≤ V'.val from h').trans h)).toRingHom) ?_ ?_
   · exact RingHom.congr_fun key x
   · intro a
     change (A.pullbackOfIsAffine g).res h' (A.pullbackMap g h (A.res _ a)) =
@@ -222,12 +224,12 @@ lemma res_pullbackMap {U' V' : X'.affineOpens} {U : X.affineOpens} (h' : U' ≤ 
     rw [pullbackRingRes_apply, res_appLE_apply]
     rfl
 
-lemma pullbackMap_res_res {U' : X'.affineOpens} {U V : X.affineOpens} (h : U'.1 ≤ g ⁻¹ᵁ U.1)
+lemma pullbackMap_res_res {U' : X'.affineOpens} {U V : X.affineOpens} (h : U'.val ≤ g ⁻¹ᵁ U.val)
     (hUV : U ≤ V) (x : A.obj V) :
     A.pullbackMap g h (A.res hUV x) = A.pullbackMap g (h.trans (g.preimage_mono hUV)) x := by
   let := algebraTopAffine V
   let := algebraTopAffineObj A V
-  have : IsScalarTower Γ(X, (topAffine X).1) Γ(X, V.1) (A.obj V) := .of_algebraMap_eq' rfl
+  have : IsScalarTower Γ(X, (topAffine X).val) Γ(X, V.val) (A.obj V) := .of_algebraMap_eq' rfl
   have key := (A.isGradedBaseChange_res_topAffine V).ringHom_ext
     (u := (A.pullbackMap g h).toRingHom.comp (A.res hUV).toRingHom)
     (v := (A.pullbackMap g (h.trans (g.preimage_mono hUV))).toRingHom) ?_ ?_

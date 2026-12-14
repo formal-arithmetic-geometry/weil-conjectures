@@ -71,7 +71,7 @@ structure PositiveRefinementData
   hZU : ∀ i, Z i ≤ U i
   hdisjoint : ∀ j k, parent j = parent k → j ≠ k → Disjoint (A j) (A k)
   hdisjointZ : ∀ j, Disjoint (A j) (Z (parent j))
-  hcover : ∀ i, U i = Z i ⊔ ⨆ j : {j // parent j = i}, A j.1
+  hcover : ∀ i, U i = Z i ⊔ ⨆ j : {j // parent j = i}, A j.val
   sign : Fin n → ℤ
   s : ∀ i, K.obj.obj (op (U i))
   hs : ∀ i, s i = (Sigma.ι _ i ≫ g).hom.app (op (U i))
@@ -114,7 +114,7 @@ private theorem extension_integer_section (X : TopCat.{u})
   let R := abelianOpenRestriction U K
   have hle (V : Opens Y) : U.isOpenEmbedding.functor.obj V ≤ U := by
     rintro x ⟨y, _, rfl⟩
-    exact y.2
+    exact y.property
   let a : P ⟶ R.obj :=
     { app := fun V ↦ AddCommGrpCat.ofHom
         { toFun := fun z ↦ z.down • K.obj.map (homOfLE (hle V.unop)).op t
@@ -197,20 +197,20 @@ theorem positive_refinement_data
   let l (i : Fin m) := e (U i) (q.hom.app (op (U i)) (s i))
   let B (i : Fin m) (a : ULift.{u} ℤ) : Opens X :=
     ⟨Subtype.val '' {x : U i | l i x = a},
-      (U i).isOpen.isOpenMap_subtype_val _ ((l i).isLocallyConstant.isOpen_fiber a)⟩
+      (U i).isOpen.isOpenMap_subtypeVal _ ((l i).isLocallyConstant.isOpen_fiber a)⟩
   have hBU (i : Fin m) (a : ULift.{u} ℤ) : B i a ≤ U i := by
     rintro x ⟨y, _, rfl⟩
-    exact y.2
+    exact y.property
   have hBval (i : Fin m) (a : ULift.{u} ℤ) (x : B i a) :
-      l i ⟨x.1, hBU i a x.2⟩ = a := by
-    obtain ⟨y, hy, hxy⟩ := x.2
-    have heq : (⟨x.1, hBU i a x.2⟩ : U i) = y := Subtype.ext hxy.symm
+      l i ⟨x.val, hBU i a x.property⟩ = a := by
+    obtain ⟨y, hy, hxy⟩ := x.property
+    have heq : (⟨x.val, hBU i a x.property⟩ : U i) = y := Subtype.ext hxy.symm
     rw [heq]
     exact hy
   have hBcompact (i : Fin m) (a : ULift.{u} ℤ) : IsCompact (B i a : Set X) := by
     have : CompactSpace (U i) := isCompact_iff_compactSpace.mp (hU i)
     exact ((l i).isLocallyConstant.isClopen_fiber a).isClosed.isCompact.image
-      continuous_subtype_val
+      continuous_subtypeVal
   have hfinite (i : Fin m) : ({a | a ∈ Set.range (l i) ∧ a ≠ 0} :
       Set (ULift.{u} ℤ)).Finite := by
     have : CompactSpace (U i) := isCompact_iff_compactSpace.mp (hU i)
@@ -221,11 +221,11 @@ theorem positive_refinement_data
   let n := Fintype.card T
   let r : Fin n ≃ T := (Fintype.equivFin T).symm
   let p (j : Fin n) := (r j).1
-  let a (j : Fin n) := (r j).2.1
+  let a (j : Fin n) := (r j).2.val
   let A (j : Fin n) := B (p j) (a j)
   have ha (j : Fin n) : (a j).down ≠ 0 := by
     intro h
-    exact (r j).2.2.2 (ULift.ext h)
+    exact (r j).2.property.2 (ULift.ext h)
   have hrestrict (i : Fin m) (b : ULift.{u} ℤ) :
       q.hom.app (op (B i b)) (K.obj.map (homOfLE (hBU i b)).op (s i)) =
         η.app (op (B i b)) b := by
@@ -293,7 +293,7 @@ theorem positive_refinement_data
     intro x hx
     have hj := hBval (p j) (a j) ⟨x, hx.1⟩
     have hz := hBval (p j) 0 ⟨x, hx.2⟩
-    exact ((r j).2.2.2 (hj.symm.trans hz)).elim
+    exact ((r j).2.property.2 (hj.symm.trans hz)).elim
   · intro i
     apply le_antisymm
     · intro x hx
@@ -303,7 +303,7 @@ theorem positive_refinement_data
         let j := r.symm v
         have hpj : p j = i := congrArg Sigma.fst (r.apply_symm_apply v)
         have haj : a j = l i ⟨x, hx⟩ :=
-          congrArg (fun w : T ↦ w.2.1) (r.apply_symm_apply v)
+          congrArg (fun w : T ↦ w.2.val) (r.apply_symm_apply v)
         apply Or.inr
         apply Opens.mem_iSup.mpr
         refine ⟨⟨j, hpj⟩, ?_⟩
@@ -313,7 +313,7 @@ theorem positive_refinement_data
     · apply sup_le (hBU i 0)
       apply iSup_le
       intro j
-      simpa only [A, j.2] using hBU (p j.1) (a j.1)
+      simpa only [A, j.property] using hBU (p j.val) (a j.val)
   · intro i
     have : Mono q := inferInstance
     have : Mono q.hom := inferInstance

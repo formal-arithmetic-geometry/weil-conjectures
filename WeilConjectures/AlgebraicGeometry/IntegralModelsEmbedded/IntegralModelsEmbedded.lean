@@ -267,17 +267,17 @@ instance discreteMap_mon {A B : Type} [CommRing A] [CommRing B] (f : A →+* B) 
 /-- The actual constant-to-continuous scalar map at the point. -/
 def scalarPointMap (ℓ : ℕ) [Fact ℓ.Prime]
     (E : PadicAlgCl.FiniteIntermediateField ℓ) :
-    discreteObj (PadicAlgCl.integers ℓ E.1) ⟶ Profinite.padicIntegersRingObj.{u} ℓ E.1 :=
-  letI := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
+    discreteObj (PadicAlgCl.integers ℓ E.val) ⟶ Profinite.padicIntegersRingObj.{u} ℓ E.val :=
+  letI := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
   (sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
-    (constantToContinuous (PadicAlgCl.integers ℓ E.1))
+    (constantToContinuous (PadicAlgCl.integers ℓ E.val))
 
 /-- The specified scalar map preserves the ring operations. -/
 instance scalarPointMap_mon (ℓ : ℕ) [Fact ℓ.Prime]
     (E : PadicAlgCl.FiniteIntermediateField ℓ) : IsMonHom (scalarPointMap.{u} ℓ E) :=
-  letI := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
+  letI := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
   Sheaf.isMonHom_sheafCompose_map (coherentTopology Profinite.{u})
-    (constantToContinuous (PadicAlgCl.integers ℓ E.1))
+    (constantToContinuous (PadicAlgCl.integers ℓ E.val))
 
 /-- Pullback of the canonical constant-to-continuous scalar map.
 -/
@@ -291,13 +291,13 @@ instance scalarMap_mon (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteInterm
 
 /-- The actual residue map between constant ring sheaves, at exponent one. -/
 def residueMap (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1) (X : Scheme.{u}) :=
+    (π : PadicAlgCl.integers ℓ E.val) (X : Scheme.{u}) :=
   (upperStarFromPoint X).map
     (discreteMap (Ideal.Quotient.mk ((Ideal.span {π}) ^ (0 + 1))))
 
 /-- The residue map retains its ring-object structure. -/
 instance residueMap_mon (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1) (X : Scheme.{u}) : IsMonHom (residueMap ℓ E π X) :=
+    (π : PadicAlgCl.integers ℓ E.val) (X : Scheme.{u}) : IsMonHom (residueMap ℓ E π X) :=
   inferInstanceAs (IsMonHom ((upperStarFromPoint X).map
     (discreteMap (Ideal.Quotient.mk ((Ideal.span {π}) ^ (0 + 1))))))
 
@@ -319,19 +319,19 @@ abbrev complete (X : Scheme.{u})
 
 /-- Complete completed-coefficient complexes, using their actual first reduction. -/
 abbrev completedComplete (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1) (X : Scheme.{u}) :=
+    (π : PadicAlgCl.integers ℓ E.val) (X : Scheme.{u}) :=
   complete X (completedCoefficientMap X (completedReduction ℓ E π 0)).hom
 
 /-- Complete constant-coefficient complexes, using the constant first residue map. -/
 abbrev constantComplete (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1) (X : Scheme.{u}) :=
+    (π : PadicAlgCl.integers ℓ E.val) (X : Scheme.{u}) :=
   complete X (residueMap ℓ E π X)
 
 /-- Constructible cohomology and finite Tor amplitude of the first constant reduction. -/
 def residueConstructible (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1) (X : Scheme.{u}) :
+    (π : PadicAlgCl.integers ℓ E.val) (X : Scheme.{u}) :
     ObjectProperty (DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (discreteObj (PadicAlgCl.integers ℓ E.1)) X))) := fun L ↦
+      (condensedRingObj (discreteObj (PadicAlgCl.integers ℓ E.val)) X))) := fun L ↦
   (∀ n : ℤ, IsConstantModelConstructible
     (discreteObj (completedResidue ℓ E π 0)) X
       ((DerivedCategory.homologyFunctor _ n).obj
@@ -342,9 +342,9 @@ def residueConstructible (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteInte
 /-- The Stacks constant-coefficient adic constructible category: completeness,
 constructible residue cohomology and finite relative Tor amplitude. -/
 def stacksConstructible (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1) (X : Scheme.{u}) :
+    (π : PadicAlgCl.integers ℓ E.val) (X : Scheme.{u}) :
     ObjectProperty (DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (discreteObj (PadicAlgCl.integers ℓ E.1)) X))) := fun L ↦
+      (condensedRingObj (discreteObj (PadicAlgCl.integers ℓ E.val)) X))) := fun L ↦
   constantComplete ℓ E π X L ∧
   (∀ n : ℤ, IsConstantModelConstructible
     (discreteObj (completedResidue ℓ E π 0)) X
@@ -363,7 +363,7 @@ attribute [local irreducible] upperStarFromPoint upperStarFromPointComp
 /-- The first completed-coefficient reduction of `K` is a bounded constructible complex pulled
 back from the etale site, and the residue ring is finite and discrete. -/
 def integralModelResidueEtaleOrigin (X : Scheme.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
-    (E : PadicAlgCl.FiniteIntermediateField ℓ) (π : PadicAlgCl.integers ℓ E.1)
+    (E : PadicAlgCl.FiniteIntermediateField ℓ) (π : PadicAlgCl.integers ℓ E.val)
     (K : DerivedCategory.{u + 1} (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
       (integralCoefficientObject X ℓ E))) : Prop := by
   letI : HasSheafify (Scheme.ProEt.topology X) AddCommGrpCat.{u + 1} :=

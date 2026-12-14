@@ -164,7 +164,7 @@ theorem exists_isOpen_inter_subset_stratum [NoetherianSpace X]
     rw [hZS, Closeds.coe_finset_sup, Finset.sup_set_eq_biUnion]
     rfl
   have hSne : S.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro rfl
     simp [hZS'] at hZ
   obtain ⟨C, hCS, hCmax⟩ := S.exists_maximal hSne
@@ -440,7 +440,7 @@ theorem isZero_piece_bot {X : Scheme.{u}} (F : SheafOfModules.{u + 1} (latticeMo
   refine Functor.map_isZero (Scheme.proEtaleRingedExtensionByZero
     (Scheme.ProEt.mk (⊥ : X.Opens).ι) (latticeCoefficientSheaf X E))
     (SheafOfModules.isZero_of_subsingleton ((SheafOfModules.overFunctor _ _).obj F) fun W ↦ ?_)
-  have : IsEmpty W.unop.left.left := ⟨fun x ↦ Set.notMem_empty _ (W.unop.hom.left x).2⟩
+  have : IsEmpty W.unop.left.left := ⟨fun x ↦ Set.notMem_empty _ (W.unop.hom.left x).property⟩
   exact Scheme.module_empty_sections _ F W.unop.left
 
 /-- The open-support counit of the whole scheme is an isomorphism. -/
@@ -1442,7 +1442,7 @@ theorem exists_continuousFiltration_of_stratification
         rw [s.range_immersion, Scheme.Hom.comp_apply]
         have hy : t k y ∈ Set.range (t k) := ⟨y, rfl⟩
         rw [(ht k).2.2] at hy
-        exact ha _ (t k y).2 hy)
+        exact ha _ (t k y).property hy)
     exact CondensedRing.isFiniteLocallyFree_pull_pull l E (t k) (V k.succ).ι g
       (s.immersion a) hg.symm F (hs a)
   · have hfac (k : Fin m) := ContinuousFiltration.exists_counit_factor_cokernel l E

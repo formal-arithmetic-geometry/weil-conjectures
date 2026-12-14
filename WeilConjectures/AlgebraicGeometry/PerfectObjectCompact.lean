@@ -68,7 +68,7 @@ theorem perfectObjectCompact (X : Scheme.{u}) [CompactSpace X] [QuasiSeparatedSp
     [∀ U : X.Opens,
       HasDerivedCategory.{w} (SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U))] :
     letI : HasCoproducts.{u} (schemeDerivedQCohCategory X) := derivedQCohDirectSums X
-    ∀ (P : schemeDerivedQCohCategory X), Scheme.IsPerfect X P.1 → IsCompactObject P := by
+    ∀ (P : schemeDerivedQCohCategory X), Scheme.IsPerfect X P.obj → IsCompactObject P := by
   let : HasCoproducts.{u} (schemeDerivedQCohCategory X) := derivedQCohDirectSums X
   intro P hP
   obtain ⟨U, ⟨eU⟩, hU⟩ := exists_compact_derivedTensorUnit X

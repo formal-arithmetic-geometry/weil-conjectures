@@ -76,7 +76,7 @@ theorem bijective_map_includeRight
   -- Every element of `κ(q')` is a fraction of elements in the image of `R' ⊗[R] S`.
   obtain ⟨⟨a, s⟩, rfl⟩ := IsLocalization.mk'_surjective (nonZeroDivisors ((R' ⊗[R] S) ⧸ q')) x
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective a
-  obtain ⟨s', hs'⟩ := Ideal.Quotient.mk_surjective s.1
+  obtain ⟨s', hs'⟩ := Ideal.Quotient.mk_surjective s.val
   have key : ∀ b : R' ⊗[R] S,
       algebraMap ((R' ⊗[R] S) ⧸ q') q'.ResidueField (Ideal.Quotient.mk q' b) ∈ φ.fieldRange := by
     intro b

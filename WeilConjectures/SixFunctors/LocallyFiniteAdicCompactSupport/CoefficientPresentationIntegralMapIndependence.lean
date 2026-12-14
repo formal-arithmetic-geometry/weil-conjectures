@@ -92,8 +92,8 @@ theorem coefficientPresentation_integralMap_eq
     apply Subtype.ext
     apply ContinuousMap.ext
     intro x
-    change (C.rationalInclusion.hom.app U (C.integralInclusion.hom.app U s)).down.1 x =
-      (D.rationalInclusion.hom.app U (D.integralInclusion.hom.app U s)).down.1 x
+    change (C.rationalInclusion.hom.app U (C.integralInclusion.hom.app U s)).down.val x =
+      (D.rationalInclusion.hom.app U (D.integralInclusion.hom.app U s)).down.val x
     exact (C.rationalInclusion_normalized U _ x).trans
       ((congrArg i ((C.integralInclusion_normalized U.unop s x).trans
         (D.integralInclusion_normalized U.unop s x).symm)).trans

@@ -57,15 +57,15 @@ private theorem boundary_basis {A : Type w} [CommRing A] (r k : ℕ)
     ExteriorAlgebra.koszulBoundary A r f k
         ((Finsupp.basisSingleOne : Module.Basis (Fin r) A (Fin r →₀ A)).exteriorPower
           (k + 1) I) =
-      ∑ i : Fin (k + 1), ((-1 : A) ^ (i.val + 2) * f (I.1.orderEmbOfFin I.2 i)) •
+      ∑ i : Fin (k + 1), ((-1 : A) ^ (i.val + 2) * f (I.val.orderEmbOfFin I.property i)) •
         ((Finsupp.basisSingleOne : Module.Basis (Fin r) A (Fin r →₀ A)).exteriorPower k
-          ⟨I.1.erase (I.1.orderEmbOfFin I.2 i), by
-            change (I.1.erase _).card = k
-            rw [Finset.card_erase_of_mem (I.1.orderEmbOfFin_mem I.2 i), I.2]
+          ⟨I.val.erase (I.val.orderEmbOfFin I.property i), by
+            change (I.val.erase _).card = k
+            rw [Finset.card_erase_of_mem (I.val.orderEmbOfFin_mem I.property i), I.property]
             omega⟩) := by
   classical
   let B : Module.Basis (Fin r) A (Fin r →₀ A) := Finsupp.basisSingleOne
-  let v : Fin (k + 1) → (Fin r →₀ A) := fun i ↦ B (I.1.orderEmbOfFin I.2 i)
+  let v : Fin (k + 1) → (Fin r →₀ A) := fun i ↦ B (I.val.orderEmbOfFin I.property i)
   obtain ⟨D, hD1, hrec, huniq, _, _, _, hf, _, _⟩ :=
     ExteriorAlgebra.koszul_differential A (Fin r →₀ A) (Finsupp.linearCombination A f)
   have hcontract : CliffordAlgebra.contractLeft
@@ -78,7 +78,7 @@ private theorem boundary_basis {A : Type w} [CommRing A] (r k : ℕ)
           (Finsupp.linearCombination A f) x y
   have hform := hf k v
   have hv (i : Fin (k + 1)) : (Finsupp.linearCombination A f) (v i) =
-      f (I.1.orderEmbOfFin I.2 i) := by simp [v, B]
+      f (I.val.orderEmbOfFin I.property i) := by simp [v, B]
   apply Subtype.ext
   change CliffordAlgebra.contractLeft (Q := (0 : QuadraticForm A (Fin r →₀ A)))
       (Finsupp.linearCombination A f) _ = _
@@ -92,7 +92,7 @@ private theorem boundary_basis {A : Type w} [CommRing A] (r k : ℕ)
   apply Finset.sum_congr rfl
   intro i _
   congr 1
-  have he := erase_orderEmb I.1 I.2 i
+  have he := erase_orderEmb I.val I.property i
   change ExteriorAlgebra.ιMulti A k (v ∘ i.succAbove) =
     ExteriorAlgebra.ιMulti A k (B ∘ _)
   congr 1
@@ -102,33 +102,33 @@ private theorem coefficient_formula {A : Type w} [CommRing A] (r : ℕ)
     (f : Fin r → A) (q : ℤ) (I : exteriorKoszulIndex r q)
     (L : exteriorKoszulIndex r (q + 1)) :
     exteriorKoszulCoefficient r f q I L =
-      ∑ i ∈ I.1, if I.1.erase i = L.1 then
-        (-1 : A) ^ (I.1.filter (fun j ↦ j < i)).card * f i else 0 := by
+      ∑ i ∈ I.val, if I.val.erase i = L.val then
+        (-1 : A) ^ (I.val.filter (fun j ↦ j < i)).card * f i else 0 := by
   classical
-  let k := L.1.card
-  have hi : I.1.card = k + 1 := by have hI := I.2; have hL := L.2; dsimp [k]; omega
+  let k := L.val.card
+  have hi : I.val.card = k + 1 := by have hI := I.property; have hL := L.property; dsimp [k]; omega
   have hq : ComplexShape.embeddingDownNat.f (k + 1) = q := by
     change -((k + 1 : ℕ) : ℤ) = q
-    have hI := I.2
+    have hI := I.property
     omega
-  have hq' : ComplexShape.embeddingDownNat.f k = q + 1 := L.2.symm
+  have hq' : ComplexShape.embeddingDownNat.f k = q + 1 := L.property.symm
   have hb (j : ℕ) (hj : ComplexShape.embeddingDownNat.f j = q)
-      (hI : I.1.card = j) : exteriorKoszulBasis r f q I =
+      (hI : I.val.card = j) : exteriorKoszulBasis r f q I =
       ModuleCat.ofHom ((LinearMap.id : A →ₗ[A] A).smulRight
         ((Finsupp.basisSingleOne : Module.Basis (Fin r) A (Fin r →₀ A)).exteriorPower
-          j ⟨I.1, hI⟩)) ≫
+          j ⟨I.val, hI⟩)) ≫
         ((ExteriorAlgebra.koszulComplex A r f).extendXIso
           ComplexShape.embeddingDownNat hj).inv := by
     have he : j = (-q).toNat := by change -(j : ℤ) = q at hj; omega
     rcases he with rfl
     rfl
   have hp (j : ℕ) (hj : ComplexShape.embeddingDownNat.f j = q + 1)
-      (hL : L.1.card = j) : exteriorKoszulCoordinate r f (q + 1) L =
+      (hL : L.val.card = j) : exteriorKoszulCoordinate r f (q + 1) L =
       ((ExteriorAlgebra.koszulComplex A r f).extendXIso
           ComplexShape.embeddingDownNat hj).hom ≫
         ModuleCat.ofHom
           (((Finsupp.basisSingleOne : Module.Basis (Fin r) A (Fin r →₀ A)).exteriorPower
-            j).coord ⟨L.1, hL⟩) := by
+            j).coord ⟨L.val, hL⟩) := by
     have he : j = (-(q + 1)).toNat := by
       change -(j : ℤ) = q + 1 at hj
       omega
@@ -147,28 +147,28 @@ private theorem coefficient_formula {A : Type w} [CommRing A] (r : ℕ)
   simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply,
     LinearMap.smulRight_apply, LinearMap.id_apply, one_smul]
   change (((Finsupp.basisSingleOne :
-    Module.Basis (Fin r) A (Fin r →₀ A)).exteriorPower k).coord ⟨L.1, rfl⟩)
+    Module.Basis (Fin r) A (Fin r →₀ A)).exteriorPower k).coord ⟨L.val, rfl⟩)
       (ExteriorAlgebra.koszulBoundary A r f k
         (((Finsupp.basisSingleOne : Module.Basis (Fin r) A (Fin r →₀ A)).exteriorPower
-          (k + 1)) ⟨I.1, hi⟩)) = _
+          (k + 1)) ⟨I.val, hi⟩)) = _
   rw [boundary_basis]
   simp only [map_sum, map_smul, Module.Basis.coord_apply, Module.Basis.repr_self,
     Finsupp.single_apply]
-  apply Finset.sum_bij (fun i _ ↦ I.1.orderEmbOfFin hi i)
+  apply Finset.sum_bij (fun i _ ↦ I.val.orderEmbOfFin hi i)
   · intro i _
-    exact I.1.orderEmbOfFin_mem hi i
+    exact I.val.orderEmbOfFin_mem hi i
   · intro i _ j _ hij
-    exact (I.1.orderEmbOfFin hi).injective hij
+    exact (I.val.orderEmbOfFin hi).injective hij
   · intro i hi'
-    obtain ⟨j, hj⟩ := (show i ∈ Set.range (I.1.orderEmbOfFin hi) from
-      (I.1.range_orderEmbOfFin hi).symm ▸ hi')
+    obtain ⟨j, hj⟩ := (show i ∈ Set.range (I.val.orderEmbOfFin hi) from
+      (I.val.range_orderEmbOfFin hi).symm ▸ hi')
     exact ⟨j, Finset.mem_univ j, hj⟩
   · intro i _
-    rw [earlier_card I.1 hi i]
+    rw [earlier_card I.val hi i]
     have hsign : (-1 : A) ^ (i.val + 2) = (-1 : A) ^ i.val := by
       rw [pow_add, neg_one_sq, mul_one]
     simp only [hsign, smul_eq_mul]
-    by_cases h : I.1.erase (I.1.orderEmbOfFin hi i) = L.1
+    by_cases h : I.val.erase (I.val.orderEmbOfFin hi i) = L.val
     · simp [h]
     · simp [h, Subtype.ext_iff]
 
@@ -200,27 +200,27 @@ theorem ringedNegativeKoszulBasis_exterior_d
     (s : Fin r → (O.obj ⋙ forget CommRingCat).sections)
     (hρ : ∀ i, ρ (a i) = ringedKoszulScalar O (s i))
     (n : ℕ) (q : ℤ) (I : exteriorKoszulIndex r q) :
-    ringedNegativeKoszulBasis O r s n I.1 q ≫
+    ringedNegativeKoszulBasis O r s n I.val q ≫
         (ringedNegativeKoszul O r s n).d q (q + 1) =
       ∑ L : exteriorKoszulIndex r (q + 1),
         (ρ (exteriorKoszulCoefficient r (fun i ↦ a i ^ (n + 1)) q I L)).asHom ≫
-          ringedNegativeKoszulBasis O r s n L.1 (q + 1) := by
+          ringedNegativeKoszulBasis O r s n L.val (q + 1) := by
   classical
   rw [ringedNegativeKoszulBasis_signed_d O ρ r a s hρ n q I]
   simp only [coefficient_formula, scalar_sum_comp]
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro i hi
-  have he : q + 1 = -((I.1.erase i).card : ℤ) := by
-    have hcard : (I.1.erase i).card = I.1.card - 1 := Finset.card_erase_of_mem hi
-    have hI : q = -(I.1.card : ℤ) := I.2
-    have hpos : 0 < I.1.card := Finset.card_pos.mpr ⟨i, hi⟩
+  have he : q + 1 = -((I.val.erase i).card : ℤ) := by
+    have hcard : (I.val.erase i).card = I.val.card - 1 := Finset.card_erase_of_mem hi
+    have hI : q = -(I.val.card : ℤ) := I.property
+    have hpos : 0 < I.val.card := Finset.card_pos.mpr ⟨i, hi⟩
     omega
   symm
-  rw [Finset.sum_eq_single ⟨I.1.erase i, he⟩]
+  rw [Finset.sum_eq_single ⟨I.val.erase i, he⟩]
   · simp only [ite_true]
   · intro L _ hL
-    have hne : I.1.erase i ≠ L.1 := by
+    have hne : I.val.erase i ≠ L.val := by
       intro h
       exact hL (Subtype.ext h.symm)
     simp only [ite_eq_right hne, map_zero, End.zero_asHom, zero_comp]

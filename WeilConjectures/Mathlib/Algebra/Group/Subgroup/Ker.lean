@@ -36,7 +36,7 @@ def prodKerEquivOfLeftInverse (s : G →* H) (i : H →* G) (h : Function.LeftIn
   invFun p := i p.1 * p.2
   left_inv g := by simp
   right_inv p := by
-    have hp : s p.2 = 1 := p.2.2
+    have hp : s p.2 = 1 := p.2.property
     ext
     · simp [h p.1, hp]
     · simp [h p.1, hp]

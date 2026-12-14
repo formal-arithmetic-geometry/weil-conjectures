@@ -80,7 +80,7 @@ theorem isIso_ihom_ev_app_unit_of_isLocallyConstantSheaf
   have (i : 𝒰.I₀) : Etale (𝒰.f i) := 𝒰.map_prop i
   -- only the nonempty members of the cover are kept: on them `L` is isomorphic to the unit
   let ι := {i : 𝒰.I₀ // Nonempty (𝒰.X i)}
-  refine isIso_ihom_ev_app_unit_of_upperStar_iso (ModuleCat.{u + 1} Λ) (fun i : ι ↦ 𝒰.f i.1)
+  refine isIso_ihom_ev_app_unit_of_upperStar_iso (ModuleCat.{u + 1} Λ) (fun i : ι ↦ 𝒰.f i.val)
     (Set.eq_univ_of_forall fun x ↦ ?_) L fun i ↦ ?_
   · obtain ⟨i, y, hy⟩ := 𝒰.exists_eq x
     exact Set.mem_iUnion.2 ⟨⟨i, ⟨y⟩⟩, y, hy⟩

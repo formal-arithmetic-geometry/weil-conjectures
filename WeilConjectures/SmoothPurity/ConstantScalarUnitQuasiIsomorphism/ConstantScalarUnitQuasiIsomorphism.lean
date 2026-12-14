@@ -686,6 +686,7 @@ private theorem regular_complete
       integralTowerAugmentationIso, hunit, hπ, g]
   refine ⟨hprod, δ', ?_⟩
   change IsDerivedLimitTriangle
+    (C := DerivedCategory (integralTowerModules l E Y))
     (K := fun n : ℕ ↦ DerivedCategory.Q.obj (F.obj (op n)))
     (fun n : ℕ ↦ (integralReductionTower l E Y D hl P).map (homOfLE n.le_succ).op)
     (DerivedCategory.Q.obj P)

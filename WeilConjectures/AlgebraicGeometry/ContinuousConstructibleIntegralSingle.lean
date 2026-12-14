@@ -112,9 +112,14 @@ theorem continuousConstructible_integral_single_model (X : Scheme.{u})
         · rcases lt_or_gt_of_ne hi with hi | hi
           · exact constructible_zero_local _ _ (DerivedCategory.isZero_of_isGE _ 0 i hi)
           · exact constructible_zero_local _ _ (DerivedCategory.isZero_of_isLE _ 0 i hi)⟩
+  let C := CategoryTheory.Mod (Sheaf (Scheme.ProEt.topology X) Ab)
+    (condensedRingObj (Profinite.continuousMapRingObj E) X)
+  let eF : (DerivedCategory.singleFunctor C 0).obj
+        ((Mod.extendScalars (coefficientMap (integralScalarMap ℓ E) X)).obj N) ≅
+      (DerivedCategory.singleFunctor C 0).obj F :=
+    (DerivedCategory.singleFunctor C 0).mapIso e
   refine ⟨K, ⟨?_⟩⟩
   exact (Functor.singleFunctorCompLeftDerivedFunctorIso
-    (Mod.extendScalars (coefficientMap (integralScalarMap ℓ E) X))).app N ≪≫
-      (DerivedCategory.singleFunctor _ 0).mapIso e
+    (Mod.extendScalars (coefficientMap (integralScalarMap ℓ E) X))).app N ≪≫ eF
 
 end AlgebraicGeometry.ProEtale.CondensedRing

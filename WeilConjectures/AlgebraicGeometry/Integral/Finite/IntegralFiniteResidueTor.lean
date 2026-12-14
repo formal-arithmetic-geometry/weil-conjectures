@@ -277,6 +277,9 @@ private theorem native_residue_test
     asIso (Mod.KFlatScalarTower.computationRight ρ P) ≪≫
     (_root_.DerivedCategory.QObjTensorSingleFunctorObjIso P hP κ).symm ≪≫
     whiskerRightIso eL _
+  let es : FA.mapDerivedCategory.obj ((_root_.DerivedCategory.singleFunctor _ 0).obj κ) ≅
+      (_root_.DerivedCategory.singleFunctor _ 0).obj (FA.obj κ) :=
+    (FA.mapDerivedCategorySingleFunctor 0).app κ
   let ed : eA.fixedDerived.functor.obj
       ((Mod.comap ρ).mapDerivedCategory.obj
         ((Mod.extendScalars ρ).leftDerivedFunctor.obj L)) ≅
@@ -286,7 +289,7 @@ private theorem native_residue_test
     eA.fixedDerived.functor.mapIso en ≪≫
       (Functor.Monoidal.μIso eA.fixedDerived.functor L
         ((_root_.DerivedCategory.singleFunctor _ 0).obj κ)).symm ≪≫
-      tensorIso (Iso.refl _) ((FA.mapDerivedCategorySingleFunctor 0).app κ ≪≫
+      tensorIso (Iso.refl _) (es ≪≫
         (_root_.DerivedCategory.singleFunctor _ 0).mapIso ec)
   have hn := (homology_bounds _ a b).mpr hb
   have hf := FA.homologyConcentratedIn_mapDerivedCategory_obj

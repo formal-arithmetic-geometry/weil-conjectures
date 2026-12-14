@@ -368,7 +368,7 @@ private theorem coefficientRestriction_exact
   have : PreservesFiniteColimits (r ⋙ SheafOfModules.toSheaf R) :=
     inferInstanceAs (PreservesFiniteColimits (SheafOfModules.toSheaf S))
   have : ReflectsFiniteColimits (SheafOfModules.toSheaf.{u} R) :=
-    reflectsFiniteColimitsOfReflectsIsomorphisms _
+    reflectsFiniteColimits_of_reflectsIsomorphisms _
   exact ⟨preservesFiniteLimits_of_reflects_of_preserves r (SheafOfModules.toSheaf R),
     preservesFiniteColimits_of_reflects_of_preserves r (SheafOfModules.toSheaf R)⟩
 
