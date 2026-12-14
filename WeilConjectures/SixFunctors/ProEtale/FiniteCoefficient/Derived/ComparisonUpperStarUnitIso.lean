@@ -68,14 +68,15 @@ lemma mapDerivedCategoryComparisonUpperStarUnitIso_hom_eq (X : Scheme.{u}) :
           (comparisonUpperStarUnitIso Λ X).hom) :=
   Functor.mapDerivedCategoryObjUnitIso_hom_eq_singleHom _ _ rfl
 
+attribute [local instance high] SymmetricCategory.toBraidedCategory in
 /-- The identification `D(ν^*) Λ ≅ Λ` is the comparison `D(ν^*) ∘ Qh ≅ Qh ∘ K(ν^*)` at the unit
 followed by the morphism induced by the unit comparison `ν^* Λ ⟶ Λ` of the oplax monoidal functor
 `ν^*`. -/
 lemma mapDerivedCategoryComparisonUpperStarUnitIso_hom_eq_η (X : Scheme.{u}) :
     (mapDerivedCategoryComparisonUpperStarUnitIso Λ X).hom =
-      (comparisonUpperStar (ModuleCat.{u + 1} Λ) X).mapDerivedCategoryFactorsh.hom.app _ ≫
+      ((comparisonUpperStar (ModuleCat.{u + 1} Λ) X).mapDerivedCategoryFactorsh.hom.app _ ≫
         Qh.map (Functor.mapHomotopyCategorySingleHom (comparisonUpperStar (ModuleCat.{u + 1} Λ) X)
-          (η (comparisonUpperStar (ModuleCat.{u + 1} Λ) X))) :=
+          (η (comparisonUpperStar (ModuleCat.{u + 1} Λ) X))) : _ ⟶ 𝟙_ _) :=
   mapDerivedCategoryComparisonUpperStarUnitIso_hom_eq Λ X
 
 end AlgebraicGeometry.ProEtale.DerivedCategory

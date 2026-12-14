@@ -107,6 +107,21 @@ theorem derivedComparisonUpperStarUpperStarIso_hom_app_unit_comp :
     (derivedComparisonUpperStarUpperStarIso_hom_app_comp_counit A g)
     (mapHomotopyCategoryComparisonUpperStarUpperStarIso_hom_app_singleHom A g)
 
+/-- `ProEtale.derivedComparisonUpperStarUpperStarIso_hom_app_unit_comp` for any morphisms
+`D(ν^*) Λ ⟶ Λ` equal to the comparisons computed through `D(ν^*) ∘ Qh ≅ Qh ∘ K(ν^*)`. -/
+theorem derivedComparisonUpperStarUpperStarIso_hom_app_unit_comp_of_eq
+    {uY : D(ν^*(Y)[A]).obj (𝟙_ _) ⟶ 𝟙_ _} {uZ : D(ν^*(Z)[A]).obj (𝟙_ _) ⟶ 𝟙_ _}
+    (hY : uY = ((ν^*(Y)[A]).mapDerivedCategoryFactorsh.hom.app _ ≫
+      Qh.map (Functor.mapHomotopyCategorySingleHom (comparisonUpperStar A Y)
+        (η (comparisonUpperStar A Y))) : _ ⟶ 𝟙_ _))
+    (hZ : uZ = ((ν^*(Z)[A]).mapDerivedCategoryFactorsh.hom.app _ ≫
+      Qh.map (Functor.mapHomotopyCategorySingleHom (comparisonUpperStar A Z)
+        (η (comparisonUpperStar A Z))) : _ ⟶ 𝟙_ _)) :
+    (derivedComparisonUpperStarUpperStarIso A g).hom.app (𝟙_ _) ≫
+        D(ν^*(Z)[A]).map (Etale.leftDerivedUpperStarUnitIso A g).hom ≫ uZ =
+      L(ProEtale.upperStar A g).map uY ≫ (ProEtale.leftDerivedUpperStarUnitIso A g).hom := by
+  subst hY hZ
+  exact derivedComparisonUpperStarUpperStarIso_hom_app_unit_comp A g
 end Generic
 
 end AlgebraicGeometry.ProEtale
