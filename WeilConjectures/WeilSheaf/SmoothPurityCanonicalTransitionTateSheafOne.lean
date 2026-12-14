@@ -30,6 +30,56 @@ open Scheme
 variable (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ) {k : Type u} [Field k]
   [NeZero (ℓ : k)]
 
+/-- The identification `Φ(Λ_m ⊗ 𝒪_{E,X}(1)) ≅ ν^*(Λ_m ⊗ μ_{ℓᵐ})` on the generators
+`μ_{ℓᵐ} ⟶ Λ_m ⊗ μ_{ℓᵐ}`: it is `μ_{ℓᵐ} ≅ ν^* μ_{ℓᵐ}` followed by the generators of
+`ν^*(Λ_m ⊗ μ_{ℓᵐ})`. -/
+lemma unit_app_comp_map_finiteCoefficientModEquivalenceExtendScalarsIntegralTateTwistOneIso
+    {Y : Scheme.{u}} (f : Y ⟶ Spec (.of k)) (m : ℕ) :
+    (Mod.freeForgetAdjunction (condensedRingObj (Profinite.integersModPowRingObj ℓ E.val m)
+        Y)).unit.app (rootsOfUnitySheaf Y (ℓ ^ m)) ≫
+      (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val m))
+          Ab.{u + 1})).map
+        ((finiteCoefficientModEquivalence Y (PadicAlgCl.integersModPow ℓ E.val m)).functor.map
+            (extendScalarsIntegralTateTwistOneIntegersModPowIso ℓ E.val m f).inv ≫
+          (finiteCoefficientModEquivalenceExtendScalarsIntegralTateTwistOneIso ℓ E.val m f).hom) =
+      (comparisonUpperStarRootsOfUnityIso Y (ℓ ^ m) (pow_pos (Fact.out : ℓ.Prime).pos m)
+          (isUnit_natCast_pow_of_neZero ℓ m f)).inv ≫
+        ν^*(Y)[Ab.{u + 1}].map (eqToHom (congrArg Y.rootsOfUnitySheaf
+          (ringChar_integersModPowCoeff.{u} ℓ E.val m).symm)) ≫
+        (Mod.freeForgetAdjunction (condensedRingObj
+          (Profinite.continuousMapRingObj (PadicAlgCl.integersModPow ℓ E.val m)) Y)).unit.app
+          (ν^*(Y)[Ab.{u + 1}].obj
+            (Y.rootsOfUnitySheaf (ringChar (integersModPowCoeff.{u} ℓ E.val m)))) ≫
+        (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val m))
+          Ab.{u + 1})).map
+          ((comparisonUpperStarFreeIso (PadicAlgCl.integersModPow ℓ E.val m) Y).hom.app
+            (Y.rootsOfUnitySheaf (ringChar (integersModPowCoeff.{u} ℓ E.val m)))) := by
+  simp only [finiteCoefficientModEquivalenceExtendScalarsIntegralTateTwistOneIso,
+    finiteCoefficientModEquivalenceFreeRootsOfUnityIso, Iso.trans_hom, Functor.mapIso_hom,
+    ← Functor.map_comp_assoc, Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp]
+  have nat := unit_app_comp_map_comparisonUpperStarFreeIso_hom_app_naturality
+    (PadicAlgCl.integersModPow ℓ E.val m) Y
+    (eqToHom (congrArg Y.rootsOfUnitySheaf (ringChar_integersModPowCoeff.{u} ℓ E.val m).symm))
+  have step : (Mod.freeForgetAdjunction (condensedRingObj
+        (Profinite.integersModPowRingObj ℓ E.val m) Y)).unit.app (rootsOfUnitySheaf Y (ℓ ^ m)) ≫
+      (sheafCompose _ (forget₂ (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.val m))
+          Ab.{u + 1})).map
+        ((finiteCoefficientModEquivalence Y (PadicAlgCl.integersModPow ℓ E.val m)).functor.map
+          ((Mod.freeFunctor (condensedRingObj (Profinite.continuousMapRingObj
+            (PadicAlgCl.integersModPow ℓ E.val m)) Y)).map
+            (comparisonUpperStarRootsOfUnityIso Y (ℓ ^ m) (pow_pos (Fact.out : ℓ.Prime).pos m)
+              (isUnit_natCast_pow_of_neZero ℓ m f)).symm.hom)) =
+      (comparisonUpperStarRootsOfUnityIso Y (ℓ ^ m) (pow_pos (Fact.out : ℓ.Prime).pos m)
+          (isUnit_natCast_pow_of_neZero ℓ m f)).inv ≫
+        (Mod.freeForgetAdjunction (condensedRingObj
+          (Profinite.continuousMapRingObj (PadicAlgCl.integersModPow ℓ E.val m)) Y)).unit.app
+          (ν^*(Y)[Ab.{u + 1}].obj (Y.rootsOfUnitySheaf (ℓ ^ m))) :=
+    ((Mod.freeForgetAdjunction _).unit.naturality _).symm
+  rw [Functor.map_comp, Functor.map_comp, ← Category.assoc, ← Category.assoc, step,
+    Category.assoc, Category.assoc]
+  exact congrArg (fun g ↦ (comparisonUpperStarRootsOfUnityIso Y (ℓ ^ m)
+    (pow_pos (Fact.out : ℓ.Prime).pos m) (isUnit_natCast_pow_of_neZero ℓ m f)).inv ≫ g) nat
+
 /-- The transposed sheaf transition of `𝒪_{E,X}(1)`, read through the identifications with
 `ν^*(Λ_m ⊗ μ_{ℓᵐ})`, on the generators `μ_{ℓⁿ⁺¹}`: it is the power map `μ_{ℓⁿ⁺¹} ⟶ μ_{ℓⁿ}`
 followed by the generators of `Λ_n ⊗ μ_{ℓⁿ}`. -/
