@@ -23,7 +23,10 @@ which the characteristics are invertible, are compatible with the derived pullba
 (`AlgebraicGeometry.Etale.derivedExtendScalarsTateShiftIso_hom_pullback`). Hence the Tate shift
 datum of `Ψ`, defined by pulling these identifications back from `Spec ℤ[1/n]`
 (`AlgebraicGeometry.Etale.reductionTateShiftData`), is given on every `X` by them
-(`AlgebraicGeometry.Etale.reductionTateShiftData_iso`).
+(`AlgebraicGeometry.Etale.reductionTateShiftData_iso`,
+`AlgebraicGeometry.Etale.reductionTateShiftData_iso_hom_natCast`). In weight one, the
+compatibility with the derived pullbacks is
+`AlgebraicGeometry.Etale.derivedExtendScalarsTateObjectIso_one_hom_pullback`.
 
 The proof works in degree zero: `Λ_X(d)` is the flat sheaf `(μₙ ⊗ Λ)^{⊗ d}` placed in degree
 zero, on which the commutation `Le^* ⋙ Ψ ⟶ Ψ ⋙ Le^*` is the sheaf-level commutation of the
@@ -171,6 +174,21 @@ lemma derivedExtendScalarsTateObjectIso_hom_pullback {U X : Scheme.{u}} (e : U �
       Category.id_comp]
   exact pullback_aux s₁.symm hκ' hK hpb hSh' hσ' hA'''
 
+/-- **The identifications `Ψ Λ_X(1) ≅ Λ'_X(1)` are compatible with the derived pullbacks**: the
+case `d = 1` of `AlgebraicGeometry.Etale.derivedExtendScalarsTateObjectIso_hom_pullback`, with the
+weight written as the integer `1`. -/
+lemma derivedExtendScalarsTateObjectIso_one_hom_pullback {U X : Scheme.{u}} (e : U ⟶ X)
+    [HasInvertibleExponent Λ U] [HasInvertibleExponent Λ' U] [HasInvertibleExponent Λ X]
+    [HasInvertibleExponent Λ' X] :
+    (derivedExtendScalars hρ ha U).map (leftDerivedUpperStarTateObjectIso (Λ := Λ) e 1).hom ≫
+        (derivedExtendScalarsTateObjectIso hρ ha U 1).hom =
+      (derivedExtendScalarsPullbackIso hρ ha e).hom.app _ ≫
+        (L((e)^*[ModuleCat.{u + 1} Λ'])).map (derivedExtendScalarsTateObjectIso hρ ha X 1).hom ≫
+        (leftDerivedUpperStarTateObjectIso (Λ := Λ') e 1).hom := by
+  have h := derivedExtendScalarsTateObjectIso_hom_pullback hρ ha e 1
+  rw [Nat.cast_one] at h
+  exact h
+
 attribute [local instance] derivedExtendScalarsCommShift
 
 /-- **The identifications `Ψ(Λ_X(d)[2d]) ≅ Λ'_X(d)[2d]` are compatible with the derived
@@ -213,5 +231,15 @@ theorem reductionTateShiftData_iso (X : Scheme.{u}) [HasInvertibleExponent Λ X]
     Iso.app_hom, derivedExtendScalarsPullbackIso_hom]
   rw [← h, ← Functor.map_comp_assoc, Iso.inv_hom_id, CategoryTheory.Functor.map_id,
     Category.id_comp]
+
+/-- **The Tate shift datum of the reduction in terms of the Tate twists**: in every weight `d ∈ ℕ`,
+its component at `X` is `Ψ(Λ_X(d)[2d]) ≅ (Ψ Λ_X(d))[2d] ≅ Λ'_X(d)[2d]`. -/
+lemma reductionTateShiftData_iso_hom_natCast (X : Scheme.{u}) [HasInvertibleExponent Λ X]
+    [HasInvertibleExponent Λ' X] (d : ℕ) :
+    ((reductionTateShiftData hρ ha).iso X d).hom =
+      ((derivedExtendScalars hρ ha X).commShiftIso (2 * (d : ℤ))).hom.app _ ≫
+        (derivedExtendScalarsTateObjectIso hρ ha X d).hom⟦2 * (d : ℤ)⟧' := by
+  rw [reductionTateShiftData_iso]
+  rfl
 
 end AlgebraicGeometry.Etale
