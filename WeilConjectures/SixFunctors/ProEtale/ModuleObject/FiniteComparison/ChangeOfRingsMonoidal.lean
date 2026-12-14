@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.RestrictScalarsMonoidal
 public import WeilConjectures.CategoryTheory.ModuleObjects.ExtendScalarsMonoidal
+public import WeilConjectures.CategoryTheory.ModuleObjects.ConstantRingSheafUnitProj
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.ChangeOfRings
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ResidueFieldModuleSheafMonoidal
 
@@ -19,10 +20,12 @@ module objects along `T_X ⟶ T'_X` with restriction of scalars of pro-étale sh
 along `ρ` is compatible with the tensor products: with the lax monoidal structures of both
 restrictions of scalars and the tensor isomorphisms
 `ProEtale.finiteCoefficientModEquivalenceTensorIso`
-(`ProEtale.map_μ_comap_comp_finiteCoefficientModEquivalenceComapIso_hom_app`). Both sides are
+(`ProEtale.map_μ_comap_comp_finiteCoefficientModEquivalenceComapIso_hom_app`), and with the units
+(`ProEtale.map_ε_comap_comp_finiteCoefficientModEquivalenceComapIso_hom_app`). Both sides are
 read on underlying abelian sheaves, where the identification is the identity and the tensor
 isomorphisms become the tensor maps of the underlying abelian sheaf functors
-(`ProEtale.tensorObjπ_comp_map_finiteCoefficientModEquivalenceTensorIso_hom`). We also record the
+(`ProEtale.tensorObjπ_comp_map_finiteCoefficientModEquivalenceTensorIso_hom`,
+`ProEtale.ε_comp_map_finiteCoefficientModEquivalenceUnitIso_inv`). We also record the
 naturality of these tensor isomorphisms in both variables
 (`ProEtale.finiteCoefficientModEquivalenceTensorIso_hom_naturality`).
 -/
@@ -106,5 +109,51 @@ lemma finiteCoefficientModEquivalenceTensorIso_hom_naturality
   dsimp at h₁ h₂
   rw [MonoidalCategory.tensorHom_def, Functor.map_comp, Category.assoc, h₂, reassoc_of% h₁,
     MonoidalCategory.tensorHom_def]
+
+
+variable (T) in
+/-- On underlying abelian sheaves, the unit map of the underlying abelian sheaf functor followed by
+the inverse of the unit isomorphism `finiteCoefficientModEquivalenceUnitIso` is the unit of the
+coefficient ring `T_X`. -/
+@[reassoc]
+lemma ε_comp_map_finiteCoefficientModEquivalenceUnitIso_inv :
+    Functor.LaxMonoidal.ε (sheafCompose (Scheme.ProEt.topology X)
+        (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})) ≫
+      (sheafCompose (Scheme.ProEt.topology X)
+        (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})).map
+        (finiteCoefficientModEquivalenceUnitIso X T).inv =
+    η[condensedRingObj (Profinite.continuousMapRingObj T) X] := by
+  rw [finiteCoefficientModEquivalenceUnitIso, Iso.trans_inv, Functor.map_comp,
+    Sheaf.ε_comp_map_modToSheafModuleUnitIso_inv_assoc]
+  exact IsMonHom.one_hom (constRingSheafToCondensedRingObj X T)
+
+/-- **The change of finite coefficient rings is monoidal**, unit version: the identification
+`finiteCoefficientModEquivalenceComapIso` is compatible with the units of the lax monoidal
+restrictions of scalars and the unit isomorphisms `finiteCoefficientModEquivalenceUnitIso`. -/
+lemma map_ε_comap_comp_finiteCoefficientModEquivalenceComapIso_hom_app :
+    letI := Mod.comapLaxMonoidal (coefficientMap (Profinite.continuousMapRingObjMap.{u} ρ
+        continuous_of_discreteTopology) X)
+    (finiteCoefficientModEquivalence X T).functor.map
+        (Functor.LaxMonoidal.ε (Mod.comap (coefficientMap (Profinite.continuousMapRingObjMap.{u} ρ
+          continuous_of_discreteTopology) X))) ≫
+      (finiteCoefficientModEquivalenceComapIso X ρ).hom.app (𝟙_ _) =
+    (finiteCoefficientModEquivalenceUnitIso X T).hom ≫
+      Functor.LaxMonoidal.ε (Sheaf.restrictScalars (Scheme.ProEt.topology X) ρ.ulift) ≫
+      (Sheaf.restrictScalars (Scheme.ProEt.topology X) ρ.ulift).map
+        (finiteCoefficientModEquivalenceUnitIso X T').inv := by
+  let F := sheafCompose (Scheme.ProEt.topology X)
+    (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} T)) Ab.{u + 1})
+  let ψ := coefficientMap (Profinite.continuousMapRingObjMap.{u} ρ continuous_of_discreteTopology) X
+  let := Mod.comapLaxMonoidal ψ
+  have hc : F.map ((finiteCoefficientModEquivalenceComapIso X ρ).hom.app (𝟙_ _)) = 𝟙 _ :=
+    (Sheaf.sheafCompose_map_isoOfSheafComposeForget₂_hom_app (Λ := ULift.{u + 1} T) _ _ _).trans
+      rfl
+  rw [← cancel_epi (finiteCoefficientModEquivalenceUnitIso X T).inv, Iso.inv_hom_id_assoc]
+  apply Sheaf.unit_hom_ext_of_ε_sheafComposeForget₂
+  simp only [Functor.map_comp]
+  rw [ε_comp_map_finiteCoefficientModEquivalenceUnitIso_inv_assoc, hc,
+    Sheaf.ε_sheafComposeForget₂_comp_map_ε_restrictScalars_assoc]
+  erw [Category.comp_id]
+  exact (IsMonHom.one_hom ψ).trans (ε_comp_map_finiteCoefficientModEquivalenceUnitIso_inv X T').symm
 
 end AlgebraicGeometry.ProEtale
