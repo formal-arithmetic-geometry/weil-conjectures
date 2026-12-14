@@ -15798,11 +15798,8 @@ public import WeilConjectures.CategoryTheory.ModuleObjects.DerivedExtendScalarsB
 public import WeilConjectures.CategoryTheory.ModuleObjects.DerivedExtendScalarsComp
 public import WeilConjectures.CategoryTheory.ModuleObjects.DerivedExtendScalarsCompCounit
 public import WeilConjectures.CategoryTheory.ModuleObjects.DerivedExtendScalarsCompLevelwise
-<<<<<<< HEAD
-public import WeilConjectures.CategoryTheory.ModuleObjects.DerivedExtendScalarsCompSingle
-=======
 public import WeilConjectures.CategoryTheory.ModuleObjects.DerivedExtendScalarsCompMonoidal
->>>>>>> origin/master
+public import WeilConjectures.CategoryTheory.ModuleObjects.DerivedExtendScalarsCompSingle
 public import WeilConjectures.CategoryTheory.ModuleObjects.DerivedExtendScalarsId
 public import WeilConjectures.CategoryTheory.ModuleObjects.DerivedExtendScalarsIhom
 public import WeilConjectures.CategoryTheory.ModuleObjects.DerivedExtendScalarsIhomOfProjection
