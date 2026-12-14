@@ -1,0 +1,11 @@
+# Binder context alignment for the four map comparisons
+
+The original `map` body comparison at event 589679 has twelve local declarations. Its first nine outer free variables are exactly the same Exprs as the first nine in the `map_comp` proposition context. The three additional locals are `X = _kernel_fresh.79986`, `Y = _kernel_fresh.79987`, and `f = _kernel_fresh.79988`.
+
+The original `map_comp` Eq argument comparisons A and C, and the M3/M4 pairs extracted as C's application arguments 5 and 6, share one fourteen-local context. Its added locals are `X = _kernel_fresh.1493632`, `Y = _kernel_fresh.1493633`, `Z = _kernel_fresh.1493634`, `f = _kernel_fresh.1493635`, and `g = _kernel_fresh.1493636`.
+
+The explicit embedding sends M1's `X`, `Y`, and `f` to the proof context's `X`, `Y`, and `f`. The local types of `X` and `Y` are structurally equal before substitution. The type of M1's `f` is structurally equal to the proof `f` type after replacing its `X` and `Y` free variables. The proof context adds `Z` and `g` without changing those obligations. This establishes a type-preserving context-aligned comparison for M1 versus M3/M4; their original free-variable Exprs are different, so that replay is not an exact original-expression cache test.
+
+The observer's context-aligned replay checks exact equality of the first nine free variables and all three aligned local types before comparing any substituted M1 pair. It records whether the aligned M1 body pair becomes structurally identical to M3. A and C and the extracted M3/M4 pairs need no substitution: their pairs and fourteen-local context are captured together from the original Eq proposition.
+
+The exact selected Expr reprs also establish the inner lift correspondence. After that validated X/Y/f substitution, the M1 lift at call 1766461 and M3 lift at call 38028749 have byte-identical LEFT and RIGHT reprs (761,390,861 and 833,491,094 bytes), and all twelve side-specific reprs of their six application arguments have matching SHA256 digests. `m1-m3-lift-repr-alignment.tsv` records every digest and byte count. This is a context-aligned identity of the lift Exprs, not an original-context cache hit; the original local FVar IDs differ.

@@ -1,0 +1,11 @@
+# Four-map observer provenance
+
+The isolated observer source is archived as `w4/observer-type_checker.cpp.zst` (SHA256 `b64ec027663ecfcd6898c1ffb1e12eef2f6e7dded02850c61f1232642a4d4b25`). The rebuilt `lean` executable has SHA256 `1a3c9d564b6c2c6ddffcbf106a25c92945d5c7a23c54a152437218eae43fc62c`. This source adds selected Expr/context capture, independent same-checker sequence replay, exact success-cache key logging, cache-hit ancestry and source intervals, and bounded inferred-Type hash/skeleton capture. It changes no DefEq result, reducibility hint, or kernel decision.
+
+The owned consumer driver is archived as `w4/RealKernel.lean.zst` (SHA256 `294e63516e18963fb762945bece11903eb908d3b227ff371591b8b1a0fe0380b`). Runner, reducer, and resource-ledger scripts are archived as `w4/reproduction-scripts.tar.zst` (SHA256 `44d69a7e9d80801877af50a53ff84dcbac3fa45c2a623094fa7d8aa893a9b3cb`). Both archives were validated before worktree removal.
+
+Runs use `-Dbackward.isDefEq.respectTransparency=false`, `-DmaxSynthPendingDepth=3`, `-DmaxHeartbeats=800000`, `LAKE_JOBS=8`, and a 3600-second process timeout. The unchanged fresh-consumer root recheck was made with the prior counter-only observer before these selected/type/cache probes. Its fixed result is 721,865,781 target Kernel HB, 718,647,936 final DefEq HB, 43,909,377 recursive calls, depth 116, root hashes 1400702302/2936456747.
+
+`resource-observations.tsv` reduces fourteen recorded launch headers and one live final-audit sample. The launch headers record machine load, disk use, and global Lean/lake process counts; their experimental count is from the coordinator's launch/stop record. A global `lake` count includes `lake serve`, so the launch headers alone do not determine whether `lake build` was active. The live sample checks that condition directly. The largest recorded experimental count is three and the recorded disk use is 86%.
+
+Selected-expression and cache-order replays leave inference disabled and use root or same-checker replay heartbeat classes as labelled in their output. Separate type probes infer types and therefore do not supply unchanged-root timing. Compressed type evidence for M4 is `w4/type-28620133-all.txt.zst` (SHA256 `2e688ef296d8b8e363a680347814dd4fe0b4779d0a75850fdaba02e5c9fd38f0`); further type-probe checksums are in the capture manifest.
