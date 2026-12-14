@@ -14600,6 +14600,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.SmoothPurity.UnitAdjunct
 public import WeilConjectures.CategoryTheory.Adjunction.SquareCompatible
 public import WeilConjectures.CategoryTheory.Adjunction.SquareCompatibleIsIso
 public import WeilConjectures.CategoryTheory.Adjunction.SquareCompatibleMate
+public import WeilConjectures.CategoryTheory.Adjunction.SquareCompatibleMateCounit
 public import WeilConjectures.CategoryTheory.Adjunction.SquareCompatibleMateTransport
 public import WeilConjectures.CategoryTheory.Adjunction.SquareCompatiblePaste
 public import WeilConjectures.CategoryTheory.Adjunction.SupportedRestriction
