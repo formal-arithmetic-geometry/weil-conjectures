@@ -11,6 +11,7 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryS
 public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategorySquareIsoSymm
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalarsQuotientPullback
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.ChangeOfRings
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.RestrictScalarsCube
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.UpperStarDerived
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.RestrictScalarsMate
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ChangeOfCoefficientsMate
@@ -217,17 +218,6 @@ theorem leftDerivedUpperStarFiniteCoefficientDerivedEquivalenceIso_hom_app_comp_
   simp only [Category.assoc] at key'
   convert key' using 2
   all_goals rfl
-
-variable (T) in
-/-- The commutation `f^* ⋙ Φ_X ≅ Φ_Y ⋙ f^*` of the comparison of the two models of finite
-coefficients with the pullbacks is the mate, under the adjunctions `f^* ⊣ f_*`, of its
-commutation `f_* ⋙ Φ_Y ≅ Φ_X ⋙ f_*` with the pushforwards. -/
-lemma mateEquiv_upperStarFiniteCoefficientModEquivalenceIso_inv :
-    mateEquiv (CondensedRing.upperStarLowerStarAdjunction (Profinite.continuousMapRingObj T) f)
-      (upperStarLowerStarAdjunction (ModuleCat.{u + 1} (ULift.{u + 1} T)) f)
-      (upperStarFiniteCoefficientModEquivalenceIso f T).inv =
-    (lowerStarFiniteCoefficientModEquivalenceIso f T).hom :=
-  mateEquiv_conjugateIsoEquiv_symm_inverseCompIso _ _ _ _ _
 
 end AlgebraicGeometry.ProEtale
 
