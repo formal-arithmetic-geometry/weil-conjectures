@@ -94,7 +94,7 @@ private theorem valuation_pow_sub_lt_one (S T : (𝒟₂).Ω)
     refine lt_of_le_of_lt (v₂.map_add _ _) (max_lt ?_ ?_)
     · rw [map_mul]; exact (mul_le_of_le_one_left zero_le hS).trans_lt ih
     · rw [map_mul, map_pow]
-      exact (mul_le_of_le_one_left zero_le (pow_le_one' hT _)).trans_lt hST
+      exact (mul_le_of_le_one_left zero_le (pow_le_one hT _)).trans_lt hST
 
 omit [IsAlgClosed Ω₁] [IsAlgClosed Ω₂] [IsSepClosed κ] in
 private theorem transported_discrete_valuation
@@ -380,12 +380,12 @@ theorem exists_pow_root_of_mixedChar (p : ℕ) [Fact p.Prime] [CharZero Ω₁]
       sum_mem fun k _ ↦ mul_mem (H.ΩMap_mem_compositum _ (hy k).1) (pow_mem hz _)
     have hZ1 : v₂ Z ≤ 1 := v₂.map_sum_le fun k _ ↦ by
       rw [map_mul, map_pow]
-      exact mul_le_one' (hy1 k) (pow_le_one' hz1 _)
+      exact mul_le_one (hy1 k) (pow_le_one hz1 _)
     have hZp : v₂ (Z ^ p - ∑ k ∈ Finset.range N, Γ (y k) ^ p * (z ^ p) ^ k) < 1 := by
       have h := (valuation_sum_pow_sub_sum_pow_le p hp (Finset.range N)
-        (fun k ↦ Γ (y k) * z ^ k) (v := v₂) (μ := 1) fun k _ ↦ pow_le_one' (by
+        (fun k ↦ Γ (y k) * z ^ k) (v := v₂) (μ := 1) fun k _ ↦ pow_le_one (by
           rw [map_mul, map_pow]
-          exact mul_le_one' (hy1 k) (pow_le_one' hz1 _)) _).2
+          exact mul_le_one (hy1 k) (pow_le_one hz1 _)) _).2
       have e : ∑ k ∈ Finset.range N, (Γ (y k) * z ^ k) ^ p =
           ∑ k ∈ Finset.range N, Γ (y k) ^ p * (z ^ p) ^ k :=
         Finset.sum_congr rfl fun k _ ↦ by rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm k p]
@@ -394,15 +394,15 @@ theorem exists_pow_root_of_mixedChar (p : ℕ) [Fact p.Prime] [CharZero Ω₁]
     have hS1 : v₂ S ≤ 1 := by
       have : S = z ^ p - (z ^ p - S) := by ring
       rw [this]
-      exact v₂.map_sub_le (by rw [map_pow]; exact pow_le_one' hz1 _) hlt.le
+      exact v₂.map_sub_le (by rw [map_pow]; exact pow_le_one hz1 _) hlt.le
     have h2 : v₂ (∑ k ∈ Finset.range N, Γ (y k) ^ p * S ^ k -
         ∑ k ∈ Finset.range N, Γ (y k) ^ p * (z ^ p) ^ k) < 1 := by
       rw [← Finset.sum_sub_distrib]
       refine v₂.map_sum_lt one_ne_zero fun k _ ↦ ?_
       rw [← mul_sub, map_mul, map_pow]
-      refine (mul_le_of_le_one_left zero_le (pow_le_one' (hy1 k) _)).trans_lt ?_
+      refine (mul_le_of_le_one_left zero_le (pow_le_one (hy1 k) _)).trans_lt ?_
       refine valuation_pow_sub_lt_one ha₂ halg₂ hb₂ S (z ^ p) hS1
-        (by rw [map_pow]; exact pow_le_one' hz1 _) ?_ k
+        (by rw [map_pow]; exact pow_le_one hz1 _) ?_ k
       rw [← v₂.map_neg, neg_sub]
       exact hlt
     have h3 : v₂ ((𝒟₂).a x₂ - Z ^ p) < 1 := by

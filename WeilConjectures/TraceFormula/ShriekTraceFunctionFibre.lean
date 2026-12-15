@@ -76,7 +76,7 @@ lemma homologyUnitEndRingHom_injective :
     Function.Injective (homologyUnitEndRingHom ℓ X) := by
   intro a b h
   simp only [homologyUnitEndRingHom, RingHom.coe_comp, Function.comp_apply,
-    RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom] at h
+    RingEquiv.toRingHom_eq_coe] at h
   have h₁ := (RingEquiv.injective _) h
   have h₂ := (RingEquiv.injective (asIso (Functor.LaxMonoidal.ε
     (DerivedCategory.Qh (C := CategoryTheory.Mod (Sheaf (Scheme.ProEt.topology X.left) Ab.{u + 1})
