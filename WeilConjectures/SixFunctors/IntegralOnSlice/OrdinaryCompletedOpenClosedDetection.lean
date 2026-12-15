@@ -105,20 +105,10 @@ private theorem sliceModuleTransportDirect
       (Category.id_comp (c.inv.hom.app U))).trans hc
   have : e.symm.functor.IsContinuous K J := inferInstanceAs (e.inverse.IsContinuous K J)
   have : e.symm.inverse.IsContinuous J K := inferInstanceAs (e.functor.IsContinuous J K)
-  have := Functor.isContinuous_comp e.symm.inverse e.symm.functor J K J
-  have := Functor.isContinuous_comp e.symm.functor e.symm.inverse K J K
-  have H₁' : SheafOfModules.pushforwardIdHom R ≫
-      (Functor.sheafPushforwardContinuousNatTrans e.symm.counit RingCat J J).app R =
-        SheafOfModules.pushforwardCompHom ψ c.hom := by
-    ext U : 3
-    simpa using NatTrans.congr_app H₁ U
-  have H₂' : SheafOfModules.pushforwardCompHom c.hom ψ ≫
-      (Functor.sheafPushforwardContinuousNatTrans e.symm.unit RingCat K K).app S =
-        SheafOfModules.pushforwardIdHom S := by
-    ext U : 3
-    simpa using NatTrans.congr_app H₂ U
   let q : SheafOfModules.{r} R ≌ SheafOfModules.{r} S :=
-    SheafOfModules.pushforwardPushforwardEquivalence.{r} e.symm c.hom ψ H₁' H₂'
+    SheafOfModules.pushforwardPushforwardEquivalence.{r} e.symm c.hom ψ
+      (by ext U : 3; simpa using NatTrans.congr_app H₁ U)
+      (by ext U : 3; simpa using NatTrans.congr_app H₂ U)
   exact ⟨q, rfl⟩
 
 private theorem ordinaryOpenSliceComparison
@@ -191,21 +181,9 @@ private theorem ordinaryOpenSliceComparison
     change c.hom.hom.app W ≫ R.obj.map (𝟙 (G.op.obj W)) = c.hom.hom.app W
     rw [R.obj.map_id]
     exact Category.comp_id _
-  have := Functor.isContinuous_comp (MorphismProperty.Over.pullback @WeaklyEtale ⊤ V.hom) G
-    (ProEt.topology X) (ProEt.topology V.left) (ProEt.topology X)
-  have := Functor.isContinuous_comp G (MorphismProperty.Over.pullback @WeaklyEtale ⊤ V.hom)
-    (ProEt.topology V.left) (ProEt.topology X) (ProEt.topology V.left)
-  have H₁' : SheafOfModules.pushforwardIdHom R ≫
-      (Functor.sheafPushforwardContinuousNatTrans a.counit RingCat _ _).app R =
-        SheafOfModules.pushforwardCompHom ψ c.hom := by
-    ext U : 3
-    simpa using NatTrans.congr_app H₁ U
-  have H₂' : SheafOfModules.pushforwardCompHom c.hom ψ ≫
-      (Functor.sheafPushforwardContinuousNatTrans a.unit RingCat _ _).app S =
-        SheafOfModules.pushforwardIdHom S := by
-    ext U : 3
-    simpa using NatTrans.congr_app H₂ U
-  let d := SheafOfModules.pushforwardPushforwardAdj a c.hom ψ H₁' H₂'
+  let d := SheafOfModules.pushforwardPushforwardAdj a c.hom ψ
+    (by ext U : 3; simpa using NatTrans.congr_app H₁ U)
+    (by ext U : 3; simpa using NatTrans.congr_app H₂ U)
   let z := (ordinaryAdjunction l E V.hom).leftAdjointUniq d
   have := ProEt.sliceDense X V
   have : ((ProEt.sliceEquiv X V).inverse ⋙ Over.forget V).IsContinuous
@@ -219,7 +197,7 @@ private theorem ordinaryOpenSliceComparison
       SheafOfModules.pushforwardComp.{max u (t + 1)}
         (F := (ProEt.sliceEquiv X V).inverse) (G := Over.forget V)
         (R := R.over V) (R' := R) c.hom (𝟙 (R.over V)) ≪≫
-      SheafOfModules.pushforwardCongr (by simp)
+      SheafOfModules.pushforwardCongr (by ext U x; rfl)
   refine ⟨q.symm, ⟨?_⟩⟩
   exact Functor.isoWhiskerRight (z ≪≫ k.symm) q.inverse ≪≫
     Functor.associator _ _ _ ≪≫
