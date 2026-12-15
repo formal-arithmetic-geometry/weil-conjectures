@@ -64,7 +64,7 @@ theorem pbc_adic_unlifted_perfect_charts
       (Padic.coefficientExtensionIntegersEquiv l σ)
     rw [Ideal.map_span, Set.image_singleton] at h ⊢
     have h' := congrArg (Ideal.map (ULift.ringEquiv.symm : Padic.coefficientExtensionIntegers l E₀
-      ≃+* PbcIntegralRing l E₀)) h
+      ≃+* PbcIntegralRing l E₀).toRingHom) h
     rw [Ideal.map_span, Ideal.map_span, Set.image_singleton, Set.image_singleton] at h'
     exact h'
   have hl' : IsUnit (l : Γ(T, ⊤)) :=
