@@ -99,6 +99,19 @@ noncomputable def finiteCoefficientDerivedEquivalenceComapIso :
     Functor.mapDerivedCategoryNatIso (finiteCoefficientModEquivalenceComapIso X ρ) ≪≫
     (Functor.mapDerivedCategoryCompIso _ _).symm
 
+/-- Restriction of scalars of module objects along `T_Y ⟶ T'_Y` after the inverse of the derived
+comparison is the inverse of the derived comparison after restriction of scalars of sheaves. -/
+noncomputable def finiteCoefficientDerivedEquivalenceInverseComapIso (ρ : T →+* T')
+    (Y : Scheme.{u}) :
+    (finiteCoefficientDerivedEquivalence Y T').inverse ⋙
+        (Mod.comap (coefficientMap (Profinite.continuousMapRingObjMap.{u} ρ
+          continuous_of_discreteTopology) Y)).mapDerivedCategory ≅
+      Sheaf.derivedRestrictScalars (Scheme.ProEt.topology Y) ρ.ulift ⋙
+        (finiteCoefficientDerivedEquivalence Y T).inverse :=
+  Iso.inverseCompIso
+    (Iso.isoCompInverse (finiteCoefficientDerivedEquivalenceComapIso Y ρ) ≪≫
+      Functor.associator _ _ _)
+
 variable {ρ} (hρ : Function.Surjective ρ) {a : ULift.{u + 1} T}
   (ha : RingHom.ker ρ.ulift = Ideal.span {a})
 

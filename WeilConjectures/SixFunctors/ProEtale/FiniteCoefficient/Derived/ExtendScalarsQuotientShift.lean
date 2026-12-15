@@ -110,8 +110,7 @@ instance commShift_derivedRestrictScalarsCompComparisonUpperStarIso_hom :
   simp only [Iso.trans_hom, Iso.symm_hom]
   infer_instance
 
-/-- The commutation `ν^* Ψ ≅ Ψ ν^*` commutes with the shifts: it is the mate of the commutation
-of `Res` with `ν^*` (`comparisonUpperStarDerivedExtendScalarsIso_hom_eq`). -/
+/-- The commutation `ν^* Ψ ≅ Ψ ν^*` commutes with the shifts. -/
 instance commShift_comparisonUpperStarDerivedExtendScalarsIso_hom :
     NatTrans.CommShift (comparisonUpperStarDerivedExtendScalarsIso hφ ha X).hom ℤ := by
   rw [comparisonUpperStarDerivedExtendScalarsIso_hom_eq]
