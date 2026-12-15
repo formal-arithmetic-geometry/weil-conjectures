@@ -575,10 +575,10 @@ private theorem openSliceModules_isEquivalence {X : Scheme.{u}} (U : X.ProEt) (A
     ⟨{ app := fun _ ↦ 𝟙 _
        naturality := fun _ _ _ ↦ rfl }⟩
     (by
-      ext V : 2
+      ext V : 3
       exact ((latticeModuleRing U.left A).obj.map_id V).trans rfl)
     (by
-      ext V : 2
+      ext V : 3
       exact (((latticeModuleRing X A).over U).obj.map_id V).trans rfl)
     ).isEquivalence_functor
 

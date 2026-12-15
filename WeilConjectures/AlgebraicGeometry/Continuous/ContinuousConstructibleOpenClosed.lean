@@ -302,7 +302,8 @@ private def continuousRestrictionIsoPullback {X : Scheme.{u}} (U : X.ProEt) :
       simp only [a]
       exact pullback.lift_fst _ _ _
     exact congrArg (fun g ↦ s.down (g x)) h
-  exact (SheafOfModules.pushforwardPushforwardAdj a φ ψ H₁ H₂).leftAdjointUniq
+  exact (SheafOfModules.pushforwardPushforwardAdj a φ ψ
+    (by ext1; exact (Category.id_comp _).trans H₁) (by ext1; exact H₂)).leftAdjointUniq
     ((continuousModulePullbackAdjunction A U.hom).ofNatIsoRight
       (continuousModuleDirectImageIso A U.hom))
 
