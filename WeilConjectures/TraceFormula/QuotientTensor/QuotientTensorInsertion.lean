@@ -256,23 +256,9 @@ private theorem finiteDirectImage_equivalence (n : ℕ) :
         _ = ρ ≫ 𝟙 _ ≫ inv ρ := congrArg (fun h ↦ ρ ≫ h ≫ inv ρ) ht
         _ = _ := by simp
     exact congrArg (fun h ↦ h.hom) hh
-  have := Functor.isContinuous_comp e.inverse e.functor
-    (ProEt.topology X) (ProEt.topology Y) (ProEt.topology X)
-  have := Functor.isContinuous_comp e.functor e.inverse
-    (ProEt.topology Y) (ProEt.topology X) (ProEt.topology Y)
-  have H₁' : SheafOfModules.pushforwardIdHom (integralCoefficientSheaf l E X n) ≫
-      (Functor.sheafPushforwardContinuousNatTrans e.counit RingCat _ _).app
-        (integralCoefficientSheaf l E X n) =
-        SheafOfModules.pushforwardCompHom ψ ρ := by
-    ext U : 3
-    simpa using NatTrans.congr_app H₁ U
-  have H₂' : SheafOfModules.pushforwardCompHom ρ ψ ≫
-      (Functor.sheafPushforwardContinuousNatTrans e.unit RingCat _ _).app
-        (integralCoefficientSheaf l E Y n) =
-        SheafOfModules.pushforwardIdHom (integralCoefficientSheaf l E Y n) := by
-    ext U : 3
-    simpa using NatTrans.congr_app H₂ U
-  exact (SheafOfModules.pushforwardPushforwardEquivalence e ρ ψ H₁' H₂').isEquivalence_functor
+  exact (SheafOfModules.pushforwardPushforwardEquivalence e ρ ψ
+      (by ext U : 3; simpa using NatTrans.congr_app H₁ U)
+      (by ext U : 3; simpa using NatTrans.congr_app H₂ U)).isEquivalence_functor
 
 private theorem tensorUnit_bijective (n : ℕ)
     (K : CochainComplex (integralOperationsFiniteModules l E Y n) ℤ)

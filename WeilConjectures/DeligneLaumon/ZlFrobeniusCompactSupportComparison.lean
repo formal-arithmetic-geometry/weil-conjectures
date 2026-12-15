@@ -192,20 +192,10 @@ private theorem pushforward_of_ringIso_isEquivalence
       (Category.id_comp (c.inv.hom.app U))).trans hc
   have : e.symm.functor.IsContinuous K J := inferInstanceAs (e.inverse.IsContinuous K J)
   have : e.symm.inverse.IsContinuous J K := inferInstanceAs (e.functor.IsContinuous J K)
-  have := Functor.isContinuous_comp e.symm.inverse e.symm.functor J K J
-  have := Functor.isContinuous_comp e.symm.functor e.symm.inverse K J K
-  have H₁' : SheafOfModules.pushforwardIdHom R ≫
-      (Functor.sheafPushforwardContinuousNatTrans e.symm.counit RingCat J J).app R =
-        SheafOfModules.pushforwardCompHom ψ c.hom := by
-    ext U : 3
-    simpa using NatTrans.congr_app H₁ U
-  have H₂' : SheafOfModules.pushforwardCompHom c.hom ψ ≫
-      (Functor.sheafPushforwardContinuousNatTrans e.symm.unit RingCat K K).app S =
-        SheafOfModules.pushforwardIdHom S := by
-    ext U : 3
-    simpa using NatTrans.congr_app H₂ U
   exact inferInstanceAs
-    (SheafOfModules.pushforwardPushforwardEquivalence e.symm c.hom ψ H₁' H₂').functor.IsEquivalence
+    (SheafOfModules.pushforwardPushforwardEquivalence e.symm c.hom ψ
+      (by ext U : 3; simpa using NatTrans.congr_app H₁ U)
+      (by ext U : 3; simpa using NatTrans.congr_app H₂ U)).functor.IsEquivalence
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in

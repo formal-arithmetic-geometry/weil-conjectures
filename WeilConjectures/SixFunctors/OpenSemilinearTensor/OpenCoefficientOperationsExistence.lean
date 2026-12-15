@@ -305,8 +305,6 @@ private theorem inverseStructuralMap_unit :
 private def moduleSiteEquivalence : SheafOfModules.{v} R ≌ SheafOfModules.{v} S := by
   have : e.symm.functor.IsContinuous K J := inferInstanceAs (e.inverse.IsContinuous K J)
   have : e.symm.inverse.IsContinuous J K := inferInstanceAs (e.functor.IsContinuous J K)
-  have := Functor.isContinuous_comp e.symm.inverse e.symm.functor J K J
-  have := Functor.isContinuous_comp e.symm.functor e.symm.inverse K J K
   refine SheafOfModules.pushforwardPushforwardEquivalence e.symm c.hom
     (inverseStructuralMap J K e R S c) ?_ ?_
   · ext U : 3
