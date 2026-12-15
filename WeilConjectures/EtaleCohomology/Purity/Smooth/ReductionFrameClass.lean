@@ -30,18 +30,20 @@ as soon as
   (`AlgebraicGeometry.Etale.derivedExtendScalarsTateObjectIso`), and the latter is compatible
   with the restriction to `U_f`.
 
-Indeed `Ψ` carries the Kummer classes to the Kummer classes through the transposes of the
-`d`-th power map `μₙ ⟶ μ_{n'}` (`AlgebraicGeometry.Etale.derivedExtendScalars_map_kummerClassOf`),
-which is the identification of the Tate twists
-(`AlgebraicGeometry.Etale.derivedExtendScalarsTateTwistObjectOneKummerMap_eq`), and it commutes
-with the localization boundaries
-(`Etale.reductionSupportedCoefficientChange_mapSupportedClass_localizationBoundaryClass`).
-
 If moreover `Ψ` carries the unit class and the cup products with supports to those over `Λ'`,
 it preserves the Kummer boundaries
 (`AlgebraicGeometry.Etale.reductionSupportedCoefficientChange_preservesKummerBoundaries`), hence
 the frame classes
 (`SupportedCoefficientChange.PreservesKummerBoundaries.mapSupportedClass_frameClass`).
+
+## Implementation details
+
+`Ψ` carries the Kummer classes to the Kummer classes through the transposes of the
+`d`-th power map `μₙ ⟶ μ_{n'}` (`AlgebraicGeometry.Etale.derivedExtendScalars_map_kummerClassOf`),
+which is the identification of the Tate twists
+(`AlgebraicGeometry.Etale.derivedExtendScalarsTateTwistObjectOneKummerMap_eq`), and it commutes
+with the localization boundaries
+(`Etale.reductionSupportedCoefficientChange_mapSupportedClass_localizationBoundaryClass`).
 -/
 
 @[expose] public section

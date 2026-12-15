@@ -23,8 +23,13 @@ Through these identifications, the transposes under `Ψ ⊣ Res` of the changes 
 `Ψ Λ_X ⟶ Λ'_X` (`AlgebraicGeometry.Etale.derivedExtendScalarsConstantComplexKummerMap`) and
 `Ψ Λ_X(1) ⟶ Λ'_X(1)` (`AlgebraicGeometry.Etale.derivedExtendScalarsTateTwistObjectOneKummerMap`),
 and `Ψ` carries `κ(v)` over `Λ` to `κ(v)` over `Λ'` through them
-(`AlgebraicGeometry.Etale.derivedExtendScalars_map_kummerClassOf`). This is the compatibility
-of the reduction of coefficients with the Kummer classes needed for the frame classes.
+(`AlgebraicGeometry.Etale.derivedExtendScalars_map_kummerClassOf`).
+
+## Implementation details
+
+The unfolding lemmas for `AlgebraicGeometry.Etale.tateTwistObjectOneIso` are stated, not obtained
+by unfolding, so that their terms carry the same proofs as the other statements: this keeps the
+kernel from unfolding the single functor.
 -/
 
 @[expose] public section
@@ -196,8 +201,6 @@ private lemma map_comp_comp_comp_eq_of_naturality {𝒟 𝒟' 𝒮 : Type*} [Cat
   subst key
   simp only [Functor.map_comp, Category.assoc, reassoc_of% hn]
 
--- The unfolding lemmas below are stated, not obtained by unfolding, so that their terms carry the
--- same proofs as the other statements: this keeps the kernel from unfolding the single functor.
 omit [NeZero (ringChar Λ)] [HasInvertibleExponent Λ X] in
 private lemma tateTwistObjectOneIso_eq_trans (Γ : Type (u + 1)) [CommRing Γ]
     [NeZero (ringChar Γ)] [HasInvertibleExponent Γ X] :

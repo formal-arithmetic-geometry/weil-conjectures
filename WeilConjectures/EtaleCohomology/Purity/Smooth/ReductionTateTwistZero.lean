@@ -15,6 +15,12 @@ principal kernel. In weight zero, the identification `Ψ Λ_X(0) ≅ Λ'_X(0)` o
 (`AlgebraicGeometry.Etale.derivedExtendScalarsTateObjectIso`) is, through `Λ_X(0) ≅ Λ_X`, the unit
 comparison `Ψ Λ_X ≅ Λ'_X` of the monoidal functor `Ψ`
 (`AlgebraicGeometry.Etale.derivedExtendScalarsTateObjectIso_zero_hom`).
+
+## Implementation details
+
+The unfolding lemmas of the section `Unfold` are stated rather than obtained by unfolding: their
+terms then carry the same proofs as the statements, which keeps the kernel from unfolding the
+derived single functors when they are compared.
 -/
 
 @[expose] public section
@@ -31,10 +37,6 @@ open Scheme Functor.OplaxMonoidal Functor.LaxMonoidal
 
 variable (X : Scheme.{u})
 section Unfold
-
-/-! The unfolding lemmas of this section are stated rather than obtained by unfolding: their
-terms then carry the same proofs as the statements, which keeps the kernel from unfolding the
-derived single functors when they are compared. -/
 
 variable (Γ : Type (u + 1)) [CommRing Γ] [NeZero (ringChar Γ)] [HasInvertibleExponent Γ X]
 
