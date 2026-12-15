@@ -52,7 +52,7 @@ private theorem exists_completion_algEquiv_of_bijective_truncations
       (RingHom.ker ε.toRingHom).comap f.toRingHom)
     (htrunc : ∀ k : ℕ, Function.Bijective
       (Ideal.quotientMapₐ ((RingHom.ker ε.toRingHom) ^ k) f
-        ((pow_le_pow_left' hf k).trans (Ideal.le_comap_pow f.toRingHom k)))) :
+        ((pow_le_pow_left hf k).trans (Ideal.le_comap_pow f.toRingHom k)))) :
     ∃ e : AdicCompletion (RingHom.ker ε.toRingHom) C ≃ₐ[B]
         MvPowerSeries (Fin n) B,
       ∀ c : C, MvPowerSeries.constantCoeff
@@ -62,7 +62,7 @@ private theorem exists_completion_algEquiv_of_bijective_truncations
   let J := MvPolynomial.idealOfVars (Fin n) B
   let q (k : ℕ) : MvPolynomial (Fin n) B ⧸ J ^ k →ₐ[B] C ⧸ I ^ k :=
     Ideal.quotientMapₐ (I ^ k) f
-      ((pow_le_pow_left' hf k).trans (Ideal.le_comap_pow f.toRingHom k))
+      ((pow_le_pow_left hf k).trans (Ideal.le_comap_pow f.toRingHom k))
   let e (k : ℕ) := AlgEquiv.ofBijective (q k) (htrunc k)
   have hq {m k : ℕ} (h : m ≤ k) (x : MvPolynomial (Fin n) B ⧸ J ^ k) :
       Ideal.Quotient.factorₐ B (Ideal.pow_le_pow_right h) (e k x) =

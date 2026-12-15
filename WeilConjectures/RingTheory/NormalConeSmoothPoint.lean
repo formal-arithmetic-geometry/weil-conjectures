@@ -97,8 +97,7 @@ lemma mvPolynomialOriginReesQuotEquiv_C (c : C) :
         (MvPolynomial.map_surjective _ fun c ↦ ⟨Polynomial.C c, by simp⟩)).symm
         (MvPolynomial.C c) = Ideal.Quotient.mk _ (MvPolynomial.C (Polynomial.C c)) from
       (RingEquiv.symm_apply_eq _).2 (by simp)]
-  simp only [quotEquivOfEq_mk, quotientEquiv_apply, RingHom.toFun_eq_coe, RingEquiv.coe_toRingHom,
-    quotientMap_mk]
+  simp only [quotEquivOfEq_mk, quotientEquiv_apply, RingHom.toFun_eq_coe, quotientMap_mk]
   congr 1
   exact Subtype.ext (by simp [mvPolynomialToLaurent_C])
 

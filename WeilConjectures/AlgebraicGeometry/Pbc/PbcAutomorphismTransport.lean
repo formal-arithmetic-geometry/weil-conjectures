@@ -247,7 +247,8 @@ private theorem isoSiteModulePushforward
         _ = φ ≫ 𝟙 _ ≫ inv φ := congrArg (fun z ↦ φ ≫ z ≫ inv φ) ht
         _ = _ := by simp
     exact congrArg (fun z ↦ z.hom) hh
-  exact (SheafOfModules.pushforwardPushforwardEquivalence E φ ψ H₁ H₂).isEquivalence_functor
+  exact (SheafOfModules.pushforwardPushforwardEquivalence E φ ψ
+    (Sheaf.hom_ext H₁) (Sheaf.hom_ext H₂)).isEquivalence_functor
 
 /-- The module pullback is an exact equivalence with inverse transport along f inverse. -/
 @[instance] theorem pbcIsoModulePullback_isEquivalence :

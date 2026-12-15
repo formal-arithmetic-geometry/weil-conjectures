@@ -63,7 +63,7 @@ theorem flat_adicCompletion_of_flat_local
               intro x hx
               change Ideal.Quotient.mk (mB ^ n) (φ x) = 0
               rw [Ideal.Quotient.eq_zero_iff_mem]
-              exact (pow_le_pow_left' ((Ideal.map_le_iff_le_comap).2 (by
+              exact (pow_le_pow_left ((Ideal.map_le_iff_le_comap).2 (by
                 intro y hy
                 exact hlocal y hy)) n) (by
                   rw [← Ideal.map_pow]
@@ -76,7 +76,7 @@ theorem flat_adicCompletion_of_flat_local
   have hmap : mA.map φ ≤ mB := Ideal.map_le_iff_le_comap.mpr hlocal
   have hpow (n : ℕ) : (mA ^ n).map φ ≤ mB ^ n := by
     rw [Ideal.map_pow]
-    exact pow_le_pow_left' hmap n
+    exact pow_le_pow_left hmap n
   let qmap (n : ℕ) : A ⧸ mA ^ n →+* B ⧸ mB ^ n :=
     Ideal.Quotient.lift (mA ^ n) ((Ideal.Quotient.mk (mB ^ n)).comp φ) (by
       intro x hx

@@ -36,7 +36,7 @@ open CategoryTheory
 lift the coordinates of a Noether normalization of `A ⧸ P` to `A`. -/
 theorem exists_algHom_mvPolynomial_comap_eq_bot (k A : Type*) [Field k] [CommRing A]
     [Algebra k A] [Algebra.FiniteType k A] (P : Ideal A) (r : ℕ) (hr : ringKrullDim (A ⧸ P) = r) :
-    ∃ φ : MvPolynomial (Fin r) k →ₐ[k] A, P.comap φ = ⊥ := by
+    ∃ φ : MvPolynomial (Fin r) k →ₐ[k] A, P.comap (φ : MvPolynomial (Fin r) k →+* A) = ⊥ := by
   have : Algebra.FiniteType k (A ⧸ P) :=
     .of_surjective (Ideal.Quotient.mkₐ k _) Ideal.Quotient.mk_surjective
   obtain ⟨g, hg, -⟩ := exists_finite_inj_algHom_mvPolynomial_of_ringKrullDim_eq k (A ⧸ P) r hr

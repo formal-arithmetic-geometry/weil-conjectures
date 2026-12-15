@@ -249,7 +249,7 @@ lemma exists_isIdempotentElem_mem_of_ne {K C : Type u} [Field K] [CommRing C]
   have : Finite I := hfin
   let : ∀ i, Field (Ai i) := hfield
   let : ∀ i, Algebra K (Ai i) := halg
-  set f : (∀ i, Ai i) →ₐ[K] C := eqv.symm.toAlgHom with hf
+  set f : (∀ i, Ai i) →+* C := eqv.symm.toAlgHom.toRingHom with hf
   have hfx : ∀ x : C, f (eqv x) = x := fun x ↦ eqv.symm_apply_apply x
   have : (p₁.comap f).IsPrime := inferInstance
   have : (p₂.comap f).IsPrime := inferInstance
@@ -295,9 +295,9 @@ theorem exists_isIdempotentElem_of_two_primes {K B : Type u} [Field K] [CommRing
   obtain ⟨ι, _, _, P, hP⟩ := exists_colimitPresentation (R := K) (S := B)
   have hc' := isColimitOfPreserves (forget (CommAlgCat K)) P.isColimit
   obtain ⟨i, x₀, hx'⟩ := Types.jointly_surjective_of_isColimit hc' x
-  let φ : P.diag.obj i →ₐ[K] B := (P.ι.app i).hom
+  let φ : P.diag.obj i →+* B := (P.ι.app i).hom.toRingHom
   let x' : P.diag.obj i := x₀
-  replace hx' : φ x' = x := by simpa using hx'
+  replace hx' : φ x' = x := hx'
   have : Algebra.Etale K (P.diag.obj i) := hP i
   -- The contractions of `q₁` and `q₂` to the étale stage are distinct primes.
   have : (q₁.comap φ).IsPrime := inferInstance
@@ -513,10 +513,11 @@ theorem exists_isIdempotentElem_tensorProduct_of_residueField_ne {K B : Type u}
       rw [map_sub, hΦ₂tmul y b₂, hΦ₂tmul 1 b₁, map_one, one_mul, hyb, map_mul, sub_mul]
     rw [hcalc]
     exact mul_ne_zero (sub_ne_zero_of_ne (by rw [hσ]; exact hyne)) hβ₂Ω
-  refine ⟨RingHom.ker Φ₁, RingHom.ker Φ₂, RingHom.ker_isPrime _, RingHom.ker_isPrime _, ?_⟩
+  refine ⟨RingHom.ker Φ₁.toRingHom, RingHom.ker Φ₂.toRingHom, RingHom.ker_isPrime _,
+    RingHom.ker_isPrime _, ?_⟩
   intro hk
   apply hw₂
-  have hmem : (y ⊗ₜ[K] b₂ - 1 ⊗ₜ[K] b₁ : q.ResidueField ⊗[K] B) ∈ RingHom.ker Φ₁ :=
+  have hmem : (y ⊗ₜ[K] b₂ - 1 ⊗ₜ[K] b₁ : q.ResidueField ⊗[K] B) ∈ RingHom.ker Φ₁.toRingHom :=
     RingHom.mem_ker.mpr hw₁
   rw [hk] at hmem
   exact RingHom.mem_ker.mp hmem

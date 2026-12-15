@@ -179,7 +179,7 @@ theorem finite_separable_extension_galois_classification
       σ.equivFieldRange.toLinearEquiv.finiteDimensional
     have hm : IntermediateField.map σ ⊤ = σ.fieldRange := by
       ext x
-      simp [IntermediateField.mem_map, AlgHom.mem_fieldRange]
+      simp [IntermediateField.mem_map]
     rw [hm]
     exact IntermediateField.fixingSubgroup_isOpen _
   refine ⟨⟨hn, inferInstance, ht, hs, ho⟩, ?_, ?_⟩

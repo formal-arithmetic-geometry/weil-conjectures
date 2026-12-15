@@ -161,7 +161,7 @@ private theorem integer_adic (l : ℕ) [Fact l.Prime]
   have hspan : (Padic.coefficientExtensionMaximalIdeal l E).comap
       (integerEquiv l E).toRingHom = Ideal.span ({q} : Set (latticeCoefficientIntegers l E)) := by
     rw [← hgen]
-    change Ideal.comap (integerEquiv l E) _ = _
+    rw [RingEquiv.toRingHom_eq_coe]
     rw [← Ideal.map_symm (integerEquiv l E), Ideal.map_span]
     congr 1
     ext x

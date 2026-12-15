@@ -116,8 +116,8 @@ private noncomputable def proEtaleModuleModelEquivalence (X : Scheme.{u})
     infer_instance
   exact SheafOfModules.pushforwardPushforwardEquivalence
     (AsSmall.equiv.{u, u + 1, u + 1} (C := X.ProEt)) (𝟙 A) (𝟙 B)
-    (by ext U; dsimp [AsSmall.equiv]; erw [B.obj.map_id]; rfl)
-    (by ext U; dsimp [AsSmall.equiv]; erw [A.obj.map_id]; rfl)
+    (by ext U : 3; exact B.obj.map_id _)
+    (by ext U : 3; exact A.obj.map_id _)
 
 private noncomputable def proEtaleScalarEquivalence (X : Scheme.{u})
     {A B : Sheaf (ProEt.topology X) RingCat.{u + 1}} (rc : A ≅ B) :
@@ -134,16 +134,14 @@ private noncomputable def proEtaleScalarEquivalence (X : Scheme.{u})
     (J := ProEt.topology X) (K := ProEt.topology X) (S := A) (R := B)
     (CategoryTheory.Equivalence.refl (C := X.ProEt)) rc.hom rc.inv
     (by
-      apply NatTrans.ext
-      funext U
-      dsimp [CategoryTheory.Equivalence.refl]
-      erw [B.obj.map_id]
+      ext U : 3
+      change 𝟙 _ ≫ B.obj.map (𝟙 _) = rc.inv.hom.app U ≫ rc.hom.hom.app U
+      rw [B.obj.map_id, Category.comp_id]
       exact congrArg (fun q ↦ q.hom.app U) rc.inv_hom_id.symm)
     (by
-      apply NatTrans.ext
-      funext U
-      dsimp [CategoryTheory.Equivalence.refl]
-      erw [A.obj.map_id, Category.comp_id]
+      ext U : 3
+      change (rc.hom.hom.app U ≫ rc.inv.hom.app U) ≫ A.obj.map (𝟙 _) = 𝟙 _
+      rw [A.obj.map_id, Category.comp_id]
       exact congrArg (fun q ↦ q.hom.app U) rc.hom_inv_id)
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)

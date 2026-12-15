@@ -35,11 +35,12 @@ variable {A : Type*} [CommRing A] {I : Ideal A}
 /-- For a finitely generated ideal `I`, the kernel of the evaluation `Â → A / Iⁿ` is
 `(I Â)ⁿ`. -/
 theorem ker_evalₐ_eq_map_pow (hI : I.FG) (n : ℕ) :
-    RingHom.ker (evalₐ I n) = I.map (algebraMap A (AdicCompletion I A)) ^ n := by
+    RingHom.ker (evalₐ I n : AdicCompletion I A →+* A ⧸ I ^ n) =
+      I.map (algebraMap A (AdicCompletion I A)) ^ n := by
   have h1 : (I ^ n : Ideal A) ≤ I ^ n • ⊤ := by simp
   have h2 : (I ^ n • ⊤ : Ideal A) ≤ I ^ n := by simp
   ext x
-  rw [RingHom.mem_ker, ← Ideal.map_pow]
+  rw [RingHom.mem_ker, AlgHom.coe_toRingHom, ← Ideal.map_pow]
   have hx : x ∈ (I ^ n • ⊤ : Submodule A (AdicCompletion I A)) ↔
       x ∈ (I ^ n).map (algebraMap A (AdicCompletion I A)) := by
     rw [Ideal.smul_top_eq_map, Submodule.restrictScalars_mem]

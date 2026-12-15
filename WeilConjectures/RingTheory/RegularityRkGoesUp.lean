@@ -57,7 +57,7 @@ theorem regularity_rk_goes_up {R : Type u} {S : Type v} [CommRing R] [CommRing S
   classical
   intro q hq hheight
   let p := q.comap (algebraMap R S)
-  have hp : p.IsPrime := Ideal.comap_isPrime _ q
+  have hp : p.IsPrime := Ideal.comap_isPrime q _
   have : Module.Flat R S := flat_algebraMap_iff.mp hflat
   have : q.LiesOver p := ⟨rfl⟩
   have hpheight : p.height ≤ (k : ℕ∞) := by
@@ -67,7 +67,7 @@ theorem regularity_rk_goes_up {R : Type u} {S : Type v} [CommRing R] [CommRing S
   obtain ⟨hnoeth, hfibre⟩ := hfibres p
   let := hnoeth
   obtain ⟨Q, hQ⟩ : ∃ Q : PrimeSpectrum (p.Fiber S),
-      Q.asIdeal.comap Algebra.TensorProduct.includeRight = q := by
+      Q.asIdeal.comap Algebra.TensorProduct.includeRightRingHom = q := by
     let x : PrimeSpectrum.comap (algebraMap R S) ⁻¹' {⟨p, hp⟩} :=
       ⟨⟨q, hq⟩, rfl⟩
     refine ⟨PrimeSpectrum.preimageEquivFiber R S ⟨p, hp⟩ x, ?_⟩

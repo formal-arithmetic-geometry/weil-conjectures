@@ -193,7 +193,9 @@ private theorem pushforward_of_ringIso_isEquivalence
   have : e.symm.functor.IsContinuous K J := inferInstanceAs (e.inverse.IsContinuous K J)
   have : e.symm.inverse.IsContinuous J K := inferInstanceAs (e.functor.IsContinuous J K)
   exact inferInstanceAs
-    (SheafOfModules.pushforwardPushforwardEquivalence e.symm c.hom ψ H₁ H₂).functor.IsEquivalence
+    (SheafOfModules.pushforwardPushforwardEquivalence e.symm c.hom ψ
+      (by ext U : 3; simpa using NatTrans.congr_app H₁ U)
+      (by ext U : 3; simpa using NatTrans.congr_app H₂ U)).functor.IsEquivalence
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in

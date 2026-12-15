@@ -163,7 +163,7 @@ theorem exists_transcendental_functionField [X.Over (Spec (.of k))] [IsIntegral 
   let : Algebra k (X.presheaf.stalk x) :=
     ((X.presheaf.germ ⊤ x trivial).hom.comp (globalSectionsRingHom k (X := X))).toAlgebra
   by_contra! h
-  have : Algebra.IsAlgebraic k X.functionField := ⟨fun t ↦ not_not.mp (h t)⟩
+  have : Algebra.IsAlgebraic k X.functionField := ⟨fun t ↦ h t⟩
   have hinj : Function.Injective (algebraMap (X.presheaf.stalk x) X.functionField) :=
     IsFractionRing.injective _ _
   have : Algebra.IsAlgebraic k (X.presheaf.stalk x) :=
@@ -732,12 +732,14 @@ theorem maximalIdeal_stalk_eq_span_germ_of_isOpenImmersion {Y : Scheme.{u}} {R :
     rw [← IsLocalization.AtPrime.map_eq_maximalIdeal w.asIdeal,
       congrArg (Ideal.map (algebraMap R (Localization.AtPrime w.asIdeal))) hw, Ideal.map_span,
       Set.image_singleton]
-  have : (maximalIdeal (Y.presheaf.stalk (χ w))).map e = maximalIdeal _ :=
-    IsLocalRing.eq_maximalIdeal (Ideal.map_isMaximal_of_equiv e)
-  rw [hmax, ← hg, ← Set.image_singleton, ← Ideal.map_span] at this
-  have h := congrArg (Ideal.comap e) this
-  rwa [Ideal.comap_map_of_bijective _ e.bijective,
-    Ideal.comap_map_of_bijective _ e.bijective] at h
+  have : (maximalIdeal (Y.presheaf.stalk (χ w))).map e.toRingHom =
+      maximalIdeal (Localization.AtPrime w.asIdeal) :=
+    IsLocalRing.eq_maximalIdeal
+      (Ideal.map_isMaximal_of_equiv e (p := maximalIdeal (Y.presheaf.stalk (χ w))))
+  rw [hmax, ← hg, ← Set.image_singleton, ← RingEquiv.coe_toRingHom e, ← Ideal.map_span] at this
+  have h := congrArg (Ideal.comap e.toRingHom) this
+  rwa [Ideal.comap_map_of_bijective e.toRingHom e.bijective,
+    Ideal.comap_map_of_bijective e.toRingHom e.bijective] at h
 
 /-- For an open immersion `χ : Spec R ⟶ Y`, a point `w` and `a ∈ R` outside `w`, the germ of
 `a` at `χ w` is a unit. -/
@@ -759,7 +761,8 @@ theorem _root_.MvPolynomial.isMaximal_span_X_of_unique {K : Type*} [Field K] {σ
     [Unique σ] : (Ideal.span {MvPolynomial.X (R := K) (default : σ)}).IsMaximal := by
   let e := MvPolynomial.uniqueAlgEquiv (R := K) σ
   have h : Ideal.span {MvPolynomial.X (R := K) (default : σ)} =
-      Ideal.comap e.toRingEquiv (Ideal.span {Polynomial.X}) := by
+      Ideal.comap (e.toRingEquiv : MvPolynomial σ K →+* Polynomial K)
+        (Ideal.span {Polynomial.X}) := by
     rw [← Ideal.map_symm, Ideal.map_span, Set.image_singleton]
     congr 2
     change _ = Polynomial.eval₂ MvPolynomial.C (MvPolynomial.X default) Polynomial.X

@@ -97,13 +97,12 @@ theorem finiteSystem_flat_and_reduction (J : GrothendieckTopology C) (A : Type u
     have hmap (k : ℕ) : (RingHom.ker (f k)).map (f m) =
         (I ^ (k + 1)).map (algebraMap A (adicTerm J A S m U)) := by
       rw [hker, Ideal.map_map, hscalar]
-    have hqker : RingHom.ker q =
+    have hqker : RingHom.ker q.toRingHom =
         (I ^ (n + 1)).map (algebraMap A (adicTerm J A S m U)) := by
       calc
-        RingHom.ker q = ((RingHom.ker q).comap (f m)).map (f m) :=
+        RingHom.ker q.toRingHom = ((RingHom.ker q.toRingHom).comap (f m)).map (f m) :=
           (Ideal.map_comap_of_surjective (f m) (hf m) _).symm
         _ = (RingHom.ker (f (min m n))).map (f m) := by
-          change ((RingHom.ker q.toRingHom).comap (f m)).map (f m) = _
           rw [RingHom.comap_ker]
           change (RingHom.ker ((adicTransition J A S m (min m n)
             (Nat.min_le_left m n) U).toRingHom.comp (f m))).map (f m) = _

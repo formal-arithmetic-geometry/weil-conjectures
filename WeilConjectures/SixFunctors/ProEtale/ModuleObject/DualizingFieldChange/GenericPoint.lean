@@ -708,7 +708,7 @@ lemma eq_zero_of_eval₂_map_C_eq_zero (hx : Transcendental k x) (q : Polynomial
   · have := congrArg (fun r ↦ r.coeff j) hq
     simp only [qn, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial_apply,
       Polynomial.coeff_zero] at this
-    rw [Finset.sum_ite_eq'] at this
+    rw [Finset.sum_ite_eq] at this
     simpa [Nat.lt_succ_of_le hj] using this
   · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (not_le.mp hj), map_zero]
 

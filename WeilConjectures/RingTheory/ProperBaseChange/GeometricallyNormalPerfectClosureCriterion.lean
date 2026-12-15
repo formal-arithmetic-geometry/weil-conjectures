@@ -59,7 +59,7 @@ private theorem normal_of_equiv {R : Type*} {S : Type*} [CommRing R] [CommRing S
       IsDomain (Localization.AtPrime q) ∧ IsIntegrallyClosed (Localization.AtPrime q) := by
   intro q hq
   let p := q.comap e.toRingHom
-  have : p.IsPrime := Ideal.comap_isPrime e.toRingHom q
+  have : p.IsPrime := Ideal.comap_isPrime q e.toRingHom
   obtain ⟨hd, hi⟩ := hR p
   have : IsDomain (Localization.AtPrime p) := hd
   have : IsIntegrallyClosed (Localization.AtPrime p) := hi
@@ -88,7 +88,7 @@ private theorem normal_localization
       IsDomain (Localization.AtPrime q) ∧ IsIntegrallyClosed (Localization.AtPrime q) := by
   intro q hq
   let p := q.comap (algebraMap R S)
-  have : p.IsPrime := Ideal.comap_isPrime (algebraMap R S) q
+  have : p.IsPrime := Ideal.comap_isPrime q (algebraMap R S)
   obtain ⟨hd, hi⟩ := hR p
   have : IsDomain (Localization.AtPrime p) := hd
   have : IsIntegrallyClosed (Localization.AtPrime p) := hi

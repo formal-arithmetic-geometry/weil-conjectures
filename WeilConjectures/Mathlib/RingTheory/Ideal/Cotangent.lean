@@ -35,13 +35,14 @@ namespace AlgHom
 
 variable {k A : Type*} [CommRing k] [CommRing A] [Algebra k A] (ε : A →ₐ[k] k)
 
-theorem sub_algebraMap_mem_ker (a : A) : a - algebraMap k A (ε a) ∈ RingHom.ker ε := by
+theorem sub_algebraMap_mem_ker (a : A) : a - algebraMap k A (ε a) ∈ RingHom.ker (ε : A →+* k) := by
   simp [RingHom.mem_ker]
 
 /-- The point derivation `a ↦ φ (a - ε a)` at the `k`-point `ε` attached to a linear form `φ` on
 the cotangent space at `ε`. -/
-noncomputable def cotangentDerivation (φ : (RingHom.ker ε).Cotangent →ₗ[k] k) : A →ₗ[k] k where
-  toFun a := φ ((RingHom.ker ε).toCotangent ⟨_, ε.sub_algebraMap_mem_ker a⟩)
+noncomputable def cotangentDerivation (φ : (RingHom.ker (ε : A →+* k)).Cotangent →ₗ[k] k) :
+    A →ₗ[k] k where
+  toFun a := φ ((RingHom.ker (ε : A →+* k)).toCotangent ⟨_, ε.sub_algebraMap_mem_ker a⟩)
   map_add' a b := by
     rw [← map_add, ← map_add]
     congr 2
@@ -56,28 +57,28 @@ noncomputable def cotangentDerivation (φ : (RingHom.ker ε).Cotangent →ₗ[k]
 
 variable {ε}
 
-theorem cotangentDerivation_apply (φ : (RingHom.ker ε).Cotangent →ₗ[k] k) (a : A) :
+theorem cotangentDerivation_apply (φ : (RingHom.ker (ε : A →+* k)).Cotangent →ₗ[k] k) (a : A) :
     ε.cotangentDerivation φ a =
-      φ ((RingHom.ker ε).toCotangent ⟨_, ε.sub_algebraMap_mem_ker a⟩) :=
+      φ ((RingHom.ker (ε : A →+* k)).toCotangent ⟨_, ε.sub_algebraMap_mem_ker a⟩) :=
   rfl
 
-theorem cotangentDerivation_of_mem (φ : (RingHom.ker ε).Cotangent →ₗ[k] k) {a : A}
-    (ha : a ∈ RingHom.ker ε) :
-    ε.cotangentDerivation φ a = φ ((RingHom.ker ε).toCotangent ⟨a, ha⟩) := by
+theorem cotangentDerivation_of_mem (φ : (RingHom.ker (ε : A →+* k)).Cotangent →ₗ[k] k) {a : A}
+    (ha : a ∈ RingHom.ker (ε : A →+* k)) :
+    ε.cotangentDerivation φ a = φ ((RingHom.ker (ε : A →+* k)).toCotangent ⟨a, ha⟩) := by
   rw [cotangentDerivation_apply]
   congr 2
   ext
-  simp [RingHom.mem_ker.1 ha]
+  simp [show ε a = 0 from RingHom.mem_ker.1 ha]
 
 /-- The point derivation of a linear form on the cotangent space satisfies the Leibniz rule at
 `ε`. -/
-theorem cotangentDerivation_mul (φ : (RingHom.ker ε).Cotangent →ₗ[k] k) (a b : A) :
+theorem cotangentDerivation_mul (φ : (RingHom.ker (ε : A →+* k)).Cotangent →ₗ[k] k) (a b : A) :
     ε.cotangentDerivation φ (a * b) =
       ε a * ε.cotangentDerivation φ b + ε b * ε.cotangentDerivation φ a := by
   have hmem := ε.sub_algebraMap_mem_ker
-  have h : (RingHom.ker ε).toCotangent ⟨_, hmem (a * b)⟩ =
-      ε a • (RingHom.ker ε).toCotangent ⟨_, hmem b⟩ +
-        ε b • (RingHom.ker ε).toCotangent ⟨_, hmem a⟩ := by
+  have h : (RingHom.ker (ε : A →+* k)).toCotangent ⟨_, hmem (a * b)⟩ =
+      ε a • (RingHom.ker (ε : A →+* k)).toCotangent ⟨_, hmem b⟩ +
+        ε b • (RingHom.ker (ε : A →+* k)).toCotangent ⟨_, hmem a⟩ := by
     rw [← algebraMap_smul A (ε a), ← algebraMap_smul A (ε b), ← map_smul, ← map_smul, ← map_add,
       Ideal.toCotangent_eq]
     have h' : a * b - algebraMap k A (ε (a * b)) -
@@ -92,12 +93,13 @@ theorem cotangentDerivation_mul (φ : (RingHom.ker ε).Cotangent →ₗ[k] k) (a
 
 /-- The point `a ↦ ε a + φ (a - ε a) ε` of `A` with values in the dual numbers attached to a
 linear form `φ` on the cotangent space at `ε`. -/
-noncomputable def toDualNumber (φ : (RingHom.ker ε).Cotangent →ₗ[k] k) :
+noncomputable def toDualNumber (φ : (RingHom.ker (ε : A →+* k)).Cotangent →ₗ[k] k) :
     A →ₐ[k] DualNumber k :=
   AlgHom.ofLinearMap ((inlAlgHom k k k).toLinearMap ∘ₗ ε.toLinearMap +
       inrHom k k ∘ₗ ε.cotangentDerivation φ)
     (by
-      have h : (⟨_, ε.sub_algebraMap_mem_ker 1⟩ : RingHom.ker ε) = 0 := Subtype.ext (by simp)
+      have h : (⟨_, ε.sub_algebraMap_mem_ker 1⟩ : RingHom.ker (ε : A →+* k)) = 0 :=
+        Subtype.ext (by simp)
       ext
       · simp
       · simp only [LinearMap.add_apply, LinearMap.coe_comp, Function.comp_apply, snd_add,
@@ -109,31 +111,32 @@ noncomputable def toDualNumber (φ : (RingHom.ker ε).Cotangent →ₗ[k] k) :
       · simp [cotangentDerivation_mul, mul_comm])
 
 @[simp]
-theorem fst_toDualNumber (φ : (RingHom.ker ε).Cotangent →ₗ[k] k) (a : A) :
+theorem fst_toDualNumber (φ : (RingHom.ker (ε : A →+* k)).Cotangent →ₗ[k] k) (a : A) :
     (ε.toDualNumber φ a).fst = ε a := by
   simp [toDualNumber]
 
 @[simp]
-theorem snd_toDualNumber (φ : (RingHom.ker ε).Cotangent →ₗ[k] k) (a : A) :
+theorem snd_toDualNumber (φ : (RingHom.ker (ε : A →+* k)).Cotangent →ₗ[k] k) (a : A) :
     (ε.toDualNumber φ a).snd = ε.cotangentDerivation φ a := by
   simp [toDualNumber]
 
-theorem fstHom_comp_toDualNumber (φ : (RingHom.ker ε).Cotangent →ₗ[k] k) :
+theorem fstHom_comp_toDualNumber (φ : (RingHom.ker (ε : A →+* k)).Cotangent →ₗ[k] k) :
     (fstHom k k k).comp (ε.toDualNumber φ) = ε :=
   AlgHom.ext fun a ↦ by simp
 
 /-- The linear form `a ↦ (ψ a).snd` on the cotangent space at `ε` of a point `ψ` of `A` with
 values in the dual numbers lifting `ε`. -/
 noncomputable def cotangentForm (ψ : A →ₐ[k] DualNumber k)
-    (hψ : (fstHom k k k).comp ψ = ε) : (RingHom.ker ε).Cotangent →ₗ[k] k :=
+    (hψ : (fstHom k k k).comp ψ = ε) : (RingHom.ker (ε : A →+* k)).Cotangent →ₗ[k] k :=
   have hfst (a : A) : (ψ a).fst = ε a := congrArg (· a) hψ
-  let f : RingHom.ker ε →ₛₗ[ε.toRingHom] k :=
+  let f : RingHom.ker (ε : A →+* k) →ₛₗ[ε.toRingHom] k :=
     { toFun x := (ψ x).snd
       map_add' x y := by simp
       map_smul' a x := by
-        simp [snd_mul, hfst, RingHom.mem_ker.1 x.property] }
-  have hf : (RingHom.ker ε • ⊤ : Submodule A (RingHom.ker ε)) ≤ LinearMap.ker f :=
-    Submodule.smul_le.2 fun a ha x _ ↦ by simp [f, RingHom.mem_ker.1 ha]
+        simp [snd_mul, hfst, show ε x = 0 from RingHom.mem_ker.1 x.property] }
+  have hf : (RingHom.ker (ε : A →+* k) • ⊤ : Submodule A (RingHom.ker (ε : A →+* k))) ≤
+      LinearMap.ker f :=
+    Submodule.smul_le.2 fun a ha x _ ↦ by simp [f, show ε a = 0 from RingHom.mem_ker.1 ha]
   let g := Submodule.liftQ _ f hf
   { toFun := g
     map_add' := map_add g
@@ -143,7 +146,8 @@ noncomputable def cotangentForm (ψ : A →ₐ[k] DualNumber k)
 
 @[simp]
 theorem cotangentForm_toCotangent (ψ : A →ₐ[k] DualNumber k) (hψ : (fstHom k k k).comp ψ = ε)
-    (x : RingHom.ker ε) : ε.cotangentForm ψ hψ ((RingHom.ker ε).toCotangent x) = (ψ x).snd :=
+    (x : RingHom.ker (ε : A →+* k)) :
+    ε.cotangentForm ψ hψ ((RingHom.ker (ε : A →+* k)).toCotangent x) = (ψ x).snd :=
   rfl
 
 theorem toDualNumber_cotangentForm (ψ : A →ₐ[k] DualNumber k)
@@ -153,16 +157,16 @@ theorem toDualNumber_cotangentForm (ψ : A →ₐ[k] DualNumber k)
   · simp [hfst]
   · simp [cotangentDerivation_apply, TrivSqZeroExt.algebraMap_eq_inl]
 
-theorem cotangentForm_toDualNumber (φ : (RingHom.ker ε).Cotangent →ₗ[k] k) :
+theorem cotangentForm_toDualNumber (φ : (RingHom.ker (ε : A →+* k)).Cotangent →ₗ[k] k) :
     ε.cotangentForm (ε.toDualNumber φ) (fstHom_comp_toDualNumber φ) = φ := by
   ext v
-  obtain ⟨x, rfl⟩ := (RingHom.ker ε).toCotangent_surjective v
+  obtain ⟨x, rfl⟩ := (RingHom.ker (ε : A →+* k)).toCotangent_surjective v
   rw [cotangentForm_toCotangent, snd_toDualNumber, cotangentDerivation_of_mem φ x.property]
 
 theorem toDualNumber_injective : Function.Injective (ε.toDualNumber) := fun φ φ' h ↦ by
   rw [← cotangentForm_toDualNumber φ, ← cotangentForm_toDualNumber φ']
   ext v
-  obtain ⟨x, rfl⟩ := (RingHom.ker ε).toCotangent_surjective v
+  obtain ⟨x, rfl⟩ := (RingHom.ker (ε : A →+* k)).toCotangent_surjective v
   simp only [cotangentForm_toCotangent, h]
 
 end AlgHom

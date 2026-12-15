@@ -85,12 +85,12 @@ associated graded ring of `A` for `I` is a polynomial ring, and `⋂ₙ Iⁿ` is
 namespace AlgHom
 
 variable {k A : Type*} [Field k] [CommRing A] [Algebra k A] {ε : A →ₐ[k] k}
-  {ι : Type*} {x : ι → A} (hx : ∀ i, x i ∈ RingHom.ker ε)
+  {ι : Type*} {x : ι → A} (hx : ∀ i, x i ∈ RingHom.ker (ε : A →+* k))
 
 include hx in
 /-- If the homogeneous components of `f` of degree `< r` vanish, then `f(x) ∈ I ^ r`. -/
 theorem aeval_mem_pow_of_homogeneousComponent_eq_zero {r : ℕ} {f : MvPolynomial ι k}
-    (hf : ∀ m < r, homogeneousComponent m f = 0) : aeval x f ∈ RingHom.ker ε ^ r := by
+    (hf : ∀ m < r, homogeneousComponent m f = 0) : aeval x f ∈ RingHom.ker (ε : A →+* k) ^ r := by
   rw [← sum_homogeneousComponent f, map_sum]
   refine Ideal.sum_mem _ fun m _ ↦ ?_
   by_cases hm : m < r
@@ -101,15 +101,16 @@ theorem aeval_mem_pow_of_homogeneousComponent_eq_zero {r : ℕ} {f : MvPolynomia
 
 section Spanning
 
-variable [Fintype ι] (hspan : ∀ a ∈ RingHom.ker ε, ∃ c : ι → k,
-    a - ∑ i, algebraMap k A (c i) * x i ∈ RingHom.ker ε ^ 2)
+variable [Fintype ι] (hspan : ∀ a ∈ RingHom.ker (ε : A →+* k), ∃ c : ι → k,
+    a - ∑ i, algebraMap k A (c i) * x i ∈ RingHom.ker (ε : A →+* k) ^ 2)
 
 include hx hspan in
 /-- Modulo `I ^ (r + 1)`, every element of `I ^ r` is a homogeneous polynomial of degree `r` in
 the `xᵢ`. -/
 theorem exists_isHomogeneous_sub_aeval_mem_pow_succ {r : ℕ} {a : A}
-    (ha : a ∈ RingHom.ker ε ^ r) :
-    ∃ f : MvPolynomial ι k, f.IsHomogeneous r ∧ a - aeval x f ∈ RingHom.ker ε ^ (r + 1) := by
+    (ha : a ∈ RingHom.ker (ε : A →+* k) ^ r) :
+    ∃ f : MvPolynomial ι k, f.IsHomogeneous r ∧
+      a - aeval x f ∈ RingHom.ker (ε : A →+* k) ^ (r + 1) := by
   induction r generalizing a with
   | zero => exact ⟨C (ε a), isHomogeneous_C _ _, by simp [ε.sub_algebraMap_mem_ker a]⟩
   | succ r ih =>
@@ -121,7 +122,8 @@ theorem exists_isHomogeneous_sub_aeval_mem_pow_succ {r : ℕ} {a : A}
         hf.mul (IsHomogeneous.sum _ _ _ fun i _ ↦ isHomogeneous_C_mul_X _ _), ?_⟩
       set s := ∑ i, algebraMap k A (c i) * x i
       have hs : aeval x (∑ i, C (c i) * X i) = s := by simp [s]
-      have hsI : s ∈ RingHom.ker ε := Ideal.sum_mem _ fun i _ ↦ Ideal.mul_mem_left _ _ (hx i)
+      have hsI : s ∈ RingHom.ker (ε : A →+* k) :=
+        Ideal.sum_mem _ fun i _ ↦ Ideal.mul_mem_left _ _ (hx i)
       have hF := hf.aeval_mem_pow hx
       rw [map_mul, hs, show a * b - aeval x f * s = (a - aeval x f) * s + aeval x f * (b - s) +
         (a - aeval x f) * (b - s) by ring]
@@ -149,7 +151,7 @@ include hx hD in
 `f(x) ∈ I ^ (r + 1)` is zero. -/
 theorem eq_zero_of_isHomogeneous_of_aeval_mem_pow_succ [_root_.Finite ι] {r : ℕ}
     {f : MvPolynomial ι k} (hf : f.IsHomogeneous r)
-    (hfx : aeval x f ∈ RingHom.ker ε ^ (r + 1)) : f = 0 := by
+    (hfx : aeval x f ∈ RingHom.ker (ε : A →+* k) ^ (r + 1)) : f = 0 := by
   have := Fintype.ofFinite ι
   induction r generalizing f with
   | zero =>
@@ -164,7 +166,7 @@ theorem eq_zero_of_isHomogeneous_of_aeval_mem_pow_succ [_root_.Finite ι] {r : �
       have h1 := (D j).map_mem_pow_of_mem_pow_succ hfx
       rw [(D j).map_aeval_eq_sum] at h1
       have h2 : ∑ i, aeval x (pderiv i f) * (D j (x i) - algebraMap k A (ε (D j (x i)))) ∈
-          RingHom.ker ε ^ (r + 1) :=
+          RingHom.ker (ε : A →+* k) ^ (r + 1) :=
         Ideal.sum_mem _ fun i _ ↦ by
           rw [pow_succ]
           exact Ideal.mul_mem_mul ((hf' i).aeval_mem_pow hx) (ε.sub_algebraMap_mem_ker _)
@@ -186,7 +188,7 @@ lies in every power of `I`, then by Cartier's lemma every homogeneous component 
 vanishes, by induction on the degree. -/
 theorem algebraicIndependent_mk_iInf_pow_ker [_root_.Finite ι] :
     AlgebraicIndependent k
-      (fun i ↦ Ideal.Quotient.mkₐ k (⨅ r : ℕ, RingHom.ker ε ^ r) (x i)) := by
+      (fun i ↦ Ideal.Quotient.mkₐ k (⨅ r : ℕ, RingHom.ker (ε : A →+* k) ^ r) (x i)) := by
   rw [_root_.algebraicIndependent_iff]
   intro p hp
   rw [← MvPolynomial.comp_aeval_apply, Ideal.Quotient.mkₐ_eq_mk,
@@ -196,7 +198,7 @@ theorem algebraicIndependent_mk_iInf_pow_ker [_root_.Finite ι] :
     | _ n ih =>
       refine eq_zero_of_isHomogeneous_of_aeval_mem_pow_succ hx hD
         (homogeneousComponent_isHomogeneous n p) ?_
-      have h1 : aeval x (p - homogeneousComponent n p) ∈ RingHom.ker ε ^ (n + 1) := by
+      have h1 : aeval x (p - homogeneousComponent n p) ∈ RingHom.ker (ε : A →+* k) ^ (n + 1) := by
         refine aeval_mem_pow_of_homogeneousComponent_eq_zero hx fun m hm ↦ ?_
         rw [map_sub, homogeneousComponent_of_mem (homogeneousComponent_mem n p)]
         rcases (Nat.lt_succ_iff.1 hm).lt_or_eq with hm | rfl
@@ -209,16 +211,17 @@ theorem algebraicIndependent_mk_iInf_pow_ker [_root_.Finite ι] :
 
 end Graded
 
-variable [Fintype ι] (hspan : ∀ a ∈ RingHom.ker ε, ∃ c : ι → k,
-    a - ∑ i, algebraMap k A (c i) * x i ∈ RingHom.ker ε ^ 2)
+variable [Fintype ι] (hspan : ∀ a ∈ RingHom.ker (ε : A →+* k), ∃ c : ι → k,
+    a - ∑ i, algebraMap k A (c i) * x i ∈ RingHom.ker (ε : A →+* k) ^ 2)
   [CharZero k] [DecidableEq ι] {D : ι → Derivation k A A}
   (hD : ∀ i j, ε (D j (x i)) = if i = j then 1 else 0)
 
 include hx hspan hD in
 /-- The `I`-adic order is additive: the associated graded ring of `I` is a domain. -/
-theorem mul_notMem_pow_add_add_one {a b : A} {r s : ℕ} (ha : a ∈ RingHom.ker ε ^ r)
-    (ha' : a ∉ RingHom.ker ε ^ (r + 1)) (hb : b ∈ RingHom.ker ε ^ s)
-    (hb' : b ∉ RingHom.ker ε ^ (s + 1)) : a * b ∉ RingHom.ker ε ^ (r + s + 1) := by
+theorem mul_notMem_pow_add_add_one {a b : A} {r s : ℕ} (ha : a ∈ RingHom.ker (ε : A →+* k) ^ r)
+    (ha' : a ∉ RingHom.ker (ε : A →+* k) ^ (r + 1)) (hb : b ∈ RingHom.ker (ε : A →+* k) ^ s)
+    (hb' : b ∉ RingHom.ker (ε : A →+* k) ^ (s + 1)) :
+    a * b ∉ RingHom.ker (ε : A →+* k) ^ (r + s + 1) := by
   obtain ⟨f, hf, hfa⟩ := exists_isHomogeneous_sub_aeval_mem_pow_succ hx hspan ha
   obtain ⟨g, hg, hgb⟩ := exists_isHomogeneous_sub_aeval_mem_pow_succ hx hspan hb
   intro hab
@@ -239,7 +242,7 @@ theorem mul_notMem_pow_add_add_one {a b : A} {r s : ℕ} (ha : a ∈ RingHom.ker
 
 include hx hspan hD in
 /-- The intersection of the powers of the augmentation ideal is a prime ideal. -/
-theorem isPrime_iInf_pow_ker : (⨅ r : ℕ, RingHom.ker ε ^ r).IsPrime := by
+theorem isPrime_iInf_pow_ker : (⨅ r : ℕ, RingHom.ker (ε : A →+* k) ^ r).IsPrime := by
   refine ⟨ne_top_of_le_ne_top ?_ (iInf_le _ 1), fun {a b} hab ↦ ?_⟩
   · rw [pow_one, Ne, Ideal.eq_top_iff_one, RingHom.mem_ker, map_one]
     exact one_ne_zero
@@ -255,26 +258,26 @@ namespace AlgHom
 variable {k A : Type*} [Field k] [CommRing A] [Algebra k A] (ε : A →ₐ[k] k)
 
 /-- On the cotangent space at a `k`-point `ε`, the ring `A` acts through `ε`. -/
-theorem smul_cotangent_eq (a : A) (v : (RingHom.ker ε).Cotangent) :
+theorem smul_cotangent_eq (a : A) (v : (RingHom.ker (ε : A →+* k)).Cotangent) :
     a • v = ε a • v := by
   rw [← algebraMap_smul A (ε a) v, ← sub_eq_zero, ← sub_smul]
   exact Ideal.Cotangent.smul_eq_zero_of_mem (ε.sub_algebraMap_mem_ker a) v
 
 /-- The cotangent space at a `k`-point of a Noetherian `k`-algebra is finite-dimensional. -/
 theorem finiteDimensional_cotangent [IsNoetherianRing A] :
-    FiniteDimensional k (RingHom.ker ε).Cotangent := by
-  have : Module.Finite A (RingHom.ker ε).Cotangent :=
-    .of_surjective _ (RingHom.ker ε).toCotangent_surjective
-  obtain ⟨S, hS⟩ := Module.Finite.fg_top (R := A) (M := (RingHom.ker ε).Cotangent)
+    FiniteDimensional k (RingHom.ker (ε : A →+* k)).Cotangent := by
+  have : Module.Finite A (RingHom.ker (ε : A →+* k)).Cotangent :=
+    .of_surjective _ (RingHom.ker (ε : A →+* k)).toCotangent_surjective
+  obtain ⟨S, hS⟩ := Module.Finite.fg_top (R := A) (M := (RingHom.ker (ε : A →+* k)).Cotangent)
   refine ⟨⟨S, eq_top_iff.2 fun v _ ↦ ?_⟩⟩
-  let N : Submodule A (RingHom.ker ε).Cotangent :=
-    { carrier := Submodule.span k (S : Set (RingHom.ker ε).Cotangent)
+  let N : Submodule A (RingHom.ker (ε : A →+* k)).Cotangent :=
+    { carrier := Submodule.span k (S : Set (RingHom.ker (ε : A →+* k)).Cotangent)
       add_mem' := add_mem
       zero_mem' := zero_mem _
       smul_mem' := fun a v hv ↦ by
         rw [ε.smul_cotangent_eq]
         exact Submodule.smul_mem _ _ hv }
-  have : Submodule.span A (S : Set (RingHom.ker ε).Cotangent) ≤ N :=
+  have : Submodule.span A (S : Set (RingHom.ker (ε : A →+* k)).Cotangent) ≤ N :=
     Submodule.span_le.2 fun s hs ↦ Submodule.subset_span hs
   exact this (hS ▸ Submodule.mem_top)
 
@@ -282,17 +285,19 @@ theorem finiteDimensional_cotangent [IsNoetherianRing A] :
 `I²`; if every tangent vector at `ε` extends to a derivation, there are moreover derivations
 `Dⱼ` with `ε (Dⱼ xᵢ) = δᵢⱼ`. -/
 theorem exists_spanning_and_derivation [IsNoetherianRing A]
-    (hD : ∀ φ : (RingHom.ker ε).Cotangent →ₗ[k] k, ∃ D : Derivation k A A,
-      ∀ a (ha : a ∈ RingHom.ker ε), ε (D a) = φ ((RingHom.ker ε).toCotangent ⟨a, ha⟩)) :
-    ∃ (x : Fin (Module.finrank k (RingHom.ker ε).Cotangent) → A)
-      (D : Fin (Module.finrank k (RingHom.ker ε).Cotangent) → Derivation k A A),
-      (∀ i, x i ∈ RingHom.ker ε) ∧
-      (∀ a ∈ RingHom.ker ε, ∃ c : Fin (Module.finrank k (RingHom.ker ε).Cotangent) → k,
-        a - ∑ i, algebraMap k A (c i) * x i ∈ RingHom.ker ε ^ 2) ∧
+    (hD : ∀ φ : (RingHom.ker (ε : A →+* k)).Cotangent →ₗ[k] k, ∃ D : Derivation k A A,
+      ∀ a (ha : a ∈ RingHom.ker (ε : A →+* k)),
+        ε (D a) = φ ((RingHom.ker (ε : A →+* k)).toCotangent ⟨a, ha⟩)) :
+    ∃ (x : Fin (Module.finrank k (RingHom.ker (ε : A →+* k)).Cotangent) → A)
+      (D : Fin (Module.finrank k (RingHom.ker (ε : A →+* k)).Cotangent) → Derivation k A A),
+      (∀ i, x i ∈ RingHom.ker (ε : A →+* k)) ∧
+      (∀ a ∈ RingHom.ker (ε : A →+* k),
+        ∃ c : Fin (Module.finrank k (RingHom.ker (ε : A →+* k)).Cotangent) → k,
+          a - ∑ i, algebraMap k A (c i) * x i ∈ RingHom.ker (ε : A →+* k) ^ 2) ∧
       ∀ i j, ε (D j (x i)) = if i = j then 1 else 0 := by
   classical
   have := ε.finiteDimensional_cotangent
-  set I := RingHom.ker ε
+  set I := RingHom.ker (ε : A →+* k)
   let B := Module.finBasis k I.Cotangent
   choose y hy using fun i ↦ I.toCotangent_surjective (B i)
   choose D hD' using fun j ↦ hD (B.coord j)
@@ -306,6 +311,7 @@ theorem exists_spanning_and_derivation [IsNoetherianRing A]
     simpa [Algebra.smul_def] using h
   · rw [hD' j (y i) (y i).property, hy, Module.Basis.coord_apply, Module.Basis.repr_self,
       Finsupp.single_apply]
+    exact if_congr eq_comm rfl rfl
 
 variable {ε} [CharZero k]
 
@@ -314,12 +320,13 @@ variable {ε} [CharZero k]
 extends to a derivation of `A`. Then the intersection of the powers of the ideal of `ε` is a
 prime ideal. -/
 theorem isPrime_iInf_pow_ker_of_forall_exists_derivation [IsNoetherianRing A]
-    (hD : ∀ φ : (RingHom.ker ε).Cotangent →ₗ[k] k, ∃ D : Derivation k A A,
-      ∀ a (ha : a ∈ RingHom.ker ε), ε (D a) = φ ((RingHom.ker ε).toCotangent ⟨a, ha⟩)) :
-    (⨅ r : ℕ, RingHom.ker ε ^ r).IsPrime := by
+    (hD : ∀ φ : (RingHom.ker (ε : A →+* k)).Cotangent →ₗ[k] k, ∃ D : Derivation k A A,
+      ∀ a (ha : a ∈ RingHom.ker (ε : A →+* k)),
+        ε (D a) = φ ((RingHom.ker (ε : A →+* k)).toCotangent ⟨a, ha⟩)) :
+    (⨅ r : ℕ, RingHom.ker (ε : A →+* k) ^ r).IsPrime := by
   classical
   have := ε.finiteDimensional_cotangent
-  set I := RingHom.ker ε
+  set I := RingHom.ker (ε : A →+* k)
   let B := Module.finBasis k I.Cotangent
   choose y hy using fun i ↦ I.toCotangent_surjective (B i)
   choose D hD' using fun j ↦ hD (B.coord j)
@@ -333,21 +340,23 @@ theorem isPrime_iInf_pow_ker_of_forall_exists_derivation [IsNoetherianRing A]
     simpa [Algebra.smul_def] using h
   · rw [hD' j (y i) (y i).property, hy, Module.Basis.coord_apply, Module.Basis.repr_self,
       Finsupp.single_apply]
+    exact if_congr eq_comm rfl rfl
 
 omit [CharZero k] in
 /-- In a Noetherian ring, an element lies in every power of the ideal of a `k`-point `ε` if and
 only if it vanishes in the local ring at `ε` (Krull's intersection theorem). -/
 theorem mem_iInf_pow_ker_iff [IsNoetherianRing A] {b : A} :
-    b ∈ ⨅ r : ℕ, RingHom.ker ε ^ r ↔ ∃ s, ε s = 1 ∧ s * b = 0 := by
+    b ∈ ⨅ r : ℕ, RingHom.ker (ε : A →+* k) ^ r ↔ ∃ s, ε s = 1 ∧ s * b = 0 := by
   constructor
   · intro hb
-    obtain ⟨⟨r, hr⟩, hrb⟩ := (Ideal.mem_iInf_smul_pow_eq_bot_iff (RingHom.ker ε) b).1 (by
+    obtain ⟨⟨r, hr⟩, hrb⟩ :=
+      (Ideal.mem_iInf_smul_pow_eq_bot_iff (RingHom.ker (ε : A →+* k)) b).1 (by
       simpa [Ideal.smul_eq_mul, Ideal.mul_top] using hb)
-    refine ⟨1 - r, by simp [RingHom.mem_ker.1 hr], ?_⟩
+    refine ⟨1 - r, by simp [show ε r = 0 from RingHom.mem_ker.1 hr], ?_⟩
     rw [sub_mul, one_mul, ← smul_eq_mul, hrb, sub_self]
   · rintro ⟨s, hs, hsb⟩
     refine Submodule.mem_iInf _ |>.2 fun r ↦ ?_
-    have h1 : 1 - s ∈ RingHom.ker ε := by simp [RingHom.mem_ker, hs]
+    have h1 : 1 - s ∈ RingHom.ker (ε : A →+* k) := by simp [RingHom.mem_ker, hs]
     have : b = (1 - s) ^ r * b := by
       induction r with
       | zero => simp
@@ -359,8 +368,9 @@ theorem mem_iInf_pow_ker_iff [IsNoetherianRing A] {b : A} :
 `isPrime_iInf_pow_ker_of_forall_exists_derivation`, every nilpotent element of `A` is killed by an
 element `s` with `ε s = 1`, that is, it vanishes in the local ring at `ε`. -/
 theorem exists_apply_eq_one_mul_eq_zero_of_forall_exists_derivation [IsNoetherianRing A]
-    (hD : ∀ φ : (RingHom.ker ε).Cotangent →ₗ[k] k, ∃ D : Derivation k A A,
-      ∀ a (ha : a ∈ RingHom.ker ε), ε (D a) = φ ((RingHom.ker ε).toCotangent ⟨a, ha⟩))
+    (hD : ∀ φ : (RingHom.ker (ε : A →+* k)).Cotangent →ₗ[k] k, ∃ D : Derivation k A A,
+      ∀ a (ha : a ∈ RingHom.ker (ε : A →+* k)),
+        ε (D a) = φ ((RingHom.ker (ε : A →+* k)).toCotangent ⟨a, ha⟩))
     {b : A} (hb : IsNilpotent b) : ∃ s, ε s = 1 ∧ s * b = 0 := by
   obtain ⟨n, hn⟩ := hb
   exact mem_iInf_pow_ker_iff.1 ((isPrime_iInf_pow_ker_of_forall_exists_derivation hD).mem_of_pow_mem
@@ -373,14 +383,15 @@ tangent vector at `ε` extends to a derivation of `A` preserving `W`, then the e
 lie in every power of the ideal of `ε`: a derivation of an element of `I ^ r ∖ I ^ (r + 1)` in a
 suitable direction lies outside `I ^ r`, by Euler's identity. -/
 theorem mem_iInf_pow_ker_of_forall_exists_derivation [IsNoetherianRing A] {W : Set A}
-    (hW : ∀ a ∈ W, a ∈ RingHom.ker ε)
-    (hD : ∀ φ : (RingHom.ker ε).Cotangent →ₗ[k] k, ∃ D : Derivation k A A,
+    (hW : ∀ a ∈ W, a ∈ RingHom.ker (ε : A →+* k))
+    (hD : ∀ φ : (RingHom.ker (ε : A →+* k)).Cotangent →ₗ[k] k, ∃ D : Derivation k A A,
       (∀ a ∈ W, D a ∈ W) ∧
-        ∀ a (ha : a ∈ RingHom.ker ε), ε (D a) = φ ((RingHom.ker ε).toCotangent ⟨a, ha⟩))
-    {a : A} (ha : a ∈ W) : a ∈ ⨅ r : ℕ, RingHom.ker ε ^ r := by
+        ∀ a (ha : a ∈ RingHom.ker (ε : A →+* k)),
+          ε (D a) = φ ((RingHom.ker (ε : A →+* k)).toCotangent ⟨a, ha⟩))
+    {a : A} (ha : a ∈ W) : a ∈ ⨅ r : ℕ, RingHom.ker (ε : A →+* k) ^ r := by
   classical
   have := ε.finiteDimensional_cotangent
-  set I := RingHom.ker ε
+  set I := RingHom.ker (ε : A →+* k)
   let B := Module.finBasis k I.Cotangent
   choose y hy using fun i ↦ I.toCotangent_surjective (B i)
   choose D hDW hD' using fun j ↦ hD (B.coord j)
@@ -398,6 +409,7 @@ theorem mem_iInf_pow_ker_of_forall_exists_derivation [IsNoetherianRing A] {W : S
   have hDx (i j) : ε (D j (x i)) = if i = j then 1 else 0 := by
     rw [hD' j (y i) (y i).property, hy, Module.Basis.coord_apply, Module.Basis.repr_self,
       Finsupp.single_apply]
+    exact if_congr eq_comm rfl rfl
   have key (r : ℕ) : ∀ a ∈ W, a ∈ I ^ (r + 1) := by
     induction r with
     | zero => exact fun a ha ↦ by simpa using hW a ha
@@ -490,7 +502,7 @@ theorem Bialgebra.exists_derivation_counitAlgHom_comp (d : A →ₗ[k] k)
     simp only [LinearMap.comp_apply, rTensor_counit_comul] at h'
     exact h'.trans (by simp)
 
-local notation "𝔪" => RingHom.ker (Bialgebra.counitAlgHom k A)
+local notation "𝔪" => RingHom.ker (Bialgebra.counitAlgHom k A : A →+* k)
 
 variable (k A) in
 /-- Every tangent vector at the identity of a commutative bialgebra extends to an invariant
@@ -510,7 +522,7 @@ variable (k A) in
 the augmentation ideal of a Noetherian commutative bialgebra is a prime ideal. Geometrically, a
 single irreducible component passes through the identity. -/
 theorem Bialgebra.isPrime_iInf_pow_ker_counitAlgHom [IsNoetherianRing A] :
-    (⨅ r : ℕ, RingHom.ker (Bialgebra.counitAlgHom k A) ^ r).IsPrime :=
+    (⨅ r : ℕ, RingHom.ker (Bialgebra.counitAlgHom k A : A →+* k) ^ r).IsPrime :=
   AlgHom.isPrime_iInf_pow_ker_of_forall_exists_derivation
     (Bialgebra.exists_derivation_of_cotangent k A)
 
@@ -552,13 +564,14 @@ variable {k A : Type*} [Field k] [CommRing A] [Algebra k A] {ε : A →ₐ[k] k}
 derivation of `A`: lifts `xᵢ` of a basis of `I / I²` are algebraically independent modulo the
 prime ideal `⋂ₙ Iⁿ` (Cartier's lemma). -/
 theorem finrank_cotangent_le_ringKrullDim [CharZero k] [Algebra.FiniteType k A]
-    (hD : ∀ φ : (RingHom.ker ε).Cotangent →ₗ[k] k, ∃ D : Derivation k A A,
-      ∀ a (ha : a ∈ RingHom.ker ε), ε (D a) = φ ((RingHom.ker ε).toCotangent ⟨a, ha⟩)) :
-    (Module.finrank k (RingHom.ker ε).Cotangent : WithBot ℕ∞) ≤ ringKrullDim A := by
+    (hD : ∀ φ : (RingHom.ker (ε : A →+* k)).Cotangent →ₗ[k] k, ∃ D : Derivation k A A,
+      ∀ a (ha : a ∈ RingHom.ker (ε : A →+* k)),
+        ε (D a) = φ ((RingHom.ker (ε : A →+* k)).toCotangent ⟨a, ha⟩)) :
+    (Module.finrank k (RingHom.ker (ε : A →+* k)).Cotangent : WithBot ℕ∞) ≤ ringKrullDim A := by
   classical
   have := Algebra.FiniteType.isNoetherianRing k A
   obtain ⟨x, D, hx, -, hD'⟩ := ε.exists_spanning_and_derivation hD
-  set P := ⨅ r : ℕ, RingHom.ker ε ^ r
+  set P := ⨅ r : ℕ, RingHom.ker (ε : A →+* k) ^ r
   have : P.IsPrime := isPrime_iInf_pow_ker_of_forall_exists_derivation hD
   have : Algebra.FiniteType k (A ⧸ P) :=
     Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k P)
@@ -567,7 +580,7 @@ theorem finrank_cotangent_le_ringKrullDim [CharZero k] [Algebra.FiniteType k A]
   have hle := (algebraicIndependent_mk_iInf_pow_ker hx hD').lift_cardinalMk_le_trdeg
   rw [Algebra.trdeg_eq_of_ringKrullDim_eq k (A ⧸ P) hn] at hle
   simp only [Cardinal.mk_fintype, Fintype.card_fin, Cardinal.lift_natCast, Nat.cast_le] at hle
-  calc (Module.finrank k (RingHom.ker ε).Cotangent : WithBot ℕ∞) ≤ n := by
+  calc (Module.finrank k (RingHom.ker (ε : A →+* k)).Cotangent : WithBot ℕ∞) ≤ n := by
         exact_mod_cast hle
     _ = ringKrullDim (A ⧸ P) := hn.symm
     _ ≤ ringKrullDim A := ringKrullDim_quotient_le P
@@ -577,11 +590,11 @@ variable (K : Type*) [Field K] [Algebra k K]
 /-- The ideal of the base change `K ⊗[k] A → K` of a `k`-point `ε` of `A` is generated by the
 ideal of `ε`. -/
 theorem ker_liftEquiv_le_map :
-    RingHom.ker (liftEquiv k K A K ((Algebra.ofId k K).comp ε)) ≤
-      (RingHom.ker ε).map (Algebra.TensorProduct.includeRight : A →ₐ[k] K ⊗[k] A) := by
+    RingHom.ker (liftEquiv k K A K ((Algebra.ofId k K).comp ε) : K ⊗[k] A →+* K) ≤
+      (RingHom.ker (ε : A →+* k)).map (Algebra.TensorProduct.includeRight : A →ₐ[k] K ⊗[k] A) := by
   set ε' := liftEquiv k K A K ((Algebra.ofId k K).comp ε)
   have key (b : K ⊗[k] A) : b - algebraMap K (K ⊗[k] A) (ε' b) ∈
-      (RingHom.ker ε).map (Algebra.TensorProduct.includeRight : A →ₐ[k] K ⊗[k] A) := by
+      (RingHom.ker (ε : A →+* k)).map (Algebra.TensorProduct.includeRight : A →ₐ[k] K ⊗[k] A) := by
     induction b using TensorProduct.inductionOn with
     | add b c hb hc =>
       rw [map_add, map_add, add_sub_add_comm]
@@ -595,24 +608,28 @@ theorem ker_liftEquiv_le_map :
       rw [h]
       exact Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ (ε.sub_algebraMap_mem_ker y))
   intro b hb
-  simpa [RingHom.mem_ker.1 hb] using key b
+  have hb' : ε' b = 0 := RingHom.mem_ker.1 hb
+  simpa [hb'] using key b
 
 /-- If `xᵢ ∈ I` span the ideal `I` of a `k`-point `ε` of a finitely generated `k`-algebra `A`
 modulo `I²`, then the ideal of the base change `K ⊗[k] A → K` of `ε` has height at most the number
 of the `xᵢ` (Nakayama's lemma and Krull's height theorem). -/
 theorem height_ker_liftEquiv_le_card [Algebra.FiniteType k A] {ι : Type*} [Fintype ι]
-    {x : ι → A} (hx : ∀ i, x i ∈ RingHom.ker ε)
-    (hspan : ∀ a ∈ RingHom.ker ε, ∃ c : ι → k,
-      a - ∑ i, algebraMap k A (c i) * x i ∈ RingHom.ker ε ^ 2) :
-    (RingHom.ker (liftEquiv k K A K ((Algebra.ofId k K).comp ε))).height ≤ Fintype.card ι := by
+    {x : ι → A} (hx : ∀ i, x i ∈ RingHom.ker (ε : A →+* k))
+    (hspan : ∀ a ∈ RingHom.ker (ε : A →+* k), ∃ c : ι → k,
+      a - ∑ i, algebraMap k A (c i) * x i ∈ RingHom.ker (ε : A →+* k) ^ 2) :
+    (RingHom.ker (liftEquiv k K A K ((Algebra.ofId k K).comp ε) : K ⊗[k] A →+* K)).height ≤
+      Fintype.card ι := by
   classical
   have := Algebra.FiniteType.isNoetherianRing K (K ⊗[k] A)
   set ε' := liftEquiv k K A K ((Algebra.ofId k K).comp ε)
-  have := RingHom.ker_isPrime ε'
+  have := RingHom.ker_isPrime (ε' : K ⊗[k] A →+* K)
   set f : A →ₐ[k] K ⊗[k] A := Algebra.TensorProduct.includeRight
-  have hf (a : A) (ha : a ∈ RingHom.ker ε) : f a ∈ RingHom.ker ε' := by
+  have hf (a : A) (ha : a ∈ RingHom.ker (ε : A →+* k)) :
+      f a ∈ RingHom.ker (ε' : K ⊗[k] A →+* K) := by
     simp_all [f, ε']
-  have hmap : (RingHom.ker ε).map f ≤ RingHom.ker ε' := Ideal.map_le_iff_le_comap.2 hf
+  have hmap : (RingHom.ker (ε : A →+* k)).map (f : A →+* K ⊗[k] A) ≤
+      RingHom.ker (ε' : K ⊗[k] A →+* K) := Ideal.map_le_iff_le_comap.2 hf
   refine (Ideal.height_le_card_of_le_span_sup_sq (s := Finset.univ.image fun i ↦ f (x i))
     ?_ ?_).trans (by exact_mod_cast Finset.card_image_le)
   · intro b hb
@@ -635,12 +652,12 @@ theorem height_ker_liftEquiv_le_card [Algebra.FiniteType k A] {ι : Type*} [Fint
 /-- The ideal of the base change `K ⊗[k] A → K` of a `k`-point `ε` of a finitely generated
 `k`-algebra `A` has height at most the dimension of the cotangent space of `A` at `ε`. -/
 theorem height_ker_liftEquiv_le [Algebra.FiniteType k A] :
-    (RingHom.ker (liftEquiv k K A K ((Algebra.ofId k K).comp ε))).height ≤
-      Module.finrank k (RingHom.ker ε).Cotangent := by
+    (RingHom.ker (liftEquiv k K A K ((Algebra.ofId k K).comp ε) : K ⊗[k] A →+* K)).height ≤
+      Module.finrank k (RingHom.ker (ε : A →+* k)).Cotangent := by
   classical
   have := Algebra.FiniteType.isNoetherianRing k A
   have := ε.finiteDimensional_cotangent
-  set I := RingHom.ker ε
+  set I := RingHom.ker (ε : A →+* k)
   let B := Module.finBasis k I.Cotangent
   choose y hy using fun i ↦ I.toCotangent_surjective (B i)
   have h := height_ker_liftEquiv_le_card K (x := fun i ↦ (y i : A)) (fun i ↦ (y i).property)
@@ -716,12 +733,14 @@ theorem HopfAlgebra.exists_algEquiv_comp_eq_counitAlgHom (g : A →ₐ[k] k) :
 Hopf algebra is at most the height of its augmentation ideal: by the Nullstellensatz every
 maximal ideal is the ideal of a `k`-point, which a translation moves to the identity. -/
 theorem HopfAlgebra.ringKrullDim_le_height_ker_counitAlgHom [IsAlgClosed k]
-    [Algebra.FiniteType k A] : ringKrullDim A ≤ (RingHom.ker (counitAlgHom k A)).height := by
+    [Algebra.FiniteType k A] :
+    ringKrullDim A ≤ (RingHom.ker (counitAlgHom k A : A →+* k)).height := by
   rw [ringKrullDim_le_iff_isMaximal_height_le]
   intro M hM
   obtain ⟨g, rfl⟩ := exists_algHom_ker_eq_of_isMaximal k A M
   obtain ⟨τ, hτ⟩ := HopfAlgebra.exists_algEquiv_comp_eq_counitAlgHom g
-  have h : RingHom.ker (counitAlgHom k A) = (RingHom.ker g).comap (τ : A ≃+* A) := by
+  have h : RingHom.ker (counitAlgHom k A : A →+* k) =
+      (RingHom.ker (g : A →+* k)).comap ((τ : A ≃+* A) : A →+* A) := by
     ext a
     simp [← hτ]
   rw [h, RingEquiv.height_comap]
@@ -736,7 +755,8 @@ theorem Bialgebra.counitAlgHom_baseChange_eq_liftEquiv (K : Type*) [Field K] [Al
 /-- The augmentation ideal of the base change `K ⊗[k] A` of a commutative Hopf algebra is
 generated by the augmentation ideal of `A`. -/
 theorem HopfAlgebra.ker_counitAlgHom_baseChange_le_map (K : Type*) [Field K] [Algebra k K] :
-    RingHom.ker (counitAlgHom K (K ⊗[k] A)) ≤ (RingHom.ker (counitAlgHom k A)).map
+    RingHom.ker (counitAlgHom K (K ⊗[k] A) : K ⊗[k] A →+* K) ≤
+      (RingHom.ker (counitAlgHom k A : A →+* k)).map
       (Algebra.TensorProduct.includeRight : A →ₐ[k] K ⊗[k] A) := by
   rw [Bialgebra.counitAlgHom_baseChange_eq_liftEquiv]
   exact AlgHom.ker_liftEquiv_le_map K
@@ -747,10 +767,10 @@ then the augmentation ideal of a base change `K ⊗[k] A` has height at most the
 the `xᵢ`. -/
 theorem HopfAlgebra.height_ker_counitAlgHom_baseChange_le (K : Type*) [Field K] [Algebra k K]
     [Algebra.FiniteType k A] {ι : Type*} [Fintype ι] {x : ι → A}
-    (hx : ∀ i, x i ∈ RingHom.ker (counitAlgHom k A))
-    (hspan : ∀ a ∈ RingHom.ker (counitAlgHom k A), ∃ c : ι → k,
-      a - ∑ i, algebraMap k A (c i) * x i ∈ RingHom.ker (counitAlgHom k A) ^ 2) :
-    (RingHom.ker (counitAlgHom K (K ⊗[k] A))).height ≤ Fintype.card ι := by
+    (hx : ∀ i, x i ∈ RingHom.ker (counitAlgHom k A : A →+* k))
+    (hspan : ∀ a ∈ RingHom.ker (counitAlgHom k A : A →+* k), ∃ c : ι → k,
+      a - ∑ i, algebraMap k A (c i) * x i ∈ RingHom.ker (counitAlgHom k A : A →+* k) ^ 2) :
+    (RingHom.ker (counitAlgHom K (K ⊗[k] A) : K ⊗[k] A →+* K)).height ≤ Fintype.card ι := by
   rw [Bialgebra.counitAlgHom_baseChange_eq_liftEquiv]
   exact AlgHom.height_ker_liftEquiv_le_card K hx hspan
 
@@ -760,7 +780,7 @@ dimension of its cotangent space at the identity: this holds after base change t
 closure, where translations move every closed point to the identity. -/
 theorem HopfAlgebra.ringKrullDim_le_finrank_cotangent [Algebra.FiniteType k A] :
     ringKrullDim A ≤
-      (Module.finrank k (RingHom.ker (counitAlgHom k A)).Cotangent : WithBot ℕ∞) := by
+      (Module.finrank k (RingHom.ker (counitAlgHom k A : A →+* k)).Cotangent : WithBot ℕ∞) := by
   have := Algebra.FiniteType.isNoetherianRing k A
   obtain ⟨x, -, hx, hspan, -⟩ := (counitAlgHom k A).exists_spanning_and_derivation
     (Bialgebra.exists_derivation_of_cotangent k A)
@@ -770,7 +790,7 @@ theorem HopfAlgebra.ringKrullDim_le_finrank_cotangent [Algebra.FiniteType k A] :
   calc ringKrullDim A = ringKrullDim (A ⊗[k] K) := (ringKrullDim_eq_of_isIntegral A _).symm
     _ = ringKrullDim (K ⊗[k] A) :=
       ringKrullDim_eq_of_ringEquiv (Algebra.TensorProduct.comm k A K).toRingEquiv
-    _ ≤ (RingHom.ker (counitAlgHom K (K ⊗[k] A))).height :=
+    _ ≤ (RingHom.ker (counitAlgHom K (K ⊗[k] A) : K ⊗[k] A →+* K)).height :=
       HopfAlgebra.ringKrullDim_le_height_ker_counitAlgHom
     _ ≤ _ := by
       have h := HopfAlgebra.height_ker_counitAlgHom_baseChange_le K hx hspan
@@ -800,16 +820,17 @@ characteristic zero: the functions vanishing near `g` form a prime ideal, so a s
 irreducible component passes through `g`. It is the translate by `g` of
 `Bialgebra.isPrime_iInf_pow_ker_counitAlgHom`. -/
 theorem HopfAlgebra.isPrime_iInf_pow_ker [IsNoetherianRing A] (g : A →ₐ[k] k) :
-    (⨅ r : ℕ, RingHom.ker g ^ r).IsPrime := by
+    (⨅ r : ℕ, RingHom.ker (g : A →+* k) ^ r).IsPrime := by
   have hP := Bialgebra.isPrime_iInf_pow_ker_counitAlgHom k A
   have hφψ : (translation (toConv g)⁻¹).comp (translation (toConv g)) = AlgHom.id k A := by
     rw [translation_comp_translation, mul_inv_cancel, translation_one]
   have hε := counitAlgHom_comp_translation (toConv g)
   have hg := comp_translation_inv (toConv g)
   rw [ofConv_toConv] at hε hg
-  convert Ideal.IsPrime.comap (translation (toConv g)) (hK := hP) using 1
+  convert Ideal.IsPrime.comap (translation (toConv g) : A →+* A) (hK := hP) using 1
   ext b
-  rw [Ideal.mem_comap, AlgHom.mem_iInf_pow_ker_iff, AlgHom.mem_iInf_pow_ker_iff]
+  rw [Ideal.mem_comap, RingHom.coe_coe, AlgHom.mem_iInf_pow_ker_iff,
+    AlgHom.mem_iInf_pow_ker_iff]
   constructor
   · rintro ⟨t, ht, htb⟩
     refine ⟨translation (toConv g) t, ?_, ?_⟩
@@ -835,7 +856,7 @@ theorem HopfAlgebra.isReduced_of_isAlgClosed [IsAlgClosed k] [Algebra.FiniteType
   obtain ⟨M, hM, hJM⟩ := J.exists_le_maximal hJ
   obtain ⟨g, rfl⟩ := exists_algHom_ker_eq_of_isMaximal k A M
   obtain ⟨t, ht, htb⟩ := exists_apply_eq_one_mul_eq_zero_of_isNilpotent g hb
-  have h := RingHom.mem_ker.1 (hJM (show t ∈ J by simpa [J] using htb))
+  have h : g t = 0 := RingHom.mem_ker.1 (hJM (show t ∈ J by simpa [J] using htb))
   rw [ht] at h
   exact absurd h one_ne_zero
 
@@ -863,7 +884,7 @@ variable (k A) in
 commutative Hopf algebra `A` has dimension at most `dim A`: lifts `xᵢ` of a basis of `𝔪 / 𝔪²`
 are algebraically independent modulo the prime ideal `⋂ₙ 𝔪ⁿ` (Cartier's lemma). -/
 theorem HopfAlgebra.finrank_cotangent_le_ringKrullDim [Algebra.FiniteType k A] :
-    (Module.finrank k (RingHom.ker (counitAlgHom k A)).Cotangent : WithBot ℕ∞) ≤
+    (Module.finrank k (RingHom.ker (counitAlgHom k A : A →+* k)).Cotangent : WithBot ℕ∞) ≤
       ringKrullDim A :=
   AlgHom.finrank_cotangent_le_ringKrullDim (Bialgebra.exists_derivation_of_cotangent k A)
 
@@ -872,7 +893,7 @@ variable (k A) in
 Hopf algebra `A` over a field `k` of characteristic zero, the cotangent space `𝔪 / 𝔪²` at the
 identity has dimension `dim A`. -/
 theorem HopfAlgebra.finrank_cotangent_eq_ringKrullDim [Algebra.FiniteType k A] :
-    (Module.finrank k (RingHom.ker (counitAlgHom k A)).Cotangent : WithBot ℕ∞) =
+    (Module.finrank k (RingHom.ker (counitAlgHom k A : A →+* k)).Cotangent : WithBot ℕ∞) =
       ringKrullDim A :=
   le_antisymm (HopfAlgebra.finrank_cotangent_le_ringKrullDim k A)
     (HopfAlgebra.ringKrullDim_le_finrank_cotangent k A)

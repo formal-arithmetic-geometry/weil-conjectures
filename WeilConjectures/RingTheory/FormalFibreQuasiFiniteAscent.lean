@@ -88,8 +88,8 @@ theorem isRegular_formalFiber_of_isQuasiFiniteAtPrime
   let C' := AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime p'))
     (Localization.AtPrime p')
   have _hqpR : q ≤ p := Ideal.comap_mono hqp
-  have : q.IsPrime := Ideal.comap_isPrime _ q'
-  have : p.IsPrime := Ideal.comap_isPrime _ p'
+  have : q.IsPrime := Ideal.comap_isPrime q' _
+  have : p.IsPrime := Ideal.comap_isPrime p' _
   have : q'.LiesOver q := ⟨rfl⟩
   let : Algebra (Localization.AtPrime q) (Localization.AtPrime q') :=
     Localization.AtPrime.algebraOfLiesOver q q'

@@ -37,10 +37,10 @@ theorem bijective_augmented_polynomial_truncations_surjective
       (RingHom.ker ε.toRingHom).comap f.toRingHom)
     (h₂ : Function.Surjective
       (Ideal.quotientMapₐ ((RingHom.ker ε.toRingHom) ^ 2) f
-        ((pow_le_pow_left' hf 2).trans (Ideal.le_comap_pow f.toRingHom 2)))) :
+        ((pow_le_pow_left hf 2).trans (Ideal.le_comap_pow f.toRingHom 2)))) :
     ∀ k : ℕ, Function.Surjective
       (Ideal.quotientMapₐ ((RingHom.ker ε.toRingHom) ^ k) f
-        ((pow_le_pow_left' hf k).trans (Ideal.le_comap_pow f.toRingHom k))) := by
+        ((pow_le_pow_left hf k).trans (Ideal.le_comap_pow f.toRingHom k))) := by
   let I := RingHom.ker ε.toRingHom
   have first : ∀ c : C, ∃ p : MvPolynomial (Fin n) B, c - f p ∈ I ^ 2 := by
     intro c

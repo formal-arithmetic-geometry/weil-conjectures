@@ -64,7 +64,7 @@ theorem exists_ringHom_of_isAdicComplete
       apply Ideal.span_le.mpr
       rintro _ ⟨i, rfl⟩
       simpa using ht i
-    exact ((pow_le_pow_left' h m).trans
+    exact ((pow_le_pow_left h m).trans
       (Ideal.le_comap_pow (MvPolynomial.eval₂Hom α t) m)) hp
   let q (m : ℕ) : MvPowerSeries (Fin n) Λ →+* T ⧸ a ^ m :=
     (Ideal.quotientMap (a ^ m) (MvPolynomial.eval₂Hom α t)
@@ -107,7 +107,7 @@ theorem exists_ringHom_of_isAdicComplete
         by_cases hd : d = 0
         · subst d
           simp [coeff_truncTotal_eq_ite, Nat.pos_of_ne_zero hm]
-        · simp [coeff_truncTotal_eq_ite, coeff_C, MvPolynomial.coeff_C, hd, Ne.symm hd]
+        · simp [coeff_truncTotal_eq_ite, coeff_C, MvPolynomial.coeff_C, hd]
       simp [hC]
   · intro i
     apply sep
@@ -120,7 +120,7 @@ theorem exists_ringHom_of_isAdicComplete
         by_cases hd : d = Finsupp.single i 1
         · subst d
           simp [coeff_truncTotal_eq_ite, hm, MvPolynomial.coeff_X]
-        · simp [coeff_truncTotal_eq_ite, coeff_X, MvPolynomial.coeff_X, hd, Ne.symm hd]
+        · simp [coeff_truncTotal_eq_ite, coeff_X, MvPolynomial.coeff_X, hd]
       · ext d
         by_cases hd : d = Finsupp.single i 1
         · subst d
@@ -170,7 +170,7 @@ theorem exists_ringHom_of_isAdicComplete
       change Ψ (X i) ∈ a
       rw [hX]
       exact ht i
-    have hmem := ((pow_le_pow_left' hvars m).trans (Ideal.le_comap_pow Ψ m)) htail
+    have hmem := ((pow_le_pow_left hvars m).trans (Ideal.le_comap_pow Ψ m)) htail
     rw [Ideal.Quotient.mk_eq_mk_iff_sub_mem]
     change Ψ (F - (truncTotal m F : MvPolynomial (Fin n) Λ)) ∈ a ^ m at hmem
     simpa only [map_sub, hpoly] using hmem

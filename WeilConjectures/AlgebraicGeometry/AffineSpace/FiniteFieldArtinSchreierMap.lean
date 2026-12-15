@@ -46,7 +46,7 @@ theorem finiteField_artinSchreier_map (k : Type u) [Field k] [Fintype k] :
     surjective_artinSchreierMap k, ?_, ?_⟩
   · apply etale_artinSchreierMap
     rw [← map_natCast (Scheme.ΓSpecIso (.of k)).inv.hom,
-      FiniteField.cast_card_eq_zero, map_zero]
+      Nat.cast_card_eq_zero, map_zero]
   · intro c
     exact translation_comp_artinSchreierMap_of_finiteField k
       (Scheme.ΓSpecIso (.of k)).inv.hom (fun _ ↦ c)

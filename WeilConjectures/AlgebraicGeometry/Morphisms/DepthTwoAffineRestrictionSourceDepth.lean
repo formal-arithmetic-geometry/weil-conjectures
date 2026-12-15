@@ -79,8 +79,8 @@ private theorem depth_eq_of_semilinear_equiv
           (List.forall₂_same.mpr (fun r _ m ↦ ha r m))
       · intro r hr
         obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hr
-        rw [← IsLocalRing.map_ringEquiv_maximalIdeal e]
-        exact Ideal.mem_map_of_mem e (hmem t ht)
+        have hm := Ideal.mem_map_of_mem (e : R →+* S) (hmem t ht)
+        rwa [IsLocalRing.map_ringEquiv_maximalIdeal e] at hm
   apply le_antisymm (hle e a ha)
   apply hle e.symm a.symm
   intro r m

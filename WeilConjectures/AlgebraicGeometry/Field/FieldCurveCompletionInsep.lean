@@ -156,8 +156,7 @@ private theorem separable_of_finite_separableExtension
     ext x
     obtain ⟨y, rfl⟩ := (IntermediateField.botEquiv k
       (⊤ : IntermediateField k L)).symm.surjective x
-    simp only [RingHom.comp_apply, RingEquiv.coe_toRingHom,
-      RingEquiv.refl_apply, IntermediateField.botEquiv_symm,
+    simp only [RingHom.comp_apply, IntermediateField.botEquiv_symm,
       ← IsScalarTower.algebraMap_apply]
     exact congrArg (fun z : k ↦ ((algebraMap k (⊤ : IntermediateField k L)) z).val)
       (IntermediateField.botEquiv_def (F := k) (E := (⊤ : IntermediateField k L)) y)

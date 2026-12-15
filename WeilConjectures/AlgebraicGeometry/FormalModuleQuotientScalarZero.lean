@@ -88,7 +88,7 @@ theorem formalModuleQuotient_scalar_zero {A : Type v} [CommRing A]
       have hm := Ideal.mem_map_of_mem g ha
       have hle : (I ^ (n + 1)).map g ≤ K ^ (n + 1) := by
         rw [Ideal.map_pow]
-        exact pow_le_pow_left' ((Ideal.map_le_iff_le_comap).mpr hK) _
+        exact pow_le_pow_left ((Ideal.map_le_iff_le_comap).mpr hK) _
       exact hle hm
     obtain ⟨_, _, φ, _⟩ := hp (n + 1) (Nat.succ_le_succ (Nat.zero_le n))
     let m : S.obj Q := TopCat.Presheaf.germ Q.val.presheaf U x hx t

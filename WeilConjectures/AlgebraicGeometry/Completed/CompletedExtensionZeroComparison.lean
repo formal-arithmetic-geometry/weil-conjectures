@@ -972,7 +972,11 @@ private def openSliceAdjunction {U T : Scheme.{t}}
   have H₂ : φ.hom ≫ e.functor.op.whiskerLeft ψ.hom ≫
       Functor.whiskerRight (NatTrans.op e.unit) (S.over W).obj = 𝟙 (S.over W).obj := by
     exact ringAdj_second e φ ψ H₁.symm
-  exact SheafOfModules.pushforwardPushforwardAdj e.toAdjunction φ ψ H₁ H₂
+  refine SheafOfModules.pushforwardPushforwardAdj e.toAdjunction φ ψ ?_ ?_
+  · ext U : 3
+    simpa using NatTrans.congr_app H₁ U
+  · ext U : 3
+    simpa using NatTrans.congr_app H₂ U
 
 private theorem compAdjunction_homEquiv_apply
     {C D E : Type*} [Category C] [Category D] [Category E]

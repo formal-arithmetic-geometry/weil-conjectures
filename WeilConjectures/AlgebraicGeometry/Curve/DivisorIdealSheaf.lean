@@ -501,7 +501,7 @@ lemma ordAt_idealSheaf (E : closedPoints C →₀ ℕ) (P : closedPoints C) :
   | zero => simp
   | add E E' hE hE' =>
     rw [idealSheaf_add, IdealSheafData.ordAt_mul (isInvertible_idealSheaf f E)
-      (isInvertible_idealSheaf f E'), hE, hE', Finsupp.add_apply, Nat.cast_add]
+      (isInvertible_idealSheaf f E'), hE, hE', add_apply, Nat.cast_add]
   | single Q n =>
     rw [idealSheaf_single, IdealSheafData.ordAt_pow
       (isInvertible_vanishingIdeal_of_smoothOfRelativeDimension_one f Q.property)]
@@ -1056,7 +1056,7 @@ theorem Modules.exists_nonempty_iso_dual_toModules_idealSheaf_tensorObj (ℒ : C
     have hPS : P ∈ (hS i).toFinset := (hS i).mem_toFinset.2 hP
     have hPT : P ∈ T := Finset.mem_biUnion.2 ⟨i, hi, hPS⟩
     have hEP : E P = N := by
-      simp only [E, Finsupp.finsetSum_apply, Finsupp.single_apply, Finset.sum_ite_eq', hPT,
+      simp only [E, sum_apply, Finsupp.single_apply, Finset.sum_ite_eq, hPT,
         ite_true]
     have h1 : (-C.ord (g i) P.val).toNat ≤ N :=
       (Finset.le_sup (f := fun P ↦ (-C.ord (g i) P.val).toNat) hPS).trans

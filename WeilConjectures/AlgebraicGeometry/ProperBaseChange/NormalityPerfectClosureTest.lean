@@ -44,7 +44,7 @@ private theorem normal_ring_equiv {A B : Type u} [CommRing A] [CommRing B]
       IsDomain (Localization.AtPrime q) ∧ IsIntegrallyClosed (Localization.AtPrime q) := by
   intro q hq
   let p := q.comap e.toRingHom
-  let : p.IsPrime := Ideal.comap_isPrime _ q
+  let : p.IsPrime := Ideal.comap_isPrime q _
   obtain ⟨hd, hi⟩ := h p
   let : IsDomain (Localization.AtPrime p) := hd
   let : IsIntegrallyClosed (Localization.AtPrime p) := hi

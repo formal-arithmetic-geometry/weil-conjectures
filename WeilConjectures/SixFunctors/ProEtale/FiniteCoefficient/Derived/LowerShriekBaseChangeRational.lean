@@ -219,7 +219,7 @@ theorem isIso_rationalRightDerivedLowerShriekOfCompactificationBaseChangeMap_app
       ((DerivedCategoryDerivedCompleteRational.fromIntegral _ l E).obj K)) := by
   have : ∀ n : ℕ, Finite (𝐎 ⧸ PadicAlgCl.maximalIdealShrink l E ^ n) := fun n ↦
     .of_equiv _ (Ideal.quotientEquiv _ _ (PadicAlgCl.shrinkRingEquiv l E)
-      (by rw [PadicAlgCl.maximalIdealShrink, Ideal.map_pow]; rfl)).toEquiv
+      (by rw [PadicAlgCl.maximalIdealShrink, Ideal.map_pow])).toEquiv
   have h := isIso_completedRightDerivedLowerShriekOfCompactificationBaseChangeMap_app
     (PadicAlgCl.exists_mem_nonZeroDivisors_maximalIdealShrink_eq_span.{w, u} l E) sq c _ K.property
     Kn η hη hKn

@@ -90,8 +90,9 @@ private lemma hilbCond_of_isQuotientBasis {R : Type u} [CommRing R] {n : Type u}
 private lemma hilbCond_quotient_iff {n : Type*} {d : ℕ} (E : MvPolynomial n A ≃+* B)
     (σ : A →+* B) (hσ : E.toRingHom.comp MvPolynomial.C = σ) (K : Ideal B) :
     HilbCond d ((Ideal.Quotient.mk K).comp σ) ↔
-      HilbCond d (algebraMap A (MvPolynomial n A ⧸ K.comap E)) := by
-  let e := Ideal.quotientEquiv (K.comap E) K E (Ideal.map_comap_of_surjective _ E.surjective K).symm
+      HilbCond d (algebraMap A (MvPolynomial n A ⧸ K.comap E.toRingHom)) := by
+  let e := Ideal.quotientEquiv (K.comap E.toRingHom) K E
+    (Ideal.map_comap_of_surjective E.toRingHom E.surjective K).symm
   rw [← hilbCond_ringEquiv_comp_iff _ e]
   congr! 1
   ext a
@@ -140,10 +141,11 @@ private noncomputable def ofHilbIdeal {T : Over S} [IsAffine T.left]
     (K : Ideal (MvPolynomial n Γ(T.left, ⊤)))
     (hK : HilbCond d (algebraMap Γ(T.left, ⊤) (MvPolynomial n Γ(T.left, ⊤) ⧸ K))) :
     (hilbertPresheaf (𝔸(n; S) ↘ S) d).obj (op T) :=
-  ⟨.ofIdealTop (K.map (toΓPullbackEquiv T)), by
+  ⟨.ofIdealTop (K.map (toΓPullbackEquiv T).toRingHom), by
     rw [isHilbertSubscheme_iff_of_isAffine, Scheme.IdealSheafData.ideal_top_ofIdealTop]
     refine (hilbCond_quotient_iff (toΓPullbackEquiv T) _ (toΓPullbackEquiv_comp_C T) _).2 ?_
-    rwa [Ideal.comap_map_of_bijective _ (toΓPullbackEquiv T).bijective]⟩
+    rwa [Ideal.comap_map_of_bijective (toΓPullbackEquiv T).toRingHom
+      (toΓPullbackEquiv T).bijective]⟩
 
 /-- The ideal of `ofHilbIdeal K` is `K`. -/
 private lemma hilbIdeal_ofHilbIdeal {T : Over S} [IsAffine T.left]
@@ -151,7 +153,7 @@ private lemma hilbIdeal_ofHilbIdeal {T : Over S} [IsAffine T.left]
     (hK : HilbCond d (algebraMap Γ(T.left, ⊤) (MvPolynomial n Γ(T.left, ⊤) ⧸ K))) :
     hilbIdeal (ofHilbIdeal K hK) = K := by
   rw [hilbIdeal, ofHilbIdeal, Scheme.IdealSheafData.ideal_top_ofIdealTop]
-  exact Ideal.comap_map_of_bijective _ (toΓPullbackEquiv T).bijective
+  exact Ideal.comap_map_of_bijective (toΓPullbackEquiv T).toRingHom (toΓPullbackEquiv T).bijective
 
 /-- Naturality of `hilbIdeal`: pulling back a point extends its ideal. -/
 private lemma hilbIdeal_map {T W : Over S} [IsAffine T.left] [IsAffine W.left] (a : W ⟶ T)

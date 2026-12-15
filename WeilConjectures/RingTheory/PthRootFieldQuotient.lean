@@ -67,7 +67,7 @@ theorem pthRootAlgebra_isField_finite_pow
   let I : Ideal (MvPolynomial (Fin n) k) := Ideal.span (Set.range (fun i : Fin n ↦
     (MvPolynomial.X i : MvPolynomial (Fin n) k) ^ p - MvPolynomial.C (a i)))
   let eval : MvPolynomial (Fin n) k →ₐ[k] Ω := MvPolynomial.aeval α
-  have hI : I ≤ RingHom.ker eval := by
+  have hI : I ≤ RingHom.ker (eval : MvPolynomial (Fin n) k →+* Ω) := by
     apply Ideal.span_le.mpr
     rintro _ ⟨i, rfl⟩
     change eval (MvPolynomial.X i ^ p - MvPolynomial.C (a i)) = 0

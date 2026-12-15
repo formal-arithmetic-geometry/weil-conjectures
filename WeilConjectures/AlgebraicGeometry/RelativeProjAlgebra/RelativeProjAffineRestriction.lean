@@ -90,7 +90,7 @@ lemma toGrade_irrelevant (V : X.affineOpens) :
       (HomogeneousIdeal.irrelevant (A.sectionGrade V)).map (A.toGrade V) := by
   apply (HomogeneousIdeal.toIdeal_irrelevant_le _).mpr
   intro n hn x hx
-  exact Ideal.mem_map_of_mem (A.toGrade V)
+  exact Ideal.mem_map_of_mem (RingHomClass.toRingHom (A.toGrade V))
     (HomogeneousIdeal.mem_irrelevant_of_mem _ hn hx)
 
 /-- The inverse grading comparison preserves the irrelevant ideal. -/
@@ -99,7 +99,7 @@ lemma fromGrade_irrelevant (V : X.affineOpens) :
       (HomogeneousIdeal.irrelevant (A.grade V)).map (A.fromGrade V) := by
   apply (HomogeneousIdeal.toIdeal_irrelevant_le _).mpr
   intro n hn x hx
-  exact Ideal.mem_map_of_mem (A.fromGrade V)
+  exact Ideal.mem_map_of_mem (RingHomClass.toRingHom (A.fromGrade V))
     (HomogeneousIdeal.mem_irrelevant_of_mem _ hn hx)
 
 /-- The local Proj is unchanged by retaining the base-module structure of its grading. -/

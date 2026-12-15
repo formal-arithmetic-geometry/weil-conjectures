@@ -59,7 +59,7 @@ private theorem lift_square_zero
     let := aB
     let := hsB
     let q := Ideal.Quotient.mkₐ R J
-    have hχJ : J ≤ RingHom.ker (χ.comp q) := by
+    have hχJ : J ≤ RingHom.ker (χ.comp q : B →+* Λ) := by
       intro x hx
       change χ (q x) = 0
       have hx0 : q x = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr hx

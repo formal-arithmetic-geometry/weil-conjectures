@@ -243,7 +243,11 @@ private def cbcRestrictionAdjunction {U T : Scheme.{t}} (j : U ⟶ T)
     funext V
     exact congrArg (fun z ↦ (forget₂ CommRingCat.{t + 1} RingCat.{t + 1}).map
       (z.app V)) H₂
-  exact SheafOfModules.pushforwardPushforwardAdj a φr ψr H₁r H₂r
+  refine SheafOfModules.pushforwardPushforwardAdj a φr ψr ?_ ?_
+  · ext1
+    exact H₁r
+  · ext1
+    exact H₂r
 
 private theorem cbcRestrictionAdjunction_unit {U T : Scheme.{t}} (j : U ⟶ T)
     [IsOpenImmersion j] (M : proEtaleRingModules T (d.completedRing T)) (V : T.ProEt)

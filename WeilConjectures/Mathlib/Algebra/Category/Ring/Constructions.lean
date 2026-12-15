@@ -66,8 +66,7 @@ lemma isPushout_quotient {R S : CommRingCat.{u}} (φ : R ⟶ S) (K : Ideal R) :
     rfl
   · ext r
     simp only [e, Iso.refl_hom, Category.id_comp, RingEquiv.toCommRingCatIso_hom, hom_comp,
-      hom_ofHom, RingHom.comp_apply, Ideal.quotientMap_mk, AlgEquiv.coe_toRingEquiv,
-      RingEquiv.coe_toRingHom, AlgHom.toRingHom_eq_coe]
+      hom_ofHom, RingHom.comp_apply, Ideal.quotientMap_mk, AlgHom.toRingHom_eq_coe]
     exact (Algebra.TensorProduct.tmul_one_eq_one_tmul r).symm
   · ext r
     exact (Algebra.TensorProduct.quotIdealMapEquivTensorQuot_mk S K r).symm

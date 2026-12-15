@@ -65,7 +65,8 @@ theorem localizedRingColimitComparison
         (ConcreteCategory.congr_hom hκ x)
     ext z
     simpa only [RingHom.comp_apply, RingEquiv.coe_toRingHom,
-      RingEquiv.toRingHom_eq_coe, RingEquiv.symm_apply_apply] using RingHom.congr_fun hloc (eᵢ i z)
+      RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, RingEquiv.symm_apply_apply] using
+      RingHom.congr_fun hloc (eᵢ i z)
   let c : Cocone L := Cocone.mk (CommRingCat.of (Localization.AtPrime p))
     { app := fun i ↦ CommRingCat.ofHom (g i)
       naturality := fun i j a ↦ by

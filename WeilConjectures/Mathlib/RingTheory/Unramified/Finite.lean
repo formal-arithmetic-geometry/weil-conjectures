@@ -35,7 +35,7 @@ containing the elements `p ⊗ 1 - 1 ⊗ p` for `p : P`: the quotient by `J` rec
 `A ⊗[P] A` inverting the surjection. -/
 theorem ker_mapOfCompatibleSMul_le (J : Ideal (A ⊗[R] A))
     (hJ : ∀ p : P, algebraMap P A p ⊗ₜ[R] (1 : A) - 1 ⊗ₜ[R] algebraMap P A p ∈ J) :
-    RingHom.ker (mapOfCompatibleSMul P R R A A) ≤ J := by
+    RingHom.ker (mapOfCompatibleSMul P R R A A : A ⊗[R] A →+* A ⊗[P] A) ≤ J := by
   let mk := Ideal.Quotient.mk J
   let : Algebra P (A ⊗[R] A ⧸ J) :=
     (mk.comp (includeLeftRingHom.comp (algebraMap P A))).toAlgebra
@@ -51,7 +51,8 @@ theorem ker_mapOfCompatibleSMul_le (J : Ideal (A ⊗[R] A))
       simp [σ, f₁, f₂, mk, ← map_mul]
     | add x y hx hy => simp only [map_add, hx, hy]
   intro x hx
-  rw [← Ideal.Quotient.eq_zero_iff_mem, ← hσ, RingHom.mem_ker.mp hx, map_zero]
+  rw [RingHom.mem_ker, RingHom.coe_coe] at hx
+  rw [← Ideal.Quotient.eq_zero_iff_mem, ← hσ, hx, map_zero]
 
 end Algebra.TensorProduct
 
@@ -63,8 +64,9 @@ the kernel of the multiplication into the kernel of `A ⊗[R] A → A ⊗[P] A`:
 of the idempotent of `A ⊗[P] A` cutting out the diagonal. -/
 theorem exists_lmul'_eq_one_mul_mem_ker [FormallyUnramified P A] [EssFiniteType P A] :
     ∃ e : A ⊗[R] A, TensorProduct.lmul' R e = 1 ∧
-      ∀ k ∈ RingHom.ker (TensorProduct.lmul' R (S := A)),
-        e * k ∈ RingHom.ker (TensorProduct.mapOfCompatibleSMul P R R A A) := by
+      ∀ k ∈ RingHom.ker (TensorProduct.lmul' R (S := A) : A ⊗[R] A →+* A),
+        e * k ∈ RingHom.ker
+          (TensorProduct.mapOfCompatibleSMul P R R A A : A ⊗[R] A →+* A ⊗[P] A) := by
   obtain ⟨t, ht, ht₁⟩ := (iff_exists_tensorProduct (R := P) (S := A)).mp inferInstance
   obtain ⟨e, rfl⟩ := TensorProduct.mapOfCompatibleSMul_surjective P R R A A t
   have hlmul (x : A ⊗[R] A) :
@@ -75,10 +77,10 @@ theorem exists_lmul'_eq_one_mul_mem_ker [FormallyUnramified P A] [EssFiniteType 
     | add x y hx hy => simp only [map_add, hx, hy]
   refine ⟨e, by rwa [← hlmul], fun k hk ↦ ?_⟩
   have hk' : TensorProduct.mapOfCompatibleSMul P R R A A k ∈ KaehlerDifferential.ideal P A := by
-    rw [KaehlerDifferential.ideal, RingHom.mem_ker, hlmul]
+    rw [KaehlerDifferential.ideal, RingHom.mem_ker, RingHom.coe_coe, hlmul]
     exact hk
   rw [← KaehlerDifferential.span_range_eq_ideal] at hk'
-  rw [RingHom.mem_ker, map_mul]
+  rw [RingHom.mem_ker, RingHom.coe_coe, map_mul]
   generalize TensorProduct.mapOfCompatibleSMul P R R A A k = y at hk'
   induction hk' using Submodule.span_induction with
   | mem x hx =>

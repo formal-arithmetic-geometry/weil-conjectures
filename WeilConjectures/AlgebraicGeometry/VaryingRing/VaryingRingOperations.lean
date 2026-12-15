@@ -375,11 +375,13 @@ private def smallModelEquivalence {C : Type (u + 1)} [Category.{u} C]
   exact SheafOfModules.pushforwardPushforwardEquivalence
     (AsSmall.equiv.{u, u + 1, u + 1} (C := C)) (𝟙 A) (𝟙 B)
     (by
+      ext1
       apply NatTrans.ext
       funext U
-      change B.obj.map (𝟙 U) = 𝟙 _ ≫ 𝟙 _
+      change 𝟙 _ ≫ B.obj.map (𝟙 U) = 𝟙 _ ≫ 𝟙 _
       rw [CategoryTheory.Functor.map_id, Category.id_comp])
     (by
+      ext1
       apply NatTrans.ext
       funext U
       change (𝟙 _ ≫ 𝟙 _) ≫ A.obj.map (𝟙 U) = 𝟙 _
@@ -1656,6 +1658,42 @@ private theorem openRingTranspose_isIso (R : ℕ → CommRingCat.{u + 1})
 
 attribute [local instance] openRingTranspose_isIso
 
+private theorem pushforwardPushforwardAdj_counit_cond
+    {D₀ D₁ : Type*} [Category D₀] [Category D₁]
+    {J₀ : GrothendieckTopology D₀} {J₁ : GrothendieckTopology D₁}
+    {F : D₀ ⥤ D₁} {G : D₁ ⥤ D₀} [F.IsContinuous J₀ J₁] [G.IsContinuous J₁ J₀]
+    {S : Sheaf J₀ RingCat.{u + 1}} {R : Sheaf J₁ RingCat.{u + 1}} (adj : F ⊣ G)
+    (φ : S ⟶ (F.sheafPushforwardContinuous RingCat.{u + 1} J₀ J₁).obj R)
+    (ψ : R ⟶ (G.sheafPushforwardContinuous RingCat.{u + 1} J₁ J₀).obj S)
+    (h₁ : Functor.whiskerRight (NatTrans.op adj.counit) R.obj =
+      ψ.hom ≫ G.op.whiskerLeft φ.hom) :
+    haveI := Functor.isContinuous_comp G F J₁ J₀ J₁
+    SheafOfModules.pushforwardIdHom R ≫
+      (Functor.sheafPushforwardContinuousNatTrans adj.counit _ _ _).app R =
+        SheafOfModules.pushforwardCompHom ψ φ := by
+  ext1
+  apply NatTrans.ext
+  funext U
+  exact (Category.id_comp _).trans (NatTrans.congr_app h₁ U)
+
+private theorem pushforwardPushforwardAdj_unit_cond
+    {D₀ D₁ : Type*} [Category D₀] [Category D₁]
+    {J₀ : GrothendieckTopology D₀} {J₁ : GrothendieckTopology D₁}
+    {F : D₀ ⥤ D₁} {G : D₁ ⥤ D₀} [F.IsContinuous J₀ J₁] [G.IsContinuous J₁ J₀]
+    {S : Sheaf J₀ RingCat.{u + 1}} {R : Sheaf J₁ RingCat.{u + 1}} (adj : F ⊣ G)
+    (φ : S ⟶ (F.sheafPushforwardContinuous RingCat.{u + 1} J₀ J₁).obj R)
+    (ψ : R ⟶ (G.sheafPushforwardContinuous RingCat.{u + 1} J₁ J₀).obj S)
+    (h₂ : φ.hom ≫ F.op.whiskerLeft ψ.hom ≫
+      Functor.whiskerRight (NatTrans.op adj.unit) S.obj = 𝟙 S.obj) :
+    haveI := Functor.isContinuous_comp F G J₀ J₁ J₀
+    SheafOfModules.pushforwardCompHom φ ψ ≫
+      (Functor.sheafPushforwardContinuousNatTrans adj.unit _ _ _).app S =
+        SheafOfModules.pushforwardIdHom S := by
+  ext1
+  apply NatTrans.ext
+  funext U
+  exact (Category.assoc _ _ _).trans (NatTrans.congr_app h₂ U)
+
 private def moduleAdjOfSiteAdj
     {C D : Type (u + 1)} [Category.{u} C] [Category.{u} D]
     {F : C ⥤ D} {G : D ⥤ C} (J : GrothendieckTopology C)
@@ -1668,7 +1706,9 @@ private def moduleAdjOfSiteAdj
       SheafOfModules.pushforward.{u + 1} ψ := by
   let b := a.sheafPushforwardContinuous (E := RingCat.{u + 1}) J K
   let d := (b.homEquiv T S).symm ψ
-  refine SheafOfModules.pushforwardPushforwardAdj a (inv d) ψ ?_ ?_
+  refine SheafOfModules.pushforwardPushforwardAdj a (inv d) ψ
+    (pushforwardPushforwardAdj_counit_cond a (inv d) ψ ?_)
+    (pushforwardPushforwardAdj_unit_cond a (inv d) ψ ?_)
   · have ht : b.unit.app T ≫ (G.sheafPushforwardContinuous RingCat.{u + 1} K J).map d = ψ :=
       (b.homEquiv T S).apply_symm_apply ψ
     have h : b.unit.app T =
@@ -1702,7 +1742,9 @@ private def moduleAdjOfSiteAdj'
     (hd : d = ((a.sheafPushforwardContinuous (E := RingCat.{u + 1}) J K).homEquiv T S).symm ψ) :
     SheafOfModules.pushforward.{u + 1} (inv d) ⊣ SheafOfModules.pushforward.{u + 1} ψ := by
   let b := a.sheafPushforwardContinuous (E := RingCat.{u + 1}) J K
-  refine SheafOfModules.pushforwardPushforwardAdj a (inv d) ψ ?_ ?_
+  refine SheafOfModules.pushforwardPushforwardAdj a (inv d) ψ
+    (pushforwardPushforwardAdj_counit_cond a (inv d) ψ ?_)
+    (pushforwardPushforwardAdj_unit_cond a (inv d) ψ ?_)
   · have ht : b.unit.app T ≫ (G.sheafPushforwardContinuous RingCat.{u + 1} K J).map d = ψ := by
       rw [hd]
       exact (b.homEquiv T S).apply_symm_apply ψ

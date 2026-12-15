@@ -105,7 +105,7 @@ private theorem finite_closure_quotient_of_extension
   let J : Ideal T := Ideal.span {algebraMap R T x}
   have hcomap : J.comap f = I := by
     ext a
-    rw [Ideal.mem_comap, Ideal.mem_span_singleton, Ideal.mem_span_singleton]
+    rw [Ideal.mem_comap, RingHom.coe_coe, Ideal.mem_span_singleton, Ideal.mem_span_singleton]
     constructor
     · rintro ⟨b, hb⟩
       by_cases hxL : algebraMap R L x = 0

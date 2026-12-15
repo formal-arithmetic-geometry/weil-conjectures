@@ -106,7 +106,9 @@ private theorem sliceModuleTransportDirect
   have : e.symm.functor.IsContinuous K J := inferInstanceAs (e.inverse.IsContinuous K J)
   have : e.symm.inverse.IsContinuous J K := inferInstanceAs (e.functor.IsContinuous J K)
   let q : SheafOfModules.{r} R ≌ SheafOfModules.{r} S :=
-    SheafOfModules.pushforwardPushforwardEquivalence.{r} e.symm c.hom ψ H₁ H₂
+    SheafOfModules.pushforwardPushforwardEquivalence.{r} e.symm c.hom ψ
+      (by ext U : 3; simpa using NatTrans.congr_app H₁ U)
+      (by ext U : 3; simpa using NatTrans.congr_app H₂ U)
   exact ⟨q, rfl⟩
 
 private theorem ordinaryOpenSliceComparison
@@ -179,7 +181,9 @@ private theorem ordinaryOpenSliceComparison
     change c.hom.hom.app W ≫ R.obj.map (𝟙 (G.op.obj W)) = c.hom.hom.app W
     rw [R.obj.map_id]
     exact Category.comp_id _
-  let d := SheafOfModules.pushforwardPushforwardAdj a c.hom ψ H₁ H₂
+  let d := SheafOfModules.pushforwardPushforwardAdj a c.hom ψ
+    (by ext U : 3; simpa using NatTrans.congr_app H₁ U)
+    (by ext U : 3; simpa using NatTrans.congr_app H₂ U)
   let z := (ordinaryAdjunction l E V.hom).leftAdjointUniq d
   have := ProEt.sliceDense X V
   have : ((ProEt.sliceEquiv X V).inverse ⋙ Over.forget V).IsContinuous
@@ -193,7 +197,7 @@ private theorem ordinaryOpenSliceComparison
       SheafOfModules.pushforwardComp.{max u (t + 1)}
         (F := (ProEt.sliceEquiv X V).inverse) (G := Over.forget V)
         (R := R.over V) (R' := R) c.hom (𝟙 (R.over V)) ≪≫
-      SheafOfModules.pushforwardCongr (by simp)
+      SheafOfModules.pushforwardCongr (by ext U x; rfl)
   refine ⟨q.symm, ⟨?_⟩⟩
   exact Functor.isoWhiskerRight (z ≪≫ k.symm) q.inverse ≪≫
     Functor.associator _ _ _ ≪≫
