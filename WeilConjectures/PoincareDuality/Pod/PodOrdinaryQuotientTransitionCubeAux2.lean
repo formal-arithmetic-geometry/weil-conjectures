@@ -95,7 +95,9 @@ theorem isoInverseAdjunction_exists {X Y : Scheme.{u}} (g : X ⟶ Y) [IsIso g]
         _ = φ ≫ 𝟙 _ ≫ c := congrArg (fun h ↦ φ ≫ h ≫ c) ht
         _ = _ := by simp [φ]
     exact congrArg (fun f ↦ f.hom) hh
-  exact ⟨SheafOfModules.pushforwardPushforwardAdj adj φ ψ H₁ H₂, fun _ _ _ ↦ rfl⟩
+  exact ⟨SheafOfModules.pushforwardPushforwardAdj adj φ ψ
+      (by ext U : 3; simpa using NatTrans.congr_app H₁ U)
+      (by ext U : 3; simpa using NatTrans.congr_app H₂ U), fun _ _ _ ↦ rfl⟩
 
 section GenericPush
 variable {C D : Type*} [Category C] [Category D] {J : GrothendieckTopology C}
