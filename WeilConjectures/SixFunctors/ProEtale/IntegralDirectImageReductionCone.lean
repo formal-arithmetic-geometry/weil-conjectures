@@ -9,7 +9,7 @@ import all Mathlib.Algebra.Homology.Localization
 public import WeilConjectures.SixFunctors.ProEtale.IntegralReductionPullbackNormalization
 import WeilConjectures.AlgebraicGeometry.IntegralResidueTensorPresentation
 import all WeilConjectures.AlgebraicGeometry.NormalizedScalarRestrictionPush
-import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapDualizable
+import WeilConjectures.AlgebraicGeometry.QuotientChange.ScalarProjectionDualizable
 import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.DualizableShortExact
 
 /-! # The finite direct-image projection as a map of scalar cone triangles
@@ -145,15 +145,7 @@ private theorem finiteCoefficient_dualizable (Y : Scheme.{u}) (n : ℕ) :
       (Mod.regular (DerivedNakayama.quotientRing l E (n + 1)))
   exact h.of_iso ((DerivedCategory.singleFunctor _ 0).mapIso e)
 
-@[instance_reducible] private def proofSectionDerived
-    (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
-    [MonObj Λ] [IsCommMonObj Λ] (Y : Scheme.{u}) :
-    HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules Λ Y) :=
-  @HasDerivedCategory.ofIsGrothendieckAbelian _ _ _
-    (SheafOfModules.isGrothendieckAbelianOfUniverses.{u + 1, u, u + 1, 0}
-      (Scheme.ProEt.topology Y) _)
-
-attribute [local instance] proofSectionDerived
+attribute [local instance] QuotientChange.hasDerivedCategoryModules
 
 section CachedInstances
 variable (Y : Scheme.{u})
@@ -179,28 +171,6 @@ attribute [local instance] cachedMonoidal cachedPreadditive cachedFlat cachedTen
   cachedTensorLeft cachedTensorRight cachedColimitsLeft cachedColimitsRight
 attribute [local reducible] CochainComplex.singleFunctors HomotopyCategory.singleFunctors
   DerivedCategory.singleFunctors
-
-private theorem scalarProjection_dualizable
-    {Λ Λ' : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}}
-    [MonObj Λ] [IsCommMonObj Λ] [MonObj Λ'] [IsCommMonObj Λ']
-    (a : Λ ⟶ Λ') [IsMonHom a] {U X : Scheme.{u}} (j : U ⟶ X)
-    (K : DerivedCategory (QuotientChange.Modules Λ U))
-    (hB : IsDualizable (QuotientChange.B a X)) :
-    IsIso (QuotientChange.scalarProjection a j K) := by
-  obtain ⟨br⟩ := DerivedCategory.nonempty_braidedCategory (QuotientChange.Modules Λ X)
-  let := br
-  have hp := Adjunction.isIso_rightAdjointProjectionMap_app_app_of_isDualizable
-    (CondensedRing.derivedUpperStarLowerStarAdjunction Λ j)
-    (CondensedRing.leftDerivedUpperStarTensor Λ j) (fun _ _ ↦ rfl) K hB
-  unfold QuotientChange.scalarProjection CondensedRing.moduleObjectProjectionMap
-    CondensedRing.moduleObjectProjectionData
-  dsimp only
-  unfold QuotientChange.F CondensedRing.moduleObjectDerivedPushforward
-  apply IsIso.comp_isIso'
-  · exact hp
-  · have : IsIso (((CondensedRing.derivedTensor Λ U).obj K).map
-        (QuotientChange.scalarCoefficientPull a j).hom) := Functor.map_isIso _ _
-    exact Functor.map_isIso _ _
 
 private theorem normalized_inverse_exact
     {Λ Λ' : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}}
@@ -253,7 +223,8 @@ private theorem finiteProjection_isIso (n : ℕ)
               ((AdicCompletion.derivedReduction l E X n).obj M) := by
     exact normalized_inverse_exact a j b hb M
   have hproj : IsIso (QuotientChange.scalarProjection a j K) := by
-    exact scalarProjection_dualizable a j K (finiteCoefficient_dualizable l E X n)
+    exact QuotientChange.isIso_scalarProjection_of_isDualizable a j K
+      (finiteCoefficient_dualizable l E X n)
   have hi := ((QuotientChange.internal_scalar_mate_projection a j tU tX b
     htU htX hb).2.2.2.2.1 K).mpr hproj
   have he := geometric_mate_transport
