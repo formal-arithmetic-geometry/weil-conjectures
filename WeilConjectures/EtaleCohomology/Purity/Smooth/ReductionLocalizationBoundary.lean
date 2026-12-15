@@ -186,7 +186,9 @@ theorem map_supportedLocalizationBoundary_comp (j : V ⟶ X) [IsOpenImmersion j]
 /-- **The comparison of supports commutes with shifts**: through the shift compatibilities
 `(Ri_! Ri^! L)[n] ≅ Ri_! Ri^! (L[n])` of `Ri_!` and `Ri^!`, the comparison of supports at `L[n]`
 (along `Ψ(L[n]) ≅ (Ψ L)[n] ≅ L'[n]`) is the shift of the comparison of supports at `L`. -/
-lemma map_shiftSupports_comp_derivedExtendScalarsSupportsMap {L : 𝐃(X, Λ)} {L' : 𝐃(X, Λ')}
+lemma map_shiftSupports_comp_derivedExtendScalarsSupportsMap
+    {L : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ))}
+    {L' : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ'))}
     (σ : (derivedExtendScalars hρ ha X).obj L ≅ L') (n : ℤ) :
     (derivedExtendScalars hρ ha X).map (((R(i)_![ModuleCat.{u + 1} Λ]).commShiftIso n).inv.app _ ≫
         (R(i)_![ModuleCat.{u + 1} Λ]).map (((R(i)^![Λ]).commShiftIso n).inv.app L)) ≫
@@ -227,8 +229,11 @@ omit [Finite Λ] [Finite Λ'] in
 /-- The image under `Ψ` of the adjoint `K ⟶ Rj_* (M[1]) ≅ (Rj_* M)[1]` of a class
 `y : Lj^* K ⟶ M[1]`, followed by the comparison `Ψ Rj_* ⟶ Rj_* Ψ` and `w : Ψ M ⟶ N`, is the
 adjoint of `Lj^* Ψ K ≅ Ψ Lj^* K ⟶ Ψ(M[1]) ≅ (Ψ M)[1] ⟶ N[1]`. -/
-lemma map_adjoint_comp_derivedExtendScalarsLowerStarMap (j : V ⟶ X) (K : 𝐃(X, Λ)) (M : 𝐃(V, Λ))
-    (N : 𝐃(V, Λ')) (y : (L((j)^*[ModuleCat.{u + 1} Λ])).obj K ⟶ M⟦(1 : ℤ)⟧)
+lemma map_adjoint_comp_derivedExtendScalarsLowerStarMap (j : V ⟶ X)
+    (K : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ)))
+    (M : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology V) (ModuleCat.{u + 1} Λ)))
+    (N : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology V) (ModuleCat.{u + 1} Λ')))
+    (y : (L((j)^*[ModuleCat.{u + 1} Λ])).obj K ⟶ M⟦(1 : ℤ)⟧)
     (w : (derivedExtendScalars hρ ha V).obj M ⟶ N) :
     (derivedExtendScalars hρ ha X).map
         ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) j).unit.app K ≫
