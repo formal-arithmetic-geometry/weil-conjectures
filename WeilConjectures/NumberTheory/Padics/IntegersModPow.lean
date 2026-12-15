@@ -181,6 +181,25 @@ lemma isInducing_integersModPowMk :
   rw [Metric.mem_ball, Subtype.dist_eq, dist_eq_norm]
   exact ((integersModPowMk_eq_iff l E n y x).1 hy).trans_lt hn
 
+/-- A continuous ring homomorphism `φ : 𝒪_E → A` to a discrete ring factors through the reduction
+`𝒪_E → 𝒪_E ⧸ ℓⁿ` for some `n ≠ 0`: its kernel is a neighbourhood of `0`, hence contains the ball
+`ℓⁿ 𝒪_E` of radius `ℓ⁻ⁿ` for `n` large. -/
+lemma exists_ne_zero_ringHom_comp_integersModPowMk_eq {A : Type*} [Ring A] [TopologicalSpace A]
+    [DiscreteTopology A] (φ : integers l E →+* A)
+    (hφ : letI := normedFieldOfAlgebra l E; Continuous φ) :
+    ∃ n ≠ 0, ∃ ψ : integersModPow l E n →+* A, ψ.comp (integersModPowMk l E n) = φ := by
+  let := normedFieldOfAlgebra l E
+  obtain ⟨ε, hε, hεs⟩ := Metric.mem_nhds_iff.1 (hφ.continuousAt.preimage_mem_nhds
+    ((isOpen_discrete {φ 0}).mem_nhds rfl))
+  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one hε (inv_prime_lt_one l)
+  refine ⟨n + 1, n.succ_ne_zero, Ideal.Quotient.lift _ φ fun x hx ↦ ?_, rfl⟩
+  have hx' := (integersModPowMk_eq_zero_iff l E (n + 1) x).1 (Ideal.Quotient.eq_zero_iff_mem.2 hx)
+  have h := @hεs x (by
+    rw [Metric.mem_ball, Subtype.dist_eq, dist_eq_norm, ZeroMemClass.coe_zero, sub_zero]
+    exact hx'.trans_lt ((pow_le_pow_of_le_one (inv_prime_pos l).le (inv_prime_lt_one l).le
+      n.le_succ).trans_lt hn))
+  simpa using h
+
 variable [Algebra ℚ_[l] E] [IsScalarTower ℚ_[l] E (PadicAlgCl l)] [FiniteDimensional ℚ_[l] E]
 
 /-- `𝒪_E` is the limit of the `𝒪_E ⧸ ℓⁿ`: a compatible family of residues is the reduction of
