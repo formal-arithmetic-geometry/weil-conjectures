@@ -8,6 +8,7 @@ module
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.SingleComparisonSquare
 public import WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsDerived
 public import WeilConjectures.WeilSheaf.SmoothPuritySingleExactNormalization
+import WeilConjectures.Tactic.TransportExact
 
 /-!
 # The commutation of the derived extension of scalars with the derived pullback in degree zero
@@ -20,13 +21,6 @@ sheaf `F` placed in degree zero, the commutation `Lg^*(F ⊗ᴸ_R S) ≅ (Lg^* F
 comparisons `L(G)(F[0]) ⟶ (G F)[0]` (`CategoryTheory.Functor.puritySingleComparison`) and
 `Lg^*(F[0]) ≅ (g^* F)[0]` (`AlgebraicGeometry.Etale.singleFunctorCompLeftDerivedUpperStarIso`)
 (`AlgebraicGeometry.Etale.leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_singleFunctor`).
-
-## Implementation details
-
-`AlgebraicGeometry.Etale.leftDerivedUpperStarEtaleSheafExtendScalarsIso` is built on other
-braidings of `ModuleCat`. Restating it once with the instances found here
-(`leftDerivedUpperStarEtaleSheafExtendScalarsHom`) keeps the kernel from comparing the two
-monoidal structures inside the derived functors.
 -/
 
 @[expose] public section
@@ -51,33 +45,33 @@ lemma singleFunctorCompLeftDerivedUpperStarIso_hom_app (A : Type (u + 1)) [CommR
   rw [Functor.puritySingleComparison_app_eq_exact]
   rfl
 
-/-- `(leftDerivedUpperStarEtaleSheafExtendScalarsIso φ g).hom`, with its source and target
-elaborated with the instances found here. -/
-private noncomputable def leftDerivedUpperStarEtaleSheafExtendScalarsHom :
-    L(sheafExtendScalars φ Y) ⋙ L((g)^*[ModuleCat.{u + 1} S]) ⟶
-      L((g)^*[ModuleCat.{u + 1} R]) ⋙ L(sheafExtendScalars φ Z) :=
-  (leftDerivedUpperStarEtaleSheafExtendScalarsIso φ g).hom
+/-- The commutation of `S ⊗_R -` with `g^*` on homotopy categories is the square induced by
+`sheafExtendScalarsCompUpperStarIso`. -/
+lemma mapHomotopyCategoryEtaleSheafExtendScalarsCompUpperStarIso_hom :
+    (mapHomotopyCategoryEtaleSheafExtendScalarsCompUpperStarIso φ g).hom =
+      NatTrans.mapHomotopyCategorySquare (sheafExtendScalarsCompUpperStarIso φ g).hom (.up ℤ) := by
+  simp only [mapHomotopyCategoryEtaleSheafExtendScalarsCompUpperStarIso, Iso.trans_hom,
+    Iso.symm_hom]
+  rfl
 
-/-- `AlgebraicGeometry.Etale.leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_comp_counit`,
-with the counits unfolded. -/
-private lemma leftDerivedUpperStarEtaleSheafExtendScalarsHom_app_comp_counit
+/-- `leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_comp_counit` with the counits written
+out. -/
+lemma leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_comp_leftDerivedFunctorCounit
     (K : HomotopyCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} R)) (.up ℤ)) :
-    (leftDerivedUpperStarEtaleSheafExtendScalarsHom φ g).app (DerivedCategory.Qh.obj K) ≫
-        L(sheafExtendScalars φ Z).map
-          ((g)^*[ModuleCat.{u + 1} R].leftDerivedFunctorCounit.app K) ≫
-        (sheafExtendScalars φ Z).leftDerivedFunctorCounit.app
-          (((g)^*[ModuleCat.{u + 1} R].mapHomotopyCategory _).obj K) =
-      L((g)^*[ModuleCat.{u + 1} S]).map
-          ((sheafExtendScalars φ Y).leftDerivedFunctorCounit.app K) ≫
+    (leftDerivedUpperStarEtaleSheafExtendScalarsIso φ g).hom.app (DerivedCategory.Qh.obj K) ≫
+        L(sheafExtendScalars φ Z).map ((g)^*[ModuleCat.{u + 1} R].leftDerivedFunctorCounit.app K) ≫
+          (sheafExtendScalars φ Z).leftDerivedFunctorCounit.app
+            (((g)^*[ModuleCat.{u + 1} R].mapHomotopyCategory (.up ℤ)).obj K) =
+      L((g)^*[ModuleCat.{u + 1} S]).map ((sheafExtendScalars φ Y).leftDerivedFunctorCounit.app K) ≫
         (g)^*[ModuleCat.{u + 1} S].leftDerivedFunctorCounit.app
-          (((sheafExtendScalars φ Y).mapHomotopyCategory _).obj K) ≫
-        DerivedCategory.Qh.map ((NatTrans.mapHomotopyCategorySquare
-          (sheafExtendScalarsCompUpperStarIso φ g).hom _).app K) := by
+          (((sheafExtendScalars φ Y).mapHomotopyCategory (.up ℤ)).obj K) ≫
+          DerivedCategory.Qh.map ((NatTrans.mapHomotopyCategorySquare
+            (sheafExtendScalarsCompUpperStarIso φ g).hom (.up ℤ)).app K) := by
   have h := leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_comp_counit φ g K
-  dsimp only [leftDerivedUpperStarEtaleSheafExtendScalarsCounit,
+  simp only [leftDerivedUpperStarEtaleSheafExtendScalarsCounit,
     leftDerivedEtaleSheafExtendScalarsUpperStarCounit, NatTrans.comp_app,
     Functor.whiskerRight_app, Functor.whiskerLeft_app] at h
-  rw [Category.assoc] at h
+  rw [Category.assoc, mapHomotopyCategoryEtaleSheafExtendScalarsCompUpperStarIso_hom] at h
   exact h
 
 /-- **The commutation of `Ψ` with `Lg^*` in degree zero.** On a sheaf `F` placed in degree zero,
@@ -96,9 +90,13 @@ lemma leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_singleFunctor
           ((sheafExtendScalarsCompUpperStarIso φ g).hom.app F) := by
   rw [singleFunctorCompLeftDerivedUpperStarIso_hom_app,
     singleFunctorCompLeftDerivedUpperStarIso_hom_app]
-  exact Functor.app_singleFunctor_comp_puritySingleComparison _ _ _ _
-    (leftDerivedUpperStarEtaleSheafExtendScalarsHom φ g)
+  have key := Functor.app_singleFunctor_comp_puritySingleComparison _ _ _ _
+    (leftDerivedUpperStarEtaleSheafExtendScalarsIso φ g).hom
     (sheafExtendScalarsCompUpperStarIso φ g).hom
-    (leftDerivedUpperStarEtaleSheafExtendScalarsHom_app_comp_counit φ g) F
+    (fun K ↦ by
+      transport_exact
+        leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_comp_leftDerivedFunctorCounit φ g K)
+    F
+  transport_exact key
 
 end AlgebraicGeometry.Etale
