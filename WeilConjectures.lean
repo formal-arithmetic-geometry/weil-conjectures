@@ -11568,6 +11568,7 @@ public import WeilConjectures.AlgebraicGeometry.QuotientChange.InternalScalarMat
 public import WeilConjectures.AlgebraicGeometry.QuotientChange.NormalizedScalarRestrictionPush
 public import WeilConjectures.AlgebraicGeometry.QuotientChange.NormalizedScalarSectionFamily
 public import WeilConjectures.AlgebraicGeometry.QuotientChange.ScalarGeometricExchangeRectangle
+public import WeilConjectures.AlgebraicGeometry.QuotientChange.ScalarProjectionDualizable
 public import WeilConjectures.AlgebraicGeometry.QuotientChange.ScalarPullbackSquareCoherence
 public import WeilConjectures.AlgebraicGeometry.QuotientFibreLimitTransfer
 public import WeilConjectures.AlgebraicGeometry.QuotientFirstFactorImageOpen
@@ -18392,6 +18393,7 @@ public import WeilConjectures.Mathlib.CategoryTheory.Functor.KanExtension.Adjunc
 public import WeilConjectures.Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
 public import WeilConjectures.Mathlib.CategoryTheory.Functor.KanExtension.Preserves
 public import WeilConjectures.Mathlib.CategoryTheory.Functor.MapCancelMono
+public import WeilConjectures.Mathlib.CategoryTheory.Functor.ReflectsIso.Basic
 public import WeilConjectures.Mathlib.CategoryTheory.Functor.ReflectsIso.Exact
 public import WeilConjectures.Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
 public import WeilConjectures.Mathlib.CategoryTheory.Functor.SquareTransport
@@ -24259,6 +24261,12 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Rational
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Rational.RationalLocalizingTwist
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Rational.RationalRestrictionGlue
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.RationalProperLowerStarAdjoint
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ResidueBaseChange
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ResidueDualizable
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ResidueExchange
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ResidueExchangeApplication
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ResidueFiniteExchange
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ResidueProjection
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Scalar.FiniteComparisonConstantRealization
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Scalar.ScalarProjectionShift
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Scalar.ScalarProjectionTensorUnit
@@ -24894,6 +24902,7 @@ public import WeilConjectures.SmoothBaseChange.AdicFiniteExchangeEncoding
 public import WeilConjectures.SmoothBaseChange.AdicSmoothBaseChange
 public import WeilConjectures.SmoothBaseChange.ECoefficientSmoothBaseChange
 public import WeilConjectures.SmoothBaseChange.SbcCompletedOperations
+public import WeilConjectures.SmoothPurity.AffineSpaceTrace
 public import WeilConjectures.SmoothPurity.AlgebraicallyClosedCoefficients.AlgebraicallyClosedCoefficients
 public import WeilConjectures.SmoothPurity.AllStageCtfPullback.AllStageCtfPullbackUnit
 public import WeilConjectures.SmoothPurity.Automorphism.AutomorphismConstructibleIntegralShiftData
