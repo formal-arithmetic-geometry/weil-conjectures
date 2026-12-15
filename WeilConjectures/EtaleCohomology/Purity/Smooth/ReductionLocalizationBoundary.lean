@@ -24,6 +24,14 @@ the hypothesis `hδ` of `MonoidalSupportedCoefficientChange.preservesKummerBound
 given identifications `σ X : Ψ Λ_X(1) ≅ Λ'_X(1)` compatible with restriction and with the Tate
 data. Along the way, the comparisons of `Ψ` with `Le^*` and `Rj_*` are shown to commute with the
 shifts.
+
+## Implementation details
+
+The image under `Ψ` of the supported localization triangle of `L` is distinguished and its first
+term is supported on `Z`, so `σ : Ψ L ≅ L'` extends uniquely to a morphism of triangles towards
+the triangle of `L'` [BBD, 1.1.9]; its outer components are the comparisons, characterized by the
+adjacent squares. Similarly, maps out of an object supported on `Z` are determined by their
+composites with the counit of `Ri_! ⊣ Ri^!`, which identifies the comparisons of supports.
 -/
 
 @[expose] public section
@@ -50,8 +58,7 @@ local instance derivedExtendScalarsAdjunction_commShift (X : Scheme.{u}) :
     (derivedExtendScalarsAdjunction hρ ha X).CommShift ℤ :=
   (derivedExtendScalarsAdjunction hρ ha X).commShift_of_rightAdjoint ℤ
 
-/-- The derived extension of scalars is triangulated, as a left adjoint of the triangulated
-restriction of scalars. -/
+/-- The derived extension of scalars is triangulated. -/
 local instance derivedExtendScalars_isTriangulated (X : Scheme.{u}) :
     (derivedExtendScalars hρ ha X).IsTriangulated :=
   (derivedExtendScalarsAdjunction hρ ha X).isTriangulated_leftAdjoint
@@ -115,10 +122,7 @@ compatible with the comparison of supports and the comparison `Ψ Rj_* ⟶ Rj_* 
         ▼                                            ▼
   Rj_* Lj^* L' ──────────δ_{L'}──────────▶ (Ri_! Ri^! L')[1]
 ```
-
-The image under `Ψ` of the triangle of `L` is distinguished and its first term is supported on
-`Z`, so `σ` extends uniquely to a morphism of triangles towards the triangle of `L'`
-[BBD, 1.1.9]; its outer components are the comparisons, characterized by the adjacent squares. -/
+-/
 theorem map_supportedLocalizationBoundary_comp (j : V ⟶ X) [IsOpenImmersion j]
     (hij : Set.range i.base = (Set.range j.base)ᶜ)
     (L : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ)))
@@ -179,15 +183,10 @@ theorem map_supportedLocalizationBoundary_comp (j : V ⟶ X) [IsOpenImmersion j]
   rw [e₃, Category.assoc, Category.assoc] at h
   exact h
 
-
 /-- **The comparison of supports commutes with shifts**: through the shift compatibilities
 `(Ri_! Ri^! L)[n] ≅ Ri_! Ri^! (L[n])` of `Ri_!` and `Ri^!`, the comparison of supports at `L[n]`
-(along `Ψ(L[n]) ≅ (Ψ L)[n] ≅ L'[n]`) is the shift of the comparison of supports at `L`. Both
-sides are maps out of an object supported on `Z`, so they are determined by their composites
-with the counit. -/
-lemma map_shiftSupports_comp_derivedExtendScalarsSupportsMap
-    {L : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ))}
-    {L' : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ'))}
+(along `Ψ(L[n]) ≅ (Ψ L)[n] ≅ L'[n]`) is the shift of the comparison of supports at `L`. -/
+lemma map_shiftSupports_comp_derivedExtendScalarsSupportsMap {L : 𝐃(X, Λ)} {L' : 𝐃(X, Λ')}
     (σ : (derivedExtendScalars hρ ha X).obj L ≅ L') (n : ℤ) :
     (derivedExtendScalars hρ ha X).map (((R(i)_![ModuleCat.{u + 1} Λ]).commShiftIso n).inv.app _ ≫
         (R(i)_![ModuleCat.{u + 1} Λ]).map (((R(i)^![Λ]).commShiftIso n).inv.app L)) ≫
@@ -224,17 +223,12 @@ lemma map_shiftSupports_comp_derivedExtendScalarsSupportsMap
     ← Functor.commShiftIso_hom_naturality_assoc]
   rfl
 
-
 omit [Finite Λ] [Finite Λ'] in
 /-- The image under `Ψ` of the adjoint `K ⟶ Rj_* (M[1]) ≅ (Rj_* M)[1]` of a class
 `y : Lj^* K ⟶ M[1]`, followed by the comparison `Ψ Rj_* ⟶ Rj_* Ψ` and `w : Ψ M ⟶ N`, is the
-adjoint of `Lj^* Ψ K ≅ Ψ Lj^* K ⟶ Ψ(M[1]) ≅ (Ψ M)[1] ⟶ N[1]`: this combines the compatibility of
-the comparison with the units, its naturality and its compatibility with the shifts. -/
-lemma map_adjoint_comp_derivedExtendScalarsLowerStarMap (j : V ⟶ X)
-    (K : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ)))
-    (M : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology V) (ModuleCat.{u + 1} Λ)))
-    (N : _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology V) (ModuleCat.{u + 1} Λ')))
-    (y : (L((j)^*[ModuleCat.{u + 1} Λ])).obj K ⟶ M⟦(1 : ℤ)⟧)
+adjoint of `Lj^* Ψ K ≅ Ψ Lj^* K ⟶ Ψ(M[1]) ≅ (Ψ M)[1] ⟶ N[1]`. -/
+lemma map_adjoint_comp_derivedExtendScalarsLowerStarMap (j : V ⟶ X) (K : 𝐃(X, Λ)) (M : 𝐃(V, Λ))
+    (N : 𝐃(V, Λ')) (y : (L((j)^*[ModuleCat.{u + 1} Λ])).obj K ⟶ M⟦(1 : ℤ)⟧)
     (w : (derivedExtendScalars hρ ha V).obj M ⟶ N) :
     (derivedExtendScalars hρ ha X).map
         ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) j).unit.app K ≫
@@ -368,8 +362,7 @@ lemma reductionSupportedCoefficientChange_constantComplexIso
 
 omit [HasInvertibleExponent Λ U] [HasInvertibleExponent Λ' U] in
 /-- The comparison of supports of `AlgebraicGeometry.Etale.reductionSupportedCoefficientChange`
-is `AlgebraicGeometry.Etale.derivedExtendScalarsSupportsMap`: both are characterized by their
-composites with the counit. -/
+is `AlgebraicGeometry.Etale.derivedExtendScalarsSupportsMap`. -/
 lemma reductionSupportedCoefficientChange_supportsMap
     (τ : DerivedExtendScalarsTateShiftData Λ Λ' hρ ha) {X Z : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i]
@@ -449,7 +442,6 @@ theorem reductionSupportedCoefficientChange_mapSupportedClass_localizationBounda
   convert key using 3
 
 end Class
-
 
 end Etale
 

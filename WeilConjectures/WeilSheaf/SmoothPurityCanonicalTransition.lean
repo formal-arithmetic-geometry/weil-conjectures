@@ -417,10 +417,9 @@ theorem etaleDualizingComplexTwistShiftCompatible_of_reduction (n : ℕ)
 
 omit [NeZero (ℓ : k)] in
 /-- **The étale orientations are compatible with the change of level** as soon as the reduction
-`𝒪_E ⧸ ℓⁿ⁺¹ ⟶ 𝒪_E ⧸ ℓⁿ` with its Tate shift datum preserves the Kummer boundaries (hence the
-frame classes of the diagonal, `SupportedCoefficientChange.PreservesKummerBoundaries`), the
-composition isomorphisms `RΔ^! ω_{p₁} ≅ Λ_X` correspond (`hε`) and the section invariant
-construction at the diagonal is preserved (`hL`). -/
+`𝒪_E ⧸ ℓⁿ⁺¹ ⟶ 𝒪_E ⧸ ℓⁿ` with its Tate shift datum preserves the Kummer boundaries, the composition
+isomorphisms `RΔ^! ω_{p₁} ≅ Λ_X` correspond (`hε`) and the section invariant construction at the
+diagonal is preserved (`hL`). -/
 theorem etaleDualizingComplexTwistShiftCompatible_of_preservesKummerBoundaries (n : ℕ)
     [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val (n + 1)) X.left]
     [HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.val n) X.left]
@@ -460,6 +459,7 @@ theorem etaleDualizingComplexTwistShiftCompatible_of_preservesKummerBoundaries (
     EtaleDualizingComplexTwistShiftCompatible ℓ E f d n :=
   etaleDualizingComplexTwistShiftCompatible_of_reduction ℓ E f d n
     (fun F _ ↦ hΦ.mapSupportedClass_frameClass F) hε hL
+
 end Orientation
 
 end AlgebraicGeometry.ProEtale.CondensedRing

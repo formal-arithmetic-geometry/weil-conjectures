@@ -23,8 +23,13 @@ Through these identifications, the transposes under `Ψ ⊣ Res` of the changes 
 `Ψ Λ_X ⟶ Λ'_X` (`AlgebraicGeometry.Etale.derivedExtendScalarsConstantComplexKummerMap`) and
 `Ψ Λ_X(1) ⟶ Λ'_X(1)` (`AlgebraicGeometry.Etale.derivedExtendScalarsTateTwistObjectOneKummerMap`),
 and `Ψ` carries `κ(v)` over `Λ` to `κ(v)` over `Λ'` through them
-(`AlgebraicGeometry.Etale.derivedExtendScalars_map_kummerClassOf`). This is the compatibility
-of the reduction of coefficients with the Kummer classes needed for the frame classes.
+(`AlgebraicGeometry.Etale.derivedExtendScalars_map_kummerClassOf`).
+
+## Implementation details
+
+The unfolding lemmas for `AlgebraicGeometry.Etale.tateTwistObjectOneIso` are stated, not obtained
+by unfolding, so that their terms carry the same proofs as the other statements: this keeps the
+kernel from unfolding the single functor.
 -/
 
 @[expose] public section
@@ -143,10 +148,8 @@ lemma sheafExtendScalarsTateTwistSheafIso_one_hom :
         (extendScalarsCompSheafExtendScalarsIso ρ X).hom.app _ ≫
           (extendScalars Λ' X).map (rootsOfUnityPow _ d _ hd) ≫
             (tateTwistSheafOneIso X Λ').inv := by
-  have hc : ringChar Λ = ringChar Λ' * (ringChar Λ / ringChar Λ') :=
-    (Nat.mul_div_cancel' ((ringChar.spec Λ' (ringChar Λ)).1
-      (by rw [← map_natCast ρ, ringChar.Nat.cast_ringChar, map_zero]))).symm
-  have hpow := eqToHom_comp_rootsOfUnityPow X (NeZero.ne (ringChar Λ')) hd rfl hc
+  have hpow := eqToHom_comp_rootsOfUnityPow X (NeZero.ne (ringChar Λ')) hd rfl
+    (ringChar_eq_mul_div_of_ringHom ρ)
   have hs (Γ : Type (u + 1)) [CommRing Γ] [NeZero (ringChar Γ)] [HasInvertibleExponent Γ X] :
       tateTwistSheafOneIso X Γ =
         (toInvertibleExponentBase (Λ := Γ) X)^*[ModuleCat.{u + 1} Γ].mapIso (ρ_ _) ≪≫
@@ -184,6 +187,44 @@ lemma extendScalarsAdjunction_homEquiv_symm_extendScalarsToRestrictScalars_app
     Category.id_comp]
   rw [Equiv.symm_apply_eq, Adjunction.homEquiv_unit]
 
+/-- A diagram chase in arbitrary categories: if `Ψ b ≫ i_P = i_Q ≫ S g` and `g ≫ c ≫ d = k`, then
+`Ψ(t ≫ b) ≫ (i_P ≫ S c) ≫ (S d ≫ t') = Ψ t ≫ i_Q ≫ S k ≫ t'`. -/
+lemma map_comp_comp_comp_eq_of_naturality {𝒟 𝒟' 𝒮 : Type*} [Category* 𝒟]
+    [Category* 𝒟'] [Category* 𝒮] (Ψ : 𝒟 ⥤ 𝒟') (S : 𝒮 ⥤ 𝒟')
+    {A B C : 𝒟} {P Q R U : 𝒮} {V : 𝒟'} {t : A ⟶ B} {b : B ⟶ C}
+    {iP : Ψ.obj C ⟶ S.obj P} {iQ : Ψ.obj B ⟶ S.obj Q} {g : Q ⟶ P} {c : P ⟶ R} {d : R ⟶ U}
+    {k : Q ⟶ U} {t' : S.obj U ⟶ V} (hn : Ψ.map b ≫ iP = iQ ≫ S.map g)
+    (key : g ≫ c ≫ d = k) :
+    Ψ.map (t ≫ b) ≫ (iP ≫ S.map c) ≫ (S.map d ≫ t') = Ψ.map t ≫ iQ ≫ S.map k ≫ t' := by
+  subst key
+  simp only [Functor.map_comp, Category.assoc, reassoc_of% hn]
+
+omit [NeZero (ringChar Λ)] [HasInvertibleExponent Λ X] in
+private lemma tateTwistObjectOneIso_eq_trans (Γ : Type (u + 1)) [CommRing Γ]
+    [NeZero (ringChar Γ)] [HasInvertibleExponent Γ X] :
+    tateTwistObjectOneIso X Γ = tateTwistObjectIsoSingleFunctor Γ X 1 ≪≫
+      (DerivedCategory.singleFunctor _ 0).mapIso (tateTwistSheafOneIso X Γ) :=
+  rfl
+
+private lemma derivedExtendScalarsTateTwistObjectOneKummerMap_eq_comp :
+    derivedExtendScalarsTateTwistObjectOneKummerMap hρ ha X hd =
+      (derivedExtendScalars hρ ha X).map (tateTwistObjectOneIso X Λ).hom ≫
+        ShortComplex.ShortExact.singleTranspose (Sheaf.restrictScalars X.smallEtaleTopology ρ)
+          (derivedExtendScalarsAdjunction hρ ha X)
+          ((extendScalars Λ X).map (rootsOfUnityPow _ d _ hd) ≫
+            (extendScalarsToRestrictScalars ρ X).app _) ≫
+        (tateTwistObjectOneIso X Λ').inv :=
+  rfl
+
+private lemma derivedExtendScalarsTateObjectIso_eq_trans (m : ℤ) :
+    derivedExtendScalarsTateObjectIso hρ ha X m =
+      haveI := preservesKFlatQuasiIso_extendScalars hρ ha X
+      (derivedExtendScalars hρ ha X).mapIso (tateTwistObjectIsoSingleFunctor Λ X m) ≪≫
+        Functor.leftDerivedFunctorSingleFunctorIsoOfFlat _ (flat_tateTwistSheaf Λ X m) ≪≫
+        (DerivedCategory.singleFunctor _ 0).mapIso (sheafExtendScalarsTateTwistSheafIso ρ X m) ≪≫
+        (tateTwistObjectIsoSingleFunctor Λ' X m).symm :=
+  rfl
+
 /-- **The transpose of the power map is the derived extension of scalars of the Tate twist**:
 the morphism `Ψ Λ_X(1) ⟶ Λ'_X(1)` of the Kummer classes
 (`AlgebraicGeometry.Etale.derivedExtendScalarsTateTwistObjectOneKummerMap`) is the identification
@@ -193,15 +234,18 @@ theorem derivedExtendScalarsTateTwistObjectOneKummerMap_eq :
     derivedExtendScalarsTateTwistObjectOneKummerMap hρ ha X hd =
       (derivedExtendScalarsTateObjectIso hρ ha X 1).hom := by
   have := preservesKFlatQuasiIso_extendScalars hρ ha X
-  have hQ := flat_tateTwistSheaf Λ X 1
-  have hP : ObjectProperty.flat ((extendScalars Λ X).obj (X.rootsOfUnitySheaf (ringChar Λ))) :=
-    ObjectProperty.prop_of_iso _ (tateTwistSheafOneIso X Λ) hQ
-  have hn := Functor.leftDerivedFunctorSingleFunctorIsoOfFlat_naturality
-    (Sheaf.extendScalars X.smallEtaleTopology ρ) hQ hP (tateTwistSheafOneIso X Λ).hom
-  rw [derivedExtendScalarsTateTwistObjectOneKummerMap, derivedExtendScalarsAdjunction_eq,
-    Adjunction.singleTranspose_derivedAdjunctionMapDerivedCategory _ hP,
-    extendScalarsAdjunction_homEquiv_symm_extendScalarsToRestrictScalars_app,
-    derivedExtendScalarsTateObjectIso]
+  have hn : (derivedExtendScalars hρ ha X).map ((DerivedCategory.singleFunctor _ 0).map
+        (tateTwistSheafOneIso X Λ).hom) ≫
+      ((Sheaf.extendScalars X.smallEtaleTopology ρ).leftDerivedFunctorSingleFunctorIsoOfFlat
+        (ObjectProperty.prop_of_iso _ (tateTwistSheafOneIso X Λ) (flat_tateTwistSheaf Λ X 1))).hom =
+      ((Sheaf.extendScalars X.smallEtaleTopology ρ).leftDerivedFunctorSingleFunctorIsoOfFlat
+        (flat_tateTwistSheaf Λ X 1)).hom ≫
+      (DerivedCategory.singleFunctor _ 0).map
+        ((Sheaf.extendScalars X.smallEtaleTopology ρ).map (tateTwistSheafOneIso X Λ).hom) :=
+    Functor.leftDerivedFunctorSingleFunctorIsoOfFlat_naturality
+      (Sheaf.extendScalars X.smallEtaleTopology ρ) (flat_tateTwistSheaf Λ X 1)
+      (ObjectProperty.prop_of_iso _ (tateTwistSheafOneIso X Λ) (flat_tateTwistSheaf Λ X 1))
+      (tateTwistSheafOneIso X Λ).hom
   have hν := (extendScalarsCompSheafExtendScalarsIso ρ X).hom.naturality
     (rootsOfUnityPow (X := X) _ d _ hd)
   have key : (Sheaf.extendScalars X.smallEtaleTopology ρ).map (tateTwistSheafOneIso X Λ).hom ≫
@@ -212,14 +256,14 @@ theorem derivedExtendScalarsTateTwistObjectOneKummerMap_eq :
     rw [sheafExtendScalarsTateTwistSheafIso_one_hom X hd]
     erw [hν]
     simp only [Category.assoc]
-  simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom]
-  rw [← key]
-  simp only [tateTwistObjectOneIso, Iso.trans_hom, Iso.trans_inv, Functor.mapIso_hom,
-    Functor.mapIso_inv, Category.assoc,
-    (DerivedCategory.singleFunctor (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ')) 0).map_comp,
-    (derivedExtendScalars hρ ha X).map_comp]
-  erw [reassoc_of% hn]
-  rfl
+  rw [derivedExtendScalarsTateTwistObjectOneKummerMap_eq_comp, derivedExtendScalarsAdjunction_eq,
+    Adjunction.singleTranspose_derivedAdjunctionMapDerivedCategory _
+      (ObjectProperty.prop_of_iso _ (tateTwistSheafOneIso X Λ) (flat_tateTwistSheaf Λ X 1)),
+    extendScalarsAdjunction_homEquiv_symm_extendScalarsToRestrictScalars_app,
+    derivedExtendScalarsTateObjectIso_eq_trans, tateTwistObjectOneIso_eq_trans,
+    tateTwistObjectOneIso_eq_trans]
+  simp only [Iso.trans_hom, Iso.trans_inv, Iso.symm_hom, Functor.mapIso_hom, Functor.mapIso_inv]
+  exact map_comp_comp_comp_eq_of_naturality _ _ hn key
 
 end TateTwistOne
 

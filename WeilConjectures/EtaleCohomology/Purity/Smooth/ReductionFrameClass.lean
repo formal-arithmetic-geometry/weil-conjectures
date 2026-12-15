@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwistZero
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionLocalizationBoundary
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionMonoidalSupported
 
 /-!
 # The frame classes under the reduction of coefficients
@@ -20,28 +21,28 @@ twist `μₙ ⊗ Λ`.
 The Kummer boundaries `∂κ(f) ∈ H²_{V(f)}(U, Λ(1))` are carried to the Kummer boundaries over
 `Λ'`
 (`AlgebraicGeometry.Etale.reductionSupportedCoefficientChange_mapSupportedClass_kummerBoundary`)
-as soon as
-* the identification `Ψ Λ_X ≅ Λ'_X` of `Ψ` is the unit comparison of the monoidal functor `Ψ`
-  (`AlgebraicGeometry.Etale.derivedExtendScalarsConstantComplexEtaIso`), which is the transpose
-  of the change of coefficients `Λ ⊗ ℤ ⟶ Λ' ⊗ ℤ`
-  (`AlgebraicGeometry.Etale.derivedExtendScalarsConstantComplexKummerMap_eq`);
-* the degree-one component of `τ` is `Ψ(Λ_U(1)[2]) ≅ (Ψ Λ_U(1))[2] ≅ Λ'_U(1)[2]` for the
-  identification `Ψ Λ_U(1) ≅ Λ'_U(1)` of the Tate twists
-  (`AlgebraicGeometry.Etale.derivedExtendScalarsTateObjectIso`), and the latter is compatible
-  with the restriction to `U_f`.
-
-Indeed `Ψ` carries the Kummer classes to the Kummer classes through the transposes of the
-`d`-th power map `μₙ ⟶ μ_{n'}` (`AlgebraicGeometry.Etale.derivedExtendScalars_map_kummerClassOf`),
-which is the identification of the Tate twists
-(`AlgebraicGeometry.Etale.derivedExtendScalarsTateTwistObjectOneKummerMap_eq`), and it commutes
-with the localization boundaries
-(`Etale.reductionSupportedCoefficientChange_mapSupportedClass_localizationBoundaryClass`).
+as soon as the degree-one component of `τ` is `Ψ(Λ_U(1)[2]) ≅ (Ψ Λ_U(1))[2] ≅ Λ'_U(1)[2]` for
+the identification `Ψ Λ_U(1) ≅ Λ'_U(1)` of the Tate twists
+(`AlgebraicGeometry.Etale.derivedExtendScalarsTateObjectIso`), and the latter is compatible with
+the restriction to `U_f`. The identification `Ψ Λ_X ≅ Λ'_X` of `Ψ` is the unit comparison of the
+monoidal functor `Ψ` (`AlgebraicGeometry.Etale.derivedExtendScalarsConstantComplexIso_eq`), which
+is the transpose of the change of coefficients `Λ ⊗ ℤ ⟶ Λ' ⊗ ℤ`
+(`AlgebraicGeometry.Etale.derivedExtendScalarsConstantComplexKummerMap_eq`).
 
 If moreover `Ψ` carries the unit class and the cup products with supports to those over `Λ'`,
 it preserves the Kummer boundaries
 (`AlgebraicGeometry.Etale.reductionSupportedCoefficientChange_preservesKummerBoundaries`), hence
 the frame classes
 (`SupportedCoefficientChange.PreservesKummerBoundaries.mapSupportedClass_frameClass`).
+
+## Implementation details
+
+`Ψ` carries the Kummer classes to the Kummer classes through the transposes of the
+`d`-th power map `μₙ ⟶ μ_{n'}` (`AlgebraicGeometry.Etale.derivedExtendScalars_map_kummerClassOf`),
+which is the identification of the Tate twists
+(`AlgebraicGeometry.Etale.derivedExtendScalarsTateTwistObjectOneKummerMap_eq`), and it commutes
+with the localization boundaries
+(`Etale.reductionSupportedCoefficientChange_mapSupportedClass_localizationBoundaryClass`).
 -/
 
 @[expose] public section
@@ -64,12 +65,10 @@ variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] [Finite Λ] [Finit
   (τ : DerivedExtendScalarsTateShiftData Λ Λ' hρ ha)
 
 /-- **The reduction of coefficients carries the Kummer classes to the Kummer classes**, through
-the identifications `Ψ Λ_X ≅ Λ'_X` and `Ψ(Λ_X(1)[1]) ≅ (Ψ Λ_X(1))[1] ≅ Λ'_X(1)[1]`, provided the
-former is the unit comparison of the monoidal functor `Ψ`. -/
+the identifications `Ψ Λ_X ≅ Λ'_X` and `Ψ(Λ_X(1)[1]) ≅ (Ψ Λ_X(1))[1] ≅ Λ'_X(1)[1]`. -/
 theorem reductionSupportedCoefficientChange_map_kummerClass (X : Scheme.{u})
     [HasInvertibleExponent Λ X] [HasInvertibleExponent Λ' X]
-    (hc : derivedExtendScalarsConstantComplexIso hρ ha X =
-      derivedExtendScalarsConstantComplexEtaIso hρ ha X) (v : Γ(X, ⊤)ˣ) :
+    (v : Γ(X, ⊤)ˣ) :
     ((reductionSupportedCoefficientChange hρ ha τ).functor X).map (kummerClass Λ v) ≫
         (((derivedExtendScalars hρ ha X).commShiftIso (1 : ℤ)).app _ ≪≫
           (shiftFunctor _ (1 : ℤ)).mapIso (derivedExtendScalarsTateObjectIso hρ ha X 1)).hom =
@@ -77,19 +76,16 @@ theorem reductionSupportedCoefficientChange_map_kummerClass (X : Scheme.{u})
         kummerClass Λ' v := by
   have h := derivedExtendScalars_map_kummerClassOf hρ ha X (ringChar_eq_mul_div_of_ringHom ρ) v
   rw [derivedExtendScalarsTateTwistObjectOneKummerMap_eq,
-    derivedExtendScalarsConstantComplexKummerMap_eq, ← hc] at h
+    derivedExtendScalarsConstantComplexKummerMap_eq,
+    ← derivedExtendScalarsConstantComplexIso_eq] at h
   exact h
 
 /-- **The reduction of coefficients carries the Kummer boundaries to the Kummer boundaries**
 `∂κ(f) ∈ H²_{V(f)}(U, Λ(1))`, provided
-* `hc`: its identifications `Ψ Λ_X ≅ Λ'_X` are the unit comparisons of the monoidal functor `Ψ`;
 * `hτ`: the degree-one component of the Tate shift datum `τ` at `U` is
   `Ψ(Λ_U(1)[2]) ≅ (Ψ Λ_U(1))[2] ≅ Λ'_U(1)[2]`;
 * `hσ`: the identification `Ψ Λ_U(1) ≅ Λ'_U(1)` is compatible with the restriction to `U_f`. -/
 theorem reductionSupportedCoefficientChange_mapSupportedClass_kummerBoundary
-    (hc : ∀ (X : Scheme.{u}) [HasInvertibleExponent Λ X] [HasInvertibleExponent Λ' X],
-      derivedExtendScalarsConstantComplexIso hρ ha X =
-        derivedExtendScalarsConstantComplexEtaIso hρ ha X)
     {U : Scheme.{u}} [HasInvertibleExponent Λ U] [HasInvertibleExponent Λ' U] (f : Γ(U, ⊤))
     (hτ : (τ.iso U 1).hom =
       ((derivedExtendScalars hρ ha U).commShiftIso (2 * 1 : ℤ)).hom.app _ ≫
@@ -108,19 +104,16 @@ theorem reductionSupportedCoefficientChange_mapSupportedClass_kummerBoundary
   (reductionSupportedCoefficientChange hρ ha τ).mapSupportedClass_kummerBoundary
     (fun X _ _ ↦ ((derivedExtendScalars hρ ha X).commShiftIso (1 : ℤ)).app _ ≪≫
       (shiftFunctor _ (1 : ℤ)).mapIso (derivedExtendScalarsTateObjectIso hρ ha X 1))
-    (fun X _ _ v ↦ reductionSupportedCoefficientChange_map_kummerClass hρ ha τ X (hc X) v) f
+    (fun X _ _ v ↦ reductionSupportedCoefficientChange_map_kummerClass hρ ha τ X v) f
     (reductionSupportedCoefficientChange_mapSupportedClass_localizationBoundaryClass hρ ha f τ
       (fun X _ _ ↦ derivedExtendScalarsTateObjectIso hρ ha X 1) hτ hσ)
 
 
 /-- **The reduction of coefficients carries the unit class to the unit class**
-`Λ_U ≅ Λ_U(0)[0]`, provided its identification `Ψ Λ_U ≅ Λ'_U` is the unit comparison of the
-monoidal functor `Ψ` and the weight-zero component of its Tate shift datum `τ` is
+`Λ_U ≅ Λ_U(0)[0]`, provided the weight-zero component of its Tate shift datum `τ` is
 `Ψ(Λ_U(0)[0]) ≅ (Ψ Λ_U(0))[0] ≅ Λ'_U(0)[0]`. -/
 theorem reductionSupportedCoefficientChange_map_unitClass (U : Scheme.{u})
     [HasInvertibleExponent Λ U] [HasInvertibleExponent Λ' U]
-    (hc : derivedExtendScalarsConstantComplexIso hρ ha U =
-      derivedExtendScalarsConstantComplexEtaIso hρ ha U)
     (hτ : (τ.iso U 0).hom =
       ((derivedExtendScalars hρ ha U).commShiftIso (2 * 0 : ℤ)).hom.app _ ≫
         (derivedExtendScalarsTateObjectIso hρ ha U 0).hom⟦(2 * 0 : ℤ)⟧') :
@@ -138,7 +131,7 @@ theorem reductionSupportedCoefficientChange_map_unitClass (U : Scheme.{u})
       (derivedExtendScalarsTateObjectIso hρ ha U 0).hom
   change (derivedExtendScalars hρ ha U).map _ ≫ (τ.iso U 0).hom =
     (derivedExtendScalarsConstantComplexIso hρ ha U).hom ≫ _
-  rw [hτ, hz, hc]
+  rw [hτ, hz, derivedExtendScalarsConstantComplexIso_eq]
   simp only [Functor.id_map] at hn
   simp only [Functor.CommShift.isoZero'_hom_app, Functor.map_comp, Category.assoc]
   rw [← Functor.map_comp_assoc (derivedExtendScalars hρ ha U)
@@ -153,18 +146,14 @@ theorem reductionSupportedCoefficientChange_map_unitClass (U : Scheme.{u})
 /-- **The reduction of coefficients preserves the Kummer boundaries**, hence carries frame classes
 to frame classes
 (`SupportedCoefficientChange.PreservesKummerBoundaries.mapSupportedClass_frameClass`), provided
-* `hc`: its identifications `Ψ Λ_X ≅ Λ'_X` are the unit comparisons of the monoidal functor `Ψ`;
 * `hτ`: its Tate shift datum `τ` is `Ψ(Λ_U(m)[2m]) ≅ (Ψ Λ_U(m))[2m] ≅ Λ'_U(m)[2m]`
-  (`AlgebraicGeometry.Etale.derivedExtendScalarsTateShiftIso`), at least in weights `0` and `1`;
+  (`AlgebraicGeometry.Etale.derivedExtendScalarsTateShiftIso`) in weights `0` and `1`;
 * `hσ`: the identifications `Ψ Λ_U(1) ≅ Λ'_U(1)` are compatible with the restrictions to the
   basic opens `U_f`;
 * `hcup`: it commutes with the cup products with supports. -/
 theorem reductionSupportedCoefficientChange_preservesKummerBoundaries
-    (hc : ∀ (X : Scheme.{u}) [HasInvertibleExponent Λ X] [HasInvertibleExponent Λ' X],
-      derivedExtendScalarsConstantComplexIso hρ ha X =
-        derivedExtendScalarsConstantComplexEtaIso hρ ha X)
-    (hτ : ∀ (U : Scheme.{u}) [HasInvertibleExponent Λ U] [HasInvertibleExponent Λ' U] (m : ℤ),
-      (τ.iso U m).hom =
+    (hτ : ∀ (U : Scheme.{u}) [HasInvertibleExponent Λ U] [HasInvertibleExponent Λ' U] (m : ℤ)
+      (_ : m = 0 ∨ m = 1), (τ.iso U m).hom =
         ((derivedExtendScalars hρ ha U).commShiftIso (2 * m)).hom.app _ ≫
           (derivedExtendScalarsTateObjectIso hρ ha U m).hom⟦2 * m⟧')
     (hσ : ∀ (U : Scheme.{u}) [HasInvertibleExponent Λ U] [HasInvertibleExponent Λ' U]
@@ -192,10 +181,11 @@ theorem reductionSupportedCoefficientChange_preservesKummerBoundaries
           ((reductionSupportedCoefficientChange hρ ha τ).mapSupportedClass i₂
             ((reductionSupportedCoefficientChange hρ ha τ).tateShiftIso U m') β)) :
     (reductionSupportedCoefficientChange hρ ha τ).PreservesKummerBoundaries where
-  map_unitClass U _ _ := reductionSupportedCoefficientChange_map_unitClass hρ ha τ U (hc U) (hτ U 0)
+  map_unitClass U _ _ :=
+    reductionSupportedCoefficientChange_map_unitClass hρ ha τ U (hτ U 0 (.inl rfl))
   mapSupportedClass_kummerBoundary {U} _ _ f :=
-    reductionSupportedCoefficientChange_mapSupportedClass_kummerBoundary hρ ha τ hc f (hτ U 1)
-      (hσ U f)
+    reductionSupportedCoefficientChange_mapSupportedClass_kummerBoundary hρ ha τ f
+      (hτ U 1 (.inr rfl)) (hσ U f)
   mapSupportedClass_cupWithSupportsTateObject i₁ i₂ i _ _ _ h m m' α β :=
     hcup i₁ i₂ i h m m' α β
 
