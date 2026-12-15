@@ -21752,8 +21752,8 @@ public import WeilConjectures.SixFunctors.Etale.Derived.LocalizingConstructible
 public import WeilConjectures.SixFunctors.Etale.Derived.LocallyConstantInvertible
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriek
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChange
-public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangeIdentity
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangeFormalism
+public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangeIdentity
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangeIsoMate
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangePaste
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangeProperMate
@@ -21802,8 +21802,8 @@ public import WeilConjectures.SixFunctors.Etale.Derived.LowerStarProjectionComp
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerStarProjectionUnit
 public import WeilConjectures.SixFunctors.Etale.Derived.NormalizedTowerRealization
 public import WeilConjectures.SixFunctors.Etale.Derived.OpenImmersionLowerShriek
-public import WeilConjectures.SixFunctors.Etale.Derived.OpenImmersionLowerShriekFormalism
 public import WeilConjectures.SixFunctors.Etale.Derived.OpenImmersionLowerShriekBaseChange
+public import WeilConjectures.SixFunctors.Etale.Derived.OpenImmersionLowerShriekFormalism
 public import WeilConjectures.SixFunctors.Etale.Derived.OpenImmersionLowerShriekLowerStarExchange
 public import WeilConjectures.SixFunctors.Etale.Derived.OpenImmersionLowerShriekProjection
 public import WeilConjectures.SixFunctors.Etale.Derived.OpenImmersionLowerShriekProjectionBaseChange
