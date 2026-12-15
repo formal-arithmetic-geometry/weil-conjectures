@@ -142,7 +142,7 @@ private theorem ordinaryClopenReverse {U X : Scheme.{u}} (j : U ⟶ X)
       (z.app V)) H₂
   let ar := SheafOfModules.pushforwardPushforwardAdj a φr ψr
       (by ext U : 3; simpa using NatTrans.congr_app H₁r U)
-      (by ext U : 3; simpa using NatTrans.congr_app H₂r U)
+      (by ext U : 3; exact NatTrans.congr_app H₂r U)
   let p := (proEtaleRingModuleAdjunction j R S c).leftAdjointUniq ar
   let ao := (Adjunction.ofIsRightAdjoint
     (proEtaleRingModulePullback j R S c)).ofNatIsoRight p

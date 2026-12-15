@@ -117,7 +117,7 @@ private theorem ordinarySectionwiseAdjunctionNormalized {X Y : Scheme.{u}} (g : 
     exact congrArg (fun f ↦ f.hom) hh
   exact ⟨SheafOfModules.pushforwardPushforwardAdj adj φ ψ
       (by ext U : 3; simpa using NatTrans.congr_app H₁ U)
-      (by ext U : 3; simpa using NatTrans.congr_app H₂ U), fun _ _ _ ↦ rfl⟩
+      (by ext U : 3; exact NatTrans.congr_app H₂ U), fun _ _ _ ↦ rfl⟩
 
 private def ordinarySectionwiseAdjunction
     (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
