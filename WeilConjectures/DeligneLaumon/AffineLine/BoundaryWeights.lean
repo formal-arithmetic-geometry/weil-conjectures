@@ -191,7 +191,7 @@ private lemma norm_map_addChar (ι : PadicAlgCl l →+* ℂ) (ψ : AddChar k₀ 
   have : Fintype k₀ := Fintype.ofFinite k₀
   refine Complex.norm_eq_one_of_pow_eq_one (n := Nat.card k₀) ?_ Nat.card_pos.ne'
   rw [← map_pow, ← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, Nat.card_eq_fintype_card,
-    FiniteField.cast_card_eq_zero, zero_mul, AddChar.map_zero_eq_one, map_one]
+    Nat.cast_card_eq_zero, zero_mul, AddChar.map_zero_eq_one, map_one]
 
 /-- **The trace bound for the transform of the boundary sheaf.** There is a constant `C` such
 that `|ι ∑_x t_B(x) ψ(Tr(x y))| ≤ C q^{nw/2}` at every `𝔽_{qⁿ}`-point `y`. -/
