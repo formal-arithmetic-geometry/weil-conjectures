@@ -33,6 +33,12 @@ zero, on which the commutation `Le^* ⋙ Ψ ⟶ Ψ ⋙ Le^*` is the sheaf-level 
 extension of scalars with the pullback
 (`AlgebraicGeometry.Etale.derivedExtendScalarsPullbackMap_app_singleFunctor`), and the sheaf-level
 statement is `AlgebraicGeometry.Etale.sheafExtendScalarsTateTwistSheafIso_hom_pullback`.
+
+## Implementation details
+
+`derivedExtendScalarsTateObjectIso` is unfolded by rewriting with the private lemma
+`derivedExtendScalarsTateObjectIso_hom_eq` rather than by unfolding the definition: this keeps the
+instance arguments of the composite syntactically equal to those of the compatibility lemmas.
 -/
 
 @[expose] public section
@@ -105,9 +111,7 @@ private lemma pullback_aux {D : Type*} [Category D]
 
 variable [NeZero (ringChar Λ)] [NeZero (ringChar Λ')]
 
-/-- `AlgebraicGeometry.Etale.derivedExtendScalarsTateObjectIso`, unfolded. Rewriting with this
-lemma, rather than unfolding the definition, keeps the instance arguments of the composite
-syntactically equal to those of the compatibility lemmas used below. -/
+/-- `AlgebraicGeometry.Etale.derivedExtendScalarsTateObjectIso`, unfolded. -/
 private lemma derivedExtendScalarsTateObjectIso_hom_eq (X : Scheme.{u}) [HasInvertibleExponent Λ X]
     [HasInvertibleExponent Λ' X] (m : ℤ) :
     (derivedExtendScalarsTateObjectIso hρ ha X m).hom =

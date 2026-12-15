@@ -20,6 +20,13 @@ sheaf `F` placed in degree zero, the commutation `Lg^*(F ⊗ᴸ_R S) ≅ (Lg^* F
 comparisons `L(G)(F[0]) ⟶ (G F)[0]` (`CategoryTheory.Functor.puritySingleComparison`) and
 `Lg^*(F[0]) ≅ (g^* F)[0]` (`AlgebraicGeometry.Etale.singleFunctorCompLeftDerivedUpperStarIso`)
 (`AlgebraicGeometry.Etale.leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_singleFunctor`).
+
+## Implementation details
+
+`AlgebraicGeometry.Etale.leftDerivedUpperStarEtaleSheafExtendScalarsIso` is built on other
+braidings of `ModuleCat`. Restating it once with the instances found here
+(`leftDerivedUpperStarEtaleSheafExtendScalarsHom`) keeps the kernel from comparing the two
+monoidal structures inside the derived functors.
 -/
 
 @[expose] public section
@@ -45,10 +52,7 @@ lemma singleFunctorCompLeftDerivedUpperStarIso_hom_app (A : Type (u + 1)) [CommR
   rfl
 
 /-- `(leftDerivedUpperStarEtaleSheafExtendScalarsIso φ g).hom`, with its source and target
-elaborated with the instances found here. The isomorphism
-`AlgebraicGeometry.Etale.leftDerivedUpperStarEtaleSheafExtendScalarsIso` is built on other
-braidings of `ModuleCat`; restating it once keeps the kernel from comparing the two monoidal
-structures inside the derived functors. -/
+elaborated with the instances found here. -/
 private noncomputable def leftDerivedUpperStarEtaleSheafExtendScalarsHom :
     L(sheafExtendScalars φ Y) ⋙ L((g)^*[ModuleCat.{u + 1} S]) ⟶
       L((g)^*[ModuleCat.{u + 1} R]) ⋙ L(sheafExtendScalars φ Z) :=

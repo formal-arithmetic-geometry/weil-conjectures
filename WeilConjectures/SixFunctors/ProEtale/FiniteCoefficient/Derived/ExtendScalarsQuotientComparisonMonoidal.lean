@@ -20,7 +20,7 @@ monoidal structures of `ν^*` and of the extensions of scalars of étale and pro
 `map_εIso_comp_comparisonUpperStarCompExtendScalarsIso_hom_app`): its inverse is the conjugate of
 the identification `ν_* ⋙ Res = Res ⋙ ν_*`, which is monoidal (`isMonoidal_conjugateEquiv_symm`).
 
-## Implementation notes
+## Implementation details
 
 The statements use the structure maps `Functor.Monoidal.μIso` and `Functor.Monoidal.εIso` of the
 strong monoidal functors: instance search finds another lax monoidal structure on the extension of

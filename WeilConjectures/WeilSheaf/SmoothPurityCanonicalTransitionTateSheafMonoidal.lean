@@ -278,9 +278,7 @@ variable {k : Type u} [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ 
 /-- **The unshifted Tate twist step from the case `d = 1`**:
 `EtaleReductionTateTwistObjectCompatible` holds for every `d` as soon as the transposed sheaf
 transition `sheafTransitionTranspose`, read through the identifications with `ν^*` of the étale
-Tate sheaves, is the change of coefficients for `𝒪_{E,X}(1)`. The monoidality hypotheses of
-`etaleReductionTateTwistObjectCompatible_of_monoidal` hold (`sheafTransitionTranspose_unit`,
-`sheafTransitionTranspose_tensor`). -/
+Tate sheaves, is the change of coefficients for `𝒪_{E,X}(1)`. -/
 theorem etaleReductionTateTwistObjectCompatible_of_tateTwistOne (d : ℕ) (X : Over (Spec (.of k)))
     [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom] (n : ℕ)
     (h₁ :

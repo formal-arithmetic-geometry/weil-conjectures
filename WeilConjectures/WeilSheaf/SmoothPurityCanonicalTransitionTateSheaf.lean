@@ -40,6 +40,8 @@ of the conclusion with the statement on pro-étale complexes is left to the kern
 (`exact_by_kernel`). The sheaf statement is a hypothesis written out in full rather than a
 definition: the proofs inside the body of a definition are abstracted into auxiliary lemmas, so
 that its terms would no longer be syntactically those of the statement on pro-étale complexes.
+The unfolding of `finiteCoefficientDerivedEquivalenceIntegralTateTwistIso` is stated as an
+application of `IsMapIsoTrans`, which lets the kernel compare it argument by argument.
 -/
 
 @[expose] public section
@@ -78,8 +80,7 @@ namespace AlgebraicGeometry.ProEtale.CondensedRing
 open Scheme
 
 /-- `I = Φ (i ≪≫ j) ≪≫ α_Q ≪≫ s N`: the shape of the definition of
-`finiteCoefficientDerivedEquivalenceIntegralTateTwistIso`. Stating its unfolding as an
-application of this definition lets the kernel compare it argument by argument. -/
+`finiteCoefficientDerivedEquivalenceIntegralTateTwistIso`. -/
 private def IsMapIsoTrans {M A B P : Type*} [Category* M] [Category* A] [Category* B]
     [Category* P] (Φ : M ⥤ P) (sA : A ⥤ M) (Φm : A ⥤ B) (s : B ⥤ P) {R L : M} {Q : A} {Y : B}
     (I : Φ.obj R ≅ s.obj Y) (i : R ≅ L) (j : L ≅ sA.obj Q) (α : sA ⋙ Φ ≅ Φm ⋙ s)

@@ -54,8 +54,7 @@ variable {ρ} (hρ : Function.Surjective ρ) {a : Λ} (ha : RingHom.ker ρ = Ide
 attribute [local instance] derivedExtendScalarsCommShift
 
 /-- **The commutation `Le^* ⋙ Ψ ⟶ Ψ ⋙ Le^*` of the reduction of coefficients with the derived
-pullback commutes with the shifts**: it is the mate of `Res ⋙ Le^* ≅ Le^* ⋙ Res`, and the
-adjunctions `Ψ ⊣ Res` commute with the shifts. -/
+pullback commutes with the shifts.** -/
 instance commShift_derivedExtendScalarsPullbackMap {U X : Scheme.{u}} (e : U ⟶ X) :
     NatTrans.CommShift (derivedExtendScalarsPullbackMap hρ ha e) ℤ :=
   NatTrans.CommShift.mateEquiv_symm _ _ _

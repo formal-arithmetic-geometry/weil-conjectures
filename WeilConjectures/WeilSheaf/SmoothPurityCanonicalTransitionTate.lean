@@ -81,8 +81,7 @@ def EtaleReductionTateTwistObjectCompatible (X : Over (Spec (.of k))) [LocallyOf
 
 /-- The compatibility of the reductions of the integral Tate twist with the change of level
 (`EtaleReductionTateTwistCompatible`) follows from its unshifted form
-(`EtaleReductionTateTwistObjectCompatible`): the Tate shift datum of the reduction is
-`Etale.derivedExtendScalarsTateShiftIso` (`Etale.integersModPowReductionTateShiftData_iso`). -/
+(`EtaleReductionTateTwistObjectCompatible`). -/
 theorem etaleReductionTateTwistCompatible_of_objectCompatible (X : Over (Spec (.of k)))
     [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom] (n : ℕ)
     (h : EtaleReductionTateTwistObjectCompatible ℓ E d X n) :

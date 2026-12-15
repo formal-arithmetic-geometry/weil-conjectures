@@ -17,6 +17,12 @@ sheaf `F` placed in degree zero, the unit `F[0] ⟶ Res Ψ(F[0])` is the unit `F
 of sheaves placed in degree zero, through `Ψ(F[0]) ≅ (Λ' ⊗_Λ F)[0]`
 (`CategoryTheory.Functor.leftDerivedFunctorSingleFunctorIsoOfFlat`)
 (`AlgebraicGeometry.Etale.derivedExtendScalarsAdjunction_unit_app_singleFunctor`).
+
+## Implementation details
+
+The essential smallness of the small étale site and the countable coproducts of its sheaves of
+modules are recorded as local instances: instance search does not find the former in the presence
+of the imports of this file, and times out on the latter.
 -/
 
 @[expose] public section
@@ -27,16 +33,14 @@ open CategoryTheory Limits
 
 namespace AlgebraicGeometry.Etale
 
-/-- The small étale site of a scheme is essentially small. Instance search does not find this
-in the presence of the imports of this file. -/
+/-- The small étale site of a scheme is essentially small. -/
 local instance instEssentiallySmallEtale_extendScalarsUnitSingle
     (X : Scheme.{u}) : EssentiallySmall.{u + 1} X.Etale :=
   have : LocallySmall.{u + 1} X.Etale :=
     @locallySmall_of_univLE X.Etale _ (@univLE_of_max.{u, u + 1} UnivLE.self)
   essentiallySmall_of_small_of_locallySmall _
 
-/-- Sheaves of modules on the small étale site have countable coproducts. Instance search times
-out on this. -/
+/-- Sheaves of modules on the small étale site have countable coproducts. -/
 local instance instHasCountableCoproductsSheaf_extendScalarsUnitSingle
     (X : Scheme.{u}) (Λ : Type (u + 1)) [CommRing Λ] :
     HasCountableCoproducts (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
