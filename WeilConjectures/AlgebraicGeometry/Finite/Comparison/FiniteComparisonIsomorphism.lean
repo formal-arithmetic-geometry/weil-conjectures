@@ -95,6 +95,8 @@ private def finiteSectionwiseAdjunction (n : ℕ) :
       rw [hc]
       exact IsIso.inv_hom_id c
     exact congrArg (fun f ↦ f.hom) h
-  exact SheafOfModules.pushforwardPushforwardAdj adj φ ψ H₁ H₂
+  exact SheafOfModules.pushforwardPushforwardAdj adj φ ψ
+      (by ext U : 3; simpa using NatTrans.congr_app H₁ U)
+      (by ext U : 3; simpa using NatTrans.congr_app H₂ U)
 
 end AlgebraicGeometry.ProEtale
