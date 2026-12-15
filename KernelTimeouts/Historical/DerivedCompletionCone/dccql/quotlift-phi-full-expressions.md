@@ -1,0 +1,9 @@
+# φ: representative-map lambda
+
+Original root 1843, argument event 8038405. Measurement classes: direct original-root inclusive costs and separate inferred-type probe.
+
+Direct original-root evidence: event 8038405 under `Quot.lift` 1766461, original left/right Expr hashes **3463894679 / 1207182482**, same-root inclusive **32081215 HB**. Full original Exprs are argument 3 in archive `gate0-lift-exact.txt.zst`; complete inferred function types are argument 3 in `gate0-lift-types.txt.zst`, type hashes **1767149552 / 1548383104**.
+
+The original lambda binds `f` in α: a `Quiver.Hom` of homological-complex representatives from `Quotient.as X.1` to `Quotient.as Y.1`. Its original body is `CategoryTheory.Functor.map` of the side-specific functor from homological complexes into the functor category `Quot(HomologicalComplex Sh_i) ⥤ H_i`, applied to this representative `f`. The output type is β, a natural transformation between quotient-to-homotopy functors. The complete binder, body, functor, universe, and instance Exprs are in the archived `ARG_LEFT`/`ARG_RIGHT` blocks. **Unknown in this display:** interior terms hidden by the readable names α, β, and the functor.
+
+The original ancestry is φ 8038405 → `Functor.map` 8038407 → `Functor.whiskerRight` 8038410 → `NatTrans.mk` 8038413 (**32081041 HB**). The original elaborated `NatTrans.mk` application has data lambda at argument 6 (original hashes **3129944149 / 156313501**) and naturality proof at argument 7 (**1253329688 / 4124124372**), as shown by `deep-original-block-index.tsv`. Their disjoint costs are **6417389 HB** and **25663592 HB**; only 60 HB remains in constructor frames. This four-to-one difference is in dependent proposition Types, not execution of the naturality proof. Their full original selected pairs are in validated `deep-original-pairs-expressions.txt.zst`.
