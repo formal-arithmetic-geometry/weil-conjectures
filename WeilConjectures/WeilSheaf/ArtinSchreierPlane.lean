@@ -111,7 +111,7 @@ instance : IsFinite (planeArtinSchreierMap k₀) := by
 instance : Etale (planeArtinSchreierMap k₀) := by
   let := Fintype.ofFinite k₀
   exact AffineSpace.etale_artinSchreierMap _ _ (by
-    rw [← map_natCast (Scheme.ΓSpecIso (.of k₀)).inv.hom, FiniteField.cast_card_eq_zero,
+    rw [← map_natCast (Scheme.ΓSpecIso (.of k₀)).inv.hom, Nat.cast_card_eq_zero,
       map_zero])
 
 instance : Surjective (planeArtinSchreierMap k₀) := by

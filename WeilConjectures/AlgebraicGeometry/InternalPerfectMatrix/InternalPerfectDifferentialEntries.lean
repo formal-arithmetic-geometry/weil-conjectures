@@ -67,7 +67,7 @@ theorem integralEntry_differential
       ((P.d (i + q) j) ((z.v i (i + q) rfl) ((basis l E P hfree i) s)) +
         (q + 1).negOnePow •
           (z.v (i + 1) j (by omega)) ((P.d i (i + 1)) ((basis l E P hfree i) s))) t = _
-  simp only [map_add, Finsupp.add_apply, Units.smul_def, map_zsmul, Finsupp.smul_apply]
+  simp only [map_add, add_apply, Units.smul_def, map_zsmul, smul_apply]
   change mapEntry l E P hfree i j (z.v i (i + q) rfl ≫ P.d (i + q) j) s t +
     ((q + 1).negOnePow : ℤ) •
       mapEntry l E P hfree i j (P.d i (i + 1) ≫ z.v (i + 1) j (by omega)) s t = _
@@ -143,8 +143,8 @@ theorem locallyConstant_quotientEntry_differential (T : Type v) [TopologicalSpac
   apply LocallyConstant.ext
   intro x
   let B := Padic.coefficientExtensionRing l E (n + 1)
-  change _ = (LocallyConstant.evalRingHom (Y := B) x) _ +
-    (q + 1).negOnePow • (LocallyConstant.evalRingHom (Y := B) x) _
+  change _ = (FunLike.evalRingHom (LocallyConstant T B) x) _ +
+    (q + 1).negOnePow • (FunLike.evalRingHom (LocallyConstant T B) x) _
   rw [map_sum, map_sum]
   exact quotientEntry_differential l E P hfree n q i j hij s t (z x)
 
