@@ -61,6 +61,8 @@ namespace AlgebraicGeometry.ProEtale
 
 open Scheme CondensedRing
 
+attribute [local irreducible] finiteCoefficientDerivedEquivalenceSheafExtendScalarsIso
+
 variable {T T' : Type} [TopologicalSpace T] [CommRing T] [IsTopologicalRing T]
   [DiscreteTopology T] [Finite T] [TopologicalSpace T'] [CommRing T'] [IsTopologicalRing T']
   [DiscreteTopology T'] [Finite T'] (ρ : T →+* T') {X Y : Scheme.{u}} (h : X ⟶ Y)
@@ -88,7 +90,8 @@ theorem finiteCoefficientDerivedUpperStarExtendScalarsIso_cube
         ((finiteCoefficientModEquivalence Y T).functor.mapDerivedCategory.obj M) ≫
       L(sheafExtendScalars (algebraMap (ULift.{u + 1} T) (ULift.{u + 1} T')) X).map
         ((finiteCoefficientDerivedUpperStarIso T h).inv.app M) ≫
-      (finiteCoefficientDerivedEquivalenceSheafExtendScalarsIso X ρ).hom.app _ := by
+      (finiteCoefficientDerivedEquivalenceSheafExtendScalarsIso X ρ).hom.app
+        (L((h)^*⟦Profinite.continuousMapRingObj.{u} T⟧).obj M) := by
   let := ρ.ulift.toAlgebra
   have key := mateEquiv_app_cube_converse
     (PY := (finiteCoefficientModEquivalence Y T).functor.mapDerivedCategory)

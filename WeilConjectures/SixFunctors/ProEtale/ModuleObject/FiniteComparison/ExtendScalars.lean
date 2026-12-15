@@ -7,7 +7,6 @@ module
 
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.ChangeOfRings
-public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EquivalenceCompCoherence
 
 /-!
 # Derived extension of scalars in the two models of finite coefficients
@@ -39,39 +38,6 @@ namespace AlgebraicGeometry.ProEtale
 
 open Scheme
 
-/-- The mate of an isomorphism `λ : L ⋙ e_Y ≅ e_X ⋙ M` along the adjunctions of equivalences
-`e_X` and `e_Y` is the isomorphism `e_X⁻¹ ⋙ L ≅ M ⋙ e_Y⁻¹` obtained by conjugating `λ` with the
-equivalences. -/
-lemma _root_.CategoryTheory.mateEquiv_toAdjunction_hom {A_X A_Y B_X B_Y : Type*} [Category* A_X]
-    [Category* A_Y] [Category* B_X] [Category* B_Y] (eX : A_X ≌ B_X) (eY : A_Y ≌ B_Y)
-    {L : A_X ⥤ A_Y} {M : B_X ⥤ B_Y} (lam : L ⋙ eY.functor ≅ eX.functor ⋙ M) :
-    mateEquiv eX.toAdjunction eY.toAdjunction lam.hom =
-      (Iso.inverseCompIso (Iso.isoCompInverse lam ≪≫ Functor.associator _ _ _)).hom := by
-  ext N
-  apply eY.functor.map_injective
-  rw [Adjunction.functor_map_inverseCompIso_isoCompInverse_hom_app]
-  simp [mateEquiv_apply, Equivalence.fun_inv_map]
-
-section
-
-variable {T T' : Type} [TopologicalSpace T] [CommRing T] [IsTopologicalRing T]
-  [DiscreteTopology T] [Finite T] [TopologicalSpace T'] [CommRing T'] [IsTopologicalRing T']
-  [DiscreteTopology T'] [Finite T'] (ρ : T →+* T') (Y : Scheme.{u})
-
-/-- Restriction of scalars of module objects along `T_Y ⟶ T'_Y` after the inverse of the derived
-comparison is the inverse of the derived comparison after restriction of scalars of sheaves. -/
-noncomputable def finiteCoefficientDerivedEquivalenceInverseComapIso :
-    (finiteCoefficientDerivedEquivalence Y T').inverse ⋙
-        (Mod.comap (coefficientMap (Profinite.continuousMapRingObjMap.{u} ρ
-          continuous_of_discreteTopology) Y)).mapDerivedCategory ≅
-      Sheaf.derivedRestrictScalars (Scheme.ProEt.topology Y) ρ.ulift ⋙
-        (finiteCoefficientDerivedEquivalence Y T).inverse :=
-  Iso.inverseCompIso
-    (Iso.isoCompInverse (finiteCoefficientDerivedEquivalenceComapIso Y ρ) ≪≫
-      Functor.associator _ _ _)
-
-end
-
 variable (X : Scheme.{u}) {T T' : Type} [TopologicalSpace T] [CommRing T] [IsTopologicalRing T]
   [DiscreteTopology T] [Finite T] [TopologicalSpace T'] [CommRing T'] [IsTopologicalRing T']
   [DiscreteTopology T'] [Finite T'] (ρ : T →+* T')
@@ -81,10 +47,7 @@ homomorphism `ρ : T →+* T'` of finite discrete commutative rings, under the i
 `finiteCoefficientDerivedEquivalence`, the derived extension of scalars `- ⊗ᴸ_T T'` of pro-étale
 sheaves of modules corresponds to the derived extension of scalars of module objects along
 `T_X ⟶ T'_X`: both are left adjoint to the restrictions of scalars, which correspond to each
-other (`finiteCoefficientDerivedEquivalenceComapIso`). It is characterised by its mate
-(`mateEquiv_finiteCoefficientDerivedEquivalenceSheafExtendScalarsIso_hom`) and is irreducible:
-unfolding it in unifications is expensive. -/
-@[irreducible]
+other (`finiteCoefficientDerivedEquivalenceComapIso`). -/
 noncomputable def finiteCoefficientDerivedEquivalenceSheafExtendScalarsIso :
     letI := ρ.ulift.toAlgebra
     (finiteCoefficientModEquivalence X T).functor.mapDerivedCategory ⋙
@@ -118,8 +81,10 @@ theorem mateEquiv_finiteCoefficientDerivedEquivalenceSheafExtendScalarsIso_hom :
     (finiteCoefficientDerivedEquivalence X T).toAdjunction
     (finiteCoefficientDerivedEquivalence X T').toAdjunction
     (finiteCoefficientDerivedEquivalenceSheafExtendScalarsIso X ρ).hom).trans ?_
-  unfold finiteCoefficientDerivedEquivalenceSheafExtendScalarsIso
-  refine (congrArg Iso.hom ((conjugateIsoEquiv _ _).apply_symm_apply _)).trans ?_
-  exact (mateEquiv_toAdjunction_hom _ _ _).symm
+  refine (congrArg Iso.hom ((conjugateIsoEquiv _ _).apply_symm_apply
+    (finiteCoefficientDerivedEquivalenceInverseComapIso ρ X))).trans ?_
+  ext M
+  simp [finiteCoefficientDerivedEquivalenceInverseComapIso, mateEquiv_apply]
+  rfl
 
 end AlgebraicGeometry.ProEtale
