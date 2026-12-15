@@ -603,7 +603,7 @@ private def towerGenericCommaIso :
         SheafOfModules.pushforward φ ≅ SheafOfModules.pushforward ρ :=
   isoWhiskerLeft (SheafOfModules.pushforward χ) (SheafOfModules.pushforwardComp φ ψ) ≪≫
     SheafOfModules.pushforwardComp _ χ ≪≫
-    SheafOfModules.pushforwardCongr (Category.assoc _ _ _) ≪≫
+    SheafOfModules.pushforwardCongr (by ext U x; rfl) ≪≫
     SheafOfModules.pushforwardNatIso _ α ≪≫ SheafOfModules.pushforwardCongr hρ
 
 private theorem towerGenericCommaIso_apply (M : SheafOfModules.{w} R₃) (U : C₀ᵒᵖ)
