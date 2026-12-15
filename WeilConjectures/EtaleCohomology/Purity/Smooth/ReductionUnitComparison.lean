@@ -11,6 +11,7 @@ public import WeilConjectures.CategoryTheory.Sites.MonoidalUnit
 public import WeilConjectures.CategoryTheory.Sites.SheafComposeMonoidalPresheaf
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekProjectionMonoidal
 public import WeilConjectures.SixFunctors.Etale.Derived.ProjectionFormula.Unit
+public import WeilConjectures.SixFunctors.Etale.Derived.SmoothDuality.ProjectiveLineAdjunctionBaseChange
 
 /-!
 # The unit comparison of the reduction of coefficients
@@ -133,7 +134,7 @@ variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] {ρ : Λ →+* Λ'
 /-- The unit sheaf of `X_ét` is flat. -/
 lemma flat_unit_sheaf (Γ : Type (u + 1)) [CommRing Γ] :
     ObjectProperty.flat (𝟙_ (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Γ))) :=
-  ObjectProperty.flat_of_tensorIso (λ_ _)
+  ObjectProperty.prop_unit _
 
 /-- **The unit comparison of `Ψ` is computed in degree zero**: through the identifications of the
 units with the unit sheaves placed in degree zero, the unit comparison `Ψ Λ_X ≅ Λ'_X` is
@@ -558,14 +559,6 @@ lemma leftDerivedUpperStar_map_constantComplexIsoSingleFunctorExtendScalarsIntOf
     (leftDerivedUpperStar_map_singleFunctorObjUnitIso_inv_comp_upperStarConstantSheafIso Λ f)
 
 variable (Λ) in
-/-- The identification `Lf^* Λ_Y ≅ Λ_X` of the constant complexes is the unit comparison
-`AlgebraicGeometry.Etale.leftDerivedUpperStarUnitIso`. -/
-lemma leftDerivedUpperStarConstantComplexIso_hom_eq_unitIso :
-    (leftDerivedUpperStarConstantComplexIso Λ f).hom =
-      (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) f).hom :=
-  leftDerivedUpperStarOplaxMonoidal_η _ f
-
-variable (Λ) in
 /-- **The identification `Λ_X ≅ (Λ ⊗ ℤ)[0]` pulled back from `Spec ℤ[1/n]` is the direct one.** -/
 lemma constantComplexIsoSingleFunctorExtendScalarsInt_eq_ofUnit [HasInvertibleExponent Λ X] :
     constantComplexIsoSingleFunctorExtendScalarsInt X Λ =
@@ -574,7 +567,7 @@ lemma constantComplexIsoSingleFunctorExtendScalarsInt_eq_ofUnit [HasInvertibleEx
   simp only [constantComplexIsoSingleFunctorExtendScalarsInt, Iso.trans_hom, Iso.symm_hom,
     Functor.mapIso_hom, Iso.app_hom]
   rw [leftDerivedUpperStar_map_constantComplexIsoSingleFunctorExtendScalarsIntOfUnit_hom_comp,
-    ← leftDerivedUpperStarConstantComplexIso_hom_eq_unitIso, Iso.inv_hom_id_assoc]
+    ← leftDerivedUpperStarConstantComplexIso_hom, Iso.inv_hom_id_assoc]
 end Pullback
 
 
@@ -584,18 +577,6 @@ variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] {ρ : Λ →+* Λ'
   (hρ : Function.Surjective ρ) (ha : RingHom.ker ρ = Ideal.span {a}) (X : Scheme.{u})
   [HasInvertibleExponent Λ X]
   [HasInvertibleExponent Λ' X]
-
-/-- A diagram chase in arbitrary categories: if `Ψ b ≫ i_P = i_Q ≫ S g` and `g ≫ c ≫ d = k`, then
-`Ψ(t ≫ b) ≫ (i_P ≫ S c) ≫ (S d ≫ t') = Ψ t ≫ i_Q ≫ S k ≫ t'`. -/
-private lemma map_comp_comp_comp_eq_of_naturality {𝒟 𝒟' 𝒮 : Type*} [Category* 𝒟]
-    [Category* 𝒟'] [Category* 𝒮] (Ψ : 𝒟 ⥤ 𝒟') (S : 𝒮 ⥤ 𝒟')
-    {A B C : 𝒟} {P Q R U : 𝒮} {V : 𝒟'} {t : A ⟶ B} {b : B ⟶ C}
-    {iP : Ψ.obj C ⟶ S.obj P} {iQ : Ψ.obj B ⟶ S.obj Q} {g : Q ⟶ P} {c : P ⟶ R} {d : R ⟶ U}
-    {k : Q ⟶ U} {t' : S.obj U ⟶ V} (hn : Ψ.map b ≫ iP = iQ ≫ S.map g)
-    (key : g ≫ c ≫ d = k) :
-    Ψ.map (t ≫ b) ≫ (iP ≫ S.map c) ≫ (S.map d ≫ t') = Ψ.map t ≫ iQ ≫ S.map k ≫ t' := by
-  subst key
-  simp only [Functor.map_comp, Category.assoc, reassoc_of% hn]
 
 omit [HasInvertibleExponent Λ X] in
 variable (Λ) in

@@ -148,10 +148,8 @@ lemma sheafExtendScalarsTateTwistSheafIso_one_hom :
         (extendScalarsCompSheafExtendScalarsIso ρ X).hom.app _ ≫
           (extendScalars Λ' X).map (rootsOfUnityPow _ d _ hd) ≫
             (tateTwistSheafOneIso X Λ').inv := by
-  have hc : ringChar Λ = ringChar Λ' * (ringChar Λ / ringChar Λ') :=
-    (Nat.mul_div_cancel' ((ringChar.spec Λ' (ringChar Λ)).1
-      (by rw [← map_natCast ρ, ringChar.Nat.cast_ringChar, map_zero]))).symm
-  have hpow := eqToHom_comp_rootsOfUnityPow X (NeZero.ne (ringChar Λ')) hd rfl hc
+  have hpow := eqToHom_comp_rootsOfUnityPow X (NeZero.ne (ringChar Λ')) hd rfl
+    (ringChar_eq_mul_div_of_ringHom ρ)
   have hs (Γ : Type (u + 1)) [CommRing Γ] [NeZero (ringChar Γ)] [HasInvertibleExponent Γ X] :
       tateTwistSheafOneIso X Γ =
         (toInvertibleExponentBase (Λ := Γ) X)^*[ModuleCat.{u + 1} Γ].mapIso (ρ_ _) ≪≫
@@ -191,7 +189,7 @@ lemma extendScalarsAdjunction_homEquiv_symm_extendScalarsToRestrictScalars_app
 
 /-- A diagram chase in arbitrary categories: if `Ψ b ≫ i_P = i_Q ≫ S g` and `g ≫ c ≫ d = k`, then
 `Ψ(t ≫ b) ≫ (i_P ≫ S c) ≫ (S d ≫ t') = Ψ t ≫ i_Q ≫ S k ≫ t'`. -/
-private lemma map_comp_comp_comp_eq_of_naturality {𝒟 𝒟' 𝒮 : Type*} [Category* 𝒟]
+lemma map_comp_comp_comp_eq_of_naturality {𝒟 𝒟' 𝒮 : Type*} [Category* 𝒟]
     [Category* 𝒟'] [Category* 𝒮] (Ψ : 𝒟 ⥤ 𝒟') (S : 𝒮 ⥤ 𝒟')
     {A B C : 𝒟} {P Q R U : 𝒮} {V : 𝒟'} {t : A ⟶ B} {b : B ⟶ C}
     {iP : Ψ.obj C ⟶ S.obj P} {iQ : Ψ.obj B ⟶ S.obj Q} {g : Q ⟶ P} {c : P ⟶ R} {d : R ⟶ U}
