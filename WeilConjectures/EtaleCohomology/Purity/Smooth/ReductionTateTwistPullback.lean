@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ExtendScalarsCohomologyPullback
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwist
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.TensorInverseZPowMapNatTrans
 public import WeilConjectures.EtaleCohomology.TateTwist.RootsOfUnityPullback
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.CompUnit
 public import WeilConjectures.SixFunctors.Etale.ScalarExtension.Monoidal
@@ -16,7 +17,7 @@ public import WeilConjectures.SixFunctors.Etale.ScalarExtension.Monoidal
 
 Let `ρ : Λ →+* Λ'` be a morphism of commutative rings of positive characteristics `n` and `n'`.
 For a morphism `g : X ⟶ Y` of schemes on which `n` is invertible, this file shows that the
-identifications of étale sheaves `Λ' ⊗_Λ Λ_X(d) ≅ Λ'_X(d)`, `d ∈ ℕ`
+identifications of étale sheaves `Λ' ⊗_Λ Λ_X(m) ≅ Λ'_X(m)`, `m ∈ ℤ`
 (`AlgebraicGeometry.Etale.sheafExtendScalarsTateTwistSheafIso`), are compatible with the
 pullbacks along `g`
 (`AlgebraicGeometry.Etale.sheafExtendScalarsTateTwistSheafIso_hom_pullback`). Each ingredient of
@@ -29,9 +30,9 @@ these identifications is:
   (`AlgebraicGeometry.Etale.sheafExtendScalarsTateSheafIso_hom_pullback`) and its version for the
   Tate sheaves pulled back from `Spec ℤ[1/n]`
   (`AlgebraicGeometry.Etale.sheafExtendScalarsUpperStarTateSheafIso_hom_pullback`);
-* the tensor powers then follow from the monoidality of the commutations of the pullbacks with
-  each other and with the extension of scalars
-  (`CategoryTheory.MonoidalCategory.TensorInverse.app_comp_tensorPowNatMapIso_hom`).
+* the integer tensor powers then follow from the monoidality of the commutations of the pullbacks
+  with each other and with the extension of scalars
+  (`CategoryTheory.MonoidalCategory.TensorInverse.app_comp_zpowMapIso_hom_comp_zpowMapIso_inv`).
 -/
 
 @[expose] public section
@@ -372,18 +373,19 @@ lemma sheafExtendScalarsUpperStarTateSheafIso_hom_pullback {X Y : Scheme.{u}} (g
   rw [← Functor.map_comp_assoc, d₂, Functor.map_comp_assoc, ← Category.assoc, hn',
     Category.assoc, c₀', d₂']
 
-/-- **The identifications `Λ' ⊗_Λ Λ_X(d) ≅ Λ'_X(d)` are compatible with the pullbacks.** -/
+/-- **The identifications `Λ' ⊗_Λ Λ_X(m) ≅ Λ'_X(m)` are compatible with the pullbacks**, in
+every weight `m ∈ ℤ`. -/
 lemma sheafExtendScalarsTateTwistSheafIso_hom_pullback {X Y : Scheme.{u}} (g : X ⟶ Y)
     [HasInvertibleExponent Λ X] [HasInvertibleExponent Λ' X] [HasInvertibleExponent Λ Y]
-    [HasInvertibleExponent Λ' Y] (d : ℕ) :
-    (sheafExtendScalarsCompUpperStarIso ρ g).hom.app (tateTwistSheaf Λ Y d) ≫
+    [HasInvertibleExponent Λ' Y] (m : ℤ) :
+    (sheafExtendScalarsCompUpperStarIso ρ g).hom.app (tateTwistSheaf Λ Y m) ≫
       (Sheaf.extendScalars X.smallEtaleTopology ρ).map
         ((upperStarComp _ g _ _ (comp_toInvertibleExponentBase g).symm).inv.app
-          ((tateSheafTensorInverse Λ).zpow d)) ≫
-      (sheafExtendScalarsTateTwistSheafIso ρ X d).hom =
-    (g)^*[ModuleCat.{u + 1} Λ'].map (sheafExtendScalarsTateTwistSheafIso ρ Y d).hom ≫
+          ((tateSheafTensorInverse Λ).zpow m)) ≫
+      (sheafExtendScalarsTateTwistSheafIso ρ X m).hom =
+    (g)^*[ModuleCat.{u + 1} Λ'].map (sheafExtendScalarsTateTwistSheafIso ρ Y m).hom ≫
       (upperStarComp _ g _ _ (comp_toInvertibleExponentBase g).symm).inv.app
-        ((tateSheafTensorInverse Λ').zpow d) := by
+        ((tateSheafTensorInverse Λ').zpow m) := by
   let β : ((toInvertibleExponentBase (Λ := Λ) Y)^*[ModuleCat.{u + 1} Λ] ⋙
       Sheaf.extendScalars Y.smallEtaleTopology ρ) ⋙ (g)^*[ModuleCat.{u + 1} Λ'] ⟶
       (toInvertibleExponentBase (Λ := Λ) X)^*[ModuleCat.{u + 1} Λ] ⋙
@@ -415,56 +417,36 @@ lemma sheafExtendScalarsTateTwistSheafIso_hom_pullback {X Y : Scheme.{u}} (g : X
     (g)^*[ModuleCat.{u + 1} Λ] (sheafExtendScalars ρ X)).inv ≫ Functor.whiskerRight
     (upperStarComp (ModuleCat.{u + 1} Λ) g _ _ hπ).inv
     (sheafExtendScalars ρ X)) := NatTrans.IsMonoidal.comp _ _
+  have hγ : NatTrans.IsMonoidal
+      (upperStarComp (ModuleCat.{u + 1} Λ') g _ _
+        (comp_toInvertibleExponentBase (Λ := Λ') g).symm).symm.hom :=
+    (inferInstance : NatTrans.IsMonoidal
+      (upperStarComp (ModuleCat.{u + 1} Λ') g _ _
+        (comp_toInvertibleExponentBase (Λ := Λ') g).symm).inv)
   have hk : β.app (tateSheaf Λ (invertibleExponentBase.{u} Λ)) ≫
       (sheafExtendScalarsUpperStarTateSheafIso ρ X).hom =
       (g)^*[ModuleCat.{u + 1} Λ'].map (sheafExtendScalarsUpperStarTateSheafIso ρ Y).hom ≫
-      ((upperStarComp _ g _ _ (comp_toInvertibleExponentBase g).symm).symm.app _).hom := by
+      (upperStarComp _ g _ _ (comp_toInvertibleExponentBase g).symm).symm.hom.app _ := by
     simp only [β, NatTrans.comp_app, Functor.associator_hom_app, Functor.associator_inv_app,
       Functor.whiskerLeft_app, Functor.whiskerRight_app, Category.id_comp, Category.assoc,
-      Iso.symm_hom, Iso.app_hom]
+      Iso.symm_hom]
     exact sheafExtendScalarsUpperStarTateSheafIso_hom_pullback ρ g
-  have G := TensorInverse.app_comp_tensorPowNatMapIso_hom _ _ _ β (hβ := hβ)
-    (sheafExtendScalarsUpperStarTateSheafIso ρ Y) (sheafExtendScalarsUpperStarTateSheafIso ρ X)
-    _ hk d
-  have G' := TensorInverse.app_comp_tensorPowNatMapIso_hom
+  have G := TensorInverse.app_comp_zpowMapIso_hom_comp_zpowMapIso_inv
+    ((toInvertibleExponentBase (Λ := Λ) Y)^*[ModuleCat.{u + 1} Λ] ⋙
+      Sheaf.extendScalars Y.smallEtaleTopology ρ)
     (toInvertibleExponentBase (Λ := Λ') Y)^*[ModuleCat.{u + 1} Λ'] (g)^*[ModuleCat.{u + 1} Λ']
-    (toInvertibleExponentBase (Λ := Λ') X)^*[ModuleCat.{u + 1} Λ']
-    (upperStarComp _ g _ _ (comp_toInvertibleExponentBase g).symm).inv
-    (L := tateSheaf Λ' (invertibleExponentBase.{u} Λ')) (Iso.refl _) (Iso.refl _)
-    ((upperStarComp _ g _ _ (comp_toInvertibleExponentBase g).symm).symm.app _) (by simp) d
+    ((toInvertibleExponentBase (Λ := Λ) X)^*[ModuleCat.{u + 1} Λ] ⋙
+      Sheaf.extendScalars X.smallEtaleTopology ρ)
+    (toInvertibleExponentBase (Λ := Λ') X)^*[ModuleCat.{u + 1} Λ'] β
+    (upperStarComp (ModuleCat.{u + 1} Λ') g _ _
+      (comp_toInvertibleExponentBase (Λ := Λ') g).symm).symm
+    (tateSheafTensorInverse Λ) (tateSheafTensorInverse Λ')
+    (sheafExtendScalarsUpperStarTateSheafIso ρ Y) (sheafExtendScalarsUpperStarTateSheafIso ρ X)
+    hk m (hβ := hβ) (hγ := hγ)
   simp only [β, NatTrans.comp_app, Functor.associator_hom_app, Functor.associator_inv_app,
-    Functor.whiskerLeft_app, Functor.whiskerRight_app, Category.id_comp, Category.assoc] at G
-  have G'' : (TensorInverse.tensorPowNatMapIso (g)^*[ModuleCat.{u + 1} Λ']
-      ((upperStarComp _ g _ _ (comp_toInvertibleExponentBase g).symm).symm.app
-        (tateSheaf Λ' (invertibleExponentBase.{u} Λ'))) d).hom ≫
-      (TensorInverse.tensorPowNatMapIso
-          (toInvertibleExponentBase (Λ := Λ') X)^*[ModuleCat.{u + 1} Λ']
-        (Iso.refl ((toInvertibleExponentBase (Λ := Λ') X)^*[ModuleCat.{u + 1} Λ'].obj
-          (tateSheaf Λ' (invertibleExponentBase.{u} Λ')))) d).inv =
-      (g)^*[ModuleCat.{u + 1} Λ'].map
-        (TensorInverse.tensorPowNatMapIso
-          (toInvertibleExponentBase (Λ := Λ') Y)^*[ModuleCat.{u + 1} Λ']
-          (Iso.refl ((toInvertibleExponentBase (Λ := Λ') Y)^*[ModuleCat.{u + 1} Λ'].obj
-            (tateSheaf Λ' (invertibleExponentBase.{u} Λ')))) d).inv ≫
-      (upperStarComp _ g _ _ (comp_toInvertibleExponentBase g).symm).inv.app _ := by
-    rw [← cancel_epi ((g)^*[ModuleCat.{u + 1} Λ'].map
-      (TensorInverse.tensorPowNatMapIso
-          (toInvertibleExponentBase (Λ := Λ') Y)^*[ModuleCat.{u + 1} Λ']
-        (Iso.refl _) d).hom), ← reassoc_of% G']
-    simp [← Functor.map_comp_assoc]
-  change _ ≫ _ ≫ ((TensorInverse.tensorPowNatMapIso _
-      (sheafExtendScalarsUpperStarTateSheafIso ρ X) d).hom ≫
-      (TensorInverse.tensorPowNatMapIso _ (Iso.refl _) d).inv) =
-    (g)^*[ModuleCat.{u + 1} Λ'].map ((TensorInverse.tensorPowNatMapIso _
-      (sheafExtendScalarsUpperStarTateSheafIso ρ Y) d).hom ≫
-      (TensorInverse.tensorPowNatMapIso _ (Iso.refl _) d).inv) ≫ _
-  have G₂ := G =≫ (TensorInverse.tensorPowNatMapIso
-    (toInvertibleExponentBase (Λ := Λ') X)^*[ModuleCat.{u + 1} Λ']
-    (Iso.refl ((toInvertibleExponentBase (Λ := Λ') X)^*[ModuleCat.{u + 1} Λ'].obj
-      (tateSheaf Λ' (invertibleExponentBase.{u} Λ')))) d).inv
-  simp only [Category.assoc] at G₂
-  erw [G₂, G'', Functor.map_comp_assoc]
-  rfl
+    Functor.whiskerLeft_app, Functor.whiskerRight_app, Category.id_comp, Category.assoc,
+    Iso.symm_hom] at G
+  exact G
 
 end Etale
 

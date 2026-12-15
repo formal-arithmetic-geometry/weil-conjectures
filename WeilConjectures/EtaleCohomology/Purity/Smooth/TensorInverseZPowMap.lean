@@ -82,6 +82,12 @@ lemma zpowMapIso_one {L : C} {L' : D} (e : TensorInverse L) (e' : TensorInverse 
     e.zpowMapIso e' F h 1 = F.mapIso (ρ_ L) ≪≫ h ≪≫ (ρ_ L').symm :=
   tensorPowNatMapIso_one F h
 
+@[simp]
+lemma zpowMapIso_natCast {L : C} {L' : D} (e : TensorInverse L) (e' : TensorInverse L')
+    (F : C ⥤ D) [F.Monoidal] (h : F.obj L ≅ L') (n : ℕ) :
+    e.zpowMapIso e' F h n = tensorPowNatMapIso F h n :=
+  rfl
+
 section Naturality
 
 open Functor.LaxMonoidal Functor.OplaxMonoidal

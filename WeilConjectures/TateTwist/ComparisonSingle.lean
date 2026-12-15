@@ -39,10 +39,7 @@ open scoped CategoryTheory.Functor
 
 namespace AlgebraicGeometry.ProEtale
 
-/-- `Rν_* ν^* S ≅ S` for an étale sheaf `S` placed in degree zero: `ν^*` of `S` placed in degree
-zero is `ν^* S` placed in degree zero (`Functor.mapDerivedCategorySingleFunctor`), and the unit
-`M ⟶ Rν_* ν^* M` of the comparison adjunction is invertible on the bounded below `M = S[0]`
-(`isIso_derivedComparisonAdjunction_unit_app`). -/
+/-- `Rν_* ν^* S ≅ S` for an étale sheaf `S` placed in degree zero. -/
 noncomputable def rightDerivedComparisonLowerStarSingleFunctorIso (Λ : Type (u + 1))
     [CommRing Λ] (X : Scheme.{u}) (S : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :
     (R(ν_*(X)[ModuleCat.{u + 1} Λ])).obj
