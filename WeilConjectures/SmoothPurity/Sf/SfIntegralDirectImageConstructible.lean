@@ -163,7 +163,7 @@ private theorem residue_bound_all_levels
     rw [hker₀, ← Ideal.map_pow, pow_one, Ideal.map_mk_eq_bot_of_le le_rfl]
   have hker : RingHom.ker p = (RingHom.ker p₀).comap eR.toRingHom := by
     dsimp only [p]
-    rw [RingHom.ker_equiv_comp, RingHom.comap_ker]
+    rw [RingHom.ker_equiv_comp (eS.symm : _ →+* _), RingHom.comap_ker]
   have hnil : (RingHom.ker p) ^ (n + 1) = ⊥ := by
     apply le_antisymm _ bot_le
     rw [hker]

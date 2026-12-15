@@ -208,7 +208,9 @@ theorem openExtension_goodComplex_extension {X Y : Scheme.{u}}
     change c.hom.hom.app V ≫ R.obj.map (𝟙 (G.op.obj V)) = c.hom.hom.app V
     rw [R.obj.map_id]
     exact Category.comp_id (c.hom.hom.app V)
-  let d := SheafOfModules.pushforwardPushforwardAdj a c.hom ψ H₁ H₂
+  let d := SheafOfModules.pushforwardPushforwardAdj a c.hom ψ
+      (by ext U : 3; simpa using NatTrans.congr_app H₁ U)
+      (by ext U : 3; simpa using NatTrans.congr_app H₂ U)
   let z := proEtaleModuleInverseImageAdjunction j RV
   let z' : proEtaleModuleInverseImage j RV ⊣ SheafOfModules.pushforward.{u + 1} ψ :=
     z.ofNatIsoRight (SheafOfModules.pushforwardCongr (by
