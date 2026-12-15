@@ -102,39 +102,21 @@ lemma leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_unit_comp_η :
           η (L(sheafExtendScalars ρ Z)) =
       (L((g)^*[ModuleCat.{u + 1} Λ'])).map (η (L(sheafExtendScalars ρ Y))) ≫
         η (L((g)^*[ModuleCat.{u + 1} Λ'])) := by
-  let := leftDerivedUpperStarOplaxMonoidal (ModuleCat.{u + 1} Λ) g
-  let := leftDerivedUpperStarOplaxMonoidal (ModuleCat.{u + 1} Λ') g
-  let := (sheafExtendScalars ρ Y).leftDerivedFunctorMonoidal
-  let := (sheafExtendScalars ρ Z).leftDerivedFunctorMonoidal
-  have := isIso_ε_Qh (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))
   have := isIso_ε_Qh (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ'))
   have := isIso_ε_Qh (Sheaf Z.smallEtaleTopology (ModuleCat.{u + 1} Λ))
   have := isIso_ε_Qh (Sheaf Z.smallEtaleTopology (ModuleCat.{u + 1} Λ'))
-  have h := Functor.app_unit_comp_map_comp_eq_of_counit
+  rw [leftDerivedUpperStar_η_eq, leftDerivedUpperStar_η_eq]
+  exact Functor.app_unit_comp_map_comp_eq_of_isMonoidal
     (g)^*[ModuleCat.{u + 1} Λ].leftDerivedFunctorCounit
     (sheafExtendScalars ρ Z).leftDerivedFunctorCounit
     (sheafExtendScalars ρ Y).leftDerivedFunctorCounit
     (g)^*[ModuleCat.{u + 1} Λ'].leftDerivedFunctorCounit
-    (asIso (ε Qh)) (asIso (ε Qh)) (asIso (ε Qh)) (asIso (ε Qh))
-    (η ((g)^*[ModuleCat.{u + 1} Λ].mapHomotopyCategory (.up ℤ)))
-    (η ((sheafExtendScalars ρ Z).mapHomotopyCategory (.up ℤ)))
-    (η ((sheafExtendScalars ρ Y).mapHomotopyCategory (.up ℤ)))
-    (η ((g)^*[ModuleCat.{u + 1} Λ'].mapHomotopyCategory (.up ℤ)))
     (leftDerivedUpperStarEtaleSheafExtendScalarsIso ρ g)
-    (fun K ↦ (mapHomotopyCategoryEtaleSheafExtendScalarsCompUpperStarIso ρ g).hom.app K)
-    (fun K ↦ by
-      simpa [leftDerivedUpperStarEtaleSheafExtendScalarsCounit,
-        leftDerivedEtaleSheafExtendScalarsUpperStarCounit] using
-        leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_comp_counit ρ g K)
-    (by
-      simp only [mapHomotopyCategoryEtaleSheafExtendScalarsCompUpperStarIso, Iso.trans_hom,
-        Iso.symm_hom, NatTrans.comp_app, Functor.mapHomotopyCategoryCompIso_refl_hom_app,
-        Functor.mapHomotopyCategoryCompIso_refl_inv_app, Category.id_comp, Category.comp_id]
-      rw [Functor.mapHomotopyCategory_map_η_comp_η, Functor.mapHomotopyCategory_map_η_comp_η]
-      exact Functor.natTransMapHomotopyCategory_app_unit_comp_η _)
-  simp only [asIso_hom, asIso_inv] at h
-  rw [leftDerivedUpperStar_η_eq, leftDerivedUpperStar_η_eq]
-  exact h
+    (mapHomotopyCategoryEtaleSheafExtendScalarsCompUpperStarIso ρ g).hom
+    (sheafExtendScalarsCompUpperStarIso ρ g).hom rfl
+    (leftDerivedUpperStarEtaleSheafExtendScalarsCounit ρ g) rfl
+    (leftDerivedEtaleSheafExtendScalarsUpperStarCounit ρ g) rfl
+    (leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_comp_counit ρ g)
 
 /-- **The identifications `Ψ Λ_X ≅ Λ'_X` given by the unit comparison of `Ψ` are compatible with
 the derived pullbacks**
