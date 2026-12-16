@@ -22,6 +22,8 @@ killed by `ℓ ^ n`, the torsion condition is automatic and this is the inverse 
 
 - `AddCommGroup.torsionInverseLimit`: the inverse limit, as an `AddSubgroup` of `∀ n, M n`.
 - `AddCommGroup.torsionInverseLimit.instModule`: its `ℤ_ℓ`-module structure.
+- `AddCommGroup.torsionInverseLimit.linearEquivTateModule`: levelwise isomorphisms to the
+  `ℓ ^ n`-torsion of `N` compatible with the transition maps identify it with `T_ℓ N`.
 -/
 
 @[expose] public section
@@ -121,6 +123,35 @@ noncomputable instance instModule : Module ℤ_[ℓ] (torsionInverseLimit ℓ f)
     rw [coe_smul_apply, appr_zsmul_coe_eq t 0 (x := 0) (by rw [Int.cast_zero, map_zero]),
       zero_smul]
     simp
+
+/-- Levelwise isomorphisms `e n : M n ≃+ N[ℓ ^ n]` carrying the transition maps `f n` to
+multiplication by `ℓ` induce a `ℤ_[ℓ]`-linear isomorphism between the torsion inverse limit of
+`(M n, f n)` and the Tate module `T_ℓ N` (`AddCommGroup.tateModule`), acting coordinatewise. -/
+noncomputable def linearEquivTateModule {N : Type*} [AddCommGroup N]
+    (e : ∀ n, M n ≃+ AddSubgroup.torsionBy N ((ℓ : ℤ) ^ n))
+    (he : ∀ n x, (e n (f n x) : N) = (ℓ : ℤ) • (e (n + 1) x : N)) :
+    torsionInverseLimit ℓ f ≃ₗ[ℤ_[ℓ]] tateModule ℓ N where
+  toFun x := ⟨fun n ↦ (e n (x.val n) : N), fun n ↦ (e n _).property, fun n ↦ by
+      rw [← he, map_coe_succ x n]⟩
+  invFun t := ⟨fun n ↦ (e n).symm ⟨_, tateModule.pow_zsmul_coe t n⟩, fun n ↦ by
+      rw [← map_zsmul]
+      refine ((e n).symm.map_eq_zero_iff).2 (Subtype.ext ?_)
+      exact tateModule.pow_zsmul_coe t n, fun n ↦ by
+      apply (e n).injective
+      apply Subtype.ext
+      rw [he, AddEquiv.apply_symm_apply, AddEquiv.apply_symm_apply]
+      exact tateModule.zsmul_coe_succ t n⟩
+  left_inv x := Subtype.ext <| funext fun n ↦ by
+    simp
+  right_inv t := Subtype.ext <| funext fun n ↦ by
+    simp
+  map_add' x y := Subtype.ext <| funext fun n ↦ by
+    simp
+  map_smul' a x := Subtype.ext <| funext fun n ↦ by
+    change (e n ((a.appr n : ℤ) • x.val n) : N) = (a.appr n : ℤ) • _
+    rw [map_zsmul]
+    rfl
+
 
 end torsionInverseLimit
 
