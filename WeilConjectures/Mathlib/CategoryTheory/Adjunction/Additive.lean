@@ -6,6 +6,8 @@ Authors: Nailin Guan
 module
 
 public import Mathlib.CategoryTheory.Adjunction.Additive
+public import Mathlib.CategoryTheory.Adjunction.Limits
+public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 
 /-!
 # Additive hom equivalences of an adjunction up to isomorphism
@@ -50,6 +52,25 @@ lemma homAddEquivOfIso_comp {A : C} {A' B B₂ : D} {B' B₂' : C} (i₁ : F.obj
     adj.homAddEquivOfIso i₁ i₂' (f ≫ g) = adj.homAddEquivOfIso i₁ i₂ f ≫ g' := by
   simp only [homAddEquivOfIso_apply, ← assoc, homEquiv_naturality_right]
   simp only [assoc, hg]
+
+
+section
+
+open Limits
+
+variable {C D : Type*} [Category C] [Category D] [Preadditive C] [Preadditive D]
+  [HasBinaryProducts D] {F : C ⥤ D} {G : D ⥤ C}
+
+/-- A left adjoint between preadditive categories, the target having binary products, is
+additive. -/
+lemma left_adjoint_additive_of_hasBinaryProducts (adj : F ⊣ G) : F.Additive := by
+  have : G.Additive := by
+    have := adj.rightAdjoint_preservesLimits.{0, 0}
+    have := adj.isRightAdjoint
+    exact Functor.additive_of_preserves_binary_products G
+  exact adj.left_adjoint_additive
+
+end
 
 end Adjunction
 

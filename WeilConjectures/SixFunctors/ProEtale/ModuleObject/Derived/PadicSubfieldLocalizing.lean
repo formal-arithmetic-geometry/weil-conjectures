@@ -1,0 +1,78 @@
+/-
+Copyright (c) 2026 Claude. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Claude
+-/
+module
+
+public import WeilConjectures.AlgebraicGeometry.InternalDerivedScalarComparisons
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Localizing
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.PushIntegralAcyclic
+import WeilConjectures.CategoryTheory.DerivedCategory.LocalizingSingle
+
+/-!
+# `E` lies in the localizing closure of `Dᵇc(-, 𝒪_E)`
+
+For a scheme `Y`, the `𝒪_{E,Y}`-module `E_Y` is the sequential colimit of the multiplications by
+`ℓ` on `𝒪_{E,Y}`. In the derived category such a sequential colimit is a homotopy colimit, i.e. the
+cone of `1 - shift` on `∐ₙ 𝒪_{E,Y}` (`DerivedCategory.prop_singleFunctor_of_isColimit`), so `E_Y`
+lies in `Loc(Dᵇc(Y, 𝒪_E))` (`localizingBoundedConstructible_padicSubfieldCoefficient`).
+-/
+
+@[expose] public section
+
+universe u
+
+open CategoryTheory Limits MonoidalCategory MonObj
+
+open scoped CategoryTheory.Obj
+
+namespace AlgebraicGeometry.ProEtale.CondensedRing
+
+variable (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ) (Y : Scheme.{u})
+
+/-- The leg `p_Y^*(ℓ⁻ᵏ φ) : 𝒪_{E,Y} ⟶ E_Y` as a map of `𝒪_{E,Y}`-modules. -/
+private noncomputable def coeffLeg (k : ℕ) :
+    Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y) ⟶
+      QuotientChange.B₀ (padicIntegersRingObjToContinuousMapRingObj ℓ E) Y :=
+  Mod.Hom.mk' (padicIntegersToPadicSubfieldInvPow ℓ E Y k) (by
+    have hlin := Mod.linear_of_isColimit _
+      (isColimitPadicIntegersToPadicSubfieldSmulSequenceCocone ℓ E Y)
+      (congrArg (upperStarFromPoint Y).map
+        (Profinite.padicIntegersRingObjToContinuousMapRingObjInvPow_zero ℓ E)) k
+    change μ ≫ padicIntegersToPadicSubfieldInvPow ℓ E Y k =
+      _ ◁ padicIntegersToPadicSubfieldInvPow ℓ E Y k ≫ padicIntegersToPadicSubfield Y ℓ E ▷ _ ≫ μ
+    rw [← IsCommMonObj.mul_comm (condensedRingObj (Profinite.continuousMapRingObj E.val) Y),
+      BraidedCategory.braiding_naturality_left_assoc,
+      BraidedCategory.braiding_naturality_right_assoc, hlin, ← Category.assoc,
+      IsCommMonObj.mul_comm])
+
+private lemma nsmul_coeffLeg_succ (k : ℕ) :
+    ℓ • coeffLeg ℓ E Y (k + 1) = coeffLeg ℓ E Y k :=
+  (Mod.forget _).map_injective (by
+    rw [Functor.map_nsmul]
+    exact nsmul_padicIntegersToPadicSubfieldInvPow_succ ℓ E Y k)
+
+/-- `E_Y = colim(𝒪_{E,Y} --ℓ--> 𝒪_{E,Y} --ℓ--> ⋯)` as `𝒪_{E,Y}`-modules. -/
+private noncomputable def isColimitCoeffLegCocone :
+    IsColimit (Mod.smulSequenceCocone ℓ (coeffLeg ℓ E Y) (nsmul_coeffLeg_succ ℓ E Y)) := by
+  let F := Mod.forget (D := Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
+    (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y)
+  refine isColimitOfReflects F ((IsColimit.precomposeHomEquiv
+    (Mod.smulSequenceCompIso F (Mod.regular _) ℓ) _).symm
+      (isColimitPadicIntegersToPadicSubfieldSmulSequenceCocone ℓ E Y) |>.ofIsoColimit ?_)
+  exact Cocone.ext (Iso.refl _) fun k ↦ by
+    simp [Mod.smulSequenceCompIso, F, coeffLeg]
+
+/-- The coefficient `E_Y`, viewed as an `𝒪_{E,Y}`-module in degree `0`, lies in the localizing
+closure `Loc(Dᵇc(Y, 𝒪_E))`. -/
+theorem localizingBoundedConstructible_padicSubfieldCoefficient :
+    localizingBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.val) Y
+      (QuotientChange.B (padicIntegersRingObjToContinuousMapRingObj ℓ E) Y) := by
+  have := AB5OfSize_of_univLE.{0, 0} (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
+    (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) Y))
+  exact DerivedCategory.prop_singleFunctor_of_isColimit _ (isColimitCoeffLegCocone ℓ E Y)
+    fun _ ↦ le_localizingBoundedConstructible _ Y _ ((boundedConstructible _).prop_of_iso
+      (DerivedCategory.singleFunctorObjUnitIso _).symm (boundedConstructible_tensorUnit _ Y))
+
+end AlgebraicGeometry.ProEtale.CondensedRing

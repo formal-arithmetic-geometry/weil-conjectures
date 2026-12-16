@@ -19,13 +19,12 @@ that the first derived reduction `K ↦ K ⊗ᴸ_{𝒪_{E,X}} 𝔽_{E,X}` sends 
 `𝒪_{E,X}`-complexes to bounded constructible complexes:
 
 * `ProEtale.boundedConstructible_derivedExtendScalars_residueField`: in the condensed model,
-  `K ⊗ᴸ_{𝒪_{E,X}} 𝔽_{E,X}` is a bounded constructible complex of `𝔽_{E,X}`-modules. The proof
-  uses the reduction triangle `K --ϖ--> K ⟶ K ⊗ᴸ 𝔽_E ⟶ K[1]` for a uniformizer `ϖ` of `𝒪_E`
-  (`CategoryTheory.Mod.exists_distinguished_regularEndSMul_derivedExtendScalars`) and the descent
-  of constructibility along `𝒪_{E,X} ⟶ 𝔽_{E,X}`
-  (`ProEtale.IsConstructibleModuleObject.of_comap_of_regularLift`).
+  `K ⊗ᴸ_{𝒪_{E,X}} 𝔽_{E,X}` is a bounded constructible complex of `𝔽_{E,X}`-modules. This is
+  reduction modulo a uniformizer `ϖ` of `𝒪_E`
+  (`ProEtale.boundedConstructible_derivedExtendScalars_of_regularLift`).
 * `ProEtale.boundedConstructible_derivedReduction_obj`: the first derived reduction
-  `ProEtale.derivedReduction` lies in the étale-origin `Dᵇc(X, 𝔽_E)`. Indeed
+  `ProEtale.derivedReduction` lies in the étale-origin `Dᵇc(X, 𝔽_E)`. Indeed, by reduction modulo
+  `ϖ` it is bounded constructible as a complex of `𝔽_{E,X}`-modules;
   `ProEtale.residueFieldModuleSheaf` is the equivalence `finiteCoefficientModEquivalence`, which
   sends constructible module objects to constructible sheaves
   (`ProEtale.isConstructible_finiteCoefficientModEquivalence_functor_obj`), and for finite
@@ -62,21 +61,8 @@ theorem boundedConstructible_derivedExtendScalars_residueField
       ((Mod.extendScalars (padicIntegersToResidueField X ℓ E)).leftDerivedFunctor.obj K) := by
   obtain ⟨ϖ, hϖ⟩ := PadicAlgCl.isPrincipal_maximalIdeal_integers ℓ E
   rw [Ideal.submodule_span_eq] at hϖ
-  have hS := shortExact_padicIntegersRegularEnd X ℓ E ϖ hϖ
-  have hT := Mod.exists_distinguished_regularEndSMul_derivedExtendScalars _ hS K
-  have h₃ : boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E) X)
-      ((Mod.comap (padicIntegersToResidueField X ℓ E)).mapDerivedCategory.obj
-        ((Mod.extendScalars (padicIntegersToResidueField X ℓ E)).leftDerivedFunctor.obj K)) :=
-    (boundedConstructible _).ext_of_isTriangulatedClosed₃ _
-      hT.choose_spec.choose_spec.choose_spec hK hK
-  have hiso (i : ℤ) :=
-    ((Mod.comap (padicIntegersToResidueField X ℓ E)).mapDerivedCategoryHomologyFunctorIso
-    i).app ((Mod.extendScalars (padicIntegersToResidueField X ℓ E)).leftDerivedFunctor.obj K)
-  rw [mem_boundedConstructible_iff] at h₃ ⊢
-  obtain ⟨⟨a, b, hab⟩, hc⟩ := h₃
-  exact ⟨⟨a, b, fun i hi ↦ Mod.isZero_of_isZero_comap _ ((hab i hi).of_iso (hiso i))⟩,
-    fun i ↦ IsConstructibleModuleObject.of_comap_of_regularLift _ hS
-      ((hc i).of_iso (hiso i).symm)⟩
+  exact boundedConstructible_derivedExtendScalars_of_regularLift _
+    (shortExact_padicIntegersRegularEnd X ℓ E ϖ hϖ) K hK
 
 /-- **The first derived reduction of a bounded constructible complex is bounded constructible**:
 on a noetherian scheme `X`, the first derived reduction
@@ -92,7 +78,10 @@ theorem boundedConstructible_derivedReduction_obj
       ((derivedReduction X ℓ E).obj K) := by
   have : Finite (ResidueFieldCoeff.{u} ℓ E) :=
     inferInstanceAs (Finite (ULift.{u + 1} (integersResidueField ℓ E)))
-  have hL := boundedConstructible_derivedExtendScalars_residueField X ℓ E K hK
+  obtain ⟨ϖ, hϖ⟩ := PadicAlgCl.isPrincipal_maximalIdeal_integers ℓ E
+  rw [Ideal.submodule_span_eq] at hϖ
+  have hL := boundedConstructible_derivedExtendScalars_of_regularLift _
+    (shortExact_padicIntegersRegularEnd X ℓ E ϖ hϖ) K hK
   rw [← DerivedCategory.boundedConstructibleIntrinsic_eq]
   refine ⟨(residueFieldModuleSheaf X ℓ E).bounded_mapDerivedCategory_obj hL.1, fun n ↦ ?_⟩
   refine isConstructible_of_iso

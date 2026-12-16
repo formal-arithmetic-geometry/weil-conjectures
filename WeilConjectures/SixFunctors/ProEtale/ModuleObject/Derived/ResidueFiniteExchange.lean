@@ -10,7 +10,6 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Localizi
 public import WeilConjectures.AlgebraicGeometry.ChosenCartesianSquare
 import WeilConjectures.SixFunctors.ProEtale.ModuleObject.BaseChangeTheorems.SmoothPadicAlgCl
 import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ResidueFieldTransportSection
-import WeilConjectures.Mathlib.CategoryTheory.Functor.ReflectsIso.Basic
 
 /-! # Residue-field comparison for finite base change -/
 
@@ -43,7 +42,8 @@ theorem isIso_exchangeRight_residueField_of_derivedBaseChangeMap (sq : CommSq g'
         (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E)) f')
       (pullbackSquareComparison
         (Profinite.continuousMapRingObj.{u} (integersResidueField ℓ E)) sq)).app M) :=
-  isIso_of_reflected_arrowIso (residueFieldModuleSheaf Y' ℓ E).mapDerivedCategory _
-    (nonempty_arrowIso_map_exchangeRight_residueField_derivedBaseChangeMap sq M) h
+  have := ((MorphismProperty.isomorphisms _).arrow_mk_iso_iff
+    (nonempty_arrowIso_map_exchangeRight_residueField_derivedBaseChangeMap sq M).some).2 h
+  isIso_of_reflects_iso _ (residueFieldModuleSheaf Y' ℓ E).mapDerivedCategory
 
 end AlgebraicGeometry.ProEtale
